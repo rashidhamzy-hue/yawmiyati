@@ -1,6 +1,6 @@
 # Yawmiyati engineering handoff · 22 November 2026
 
-Start with current main in tarikhtube-stack/saudi-store-spark. Read AGENTS.md. Preserve the Lovable storefront and top country navigation. The owner wants five shopping-first Arabic storefronts, automated product intake and evidence-based decisions, with one private owner console. The account transfer is deferred. There is no active yawmiyati.com hosting. TasteWP and manual product imports are outside the current task. Keep real orders, fulfillment, advertising, production tracking and public catalog publishing off.
+Start with current main in tarikhtube-stack/saudi-store-spark. Read AGENTS.md. Preserve the Lovable storefront and top country navigation. The owner wants five shopping-first Arabic storefronts, automated product intake and evidence-based decisions, with one private owner console. The account transfer is deferred. There is no active production hosting (the planned address is yawmiyati.shop). TasteWP and manual product imports are outside the current task. Keep real orders, fulfillment, advertising, production tracking and public catalog publishing off.
 
 ## Reproduce the working system
 
