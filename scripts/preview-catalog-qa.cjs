@@ -1,4 +1,5 @@
-/* Exercise the preview-only catalog in Chromium, without contacting live services. */
+/* Exercise the preview-only catalog in Chromium, without contacting live services.
+   Controls are found by structure (data hooks, ids), not by their label: labels differ by market dialect. */
 const {chromium}=require("playwright");
 const assert=require("node:assert/strict");
 const base="http://preview-catalog.test:4173";
@@ -15,16 +16,16 @@ async function main(){
   await page.locator("[data-offer-fixture-notice]").first().waitFor({timeout:20000});
   const cards=page.locator("#collection article");
   assert.equal(await cards.count(),16);
-  await page.getByRole("button",{name:"عرض المزيد من المنتجات"}).click();
+  await page.locator("#collection [data-load-more]").click();
   assert.equal(await cards.count(),32);
   const first=cards.first().locator("a");
   const title=(await cards.first().locator("h3").innerText()).trim();
   assert.ok(title);
   await page.evaluate(()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search")));
-  const search=page.getByRole("dialog",{name:"بحث يومياتي الذكي"});
+  const search=page.locator('[role="dialog"]');
   await search.getByRole("searchbox").fill(title.split(" ").slice(0,2).join(" "));
   await search.locator('a[href*="/p/preview-"]').first().waitFor();
-  await search.getByRole("button",{name:"إغلاق البحث"}).click();
+  await search.locator("button").first().click();
   await first.click();
   await page.locator("[data-offer-version]").waitFor();
   if(market==="eg")await page.getByRole("radio",{name:/القاهرة والجيزة والإسكندرية/}).check();
@@ -40,27 +41,27 @@ async function main(){
   assert.equal(await page.locator("form[action]").count(),0);
   assert.ok(await page.getByRole("button",{name:"إتمام طلب تجريبي"}).isDisabled());
   const sample={sa:"0501234567",ae:"0501234567",om:"91234567",eg:"01012345678",iq:"07701234567"}[market];
-  await page.getByLabel("الاسم الكامل").fill("عميلة تجريبية");
+  await page.locator("#cod-name").fill("عميلة تجريبية");
   await page.locator('input[name="tel"]').fill(sample);
   await page.locator('input[name="city"]').fill("مدينة اختبار");
-  await page.getByLabel("العنوان بالتفصيل").fill("حي الاختبار، شارع ١، مبنى ٢");
+  await page.locator("#cod-address").fill("حي الاختبار، شارع ١، مبنى ٢");
   await page.getByRole("button",{name:"إتمام طلب تجريبي"}).click();
   await page.getByText("تمت محاكاة الطلب بنجاح. لم يُرسل طلب حقيقي.").waitFor();
   await page.goto(base+"/"+market+"/c/home",{waitUntil:"domcontentloaded"});
-  const categoryGrid=page.getByRole("region",{name:"منتجات القسم"});
+  const categoryGrid=page.locator("[data-section-products]");
   await categoryGrid.locator('article a[href*="/p/preview-"]').first().waitFor({timeout:20000});
-  const switches=page.getByRole("navigation",{name:"تبديل الأقسام"});
+  const switches=page.locator("[data-section-switch]");
   for(const slug of ["kitchen","beauty","fashion","wellness","organize","home"]){
    await switches.locator('a[href$="/c/'+slug+'"]').click();
    await page.waitForURL(new RegExp("/"+market+"/c/"+slug+"$"));
-   await page.getByRole("region",{name:"منتجات القسم"}).locator("article a").first().waitFor({timeout:20000});
+   await page.locator("[data-section-products]").locator("article a").first().waitFor({timeout:20000});
    assert.equal(await switches.locator('[aria-current="page"]').getAttribute("href"),"/"+market+"/c/"+slug);
   }
-  await page.getByRole("combobox",{name:"ترتيب المنتجات"}).selectOption("low");
-  await page.getByRole("button",{name:/تصفية/}).click();
-  await page.getByRole("searchbox",{name:"البحث في هذا القسم"}).fill("zzzz-no-match");
-  await categoryGrid.getByText("لا توجد نتائج مطابقة.",{exact:false}).waitFor();
-  await page.getByRole("searchbox",{name:"البحث في هذا القسم"}).fill("");
+  await page.locator("[data-sort]").selectOption("low");
+  await page.locator("[data-filter-toggle]").click();
+  await page.locator("[data-section-search]").fill("zzzz-no-match");
+  await page.waitForFunction(()=>document.querySelectorAll("[data-section-products] article").length===0);
+  await page.locator("[data-section-search]").fill("");
   await categoryGrid.locator("article a").first().waitFor();
   assert.equal(forbidden.length,0);
   console.log("PASS preview catalog "+market+" search, pagination, product, checkout and category");

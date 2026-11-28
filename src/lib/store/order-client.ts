@@ -1,0 +1,79 @@
+import type {MarketCode} from "./markets";
+import {catalogConfig} from "./store-catalog";
+import type {CartLine} from "./shop-cart";
+import type {CodForm} from "./cod-checkout";
+import {getAttribution} from "@/lib/analytics/attribution";
+import {offerFixturesRequested,previewCatalogActive} from "./offer-source";
+
+/**
+ * The browser's side of order submission (G3). It sends what she chose and what she typed, never a price: the
+ * server prices the order again and answers with the order number. While the owner has not switched order
+ * submission on for the market, `fetchCheckoutState` is false and the order button stays off.
+ */
+export type OrderOk={status:"ok";order_number:string;event_id:string;next:"call"|"whatsapp"|"review";subtotal_minor:number;delivery_minor:number;total_minor:number;slugs:string[];pieces:number};
+export type OrderAnswer=OrderOk
+ |{status:"refused"}
+ |{status:"price_changed";quote:{subtotal_minor:number;delivery_minor:number;total_minor:number}}
+ |{status:"fix_form";field:"phone"|"city"|"address"|"destination";reason:string;other_market:MarketCode|null}
+ |{status:"unavailable"}|{status:"checkout_off"}|{status:"try_again"};
+
+const int=(v:unknown):v is number=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0;
+const rec=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
+/** Fail closed: anything we do not recognise means "try again", never "ordered". */
+export function parseOrderAnswer(data:unknown):OrderAnswer{
+ if(!rec(data))return {status:"try_again"};
+ if(data["status"]==="ok"&&typeof data["order_number"]==="string"&&/^[A-Z]{2}-\d{7}$/.test(data["order_number"])&&typeof data["event_id"]==="string"&&int(data["total_minor"])&&int(data["subtotal_minor"])&&int(data["delivery_minor"]))
+  return {status:"ok",order_number:data["order_number"],event_id:data["event_id"],next:data["next"]==="whatsapp"?"whatsapp":data["next"]==="review"?"review":"call",
+   subtotal_minor:data["subtotal_minor"],delivery_minor:data["delivery_minor"],total_minor:data["total_minor"],
+   slugs:(Array.isArray(data["slugs"])?data["slugs"]:[]).filter((s):s is string=>typeof s==="string").slice(0,20),pieces:int(data["pieces"])?data["pieces"]:1};
+ if(data["status"]==="price_changed"&&rec(data["quote"])&&int(data["quote"]["total_minor"])&&int(data["quote"]["subtotal_minor"])&&int(data["quote"]["delivery_minor"]))
+  return {status:"price_changed",quote:{subtotal_minor:data["quote"]["subtotal_minor"],delivery_minor:data["quote"]["delivery_minor"],total_minor:data["quote"]["total_minor"]}};
+ if(data["status"]==="fix_form"&&(data["field"]==="phone"||data["field"]==="city"||data["field"]==="address"||data["field"]==="destination"))
+  return {status:"fix_form",field:data["field"],reason:typeof data["reason"]==="string"?data["reason"]:"",other_market:typeof data["other_market"]==="string"&&["sa","ae","om","eg","iq"].includes(data["other_market"])?data["other_market"] as MarketCode:null};
+ if(data["status"]==="refused"||data["status"]==="unavailable"||data["status"]==="checkout_off")return {status:data["status"]};
+ return {status:"try_again"};
+}
+
+const states=new Map<MarketCode,{at:number;on:boolean}>();
+/** Has the owner switched order submission on for this market? False on any doubt. */
+export async function fetchCheckoutState(market:MarketCode,request:typeof fetch=fetch):Promise<boolean>{
+ const {origin,key}=catalogConfig;
+ if(!origin||!key)return false;
+ // Preview and fixture pages never contact the database, and never take an order.
+ if(request===fetch&&(offerFixturesRequested||previewCatalogActive()))return false;
+ const hit=states.get(market);
+ if(request===fetch&&hit&&Date.now()-hit.at<60_000)return hit.on;
+ try{
+  const response=await request(new URL("/rest/v1/rpc/order_checkout_state",origin),{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_store:market}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)});
+  const data:unknown=response.ok?await response.json():null;
+  const on=rec(data)&&data["market"]===market&&data["checkout"]===true;
+  if(request===fetch)states.set(market,{at:Date.now(),on});
+  return on;
+ }catch{return false;}
+}
+
+export type OrderRequest={market:MarketCode;event_id:string;lines:readonly CartLine[];form:CodForm;destination:string|null;expected_total_minor:number};
+export function orderBody(r:OrderRequest):string{
+ const a=getAttribution(),touch=(t:typeof a.first)=>t?{source:t.source,medium:t.medium,campaign:t.campaign,click_ids:t.click_ids}:null;
+ return JSON.stringify({market:r.market,event_id:r.event_id,destination:r.destination,expected_total_minor:r.expected_total_minor,
+  lines:r.lines.map(l=>l.kind==="item"?{kind:"item",listing_id:l.listing_id,quantity:l.quantity}:{kind:"bundle",bundle_id:l.bundle_id,quantity:l.quantity}),
+  form:{name:r.form.name,phone:r.form.phone,city:r.form.city,address:r.form.address,notes:r.form.notes},attribution:{first:touch(a.first),last:touch(a.last)}});
+}
+export async function submitCodOrder(r:OrderRequest,request:typeof fetch=fetch):Promise<OrderAnswer>{
+ const {origin,key}=catalogConfig;
+ if(!origin||!key)return {status:"checkout_off"};
+ try{
+  const response=await request(new URL("/functions/v1/yawmiyati-order",origin),{method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"Content-Type":"application/json"},body:orderBody(r),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(30000)});
+  return parseOrderAnswer(await response.json());
+ }catch{return {status:"try_again"};}
+}
+
+/** The thank-you page reads this once: order number and totals only, kept for this browser tab. */
+export type PlacedOrder={market:MarketCode;order_number:string;total_minor:number;delivery_minor:number;next:OrderOk["next"]};
+const PLACED="yawmiyati.order.placed";
+export function rememberPlacedOrder(o:PlacedOrder){try{window.sessionStorage.setItem(PLACED,JSON.stringify(o));}catch{/* the page still shows the number from its address */}}
+export function placedOrder(market:MarketCode,orderNumber:string):PlacedOrder|null{
+ try{const v:unknown=JSON.parse(window.sessionStorage.getItem(PLACED)??"null");
+  return rec(v)&&v["market"]===market&&v["order_number"]===orderNumber&&int(v["total_minor"])&&int(v["delivery_minor"])?{market,order_number:orderNumber,total_minor:v["total_minor"],delivery_minor:v["delivery_minor"],next:v["next"]==="whatsapp"?"whatsapp":v["next"]==="review"?"review":"call"}:null;
+ }catch{return null;}
+}

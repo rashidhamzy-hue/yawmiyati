@@ -5,7 +5,12 @@ import {fetchPublicProductPage,formatPrice,type PublicListing} from "@/lib/store
 import {productMediaPath} from "@/lib/store/product-media";
 import {catalogConfig,useStoreCatalog} from "@/lib/store/store-catalog";
 import {useStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
-import {MAX_LINE_QUANTITY,cartCount,lineId,priceForQuantity,setLineQuantity,useShopCart,type CartLine,type QuantityOffer} from "@/lib/store/shop-cart";
+import {MAX_LINE_QUANTITY,cartCount,clearCart,lineId,priceForQuantity,setLineQuantity,useShopCart,type CartLine,type QuantityOffer} from "@/lib/store/shop-cart";
+import {fetchCheckoutState,rememberPlacedOrder,submitCodOrder} from "@/lib/store/order-client";
+import type {CodErrors,CodForm} from "@/lib/store/cod-checkout";
+import {chromeCopy} from "@/lib/store/chrome-copy";
+import {marketExperience} from "@/lib/store/market-experience";
+import {COMMERCE_EVENTS} from "@/lib/analytics/commerce-tracking";
 import {deliveryFee,egyptDestinations} from "@/lib/store/delivery-fees";
 import {freeDeliveryState} from "@/lib/store/free-delivery";
 import {FreeDeliveryBar} from "./FreeDeliveryBar";
@@ -59,6 +64,14 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const cart=useShopCart(market),catalog=useStoreCatalog(market),offers=useStoreOffers(market),lineOffers=useLineOffers(market,cart.lines);
  const [destination,setDestination]=useState<string>("");
  const [formValid,setFormValid]=useState(false);
+ // Order submission (G3): the button works only while the owner has it switched on for this market.
+ const [checkoutOn,setCheckoutOn]=useState(false),[form,setForm]=useState<CodForm|null>(null);
+ const [sending,setSending]=useState(false),[notice,setNotice]=useState<string|null>(null),[serverErrors,setServerErrors]=useState<CodErrors>({});
+ // One id per order attempt: a double tap or a retry is the same order, and the same id names the analytics event.
+ const [attempt,setAttempt]=useState<string>("");
+ // When the server's total differs from the one on screen she is shown the new total and confirms THAT one.
+ const [newTotal,setNewTotal]=useState<number|null>(null);
+ useEffect(()=>{if(type!=="checkout")return;let live=true;void fetchCheckoutState(market).then(on=>{if(live)setCheckoutOn(on);});return()=>{live=false;};},[market,type]);
  useEffect(()=>{if(market==="eg")try{setDestination(window.sessionStorage.getItem(DEST_KEY)??"");}catch{/* no session storage */}},[market]);
  const chooseDestination=(v:string)=>{setDestination(v);try{window.sessionStorage.setItem(DEST_KEY,v);}catch{/* ignore */}};
  const rows=catalog.state==="ready"?catalog.rows:[];
@@ -78,6 +91,35 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const total=free?priced.subtotal:fee===null?null:priced.subtotal+BigInt(fee);
  const inCartRows=priced.lines.flatMap(p=>p.row?[p.row]:[]);
  const addOns=cartAddOns(inCartRows,rows,3);
+ const canSubmit=checkoutOn&&formValid&&!!form&&!priced.blocked&&total!==null&&!sending;
+ const confirmOrder=async()=>{
+  if(!canSubmit||!form||total===null)return;
+  const eventId=attempt||crypto.randomUUID();
+  setAttempt(eventId);setSending(true);setNotice(null);setServerErrors({});
+  const answer=await submitCodOrder({market,event_id:eventId,lines:cart.lines,form,destination:market==="eg"?destination||null:null,expected_total_minor:newTotal??Number(total)});
+  setSending(false);
+  if(answer.status==="ok"){
+   // The shared event id: order_submitted here, and its Meta twin "Purchase" (Pixel + server) carry the same one.
+   track(COMMERCE_EVENTS.orderSubmitted,{market,event_id:answer.event_id,order_number:answer.order_number,value_minor:String(answer.total_minor),slugs:answer.slugs,quantity:answer.pieces,
+    free_delivery:answer.delivery_minor===0,quantity_offer:usesOffer,set:hasSet,next:answer.next});
+   rememberPlacedOrder({market,order_number:answer.order_number,total_minor:answer.total_minor,delivery_minor:answer.delivery_minor,next:answer.next});
+   clearCart(market);
+   window.location.assign(path+"/order/"+answer.order_number);
+   return;
+  }
+  setAttempt("");
+  const c=chromeCopy(market);
+  if(answer.status==="refused")setNotice(copy.orderRefused);
+  else if(answer.status==="price_changed"){track("order_price_changed",{market});setNewTotal(answer.quote.total_minor);setNotice(copy.orderPriceChanged+" "+copy.totalAtDoor+": "+formatPrice(BigInt(answer.quote.total_minor),market));}
+  else if(answer.status==="unavailable")setNotice(copy.orderItemUnavailable);
+  else if(answer.status==="checkout_off"){setCheckoutOn(false);setNotice(service.preCheckoutNotice);}
+  else if(answer.status==="fix_form"){
+   if(answer.field==="destination")setNotice(copy.chooseDestination);
+   else if(answer.field==="phone")setServerErrors({phone:answer.other_market?c.errPhoneOtherCountry(marketExperience[market].regionName,marketExperience[answer.other_market].regionName):c.errPhoneRequired});
+   else if(answer.field==="city")setServerErrors({city:c.errCity("")});
+   else setServerErrors({address:c.errAddress});
+  }else setNotice(copy.orderTryAgain);
+ };
  const title=(p:PricedLine)=>p.row?.title??p.bundle?.title??p.line.title;
  const picture=(p:PricedLine)=>p.row?.image??p.line.image??(p.bundle?rows.find(r=>r.listing_id===p.bundle!.items[0]!.listing_id)?.image:undefined)??null;
 
@@ -138,9 +180,11 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  return <section className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6 lg:px-8" data-shop-checkout="">
   <a href={path+"/cart"} className="mb-3 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{copy.backToCart}</a>
   <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
-   <div className="ym-card p-4 sm:p-6"><CodCheckoutForm market={market} onValidityChange={setFormValid}/>
-    <button type="button" disabled aria-disabled="true" data-submit-order="" data-form-valid={formValid} className="btn-primary mt-5 w-full">{copy.confirmOrder}</button>
-    <p role="note" className="mt-3 rounded-xl bg-muted px-4 py-3 text-sm leading-7 text-muted-foreground">{service.preCheckoutNotice}</p>
+   <div className="ym-card p-4 sm:p-6"><CodCheckoutForm market={market} onValidityChange={setFormValid} onChange={f=>{setForm(f);setServerErrors({});}} serverErrors={serverErrors}/>
+    <button type="button" disabled={!canSubmit} aria-disabled={!canSubmit} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="" data-checkout={checkoutOn?"on":"off"} data-form-valid={formValid} className="btn-primary mt-5 w-full disabled:opacity-60">{sending?copy.orderSending:copy.confirmOrder}</button>
+    {notice&&<p role="alert" className="mt-3 rounded-xl bg-accent px-4 py-3 text-sm font-medium leading-7 text-accent-foreground" data-order-notice="">{notice}</p>}
+    {/* Shown only while order submission is switched off for this market. */}
+    {!checkoutOn&&!notice&&<p role="note" className="mt-3 rounded-xl bg-muted px-4 py-3 text-sm leading-7 text-muted-foreground" data-checkout-off="">{service.preCheckoutNotice}</p>}
    </div>
    <div className="space-y-3 lg:sticky lg:top-28"><h2 className="ym-h3">{copy.orderSummary}</h2>{list}{summary}{priced.blocked&&<p role="alert" className="text-sm font-medium text-destructive">{copy.removeUnavailable}</p>}</div>
   </div>
