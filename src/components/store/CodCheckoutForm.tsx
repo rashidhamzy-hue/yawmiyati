@@ -10,19 +10,23 @@ const empty:CodForm={name:"",phone:"",city:"",address:"",notes:""};
 
 /**
  * One-page cash-on-delivery form: four required fields, country mobile validation and
- * clear Arabic errors. Values stay in this component only (never stored, never sent)
- * until server-side order creation is authorised.
+ * clear Arabic errors. Values live in memory only (never stored in the browser) and are sent
+ * once, when she confirms the order and order submission is switched on for the market.
  */
-export function CodCheckoutForm({market,onValidityChange}:{market:MarketCode;onValidityChange?:(valid:boolean)=>void}){
+export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors}:{market:MarketCode;onValidityChange?:(valid:boolean)=>void;
+ /** The order page keeps the typed values in memory to send them once, on "confirm order". */
+ onChange?:(form:CodForm)=>void;
+ /** A field the server asked her to fix (shown until she edits that field). */
+ serverErrors?:CodErrors}){
  const copy=chromeCopy(market);
  const [form,setForm]=useState<CodForm>(empty);
  const [touched,setTouched]=useState<Partial<Record<CodField,boolean>>>({});
  const started=useRef(false);
  const errors:CodErrors=validateCod(market,form);
- const show=(f:CodField)=>touched[f]?errors[f]:undefined;
+ const show=(f:CodField)=>touched[f]&&errors[f]?errors[f]:serverErrors?.[f];
  const update=(f:CodField,v:string)=>{
   if(!started.current){started.current=true;track("checkout_started",{});}
-  const next={...form,[f]:v};setForm(next);onValidityChange?.(Object.keys(validateCod(market,next)).length===0);
+  const next={...form,[f]:v};setForm(next);onChange?.(next);onValidityChange?.(Object.keys(validateCod(market,next)).length===0);
  };
  const blur=(f:CodField)=>{setTouched(t=>({...t,[f]:true}));const err=validateCod(market,form)[f];if(err)track("checkout_field_error",{field:f});};
  const field="field mt-1.5 block min-h-12 w-full text-base";

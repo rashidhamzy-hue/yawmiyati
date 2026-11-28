@@ -9,7 +9,10 @@ import {marketExperience} from "@/lib/store/market-experience";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {useOfferVersions} from "@/lib/store/offer-source";
 import {useOfferCart} from "@/lib/store/offer-cart";
-import {lazy,Suspense} from "react";
+import {lazy,Suspense,useEffect,useState} from "react";
+import {fetchCheckoutState,placedOrder,type PlacedOrder} from "@/lib/store/order-client";
+import {shopCopy} from "@/lib/store/shop-copy";
+import {formatPrice} from "@/lib/store/public-catalog";
 const OfferCartPage=lazy(()=>import("@/components/preview/OfferCartPage").then(m=>({default:m.OfferCartPage})));
 const ShopCartPage=lazy(()=>import("./ShopCartPage").then(m=>({default:m.ShopCartPage})));
 const cartFallback=<div className="mx-auto max-w-3xl px-4 py-8" aria-busy="true"><div className="ym-skeleton h-8 w-32"/><div className="ym-skeleton mt-6 h-24"/></div>;
@@ -21,11 +24,17 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  const offers=useOfferVersions(market),offerCart=useOfferCart(market);
  // Released products chosen in this browser: the real cart and order form (order submission itself stays off).
  const shopCart=useShopCart(market);
+ // An order just placed in this tab: the order page thanks her and shows the number (nothing personal is kept).
+ const [placed,setPlaced]=useState<PlacedOrder|null>(null),[checkoutOn,setCheckoutOn]=useState(false);
+ useEffect(()=>{
+  if(type==="order"){const id=decodeURIComponent(window.location.pathname.split("/").filter(Boolean).pop()??"");setPlaced(placedOrder(market,id));return;}
+  let live=true;void fetchCheckoutState(market).then(on=>{if(live)setCheckoutOn(on);});return()=>{live=false;};
+ },[market,type]);
  if(type!=="order"&&offers.state==="ready"&&offerCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"}><Suspense fallback={cartFallback}><OfferCartPage market={market} type={type} versions={offers.versions}/></Suspense></StoreFrame>;
  if(type!=="order"&&offers.state==="off"&&shopCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"}><Suspense fallback={cartFallback}><ShopCartPage market={market} type={type}/></Suspense></StoreFrame>;
  const entry=content[type],Icon=entry.icon,path="/"+market,pc=pageCopy(market);
  const words={cart:{eyebrow:pc.cartEyebrow,title:pc.cartTitle,alt:pc.cartAlt},checkout:{eyebrow:pc.checkoutEyebrow,title:pc.checkoutTitle,alt:pc.checkoutAlt},order:{eyebrow:pc.orderEyebrow,title:pc.orderTitle,alt:pc.orderAlt}}[type];
- const copy=customerServiceCopy[market];
+ const copy=customerServiceCopy[market],shop=shopCopy(market);
  return <StoreFrame market={market}>
   <section className="mx-auto max-w-6xl px-4 pb-20 pt-7 sm:px-6 sm:pt-12 lg:px-8">
    <nav aria-label={pc.crumbs} className="mb-6 text-sm text-muted-foreground"><a href={path} className="hover:text-primary">{pc.brand}</a> / {words.eyebrow}</nav>
@@ -34,8 +43,15 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
     <div className="flex flex-col justify-center p-7 sm:p-12">
      <span className="mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-primary"><Icon className="h-7 w-7"/></span>
      <p className="text-sm font-extrabold text-primary">{words.eyebrow}</p>
-     <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">{words.title}</h1>
-     <p className="mt-5 text-sm leading-8 text-muted-foreground sm:text-base">{type==="order"?copy.tracking:copy.preCheckoutNotice}</p>
+     <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">{placed?shop.orderThanksTitle:words.title}</h1>
+     {placed&&<div className="mt-5 rounded-2xl border border-border bg-surface p-4" data-order-placed="">
+      <p className="text-sm text-muted-foreground">{shop.orderNumberLabel}</p><p className="mt-1 font-display text-2xl font-extrabold tracking-wide" dir="ltr">{placed.order_number}</p>
+      <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-border pt-3 text-sm"><span>{shop.totalAtDoor}</span><span className="ym-price text-lg">{formatPrice(BigInt(placed.total_minor),market)}</span></p>
+      <p className="mt-3 text-sm leading-7">{placed.next==="whatsapp"?shop.orderNeedsConfirm:placed.next==="review"?shop.orderUnderReview:shop.orderThanksBody}</p>
+      <p className="mt-1 text-xs leading-6 text-muted-foreground">{shop.orderKeepNumber}</p>
+     </div>}
+     {/* The "not open yet" line is for a market whose order submission is still switched off. */}
+     {!placed&&(type==="order"||!checkoutOn)&&<p className="mt-5 text-sm leading-8 text-muted-foreground sm:text-base">{type==="order"?copy.tracking:copy.preCheckoutNotice}</p>}
      {type!=="order"&&<p className="mt-2 text-sm">{copy.payment}</p>}
      <div className="mt-8 flex flex-wrap gap-3">
       <a href={path+"#discover"} className="btn-primary inline-flex min-h-12 items-center gap-2">{pc.browseSections} <ArrowLeft className="h-4 w-4"/></a>

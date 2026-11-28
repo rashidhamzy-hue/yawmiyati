@@ -54,7 +54,9 @@ function pixel(id:string):Fbq{
 export function forwardToMeta(event:string,props:Record<string,unknown>,consent:string,opts:{pixelId?:string;send?:(body:string)=>void;newId?:()=>string}={}):MetaEvent|null{
  const id=opts.pixelId??META_PIXEL_ID;
  if(consent!=="granted"||!pixelConfigured(id)||typeof window==="undefined")return null;
- const e=metaEventFor(event,props,(opts.newId??(()=>crypto.randomUUID()))());
+ // An order brings its own id (the server's event id), so order_submitted and Purchase are one event everywhere.
+ const own=typeof props.event_id==="string"&&/^[0-9a-f-]{36}$/i.test(props.event_id)?props.event_id:null;
+ const e=metaEventFor(event,props,own??(opts.newId??(()=>crypto.randomUUID()))());
  if(!e)return null;
  pixel(id)("track",e.name,{...e.params,market:e.market},{eventID:e.event_id});
  const body=JSON.stringify({...e,url:window.location.href.slice(0,500)});
