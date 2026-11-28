@@ -31,7 +31,7 @@ The project does not have the following independently verified, owner-approved r
 
 ## Future production release (separate authorization only)
 
-1. Decide domain design (one host with five path prefixes vs five owned hosts) and verify DNS, redirects, SSL and ownership for all five; do not assume `yawmiyati.com` or any unverified domain.
+1. Decide domain design (one host with five path prefixes vs five owned hosts) and verify DNS, redirects, SSL and ownership for all five; do not assume any unverified domain (the code's production address is `yawmiyati.shop`; the owner confirms it before launch).
 2. Use server-held market-local product release records and independently verified license/content/price/stock evidence. Create approved product equivalence keys and reciprocal alternate routes only where appropriate.
 3. Define **exact** canonical URL and `hreflang` (for example, `ar-SA`, `ar-AE`, `ar-OM`, `ar-EG`, `ar-IQ`) after actual routes are verified. Non-equivalent products must not cross-link as translations.
 4. Define a server-side, authenticated sitemap and optional sitemap-index projection of ONLY eligible, HTTP-200, canonical, live pages; remove withdrawn URLs promptly. Audit robots directives at origin, cache, and crawler levels and never flip current unconditional `noindex` through a browser env flag.

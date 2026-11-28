@@ -22,7 +22,7 @@ One domain, five subfolders: `yawmiyati.shop/sa`, `/ae`, `/om`, `/eg`, `/iq`, wi
 
 The five back-office WooCommerce sites live on hidden subdomains and are set up exactly as written in [handoff/CONNECTOR-SITES.md](handoff/CONNECTOR-SITES.md).
 
-Note: the code uses `yawmiyati.shop` as the production address (`SITE_ORIGIN` in `src/lib/seo/site.ts`). Older notes mention `yawmiyati.com`. The owner confirms which domain he owns before launch; changing it is one constant plus the tests that quote it.
+Note: the code uses `yawmiyati.shop` as the production address (`SITE_ORIGIN` in `src/lib/seo/site.ts`). The earlier `.com` address was already taken and is no longer mentioned anywhere. `yawmiyati.shop` is not bought yet: the owner buys and confirms it before launch; changing it is one constant plus the tests that quote it.
 
 ## Later (launch only, owner approval)
 Custom domain on the Worker, indexing on (`INDEXING_LIVE` plus the noindex guards in the same PR), production Supabase plan.

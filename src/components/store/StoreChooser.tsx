@@ -32,7 +32,7 @@ export function StoreChooser(){
    <img src={CHOOSER_PHOTO} srcSet={editorialSrcSet(CHOOSER_PHOTO)} sizes={CHOOSER_PHOTO_SIZES} alt={copy.chooserPhotoAlt} width={1280} height={1920}
     fetchPriority="high" decoding="async" className="h-full w-full object-cover object-[50%_46%] lg:rounded-[2rem] lg:object-center"/>
   </figure>
-  <main id="main-content" className="mx-auto flex w-full max-w-xl flex-col px-5 pb-10 pt-5 sm:px-8 lg:max-w-[38rem] lg:justify-center lg:pb-12 lg:pt-8">
+  <main id="main-content" className="mx-auto flex w-full max-w-xl flex-col px-5 pb-28 pt-5 sm:px-8 lg:max-w-[38rem] lg:justify-center lg:pb-28 lg:pt-8">
    <h1 className="font-display text-[1.9rem] font-bold leading-[1.3] sm:text-4xl lg:text-[2.75rem] lg:leading-[1.25]">{copy.chooserHeadline}</h1>
    <p className="ym-body mt-2.5 max-w-[34rem] lg:mt-4 lg:text-base">{copy.chooserLead}</p>
    <h2 className="mt-6 text-sm font-bold lg:mt-10">{copy.chooserTitle}</h2>
