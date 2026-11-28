@@ -28,8 +28,10 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  const [placed,setPlaced]=useState<PlacedOrder|null>(null),[checkoutOn,setCheckoutOn]=useState(false);
  useEffect(()=>{
   if(type==="order"){const id=decodeURIComponent(window.location.pathname.split("/").filter(Boolean).pop()??"");setPlaced(placedOrder(market,id));return;}
+  // Preview and fixture pages never contact the database.
+  if(offers.state!=="off")return;
   let live=true;void fetchCheckoutState(market).then(on=>{if(live)setCheckoutOn(on);});return()=>{live=false;};
- },[market,type]);
+ },[market,type,offers.state]);
  if(type!=="order"&&offers.state==="ready"&&offerCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"}><Suspense fallback={cartFallback}><OfferCartPage market={market} type={type} versions={offers.versions}/></Suspense></StoreFrame>;
  if(type!=="order"&&offers.state==="off"&&shopCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"}><Suspense fallback={cartFallback}><ShopCartPage market={market} type={type}/></Suspense></StoreFrame>;
  const entry=content[type],Icon=entry.icon,path="/"+market,pc=pageCopy(market);

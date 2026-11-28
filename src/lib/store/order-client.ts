@@ -3,6 +3,7 @@ import {catalogConfig} from "./store-catalog";
 import type {CartLine} from "./shop-cart";
 import type {CodForm} from "./cod-checkout";
 import {getAttribution} from "@/lib/analytics/attribution";
+import {offerFixturesRequested,previewCatalogActive} from "./offer-source";
 
 /**
  * The browser's side of order submission (G3). It sends what she chose and what she typed, never a price: the
@@ -38,6 +39,8 @@ const states=new Map<MarketCode,{at:number;on:boolean}>();
 export async function fetchCheckoutState(market:MarketCode,request:typeof fetch=fetch):Promise<boolean>{
  const {origin,key}=catalogConfig;
  if(!origin||!key)return false;
+ // Preview and fixture pages never contact the database, and never take an order.
+ if(request===fetch&&(offerFixturesRequested||previewCatalogActive()))return false;
  const hit=states.get(market);
  if(request===fetch&&hit&&Date.now()-hit.at<60_000)return hit.on;
  try{
