@@ -1,6 +1,7 @@
 import {useEffect,useState} from "react";
 import type {MarketCode} from "./markets";
 import {catalogConfig} from "./store-catalog";
+import {previewCatalogActive} from "./offer-source";
 
 /**
  * Today's offers of one store from the release-gated `public_daily_offers` RPC. The database returns only offers the
@@ -41,7 +42,8 @@ export function parseDailyOffers(data:unknown,market:MarketCode,now=Date.now()):
 const memory=new Map<MarketCode,{at:number;data:DailyOffers|null}>();
 export async function fetchDailyOffers(market:MarketCode,request:typeof fetch=fetch):Promise<DailyOffers|null>{
  const {origin,key}=catalogConfig;
- if(!origin||!key)return null;
+ // The offline preview catalogue never contacts the database.
+ if(!origin||!key||previewCatalogActive())return null;
  const hit=memory.get(market);
  if(request===fetch&&hit&&Date.now()-hit.at<60_000&&(!hit.data||Date.parse(hit.data.ends_at)>Date.now()))return hit.data;
  try{

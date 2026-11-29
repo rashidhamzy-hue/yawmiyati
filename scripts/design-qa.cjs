@@ -95,6 +95,9 @@ function inspect(){
  const short=t=>t.replace(/\s+/g," ").trim().slice(0,70);
  for(const el of document.querySelectorAll("main h1,main h2,main h3,main p,main a,main button,main span,main label,main li,main dt,main dd,header a,header button,footer a,footer p,[role=dialog] *")){
   if(!vis(el)||!el.textContent.trim()||el.closest("[aria-hidden=true],.sr-only,.skip-link,.ym-scroller,.storefront-category-strip,[data-qa-clip-ok]"))continue;
+  // Inside a strip the shopper scrolls sideways (section chips, rails), text beyond the edge is by design.
+  let scroller=false;for(let p=el.parentElement;p&&p!==document.body;p=p.parentElement){const o=getComputedStyle(p).overflowX;if((o==="auto"||o==="scroll")&&p.scrollWidth>p.clientWidth+2){scroller=true;break;}}
+  if(scroller)continue;
   const s=getComputedStyle(el),own=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());
   if(!own)continue;
   // Clipped text: the box hides overflow and the words do not fit (line clamps are a deliberate ellipsis).
@@ -154,7 +157,7 @@ function inspect(){
    const problems=await page.evaluate(inspect);
    await page.screenshot({path:path.join(out,label+".png"),fullPage:true,animations:"disabled"});
    if(name==="home"||name==="chooser"){await page.screenshot({path:path.join(out,label+"-top.png"),animations:"disabled"});
-    const menu=page.locator("[data-country-menu] button,[data-country-switch]").first();
+    const menu=page.locator("header details > summary").first();
     if(name==="home"&&await menu.count()){await menu.click().catch(()=>{});await page.waitForTimeout(300);await page.screenshot({path:path.join(out,label+"-countries.png"),animations:"disabled"});}}
    report.push({label,problems});
    if(problems.length)console.log("PROBLEMS "+label+"\n  - "+problems.join("\n  - "));else console.log("ok "+label);

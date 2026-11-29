@@ -129,7 +129,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch=""}:{m
       </div>
      </div>
     </section>}
-   {homePage&&offers.state==="off"&&<DailyOffersSection market={market}/>}
+   {homePage&&offers.state==="off"&&!previewCatalogActive()&&<DailyOffersSection market={market}/>}
    {!slug&&!searchOnly&&<>
     <section id="discover" aria-labelledby="discover-title" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-5 sm:px-6 lg:px-8">
     <div role="region" aria-label={pc.homePolicies} className="mb-6">
