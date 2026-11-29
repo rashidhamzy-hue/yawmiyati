@@ -18,7 +18,7 @@ const oo=XMLHttpRequest.prototype.setRequestHeader,os=XMLHttpRequest.prototype.s
 hookWin(window);
 let frame=null;
 const restore=()=>{XMLHttpRequest.prototype.setRequestHeader=oo;XMLHttpRequest.prototype.send=os;XMLHttpRequest.prototype.open=oop;try{window.__ymHooked=0;}catch(e){}if(frame){frame.remove();frame=null;}};
-const loadFrame=async(path,rec,maxMs)=>{if(!frame){frame=document.createElement('iframe');frame.setAttribute('aria-hidden','true');frame.style.cssText='position:fixed;left:-4000px;top:0;width:1280px;height:1000px;opacity:0;pointer-events:none;border:0';document.body.appendChild(frame);}try{frame.contentWindow.__ymOld=1;}catch(e){}frame.src=path;const t0=Date.now(),cc=path.split('/')[1];let w=null,t1=0;while(Date.now()-t0<maxMs){try{const cw=frame.contentWindow;if(cw&&!cw.__ymOld&&cw.location.origin===location.origin&&cw.location.pathname.indexOf('/'+cc+'/')===0){if(rec&&!cw.__ymRec){cw.__ymRec=1;cw.__ymApi=[];}hookWin(cw);if(!w){w=cw;t1=Date.now();}}}catch(e){if(w)break;}if(w&&!rec&&H)break;if(w&&rec&&Date.now()-t1>1500)break;await S(15);}return w;};
+const loadFrame=async(path,rec,maxMs)=>{if(frame){frame.remove();frame=null;}frame=document.createElement('iframe');frame.setAttribute('aria-hidden','true');frame.style.cssText='position:fixed;left:-4000px;top:0;width:1280px;height:1000px;opacity:0;pointer-events:none;border:0';document.body.appendChild(frame);try{frame.contentWindow.__ymOld=1;}catch(e){}frame.src=path;const t0=Date.now();let w=null,t1=0;while(Date.now()-t0<maxMs){try{const cw=frame.contentWindow;if(cw&&cw.location.protocol==='https:'&&cw.location.origin===location.origin&&(!cw.__ymOld||Date.now()-t0>8000)){if(rec&&!cw.__ymRec){cw.__ymRec=1;cw.__ymApi=cw.__ymApi||[];}hookWin(cw);if(!w){w=cw;t1=Date.now();}}}catch(e){if(w)break;}if(w&&!rec&&H)break;if(w&&rec&&Date.now()-t1>1500)break;await S(15);}return w;};
 const box=document.createElement('div');
 box.style.cssText='position:fixed;z-index:2147483647;top:12px;left:12px;background:#fff;color:#111;border:3px solid #2e3071;border-radius:12px;padding:12px 14px;font:14px system-ui;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:400px';
 const txt=document.createElement('div');const stop=document.createElement('button');const dl=document.createElement('button');
@@ -28,7 +28,7 @@ dl.textContent='Download';dl.style.cssText=btn+'background:#2e3071;display:none'
 let stopped=false;stop.onclick=()=>{stopped=true;stop.textContent='Stopping...';};
 box.append(txt,stop,dl);document.body.appendChild(box);
 let head='';
-const show=h=>{txt.innerHTML='<b>Yawmiyati Taager sync v5</b><br>'+head+h;};
+const show=h=>{txt.innerHTML='<b>Yawmiyati Taager sync v5.1</b><br>'+head+h;};
 const ansC=prompt('Which countries? Type all, or codes like sa,ae (this page is '+here+').','all');
 if(ansC===null){box.remove();restore();window.__ymSync=0;return;}
 const list=(/^\s*all\s*$/i.test(ansC)?Object.keys(MK):ansC.toLowerCase().split(/[\s,]+/).filter(c=>MK[c]));
@@ -103,7 +103,7 @@ const w=await loadFrame(path,true,25000);if(!w){out.push({path,error:'could not 
 let last=-1,same=0,text='';for(let i=0;i<50&&same<6;i++){await S(500);try{text=(w.document.body&&w.document.body.innerText)||'';}catch(e){text='';}if(text.length===last&&text.length>0)same++;else{same=0;last=text.length;}}
 let title='',links=[];try{title=w.document.title||'';const as=w.document.querySelectorAll('a[href]');for(const a of as){const u=new URL(a.getAttribute('href'),w.location.href);if(u.origin===location.origin&&u.pathname.indexOf('/'+mk+'/')===0&&INFO_RX.test(u.pathname)&&!SKIP.test(u.pathname)&&!/products/.test(u.pathname))links.push(u.pathname);}}catch(e){}
 links=[...new Set(links)];for(const l of links)if(!done.has(l)&&queue.indexOf(l)<0)queue.push(l);
-out.push({path,title,read_at:new Date().toISOString(),text:redact(text).slice(0,60000),links,api:(w.__ymApi||[]).slice(0,40)});}
+let fin='';try{fin=w.location.pathname;}catch(e){}out.push({path,final_path:fin,title,read_at:new Date().toISOString(),text:redact(text).slice(0,60000),links,api:(w.__ymApi||[]).slice(0,40)});}
 return out;};
 let lastPagesAt=0;
 const deliver=async file=>{
