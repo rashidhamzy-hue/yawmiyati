@@ -5,19 +5,17 @@ import {MarketPreview} from "@/components/store/MarketPreview";
 import {img,editorialRemote} from "@/lib/store/images";
 import {editorialPreload} from "@/lib/store/editorial-srcset";
 import {marketExperience} from "@/lib/store/market-experience";
-const title="يومياتي مصر | حاجات صغيرة تفرّح يومك";
-const description="حاجات حلوة للبيت والمطبخ والجمال والتنظيم في مصر. خدي لفة في أقسام يومياتي ودوري على اللي يناسب ذوقك.";
+import {metaCopy} from "@/lib/store/meta-copy";
+const meta=metaCopy("eg"),picture=editorialRemote[marketExperience.eg.heroImage];
 export const Route=createFileRoute("/eg/")({
  head:()=>({links:[editorialPreload(img[marketExperience.eg.heroImage]),...sharedPageLinks("eg")],scripts:[{type:"application/ld+json",children:serializeEditorialSchema(editorialSchema("eg")!)}],meta:[
-  {title},
-  {name:"description",content:description},
-  {property:"og:title",content:title},
-  {property:"og:description",content:description},
-  {property:"og:type",content:"website"},
-  {property:"og:image",content:editorialRemote[marketExperience.eg.heroImage]},
-  {name:"twitter:card",content:"summary_large_image"},
-  {name:"twitter:image",content:editorialRemote[marketExperience.eg.heroImage]},
-  {name:"robots",content:"noindex,nofollow"}
+  {title:meta.homeTitle},
+  {name:"description",content:meta.homeDescription},
+  {name:"robots",content:"noindex,nofollow"},
+  {property:"og:title",content:meta.homeTitle},
+  {property:"og:description",content:meta.homeShareDescription},
+  {property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"},
+  {property:"og:image",content:picture},{name:"twitter:image",content:picture}
  ]}),
  component:()=> <MarketPreview market="eg"/>
 });

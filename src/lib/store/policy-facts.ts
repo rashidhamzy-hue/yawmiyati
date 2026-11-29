@@ -3,11 +3,13 @@ import {markets} from "./markets";
 import {marketIdentity} from "./market-identity";
 import {customerServiceCopy} from "./customer-service-copy";
 import {commerceFacts} from "@/lib/seo/commerce-facts";
+import {marketLocal} from "./market-local";
+import {counted,NOUNS} from "../../../supabase/functions/_shared/arabic";
 /**
  * The customer-facing part of the facts read from the supplier's own information pages (public_market_facts):
  * delivery fee, delivery days, return window. Only facts that agree with our figures or that the owner confirmed
  * arrive here. Where a confirmed fact differs from the sentence we wrote by hand (customer-service-copy.ts), a
- * sentence in the market's own dialect is built from the confirmed number. Never names the supplier.
+ * sentence in the store's one standard Arabic is built from the confirmed number. Never names the supplier.
  */
 export type PolicyFacts={deliveryFeeMinor:number|null;deliveryZones:{places:string[];feeMinor:number}[]|null;deliveryDays:{min:number;max:number}|null;returnDays:number|null;returnDefectOnly:boolean};
 const int=(v:unknown,max:number)=>typeof v==="number"&&Number.isSafeInteger(v)&&v>0&&v<=max?v:null;
@@ -19,23 +21,21 @@ export function parsePolicyFacts(data:unknown):PolicyFacts|null{
  return {deliveryFeeMinor:int(d.delivery_fee?.flat_minor,1e12),deliveryZones:zones&&zones.length?zones:null,deliveryDays:min&&max&&min<=max?{min,max}:null,
   returnDays:int(d.returns?.days,90),returnDefectOnly:d.returns?.defect_only===true};
 }
-const arabic=(n:number|string)=>String(n).replace(/\d/g,x=>"٠١٢٣٤٥٦٧٨٩"[Number(x)]!);
-/** "يوم إلى يومين", "٢ إلى ٥ أيام", "٧ أيام", "١٤ يومًا" (Egypt and Iraq say "١٤ يوم"). */
-export function daysPhrase(market:MarketCode,min:number,max:number):string{
- const one=(n:number)=>n===1?"يوم واحد":n===2?"يومين":n<=10?arabic(n)+" أيام":arabic(n)+(market==="eg"||market==="iq"?" يوم":" يومًا");
- if(min===max)return one(max);
+/** "يوم واحد", "يومين", "يوم إلى يومين", "2 إلى 5 أيام", "7 أيام", "14 يومًا": the form that follows «خلال». Western digits. */
+export function daysPhrase(_market:MarketCode,min:number,max:number):string{
+ if(min===max)return counted(max,NOUNS.day,true);
  if(max===2)return "يوم إلى يومين";
- return arabic(min)+" إلى "+arabic(max)+(max<=10?" أيام":market==="eg"||market==="iq"?" يوم":" يومًا");
+ return min+" إلى "+counted(max,NOUNS.day,true);
 }
-/** Sentences built from a number, one per market, in that market's dialect. Part of the market dictionary (dictionary.ts). */
-export const policyTemplates:Record<MarketCode,{shippingFlat:(fee:string)=>string;deliveryWithin:(days:string)=>string;returnsWithin:(days:string)=>string;returnsDefectWithin:(days:string)=>string}>={
- sa:{shippingFlat:fee=>"رسوم التوصيل داخل المملكة "+fee+" للطلب كاملًا.",deliveryWithin:d=>"عادةً يصل الطلب بعد التأكيد خلال "+d+".",returnsWithin:d=>"يمكنك طلب الاسترجاع خلال "+d+". احتفظي برقم الطلب.",returnsDefectWithin:d=>"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب إرجاعه خلال "+d+"."},
- ae:{shippingFlat:fee=>"التوصيل لجميع الإمارات بـ"+fee+" للطلب كاملًا.",deliveryWithin:d=>"يستغرق التوصيل عادةً "+d+" بعد تأكيد الطلب.",returnsWithin:d=>"تقدرين تطلبين الاسترجاع خلال "+d+". احتفظي برقم الطلب.",returnsDefectWithin:d=>"إذا وصلج منتج معيب أو مختلف عن الوصف، تقدرين تطلبين إرجاعه خلال "+d+"."},
- om:{shippingFlat:fee=>"رسوم التوصيل داخل عُمان "+fee+" للطلب كاملًا.",deliveryWithin:d=>"عادةً يوصل الطلب بعد التأكيد خلال "+d+".",returnsWithin:d=>"يمكنك طلب الإرجاع خلال "+d+". احتفظي برقم الطلب.",returnsDefectWithin:d=>"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب إرجاعه خلال "+d+"."},
- eg:{shippingFlat:fee=>"الشحن بـ"+fee+" للطلب كله.",deliveryWithin:d=>"التوصيل عادةً بياخد "+d+" بعد تأكيد الطلب.",returnsWithin:d=>"تقدري ترجّعي المنتج أو تستبدليه خلال "+d+". احتفظي بالفاتورة.",returnsDefectWithin:d=>"لو المنتج وصلك فيه عيب أو مختلف عن الوصف، تقدري ترجّعيه خلال "+d+"."},
- iq:{shippingFlat:fee=>"أجرة التوصيل "+fee+" للطلب كله، بكل المحافظات.",deliveryWithin:d=>"التوصيل عادةً ياخذ "+d+" بعد تأكيد الطلب.",returnsWithin:d=>"تگدرين ترجّعين المنتج خلال "+d+". احتفظي برقم الطلب.",returnsDefectWithin:d=>"إذا وصلچ المنتج بيه عيب أو يختلف عن الوصف، تگدرين ترجّعينه خلال "+d+"."},
-};
-const amount=(market:MarketCode,minor:number)=>{const digits=markets[market].minorDigits,v=minor/10**digits;return arabic(Number.isInteger(v)?v.toLocaleString("en-US").replace(/,/g,"٬"):v.toFixed(digits))+" "+marketIdentity[market].currencyLabel;};
+/** Sentences built from a confirmed number. One text for all five markets; the country name is the only local word. Part of the market dictionary (dictionary.ts). */
+const templates=(market:MarketCode)=>({
+ shippingFlat:(fee:string)=>"رسوم التوصيل داخل "+marketLocal[market].name+" "+fee+" للطلب كله.",
+ deliveryWithin:(d:string)=>"بعد تأكيد الطلب، يصل عادةً خلال "+d+".",
+ returnsWithin:(d:string)=>"يمكنكِ طلب الاسترجاع خلال "+d+". احتفظي برقم الطلب.",
+ returnsDefectWithin:(d:string)=>"إذا وصلكِ منتج معيب أو مختلف عن الوصف، يمكنكِ طلب استرجاعه خلال "+d+".",
+});
+export const policyTemplates:Record<MarketCode,ReturnType<typeof templates>>={sa:templates("sa"),ae:templates("ae"),om:templates("om"),eg:templates("eg"),iq:templates("iq")};
+const amount=(market:MarketCode,minor:number)=>{const digits=markets[market].minorDigits,v=minor/10**digits;return (Number.isInteger(v)?v.toLocaleString("en-US"):v.toFixed(digits))+" "+marketIdentity[market].currencyLabel;};
 /**
  * The three policy sentences for a market: our hand-written one while the confirmed facts say the same (or say nothing),
  * the template sentence when a confirmed fact differs. Egypt's zone list stays hand-written; only a flat fee is templated.

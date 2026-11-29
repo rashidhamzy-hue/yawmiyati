@@ -23,7 +23,7 @@ export function FreeDeliveryBar({market,state,where}:{market:MarketCode;state:Fr
  </div>;
 }
 
-const dateLabel=(iso:string,market:MarketCode)=>{try{return new Intl.DateTimeFormat(markets[market].locale+"-u-ca-gregory",{day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(iso));}catch{return iso.slice(0,10);}};
+const dateLabel=(iso:string,market:MarketCode)=>{try{return new Intl.DateTimeFormat(markets[market].numberLocale,{day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(iso));}catch{return iso.slice(0,10);}};
 /** "Offer until <date>" with a countdown from the offer's real end date. No end date, no line. */
 export function OfferUntil({market,endsAt,compact=false}:{market:MarketCode;endsAt:string;compact?:boolean}){
  const copy=shopCopy(market),left=timeLeft(endsAt);

@@ -1,20 +1,26 @@
 /**
  * Language guard for the five storefronts (run in CI with `bun scripts/check-market-dictionaries.ts`).
- * Fails when:
+ * The rule since 29 Nov 2026 (docs/ARABIC-STYLE.md): one clear standard Arabic in all five markets, feminine address;
+ * a market differs only in its local facts. Fails when:
  *   1. a market's dictionary misses a key another market has, or holds an empty value;
  *   2. Latin letters leak into customer-facing Arabic text (a short allow-list covers real needs);
  *   3. banned wording appears: M9 placeholders, supplier identity, invented urgency or savings;
- *   4. one market's dialect markers appear in another market's dictionary;
- *   5. new hard-coded Arabic sentences are added to storefront components instead of the dictionary
+ *   4. a dialect or slang word appears, in ANY market (the list in language-rules.ts says what to write instead);
+ *   5. the spelling standard is broken: tanween, hamza, ة/ه, ى/ي, punctuation, digits, the feminine «كِ»;
+ *   6. a string differs between two markets by more than a local fact (country, currency, phone word, region word);
+ *   7. new hard-coded Arabic sentences are added to storefront components instead of the dictionary
  *      (a per-file ceiling that may only go down).
  * No network, no build needed. `--report` prints every finding and the hard-coded counts without failing.
+ * `--dump <file>` writes every string of every market as JSON (used for the proofreading review).
  */
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { marketDictionary } from "../src/lib/store/dictionary";
 import { markets, type MarketCode } from "../src/lib/store/markets";
 // One rule set for the dictionaries and for the pages the brain writes.
-import { BANNED_WORDING, DIALECT_MARKERS } from "../supabase/functions/_shared/brain/language-rules";
+import { BANNED_WORDING, BANNED_DIALECT, SPELLING, HOUSE_SPELLING, bareFeminineKaf } from "../supabase/functions/_shared/brain/language-rules";
+import { marketLocal } from "../src/lib/store/market-local";
+import { marketIdentity } from "../src/lib/store/market-identity";
 
 const MARKETS = Object.keys(markets) as MarketCode[];
 const report = process.argv.includes("--report");
@@ -27,7 +33,7 @@ function flatten(value: unknown, key: string, out: Entry[]): Entry[] {
   if (typeof value === "string") out.push({ key, text: value });
   else if (typeof value === "function") {
     let text = "";
-    try { text = String((value as (...a: unknown[]) => unknown)(value.length && /count|n\b|i\b/.test(String(value)) ? 3 : "٣", 5)); }
+    try { text = String((value as (...a: unknown[]) => unknown)(value.length && /count|n\b|i\b/.test(String(value)) ? 3 : "3", 5)); }
     catch { try { text = String((value as (...a: unknown[]) => unknown)(3, 5)); } catch { text = ""; } }
     out.push({ key: key + "()", text });
   } else if (Array.isArray(value)) value.forEach((v, i) => flatten(v, `${key}[${i}]`, out));
@@ -63,18 +69,48 @@ const BANNED = BANNED_WORDING;
 const REAL_END_DATE_KEY = /^shop\.offerEndsIn\(\)$/;
 for (const m of MARKETS) for (const e of dict[m]) for (const [re, why] of BANNED) if (re.test(e.text) && !(why === "invented urgency" && REAL_END_DATE_KEY.test(e.key))) fail(`[banned] ${m}.${e.key}: ${why}: "${e.text.slice(0, 70)}"`);
 
-// ---- 4. Dialect markers that belong to one market only ----
-const DIALECT = DIALECT_MARKERS;
+// ---- 4. Dialect and slang: banned in every market ----
 for (const m of MARKETS) for (const e of dict[m]) {
   if (DATA_KEY.test(e.key)) continue;
-  for (const d of DIALECT) {
-    if (d.owner.includes(m)) continue;
+  for (const d of BANNED_DIALECT) {
     const hit = e.text.match(d.re);
-    if (hit) fail(`[dialect] ${m}.${e.key}: ${d.name} wording "${hit[0]}" in "${e.text.slice(0, 70)}"`);
+    if (hit) fail(`[dialect] ${m}.${e.key}: ${d.name} "${hit[0]}" in "${e.text.slice(0, 70)}" → write: ${d.say}`);
   }
 }
 
-// ---- 5. Hard-coded Arabic in storefront components: a ceiling per file that may only go down ----
+// ---- 5. Spelling standard, and the feminine «كِ» ----
+for (const m of MARKETS) for (const e of dict[m]) {
+  if (DATA_KEY.test(e.key)) continue;
+  for (const d of [...SPELLING, ...HOUSE_SPELLING]) {
+    const hit = e.text.match(d.re);
+    if (hit) fail(`[spelling] ${m}.${e.key}: ${d.name} "${hit[0]}" in "${e.text.slice(0, 70)}" → ${d.say}`);
+  }
+  for (const w of bareFeminineKaf(e.text)) fail(`[spelling] ${m}.${e.key}: "${w}" addresses the shopper without the kasra → ${w}ِ (or add the word to FINAL_KAF_OK if its ك is part of the word)`);
+}
+
+// ---- 6. Only local facts differ between markets ----
+// Each market's local words are replaced by placeholders; what is left must be identical in all five markets.
+// The keys below hold a market's own FACTS (fees, delivery times, return rules, which photograph leads), not wording.
+const FACT_KEY = /^(service\.(shipping|delivery|returns)|experience\.(heroAlt|questions\[\d+\]\.answer)|pages\.(buyerQuestions|helpGroups|terms)\[\d+\]\[1\]|policyPage\.groups\[\d+\]\[[01]\])$/;
+const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function neutral(m: MarketCode, text: string): string {
+  const l = marketLocal[m], id = marketIdentity[m];
+  let t = text;
+  for (const [value, token] of [[id.fullName, "{country}"], [l.currencyDefinite, "{currency}"], [id.currencyLong, "{currency}"], [id.currencyLabel, "{cur}"], [l.name, "{country}"], [l.phone, "{phone}"], [l.phone.replace(/^ال/, ""), "{phone}"], [l.region, "{region}"]] as const)
+    t = t.replace(new RegExp(escape(value), "g"), token);
+  return t;
+}
+for (const e of dict.sa) {
+  if (DATA_KEY.test(e.key) || FACT_KEY.test(e.key)) continue;
+  const base = neutral("sa", e.text);
+  for (const m of MARKETS) {
+    if (m === "sa") continue;
+    const other = dict[m].find((x) => x.key === e.key);
+    if (other && other.text !== e.text && neutral(m, other.text) !== base) fail(`[differs] ${m}.${e.key} is not the same sentence as sa: "${other.text.slice(0, 60)}" vs "${e.text.slice(0, 60)}". Only local facts (market-local.ts) may differ.`);
+  }
+}
+
+// ---- 7. Hard-coded Arabic in storefront components: a ceiling per file that may only go down ----
 const ARABIC = /[؀-ۿ]/;
 function hardcoded(file: string): number {
   let n = 0;
@@ -87,18 +123,21 @@ function hardcoded(file: string): number {
 }
 /** No customer-facing sentence lives in a storefront component (ceiling file is empty since session 4). Preview-only and owner components sit in src/components/preview and src/components/owner. */
 const CEILING: Record<string, number> = JSON.parse(readFileSync(join(import.meta.dir, "market-dictionary-ceiling.json"), "utf8"));
-const dirs = ["src/components/store", "src/components/analytics"];
+const dirs = ["src/components/store", "src/components/analytics", "src/routes"];
 const counts: Record<string, number> = {};
 for (const dir of dirs) for (const f of readdirSync(dir).filter((x) => x.endsWith(".tsx"))) {
   const n = hardcoded(join(dir, f));
   if (n) counts[join(dir, f)] = n;
 }
-counts["src/routes/__root.tsx"] = hardcoded("src/routes/__root.tsx");
+// Customer components that live beside the dictionary files.
+for (const f of readdirSync("src/lib/store").filter((x) => x.endsWith(".tsx"))) { const n = hardcoded(join("src/lib/store", f)); if (n) counts[join("src/lib/store", f)] = n; }
 for (const [file, n] of Object.entries(counts)) {
   const max = CEILING[file] ?? 0;
   if (n > max) fail(`[hard-coded] ${file}: ${n} Arabic strings in the component (ceiling ${max}). Put customer-facing text in the market dictionary.`);
 }
 
+const dumpAt = process.argv.indexOf("--dump");
+if (dumpAt > 0) (await import("node:fs")).writeFileSync(process.argv[dumpAt + 1]!, JSON.stringify(dict, null, 1));
 if (report) {
   console.log(JSON.stringify(Object.fromEntries(Object.entries(counts).sort((a, b) => b[1] - a[1])), null, 1));
   console.log(`dictionary strings per market: ${MARKETS.map((m) => m + " " + dict[m].length).join(", ")}`);
@@ -107,4 +146,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   console.error(`\nMarket dictionary guard: ${problems.length} problem(s).`);
   if (!report) process.exit(1);
-} else console.log(`Market dictionary guard passed: ${MARKETS.length} markets, ${dict.sa.length} strings each, no missing keys, Latin leaks, banned wording or mixed dialect.`);
+} else console.log(`Market dictionary guard passed: ${MARKETS.length} markets, ${dict.sa.length} strings each, no missing keys, Latin leaks, banned wording, dialect or spelling faults, and only local facts differ between markets.`);

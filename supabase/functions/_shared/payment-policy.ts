@@ -1,5 +1,5 @@
 export const paymentLabel = "الدفع عند الاستلام";
-export const paymentAnswer = "الدفع عند الاستلام فقط. لا يتوفر الدفع الإلكتروني عبر الموقع.";
+export const paymentAnswer = "الدفع عند الاستلام فقط. لا يتوفّر الدفع الإلكتروني عبر الموقع.";
 
 export function asksAboutPayment(message: string): boolean {
   const text = message.toLowerCase().replace(/[\u064b-\u065f\u0640]/g, "").replace(/[أإآ]/g, "ا");

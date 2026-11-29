@@ -9,7 +9,7 @@ describe("COD checkout form",()=>{
   render(<CodCheckoutForm market="eg" onValidityChange={onValid}/>);
   const phone=screen.getByLabelText("رقم الموبايل");
   fireEvent.change(phone,{target:{value:"123"}});fireEvent.blur(phone);
-  expect(screen.getByRole("alert").textContent).toMatch(/رقم الموبايل مش صحيح/);
+  expect(screen.getByRole("alert").textContent).toMatch(/رقم الموبايل غير صحيح/);
   expect(phone.getAttribute("aria-invalid")).toBe("true");
   fireEvent.change(screen.getByLabelText("الاسم الكامل"),{target:{value:"منى أحمد"}});
   fireEvent.change(phone,{target:{value:"٠١٠ ١٢٣٤ ٥٦٧٨"}});

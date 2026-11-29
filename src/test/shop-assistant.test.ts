@@ -4,7 +4,7 @@ import {customerServiceCopy} from "../lib/store/customer-service-copy";
 it("explains categories without inventing products",()=>{
  expect(SHOP_ASSISTANT_SUGGESTIONS).toHaveLength(4);
  expect(localShopAnswer("كيف أختار القسم المناسب؟","sa",[])).toContain("المطبخ والقهوة");
- expect(localShopAnswer("هل توجد منتجات؟","sa",[])).toContain("ما لقيت منتجات");
+ expect(localShopAnswer("هل توجد منتجات؟","sa",[])).toContain("لم أجد بين منتجاتنا");
 });
 it("responds only with really displayed approved product titles",()=>{
  const rows=[{listing_id:"verified",slug:"approved",title:"منتج معتمد",price_minor:"1500",currency:"SAR"}];
@@ -13,8 +13,8 @@ it("responds only with really displayed approved product titles",()=>{
 });
 it("does not invent unsupported shipping, offers or supplier return windows",()=>{
  expect(localShopAnswer("كم يستغرق التوصيل؟","ae",[])).toContain(customerServiceCopy.ae.shipping);
- expect(localShopAnswer("كم يستغرق التوصيل؟","ae",[])).not.toMatch(/٢–٥ أيام|مجاني/);
- expect(localShopAnswer("هل لديك خصم؟","sa",[])).toContain("لا يمكنني");
+ expect(localShopAnswer("كم يستغرق التوصيل؟","ae",[])).not.toMatch(/2–5 أيام|مجاني/);
+ expect(localShopAnswer("هل لديك خصم؟","sa",[])).toContain("لا أذكر سعرًا أو خصمًا");
 });
 it("keeps assistant COD, shipping and returns consistent with published service copy",()=>{
  for(const market of ["sa","ae","om","eg","iq"] as const){

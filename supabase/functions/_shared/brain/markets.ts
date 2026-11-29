@@ -20,25 +20,27 @@ export type MarketFacts = {
   defaultDeliveryRateBps: number;
   /** Approximate units of local currency per 1 USD, for thresholds and cost reporting only (assumption). */
   perUsd: number;
+  /** Since 29 Nov 2026 every store is written in the same standard Arabic (docs/ARABIC-STYLE.md); kept as a field because store-facts JSON and prompts carry it. */
   dialect: string;
   retailerHints: string[];
 };
 
+const STANDARD_ARABIC = "clear simple Modern Standard Arabic, feminine address, no dialect";
 export const MARKETS: Record<Market, MarketFacts> = {
   sa: { code: "sa", country: "SA", countryName: "Saudi Arabia", currency: "SAR", minorDigits: 2, shippingMinor: 2800,
-    vatOnAddedProfitBps: 1500, refusalChargeMinor: 0, defaultDeliveryRateBps: 7500, perUsd: 3.75, dialect: "Saudi (Najdi/Hijazi-neutral, light Gulf)",
+    vatOnAddedProfitBps: 1500, refusalChargeMinor: 0, defaultDeliveryRateBps: 7500, perUsd: 3.75, dialect: STANDARD_ARABIC,
     retailerHints: ["amazon.sa", "noon.com/saudi-en", "jarir.com", "extra.com", "centrepointstores.com/sa", "namshi.com", "homecentre.com/sa", "ikea.com/sa", "alsaifgallery.com", "nahdionline.com"] },
   ae: { code: "ae", country: "AE", countryName: "United Arab Emirates", currency: "AED", minorDigits: 2, shippingMinor: 1900,
-    vatOnAddedProfitBps: 0, refusalChargeMinor: 0, defaultDeliveryRateBps: 7500, perUsd: 3.6725, dialect: "Emirati/Gulf",
+    vatOnAddedProfitBps: 0, refusalChargeMinor: 0, defaultDeliveryRateBps: 7500, perUsd: 3.6725, dialect: STANDARD_ARABIC,
     retailerHints: ["amazon.ae", "noon.com/uae-en", "carrefouruae.com", "sharafdg.com", "namshi.com", "homecentre.com/ae", "ikea.com/ae"] },
   om: { code: "om", country: "OM", countryName: "Oman", currency: "OMR", minorDigits: 3, shippingMinor: 3000,
-    vatOnAddedProfitBps: 0, refusalChargeMinor: 0, defaultDeliveryRateBps: 7000, perUsd: 0.3845, dialect: "Omani/Gulf",
+    vatOnAddedProfitBps: 0, refusalChargeMinor: 0, defaultDeliveryRateBps: 7000, perUsd: 0.3845, dialect: STANDARD_ARABIC,
     retailerHints: ["amazon.ae", "noon.com", "lulu", "carrefour oman", "talabat mart oman"] },
   eg: { code: "eg", country: "EG", countryName: "Egypt", currency: "EGP", minorDigits: 2, shippingMinor: 10000,
-    vatOnAddedProfitBps: 0, refusalChargeMinor: 500, defaultDeliveryRateBps: 6500, perUsd: 48, dialect: "Egyptian (Cairene)",
+    vatOnAddedProfitBps: 0, refusalChargeMinor: 500, defaultDeliveryRateBps: 6500, perUsd: 48, dialect: STANDARD_ARABIC,
     retailerHints: ["amazon.eg", "noon.com/egypt-en", "jumia.com.eg", "btech.com", "2b.com.eg", "carrefouregypt.com"] },
   iq: { code: "iq", country: "IQ", countryName: "Iraq", currency: "IQD", minorDigits: 3, shippingMinor: 7000000,
-    vatOnAddedProfitBps: 0, refusalChargeMinor: 0, defaultDeliveryRateBps: 7000, perUsd: 1310, dialect: "Iraqi (Baghdadi)",
+    vatOnAddedProfitBps: 0, refusalChargeMinor: 0, defaultDeliveryRateBps: 7000, perUsd: 1310, dialect: STANDARD_ARABIC,
     retailerHints: ["miswag.com", "elryan.com", "amazon (shipped to Iraq)", "noon (shipped to Iraq)"] },
 };
 

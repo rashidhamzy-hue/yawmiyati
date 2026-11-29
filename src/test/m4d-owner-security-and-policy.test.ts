@@ -53,13 +53,13 @@ describe("M4D owner-supplied supplier evidence stays internal",()=>{
    .toEqual(["28","19","3",null,"7000"]);
   expect(Object.values(t).every(x=>x.status==="historic_unverified"&&!x.customerPriceAuthorized&&!x.checkoutEnabled&&!x.supplierConnected)).toBe(true);
   const customer=JSON.stringify([saudiDelivery,saudiShippingPage,marketPolicyPages]);
-  expect(customer).toContain("٣ ريالات عُمانية");
+  expect(customer).toContain("3 ريالات عُمانية");
   expect(customer).toContain("الدفع");
  });
  it("does not turn unverified delivery or return windows into customer promises",()=>{
   const content=JSON.stringify([saudiDelivery,saudiShippingPage,marketPolicyPages]);
-  expect(content).toContain("٧ أيام");
-  expect(marketPolicyPages.iq.groups.find(row=>row[0].includes("استرجاع"))?.[1]).not.toMatch(/[٠-٩]/);
+  expect(content).toContain("7 أيام");
+  expect(marketPolicyPages.iq.groups.find(row=>row[0].includes("أسترجع"))?.[1]).not.toMatch(/[٠-٩\d]/);
   expect(content).not.toMatch(/المورّد|المورد|Taager|سيتم نشر|عند بدء استقبال الطلبات/);
  });
 });

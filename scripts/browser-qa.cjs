@@ -5,7 +5,8 @@ const path=require("node:path");
 const assert=require("node:assert/strict");
 const base=process.env.QA_BASE_URL||"http://127.0.0.1:4173";
 const markets=["sa","ae","om","eg","iq"];
-const searchLabels={sa:"دوّري على اللي يعجبك",ae:"شو ودّج تلاقين؟",om:"وش في بالك اليوم؟",eg:"بتدوّري على إيه؟",iq:"شنو ببالچ اليوم؟"};
+// Labels come from the market dictionary (scripts/qa-labels.ts), never from strings repeated here.
+const labels=JSON.parse(require("node:child_process").execFileSync("bun",["scripts/qa-labels.ts"],{encoding:"utf8"}));
 const viewports=[320,390,768,1024,1440];
 const output=path.join(process.cwd(),"artifacts","browser-qa");
 fs.mkdirSync(output,{recursive:true});
@@ -57,19 +58,19 @@ async function main(){
        console.warn("ASSET WARNING "+label+": "+lovProxyImages+" editorial images depend on Lovable asset proxy; see issue #75");
        if(process.env.QA_REQUIRE_PORTABLE_IMAGES==="true")throw Error(label+": non-portable editorial assets");
      }
-     const heroSearch=page.getByRole("button",{name:searchLabels[market]});
+     const heroSearch=page.getByRole("button",{name:labels[market].heroSearch});
      await heroSearch.click();
-     const dialog=page.getByRole("dialog",{name:"بحث يومياتي الذكي"});
+     const dialog=page.getByRole("dialog",{name:labels[market].searchDialog});
      await dialog.waitFor({state:"visible"});
      assert.equal(new URL(page.url()).pathname,"/"+market,label+": search navigated away");
      await page.keyboard.press("Escape");
      await dialog.waitFor({state:"hidden"});
      if(width<768){
-       const mobileNav=page.getByRole("navigation",{name:"التنقل السريع للجوال"});
+       const mobileNav=page.getByRole("navigation",{name:labels[market].quickNav});
        assert.ok(await mobileNav.isVisible(),label+": mobile bottom navigation missing");
-       await mobileNav.getByRole("button",{name:"البحث"}).click();
+       await mobileNav.getByRole("button",{name:labels[market].tabSearch}).click();
        await dialog.waitFor({state:"visible"});
-       await dialog.getByRole("button",{name:"إغلاق البحث"}).click();
+       await dialog.getByRole("button",{name:labels[market].searchClose}).click();
        await dialog.waitFor({state:"hidden"});
      }
      if(width===390||width===1440){

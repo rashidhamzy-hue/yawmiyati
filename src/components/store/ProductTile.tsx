@@ -7,7 +7,7 @@ import {shopCopy} from "@/lib/store/shop-copy";
 
 export type TileImage={url:string;alt:string}|null|undefined;
 export const listingImage=(item:PublicListing):TileImage=>item.image?{url:productMediaPath(item.image,360),alt:item.title}:null;
-const shortDate=(iso:string,market:MarketCode)=>{try{return new Intl.DateTimeFormat(markets[market].locale+"-u-ca-gregory",{day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(iso));}catch{return iso.slice(0,10);}};
+const shortDate=(iso:string,market:MarketCode)=>{try{return new Intl.DateTimeFormat(markets[market].numberLocale,{day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(iso));}catch{return iso.slice(0,10);}};
 export const productHref=(market:MarketCode,slug:string)=>`/${market}/p/${encodeURIComponent(slug)}`;
 
 /** One product card for every grid and rail. Shows only what the released listing carries. */

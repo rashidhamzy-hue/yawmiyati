@@ -19,14 +19,15 @@ export function ApprovedProductGallery({detail,market,extras}:{detail:PublicDeta
   const [variantId,setVariantId]=useState("");
   const image=product.images[selected] ?? product.images[0];
   const chosenVariant=product.variants.find(v=>v.id===variantId);
-  return <article dir="rtl" className="grid gap-6 lg:grid-cols-2" aria-label="تفاصيل المنتج">
+  const pc=pageCopy(market);
+  return <article dir="rtl" className="grid gap-6 lg:grid-cols-2" aria-label={pc.productDetails}>
     <div className="space-y-3">
       <div className="flex aspect-square items-center justify-center overflow-hidden rounded-2xl border bg-muted">
         {image?<img key={image.id} src={image.url} alt={image.alt} loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-contain"/>:
-        <div className="flex flex-col items-center gap-3 px-5 text-center text-muted-foreground"><ImageOff aria-hidden="true" className="h-12 w-12"/><span>لا تتوفر صورة معتمدة لهذا المنتج</span></div>}
+        <div className="flex flex-col items-center gap-3 px-5 text-center text-muted-foreground"><ImageOff aria-hidden="true" className="h-12 w-12"/><span>{pc.noPicture}</span></div>}
       </div>
-      {product.images.length>1&&<div role="group" aria-label="معرض صور المنتج" className="flex flex-wrap gap-2">
-        {product.images.map((img,index)=><button key={img.id} type="button" aria-label={`عرض الصورة ${index+1}`} aria-pressed={image?.id===img.id} onClick={()=>setSelected(index)} className="h-16 w-16 overflow-hidden rounded-xl border-2 aria-current={false} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" style={{borderColor:image?.id===img.id?"currentColor":undefined}}><img src={img.url} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover"/></button>)}
+      {product.images.length>1&&<div role="group" aria-label={pc.galleryLabel} className="flex flex-wrap gap-2">
+        {product.images.map((img,index)=><button key={img.id} type="button" aria-label={pc.showPhoto(index+1)} aria-pressed={image?.id===img.id} onClick={()=>setSelected(index)} className="h-16 w-16 overflow-hidden rounded-xl border-2 aria-current={false} focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary" style={{borderColor:image?.id===img.id?"currentColor":undefined}}><img src={img.url} alt="" loading="lazy" referrerPolicy="no-referrer" className="h-full w-full object-cover"/></button>)}
       </div>}
     </div>
     <div className="space-y-5">
@@ -34,9 +35,9 @@ export function ApprovedProductGallery({detail,market,extras}:{detail:PublicDeta
       <p className="text-sm">{paymentLabel}</p>
       <p className="text-xl font-bold">{product.price}</p>
       {product.description.trim()&&<p className="whitespace-pre-wrap break-words text-sm leading-7 text-muted-foreground">{product.description}</p>}
-      {product.variants.length>0&&<fieldset className="space-y-2"><legend className="text-sm font-bold">الخيارات المعتمدة</legend><div className="flex flex-wrap gap-2">{product.variants.map(v=><button key={v.id} type="button" aria-pressed={chosenVariant?.id===v.id} onClick={()=>setVariantId(v.id)} className={`min-h-11 rounded-xl border px-4 py-2 text-sm ${chosenVariant?.id===v.id?"border-primary bg-muted font-bold":""}`}>{v.label}</button>)}</div><p className="text-xs text-muted-foreground">اختيار للعرض فقط؛ لا توجد معلومات مخزون أو شراء مؤكدة.</p></fieldset>}
-      {product.specifications.length>0&&<section aria-label="المواصفات المعتمدة"><h2 className="mb-3 text-base font-bold">المواصفات</h2><dl className="divide-y rounded-xl border px-4">{product.specifications.map((s,index)=><div key={index} className="grid grid-cols-2 gap-3 py-3 text-sm"><dt className="font-semibold">{s.label}</dt><dd className="break-words text-muted-foreground">{s.value}</dd></div>)}</dl></section>}
-      <p className="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">هذه معاينة للمنتج وليست صفحة لإتمام الطلب. لا تُجمع منها بيانات دفع أو يُنشأ بها طلب شراء.</p>
+      {product.variants.length>0&&<fieldset className="space-y-2"><legend className="text-sm font-bold">{pc.optionsTitle}</legend><div className="flex flex-wrap gap-2">{product.variants.map(v=><button key={v.id} type="button" aria-pressed={chosenVariant?.id===v.id} onClick={()=>setVariantId(v.id)} className={`min-h-11 rounded-xl border px-4 py-2 text-sm ${chosenVariant?.id===v.id?"border-primary bg-muted font-bold":""}`}>{v.label}</button>)}</div><p className="text-xs text-muted-foreground">{pc.optionsNote}</p></fieldset>}
+      {product.specifications.length>0&&<section aria-label={pc.specsTitle}><h2 className="mb-3 text-base font-bold">{pc.specsTitle}</h2><dl className="divide-y rounded-xl border px-4">{product.specifications.map((s,index)=><div key={index} className="grid grid-cols-2 gap-3 py-3 text-sm"><dt className="font-semibold">{s.label}</dt><dd className="break-words text-muted-foreground">{s.value}</dd></div>)}</dl></section>}
+      <p className="rounded-xl bg-muted px-4 py-3 text-sm text-muted-foreground">{pc.previewNote}</p>
     </div>
   </article>;
 }

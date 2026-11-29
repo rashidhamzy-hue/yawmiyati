@@ -19,7 +19,7 @@ describe("M10B verified approved-product route",()=>{
   await waitFor(()=>expect(screen.getByRole("article",{name:"تفاصيل المنتج"})).toBeTruthy());
   expect(screen.getByRole("heading",{name:detail.title})).toBeTruthy();
   expect(screen.getByText(detail.description)).toBeTruthy();
-  expect(screen.getByText("لا تتوفر صورة معتمدة لهذا المنتج")).toBeTruthy();
+  expect(screen.getByText("الصورة غير متاحة")).toBeTruthy();
   expect(container.textContent).not.toMatch(/تم قبول طلبك|تم إرسال الطلب بنجاح/);
   expect(screen.queryByRole("button",{name:"شراء الآن"})).toBeNull();
  });
@@ -40,7 +40,7 @@ describe("M10B verified approved-product route",()=>{
   expect(screen.getByRole("button",{name:"حجم كبير"}).getAttribute("aria-pressed")).toBe("true");
   expect(screen.getByText("ستانلس ستيل")).toBeTruthy();
   rerender(<ApprovedProductGallery market="sa" detail={detail} extras={{...approved,market:"eg"}}/>);
-  expect(screen.getByText("لا تتوفر صورة معتمدة لهذا المنتج")).toBeTruthy();
+  expect(screen.getByText("الصورة غير متاحة")).toBeTruthy();
   expect(screen.queryByText("ستانلس ستيل")).toBeNull();
  });
 });

@@ -114,24 +114,24 @@ import {daysPhrase,fetchPolicyFacts,parsePolicyFacts,policySentences} from "../l
 import {storeFacts} from "../lib/seo/endpoints";
 import {customerServiceCopy} from "../lib/store/customer-service-copy";
 import {preparePages,changedLines} from "../lib/store/taager-pages";
-describe("customer copy from confirmed facts, in each dialect",()=>{
+describe("customer copy from confirmed facts",()=>{
  it("keeps our written sentences while the confirmed facts say the same or nothing",()=>{
   for(const m of ["sa","ae","om","eg","iq"] as const)expect(policySentences(m,null).changed).toEqual([]);
   const same=parsePolicyFacts({delivery_fee:{flat_minor:2800,zones:null},delivery_days:{min:2,max:5},returns:{days:7,defect_only:false}});
   expect(policySentences("sa",same)).toMatchObject({shipping:customerServiceCopy.sa.shipping,delivery:customerServiceCopy.sa.delivery,returns:customerServiceCopy.sa.returns,changed:[]});
   expect(policySentences("om",parsePolicyFacts({returns:{days:15,defect_only:true}})).changed).toEqual([]);
  });
- it("writes the confirmed number in the market's own words when it differs, and never names the supplier",()=>{
+ it("writes the confirmed number in the same standard sentence when it differs, and never names the supplier",()=>{
   const iq=policySentences("iq",parsePolicyFacts({delivery_fee:{flat_minor:8000000},delivery_days:{min:2,max:4},returns:{days:3,defect_only:false}}));
   expect(iq.changed).toEqual(["shipping","delivery","returns"]);
-  expect(iq.shipping).toBe("أجرة التوصيل ٨٬٠٠٠ د.ع للطلب كله، بكل المحافظات.");
-  expect(iq.delivery).toBe("التوصيل عادةً ياخذ ٢ إلى ٤ أيام بعد تأكيد الطلب.");
-  expect(iq.returns).toBe("تگدرين ترجّعين المنتج خلال ٣ أيام. احتفظي برقم الطلب.");
-  expect(policySentences("eg",parsePolicyFacts({delivery_days:{min:1,max:5}})).delivery).toBe("التوصيل عادةً بياخد ١ إلى ٥ أيام بعد تأكيد الطلب.");
-  expect(policySentences("ae",parsePolicyFacts({returns:{days:14,defect_only:true}})).returns).toContain("١٤ يومًا");
-  expect(daysPhrase("ae",1,2)).toBe("يوم إلى يومين");expect(daysPhrase("eg",14,14)).toBe("١٤ يوم");expect(daysPhrase("sa",2,2)).toBe("يومين");
+  expect(iq.shipping).toBe("رسوم التوصيل داخل العراق 8,000 د.ع للطلب كله.");
+  expect(iq.delivery).toBe("بعد تأكيد الطلب، يصل عادةً خلال 2 إلى 4 أيام.");
+  expect(iq.returns).toBe("يمكنكِ طلب الاسترجاع خلال 3 أيام. احتفظي برقم الطلب.");
+  expect(policySentences("eg",parsePolicyFacts({delivery_days:{min:1,max:5}})).delivery).toBe("بعد تأكيد الطلب، يصل عادةً خلال 1 إلى 5 أيام.");
+  expect(policySentences("ae",parsePolicyFacts({returns:{days:14,defect_only:true}})).returns).toContain("14 يومًا");
+  expect(daysPhrase("ae",1,2)).toBe("يوم إلى يومين");expect(daysPhrase("eg",14,14)).toBe("14 يومًا");expect(daysPhrase("sa",2,2)).toBe("يومين");
   const facts=storeFacts("iq",parsePolicyFacts({delivery_fee:{flat_minor:8000000}}));
-  expect(facts.shipping).toContain("٨٬٠٠٠");expect(facts.delivery).toBe(customerServiceCopy.iq.delivery);expect(JSON.stringify(facts)).not.toMatch(/taager|merchant/i);
+  expect(facts.shipping).toContain("8,000");expect(facts.delivery).toBe(customerServiceCopy.iq.delivery);expect(JSON.stringify(facts)).not.toMatch(/taager|merchant/i);
  });
  it("reads the public facts through the RPC and treats any failure as no facts",async()=>{
   const ok=(async(_u:unknown,init?:RequestInit)=>{expect(JSON.parse(String(init!.body))).toEqual({p_store:"sa"});return new Response(JSON.stringify({delivery_fee:{flat_minor:3200,zones:null},delivery_days:null,returns:null}));}) as unknown as typeof fetch;

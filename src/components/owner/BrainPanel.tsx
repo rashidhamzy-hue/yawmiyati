@@ -263,7 +263,9 @@ function ProductCard({ it, market, busy, decide }: { it: BrainItem; market: Mark
     <details className="mt-2 text-sm">
       <summary className="cursor-pointer text-xs font-semibold text-primary">Research, page draft and cross-sell</summary>
       {r.summary && <p className="mt-2 text-xs text-muted-foreground">{r.summary}</p>}
-      {listings.length > 0 && <ul className="mt-2 space-y-1 text-xs">{listings.map((l, i) => <li key={i}><a href={l.url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-primary underline">{l.retailer}<ExternalLink className="h-3 w-3" aria-hidden="true" /></a> · {money(l.price_minor, market)} · {l.match}{l.cited ? "" : " · unverified"}</li>)}</ul>}
+      {listings.length > 0 && <ul className="mt-2 space-y-1 text-xs">{listings.map((l, i) => <li key={i}><a href={l.url} target="_blank" rel="noreferrer noopener" className="inline-flex items-center gap-1 text-primary underline">{l.retailer}<ExternalLink className="h-3 w-3" aria-hidden="true" /></a> · {money(l.price_minor, market)} · {l.match}{l.kind && l.kind !== "unknown" ? " · " + l.kind : ""}{l.page === "listing" ? " · seen on a search or category page" : ""}{l.cited ? "" : " · unverified"}</li>)}</ul>}
+      {listings.length > 0 && <p className="mt-1 text-xs text-muted-foreground">Prices seen {String(listings[0]?.seen_at ?? r.researched_at ?? "").slice(0, 10) || "date not recorded"}; each shop name opens the page the price was read from.</p>}
+      {listings.length === 0 && !r.error && r.researched_at && <p className="mt-1 text-xs text-amber-800">Research found no shop price for this product ({String(r.researched_at).slice(0, 10)}). It is priced from cost and the margin band only.</p>}
       {(r.demand_signals ?? []).length > 0 && <p className="mt-1 text-xs">Demand: {r.demand_signals.map((s: any) => s.signal).join(" · ")}</p>}
       {r.error && <p className="mt-1 text-xs text-destructive">Research error: {r.error}</p>}
       {c.description && <div dir="rtl" className="mt-3 rounded-xl border bg-card p-3 text-right">
@@ -273,6 +275,7 @@ function ProductCard({ it, market, busy, decide }: { it: BrainItem; market: Mark
         <p className="mt-2 text-xs text-muted-foreground" dir="auto">SEO: {c.seo?.title} — {c.seo?.meta_description} · /{c.seo?.slug}</p>
         <p className="text-xs text-muted-foreground" dir="auto">Keywords: {(c.seo?.keywords ?? []).join("، ")}</p>
         {(c.issues ?? []).length > 0 && <p className="mt-1 text-xs text-amber-800" dir="ltr">Checks: {c.issues.join(", ")}</p>}
+        {(c.language_notes ?? []).length > 0 && <ul className="mt-1 list-disc pl-5 text-xs text-amber-800" dir="ltr">{c.language_notes.map((n: string) => <li key={n} dir="auto">{n}</li>)}</ul>}
       </div>}
       {(it.merchandising?.cross_sell ?? []).length > 0 && <p className="mt-2 text-xs">Pairs well with: {it.merchandising!.cross_sell.map((x: any) => x.title).join(" · ")}</p>}
     </details>

@@ -31,7 +31,7 @@ describe("WhatsApp assistant: one number for the five stores",()=>{
   expect(marketInText("أنا في مصر")).toBe("eg");expect(marketInText("أطلب للسعودية")).toBe("sa");expect(marketInText("مرحبا")).toBeNull();
   expect(orderNumberIn("طلبي رقم #1042")).toBe("1042");expect(orderNumberIn("YM-20031")).toBe("20031");expect(orderNumberIn("رقم ١٠٤٢")).toBe("1042");expect(orderNumberIn("كم السعر")).toBeNull();
  });
- it("answers policy questions with the store's own published sentences, in each market's words",()=>{
+ it("answers policy questions with the store's own published sentences",()=>{
   for(const m of ["sa","ae","om","eg","iq"] as const){
    const f=facts(m);
    expect(planMessage({text:"كيف الدفع؟",type:"text"},f,products,O)).toEqual({kind:"reply",text:f.payment,intent:"payment"});
@@ -39,7 +39,7 @@ describe("WhatsApp assistant: one number for the five stores",()=>{
    expect(d).toMatchObject({kind:"reply",intent:"delivery"});expect((d as {text:string}).text).toContain(f.delivery);
    expect(planMessage({text:"كيف أرجع المنتج؟",type:"text"},f,products,O)).toEqual({kind:"reply",text:f.returns,intent:"returns"});
   }
-  expect(facts("eg").assistant.greeting).not.toBe(facts("sa").assistant.greeting);
+  expect(facts("eg").assistant.greeting).toBe(facts("sa").assistant.greeting); // one language for every market
  });
  it("shows real products with their current price and link, and admits when nothing fits",()=>{
   const f=facts("sa");

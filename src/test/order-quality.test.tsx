@@ -35,11 +35,11 @@ describe("order-quality filter",()=>{
   const a=await basketHash([{sku:"A",quantity:2},{sku:"B",quantity:1}]),b=await basketHash([{sku:"B",quantity:1},{sku:"A",quantity:2}]);
   expect(a).toMatch(/^[0-9a-f]{64}$/);expect(a).toBe(b);expect(a).not.toBe(await basketHash([{sku:"A",quantity:1},{sku:"B",quantity:1}]));
  });
- it("answers politely in each market's dialect, never naming a reason",()=>{
+ it("answers politely in the same clear Arabic in every market, never naming a reason",()=>{
   for(const m of ["sa","ae","om","eg","iq"] as const){const c=shopCopy(m);
    expect(c.orderRefused).toMatch(/واتساب/);expect(c.orderNeedsConfirm).toMatch(/واتساب/);expect(c.privacyOrdersText.length).toBeGreaterThan(80);
    expect(c.orderRefused).not.toMatch(/قائمة|سوداء|محظور|مرتجع|رفض/);}
-  expect(shopCopy("eg").orderRefused).toMatch(/دلوقتي/);expect(shopCopy("iq").orderRefused).toMatch(/هسه/);expect(shopCopy("sa").orderRefused).toMatch(/الحين/);
+  expect(new Set((["sa","ae","om","eg","iq"] as const).map(m=>shopCopy(m).orderRefused)).size).toBe(1);expect(shopCopy("eg").orderRefused).not.toMatch(/دلوقتي|هسه|الحين/);
  });
 });
 

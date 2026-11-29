@@ -43,12 +43,12 @@ describe("M10D proof-based public categories",()=>{
  });
  it("shows only verified category items; a different category or country is not mislabeled",async()=>{
   const {unmount}=render(<ApprovedCategoryProductGrid market="sa" slug="kitchen" categoryTitle="المطبخ والقهوة"/>);
-  await waitFor(()=>expect(screen.getByRole("heading",{name:"منتجات المطبخ والقهوة"})).toBeTruthy());
+  await waitFor(()=>expect(screen.getByRole("heading",{name:"منتجات قسم المطبخ والقهوة"})).toBeTruthy());
   expect(screen.getByText("إبريق قهوة معتمد")).toBeTruthy();
   expect(screen.queryByText("منظّم منزلي")).toBeNull();
   unmount();
   const page=render(<StoreCategoryPage market="sa" slug="kitchen"/>);
-  await waitFor(()=>expect(screen.getByRole("heading",{name:"منتجات المطبخ والقهوة"})).toBeTruthy());
+  await waitFor(()=>expect(screen.getByRole("heading",{name:"منتجات قسم المطبخ والقهوة"})).toBeTruthy());
   page.unmount();
   const e=render(<ApprovedCategoryProductGrid market="ae" slug="kitchen" categoryTitle="المطبخ والقهوة"/>);
   expect(e.container.textContent).not.toContain("إبريق قهوة معتمد");

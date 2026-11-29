@@ -25,7 +25,7 @@ it.each(["help","terms","privacy","shipping-returns"] as const)(
  if(topic==="shipping-returns"){
   expect(container.textContent).toContain(customerServiceCopy.sa.shipping);
   expect(container.textContent).toContain(customerServiceCopy.sa.returns);
-  expect(container.textContent).toContain("حقوقك النظامية");
+  expect(container.textContent).toContain("حقوقكِ النظامية");
  }
 });
 it.each(["cart","checkout","order"] as const)(

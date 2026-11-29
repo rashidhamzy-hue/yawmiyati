@@ -8,19 +8,19 @@ it("names the country and the local riyal in the header, with no emoji flag and 
  expect(chooser).toBeTruthy();
  expect(chooser.textContent).toContain("السعودية");expect(chooser.textContent).not.toMatch(/[\u{1F1E6}-\u{1F1FF}]/u);
  expect(chooser.textContent).toContain("ر.س");
- expect(screen.getByRole("button",{name:"افتح بحث يومياتي"})).toBeTruthy();
- fireEvent.click(screen.getByRole("button",{name:"افتح بحث يومياتي"}));
- expect(screen.getByRole("dialog",{name:"بحث يومياتي الذكي"})).toBeTruthy();
+ expect(screen.getByRole("button",{name:"فتح البحث في يومياتي"})).toBeTruthy();
+ fireEvent.click(screen.getByRole("button",{name:"فتح البحث في يومياتي"}));
+ expect(screen.getByRole("dialog",{name:"البحث في يومياتي"})).toBeTruthy();
  expect(screen.getByRole("searchbox",{name:"ابحثي في منتجات يومياتي"})).toBeTruthy();
  fireEvent.click(screen.getByRole("button",{name:"إغلاق البحث"}));
- expect(screen.queryByRole("dialog",{name:"بحث يومياتي الذكي"})).toBeNull();
+ expect(screen.queryByRole("dialog",{name:"البحث في يومياتي"})).toBeNull();
  expect(screen.getByRole("navigation",{name:"التنقل الرئيسي"})).toBeTruthy();
 });
 it("provides mobile-menu navigation with real section links",()=>{
  render(<StoreHeader market="sa"/>);
  fireEvent.click(screen.getByRole("button",{name:"فتح القائمة"}));
- expect(screen.getByRole("navigation",{name:"قائمة الجوال"})).toBeTruthy();
- expect(within(screen.getByRole("navigation",{name:"قائمة الجوال"})).getByRole("link",{name:"الأقسام"}).getAttribute("href")).toBe("/sa#discover");
+ expect(screen.getByRole("navigation",{name:"القائمة"})).toBeTruthy();
+ expect(within(screen.getByRole("navigation",{name:"القائمة"})).getByRole("link",{name:"الأقسام"}).getAttribute("href")).toBe("/sa#discover");
 });
 it("keeps all five flags and local currencies independent",()=>{
  expect(Object.keys(marketIdentity)).toEqual(["sa","ae","om","eg","iq"]);

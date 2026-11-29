@@ -38,11 +38,11 @@ describe("root: visitors from our countries go to their store, everyone else and
  it("the chooser links every store with its own hreflang, and home pages point x-default at it",()=>{
   const {container}=render(<StoreChooser/>);
   expect([...container.querySelectorAll("[data-store-link]")].map(a=>[a.getAttribute("href"),a.getAttribute("hreflang")])).toEqual([["/sa","ar-SA"],["/ae","ar-AE"],["/om","ar-OM"],["/eg","ar-EG"],["/iq","ar-IQ"]]);
-  expect(screen.getByRole("heading",{level:1}).textContent).toBe("تفاصيل صغيرة تجمّل يومك");
+  expect(screen.getByRole("heading",{level:1}).textContent).toBe("تفاصيل صغيرة تجمّل يومكِ");
   expect(screen.getByRole("heading",{level:2}).textContent).toBe("اختاري بلد التوصيل");
   // Each store says what it offers in its own words, with the currency by name and no flag emoji.
   expect(container.querySelector('[data-store-link="eg"]')!.textContent).toContain("جنيه مصري");
-  expect(container.querySelector('[data-store-link="eg"]')!.textContent).toContain("الدفع كاش عند الاستلام · التوصيل جوه مصر");
+  expect(container.querySelector('[data-store-link="eg"]')!.textContent).toContain("الدفع عند الاستلام · التوصيل داخل مصر");
   expect(container.textContent).not.toMatch(/[\u{1F1E6}-\u{1F1FF}]/u);
   expect(container.querySelector("img")!.getAttribute("src")).toMatch(/^\/media\/photo-/);
   expect(sharedPageLinks("eg").find(l=>l.hrefLang==="x-default")!.href).toBe("https://yawmiyati.shop/");
@@ -85,11 +85,11 @@ describe("the notice bar",()=>{
   const {default:CountryNotice}=await import("../components/store/CountryNotice");
   return render(<CountryNotice market={market}/>);
  };
- it("speaks the store's dialect, offers her own store, and remembers the dismissal in this browser",async()=>{
+ it("offers her own store in the store's one language, and remembers the dismissal in this browser",async()=>{
   const first=await mount("AE","sa");
   await waitFor(()=>expect(first.container.querySelector("[data-country-notice=other_store]")).toBeTruthy());
-  expect(first.container.textContent).toContain("أنتِ في الإمارات، وهذا المتجر يوصّل داخل السعودية بس.");
-  expect(screen.getByRole("link",{name:"روحي لمتجر الإمارات"}).getAttribute("href")).toBe("/ae");
+  expect(first.container.textContent).toContain("أنتِ في الإمارات، وهذا المتجر يوصّل داخل السعودية فقط.");
+  expect(screen.getByRole("link",{name:"انتقلي إلى متجر الإمارات"}).getAttribute("href")).toBe("/ae");
   fireEvent.click(screen.getByRole("button",{name:"إغلاق التنبيه"}));
   expect(first.container.querySelector("[data-country-notice]")).toBeNull();
   expect(window.localStorage.getItem("yawmiyati.place.sa.ae")).toBe("1");
@@ -114,14 +114,14 @@ describe("order form: the delivery country is the store's country",()=>{
   expect(phoneFromOtherMarket("sa","+971501234567")).toBe("ae");expect(phoneFromOtherMarket("sa","00201012345678")).toBe("eg");
   expect(phoneFromOtherMarket("sa","+966501234567")).toBeNull();expect(phoneFromOtherMarket("sa","0501234567")).toBeNull();expect(phoneFromOtherMarket("eg","+9611234567")).toBeNull();
   const e=validateCod("sa",{name:"سارة أحمد",phone:"+971501234567",city:"الرياض",address:"حي النخيل شارع 5",notes:""});
-  expect(e.phone).toContain("هذا رقم من الإمارات");expect(e.phone).toContain("داخل السعودية");
+  expect(e.phone).toContain("هذا الرقم من الإمارات");expect(e.phone).toContain("داخل السعودية");
   expect(validateCod("sa",{name:"سارة أحمد",phone:"12345",city:"الرياض",address:"حي النخيل شارع 5",notes:""}).phone).toMatch(/05xxxxxxxx/);
   expect(validateCod("eg",{name:"منى علي",phone:"01012345678",city:"القاهرة",address:"مدينة نصر شارع 9",notes:""}).phone).toBeUndefined();
  });
  it("shows the fixed country and that the person receiving pays on delivery",()=>{
   const {container}=render(<CodCheckoutForm market="iq"/>);
   const box=container.querySelector("[data-delivery-country=iq]")!;
-  expect(box.textContent).toContain("العراق");expect(box.textContent).toContain("التوصيل داخل العراق بس");expect(box.textContent).toContain("اللي يستلم الطلب هو اللي يدفع عند الاستلام");
+  expect(box.textContent).toContain("العراق");expect(box.textContent).toContain("التوصيل داخل العراق فقط");expect(box.textContent).toContain("مَن يستلم الطلب هو مَن يدفع عند الاستلام");
   expect(container.querySelector("select[name=country],input[name=country]")).toBeNull(); // nothing to change
  });
 });

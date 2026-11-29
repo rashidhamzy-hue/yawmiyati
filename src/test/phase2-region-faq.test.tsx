@@ -6,12 +6,8 @@ import {StoreInfoPage} from "../components/store/StoreInfoPage";
 import {marketExperience} from "../lib/store/market-experience";
 import {customerServiceCopy} from "../lib/store/customer-service-copy";
 
-const countries=[
- ["ae","تفاصيل تليق بذوقج","شو ودّج تلاقين؟"],
- ["om","للبيت تفاصيله","وش في بالك اليوم؟"],
- ["eg","كل يوم فيه حاجة","بتدوّري على إيه؟"],
- ["iq","كل يوم يصير أحلى","شنو ببالچ اليوم؟"]
-] as const;
+// One language in every market (docs/ARABIC-STYLE.md): the same heading and search label, each market's own facts.
+const countries=(["ae","om","eg","iq"] as const).map(m=>[m,"كل يوم يستحق","ابحثي عمّا تريدين"] as const);
 describe("distinct five-market storefronts",()=>{
  it.each(countries)("%s local heading, search and unique FAQs",(market,heading,search)=>{
   const {container}=render(<MarketPreview market={market}/>);
@@ -38,7 +34,7 @@ describe("Saudi FAQ",()=>{
  it("has four balanced, non-duplicated service questions",()=>{
   const {container}=render(<MarketPreview market="sa"/>);
   const summaries=Array.from(container.querySelectorAll("#questions summary")).map(n=>n.textContent?.trim());
-  expect(summaries).toHaveLength(4);
-  expect(new Set(summaries).size).toBe(4);
+  expect(summaries).toHaveLength(5);
+  expect(new Set(summaries).size).toBe(5);
  });
 });

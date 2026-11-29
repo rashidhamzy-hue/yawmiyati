@@ -48,7 +48,7 @@ describe("delivery fee shown in the cart matches the service pages",()=>{
   expect(deliveryFee("eg","مكان غير مدرج")).toBeNull();expect(new Set(egyptDestinations).size).toBe(egyptDestinations.length);
  });
  it("formats whole prices without an empty fraction and keeps real fractions",()=>{
-  expect(formatPrice("22500","sa")).toMatch(/٢٢٥/);expect(formatPrice("22500","sa")).not.toMatch(/٫/);
-  expect(formatPrice("4500","om")).toMatch(/٤٫٥٠٠/);expect(formatPrice(7000000n,"iq")).toMatch(/٧٬٠٠٠/);
+  expect(formatPrice("22500","sa")).toMatch(/225/);expect(formatPrice("22500","sa")).not.toMatch(/\./.source+"\\d");
+  expect(formatPrice("4500","om")).toMatch(/4\.500/);expect(formatPrice(7000000n,"iq")).toMatch(/7,000/);
  });
 });

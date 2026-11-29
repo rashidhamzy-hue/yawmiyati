@@ -10,6 +10,7 @@
  * explicit owner authorization under a future authenticated release process.
  */
 import {markets,type MarketCode} from "./markets";
+import {metaCopy} from "./meta-copy";
 import {marketIdentity} from "./market-identity";
 import {marketExperience} from "./market-experience";
 import type {PublicListing} from "./public-catalog";
@@ -31,7 +32,7 @@ export type SeoDraft={
 const categoryNames:Record<SeoCategory,string>={
  kids:"الأم والطفل",
  home:"المنزل والديكور",kitchen:"المطبخ والقهوة",beauty:"الجمال والعناية",
- fashion:"الأزياء والإكسسوارات",wellness:"الراحة والرفاهية",organize:"التنظيم الذكي",
+ fashion:"الأزياء والإكسسوارات",wellness:"الراحة والاسترخاء",organize:"التنظيم الذكي",
 };
 const safeText=(value:string,max=320)=>value.replace(/\s+/g," ").trim().slice(0,max);
 const validSlug=(slug:unknown):slug is string=>typeof slug==="string"&&
@@ -48,8 +49,7 @@ export function planMarketSeo(market:MarketCode):SeoDraft{
  if(!Object.hasOwn(markets,market))throw Error("invalid_seo_market");
  const c=marketIdentity[market],v=marketExperience[market];
  return draft(market,"home","/"+market+"/",
-  "يومياتي "+c.name+" | "+v.heroStart+" "+v.heroAccent,
-  "اكتشفي أفكار يومياتي لـ"+c.fullName+"؛ "+v.heroDescription+" استكشفي أقسام البيت والقهوة والجمال والعناية واختاري ما يلائم ذوقك.");
+  metaCopy(market).homeTitle,metaCopy(market).homeDescription);
 }
 export function planCategorySeo(market:MarketCode,category:unknown):SeoDraft|null{
  if(!Object.hasOwn(markets,market))throw Error("invalid_seo_market");
@@ -57,8 +57,7 @@ export function planCategorySeo(market:MarketCode,category:unknown):SeoDraft|nul
  const slug=category as SeoCategory;
  const name=categoryNames[slug],id=marketIdentity[market],exp=marketExperience[market];
  return draft(market,"category","/"+market+"/c/"+slug,
-  name+" | أفكار يومياتي "+id.name,
-  "استكشفي قسم "+name+" في يومياتي "+id.fullName+". "+(exp.categoryCaptions[slug]??"أفكار وتفاصيل للحياة اليومية")+". هذا محتوى تحريري للاكتشاف؛ لا يمثل مخزوناً أو عروض شراء مؤكدة.");
+  metaCopy(market).sectionTitle(name),metaCopy(market).sectionDescription(name,exp.categoryCaptions[slug]??""));
 }
 /** Only pre-approved public RPC listing fields; never hallucinate inventory or photos. */
 export function planProductSeo(market:MarketCode,row:unknown):SeoDraft|null{
@@ -74,14 +73,12 @@ export function planProductSeo(market:MarketCode,row:unknown):SeoDraft|null{
     r.synthetic===true||r.mayPublish===false)return null;
  const name=marketIdentity[market].name;
  return draft(market,"product","/"+market+"/p/"+r.slug,
-  r.title+" | يومياتي "+name,
-  "صفحة معلومات "+r.title+" في يومياتي "+name+". عرض البيانات مشروط باعتماد المنتج؛ لا يدل السعر المعروض وحده على توافر المخزون أو قبول طلب شراء.");
+  metaCopy(market).productTitle(r.title),metaCopy(market).productDescription(r.title));
 }
 export function planSearchSeo(market:MarketCode):SeoDraft{
  if(!Object.hasOwn(markets,market))throw Error("invalid_seo_market");
  return draft(market,"search","/"+market+"/search",
-  "البحث | يومياتي "+marketIdentity[market].name,
-  "ابحثي داخل معلومات المنتجات المعتمدة في يومياتي "+marketIdentity[market].fullName+". نتائج البحث ليست دليلاً على توافر المنتجات أو تفعيل الطلبات.");
+  metaCopy(market).searchTitle,metaCopy(market).searchDescription);
 }
 /** No wildcard SEO page generation; no verified domain or launch approval yet. */
 export function buildOfflineSeoInventory():readonly SeoDraft[]{

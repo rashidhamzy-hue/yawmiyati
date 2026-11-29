@@ -1,0 +1,36 @@
+import type {MarketCode} from "./markets";
+import {marketLocal} from "./market-local";
+/**
+ * Page titles and descriptions (browser tab, search result, shared link) for every store page.
+ * One text in one standard Arabic for all five markets (docs/ARABIC-STYLE.md); the country's name is the only
+ * local word. Part of the market dictionary (dictionary.ts), so the language guard reads every line.
+ */
+const build=(market:MarketCode)=>{
+ const store="يومياتي "+marketLocal[market].name,page=(title:string)=>title+" | "+store;
+ return {
+  store,page,
+  homeTitle:store+" | تفاصيل صغيرة تجعل يومكِ أجمل",
+  homeDescription:"متجر "+store+": منتجات للبيت والمطبخ والجمال والعناية، لكِ ولأطفالكِ. الدفع نقدًا عند الاستلام.",
+  homeShareDescription:"منتجات للبيت والمطبخ والجمال والعناية، والدفع نقدًا عند الاستلام.",
+  cartTitle:page("سلتكِ"),checkoutTitle:page("إتمام الطلب"),orderTitle:page("متابعة الطلب"),
+  offersTitle:page("العروض والأطقم"),offersDescription:"أطقم جاهزة وأسعار أقل عند شراء أكثر من قطعة من "+store+".",
+  todayOffersDescription:(day:string)=>"عروض يوم "+day+" في "+store+": أسعار اليوم تنتهي عند منتصف الليل، والدفع نقدًا عند الاستلام.",
+  setTitle:page("طقم يومياتي"),
+  searchTitle:page("البحث"),searchDescription:"ابحثي في منتجات "+store+".",
+  helpTitle:page("مركز المساعدة"),helpDescription:"إجابات واضحة عن الطلب والدفع والتوصيل والاسترجاع في "+store+".",
+  privacyTitle:page("سياسة الخصوصية"),privacyDescription:"ما البيانات التي نحتاج إليها لتوصيل طلبكِ، وما الذي لا نجمعه أبدًا.",
+  termsTitle:page("شروط الاستخدام"),termsDescription:"ما تحتاجين إلى معرفته عن المنتجات والأسعار والطلبات في "+store+".",
+  shippingTitle:page("الدفع والتوصيل والاسترجاع"),
+  infoFallbackTitle:page("معلومات المتجر"),infoFallbackDescription:"معلومات عن "+store+".",
+  storyTitle:page("قصتنا"),
+  sectionTitle:(section:string)=>page(section),
+  sectionDescription:(section:string,caption:string)=>"تسوّقي من قسم "+section+" في "+store+": "+caption+". الدفع نقدًا عند الاستلام.",
+  sectionNotFoundTitle:page("القسم غير موجود"),sectionNotFoundDescription:"تصفّحي أقسام "+store+".",
+  productTitle:(title:string)=>page(title),
+  productDescription:(title:string)=>title+" من "+store+". الدفع نقدًا عند الاستلام، ونتصل بكِ لتأكيد الطلب قبل الشحن.",
+  productFallbackTitle:page("تفاصيل المنتج"),productFallbackDescription:"اكتشفي منتجات "+store+".",
+  feedDescription:"منتجات "+store,
+ };
+};
+export type MetaCopy=ReturnType<typeof build>;
+export const metaCopy=(market:MarketCode):MetaCopy=>build(market);

@@ -6,7 +6,7 @@ export const SEARCH_GROUPS=[
  {slug:"kitchen",title:"المطبخ والقهوة",terms:["مطبخ","قهوة","كوب","اكواب","دلة","دله","coffee","kitchen","cup"]},
  {slug:"beauty",title:"الجمال والعناية",terms:["جمال","مكياج","بشرة","عناية","كريم","سيروم","beauty","skincare","serum"]},
  {slug:"fashion",title:"الأزياء والإكسسوارات",terms:["ازياء","موضة","ملابس","عباية","حقيبة","اكسسوارات","fashion","accessories","bag"]},
- {slug:"wellness",title:"الراحة والرفاهية",terms:["راحة","رفاهية","استرخاء","عطر","شمعة","wellness","relax"]},
+ {slug:"wellness",title:"الراحة والاسترخاء",terms:["راحة","رفاهية","استرخاء","عطر","شمعة","wellness","relax"]},
  {slug:"organize",title:"التنظيم الذكي",terms:["تنظيم","ترتيب","تخزين","صندوق","رفوف","organize","storage","organizer"]},
 ] as const;
 // Bidirectional synonym sets so customers can search in either colloquial or standard Arabic.

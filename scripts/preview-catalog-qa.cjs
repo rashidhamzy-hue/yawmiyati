@@ -37,7 +37,7 @@ async function main(){
   await page.locator("[data-mobile-buybar]").getByRole("button",{name:"اشتري الآن"}).click();
   await page.locator("[data-cart-door-total]").waitFor();
   assert.equal(await page.locator("[data-cart-door-total]").innerText(),door);
-  assert.ok(await page.getByRole("button",{name:"تأكيد الطلب"}).isDisabled());
+  assert.ok(await page.getByRole("button",{name:/^(تأكيد الطلب|إرسال الطلب)$/}).isDisabled());
   assert.equal(await page.locator("form[action]").count(),0);
   assert.ok(await page.getByRole("button",{name:"إتمام طلب تجريبي"}).isDisabled());
   const sample={sa:"0501234567",ae:"0501234567",om:"91234567",eg:"01012345678",iq:"07701234567"}[market];
