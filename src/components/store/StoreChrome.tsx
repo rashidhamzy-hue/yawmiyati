@@ -59,29 +59,30 @@ export function StoreHeader({market}:{market:MarketCode}){
  const path="/"+market;
  const identity=marketIdentity[market],copy=chromeCopy(market);
  return <><header className="sticky top-0 z-50 border-b border-border/70 bg-background/95">
-  <div className="mx-auto flex min-h-[60px] max-w-7xl items-center gap-3 px-4 sm:min-h-[76px] sm:gap-5 sm:px-6 lg:px-8">
-   <a href={path} className="shrink-0 font-display text-[1.8rem] font-extrabold tracking-tight text-primary sm:text-[2rem]" aria-label={copy.homeOf(identity.name)}>{copy.brand}<span className="text-gold">.</span></a>
+  <div className="mx-auto flex min-h-[60px] max-w-7xl items-center gap-2 px-4 max-[359px]:gap-1 max-[359px]:px-3 sm:min-h-[76px] sm:gap-5 sm:px-6 lg:px-8">
+   <a href={path} className="shrink-0 font-display text-[1.45rem] font-extrabold tracking-tight text-primary min-[360px]:text-[1.6rem] min-[380px]:text-[1.8rem] sm:text-[2rem]" aria-label={copy.homeOf(identity.name)}>{copy.brand}<span className="text-gold">.</span></a>
    <nav aria-label={copy.mainNav} className="mr-5 hidden items-center gap-7 text-sm font-bold lg:flex">{navLinks(copy).map(([title,hash])=><a href={path+(hash.startsWith("/")?hash:hash)} key={hash} className="transition-colors hover:text-primary">{title}</a>)}</nav>
-   <div className="mr-auto flex items-center gap-2">
+   <div className="mr-auto flex min-w-0 items-center gap-1.5 max-[359px]:gap-1 sm:gap-2">
     <details ref={countrySelector} className="group relative">
-     <summary aria-controls="yawmiyati-market-options" className="flex min-h-11 cursor-pointer list-none items-center gap-2 rounded-full border border-border/90 bg-card px-2.5 py-1.5 text-xs font-bold text-foreground shadow-sm transition-colors hover:border-primary/40 hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-3.5">
+     <summary aria-controls="yawmiyati-market-options" data-country-switch="" className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 rounded-full border border-border/90 bg-card px-2.5 py-1.5 sm:gap-2 text-xs font-bold text-foreground shadow-sm transition-colors hover:border-primary/40 hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-3.5">
       <span className="sr-only">{copy.countryCurrency(identity.fullName,identity.currencyLong)}</span>
-      <Flag code={market} size={18} className="ms-0.5"/>
+      <Flag code={market} size={20} className="ms-0.5"/>
       <span className="whitespace-nowrap">{identity.name}</span>
-      <span className="h-4 w-px bg-border"/>
-      <span className="whitespace-nowrap text-[11px] font-extrabold text-primary" dir="rtl">{identity.currencyLabel}</span>
-      <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true"/>
+      {/* The currency sits in the chip from 480 px up; on a phone the menu itself lists country and currency. */}
+      <span className="hidden h-4 w-px bg-border min-[480px]:block"/>
+      <span className="hidden whitespace-nowrap text-[11px] font-extrabold text-primary min-[480px]:inline" dir="rtl">{identity.currencyLabel}</span>
+      <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform group-open:rotate-180 max-[359px]:hidden" aria-hidden="true"/>
      </summary>
      <div id="yawmiyati-market-options" className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+6.75rem)] z-[70] mx-auto max-h-[min(70dvh,560px)] w-auto max-w-sm overflow-y-auto overscroll-contain rounded-2xl border border-border bg-card p-2 shadow-2xl [scrollbar-gutter:stable] sm:absolute sm:inset-x-auto sm:left-0 sm:top-full sm:mt-2 sm:mx-0 sm:max-h-[min(70vh,560px)] sm:w-[290px] sm:max-w-[calc(100vw-32px)] sm:shadow-xl">
       <div className="sticky top-0 z-10 rounded-t-xl bg-card px-3 py-2 text-xs font-bold text-muted-foreground">{copy.chooseCountry}</div>
       {countryCodes.map(code=><a key={code} href={"/"+code} onClick={()=>{if(countrySelector.current)countrySelector.current.open=false;}} aria-current={code===market?"page":undefined} className={"flex min-h-12 items-center gap-3 rounded-xl px-3 py-2 text-sm transition-colors hover:bg-primary-soft focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary "+(code===market?"bg-primary-soft font-bold text-primary":"text-foreground")}>
-       <Flag code={code}/><span className="flex-1">{marketIdentity[code].name}</span><span className="text-xs text-muted-foreground" dir="rtl">{marketIdentity[code].currencyLong}</span>
+       <Flag code={code} size={24}/><span className="flex-1">{marketIdentity[code].name}</span><span className="text-xs text-muted-foreground" dir="rtl">{marketIdentity[code].currencyLong}</span>
       </a>)}
       <p className="border-t px-3 py-2 text-[11px] leading-5 text-muted-foreground">{copy.countryNote}</p>
      </div>
     </details>
     <OfferCartLink market={market}/><ShopCartLink market={market}/>
-    <button type="button" onClick={()=>setSearchOpen(true)} aria-label={copy.openSearch} aria-haspopup="dialog" className="tap grid place-items-center rounded-full border border-border bg-card transition-colors hover:border-primary/40 hover:text-primary"><Search className="h-[19px] w-[19px]"/></button>
+    <button type="button" onClick={()=>setSearchOpen(true)} aria-label={copy.openSearch} aria-haspopup="dialog" className="tap hidden place-items-center min-[480px]:grid rounded-full border border-border bg-card transition-colors hover:border-primary/40 hover:text-primary"><Search className="h-[19px] w-[19px]"/></button>
     <button type="button" className="tap grid place-items-center rounded-full border border-border bg-card transition-colors hover:border-primary/40 lg:hidden" onClick={()=>setMenu(v=>!v)} aria-label={menu?copy.closeMenu:copy.openMenu} aria-expanded={menu} aria-controls="mobile-yawmiyati-menu">{menu?<X className="h-5 w-5"/>:<Menu className="h-5 w-5"/>}</button>
    </div>
   </div>

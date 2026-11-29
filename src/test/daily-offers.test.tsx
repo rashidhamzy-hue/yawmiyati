@@ -34,7 +34,7 @@ describe("daily offers: the brain's proposals",()=>{
    const profit=o.quantity===1?dailyProfit(o.price_minor,l.cost_minor,l.floor_minor,facts):dailyProfit(o.price_minor,o.quantity*l.cost_minor,null,facts);
    expect(profit).toBeGreaterThanOrEqual(dailyRequired(o.price_minor,facts));
    expect(o.price_minor).toBeLessThanOrEqual(Math.floor(o.quantity*l.price_minor*0.95));
-   if(o.quantity===1)expect(o.price_minor).toBeGreaterThanOrEqual(l.floor_minor!);
+   expect(o.price_minor).toBeGreaterThanOrEqual(o.quantity*l.floor_minor!); // never under the supplier's minimum
    expect(o.meta.profit_minor).toBe(profit);
   }
  });

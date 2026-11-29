@@ -53,7 +53,7 @@ export const DAILY_OFFER_PROBLEMS: Record<string, string> = {
   saving_too_small: "Saves her less than 3%: not a real offer.",
   supplier_sale_over: "Taager's sale is over.",
   supplier_sale_ends_sooner: "Taager's sale ends less than 3 days after this day.",
-  under_supplier_minimum: "Under Taager's minimum price (unproven until the first test order).",
+  under_supplier_minimum: "Under Taager's minimum price for that many pieces (not allowed until the first test order proves Taager accepts it).",
   loss: "Would lose money at Taager's current cost.",
   earns_under_the_floor: "Would earn under the $2 floor per delivered order.",
   margin_under_the_band: "Would earn under the band's 15% minimum margin.",
