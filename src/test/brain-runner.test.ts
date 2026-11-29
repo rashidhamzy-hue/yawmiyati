@@ -145,7 +145,7 @@ describe("Yawmiyati Brain end to end (fake Taager store, fake Claude)",()=>{
   expect(build.progress).toMatchObject({target:3,content_written:3});
   expect(Number((build.progress as Record<string,number>).cost_microusd)).toBeGreaterThanOrEqual(0);
   expect(buildTarget({build:{target:100}})).toBe(100);expect(buildTarget({build:{target:500}})).toBeNull();expect(buildTarget({})).toBeNull();
-  expect(buildShortlist(100)).toBe(150);expect(buildShortlist(3)).toBe(13);expect(buildShortlist(200)).toBe(300);
+  expect(buildShortlist(100)).toBe(250);expect(buildShortlist(3)).toBe(23);expect(buildShortlist(200)).toBe(400);
  });
 
  it("pauses instead of overspending when the daily budget is reached",async()=>{

@@ -9,7 +9,7 @@ import { normalizeTaager, TAAGER_MAPPING, type TaagerCatalogRow } from "./taager
 import { capabilityReport, offerKind, type FieldMapping } from "./catalog-analysis.ts";
 import { prefilterRank, prefilterScan, finalScore, selectFinal, merchandise, type PrefilterRow, type StoreCategory } from "./selection.ts";
 import { decidePrice, freeDeliveryThreshold, marketReference, type PriceDecision } from "./economics.ts";
-import { quantityOffersDual, salePlan, taagerFacts, type StockPoint } from "./taager-economics.ts";
+import { quantityOffersDual, salePlan, taagerFacts, titleOverlap, type StockPoint } from "./taager-economics.ts";
 import { orderPictures, parsePictureVerdicts, picturePrompt } from "./bundles.ts";
 import { callClaude, estimateMax, extractJson, type Metered } from "./anthropic.ts";
 import { contentPrompt, contentSourceText, evidenceRows, mappingPrompt, parseContent, parseMapping, parseResearch, researchPrompt } from "./prompts.ts";
@@ -359,11 +359,29 @@ async function stageDecide(d: Deps, run: Run, m: MarketFacts, settings: Settings
     const score = finalScore(decision, { retailers_found: retailers, exact_matches: listings.filter((l) => l.match === "exact").length, demand_signals: (research.demand_signals ?? []).length, risks: research.risks ?? [] }, offers.get(key(a))?.images.length ?? 0, typeof demand === "number" ? demand : 1);
     return { a, decision, score };
   });
-  const chosen = selectFinal(scored.map((x) => ({ product_id: x.a.product_id, variation_id: x.a.variation_id, family_key: x.a.family_key ?? key(x.a), category: x.a.category, score: x.score, blocked: x.decision.state !== "priced" })), settings.selection_size);
+  // Money rules for what may be selected (owner review, 29 Nov): never below Taager's minimum or above its maximum until G1
+  // proves Taager accepts it; never a price that blocks sales; never the same product twice under two Taager ids.
+  const why = new Map<string, string>();
+  for (const x of scored) {
+    const dd = x.decision as PriceDecision & { taager_position?: string; price_blocks_sales?: boolean };
+    if (dd.state !== "priced") continue;
+    if (dd.taager_position === "below_minimum") why.set(key(x.a), "not_selected:market_below_taager_minimum");
+    else if (dd.taager_position === "above_maximum") why.set(key(x.a), "not_selected:above_taager_maximum");
+    else if (dd.price_blocks_sales) why.set(key(x.a), "not_selected:price_blocks_sales");
+  }
+  const keptForDup: { k: string; cost: unknown; floor: unknown; cat: unknown; title: string }[] = [];
+  for (const x of [...scored].sort((p, q) => q.score - p.score)) {
+    if (x.decision.state !== "priced" || why.has(key(x.a))) continue;
+    const e = x.a.economics as { cost_minor?: unknown; floor_minor?: unknown };
+    const twin = keptForDup.find((k) => k.cost === e.cost_minor && k.floor === e.floor_minor && k.cat === x.a.category && titleOverlap(k.title, x.a.title) >= 0.4);
+    if (twin) why.set(key(x.a), "not_selected:same_product_as:" + twin.k);
+    else keptForDup.push({ k: key(x.a), cost: e.cost_minor, floor: e.floor_minor, cat: x.a.category, title: x.a.title });
+  }
+  const chosen = selectFinal(scored.map((x) => ({ product_id: x.a.product_id, variation_id: x.a.variation_id, family_key: x.a.family_key ?? key(x.a), category: x.a.category, score: x.score, blocked: x.decision.state !== "priced" || why.has(key(x.a)) })), settings.selection_size);
   const chosenKeys = new Set(chosen.map(key));
   const updates = scored.map((x) => ({ run_id: run.id, store_code: run.store_code, product_id: x.a.product_id, variation_id: x.a.variation_id, title: x.a.title, offer_kind: x.a.offer_kind,
     stage: chosenKeys.has(key(x.a)) ? "selected" : "not_selected", score: x.score, decision: x.decision,
-    reasons: [...x.a.reasons, ...(x.decision.state === "blocked" ? ["blocked:" + x.decision.blocked_reason] : []), ...(x.decision.notes ?? [])], updated_at: new Date().toISOString() }));
+    reasons: [...x.a.reasons, ...(x.decision.state === "blocked" ? ["blocked:" + x.decision.blocked_reason] : []), ...(why.has(key(x.a)) ? [why.get(key(x.a))!] : []), ...(x.decision.notes ?? [])], updated_at: new Date().toISOString() }));
   for (let i = 0; i < updates.length; i += 500) await d.db.upsert("brain_product_analysis", updates.slice(i, i + 500), "run_id,product_id,variation_id");
   const sel = scored.filter((x) => chosenKeys.has(key(x.a)) && x.decision.state === "priced");
   const threshold = freeDeliveryThreshold(sel.map((x) => ({ price_minor: x.decision.price_minor!, profit_delivered_minor: x.decision.profit_delivered_minor! })), m);
@@ -503,7 +521,8 @@ export function buildProducts(summary: Record<string, unknown>): Set<number> | n
   return clean.length ? new Set(clean) : null;
 }
 /** Research half as many again as the target (blocked prices, weak research and near-duplicates fall out), at most 400. */
-export const buildShortlist = (target: number) => Math.min(400, Math.max(target + 10, Math.ceil(target * 1.5)));
+// About 1 in 3 researched products survives the money rules (owner review, 29 Nov: 3 of 20), so research 2.5x the target.
+export const buildShortlist = (target: number) => Math.min(400, Math.max(target + 20, Math.ceil(target * 2.5)));
 
 /** Advance a run as far as the time budget allows. Returns the saved run. */
 export async function step(d: Deps, runId: string): Promise<Run> {
