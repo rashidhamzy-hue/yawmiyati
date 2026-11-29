@@ -51,9 +51,20 @@ export function estimateMax(model: string, promptTokens: number, maxOutput: numb
 type Block = { type: string; text?: string; content?: unknown; [k: string]: unknown };
 export type CallResult = { text: string; blocks: Block[]; metered: Metered; stop_reason: string; searchedUrls: string[] };
 
+/**
+ * Thinking control for the current models (29 Nov 2026). Thinking counts toward max_tokens: with the defaults, research and
+ * page calls spent their whole budget thinking and returned no JSON. These calls ask for a JSON answer, so:
+ * Haiku: thinking off (allowed at high effort or below). Sonnet: "between_tools" (it cannot be disabled; no tools = no thinking).
+ * Other models: the API default. Effort defaults to "medium".
+ */
+export function thinkingFor(model: string, effort: "low" | "medium" | "high" = "medium"): Record<string, unknown> {
+  if (/haiku/i.test(model)) return { thinking: { type: "disabled" }, output_config: { effort } };
+  if (/sonnet/i.test(model)) return { thinking: { type: "between_tools" }, output_config: { effort } };
+  return {};
+}
 export async function callClaude(opts: {
   apiKey: string; model: string; system: string; user: string; maxTokens: number;
-  webSearch?: { maxUses: number; country: string }; temperature?: number; fetchImpl?: typeof fetch; timeoutMs?: number;
+  webSearch?: { maxUses: number; country: string }; temperature?: number; effort?: "low" | "medium" | "high"; fetchImpl?: typeof fetch; timeoutMs?: number;
   /** Pictures (https URLs) placed before the text, for classification only. */
   images?: string[];
 }): Promise<CallResult> {
@@ -72,7 +83,7 @@ export async function callClaude(opts: {
       method: "POST",
       headers: { "x-api-key": opts.apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({ model: opts.model, max_tokens: opts.maxTokens, system: opts.system, messages,
-        ...(tools ? { tools } : {}) }),
+        ...(tools ? { tools } : {}), ...thinkingFor(opts.model, opts.effort) }),
       // No temperature: the current Claude models reject it ("`temperature` is deprecated for this model", 29 Nov 2026).
       // Callers may still pass one; it is ignored.
       signal: AbortSignal.timeout(opts.timeoutMs ?? 90_000),
