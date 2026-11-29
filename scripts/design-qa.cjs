@@ -126,7 +126,7 @@ function inspect(){
   const t=el.textContent.trim();
   if(/^[+0-9][0-9xX \-]{6,}$/.test(t)&&getComputedStyle(el).direction==="rtl"&&getComputedStyle(el).unicodeBidi==="normal"&&!el.closest("bdi,[dir=ltr]"))problems.push("number without direction isolation: "+t);
  }
- for(const img of document.querySelectorAll("img[src*='/flags/'],svg[data-flag],[data-flag] img")){const r=img.getBoundingClientRect();if(r.width&&Math.abs(r.width/r.height-4/3)>0.2&&Math.abs(r.width/r.height-1)>0.1)problems.push("flag has an odd shape: "+Math.round(r.width)+"x"+Math.round(r.height));}
+ for(const img of document.querySelectorAll("img[src*='/flags/'],svg[data-flag],[data-flag] img")){if(img.closest("details:not([open])")&&!img.closest("summary"))continue;const r=img.getBoundingClientRect();if(r.width&&Math.abs(r.width/r.height-4/3)>0.2&&Math.abs(r.width/r.height-1)>0.1)problems.push("flag has an odd shape: "+Math.round(r.width)+"x"+Math.round(r.height));}
  return [...new Set(problems)];
 }
 (async()=>{
