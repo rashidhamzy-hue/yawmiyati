@@ -92,8 +92,21 @@ export type PrefilterRow = {
 
 /** Deterministic first pass over every offer: who deserves paid research. */
 export function prefilter(offers: OfferRow[], mapping: FieldMapping, m: MarketFacts, shortlistSize: number, opts: { stockHistory?: Map<string, StockPoint[]>; now?: number } = {}): PrefilterRow[] {
+  return prefilterRank(prefilterScan(offers, mapping, m, opts), shortlistSize);
+}
+
+/** What the ranking step needs to spot the same product under several Taager ids, kept on each candidate row. */
+export type DedupInfo = { sku: string | null; alternatives: string[]; first_image: string | null };
+const altSkuList = (alternatives: unknown): string[] => (Array.isArray(alternatives) ? alternatives : [])
+  .flatMap((g) => (g && typeof g === "object" && Array.isArray((g as { alternatives?: unknown }).alternatives) ? (g as { alternatives: unknown[] }).alternatives : [g]))
+  .map((a) => (a && typeof a === "object" && typeof (a as { sku?: unknown }).sku === "string" ? (a as { sku: string }).sku : null)).filter((x): x is string => !!x);
+
+/**
+ * Per-offer part of the prefilter: kills, exclusions and a score for every offer, independent of the others. It can run over
+ * the catalogue in batches (one request each, inside the edge function's CPU budget). Candidates carry `economics.dedup`.
+ */
+export function prefilterScan(offers: OfferRow[], mapping: FieldMapping, m: MarketFacts, opts: { stockHistory?: Map<string, StockPoint[]>; now?: number } = {}): PrefilterRow[] {
   const now = opts.now ?? Date.now();
-  const bySkuKey = new Map<string, OfferRow>();
   const rows: PrefilterRow[] = [];
   // Sellable units: simple products, and variations (their parent "variable" row is not itself orderable).
   const sellable = offers.filter((o) => o.product_type !== "variable" && o.product_type !== "grouped");
@@ -126,19 +139,27 @@ export function prefilter(offers: OfferRow[], mapping: FieldMapping, m: MarketFa
     // Demand: stock leaving Taager's warehouse between syncs, Taager's confirmation rate, new arrivals (no data = neutral).
     const signals = demandSignals({ history: o.sku ? opts.stockHistory?.get(o.sku) : undefined, confirmationRate: o.meta["taager_confirmation_rate"], createdAt: o.meta["taager_created_at"], now });
     const demand = demandFactor(signals);
-    base.economics = { ...base.economics, demand: { ...signals, factor: demand } };
-    bySkuKey.set(`${o.product_id}:${o.variation_id}`, o);
+    const dedup: DedupInfo = { sku: o.sku ?? null, alternatives: altSkuList(o.meta["taager_alternatives"]), first_image: o.images[0]?.src ?? null };
+    base.economics = { ...base.economics, demand: { ...signals, factor: demand }, dedup };
     const score = Math.round(Math.min(spreadUsd, 25) * media * text * cat * kindFactor * video * demand * 100) / 100;
     rows.push({ ...base, stage: "shortlisted", prefilter_score: score, reasons: [zeroMin ? `spread≈$${spreadUsd.toFixed(2)} assumed (Taager minimum profit is 0)` : `spread≈$${spreadUsd.toFixed(2)} at Taager minimum`] });
   }
+  return rows;
+}
+
+/**
+ * Global part of the prefilter over the candidates of every batch: the best offer per family, near-duplicates out,
+ * every section's reserved share, the category cap, then the shortlist cut. Changes `stage` and `reasons` in place.
+ */
+export function prefilterRank(rows: PrefilterRow[], shortlistSize: number): PrefilterRow[] {
   // Keep the best offer per potential family, then cap categories, then cut to the shortlist size.
   const shortlisted = rows.filter((r) => r.stage === "shortlisted").sort((a, b) => b.prefilter_score - a.prefilter_score);
   // The same thing under several Taager ids (Taager's own "exact alternatives", one picture, near-identical titles at a
   // similar cost) is researched once: only the strongest of each group stays on the shortlist.
   const twins = nearDuplicates(shortlisted.map((r) => {
-    const o = bySkuKey.get(`${r.product_id}:${r.variation_id}`);
-    return { key: `${r.product_id}:${r.variation_id}`, sku: o?.sku ?? null, title: r.title, cost_minor: (r.economics.cost_minor as number | null) ?? null, score: r.prefilter_score,
-      alternatives: o?.meta["taager_alternatives"], first_image: o?.images[0]?.src ?? null };
+    const dd = (r.economics.dedup ?? {}) as Partial<DedupInfo>;
+    return { key: `${r.product_id}:${r.variation_id}`, sku: dd.sku ?? null, title: r.title, cost_minor: (r.economics.cost_minor as number | null) ?? null, score: r.prefilter_score,
+      alternatives: [{ alternatives: (dd.alternatives ?? []).map((sku) => ({ sku })) }], first_image: dd.first_image ?? null };
   }));
   const seenFamily = new Set<string>();
   const perCat: Record<string, number> = {};
