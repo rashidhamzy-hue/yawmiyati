@@ -28,7 +28,7 @@ dl.textContent='Download';dl.style.cssText=btn+'background:#2e3071;display:none'
 let stopped=false;stop.onclick=()=>{stopped=true;stop.textContent='Stopping...';};
 box.append(txt,stop,dl);document.body.appendChild(box);
 let head='';
-const show=h=>{txt.innerHTML='<b>Yawmiyati Taager sync v5.1</b><br>'+head+h;};
+const show=h=>{txt.innerHTML='<b>Yawmiyati Taager sync v5.2</b><br>'+head+h;};
 const ansC=prompt('Which countries? Type all, or codes like sa,ae (this page is '+here+').','all');
 if(ansC===null){box.remove();restore();window.__ymSync=0;return;}
 const list=(/^\s*all\s*$/i.test(ansC)?Object.keys(MK):ansC.toLowerCase().split(/[\s,]+/).filter(c=>MK[c]));
@@ -99,7 +99,7 @@ const INFO_RX=/(info|loyalty|help|faq|polic|shipping|delivery|learn|guide|terms|
 const readPages=async mk=>{const out=[];const queue=INFO.map(p=>'/'+mk+'/'+p);const done=new Set();
 for(let n=0;n<queue.length&&n<10&&!stopped;n++){const path=queue[n];if(done.has(path))continue;done.add(path);
 show('Reading Taager information pages: <b>'+path+'</b>');
-const w=await loadFrame(path,true,25000);if(!w){out.push({path,error:'could not open'});continue;}
+let w=await loadFrame(path,true,25000);if(!w){show('Retrying <b>'+path+'</b>...');await S(3000);w=await loadFrame(path,true,45000);}if(!w){out.push({path,error:'could not open'});continue;}
 let last=-1,same=0,text='';for(let i=0;i<50&&same<6;i++){await S(500);try{text=(w.document.body&&w.document.body.innerText)||'';}catch(e){text='';}if(text.length===last&&text.length>0)same++;else{same=0;last=text.length;}}
 let title='',links=[];try{title=w.document.title||'';const as=w.document.querySelectorAll('a[href]');for(const a of as){const u=new URL(a.getAttribute('href'),w.location.href);if(u.origin===location.origin&&u.pathname.indexOf('/'+mk+'/')===0&&INFO_RX.test(u.pathname)&&!SKIP.test(u.pathname)&&!/products/.test(u.pathname))links.push(u.pathname);}}catch(e){}
 links=[...new Set(links)];for(const l of links)if(!done.has(l)&&queue.indexOf(l)<0)queue.push(l);
