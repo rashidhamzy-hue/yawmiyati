@@ -75,19 +75,21 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
 // ---------------- stages ----------------
 // Preferred source: the owner's Taager merchant sync (exact cost / minimum / maximum, tiers, bundles).
 async function stageIngestTaager(d: Deps, run: Run, m: MarketFacts, deadline: number) {
-  const c = run.cursor as { offset?: number; ingested?: number };
-  c.offset ??= 0; c.ingested ??= 0;
-  // At most 3 pages (600 products) per request: an edge function may spend only about 2 s of CPU, and the cursor is saved between calls.
-  for (let pages = 0; pages < 3 && Date.now() < deadline; pages++) {
-    const page = await d.db.select<TaagerCatalogRow>("taager_catalog", `select=market,sku,product_id,variant_id,item_type,name,listing,detail,alternatives,synced_at,price_changed_at&market=eq.${run.store_code}&order=sku&limit=200&offset=${c.offset}`);
+  const c = run.cursor as { offset?: number; ingested?: number; after?: string };
+  c.ingested ??= 0;
+  // Keyset pages of 100 by SKU (the primary key): each read is a few milliseconds and never re-reads earlier rows, unlike an
+  // OFFSET that grows with the catalogue. At most 6 pages (600 products) per request, then the cursor is saved.
+  for (let pages = 0; pages < 6 && Date.now() < deadline; pages++) {
+    const after = c.after ? `&sku=gt.${encodeURIComponent(c.after)}` : "";
+    const page = await d.db.select<TaagerCatalogRow>("taager_catalog", `select=market,sku,product_id,variant_id,item_type,name,listing,detail,alternatives,synced_at,price_changed_at&market=eq.${run.store_code}${after}&order=sku.asc&limit=100`);
     if (page.length) {
       const now = Date.now();
       const rows = page.map((r) => normalizeTaager(run.store_code, m, r, now));
       await d.db.upsert("supplier_offers", rows.map((r) => ({ ...r, last_run_id: run.id, last_seen_at: new Date().toISOString() })), "store_code,provider,product_id,variation_id");
       c.ingested += rows.length;
-      c.offset += page.length;
+      c.after = page[page.length - 1].sku;
     }
-    if (page.length < 200) { run.stage = "audit"; break; }
+    if (page.length < 100) { run.stage = "audit"; break; }
   }
   run.progress.ingested = c.ingested;
   run.progress.woo_total_products = null;
@@ -486,6 +488,7 @@ export async function step(d: Deps, runId: string): Promise<Run> {
   // "Build store → N products": the run carries its own target; the shortlist is sized so N survive pricing and review.
   const target = buildTarget(run.summary);
   if (target) { settings.selection_size = target; settings.shortlist_size = buildShortlist(target); }
+  let hiccup = false;
   try {
     let guard = 0;
     while (run.status === "running" && Date.now() < deadline && guard++ < 10) {
@@ -504,9 +507,21 @@ export async function step(d: Deps, runId: string): Promise<Run> {
       if (["ingest", "audit", "prefilter", "decide"].includes(before)) break;
     }
   } catch (e) {
-    run.status = "failed";
-    (run as Run & { error?: string }).error = String(e).slice(0, 500);
+    const msg = String(e).slice(0, 500);
+    // A database or network hiccup (statement timeout, 502/503/504, dropped connection) is retried by the next call instead of
+    // ending the build: the stage is idempotent and its cursor was saved by the previous call. Five in a row still fail the run.
+    const transient = /57014|statement timeout|_50[234]\b|_50[234]:|network|fetch failed|connection (reset|closed)|ECONNRESET/i.test(msg);
+    const retries = Number((run.summary as { transient_retries?: number }).transient_retries ?? 0);
+    if (transient && retries < 5) {
+      hiccup = true;
+      run.summary.transient_retries = retries + 1;
+      run.summary.last_transient_error = msg;
+    } else {
+      run.status = "failed";
+      (run as Run & { error?: string }).error = msg;
+    }
   }
+  if (!hiccup) { delete run.summary.transient_retries; delete run.summary.last_transient_error; }
   // Live cost of this run in micro-dollars, and how far the build is, for the progress line in /admin.
   try {
     const ledger = await d.db.select<{ cost_microusd: number }>("brain_cost_ledger", `select=cost_microusd&run_id=eq.${run.id}&limit=5000`);

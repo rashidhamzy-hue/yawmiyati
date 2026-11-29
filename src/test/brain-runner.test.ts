@@ -18,10 +18,11 @@ function fakeDb(){
    const [op,...rest]=v.split(".");const arg=rest.join(".");
    if(op==="eq")out=out.filter(r=>String(r[k])===String(val(arg)));
    else if(op==="is")out=out.filter(r=>r[k]===null||r[k]===undefined);
+   else if(op==="gt")out=out.filter(r=>String(r[k])>decodeURIComponent(arg));
    else if(op==="in"){const set=arg.replace(/[()"]/g,"").split(",");out=out.filter(r=>set.includes(String(r[k])));}
   }
   const order=p.get("order");
-  if(order){const [col,dir]=order.split(",")[0].split(".");out=[...out].sort((a,b)=>((Number(b[col])||0)-(Number(a[col])||0))*(dir==="desc"?1:-1));}
+  if(order){const [col,dir]=order.split(",")[0].split(".");out=[...out].sort((a,b)=>typeof a[col]==="string"&&isNaN(Number(a[col]))?String(a[col]).localeCompare(String(b[col]))*(dir==="desc"?-1:1):((Number(b[col])||0)-(Number(a[col])||0))*(dir==="desc"?1:-1));}
   const off=Number(p.get("offset")??0),lim=Number(p.get("limit")??1e9);
   return out.slice(off,off+lim);
  }
@@ -184,6 +185,26 @@ function taagerRow(i:number){
 }
 
 describe("Yawmiyati Brain on Taager merchant data",()=>{
+ it("reads a large catalogue in keyset pages and survives a database hiccup",async()=>{
+  const {db,t}=fakeDb();
+  t.brain_settings.push({store_code:"sa",daily_budget_microusd:10_000_000,research_model:"claude-haiku-5-5",content_model:"claude-sonnet-5-5",shortlist_size:12,selection_size:6,max_searches_per_product:3,delivery_rate_bps:null,field_mapping:{}});
+  t.brain_runs.push({id:"run-k",store_code:"sa",stage:"ingest",status:"running",cursor:{},progress:{},summary:{},locked_until:null});
+  for(let i=1;i<=730;i++)t.taager_catalog.push(taagerRow(i));
+  const real=db.select.bind(db);let reads=0;
+  (db as unknown as {select:typeof db.select}).select=(async(table:string,q:string)=>{
+   if(table==="taager_catalog"&&++reads===9)throw Error('db_GET_taager_catalog_500: {"code":"57014","message":"canceling statement due to statement timeout"}');
+   return real(table,q);}) as typeof db.select;
+  const deps={db,market:"sa" as const,woo:null,anthropicKey:"sk-test",fetchImpl:fakeFetch({research:0,content:0,mapping:0}),concurrency:4,timeBudgetMs:600_000};
+  let run=await step(deps,"run-k");
+  expect(run.status).toBe("running");expect(run.stage).toBe("ingest");
+  run=await step(deps,"run-k"); // the hiccup: kept running, nothing lost
+  expect(run.status).toBe("running");expect((run.summary as Record<string,unknown>).transient_retries).toBe(1);
+  for(let i=0;i<4&&run.stage==="ingest";i++)run=await step(deps,"run-k");
+  expect(run.stage).not.toBe("ingest");
+  expect((run.summary as Record<string,unknown>).transient_retries).toBeUndefined();
+  expect(t.supplier_offers).toHaveLength(730);
+  expect((run.progress as Record<string,number>).ingested).toBe(730);
+ });
  it("reads taager_catalog instead of WooCommerce and prices inside Taager's limits",async()=>{
   const {db,t}=fakeDb();
   t.brain_settings.push({store_code:"sa",daily_budget_microusd:10_000_000,research_model:"claude-haiku-5-5",content_model:"claude-sonnet-5-5",shortlist_size:12,selection_size:6,max_searches_per_product:3,delivery_rate_bps:null,field_mapping:{}});

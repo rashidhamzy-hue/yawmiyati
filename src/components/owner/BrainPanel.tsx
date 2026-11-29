@@ -43,6 +43,8 @@ export function BrainPanel({ market, origin, publicKey, token }: Props) {
         const { run: r } = await client.step(market, runId);
         await load();
         if (r.status !== "running") break;
+        // The server kept the run going after a database or network hiccup: give it a moment before the next call.
+        if ((r.summary as { last_transient_error?: string } | undefined)?.last_transient_error) await new Promise((res) => setTimeout(res, 4000));
       }
     } catch (e) { setError(String((e as Error).message ?? e)); }
     finally { if (alive.current) { setDriving(false); void load(); } }
