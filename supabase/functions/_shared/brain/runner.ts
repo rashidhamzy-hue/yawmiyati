@@ -77,7 +77,8 @@ async function pool<T>(items: T[], n: number, fn: (x: T) => Promise<void>) {
 async function stageIngestTaager(d: Deps, run: Run, m: MarketFacts, deadline: number) {
   const c = run.cursor as { offset?: number; ingested?: number };
   c.offset ??= 0; c.ingested ??= 0;
-  while (Date.now() < deadline) {
+  // At most 3 pages (600 products) per request: an edge function may spend only about 2 s of CPU, and the cursor is saved between calls.
+  for (let pages = 0; pages < 3 && Date.now() < deadline; pages++) {
     const page = await d.db.select<TaagerCatalogRow>("taager_catalog", `select=market,sku,product_id,variant_id,item_type,name,listing,detail,alternatives,synced_at,price_changed_at&market=eq.${run.store_code}&order=sku&limit=200&offset=${c.offset}`);
     if (page.length) {
       const now = Date.now();
@@ -498,6 +499,9 @@ export async function step(d: Deps, runId: string): Promise<Run> {
       else if (run.stage === "merchandise") await stageMerchandise(d, run);
       else break;
       if (run.stage === before && run.status === "running") break; // stage needs another call
+      // One stage per request, then save: the stages over a whole catalogue (audit, prefilter) each need their own CPU budget,
+      // and a request stopped for CPU time saves nothing. The browser calls step again at once.
+      if (["ingest", "audit", "prefilter", "decide"].includes(before)) break;
     }
   } catch (e) {
     run.status = "failed";

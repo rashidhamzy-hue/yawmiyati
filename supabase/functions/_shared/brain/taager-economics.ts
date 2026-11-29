@@ -233,17 +233,37 @@ export type DedupItem = { key: string; sku: string | null; title: string; cost_m
  *   - titles sharing at least 80% of their words with costs within 20% (several ride-on cars, same blender twice).
  */
 export function nearDuplicates(items: DedupItem[]): Map<string, string> {
+  // Same rules as before, indexed so a 4,000-product catalogue stays well inside an edge function's CPU budget:
+  // titles are tokenised once, and only kept items that share a word are scored. The earliest kept match wins, as before.
   const sorted = [...items].sort((a, b) => b.score - a.score || a.key.localeCompare(b.key));
   const altSkus = (i: DedupItem) => new Set((Array.isArray(i.alternatives) ? i.alternatives : []).flatMap((g) => (isRec(g) && Array.isArray(g.alternatives) ? g.alternatives : [g]))
     .map((a) => (isRec(a) && typeof a.sku === "string" ? a.sku : null)).filter((s): s is string => !!s));
-  const kept: (DedupItem & { alts: Set<string> })[] = [];
+  const kept: { key: string; cost: number | null; size: number }[] = [];
+  const byAlt = new Map<string, number>(), bySku = new Map<string, number>(), byImage = new Map<string, number>(), byWord = new Map<string, number[]>();
+  const shared = new Int32Array(items.length + 1);
   const dropped = new Map<string, string>();
   for (const it of sorted) {
-    const alts = altSkus(it);
-    const twin = kept.find((k) => (it.sku && k.alts.has(it.sku)) || (k.sku && alts.has(k.sku))
-      || (!!it.first_image && it.first_image === k.first_image)
-      || (titleOverlap(it.title, k.title) >= 0.8 && it.cost_minor !== null && k.cost_minor !== null && Math.abs(it.cost_minor - k.cost_minor) <= 0.2 * Math.max(it.cost_minor, k.cost_minor)));
-    if (twin) dropped.set(it.key, twin.key); else kept.push({ ...it, alts });
+    const alts = altSkus(it), words = tokens(it.title);
+    let best = Infinity;
+    if (it.sku && byAlt.has(it.sku)) best = Math.min(best, byAlt.get(it.sku)!);
+    for (const s of alts) if (bySku.has(s)) best = Math.min(best, bySku.get(s)!);
+    if (it.first_image && byImage.has(it.first_image)) best = Math.min(best, byImage.get(it.first_image)!);
+    if (words.size >= 2 && it.cost_minor !== null) {
+      const touched: number[] = [];
+      for (const w of words) for (const k of byWord.get(w) ?? []) { if (k >= best) continue; if (shared[k]++ === 0) touched.push(k); }
+      for (const k of touched) {
+        const kk = kept[k], min = Math.min(words.size, kk.size);
+        if (k < best && min >= 2 && shared[k] / min >= 0.8 && kk.cost !== null && Math.abs(it.cost_minor - kk.cost) <= 0.2 * Math.max(it.cost_minor, kk.cost)) best = k;
+        shared[k] = 0;
+      }
+    }
+    if (best !== Infinity) { dropped.set(it.key, kept[best].key); continue; }
+    const idx = kept.length;
+    kept.push({ key: it.key, cost: it.cost_minor, size: words.size });
+    for (const s of alts) if (!byAlt.has(s)) byAlt.set(s, idx);
+    if (it.sku && !bySku.has(it.sku)) bySku.set(it.sku, idx);
+    if (it.first_image && !byImage.has(it.first_image)) byImage.set(it.first_image, idx);
+    for (const w of words) { const l = byWord.get(w); if (l) l.push(idx); else byWord.set(w, [idx]); }
   }
   return dropped;
 }
