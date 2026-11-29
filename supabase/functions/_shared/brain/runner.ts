@@ -210,9 +210,10 @@ async function stagePrefilter(d: Deps, run: Run, m: MarketFacts, settings: Setti
   // A build for chosen products only (the day's approved additions): everything else stays out of this run.
   const only = buildProducts(run.summary);
   if (only) for (const r of rows) if (r.stage === "shortlisted" && !only.has(r.product_id)) { r.stage = "excluded"; r.reasons.push("not_in_this_batch"); }
+  // Whole rows: an upsert is an INSERT … ON CONFLICT, so the required columns must be present even for an update.
   const changed = rows.filter((r) => before.get(`${r.product_id}:${r.variation_id}`) !== r.stage);
   for (let i = 0; i < changed.length; i += 500) {
-    await d.db.upsert("brain_product_analysis", changed.slice(i, i + 500).map((r) => ({ run_id: run.id, store_code: run.store_code, product_id: r.product_id, variation_id: r.variation_id, stage: r.stage, reasons: r.reasons, updated_at: new Date().toISOString() })), "run_id,product_id,variation_id");
+    await d.db.upsert("brain_product_analysis", changed.slice(i, i + 500).map((r) => ({ run_id: run.id, store_code: run.store_code, ...r, updated_at: new Date().toISOString() })), "run_id,product_id,variation_id");
   }
   const by = (s: string) => rows.filter((r) => r.stage === s).length;
   const rates = [...c.pf.rates].sort((a, b) => a - b), mid = rates.length >> 1;

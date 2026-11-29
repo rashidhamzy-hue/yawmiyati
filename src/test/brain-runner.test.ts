@@ -29,7 +29,9 @@ function fakeDb(){
  const db={
   select:async(table:string,q:string)=>structuredClone(filter(t[table],q)),
   insert:async(table:string,rows:unknown)=>{const list=(Array.isArray(rows)?rows:[rows]).map(r=>({id:crypto.randomUUID(),created_at:new Date().toISOString(),...(r as Row)}));t[table].push(...list);return structuredClone(list);},
-  upsert:async(table:string,rows:unknown)=>{for(const r of (Array.isArray(rows)?rows:[rows]) as Row[]){const keys=pk[table];const i=t[table].findIndex(x=>keys.every(k=>String(x[k]??(k==="provider"?"taager_woo":0))===String(r[k]??(k==="provider"?"taager_woo":0))));if(i>=0)t[table][i]={...t[table][i],...r};else t[table].push({...r});}return null;},
+  upsert:async(table:string,rows:unknown)=>{for(const r of (Array.isArray(rows)?rows:[rows]) as Row[]){
+   // Like Postgres: an upsert is an insert first, so NOT NULL columns must be present even when the row exists.
+   if(table==="brain_product_analysis"&&(r.title===undefined||r.offer_kind===undefined))throw Error("db_POST_brain_product_analysis_400: 23502 not-null");const keys=pk[table];const i=t[table].findIndex(x=>keys.every(k=>String(x[k]??(k==="provider"?"taager_woo":0))===String(r[k]??(k==="provider"?"taager_woo":0))));if(i>=0)t[table][i]={...t[table][i],...r};else t[table].push({...r});}return null;},
   patch:async(table:string,q:string,body:unknown)=>{const hit=filter(t[table],q);for(const r of hit)Object.assign(r,body as Row);return structuredClone(hit);},
   rpc:async(fn:string)=>fn==="brain_spent_today"?t.brain_cost_ledger.reduce((s,r)=>s+Number(r.cost_microusd),0):null,
  } as unknown as Db;
