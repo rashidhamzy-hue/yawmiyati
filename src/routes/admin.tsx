@@ -12,6 +12,7 @@ import { BrainPanel } from "@/components/owner/BrainPanel";
 import { TaagerImport } from "@/components/owner/TaagerImport";
 import { TaagerRules } from "@/components/owner/TaagerRules";
 import { OffersPanel } from "@/components/owner/OffersPanel";
+import { DailyOffersPanel } from "@/components/owner/DailyOffersPanel";
 import { MorningBrief } from "@/components/owner/MorningBrief";
 import { OrderQualityPanel } from "@/components/owner/OrderQualityPanel";
 import { AssistantPanel } from "@/components/owner/AssistantPanel";
@@ -162,6 +163,7 @@ function OwnerDashboard(){
    {origin&&key&&<TaagerRules key={"rules-"+market} market={market} origin={origin} publicKey={key} token={token}/>}
    {origin&&key&&<MorningBrief key={"brief-"+market} market={market} origin={origin} publicKey={key} token={token}/>}
    {origin&&key&&<BrainPanel key={"brain-"+market} market={market} origin={origin} publicKey={key} token={token}/>}
+   {origin&&key&&<DailyOffersPanel key={"daily-offers-"+market} market={market} origin={origin} publicKey={key} token={token}/>}
    {origin&&key&&<OffersPanel key={"offers-"+market} market={market} origin={origin} publicKey={key} token={token}/>}
    {origin&&key&&<OrderQualityPanel key={"quality-"+market} market={market} origin={origin} publicKey={key} token={token}/>}
    {origin&&key&&<AssistantPanel key={"assistant-"+market} market={market} origin={origin} publicKey={key} token={token}/>}

@@ -9,9 +9,10 @@ import { prefilter } from "../brain/selection.ts";
 import { normalizeTaager, TAAGER_MAPPING, type TaagerCatalogRow } from "../brain/taager-normalize.ts";
 import { planningBaseBps } from "../brain/runner.ts";
 import { fetchWooOrders, normalizeWooOrder, type WooOrderCreds } from "./woo-orders.ts";
-import { fetchDayFunnel, type PosthogEnv } from "./posthog.ts";
+import { fetchDailyOfferStats, fetchDayFunnel, type PosthogEnv } from "./posthog.ts";
+import { proposeDailyOffers, type DailyInputs } from "../brain/daily-offers.ts";
 import { EMPTY_COUNTS, productVerdict, type ProductCounts } from "./scorecard.ts";
-import { buildBrief, type Brief, type BriefInput, type BriefProduct } from "./brief.ts";
+import { buildBrief, type Brief, type BriefInput, type BriefProduct, type DailyOffersBrief } from "./brief.ts";
 import { seasonalPlans } from "./seasonal.ts";
 import { loadMarket, rulesBrief } from "../brain/taager-facts.ts";
 import { refreshStaleResearch } from "./research-refresh.ts";
@@ -159,6 +160,29 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     }
   }, undefined);
 
+  // 7b. Daily offers: measure yesterday's, propose tomorrow's (8-12 from real economics; fewer when fewer are real, never padded).
+  //     Proposals only: they go live at midnight in the market's own time zone only after "Approve all" (or autopilot, when on).
+  let dailyOffers: DailyOffersBrief | null = null;
+  await attempt("daily_offers", async () => {
+    const inp = await d.db.rpc<DailyInputs & { yesterday?: { day: string; starts_at: string; ends_at: string; slugs: string[] } }>("brain_daily_offer_inputs", { p_store: d.market });
+    if (!inp?.target?.day) { steps.daily_offers = "not available"; return; }
+    const y = inp.yesterday;
+    if (y && Array.isArray(y.slugs) && y.slugs.length) {
+      const seen = d.posthog ? await fetchDailyOfferStats(d.posthog, d.market, y.starts_at, y.ends_at, y.slugs, f).catch(() => null) : null;
+      await d.db.rpc("daily_offer_stats_write", { p_store: d.market, p_day: y.day, p_views: seen?.views ?? 0, p_clicks: seen?.clicks ?? 0, p_add_to_cart: seen?.add_to_cart ?? 0 });
+    }
+    const proposals = proposeDailyOffers({ ...inp, listings: Array.isArray(inp.listings) ? inp.listings : [] }, m);
+    await d.db.rpc("brain_daily_offers_save", { p_store: d.market, p_day: inp.target.day, p_proposals: proposals });
+    const auto = settings.autopilot_enabled === true ? await d.db.rpc<{ enabled?: boolean; approved?: number }>("brain_daily_offers_autopilot", { p_store: d.market, p_day: inp.target.day }) : null;
+    const b = (await d.db.rpc<{ stats?: DailyOffersBrief["stats"]; waiting?: number; approved_tomorrow?: number; live_today?: number }>("brain_daily_offers_brief", { p_store: d.market })) ?? {};
+    const kind = (k: string) => proposals.filter((p) => p.kind === k).length;
+    dailyOffers = { for_day: inp.target.day, proposed: proposals.length, by_kind: { taager_sale: kind("taager_sale"), quantity: kind("quantity"), markdown: kind("markdown") },
+      waiting: Number(b.waiting) || 0, approved_tomorrow: Number(b.approved_tomorrow) || 0, live_today: Number(b.live_today) || 0,
+      autopilot_approved: auto?.enabled === true ? Number(auto.approved) || 0 : null,
+      note: proposals.length === 0 ? "No product can carry a real daily offer tomorrow at today's costs: the section stays hidden rather than padded." : proposals.length < 4 ? `Only ${proposals.length} real offers for tomorrow: the section shows just those.` : null,
+      stats: Array.isArray(b.stats) ? b.stats.slice(0, 7) : [] };
+  }, undefined);
+
   // 8. The brief.
   const spent = await attempt("spend", async () => Number(await d.db.rpc<number>("brain_spent_today", { p_store: d.market })) || 0, 0);
   const offersWaiting = await attempt("offers_waiting", async () => (await d.db.select<{ id: string }>("store_offers", `select=id&store_code=eq.${d.market}&status=eq.proposed&limit=500`)).length, 0);
@@ -181,6 +205,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     taager_rules: rulesBrief(d.market, pageFacts, new Date(now - 7 * 86_400_000).toISOString()),
     seasonal: seasonalPlans(now, d.market, onStore), spend_today_usd: Math.round(spent / 1e4) / 100, daily_cap_usd: Math.round(settings.daily_budget_microusd / 1e4) / 100, notes,
   });
+  brief.daily_offers = dailyOffers;
   const proposals = [
     ...add.map((a) => ({ kind: "add_product", ref: a.sku, title: a.title, why: a.why, data: { product_id: a.product_id, margin_pct: a.margin_pct, profit_usd: a.profit_usd } })),
     ...brief.retire.map((r) => ({ kind: "retire_product", ref: r.listing_id, title: r.title, why: r.why, data: {} })),

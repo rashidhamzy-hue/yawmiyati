@@ -26,6 +26,7 @@ import {offerListing} from "@/lib/store/offer-version";
 import {OfferProductPanel,FixtureNotice} from "@/components/preview/OfferProductPanel";
 import {ProductTile,GridSkeleton,gridClass} from "./ProductTile";
 import {HomeShelves} from "./HomeShelves";
+import {DailyOffersSection} from "./DailyOffers";
 const ProductRecommendations=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ProductRecommendations})));
 import {byRank} from "@/lib/store/store-catalog";
 import {shopCopy} from "@/lib/store/shop-copy";
@@ -128,6 +129,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch=""}:{m
       </div>
      </div>
     </section>}
+   {homePage&&offers.state==="off"&&<DailyOffersSection market={market}/>}
    {!slug&&!searchOnly&&<>
     <section id="discover" aria-labelledby="discover-title" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-5 sm:px-6 lg:px-8">
     <div role="region" aria-label={pc.homePolicies} className="mb-6">

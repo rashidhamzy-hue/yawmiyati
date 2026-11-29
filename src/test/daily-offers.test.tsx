@@ -1,0 +1,147 @@
+import {describe,expect,it,vi} from "vitest";
+import {renderToStaticMarkup} from "react-dom/server";
+import {MARKETS} from "../../supabase/functions/_shared/brain/markets";
+import {dailyOffersStatsQuery,dailyProfit,dailyRequired,proposeDailyOffers,type DailyInputs,type DailyListing} from "../../supabase/functions/_shared/brain/daily-offers";
+import {parseDailyOffers,timeLeft} from "../lib/store/daily-offers";
+import {shopCopy} from "../lib/store/shop-copy";
+import {languageFindings} from "../../supabase/functions/_shared/brain/language-rules";
+import {DAY_NAMES} from "../../supabase/functions/_shared/arabic";
+import {markets,type MarketCode} from "../lib/store/markets";
+const marketCodes=Object.keys(markets) as MarketCode[];
+
+const sa=MARKETS.sa;
+const facts={vat_added_profit_bps:1500,taager_discounts_proven:false,margin_floor_minor:750,margin_min_bps:1500,undelivered_cost_minor:0};
+// Tuesday 1 Dec 2026 in Riyadh: 00:00 local = 21:00 UTC the day before.
+const target={day:"2026-12-01",starts_at:"2026-11-30T21:00:00Z",ends_at:"2026-12-01T21:00:00Z"};
+const L=(slug:string,category:string,price:number,cost:number,floor:number,extra:Partial<DailyListing>={}):DailyListing=>({listing_id:"id-"+slug,slug,title:"منتج "+slug,category,price_minor:price,cost_minor:cost,floor_minor:floor,...extra});
+const inputs=(listings:DailyListing[],f=facts):DailyInputs=>({today:"2026-11-30",target,facts:f,listings});
+
+describe("daily offers: the brain's proposals",()=>{
+ it("uses the same arithmetic as the database",()=>{
+  // The SQL test expects the same figures: 94 SAR on a 90 minimum and 50 cost; 2 for 249 at full cost of 100 each.
+  expect(dailyProfit(9400,5000,9000,facts)).toBe(4340);
+  expect(dailyProfit(24900,20000,null,facts)).toBe(4165);
+  expect(dailyRequired(24900,facts)).toBe(3735);
+  expect(dailyRequired(2000,facts)).toBe(750);
+ });
+ it("never proposes a loss, a thin offer, or a price above what the product costs anyway",()=>{
+  const shelf=[L("blender","kitchen",14900,7700,14000),L("rack","organize",9900,5000,9000),L("thin","home",12900,11800,12000),L("serum","beauty",6900,3000,6000),L("basket","home",12900,10000,12000)];
+  const out=proposeDailyOffers(inputs(shelf),sa);
+  expect(out.length).toBeGreaterThan(0);
+  expect(out.some(o=>o.listing_id==="id-thin")).toBe(false);
+  for(const o of out){
+   const l=shelf.find(x=>x.listing_id===o.listing_id)!;
+   const profit=o.quantity===1?dailyProfit(o.price_minor,l.cost_minor,l.floor_minor,facts):dailyProfit(o.price_minor,o.quantity*l.cost_minor,null,facts);
+   expect(profit).toBeGreaterThanOrEqual(dailyRequired(o.price_minor,facts));
+   expect(o.price_minor).toBeLessThanOrEqual(Math.floor(o.quantity*l.price_minor*0.95));
+   if(o.quantity===1)expect(o.price_minor).toBeGreaterThanOrEqual(l.floor_minor!);
+   expect(o.meta.profit_minor).toBe(profit);
+  }
+ });
+ it("passes on a supplier sale only when it lasts 3 days past the day, at full cost until discounts are proven",()=>{
+  const sale=(expires:string)=>({price_minor:12000,cost_minor:7000,starts_at:"2026-11-25T00:00:00",expires_at:expires});
+  const long=proposeDailyOffers(inputs([L("blender","kitchen",14900,7700,14000,{supplier_sale:sale("2026-12-06T00:00:00")})]),sa);
+  expect(long[0]).toMatchObject({kind:"taager_sale",quantity:1});
+  expect(long[0]!.price_minor).toBeGreaterThanOrEqual(12000);
+  expect(long[0]!.meta.profit_minor).toBe(dailyProfit(long[0]!.price_minor,7700,14000,facts));
+  const short=proposeDailyOffers(inputs([L("blender","kitchen",14900,7700,14000,{supplier_sale:sale("2026-12-03T00:00:00")})]),sa);
+  expect(short.every(o=>o.kind!=="taager_sale")).toBe(true);
+ });
+ it("leaves out products offered in the last 7 days, products with delivery in the price, and near-identical products",()=>{
+  const shelf=[L("a","kitchen",14900,7700,14000,{last_offered:"2026-11-26"}),L("b","kitchen",14900,7700,14000,{delivery_included:true}),
+   L("c","kitchen",14900,7700,14000,{title:"خلاط كهربائي أبيض"}),L("d","beauty",14900,7700,14000,{title:"خلاط كهربائي أسود"}),L("e","home",14900,7700,14000,{last_offered:"2026-11-20",title:"مصباح طاولة"})];
+  const ids=proposeDailyOffers(inputs(shelf),sa).map(o=>o.listing_id);
+  expect(ids).not.toContain("id-a");expect(ids).not.toContain("id-b");
+  expect(ids.filter(i=>i==="id-c"||i==="id-d")).toHaveLength(1);
+  expect(ids).toContain("id-e");
+ });
+ it("spreads across sections, stops at 12, puts fresh products first, and never pads",()=>{
+  const many=Array.from({length:30},(_,n)=>L("p"+n,["kitchen","home","beauty","organize","wellness"][n%5]!,14900,7700,14000,{title:"منتج فريد رقم"+n+" نوع"+n}));
+  many[7]!.created_at="2026-11-20T00:00:00Z";many[7]!.stock_per_day=9;
+  const out=proposeDailyOffers(inputs(many),sa);
+  expect(out).toHaveLength(12);
+  expect(out[0]!.listing_id).toBe("id-p7");
+  const per:Record<string,number>={};for(const o of out)per[o.meta.category??""]=(per[o.meta.category??""]??0)+1;
+  expect(Math.max(...Object.values(per))).toBeLessThanOrEqual(3);
+  expect(new Set(out.map(o=>o.kind)).size).toBeGreaterThan(1);
+  expect(proposeDailyOffers(inputs([L("thin","home",12900,11800,12000)]),sa)).toEqual([]);
+  expect(proposeDailyOffers(inputs([L("one","home",14900,7700,14000)]),sa)).toHaveLength(1);
+ });
+ it("keeps a set cheaper than its pieces",()=>{
+  const out=proposeDailyOffers(inputs([L("blender","kitchen",14900,7700,14000,{is_bundle:true,in_sets:[{price_minor:22900,separate_minor:23000,quantity:1}]})]),sa);
+  expect(out).toEqual([]);
+ });
+ it("builds a counts-only analytics query and refuses odd input",()=>{
+  const q=dailyOffersStatsQuery("sa",target.starts_at,target.ends_at,["blender-1","bad slug'; drop"]);
+  expect(q).toContain("'blender-1'");expect(q).not.toContain("drop");
+  expect(q).toContain("toDateTime('2026-11-30 21:00:00')");expect(q).toContain("placement = 'daily_offers'");
+  expect(q).not.toMatch(/distinct_id|person|session/);
+  expect(()=>dailyOffersStatsQuery("sa' or 1=1",target.starts_at,target.ends_at,[])).toThrow();
+ });
+});
+
+describe("daily offers: what the storefront accepts",()=>{
+ const now=Date.parse("2026-12-01T10:00:00Z");
+ const good={market:"sa",release:"owner_approved",day:"2026-12-01",weekday:2,ends_at:"2026-12-01T21:00:00Z",offers:[
+  {id:"1",kind:"price",listing_id:"a",slug:"blender",title:"خلاط",image:"x.jpg",category:"kitchen",quantity:1,price_minor:12900,regular_minor:14900,was_price_minor:14900},
+  {id:"2",kind:"price",listing_id:"b",slug:"rack",title:"رف",image:null,category:null,quantity:1,price_minor:9400,regular_minor:9900,was_price_minor:null},
+  {id:"3",kind:"quantity",listing_id:"c",slug:"basket",title:"سلة",image:null,category:"home",quantity:2,price_minor:24900,regular_minor:25800,was_price_minor:25800}]};
+ it("keeps valid offers; a crossed-out price only when the database sent one",()=>{
+  const d=parseDailyOffers(good,"sa",now)!;
+  expect(d.offers).toHaveLength(3);expect(d.weekday).toBe(2);
+  expect(d.offers[0]!.was_price_minor).toBe(14900);expect(d.offers[1]!.was_price_minor).toBeNull();
+  expect(d.offers[2]!.was_price_minor).toBeNull(); // never a crossed-out price on "N for X"
+ });
+ it("fails closed: other market, ended day, a day that is too far away, not cheaper, malformed rows",()=>{
+  expect(parseDailyOffers(good,"ae",now)).toBeNull();
+  expect(parseDailyOffers({...good,release:"draft"},"sa",now)).toBeNull();
+  expect(parseDailyOffers(good,"sa",Date.parse("2026-12-01T21:00:01Z"))).toBeNull();
+  expect(parseDailyOffers({...good,ends_at:"2026-12-09T21:00:00Z"},"sa",now)).toBeNull();
+  expect(parseDailyOffers({...good,offers:[{...good.offers[0],price_minor:14900}]},"sa",now)).toBeNull();
+  expect(parseDailyOffers({...good,offers:[{...good.offers[0],slug:"a/b"},{...good.offers[2],quantity:1},good.offers[1],good.offers[1]]},"sa",now)!.offers).toHaveLength(1);
+  expect(parseDailyOffers(null,"sa",now)).toBeNull();
+ });
+ it("counts the real time left",()=>{
+  expect(timeLeft("2026-12-01T21:00:00Z",now)).toEqual({hours:11,minutes:0});
+  expect(timeLeft("2026-12-01T21:00:00Z",Date.parse("2026-12-01T20:58:30Z"))).toEqual({hours:0,minutes:1});
+  expect(timeLeft("2026-12-01T21:00:00Z",Date.parse("2026-12-01T21:00:00Z"))).toBeNull();
+ });
+});
+
+describe("daily offers: wording",()=>{
+ it("names the section after the day and reads correctly in every market",()=>{
+  for(const m of marketCodes){
+   const c=shopCopy(m);
+   expect(c.dailyTitle(DAY_NAMES[2])).toBe("عروض الثلاثاء");
+   expect(c.dailyEndsIn(5,12)).toBe("تنتهي العروض بعد 5 ساعات و12 دقيقة");
+   expect(c.dailyEndsIn(2,0)).toBe("تنتهي العروض بعد ساعتين");
+   expect(c.dailyEndsIn(1,1)).toBe("تنتهي العروض بعد ساعة واحدة ودقيقة واحدة");
+   expect(c.dailyEndsIn(0,2)).toBe("تنتهي العروض بعد دقيقتين");
+   expect(c.dailyEndsIn(0,0)).toBe("تنتهي العروض بعد أقل من دقيقة");
+   expect(c.dailyQuantity(2,"249 ر.س")).toBe("قطعتان بسعر 249 ر.س");
+   expect(c.dailyQuantity(3,"249 ر.س")).toBe("3 قطع بسعر 249 ر.س");
+   for(const t of [c.dailyTitle(DAY_NAMES[5]),c.dailyIntro,c.dailySeeAll,c.priceToday,c.dailyEmptyTitle,c.dailyEmptyBody,c.dailyNav,c.dailyEndsIn(3,4)])expect(languageFindings(t,m)).toEqual([]);
+  }
+ });
+});
+
+describe("daily offers: the section",()=>{
+ it("shows a crossed-out price only when one was sent, says 'today's price' otherwise, and hides itself when empty",async()=>{
+  const state:{data:unknown}={data:null};
+  vi.doMock("../lib/store/daily-offers",async(orig)=>({...(await orig() as object),useDailyOffers:()=>({state:"ready",data:state.data,left:state.data?{hours:5,minutes:12}:null})}));
+  const {DailyOffersSection}=await import("../components/store/DailyOffers");
+  expect(renderToStaticMarkup(<DailyOffersSection market="sa"/>)).toBe("");
+  state.data={day:"2026-12-01",weekday:2,ends_at:"2026-12-01T21:00:00Z",offers:[
+   {id:"1",kind:"price",listing_id:"a",slug:"blender",title:"خلاط",image:null,category:null,quantity:1,price_minor:12900,regular_minor:14900,was_price_minor:14900},
+   {id:"2",kind:"price",listing_id:"b",slug:"rack",title:"رف",image:null,category:null,quantity:1,price_minor:9400,regular_minor:9900,was_price_minor:null},
+   {id:"3",kind:"quantity",listing_id:"c",slug:"basket",title:"سلة",image:null,category:null,quantity:2,price_minor:24900,regular_minor:25800,was_price_minor:null}]};
+  const html=renderToStaticMarkup(<DailyOffersSection market="sa"/>);
+  expect(html).toContain("عروض الثلاثاء");expect(html).toContain("تنتهي العروض بعد 5 ساعات و12 دقيقة");
+  expect(html).toContain('data-placement="daily_offers"');expect(html).toContain('href="/sa/offers/today"');
+  expect(html.match(/<s /g)).toHaveLength(1);
+  expect(html.match(/data-price-today/g)).toHaveLength(2);
+  expect(html).toContain("قطعتان بسعر");expect(html).toContain("بدلًا من");
+  expect(html.match(/data-product-tile/g)).toHaveLength(3);
+  vi.doUnmock("../lib/store/daily-offers");
+ });
+});

@@ -45,26 +45,31 @@ import { Route as SaSearchRouteImport } from './routes/sa.search'
 import { Route as SaStoryRouteImport } from './routes/sa.story'
 import { Route as AeCSlugRouteImport } from './routes/ae.c.$slug'
 import { Route as AeInfoTopicRouteImport } from './routes/ae.info.$topic'
+import { Route as AeOffersTodayRouteImport } from './routes/ae.offers_.today'
 import { Route as AeOrderIdRouteImport } from './routes/ae.order.$id'
 import { Route as AePSlugRouteImport } from './routes/ae.p.$slug'
 import { Route as AeSetSlugRouteImport } from './routes/ae.set.$slug'
 import { Route as EgCSlugRouteImport } from './routes/eg.c.$slug'
 import { Route as EgInfoTopicRouteImport } from './routes/eg.info.$topic'
+import { Route as EgOffersTodayRouteImport } from './routes/eg.offers_.today'
 import { Route as EgOrderIdRouteImport } from './routes/eg.order.$id'
 import { Route as EgPSlugRouteImport } from './routes/eg.p.$slug'
 import { Route as EgSetSlugRouteImport } from './routes/eg.set.$slug'
 import { Route as IqCSlugRouteImport } from './routes/iq.c.$slug'
 import { Route as IqInfoTopicRouteImport } from './routes/iq.info.$topic'
+import { Route as IqOffersTodayRouteImport } from './routes/iq.offers_.today'
 import { Route as IqOrderIdRouteImport } from './routes/iq.order.$id'
 import { Route as IqPSlugRouteImport } from './routes/iq.p.$slug'
 import { Route as IqSetSlugRouteImport } from './routes/iq.set.$slug'
 import { Route as OmCSlugRouteImport } from './routes/om.c.$slug'
 import { Route as OmInfoTopicRouteImport } from './routes/om.info.$topic'
+import { Route as OmOffersTodayRouteImport } from './routes/om.offers_.today'
 import { Route as OmOrderIdRouteImport } from './routes/om.order.$id'
 import { Route as OmPSlugRouteImport } from './routes/om.p.$slug'
 import { Route as OmSetSlugRouteImport } from './routes/om.set.$slug'
 import { Route as SaCSlugRouteImport } from './routes/sa.c.$slug'
 import { Route as SaInfoTopicRouteImport } from './routes/sa.info.$topic'
+import { Route as SaOffersTodayRouteImport } from './routes/sa.offers_.today'
 import { Route as SaOrderIdRouteImport } from './routes/sa.order.$id'
 import { Route as SaPSlugRouteImport } from './routes/sa.p.$slug'
 import { Route as SaSetSlugRouteImport } from './routes/sa.set.$slug'
@@ -249,6 +254,11 @@ const AeInfoTopicRoute = AeInfoTopicRouteImport.update({
   path: '/ae/info/$topic',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AeOffersTodayRoute = AeOffersTodayRouteImport.update({
+  id: '/ae/offers_/today',
+  path: '/ae/offers/today',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AeOrderIdRoute = AeOrderIdRouteImport.update({
   id: '/ae/order/$id',
   path: '/ae/order/$id',
@@ -272,6 +282,11 @@ const EgCSlugRoute = EgCSlugRouteImport.update({
 const EgInfoTopicRoute = EgInfoTopicRouteImport.update({
   id: '/eg/info/$topic',
   path: '/eg/info/$topic',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const EgOffersTodayRoute = EgOffersTodayRouteImport.update({
+  id: '/eg/offers_/today',
+  path: '/eg/offers/today',
   getParentRoute: () => rootRouteImport,
 } as any)
 const EgOrderIdRoute = EgOrderIdRouteImport.update({
@@ -299,6 +314,11 @@ const IqInfoTopicRoute = IqInfoTopicRouteImport.update({
   path: '/iq/info/$topic',
   getParentRoute: () => rootRouteImport,
 } as any)
+const IqOffersTodayRoute = IqOffersTodayRouteImport.update({
+  id: '/iq/offers_/today',
+  path: '/iq/offers/today',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const IqOrderIdRoute = IqOrderIdRouteImport.update({
   id: '/iq/order/$id',
   path: '/iq/order/$id',
@@ -324,6 +344,11 @@ const OmInfoTopicRoute = OmInfoTopicRouteImport.update({
   path: '/om/info/$topic',
   getParentRoute: () => rootRouteImport,
 } as any)
+const OmOffersTodayRoute = OmOffersTodayRouteImport.update({
+  id: '/om/offers_/today',
+  path: '/om/offers/today',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const OmOrderIdRoute = OmOrderIdRouteImport.update({
   id: '/om/order/$id',
   path: '/om/order/$id',
@@ -347,6 +372,11 @@ const SaCSlugRoute = SaCSlugRouteImport.update({
 const SaInfoTopicRoute = SaInfoTopicRouteImport.update({
   id: '/info/$topic',
   path: '/info/$topic',
+  getParentRoute: () => SaRoute,
+} as any)
+const SaOffersTodayRoute = SaOffersTodayRouteImport.update({
+  id: '/offers_/today',
+  path: '/offers/today',
   getParentRoute: () => SaRoute,
 } as any)
 const SaOrderIdRoute = SaOrderIdRouteImport.update({
@@ -402,26 +432,31 @@ export interface FileRoutesByFullPath {
   '/sa/': typeof SaIndexRoute
   '/ae/c/$slug': typeof AeCSlugRoute
   '/ae/info/$topic': typeof AeInfoTopicRoute
+  '/ae/offers/today': typeof AeOffersTodayRoute
   '/ae/order/$id': typeof AeOrderIdRoute
   '/ae/p/$slug': typeof AePSlugRoute
   '/ae/set/$slug': typeof AeSetSlugRoute
   '/eg/c/$slug': typeof EgCSlugRoute
   '/eg/info/$topic': typeof EgInfoTopicRoute
+  '/eg/offers/today': typeof EgOffersTodayRoute
   '/eg/order/$id': typeof EgOrderIdRoute
   '/eg/p/$slug': typeof EgPSlugRoute
   '/eg/set/$slug': typeof EgSetSlugRoute
   '/iq/c/$slug': typeof IqCSlugRoute
   '/iq/info/$topic': typeof IqInfoTopicRoute
+  '/iq/offers/today': typeof IqOffersTodayRoute
   '/iq/order/$id': typeof IqOrderIdRoute
   '/iq/p/$slug': typeof IqPSlugRoute
   '/iq/set/$slug': typeof IqSetSlugRoute
   '/om/c/$slug': typeof OmCSlugRoute
   '/om/info/$topic': typeof OmInfoTopicRoute
+  '/om/offers/today': typeof OmOffersTodayRoute
   '/om/order/$id': typeof OmOrderIdRoute
   '/om/p/$slug': typeof OmPSlugRoute
   '/om/set/$slug': typeof OmSetSlugRoute
   '/sa/c/$slug': typeof SaCSlugRoute
   '/sa/info/$topic': typeof SaInfoTopicRoute
+  '/sa/offers/today': typeof SaOffersTodayRoute
   '/sa/order/$id': typeof SaOrderIdRoute
   '/sa/p/$slug': typeof SaPSlugRoute
   '/sa/set/$slug': typeof SaSetSlugRoute
@@ -462,26 +497,31 @@ export interface FileRoutesByTo {
   '/sa': typeof SaIndexRoute
   '/ae/c/$slug': typeof AeCSlugRoute
   '/ae/info/$topic': typeof AeInfoTopicRoute
+  '/ae/offers/today': typeof AeOffersTodayRoute
   '/ae/order/$id': typeof AeOrderIdRoute
   '/ae/p/$slug': typeof AePSlugRoute
   '/ae/set/$slug': typeof AeSetSlugRoute
   '/eg/c/$slug': typeof EgCSlugRoute
   '/eg/info/$topic': typeof EgInfoTopicRoute
+  '/eg/offers/today': typeof EgOffersTodayRoute
   '/eg/order/$id': typeof EgOrderIdRoute
   '/eg/p/$slug': typeof EgPSlugRoute
   '/eg/set/$slug': typeof EgSetSlugRoute
   '/iq/c/$slug': typeof IqCSlugRoute
   '/iq/info/$topic': typeof IqInfoTopicRoute
+  '/iq/offers/today': typeof IqOffersTodayRoute
   '/iq/order/$id': typeof IqOrderIdRoute
   '/iq/p/$slug': typeof IqPSlugRoute
   '/iq/set/$slug': typeof IqSetSlugRoute
   '/om/c/$slug': typeof OmCSlugRoute
   '/om/info/$topic': typeof OmInfoTopicRoute
+  '/om/offers/today': typeof OmOffersTodayRoute
   '/om/order/$id': typeof OmOrderIdRoute
   '/om/p/$slug': typeof OmPSlugRoute
   '/om/set/$slug': typeof OmSetSlugRoute
   '/sa/c/$slug': typeof SaCSlugRoute
   '/sa/info/$topic': typeof SaInfoTopicRoute
+  '/sa/offers/today': typeof SaOffersTodayRoute
   '/sa/order/$id': typeof SaOrderIdRoute
   '/sa/p/$slug': typeof SaPSlugRoute
   '/sa/set/$slug': typeof SaSetSlugRoute
@@ -524,26 +564,31 @@ export interface FileRoutesById {
   '/sa/': typeof SaIndexRoute
   '/ae/c/$slug': typeof AeCSlugRoute
   '/ae/info/$topic': typeof AeInfoTopicRoute
+  '/ae/offers_/today': typeof AeOffersTodayRoute
   '/ae/order/$id': typeof AeOrderIdRoute
   '/ae/p/$slug': typeof AePSlugRoute
   '/ae/set/$slug': typeof AeSetSlugRoute
   '/eg/c/$slug': typeof EgCSlugRoute
   '/eg/info/$topic': typeof EgInfoTopicRoute
+  '/eg/offers_/today': typeof EgOffersTodayRoute
   '/eg/order/$id': typeof EgOrderIdRoute
   '/eg/p/$slug': typeof EgPSlugRoute
   '/eg/set/$slug': typeof EgSetSlugRoute
   '/iq/c/$slug': typeof IqCSlugRoute
   '/iq/info/$topic': typeof IqInfoTopicRoute
+  '/iq/offers_/today': typeof IqOffersTodayRoute
   '/iq/order/$id': typeof IqOrderIdRoute
   '/iq/p/$slug': typeof IqPSlugRoute
   '/iq/set/$slug': typeof IqSetSlugRoute
   '/om/c/$slug': typeof OmCSlugRoute
   '/om/info/$topic': typeof OmInfoTopicRoute
+  '/om/offers_/today': typeof OmOffersTodayRoute
   '/om/order/$id': typeof OmOrderIdRoute
   '/om/p/$slug': typeof OmPSlugRoute
   '/om/set/$slug': typeof OmSetSlugRoute
   '/sa/c/$slug': typeof SaCSlugRoute
   '/sa/info/$topic': typeof SaInfoTopicRoute
+  '/sa/offers_/today': typeof SaOffersTodayRoute
   '/sa/order/$id': typeof SaOrderIdRoute
   '/sa/p/$slug': typeof SaPSlugRoute
   '/sa/set/$slug': typeof SaSetSlugRoute
@@ -587,26 +632,31 @@ export interface FileRouteTypes {
     | '/sa/'
     | '/ae/c/$slug'
     | '/ae/info/$topic'
+    | '/ae/offers/today'
     | '/ae/order/$id'
     | '/ae/p/$slug'
     | '/ae/set/$slug'
     | '/eg/c/$slug'
     | '/eg/info/$topic'
+    | '/eg/offers/today'
     | '/eg/order/$id'
     | '/eg/p/$slug'
     | '/eg/set/$slug'
     | '/iq/c/$slug'
     | '/iq/info/$topic'
+    | '/iq/offers/today'
     | '/iq/order/$id'
     | '/iq/p/$slug'
     | '/iq/set/$slug'
     | '/om/c/$slug'
     | '/om/info/$topic'
+    | '/om/offers/today'
     | '/om/order/$id'
     | '/om/p/$slug'
     | '/om/set/$slug'
     | '/sa/c/$slug'
     | '/sa/info/$topic'
+    | '/sa/offers/today'
     | '/sa/order/$id'
     | '/sa/p/$slug'
     | '/sa/set/$slug'
@@ -647,26 +697,31 @@ export interface FileRouteTypes {
     | '/sa'
     | '/ae/c/$slug'
     | '/ae/info/$topic'
+    | '/ae/offers/today'
     | '/ae/order/$id'
     | '/ae/p/$slug'
     | '/ae/set/$slug'
     | '/eg/c/$slug'
     | '/eg/info/$topic'
+    | '/eg/offers/today'
     | '/eg/order/$id'
     | '/eg/p/$slug'
     | '/eg/set/$slug'
     | '/iq/c/$slug'
     | '/iq/info/$topic'
+    | '/iq/offers/today'
     | '/iq/order/$id'
     | '/iq/p/$slug'
     | '/iq/set/$slug'
     | '/om/c/$slug'
     | '/om/info/$topic'
+    | '/om/offers/today'
     | '/om/order/$id'
     | '/om/p/$slug'
     | '/om/set/$slug'
     | '/sa/c/$slug'
     | '/sa/info/$topic'
+    | '/sa/offers/today'
     | '/sa/order/$id'
     | '/sa/p/$slug'
     | '/sa/set/$slug'
@@ -708,26 +763,31 @@ export interface FileRouteTypes {
     | '/sa/'
     | '/ae/c/$slug'
     | '/ae/info/$topic'
+    | '/ae/offers_/today'
     | '/ae/order/$id'
     | '/ae/p/$slug'
     | '/ae/set/$slug'
     | '/eg/c/$slug'
     | '/eg/info/$topic'
+    | '/eg/offers_/today'
     | '/eg/order/$id'
     | '/eg/p/$slug'
     | '/eg/set/$slug'
     | '/iq/c/$slug'
     | '/iq/info/$topic'
+    | '/iq/offers_/today'
     | '/iq/order/$id'
     | '/iq/p/$slug'
     | '/iq/set/$slug'
     | '/om/c/$slug'
     | '/om/info/$topic'
+    | '/om/offers_/today'
     | '/om/order/$id'
     | '/om/p/$slug'
     | '/om/set/$slug'
     | '/sa/c/$slug'
     | '/sa/info/$topic'
+    | '/sa/offers_/today'
     | '/sa/order/$id'
     | '/sa/p/$slug'
     | '/sa/set/$slug'
@@ -763,21 +823,25 @@ export interface RootRouteChildren {
   OmIndexRoute: typeof OmIndexRoute
   AeCSlugRoute: typeof AeCSlugRoute
   AeInfoTopicRoute: typeof AeInfoTopicRoute
+  AeOffersTodayRoute: typeof AeOffersTodayRoute
   AeOrderIdRoute: typeof AeOrderIdRoute
   AePSlugRoute: typeof AePSlugRoute
   AeSetSlugRoute: typeof AeSetSlugRoute
   EgCSlugRoute: typeof EgCSlugRoute
   EgInfoTopicRoute: typeof EgInfoTopicRoute
+  EgOffersTodayRoute: typeof EgOffersTodayRoute
   EgOrderIdRoute: typeof EgOrderIdRoute
   EgPSlugRoute: typeof EgPSlugRoute
   EgSetSlugRoute: typeof EgSetSlugRoute
   IqCSlugRoute: typeof IqCSlugRoute
   IqInfoTopicRoute: typeof IqInfoTopicRoute
+  IqOffersTodayRoute: typeof IqOffersTodayRoute
   IqOrderIdRoute: typeof IqOrderIdRoute
   IqPSlugRoute: typeof IqPSlugRoute
   IqSetSlugRoute: typeof IqSetSlugRoute
   OmCSlugRoute: typeof OmCSlugRoute
   OmInfoTopicRoute: typeof OmInfoTopicRoute
+  OmOffersTodayRoute: typeof OmOffersTodayRoute
   OmOrderIdRoute: typeof OmOrderIdRoute
   OmPSlugRoute: typeof OmPSlugRoute
   OmSetSlugRoute: typeof OmSetSlugRoute
@@ -1037,6 +1101,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AeInfoTopicRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/ae/offers_/today': {
+      id: '/ae/offers_/today'
+      path: '/ae/offers/today'
+      fullPath: '/ae/offers/today'
+      preLoaderRoute: typeof AeOffersTodayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/ae/order/$id': {
       id: '/ae/order/$id'
       path: '/ae/order/$id'
@@ -1070,6 +1141,13 @@ declare module '@tanstack/react-router' {
       path: '/eg/info/$topic'
       fullPath: '/eg/info/$topic'
       preLoaderRoute: typeof EgInfoTopicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/eg/offers_/today': {
+      id: '/eg/offers_/today'
+      path: '/eg/offers/today'
+      fullPath: '/eg/offers/today'
+      preLoaderRoute: typeof EgOffersTodayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/eg/order/$id': {
@@ -1107,6 +1185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IqInfoTopicRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/iq/offers_/today': {
+      id: '/iq/offers_/today'
+      path: '/iq/offers/today'
+      fullPath: '/iq/offers/today'
+      preLoaderRoute: typeof IqOffersTodayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/iq/order/$id': {
       id: '/iq/order/$id'
       path: '/iq/order/$id'
@@ -1140,6 +1225,13 @@ declare module '@tanstack/react-router' {
       path: '/om/info/$topic'
       fullPath: '/om/info/$topic'
       preLoaderRoute: typeof OmInfoTopicRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/om/offers_/today': {
+      id: '/om/offers_/today'
+      path: '/om/offers/today'
+      fullPath: '/om/offers/today'
+      preLoaderRoute: typeof OmOffersTodayRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/om/order/$id': {
@@ -1177,6 +1269,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SaInfoTopicRouteImport
       parentRoute: typeof SaRoute
     }
+    '/sa/offers_/today': {
+      id: '/sa/offers_/today'
+      path: '/offers/today'
+      fullPath: '/sa/offers/today'
+      preLoaderRoute: typeof SaOffersTodayRouteImport
+      parentRoute: typeof SaRoute
+    }
     '/sa/order/$id': {
       id: '/sa/order/$id'
       path: '/order/$id'
@@ -1211,6 +1310,7 @@ interface SaRouteChildren {
   SaIndexRoute: typeof SaIndexRoute
   SaCSlugRoute: typeof SaCSlugRoute
   SaInfoTopicRoute: typeof SaInfoTopicRoute
+  SaOffersTodayRoute: typeof SaOffersTodayRoute
   SaOrderIdRoute: typeof SaOrderIdRoute
   SaPSlugRoute: typeof SaPSlugRoute
   SaSetSlugRoute: typeof SaSetSlugRoute
@@ -1226,6 +1326,7 @@ const SaRouteChildren: SaRouteChildren = {
   SaIndexRoute: SaIndexRoute,
   SaCSlugRoute: SaCSlugRoute,
   SaInfoTopicRoute: SaInfoTopicRoute,
+  SaOffersTodayRoute: SaOffersTodayRoute,
   SaOrderIdRoute: SaOrderIdRoute,
   SaPSlugRoute: SaPSlugRoute,
   SaSetSlugRoute: SaSetSlugRoute,
@@ -1263,21 +1364,25 @@ const rootRouteChildren: RootRouteChildren = {
   OmIndexRoute: OmIndexRoute,
   AeCSlugRoute: AeCSlugRoute,
   AeInfoTopicRoute: AeInfoTopicRoute,
+  AeOffersTodayRoute: AeOffersTodayRoute,
   AeOrderIdRoute: AeOrderIdRoute,
   AePSlugRoute: AePSlugRoute,
   AeSetSlugRoute: AeSetSlugRoute,
   EgCSlugRoute: EgCSlugRoute,
   EgInfoTopicRoute: EgInfoTopicRoute,
+  EgOffersTodayRoute: EgOffersTodayRoute,
   EgOrderIdRoute: EgOrderIdRoute,
   EgPSlugRoute: EgPSlugRoute,
   EgSetSlugRoute: EgSetSlugRoute,
   IqCSlugRoute: IqCSlugRoute,
   IqInfoTopicRoute: IqInfoTopicRoute,
+  IqOffersTodayRoute: IqOffersTodayRoute,
   IqOrderIdRoute: IqOrderIdRoute,
   IqPSlugRoute: IqPSlugRoute,
   IqSetSlugRoute: IqSetSlugRoute,
   OmCSlugRoute: OmCSlugRoute,
   OmInfoTopicRoute: OmInfoTopicRoute,
+  OmOffersTodayRoute: OmOffersTodayRoute,
   OmOrderIdRoute: OmOrderIdRoute,
   OmPSlugRoute: OmPSlugRoute,
   OmSetSlugRoute: OmSetSlugRoute,
