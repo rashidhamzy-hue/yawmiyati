@@ -52,7 +52,7 @@ export async function refreshStaleResearch(d: RefreshDeps): Promise<RefreshResul
       out.cost_microusd += res.metered.cost_microusd;
       await d.db.insert("brain_cost_ledger", { run_id: null, store_code: d.market, step: "research", item_ref: "daily:" + sku, model: res.metered.model, input_tokens: res.metered.input_tokens, output_tokens: res.metered.output_tokens,
         cache_read_tokens: res.metered.cache_read_tokens, cache_write_tokens: res.metered.cache_write_tokens, web_searches: res.metered.web_searches, cost_microusd: res.metered.cost_microusd });
-      const parsed = parseResearch(extractJson(res.text), d.m, res.searchedUrls), at = new Date(d.now).toISOString(), ref = marketReference(parsed.listings);
+      const at = new Date(d.now).toISOString(), parsed = parseResearch(extractJson(res.text), d.m, res.searchedUrls, at), ref = marketReference(parsed.listings);
       const ev = evidenceRows(d.market, sku, parsed, at);
       if (ev.length) await d.db.upsert("market_price_evidence", ev, "store_code,sku,url");
       await d.db.upsert("market_research_cache", [{ store_code: d.market, sku, research: { ...parsed, searches: res.metered.web_searches, cost_microusd: res.metered.cost_microusd, researched_at: at },

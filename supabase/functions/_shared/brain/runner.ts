@@ -286,8 +286,8 @@ async function stageResearch(d: Deps, run: Run, m: MarketFacts, settings: Settin
             webSearch: { maxUses: settings.max_searches_per_product, country: m.country }, fetchImpl: d.fetchImpl, ...researchPrompt(o, m) });
           await recordCost(d.db, run, "research", key(a), res.metered);
           cost = res.metered.cost_microusd;
-          const parsed = parseResearch(extractJson(res.text), m, res.searchedUrls);
           const at = new Date(now).toISOString();
+          const parsed = parseResearch(extractJson(res.text), m, res.searchedUrls, at);
           research = { ...parsed, searches: res.metered.web_searches, cost_microusd: cost, researched_at: at };
           if (o.sku) {
             try {
@@ -437,22 +437,22 @@ async function stageContent(d: Deps, run: Run, m: MarketFacts, settings: Setting
         // Only facts whose source page was really opened during research reach the writer.
         const facts = (research?.facts ?? []).filter((f) => f.cited === true).map((f) => ({ kind: f.kind, fact: f.fact }));
         const ctx = { category: a.category, piecesVerified: k.kind === "verified_multipack" ? k.pieces : null, priceText: price,
-          deliveryText: `${minorToDecimal(m.shippingMinor, m.minorDigits)} ${m.currency} per order, paid on delivery`, returnsText: "per the store's returns page",
+          deliveryText: `${minorToDecimal(m.shippingMinor, m.minorDigits)} ${m.currency} per order, paid on delivery`, returnsText: "the store's own returns line",
           research: research?.summary ?? "", facts, buyerQuestions: research?.buyer_questions ?? [] };
         const sourceText = contentSourceText(o, ctx);
         // Idempotent builds: a page already written for this product and still valid against today's facts is reused, not paid for again.
         const earlier = await reusablePage(d, run, a, m.code, sourceText);
         if (earlier) { content = { ...earlier, reused: true, cost_microusd: 0 }; reused++; }
         else {
-        const write = async (fix?: string[]) => {
-          const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.content_model, maxTokens: 8000, fetchImpl: d.fetchImpl, ...contentPrompt(o, m, { ...ctx, fix }) });
+        const write = async (fix?: string[], fixNotes?: string[]) => {
+          const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.content_model, maxTokens: 8000, fetchImpl: d.fetchImpl, ...contentPrompt(o, m, { ...ctx, fix, fixNotes }) });
           await recordCost(d.db, run, "content", key(a), res.metered);
           cost += res.metered.cost_microusd;
           return parseContent(extractJson(res.text), { market: m.code, sourceText });
         };
         let page = await write();
-        // One rewrite when the draft breaks a rule (invented number, wrong dialect, layout). A second failure stays flagged for the owner.
-        if (page.issues.includes("needs_fix")) { const again = await write(page.issues.filter((i) => i !== "needs_fix")); if (!again.issues.includes("needs_fix") || again.issues.length < page.issues.length) page = again; }
+        // One rewrite when the draft breaks a rule (invented number, dialect or spelling, a source or warranty showing, layout), told the exact words to correct. A second failure stays flagged for the owner.
+        if (page.issues.includes("needs_fix")) { const again = await write(page.issues.filter((i) => i !== "needs_fix"), page.language_notes); if (!again.issues.includes("needs_fix") || again.issues.length < page.issues.length) page = again; }
         content = { ...page, model: settings.content_model, cost_microusd: cost, facts_used: facts.length };
         }
         // Picture rule (M11): clean pictures first, promo artwork never the face of the product. One small vision call.

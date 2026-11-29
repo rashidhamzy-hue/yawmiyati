@@ -6,7 +6,7 @@ import {capabilityReport,economicsInputs,familyKey,heuristicMapping,offerKind,ti
 import {decidePrice,expectedPerOrder,floorMinor,freeDeliveryThreshold,marginBps,marketReference,netPerDelivered,pricePoints,profitDelivered,quantityOffers,reprice,undeliveredCostPerDelivered} from "../../supabase/functions/_shared/brain/economics.ts";
 import {audienceCheck,mapCategory,prefilter,riskCheck,selectFinal,merchandise} from "../../supabase/functions/_shared/brain/selection.ts";
 import {costOf,extractJson,estimateMax} from "../../supabase/functions/_shared/brain/anthropic.ts";
-import {contentPrompt,evidenceRows,parseContent,parseResearch,parseMapping,researchPrompt} from "../../supabase/functions/_shared/brain/prompts.ts";
+import {contentPrompt,evidenceRows,parseContent,parseResearch,isListingPage,parseMapping,researchPrompt} from "../../supabase/functions/_shared/brain/prompts.ts";
 
 const sa=MARKETS.sa;
 const woo=(over:Record<string,unknown>={})=>({id:101,name:"خفاقة حليب كهربائية",type:"simple",status:"publish",sku:"TG-101",price:"89.00",regular_price:"89.00",sale_price:"",
@@ -301,6 +301,12 @@ describe("AI plumbing",()=>{
   expect(marketReference(r.listings)).toMatchObject({cheapest_minor:11900+1200,count:1,ignored:1});
   const rows=evidenceRows("sa","TG-1",r,"2026-11-28T10:00:00.000Z");
   expect(rows).toHaveLength(2);expect(rows[0]).toMatchObject({store_code:"sa",sku:"TG-1",url:"https://www.noon.com/p/1",price_minor:11900,delivery_minor:1200,credible:true,cited:true,source:"web_search",seen_at:"2026-11-28T10:00:00.000Z"});
+  // Source and date on every price; a price read off a search or category page counts for less (real run, 29 Nov).
+  const dated=parseResearch({listings:[{retailer:"noon",url:"https://www.noon.com/saudi-en/denx/",price:"179.95",currency:"SAR",match:"exact",confidence:0.8,kind:"marketplace"},
+   {retailer:"amazon.sa",url:"https://www.amazon.sa/-/en/bestsellers/baby-products/26381399031",price:"159.99",currency:"SAR",match:"similar",confidence:0.5},
+   {retailer:"forsaksa.com",url:"https://forsaksa.com/product/coin-bracelet-2",price:"164",currency:"SAR",match:"exact",confidence:0.8,kind:"reseller",page:"product"}]},sa,["https://www.noon.com/saudi-en/denx/","https://www.amazon.sa/x","https://forsaksa.com/product/coin-bracelet-2"],"2026-11-29T09:55:08.677Z");
+  expect(dated.listings.map(l=>[l.page,l.kind,l.confidence,l.seen_at])).toEqual([["listing","marketplace",0.4,"2026-11-29T09:55:08.677Z"],["listing","unknown",0.4,"2026-11-29T09:55:08.677Z"],["product","reseller",0.8,"2026-11-29T09:55:08.677Z"]]);
+  expect(isListingPage("https://www.amazon.sa/-/en/Vacuum-Cleaner/dp/B0FV331G3T")).toBe(false);expect(isListingPage("https://albadertoys.com/products/Electric-Car69")).toBe(false);expect(isListingPage("https://worldaccs.com/")).toBe(true);expect(isListingPage("https://supermarket.kanbkam.com/sa/en/search/l?q=baby")).toBe(true);
   expect(researchPrompt({title:"x",sku:"1",categories:[],attributes:[],description:"",short_description:"",images:[],videos:[],meta:{}} as never,sa).system).toMatch(/YOUR OWN plain English words \(never copy a sentence\)/);
  });
  it("enforces the fixed layout, the one language rule and the no-invention rule on brain pages",()=>{
@@ -336,9 +342,26 @@ describe("AI plumbing",()=>{
   expect(parseContent({...good,description:"كلام ".repeat(120)},{market:"sa",sourceText:source}).issues).toContain("layout_wall_of_text");
   expect(parseContent({...good,bullets:["واحدة"],faq:[]},{market:"sa",sourceText:source}).issues).toEqual(expect.arrayContaining(["layout_bullets","layout_faq"]));
   expect(parseContent({...good,benefit_line:"لا تفوّتي الكمية تنفد"},{market:"sa",sourceText:source}).issues).toContain("banned_wording_present");
+  // From the first real Saudi run (29 Nov 2026): what the pages actually got wrong.
+  const real=parseContent({...good,
+   specs:[{label:"الطول",value:"24 سم"},{label:"الوزن",value:"خفيف"},{label:"الاستخدام",value:"يومي أو للمناسبات"},{label:"الفئة",value:"نساء"}],
+   faq:[...good.faq,{q:"هل الدفع عند الاستلام متاح؟",a:"نعم."}]},{market:"sa",sourceText:source});
+  expect(real.specs).toEqual([{label:"الطول",value:"24 سم"}]);expect(real.faq).toHaveLength(3);expect(real.issues).toEqual([]);
+  expect(real.removed_claims.join(" ")).toMatch(/opinion/);expect(real.removed_claims.join(" ")).toMatch(/payment, delivery, returns/);
+  const cited=parseContent({...good,faq:[{q:"ما مادة الرأس؟",a:"الرأس من الستانلس ستيل حسب وصف المنتج."},...good.faq.slice(0,2)]},{market:"sa",sourceText:source});
+  expect(cited.issues).toEqual(expect.arrayContaining(["mentions_sources","needs_fix"]));expect(cited.language_notes.join(" ")).toContain("حسب وصف المنتج");
+  expect(parseContent({...good,description:"بعض القوائم تذكر أنها تناسب كل الأكواب."},{market:"sa",sourceText:source}).issues).toContain("mentions_sources");
+  const warranty=parseContent({...good,bullets:[...good.bullets,"الضمان سنتان عبر الوكيل"]},{market:"sa",sourceText:source+" بضمان عامين"});
+  expect(warranty.issues).toEqual(expect.arrayContaining(["warranty_claim","needs_fix"]));
+  expect(parseContent({...good,description:"تصميم يساعد على ضمان ثبات الرأس أثناء الخفق."},{market:"sa",sourceText:source}).issues).not.toContain("warranty_claim");
+  for(const line of ["ما فيه مقاس محدد مذكور للسوار.","تشفطين الغبار الجاف والمويه بجهاز واحد","ركّبي الرأس المناسب للمكان اللي تبين تنظفينه.","وش لون السيارة؟","خلي طفلكِ يجلس في السيارة"])
+   expect(parseContent({...good,benefit_line:line},{market:"sa",sourceText:source}).issues,line).toContain("wrong_dialect");
   // The prompt tells the writer the same rules, with the one language rule for every market.
   const pr=contentPrompt({title:"x",sku:"1",categories:[],attributes:[],description:"",short_description:"",images:[],videos:[],meta:{}} as never,MARKETS.eg,{category:null,piecesVerified:null,priceText:"",deliveryText:"",returnsText:"",research:"",facts:[{kind:"size",fact:"24 cm long"}],buyerQuestions:["Does it need batteries?"],fix:["unsupported_number"]});
   expect(pr.system).toMatch(/Modern Standard Arabic/);expect(pr.system).toMatch(/No dialect and no slang/);expect(pr.system).not.toMatch(/Cairene|Egyptian shoppers/);expect(pr.system).toMatch(/LEFT OUT/);expect(pr.user).toMatch(/24 cm long/);expect(pr.user).toMatch(/rejected for: unsupported_number/);
+  expect(pr.system).toMatch(/No warranty or guarantee/);expect(pr.system).toMatch(/Never say where a fact came from/);expect(pr.system).toMatch(/No question about payment, delivery, returns or price/);expect(pr.system).toMatch(/common-sense safety line/);
+  const fixing=contentPrompt({title:"x",sku:"1",categories:[],attributes:[],description:"",short_description:"",images:[],videos:[],meta:{}} as never,MARKETS.sa,{category:null,piecesVerified:null,priceText:"",deliveryText:"",returnsText:"",research:"",fix:["wrong_dialect"],fixNotes:["«اللي»: «اللي» → الذي / التي / ما"]});
+  expect(fixing.user).toMatch(/Exact words to correct: «اللي»/);
  });
  it("validates store content and flags supplier names, prices and claims",()=>{
   const ok=parseContent({title:"خفاقة حليب كهربائية",description:"رغوة ناعمة لقهوتك.",seo:{title:"خفاقة حليب",meta_description:"وصف",keywords:["خفاقة حليب"],slug:"Milk Frother!"},category:"kitchen"});
