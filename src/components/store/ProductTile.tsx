@@ -8,6 +8,8 @@ import {shopCopy} from "@/lib/store/shop-copy";
 export type TileImage={url:string;alt:string}|null|undefined;
 export const listingImage=(item:PublicListing):TileImage=>item.image?{url:productMediaPath(item.image,360),alt:item.title}:null;
 const shortDate=(iso:string,market:MarketCode)=>{try{return new Intl.DateTimeFormat(markets[market].numberLocale,{day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(iso));}catch{return iso.slice(0,10);}};
+/** A price that ends within a day is a daily offer: the card says "today's price", not a date. */
+const endsToday=(iso:string)=>{const left=Date.parse(iso)-Date.now();return Number.isFinite(left)&&left>0&&left<=25*3_600_000;};
 export const productHref=(market:MarketCode,slug:string)=>`/${market}/p/${encodeURIComponent(slug)}`;
 
 /** One product card for every grid and rail. Shows only what the released listing carries. */
@@ -29,7 +31,8 @@ export function ProductTile({item,market,image,eager=false,showOffer=false,class
     <h3 className="line-clamp-2 font-sans text-[13px] font-medium leading-[1.375rem] text-foreground group-hover:underline sm:text-sm">{item.title}</h3>
     <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className={"ym-price text-[15px] sm:text-base "+(item.sale?"text-sale":"")}>{formatPrice(item.price_minor,market)}</span>
      {item.sale?.was_price_minor&&<s className="text-xs text-muted-foreground">{formatPrice(item.sale.was_price_minor,market)}</s>}</p>
-    {item.sale&&<p className="mt-0.5 text-[11px] font-medium text-sale" data-offer-until="">{copy.offerUntil(shortDate(item.sale.ends_at,market))}</p>}
+    {item.sale&&(endsToday(item.sale.ends_at)?<p className="mt-0.5 text-[11px] font-medium text-sale" data-price-today="">{copy.priceToday}</p>
+     :<p className="mt-0.5 text-[11px] font-medium text-sale" data-offer-until="">{copy.offerUntil(shortDate(item.sale.ends_at,market))}</p>)}
    </div>
   </a>
  </article>;

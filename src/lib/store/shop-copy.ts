@@ -35,6 +35,12 @@ const build=(market:MarketCode)=>{
  addOnsTitle:"أضيفي إلى طلبكِ",continueToOrder:"أكملي الطلب",backToCart:"تعديل السلة",orderSummary:"ملخّص الطلب",
  destination:region,chooseDestination:"اختاري "+region,confirmOrder:"إرسال الطلب",itemsCount:(n:number)=>counted(n,NOUNS.piece),
  setChip:"طقم يومياتي",setContains:"يحتوي الطقم على",setSave:(amount:string)=>"وفّري "+amount+" مقارنةً بشراء القطع منفردة",addSet:"أضيفي الطقم",
+ // Daily offers: the section is named after the day; the countdown is to the real end (midnight in the market).
+ dailyTitle:(day:string)=>"عروض "+day,dailyNav:"عروض اليوم",dailyIntro:"أسعار خاصة بهذا اليوم فقط، تنتهي عند منتصف الليل.",
+ dailySeeAll:"كل عروض اليوم",priceToday:"سعر اليوم",
+ dailyEndsIn:(hours:number,minutes:number)=>hours>=1?"تنتهي العروض بعد "+counted(hours,NOUNS.hour,true)+(minutes>=1?" و"+counted(minutes,NOUNS.minute,true):""):minutes>=1?"تنتهي العروض بعد "+counted(minutes,NOUNS.minute,true):"تنتهي العروض بعد أقل من دقيقة",
+ dailyQuantity:(n:number,amount:string)=>counted(n,NOUNS.piece)+" بسعر "+amount,
+ dailyEmptyTitle:"لا توجد عروض لهذا اليوم",dailyEmptyBody:"تتجدّد عروض اليوم عند منتصف الليل. تصفّحي الأطقم وبقية العروض.",
  offersNav:"العروض",offersTitle:"العروض والأطقم",offersIntro:"أطقم جاهزة وأسعار أقل عند شراء أكثر من قطعة.",
  ourSetsTitle:"أطقم يومياتي",readySetsTitle:"أطقم جاهزة",quantityDealsTitle:"وفّري عند شراء أكثر من قطعة",
  offersEmptyTitle:"لا توجد عروض الآن",offersEmptyBody:"تصفّحي كل المنتجات، وستظهر العروض هنا عند توفّرها.",

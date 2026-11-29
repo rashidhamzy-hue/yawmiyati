@@ -23,6 +23,11 @@ export type BriefInput = {
   /** What Taager's information pages changed since the last sync and where they contradict our figures. */
   taager_rules?: RulesBrief | null;
 };
+export type DailyOffersBrief = {
+  for_day: string; proposed: number; by_kind: { taager_sale: number; quantity: number; markdown: number }; waiting: number; approved_tomorrow: number; live_today: number;
+  autopilot_approved: number | null; note: string | null;
+  stats: { day: string; offers: number; views: number; clicks: number; add_to_cart: number; orders: number; revenue_usd: number }[];
+};
 export type AdBrief = { listing_id: string; slug: string; title: string; angle: string; creative: string; show_price_usd: number; show_offer: string; target_country: string; why: string };
 export type Brief = {
   day: string; market: Market; currency_note: string; headline: string;
@@ -35,6 +40,8 @@ export type Brief = {
   health: { sync_age_hours: number | null; sync_ok: boolean; orders_connected: boolean; analytics_connected: boolean; unknown_order_statuses: number; spend_today_usd: number; daily_cap_usd: number; notes: string[] };
   to_approve: { products_to_add: number; products_to_retire: number; price_changes: number; offers: number };
   taager_rules: RulesBrief | null;
+  /** Daily offers: what is proposed for tomorrow, what is live today and how the last days did (views, clicks, add to cart, orders). */
+  daily_offers?: DailyOffersBrief | null;
   /** What autopilot approved by itself today (only when the owner switched it on). */
   autopilot?: { price_changes: number; retired: number; offers: number; left_for_owner: number; new_products_waiting: number };
 };

@@ -28,18 +28,23 @@ export function MorningBrief({ market, origin, publicKey, token, request }: Prop
   if (!client) return null;
   async function act(fn: () => Promise<unknown>) { setBusy(true); setError(""); try { await fn(); await load(data?.day ?? null); } catch (e) { setError(String((e as Error).message ?? e)); } finally { setBusy(false); } }
   const b = data?.brief, open = (data?.proposals ?? []).filter((p) => p.status === "proposed");
-  const waiting = open.length + (data?.price_changes_waiting ?? 0) + (data?.offers_waiting ?? 0);
+  const dailyWaiting = Number(b?.daily_offers?.waiting) || 0;
+  const waiting = open.length + (data?.price_changes_waiting ?? 0) + (data?.offers_waiting ?? 0) + dailyWaiting;
 
   const approveAll = () => act(async () => {
     const prices = await client.repriceDecide(market, null, "approved");
     const day = await client.dailyDecide(market, null, "approved");
     let approvedOffers = 0;
     if (offers) for (const o of await offers.list(market)) if (o.status === "proposed" && !o.problem) { await offers.decide(market, o.id, "approved"); approvedOffers++; }
+    // Tomorrow's daily offers (and any still waiting for today): the database approves only the safe ones.
+    let dailyApproved = 0;
+    if (offers) { const dl = await offers.dailyList(market).catch(() => null);
+      for (const dayOf of [...new Set((dl?.offers ?? []).filter((o) => o.status === "proposed" && !o.problem && o.day >= dl!.today).map((o) => o.day))]) dailyApproved += (await offers.dailyDecide(market, dayOf, "approved")).changed; }
     let built = "";
     const ids = (day.add_product_ids ?? []).filter((x) => x > 0);
     if (ids.length) { try { await client.buildProducts(market, ids); built = ` A build has started for the ${ids.length} new products: review and publish them in Yawmiyati Brain below.`; } catch (e) { built = ` The build for the new products could not start (${String((e as Error).message ?? e)}): press Build store below.`; } }
     window.dispatchEvent(new CustomEvent("yawmiyati:offers-updated", { detail: { market } }));
-    setNote(`Approved: ${prices.decided} price changes${prices.skipped_unsafe ? ` (${prices.skipped_unsafe} left out as unsafe)` : ""}, ${day.retired} products retired, ${ids.length} products to add, ${approvedOffers} offers.` + built);
+    setNote(`Approved: ${prices.decided} price changes${prices.skipped_unsafe ? ` (${prices.skipped_unsafe} left out as unsafe)` : ""}, ${day.retired} products retired, ${ids.length} products to add, ${approvedOffers} offers, ${dailyApproved} daily offers.` + built);
   });
 
   return <section id="brief" aria-label="Morning brief" className="scroll-mt-32 space-y-4 rounded-3xl border bg-card p-5 shadow-soft sm:p-6">
@@ -78,6 +83,13 @@ export function MorningBrief({ market, origin, publicKey, token, request }: Prop
       {b.autopilot && <Block title="Autopilot did this by itself today" tone="border-emerald-300">
         <p><b>{b.autopilot.price_changes}</b> price changes · <b>{b.autopilot.retired}</b> products retired · <b>{b.autopilot.offers}</b> offers approved</p>
         <p className="text-muted-foreground">{b.autopilot.left_for_owner} left for you (a move above 15%, or not safe){b.autopilot.new_products_waiting ? ` · ${b.autopilot.new_products_waiting} new products wait for your approval` : ""}.</p>
+      </Block>}
+      {b.daily_offers && <Block title={`Daily offers · proposed for ${b.daily_offers.for_day}`}>
+        <p><b>{b.daily_offers.proposed}</b> proposed for tomorrow ({b.daily_offers.by_kind.taager_sale} from a Taager sale · {b.daily_offers.by_kind.quantity} quantity deals · {b.daily_offers.by_kind.markdown} one-day prices) · <b>{b.daily_offers.waiting}</b> waiting for you · <b>{b.daily_offers.approved_tomorrow}</b> approved for tomorrow · <b>{b.daily_offers.live_today}</b> live today</p>
+        {b.daily_offers.autopilot_approved !== null && <p className="text-muted-foreground">Autopilot approved {b.daily_offers.autopilot_approved} of them by itself.</p>}
+        {b.daily_offers.note && <p className="text-amber-900">{b.daily_offers.note}</p>}
+        {b.daily_offers.stats.length ? <ul className="divide-y">{b.daily_offers.stats.map((s: any) => <li key={s.day} className="flex justify-between gap-2 py-1.5"><span>{s.day} · {s.offers} offers</span><span className="shrink-0 tabular-nums">{s.views} seen · {s.clicks} clicks · {s.add_to_cart} add to cart · {s.orders} orders · {d(s.revenue_usd)}</span></li>)}</ul> : none("No daily offers have run yet.")}
+        <p className="text-xs text-muted-foreground">Details and single decisions: "Daily offers" below. Approved offers go live at midnight in this market and end at the next midnight.</p>
       </Block>}
       <Block title="Refusals and why">
         <p><b>{b.refusals.refused}</b> refused · <b>{b.refusals.returned}</b> returned · <b>{b.refusals.unreachable}</b> unreachable · <b>{b.refusals.cancelled}</b> cancelled</p>

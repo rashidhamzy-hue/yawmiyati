@@ -3,6 +3,7 @@
 // source and returns counts only. Server-side, with a personal API key kept in the edge function's secrets
 // (POSTHOG_PERSONAL_API_KEY, POSTHOG_PROJECT_ID; host POSTHOG_HOST, default https://us.posthog.com).
 import type { Market } from "../brain/markets.ts";
+import { dailyOffersStatsQuery } from "../brain/daily-offers.ts";
 
 export type PosthogEnv = { host: string; projectId: string; apiKey: string };
 const day = (d: string) => { if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) throw Error("invalid_day"); return d; };
@@ -65,4 +66,10 @@ export async function fetchDayFunnel(env: PosthogEnv, m: Market, d: string, f: t
     sources: rowsOf(sources).map((r) => ({ source: clean(r.source, 60) || "direct", medium: clean(r.medium, 40), campaign: clean(r.campaign, 80), visits: n(r.visits), product_views: n(r.product_views), add_to_cart: n(r.add_to_cart), checkout_starts: n(r.checkout_starts) })).filter((s) => s.visits > 0),
     empty_searches: rowsOf(empty).map((r) => ({ query: clean(r.query, 80), searches: n(r.searches) })).filter((s) => s.query.length >= 2 && s.searches > 0),
   };
+}
+
+/** Yesterday's daily offers in one market: how often the section's cards were seen and clicked, and add-to-cart of the offered products. Counts only. */
+export async function fetchDailyOfferStats(env: PosthogEnv, m: Market, fromIso: string, toIso: string, slugs: string[], f: typeof fetch = fetch): Promise<{ views: number; clicks: number; add_to_cart: number }> {
+  const r = rowsOf(await hogql(env, dailyOffersStatsQuery(m, fromIso, toIso, slugs, STAGING), f))[0] ?? {};
+  return { views: n(r.views), clicks: n(r.clicks), add_to_cart: n(r.add_to_cart) };
 }

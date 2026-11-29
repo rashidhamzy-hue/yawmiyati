@@ -36,6 +36,10 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
    if(fn==="brain_pause_listing"){saved.paused.push(args.p_listing);return true;}
    if(fn==="brain_daily_candidates")return state.candidates??[];
    if(fn==="brain_spent_today")return 120000;
+   if(fn==="brain_daily_offer_inputs")return (state as {dailyInputs?:unknown}).dailyInputs??null;
+   if(fn==="daily_offer_stats_write"||fn==="brain_daily_offers_save")return {};
+   if(fn==="brain_daily_offers_autopilot")return {enabled:true,approved:1};
+   if(fn==="brain_daily_offers_brief")return {waiting:(calls.find(c=>c.fn==="brain_daily_offers_save")?.args.p_proposals.length)??0,approved_tomorrow:0,live_today:0,stats:[{day:"2026-11-27",offers:2,views:40,clicks:9,add_to_cart:3,orders:1,revenue_usd:25.07}]};
    if(fn==="brain_daily_save"){saved.brief=args.p_brief;saved.proposals=args.p_proposals;return {proposals:args.p_proposals.length};}
    throw Error("unexpected rpc "+fn);},
  } as unknown as Db;
@@ -44,6 +48,25 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
 const deps=(db:Db,over:Record<string,unknown>={})=>({db,market:"sa" as const,now:()=>NOW,woo:null,posthog:null,phoneHashKey:"k".repeat(32),dialingCode:"+966",...over});
 
 describe("the brain's daily loop",()=>{
+ it("measures yesterday's daily offers, proposes tomorrow's from real economics and approves nothing by itself",async()=>{
+  const A=listing("a","SKU-A");
+  const dailyInputs={today:"2026-11-28",target:{day:"2026-11-29",starts_at:"2026-11-28T21:00:00Z",ends_at:"2026-11-29T21:00:00Z"},
+   yesterday:{day:"2026-11-27",starts_at:"2026-11-26T21:00:00Z",ends_at:"2026-11-27T21:00:00Z",slugs:["blender"]},
+   facts:{vat_added_profit_bps:1500,taager_discounts_proven:false,margin_floor_minor:750,margin_min_bps:1500,undelivered_cost_minor:0},
+   listings:[{listing_id:"x1",slug:"blender",title:"خلاط كهربائي",category:"kitchen",price_minor:14900,cost_minor:7700,floor_minor:14000},
+    {listing_id:"x2",slug:"thin",title:"منتج بهامش ضيّق",category:"home",price_minor:12900,cost_minor:11800,floor_minor:12000}]};
+  const {db,calls,saved}=fakeDb({listings:[A],windows:[win(A)],dailyInputs} as never);
+  const r=await runDaily(deps(db));
+  expect(r.steps["daily_offers"]).toBe("ok");
+  const save=calls.find(c=>c.fn==="brain_daily_offers_save")!;
+  expect(save.args.p_day).toBe("2026-11-29");
+  expect(save.args.p_proposals.map((p:{listing_id:string})=>p.listing_id)).toEqual(["x1"]); // the thin product cannot carry an offer
+  expect(calls.find(c=>c.fn==="daily_offer_stats_write")!.args).toMatchObject({p_day:"2026-11-27",p_views:0,p_clicks:0,p_add_to_cart:0}); // analytics not connected: orders still counted
+  expect(calls.some(c=>c.fn==="brain_daily_offers_autopilot")).toBe(false); // autopilot is off
+  expect(saved.brief.daily_offers).toMatchObject({for_day:"2026-11-29",proposed:1,waiting:1,autopilot_approved:null});
+  expect(saved.brief.daily_offers.note).toMatch(/Only 1 real offers/);
+  expect(saved.brief.daily_offers.stats[0]).toMatchObject({views:40,orders:1});
+ });
  it("reads orders, re-prices, pauses a refused product, proposes additions and retirements, and writes one brief",async()=>{
   const A=listing("a","SKU-A"),B=listing("b","SKU-B",{price_minor:5300}),C=listing("c","SKU-C"),D=listing("d","SKU-D"),E=listing("e","SKU-E",{hidden_reason:"missing_from_catalogue"});
   const shop=(sku:string,price:number)=>({sku,retailer:"noon",url:"https://noon.com/"+sku,price_minor:price,delivery_minor:null,match:"exact",confidence:0.9,credible:true});

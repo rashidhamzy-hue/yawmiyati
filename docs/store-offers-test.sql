@@ -89,7 +89,8 @@ begin
  if pub->'bundles'<>'[]'::jsonb then raise exception 'losing offers still public %',pub; end if;
  -- Since 20261129090000_brain_commerce_v2 free delivery counts eligible products only: a product whose margin falls leaves
  -- the eligible set by itself and the rule stays (docs/brain-commerce-v2-test.sql covers it).
- if public.public_product_page('sa',sa) is null then raise exception 'product should still be shown'; end if;
+ -- Since the pricing band (20261128…): at that cost the product itself earns under the market's floor and is paused until its price is raised.
+ if public.public_product_page('sa',sa) is not null then raise exception 'product under the floor should be paused'; end if;
  update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','77') where market='sa' and sku='FIXA';
 
  -- 6. A piece goes out of stock: the set disappears; a changed proposal price needs a new approval.

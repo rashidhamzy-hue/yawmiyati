@@ -14,7 +14,8 @@ const build=(market:MarketCode)=>{
   homeShareDescription:"منتجات للبيت والمطبخ والجمال والعناية، والدفع نقدًا عند الاستلام.",
   cartTitle:page("سلتكِ"),checkoutTitle:page("إتمام الطلب"),orderTitle:page("متابعة الطلب"),
   offersTitle:page("العروض والأطقم"),offersDescription:"أطقم جاهزة وأسعار أقل عند شراء أكثر من قطعة من "+store+".",
-  todayOffersDescription:(day:string)=>"عروض يوم "+day+" في "+store+": أسعار اليوم تنتهي عند منتصف الليل، والدفع نقدًا عند الاستلام.",
+  // The page title does not name the day: a cached page must never show yesterday's name. The page itself does.
+  todayOffersTitle:page("عروض اليوم"),todayOffersDescription:"عروض اليوم في "+store+": أسعار خاصة بهذا اليوم تنتهي عند منتصف الليل، والدفع نقدًا عند الاستلام.",
   setTitle:page("طقم يومياتي"),
   searchTitle:page("البحث"),searchDescription:"ابحثي في منتجات "+store+".",
   helpTitle:page("مركز المساعدة"),helpDescription:"إجابات واضحة عن الطلب والدفع والتوصيل والاسترجاع في "+store+".",

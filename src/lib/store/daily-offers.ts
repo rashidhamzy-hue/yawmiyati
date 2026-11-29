@@ -1,0 +1,75 @@
+import {useEffect,useState} from "react";
+import type {MarketCode} from "./markets";
+import {catalogConfig} from "./store-catalog";
+import {previewCatalogActive} from "./offer-source";
+
+/**
+ * Today's offers of one store from the release-gated `public_daily_offers` RPC. The database returns only offers the
+ * owner approved for this calendar day in the market's own time zone, and re-checks each one against the supplier's
+ * current cost on every read. `ends_at` is the real end (midnight in the market), so a countdown to it is honest.
+ * Fail closed: anything malformed, another market's answer or a day that is already over means "no offers today".
+ */
+export type DailyOffer={id:string;kind:"price"|"quantity";listing_id:string;slug:string;title:string;image:string|null;category:string|null;
+ quantity:number;price_minor:number;
+ /** What the same pieces cost on the store without today's offer. */
+ regular_minor:number;
+ /** Crossed out only when the product really sold at this price for a full day before today; otherwise the card says "today's price". */
+ was_price_minor:number|null};
+export type DailyOffers={day:string;weekday:number;ends_at:string;offers:DailyOffer[]};
+const rec=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
+const money=(v:unknown):v is number=>Number.isSafeInteger(v)&&(v as number)>0;
+const slugOk=(v:unknown):v is string=>typeof v==="string"&&v.length>0&&v.length<=200&&!/[/?#\\]/.test(v);
+export function parseDailyOffers(data:unknown,market:MarketCode,now=Date.now()):DailyOffers|null{
+ if(!rec(data)||data["release"]!=="owner_approved"||data["market"]!==market)return null;
+ const day=data["day"],weekday=data["weekday"],ends=data["ends_at"];
+ if(typeof day!=="string"||!/^\d{4}-\d{2}-\d{2}$/.test(day)||!Number.isInteger(weekday)||(weekday as number)<0||(weekday as number)>6||typeof ends!=="string")return null;
+ const end=Date.parse(ends);
+ // A day lasts at most 25 hours (the night Egypt's clock goes back); anything further away is not a daily offer.
+ if(!Number.isFinite(end)||end<=now||end-now>25*3_600_000)return null;
+ const seen=new Set<string>(),offers:DailyOffer[]=[];
+ for(const o of Array.isArray(data["offers"])?data["offers"].slice(0,12):[]){
+  if(!rec(o)||typeof o["id"]!=="string"||!o["id"]||typeof o["listing_id"]!=="string"||!o["listing_id"]||!slugOk(o["slug"])||typeof o["title"]!=="string"||!o["title"].trim()||o["title"].length>300)continue;
+  const kind=o["kind"],quantity=o["quantity"],price=o["price_minor"],regular=o["regular_minor"],was=o["was_price_minor"];
+  if((kind!=="price"&&kind!=="quantity")||!Number.isInteger(quantity)||!money(price)||!money(regular)||price>=regular||seen.has(o["listing_id"]))continue;
+  if(kind==="price"?quantity!==1:(quantity as number)<2||(quantity as number)>5)continue;
+  seen.add(o["listing_id"]);
+  offers.push({id:o["id"],kind,listing_id:o["listing_id"],slug:o["slug"],title:o["title"].trim(),image:typeof o["image"]==="string"&&o["image"]?o["image"]:null,
+   category:typeof o["category"]==="string"&&o["category"]?o["category"]:null,quantity:quantity as number,price_minor:price,regular_minor:regular,
+   was_price_minor:kind==="price"&&money(was)&&was>price?was:null});
+ }
+ return offers.length?{day,weekday:weekday as number,ends_at:ends,offers}:null;
+}
+const memory=new Map<MarketCode,{at:number;data:DailyOffers|null}>();
+export async function fetchDailyOffers(market:MarketCode,request:typeof fetch=fetch):Promise<DailyOffers|null>{
+ const {origin,key}=catalogConfig;
+ // The offline preview catalogue never contacts the database.
+ if(!origin||!key||previewCatalogActive())return null;
+ const hit=memory.get(market);
+ if(request===fetch&&hit&&Date.now()-hit.at<60_000&&(!hit.data||Date.parse(hit.data.ends_at)>Date.now()))return hit.data;
+ try{
+  const response=await request(new URL("/rest/v1/rpc/public_daily_offers",origin),{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_store:market}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)});
+  const data=response.ok?parseDailyOffers(await response.json(),market):null;
+  if(request===fetch)memory.set(market,{at:Date.now(),data});
+  return data;
+ }catch{return null;}
+}
+/** Whole hours and minutes left until `endsAt`; null once it has passed. */
+export function timeLeft(endsAt:string,now:number):{hours:number;minutes:number}|null{
+ const ms=Date.parse(endsAt)-now;
+ if(!Number.isFinite(ms)||ms<=0)return null;
+ const minutes=Math.floor(ms/60_000);
+ return {hours:Math.floor(minutes/60),minutes:minutes%60};
+}
+/** Today's offers, the time left (refreshed every half minute), and a reload the moment the day ends in the market. */
+export function useDailyOffers(market:MarketCode):{state:"loading"|"ready";data:DailyOffers|null;left:{hours:number;minutes:number}|null}{
+ const [got,setGot]=useState<{market:MarketCode;data:DailyOffers|null}|null>(null),[now,setNow]=useState(0),[turn,setTurn]=useState(0);
+ useEffect(()=>{let live=true;void fetchDailyOffers(market).then(data=>{if(live){setGot({market,data});setNow(Date.now());}});return()=>{live=false;};},[market,turn]);
+ const data=got?.market===market?got.data:null,ends=data?.ends_at;
+ useEffect(()=>{
+  if(!ends)return;
+  const tick=setInterval(()=>{const t=Date.now();setNow(t);if(Date.parse(ends)<=t){memory.delete(market);setTurn(n=>n+1);}},30_000);
+  return()=>clearInterval(tick);
+ },[ends,market]);
+ const left=data&&now?timeLeft(data.ends_at,now):null;
+ return {state:got?.market===market?"ready":"loading",data:data&&left?data:null,left};
+}

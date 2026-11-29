@@ -36,6 +36,30 @@ export const OFFER_PROBLEMS: Record<string, string> = {
   price_changed: "The product's price changed since you approved this.",
   loss_after_delivery: "After paying delivery this product would not earn enough.",
 };
+/** One daily offer as the owner sees it: profit per delivered order in US dollars at the cost that decides, and why it is unsafe when it is. */
+export type OwnerDailyOffer = {
+  id: string; day: string; kind: "taager_sale" | "quantity" | "markdown"; status: "proposed" | "approved" | "rejected"; listing_id: string; slug: string | null; title: string | null; category: string | null;
+  quantity: number; price_minor: number; regular_minor: number | null; was_price_minor: number | null; price_usd: number | null; regular_usd: number | null;
+  profit_usd: number | null; profit_full_usd: number | null; profit_taager_usd: number | null; required_usd: number | null; margin_pct: number | null;
+  starts_at: string | null; ends_at: string | null; problem: string | null; meta: { why?: string; saving_pct?: number } | null; decided_via: "owner" | "autopilot" | null; live: boolean;
+};
+export type OwnerDailyOffers = { today: string; time_zone: string; release: boolean; offers: OwnerDailyOffer[];
+  stats: { day: string; offers: number; views: number; clicks: number; add_to_cart: number; orders: number; revenue_usd: number }[] };
+export const DAILY_OFFER_PROBLEMS: Record<string, string> = {
+  product_not_shown: "The product is not on the store right now (hidden, out of stock or stale sync).",
+  no_supplier_cost: "Taager's cost is missing.",
+  delivery_is_included_in_its_price: "This product already carries the delivery fee in its price.",
+  not_cheaper_than_usual: "Not cheaper than what the product costs on the store anyway.",
+  saving_too_small: "Saves her less than 3%: not a real offer.",
+  supplier_sale_over: "Taager's sale is over.",
+  supplier_sale_ends_sooner: "Taager's sale ends less than 3 days after this day.",
+  under_supplier_minimum: "Under Taager's minimum price (unproven until the first test order).",
+  loss: "Would lose money at Taager's current cost.",
+  earns_under_the_floor: "Would earn under the $2 floor per delivered order.",
+  margin_under_the_band: "Would earn under the band's 15% minimum margin.",
+  offered_in_the_last_7_days: "This product was a daily offer in the last 7 days.",
+  would_make_a_set_dearer_than_its_pieces: "One of our sets holds this product and would stop being cheaper than its pieces.",
+};
 export function offersClient(origin: string, publicKey: string, token: string, request: typeof fetch = fetch) {
   const base = new URL(origin);
   if (base.protocol !== "https:" || base.pathname !== "/" || !publicKey || !token) throw Error("Offers configuration unavailable");
@@ -55,6 +79,13 @@ export function offersClient(origin: string, publicKey: string, token: string, r
     setDiscountsProven(market: MarketCode, proven: boolean) { check(market); return rpc<boolean>("brain_set_discounts_proven", { p_store: market, p_proven: proven }); },
     async freeDeliveryReport(market: MarketCode): Promise<FreeDeliveryReport | null> { check(market); const r = await rpc<unknown>("brain_free_delivery_report", { p_store: market }); return r && typeof r === "object" && Array.isArray((r as FreeDeliveryReport).excluded) ? r as FreeDeliveryReport : null; },
     decide(market: MarketCode, id: string, decision: "approved" | "rejected" | "proposed") { check(market); return rpc<unknown>("brain_offer_decide", { p_store: market, p_offer: id, p_decision: decision }); },
+    /** Daily offers of the market from yesterday to the next 7 days, with the last days' results. */
+    async dailyList(market: MarketCode): Promise<OwnerDailyOffers | null> { check(market); const r = await rpc<unknown>("brain_daily_offers_list", { p_store: market });
+      return r && typeof r === "object" && Array.isArray((r as OwnerDailyOffers).offers) ? { ...(r as OwnerDailyOffers), stats: Array.isArray((r as OwnerDailyOffers).stats) ? (r as OwnerDailyOffers).stats : [] } : null; },
+    /** ids null = every waiting offer of that day ("Approve all"). The database never approves an unsafe offer. */
+    dailyDecide(market: MarketCode, day: string, decision: "approved" | "rejected" | "proposed", ids: string[] | null = null) { check(market);
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw Error("Invalid day");
+      return rpc<{ changed: number; not_safe: number }>("brain_daily_offers_decide", { p_store: market, p_day: day, p_decision: decision, p_ids: ids }); },
     /** Reads the published products with their costs, works out the offers in the browser, stores them as proposals. */
     async propose(market: MarketCode): Promise<OfferProposals> {
       check(market);
