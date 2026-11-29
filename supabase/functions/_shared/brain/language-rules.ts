@@ -110,6 +110,17 @@ export const SPELLING: { re: RegExp; name: string; say: string }[] = [
 ];
 
 /**
+ * One spelling per word in the store's own copy (found by the independent proofreading pass, 29 Nov 2026).
+ * Checked on the dictionaries only: a product page is not sent back for a missing shadda on these.
+ */
+export const HOUSE_SPELLING: { re: RegExp; name: string; say: string }[] = [
+  { re: bare("[وف]?(?:لل|بال|ال|ل|ب)?(?:محدد|محددة|مؤكد|مؤكدة|تؤكد|نؤكد|مجفف|ملخص|مؤخرًا|موظفة|مقدمة|مرتب|مرتبة|منظم|منظمة|منظمات|مسجل|مشفر|مفعل|يتوفر|تتوفر|توفرها|توفره|التسوق|التصفح)"), name: "house spelling: shadda on form II and V words", say: "محدّد، مؤكّدة، تؤكّد، مجفّف، ملخّص، مؤخّرًا، موظّفة، مقدّمة، مرتّبة، منظّم، مسجّل، يتوفّر، التسوّق، التصفّح" },
+  { re: bare("[وف]?(?:لل|بال|ال|ل|ب)?(?:متوفر|متوفرة|متوفرًا|المتوفرة|متوفّر|متوفّرة|متوفّرًا)"), name: "one word for 'available'", say: "متاح / متاحة" },
+  { re: bare("دولة|دول|الدول|دولنا"), name: "one word for 'country'", say: "بلد / بلدان" },
+  { re: bare("صفحة المساعدة|مسار التنقل|بلد التسوّق|الحد الأعلى|الاسترجاع والاستبدال|تقديم الطلب|تسجيل الطلب"), name: "one name per thing", say: "مركز المساعدة · مسار الصفحة · بلد التوصيل · الحد الأقصى · الاسترجاع · إرسال الطلب" },
+];
+
+/**
  * Feminine address: the pronoun «كِ» is always written with its kasra, so every reader sees a woman is addressed
  * and no sentence can be read in the masculine. A word ending in a bare ك is accepted only if it is in this list
  * of words whose final ك belongs to the word itself.

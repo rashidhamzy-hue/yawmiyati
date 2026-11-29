@@ -48,7 +48,7 @@ describe("M9 consistent five-market customer language",()=>{
   const c=customerServiceCopy[market];
   expect(JSON.stringify(c)).not.toMatch(banned);
   expect(c.paymentHeading).toBe("الدفع عند الاستلام");
-  expect(c.payment).toBe("الدفع عند الاستلام فقط. لا يتوفر الدفع الإلكتروني عبر الموقع.");
+  expect(c.payment).toBe("الدفع عند الاستلام فقط. لا يتوفّر الدفع الإلكتروني عبر الموقع.");
   for(const question of ["هل الدفع أونلاين متاح؟","هل تقبلون البطاقة عند الباب؟","Apple Pay available?"])
    expect(localShopAnswer(question,market,[])).toBe(c.payment);
   const page=market==="sa"?saudiShippingPage:marketPolicyPages[market];

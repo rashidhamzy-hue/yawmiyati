@@ -18,7 +18,7 @@ import { join } from "node:path";
 import { marketDictionary } from "../src/lib/store/dictionary";
 import { markets, type MarketCode } from "../src/lib/store/markets";
 // One rule set for the dictionaries and for the pages the brain writes.
-import { BANNED_WORDING, BANNED_DIALECT, SPELLING, bareFeminineKaf } from "../supabase/functions/_shared/brain/language-rules";
+import { BANNED_WORDING, BANNED_DIALECT, SPELLING, HOUSE_SPELLING, bareFeminineKaf } from "../supabase/functions/_shared/brain/language-rules";
 import { marketLocal } from "../src/lib/store/market-local";
 import { marketIdentity } from "../src/lib/store/market-identity";
 
@@ -81,7 +81,7 @@ for (const m of MARKETS) for (const e of dict[m]) {
 // ---- 5. Spelling standard, and the feminine «كِ» ----
 for (const m of MARKETS) for (const e of dict[m]) {
   if (DATA_KEY.test(e.key)) continue;
-  for (const d of SPELLING) {
+  for (const d of [...SPELLING, ...HOUSE_SPELLING]) {
     const hit = e.text.match(d.re);
     if (hit) fail(`[spelling] ${m}.${e.key}: ${d.name} "${hit[0]}" in "${e.text.slice(0, 70)}" → ${d.say}`);
   }
@@ -96,7 +96,7 @@ const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function neutral(m: MarketCode, text: string): string {
   const l = marketLocal[m], id = marketIdentity[m];
   let t = text;
-  for (const [value, token] of [[id.fullName, "{country}"], [l.currencyDefinite, "{currency}"], [id.currencyLong, "{currency}"], [id.currencyLabel, "{cur}"], [l.name, "{country}"], [l.phone, "{phone}"], [l.region, "{region}"]] as const)
+  for (const [value, token] of [[id.fullName, "{country}"], [l.currencyDefinite, "{currency}"], [id.currencyLong, "{currency}"], [id.currencyLabel, "{cur}"], [l.name, "{country}"], [l.phone, "{phone}"], [l.phone.replace(/^ال/, ""), "{phone}"], [l.region, "{region}"]] as const)
     t = t.replace(new RegExp(escape(value), "g"), token);
   return t;
 }

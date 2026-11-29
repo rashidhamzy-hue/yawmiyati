@@ -70,7 +70,7 @@ const build=(market:MarketCode):MarketExperience=>{
   footerDescription:"للبيت والجمال والعناية… اختيارات تلهم يومكِ وتعبّر عن ذوقكِ.",
   categoryCaptions:{home:"أجواء تشبهكِ",kitchen:"للقهوة والتحضير والتقديم",beauty:"عناية يومية ناعمة",fashion:"إطلالة تعبّر عنكِ",wellness:"مساحة لراحتكِ",organize:"فوضى أقل وراحة أكثر",kids:"لكِ ولأطفالكِ"},
   questions:[
-   {question:"كيف أجد ما يناسبني؟",answer:"استخدمي البحث، أو تصفّحي الأقسام، أو اسألي مساعدة يومياتي من الزر أسفل الشاشة لتقترح عليكِ من المنتجات المتوفرة."},
+   {question:"كيف أجد ما يناسبني؟",answer:"استخدمي البحث، أو تصفّحي الأقسام، أو اسألي مساعدة يومياتي من الزر أسفل الشاشة لتقترح عليكِ من المنتجات المتاحة."},
    {question:"كيف أدفع؟",answer:service.payment},
    {question:"هل الأسعار ب"+local.currencyDefinite+"؟",answer:"نعم، جميع الأسعار في متجر "+local.name+" ب"+local.currencyDefinite+"."},
    {question:"كم رسوم التوصيل ومتى يصل الطلب؟",answer:service.shipping+" "+service.delivery},

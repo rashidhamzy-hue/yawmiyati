@@ -30,7 +30,7 @@ export function daysPhrase(_market:MarketCode,min:number,max:number):string{
 /** Sentences built from a confirmed number. One text for all five markets; the country name is the only local word. Part of the market dictionary (dictionary.ts). */
 const templates=(market:MarketCode)=>({
  shippingFlat:(fee:string)=>"رسوم التوصيل داخل "+marketLocal[market].name+" "+fee+" للطلب كله.",
- deliveryWithin:(d:string)=>"يصل الطلب عادةً خلال "+d+" بعد التأكيد.",
+ deliveryWithin:(d:string)=>"بعد تأكيد الطلب، يصل عادةً خلال "+d+".",
  returnsWithin:(d:string)=>"يمكنكِ طلب الاسترجاع خلال "+d+". احتفظي برقم الطلب.",
  returnsDefectWithin:(d:string)=>"إذا وصلكِ منتج معيب أو مختلف عن الوصف، يمكنكِ طلب استرجاعه خلال "+d+".",
 });

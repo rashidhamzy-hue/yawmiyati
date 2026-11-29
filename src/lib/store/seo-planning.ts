@@ -32,7 +32,7 @@ export type SeoDraft={
 const categoryNames:Record<SeoCategory,string>={
  kids:"الأم والطفل",
  home:"المنزل والديكور",kitchen:"المطبخ والقهوة",beauty:"الجمال والعناية",
- fashion:"الأزياء والإكسسوارات",wellness:"الراحة والرفاهية",organize:"التنظيم الذكي",
+ fashion:"الأزياء والإكسسوارات",wellness:"الراحة والاسترخاء",organize:"التنظيم الذكي",
 };
 const safeText=(value:string,max=320)=>value.replace(/\s+/g," ").trim().slice(0,max);
 const validSlug=(slug:unknown):slug is string=>typeof slug==="string"&&

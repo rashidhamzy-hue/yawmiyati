@@ -11,7 +11,7 @@ export type ShopMessage={role:"visitor"|"assistant";text:string};
 export function marketGreeting(market:MarketCode){return assistantCopy(market).greeting(marketLocal[market].name);}
 export const greeting=marketGreeting("sa");
 const POUND={one:"جنيه واحد",two:"جنيهان",few:"جنيهات",many:"جنيهًا",hundred:"جنيه"};
-const groups=["المنزل والديكور","المطبخ والقهوة","الأم والطفل","الجمال والعناية","الأزياء والإكسسوارات","الراحة والرفاهية","التنظيم الذكي"];
+const groups=["المنزل والديكور","المطبخ والقهوة","الأم والطفل","الجمال والعناية","الأزياء والإكسسوارات","الراحة والاسترخاء","التنظيم الذكي"];
 export function serviceAnswer(query:string,market:MarketCode){
  const service=customerServiceCopy[market];
  if(/(ترجيع|أرجع|ارجع|استرجاع|إرجاع|استبدال|مرتجع|return|refund)/i.test(query))return service.returns;

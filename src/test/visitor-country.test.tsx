@@ -121,7 +121,7 @@ describe("order form: the delivery country is the store's country",()=>{
  it("shows the fixed country and that the person receiving pays on delivery",()=>{
   const {container}=render(<CodCheckoutForm market="iq"/>);
   const box=container.querySelector("[data-delivery-country=iq]")!;
-  expect(box.textContent).toContain("العراق");expect(box.textContent).toContain("التوصيل داخل العراق فقط");expect(box.textContent).toContain("من يستلم الطلب هو من يدفع عند الاستلام");
+  expect(box.textContent).toContain("العراق");expect(box.textContent).toContain("التوصيل داخل العراق فقط");expect(box.textContent).toContain("مَن يستلم الطلب هو مَن يدفع عند الاستلام");
   expect(container.querySelector("select[name=country],input[name=country]")).toBeNull(); // nothing to change
  });
 });

@@ -32,7 +32,7 @@ it("routes the mobile category shortcut back to the storefront discovery section
 });
 it("shows product breadcrumbs with reliable home and catalogue destinations",()=>{
  render(<MarketPreview market="sa" slug="preview-sa-1"/>);
- const nav=screen.getByRole("navigation",{name:"مسار التنقل"});
+ const nav=screen.getByRole("navigation",{name:"مسار الصفحة"});
  expect(within(nav).getByRole("link",{name:"الرئيسية"}).getAttribute("href")).toBe("/sa");
  expect(within(nav).getByRole("link",{name:"كل المنتجات"}).getAttribute("href")).toBe("/sa/search");
 });

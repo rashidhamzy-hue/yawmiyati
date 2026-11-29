@@ -125,9 +125,9 @@ describe("customer copy from confirmed facts",()=>{
   const iq=policySentences("iq",parsePolicyFacts({delivery_fee:{flat_minor:8000000},delivery_days:{min:2,max:4},returns:{days:3,defect_only:false}}));
   expect(iq.changed).toEqual(["shipping","delivery","returns"]);
   expect(iq.shipping).toBe("رسوم التوصيل داخل العراق 8,000 د.ع للطلب كله.");
-  expect(iq.delivery).toBe("يصل الطلب عادةً خلال 2 إلى 4 أيام بعد التأكيد.");
+  expect(iq.delivery).toBe("بعد تأكيد الطلب، يصل عادةً خلال 2 إلى 4 أيام.");
   expect(iq.returns).toBe("يمكنكِ طلب الاسترجاع خلال 3 أيام. احتفظي برقم الطلب.");
-  expect(policySentences("eg",parsePolicyFacts({delivery_days:{min:1,max:5}})).delivery).toBe("يصل الطلب عادةً خلال 1 إلى 5 أيام بعد التأكيد.");
+  expect(policySentences("eg",parsePolicyFacts({delivery_days:{min:1,max:5}})).delivery).toBe("بعد تأكيد الطلب، يصل عادةً خلال 1 إلى 5 أيام.");
   expect(policySentences("ae",parsePolicyFacts({returns:{days:14,defect_only:true}})).returns).toContain("14 يومًا");
   expect(daysPhrase("ae",1,2)).toBe("يوم إلى يومين");expect(daysPhrase("eg",14,14)).toBe("14 يومًا");expect(daysPhrase("sa",2,2)).toBe("يومين");
   const facts=storeFacts("iq",parsePolicyFacts({delivery_fee:{flat_minor:8000000}}));

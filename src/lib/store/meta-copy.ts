@@ -14,7 +14,7 @@ const build=(market:MarketCode)=>{
   homeShareDescription:"منتجات للبيت والمطبخ والجمال والعناية، والدفع نقدًا عند الاستلام.",
   cartTitle:page("سلتكِ"),checkoutTitle:page("إتمام الطلب"),orderTitle:page("متابعة الطلب"),
   offersTitle:page("العروض والأطقم"),offersDescription:"أطقم جاهزة وأسعار أقل عند شراء أكثر من قطعة من "+store+".",
-  todayOffersDescription:(day:string)=>"عروض يوم "+day+" في "+store+": أسعار خاصة حتى منتصف الليل، والدفع نقدًا عند الاستلام.",
+  todayOffersDescription:(day:string)=>"عروض يوم "+day+" في "+store+": أسعار اليوم تنتهي عند منتصف الليل، والدفع نقدًا عند الاستلام.",
   setTitle:page("طقم يومياتي"),
   searchTitle:page("البحث"),searchDescription:"ابحثي في منتجات "+store+".",
   helpTitle:page("مركز المساعدة"),helpDescription:"إجابات واضحة عن الطلب والدفع والتوصيل والاسترجاع في "+store+".",
@@ -28,7 +28,7 @@ const build=(market:MarketCode)=>{
   sectionNotFoundTitle:page("القسم غير موجود"),sectionNotFoundDescription:"تصفّحي أقسام "+store+".",
   productTitle:(title:string)=>page(title),
   productDescription:(title:string)=>title+" من "+store+". الدفع نقدًا عند الاستلام، ونتصل بكِ لتأكيد الطلب قبل الشحن.",
-  productFallbackTitle:page("تفاصيل المنتج"),productFallbackDescription:"تعرّفي على منتجات "+store+".",
+  productFallbackTitle:page("تفاصيل المنتج"),productFallbackDescription:"اكتشفي منتجات "+store+".",
   feedDescription:"منتجات "+store,
  };
 };

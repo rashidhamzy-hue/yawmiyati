@@ -19,7 +19,7 @@ export const policyPage=(market:MarketCode):MarketPolicyPage=>{
   groups:[["كيف أدفع؟",c.payment],["كم رسوم التوصيل؟",c.shipping],
    ...(market==="eg"?egyptScreenshotShippingEvidence.bands.map(band=>[counted(Number(band.amountEgp),POUND),band.destinations.join("، ")] as const):[]),
    ["متى يصل الطلب؟",c.delivery],
-   ["كيف أراجع بيانات الطلب؟",c.confirmation],["كيف أسترجع المنتج أو أستبدله؟",c.returns],["كيف أتابع طلبي؟",c.tracking]]
+   ["كيف أراجع بيانات الطلب؟",c.confirmation],["كيف أسترجع المنتج؟",c.returns],["كيف أتابع طلبي؟",c.tracking]]
  };
 };
 export const marketPolicyPages:Record<Country,MarketPolicyPage>={

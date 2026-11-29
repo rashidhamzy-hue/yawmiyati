@@ -23,6 +23,14 @@ every page the brain writes, and the paid assistant's replies are discarded when
 - One word per thing, in every market: التوصيل (never الشحن for the service or its fee; «قبل الشحن» is the moment
   the parcel leaves), الاسترجاع (never الإرجاع), السلة, الطقم / الأطقم, القسم / الأقسام, الطلب, العروض,
   مساعدة يومياتي (she is "المساعدة"), واتساب.
+- More single names, fixed by the proofreading pass and checked by the guard (`HOUSE_SPELLING`): بلد / بلدان (never دولة),
+  متاح (never متوفر), مركز المساعدة (the page) and مساعدة يومياتي (the assistant), never a bare «المساعدة»;
+  مسار الصفحة; الحد الأقصى; بلد التوصيل.
+- Her action is «إرسال الطلب» (the button). «تأكيد الطلب» is only the call or WhatsApp step that follows, so
+  «بعد تأكيد الطلب» always means after that call. «إتمام الطلب» is only the name of the page.
+- Whoever receives the order is «مَن يستلم الطلب», with masculine agreement (it may be anyone in the family).
+- «الهاتف» is used only in the shared privacy text, as the neutral word; the order form says الجوال / الموبايل.
+- Durations: words for one and two (يوم واحد، يومين), digits from 3 up (3 أيام، 14 يومًا).
 
 ## 2. What may differ between markets: local facts only
 
