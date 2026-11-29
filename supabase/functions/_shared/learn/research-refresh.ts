@@ -48,7 +48,7 @@ export async function refreshStaleResearch(d: RefreshDeps): Promise<RefreshResul
       const row = (await d.db.select<TaagerCatalogRow>("taager_catalog", `select=*&market=eq.${d.market}&sku=eq.${encodeURIComponent(sku)}&limit=1`))[0];
       if (!row) continue;
       const offer = normalizeTaager(d.market, d.m, row, d.now);
-      const res = await callClaude({ apiKey: d.anthropicKey, model, maxTokens: 2200, temperature: 0, webSearch: { maxUses: searches, country: d.m.country }, fetchImpl: d.fetchImpl, ...researchPrompt(offer, d.m) });
+      const res = await callClaude({ apiKey: d.anthropicKey, model, maxTokens: 8000, webSearch: { maxUses: searches, country: d.m.country }, fetchImpl: d.fetchImpl, ...researchPrompt(offer, d.m) });
       out.cost_microusd += res.metered.cost_microusd;
       await d.db.insert("brain_cost_ledger", { run_id: null, store_code: d.market, step: "research", item_ref: "daily:" + sku, model: res.metered.model, input_tokens: res.metered.input_tokens, output_tokens: res.metered.output_tokens,
         cache_read_tokens: res.metered.cache_read_tokens, cache_write_tokens: res.metered.cache_write_tokens, web_searches: res.metered.web_searches, cost_microusd: res.metered.cost_microusd });

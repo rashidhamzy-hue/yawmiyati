@@ -150,7 +150,7 @@ async function stageAudit(d: Deps, run: Run, m: MarketFacts, settings: Settings)
     if ((await spentToday(d.db, run.store_code)) + est <= settings.daily_budget_microusd) {
       try {
         const prompt = mappingPrompt(report.meta_keys, offers.filter((o) => Object.keys(o.meta).length).slice(0, 3));
-        const res = await callClaude({ apiKey: d.anthropicKey, model: settings.research_model, maxTokens: 600, temperature: 0, fetchImpl: d.fetchImpl, ...prompt });
+        const res = await callClaude({ apiKey: d.anthropicKey, model: settings.research_model, maxTokens: 2000, fetchImpl: d.fetchImpl, ...prompt });
         await recordCost(d.db, run, "field_mapping", null, res.metered);
         const ai = parseMapping(extractJson(res.text), new Set(Object.keys(report.key_stats)));
         if (ai && (ai.ai_confidence ?? 0) >= 0.6) {
@@ -247,7 +247,7 @@ async function stageResearch(d: Deps, run: Run, m: MarketFacts, settings: Settin
         if (!o) throw Error("offer_missing");
         if (cached) research = { ...cached, from_cache: true, cost_microusd: 0 };
         else {
-          const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.research_model, maxTokens: 2200, temperature: 0,
+          const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.research_model, maxTokens: 8000,
             webSearch: { maxUses: settings.max_searches_per_product, country: m.country }, fetchImpl: d.fetchImpl, ...researchPrompt(o, m) });
           await recordCost(d.db, run, "research", key(a), res.metered);
           cost = res.metered.cost_microusd;
@@ -392,7 +392,7 @@ async function stageContent(d: Deps, run: Run, m: MarketFacts, settings: Setting
         if (earlier) { content = { ...earlier, reused: true, cost_microusd: 0 }; reused++; }
         else {
         const write = async (fix?: string[]) => {
-          const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.content_model, maxTokens: 2500, temperature: 0.4, fetchImpl: d.fetchImpl, ...contentPrompt(o, m, { ...ctx, fix }) });
+          const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.content_model, maxTokens: 8000, fetchImpl: d.fetchImpl, ...contentPrompt(o, m, { ...ctx, fix }) });
           await recordCost(d.db, run, "content", key(a), res.metered);
           cost += res.metered.cost_microusd;
           return parseContent(extractJson(res.text), { market: m.code, sourceText });
@@ -406,7 +406,7 @@ async function stageContent(d: Deps, run: Run, m: MarketFacts, settings: Setting
         const pics = o.images.map((i) => /^https:\/\/media\.taager\.com\/([0-9a-f-]{36}\.(?:jpe?g|png|webp))$/.exec(i.src)?.[1]).filter((x): x is string => !!x).slice(0, 12);
         if (pics.length > 1 && !content.pictures) {
           try {
-            const seen = await callClaude({ apiKey: d.anthropicKey!, model: settings.research_model, maxTokens: 600, temperature: 0, fetchImpl: d.fetchImpl,
+            const seen = await callClaude({ apiKey: d.anthropicKey!, model: settings.research_model, maxTokens: 2000, fetchImpl: d.fetchImpl,
               images: pics.map((id) => `https://media.taager.com/360x360/${id}`), ...picturePrompt(pics) });
             await recordCost(d.db, run, "pictures", key(a), seen.metered);
             cost += seen.metered.cost_microusd;

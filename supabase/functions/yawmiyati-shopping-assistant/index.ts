@@ -9,6 +9,7 @@
 //   - Nothing about the visitor is stored. Rate limits live in memory only; logs carry no message text.
 import { ASSISTANT_MODELS, buildPrompt, costMicroUsd, detectIntent, estimateTurnMicroUsd, looksAbusive, MAX_HISTORY, MAX_OUTPUT_TOKENS, MAX_QUESTION,
   parseModelReply, rateLimiter, searchProducts, verifyReply, type AssistantProduct, type AssistantTurn, type StoreFacts } from "../_shared/assistant/core.ts";
+import { thinkingFor } from "../_shared/brain/anthropic.ts";
 
 const MARKETS = new Set(["sa", "ae", "om", "eg", "iq"]);
 const MAX_BODY = 9000;
@@ -125,7 +126,7 @@ Deno.serve(async (req) => {
   let inputTokens = 0, outputTokens = 0, cost = 0, discarded = true;
   try {
     const res = await fetch("https://api.anthropic.com/v1/messages", { method: "POST", headers: { "x-api-key": apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model, max_tokens: MAX_OUTPUT_TOKENS, temperature: 0.3, system: prompt.system, messages: [{ role: "user", content: prompt.user }] }), signal: AbortSignal.timeout(20_000) });
+      body: JSON.stringify({ model, max_tokens: MAX_OUTPUT_TOKENS, ...thinkingFor(model, "low"), system: prompt.system, messages: [{ role: "user", content: prompt.user }] }), signal: AbortSignal.timeout(20_000) });
     const body = await res.json().catch(() => null) as { content?: { type: string; text?: string }[]; usage?: { input_tokens?: number; output_tokens?: number } } | null;
     inputTokens = body?.usage?.input_tokens ?? 0; outputTokens = body?.usage?.output_tokens ?? 0; cost = costMicroUsd(model, inputTokens, outputTokens);
     if (!res.ok || !body) return output({ fallback: true, reason: "model_error" }, 200, cors);
