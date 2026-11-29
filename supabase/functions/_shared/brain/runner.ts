@@ -7,7 +7,7 @@ import { minorToDecimal, type Market, type MarketFacts } from "./markets.ts";
 import { normalizeWoo, type OfferRow } from "./woo-normalize.ts";
 import { normalizeTaager, TAAGER_MAPPING, type TaagerCatalogRow } from "./taager-normalize.ts";
 import { capabilityReport, offerKind, type FieldMapping } from "./catalog-analysis.ts";
-import { prefilter, finalScore, selectFinal, merchandise, type StoreCategory } from "./selection.ts";
+import { prefilterRank, prefilterScan, finalScore, selectFinal, merchandise, type PrefilterRow, type StoreCategory } from "./selection.ts";
 import { decidePrice, freeDeliveryThreshold, marketReference, type PriceDecision } from "./economics.ts";
 import { quantityOffersDual, salePlan, taagerFacts, type StockPoint } from "./taager-economics.ts";
 import { orderPictures, parsePictureVerdicts, picturePrompt } from "./bundles.ts";
@@ -173,20 +173,54 @@ async function stageAudit(d: Deps, run: Run, m: MarketFacts, settings: Settings)
   run.stage = "prefilter";
 }
 
+// The prefilter runs in two phases so that no single request exceeds the edge function's ~2 s CPU budget on a full catalogue
+// (4,161 Saudi products failed at 2,003 ms on 29 Nov): "scan" scores batches of offers and saves them; "rank" then picks the
+// shortlist from the saved candidates only (light rows, no product payloads).
+const PREFILTER_BATCH = 700;
+const PREFILTER_COLS = OFFER_COLS.replace(",raw", "");
 async function stagePrefilter(d: Deps, run: Run, m: MarketFacts, settings: Settings) {
-  const offers = await loadOffers(d.db, run.store_code, run.id);
   const mapping = (run.summary.capability as { mapping?: FieldMapping } | undefined)?.mapping ?? settings.field_mapping;
-  const rows = prefilter(offers, mapping, m, settings.shortlist_size, { stockHistory: await loadStockHistory(d, run.store_code), now: (d.now ?? Date.now)() });
+  const c = run.cursor as { pf?: { phase: "scan" | "rank"; offset: number; rates: number[] } };
+  c.pf ??= { phase: "scan", offset: 0, rates: [] };
+  const now = (d.now ?? Date.now)();
+  if (c.pf.phase === "scan") {
+    const page = await d.db.select<OfferRow>("supplier_offers", `select=${PREFILTER_COLS}&store_code=eq.${run.store_code}&last_run_id=eq.${run.id}&order=product_id,variation_id&limit=${PREFILTER_BATCH}&offset=${c.pf.offset}`);
+    const offers = page.map((o) => ({ ...o, raw: {}, store_code: run.store_code, provider: o.provider ?? "taager_woo", revision: "" })) as OfferRow[];
+    if (!offers.length && c.pf.offset === 0) throw Error("no_products_ingested");
+    const rows = prefilterScan(offers, mapping, m, { stockHistory: await loadStockHistory(d, run.store_code), now });
+    for (let i = 0; i < rows.length; i += 350) {
+      await d.db.upsert("brain_product_analysis", rows.slice(i, i + 350).map((r) => ({ run_id: run.id, store_code: run.store_code, ...r, updated_at: new Date().toISOString() })), "run_id,product_id,variation_id");
+    }
+    for (const o of offers) { const r = o.meta["taager_success_rate_bps"]; if (typeof r === "number" && r > 0 && r <= 10000) c.pf.rates.push(r); }
+    c.pf.offset += page.length;
+    run.progress.prefiltered = c.pf.offset;
+    if (page.length < PREFILTER_BATCH) c.pf.phase = "rank";
+    run.cursor = c;
+    return; // one batch per request
+  }
+  // rank: every analysed row of this run, without product payloads.
+  const all: PrefilterRow[] = [];
+  for (let offset = 0; offset < 100_000; offset += 1000) {
+    const page = await d.db.select<PrefilterRow>("brain_product_analysis", `select=product_id,variation_id,title,family_key,offer_kind,category,stage,prefilter_score,economics,reasons,flags&run_id=eq.${run.id}&order=product_id,variation_id&limit=1000&offset=${offset}`);
+    all.push(...page);
+    if (page.length < 1000) break;
+  }
+  const before = new Map(all.map((r) => [`${r.product_id}:${r.variation_id}`, r.stage]));
+  const rows = prefilterRank(all, settings.shortlist_size);
   // A build for chosen products only (the day's approved additions): everything else stays out of this run.
   const only = buildProducts(run.summary);
   if (only) for (const r of rows) if (r.stage === "shortlisted" && !only.has(r.product_id)) { r.stage = "excluded"; r.reasons.push("not_in_this_batch"); }
-  for (let i = 0; i < rows.length; i += 500) {
-    await d.db.upsert("brain_product_analysis", rows.slice(i, i + 500).map((r) => ({ run_id: run.id, store_code: run.store_code, ...r, updated_at: new Date().toISOString() })), "run_id,product_id,variation_id");
+  const changed = rows.filter((r) => before.get(`${r.product_id}:${r.variation_id}`) !== r.stage);
+  for (let i = 0; i < changed.length; i += 500) {
+    await d.db.upsert("brain_product_analysis", changed.slice(i, i + 500).map((r) => ({ run_id: run.id, store_code: run.store_code, product_id: r.product_id, variation_id: r.variation_id, stage: r.stage, reasons: r.reasons, updated_at: new Date().toISOString() })), "run_id,product_id,variation_id");
   }
   const by = (s: string) => rows.filter((r) => r.stage === s).length;
+  const rates = [...c.pf.rates].sort((a, b) => a - b), mid = rates.length >> 1;
   run.summary.prefilter = { evaluated: rows.length, shortlisted: by("shortlisted"), excluded: by("excluded"), killed: by("killed"),
-    taager_success_median_bps: taagerMarketSuccessBps(offers),
+    taager_success_median_bps: rates.length < 20 ? null : rates.length % 2 ? rates[mid] : Math.round((rates[mid - 1] + rates[mid]) / 2),
     top_exclusion_reasons: Object.entries(rows.flatMap((r) => r.stage === "excluded" ? r.reasons.filter((x) => !x.startsWith("spread")) : []).reduce((a, x) => ((a[x] = (a[x] ?? 0) + 1), a), {} as Record<string, number>)).sort((a, b) => b[1] - a[1]).slice(0, 8) };
+  delete c.pf;
+  run.cursor = c;
   run.stage = by("shortlisted") ? "research" : "review";
   if (!by("shortlisted")) run.status = "awaiting_review";
 }

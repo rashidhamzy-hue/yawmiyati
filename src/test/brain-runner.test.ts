@@ -204,6 +204,15 @@ describe("Yawmiyati Brain on Taager merchant data",()=>{
   expect((run.summary as Record<string,unknown>).transient_retries).toBeUndefined();
   expect(t.supplier_offers).toHaveLength(730);
   expect((run.progress as Record<string,number>).ingested).toBe(730);
+  // The prefilter scores the catalogue in batches (one request each), then ranks the saved candidates.
+  const stages:string[]=[];
+  for(let i=0;i<12&&run.stage!=="research"&&run.status==="running";i++){run=await step(deps,"run-k");stages.push(run.stage);}
+  expect(stages.filter(s=>s==="prefilter").length).toBeGreaterThanOrEqual(2);
+  expect(run.stage).toBe("research");
+  const pf=(run.summary as Record<string,any>).prefilter;
+  expect(pf.evaluated).toBe(730);
+  expect(pf.shortlisted).toBeGreaterThan(0);expect(pf.shortlisted).toBeLessThanOrEqual(12);
+  expect((run.cursor as Record<string,unknown>).pf).toBeUndefined();
  });
  it("reads taager_catalog instead of WooCommerce and prices inside Taager's limits",async()=>{
   const {db,t}=fakeDb();
