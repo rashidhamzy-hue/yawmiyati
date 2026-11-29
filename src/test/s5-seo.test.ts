@@ -89,13 +89,13 @@ describe("Product JSON-LD from released data only",()=>{
 
 describe("commerce facts mirror customer copy",()=>{
  it("shipping numbers appear in each market's customer copy",()=>{
-  const arabic=(s:string)=>s.replace(/\d/g,d=>"٠١٢٣٤٥٦٧٨٩"[Number(d)]);
+  const arabic=(s:string)=>s; // Western digits in every market since 29 Nov 2026
   expect(customerServiceCopy.sa.shipping).toContain(arabic("28"));
   expect(customerServiceCopy.ae.shipping).toContain(arabic("19"));
   expect(customerServiceCopy.om.shipping).toContain(arabic("3"));
   expect(customerServiceCopy.eg.shipping).toContain(arabic("95"));
   expect(customerServiceCopy.eg.shipping).toContain(arabic("105"));
-  expect(customerServiceCopy.iq.shipping).toContain("٧٬٠٠٠");
+  expect(customerServiceCopy.iq.shipping).toContain("7,000");
   expect(customerServiceCopy.sa.returns).toContain(arabic(String(commerceFacts.sa.returnDays)));
   expect(customerServiceCopy.eg.returns).toContain(arabic(String(commerceFacts.eg.returnDays)));
   expect(customerServiceCopy.om.returns).toContain(arabic(String(commerceFacts.om.defectiveOnlyReturnDays)));

@@ -1,6 +1,7 @@
 import {createFileRoute} from "@tanstack/react-router";
 import {StoreCommerceGuard} from "@/components/store/StoreCommerceGuard";
+import {metaCopy} from "@/lib/store/meta-copy";
 export const Route=createFileRoute("/sa/checkout")({
- head:()=>({meta:[{title:"إتمام الطلب | يومياتي السعودية"},{name:"robots",content:"noindex,nofollow"}]}),
+ head:()=>({meta:[{title:metaCopy("sa").checkoutTitle},{name:"robots",content:"noindex,nofollow"}]}),
  component:()=> <StoreCommerceGuard market="sa" type="checkout"/>
 });

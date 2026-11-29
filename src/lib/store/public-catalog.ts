@@ -75,11 +75,11 @@ export function formatListingPrice(row:PublicListing,market:MarketCode){
  const unit=10n**BigInt(digits);
  const amount=BigInt(row.price_minor);
  const whole=amount/unit,minor=amount%unit;
- const formatter=new Intl.NumberFormat(info.locale,{style:"currency",currency:info.currency,minimumFractionDigits:0,maximumFractionDigits:0});
+ const formatter=new Intl.NumberFormat(info.numberLocale,{style:"currency",currency:info.currency,minimumFractionDigits:0,maximumFractionDigits:0});
  const pieces=formatter.formatToParts(whole);
  if(digits===0)return pieces.map(part=>part.value).join("");
- const decimal=new Intl.NumberFormat(info.locale).formatToParts(1.1).find(part=>part.type==="decimal")?.value??".";
- const fractional=new Intl.NumberFormat(info.locale,{useGrouping:false,minimumIntegerDigits:digits,maximumFractionDigits:0}).format(Number(minor));
+ const decimal=new Intl.NumberFormat(info.numberLocale).formatToParts(1.1).find(part=>part.type==="decimal")?.value??".";
+ const fractional=new Intl.NumberFormat(info.numberLocale,{useGrouping:false,minimumIntegerDigits:digits,maximumFractionDigits:0}).format(Number(minor));
  let lastInteger=-1;
  pieces.forEach((part,i)=>{if(part.type==="integer"||part.type==="group")lastInteger=i;});
  if(lastInteger<0)throw Error("Currency formatting unavailable");
@@ -90,7 +90,7 @@ export function formatPrice(priceMinor:string|bigint|number,market:MarketCode){
  const info=markets[market],amount=BigInt(priceMinor),unit=10n**BigInt(info.minorDigits);
  if(amount<0n)throw Error("Invalid amount");
  if(amount%unit!==0n)return formatListingPrice({listing_id:"-",slug:"-",title:"-",price_minor:amount.toString(),currency:info.currency},market);
- return new Intl.NumberFormat(info.locale,{style:"currency",currency:info.currency,minimumFractionDigits:0,maximumFractionDigits:0}).format(amount/unit);
+ return new Intl.NumberFormat(info.numberLocale,{style:"currency",currency:info.currency,minimumFractionDigits:0,maximumFractionDigits:0}).format(amount/unit);
 }
 // Coalesce concurrent reads only. Never cache released inventory across requests.
 const pendingCatalogs=new Map<string,Promise<PublicListing[]>>();

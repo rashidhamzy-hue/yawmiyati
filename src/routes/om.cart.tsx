@@ -1,7 +1,7 @@
 import {createFileRoute} from "@tanstack/react-router";
 import {StoreCommerceGuard} from "@/components/store/StoreCommerceGuard";
-/** Source-only guarded route. Never activates customer orders or payment. */
+import {metaCopy} from "@/lib/store/meta-copy";
 export const Route=createFileRoute("/om/cart")({
- head:()=>({meta:[{title:"سلة يومياتي | يومياتي عُمان"},{name:"robots",content:"noindex,nofollow"}]}),
+ head:()=>({meta:[{title:metaCopy("om").cartTitle},{name:"robots",content:"noindex,nofollow"}]}),
  component:()=> <StoreCommerceGuard market="om" type="cart"/>
 });

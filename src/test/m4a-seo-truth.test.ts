@@ -19,13 +19,13 @@ describe("M4A five-country source-only SEO",()=>{
   expect(new Set(titles).size).toBe(5);
   for(const market of countryCodes){
    expect(planMarketSeo(market).title).toContain(marketIdentity[market].name);
-   expect(planMarketSeo(market).description).toContain(marketIdentity[market].fullName);
+   expect(planMarketSeo(market).description).toContain(marketIdentity[market].name);
    expect(planSearchSeo(market).relativePath).toBe("/"+market+"/search");
    expect(planSearchSeo(market).robots).toBe("noindex,nofollow");
    for(const slug of SEO_EDITORIAL_SLUGS){
     const category=planCategorySeo(market,slug)!;
     expect(category.relativePath).toBe("/"+market+"/c/"+slug);
-    expect(category.description).toContain(marketIdentity[market].fullName);
+    expect(category.description).toContain(marketIdentity[market].name);
     expect(category.sitemapEligible).toBe(false);
    }
   }
@@ -60,13 +60,13 @@ describe("M4A five-country source-only SEO",()=>{
 describe("M4A country policy truth",()=>{
  it("never markets unverified supplier quotations or coming-soon promises as shopper terms",()=>{
   const copied=JSON.stringify([saudiDelivery,saudiShippingPage,marketPolicyPages]);
-  expect(copied).toContain("٧٬٠٠٠ دينار عراقي");
+  expect(copied).toContain("7,000 دينار عراقي");
   expect(copied).not.toMatch(/المتوقعة|المتوقع|سيكون متاحاً|سيتم نشر|عند بدء استقبال الطلبات|Taager/);
   for(const market of ["ae","om","eg","iq"] as const){
    const page=marketPolicyPages[market];
    expect(page.groups).toHaveLength(market==="eg"?9:6);
-   expect(page.groups[1][1]).toMatch(/[٠-٩]/);
+   expect(page.groups[1][1]).toMatch(/\d/);
   }
-  expect(saudiDelivery.shipping).toContain("٢٨ ريالًا");
+  expect(saudiDelivery.shipping).toContain("28 ريالًا");
  });
 });

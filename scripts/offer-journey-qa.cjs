@@ -1,6 +1,8 @@
 /* M12 shopper journey with isolated offer fixtures: product -> pack -> add-on -> cart -> checkout review.
  * Requires a dev server started with VITE_YAWMIYATI_OFFER_FIXTURES=true on a loopback host.
  * No credentials, network services, real orders or deploys. */
+// Labels come from the market dictionary (scripts/qa-labels.ts), never from strings repeated here.
+const labels=JSON.parse(require("node:child_process").execFileSync("bun",["scripts/qa-labels.ts"],{encoding:"utf8"}));
 const {chromium}=require("playwright");
 const fs=require("node:fs");
 const path=require("node:path");
@@ -24,10 +26,10 @@ async function main(){
    await page.goto(base+"/"+market,{waitUntil:"domcontentloaded"});
    await page.locator("[data-offer-fixture-notice]").first().waitFor();
    await page.evaluate(()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search")));
-   const search=page.getByRole("dialog",{name:"بحث يومياتي الذكي"});
+   const search=page.getByRole("dialog",{name:labels[market].searchDialog});
    await search.getByRole("searchbox").fill("التوابل");
    await search.locator('a[href$="/p/spice-rack"]').waitFor();
-   await search.getByRole("button",{name:"إغلاق البحث"}).click();
+   await search.getByRole("button",{name:labels[market].searchClose}).click();
    const card=page.locator("#collection article a").first();
    const box=await card.boundingBox();
    const department=await page.locator("#discover nav a").first().boundingBox();
@@ -43,7 +45,7 @@ async function main(){
    assert.equal(await addOn.count(),market==="ae"?0:1,label+": add-on eligibility");
    if(await addOn.count())await addOn.check();
    if(width===390){
-    const launcher=page.getByRole("button",{name:"اسألي مساعدة يومياتي"});
+    const launcher=page.getByRole("button",{name:labels[market].assistantOpen});
     assert.equal(await launcher.evaluate(el=>getComputedStyle(el.parentElement).position),"static",label+": chat overlaps the mobile product page");
    }
    const door=await page.locator("[data-door-total]").innerText();

@@ -17,13 +17,13 @@ describe("shopping-first homepage interactions",()=>{
   const currentPath=window.location.pathname;
   await waitFor(()=>expect(fetchPublicCatalog).toHaveBeenCalledWith("https://example.invalid","public-test-key",market));
   fireEvent.click(screen.getByRole("button",{name:marketExperience[market].searchCta}));
-  const dialog=screen.getByRole("dialog",{name:"بحث يومياتي الذكي"});
+  const dialog=screen.getByRole("dialog",{name:"البحث في يومياتي"});
   const input=within(dialog).getByRole("searchbox",{name:"ابحثي في منتجات يومياتي"});
   fireEvent.change(input,{target:{value:"قهوة"}});
   expect((input as HTMLInputElement).value).toBe("قهوة");
   expect(window.location.pathname).toBe(currentPath);
   fireEvent.keyDown(document,{key:"Escape"});
-  await waitFor(()=>expect(screen.queryByRole("dialog",{name:"بحث يومياتي الذكي"})).toBeNull());
+  await waitFor(()=>expect(screen.queryByRole("dialog",{name:"البحث في يومياتي"})).toBeNull());
   expect(document.body.style.overflow).not.toBe("hidden");
  });
  it("compact story discovery respects reduced motion",async()=>{
@@ -32,7 +32,7 @@ describe("shopping-first homepage interactions",()=>{
   const categorySection=document.getElementById("discover");
   if(!categorySection)throw new Error("Category discovery is missing");
   const scroll=vi.fn();categorySection.scrollIntoView=scroll;
-  fireEvent.click(screen.getByRole("link",{name:/اختاري اللي يعجبك/}));
+  fireEvent.click(screen.getByRole("link",{name:/اختاري ما يعجبكِ/}));
   expect(scroll).toHaveBeenCalledWith({behavior:"auto",block:"start"});
   await waitFor(()=>expect(fetchPublicCatalog).toHaveBeenCalled());
   media.mockRestore();

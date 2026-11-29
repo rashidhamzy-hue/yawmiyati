@@ -57,16 +57,16 @@ describe("M2B approved-only catalogue",()=>{
 describe("M2B approved UI",()=>{
   it("renders no invented photo, spec, variant, stock or buy action from existing public detail",()=>{
     const {container}=render(<ApprovedProductGallery detail={detail} market="sa"/>);
-    expect(screen.getByText("لا تتوفر صورة معتمدة لهذا المنتج")).toBeTruthy();
+    expect(screen.getByText("الصورة غير متاحة")).toBeTruthy();
     expect(screen.getByText(detail.description)).toBeTruthy();
     expect(screen.queryByText("المواصفات")).toBeNull();
-    expect(screen.queryByText("الخيارات المعتمدة")).toBeNull();
+    expect(screen.queryByText("الخيارات")).toBeNull();
     expect(container.querySelector("img")).toBeNull();
     expect(screen.queryByRole("button",{name:/شراء|إضافة للسلة|اطلب/})).toBeNull();
   });
   it("renders and switches exclusively approved photos and options",()=>{
     render(<ApprovedProductGallery detail={detail} market="sa" extras={approved}/>);
-    expect(screen.getByRole("group",{name:"معرض صور المنتج"})).toBeTruthy();
+    expect(screen.getByRole("group",{name:"صور المنتج"})).toBeTruthy();
     fireEvent.click(screen.getByRole("button",{name:"عرض الصورة 2"}));
     expect(screen.getByRole("img",{name:"الخلفية"})).toBeTruthy();
     fireEvent.click(screen.getByRole("button",{name:"لون أحمر"}));
@@ -76,15 +76,15 @@ describe("M2B approved UI",()=>{
   });
   it("supports accessible approved-only browsing and reset of pages",()=>{
     const {container}=render(<ApprovedCatalogBrowser market="sa" products={sa}/>);
-    expect(screen.getByText("3 منتج")).toBeTruthy();
+    expect(screen.getByText("3 منتجات")).toBeTruthy();
     expect(container.querySelectorAll("article")).toHaveLength(3);
     fireEvent.change(screen.getByRole("combobox",{name:"ترتيب المنتجات"}),{target:{value:"price_desc"}});
     const articles=container.querySelectorAll("article");
     expect(within(articles[0] as HTMLElement).getByText(sa[0].title)).toBeTruthy();
-    fireEvent.change(screen.getByRole("searchbox",{name:"بحث المنتجات"}),{target:{value:"لا يوجد"}});
-    expect(screen.getByText("ما لقينا منتجات مطابقة")).toBeTruthy();
-    fireEvent.change(screen.getByRole("searchbox",{name:"بحث المنتجات"}),{target:{value:""}});
-    fireEvent.change(screen.getByRole("textbox",{name:"أقل سعر"}),{target:{value:"abc"}});
+    fireEvent.change(screen.getByRole("searchbox",{name:"البحث في المنتجات"}),{target:{value:"لا يوجد"}});
+    expect(screen.getByText("لم نجد منتجات مطابقة")).toBeTruthy();
+    fireEvent.change(screen.getByRole("searchbox",{name:"البحث في المنتجات"}),{target:{value:""}});
+    fireEvent.change(screen.getByRole("textbox",{name:"الأقل سعرًا"}),{target:{value:"abc"}});
     expect(screen.getByRole("alert")).toBeTruthy();
   });
 });

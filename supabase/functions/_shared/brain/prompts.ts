@@ -6,7 +6,7 @@ import { STORE_CATEGORIES, type StoreCategory } from "./selection.ts";
 import type { CompetitorEvidence } from "./economics.ts";
 import type { OfferRow } from "./woo-normalize.ts";
 import type { FieldMapping } from "./catalog-analysis.ts";
-import { languageFindings, type RuleMarket } from "./language-rules.ts";
+import { ARABIC_VOICE, languageFindings, type RuleMarket } from "./language-rules.ts";
 
 const plain = (html: string | null, max: number) => (html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 const isRec = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
@@ -132,21 +132,13 @@ export function evidenceRows(store: string, sku: string, res: Pick<ResearchResul
 }
 
 // ---------- 3. Arabic store content ----------
-/** How each market's page should sound. The validator (language-rules.ts) rejects another market's dialect. */
-const VOICE: Record<RuleMarket, string> = {
-  sa: "Saudi shoppers: clear Arabic with a light Saudi touch (e.g. feminine address «لك», «تقدرين»). No Egyptian, Iraqi or Emirati words.",
-  ae: "Emirati shoppers: clear Arabic with a light Emirati touch. No Egyptian or Iraqi words.",
-  om: "Omani shoppers: clear Arabic with a light Gulf touch. No Egyptian, Iraqi or Emirati-only words.",
-  eg: "Egyptian shoppers: warm Cairene Arabic (e.g. «هتلاقي», «مناسب ليكي»). No Gulf or Iraqi words.",
-  iq: "Iraqi shoppers: clear Arabic with a light Baghdadi touch. No Egyptian or Gulf-only words.",
-};
-
 export type ContentContext = { category: StoreCategory | null; piecesVerified: number | null; priceText: string; deliveryText: string; returnsText: string; research: string;
   /** Facts from research that carry a source page actually opened in that session. */
   facts?: { kind: string; fact: string }[]; buyerQuestions?: string[]; fix?: string[] };
 
 export function contentPrompt(o: OfferRow, m: MarketFacts, ctx: ContentContext) {
-  const system = `You write product pages for Yawmiyati (يومياتي), an Arabic lifestyle store for women in ${m.countryName}. Voice: ${VOICE[m.code]} Warm, plain, concise. Address the shopper as a woman.
+  const system = `You write product pages for Yawmiyati (يومياتي), an Arabic lifestyle store for women in ${m.countryName}.
+${ARABIC_VOICE}
 Every word is yours. Never copy or closely paraphrase a sentence from the product data, a supplier, a manufacturer or another shop: read them for facts only.
 Hard rules:
 - Use ONLY facts present in <product> and <verified_facts>. Never invent specs, materials, sizes, weights, capacities, piece counts, certifications, origin, warranty or results. A fact you do not have is LEFT OUT: no guesses, no "about", no typical values.
@@ -183,6 +175,8 @@ export type StoreContent = {
   seo: { title: string; meta_description: string; keywords: string[]; slug: string };
   faq: { q: string; a: string }[]; image_alt: string[]; category: StoreCategory | null; tags: string[]; upsell_angle: string; removed_claims: string[];
   issues: string[];
+  /** Each language finding with the word and its correction (shown to the owner and sent back to the writer). */
+  language_notes: string[];
 };
 
 const BANNED = /تاجر|taager|woocommerce|دروبشيبنج|dropship|بالجمله|wholesale|الافضل في|رقم ?1|مضمون ?100|يعالج|علاج|خصم|تخفيض|عرض لفتره|لفتره محدوده/i;
@@ -192,7 +186,7 @@ const numbersIn = (t: string) => (latinDigits(t).match(/\d+(?:[.,]\d+)?/g) ?? []
 const TITLE_PROMO = /عرض|خصم|تخفيض|مجان|الافضل|افضل |حصري|اصلي ?100|100 ?%|٪|!|★|🔥|✨|اشتري|اطلبي|توصيل/;
 const CLAIMS = /معتمد|شهاده|مرخص|طبي|طبيه|مضاد للبكتيريا|ضد البكتيريا|يقضي على|ضمان (?:سنه|سنتين|\d)|صنع في|fda|iso|\bce\b/i;
 /** Problems that keep a page off the store until it is rewritten (the publish step checks `needs_fix`). */
-export const BLOCKING_ISSUES = ["missing_title", "missing_description", "banned_wording_present", "price_in_text", "wrong_dialect", "unsupported_number", "unsupported_claim",
+export const BLOCKING_ISSUES = ["missing_title", "missing_description", "banned_wording_present", "price_in_text", "wrong_dialect", "spelling", "unsupported_number", "unsupported_claim",
   "title_promo_words", "title_keyword_stuffing", "layout_benefit_line", "layout_bullets", "layout_faq", "layout_wall_of_text"] as const;
 
 /**
@@ -215,7 +209,7 @@ export function parseContent(raw: unknown, strict?: { market: RuleMarket; source
     image_alt: arr(r.image_alt).map((a) => s(a, 140)).filter(Boolean).slice(0, 5),
     category: (STORE_CATEGORIES as readonly string[]).includes(s(r.category, 20)) ? (s(r.category, 20) as StoreCategory) : null,
     tags: arr(r.tags).map((t) => s(t, 40)).filter(Boolean).slice(0, 6), upsell_angle: s(r.upsell_angle, 200),
-    removed_claims: arr(r.unverified_or_removed_claims).map((c) => s(c, 200)).filter(Boolean).slice(0, 10), issues: [],
+    removed_claims: arr(r.unverified_or_removed_claims).map((c) => s(c, 200)).filter(Boolean).slice(0, 10), issues: [], language_notes: [],
   };
   if (!out.title) out.issues.push("missing_title");
   if (!out.description) out.issues.push("missing_description");
@@ -228,9 +222,16 @@ export function parseContent(raw: unknown, strict?: { market: RuleMarket; source
   if (/\d+[.,]?\d*\s*(ر\.?س|ريال|درهم|جنيه|دينار|sar|aed|egp|iqd|omr)/i.test(all)) out.issues.push("price_in_text");
   if (strict) {
     const text = [all, out.seo.title, out.seo.meta_description, ...out.image_alt].join(" ");
-    const found = languageFindings(text, strict.market);
+    // Language rule (docs/ARABIC-STYLE.md): banned wording, dialect and the spelling standard on everything she reads;
+    // the feminine «كِ» on the sentences that address her (titles, specs and box contents name things, they address nobody).
+    const prose = [out.subtitle, out.benefit_line, out.description, ...out.bullets, ...out.how_to_use, ...out.faq.map((f) => f.q + " " + f.a), out.seo.meta_description].join(" ");
+    const named = [out.title, ...out.specs.map((x) => x.label + " " + x.value), ...out.in_box].join(" ");
+    const found = [...languageFindings(text, strict.market), ...languageFindings(prose, strict.market, { feminineKaf: true }).filter((f) => f.why.startsWith("feminine") && !named.includes(f.hit))];
     if (found.some((f) => f.kind === "banned") && !out.issues.includes("banned_wording_present")) out.issues.push("banned_wording_present");
     if (found.some((f) => f.kind === "dialect")) out.issues.push("wrong_dialect");
+    if (found.some((f) => f.kind === "spelling")) out.issues.push("spelling");
+    // What exactly to fix, for the one rewrite and for the owner's review list.
+    for (const f of found.filter((x) => x.kind !== "banned").slice(0, 8)) out.language_notes.push(f.why + ": «" + f.hit + "»" + (f.say ? " → " + f.say : ""));
     // No invention: numbers (other than 1-3, used for counting steps) and claims must come from the source facts.
     const source = latinDigits(norm(strict.sourceText)).toLowerCase();
     const known = new Set(numbersIn(source));

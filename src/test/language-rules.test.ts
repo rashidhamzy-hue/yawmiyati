@@ -1,0 +1,79 @@
+import {describe,expect,it} from "vitest";
+import {ARABIC_VOICE,BANNED_DIALECT,SPELLING,bareFeminineKaf,languageFindings} from "../../supabase/functions/_shared/brain/language-rules";
+import {counted,NOUNS,westernDigits,DAY_NAMES} from "../../supabase/functions/_shared/arabic";
+import {marketDictionary} from "../lib/store/dictionary";
+import {BUNDLE_THEMES} from "../../supabase/functions/_shared/brain/bundles";
+import {marketLocal} from "../lib/store/market-local";
+
+const all=["sa","ae","om","eg","iq"] as const;
+const why=(text:string)=>languageFindings(text,"sa",{feminineKaf:true}).map(f=>f.kind+":"+f.hit);
+
+describe("one language rule for all five stores (docs/ARABIC-STYLE.md)",()=>{
+ it("catches the sentence that started the rule, in every market",()=>{
+  // «بعد» = "also" in the Gulf, "not yet" for most other readers.
+  for(const m of all)expect(languageFindings("نوصّل بعد داخل باقي دولنا الخمس",m).some(f=>f.kind==="dialect"&&f.hit==="بعد")).toBe(true);
+  expect(why("يمكن يعجبكِ بعد")).toContain("dialect:بعد");
+  // «بعد» meaning "after" is ordinary Arabic and stays allowed.
+  expect(why("بعد تسجيل الطلب نتصل بكِ لتأكيده قبل الشحن.")).toEqual([]);
+  expect(why("ينتهي العرض بعد 3 أيام")).toEqual(["banned:ينتهي العرض"]); // urgency wording: only the real-end-date line may say it
+  expect(languageFindings("ينتهي العرض بعد 3 أيام","sa",{allowRealEndDate:true})).toEqual([]);
+ });
+ it("bans every dialect word the owner listed, and says what to write instead",()=>{
+  const listed:Record<string,string>={"الطلب بس":"بس","يعجبكِ هم":"هم","باجي الأقسام":"باجي","الصفحة مب موجودة":"مب","المنتج ده":"ده","التوصيل جوه مصر":"جوه","الصفحة دي":"دي",
+   "عشان نحسّن":"عشان","إيش تحتاجين":"إيش","شلون أدفع":"شلون","بيتچ":"چ","ما گدرنا":"گ","إنتي في مصر":"إنتي","أبغى هدية":"أبغى","أبا أطلب":"أبا","رقم الموبايل حق اللي":"حق","ردّي للرئيسية":"ردّي"};
+  for(const [text,word] of Object.entries(listed)){
+   const found=languageFindings(text,"ae").filter(f=>f.kind==="dialect");
+   expect(found.map(f=>f.hit).join(" "),text).toContain(word);
+   expect(found.every(f=>!!f.say),text).toBe(true);
+  }
+  // The same words inside ordinary Arabic are not flagged: حقوقكِ, دول, هم as "they", بعدها.
+  expect(why("حقوقكِ النظامية محفوظة، ولدينا متاجر في دول أخرى.")).toEqual([]);
+  expect(BANNED_DIALECT.length).toBeGreaterThan(40);
+ });
+ it("enforces the spelling standard: tanween, hamza, ة and ى, punctuation, digits, the feminine كِ",()=>{
+  const wrong:Record<string,string>={"شكراً لكِ":"اً","الدفع نقدا":"نقدا","انتقلي الى المتجر":"الى","إختاري الكمية":"إختاري","أضيفي للسله":"للسله","يومياتى":"يومياتى",
+   "السعر ٢٨ ريالًا":"٢","هل تريدين المساعدة?":"?","اختاري ،ثم أكملي":" ،","انتظري...":"...","جـــديد":"ـ","تسوقي الآن":"تسوقي","واتس اب":"واتس اب"};
+  for(const [text,hit] of Object.entries(wrong)){
+   const found=languageFindings(text,"sa").filter(f=>f.kind==="spelling");
+   expect(found.length,text).toBeGreaterThan(0);
+   if(hit)expect(found.map(f=>f.hit).join(" "),text).toContain(hit.trim()||hit);
+  }
+  expect(bareFeminineKaf("طلبك في سلتك، وذلك هناك")).toEqual(["طلبك","سلتك"]);
+  expect(bareFeminineKaf("طلبكِ في سلتكِ من البلاستيك والسيراميك")).toEqual([]);
+  expect(why("يمكنكِ الدفع نقدًا عند الاستلام، وشكرًا لكِ.")).toEqual([]);
+  expect(SPELLING.length).toBeGreaterThan(12);
+ });
+ it("every dictionary string of every market passes, and the brain's set names too",()=>{
+  const strings=(v:unknown,out:string[]=[]):string[]=>{if(typeof v==="string")out.push(v);else if(typeof v==="function"){try{out.push(String((v as (...a:unknown[])=>unknown)(3,5)));}catch{/* a function that needs other arguments is read by the CI guard */}}else if(v&&typeof v==="object")Object.values(v).forEach(x=>strings(x,out));return out;};
+  for(const m of all){
+   const d=marketDictionary(m) as Record<string,unknown>;
+   for(const [part,value] of Object.entries(d))for(const text of strings(value)){
+    if(/^[a-z0-9-]+$/.test(text))continue; // slugs and picture keys
+    const found=languageFindings(text,m,{feminineKaf:true,allowRealEndDate:part==="shop"&&text.startsWith("ينتهي العرض بعد")});
+    expect(found.map(f=>f.why+": "+f.hit),m+" "+part+": "+text).toEqual([]);
+   }
+  }
+  for(const t of BUNDLE_THEMES)expect(why(t.name+". "+t.tagline),t.id).toEqual([]);
+ });
+ it("writes numbers with their nouns correctly",()=>{
+  expect([1,2,3,10,11,14,99,100,101,102,103,110,111,7000].map(n=>counted(n,NOUNS.product))).toEqual(["منتج واحد","منتجان","3 منتجات","10 منتجات","11 منتجًا","14 منتجًا","99 منتجًا","100 منتج","101 منتج","102 منتج","103 منتجات","110 منتجات","111 منتجًا","7,000 منتج"]);
+  expect(counted(2,NOUNS.day,true)).toBe("يومين");expect(counted(2,NOUNS.day)).toBe("يومان");expect(counted(14,NOUNS.day)).toBe("14 يومًا");
+  const shop=marketDictionary("iq").shop;
+  expect(shop.offerEndsIn(3,0)).toBe("ينتهي العرض بعد 3 أيام");expect(shop.offerEndsIn(2,5)).toBe("ينتهي العرض بعد يومين");
+  expect(shop.offerEndsIn(1,5)).toBe("ينتهي العرض بعد يوم و5 ساعات");expect(shop.offerEndsIn(1,0)).toBe("ينتهي العرض بعد يوم واحد");
+  expect(shop.offerEndsIn(0,2)).toBe("ينتهي العرض بعد ساعتين");expect(shop.offerEndsIn(0,11)).toBe("ينتهي العرض بعد 11 ساعة");expect(shop.offerEndsIn(0,0)).toBe("ينتهي العرض بعد أقل من ساعة");
+  expect(westernDigits("٠١٢٣ و۴۵")).toBe("0123 و45");expect(DAY_NAMES[2]).toBe("الثلاثاء");expect(DAY_NAMES).toHaveLength(7);
+ });
+ it("only local facts differ between markets",()=>{
+  expect(new Set(all.map(m=>marketLocal[m].phone))).toEqual(new Set(["الجوال","الموبايل"]));
+  expect(marketLocal.eg.phone).toBe("الموبايل");expect(marketLocal.iq.phone).toBe("الموبايل");expect(marketLocal.om.phone).toBe("الجوال");
+  expect(all.map(m=>marketLocal[m].timeZone)).toEqual(["Asia/Riyadh","Asia/Dubai","Asia/Muscat","Africa/Cairo","Asia/Baghdad"]);
+  const sa=marketDictionary("sa"),eg=marketDictionary("eg");
+  expect(eg.chrome.notFoundBody).toBe(sa.chrome.notFoundBody);expect(eg.assistant).toEqual(sa.assistant);expect(eg.story).toEqual(sa.story);
+  expect(eg.service.shipping).not.toBe(sa.service.shipping); // a fact, not wording
+ });
+ it("gives every model that writes for shoppers the same rule",()=>{
+  expect(ARABIC_VOICE).toMatch(/Modern Standard Arabic/);expect(ARABIC_VOICE).toMatch(/feminine singular/);expect(ARABIC_VOICE).toMatch(/Western digits/);
+  expect(ARABIC_VOICE).toContain("يمكنكِ");
+ });
+});

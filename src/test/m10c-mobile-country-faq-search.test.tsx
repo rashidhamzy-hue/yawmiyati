@@ -15,10 +15,8 @@ describe("M10C mobile storefront details",()=>{
  it("Saudi FAQ renders four balanced single-topic questions",()=>{
   const {container}=render(<MarketPreview market="sa"/>);
   const summaries=Array.from(container.querySelectorAll("#questions summary"));
-  expect(summaries).toHaveLength(4);
-  expect(summaries.map(x=>x.textContent)).toEqual(expect.arrayContaining([
-   "أقدر أدفع عند الاستلام?","بكم الشحن داخل السعودية?","متى يوصلني طلبي?","وش إجراءات الاسترجاع?"
-  ].map(s=>s.replace("?","؟"))));
+  expect(summaries).toHaveLength(5);
+  expect(summaries.map(x=>x.textContent)).toEqual(expect.arrayContaining(["كيف أدفع؟","هل الأسعار بالريال السعودي؟","كم رسوم التوصيل ومتى يصل الطلب؟","هل يمكنني استرجاع المنتج؟"]));
  });
  it("country selector closes on outside pointer and Escape",()=>{
   const {container}=render(<StoreHeader market="ae"/>);
@@ -61,13 +59,13 @@ describe("M10C mobile storefront details",()=>{
  });
  it.each(["sa","ae","om","eg","iq"] as const)("%s category and checkout use customer language, not database architecture",market=>{
   const category=render(<StoreCategoryPage market={market} slug="kitchen"/>);
-  const expectedHeading={sa:"اكتشفي ما يناسب يومك",ae:"اختيارات تكمل يومج",om:"اختيارات تناسب أسلوبك",eg:"شوفي اللي يناسب يومك",iq:"شوفي اللي يناسب يومچ"}[market];
+  const expectedHeading="اكتشفي ما يناسب يومكِ"; // the same sentence in every market
   expect(category.container.textContent).toContain(expectedHeading);
   expect(category.container.querySelector("h1")?.textContent).toBe("المطبخ والقهوة");
   expect(category.container.textContent).not.toMatch(/لا يدّعي تصنيف|معلومات معتمدة/);
   category.unmount();
   const guard=render(<StoreCommerceGuard market={market} type="checkout"/>);
-  expect(guard.container.textContent).toContain(pageCopy(market).browseHint); // each market in its own words
+  expect(guard.container.textContent).toContain(pageCopy(market).browseHint); // from the dictionary
   expect(guard.container.textContent).not.toMatch(/بناءً على بيانات معتمدة/);
  });
  it("assistant visibility moves composer above mobile nav and removes global state on close/unmount",async()=>{

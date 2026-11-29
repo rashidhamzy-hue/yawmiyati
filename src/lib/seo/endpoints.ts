@@ -5,6 +5,7 @@
  * owner launch switch (INDEXING_LIVE) is on.
  */
 import {MARKETS as BRAIN_MARKETS} from "../../../supabase/functions/_shared/brain/markets";
+import {metaCopy} from "@/lib/store/meta-copy";
 import {assistantCopy} from "@/lib/store/assistant-copy";
 import {humanLink} from "@/lib/store/shop-assistant";
 import {markets,type MarketCode} from "@/lib/store/markets";
@@ -100,7 +101,7 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
  const lines:string[]=[
   "# Yawmiyati (يومياتي)","",
   "> Yawmiyati is an Arabic online lifestyle store for home, kitchen and coffee, beauty and care, fashion accessories, wellness and smart organizing. It runs one store per country — Saudi Arabia, United Arab Emirates, Oman, Egypt and Iraq — with local prices, local delivery fees and cash on delivery.","",
-  "- Language: Arabic (each store uses its own local dialect).",
+  "- Language: Arabic. Every store is written in the same clear standard Arabic; only local facts differ (currency, delivery fee and time, country).",
   "- Payment: cash on delivery only. No card is needed to order.",
   "- Every order is confirmed with the customer by phone before it ships.",
   "- Prices shown are the product price; the delivery fee is added once per order and the full total is shown before ordering.","",
@@ -160,7 +161,7 @@ async function feedXml(market:MarketCode,read:CatalogReader,idOf:(slug:string)=>
  const items=(await released(read,market)).map(row=>feedItem(market,row,idOf)).filter(Boolean);
  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>`+
   `<title>${xmlEscape("يومياتي "+id.name)}</title><link>${marketUrl(market)}</link>`+
-  `<description>${xmlEscape("منتجات يومياتي "+id.fullName)}</description>`+items.join("")+`</channel></rss>\n`;
+  `<description>${xmlEscape(metaCopy(market).feedDescription)}</description>`+items.join("")+`</channel></rss>\n`;
 }
 /**
  * Google Merchant Center feed for free shopping listings: published, in-stock products with their own picture, the

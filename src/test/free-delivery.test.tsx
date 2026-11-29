@@ -41,16 +41,16 @@ describe("free delivery in the cart: eligible products only",()=>{
  it("the bar shows the amount left in the market's wording, then the reached state, and reports it once",()=>{
   const left=freeDeliveryState([item("a",25000n,row("a","25000",{free_delivery:true}))],offers(),none);
   const {rerender,container}=render(<FreeDeliveryBar market="sa" state={left} where="cart"/>);
-  expect(screen.getByText(/باقي لك .*(150|١٥٠).* للتوصيل المجاني/)).toBeTruthy();
+  expect(screen.getByText(/بقي .*150.* لتحصلي على توصيل مجاني/)).toBeTruthy();
   expect(container.querySelector("[role=progressbar]")!.getAttribute("aria-valuenow")).toBe("62");
   const done=freeDeliveryState([item("a",45000n,row("a","45000",{free_delivery:true}))],offers(),none);
   rerender(<FreeDeliveryBar market="sa" state={done} where="cart"/>);rerender(<FreeDeliveryBar market="sa" state={done} where="cart"/>);
-  expect(screen.getByText("طلبك مؤهل للتوصيل المجاني")).toBeTruthy();
+  expect(screen.getByText("حصل طلبكِ على توصيل مجاني")).toBeTruthy();
   expect(vi.mocked(track).mock.calls.filter(c=>c[0]==="free_delivery_reached")).toHaveLength(1);
   const off=render(<FreeDeliveryBar market="eg" state={freeDeliveryState([],offers({free_delivery:null}),none)} where="product"/>);
   expect(off.container.innerHTML).toBe("");
   render(<FreeDeliveryBar market="eg" state={freeDeliveryState([item("a",25000n,row("a","25000",{free_delivery:true})),item("t",1n,row("t","1"))],offers(),none)} where="cart"/>);
-  expect(screen.getByText(/فاضل لك .* على الشحن المجاني/)).toBeTruthy();expect(screen.getByText(/مش داخل في حساب الشحن المجاني/)).toBeTruthy();
+  expect(screen.getByText(/بقي .* لتحصلي على توصيل مجاني/)).toBeTruthy();expect(screen.getByText(/لا يدخل في حساب التوصيل المجاني/)).toBeTruthy();
  });
 });
 
@@ -84,17 +84,17 @@ describe("approved offers arrive fail-closed",()=>{
  });
  it("tiles show the offer price with its end date, a crossed-out price only when one was charged, and the delivery label",()=>{
   const {container,rerender}=render(<ProductTile market="sa" item={row("a","12900",{sale:{ends_at:"2026-12-28T19:59:59Z",list_price_minor:"14900"},delivery_included:true})}/>);
-  expect(container.querySelector("[data-offer-until]")!.textContent).toMatch(/عرض لين (28|٢٨) ديسمبر/);
+  expect(container.querySelector("[data-offer-until]")!.textContent).toMatch(/العرض حتى 28 ديسمبر/);
   expect(container.querySelector("s")).toBeNull();expect(screen.getByText("توصيل مجاني")).toBeTruthy();
   rerender(<ProductTile market="sa" item={row("a","12900",{sale:{ends_at:"2026-12-28T19:59:59Z",list_price_minor:"14900",was_price_minor:"14900"}})}/>);
-  expect(container.querySelector("s")!.textContent).toMatch(/149|١٤٩/);
+  expect(container.querySelector("s")!.textContent).toMatch(/149/);
  });
  it("the countdown comes only from the real end date and disappears when it has passed",()=>{
   expect(timeLeft("2026-12-03T05:00:00Z",Date.parse("2026-12-01T00:00:00Z"))).toEqual({days:2,hours:5});
   expect(timeLeft("2026-11-30T00:00:00Z",Date.parse("2026-12-01T00:00:00Z"))).toBeNull();expect(timeLeft("soon")).toBeNull();
   const {container}=render(<OfferUntil market="iq" endsAt="2020-01-01T00:00:00Z"/>);expect(container.innerHTML).toBe("");
   const live=render(<OfferUntil market="eg" endsAt={new Date(Date.now()+30*3600000).toISOString()}/>);
-  expect(live.container.textContent).toMatch(/عرض لحد/);expect(live.container.textContent).toMatch(/العرض هيخلص بعد يوم/);
+  expect(live.container.textContent).toMatch(/العرض حتى/);expect(live.container.textContent).toMatch(/ينتهي العرض بعد يوم و\d+ ساع/);
  });
 });
 

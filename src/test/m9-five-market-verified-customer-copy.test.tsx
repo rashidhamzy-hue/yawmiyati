@@ -18,7 +18,7 @@ vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({ori
 const markets=["sa","ae","om","eg","iq"] as const;
 const topics:readonly InfoTopic[]=["help","privacy","terms","shipping-returns"];
 const banned=/المتوقعة|المتوقع|سيكون متاح|سيتم نشر|ستظهر الشروط|سنوضح|بنوضح|هنوضح|راح يتوفر|عند بدء استقبال الطلبات|بدء استقبال الطلبات|قبل بدء الطلبات|مع بدء الطلبات|مع تشغيل الطلبات|المورّد السابق|المورد السابق|الشحن الإرشادي|إرشادي|تقديرات سابقة|Taager|Zambeel|TasteWP/i;
-const fees={sa:"٢٨",ae:"١٩",om:"٣",eg:"٩٥",iq:"٧٬٠٠٠"} as const;
+const fees={sa:"28",ae:"19",om:"3",eg:"95",iq:"7,000"} as const;
 
 describe("M9 consistent five-market customer language",()=>{
  it.each(markets)("%s: homepage shipping, payments, FAQ and highlights use evergreen copy",market=>{

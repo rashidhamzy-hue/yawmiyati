@@ -12,7 +12,7 @@ import {StoreCategoryPage} from "../components/store/StoreCategoryPage";
 afterEach(cleanup);
 const all=Object.keys(markets) as MarketCode[];
 const visible=(el:HTMLElement)=>{el.querySelectorAll("script,style,svg").forEach(n=>n.remove());return el.textContent??"";};
-describe("every storefront speaks Arabic in its own dialect",()=>{
+describe("every storefront speaks the same clear Arabic",()=>{
  it.each(all)("renders no Latin words on the home, section, cart and order pages of %s",market=>{
   for(const page of [<MarketPreview market={market}/>,<StoreCategoryPage market={market} slug="kitchen"/>,<StoreCommerceGuard market={market} type="cart"/>,<StoreCommerceGuard market={market} type="checkout"/>]){
    const {container,unmount}=render(page);
@@ -20,11 +20,12 @@ describe("every storefront speaks Arabic in its own dialect",()=>{
    unmount();
   }
  });
- it("gives each market its own words where the dialect differs, and the same labels where checks rely on them",()=>{
+ it("uses the same words in every market and changes only local facts",()=>{
   expect(chromeCopy("eg").formPhone).toBe("رقم الموبايل");expect(chromeCopy("sa").formPhone).toBe("رقم الجوال");
-  expect(chromeCopy("iq").notFoundTitle).toMatch(/مو موجودة/);expect(chromeCopy("eg").notFoundTitle).toMatch(/مش موجودة/);
-  expect(new Set(all.map(m=>chromeCopy(m).openSearch)).size).toBe(1);
-  expect(new Set(all.map(m=>marketDictionary(m).shop.orderNow)).size).toBeGreaterThanOrEqual(4);
+  expect(chromeCopy("ae").formPhone).toBe("رقم الجوال");expect(chromeCopy("om").formPhone).toBe("رقم الجوال");expect(chromeCopy("iq").formPhone).toBe("رقم الموبايل");
+  for(const key of ["notFoundTitle","openSearch","errorBody","consentText","formCall"] as const)expect(new Set(all.map(m=>chromeCopy(m)[key])).size).toBe(1);
+  for(const key of ["orderNow","addToCart","cartEmptyTitle","orderRefused","relatedTitle"] as const)expect(new Set(all.map(m=>marketDictionary(m).shop[key])).size).toBe(1);
+  expect(marketDictionary("ae").shop.destination).toBe("الإمارة");expect(marketDictionary("eg").shop.destination).toBe("المحافظة");
   expect(marketFromPath("/iq/p/x")).toBe("iq");expect(marketFromPath("/admin")).toBe("sa");expect(marketFromPath("/")).toBe("sa");
  });
 });
@@ -34,7 +35,7 @@ import {StoreInfoPage as InfoPage} from "../components/store/StoreInfoPage";
 import {StoreCategoryPage as SectionPage} from "../components/store/StoreCategoryPage";
 import {render as renderPage,cleanup as cleanPage} from "@testing-library/react";
 describe("page words come from the market dictionary (session 4)",()=>{
- it("the help page answers in each market's own words with the store's published facts, and never a note to ourselves",()=>{
+ it("the help page answers with the store's published facts, and never a note to ourselves",()=>{
   for(const m of ["sa","ae","om","eg","iq"] as const){
    const pc=pagesOf(m),{container}=renderPage(<InfoPage market={m} topic="help"/>);
    expect(container.querySelector("h1")!.textContent).toBe(pc.helpTitle);
@@ -43,11 +44,11 @@ describe("page words come from the market dictionary (session 4)",()=>{
    expect(container.textContent).not.toMatch(/يجب توضيح|إشعار الخصوصية الخاص بالخدمة|بيانات معتمدة/);
    cleanPage();
   }
-  expect(pagesOf("eg").questionTitles.pay).toBe("أدفع إزاي؟");expect(pagesOf("iq").questionTitles.pay).toBe("شلون أدفع؟");
+  expect(pagesOf("eg").questionTitles.pay).toBe("كيف أدفع؟");expect(pagesOf("iq").questionTitles.pay).toBe("كيف أدفع؟");
  });
  it("privacy says what is true: order data for delivery only, no account, no profile, consent before tracking",()=>{
   const {container}=renderPage(<InfoPage market="ae" topic="privacy"/>);
-  for(const t of ["بيانات الطلب","لا حساب ولا بريد إلكتروني","لا ملف شخصي ولا أسعار خاصة","قياس التصفح"])expect(container.textContent).toContain(t);
+  for(const t of ["بيانات الطلب","لا حساب ولا بريد إلكتروني","لا ملف شخصي ولا أسعار خاصة","قياس التصفّح"])expect(container.textContent).toContain(t);
   expect(container.querySelectorAll("main details")).toHaveLength(7); // six groups and the phone-number note
   cleanPage();
  });
@@ -55,7 +56,7 @@ describe("page words come from the market dictionary (session 4)",()=>{
   const {container}=renderPage(<SectionPage market="eg" slug="kids"/>);
   expect(container.querySelector("[data-section-intro]")!.textContent).toBe(pagesOf("eg").sectionIntro.kids);
   const q=container.querySelector("[data-section-questions]")!;
-  expect(q.querySelectorAll("details")).toHaveLength(5);expect(q.textContent).toContain("الشحن بكام؟");
+  expect(q.querySelectorAll("details")).toHaveLength(5);expect(q.textContent).toContain("كم رسوم التوصيل؟");
   expect([...q.querySelectorAll("a")].map(a=>a.getAttribute("href"))).toEqual(["/eg/offers","/eg/info/shipping-returns"]);
   cleanPage();
  });

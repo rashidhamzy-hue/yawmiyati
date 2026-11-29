@@ -10,6 +10,10 @@
 import { ASSISTANT_MODELS, buildPrompt, costMicroUsd, detectIntent, estimateTurnMicroUsd, looksAbusive, MAX_HISTORY, MAX_OUTPUT_TOKENS, MAX_QUESTION,
   parseModelReply, rateLimiter, searchProducts, verifyReply, type AssistantProduct, type AssistantTurn, type StoreFacts } from "../_shared/assistant/core.ts";
 import { thinkingFor } from "../_shared/brain/anthropic.ts";
+import { ARABIC_VOICE, languageFindings } from "../_shared/brain/language-rules.ts";
+/** A paid reply with dialect, banned wording or a spelling fault is thrown away (the shopper gets the free answer). */
+// A word ending in ك that comes from a product's own name is not an address to the shopper.
+const languageProblem = (market: StoreFacts["market"], titles: string) => (reply: string) => { const f = languageFindings(reply, market, { feminineKaf: true }).find((x) => !(x.why.startsWith("feminine") && titles.includes(x.hit))); return f ? f.why + ":" + f.hit : null; };
 
 const MARKETS = new Set(["sa", "ae", "om", "eg", "iq"]);
 const MAX_BODY = 9000;
@@ -112,7 +116,7 @@ Deno.serve(async (req) => {
   const shortlist = searchProducts(message + " " + (page?.title ?? ""), products, facts.minor_digits, 12);
   // Nothing published fits: the honest answer is "nothing fits", and the browser says it for free.
   if (!shortlist.length && intent === "products") return output({ fallback: true, reason: "nothing_fits" }, 200, cors);
-  const prompt = buildPrompt(facts, shortlist, history as AssistantTurn[], message, page);
+  const prompt = buildPrompt(facts, shortlist, history as AssistantTurn[], message, page, ARABIC_VOICE);
 
   // Hard daily budget: reserve the worst case first; settle with the real cost whatever happens next.
   let model = "claude-haiku-5-5", day = "";
@@ -132,7 +136,7 @@ Deno.serve(async (req) => {
     if (!res.ok || !body) return output({ fallback: true, reason: "model_error" }, 200, cors);
     const parsed = parseModelReply((body.content ?? []).filter((b) => b.type === "text").map((b) => b.text ?? "").join(""), shortlist.length);
     if (!parsed) return output({ fallback: true, reason: "unreadable_reply", ...(isEval ? { cost_microusd: cost } : {}) }, 200, cors);
-    const check = verifyReply(parsed.reply, facts, shortlist);
+    const check = verifyReply(parsed.reply, facts, shortlist, languageProblem(facts.market, shortlist.map((p) => p.title).join(" ")));
     if (!check.ok) return output({ fallback: true, reason: "unverified_reply", ...(isEval ? { detail: check.reason, raw: parsed.reply, cost_microusd: cost } : {}) }, 200, cors);
     discarded = false;
     return output({ reply: parsed.reply, products: parsed.products.map((n) => shortlist[n - 1].slug), add_to_cart: parsed.add_to_cart ? shortlist[parsed.add_to_cart - 1].slug : null,

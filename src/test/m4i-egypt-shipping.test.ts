@@ -34,12 +34,12 @@ describe("M4I Egypt screenshot shipping evidence is advisory only",()=>{
   expect(card.checkoutEnabled).toBe(false);
   expect(card.supplierConnected).toBe(false);
   const customer=JSON.stringify(marketPolicyPages.eg);
-  expect(customer).not.toMatch(/خصم.{0,15}٥ جنيه|رفض.{0,15}٥ جنيه/);
-  expect(customer).not.toContain("خصم ٥");
+  expect(customer).not.toMatch(/خصم.{0,15}5 جنيه|رفض.{0,15}5 جنيه/);
+  expect(customer).not.toContain("خصم 5");
   expect(customer).not.toMatch(/المورّد|المورد|Taager|تاجر/);
-  expect(customer).toContain("مصاريف الشحن");
+  expect(customer).toContain("رسوم التوصيل");
   expect(customer).not.toContain("المتوقعة");
-  for(const price of ["٩٥ جنيه","١٠٠ جنيه","١٠٥ جنيه"])expect(customer).toContain(price);
+  for(const price of ["95 جنيهًا","100 جنيه","105 جنيهات"])expect(customer).toContain(price);
  });
  it("displays all thirty named destinations under their recorded fees",()=>{
   const destinations=egyptScreenshotShippingEvidence.bands.flatMap(x=>x.destinations);
@@ -49,7 +49,7 @@ describe("M4I Egypt screenshot shipping evidence is advisory only",()=>{
   const shipping=marketPolicyPages.eg.groups[1][1];
   expect(shipping).toContain("للقاهرة");
   for(const band of egyptScreenshotShippingEvidence.bands){
-   expect(marketPolicyPages.eg.groups).toContainEqual([Number(band.amountEgp).toLocaleString("ar-EG")+" جنيه",band.destinations.join("، ")]);
+   expect(marketPolicyPages.eg.groups.some(g=>g[0].startsWith(band.amountEgp+" جني")&&g[1]===band.destinations.join("، "))).toBe(true);
   }
  });
 });

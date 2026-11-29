@@ -1,9 +1,14 @@
+/**
+ * `locale` is the page language tag (hreflang, lang). `numberLocale` is what every price, count and date is
+ * formatted with: Arabic words, Western digits (0-9) and the Gregorian calendar in all five markets
+ * (docs/ARABIC-STYLE.md §4).
+ */
 export const markets = {
-  sa: { currency: "SAR", minorDigits: 2, locale: "ar-SA", dialingCode: "+966" },
-  ae: { currency: "AED", minorDigits: 2, locale: "ar-AE", dialingCode: "+971" },
-  om: { currency: "OMR", minorDigits: 3, locale: "ar-OM", dialingCode: "+968" },
-  eg: { currency: "EGP", minorDigits: 2, locale: "ar-EG", dialingCode: "+20" },
-  iq: { currency: "IQD", minorDigits: 3, locale: "ar-IQ", dialingCode: "+964" },
+  sa: { currency: "SAR", minorDigits: 2, locale: "ar-SA", numberLocale: "ar-SA-u-nu-latn-ca-gregory", dialingCode: "+966" },
+  ae: { currency: "AED", minorDigits: 2, locale: "ar-AE", numberLocale: "ar-AE-u-nu-latn-ca-gregory", dialingCode: "+971" },
+  om: { currency: "OMR", minorDigits: 3, locale: "ar-OM", numberLocale: "ar-OM-u-nu-latn-ca-gregory", dialingCode: "+968" },
+  eg: { currency: "EGP", minorDigits: 2, locale: "ar-EG", numberLocale: "ar-EG-u-nu-latn-ca-gregory", dialingCode: "+20" },
+  iq: { currency: "IQD", minorDigits: 3, locale: "ar-IQ", numberLocale: "ar-IQ-u-nu-latn-ca-gregory", dialingCode: "+964" },
 } as const;
 export type MarketCode = keyof typeof markets;
 

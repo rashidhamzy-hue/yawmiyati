@@ -49,7 +49,7 @@ describe("M12 storefront offer wiring", () => {
   it("checkout review shows the door total and cannot submit an order", () => {
     localStorage.setItem(offerCartKey("sa"), JSON.stringify({ market: "sa", zone_id: "z1", lines: [{ listing_id: rack.listing_id, slug: "spice-rack", version_id: rack.version_id, revision: 1, pack_id: "single", add_on_id: null }] }));
     render(<OfferCartPage market="sa" type="checkout" versions={sa} />);
-    expect(document.querySelector("[data-cart-door-total]")?.textContent).toMatch(/٨٥/);
+    expect(document.querySelector("[data-cart-door-total]")?.textContent).toMatch(/85/);
     expect(screen.getByRole("button", { name: "تأكيد الطلب" })).toHaveProperty("disabled", true);
     const form=document.querySelector("form")!;
     expect(form.getAttribute("action")).toBeNull();
