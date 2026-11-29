@@ -8,6 +8,7 @@ import {marketExperience} from "@/lib/store/market-experience";
 import {marketIdentity} from "@/lib/store/market-identity";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import {track} from "@/lib/analytics/analytics";
+import { Flag } from "./Flag";
 
 export const CHOOSER_ORDER:readonly MarketCode[]=["sa","ae","om","eg","iq"];
 /** The chooser's one photograph (the licensed neutral interior), and how wide it is drawn: a banner on phones, a side panel on desktop. */
@@ -41,6 +42,7 @@ export function StoreChooser(){
     return <li key={m}>
      <a href={"/"+m} hrefLang={markets[m].locale} lang={markets[m].locale} onClick={()=>choose(m)} data-store-link={m} data-remembered={remembered?"":undefined}
       className={"group flex min-h-[4.5rem] items-center gap-3 rounded-2xl border bg-card px-5 py-3 transition-[border-color,box-shadow,transform] duration-200 hover:border-foreground hover:shadow-soft active:scale-[.99] "+(remembered?"border-foreground":"border-border")}>
+      <Flag code={m} size={30}/>
       <span className="min-w-0 flex-1">
        <span className="flex flex-wrap items-baseline gap-x-2.5">
         <span className="font-display text-[1.3rem] font-bold leading-snug">{name}</span>
