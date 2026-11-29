@@ -30,7 +30,7 @@ const shared={
  metaDescription:"يومياتي: متجر للبيت والمطبخ والجمال والعناية، والدفع نقدًا عند الاستلام.",
  browseAllLabel:"تصفّحي جميع المنتجات",filterBySection:"تصفية حسب القسم",searchBox:"البحث في المنتجات",sortLabel:"ترتيب المنتجات",sortRelevance:"الأقرب إلى بحثكِ",sortLow:"السعر: من الأقل إلى الأعلى",sortHigh:"السعر: من الأعلى إلى الأقل",sortName:"الاسم",
  clearFilters:"مسح التصفية",priceRangeCheck:"تحقّقي من نطاق السعر.",priceRangeError:"أدخلي سعرًا صحيحًا، وتأكّدي من أن الحد الأدنى لا يتجاوز الحد الأقصى.",showAll:"عرض كل المنتجات",noPicture:"الصورة غير متاحة",
- pagesLabel:"صفحات المنتجات",previousPage:"السابقة",nextPage:"التالية",pageOf:(page:number,pages:number)=>"الصفحة "+page+" من "+pages,productCount:(n:number)=>counted(n,NOUNS.product),resultCount:(n:number)=>counted(n,NOUNS.result),detailsOf:(title:string)=>"تفاصيل "+title,
+ pagesLabel:"صفحات المنتجات",previousPage:"السابقة",nextPage:"التالية",pageOf:(page:number,pages:number)=>"الصفحة "+page+" من "+pages,productCount:(n:number)=>counted(n,NOUNS.product),resultCount:(n:number)=>n===0?"لا توجد نتائج":counted(n,NOUNS.result),detailsOf:(title:string)=>"تفاصيل "+title,
  productPrice:"سعر المنتج",shippingFee:"رسوم التوصيل",totalWithShipping:"المجموع مع التوصيل",
  galleryLabel:"صور المنتج",showPhoto:(i:number)=>"عرض الصورة "+i,optionsTitle:"الخيارات",optionsNote:"الاختيار هنا للعرض فقط.",specsTitle:"المواصفات",previewNote:"هذه معاينة للمنتج، وليست صفحة لإتمام الطلب.",
  // Section pages

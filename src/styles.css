@@ -175,7 +175,8 @@
   border-radius: .75rem; background: linear-gradient(100deg, var(--muted) 30%, color-mix(in oklab, var(--muted) 55%, var(--card)) 50%, var(--muted) 70%);
   background-size: 200% 100%; animation: ym-shimmer 1.4s ease-in-out infinite;
 }
-@utility ym-scroller { display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding-bottom: 4px;
+/* scroll-padding keeps the first card on the page margin: without it the snap pulls the card to the screen edge. */
+@utility ym-scroller { display: flex; gap: .75rem; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 1rem; scrollbar-width: none; padding-bottom: 4px;
   &::-webkit-scrollbar { display: none; }
   & > * { scroll-snap-align: start; flex: none; }
 }

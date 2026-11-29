@@ -1,4 +1,4 @@
--- Rollback-only fixture test for supabase/migrations/20261202090000_daily_offers.sql (staging only).
+-- Rollback-only fixture test for supabase/migrations/20261202090000_daily_offers.sql and 20261202100000_daily_offers_supplier_minimum.sql (staging only).
 -- Proves: a daily offer is public only after approval, only on its own day in the market's time zone and only
 -- while it is safe; "Approve all" never approves an unsafe offer; one piece is never under the supplier's minimum;
 -- the supplier's sale must outlast the day by 3 days; an offer that would earn under the floor or under the 15% band
@@ -108,11 +108,14 @@ begin
  if (public.order_catalog('sa',array[lb])->0->>'sale_price_minor') is not null then raise exception 'thin offer still sold'; end if;
  update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','50') where market='sa' and sku='FIXB';
 
- -- 9. Several pieces for one price. C: 2 for 239 earns 3900 - 15% = 3315, under 15% of 239 (3585) -> refused;
+ -- 9. Several pieces for one price. C: 2 for 240 earns 4000 - 15% = 3400, under 15% of 240 (3600) -> refused;
  --    2 for 249 earns 4165 >= 3735 and saves 3.5% -> safe, and both the page and the order rows carry it.
  delete from public.store_daily_offers where store_code='sa' and listing_id=lc;
- insert into public.store_daily_offers(store_code,offer_day,kind,listing_id,quantity,price_minor,position) values('sa',today,'quantity',lc,2,23900,9);
+ insert into public.store_daily_offers(store_code,offer_day,kind,listing_id,quantity,price_minor,position) values('sa',today,'quantity',lc,2,24000,9);
  if (select problem from public.store_daily_offer_state('sa',today,today) where listing_id=lc)<>'margin_under_the_band' then raise exception 'band not enforced'; end if;
+ --    2 for 230 would be under the supplier's minimum for two pieces (2 x 120).
+ update public.store_daily_offers set price_minor=23000 where store_code='sa' and offer_day=today and listing_id=lc;
+ if (select problem from public.store_daily_offer_state('sa',today,today) where listing_id=lc)<>'under_supplier_minimum' then raise exception 'minimum for several pieces not enforced'; end if;
  update public.store_daily_offers set price_minor=24900 where store_code='sa' and offer_day=today and listing_id=lc;
  res:=public.brain_daily_offers_decide('sa',today,'approved');
  if (res->>'changed')::int<>1 then raise exception 'quantity approve %',res; end if;

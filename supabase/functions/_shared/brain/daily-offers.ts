@@ -4,6 +4,7 @@
 // Three sources, in this order of preference:
 //   taager_sale : the supplier's own sale is running and lasts 3 days past the day -> part of its saving is passed on.
 //   quantity    : "N for X", profitable at the FULL cost of every piece until "Taager discounts proven" is on.
+// No offer goes under the supplier's minimum price (owner rule, 29 Nov 2026: unproven until the first test order).
 //   markdown    : a one-day lower price paid out of our own margin above the band's floor.
 // The same arithmetic as the database (store_profit, the US$2 floor, the 15% band): nothing here can propose a loss,
 // and if it ever did the database would refuse to approve it. Pure functions, integer minor units, no I/O.
@@ -70,7 +71,7 @@ function candidateFor(l: DailyListing, i: DailyInputs, m: MarketFacts, dayStart:
   // 1. The supplier's sale: pass half of its saving on, never under its sale minimum, and still inside the band at the cost we may count on.
   if (saleRuns) {
     const cost = f.taager_discounts_proven ? sale!.cost_minor ?? l.cost_minor : l.cost_minor, floor = f.taager_discounts_proven ? sale!.price_minor ?? l.floor_minor : l.floor_minor;
-    const lowest = l.price_minor >= (l.floor_minor ?? 0) ? Math.max(1, sale!.price_minor ?? l.floor_minor ?? 1) : 1;
+    const lowest = Math.max(1, sale!.price_minor ?? l.floor_minor ?? 1);
     const target = unitNow - Math.round((l.cost_minor - (sale!.cost_minor ?? l.cost_minor)) / 2);
     const p = pick(lowest, Math.floor(unitNow * (1 - MIN_SAVING)), target, m, (v) => dailyProfit(v, cost, floor, f) >= dailyRequired(v, f) && setsOk(v));
     if (p !== null) return out("taager_sale", 1, p, unitNow, dailyProfit(p, cost, floor, f), "the supplier's own sale is running and lasts past this day");
@@ -85,14 +86,16 @@ function candidateFor(l: DailyListing, i: DailyInputs, m: MarketFacts, dayStart:
       const regular = Math.min(q * unitNow, standing ?? q * unitNow);
       const tier = f.taager_discounts_proven ? l.tiers?.find((t) => t.quantity === q && t.cost_minor < q * l.cost_minor) : undefined;
       const profit = (v: number) => (tier ? dailyProfit(v, tier.cost_minor, tier.price_minor, f) : dailyProfit(v, q * l.cost_minor, null, f));
-      const p = pick(q * l.cost_minor + 1, Math.floor(regular * (1 - MIN_SAVING)), Math.round(q * unitNow * share), m, (v) => profit(v) >= dailyRequired(v, f) && profit(v) >= single);
+      // Never under the supplier's minimum for that many pieces (its own quantity minimum when it states one).
+      const lowest = Math.max(q * l.cost_minor + 1, l.tiers?.find((t) => t.quantity === q)?.price_minor ?? q * (l.floor_minor ?? 0));
+      const p = pick(lowest, Math.floor(regular * (1 - MIN_SAVING)), Math.round(q * unitNow * share), m, (v) => profit(v) >= dailyRequired(v, f) && profit(v) >= single);
       if (p !== null) return out("quantity", q, p, regular, profit(p), `${q} pieces for one price, counted at ${tier ? "the supplier's proven quantity cost" : "the full cost of every piece"}`);
     }
     return null;
   };
   // 3. A one-day lower price out of our own margin: about 12% off, never under the supplier's minimum, never under the band.
   const markdown = (): Candidate | null => {
-    const lowest = l.price_minor >= (l.floor_minor ?? 0) ? Math.max(l.floor_minor ?? 1, l.cost_minor + 1) : l.cost_minor + 1;
+    const lowest = Math.max(l.floor_minor ?? 1, l.cost_minor + 1);
     const p = pick(lowest, Math.floor(unitNow * (1 - MIN_SAVING)), Math.round(unitNow * 0.88), m, (v) => dailyProfit(v, l.cost_minor, l.floor_minor, f) >= dailyRequired(v, f) && setsOk(v));
     return p === null ? null : out("markdown", 1, p, unitNow, dailyProfit(p, l.cost_minor, l.floor_minor, f), "one-day lower price paid from the margin above the band's floor");
   };
