@@ -18,6 +18,7 @@ import { AssistantPanel } from "@/components/owner/AssistantPanel";
 import { markets, type MarketCode } from "../lib/store/markets";
 import {summarizeOwnerMarket,formatRecordedMinor} from "@/lib/store/owner-dashboard-presentation";
 import {marketIdentity} from "@/lib/store/market-identity";
+const OWNER_REFRESH_KEY="yawmiyati-owner-refresh";
 export const Route = createFileRoute("/admin")({
  head:()=>({meta:[{title:"Yawmiyati OS | Owner"},{name:"robots",content:"noindex,nofollow"}]}),
  component:OwnerDashboard,
@@ -49,19 +50,33 @@ function OwnerDashboard(){
   catch{if(id===generation.current)setError("Unable to load this market. Verify access or sign in again.");}
   finally{if(id===generation.current)setBusy(false);}
  }
- // Renew the owner session in memory shortly before it expires (refresh token never stored).
+ // Renew the owner session shortly before it expires; the refresh token is kept for this tab only.
  const refreshTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const sessionGen=useRef(0);
  useEffect(()=>()=>{if(refreshTimer.current)clearTimeout(refreshTimer.current);},[]);
  function keepAlive(s:OwnerSession){
   if(refreshTimer.current)clearTimeout(refreshTimer.current);
   if(!s.refresh)return;
+  // Kept for this tab only (sessionStorage), so a reload does not sign the owner out; closing the tab or Sign out clears it.
+  try{window.sessionStorage.setItem(OWNER_REFRESH_KEY,s.refresh);}catch{/* private mode: memory only */}
   const refresh=s.refresh;const gen=sessionGen.current;
   refreshTimer.current=setTimeout(async()=>{
    try{const next=await dashboardClient(origin,key).refreshSession(refresh);if(gen===sessionGen.current){setToken(next.access);keepAlive(next);}}
-   catch{if(gen===sessionGen.current)setError("Your session ended. Sign in again.");}
+   catch{if(gen===sessionGen.current){setError("Your session ended. Sign in again.");try{window.sessionStorage.removeItem(OWNER_REFRESH_KEY);}catch{/* ignore */}}}
   },Math.max(60,s.expiresIn-120)*1000);
  }
+ // After a reload: resume the tab's owner session from its saved refresh token.
+ const resumed=useRef(false);
+ useEffect(()=>{
+  if(resumed.current||token)return;resumed.current=true;
+  let saved:string|null=null;try{saved=window.sessionStorage.getItem(OWNER_REFRESH_KEY);}catch{/* no storage */}
+  if(!saved)return;
+  const gen=++sessionGen.current;
+  dashboardClient(origin,key).refreshSession(saved)
+   .then(async(s)=>{if(gen!==sessionGen.current)return;setToken(s.access);keepAlive(s);await load(market,s.access);})
+   .catch(()=>{try{window.sessionStorage.removeItem(OWNER_REFRESH_KEY);}catch{/* ignore */}});
+ // eslint-disable-next-line react-hooks/exhaustive-deps
+ },[]);
  async function signIn(e:FormEvent){
   e.preventDefault();setBusy(true);setError("");
   try{sessionGen.current++;const s=await dashboardClient(origin,key).signInSession(email,password);setToken(s.access);keepAlive(s);await load(market,s.access);}
@@ -97,7 +112,7 @@ function OwnerDashboard(){
   }catch{if(currentGeneration===generation.current)setCatalogPageError("Could not load more catalog records. Retry after checking access.");}
   finally{if(currentGeneration===generation.current){catalogPageInFlight.current=false;setCatalogLoading(false);}}
  }
- function signOut(){generation.current++;sessionGen.current++;if(refreshTimer.current)clearTimeout(refreshTimer.current);setToken("");setData(null);setPerformance(null);setCatalog([]);setCatalogHasMore(false);setCatalogNextOffset(0);setCatalogLoading(false);setCatalogPageError("");catalogPageInFlight.current=false;setRecommendations([]);setPolicy(null);setError("");setBusy(false);}
+ function signOut(){try{window.sessionStorage.removeItem(OWNER_REFRESH_KEY);}catch{/* ignore */}generation.current++;sessionGen.current++;if(refreshTimer.current)clearTimeout(refreshTimer.current);setToken("");setData(null);setPerformance(null);setCatalog([]);setCatalogHasMore(false);setCatalogNextOffset(0);setCatalogLoading(false);setCatalogPageError("");catalogPageInFlight.current=false;setRecommendations([]);setPolicy(null);setError("");setBusy(false);}
  const signedIn=Boolean(token);
  const loading=busy&&!data;
  return <main dir="ltr" className="min-h-screen bg-background pb-20 text-foreground">

@@ -72,7 +72,9 @@ export async function callClaude(opts: {
       method: "POST",
       headers: { "x-api-key": opts.apiKey, "anthropic-version": "2023-06-01", "content-type": "application/json" },
       body: JSON.stringify({ model: opts.model, max_tokens: opts.maxTokens, system: opts.system, messages,
-        ...(tools ? { tools } : {}), ...(opts.temperature !== undefined ? { temperature: opts.temperature } : {}) }),
+        ...(tools ? { tools } : {}) }),
+      // No temperature: the current Claude models reject it ("`temperature` is deprecated for this model", 29 Nov 2026).
+      // Callers may still pass one; it is ignored.
       signal: AbortSignal.timeout(opts.timeoutMs ?? 90_000),
     });
     const body = await res.json().catch(() => null) as { content?: Block[]; usage?: Usage; stop_reason?: string; error?: { message?: string } } | null;
