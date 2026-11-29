@@ -104,7 +104,7 @@ describe("the notice bar",()=>{
   cleanup();vi.resetModules();
   const abroad=await mount(null,"eg");
   await waitFor(()=>expect(abroad.container.querySelector("[data-country-notice=elsewhere]")).toBeTruthy());
-  expect(abroad.container.textContent).toContain("المتجر ده بيوصّل جوه مصر بس");
+  expect(abroad.container.textContent).toContain("هذا المتجر يوصّل داخل مصر فقط.");
   expect(screen.getByRole("link",{name:"كل المتاجر"}).getAttribute("href")).toBe("/?choose=1");
  });
 });
