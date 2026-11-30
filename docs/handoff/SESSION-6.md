@@ -14,11 +14,11 @@ fixtures only), COMPUTED (measured counts × published prices), NOT BUILT.
 | 2 Server-side build runner | #238, #239, #243 | A scheduler job advances every running build each minute; a started build begins at once and each step calls the next; a build that stops answering ends after 20 attempts with a readable message; a build paused by a day's cap continues the next day | **VERIFIED LIVE**: the build stuck at "ingest" since 06:51 UTC ran to its end in 2 minutes with no browser open |
 | 3 The simple owner page | #240, #244 | `/admin`: one store at a time, the "Store visible to visitors" switch, then **1 Update from Taager → 2 Approve → 3 Results**; ONE approval queue; approve = publish; everything else behind one closed "Details" | BROWSER-CHECKED (fixtures, 1280 and 390 px, `docs/qa/owner-home-*.png`); DATABASE-TESTED; **not yet seen signed in on staging** |
 | 4 AI cost | #239, #242, #244 | Batches for research, pages, corrections and pictures; prompt caching; at most 2 searches; 30-day cache; free signals and waves; one hard monthly budget; Sonnet vs Haiku trial | CI-PASSED; prices and trial VERIFIED LIVE; cost per published product **COMPUTED** (about $0.05, was about $0.13): `docs/AI-COSTS.md`. **No full batched build has run yet** |
-| 5 Learning from failures | #238, #239, #242 | Postgres-like fake database generated from the real migrations; Anthropic fake that rejects what the real API rejected; local PostgreSQL harness and a CI job running 26 SQL tests; live smoke test; standing offers re-checked against Taager's minimum | CI-PASSED; smoke test **VERIFIED LIVE** (4 of 4 checks, $0.030); offers re-check DATABASE-TESTED |
+| 5 Learning from failures | #238, #239, #242 | Postgres-like fake database generated from the real migrations; Anthropic fake that rejects what the real API rejected; local PostgreSQL harness and a CI job running 25 SQL tests; live smoke test; standing offers re-checked against Taager's minimum | CI-PASSED; smoke test **VERIFIED LIVE** (4 of 4 checks, $0.030); offers re-check DATABASE-TESTED |
 | 6 Scale review | #239, #242, #243, #244 | See "What the scale review found" | fixed as listed |
 | 7 Today's state | #244 | See "State of staging" | partly: two things need one press each from the owner |
 
-Tests: 142 files, 904 unit tests; 26 rollback-only SQL tests in CI (`database` job). Guards and `deno check` green.
+Tests: 141 files, 903 unit tests; 25 rollback-only SQL tests in CI (`database` job). Guards and `deno check` green.
 
 ## The owner page
 - **Store visible to visitors** (one switch per store, with what it means and how many products visitors see).
@@ -97,7 +97,7 @@ data on the pages read closely). Full figures, sources and the trial: `docs/AI-C
   Egypt and Iraq information pages, G1, connector sites).
 
 ## What Claude added on its own initiative, and why
-1. **Local PostgreSQL harness + CI job** (`scripts/local-db/`): every migration from scratch and 26 SQL tests on each
+1. **Local PostgreSQL harness + CI job** (`scripts/local-db/`): every migration from scratch and 25 SQL tests on each
    PR. It caught three broken tests and one wrong check order in this session before staging did.
 2. **The unit tests' fake database takes its columns, keys and NOT NULL rules from the real migrations**
    (`brain-schema.json`, drift-checked in CI), so "passes in the test, fails on Postgres" cannot hide there.
