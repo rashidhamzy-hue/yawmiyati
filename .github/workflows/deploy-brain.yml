@@ -36,9 +36,16 @@ jobs:
       - name: Type-check
         if: steps.token.outputs.ok == 'true'
         run: deno check --no-lock supabase/functions/yawmiyati-brain/index.ts supabase/functions/yawmiyati-shopping-assistant/index.ts supabase/functions/yawmiyati-daily/index.ts supabase/functions/yawmiyati-whatsapp/index.ts supabase/functions/yawmiyati-order/index.ts
-      - uses: supabase/setup-cli@v1
+      # The Supabase CLI comes from the npm registry. The setup action looked up "latest" through GitHub's API without a
+      # token and failed with "rate limit exceeded" again and again (29-30 Nov 2026), leaving merged code undeployed.
+      - uses: actions/setup-node@v4
         if: steps.token.outputs.ok == 'true'
-        with: { version: latest }
+        with: { node-version: 22 }
+      - name: Supabase CLI
+        if: steps.token.outputs.ok == 'true'
+        run: |
+          for i in 1 2 3; do npm install --global supabase@latest && break || sleep 20; done
+          supabase --version
       - name: Deploy
         if: steps.token.outputs.ok == 'true'
         run: supabase functions deploy yawmiyati-brain --project-ref skhtunkknshvolturqlm --use-api --yes
