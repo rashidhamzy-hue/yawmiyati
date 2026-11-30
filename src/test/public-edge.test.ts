@@ -10,6 +10,8 @@ function world(){
  let clock=1_800_000_000_000,mode:"ok"|"error"|"timeout"|"garbage"="ok",payload:unknown=[{slug:"a",price_minor:"9900"}];
  const calls:{fn:string;body:any}[]=[],reports:any[]=[],stored=new Map<string,{body:string;at:number}>();
  const request=vi.fn(async(url:URL|string,init?:RequestInit)=>{
+  // What the Workers runtime refuses (it throws): these options must never be sent from the Worker.
+  if(init&&("redirect" in init||"cache" in init))throw new TypeError("Invalid redirect value, must be one of \"follow\" or \"manual\" (\"error\" won't be implemented since it would allow a worker to DoS itself)");
   const fn=String(url).split("/rpc/")[1]!;
   if(fn==="public_read_report"){reports.push(JSON.parse(String(init?.body)));return new Response("null",{status:200});}
   calls.push({fn,body:JSON.parse(String(init?.body))});
