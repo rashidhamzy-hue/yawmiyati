@@ -4,5 +4,10 @@
   "compatibility_date": "2026-11-26",
   "compatibility_flags": ["nodejs_compat"],
   // Our own copies of the lifestyle photographs and product pictures (private bucket, read and written only by this Worker).
+  // The real address (DNS on Cloudflare since 30 Nov 2026). Indexing stays off until the owner's launch switch (INDEXING_LIVE).
+  "routes": [
+    { "pattern": "yawmiyati.shop", "custom_domain": true },
+    { "pattern": "www.yawmiyati.shop", "custom_domain": true }
+  ],
   "r2_buckets": [{ "binding": "MEDIA", "bucket_name": "yawmiyati" }]
 }
