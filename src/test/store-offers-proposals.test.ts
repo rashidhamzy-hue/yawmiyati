@@ -2,14 +2,15 @@ import {describe,expect,it,vi} from "vitest";
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets";
 import {bundleProposals,comboProfit,freeDeliveryPlan,proposeOffers,quantityProposals,worstDeliveryFee,type OfferListing} from "../../supabase/functions/_shared/brain/offers";
 import {profitDelivered} from "../../supabase/functions/_shared/brain/economics";
+import {offerMinimum} from "../../supabase/functions/_shared/brain/taager-economics";
 import {offersClient} from "../lib/store/offers-client";
 
 const sa=MARKETS.sa,iq=MARKETS.iq;
 const L=(slug:string,category:string,price:number,cost:number,floor:number,rank:number,extra:Partial<OfferListing>={}):OfferListing=>({listing_id:"id-"+slug,slug,title:"منتج "+slug,category,price_minor:price,cost_minor:cost,floor_minor:floor,rank,...extra});
 const shelf=[
- L("blender","kitchen",14900,7700,14000,1,{title:"خلاط كهربائي",quantity_offers:[{quantity:2,price_minor:25900},{quantity:3,price_minor:20000}]}),
- L("rack","organize",9900,5000,9000,2,{title:"رف تنظيم"}),L("lamp","home",8900,4500,8000,3,{title:"مصباح طاولة"}),
- L("serum","beauty",6900,3000,6000,4,{title:"سيروم شعر"}),L("mask","wellness",5900,2500,5000,5,{title:"قناع نوم"}),
+ L("blender","kitchen",14900,7700,10000,1,{title:"خلاط كهربائي",quantity_offers:[{quantity:2,price_minor:25900},{quantity:3,price_minor:20000}]}),
+ L("rack","organize",9900,5000,6500,2,{title:"رف تنظيم"}),L("lamp","home",8900,4500,5800,3,{title:"مصباح طاولة"}),
+ L("serum","beauty",6900,3000,4000,4,{title:"سيروم شعر"}),L("mask","wellness",5900,2500,3300,5,{title:"قناع نوم"}),
  L("readyset","home",12900,10000,12000,6,{title:"طقم جاهز من المورد",is_bundle:true}),
 ];
 describe("offer proposals never lose money",()=>{
@@ -24,6 +25,19 @@ describe("offer proposals never lose money",()=>{
   expect(q.map(x=>[x.quantity,x.price_minor])).toEqual([[2,25900]]); // 3 for 200 loses money (cost 231): dropped
   expect(q[0]!.profit_minor).toBeGreaterThanOrEqual(profitDelivered(14900,shelf[0]!,sa));
   expect(q[0]!.profit_usd).toBeCloseTo(23.8,1);
+ });
+ it("never goes under Taager's minimum (owner rule): n pieces >= n x minimum, a set >= the pieces' minimums, a sale >= the regular minimum until proven",()=>{
+  // 2 blenders for 259 SAR would be under Taager's minimum of 2 x 140 = 280 SAR.
+  const tight=[L("blender","kitchen",14900,7700,14000,1,{title:"خلاط كهربائي",quantity_offers:[{quantity:2,price_minor:25900}]})];
+  expect(quantityProposals(tight,sa)).toEqual([]);
+  // A set may not cost less than its two pieces' minimums.
+  const sets=bundleProposals([L("blender","kitchen",14900,7700,14000,1,{title:"خلاط كهربائي"}),L("rack","organize",9900,5000,9000,2,{title:"رف تنظيم"})],sa);
+  expect(sets).toEqual([]);
+  expect(offerMinimum({floor_minor:14000,quantity:2,tier_price_minor:20000,proven:false})).toBe(28000);
+  expect(offerMinimum({floor_minor:14000,quantity:2,tier_price_minor:20000,proven:true})).toBe(20000);
+  expect(offerMinimum({floor_minor:14000,sale_price_minor:9900,proven:false})).toBe(14000);
+  expect(offerMinimum({floor_minor:14000,sale_price_minor:9900,proven:true})).toBe(9900);
+  expect(offerMinimum({floor_minor:null,proven:true})).toBeNull();
  });
  it("builds sets from single products in partner sections only, cheaper than singles, profitable even as two parcels",()=>{
   const sets=bundleProposals(shelf,sa);

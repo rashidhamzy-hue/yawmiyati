@@ -8,7 +8,7 @@ import { SECTION_AFFINITY } from "./affinity.ts";
 import { pricePoints, profitDelivered } from "./economics.ts";
 import { minorToUsd, usdToMinor, type MarketFacts } from "./markets.ts";
 import { themedBundles, type ThemedBundle } from "./bundles.ts";
-import { quantityOffersDual, salePlan, setProfitDual, type TaagerSale } from "./taager-economics.ts";
+import { offerMinimum, quantityOffersDual, salePlan, setProfitDual, type TaagerSale } from "./taager-economics.ts";
 
 export type OfferListing = {
   listing_id: string; slug: string; title: string; category: string | null;
@@ -97,6 +97,8 @@ export function quantityProposals(listings: OfferListing[], m: MarketFacts, prov
     for (const q of fresh) if (proven || !byQty.has(q.quantity)) byQty.set(q.quantity, q.price_minor);
     for (const [quantity, price] of [...byQty].sort((x, y) => x[0] - y[0])) {
       if (!Number.isInteger(quantity) || quantity < 2 || quantity > 5 || price >= quantity * l.price_minor) continue;
+      const qMin = offerMinimum({ floor_minor: l.floor_minor, quantity, tier_price_minor: tiers.find((t) => t.quantity === quantity)?.price_minor ?? null, proven });
+      if (qMin === null || price < qMin) continue; // never under Taager's minimum for that many pieces
       const full = comboProfit([{ ...l, quantity }], price, m);
       const tier = tiers.find((t) => t.quantity === quantity && t.cost_minor < quantity * l.cost_minor);
       const taager = tier ? profitDelivered(price, { cost_minor: tier.cost_minor, floor_minor: tier.price_minor }, m) : full;
@@ -116,6 +118,12 @@ export function saleProposals(listings: OfferListing[], m: MarketFacts, now: num
   for (const l of listings) {
     const plan = salePlan({ price_minor: l.price_minor, inputs: l, sale: l.sale ?? null, positioning: l.positioning ?? undefined, m, now, proven });
     if (!plan) continue;
+    const saleMin = offerMinimum({ floor_minor: l.floor_minor, sale_price_minor: l.sale?.price_minor ?? null, proven });
+    if (plan.action === "time_limited_offer" && plan.offer && (saleMin === null || plan.offer.price_minor < saleMin)) {
+      notes.push({ listing_id: l.listing_id, title: l.title, reason: "Taager sale running, but passing it on would go under Taager's minimum (allowed only once G1 proves Taager applies its sale price); price kept.",
+        banked_profit_minor: plan.banked_profit_minor, banked_profit_usd: usd(plan.banked_profit_minor, m), normal_profit_minor: plan.normal_profit_minor, normal_profit_usd: usd(plan.normal_profit_minor, m) });
+      continue;
+    }
     if (plan.action === "time_limited_offer" && plan.offer) {
       const o = plan.offer;
       sales.push({ kind: "sale", listing_id: l.listing_id, title: l.title, price_minor: o.price_minor, saving_minor: o.saving_minor, ends_at: o.ends_at, reason: plan.reason,
@@ -151,6 +159,9 @@ export function bundleProposals(listings: OfferListing[], m: MarketFacts, limit 
       const points = pricePoints(a.cost_minor + b.cost_minor + 1, Math.floor(separate * 0.92), m).filter((p) => p < separate);
       const price = points.length ? Math.max(...points) : null;
       if (price === null) continue;
+      // Never under Taager's minimum: a set costs at least the two pieces' own minimums.
+      const minA = offerMinimum({ floor_minor: a.floor_minor, proven: false }), minB = offerMinimum({ floor_minor: b.floor_minor, proven: false });
+      if (minA === null || minB === null || price < minA + minB) continue;
       const profit = comboProfit(items, price, m), split = profit - worstDeliveryFee(m);
       if (profit < Math.max(profitA, profitB) || split <= 0) continue;
       const dual = setProfitDual(items.map((i) => ({ cost_minor: i.cost_minor, quantity: 1, addon_cost_minor: i.addon_cost_minor ?? null })), price, m);

@@ -267,3 +267,18 @@ export function nearDuplicates(items: DedupItem[]): Map<string, string> {
   }
   return dropped;
 }
+
+/**
+ * The lowest price an offer may charge so that it is never under Taager's minimum (owner rule, 29 Nov 2026).
+ * Until G1 proves Taager applies its quantity, add-on and sale minimums to our orders ("Taager discounts proven" off),
+ * only its regular unit minimum counts: n pieces ≥ n × the unit minimum, a set ≥ the sum of its pieces' minimums,
+ * a sale offer ≥ the regular minimum. Once proven, Taager's own quantity tier and sale minimum apply.
+ * Unknown minimum → the offer is not allowed (null).
+ */
+export function offerMinimum(a: { floor_minor: number | null; quantity?: number; tier_price_minor?: number | null; sale_price_minor?: number | null; proven: boolean }): number | null {
+  if (a.floor_minor === null || a.floor_minor <= 0) return null;
+  const n = a.quantity ?? 1;
+  if (a.proven && n > 1 && a.tier_price_minor) return a.tier_price_minor;
+  if (a.proven && n === 1 && a.sale_price_minor) return a.sale_price_minor;
+  return n * a.floor_minor;
+}
