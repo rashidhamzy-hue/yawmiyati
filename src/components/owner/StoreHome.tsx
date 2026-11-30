@@ -1,0 +1,230 @@
+// The owner's page for one store (session 6): three steps from top to bottom, each with a clear status.
+//   1 Update from Taager   when it was last synced, a red warning before products hide, the upload and the Live link
+//   2 Approve              ONE queue for everything that needs the owner; approving a product publishes it
+//   3 Results              visitors, orders, delivered, refused, profit, AI spend, what to push in ads
+// Builds run on the server: this page only shows their progress, so it can be closed at any time.
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { AlertTriangle, CheckCircle2, Clock3, Eye, EyeOff, Loader2, RefreshCw } from "lucide-react";
+import { brainClient, PUBLISH_REASONS, usd, type BrainItem, type DailyBrief, type OwnerBuild, type OwnerHome, type RepriceProposal } from "@/lib/store/brain-client";
+import { offersClient, type OwnerDailyOffers, type OwnerOffer } from "@/lib/store/offers-client";
+import { taagerPagesClient, type StoredRule } from "@/lib/store/taager-pages";
+import { approvableInBulk, buildQueue, decideCards, dollars, type QueueCard, type QueueClients } from "@/lib/store/owner-queue";
+import { TaagerImport } from "@/components/owner/TaagerImport";
+import type { MarketCode } from "@/lib/store/markets";
+
+type Props = { market: MarketCode; name: string; origin: string; publicKey: string; token: string };
+type Status = "done" | "needs" | "waiting";
+/** Measured on the real Saudi runs after the session-6 cost cuts (docs/AI-COSTS.md): research share + page. */
+export const COST_PER_NEW_PRODUCT_USD = 0.05;
+
+const STAGE_TEXT: Record<string, string> = { ingest: "Reading the Taager catalogue", audit: "Checking the catalogue", prefilter: "Choosing candidates", research: "Checking shop prices", decide: "Setting prices", content: "Writing the pages", merchandise: "Arranging the store", review: "Ready for you" };
+const pill: Record<Status, string> = { done: "border-emerald-200 bg-emerald-50 text-emerald-800", needs: "border-amber-300 bg-amber-50 text-amber-900", waiting: "border-border bg-muted text-muted-foreground" };
+const pillText: Record<Status, string> = { done: "Done", needs: "Needs you", waiting: "Waiting" };
+
+function Step({ n, title, status, note, children }: { n: number; title: string; status: Status; note: string; children: React.ReactNode }) {
+  return <section aria-label={`Step ${n}: ${title}`} className="rounded-3xl border bg-card p-5 shadow-soft sm:p-6">
+    <div className="flex flex-wrap items-center gap-3">
+      <span aria-hidden="true" className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary text-sm font-extrabold text-primary-foreground">{n}</span>
+      <h2 className="text-lg font-extrabold">{title}</h2>
+      <span className={"ml-auto inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold " + pill[status]}>{status === "done" ? <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" /> : status === "needs" ? <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" /> : <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />}{pillText[status]}</span>
+    </div>
+    <p className="mt-2 text-sm text-muted-foreground">{note}</p>
+    <div className="mt-4">{children}</div>
+  </section>;
+}
+
+export function buildLine(b: OwnerBuild): { text: string; tone: "run" | "stop" | "ok" } {
+  const p = b.progress ?? {}, target = b.build?.target;
+  const what = target ? `${target} product${target === 1 ? "" : "s"}` : "products";
+  if (b.status === "failed") return { tone: "stop", text: `A build of ${what} stopped: ${b.error ?? "unknown reason"}` };
+  if (b.status === "paused_budget") return { tone: "stop", text: b.budget_stop === "month" ? `A build of ${what} is paused: the monthly AI budget is used up. Raise it in Results, or it continues next month.` : `A build of ${what} is paused: today's AI limit for this store is used up. It continues by itself tomorrow.` };
+  if (b.status === "awaiting_review") return { tone: "ok", text: b.waiting ? `${b.waiting} new page${b.waiting === 1 ? " is" : "s are"} ready in the queue below.` : "The last build is finished." };
+  if (b.status !== "running") return { tone: "ok", text: "The last build is finished." };
+  const w = p.waiting;
+  const detail = w ? `the AI is working on ${w.products} ${w.for === "research" ? "price check" + (w.products === 1 ? "" : "s") : w.for} (usually under an hour)`
+    : b.stage === "research" ? `${p.researched ?? 0} checked` : b.stage === "content" ? `${p.content_written ?? 0} written` : b.stage === "ingest" ? `${p.ingested ?? 0} read` : b.stage === "prefilter" ? `${p.prefiltered ?? 0} looked at` : "";
+  return { tone: "run", text: `Building ${what} on the server: ${STAGE_TEXT[b.stage] ?? b.stage}${detail ? " — " + detail : ""}. Spent so far ${usd(p.cost_microusd)}. You can close this page.` };
+}
+
+export function StoreHome({ market, name, origin, publicKey, token }: Props) {
+  const brain = useMemo(() => brainClient(origin, publicKey, token), [origin, publicKey, token]);
+  const offers = useMemo(() => offersClient(origin, publicKey, token), [origin, publicKey, token]);
+  const pages = useMemo(() => taagerPagesClient(origin, publicKey, token), [origin, publicKey, token]);
+  const [home, setHome] = useState<OwnerHome | null>(null);
+  const [brief, setBrief] = useState<DailyBrief | null>(null);
+  const [lists, setLists] = useState<{ builds: { run: string; items: BrainItem[] }[]; prices: RepriceProposal[]; offers: OwnerOffer[]; daily: OwnerDailyOffers | null; rules: StoredRule[] }>({ builds: [], prices: [], offers: [], daily: null, rules: [] });
+  const [error, setError] = useState(""); const [notes, setNotes] = useState<string[]>([]);
+  const [busy, setBusy] = useState<string | null>(null);
+  const [open, setOpen] = useState<string | null>(null);
+  const [budgetText, setBudgetText] = useState(""); const [count, setCount] = useState(100);
+  const alive = useRef(true);
+  useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+
+  const load = useCallback(async () => {
+    try {
+      const h = await brain.home(market);
+      // Every list is independent: one that fails leaves its part of the queue empty and says so, never a blank page.
+      const failed: string[] = [];
+      const safe = async <T,>(what: string, p: Promise<T>, fallback: T): Promise<T> => { try { return await p; } catch { failed.push(what); return fallback; } };
+      const ready = h.builds.filter((b) => b.status === "awaiting_review" && b.waiting > 0).slice(0, 3);
+      const [b, prices, off, daily, rules, ...items] = await Promise.all([
+        safe("the morning brief", brain.brief(market), null as DailyBrief | null), safe("price changes", brain.repriceList(market).then((x) => x ?? []), [] as RepriceProposal[]),
+        safe("offers", offers.list(market), [] as OwnerOffer[]), safe("daily offers", offers.dailyList(market), null as OwnerDailyOffers | null),
+        safe("Taager's rules", pages.overview(market).then((x) => x?.facts ?? []), [] as StoredRule[]),
+        ...ready.map((r) => safe("new pages", brain.items(market, r.id, "selected"), [] as BrainItem[])),
+      ]);
+      if (!alive.current) return;
+      setHome(h); setBrief(b); setLists({ builds: ready.map((r, i) => ({ run: r.id, items: items[i] ?? [] })), prices, offers: off, daily, rules });
+      setError(failed.length ? `Could not load ${failed.join(", ")}. The rest is shown; press Refresh to try again.` : "");
+    } catch { if (alive.current) setError("Could not load this store. Check the connection, or sign in again."); }
+  }, [brain, offers, pages, market]);
+  useEffect(() => { void load(); }, [load]);
+  // Progress only: the server moves builds forward; this page looks again every 20 seconds while one is running.
+  const running = home?.builds.some((b) => b.status === "running") ?? false;
+  useEffect(() => { if (!running) return; const t = setInterval(() => void load(), 20_000); return () => clearInterval(t); }, [running, load]);
+
+  const cards = useMemo(() => buildQueue({ market, builds: lists.builds, proposals: brief?.proposals ?? [], prices: lists.prices, offers: lists.offers,
+    daily: lists.daily ? { today: lists.daily.today, offers: lists.daily.offers } : null, rules: lists.rules, costPerProductUsd: COST_PER_NEW_PRODUCT_USD }), [market, lists, brief]);
+  const clients: QueueClients = useMemo(() => ({
+    approvePublish: (run, items) => brain.approvePublish(market, run, items).then((r) => ({ ...r, skipped: r.skipped.map((s) => ({ title: s.title, reason: PUBLISH_REASONS[s.reason] ?? s.reason })) })),
+    rejectProducts: (run, items) => brain.decide(market, run, "rejected", items),
+    dailyDecide: (ids, d) => brain.dailyDecide(market, ids, d), buildProducts: (ids) => brain.buildProducts(market, ids),
+    repriceDecide: (ids, d) => brain.repriceDecide(market, ids, d), offerDecide: (id, d) => offers.decide(market, id, d),
+    dailyOfferDecide: (day, d, ids) => offers.dailyDecide(market, day, d, ids), ruleDecide: (id, d) => pages.decide(market, id, d),
+  }), [brain, offers, pages, market]);
+
+  async function decide(which: QueueCard[], decision: "approved" | "rejected", label: string) {
+    if (!which.length || busy) return;
+    setBusy(label); setNotes([]);
+    try {
+      const r = await decideCards(clients, which, decision);
+      const head = decision === "approved" ? `${r.done} approved${r.published ? `, ${r.published} published on the store` : ""}.` : `${r.done} rejected.`;
+      if (alive.current) setNotes([head, ...r.notes]);
+    } finally { await load(); if (alive.current) setBusy(null); }
+  }
+  async function act(label: string, fn: () => Promise<string | void>) {
+    if (busy) return; setBusy(label); setNotes([]);
+    try { const msg = await fn(); if (msg && alive.current) setNotes([msg]); } catch (e) { if (alive.current) setNotes([String((e as Error).message ?? e).slice(0, 200)]); }
+    finally { await load(); if (alive.current) setBusy(null); }
+  }
+
+  if (!home) return <div role="status" className="rounded-3xl border bg-card p-8 text-center text-sm text-muted-foreground">{error || <><Loader2 className="mr-2 inline h-4 w-4 animate-spin" aria-hidden="true" />Loading {name}…</>}</div>;
+
+  // Step 1
+  const left = home.sync.hours_left, never = home.sync.last_sync_at === null;
+  const syncStatus: Status = never || (left !== null && left <= 24) ? "needs" : "done";
+  const hidden = left !== null && left <= 0;
+  const syncNote = never ? "No Taager catalogue has been imported for this store yet. Run the Taager sync button in your Taager tab, then upload the file here."
+    : hidden ? `Last sync ${new Date(home.sync.last_sync_at!).toLocaleString("en-GB")}. It is older than ${home.sync.max_age_hours} hours: every product is hidden from visitors until you sync again.`
+    : `Last sync ${new Date(home.sync.last_sync_at!).toLocaleString("en-GB")} · ${home.sync.products.toLocaleString("en-US")} Taager products. Products stay visible for ${Math.max(0, Math.floor(left!))} more hours.`;
+  // Step 2
+  const bulk = approvableInBulk(cards);
+  const build = home.builds.find((b) => b.status === "running" || b.status === "paused_budget") ?? home.builds.find((b) => b.status === "failed" && Date.now() - Date.parse(b.updated_at) < 86_400_000) ?? null;
+  const line = build ? buildLine(build) : null;
+  const approveStatus: Status = cards.length ? "needs" : running ? "waiting" : "done";
+  const budget = home.budget, spentUsd = budget.spent_microusd / 1e6, limitUsd = budget.limit_microusd / 1e6;
+  // Step 3
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the brief is rendered defensively
+  const b = brief?.brief as any;
+  const visits = Array.isArray(b?.sources) ? (b.sources as { visits?: number }[]).reduce((s, x) => s + Number(x.visits ?? 0), 0) : null;
+  const refused = b?.refusals ? Number(b.refusals.refused ?? 0) + Number(b.refusals.returned ?? 0) + Number(b.refusals.unreachable ?? 0) : null;
+  const ads: { title: string; why: string; show_price_usd?: number }[] = Array.isArray(b?.push_in_ads) ? b.push_in_ads.slice(0, 3) : [];
+  const stat = (label: string, value: string, hint?: string) => <div className="rounded-2xl bg-background p-3"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 text-lg font-extrabold">{value}</p>{hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}</div>;
+  const health = home.health;
+
+  return <div className="space-y-5">
+    {/* The one switch that decides whether visitors see this store. */}
+    <section aria-label="Store visible to visitors" className={"flex flex-wrap items-center gap-4 rounded-3xl border p-5 " + (home.visible ? "border-emerald-200 bg-emerald-50/60" : "bg-card")}>
+      <span className={"grid h-11 w-11 shrink-0 place-items-center rounded-full " + (home.visible ? "bg-emerald-600 text-white" : "bg-muted text-muted-foreground")}>{home.visible ? <Eye className="h-5 w-5" aria-hidden="true" /> : <EyeOff className="h-5 w-5" aria-hidden="true" />}</span>
+      <div className="min-w-0 flex-1 basis-52">
+        <h2 className="font-extrabold">Store visible to visitors: {home.visible ? "ON" : "OFF"}</h2>
+        <p className="text-sm text-muted-foreground">{home.visible ? `Anyone who opens /${market} sees the ${home.on_store.visible} published product${home.on_store.visible === 1 ? "" : "s"}.` : `Visitors of /${market} see no products. Approved products are kept ready (${home.on_store.products} now) and appear the moment you switch this on.`} Ordering stays off until you switch on checkout separately.</p>
+      </div>
+      <button type="button" disabled={!!busy} onClick={() => { if (window.confirm(home.visible ? `Hide the ${name} store from visitors?` : `Show the ${name} store to visitors now? They will see ${home.on_store.visible} product(s).`)) void act("visible", async () => { await brain.setRelease(market, !home.visible); }); }}
+        className={"min-h-11 rounded-full px-5 text-sm font-bold disabled:opacity-50 " + (home.visible ? "border bg-card" : "bg-primary text-primary-foreground")}>{home.visible ? "Hide the store" : "Show the store"}</button>
+    </section>
+
+    {error && <p role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p>}
+    {health && !health.ok && <div role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
+      <p className="font-bold">The AI check failed ({new Date(health.checked_at).toLocaleString("en-GB")}). Do not start a build until it passes: tell Claude.</p>
+      <ul className="mt-1 list-disc pl-5">{health.results.filter((r) => !r.ok).map((r) => <li key={r.name}>{r.name}: {r.detail}</li>)}</ul>
+    </div>}
+    {notes.length > 0 && <ul role="status" className="space-y-1 rounded-2xl border border-primary/30 bg-primary-soft px-4 py-3 text-sm">{notes.map((n, i) => <li key={i} className={i === 0 ? "font-bold" : ""}>{n}</li>)}</ul>}
+
+    <Step n={1} title="Update from Taager" status={syncStatus} note={syncNote}>
+      {!never && left !== null && left <= 24 && <p role="alert" className="mb-3 rounded-xl border border-destructive/40 bg-destructive/5 px-3 py-2 text-sm font-bold text-destructive">{hidden ? "Products are hidden now. Sync to bring them back." : `Sync within ${Math.max(1, Math.floor(left))} hours, or every product hides from visitors.`}</p>}
+      <TaagerImport key={"sync-" + market} simple market={market} origin={origin} publicKey={publicKey} token={token} />
+    </Step>
+
+    <Step n={2} title="Approve" status={approveStatus} note={cards.length ? `${cards.length} thing${cards.length === 1 ? "" : "s"} wait${cards.length === 1 ? "s" : ""} for you. Approving a product publishes it; approving an offer switches it on. Every price is checked again by the database each time a visitor loads the page.` : running ? "Nothing to approve yet: the brain is working." : "Nothing waits for you."}>
+      {line && <p role="status" className={"mb-4 flex items-start gap-2 rounded-xl border px-3 py-2 text-sm " + (line.tone === "stop" ? "border-amber-300 bg-amber-50 text-amber-950" : "bg-background")}>{line.tone === "run" && <Loader2 className="mt-0.5 h-4 w-4 shrink-0 animate-spin text-primary" aria-hidden="true" />}<span>{line.text}</span>
+        {build && (build.status === "running" || build.status === "paused_budget") && <button type="button" disabled={!!busy} onClick={() => { if (window.confirm("Stop this build? What is already paid for is kept and reused next time.")) void act("cancel", async () => { await brain.cancel(market, build.id); return "Build stopped."; }); }} className="ml-auto shrink-0 text-xs font-bold underline">Stop</button>}</p>}
+      {cards.length > 0 && <div className="mb-4 flex flex-wrap items-center gap-3">
+        <button type="button" disabled={!!busy || !bulk.length} onClick={() => void decide(bulk, "approved", "all")} className="min-h-11 rounded-full bg-primary px-6 text-sm font-bold text-primary-foreground disabled:opacity-50">{busy === "all" ? "Approving…" : `Approve all (${bulk.length})`}</button>
+        {bulk.length < cards.length && <span className="text-xs text-muted-foreground">{cards.length - bulk.length} need a single decision (paid work, or something to check).</span>}
+      </div>}
+      <ul className="space-y-3">{cards.map((c) => <li key={c.key} className="rounded-2xl border bg-background p-4">
+        <div className="flex flex-wrap items-start gap-x-3 gap-y-1">
+          <span className="rounded-full bg-primary-soft px-2.5 py-0.5 text-[11px] font-bold uppercase tracking-wide text-primary">{c.label}</span>
+          <h3 className="min-w-0 flex-1 basis-56 text-left font-bold leading-6"><bdi>{c.title}</bdi></h3>
+          {(c.priceUsd !== null || c.profitUsd !== null) && <p className="text-sm"><span className="font-extrabold">{dollars(c.priceUsd)}</span>{c.profitUsd !== null && <span className="text-muted-foreground"> · {dollars(c.profitUsd)} {c.profitLabel}</span>}</p>}
+        </div>
+        {c.lines.map((l, i) => <p key={i} dir="ltr" className="mt-1 text-left text-sm text-muted-foreground">{l}</p>)}
+        {c.warning && <p className="mt-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-1.5 text-sm text-amber-950">{c.warning}</p>}
+        {c.preview && <div className="mt-2">
+          <button type="button" onClick={() => setOpen(open === c.key ? null : c.key)} aria-expanded={open === c.key} className="text-sm font-bold text-primary underline">{open === c.key ? "Hide the page" : "Read the page"}</button>
+          {open === c.key && <article dir="rtl" lang="ar" className="mt-3 space-y-3 rounded-2xl border bg-card p-4 text-right">
+            {c.preview.picture && <img src={c.preview.picture} alt="" loading="lazy" className="h-40 w-40 rounded-xl object-cover" />}
+            <h4 className="text-lg font-extrabold">{c.preview.title}</h4>
+            {c.preview.line && <p className="font-semibold">{c.preview.line}</p>}
+            {c.preview.description && <p className="whitespace-pre-line leading-7">{c.preview.description}</p>}
+            {c.preview.bullets.length > 0 && <ul className="list-disc space-y-1 pr-5">{c.preview.bullets.map((x, i) => <li key={i}>{x}</li>)}</ul>}
+            {c.preview.specs.length > 0 && <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">{c.preview.specs.map((s, i) => <div key={i} className="contents"><dt className="font-bold">{s.label}</dt><dd>{s.value}</dd></div>)}</dl>}
+            {c.preview.faq.map((f, i) => <div key={i} className="text-sm"><p className="font-bold">{f.q}</p><p>{f.a}</p></div>)}
+          </article>}
+        </div>}
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" disabled={!!busy || !c.canApprove} onClick={() => { if (c.costUsd !== null && !window.confirm(`This spends about ${dollars(c.costUsd)} of the AI budget. Go ahead?`)) return; void decide([c], "approved", c.key); }} className="min-h-11 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50">{busy === c.key ? "Working…" : c.approveLabel}</button>
+          <button type="button" disabled={!!busy} onClick={() => void decide([c], "rejected", c.key + ":no")} className="min-h-11 rounded-xl border px-4 text-sm font-bold disabled:opacity-50">{c.rejectLabel}</button>
+        </div>
+      </li>)}</ul>
+      {/* The big build: one button, with what it will cost, never past the monthly budget. */}
+      {!build && <div className="mt-5 flex flex-wrap items-end gap-3 border-t pt-4">
+        <label className="text-sm font-semibold">Add products to this store
+          <input type="number" min={1} max={200} value={count} onChange={(e) => setCount(Math.max(1, Math.min(200, Math.round(Number(e.target.value) || 1))))} className="mt-1 block h-11 w-28 rounded-xl border bg-background px-3 text-base" /></label>
+        <button type="button" disabled={!!busy || never || budget.reached} onClick={() => { const est = count * COST_PER_NEW_PRODUCT_USD; if (window.confirm(`Build ${count} product page(s) for ${name}? It costs about ${dollars(est)} of the AI budget (${dollars(budget.remaining_microusd / 1e6)} left this month) and runs on the server; the pages come to this queue for approval.`)) void act("build", async () => { await brain.buildStore(market, count); return `The build has started on the server. You can close this page; ${count} page(s) will appear here when ready.`; }); }}
+          className="min-h-11 rounded-full border border-primary px-5 text-sm font-bold text-primary disabled:opacity-50">Build {count} product{count === 1 ? "" : "s"} (about {dollars(count * COST_PER_NEW_PRODUCT_USD)})</button>
+        {budget.reached && <p className="basis-full text-sm font-bold text-amber-900">The monthly AI budget is used up: the brain proposes no paid work until next month, or until you raise it in Results.</p>}
+        {never && <p className="basis-full text-sm text-muted-foreground">Import the Taager catalogue first (step 1).</p>}
+      </div>}
+    </Step>
+
+    <Step n={3} title="Results" status={b ? "done" : "waiting"} note={b?.headline ?? "No daily report yet. It is written every morning once the store has visitors and orders."}>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
+        {stat("Visitors", visits === null ? "—" : visits.toLocaleString("en-US"))}
+        {stat("Orders", b?.sold ? String(b.sold.orders_placed) : "—")}
+        {stat("Delivered", b?.sold ? String(b.sold.delivered) : "—")}
+        {stat("Refused", refused === null ? "—" : String(refused))}
+        {stat("Profit", b?.sold ? dollars(Number(b.sold.delivered_profit_usd)) : "—", "from delivered orders")}
+      </div>
+      <div className="mt-4 rounded-2xl border bg-background p-4">
+        <p className="text-sm"><span className="font-extrabold">AI spend</span> · today {dollars(budget.today_microusd / 1e6)} (all stores) · this month <span className="font-extrabold">{dollars(spentUsd)}</span> of {dollars(limitUsd)}{budget.reserved_microusd > 0 ? ` · ${dollars(budget.reserved_microusd / 1e6)} held for work in progress` : ""}</p>
+        <div className="mt-2 h-2.5 overflow-hidden rounded-full bg-muted" role="img" aria-label={`AI budget used: ${dollars(spentUsd)} of ${dollars(limitUsd)}`}><span className={"block h-full " + (budget.reached ? "bg-destructive" : "bg-primary")} style={{ width: Math.min(100, limitUsd > 0 ? (spentUsd + budget.reserved_microusd / 1e6) / limitUsd * 100 : 100) + "%" }} /></div>
+        {budget.reached && <p className="mt-2 text-sm font-bold text-destructive">Budget reached: the brain has stopped all paid work for every store.</p>}
+        <form className="mt-3 flex flex-wrap items-end gap-2" onSubmit={(e) => { e.preventDefault(); const v = Number(budgetText); if (!Number.isFinite(v) || v < 0) return; void act("budget", async () => { await brain.setMonthlyBudget(v); setBudgetText(""); return `Monthly AI budget for all five stores set to ${dollars(v)}.`; }); }}>
+          <label className="text-xs font-semibold text-muted-foreground">Monthly AI budget for all five stores (US$)
+            <input inputMode="decimal" value={budgetText} onChange={(e) => setBudgetText(e.target.value)} placeholder={String(limitUsd)} className="mt-1 block h-10 w-28 rounded-xl border bg-card px-3 text-base text-foreground" /></label>
+          <button disabled={!!busy || !budgetText.trim()} className="min-h-10 rounded-xl border px-4 text-sm font-bold disabled:opacity-50">Save</button>
+          <button type="button" disabled={!!busy} onClick={() => void act("smoke", async () => { const r = await brain.smoke(market); return r.skipped ?? (r.ok ? `The AI answers correctly (test cost ${usd(r.cost_microusd)}).` : "The AI check FAILED: " + (r.error ?? (r.checks ?? []).filter((c) => !c.ok).map((c) => `${c.name}: ${c.detail}`).join("; "))); })} className="ml-auto min-h-10 rounded-xl border px-4 text-sm font-bold disabled:opacity-50">{busy === "smoke" ? "Testing…" : "Test the AI now (a few cents)"}</button>
+        </form>
+        {health && <p className="mt-2 text-xs text-muted-foreground">Last AI check: {health.ok ? "passed" : "FAILED"} · {new Date(health.checked_at).toLocaleString("en-GB")}</p>}
+      </div>
+      <div className="mt-4">
+        <h3 className="text-sm font-extrabold">What the brain recommends for ads</h3>
+        {ads.length ? <ul className="mt-2 space-y-2">{ads.map((a, i) => <li key={i} className="rounded-xl bg-background p-3 text-sm"><p dir="ltr" className="text-left font-bold"><bdi>{a.title}</bdi>{typeof a.show_price_usd === "number" ? <span> · {dollars(a.show_price_usd)}</span> : null}</p><p className="text-muted-foreground">{a.why}</p></li>)}</ul>
+          : <p className="mt-1 text-sm text-muted-foreground">Nothing yet: the brain needs real visits and orders before it names products to advertise. It never spends on ads itself.</p>}
+      </div>
+      <button type="button" disabled={!!busy} onClick={() => void load()} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold"><RefreshCw className="h-4 w-4" aria-hidden="true" />Refresh</button>
+    </Step>
+  </div>;
+}

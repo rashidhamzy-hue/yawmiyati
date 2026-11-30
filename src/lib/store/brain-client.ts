@@ -25,6 +25,17 @@ export type PublicationStatus = {
   hidden: Record<string, number>;
   sample: { listing_id: string; slug: string; title: string; price_minor: number; image: string | null; hidden_reason: string | null }[];
 };
+export type AiBudget = { month: string; limit_microusd: number; spent_microusd: number; brain_microusd: number; assistant_microusd: number; reserved_microusd: number; today_microusd: number; remaining_microusd: number; reached: boolean };
+export type AiHealth = { checked_at: string; trigger: "deploy" | "schedule" | "owner"; ok: boolean; results: { name: string; ok: boolean; detail: string; cost_microusd: number; ms: number }[] };
+export type OwnerBuild = { id: string; stage: string; status: BrainRun["status"]; progress: BrainRun["progress"] & { waiting?: { for: string; products: number; since: string }; prefiltered?: number; taager_catalog_products?: number };
+  error: string | null; created_at: string; updated_at: string; finished_at: string | null; budget_stop: "day" | "month" | null; build: { target?: number; product_ids?: number[] } | null; waiting: number };
+/** What owner_home returns for one store. */
+export type OwnerHome = {
+  store: MarketCode; visible: boolean; checkout: boolean;
+  sync: { last_sync_at: string | null; max_age_hours: number; hours_left: number | null; products: number };
+  on_store: { products: number; visible: number };
+  builds: OwnerBuild[]; budget: AiBudget; store_today_microusd: number; store_daily_cap_microusd: number | null; health: AiHealth | null;
+};
 /** Plain-English reasons for the owner: why an approved product was not published, or why a published one is hidden. */
 /** A price change (or a pause) the brain proposes after a Taager sync or new shop prices. Money in minor units; per_usd for dollar display. */
 export type RepriceProposal = { id: string; listing_id: string; title: string | null; slug: string | null; action: "change" | "pause"; old_price_minor: number; new_price_minor: number | null;
@@ -103,6 +114,14 @@ export function brainClient(origin: string, publicKey: string, token: string, re
     setAutopilot: (m: MarketCode, on: boolean) => { assertMarket(m); return rpc<boolean>("brain_set_autopilot", { p_store: m, p_on: on }); },
     autopilotLog: (m: MarketCode, days = 7) => { assertMarket(m); return rpc<{ day: string; kind: string; ref: string; title: string; detail: Record<string, unknown>; at: string }[]>("brain_autopilot_log_list", { p_store: m, p_days: days }); },
     runDailyNow: (m: MarketCode) => { assertMarket(m); return daily<{ day: string; proposals: number; steps: Record<string, string>; headline: string }>(m); },
+    /** The owner page's three steps in one call (sync age, what waits, builds, AI budget, AI health). */
+    home: (m: MarketCode) => { assertMarket(m); return rpc<OwnerHome>("owner_home", { p_store: m }); },
+    /** Approving a product publishes it: one decision. Items the publish checks leave out come back with their reason. */
+    approvePublish: (m: MarketCode, run: string, items: { product_id: number; variation_id: number }[] | null) => { assertMarket(m); return rpc<PublishResult & { approved: number }>("brain_approve_publish", { p_store: m, p_run: run, p_items: items }); },
+    /** One hard monthly AI budget for all five stores together, in US dollars. */
+    setMonthlyBudget: (usdAmount: number) => { if (!Number.isFinite(usdAmount) || usdAmount < 0 || usdAmount > 1000) throw Error("The monthly AI budget must be between $0 and $1,000"); return rpc<AiBudget>("brain_set_monthly_budget", { p_usd: Math.round(usdAmount * 100) / 100 }); },
+    /** Live smoke test: one cheap real AI call per kind of answer (a few cents at most). */
+    smoke: (m: MarketCode) => daily<{ ok: boolean; skipped?: string; error?: string; checks?: AiHealth["results"]; cost_microusd?: number }>(m, "smoke"),
     step: (m: MarketCode, run: string) => action<{ run: BrainRun; spent_today_microusd: number }>(m, "step", { run_id: run }),
     resume: (m: MarketCode, run: string) => action<{ run: BrainRun | null }>(m, "resume", { run_id: run }),
     cancel: (m: MarketCode, run: string) => action<{ run: BrainRun | null }>(m, "cancel", { run_id: run }),

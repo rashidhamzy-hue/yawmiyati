@@ -30,7 +30,7 @@ const fullRead = (p: ParsedTaagerSync) => p.complete !== false;
 type Props = { market: MarketCode; origin: string; publicKey: string; token: string };
 
 /** Owner imports Taager sync results: a downloaded file, or live from the Taager tab. Stored privately for the brain. */
-export function TaagerImport({ market, origin, publicKey, token }: Props) {
+export function TaagerImport({ market, origin, publicKey, token, simple = false }: Props & { /** Step 1 of the owner page: only the upload and the Live link. */ simple?: boolean }) {
   const client = useMemo(() => {
     try {
       return taagerImportClient(origin, publicKey, token);
@@ -213,8 +213,8 @@ export function TaagerImport({ market, origin, publicKey, token }: Props) {
   const last = summary?.last_sync;
   const mine = blocks.find((b) => b.market === market);
   return (
-    <section id="taager-import" aria-label="Taager catalogue import" className="scroll-mt-32 space-y-4 rounded-3xl border bg-card p-5 shadow-soft sm:p-6">
-      <div>
+    <section id={simple ? undefined : "taager-import"} aria-label="Taager catalogue import" className={simple ? "space-y-3" : "scroll-mt-32 space-y-4 rounded-3xl border bg-card p-5 shadow-soft sm:p-6"}>
+      {!simple && <div>
         <h2 className="inline-flex items-center gap-2 text-lg font-extrabold">
           <PackageOpen className="h-5 w-5 text-primary" aria-hidden="true" />
           Taager catalogue
@@ -222,8 +222,8 @@ export function TaagerImport({ market, origin, publicKey, token }: Props) {
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
           Upload the file the Taager sync button downloaded, or turn on Live link and let the Taager tab send it here. It is read in this browser and stored privately for the brain. Shoppers never see it.
         </p>
-      </div>
-      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      </div>}
+      {!simple && <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         {(
           [
             ["Products stored", summary?.skus],
@@ -237,8 +237,8 @@ export function TaagerImport({ market, origin, publicKey, token }: Props) {
             <dd className="mt-1 font-bold">{value ?? "—"}</dd>
           </div>
         ))}
-      </dl>
-      {last && (
+      </dl>}
+      {last && !simple && (
         <p className="text-xs text-muted-foreground">
           Last import {new Date(last.completed_at).toLocaleString("en-GB")} · {last.rows} products · {last.is_full ? "full read" : "partial read"}
           {summary?.missing_from_last_full_sync ? ` · ${summary.missing_from_last_full_sync} stored products were not in the last full read (possibly removed by Taager)` : ""}
