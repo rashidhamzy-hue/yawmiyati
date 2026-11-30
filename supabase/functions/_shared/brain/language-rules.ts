@@ -157,6 +157,16 @@ export type LanguageFinding = { kind: "banned" | "dialect" | "spelling"; why: st
  * from an approved offer's real end date. `feminineKaf` adds the «كِ» check (off for product titles and specs, where
  * foreign words ending in ك are common and nobody is addressed).
  */
+/**
+ * The one word to write instead of a household dialect word. Without it the page writer was sent the whole category's
+ * list ("الغرفة / الخزائن / … / جهاز التحكم / الأريكة") for «ريموت», could not tell which one was meant, and its one
+ * paid rewrite failed the same way (model trial, 30 Nov 2026, both models).
+ */
+const EXACT_WORD: Record<string, string> = {
+  "أوضة": "الغرفة", "دواليب": "الخزائن", "كبتات": "الخزائن", "كناتير": "الخزائن", "جرارات": "الأدراج", "شنط": "حقائب", "شنطة": "حقيبة", "جنط": "حقائب", "جنطة": "حقيبة",
+  "زرار": "الزر", "تليفون": "الهاتف", "مويه": "الماء", "موية": "الماء", "ميّه": "الماء", "حوش": "الفناء", "بوكس": "العلبة", "ريموت": "جهاز التحكم", "كنب": "الأريكة",
+};
+
 export function languageFindings(text: string, _market: RuleMarket, opts: { allowRealEndDate?: boolean; feminineKaf?: boolean } = {}): LanguageFinding[] {
   const out: LanguageFinding[] = [];
   for (const [re, why] of BANNED_WORDING) {
@@ -166,7 +176,7 @@ export function languageFindings(text: string, _market: RuleMarket, opts: { allo
   }
   for (const d of BANNED_DIALECT) {
     const hit = text.match(d.re);
-    if (hit) out.push({ kind: "dialect", why: d.name, hit: hit[0], say: d.say });
+    if (hit) out.push({ kind: "dialect", why: d.name, hit: hit[0], say: EXACT_WORD[hit[0].trim().replace(/^ال/, "")] ?? d.say });
   }
   for (const d of SPELLING) {
     const hit = text.match(d.re);
@@ -187,6 +197,7 @@ export const ARABIC_VOICE = [
   "No dialect and no slang at all, from any country. Never write, for example: بس، عشان، اللي، شو، شنو، وش، إيش، وين، ليش، شلون، إزاي، الحين، هسه، دلوقتي، كده، مش، مو، مب، تقدرين، أبغى، عايزة، كتير، وايد، كمان، لسه، حلو، شنطة، دولاب، or «بعد» meaning \"also\". Write: فقط، لكي، الذي/التي، ما، أين، لماذا، كيف، الآن، هكذا، ليس، يمكنكِ، أريد، كثيرًا، أيضًا، جميل، حقيبة، خزانة.",
   "Spelling standard: hamza where it belongs (إلى، أو، أي، أكثر) and never on a wasl word (اختاري، استلام، استخدام، اسم); ة and ى in their places (هدية، في، على، إلى); tanween written before the alif (شكرًا، أيضًا، مجانًا، جدًّا); Arabic punctuation (، ؛ ؟) with no space before a mark and one after it; Western digits 0-9; no tatweel, no emoji, no exclamation marks in a row.",
   "Numbers agree with their noun: قطعة واحدة، قطعتان، 3 قطع، 11 قطعةً، 100 قطعة.",
+  "Household words in their standard form only: جهاز التحكم (never ريموت), خزانة (never دولاب), حقيبة (never شنطة), الهاتف (never تليفون), الأريكة (never كنب), العلبة (never بوكس), الزر (never زرار), الغرفة (never أوضة). Keep one name for the product from the title to the last answer.",
 ].join(" ");
 
 /** Kept for callers that list "dialect markers": every banned dialect entry now applies to every market. */

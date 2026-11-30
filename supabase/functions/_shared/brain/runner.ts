@@ -206,10 +206,12 @@ async function stagePrefilter(d: Deps, run: Run, m: MarketFacts, settings: Setti
     if (page.length < 1000) break;
   }
   const before = new Map(all.map((r) => [`${r.product_id}:${r.variation_id}`, r.stage]));
-  const rows = prefilterRank(all, settings.shortlist_size);
-  // A build for chosen products only (the day's approved additions): everything else stays out of this run.
+  // A build for chosen products only (the day's approved additions): everything else leaves BEFORE the shortlist is cut.
+  // Until session 6 the cut came first, so the chosen products (rarely the catalogue's top-ranked) were cut with the
+  // rest and the build ended with nothing: the owner's approved additions of 30 Nov never reached research.
   const only = buildProducts(run.summary);
-  if (only) for (const r of rows) if (r.stage === "shortlisted" && !only.has(r.product_id)) { r.stage = "excluded"; r.reasons.push("not_in_this_batch"); }
+  if (only) for (const r of all) if (r.stage === "shortlisted" && !only.has(r.product_id)) { r.stage = "excluded"; r.reasons.push("not_in_this_batch"); }
+  const rows = prefilterRank(all, settings.shortlist_size);
   // Whole rows: an upsert is an INSERT … ON CONFLICT, so the required columns must be present even for an update.
   const changed = rows.filter((r) => before.get(`${r.product_id}:${r.variation_id}`) !== r.stage);
   for (let i = 0; i < changed.length; i += 500) {
