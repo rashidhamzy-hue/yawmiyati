@@ -3,7 +3,8 @@
  *
  * In a visitor's browser the call goes to our own Worker (`/api/public/<name>`, see public-edge.server.ts), which keeps
  * the last good answer for up to 30 minutes if the database fails. One failed or slow attempt is retried once, quietly,
- * before the page is told anything went wrong. Everywhere else (the server, a test that passes its own `request`) the
+ * before the page is told anything went wrong; if the Worker still has no answer, the database is asked directly once.
+ * Everywhere else (the server, a test that passes its own `request`) the
  * database is asked directly, as before.
  */
 export type PublicName="catalog"|"product"|"detail"|"offers"|"daily"|"facts";
@@ -24,8 +25,11 @@ export async function publicRead(request:typeof fetch,origin:string|URL,key:stri
  if(typeof body["p_offset"]==="number"&&body["p_offset"]>0)q.set("offset",String(body["p_offset"]));
  const url="/api/public/"+name+"?"+q.toString();
  const once=()=>request(url,{method:"GET",headers:{accept:"application/json"},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(timeoutMs)});
- let first:Response|null=null;
- try{first=await once();if(first.ok||first.status===400)return first;}catch{first=null;}
+ const direct=()=>request(new URL("/rest/v1/rpc/"+FN[name],origin),{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(timeoutMs)});
+ try{const first=await once();if(first.ok||first.status===400)return first;}catch{/* retried below */}
  await sleep(RETRY_AFTER_MS);
- return once();
+ try{const second=await once();if(second.ok||second.status===400)return second;}catch{/* last resort below */}
+ // Last resort: the database itself, as before session 7. If the Worker's own route is what is broken (it was, for an
+ // hour, on its first deploy), the store still shows its products.
+ return direct();
 }
