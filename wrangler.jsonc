@@ -8,7 +8,6 @@
   // Keep the staging address working: listing routes makes Wrangler turn workers.dev off unless it is said here
   // (30 Nov 2026: staging served Cloudflare's "nothing here" page for about 20 minutes).
   "workers_dev": true,
-  "preview_urls": false,
   "routes": [
     { "pattern": "yawmiyati.shop", "custom_domain": true },
     { "pattern": "www.yawmiyati.shop", "custom_domain": true }
