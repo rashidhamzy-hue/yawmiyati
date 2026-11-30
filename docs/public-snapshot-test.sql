@@ -78,6 +78,10 @@ begin
  if public.public_snapshot_ok('sa') then raise exception 'served when too old'; end if;
  perform public.public_snapshot_refresh_due();
  if not public.public_snapshot_ok('sa') then raise exception 'an old snapshot was not rebuilt'; end if;
+ -- A snapshot whose limit falls before the scheduler's next tick could act is rebuilt now, not after it has lapsed.
+ update public.public_snapshot set valid_until=now()+interval '60 seconds' where store_code='sa';
+ perform public.public_snapshot_refresh_due();
+ if (select valid_until from public.public_snapshot where store_code='sa')<now()+interval '5 minutes' then raise exception 'a snapshot about to lapse was not rebuilt'; end if;
  -- The limit is the earliest of: the end of the store's day, an approved offer's start or end, the sync turning too old, 10 minutes.
  update public.store_offers set starts_at=now()-interval '1 hour', ends_at=now()+interval '3 minutes' where store_code='sa' and listing_id=la and kind='quantity';
  perform public.public_snapshot_refresh_due();
