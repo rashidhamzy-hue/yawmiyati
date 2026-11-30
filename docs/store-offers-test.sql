@@ -7,7 +7,7 @@ begin;
 do $$
 declare u uuid; r uuid; res jsonb; pub jsonb; pg jsonb; lst jsonb; inp jsonb;
   la uuid; lb uuid; lc uuid; sa text; oq uuid; ob uuid; obad uuid; ofd uuid; ok boolean;
-  fin_a jsonb := '{"price":140,"originalPrice":77,"profit":63}';
+  fin_a jsonb := '{"price":125,"originalPrice":77,"profit":48}'; -- Taager's minimum 125: "2 for 259" and the 229 set stay at or above the minimums
   fin_b jsonb := '{"price":90,"originalPrice":50,"profit":40}';
   fin_c jsonb := '{"price":120,"originalPrice":100,"profit":20}';
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
@@ -38,7 +38,8 @@ begin
  pg:=public.public_product_page('sa',sa);
  if pg is null or pg->>'stock_signal'<>'low' then raise exception 'low stock %',pg; end if;
  if pg->'quantity_offers'<>'[]'::jsonb then raise exception 'unapproved quantity offer is public %',pg->'quantity_offers'; end if;
- if (select rank from public.public_catalog('sa') where listing_id=la)<>1 or (select rank from public.public_catalog('sa') where listing_id=lc)<>3 then raise exception 'rank'; end if;
+ -- Relative ranks, so real products already on the store (staging) do not break the check.
+ if not ((select rank from public.public_catalog('sa') where listing_id=la) < (select rank from public.public_catalog('sa') where listing_id=lb) and (select rank from public.public_catalog('sa') where listing_id=lb) < (select rank from public.public_catalog('sa') where listing_id=lc)) then raise exception 'rank'; end if;
  if (select offer from public.public_catalog('sa') where listing_id=la) then raise exception 'offer flag before approval'; end if;
 
  -- 2. Owner inputs carry costs (owner only); proposals are saved as "proposed" and stay private.

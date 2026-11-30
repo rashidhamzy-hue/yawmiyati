@@ -196,3 +196,21 @@ describe("research less, but better (survival 1 in 3 -> 1 in 2)",()=>{
   expect(n).toBe(9);expect((run.cursor as Record<string,unknown>).decide_next).toBeUndefined();
  });
 });
+
+import {languageFindings} from "../../supabase/functions/_shared/brain/language-rules.ts";
+describe("found when the stuck Saudi build finally ran on the server (30 Nov)",()=>{
+ it("a build for the owner's chosen products researches exactly those, even when they are not the catalogue's top-ranked",async()=>{
+  const w=world({products:40});
+  // The weakest candidates by rank: before the fix they were cut with the shortlist and the build ended empty.
+  w.t.brain_runs[0].summary={build:{target:2,product_ids:[1038,1039]}};
+  const run=await w.advance();
+  expect(run.status).toBe("awaiting_review");
+  const asked=[...w.ai.batches.values()].flatMap(b=>b.requests.map(r=>parseBatchId(r.custom_id))).filter(x=>x?.kind==="r").map(x=>x!.product_id).sort();
+  expect(asked).toEqual([1038,1039]);
+  expect(w.t.brain_product_analysis.filter(r=>r.stage==="selected").map(r=>r.product_id).sort()).toEqual([1038,1039]);
+ });
+ it("the checker names the one word to write instead of a household dialect word",()=>{
+  const f=languageFindings("سيارة أطفال مع ريموت للأهل","sa").find(x=>x.hit.includes("ريموت"));
+  expect(f?.say).toBe("جهاز التحكم");
+ });
+});

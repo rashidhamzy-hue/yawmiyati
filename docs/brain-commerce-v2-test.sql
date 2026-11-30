@@ -64,7 +64,7 @@ begin
  res:=public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','quantity','listing_id',la,'quantity',2,'price_minor',21900)));
  select id into oq from public.store_offers where store_code='sa' and kind='quantity';
  select * into st from public.store_offer_state('sa') o where o.id=oq;
- if st.profit_full_minor<>5525 or st.profit_taager_minor<>7825 or st.profit_minor<>5525 or st.problem<>'earns_less_than_one_single' then raise exception 'dual figures %',to_jsonb(st); end if;
+ if st.profit_full_minor<>5525 or st.profit_taager_minor<>7825 or st.profit_minor<>5525 or st.problem<>'under_supplier_minimum' then raise exception 'dual figures %',to_jsonb(st); end if; -- 219 < 2 x 140 until Taager's own price for 2 pieces (174) is proven
  begin perform public.brain_offer_decide('sa',oq,'approved'); raise exception 'approved an offer that only earns at Taager''s price';
  exception when sqlstate '22023' then null; end;
  perform public.brain_set_discounts_proven('sa',true);
@@ -84,6 +84,9 @@ begin
 
  -- 4. Sale offer 129 until 5 days from now (supplier sale ends in 10): shown with its end date, no crossed-out price yet.
  perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','sale','listing_id',la,'price_minor',12900,'ends_at',now()+interval '5 days')));
+ -- 129 is under the regular minimum (140): not allowed until Taager's sale price is proven to apply to our orders.
+ if (select o.problem from public.store_offer_state('sa') o where o.kind='sale' and o.listing_id=la) is distinct from 'under_supplier_minimum' then raise exception 'a sale under the regular minimum must wait for the switch'; end if;
+ perform public.brain_set_discounts_proven('sa',true);
  select id into os from public.store_offers where store_code='sa' and kind='sale';
  select * into st from public.store_offer_state('sa') o where o.id=os;
  -- full: 12900-7700 = 5200 (below Taager's minimum: no VAT). Taager sale: 12900-6700=6200, VAT 15% of 1900 = 285 -> 5915.
@@ -104,6 +107,7 @@ begin
  update public.taager_catalog set detail=jsonb_set(detail,'{variant,financials,discounts,0,expiresAt}',to_jsonb('2026-11-02T00:00:00'::text)) where market='sa' and sku='FIXA';
  select * into st from public.store_offer_state('sa') o where o.id=os;
  if st.problem<>'supplier_sale_over' then raise exception 'ended sale %',st.problem; end if;
+ perform public.brain_set_discounts_proven('sa',false);
  begin perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','sale','listing_id',lb,'price_minor',8900))); raise exception 'sale without an end date saved';
  exception when sqlstate '22023' then null; end;
 
@@ -155,13 +159,14 @@ begin
  if st.problem<>'price_changed' then raise exception 'approval must not survive a price change %',st.problem; end if;
 
  -- 7. Themed set of three with its theme and tagline; add-on figure reported beside the full-cost figure.
- perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','bundle','slug','routine-kitchen-prep-3','title','تجهيز المطبخ بسهولة','price_minor',29900,
+ perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','bundle','slug','routine-kitchen-prep-3','title','تجهيز المطبخ بسهولة','price_minor',33900,
    'meta',jsonb_build_object('theme','kitchen-prep','tagline','تحضير أسرع وترتيب أسهل'),
    'items',jsonb_build_array(jsonb_build_object('listing_id',la,'quantity',1),jsonb_build_object('listing_id',lb,'quantity',1),jsonb_build_object('listing_id',ld,'quantity',1)))));
  select id into ob from public.store_offers where store_code='sa' and slug='routine-kitchen-prep-3';
  select * into st from public.store_offer_state('sa') o where o.id=ob;
- -- full: 29900-(7700+5000+10000)=7200, VAT 1080 -> 6120; add-on price on A (7500): 7400, VAT 1110 -> 6290; two parcels: 6120-2800.
- if st.profit_full_minor<>6120 or st.profit_taager_minor<>6290 or st.profit_if_split_minor<>3320 or st.problem is not null then raise exception 'themed set %',to_jsonb(st); end if;
+ -- 339 is at or above the pieces' minimums (140+90+105 = 335) and under their prices (357).
+ -- full: 33900-(7700+5000+10000)=11200, VAT 1680 -> 9520; add-on price on A (7500): 11400, VAT 1710 -> 9690; two parcels: 9520-2800.
+ if st.profit_full_minor<>9520 or st.profit_taager_minor<>9690 or st.profit_if_split_minor<>6720 or st.problem is not null then raise exception 'themed set %',to_jsonb(st); end if;
  perform public.brain_offer_decide('sa',ob,'approved');
  if public.public_store_offers('sa')->'bundles'->0->>'tagline'<>'تحضير أسرع وترتيب أسهل' then raise exception 'tagline %',public.public_store_offers('sa')->'bundles'; end if;
 
