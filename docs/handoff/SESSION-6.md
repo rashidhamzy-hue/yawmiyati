@@ -2,8 +2,8 @@
 
 PRs #238–#244. Session-6 migrations `20261203090000` … `20261203140000` are on staging `skhtunkknshvolturqlm`, each applied
 with the `Staging SQL` workflow after its rollback-only test passed on the local PostgreSQL harness. **Money spent by
-Claude: $0.23 of the $2 test budget** (model trial $0.196, live smoke test $0.030; every call is in `brain_cost_ledger`,
-steps `other` and `smoke`). Taager was not contacted. Claude switched no flag and published nothing.
+Claude: about $0.29 of the $2 test budget** (model trial $0.196; live smoke test three times, about $0.03 each; every
+call is in `brain_cost_ledger`, steps `other` and `smoke`). Taager was not contacted. Claude switched no flag and published nothing.
 
 Status words: VERIFIED LIVE (seen working on deployed staging), DATABASE-TESTED (rollback-only test passed locally and
 the migration is applied to staging), CI-PASSED (unit tests and build), BROWSER-CHECKED (real browser, local build,
@@ -68,7 +68,7 @@ data on the pages read closely). Full figures, sources and the trial: `docs/AI-C
 ## State of staging (end of session)
 - Checkout, fulfilment, autopilot, assistant AI, WhatsApp sending and "Taager discounts proven": off in all five
   markets. Saudi "Store visible to visitors" is ON (the owner's switch; untouched). Monthly AI budget $30; spent in
-  November $2.74.
+  November about $2.80.
 - Scheduler jobs: build runner every minute (does nothing while no build runs), smoke test Monday and Thursday
   02:50 UTC, daily loop 03:20 UTC.
 - **Saudi, the 5 pages approved this morning are still not on the store.** Publishing them for the owner from the
