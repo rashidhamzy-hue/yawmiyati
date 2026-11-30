@@ -1,0 +1,499 @@
+{
+    "brain_runs": {
+        "pk": [
+            "id"
+        ],
+        "columns": [
+            "id",
+            "store_code",
+            "stage",
+            "status",
+            "cursor",
+            "progress",
+            "summary",
+            "error",
+            "locked_until",
+            "started_by",
+            "created_at",
+            "updated_at",
+            "finished_at",
+            "kicks_since_save"
+        ],
+        "not_null": [
+            "id",
+            "store_code",
+            "stage",
+            "status",
+            "cursor",
+            "progress",
+            "summary",
+            "created_at",
+            "updated_at",
+            "kicks_since_save"
+        ],
+        "required": [
+            "store_code"
+        ]
+    },
+    "brain_budget": {
+        "pk": [
+            "id"
+        ],
+        "columns": [
+            "id",
+            "monthly_limit_microusd",
+            "updated_by",
+            "updated_at"
+        ],
+        "not_null": [
+            "id",
+            "monthly_limit_microusd",
+            "updated_at"
+        ],
+        "required": [
+        ]
+    },
+    "brain_health": {
+        "pk": [
+            "id"
+        ],
+        "columns": [
+            "id",
+            "checked_at",
+            "trigger",
+            "ok",
+            "results",
+            "cost_microusd"
+        ],
+        "not_null": [
+            "id",
+            "checked_at",
+            "trigger",
+            "ok",
+            "results",
+            "cost_microusd"
+        ],
+        "required": [
+            "trigger",
+            "ok"
+        ]
+    },
+    "brain_settings": {
+        "pk": [
+            "store_code"
+        ],
+        "columns": [
+            "store_code",
+            "autopilot_enabled",
+            "daily_budget_microusd",
+            "research_model",
+            "content_model",
+            "shortlist_size",
+            "selection_size",
+            "max_searches_per_product",
+            "delivery_rate_bps",
+            "field_mapping",
+            "updated_at",
+            "stock_max_age_hours",
+            "daily_loop_enabled",
+            "autopilot_since",
+            "autopilot_by",
+            "use_batches"
+        ],
+        "not_null": [
+            "store_code",
+            "autopilot_enabled",
+            "daily_budget_microusd",
+            "research_model",
+            "content_model",
+            "shortlist_size",
+            "selection_size",
+            "max_searches_per_product",
+            "field_mapping",
+            "updated_at",
+            "stock_max_age_hours",
+            "daily_loop_enabled",
+            "use_batches"
+        ],
+        "required": [
+            "store_code"
+        ]
+    },
+    "taager_catalog": {
+        "pk": [
+            "market",
+            "sku"
+        ],
+        "columns": [
+            "market",
+            "sku",
+            "product_id",
+            "variant_id",
+            "item_type",
+            "name",
+            "listing",
+            "detail",
+            "alternatives",
+            "batch_id",
+            "first_seen_at",
+            "synced_at",
+            "detail_synced_at",
+            "financials",
+            "previous_financials",
+            "price_changed_at",
+            "seen_in_full_batch"
+        ],
+        "not_null": [
+            "market",
+            "sku",
+            "product_id",
+            "listing",
+            "first_seen_at",
+            "synced_at"
+        ],
+        "required": [
+            "market",
+            "sku",
+            "product_id",
+            "listing"
+        ]
+    },
+    "supplier_offers": {
+        "pk": [
+            "store_code",
+            "provider",
+            "product_id",
+            "variation_id"
+        ],
+        "columns": [
+            "store_code",
+            "provider",
+            "product_id",
+            "variation_id",
+            "parent_id",
+            "product_type",
+            "status",
+            "sku",
+            "title",
+            "currency",
+            "price_minor",
+            "regular_price_minor",
+            "sale_price_minor",
+            "stock_status",
+            "stock_quantity",
+            "categories",
+            "attributes",
+            "images",
+            "videos",
+            "meta",
+            "description",
+            "short_description",
+            "raw",
+            "revision",
+            "first_seen_at",
+            "last_seen_at",
+            "last_run_id"
+        ],
+        "not_null": [
+            "store_code",
+            "provider",
+            "product_id",
+            "variation_id",
+            "product_type",
+            "title",
+            "currency",
+            "categories",
+            "attributes",
+            "images",
+            "videos",
+            "meta",
+            "raw",
+            "revision",
+            "first_seen_at",
+            "last_seen_at"
+        ],
+        "required": [
+            "store_code",
+            "product_id",
+            "product_type",
+            "title",
+            "currency",
+            "raw",
+            "revision"
+        ]
+    },
+    "brain_cost_ledger": {
+        "pk": [
+            "id"
+        ],
+        "columns": [
+            "id",
+            "run_id",
+            "store_code",
+            "step",
+            "item_ref",
+            "model",
+            "input_tokens",
+            "output_tokens",
+            "cache_read_tokens",
+            "cache_write_tokens",
+            "web_searches",
+            "cost_microusd",
+            "created_at",
+            "batch"
+        ],
+        "not_null": [
+            "id",
+            "store_code",
+            "step",
+            "model",
+            "input_tokens",
+            "output_tokens",
+            "cache_read_tokens",
+            "cache_write_tokens",
+            "web_searches",
+            "cost_microusd",
+            "created_at",
+            "batch"
+        ],
+        "required": [
+            "store_code",
+            "step",
+            "model",
+            "cost_microusd"
+        ]
+    },
+    "store_commerce_facts": {
+        "pk": [
+            "store_code"
+        ],
+        "columns": [
+            "store_code",
+            "delivery_fee_minor",
+            "vat_added_profit_bps",
+            "per_usd",
+            "taager_discounts_proven",
+            "free_delivery_keep_minor",
+            "margin_floor_minor",
+            "margin_min_bps",
+            "margin_max_bps",
+            "undelivered_cost_minor",
+            "base_delivery_fee_minor",
+            "base_vat_added_profit_bps",
+            "base_undelivered_cost_minor",
+            "refusal_charge_minor",
+            "base_refusal_charge_minor",
+            "time_zone"
+        ],
+        "not_null": [
+            "store_code",
+            "delivery_fee_minor",
+            "vat_added_profit_bps",
+            "per_usd",
+            "taager_discounts_proven",
+            "free_delivery_keep_minor",
+            "margin_floor_minor",
+            "margin_min_bps",
+            "margin_max_bps",
+            "undelivered_cost_minor",
+            "base_delivery_fee_minor",
+            "base_vat_added_profit_bps",
+            "base_undelivered_cost_minor",
+            "refusal_charge_minor",
+            "base_refusal_charge_minor",
+            "time_zone"
+        ],
+        "required": [
+            "store_code",
+            "delivery_fee_minor",
+            "per_usd",
+            "margin_floor_minor",
+            "base_delivery_fee_minor",
+            "base_vat_added_profit_bps",
+            "base_undelivered_cost_minor"
+        ]
+    },
+    "taager_stock_history": {
+        "pk": [
+            "market",
+            "sku",
+            "observed_at"
+        ],
+        "columns": [
+            "market",
+            "sku",
+            "observed_at",
+            "stock_bucket",
+            "stock_low"
+        ],
+        "not_null": [
+            "market",
+            "sku",
+            "observed_at",
+            "stock_bucket",
+            "stock_low"
+        ],
+        "required": [
+            "market",
+            "sku",
+            "stock_bucket",
+            "stock_low"
+        ]
+    },
+    "market_price_evidence": {
+        "pk": [
+            "store_code",
+            "sku",
+            "url"
+        ],
+        "columns": [
+            "store_code",
+            "sku",
+            "url",
+            "retailer",
+            "title",
+            "price_minor",
+            "delivery_minor",
+            "match",
+            "confidence",
+            "credible",
+            "cited",
+            "source",
+            "seen_at"
+        ],
+        "not_null": [
+            "store_code",
+            "sku",
+            "url",
+            "retailer",
+            "price_minor",
+            "match",
+            "confidence",
+            "credible",
+            "cited",
+            "source",
+            "seen_at"
+        ],
+        "required": [
+            "store_code",
+            "sku",
+            "url",
+            "retailer",
+            "price_minor",
+            "match",
+            "confidence"
+        ]
+    },
+    "market_research_cache": {
+        "pk": [
+            "store_code",
+            "sku"
+        ],
+        "columns": [
+            "store_code",
+            "sku",
+            "research",
+            "researched_at",
+            "cost_microusd",
+            "web_searches",
+            "basis",
+            "shops",
+            "shops_ignored",
+            "median_minor",
+            "cheapest_minor",
+            "cheapest_retailer"
+        ],
+        "not_null": [
+            "store_code",
+            "sku",
+            "research",
+            "researched_at",
+            "cost_microusd",
+            "web_searches",
+            "basis",
+            "shops",
+            "shops_ignored"
+        ],
+        "required": [
+            "store_code",
+            "sku",
+            "research"
+        ]
+    },
+    "brain_product_analysis": {
+        "pk": [
+            "run_id",
+            "product_id",
+            "variation_id"
+        ],
+        "columns": [
+            "run_id",
+            "store_code",
+            "product_id",
+            "variation_id",
+            "title",
+            "family_key",
+            "offer_kind",
+            "category",
+            "stage",
+            "prefilter_score",
+            "score",
+            "economics",
+            "research",
+            "decision",
+            "content",
+            "merchandising",
+            "reasons",
+            "flags",
+            "cost_microusd",
+            "owner_decision",
+            "decided_by",
+            "decided_at",
+            "updated_at"
+        ],
+        "not_null": [
+            "run_id",
+            "store_code",
+            "product_id",
+            "variation_id",
+            "title",
+            "offer_kind",
+            "stage",
+            "economics",
+            "reasons",
+            "flags",
+            "cost_microusd",
+            "updated_at"
+        ],
+        "required": [
+            "run_id",
+            "store_code",
+            "product_id",
+            "title",
+            "offer_kind",
+            "stage"
+        ]
+    },
+    "supplier_capability_reports": {
+        "pk": [
+            "run_id"
+        ],
+        "columns": [
+            "run_id",
+            "store_code",
+            "report",
+            "created_at"
+        ],
+        "not_null": [
+            "run_id",
+            "store_code",
+            "report",
+            "created_at"
+        ],
+        "required": [
+            "run_id",
+            "store_code",
+            "report"
+        ]
+    }
+}

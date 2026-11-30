@@ -1,0 +1,37 @@
+#!/usr/bin/env bash
+# A throw-away local PostgreSQL 16 with every repository migration applied, for rollback-only SQL tests before staging.
+#   scripts/local-db/run.sh up            start (or reuse) the database and apply all migrations
+#   scripts/local-db/run.sh test <name>   run docs/<name>-test.sql (must begin; … rollback;)
+#   scripts/local-db/run.sh psql          open a prompt
+#   scripts/local-db/run.sh down          stop and delete it
+# Needs the PostgreSQL 16 server binaries (Debian/Ubuntu: /usr/lib/postgresql/16/bin). Holds no real data.
+set -euo pipefail
+BIN="${PG_BIN:-/usr/lib/postgresql/16/bin}"; DATA="${YAW_PGDATA:-/tmp/yawmiyati-pg}"; PORT="${YAW_PGPORT:-54329}"
+ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+as_pg() { if [ "$(id -u)" = 0 ]; then su postgres -s /bin/bash -c "$*"; else bash -c "$*"; fi; }
+export PGOPTIONS="${PGOPTIONS:--c client_min_messages=warning}"
+q() { psql -h 127.0.0.1 -p "$PORT" -U postgres -d yawmiyati -v ON_ERROR_STOP=1 -q "$@"; }
+case "${1:-}" in
+  up)
+    if ! as_pg "$BIN/pg_ctl -D $DATA status" >/dev/null 2>&1; then
+      rm -rf "$DATA"; mkdir -p "$DATA"; [ "$(id -u)" = 0 ] && chown postgres "$DATA"
+      as_pg "$BIN/initdb -D $DATA -U postgres --auth=trust -E UTF8 --locale=C.UTF-8" >/dev/null
+      as_pg "$BIN/pg_ctl -D $DATA -o '-p $PORT -c listen_addresses=127.0.0.1 -c unix_socket_directories=/tmp' -l $DATA/log -w start" >/dev/null
+      psql -h 127.0.0.1 -p "$PORT" -U postgres -d postgres -qc "create database yawmiyati"
+    fi
+    q -f "$ROOT/scripts/local-db/stubs.sql"
+    for f in "$ROOT"/supabase/migrations/*.sql; do
+      v="$(basename "$f" | cut -d_ -f1)"
+      if [ "$(q -Atc "select count(*) from supabase_migrations.schema_migrations where version='$v'")" = 0 ]; then
+        # Extensions Supabase provides (scheduler, HTTP client, vault) are stand-ins here: see stubs.sql.
+        sed -E 's/create extension if not exists (pg_cron|pg_net|supabase_vault)[^;]*;//I' "$f" | q -1 -f - >/dev/null || { echo "FAILED: $(basename "$f")"; exit 1; }
+        q -c "insert into supabase_migrations.schema_migrations(version,name) values ('$v','$(basename "$f" .sql | cut -d_ -f2-)')"
+      fi
+    done
+    q -f "$ROOT/scripts/local-db/seed.sql"
+    echo "local database ready on port $PORT ($(q -Atc 'select count(*) from supabase_migrations.schema_migrations') migrations)";;
+  test) q -f "$ROOT/docs/$2-test.sql" && echo "PASSED: $2";;
+  psql) shift; q "$@";;
+  down) as_pg "$BIN/pg_ctl -D $DATA -m immediate stop" >/dev/null 2>&1 || true; rm -rf "$DATA"; echo "stopped";;
+  *) echo "usage: $0 up|test <name>|psql|down"; exit 2;;
+esac
