@@ -879,3 +879,43 @@ export async function step(d: Deps, runId: string): Promise<Run> {
   });
   return saved[0] ?? run;
 }
+
+/**
+ * Page-writing trial: the same real products of the store's latest reviewed build, written by one model exactly as a
+ * build would (same prompt, same checker, one rewrite when a rule is broken). Nothing is published or changed; the
+ * pages and their cost are stored for reading side by side. Stops before a call that would pass `capMicrousd`.
+ */
+export async function contentTrial(d: Deps, model: string, count: number, capMicrousd: number): Promise<{ source_run: string | null; cost_microusd: number; pages: Record<string, unknown>[] }> {
+  if (!d.anthropicKey) throw Error("missing_anthropic_key");
+  const m = (await loadMarket(d.db, d.market)).m;
+  const settings = (await d.db.select<Settings>("brain_settings", `select=*&store_code=eq.${d.market}`))[0];
+  const last = (await d.db.select<Run>("brain_runs", `select=*&store_code=eq.${d.market}&status=in.(done,awaiting_review)&order=created_at.desc&limit=5`))
+    .find((r) => Number((r.progress as { content_written?: number }).content_written ?? 0) > 0);
+  if (!last) return { source_run: null, cost_microusd: 0, pages: [] };
+  const rows = (await d.db.select<Analysis>("brain_product_analysis", `select=*&run_id=eq.${last.id}&stage=eq.selected&order=product_id.asc&limit=${Math.min(5, Math.max(1, count))}`));
+  const offers = await loadOffersByKeys(d.db, d.market, rows, runSource(last));
+  const pages: Record<string, unknown>[] = [];
+  let total = 0;
+  await pool(rows, 5, async (a) => {
+    const o = offers.get(key(a));
+    if (!o) return;
+    const { ctx, sourceText } = contentInputs(last, settings, m, a, o);
+    let cost = 0, calls = 0, out = 0;
+    const write = async (fix?: string[], fixNotes?: string[]) => {
+      if (total + estimateMax(model, 4200, 3500, 0) > capMicrousd) throw Error("trial_budget_reached");
+      const res = await callClaude({ apiKey: d.anthropicKey!, model, maxTokens: 8000, cacheSystem: "5m", fetchImpl: d.fetchImpl, timeoutMs: 120_000, ...contentPrompt(o, m, { ...ctx, fix, fixNotes }) });
+      await d.db.insert("brain_cost_ledger", { run_id: null, store_code: d.market, step: "other", item_ref: "trial:" + key(a), model, input_tokens: res.metered.input_tokens, output_tokens: res.metered.output_tokens,
+        cache_read_tokens: res.metered.cache_read_tokens, cache_write_tokens: res.metered.cache_write_tokens, web_searches: 0, cost_microusd: res.metered.cost_microusd });
+      cost += res.metered.cost_microusd; total += res.metered.cost_microusd; calls++; out += res.metered.output_tokens;
+      return parseContent(extractJson(res.text), { market: m.code, sourceText });
+    };
+    try {
+      let page = await write();
+      const first = page.issues;
+      if (page.issues.includes("needs_fix")) { const again = await write(page.issues.filter((i) => i !== "needs_fix"), page.language_notes); if (!again.issues.includes("needs_fix") || again.issues.length < page.issues.length) page = again; }
+      pages.push({ product_id: a.product_id, supplier_title: a.title, calls, output_tokens: out, cost_microusd: cost, first_draft_issues: first, page });
+    } catch (e) { pages.push({ product_id: a.product_id, supplier_title: a.title, calls, cost_microusd: cost, error: String(e).slice(0, 200) }); }
+  });
+  pages.sort((x, y) => Number(x.product_id) - Number(y.product_id));
+  return { source_run: last.id, cost_microusd: total, pages };
+}

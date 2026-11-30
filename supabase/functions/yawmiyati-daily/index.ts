@@ -11,13 +11,15 @@
 // Two more actions share this endpoint because they too run without a signed-in user:
 //   advance   one step of one running build (scheduler every minute, or right after a build is started). The build runs on
 //             the server; /admin only shows progress. A step that moved the build forward calls the next one at once.
+//   model_trial  writes the latest build's pages again with another model, stores them, publishes nothing.
 //   smoke     the live smoke test: one cheap real AI call per kind of answer (deploy workflow, scheduler, owner button).
 // It never publishes or switches a flag. It spends AI money only to refresh stale shop prices, inside the daily cap.
 // It approves by itself only when the owner switched autopilot on for the market (database function brain_autopilot_apply).
 import { createDb } from "../_shared/brain/db.ts";
 import { isMarket, type Market } from "../_shared/brain/markets.ts";
 import { runDaily } from "../_shared/learn/daily.ts";
-import { step, waitingForBatches } from "../_shared/brain/runner.ts";
+import { contentTrial, step, waitingForBatches } from "../_shared/brain/runner.ts";
+import { knownModel } from "../_shared/brain/anthropic.ts";
 import { runSmoke } from "../_shared/brain/smoke.ts";
 import { loadMarket } from "../_shared/brain/taager-facts.ts";
 import { FIXTURE_WOO_ORDERS } from "../_shared/learn/fixtures/woo-orders.ts";
@@ -82,6 +84,14 @@ Deno.serve(async (req) => {
         (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime?.waitUntil?.(next);
       }
       return json({ run: { id: run.id, stage: run.stage, status: run.status, progress: run.progress }, moved }, 200);
+    }
+    if (body.action === "model_trial") {
+      // Same real products, one model, nothing published: for reading two models' pages side by side (docs/AI-COSTS.md).
+      const model = String((body as { model?: string }).model ?? "");
+      if (!knownModel(model)) return json({ error: "unknown or unpriced model" }, 400);
+      const trial = await contentTrial({ db, market: store, woo: null, anthropicKey }, model, Number((body as { count?: number }).count ?? 5), 1_000_000);
+      await db.insert("brain_model_trials", { store_code: store, kind: "content", model, source_run: trial.source_run, pages: trial.pages, cost_microusd: trial.cost_microusd });
+      return json({ model, pages: trial.pages.length, cost_microusd: trial.cost_microusd }, 200);
     }
     if (body.action === "smoke") {
       const trigger = byCron ? (body.trigger === "deploy" ? "deploy" : "schedule") : "owner";
