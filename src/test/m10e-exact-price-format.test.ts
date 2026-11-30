@@ -1,6 +1,7 @@
 import {describe,it,expect} from "vitest";
 import {markets,type MarketCode} from "../lib/store/markets";
 import {formatListingPrice,type PublicListing} from "../lib/store/public-catalog";
+import {marketIdentity} from "../lib/store/market-identity";
 const codes=Object.keys(markets) as MarketCode[];
 function item(market:MarketCode,minor:string):PublicListing{
  return {listing_id:"l-1",slug:"verified-sample",title:"منتج معتمد",price_minor:minor,currency:markets[market].currency};
@@ -12,11 +13,10 @@ describe("M10E exact buyer-facing currency formatting",()=>{
   const precision=markets[market].minorDigits;
   const unit=10n**BigInt(precision);
   const remainder=(BigInt(minor)%unit).toString().padStart(precision,"0");
-  const digits=new Intl.NumberFormat(markets[market].numberLocale,{useGrouping:false,minimumIntegerDigits:precision,maximumFractionDigits:0}).format(Number(remainder));
-  const separator=new Intl.NumberFormat(markets[market].numberLocale).formatToParts(1.1).find(x=>x.type==="decimal")?.value;
-  expect(rendered).toContain(separator+digits);
-  const currency=new Intl.NumberFormat(markets[market].numberLocale,{style:"currency",currency:markets[market].currency,minimumFractionDigits:0,maximumFractionDigits:0}).formatToParts(0n).find(p=>p.type==="currency")?.value;
-  expect(rendered).toContain(currency);
+  // Western digits, "." and the market's abbreviation from the dictionary (money.ts), never the device's currency sign.
+  expect(rendered).toContain("."+remainder);
+  expect(rendered.endsWith("\u00a0"+marketIdentity[market].currencyLabel)).toBe(true);
+  expect(rendered.replace(/[^0-9]/g,"")).toBe(minor);
  });
  it("preserves three-decimal IQD and OMR even where Intl currency defaults to fewer decimals",()=>{
   // Western digits and "." in all five markets (docs/ARABIC-STYLE.md).

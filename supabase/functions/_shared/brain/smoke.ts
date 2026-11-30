@@ -2,6 +2,8 @@
 // page JSON, the picture check) plus a free look at the batch endpoint. It runs after every brain deploy, once a day
 // from the scheduler and from the "Test the AI now" button, so a model or API change that breaks parsing shows up as a
 // red line in /admin before the owner pays for a build that fails. Costs a few cents at most; logged as step "smoke".
+// Since session 7 it also times what a shopper's browser asks for (the catalogue of every visible store) and reads the
+// storefront's own health record, so a slow or failing store is a red line in /admin before a shopper meets it. Free.
 import { callClaude, extractJson, type Metered } from "./anthropic.ts";
 import { parsePictureVerdicts, picturePrompt } from "./bundles.ts";
 import { contentPrompt, contentSourceText, parseContent, parseResearch, researchPrompt } from "./prompts.ts";
@@ -9,7 +11,7 @@ import type { MarketFacts } from "./markets.ts";
 import type { OfferRow } from "./woo-normalize.ts";
 import type { Db } from "./db.ts";
 
-export type SmokeCheck = { name: "research" | "page" | "pictures" | "batches"; ok: boolean; detail: string; cost_microusd: number; ms: number };
+export type SmokeCheck = { name: "research" | "page" | "pictures" | "batches" | "storefront"; ok: boolean; detail: string; cost_microusd: number; ms: number };
 export type SmokeDeps = { db: Db; m: MarketFacts; anthropicKey: string; researchModel: string; contentModel: string; fetchImpl?: typeof fetch; now?: () => number };
 
 /** A harmless everyday product every market sells; never published. */
@@ -34,6 +36,26 @@ async function timed(name: SmokeCheck["name"], fn: () => Promise<{ detail: strin
 }
 /** Keep the cost of a call whose answer could not be parsed: it was still paid for. */
 const paid = <T>(metered: Metered, fn: () => T): T => { try { return fn(); } catch (e) { throw Object.assign(e instanceof Error ? e : Error(String(e)), { metered }); } };
+
+/** A shopper's catalogue read must answer well inside the visitors' 3 s limit. */
+export const STOREFRONT_SLOW_MS = 1500;
+type ReadHealth = { visible?: boolean; ok?: boolean; serving?: string; products?: number; build_ms?: number | null; last_error?: string | null; failed_24h?: number; last_good_served_24h?: number };
+export async function storefrontCheck(db: Pick<Db, "rpc">, now: () => number): Promise<{ detail: string }> {
+  const lines: string[] = [], problems: string[] = [];
+  for (const store of ["sa", "ae", "om", "eg", "iq"]) {
+    const h = await db.rpc<ReadHealth | null>("public_read_health", { p_store: store });
+    if (!h || h.visible !== true) continue;
+    const t = now();
+    const rows = await db.rpc<unknown[]>("public_catalog", { p_store: store, p_limit: 100, p_offset: 0 });
+    const ms = now() - t, n = Array.isArray(rows) ? rows.length : 0;
+    lines.push(`${store}: ${n} products in ${ms} ms (${h.serving ?? "?"})`);
+    if (!Array.isArray(rows)) problems.push(`${store}: the catalogue did not answer`);
+    else if (ms > STOREFRONT_SLOW_MS) problems.push(`${store}: the catalogue took ${ms} ms`);
+    if (h.ok === false) problems.push(`${store}: ${h.last_error ? "rebuild error: " + h.last_error : (h.failed_24h ?? 0) > 0 ? `${h.failed_24h} visitor reads failed in the last 24 hours` : "the prepared catalogue is old or slow to build"}`);
+  }
+  if (problems.length) throw Error(problems.join("; "));
+  return { detail: lines.length ? lines.join("; ") : "no store is visible to visitors" };
+}
 
 export async function runSmoke(d: SmokeDeps, pictureIds: string[]): Promise<{ ok: boolean; checks: SmokeCheck[]; cost_microusd: number }> {
   const log = (m: Metered) => d.db.insert("brain_cost_ledger", { run_id: null, store_code: d.m.code, step: "smoke", item_ref: null, model: m.model,
@@ -68,6 +90,7 @@ export async function runSmoke(d: SmokeDeps, pictureIds: string[]): Promise<{ ok
       if (!res.ok || !Array.isArray(body?.data)) throw Error("batch endpoint answered " + res.status);
       return { detail: "batch endpoint reachable" };
     }, log),
+    timed("storefront", () => storefrontCheck(d.db, d.now ?? Date.now), log),
   ]);
   return { ok: checks.every((c) => c.ok), checks, cost_microusd: checks.reduce((s, c) => s + c.cost_microusd, 0) };
 }

@@ -1,3 +1,4 @@
+import {CatalogUnavailable} from "./CatalogUnavailable";
 import {useEffect,useMemo,useState} from "react";
 import {ArrowLeft,Check,Minus,Plus,ShieldCheck,Tag,Trash2,Truck} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
@@ -7,6 +8,7 @@ import {catalogConfig,useStoreCatalog} from "@/lib/store/store-catalog";
 import {useStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
 import {MAX_LINE_QUANTITY,cartCount,clearCart,lineId,priceForQuantity,setLineQuantity,useShopCart,type CartLine,type QuantityOffer} from "@/lib/store/shop-cart";
 import {fetchCheckoutState,rememberPlacedOrder,submitCodOrder} from "@/lib/store/order-client";
+import {fetchOwnerTestMode,ownerAccessToken} from "@/lib/store/owner-session";
 import type {CodErrors,CodForm} from "@/lib/store/cod-checkout";
 import {chromeCopy} from "@/lib/store/chrome-copy";
 import {marketExperience} from "@/lib/store/market-experience";
@@ -65,44 +67,53 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const [destination,setDestination]=useState<string>("");
  const [formValid,setFormValid]=useState(false);
  // Order submission (G3): the button works only while the owner has it switched on for this market.
- const [checkoutOn,setCheckoutOn]=useState(false),[form,setForm]=useState<CodForm|null>(null);
+ // `null` = not known yet (nothing that depends on it is drawn until it is), so nobody sees a button that then disappears.
+ const [checkoutOn,setCheckoutOn]=useState<boolean|null>(null),[form,setForm]=useState<CodForm|null>(null);
+ // Owner test mode (session 7): a signed-in owner of this store can run the whole checkout while it is off. The page only
+ // shows the form; the server decides from the session token whether the order is accepted as a test order.
+ const [ownerTest,setOwnerTest]=useState(false);
  const [sending,setSending]=useState(false),[notice,setNotice]=useState<string|null>(null),[serverErrors,setServerErrors]=useState<CodErrors>({});
  // One id per order attempt: a double tap or a retry is the same order, and the same id names the analytics event.
  const [attempt,setAttempt]=useState<string>("");
  // When the server's total differs from the one on screen she is shown the new total and confirms THAT one.
  const [newTotal,setNewTotal]=useState<number|null>(null);
- useEffect(()=>{if(type!=="checkout")return;let live=true;void fetchCheckoutState(market).then(on=>{if(live)setCheckoutOn(on);});return()=>{live=false;};},[market,type]);
+ useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){setOwnerTest(owner);setCheckoutOn(on);}});return()=>{live=false;};},[market]);
+ const canOrder=checkoutOn===true||ownerTest,orderingOff=checkoutOn===false&&!ownerTest;
+ // Nobody reaches a dead button: with ordering off the order page sends her back to the cart, which says so calmly.
+ useEffect(()=>{if(type==="checkout"&&orderingOff)window.location.replace(path+"/cart");},[type,orderingOff,path]);
  useEffect(()=>{if(market==="eg")try{setDestination(window.sessionStorage.getItem(DEST_KEY)??"");}catch{/* no session storage */}},[market]);
  const chooseDestination=(v:string)=>{setDestination(v);try{window.sessionStorage.setItem(DEST_KEY,v);}catch{/* ignore */}};
  const rows=catalog.state==="ready"?catalog.rows:[];
  const priced=useMemo(()=>priceCart(cart.lines,rows,offers.bundles,lineOffers),[cart.lines,rows,offers.bundles,lineOffers]);
- // The order bar owns the thumb zone here too (same rule as product pages).
- useEffect(()=>{document.body.classList.add("yawmiyati-product-page");return()=>document.body.classList.remove("yawmiyati-product-page");},[]);
+ // One floating thing at a time: while the order bar is shown it replaces the tab bar; with ordering off the tab bar stays.
+ const hasOrderBar=canOrder&&cart.lines.length>0;
+ useEffect(()=>{if(!hasOrderBar)return;document.body.classList.add("yawmiyati-order-bar");return()=>document.body.classList.remove("yawmiyati-order-bar");},[hasOrderBar]);
  const fd=useMemo(()=>freeDeliveryState(priced.lines,offers,lineOffers,priced.blocked),[priced,offers,lineOffers]);
  // Funnel + order value with and without free delivery (the brain uses it to tune the threshold later). No personal data.
  const ready=catalog.state==="ready",subtotalText=priced.subtotal.toString(),usesOffer=priced.saving>0n,hasSet=cart.lines.some(l=>l.kind==="bundle");
  useEffect(()=>{if(ready&&cart.lines.length)track(type==="checkout"?"checkout_viewed":"cart_viewed",{market,lines:cart.lines.length,value_minor:subtotalText,
   free_delivery:fd.free,free_delivery_why:fd.why??"",free_delivery_offered:fd.offered,quantity_offer:usesOffer,set:hasSet});},[type,market,cart.lines.length,ready,subtotalText,fd.free,fd.why,fd.offered,usesOffer,hasSet]);
  if(catalog.state==="loading")return <section className="mx-auto max-w-3xl px-4 py-8" aria-busy="true"><div className="ym-skeleton h-8 w-32"/><div className="mt-6 space-y-3">{[0,1].map(i=><div key={i} className="ym-skeleton h-24"/>)}</div></section>;
- if(catalog.state==="error")return <section className="mx-auto max-w-3xl px-4 py-16 text-center"><p className="ym-body" role="alert">{copy.loadError}</p><button type="button" className="btn-outline mt-5" onClick={catalog.retry}>{copy.retry}</button></section>;
+ if(catalog.state==="error")return <section className="mx-auto max-w-3xl px-4 py-10"><CatalogUnavailable market={market} onRetry={catalog.retry}/></section>;
  const fee=deliveryFee(market,destination);
  // Free delivery comes only from owner-approved rules: a product with delivery in its price, or enough ELIGIBLE products.
  const free=fd.free;
  const total=free?priced.subtotal:fee===null?null:priced.subtotal+BigInt(fee);
  const inCartRows=priced.lines.flatMap(p=>p.row?[p.row]:[]);
  const addOns=cartAddOns(inCartRows,rows,3);
- const canSubmit=checkoutOn&&formValid&&!!form&&!priced.blocked&&total!==null&&!sending;
+ const canSubmit=canOrder&&formValid&&!!form&&!priced.blocked&&total!==null&&!sending;
  const confirmOrder=async()=>{
   if(!canSubmit||!form||total===null)return;
   const eventId=attempt||crypto.randomUUID();
   setAttempt(eventId);setSending(true);setNotice(null);setServerErrors({});
-  const answer=await submitCodOrder({market,event_id:eventId,lines:cart.lines,form,destination:market==="eg"?destination||null:null,expected_total_minor:newTotal??Number(total)});
+  const answer=await submitCodOrder({market,event_id:eventId,lines:cart.lines,form,destination:market==="eg"?destination||null:null,expected_total_minor:newTotal??Number(total),ownerToken:ownerTest?ownerAccessToken():null});
   setSending(false);
   if(answer.status==="ok"){
    // The shared event id: order_submitted here, and its Meta twin "Purchase" (Pixel + server) carry the same one.
-   track(COMMERCE_EVENTS.orderSubmitted,{market,event_id:answer.event_id,order_number:answer.order_number,value_minor:String(answer.total_minor),slugs:answer.slugs,quantity:answer.pieces,
+   // An owner test order is not a sale: no order_submitted, so no Purchase reaches PostHog, the Pixel or the server event.
+   if(!answer.test)track(COMMERCE_EVENTS.orderSubmitted,{market,event_id:answer.event_id,order_number:answer.order_number,value_minor:String(answer.total_minor),slugs:answer.slugs,quantity:answer.pieces,
     free_delivery:answer.delivery_minor===0,quantity_offer:usesOffer,set:hasSet,next:answer.next});
-   rememberPlacedOrder({market,order_number:answer.order_number,total_minor:answer.total_minor,delivery_minor:answer.delivery_minor,next:answer.next});
+   rememberPlacedOrder({market,order_number:answer.order_number,total_minor:answer.total_minor,delivery_minor:answer.delivery_minor,next:answer.next,...(answer.test?{test:true}:{})});
    clearCart(market);
    window.location.assign(path+"/order/"+answer.order_number);
    return;
@@ -134,7 +145,8 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.delivery}</dt><dd className={"font-semibold tabular-nums "+(free?"text-success":"")}>{free?copy.deliveryFree:fee===null?copy.deliveryByDestination:formatPrice(fee,market)}</dd></div>
    <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3"><dt className="font-semibold">{total===null?copy.totalBeforeDelivery:copy.totalAtDoor}</dt><dd className="ym-price text-xl" data-cart-total="">{formatPrice(total??priced.subtotal,market)}</dd></div>
   </dl>
-  <p className="flex items-start gap-2 text-xs leading-6 text-muted-foreground"><ShieldCheck className="mt-1 h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true"/>{service.paymentHeading} · {copy.reassureCall}</p>
+  {/* Said once per page: here on the cart; on the order page the form's own first line says it. */}
+  {type==="cart"&&<p className="flex items-start gap-2 text-xs leading-6 text-muted-foreground" data-cod-line=""><ShieldCheck className="mt-1 h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true"/>{service.paymentHeading} · {copy.reassureCall}</p>}
  </div>;
 
  if(!cart.lines.length)return <section className="mx-auto max-w-xl px-4 py-16 text-center" data-cart-empty="">
@@ -156,37 +168,46 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
      </div>:<span className="text-xs text-muted-foreground">{copy.itemsCount(p.line.quantity)}</span>}
      {(type==="cart"&&!p.available)&&<button type="button" className="btn-quiet" onClick={()=>setLineQuantity(market,id,0)}>{copy.remove}</button>}
     </div>
-    {type==="cart"&&p.available&&p.nextSaving>0n&&<button type="button" onClick={()=>setLineQuantity(market,id,p.line.quantity+1)} className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-accent px-3 text-xs font-semibold text-accent-foreground" data-quantity-nudge=""><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.addSecond(formatPrice(p.nextSaving,market))}</button>}
+    {type==="cart"&&p.available&&p.nextSaving>0n&&<button type="button" onClick={()=>setLineQuantity(market,id,p.line.quantity+1)} className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-gold-soft px-3 text-xs font-semibold text-gold-foreground" data-quantity-nudge=""><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.addSecond(formatPrice(p.nextSaving,market))}</button>}
    </div>
   </li>;})}</ul>;
 
- if(type==="cart")return <section className="mx-auto max-w-5xl px-4 pb-28 pt-6 sm:px-6 md:pb-12 lg:px-8" data-shop-cart="">
+ const ownerLine=ownerTest&&<p role="note" className="mb-4 rounded-xl border border-gold/60 bg-gold-soft px-4 py-2.5 text-sm font-medium leading-7 text-gold-foreground" data-owner-test="">{copy.ownerTestMode}</p>;
+ if(type==="cart")return <section className={"mx-auto max-w-5xl px-4 pt-6 sm:px-6 md:pb-12 lg:px-8 "+(hasOrderBar?"pb-28":"pb-10")} data-shop-cart="" data-ordering={checkoutOn===null?"unknown":canOrder?"on":"off"}>
   <h1 className="ym-h2 mb-5">{copy.cartTitle} <span className="font-sans text-sm font-normal text-muted-foreground">· {copy.itemsCount(cartCount(cart))}</span></h1>
+  {orderingOff&&<p role="note" className="mb-5 rounded-2xl bg-blush px-4 py-3 text-sm leading-7 text-foreground" data-ordering-soon="">{copy.orderingSoon}</p>}
+  {ownerLine}
   <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
    <div className="space-y-6">{list}
     {addOns.length>0&&<section aria-label={copy.addOnsTitle}><h2 className="ym-h3 mb-3">{copy.addOnsTitle}</h2><ul className="grid gap-2">{addOns.map(item=><AddOnRow key={item.listing_id} item={item} market={market} source="cart_add_on"/>)}</ul></section>}
    </div>
    <div className="space-y-3 lg:sticky lg:top-28">{summary}
     {priced.blocked&&<p role="alert" className="text-sm font-medium text-destructive">{copy.removeUnavailable}</p>}
-    <a href={priced.blocked?undefined:path+"/checkout"} aria-disabled={priced.blocked} className={"btn-primary hidden w-full md:flex "+(priced.blocked?"pointer-events-none opacity-50":"")} data-continue="">{copy.continueToOrder}<ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>
+    {canOrder&&<a href={priced.blocked?undefined:path+"/checkout"} aria-disabled={priced.blocked} className={"btn-primary hidden w-full md:flex "+(priced.blocked?"pointer-events-none opacity-50":"")} data-continue="">{copy.continueToOrder}<ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>}
    </div>
   </div>
-  <div className="fixed inset-x-0 bottom-0 z-[56] border-t border-border bg-background/95 px-4 pb-[calc(env(safe-area-inset-bottom)+0.625rem)] pt-2.5 backdrop-blur-lg md:hidden">
+  {hasOrderBar&&<div className="ym-order-bar md:hidden" data-order-bar="cart">
    <div className="mx-auto flex max-w-xl items-center gap-3"><div className="min-w-0 flex-1"><p className="text-[11px] text-muted-foreground">{total===null?copy.totalBeforeDelivery:copy.totalAtDoor}</p><p className="ym-price text-lg leading-6">{formatPrice(total??priced.subtotal,market)}</p></div>
     <a href={priced.blocked?undefined:path+"/checkout"} aria-disabled={priced.blocked} className={"btn-primary min-w-[9.5rem] flex-none "+(priced.blocked?"pointer-events-none opacity-50":"")}>{copy.continueToOrder}</a></div>
-  </div>
+  </div>}
  </section>;
 
- return <section className="mx-auto max-w-5xl px-4 pb-16 pt-6 sm:px-6 lg:px-8" data-shop-checkout="">
+ // Until we know ordering is possible nothing of the form is drawn (and with ordering off she is already on her way to the cart).
+ if(!canOrder)return <section className="mx-auto max-w-3xl px-4 py-8" aria-busy="true" data-shop-checkout="waiting"><div className="ym-skeleton h-8 w-32"/><div className="ym-skeleton mt-6 h-40"/></section>;
+ return <section className="mx-auto max-w-5xl px-4 pb-32 pt-6 sm:px-6 md:pb-16 lg:px-8" data-shop-checkout="">
   <a href={path+"/cart"} className="mb-3 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{copy.backToCart}</a>
+  {ownerLine}
   <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
    <div className="ym-card p-4 sm:p-6"><CodCheckoutForm market={market} onValidityChange={setFormValid} onChange={f=>{setForm(f);setServerErrors({});}} serverErrors={serverErrors}/>
-    <button type="button" disabled={!canSubmit} aria-disabled={!canSubmit} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="" data-checkout={checkoutOn?"on":"off"} data-form-valid={formValid} className="btn-primary mt-5 w-full disabled:opacity-60">{sending?copy.orderSending:copy.confirmOrder}</button>
-    {notice&&<p role="alert" className="mt-3 rounded-xl bg-accent px-4 py-3 text-sm font-medium leading-7 text-accent-foreground" data-order-notice="">{notice}</p>}
-    {/* Shown only while order submission is switched off for this market. */}
-    {!checkoutOn&&!notice&&<p role="note" className="mt-3 rounded-xl bg-muted px-4 py-3 text-sm leading-7 text-muted-foreground" data-checkout-off="">{service.preCheckoutNotice}</p>}
+    <button type="button" disabled={!canSubmit} aria-disabled={!canSubmit} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="" data-checkout={checkoutOn?"on":ownerTest?"owner-test":"off"} data-form-valid={formValid} className="btn-primary mt-5 hidden w-full disabled:opacity-60 md:flex">{sending?copy.orderSending:copy.confirmOrder}</button>
+    {notice&&<p role="alert" className="mt-3 rounded-xl bg-blush px-4 py-3 text-sm font-medium leading-7 text-foreground" data-order-notice="">{notice}</p>}
    </div>
    <div className="space-y-3 lg:sticky lg:top-28"><h2 className="ym-h3">{copy.orderSummary}</h2>{list}{summary}{priced.blocked&&<p role="alert" className="text-sm font-medium text-destructive">{copy.removeUnavailable}</p>}</div>
+  </div>
+  {/* Phones: the one floating thing on this page is the send bar (total + the button). */}
+  <div className="ym-order-bar md:hidden" data-order-bar="checkout">
+   <div className="mx-auto flex max-w-xl items-center gap-3"><div className="min-w-0 flex-1"><p className="text-[11px] text-muted-foreground">{total===null?copy.totalBeforeDelivery:copy.totalAtDoor}</p><p className="ym-price text-lg leading-6">{formatPrice(newTotal!==null?BigInt(newTotal):total??priced.subtotal,market)}</p></div>
+    <button type="button" disabled={!canSubmit} aria-disabled={!canSubmit} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="mobile" className="btn-primary min-w-[9.5rem] flex-none disabled:opacity-60">{sending?copy.orderSending:copy.confirmOrder}</button></div>
   </div>
  </section>;
 }

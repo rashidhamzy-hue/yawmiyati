@@ -45,8 +45,8 @@ async function main(){
    assert.equal(await addOn.count(),market==="ae"?0:1,label+": add-on eligibility");
    if(await addOn.count())await addOn.check();
    if(width===390){
-    const launcher=page.getByRole("button",{name:labels[market].assistantOpen});
-    assert.equal(await launcher.evaluate(el=>getComputedStyle(el.parentElement).position),"static",label+": chat overlaps the mobile product page");
+    // Session 7: phones have no chat bubble at all (the assistant opens from the tab bar or the product's own link).
+    assert.equal(await page.locator("[data-assistant-bubble]").evaluateAll(els=>els.filter(el=>getComputedStyle(el).display!=="none").length),0,label+": a chat bubble floats over the mobile product page");
    }
    const door=await page.locator("[data-door-total]").innerText();
    await page.getByRole("button",{name:"أضيفي إلى السلة"}).click();

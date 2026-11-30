@@ -1,7 +1,6 @@
 import {pageCopy} from "@/lib/store/page-copy";
 import {ArrowLeft,ArrowRight,ShoppingBag,PackageSearch,ShieldCheck,Search} from "lucide-react";
 import {StoreFrame} from "./StoreChrome";
-import {ShoppingAssistant} from "./ShoppingAssistantDeferred";
 import {img} from "@/lib/store/images";
 import {editorialSrcSet} from "@/lib/store/editorial-srcset";
 import type {MarketCode} from "@/lib/store/markets";
@@ -16,7 +15,7 @@ import {formatPrice} from "@/lib/store/public-catalog";
 const OfferCartPage=lazy(()=>import("@/components/preview/OfferCartPage").then(m=>({default:m.OfferCartPage})));
 const ShopCartPage=lazy(()=>import("./ShopCartPage").then(m=>({default:m.ShopCartPage})));
 const cartFallback=<div className="mx-auto max-w-3xl px-4 py-8" aria-busy="true"><div className="ym-skeleton h-8 w-32"/><div className="ym-skeleton mt-6 h-24"/></div>;
-import {useShopCart} from "@/lib/store/shop-cart";
+import {readCart,useShopCart} from "@/lib/store/shop-cart";
 const content={cart:{image:img["cat-home"],icon:ShoppingBag},checkout:{image:img["cat-kitchen"],icon:ShieldCheck},order:{image:img["cat-organize"],icon:PackageSearch}} as const;
 export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof typeof content}){
  // Approved offer versions (isolated fixture mode only, for now) replace the empty
@@ -32,6 +31,9 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
   if(offers.state!=="off")return;
   let live=true;void fetchCheckoutState(market).then(on=>{if(live)setCheckoutOn(on);});return()=>{live=false;};
  },[market,type,offers.state]);
+ // The order page with nothing to order (an old link, an emptied cart) goes back to the cart; nobody lands on a form that cannot be sent.
+ // (Read from storage here: the hook's cart is empty on the first paint, before the stored cart arrives.)
+ useEffect(()=>{if(type==="checkout"&&offers.state==="off"&&!readCart(market).lines.length)window.location.replace("/"+market+"/cart");},[type,offers.state,market]);
  if(type!=="order"&&offers.state==="ready"&&offerCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"}><Suspense fallback={cartFallback}><OfferCartPage market={market} type={type} versions={offers.versions}/></Suspense></StoreFrame>;
  if(type!=="order"&&offers.state==="off"&&shopCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"}><Suspense fallback={cartFallback}><ShopCartPage market={market} type={type}/></Suspense></StoreFrame>;
  const entry=content[type],Icon=entry.icon,path="/"+market,pc=pageCopy(market);
@@ -51,6 +53,8 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
       <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-border pt-3 text-sm"><span>{shop.totalAtDoor}</span><span className="ym-price text-lg">{formatPrice(BigInt(placed.total_minor),market)}</span></p>
       <p className="mt-3 text-sm leading-7">{placed.next==="whatsapp"?shop.orderNeedsConfirm:placed.next==="review"?shop.orderUnderReview:shop.orderThanksBody}</p>
       <p className="mt-1 text-xs leading-6 text-muted-foreground">{shop.orderKeepNumber}</p>
+      {/* Owner only: this tab placed an owner test order. A shopper never sees this line. */}
+      {placed.test&&<p role="note" className="mt-3 rounded-xl border border-gold/60 bg-gold-soft px-3 py-2 text-xs font-medium leading-6 text-gold-foreground" data-owner-test-order="">{shop.ownerTestPlaced}</p>}
      </div>}
      {/* The "not open yet" line is for a market whose order submission is still switched off. */}
      {!placed&&(type==="order"||!checkoutOn)&&<p className="mt-5 text-sm leading-8 text-muted-foreground sm:text-base">{type==="order"?copy.tracking:copy.preCheckoutNotice}</p>}
@@ -63,6 +67,5 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
     </div>
    </div>
   </section>
-  <ShoppingAssistant market={market} products={[]}/>
  </StoreFrame>;
 }

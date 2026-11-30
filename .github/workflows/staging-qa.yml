@@ -1,0 +1,44 @@
+# Looks at the REAL staging storefront in a real browser, signed out, with its real products (session 7, 30 Nov 2026):
+# every public page at 390 px and 1280 px, then a shopper's journey (product, assistant, add to cart, cart, order page).
+# Nothing is intercepted, nothing is submitted, no owner function is called. Screenshots and the report are kept as an
+# artifact. Started by hand, or after the storefront Worker has deployed. Fixture runs stay in storefront-browser-qa.yml.
+name: Staging storefront QA (live)
+on:
+  workflow_dispatch:
+    inputs:
+      markets:
+        description: "Markets to look at, comma separated (default: sa, the only visible store)"
+        default: "sa"
+permissions:
+  contents: read
+concurrency:
+  group: staging-qa
+  cancel-in-progress: true
+jobs:
+  live:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      QA_BASE_URL: https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev
+      QA_LIVE: "true"
+      QA_LABEL: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - name: Which build is live
+        run: curl -fsS -o /dev/null -D - "$QA_BASE_URL/sa" | head -20
+      - name: Storefront pages and a shopper's journey
+        run: node scripts/design-qa.cjs "${{ inputs.markets || 'sa' }}"
+      - name: Owner page, signed out
+        run: node scripts/admin-qa.cjs
+      - name: Problems fail the run
+        run: node -e 'const r=require("./artifacts/design-qa/staging/report.json");const bad=r.filter(x=>x.problems.length);for(const b of bad)console.log("PROBLEMS "+b.label+"\n  - "+b.problems.join("\n  - "));console.log(r.length+" checks, "+bad.length+" with problems");process.exit(bad.length?1:0)'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: staging-qa
+          path: artifacts/design-qa/staging
+          retention-days: 14

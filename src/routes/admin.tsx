@@ -1,3 +1,4 @@
+import {keepOwnerAccess} from "@/lib/store/owner-session";
 import {EditorialImport} from "../components/store/EditorialImport";
 import { AccountOfferReview } from "../components/store/AccountOfferReview";
 import { OfferSelectionDemo } from "../components/owner/OfferSelectionDemo";
@@ -60,6 +61,8 @@ function OwnerDashboard(){
  useEffect(()=>()=>{if(refreshTimer.current)clearTimeout(refreshTimer.current);},[]);
  function keepAlive(s:OwnerSession){
   if(refreshTimer.current)clearTimeout(refreshTimer.current);
+  // The storefront reads this (same tab only) to offer the owner a test order; the server checks the token itself.
+  keepOwnerAccess(s);
   if(!s.refresh)return;
   // Kept for this tab only (sessionStorage), so a reload does not sign the owner out; closing the tab or Sign out clears it.
   try{window.sessionStorage.setItem(OWNER_REFRESH_KEY,s.refresh);}catch{/* private mode: memory only */}
@@ -116,7 +119,7 @@ function OwnerDashboard(){
   }catch{if(currentGeneration===generation.current)setCatalogPageError("Could not load more catalog records. Retry after checking access.");}
   finally{if(currentGeneration===generation.current){catalogPageInFlight.current=false;setCatalogLoading(false);}}
  }
- function signOut(){try{window.sessionStorage.removeItem(OWNER_REFRESH_KEY);}catch{/* ignore */}generation.current++;sessionGen.current++;if(refreshTimer.current)clearTimeout(refreshTimer.current);setToken("");setData(null);setPerformance(null);setCatalog([]);setCatalogHasMore(false);setCatalogNextOffset(0);setCatalogLoading(false);setCatalogPageError("");catalogPageInFlight.current=false;setRecommendations([]);setPolicy(null);setError("");setBusy(false);}
+ function signOut(){keepOwnerAccess(null);try{window.sessionStorage.removeItem(OWNER_REFRESH_KEY);}catch{/* ignore */}generation.current++;sessionGen.current++;if(refreshTimer.current)clearTimeout(refreshTimer.current);setToken("");setData(null);setPerformance(null);setCatalog([]);setCatalogHasMore(false);setCatalogNextOffset(0);setCatalogLoading(false);setCatalogPageError("");catalogPageInFlight.current=false;setRecommendations([]);setPolicy(null);setError("");setBusy(false);}
  const signedIn=Boolean(token);
  const loading=busy&&!data;
  return <main dir="ltr" className="min-h-screen bg-background pb-20 text-foreground">

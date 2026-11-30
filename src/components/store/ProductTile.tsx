@@ -22,9 +22,9 @@ export function ProductTile({item,market,image,eager=false,showOffer=false,class
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
     {(item.kind==="bundle"||(showOffer&&item.offer)||item.delivery_included||item.is_new)&&<span className="pointer-events-none absolute start-2 top-2 flex flex-col items-start gap-1">
      {item.kind==="bundle"&&<span className="ym-chip ym-chip-ink"><Layers className="h-3 w-3" aria-hidden="true"/>{copy.bundleChip}</span>}
-     {showOffer&&item.offer&&item.kind!=="bundle"&&<span className="ym-chip bg-card/95 shadow-sm"><Tag className="h-3 w-3" aria-hidden="true"/>{copy.offerChip}</span>}
-     {item.delivery_included&&<span className="ym-chip bg-card/95 text-success shadow-sm" data-delivery-included=""><Truck className="h-3 w-3" aria-hidden="true"/>{copy.deliveryIncludedChip}</span>}
-     {item.is_new&&item.kind!=="bundle"&&!item.delivery_included&&<span className="ym-chip bg-card/95 shadow-sm">{copy.newChip}</span>}
+     {showOffer&&item.offer&&item.kind!=="bundle"&&<span className="ym-chip ym-chip-gold shadow-sm"><Tag className="h-3 w-3" aria-hidden="true"/>{copy.offerChip}</span>}
+     {item.delivery_included&&<span className="ym-chip ym-chip-gold shadow-sm" data-delivery-included=""><Truck className="h-3 w-3" aria-hidden="true"/>{copy.deliveryIncludedChip}</span>}
+     {item.is_new&&item.kind!=="bundle"&&!item.delivery_included&&<span className="ym-chip bg-card text-primary shadow-sm">{copy.newChip}</span>}
     </span>}
    </div>
    <div className="flex flex-1 flex-col px-0.5 pt-2.5">

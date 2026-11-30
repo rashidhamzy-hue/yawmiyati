@@ -20,7 +20,10 @@ const fixtures={
  owner_home:{store:"sa",visible:true,checkout:false,sync:{last_sync_at:iso(-52*H),max_age_hours:72,hours_left:20,products:4161},on_store:{products:8,visible:8},
   builds:[{id:"b-run",stage:"research",status:"running",progress:{target:5,researched:0,cost_microusd:0,waiting:{for:"research",products:11,since:iso(-600e3)}},error:null,created_at:iso(-H),updated_at:iso(-60e3),finished_at:null,budget_stop:null,build:{target:5},waiting:0},
    {id:"b-ready",stage:"review",status:"awaiting_review",progress:{target:2,content_written:2,cost_microusd:96000},error:null,created_at:iso(-5*H),updated_at:iso(-4*H),finished_at:iso(-4*H),budget_stop:null,build:{target:2},waiting:2}],
-  budget,store_today_microusd:0.39e6,store_daily_cap_microusd:10e6,health:{checked_at:iso(-3*H),trigger:"deploy",ok:true,results:[]}},
+  budget,store_today_microusd:0.39e6,store_daily_cap_microusd:10e6,health:{checked_at:iso(-3*H),trigger:"deploy",ok:true,results:[]},
+  store_speed:{ok:true,visible:true,serving:"prepared",products:8,build_ms:420,age_seconds:35,last_error:null,last_error_at:null,last_good_served_24h:1,failed_24h:0},
+  test_orders:[{order_number:"SA-4821907",created_at:iso(-2*H),deleted_at:iso(166*H),would_do:"allow",would_reasons:[],total_minor:42700,total_usd:113.87,products:[{quantity:1,title:"مرتبة التدليك الحراري لكامل الجسم"}]},
+   {order_number:"SA-1930442",created_at:iso(-26*H),deleted_at:iso(142*H),would_do:"hold",would_reasons:["invalid_name"],total_minor:11700,total_usd:31.2,products:[{quantity:2,title:"منظّم أدراج من القماش، 6 قطع"}]}]},
  brain_analysis_page:[item(101,"مرتبة التدليك الحراري لكامل الجسم",39900,8700),item(102,"منظّم أدراج من القماش، 6 قطع",8900,2100,{content:{...page1,title:"منظّم أدراج من القماش، 6 قطع",issues:["spelling"]}})],
  brain_brief:{day:"2026-11-30",created_at:iso(-4*H),days:["2026-11-30"],price_changes_waiting:1,offers_waiting:1,paused:[],autopilot_enabled:false,daily_loop_enabled:true,
   proposals:[{id:"p-add-1",kind:"add_product",ref:"1",title:"قطّاعة خضار يدوية",why:"New at Taager, stock is moving fast.",data:{},status:"proposed",day:"2026-11-30"},{id:"p-add-2",kind:"add_product",ref:"2",title:"حافظة طعام للأطفال",why:"Taager's delivered share is high.",data:{},status:"proposed",day:"2026-11-30"},
@@ -34,6 +37,30 @@ const fixtures={
  taager_facts_overview:{facts:[{id:"f1",key:"delivery_fee",value:{},summary:"Delivery inside Saudi Arabia now costs the customer 30 SAR (was 28).",quote:"رسوم التوصيل داخل المملكة 30 ريالاً",source_path:"/shipping",source_read_at:iso(-52*H),confidence:"high",decision:"pending",previous_value:null,changed_at:iso(-52*H)}],pages:[],guards:null},
  taager_catalog_summary:{skus:4161,with_detail:4161,bundles:120,price_changed_7d:31,missing_from_last_full_sync:null,last_sync:{id:"s",completed_at:iso(-52*H),rows:4161,is_full:true}},
 };
+// QA_LIVE=true: the real /admin of QA_BASE_URL, signed out. It must show the sign-in form, not scroll sideways, and ask the
+// database for nothing an owner may see (no owner function is called without a sign-in).
+async function live(){
+ const browser=await chromium.launch({headless:true,...(fs.existsSync("/usr/bin/google-chrome")&&!process.env.PLAYWRIGHT_BROWSERS_PATH?{executablePath:"/usr/bin/google-chrome"}:{})});
+ const problems=[];
+ for(const [w,h] of [[1280,900],[390,844]]){
+  const ctx=await browser.newContext({viewport:{width:w,height:h}}),page=await ctx.newPage(),asked=[],errors=[];
+  page.on("request",r=>{const m=/\/(rest|functions)\/v1\/(rpc\/)?([a-z0-9_-]+)/.exec(r.url());if(m)asked.push(m[3]);});
+  page.on("pageerror",e=>errors.push(String(e).slice(0,160)));
+  await page.goto(base+"/admin",{waitUntil:"networkidle",timeout:45000});
+  if(!(await page.getByRole("heading",{name:"Owner sign in"}).count()))problems.push(w+": no sign-in form");
+  if(asked.length)problems.push(w+": the signed-out page called "+[...new Set(asked)].join(", "));
+  if(errors.length)problems.push(w+": page errors: "+errors.join(" | "));
+  const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+  if(overflow>1)problems.push(w+": page scrolls sideways by "+overflow+"px");
+  fs.mkdirSync(path.join(process.cwd(),"artifacts","design-qa",process.env.QA_LABEL||"now"),{recursive:true});
+  await page.screenshot({path:path.join(process.cwd(),"artifacts","design-qa",process.env.QA_LABEL||"now","admin-signed-out-"+w+".png")});
+  await ctx.close();
+ }
+ await browser.close();
+ if(problems.length){console.error("PROBLEMS\n"+problems.join("\n"));process.exit(1);}
+ console.log("owner page, signed out, on "+base+": sign-in form shown, no owner function called, 0 problems at 1280 px and 390 px");
+}
+if(process.env.QA_LIVE==="true"){live().catch(e=>{console.error(e);process.exit(1);});return;}
 (async()=>{
  const browser=await chromium.launch({headless:true,...(fs.existsSync("/usr/bin/google-chrome")&&!process.env.PLAYWRIGHT_BROWSERS_PATH?{executablePath:"/usr/bin/google-chrome"}:{})});
  const problems=[];
@@ -57,6 +84,11 @@ const fixtures={
   const labels=await page.locator("section[aria-label='Step 2: Approve'] li span.uppercase").allTextContents();
   for(const need of ["Taager rule","Price change","Retire a product","Quantity deal","Daily offer","New product","New products proposed"])if(!labels.some(l=>l.startsWith(need)))problems.push(w+": no card for "+need);
   if(await page.locator("details[open]").count())problems.push(w+": Details is open by default");
+  // Session 7: the store's speed and the owner's test orders are in step 3.
+  if(await page.locator("[data-store-speed=ok]").count()!==1)problems.push(w+": no store speed line");
+  if(await page.locator("[data-test-orders] li").count()!==2)problems.push(w+": the two test orders are not listed");
+  if(!(await page.locator("[data-test-orders]").innerText()).includes("held for you"))problems.push(w+": a held test order does not say what a real order would have done");
+  if(await page.locator("[data-open-store-test]").getAttribute("target"))problems.push(w+": the test-order link leaves the tab (the owner session is kept per tab)");
   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
   if(overflow>1)problems.push(w+": page scrolls sideways by "+overflow+"px");
   if(writes.length)problems.push(w+": the page wrote without a click: "+writes.join(","));

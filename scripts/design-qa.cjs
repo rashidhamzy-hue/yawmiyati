@@ -10,6 +10,9 @@ const path=require("node:path");
 const base=process.env.QA_BASE_URL||"http://127.0.0.1:4173";
 const out=path.join(process.cwd(),"artifacts","design-qa",process.env.QA_LABEL||"now");
 fs.mkdirSync(out,{recursive:true});
+// QA_LIVE=true: nothing is intercepted. The pages are read from the real site named by QA_BASE_URL, signed out, with whatever
+// products it has. Pages that need a fixture (a known slug, a failing database, a filled cart) are skipped.
+const LIVE=process.env.QA_LIVE==="true";
 const only=(process.argv[2]||"").split(",").filter(Boolean),onlyPages=(process.argv[3]||"").split(",").filter(Boolean);
 const M={sa:{currency:"SAR",unit:100,scale:1},ae:{currency:"AED",unit:100,scale:1},om:{currency:"OMR",unit:1000,scale:0.1},eg:{currency:"EGP",unit:100,scale:13},iq:{currency:"IQD",unit:1000,scale:350}};
 const markets=Object.keys(M).filter(m=>!only.length||only.includes(m));
@@ -38,6 +41,7 @@ function catalog(m,dayEnd){
   return row;
  });
 }
+let current={};
 function answer(fn,body,m){
  const dayEnd=new Date(Math.ceil((Date.now()+1)/86400000)*86400000-(m==="ae"||m==="om"?4:m==="eg"?2:3)*3600000);
  if(dayEnd.getTime()<=Date.now())dayEnd.setTime(dayEnd.getTime()+86400000);
@@ -72,7 +76,7 @@ function answer(fn,body,m){
    card(12,{kind:"quantity",quantity:2,price_minor:price(12,1.75),regular_minor:2*Number(rows[12].price_minor),was_price_minor:null}),
    card(3,{kind:"price",quantity:1,price_minor:price(3,0.89),regular_minor:Number(rows[3].price_minor),was_price_minor:null}),
    card(13,{kind:"price",quantity:1,price_minor:price(13,0.9),regular_minor:Number(rows[13].price_minor),was_price_minor:Number(rows[13].price_minor)})]};}
- if(fn==="order_checkout_state")return {market:m,checkout:process.env.QA_CHECKOUT==="on"};
+ if(fn==="order_checkout_state")return {market:m,checkout:process.env.QA_CHECKOUT==="on"||current.checkoutOn===true};
  return null; // public_editorial_page, public_market_facts and anything else: nothing stored
 }
 const cartOf=m=>JSON.stringify({lines:[{kind:"item",listing_id:id(1),slug:"milk-frother",title:base_products[0][1],image:pic(0),quantity:2},{kind:"item",listing_id:id(3),slug:"hair-dryer-brush",title:base_products[2][1],image:pic(2),quantity:1},
@@ -81,11 +85,15 @@ const pages=[
  ["chooser",()=>"/",{}],["home",m=>"/"+m,{}],["section",m=>"/"+m+"/c/kitchen",{}],["section-empty",m=>"/"+m+"/c/fashion",{empty:true}],
  ["product",m=>"/"+m+"/p/hair-dryer-brush",{}],["product-quantity",m=>"/"+m+"/p/milk-frother",{}],["product-bundle",m=>"/"+m+"/p/spice-jars",{}],["product-missing",m=>"/"+m+"/p/not-here",{}],
  ["set",m=>"/"+m+"/set/set-hair-care",{}],["offers",m=>"/"+m+"/offers",{}],["offers-today",m=>"/"+m+"/offers/today",{}],["offers-today-empty",m=>"/"+m+"/offers/today",{noDaily:true}],
- ["cart",m=>"/"+m+"/cart",{cart:true}],["cart-empty",m=>"/"+m+"/cart",{}],["checkout",m=>"/"+m+"/checkout",{cart:true}],
+ // Ordering is off unless a page says otherwise (as on staging today): the cart says so, the order page goes back to the cart.
+ ["cart",m=>"/"+m+"/cart",{cart:true}],["cart-empty",m=>"/"+m+"/cart",{}],["checkout",m=>"/"+m+"/checkout",{cart:true,landsOn:"/cart"}],
+ ["cart-ordering-on",m=>"/"+m+"/cart",{cart:true,checkoutOn:true}],["checkout-ordering-on",m=>"/"+m+"/checkout",{cart:true,checkoutOn:true,landsOn:"/checkout",needs:"[data-shop-checkout] form"}],
+ // The assistant on a phone: a full-screen sheet opened from the tab bar; then with the keyboard up (the visible area shrinks).
+ ["assistant",m=>"/"+m,{assistant:true}],
  ["search",m=>"/"+m+"/search?q="+encodeURIComponent("طقم"),{}],["search-empty",m=>"/"+m+"/search?q="+encodeURIComponent("دراجة"),{}],
  ["story",m=>"/"+m+"/story",{}],["shipping",m=>"/"+m+"/info/shipping-returns",{}],["privacy",m=>"/"+m+"/info/privacy",{}],["terms",m=>"/"+m+"/info/terms",{}],["help",m=>"/"+m+"/help",{}],
  ["order",m=>"/"+m+"/order/YM-12345",{}],["load-error",m=>"/"+m+"/c/home",{fail:true}],
-].filter(p=>!onlyPages.length||onlyPages.includes(p[0]));
+].filter(p=>!onlyPages.length||onlyPages.includes(p[0])).filter(p=>!LIVE||["chooser","home","section","offers","offers-today","cart-empty","search-empty","story","shipping","privacy","terms","help","order"].includes(p[0]));
 
 // Runs inside the page: returns the problems a shopper would see.
 function inspect(){
@@ -127,20 +135,121 @@ function inspect(){
   if(/^[+0-9][0-9xX \-]{6,}$/.test(t)&&getComputedStyle(el).direction==="rtl"&&getComputedStyle(el).unicodeBidi==="normal"&&!el.closest("bdi,[dir=ltr]"))problems.push("number without direction isolation: "+t);
  }
  for(const img of document.querySelectorAll("img[src*='/flags/'],svg[data-flag],[data-flag] img")){if(img.closest("details:not([open])")&&!img.closest("summary"))continue;const r=img.getBoundingClientRect();if(r.width&&Math.abs(r.width/r.height-4/3)>0.2&&Math.abs(r.width/r.height-1)>0.1)problems.push("flag has an odd shape: "+Math.round(r.width)+"x"+Math.round(r.height));}
+ // ---- session 7 ----
+ const phone=doc.clientWidth<640;
+ // Prices: the currency abbreviation on every device, never a currency sign (the new riyal sign is an empty box on many phones).
+ if(/[\u20a0-\u20cf\ufdfc$]/u.test(document.body.innerText))problems.push("a currency sign instead of the abbreviation: "+short((document.body.innerText.match(/.{0,20}[\u20a0-\u20cf\ufdfc$].{0,10}/u)||[""])[0]));
+ // The header is solid: nothing shows through it.
+ const header=document.querySelector("[data-store-header]");
+ if(header){const bg=getComputedStyle(header).backgroundColor,alpha=/rgba?\([^)]*?,\s*([0-9.]+)\)$/.exec(bg);if(bg==="transparent"||(alpha&&bg.startsWith("rgba")&&Number(alpha[1])<1)||/\/\s*0?\.[0-9]+\)/.test(bg))problems.push("the header is see-through: "+bg);}
+ // Phones: one floating thing at a time at the bottom of the screen.
+ if(phone){
+  const bottom=[...document.querySelectorAll("body *")].filter(el=>{const s=getComputedStyle(el);if(s.position!=="fixed"||!vis(el))return false;const r=el.getBoundingClientRect();return r.bottom>innerHeight-8&&r.top>innerHeight*0.55&&r.top<innerHeight&&r.height>20&&!el.closest("[role=dialog]");})
+   .filter((el,_,all)=>!all.some(o=>o!==el&&o.contains(el)));
+  if(bottom.length>1)problems.push(bottom.length+" things float at the bottom of the screen: "+bottom.map(e=>e.getAttribute("data-order-bar")!==null?"order bar":e.getAttribute("data-buy-bar")!==null?"buy bar":e.getAttribute("data-tab-bar")!==null?"tab bar":e.getAttribute("data-assistant-bubble")!==null?"chat bubble":e.tagName.toLowerCase()+"."+String(e.className).slice(0,30)).join(", "));
+  if(document.querySelector("[data-assistant-bubble]")&&vis(document.querySelector("[data-assistant-bubble]")))problems.push("the chat bubble shows on a phone");
+  // Tap targets: every button and link in the bars, the header and forms is at least 44 px tall and wide enough to hit.
+  for(const el of document.querySelectorAll("[data-tab-bar] a,[data-tab-bar] button,[data-order-bar] a,[data-order-bar] button,[data-buy-box] button,header button,header summary,main form button,[data-shop-cart] button,[data-catalog-unavailable] a,[data-catalog-unavailable] button")){
+   if(!vis(el)||el.closest("[aria-hidden=true]"))continue;const r=el.getBoundingClientRect();
+   if(r.height<43.5||r.width<43.5)problems.push("tap target under 44 px ("+Math.round(r.width)+"x"+Math.round(r.height)+"): "+short(el.getAttribute("aria-label")||el.textContent));
+  }
+ }
+ // The cart and the order page say each service line once.
+ const scope=document.querySelector("[data-shop-cart],[data-shop-checkout]");
+ if(scope){const seen=new Map();for(const el of scope.querySelectorAll("p,li,span,dt,dd")){if(!vis(el)||el.children.length)continue;const t=el.textContent.replace(/\s+/g," ").trim();if(t.length<14||el.closest("[data-cart-line],[data-cart-lines],[data-order-bar]")||/^[0-9.,\s]/.test(t))continue;seen.set(t,(seen.get(t)||0)+1);}
+  for(const [t,n] of seen)if(n>1)problems.push("the same line appears "+n+" times: "+short(t));
+  const whole=scope.innerText.replace(/\s+/g," ");for(const phrase of ["الدفع عند الاستلام","نتصل بكِ لتأكيد الطلب"]){const n=whole.split(phrase).length-1;if(n>1)problems.push("«"+phrase+"» appears "+n+" times");}}
+ // With ordering off nobody is offered a button that does nothing.
+ if(document.querySelector("[data-shop-cart][data-ordering=off]")){for(const el of document.querySelectorAll("[data-continue],[data-order-bar],[data-submit-order]"))if(vis(el))problems.push("an order button shows while ordering is off");
+  if(!document.querySelector("[data-ordering-soon]"))problems.push("the cart does not say that ordering opens soon");}
  return [...new Set(problems)];
 }
+// QA_LIVE only: what a shopper does on the real site, signed out, with its real products. Product page (one with an offer
+// if there is one), the assistant, add to cart, the cart, and the order page (which goes back to the cart while ordering
+// is off). Nothing is submitted. Read timings of the catalogue and a product page are written to the report.
+async function liveJourney(browser,m,width,report){
+ const context=await browser.newContext({viewport:{width,height:width===390?844:900},deviceScaleFactor:1,locale:"ar"});
+ const page=await context.newPage(),timings=[];
+ await page.addInitScript(()=>{try{localStorage.setItem("yawmiyati.consent","denied");}catch{}});
+ await page.route(/^https:\/\/([a-z.]*posthog\.com|[a-z0-9.]*sentry\.io)\//,r=>r.abort());
+ page.on("response",async r=>{const u=new URL(r.url());if(u.pathname.startsWith("/api/public/")){const t=r.request().timing();timings.push({what:u.pathname.split("/").pop(),status:r.status(),copy:r.headers()["x-yawmiyati-copy"]||"",ms:Math.round(t.responseEnd)});}});
+ const step=async(name,fn)=>{const label=m+"-live-"+name+"-"+width;try{const extra=(await fn())||[];await page.waitForTimeout(500);
+   const problems=[...await page.evaluate(inspect),...extra];await page.screenshot({path:path.join(out,label+".png"),fullPage:width>=640,animations:"disabled"});
+   report.push({label,problems});console.log(problems.length?"PROBLEMS "+label+"\n  - "+problems.join("\n  - "):"ok "+label);
+  }catch(e){report.push({label,problems:["could not finish: "+String(e).slice(0,200)]});console.log("FAILED "+label+": "+String(e).slice(0,200));}};
+ const settle=async()=>{await page.waitForLoadState("networkidle",{timeout:20000}).catch(()=>{});await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]));};
+ await page.goto(base+"/"+m,{waitUntil:"domcontentloaded",timeout:40000});await settle();
+ const tiles=await page.locator("[data-product-tile]").evaluateAll(els=>els.map(e=>({href:e.querySelector("a")?.getAttribute("href"),offer:!!e.querySelector("[data-price-today],[data-offer-until]")||e.hasAttribute("data-daily-offer")})).filter(t=>t.href));
+ if(!tiles.length){report.push({label:m+"-live-journey-"+width,problems:["the home page shows no product"]});console.log("PROBLEMS "+m+"-live: the home page shows no product");await context.close();return;}
+ const plain=tiles.find(t=>!t.offer)||tiles[0],offer=tiles.find(t=>t.offer);
+ if(offer)await step("product-offer",async()=>{await page.goto(base+offer.href,{waitUntil:"domcontentloaded"});await settle();await page.locator("[data-buy-box]").waitFor({timeout:15000});});
+ await step("product",async()=>{await page.goto(base+plain.href,{waitUntil:"domcontentloaded"});await settle();await page.locator("[data-buy-box]").waitFor({timeout:15000});});
+ await step("assistant",async()=>{const opener=width<640?page.locator("[data-ask-assistant]").first():page.locator("[data-assistant-bubble]");await opener.scrollIntoViewIfNeeded();await opener.click();
+  await page.locator("[role=dialog] input").waitFor({timeout:10000});await page.waitForTimeout(400);
+  if(width>=640)return [];
+  const vp=page.viewportSize(),problems=[],d=await page.locator("[role=dialog]").boundingBox();
+  if(!d||d.width<vp.width-1||d.height<vp.height-1)problems.push("the assistant is not full screen on a phone: "+JSON.stringify(d));
+  await page.setViewportSize({width:vp.width,height:vp.height-336});await page.waitForTimeout(350);
+  const input=await page.locator("[role=dialog] input").boundingBox();
+  if(!input||input.y+input.height>vp.height-336+1)problems.push("the assistant's input is under the keyboard");
+  await page.screenshot({path:path.join(out,m+"-live-assistant-keyboard-"+width+".png"),animations:"disabled"});
+  await page.setViewportSize(vp);return problems;});
+ await page.locator("[data-assistant-close]").click().catch(()=>page.keyboard.press("Escape"));
+ await step("cart",async()=>{await page.locator("[data-add-to-cart]").first().click();await page.waitForTimeout(400);await page.goto(base+"/"+m+"/cart",{waitUntil:"domcontentloaded"});await settle();
+  await page.locator("[data-shop-cart]:not([data-ordering=unknown])").waitFor({timeout:15000});return [];});
+ await step("checkout",async()=>{await page.goto(base+"/"+m+"/checkout",{waitUntil:"domcontentloaded"});await settle();await page.waitForTimeout(1500);
+  const on=await page.locator("[data-shop-checkout] form").count(),here=new URL(page.url()).pathname;
+  return on||here.endsWith("/cart")?[]:["the order page shows no form and did not go back to the cart (it is on "+here+")"];});
+ const slow=timings.filter(t=>t.status>=500||t.ms>3000).map(t=>t.what+" answered "+t.status+" in "+t.ms+" ms");
+ report.push({label:m+"-live-reads-"+width,problems:slow,timings});
+ console.log((slow.length?"PROBLEMS ":"ok ")+m+"-live-reads-"+width+": "+timings.map(t=>t.what+" "+t.ms+"ms"+(t.copy?" ("+t.copy+")":"")).join(", "));
+ await context.close();
+}
+// The assistant: on a phone a full-screen sheet with its close button in the header and the input above the keyboard,
+// focus inside while open and back on the opener after closing; on a wide screen the bubble and a panel.
+async function assistantChecks(page,width,out,label){
+ const problems=[],box=async sel=>page.locator(sel).first().boundingBox();
+ const dialog=await box("[role=dialog]"),vp=page.viewportSize();
+ if(width<640){
+  if(!dialog||dialog.x>1||dialog.y>1||dialog.width<vp.width-1||dialog.height<vp.height-1)problems.push("the assistant is not full screen on a phone: "+JSON.stringify(dialog));
+  const close=await box("[data-assistant-close]");
+  if(!close||close.y>80||close.height<43.5||close.width<43.5)problems.push("no 44 px close button in the assistant's header");
+  if(!(await page.evaluate(()=>document.activeElement?.closest("[role=dialog]")!==null)))problems.push("focus is not inside the open assistant");
+  // Keyboard up: the visible area shrinks to what the keyboard leaves (iPhone: about 336 px less). The input must stay in it.
+  await page.setViewportSize({width:vp.width,height:vp.height-336});await page.waitForTimeout(350);
+  const input=await box("[role=dialog] input"),d2=await box("[role=dialog]");
+  if(!input||input.y+input.height>vp.height-336+1)problems.push("the assistant's input is under the keyboard");
+  if(!d2||Math.abs(d2.height-(vp.height-336))>2)problems.push("the assistant does not fit the area above the keyboard: "+JSON.stringify(d2));
+  await page.screenshot({path:path.join(out,label+"-keyboard.png"),animations:"disabled"});
+  await page.setViewportSize(vp);await page.waitForTimeout(200);
+  await page.locator("[data-assistant-close]").click();await page.waitForTimeout(250);
+  if(await page.locator("[role=dialog]").count())problems.push("the assistant did not close");
+  if(!(await page.evaluate(()=>document.activeElement?.hasAttribute("data-tab-ask"))))problems.push("focus did not return to «اسألي» after closing the assistant");
+  if(await page.evaluate(()=>getComputedStyle(document.body).overflow==="hidden"))problems.push("the page stays locked after the assistant closes");
+  await page.locator("[data-tab-ask]").click();await page.locator("[role=dialog] input").waitFor({timeout:5000});
+ }else{
+  if(!dialog||dialog.width>420)problems.push("the assistant is not a corner panel on a wide screen");
+  if(!(await page.locator("[data-assistant-bubble]").isVisible()))problems.push("no assistant bubble on a wide screen");
+ }
+ return problems;
+}
 (async()=>{
- const browser=await chromium.launch({headless:true});
+ const browser=await chromium.launch({headless:true,...(fs.existsSync("/usr/bin/google-chrome")&&!process.env.PLAYWRIGHT_BROWSERS_PATH?{executablePath:"/usr/bin/google-chrome"}:{})});
  const report=[];
+ // Colour: every text/background pair of the palette must pass WCAG AA (scripts/contrast.cjs reads src/styles.css).
+ const contrast=require("./contrast.cjs").check();
+ if(contrast.problems.length){console.log("PROBLEMS palette contrast\n  - "+contrast.problems.join("\n  - "));report.push({label:"palette-contrast",problems:contrast.problems});}
+ else console.log("ok palette contrast ("+contrast.pairs+" pairs at AA)");
  for(const m of markets)for(const width of [390,1280])for(const [name,url,opt] of pages){
   if(name==="chooser"&&m!==markets[0])continue;
   const label=(name==="chooser"?"all":m)+"-"+name+"-"+width;
   const context=await browser.newContext({viewport:{width,height:width===390?844:900},deviceScaleFactor:1,locale:"ar"});
   const page=await context.newPage();
+  current=opt;
   await page.addInitScript(([key,cart,set])=>{try{if(set)localStorage.setItem(key,cart);localStorage.setItem("yawmiyati.consent","denied");}catch{}},["yawmiyati.cart.v1."+m,cartOf(m),!!opt.cart]);
   await page.route(/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|[a-z.]*posthog\.com|[a-z0-9.]*sentry\.io)\//,r=>r.abort());
-  await page.route(/\/media\/p\//,r=>{const n=parseInt(r.request().url().slice(-17,-5),10)||0;return r.fulfill({status:200,contentType:"image/webp",body:pictures[n%pictures.length]});});
-  await page.route(/\/rest\/v1\/rpc\/[a-z_0-9]+/,async r=>{
+  if(!LIVE)await page.route(/\/media\/p\//,r=>{const n=parseInt(r.request().url().slice(-17,-5),10)||0;return r.fulfill({status:200,contentType:"image/webp",body:pictures[n%pictures.length]});});
+  if(!LIVE)await page.route(/\/rest\/v1\/rpc\/[a-z_0-9]+/,async r=>{
    const fn=r.request().url().split("/rpc/")[1].split("?")[0];let body={};try{body=JSON.parse(r.request().postData()||"{}");}catch{}
    if(opt.fail&&fn==="public_catalog")return r.fulfill({status:503,contentType:"application/json",body:"{}"});
    let data=answer(fn,body,body.p_store||m);
@@ -148,13 +257,31 @@ function inspect(){
    if(opt.empty&&fn==="public_catalog")data=data.filter(x=>!x.approved_category_slugs.includes("fashion"));
    return r.fulfill({status:200,contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:JSON.stringify(data)});
   });
+  if(!LIVE)await page.route(/\/api\/public\/[a-z]+/,async r=>{
+   const u=new URL(r.request().url()),name=u.pathname.split("/").pop(),fn={catalog:"public_catalog",product:"public_product_page",detail:"public_catalog_detail",offers:"public_store_offers",daily:"public_daily_offers",facts:"public_market_facts"}[name];
+   const body={p_store:u.searchParams.get("store")||m,p_slug:u.searchParams.get("slug")||undefined,p_offset:Number(u.searchParams.get("offset")||0)};
+   if(opt.fail&&fn==="public_catalog")return r.fulfill({status:503,contentType:"application/json",body:"{}"});
+   let data=answer(fn,body,body.p_store);
+   if(opt.noDaily&&fn==="public_daily_offers")data=null;
+   if(opt.empty&&fn==="public_catalog")data=data.filter(x=>!x.approved_category_slugs.includes("fashion"));
+   return r.fulfill({status:200,contentType:"application/json",body:JSON.stringify(data)});
+  });
   await page.route(/\/(rest|functions)\/v1\//,r=>r.request().method()==="OPTIONS"?r.fulfill({status:204,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"*"}}):r.fallback());
   try{
    await page.goto(base+url(m),{waitUntil:"domcontentloaded",timeout:40000});
    await page.waitForLoadState("networkidle",{timeout:15000}).catch(()=>{});
    await page.waitForTimeout(900);
    await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]));
+   if(opt.assistant){
+    const opener=width<640?page.locator("[data-tab-ask]"):page.locator("[data-assistant-bubble]");
+    await opener.click();await page.locator("[role=dialog] input").waitFor({timeout:8000});await page.waitForTimeout(300);
+   }
    const problems=await page.evaluate(inspect);
+   if(opt.needs&&!(await page.locator(opt.needs).count()))problems.push("missing on the page: "+opt.needs);
+   if(opt.landsOn&&!new URL(page.url()).pathname.endsWith(opt.landsOn))problems.push("expected to land on "+opt.landsOn+", is on "+new URL(page.url()).pathname);
+   if(opt.assistant)problems.push(...await assistantChecks(page,width,out,label));
+   // Phones: also what she actually sees first (the floating bars are where they really are, not mid-page as in a full-page picture).
+   if(width<640)await page.screenshot({path:path.join(out,label+"-view.png"),animations:"disabled"});
    await page.screenshot({path:path.join(out,label+".png"),fullPage:true,animations:"disabled"});
    if(name==="home"||name==="chooser"){await page.screenshot({path:path.join(out,label+"-top.png"),animations:"disabled"});
     const menu=page.locator("header details > summary").first();
@@ -164,6 +291,7 @@ function inspect(){
   }catch(e){report.push({label,problems:["could not load: "+String(e).slice(0,160)]});console.log("FAILED "+label+": "+String(e).slice(0,160));}
   await context.close();
  }
+ if(LIVE)for(const m of markets)for(const width of [390,1280])await liveJourney(browser,m,width,report);
  await browser.close();
  fs.writeFileSync(path.join(out,"report.json"),JSON.stringify(report,null,1));
  const bad=report.filter(r=>r.problems.length);

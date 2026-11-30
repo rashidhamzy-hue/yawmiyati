@@ -17,9 +17,15 @@ const memory=new Map<MarketCode,{at:number;rows:PublicListing[]}>();
 export async function loadStoreCatalog(market:MarketCode,request:typeof fetch=fetch):Promise<PublicListing[]>{
  const hit=memory.get(market);
  if(request===fetch&&hit&&Date.now()-hit.at<60_000)return hit.rows;
- const rows=byRank(await fetchPublicCatalog(origin,key,market,request));
- if(request===fetch)memory.set(market,{at:Date.now(),rows});
- return rows;
+ try{
+  const rows=byRank(await fetchPublicCatalog(origin,key,market,request));
+  if(request===fetch)memory.set(market,{at:Date.now(),rows});
+  return rows;
+ }catch(error){
+  // A failed refresh does not empty a page that already has products: the rows this page loaded stay for up to 30 minutes.
+  if(request===fetch&&hit&&Date.now()-hit.at<30*60_000)return hit.rows;
+  throw error;
+ }
 }
 export function useStoreCatalog(market:MarketCode,enabled=true):CatalogState{
  const [attempt,setAttempt]=useState(0);

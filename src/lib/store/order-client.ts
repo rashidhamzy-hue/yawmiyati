@@ -10,9 +10,10 @@ import {offerFixturesRequested,previewCatalogActive} from "./offer-source";
  * server prices the order again and answers with the order number. While the owner has not switched order
  * submission on for the market, `fetchCheckoutState` is false and the order button stays off.
  */
-export type OrderOk={status:"ok";order_number:string;event_id:string;next:"call"|"whatsapp"|"review";subtotal_minor:number;delivery_minor:number;total_minor:number;slugs:string[];pieces:number};
+/** `test`: an owner test order (session 7): kept 7 days, never sent for fulfilment, never an analytics purchase. */
+export type OrderOk={status:"ok";test?:boolean;order_number:string;event_id:string;next:"call"|"whatsapp"|"review";subtotal_minor:number;delivery_minor:number;total_minor:number;slugs:string[];pieces:number};
 export type OrderAnswer=OrderOk
- |{status:"refused"}
+ |{status:"refused";test?:boolean}
  |{status:"price_changed";quote:{subtotal_minor:number;delivery_minor:number;total_minor:number}}
  |{status:"fix_form";field:"phone"|"city"|"address"|"destination";reason:string;other_market:MarketCode|null}
  |{status:"unavailable"}|{status:"checkout_off"}|{status:"try_again"};
@@ -23,7 +24,7 @@ const rec=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Ar
 export function parseOrderAnswer(data:unknown):OrderAnswer{
  if(!rec(data))return {status:"try_again"};
  if(data["status"]==="ok"&&typeof data["order_number"]==="string"&&/^[A-Z]{2}-\d{7}$/.test(data["order_number"])&&typeof data["event_id"]==="string"&&int(data["total_minor"])&&int(data["subtotal_minor"])&&int(data["delivery_minor"]))
-  return {status:"ok",order_number:data["order_number"],event_id:data["event_id"],next:data["next"]==="whatsapp"?"whatsapp":data["next"]==="review"?"review":"call",
+  return {status:"ok",...(data["test"]===true?{test:true}:{}),order_number:data["order_number"],event_id:data["event_id"],next:data["next"]==="whatsapp"?"whatsapp":data["next"]==="review"?"review":"call",
    subtotal_minor:data["subtotal_minor"],delivery_minor:data["delivery_minor"],total_minor:data["total_minor"],
    slugs:(Array.isArray(data["slugs"])?data["slugs"]:[]).filter((s):s is string=>typeof s==="string").slice(0,20),pieces:int(data["pieces"])?data["pieces"]:1};
  if(data["status"]==="price_changed"&&rec(data["quote"])&&int(data["quote"]["total_minor"])&&int(data["quote"]["subtotal_minor"])&&int(data["quote"]["delivery_minor"]))
@@ -52,7 +53,9 @@ export async function fetchCheckoutState(market:MarketCode,request:typeof fetch=
  }catch{return false;}
 }
 
-export type OrderRequest={market:MarketCode;event_id:string;lines:readonly CartLine[];form:CodForm;destination:string|null;expected_total_minor:number};
+export type OrderRequest={market:MarketCode;event_id:string;lines:readonly CartLine[];form:CodForm;destination:string|null;expected_total_minor:number;
+ /** The signed-in owner's session token, when the page is in owner test mode. The server decides from it; see owner-session.ts. */
+ ownerToken?:string|null};
 export function orderBody(r:OrderRequest):string{
  const a=getAttribution(),touch=(t:typeof a.first)=>t?{source:t.source,medium:t.medium,campaign:t.campaign,click_ids:t.click_ids}:null;
  return JSON.stringify({market:r.market,event_id:r.event_id,destination:r.destination,expected_total_minor:r.expected_total_minor,
@@ -63,17 +66,17 @@ export async function submitCodOrder(r:OrderRequest,request:typeof fetch=fetch):
  const {origin,key}=catalogConfig;
  if(!origin||!key)return {status:"checkout_off"};
  try{
-  const response=await request(new URL("/functions/v1/yawmiyati-order",origin),{method:"POST",headers:{apikey:key,authorization:"Bearer "+key,"Content-Type":"application/json"},body:orderBody(r),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(30000)});
+  const response=await request(new URL("/functions/v1/yawmiyati-order",origin),{method:"POST",headers:{apikey:key,authorization:"Bearer "+(r.ownerToken||key),"Content-Type":"application/json"},body:orderBody(r),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(30000)});
   return parseOrderAnswer(await response.json());
  }catch{return {status:"try_again"};}
 }
 
 /** The thank-you page reads this once: order number and totals only, kept for this browser tab. */
-export type PlacedOrder={market:MarketCode;order_number:string;total_minor:number;delivery_minor:number;next:OrderOk["next"]};
+export type PlacedOrder={market:MarketCode;order_number:string;total_minor:number;delivery_minor:number;next:OrderOk["next"];test?:boolean};
 const PLACED="yawmiyati.order.placed";
 export function rememberPlacedOrder(o:PlacedOrder){try{window.sessionStorage.setItem(PLACED,JSON.stringify(o));}catch{/* the page still shows the number from its address */}}
 export function placedOrder(market:MarketCode,orderNumber:string):PlacedOrder|null{
  try{const v:unknown=JSON.parse(window.sessionStorage.getItem(PLACED)??"null");
-  return rec(v)&&v["market"]===market&&v["order_number"]===orderNumber&&int(v["total_minor"])&&int(v["delivery_minor"])?{market,order_number:orderNumber,total_minor:v["total_minor"],delivery_minor:v["delivery_minor"],next:v["next"]==="whatsapp"?"whatsapp":v["next"]==="review"?"review":"call"}:null;
+  return rec(v)&&v["market"]===market&&v["order_number"]===orderNumber&&int(v["total_minor"])&&int(v["delivery_minor"])?{market,order_number:orderNumber,total_minor:v["total_minor"],delivery_minor:v["delivery_minor"],next:v["next"]==="whatsapp"?"whatsapp":v["next"]==="review"?"review":"call",...(v["test"]===true?{test:true}:{})}:null;
  }catch{return null;}
 }

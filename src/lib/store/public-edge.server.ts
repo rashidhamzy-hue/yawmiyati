@@ -1,0 +1,124 @@
+/**
+ * The storefront's own copy of the public catalogue answers (session 7, 30 Nov 2026).
+ *
+ * The browser no longer asks the database directly for the catalogue, a product page, the offers or the delivery
+ * facts: it asks this Worker (`GET /api/public/<name>?store=sa&…`), which
+ *   1. answers from its own copy while that copy is younger than FRESH_MS (60 s);
+ *   2. otherwise asks the database (the same public functions, the same publishable key, the visitors' 3 s limit);
+ *   3. if the database errors or does not answer in time, serves the last good copy, but only while that copy is
+ *      younger than STALE_MS (30 minutes). Never longer: a product hidden since then cannot stay visible past that.
+ * The last good copy lives in the Worker's private R2 bucket (binding MEDIA, key prefix `public-copy/`), because the
+ * edge cache does nothing on a workers.dev address; the edge cache and the isolate's memory sit in front where they work.
+ *
+ * Money safety: nothing here is ever used to charge. The order endpoint prices every order again on the server from
+ * the live database (supabase/functions/_shared/order/submit.ts), and a total that differs from what the shopper saw
+ * is shown to her before anything is sent (test: src/test/public-edge.test.ts, "a stale price is never charged").
+ * Search, the checkout switch and orders are never served from a copy.
+ */
+import {publicBrowserConfig} from "./staging-public-config";
+
+export const FRESH_MS=60_000;
+export const STALE_MS=30*60_000;
+const TIMEOUT_MS=3500;
+const MARKETS=["sa","ae","om","eg","iq"] as const;
+const SLUG=/^[^/?#\\\s]{1,200}$/u;
+
+type Bucket={get(key:string):Promise<{text():Promise<string>;uploaded?:Date}|null>;put(key:string,value:string,options?:{httpMetadata?:{contentType?:string}}):Promise<unknown>};
+export type EdgeDeps={request:typeof fetch;bucket:Bucket|null;cache:Cache|null;waitUntil:(p:Promise<unknown>)=>void;now:()=>number;origin:string;key:string};
+type Plan={id:string;fn:string;body:Record<string,unknown>;keepEvery:number};
+
+/** What may be asked, and the exact database call it becomes. Anything else is refused. */
+export function planFor(name:string,q:URLSearchParams):Plan|null{
+ const store=q.get("store")??"";
+ if(!(MARKETS as readonly string[]).includes(store))return null;
+ const slug=q.get("slug")??"";
+ switch(name){
+  case "catalog":{
+   const offset=Number(q.get("offset")??"0");
+   if(!Number.isInteger(offset)||offset<0||offset>900||offset%100)return null;
+   return {id:`catalog/${store}/${offset}`,fn:"public_catalog",body:{p_store:store,p_limit:100,p_offset:offset},keepEvery:60_000};
+  }
+  case "product":return SLUG.test(slug)?{id:`product/${store}/${slug}`,fn:"public_product_page",body:{p_store:store,p_slug:slug},keepEvery:300_000}:null;
+  case "detail":return SLUG.test(slug)?{id:`detail/${store}/${slug}`,fn:"public_catalog_detail",body:{p_store:store,p_slug:slug},keepEvery:300_000}:null;
+  case "offers":return {id:`offers/${store}`,fn:"public_store_offers",body:{p_store:store},keepEvery:60_000};
+  case "daily":return {id:`daily/${store}`,fn:"public_daily_offers",body:{p_store:store},keepEvery:60_000};
+  case "facts":return {id:`facts/${store}`,fn:"public_market_facts",body:{p_store:store},keepEvery:300_000};
+  default:return null;
+ }
+}
+
+const memory=new Map<string,{at:number;body:string}>();
+const kept=new Map<string,number>();
+const reported=new Map<string,number>();
+/** Tests start from an empty isolate. */
+export function resetEdgeMemory(){memory.clear();kept.clear();reported.clear();}
+/**
+ * Tell the database a visitor's read failed (it counts by store and hour for the owner page: public_read_report).
+ * At most one report per store every 30 seconds from this isolate; a failed report is dropped.
+ */
+function report(plan:Plan,served:boolean,d:EdgeDeps){
+ const store=String(plan.body["p_store"]),id=store+(served?"+":"-"),now=d.now();
+ if(now-(reported.get(id)??0)<30_000)return;
+ reported.set(id,now);
+ d.waitUntil(Promise.resolve().then(()=>d.request(new URL("/rest/v1/rpc/public_read_report",d.origin),{method:"POST",headers:{apikey:d.key,"content-type":"application/json"},
+  body:JSON.stringify({p_store:store,p_served:served}),redirect:"error",signal:AbortSignal.timeout(TIMEOUT_MS)})).catch(()=>undefined));
+}
+const remember=(id:string,at:number,body:string)=>{if(memory.size>600)memory.clear();memory.set(id,{at,body});};
+
+const answer=(body:string,source:"fresh"|"database"|"last-good",ageMs:number)=>new Response(body,{status:200,headers:{
+ "content-type":"application/json; charset=utf-8",
+ // The browser never keeps its own copy: freshness is decided here, in one place.
+ "cache-control":"no-store","x-yawmiyati-copy":source,"x-yawmiyati-age":String(Math.max(0,Math.round(ageMs/1000)))}});
+const unavailable=()=>new Response(JSON.stringify({error:"unavailable"}),{status:503,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","retry-after":"5"}});
+
+export async function readPublic(plan:Plan,d:EdgeDeps):Promise<Response>{
+ const now=d.now(),hit=memory.get(plan.id);
+ if(hit&&now-hit.at<FRESH_MS)return answer(hit.body,"fresh",now-hit.at);
+ const cacheKey=new Request("https://public-copy.yawmiyati.invalid/"+encodeURI(plan.id));
+ if(d.cache){
+  const cached=await d.cache.match(cacheKey).catch(()=>undefined);
+  const at=Number(cached?.headers.get("x-saved-at")??0);
+  if(cached&&at&&now-at<FRESH_MS){const body=await cached.text();remember(plan.id,at,body);return answer(body,"fresh",now-at);}
+ }
+ let body:string|null=null;
+ try{
+  const response=await d.request(new URL("/rest/v1/rpc/"+plan.fn,d.origin),{method:"POST",headers:{apikey:d.key,"content-type":"application/json"},body:JSON.stringify(plan.body),redirect:"error",signal:AbortSignal.timeout(TIMEOUT_MS)});
+  if(response.ok){const text=await response.text();JSON.parse(text);body=text;}
+ }catch{body=null;}
+ if(body!==null){
+  remember(plan.id,now,body);
+  if(d.cache)d.waitUntil(d.cache.put(cacheKey,new Response(body,{headers:{"content-type":"application/json","cache-control":"max-age=60","x-saved-at":String(now)}})).catch(()=>undefined));
+  // The last good copy is rewritten at most once a minute (catalogue, offers) or once in five minutes (a product page).
+  if(d.bucket&&now-(kept.get(plan.id)??0)>=plan.keepEvery){
+   if(kept.size>2000)kept.clear();
+   kept.set(plan.id,now);
+   d.waitUntil(d.bucket.put("public-copy/"+plan.id+".json",body,{httpMetadata:{contentType:"application/json"}}).catch(()=>{kept.delete(plan.id);}));
+  }
+  return answer(body,"database",0);
+ }
+ // The database failed. The isolate's own copy first, then the stored one; both only inside the 30 minutes.
+ if(hit&&now-hit.at<STALE_MS){report(plan,true,d);return answer(hit.body,"last-good",now-hit.at);}
+ if(d.bucket){
+  try{
+   const object=await d.bucket.get("public-copy/"+plan.id+".json");
+   const at=object?.uploaded instanceof Date?object.uploaded.getTime():0;
+   if(object&&at&&now-at<STALE_MS){const text=await object.text();JSON.parse(text);report(plan,true,d);return answer(text,"last-good",now-at);}
+  }catch{/* no usable copy */}
+ }
+ report(plan,false,d);
+ return unavailable();
+}
+
+/** `/api/public/<name>`: null when the request is for something else. */
+export async function handlePublicRead(request:Request,env:unknown,ctx:unknown):Promise<Response|null>{
+ const url=new URL(request.url);
+ if(!url.pathname.startsWith("/api/public/"))return null;
+ if(request.method!=="GET")return new Response(null,{status:405});
+ const plan=planFor(url.pathname.slice("/api/public/".length),url.searchParams);
+ if(!plan)return new Response(JSON.stringify({error:"invalid"}),{status:400,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
+ const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
+ const media=env&&typeof env==="object"?(env as {MEDIA?:unknown}).MEDIA:null;
+ const bucket=media&&typeof (media as Bucket).get==="function"&&typeof (media as Bucket).put==="function"?media as Bucket:null;
+ const waitUntil=(p:Promise<unknown>)=>{const c=ctx as {waitUntil?:(p:Promise<unknown>)=>void}|null;if(c?.waitUntil)c.waitUntil(p);else void p;};
+ return readPublic(plan,{request:fetch,bucket,cache:(globalThis as {caches?:{default?:Cache}}).caches?.default??null,waitUntil,now:Date.now,origin,key});
+}

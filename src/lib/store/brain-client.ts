@@ -35,7 +35,13 @@ export type OwnerHome = {
   sync: { last_sync_at: string | null; max_age_hours: number; hours_left: number | null; products: number };
   on_store: { products: number; visible: number };
   builds: OwnerBuild[]; budget: AiBudget; store_today_microusd: number; store_daily_cap_microusd: number | null; health: AiHealth | null;
+  /** Session 7: how the storefront's own reads are doing (null until its migration is applied). */
+  store_speed?: StoreSpeed | null;
+  /** Session 7: the owner's test orders of the last 7 days. */
+  test_orders?: TestOrder[] | null;
 };
+export type StoreSpeed = { ok: boolean; visible?: boolean; serving: "prepared" | "live"; products: number; build_ms: number | null; age_seconds: number | null; last_error: string | null; last_error_at: string | null; last_good_served_24h: number; failed_24h: number };
+export type TestOrder = { order_number: string; created_at: string; deleted_at: string; would_do: "allow" | "confirm_whatsapp" | "hold" | "refuse"; would_reasons: string[]; total_minor: number; total_usd: number; products: { quantity: number; title: string }[] | null };
 /** Plain-English reasons for the owner: why an approved product was not published, or why a published one is hidden. */
 /** A price change (or a pause) the brain proposes after a Taager sync or new shop prices. Money in minor units; per_usd for dollar display. */
 export type RepriceProposal = { id: string; listing_id: string; title: string | null; slug: string | null; action: "change" | "pause"; old_price_minor: number; new_price_minor: number | null;
