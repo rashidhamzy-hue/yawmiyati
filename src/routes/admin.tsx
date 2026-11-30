@@ -4,11 +4,12 @@ import { OfferSelectionDemo } from "../components/owner/OfferSelectionDemo";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
 import { createFileRoute } from "@tanstack/react-router";
 import {AlertTriangle,BarChart3,Boxes,ChartNoAxesCombined,ClipboardCheck,ExternalLink,LockKeyhole,LogOut,PackageSearch,PauseCircle,RefreshCw,Settings2,ShieldCheck,ShoppingBag,Users,Wallet,type LucideIcon} from "lucide-react";
-import { useState, useRef, useMemo, useEffect, type FormEvent, type ReactNode } from "react";
+import { Component, useState, useRef, useMemo, useEffect, type FormEvent, type ReactNode } from "react";
 import { dashboardClient, type OwnerSession, type DashboardSummary, type MarketPerformance, type CatalogRow, type Recommendation, type AiPolicy } from "../lib/store/dashboard-client";
 import { CommercialReview } from "@/components/store/CommercialReview";
 import { OwnerActionQueue } from "@/components/store/OwnerActionQueue";
 import { BrainPanel } from "@/components/owner/BrainPanel";
+import { StoreHome } from "@/components/owner/StoreHome";
 import { TaagerImport } from "@/components/owner/TaagerImport";
 import { TaagerRules } from "@/components/owner/TaagerRules";
 import { OffersPanel } from "@/components/owner/OffersPanel";
@@ -41,6 +42,8 @@ function OwnerDashboard(){
  const catalogPageInFlight=useRef(false);
  const [error,setError]=useState("");
  const [busy,setBusy]=useState(false);
+ // The older tools load only when the owner opens "Details": the simple page never waits for them or breaks with them.
+ const [detailsOpen,setDetailsOpen]=useState(false);
  const generation=useRef(0);
  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
  const reviewClient=useMemo(()=>{try{return dashboardClient(origin,key)}catch{return null}},[origin,key]);
@@ -141,11 +144,15 @@ function OwnerDashboard(){
       className={"inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-bold transition-colors "+(active?"border-primary bg-primary text-primary-foreground":"bg-card hover:border-primary/40")}>
       <span aria-hidden="true">{marketIdentity[m].flag}</span>{names[m]}<span className={"text-[11px] font-semibold "+(active?"text-primary-foreground/75":"text-muted-foreground")}>{markets[m].currency}</span></button>;})}
     </div>
-    <nav aria-label="Dashboard sections" className="flex gap-1 overflow-x-auto text-xs font-bold">{sections.map(([name,href])=><a href={href} key={href} className="shrink-0 rounded-full px-3 py-2 text-muted-foreground hover:bg-primary-soft hover:text-primary">{name}</a>)}</nav>
    </div>
+   {origin&&key&&<PanelBoundary key={"home-b-"+market} name="This store's page"><StoreHome key={"home-"+market} market={market} name={names[market]} origin={origin} publicKey={key} token={token}/></PanelBoundary>}
+   {/* Everything else: research details, logs, settings and the older tools. Closed unless the owner opens it. */}
+   <details className="group rounded-3xl border bg-card/60 p-5" onToggle={e=>setDetailsOpen((e.currentTarget as HTMLDetailsElement).open)}>
+    <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold text-muted-foreground"><Settings2 className="h-4 w-4" aria-hidden="true"/>Details for {names[market]}<span className="font-normal">: research, logs, Taager's rules, offers, order checks, assistant, autopilot</span><span className="ml-auto text-xs group-open:hidden">Open</span><span className="ml-auto hidden text-xs group-open:inline">Close</span></summary>
+    {detailsOpen&&<div className="mt-5 space-y-6">
    {error&&<div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"><span>{error}</span><button type="button" onClick={()=>void load(market,token)} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-destructive/40 px-4 font-semibold"><RefreshCw className="h-4 w-4" aria-hidden="true"/>Retry</button></div>}
    <section id="overview" aria-label="Market overview" aria-busy={loading} className="scroll-mt-32 space-y-4">
-    <div className="flex flex-wrap items-end justify-between gap-2"><h1 className="text-2xl font-extrabold">{marketIdentity[market].flag} {names[market]}</h1><span className="rounded-full border px-3 py-1 text-xs font-bold text-muted-foreground">Not launched · checkout off</span></div>
+    <div className="flex flex-wrap items-end justify-between gap-2"><h1 className="text-2xl font-extrabold">{marketIdentity[market].flag} {names[market]}</h1><span className="rounded-full border px-3 py-1 text-xs font-bold text-muted-foreground">Recorded figures</span></div>
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
      <Stat icon={ShoppingBag} label="Recorded orders" value={data?String(data.orders):null} loading={loading}/>
      <Stat icon={Users} label="Customers" value={data?String(data.customers):null} loading={loading}/>
@@ -159,14 +166,14 @@ function OwnerDashboard(){
      <ul className="mt-3 space-y-2">{overview.alerts.map((alert,i)=><li role="status" key={alert.code+":"+i}><p className="font-bold">{alert.title}</p><p className="opacity-80">{alert.detail}</p></li>)}</ul>
     </details>}
    </section>
-   {origin&&key&&<TaagerImport key={"taager-"+market} market={market} origin={origin} publicKey={key} token={token}/>}
-   {origin&&key&&<TaagerRules key={"rules-"+market} market={market} origin={origin} publicKey={key} token={token}/>}
-   {origin&&key&&<MorningBrief key={"brief-"+market} market={market} origin={origin} publicKey={key} token={token}/>}
-   {origin&&key&&<BrainPanel key={"brain-"+market} market={market} origin={origin} publicKey={key} token={token}/>}
-   {origin&&key&&<DailyOffersPanel key={"daily-offers-"+market} market={market} origin={origin} publicKey={key} token={token}/>}
-   {origin&&key&&<OffersPanel key={"offers-"+market} market={market} origin={origin} publicKey={key} token={token}/>}
-   {origin&&key&&<OrderQualityPanel key={"quality-"+market} market={market} origin={origin} publicKey={key} token={token}/>}
-   {origin&&key&&<AssistantPanel key={"assistant-"+market} market={market} origin={origin} publicKey={key} token={token}/>}
+   {origin&&key&&<PanelBoundary name="TaagerImport"><TaagerImport key={"taager-"+market} market={market} origin={origin} publicKey={key} token={token}/></PanelBoundary>}
+   {origin&&key&&<PanelBoundary name="TaagerRules"><TaagerRules key={"rules-"+market} market={market} origin={origin} publicKey={key} token={token}/></PanelBoundary>}
+   {origin&&key&&<PanelBoundary name="MorningBrief"><MorningBrief key={"brief-"+market} market={market} origin={origin} publicKey={key} token={token}/></PanelBoundary>}
+   {origin&&key&&<PanelBoundary name="Brain"><BrainPanel key={"brain-"+market} market={market} origin={origin} publicKey={key} token={token}/></PanelBoundary>}
+   {origin&&key&&<PanelBoundary name="DailyOffers"><DailyOffersPanel key={"daily-offers-"+market} market={market} origin={origin} publicKey={key} token={token}/></PanelBoundary>}
+   {origin&&key&&<PanelBoundary name="Offers"><OffersPanel key={"offers-"+market} market={market} origin={origin} publicKey={key} token={token}/></PanelBoundary>}
+   {origin&&key&&<PanelBoundary name="OrderQuality"><OrderQualityPanel key={"quality-"+market} market={market} origin={origin} publicKey={key} token={token}/></PanelBoundary>}
+   {origin&&key&&<PanelBoundary name="Assistant"><AssistantPanel key={"assistant-"+market} market={market} origin={origin} publicKey={key} token={token}/></PanelBoundary>}
    {data&&<OwnerActionQueue market={market} catalog={catalog} recommendations={recommendations} policy={policy}/>}
    {performance&&<Card id="performance" title={"Performance · last "+performance.window_days+" days"} icon={ChartNoAxesCombined}>
     <OrderOutcomes p={performance}/>
@@ -201,15 +208,21 @@ function OwnerDashboard(){
     <button disabled={busy} onClick={()=>void pauseAi()} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-destructive/40 px-4 text-sm font-bold text-destructive hover:bg-destructive/5 disabled:opacity-50"><PauseCircle className="h-4 w-4" aria-hidden="true"/>Pause {names[market]} automation</button>
    </Card>}
    {data&&<details className="rounded-3xl border bg-card p-5 shadow-soft"><summary className="cursor-pointer text-sm font-bold">Offer storefront preview (test fixtures)</summary><div className="mt-4"><OfferSelectionDemo key={market} market={market}/></div></details>}
-   <p className="text-xs leading-6 text-muted-foreground">Figures are recorded observations for the selected store, not settled profit. Nothing here publishes products, turns on checkout or sends orders to the supplier.</p>
+    </div>}
+   </details>
   </>}
   </div>
  </main>;
 }
 
 const names:Record<MarketCode,string>={sa:"Saudi Arabia",ae:"UAE",om:"Oman",eg:"Egypt",iq:"Iraq"};
-const sections=[["Overview","#overview"],["Brain","#brain"],["Performance","#performance"],["Catalog","#catalog"],["Approvals","#approvals"],["Reviews","#reviews"],["Safety","#safety"]] as const;
 const inputClass="block h-12 w-full rounded-xl border bg-background px-4 text-base outline-none transition-shadow focus:border-primary focus:ring-2 focus:ring-primary/20";
+/** One section failing to draw must never blank the whole owner page: it says so in its own place. */
+class PanelBoundary extends Component<{name:string;children:ReactNode},{failed:boolean}>{
+ state={failed:false};
+ static getDerivedStateFromError(){return {failed:true};}
+ render(){return this.state.failed?<p role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{this.props.name} could not be shown. The rest of the page still works; reload to try again, and tell Claude if it stays.</p>:this.props.children;}
+}
 function Field({label,children}:{label:string;children:ReactNode}){
  return <label className="block space-y-1.5 text-sm font-semibold"><span>{label}</span>{children}</label>;
 }

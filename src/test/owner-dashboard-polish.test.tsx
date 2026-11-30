@@ -28,6 +28,10 @@ describe("polished owner dashboard",()=>{
   fireEvent.change(screen.getByLabelText("Email"),{target:{value:"o@x.com"}});
   fireEvent.change(screen.getByLabelText("Password"),{target:{value:"pw"}});
   fireEvent.click(screen.getByRole("button",{name:"Sign in"}));
+  // Session 6: the older tools sit behind "Details", closed and not even loaded until the owner opens it.
+  const details=await waitFor(()=>{const d=document.querySelector("details");if(!d)throw Error("no Details yet");return d as HTMLDetailsElement;});
+  expect(screen.queryByText("Coffee cup")).toBeNull();expect(screen.queryByRole("region",{name:"Market overview"})).toBeNull();
+  details.open=true;fireEvent(details,new Event("toggle"));
   await screen.findByText("Coffee cup",undefined,{timeout:3000}).catch(()=>null);
   await waitFor(()=>expect(screen.getAllByText("Coffee cup").length).toBeGreaterThan(0));
   const overview=screen.getByRole("region",{name:"Market overview"});
