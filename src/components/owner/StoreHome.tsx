@@ -272,7 +272,25 @@ function OrderSystem({ market, brain }: { market: MarketCode; brain: ReturnType<
       ? <p className="mt-1 text-sm text-muted-foreground"><span className="font-semibold text-emerald-700">Linked.</span> Orders can reach <span dir="ltr">{st.site_url.replace("https://", "")}</span> and, through Taager's plugin there, Taager. Linked {st.connected_at ? new Date(st.connected_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : ""}. Ordering stays off until you switch checkout on.</p>
       : <p className="mt-1 text-sm text-muted-foreground">Not linked yet. One click: WooCommerce on <span dir="ltr">{st?.site_url.replace("https://", "") ?? "the connector site"}</span> asks you to approve, then sends its key straight to our server (nobody copies a key). Sign in to that site first (hPanel → WordPress admin) in this browser.</p>}
     <button type="button" disabled={busy || !st} onClick={() => void connect()} className="mt-3 inline-flex min-h-11 items-center rounded-full border border-primary px-5 text-sm font-bold text-primary disabled:opacity-50" data-connect-woo="">{busy ? "Opening…" : st?.connected ? "Link again" : "Link the order system"}</button>
+    {st?.connected && <PickList market={market} brain={brain} />}
     {err && <p className="mt-2 text-sm text-red-700">{err}</p>}
+  </div>;
+}
+/** Copies "ym:<market>:<ids>" for the Taager add bookmarklet: every product on the store must also be in the connector site. */
+function PickList({ market, brain }: { market: MarketCode; brain: ReturnType<typeof brainClient> }) {
+  const [msg, setMsg] = useState("");
+  const copy = async () => {
+    try {
+      const ids = await brain.storeTaagerIds(market);
+      if (!ids.length) { setMsg("No product is on the store yet."); return; }
+      const text = `ym:${market}:${ids.join(",")}`;
+      try { await navigator.clipboard.writeText(text); setMsg(`Copied: ${ids.length} products. On taager.com (${market.toUpperCase()}), open all products, press the "Taager add all" bookmark and paste.`); }
+      catch { window.prompt("Copy this list, then paste it into the Taager add bookmark:", text); }
+    } catch { setMsg("Could not read the store's products. Try again."); }
+  };
+  return <div className="mt-3">
+    <button type="button" onClick={() => void copy()} className="inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold" data-copy-picks="">Copy the store's products for Taager</button>
+    {msg && <p className="mt-2 text-sm text-muted-foreground">{msg}</p>}
   </div>;
 }
 const WOULD: Record<TestOrder["would_do"], string> = {

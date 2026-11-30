@@ -98,6 +98,8 @@ export function brainClient(origin: string, publicKey: string, token: string, re
   }
   return {
     overview: (m: MarketCode) => { assertMarket(m); return rpc<BrainOverview>("brain_dashboard", { p_store: m }); },
+    /** Taager product ids of everything on the store (for the "Taager add" pick list). */
+    storeTaagerIds: (m: MarketCode) => { assertMarket(m); return rpc<number[] | null>("owner_store_taager_ids", { p_store: m }).then((x) => x ?? []); },
     /** The market's hidden WooCommerce site: linked to our backend or not. */
     wooStatus: (m: MarketCode) => { assertMarket(m); return rpc<WooStatus>("woo_connection_status", { p_store: m }); },
     /** One-time link (30 minutes) to WooCommerce's own approval screen; the key goes straight to our server. */
