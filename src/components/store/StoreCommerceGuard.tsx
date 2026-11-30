@@ -35,6 +35,11 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  // (Read from storage here: the hook's cart is empty on the first paint, before the stored cart arrives.)
  // Never in the preview or fixture catalogue, which has its own cart and order page.
  useEffect(()=>{if(type==="checkout"&&offers.state==="off"&&!offerFixturesRequested&&!previewCatalogActive()&&!readCart(market).lines.length)window.location.replace("/"+market+"/cart");},[type,offers.state,market]);
+ // The stored cart arrives after the first paint. Until then the cart and order pages show a skeleton, not the
+ // "your cart is empty" page for a moment (seen on staging, 30 Nov).
+ const [hydrated,setHydrated]=useState(false);
+ useEffect(()=>setHydrated(true),[]);
+ if(type!=="order"&&!hydrated)return <StoreFrame market={market} focused={type==="checkout"}>{cartFallback}</StoreFrame>;
  if(type!=="order"&&offers.state==="ready"&&offerCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"}><Suspense fallback={cartFallback}><OfferCartPage market={market} type={type} versions={offers.versions}/></Suspense></StoreFrame>;
  if(type!=="order"&&offers.state==="off"&&shopCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"}><Suspense fallback={cartFallback}><ShopCartPage market={market} type={type}/></Suspense></StoreFrame>;
  const entry=content[type],Icon=entry.icon,path="/"+market,pc=pageCopy(market);
