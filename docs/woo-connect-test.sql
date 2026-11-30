@@ -21,9 +21,11 @@ do $$ declare s jsonb; t uuid; ok boolean; c jsonb; begin
   assert public.woo_connect_finish('sa', t, 'ck_' || repeat('e', 40), 'cs_' || repeat('f', 40), 'read_write'), 'relink';
   assert public.woo_credentials('sa')->>'key' = 'ck_' || repeat('e', 40), 'replaced';
 end $$;
+do $$ begin assert public.owner_store_taager_ids('sa') is not null, 'pick list answers'; end $$;
 -- non-member refused
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000bb","role":"authenticated"}', true), set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-0000000000bb', true);
 do $$ begin
   begin perform public.woo_connect_start('sa'); raise exception 'should have failed'; exception when insufficient_privilege then null; end;
+  begin perform public.owner_store_taager_ids('sa'); raise exception 'should have failed'; exception when insufficient_privilege then null; end;
 end $$;
 rollback;
