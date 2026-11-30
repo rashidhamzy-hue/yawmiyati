@@ -5,6 +5,9 @@
   "compatibility_flags": ["nodejs_compat"],
   // Our own copies of the lifestyle photographs and product pictures (private bucket, read and written only by this Worker).
   // The real address (DNS on Cloudflare since 30 Nov 2026). Indexing stays off until the owner's launch switch (INDEXING_LIVE).
+  // Keep the staging address working: listing routes makes Wrangler turn workers.dev off unless it is said here
+  // (30 Nov 2026: staging served Cloudflare's "nothing here" page for about 20 minutes).
+  "workers_dev": true,
   "routes": [
     { "pattern": "yawmiyati.shop", "custom_domain": true },
     { "pattern": "www.yawmiyati.shop", "custom_domain": true }
