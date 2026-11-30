@@ -131,7 +131,7 @@ describe("near-identical products under different Taager ids",()=>{
  it("the prefilter excludes the twin with a reason before paid research",()=>{
   const row=(sku:string,id:number,name:string,profit:number)=>({market:"sa",sku,product_id:id,variant_id:0,item_type:"product",name,alternatives:null,listing:{financials:{price:100+profit,originalPrice:100,profit}},
    detail:{name,active:true,variant:{sku,images:["https://media.taager.com/"+sku+".jpg"],description:"x",financials:{price:100+profit,originalPrice:100,profit},availability:"available"}}});
-  const rows=prefilter([row("CAR1",1,"سيارة أطفال كهربائية بريموت تحكم أحمر",60),row("CAR2",2,"سيارة أطفال كهربائية بريموت تحكم أزرق",40)].map(r=>normalizeTaager("sa",sa,r as never,now)),TAAGER_MAPPING,sa,10,{now});
+  const rows=prefilter([row("CAR1",1,"سيارة أطفال كهربائية بريموت تحكم أحمر",30),row("CAR2",2,"سيارة أطفال كهربائية بريموت تحكم أزرق",25)].map(r=>normalizeTaager("sa",sa,r as never,now)),TAAGER_MAPPING,sa,10,{now});
   expect(rows.find(r=>r.product_id===1)!.stage).toBe("shortlisted");
   // (a twin in the same title family is reported as family; this pair differs after the 7th word)
   expect(rows.find(r=>r.product_id===2)).toMatchObject({stage:"excluded",reasons:expect.arrayContaining(["near_duplicate_of:1:0"])});

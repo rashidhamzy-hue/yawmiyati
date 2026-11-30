@@ -62,3 +62,12 @@ jobs:
       - name: Deploy order endpoint
         if: steps.token.outputs.ok == 'true'
         run: supabase functions deploy yawmiyati-order --project-ref skhtunkknshvolturqlm --use-api --yes
+      # Live smoke test: one cheap real AI call for each kind of answer the brain depends on (research JSON with web
+      # search, page JSON, the picture check), a few cents at most, so a model or API change that breaks parsing turns
+      # this job red and shows in /admin before the owner pays for a build that fails. The database's scheduler function
+      # calls the endpoint with its own secret; nothing secret passes through this workflow.
+      - name: Live smoke test
+        if: steps.token.outputs.ok == 'true'
+        env:
+          PROJECT: skhtunkknshvolturqlm
+        run: node scripts/smoke-after-deploy.mjs
