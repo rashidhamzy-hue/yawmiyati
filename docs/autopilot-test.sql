@@ -34,7 +34,7 @@ begin
  perform public.brain_daily_save('sa', today, '{"headline":"auto"}',
    jsonb_build_array(jsonb_build_object('kind','retire_product','ref',lb::text,'title','رف','why','400 views and no orders.'),
                      jsonb_build_object('kind','add_product','ref','AUTONEW','title','new','why','new at Taager this month.','data',jsonb_build_object('product_id',900000409))));
- insert into public.store_offers(store_code,kind,listing_id,quantity,price_minor,status) values ('sa','quantity',la,2,27000,'proposed') returning id into good;
+ insert into public.store_offers(store_code,kind,listing_id,quantity,price_minor,status) values ('sa','quantity',la,2,28500,'proposed') returning id into good; -- at or above 2 x Taager's minimum (280)
  insert into public.store_offers(store_code,kind,listing_id,quantity,price_minor,status) values ('sa','quantity',la,3,23000,'proposed') returning id into bad;
 
  -- 1. Off: nothing happens. The settings patch cannot switch it on; a non-member cannot either.

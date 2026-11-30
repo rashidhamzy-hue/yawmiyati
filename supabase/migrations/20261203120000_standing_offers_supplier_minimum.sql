@@ -37,10 +37,10 @@ $a$, $b$                  when b0.price_minor >= b0.separate then 'not_cheaper_t
                   when b0.price_minor < b0.floor_sum then 'under_supplier_minimum'
 $b$);
   if n = v then raise exception 'store_offer_state: set check not found'; end if; v := n;
-  -- sales
-  n := replace(v, $a$                  when s0.price_minor >= s0.unit_price then 'not_cheaper_than_singles'
-$a$, $b$                  when s0.price_minor >= s0.unit_price then 'not_cheaper_than_singles'
-                  when s0.price_minor < coalesce(case when s0.proven then (s0.sale->>'price_minor')::bigint end, s0.unit_floor) then 'under_supplier_minimum'
+  -- sales (after the checks on Taager's own sale, so an ended sale is still reported as ended)
+  n := replace(v, $a$                  when (case when s0.proven then s0.p_taager else s0.p_full end) <= 0 then 'loss'
+$a$, $b$                  when s0.price_minor < coalesce(case when s0.proven then (s0.sale->>'price_minor')::bigint end, s0.unit_floor) then 'under_supplier_minimum'
+                  when (case when s0.proven then s0.p_taager else s0.p_full end) <= 0 then 'loss'
 $b$);
   if n = v then raise exception 'store_offer_state: sale check not found'; end if; v := n;
   execute v;
