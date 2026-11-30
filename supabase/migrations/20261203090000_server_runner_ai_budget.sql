@@ -132,7 +132,8 @@ revoke all on function public.brain_health_latest() from public, anon;
 grant execute on function public.brain_health_latest() to authenticated;
 
 -- The scheduler runs the smoke test once a day through the same endpoint (a few tenths of a cent).
-create or replace function public.brain_smoke_kick() returns integer
+-- The deploy workflow calls it with 'deploy' right after new function code is live.
+create or replace function public.brain_smoke_kick(p_trigger text default 'schedule') returns integer
 language plpgsql volatile security definer set search_path = '' as $$
 declare v_url text; v_secret text;
 begin
@@ -142,11 +143,11 @@ begin
   exception when undefined_table or invalid_schema_name or insufficient_privilege then return 0; end;
   if v_url is null or v_secret is null or v_url !~ '^https://' then return 0; end if;
   perform net.http_post(url := v_url, headers := jsonb_build_object('content-type', 'application/json', 'x-cron-secret', v_secret),
-                        body := jsonb_build_object('store', 'sa', 'action', 'smoke', 'trigger', 'schedule'), timeout_milliseconds := 150000);
+                        body := jsonb_build_object('store', 'sa', 'action', 'smoke', 'trigger', case when p_trigger = 'deploy' then 'deploy' else 'schedule' end), timeout_milliseconds := 150000);
   return 1;
 exception when undefined_function or invalid_schema_name then return 0;
 end $$;
-revoke all on function public.brain_smoke_kick() from public, anon, authenticated;
+revoke all on function public.brain_smoke_kick(text) from public, anon, authenticated;
 do $$ begin
   if exists (select 1 from pg_namespace where nspname = 'cron') then
     perform cron.schedule('yawmiyati-brain-smoke', '50 2 * * *', 'select public.brain_smoke_kick();');
