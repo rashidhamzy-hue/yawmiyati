@@ -6,7 +6,7 @@ import {editorialSrcSet} from "@/lib/store/editorial-srcset";
 import type {MarketCode} from "@/lib/store/markets";
 import {marketExperience} from "@/lib/store/market-experience";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
-import {useOfferVersions} from "@/lib/store/offer-source";
+import {offerFixturesRequested,previewCatalogActive,useOfferVersions} from "@/lib/store/offer-source";
 import {useOfferCart} from "@/lib/store/offer-cart";
 import {lazy,Suspense,useEffect,useState} from "react";
 import {fetchCheckoutState,placedOrder,type PlacedOrder} from "@/lib/store/order-client";
@@ -33,7 +33,8 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  },[market,type,offers.state]);
  // The order page with nothing to order (an old link, an emptied cart) goes back to the cart; nobody lands on a form that cannot be sent.
  // (Read from storage here: the hook's cart is empty on the first paint, before the stored cart arrives.)
- useEffect(()=>{if(type==="checkout"&&offers.state==="off"&&!readCart(market).lines.length)window.location.replace("/"+market+"/cart");},[type,offers.state,market]);
+ // Never in the preview or fixture catalogue, which has its own cart and order page.
+ useEffect(()=>{if(type==="checkout"&&offers.state==="off"&&!offerFixturesRequested&&!previewCatalogActive()&&!readCart(market).lines.length)window.location.replace("/"+market+"/cart");},[type,offers.state,market]);
  if(type!=="order"&&offers.state==="ready"&&offerCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"}><Suspense fallback={cartFallback}><OfferCartPage market={market} type={type} versions={offers.versions}/></Suspense></StoreFrame>;
  if(type!=="order"&&offers.state==="off"&&shopCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"}><Suspense fallback={cartFallback}><ShopCartPage market={market} type={type}/></Suspense></StoreFrame>;
  const entry=content[type],Icon=entry.icon,path="/"+market,pc=pageCopy(market);

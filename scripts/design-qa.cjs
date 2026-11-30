@@ -292,6 +292,38 @@ async function assistantChecks(page,width,out,label){
   await context.close();
  }
  if(LIVE)for(const m of markets)for(const width of [390,1280])await liveJourney(browser,m,width,report);
+ // Other phones and settings: 360 and 414 px wide, a phone on its side, and text enlarged to 130%. Nothing may scroll
+ // sideways, the one floating bar must still be the only one, and the assistant's input must stay on screen.
+ if(!LIVE&&!onlyPages.length||onlyPages.includes("stress"))for(const m of markets.slice(0,process.env.QA_STRESS_ALL==="true"?5:1))
+  for(const [tag,vw,vh,zoom] of [["360",360,740,1],["414",414,896,1],["landscape",844,390,1],["zoom130",390,844,1.3]])
+   for(const [name,url,opt] of [["home",m=>"/"+m,{}],["product",m=>"/"+m+"/p/milk-frother",{}],["cart",m=>"/"+m+"/cart",{cart:true}],["checkout",m=>"/"+m+"/checkout",{cart:true,checkoutOn:true}],["offers-today",m=>"/"+m+"/offers/today",{}],["assistant",m=>"/"+m,{assistant:true}]]){
+    const label=m+"-"+name+"-"+tag,context=await browser.newContext({viewport:{width:vw,height:vh},deviceScaleFactor:1,locale:"ar"}),page=await context.newPage();
+    current=opt;
+    await page.addInitScript(([key,cart,set,z])=>{try{if(set)localStorage.setItem(key,cart);localStorage.setItem("yawmiyati.consent","denied");}catch{}
+     if(z!==1)document.addEventListener("DOMContentLoaded",()=>{document.documentElement.style.fontSize=(z*100)+"%";});},["yawmiyati.cart.v1."+m,cartOf(m),!!opt.cart,zoom]);
+    await page.route(/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|[a-z.]*posthog\.com|[a-z0-9.]*sentry\.io)\//,r=>r.abort());
+    await page.route(/\/media\/p\//,r=>{const n=parseInt(r.request().url().slice(-17,-5),10)||0;return r.fulfill({status:200,contentType:"image/webp",body:pictures[n%pictures.length]});});
+    await page.route(/\/api\/public\/[a-z]+/,async r=>{const u=new URL(r.request().url()),fn={catalog:"public_catalog",product:"public_product_page",detail:"public_catalog_detail",offers:"public_store_offers",daily:"public_daily_offers",facts:"public_market_facts"}[u.pathname.split("/").pop()];
+     return r.fulfill({status:200,contentType:"application/json",body:JSON.stringify(answer(fn,{p_store:u.searchParams.get("store")||m,p_slug:u.searchParams.get("slug")||undefined,p_offset:Number(u.searchParams.get("offset")||0)},m))});});
+    await page.route(/\/rest\/v1\/rpc\/[a-z_0-9]+/,async r=>{const fn=r.request().url().split("/rpc/")[1].split("?")[0];let body={};try{body=JSON.parse(r.request().postData()||"{}");}catch{}
+     return r.fulfill({status:200,contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:JSON.stringify(answer(fn,body,body.p_store||m))});});
+    await page.route(/\/(rest|functions)\/v1\//,r=>r.request().method()==="OPTIONS"?r.fulfill({status:204,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"*"}}):r.fallback());
+    try{
+     await page.goto(base+url(m),{waitUntil:"domcontentloaded",timeout:40000});await page.waitForLoadState("networkidle",{timeout:15000}).catch(()=>{});await page.waitForTimeout(700);
+     const problems=[];
+     if(opt.assistant){await page.locator(vw<640?"[data-tab-ask]":"[data-assistant-bubble]").click();await page.locator("[role=dialog] input").waitFor({timeout:8000});await page.waitForTimeout(300);
+      const input=await page.locator("[role=dialog] input").boundingBox(),close=await page.locator("[data-assistant-close]").boundingBox();
+      if(!input||input.y+input.height>vh+1||input.y<0)problems.push("the assistant's input is off screen");
+      if(!close||close.y<0||close.y+close.height>vh)problems.push("the assistant's close button is off screen");}
+     const o=await page.evaluate(()=>({over:document.documentElement.scrollWidth-document.documentElement.clientWidth,
+      bars:[...document.querySelectorAll("[data-tab-bar],[data-order-bar],[data-buy-bar],[data-assistant-bubble]")].filter(el=>{const r=el.getBoundingClientRect(),s=getComputedStyle(el);return s.display!=="none"&&s.visibility!=="hidden"&&r.height>10&&r.top<innerHeight&&r.bottom>innerHeight-8&&!document.querySelector("[role=dialog]");}).length}));
+     if(o.over>1)problems.push("page scrolls sideways by "+o.over+"px");
+     if(vw<640&&o.bars>1)problems.push(o.bars+" bars float at the bottom");
+     await page.screenshot({path:path.join(out,label+".png"),animations:"disabled"});
+     report.push({label,problems});console.log(problems.length?"PROBLEMS "+label+"\n  - "+problems.join("\n  - "):"ok "+label);
+    }catch(e){report.push({label,problems:["could not load: "+String(e).slice(0,160)]});console.log("FAILED "+label+": "+String(e).slice(0,160));}
+    await context.close();
+   }
  await browser.close();
  fs.writeFileSync(path.join(out,"report.json"),JSON.stringify(report,null,1));
  const bad=report.filter(r=>r.problems.length);
