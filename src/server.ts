@@ -93,8 +93,18 @@ async function edgeCached(request: Request, ctx: MediaContext, load: () => Promi
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
+/** 301 from www.yawmiyati.shop to the same path on yawmiyati.shop; null for every other host. */
+export function wwwRedirect(url: string): Response | null {
+  const u = new URL(url);
+  if (u.hostname !== "www.yawmiyati.shop") return null;
+  u.hostname = "yawmiyati.shop";
+  return new Response(null, { status: 301, headers: { location: u.toString(), "cache-control": "public, max-age=86400" } });
+}
 const handler = {
   async fetch(request: Request, env: unknown, ctx: unknown) {
+    // One address: www.yawmiyati.shop sends visitors (and their path) to yawmiyati.shop.
+    const www = wwwRedirect(request.url);
+    if (www) return www;
     const proxyTarget = posthogProxyTarget(new URL(request.url));
     if (proxyTarget) {
       try { return await proxyPosthog(request, proxyTarget); }
