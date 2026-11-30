@@ -28,7 +28,7 @@ export type PublicationStatus = {
 export type AiBudget = { month: string; limit_microusd: number; spent_microusd: number; brain_microusd: number; assistant_microusd: number; reserved_microusd: number; today_microusd: number; remaining_microusd: number; reached: boolean };
 export type AiHealth = { checked_at: string; trigger: "deploy" | "schedule" | "owner"; ok: boolean; results: { name: string; ok: boolean; detail: string; cost_microusd: number; ms: number }[] };
 export type OwnerBuild = { id: string; stage: string; status: BrainRun["status"]; progress: BrainRun["progress"] & { waiting?: { for: string; products: number; since: string }; prefiltered?: number; taager_catalog_products?: number };
-  error: string | null; created_at: string; updated_at: string; finished_at: string | null; budget_stop: "day" | "month" | null; build: { target?: number; product_ids?: number[] } | null; waiting: number };
+  error: string | null; created_at: string; updated_at: string; finished_at: string | null; budget_stop: "day" | "month" | null; build: { target?: number; product_ids?: number[] } | null; waiting: number; /** Approved but not on the store from this build. */ approved_waiting?: number };
 /** What owner_home returns for one store. */
 export type OwnerHome = {
   store: MarketCode; visible: boolean; checkout: boolean;

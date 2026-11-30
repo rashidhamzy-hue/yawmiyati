@@ -24,6 +24,10 @@ begin
  if (h->'builds'->0->>'waiting')::int <> 3 or (h->'builds'->0->>'status') <> 'awaiting_review' then raise exception 'owner_home does not show the 3 waiting products: %', h->'builds'; end if;
  if h->'budget'->>'limit_microusd' is null or h->'sync'->>'max_age_hours' is null or (h->'sync'->>'hours_left')::numeric > 72 then raise exception 'owner_home shape: %', h; end if;
 
+ -- Approved the old way (decision only): reported as approved and waiting, with nothing published by itself.
+ perform public.brain_decide('om', r, 'approved', jsonb_build_array(jsonb_build_object('product_id', 990001, 'variation_id', 11)));
+ h := public.owner_home('om');
+ if (h->'builds'->0->>'approved_waiting')::int <> 1 or (h->'builds'->0->>'waiting')::int <> 2 then raise exception 'approved-but-unpublished not reported: %', h->'builds'->0; end if;
  n := (select count(*) from public.brain_listings where store_code = 'om');
  j := public.brain_approve_publish('om', r, jsonb_build_array(jsonb_build_object('product_id', 990001, 'variation_id', 11)));
  if (j->>'approved')::int <> 1 then raise exception 'one product must be approved: %', j; end if;
@@ -35,7 +39,7 @@ begin
  if (select count(*) from public.brain_listings where store_code = 'om') <> n + 2 then raise exception 'exactly two products must be on the store (the rejected one never)'; end if;
  if (select status from public.brain_runs where id = r) <> 'done' then raise exception 'the build must be closed once every product is decided'; end if;
  h := public.owner_home('om');
- if (h->'builds'->0->>'waiting')::int <> 0 then raise exception 'nothing may still wait'; end if;
+ if (h->'builds'->0->>'waiting')::int <> 0 or (h->'builds'->0->>'approved_waiting')::int <> 0 then raise exception 'nothing may still wait: %', h->'builds'->0; end if;
 
  perform set_config('request.jwt.claim.sub', gen_random_uuid()::text, true);
  begin perform public.owner_home('om'); raise exception 'stranger read owner_home'; exception when insufficient_privilege then null; end;
