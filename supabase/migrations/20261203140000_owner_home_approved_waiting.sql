@@ -31,3 +31,11 @@ begin
 end $$;
 revoke all on function public.owner_home(text) from public, anon;
 grant execute on function public.owner_home(text) to authenticated;
+
+-- The scheduled smoke test runs twice a week (Monday and Thursday) instead of daily: every deploy already runs it, and
+-- at about $0.03 a run a daily schedule would take $0.90 of a $30 month.
+do $$ begin
+  if exists (select 1 from pg_namespace where nspname = 'cron') then
+    perform cron.schedule('yawmiyati-brain-smoke', '50 2 * * 1,4', 'select public.brain_smoke_kick();');
+  end if;
+end $$;

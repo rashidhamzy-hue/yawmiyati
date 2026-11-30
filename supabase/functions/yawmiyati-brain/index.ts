@@ -5,7 +5,7 @@
 //   ANTHROPIC_API_KEY, WOO_<MARKET>_URL, WOO_<MARKET>_KEY, WOO_<MARKET>_SECRET (e.g. WOO_SA_URL).
 import { createDb } from "../_shared/brain/db.ts";
 import { isMarket, MARKETS, type Market } from "../_shared/brain/markets.ts";
-import { step, wooGet, type WooCreds } from "../_shared/brain/runner.ts";
+import { recheckPages, step, wooGet, type WooCreds } from "../_shared/brain/runner.ts";
 import { callClaude, cancelBatch } from "../_shared/brain/anthropic.ts";
 
 const ALLOWED_ORIGINS = new Set([
@@ -97,6 +97,11 @@ Deno.serve(async (req) => {
         if (!body.run_id) return json({ error: "run_id_required" }, 400, origin);
         const run = await step({ db, market: store, woo, anthropicKey }, body.run_id);
         return json({ run, spent_today_microusd: await db.rpc("brain_spent_today", { p_store: store }) }, 200, origin);
+      }
+      case "recheck": {
+        // Free: the build's pages are read again with today's checker, so a flag that no longer applies stops blocking them.
+        if (!body.run_id || !/^[0-9a-f-]{36}$/i.test(body.run_id)) return json({ error: "run_id_required" }, 400, origin);
+        return json(await recheckPages({ db, market: store, woo, anthropicKey }, body.run_id), 200, origin);
       }
       case "resume": {
         const rows = await db.patch("brain_runs", `id=eq.${body.run_id}&store_code=eq.${store}&status=eq.paused_budget`, { status: "running", updated_at: new Date().toISOString() });

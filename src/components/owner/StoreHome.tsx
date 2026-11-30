@@ -15,7 +15,7 @@ import type { MarketCode } from "@/lib/store/markets";
 type Props = { market: MarketCode; name: string; origin: string; publicKey: string; token: string };
 type Status = "done" | "needs" | "waiting";
 /** Measured on the real Saudi runs after the session-6 cost cuts (docs/AI-COSTS.md): research share + page. */
-export const COST_PER_NEW_PRODUCT_USD = 0.05;
+export const COST_PER_NEW_PRODUCT_USD = 0.06;
 
 const STAGE_TEXT: Record<string, string> = { ingest: "Reading the Taager catalogue", audit: "Checking the catalogue", prefilter: "Choosing candidates", research: "Checking shop prices", decide: "Setting prices", content: "Writing the pages", merchandise: "Arranging the store", review: "Ready for you" };
 const pill: Record<Status, string> = { done: "border-emerald-200 bg-emerald-50 text-emerald-800", needs: "border-amber-300 bg-amber-50 text-amber-900", waiting: "border-border bg-muted text-muted-foreground" };
@@ -161,7 +161,7 @@ export function StoreHome({ market, name, origin, publicKey, token }: Props) {
         {build && (build.status === "running" || build.status === "paused_budget") && <button type="button" disabled={!!busy} onClick={() => { if (window.confirm("Stop this build? What is already paid for is kept and reused next time.")) void act("cancel", async () => { await brain.cancel(market, build.id); return "Build stopped."; }); }} className="ml-auto shrink-0 text-xs font-bold underline">Stop</button>}</p>}
       {home.builds.filter((x) => (x.approved_waiting ?? 0) > 0).map((x) => <p key={"aw-" + x.id} className="mb-4 flex flex-wrap items-center gap-3 rounded-xl border border-amber-300 bg-amber-50 px-3 py-2 text-sm text-amber-950">
         <span className="min-w-0 flex-1 basis-56">{x.approved_waiting} product{x.approved_waiting === 1 ? "" : "s"} you approved {x.approved_waiting === 1 ? "is" : "are"} not on the store yet.</span>
-        <button type="button" disabled={!!busy} onClick={() => void act("publish-" + x.id, async () => { const r = await brain.publish(market, x.id); return `${r.published + r.updated} put on the store.` + (r.skipped.length ? " Left out: " + r.skipped.map((k) => `"${k.title}" (${PUBLISH_REASONS[k.reason] ?? k.reason})`).join("; ") + ". The brain will rewrite these pages in its next build." : ""); })}
+        <button type="button" disabled={!!busy} onClick={() => void act("publish-" + x.id, async () => { await brain.recheck(market, x.id).catch(() => null); const r = await brain.publish(market, x.id); return `${r.published + r.updated} put on the store.` + (r.skipped.length ? " Left out: " + r.skipped.map((k) => `"${k.title}" (${PUBLISH_REASONS[k.reason] ?? k.reason})`).join("; ") + ". The brain will rewrite these pages in its next build." : ""); })}
           className="min-h-10 rounded-full bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50">{busy === "publish-" + x.id ? "Publishing…" : "Put them on the store"}</button>
       </p>)}
       {cards.length > 0 && <div className="mb-4 flex flex-wrap items-center gap-3">

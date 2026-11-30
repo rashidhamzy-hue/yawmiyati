@@ -122,6 +122,8 @@ export function brainClient(origin: string, publicKey: string, token: string, re
     setMonthlyBudget: (usdAmount: number) => { if (!Number.isFinite(usdAmount) || usdAmount < 0 || usdAmount > 1000) throw Error("The monthly AI budget must be between $0 and $1,000"); return rpc<AiBudget>("brain_set_monthly_budget", { p_usd: Math.round(usdAmount * 100) / 100 }); },
     /** Live smoke test: one cheap real AI call per kind of answer (a few cents at most). */
     smoke: (m: MarketCode) => daily<{ ok: boolean; skipped?: string; error?: string; checks?: AiHealth["results"]; cost_microusd?: number }>(m, "smoke"),
+    /** Free: read a build's pages again with today's checker, so a flag that no longer applies stops blocking them. */
+    recheck: (m: MarketCode, run: string) => action<{ checked: number; cleared: number; still_flagged: number }>(m, "recheck", { run_id: run }),
     step: (m: MarketCode, run: string) => action<{ run: BrainRun; spent_today_microusd: number }>(m, "step", { run_id: run }),
     resume: (m: MarketCode, run: string) => action<{ run: BrainRun | null }>(m, "resume", { run_id: run }),
     cancel: (m: MarketCode, run: string) => action<{ run: BrainRun | null }>(m, "cancel", { run_id: run }),

@@ -214,3 +214,45 @@ describe("found when the stuck Saudi build finally ran on the server (30 Nov)",(
   expect(f?.say).toBe("جهاز التحكم");
  });
 });
+
+describe("the big build (100 products from a full catalogue)",()=>{
+ it("finishes on the server in small steps: batches of at most 15 research requests, never a product researched twice, no raw payload after the audit",async()=>{
+  const w=world({products:900,settings:{daily_budget_microusd:50_000_000}});
+  // Sections spread like a real catalogue, so the 35% section cap does not empty the shortlist.
+  const cats=[553,560,570,580,590,600,610];w.t.taager_catalog.forEach((r,i)=>{(r.detail as {categoryId:number}).categoryId=cats[i%cats.length];});
+  w.t.brain_runs[0].summary={build:{target:100}};
+  const run=await w.advance(400);
+  expect(run.status).toBe("awaiting_review");
+  const research=[...w.ai.batches.values()].map(b=>b.requests.filter(r=>r.custom_id.startsWith("r_")));
+  expect(Math.max(...research.map(r=>r.length))).toBeLessThanOrEqual(15);
+  const ids=research.flat().map(r=>r.custom_id);expect(new Set(ids).size).toBe(ids.length);
+  const selected=w.t.brain_product_analysis.filter(r=>r.stage==="selected").length;
+  expect(selected).toBeGreaterThan(0);expect(ids.length).toBeLessThanOrEqual(400);
+  // What was paid for, per page that came out: the figure docs/AI-COSTS.md is about.
+  const spent=w.t.brain_cost_ledger.reduce((s,r)=>s+Number(r.cost_microusd),0);
+  expect(spent/selected).toBeLessThan(80_000);
+  expect(w.log.filter(l=>l.table==="supplier_offers"&&l.op==="select"&&/product_id=in/.test(l.q??"")).every(l=>!/[,=]raw(&|,|$)/.test(l.q??""))).toBe(true);
+ },30_000);
+});
+
+import {recheckPages} from "../../supabase/functions/_shared/brain/runner.ts";
+describe("a flag that no longer applies stops blocking a page (free re-check)",()=>{
+ it("clears a stale flag, keeps a real one, never changes the page text",async()=>{
+  const w=world();const run=await w.advance();
+  const pages=w.t.brain_product_analysis.filter(r=>r.stage==="selected");
+  expect(pages.length).toBeGreaterThanOrEqual(2);
+  const stale=pages[0],real=pages[1];
+  const honest=[...((stale.content as {issues:string[]}).issues)];
+  (stale.content as Record<string,unknown>).issues=[...honest.filter(x=>x!=="needs_fix"),"spelling","needs_fix"]; // "spelling": a flag the checker does not raise for this page
+  Object.assign(real.content as Record<string,unknown>,{description:"هذا المنتج حلو كتير وبس.",issues:[]});       // dialect the checker must find
+  const text=JSON.stringify((stale.content as {description:string;title:string;bullets:string[]}).description+(stale.content as {title:string}).title);
+  const calls=w.ai.calls.direct+w.ai.calls.batchCreates;
+  const r=await recheckPages(w.deps,run.id);
+  expect(r.checked).toBe(pages.length);
+  expect((stale.content as {issues:string[]}).issues).not.toContain("spelling");
+  expect((stale.content as {issues:string[]}).issues.slice().sort()).toEqual(honest.slice().sort());
+  expect((real.content as {issues:string[]}).issues).toEqual(expect.arrayContaining(["wrong_dialect","needs_fix"]));
+  expect(JSON.stringify((stale.content as {description:string}).description+(stale.content as {title:string}).title)).toBe(text);
+  expect(w.ai.calls.direct+w.ai.calls.batchCreates).toBe(calls); // no AI call
+ });
+});
