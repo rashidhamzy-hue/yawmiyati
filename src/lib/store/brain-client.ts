@@ -28,7 +28,7 @@ export type PublicationStatus = {
 export type AiBudget = { month: string; limit_microusd: number; spent_microusd: number; brain_microusd: number; assistant_microusd: number; reserved_microusd: number; today_microusd: number; remaining_microusd: number; reached: boolean };
 export type AiHealth = { checked_at: string; trigger: "deploy" | "schedule" | "owner"; ok: boolean; results: { name: string; ok: boolean; detail: string; cost_microusd: number; ms: number }[] };
 export type OwnerBuild = { id: string; stage: string; status: BrainRun["status"]; progress: BrainRun["progress"] & { waiting?: { for: string; products: number; since: string }; prefiltered?: number; taager_catalog_products?: number };
-  error: string | null; created_at: string; updated_at: string; finished_at: string | null; budget_stop: "day" | "month" | null; build: { target?: number; product_ids?: number[] } | null; waiting: number };
+  error: string | null; created_at: string; updated_at: string; finished_at: string | null; budget_stop: "day" | "month" | null; build: { target?: number; product_ids?: number[] } | null; waiting: number; /** Approved but not on the store from this build. */ approved_waiting?: number };
 /** What owner_home returns for one store. */
 export type OwnerHome = {
   store: MarketCode; visible: boolean; checkout: boolean;
@@ -122,6 +122,8 @@ export function brainClient(origin: string, publicKey: string, token: string, re
     setMonthlyBudget: (usdAmount: number) => { if (!Number.isFinite(usdAmount) || usdAmount < 0 || usdAmount > 1000) throw Error("The monthly AI budget must be between $0 and $1,000"); return rpc<AiBudget>("brain_set_monthly_budget", { p_usd: Math.round(usdAmount * 100) / 100 }); },
     /** Live smoke test: one cheap real AI call per kind of answer (a few cents at most). */
     smoke: (m: MarketCode) => daily<{ ok: boolean; skipped?: string; error?: string; checks?: AiHealth["results"]; cost_microusd?: number }>(m, "smoke"),
+    /** Free: read a build's pages again with today's checker, so a flag that no longer applies stops blocking them. */
+    recheck: (m: MarketCode, run: string) => action<{ checked: number; cleared: number; still_flagged: number }>(m, "recheck", { run_id: run }),
     step: (m: MarketCode, run: string) => action<{ run: BrainRun; spent_today_microusd: number }>(m, "step", { run_id: run }),
     resume: (m: MarketCode, run: string) => action<{ run: BrainRun | null }>(m, "resume", { run_id: run }),
     cancel: (m: MarketCode, run: string) => action<{ run: BrainRun | null }>(m, "cancel", { run_id: run }),

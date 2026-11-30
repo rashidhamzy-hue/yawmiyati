@@ -55,9 +55,15 @@ async function loadOffers(db: Db, store: string, runId: string): Promise<OfferRo
 }
 async function loadOffersByKeys(db: Db, store: string, keys: { product_id: number; variation_id: number }[], provider: Source = "taager_woo") {
   if (!keys.length) return new Map<string, OfferRow>();
-  const ids = [...new Set(keys.map((k) => k.product_id))].join(",");
-  const rows = await db.select<OfferRow>("supplier_offers", `select=${OFFER_COLS}&store_code=eq.${store}&provider=eq.${provider}&product_id=in.(${ids})`);
-  return new Map(rows.map((r) => [key(r), r]));
+  // Without the raw supplier payload (about 20 kB a product): pricing 250 researched products with it would not fit an
+  // edge function's CPU budget at a 100-product build. Nothing after the audit reads it. In pages of 150 ids.
+  const ids = [...new Set(keys.map((k) => k.product_id))];
+  const out = new Map<string, OfferRow>();
+  for (let i = 0; i < ids.length; i += 150) {
+    const rows = await db.select<OfferRow>("supplier_offers", `select=${OFFER_COLS.replace(",raw", "")}&store_code=eq.${store}&provider=eq.${provider}&product_id=in.(${ids.slice(i, i + 150).join(",")})&limit=2000`);
+    for (const r of rows) out.set(key(r), { ...r, raw: {} } as OfferRow);
+  }
+  return out;
 }
 async function spentToday(db: Db, store: string) { return Number(await db.rpc<number>("brain_spent_today", { p_store: store })) || 0; }
 
@@ -187,7 +193,7 @@ async function stagePrefilter(d: Deps, run: Run, m: MarketFacts, settings: Setti
     const page = await d.db.select<OfferRow>("supplier_offers", `select=${PREFILTER_COLS}&store_code=eq.${run.store_code}&last_run_id=eq.${run.id}&order=product_id,variation_id&limit=${PREFILTER_BATCH}&offset=${c.pf.offset}`);
     const offers = page.map((o) => ({ ...o, raw: {}, store_code: run.store_code, provider: o.provider ?? "taager_woo", revision: "" })) as OfferRow[];
     if (!offers.length && c.pf.offset === 0) throw Error("no_products_ingested");
-    const rows = prefilterScan(offers, mapping, m, { stockHistory: await loadStockHistory(d, run.store_code), now });
+    const rows = prefilterScan(offers, mapping, m, { stockHistory: await loadStockHistory(d, run.store_code, offers.map((o) => o.sku).filter((x): x is string => !!x)), now });
     for (let i = 0; i < rows.length; i += 350) {
       await d.db.upsert("brain_product_analysis", rows.slice(i, i + 350).map((r) => ({ run_id: run.id, store_code: run.store_code, ...r, updated_at: new Date().toISOString() })), "run_id,product_id,variation_id");
     }
@@ -228,15 +234,18 @@ async function stagePrefilter(d: Deps, run: Run, m: MarketFacts, settings: Setti
   if (!by("shortlisted")) run.status = "awaiting_review";
 }
 
-/** Stock readings of the last 14 days per SKU (written by every Taager import). Missing table or rows = no signal. */
-async function loadStockHistory(d: Deps, store: string): Promise<Map<string, StockPoint[]>> {
+/**
+ * Stock readings of the last 14 days for the given SKUs (written by every Taager import). Missing table or rows = no signal.
+ * Only the batch's own SKUs are read: reading the whole market's history for every batch grew with every sync.
+ */
+async function loadStockHistory(d: Deps, store: string, skus: string[]): Promise<Map<string, StockPoint[]>> {
   const out = new Map<string, StockPoint[]>();
   try {
     const since = new Date((d.now ?? Date.now)() - 14 * 86_400_000).toISOString();
-    for (let offset = 0; offset < 60000; offset += 1000) {
-      const rows = await d.db.select<{ sku: string; observed_at: string; stock_low: number }>("taager_stock_history", `select=sku,observed_at,stock_low&market=eq.${store}&observed_at=gte.${since}&order=sku.asc,observed_at.asc&limit=1000&offset=${offset}`);
+    for (let i = 0; i < skus.length; i += 120) {
+      const part = skus.slice(i, i + 120).map((x) => `"${x.replace(/"/g, "")}"`).join(",");
+      const rows = await d.db.select<{ sku: string; observed_at: string; stock_low: number }>("taager_stock_history", `select=sku,observed_at,stock_low&market=eq.${store}&sku=in.(${encodeURIComponent(part)})&observed_at=gte.${since}&order=sku.asc,observed_at.asc&limit=5000`);
       for (const r of rows) out.set(r.sku, [...(out.get(r.sku) ?? []), { at: r.observed_at, low: r.stock_low }]);
-      if (rows.length < 1000) break;
     }
   } catch { /* demand signals are optional */ }
   return out;
@@ -920,4 +929,30 @@ export async function contentTrial(d: Deps, model: string, count: number, capMic
   });
   pages.sort((x, y) => Number(x.product_id) - Number(y.product_id));
   return { source_run: last.id, cost_microusd: total, pages };
+}
+
+/**
+ * Read a build's written pages again with today's checker (free: no AI). A page flagged by a checker fault that was
+ * fixed afterwards (the false spelling flags of 30 Nov, #236) kept its old flag and could not be published; this
+ * clears flags that no longer apply and adds any the page now earns. The page text itself is never changed.
+ */
+export async function recheckPages(d: Deps, runId: string): Promise<{ checked: number; cleared: number; still_flagged: number }> {
+  const run = (await d.db.select<Run>("brain_runs", `select=*&id=eq.${runId}&store_code=eq.${d.market}`))[0];
+  if (!run) throw Error("run_not_found");
+  const m = (await loadMarket(d.db, d.market)).m;
+  const settings = (await d.db.select<Settings>("brain_settings", `select=*&store_code=eq.${d.market}`))[0];
+  const rows = await d.db.select<Analysis>("brain_product_analysis", `select=*&run_id=eq.${run.id}&stage=eq.selected&limit=300`);
+  const offers = await loadOffersByKeys(d.db, d.market, rows, runSource(run));
+  const out = { checked: 0, cleared: 0, still_flagged: 0 };
+  for (const a of rows) {
+    const o = offers.get(key(a)), c = a.content as (Record<string, unknown> & { issues?: string[] }) | null;
+    if (!o || !c || typeof c.title !== "string" || c.error) continue;
+    out.checked++;
+    const again = parseContent(c, { market: m.code, sourceText: contentInputs(run, settings, m, a, o).sourceText });
+    const was = (c.issues ?? []).includes("needs_fix"), is = again.issues.includes("needs_fix");
+    if (is) out.still_flagged++;
+    if (was && !is) out.cleared++;
+    if (JSON.stringify(c.issues ?? []) !== JSON.stringify(again.issues)) await patchRow(d, run, a, { content: { ...c, issues: again.issues, language_notes: again.language_notes, rechecked_at: new Date().toISOString() } });
+  }
+  return out;
 }
