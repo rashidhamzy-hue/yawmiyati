@@ -5,7 +5,7 @@
 // Builds run on the server: this page only shows their progress, so it can be closed at any time.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock3, Eye, EyeOff, Loader2, RefreshCw } from "lucide-react";
-import { brainClient, PUBLISH_REASONS, usd, type BrainItem, type DailyBrief, type OwnerBuild, type OwnerHome, type RepriceProposal, type StoreSpeed, type TestOrder } from "@/lib/store/brain-client";
+import { brainClient, PUBLISH_REASONS, usd, type BrainItem, type DailyBrief, type OwnerBuild, type OwnerHome, type RepriceProposal, type StoreSpeed, type TestOrder, type WooStatus } from "@/lib/store/brain-client";
 import { offersClient, type OwnerDailyOffers, type OwnerOffer } from "@/lib/store/offers-client";
 import { taagerPagesClient, type StoredRule } from "@/lib/store/taager-pages";
 import { approvableInBulk, buildQueue, decideCards, dollars, type QueueCard, type QueueClients } from "@/lib/store/owner-queue";
@@ -121,7 +121,10 @@ export function StoreHome({ market, name, origin, publicKey, token }: Props) {
     : `Last sync ${new Date(home.sync.last_sync_at!).toLocaleString("en-GB")} · ${home.sync.products.toLocaleString("en-US")} Taager products. Products stay visible for ${Math.max(0, Math.floor(left!))} more hours.`;
   // Step 2
   const bulk = approvableInBulk(cards);
-  const build = home.builds.find((b) => b.status === "running" || b.status === "paused_budget") ?? home.builds.find((b) => b.status === "failed" && Date.now() - Date.parse(b.updated_at) < 86_400_000) ?? null;
+  // A failed build is shown (once, until a newer build finishes) but never hides "Build N products" (30 Nov 2026).
+  const lastFailed = home.builds.find((b) => b.status === "failed" && Date.now() - Date.parse(b.updated_at) < 86_400_000 && !home.builds.some((x) => x.status !== "failed" && Date.parse(x.created_at) > Date.parse(b.created_at))) ?? null;
+  const build = home.builds.find((b) => b.status === "running" || b.status === "paused_budget") ?? lastFailed;
+  const building = !!build && (build.status === "running" || build.status === "paused_budget");
   const line = build ? buildLine(build) : null;
   const approveStatus: Status = cards.length || home.builds.some((x) => (x.approved_waiting ?? 0) > 0) ? "needs" : running ? "waiting" : "done";
   const budget = home.budget, spentUsd = budget.spent_microusd / 1e6, limitUsd = budget.limit_microusd / 1e6;
@@ -196,7 +199,7 @@ export function StoreHome({ market, name, origin, publicKey, token }: Props) {
         </div>
       </li>)}</ul>
       {/* The big build: one button, with what it will cost, never past the monthly budget. */}
-      {!build && <div className="mt-5 flex flex-wrap items-end gap-3 border-t pt-4">
+      {!building && <div className="mt-5 flex flex-wrap items-end gap-3 border-t pt-4">
         <label className="text-sm font-semibold">Add products to this store
           <input type="number" min={1} max={200} value={count} onChange={(e) => setCount(Math.max(1, Math.min(200, Math.round(Number(e.target.value) || 1))))} className="mt-1 block h-11 w-28 rounded-xl border bg-background px-3 text-base" /></label>
         <button type="button" disabled={!!busy || never || budget.reached} onClick={() => { const est = count * COST_PER_NEW_PRODUCT_USD; if (window.confirm(`Build ${count} product page(s) for ${name}? It costs about ${dollars(est)} of the AI budget (${dollars(budget.remaining_microusd / 1e6)} left this month) and runs on the server; the pages come to this queue for approval.`)) void act("build", async () => { await brain.buildStore(market, count); return `The build has started on the server. You can close this page; ${count} page(s) will appear here when ready.`; }); }}
@@ -232,6 +235,7 @@ export function StoreHome({ market, name, origin, publicKey, token }: Props) {
           : <p className="mt-1 text-sm text-muted-foreground">Nothing yet: the brain needs real visits and orders before it names products to advertise. It never spends on ads itself.</p>}
       </div>
       <StoreSpeedLine speed={home.store_speed ?? null} />
+      <OrderSystem market={market} brain={brain} />
       <TestOrders market={market} orders={home.test_orders ?? []} checkout={home.checkout} visible={home.visible} />
       <button type="button" disabled={!!busy} onClick={() => void load()} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold"><RefreshCw className="h-4 w-4" aria-hidden="true" />Refresh</button>
     </Step>
@@ -251,6 +255,24 @@ export function StoreSpeedLine({ speed }: { speed: StoreSpeed | null }) {
     <p><span className="font-extrabold">Store speed</span> · {speed.ok ? <span className="font-bold text-success">good</span> : <span className="font-bold text-destructive">needs attention: tell Claude</span>} · {speed.products} product{speed.products === 1 ? "" : "s"} ready for shoppers{speed.build_ms !== null ? `, prepared in ${speed.build_ms < 1000 ? speed.build_ms + " ms" : (speed.build_ms / 1000).toFixed(1) + " s"}` : ""}{speed.age_seconds !== null ? `, ${speed.age_seconds < 90 ? "just now" : Math.round(speed.age_seconds / 60) + " minutes ago"}` : ""}.</p>
     {problems.length > 0 && <ul className="mt-1 list-disc pl-5 text-destructive">{problems.map((x) => <li key={x}>{x}</li>)}</ul>}
     {saved && <p className="mt-1 text-xs text-muted-foreground">{saved.trim()}</p>}
+  </div>;
+}
+/** The hidden WooCommerce site that passes orders to Taager: linked or not, and a one-click link. */
+function OrderSystem({ market, brain }: { market: MarketCode; brain: ReturnType<typeof brainClient> }) {
+  const [st, setSt] = useState<WooStatus | null>(null), [busy, setBusy] = useState(false), [err, setErr] = useState("");
+  useEffect(() => { let live = true; brain.wooStatus(market).then((x) => { if (live) setSt(x); }).catch(() => { if (live) setErr("Could not read the order system's status."); }); return () => { live = false; }; }, [brain, market]);
+  const connect = async () => {
+    setBusy(true); setErr("");
+    try { window.location.assign(await brain.wooConnectUrl(market, window.location.origin + "/admin")); }
+    catch { setErr("Could not start the link. Try again in a minute."); setBusy(false); }
+  };
+  return <div className="mt-4 rounded-2xl border bg-background p-4" data-order-system="">
+    <h3 className="text-sm font-extrabold">Order system</h3>
+    {st?.connected
+      ? <p className="mt-1 text-sm text-muted-foreground"><span className="font-semibold text-emerald-700">Linked.</span> Orders can reach <span dir="ltr">{st.site_url.replace("https://", "")}</span> and, through Taager's plugin there, Taager. Linked {st.connected_at ? new Date(st.connected_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" }) : ""}. Ordering stays off until you switch checkout on.</p>
+      : <p className="mt-1 text-sm text-muted-foreground">Not linked yet. One click: WooCommerce on <span dir="ltr">{st?.site_url.replace("https://", "") ?? "the connector site"}</span> asks you to approve, then sends its key straight to our server (nobody copies a key). Sign in to that site first (hPanel → WordPress admin) in this browser.</p>}
+    <button type="button" disabled={busy || !st} onClick={() => void connect()} className="mt-3 inline-flex min-h-11 items-center rounded-full border border-primary px-5 text-sm font-bold text-primary disabled:opacity-50" data-connect-woo="">{busy ? "Opening…" : st?.connected ? "Link again" : "Link the order system"}</button>
+    {err && <p className="mt-2 text-sm text-red-700">{err}</p>}
   </div>;
 }
 const WOULD: Record<TestOrder["would_do"], string> = {

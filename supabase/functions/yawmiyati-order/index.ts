@@ -4,9 +4,10 @@
 // Secrets (Supabase function secrets, never in the repository):
 //   SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY   provided by Supabase
 //   BLACKLIST_HASH_KEY                         key of the one-way phone hash (shared with the daily loop)
-//   WOO_<MARKET>_URL / _KEY / _SECRET          the market's back-office order system; absent = orders are not accepted
+//   The market's WooCommerce key comes from Vault (one-click link); absent = orders are not accepted
 //   YAWMIYATI_ALLOWED_ORIGINS                  comma-separated storefront origins allowed to call (defaults below)
 // Deployed with JWT verification on: the storefront calls it with the project's publishable key, like the catalogue.
+import { vaultWoo } from "../_shared/woo-credentials.ts";
 import type { Market } from "../_shared/brain/markets.ts";
 import { submitOrder } from "../_shared/order/submit.ts";
 import { wooConnector } from "../_shared/order/woo-order.ts";
@@ -46,10 +47,7 @@ Deno.serve(async (req) => {
     if (!r.ok) throw Error(body.includes("checkout_off") ? "checkout_off" : "rpc_" + fn + "_" + r.status);
     return body ? JSON.parse(body) : null;
   };
-  const connector = wooConnector((m: Market) => {
-    const p = "WOO_" + m.toUpperCase() + "_", u = Deno.env.get(p + "URL"), k = Deno.env.get(p + "KEY"), s = Deno.env.get(p + "SECRET");
-    return u && k && s ? { url: u, key: k, secret: s } : null;
-  });
+  const connector = wooConnector((m: Market) => vaultWoo(url, service, m));
   // Owner test orders: the request's own bearer token is put to the database as that user. Only a signed-in member of the
   // store's dashboard gets a user id back; the publishable key and any visitor get null.
   const bearer = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();

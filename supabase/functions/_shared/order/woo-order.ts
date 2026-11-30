@@ -36,10 +36,10 @@ export function connectorOrder(market: Market, orderNumber: string, eventId: str
 
 export type WooCreds = { url: string; key: string; secret: string };
 /** The real connector: one authenticated POST to the market's WooCommerce REST API. */
-export function wooConnector(creds: (m: Market) => WooCreds | null, f: typeof fetch = fetch): Connector {
+export function wooConnector(creds: (m: Market) => WooCreds | null | Promise<WooCreds | null>, f: typeof fetch = fetch): Connector {
   return {
     async createOrder(market, _orderNumber, order) {
-      const c = creds(market);
+      const c = await creds(market);
       if (!c) throw Error("connector_missing");
       const base = new URL(c.url);
       if (base.protocol !== "https:") throw Error("connector_insecure");

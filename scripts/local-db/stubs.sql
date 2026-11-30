@@ -21,6 +21,11 @@ create or replace function auth.role() returns text language sql stable as $$ se
 create or replace function auth.jwt() returns jsonb language sql stable as $$ select coalesce(nullif(current_setting('request.jwt.claims', true), ''), '{}')::jsonb $$;
 create table if not exists vault.secrets (name text primary key, secret text);
 create or replace view vault.decrypted_secrets as select name, secret as decrypted_secret from vault.secrets;
+alter table vault.secrets add column if not exists id uuid not null default gen_random_uuid();
+create or replace function vault.create_secret(new_secret text, new_name text default null, new_description text default '') returns uuid
+language sql as $$ insert into vault.secrets(name, secret) values (new_name, new_secret) returning id $$;
+create or replace function vault.update_secret(secret_id uuid, new_secret text default null, new_name text default null, new_description text default null) returns void
+language sql as $$ update vault.secrets set secret = coalesce(new_secret, secret) where id = secret_id $$;
 -- The scheduler and the HTTP client record what they were asked to do, so tests can read it back.
 create table if not exists cron.job (jobid bigserial primary key, schedule text, command text, jobname text unique, active boolean default true);
 create or replace function cron.schedule(p_name text, p_schedule text, p_command text) returns bigint language plpgsql as $$

@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['supabase/functions/yawmiyati-brain/**', 'supabase/functions/_shared/brain/**', 'supabase/functions/yawmiyati-daily/**', 'supabase/functions/_shared/learn/**', 'supabase/functions/yawmiyati-whatsapp/**', 'supabase/functions/yawmiyati-shopping-assistant/**', 'supabase/functions/_shared/assistant/**', 'supabase/functions/yawmiyati-order/**', 'supabase/functions/_shared/order/**', '.github/workflows/deploy-brain.yml']
+    paths: ['supabase/functions/yawmiyati-brain/**', 'supabase/functions/_shared/brain/**', 'supabase/functions/yawmiyati-daily/**', 'supabase/functions/_shared/learn/**', 'supabase/functions/yawmiyati-whatsapp/**', 'supabase/functions/yawmiyati-shopping-assistant/**', 'supabase/functions/_shared/assistant/**', 'supabase/functions/yawmiyati-order/**', 'supabase/functions/_shared/order/**', 'supabase/functions/yawmiyati-woo-connect/**', 'supabase/functions/_shared/woo-credentials.ts', '.github/workflows/deploy-brain.yml']
 permissions:
   contents: read
 concurrency:
@@ -35,7 +35,7 @@ jobs:
         with: { deno-version: v2.x }
       - name: Type-check
         if: steps.token.outputs.ok == 'true'
-        run: deno check --no-lock supabase/functions/yawmiyati-brain/index.ts supabase/functions/yawmiyati-shopping-assistant/index.ts supabase/functions/yawmiyati-daily/index.ts supabase/functions/yawmiyati-whatsapp/index.ts supabase/functions/yawmiyati-order/index.ts
+        run: deno check --no-lock supabase/functions/yawmiyati-brain/index.ts supabase/functions/yawmiyati-shopping-assistant/index.ts supabase/functions/yawmiyati-daily/index.ts supabase/functions/yawmiyati-whatsapp/index.ts supabase/functions/yawmiyati-order/index.ts supabase/functions/yawmiyati-woo-connect/index.ts
       # The Supabase CLI comes from the npm registry. The setup action looked up "latest" through GitHub's API without a
       # token and failed with "rate limit exceeded" again and again (29-30 Nov 2026), leaving merged code undeployed.
       - uses: actions/setup-node@v4
@@ -69,6 +69,9 @@ jobs:
       - name: Deploy order endpoint
         if: steps.token.outputs.ok == 'true'
         run: supabase functions deploy yawmiyati-order --project-ref skhtunkknshvolturqlm --use-api --yes
+      # WooCommerce posts the connector key here without a JWT; the one-time token checked by the database is the proof.
+      - name: Deploy the one-click WooCommerce link
+        run: supabase functions deploy yawmiyati-woo-connect --project-ref skhtunkknshvolturqlm --use-api --no-verify-jwt --yes
       # Live smoke test: one cheap real AI call for each kind of answer the brain depends on (research JSON with web
       # search, page JSON, the picture check), a few cents at most, so a model or API change that breaks parsing turns
       # this job red and shows in /admin before the owner pays for a build that fails. The database's scheduler function
