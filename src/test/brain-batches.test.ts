@@ -25,11 +25,12 @@ describe("batched builds",()=>{
   const w=world();
   const run=await w.advance();
   expect(run.status).toBe("awaiting_review");expect(run.stage).toBe("review");
-  expect(w.ai.calls.direct).toBe(0);
+  // The only direct call is the audience screen: one small call per 100 shortlisted titles, before research.
+  expect(w.ai.calls.direct).toBeLessThanOrEqual(1);
   expect(w.ai.calls.batchCreates).toBeGreaterThanOrEqual(2); // research, then pages (and pictures in the same batch)
   expect(w.ai.calls.research).toBeGreaterThan(0);expect(w.ai.calls.page).toBeGreaterThan(0);
   const ledger=w.t.brain_cost_ledger;
-  expect(ledger.length).toBeGreaterThan(0);expect(ledger.every(r=>r.batch===true)).toBe(true);
+  expect(ledger.length).toBeGreaterThan(0);expect(ledger.filter(r=>r.step!=="other").every(r=>r.batch===true)).toBe(true);
   const research=ledger.find(r=>r.step==="research")!;
   // 8,000 input + 600 output + 700 cache-read tokens on Haiku at half price, plus one search at the full $0.01.
   expect(research.cost_microusd).toBe(Math.ceil((8000*100_000+600*500_000+700*10_000)/1e6*0.5)+10_000);
@@ -52,7 +53,7 @@ describe("batched builds",()=>{
   expect(Number((run.summary as Record<string,unknown>).reserved_microusd)).toBeGreaterThan(0);
   expect((run.progress as {waiting?:{for:string}}).waiting?.for).toBe("research");
   run=await step(w.deps,run.id);run=await step(w.deps,run.id);
-  expect(run.stage).toBe("research");expect(w.ai.calls.batchCreates).toBe(created);expect(w.t.brain_cost_ledger).toHaveLength(0);
+  expect(run.stage).toBe("research");expect(w.ai.calls.batchCreates).toBe(created);expect(w.t.brain_cost_ledger.filter((x:{step?:string})=>x.step!=="other")).toHaveLength(0);
   run=await w.advance();
   expect(run.status).toBe("awaiting_review");
  });
@@ -254,5 +255,20 @@ describe("a flag that no longer applies stops blocking a page (free re-check)",(
   expect((real.content as {issues:string[]}).issues).toEqual(expect.arrayContaining(["wrong_dialect","needs_fix"]));
   expect(JSON.stringify((stale.content as {description:string}).description+(stale.content as {title:string}).title)).toBe(text);
   expect(w.ai.calls.direct+w.ai.calls.batchCreates).toBe(calls); // no AI call
+ });
+});
+
+describe("audience screen",()=>{
+ it("parses the products to drop and ignores anything out of range",async()=>{
+  const {parseAudience,audiencePrompt}=await import("../../supabase/functions/_shared/brain/selection");
+  const m=parseAudience({drop:[{i:0,why:"petrol generator"},{i:7,why:"x"},{i:"2"}]},3);
+  expect([...m.keys()]).toEqual([0]);expect(m.get(0)).toBe("petrol generator");
+  expect(audiencePrompt(["مولد كهرباء بنزين","مرطب يدين"]).user).toContain("1: مرطب يدين");
+ });
+ it("the word list now stops the products that reached the store on 30 Nov",async()=>{
+  const {audienceCheck}=await import("../../supabase/functions/_shared/brain/selection");
+  for(const t of ["مولد كهربائي بنزين 8 كيلو واط","جزازة عشب كهربائية لاسلكية","مضخة مياه سطحية 0.5 حصان","تابلت SU16 بشاشة 9 بوصات","مجهر رقمي بشاشة 7 بوصة","سلم تلسكوبي من الألمنيوم"])
+   expect(audienceCheck({title:t})).toContain("off_brand");
+  expect(audienceCheck({title:"مرتبة تدليك حراري لكامل الجسم"})).toEqual([]);
  });
 });

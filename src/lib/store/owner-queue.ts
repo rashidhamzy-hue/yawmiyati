@@ -109,11 +109,14 @@ export function buildQueue(i: QueueInput): QueueCard[] {
   // 6. New products: the page is written; approving publishes it.
   for (const b of i.builds) for (const item of b.items) {
     if (item.stage !== "selected" || item.owner_decision) continue;
-    const d = (item.decision ?? {}) as Decision, c = (item.content ?? {}) as { issues?: string[]; error?: string; title?: unknown };
+    const d = (item.decision ?? {}) as Decision, c = (item.content ?? {}) as { issues?: string[]; error?: string; title?: unknown; pictures?: { needs_owner_look?: boolean } };
+    // A product is shown by its photos: no clean product photo (only text sheets or offer artwork) = not publishable.
+    const noCleanPhoto = c.pictures?.needs_owner_look === true;
     const issues = (c.issues ?? []).filter((x) => x !== "needs_fix");
-    const blocked = !!c.error || issues.some((x) => ["banned_wording_present", "missing_title", "missing_description", "generation_failed"].includes(x)) || typeof d.price_minor !== "number";
+    const blocked = !!c.error || issues.some((x) => ["banned_wording_present", "missing_title", "missing_description", "generation_failed"].includes(x)) || typeof d.price_minor !== "number" || noCleanPhoto;
     const cheapest = typeof d.competitor_cheapest_minor === "number" ? `Cheapest shop found: ${dollars(usd(d.competitor_cheapest_minor))}${str(d.competitor_cheapest_retailer) ? " at " + str(d.competitor_cheapest_retailer) : ""}.` : "No other shop found for this exact product.";
-    const warn = [c.error ? "The page could not be written: reject it, it will be proposed again." : "", issues.length ? "The checker found: " + issues.map((x) => ISSUES[x] ?? x.replace(/_/g, " ")).join(", ") + "." : "",
+    const warn = [c.error ? "The page could not be written: reject it, it will be proposed again." : "",
+      noCleanPhoto ? "No clean product photo (Taager has only text sheets or offer artwork for it): reject it." : "", issues.length ? "The checker found: " + issues.map((x) => ISSUES[x] ?? x.replace(/_/g, " ")).join(", ") + "." : "",
       d.needs_owner_review === true && !issues.length ? "Needs your look: " + (Array.isArray(d.notes) ? d.notes : []).slice(0, 2).join(" ") : ""].filter(Boolean).join(" ");
     cards.push({ ...base, key: `product:${b.run}:${item.product_id}:${item.variation_id}`, kind: "product", label: "New product", title: str(c.title) ?? item.title,
       lines: [`Our price ${dollars(usd(d.price_minor))} (${local(d.price_minor)}), margin ${typeof d.margin_on_price_pct === "number" ? d.margin_on_price_pct + "%" : "—"}. ${cheapest}`,
