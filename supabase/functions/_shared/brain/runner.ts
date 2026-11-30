@@ -11,7 +11,7 @@ import { prefilterRank, prefilterScan, finalScore, selectFinal, merchandise, typ
 import { decidePrice, freeDeliveryThreshold, marketReference, type PriceDecision } from "./economics.ts";
 import { quantityOffersDual, salePlan, taagerFacts, titleOverlap, type StockPoint } from "./taager-economics.ts";
 import { orderPictures, parsePictureVerdicts, picturePrompt } from "./bundles.ts";
-import { callClaude, estimateMax, extractJson, type Metered } from "./anthropic.ts";
+import { batchId, batchResults, callClaude, createBatch, estimateMax, extractJson, getBatch, messageParams, parseBatchId, readMessage, type BatchLine, type BatchRequest, type CallResult, type Metered } from "./anthropic.ts";
 import { contentPrompt, contentSourceText, evidenceRows, mappingPrompt, parseContent, parseMapping, parseResearch, researchPrompt } from "./prompts.ts";
 import type { Db } from "./db.ts";
 
@@ -21,7 +21,7 @@ export type Deps = {
   fetchImpl?: typeof fetch; timeBudgetMs?: number; now?: () => number; concurrency?: number;
 };
 type Run = { id: string; store_code: string; stage: string; status: string; cursor: Record<string, unknown>; progress: Record<string, unknown>; summary: Record<string, unknown> };
-type Settings = { daily_budget_microusd: number; research_model: string; content_model: string; shortlist_size: number; selection_size: number; max_searches_per_product: number; delivery_rate_bps: number | null; field_mapping: FieldMapping };
+type Settings = { daily_budget_microusd: number; research_model: string; content_model: string; shortlist_size: number; selection_size: number; max_searches_per_product: number; delivery_rate_bps: number | null; field_mapping: FieldMapping; use_batches?: boolean };
 type Analysis = { product_id: number; variation_id: number; title: string; family_key: string | null; offer_kind: string; category: StoreCategory | null; stage: string;
   prefilter_score: number | null; score: number | null; economics: Record<string, unknown>; research: Record<string, unknown> | null; decision: PriceDecision | null;
   content: Record<string, unknown> | null; flags: string[]; reasons: string[]; cost_microusd: number };
@@ -62,7 +62,7 @@ async function loadOffersByKeys(db: Db, store: string, keys: { product_id: numbe
 async function spentToday(db: Db, store: string) { return Number(await db.rpc<number>("brain_spent_today", { p_store: store })) || 0; }
 
 async function recordCost(db: Db, run: Run, step: "field_mapping" | "research" | "content" | "pictures", item: string | null, m: Metered) {
-  await db.insert("brain_cost_ledger", { run_id: run.id, store_code: run.store_code, step, item_ref: item, model: m.model,
+  await db.insert("brain_cost_ledger", { run_id: run.id, store_code: run.store_code, step, item_ref: item, model: m.model, ...(m.batch ? { batch: true } : {}),
     input_tokens: m.input_tokens, output_tokens: m.output_tokens, cache_read_tokens: m.cache_read_tokens, cache_write_tokens: m.cache_write_tokens,
     web_searches: m.web_searches, cost_microusd: m.cost_microusd });
 }
@@ -245,12 +245,70 @@ async function discountsProven(d: Deps, store: string): Promise<boolean> {
   catch { return false; }
 }
 
+/** What this build has already sent to the AI and not yet been billed for (batches in flight). */
+const reservedOf = (run: Run) => Math.max(0, Number((run.summary as { reserved_microusd?: number }).reserved_microusd ?? 0) || 0);
+/**
+ * Micro-dollars that may still be committed right now: what is left of the market's daily cap and of the one monthly
+ * budget for all five stores (brain + assistant + every running build's reservation). The monthly budget is hard.
+ */
+export async function budgetRoom(d: Deps, run: Run, settings: Settings): Promise<{ room: number; limit: "day" | "month" }> {
+  const day = settings.daily_budget_microusd - (await spentToday(d.db, run.store_code)) - reservedOf(run);
+  let month = Infinity;
+  try {
+    const b = await d.db.rpc<{ remaining_microusd?: number } | null>("brain_budget_state_core", {});
+    if (b && typeof b.remaining_microusd === "number") month = b.remaining_microusd;
+  } catch { /* a database without the monthly budget yet: the daily cap still holds */ }
+  return month < day ? { room: month, limit: "month" } : { room: day, limit: "day" };
+}
 async function budgetOk(d: Deps, run: Run, settings: Settings, estimate: number) {
-  return (await spentToday(d.db, run.store_code)) + estimate <= settings.daily_budget_microusd;
+  const b = await budgetRoom(d, run, settings);
+  if (b.room >= estimate) { delete run.summary.budget_stop; return true; }
+  run.summary.budget_stop = b.limit;
+  return false;
 }
 
-/** Shop prices are reused for this long before a product is researched (and paid for) again. */
-export const RESEARCH_MAX_AGE_DAYS = 14;
+/** Shop prices are reused for this long before a product is researched (and paid for) again, unless Taager's price moved since. */
+export const RESEARCH_MAX_AGE_DAYS = 30;
+
+/** Fresh cached research per SKU: at most 30 days old and not older than Taager's last price change for that product. */
+async function freshResearch(d: Deps, store: string, offers: OfferRow[], now: number): Promise<Map<string, Record<string, unknown>>> {
+  const fresh = new Map<string, Record<string, unknown>>();
+  const bySku = new Map(offers.filter((o) => o.sku).map((o) => [o.sku as string, o]));
+  if (!bySku.size) return fresh;
+  try {
+    const since = new Date(now - RESEARCH_MAX_AGE_DAYS * 86_400_000).toISOString();
+    const skus = [...bySku.keys()];
+    for (let i = 0; i < skus.length; i += 80) {
+      const part = skus.slice(i, i + 80);
+      const rows = await d.db.select<{ sku: string; research: Record<string, unknown>; researched_at?: string }>("market_research_cache",
+        `select=sku,research,researched_at&store_code=eq.${store}&sku=in.(${part.map((x) => `"${x.replace(/"/g, "")}"`).join(",")})&researched_at=gte.${since}&limit=${part.length}`);
+      for (const r of rows) {
+        const moved = bySku.get(r.sku)?.meta?.["taager_price_changed_at"];
+        if (typeof moved === "string" && r.researched_at && Date.parse(moved) > Date.parse(r.researched_at)) continue; // Taager's price moved: look again
+        fresh.set(r.sku, r.research);
+      }
+    }
+  } catch { /* no cache table yet: research everything */ }
+  return fresh;
+}
+
+/** Turn one research answer into the saved research, the price evidence and the 30-day cache. */
+async function finishResearch(d: Deps, run: Run, m: MarketFacts, a: Analysis, o: OfferRow, res: CallResult, now: number): Promise<Record<string, unknown>> {
+  const cost = res.metered.cost_microusd;
+  const at = new Date(now).toISOString();
+  const parsed = parseResearch(extractJson(res.text), m, res.searchedUrls, at);
+  const research = { ...parsed, searches: res.metered.web_searches, cost_microusd: cost, researched_at: at };
+  if (o.sku) {
+    try {
+      const ref = marketReference(parsed.listings);
+      const ev = evidenceRows(run.store_code, o.sku, parsed, at);
+      if (ev.length) await d.db.upsert("market_price_evidence", ev, "store_code,sku,url");
+      await d.db.upsert("market_research_cache", [{ store_code: run.store_code, sku: o.sku, research, researched_at: at, cost_microusd: cost, web_searches: res.metered.web_searches,
+        basis: ref.basis, shops: ref.count, shops_ignored: ref.ignored, median_minor: ref.median_minor, cheapest_minor: ref.cheapest_minor, cheapest_retailer: ref.cheapest_retailer }], "store_code,sku");
+    } catch { /* the cache is a saving, never a blocker */ }
+  }
+  return research;
+}
 
 async function stageResearch(d: Deps, run: Run, m: MarketFacts, settings: Settings, deadline: number) {
   if (!d.anthropicKey) throw Error("missing_anthropic_key");
@@ -260,17 +318,8 @@ async function stageResearch(d: Deps, run: Run, m: MarketFacts, settings: Settin
     const batch = await d.db.select<Analysis>("brain_product_analysis", `select=*&run_id=eq.${run.id}&stage=eq.shortlisted&order=prefilter_score.desc&limit=${conc}`);
     if (!batch.length) { run.stage = "decide"; return; }
     const offers = await loadOffersByKeys(d.db, run.store_code, batch, runSource(run));
-    // Dated cache first: a product researched within 14 days costs nothing again (idempotent re-runs, cheap daily loop).
-    const fresh = new Map<string, Record<string, unknown>>();
-    try {
-      const skus = batch.map((a) => offers.get(key(a))?.sku).filter((x): x is string => !!x);
-      if (skus.length) {
-        const since = new Date(now - RESEARCH_MAX_AGE_DAYS * 86_400_000).toISOString();
-        const rows = await d.db.select<{ sku: string; research: Record<string, unknown> }>("market_research_cache",
-          `select=sku,research&store_code=eq.${run.store_code}&sku=in.(${skus.map((x) => `"${x.replace(/"/g, "")}"`).join(",")})&researched_at=gte.${since}&limit=${skus.length}`);
-        for (const r of rows) fresh.set(r.sku, r.research);
-      }
-    } catch { /* no cache table yet: research everything */ }
+    // Dated cache first: a product researched within 30 days costs nothing again (idempotent re-runs, cheap daily loop).
+    const fresh = await freshResearch(d, run.store_code, [...offers.values()], now);
     const paid = batch.filter((a) => { const sku = offers.get(key(a))?.sku; return !(sku && fresh.has(sku)); });
     const est = estimateMax(settings.research_model, 3400, 2200, settings.max_searches_per_product) * paid.length;
     if (paid.length && !(await budgetOk(d, run, settings, est))) { run.status = "paused_budget"; return; }
@@ -282,22 +331,11 @@ async function stageResearch(d: Deps, run: Run, m: MarketFacts, settings: Settin
         if (!o) throw Error("offer_missing");
         if (cached) research = { ...cached, from_cache: true, cost_microusd: 0 };
         else {
-          const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.research_model, maxTokens: 8000,
+          const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.research_model, maxTokens: 8000, cacheSystem: "5m",
             webSearch: { maxUses: settings.max_searches_per_product, country: m.country }, fetchImpl: d.fetchImpl, ...researchPrompt(o, m) });
           await recordCost(d.db, run, "research", key(a), res.metered);
           cost = res.metered.cost_microusd;
-          const at = new Date(now).toISOString();
-          const parsed = parseResearch(extractJson(res.text), m, res.searchedUrls, at);
-          research = { ...parsed, searches: res.metered.web_searches, cost_microusd: cost, researched_at: at };
-          if (o.sku) {
-            try {
-              const ref = marketReference(parsed.listings);
-              const ev = evidenceRows(run.store_code, o.sku, parsed, at);
-              if (ev.length) await d.db.upsert("market_price_evidence", ev, "store_code,sku,url");
-              await d.db.upsert("market_research_cache", [{ store_code: run.store_code, sku: o.sku, research, researched_at: at, cost_microusd: cost, web_searches: res.metered.web_searches,
-                basis: ref.basis, shops: ref.count, shops_ignored: ref.ignored, median_minor: ref.median_minor, cheapest_minor: ref.cheapest_minor, cheapest_retailer: ref.cheapest_retailer }], "store_code,sku");
-            } catch { /* the cache is a saving, never a blocker */ }
-          }
+          research = await finishResearch(d, run, m, a, o, res, now);
         }
       } catch (e) { research = { error: String(e).slice(0, 300), listings: [], demand_signals: [] }; }
       await d.db.patch("brain_product_analysis", `run_id=eq.${run.id}&product_id=eq.${a.product_id}&variation_id=eq.${a.variation_id}`,
@@ -336,7 +374,9 @@ export function plannedSuccessBps(o: OfferRow | undefined, base: number): number
 }
 
 async function stageDecide(d: Deps, run: Run, m: MarketFacts, settings: Settings) {
-  const rows = await d.db.select<Analysis>("brain_product_analysis", `select=*&run_id=eq.${run.id}&stage=eq.researched&limit=1000`);
+  // Everything researched so far in this build, earlier waves included, so a later wave is judged against the same field.
+  const rows = (await d.db.select<Analysis>("brain_product_analysis", `select=*&run_id=eq.${run.id}&stage=in.(researched,selected,not_selected)&limit=1000`))
+    .map((a) => ({ ...a, reasons: (a.reasons ?? []).filter((x) => !/^(blocked:|not_selected:)/.test(x) && !((a.decision as PriceDecision | null)?.notes ?? []).includes(x)) }));
   const offers = await loadOffersByKeys(d.db, run.store_code, rows, runSource(run));
   const proven = await discountsProven(d, run.store_code);
   const now = (d.now ?? Date.now)();
@@ -396,6 +436,14 @@ async function stageDecide(d: Deps, run: Run, m: MarketFacts, settings: Settings
     free_delivery: threshold ? { ...threshold, threshold: minorToDecimal(threshold.threshold_minor, m.minorDigits) + " " + m.currency } : null,
     avg_expected_profit_usd: sel.length ? Math.round((sel.reduce((s, x) => s + (x.decision.expected_profit_usd ?? 0), 0) / sel.length) * 100) / 100 : null,
   };
+  // Short of the build's target with candidates still unresearched: buy one more (smaller) wave of research, at most four.
+  const target = buildTarget(run.summary), wave = Number((run.cursor as { wave?: number }).wave ?? 0);
+  if (settings.use_batches === true && target && chosen.length < target && wave > 0 && wave < 4) {
+    const left = await d.db.select<{ product_id: number }>("brain_product_analysis", `select=product_id&run_id=eq.${run.id}&stage=eq.shortlisted&limit=1`);
+    if (left.length) { run.stage = "research"; return; }
+  }
+  // Candidates that were never needed stay out of this build (their research was not bought).
+  if (settings.use_batches === true) await d.db.patch("brain_product_analysis", `run_id=eq.${run.id}&stage=eq.shortlisted`, { stage: "excluded", updated_at: new Date().toISOString() });
   run.stage = chosen.length ? "content" : "review";
   if (!chosen.length) run.status = "awaiting_review";
 }
@@ -415,6 +463,247 @@ async function reusablePage(d: Deps, run: Run, a: Analysis, market: Market, sour
   return null;
 }
 
+/** Everything the page writer is given for one product, and the text its numbers and claims are checked against. */
+function contentInputs(run: Run, settings: Settings, m: MarketFacts, a: Analysis, o: OfferRow) {
+  const mapping = (run.summary.capability as { mapping?: FieldMapping } | undefined)?.mapping ?? settings.field_mapping;
+  const k = offerKind(o, mapping);
+  const price = a.decision?.price_minor ? minorToDecimal(a.decision.price_minor, m.minorDigits) + " " + m.currency : "set by store";
+  const research = a.research as { summary?: string; facts?: { kind: string; fact: string; cited?: boolean }[]; buyer_questions?: string[] } | null;
+  // Only facts whose source page was really opened during research reach the writer.
+  const facts = (research?.facts ?? []).filter((f) => f.cited === true).map((f) => ({ kind: f.kind, fact: f.fact }));
+  const ctx = { category: a.category, piecesVerified: k.kind === "verified_multipack" ? k.pieces : null, priceText: price,
+    deliveryText: `${minorToDecimal(m.shippingMinor, m.minorDigits)} ${m.currency} per order, paid on delivery`, returnsText: "the store's own returns line",
+    research: research?.summary ?? "", facts, buyerQuestions: research?.buyer_questions ?? [] };
+  return { ctx, facts, sourceText: contentSourceText(o, ctx) };
+}
+/** Taager picture ids of an offer (at most 12), for the picture rule. */
+const pictureIds = (o: OfferRow) => o.images.map((i) => /^https:\/\/media\.taager\.com\/([0-9a-f-]{36}\.(?:jpe?g|png|webp))$/.exec(i.src)?.[1]).filter((x): x is string => !!x).slice(0, 12);
+
+// ---------------- batched research and page writing (half the token price; nobody waits for these) ----------------
+type Pending = { id: string; keys: string[]; est: number; at: number };
+type BatchCursor = { batches: Pending[]; round?: 1 | 2 };
+const RESEARCH_PER_BATCH = 15, PAGES_PER_BATCH = 20, BATCH_GIVE_UP_MS = 26 * 3_600_000;
+/** True while a build only waits for the AI to finish a batch: nothing to do until the next scheduled look. */
+export function waitingForBatches(run: { cursor: Record<string, unknown> }): boolean {
+  const c = run.cursor as { rb?: BatchCursor; cb?: BatchCursor };
+  return !!(c.rb?.batches.length || c.cb?.batches.length);
+}
+const release = (run: Run, est: number) => { run.summary.reserved_microusd = Math.max(0, reservedOf(run) - est); };
+const patchRow = (d: Deps, run: Run, a: { product_id: number; variation_id: number }, body: Record<string, unknown>) =>
+  d.db.patch("brain_product_analysis", `run_id=eq.${run.id}&product_id=eq.${a.product_id}&variation_id=eq.${a.variation_id}`, { ...body, updated_at: new Date().toISOString() });
+async function rowsByKeys(d: Deps, run: Run, keys: string[]): Promise<Analysis[]> {
+  const ids = [...new Set(keys.map((k) => Number(k.split(":")[0])))].filter((n) => Number.isSafeInteger(n));
+  if (!ids.length) return [];
+  const rows = await d.db.select<Analysis>("brain_product_analysis", `select=*&run_id=eq.${run.id}&product_id=in.(${ids.join(",")})&limit=${ids.length * 20}`);
+  const want = new Set(keys);
+  return rows.filter((r) => want.has(key(r)));
+}
+/** Ended batches (or ones the AI never finished in 26 hours), at most two per call so one request stays light. */
+async function endedBatches(d: Deps, cur: BatchCursor, deadline: number, now: number): Promise<{ b: Pending; lines: BatchLine[] }[]> {
+  const out: { b: Pending; lines: BatchLine[] }[] = [];
+  for (const b of cur.batches) {
+    if (out.length >= 2 || Date.now() > deadline - 20_000) break;
+    const st = await getBatch(d.anthropicKey!, b.id, d.fetchImpl);
+    if (st.processing_status === "ended") out.push({ b, lines: await batchResults(d.anthropicKey!, b.id, d.fetchImpl) });
+    else if (now - b.at > BATCH_GIVE_UP_MS) out.push({ b, lines: [] });
+  }
+  return out;
+}
+
+async function stageResearchBatch(d: Deps, run: Run, m: MarketFacts, settings: Settings, deadline: number) {
+  if (!d.anthropicKey) throw Error("missing_anthropic_key");
+  const now = (d.now ?? Date.now)();
+  const c = run.cursor as { rb?: BatchCursor };
+  const search = { maxUses: settings.max_searches_per_product, country: m.country };
+  if (!c.rb) {
+    const rows = await d.db.select<Analysis>("brain_product_analysis", `select=*&run_id=eq.${run.id}&stage=eq.shortlisted&order=prefilter_score.desc&limit=400`);
+    // A wave that has just come back is priced before any more research is bought.
+    const decideNext = (run.cursor as { decide_next?: boolean }).decide_next === true;
+    delete (run.cursor as { decide_next?: boolean }).decide_next;
+    if (!rows.length || decideNext) { run.stage = "decide"; delete run.progress.waiting; return; }
+    const offers = await loadOffersByKeys(d.db, run.store_code, rows, runSource(run));
+    const fresh = await freshResearch(d, run.store_code, [...offers.values()], now);
+    const paid: Analysis[] = [];
+    let cached = 0;
+    await pool(rows, 6, async (a) => {
+      const o = offers.get(key(a));
+      const hit = o?.sku ? fresh.get(o.sku) : undefined;
+      if (!o) await patchRow(d, run, a, { research: { error: "offer_missing", listings: [], demand_signals: [] }, stage: "researched" });
+      else if (hit) { cached++; await patchRow(d, run, a, { research: { ...hit, from_cache: true, cost_microusd: 0 }, stage: "researched" }); }
+      else paid.push(a);
+    });
+    run.progress.researched = Number(run.progress.researched ?? 0) + cached;
+    run.progress.research_from_cache = Number(run.progress.research_from_cache ?? 0) + cached;
+    if (!paid.length) return; // next call moves on to pricing
+    paid.sort((x, y) => Number(y.prefilter_score ?? 0) - Number(x.prefilter_score ?? 0));
+    const each = estimateMax(settings.research_model, 3400, 2200, search.maxUses, 9000, true);
+    const { room, limit } = await budgetRoom(d, run, settings);
+    // Research in waves, best candidates first: a build pays for more research only when pricing left it short of its target.
+    const wave = Number((run.cursor as { wave?: number }).wave ?? 0) + 1;
+    const take = paid.slice(0, Math.max(0, Math.min(researchWave(buildTarget(run.summary), wave), Math.floor(room / each))));
+    if (!take.length) { run.status = "paused_budget"; run.summary.budget_stop = limit; return; }
+    delete run.summary.budget_stop;
+    const batches: Pending[] = [];
+    for (let i = 0; i < take.length; i += RESEARCH_PER_BATCH) {
+      const part = take.slice(i, i + RESEARCH_PER_BATCH);
+      const requests: BatchRequest[] = part.map((a) => ({ custom_id: batchId("r", a.product_id, a.variation_id),
+        params: messageParams({ model: settings.research_model, maxTokens: 8000, webSearch: search, cacheSystem: "1h", ...researchPrompt(offers.get(key(a))!, m) }) }));
+      const made = await createBatch(d.anthropicKey, requests, d.fetchImpl);
+      batches.push({ id: made.id, keys: part.map(key), est: each * part.length, at: now });
+      // Saved after every submission, so a request that dies here never submits (and pays for) the same products twice.
+      run.summary.reserved_microusd = reservedOf(run) + each * part.length;
+      c.rb = { batches }; run.cursor = c;
+      await d.db.patch("brain_runs", `id=eq.${run.id}`, { cursor: run.cursor, summary: run.summary });
+    }
+    (run.cursor as { wave?: number }).wave = wave;
+    run.progress.waiting = { for: "research", products: take.length, since: new Date(now).toISOString() };
+    return;
+  }
+  for (const { b, lines } of await endedBatches(d, c.rb, deadline, now)) {
+    const rows = await rowsByKeys(d, run, b.keys);
+    const offers = await loadOffersByKeys(d.db, run.store_code, rows, runSource(run));
+    const byKey = new Map(lines.map((l) => { const id = parseBatchId(l.custom_id); return [id ? `${id.product_id}:${id.variation_id}` : "", l] as const; }));
+    await pool(rows.filter((a) => a.stage === "shortlisted"), 4, async (a) => {
+      const o = offers.get(key(a)), line = byKey.get(key(a));
+      let research: Record<string, unknown>, cost = 0;
+      try {
+        if (!o) throw Error("offer_missing");
+        if (!line || line.result.type !== "succeeded" || !line.result.message) throw Error("batch_" + (line?.result.type ?? "no_result"));
+        let res = readMessage(settings.research_model, line.result.message, { batch: true });
+        await recordCost(d.db, run, "research", key(a), res.metered);
+        cost = res.metered.cost_microusd;
+        if (res.stop_reason === "pause_turn") {
+          // The search turn paused before the answer: finish it with one direct call that continues from the paused turn.
+          const more = await callClaude({ apiKey: d.anthropicKey!, model: settings.research_model, maxTokens: 8000, webSearch: search, fetchImpl: d.fetchImpl,
+            ...researchPrompt(o, m), resume: [{ role: "assistant", content: line.result.message.content }] });
+          await recordCost(d.db, run, "research", key(a), more.metered);
+          cost += more.metered.cost_microusd;
+          res = { ...more, searchedUrls: [...res.searchedUrls, ...more.searchedUrls], metered: { ...more.metered, web_searches: res.metered.web_searches + more.metered.web_searches, cost_microusd: cost } };
+        }
+        research = await finishResearch(d, run, m, a, o, res, now);
+        research.cost_microusd = cost;
+      } catch (e) { research = { error: String(e).slice(0, 300), listings: [], demand_signals: [], ...(cost ? { cost_microusd: cost } : {}) }; }
+      await patchRow(d, run, a, { research, stage: "researched", cost_microusd: Number(a.cost_microusd ?? 0) + cost });
+    });
+    run.progress.researched = Number(run.progress.researched ?? 0) + b.keys.length;
+    c.rb.batches = c.rb.batches.filter((x) => x.id !== b.id);
+    release(run, b.est);
+  }
+  if (!c.rb.batches.length) { delete c.rb; delete run.progress.waiting; (c as { decide_next?: boolean }).decide_next = true; }
+  run.cursor = c;
+}
+
+async function stageContentBatch(d: Deps, run: Run, m: MarketFacts, settings: Settings, deadline: number) {
+  if (!d.anthropicKey) throw Error("missing_anthropic_key");
+  const now = (d.now ?? Date.now)();
+  const c = run.cursor as { cb?: BatchCursor };
+  const pageEach = estimateMax(settings.content_model, 4200, 2500, 0, 0, true), picEach = estimateMax(settings.research_model, 3500, 700, 0, 0, true);
+  if (!c.cb) {
+    const fresh = await d.db.select<Analysis>("brain_product_analysis", `select=*&run_id=eq.${run.id}&stage=eq.selected&content=is.null&order=score.desc&limit=300`);
+    // Round 2: drafts that broke a rule get one rewrite, told the exact words to correct.
+    const drafts = fresh.length ? [] : await d.db.select<Analysis>("brain_product_analysis", `select=*&run_id=eq.${run.id}&stage=eq.selected&content->>pending_rewrite=eq.true&limit=300`);
+    if (!fresh.length && !drafts.length) { run.stage = "merchandise"; delete run.progress.waiting; return; }
+    const rows = fresh.length ? fresh : drafts, round: 1 | 2 = fresh.length ? 1 : 2;
+    const offers = await loadOffersByKeys(d.db, run.store_code, rows, runSource(run));
+    const todo: { a: Analysis; requests: BatchRequest[]; est: number }[] = [];
+    let reused = 0;
+    for (const a of rows) {
+      const o = offers.get(key(a));
+      if (!o) { await patchRow(d, run, a, { content: { error: "offer_missing", issues: ["generation_failed"] } }); continue; }
+      const { ctx, sourceText } = contentInputs(run, settings, m, a, o);
+      if (round === 1) {
+        // Idempotent builds: a page already written for this product and still valid against today's facts is reused, not paid for again.
+        const earlier = await reusablePage(d, run, a, m.code, sourceText);
+        if (earlier) { reused++; await patchRow(d, run, a, { content: { ...earlier, reused: true, cost_microusd: 0 }, category: (earlier.category as string | undefined) ?? a.category }); continue; }
+        const requests: BatchRequest[] = [{ custom_id: batchId("c", a.product_id, a.variation_id),
+          params: messageParams({ model: settings.content_model, maxTokens: 8000, cacheSystem: "1h", ...contentPrompt(o, m, ctx) }) }];
+        const pics = pictureIds(o);
+        // Picture rule (M11): clean pictures first, promo artwork never the face of the product. One small vision call.
+        if (pics.length > 1) requests.push({ custom_id: batchId("x", a.product_id, a.variation_id),
+          params: messageParams({ model: settings.research_model, maxTokens: 2000, images: pics.map((id) => `https://media.taager.com/360x360/${id}`), ...picturePrompt(pics) }) });
+        todo.push({ a, requests, est: pageEach + (pics.length > 1 ? picEach : 0) });
+      } else {
+        const draft = (a.content ?? {}) as { issues?: string[]; language_notes?: string[] };
+        todo.push({ a, est: pageEach, requests: [{ custom_id: batchId("f", a.product_id, a.variation_id),
+          params: messageParams({ model: settings.content_model, maxTokens: 8000, cacheSystem: "1h",
+            ...contentPrompt(o, m, { ...ctx, fix: (draft.issues ?? []).filter((i) => i !== "needs_fix"), fixNotes: draft.language_notes }) }) }] });
+      }
+    }
+    run.progress.content_written = Number(run.progress.content_written ?? 0) + reused;
+    run.progress.content_reused = Number(run.progress.content_reused ?? 0) + reused;
+    if (!todo.length) return;
+    const { room, limit } = await budgetRoom(d, run, settings);
+    let left = room; const take = todo.filter((t) => (left -= t.est) >= 0);
+    if (!take.length) { run.status = "paused_budget"; run.summary.budget_stop = limit; return; }
+    delete run.summary.budget_stop;
+    const batches: Pending[] = [];
+    for (let i = 0; i < take.length; i += PAGES_PER_BATCH) {
+      const part = take.slice(i, i + PAGES_PER_BATCH), est = part.reduce((s, t) => s + t.est, 0);
+      const made = await createBatch(d.anthropicKey, part.flatMap((t) => t.requests), d.fetchImpl);
+      batches.push({ id: made.id, keys: part.map((t) => key(t.a)), est, at: now });
+      run.summary.reserved_microusd = reservedOf(run) + est;
+      c.cb = { batches, round }; run.cursor = c;
+      await d.db.patch("brain_runs", `id=eq.${run.id}`, { cursor: run.cursor, summary: run.summary });
+    }
+    run.progress.waiting = { for: round === 1 ? "pages" : "page corrections", products: take.length, since: new Date(now).toISOString() };
+    return;
+  }
+  const round = c.cb.round ?? 1;
+  for (const { b, lines } of await endedBatches(d, c.cb, deadline, now)) {
+    const rows = await rowsByKeys(d, run, b.keys);
+    const offers = await loadOffersByKeys(d.db, run.store_code, rows, runSource(run));
+    const got = new Map<string, BatchLine>();
+    for (const l of lines) { const id = parseBatchId(l.custom_id); if (id) got.set(`${id.kind}:${id.product_id}:${id.variation_id}`, l); }
+    let written = 0;
+    for (const a of rows) {
+      const o = offers.get(key(a));
+      const before = (a.content ?? null) as (Record<string, unknown> & { issues?: string[] }) | null;
+      if (round === 1 ? before !== null : before?.pending_rewrite !== true) continue; // already handled by an earlier call
+      let content: Record<string, unknown> = before ?? {}, cost = 0;
+      try {
+        if (!o) throw Error("offer_missing");
+        const { sourceText, facts } = contentInputs(run, settings, m, a, o);
+        const line = got.get(`${round === 1 ? "c" : "f"}:${key(a)}`);
+        if (!line || line.result.type !== "succeeded" || !line.result.message) throw Error("batch_" + (line?.result.type ?? "no_result"));
+        const res = readMessage(settings.content_model, line.result.message, { batch: true });
+        await recordCost(d.db, run, "content", key(a), res.metered);
+        cost += res.metered.cost_microusd;
+        const page = parseContent(extractJson(res.text), { market: m.code, sourceText });
+        if (round === 1) {
+          content = { ...page, model: settings.content_model, facts_used: facts.length, ...(page.issues.includes("needs_fix") ? { pending_rewrite: true } : {}) };
+        } else {
+          // The rewrite replaces the draft only when it is clean or breaks fewer rules. A second failure stays flagged for the owner.
+          const better = !page.issues.includes("needs_fix") || page.issues.length < (before?.issues ?? []).length;
+          const { pending_rewrite: _p, ...kept } = before ?? {};
+          content = better ? { ...page, model: settings.content_model, facts_used: facts.length, ...(before?.pictures ? { pictures: before.pictures } : {}) } : kept;
+        }
+        written++;
+      } catch (e) {
+        if (round === 1) content = { error: String(e).slice(0, 300), issues: ["generation_failed"] };
+        else { const { pending_rewrite: _p, ...kept } = before ?? {}; content = { ...kept, rewrite_error: String(e).slice(0, 200) }; }
+      }
+      const pic = round === 1 ? got.get(`x:${key(a)}`) : undefined;
+      if (pic && o && !content.error) {
+        try {
+          if (pic.result.type !== "succeeded" || !pic.result.message) throw Error("batch_" + pic.result.type);
+          const seen = readMessage(settings.research_model, pic.result.message, { batch: true });
+          await recordCost(d.db, run, "pictures", key(a), seen.metered);
+          cost += seen.metered.cost_microusd;
+          const verdicts = parsePictureVerdicts(extractJson(seen.text), pictureIds(o));
+          if (verdicts) content.pictures = { ...orderPictures(verdicts), verdicts };
+        } catch (e) { content.pictures = { error: String(e).slice(0, 200) }; }
+      }
+      content.cost_microusd = Number((before as { cost_microusd?: number } | null)?.cost_microusd ?? 0) + cost;
+      await patchRow(d, run, a, { content, category: (content.category as string | undefined) ?? a.category, cost_microusd: Number(a.cost_microusd ?? 0) + cost });
+    }
+    if (round === 1) run.progress.content_written = Number(run.progress.content_written ?? 0) + written;
+    c.cb.batches = c.cb.batches.filter((x) => x.id !== b.id);
+    release(run, b.est);
+  }
+  if (!c.cb.batches.length) { delete c.cb; delete run.progress.waiting; }
+  run.cursor = c;
+}
+
 async function stageContent(d: Deps, run: Run, m: MarketFacts, settings: Settings, deadline: number) {
   if (!d.anthropicKey) throw Error("missing_anthropic_key");
   const conc = d.concurrency ?? 4;
@@ -430,22 +719,13 @@ async function stageContent(d: Deps, run: Run, m: MarketFacts, settings: Setting
       let content: Record<string, unknown>, cost = 0;
       try {
         if (!o) throw Error("offer_missing");
-        const mapping = (run.summary.capability as { mapping?: FieldMapping } | undefined)?.mapping ?? settings.field_mapping;
-        const k = offerKind(o, mapping);
-        const price = a.decision?.price_minor ? minorToDecimal(a.decision.price_minor, m.minorDigits) + " " + m.currency : "set by store";
-        const research = a.research as { summary?: string; facts?: { kind: string; fact: string; cited?: boolean }[]; buyer_questions?: string[] } | null;
-        // Only facts whose source page was really opened during research reach the writer.
-        const facts = (research?.facts ?? []).filter((f) => f.cited === true).map((f) => ({ kind: f.kind, fact: f.fact }));
-        const ctx = { category: a.category, piecesVerified: k.kind === "verified_multipack" ? k.pieces : null, priceText: price,
-          deliveryText: `${minorToDecimal(m.shippingMinor, m.minorDigits)} ${m.currency} per order, paid on delivery`, returnsText: "the store's own returns line",
-          research: research?.summary ?? "", facts, buyerQuestions: research?.buyer_questions ?? [] };
-        const sourceText = contentSourceText(o, ctx);
+        const { ctx, facts, sourceText } = contentInputs(run, settings, m, a, o);
         // Idempotent builds: a page already written for this product and still valid against today's facts is reused, not paid for again.
         const earlier = await reusablePage(d, run, a, m.code, sourceText);
         if (earlier) { content = { ...earlier, reused: true, cost_microusd: 0 }; reused++; }
         else {
         const write = async (fix?: string[], fixNotes?: string[]) => {
-          const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.content_model, maxTokens: 8000, fetchImpl: d.fetchImpl, ...contentPrompt(o, m, { ...ctx, fix, fixNotes }) });
+          const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.content_model, maxTokens: 8000, cacheSystem: "5m", fetchImpl: d.fetchImpl, ...contentPrompt(o, m, { ...ctx, fix, fixNotes }) });
           await recordCost(d.db, run, "content", key(a), res.metered);
           cost += res.metered.cost_microusd;
           return parseContent(extractJson(res.text), { market: m.code, sourceText });
@@ -456,7 +736,7 @@ async function stageContent(d: Deps, run: Run, m: MarketFacts, settings: Setting
         content = { ...page, model: settings.content_model, cost_microusd: cost, facts_used: facts.length };
         }
         // Picture rule (M11): clean pictures first, promo artwork never the face of the product. One small vision call.
-        const pics = o.images.map((i) => /^https:\/\/media\.taager\.com\/([0-9a-f-]{36}\.(?:jpe?g|png|webp))$/.exec(i.src)?.[1]).filter((x): x is string => !!x).slice(0, 12);
+        const pics = pictureIds(o);
         if (pics.length > 1 && !content.pictures) {
           try {
             const seen = await callClaude({ apiKey: d.anthropicKey!, model: settings.research_model, maxTokens: 2000, fetchImpl: d.fetchImpl,
@@ -508,6 +788,15 @@ async function stageMerchandise(d: Deps, run: Run) {
   run.status = "awaiting_review";
 }
 
+/**
+ * How many products one wave of paid research may cover. About 1 in 2 researched products survives the money rules
+ * since session 6 (it was 1 in 3), so the first wave covers 1.6x the target and later waves top up what is missing.
+ * A run without a target researches its whole shortlist at once.
+ */
+export function researchWave(target: number | null, wave: number): number {
+  if (!target) return 400;
+  return wave <= 1 ? Math.ceil(target * 1.6) + 3 : Math.ceil(target * 0.6) + 2;
+}
 /** Products a "Build store" run must deliver (1-200), or null for an ordinary run. */
 export function buildTarget(summary: Record<string, unknown>): number | null {
   const n = (summary.build as { target?: unknown } | undefined)?.target;
@@ -550,9 +839,9 @@ export async function step(d: Deps, runId: string): Promise<Run> {
       if (run.stage === "ingest") await stageIngest(d, run, m, deadline);
       else if (run.stage === "audit") await stageAudit(d, run, m, settings);
       else if (run.stage === "prefilter") await stagePrefilter(d, run, m, settings);
-      else if (run.stage === "research") await stageResearch(d, run, m, settings, deadline);
+      else if (run.stage === "research") await (settings.use_batches === true ? stageResearchBatch : stageResearch)(d, run, m, settings, deadline);
       else if (run.stage === "decide") await stageDecide(d, run, m, settings);
-      else if (run.stage === "content") await stageContent(d, run, m, settings, deadline);
+      else if (run.stage === "content") await (settings.use_batches === true ? stageContentBatch : stageContent)(d, run, m, settings, deadline);
       else if (run.stage === "merchandise") await stageMerchandise(d, run);
       else break;
       if (run.stage === before && run.status === "running") break; // stage needs another call
@@ -576,6 +865,7 @@ export async function step(d: Deps, runId: string): Promise<Run> {
     }
   }
   if (!hiccup) { delete run.summary.transient_retries; delete run.summary.last_transient_error; }
+  if (run.status !== "running" && run.status !== "paused_budget") delete run.summary.reserved_microusd;
   // Live cost of this run in micro-dollars, and how far the build is, for the progress line in /admin.
   try {
     const ledger = await d.db.select<{ cost_microusd: number }>("brain_cost_ledger", `select=cost_microusd&run_id=eq.${run.id}&limit=5000`);
@@ -584,7 +874,7 @@ export async function step(d: Deps, runId: string): Promise<Run> {
   } catch { /* progress only */ }
   const saved = await d.db.patch<Run>("brain_runs", `id=eq.${run.id}`, {
     stage: run.stage, status: run.status, cursor: run.cursor, progress: run.progress, summary: run.summary,
-    error: (run as Run & { error?: string }).error ?? null, locked_until: null, updated_at: new Date().toISOString(),
+    error: (run as Run & { error?: string }).error ?? null, locked_until: null, kicks_since_save: 0, updated_at: new Date().toISOString(),
     ...(run.status === "awaiting_review" || run.status === "failed" ? { finished_at: new Date().toISOString() } : {}),
   });
   return saved[0] ?? run;

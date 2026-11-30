@@ -1,8 +1,10 @@
 // Stale shop-price research, refreshed by the daily loop itself (session 4).
-// A product on the store whose shop prices are older than 14 days (or were never researched) is researched again,
+// A product on the store whose shop prices are older than 30 days (or were never researched) is researched again,
 // oldest first, so re-pricing never works from old competitor prices. This is the only step of the daily loop that
 // spends AI money, and it is fenced three ways: the market's daily cap (brain_settings.daily_budget_microusd), a share
 // of that cap reserved for it (a quarter, so a build the owner starts the same day is never starved), and a count per day.
+// It also stops at the one monthly AI budget for all stores. A refresh uses one web search: the product is known, only
+// today's prices are wanted (session 6: at 100 products per store a 14-day, 3-search refresh alone cost about $30 a month).
 // No key, no budget or no stale product: it does nothing and says so in the brief.
 import type { Db } from "../brain/db.ts";
 import type { Market, MarketFacts } from "../brain/markets.ts";
@@ -11,7 +13,7 @@ import { evidenceRows, parseResearch, researchPrompt } from "../brain/prompts.ts
 import { marketReference } from "../brain/economics.ts";
 import { normalizeTaager, type TaagerCatalogRow } from "../brain/taager-normalize.ts";
 
-export const RESEARCH_STALE_DAYS = 14, REFRESH_SHARE_BPS = 2500, REFRESH_MAX_PER_DAY = 12;
+export const RESEARCH_STALE_DAYS = 30, REFRESH_SEARCHES = 1, REFRESH_SHARE_BPS = 2500, REFRESH_MAX_PER_DAY = 12;
 export type RefreshResult = { stale: number; refreshed: number; failed: number; cost_microusd: number; stopped: "done" | "no_key" | "budget" | "time" | "daily_count" | "nothing_stale"; note: string | null };
 export type RefreshDeps = {
   db: Db; market: Market; m: MarketFacts; anthropicKey: string | null; fetchImpl?: typeof fetch; now: number; deadline: number;
@@ -36,10 +38,14 @@ export async function refreshStaleResearch(d: RefreshDeps): Promise<RefreshResul
   out.stale = stale.length;
   if (!stale.length) { out.stopped = "nothing_stale"; return out; }
   if (!d.anthropicKey) { out.stopped = "no_key"; out.note = `${stale.length} products have shop prices older than ${RESEARCH_STALE_DAYS} days; they were not refreshed because the brain's AI key is not set.`; return out; }
-  const model = d.settings.research_model || "claude-haiku-5-5", searches = Math.min(5, Math.max(1, d.settings.max_searches_per_product ?? 3));
+  const model = d.settings.research_model || "claude-haiku-5-5", searches = REFRESH_SEARCHES;
   const estimate = estimateMax(model, 3400, 2200, searches), cap = d.settings.daily_budget_microusd;
   const spentAtStart = Number(await d.db.rpc<number>("brain_spent_today", { p_store: d.market })) || 0;
-  const ceiling = Math.min(cap, spentAtStart + Math.floor((cap * REFRESH_SHARE_BPS) / 10000));
+  let ceiling = Math.min(cap, spentAtStart + Math.floor((cap * REFRESH_SHARE_BPS) / 10000));
+  try {
+    const month = await d.db.rpc<{ remaining_microusd?: number } | null>("brain_budget_state_core", {});
+    if (month && typeof month.remaining_microusd === "number") ceiling = Math.min(ceiling, spentAtStart + month.remaining_microusd);
+  } catch { /* a database without the monthly budget yet: the daily cap still holds */ }
   for (const sku of stale) {
     if (out.refreshed + out.failed >= REFRESH_MAX_PER_DAY) { out.stopped = "daily_count"; break; }
     if (Date.now() > d.deadline) { out.stopped = "time"; break; }

@@ -8,11 +8,18 @@
 //   POSTHOG_PERSONAL_API_KEY, POSTHOG_PROJECT_ID, POSTHOG_HOST (default https://us.posthog.com)
 //   ANTHROPIC_API_KEY                   the brain's key: refreshes shop prices older than 14 days, inside the market's daily cap (absent = skipped)
 //   BLACKLIST_HASH_KEY                  key of the one-way phone hash (32+ random characters, never changed once orders exist)
+// Two more actions share this endpoint because they too run without a signed-in user:
+//   advance   one step of one running build (scheduler every minute, or right after a build is started). The build runs on
+//             the server; /admin only shows progress. A step that moved the build forward calls the next one at once.
+//   smoke     the live smoke test: one cheap real AI call per kind of answer (deploy workflow, scheduler, owner button).
 // It never publishes or switches a flag. It spends AI money only to refresh stale shop prices, inside the daily cap.
 // It approves by itself only when the owner switched autopilot on for the market (database function brain_autopilot_apply).
 import { createDb } from "../_shared/brain/db.ts";
 import { isMarket, type Market } from "../_shared/brain/markets.ts";
 import { runDaily } from "../_shared/learn/daily.ts";
+import { step, waitingForBatches } from "../_shared/brain/runner.ts";
+import { runSmoke } from "../_shared/brain/smoke.ts";
+import { loadMarket } from "../_shared/brain/taager-facts.ts";
 import { FIXTURE_WOO_ORDERS } from "../_shared/learn/fixtures/woo-orders.ts";
 import { fixturesAllowed } from "../_shared/learn/fixtures/flag.ts";
 
@@ -44,7 +51,7 @@ Deno.serve(async (req) => {
   if (req.method !== "POST") return json({ error: "method_not_allowed" }, 405);
   const url = Deno.env.get("SUPABASE_URL"), service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), anon = Deno.env.get("SUPABASE_ANON_KEY");
   if (!url || !service || !anon) return json({ error: "server_not_configured" }, 500);
-  let body: { store?: string; action?: string };
+  let body: { store?: string; action?: string; run_id?: string; hop?: number; trigger?: string };
   try { body = await req.json(); } catch { return json({ error: "invalid_json" }, 400); }
   if (!isMarket(body.store)) return json({ error: "invalid_store" }, 400);
   const store = body.store;
@@ -53,15 +60,44 @@ Deno.serve(async (req) => {
   if (!byCron && !(await isMember(url, anon, req.headers.get("authorization") ?? "", store))) return json({ error: "unauthorized" }, 401);
   const db = createDb(url, service);
   try {
-    if (byCron) {
+    if (byCron && body.action !== "advance" && body.action !== "smoke") {
       const on = (await db.select<{ daily_loop_enabled: boolean }>("brain_settings", `select=daily_loop_enabled&store_code=eq.${store}`))[0]?.daily_loop_enabled;
       if (on === false) return json({ skipped: "daily loop is switched off for this market" }, 200);
     }
     const p = "WOO_" + store.toUpperCase() + "_";
     const wooUrl = Deno.env.get(p + "URL"), wooKey = Deno.env.get(p + "KEY"), wooSecret = Deno.env.get(p + "SECRET");
+    const anthropicKey = Deno.env.get("ANTHROPIC_API_KEY") ?? null;
+    if (body.action === "advance") {
+      if (!body.run_id || !/^[0-9a-f-]{36}$/i.test(body.run_id)) return json({ error: "run_id_required" }, 400);
+      const before = (await db.select<{ store_code: string; stage: string; status: string; cursor: Record<string, unknown> }>("brain_runs", `select=store_code,stage,status,cursor&id=eq.${body.run_id}`))[0];
+      if (!before || before.store_code !== store) return json({ error: "run_not_found" }, 404);
+      const run = await step({ db, market: store, woo: wooUrl && wooKey && wooSecret ? { origin: wooUrl, key: wooKey, secret: wooSecret } : null, anthropicKey }, body.run_id);
+      // Carry on at once while the build moves and is not just waiting for the AI to finish a batch; the scheduler is the
+      // safety net. A new request per step keeps every step inside its own time and CPU limits.
+      const moved = run.stage !== before.stage || JSON.stringify(run.cursor) !== JSON.stringify(before.cursor);
+      const hop = Number(body.hop ?? 0) || 0;
+      if (run.status === "running" && moved && !waitingForBatches(run) && hop < 80 && cronSecret.length >= 24) {
+        const next = fetch(url.replace(/\/$/, "") + "/functions/v1/yawmiyati-daily", { method: "POST", headers: { "content-type": "application/json", "x-cron-secret": cronSecret },
+          body: JSON.stringify({ store, action: "advance", run_id: body.run_id, hop: hop + 1 }), signal: AbortSignal.timeout(150_000) }).then((r) => r.body?.cancel()).catch(() => {});
+        (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime?.waitUntil?.(next);
+      }
+      return json({ run: { id: run.id, stage: run.stage, status: run.status, progress: run.progress }, moved }, 200);
+    }
+    if (body.action === "smoke") {
+      const trigger = byCron ? (body.trigger === "deploy" ? "deploy" : "schedule") : "owner";
+      if (!anthropicKey) { await db.insert("brain_health", { trigger, ok: false, results: [{ name: "research", ok: false, detail: "The AI key (ANTHROPIC_API_KEY) is not set on the server", cost_microusd: 0, ms: 0 }], cost_microusd: 0 }); return json({ ok: false, error: "missing secret ANTHROPIC_API_KEY" }, 200); }
+      const budget = await db.rpc<{ remaining_microusd?: number } | null>("brain_budget_state_core", {}).catch(() => null);
+      if (budget && typeof budget.remaining_microusd === "number" && budget.remaining_microusd < 100_000) return json({ ok: true, skipped: "the monthly AI budget is used up; the test spends nothing" }, 200);
+      const settings = (await db.select<{ research_model: string; content_model: string }>("brain_settings", `select=research_model,content_model&store_code=eq.${store}`))[0];
+      const sample = (await db.select<{ detail: { media?: { url?: string }[] } | null; listing: { picture?: string } | null }>("taager_catalog", `select=detail,listing&market=eq.${store}&limit=5`).catch(() => []));
+      const pics = [...new Set(JSON.stringify(sample).match(/[0-9a-f]{8}-[0-9a-f-]{27}\.(?:jpe?g|png|webp)/g) ?? [])];
+      const result = await runSmoke({ db, m: (await loadMarket(db, store)).m, anthropicKey, researchModel: settings?.research_model ?? "claude-haiku-5-5", contentModel: settings?.content_model ?? "claude-haiku-5-5" }, pics);
+      await db.insert("brain_health", { trigger, ok: result.ok, results: result.checks, cost_microusd: result.cost_microusd });
+      return json(result, 200);
+    }
     const phKey = Deno.env.get("POSTHOG_PERSONAL_API_KEY"), phProject = Deno.env.get("POSTHOG_PROJECT_ID");
     const result = await runDaily({
-      db, market: store, dialingCode: DIAL[store], anthropicKey: Deno.env.get("ANTHROPIC_API_KEY") ?? null,
+      db, market: store, dialingCode: DIAL[store], anthropicKey,
       woo: wooUrl && wooKey && wooSecret ? { origin: wooUrl, key: wooKey, secret: wooSecret } : null,
       posthog: phKey && phProject ? { host: Deno.env.get("POSTHOG_HOST") ?? "https://us.posthog.com", projectId: phProject, apiKey: phKey } : null,
       phoneHashKey: (Deno.env.get("BLACKLIST_HASH_KEY") ?? "").length >= 32 ? Deno.env.get("BLACKLIST_HASH_KEY")! : null,

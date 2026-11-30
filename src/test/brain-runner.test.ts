@@ -1,4 +1,5 @@
 import {describe,expect,it} from "vitest";
+import {taagerRow} from "./helpers/taager-fixture";
 import {buildShortlist,buildTarget,step,taagerMarketSuccessBps,planningBaseBps,plannedSuccessBps} from "../../supabase/functions/_shared/brain/runner.ts";
 import {decidePrice} from "../../supabase/functions/_shared/brain/economics.ts";
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets.ts";
@@ -59,7 +60,7 @@ function fakeFetch(calls:{research:number;content:number;mapping:number}){
    return Response.json(all.slice((page-1)*per,page*per),{headers:{"x-wp-totalpages":String(Math.ceil(N/per)),"x-wp-total":String(N)}});
   }
   const body=JSON.parse(String(init?.body));
-  const sys:string=body.system;
+  const sys:string=typeof body.system==="string"?body.system:body.system[0].text; // the fixed prompt is sent as one cached block
   if(sys.includes("map a supplier")){calls.mapping++;return Response.json({content:[{type:"text",text:'{"cost_key":"taager_price","floor_key":"min_selling_price","confidence":0.9,"woo_price_is":"neither","explanation":"names"}'}],usage:{input_tokens:2000,output_tokens:100},stop_reason:"end_turn"});}
   if(sys.includes("market researcher")){calls.research++;const n=calls.research;
    return Response.json({content:[{type:"server_tool_use",name:"web_search",input:{query:"x"}},{type:"web_search_tool_result",content:[{type:"web_search_result",url:`https://www.amazon.sa/dp/${n}`}]},
@@ -172,19 +173,6 @@ describe("Yawmiyati Brain end to end (fake Taager store, fake Claude)",()=>{
 });
 
 // ---- Owner-run Taager sync rows (shape of taager_catalog) ----
-function taagerRow(i:number){
- const sku=`SA0101${String(i).padStart(4,"0")}99`;
- const fin:Record<string,unknown>={price:55+i,originalPrice:30+i,profit:25,discounts:[],tieredPricing:[{quantity:1,price:55+i,profit:25},{quantity:2,price:100+2*i,profit:40}]};
- if(i===5)fin.pricingRange={min:60,max:65};
- if(i===6)(fin.discounts as unknown[]).push({type:"sale",price:58,profit:25,startsAt:"2020-01-01T00:00:00",expiresAt:"2099-01-01T00:00:00"});
- const variant={sku,financials:fin,availability:i===4?"not_available":"available",merchantInfo:{orderable:true},analytics:{confirmationRate:i===1?0.8:0,deliveryRate:i===1?0.9:0},
-  images:[`https://media.taager.com/${i}-a.jpg`,`https://media.taager.com/${i}-b.jpg`,`https://media.taager.com/${i}-v.mp4`],videos:[],
-  description:i===2?"1":"وصف المنتج بالتفصيل مع الاستخدامات. ".repeat(12),specifications:"-",howToUse:"",attributes:[],
-  ...(i===3?{bundleItems:[{productId:900,sku:"SA0999000199",quantity:2}]}:{}),faq:i===1?[{question:"هل يناسب المطبخ؟",answer:"نعم"}]:[]};
- return {market:"sa",sku,product_id:1000+i,variant_id:5000+i,item_type:i===3?"bundle":"product",name:`منتج تاجر ${i}`,
-  listing:{productId:1000+i,variantId:5000+i,sku,name:`منتج تاجر ${i}`,type:i===3?"bundle":"product",financials:{price:55+i,originalPrice:30+i,profit:25}},
-  detail:{productId:1000+i,name:`منتج تاجر ${i}`,country:"SAU",categoryId:553,type:i===3?"bundle":"product",active:true,variant,variant_count:1},alternatives:[],synced_at:"2026-11-27T00:00:00Z",price_changed_at:null};
-}
 
 describe("Yawmiyati Brain on Taager merchant data",()=>{
  it("reads a large catalogue in keyset pages and survives a database hiccup",async()=>{

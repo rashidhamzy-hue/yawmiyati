@@ -228,6 +228,22 @@ export function decidePrice(args: {
         reason: `Beating ${ref.cheapest_retailer ?? "the cheapest shop"} needs a ${pct(alt.bps)}% margin, under the 15% band. Choose it only as a deliberate traffic product.` };
     }
   }
+  // Taager's minimum and maximum selling prices bind until G1 proves otherwise (owner rule, 29 Nov 2026). On the real
+  // Saudi runs most rejected products were priced a little under Taager's minimum only to sit just below the cheapest
+  // shop. Selling at Taager's minimum is right whenever that is still a price shoppers pay (within 15% of what shops
+  // usually charge); likewise a price above Taager's maximum comes down to it. Otherwise the product stays out.
+  const pool = inBand.length ? inBand : earning;
+  const hasMax = max_minor !== null && max_minor > 0;
+  if (floor_minor !== null && pick.price < floor_minor) {
+    const lifted = pool.find((r) => r.price >= floor_minor && (!hasMax || r.price <= max_minor!));
+    if (lifted && (ref.median_minor === null || lifted.price + m.shippingMinor <= ref.median_minor * 1.15)) {
+      pick = lifted; deliveryIncluded = false; headroom = 0; belowOption = null;
+      notes.push("The cheapest shop is under Taager's minimum price: priced at Taager's minimum, still within 15% of what shops usually charge.");
+    }
+  } else if (hasMax && pick.price > max_minor!) {
+    const lowered = [...pool].reverse().find((r) => r.price <= max_minor! && (floor_minor === null || r.price >= floor_minor));
+    if (lowered) { pick = lowered; deliveryIncluded = false; headroom = 0; notes.push("Lowered to Taager's maximum selling price."); }
+  }
   const doorTotal = pick.price + (deliveryIncluded ? 0 : m.shippingMinor);
   const positioning = ref.cheapest_minor === null ? "unknown" : doorTotal < ref.cheapest_minor ? "cheaper" : doorTotal <= (ref.median_minor ?? ref.cheapest_minor) * 1.03 ? "matched" : "dearer";
   const blocksSales = ref.median_minor !== null && doorTotal > ref.median_minor * 1.15;

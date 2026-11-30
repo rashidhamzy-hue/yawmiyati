@@ -1,11 +1,12 @@
 // Yawmiyati Brain — owner-only control endpoint (verify_jwt = true).
 // Actions: test_woo, test_ai, start, build_store, step, resume, cancel.
+// A started build is advanced on the server (yawmiyati-daily "advance", called by the scheduler every minute): /admin only shows progress.
 // Secrets (Supabase Edge Function secrets, never in the browser):
 //   ANTHROPIC_API_KEY, WOO_<MARKET>_URL, WOO_<MARKET>_KEY, WOO_<MARKET>_SECRET (e.g. WOO_SA_URL).
 import { createDb } from "../_shared/brain/db.ts";
 import { isMarket, MARKETS, type Market } from "../_shared/brain/markets.ts";
 import { step, wooGet, type WooCreds } from "../_shared/brain/runner.ts";
-import { callClaude } from "../_shared/brain/anthropic.ts";
+import { callClaude, cancelBatch } from "../_shared/brain/anthropic.ts";
 
 const ALLOWED_ORIGINS = new Set([
   "https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev",
@@ -33,6 +34,15 @@ async function isMember(url: string, anon: string, jwt: string, store: string): 
     signal: AbortSignal.timeout(8000),
   });
   return res.ok && (await res.json()) === true;
+}
+
+/** Start the server-side runner for a build without waiting for the next scheduled minute. Best effort. */
+function kickRunner(url: string, store: string, runId: string) {
+  const secret = Deno.env.get("CRON_SECRET") ?? "";
+  if (secret.length < 24) return;
+  const p = fetch(url.replace(/\/$/, "") + "/functions/v1/yawmiyati-daily", { method: "POST", headers: { "content-type": "application/json", "x-cron-secret": secret },
+    body: JSON.stringify({ store, action: "advance", run_id: runId }), signal: AbortSignal.timeout(150_000) }).then((r) => r.body?.cancel()).catch(() => {});
+  (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime?.waitUntil?.(p);
 }
 
 Deno.serve(async (req) => {
@@ -79,6 +89,8 @@ Deno.serve(async (req) => {
         const count = body.action === "build_store" ? Number(body.count ?? 100) : null;
         if (count !== null && !(Number.isInteger(count) && count >= 1 && count <= 200)) return json({ error: "count must be a whole number from 1 to 200" }, 400, origin);
         const created = await db.insert("brain_runs", { store_code: store, started_by: claims.sub ?? null, ...(count ? { summary: { build: { target: count, ...(Array.isArray(body.product_ids) && body.product_ids.length ? { product_ids: body.product_ids.filter((x) => Number.isSafeInteger(x) && x > 0).slice(0, 50) } : {}) } } } : {}) }, true);
+        // The build runs on the server from here on: the first step starts now, the scheduler carries on every minute.
+        kickRunner(url, store, (created[0] as { id: string }).id);
         return json({ run: created[0] }, 200, origin);
       }
       case "step": {
@@ -88,10 +100,14 @@ Deno.serve(async (req) => {
       }
       case "resume": {
         const rows = await db.patch("brain_runs", `id=eq.${body.run_id}&store_code=eq.${store}&status=eq.paused_budget`, { status: "running", updated_at: new Date().toISOString() });
+        if (rows[0] && body.run_id) kickRunner(url, store, body.run_id);
         return json({ run: rows[0] ?? null }, 200, origin);
       }
       case "cancel": {
         const rows = await db.patch("brain_runs", `id=eq.${body.run_id}&store_code=eq.${store}&status=in.(running,paused_budget)`, { status: "cancelled", locked_until: null, finished_at: new Date().toISOString() });
+        // Batches still with the AI are stopped too, so a cancelled build stops costing money.
+        const cur = (rows[0] as { cursor?: { rb?: { batches?: { id: string }[] }; cb?: { batches?: { id: string }[] } } } | undefined)?.cursor;
+        if (anthropicKey) for (const b of [...(cur?.rb?.batches ?? []), ...(cur?.cb?.batches ?? [])]) await cancelBatch(anthropicKey, b.id);
         return json({ run: rows[0] ?? null }, 200, origin);
       }
       default:

@@ -1,0 +1,198 @@
+// Session 6: research and page writing go through the Message Batches API (half the token price), a build is advanced
+// by the server without a browser, and one monthly budget stops paid work for all stores. Postgres-like fake database
+// (NOT NULL, unknown columns, statement timeouts) and an Anthropic fake that rejects what the real API rejected.
+import {describe,expect,it} from "vitest";
+import {step,waitingForBatches,budgetRoom,RESEARCH_MAX_AGE_DAYS} from "../../supabase/functions/_shared/brain/runner.ts";
+import {costOf,estimateMax,messageParams,batchId,parseBatchId} from "../../supabase/functions/_shared/brain/anthropic.ts";
+import {fakePostgrest} from "./helpers/fake-postgrest";
+import {fakeAnthropic} from "./helpers/fake-anthropic";
+import {taagerRow} from "./helpers/taager-fixture";
+
+const SETTINGS={store_code:"sa",daily_budget_microusd:10_000_000,research_model:"claude-haiku-5-5",content_model:"claude-haiku-5-5",shortlist_size:12,selection_size:6,max_searches_per_product:2,delivery_rate_bps:null,field_mapping:{},use_batches:true};
+function world(over:{settings?:Record<string,unknown>;products?:number;budget?:{remaining_microusd:number}|null;ai?:Parameters<typeof fakeAnthropic>[0];trouble?:Parameters<typeof fakePostgrest>[0] extends infer O?O extends {trouble?:infer T}?T:never:never}={}){
+ const pg=fakePostgrest({trouble:over.trouble,rpc:{brain_budget_state_core:()=>over.budget===undefined?{remaining_microusd:30_000_000}:over.budget}});
+ pg.t.brain_settings.push({...SETTINGS,...over.settings});
+ pg.t.brain_runs.push({id:"11111111-1111-4111-8111-111111111111",store_code:"sa",stage:"ingest",status:"running",cursor:{},progress:{},summary:{build:{target:4}},locked_until:null,kicks_since_save:3});
+ for(let i=1;i<=(over.products??10);i++)pg.t.taager_catalog.push(taagerRow(i));
+ const ai=fakeAnthropic(over.ai);
+ const deps={db:pg.db,market:"sa" as const,woo:null,anthropicKey:"sk-test",fetchImpl:ai.fetchImpl,timeBudgetMs:600_000};
+ const advance=async(max=60,until?:(r:Awaited<ReturnType<typeof step>>)=>boolean)=>{let run=await step(deps,"11111111-1111-4111-8111-111111111111");for(let i=0;i<max&&run.status==="running"&&!until?.(run);i++)run=await step(deps,"11111111-1111-4111-8111-111111111111");return run;};
+ return {...pg,ai,deps,advance};
+}
+
+describe("batched builds",()=>{
+ it("a whole build runs through batches, with no direct paid call, and is billed at half the token price",async()=>{
+  const w=world();
+  const run=await w.advance();
+  expect(run.status).toBe("awaiting_review");expect(run.stage).toBe("review");
+  expect(w.ai.calls.direct).toBe(0);
+  expect(w.ai.calls.batchCreates).toBeGreaterThanOrEqual(2); // research, then pages (and pictures in the same batch)
+  expect(w.ai.calls.research).toBeGreaterThan(0);expect(w.ai.calls.page).toBeGreaterThan(0);
+  const ledger=w.t.brain_cost_ledger;
+  expect(ledger.length).toBeGreaterThan(0);expect(ledger.every(r=>r.batch===true)).toBe(true);
+  const research=ledger.find(r=>r.step==="research")!;
+  // 8,000 input + 600 output + 700 cache-read tokens on Haiku at half price, plus one search at the full $0.01.
+  expect(research.cost_microusd).toBe(Math.ceil((8000*100_000+600*500_000+700*10_000)/1e6*0.5)+10_000);
+  const selected=w.t.brain_product_analysis.filter(r=>r.stage==="selected");
+  expect(selected.length).toBeGreaterThan(0);
+  for(const s of selected){expect((s.content as Record<string,unknown>).title).toBe("منتج مميز");expect((s.content as Record<string,unknown>).pending_rewrite).toBeUndefined();}
+  // Nothing stays reserved once the build has ended, and the save reset the scheduler's stall counter.
+  expect((run.summary as Record<string,unknown>).reserved_microusd).toBeUndefined();
+  expect(w.t.brain_runs[0].kicks_since_save).toBe(0);
+  // Every request carried the cached system prompt and the thinking control; none carried a temperature.
+  for(const body of w.ai.seen){expect("temperature" in body).toBe(false);expect(body.thinking).toBeTruthy();}
+  expect(w.ai.seen.filter(b=>Array.isArray(b.system)).every(b=>(b.system as {cache_control?:{ttl?:string}}[])[0].cache_control?.ttl==="1h")).toBe(true);
+ });
+
+ it("waits for the batch without spending or re-submitting, and reserves the money while it waits",async()=>{
+  const w=world({ai:{pollsBeforeEnd:3}});
+  let run=await w.advance(60,r=>waitingForBatches(r));
+  expect(run.stage).toBe("research");expect(waitingForBatches(run)).toBe(true);
+  const created=w.ai.calls.batchCreates;
+  expect(Number((run.summary as Record<string,unknown>).reserved_microusd)).toBeGreaterThan(0);
+  expect((run.progress as {waiting?:{for:string}}).waiting?.for).toBe("research");
+  run=await step(w.deps,run.id);run=await step(w.deps,run.id);
+  expect(run.stage).toBe("research");expect(w.ai.calls.batchCreates).toBe(created);expect(w.t.brain_cost_ledger).toHaveLength(0);
+  run=await w.advance();
+  expect(run.status).toBe("awaiting_review");
+ });
+
+ it("a product whose batch answer failed, expired or never came back is set aside; the others go on",async()=>{
+  const ids=[1,2,3].map(i=>batchId("r",1000+i,5000+i));
+  const w=world({ai:{errored:[ids[0]],expired:[ids[1]],missing:[ids[2]]}});
+  const run=await w.advance();
+  expect(run.status).toBe("awaiting_review");
+  const a=w.t.brain_product_analysis;
+  for(const i of [1,2,3]){const r=a.find(x=>x.product_id===1000+i);if(r&&r.research)expect(["batch_errored","batch_expired","batch_no_result"].some(e=>String((r.research as {error?:string}).error).includes(e))||r.stage==="excluded"||r.stage==="killed").toBe(true);}
+  expect(a.filter(r=>r.stage==="selected").length).toBeGreaterThan(0);
+ });
+
+ it("a draft that breaks a rule gets exactly one rewrite in a second batch",async()=>{
+  let pages=0;
+  const bad={content:[{type:"text",text:JSON.stringify({title:"منتج مميز",benefit_line:"سطر.",description:"السعر 99 ريال فقط مع ضمان سنتين.",bullets:["أ","ب","ج"],seo:{title:"منتج",meta_description:"وصف",slug:"p"},category:"home",image_alt:["صورة"],faq:[]})}],usage:{input_tokens:3000,output_tokens:1500},stop_reason:"end_turn"};
+  const w=world({ai:{page:(_n,body)=>{pages++;return JSON.stringify(body.messages).includes("Fix")||JSON.stringify(body.messages).includes("fix")?null:bad;}}});
+  const run=await w.advance();
+  expect(run.status).toBe("awaiting_review");
+  const selected=w.t.brain_product_analysis.filter(r=>r.stage==="selected");
+  expect(pages).toBe(selected.length*2); // one draft + one rewrite each, never a third
+  for(const s of selected)expect((s.content as Record<string,unknown>).pending_rewrite).toBeUndefined();
+ });
+
+ it("research is reused for 30 days unless Taager's price moved since",async()=>{
+  expect(RESEARCH_MAX_AGE_DAYS).toBe(30);
+  const w=world();
+  const now=Date.now(),day=86_400_000;
+  const cached=(i:number,age:number)=>w.t.market_research_cache.push({store_code:"sa",sku:taagerRow(i).sku,research:{listings:[{retailer:"noon",url:"https://www.noon.com/p/"+i,price_minor:(120+i)*100,match:"exact",confidence:0.9}],demand_signals:[]},researched_at:new Date(now-age*day).toISOString()});
+  cached(7,20);cached(8,40);cached(9,5);
+  w.t.taager_catalog.find(r=>r.sku===taagerRow(9).sku)!.price_changed_at=new Date(now-2*day).toISOString(); // moved after the research
+  await w.advance();
+  const asked=new Set([...w.ai.batches.values()].flatMap(b=>b.requests.map(r=>parseBatchId(r.custom_id))).filter(x=>x?.kind==="r").map(x=>x!.product_id));
+  const researched=(i:number)=>w.t.brain_product_analysis.find(r=>r.product_id===1000+i)?.stage;
+  if(researched(7)!=="excluded")expect(asked.has(1007)).toBe(false); // 20 days old: free
+  if(researched(8)!=="excluded")expect(asked.has(1008)).toBe(true);  // 40 days old: again
+  if(researched(9)!=="excluded")expect(asked.has(1009)).toBe(true);  // fresh, but Taager's price moved
+ });
+});
+
+describe("the monthly budget is hard",()=>{
+ it("a build pauses before any paid call when the month is used up, and says which limit stopped it",async()=>{
+  const w=world({budget:{remaining_microusd:0}});
+  const run=await w.advance();
+  expect(run.status).toBe("paused_budget");expect((run.summary as Record<string,unknown>).budget_stop).toBe("month");
+  expect(w.ai.calls.batchCreates).toBe(0);expect(w.ai.calls.direct).toBe(0);expect(w.t.brain_cost_ledger).toHaveLength(0);
+ });
+ it("only as many products are submitted as the remaining budget covers",async()=>{
+  const each=estimateMax("claude-haiku-5-5",3400,2200,2,9000,true);
+  const w=world({budget:{remaining_microusd:each*3+1}});
+  const run=await w.advance(60,r=>waitingForBatches(r));
+  const sent=[...w.ai.batches.values()].flatMap(b=>b.requests).length;
+  expect(sent).toBe(3);expect(Number((run.summary as Record<string,unknown>).reserved_microusd)).toBe(each*3);
+ });
+ it("the smaller of the daily cap and the month decides",async()=>{
+  const w=world({settings:{daily_budget_microusd:50_000},budget:{remaining_microusd:9_000_000}});
+  const r=await budgetRoom(w.deps,{id:"x",store_code:"sa",stage:"research",status:"running",cursor:{},progress:{},summary:{reserved_microusd:20_000}},w.t.brain_settings[0] as never);
+  expect(r).toEqual({room:30_000,limit:"day"});
+ });
+});
+
+describe("prices used for metering (docs/AI-COSTS.md)",()=>{
+ it("batch halves tokens, never the search fee; a one-hour cache write costs 2x input; Sonnet reads cache at 0.05x",()=>{
+  const u={input_tokens:1_000_000,output_tokens:1_000_000,server_tool_use:{web_search_requests:3}};
+  expect(costOf("claude-haiku-5-5",{input_tokens:50_000,output_tokens:10_000}).cost_microusd).toBe(5_000+5_000);
+  expect(costOf("claude-sonnet-5-5",u).cost_microusd).toBe(12_000_000+30_000);
+  expect(costOf("claude-sonnet-5-5",u,{batch:true}).cost_microusd).toBe(6_000_000+30_000);
+  expect(costOf("claude-sonnet-5-5",{cache_creation_input_tokens:1_000_000,cache_creation:{ephemeral_1h_input_tokens:1_000_000}}).cost_microusd).toBe(4_000_000);
+  expect(costOf("claude-sonnet-5-5",{cache_creation_input_tokens:1_000_000}).cost_microusd).toBe(2_500_000);
+  expect(costOf("claude-sonnet-5-5",{cache_read_input_tokens:1_000_000}).cost_microusd).toBe(100_000);
+  expect(costOf("claude-haiku-5-5",{cache_read_input_tokens:1_000_000,input_tokens:1}).cost_microusd).toBe(50_001); // over 100k tokens: the long-prompt tier
+ });
+ it("the request body never carries a temperature and always controls thinking",()=>{
+  const p=messageParams({model:"claude-haiku-5-5",system:"s",user:"u",maxTokens:100,cacheSystem:"1h"});
+  expect(p).not.toHaveProperty("temperature");expect(p.thinking).toEqual({type:"disabled"});
+  expect((p.system as {cache_control:unknown}[])[0].cache_control).toEqual({type:"ephemeral",ttl:"1h"});
+  expect(messageParams({model:"claude-sonnet-5-5",system:"s",user:"u",maxTokens:100}).thinking).toEqual({type:"between_tools"});
+  expect(parseBatchId(batchId("r",12,0))).toEqual({kind:"r",product_id:12,variation_id:0});
+ });
+});
+
+import {decidePrice} from "../../supabase/functions/_shared/brain/economics.ts";
+import {MARKETS} from "../../supabase/functions/_shared/brain/markets.ts";
+import {roomFactor,deliveredFactor,prefilterRank,type PrefilterRow} from "../../supabase/functions/_shared/brain/selection.ts";
+import {researchWave} from "../../supabase/functions/_shared/brain/runner.ts";
+
+describe("research less, but better (survival 1 in 3 -> 1 in 2)",()=>{
+ const shop=(price:number,over:Record<string,unknown>={})=>({retailer:"shop"+price,url:"https://shop.test/p/"+price,price_minor:price,match:"exact" as const,confidence:0.8,credible:true,...over});
+ it("the cheapest shop a little under Taager's minimum: sold at Taager's minimum instead of being dropped",()=>{
+  // Invented figures in the shape of the real rejections: cost 200, Taager minimum 250, shops at 262-290 SAR.
+  const d=decidePrice({inputs:{cost_minor:20000,floor_minor:25000,suggested_minor:null},competitors:[shop(26200),shop(27900),shop(29000)],m:MARKETS.sa,deliveryRateBps:3200});
+  expect(d.state).toBe("priced");expect(d.taager_position).toBe("within");
+  expect(d.price_minor!).toBeGreaterThanOrEqual(25000);expect(d.price_blocks_sales).toBe(false);
+  expect(d.profit_delivered_minor!).toBeGreaterThan(0);
+ });
+ it("shops far under Taager's minimum: still not sellable, and it says so",()=>{
+  const d=decidePrice({inputs:{cost_minor:8000,floor_minor:13500,suggested_minor:null},competitors:[shop(4700),shop(5000),shop(5900)],m:MARKETS.sa,deliveryRateBps:3200});
+  expect(d.state==="priced"&&(d.taager_position==="below_minimum"||d.price_blocks_sales===true)).toBe(true);
+ });
+ it("a price above Taager's maximum comes down to it when that still earns the floor",()=>{
+  const d=decidePrice({inputs:{cost_minor:30000,floor_minor:34000,suggested_minor:null,max_minor:36000},competitors:[shop(52000),shop(55000)],m:MARKETS.sa,deliveryRateBps:3200});
+  expect(d.state).toBe("priced");
+  if(d.taager_position==="within"){expect(d.price_minor!).toBeLessThanOrEqual(36000);expect(d.price_minor!).toBeGreaterThanOrEqual(34000);}
+  else expect(d.taager_position).toBe("above_maximum"); // no price point inside Taager's range earns the floor
+ });
+ it("free signals rank the shortlist: a minimum far above cost, or equal to it, is researched last",()=>{
+  expect(roomFactor(10000,11800)).toBe(1);expect(roomFactor(10000,14500)).toBe(0.85);expect(roomFactor(10000,18300)).toBe(0.5);expect(roomFactor(10000,10000)).toBe(0.6);
+  expect(deliveredFactor(null)).toBe(1);expect(deliveredFactor(3000)).toBe(0.85);expect(deliveredFactor(6000)).toBeGreaterThan(1);expect(deliveredFactor(9000)).toBe(1.2);expect(deliveredFactor(500)).toBe(0.8);
+ });
+ it("the same product under two Taager ids with different pictures is researched once",()=>{
+  const row=(id:number,title:string,score:number):PrefilterRow=>({product_id:id,variation_id:0,title,family_key:"f"+id,offer_kind:"single",category:"kids",stage:"shortlisted",prefilter_score:score,
+   economics:{cost_minor:37500,floor_minor:42500,dedup:{sku:"S"+id,alternatives:[],first_image:"https://media.taager.com/"+id+".jpg"}},reasons:[],flags:[]}) as unknown as PrefilterRow;
+  const out=prefilterRank([row(1,"سيارة كهربائية للأطفال مرسيدس سوداء 12 فولت",5),row(2,"سيارة مرسيدس كهربائية للأطفال 12 فولت مع ريموت",4),row(3,"كرسي استحمام للأطفال",3)],10);
+  expect(out.find(r=>r.product_id===1)!.stage).toBe("shortlisted");
+  expect(out.find(r=>r.product_id===2)!.stage).toBe("excluded");expect(out.find(r=>r.product_id===2)!.reasons.join()).toContain("near_duplicate_of:1:0");
+  expect(out.find(r=>r.product_id===3)!.stage).toBe("shortlisted");
+  // 4,000 candidates stay fast (the first version of the duplicate check took 29.5 s on the real Saudi file, #224).
+  const many=Array.from({length:4000},(_,i)=>row(100+i,"منتج رقم "+i+" للمطبخ والمنزل",1+i/4000));
+  const t=performance.now();prefilterRank(many,250);expect(performance.now()-t).toBeLessThan(1500);
+ });
+ it("research is bought in waves: 1.6x the target first, a top-up only when pricing left the build short",async()=>{
+  expect(researchWave(5,1)).toBe(11);expect(researchWave(5,2)).toBe(5);expect(researchWave(100,1)).toBe(163);expect(researchWave(null,1)).toBe(400);
+  // Target 2 from 10 products: the first wave (7 products) is enough, the other candidates are never paid for.
+  const w=world();w.t.brain_runs[0].summary={build:{target:2}};
+  const run=await w.advance();
+  expect(run.status).toBe("awaiting_review");
+  expect(w.ai.calls.research).toBeLessThanOrEqual(7);
+  expect(w.t.brain_product_analysis.filter(r=>r.stage==="selected")).toHaveLength(2);
+  expect(w.t.brain_product_analysis.some(r=>r.stage==="shortlisted")).toBe(false);
+ });
+ it("a build short of its target buys a second, smaller wave instead of stopping",async()=>{
+  // Every shop price of the first products is absurdly low, so they fail the money rules; later products are fine.
+  let n=0;
+  const w=world({products:30,ai:{research:()=>{n++;const price=n<=8?"3":String(150+n);return {content:[{type:"web_search_tool_result",content:[{type:"web_search_result",url:"https://www.amazon.sa/dp/"+n}]},{type:"text",text:JSON.stringify({listings:[{retailer:"amazon.sa",url:"https://www.amazon.sa/dp/"+n,price,currency:"SAR",match:"exact",confidence:0.9},{retailer:"noon",url:"https://www.amazon.sa/dp/"+n,price,currency:"SAR",match:"exact",confidence:0.9}],demand_signals:[]})}],usage:{input_tokens:8000,output_tokens:600,server_tool_use:{web_search_requests:1}},stop_reason:"end_turn"};}}});
+  w.t.brain_runs[0].summary={build:{target:3}}; // first wave: 8 of the 9 candidates
+  const run=await w.advance(120);
+  expect(run.status).toBe("awaiting_review");
+  expect(Number((run.cursor as {wave?:number}).wave)).toBeGreaterThanOrEqual(2);
+  expect(w.t.brain_product_analysis.filter(r=>r.stage==="selected").length).toBeGreaterThanOrEqual(1);
+  expect(n).toBe(9);expect((run.cursor as Record<string,unknown>).decide_next).toBeUndefined();
+ });
+});

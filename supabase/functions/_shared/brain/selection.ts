@@ -4,7 +4,7 @@ import { SECTION_AFFINITY } from "./affinity.ts";
 import { minorToUsd, type MarketFacts } from "./markets.ts";
 import type { OfferRow } from "./woo-normalize.ts";
 import type { PriceDecision } from "./economics.ts";
-import { demandFactor, demandSignals, nearDuplicates, type StockPoint } from "./taager-economics.ts";
+import { demandFactor, demandSignals, nearDuplicates, titleOverlap, type StockPoint } from "./taager-economics.ts";
 
 // "kids" (mother & kids) is a storefront section like the others since 28 Nov 2026 (photo + migration 20261130160000).
 export const STORE_CATEGORIES = ["kids", "home", "kitchen", "beauty", "fashion", "wellness", "organize"] as const;
@@ -141,7 +141,12 @@ export function prefilterScan(offers: OfferRow[], mapping: FieldMapping, m: Mark
     const demand = demandFactor(signals);
     const dedup: DedupInfo = { sku: o.sku ?? null, alternatives: altSkuList(o.meta["taager_alternatives"]), first_image: o.images[0]?.src ?? null };
     base.economics = { ...base.economics, demand: { ...signals, factor: demand }, dedup };
-    const score = Math.round(Math.min(spreadUsd, 25) * media * text * cat * kindFactor * video * demand * 100) / 100;
+    // Free signals that predict whether research will be money well spent (real Saudi runs, 29-30 Nov 2026: 15 of 20
+    // rejected products had shop prices under Taager's minimum, and they were the ones whose minimum sits far above cost).
+    const room = roomFactor(econ.cost_minor!, econ.floor_minor!);
+    const delivered = deliveredFactor(o.meta["taager_success_rate_bps"]);
+    base.economics = { ...base.economics, research_odds: { room, delivered } };
+    const score = Math.round(Math.min(spreadUsd, 25) * media * text * cat * kindFactor * video * demand * room * delivered * 100) / 100;
     rows.push({ ...base, stage: "shortlisted", prefilter_score: score, reasons: [zeroMin ? `spread≈$${spreadUsd.toFixed(2)} assumed (Taager minimum profit is 0)` : `spread≈$${spreadUsd.toFixed(2)} at Taager minimum`] });
   }
   return rows;
@@ -151,6 +156,22 @@ export function prefilterScan(offers: OfferRow[], mapping: FieldMapping, m: Mark
  * Global part of the prefilter over the candidates of every batch: the best offer per family, near-duplicates out,
  * every section's reserved share, the category cap, then the shortlist cut. Changes `stage` and `reasons` in place.
  */
+/**
+ * How much room Taager's minimum price leaves against the market, from its ratio to cost alone (free).
+ * A minimum close to cost usually sits at or under shop prices; a minimum far above cost usually sits over them, and a
+ * minimum equal to cost means Taager gives no selling price at all. These products are researched last, not never.
+ */
+export function roomFactor(costMinor: number, floorMinor: number): number {
+  if (!(costMinor > 0) || floorMinor <= costMinor) return 0.6;
+  const ratio = floorMinor / costMinor;
+  return ratio <= 1.3 ? 1 : ratio <= 1.55 ? 0.85 : 0.5;
+}
+/** Taager's own confirmed x delivered share for the product (free): a product that is delivered more earns more per order. */
+export function deliveredFactor(successBps: unknown): number {
+  if (typeof successBps !== "number" || successBps <= 0 || successBps > 10000) return 1;
+  return Math.round(Math.min(1.2, Math.max(0.8, 0.85 + (successBps / 10000 - 0.3) * 0.6)) * 100) / 100;
+}
+
 export function prefilterRank(rows: PrefilterRow[], shortlistSize: number): PrefilterRow[] {
   // Keep the best offer per potential family, then cap categories, then cut to the shortlist size.
   const shortlisted = rows.filter((r) => r.stage === "shortlisted").sort((a, b) => b.prefilter_score - a.prefilter_score);
@@ -161,6 +182,18 @@ export function prefilterRank(rows: PrefilterRow[], shortlistSize: number): Pref
     return { key: `${r.product_id}:${r.variation_id}`, sku: dd.sku ?? null, title: r.title, cost_minor: (r.economics.cost_minor as number | null) ?? null, score: r.prefilter_score,
       alternatives: [{ alternatives: (dd.alternatives ?? []).map((sku) => ({ sku })) }], first_image: dd.first_image ?? null };
   }));
+  // The same product listed twice by Taager with other pictures: same cost, same minimum, same section, overlapping
+  // titles. Until session 6 this was only caught after both had been researched (and paid for).
+  // Indexed by (cost, minimum, section), so a 4,000-product catalogue costs a few milliseconds (#224).
+  const kept = new Map<string, PrefilterRow[]>();
+  for (const r of shortlisted) {
+    const k = `${r.product_id}:${r.variation_id}`;
+    if (twins.get(k)) continue;
+    const bucket = `${r.economics.cost_minor}|${r.economics.floor_minor}|${r.category}`;
+    const group = kept.get(bucket) ?? [];
+    const same = group.find((x) => titleOverlap(x.title, r.title) >= 0.4);
+    if (same) twins.set(k, `${same.product_id}:${same.variation_id}`); else { group.push(r); kept.set(bucket, group); }
+  }
   const seenFamily = new Set<string>();
   const perCat: Record<string, number> = {};
   const capPerCat = Math.ceil(shortlistSize * 0.35);
