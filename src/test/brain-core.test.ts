@@ -420,3 +420,28 @@ describe("quantity offers",()=>{
   expect(Array.isArray(d.quantity_offers)).toBe(true);
  });
 });
+
+// 30 Nov 2026: false flags that held 15 of the first 100 approved Saudi pages off the store.
+import { languageFindings } from "../../supabase/functions/_shared/brain/language-rules";
+describe("checker: correct Standard Arabic is not flagged", () => {
+  const clean = (t: string) => languageFindings(t, "sa", { feminineKaf: true }).map((f) => f.hit);
+  it("root-ك words and foreign words", () => {
+    expect(bareFeminineKaf("جهاز للتدليك ومدلك للقدم، أداة للفك، يُفك بسهولة، بدون أسلاك، يعمل مع وماك")).toEqual([]);
+    expect(bareFeminineKaf("يدلّك القدم بلطف")).toEqual([]);
+  });
+  it("ordinary words that end like a dialect form", () => {
+    expect(clean("تابلت بمعالج سريع، والمعالج ثماني النواة")).toEqual([]);
+    expect(clean("جهاز تحكم عن بعد، وشاحن.")).toEqual([]);
+    expect(clean("لفّي الوسادة حول رقبتكِ")).toEqual([]);
+    expect(clean("طقم أدوات الحديقة بجميع قطعه")).toEqual([]);
+    expect(clean("كيف أحصل على أفضل نتيجة؟")).toEqual([]);
+  });
+  it("still catches the real mistakes", () => {
+    expect(clean("يمنحك الراحة")).toContain("يمنحك");
+    expect(clean("طقم من 4 قطعه")).not.toEqual([]);
+    expect(clean("القطعه الواحدة")).not.toEqual([]);
+    expect(clean("ويناسبج وعندج")).not.toEqual([]);
+    expect(clean("هذا لج")).not.toEqual([]);
+    expect(clean("المنتج متوفر بعد.")).not.toEqual([]);
+  });
+});
