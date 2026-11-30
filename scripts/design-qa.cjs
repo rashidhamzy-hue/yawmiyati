@@ -172,7 +172,9 @@ async function liveJourney(browser,m,width,report){
  const page=await context.newPage(),timings=[];
  await page.addInitScript(()=>{try{localStorage.setItem("yawmiyati.consent","denied");}catch{}});
  await page.route(/^https:\/\/([a-z.]*posthog\.com|[a-z0-9.]*sentry\.io)\//,r=>r.abort());
- page.on("response",async r=>{const u=new URL(r.url());if(u.pathname.startsWith("/api/public/")){const t=r.request().timing();timings.push({what:u.pathname.split("/").pop(),status:r.status(),copy:r.headers()["x-yawmiyati-copy"]||"",ms:Math.round(t.responseEnd)});}});
+ const started=new Map();
+ page.on("request",r=>{if(new URL(r.url()).pathname.startsWith("/api/public/"))started.set(r,Date.now());});
+ page.on("response",r=>{const u=new URL(r.url());if(u.pathname.startsWith("/api/public/"))timings.push({what:u.pathname.split("/").pop(),status:r.status(),copy:r.headers()["x-yawmiyati-copy"]||"",ms:Date.now()-(started.get(r.request())??Date.now())});});
  const step=async(name,fn)=>{const label=m+"-live-"+name+"-"+width;try{const extra=(await fn())||[];await page.waitForTimeout(500);
    const problems=[...await page.evaluate(inspect),...extra];await page.screenshot({path:path.join(out,label+".png"),fullPage:width>=640,animations:"disabled"});
    report.push({label,problems});console.log(problems.length?"PROBLEMS "+label+"\n  - "+problems.join("\n  - "):"ok "+label);

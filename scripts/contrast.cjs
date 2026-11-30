@@ -32,7 +32,7 @@ const PAIRS=[
  ["accent-foreground","accent",4.5,"highlight chips"],
  ["gold-foreground","gold",4.5,"offer badges, the countdown, free-delivery labels"],["gold-foreground","gold-soft",4.5,"offer notes on a soft gold box"],
  ["sale","background",4.5,"an offer price or a saving on the page"],["sale","card",4.5,"an offer price or a saving on a card"],["sale","gold-soft",4.5,"a saving on a soft gold box"],["sale","blush",4.5,"a saving in the selected quantity option"],
- ["success","background",4.5,"a confirmation on the page"],["success","card",4.5,"a confirmation on a card"],
+ ["success","background",4.5,"a confirmation on the page"],["success","gold-soft",4.5,"free delivery reached, in the free-delivery box"],["muted-foreground","gold-soft",4.5,"the note under the free-delivery bar"],["success","card",4.5,"a confirmation on a card"],
  ["destructive","background",4.5,"an error on the page"],["destructive","card",4.5,"an error on a card"],["destructive-foreground","destructive",4.5,"text on an error fill"],
  ["photo-foreground","photo-scrim",4.5,"text over a photograph's scrim"],
  ["ring","background",3,"the focus ring on the page"],["ring","card",3,"the focus ring on a card"],["ring","blush",3,"the focus ring on blush"],
