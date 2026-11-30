@@ -1,0 +1,38 @@
+# Puts the connector site's two hiding files (tools/connector/) on a Hostinger website.
+# Claude cannot reach Hostinger's file host from its session, so the upload runs here.
+# Inputs come from the Hostinger tool `hosting_files_generate-upload-url` (short-lived, about 6 hours, one website).
+# They are masked in the log and never stored.
+name: Connector site files (Hostinger)
+on:
+  workflow_dispatch:
+    inputs:
+      url: { description: "Upload URL from hosting_files_generate-upload-url", required: true }
+      auth_key: { description: "auth_key", required: true }
+      rest_auth_key: { description: "rest_auth_key", required: true }
+permissions: { contents: read }
+jobs:
+  upload:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Mask the keys
+        run: |
+          echo "::add-mask::$(jq -r .inputs.auth_key "$GITHUB_EVENT_PATH")"
+          echo "::add-mask::$(jq -r .inputs.rest_auth_key "$GITHUB_EVENT_PATH")"
+      - uses: actions/checkout@v4
+      - name: Upload robots.txt and the backstage plugin
+        env:
+          U: ${{ inputs.url }}
+          A: ${{ inputs.auth_key }}
+          R: ${{ inputs.rest_auth_key }}
+        run: |
+          set -euo pipefail
+          case "$U" in https://*.hstgr.io/*) ;; *) echo "Not a Hostinger file-host URL"; exit 1;; esac
+          up() {
+            f="$1"; d="$2"; s=$(stat -c%s "$f")
+            c1=$(curl -s -o /dev/null -w "%{http_code}" -X POST "$U/$d?override=true" -H "X-Auth: $A" -H "X-Auth-Rest: $R" -H "Tus-Resumable: 1.0.0" -H "Upload-Length: $s" -H "Upload-Offset: 0")
+            c2=$(curl -s -o /dev/null -w "%{http_code}" -X PATCH "$U/$d?override=true" -H "X-Auth: $A" -H "X-Auth-Rest: $R" -H "Tus-Resumable: 1.0.0" -H "Content-Type: application/offset+octet-stream" -H "Upload-Offset: 0" --data-binary "@$f")
+            echo "$d: create $c1, upload $c2"
+            [ "$c1" = 201 ] && [ "$c2" = 204 ]
+          }
+          up tools/connector/robots.txt robots.txt
+          up tools/connector/yawmiyati-hidden.php wp-content/mu-plugins/yawmiyati-hidden.php
