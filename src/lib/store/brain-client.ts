@@ -64,6 +64,14 @@ export const PUBLISH_REASONS: Record<string, string> = {
   no_pictures: "no usable pictures", out_of_stock: "out of stock at Taager", stale_sync: "Taager sync is too old", unpublished: "taken off the store by you", price_mismatch: "price changed outside the brain",
 };
 
+export type WooStatus = { connected: boolean; site_url: string; connected_at?: string; permissions?: string };
+/** WooCommerce's standard app-authorisation address (the same screen Taager uses). */
+export function wooAuthorizeUrl(site: string, token: string, returnUrl: string, callbackUrl: string) {
+  const u = new URL("/wc-auth/v1/authorize", site);
+  if (u.protocol !== "https:" || !/^https:\/\/ops-(sa|ae|om|eg|iq)\.yawmiyati\.shop$/.test(new URL(site).origin)) throw Error("Invalid connector site");
+  u.search = new URLSearchParams({ app_name: "Yawmiyati", scope: "read_write", user_id: token, return_url: returnUrl, callback_url: callbackUrl }).toString();
+  return u.toString();
+}
 export function brainClient(origin: string, publicKey: string, token: string, request: typeof fetch = fetch) {
   const base = new URL(origin);
   if (base.protocol !== "https:" || base.pathname !== "/" || !publicKey || !token) throw Error("Brain configuration unavailable");
@@ -90,6 +98,14 @@ export function brainClient(origin: string, publicKey: string, token: string, re
   }
   return {
     overview: (m: MarketCode) => { assertMarket(m); return rpc<BrainOverview>("brain_dashboard", { p_store: m }); },
+    /** The market's hidden WooCommerce site: linked to our backend or not. */
+    wooStatus: (m: MarketCode) => { assertMarket(m); return rpc<WooStatus>("woo_connection_status", { p_store: m }); },
+    /** One-time link (30 minutes) to WooCommerce's own approval screen; the key goes straight to our server. */
+    wooConnectUrl: async (m: MarketCode, returnTo: string) => {
+      assertMarket(m);
+      const s = await rpc<{ token: string; site_url: string }>("woo_connect_start", { p_store: m });
+      return wooAuthorizeUrl(s.site_url, s.token, returnTo, new URL("/functions/v1/yawmiyati-woo-connect?store=" + m, base).toString());
+    },
     items: (m: MarketCode, run: string, stage: string | null, offset = 0) => { assertMarket(m); return rpc<BrainItem[] | null>("brain_analysis_page", { p_store: m, p_run: run, p_stage: stage, p_offset: offset }).then((x) => x ?? []); },
     decide: (m: MarketCode, run: string, decision: "approved" | "rejected", items: { product_id: number; variation_id: number }[] | null) => { assertMarket(m); return rpc<number>("brain_decide", { p_store: m, p_run: run, p_decision: decision, p_items: items }); },
     updateSettings: (m: MarketCode, patch: Partial<Pick<BrainSettings, "daily_budget_microusd" | "shortlist_size" | "selection_size">>) => { assertMarket(m); return rpc<BrainSettings>("brain_update_settings", { p_store: m, p_patch: patch }); },

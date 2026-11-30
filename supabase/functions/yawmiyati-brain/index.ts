@@ -2,7 +2,8 @@
 // Actions: test_woo, test_ai, start, build_store, step, resume, cancel.
 // A started build is advanced on the server (yawmiyati-daily "advance", called by the scheduler every minute): /admin only shows progress.
 // Secrets (Supabase Edge Function secrets, never in the browser):
-//   ANTHROPIC_API_KEY, WOO_<MARKET>_URL, WOO_<MARKET>_KEY, WOO_<MARKET>_SECRET (e.g. WOO_SA_URL).
+//   ANTHROPIC_API_KEY. The market's WooCommerce key comes from Vault (one-click link, yawmiyati-woo-connect).
+import { vaultWoo } from "../_shared/woo-credentials.ts";
 import { createDb } from "../_shared/brain/db.ts";
 import { isMarket, MARKETS, type Market } from "../_shared/brain/markets.ts";
 import { recheckPages, step, wooGet, type WooCreds } from "../_shared/brain/runner.ts";
@@ -22,10 +23,9 @@ function cors(origin: string | null): Record<string, string> {
 const json = (data: unknown, status: number, origin: string | null) =>
   new Response(JSON.stringify(data), { status, headers: { "content-type": "application/json; charset=utf-8", "cache-control": "no-store", ...cors(origin) } });
 
-function wooCreds(market: Market): WooCreds | null {
-  const p = "WOO_" + market.toUpperCase() + "_";
-  const origin = Deno.env.get(p + "URL"), key = Deno.env.get(p + "KEY"), secret = Deno.env.get(p + "SECRET");
-  return origin && key && secret ? { origin, key, secret } : null;
+async function wooCreds(url: string, service: string, market: Market): Promise<WooCreds | null> {
+  const v = await vaultWoo(url, service, market);
+  return v ? { origin: v.url, key: v.key, secret: v.secret } : null;
 }
 
 async function isMember(url: string, anon: string, jwt: string, store: string): Promise<boolean> {
@@ -59,7 +59,7 @@ Deno.serve(async (req) => {
   if (!(await isMember(url, anon, jwt, store))) return json({ error: "forbidden" }, 403, origin);
   const db = createDb(url, service);
   const anthropicKey = Deno.env.get("ANTHROPIC_API_KEY") ?? null;
-  const woo = wooCreds(store);
+  const woo = await wooCreds(url, service, store);
   try {
     switch (body.action) {
       case "test_woo": {

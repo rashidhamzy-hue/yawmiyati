@@ -4,7 +4,7 @@
 // scheduler has no user; the function authenticates every request itself and answers 401 otherwise.
 // Secrets (Supabase Edge Function secrets, never in the browser or the repository):
 //   CRON_SECRET                         shared with the scheduler through Supabase Vault
-//   WOO_<MARKET>_URL / _KEY / _SECRET   the market's WooCommerce connector (orders); absent = "not connected"
+//   The market's WooCommerce key comes from Vault (one-click link); absent = "not connected"
 //   POSTHOG_PERSONAL_API_KEY, POSTHOG_PROJECT_ID, POSTHOG_HOST (default https://us.posthog.com)
 //   ANTHROPIC_API_KEY                   the brain's key: refreshes shop prices older than 14 days, inside the market's daily cap (absent = skipped)
 //   BLACKLIST_HASH_KEY                  key of the one-way phone hash (32+ random characters, never changed once orders exist)
@@ -15,6 +15,7 @@
 //   smoke     the live smoke test: one cheap real AI call per kind of answer (deploy workflow, scheduler, owner button).
 // It never publishes or switches a flag. It spends AI money only to refresh stale shop prices, inside the daily cap.
 // It approves by itself only when the owner switched autopilot on for the market (database function brain_autopilot_apply).
+import { vaultWoo } from "../_shared/woo-credentials.ts";
 import { createDb } from "../_shared/brain/db.ts";
 import { isMarket, type Market } from "../_shared/brain/markets.ts";
 import { runDaily } from "../_shared/learn/daily.ts";
@@ -66,8 +67,8 @@ Deno.serve(async (req) => {
       const on = (await db.select<{ daily_loop_enabled: boolean }>("brain_settings", `select=daily_loop_enabled&store_code=eq.${store}`))[0]?.daily_loop_enabled;
       if (on === false) return json({ skipped: "daily loop is switched off for this market" }, 200);
     }
-    const p = "WOO_" + store.toUpperCase() + "_";
-    const wooUrl = Deno.env.get(p + "URL"), wooKey = Deno.env.get(p + "KEY"), wooSecret = Deno.env.get(p + "SECRET");
+    const vw = await vaultWoo(url, service, store);
+    const wooUrl = vw?.url, wooKey = vw?.key, wooSecret = vw?.secret;
     const anthropicKey = Deno.env.get("ANTHROPIC_API_KEY") ?? null;
     if (body.action === "advance") {
       if (!body.run_id || !/^[0-9a-f-]{36}$/i.test(body.run_id)) return json({ error: "run_id_required" }, 400);
