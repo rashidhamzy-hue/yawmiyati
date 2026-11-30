@@ -46,8 +46,12 @@ jobs:
       - run: scripts/local-db/run.sh up
       - name: Rollback-only SQL tests
         run: |
-          for t in ai-job-lifecycle autopilot blacklist-order-quality brain-commerce-v2 brain-product-extras brain-publish catalog-draft catalog-release cod-orders daily-loop daily-offers kids-section market-evidence order-tracking-scorecards page-layout pricing-band public-catalog-search shopping-assistant-budget store-offers taager-info-pages whatsapp-assistant server-runner-budget model-trials owner-home standing-offers-minimum; do
+          for t in ai-job-lifecycle autopilot blacklist-order-quality brain-commerce-v2 brain-product-extras brain-publish catalog-draft catalog-release cod-orders daily-loop daily-offers kids-section market-evidence order-tracking-scorecards page-layout pricing-band public-catalog-search shopping-assistant-budget store-offers taager-info-pages whatsapp-assistant server-runner-budget model-trials owner-home standing-offers-minimum public-snapshot; do
             scripts/local-db/run.sh test "$t"
           done
       - name: The unit tests' table shapes match the migrations
         run: scripts/local-db/dump-test-schema.sh && git diff --exit-code src/test/helpers/brain-schema.json
+      # Last, because it fills the database: 500 listings per store, 25,000 analysed products. Fails when a visitor's read
+      # (catalogue, product page, offers, search) takes over 150 ms right after a restart.
+      - name: Visitors' reads stay fast at 500 products per store
+        run: scripts/local-db/run.sh scale
