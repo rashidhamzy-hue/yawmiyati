@@ -1,3 +1,4 @@
+import {CatalogUnavailable} from "./CatalogUnavailable";
 import {pageCopy} from "@/lib/store/page-copy";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
 import {lazy,Suspense,useEffect,useState} from "react";
@@ -5,7 +6,6 @@ import {ArrowLeft,ArrowUpLeft,ChevronDown,Heart,Package,Search,Sparkles,Truck,Ha
 import {Button} from "@/components/ui/button";
 import {img} from "@/lib/store/images";
 import {editorialSrcSet} from "@/lib/store/editorial-srcset";
-import {ShoppingAssistant} from "@/components/store/ShoppingAssistantDeferred";
 import {StoreHeader,StoreFooter} from "@/components/store/StoreChrome";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {marketIdentity} from "@/lib/store/market-identity";
@@ -148,7 +148,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch=""}:{m
     <div className="flex flex-wrap items-end justify-between gap-5">{homePage?<h2 className="ym-h2">{experience.collectionTitle}</h2>:null}</div>
     {searchOnly&&(!rows||error||!origin||!key)&&<div className="mb-5 space-y-3"><p className="text-[11px] font-extrabold text-primary">{shopName}</p><h1 className="font-display text-2xl font-extrabold sm:text-3xl">{pc.allProducts}</h1><label className="block text-sm font-bold">{pc.searchProducts}<input type="search" aria-label={pc.searchProductsLabel} maxLength={120} value={term} onChange={e=>setTerm(e.target.value)} placeholder={pc.searchByName} className="field mt-2 min-h-12 w-full"/></label></div>}
     {searchOnly&&rows!==null&&!error?<ApprovedCatalogBrowser market={market} products={rows} initialQuery={initialSearch} images={Object.fromEntries(rows.map(row=>[row.listing_id,imageFor(row)]))}/>:browseEmpty?<BrowseProducts market={market}/>:homePage&&error?<><BrowseProducts market={market}/><div role="alert" className="mx-auto max-w-7xl px-4 pb-6 text-center text-sm text-muted-foreground"><p>{pc.refreshFailed}</p><Button variant="outline" className="mt-3 min-h-10" onClick={()=>setAttempt(v=>v+1)}>{pc.retry}</Button></div></>:offers.state==="off"&&(!origin||!key)?<EmptyProducts title={pc.emptyTitle} message={pc.emptyText}/>
-    :error?<div role="alert" className="mt-6 flex min-h-[20rem] flex-col items-center justify-center rounded-3xl border bg-card p-8 text-center sm:min-h-[20rem]"><h3 className="font-bold">{pc.loadFailed}</h3><Button variant="outline" className="mt-4 min-h-11" onClick={()=>setAttempt(v=>v+1)}>{pc.retry}</Button></div>
+    :error?<div className="min-h-[20rem]"><CatalogUnavailable market={market} onRetry={()=>setAttempt(v=>v+1)}/></div>
     :rows===null?<div className="mt-6 min-h-[33rem] sm:min-h-[24rem]"><GridSkeleton count={4}/></div>
     :slug&&offerVersion&&offerVersions?<div className="mt-8"><OfferProductPanel key={offerVersion.version_id} market={market} version={offerVersion} versions={offerVersions}/>
       <div className="mt-8"><h3 className="mb-4 font-display text-xl font-extrabold">{pc.moreChoices}</h3><div className={gridClass}>{recommendOffers(offerVersion,offerVersions).map(v=><ShopCard key={v.listing_id} item={offerListing(v)} market={market} image={v.image}/>)}</div></div></div>
@@ -171,7 +171,6 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch=""}:{m
     <section id="questions" className="mx-auto max-w-5xl scroll-mt-4 px-4 py-9 sm:px-6 sm:py-12 lg:px-8"><div className="max-w-2xl"><SectionIntro eyebrow={experience.faqEyebrow} title={experience.faqTitle} description={experience.faqDescription}/><a href={path+"/info/shipping-returns"} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary underline underline-offset-4">{pc.seePolicies} <ArrowLeft className="h-4 w-4" aria-hidden="true"/></a></div><div className="mt-4 grid items-start gap-2 sm:grid-cols-2">{(market==="sa"?saudiHomeQuestions:experience.questions).map((q,i)=><details key={q.question} className="group rounded-2xl border bg-card px-5 py-4" open={undefined}><summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-bold marker:hidden">{q.question}<ChevronDown className="h-5 w-5 shrink-0 text-primary transition-transform group-open:rotate-180" aria-hidden="true"/></summary><p className="pb-2 pt-3 text-sm leading-8 text-muted-foreground">{q.answer}</p></details>)}</div></section>
    </>}
   </main>
-  <ShoppingAssistant market={market} products={rows??[]} productPage={Boolean(slug)}/>
   <StoreFooter market={market}/>
  </div>;
 }

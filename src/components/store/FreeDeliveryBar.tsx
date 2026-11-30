@@ -16,9 +16,9 @@ export function FreeDeliveryBar({market,state,where}:{market:MarketCode;state:Fr
   if(!state.free)reached.current=false;
  },[state.free,state.offered,state.why,state.eligible,market,where]);
  if(!state.offered&&!state.free)return null;
- return <div className="rounded-xl bg-primary-soft px-3.5 py-3" data-free-delivery={state.free?"reached":"progress"}>
+ return <div className="rounded-xl bg-gold-soft px-3.5 py-3 text-gold-foreground" data-free-delivery={state.free?"reached":"progress"}>
   <p className={"flex items-center gap-2 text-sm font-semibold "+(state.free?"text-success":"")}>{state.free?<Check className="h-4 w-4 flex-none" aria-hidden="true"/>:<Truck className="h-4 w-4 flex-none" aria-hidden="true"/>}{state.free?copy.freeDeliveryReached:copy.freeDeliveryLeft(formatPrice(state.left,market))}</p>
-  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-border" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.progress} aria-label={copy.freeDeliveryReached}><div className={"h-full rounded-full transition-all duration-500 "+(state.free?"bg-success":"bg-foreground")} style={{width:state.progress+"%"}}/></div>
+  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-card" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.progress} aria-label={copy.freeDeliveryReached}><div className={"h-full rounded-full transition-all duration-500 "+(state.free?"bg-success":"bg-gold")} style={{width:state.progress+"%"}}/></div>
   {state.partial&&!state.free&&<p className="mt-2 text-xs text-muted-foreground">{copy.freeDeliveryPartial}</p>}
  </div>;
 }
@@ -28,6 +28,6 @@ const dateLabel=(iso:string,market:MarketCode)=>{try{return new Intl.DateTimeFor
 export function OfferUntil({market,endsAt,compact=false}:{market:MarketCode;endsAt:string;compact?:boolean}){
  const copy=shopCopy(market),left=timeLeft(endsAt);
  if(!left)return null;
- if(compact)return <span className="ym-chip bg-card/95 text-sale shadow-sm" data-offer-until="">{copy.offerUntil(dateLabel(endsAt,market))}</span>;
+ if(compact)return <span className="ym-chip ym-chip-gold shadow-sm" data-offer-until="">{copy.offerUntil(dateLabel(endsAt,market))}</span>;
  return <p className="text-sm font-semibold text-sale" data-offer-until="">{copy.offerUntil(dateLabel(endsAt,market))}{left.days<7&&<span className="ms-2 font-normal text-muted-foreground" suppressHydrationWarning>{copy.offerEndsIn(left.days,left.hours)}</span>}</p>;
 }

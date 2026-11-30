@@ -1,3 +1,5 @@
+import {CatalogUnavailable} from "./CatalogUnavailable";
+import {loadStoreCatalog} from "@/lib/store/store-catalog";
 import {pageCopy} from "@/lib/store/page-copy";
 import {useEffect,useMemo,useState} from "react";
 import {assistantCopy} from "@/lib/store/assistant-copy";
@@ -6,11 +8,10 @@ import {previewCatalogActive,useOfferVersions} from "@/lib/store/offer-source";
 import {offerListing} from "@/lib/store/offer-version";
 import {SlidersHorizontal} from "lucide-react";
 import {ProductTile,GridSkeleton,gridClass,listingImage} from "./ProductTile";
-import {byRank} from "@/lib/store/store-catalog";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
 import {parseMinorUnits,type MarketCode} from "@/lib/store/markets";
-import {fetchPublicCatalog,type PublicCategorySlug,type PublicListing} from "@/lib/store/public-catalog";
+import {type PublicCategorySlug,type PublicListing} from "@/lib/store/public-catalog";
 import {normalizeSearch} from "@/lib/store/smart-search";
 const {origin,key}=publicBrowserConfig(import.meta.env.VITE_YAWMIYATI_SUPABASE_URL,import.meta.env.VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY);
 /**
@@ -25,6 +26,7 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle}:{market:
  const [filtersOpen,setFiltersOpen]=useState(false);
  const offers=useOfferVersions(market);
  const [sort,setSort]=useState("featured");
+ const [failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
  const [query,setQuery]=useState("");
  const [minPrice,setMinPrice]=useState("");
  const [maxPrice,setMaxPrice]=useState("");
@@ -32,10 +34,11 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle}:{market:
  useEffect(()=>setVisibleCount(16),[query,sort,minPrice,maxPrice]);
  useEffect(()=>{
   if(previewCatalogActive()||offers.state!=="off"||!origin||!key){setCatalog([]);return;}
-  let active=true;setCatalog(null);
-  fetchPublicCatalog(origin,key,market).then(rows=>{if(active)setCatalog(byRank(rows));}).catch(()=>{if(active)setCatalog([]);});
+  let active=true;setCatalog(null);setFailed(false);
+  // A failed load is said as such (with retry and the other sections); it used to look like an empty section.
+  loadStoreCatalog(market).then(rows=>{if(active)setCatalog(rows);}).catch(()=>{if(active){setCatalog([]);setFailed(true);}});
   return ()=>{active=false;};
- },[market,offers.state]);
+ },[market,offers.state,attempt]);
  const versions=offers.state==="ready"?offers.versions:[];
  const imageByListing=useMemo(()=>new Map(versions.map(v=>[v.listing_id,v.image])),[versions]);
  const approved=(offers.state==="ready"?versions.map(offerListing):catalog??[]).filter(row=>row.approved_category_slugs?.includes(slug));
@@ -44,6 +47,7 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle}:{market:
  if(minMinor!==undefined&&maxMinor!==undefined&&minMinor>maxMinor)invalidPrice=true;
  const shown=useMemo(()=>{const normalized=normalizeSearch(query);const result=approved.filter(x=>{const price=Number(x.price_minor);return (!normalized||normalizeSearch(x.title).includes(normalized))&&(minMinor===undefined||price>=minMinor)&&(maxMinor===undefined||price<=maxMinor);});if(sort==="popular")result.sort((a,b)=>(a.popularity_rank??Number.MAX_SAFE_INTEGER)-(b.popularity_rank??Number.MAX_SAFE_INTEGER));if(sort==="low"||sort==="high")result.sort((a,b)=>{const x=BigInt(a.price_minor),y=BigInt(b.price_minor);return (x===y?0:x<y?-1:1)*(sort==="low"?1:-1);});return result;},[approved,query,sort,minPrice,maxPrice,market]);
  if(offers.state==="loading"||(offers.state==="off"&&catalog===null))return <section data-section-products="" aria-label={pc.sectionProducts} className="mt-6 min-h-[33rem] sm:min-h-[24rem]" aria-busy="true"><GridSkeleton count={4}/></section>;
+ if(failed)return <section data-section-products="" aria-label={pc.sectionProducts}><CatalogUnavailable market={market} onRetry={()=>setAttempt(n=>n+1)}/></section>;
  if(!approved.length)return <section data-section-products="" aria-label={pc.sectionProducts} className="ym-card mt-6 flex min-h-[20rem] flex-col items-center justify-center px-5 py-10 text-center sm:min-h-[20rem]"><h2 className="ym-h3">{copy.sectionEmptyTitle}</h2><p className="ym-body mt-2">{copy.sectionEmptyBody}</p><a href={"/"+market+"/search"} className="btn-outline mt-5">{copy.allProducts}</a></section>;
  return <section data-section-products="" aria-label={pc.sectionProducts} className="mt-6 space-y-4">
   <div className="flex items-end justify-between gap-3">

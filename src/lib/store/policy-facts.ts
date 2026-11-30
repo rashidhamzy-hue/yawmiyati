@@ -1,3 +1,4 @@
+import {publicRead} from "./public-read";
 import type {MarketCode} from "./markets";
 import {markets} from "./markets";
 import {marketIdentity} from "./market-identity";
@@ -59,7 +60,7 @@ export async function fetchPolicyFacts(origin:string,key:string,market:MarketCod
  try{
   const url=new URL(origin);
   if(url.protocol!=="https:"||url.pathname!=="/"||!key)return null;
-  const response=await request(new URL("/rest/v1/rpc/public_market_facts",url),{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_store:market}),redirect:"error",signal:AbortSignal.timeout(4000)});
+  const response=await publicRead(request,url,key,"facts",{p_store:market},4000);
   if(response.ok)facts=parsePolicyFacts(await response.json());
  }catch{facts=null;}
  if(request===fetch)cache.set(id,{at:now,facts});

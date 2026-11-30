@@ -2,7 +2,6 @@ import {pageCopy} from "@/lib/store/page-copy";
 import {PUBLIC_CATEGORY_SLUGS} from "@/lib/store/public-catalog";
 import {SECTION_PHOTOS,storeSection,storeSections} from "@/lib/store/sections";
 import {StoreFrame} from "./StoreChrome";
-import {ShoppingAssistant} from "./ShoppingAssistantDeferred";
 import {ApprovedCategoryProductGrid} from "./ApprovedCategoryProductGrid";
 import {img} from "@/lib/store/images";
 import {editorialSrcSet} from "@/lib/store/editorial-srcset";
@@ -45,6 +44,5 @@ export function StoreCategoryPage({market,slug}:{market:MarketCode;slug:string})
    <section aria-label={pc.otherSections} className="mt-12 grid gap-7 lg:grid-cols-[1fr_1.1fr]"><div><p className="text-xs font-extrabold text-primary">{pc.moreEyebrow}</p><h2 className="mt-2 font-display text-3xl font-bold">{pc.moreTitle}</h2><p className="mt-4 text-sm leading-8 text-muted-foreground">{pc.moreText}</p></div>
     <div className="grid grid-cols-2 gap-3">{storeSections(market).filter(x=>x.slug!==slug).slice(0,4).map(x=><a key={x.slug} href={"/"+market+"/c/"+x.slug} className="group overflow-hidden rounded-2xl border bg-card"><img src={x.photo} srcSet={editorialSrcSet(x.photo)} sizes="(min-width: 1024px) 220px, 45vw" alt="" loading="lazy" decoding="async" width={360} height={270} className="aspect-[4/3] w-full object-cover transition-transform group-hover:scale-105"/><div className="flex items-center justify-between gap-2 p-3 text-xs font-bold">{x.name}<ArrowLeft className="h-4 w-4 text-primary"/></div></a>)}</div></section>
   </div>
-  <ShoppingAssistant market={market} products={[]}/>
  </StoreFrame>;
 }

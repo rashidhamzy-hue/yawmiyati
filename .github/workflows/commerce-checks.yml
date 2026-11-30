@@ -32,6 +32,7 @@ jobs:
       - run: node scripts/check-offer-fixture-isolation.mjs
       # One dictionary per market: missing keys, Latin leaks, banned wording, mixed dialect, new hard-coded Arabic.
       - run: bun scripts/check-market-dictionaries.ts
+      - run: node scripts/contrast.cjs
       - run: bun run build
       # The default build must ship no storefront offer fixtures.
       - run: node scripts/check-offer-fixture-isolation.mjs --build .output

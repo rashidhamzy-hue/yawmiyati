@@ -43,6 +43,11 @@
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
   --color-gold: var(--gold);
+  --color-gold-foreground: var(--gold-foreground);
+  --color-gold-soft: var(--gold-soft);
+  --color-blush: var(--blush);
+  --color-blush-foreground: var(--blush-foreground);
+  --color-primary-hover: var(--primary-hover);
   --color-photo-foreground: var(--photo-foreground);
   --color-photo-accent: var(--photo-accent);
   --color-photo-scrim: var(--photo-scrim);
@@ -66,7 +71,12 @@
 }
 
 :root {
-  /* Yawmiyati monochrome identity: warm paper, ink, one quiet sand accent. Same in all five markets. */
+  /* Yawmiyati palette (session 7, 30 Nov 2026): warm and feminine, the same in all five markets.
+     Ivory page and white cards; BERRY ROSE for every main button, link, active tab, focus ring and selected chip;
+     BLUSH for soft bands and highlights; GOLD only for offers (daily offers, sale badges, countdown, free delivery);
+     warm near-black for text and for the wordmark. Black is never a button or a filled badge.
+     Every text/background pair used is checked for WCAG AA by scripts/contrast.cjs (CI and design-qa.cjs).
+     docs/DESIGN-SYSTEM.md lists what each token is for. Set colours here, never in a component. */
   --radius: 0.875rem;
   --background: oklch(0.982 0.005 80);
   --foreground: oklch(0.205 0.006 60);
@@ -74,27 +84,33 @@
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--foreground);
-  --primary: oklch(0.205 0.006 60);
-  --primary-foreground: oklch(0.985 0.004 80);
-  --primary-soft: oklch(0.948 0.008 75);
+  --primary: oklch(0.5 0.15 5);
+  --primary-hover: oklch(0.44 0.15 5);
+  --primary-foreground: oklch(0.99 0.004 10);
+  --blush: oklch(0.95 0.025 10);
+  --blush-foreground: var(--foreground);
+  --primary-soft: var(--blush);
   --secondary: oklch(0.955 0.007 75);
   --secondary-foreground: oklch(0.27 0.008 60);
   --muted: oklch(0.958 0.006 75);
   --muted-foreground: oklch(0.44 0.01 60);
-  --accent: oklch(0.925 0.028 78);
-  --accent-foreground: oklch(0.27 0.02 60);
-  --gold: oklch(0.7 0.075 72);
+  --accent: oklch(0.93 0.035 10);
+  --accent-foreground: oklch(0.36 0.11 5);
+  --gold: oklch(0.78 0.12 75);
+  --gold-foreground: oklch(0.25 0.03 70);
+  --gold-soft: oklch(0.955 0.04 85);
   --surface: oklch(0.955 0.009 78);
-  --sale: oklch(0.42 0.11 30);
+  /* Offer text on a light background (a saving, an offer price): dark saffron, readable where gold itself is not. */
+  --sale: oklch(0.45 0.1 60);
   --photo-foreground: oklch(0.99 0.004 85);
-  --photo-accent: oklch(0.91 0.045 80);
+  --photo-accent: oklch(0.93 0.045 20);
   --photo-scrim: oklch(0.15 0.008 60);
   --success: oklch(0.43 0.085 155);
   --destructive: oklch(0.5 0.19 27);
   --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(0.905 0.008 75);
   --input: oklch(0.82 0.01 75);
-  --ring: oklch(0.205 0.006 60);
+  --ring: var(--primary);
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -137,16 +153,16 @@
 @utility btn-primary {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
   min-height: 52px; padding: 0 1.5rem; border-radius: 999px; font-weight: 700; font-size: 1rem;
-  background: var(--primary); color: var(--primary-foreground); transition: opacity .2s, transform .2s;
-  &:hover { opacity: .92; }
+  background: var(--primary); color: var(--primary-foreground); transition: background-color .2s, transform .2s;
+  &:hover { background: var(--primary-hover); }
   &:active { transform: scale(.98); }
   &:disabled { opacity: .5; }
 }
 @utility btn-outline {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
   min-height: 48px; padding: 0 1.5rem; border-radius: 999px; font-weight: 700;
-  border: 1.5px solid var(--foreground); color: var(--foreground); background: transparent;
-  &:hover { background: var(--primary-soft); }
+  border: 1.5px solid var(--primary); color: var(--primary); background: transparent;
+  &:hover { background: var(--blush); }
 }
 @utility btn-quiet {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
@@ -159,8 +175,11 @@
   display: inline-flex; align-items: center; gap: .35rem; min-height: 28px; padding: 0 .7rem; border-radius: 999px;
   font-size: .75rem; font-weight: 600; line-height: 1; background: var(--primary-soft); color: var(--foreground); white-space: nowrap;
 }
+/* ym-chip-ink keeps its name from the monochrome days: it is the filled berry chip (a set, the selected filter). */
 @utility ym-chip-ink { background: var(--primary); color: var(--primary-foreground); }
 @utility ym-chip-sand { background: var(--accent); color: var(--accent-foreground); }
+/* Offers only: sale and "عرض" badges, the daily-offers countdown, free-delivery labels. */
+@utility ym-chip-gold { background: var(--gold); color: var(--gold-foreground); }
 @utility ym-eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: 0; color: var(--muted-foreground); }
 @utility ym-h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem); line-height: 1.3; }
 @utility ym-h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.375rem, 1.1rem + 1.3vw, 2rem); line-height: 1.35; }
@@ -214,12 +233,18 @@ summary::-webkit-details-marker { display: none; }
 
 /* One identity in every market: the country changes the dialect, photographs and prices, never the palette. */
 
-/* When the non-modal shopping assistant is expanded, keep mobile navigation
-   behind neither the message composer nor the on-screen keyboard. */
-@media (max-width: 767px) {
-  body.yawmiyati-assistant-open nav.store-mobile-nav {
-    display: none;
+/* The assistant on phones is a full-screen sheet (session 7): nothing of the page shows beside it, the close button
+   is in its header, and its input stays above the on-screen keyboard. --ym-vvh / --ym-vvt are written by the
+   component from window.visualViewport (the part of the screen the keyboard leaves free); 100dvh is the fallback. */
+@media (max-width: 639px) {
+  body.yawmiyati-assistant-open { overflow: hidden; }
+  body.yawmiyati-assistant-open nav.store-mobile-nav { display: none; }
+  .ym-assistant-sheet {
+    position: fixed; inset-inline: 0; top: var(--ym-vvt, 0px); height: var(--ym-vvh, 100dvh); width: 100%; max-height: none;
+    margin: 0; border: 0; border-radius: 0; z-index: 80;
+    padding-top: env(safe-area-inset-top);
   }
+  .ym-assistant-sheet form { padding-bottom: calc(.75rem + env(safe-area-inset-bottom)); }
 }
 
 /* Premium mobile commerce: keep the photograph immersive without masking the subject. */
@@ -242,10 +267,18 @@ summary::-webkit-details-marker { display: none; }
  .store-mobile-nav { min-height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom)); }
 }
 
-/* Product pages: the order bar replaces the quick-navigation bar on phones, so one action owns the thumb zone. */
+/* One floating thing at a time on phones (session 7).
+   Browse pages: the tab bar. Product page: the buy bar replaces it. Cart and order page: the order bar replaces it.
+   The assistant has no bubble on phones (it opens from the tab bar as a full-screen sheet). */
 @media (max-width: 767px) {
-  body.yawmiyati-product-page nav.store-mobile-nav { display: none; }
-  body.yawmiyati-product-page { --mobile-nav-height: 0px; }
+  body.yawmiyati-product-page nav.store-mobile-nav, body.yawmiyati-order-bar nav.store-mobile-nav { display: none; }
+  body.yawmiyati-product-page, body.yawmiyati-order-bar { --mobile-nav-height: 0px; }
+}
+/* The buy bar and the order bar: solid, above the home indicator, never see-through. */
+.ym-order-bar {
+  position: fixed; inset-inline: 0; bottom: 0; z-index: 56; border-top: 1px solid var(--border); background: var(--background);
+  padding: .625rem max(1rem, env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + .625rem) max(1rem, env(safe-area-inset-right));
+  box-shadow: 0 -6px 24px rgba(60, 30, 40, .08);
 }
 
 /* The country bar arrives after the page (it waits for the visitor's country): it fades in instead of popping. */

@@ -50,8 +50,18 @@ Deno.serve(async (req) => {
     const p = "WOO_" + m.toUpperCase() + "_", u = Deno.env.get(p + "URL"), k = Deno.env.get(p + "KEY"), s = Deno.env.get(p + "SECRET");
     return u && k && s ? { url: u, key: k, secret: s } : null;
   });
+  // Owner test orders: the request's own bearer token is put to the database as that user. Only a signed-in member of the
+  // store's dashboard gets a user id back; the publishable key and any visitor get null.
+  const bearer = (req.headers.get("authorization") ?? "").replace(/^Bearer\s+/i, "").trim();
+  const ownerOf = bearer.split(".").length === 3 && bearer.length < 4096 ? async (m: Market) => {
+    const r = await fetch(new URL("/rest/v1/rpc/order_test_owner", url), { method: "POST", redirect: "error", signal: AbortSignal.timeout(8000),
+      headers: { apikey: Deno.env.get("SUPABASE_ANON_KEY") ?? service, authorization: "Bearer " + bearer, "content-type": "application/json" }, body: JSON.stringify({ p_store: m }) });
+    if (!r.ok) return null;
+    const who = await r.json().catch(() => null) as { owner?: unknown; user_id?: unknown; market?: unknown } | null;
+    return who && who.owner === true && who.market === m && typeof who.user_id === "string" && /^[0-9a-f-]{36}$/i.test(who.user_id) ? who.user_id : null;
+  } : undefined;
   try {
-    const result = await submitOrder(input, { rpc, connector, hashKey: key.length >= 32 ? key : null, caller });
+    const result = await submitOrder(input, { rpc, connector, hashKey: key.length >= 32 ? key : null, caller, ownerOf });
     return json(result.body, result.http);
   } catch { return json({ status: "try_again", reason: "unavailable" }, 503); }
 });

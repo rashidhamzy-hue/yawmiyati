@@ -1,5 +1,7 @@
 # Yawmiyati storefront design contract — 20 November 2026
 
+> **30 Nov 2026 (session 7):** colour, the phone layout and what floats where are now in `docs/DESIGN-SYSTEM.md`, which wins wherever this older contract differs: the palette is ivory + berry rose + blush, gold for offers only (no teal, no black buttons); the fonts are El Messiri + Readex Pro (not Tajawal); phones show one floating thing at a time and have no chat bubble; with ordering off the cart says so and shows no order button; prices use the currency abbreviation. The acceptance checklist below still applies and is run by `scripts/design-qa.cjs`.
+
 This is the canonical **customer-facing design baseline**, authored before the GitHub and Supabase account transfers. The Saudi Lovable design was restored in PR47, substantially improved in PR51, and the focused Saudi search route fixed in PR52. The shared MarketPreview component drives **all five** country storefront previews.
 
 ## Design direction (preserve)

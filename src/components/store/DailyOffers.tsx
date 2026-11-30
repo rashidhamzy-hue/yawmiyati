@@ -17,7 +17,7 @@ import {GridSkeleton,gridClass,productHref} from "./ProductTile";
  * Fewer offers than usual are shown as they are; with none, the home section is not rendered at all.
  */
 function Countdown({market,left}:{market:MarketCode;left:{hours:number;minutes:number}}){
- return <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-sale sm:text-sm" data-daily-countdown="" aria-live="off"><Clock className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden="true"/>{shopCopy(market).dailyEndsIn(left.hours,left.minutes)}</p>;
+ return <p className="ym-chip ym-chip-gold min-h-8 px-3 text-xs sm:text-[13px]" data-daily-countdown="" aria-live="off"><Clock className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden="true"/>{shopCopy(market).dailyEndsIn(left.hours,left.minutes)}</p>;
 }
 /** One offer. It carries the same data attributes as a product tile, so list impressions and clicks are counted with the placement "daily_offers". */
 function OfferCard({market,offer,eager=false}:{market:MarketCode;offer:DailyOffer;eager?:boolean}){
@@ -27,7 +27,7 @@ function OfferCard({market,offer,eager=false}:{market:MarketCode;offer:DailyOffe
    <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface">
     {offer.image?<img src={productMediaPath(offer.image,360)} alt={offer.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
-    {offer.kind==="quantity"&&<span className="pointer-events-none absolute start-2 top-2"><span className="ym-chip ym-chip-ink"><Layers className="h-3 w-3" aria-hidden="true"/>{copy.pieces(offer.quantity)}</span></span>}
+    {offer.kind==="quantity"&&<span className="pointer-events-none absolute start-2 top-2"><span className="ym-chip ym-chip-gold"><Layers className="h-3 w-3" aria-hidden="true"/>{copy.pieces(offer.quantity)}</span></span>}
    </div>
    <div className="flex flex-1 flex-col px-0.5 pt-2.5">
     <h3 className="line-clamp-2 font-sans text-[13px] font-medium leading-[1.375rem] text-foreground group-hover:underline sm:text-sm">{offer.title}</h3>
@@ -48,7 +48,8 @@ export function DailyOffersSection({market}:{market:MarketCode}){
  const copy=shopCopy(market),{data,left}=useDailyOffers(market);
  if(!data||!left)return null;
  const title=titleOf(market,data);
- return <section aria-label={title} className="ym-section" data-daily-offers={data.day} data-placement="daily_offers">
+ // The day's offers sit on a soft gold band: gold is the colour of offers, and of nothing else on the page.
+ return <section aria-label={title} className="my-2 bg-gold-soft/70" data-daily-offers={data.day} data-placement="daily_offers"><div className="ym-section">
   <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5">
    <div className="min-w-0 space-y-1"><h2 className="ym-h2">{title}</h2><Countdown market={market} left={left}/></div>
    <a href={"/"+market+"/offers/today"} className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold underline underline-offset-4">{copy.dailySeeAll}</a>
@@ -56,7 +57,7 @@ export function DailyOffersSection({market}:{market:MarketCode}){
   <div className="ym-scroller -mx-4 px-4 sm:mx-0 sm:px-0 [&>*]:w-[42%] [&>*]:shrink-0 sm:[&>*]:w-[30%] md:[&>*]:w-[23%] lg:[&>*]:w-[calc((100%-3.75rem)/6)]">
    {data.offers.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<2}/>)}
   </div>
- </section>;
+ </div></section>;
 }
 /** /<market>/offers/today: every offer of the day, the real time left, and an honest empty state. */
 export function DailyOffersPage({market}:{market:MarketCode}){

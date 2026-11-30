@@ -33,7 +33,7 @@ function world(opts:{checkout?:boolean;undelivered?:number;failTimes?:number;fee
  const rpc:SubmitDeps["rpc"]=async(fn,a:any)=>{
   calls.push(fn);
   if(fn==="order_checkout_state")return {market:a.p_store,checkout:opts.checkout!==false};
-  if(fn==="public_store_offers")return {...offers,market:a.p_store};
+  if(fn==="public_store_offers_live")return {...offers,market:a.p_store};
   if(fn==="order_catalog")return rows.filter(r=>a.p_listing_ids.includes(r.listing_id));
   if(fn==="public_market_facts")return opts.fees??{};
   if(fn==="order_begin"){

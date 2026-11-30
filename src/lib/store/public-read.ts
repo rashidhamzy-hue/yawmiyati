@@ -1,0 +1,31 @@
+/**
+ * How the browser reads the public catalogue answers (session 7).
+ *
+ * In a visitor's browser the call goes to our own Worker (`/api/public/<name>`, see public-edge.server.ts), which keeps
+ * the last good answer for up to 30 minutes if the database fails. One failed or slow attempt is retried once, quietly,
+ * before the page is told anything went wrong. Everywhere else (the server, a test that passes its own `request`) the
+ * database is asked directly, as before.
+ */
+export type PublicName="catalog"|"product"|"detail"|"offers"|"daily"|"facts";
+const FN:Record<PublicName,string>={catalog:"public_catalog",product:"public_product_page",detail:"public_catalog_detail",offers:"public_store_offers",daily:"public_daily_offers",facts:"public_market_facts"};
+const RETRY_AFTER_MS=500;
+
+/** True in a real browser page; false on the server and under the unit-test runner. */
+export const throughWorker=(request:typeof fetch):boolean=>
+ typeof window!=="undefined"&&typeof document!=="undefined"&&request===globalThis.fetch&&import.meta.env.MODE!=="test"&&/^https?:$/.test(window.location.protocol);
+
+const sleep=(ms:number)=>new Promise<void>(resolve=>setTimeout(resolve,ms));
+
+export async function publicRead(request:typeof fetch,origin:string|URL,key:string,name:PublicName,body:Record<string,unknown>,timeoutMs=10000):Promise<Response>{
+ if(!throughWorker(request))
+  return request(new URL("/rest/v1/rpc/"+FN[name],origin),{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify(body),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(timeoutMs)});
+ const q=new URLSearchParams({store:String(body["p_store"]??"")});
+ if(typeof body["p_slug"]==="string")q.set("slug",body["p_slug"]);
+ if(typeof body["p_offset"]==="number"&&body["p_offset"]>0)q.set("offset",String(body["p_offset"]));
+ const url="/api/public/"+name+"?"+q.toString();
+ const once=()=>request(url,{method:"GET",headers:{accept:"application/json"},cache:"no-store",redirect:"error",signal:AbortSignal.timeout(timeoutMs)});
+ let first:Response|null=null;
+ try{first=await once();if(first.ok||first.status===400)return first;}catch{first=null;}
+ await sleep(RETRY_AFTER_MS);
+ return once();
+}

@@ -1,3 +1,4 @@
+import {formatMoney} from "@/lib/store/money";
 import {pageCopy} from "@/lib/store/page-copy";
 import {paymentLabel} from "../../../supabase/functions/_shared/payment-policy";
 import {useEffect,useState} from "react";
@@ -12,7 +13,7 @@ export function EditorialPage({page,market,metadata=false}:{page:EditorialPageDa
     document.title=page.seoTitle;if(meta)meta.content=page.seoDescription;
     return ()=>{if(document.title===page.seoTitle)document.title=previous;if(meta&&desc!==undefined&&meta.content===page.seoDescription)meta.content=desc;};
   },[page,metadata]);
-  const m=markets[market],amount=(n:number)=>new Intl.NumberFormat(m.numberLocale,{style:"currency",currency:m.currency,minimumFractionDigits:m.minorDigits,maximumFractionDigits:m.minorDigits}).format(n/10**m.minorDigits);
+  const m=markets[market],amount=(n:number)=>formatMoney(BigInt(Math.round(n)),market,"exact");
   return <article dir="rtl" lang={m.locale} className="mx-auto max-w-4xl space-y-5 rounded-2xl border bg-card p-5">
     <p>{page.category}</p><h2 className="font-display text-3xl font-bold">{page.title}</h2>
     <div className="grid gap-3 sm:grid-cols-2">{page.images.map((img,i)=><img key={i} src={img.src} alt={img.alt} loading="lazy" className="w-full rounded-xl"/>)}</div>

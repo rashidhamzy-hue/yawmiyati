@@ -1,3 +1,4 @@
+import {CatalogUnavailable} from "./CatalogUnavailable";
 import {useEffect} from "react";
 import {Check,Layers,Truck} from "lucide-react";
 import {bundleNode,graph,serializeJsonLd} from "@/lib/seo/structured-data";
@@ -66,7 +67,7 @@ export function StoreOffersPage({market}:{market:MarketCode}){
    {offers.free_delivery&&rows.length>0&&<p className="mt-5 flex items-center gap-3 rounded-2xl bg-primary px-4 py-3.5 text-sm font-semibold text-primary-foreground" data-free-delivery-banner=""><Truck className="h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden="true"/>{copy.freeDeliveryFrom(formatPrice(offers.free_delivery.threshold_minor,market))}</p>}
    <div className="-mx-4 sm:-mx-6 lg:-mx-8"><DailyOffersSection market={market}/></div>
    {catalog.state==="loading"&&<div className="mt-8"><GridSkeleton count={8}/></div>}
-   {catalog.state==="error"&&<div className="ym-card mt-8 p-8 text-center" role="alert"><p className="ym-body">{copy.loadError}</p><button type="button" className="btn-outline mt-4" onClick={catalog.retry}>{copy.retry}</button></div>}
+   {catalog.state==="error"&&<CatalogUnavailable market={market} onRetry={catalog.retry}/>}
    {nothing&&<div className="ym-card mt-8 px-5 py-12 text-center" role="status"><h2 className="ym-h3">{copy.offersEmptyTitle}</h2><p className="ym-body mt-2">{copy.offersEmptyBody}</p><a href={"/"+market+"/search"} className="btn-outline mt-5">{copy.allProducts}</a></div>}
    {sets.length>0&&<section aria-label={copy.ourSetsTitle} className="mt-10"><h2 className="ym-h2 mb-4">{copy.ourSetsTitle}</h2><div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{sets.map(s=><SetCard key={s.bundle.id} market={market} set={s}/>)}</div></section>}
    {ready.length>0&&<section aria-label={copy.readySetsTitle} className="mt-12"><h2 className="ym-h2 mb-4">{copy.readySetsTitle}</h2><div className={gridClass}>{ready.slice(0,8).map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</div>{ready.length>8&&<div className="mt-6 text-center"><a href={"/"+market+"/search"} className="btn-outline">{copy.seeAll}</a></div>}</section>}

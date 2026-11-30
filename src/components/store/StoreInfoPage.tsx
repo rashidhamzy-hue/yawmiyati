@@ -2,7 +2,6 @@ import {pageCopy} from "@/lib/store/page-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {paymentAnswer} from "../../../supabase/functions/_shared/payment-policy";
-import {ShoppingAssistant} from "./ShoppingAssistantDeferred";
 import {StoreFrame} from "./StoreChrome";
 import type {MarketCode} from "@/lib/store/markets";
 import {ChevronDown,HelpCircle,ShieldCheck,Truck,FileText,ArrowLeft,Search,LockKeyhole,MessageCircle} from "lucide-react";
@@ -79,6 +78,5 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
     </div>
    </div>
   </div>
-  <ShoppingAssistant market={market} products={[]}/>
  </StoreFrame>;
 }

@@ -2,7 +2,8 @@ import {lazy,Suspense,useEffect,useRef,useState} from "react";
 // Shown only to visitors outside this store's country, after the page is interactive.
 const CountryNotice=lazy(()=>import("./CountryNotice"));
 import type {ReactNode} from "react";
-import {ChevronDown,Home,LayoutGrid,Menu,Search,ShoppingBag,X,HelpCircle} from "lucide-react";
+import {ChevronDown,Home,LayoutGrid,Menu,MessageCircle,Search,ShoppingBag,X} from "lucide-react";
+import {openAssistant} from "@/lib/store/assistant-open";
 import {useOfferVersions} from "@/lib/store/offer-source";
 import {useOfferCart} from "@/lib/store/offer-cart";
 import {cartCount,useShopCart} from "@/lib/store/shop-cart";
@@ -13,8 +14,10 @@ import {marketIdentity} from "@/lib/store/market-identity";
 import {marketExperience} from "@/lib/store/market-experience";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import { Flag } from "./Flag";
+import {ShoppingAssistant} from "./ShoppingAssistantDeferred";
 
 const countryCodes:MarketCode[]=["sa","ae","om","eg","iq"];
+const tab="flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-[11px] font-bold leading-4";
 const navLinks=(c:ChromeCopy)=>[[c.navSections,"#discover"],[c.navAll,"/search"],[c.navOffers,"/offers"],[c.navStory,"/story"],[c.navFaq,"#questions"]] as const;
 
 /** Cart shortcut appears only while approved offers are active and this market's cart has selections. */
@@ -29,11 +32,11 @@ function ShopCartLink({market}:{market:MarketCode}){
  if(!count)return null;
  return <a href={"/"+market+"/cart"} aria-label={shopCopy(market).cart+shopCopy(market).listSeparator+shopCopy(market).itemsCount(count)} className="tap relative grid place-items-center rounded-full border border-border bg-card transition-colors hover:border-primary/40" data-shop-cart-link=""><ShoppingBag className="h-[19px] w-[19px]"/><span className="absolute -left-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">{count}</span></a>;
 }
-function MobileCartOrHelp({market}:{market:MarketCode}){
- const count=cartCount(useShopCart(market)),path="/"+market;
- const cls="flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-bold text-muted-foreground hover:text-primary";
- return count?<a href={path+"/cart"} className={cls+" relative"}><span className="relative"><ShoppingBag className="h-5 w-5"/><span className="absolute -left-2 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] text-primary-foreground">{count}</span></span>{shopCopy(market).cart}</a>
-  :<a href={path+"/info/help"} className={cls}><HelpCircle className="h-5 w-5"/>{chromeCopy(market).tabHelp}</a>;
+/** The fifth tab is always the cart (its count appears once something is in it). Help lives in the menu and the footer. */
+function MobileCart({market}:{market:MarketCode}){
+ const count=cartCount(useShopCart(market));
+ return <a href={"/"+market+"/cart"} className={tab+" relative text-muted-foreground hover:text-primary"} aria-label={count?shopCopy(market).cart+shopCopy(market).listSeparator+shopCopy(market).itemsCount(count):undefined} data-tab-cart="">
+  <span className="relative"><ShoppingBag className="h-5 w-5" aria-hidden="true"/>{count>0&&<span className="absolute -left-2 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] text-primary-foreground">{count}</span>}</span>{shopCopy(market).cart}</a>;
 }
 export function StoreHeader({market}:{market:MarketCode}){
  const [menu,setMenu]=useState(false);
@@ -56,11 +59,14 @@ export function StoreHeader({market}:{market:MarketCode}){
   document.addEventListener("keydown",closeEscape);
   return()=>{document.removeEventListener("pointerdown",closeOutside);document.removeEventListener("keydown",closeEscape);};
  },[]);
+ // Solid header: nothing shows through it. A soft shadow appears once the page has scrolled under it.
+ const [scrolled,setScrolled]=useState(false);
+ useEffect(()=>{const on=()=>setScrolled(window.scrollY>4);on();window.addEventListener("scroll",on,{passive:true});return()=>window.removeEventListener("scroll",on);},[]);
  const path="/"+market;
  const identity=marketIdentity[market],copy=chromeCopy(market);
- return <><header className="sticky top-0 z-50 border-b border-border/70 bg-background/95">
+ return <><header data-store-header="" data-scrolled={scrolled?"":undefined} className={"sticky top-0 z-50 border-b bg-background transition-shadow duration-200 "+(scrolled?"border-transparent shadow-[0_6px_18px_-10px_rgba(60,30,40,.28)]":"border-border/70")}>
   <div className="mx-auto flex min-h-[60px] max-w-7xl items-center gap-2 px-4 max-[359px]:gap-1 max-[359px]:px-3 sm:min-h-[76px] sm:gap-5 sm:px-6 lg:px-8">
-   <a href={path} className="shrink-0 font-display text-[1.45rem] font-extrabold tracking-tight text-primary min-[360px]:text-[1.6rem] min-[380px]:text-[1.8rem] sm:text-[2rem]" aria-label={copy.homeOf(identity.name)}>{copy.brand}<span className="text-gold">.</span></a>
+   <a href={path} className="shrink-0 font-display text-[1.45rem] font-extrabold tracking-tight text-foreground min-[360px]:text-[1.6rem] min-[380px]:text-[1.8rem] sm:text-[2rem]" aria-label={copy.homeOf(identity.name)} data-wordmark="">{copy.brand}<span>.</span></a>
    <nav aria-label={copy.mainNav} className="mr-5 hidden items-center gap-7 text-sm font-bold lg:flex">{navLinks(copy).map(([title,hash])=><a href={path+(hash.startsWith("/")?hash:hash)} key={hash} className="transition-colors hover:text-primary">{title}</a>)}</nav>
    <div className="mr-auto flex min-w-0 items-center gap-1.5 max-[359px]:gap-1 sm:gap-2">
     <details ref={countrySelector} className="group relative">
@@ -91,25 +97,31 @@ export function StoreHeader({market}:{market:MarketCode}){
 }
 export function StoreFooter({market}:{market:MarketCode}){
  const path="/"+market,identity=marketIdentity[market],copy=chromeCopy(market);
- return <><footer className="bg-foreground pb-16 text-background md:pb-0">
+ return <><footer className="border-t border-border bg-blush pb-16 text-foreground md:pb-0">
   <div className="mx-auto grid max-w-7xl gap-6 px-4 py-9 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
-   <div><a href={path} className="font-display text-3xl font-extrabold">{copy.brand}<span className="text-gold">.</span></a><p className="mt-4 max-w-xs text-sm leading-8 text-white/75">{marketExperience[market].footerDescription}</p><p className="mt-4 inline-flex items-center gap-2 rounded-full border border-white/20 px-3 py-2 text-xs text-white/80">{identity.fullName} <span className="text-white/40">|</span> {identity.currencyLabel}</p></div>
-   <nav aria-label={copy.footerLinks}><h2 className="font-bold">{copy.footerDiscover}</h2><div className="mt-4 grid gap-3 text-sm text-white/75"><a href={path+"#discover"} className="hover:text-white">{copy.footerBySection}</a><a href={path+"/search"} className="hover:text-white">{copy.navAll}</a><a href={path+"/offers"} className="hover:text-white">{copy.footerOffers}</a><a href={path+"/story"} className="hover:text-white">{copy.navStory}</a><a href={path+"/info/help"} className="hover:text-white">{copy.footerHelp}</a></div></nav>
-   <nav aria-label={copy.footerPolicies}><h2 className="font-bold">{copy.footerInfo}</h2><div className="mt-4 grid gap-3 text-sm text-white/75"><a href={path+"/info/shipping-returns"} className="hover:text-white">{copy.footerShipping}</a><a href={path+"/info/privacy"} className="hover:text-white">{copy.footerPrivacy}</a><a href={path+"/info/terms"} className="hover:text-white">{copy.footerTerms}</a></div><div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-0">{countryCodes.map(code=><a key={code} href={"/"+code} aria-label={copy.storeOf(marketIdentity[code].fullName)} aria-current={market===code?"page":undefined} className={"inline-flex min-h-11 items-center text-sm transition-colors hover:text-white focus-visible:outline-offset-2 "+(market===code?"font-bold text-white underline underline-offset-8":"text-white/75")}>{marketIdentity[code].name}</a>)}</div></nav>
+   <div><a href={path} className="font-display text-3xl font-extrabold">{copy.brand}<span>.</span></a><p className="mt-4 max-w-xs text-sm leading-8 text-muted-foreground">{marketExperience[market].footerDescription}</p><p className="mt-4 inline-flex items-center gap-2 rounded-full border border-foreground/15 px-3 py-2 text-xs text-muted-foreground">{identity.fullName} <span className="text-border">|</span> {identity.currencyLabel}</p></div>
+   <nav aria-label={copy.footerLinks}><h2 className="font-bold">{copy.footerDiscover}</h2><div className="mt-4 grid gap-3 text-sm text-muted-foreground"><a href={path+"#discover"} className="hover:text-primary">{copy.footerBySection}</a><a href={path+"/search"} className="hover:text-primary">{copy.navAll}</a><a href={path+"/offers"} className="hover:text-primary">{copy.footerOffers}</a><a href={path+"/story"} className="hover:text-primary">{copy.navStory}</a><a href={path+"/info/help"} className="hover:text-primary">{copy.footerHelp}</a></div></nav>
+   <nav aria-label={copy.footerPolicies}><h2 className="font-bold">{copy.footerInfo}</h2><div className="mt-4 grid gap-3 text-sm text-muted-foreground"><a href={path+"/info/shipping-returns"} className="hover:text-primary">{copy.footerShipping}</a><a href={path+"/info/privacy"} className="hover:text-primary">{copy.footerPrivacy}</a><a href={path+"/info/terms"} className="hover:text-primary">{copy.footerTerms}</a></div><div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-0">{countryCodes.map(code=><a key={code} href={"/"+code} aria-label={copy.storeOf(marketIdentity[code].fullName)} aria-current={market===code?"page":undefined} className={"inline-flex min-h-11 items-center text-sm transition-colors hover:text-primary focus-visible:outline-offset-2 "+(market===code?"font-bold text-primary underline underline-offset-8":"text-muted-foreground")}>{marketIdentity[code].name}</a>)}</div></nav>
   </div>
-  <div className="border-t border-white/15 px-4 py-5 text-center text-xs text-white/65">{copy.rights}</div>
- </footer><nav aria-label={copy.quickNav} className="store-mobile-nav fixed inset-x-0 bottom-0 z-[55] grid grid-cols-4 border-t border-border bg-background/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_18px_rgba(0,0,0,.08)] backdrop-blur-lg md:hidden">
-  <a href={path} className="flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-bold text-primary"><Home className="h-5 w-5"/>{copy.tabHome}</a>
-  <a href={path+"/#discover"} className="flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-bold text-muted-foreground hover:text-primary"><LayoutGrid className="h-5 w-5"/>{copy.tabSections}</a>
-  <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className="flex min-h-[60px] flex-col items-center justify-center gap-1 text-[11px] font-bold text-muted-foreground hover:text-primary"><Search className="h-5 w-5"/>{copy.tabSearch}</button>
-  <MobileCartOrHelp market={market}/>
- </nav></>;
+  <div className="border-t border-foreground/10 px-4 py-5 text-center text-xs text-muted-foreground">{copy.rights}</div>
+ </footer><nav aria-label={copy.quickNav} data-tab-bar="" className="store-mobile-nav fixed inset-x-0 bottom-0 z-[55] grid grid-cols-5 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_18px_rgba(60,30,40,.08)] md:hidden">
+  <a href={path} className={tab+" text-primary"}><Home className="h-5 w-5" aria-hidden="true"/>{copy.tabHome}</a>
+  <a href={path+"/#discover"} className={tab+" text-muted-foreground hover:text-primary"}><LayoutGrid className="h-5 w-5" aria-hidden="true"/>{copy.tabSections}</a>
+  <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className={tab+" text-muted-foreground hover:text-primary"}><Search className="h-5 w-5" aria-hidden="true"/>{copy.tabSearch}</button>
+  {/* On phones the assistant has no floating bubble: it opens from here as a full-screen sheet. */}
+  <button type="button" onClick={()=>openAssistant()} className={tab+" text-muted-foreground hover:text-primary"} data-tab-ask=""><MessageCircle className="h-5 w-5" aria-hidden="true"/>{copy.tabAsk}</button>
+  <MobileCart market={market}/>
+ </nav>
+ {/* One assistant per page, wherever the tab bar is (its «اسألي» opens it). The order page has neither. */}
+ <ShoppingAssistant market={market} products={[]}/></>;
 }
 /** `focused` drops the footer and mobile bottom nav so checkout has one job: finishing the order. */
 export function StoreFrame({market,children,focused=false}:{market:MarketCode;children:ReactNode;focused?:boolean}){
  return <div dir="rtl" data-yawmiyati-market={market} className="min-h-screen overflow-x-clip bg-background text-foreground">
   <a href="#main-content" className="skip-link">{chromeCopy(market).skip}</a>
   <div className="bg-primary px-4 py-2 text-center text-[11px] font-semibold tracking-wide text-primary-foreground sm:text-xs">{marketExperience[market].announcement}</div>
-  <StoreHeader market={market}/><Suspense fallback={null}><CountryNotice market={market}/></Suspense><main id="main-content">{children}</main>{focused?<p className="border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">{chromeCopy(market).focusedNote}</p>:<StoreFooter market={market}/>}
+  <StoreHeader market={market}/><Suspense fallback={null}><CountryNotice market={market}/></Suspense><main id="main-content">{children}</main>
+  {/* The order page ends quietly: the form itself already says how she pays and that we call her (said once). */}
+  {focused?<p className="border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">{chromeCopy(market).rights}</p>:<StoreFooter market={market}/>}
  </div>;
 }

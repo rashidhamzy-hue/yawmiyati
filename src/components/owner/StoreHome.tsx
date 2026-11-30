@@ -5,7 +5,7 @@
 // Builds run on the server: this page only shows their progress, so it can be closed at any time.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock3, Eye, EyeOff, Loader2, RefreshCw } from "lucide-react";
-import { brainClient, PUBLISH_REASONS, usd, type BrainItem, type DailyBrief, type OwnerBuild, type OwnerHome, type RepriceProposal } from "@/lib/store/brain-client";
+import { brainClient, PUBLISH_REASONS, usd, type BrainItem, type DailyBrief, type OwnerBuild, type OwnerHome, type RepriceProposal, type StoreSpeed, type TestOrder } from "@/lib/store/brain-client";
 import { offersClient, type OwnerDailyOffers, type OwnerOffer } from "@/lib/store/offers-client";
 import { taagerPagesClient, type StoredRule } from "@/lib/store/taager-pages";
 import { approvableInBulk, buildQueue, decideCards, dollars, type QueueCard, type QueueClients } from "@/lib/store/owner-queue";
@@ -229,7 +229,48 @@ export function StoreHome({ market, name, origin, publicKey, token }: Props) {
         {ads.length ? <ul className="mt-2 space-y-2">{ads.map((a, i) => <li key={i} className="rounded-xl bg-background p-3 text-sm"><p dir="ltr" className="text-left font-bold"><bdi>{a.title}</bdi>{typeof a.show_price_usd === "number" ? <span> · {dollars(a.show_price_usd)}</span> : null}</p><p className="text-muted-foreground">{a.why}</p></li>)}</ul>
           : <p className="mt-1 text-sm text-muted-foreground">Nothing yet: the brain needs real visits and orders before it names products to advertise. It never spends on ads itself.</p>}
       </div>
+      <StoreSpeedLine speed={home.store_speed ?? null} />
+      <TestOrders market={market} orders={home.test_orders ?? []} checkout={home.checkout} visible={home.visible} />
       <button type="button" disabled={!!busy} onClick={() => void load()} className="mt-4 inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold"><RefreshCw className="h-4 w-4" aria-hidden="true" />Refresh</button>
     </Step>
+  </div>;
+}
+
+/** Is the store answering shoppers quickly? Green in one line; red with the reason, before a shopper meets it. */
+export function StoreSpeedLine({ speed }: { speed: StoreSpeed | null }) {
+  if (!speed || speed.visible === false) return null;
+  const problems = [
+    speed.last_error && speed.last_error_at && Date.now() - Date.parse(speed.last_error_at) < 30 * 60_000 ? `the product list could not be prepared: ${speed.last_error}` : "",
+    speed.failed_24h > 0 ? `${speed.failed_24h} shopper page loads got no products in the last 24 hours` : "",
+    (speed.build_ms ?? 0) >= 8000 ? `preparing the product list takes ${Math.round((speed.build_ms ?? 0) / 1000)} seconds` : "",
+  ].filter(Boolean);
+  const saved = speed.last_good_served_24h > 0 ? ` The database was slow ${speed.last_good_served_24h} time${speed.last_good_served_24h === 1 ? "" : "s"} in the last 24 hours; shoppers were shown the last good copy instead of an error.` : "";
+  return <div data-store-speed={speed.ok ? "ok" : "problem"} role={speed.ok ? undefined : "alert"} className={"mt-4 rounded-2xl border p-4 text-sm " + (speed.ok ? "bg-background" : "border-destructive/40 bg-destructive/5")}>
+    <p><span className="font-extrabold">Store speed</span> · {speed.ok ? <span className="font-bold text-success">good</span> : <span className="font-bold text-destructive">needs attention: tell Claude</span>} · {speed.products} product{speed.products === 1 ? "" : "s"} ready for shoppers{speed.build_ms !== null ? `, prepared in ${speed.build_ms < 1000 ? speed.build_ms + " ms" : (speed.build_ms / 1000).toFixed(1) + " s"}` : ""}{speed.age_seconds !== null ? `, ${speed.age_seconds < 90 ? "just now" : Math.round(speed.age_seconds / 60) + " minutes ago"}` : ""}.</p>
+    {problems.length > 0 && <ul className="mt-1 list-disc pl-5 text-destructive">{problems.map((x) => <li key={x}>{x}</li>)}</ul>}
+    {saved && <p className="mt-1 text-xs text-muted-foreground">{saved.trim()}</p>}
+  </div>;
+}
+const WOULD: Record<TestOrder["would_do"], string> = {
+  allow: "A real order would go to Taager, and Taager would call the customer to confirm.",
+  confirm_whatsapp: "A real order would wait for the customer's WhatsApp confirmation first (this phone had one undelivered order).",
+  hold: "A real order would be held for you to look at before it goes to Taager.",
+  refuse: "A real order would be politely refused (this phone has two undelivered orders).",
+};
+const HOLD_WHY: Record<string, string> = { invalid_name: "the name looks like a test or is not a name", duplicate_order: "the same basket from the same phone in the last 24 hours", too_many_orders_phone: "three or more orders from this phone in an hour", too_many_orders_browser: "four or more orders from this browser in an hour" };
+/** The owner's own test orders: what was ordered, the total, and what a real order would have done next. Kept 7 days. */
+export function TestOrders({ market, orders, checkout, visible }: { market: MarketCode; orders: TestOrder[]; checkout: boolean; visible: boolean }) {
+  return <div className="mt-4 rounded-2xl border bg-background p-4" data-test-orders="">
+    <h3 className="text-sm font-extrabold">Test orders</h3>
+    <p className="mt-1 text-sm text-muted-foreground">{visible
+      ? <>Try the store as a shopper: open it <span className="font-semibold text-foreground">from this link, in this tab</span>, add a product, and send the order. While you are signed in here your order is a test: it is priced and checked exactly like a real one, it is <span className="font-semibold text-foreground">never sent to Taager</span>, never counted, and it is deleted after 7 days. Nothing personal is kept. {checkout ? "Ordering is on for shoppers." : "Shoppers cannot order yet (your switch); they see a calm note in the cart."}</>
+      : "Switch \u201cStore visible to visitors\u201d on first: a hidden store takes no test orders."}</p>
+    {visible && <a href={"/" + market} className="mt-3 inline-flex min-h-11 items-center rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground" data-open-store-test="">Open the store to place a test order</a>}
+    {orders.length > 0 ? <ul className="mt-3 divide-y text-sm">{orders.map((o) => <li key={o.order_number} className="py-2.5">
+      <p className="flex flex-wrap items-baseline justify-between gap-x-3"><span className="font-bold" dir="ltr">{o.order_number}</span><span className="text-muted-foreground">{new Date(o.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</span></p>
+      <p dir="rtl" lang="ar" className="mt-0.5 text-right">{(o.products ?? []).map((p, i) => <span key={i}>{i > 0 ? "، " : ""}<bdi>{p.title}</bdi>{p.quantity > 1 ? <span dir="ltr"> ×{p.quantity}</span> : null}</span>)}</p>
+      <p className="mt-0.5"><span className="font-semibold">{dollars(Number(o.total_usd))}</span> at the door · {WOULD[o.would_do] ?? o.would_do}{o.would_do === "hold" && o.would_reasons.length ? ` Reason: ${o.would_reasons.map((r) => HOLD_WHY[r] ?? r).join("; ")}.` : ""}</p>
+      <p className="text-xs text-muted-foreground">Deleted automatically on {new Date(o.deleted_at).toLocaleDateString("en-GB", { dateStyle: "medium" })}.</p>
+    </li>)}</ul> : visible ? <p className="mt-3 text-sm text-muted-foreground">No test order in the last 7 days.</p> : null}
   </div>;
 }

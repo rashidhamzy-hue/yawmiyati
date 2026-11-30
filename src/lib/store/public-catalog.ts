@@ -1,3 +1,5 @@
+import {publicRead} from "./public-read";
+import {formatMoney} from "./money";
 import {markets,type MarketCode} from "./markets";
 import {isProductMediaId,isProductVideoId} from "./product-media";
 export const PUBLIC_CATEGORY_SLUGS=["kids","home","kitchen","beauty","fashion","wellness","organize"] as const;
@@ -71,26 +73,11 @@ export function formatListingPrice(row:PublicListing,market:MarketCode){
  if(row.currency!==info.currency)throw Error("Currency mismatch");
  if(typeof row.price_minor!=="string"||!/^\d+$/.test(row.price_minor)||row.price_minor.length>100||BigInt(row.price_minor)<=0n)
   throw Error("Invalid public listing amount");
- const digits=info.minorDigits;
- const unit=10n**BigInt(digits);
- const amount=BigInt(row.price_minor);
- const whole=amount/unit,minor=amount%unit;
- const formatter=new Intl.NumberFormat(info.numberLocale,{style:"currency",currency:info.currency,minimumFractionDigits:0,maximumFractionDigits:0});
- const pieces=formatter.formatToParts(whole);
- if(digits===0)return pieces.map(part=>part.value).join("");
- const decimal=new Intl.NumberFormat(info.numberLocale).formatToParts(1.1).find(part=>part.type==="decimal")?.value??".";
- const fractional=new Intl.NumberFormat(info.numberLocale,{useGrouping:false,minimumIntegerDigits:digits,maximumFractionDigits:0}).format(Number(minor));
- let lastInteger=-1;
- pieces.forEach((part,i)=>{if(part.type==="integer"||part.type==="group")lastInteger=i;});
- if(lastInteger<0)throw Error("Currency formatting unavailable");
- return pieces.map((part,i)=>part.value+(i===lastInteger?decimal+fractional:"")).join("");
+ return formatMoney(BigInt(row.price_minor),market,"exact");
 }
-/** Compact shopper price: whole amounts drop the empty fraction ("٢٢٥ ر.س."), exact otherwise. */
+/** Compact shopper price: whole amounts drop the empty fraction ("225 ر.س"), exact otherwise. Abbreviation, never a currency sign (money.ts). */
 export function formatPrice(priceMinor:string|bigint|number,market:MarketCode){
- const info=markets[market],amount=BigInt(priceMinor),unit=10n**BigInt(info.minorDigits);
- if(amount<0n)throw Error("Invalid amount");
- if(amount%unit!==0n)return formatListingPrice({listing_id:"-",slug:"-",title:"-",price_minor:amount.toString(),currency:info.currency},market);
- return new Intl.NumberFormat(info.numberLocale,{style:"currency",currency:info.currency,minimumFractionDigits:0,maximumFractionDigits:0}).format(amount/unit);
+ return formatMoney(BigInt(priceMinor),market,"compact");
 }
 // Coalesce concurrent reads only. Never cache released inventory across requests.
 const pendingCatalogs=new Map<string,Promise<PublicListing[]>>();
@@ -109,7 +96,7 @@ async function readPublicCatalog(origin:string,key:string,market:MarketCode,requ
  const all:PublicListing[]=[];
  const seen=new Set<string>();
  for(let offset=0;offset<1000;offset+=100){
-  const response=await request(new URL("/rest/v1/rpc/public_catalog",url),{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_store:market,p_limit:100,p_offset:offset}),redirect:"error",signal:AbortSignal.timeout(10000)});
+  const response=await publicRead(request,url,key,"catalog",{p_store:market,p_limit:100,p_offset:offset},10000);
   if(!response.ok)throw Error("Catalog unavailable");
   const rows=parsePublicListings(await response.json(),market);
   for(const row of rows){if(seen.has(row.slug))throw Error("Catalog changed during pagination");seen.add(row.slug);all.push(row);}
@@ -131,7 +118,7 @@ export async function fetchPublicDetail(origin:string,key:string,market:MarketCo
  if(typeof slug!=="string"||!slug||slug.length>200||/[/?#\\]/.test(slug))throw Error("Invalid product slug");
  const url=new URL(origin);
  if(url.protocol!=="https:"||url.username||url.password||url.pathname!=="/"||url.search||url.hash||!key)throw Error("Invalid catalog configuration");
- const response=await request(new URL("/rest/v1/rpc/public_catalog_detail",url),{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_store:market,p_slug:slug}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)});
+ const response=await publicRead(request,url,key,"detail",{p_store:market,p_slug:slug},10000);
  if(!response.ok)throw Error("Product unavailable");
  return parsePublicDetail(await response.json(),market,slug);
 }
@@ -203,7 +190,7 @@ export async function fetchPublicProductPage(origin:string,key:string,market:Mar
  if(typeof slug!=="string"||!slug||slug.length>200||/[/?#\\]/.test(slug))throw Error("Invalid product slug");
  const url=new URL(origin);
  if(url.protocol!=="https:"||url.username||url.password||url.pathname!=="/"||url.search||url.hash||!key)throw Error("Invalid catalog configuration");
- const response=await request(new URL("/rest/v1/rpc/public_product_page",url),{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_store:market,p_slug:slug}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(10000)});
+ const response=await publicRead(request,url,key,"product",{p_store:market,p_slug:slug},10000);
  if(!response.ok)throw Error("Product page unavailable");
  return parsePublicProductPage(await response.json(),market,listingId);
 }

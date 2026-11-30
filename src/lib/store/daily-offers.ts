@@ -1,3 +1,4 @@
+import {publicRead} from "./public-read";
 import {useEffect,useState} from "react";
 import type {MarketCode} from "./markets";
 import {catalogConfig} from "./store-catalog";
@@ -47,7 +48,7 @@ export async function fetchDailyOffers(market:MarketCode,request:typeof fetch=fe
  const hit=memory.get(market);
  if(request===fetch&&hit&&Date.now()-hit.at<60_000&&(!hit.data||Date.parse(hit.data.ends_at)>Date.now()))return hit.data;
  try{
-  const response=await request(new URL("/rest/v1/rpc/public_daily_offers",origin),{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_store:market}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)});
+  const response=await publicRead(request,origin,key,"daily",{p_store:market},8000);
   const data=response.ok?parseDailyOffers(await response.json(),market):null;
   if(request===fetch)memory.set(market,{at:Date.now(),data});
   return data;

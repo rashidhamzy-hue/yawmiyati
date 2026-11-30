@@ -12,6 +12,7 @@ import { handleProductMedia } from "./lib/store/product-media";
 import { handleVisitorCountry, rootRedirect } from "./lib/store/visitor-country";
 import { mediaBucket, type MediaContext } from "./lib/store/media-store";
 import { inlineStylesheet } from "./lib/inline-css";
+import { handlePublicRead } from "./lib/store/public-edge.server";
 // The built stylesheet as text, for the server only (it never reaches the browser bundle).
 import storefrontCss from "./styles.css?inline";
 
@@ -108,6 +109,9 @@ const handler = {
           (product ? await handleProductMedia(request, fetch, store) : await handleEditorialMedia(request, fetch, store))!);
       } catch { return new Response(null, { status: 502 }); }
     }
+    // The public catalogue answers, with the last good copy kept for 30 minutes (see public-edge.server.ts).
+    const publicRead = await handlePublicRead(request, env, ctx).catch(() => new Response(null, { status: 503 }));
+    if (publicRead) return publicRead;
     const robotsHeader = robotsHeaderFor(new URL(request.url).hostname);
     // Country handling from Cloudflare's header only (nothing stored): the root sends visitors from our five
     // countries to their store; store pages are never redirected.

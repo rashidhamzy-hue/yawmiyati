@@ -11,7 +11,7 @@ const build=(market:MarketCode)=>{
  skip:"الانتقال إلى المحتوى",mainNav:"التنقل الرئيسي",mobileMenu:"القائمة",openMenu:"فتح القائمة",closeMenu:"إغلاق القائمة",
  openSearch:"فتح البحث في يومياتي",quickNav:"التنقل السريع",
  navSections:"الأقسام",navAll:"كل المنتجات",navOffers:"العروض",navStory:"قصتنا",navFaq:"الأسئلة الشائعة",
- tabHome:"الرئيسية",tabSections:"الأقسام",tabSearch:"البحث",tabHelp:"مركز المساعدة",
+ tabHome:"الرئيسية",tabSections:"الأقسام",tabSearch:"البحث",tabAsk:"اسألي",tabHelp:"مركز المساعدة",
  homeOf:(name:string)=>"يومياتي "+name+"، الصفحة الرئيسية",countryCurrency:(country:string,currency:string)=>"البلد والعملة: "+country+"، "+currency,
  brand:"يومياتي",chooserTitle:"اختاري بلد التوصيل",chooserHeadline:"تفاصيل صغيرة تجمّل يومكِ",
  chooserLead:"متجر للبيت والمطبخ والجمال والعناية، لكِ ولأطفالكِ. لكل بلد متجره وعملته، والدفع نقدًا عند الاستلام.",

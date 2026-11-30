@@ -5,6 +5,11 @@
 //   4. order_begin: checkout flag, same-event protection, order-quality gate and blacklist, order number;
 //   5. hand the order to the market's back-office order system with number, phone and traffic source in its meta;
 //   6. answer with the order number and the event id the browser uses for order_submitted and Purchase.
+// Owner test orders (session 7): when the request carries a signed-in owner's session for this store (proved on the
+// server by `ownerOf`, never by anything the browser says), steps 1-3 run exactly as above even while checkout is off;
+// then the quality filter and the blacklist are only READ, the order is kept in store_test_orders (deleted after 7 days)
+// and step 5 never happens: a test order is never handed to the back-office system. A signed-in owner's order is always
+// a test, also once checkout is on, so the owner cannot send himself a real parcel by accident.
 // The name, phone and address pass through to the back-office system only; nothing personal is stored or logged here.
 import type { Market } from "../brain/markets.ts";
 import { basketHash, marketMobile, nameProblem, otherMarketOf } from "../learn/order-quality.ts";
@@ -27,6 +32,8 @@ export type SubmitDeps = {
   hashKey: string | null;
   /** Something stable about the caller that is not stored raw (address + browser), for the attempts-per-hour rule. */
   caller: string;
+  /** The verified user id when the request's own session is an owner of this market's store; otherwise null. */
+  ownerOf?: (market: Market) => Promise<string | null>;
 };
 export type SubmitResult = { http: number; body: Rec };
 const out = (http: number, body: Rec): SubmitResult => ({ http, body });
@@ -102,11 +109,14 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   // The switch itself: nothing is read, priced or kept while order submission is off for this market.
   let state: unknown;
   try { state = await d.rpc("order_checkout_state", { p_store: market }); } catch { return out(503, { status: "try_again", reason: "unavailable" }); }
-  if (!rec(state) || state.checkout !== true) return out(403, { status: "checkout_off" });
+  // A signed-in owner of this store places a test order (see the header). Anyone else stops here while checkout is off.
+  const owner = d.ownerOf ? await d.ownerOf(market).catch(() => null) : null;
+  if (!owner && (!rec(state) || state.checkout !== true)) return out(403, { status: "checkout_off" });
 
   let rows: CatalogRow[], offers: OrderOffers, fees: ConfirmedFees;
   try {
-    const rawOffers = await d.rpc("public_store_offers", { p_store: market });
+    // Always the live computation, never the storefront's prepared copy: this is what she is charged.
+    const rawOffers = await d.rpc("public_store_offers_live", { p_store: market });
     offers = parseOffers(rawOffers, market);
     const ids = new Set<string>();
     for (const l of lines) if (l.kind === "item") ids.add(l.listing_id); else for (const i of offers.bundles.find((b) => b.id === l.bundle_id)?.items ?? []) ids.add(i.listing_id);
@@ -120,6 +130,21 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   const quote = priced.quote;
   // She confirms the total she saw. A different total (a price, an offer or a fee changed meanwhile) is shown first.
   if (input.expected_total_minor !== quote.total_minor) return out(409, { status: "price_changed", quote: publicQuote(quote) });
+
+  if (owner) {
+    try {
+      const hashes = { p_store: market, p_phone_hash: await phoneHash(phone, d.hashKey), p_browser_hash: d.caller ? await sha256(d.hashKey + "|" + d.caller) : null,
+        p_basket_hash: await basketHash(quote.items.map((i) => ({ sku: i.sku, quantity: i.quantity }))), p_name_problem: nameProblem(name) };
+      const gate = await d.rpc("order_gate_preview", hashes);
+      if (!rec(gate) || typeof gate.action !== "string") throw Error("bad_answer");
+      const r = await d.rpc("order_test_begin", { p_store: market, p_event_id: eventId, p_owner: owner, p_gate: { action: gate.action, reasons: Array.isArray(gate.reasons) ? gate.reasons : [] },
+        p_quote: { ...publicQuote(quote), items: quote.items } });
+      if (!rec(r) || typeof r.order_number !== "string" || typeof r.action !== "string") throw Error("bad_answer");
+      if (r.action === "refuse") return out(200, { status: "refused", test: true });
+      const next = r.action === "allow" ? "call" : r.action === "confirm_whatsapp" ? "whatsapp" : "review";
+      return out(200, { status: "ok", test: true, order_number: r.order_number, event_id: eventId, next, ...publicQuote(quote), slugs: quote.slugs.slice(0, 20), pieces: quote.pieces });
+    } catch { return out(503, { status: "try_again", reason: "unavailable" }); }
+  }
 
   const source = parseSource(input.attribution);
   let begun: Rec;

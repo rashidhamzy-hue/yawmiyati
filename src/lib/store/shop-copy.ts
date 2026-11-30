@@ -13,7 +13,7 @@ const build=(market:MarketCode)=>{
  listSeparator:"، ",cartWith:(n:number)=>"السلة، "+counted(n,NOUNS.product),
  seeAll:"عرض الكل",allProducts:"كل المنتجات",loadMore:"عرض المزيد",retry:"إعادة المحاولة",
  bundleChip:"طقم",offerChip:"وفّري أكثر",videoChip:"فيديو",
- loadError:"تعذّر تحميل المنتجات الآن.",noResults:"لا توجد نتائج مطابقة.",
+ loadError:"تعذّر تحميل المنتجات الآن.",loadErrorHint:"أعيدي المحاولة بعد لحظات، أو تصفّحي أحد الأقسام.",noResults:"لا توجد نتائج مطابقة.",
  sectionEmptyTitle:"لا توجد منتجات في هذا القسم الآن",sectionEmptyBody:"تصفّحي بقية الأقسام أو كل المنتجات.",
  sortLabel:"ترتيب المنتجات",sortFeatured:"اختيارات يومياتي",sortLow:"السعر: من الأقل إلى الأعلى",sortHigh:"السعر: من الأعلى إلى الأقل",
  filter:"تصفية",searchInSection:"ابحثي في هذا القسم",priceFrom:"السعر من",priceTo:"السعر إلى",priceRangeError:"تحقّقي من نطاق السعر.",
@@ -32,6 +32,11 @@ const build=(market:MarketCode)=>{
  // The one countdown line: built ONLY from an approved offer's real end date (language guard: REAL_END_DATE_KEY).
  offerEndsIn:(days:number,hours:number)=>days>=2?"ينتهي العرض بعد "+counted(days,NOUNS.day,true):days===1?(hours>=1?"ينتهي العرض بعد يوم و"+counted(hours,NOUNS.hour,true):"ينتهي العرض بعد يوم واحد"):hours>=1?"ينتهي العرض بعد "+counted(hours,NOUNS.hour,true):"ينتهي العرض بعد أقل من ساعة",
  newChip:"جديد",newShelfTitle:"وصل حديثًا",trendingShelfTitle:"مطلوبة هذه الأيام",setPieces:(n:number)=>counted(n,NOUNS.piece)+" معًا",
+ // While the owner has not opened ordering in this store: one calm line at the top of the cart, and no order button.
+ orderingSoon:"الطلب من هذا المتجر يُفتح قريبًا. اختياراتكِ تبقى في سلتكِ على هذا المتصفّح.",
+ // Owner only (never shown to a shopper): the signed-in owner's test mode and its thank-you line.
+ ownerTestMode:"وضع الاختبار لصاحب المتجر: الطلب من هذه الصفحة تجريبي ولا يُرسَل للتنفيذ.",
+ ownerTestPlaced:"طلب تجريبي: لم يُرسَل للتنفيذ ولا يدخل في الإحصاءات، ويُحذف بعد 7 أيام.",
  addOnsTitle:"أضيفي إلى طلبكِ",continueToOrder:"أكملي الطلب",backToCart:"تعديل السلة",orderSummary:"ملخّص الطلب",
  destination:region,chooseDestination:"اختاري "+region,confirmOrder:"إرسال الطلب",itemsCount:(n:number)=>counted(n,NOUNS.piece),
  setChip:"طقم يومياتي",setContains:"يحتوي الطقم على",setSave:(amount:string)=>"وفّري "+amount+" مقارنةً بشراء القطع منفردة",addSet:"أضيفي الطقم",
