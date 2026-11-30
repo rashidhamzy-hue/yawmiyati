@@ -18,3 +18,19 @@ add_filter('pre_option_woocommerce_enable_signup_and_login_from_checkout', funct
 add_filter('pre_option_woocommerce_enable_checkout_login_reminder', function () { return 'no'; });
 add_filter('pre_option_woocommerce_enable_reviews', function () { return 'no'; });
 add_filter('pre_option_default_comment_status', function () { return 'closed'; });
+
+// Visitors who are not signed in never see a page: one plain "closed" page instead of any front-end page.
+// Untouched: wp-admin, wp-login, the REST API (/wp-json), admin-ajax, cron, WooCommerce's authorisation and
+// callback endpoints (/wc-auth/, /wc-api/, ?wc-api=) that store links such as Taager's use.
+add_action('template_redirect', function () {
+  if (is_user_logged_in() || wp_doing_ajax() || wp_doing_cron() || (defined('REST_REQUEST') && REST_REQUEST)) return;
+  $uri = $_SERVER['REQUEST_URI'] ?? '/';
+  if (isset($_GET['wc-api']) || strpos($uri, '/wc-auth/') !== false || strpos($uri, '/wc-api/') !== false) return;
+  if (function_exists('nocache_headers')) nocache_headers();
+  status_header(200);
+  header('Content-Type: text/html; charset=utf-8');
+  header('X-Robots-Tag: noindex, nofollow', true);
+  echo '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex,nofollow"><title>Closed</title></head><body style="font-family:sans-serif;margin:20vh auto;max-width:28rem;text-align:center;color:#555">This site is not open to visitors.</body></html>';
+  exit;
+}, 0);
+
