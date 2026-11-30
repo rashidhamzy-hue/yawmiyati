@@ -20,6 +20,9 @@ import {publicBrowserConfig} from "./staging-public-config";
 export const FRESH_MS=60_000;
 export const STALE_MS=30*60_000;
 const TIMEOUT_MS=3500;
+// Requests to the database carry no `redirect` and no `cache` option: the Workers runtime throws on `redirect:"error"` and on
+// `cache`, which made every read fail on the deployed Worker while it worked on the local Node server (30 Nov 2026, the first
+// deploy; caught by the live QA run within the hour). src/test/public-edge.test.ts keeps both out.
 const MARKETS=["sa","ae","om","eg","iq"] as const;
 const SLUG=/^[^/?#\\\s]{1,200}$/u;
 
@@ -61,7 +64,7 @@ function report(plan:Plan,served:boolean,d:EdgeDeps){
  if(now-(reported.get(id)??0)<30_000)return;
  reported.set(id,now);
  d.waitUntil(Promise.resolve().then(()=>d.request(new URL("/rest/v1/rpc/public_read_report",d.origin),{method:"POST",headers:{apikey:d.key,"content-type":"application/json"},
-  body:JSON.stringify({p_store:store,p_served:served}),redirect:"error",signal:AbortSignal.timeout(TIMEOUT_MS)})).catch(()=>undefined));
+  body:JSON.stringify({p_store:store,p_served:served}),signal:AbortSignal.timeout(TIMEOUT_MS)})).catch(()=>undefined));
 }
 const remember=(id:string,at:number,body:string)=>{if(memory.size>600)memory.clear();memory.set(id,{at,body});};
 
@@ -82,7 +85,7 @@ export async function readPublic(plan:Plan,d:EdgeDeps):Promise<Response>{
  }
  let body:string|null=null;
  try{
-  const response=await d.request(new URL("/rest/v1/rpc/"+plan.fn,d.origin),{method:"POST",headers:{apikey:d.key,"content-type":"application/json"},body:JSON.stringify(plan.body),redirect:"error",signal:AbortSignal.timeout(TIMEOUT_MS)});
+  const response=await d.request(new URL("/rest/v1/rpc/"+plan.fn,d.origin),{method:"POST",headers:{apikey:d.key,"content-type":"application/json"},body:JSON.stringify(plan.body),signal:AbortSignal.timeout(TIMEOUT_MS)});
   if(response.ok){const text=await response.text();JSON.parse(text);body=text;}
  }catch{body=null;}
  if(body!==null){
