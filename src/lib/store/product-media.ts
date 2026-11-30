@@ -28,6 +28,16 @@ export function productMediaPath(id:string,size?:ProductMediaSize){
  return size?`/media/p/${size}/${id}`:`/media/p/${id}`;
 }
 
+/**
+ * Sharp tiles: the 360 px card file only where the tile really is that small on screen; anywhere larger (desktop
+ * grids, phones with dense screens) the browser takes the full picture. The 360 file upscaled looked pixelated.
+ */
+export function productMediaSrcSet(id:string){
+ return `${productMediaPath(id,360)} 360w, ${productMediaPath(id)} 1200w`;
+}
+/** Grid tiles: 2 columns on phones, 3 on tablets, 4 on desktop (max page width about 1152 px). */
+export const PRODUCT_TILE_SIZES="(min-width: 1024px) 280px, (min-width: 640px) 33vw, 50vw";
+
 /** Upstream URL for an allowed request, or null. */
 export function productUpstream(url:URL):string|null{
  if(url.search)return null;

@@ -16,7 +16,6 @@ import {recommendOffers} from "@/lib/store/offer-recommendations";
 import {curateCatalog} from "@/lib/store/curated-merchandising";
 import {ReleasedEditorial} from "./EditorialPage";
 import {ReleasedProductPage} from "./ReleasedProductPage";
-import {productMediaPath} from "@/lib/store/product-media";
 import {ApprovedCatalogBrowser,ApprovedProductGallery} from "@/lib/store/ApprovedProductExperience";
 import {smartCatalogSearch} from "@/lib/store/smart-search";
 import {type MarketCode} from "@/lib/store/markets";
@@ -24,7 +23,7 @@ import {fetchPublicCatalog,fetchPublicDetail,fetchPublicSearch,formatListingPric
 import {previewCatalogActive,useOfferVersions} from "@/lib/store/offer-source";
 import {offerListing} from "@/lib/store/offer-version";
 import {OfferProductPanel,FixtureNotice} from "@/components/preview/OfferProductPanel";
-import {ProductTile,GridSkeleton,gridClass} from "./ProductTile";
+import {ProductTile,GridSkeleton,gridClass,productTileImage} from "./ProductTile";
 import {HomeShelves} from "./HomeShelves";
 import {DailyOffersSection} from "./DailyOffers";
 const ProductRecommendations=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ProductRecommendations})));
@@ -78,7 +77,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch=""}:{m
   const offer=offerVersions?.find(v=>v.listing_id===item.listing_id)?.image;
   if(offer)return offer;
   const id=item.image??rows?.find(r=>r.listing_id===item.listing_id)?.image;
-  return id?{url:productMediaPath(id,360),alt:item.title}:null;
+  return id?productTileImage(id,item.title):null;
  };
  useEffect(()=>{
   if(offers.state==="loading"){setRows(null);setDetail(null);return;}

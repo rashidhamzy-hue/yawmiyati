@@ -5,7 +5,7 @@ import {bundleNode,graph,serializeJsonLd} from "@/lib/seo/structured-data";
 import {SITE_ORIGIN} from "@/lib/seo/site";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
-import {productMediaPath} from "@/lib/store/product-media";
+import {productMediaPath,productMediaSrcSet} from "@/lib/store/product-media";
 import {useStoreCatalog} from "@/lib/store/store-catalog";
 import {useStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
 import {addToCart,useShopCart} from "@/lib/store/shop-cart";
@@ -38,7 +38,7 @@ function AddSet({market,set,wide=false,compact=false}:{market:MarketCode;set:Res
 function Pieces({set,size}:{set:Resolved;size:"card"|"page"}){
  const n=set.parts.length;
  return <div className={"grid aspect-[2/1] gap-1.5 overflow-hidden rounded-2xl bg-surface "+(n===3?"grid-cols-2 grid-rows-2 sm:aspect-[2/1] aspect-square":n>=4?"grid-cols-2 grid-rows-2 aspect-square":"grid-cols-2")} data-set-cover={n}>
-  {set.parts.slice(0,4).map((p,i)=><div key={p.row.listing_id} className={"min-h-0 overflow-hidden bg-surface "+(n===3&&i===0?"row-span-2":"")}>{p.row.image&&<img src={productMediaPath(p.row.image,360)} alt={p.row.title} width={360} height={360} loading={size==="page"?"eager":"lazy"} decoding="async" className="h-full w-full object-cover"/>}</div>)}
+  {set.parts.slice(0,4).map((p,i)=><div key={p.row.listing_id} className={"min-h-0 overflow-hidden bg-surface "+(n===3&&i===0?"row-span-2":"")}>{p.row.image&&<img src={productMediaPath(p.row.image,360)} srcSet={productMediaSrcSet(p.row.image)} sizes={size==="page"?"(min-width: 1024px) 560px, 100vw":"(min-width: 1024px) 280px, 50vw"} alt={p.row.title} width={360} height={360} loading={size==="page"?"eager":"lazy"} decoding="async" className="h-full w-full object-cover"/>}</div>)}
  </div>;
 }
 function SetCard({market,set}:{market:MarketCode;set:Resolved}){

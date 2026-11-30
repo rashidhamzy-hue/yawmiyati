@@ -98,3 +98,19 @@ describe("product videos kept on our own storage (R2)",()=>{
  });
 });
 
+
+describe("sharp pictures and sets", () => {
+  const id = "2d452e8d-16e7-40a9-a997-a6321bb125f5.jpg";
+  it("offers the full picture beside the card file so large tiles are never an upscaled 360 px file", async () => {
+    const { productMediaSrcSet } = await import("@/lib/store/product-media");
+    expect(productMediaSrcSet(id)).toBe(`/media/p/360/${id} 360w, /media/p/${id} 1200w`);
+  });
+  it("adds each piece of a set to the gallery once, after the set's own pictures", async () => {
+    const { galleryImages } = await import("@/components/store/ReleasedProductPage");
+    const own = "770cac71-086f-4cf5-ad8e-a77d167a0ea5.jpg";
+    const out = galleryImages({ images: [{ id: own, alt: "a" }], bundle: [
+      { name: "x", quantity: 1, image: id }, { name: "y", quantity: 1, image: own }, { name: "z", quantity: 1, image: null }, { name: "w", quantity: 1, image: id },
+    ] }, "t");
+    expect(out.map((i) => i.id)).toEqual([own, id]);
+  });
+});
