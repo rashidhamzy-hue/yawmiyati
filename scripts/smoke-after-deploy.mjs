@@ -19,7 +19,7 @@ async function main(){
  if(!process.env.SUPABASE_ACCESS_TOKEN)throw Error("SUPABASE_ACCESS_TOKEN is not set");
  const started=new Date().toISOString();
  const sent=await query("select public.brain_smoke_kick('deploy') as n");
- if(!(sent[0]?.n>0)){console.log("::warning::Smoke test not started: the scheduler secrets are missing in the database vault.");return;}
+ if(!(sent[0]?.n>0)){console.log("::warning::Smoke test not started: the database could not call the function (scheduler secrets missing from the vault, or the pg_net extension is off).");return;}
  for(let i=0;i<24;i++){
   await new Promise(r=>setTimeout(r,10_000));
   const rows=await query(`select ok, results, cost_microusd from public.brain_health where trigger = 'deploy' and checked_at >= '${started}' order by checked_at desc limit 1`);
