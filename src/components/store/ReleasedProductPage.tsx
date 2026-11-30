@@ -5,7 +5,7 @@ import {openAssistant} from "@/lib/store/assistant-open";
 import {type MarketCode} from "@/lib/store/markets";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {fetchPublicProductPage,formatPrice,type PublicDetail,type PublicProductPage} from "@/lib/store/public-catalog";
-import {productMediaPath} from "@/lib/store/product-media";
+import {isProductMediaId,productMediaPath} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {ProductGallery} from "./ProductGallery";
 import {BuyBox} from "./BuyBox";
@@ -19,6 +19,12 @@ const ProductFreeDelivery=lazy(()=>import("./FreeDelivery"));
  * Renders only what that release-gated RPC returns; while it loads or when there is no such page,
  * the fallback (plain approved detail) is shown. No order is created from this page.
  */
+/** A set shows every piece it contains: each piece's picture joins the gallery after the set's own pictures. */
+export function galleryImages(page:Pick<PublicProductPage,"images"|"bundle">,title:string){
+ const seen=new Set(page.images.map(i=>i.id));
+ const pieces=page.bundle.flatMap(b=>b.image&&isProductMediaId(b.image)&&!seen.has(b.image)&&seen.add(b.image)?[{id:b.image,alt:title}]:[]);
+ return [...page.images,...pieces];
+}
 export function ProductPageView({page,detail,market}:{page:PublicProductPage;detail:PublicDetail;market:MarketCode}){
  const service=customerServiceCopy[market],copy=shopCopy(market);
  const [more,setMore]=useState(false);
@@ -32,7 +38,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
   free_delivery:page.free_delivery,delivery_included:page.delivery_included,low_stock:page.stock_signal==="low"});},[market,detail.slug]); // eslint-disable-line react-hooks/exhaustive-deps
  return <article dir="rtl" aria-label={copy.productDetails} className="space-y-10">
   <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
-   <div className="min-w-0 lg:sticky lg:top-28 lg:self-start"><ProductGallery market={market} images={page.images} videos={page.videos}/></div>
+   <div className="min-w-0 lg:sticky lg:top-28 lg:self-start"><ProductGallery market={market} images={galleryImages(page,detail.title)} videos={page.videos}/></div>
    <div className="min-w-0 space-y-5">
     <div className="space-y-2">
      {(page.bundle.length>0||page.stock_signal==="low")&&<p className="flex flex-wrap gap-2">

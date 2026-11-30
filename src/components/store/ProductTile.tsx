@@ -2,11 +2,12 @@ import {Layers,Tag,Truck} from "lucide-react";
 import type {ReactNode} from "react";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
-import {productMediaPath} from "@/lib/store/product-media";
+import {PRODUCT_TILE_SIZES,productMediaPath,productMediaSrcSet} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
 
-export type TileImage={url:string;alt:string}|null|undefined;
-export const listingImage=(item:PublicListing):TileImage=>item.image?{url:productMediaPath(item.image,360),alt:item.title}:null;
+export type TileImage={url:string;alt:string;srcSet?:string}|null|undefined;
+export const listingImage=(item:PublicListing):TileImage=>item.image?productTileImage(item.image,item.title):null;
+export const productTileImage=(id:string,alt:string)=>({url:productMediaPath(id,360),srcSet:productMediaSrcSet(id),alt});
 const shortDate=(iso:string,market:MarketCode)=>{try{return new Intl.DateTimeFormat(markets[market].numberLocale,{day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(iso));}catch{return iso.slice(0,10);}};
 /** A price that ends within a day is a daily offer: the card says "today's price", not a date. */
 const endsToday=(iso:string)=>{const left=Date.parse(iso)-Date.now();return Number.isFinite(left)&&left>0&&left<=25*3_600_000;};
@@ -18,7 +19,7 @@ export function ProductTile({item,market,image,eager=false,showOffer=false,class
  return <article className={"group relative min-w-0 "+className} data-product-tile="" data-slug={item.slug}>
   <a href={href} className="flex h-full flex-col rounded-2xl">
    <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface">
-    {picture?<img src={picture.url} alt={picture.alt||item.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>
+    {picture?<img src={picture.url} {...(picture.srcSet?{srcSet:picture.srcSet,sizes:PRODUCT_TILE_SIZES}:{})} alt={picture.alt||item.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
     {(item.kind==="bundle"||(showOffer&&item.offer)||item.delivery_included||item.is_new)&&<span className="pointer-events-none absolute start-2 top-2 flex flex-col items-start gap-1">
      {item.kind==="bundle"&&<span className="ym-chip ym-chip-ink"><Layers className="h-3 w-3" aria-hidden="true"/>{copy.bundleChip}</span>}

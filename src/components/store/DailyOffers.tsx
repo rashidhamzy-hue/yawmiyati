@@ -2,7 +2,7 @@ import {Clock,Layers} from "lucide-react";
 import {DAY_NAMES} from "../../../supabase/functions/_shared/arabic";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice} from "@/lib/store/public-catalog";
-import {productMediaPath} from "@/lib/store/product-media";
+import {PRODUCT_TILE_SIZES,productMediaPath,productMediaSrcSet} from "@/lib/store/product-media";
 import {useDailyOffers,type DailyOffer,type DailyOffers} from "@/lib/store/daily-offers";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {StoreFrame} from "./StoreChrome";
@@ -25,7 +25,7 @@ function OfferCard({market,offer,eager=false}:{market:MarketCode;offer:DailyOffe
  return <article className="group relative min-w-0" data-product-tile="" data-slug={offer.slug} data-daily-offer={offer.kind}>
   <a href={productHref(market,offer.slug)} className="flex h-full flex-col rounded-2xl">
    <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface">
-    {offer.image?<img src={productMediaPath(offer.image,360)} alt={offer.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>
+    {offer.image?<img src={productMediaPath(offer.image,360)} srcSet={productMediaSrcSet(offer.image)} sizes={PRODUCT_TILE_SIZES} alt={offer.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
     {offer.kind==="quantity"&&<span className="pointer-events-none absolute start-2 top-2"><span className="ym-chip ym-chip-gold"><Layers className="h-3 w-3" aria-hidden="true"/>{copy.pieces(offer.quantity)}</span></span>}
    </div>
