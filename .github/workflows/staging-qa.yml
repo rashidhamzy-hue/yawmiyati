@@ -24,8 +24,9 @@ jobs:
       QA_LABEL: staging
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
+      - uses: oven-sh/setup-bun@v2
+      # Same order as the fixture run: npm cannot add a package to this tree before the project's own install.
+      - run: bun install --frozen-lockfile
       - run: npm install --no-save --no-package-lock playwright@1.58.2
       - run: npx playwright install --with-deps chromium
       - name: Which build is live
