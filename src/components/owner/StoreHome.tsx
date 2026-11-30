@@ -66,12 +66,14 @@ export function StoreHome({ market, name, origin, publicKey, token }: Props) {
       // Every list is independent: one that fails leaves its part of the queue empty and says so, never a blank page.
       const failed: string[] = [];
       const safe = async <T,>(what: string, p: Promise<T>, fallback: T): Promise<T> => { try { return await p; } catch { failed.push(what); return fallback; } };
+      // The database answers 50 pages at a time: read them all (a 100-product build showed only its first 50).
+      const allItems = async (run: string) => { const out: BrainItem[] = []; for (let off = 0; off < 1000; off += 50) { const page = await brain.items(market, run, "selected", off); out.push(...page); if (page.length < 50) break; } return out; };
       const ready = h.builds.filter((b) => b.status === "awaiting_review" && b.waiting > 0).slice(0, 3);
       const [b, prices, off, daily, rules, ...items] = await Promise.all([
         safe("the morning brief", brain.brief(market), null as DailyBrief | null), safe("price changes", brain.repriceList(market).then((x) => x ?? []), [] as RepriceProposal[]),
         safe("offers", offers.list(market), [] as OwnerOffer[]), safe("daily offers", offers.dailyList(market), null as OwnerDailyOffers | null),
         safe("Taager's rules", pages.overview(market).then((x) => x?.facts ?? []), [] as StoredRule[]),
-        ...ready.map((r) => safe("new pages", brain.items(market, r.id, "selected"), [] as BrainItem[])),
+        ...ready.map((r) => safe("new pages", allItems(r.id), [] as BrainItem[])),
       ]);
       if (!alive.current) return;
       setHome(h); setBrief(b); setLists({ builds: ready.map((r, i) => ({ run: r.id, items: items[i] ?? [] })), prices, offers: off, daily, rules });

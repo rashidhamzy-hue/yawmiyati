@@ -7,7 +7,7 @@ import { minorToDecimal, type Market, type MarketFacts } from "./markets.ts";
 import { normalizeWoo, type OfferRow } from "./woo-normalize.ts";
 import { normalizeTaager, TAAGER_MAPPING, type TaagerCatalogRow } from "./taager-normalize.ts";
 import { capabilityReport, offerKind, type FieldMapping } from "./catalog-analysis.ts";
-import { prefilterRank, prefilterScan, finalScore, selectFinal, merchandise, type PrefilterRow, type StoreCategory } from "./selection.ts";
+import { audiencePrompt, parseAudience, prefilterRank, prefilterScan, finalScore, selectFinal, merchandise, type PrefilterRow, type StoreCategory } from "./selection.ts";
 import { decidePrice, freeDeliveryThreshold, marketReference, type PriceDecision } from "./economics.ts";
 import { quantityOffersDual, salePlan, taagerFacts, titleOverlap, type StockPoint } from "./taager-economics.ts";
 import { orderPictures, parsePictureVerdicts, picturePrompt } from "./bundles.ts";
@@ -67,7 +67,7 @@ async function loadOffersByKeys(db: Db, store: string, keys: { product_id: numbe
 }
 async function spentToday(db: Db, store: string) { return Number(await db.rpc<number>("brain_spent_today", { p_store: store })) || 0; }
 
-async function recordCost(db: Db, run: Run, step: "field_mapping" | "research" | "content" | "pictures", item: string | null, m: Metered) {
+async function recordCost(db: Db, run: Run, step: "field_mapping" | "research" | "content" | "pictures" | "other", item: string | null, m: Metered) {
   await db.insert("brain_cost_ledger", { run_id: run.id, store_code: run.store_code, step, item_ref: item, model: m.model, ...(m.batch ? { batch: true } : {}),
     input_tokens: m.input_tokens, output_tokens: m.output_tokens, cache_read_tokens: m.cache_read_tokens, cache_write_tokens: m.cache_write_tokens,
     web_searches: m.web_searches, cost_microusd: m.cost_microusd });
@@ -521,13 +521,38 @@ async function endedBatches(d: Deps, cur: BatchCursor, deadline: number, now: nu
   return out;
 }
 
+/** Drops shortlisted products a woman would not buy in this store, before research is paid for. Each row is screened once. */
+async function screenAudience(d: Deps, run: Run, settings: Settings, rows: Analysis[]): Promise<Analysis[]> {
+  const todo = rows.filter((a) => !(a.economics as { audience?: string } | null)?.audience);
+  if (!todo.length || !d.anthropicKey) return rows;
+  // Budgets stay hard: no room, no screen (the word list has already run).
+  if ((await budgetRoom(d, run, settings)).room < estimateMax(settings.research_model, 4000, 1500, 0) * Math.ceil(todo.length / 100)) return rows;
+  const dropped = new Set<string>();
+  for (let i = 0; i < todo.length; i += 100) {
+    const chunk = todo.slice(i, i + 100);
+    let drop: Map<number, string>;
+    try {
+      const res = await callClaude({ apiKey: d.anthropicKey, model: settings.research_model, maxTokens: 4000, fetchImpl: d.fetchImpl, ...audiencePrompt(chunk.map((a) => a.title)) });
+      await recordCost(d.db, run, "other", null, res.metered);
+      drop = parseAudience(extractJson(res.text), chunk.length);
+    } catch { continue; } // the word list already ran; a failed screen never blocks the build
+    await pool(chunk.map((a, j) => [a, j] as const), 6, async ([a, j]) => {
+      const why = drop.get(j);
+      if (why) { dropped.add(key(a)); await patchRow(d, run, a, { stage: "excluded", reasons: [...(a.reasons ?? []), "not_for_audience:ai:" + why], economics: { ...(a.economics ?? {}), audience: "drop" } }); }
+      else await patchRow(d, run, a, { economics: { ...(a.economics ?? {}), audience: "ok" } });
+    });
+  }
+  if (dropped.size) run.summary.audience_dropped = Number(run.summary.audience_dropped ?? 0) + dropped.size;
+  return rows.filter((a) => !dropped.has(key(a)));
+}
 async function stageResearchBatch(d: Deps, run: Run, m: MarketFacts, settings: Settings, deadline: number) {
   if (!d.anthropicKey) throw Error("missing_anthropic_key");
   const now = (d.now ?? Date.now)();
   const c = run.cursor as { rb?: BatchCursor };
   const search = { maxUses: settings.max_searches_per_product, country: m.country };
   if (!c.rb) {
-    const rows = await d.db.select<Analysis>("brain_product_analysis", `select=*&run_id=eq.${run.id}&stage=eq.shortlisted&order=prefilter_score.desc&limit=400`);
+    let rows = await d.db.select<Analysis>("brain_product_analysis", `select=*&run_id=eq.${run.id}&stage=eq.shortlisted&order=prefilter_score.desc&limit=400`);
+    rows = await screenAudience(d, run, settings, rows);
     // A wave that has just come back is priced before any more research is bought.
     const decideNext = (run.cursor as { decide_next?: boolean }).decide_next === true;
     delete (run.cursor as { decide_next?: boolean }).decide_next;
@@ -630,9 +655,9 @@ async function stageContentBatch(d: Deps, run: Run, m: MarketFacts, settings: Se
           params: messageParams({ model: settings.content_model, maxTokens: 8000, cacheSystem: "1h", ...contentPrompt(o, m, ctx) }) }];
         const pics = pictureIds(o);
         // Picture rule (M11): clean pictures first, promo artwork never the face of the product. One small vision call.
-        if (pics.length > 1) requests.push({ custom_id: batchId("x", a.product_id, a.variation_id),
+        if (pics.length >= 1) requests.push({ custom_id: batchId("x", a.product_id, a.variation_id),
           params: messageParams({ model: settings.research_model, maxTokens: 2000, images: pics.map((id) => `https://media.taager.com/360x360/${id}`), ...picturePrompt(pics) }) });
-        todo.push({ a, requests, est: pageEach + (pics.length > 1 ? picEach : 0) });
+        todo.push({ a, requests, est: pageEach + (pics.length >= 1 ? picEach : 0) });
       } else {
         const draft = (a.content ?? {}) as { issues?: string[]; language_notes?: string[] };
         todo.push({ a, est: pageEach, requests: [{ custom_id: batchId("f", a.product_id, a.variation_id),
@@ -748,7 +773,7 @@ async function stageContent(d: Deps, run: Run, m: MarketFacts, settings: Setting
         }
         // Picture rule (M11): clean pictures first, promo artwork never the face of the product. One small vision call.
         const pics = pictureIds(o);
-        if (pics.length > 1 && !content.pictures) {
+        if (pics.length >= 1 && !content.pictures) {
           try {
             const seen = await callClaude({ apiKey: d.anthropicKey!, model: settings.research_model, maxTokens: 2000, fetchImpl: d.fetchImpl,
               images: pics.map((id) => `https://media.taager.com/360x360/${id}`), ...picturePrompt(pics) });
