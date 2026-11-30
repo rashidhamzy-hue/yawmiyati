@@ -2,6 +2,9 @@
 # A throw-away local PostgreSQL 16 with every repository migration applied, for rollback-only SQL tests before staging.
 #   scripts/local-db/run.sh up            start (or reuse) the database and apply all migrations
 #   scripts/local-db/run.sh test <name>   run docs/<name>-test.sql (must begin; … rollback;)
+#   scripts/local-db/run.sh scale         load 500 listings per store (25,000 analysed products) and time the visitors' reads;
+#                                         fails when the catalogue or a product page takes over 150 ms. Changes the data:
+#                                         use its own database (YAW_PGDATA=/tmp/yawmiyati-pg-scale YAW_PGPORT=54330), not the test one
 #   scripts/local-db/run.sh psql          open a prompt
 #   scripts/local-db/run.sh down          stop and delete it
 # Needs the PostgreSQL 16 server binaries (Debian/Ubuntu: /usr/lib/postgresql/16/bin). Holds no real data.
@@ -31,7 +34,10 @@ case "${1:-}" in
     q -f "$ROOT/scripts/local-db/seed.sql"
     echo "local database ready on port $PORT ($(q -Atc 'select count(*) from supabase_migrations.schema_migrations') migrations)";;
   test) q -f "$ROOT/docs/$2-test.sql" && echo "PASSED: $2";;
+  scale) q -f "$ROOT/scripts/local-db/load-scale.sql" >/dev/null && q -c "select public.public_snapshot_refresh_due()" >/dev/null
+    as_pg "$BIN/pg_ctl -D $DATA -m fast -w restart -o '-p $PORT -c listen_addresses=127.0.0.1 -c unix_socket_directories=/tmp' -l $DATA/log" >/dev/null
+    q -f "$ROOT/scripts/local-db/time-public.sql";;
   psql) shift; q "$@";;
   down) as_pg "$BIN/pg_ctl -D $DATA -m immediate stop" >/dev/null 2>&1 || true; rm -rf "$DATA"; echo "stopped";;
-  *) echo "usage: $0 up|test <name>|psql|down"; exit 2;;
+  *) echo "usage: $0 up|test <name>|scale|psql|down"; exit 2;;
 esac
