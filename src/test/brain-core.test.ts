@@ -1,4 +1,5 @@
 import {riskCheck as riskCheckForTest} from "../../supabase/functions/_shared/brain/selection.ts";
+import { bareFeminineKaf } from "../../supabase/functions/_shared/brain/language-rules";
 import {describe,expect,it} from "vitest";
 import {MARKETS,decimalToMinor,minorToDecimal,usdToMinor} from "../../supabase/functions/_shared/brain/markets.ts";
 import {normalizeWoo,findVideos,flattenMeta} from "../../supabase/functions/_shared/brain/woo-normalize.ts";
@@ -335,6 +336,10 @@ describe("AI plumbing",()=>{
   expect(parseContent({...good,description:"تصل الى بيتكِ جاهزة."},{market:"ae",sourceText:source}).issues).toContain("spelling");
   const kaf=parseContent({...good,benefit_line:"رغوة ناعمة لقهوتك في ثوانٍ."},{market:"om",sourceText:source});
   expect(kaf.issues).toContain("spelling");expect(kaf.language_notes.join(" ")).toContain("لقهوتكِ");
+  // A verb whose root ends in ك is not "you" (second real Saudi run, 30 Nov: "لتتحرك السيارة", "هل تتحرك الخزانة?").
+  expect(bareFeminineKaf("تضغط الطفلة على الدواسة لتتحرك السيارة. هل تتحرك الخزانة بسهولة؟ يتماسك الهيكل ويملك قاعدة ثابتة.")).toEqual([]);
+  // …while the real mistakes are still caught.
+  expect(bareFeminineKaf("يمنحك الراحة ويساعدك في بيتك")).toEqual(["يمنحك","ويساعدك","بيتك"]);
   // A product word that ends in ك is not an address to the shopper.
   expect(parseContent({...good,title:"خفاقة حليب بلاستيك لرغوة ناعمة",bullets:["جسم من البلاستيك","تعمل ببطاريتين AA","طولها 24 سم وتدخل أي درج"]},{market:"sa",sourceText:source+" بلاستيك"}).issues).toEqual([]);
   expect(parseContent({...good,title:"عرض خاص خفاقة حليب"},{market:"sa",sourceText:source}).issues).toContain("title_promo_words");

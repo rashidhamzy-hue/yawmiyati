@@ -129,7 +129,12 @@ export const HOUSE_SPELLING: { re: RegExp; name: string; say: string }[] = [
  */
 export const FINAL_KAF_OK = new Set(("ذلك كذلك لذلك بذلك وذلك تلك هناك هنالك أولئك بنك البنك شباك الشباك سمك السمك ملك الملك سلوك شريك الشريك شك الشك فك الفك تحريك التحريك تدليك التدليك تفكيك " +
   "سيراميك السيراميك بلاستيك البلاستيك كلاسيك الكلاسيك موزاييك أكريليك الأكريليك أوتوماتيك مشبك المشبك سلك السلك مسك المسك ممسك الممسك ماسك الماسك شبك الشبك شوك الشوك كعك الكعك كيك الكيك " +
-  "إمساك امتلاك استهلاك الاستهلاك اشتراك الاشتراك مبارك المبارك ترك يترك تترك مشترك المشترك متحرك المتحرك محرك المحرك سميك السميك وشيك").split(/\s+/).filter(Boolean));
+  "إمساك امتلاك استهلاك الاستهلاك اشتراك الاشتراك مبارك المبارك ترك يترك تترك مشترك المشترك متحرك المتحرك محرك المحرك سميك السميك وشيك " +
+  // Verbs whose root ends in ك (the ك is not "you"): first real Saudi pages, 29 Nov ("لتتحرك السيارة", "هل تتحرك الخزانة").
+  "تحرك يحرك تتحرك يتحرك نحرك أحرك يملك تملك نملك أملك يمسك تمسك يدرك تدرك ندرك أدرك يشارك تشارك نشارك أشارك يستهلك تستهلك " +
+  "يفكك تفكك يتفكك تتفكك يتماسك تتماسك يتشارك تتشارك يبارك تبارك يسلك تسلك يشترك تشترك يمتلك تمتلك يتمسك تتمسك يضحك تضحك").split(/\s+/).filter(Boolean));
+/** Form V/VI verbs (تتفعّل / يتفاعل) take no "you" ending in product copy: «تتحرك»، «يتماسك». */
+const TAFAAL_VERB = /^[وف]?[لس]?[يتن]ت[\u0621-\u064A]{2,4}ك$/;
 const KAF_WORD = new RegExp("[" + AR + "]+", "g");
 /** Words that end in a bare ك although they address the shopper (should end in «كِ»). */
 export function bareFeminineKaf(text: string): string[] {
@@ -139,6 +144,7 @@ export function bareFeminineKaf(text: string): string[] {
     if (!w.endsWith("ك")) continue;
     const plain = w.replace(/[\u064B-\u0652\u0640]/g, "");
     if (FINAL_KAF_OK.has(plain) || FINAL_KAF_OK.has(plain.replace(/^[وف]/, "")) || FINAL_KAF_OK.has(plain.replace(/^[وف]?[بلك]/, "")) || FINAL_KAF_OK.has(plain.replace(/^[وف]?[بلك]?ال/, ""))) continue;
+    if (FINAL_KAF_OK.has(plain.replace(/^[وف]?[لس]/, "")) || TAFAAL_VERB.test(plain)) continue;
     out.add(w);
   }
   return [...out];
