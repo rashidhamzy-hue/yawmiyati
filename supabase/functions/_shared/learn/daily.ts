@@ -2,7 +2,7 @@
 // the loop goes on. The loop spends no AI money: it re-prices from the dated shop-price cache and works on counts.
 // It never publishes, never approves, never switches a flag. What it may do by itself is hide a product whose
 // finished orders are mostly refused (reversible in /admin) and file proposals for the owner.
-import { minorToUsd, type Market } from "../brain/markets.ts";
+import { minorToUsd, type Market, type MarketFacts } from "../brain/markets.ts";
 import type { Db } from "../brain/db.ts";
 import { decidePrice, reprice, type CompetitorEvidence } from "../brain/economics.ts";
 import { prefilter } from "../brain/selection.ts";
@@ -187,22 +187,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   // 7c. Standing offers (quantity deals, our own sets, delivery included, the free-delivery rule, sales), worked out
   //     from today's products and costs with the same rules the owner page used. Proposals only: each waits in the
   //     owner's queue, a rejected one is not proposed again at the same price, and every read re-checks it.
-  await attempt("standing_offers", async () => {
-    const inp = await d.db.rpc<{ listings?: unknown; facts?: { taager_discounts_proven?: unknown } }>("brain_offer_inputs_core", { p_store: d.market });
-    const offerListings = (Array.isArray(inp?.listings) ? inp.listings : []).filter((l): l is OfferListing => !!l && typeof l === "object"
-      && typeof (l as OfferListing).listing_id === "string" && Number.isSafeInteger((l as OfferListing).price_minor) && Number.isSafeInteger((l as OfferListing).cost_minor));
-    const p = proposeOffers({ market: m, listings: offerListings, proven: inp?.facts?.taager_discounts_proven === true, now });
-    const rows = [
-      ...p.quantity.map((q) => ({ kind: "quantity", listing_id: q.listing_id, quantity: q.quantity, price_minor: q.price_minor })),
-      ...p.bundles.map((b) => ({ kind: "bundle", slug: b.slug, title: b.title, price_minor: b.price_minor, meta: { theme: b.theme, tagline: b.tagline }, items: b.items.map((i) => ({ listing_id: i.listing_id, quantity: i.quantity })) })),
-      ...p.sales.map((x) => ({ kind: "sale", listing_id: x.listing_id, price_minor: x.price_minor, ends_at: x.ends_at })),
-      ...p.delivery_included.map((x) => ({ kind: "delivery_included", listing_id: x.listing_id, price_minor: x.price_minor })),
-      ...(p.free_delivery ? [{ kind: "free_delivery", price_minor: p.free_delivery.threshold_minor, meta: { min_margin_bps: p.free_delivery.min_margin_bps } }] : []),
-    ];
-    if (!rows.length) { steps.standing_offers = "nothing safe to propose"; return; }
-    const saved = await d.db.rpc<{ saved?: number }>("brain_offers_save_core", { p_store: d.market, p_proposals: rows });
-    steps.standing_offers = `${rows.length} worked out, ${Number(saved?.saved) || 0} new or changed`;
-  }, undefined);
+  await attempt("standing_offers", async () => { steps.standing_offers = (await proposeStandingOffers(d.db, d.market, m, now)).summary; }, undefined);
 
   // 7d. The store check (the rules, over every product on the store): its summary goes into the brief's notes.
   await attempt("store_check", async () => {
@@ -251,4 +236,27 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
       await d.db.rpc("brain_brief_merge", { p_store: d.market, p_day: today, p_patch: { autopilot: brief.autopilot } }); }
   }, undefined);
   return { day: today, brief, proposals: proposals.length, steps };
+}
+
+/**
+ * Standing offers (quantity deals, our own sets, delivery included, the free-delivery rule, sales), worked out from
+ * today's products and costs with the same never-a-loss rules as the owner page. Proposals only: each waits in the
+ * owner's queue; a rejected one is not re-proposed at the same price. Used by the daily loop and the "offers" action.
+ */
+export async function proposeStandingOffers(db: Db, market: Market, m: MarketFacts, now: number, save = true): Promise<{ summary: string; rows: Record<string, unknown>[]; saved: number }> {
+  const inp = await db.rpc<{ listings?: unknown; facts?: { taager_discounts_proven?: unknown } }>("brain_offer_inputs_core", { p_store: market });
+  const offerListings = (Array.isArray(inp?.listings) ? inp.listings : []).filter((l): l is OfferListing => !!l && typeof l === "object"
+    && typeof (l as OfferListing).listing_id === "string" && Number.isSafeInteger((l as OfferListing).price_minor) && Number.isSafeInteger((l as OfferListing).cost_minor));
+  const p = proposeOffers({ market: m, listings: offerListings, proven: inp?.facts?.taager_discounts_proven === true, now });
+  const rows: Record<string, unknown>[] = [
+    ...p.quantity.map((q) => ({ kind: "quantity", listing_id: q.listing_id, quantity: q.quantity, price_minor: q.price_minor })),
+    ...p.bundles.map((b) => ({ kind: "bundle", slug: b.slug, title: b.title, price_minor: b.price_minor, meta: { theme: b.theme, tagline: b.tagline }, items: b.items.map((i) => ({ listing_id: i.listing_id, quantity: i.quantity })) })),
+    ...p.sales.map((x) => ({ kind: "sale", listing_id: x.listing_id, price_minor: x.price_minor, ends_at: x.ends_at })),
+    ...p.delivery_included.map((x) => ({ kind: "delivery_included", listing_id: x.listing_id, price_minor: x.price_minor })),
+    ...(p.free_delivery ? [{ kind: "free_delivery", price_minor: p.free_delivery.threshold_minor, meta: { min_margin_bps: p.free_delivery.min_margin_bps } }] : []),
+  ];
+  if (!rows.length) return { summary: "nothing safe to propose", rows, saved: 0 };
+  if (!save) return { summary: `${rows.length} worked out (dry run, nothing saved)`, rows, saved: 0 };
+  const saved = Number((await db.rpc<{ saved?: number }>("brain_offers_save_core", { p_store: market, p_proposals: rows }))?.saved) || 0;
+  return { summary: `${rows.length} worked out, ${saved} new or changed`, rows, saved };
 }
