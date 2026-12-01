@@ -57,7 +57,7 @@ describe("one approval queue",()=>{
   expect(c.approvePublish).toHaveBeenCalledTimes(2);expect(c.approvePublish).toHaveBeenCalledWith("r1",[{product_id:1,variation_id:0},{product_id:2,variation_id:0}]);
   expect(c.repriceDecide).toHaveBeenCalledWith(["p1"],"approved");
   expect(c.dailyDecide).toHaveBeenCalledWith(["a1"],"approved");expect(c.buildProducts).toHaveBeenCalledWith([7,8]);
-  expect(r.done).toBe(5);expect(r.published).toBe(4);
+  expect(r.done).toBe(4);expect(r.published).toBe(4);
   expect(r.notes.join(" ")).toContain("approved but not published: no usable pictures");expect(r.notes.join(" ")).toContain("1 price change(s) were not applied");expect(r.notes.join(" ")).toContain("You can close this page");
   const c2=clients();
   await decideCards(c2,cards,"rejected");
@@ -68,6 +68,14 @@ describe("one approval queue",()=>{
   const c=clients();(c.ruleDecide as ReturnType<typeof vi.fn>).mockRejectedValueOnce(Error("forbidden"));
   const r=await decideCards(c,cards,"approved");
   expect(c.approvePublish).toHaveBeenCalledTimes(1);expect(r.done).toBe(1);expect(r.notes[0]).toBe("Taager rule: forbidden");
+ });
+ it("a daily offer the server refuses as unsafe is not counted as done, and the note says it stays off (1 Dec: the owner's approval 'did not register')",async()=>{
+  const card={key:"daily:d1",kind:"daily_offer",ref:{ids:["d1","d2"],day:"2026-12-01"}} as never;
+  const c=clients();(c.dailyOfferDecide as ReturnType<typeof vi.fn>).mockResolvedValueOnce({not_safe:1});
+  const r=await decideCards(c,[card],"approved");
+  expect(c.dailyOfferDecide).toHaveBeenCalledWith("2026-12-01","approved",["d1","d2"]);
+  expect(r.done).toBe(0);
+  expect(r.notes.join(" ")).toContain("1 daily offer(s) for 2026-12-01 were NOT switched on");
  });
  it("no page, no preview",()=>{expect(pagePreview(item(1,{content:null}))).toBeNull();});
 });
