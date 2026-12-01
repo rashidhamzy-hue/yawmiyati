@@ -22,6 +22,7 @@ import { runDaily } from "../_shared/learn/daily.ts";
 import { contentTrial, step, waitingForBatches } from "../_shared/brain/runner.ts";
 import { knownModel } from "../_shared/brain/anthropic.ts";
 import { runSmoke } from "../_shared/brain/smoke.ts";
+import { recheckLivePictures } from "../_shared/brain/picture-recheck.ts";
 import { loadMarket } from "../_shared/brain/taager-facts.ts";
 import { FIXTURE_WOO_ORDERS } from "../_shared/learn/fixtures/woo-orders.ts";
 import { fixturesAllowed } from "../_shared/learn/fixtures/flag.ts";
@@ -93,6 +94,14 @@ Deno.serve(async (req) => {
       const trial = await contentTrial({ db, market: store, woo: null, anthropicKey }, model, Number((body as { count?: number }).count ?? 5), 1_000_000);
       await db.insert("brain_model_trials", { store_code: store, kind: "content", model, source_run: trial.source_run, pages: trial.pages, cost_microusd: trial.cost_microusd });
       return json({ model, pages: trial.pages.length, cost_microusd: trial.cost_microusd }, 200);
+    }
+    if (body.action === "pictures") {
+      // Scheduler secret only: re-checks the main picture of every product already on the store (picture-recheck.ts).
+      if (!byCron) return json({ error: "unauthorized" }, 401);
+      if (!anthropicKey) return json({ error: "missing secret ANTHROPIC_API_KEY" }, 400);
+      const settings = (await db.select<{ research_model: string }>("brain_settings", `select=research_model&store_code=eq.${store}`))[0];
+      const only = Array.isArray((body as { skus?: unknown }).skus) ? ((body as { skus: unknown[] }).skus.filter((x) => typeof x === "string") as string[]).slice(0, 200) : undefined;
+      return json(await recheckLivePictures({ db, market: store, anthropicKey, model: settings?.research_model ?? "claude-haiku-5-5", limit: 120, only }), 200);
     }
     if (body.action === "smoke") {
       const trigger = byCron ? (body.trigger === "deploy" ? "deploy" : "schedule") : "owner";

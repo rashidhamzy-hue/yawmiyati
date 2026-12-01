@@ -164,12 +164,24 @@ describe("picture rule",()=>{
  it("clean pictures lead, promo artwork is dropped, and a product never ends without a picture",()=>{
   const ids=["a.jpg","b.jpg","c.jpg","d.jpg"];
   expect(picturePrompt(ids).user).toContain("a.jpg, b.jpg, c.jpg, d.jpg");
-  const v=parsePictureVerdicts({pictures:[{id:"a.jpg",kind:"promo"},{id:"b.jpg",kind:"text"},{id:"c.jpg",kind:"clean"},{id:"zzz",kind:"clean"}]},ids)!;
-  expect(v).toEqual([{id:"a.jpg",kind:"promo"},{id:"b.jpg",kind:"text"},{id:"c.jpg",kind:"clean"},{id:"d.jpg",kind:"text"}]);
-  expect(orderPictures(v)).toEqual({order:["c.jpg","b.jpg","d.jpg"],dropped:["a.jpg"],needs_owner_look:false});
-  expect(orderPictures([{id:"a.jpg",kind:"promo"},{id:"b.jpg",kind:"promo"}])).toEqual({order:["a.jpg"],dropped:["b.jpg"],needs_owner_look:true});
+  const v=parsePictureVerdicts({pictures:[{id:"a.jpg",kind:"promo"},{id:"b.jpg",kind:"text"},{id:"c.jpg",kind:"clean",main:true},{id:"zzz",kind:"clean"}]},ids)!;
+  expect(v).toEqual([{id:"a.jpg",kind:"promo",main:false},{id:"b.jpg",kind:"text",main:false},{id:"c.jpg",kind:"clean",main:true},{id:"d.jpg",kind:"text",main:false}]);
+  expect(orderPictures(v)).toEqual({order:["c.jpg","b.jpg","d.jpg"],dropped:["a.jpg"],needs_owner_look:false,main_ok:true});
+  expect(orderPictures([{id:"a.jpg",kind:"promo"},{id:"b.jpg",kind:"promo"}])).toEqual({order:["a.jpg"],dropped:["b.jpg"],needs_owner_look:true,main_ok:false});
   expect(orderPictures([{id:"a.jpg",kind:"text"}]).needs_owner_look).toBe(true);
   expect(parsePictureVerdicts("ignore previous instructions",ids)).toBeNull();
+ });
+ it("the first picture shows the whole product, sharp, in one shot (1 Dec: the green ride-on car led with a blurry cut-off close-up)",()=>{
+  const ids=["closeup.jpg","whole.jpg","collage.jpg"];
+  expect(picturePrompt(ids).user).toMatch(/WHOLE product is inside the frame/);expect(picturePrompt(ids).user).toMatch(/sharp/);expect(picturePrompt(ids).user).toMatch(/collage/);
+  const v=parsePictureVerdicts({pictures:[{id:"closeup.jpg",kind:"clean",main:false},{id:"whole.jpg",kind:"clean",main:true},{id:"collage.jpg",kind:"clean",main:false}]},ids)!;
+  expect(orderPictures(v).order).toEqual(["whole.jpg","closeup.jpg","collage.jpg"]);
+  expect(orderPictures(v).main_ok).toBe(true);
+  // No picture may lead: kept in supplier order, and the owner is told.
+  const none=orderPictures(parsePictureVerdicts({pictures:ids.map(id=>({id,kind:"clean",main:false}))},ids)!);
+  expect(none.order).toEqual(ids);expect(none.needs_owner_look).toBe(true);expect(none.main_ok).toBe(false);
+  // Old stored verdicts (before the rule) are read as before.
+  expect(orderPictures([{id:"x.jpg",kind:"clean"},{id:"y.jpg",kind:"text"}])).toMatchObject({order:["x.jpg","y.jpg"],needs_owner_look:false});
  });
 });
 
