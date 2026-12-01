@@ -61,6 +61,8 @@ export const PUBLISH_REASONS: Record<string, string> = {
   not_in_taager_catalogue: "not in the latest Taager sync", missing_from_catalogue: "gone from the Taager sync",
   no_price: "the brain could not price it", no_page_content: "no Arabic page written", page_content_needs_fix: "the Arabic page has wording to fix",
   no_supplier_cost: "Taager shows no cost", below_supplier_cost: "our price is at or under Taager's cost (would be a loss)",
+  build_before_current_rules: "from a build older than the current language and money rules (29 Nov); not published",
+  newer_page_on_store: "already on the store from a newer page; the older page is not used",
   no_pictures: "no usable pictures", out_of_stock: "out of stock at Taager", stale_sync: "Taager sync is too old", unpublished: "taken off the store by you", price_mismatch: "price changed outside the brain",
 };
 
