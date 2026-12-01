@@ -310,6 +310,40 @@ describe("AI plumbing",()=>{
   expect(isListingPage("https://www.amazon.sa/-/en/Vacuum-Cleaner/dp/B0FV331G3T")).toBe(false);expect(isListingPage("https://albadertoys.com/products/Electric-Car69")).toBe(false);expect(isListingPage("https://worldaccs.com/")).toBe(true);expect(isListingPage("https://supermarket.kanbkam.com/sa/en/search/l?q=baby")).toBe(true);
   expect(researchPrompt({title:"x",sku:"1",categories:[],attributes:[],description:"",short_description:"",images:[],videos:[],meta:{}} as never,sa).system).toMatch(/YOUR OWN plain English words \(never copy a sentence\)/);
  });
+ it("a set's page names every piece in Arabic and its title says it is a set (1 Dec: hidden gift toy, 3 massagers sold as one)",()=>{
+  const source="خفاقة حليب كهربائية تعمل ببطاريتين AA طولها 24 سم من الستانلس ستيل لعبة كرة طائرة 1 3";
+  const base={title:"خفاقة حليب كهربائية لرغوة ناعمة",benefit_line:"رغوة ناعمة لقهوتكِ في ثوانٍ.",description:"خفاقة خفيفة تجهّز رغوة الحليب بسرعة.\n\nسهلة التنظيف بعد كل استخدام.",
+   bullets:["رأس من الستانلس ستيل","تعمل ببطاريتين AA","طولها 24 سم وتدخل أي درج"],specs:[],in_box:["خفاقة حليب"],how_to_use:[],
+   faq:[{q:"هل تحتاج بطاريات؟",a:"نعم، تعمل ببطاريتين AA."},{q:"كم طولها؟",a:"طولها 24 سم."},{q:"ما مادة الرأس؟",a:"الرأس من الستانلس ستيل."}],
+   seo:{title:"خفاقة حليب كهربائية",meta_description:"خفاقة حليب لرغوة ناعمة.",keywords:["خفاقة حليب"],slug:"milk-frother"},category:"kitchen"};
+  const two=[{sku:"P1",quantity:1,name:"Milk Frother"},{sku:"P2",quantity:1,name:"Magic Flying Ball Toy"}];
+  // No Arabic piece names at all: not publishable.
+  expect(parseContent(base,{market:"sa",sourceText:source,setPieces:two}).issues).toEqual(expect.arrayContaining(["set_pieces_missing","needs_fix"]));
+  // Arabic names, but the gift is not in the heading: not publishable.
+  const named={...base,set_pieces:[{sku:"P1",name:"خفاقة حليب كهربائية",quantity:1},{sku:"P2",name:"لعبة كرة طائرة",quantity:1}]};
+  const hidden=parseContent(named,{market:"sa",sourceText:source,setPieces:two});
+  expect(hidden.issues).toContain("title_hides_set_piece");expect(hidden.issues).not.toContain("set_pieces_missing");
+  // The heading names both: fine, and the Arabic names are kept for the store.
+  const ok=parseContent({...named,title:"خفاقة حليب كهربائية مع لعبة كرة طائرة هدية"},{market:"sa",sourceText:source,setPieces:two});
+  expect(ok.issues).toEqual([]);expect(ok.set_pieces?.map(p=>p.name)).toEqual(["خفاقة حليب كهربائية","لعبة كرة طائرة"]);
+  // An English piece name, or a wrong quantity, is not accepted.
+  expect(parseContent({...named,title:ok.title,set_pieces:[named.set_pieces[0],{sku:"P2",name:"Flying Ball",quantity:1}]},{market:"sa",sourceText:source,setPieces:two}).issues).toContain("set_pieces_missing");
+  expect(parseContent({...named,title:ok.title,set_pieces:[named.set_pieces[0],{sku:"P2",name:"لعبة كرة طائرة",quantity:2}]},{market:"sa",sourceText:source,setPieces:two}).issues).toContain("set_pieces_missing");
+  // One item in three pieces: the title must say so.
+  const three=[{sku:"P1",quantity:3,name:"Milk Frother"}],p3={...base,set_pieces:[{sku:"P1",name:"خفاقة حليب",quantity:3}]};
+  expect(parseContent(p3,{market:"sa",sourceText:source,setPieces:three}).issues).toContain("title_hides_set_piece");
+  expect(parseContent({...p3,title:"3 خفاقات حليب كهربائية لرغوة ناعمة"},{market:"sa",sourceText:source,setPieces:three}).issues).toEqual([]);
+  const pair=[{sku:"P1",quantity:2,name:"Milk Frother"}],p2={...base,set_pieces:[{sku:"P1",name:"خفاقة حليب",quantity:2}]};
+  expect(parseContent({...p2,title:"خفاقتا حليب كهربائيتان لرغوة ناعمة"},{market:"sa",sourceText:source+" 2",setPieces:pair}).issues).toEqual([]);
+  expect(parseContent(p2,{market:"sa",sourceText:source+" 2",setPieces:pair}).issues).toContain("title_hides_set_piece");
+  // A single product is not affected.
+  expect(parseContent(base,{market:"sa",sourceText:source}).issues).toEqual([]);
+  // The writer is told about sets only when there is one.
+  const offer={title:"x",sku:"1",categories:[],attributes:[],description:"",short_description:"",images:[],videos:[],meta:{taager_bundle_items:[{sku:"P1",quantity:1,name:"Toy"}]}} as never;
+  const ctx={category:"home",piecesVerified:null,priceText:"1",deliveryText:"1",returnsText:"1",research:"",facts:[],buyerQuestions:[]} as never;
+  expect(contentPrompt(offer,sa,ctx).user).toContain('"set_pieces"');
+  expect(contentPrompt({...(offer as object),meta:{}} as never,sa,ctx).user).not.toContain('"set_pieces"');
+ });
  it("enforces the fixed layout, the one language rule and the no-invention rule on brain pages",()=>{
   const source="خفاقة حليب كهربائية تعمل ببطاريتين AA طولها 24 سم من الستانلس ستيل";
   const good={title:"خفاقة حليب كهربائية لرغوة ناعمة",benefit_line:"رغوة ناعمة لقهوتكِ في ثوانٍ.",description:"خفاقة خفيفة تجهّز رغوة الحليب بسرعة.\n\nسهلة التنظيف بعد كل استخدام.",

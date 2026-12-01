@@ -72,7 +72,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
    <h2 className="ym-h3 mb-3">{copy.bundleContents}</h2>
    <ul className="grid gap-2 sm:grid-cols-2">{page.bundle.map((b,i)=><li key={i} className="ym-card flex items-center gap-3 p-3 text-sm">
     {b.image?<img src={productMediaPath(b.image,360)} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-14 w-14 shrink-0 rounded-xl bg-surface object-cover"/>:<span className="h-14 w-14 shrink-0 rounded-xl bg-surface" aria-hidden="true"/>}
-    <span className="min-w-0 flex-1 break-words leading-6">{b.name}</span><span className="shrink-0 font-bold tabular-nums">× {b.quantity}</span>
+    <span className="min-w-0 flex-1 break-words leading-6">{b.name??""}</span><span className="shrink-0 font-bold tabular-nums">× {b.quantity}</span>
    </li>)}</ul>
   </section>}
   {/* One column on phones; on wide screens the details flow in two columns under the gallery and the buy box. */}
