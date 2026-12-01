@@ -154,12 +154,14 @@ export async function decideCards(c: QueueClients, cards: QueueCard[], decision:
   const of = (k: QueueKind) => cards.filter((x) => x.kind === k);
   const attempt = async (what: string, n: number, fn: () => Promise<void>) => { if (!n) return; try { await fn(); out.done += n; } catch (e) { out.notes.push(`${what}: ${String((e as Error).message ?? e).slice(0, 160)}`); } };
   for (const r of of("rule")) await attempt("Taager rule", 1, async () => { await c.ruleDecide(r.ref.ids![0]!, decision === "approved" ? "confirmed" : "rejected"); });
-  await attempt("Price changes", of("price").length, async () => { const r = await c.repriceDecide(of("price").flatMap((x) => x.ref.ids!), decision); if (r?.skipped_unsafe) out.notes.push(`${r.skipped_unsafe} price change(s) were not applied: they would no longer be safe.`); });
+  // A change the server refuses as no longer safe is not "done": it is counted out and named in the notes.
+  await attempt("Price changes", of("price").length, async () => { const r = await c.repriceDecide(of("price").flatMap((x) => x.ref.ids!), decision); if (r?.skipped_unsafe) { out.done -= r.skipped_unsafe; out.notes.push(`${r.skipped_unsafe} price change(s) were not applied: they would no longer be safe.`); } });
   await attempt("Retirements", of("retire").length, async () => { await c.dailyDecide(of("retire").flatMap((x) => x.ref.ids!), decision); });
   for (const o of of("offer")) await attempt("Offer", 1, async () => { await c.offerDecide(o.ref.ids![0]!, decision); });
   for (const day of [...new Set(of("daily_offer").map((x) => x.ref.day!))]) {
     const mine = of("daily_offer").filter((x) => x.ref.day === day);
-    await attempt("Daily offers", mine.length, async () => { const r = await c.dailyOfferDecide(day, decision, mine.flatMap((x) => x.ref.ids!)); if (r?.not_safe) out.notes.push(`${r.not_safe} daily offer(s) were refused by the safety check.`); });
+    await attempt("Daily offers", mine.length, async () => { const r = await c.dailyOfferDecide(day, decision, mine.flatMap((x) => x.ref.ids!));
+      if (r?.not_safe) { out.done -= r.not_safe; out.notes.push(`${r.not_safe} daily offer(s) for ${day} were NOT switched on: the safety check found a problem that appeared after they were proposed (for example the product's price now includes delivery, or 12 are already on). They stay off; reject them to clear the card.`); } });
   }
   for (const run of [...new Set(of("product").map((x) => x.ref.run!))]) {
     const items = of("product").filter((x) => x.ref.run === run).map((x) => x.ref.item!);
