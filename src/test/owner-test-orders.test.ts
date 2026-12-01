@@ -33,7 +33,7 @@ function world(o:{checkout?:boolean;owner?:string|null;gate?:string;ownerFails?:
  return {deps:{rpc,connector,hashKey:KEY,caller:"203.0.113.9|test",ownerOf} as SubmitDeps,connector,calls,tests,writes};
 }
 const form={name:"سارة أحمد",phone:"0512345678",city:"الرياض",address:"حي النخيل، شارع العليا، مبنى 12",notes:"اتصلي قبل التوصيل"};
-const body=(over:Record<string,unknown>={})=>({market:"sa",event_id:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",lines:[{kind:"item",listing_id:A,quantity:2}],form,destination:null,expected_total_minor:16000+2800,...over});
+const body=(over:Record<string,unknown>={})=>({market:"sa",event_id:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",lines:[{kind:"item",listing_id:A,quantity:2}],form,destination:"منطقة الرياض",expected_total_minor:16000+2800,...over});
 
 describe("owner test orders",()=>{
  it("the server refuses without a valid owner session: a visitor, a failed check and no check at all get 'checkout off'",async()=>{

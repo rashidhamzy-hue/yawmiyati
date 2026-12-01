@@ -14,7 +14,7 @@
 import type { Market } from "../brain/markets.ts";
 import { basketHash, marketMobile, nameProblem, otherMarketOf } from "../learn/order-quality.ts";
 import { phoneHash } from "../learn/woo-orders.ts";
-import { quoteOrder, type CatalogRow, type ConfirmedFees, type OfferBundle, type OrderLineIn, type OrderOffers, type Quote } from "./price-order.ts";
+import { quoteOrder, requiredRegions, type CatalogRow, type ConfirmedFees, type OfferBundle, type OrderLineIn, type OrderOffers, type Quote } from "./price-order.ts";
 import { connectorOrder, type Connector, type OrderSource } from "./woo-order.ts";
 
 const MARKET_CODES = ["sa", "ae", "om", "eg", "iq"] as const;
@@ -104,6 +104,9 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   if (!phone) { const other = otherMarketOf(String(form.phone ?? "").slice(0, 40), market); return out(422, { status: "fix_form", field: "phone", reason: other ? "wrong_country_phone" : "invalid_phone", other_market: other }); }
   if (city.length < 2) return out(422, { status: "fix_form", field: "city", reason: "required" });
   if (address.length < 8) return out(422, { status: "fix_form", field: "address", reason: "required" });
+  // The supplier's plugin needs the region from its own list (Saudi Arabia); Egypt's governorate also sets the fee.
+  const regions = requiredRegions(market);
+  if (regions && !regions.includes(destination ?? "")) return out(422, { status: "fix_form", field: "destination", reason: "required" });
   if (!d.hashKey) return out(503, { status: "try_again", reason: "not_configured" });
 
   // The switch itself: nothing is read, priced or kept while order submission is off for this market.

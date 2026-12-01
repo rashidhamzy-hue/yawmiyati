@@ -53,7 +53,7 @@ function world(opts:{checkout?:boolean;undelivered?:number;failTimes?:number;fee
  return {deps:{rpc,connector,hashKey:KEY,caller:"203.0.113.9|test"} as SubmitDeps,connector,orders,calls};
 }
 const form={name:"سارة أحمد",phone:"0512345678",city:"الرياض",address:"حي النخيل، شارع العليا، مبنى 12",notes:"اتصلي قبل التوصيل"};
-const body=(over:Record<string,unknown>={})=>({market:"sa",event_id:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",lines:[{kind:"item",listing_id:A,quantity:2},{kind:"item",listing_id:C,quantity:1}],form,destination:null,
+const body=(over:Record<string,unknown>={})=>({market:"sa",event_id:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",lines:[{kind:"item",listing_id:A,quantity:2},{kind:"item",listing_id:C,quantity:1}],form,destination:"منطقة الرياض",
  expected_total_minor:16000+4000+2800,attribution:{first:{source:"instagram",medium:"paid",campaign:"launch",click_ids:{fbclid:"abc"}},last:{source:"facebook",medium:"paid",campaign:"winter-kitchen",click_ids:{fbclid:"xyz"}}},...over});
 
 describe("COD order submission, end to end against the fixture connector (FIXTURE-ONLY)",()=>{
@@ -144,6 +144,18 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   const again=await submitOrder(body(),w.deps);
   expect(again.body).toMatchObject({status:"ok",order_number:"SA-1000001"});
   expect(w.connector.orders).toHaveLength(1);
+ });
+ it("asks for the Saudi region from the supplier's own list and hands it to the back office as the order's state",async()=>{
+  for(const destination of [null,"","الرياض","Riyadh"]){
+   const w=world();
+   expect((await submitOrder(body({destination}),w.deps)).body).toEqual({status:"fix_form",field:"destination",reason:"required"});
+   expect(w.connector.calls).toBe(0);
+  }
+  const w=world();
+  expect((await submitOrder(body(),w.deps)).body).toMatchObject({status:"ok"});
+  const sent=w.connector.orders[0]!;
+  expect(sent.order.shipping).toMatchObject({state:"منطقة الرياض",country:"SA"});
+  expect(sent.order.billing.state).toBe("منطقة الرياض");
  });
  it("asks for the governorate in Egypt before pricing delivery",async()=>{
   const r=await submitOrder(body({market:"eg",form:{...form,phone:"01012345678"},expected_total_minor:0}),world().deps);
