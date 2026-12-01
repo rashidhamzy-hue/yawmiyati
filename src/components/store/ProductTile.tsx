@@ -18,8 +18,8 @@ export function ProductTile({item,market,image,eager=false,showOffer=false,class
  const copy=shopCopy(market),picture=image===undefined?listingImage(item):image,href=productHref(market,item.slug);
  return <article className={"group relative min-w-0 "+className} data-product-tile="" data-slug={item.slug}>
   <a href={href} className="flex h-full flex-col rounded-2xl">
-   <div className="relative aspect-square overflow-hidden rounded-2xl bg-surface">
-    {picture?<img src={picture.url} {...(picture.srcSet?{srcSet:picture.srcSet,sizes:PRODUCT_TILE_SIZES}:{})} alt={picture.alt||item.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding="async" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>
+   <div className="relative aspect-square overflow-hidden rounded-2xl bg-card">
+    {picture?<img src={picture.url} {...(picture.srcSet?{srcSet:picture.srcSet,sizes:PRODUCT_TILE_SIZES}:{})} alt={picture.alt||item.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding="async" className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
     {(item.kind==="bundle"||(showOffer&&item.offer)||item.delivery_included||item.is_new)&&<span className="pointer-events-none absolute start-2 top-2 flex flex-col items-start gap-1">
      {item.kind==="bundle"&&<span className="ym-chip ym-chip-ink"><Layers className="h-3 w-3" aria-hidden="true"/>{copy.bundleChip}</span>}
