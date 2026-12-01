@@ -81,6 +81,9 @@ export function StoreHome({ market, name, origin, publicKey, token }: Props) {
     } catch { if (alive.current) setError("Could not load this store. Check the connection, or sign in again."); }
   }, [brain, offers, pages, market]);
   useEffect(() => { void load(); }, [load]);
+  // A Taager file imported in step 1 changes the sync line, the hidden products and Taager's rules: load again at once.
+  useEffect(() => { const again = () => void load(); window.addEventListener("yawmiyati:taager-sync-imported", again); window.addEventListener("yawmiyati:taager-pages-updated", again);
+    return () => { window.removeEventListener("yawmiyati:taager-sync-imported", again); window.removeEventListener("yawmiyati:taager-pages-updated", again); }; }, [load]);
   // Progress only: the server moves builds forward; this page looks again every 20 seconds while one is running.
   const running = home?.builds.some((b) => b.status === "running") ?? false;
   useEffect(() => { if (!running) return; const t = setInterval(() => void load(), 20_000); return () => clearInterval(t); }, [running, load]);
