@@ -12,7 +12,7 @@ import { decidePrice, freeDeliveryThreshold, marketReference, type PriceDecision
 import { quantityOffersDual, salePlan, taagerFacts, titleOverlap, type StockPoint } from "./taager-economics.ts";
 import { orderPictures, parsePictureVerdicts, picturePrompt } from "./bundles.ts";
 import { batchId, batchResults, callClaude, createBatch, estimateMax, extractJson, getBatch, messageParams, parseBatchId, readMessage, type BatchLine, type BatchRequest, type CallResult, type Metered } from "./anthropic.ts";
-import { contentPrompt, contentSourceText, evidenceRows, mappingPrompt, parseContent, parseMapping, parseResearch, researchPrompt } from "./prompts.ts";
+import { contentPrompt, contentSourceText, evidenceRows, mappingPrompt, parseContent, parseMapping, parseResearch, researchPrompt, type SetPiece } from "./prompts.ts";
 import type { Db } from "./db.ts";
 
 export type WooCreds = { origin: string; key: string; secret: string };
@@ -91,6 +91,12 @@ async function stageIngestTaager(d: Deps, run: Run, m: MarketFacts, deadline: nu
     if (page.length) {
       const now = Date.now();
       const rows = page.map((r) => normalizeTaager(run.store_code, m, r, now));
+      // A set's pieces arrive as SKUs only: add each piece's own Taager name so the writer knows what she receives.
+      const pieceSkus = [...new Set(rows.flatMap((r) => (Array.isArray(r.meta.taager_bundle_items) ? r.meta.taager_bundle_items as { sku?: string }[] : []).map((b) => b.sku).filter((x): x is string => !!x)))];
+      if (pieceSkus.length) {
+        const names = new Map((await d.db.select<{ sku: string; name: string }>("taager_catalog", `select=sku,name&market=eq.${run.store_code}&sku=in.(${pieceSkus.map((x) => encodeURIComponent(x)).join(",")})&limit=500`)).map((x) => [x.sku, x.name]));
+        for (const r of rows) if (Array.isArray(r.meta.taager_bundle_items)) r.meta.taager_bundle_items = (r.meta.taager_bundle_items as { sku: string }[]).map((b) => ({ ...b, name: names.get(b.sku) ?? null }));
+      }
       await d.db.upsert("supplier_offers", rows.map((r) => ({ ...r, last_run_id: run.id, last_seen_at: new Date().toISOString() })), "store_code,provider,product_id,variation_id");
       c.ingested += rows.length;
       c.after = page[page.length - 1].sku;
@@ -460,13 +466,13 @@ async function stageDecide(d: Deps, run: Run, m: MarketFacts, settings: Settings
 }
 
 /** The latest earlier page for the same product in this store that still passes today's rules against today's facts. */
-async function reusablePage(d: Deps, run: Run, a: Analysis, market: Market, sourceText: string): Promise<Record<string, unknown> | null> {
+async function reusablePage(d: Deps, run: Run, a: Analysis, market: Market, sourceText: string, setPieces: SetPiece[] = []): Promise<Record<string, unknown> | null> {
   try {
     const rows = await d.db.select<{ run_id: string; content: Record<string, unknown> | null; updated_at: string }>("brain_product_analysis",
       `select=run_id,content,updated_at&store_code=eq.${run.store_code}&product_id=eq.${a.product_id}&variation_id=eq.${a.variation_id}&stage=eq.selected&order=updated_at.desc&limit=5`);
     for (const r of rows) {
       if (r.run_id === run.id || !r.content || typeof r.content.title !== "string" || r.content.error) continue;
-      const again = parseContent(r.content, { market, sourceText });
+      const again = parseContent(r.content, { market, sourceText, setPieces });
       if (again.issues.includes("needs_fix")) continue;
       return { ...r.content, issues: again.issues, reused_from_run: r.run_id };
     }
@@ -475,6 +481,12 @@ async function reusablePage(d: Deps, run: Run, a: Analysis, market: Market, sour
 }
 
 /** Everything the page writer is given for one product, and the text its numbers and claims are checked against. */
+/** The pieces of a supplier set (Taager bundleItems), for the set rule of the page checker. Empty for a single product. */
+function setPiecesOf(o: OfferRow): SetPiece[] {
+  const items = o.meta["taager_bundle_items"];
+  return Array.isArray(items) ? items.flatMap((b) => (b && typeof b === "object" && typeof (b as SetPiece).sku === "string" && Number.isInteger((b as SetPiece).quantity)
+    ? [{ sku: (b as SetPiece).sku, quantity: (b as SetPiece).quantity, name: typeof (b as SetPiece).name === "string" ? (b as SetPiece).name : null }] : [])) : [];
+}
 function contentInputs(run: Run, settings: Settings, m: MarketFacts, a: Analysis, o: OfferRow) {
   const mapping = (run.summary.capability as { mapping?: FieldMapping } | undefined)?.mapping ?? settings.field_mapping;
   const k = offerKind(o, mapping);
@@ -485,7 +497,7 @@ function contentInputs(run: Run, settings: Settings, m: MarketFacts, a: Analysis
   const ctx = { category: a.category, piecesVerified: k.kind === "verified_multipack" ? k.pieces : null, priceText: price,
     deliveryText: `${minorToDecimal(m.shippingMinor, m.minorDigits)} ${m.currency} per order, paid on delivery`, returnsText: "the store's own returns line",
     research: research?.summary ?? "", facts, buyerQuestions: research?.buyer_questions ?? [] };
-  return { ctx, facts, sourceText: contentSourceText(o, ctx) };
+  return { ctx, facts, sourceText: contentSourceText(o, ctx), setPieces: setPiecesOf(o) };
 }
 /** Taager picture ids of an offer (at most 12), for the picture rule. */
 const pictureIds = (o: OfferRow) => o.images.map((i) => /^https:\/\/media\.taager\.com\/([0-9a-f-]{36}\.(?:jpe?g|png|webp))$/.exec(i.src)?.[1]).filter((x): x is string => !!x).slice(0, 12);
@@ -646,10 +658,10 @@ async function stageContentBatch(d: Deps, run: Run, m: MarketFacts, settings: Se
     for (const a of rows) {
       const o = offers.get(key(a));
       if (!o) { await patchRow(d, run, a, { content: { error: "offer_missing", issues: ["generation_failed"] } }); continue; }
-      const { ctx, sourceText } = contentInputs(run, settings, m, a, o);
+      const { ctx, sourceText, setPieces } = contentInputs(run, settings, m, a, o);
       if (round === 1) {
         // Idempotent builds: a page already written for this product and still valid against today's facts is reused, not paid for again.
-        const earlier = await reusablePage(d, run, a, m.code, sourceText);
+        const earlier = await reusablePage(d, run, a, m.code, sourceText, setPieces);
         if (earlier) { reused++; await patchRow(d, run, a, { content: { ...earlier, reused: true, cost_microusd: 0 }, category: (earlier.category as string | undefined) ?? a.category }); continue; }
         const requests: BatchRequest[] = [{ custom_id: batchId("c", a.product_id, a.variation_id),
           params: messageParams({ model: settings.content_model, maxTokens: 8000, cacheSystem: "1h", ...contentPrompt(o, m, ctx) }) }];
@@ -698,13 +710,13 @@ async function stageContentBatch(d: Deps, run: Run, m: MarketFacts, settings: Se
       let content: Record<string, unknown> = before ?? {}, cost = 0;
       try {
         if (!o) throw Error("offer_missing");
-        const { sourceText, facts } = contentInputs(run, settings, m, a, o);
+        const { sourceText, facts, setPieces } = contentInputs(run, settings, m, a, o);
         const line = got.get(`${round === 1 ? "c" : "f"}:${key(a)}`);
         if (!line || line.result.type !== "succeeded" || !line.result.message) throw Error("batch_" + (line?.result.type ?? "no_result"));
         const res = readMessage(settings.content_model, line.result.message, { batch: true });
         await recordCost(d.db, run, "content", key(a), res.metered);
         cost += res.metered.cost_microusd;
-        const page = parseContent(extractJson(res.text), { market: m.code, sourceText });
+        const page = parseContent(extractJson(res.text), { market: m.code, sourceText, setPieces });
         if (round === 1) {
           content = { ...page, model: settings.content_model, facts_used: facts.length, ...(page.issues.includes("needs_fix") ? { pending_rewrite: true } : {}) };
         } else {
@@ -755,16 +767,16 @@ async function stageContent(d: Deps, run: Run, m: MarketFacts, settings: Setting
       let content: Record<string, unknown>, cost = 0;
       try {
         if (!o) throw Error("offer_missing");
-        const { ctx, facts, sourceText } = contentInputs(run, settings, m, a, o);
+        const { ctx, facts, sourceText, setPieces } = contentInputs(run, settings, m, a, o);
         // Idempotent builds: a page already written for this product and still valid against today's facts is reused, not paid for again.
-        const earlier = await reusablePage(d, run, a, m.code, sourceText);
+        const earlier = await reusablePage(d, run, a, m.code, sourceText, setPieces);
         if (earlier) { content = { ...earlier, reused: true, cost_microusd: 0 }; reused++; }
         else {
         const write = async (fix?: string[], fixNotes?: string[]) => {
           const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.content_model, maxTokens: 8000, cacheSystem: "5m", fetchImpl: d.fetchImpl, ...contentPrompt(o, m, { ...ctx, fix, fixNotes }) });
           await recordCost(d.db, run, "content", key(a), res.metered);
           cost += res.metered.cost_microusd;
-          return parseContent(extractJson(res.text), { market: m.code, sourceText });
+          return parseContent(extractJson(res.text), { market: m.code, sourceText, setPieces });
         };
         let page = await write();
         // One rewrite when the draft breaks a rule (invented number, dialect or spelling, a source or warranty showing, layout), told the exact words to correct. A second failure stays flagged for the owner.
@@ -935,7 +947,7 @@ export async function contentTrial(d: Deps, model: string, count: number, capMic
   await pool(rows, 5, async (a) => {
     const o = offers.get(key(a));
     if (!o) return;
-    const { ctx, sourceText } = contentInputs(last, settings, m, a, o);
+    const { ctx, sourceText, setPieces } = contentInputs(last, settings, m, a, o);
     let cost = 0, calls = 0, out = 0;
     const write = async (fix?: string[], fixNotes?: string[]) => {
       if (total + estimateMax(model, 4200, 3500, 0) > capMicrousd) throw Error("trial_budget_reached");
@@ -943,7 +955,7 @@ export async function contentTrial(d: Deps, model: string, count: number, capMic
       await d.db.insert("brain_cost_ledger", { run_id: null, store_code: d.market, step: "other", item_ref: "trial:" + key(a), model, input_tokens: res.metered.input_tokens, output_tokens: res.metered.output_tokens,
         cache_read_tokens: res.metered.cache_read_tokens, cache_write_tokens: res.metered.cache_write_tokens, web_searches: 0, cost_microusd: res.metered.cost_microusd });
       cost += res.metered.cost_microusd; total += res.metered.cost_microusd; calls++; out += res.metered.output_tokens;
-      return parseContent(extractJson(res.text), { market: m.code, sourceText });
+      return parseContent(extractJson(res.text), { market: m.code, sourceText, setPieces });
     };
     try {
       let page = await write();
@@ -973,7 +985,8 @@ export async function recheckPages(d: Deps, runId: string): Promise<{ checked: n
     const o = offers.get(key(a)), c = a.content as (Record<string, unknown> & { issues?: string[] }) | null;
     if (!o || !c || typeof c.title !== "string" || c.error) continue;
     out.checked++;
-    const again = parseContent(c, { market: m.code, sourceText: contentInputs(run, settings, m, a, o).sourceText });
+    const inputs = contentInputs(run, settings, m, a, o);
+    const again = parseContent(c, { market: m.code, sourceText: inputs.sourceText, setPieces: inputs.setPieces });
     const was = (c.issues ?? []).includes("needs_fix"), is = again.issues.includes("needs_fix");
     if (is) out.still_flagged++;
     if (was && !is) out.cleared++;
