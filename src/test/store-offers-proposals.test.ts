@@ -22,14 +22,27 @@ describe("offer proposals never lose money",()=>{
  });
  it("keeps only quantity offers that are cheaper than singles and earn at least one single sale",()=>{
   const q=quantityProposals(shelf,sa);
-  expect(q.map(x=>[x.quantity,x.price_minor])).toEqual([[2,25900]]); // 3 for 200 loses money (cost 231): dropped
-  expect(q[0]!.profit_minor).toBeGreaterThanOrEqual(profitDelivered(14900,shelf[0]!,sa));
+  // Blender: 2 for 259 as the brain priced it; 3 for 200 loses money (cost 231) and sits under the minimum, so it moves to
+  // the usual 15% off (3 for 399). The supplier's ready-made set gets no quantity deal.
+  const blender=q.filter(x=>x.listing_id==="id-blender").map(x=>[x.quantity,x.price_minor]);
+  expect(blender).toEqual([[2,25900],[3,39900]]);
+  expect(q.some(x=>x.listing_id==="id-readyset")).toBe(false);
+  for(const x of q){const l=shelf.find(s=>s.listing_id===x.listing_id)!;
+   expect(x.price_minor).toBeLessThan(x.quantity*l.price_minor);
+   expect(x.price_minor).toBeGreaterThanOrEqual(x.quantity*l.floor_minor);
+   expect(x.profit_minor).toBeGreaterThanOrEqual(profitDelivered(l.price_minor,l,sa));
+   expect(x.quantity*l.price_minor-x.price_minor).toBeGreaterThanOrEqual(Math.ceil(x.quantity*l.price_minor*0.03)-100);}
   expect(q[0]!.profit_usd).toBeCloseTo(23.8,1);
  });
  it("never goes under Taager's minimum (owner rule): n pieces >= n x minimum, a set >= the pieces' minimums, a sale >= the regular minimum until proven",()=>{
-  // 2 blenders for 259 SAR would be under Taager's minimum of 2 x 140 = 280 SAR.
+  // 2 blenders for 259 SAR would be under Taager's minimum of 2 x 140 = 280 SAR: the deal moves up to the nearest nice
+  // price at or above the minimum (289, she still saves 3%), never under it. 3 for 419 would save under 3%: no deal.
   const tight=[L("blender","kitchen",14900,7700,14000,1,{title:"خلاط كهربائي",quantity_offers:[{quantity:2,price_minor:25900}]})];
-  expect(quantityProposals(tight,sa)).toEqual([]);
+  expect(quantityProposals(tight,sa).map(q=>[q.quantity,q.price_minor])).toEqual([[2,28900]]);
+  for(const q of quantityProposals(tight,sa))expect(q.price_minor).toBeGreaterThanOrEqual(q.quantity*14000);
+  // Not where buying several is not natural: a dear product, or a product that is already a set.
+  expect(quantityProposals([L("car","kids",94900,38000,41000,1,{title:"سيارة كهربائية",quantity_offers:[{quantity:2,price_minor:169900}]})],sa)).toEqual([]);
+  expect(quantityProposals([L("pair","wellness",25900,15500,19500,1,{title:"جهازان",is_bundle:true,quantity_offers:[{quantity:2,price_minor:44900}]})],sa)).toEqual([]);
   // A set may not cost less than its two pieces' minimums.
   const sets=bundleProposals([L("blender","kitchen",14900,7700,14000,1,{title:"خلاط كهربائي"}),L("rack","organize",9900,5000,9000,2,{title:"رف تنظيم"})],sa);
   expect(sets).toEqual([]);
@@ -67,7 +80,8 @@ describe("offer proposals never lose money",()=>{
  });
  it("proposeOffers returns the three kinds together and is deterministic",()=>{
   const a=proposeOffers({market:sa,listings:shelf}),b=proposeOffers({market:sa,listings:[...shelf].reverse()});
-  expect(a.quantity).toHaveLength(1);expect(a.bundles.length).toBeGreaterThan(0);expect(a.free_delivery).not.toBeNull();
+  expect(a.quantity.length).toBeGreaterThan(1);expect(a.bundles.length).toBeGreaterThan(0);expect(a.free_delivery).not.toBeNull();
+  expect(a.bundles.every(x=>!/ \+ /.test(x.title))).toBe(true); // themed sets only, never "A + B" pairs
   expect(b.bundles.map(x=>x.slug)).toEqual(a.bundles.map(x=>x.slug));
  });
 });
@@ -80,7 +94,7 @@ describe("owner offers client",()=>{
    return Response.json({saved:3});}) as unknown as typeof fetch;
   const client=offersClient("https://x.supabase.co","pk","jwt",request);
   const p=await client.propose("sa");
-  expect(p.quantity).toHaveLength(1);
+  expect(p.quantity.length).toBeGreaterThan(1);
   const saved=calls.find(c=>c.fn==="brain_offers_save")!;
   expect(saved.body["p_store"]).toBe("sa");
   expect(JSON.stringify(saved.body)).not.toMatch(/cost|profit|floor/);
