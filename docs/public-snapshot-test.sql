@@ -18,7 +18,7 @@ begin
   ('sa','SNAPA',900000401,0,'product','a',jsonb_build_object('financials',fin_a),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img))),fin_a),
   ('sa','SNAPB',900000402,0,'product','b',jsonb_build_object('financials',fin_b),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img))),fin_b);
  insert into public.brain_product_analysis(run_id,store_code,product_id,variation_id,title,offer_kind,stage,score,decision,content,owner_decision) values
-  (r,'sa',900000401,0,'a','single','selected',9,'{"state":"priced","price_minor":14900}',format(content,'خلاط','kitchen','snap-blender')::jsonb,'approved'),
+  (r,'sa',900000401,0,'a','single','selected',9,'{"state":"priced","price_minor":14900}',format(content,'خلاط','home','snap-blender')::jsonb,'approved'),
   (r,'sa',900000402,0,'b','single','selected',7,'{"state":"priced","price_minor":9900}',format(content,'رف مطبخ','organize','snap-rack')::jsonb,'approved');
  perform set_config('request.jwt.claim.sub',u::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'role','authenticated')::text,true);
@@ -29,7 +29,7 @@ begin
  select listing_id into lb from public.brain_listings where store_code='sa' and sku='SNAPB';
  select slug into sa from public.country_listings where id=la;
  select slug into sb from public.country_listings where id=lb;
- insert into public.store_offers(store_code,kind,listing_id,quantity,price_minor,status,decided_at) values ('sa','quantity',la,2,28500,'approved',now());
+ insert into public.store_offers(store_code,kind,listing_id,quantity,price_minor,status,decided_at) values ('sa','quantity',la,2,28300,'approved',now()); -- >= 2 x 140 and saves her 5% on 2 x 149
 
  -- 1. The owner's changes are waiting: visitors get the live computation, so the two products show at once.
  if public.public_snapshot_ok('sa') then raise exception 'prepared answer served while owner changes wait'; end if;

@@ -18,7 +18,7 @@ begin
   ('sa','AUTOA',900000401,0,'product','a',jsonb_build_object('financials',fin),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img1))),fin),
   ('sa','AUTOB',900000402,0,'product','b',jsonb_build_object('financials',fin),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img1))),fin);
  insert into public.brain_product_analysis(run_id,store_code,product_id,variation_id,title,offer_kind,stage,score,decision,content,owner_decision) values
-  (r,'sa',900000401,0,'a','single','selected',9,'{"state":"priced","price_minor":14900}',format(tpl,'خلاط','kitchen','auto-blender')::jsonb,'approved'),
+  (r,'sa',900000401,0,'a','single','selected',9,'{"state":"priced","price_minor":14900}',format(tpl,'خلاط','home','auto-blender')::jsonb,'approved'),
   (r,'sa',900000402,0,'b','single','selected',7,'{"state":"priced","price_minor":12900}',format(tpl,'رف','organize','auto-rack')::jsonb,'approved');
  perform set_config('request.jwt.claim.sub',u::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'role','authenticated')::text,true);
