@@ -9,7 +9,7 @@ declare
   v_old constant text := $q$jsonb_build_object('name', left(c.name, 160), 'quantity', (i->>'quantity')::int,$q$;
   v_new constant text := $q$jsonb_build_object('name', (select left(btrim(sp->>'name'), 160) from jsonb_array_elements(case when jsonb_typeof(a.content->'set_pieces') = 'array' then a.content->'set_pieces' else '[]'::jsonb end) sp
                 where sp->>'sku' = i->>'sku' and btrim(coalesce(sp->>'name', '')) <> '' and (sp->>'name') !~ '[A-Za-z]{4,}' limit 1),
-              'sku', i->>'sku', 'quantity', (i->>'quantity')::int,$q$;
+              'quantity', (i->>'quantity')::int,$q$;
 begin
   if (length(v_def) - length(replace(v_def, v_old, ''))) / length(v_old) <> 1 then
     raise exception 'set_name_anchor_not_found_exactly_once';

@@ -8,7 +8,7 @@ do $$
 declare u uuid; r uuid; res jsonb; pg jsonb; s text;
   v1 text := 'https://media.taager.com/aaaaaaaa-1111-2222-3333-444444444444.mp4';
   fin jsonb := '{"price":100,"originalPrice":70,"profit":30}';
-  content jsonb := '{"title":"طقم عناية","description":"وصف الطقم.","image_alt":["صورة"],"category":"beauty","seo":{"slug":"care set"},"issues":[]}';
+  content jsonb := '{"title":"طقم عناية","description":"وصف الطقم.","image_alt":["صورة"],"category":"beauty","seo":{"slug":"care set"},"issues":[],"set_pieces":[{"sku":"FIXPART01","name":"سيروم الشعر","quantity":2}]}';
 begin
  select user_id into u from public.dashboard_members where store_code='sa' limit 1;
  if u is null then raise exception 'No staging owner'; end if;

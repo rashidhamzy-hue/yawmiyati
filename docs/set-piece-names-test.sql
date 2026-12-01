@@ -27,7 +27,7 @@ begin
  if (res->>'published')::int <> 1 then raise exception 'publish %', res; end if;
  select extras->'bundle' into b from public.brain_listings where store_code='sa' and sku='SETPARENT';
  if jsonb_array_length(b) <> 3 then raise exception 'pieces %', b; end if;
- if b->0->>'name' <> 'جهاز ملاكمة بإضاءة LED' or b->0->>'sku' <> 'SETPIECE1' then raise exception 'arabic name %', b->0; end if;
+ if b->0->>'name' <> 'جهاز ملاكمة بإضاءة LED' or b::text like '%SETPIECE%' then raise exception 'arabic name, no piece SKU in public data %', b->0; end if;
  if b->1->>'name' is not null then raise exception 'english name published %', b->1; end if;
  if b->2->>'name' is not null or (b->2->>'quantity')::int <> 2 or b->2->>'image' is null then raise exception 'unnamed piece %', b->2; end if;
  if exists (select 1 from public.brain_listings where store_code='sa' and extras::text ~ 'Training Gloves|Magic Flying|Boxing Trainer') then raise exception 'english leaked'; end if;
