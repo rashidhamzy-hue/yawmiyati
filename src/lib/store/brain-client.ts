@@ -77,7 +77,7 @@ export const STORE_CHECK_RULES: Record<string, string> = {
   set_not_described: "a set whose pieces are not all named in Arabic on the page",
   margin_above_band: "profit above the margin band: the price may be too high to sell",
   margin_below_band: "profit under the margin band or the $2 floor",
-  no_quantity_deal: "Taager sells 2+ pieces cheaper, but no quantity deal is on",
+  no_quantity_deal: "she would buy several (beauty, fashion, home, organizing, up to $60) and Taager sells 2+ cheaper, but no quantity deal is on",
   no_category: "not in any store section",
   hidden_out_of_stock: "hidden: out of stock at Taager", hidden_missing_from_catalogue: "hidden: Taager no longer lists it (retire it)",
   hidden_stale_sync: "hidden: the Taager sync is too old", hidden_paused: "hidden: paused", hidden_price_mismatch: "hidden: price changed outside the brain",

@@ -33,7 +33,7 @@ begin
   ('sa','FIXD',900000304,0,'product','d',jsonb_build_object('financials',fin_d),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img1))),fin_d);
  insert into public.brain_product_analysis(run_id,store_code,product_id,variation_id,title,offer_kind,stage,score,decision,content,owner_decision) values
   (r,'sa',900000301,0,'a','single','selected',9,'{"state":"priced","price_minor":14900,"positioning":"dearer"}',
-     format(tpl,'خلاط','kitchen','blender')::jsonb || '{"pictures":{"order":["aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee.jpg"],"dropped":["11111111-2222-3333-4444-555555555555.jpg"]}}','approved'),
+     format(tpl,'خلاط','home','blender')::jsonb || '{"pictures":{"order":["aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee.jpg"],"dropped":["11111111-2222-3333-4444-555555555555.jpg"]}}','approved'),
   (r,'sa',900000302,0,'b','single','selected',7,'{"state":"priced","price_minor":9900}',format(tpl,'رف مطبخ','organize','rack')::jsonb,'approved'),
   (r,'sa',900000303,0,'c','verified_bundle','selected',5,'{"state":"priced","price_minor":12900}',format(tpl,'طقم جاهز','home','ready set')::jsonb,'approved'),
   (r,'sa',900000304,0,'d','single','selected',3,'{"state":"priced","price_minor":10900}',format(tpl,'منتج بهامش رفيع','home','thin one')::jsonb,'approved');
