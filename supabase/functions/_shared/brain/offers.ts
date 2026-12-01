@@ -88,16 +88,20 @@ export function comboProfit(items: { cost_minor: number; quantity: number }[], p
  */
 /**
  * Quantity deals only where buying several is natural (1 Dec 2026, first real Saudi proposals: "2 ride-on cars for 1,699
- * SAR", "4 tricycles"): one piece costs at most this much, and the product is not already a set of pieces.
+ * SAR", "4 tricycles", then "3 playpens", "2 baby rockers", "3 exercise pedals"): one piece costs at most this much, the
+ * product is not already a set of pieces, and it is in a section where she buys for herself AND for family or as gifts
+ * (hair oil, an abaya, a bag, a storage box, a Quran speaker). Children's gear, kitchen machines and fitness or massage
+ * devices are bought once.
  */
 export const QUANTITY_MAX_SINGLE_USD = 60;
-/** The smallest saving that is worth calling a deal. */
-export const QUANTITY_MIN_SAVING_BPS = 300;
+export const QUANTITY_SECTIONS: readonly string[] = ["beauty", "fashion", "home", "organize"];
+/** The smallest saving worth calling a deal: under 5% ("save 9 SAR on 298") reads as no deal at all. */
+export const QUANTITY_MIN_SAVING_BPS = 500;
 export function quantityProposals(listings: OfferListing[], m: MarketFacts, proven = false): QuantityProposal[] {
   const out: QuantityProposal[] = [];
   const maxSingle = usdToMinor(QUANTITY_MAX_SINGLE_USD, m);
   for (const l of listings) {
-    if (l.is_bundle || l.price_minor > maxSingle) continue;
+    if (l.is_bundle || l.price_minor > maxSingle || !QUANTITY_SECTIONS.includes(l.category ?? "")) continue;
     const single = profitDelivered(l.price_minor, l, m);
     const tiers = l.tiers ?? [];
     const fresh = l.tiers ? quantityOffersDual(l.price_minor, l, { tiers }, m, proven) : [];
@@ -106,7 +110,7 @@ export function quantityProposals(listings: OfferListing[], m: MarketFacts, prov
     for (const q of fresh) if (proven || !byQty.has(q.quantity)) byQty.set(q.quantity, q.price_minor);
     // Our price sits close to Taager's minimum on most small products, so the usual 10% / 15% off falls under the
     // minimum for 2 / 3 pieces and the deal was dropped. Then: the nearest shopper-friendly price at or above the
-    // minimum, as long as she still saves at least 3%.
+    // minimum, as long as she still saves at least QUANTITY_MIN_SAVING_BPS.
     for (const [quantity, off] of [[2, 0.10], [3, 0.15]] as const) {
       const qMin = offerMinimum({ floor_minor: l.floor_minor, quantity, tier_price_minor: tiers.find((t) => t.quantity === quantity)?.price_minor ?? null, proven });
       const current = byQty.get(quantity);
@@ -119,7 +123,7 @@ export function quantityProposals(listings: OfferListing[], m: MarketFacts, prov
       if (point !== undefined) byQty.set(quantity, point); else byQty.delete(quantity);
     }
     for (const [quantity, price] of [...byQty].sort((x, y) => x[0] - y[0])) {
-      if (!Number.isInteger(quantity) || quantity < 2 || quantity > 5 || price >= quantity * l.price_minor) continue;
+      if (!Number.isInteger(quantity) || quantity < 2 || quantity > 5 || price > Math.floor((quantity * l.price_minor * (10000 - QUANTITY_MIN_SAVING_BPS)) / 10000)) continue;
       const qMin = offerMinimum({ floor_minor: l.floor_minor, quantity, tier_price_minor: tiers.find((t) => t.quantity === quantity)?.price_minor ?? null, proven });
       if (qMin === null || price < qMin) continue; // never under Taager's minimum for that many pieces
       const full = comboProfit([{ ...l, quantity }], price, m);

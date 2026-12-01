@@ -222,6 +222,11 @@ describe("selection and safety",()=>{
   for(const title of ["سرير هزاز للنوم، ومهد وأرجوحة مريحة للرضع","مسند البطة المساعد للأمهات للاستحمام وتبديل الحفاض","سكوتر مودرن للاطفال"])
    expect(mapCategory({title,categories:[]})).toBe("kids");
   expect(mapCategory({title:"حقيبة سهلة الحمل للسفر",categories:[]})).not.toBe("kids");
+  // Live Saudi mistakes (1 Dec 2026): an accessory that comes WITH the product does not decide the section.
+  expect(mapCategory({title:"كرسي رحلات محمول قابل للطي مع حقيبة تتحول إلى مقعد",categories:[]})).toBe("home");
+  expect(mapCategory({title:"مجهر رقمي بشاشة 7 بوصة وتكبير 1200X",categories:[]})).toBe("kids");
+  expect(mapCategory({title:"ترامبولين لياقة 45 إنش بمقبض قابل للتعديل",categories:[]})).toBe("wellness");
+  expect(mapCategory({title:"حقيبة يد جلدية بقفل",categories:[]})).toBe("fashion");
   // Real Taager titles that older rules blocked by mistake (27 Nov 2026 Saudi sync).
   for(const title of ["منشفة تجفيف ميكرو فيبر","شعلة فحم كهربائية للمبخرة والعود بدون ولاعة ولا دخان","حقيبة خصر رياضية للجنسين","منشط تربة الحديقة 200 جرام",
     "مسدس حرارة","مسدس تعقيم محمول","مضرب صاعق للحشرات قابل للطي","جراب آيفون مضيء في الظلام","زجاجة مياه مع حقيبة منظم حبوب دواء"])
