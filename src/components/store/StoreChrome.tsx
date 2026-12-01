@@ -66,7 +66,7 @@ export function StoreHeader({market}:{market:MarketCode}){
  const identity=marketIdentity[market],copy=chromeCopy(market);
  return <><header data-store-header="" data-scrolled={scrolled?"":undefined} className={"sticky top-0 z-50 border-b bg-background transition-shadow duration-200 "+(scrolled?"border-transparent shadow-[0_6px_18px_-10px_rgba(60,30,40,.28)]":"border-border/70")}>
   <div className="mx-auto flex min-h-[60px] max-w-7xl items-center gap-2 px-4 max-[359px]:gap-1 max-[359px]:px-3 sm:min-h-[76px] sm:gap-5 sm:px-6 lg:px-8">
-   <a href={path} className="shrink-0 font-display text-[1.45rem] font-extrabold tracking-tight text-foreground min-[360px]:text-[1.6rem] min-[380px]:text-[1.8rem] sm:text-[2rem]" aria-label={copy.homeOf(identity.name)} data-wordmark="">{copy.brand}<span>.</span></a>
+   <a href={path} className="shrink-0 font-display text-[1.45rem] font-extrabold tracking-tight text-wordmark min-[360px]:text-[1.6rem] min-[380px]:text-[1.8rem] sm:text-[2rem]" aria-label={copy.homeOf(identity.name)} data-wordmark="">{copy.brand}<span>.</span></a>
    <nav aria-label={copy.mainNav} className="mr-5 hidden items-center gap-7 text-sm font-bold lg:flex">{navLinks(copy).map(([title,hash])=><a href={path+(hash.startsWith("/")?hash:hash)} key={hash} className="transition-colors hover:text-primary">{title}</a>)}</nav>
    <div className="mr-auto flex min-w-0 items-center gap-1.5 max-[359px]:gap-1 sm:gap-2">
     <details ref={countrySelector} className="group relative">

@@ -13,7 +13,10 @@ A component never writes a colour value.
 |---|---|---|---|
 | `--background` | ivory `oklch(0.982 0.005 80)` | the page, the header, the tab bar, the order bars | |
 | `--card` | white `oklch(0.997 0.002 80)` | cards, sheets, fields | |
-| `--foreground` | warm near-black `oklch(0.205 0.006 60)` | body text, headings, **the wordmark** | a button or a filled badge |
+| `--foreground` | plum ink `oklch(0.34 0.06 355)` (1 Dec: near-black was too heavy) | body text, product titles | a button or a filled badge |
+| `--heading` | deep berry `oklch(0.41 0.135 5)` | `ym-h1/h2/h3` headings | body text |
+| `--wordmark` | black `oklch(0.16 0.004 60)` | **the wordmark only** (`text-wordmark`) | anything else |
+| prices | `ym-price` uses `--primary` (berry rose); an offer price uses `--sale` | | |
 | `--primary` | **berry rose** `oklch(0.5 0.15 5)` | every main button (أضيفي إلى السلة, اطلبي الآن, إرسال الطلب), links, the active tab, focus rings, the selected chip, the announcement bar | |
 | `--primary-hover` | `oklch(0.44 0.15 5)` | a main button under the pointer | |
 | `--primary-foreground` | `oklch(0.99 0.004 10)` | text on berry | |
@@ -23,7 +26,7 @@ A component never writes a colour value.
 | `--gold-soft` | `oklch(0.955 0.04 85)` | the daily-offers band, the free-delivery progress box, the "add a second piece" nudge | |
 | `--sale` | dark saffron `oklch(0.45 0.1 60)` | offer text on a light background: an offer price, "وفّري", "سعر اليوم" (gold itself is too light for text) | |
 | `--muted`, `--surface`, `--secondary` | warm greys | skeletons, picture placeholders, quiet boxes | |
-| `--muted-foreground` | `oklch(0.44 0.01 60)` | secondary text | |
+| `--muted-foreground` | mauve grey `oklch(0.46 0.035 355)` | secondary text | |
 | `--success` | deep green `oklch(0.43 0.085 155)` | "added to cart", free delivery reached | |
 | `--destructive` | `oklch(0.5 0.19 27)` | errors | |
 | `--ring` | = `--primary` | focus ring | |
