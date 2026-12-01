@@ -29,6 +29,8 @@
   --radius-3xl: calc(var(--radius) + 12px);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-heading: var(--heading);
+  --color-wordmark: var(--wordmark);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -74,12 +76,17 @@
   /* Yawmiyati palette (session 7, 30 Nov 2026): warm and feminine, the same in all five markets.
      Ivory page and white cards; BERRY ROSE for every main button, link, active tab, focus ring and selected chip;
      BLUSH for soft bands and highlights; GOLD only for offers (daily offers, sale badges, countdown, free delivery);
-     warm near-black for text and for the wordmark. Black is never a button or a filled badge.
+     PLUM INK for text (1 Dec: the owner found the near-black too heavy), DEEP BERRY for headings, BERRY ROSE for prices;
+     black only for the wordmark (the brand's own logo colour). Black is never a button or a filled badge.
      Every text/background pair used is checked for WCAG AA by scripts/contrast.cjs (CI and design-qa.cjs).
      docs/DESIGN-SYSTEM.md lists what each token is for. Set colours here, never in a component. */
   --radius: 0.875rem;
   --background: oklch(0.982 0.005 80);
-  --foreground: oklch(0.205 0.006 60);
+  --foreground: oklch(0.34 0.06 355);
+  /* Section and page headings: a deeper berry, so the page has colour without losing weight. */
+  --heading: oklch(0.41 0.135 5);
+  /* The wordmark only: the brand logo is black (Kite Creative identity). */
+  --wordmark: oklch(0.16 0.004 60);
   --card: oklch(0.997 0.002 80);
   --card-foreground: var(--foreground);
   --popover: var(--card);
@@ -91,9 +98,9 @@
   --blush-foreground: var(--foreground);
   --primary-soft: var(--blush);
   --secondary: oklch(0.955 0.007 75);
-  --secondary-foreground: oklch(0.27 0.008 60);
+  --secondary-foreground: oklch(0.31 0.04 355);
   --muted: oklch(0.958 0.006 75);
-  --muted-foreground: oklch(0.44 0.01 60);
+  --muted-foreground: oklch(0.46 0.035 355);
   --accent: oklch(0.93 0.035 10);
   --accent-foreground: oklch(0.36 0.11 5);
   --gold: oklch(0.78 0.12 75);
@@ -181,11 +188,12 @@
 /* Offers only: sale and "عرض" badges, the daily-offers countdown, free-delivery labels. */
 @utility ym-chip-gold { background: var(--gold); color: var(--gold-foreground); }
 @utility ym-eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: 0; color: var(--muted-foreground); }
-@utility ym-h1 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem); line-height: 1.3; }
-@utility ym-h2 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.375rem, 1.1rem + 1.3vw, 2rem); line-height: 1.35; }
-@utility ym-h3 { font-family: var(--font-display); font-weight: 700; font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem); line-height: 1.45; }
+@utility ym-h1 { font-family: var(--font-display); font-weight: 700; color: var(--heading); font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem); line-height: 1.3; }
+@utility ym-h2 { font-family: var(--font-display); font-weight: 700; color: var(--heading); font-size: clamp(1.375rem, 1.1rem + 1.3vw, 2rem); line-height: 1.35; }
+@utility ym-h3 { font-family: var(--font-display); font-weight: 700; color: var(--heading); font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem); line-height: 1.45; }
 @utility ym-body { font-size: .9375rem; line-height: 1.9; color: var(--muted-foreground); }
-@utility ym-price { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--foreground); }
+/* Prices in berry rose (1 Dec): the store's colour where the eye lands; an offer price keeps the saffron of --sale. */
+@utility ym-price { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--primary); }
 @utility ym-section { margin-inline: auto; max-width: 80rem; padding-inline: 1rem; padding-block: calc(var(--section-gap) / 2);
   @media (min-width: 640px) { padding-inline: 1.5rem; }
   @media (min-width: 1024px) { padding-inline: 2rem; }

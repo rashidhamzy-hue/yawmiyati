@@ -35,6 +35,8 @@ const PAIRS=[
  ["success","background",4.5,"a confirmation on the page"],["success","gold-soft",4.5,"free delivery reached, in the free-delivery box"],["muted-foreground","gold-soft",4.5,"the note under the free-delivery bar"],["success","card",4.5,"a confirmation on a card"],
  ["destructive","background",4.5,"an error on the page"],["destructive","card",4.5,"an error on a card"],["destructive-foreground","destructive",4.5,"text on an error fill"],
  ["photo-foreground","photo-scrim",4.5,"text over a photograph's scrim"],
+ ["heading","background",4.5,"section and page headings"],["heading","card",4.5,"headings on a card"],["heading","blush",4.5,"headings on a blush band"],["heading","muted",4.5,"headings on a muted box"],
+ ["wordmark","background",7,"the wordmark"],["primary","gold-soft",4.5,"a price on a soft gold box"],
  ["ring","background",3,"the focus ring on the page"],["ring","card",3,"the focus ring on a card"],["ring","blush",3,"the focus ring on blush"],
 ];
 function check(file=path.join(__dirname,"..","src","styles.css")){
