@@ -66,6 +66,25 @@ export const PUBLISH_REASONS: Record<string, string> = {
   no_pictures: "no usable pictures", out_of_stock: "out of stock at Taager", stale_sync: "Taager sync is too old", unpublished: "taken off the store by you", price_mismatch: "price changed outside the brain",
 };
 
+export type StoreCheck = {
+  store: string; checked_at: string; products_on_store: number; visible: number; counts: Record<string, number>;
+  sections: { category: string; visible: number; thin: boolean }[];
+  products: { listing_id: string; slug: string; title: string; sku: string; problems: string[]; price_usd: number | null; profit_usd: number | null; margin_pct: number | null }[];
+};
+/** The store check's rules in plain words (owner page and morning brief). */
+export const STORE_CHECK_RULES: Record<string, string> = {
+  weak_main_picture: "no photo shows the whole product sharply: needs a better first picture",
+  set_not_described: "a set whose pieces are not all named in Arabic on the page",
+  margin_above_band: "profit above the margin band: the price may be too high to sell",
+  margin_below_band: "profit under the margin band or the $2 floor",
+  no_quantity_deal: "Taager sells 2+ pieces cheaper, but no quantity deal is on",
+  no_category: "not in any store section",
+  hidden_out_of_stock: "hidden: out of stock at Taager", hidden_missing_from_catalogue: "hidden: Taager no longer lists it (retire it)",
+  hidden_stale_sync: "hidden: the Taager sync is too old", hidden_paused: "hidden: paused", hidden_price_mismatch: "hidden: price changed outside the brain",
+  hidden_no_supplier_cost: "hidden: Taager shows no cost", hidden_below_supplier_cost: "hidden: price at or under Taager's cost", hidden_margin_below_floor: "hidden: earns under the $2 floor",
+};
+export const SECTION_NAMES: Record<string, string> = { kids: "Mother & kids", home: "Home", kitchen: "Kitchen & coffee", beauty: "Beauty", fashion: "Fashion & accessories", wellness: "Comfort & relaxation", organize: "Smart organising" };
+
 export type WooStatus = { connected: boolean; site_url: string; connected_at?: string; permissions?: string };
 /** WooCommerce's standard app-authorisation address (the same screen Taager uses). */
 export function wooAuthorizeUrl(site: string, token: string, returnUrl: string, callbackUrl: string) {
@@ -133,6 +152,8 @@ export function brainClient(origin: string, publicKey: string, token: string, re
     customerUnblock: (m: MarketCode, key: string, note: string | null = null) => { assertMarket(m); if (!/^[0-9a-f]{64}$/.test(key)) throw Error("Invalid customer"); return rpc<boolean>("brain_customer_unblock", { p_store: m, p_phone_hash: key, p_note: note }); },
     orderQueueDecide: (m: MarketCode, id: string, decision: "released" | "cancelled") => { assertMarket(m); return rpc<{ order_ref: string; status: string }>("brain_order_queue_decide", { p_store: m, p_id: id, p_decision: decision }); },
     brief: (m: MarketCode, day: string | null = null) => { assertMarket(m); return rpc<DailyBrief>("brain_brief", { p_store: m, p_day: day }); },
+    /** The store check: every product on the store against the rules (pictures, sets, margin band, quantity deals, sections). */
+    storeCheck: (m: MarketCode) => { assertMarket(m); return rpc<StoreCheck>("store_check", { p_store: m }); },
     dailyDecide: (m: MarketCode, ids: string[] | null, decision: "approved" | "rejected") => { assertMarket(m); return rpc<{ decided: number; retired: number; add_product_ids: number[] }>("brain_daily_decide", { p_store: m, p_ids: ids, p_decision: decision }); },
     setPaused: (m: MarketCode, listing: string, paused: boolean, reason: string | null = null) => { assertMarket(m); return rpc<boolean>("brain_set_paused", { p_store: m, p_listing: listing, p_paused: paused, p_reason: reason }); },
     setDailyLoop: (m: MarketCode, enabled: boolean) => { assertMarket(m); return rpc<boolean>("brain_set_daily_loop", { p_store: m, p_enabled: enabled }); },

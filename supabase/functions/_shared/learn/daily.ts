@@ -204,6 +204,17 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     steps.standing_offers = `${rows.length} worked out, ${Number(saved?.saved) || 0} new or changed`;
   }, undefined);
 
+  // 7d. The store check (the rules, over every product on the store): its summary goes into the brief's notes.
+  await attempt("store_check", async () => {
+    const c = await d.db.rpc<{ products?: unknown[]; products_on_store?: number; counts?: Record<string, number>; sections?: { category: string; visible: number; thin: boolean }[] }>("store_check_core", { p_store: d.market });
+    const flagged = Array.isArray(c?.products) ? c.products.length : 0;
+    const parts = Object.entries(c?.counts ?? {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${k.replace(/_/g, " ")}`);
+    const thin = (c?.sections ?? []).filter((x) => x.thin).map((x) => `${x.category} ${x.visible}`);
+    notes.push(flagged ? `Store check: ${flagged} of ${c?.products_on_store ?? "?"} products need attention (${parts.join(", ")}).` : "Store check: every product passes.");
+    if (thin.length) notes.push(`Thin sections (under 12 products): ${thin.join(", ")}.`);
+    steps.store_check = `${flagged} flagged`;
+  }, undefined);
+
   // 8. The brief.
   const spent = await attempt("spend", async () => Number(await d.db.rpc<number>("brain_spent_today", { p_store: d.market })) || 0, 0);
   const offersWaiting = await attempt("offers_waiting", async () => (await d.db.select<{ id: string }>("store_offers", `select=id&store_code=eq.${d.market}&status=eq.proposed&limit=500`)).length, 0);
