@@ -18,7 +18,7 @@
 import { vaultWoo } from "../_shared/woo-credentials.ts";
 import { createDb } from "../_shared/brain/db.ts";
 import { isMarket, type Market } from "../_shared/brain/markets.ts";
-import { runDaily } from "../_shared/learn/daily.ts";
+import { proposeStandingOffers, runDaily } from "../_shared/learn/daily.ts";
 import { contentTrial, step, waitingForBatches } from "../_shared/brain/runner.ts";
 import { knownModel } from "../_shared/brain/anthropic.ts";
 import { runSmoke } from "../_shared/brain/smoke.ts";
@@ -102,6 +102,13 @@ Deno.serve(async (req) => {
       const settings = (await db.select<{ research_model: string }>("brain_settings", `select=research_model&store_code=eq.${store}`))[0];
       const only = Array.isArray((body as { skus?: unknown }).skus) ? ((body as { skus: unknown[] }).skus.filter((x) => typeof x === "string") as string[]).slice(0, 200) : undefined;
       return json(await recheckLivePictures({ db, market: store, anthropicKey, model: settings?.research_model ?? "claude-haiku-5-5", limit: 120, only }), 200);
+    }
+    if (body.action === "offers") {
+      // Scheduler secret only: the daily loop's standing-offer step on its own (proposals for the owner, nothing approved).
+      if (!byCron) return json({ error: "unauthorized" }, 401);
+      const dry = (body as { dry?: unknown }).dry === true;
+      const r = await proposeStandingOffers(db, store, (await loadMarket(db, store)).m, Date.now(), !dry);
+      return json({ summary: r.summary, saved: r.saved, kinds: r.rows.reduce((k: Record<string, number>, x) => ({ ...k, [String(x.kind)]: (k[String(x.kind)] ?? 0) + 1 }), {}), ...(dry ? { rows: r.rows } : {}) }, 200);
     }
     if (body.action === "smoke") {
       const trigger = byCron ? (body.trigger === "deploy" ? "deploy" : "schedule") : "owner";
