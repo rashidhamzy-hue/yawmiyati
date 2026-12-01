@@ -12,17 +12,20 @@ export const STOREFRONT_SECTIONS = ["kids", "home", "kitchen", "beauty", "fashio
 export type StoreCategory = typeof STORE_CATEGORIES[number];
 
 const CATEGORY_WORDS: Record<StoreCategory, RegExp> = {
-  kids: /اطفال|للاطفال|طفل|اطفالك|رضع|للرضع|رضيع|مولود|حديثي الولاده|حفاض|حفاضات|رضاعه|ببرونه|زجاجه رضاعه|مهد|نونيه|للامهات|حوامل|baby|kids|infant|toddler|newborn|nursing|maternity/,
+  kids: /اطفال|للاطفال|طفل|اطفالك|رضع|للرضع|رضيع|مولود|حديثي الولاده|حفاض|حفاضات|رضاعه|ببرونه|زجاجه رضاعه|مهد|نونيه|للامهات|حوامل|مجهر|تعليمي|تعليميه|baby|kids|infant|toddler|newborn|nursing|maternity|microscope|educational/,
   kitchen: /مطبخ|طبخ|قهوه|قهوة|شاي|كوب|اكواب|فناجين|اواني|قدر|مقلاه|خلاط|محضر|طاحونه|kitchen|coffee|tea|cook|mug|cup|blender|pan|pot|knife|سكين/,
   organize: /تنظيم|منظم|تخزين|حافظه|علب|رف|ارفف|سله|سلال|شماعه|organi[sz]|storage|rack|shelf|basket|container|hanger/,
-  home: /منزل|بيت|ديكور|اناره|اضاءه|سجاد|ستائر|مفارش|وساده|مخده|حمام|غرفه|home|decor|lamp|light|rug|curtain|bedding|pillow|bath|candle|شموع/,
+  home: /منزل|بيت|ديكور|اناره|اضاءه|سجاد|ستائر|مفارش|وساده|مخده|حمام|غرفه|رحلات|رحله|تخييم|كشته|home|decor|lamp|light|rug|curtain|bedding|pillow|bath|candle|camping|outdoor|شموع/,
   beauty: /جمال|تجميل|مكياج|بشره|شعر|عطر|عطور|اظافر|سيروم|كريم|مشط|سشوار|مكواه شعر|beauty|makeup|skin|hair|perfume|nail|serum|cream/,
   fashion: /ازياء|ملابس|حقيبه|حقائب|شنطه|ساعه|ساعات|اكسسوار|مجوهرات|نظارات|احذيه|عبايه|fashion|bag|watch|jewel|accessor|sunglass|shoe|abaya|wallet|محفظه/,
-  wellness: /صحه|رياضه|استرخاء|مساج|تدليك|نوم|يوغا|لياقه|wellness|massage|fitness|yoga|sleep|relax|posture/,
+  wellness: /صحه|رياضه|استرخاء|مساج|تدليك|نوم|يوغا|لياقه|تمارين|ملاكمه|ترامبولين|wellness|massage|fitness|yoga|sleep|relax|posture|boxing|trampoline|workout/,
 };
 
+// A bag, case or box that only comes WITH the product says nothing about its section ("camping chair with a bag" was
+// filed under fashion, 1 Dec 2026). Removed before counting; a bag sold on its own still counts.
+const ACCESSORY_BAG = /(?:مع|و|ب)\s?(?:ال)?(?:حقيبه|شنطه|علبه|حافظه)(?: (?:حمل|تخزين|سفر|خاصه))?|(?:حقيبه|شنطه) (?:حمل|تخزين)|with (?:a |its )?(?:carry(?:ing)? )?(?:bag|case|pouch)/g;
 export function mapCategory(o: Pick<OfferRow, "title" | "categories">): StoreCategory | null {
-  const text = normalizeTitle([o.title, ...o.categories.map((c) => c.name + " " + c.slug)].join(" "));
+  const text = normalizeTitle([o.title, ...o.categories.map((c) => c.name + " " + c.slug)].join(" ")).replace(ACCESSORY_BAG, " ");
   let best: StoreCategory | null = null, hits = 0;
   for (const c of STORE_CATEGORIES) {
     const n = (text.match(new RegExp(CATEGORY_WORDS[c].source, "g")) ?? []).length;
