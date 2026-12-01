@@ -11,6 +11,7 @@ import { planningBaseBps } from "../brain/runner.ts";
 import { fetchWooOrders, normalizeWooOrder, type WooOrderCreds } from "./woo-orders.ts";
 import { fetchDailyOfferStats, fetchDayFunnel, type PosthogEnv } from "./posthog.ts";
 import { proposeDailyOffers, type DailyInputs } from "../brain/daily-offers.ts";
+import { proposeOffers, type OfferListing } from "../brain/offers.ts";
 import { EMPTY_COUNTS, productVerdict, type ProductCounts } from "./scorecard.ts";
 import { buildBrief, type Brief, type BriefInput, type BriefProduct, type DailyOffersBrief } from "./brief.ts";
 import { seasonalPlans } from "./seasonal.ts";
@@ -181,6 +182,26 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
       autopilot_approved: auto?.enabled === true ? Number(auto.approved) || 0 : null,
       note: proposals.length === 0 ? "No product can carry a real daily offer tomorrow at today's costs: the section stays hidden rather than padded." : proposals.length < 4 ? `Only ${proposals.length} real offers for tomorrow: the section shows just those.` : null,
       stats: Array.isArray(b.stats) ? b.stats.slice(0, 7) : [] };
+  }, undefined);
+
+  // 7c. Standing offers (quantity deals, our own sets, delivery included, the free-delivery rule, sales), worked out
+  //     from today's products and costs with the same rules the owner page used. Proposals only: each waits in the
+  //     owner's queue, a rejected one is not proposed again at the same price, and every read re-checks it.
+  await attempt("standing_offers", async () => {
+    const inp = await d.db.rpc<{ listings?: unknown; facts?: { taager_discounts_proven?: unknown } }>("brain_offer_inputs_core", { p_store: d.market });
+    const offerListings = (Array.isArray(inp?.listings) ? inp.listings : []).filter((l): l is OfferListing => !!l && typeof l === "object"
+      && typeof (l as OfferListing).listing_id === "string" && Number.isSafeInteger((l as OfferListing).price_minor) && Number.isSafeInteger((l as OfferListing).cost_minor));
+    const p = proposeOffers({ market: m, listings: offerListings, proven: inp?.facts?.taager_discounts_proven === true, now });
+    const rows = [
+      ...p.quantity.map((q) => ({ kind: "quantity", listing_id: q.listing_id, quantity: q.quantity, price_minor: q.price_minor })),
+      ...p.bundles.map((b) => ({ kind: "bundle", slug: b.slug, title: b.title, price_minor: b.price_minor, meta: { theme: b.theme, tagline: b.tagline }, items: b.items.map((i) => ({ listing_id: i.listing_id, quantity: i.quantity })) })),
+      ...p.sales.map((x) => ({ kind: "sale", listing_id: x.listing_id, price_minor: x.price_minor, ends_at: x.ends_at })),
+      ...p.delivery_included.map((x) => ({ kind: "delivery_included", listing_id: x.listing_id, price_minor: x.price_minor })),
+      ...(p.free_delivery ? [{ kind: "free_delivery", price_minor: p.free_delivery.threshold_minor, meta: { min_margin_bps: p.free_delivery.min_margin_bps } }] : []),
+    ];
+    if (!rows.length) { steps.standing_offers = "nothing safe to propose"; return; }
+    const saved = await d.db.rpc<{ saved?: number }>("brain_offers_save_core", { p_store: d.market, p_proposals: rows });
+    steps.standing_offers = `${rows.length} worked out, ${Number(saved?.saved) || 0} new or changed`;
   }, undefined);
 
   // 8. The brief.

@@ -40,6 +40,8 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
    if(fn==="daily_offer_stats_write"||fn==="brain_daily_offers_save")return {};
    if(fn==="brain_daily_offers_autopilot")return {enabled:true,approved:1};
    if(fn==="brain_daily_offers_brief")return {waiting:(calls.find(c=>c.fn==="brain_daily_offers_save")?.args.p_proposals.length)??0,approved_tomorrow:0,live_today:0,stats:[{day:"2026-11-27",offers:2,views:40,clicks:9,add_to_cart:3,orders:1,revenue_usd:25.07}]};
+   if(fn==="brain_offer_inputs_core")return (state as {offerInputs?:unknown}).offerInputs??{listings:[]};
+   if(fn==="brain_offers_save_core")return {saved:args.p_proposals.length};
    if(fn==="brain_daily_save"){saved.brief=args.p_brief;saved.proposals=args.p_proposals;return {proposals:args.p_proposals.length};}
    throw Error("unexpected rpc "+fn);},
  } as unknown as Db;
@@ -66,6 +68,20 @@ describe("the brain's daily loop",()=>{
   expect(saved.brief.daily_offers).toMatchObject({for_day:"2026-11-29",proposed:1,waiting:1,autopilot_approved:null});
   expect(saved.brief.daily_offers.note).toMatch(/Only 1 real offers/);
   expect(saved.brief.daily_offers.stats[0]).toMatchObject({views:40,orders:1});
+ });
+ it("files standing offers (sets, free delivery, quantity deals) as proposals every morning, through the service-role functions only",async()=>{
+  const A=listing("a","SKU-A");
+  const L=(slug:string,category:string,price:number,cost:number,floor:number,rank:number)=>({listing_id:"id-"+slug,slug,title:"منتج "+slug,category,price_minor:price,cost_minor:cost,floor_minor:floor,rank});
+  const offerInputs={facts:{taager_discounts_proven:false},listings:[L("blender","kitchen",14900,7700,10000,1),L("rack","organize",9900,5000,6500,2),L("lamp","home",8900,4500,5800,3),L("serum","beauty",6900,3000,4000,4),L("mask","wellness",5900,2500,3300,5)]};
+  const {db,calls}=fakeDb({listings:[A],windows:[win(A)],offerInputs} as never);
+  const r=await runDaily(deps(db));
+  const save=calls.find(c=>c.fn==="brain_offers_save_core");
+  expect(save).toBeTruthy();
+  expect(save!.args.p_store).toBe("sa");
+  expect(save!.args.p_proposals.length).toBeGreaterThan(0);
+  for(const p of save!.args.p_proposals)expect(["quantity","bundle","sale","delivery_included","free_delivery"]).toContain(p.kind);
+  expect(r.steps["standing_offers"]).toMatch(/worked out/);
+  expect(calls.some(c=>c.fn==="brain_offers_save"||c.fn==="brain_offer_decide")).toBe(false); // never the owner's functions, never an approval
  });
  it("reads orders, re-prices, pauses a refused product, proposes additions and retirements, and writes one brief",async()=>{
   const A=listing("a","SKU-A"),B=listing("b","SKU-B",{price_minor:5300}),C=listing("c","SKU-C"),D=listing("d","SKU-D"),E=listing("e","SKU-E",{hidden_reason:"missing_from_catalogue"});
