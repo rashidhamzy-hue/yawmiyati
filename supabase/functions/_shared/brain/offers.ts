@@ -86,15 +86,38 @@ export function comboProfit(items: { cost_minor: number; quantity: number }[], p
  * Sources: the offers the brain attached at decision time, plus offers worked out now from Taager's quantity prices.
  * Not proven: an offer must earn at least one single sale at the FULL cost of every piece.
  */
+/**
+ * Quantity deals only where buying several is natural (1 Dec 2026, first real Saudi proposals: "2 ride-on cars for 1,699
+ * SAR", "4 tricycles"): one piece costs at most this much, and the product is not already a set of pieces.
+ */
+export const QUANTITY_MAX_SINGLE_USD = 60;
+/** The smallest saving that is worth calling a deal. */
+export const QUANTITY_MIN_SAVING_BPS = 300;
 export function quantityProposals(listings: OfferListing[], m: MarketFacts, proven = false): QuantityProposal[] {
   const out: QuantityProposal[] = [];
+  const maxSingle = usdToMinor(QUANTITY_MAX_SINGLE_USD, m);
   for (const l of listings) {
+    if (l.is_bundle || l.price_minor > maxSingle) continue;
     const single = profitDelivered(l.price_minor, l, m);
     const tiers = l.tiers ?? [];
     const fresh = l.tiers ? quantityOffersDual(l.price_minor, l, { tiers }, m, proven) : [];
     const byQty = new Map<number, number>();
     for (const q of l.quantity_offers ?? []) byQty.set(q.quantity, q.price_minor);
     for (const q of fresh) if (proven || !byQty.has(q.quantity)) byQty.set(q.quantity, q.price_minor);
+    // Our price sits close to Taager's minimum on most small products, so the usual 10% / 15% off falls under the
+    // minimum for 2 / 3 pieces and the deal was dropped. Then: the nearest shopper-friendly price at or above the
+    // minimum, as long as she still saves at least 3%.
+    for (const [quantity, off] of [[2, 0.10], [3, 0.15]] as const) {
+      const qMin = offerMinimum({ floor_minor: l.floor_minor, quantity, tier_price_minor: tiers.find((t) => t.quantity === quantity)?.price_minor ?? null, proven });
+      const current = byQty.get(quantity);
+      if (qMin === null || (current !== undefined && current >= qMin)) continue;
+      const ceiling = Math.floor((quantity * l.price_minor * (10000 - QUANTITY_MIN_SAVING_BPS)) / 10000);
+      // The usual discount where the minimum allows it, otherwise as close to it as the minimum allows; nice prices only
+      // (…9 endings: the lower bound itself is not used unless it is one).
+      const lower = Math.max(qMin, Math.floor(quantity * l.price_minor * (1 - off)));
+      const point = pricePoints(lower - 1, ceiling, m).find((p) => p >= lower);
+      if (point !== undefined) byQty.set(quantity, point); else byQty.delete(quantity);
+    }
     for (const [quantity, price] of [...byQty].sort((x, y) => x[0] - y[0])) {
       if (!Number.isInteger(quantity) || quantity < 2 || quantity > 5 || price >= quantity * l.price_minor) continue;
       const qMin = offerMinimum({ floor_minor: l.floor_minor, quantity, tier_price_minor: tiers.find((t) => t.quantity === quantity)?.price_minor ?? null, proven });
@@ -241,11 +264,10 @@ export function proposeOffers(args: { market: MarketFacts; listings: OfferListin
   const proven = args.proven === true;
   const quantity = quantityProposals(listings, m, proven);
   const safe = listings.map((l) => ({ ...l, quantity_offers: quantity.filter((p) => p.listing_id === l.listing_id).map((p) => ({ quantity: p.quantity, price_minor: p.price_minor })) }));
-  // Themed routines first (they read better than a plain pair), then pairs from what is left.
-  const themed = themedBundles(safe, m, { proven, splitFeeMinor: worstDeliveryFee(m), limit: 6 });
-  const taken = new Set(themed.flatMap((t) => t.items.map((i) => i.listing_id)));
-  const pairs = bundleProposals(safe.filter((l) => !taken.has(l.listing_id)), m, Math.max(0, 8 - themed.length));
-  const bundles = [...themed.map((t) => withUsd(t, m)), ...pairs];
+  // Our own sets: themed routines only (a name and a reason to buy them together). The plain pair generator matched
+  // products by section and price alone ("ride-on car + tricycle", "hair straightener + handbag") and is not used.
+  const themed = themedBundles(safe, m, { proven, splitFeeMinor: worstDeliveryFee(m), limit: 8 });
+  const bundles = themed.map((t) => withUsd(t, m));
   const { plan, reason } = freeDeliveryPlan(safe, bundles, m);
   const { sales, notes } = saleProposals(listings, m, args.now ?? Date.now(), proven);
   return { quantity, bundles, free_delivery: plan, free_delivery_reason: reason, sales, sale_notes: notes, delivery_included: deliveryIncludedProposals(safe, m), taager_discounts_proven: proven };
