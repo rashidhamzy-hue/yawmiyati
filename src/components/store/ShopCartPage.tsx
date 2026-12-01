@@ -13,7 +13,7 @@ import type {CodErrors,CodForm} from "@/lib/store/cod-checkout";
 import {chromeCopy} from "@/lib/store/chrome-copy";
 import {marketExperience} from "@/lib/store/market-experience";
 import {COMMERCE_EVENTS} from "@/lib/analytics/commerce-tracking";
-import {deliveryFee,egyptDestinations} from "@/lib/store/delivery-fees";
+import {deliveryFee,orderRegions} from "@/lib/store/delivery-fees";
 import {freeDeliveryState} from "@/lib/store/free-delivery";
 import {FreeDeliveryBar} from "./FreeDeliveryBar";
 import {cartAddOns} from "@/lib/store/recommendations";
@@ -59,7 +59,7 @@ export function useLineOffers(market:MarketCode,lines:readonly CartLine[]){
  },[market,wanted]);
  return map;
 }
-const DEST_KEY="yawmiyati.destination.eg";
+const destKey=(market:MarketCode)=>"yawmiyati.destination."+market;
 
 export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"checkout"}){
  const copy=shopCopy(market),service=customerServiceCopy[market],path="/"+market;
@@ -81,8 +81,9 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const canOrder=checkoutOn===true||ownerTest,orderingOff=checkoutOn===false&&!ownerTest;
  // Nobody reaches a dead button: with ordering off the order page sends her back to the cart, which says so calmly.
  useEffect(()=>{if(type==="checkout"&&orderingOff)window.location.replace(path+"/cart");},[type,orderingOff,path]);
- useEffect(()=>{if(market==="eg")try{setDestination(window.sessionStorage.getItem(DEST_KEY)??"");}catch{/* no session storage */}},[market]);
- const chooseDestination=(v:string)=>{setDestination(v);try{window.sessionStorage.setItem(DEST_KEY,v);}catch{/* ignore */}};
+ const regions=orderRegions(market);
+ useEffect(()=>{if(orderRegions(market).length)try{setDestination(window.sessionStorage.getItem(destKey(market))??"");}catch{/* no session storage */}},[market]);
+ const chooseDestination=(v:string)=>{setDestination(v);try{window.sessionStorage.setItem(destKey(market),v);}catch{/* ignore */}};
  const rows=catalog.state==="ready"?catalog.rows:[];
  const priced=useMemo(()=>priceCart(cart.lines,rows,offers.bundles,lineOffers),[cart.lines,rows,offers.bundles,lineOffers]);
  // One floating thing at a time: while the order bar is shown it replaces the tab bar; with ordering off the tab bar stays.
@@ -101,12 +102,13 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const total=free?priced.subtotal:fee===null?null:priced.subtotal+BigInt(fee);
  const inCartRows=priced.lines.flatMap(p=>p.row?[p.row]:[]);
  const addOns=cartAddOns(inCartRows,rows,3);
- const canSubmit=canOrder&&formValid&&!!form&&!priced.blocked&&total!==null&&!sending;
+ const regionChosen=!regions.length||regions.includes(destination);
+ const canSubmit=canOrder&&formValid&&!!form&&!priced.blocked&&total!==null&&regionChosen&&!sending;
  const confirmOrder=async()=>{
   if(!canSubmit||!form||total===null)return;
   const eventId=attempt||crypto.randomUUID();
   setAttempt(eventId);setSending(true);setNotice(null);setServerErrors({});
-  const answer=await submitCodOrder({market,event_id:eventId,lines:cart.lines,form,destination:market==="eg"?destination||null:null,expected_total_minor:newTotal??Number(total),ownerToken:ownerTest?ownerAccessToken():null});
+  const answer=await submitCodOrder({market,event_id:eventId,lines:cart.lines,form,destination:regions.length?destination||null:null,expected_total_minor:newTotal??Number(total),ownerToken:ownerTest?ownerAccessToken():null});
   setSending(false);
   if(answer.status==="ok"){
    // The shared event id: order_submitted here, and its Meta twin "Purchase" (Pixel + server) carry the same one.
@@ -134,11 +136,14 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const title=(p:PricedLine)=>p.row?.title??p.bundle?.title??p.line.title;
  const picture=(p:PricedLine)=>p.row?.image??p.line.image??(p.bundle?rows.find(r=>r.listing_id===p.bundle!.items[0]!.listing_id)?.image:undefined)??null;
 
+ // The region from a fixed list: Egypt's governorate sets the delivery fee (so the cart asks too); the supplier needs the
+ // Saudi region. On the order page it sits with the address fields.
+ const regionField=<label className="block text-sm font-semibold">{copy.destination}
+   <select value={destination} onChange={e=>chooseDestination(e.target.value)} className="field mt-1.5 text-base" data-order-region="" aria-invalid={form!==null&&formValid&&!regionChosen}><option value="">{copy.chooseDestination}</option>{regions.map(d=><option key={d} value={d}>{d}</option>)}</select>
+  </label>;
  const summary=<div className="ym-card space-y-3 p-4 sm:p-5" data-cart-summary="">
   <FreeDeliveryBar market={market} state={fd} where="cart"/>
-  {market==="eg"&&<label className="block text-sm font-semibold">{copy.destination}
-   <select value={destination} onChange={e=>chooseDestination(e.target.value)} className="field mt-1.5 text-base"><option value="">{copy.chooseDestination}</option>{egyptDestinations.map(d=><option key={d} value={d}>{d}</option>)}</select>
-  </label>}
+  {type==="cart"&&market==="eg"&&regionField}
   <dl className="space-y-2 text-sm">
    <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.subtotal} · {copy.itemsCount(cartCount(cart))}</dt><dd className="ym-price">{formatPrice(priced.subtotal,market)}</dd></div>
    {priced.saving>0n&&<div className="flex justify-between gap-3 text-sale"><dt className="flex items-center gap-1.5"><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.youSave}</dt><dd className="font-semibold tabular-nums">{formatPrice(priced.saving,market)}</dd></div>}
@@ -199,6 +204,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   {ownerLine}
   <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
    <div className="ym-card p-4 sm:p-6"><CodCheckoutForm market={market} onValidityChange={setFormValid} onChange={f=>{setForm(f);setServerErrors({});}} serverErrors={serverErrors}/>
+    {regions.length>0&&<div className="mt-4">{regionField}</div>}
     <button type="button" disabled={!canSubmit} aria-disabled={!canSubmit} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="" data-checkout={checkoutOn?"on":ownerTest?"owner-test":"off"} data-form-valid={formValid} className="btn-primary mt-5 hidden w-full disabled:opacity-60 md:flex">{sending?copy.orderSending:copy.confirmOrder}</button>
     {notice&&<p role="alert" className="mt-3 rounded-xl bg-blush px-4 py-3 text-sm font-medium leading-7 text-foreground" data-order-notice="">{notice}</p>}
    </div>

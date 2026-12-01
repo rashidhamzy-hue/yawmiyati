@@ -147,7 +147,7 @@ describe("a stale price is never charged",()=>{
    throw Error("unexpected "+fn);
   };
   const staleTotal=9000+2800;
-  const r=await submitOrder({market:"sa",event_id:"99999999-9999-4999-8999-999999999999",expected_total_minor:staleTotal,lines:[{kind:"item",listing_id:A,quantity:1}],
+  const r=await submitOrder({market:"sa",event_id:"99999999-9999-4999-8999-999999999999",expected_total_minor:staleTotal,destination:"منطقة الرياض",lines:[{kind:"item",listing_id:A,quantity:1}],
    form:{name:"سارة أحمد",phone:"0512345678",city:"الرياض",address:"حي الندى، شارع 12، مبنى 4",notes:""}},{rpc,connector,hashKey:"k".repeat(40),caller:"t"});
   expect(r.http).toBe(409);
   expect(r.body).toMatchObject({status:"price_changed",quote:{subtotal_minor:9900,total_minor:9900+2800}});

@@ -28,6 +28,12 @@ export const EGYPT_BANDS: { fee_minor: number; destinations: string[] }[] = [
   { fee_minor: 10000, destinations: ["بورسعيد", "كفر الشيخ", "المحلة", "العاشر من رمضان", "طنطا", "بني سويف", "دمياط", "البحيرة", "الدقهلية", "الشرقية", "الغربية", "القليوبية", "الإسماعيلية", "المنوفية", "السويس"] },
   { fee_minor: 10500, destinations: ["المنيا", "وادي النطرون", "مطروح", "الأقصر", "الساحل الشمالي", "البحر الأحمر", "سوهاج", "أسيوط", "الفيوم", "العين السخنة", "أسوان", "قنا"] },
 ];
+/** Saudi regions exactly as the supplier's WooCommerce plugin lists them; the order's "state" must be one of them. */
+export const SAUDI_REGIONS: readonly string[] = ["منطقة الرياض","منطقة مكة المكرمة","المنطقة الشرقية","منطقة المدينة المنورة","منطقة القصيم","منطقة عسير","منطقة تبوك","منطقة حائل","منطقة الحدود الشمالية","منطقة جازان","منطقة نجران","منطقة الباحة","منطقة الجوف"];
+/** Markets whose order must name one of a fixed list of regions (Egypt's list is the fee bands above). */
+export function requiredRegions(market: Market): readonly string[] | null {
+  return market === "sa" ? SAUDI_REGIONS : market === "eg" ? EGYPT_BANDS.flatMap((b) => b.destinations) : null;
+}
 export type ConfirmedFees = { flat_minor: number | null; zones: { places: string[]; fee_minor: number }[] } | null;
 /**
  * Fee for this order, or null when Egypt has no destination yet. A fee the owner confirmed from the supplier's own
