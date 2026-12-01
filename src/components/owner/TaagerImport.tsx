@@ -127,6 +127,8 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false 
         if (alive.current) setProgress(null);
       }
       await load();
+      // The owner page's step-1 line ("Last sync …") and the store's counts read other answers: tell it to look again.
+      window.dispatchEvent(new CustomEvent("yawmiyati:taager-sync-imported"));
       return lines;
     },
     [client, load],
