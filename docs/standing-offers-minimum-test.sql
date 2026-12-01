@@ -7,7 +7,7 @@ declare u uuid; r uuid; res jsonb; pub jsonb; lst jsonb; la uuid; lb uuid; oq uu
   fin_a jsonb := '{"price":125,"originalPrice":77,"profit":48}';
   fin_b jsonb := '{"price":90,"originalPrice":50,"profit":40}';
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
-  tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"kitchen","seo":{"slug":"%s"},"issues":[]}';
+  tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"home","seo":{"slug":"%s"},"issues":[]}';
   problem_of text := 'select x->>''problem'' from jsonb_array_elements($1) x where x->>''id'' = $2::text';
   p text;
 begin
