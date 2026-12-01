@@ -10,6 +10,7 @@ import { offersClient, type OwnerDailyOffers, type OwnerOffer } from "@/lib/stor
 import { taagerPagesClient, type StoredRule } from "@/lib/store/taager-pages";
 import { approvableInBulk, buildQueue, decideCards, dollars, type QueueCard, type QueueClients } from "@/lib/store/owner-queue";
 import { TaagerImport } from "@/components/owner/TaagerImport";
+import { StoreCheck } from "@/components/owner/StoreCheck";
 import type { MarketCode } from "@/lib/store/markets";
 
 type Props = { market: MarketCode; name: string; origin: string; publicKey: string; token: string };
@@ -211,6 +212,8 @@ export function StoreHome({ market, name, origin, publicKey, token }: Props) {
         {never && <p className="basis-full text-sm text-muted-foreground">Import the Taager catalogue first (step 1).</p>}
       </div>}
     </Step>
+
+    <StoreCheck market={market} load={brain.storeCheck} />
 
     <Step n={3} title="Results" status={b ? "done" : "waiting"} note={b?.headline ?? "No daily report yet. It is written every morning once the store has visitors and orders."}>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-5">
