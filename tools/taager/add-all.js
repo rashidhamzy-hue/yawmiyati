@@ -23,8 +23,11 @@ dl.style.cssText='margin-top:8px;padding:6px 14px;border-radius:8px;border:0;bac
 let stopped=false;stop.onclick=()=>{stopped=true;stop.textContent='Stopping...';};
 dl.onclick=()=>{const data={source:'taager-card-facts',version:2,market:mk,exported_at:new Date().toISOString(),products:Object.values(facts)};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data)],{type:'application/json'}));a.download='taager-facts-'+mk+'-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();};
 box.append(txt,stop,dl);document.body.appendChild(box);
+const WB=el=>el&&([...el.querySelectorAll('[id^="add-to-store"]')].find(x=>/woo/i.test(x.id))||null);
+let napi=0;const wrapF=w=>{try{if(!w||w.__ymWrapped)return;w.__ymWrapped=1;const of=w.fetch;w.fetch=async function(i,o){const r=await of.apply(this,arguments);try{const m=((o&&o.method)||(i&&i.method)||'GET').toUpperCase();const u=typeof i==='string'?i:(i&&i.url)||'';if(m!=='GET'&&napi<12&&!/auth|login|token|wallet|payout|payment|analytics|sentry/i.test(u)){napi++;let b=o&&typeof o.body==='string'?o.body:'';b=b.replace(/"(phone|email|token|password)"\s*:\s*"[^"]*"/gi,'"$1":"[x]"').slice(0,600);facts['api:'+napi]={api:m+' '+u,status:r.status,body:b,at:new Date().toISOString()};}}catch(e){}return r;};}catch(e){}};wrapF(window);
+let ndiag=0;const diag=(pid,stage,doc,pop,b)=>{if(ndiag>=6)return;ndiag++;const h=x=>x?x.outerHTML.replace(/radix-[^"]+/g,'R').replace(/ d="([^"]{0,30})[^"]*"/g,' d="$1~"').slice(0,4000):'';facts['diag:'+pid]={diag:stage,product_id:pid,frame_url:doc&&doc.location?doc.location.href:'',store_buttons:doc?doc.querySelectorAll('button#store-actions-button').length:-1,add_ids:doc?[...doc.querySelectorAll('[id^="add-to-store"]')].map(x=>x.id+(x.disabled?'(disabled)':'')).slice(0,10):[],popover:h(pop),button:h(b),open_dialogs:doc?[...doc.querySelectorAll('[role=dialog][data-state=open],[data-radix-popper-content-wrapper]')].map(x=>h(x).slice(0,1500)).slice(0,2):[],at:new Date().toISOString()};};
 let added=0,already=0,skipped=0,failed=0,seen=0;const done=new Set();
-const show=s=>{dl.textContent='Download facts ('+Object.keys(facts).length+')';txt.innerHTML='<b>Yawmiyati add-all v4</b>'+(recordOnly?' (record only)':picks?' (pick list: '+found.size+' of '+picks.size+' found)':'')+'<br>Cards read: '+seen+'<br>Added: '+added+(recordOnly?'':' / '+max)+'<br>Already in store: '+already+'<br>Skipped (risky title): '+skipped+'<br>Not confirmed: '+failed+(s?'<br><i>'+s+'</i>':'');};
+const show=s=>{dl.textContent='Download facts ('+Object.keys(facts).length+')';txt.innerHTML='<b>Yawmiyati add-all v5</b>'+(recordOnly?' (record only)':picks?' (pick list: '+found.size+' of '+picks.size+' found)':'')+'<br>Cards read: '+seen+'<br>Added: '+added+(recordOnly?'':' / '+max)+'<br>Already in store: '+already+'<br>Skipped (risky title): '+skipped+'<br>Not confirmed: '+failed+(s?'<br><i>'+s+'</i>':'');};
 const closeP=async b=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await S(250);if(b.getAttribute('data-state')==='open'){b.click();await S(250);}};
 const keyOf=b=>{const c=b.closest('div.flex.size-full')||b.parentElement;const a=c&&c.querySelector('a[id^="product-"]');return [a?a.id.replace(/-(image|title)-link$/,'').replace(/^product-/,''):null,c];};
 const record=(k,c,state)=>{const tl=c.querySelector('a[id$="-title-link"]');const im=c.querySelector('img');const href=tl?tl.href:'';const m=href.match(/\/products\/(\d+)/);const prev=facts[k]||{};facts[k]={taager_key:k,product_id:m?m[1]:null,url:href,title:(c.querySelector('a[id$="-title-link"] p')||{}).textContent||'',image:im?im.src:'',card_text:(c.innerText||'').replace(/\s+\n/g,'\n').slice(0,1500),page:location.pathname,seen_at:new Date().toISOString(),store_state:state||prev.store_state||null};};
@@ -42,13 +45,13 @@ if(picks){const ln=card&&card.querySelector('a[id$="-title-link"]');const mm=ln&
 else if(BAD.test(title)){skipped++;record(k,card,'skipped_risky');show();continue;}
 b.scrollIntoView({block:'center'});await S(350);
 b.click();
-let p=null;for(let i=0;i<20&&!p;i++){await S(150);const id=b.getAttribute('aria-controls');const el=id&&document.getElementById(id);if(el&&el.querySelector('[id="add-to-store-stores.wooCommerce-btn"]'))p=el;}
-const ab=p&&p.querySelector('[id="add-to-store-stores.wooCommerce-btn"]');
-if(!ab){failed++;record(k,card,null);await closeP(b);show();continue;}
+let p=null;for(let i=0;i<30&&!p;i++){await S(150);const id=b.getAttribute('aria-controls');const el=id&&document.getElementById(id);if(WB(el))p=el;}
+const ab=WB(p);
+if(!ab){failed++;record(k,card,null);diag(k,'no_woo_button_on_card',document,document.getElementById(b.getAttribute('aria-controls')||''),b);await closeP(b);show();continue;}
 if(ab.disabled){already++;record(k,card,'in_store');await closeP(b);show();continue;}
 ab.click();
-let ok=false;for(let i=0;i<75&&!ok;i++){await S(200);const x=document.getElementById(b.getAttribute('aria-controls')||'');const y=x&&x.querySelector('[id="add-to-store-stores.wooCommerce-btn"]');ok=!!(y&&y.disabled);}
-if(ok)added++;else failed++;
+let ok=false;for(let i=0;i<75&&!ok;i++){await S(200);const x=document.getElementById(b.getAttribute('aria-controls')||'');const y=WB(x);ok=!!(y&&y.disabled);}
+if(ok)added++;else{failed++;diag(k,'card_not_confirmed',document,document.getElementById(b.getAttribute('aria-controls')||''),b);}
 record(k,card,ok?'in_store':null);
 await closeP(b);show(title.slice(0,40));
 await S(rnd(1200,2600));
@@ -63,15 +66,16 @@ fr=document.createElement('iframe');fr.setAttribute('aria-hidden','true');fr.sty
 fr.src='/'+mk+'/products/'+pid;show('opening product '+pid+' ('+(found.size+1)+' of '+picks.size+')');
 let d=null,b=null;for(let i=0;i<60&&!b;i++){await S(500);try{d=fr.contentDocument;b=d&&d.querySelector('button#store-actions-button');}catch(e){d=null;}}
 found.add(pid);
-if(!b){failed++;miss.push(pid);show();continue;}
+if(b)wrapF(fr.contentWindow);
+if(!b){failed++;miss.push(pid);diag(pid,'no_store_button_in_product_page',d,null,null);show();continue;}
 b.scrollIntoView({block:'center'});await S(400);b.click();
-let p=null;for(let i=0;i<30&&!p;i++){await S(200);const id=b.getAttribute('aria-controls');const el=id&&d.getElementById(id);if(el&&el.querySelector('[id="add-to-store-stores.wooCommerce-btn"]'))p=el;}
-const ab=p&&p.querySelector('[id="add-to-store-stores.wooCommerce-btn"]');
-if(!ab){failed++;miss.push(pid);show();continue;}
+let p=null;for(let i=0;i<30&&!p;i++){await S(200);const id=b.getAttribute('aria-controls');const el=id&&d.getElementById(id);if(WB(el))p=el;}
+const ab=WB(p);
+if(!ab){failed++;miss.push(pid);diag(pid,'no_woo_button_in_product_page',d,d.getElementById(b.getAttribute('aria-controls')||''),b);show();continue;}
 if(ab.disabled){already++;facts['id:'+pid]={product_id:pid,url:location.origin+'/'+mk+'/products/'+pid,store_state:'in_store',seen_at:new Date().toISOString(),page:'product'};show();continue;}
 ab.click();
-let ok=false;for(let i=0;i<75&&!ok;i++){await S(200);const x=d.getElementById(b.getAttribute('aria-controls')||'');const y=x&&x.querySelector('[id="add-to-store-stores.wooCommerce-btn"]');ok=!!(y&&y.disabled);}
-if(ok)added++;else{failed++;miss.push(pid);}
+let ok=false;for(let i=0;i<75&&!ok;i++){await S(200);const x=d.getElementById(b.getAttribute('aria-controls')||'');const y=WB(x);ok=!!(y&&y.disabled);}
+if(ok)added++;else{failed++;miss.push(pid);diag(pid,'product_page_not_confirmed',d,d.getElementById(b.getAttribute('aria-controls')||''),b);}
 facts['id:'+pid]={product_id:pid,url:location.origin+'/'+mk+'/products/'+pid,store_state:ok?'in_store':null,seen_at:new Date().toISOString(),page:'product'};
 show();await S(rnd(1200,2400));}
 if(fr)fr.remove();saveFacts();
