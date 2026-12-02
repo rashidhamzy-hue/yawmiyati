@@ -179,6 +179,7 @@ Layout (fixed, short, easy to scan on a phone):
 - title: what it is + its key benefit, ≤ 70 characters. No keyword lists, no promo words, no symbols.
 - benefit_line: ONE sentence, the main benefit for her, ≤ 110 characters.
 - bullets: 3 to 5, each ≤ 100 characters, one concrete benefit each.
+- specs: never a product code, SKU or the supplier's reference (a manufacturer's model number is fine).
 - specs: measurable or checkable facts only (size, material, colour, capacity, power, age range, model): only what the data states. Never an opinion or a use as a spec (no «الوزن: خفيف», «الاستخدام: يومي», «الفئة: نساء»). in_box: what she receives. Both may be empty.
 - how_to_use: 2 to 4 short steps, only if the data makes the use clear; otherwise []. If the product is for a baby or a child, or is used in water, with heat or with mains electricity, the LAST step is one plain common-sense safety line (for example «لا تتركي طفلكِ دون مراقبة أثناء الاستخدام»), with no invented detail.
 - description: 1 or 2 short paragraphs (≤ 300 characters each). Never a wall of text.
@@ -232,6 +233,8 @@ const SOURCE_LEAK = /حسب (?:وصف|بيانات|معلومات|مواصفات
 /** A warranty, guarantee or service agent: the store cannot honour a supplier's promise. */
 const WARRANTY = /بضمان|الضمان|ضمان (?:سنه|سنتين|سنتان|عام|عامين|شهر|لمده|المصنع|الوكيل|\d)|كفاله|وكيل (?:معتمد|الصيانه|الضمان)/;
 /** A spec value that is an opinion or a use, not a fact. */
+/** A Taager SKU: market code + digits (SA050302TY0099, AE0103…). Shared with the publish step's SQL filter. */
+export const SUPPLIER_SKU = /\b(?:SA|AE|OM|EG|IQ)0\d[0-9A-Z]{5,}\b/;
 const VAGUE_SPEC = /^(?:خفيف(?:ه)?|ثقيل(?:ه)?|يومي(?:ه)?(?: .*)?|عملي(?:ه)?|انيق(?:ه)?|ممتاز(?:ه)?|عالي(?:ه)?(?: الجوده)?|جيد(?:ه)?|مناسب(?:ه)? .*|نساء|نسائي(?:ه)?|للنساء|للجميع|متين(?:ه)?|مريح(?:ه)?)$/;
 /** A question the store's own policy lines already answer on the page. */
 const POLICY_QUESTION = /الدفع|التوصيل|الشحن|الاسترجاع|الارجاع|الاستبدال|السعر|بكم|كم سعر/;
@@ -268,6 +271,11 @@ export function parseContent(raw: unknown, strict?: { market: RuleMarket; source
   // Cleaned without a rewrite: opinion "specs" and questions the store's policy lines already answer are dropped.
   const specsBefore = out.specs.length, faqBefore = out.faq.length;
   out.specs = out.specs.filter((x) => !VAGUE_SPEC.test(norm(x.value).trim()));
+  // Never the supplier's own product code (2 Dec 2026: «رمز المنتج: SA050302TY0099» on two live pages). A
+  // manufacturer's model number stays; a Taager SKU (market code + digits) never reaches a page.
+  const skusBefore = out.specs.length;
+  out.specs = out.specs.filter((x) => !SUPPLIER_SKU.test(x.value) && !SUPPLIER_SKU.test(x.label));
+  if (out.specs.length < skusBefore) out.removed_claims.push("dropped the supplier's product code from the specs");
   out.faq = out.faq.filter((f) => !POLICY_QUESTION.test(norm(f.q)));
   if (out.specs.length < specsBefore) out.removed_claims.push("dropped " + (specsBefore - out.specs.length) + " spec line(s) that stated an opinion, not a fact");
   if (out.faq.length < faqBefore) out.removed_claims.push("dropped " + (faqBefore - out.faq.length) + " question(s) about payment, delivery, returns or price (the page shows the store's own lines)");

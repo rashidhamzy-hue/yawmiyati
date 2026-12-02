@@ -8,7 +8,7 @@ do $$
 declare u uuid; r uuid; res jsonb; pg jsonb; s text;
   v1 text := 'https://media.taager.com/aaaaaaaa-1111-2222-3333-444444444444.mp4';
   fin jsonb := '{"price":100,"originalPrice":70,"profit":30}';
-  content jsonb := '{"title":"طقم عناية","description":"وصف الطقم.","image_alt":["صورة"],"category":"beauty","seo":{"slug":"care set"},"issues":[],"set_pieces":[{"sku":"FIXPART01","name":"سيروم الشعر","quantity":2}]}';
+  content jsonb := '{"title":"طقم عناية","description":"وصف الطقم.","image_alt":["صورة"],"category":"beauty","seo":{"slug":"care set"},"issues":[],"set_pieces":[{"sku":"FIXPART01","name":"سيروم الشعر","quantity":2}],"specs":[{"label":"الحجم","value":"100 مل"},{"label":"رمز المنتج","value":"SA0401FIX0099"}]}';
 begin
  select user_id into u from public.dashboard_members where store_code='sa' limit 1;
  if u is null then raise exception 'No staging owner'; end if;
@@ -31,6 +31,8 @@ begin
  perform public.brain_set_release('sa',true);
  select slug into s from public.public_catalog('sa') limit 1;
  pg:=public.public_product_page('sa',s);
+ -- The supplier's product code never reaches a page (2 Dec 2026); the real spec stays.
+ if pg::text ~ 'SA0401FIX0099' or not pg::text ~ '100 مل' then raise exception 'specs on the page %', pg->'specs'; end if;
  if pg->'videos'<>'["aaaaaaaa-1111-2222-3333-444444444444.mp4","bbbbbbbb-1111-2222-3333-444444444444.mp4"]'::jsonb then raise exception 'videos %',pg->'videos'; end if;
  if (select extras->'quantity_offers' from public.brain_listings where store_code='sa' and sku='FIXBUNDLE1')<>'[{"quantity":2,"price_minor":22900}]'::jsonb
   then raise exception 'private proposals %',(select extras from public.brain_listings where store_code='sa' and sku='FIXBUNDLE1'); end if;
