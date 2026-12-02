@@ -24,6 +24,17 @@ describe("daily offers: the brain's proposals",()=>{
   expect(dailyRequired(24900,facts)).toBe(3735);
   expect(dailyRequired(2000,facts)).toBe(750);
  });
+ it("quantity deals only where she buys several, like the standing offers (live 2 Dec 2026: 2 motorbikes, 2 juicers, 2 choppers)",()=>{
+  // Room for a quantity deal on every product: low cost, minimum well under the price.
+  const shelf=[L("chopper","kitchen",15900,6000,9000),L("bike","kids",44900,20000,30000),L("massager","wellness",13900,5000,9000),
+   L("oil","beauty",13900,5000,9000),L("box","organize",12900,4000,8000),L("dear","home",29900,9000,15000)];
+  const out=proposeDailyOffers(inputs(shelf),sa);
+  for(const o of out.filter(o=>o.kind==="quantity")){
+   const l=shelf.find(x=>x.listing_id===o.listing_id)!;
+   expect(["beauty","fashion","home","organize"]).toContain(l.category);
+   expect(l.slug).not.toBe("dear"); // one piece over $60
+  }
+ });
  it("never proposes a loss, a thin offer, or a price above what the product costs anyway",()=>{
   const shelf=[L("blender","kitchen",14900,7700,14000),L("rack","organize",9900,5000,9000),L("thin","home",12900,11800,12000),L("serum","beauty",6900,3000,6000),L("basket","home",12900,10000,12000)];
   const out=proposeDailyOffers(inputs(shelf),sa);
