@@ -12,7 +12,7 @@ import { decidePrice, freeDeliveryThreshold, marketReference, type PriceDecision
 import { quantityOffersDual, salePlan, taagerFacts, titleOverlap, type StockPoint } from "./taager-economics.ts";
 import { orderPictures, parsePictureVerdicts, picturePrompt } from "./bundles.ts";
 import { batchId, batchResults, callClaude, createBatch, estimateMax, extractJson, getBatch, messageParams, parseBatchId, readMessage, type BatchLine, type BatchRequest, type CallResult, type Metered } from "./anthropic.ts";
-import { contentPrompt, contentSourceText, evidenceRows, mappingPrompt, parseContent, parseMapping, parseResearch, researchPrompt, type SetPiece } from "./prompts.ts";
+import { WRITER_RULES_VERSION, contentPrompt, contentSourceText, evidenceRows, mappingPrompt, parseContent, parseMapping, parseResearch, researchPrompt, type SetPiece } from "./prompts.ts";
 import type { Db } from "./db.ts";
 
 export type WooCreds = { origin: string; key: string; secret: string };
@@ -1044,11 +1044,13 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
       if (!run) { out.skipped.push({ sku: l.sku, reason: "build not found" }); continue; }
       runs.set(run.id, run);
       const a = (await d.db.select<Analysis>("brain_product_analysis", `select=*&run_id=eq.${run.id}&store_code=eq.${d.market}&product_id=eq.${l.taager_product_id}&variation_id=eq.${l.taager_variant_id}`))[0];
-      const before = a?.content as (Record<string, unknown> & { review_revisions?: number; revised_for_review?: string; revision_issues?: string[] }) | null;
+      const before = a?.content as (Record<string, unknown> & { review_revisions?: number; review_rules?: string; revised_for_review?: string; revision_issues?: string[] }) | null;
       if (!a || !before) { out.skipped.push({ sku: l.sku, reason: "no page in its build" }); continue; }
       // A rewrite the checker refused leaves the page unchanged, so no new review comes: it gets its second try here.
       if (before.revised_for_review === r.reviewed_at && !Array.isArray(before.revision_issues)) { out.skipped.push({ sku: l.sku, reason: "already rewritten for this review" }); continue; }
-      if ((before.review_revisions ?? 0) >= MAX_REVIEW_REVISIONS) { out.skipped.push({ sku: l.sku, reason: `rewritten ${MAX_REVIEW_REVISIONS} times; waits for the owner` }); continue; }
+      // The count restarts when the writer's rules change: a page the old rules could not fix gets new tries.
+      const used = before.review_rules === WRITER_RULES_VERSION ? (before.review_revisions ?? 0) : 0;
+      if (used >= MAX_REVIEW_REVISIONS) { out.skipped.push({ sku: l.sku, reason: `rewritten ${MAX_REVIEW_REVISIONS} times; waits for the owner` }); continue; }
       const o = (await loadOffersByKeys(d.db, d.market, [a], runSource(run))).get(key(a));
       if (!o) { out.skipped.push({ sku: l.sku, reason: "supplier data not found" }); continue; }
       const { ctx, sourceText, setPieces } = contentInputs(run, settings, m, a, o);
@@ -1068,7 +1070,7 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
         const again = await write(page.issues.filter((i) => i !== "needs_fix"), page.language_notes);
         if (!again.issues.includes("needs_fix") || again.issues.length < page.issues.length) page = again;
       }
-      const marks = { revised_for_review: r.reviewed_at, review_revisions: (before.review_revisions ?? 0) + 1 };
+      const marks = { revised_for_review: r.reviewed_at, review_revisions: used + 1, review_rules: WRITER_RULES_VERSION };
       if (page.issues.length) {
         // Not clean: the live page stays; the attempt is recorded so the same review is not paid for twice.
         await patchRow(d, run, a, { content: { ...before, ...marks, revision_issues: page.issues } });
