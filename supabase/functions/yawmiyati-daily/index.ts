@@ -18,7 +18,8 @@
 import { vaultWoo } from "../_shared/woo-credentials.ts";
 import { createDb } from "../_shared/brain/db.ts";
 import { isMarket, type Market } from "../_shared/brain/markets.ts";
-import { proposeStandingOffers, runDaily } from "../_shared/learn/daily.ts";
+import { planningBaseBps } from "../_shared/brain/runner.ts";
+import { proposeReprices, proposeStandingOffers, runDaily } from "../_shared/learn/daily.ts";
 import { contentTrial, step, waitingForBatches } from "../_shared/brain/runner.ts";
 import { knownModel } from "../_shared/brain/anthropic.ts";
 import { runSmoke } from "../_shared/brain/smoke.ts";
@@ -109,6 +110,16 @@ Deno.serve(async (req) => {
       const dry = (body as { dry?: unknown }).dry === true;
       const r = await proposeStandingOffers(db, store, (await loadMarket(db, store)).m, Date.now(), !dry);
       return json({ summary: r.summary, saved: r.saved, kinds: r.rows.reduce((k: Record<string, number>, x) => ({ ...k, [String(x.kind)]: (k[String(x.kind)] ?? 0) + 1 }), {}), ...(dry ? { rows: r.rows } : {}) }, 200);
+    }
+    if (body.action === "reprice") {
+      // Scheduler secret only: the daily loop's price step on its own (proposals for the owner; dry run saves nothing).
+      if (!byCron) return json({ error: "unauthorized" }, 401);
+      const dry = (body as { dry?: unknown }).dry === true;
+      const { m } = await loadMarket(db, store);
+      const settings = (await db.select<{ delivery_rate_bps: number | null }>("brain_settings", `select=delivery_rate_bps&store_code=eq.${store}`))[0] ?? { delivery_rate_bps: null };
+      const lastRun = (await db.select<{ summary: Record<string, unknown> }>("brain_runs", `select=summary&store_code=eq.${store}&order=created_at.desc&limit=1`))[0]?.summary ?? {};
+      const r = await proposeReprices(db, store, m, planningBaseBps(settings as never, lastRun, m), undefined, !dry);
+      return json({ changes: r.changes, pauses: r.pauses, saved: !dry, rows: r.rows }, 200);
     }
     if (body.action === "smoke") {
       const trigger = byCron ? (body.trigger === "deploy" ? "deploy" : "schedule") : "owner";

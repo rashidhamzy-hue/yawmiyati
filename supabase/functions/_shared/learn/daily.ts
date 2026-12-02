@@ -100,29 +100,10 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   }, undefined);
 
   // 5. Re-price from Taager's current cost and the dated shop prices. Proposals only; the floor itself is enforced by the database.
-  const repriceOut = { changes: 0, pauses: 0, examples: [] as { title: string; reason: string }[] };
-  await attempt("reprice", async () => {
-    const live = listings.filter((l) => l.hidden_reason === null || l.hidden_reason === "margin_below_floor" || l.hidden_reason === "below_supplier_cost");
-    if (!live.length) return;
-    const evidence = new Map<string, CompetitorEvidence[]>();
-    for (let i = 0; i < live.length; i += 80) {
-      const skus = live.slice(i, i + 80).map((l) => `"${l.sku.replace(/"/g, "")}"`).join(",");
-      const rows = await d.db.select<CompetitorEvidence & { sku: string }>("market_price_evidence", `select=sku,retailer,url,price_minor,delivery_minor,match,confidence,credible&store_code=eq.${d.market}&sku=in.(${skus})&limit=2000`);
-      for (const r of rows) evidence.set(r.sku, [...(evidence.get(r.sku) ?? []), { ...r, confidence: Number(r.confidence) }]);
-    }
-    const out: Record<string, unknown>[] = [];
-    for (const l of live) {
-      const r = reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null }, competitors: evidence.get(l.sku) ?? [], m, deliveryRateBps: planning,
-        current_price_minor: l.price_minor, current_delivery_included: l.pricing.delivery_included === true, exception_approved: !!l.pricing.band_exception });
-      // No shop evidence for this product: keep a price that still earns the floor rather than drift to Taager's default.
-      if (r.action === "change" && !(evidence.get(l.sku)?.length)) continue;
-      if (r.action === "keep") continue;
-      out.push({ listing_id: l.listing_id, action: r.action, new_price_minor: r.new_price_minor ?? null, reason: r.reason, pricing: r.decision.state === "priced" ? r.decision : {} });
-      if (r.action === "pause") repriceOut.pauses++; else repriceOut.changes++;
-      if (repriceOut.examples.length < 6) repriceOut.examples.push({ title: l.title, reason: r.reason });
-    }
-    for (let i = 0; i < out.length; i += 200) await d.db.rpc("brain_reprice_save", { p_store: d.market, p_rows: out.slice(i, i + 200) });
-  }, undefined);
+  const repriceOut = await attempt("reprice", async () => {
+    const r = await proposeReprices(d.db, d.market, m, planning, listings, true);
+    return { changes: r.changes, pauses: r.pauses, examples: r.examples };
+  }, { changes: 0, pauses: 0, examples: [] as { title: string; reason: string }[] });
 
   // 6. Products whose finished orders are mostly refused: hidden now (protects the delivery rate), shown in the brief.
   const pausedToday: { title: string; reason: string }[] = [];
@@ -259,4 +240,37 @@ export async function proposeStandingOffers(db: Db, market: Market, m: MarketFac
   if (!save) return { summary: `${rows.length} worked out (dry run, nothing saved)`, rows, saved: 0 };
   const saved = Number((await db.rpc<{ saved?: number }>("brain_offers_save_core", { p_store: market, p_proposals: rows }))?.saved) || 0;
   return { summary: `${rows.length} worked out, ${saved} new or changed`, rows, saved };
+}
+
+/**
+ * Price proposals for every live product from Taager's current cost and the saved shop prices (no AI, no search).
+ * Used by the daily loop and by the scheduler-only action "reprice" (dry run returns the rows without saving).
+ */
+export async function proposeReprices(db: DailyDeps["db"], market: string, m: MarketFacts, planning: number, listingsIn?: Listing[], save = true) {
+  const listings = listingsIn ?? ((await db.rpc<Listing[]>("brain_daily_listings", { p_store: market })) ?? []);
+  const out: Record<string, unknown>[] = [];
+  const res = { changes: 0, pauses: 0, examples: [] as { title: string; reason: string }[], rows: [] as Record<string, unknown>[] };
+  const live = listings.filter((l) => l.hidden_reason === null || l.hidden_reason === "margin_below_floor" || l.hidden_reason === "below_supplier_cost");
+  if (!live.length) return res;
+  const evidence = new Map<string, CompetitorEvidence[]>();
+  for (let i = 0; i < live.length; i += 80) {
+    const skus = live.slice(i, i + 80).map((l) => `"${l.sku.replace(/"/g, "")}"`).join(",");
+    const rows = await db.select<CompetitorEvidence & { sku: string }>("market_price_evidence", `select=sku,retailer,url,price_minor,delivery_minor,match,confidence,credible&store_code=eq.${market}&sku=in.(${skus})&limit=2000`);
+    for (const r of rows) evidence.set(r.sku, [...(evidence.get(r.sku) ?? []), { ...r, confidence: Number(r.confidence) }]);
+  }
+  for (const l of live) {
+    const r = reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null }, competitors: evidence.get(l.sku) ?? [], m, deliveryRateBps: planning,
+      current_price_minor: l.price_minor, current_delivery_included: l.pricing?.delivery_included === true, exception_approved: !!l.pricing?.band_exception });
+    // No shop evidence for this product: keep a price that still earns the floor rather than drift to Taager's default.
+    if (r.action === "change" && !(evidence.get(l.sku)?.length)) continue;
+    if (r.action === "keep") continue;
+    out.push({ listing_id: l.listing_id, action: r.action, new_price_minor: r.new_price_minor ?? null, reason: r.reason, pricing: r.decision.state === "priced" ? r.decision : {} });
+    res.rows.push({ sku: l.sku, title: l.title, action: r.action, old_price_minor: l.price_minor, new_price_minor: r.new_price_minor ?? null, reason: r.reason,
+      competitor: r.decision.state === "priced" ? { basis: r.decision.competitor_basis, cheapest_minor: r.decision.competitor_cheapest_minor, retailer: r.decision.competitor_cheapest_retailer } : null,
+      below_band_option_minor: r.decision.below_band_option?.price_minor ?? null });
+    if (r.action === "pause") res.pauses++; else res.changes++;
+    if (res.examples.length < 6) res.examples.push({ title: l.title, reason: r.reason });
+  }
+  if (save) for (let i = 0; i < out.length; i += 200) await db.rpc("brain_reprice_save", { p_store: market, p_rows: out.slice(i, i + 200) });
+  return res;
 }
