@@ -2,7 +2,7 @@
 -- Claude's approvals go through the same safety checks as the owner's buttons and are recorded as Claude's.
 begin;
 do $$
-declare u uuid; r uuid; res jsonb; la uuid; lb uuid; o_ok uuid; o_bad uuid; p_ok uuid; p_bad uuid; d_ok uuid; d_bad uuid; ok boolean;
+declare u uuid; r uuid; res jsonb; la uuid; lb uuid; o_ok uuid; o_bad uuid; p_ok uuid; p_bad uuid; p_min uuid; d_ok uuid; d_bad uuid; ok boolean;
   fin jsonb := '{"price":100,"originalPrice":60,"profit":40}';
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
   tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
@@ -48,6 +48,8 @@ begin
 
  res := public.brain_claude_decide('ae', 'reprice', array[p_ok, p_bad], 'approved');
  if (res->>'changed')::int <> 1 or (res->>'not_safe')::int <> 1 then raise exception 'reprice %', res; end if;
+ -- 61 is under Taager's minimum (100) while "Taager discounts proven" is off: never applied, and named as such.
+ if not res->'skipped' @> jsonb_build_array(jsonb_build_object('id', p_bad, 'problem', 'under_taager_minimum')) then raise exception 'minimum label %', res; end if;
  if (select price_minor from public.brain_listings where listing_id = la) <> 13900 then raise exception 'price not applied'; end if;
  if (select price_minor from public.brain_listings where listing_id = lb) <> 14900 then raise exception 'unsafe price applied'; end if;
  if (select decided_via from public.brain_reprice_proposals where id = p_ok) <> 'claude' then raise exception 'reprice not recorded as Claude''s'; end if;
