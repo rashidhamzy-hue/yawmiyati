@@ -176,7 +176,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   if (d.anthropicKey) await attempt("shopper_review", async () => {
     const model = (settings as { content_model?: string }).content_model ?? "claude-sonnet-5-5";
     const r = await reviewLivePages({ db: d.db, market: d.market, anthropicKey: d.anthropicKey!, model, fetchImpl: f, limit: 25, staleOnly: true, act: true });
-    steps.shopper_review = `${r.reviewed} reviewed: ${r.ok} fine, ${r.fix} to fix, ${r.hide} misleading${r.paused.length ? ` (paused: ${r.paused.join(", ")})` : ""}`;
+    steps.shopper_review = `${r.reviewed} reviewed: ${r.ok} fine, ${r.fix} to fix, ${r.hide} misleading${r.paused.length ? ` (paused: ${r.paused.join(", ")})` : ""}${r.unpaused?.length ? ` (back on the store after a rewrite: ${r.unpaused.join(", ")})` : ""}`;
     if (r.fix + r.hide > 0) notes.push(`Shopper review: ${r.fix + r.hide} page(s) need work: ` + r.findings.slice(0, 5).map((x) => `${x.sku} (${x.problems.map((p) => p.kind).join(", ")})`).join("; ") + ".");
   }, undefined);
 
