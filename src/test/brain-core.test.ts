@@ -163,6 +163,28 @@ describe("margin band (owner rule, 28 Nov 2026)",()=>{
   // Similar items are a weaker anchor: 10% allowance, and exact matches win when both exist.
   expect(marketReference([{...shops(10000)[0],match:"similar"}]).cheapest_minor).toBe(11000);
  });
+ it("prices against the exact product wherever it is sold, not a similar one (live Lamborghini, 2 Dec 2026)",()=>{
+  // Taager: cost 380, minimum 410. Research found the same green car at 519 and 554 SAR on shops it did not trust,
+  // and a different licensed car on Amazon at 1,784. The old rule priced 949 off Amazon.
+  const ev=[
+   {retailer:"baro-toys",url:"https://b.sa/1",price_minor:49400,match:"similar" as const,confidence:0.3,credible:false},
+   {retailer:"souqwaffar",url:"https://s.sa/1",price_minor:51900,match:"exact" as const,confidence:0.6,credible:false},
+   {retailer:"souqwaffar",url:"https://s.sa/2",price_minor:55400,match:"exact" as const,confidence:0.4,credible:false},
+   {retailer:"noon-star",url:"https://n.sa/1",price_minor:63900,match:"similar" as const,confidence:0.4,credible:false},
+   {retailer:"amazon.sa",url:"https://a.sa/1",price_minor:178400,match:"similar" as const,confidence:0.5,credible:true}];
+  expect(marketReference(ev,38000)).toMatchObject({basis:"exact",count:2,cheapest_minor:51900,cheapest_retailer:"souqwaffar"});
+  const d=decidePrice({inputs:{cost_minor:38000,floor_minor:41000,suggested_minor:null},m:sa,competitors:ev});
+  expect(d.state).toBe("priced");expect(d.competitor_basis).toBe("exact");
+  // Beating 519 at the door needs 449 (14% margin, under the band): priced at the lowest in-band price, 499, and the
+  // 449 traffic price is offered to the owner, never taken by itself.
+  expect(d.price_minor).toBe(49900);expect(d.price_minor!).toBeGreaterThanOrEqual(41000);
+  expect(d.below_band_option?.price_minor).toBe(44900);
+  // A shop selling it under our own cost is a different item or bait: it never sets the price.
+  const bait=[...ev,{retailer:"cheap",url:"https://c.sa/1",price_minor:19900,match:"exact" as const,confidence:0.7,credible:false}];
+  expect(marketReference(bait,38000).cheapest_minor).toBe(51900);
+  // Without our cost to compare with (research cache), untrusted sellers stay out as before.
+  expect(marketReference(ev).basis).toBe("similar");
+ });
  it("spends room above the band on delivery included, not on a lower headline price",()=>{
   const d=decidePrice({inputs:{cost_minor:2000,floor_minor:4000,suggested_minor:null},m:sa,competitors:shops(14900,15900)});
   expect(d.delivery_included).toBe(true);expect(inBand(d)).toBe(true);

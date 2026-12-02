@@ -92,14 +92,21 @@ export const floorMinor = (m: MarketFacts): number => usdToMinor(MARGIN_BAND.flo
 
 export type MarketReference = { basis: "exact" | "similar" | "none"; count: number; ignored: number; median_minor: number | null; cheapest_minor: number | null; cheapest_retailer: string | null };
 /**
- * Door totals of the shops worth comparing with. Exact matches (confidence >= 0.6) win over similar items (>= 0.5,
- * which get a 10% allowance). Sellers marked unreliable are ignored, and so is a price under 40% or over 3x the
- * median of three or more shops (a wrong item, a part, or a seller that will not deliver).
+ * Door totals of the shops worth comparing with. Exact matches win over similar items (confidence >= 0.5, which get a
+ * 10% allowance), and a similar item never sets the price while the exact product is on sale somewhere.
+ * Exact match = the same product: confidence >= 0.6 from a seller the research trusted, or >= 0.4 from ANY seller
+ * whose price is at or above our own Taager cost (`minPlausibleMinor`). 2 Dec 2026, Saudi Lamborghini ride-on: two
+ * shops sold the very same car for 519 and 554 SAR but were marked "not credible", so a different licensed car on
+ * Amazon (1,784 SAR) set our price at 949. Those shops are exactly who a shopper compares us with; a price under our
+ * own cost is a different item or bait, and stays out. Similar items still need a trusted seller. A price under 40% or
+ * over 3x the median of three or more shops is dropped (a wrong item, a part, or a seller that will not deliver).
  */
-export function marketReference(competitors: CompetitorEvidence[]): MarketReference {
-  const usable = competitors.filter((c) => c.credible !== false && c.price_minor > 0);
-  const strong = usable.filter((c) => c.match === "exact" && c.confidence >= 0.6);
-  const weak = usable.filter((c) => c.match === "similar" && c.confidence >= 0.5);
+export function marketReference(competitors: CompetitorEvidence[], minPlausibleMinor: number | null = null): MarketReference {
+  const priced = competitors.filter((c) => c.price_minor > 0);
+  const strong = priced.filter((c) => c.match === "exact" && (
+    (c.credible !== false && c.confidence >= 0.6) ||
+    (minPlausibleMinor !== null && c.confidence >= 0.4 && c.price_minor >= minPlausibleMinor)));
+  const weak = priced.filter((c) => c.credible !== false && c.match === "similar" && c.confidence >= 0.5);
   const basis = strong.length ? "exact" : weak.length ? "similar" : "none";
   const pool = basis === "exact" ? strong : basis === "similar" ? weak : [];
   const k = basis === "similar" ? 1.1 : 1;
@@ -180,7 +187,7 @@ export function decidePrice(args: {
   const rate = args.deliveryRateBps ?? m.defaultDeliveryRateBps;
   const inputs = { cost_minor, floor_minor };
   const floor = floorMinor(m);
-  const ref = marketReference(args.competitors);
+  const ref = marketReference(args.competitors, cost_minor);
   const anchor = Math.max(floor_minor ?? 0, suggested_minor ?? 0);
   if (ref.basis === "none" && anchor <= cost_minor) return { state: "blocked", blocked_reason: "needs_market_research", notes: ["Taager's minimum profit is 0 and no other shop was found: price unknown."] };
 
