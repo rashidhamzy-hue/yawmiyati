@@ -17,6 +17,11 @@ describe("shopper review: reading the model's answer",()=>{
   expect(parseReview({verdict:"hide",problems:[]})).toBeNull();
   expect(parseReview({verdict:"maybe"})).toBeNull();
   expect(parseReview({verdict:"fix",problems:[{kind:"made_up",detail:"x"}]})!.problems[0]!.kind).toBe("other");
+  // Entries that say nothing is wrong are dropped (first live run); a verdict left with no real problem is not trusted.
+  const noisy={verdict:"fix",problems:[{kind:"other",detail:"The lead photo shows the machine clearly, matching the title, so no wrong-photo problem."},
+   {kind:"title_mismatch",detail:"The title is consistent with the 2-piece set; no mismatch found."},{kind:"wrong_photo",detail:"The lead photo shows the neck massager, not the leg device."}]};
+  expect(parseReview(noisy)!.problems.map(p=>p.kind)).toEqual(["wrong_photo"]);
+  expect(parseReview({verdict:"fix",problems:[{kind:"other",detail:"The specs are consistent with the supplier data."}]})).toEqual({verdict:"ok",problems:[]});
  });
  it("shows the model what the shopper sees: price, pieces with their lines, the lead photo and every piece's photo",()=>{
   const {view,images}=shopperView(page,49900);
