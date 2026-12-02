@@ -63,7 +63,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
     </ul>}
     <ul className="ym-card divide-y divide-border px-4 text-sm leading-7">
      <li className="flex items-start gap-3 py-3"><HandCoins className="mt-1 h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden="true"/><span><span className="font-semibold">{service.paymentHeading}</span><span className="block text-muted-foreground">{copy.reassureCall}</span></span></li>
-     <li className="flex items-start gap-3 py-3"><Truck className="mt-1 h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden="true"/><span className="text-muted-foreground">{service.shipping} {service.delivery}</span></li>
+     <li className="flex items-start gap-3 py-3"><Truck className="mt-1 h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden="true"/><span className="text-muted-foreground">{/* Delivery included: the fee sentence would contradict the note above (2 Dec 2026). */}{page.delivery_included?null:<>{service.shipping} </>}{service.delivery}</span></li>
      <li className="flex items-start gap-3 py-3"><RotateCcw className="mt-1 h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden="true"/><span className="text-muted-foreground">{service.returns}</span></li>
     </ul>
    </div>

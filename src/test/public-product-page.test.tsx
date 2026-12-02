@@ -78,6 +78,13 @@ describe("released listings with pictures",()=>{
   await waitFor(()=>expect(fetch).toHaveBeenCalled());
   expect(screen.getByText("plain only")).toBeInTheDocument();
  });
+ it("with delivery included, never also states a delivery fee (live Lamborghini, 2 Dec 2026)",async()=>{
+  vi.stubGlobal("fetch",vi.fn(async()=>Response.json({...payload,delivery_included:true})));
+  const {container}=render(<ReleasedProductPage origin="https://x.supabase.co" apiKey="pk" market="sa" detail={detail} fallback={<p>plain</p>}/>);
+  await screen.findByRole("heading",{level:1,name:"خفاقة حليب كهربائية"});
+  expect(container.querySelector("[data-delivery-included]")).not.toBeNull();
+  expect(container.textContent).not.toMatch(/رسوم التوصيل/);
+ });
 });
 
 describe("owner store publication panel",()=>{
