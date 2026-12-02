@@ -26,7 +26,7 @@ export const REVIEW_SYSTEM = `You check ONE product page of an Arabic online sto
 You get: what the page shows (JSON), the supplier's own data for the product and for each piece of a set, the facts our research confirmed on real web pages ("research_facts"), and some photos: the page's lead photo, then one photo per set piece, in the order of "set_pieces". The page's gallery has more photos that you do not see.
 Judge ONLY what the shopper sees on the page and in the photos. The supplier's data is for checking facts: it is never shown to her, so never report something that is only in the supplier's data.
 Report only REAL problems a shopper or the store owner would object to. When you are not sure, do not report it. NEVER list something you checked and found fine: no "this is fine", "no issue", "consistent", "supported" entries. Not leaving a supplier claim out, not style preferences, not missing nice-to-have details.
-"delivery" in the page JSON is plain text and is correct as written. Report at most the 5 most important problems.
+"delivery" in the page JSON is plain text and is correct as written. Store rules, never report them: pages never state a warranty, guarantee, returns terms or delivery time. Report at most the 5 most important problems.
 Problem kinds:
 - unclear_set_piece: a set piece whose name or one-line description does not make clear what it is, or does not match its photo or the supplier's data.
 - mistranslation: Arabic text that renders a supplier term wrongly. Example: the supplier's "Magic Flying Ball" (a light-up ball that flies back to the hand) written «كرة طائرة», which means a volleyball.

@@ -274,6 +274,7 @@ describe("audience screen",()=>{
 });
 
 import {reviseFromReviews} from "../../supabase/functions/_shared/brain/runner.ts";
+import {WRITER_RULES_VERSION} from "../../supabase/functions/_shared/brain/prompts.ts";
 describe("what the shopper review finds goes back to the page writer",()=>{
  // A page the checker finds nothing wrong with (three questions, nothing invented).
  const CLEAN={title:"منتج مميز",benefit_line:"يرتّب يومكِ بخطوة بسيطة.",description:"وصف عربي واضح.",bullets:["فائدة أولى","فائدة ثانية","فائدة ثالثة"],
@@ -318,7 +319,12 @@ describe("what the shopper review finds goes back to the page writer",()=>{
   (x.page.content as Record<string,unknown>).revised_for_review=x.review.reviewed_at;
   expect((await reviseFromReviews(x.deps)).skipped[0]!.reason).toMatch(/already rewritten/);
   (x.page.content as Record<string,unknown>).revised_for_review="earlier";(x.page.content as Record<string,unknown>).review_revisions=2;
+  (x.page.content as Record<string,unknown>).review_rules=WRITER_RULES_VERSION;
   expect((await reviseFromReviews(x.deps)).skipped[0]!.reason).toMatch(/waits for the owner/);
+  (x.page.content as Record<string,unknown>).review_rules="older rules"; // the writer's rules changed since: new tries
+  expect((await reviseFromReviews(x.deps)).revised).toEqual([x.listing.sku]);
+  expect((x.replaced.at(-1)!.p_content as Record<string,unknown>).review_revisions).toBe(1);
+  x.replaced.length=0;(x.page.content as Record<string,unknown>).revised_for_review=x.review.reviewed_at;delete (x.page.content as Record<string,unknown>).revision_issues;
   x.listing.updated_at="2026-12-02T10:00:00Z"; // the page changed after the review: the next review reads it first
   const r=await reviseFromReviews(x.deps);
   expect(r.skipped).toEqual([]);expect(r.revised).toEqual([]);expect(x.replaced).toEqual([]);
@@ -339,7 +345,7 @@ describe("what the shopper review finds goes back to the page writer",()=>{
   expect((x.page.content as Record<string,unknown>).revision_issues).toEqual(expect.arrayContaining(["needs_fix"]));
   // The page did not change, so no new review comes: the same review gets its second (and last) try.
   const again=await reviseFromReviews(deps);
-  expect(again.still_flagged).toEqual([x.listing.sku]);expect((x.page.content as Record<string,unknown>).review_revisions).toBe(2);
+  expect(again.still_flagged).toEqual([x.listing.sku]);expect((x.page.content as Record<string,unknown>).review_revisions).toBe(2);expect((x.page.content as Record<string,unknown>).review_rules).toBe(WRITER_RULES_VERSION);
   expect((await reviseFromReviews(deps)).skipped[0]!.reason).toMatch(/waits for the owner/);
  },30_000);
 });
