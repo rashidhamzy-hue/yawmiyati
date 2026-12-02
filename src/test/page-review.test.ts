@@ -11,7 +11,11 @@ const hide={verdict:"hide",problems:[{kind:"mistranslation",where:"set",detail:"
 
 describe("shopper review: reading the model's answer",()=>{
  it("keeps known kinds, refuses an empty complaint and turns 'ok with problems' into 'fix'",()=>{
-  expect(parseReview(hide)).toEqual(hide);
+  expect(parseReview(hide)).toEqual({...hide,problems:hide.problems.map(p=>({...p,severity:"major"}))});
+  // Only major problems make a page "fix": a page with only minor ones is "ok" (the minor ones are kept for reading).
+  const minorOnly=parseReview({verdict:"fix",problems:[{kind:"other",severity:"minor",detail:"The page does not mention the 7-day warranty."}]})!;
+  expect(minorOnly.verdict).toBe("ok");expect(minorOnly.problems).toHaveLength(1);
+  expect(parseReview({verdict:"fix",problems:[{kind:"other",severity:"minor",detail:"Vague wording."},{kind:"unsupported_claim",severity:"major",detail:"Says 2 litres; the box says 1L+1L."}]})!.verdict).toBe("fix");
   expect(parseReview({verdict:"ok",problems:[]})).toEqual({verdict:"ok",problems:[]});
   expect(parseReview({verdict:"ok",problems:[{kind:"weak_offer",detail:"Saves 3%."}]})!.verdict).toBe("fix");
   expect(parseReview({verdict:"hide",problems:[]})).toBeNull();

@@ -287,7 +287,8 @@ describe("what the shopper review finds goes back to the page writer",()=>{
   const listing={store_code:"sa",listing_id:"aaaaaaaa-1111-4111-8111-111111111111",variant_id:"bbbbbbbb-1111-4111-8111-111111111111",sku,taager_product_id:page.product_id,taager_variant_id:page.variation_id,
    run_id:run.id,price_minor:14900,category:"home",page:{},media:[],updated_at:"2026-12-02T08:00:00Z"};
   (w.t.brain_listings ??= []).push(listing);
-  const review={listing_id:listing.listing_id,reviewed_at:"2026-12-02T09:00:00Z",verdict:"fix",problems:[{kind:"unsupported_claim",detail:"The page says «2 لتر» per pot; the supplier says 1 litre per pot.",fix:"Write 1 litre per pot."}]};
+  const review={listing_id:listing.listing_id,reviewed_at:"2026-12-02T09:00:00Z",verdict:"fix",problems:[{kind:"unsupported_claim",severity:"major",detail:"The page says «2 لتر» per pot; the supplier says 1 litre per pot.",fix:"Write 1 litre per pot."},
+   {kind:"other",severity:"minor",detail:"The page never names the lid colour (MINOR-MARKER)."}]};
   const replaced:Record<string,unknown>[]=[];
   const db={...w.db,rpc:async(fn:string,args:Record<string,unknown>)=>{
    if(fn==="listing_review_latest_core")return [review];
@@ -297,6 +298,7 @@ describe("what the shopper review finds goes back to the page writer",()=>{
  }
  it("rewrites the page with the reviewer's findings and replaces it only when the checker finds nothing",async()=>{
   const x=await published();
+  (x.page.content as Record<string,unknown>).pictures={verdicts:[{id:"a.jpg",kind:"clean",main:true,alt:"قدران أسودان مع غطاءين زجاجيين"}]};
   const before=x.w.ai.calls.page;
   const r=await reviseFromReviews(x.deps);
   expect(r.revised).toEqual([x.listing.sku]);
@@ -304,6 +306,8 @@ describe("what the shopper review finds goes back to the page writer",()=>{
   // The writer was told exactly what the reviewer found.
   const sent=JSON.stringify(x.w.ai.seen.at(-1));
   expect(sent).toContain("shopper_review");expect(sent).toContain("1 litre per pot");
+  expect(sent).not.toContain("MINOR-MARKER"); // a minor finding is not sent to the writer
+  expect(sent).toContain("قدران أسودان مع غطاءين زجاجيين"); // what the photos show reaches the writer
   const c=x.replaced[0]!.p_content as Record<string,unknown>;
   expect(x.replaced[0]!.p_listing).toBe(x.listing.listing_id);
   expect(c.issues).toEqual([]);expect(c.revised_for_review).toBe(x.review.reviewed_at);expect(c.review_revisions).toBe(1);

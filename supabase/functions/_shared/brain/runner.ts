@@ -1010,7 +1010,7 @@ export async function recheckPages(d: Deps, runId: string): Promise<{ checked: n
 }
 
 export type ReviseResult = { revised: string[]; still_flagged: string[]; skipped: { sku: string; reason: string }[]; cost_microusd: number; stopped?: string };
-type ReviewRow = { listing_id: string; reviewed_at: string; verdict: string; problems: { kind?: string; detail?: string; fix?: string }[] };
+type ReviewRow = { listing_id: string; reviewed_at: string; verdict: string; problems: { kind?: string; detail?: string; fix?: string; severity?: string }[] };
 /** When the page itself last changed: pausing a page stamps it as changed without changing what it says, so the review
  *  that caused the pause still describes the page (2 Dec: paused pages were never rewritten). */
 export const pageChangedAt = (l: { updated_at: string; paused?: { at?: string } | null }) =>
@@ -1052,10 +1052,13 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
       const o = (await loadOffersByKeys(d.db, d.market, [a], runSource(run))).get(key(a));
       if (!o) { out.skipped.push({ sku: l.sku, reason: "supplier data not found" }); continue; }
       const { ctx, sourceText, setPieces } = contentInputs(run, settings, m, a, o);
-      const reviewNotes = r.problems.map((p) => [p.detail, p.fix ? "Fix: " + p.fix : ""].filter(Boolean).join(" ")).filter(Boolean);
+      // Only what matters goes to the writer: major problems (reviews before 2 Dec 11:00 have no severity: all of them).
+      const reviewNotes = r.problems.filter((p) => p.severity !== "minor").map((p) => [p.detail, p.fix ? "Fix: " + p.fix : ""].filter(Boolean).join(" ")).filter(Boolean);
+      // What the photos show, from the step that looked at them: the writer cannot see photos (a 5-piece kit was "one mat").
+      const photoNotes = (((before.pictures as { verdicts?: { alt?: string }[] } | undefined)?.verdicts) ?? []).map((v) => v.alt).filter((x): x is string => typeof x === "string" && !!x).slice(0, 8);
       const write = async (fix?: string[], fixNotes?: string[]) => {
         const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.content_model, maxTokens: 8000, cacheSystem: "5m", fetchImpl: d.fetchImpl, timeoutMs: 120_000,
-          ...contentPrompt(o, m, { ...ctx, fix, fixNotes, reviewNotes }) });
+          ...contentPrompt(o, m, { ...ctx, fix, fixNotes, reviewNotes, photoNotes }) });
         await recordCost(d.db, run, "content", "revise:" + key(a), res.metered);
         out.cost_microusd += res.metered.cost_microusd;
         return parseContent(extractJson(res.text), { market: m.code, sourceText, setPieces });
