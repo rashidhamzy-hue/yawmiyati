@@ -39,4 +39,21 @@ describe("main-picture re-check of products already on the store",()=>{
   expect(r.needs_look).toEqual(["CAR"]);expect(r.reordered).toBe(0);
   expect(w.patches.some(p=>p.table==="brain_listings")).toBe(false);
  });
+ it("leads with the photo that best shows what she receives and captions each photo with what it really shows",async()=>{
+  // The closed case alone (car[0]) and the open set (car[1]) are both sharp; only the open set shows what she receives.
+  const w=world({pictures:[{id:car[0]!.id,kind:"clean",main:true,alt:"حقيبة معدنية مغلقة"},{id:car[1]!.id,kind:"clean",main:true,best:true,alt:"الطقم مفتوحا بكل قطعه"},{id:car[2]!.id,kind:"text",main:false,alt:"no arabic here"}]});
+  await recheckLivePictures({db:w.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:w.fetchImpl});
+  const media=w.patches.find(p=>p.table==="brain_listings")!.body.media;
+  expect(media.map((m:{id:string})=>m.id)).toEqual([car[1]!.id,car[0]!.id,car[2]!.id]);
+  expect(media[0].alt).toBe("الطقم مفتوحا بكل قطعه");
+  expect(media[1].alt).toBe("حقيبة معدنية مغلقة");
+  expect(media[2].alt).toBe("عرض"); // no usable Arabic caption: the old one stays
+  expect(JSON.stringify(w.sent[0])).toContain("WHAT THE SHOPPER RECEIVES");
+ });
+ it("ignores 'best' on a photo that may not lead",async()=>{
+  const w=world({pictures:[{id:car[0]!.id,kind:"clean",main:true},{id:car[1]!.id,kind:"clean",main:false,best:true},{id:car[2]!.id,kind:"promo",main:false}]});
+  await recheckLivePictures({db:w.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:w.fetchImpl});
+  const media=w.patches.find(p=>p.table==="brain_listings")!.body.media;
+  expect(media[0].id).toBe(car[0]!.id);
+ });
 });
