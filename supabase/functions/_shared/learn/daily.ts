@@ -8,7 +8,7 @@ import { decidePrice, reprice, type CompetitorEvidence } from "../brain/economic
 import { reviewLivePages } from "../brain/page-review.ts";
 import { prefilter } from "../brain/selection.ts";
 import { normalizeTaager, TAAGER_MAPPING, type TaagerCatalogRow } from "../brain/taager-normalize.ts";
-import { planningBaseBps } from "../brain/runner.ts";
+import { planningBaseBps, reviseFromReviews } from "../brain/runner.ts";
 import { fetchWooOrders, normalizeWooOrder, type WooOrderCreds } from "./woo-orders.ts";
 import { fetchDailyOfferStats, fetchDayFunnel, type PosthogEnv } from "./posthog.ts";
 import { proposeDailyOffers, type DailyInputs } from "../brain/daily-offers.ts";
@@ -178,6 +178,15 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     const r = await reviewLivePages({ db: d.db, market: d.market, anthropicKey: d.anthropicKey!, model, fetchImpl: f, limit: 25, staleOnly: true, act: true });
     steps.shopper_review = `${r.reviewed} reviewed: ${r.ok} fine, ${r.fix} to fix, ${r.hide} misleading${r.paused.length ? ` (paused: ${r.paused.join(", ")})` : ""}`;
     if (r.fix + r.hide > 0) notes.push(`Shopper review: ${r.fix + r.hide} page(s) need work: ` + r.findings.slice(0, 5).map((x) => `${x.sku} (${x.problems.map((p) => p.kind).join(", ")})`).join("; ") + ".");
+  }, undefined);
+
+  // 7c3. What the review found goes back to the page writer: those pages are written again with the reviewer's
+  //      findings and replace the live page only when the checker finds nothing (price and photos stay). At most 3 here
+  //      (more through the "revise" job) and 2 rewrites per page; the next review reads the new versions.
+  if (d.anthropicKey) await attempt("page_revisions", async () => {
+    const r = await reviseFromReviews({ db: d.db, market: d.market, woo: null, anthropicKey: d.anthropicKey!, fetchImpl: f }, { limit: 3 });
+    steps.page_revisions = `${r.revised.length} rewritten${r.still_flagged.length ? `, ${r.still_flagged.length} still flagged` : ""}${r.stopped ? ` (stopped: ${r.stopped})` : ""}`;
+    if (r.revised.length) notes.push(`Pages rewritten after the shopper review: ${r.revised.join(", ")}.`);
   }, undefined);
 
   // 7d. The store check (the rules, over every product on the store): its summary goes into the brief's notes.

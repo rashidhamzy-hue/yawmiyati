@@ -1008,3 +1008,70 @@ export async function recheckPages(d: Deps, runId: string): Promise<{ checked: n
   }
   return out;
 }
+
+export type ReviseResult = { revised: string[]; still_flagged: string[]; skipped: { sku: string; reason: string }[]; cost_microusd: number; stopped?: string };
+type ReviewRow = { listing_id: string; reviewed_at: string; verdict: string; problems: { kind?: string; detail?: string; fix?: string }[] };
+/** Most rewrites a page gets from reviews; after that it waits for the owner (a hidden one stays paused). */
+export const MAX_REVIEW_REVISIONS = 2;
+
+/**
+ * The loop that closes the shopper review (2 Dec 2026, owner: "perfect the brain once and for all"): every live page
+ * whose latest review (of its current version) found a problem is written again by the page writer, told the
+ * reviewer's exact findings, checked by the same rules as a build, and replaced on the store only when clean.
+ * Price, photos and offers stay as they are on the store. The next daily review reads the new version.
+ */
+export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: string[] } = {}): Promise<ReviseResult> {
+  const out: ReviseResult = { revised: [], still_flagged: [], skipped: [], cost_microusd: 0 };
+  if (!d.anthropicKey) throw Error("missing_anthropic_key");
+  const m = (await loadMarket(d.db, d.market)).m;
+  const settings = (await d.db.select<Settings>("brain_settings", `select=*&store_code=eq.${d.market}`))[0];
+  const reviews = new Map((await d.db.rpc<ReviewRow[]>("listing_review_latest_core", { p_store: d.market }) ?? []).map((r) => [r.listing_id, r]));
+  const listings = (await d.db.select<{ listing_id: string; sku: string; run_id: string; taager_product_id: number; taager_variant_id: number; updated_at: string }>("brain_listings",
+    `select=listing_id,sku,run_id,taager_product_id,taager_variant_id,updated_at&store_code=eq.${d.market}&limit=5000`))
+    .filter((l) => { const r = reviews.get(l.listing_id); return r && r.verdict !== "ok" && Date.parse(r.reviewed_at) >= Date.parse(l.updated_at) && (!opts.only || opts.only.includes(l.sku)); })
+    .slice(0, opts.limit ?? 15);
+  const runs = new Map<string, Run>();
+  for (const l of listings) {
+    const r = reviews.get(l.listing_id)!;
+    const est = estimateMax(settings.content_model, 4200, 3500, 0) * 2;
+    if ((await budgetRoom(d, { id: l.run_id, store_code: d.market, summary: {} } as unknown as Run, settings)).room < est) { out.stopped = "AI budget"; break; }
+    try {
+      const run = runs.get(l.run_id) ?? (await d.db.select<Run>("brain_runs", `select=*&id=eq.${l.run_id}`))[0];
+      if (!run) { out.skipped.push({ sku: l.sku, reason: "build not found" }); continue; }
+      runs.set(run.id, run);
+      const a = (await d.db.select<Analysis>("brain_product_analysis", `select=*&run_id=eq.${run.id}&store_code=eq.${d.market}&product_id=eq.${l.taager_product_id}&variation_id=eq.${l.taager_variant_id}`))[0];
+      const before = a?.content as (Record<string, unknown> & { review_revisions?: number; revised_for_review?: string }) | null;
+      if (!a || !before) { out.skipped.push({ sku: l.sku, reason: "no page in its build" }); continue; }
+      if (before.revised_for_review === r.reviewed_at) { out.skipped.push({ sku: l.sku, reason: "already rewritten for this review" }); continue; }
+      if ((before.review_revisions ?? 0) >= MAX_REVIEW_REVISIONS) { out.skipped.push({ sku: l.sku, reason: `rewritten ${MAX_REVIEW_REVISIONS} times; waits for the owner` }); continue; }
+      const o = (await loadOffersByKeys(d.db, d.market, [a], runSource(run))).get(key(a));
+      if (!o) { out.skipped.push({ sku: l.sku, reason: "supplier data not found" }); continue; }
+      const { ctx, sourceText, setPieces } = contentInputs(run, settings, m, a, o);
+      const reviewNotes = r.problems.map((p) => [p.detail, p.fix ? "Fix: " + p.fix : ""].filter(Boolean).join(" ")).filter(Boolean);
+      const write = async (fix?: string[], fixNotes?: string[]) => {
+        const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.content_model, maxTokens: 8000, cacheSystem: "5m", fetchImpl: d.fetchImpl, timeoutMs: 120_000,
+          ...contentPrompt(o, m, { ...ctx, fix, fixNotes, reviewNotes }) });
+        await recordCost(d.db, run, "content", "revise:" + key(a), res.metered);
+        out.cost_microusd += res.metered.cost_microusd;
+        return parseContent(extractJson(res.text), { market: m.code, sourceText, setPieces });
+      };
+      let page = await write();
+      if (page.issues.includes("needs_fix")) {
+        const again = await write(page.issues.filter((i) => i !== "needs_fix"), page.language_notes);
+        if (!again.issues.includes("needs_fix") || again.issues.length < page.issues.length) page = again;
+      }
+      const marks = { revised_for_review: r.reviewed_at, review_revisions: (before.review_revisions ?? 0) + 1 };
+      if (page.issues.length) {
+        // Not clean: the live page stays; the attempt is recorded so the same review is not paid for twice.
+        await patchRow(d, run, a, { content: { ...before, ...marks, revision_issues: page.issues } });
+        out.still_flagged.push(l.sku); continue;
+      }
+      const { pending_rewrite: _p, revision_issues: _i, ...kept } = before as Record<string, unknown>;
+      const content = { ...kept, ...page, pictures: before.pictures, model: settings.content_model, ...marks, revised_at: new Date().toISOString() };
+      const res = await d.db.rpc<{ updated?: number; skipped?: unknown[] } | null>("brain_revise_page_core", { p_store: d.market, p_listing: l.listing_id, p_content: content });
+      if (Number(res?.updated ?? 0) === 1) out.revised.push(l.sku);
+      else out.skipped.push({ sku: l.sku, reason: "not replaced: " + JSON.stringify(res?.skipped ?? res).slice(0, 200) });
+    } catch (e) { out.skipped.push({ sku: l.sku, reason: String(e).slice(0, 200) }); }
+  }
+  return out;
+}

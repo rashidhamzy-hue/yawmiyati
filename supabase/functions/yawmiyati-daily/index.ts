@@ -22,7 +22,7 @@ import { planningBaseBps } from "../_shared/brain/runner.ts";
 import { proposeDailyOffers, type DailyInputs } from "../_shared/brain/daily-offers.ts";
 import { reviewLivePages } from "../_shared/brain/page-review.ts";
 import { proposeReprices, proposeStandingOffers, runDaily } from "../_shared/learn/daily.ts";
-import { contentTrial, step, waitingForBatches } from "../_shared/brain/runner.ts";
+import { contentTrial, reviseFromReviews, step, waitingForBatches } from "../_shared/brain/runner.ts";
 import { knownModel } from "../_shared/brain/anthropic.ts";
 import { runSmoke } from "../_shared/brain/smoke.ts";
 import { recheckLivePictures } from "../_shared/brain/picture-recheck.ts";
@@ -125,6 +125,16 @@ Deno.serve(async (req) => {
       const limit = typeof b.limit === "number" && b.limit >= 1 && b.limit <= 200 ? Math.floor(b.limit) : 60;
       return json(await reviewLivePages({ db, market: store, anthropicKey, model: settings?.content_model ?? "claude-sonnet-5-5", only, limit,
         staleOnly: b.stale_only === true, act: b.act === true }), 200);
+    }
+    if (body.action === "revise") {
+      // Scheduler secret only: rewrite live pages whose latest review found a problem, with the reviewer's findings
+      // (runner.ts reviseFromReviews). A rewrite replaces the page only when the checker finds nothing; price and photos stay.
+      if (!byCron) return json({ error: "unauthorized" }, 401);
+      if (!anthropicKey) return json({ error: "missing secret ANTHROPIC_API_KEY" }, 400);
+      const b = body as { skus?: unknown; limit?: unknown };
+      const only = Array.isArray(b.skus) ? (b.skus.filter((x) => typeof x === "string") as string[]).slice(0, 200) : undefined;
+      const limit = typeof b.limit === "number" && b.limit >= 1 && b.limit <= 40 ? Math.floor(b.limit) : 10;
+      return json(await reviseFromReviews({ db, market: store, woo: null, anthropicKey }, { only, limit }), 200);
     }
     if (body.action === "daily_offers") {
       // Scheduler secret only: tomorrow's daily offers worked out again from today's costs (proposals; dry run saves nothing).

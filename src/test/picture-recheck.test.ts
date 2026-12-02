@@ -56,4 +56,10 @@ describe("main-picture re-check of products already on the store",()=>{
   const media=w.patches.find(p=>p.table==="brain_listings")!.body.media;
   expect(media[0].id).toBe(car[0]!.id);
  });
+ it("when no photo may lead, the closest one to what she receives goes first and the product is still flagged",async()=>{
+  const w=world({pictures:[{id:car[0]!.id,kind:"clean",main:false},{id:car[1]!.id,kind:"text",main:false,best:true},{id:car[2]!.id,kind:"clean",main:false}]});
+  const r=await recheckLivePictures({db:w.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:w.fetchImpl});
+  expect(w.patches.find(p=>p.table==="brain_listings")!.body.media.map((m:{id:string})=>m.id)).toEqual([car[1]!.id,car[0]!.id,car[2]!.id]);
+  expect(r.needs_look).toEqual(["CAR"]);
+ });
 });
