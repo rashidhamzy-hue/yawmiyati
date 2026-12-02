@@ -13,6 +13,7 @@ export const REVIEW_KINDS = ["unclear_set_piece", "mistranslation", "wrong_photo
 export type ReviewProblem = { kind: (typeof REVIEW_KINDS)[number]; where: string; detail: string; fix: string };
 export type ReviewVerdict = { verdict: "ok" | "fix" | "hide"; problems: ReviewProblem[] };
 export type ReviewResult = { reviewed: number; ok: number; fix: number; hide: number; paused: string[]; failed: number; cost_microusd: number; stopped?: string;
+  errors?: { sku: string; reason: string }[];
   findings: { sku: string; verdict: string; problems: ReviewProblem[] }[] };
 
 type Live = { listing_id: string; sku: string; slug: string; updated_at: string; paused: unknown; price_minor: number; run_id?: string | null; taager_product_id?: string | number | null };
@@ -99,7 +100,9 @@ export function shopperView(pg: Record<string, unknown>, priceMinor: number | nu
 
 export async function reviewLivePages(d: { db: Db; market: string; anthropicKey: string; model: string; fetchImpl?: typeof fetch; limit?: number; only?: string[];
   staleOnly?: boolean; act?: boolean }): Promise<ReviewResult> {
-  const out: ReviewResult = { reviewed: 0, ok: 0, fix: 0, hide: 0, paused: [], failed: 0, cost_microusd: 0, findings: [] };
+  const out: ReviewResult = { reviewed: 0, ok: 0, fix: 0, hide: 0, paused: [], failed: 0, cost_microusd: 0, findings: [], errors: [] };
+  // Every failure says why (2 Dec: 36 of 56 reviews failed silently).
+  const fail = (sku: string, reason: string) => { out.failed++; out.errors!.push({ sku, reason: reason.slice(0, 240) }); };
   const published = new Map((await d.db.select<{ id: string; slug: string }>("country_listings", `select=id,slug&store_code=eq.${d.market}&status=eq.published&limit=5000`)).map((x) => [x.id, x.slug]));
   let rows = (await d.db.select<Omit<Live, "slug">>("brain_listings", `select=listing_id,sku,updated_at,paused,price_minor,run_id,taager_product_id&store_code=eq.${d.market}&limit=5000`))
     .filter((l) => published.has(l.listing_id) && (!d.only || d.only.includes(l.sku))).map((l) => ({ ...l, slug: published.get(l.listing_id)! }));
@@ -114,7 +117,7 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
     if (budget && typeof budget.remaining_microusd === "number" && budget.remaining_microusd < 100_000) { out.stopped = "monthly AI budget"; break; }
     try {
       const pg = await d.db.rpc<Record<string, unknown> | null>("public_product_page_live_one", { p_store: d.market, p_slug: l.slug });
-      if (!pg) { out.failed++; continue; }
+      if (!pg) { fail(l.sku, "page not found"); continue; }
       const { view, images } = shopperView(pg, l.price_minor);
       const supplier = (await d.db.select<{ sku: string; name: string; listing: unknown; detail: unknown }>("taager_catalog", `select=sku,name,listing,detail&market=eq.${d.market}&sku=eq.${encodeURIComponent(l.sku)}&limit=1`))[0];
       const items = ((supplier?.detail as { variant?: { bundleItems?: { sku?: string; quantity?: number }[] } } | undefined)?.variant?.bundleItems ?? []).filter((b) => typeof b.sku === "string");
@@ -131,7 +134,7 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
         input_tokens: res.metered.input_tokens, output_tokens: res.metered.output_tokens, cache_read_tokens: res.metered.cache_read_tokens,
         cache_write_tokens: res.metered.cache_write_tokens, web_searches: 0, cost_microusd: res.metered.cost_microusd });
       const v = parseReview(extractJson(res.text));
-      if (!v) { out.failed++; continue; }
+      if (!v) { fail(l.sku, `unreadable answer (stop: ${res.stop_reason}): ${res.text.slice(0, 160)}`); continue; }
       out.reviewed++; out[v.verdict]++;
       await d.db.insert("listing_reviews", { store_code: d.market, listing_id: l.listing_id, verdict: v.verdict, problems: v.problems, model: res.metered.model, cost_microusd: res.metered.cost_microusd });
       if (v.verdict !== "ok") out.findings.push({ sku: l.sku, verdict: v.verdict, problems: v.problems });
@@ -139,7 +142,7 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
         const reason = "Shopper review: " + v.problems.map((p) => p.detail).join(" ").slice(0, 360);
         if (await d.db.rpc<boolean>("brain_pause_listing", { p_store: d.market, p_listing: l.listing_id, p_reason: reason })) out.paused.push(l.sku);
       }
-    } catch { out.failed++; }
+    } catch (e) { fail(l.sku, e instanceof Error ? e.message : String(e)); }
   }
   return out;
 }
