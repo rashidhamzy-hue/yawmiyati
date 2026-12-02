@@ -10,7 +10,7 @@ import type { Db } from "./db.ts";
 
 export const REVIEW_KINDS = ["unclear_set_piece", "mistranslation", "wrong_photo", "title_mismatch", "unsupported_claim",
   "confusing_text", "weak_offer", "supplier_trace", "other"] as const;
-export type ReviewProblem = { kind: (typeof REVIEW_KINDS)[number]; where: string; detail: string; fix: string };
+export type ReviewProblem = { kind: (typeof REVIEW_KINDS)[number]; where: string; detail: string; fix: string; severity: "major" | "minor" };
 export type ReviewVerdict = { verdict: "ok" | "fix" | "hide"; problems: ReviewProblem[] };
 export type ReviewResult = { reviewed: number; ok: number; fix: number; hide: number; paused: string[]; failed: number; cost_microusd: number; stopped?: string;
   errors?: { sku: string; reason: string }[]; not_visible?: string[]; unpaused?: string[];
@@ -37,8 +37,12 @@ Problem kinds:
 - weak_offer: an offer that saves almost nothing (under 10%) or looks fake.
 - supplier_trace: the supplier's name, a supplier product code (like SA050302TY0099) or a source mentioned to the shopper.
 - other: anything else that would embarrass the store.
-verdict: "ok" when there is no problem; "hide" when a shopper would be misled about WHAT SHE RECEIVES (wrong photo, a piece she cannot identify, a mistranslated item, a false claim); otherwise "fix".
-Answer with JSON only: {"verdict":"ok|fix|hide","problems":[{"kind":"one of the kinds","where":"title|subtitle|bullets|in_box|set|specs|description|photos|offer|other","detail":"English, one sentence, quote the Arabic words","fix":"English, one sentence"}]}`;
+Which source wins: when the supplier's data and the photos agree (for example "1L+1L" in the data and printed on the box), they are right and research_facts are wrong.
+severity of each problem:
+- "major": she would be misled or put at risk: a wrong number or fact, a piece missing from or wrongly named in the box list, a safety point left out or contradicted (age limit, warning), a photo that contradicts the page, a mistranslation, a supplier trace, a fake or weak offer.
+- "minor": anything else: a non-safety detail left out (warranty, running time), vague or plain wording, style.
+verdict: "ok" when there is no MAJOR problem; "hide" when a shopper would be misled about WHAT SHE RECEIVES (wrong photo, a piece she cannot identify, a mistranslated item, a false claim); otherwise "fix".
+Answer with JSON only: {"verdict":"ok|fix|hide","problems":[{"kind":"one of the kinds","severity":"major|minor","where":"title|subtitle|bullets|in_box|set|specs|description|photos|offer|other","detail":"English, one sentence, quote the Arabic words","fix":"English, one sentence"}]}`;
 
 export function parseReview(raw: unknown): ReviewVerdict | null {
   if (!raw || typeof raw !== "object") return null;
@@ -51,12 +55,17 @@ export function parseReview(raw: unknown): ReviewVerdict | null {
     const detail = typeof x.detail === "string" ? x.detail.trim().slice(0, 400) : "";
     // An entry that says it found nothing is not a problem (first live run: "…so this is fine", "no mismatch found").
     if (/\bno\b[^.;]{0,30}\b(issue|problem|mismatch|contradiction|trace)s?\b|\b(is|are|so this is|which is) (fine|consistent|supported)\b/i.test(detail)) return [];
-    return detail ? [{ kind, where: typeof x.where === "string" ? x.where.slice(0, 20) : "other", detail, fix: typeof x.fix === "string" ? x.fix.trim().slice(0, 300) : "" }] : [];
+    // No severity given: treat as major (never let a real problem through for lack of a label).
+    const severity = x.severity === "minor" ? "minor" : "major";
+    return detail ? [{ kind, severity, where: typeof x.where === "string" ? x.where.slice(0, 20) : "other", detail, fix: typeof x.fix === "string" ? x.fix.trim().slice(0, 300) : "" }] : [];
   }).slice(0, 8);
   // A verdict that says something is wrong must say what; when every entry turned out to say "fine", the page is fine.
   // "ok" with real problems listed is treated as "fix".
   if (r.verdict !== "ok" && !problems.length) return Array.isArray(r.problems) && r.problems.length ? { verdict: "ok", problems: [] } : null;
-  return { verdict: r.verdict === "ok" && problems.length ? "fix" : r.verdict, problems };
+  // Only major problems make a page "fix" or "hide" (2 Dec: every pass found new small things, so pages never settled);
+  // minor ones are kept for the owner to read.
+  if (!problems.some((p) => p.severity === "major")) return { verdict: "ok", problems };
+  return { verdict: r.verdict === "ok" ? "fix" : r.verdict, problems };
 }
 
 const text = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, n) : "");
