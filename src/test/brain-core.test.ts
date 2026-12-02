@@ -422,6 +422,10 @@ describe("AI plumbing",()=>{
    faq:[...good.faq,{q:"هل الدفع عند الاستلام متاح؟",a:"نعم."}]},{market:"sa",sourceText:source});
   expect(real.specs).toEqual([{label:"الطول",value:"24 سم"}]);expect(real.faq).toHaveLength(3);expect(real.issues).toEqual([]);
   expect(real.removed_claims.join(" ")).toMatch(/opinion/);expect(real.removed_claims.join(" ")).toMatch(/payment, delivery, returns/);
+  // Never the supplier's product code (live playpen, 2 Dec 2026); a manufacturer's model number stays.
+  const coded=parseContent({...good,specs:[{label:"الطول",value:"24 سم"},{label:"رمز المنتج",value:"SA050302TY0099"},{label:"الموديل",value:"DX4205"}]},{market:"sa",sourceText:source+" DX4205"});
+  expect(coded.specs).toEqual([{label:"الطول",value:"24 سم"},{label:"الموديل",value:"DX4205"}]);
+  expect(coded.removed_claims.join(" ")).toMatch(/supplier's product code/);
   const cited=parseContent({...good,faq:[{q:"ما مادة الرأس؟",a:"الرأس من الستانلس ستيل حسب وصف المنتج."},...good.faq.slice(0,2)]},{market:"sa",sourceText:source});
   expect(cited.issues).toEqual(expect.arrayContaining(["mentions_sources","needs_fix"]));expect(cited.language_notes.join(" ")).toContain("حسب وصف المنتج");
   expect(parseContent({...good,description:"بعض القوائم تذكر أنها تناسب كل الأكواب."},{market:"sa",sourceText:source}).issues).toContain("mentions_sources");
