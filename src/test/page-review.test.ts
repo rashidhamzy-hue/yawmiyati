@@ -96,6 +96,8 @@ describe("shopper review of live pages",()=>{
   expect(JSON.stringify(after.sent[0])).toContain("Magic Flying Ball Toy");
   const owner=world(ok,{paused:{by:"owner",at:"2026-12-02T08:00:00Z"},updatedAt:"2026-12-02T09:00:00Z"} as never); // the owner's pause: never
   expect((await reviewLivePages({db:owner.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:owner.fetchImpl,act:true})).reviewed).toBe(0);
+  const asked=world(ok,{paused:pausedBrain,updatedAt:"2026-12-02T08:00:00Z"} as never); // named in a manual run: reviewed even before a rewrite
+  expect((await reviewLivePages({db:asked.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:asked.fetchImpl,only:["BOX"]})).reviewed).toBe(1);
   const noAct=world(ok,{paused:pausedBrain,updatedAt:"2026-12-02T09:00:00Z"} as never);
   expect((await reviewLivePages({db:noAct.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:noAct.fetchImpl})).unpaused).toBeUndefined();
  });

@@ -1011,6 +1011,10 @@ export async function recheckPages(d: Deps, runId: string): Promise<{ checked: n
 
 export type ReviseResult = { revised: string[]; still_flagged: string[]; skipped: { sku: string; reason: string }[]; cost_microusd: number; stopped?: string };
 type ReviewRow = { listing_id: string; reviewed_at: string; verdict: string; problems: { kind?: string; detail?: string; fix?: string }[] };
+/** When the page itself last changed: pausing a page stamps it as changed without changing what it says, so the review
+ *  that caused the pause still describes the page (2 Dec: paused pages were never rewritten). */
+export const pageChangedAt = (l: { updated_at: string; paused?: { at?: string } | null }) =>
+  l.paused?.at && Date.parse(l.paused.at) === Date.parse(l.updated_at) ? -Infinity : Date.parse(l.updated_at);
 /** Most rewrites a page gets from reviews; after that it waits for the owner (a hidden one stays paused). */
 export const MAX_REVIEW_REVISIONS = 2;
 
@@ -1026,9 +1030,9 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
   const m = (await loadMarket(d.db, d.market)).m;
   const settings = (await d.db.select<Settings>("brain_settings", `select=*&store_code=eq.${d.market}`))[0];
   const reviews = new Map((await d.db.rpc<ReviewRow[]>("listing_review_latest_core", { p_store: d.market }) ?? []).map((r) => [r.listing_id, r]));
-  const listings = (await d.db.select<{ listing_id: string; sku: string; run_id: string; taager_product_id: number; taager_variant_id: number; updated_at: string }>("brain_listings",
-    `select=listing_id,sku,run_id,taager_product_id,taager_variant_id,updated_at&store_code=eq.${d.market}&limit=5000`))
-    .filter((l) => { const r = reviews.get(l.listing_id); return r && r.verdict !== "ok" && Date.parse(r.reviewed_at) >= Date.parse(l.updated_at) && (!opts.only || opts.only.includes(l.sku)); })
+  const listings = (await d.db.select<{ listing_id: string; sku: string; run_id: string; taager_product_id: number; taager_variant_id: number; updated_at: string; paused: { at?: string } | null }>("brain_listings",
+    `select=listing_id,sku,run_id,taager_product_id,taager_variant_id,updated_at,paused&store_code=eq.${d.market}&limit=5000`))
+    .filter((l) => { const r = reviews.get(l.listing_id); return r && r.verdict !== "ok" && Date.parse(r.reviewed_at) >= pageChangedAt(l) && (!opts.only || opts.only.includes(l.sku)); })
     .slice(0, opts.limit ?? 15);
   const runs = new Map<string, Run>();
   for (const l of listings) {
