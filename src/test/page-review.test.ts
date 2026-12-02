@@ -36,7 +36,8 @@ describe("shopper review of live pages",()=>{
   const db={
    select:async(table:string,q:string)=>{
     if(table==="country_listings")return [{id:"L1",slug:"boxing"}];
-    if(table==="brain_listings")return [{listing_id:"L1",sku:"BOX",updated_at:"2026-12-02T08:00:00Z",paused:null,price_minor:29900},{listing_id:"L2",sku:"OFF",updated_at:"2026-12-02T08:00:00Z",paused:null,price_minor:100}];
+    if(table==="brain_listings")return [{listing_id:"L1",sku:"BOX",updated_at:(opts as {updatedAt?:string}).updatedAt??"2026-12-02T08:00:00Z",paused:(opts as {paused?:unknown}).paused??null,price_minor:29900,
+      page:(page as {page:unknown}).page,media:(page as {images:unknown}).images,extras:{bundle:(page as {bundle:unknown}).bundle}},{listing_id:"L2",sku:"OFF",updated_at:"2026-12-02T08:00:00Z",paused:null,price_minor:100}];
     if(table==="listing_reviews")return opts.reviewedAt?[{listing_id:"L1",reviewed_at:opts.reviewedAt}]:[];
     if(table==="public_snapshot"&&(opts as {snapshotAt?:string}).snapshotAt)return [{built_at:(opts as {snapshotAt?:string}).snapshotAt}];
     if(table==="public_snapshot_pages"&&(opts as {snapshotAt?:string}).snapshotAt)return [{page}];
@@ -47,7 +48,7 @@ describe("shopper review of live pages",()=>{
    rpc:async(fn:string,args:unknown)=>{rpcs.push({fn,args});
     if(fn==="brain_budget_state_core")return {remaining_microusd:20_000_000};
     if(fn==="public_product_page_live_one"){if((opts as {liveTimeouts?:number}).liveTimeouts&&(opts as {liveTimeouts:number}).liveTimeouts-->0)throw Error('db_POST_rpc/public_product_page_live_one_500: {"code":"57014"}');return page;}
-    if(fn==="brain_pause_listing")return true;
+    if(fn==="brain_pause_listing"||fn==="brain_unpause_listing")return true;
     throw Error(fn);},
   } as unknown as Db;
   const fetchImpl=(async(_u:string,init:{body:string})=>{sent.push(JSON.parse(init.body));
@@ -82,6 +83,21 @@ describe("shopper review of live pages",()=>{
   const r=await reviewLivePages({db:w.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:w.fetchImpl});
   expect(r.reviewed).toBe(1);expect(r.failed).toBe(0);
   expect(w.rpcs.filter(c=>c.fn==="public_product_page_live_one")).toHaveLength(2);
+ });
+ it("reviews a page the brain paused only after it was rewritten, and brings it back when the review passes",async()=>{
+  const ok={verdict:"ok",problems:[]};
+  const pausedBrain={by:"brain",reason:"Shopper review: x",at:"2026-12-02T08:00:00Z"};
+  const before=world(ok,{paused:pausedBrain,updatedAt:"2026-12-02T08:00:00Z"} as never); // paused, not rewritten since
+  expect((await reviewLivePages({db:before.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:before.fetchImpl,act:true})).reviewed).toBe(0);
+  const after=world(ok,{paused:pausedBrain,updatedAt:"2026-12-02T09:00:00Z"} as never); // rewritten after the pause
+  const r=await reviewLivePages({db:after.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:after.fetchImpl,act:true});
+  expect(r.reviewed).toBe(1);expect(r.unpaused).toEqual(["BOX"]);
+  expect(after.rpcs.some(c=>c.fn==="public_product_page_live_one")).toBe(false); // the paused page is read from the listing itself
+  expect(JSON.stringify(after.sent[0])).toContain("Magic Flying Ball Toy");
+  const owner=world(ok,{paused:{by:"owner",at:"2026-12-02T08:00:00Z"},updatedAt:"2026-12-02T09:00:00Z"} as never); // the owner's pause: never
+  expect((await reviewLivePages({db:owner.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:owner.fetchImpl,act:true})).reviewed).toBe(0);
+  const noAct=world(ok,{paused:pausedBrain,updatedAt:"2026-12-02T09:00:00Z"} as never);
+  expect((await reviewLivePages({db:noAct.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:noAct.fetchImpl})).unpaused).toBeUndefined();
  });
  it("says why a review failed",async()=>{
   const w=world(hide,{liveTimeouts:5} as never);

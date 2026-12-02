@@ -13,10 +13,14 @@ export const REVIEW_KINDS = ["unclear_set_piece", "mistranslation", "wrong_photo
 export type ReviewProblem = { kind: (typeof REVIEW_KINDS)[number]; where: string; detail: string; fix: string };
 export type ReviewVerdict = { verdict: "ok" | "fix" | "hide"; problems: ReviewProblem[] };
 export type ReviewResult = { reviewed: number; ok: number; fix: number; hide: number; paused: string[]; failed: number; cost_microusd: number; stopped?: string;
-  errors?: { sku: string; reason: string }[];
+  errors?: { sku: string; reason: string }[]; not_visible?: string[]; unpaused?: string[];
   findings: { sku: string; verdict: string; problems: ReviewProblem[] }[] };
 
-type Live = { listing_id: string; sku: string; slug: string; updated_at: string; paused: unknown; price_minor: number; run_id?: string | null; taager_product_id?: string | number | null };
+type Live = { listing_id: string; sku: string; slug: string; updated_at: string; paused: { by?: string; at?: string } | null; price_minor: number; run_id?: string | null;
+  taager_product_id?: string | number | null; page?: Record<string, unknown> | null; media?: unknown; extras?: { bundle?: unknown[]; quantity_offers?: unknown[] } | null };
+/** A page the brain paused is reviewed again only after it was rewritten (changed after the pause); the owner's pauses never. */
+export const reviewablePaused = (l: Pick<Live, "paused" | "updated_at">) =>
+  !!l.paused && l.paused.by === "brain" && typeof l.paused.at === "string" && Date.parse(l.updated_at) > Date.parse(l.paused.at);
 
 export const REVIEW_SYSTEM = `You check ONE product page of an Arabic online store for women in Saudi Arabia (cash on delivery) before shoppers see it.
 You get: what the page shows (JSON), the supplier's own data for the product and for each piece of a set, the facts our research confirmed on real web pages ("research_facts"), and some photos: the page's lead photo, then one photo per set piece, in the order of "set_pieces". The page's gallery has more photos that you do not see.
@@ -104,8 +108,8 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
   // Every failure says why (2 Dec: 36 of 56 reviews failed silently).
   const fail = (sku: string, reason: string) => { out.failed++; out.errors!.push({ sku, reason: reason.slice(0, 240) }); };
   const published = new Map((await d.db.select<{ id: string; slug: string }>("country_listings", `select=id,slug&store_code=eq.${d.market}&status=eq.published&limit=5000`)).map((x) => [x.id, x.slug]));
-  let rows = (await d.db.select<Omit<Live, "slug">>("brain_listings", `select=listing_id,sku,updated_at,paused,price_minor,run_id,taager_product_id&store_code=eq.${d.market}&limit=5000`))
-    .filter((l) => published.has(l.listing_id) && (!d.only || d.only.includes(l.sku))).map((l) => ({ ...l, slug: published.get(l.listing_id)! }));
+  let rows = (await d.db.select<Omit<Live, "slug">>("brain_listings", `select=listing_id,sku,updated_at,paused,price_minor,run_id,taager_product_id,page,media,extras&store_code=eq.${d.market}&limit=5000`))
+    .filter((l) => published.has(l.listing_id) && (!d.only || d.only.includes(l.sku)) && (!l.paused || reviewablePaused(l))).map((l) => ({ ...l, slug: published.get(l.listing_id)! }));
   if (d.staleOnly) {
     const last = new Map((await d.db.select<{ listing_id: string; reviewed_at: string }>("listing_reviews", `select=listing_id,reviewed_at&store_code=eq.${d.market}&order=reviewed_at.desc&limit=5000`))
       .map((x) => [x.listing_id, x.reviewed_at] as const).reverse());
@@ -116,6 +120,8 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
   // snapshot (2 Dec: 36 of 56 reviews failed on the live page's statement timeout while the snapshot rebuilt).
   const builtAt = Date.parse((await d.db.select<{ built_at: string }>("public_snapshot", `select=built_at&store_code=eq.${d.market}`).catch(() => []))[0]?.built_at ?? "");
   const shopperPage = async (l: Live): Promise<Record<string, unknown> | null> => {
+    // A paused page is not on the store: review the page it would show (text, photos, set pieces) once it comes back.
+    if (l.paused) return l.page ? { page: l.page, images: Array.isArray(l.media) ? l.media : [], bundle: l.extras?.bundle ?? [], quantity_offers: l.extras?.quantity_offers ?? [] } : null;
     if (Number.isFinite(builtAt) && Date.parse(l.updated_at) <= builtAt) {
       const snap = (await d.db.select<{ page: Record<string, unknown> | null }>("public_snapshot_pages",
         `select=page&store_code=eq.${d.market}&slug=eq.${encodeURIComponent(l.slug)}&limit=1`).catch(() => []))[0]?.page;
@@ -131,7 +137,8 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
     if (budget && typeof budget.remaining_microusd === "number" && budget.remaining_microusd < 100_000) { out.stopped = "monthly AI budget"; break; }
     try {
       const pg = await shopperPage(l);
-      if (!pg) { fail(l.sku, "page not found"); continue; }
+      // Not shown to shoppers right now (out of stock, hidden by a rule): nothing to review, not a failure.
+      if (!pg) { out.not_visible = [...(out.not_visible ?? []), l.sku]; continue; }
       const { view, images } = shopperView(pg, l.price_minor);
       const supplier = (await d.db.select<{ sku: string; name: string; listing: unknown; detail: unknown }>("taager_catalog", `select=sku,name,listing,detail&market=eq.${d.market}&sku=eq.${encodeURIComponent(l.sku)}&limit=1`))[0];
       const items = ((supplier?.detail as { variant?: { bundleItems?: { sku?: string; quantity?: number }[] } } | undefined)?.variant?.bundleItems ?? []).filter((b) => typeof b.sku === "string");
@@ -152,6 +159,9 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
       out.reviewed++; out[v.verdict]++;
       await d.db.insert("listing_reviews", { store_code: d.market, listing_id: l.listing_id, verdict: v.verdict, problems: v.problems, model: res.metered.model, cost_microusd: res.metered.cost_microusd });
       if (v.verdict !== "ok") out.findings.push({ sku: l.sku, verdict: v.verdict, problems: v.problems });
+      // A rewritten page the brain had paused comes back once a new review finds nothing wrong.
+      if (v.verdict === "ok" && d.act && l.paused &&
+          await d.db.rpc<boolean>("brain_unpause_listing", { p_store: d.market, p_listing: l.listing_id, p_note: "Rewritten and passed the shopper review" })) out.unpaused = [...(out.unpaused ?? []), l.sku];
       if (v.verdict === "hide" && d.act && !l.paused) {
         const reason = "Shopper review: " + v.problems.map((p) => p.detail).join(" ").slice(0, 360);
         if (await d.db.rpc<boolean>("brain_pause_listing", { p_store: d.market, p_listing: l.listing_id, p_reason: reason })) out.paused.push(l.sku);
