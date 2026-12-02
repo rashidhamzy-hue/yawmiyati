@@ -21,7 +21,7 @@ describe("daily offers: the brain's proposals",()=>{
   // The SQL test expects the same figures: 94 SAR on a 90 minimum and 50 cost; 2 for 249 at full cost of 100 each.
   expect(dailyProfit(9400,5000,9000,facts)).toBe(4340);
   expect(dailyProfit(24900,20000,null,facts)).toBe(4165);
-  expect(dailyRequired(24900,facts)).toBe(3735);
+  expect(dailyRequired(24900,facts)).toBe(1992); // a one-day offer: $2 floor and 8% of its price (2 Dec 2026)
   expect(dailyRequired(2000,facts)).toBe(750);
  });
  it("quantity deals only where she buys several, like the standing offers (live 2 Dec 2026: 2 motorbikes, 2 juicers, 2 choppers)",()=>{
@@ -35,8 +35,15 @@ describe("daily offers: the brain's proposals",()=>{
    expect(l.slug).not.toBe("dear"); // one piece over $60
   }
  });
+ it("makes no offer at all when 15% off would go under Taager's minimum (live Wednesday offers, 2 Dec 2026)",()=>{
+  // The camping chair: 99 SAR, Taager minimum 90. The old rule offered 90 ("save 9 riyals"); now nothing.
+  expect(proposeDailyOffers(inputs([L("chair","home",9900,6000,9000)]),sa)).toEqual([]);
+  // Room above the minimum: about 20% off, never less than 15%.
+  const ok=proposeDailyOffers(inputs([L("lamp","home",19900,9000,12000)]),sa);
+  expect(ok).toHaveLength(1);expect(ok[0]!.meta.saving_pct).toBeGreaterThanOrEqual(15);
+ });
  it("never proposes a loss, a thin offer, or a price above what the product costs anyway",()=>{
-  const shelf=[L("blender","kitchen",14900,7700,14000),L("rack","organize",9900,5000,9000),L("thin","home",12900,11800,12000),L("serum","beauty",6900,3000,6000),L("basket","home",12900,10000,12000)];
+  const shelf=[L("blender","kitchen",14900,7000,11000),L("rack","organize",9900,5000,9000),L("thin","home",12900,11800,12000),L("serum","beauty",6900,3000,6000),L("basket","home",12900,10000,12000)];
   const out=proposeDailyOffers(inputs(shelf),sa);
   expect(out.length).toBeGreaterThan(0);
   expect(out.some(o=>o.listing_id==="id-thin")).toBe(false);
@@ -44,30 +51,31 @@ describe("daily offers: the brain's proposals",()=>{
    const l=shelf.find(x=>x.listing_id===o.listing_id)!;
    const profit=o.quantity===1?dailyProfit(o.price_minor,l.cost_minor,l.floor_minor,facts):dailyProfit(o.price_minor,o.quantity*l.cost_minor,null,facts);
    expect(profit).toBeGreaterThanOrEqual(dailyRequired(o.price_minor,facts));
-   expect(o.price_minor).toBeLessThanOrEqual(Math.floor(o.quantity*l.price_minor*0.95));
+   expect(o.price_minor).toBeLessThanOrEqual(Math.floor(o.quantity*l.price_minor*0.85)); // at least 15% off (owner, 2 Dec 2026)
    expect(o.price_minor).toBeGreaterThanOrEqual(o.quantity*l.floor_minor!); // never under the supplier's minimum
    expect(o.meta.profit_minor).toBe(profit);
   }
  });
  it("passes on a supplier sale only when it lasts 3 days past the day, at full cost until discounts are proven",()=>{
-  const sale=(expires:string)=>({price_minor:12000,cost_minor:7000,starts_at:"2026-11-25T00:00:00",expires_at:expires});
-  const long=proposeDailyOffers(inputs([L("blender","kitchen",14900,7700,14000,{supplier_sale:sale("2026-12-06T00:00:00")})]),sa);
+  const sale=(expires:string)=>({price_minor:10000,cost_minor:6000,starts_at:"2026-11-25T00:00:00",expires_at:expires});
+  const long=proposeDailyOffers(inputs([L("blender","kitchen",14900,7000,11000,{supplier_sale:sale("2026-12-06T00:00:00")})]),sa);
   expect(long[0]).toMatchObject({kind:"taager_sale",quantity:1});
-  expect(long[0]!.price_minor).toBeGreaterThanOrEqual(12000);
-  expect(long[0]!.meta.profit_minor).toBe(dailyProfit(long[0]!.price_minor,7700,14000,facts));
-  const short=proposeDailyOffers(inputs([L("blender","kitchen",14900,7700,14000,{supplier_sale:sale("2026-12-03T00:00:00")})]),sa);
+  expect(long[0]!.price_minor).toBeGreaterThanOrEqual(11000); // the regular minimum until discounts are proven
+  expect(long[0]!.price_minor).toBeLessThanOrEqual(Math.floor(14900*0.85));
+  expect(long[0]!.meta.profit_minor).toBe(dailyProfit(long[0]!.price_minor,7000,11000,facts));
+  const short=proposeDailyOffers(inputs([L("blender","kitchen",14900,7000,11000,{supplier_sale:sale("2026-12-03T00:00:00")})]),sa);
   expect(short.every(o=>o.kind!=="taager_sale")).toBe(true);
  });
  it("leaves out products offered in the last 7 days, products with delivery in the price, and near-identical products",()=>{
-  const shelf=[L("a","kitchen",14900,7700,14000,{last_offered:"2026-11-26"}),L("b","kitchen",14900,7700,14000,{delivery_included:true}),
-   L("c","kitchen",14900,7700,14000,{title:"خلاط كهربائي أبيض"}),L("d","beauty",14900,7700,14000,{title:"خلاط كهربائي أسود"}),L("e","home",14900,7700,14000,{last_offered:"2026-11-20",title:"مصباح طاولة"})];
+  const shelf=[L("a","kitchen",14900,7000,11000,{last_offered:"2026-11-26"}),L("b","kitchen",14900,7000,11000,{delivery_included:true}),
+   L("c","kitchen",14900,7000,11000,{title:"خلاط كهربائي أبيض"}),L("d","beauty",14900,7000,11000,{title:"خلاط كهربائي أسود"}),L("e","home",14900,7000,11000,{last_offered:"2026-11-20",title:"مصباح طاولة"})];
   const ids=proposeDailyOffers(inputs(shelf),sa).map(o=>o.listing_id);
   expect(ids).not.toContain("id-a");expect(ids).not.toContain("id-b");
   expect(ids.filter(i=>i==="id-c"||i==="id-d")).toHaveLength(1);
   expect(ids).toContain("id-e");
  });
  it("spreads across sections, stops at 12, puts fresh products first, and never pads",()=>{
-  const many=Array.from({length:30},(_,n)=>L("p"+n,["kitchen","home","beauty","organize","wellness"][n%5]!,14900,7700,14000,{title:"منتج فريد رقم"+n+" نوع"+n}));
+  const many=Array.from({length:30},(_,n)=>L("p"+n,["kitchen","home","beauty","organize","wellness"][n%5]!,14900,7000,11000,{title:"منتج فريد رقم"+n+" نوع"+n}));
   many[7]!.created_at="2026-11-20T00:00:00Z";many[7]!.stock_per_day=9;
   const out=proposeDailyOffers(inputs(many),sa);
   expect(out).toHaveLength(12);
@@ -76,10 +84,10 @@ describe("daily offers: the brain's proposals",()=>{
   expect(Math.max(...Object.values(per))).toBeLessThanOrEqual(3);
   expect(new Set(out.map(o=>o.kind)).size).toBeGreaterThan(1);
   expect(proposeDailyOffers(inputs([L("thin","home",12900,11800,12000)]),sa)).toEqual([]);
-  expect(proposeDailyOffers(inputs([L("one","home",14900,7700,14000)]),sa)).toHaveLength(1);
+  expect(proposeDailyOffers(inputs([L("one","home",14900,7000,11000)]),sa)).toHaveLength(1);
  });
  it("keeps a set cheaper than its pieces",()=>{
-  const out=proposeDailyOffers(inputs([L("blender","kitchen",14900,7700,14000,{is_bundle:true,in_sets:[{price_minor:22900,separate_minor:23000,quantity:1}]})]),sa);
+  const out=proposeDailyOffers(inputs([L("blender","kitchen",14900,7000,11000,{is_bundle:true,in_sets:[{price_minor:22900,separate_minor:23000,quantity:1}]})]),sa);
   expect(out).toEqual([]);
  });
  it("builds a counts-only analytics query and refuses odd input",()=>{

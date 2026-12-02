@@ -28,7 +28,11 @@ export type DailyProposal = {
   /** For the owner's eyes only: why this product, what it saves her, what it earns. */
   meta: { why: string; saving_pct: number; regular_minor: number; profit_minor: number; category: string | null };
 };
-const MAX = 12, PER_SECTION = 3, MIN_SAVING = 0.05, REPEAT_DAYS = 7, DAY = 86_400_000;
+// 2 Dec 2026, owner: "a customer looking at a daily offer should expect a huge discount" (the section showed 90 instead
+// of 99). A daily offer saves at least 15% (aims for about 20%) or it is not made; fewer offers, never filler. It may
+// earn less than the normal 15% band for one day, never less than the $2 floor and 8% of its price.
+export const DAILY_MIN_SAVING = 0.15, DAILY_MIN_MARGIN_BPS = 800;
+const MAX = 12, PER_SECTION = 3, MIN_SAVING = DAILY_MIN_SAVING, REPEAT_DAYS = 7, DAY = 86_400_000;
 const supplierUtc = (t: string | null | undefined) => (t ? Date.parse(/(Z|[+-]\d{2}:?\d{2})$/.test(t) ? t : t + "Z") : NaN);
 
 /** Delivered profit exactly as the database computes it (store_profit minus the market's cost of undelivered orders). */
@@ -36,7 +40,7 @@ export function dailyProfit(price: number, cost: number, floor: number | null, f
   return price - cost - Math.ceil((Math.max(0, price - (floor ?? cost)) * f.vat_added_profit_bps) / 10000) - f.undelivered_cost_minor;
 }
 /** What an offer at this price must earn: the market's floor per delivered order and the band's minimum margin. */
-export const dailyRequired = (price: number, f: DailyFacts) => Math.max(f.margin_floor_minor, Math.ceil((price * f.margin_min_bps) / 10000));
+export const dailyRequired = (price: number, f: DailyFacts) => Math.max(f.margin_floor_minor, Math.ceil((price * Math.min(f.margin_min_bps, DAILY_MIN_MARGIN_BPS)) / 10000));
 
 const words = (t: string) => new Set(t.normalize("NFKC").replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3));
 function alike(a: DailyListing, b: DailyListing): boolean {
@@ -86,7 +90,7 @@ function candidateFor(l: DailyListing, i: DailyInputs, m: MarketFacts, dayStart:
     // proposed "2 kids' motorbikes", "2 slow juicers", "2 vegetable choppers".
     if (l.is_bundle || l.price_minor > usdToMinor(QUANTITY_MAX_SINGLE_USD, m) || !QUANTITY_SECTIONS.includes(l.category ?? "")) return null;
     const single = dailyProfit(unitNow, l.cost_minor, l.floor_minor, f);
-    for (const [q, share] of [[2, 0.9], [3, 0.87]] as const) {
+    for (const [q, share] of [[2, 0.8], [3, 0.75]] as const) {
       const standing = l.standing_quantity?.find((s) => s.quantity === q)?.price_minor;
       const regular = Math.min(q * unitNow, standing ?? q * unitNow);
       const tier = f.taager_discounts_proven ? l.tiers?.find((t) => t.quantity === q && t.cost_minor < q * l.cost_minor) : undefined;
@@ -98,10 +102,10 @@ function candidateFor(l: DailyListing, i: DailyInputs, m: MarketFacts, dayStart:
     }
     return null;
   };
-  // 3. A one-day lower price out of our own margin: about 12% off, never under the supplier's minimum, never under the band.
+  // 3. A one-day lower price out of our own margin: about 20% off (at least 15%), never under the supplier's minimum.
   const markdown = (): Candidate | null => {
     const lowest = Math.max(l.floor_minor ?? 1, l.cost_minor + 1);
-    const p = pick(lowest, Math.floor(unitNow * (1 - MIN_SAVING)), Math.round(unitNow * 0.88), m, (v) => dailyProfit(v, l.cost_minor, l.floor_minor, f) >= dailyRequired(v, f) && setsOk(v));
+    const p = pick(lowest, Math.floor(unitNow * (1 - MIN_SAVING)), Math.round(unitNow * 0.8), m, (v) => dailyProfit(v, l.cost_minor, l.floor_minor, f) >= dailyRequired(v, f) && setsOk(v));
     return p === null ? null : out("markdown", 1, p, unitNow, dailyProfit(p, l.cost_minor, l.floor_minor, f), "one-day lower price paid from the margin above the band's floor");
   };
   return preferQuantity ? quantity() ?? markdown() : markdown() ?? quantity();
@@ -119,13 +123,18 @@ export function proposeDailyOffers(i: DailyInputs, m: MarketFacts): DailyProposa
   const seed = Math.floor(dayStart / DAY);
   const all = i.listings.map((l, n) => candidateFor(l, i, m, dayStart, dayEnd, (seed + n) % 3 === 0)).filter((c): c is Candidate => c !== null)
     .sort((a, b) => b.points - a.points || a.l.slug.localeCompare(b.l.slug));
-  const chosen: Candidate[] = [], perSection: Record<string, number> = {};
-  for (const c of all) {
-    if (chosen.length >= MAX) break;
-    const section = c.l.category ?? "other";
-    if ((perSection[section] ?? 0) >= PER_SECTION || chosen.some((x) => alike(x.l, c.l))) continue;
-    perSection[section] = (perSection[section] ?? 0) + 1;
-    chosen.push(c);
+  const chosen: Candidate[] = [], perSection: Record<string, number> = {}, perKind: Record<string, number> = {};
+  // Two passes: first at most 8 of one kind of offer (a day of twelve price cuts reads as one offer), then fill up.
+  for (const kindCap of [8, MAX]) {
+    for (const c of all) {
+      if (chosen.length >= MAX) break;
+      const section = c.l.category ?? "other";
+      if (chosen.includes(c) || (perKind[c.kind] ?? 0) >= kindCap) continue;
+      if ((perSection[section] ?? 0) >= PER_SECTION || chosen.some((x) => x.l.listing_id === c.l.listing_id || alike(x.l, c.l))) continue;
+      perSection[section] = (perSection[section] ?? 0) + 1;
+      perKind[c.kind] = (perKind[c.kind] ?? 0) + 1;
+      chosen.push(c);
+    }
   }
   return chosen.map(({ kind, listing_id, quantity, price_minor, meta }) => ({ kind, listing_id, quantity, price_minor, meta }));
 }

@@ -56,7 +56,7 @@ describe("the brain's daily loop",()=>{
   const dailyInputs={today:"2026-11-28",target:{day:"2026-11-29",starts_at:"2026-11-28T21:00:00Z",ends_at:"2026-11-29T21:00:00Z"},
    yesterday:{day:"2026-11-27",starts_at:"2026-11-26T21:00:00Z",ends_at:"2026-11-27T21:00:00Z",slugs:["blender"]},
    facts:{vat_added_profit_bps:1500,taager_discounts_proven:false,margin_floor_minor:750,margin_min_bps:1500,undelivered_cost_minor:0},
-   listings:[{listing_id:"x1",slug:"blender",title:"خلاط كهربائي",category:"kitchen",price_minor:14900,cost_minor:7700,floor_minor:14000},
+   listings:[{listing_id:"x1",slug:"blender",title:"خلاط كهربائي",category:"kitchen",price_minor:14900,cost_minor:7000,floor_minor:11000},
     {listing_id:"x2",slug:"thin",title:"منتج بهامش ضيّق",category:"home",price_minor:12900,cost_minor:11800,floor_minor:12000}]};
   const {db,calls,saved}=fakeDb({listings:[A],windows:[win(A)],dailyInputs} as never);
   const r=await runDaily(deps(db));
