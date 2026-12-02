@@ -31,7 +31,9 @@ export async function recheckLivePictures(d: { db: Db; market: string; anthropic
       if (!verdicts) { out.failed++; continue; }
       const pictures = { ...orderPictures(verdicts), verdicts, checked_at: new Date().toISOString() };
       out.checked++;
-      const media = pictures.order.map((id) => l.media.find((m) => m.id === id)).filter((m): m is Listing["media"][number] => !!m);
+      // Captions come from the step that SEES each picture; the writer never saw them and guessed (1 Dec: a closed case captioned "800 ml kettle").
+      const media = pictures.order.map((id) => { const m = l.media.find((x) => x.id === id); const alt = verdicts.find((v) => v.id === id)?.alt;
+        return m ? (alt ? { ...m, alt } : m) : undefined; }).filter((m): m is Listing["media"][number] => !!m);
       if (media.length && JSON.stringify(media) !== JSON.stringify(l.media)) {
         await d.db.patch("brain_listings", `store_code=eq.${d.market}&listing_id=eq.${l.listing_id}`, { media, updated_at: new Date().toISOString() });
         out.reordered++; out.dropped += l.media.length - media.length;

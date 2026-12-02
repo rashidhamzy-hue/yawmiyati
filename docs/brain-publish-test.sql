@@ -56,7 +56,7 @@ begin
  if not exists(select 1 from public.public_catalog_detail('sa',s) where description='وصف تجريبي للمنتج.') then raise exception 'detail'; end if;
  if not exists(select 1 from public.public_catalog_search('sa','تجريبي',10)) then raise exception 'search'; end if;
  pg:=public.public_product_page('sa',s);
- if pg->>'release'<>'public_approved' or jsonb_array_length(pg->'images')<>1 or pg->'images'->0->>'alt'<>'صورة المنتج' or pg->'page'->>'title'<>'منتج تجريبي'
+ if pg->>'release'<>'public_approved' or jsonb_array_length(pg->'images')<>1 or pg->'images'->0->>'alt'<>'منتج تجريبي' or pg->'page'->>'title'<>'منتج تجريبي'
     or pg::text like '%internal note%' or pg::text ilike '%taager%' or pg::text like '%FIXSKU%' or pg->'page' ? 'issues' then raise exception 'page %',pg; end if;
 
  -- Taager marks product 3 out of stock on the next sync: hidden without any owner action.

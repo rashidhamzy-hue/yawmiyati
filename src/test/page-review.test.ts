@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {parseReview,reviewLivePages,shopperView} from "../../supabase/functions/_shared/brain/page-review";
+import {parseReview,reviewLivePages,shopperView,supplierText} from "../../supabase/functions/_shared/brain/page-review";
 import type {Db} from "../../supabase/functions/_shared/brain/db";
 
 // The shopper's review of live pages (2 Dec 2026): the boxing set's second piece was a "volleyball".
@@ -70,4 +70,21 @@ describe("shopper review of live pages",()=>{
   const r=await reviewLivePages({db:fresh.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:fresh.fetchImpl,staleOnly:true,act:true});
   expect(r.reviewed).toBe(0);expect(fresh.sent).toHaveLength(0);
  });
+});
+
+describe("shopper review: the supplier's data it checks against",()=>{
+  it("reads every supplier field, not only the first description, so real supplier facts are not reported as invented",()=>{
+    const row={name:"Cordless slicer",listing:{description:"<p>Electric slicer</p>"},
+      detail:{product:{description:"Electric slicer with 3 blades"},variant:{attributes:[{name:"Charging time",value:"3 hours"},{name:"Size",value:"19.5 x 11 x 27 cm"}],images:["https://x/1.jpg"],id:"1234567890abcdef12345678"},
+        specs:{material:"Stainless steel 304"}}};
+    const t=supplierText(row,9000);
+    for(const f of ["3 hours","19.5 x 11 x 27 cm","Stainless steel 304","3 blades"]) expect(t).toContain(f);
+    expect(t).not.toContain("https://");
+    expect(t).not.toContain("1234567890abcdef");
+    expect(t.match(/Electric slicer/g)?.length).toBe(1);
+  });
+  it("is empty without a supplier row and respects the length cap",()=>{
+    expect(supplierText(undefined,100)).toBe("");
+    expect(supplierText({name:"x".repeat(50),detail:{a:"y".repeat(500)}},120).length).toBe(120);
+  });
 });

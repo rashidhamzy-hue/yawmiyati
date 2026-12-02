@@ -15,19 +15,19 @@ export type ReviewVerdict = { verdict: "ok" | "fix" | "hide"; problems: ReviewPr
 export type ReviewResult = { reviewed: number; ok: number; fix: number; hide: number; paused: string[]; failed: number; cost_microusd: number; stopped?: string;
   findings: { sku: string; verdict: string; problems: ReviewProblem[] }[] };
 
-type Live = { listing_id: string; sku: string; slug: string; updated_at: string; paused: unknown; price_minor: number };
+type Live = { listing_id: string; sku: string; slug: string; updated_at: string; paused: unknown; price_minor: number; run_id?: string | null; taager_product_id?: string | number | null };
 
 export const REVIEW_SYSTEM = `You check ONE product page of an Arabic online store for women in Saudi Arabia (cash on delivery) before shoppers see it.
-You get: what the page shows (JSON), the supplier's own data for the product and for each piece of a set, and the photos (the first one is the page's lead photo, then one photo per set piece, in the order of "set_pieces").
+You get: what the page shows (JSON), the supplier's own data for the product and for each piece of a set, the facts our research confirmed on real web pages ("research_facts"), and some photos: the page's lead photo, then one photo per set piece, in the order of "set_pieces". The page's gallery has more photos that you do not see.
 Judge ONLY what the shopper sees on the page and in the photos. The supplier's data is for checking facts: it is never shown to her, so never report something that is only in the supplier's data.
-Report only REAL problems a shopper or the store owner would object to. NEVER list something you checked and found fine: no "this is fine", "no issue", "consistent", "supported" entries. Not leaving a supplier claim out, not style preferences, not missing nice-to-have details.
+Report only REAL problems a shopper or the store owner would object to. When you are not sure, do not report it. NEVER list something you checked and found fine: no "this is fine", "no issue", "consistent", "supported" entries. Not leaving a supplier claim out, not style preferences, not missing nice-to-have details.
 "delivery" in the page JSON is plain text and is correct as written. Report at most the 5 most important problems.
 Problem kinds:
 - unclear_set_piece: a set piece whose name or one-line description does not make clear what it is, or does not match its photo or the supplier's data.
 - mistranslation: Arabic text that renders a supplier term wrongly. Example: the supplier's "Magic Flying Ball" (a light-up ball that flies back to the hand) written «كرة طائرة», which means a volleyball.
-- wrong_photo: the lead photo does not show this product, shows a different item, or is a collage or text-heavy banner instead of the product.
+- wrong_photo: the lead photo shows a DIFFERENT item, or is a collage or text-heavy banner instead of the product. A photo that shows the product from one side, in its case or box, or only part of it is not wrong. Never report that something is "not shown" in the photos: the gallery you do not see may show it.
 - title_mismatch: the title promises something the photos or data do not show, or hides a piece of the set.
-- unsupported_claim: a claim, number or feature that is not in the supplier's data.
+- unsupported_claim: a claim, number or feature that is in NEITHER the supplier's data NOR research_facts. The supplier's data is long and mixes Arabic and English: search all of it (numbers may be written differently, e.g. "3h", "3 hours", «3 ساعات») before reporting. Never report a claim as unsupported because it is phrased differently or is a fair translation.
 - confusing_text: text that contradicts itself or the offer (for example "free delivery" and a delivery fee), or is hard to understand.
 - weak_offer: an offer that saves almost nothing (under 10%) or looks fake.
 - supplier_trace: the supplier's name, a supplier product code (like SA050302TY0099) or a source mentioned to the shopper.
@@ -55,12 +55,26 @@ export function parseReview(raw: unknown): ReviewVerdict | null {
 }
 
 const text = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, n) : "");
-function supplierText(row: { name?: string | null; listing?: unknown; detail?: unknown } | undefined, n: number): string {
+/** Every piece of text the supplier gave for a product (name, descriptions, attributes, specs), deduplicated: the writer
+ * saw all of it, so the reviewer must too, or it reports real supplier facts as "not in the supplier's data". */
+export function supplierText(row: { name?: string | null; listing?: unknown; detail?: unknown } | undefined, n: number): string {
   if (!row) return "";
-  const d = row.detail as Record<string, unknown> | undefined, l = row.listing as Record<string, unknown> | undefined;
-  const desc = [(d?.["product"] as Record<string, unknown> | undefined)?.["description"], d?.["description"], l?.["description"], (d?.["variant"] as Record<string, unknown> | undefined)?.["description"]]
-    .find((x) => typeof x === "string" && x.trim());
-  return [row.name ?? "", text(desc, n)].filter(Boolean).join(" — ");
+  const seen = new Set<string>(), parts: string[] = [];
+  const add = (v: string) => {
+    const t = v.replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim();
+    if (t.length < 2 || /^https?:\/\//.test(t) || /^[0-9a-f-]{20,}$/i.test(t) || /^\d{4}-\d\d-\d\dT/.test(t) || seen.has(t)) return;
+    for (const x of seen) if (x.includes(t)) return;
+    seen.add(t); parts.push(t);
+  };
+  const walk = (v: unknown, key = "", depth = 0) => {
+    if (depth > 6 || v == null) return;
+    if (typeof v === "string") { if (!/(^|_)(id|sku|url|image|images|media|slug|hash|token)$/i.test(key)) add(v); return; }
+    if (Array.isArray(v)) { for (const x of v) walk(x, key, depth + 1); return; }
+    if (typeof v === "object") for (const [k, x] of Object.entries(v as Record<string, unknown>)) walk(x, k, depth + 1);
+  };
+  if (row.name) add(row.name);
+  walk(row.detail); walk(row.listing);
+  return parts.join(" | ").slice(0, n);
 }
 
 /** What the shopper sees, kept short: the page fields that describe the product, its pieces and its offer. */
@@ -87,7 +101,7 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
   staleOnly?: boolean; act?: boolean }): Promise<ReviewResult> {
   const out: ReviewResult = { reviewed: 0, ok: 0, fix: 0, hide: 0, paused: [], failed: 0, cost_microusd: 0, findings: [] };
   const published = new Map((await d.db.select<{ id: string; slug: string }>("country_listings", `select=id,slug&store_code=eq.${d.market}&status=eq.published&limit=5000`)).map((x) => [x.id, x.slug]));
-  let rows = (await d.db.select<Omit<Live, "slug">>("brain_listings", `select=listing_id,sku,updated_at,paused,price_minor&store_code=eq.${d.market}&limit=5000`))
+  let rows = (await d.db.select<Omit<Live, "slug">>("brain_listings", `select=listing_id,sku,updated_at,paused,price_minor,run_id,taager_product_id&store_code=eq.${d.market}&limit=5000`))
     .filter((l) => published.has(l.listing_id) && (!d.only || d.only.includes(l.sku))).map((l) => ({ ...l, slug: published.get(l.listing_id)! }));
   if (d.staleOnly) {
     const last = new Map((await d.db.select<{ listing_id: string; reviewed_at: string }>("listing_reviews", `select=listing_id,reviewed_at&store_code=eq.${d.market}&order=reviewed_at.desc&limit=5000`))
@@ -106,8 +120,11 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
       const items = ((supplier?.detail as { variant?: { bundleItems?: { sku?: string; quantity?: number }[] } } | undefined)?.variant?.bundleItems ?? []).filter((b) => typeof b.sku === "string");
       const pieceRows = items.length ? await d.db.select<{ sku: string; name: string; listing: unknown; detail: unknown }>("taager_catalog",
         `select=sku,name,listing,detail&market=eq.${d.market}&sku=in.(${items.map((b) => encodeURIComponent(b.sku!)).join(",")})&limit=50`) : [];
-      const user = JSON.stringify({ page: view,
-        supplier: { product: supplierText(supplier, 1500), set_pieces: items.map((b) => ({ quantity: b.quantity, supplier: supplierText(pieceRows.find((p) => p.sku === b.sku), 600) })) } });
+      const analysis = l.run_id && l.taager_product_id ? (await d.db.select<{ research: { facts?: { fact?: string; cited?: boolean }[] } | null }>("brain_product_analysis",
+        `select=research&store_code=eq.${d.market}&run_id=eq.${l.run_id}&product_id=eq.${encodeURIComponent(String(l.taager_product_id))}&limit=1`).catch(() => []))[0] : undefined;
+      const research_facts = (analysis?.research?.facts ?? []).filter((f) => f.cited === true && typeof f.fact === "string").map((f) => f.fact as string).slice(0, 40);
+      const user = JSON.stringify({ page: view, research_facts,
+        supplier: { product: supplierText(supplier, 9000), set_pieces: items.map((b) => ({ quantity: b.quantity, supplier: supplierText(pieceRows.find((p) => p.sku === b.sku), 2500) })) } });
       const res = await callClaude({ apiKey: d.anthropicKey, model: d.model, maxTokens: 1600, fetchImpl: d.fetchImpl, timeoutMs: 90_000, images, system: REVIEW_SYSTEM, user });
       out.cost_microusd += res.metered.cost_microusd;
       await d.db.insert("brain_cost_ledger", { run_id: null, store_code: d.market, step: "review", item_ref: "review:" + l.sku, model: res.metered.model,
