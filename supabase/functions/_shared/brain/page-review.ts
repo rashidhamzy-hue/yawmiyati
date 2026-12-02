@@ -1,0 +1,120 @@
+// The shopper's review of every live product page (2 Dec 2026, owner: "the system shouldn't miss anything; I am bored of
+// repeating this"). Rules catch what we already know can go wrong; this catches what nobody wrote a rule for yet: one
+// small vision call per product compares what the page tells her (title, pieces, box, specs, offer, photos) with the
+// supplier's own data, the way the owner has been checking by hand (the volleyball that was a flying ball, the set
+// piece nobody could identify, the Taager code in the specs, the "free delivery" next to "28 SAR").
+// Verdicts: ok / fix (stays on the store, goes on the fix list) / hide (a shopper would be misled about what she gets:
+// paused at once when `act` is on, with the reason shown to the owner). Server only, inside the monthly AI budget.
+import { callClaude, extractJson } from "./anthropic.ts";
+import type { Db } from "./db.ts";
+
+export const REVIEW_KINDS = ["unclear_set_piece", "mistranslation", "wrong_photo", "title_mismatch", "unsupported_claim",
+  "confusing_text", "weak_offer", "supplier_trace", "other"] as const;
+export type ReviewProblem = { kind: (typeof REVIEW_KINDS)[number]; where: string; detail: string; fix: string };
+export type ReviewVerdict = { verdict: "ok" | "fix" | "hide"; problems: ReviewProblem[] };
+export type ReviewResult = { reviewed: number; ok: number; fix: number; hide: number; paused: string[]; failed: number; cost_microusd: number; stopped?: string;
+  findings: { sku: string; verdict: string; problems: ReviewProblem[] }[] };
+
+type Live = { listing_id: string; sku: string; slug: string; updated_at: string; paused: unknown; price_minor: number };
+
+export const REVIEW_SYSTEM = `You check ONE product page of an Arabic online store for women in Saudi Arabia (cash on delivery) before shoppers see it.
+You get: what the page shows (JSON), the supplier's own data for the product and for each piece of a set, and the photos (the first one is the page's lead photo, then one photo per set piece, in the order of "set_pieces").
+Report only REAL problems a shopper or the store owner would object to. Do not report style preferences, missing nice-to-have details or things that are fine.
+Problem kinds:
+- unclear_set_piece: a set piece whose name or one-line description does not make clear what it is, or does not match its photo or the supplier's data.
+- mistranslation: Arabic text that renders a supplier term wrongly. Example: the supplier's "Magic Flying Ball" (a light-up ball that flies back to the hand) written «كرة طائرة», which means a volleyball.
+- wrong_photo: the lead photo does not show this product, shows a different item, or is a collage or text-heavy banner instead of the product.
+- title_mismatch: the title promises something the photos or data do not show, or hides a piece of the set.
+- unsupported_claim: a claim, number or feature that is not in the supplier's data.
+- confusing_text: text that contradicts itself or the offer (for example "free delivery" and a delivery fee), or is hard to understand.
+- weak_offer: an offer that saves almost nothing (under 10%) or looks fake.
+- supplier_trace: the supplier's name, a supplier product code (like SA050302TY0099) or a source mentioned to the shopper.
+- other: anything else that would embarrass the store.
+verdict: "ok" when there is no problem; "hide" when a shopper would be misled about WHAT SHE RECEIVES (wrong photo, a piece she cannot identify, a mistranslated item, a false claim); otherwise "fix".
+Answer with JSON only: {"verdict":"ok|fix|hide","problems":[{"kind":"one of the kinds","where":"title|subtitle|bullets|in_box|set|specs|description|photos|offer|other","detail":"English, one sentence, quote the Arabic words","fix":"English, one sentence"}]}`;
+
+export function parseReview(raw: unknown): ReviewVerdict | null {
+  if (!raw || typeof raw !== "object") return null;
+  const r = raw as { verdict?: unknown; problems?: unknown };
+  if (r.verdict !== "ok" && r.verdict !== "fix" && r.verdict !== "hide") return null;
+  const problems = (Array.isArray(r.problems) ? r.problems : []).flatMap((p): ReviewProblem[] => {
+    if (!p || typeof p !== "object") return [];
+    const x = p as Record<string, unknown>;
+    const kind = (REVIEW_KINDS as readonly string[]).includes(String(x.kind)) ? (x.kind as ReviewProblem["kind"]) : "other";
+    const detail = typeof x.detail === "string" ? x.detail.trim().slice(0, 400) : "";
+    return detail ? [{ kind, where: typeof x.where === "string" ? x.where.slice(0, 20) : "other", detail, fix: typeof x.fix === "string" ? x.fix.trim().slice(0, 300) : "" }] : [];
+  }).slice(0, 8);
+  // A verdict that says something is wrong must say what; "ok" with problems listed is treated as "fix".
+  if (r.verdict !== "ok" && !problems.length) return null;
+  return { verdict: r.verdict === "ok" && problems.length ? "fix" : r.verdict, problems };
+}
+
+const text = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, n) : "");
+function supplierText(row: { name?: string | null; listing?: unknown; detail?: unknown } | undefined, n: number): string {
+  if (!row) return "";
+  const d = row.detail as Record<string, unknown> | undefined, l = row.listing as Record<string, unknown> | undefined;
+  const desc = [(d?.["product"] as Record<string, unknown> | undefined)?.["description"], d?.["description"], l?.["description"], (d?.["variant"] as Record<string, unknown> | undefined)?.["description"]]
+    .find((x) => typeof x === "string" && x.trim());
+  return [row.name ?? "", text(desc, n)].filter(Boolean).join(" — ");
+}
+
+/** What the shopper sees, kept short: the page fields that describe the product, its pieces and its offer. */
+export function shopperView(pg: Record<string, unknown>, priceMinor: number | null = null): { view: Record<string, unknown>; images: string[] } {
+  const page = (pg.page ?? {}) as Record<string, unknown>;
+  const bundle = (Array.isArray(pg.bundle) ? pg.bundle : []) as { name?: string; what?: string; quantity?: number; image?: string | null }[];
+  const media = (Array.isArray(pg.images) ? pg.images : []) as { id?: string }[];
+  const view = {
+    title: page.title, subtitle: page.subtitle, benefit_line: page.benefit_line, bullets: page.bullets, in_box: page.in_box,
+    specs: page.specs, description: text(page.description, 900),
+    set_pieces: bundle.map((b) => ({ name: b.name ?? null, what: b.what ?? null, quantity: b.quantity })),
+    price_minor: priceMinor, delivery_included: pg.delivery_included ?? null, free_delivery: pg.free_delivery ?? null,
+    sale: pg.sale ?? null, daily_offer: pg.daily ?? null, quantity_offers: pg.quantity_offers ?? [],
+  };
+  const lead = media[0]?.id ? [`https://media.taager.com/${media[0].id}`] : [];
+  const pieces = bundle.map((b) => (b.image ? `https://media.taager.com/${b.image}` : null)).filter((x): x is string => !!x);
+  return { view, images: [...lead, ...pieces].slice(0, 6) };
+}
+
+export async function reviewLivePages(d: { db: Db; market: string; anthropicKey: string; model: string; fetchImpl?: typeof fetch; limit?: number; only?: string[];
+  staleOnly?: boolean; act?: boolean }): Promise<ReviewResult> {
+  const out: ReviewResult = { reviewed: 0, ok: 0, fix: 0, hide: 0, paused: [], failed: 0, cost_microusd: 0, findings: [] };
+  const published = new Map((await d.db.select<{ id: string; slug: string }>("country_listings", `select=id,slug&store_code=eq.${d.market}&status=eq.published&limit=5000`)).map((x) => [x.id, x.slug]));
+  let rows = (await d.db.select<Omit<Live, "slug">>("brain_listings", `select=listing_id,sku,updated_at,paused,price_minor&store_code=eq.${d.market}&limit=5000`))
+    .filter((l) => published.has(l.listing_id) && (!d.only || d.only.includes(l.sku))).map((l) => ({ ...l, slug: published.get(l.listing_id)! }));
+  if (d.staleOnly) {
+    const last = new Map((await d.db.select<{ listing_id: string; reviewed_at: string }>("listing_reviews", `select=listing_id,reviewed_at&store_code=eq.${d.market}&order=reviewed_at.desc&limit=5000`))
+      .map((x) => [x.listing_id, x.reviewed_at] as const).reverse());
+    rows = rows.filter((l) => !last.has(l.listing_id) || Date.parse(last.get(l.listing_id)!) < Date.parse(l.updated_at));
+  }
+  rows = rows.slice(0, d.limit ?? 60);
+  for (const l of rows) {
+    const budget = await d.db.rpc<{ remaining_microusd?: number } | null>("brain_budget_state_core", {}).catch(() => null);
+    if (budget && typeof budget.remaining_microusd === "number" && budget.remaining_microusd < 100_000) { out.stopped = "monthly AI budget"; break; }
+    try {
+      const pg = await d.db.rpc<Record<string, unknown> | null>("public_product_page_live_one", { p_store: d.market, p_slug: l.slug });
+      if (!pg) { out.failed++; continue; }
+      const { view, images } = shopperView(pg, l.price_minor);
+      const supplier = (await d.db.select<{ sku: string; name: string; listing: unknown; detail: unknown }>("taager_catalog", `select=sku,name,listing,detail&market=eq.${d.market}&sku=eq.${encodeURIComponent(l.sku)}&limit=1`))[0];
+      const items = ((supplier?.detail as { variant?: { bundleItems?: { sku?: string; quantity?: number }[] } } | undefined)?.variant?.bundleItems ?? []).filter((b) => typeof b.sku === "string");
+      const pieceRows = items.length ? await d.db.select<{ sku: string; name: string; listing: unknown; detail: unknown }>("taager_catalog",
+        `select=sku,name,listing,detail&market=eq.${d.market}&sku=in.(${items.map((b) => encodeURIComponent(b.sku!)).join(",")})&limit=50`) : [];
+      const user = JSON.stringify({ page: view,
+        supplier: { product: supplierText(supplier, 1500), set_pieces: items.map((b) => ({ quantity: b.quantity, supplier: supplierText(pieceRows.find((p) => p.sku === b.sku), 600) })) } });
+      const res = await callClaude({ apiKey: d.anthropicKey, model: d.model, maxTokens: 900, fetchImpl: d.fetchImpl, timeoutMs: 90_000, images, system: REVIEW_SYSTEM, user });
+      out.cost_microusd += res.metered.cost_microusd;
+      await d.db.insert("brain_cost_ledger", { run_id: null, store_code: d.market, step: "review", item_ref: "review:" + l.sku, model: res.metered.model,
+        input_tokens: res.metered.input_tokens, output_tokens: res.metered.output_tokens, cache_read_tokens: res.metered.cache_read_tokens,
+        cache_write_tokens: res.metered.cache_write_tokens, web_searches: 0, cost_microusd: res.metered.cost_microusd });
+      const v = parseReview(extractJson(res.text));
+      if (!v) { out.failed++; continue; }
+      out.reviewed++; out[v.verdict]++;
+      await d.db.insert("listing_reviews", { store_code: d.market, listing_id: l.listing_id, verdict: v.verdict, problems: v.problems, model: res.metered.model, cost_microusd: res.metered.cost_microusd });
+      if (v.verdict !== "ok") out.findings.push({ sku: l.sku, verdict: v.verdict, problems: v.problems });
+      if (v.verdict === "hide" && d.act && !l.paused) {
+        const reason = "Shopper review: " + v.problems.map((p) => p.detail).join(" ").slice(0, 360);
+        if (await d.db.rpc<boolean>("brain_pause_listing", { p_store: d.market, p_listing: l.listing_id, p_reason: reason })) out.paused.push(l.sku);
+      }
+    } catch { out.failed++; }
+  }
+  return out;
+}

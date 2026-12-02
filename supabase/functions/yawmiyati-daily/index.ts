@@ -20,6 +20,7 @@ import { createDb } from "../_shared/brain/db.ts";
 import { isMarket, type Market } from "../_shared/brain/markets.ts";
 import { planningBaseBps } from "../_shared/brain/runner.ts";
 import { proposeDailyOffers, type DailyInputs } from "../_shared/brain/daily-offers.ts";
+import { reviewLivePages } from "../_shared/brain/page-review.ts";
 import { proposeReprices, proposeStandingOffers, runDaily } from "../_shared/learn/daily.ts";
 import { contentTrial, step, waitingForBatches } from "../_shared/brain/runner.ts";
 import { knownModel } from "../_shared/brain/anthropic.ts";
@@ -111,6 +112,18 @@ Deno.serve(async (req) => {
       const dry = (body as { dry?: unknown }).dry === true;
       const r = await proposeStandingOffers(db, store, (await loadMarket(db, store)).m, Date.now(), !dry);
       return json({ summary: r.summary, saved: r.saved, kinds: r.rows.reduce((k: Record<string, number>, x) => ({ ...k, [String(x.kind)]: (k[String(x.kind)] ?? 0) + 1 }), {}), ...(dry ? { rows: r.rows } : {}) }, 200);
+    }
+    if (body.action === "review") {
+      // Scheduler secret only: the shopper's review of live product pages (all, or the given SKUs). "act" pauses a page
+      // a shopper would be misled by; without it nothing on the store changes.
+      if (!byCron) return json({ error: "unauthorized" }, 401);
+      if (!anthropicKey) return json({ error: "missing secret ANTHROPIC_API_KEY" }, 400);
+      const b = body as { skus?: unknown; act?: unknown; stale_only?: unknown; limit?: unknown };
+      const settings = (await db.select<{ research_model: string }>("brain_settings", `select=research_model&store_code=eq.${store}`))[0];
+      const only = Array.isArray(b.skus) ? (b.skus.filter((x) => typeof x === "string") as string[]).slice(0, 200) : undefined;
+      const limit = typeof b.limit === "number" && b.limit >= 1 && b.limit <= 200 ? Math.floor(b.limit) : 60;
+      return json(await reviewLivePages({ db, market: store, anthropicKey, model: settings?.research_model ?? "claude-haiku-5-5", only, limit,
+        staleOnly: b.stale_only === true, act: b.act === true }), 200);
     }
     if (body.action === "daily_offers") {
       // Scheduler secret only: tomorrow's daily offers worked out again from today's costs (proposals; dry run saves nothing).

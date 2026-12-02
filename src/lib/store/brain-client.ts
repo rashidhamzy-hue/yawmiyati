@@ -75,6 +75,9 @@ export type StoreCheck = {
 export const STORE_CHECK_RULES: Record<string, string> = {
   weak_main_picture: "no photo shows the whole product sharply: needs a better first picture",
   set_not_described: "a set whose pieces are not all named in Arabic, each with one line saying what it is",
+  shopper_review: "the daily AI shopper review found a problem on the page (unclear piece, translation, photo, claim or offer)",
+  supplier_code_on_page: "the page shows the supplier's product code",
+  under_taager_minimum: "priced under Taager's minimum selling price",
   margin_above_band: "profit above the margin band: the price may be too high to sell",
   margin_below_band: "profit under the margin band or the $2 floor",
   no_quantity_deal: "she would buy several (beauty, fashion, home, organizing, up to $60) and Taager sells 2+ cheaper, but no quantity deal is on",
