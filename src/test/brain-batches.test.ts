@@ -272,3 +272,64 @@ describe("audience screen",()=>{
   expect(audienceCheck({title:"مرتبة تدليك حراري لكامل الجسم"})).toEqual([]);
  });
 });
+
+import {reviseFromReviews} from "../../supabase/functions/_shared/brain/runner.ts";
+describe("what the shopper review finds goes back to the page writer",()=>{
+ // A page the checker finds nothing wrong with (three questions, nothing invented).
+ const CLEAN={title:"منتج مميز",benefit_line:"يرتّب يومكِ بخطوة بسيطة.",description:"وصف عربي واضح.",bullets:["فائدة أولى","فائدة ثانية","فائدة ثالثة"],
+  faq:[{q:"هل هو سهل؟",a:"نعم، سهل الاستخدام."},{q:"هل يناسب البيت؟",a:"نعم، يناسب البيت."},{q:"هل يحتاج تركيب؟",a:"لا يحتاج تركيبا."}],
+  seo:{title:"منتج مميز",meta_description:"وصف",slug:"product"},category:"home"};
+ async function published(over:Parameters<typeof world>[0]={}){
+  const w=world({...over,ai:{page:()=>({content:[{type:"text",text:JSON.stringify(CLEAN)}],usage:{input_tokens:3000,output_tokens:1500},stop_reason:"end_turn"})}});const run=await w.advance();
+  const page=w.t.brain_product_analysis.find(r=>r.stage==="selected")!;
+  page.owner_decision="approved";
+  const sku=String(w.t.taager_catalog.find(t=>t.product_id===page.product_id)!.sku);
+  const listing={store_code:"sa",listing_id:"aaaaaaaa-1111-4111-8111-111111111111",variant_id:"bbbbbbbb-1111-4111-8111-111111111111",sku,taager_product_id:page.product_id,taager_variant_id:page.variation_id,
+   run_id:run.id,price_minor:14900,category:"home",page:{},media:[],updated_at:"2026-12-02T08:00:00Z"};
+  (w.t.brain_listings ??= []).push(listing);
+  const review={listing_id:listing.listing_id,reviewed_at:"2026-12-02T09:00:00Z",verdict:"fix",problems:[{kind:"unsupported_claim",detail:"The page says «2 لتر» per pot; the supplier says 1 litre per pot.",fix:"Write 1 litre per pot."}]};
+  const replaced:Record<string,unknown>[]=[];
+  const db={...w.db,rpc:async(fn:string,args:Record<string,unknown>)=>{
+   if(fn==="listing_review_latest_core")return [review];
+   if(fn==="brain_revise_page_core"){replaced.push(args);return {updated:1,published:0,skipped:[]};}
+   return w.db.rpc(fn,args as never);}} as typeof w.db;
+  return {w,run,page,listing,review,replaced,deps:{...w.deps,db}};
+ }
+ it("rewrites the page with the reviewer's findings and replaces it only when the checker finds nothing",async()=>{
+  const x=await published();
+  const before=x.w.ai.calls.page;
+  const r=await reviseFromReviews(x.deps);
+  expect(r.revised).toEqual([x.listing.sku]);
+  expect(x.w.ai.calls.page).toBe(before+1);
+  // The writer was told exactly what the reviewer found.
+  const sent=JSON.stringify(x.w.ai.seen.at(-1));
+  expect(sent).toContain("shopper_review");expect(sent).toContain("1 litre per pot");
+  const c=x.replaced[0]!.p_content as Record<string,unknown>;
+  expect(x.replaced[0]!.p_listing).toBe(x.listing.listing_id);
+  expect(c.issues).toEqual([]);expect(c.revised_for_review).toBe(x.review.reviewed_at);expect(c.review_revisions).toBe(1);
+  expect(x.w.t.brain_cost_ledger.some(l=>String(l.item_ref).startsWith("revise:"))).toBe(true);
+ },30_000);
+ it("does not pay twice for the same review, stops after two rewrites, and skips a page changed since its review",async()=>{
+  const x=await published();
+  (x.page.content as Record<string,unknown>).revised_for_review=x.review.reviewed_at;
+  expect((await reviseFromReviews(x.deps)).skipped[0]!.reason).toMatch(/already rewritten/);
+  (x.page.content as Record<string,unknown>).revised_for_review="earlier";(x.page.content as Record<string,unknown>).review_revisions=2;
+  expect((await reviseFromReviews(x.deps)).skipped[0]!.reason).toMatch(/waits for the owner/);
+  x.listing.updated_at="2026-12-02T10:00:00Z"; // the page changed after the review: the next review reads it first
+  const r=await reviseFromReviews(x.deps);
+  expect(r.skipped).toEqual([]);expect(r.revised).toEqual([]);expect(x.replaced).toEqual([]);
+ },30_000);
+ it("a rewrite the checker still flags leaves the live page alone and is recorded",async()=>{
+  const bad={content:[{type:"text",text:JSON.stringify({title:"منتج مميز",benefit_line:"سطر.",description:"هذا المنتج حلو كتير وبس.",bullets:["أ","ب","ج"],seo:{title:"منتج",meta_description:"وصف",slug:"p"},category:"home",faq:[]})}],usage:{input_tokens:3000,output_tokens:1500},stop_reason:"end_turn"};
+  const x=await published();
+  const n0=x.w.ai.calls.page;
+  const deps={...x.deps,fetchImpl:fakeAnthropicWith(x,bad,n0)};
+  const r=await reviseFromReviews(deps);
+  expect(r.still_flagged).toEqual([x.listing.sku]);expect(x.replaced).toEqual([]);
+  expect((x.page.content as Record<string,unknown>).revised_for_review).toBe(x.review.reviewed_at);
+  expect((x.page.content as Record<string,unknown>).revision_issues).toEqual(expect.arrayContaining(["needs_fix"]));
+ },30_000);
+});
+function fakeAnthropicWith(_x:unknown,reply:unknown,_n:number){
+ return (async()=>new Response(JSON.stringify(reply),{status:200})) as unknown as typeof fetch;
+}
