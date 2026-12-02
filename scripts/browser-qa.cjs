@@ -42,7 +42,8 @@ async function main(){
      assert.ok(!schema.some(raw=>/"@type"\s*:\s*"(Product|Offer)"/.test(raw)),label+": commercial schema leaked");
      const hero=page.locator("main > #store-hero:first-child");
      assert.equal(await hero.count(),1,label+": country hero must open the homepage");
-     assert.equal(await page.locator("#store-hero + #discover").count(),1,label+": department discovery must follow hero");
+     // Today's offers sit between the hero and the sections when the day has approved offers (live since 2 Dec 2026).
+     assert.equal(await page.locator("#store-hero + #discover, #store-hero + [data-daily-offers] + #discover").count(),1,label+": department discovery must follow hero (or today's offers)");
      assert.equal(await page.locator("#discover + #collection").count(),1,label+": product shelf must follow department discovery");
      if(width===390)await page.screenshot({path:path.join(output,label+"-first-screen.png"),animations:"disabled"});
      const firstDepartment=page.locator("#discover nav a").first();
