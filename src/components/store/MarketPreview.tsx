@@ -128,7 +128,6 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch=""}:{m
       </div>
      </div>
     </section>}
-   {homePage&&offers.state==="off"&&!previewCatalogActive()&&<DailyOffersSection market={market}/>}
    {!slug&&!searchOnly&&<>
     <section id="discover" aria-labelledby="discover-title" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-5 sm:px-6 lg:px-8">
     <div role="region" aria-label={pc.homePolicies} className="mb-6">
@@ -141,6 +140,8 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch=""}:{m
      <nav aria-label={pc.shopBySection} className="storefront-category-strip mt-3">{orderedCategories.map(c=><a key={c.slug} href={path+"/c/"+c.slug} className="group flex min-w-0 flex-col items-center gap-2 rounded-lg px-1 py-1 text-center"><div className="aspect-square w-full overflow-hidden rounded-2xl bg-muted"><img src={c.photo} srcSet={editorialSrcSet(c.photo)} sizes="(max-width: 640px) 110px, 180px" alt="" width={80} height={80} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"/></div><h3 className="text-xs font-bold leading-5 group-hover:text-primary sm:text-sm">{c.name}</h3></a>)}</nav>
     </section>
    </>}
+   {/* Today's offers come after the section list, so the sections stay in the first screen (2 Dec 2026). */}
+   {homePage&&offers.state==="off"&&!previewCatalogActive()&&<DailyOffersSection market={market}/>}
 
    <section id="collection" className={"mx-auto max-w-7xl scroll-mt-24 px-4 pb-8 sm:px-6 lg:px-8 "+(slug?"pt-3 sm:pt-6":searchOnly?"pt-8 sm:pt-12":"pt-6 sm:pt-8")}>
     {slug&&<nav aria-label={pc.crumbPath} className="mb-4 flex flex-wrap items-center gap-2 text-xs font-bold text-muted-foreground sm:text-sm"><a href={path} className="inline-flex min-h-9 items-center text-primary hover:underline">{pc.crumbHome}</a><span aria-hidden="true">/</span>{(()=>{const categorySlug=offerVersion?.category_slug??detail?.approved_category_slugs?.[0]??null;const category=categorySlug?storeSection(market,categorySlug):null;return category?<><a href={path+"/c/"+category.slug} className="inline-flex min-h-9 items-center text-primary hover:underline">{category.name}</a><span aria-hidden="true">/</span></>:<><a href={path+"/search"} className="inline-flex min-h-9 items-center text-primary hover:underline">{pc.allProducts}</a><span aria-hidden="true">/</span></>;})()}<span aria-current="page" className="line-clamp-1 max-w-[55vw] text-foreground">{detail?.title??offerVersion?.title??pc.productDetails}</span></nav>}
