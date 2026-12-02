@@ -48,6 +48,9 @@ begin
  if not exists (select 1 from jsonb_array_elements(public.store_check('sa')->'products') x where x->>'sku'='CHK4' and x->'problems' ? 'shopper_review') then raise exception 'review not reported'; end if;
  update public.brain_listings set updated_at=now()+interval '2 minutes' where store_code='sa' and sku='CHK4';
  if exists (select 1 from jsonb_array_elements(public.store_check('sa')->'products') x where x->>'sku'='CHK4' and x->'problems' ? 'shopper_review') then raise exception 'stale review reported'; end if;
+ -- The review's cost is a ledger step of its own (the first live run was refused without it).
+ insert into public.brain_cost_ledger(run_id,store_code,step,item_ref,model,input_tokens,output_tokens,cache_read_tokens,cache_write_tokens,web_searches,cost_microusd)
+   values (null,'sa','review','review:CHK4','claude-haiku-5-5',2500,150,0,0,0,400);
  if has_table_privilege('anon','public.listing_reviews','select') or has_table_privilege('authenticated','public.listing_reviews','select') then raise exception 'reviews readable by users'; end if;
  -- Not for anyone else.
  perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000000',true);
