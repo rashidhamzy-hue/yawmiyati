@@ -19,7 +19,9 @@ type Live = { listing_id: string; sku: string; slug: string; updated_at: string;
 
 export const REVIEW_SYSTEM = `You check ONE product page of an Arabic online store for women in Saudi Arabia (cash on delivery) before shoppers see it.
 You get: what the page shows (JSON), the supplier's own data for the product and for each piece of a set, and the photos (the first one is the page's lead photo, then one photo per set piece, in the order of "set_pieces").
-Report only REAL problems a shopper or the store owner would object to. Do not report style preferences, missing nice-to-have details or things that are fine.
+Judge ONLY what the shopper sees on the page and in the photos. The supplier's data is for checking facts: it is never shown to her, so never report something that is only in the supplier's data.
+Report only REAL problems a shopper or the store owner would object to. NEVER list something you checked and found fine: no "this is fine", "no issue", "consistent", "supported" entries. Not leaving a supplier claim out, not style preferences, not missing nice-to-have details.
+"delivery" in the page JSON is plain text and is correct as written. Report at most the 5 most important problems.
 Problem kinds:
 - unclear_set_piece: a set piece whose name or one-line description does not make clear what it is, or does not match its photo or the supplier's data.
 - mistranslation: Arabic text that renders a supplier term wrongly. Example: the supplier's "Magic Flying Ball" (a light-up ball that flies back to the hand) written «كرة طائرة», which means a volleyball.
@@ -42,10 +44,13 @@ export function parseReview(raw: unknown): ReviewVerdict | null {
     const x = p as Record<string, unknown>;
     const kind = (REVIEW_KINDS as readonly string[]).includes(String(x.kind)) ? (x.kind as ReviewProblem["kind"]) : "other";
     const detail = typeof x.detail === "string" ? x.detail.trim().slice(0, 400) : "";
+    // An entry that says it found nothing is not a problem (first live run: "…so this is fine", "no mismatch found").
+    if (/\bno\b[^.;]{0,30}\b(issue|problem|mismatch|contradiction|trace)s?\b|\b(is|are|so this is|which is) (fine|consistent|supported)\b/i.test(detail)) return [];
     return detail ? [{ kind, where: typeof x.where === "string" ? x.where.slice(0, 20) : "other", detail, fix: typeof x.fix === "string" ? x.fix.trim().slice(0, 300) : "" }] : [];
   }).slice(0, 8);
-  // A verdict that says something is wrong must say what; "ok" with problems listed is treated as "fix".
-  if (r.verdict !== "ok" && !problems.length) return null;
+  // A verdict that says something is wrong must say what; when every entry turned out to say "fine", the page is fine.
+  // "ok" with real problems listed is treated as "fix".
+  if (r.verdict !== "ok" && !problems.length) return Array.isArray(r.problems) && r.problems.length ? { verdict: "ok", problems: [] } : null;
   return { verdict: r.verdict === "ok" && problems.length ? "fix" : r.verdict, problems };
 }
 
@@ -67,7 +72,10 @@ export function shopperView(pg: Record<string, unknown>, priceMinor: number | nu
     title: page.title, subtitle: page.subtitle, benefit_line: page.benefit_line, bullets: page.bullets, in_box: page.in_box,
     specs: page.specs, description: text(page.description, 900),
     set_pieces: bundle.map((b) => ({ name: b.name ?? null, what: b.what ?? null, quantity: b.quantity })),
-    price_minor: priceMinor, delivery_included: pg.delivery_included ?? null, free_delivery: pg.free_delivery ?? null,
+    price_minor: priceMinor,
+    // Plain words, not flags: "free_delivery: true" next to "delivery_included: false" read as a contradiction to the reviewer.
+    delivery: pg.delivery_included === true ? "delivery is free with this product (included in its price)"
+      : pg.free_delivery === true ? "delivery fee is added at the door; this product counts toward the store's free-delivery threshold" : "delivery fee is added at the door",
     sale: pg.sale ?? null, daily_offer: pg.daily ?? null, quantity_offers: pg.quantity_offers ?? [],
   };
   const lead = media[0]?.id ? [`https://media.taager.com/${media[0].id}`] : [];
@@ -100,7 +108,7 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
         `select=sku,name,listing,detail&market=eq.${d.market}&sku=in.(${items.map((b) => encodeURIComponent(b.sku!)).join(",")})&limit=50`) : [];
       const user = JSON.stringify({ page: view,
         supplier: { product: supplierText(supplier, 1500), set_pieces: items.map((b) => ({ quantity: b.quantity, supplier: supplierText(pieceRows.find((p) => p.sku === b.sku), 600) })) } });
-      const res = await callClaude({ apiKey: d.anthropicKey, model: d.model, maxTokens: 900, fetchImpl: d.fetchImpl, timeoutMs: 90_000, images, system: REVIEW_SYSTEM, user });
+      const res = await callClaude({ apiKey: d.anthropicKey, model: d.model, maxTokens: 1600, fetchImpl: d.fetchImpl, timeoutMs: 90_000, images, system: REVIEW_SYSTEM, user });
       out.cost_microusd += res.metered.cost_microusd;
       await d.db.insert("brain_cost_ledger", { run_id: null, store_code: d.market, step: "review", item_ref: "review:" + l.sku, model: res.metered.model,
         input_tokens: res.metered.input_tokens, output_tokens: res.metered.output_tokens, cache_read_tokens: res.metered.cache_read_tokens,

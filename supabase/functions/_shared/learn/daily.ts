@@ -44,7 +44,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   const attempt = async <T>(name: string, fn: () => Promise<T>, fallback: T): Promise<T> => {
     try { const v = await fn(); steps[name] ??= "ok"; return v; } catch (e) { steps[name] = "failed: " + String(e).slice(0, 160); notes.push(`${name} failed (${String(e).slice(0, 120)}); the rest of the brief is unaffected.`); return fallback; }
   };
-  const settings = (await d.db.select<{ daily_budget_microusd: number; delivery_rate_bps: number | null; stock_max_age_hours: number; autopilot_enabled?: boolean; research_model?: string; max_searches_per_product?: number }>("brain_settings", `select=daily_budget_microusd,delivery_rate_bps,stock_max_age_hours,autopilot_enabled,research_model,max_searches_per_product&store_code=eq.${d.market}`))[0]
+  const settings = (await d.db.select<{ daily_budget_microusd: number; delivery_rate_bps: number | null; stock_max_age_hours: number; autopilot_enabled?: boolean; research_model?: string; max_searches_per_product?: number; content_model?: string }>("brain_settings", `select=daily_budget_microusd,delivery_rate_bps,stock_max_age_hours,autopilot_enabled,research_model,content_model,max_searches_per_product&store_code=eq.${d.market}`))[0]
     ?? { daily_budget_microusd: 0, delivery_rate_bps: null, stock_max_age_hours: 72 };
   const lastRun = await attempt("planning_rate", async () => (await d.db.select<{ summary: Record<string, unknown> }>("brain_runs", `select=summary&store_code=eq.${d.market}&order=created_at.desc&limit=1`))[0]?.summary ?? {}, {});
   const planning = planningBaseBps(settings, lastRun, m);
@@ -171,10 +171,10 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   //     owner's queue, a rejected one is not proposed again at the same price, and every read re-checks it.
   await attempt("standing_offers", async () => { steps.standing_offers = (await proposeStandingOffers(d.db, d.market, m, now)).summary; }, undefined);
 
-  // 7c2. The shopper's review: pages new or changed since their last review (at most 25 a day, about $0.003 each).
+  // 7c2. The shopper's review: pages new or changed since their last review (at most 25 a day, about $0.02 each).
   //      A page that would mislead a shopper about what she receives is paused at once, with the reason for the owner.
   if (d.anthropicKey) await attempt("shopper_review", async () => {
-    const model = settings.research_model ?? "claude-haiku-5-5";
+    const model = (settings as { content_model?: string }).content_model ?? "claude-sonnet-5-5";
     const r = await reviewLivePages({ db: d.db, market: d.market, anthropicKey: d.anthropicKey!, model, fetchImpl: f, limit: 25, staleOnly: true, act: true });
     steps.shopper_review = `${r.reviewed} reviewed: ${r.ok} fine, ${r.fix} to fix, ${r.hide} misleading${r.paused.length ? ` (paused: ${r.paused.join(", ")})` : ""}`;
     if (r.fix + r.hide > 0) notes.push(`Shopper review: ${r.fix + r.hide} page(s) need work: ` + r.findings.slice(0, 5).map((x) => `${x.sku} (${x.problems.map((p) => p.kind).join(", ")})`).join("; ") + ".");

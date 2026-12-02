@@ -119,10 +119,11 @@ Deno.serve(async (req) => {
       if (!byCron) return json({ error: "unauthorized" }, 401);
       if (!anthropicKey) return json({ error: "missing secret ANTHROPIC_API_KEY" }, 400);
       const b = body as { skus?: unknown; act?: unknown; stale_only?: unknown; limit?: unknown };
-      const settings = (await db.select<{ research_model: string }>("brain_settings", `select=research_model&store_code=eq.${store}`))[0];
+      // The review needs judgement (what a piece IS, whether a photo shows it): the page writer's model, not the research one.
+      const settings = (await db.select<{ content_model: string }>("brain_settings", `select=content_model&store_code=eq.${store}`))[0];
       const only = Array.isArray(b.skus) ? (b.skus.filter((x) => typeof x === "string") as string[]).slice(0, 200) : undefined;
       const limit = typeof b.limit === "number" && b.limit >= 1 && b.limit <= 200 ? Math.floor(b.limit) : 60;
-      return json(await reviewLivePages({ db, market: store, anthropicKey, model: settings?.research_model ?? "claude-haiku-5-5", only, limit,
+      return json(await reviewLivePages({ db, market: store, anthropicKey, model: settings?.content_model ?? "claude-sonnet-5-5", only, limit,
         staleOnly: b.stale_only === true, act: b.act === true }), 200);
     }
     if (body.action === "daily_offers") {
