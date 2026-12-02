@@ -1,0 +1,68 @@
+import {describe,expect,it} from "vitest";
+import {parseReview,reviewLivePages,shopperView} from "../../supabase/functions/_shared/brain/page-review";
+import type {Db} from "../../supabase/functions/_shared/brain/db";
+
+// The shopper's review of live pages (2 Dec 2026): the boxing set's second piece was a "volleyball".
+const piece="cf39cf2d-c786-44c6-b154-b73918a97b15.png",lead="6464fc05-b0bb-45f5-8705-3d2c3fab60dc.jpg";
+const page={page:{title:"مدرب ملاكمة إلكتروني مع لعبة كرة طائرة هدية",bullets:["يعمل بالبلوتوث"],in_box:["مدرب ملاكمة","لعبة كرة طائرة"],specs:[]},
+ images:[{id:lead}],bundle:[{name:"مدرب ملاكمة",what:null,quantity:1,image:lead},{name:"لعبة كرة طائرة",what:null,quantity:1,image:piece}],
+ quantity_offers:[],sale:null,daily:null,delivery_included:false,free_delivery:true};
+const hide={verdict:"hide",problems:[{kind:"mistranslation",where:"set",detail:"«لعبة كرة طائرة» means volleyball; the supplier's piece is a flying ball toy.",fix:"Call it «كرة سحرية تطير وتعود إلى اليد»."}]};
+
+describe("shopper review: reading the model's answer",()=>{
+ it("keeps known kinds, refuses an empty complaint and turns 'ok with problems' into 'fix'",()=>{
+  expect(parseReview(hide)).toEqual(hide);
+  expect(parseReview({verdict:"ok",problems:[]})).toEqual({verdict:"ok",problems:[]});
+  expect(parseReview({verdict:"ok",problems:[{kind:"weak_offer",detail:"Saves 3%."}]})!.verdict).toBe("fix");
+  expect(parseReview({verdict:"hide",problems:[]})).toBeNull();
+  expect(parseReview({verdict:"maybe"})).toBeNull();
+  expect(parseReview({verdict:"fix",problems:[{kind:"made_up",detail:"x"}]})!.problems[0]!.kind).toBe("other");
+ });
+ it("shows the model what the shopper sees: price, pieces with their lines, the lead photo and every piece's photo",()=>{
+  const {view,images}=shopperView(page,49900);
+  expect(view).toMatchObject({title:page.page.title,price_minor:49900,set_pieces:[{name:"مدرب ملاكمة",quantity:1},{name:"لعبة كرة طائرة",quantity:1}]});
+  expect(images).toEqual(["https://media.taager.com/"+lead,"https://media.taager.com/"+lead,"https://media.taager.com/"+piece]);
+ });
+});
+
+describe("shopper review of live pages",()=>{
+ function world(answer:unknown,opts:{reviewedAt?:string}={}){
+  const inserts:{table:string;row:any}[]=[],rpcs:{fn:string;args:any}[]=[],sent:any[]=[];
+  const db={
+   select:async(table:string,q:string)=>{
+    if(table==="country_listings")return [{id:"L1",slug:"boxing"}];
+    if(table==="brain_listings")return [{listing_id:"L1",sku:"BOX",updated_at:"2026-12-02T08:00:00Z",paused:null,price_minor:29900},{listing_id:"L2",sku:"OFF",updated_at:"2026-12-02T08:00:00Z",paused:null,price_minor:100}];
+    if(table==="listing_reviews")return opts.reviewedAt?[{listing_id:"L1",reviewed_at:opts.reviewedAt}]:[];
+    if(table==="taager_catalog")return q.includes("sku=in.")?[{sku:"P2",name:"Magic Flying Ball Toy",listing:{},detail:{description:"تطير وتعود ليدك مثل البوميرانج"}}]
+     :[{sku:"BOX",name:"Boxing set",listing:{},detail:{variant:{bundleItems:[{sku:"P1",quantity:1},{sku:"P2",quantity:1}]}}}];
+    throw Error("unexpected "+table);},
+   insert:async(table:string,row:unknown)=>{inserts.push({table,row});return [];},
+   rpc:async(fn:string,args:unknown)=>{rpcs.push({fn,args});
+    if(fn==="brain_budget_state_core")return {remaining_microusd:20_000_000};
+    if(fn==="public_product_page_live_one")return page;
+    if(fn==="brain_pause_listing")return true;
+    throw Error(fn);},
+  } as unknown as Db;
+  const fetchImpl=(async(_u:string,init:{body:string})=>{sent.push(JSON.parse(init.body));
+   return new Response(JSON.stringify({content:[{type:"text",text:JSON.stringify(answer)}],usage:{input_tokens:2500,output_tokens:150},stop_reason:"end_turn"}),{status:200});}) as unknown as typeof fetch;
+  return {db,fetchImpl,inserts,rpcs,sent};
+ }
+ it("reviews only published pages, gives the model the supplier's own data for each piece, saves the verdict and pauses a misleading page",async()=>{
+  const w=world(hide);
+  const r=await reviewLivePages({db:w.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:w.fetchImpl,act:true});
+  expect(r).toMatchObject({reviewed:1,hide:1,paused:["BOX"],failed:0});
+  expect(w.sent).toHaveLength(1); // L2 is not on the store
+  expect(JSON.stringify(w.sent[0])).toContain("Magic Flying Ball Toy");expect(JSON.stringify(w.sent[0])).toContain("البوميرانج");
+  expect(w.inserts.find(i=>i.table==="listing_reviews")!.row).toMatchObject({store_code:"sa",listing_id:"L1",verdict:"hide"});
+  expect(w.inserts.find(i=>i.table==="brain_cost_ledger")!.row).toMatchObject({step:"review",item_ref:"review:BOX"});
+  expect(w.rpcs.find(c=>c.fn==="brain_pause_listing")!.args.p_reason).toMatch(/^Shopper review: .*volleyball/);
+ });
+ it("changes nothing on the store without 'act', and skips a page already reviewed since its last change",async()=>{
+  const w=world(hide);
+  await reviewLivePages({db:w.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:w.fetchImpl});
+  expect(w.rpcs.some(c=>c.fn==="brain_pause_listing")).toBe(false);
+  const fresh=world(hide,{reviewedAt:"2026-12-02T09:00:00Z"});
+  const r=await reviewLivePages({db:fresh.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:fresh.fetchImpl,staleOnly:true,act:true});
+  expect(r.reviewed).toBe(0);expect(fresh.sent).toHaveLength(0);
+ });
+});

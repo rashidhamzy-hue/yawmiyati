@@ -5,6 +5,7 @@
 import { minorToUsd, type Market, type MarketFacts } from "../brain/markets.ts";
 import type { Db } from "../brain/db.ts";
 import { decidePrice, reprice, type CompetitorEvidence } from "../brain/economics.ts";
+import { reviewLivePages } from "../brain/page-review.ts";
 import { prefilter } from "../brain/selection.ts";
 import { normalizeTaager, TAAGER_MAPPING, type TaagerCatalogRow } from "../brain/taager-normalize.ts";
 import { planningBaseBps } from "../brain/runner.ts";
@@ -169,6 +170,15 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   //     from today's products and costs with the same rules the owner page used. Proposals only: each waits in the
   //     owner's queue, a rejected one is not proposed again at the same price, and every read re-checks it.
   await attempt("standing_offers", async () => { steps.standing_offers = (await proposeStandingOffers(d.db, d.market, m, now)).summary; }, undefined);
+
+  // 7c2. The shopper's review: pages new or changed since their last review (at most 25 a day, about $0.003 each).
+  //      A page that would mislead a shopper about what she receives is paused at once, with the reason for the owner.
+  if (d.anthropicKey) await attempt("shopper_review", async () => {
+    const model = settings.research_model ?? "claude-haiku-5-5";
+    const r = await reviewLivePages({ db: d.db, market: d.market, anthropicKey: d.anthropicKey!, model, fetchImpl: f, limit: 25, staleOnly: true, act: true });
+    steps.shopper_review = `${r.reviewed} reviewed: ${r.ok} fine, ${r.fix} to fix, ${r.hide} misleading${r.paused.length ? ` (paused: ${r.paused.join(", ")})` : ""}`;
+    if (r.fix + r.hide > 0) notes.push(`Shopper review: ${r.fix + r.hide} page(s) need work: ` + r.findings.slice(0, 5).map((x) => `${x.sku} (${x.problems.map((p) => p.kind).join(", ")})`).join("; ") + ".");
+  }, undefined);
 
   // 7d. The store check (the rules, over every product on the store): its summary goes into the brief's notes.
   await attempt("store_check", async () => {

@@ -42,6 +42,13 @@ begin
  -- Taager stops listing the weak product: it is reported as hidden too.
  update public.taager_catalog set listing=listing||'{"stockAvailability":{"stockRange":"not_available"}}'::jsonb where market='sa' and sku='CHK2';
  if not exists (select 1 from jsonb_array_elements(public.store_check('sa')->'products') x where x->>'sku'='CHK2' and x->'problems' ? 'hidden_out_of_stock') then raise exception 'hidden not reported'; end if;
+ -- The shopper's review (2 Dec 2026): a review that found a problem after the page's last change is named; an older one is not.
+ insert into public.listing_reviews(store_code,listing_id,verdict,problems,reviewed_at)
+   select 'sa',listing_id,'fix','[{"kind":"mistranslation","where":"set","detail":"x","fix":"y"}]',now()+interval '1 minute' from public.brain_listings where store_code='sa' and sku='CHK4';
+ if not exists (select 1 from jsonb_array_elements(public.store_check('sa')->'products') x where x->>'sku'='CHK4' and x->'problems' ? 'shopper_review') then raise exception 'review not reported'; end if;
+ update public.brain_listings set updated_at=now()+interval '2 minutes' where store_code='sa' and sku='CHK4';
+ if exists (select 1 from jsonb_array_elements(public.store_check('sa')->'products') x where x->>'sku'='CHK4' and x->'problems' ? 'shopper_review') then raise exception 'stale review reported'; end if;
+ if has_table_privilege('anon','public.listing_reviews','select') or has_table_privilege('authenticated','public.listing_reviews','select') then raise exception 'reviews readable by users'; end if;
  -- Not for anyone else.
  perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000000',true);
  perform set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000000","role":"authenticated"}',true);
