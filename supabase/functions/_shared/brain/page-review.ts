@@ -109,7 +109,7 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
   const fail = (sku: string, reason: string) => { out.failed++; out.errors!.push({ sku, reason: reason.slice(0, 240) }); };
   const published = new Map((await d.db.select<{ id: string; slug: string }>("country_listings", `select=id,slug&store_code=eq.${d.market}&status=eq.published&limit=5000`)).map((x) => [x.id, x.slug]));
   let rows = (await d.db.select<Omit<Live, "slug">>("brain_listings", `select=listing_id,sku,updated_at,paused,price_minor,run_id,taager_product_id,page,media,extras&store_code=eq.${d.market}&limit=5000`))
-    .filter((l) => published.has(l.listing_id) && (!d.only || d.only.includes(l.sku)) && (!l.paused || reviewablePaused(l))).map((l) => ({ ...l, slug: published.get(l.listing_id)! }));
+    .filter((l) => published.has(l.listing_id) && (!d.only || d.only.includes(l.sku)) && (!l.paused || reviewablePaused(l) || (!!d.only && l.paused.by === "brain"))).map((l) => ({ ...l, slug: published.get(l.listing_id)! }));
   if (d.staleOnly) {
     const last = new Map((await d.db.select<{ listing_id: string; reviewed_at: string }>("listing_reviews", `select=listing_id,reviewed_at&store_code=eq.${d.market}&order=reviewed_at.desc&limit=5000`))
       .map((x) => [x.listing_id, x.reviewed_at] as const).reverse());

@@ -319,6 +319,11 @@ describe("what the shopper review finds goes back to the page writer",()=>{
   const r=await reviseFromReviews(x.deps);
   expect(r.skipped).toEqual([]);expect(r.revised).toEqual([]);expect(x.replaced).toEqual([]);
  },30_000);
+ it("a page paused because of its review is still rewritten (pausing does not change what the page says)",async()=>{
+  const x=await published();
+  Object.assign(x.listing,{updated_at:"2026-12-02T09:30:00.123Z",paused:{by:"brain",at:"2026-12-02T09:30:00.123Z"}});
+  expect((await reviseFromReviews(x.deps)).revised).toEqual([x.listing.sku]);
+ },30_000);
  it("a rewrite the checker still flags leaves the live page alone and is recorded",async()=>{
   const bad={content:[{type:"text",text:JSON.stringify({title:"منتج مميز",benefit_line:"سطر.",description:"هذا المنتج حلو كتير وبس.",bullets:["أ","ب","ج"],seo:{title:"منتج",meta_description:"وصف",slug:"p"},category:"home",faq:[]})}],usage:{input_tokens:3000,output_tokens:1500},stop_reason:"end_turn"};
   const x=await published();
