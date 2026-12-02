@@ -94,8 +94,11 @@ async function stageIngestTaager(d: Deps, run: Run, m: MarketFacts, deadline: nu
       // A set's pieces arrive as SKUs only: add each piece's own Taager name so the writer knows what she receives.
       const pieceSkus = [...new Set(rows.flatMap((r) => (Array.isArray(r.meta.taager_bundle_items) ? r.meta.taager_bundle_items as { sku?: string }[] : []).map((b) => b.sku).filter((x): x is string => !!x)))];
       if (pieceSkus.length) {
-        const names = new Map((await d.db.select<{ sku: string; name: string }>("taager_catalog", `select=sku,name&market=eq.${run.store_code}&sku=in.(${pieceSkus.map((x) => encodeURIComponent(x)).join(",")})&limit=500`)).map((x) => [x.sku, x.name]));
-        for (const r of rows) if (Array.isArray(r.meta.taager_bundle_items)) r.meta.taager_bundle_items = (r.meta.taager_bundle_items as { sku: string }[]).map((b) => ({ ...b, name: names.get(b.sku) ?? null }));
+        // …and the piece's own description: from its name alone the writer once turned Taager's "Magic Flying Ball"
+        // (a light-up ball that flies back to the hand) into «كرة طائرة», a volleyball (2 Dec 2026).
+        const pieces = await d.db.select<{ sku: string; name: string; listing: unknown; detail: unknown }>("taager_catalog", `select=sku,name,listing,detail&market=eq.${run.store_code}&sku=in.(${pieceSkus.map((x) => encodeURIComponent(x)).join(",")})&limit=500`);
+        const bySku = new Map(pieces.map((x) => [x.sku, { name: x.name, about: pieceAbout(x) }]));
+        for (const r of rows) if (Array.isArray(r.meta.taager_bundle_items)) r.meta.taager_bundle_items = (r.meta.taager_bundle_items as { sku: string }[]).map((b) => ({ ...b, name: bySku.get(b.sku)?.name ?? null, about: bySku.get(b.sku)?.about ?? null }));
       }
       await d.db.upsert("supplier_offers", rows.map((r) => ({ ...r, last_run_id: run.id, last_seen_at: new Date().toISOString() })), "store_code,provider,product_id,variation_id");
       c.ingested += rows.length;
@@ -482,10 +485,18 @@ async function reusablePage(d: Deps, run: Run, a: Analysis, market: Market, sour
 
 /** Everything the page writer is given for one product, and the text its numbers and claims are checked against. */
 /** The pieces of a supplier set (Taager bundleItems), for the set rule of the page checker. Empty for a single product. */
+/** A set piece's own description from its Taager row (the first text found), trimmed for the writer. */
+export function pieceAbout(x: { listing?: unknown; detail?: unknown }): string | null {
+  const g = (v: unknown, ...path: string[]): unknown => path.reduce<unknown>((acc, k) => (acc && typeof acc === "object" ? (acc as Record<string, unknown>)[k] : undefined), v);
+  for (const v of [g(x.detail, "product", "description"), g(x.detail, "description"), g(x.listing, "description"), g(x.detail, "variant", "description")])
+    if (typeof v === "string" && v.trim()) return v.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, 600);
+  return null;
+}
 function setPiecesOf(o: OfferRow): SetPiece[] {
   const items = o.meta["taager_bundle_items"];
   return Array.isArray(items) ? items.flatMap((b) => (b && typeof b === "object" && typeof (b as SetPiece).sku === "string" && Number.isInteger((b as SetPiece).quantity)
-    ? [{ sku: (b as SetPiece).sku, quantity: (b as SetPiece).quantity, name: typeof (b as SetPiece).name === "string" ? (b as SetPiece).name : null }] : [])) : [];
+    ? [{ sku: (b as SetPiece).sku, quantity: (b as SetPiece).quantity, name: typeof (b as SetPiece).name === "string" ? (b as SetPiece).name : null,
+        about: typeof (b as SetPiece).about === "string" ? (b as SetPiece).about : null }] : [])) : [];
 }
 function contentInputs(run: Run, settings: Settings, m: MarketFacts, a: Analysis, o: OfferRow) {
   const mapping = (run.summary.capability as { mapping?: FieldMapping } | undefined)?.mapping ?? settings.field_mapping;
@@ -497,7 +508,10 @@ function contentInputs(run: Run, settings: Settings, m: MarketFacts, a: Analysis
   const ctx = { category: a.category, piecesVerified: k.kind === "verified_multipack" ? k.pieces : null, priceText: price,
     deliveryText: `${minorToDecimal(m.shippingMinor, m.minorDigits)} ${m.currency} per order, paid on delivery`, returnsText: "the store's own returns line",
     research: research?.summary ?? "", facts, buyerQuestions: research?.buyer_questions ?? [] };
-  return { ctx, facts, sourceText: contentSourceText(o, ctx), setPieces: setPiecesOf(o) };
+  const setPieces = setPiecesOf(o);
+  // The pieces' own descriptions are source text too: the one-line "what" of each piece is checked against them.
+  const pieceText = setPieces.map((p) => p.about ?? "").filter(Boolean).join(" ");
+  return { ctx, facts, sourceText: contentSourceText(o, ctx) + (pieceText ? " " + pieceText : ""), setPieces };
 }
 /** Taager picture ids of an offer (at most 12), for the picture rule. */
 const pictureIds = (o: OfferRow) => o.images.map((i) => /^https:\/\/media\.taager\.com\/([0-9a-f-]{36}\.(?:jpe?g|png|webp))$/.exec(i.src)?.[1]).filter((x): x is string => !!x).slice(0, 12);

@@ -11,7 +11,7 @@ const detail:PublicDetail={...row,description:"وصف"};
 const vid="aaaaaaaa-1111-2222-3333-444444444444.mp4";
 const payload={listing_id:"l1",market:"sa",release:"public_approved",category:"kitchen",
  videos:[vid,vid,"https://youtube.com/x"],quantity_offers:[{quantity:2,price_minor:22900},{quantity:3,price_minor:40000},{quantity:9,price_minor:1}],
- bundle:[{name:"سيروم الشعر",quantity:2,image:img1},{name:"",quantity:1,image:null},{name:"مشط",quantity:1,image:"https://x/y.jpg"}],
+ bundle:[{name:"سيروم الشعر",quantity:2,image:img1,what:"سيروم خفيف يغذي أطراف الشعر"},{name:"",quantity:1,image:null},{name:"مشط",quantity:1,image:"https://x/y.jpg",what:"Wide comb"}],
  images:[{id:img1,alt:"خفاقة على الطاولة"},{id:img2,alt:""},{id:img1,alt:"dup"},{id:"https://evil.example/x.jpg",alt:"x"}],
  page:{title:"خفاقة حليب كهربائية",subtitle:"رغوة في ثوانٍ",description:"وصف المنتج.",bullets:["سهلة التنظيف",""],specs:[{label:"اللون",value:"أسود"},{label:"",value:"x"}],
   faq:[{q:"هل تعمل بالبطارية؟",a:"نعم."}],tags:["قهوة"],seo:{title:"خفاقة حليب | يومياتي",description:"وصف قصير"}}};
@@ -31,7 +31,7 @@ describe("released listings with pictures",()=>{
   expect(page.bullets).toEqual(["سهلة التنظيف"]);
   expect(page.videos).toEqual([vid]);
   expect(page.quantity_offers).toEqual([{quantity:2,price_minor:22900},{quantity:3,price_minor:40000}]);
-  expect(page.bundle).toEqual([{name:"سيروم الشعر",quantity:2,image:img1},{name:"مشط",quantity:1,image:null}]);expect(page.specs).toHaveLength(1);expect(page.category).toBe("kitchen");
+  expect(page.bundle).toEqual([{name:"سيروم الشعر",quantity:2,image:img1,what:"سيروم خفيف يغذي أطراف الشعر"},{name:"مشط",quantity:1,image:null,what:null}]); // an English line never showsexpect(page.specs).toHaveLength(1);expect(page.category).toBe("kitchen");
   expect(parsePublicProductPage(payload,"ae","l1")).toBeNull();
   expect(parsePublicProductPage(payload,"sa","other")).toBeNull();
   expect(parsePublicProductPage({...payload,release:"draft"},"sa","l1")).toBeNull();

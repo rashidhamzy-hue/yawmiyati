@@ -62,5 +62,21 @@ begin
  if (res->>'limit_microusd')::bigint <> 50000000 then raise exception 'budget %', res; end if;
  begin perform public.brain_claude_decide('ae', 'offer', array[o_ok], 'maybe'); ok := false; exception when others then ok := true; end;
  if not ok then raise exception 'bad decision accepted'; end if;
+
+ -- Pages: Claude publishes only a page with no checker issue and a lead photo that passed; recorded as Claude's.
+ insert into public.brain_runs(store_code, stage, status) values ('ae', 'review', 'awaiting_review') returning id into r;
+ insert into public.taager_catalog(market, sku, product_id, variant_id, item_type, name, listing, detail, financials) values
+  ('ae', 'CDC', 900000503, 0, 'product', 'c', jsonb_build_object('financials', fin), jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array(img))), fin),
+  ('ae', 'CDD', 900000504, 0, 'product', 'd', jsonb_build_object('financials', fin), jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array(img))), fin),
+  ('ae', 'CDE', 900000505, 0, 'product', 'e', jsonb_build_object('financials', fin), jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array(img))), fin);
+ insert into public.brain_product_analysis(run_id, store_code, product_id, variation_id, title, offer_kind, stage, score, decision, content) values
+  (r, 'ae', 900000503, 0, 'c', 'single', 'selected', 9, '{"state":"priced","price_minor":14900}', format(tpl, 'مشط', 'beauty', 'cd-comb')::jsonb),
+  (r, 'ae', 900000504, 0, 'd', 'single', 'selected', 8, '{"state":"priced","price_minor":14900}', (format(tpl, 'فرشاة', 'beauty', 'cd-brush')::jsonb) || '{"issues":["set_piece_unclear","needs_fix"]}'),
+  (r, 'ae', 900000505, 0, 'e', 'single', 'selected', 7, '{"state":"priced","price_minor":14900}', (format(tpl, 'مرآة', 'beauty', 'cd-mirror')::jsonb) || '{"pictures":{"main_ok":false}}');
+ res := public.brain_claude_publish('ae', r);
+ if (res->>'approved')::int <> 1 or not exists (select 1 from public.brain_listings where store_code = 'ae' and sku = 'CDC')
+    or exists (select 1 from public.brain_listings where store_code = 'ae' and sku in ('CDD', 'CDE')) then raise exception 'claude publish %', res; end if;
+ if (select decided_via || '/' || coalesce(decided_by::text, '-') from public.brain_product_analysis where run_id = r and product_id = 900000503) <> 'claude/-' then raise exception 'page not recorded as Claude''s'; end if;
+ if has_function_privilege('authenticated', 'public.brain_claude_publish(text, uuid, bigint[])', 'execute') then raise exception 'publish privileges'; end if;
 end $$;
 rollback;

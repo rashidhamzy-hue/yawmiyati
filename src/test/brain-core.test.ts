@@ -355,20 +355,26 @@ describe("AI plumbing",()=>{
   // No Arabic piece names at all: not publishable.
   expect(parseContent(base,{market:"sa",sourceText:source,setPieces:two}).issues).toEqual(expect.arrayContaining(["set_pieces_missing","needs_fix"]));
   // Arabic names, but the gift is not in the heading: not publishable.
-  const named={...base,set_pieces:[{sku:"P1",name:"خفاقة حليب كهربائية",quantity:1},{sku:"P2",name:"لعبة كرة طائرة",quantity:1}]};
+  // (2 Dec 2026: «كرة طائرة» alone means a volleyball; Taager's "Magic Flying Ball" flies and comes back to the hand.)
+  const W1="خفاقة كهربائية تصنع رغوة الحليب للقهوة",W2="كرة صغيرة مضيئة تطير وتعود إلى اليد عند رميها";
+  const named={...base,set_pieces:[{sku:"P1",name:"خفاقة حليب كهربائية",quantity:1,what:W1},{sku:"P2",name:"كرة سحرية تطير وتعود إلى اليد",quantity:1,what:W2}]};
   const hidden=parseContent(named,{market:"sa",sourceText:source,setPieces:two});
   expect(hidden.issues).toContain("title_hides_set_piece");expect(hidden.issues).not.toContain("set_pieces_missing");
   // The heading names both: fine, and the Arabic names are kept for the store.
-  const ok=parseContent({...named,title:"خفاقة حليب كهربائية مع لعبة كرة طائرة هدية"},{market:"sa",sourceText:source,setPieces:two});
-  expect(ok.issues).toEqual([]);expect(ok.set_pieces?.map(p=>p.name)).toEqual(["خفاقة حليب كهربائية","لعبة كرة طائرة"]);
+  const ok=parseContent({...named,title:"خفاقة حليب كهربائية مع كرة سحرية تطير وتعود إلى اليد هدية"},{market:"sa",sourceText:source,setPieces:two});
+  expect(ok.issues).toEqual([]);expect(ok.set_pieces?.map(p=>p.name)).toEqual(["خفاقة حليب كهربائية","كرة سحرية تطير وتعود إلى اليد"]);
+  expect(ok.set_pieces?.map(p=>p.what)).toEqual([W1,W2]);
+  // A piece without its one-line explanation (or in English) is not publishable: the shopper must know what she gets.
+  expect(parseContent({...named,title:ok.title,set_pieces:[named.set_pieces[0],{...named.set_pieces[1],what:""}]},{market:"sa",sourceText:source,setPieces:two}).issues).toEqual(expect.arrayContaining(["set_piece_unclear","needs_fix"]));
+  expect(parseContent({...named,title:ok.title,set_pieces:[named.set_pieces[0],{...named.set_pieces[1],what:"Flying ball toy with lights"}]},{market:"sa",sourceText:source,setPieces:two}).issues).toContain("set_piece_unclear");
   // An English piece name, or a wrong quantity, is not accepted.
   expect(parseContent({...named,title:ok.title,set_pieces:[named.set_pieces[0],{sku:"P2",name:"Flying Ball",quantity:1}]},{market:"sa",sourceText:source,setPieces:two}).issues).toContain("set_pieces_missing");
-  expect(parseContent({...named,title:ok.title,set_pieces:[named.set_pieces[0],{sku:"P2",name:"لعبة كرة طائرة",quantity:2}]},{market:"sa",sourceText:source,setPieces:two}).issues).toContain("set_pieces_missing");
+  expect(parseContent({...named,title:ok.title,set_pieces:[named.set_pieces[0],{sku:"P2",name:"كرة سحرية تطير وتعود إلى اليد",quantity:2,what:W2}]},{market:"sa",sourceText:source,setPieces:two}).issues).toContain("set_pieces_missing");
   // One item in three pieces: the title must say so.
-  const three=[{sku:"P1",quantity:3,name:"Milk Frother"}],p3={...base,set_pieces:[{sku:"P1",name:"خفاقة حليب",quantity:3}]};
+  const three=[{sku:"P1",quantity:3,name:"Milk Frother"}],p3={...base,set_pieces:[{sku:"P1",name:"خفاقة حليب",quantity:3,what:"خفاقة كهربائية تصنع رغوة الحليب للقهوة"}]};
   expect(parseContent(p3,{market:"sa",sourceText:source,setPieces:three}).issues).toContain("title_hides_set_piece");
   expect(parseContent({...p3,title:"3 خفاقات حليب كهربائية لرغوة ناعمة"},{market:"sa",sourceText:source,setPieces:three}).issues).toEqual([]);
-  const pair=[{sku:"P1",quantity:2,name:"Milk Frother"}],p2={...base,set_pieces:[{sku:"P1",name:"خفاقة حليب",quantity:2}]};
+  const pair=[{sku:"P1",quantity:2,name:"Milk Frother"}],p2={...base,set_pieces:[{sku:"P1",name:"خفاقة حليب",quantity:2,what:"خفاقة كهربائية تصنع رغوة الحليب للقهوة"}]};
   expect(parseContent({...p2,title:"خفاقتا حليب كهربائيتان لرغوة ناعمة"},{market:"sa",sourceText:source+" 2",setPieces:pair}).issues).toEqual([]);
   expect(parseContent(p2,{market:"sa",sourceText:source+" 2",setPieces:pair}).issues).toContain("title_hides_set_piece");
   // A single product is not affected.

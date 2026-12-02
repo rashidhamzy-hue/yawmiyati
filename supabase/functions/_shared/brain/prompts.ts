@@ -167,7 +167,7 @@ Hard rules:
 - No medical, health, slimming or cure claims. No "best"/"#1"/"guaranteed"/"original 100%" claims. No discounts, countdowns, urgency, reviews or ratings.
 - Never mention the supplier, Taager, WooCommerce, dropshipping or wholesale.
 - State piece counts only if "pieces_verified" is a number, or from "bundle_contents".
-- SETS: when <product> has "bundle_contents", she receives EVERY listed piece in the listed quantity (a piece Taager calls «هدية» is a free gift with the main item). Then: return "set_pieces" with one entry per bundle_contents entry (same sku, same quantity) and a short Arabic name saying what the piece is (never English, never a brand that is not in the data); the TITLE must make the set clear: the main item «مع» the other pieces (for example «… مع لعبة كرة طائرة هدية»), or for one item in several pieces the count («قطعتان», «3 علب»); in_box lists every piece with its count; the description mentions every piece.
+- SETS: when <product> has "bundle_contents", she receives EVERY listed piece in the listed quantity (a piece Taager calls «هدية» is a free gift with the main item). Each piece comes with its own "about" text: read it and say what the piece really IS. Never translate a piece's English name word for word: Taager's "Magic Flying Ball" is a small light-up ball that flies and comes back to the hand («كرة سحرية تطير وتعود إلى اليد»), and «كرة طائرة» alone means a volleyball. Return "set_pieces" with one entry per bundle_contents entry (same sku, same quantity), each with "name" (a short, clear Arabic name of what the piece is, never English, never a brand that is not in the data) and "what" (one short Arabic sentence, from its "about", saying what it is and what it does, so a shopper who never saw it understands). The TITLE must make the set clear: the main item «مع» the other pieces, or for one item in several pieces the count («قطعتان», «3 علب»); in_box lists every piece with its count; the description gives every piece at least one sentence.
 - Never say where a fact came from and never hedge with a source: no «حسب وصف المنتج», «حسب بيانات المنتج», «بعض القوائم تذكر», «المذكور». State the fact, or leave it out.
 - No warranty or guarantee of any length, and no service agent, even when the product data states one: the store cannot honour it.
 - Units in Arabic words (سم، متر، لتر، مل، كجم، غرام، واط، فولت، ساعة). Latin letters only for a model code or a material code (ABS, PVC, LED, USB).
@@ -193,7 +193,7 @@ Answer with ONE JSON object only.`;
 <store_facts>Shown on the page by the store itself, so do NOT write about them: payment (cash on delivery), price (${ctx.priceText}), delivery (${ctx.deliveryText}), returns (${ctx.returnsText}).</store_facts>
 <market_research>${ctx.research.slice(0, 1200)}</market_research>${ctx.fix?.length ? `\n<fix_these>Your previous draft was rejected for: ${ctx.fix.join(", ")}.${ctx.fixNotes?.length ? " Exact words to correct: " + ctx.fixNotes.slice(0, 10).join(" | ") + "." : ""} Write it again without these problems.</fix_these>` : ""}
 Return:
-{"title":"","benefit_line":"","subtitle":"one short line","bullets":["3-5"],"specs":[{"label":"","value":""}],"in_box":["item"],"how_to_use":["step"],"description":"1-2 short paragraphs separated by a blank line","faq":[{"q":"","a":""}],"seo":{"title":"","meta_description":"","keywords":["8-15 Arabic and English search phrases"],"slug":"latin-kebab-case"},"image_alt":["Arabic alt text per image, max 5"],"category":"one of ${STORE_CATEGORIES.join("|")}","tags":["3-6"],"upsell_angle":"which kind of product pairs well, one line","unverified_or_removed_claims":["claims from the source you left out"]${Array.isArray(o.meta["taager_bundle_items"]) && (o.meta["taager_bundle_items"] as unknown[]).length ? `,"set_pieces":[{"sku":"from bundle_contents","name":"Arabic name of the piece","quantity":1}]` : ""}}`;
+{"title":"","benefit_line":"","subtitle":"one short line","bullets":["3-5"],"specs":[{"label":"","value":""}],"in_box":["item"],"how_to_use":["step"],"description":"1-2 short paragraphs separated by a blank line","faq":[{"q":"","a":""}],"seo":{"title":"","meta_description":"","keywords":["8-15 Arabic and English search phrases"],"slug":"latin-kebab-case"},"image_alt":["Arabic alt text per image, max 5"],"category":"one of ${STORE_CATEGORIES.join("|")}","tags":["3-6"],"upsell_angle":"which kind of product pairs well, one line","unverified_or_removed_claims":["claims from the source you left out"]${Array.isArray(o.meta["taager_bundle_items"]) && (o.meta["taager_bundle_items"] as unknown[]).length ? `,"set_pieces":[{"sku":"from bundle_contents","name":"Arabic name of what the piece is","quantity":1,"what":"one Arabic sentence: what it is and what it does"}]` : ""}}`;
   return { system, user };
 }
 
@@ -206,10 +206,10 @@ export type StoreContent = {
   /** Each language finding with the word and its correction (shown to the owner and sent back to the writer). */
   language_notes: string[];
   /** Sets only: every piece she receives, with the Arabic name the store shows (Taager names the pieces in English). */
-  set_pieces?: { sku: string; name: string; quantity: number }[];
+  set_pieces?: { sku: string; name: string; quantity: number; what?: string }[];
 };
 /** A piece of a supplier set: SKU and quantity from Taager's bundleItems, its supplier name (often English) when known. */
-export type SetPiece = { sku: string; quantity: number; name?: string | null };
+export type SetPiece = { sku: string; quantity: number; name?: string | null; about?: string | null };
 /** Latin words of 4+ letters, other than the technical codes the voice allows (LED, ABS, USB, IPL ...). */
 const LATIN_WORD = /[A-Za-z]{4,}/;
 // Arabic letters are not \w, so word ends are written out: «قطعتان», «علبتين», «زوج», «3 علب».
@@ -241,7 +241,7 @@ const POLICY_QUESTION = /الدفع|التوصيل|الشحن|الاسترجاع
 /** Problems that keep a page off the store until it is rewritten (the publish step checks `needs_fix`). */
 export const BLOCKING_ISSUES = ["missing_title", "missing_description", "banned_wording_present", "price_in_text", "wrong_dialect", "spelling", "unsupported_number", "unsupported_claim",
   "mentions_sources", "warranty_claim", "title_promo_words", "title_keyword_stuffing", "layout_benefit_line", "layout_bullets", "layout_faq", "layout_wall_of_text",
-  "set_pieces_missing", "title_hides_set_piece"] as const;
+  "set_pieces_missing", "title_hides_set_piece", "set_piece_unclear"] as const;
 
 /**
  * Validates a page draft. With `strict` (market + the source facts the writer was given) it also enforces the fixed
@@ -265,7 +265,7 @@ export function parseContent(raw: unknown, strict?: { market: RuleMarket; source
     tags: arr(r.tags).map((t) => s(t, 40)).filter(Boolean).slice(0, 6), upsell_angle: s(r.upsell_angle, 200),
     removed_claims: arr(r.unverified_or_removed_claims).map((c) => s(c, 200)).filter(Boolean).slice(0, 10), issues: [], language_notes: [],
   };
-  const pieces = arr(r.set_pieces).filter(isRec).map((p) => ({ sku: s(p.sku, 60), name: s(p.name, 80), quantity: Number(p.quantity) }))
+  const pieces = arr(r.set_pieces).filter(isRec).map((p) => ({ sku: s(p.sku, 60), name: s(p.name, 80), quantity: Number(p.quantity), what: s(p.what, 200) }))
     .filter((p) => p.sku && p.name && Number.isInteger(p.quantity) && p.quantity >= 1 && p.quantity <= 50).slice(0, 10);
   if (pieces.length) out.set_pieces = pieces;
   // Cleaned without a rewrite: opinion "specs" and questions the store's policy lines already answer are dropped.
@@ -328,6 +328,8 @@ export function parseContent(raw: unknown, strict?: { market: RuleMarket; source
   if (set.length) {
     const named = set.map((p) => out.set_pieces?.find((x) => x.sku === p.sku && x.quantity === p.quantity));
     if (named.some((x) => !x || LATIN_WORD.test(x.name) || !/[\u0600-\u06FF]/.test(x.name))) out.issues.push("set_pieces_missing");
+    // Every piece says in one sentence what it is (2 Dec 2026: nobody could tell what the boxing set's second piece was).
+    else if (named.some((x) => !x!.what || LATIN_WORD.test(x!.what) || x!.what.split(/\s+/).filter(Boolean).length < 4)) out.issues.push("set_piece_unclear");
     const heading = [out.title, out.subtitle, out.benefit_line].join(" ");
     const total = set.reduce((n, p) => n + p.quantity, 0);
     if (set.length === 1 && total >= 2) { if (!(COUNT_WORD[total] ?? new RegExp(String(total))).test(norm(latinDigits(out.title)))) out.issues.push("title_hides_set_piece"); }
