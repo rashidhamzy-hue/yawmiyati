@@ -19,6 +19,7 @@ import { vaultWoo } from "../_shared/woo-credentials.ts";
 import { createDb } from "../_shared/brain/db.ts";
 import { isMarket, type Market } from "../_shared/brain/markets.ts";
 import { planningBaseBps } from "../_shared/brain/runner.ts";
+import { proposeDailyOffers, type DailyInputs } from "../_shared/brain/daily-offers.ts";
 import { proposeReprices, proposeStandingOffers, runDaily } from "../_shared/learn/daily.ts";
 import { contentTrial, step, waitingForBatches } from "../_shared/brain/runner.ts";
 import { knownModel } from "../_shared/brain/anthropic.ts";
@@ -110,6 +111,17 @@ Deno.serve(async (req) => {
       const dry = (body as { dry?: unknown }).dry === true;
       const r = await proposeStandingOffers(db, store, (await loadMarket(db, store)).m, Date.now(), !dry);
       return json({ summary: r.summary, saved: r.saved, kinds: r.rows.reduce((k: Record<string, number>, x) => ({ ...k, [String(x.kind)]: (k[String(x.kind)] ?? 0) + 1 }), {}), ...(dry ? { rows: r.rows } : {}) }, 200);
+    }
+    if (body.action === "daily_offers") {
+      // Scheduler secret only: tomorrow's daily offers worked out again from today's costs (proposals; dry run saves nothing).
+      if (!byCron) return json({ error: "unauthorized" }, 401);
+      const dry = (body as { dry?: unknown }).dry === true;
+      const { m } = await loadMarket(db, store);
+      const inp = await db.rpc<DailyInputs>("brain_daily_offer_inputs", { p_store: store });
+      if (!inp?.target?.day) return json({ error: "not available" }, 200);
+      const proposals = proposeDailyOffers({ ...inp, listings: Array.isArray(inp.listings) ? inp.listings : [] }, m);
+      if (!dry) await db.rpc("brain_daily_offers_save", { p_store: store, p_day: inp.target.day, p_proposals: proposals });
+      return json({ day: inp.target.day, proposed: proposals.length, saved: !dry, rows: proposals }, 200);
     }
     if (body.action === "reprice") {
       // Scheduler secret only: the daily loop's price step on its own (proposals for the owner; dry run saves nothing).
