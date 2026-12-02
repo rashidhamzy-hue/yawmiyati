@@ -1040,9 +1040,10 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
       if (!run) { out.skipped.push({ sku: l.sku, reason: "build not found" }); continue; }
       runs.set(run.id, run);
       const a = (await d.db.select<Analysis>("brain_product_analysis", `select=*&run_id=eq.${run.id}&store_code=eq.${d.market}&product_id=eq.${l.taager_product_id}&variation_id=eq.${l.taager_variant_id}`))[0];
-      const before = a?.content as (Record<string, unknown> & { review_revisions?: number; revised_for_review?: string }) | null;
+      const before = a?.content as (Record<string, unknown> & { review_revisions?: number; revised_for_review?: string; revision_issues?: string[] }) | null;
       if (!a || !before) { out.skipped.push({ sku: l.sku, reason: "no page in its build" }); continue; }
-      if (before.revised_for_review === r.reviewed_at) { out.skipped.push({ sku: l.sku, reason: "already rewritten for this review" }); continue; }
+      // A rewrite the checker refused leaves the page unchanged, so no new review comes: it gets its second try here.
+      if (before.revised_for_review === r.reviewed_at && !Array.isArray(before.revision_issues)) { out.skipped.push({ sku: l.sku, reason: "already rewritten for this review" }); continue; }
       if ((before.review_revisions ?? 0) >= MAX_REVIEW_REVISIONS) { out.skipped.push({ sku: l.sku, reason: `rewritten ${MAX_REVIEW_REVISIONS} times; waits for the owner` }); continue; }
       const o = (await loadOffersByKeys(d.db, d.market, [a], runSource(run))).get(key(a));
       if (!o) { out.skipped.push({ sku: l.sku, reason: "supplier data not found" }); continue; }

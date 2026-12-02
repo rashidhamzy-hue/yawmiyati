@@ -328,6 +328,10 @@ describe("what the shopper review finds goes back to the page writer",()=>{
   expect(r.still_flagged).toEqual([x.listing.sku]);expect(x.replaced).toEqual([]);
   expect((x.page.content as Record<string,unknown>).revised_for_review).toBe(x.review.reviewed_at);
   expect((x.page.content as Record<string,unknown>).revision_issues).toEqual(expect.arrayContaining(["needs_fix"]));
+  // The page did not change, so no new review comes: the same review gets its second (and last) try.
+  const again=await reviseFromReviews(deps);
+  expect(again.still_flagged).toEqual([x.listing.sku]);expect((x.page.content as Record<string,unknown>).review_revisions).toBe(2);
+  expect((await reviseFromReviews(deps)).skipped[0]!.reason).toMatch(/waits for the owner/);
  },30_000);
 });
 function fakeAnthropicWith(_x:unknown,reply:unknown,_n:number){

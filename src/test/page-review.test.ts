@@ -38,13 +38,15 @@ describe("shopper review of live pages",()=>{
     if(table==="country_listings")return [{id:"L1",slug:"boxing"}];
     if(table==="brain_listings")return [{listing_id:"L1",sku:"BOX",updated_at:"2026-12-02T08:00:00Z",paused:null,price_minor:29900},{listing_id:"L2",sku:"OFF",updated_at:"2026-12-02T08:00:00Z",paused:null,price_minor:100}];
     if(table==="listing_reviews")return opts.reviewedAt?[{listing_id:"L1",reviewed_at:opts.reviewedAt}]:[];
+    if(table==="public_snapshot"&&(opts as {snapshotAt?:string}).snapshotAt)return [{built_at:(opts as {snapshotAt?:string}).snapshotAt}];
+    if(table==="public_snapshot_pages"&&(opts as {snapshotAt?:string}).snapshotAt)return [{page}];
     if(table==="taager_catalog")return q.includes("sku=in.")?[{sku:"P2",name:"Magic Flying Ball Toy",listing:{},detail:{description:"تطير وتعود ليدك مثل البوميرانج"}}]
      :[{sku:"BOX",name:"Boxing set",listing:{},detail:{variant:{bundleItems:[{sku:"P1",quantity:1},{sku:"P2",quantity:1}]}}}];
     throw Error("unexpected "+table);},
    insert:async(table:string,row:unknown)=>{inserts.push({table,row});return [];},
    rpc:async(fn:string,args:unknown)=>{rpcs.push({fn,args});
     if(fn==="brain_budget_state_core")return {remaining_microusd:20_000_000};
-    if(fn==="public_product_page_live_one")return page;
+    if(fn==="public_product_page_live_one"){if((opts as {liveTimeouts?:number}).liveTimeouts&&(opts as {liveTimeouts:number}).liveTimeouts-->0)throw Error('db_POST_rpc/public_product_page_live_one_500: {"code":"57014"}');return page;}
     if(fn==="brain_pause_listing")return true;
     throw Error(fn);},
   } as unknown as Db;
@@ -69,6 +71,22 @@ describe("shopper review of live pages",()=>{
   const fresh=world(hide,{reviewedAt:"2026-12-02T09:00:00Z"});
   const r=await reviewLivePages({db:fresh.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:fresh.fetchImpl,staleOnly:true,act:true});
   expect(r.reviewed).toBe(0);expect(fresh.sent).toHaveLength(0);
+ });
+ it("reads the prepared snapshot (what shoppers see) when it is newer than the product's last change",async()=>{
+  const w=world(hide,{snapshotAt:"2026-12-02T08:30:00Z"} as never);
+  const r=await reviewLivePages({db:w.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:w.fetchImpl});
+  expect(r.reviewed).toBe(1);expect(w.rpcs.some(c=>c.fn==="public_product_page_live_one")).toBe(false);
+ });
+ it("builds the live page for a product changed after the snapshot, and tries once more after a timeout",async()=>{
+  const w=world(hide,{snapshotAt:"2026-12-02T07:00:00Z",liveTimeouts:1} as never);
+  const r=await reviewLivePages({db:w.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:w.fetchImpl});
+  expect(r.reviewed).toBe(1);expect(r.failed).toBe(0);
+  expect(w.rpcs.filter(c=>c.fn==="public_product_page_live_one")).toHaveLength(2);
+ });
+ it("says why a review failed",async()=>{
+  const w=world(hide,{liveTimeouts:5} as never);
+  const r=await reviewLivePages({db:w.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:w.fetchImpl});
+  expect(r.failed).toBe(1);expect(r.errors![0]).toMatchObject({sku:"BOX"});expect(r.errors![0]!.reason).toContain("57014");
  });
 });
 

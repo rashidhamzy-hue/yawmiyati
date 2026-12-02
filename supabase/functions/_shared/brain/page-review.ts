@@ -112,11 +112,25 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
     rows = rows.filter((l) => !last.has(l.listing_id) || Date.parse(last.get(l.listing_id)!) < Date.parse(l.updated_at));
   }
   rows = rows.slice(0, d.limit ?? 60);
+  // What shoppers see is the prepared snapshot (fast); the live page is built only for a product changed after the
+  // snapshot (2 Dec: 36 of 56 reviews failed on the live page's statement timeout while the snapshot rebuilt).
+  const builtAt = Date.parse((await d.db.select<{ built_at: string }>("public_snapshot", `select=built_at&store_code=eq.${d.market}`).catch(() => []))[0]?.built_at ?? "");
+  const shopperPage = async (l: Live): Promise<Record<string, unknown> | null> => {
+    if (Number.isFinite(builtAt) && Date.parse(l.updated_at) <= builtAt) {
+      const snap = (await d.db.select<{ page: Record<string, unknown> | null }>("public_snapshot_pages",
+        `select=page&store_code=eq.${d.market}&slug=eq.${encodeURIComponent(l.slug)}&limit=1`).catch(() => []))[0]?.page;
+      if (snap) return snap;
+    }
+    for (let attempt = 0; ; attempt++) {
+      try { return await d.db.rpc<Record<string, unknown> | null>("public_product_page_live_one", { p_store: d.market, p_slug: l.slug }); }
+      catch (e) { if (attempt >= 1 || !/57014|timeout/.test(String(e))) throw e; await new Promise((r) => setTimeout(r, 1500)); }
+    }
+  };
   for (const l of rows) {
     const budget = await d.db.rpc<{ remaining_microusd?: number } | null>("brain_budget_state_core", {}).catch(() => null);
     if (budget && typeof budget.remaining_microusd === "number" && budget.remaining_microusd < 100_000) { out.stopped = "monthly AI budget"; break; }
     try {
-      const pg = await d.db.rpc<Record<string, unknown> | null>("public_product_page_live_one", { p_store: d.market, p_slug: l.slug });
+      const pg = await shopperPage(l);
       if (!pg) { fail(l.sku, "page not found"); continue; }
       const { view, images } = shopperView(pg, l.price_minor);
       const supplier = (await d.db.select<{ sku: string; name: string; listing: unknown; detail: unknown }>("taager_catalog", `select=sku,name,listing,detail&market=eq.${d.market}&sku=eq.${encodeURIComponent(l.sku)}&limit=1`))[0];
