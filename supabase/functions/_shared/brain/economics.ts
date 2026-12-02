@@ -294,6 +294,10 @@ export function reprice(args: Parameters<typeof decidePrice>[0] & { current_pric
   const next = decision.state === "priced" ? { new_price_minor: decision.price_minor, new_delivery_included: !!decision.delivery_included } : {};
   if (net < floorMinor(m)) return { action: "pause", reason: `This price now earns ${usd(net)} per delivered order, under the US$${MARGIN_BAND.floorUsd} floor.`, ...next, decision };
   if (decision.state !== "priced") return { action: "keep", reason: "No better price could be worked out (" + decision.blocked_reason + "); the current one still earns " + usd(net) + ".", decision };
+  // Never propose a price under Taager's minimum (owner rule until G1 proves Taager accepts it). 2 Dec 2026: five
+  // Saudi prices were proposed and approved under it because the decision only MARKED it "below_minimum".
+  if (decision.taager_position === "below_minimum")
+    return { action: "keep", reason: `Shops sell under Taager's minimum; the price stays at or above it (current ${usd(args.current_price_minor)}, margin ${pct(marginBps(net, args.current_price_minor))}%).`, decision };
   const bps = marginBps(net, args.current_price_minor);
   const outside = bps < MARGIN_BAND.minBps || bps > MARGIN_BAND.maxBps;
   if (outside && !args.exception_approved && !decision.band_exception) return { action: "change", reason: `Margin is now ${pct(bps)}%, outside the 15-50% band.`, ...next, decision };

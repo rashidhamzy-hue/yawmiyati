@@ -10,7 +10,8 @@
 // and if it ever did the database would refuse to approve it. Pure functions, integer minor units, no I/O.
 import { pricePoints } from "./economics.ts";
 import { offerMinimum } from "./taager-economics.ts";
-import type { MarketFacts } from "./markets.ts";
+import { usdToMinor, type MarketFacts } from "./markets.ts";
+import { QUANTITY_MAX_SINGLE_USD, QUANTITY_SECTIONS } from "./offers.ts";
 
 export type DailyFacts = { vat_added_profit_bps: number; taager_discounts_proven: boolean; margin_floor_minor: number; margin_min_bps: number; undelivered_cost_minor: number };
 export type DailyListing = {
@@ -81,7 +82,9 @@ function candidateFor(l: DailyListing, i: DailyInputs, m: MarketFacts, dayStart:
   // 2. Several pieces for one price: full cost of every piece (the supplier's quantity price only once it is proven),
   //    and it must earn at least what one single sale earns.
   const quantity = (): Candidate | null => {
-    if (l.is_bundle) return null;
+    // Same rule as standing quantity deals (offers.ts): only where she buys several. 2 Dec 2026 the daily step still
+    // proposed "2 kids' motorbikes", "2 slow juicers", "2 vegetable choppers".
+    if (l.is_bundle || l.price_minor > usdToMinor(QUANTITY_MAX_SINGLE_USD, m) || !QUANTITY_SECTIONS.includes(l.category ?? "")) return null;
     const single = dailyProfit(unitNow, l.cost_minor, l.floor_minor, f);
     for (const [q, share] of [[2, 0.9], [3, 0.87]] as const) {
       const standing = l.standing_quantity?.find((s) => s.quantity === q)?.price_minor;

@@ -185,6 +185,14 @@ describe("margin band (owner rule, 28 Nov 2026)",()=>{
   // Without our cost to compare with (research cache), untrusted sellers stay out as before.
   expect(marketReference(ev).basis).toBe("similar");
  });
+ it("never proposes a new price under Taager's minimum (live camping chair, 2 Dec 2026)",()=>{
+  // Taager: cost 60, minimum 90. The same chair sells for 90 elsewhere; the price step marks 79 "below_minimum".
+  const ev=[{retailer:"raqamei",url:"https://r.sa/1",price_minor:9000,match:"exact" as const,confidence:0.7,credible:true}];
+  const args={inputs:{cost_minor:6000,floor_minor:9000,suggested_minor:null},competitors:ev,m:sa};
+  expect(decidePrice(args).taager_position).toBe("below_minimum");
+  const r=reprice({...args,current_price_minor:9900});
+  expect(r.action).toBe("keep");expect(r.new_price_minor).toBeUndefined();
+ });
  it("spends room above the band on delivery included, not on a lower headline price",()=>{
   const d=decidePrice({inputs:{cost_minor:2000,floor_minor:4000,suggested_minor:null},m:sa,competitors:shops(14900,15900)});
   expect(d.delivery_included).toBe(true);expect(inBand(d)).toBe(true);
