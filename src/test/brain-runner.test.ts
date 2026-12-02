@@ -223,7 +223,7 @@ describe("Yawmiyati Brain on Taager merchant data",()=>{
   expect(offer(1).images).toHaveLength(2);expect(offer(1).videos).toHaveLength(1); // .mp4 moved out of images
   expect(offer(1).meta.taager_success_rate_bps).toBe(7200);
   expect(offer(2).description).toBeNull(); // Taager placeholder text is treated as empty
-  expect(offer(3).meta.taager_bundle_items).toEqual([{sku:"SA0999000199",product_id:900,quantity:2,name:null}]); // the piece's own Taager name is added at import (null: not in this catalogue)
+  expect(offer(3).meta.taager_bundle_items).toEqual([{sku:"SA0999000199",product_id:900,quantity:2,name:null,about:null}]); // the piece's own Taager name and description are added at import (null: not in this catalogue)
   expect(offer(6).sale_price_minor).toBe(5800);
   const a=t.brain_product_analysis;const byId=(i:number)=>a.find(r=>r.product_id===1000+i)! as Record<string,any>;
   expect(byId(4).reasons).toContain("out_of_stock");

@@ -150,7 +150,7 @@ export type PublicProductPage={listing_id:string;category:PublicCategorySlug|nul
  /** Brain-built "N for X" offers, already re-checked against the supplier's current cost by the database. */
  quantity_offers:{quantity:number;price_minor:number;free_delivery?:boolean}[];
  /** What a bundle contains, from the supplier's declared bundle items only. */
- bundle:{name:string|null;quantity:number;image:string|null}[];
+ bundle:{name:string|null;quantity:number;image:string|null;what:string|null}[];
  /** "low" only when the supplier itself reports low quantity for this product right now. Never invented. */
  stock_signal:"low"|null;
  /** Owner-approved time-limited price running now; was_price_minor only when that price was really charged before. */
@@ -181,7 +181,8 @@ export function parsePublicProductPage(data:unknown,market:MarketCode,listingId:
    .map(q=>({quantity:q.quantity as number,price_minor:q.price_minor as number,...(q.free_delivery===true?{free_delivery:true}:{})})),
   // A set's pieces: the Arabic name the brain wrote, or none. A supplier name in English is never shown to her (1 Dec 2026).
   bundle:list(data.bundle,12).filter(record).filter(b=>Number.isInteger(b.quantity)&&(b.quantity as number)>=1&&(b.quantity as number)<=50&&(!!text(b.name,160)||isProductMediaId(b.image)))
-   .map(b=>{const name=text(b.name,160);return {name:name&&!/[A-Za-z]{4,}/.test(name)?name:null,quantity:b.quantity as number,image:isProductMediaId(b.image)?b.image as string:null};}),
+   .map(b=>{const name=text(b.name,160),what=text(b.what,200);return {name:name&&!/[A-Za-z]{4,}/.test(name)?name:null,quantity:b.quantity as number,image:isProductMediaId(b.image)?b.image as string:null,
+     what:what&&!/[A-Za-z]{4,}/.test(what)?what:null};}),
   stock_signal:data.stock_signal==="low"?"low":null,
   sale:record(data.sale)&&minorNumber(data.sale.price_minor)&&futureIso(data.sale.ends_at,Date.now())
    ?{price_minor:data.sale.price_minor,ends_at:data.sale.ends_at,was_price_minor:minorNumber(data.sale.was_price_minor)&&data.sale.was_price_minor>data.sale.price_minor?data.sale.was_price_minor:null}:null,

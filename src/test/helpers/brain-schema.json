@@ -449,7 +449,8 @@
             "owner_decision",
             "decided_by",
             "decided_at",
-            "updated_at"
+            "updated_at",
+            "decided_via"
         ],
         "not_null": [
             "run_id",

@@ -8,7 +8,7 @@ do $$
 declare u uuid; r uuid; res jsonb; pg jsonb; s text;
   v1 text := 'https://media.taager.com/aaaaaaaa-1111-2222-3333-444444444444.mp4';
   fin jsonb := '{"price":100,"originalPrice":70,"profit":30}';
-  content jsonb := '{"title":"طقم عناية","description":"وصف الطقم.","image_alt":["صورة"],"category":"beauty","seo":{"slug":"care set"},"issues":[],"set_pieces":[{"sku":"FIXPART01","name":"سيروم الشعر","quantity":2}],"specs":[{"label":"الحجم","value":"100 مل"},{"label":"رمز المنتج","value":"SA0401FIX0099"}]}';
+  content jsonb := '{"title":"طقم عناية","description":"وصف الطقم.","image_alt":["صورة"],"category":"beauty","seo":{"slug":"care set"},"issues":[],"set_pieces":[{"sku":"FIXPART01","name":"سيروم الشعر","quantity":2,"what":"سيروم خفيف يغذي أطراف الشعر"}],"specs":[{"label":"الحجم","value":"100 مل"},{"label":"رمز المنتج","value":"SA0401FIX0099"}]}';
 begin
  select user_id into u from public.dashboard_members where store_code='sa' limit 1;
  if u is null then raise exception 'No staging owner'; end if;
@@ -37,7 +37,7 @@ begin
  if (select extras->'quantity_offers' from public.brain_listings where store_code='sa' and sku='FIXBUNDLE1')<>'[{"quantity":2,"price_minor":22900}]'::jsonb
   then raise exception 'private proposals %',(select extras from public.brain_listings where store_code='sa' and sku='FIXBUNDLE1'); end if;
  if pg->'quantity_offers'<>'[]'::jsonb then raise exception 'unapproved offer is public %',pg->'quantity_offers'; end if;
- if pg->'bundle'<>'[{"name":"سيروم الشعر","quantity":2,"image":"cccccccc-1111-2222-3333-444444444444.jpg"}]'::jsonb then raise exception 'bundle %',pg->'bundle'; end if;
+ if pg->'bundle'<>'[{"name":"سيروم الشعر","what":"سيروم خفيف يغذي أطراف الشعر","quantity":2,"image":"cccccccc-1111-2222-3333-444444444444.jpg"}]'::jsonb then raise exception 'bundle %',pg->'bundle'; end if;
  if pg::text like '%FIX%' or pg::text ilike '%taager%' or pg::text like '%youtube%' then raise exception 'leak %',pg; end if;
  perform public.brain_set_release('sa',false);
  raise notice 'brain product extras fixture: all checks passed';
