@@ -54,7 +54,7 @@ const memory=new Map<string,{at:number;body:string}>();
 const kept=new Map<string,number>();
 const reported=new Map<string,number>();
 /** Tests start from an empty isolate. */
-export function resetEdgeMemory(){memory.clear();kept.clear();reported.clear();}
+export function resetEdgeMemory(){memory.clear();kept.clear();reported.clear();quickFlights.clear();}
 /**
  * Tell the database a visitor's read failed (it counts by store and hour for the owner page: public_read_report).
  * At most one report per store every 30 seconds from this isolate; a failed report is dropped.
@@ -113,31 +113,60 @@ export async function readPublic(plan:Plan,d:EdgeDeps):Promise<Response>{
 }
 
 /**
- * For the first HTML of a page (session 8): the same answer, but never waiting long for it. A warm copy answers at
- * once. Otherwise the database is asked as usual, and if it has not answered within `budgetMs`, the stored copy is
- * served when it is younger than STALE_MS (the same 30-minute rule as for a failing database) while the database read
- * finishes in the background and refreshes the copies. The page asks again from the browser once it is running, so a
- * copy shown this way lives for a second or two. Measured before this: a cold Worker far from the database held the
- * whole page back 1.2 s for two catalogue reads.
+ * For the first HTML of a page (session 8): the same answer, but never waiting long for it.
+ *   - a fresh copy (under 60 s) answers at once;
+ *   - a copy this Worker holds that is under 30 minutes old answers at once, while the database is asked in the background;
+ *   - otherwise the database is asked and the stored copy is fetched at the same time: the database's answer is used if
+ *     it comes within `budgetMs`, else the stored copy if it is under 30 minutes old, else we wait for the database.
+ * The 30 minutes are the same limit as for a failing database, and the page asks again from the browser once it is
+ * running, so a copy shown this way is on screen for a second or two. Measured before: a cold Worker far from the
+ * database held the whole page back 1.2-1.4 s for two catalogue reads, one after the other.
  */
-export async function readPublicQuick(plan:Plan,d:EdgeDeps,budgetMs:number):Promise<Response>{
+const quickFlights=new Map<string,Promise<Response>>();
+async function quickRead(plan:Plan,d:EdgeDeps,budgetMs:number):Promise<Response>{
  const now=d.now(),hit=memory.get(plan.id);
  if(hit&&now-hit.at<FRESH_MS)return answer(hit.body,"fresh",now-hit.at);
+ // Always ask the database; when its answer is not needed for this page it still refreshes the copies for the next.
  const live=readPublic(plan,d);
  d.waitUntil(live.then(()=>undefined,()=>undefined));
- const stored=(async():Promise<Response|null>=>{
-  await new Promise(r=>setTimeout(r,budgetMs));
+ // A copy this Worker already holds (under 30 minutes old) answers at once.
+ if(hit&&now-hit.at<STALE_MS)return answer(hit.body,"last-good",now-hit.at);
+ // Cold: the stored copy is fetched at the same time as the database is asked, and used once the budget has passed.
+ const stored=(async():Promise<{text:string;at:number}|null>=>{
   if(!d.bucket)return null;
   try{
    const object=await d.bucket.get("public-copy/"+plan.id+".json");
    const at=object?.uploaded instanceof Date?object.uploaded.getTime():0;
    if(!object||!at||d.now()-at>=STALE_MS)return null;
    const text=await object.text();JSON.parse(text);
-   return answer(text,"last-good",d.now()-at);
+   const held=memory.get(plan.id);
+   if(!held||held.at<at)remember(plan.id,at,text);
+   return {text,at};
   }catch{return null;}
  })();
- const first=await Promise.race([live,stored]);
- return first??live;
+ const early=await Promise.race([live,new Promise<null>(r=>setTimeout(()=>r(null),budgetMs))]);
+ if(early)return early;
+ const winner=await Promise.race([live.then(r=>({r,copy:null as {text:string;at:number}|null})),stored.then(copy=>copy?{r:null as Response|null,copy}:new Promise<never>(()=>undefined))]);
+ return winner.r??answer(winner.copy!.text,"last-good",d.now()-winner.copy!.at);
+}
+export async function readPublicQuick(plan:Plan,d:EdgeDeps,budgetMs:number):Promise<Response>{
+ const fly=(p:Plan)=>{
+  const flying=quickFlights.get(p.id);
+  if(flying)return flying;
+  const started=quickRead(p,d,budgetMs);
+  quickFlights.set(p.id,started);
+  void started.then(()=>undefined,()=>undefined).then(()=>{if(quickFlights.get(p.id)===started)quickFlights.delete(p.id);});
+  return started;
+ };
+ const mine=fly(plan);
+ // The catalogue comes in pages of 100 asked one after another: the next page is asked for at the same moment, so a
+ // store with more than 100 products does not pay two round trips in a row.
+ if(plan.fn==="public_catalog"){
+  const offset=Number(plan.body["p_offset"])+100;
+  const next=offset<=900?planFor("catalog",new URLSearchParams({store:String(plan.body["p_store"]),offset:String(offset)})):null;
+  if(next&&!quickFlights.has(next.id)){const ahead=fly(next);d.waitUntil(ahead.then(()=>undefined,()=>undefined));}
+ }
+ return (await mine).clone();
 }
 
 /** `/api/public/<name>`: null when the request is for something else. */
