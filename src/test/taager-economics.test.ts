@@ -248,3 +248,16 @@ describe("free delivery: eligible products only",()=>{
   expect(proposeOffers({market:MARKETS.ae,listings:shelf,now,proven:true}).taager_discounts_proven).toBe(true);
  });
 });
+describe("quantity deals after a re-price",()=>{
+ it("drop the page's old deals that no longer fit today's price and work out new ones",()=>{
+  const tiers=[{quantity:2,price_minor:20700,cost_minor:16700},{quantity:3,price_minor:28200,cost_minor:23200}];
+  // Published at 209 with 2 for 349; re-priced to 169.
+  const l=L("p",16900,10000,1,{category:"wellness",floor_minor:13000,tiers,quantity_offers:[{quantity:2,price_minor:34900},{quantity:3,price_minor:49900}]});
+  const q=quantityProposals([l],sa);
+  expect(q.length).toBeGreaterThan(0);
+  for(const p of q){expect(p.price_minor).toBeLessThan(p.quantity*16900);expect(p.saving_minor/(p.quantity*16900)).toBeLessThanOrEqual(0.25);}
+  // A price that rose: 2 for 179 at a single price of 169 would give away 47%.
+  const up=quantityProposals([L("u",16900,6000,1,{category:"organize",floor_minor:9000,tiers:[{quantity:2,price_minor:12000,cost_minor:11000}],quantity_offers:[{quantity:2,price_minor:17900}]})],sa);
+  for(const p of up)expect(p.price_minor).toBeGreaterThan(17900);
+ });
+});
