@@ -20,6 +20,8 @@ import {ApprovedCatalogBrowser,ApprovedProductGallery} from "@/lib/store/Approve
 import {smartCatalogSearch} from "@/lib/store/smart-search";
 import {type MarketCode} from "@/lib/store/markets";
 import {fetchPublicCatalog,fetchPublicDetail,fetchPublicSearch,formatListingPrice,type PublicListing,type PublicDetail} from "@/lib/store/public-catalog";
+import type {ProductSeo} from "@/lib/seo/route-head";
+const withoutPage=(x:ProductSeo):PublicDetail=>{const {page:_page,...rest}=x;return rest;};
 import {previewCatalogActive,useOfferVersions} from "@/lib/store/offer-source";
 import {offerListing} from "@/lib/store/offer-version";
 import {OfferProductPanel,FixtureNotice} from "@/components/preview/OfferProductPanel";
@@ -57,8 +59,12 @@ function BrowseProducts({market}:{market:MarketCode}){
 function ShopCard({item,market,image}:{item:PublicListing;market:MarketCode;image?:{url:string;alt:string}|null}){
  return <ProductTile item={item} market={market} image={image}/>;
 }
-export function MarketPreview({market,slug,searchOnly=false,initialSearch=""}:{market:MarketCode;slug?:string;searchOnly?:boolean;initialSearch?:string}){
- const [rows,setRows]=useState<PublicListing[]|null>(null),[detail,setDetail]=useState<PublicDetail|null>(null);
+export function MarketPreview({market,slug,searchOnly=false,initialSearch="",initial=null}:{market:MarketCode;slug?:string;searchOnly?:boolean;initialSearch?:string;initial?:ProductSeo|null}){
+ // The product the server already read for the page's SEO (route loader): the first HTML is the finished product page,
+ // with no loading step and no layout jump (3 Dec: product page Lighthouse 59, layout shift 0.328).
+ const [seededFor]=useState<string|null>(()=>slug&&initial?slug:null);
+ const [rows,setRows]=useState<PublicListing[]|null>(null),[detail,setDetail]=useState<PublicDetail|null>(()=>slug&&initial?withoutPage(initial):null);
+ const [detailDone,setDetailDone]=useState(()=>!!(slug&&initial));
  const [visibleCount,setVisibleCount]=useState(16);
  const [term,setTerm]=useState(initialSearch),[error,setError]=useState(false),[attempt,setAttempt]=useState(0);
  const [remoteSearch,setRemoteSearch]=useState<{query:string;rows:PublicListing[]}|null>(null);
@@ -90,12 +96,14 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch=""}:{m
    return;
   }
   if(previewCatalogActive()||!origin||!key)return;
-  let active=true;setError(false);setRows(null);setDetail(null);
-  const task=slug?Promise.all([fetchPublicDetail(origin,key,market,slug).then(d=>{if(active)setDetail(d);}),fetchPublicCatalog(origin,key,market).then(items=>{if(active)setRows(items);}).catch(()=>{if(active)setRows([]);})]).then(()=>{})
+  let active=true;setError(false);setRows(null);
+  const seeded=!!slug&&seededFor===slug&&attempt===0;
+  if(!seeded){setDetail(null);setDetailDone(false);}
+  const task=slug?Promise.all([seeded?Promise.resolve():fetchPublicDetail(origin,key,market,slug).then(d=>{if(active){setDetail(d);setDetailDone(true);}}),fetchPublicCatalog(origin,key,market).then(items=>{if(active)setRows(items);}).catch(()=>{if(active)setRows([]);})]).then(()=>{})
    :fetchPublicCatalog(origin,key,market).then(data=>{if(active)setRows(data);});
   task.catch(()=>{if(active)setError(true);});
   return()=>{active=false};
- },[market,slug,attempt,offers]);
+ },[market,slug,attempt,offers,seededFor]);
  useEffect(()=>{
   if(previewCatalogActive()||offers.state!=="off"||!origin||!key||!rows||slug||term.trim().length<2)return;
   let alive=true;
@@ -149,12 +157,13 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch=""}:{m
     {searchOnly&&(!rows||error||!origin||!key)&&<div className="mb-5 space-y-3"><p className="text-[11px] font-extrabold text-primary">{shopName}</p><h1 className="font-display text-2xl font-extrabold sm:text-3xl">{pc.allProducts}</h1><label className="block text-sm font-bold">{pc.searchProducts}<input type="search" aria-label={pc.searchProductsLabel} maxLength={120} value={term} onChange={e=>setTerm(e.target.value)} placeholder={pc.searchByName} className="field mt-2 min-h-12 w-full"/></label></div>}
     {searchOnly&&rows!==null&&!error?<ApprovedCatalogBrowser market={market} products={rows} initialQuery={initialSearch} images={Object.fromEntries(rows.map(row=>[row.listing_id,imageFor(row)]))}/>:browseEmpty?<BrowseProducts market={market}/>:homePage&&error?<><BrowseProducts market={market}/><div role="alert" className="mx-auto max-w-7xl px-4 pb-6 text-center text-sm text-muted-foreground"><p>{pc.refreshFailed}</p><Button variant="outline" className="mt-3 min-h-10" onClick={()=>setAttempt(v=>v+1)}>{pc.retry}</Button></div></>:offers.state==="off"&&(!origin||!key)?<EmptyProducts title={pc.emptyTitle} message={pc.emptyText}/>
     :error?<div className="min-h-[20rem]"><CatalogUnavailable market={market} onRetry={()=>setAttempt(v=>v+1)}/></div>
-    :rows===null?<div className="mt-6 min-h-[33rem] sm:min-h-[24rem]"><GridSkeleton count={4}/></div>
+    :rows===null&&!(slug&&detail&&offers.state==="off")?<div className="mt-6 min-h-[33rem] sm:min-h-[24rem]"><GridSkeleton count={4}/></div>
     :slug&&offerVersion&&offerVersions?<div className="mt-8"><OfferProductPanel key={offerVersion.version_id} market={market} version={offerVersion} versions={offerVersions}/>
       <div className="mt-8"><h3 className="mb-4 font-display text-xl font-extrabold">{pc.moreChoices}</h3><div className={gridClass}>{recommendOffers(offerVersion,offerVersions).map(v=><ShopCard key={v.listing_id} item={offerListing(v)} market={market} image={v.image}/>)}</div></div></div>
     :slug&&offerVersions?<EmptyProducts title={pc.notInStoreTitle} message={pc.notInStoreText}/>
-    :slug?detail?<div className="mt-2"><ReleasedEditorial key={market+slug} origin={origin} apiKey={key} market={market} slug={slug} fallback={<ReleasedProductPage key={detail.listing_id} origin={origin} apiKey={key} market={market} detail={detail} fallback={<ApprovedProductGallery market={market} detail={detail}/>}/>}/>
-      <Suspense fallback={null}><ProductRecommendations market={market} current={detail} rows={rows}/></Suspense></div>
+    :slug?detail?<div className="mt-2"><ReleasedEditorial key={market+slug} origin={origin} apiKey={key} market={market} slug={slug} fallback={<ReleasedProductPage key={detail.listing_id} origin={origin} apiKey={key} market={market} detail={detail} initialPage={seededFor===slug?initial?.page??null:null} fallback={<ApprovedProductGallery market={market} detail={detail}/>}/>}/>
+      {rows&&<Suspense fallback={null}><ProductRecommendations market={market} current={detail} rows={rows}/></Suspense>}</div>
+    :!detailDone?<div className="mt-6 min-h-[33rem] sm:min-h-[24rem]"><GridSkeleton count={4}/></div>
     :<EmptyProducts title={pc.notInStoreTitle} message={pc.notInStoreText}/>
     :matching.length?<>{offerVersions&&<div className="mt-5"><FixtureNotice/></div>}{homePage&&!term.trim()&&!offerVersions?<HomeShelves market={market} rows={matching} categories={orderedCategories.map(c=>({slug:c.slug,name:c.name}))}/>:<><div className={"mt-6 "+gridClass}>{matching.slice(0,visibleCount).map((item,i)=><ShopCard key={item.listing_id} item={item} market={market} image={imageFor(item)}/>)}</div>{matching.length>visibleCount&&<div className="mt-8 text-center"><p className="mb-3 text-xs text-muted-foreground">{Math.min(visibleCount,matching.length)} / {matching.length}</p><button type="button" data-load-more="" className="btn-outline" onClick={()=>setVisibleCount(n=>n+16)}>{pc.loadMore}</button></div>}</>}</>
     :<EmptyProducts title={rows.length?pc.noMatchTitle:pc.startTitle} message={rows.length?pc.tryOtherWord:pc.browseIdea}/>}

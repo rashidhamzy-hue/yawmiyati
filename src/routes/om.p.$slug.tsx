@@ -4,5 +4,5 @@ import {loadProductSeo,productHead} from "@/lib/seo/route-head";
 export const Route=createFileRoute("/om/p/$slug")({
  loader:({params})=>loadProductSeo("om",params.slug),
  head:({loaderData})=>productHead("om",loaderData),
- component:()=>{const {slug}=Route.useParams();return <MarketPreview market="om" slug={slug}/>;}
+ component:()=>{const {slug}=Route.useParams();const initial=Route.useLoaderData();return <MarketPreview market="om" slug={slug} initial={initial}/>;}
 });

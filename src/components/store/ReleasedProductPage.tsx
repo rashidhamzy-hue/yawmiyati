@@ -107,13 +107,15 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
  </article>;
 }
 
-export function ReleasedProductPage({origin,apiKey,market,detail,fallback}:{origin:string;apiKey:string;market:MarketCode;detail:PublicDetail;fallback:ReactNode}){
- const [page,setPage]=useState<PublicProductPage|null>(null);
+export function ReleasedProductPage({origin,apiKey,market,detail,fallback,initialPage=null}:{origin:string;apiKey:string;market:MarketCode;detail:PublicDetail;fallback:ReactNode;initialPage?:PublicProductPage|null}){
+ // A page the server already read is shown at once (and in the first HTML); it is not fetched again.
+ const [page,setPage]=useState<PublicProductPage|null>(initialPage);
  useEffect(()=>{
+  if(initialPage)return;
   let active=true;setPage(null);
   fetchPublicProductPage(origin,apiKey,market,detail.slug,detail.listing_id).then(p=>{if(active)setPage(p);}).catch(()=>{});
   return()=>{active=false;};
- },[origin,apiKey,market,detail.slug,detail.listing_id]);
+ },[origin,apiKey,market,detail.slug,detail.listing_id,initialPage]);
  useEffect(()=>{
   if(!page?.seo.title)return;
   const previous=document.title,meta=document.querySelector<HTMLMetaElement>('meta[name="description"]'),desc=meta?.content;
