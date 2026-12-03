@@ -54,7 +54,9 @@ async function main(){
   for(const slug of ["kitchen","beauty","fashion","wellness","organize","home"]){
    await switches.locator('a[href$="/c/'+slug+'"]').click();
    await page.waitForURL(new RegExp("/"+market+"/c/"+slug+"$"));
-   await page.locator("[data-section-products]").locator("article a").first().waitFor({timeout:20000});
+   // Preview products only appear once the page is running in the browser (the first HTML may already carry products
+   // the server read), so this also waits until the controls below respond.
+   await page.locator("[data-section-products]").locator('article a[href*="/p/preview-"]').first().waitFor({timeout:20000});
    assert.equal(await switches.locator('[aria-current="page"]').getAttribute("href"),"/"+market+"/c/"+slug);
   }
   await page.locator("[data-sort]").selectOption("low");
