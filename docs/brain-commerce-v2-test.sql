@@ -152,6 +152,10 @@ begin
  perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','delivery_included','listing_id',lb,'price_minor',9900),jsonb_build_object('kind','delivery_included','listing_id',ld,'price_minor',10900)));
  select id into odi from public.store_offers where store_code='sa' and kind='delivery_included' and listing_id=lb;
  select id into obad from public.store_offers where store_code='sa' and kind='delivery_included' and listing_id=ld;
+ -- (Since 20261210110000 the offer is live only while the product's own price was set as a door price.)
+ select * into st from public.store_offer_state('sa') o where o.id=odi;
+ if st.problem is distinct from 'price_not_set_with_delivery' then raise exception 'delivery included without a door price %',to_jsonb(st); end if;
+ update public.brain_listings set pricing=coalesce(pricing,'{}'::jsonb)||'{"delivery_included":true}'::jsonb where store_code='sa' and listing_id in (lb,ld);
  select * into st from public.store_offer_state('sa') o where o.id=odi;
  if st.profit_minor<>1965 or st.problem is not null then raise exception 'delivery included %',to_jsonb(st); end if;
  begin perform public.brain_offer_decide('sa',obad,'approved'); raise exception 'approved a losing delivery-included product';
