@@ -14,7 +14,9 @@ import {shopCopy} from "@/lib/store/shop-copy";
 import {formatPrice} from "@/lib/store/public-catalog";
 const OfferCartPage=lazy(()=>import("@/components/preview/OfferCartPage").then(m=>({default:m.OfferCartPage})));
 const ShopCartPage=lazy(()=>import("./ShopCartPage").then(m=>({default:m.ShopCartPage})));
-const cartFallback=<div className="mx-auto max-w-3xl px-4 py-8" aria-busy="true"><div className="ym-skeleton h-8 w-32"/><div className="ym-skeleton mt-6 h-24"/></div>;
+// As tall as the screen (3 Dec: a short skeleton put the footer on screen; when the cart arrived the footer jumped down,
+// layout shift 0.59-0.69 on every cart page). Now the footer starts below the fold and nothing visible moves.
+const cartFallback=<div className="mx-auto min-h-[calc(100svh-4rem)] max-w-3xl px-4 py-8" aria-busy="true" data-cart-skeleton=""><div className="ym-skeleton h-8 w-32"/><div className="ym-skeleton mt-6 h-64 sm:h-[480px]"/><div className="ym-skeleton mt-6 h-24"/></div>;
 import {readCart,useShopCart} from "@/lib/store/shop-cart";
 const content={cart:{image:img["cat-home"],icon:ShoppingBag},checkout:{image:img["cat-kitchen"],icon:ShieldCheck},order:{image:img["cat-organize"],icon:PackageSearch}} as const;
 export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof typeof content}){

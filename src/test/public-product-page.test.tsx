@@ -52,8 +52,9 @@ describe("released listings with pictures",()=>{
   const {unmount,container}=render(<ReleasedProductPage origin="https://x.supabase.co" apiKey="pk" market="sa" detail={detail} fallback={<p>plain</p>}/>);
   expect(screen.getByText("plain")).toBeInTheDocument();
   expect(await screen.findByRole("heading",{level:1,name:"خفاقة حليب كهربائية"})).toBeInTheDocument();
-  // The first picture paints from the cached card-size file, then sharpens once the page is idle.
-  expect(screen.getByAltText("خفاقة على الطاولة")).toHaveAttribute("src","/media/p/360/"+img1);
+  // The first picture offers the card-size file and the full picture; the browser picks from the first HTML (no timed swap).
+  expect(screen.getByAltText("خفاقة على الطاولة")).toHaveAttribute("srcset","/media/p/360/"+img1+" 360w, /media/p/"+img1+" 1200w");
+  expect(screen.getByAltText("خفاقة على الطاولة")).toHaveAttribute("fetchpriority","high");
   expect(screen.getByText("سهلة التنظيف")).toBeInTheDocument();
   expect(screen.getByText("هل تعمل بالبطارية؟")).toBeInTheDocument();
   expect(screen.getAllByText(/الدفع عند الاستلام/).length).toBeGreaterThan(0);
