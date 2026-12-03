@@ -1,19 +1,18 @@
 // Supplier data that cannot be right (3 Dec 2026: a plastic sink rack arrived with a Taager cost of 980 SAR).
 // Taager parks blocked or withdrawn products at placeholder figures (cost 980-1000 against a 1000 minimum, "Product not
-// compatible with our policy"), and a few rows carry quantity prices that cost MORE per piece than singles.
+// compatible with our policy"): they stand out as a cost far above similar products. A few rows carry quantity prices
+// that cost MORE per piece than singles. A minimum equal to cost, or cost plus 1 to 5 SAR (94 Saudi rows, most of them
+// ordinary products), is NOT an issue: it is Taager leaving the selling price to the merchant.
 // Such a product is kept out of builds (selection.ts) and reported by the store check when it is already on the store
 // (SQL: supplier_data_issues, same thresholds). Pure, no I/O.
 export const SANITY = {
   /** Cost this many times the median cost of similar products (same section in a build; same Taager category in the
    *  database, or the whole market when the category has fewer than 8 products). */
   farTimes: 8, farMinPeers: 8,
-  /** Taager's own minimum price leaves something, but less than this share of itself, above cost (980 against 1000):
-   *  a placeholder. A minimum EQUAL to cost is Taager's "no minimum profit" convention and is priced from shop research. */
-  minRoomBps: 300,
   /** A quantity price whose cost per piece is more than this above the single cost (1-2% is rounding, left alone). */
   tierOverBps: 500,
 } as const;
-export type SanityIssue = "minimum_under_cost" | "no_room_at_minimum" | "tier_dearer_than_singles" | "cost_far_from_similar";
+export type SanityIssue = "minimum_under_cost" | "tier_dearer_than_singles" | "cost_far_from_similar";
 export type SanityInput = { cost_minor: number | null; floor_minor: number | null; tiers?: { quantity: number; cost_minor: number }[] | null };
 
 export function supplierSanity(o: SanityInput, peerMedianCostMinor: number | null = null, peers = 0): SanityIssue[] {
@@ -21,7 +20,6 @@ export function supplierSanity(o: SanityInput, peerMedianCostMinor: number | nul
   const { cost_minor: cost, floor_minor: floor } = o;
   if (cost === null || cost <= 0) return out;
   if (floor !== null && floor < cost) out.push("minimum_under_cost");
-  else if (floor !== null && floor > cost && (floor - cost) * 10000 < SANITY.minRoomBps * floor) out.push("no_room_at_minimum");
   if ((o.tiers ?? []).some((t) => t.quantity >= 2 && t.cost_minor * 10000 > t.quantity * cost * (10000 + SANITY.tierOverBps))) out.push("tier_dearer_than_singles");
   if (peerMedianCostMinor !== null && peerMedianCostMinor > 0 && peers >= SANITY.farMinPeers && cost > SANITY.farTimes * peerMedianCostMinor) out.push("cost_far_from_similar");
   return out;

@@ -126,7 +126,7 @@ describe("rules the audit found broken (3 Dec 2026)",()=>{
   expect(reprice({inputs:{cost_minor:10000,floor_minor:13000,suggested_minor:null},competitors:[E("X",13000)],m:sa,current_price_minor:13900}).action).toBe("keep");
  });
  it("keeps supplier data that cannot be right out of builds",()=>{
-  expect(supplierSanity({cost_minor:98000,floor_minor:100000})).toEqual(["no_room_at_minimum"]);
+  expect(supplierSanity({cost_minor:98000,floor_minor:100000})).toEqual([]);expect(supplierSanity({cost_minor:7500,floor_minor:7600})).toEqual([]);   // "cost + 1": Taager leaves the price to us
   expect(supplierSanity({cost_minor:7000,floor_minor:6000})).toEqual(["minimum_under_cost"]);
   expect(supplierSanity({cost_minor:8500,floor_minor:12000,tiers:[{quantity:2,cost_minor:19000}]})).toEqual(["tier_dearer_than_singles"]);
   expect(supplierSanity({cost_minor:11600,floor_minor:14600,tiers:[{quantity:2,cost_minor:23300}]})).toEqual([]);   // 0.4% over: rounding, left alone
@@ -137,7 +137,7 @@ describe("rules the audit found broken (3 Dec 2026)",()=>{
    detail:{name,active:true,categoryId:"900",variant:{sku:"S"+id,images:["https://media.taager.com/s"+id+".jpg"],description:"x",financials:{price:floor/100,originalPrice:cost/100,profit:(floor-cost)/100},availability:"available"}}} as never,NOW);
   const names=["معدني","دوار","قابل للطي","خشبي","شفاف","متين","قماشي","زاوية","مفرغ","أكريليك"].map(w=>"منظم تخزين "+w);
   const rows=prefilter([...names.map((n,i)=>row(i+1,6000+i*300,9000+i*300,n)),row(50,98000,100000,"رف حوض بلاستيك شفاف"),row(51,70000,95000,"منظم خزانة فاخر")],TAAGER_MAPPING,sa,50,{now:NOW});
-  expect(rows.find(r=>r.product_id===50)).toMatchObject({stage:"excluded",reasons:["supplier_data:no_room_at_minimum"]});
+  expect(rows.find(r=>r.product_id===50)).toMatchObject({stage:"excluded",reasons:["supplier_data:cost_far_from_similar"]});
   expect(rows.find(r=>r.product_id===51)).toMatchObject({stage:"excluded",reasons:["supplier_data:cost_far_from_similar"]});
  });
 });

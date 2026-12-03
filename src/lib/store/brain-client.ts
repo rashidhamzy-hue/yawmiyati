@@ -96,7 +96,7 @@ export const STORE_CHECK_RULES: Record<string, string> = {
   price_was_price_not_real: "price audit: a crossed-out price the product was not really sold at",
   price_stale_evidence: "price audit: the cheapest seller's price is too old to trust", price_no_supplier_cost: "price audit: Taager states no cost",
   // Supplier data that cannot be right (supplier_data_issues).
-  supplier_minimum_under_cost: "Taager's minimum price is under its own cost", supplier_no_room_at_minimum: "Taager's minimum leaves no room above cost (a placeholder figure)",
+  supplier_minimum_under_cost: "Taager's minimum price is under its own cost", 
   supplier_tier_dearer_than_singles: "Taager's price for several pieces costs more per piece than singles (deals count the dearer figure)",
   supplier_cost_far_from_similar: "Taager's cost is far above similar products (supplier data likely wrong)",
   hidden_out_of_stock: "hidden: out of stock at Taager", hidden_missing_from_catalogue: "hidden: Taager no longer lists it (retire it)",
