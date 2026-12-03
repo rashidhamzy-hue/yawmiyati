@@ -1110,10 +1110,15 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
   const reviews = new Map((await d.db.rpc<ReviewRow[]>("listing_review_latest_core", { p_store: d.market }) ?? []).map((r) => [r.listing_id, r]));
   const listings = (await d.db.select<{ listing_id: string; sku: string; run_id: string; taager_product_id: number; taager_variant_id: number; updated_at: string; page_changed_at?: string | null; paused: { at?: string } | null }>("brain_listings",
     `select=listing_id,sku,run_id,taager_product_id,taager_variant_id,updated_at,page_changed_at,paused&store_code=eq.${d.market}&limit=5000`))
-    .filter((l) => { const r = reviews.get(l.listing_id); return r && r.verdict !== "ok" && Date.parse(r.reviewed_at) >= pageChangedAt(l) && (!opts.only || opts.only.includes(l.sku)); })
-    .slice(0, opts.limit ?? 15);
+    .filter((l) => { const r = reviews.get(l.listing_id); return r && r.verdict !== "ok" && Date.parse(r.reviewed_at) >= pageChangedAt(l) && (!opts.only || opts.only.includes(l.sku)); });
+  // The limit counts rewrites actually attempted, not candidates looked at (session 8: pages already out of tries sat
+  // at the head of the list, were skipped on every run and used up the hourly job's three places, so nothing behind
+  // them was ever rewritten).
+  const limit = opts.limit ?? 15;
+  let attempted = 0;
   const runs = new Map<string, Run>();
   for (const l of listings) {
+    if (attempted >= limit) break;
     // A batch stops in time to answer (session 8: 20 rewrites in one call ran the function out of resources and it
     // died with 546, reporting nothing). What is left waits for the next call.
     if (opts.deadline && Date.now() > opts.deadline) { out.stopped = `time: ${listings.length - listings.indexOf(l)} left for the next run`; break; }
@@ -1143,6 +1148,7 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
       }
       const o = (await loadOffersByKeys(d.db, d.market, [a], runSource(run))).get(key(a));
       if (!o) { out.skipped.push({ sku: l.sku, reason: "supplier data not found" }); continue; }
+      attempted++;
       const { ctx, sourceText, setPieces } = contentInputs(run, settings, m, a, o);
       // Only what matters goes to the writer: major problems (reviews before 2 Dec 11:00 have no severity: all of them).
       const reviewNotes = r.problems.filter((p) => p.severity !== "minor").map((p) => [p.detail, p.fix ? "Fix: " + p.fix : ""].filter(Boolean).join(" ")).filter(Boolean);
