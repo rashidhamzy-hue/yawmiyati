@@ -1,0 +1,16 @@
+import {createContext,useContext,type ReactNode} from "react";
+import type {MarketCode} from "./markets";
+import type {PublicListing} from "./public-catalog";
+import type {StoreOffers} from "./store-offers";
+import type {DailyOffers} from "./daily-offers";
+
+/**
+ * What the server already read for this page (session 8). A route's loader reads the public catalogue (and, for the
+ * offers page, the approved offers) through the Worker's own copy; the page is then rendered WITH its products, so the
+ * first HTML carries them: no skeleton, no jump when they arrive, and the largest picture starts loading at once.
+ * In the browser the loader returns null and the hooks read as before. Holds no server code.
+ */
+export type PageSeed={market:MarketCode;rows?:PublicListing[]|null;offers?:StoreOffers|null;daily?:DailyOffers|null};
+const Seed=createContext<PageSeed|null>(null);
+export function PageSeedProvider({seed,children}:{seed:PageSeed|null|undefined;children:ReactNode}){return <Seed.Provider value={seed??null}>{children}</Seed.Provider>;}
+export function usePageSeed(market:MarketCode):PageSeed|null{const s=useContext(Seed);return s&&s.market===market?s:null;}

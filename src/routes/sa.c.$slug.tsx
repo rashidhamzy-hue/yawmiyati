@@ -3,7 +3,11 @@ import {editorialSchema,serializeEditorialSchema} from "@/lib/store/editorial-sc
 import {createFileRoute} from "@tanstack/react-router";
 import {StoreCategoryPage} from "@/components/store/StoreCategoryPage";
 import {categoryPageMetadata} from "@/lib/store/store-page-metadata";
+import {loadPageSeed} from "@/lib/store/page-seed-loader";
+import {PageSeedProvider} from "@/lib/store/page-seed";
+import {sectionHeroPreload} from "@/lib/store/sections";
 export const Route=createFileRoute("/sa/c/$slug")({
- head:({params})=>{const m=categoryPageMetadata("sa",params.slug);const schema=editorialSchema("sa",params.slug);return {links:schema?sharedPageLinks("sa","/c/"+params.slug):[],scripts:schema?[{type:"application/ld+json",children:serializeEditorialSchema(schema)}]:[],meta:[{title:m.title},{name:"description",content:m.description},{name:"robots",content:m.robots}]};},
- component:()=>{const {slug}=Route.useParams();return <StoreCategoryPage market="sa" slug={slug}/>;}
+ loader:()=>loadPageSeed("sa",{rows:true}),
+ head:({params})=>{const m=categoryPageMetadata("sa",params.slug);const schema=editorialSchema("sa",params.slug);return {links:[...sectionHeroPreload("sa",params.slug),...(schema?sharedPageLinks("sa","/c/"+params.slug):[])],scripts:schema?[{type:"application/ld+json",children:serializeEditorialSchema(schema)}]:[],meta:[{title:m.title},{name:"description",content:m.description},{name:"robots",content:m.robots}]};},
+ component:()=>{const {slug}=Route.useParams(),seed=Route.useLoaderData();return <PageSeedProvider seed={seed}><StoreCategoryPage market="sa" slug={slug}/></PageSeedProvider>;}
 });

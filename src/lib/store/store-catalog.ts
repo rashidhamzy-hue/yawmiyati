@@ -2,6 +2,7 @@ import {useCallback,useEffect,useState} from "react";
 import {publicBrowserConfig} from "./staging-public-config";
 import type {MarketCode} from "./markets";
 import {fetchPublicCatalog,type PublicListing} from "./public-catalog";
+import {usePageSeed} from "./page-seed";
 
 const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
 export const catalogConfig={origin,key};
@@ -29,13 +30,16 @@ export async function loadStoreCatalog(market:MarketCode,request:typeof fetch=fe
 }
 export function useStoreCatalog(market:MarketCode,enabled=true):CatalogState{
  const [attempt,setAttempt]=useState(0);
- const [state,setState]=useState<CatalogState>({state:"loading"});
+ // Rows the server already read for this page are shown at once (and are in the first HTML); they are not read again.
+ const seed=usePageSeed(market)?.rows??null;
+ const [state,setState]=useState<CatalogState>(()=>seed?{state:"ready",rows:byRank(seed)}:{state:"loading"});
  const retry=useCallback(()=>setAttempt(n=>n+1),[]);
  useEffect(()=>{
+  if(seed&&attempt===0){if(!memory.has(market))memory.set(market,{at:Date.now(),rows:byRank(seed)});return;}
   if(!enabled||!origin||!key){setState({state:"ready",rows:[]});return;}
   let live=true;setState({state:"loading"});
   loadStoreCatalog(market).then(rows=>{if(live)setState({state:"ready",rows});}).catch(()=>{if(live)setState({state:"error",retry});});
   return()=>{live=false;};
- },[market,enabled,attempt,retry]);
+ },[market,enabled,attempt,retry,seed]);
  return state;
 }

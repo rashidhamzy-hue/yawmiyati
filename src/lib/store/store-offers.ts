@@ -1,4 +1,6 @@
 import {publicRead} from "./public-read";
+import {previewCatalogActive} from "./offer-source";
+import {usePageSeed} from "./page-seed";
 import {useEffect,useState} from "react";
 import type {MarketCode} from "./markets";
 import {catalogConfig} from "./store-catalog";
@@ -38,7 +40,8 @@ export function parseStoreOffers(data:unknown,market:MarketCode):StoreOffers{
 const memory=new Map<MarketCode,{at:number;offers:StoreOffers}>();
 export async function fetchStoreOffers(market:MarketCode,request:typeof fetch=fetch):Promise<StoreOffers>{
  const {origin,key}=catalogConfig;
- if(!origin||!key)return NO_OFFERS;
+ // The offline preview catalogue never contacts the database (session 8: the home page's free-delivery line did).
+ if(!origin||!key||previewCatalogActive())return NO_OFFERS;
  const hit=memory.get(market);
  if(request===fetch&&hit&&Date.now()-hit.at<60_000)return hit.offers;
  try{
@@ -49,7 +52,8 @@ export async function fetchStoreOffers(market:MarketCode,request:typeof fetch=fe
  }catch{return NO_OFFERS;}
 }
 export function useStoreOffers(market:MarketCode,enabled=true):StoreOffers{
- const [offers,setOffers]=useState<StoreOffers>(NO_OFFERS);
- useEffect(()=>{if(!enabled)return;let live=true;void fetchStoreOffers(market).then(o=>{if(live)setOffers(o);});return()=>{live=false;};},[market,enabled]);
+ const seed=usePageSeed(market)?.offers??null;
+ const [offers,setOffers]=useState<StoreOffers>(seed??NO_OFFERS);
+ useEffect(()=>{if(!enabled||seed)return;let live=true;void fetchStoreOffers(market).then(o=>{if(live)setOffers(o);});return()=>{live=false;};},[market,enabled,seed]);
  return offers;
 }

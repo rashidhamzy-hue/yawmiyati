@@ -60,11 +60,11 @@ function BrowseProducts({market}:{market:MarketCode}){
 function ShopCard({item,market,image}:{item:PublicListing;market:MarketCode;image?:{url:string;alt:string}|null}){
  return <ProductTile item={item} market={market} image={image}/>;
 }
-export function MarketPreview({market,slug,searchOnly=false,initialSearch="",initial=null}:{market:MarketCode;slug?:string;searchOnly?:boolean;initialSearch?:string;initial?:ProductSeo|null}){
+export function MarketPreview({market,slug,searchOnly=false,initialSearch="",initial=null,initialRows=null}:{market:MarketCode;slug?:string;searchOnly?:boolean;initialSearch?:string;initial?:ProductSeo|null;initialRows?:PublicListing[]|null}){
  // The product the server already read for the page's SEO (route loader): the first HTML is the finished product page,
  // with no loading step and no layout jump (3 Dec: product page Lighthouse 59, layout shift 0.328).
  const [seededFor]=useState<string|null>(()=>slug&&initial?slug:null);
- const [rows,setRows]=useState<PublicListing[]|null>(null),[detail,setDetail]=useState<PublicDetail|null>(()=>slug&&initial?withoutPage(initial):null);
+ const [rows,setRows]=useState<PublicListing[]|null>(initialRows),[detail,setDetail]=useState<PublicDetail|null>(()=>slug&&initial?withoutPage(initial):null);
  const [detailDone,setDetailDone]=useState(()=>!!(slug&&initial));
  const [visibleCount,setVisibleCount]=useState(16);
  const [term,setTerm]=useState(initialSearch),[error,setError]=useState(false),[attempt,setAttempt]=useState(0);
@@ -97,6 +97,8 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
    return;
   }
   if(previewCatalogActive()||!origin||!key)return;
+  // The search page arrives with its products (read by the server): they are not read again.
+  if(initialRows&&!slug&&attempt===0)return;
   let active=true;setError(false);setRows(null);
   const seeded=!!slug&&seededFor===slug&&attempt===0;
   if(!seeded){setDetail(null);setDetailDone(false);}

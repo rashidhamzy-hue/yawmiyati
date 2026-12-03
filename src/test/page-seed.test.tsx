@@ -1,0 +1,64 @@
+import {describe,expect,it,vi} from "vitest";
+import {renderToString} from "react-dom/server";
+vi.mock("@/lib/analytics/analytics",()=>({track:vi.fn()}));
+import {PageSeedProvider} from "../lib/store/page-seed";
+import {loadPageSeed} from "../lib/store/page-seed-loader";
+import {useStoreCatalog} from "../lib/store/store-catalog";
+import {useStoreOffers} from "../lib/store/store-offers";
+import {ApprovedCatalogBrowser} from "../lib/store/ApprovedProductExperience";
+import {productTileImage} from "../components/store/ProductTile";
+import {COUNTRY_SLOT_CSS,COUNTRY_SLOT_PRECHECK_SCRIPT,countrySlotCss} from "../lib/store/visitor-country";
+import {sectionHeroPreload} from "../lib/store/sections";
+import type {PublicListing} from "../lib/store/public-catalog";
+
+const rows:PublicListing[]=[1,2,3,4,5,6].map(n=>({listing_id:"id-"+n,slug:"p-"+n,title:"منتج "+n,price_minor:String(9900+n*100),currency:"SAR",image:"00000000-0000-4000-8000-00000000000"+n+".jpg",rank:7-n}));
+function Probe(){const c=useStoreCatalog("sa"),o=useStoreOffers("sa");return <p data-state={c.state} data-first={c.state==="ready"?c.rows[0]?.slug:""} data-free={String(o.free_delivery?.threshold_minor??"")}/>;}
+
+describe("session 8: pages arrive with the products the server already read",()=>{
+ it("the first HTML has the products (in brain order) and the approved offers; without a seed it is the loading state",()=>{
+  const html=renderToString(<PageSeedProvider seed={{market:"sa",rows,offers:{free_delivery:{threshold_minor:30000},bundles:[],delivery_included:[]}}}><Probe/></PageSeedProvider>);
+  expect(html).toContain('data-state="ready"');expect(html).toContain('data-first="p-6"');expect(html).toContain('data-free="30000"');
+  expect(renderToString(<PageSeedProvider seed={null}><Probe/></PageSeedProvider>)).toContain('data-state="loading"');
+  // Another store's seed is never used.
+  expect(renderToString(<PageSeedProvider seed={{market:"ae",rows}}><Probe/></PageSeedProvider>)).toContain('data-state="loading"');
+ });
+ it("in the browser the loader reads nothing (the page reads as before)",async()=>{
+  expect(await loadPageSeed("sa",{rows:true,offers:true,daily:true})).toBeNull();
+ });
+ it("the search grid loads its first row at once, the first picture first, the rest lazily",()=>{
+  const html=renderToString(<ApprovedCatalogBrowser market="sa" products={rows} images={Object.fromEntries(rows.map(r=>[r.listing_id,productTileImage(r.image!,r.title)]))}/>);
+  const imgs=html.match(/<img[^>]+>/g)!;
+  expect(imgs).toHaveLength(6);
+  expect(imgs.slice(0,4).every(i=>i.includes('loading="eager"')&&i.includes("srcSet")||i.includes('loading="eager"')&&i.includes("srcset"))).toBe(true);
+  expect(imgs[0]).toMatch(/fetchpriority="high"/i);expect(imgs[1]).not.toMatch(/fetchpriority/i);
+  expect(imgs.slice(4).every(i=>i.includes('loading="lazy"'))).toBe(true);
+ });
+ it("a section's banner photo is announced in the head with the picture's own sizes",()=>{
+  const [link]=sectionHeroPreload("sa","kitchen");
+  expect(link).toMatchObject({rel:"preload",as:"image",fetchPriority:"high",imageSizes:"(min-width: 1280px) 1216px, calc(100vw - 2rem)"});
+  expect(sectionHeroPreload("sa","no-such-section")).toEqual([]);
+ });
+});
+describe("session 8: the country notice has its space from the first paint",()=>{
+ const page=(path:string,country?:string)=>new Request("https://yawmiyati.shop"+path,{headers:country?{"cf-ipcountry":country}:{}});
+ it("space is kept only on store pages for a visitor outside that store's country",()=>{
+  expect(countrySlotCss(page("/sa/c/kitchen","US"))).toBe(COUNTRY_SLOT_CSS);
+  expect(countrySlotCss(page("/sa/c/kitchen","AE"))).toBe(COUNTRY_SLOT_CSS);
+  expect(countrySlotCss(page("/sa","SA"))).toBe("");expect(countrySlotCss(page("/ae/offers","AE"))).toBe("");
+  expect(countrySlotCss(page("/admin","US"))).toBe("");expect(countrySlotCss(page("/","US"))).toBe("");
+  expect(countrySlotCss(new Request("https://yawmiyati.shop/sa",{method:"POST",headers:{"cf-ipcountry":"US"}}))).toBe("");
+ });
+ it("a visitor who closed the notice in this store gets the space back before the first paint",()=>{
+  window.localStorage.clear();document.head.innerHTML="";
+  window.history.replaceState(null,"","/sa/c/kitchen");
+  new Function(COUNTRY_SLOT_PRECHECK_SCRIPT)();
+  expect(document.head.querySelector("style")).toBeNull();
+  window.localStorage.setItem("yawmiyati.place.ae.elsewhere","1");
+  new Function(COUNTRY_SLOT_PRECHECK_SCRIPT)();
+  expect(document.head.querySelector("style")).toBeNull();
+  window.localStorage.setItem("yawmiyati.place.sa.elsewhere","1");
+  new Function(COUNTRY_SLOT_PRECHECK_SCRIPT)();
+  expect(document.head.querySelector("style")?.textContent).toContain("min-height:0");
+  window.localStorage.clear();window.history.replaceState(null,"","/");
+ });
+});

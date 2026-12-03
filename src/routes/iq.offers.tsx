@@ -2,7 +2,10 @@ import {createFileRoute} from "@tanstack/react-router";
 import {StoreOffersPage} from "@/components/store/StoreOffersPage";
 import {metaCopy} from "@/lib/store/meta-copy";
 import {canonicalLink} from "@/lib/seo/site";
+import {loadPageSeed} from "@/lib/store/page-seed-loader";
+import {PageSeedProvider} from "@/lib/store/page-seed";
 export const Route=createFileRoute("/iq/offers")({
+ loader:()=>loadPageSeed("iq",{rows:true,offers:true,daily:true}),
  head:()=>({links:canonicalLink("iq","/offers"),meta:[{title:metaCopy("iq").offersTitle},{name:"description",content:metaCopy("iq").offersDescription},{name:"robots",content:"noindex,nofollow"}]}),
- component:()=> <StoreOffersPage market="iq"/>
+ component:()=>{const seed=Route.useLoaderData();return <PageSeedProvider seed={seed}><StoreOffersPage market="iq"/></PageSeedProvider>;}
 });

@@ -3,7 +3,7 @@ import {useEffect,useState} from "react";
 import {chromeCopy} from "@/lib/store/chrome-copy";
 import {marketExperience} from "@/lib/store/market-experience";
 import {markets,type MarketCode} from "@/lib/store/markets";
-import {sameSpotIn,visitorPlace,type VisitorPlace} from "@/lib/store/visitor-country";
+import {releaseCountrySlot,sameSpotIn,visitorPlace,type VisitorPlace} from "@/lib/store/visitor-country";
 import {track} from "@/lib/analytics/analytics";
 
 const KEY=(store:MarketCode,place:VisitorPlace)=>"yawmiyati.place."+store+"."+(place.kind==="other_store"?place.market:"elsewhere");
@@ -26,15 +26,15 @@ export default function CountryNotice({market}:{market:MarketCode}){
   void visitorCountry().then(country=>{
    if(!live)return;
    const p=visitorPlace(market,country);
-   if(p.kind==="same")return;
-   try{if(window.localStorage.getItem(KEY(market,p)))return;}catch{/* private mode: show it on every page */}
+   if(p.kind==="same"){releaseCountrySlot();return;}
+   try{if(window.localStorage.getItem(KEY(market,p))){releaseCountrySlot();return;}}catch{/* private mode: show it on every page */}
    if(p.kind==="other_store")setHref(sameSpotIn(p.market,window.location.pathname,document.querySelector("main h1")?.textContent));
    setPlace(p);track("country_notice_shown",{market,kind:p.kind,visitor_market:p.kind==="other_store"?p.market:"",country:country??"unknown"});
   });
   return()=>{live=false;};
  },[market]);
  if(!place||place.kind==="same")return null;
- const close=(why:"dismiss"|"stay")=>{try{window.localStorage.setItem(KEY(market,place),"1");}catch{/* ignore */}track("country_notice_closed",{market,kind:place.kind,why});setPlace(null);};
+ const close=(why:"dismiss"|"stay")=>{try{window.localStorage.setItem(KEY(market,place),"1");}catch{/* ignore */}track("country_notice_closed",{market,kind:place.kind,why});releaseCountrySlot();setPlace(null);};
  const there=place.kind==="other_store"?marketExperience[place.market].regionName:"";
  // In the page's flow, under the header: it used to be laid over the top of the page, where on a phone it covered the
  // page title and the first lines (owner's phone test, 30 Nov 2026). Only a visitor outside the store's country sees it.

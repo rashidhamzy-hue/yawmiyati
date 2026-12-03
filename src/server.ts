@@ -9,7 +9,7 @@ import { handleSeoRequest, robotsHeaderFor } from "./lib/seo/endpoints";
 import { handleMetaEvents, type CapiEnv } from "./lib/analytics/meta-capi.server";
 import { handleEditorialMedia } from "./lib/store/editorial-media";
 import { handleProductMedia } from "./lib/store/product-media";
-import { handleVisitorCountry, rootRedirect } from "./lib/store/visitor-country";
+import { countrySlotCss, handleVisitorCountry, rootRedirect } from "./lib/store/visitor-country";
 import { mediaBucket, type MediaContext } from "./lib/store/media-store";
 import { inlineStylesheet } from "./lib/inline-css";
 import { edgePublicRequest, handlePublicRead } from "./lib/store/public-edge.server";
@@ -138,7 +138,7 @@ const handler = {
       setSsrPublicRequest(edgePublicRequest(env));
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return withRobotsHeader(inlineStylesheet(await normalizeCatastrophicSsrResponse(response), import.meta.env.DEV ? "" : storefrontCss), robotsHeader);
+      return withRobotsHeader(inlineStylesheet(await normalizeCatastrophicSsrResponse(response), import.meta.env.DEV ? "" : storefrontCss + countrySlotCss(request)), robotsHeader);
     } catch (error) {
       console.error(error);
       Sentry.captureException(error, { tags: { boundary: "worker_fetch" } });

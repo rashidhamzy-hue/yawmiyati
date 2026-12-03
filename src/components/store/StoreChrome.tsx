@@ -1,4 +1,5 @@
 import {lazy,Suspense,useEffect,useRef,useState} from "react";
+import {COUNTRY_SLOT_CLASS} from "@/lib/store/visitor-country";
 // Shown only to visitors outside this store's country, after the page is interactive.
 const CountryNotice=lazy(()=>import("./CountryNotice"));
 import type {ReactNode} from "react";
@@ -120,7 +121,7 @@ export function StoreFrame({market,children,focused=false}:{market:MarketCode;ch
  return <div dir="rtl" data-yawmiyati-market={market} className="min-h-screen overflow-x-clip bg-background text-foreground">
   <a href="#main-content" className="skip-link">{chromeCopy(market).skip}</a>
   <div className="bg-primary px-4 py-2 text-center text-[11px] font-semibold tracking-wide text-primary-foreground sm:text-xs">{marketExperience[market].announcement}</div>
-  <StoreHeader market={market}/><Suspense fallback={null}><CountryNotice market={market}/></Suspense><main id="main-content">{children}</main>
+  <StoreHeader market={market}/>{/* Space is kept by the server for a visitor outside this country (visitor-country.ts), so the notice does not push the page. */}<div className={COUNTRY_SLOT_CLASS}><Suspense fallback={null}><CountryNotice market={market}/></Suspense></div><main id="main-content">{children}</main>
   {/* The order page ends quietly: the form itself already says how she pays and that we call her (said once). */}
   {focused?<p className="border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">{chromeCopy(market).rights}</p>:<StoreFooter market={market}/>}
  </div>;
