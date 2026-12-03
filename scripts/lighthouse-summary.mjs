@@ -6,6 +6,13 @@ for(const file of process.argv.slice(2)){
   const r=JSON.parse(readFileSync(file,"utf8"));const c=r.categories;const a=r.audits;
   const s=k=>Math.round((c[k]?.score??0)*100);
   console.log(`\n=== ${r.finalDisplayedUrl} | perf ${s("performance")} a11y ${s("accessibility")} bp ${s("best-practices")} seo ${s("seo")} | LCP ${a["largest-contentful-paint"]?.displayValue} TBT ${a["total-blocking-time"]?.displayValue} CLS ${a["cumulative-layout-shift"]?.displayValue} bytes ${Math.round((a["total-byte-weight"]?.numericValue??0)/1024)}KB`);
+  // Always: what the LCP element is and where its time goes (TTFB, load delay, load time, render delay), and the
+  // other paint timings. Artifacts cannot be downloaded everywhere, so the job log must carry the diagnosis.
+  const snip=v=>JSON.stringify(v??null,(k,x)=>k==="boundingRect"||k==="lhId"||k==="path"?undefined:x).slice(0,700);
+  console.log(`  FCP ${a["first-contentful-paint"]?.displayValue} SI ${a["speed-index"]?.displayValue} TTFB ${Math.round(a["server-response-time"]?.numericValue??0)} ms`);
+  console.log("  LCP element: "+snip(a["largest-contentful-paint-element"]?.details?.items));
+  console.log("  LCP breakdown: "+snip(a["lcp-breakdown-insight"]?.details?.items??a["lcp-phases-insight"]?.details?.items));
+  console.log("  CLS culprits: "+snip((a["layout-shifts"]?.details?.items??a["cls-culprits-insight"]?.details?.items??[]).slice(0,3)));
   for(const id of ids){
     const x=a[id]; if(!x||x.score===null||x.score>=0.9) continue;
     console.log(`  ## ${id} ${x.displayValue??""}`);

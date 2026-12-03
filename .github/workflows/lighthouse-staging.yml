@@ -4,6 +4,11 @@
 name: Lighthouse staging audit
 on:
   workflow_dispatch:
+    inputs:
+      only_sa:
+        description: "Saudi pages only (about 6 minutes instead of 25)"
+        type: boolean
+        default: false
   push:
     branches: [qa/lighthouse-staging, 'perf/**']
 permissions:
@@ -14,14 +19,17 @@ jobs:
     timeout-minutes: 40
     env:
       BASE: https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev
+      ONLY_SA: ${{ inputs.only_sa == true || endsWith(github.ref_name, '-sa') }}
     steps:
       - name: Run Lighthouse (mobile)
         run: |
           set -u
           mkdir -p lh
           # The store chooser, then home, a section page and the cart in every market, plus search, a policy page and the story once.
-          pages="?choose=1 sa/search sa/info/shipping-returns sa/story"
+          pages="?choose=1 sa/search sa/info/shipping-returns sa/story sa/offers sa/c/home sa/c/beauty"
           for m in sa ae om eg iq; do pages="$pages $m $m/c/kitchen $m/cart"; done
+          # A quick run (workflow input or a perf/* branch named *-sa): the Saudi pages only.
+          if [ "${ONLY_SA:-}" = "true" ]; then pages="sa sa/search sa/c/kitchen sa/c/home sa/offers sa/cart sa/info/shipping-returns"; fi
           # A real product page of the Saudi store (the first product its catalogue returns), when it has one.
           slug=$(curl -fsS "$BASE/api/public/catalog?store=sa" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const r=JSON.parse(s);process.stdout.write(r[0]?encodeURIComponent(r[0].slug):"")}catch{}})' || true)
           if [ -n "$slug" ]; then pages="$pages sa/p/$slug"; fi
