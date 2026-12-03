@@ -18,6 +18,7 @@ import { buildBrief, type Brief, type BriefInput, type BriefProduct, type DailyO
 import { seasonalPlans } from "./seasonal.ts";
 import { loadMarket, rulesBrief } from "../brain/taager-facts.ts";
 import { refreshStaleResearch } from "./research-refresh.ts";
+import { refreshResellerPrices, RESELLER_FRESH_DAYS, RESELLER_SOURCE } from "./reseller-prices.ts";
 
 export type DailyDeps = {
   db: Db; market: Market; now?: () => number; fetchImpl?: typeof fetch;
@@ -98,6 +99,12 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
       settings, listings: listings.map((l) => ({ sku: l.sku, hidden_reason: l.hidden_reason })) });
     steps.research_refresh = r.stopped === "done" || r.stopped === "nothing_stale" ? "ok" : r.stopped;
     if (r.note) notes.push(r.note);
+  }, undefined);
+
+  // 4c. Other Taager resellers' prices for the same SKUs (exact product, no AI, free): read before re-pricing.
+  await attempt("reseller_prices", async () => {
+    const r = await refreshResellerPrices({ db: d.db, market: d.market, m, skus: listings.map((l) => l.sku), fetchImpl: f, now });
+    steps.reseller_prices = r.failed && !r.found ? "failed" : "ok";
   }, undefined);
 
   // 5. Re-price from Taager's current cost and the dated shop prices. Proposals only; the floor itself is enforced by the database.
@@ -281,8 +288,13 @@ export async function proposeReprices(db: DailyDeps["db"], market: string, m: Ma
   const evidence = new Map<string, CompetitorEvidence[]>();
   for (let i = 0; i < live.length; i += 80) {
     const skus = live.slice(i, i + 80).map((l) => `"${l.sku.replace(/"/g, "")}"`).join(",");
-    const rows = await db.select<CompetitorEvidence & { sku: string }>("market_price_evidence", `select=sku,retailer,url,price_minor,delivery_minor,match,confidence,credible&store_code=eq.${market}&sku=in.(${skus})&limit=2000`);
-    for (const r of rows) evidence.set(r.sku, [...(evidence.get(r.sku) ?? []), { ...r, confidence: Number(r.confidence) }]);
+    const rows = await db.select<CompetitorEvidence & { sku: string; source?: string | null; seen_at?: string | null }>("market_price_evidence", `select=sku,retailer,url,price_minor,delivery_minor,match,confidence,credible,source,seen_at&store_code=eq.${market}&sku=in.(${skus})&limit=2000`);
+    // A reseller's price is used only while fresh (it is read again every day; an old one may be a price they dropped).
+    const freshFrom = Date.now() - RESELLER_FRESH_DAYS * 86_400_000;
+    for (const { source, seen_at, ...r } of rows) {
+      if (source === RESELLER_SOURCE && !(seen_at && Date.parse(seen_at) >= freshFrom)) continue;
+      evidence.set(r.sku, [...(evidence.get(r.sku) ?? []), { ...r, confidence: Number(r.confidence) }]);
+    }
   }
   for (const l of live) {
     const r = reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null }, competitors: evidence.get(l.sku) ?? [], m, deliveryRateBps: planning,
