@@ -11,7 +11,7 @@ import { audiencePrompt, parseAudience, prefilterRank, prefilterScan, finalScore
 import { decidePrice, freeDeliveryThreshold, marketReference, type PriceDecision } from "./economics.ts";
 import { quantityOffersDual, salePlan, taagerFacts, titleOverlap, type StockPoint } from "./taager-economics.ts";
 import { orderPictures, parsePictureVerdicts, picturePrompt } from "./bundles.ts";
-import { batchId, batchResults, callClaude, createBatch, estimateMax, extractJson, getBatch, messageParams, parseBatchId, readMessage, type BatchLine, type BatchRequest, type CallResult, type Metered } from "./anthropic.ts";
+import { batchId, batchResults, callClaude, createBatch, estimateMax, extractJson, getBatch, jsonAnswer, messageParams, parseBatchId, readMessage, type BatchLine, type BatchRequest, type CallResult, type Metered } from "./anthropic.ts";
 import { WRITER_RULES_VERSION, contentPrompt, contentSourceText, evidenceRows, mappingPrompt, parseContent, parseMapping, parseResearch, researchPrompt, type SetPiece } from "./prompts.ts";
 import type { Db } from "./db.ts";
 
@@ -571,6 +571,55 @@ async function screenAudience(d: Deps, run: Run, settings: Settings, rows: Analy
   if (dropped.size) run.summary.audience_dropped = Number(run.summary.audience_dropped ?? 0) + dropped.size;
   return rows.filter((a) => !dropped.has(key(a)));
 }
+type PrePictures = { order: string[]; dropped: string[]; needs_owner_look: boolean; main_ok: boolean; verdicts: unknown[] };
+/** The lead-photo verdict taken before research (screenPhotos), if this candidate has one. */
+export const prePictures = (a: { economics?: Record<string, unknown> | null }): PrePictures | null => {
+  const p = (a.economics as { pictures?: Partial<PrePictures> } | null | undefined)?.pictures;
+  return p && typeof p.main_ok === "boolean" && Array.isArray(p.order) && Array.isArray(p.verdicts) ? p as PrePictures : null;
+};
+/**
+ * The lead photo is judged BEFORE anything is paid for the product (3 Dec 2026: a fashion / organise build paid to
+ * research and write 22 pages; 14 had no photo fit to lead and could not be published). One small vision call per
+ * candidate on the research model (about a tenth of a cent), best candidates first, only as many as this wave needs:
+ * a candidate with no photo that shows the whole product leaves the shortlist with the reason "no_lead_photo"; the
+ * verdict is kept on the row and the page step reuses it instead of looking again. A call that fails never blocks a
+ * candidate (it is judged with its page, as before).
+ */
+async function screenPhotos(d: Deps, run: Run, settings: Settings, rows: Analysis[], offers: Map<string, OfferRow>, want: number, deadline: number): Promise<{ ok: Analysis[]; more: boolean }> {
+  const ok: Analysis[] = [], queue = [...rows];
+  const each = estimateMax(settings.research_model, 3500, 700, 0);
+  const seen = (run.summary.photo_screen ?? { checked: 0, no_lead_photo: 0, cost_microusd: 0 }) as { checked: number; no_lead_photo: number; cost_microusd: number };
+  let more = false, judge = !!d.anthropicKey;
+  while (queue.length && ok.length < want) {
+    const chunk = queue.splice(0, 6);
+    const todo = judge ? chunk.filter((a) => !prePictures(a) && offers.get(key(a)) && pictureIds(offers.get(key(a))!).length >= 1) : [];
+    if (todo.length) {
+      if (Date.now() > deadline - 45_000) { more = true; break; }
+      // Budgets stay hard: no room, no screen (the candidates are then judged with their pages, as before).
+      if ((await budgetRoom(d, run, settings)).room < each * todo.length) judge = false;
+      else await pool(todo, 6, async (a) => {
+        const pics = pictureIds(offers.get(key(a))!);
+        try {
+          const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.research_model, maxTokens: 2000, fetchImpl: d.fetchImpl, timeoutMs: 60_000,
+            images: pics.map((id) => `https://media.taager.com/${id}`), ...picturePrompt(pics) });
+          await recordCost(d.db, run, "pictures", key(a), res.metered);
+          seen.cost_microusd += res.metered.cost_microusd;
+          const verdicts = parsePictureVerdicts(extractJson(res.text), pics);
+          if (!verdicts) return;
+          const pictures = { ...orderPictures(verdicts), verdicts };
+          a.economics = { ...(a.economics ?? {}), pictures };
+          seen.checked++;
+          if (pictures.main_ok) await patchRow(d, run, a, { economics: a.economics, cost_microusd: Number(a.cost_microusd ?? 0) + res.metered.cost_microusd });
+          else { seen.no_lead_photo++; await patchRow(d, run, a, { economics: a.economics, stage: "excluded", reasons: [...(a.reasons ?? []), "no_lead_photo"], cost_microusd: Number(a.cost_microusd ?? 0) + res.metered.cost_microusd }); }
+        } catch { /* judged with its page instead */ }
+      });
+    }
+    for (const a of chunk) if (prePictures(a)?.main_ok !== false) ok.push(a);
+  }
+  run.summary.photo_screen = seen;
+  return { ok, more };
+}
+
 async function stageResearchBatch(d: Deps, run: Run, m: MarketFacts, settings: Settings, deadline: number) {
   if (!d.anthropicKey) throw Error("missing_anthropic_key");
   const now = (d.now ?? Date.now)();
@@ -584,6 +633,11 @@ async function stageResearchBatch(d: Deps, run: Run, m: MarketFacts, settings: S
     delete (run.cursor as { decide_next?: boolean }).decide_next;
     if (!rows.length || decideNext) { run.stage = "decide"; delete run.progress.waiting; return; }
     const offers = await loadOffersByKeys(d.db, run.store_code, rows, runSource(run));
+    // Photos first: only candidates with a photo fit to lead go on to research (cached or paid) and to a page.
+    const photo = await screenPhotos(d, run, settings, rows, offers, researchWave(buildTarget(run.summary), Number((run.cursor as { wave?: number }).wave ?? 0) + 1), deadline);
+    if (photo.more) { run.progress.photos_checked = (run.summary.photo_screen as { checked?: number } | undefined)?.checked ?? 0; return; } // the next call carries on looking
+    rows = photo.ok;
+    if (!rows.length) { run.stage = "decide"; delete run.progress.waiting; return; }
     const fresh = await freshResearch(d, run.store_code, [...offers.values()], now);
     const paid: Analysis[] = [];
     let cached = 0;
@@ -679,11 +733,12 @@ async function stageContentBatch(d: Deps, run: Run, m: MarketFacts, settings: Se
         if (earlier) { reused++; await patchRow(d, run, a, { content: { ...earlier, reused: true, cost_microusd: 0 }, category: (earlier.category as string | undefined) ?? a.category }); continue; }
         const requests: BatchRequest[] = [{ custom_id: batchId("c", a.product_id, a.variation_id),
           params: messageParams({ model: settings.content_model, maxTokens: 8000, cacheSystem: "1h", ...contentPrompt(o, m, ctx) }) }];
-        const pics = pictureIds(o);
-        // Picture rule (M11): clean pictures first, promo artwork never the face of the product. One small vision call.
-        if (pics.length >= 1) requests.push({ custom_id: batchId("x", a.product_id, a.variation_id),
+        const pics = pictureIds(o), looked = !!prePictures(a);
+        // Picture rule (M11): clean pictures first, promo artwork never the face of the product. One small vision call,
+        // unless the photos were already judged before research (screenPhotos).
+        if (pics.length >= 1 && !looked) requests.push({ custom_id: batchId("x", a.product_id, a.variation_id),
           params: messageParams({ model: settings.research_model, maxTokens: 2000, images: pics.map((id) => `https://media.taager.com/${id}`), ...picturePrompt(pics) }) });
-        todo.push({ a, requests, est: pageEach + (pics.length >= 1 ? picEach : 0) });
+        todo.push({ a, requests, est: pageEach + (pics.length >= 1 && !looked ? picEach : 0) });
       } else {
         const draft = (a.content ?? {}) as { issues?: string[]; language_notes?: string[]; removed_claims?: string[] };
         todo.push({ a, est: pageEach, requests: [{ custom_id: batchId("f", a.product_id, a.variation_id),
@@ -730,13 +785,20 @@ async function stageContentBatch(d: Deps, run: Run, m: MarketFacts, settings: Se
         const res = readMessage(settings.content_model, line.result.message, { batch: true });
         await recordCost(d.db, run, "content", key(a), res.metered);
         cost += res.metered.cost_microusd;
-        const page = parseContent(extractJson(res.text), { market: m.code, sourceText, setPieces });
-        if (round === 1) {
+        // A first answer with no readable JSON is a draft to write again in the rewrite batch, not a lost page
+        // (3 Dec 2026: one page of a 22-page build "failed to write" on exactly this). A second one stays flagged.
+        let raw: unknown, unreadable = false;
+        try { raw = extractJson(res.text); } catch (e) { if (round !== 1) throw e; unreadable = true; }
+        const page = unreadable ? { issues: ["answer_was_not_valid_json", "needs_fix"] } as ReturnType<typeof parseContent> : parseContent(raw, { market: m.code, sourceText, setPieces });
+        if (unreadable) {
+          content = { issues: page.issues, pending_rewrite: true, unreadable_answer: res.text.slice(0, 200), model: settings.content_model };
+        } else if (round === 1) {
           content = { ...page, model: settings.content_model, facts_used: facts.length, ...(page.issues.includes("needs_fix") ? { pending_rewrite: true } : {}) };
         } else {
           // The rewrite replaces the draft only when it is clean or breaks fewer rules. A second failure stays flagged for the owner.
-          const better = !page.issues.includes("needs_fix") || page.issues.length < (before?.issues ?? []).length;
-          const { pending_rewrite: _p, ...kept } = before ?? {};
+          // (Any readable page replaces a draft that could not be read at all.)
+          const better = !page.issues.includes("needs_fix") || page.issues.length < (before?.issues ?? []).length || (before?.issues ?? []).includes("answer_was_not_valid_json");
+          const { pending_rewrite: _p, unreadable_answer: _u, ...kept } = before ?? {};
           content = better ? { ...page, model: settings.content_model, facts_used: facts.length, ...(before?.pictures ? { pictures: before.pictures } : {}) } : kept;
         }
         written++;
@@ -755,6 +817,7 @@ async function stageContentBatch(d: Deps, run: Run, m: MarketFacts, settings: Se
           if (verdicts) content.pictures = { ...orderPictures(verdicts), verdicts };
         } catch (e) { content.pictures = { error: String(e).slice(0, 200) }; }
       }
+      if (round === 1 && !content.error && !content.pictures && prePictures(a)) content.pictures = prePictures(a);
       content.cost_microusd = Number((before as { cost_microusd?: number } | null)?.cost_microusd ?? 0) + cost;
       await patchRow(d, run, a, { content, category: (content.category as string | undefined) ?? a.category, cost_microusd: Number(a.cost_microusd ?? 0) + cost });
     }
@@ -786,12 +849,12 @@ async function stageContent(d: Deps, run: Run, m: MarketFacts, settings: Setting
         const earlier = await reusablePage(d, run, a, m.code, sourceText, setPieces);
         if (earlier) { content = { ...earlier, reused: true, cost_microusd: 0 }; reused++; }
         else {
-        const write = async (fix?: string[], fixNotes?: string[]) => {
+        const write = (fix?: string[], fixNotes?: string[]) => jsonAnswer(async () => {
           const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.content_model, maxTokens: 8000, cacheSystem: "5m", fetchImpl: d.fetchImpl, ...contentPrompt(o, m, { ...ctx, fix, fixNotes }) });
           await recordCost(d.db, run, "content", key(a), res.metered);
           cost += res.metered.cost_microusd;
-          return parseContent(extractJson(res.text), { market: m.code, sourceText, setPieces });
-        };
+          return res;
+        }, (raw) => parseContent(raw, { market: m.code, sourceText, setPieces }));
         let page = await write();
         // One rewrite when the draft breaks a rule (invented number, dialect or spelling, a source or warranty showing, layout), told the exact words to correct. A second failure stays flagged for the owner.
         if (page.issues.includes("needs_fix")) { const again = await write(page.issues.filter((i) => i !== "needs_fix"), retryNotes(page)); if (!again.issues.includes("needs_fix") || again.issues.length < page.issues.length) page = again; }
@@ -799,6 +862,7 @@ async function stageContent(d: Deps, run: Run, m: MarketFacts, settings: Setting
         }
         // Picture rule (M11): clean pictures first, promo artwork never the face of the product. One small vision call.
         const pics = pictureIds(o);
+        if (!content.pictures && !content.error && prePictures(a)) content.pictures = prePictures(a);
         if (pics.length >= 1 && !content.pictures) {
           try {
             const seen = await callClaude({ apiKey: d.anthropicKey!, model: settings.research_model, maxTokens: 2000, fetchImpl: d.fetchImpl,
@@ -963,14 +1027,14 @@ export async function contentTrial(d: Deps, model: string, count: number, capMic
     if (!o) return;
     const { ctx, sourceText, setPieces } = contentInputs(last, settings, m, a, o);
     let cost = 0, calls = 0, out = 0;
-    const write = async (fix?: string[], fixNotes?: string[]) => {
+    const write = (fix?: string[], fixNotes?: string[]) => jsonAnswer(async () => {
       if (total + estimateMax(model, 4200, 3500, 0) > capMicrousd) throw Error("trial_budget_reached");
       const res = await callClaude({ apiKey: d.anthropicKey!, model, maxTokens: 8000, cacheSystem: "5m", fetchImpl: d.fetchImpl, timeoutMs: 120_000, ...contentPrompt(o, m, { ...ctx, fix, fixNotes }) });
       await d.db.insert("brain_cost_ledger", { run_id: null, store_code: d.market, step: "other", item_ref: "trial:" + key(a), model, input_tokens: res.metered.input_tokens, output_tokens: res.metered.output_tokens,
         cache_read_tokens: res.metered.cache_read_tokens, cache_write_tokens: res.metered.cache_write_tokens, web_searches: 0, cost_microusd: res.metered.cost_microusd });
       cost += res.metered.cost_microusd; total += res.metered.cost_microusd; calls++; out += res.metered.output_tokens;
-      return parseContent(extractJson(res.text), { market: m.code, sourceText, setPieces });
-    };
+      return res;
+    }, (raw) => parseContent(raw, { market: m.code, sourceText, setPieces }));
     try {
       let page = await write();
       const first = page.issues;
@@ -1074,18 +1138,14 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
       const reviewNotes = r.problems.filter((p) => p.severity !== "minor").map((p) => [p.detail, p.fix ? "Fix: " + p.fix : ""].filter(Boolean).join(" ")).filter(Boolean);
       // What the photos show, from the step that looked at them: the writer cannot see photos (a 5-piece kit was "one mat").
       const photoNotes = (((before.pictures as { verdicts?: { alt?: string }[] } | undefined)?.verdicts) ?? []).map((v) => v.alt).filter((x): x is string => typeof x === "string" && !!x).slice(0, 8);
-      const writeOnce = async (fix?: string[], fixNotes?: string[]) => {
+      // An answer with no readable JSON (seen 3 times on 2 Dec) gets one more try instead of costing the page its turn (jsonAnswer).
+      const write = (fix?: string[], fixNotes?: string[]) => jsonAnswer(async () => {
         const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.content_model, maxTokens: 8000, cacheSystem: "5m", fetchImpl: d.fetchImpl, timeoutMs: 120_000,
           ...contentPrompt(o, m, { ...ctx, fix, fixNotes, reviewNotes, photoNotes }) });
         await recordCost(d.db, run, "content", "revise:" + key(a), res.metered);
         out.cost_microusd += res.metered.cost_microusd;
-        return parseContent(extractJson(res.text), { market: m.code, sourceText, setPieces });
-      };
-      // An answer with no readable JSON (seen 3 times on 2 Dec) gets one more try instead of costing the page its turn.
-      const write = async (fix?: string[], fixNotes?: string[]) => {
-        try { return await writeOnce(fix, fixNotes); }
-        catch (e) { if (!/no_json_in_model_output/.test(String(e))) throw e; return await writeOnce(fix, fixNotes); }
-      };
+        return res;
+      }, (raw) => parseContent(raw, { market: m.code, sourceText, setPieces }));
       let page = await write();
       if (page.issues.includes("needs_fix")) {
         const again = await write(page.issues.filter((i) => i !== "needs_fix"), retryNotes(page));

@@ -135,14 +135,57 @@ export async function callClaude(opts: MessageOpts & {
   return { text, blocks, metered, stop_reason: stop, searchedUrls };
 }
 
-/** The last JSON object in the model's text (```json fenced or bare). */
+/**
+ * A model answer that is ALMOST JSON, made readable: a trailing comma dropped, and an answer that stops before its
+ * closing brackets (cut off at the token limit) closed at the last complete value. Returns null when nothing can be
+ * saved. The fields a cut-off answer lacks are then reported by the parser of that answer (a page with no FAQ is a
+ * draft that gets its one rewrite), which is better than losing the whole answer.
+ */
+export function repairJson(raw: string): unknown | null {
+  const start = raw.indexOf("{");
+  if (start < 0) return null;
+  const text = raw.slice(start).replace(/```\s*$/, "");
+  // Positions where the text could be cut and closed: after every complete value at any depth.
+  const stack: string[] = [], cuts: { at: number; close: string }[] = [];
+  let inString = false, escaped = false;
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (inString) { if (escaped) escaped = false; else if (ch === "\\") escaped = true; else if (ch === '"') inString = false; continue; }
+    if (ch === '"') inString = true;
+    else if (ch === "{") stack.push("}");
+    else if (ch === "[") stack.push("]");
+    else if (ch === "}" || ch === "]") { stack.pop(); if (!stack.length) { cuts.push({ at: i + 1, close: "" }); break; } }
+    else if (ch === ",") cuts.push({ at: i, close: [...stack].reverse().join("") });
+  }
+  const tidy = (t: string) => t.replace(/,(\s*[}\]])/g, "$1");
+  for (const c of cuts.reverse().slice(0, 40)) { try { return JSON.parse(tidy(text.slice(0, c.at) + c.close)); } catch { /* an earlier cut */ } }
+  return null;
+}
+/** The last JSON object in the model's text (```json fenced or bare); an almost-JSON answer is repaired (repairJson). */
 export function extractJson(text: string): unknown {
   const fenced = [...text.matchAll(/```(?:json)?\s*([\s\S]*?)```/g)].map((m) => m[1]);
   const candidates = fenced.length ? fenced.reverse() : [];
   const start = text.indexOf("{"), end = text.lastIndexOf("}");
   if (start >= 0 && end > start) candidates.push(text.slice(start, end + 1));
   for (const c of candidates) { try { return JSON.parse(c.trim()); } catch { /* next */ } }
+  const repaired = repairJson(text);
+  if (repaired !== null && typeof repaired === "object") return repaired;
   throw Error("no_json_in_model_output");
+}
+/**
+ * Ask, read the JSON, and ask ONCE more when the answer carries no readable JSON (3 Dec 2026: the smoke test's page
+ * check failed on exactly that, and a build lost a page to it). Every page writer goes through here. `ask` records
+ * its own cost, so both tries are paid for in the ledger. Any other error is thrown as it is.
+ */
+export async function jsonAnswer<T>(ask: () => Promise<CallResult>, read: (raw: unknown, res: CallResult) => T, tries = 2): Promise<T> {
+  let last: unknown = Error("no_json_in_model_output");
+  for (let i = 0; i < tries; i++) {
+    const res = await ask();
+    let raw: unknown;
+    try { raw = extractJson(res.text); } catch (e) { last = Object.assign(e instanceof Error ? e : Error(String(e)), { metered: res.metered }); continue; }
+    return read(raw, res);
+  }
+  throw last;
 }
 
 // ---------------- Message Batches API ----------------
