@@ -15,4 +15,12 @@ describe("the stylesheet is written into the page",()=>{
   expect(await inlineStylesheet(html(["<head></head>"]),"a{content:'</style><script>x</script>'}").text()).not.toContain("</style><script>");
   expect(await inlineStylesheet(html(["no head here"]),"a{}").text()).toBe("no head here");
  });
+ it("keeps an Arabic letter whose bytes are split between the chunk holding </head> and the next one",async()=>{
+  const enc=new TextEncoder(),bytes=enc.encode("<head></head><p>السعودية</p>");
+  const cut=bytes.indexOf(0xd8,13)+1; // inside the first letter after </head>
+  const res=new Response(new ReadableStream({start(c){c.enqueue(bytes.slice(0,cut));c.enqueue(bytes.slice(cut));c.close();}}),{headers:{"content-type":"text/html"}});
+  const out=await inlineStylesheet(res,"a{}").text();
+  expect(out).toBe("<head><style data-ym-css=\"\">a{}</style></head><p>السعودية</p>");
+  expect(out).not.toContain("\ufffd");
+ });
 });
