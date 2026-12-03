@@ -278,7 +278,10 @@ export function nearDuplicates(items: DedupItem[]): Map<string, string> {
 export function offerMinimum(a: { floor_minor: number | null; quantity?: number; tier_price_minor?: number | null; sale_price_minor?: number | null; proven: boolean }): number | null {
   if (a.floor_minor === null || a.floor_minor <= 0) return null;
   const n = a.quantity ?? 1;
-  if (a.proven && n > 1 && a.tier_price_minor) return a.tier_price_minor;
+  // Taager's own published minimum for N pieces is the floor for N pieces (3 Dec 2026: "2 × the single minimum" made
+  // every deal impossible, e.g. a massager Taager sells at 285 for 2 had a floor of 360). What stays unproven until G1
+  // is Taager's COST for N pieces, so profit is still checked at the full cost of every piece.
+  if (n > 1 && a.tier_price_minor) return a.tier_price_minor;
   if (a.proven && n === 1 && a.sale_price_minor) return a.sale_price_minor;
   return n * a.floor_minor;
 }
