@@ -7,6 +7,7 @@ do $$
 declare u uuid; r uuid; res jsonb; lst jsonb; lb uuid; lc uuid; o_good uuid; o_thin uuid; o_mat uuid;
   fin jsonb := '{"price":100,"originalPrice":60,"profit":40}';
   fin_tier jsonb := '{"price":100,"originalPrice":60,"profit":40,"tieredPricing":[{"quantity":1,"price":100,"profit":40},{"quantity":2,"price":170,"profit":50}]}';
+  fin_thin jsonb := '{"price":100,"originalPrice":95,"profit":5,"tieredPricing":[{"quantity":1,"price":100,"profit":5},{"quantity":2,"price":190,"profit":0}]}';
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
   tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
   problem_of text := 'select x->>''problem'' from jsonb_array_elements($1) x where x->>''id'' = $2::text';
@@ -17,17 +18,22 @@ begin
  insert into public.brain_runs(store_code, stage, status) values ('ae', 'review', 'awaiting_review') returning id into r;
  insert into public.taager_catalog(market, sku, product_id, variant_id, item_type, name, listing, detail, financials) values
   ('ae', 'QTB', 900000502, 0, 'product', 'b', jsonb_build_object('financials', fin_tier), jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array(img))), fin_tier),
-  ('ae', 'QTC', 900000503, 0, 'product', 'c', jsonb_build_object('financials', fin), jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array(img))), fin);
+  ('ae', 'QTC', 900000503, 0, 'product', 'c', jsonb_build_object('financials', fin), jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array(img))), fin),
+  ('ae', 'QTD', 900000504, 0, 'product', 'd', jsonb_build_object('financials', fin_thin), jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array(img))), fin_thin);
  insert into public.brain_product_analysis(run_id, store_code, product_id, variation_id, title, offer_kind, stage, score, decision, content, owner_decision) values
   (r, 'ae', 900000502, 0, 'b', 'single', 'selected', 8, '{"state":"priced","price_minor":14900}', format(tpl, 'جهاز تدليك', 'wellness', 'qt-massager')::jsonb, 'approved'),
-  (r, 'ae', 900000503, 0, 'c', 'single', 'selected', 7, '{"state":"priced","price_minor":39900}', format(tpl, 'مرتبة تدليك', 'wellness', 'qt-mattress')::jsonb, 'approved');
+  (r, 'ae', 900000503, 0, 'c', 'single', 'selected', 7, '{"state":"priced","price_minor":39900}', format(tpl, 'مرتبة تدليك', 'wellness', 'qt-mattress')::jsonb, 'approved'),
+  (r, 'ae', 900000504, 0, 'd', 'single', 'selected', 6, '{"state":"priced","price_minor":10900}', format(tpl, 'منظم', 'organize', 'qt-thin')::jsonb, 'approved');
  perform set_config('request.jwt.claim.sub', u::text, true);
  perform set_config('request.jwt.claims', jsonb_build_object('sub', u, 'role', 'authenticated')::text, true);
  res := public.brain_publish_approved('ae', r);
- if (res->>'published')::int <> 2 then raise exception 'publish %', res; end if;
+ if (res->>'published')::int <> 3 then raise exception 'publish %', res; end if;
  perform public.brain_set_release('ae', true);
  select listing_id into lb from public.brain_listings where store_code = 'ae' and sku = 'QTB';
  select listing_id into lc from public.brain_listings where store_code = 'ae' and sku = 'QTC';
+ -- Store check: a deal is missing where one could pay (QTB); not where 2 pieces at 7% off earn less than one single (QTD).
+ if not exists (select 1 from jsonb_array_elements(public.store_check_core('ae')->'products') x where x->>'sku' = 'QTB' and x->'problems' ? 'no_quantity_deal') then raise exception 'QTB should miss a deal'; end if;
+ if exists (select 1 from jsonb_array_elements(public.store_check_core('ae')->'products') x where x->>'sku' = 'QTD' and x->'problems' ? 'no_quantity_deal') then raise exception 'QTD cannot pay for a deal'; end if;
  perform public.brain_offers_save('ae', jsonb_build_array(
    jsonb_build_object('kind', 'quantity', 'listing_id', lb, 'quantity', 2, 'price_minor', 25900),   -- wellness, Taager prices 2 pieces
    jsonb_build_object('kind', 'quantity', 'listing_id', lb, 'quantity', 3, 'price_minor', 39900),   -- Taager prices no 3 pieces
