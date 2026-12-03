@@ -19,6 +19,8 @@ declare u uuid; r uuid; res jsonb; pub jsonb; pg jsonb; lst jsonb; inp jsonb; re
   sale_end text := to_char((now() at time zone 'utc') + interval '10 days', 'YYYY-MM-DD"T"HH24:MI:SS');
   det_a jsonb;
 begin
+ -- These fixture figures were built on the general US$2 floor; Saudi's own floor is US$5 since 20261210090000 (asserted in pricing-band-test).
+ update public.store_commerce_facts set margin_floor_minor=750, free_delivery_keep_minor=375 where store_code='sa';
  select user_id into u from public.dashboard_members where store_code='sa' limit 1;
  if u is null then raise exception 'No staging owner'; end if;
  det_a := jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array(img1, img2), 'financials', jsonb_build_object('discounts', jsonb_build_array(
