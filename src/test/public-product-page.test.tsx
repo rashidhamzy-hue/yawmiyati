@@ -116,3 +116,14 @@ describe("owner store publication panel",()=>{
   expect(screen.getByRole("button",{name:/Publish approved products/})).toBeDisabled();
  });
 });
+
+describe("the product page the server already read",()=>{
+ it("is shown at once (first paint = finished page) and is not fetched again",()=>{
+  const fetcher=vi.fn(async()=>Response.json(payload));vi.stubGlobal("fetch",fetcher);
+  const page=parsePublicProductPage(payload,"sa","l1")!;
+  render(<ReleasedProductPage origin="https://x.supabase.co" apiKey="pk" market="sa" detail={detail} initialPage={page} fallback={<p>plain</p>}/>);
+  expect(screen.queryByText("plain")).toBeNull();
+  expect(screen.getByRole("heading",{level:1,name:"خفاقة حليب كهربائية"})).toBeInTheDocument();
+  expect(fetcher.mock.calls.some(c=>String(c[0]).includes("public_product_page"))).toBe(false);
+ });
+});
