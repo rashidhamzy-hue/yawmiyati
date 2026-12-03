@@ -2,7 +2,7 @@
 -- Proves: Saudi's floor is US$5; the audit input carries each live product with Taager's cost, minimum, maximum and
 -- tiers, its live offers and its shop evidence; a saved audit's flags reach the store check per product and its summary
 -- reaches the top of the check; an audit older than 36 hours is marked stale and its flags are dropped; the supplier
--- guard names placeholder costs, a minimum with no room, a dearer tier and a cost far from its category; a quantity
+-- guard names a minimum under cost, a dearer tier and a cost far from its category (a minimum of cost + 1 is not an issue); a quantity
 -- deal's profit counts Taager's own cost for that many when it is higher than the unit cost; visitors and non-members
 -- cannot call any of it.
 begin;
@@ -33,10 +33,14 @@ begin
   ('sa','PA1','https://shop.example/p/1','Shop',14900,null,'exact',0.9,true,false,'web_search',now());
 
  -- The supplier guard.
- if (select issues from public.supplier_data_issues('sa') where sku='PAFAR') <> array['no_room_at_minimum','cost_far_from_similar'] then raise exception 'far %',(select issues from public.supplier_data_issues('sa') where sku='PAFAR'); end if;
+ if (select issues from public.supplier_data_issues('sa') where sku='PAFAR') <> array['cost_far_from_similar'] then raise exception 'far %',(select issues from public.supplier_data_issues('sa') where sku='PAFAR'); end if;
  if (select issues from public.supplier_data_issues('sa') where sku='PAUNDER') <> array['minimum_under_cost'] then raise exception 'under'; end if;
  if (select issues from public.supplier_data_issues('sa') where sku='PA1') <> array['tier_dearer_than_singles'] then raise exception 'tier %',(select issues from public.supplier_data_issues('sa') where sku='PA1'); end if;
  if exists (select 1 from public.supplier_data_issues('sa') where sku='PAN1') then raise exception 'an ordinary product was flagged'; end if;
+ -- Taager's minimum a riyal above its cost is its "you set the price" convention, not broken data.
+ insert into public.taager_catalog(market,sku,product_id,variant_id,item_type,name,listing,detail,financials,synced_at) values
+  ('sa','PAPLUS1',900000832,0,'product','kettle','{}'::jsonb,'{"categoryId":"77"}'::jsonb,'{"price":76,"originalPrice":75,"profit":1}'::jsonb,now());
+ if exists (select 1 from public.supplier_data_issues('sa') where sku='PAPLUS1') then raise exception 'cost + 1 was flagged'; end if;
 
  -- The audit input.
  inp := public.price_audit_input_core('sa');
