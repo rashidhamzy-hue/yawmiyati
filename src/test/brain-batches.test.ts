@@ -290,12 +290,13 @@ describe("what the shopper review finds goes back to the page writer",()=>{
   (w.t.brain_listings ??= []).push(listing);
   const review={listing_id:listing.listing_id,reviewed_at:"2026-12-02T09:00:00Z",verdict:"fix",problems:[{kind:"unsupported_claim",severity:"major",detail:"The page says «2 لتر» per pot; the supplier says 1 litre per pot.",fix:"Write 1 litre per pot."},
    {kind:"other",severity:"minor",detail:"The page never names the lid colour (MINOR-MARKER)."}]};
-  const replaced:Record<string,unknown>[]=[];
+  const replaced:Record<string,unknown>[]=[];const pauses:Record<string,unknown>[]=[];
   const db={...w.db,rpc:async(fn:string,args:Record<string,unknown>)=>{
    if(fn==="listing_review_latest_core")return [review];
+   if(fn==="brain_pause_listing"){pauses.push(args);return true;}
    if(fn==="brain_revise_page_core"){replaced.push(args);return {updated:1,published:0,skipped:[]};}
    return w.db.rpc(fn,args as never);}} as typeof w.db;
-  return {w,run,page,listing,review,replaced,deps:{...w.deps,db}};
+  return {w,run,page,listing,review,replaced,pauses,deps:{...w.deps,db}};
  }
  it("rewrites the page with the reviewer's findings and replaces it only when the checker finds nothing",async()=>{
   const x=await published();
@@ -320,7 +321,14 @@ describe("what the shopper review finds goes back to the page writer",()=>{
   expect((await reviseFromReviews(x.deps)).skipped[0]!.reason).toMatch(/already rewritten/);
   (x.page.content as Record<string,unknown>).revised_for_review="earlier";(x.page.content as Record<string,unknown>).review_revisions=2;
   (x.page.content as Record<string,unknown>).review_rules=WRITER_RULES_VERSION;
-  expect((await reviseFromReviews(x.deps)).skipped[0]!.reason).toMatch(/waits for the owner/);
+  // Out of tries with a major finding: the page comes off the store (brain pause, with the finding as the reason).
+  expect((await reviseFromReviews(x.deps)).paused).toEqual([x.listing.sku]);
+  expect(x.pauses[0]!.p_listing).toBe(x.listing.listing_id);expect(String(x.pauses[0]!.p_reason)).toContain("1 litre per pot");
+  expect(String(x.pauses[0]!.p_reason)).not.toContain("MINOR-MARKER");
+  // Already paused: nothing more to do.
+  Object.assign(x.listing,{paused:{by:"brain",at:"2026-12-02T08:00:00Z"}});
+  expect((await reviseFromReviews(x.deps)).skipped[0]!.reason).toMatch(/rewritten 2 times/);
+  delete (x.listing as Record<string,unknown>).paused;
   (x.page.content as Record<string,unknown>).review_rules="older rules"; // the writer's rules changed since: new tries
   expect((await reviseFromReviews(x.deps)).revised).toEqual([x.listing.sku]);
   expect((x.replaced.at(-1)!.p_content as Record<string,unknown>).review_revisions).toBe(1);
@@ -346,7 +354,19 @@ describe("what the shopper review finds goes back to the page writer",()=>{
   // The page did not change, so no new review comes: the same review gets its second (and last) try.
   const again=await reviseFromReviews(deps);
   expect(again.still_flagged).toEqual([x.listing.sku]);expect((x.page.content as Record<string,unknown>).review_revisions).toBe(2);expect((x.page.content as Record<string,unknown>).review_rules).toBe(WRITER_RULES_VERSION);
-  expect((await reviseFromReviews(deps)).skipped[0]!.reason).toMatch(/waits for the owner/);
+  expect((await reviseFromReviews(deps)).paused).toEqual([x.listing.sku]);
+ },30_000);
+ it("the second try is told WHICH invented claim to remove, and an answer with no JSON gets one more try",async()=>{
+  const invented={content:[{type:"text",text:JSON.stringify({...CLEAN,bullets:["فائدة أولى","فائدة ثانية","جهاز طبي معتمد"]})}],usage:{input_tokens:3000,output_tokens:1500},stop_reason:"end_turn"};
+  const noJson={content:[{type:"text",text:"Here is the page you asked for."}],usage:{input_tokens:3000,output_tokens:20},stop_reason:"end_turn"};
+  const clean={content:[{type:"text",text:JSON.stringify(CLEAN)}],usage:{input_tokens:3000,output_tokens:1500},stop_reason:"end_turn"};
+  const x=await published();
+  const bodies:string[]=[];const replies=[noJson,invented,clean];
+  const f=(async(_u:unknown,init?:{body?:string})=>{bodies.push(String(init?.body??""));return new Response(JSON.stringify(replies.shift()??clean),{status:200});}) as unknown as typeof fetch;
+  const r=await reviseFromReviews({...x.deps,fetchImpl:f});
+  expect(r.revised).toEqual([x.listing.sku]);
+  expect(bodies).toHaveLength(3);
+  expect(bodies[2]).toContain("remove this, it is not in the supplier");
  },30_000);
 });
 function fakeAnthropicWith(_x:unknown,reply:unknown,_n:number){

@@ -128,3 +128,18 @@ describe("shopper review: the supplier's data it checks against",()=>{
     expect(supplierText({name:"x".repeat(50),detail:{a:"y".repeat(500)}},120).length).toBe(120);
   });
 });
+
+describe("the reviewer sees every field the shopper sees",()=>{
+ it("includes the how-to-use steps (the safety line) and the questions",()=>{
+  const {view}=shopperView({page:{title:"كرسي هزاز",how_to_use:["ضعي الطفل","لا تتركي طفلكِ دون مراقبة أثناء الاستخدام"],faq:[{q:"لأي عمر؟",a:"حتى 18 كجم."}]}});
+  expect(view.how_to_use).toEqual(["ضعي الطفل","لا تتركي طفلكِ دون مراقبة أثناء الاستخدام"]);
+  expect(view.faq).toEqual([{q:"لأي عمر؟",a:"حتى 18 كجم."}]);
+ });
+});
+import {parseContent} from "../../supabase/functions/_shared/brain/prompts";
+describe("a set's box list keeps every piece",()=>{
+ it("keeps 15 items (the 15-piece coffee set could never pass with 10)",()=>{
+  const items=Array.from({length:15},(_,i)=>`قطعة ${i+1}`);
+  expect(parseContent({title:"طقم قهوة 15 قطعة",in_box:items}).in_box).toHaveLength(15);
+ });
+});

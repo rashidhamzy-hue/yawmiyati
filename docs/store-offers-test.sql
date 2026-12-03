@@ -98,6 +98,11 @@ begin
  update public.taager_catalog set detail=jsonb_set(detail,'{variant,availability}','"not_available"') where market='sa' and sku='FIXB';
  if public.public_store_offers('sa')->'bundles'<>'[]'::jsonb then raise exception 'set shown with a missing piece'; end if;
  update public.taager_catalog set detail=jsonb_set(detail,'{variant,availability}','"available"') where market='sa' and sku='FIXB';
+ --    Since 3 Dec 2026 a live deal that is still safe stays live when the proposer works out another price; a deal
+ --    that is not live (here: rejected) is proposed again at the new price and needs a new approval.
+ perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','quantity','listing_id',la,'quantity',2,'price_minor',24900)));
+ if (select status from public.store_offers where id=oq)<>'approved' or (select price_minor from public.store_offers where id=oq)=24900 then raise exception 'live safe deal replaced'; end if;
+ update public.store_offers set status='rejected' where id=oq;
  perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','quantity','listing_id',la,'quantity',2,'price_minor',24900)));
  if (select status from public.store_offers where id=oq)<>'proposed' or public.public_product_page('sa',sa)->'quantity_offers'<>'[]'::jsonb then raise exception 'changed price kept its approval'; end if;
 

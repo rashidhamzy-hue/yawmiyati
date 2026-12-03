@@ -685,10 +685,10 @@ async function stageContentBatch(d: Deps, run: Run, m: MarketFacts, settings: Se
           params: messageParams({ model: settings.research_model, maxTokens: 2000, images: pics.map((id) => `https://media.taager.com/${id}`), ...picturePrompt(pics) }) });
         todo.push({ a, requests, est: pageEach + (pics.length >= 1 ? picEach : 0) });
       } else {
-        const draft = (a.content ?? {}) as { issues?: string[]; language_notes?: string[] };
+        const draft = (a.content ?? {}) as { issues?: string[]; language_notes?: string[]; removed_claims?: string[] };
         todo.push({ a, est: pageEach, requests: [{ custom_id: batchId("f", a.product_id, a.variation_id),
           params: messageParams({ model: settings.content_model, maxTokens: 8000, cacheSystem: "1h",
-            ...contentPrompt(o, m, { ...ctx, fix: (draft.issues ?? []).filter((i) => i !== "needs_fix"), fixNotes: draft.language_notes }) }) }] });
+            ...contentPrompt(o, m, { ...ctx, fix: (draft.issues ?? []).filter((i) => i !== "needs_fix"), fixNotes: retryNotes(draft) }) }) }] });
       }
     }
     run.progress.content_written = Number(run.progress.content_written ?? 0) + reused;
@@ -794,7 +794,7 @@ async function stageContent(d: Deps, run: Run, m: MarketFacts, settings: Setting
         };
         let page = await write();
         // One rewrite when the draft breaks a rule (invented number, dialect or spelling, a source or warranty showing, layout), told the exact words to correct. A second failure stays flagged for the owner.
-        if (page.issues.includes("needs_fix")) { const again = await write(page.issues.filter((i) => i !== "needs_fix"), page.language_notes); if (!again.issues.includes("needs_fix") || again.issues.length < page.issues.length) page = again; }
+        if (page.issues.includes("needs_fix")) { const again = await write(page.issues.filter((i) => i !== "needs_fix"), retryNotes(page)); if (!again.issues.includes("needs_fix") || again.issues.length < page.issues.length) page = again; }
         content = { ...page, model: settings.content_model, cost_microusd: cost, facts_used: facts.length };
         }
         // Picture rule (M11): clean pictures first, promo artwork never the face of the product. One small vision call.
@@ -974,7 +974,7 @@ export async function contentTrial(d: Deps, model: string, count: number, capMic
     try {
       let page = await write();
       const first = page.issues;
-      if (page.issues.includes("needs_fix")) { const again = await write(page.issues.filter((i) => i !== "needs_fix"), page.language_notes); if (!again.issues.includes("needs_fix") || again.issues.length < page.issues.length) page = again; }
+      if (page.issues.includes("needs_fix")) { const again = await write(page.issues.filter((i) => i !== "needs_fix"), retryNotes(page)); if (!again.issues.includes("needs_fix") || again.issues.length < page.issues.length) page = again; }
       pages.push({ product_id: a.product_id, supplier_title: a.title, calls, output_tokens: out, cost_microusd: cost, first_draft_issues: first, page });
     } catch (e) { pages.push({ product_id: a.product_id, supplier_title: a.title, calls, cost_microusd: cost, error: String(e).slice(0, 200) }); }
   });
@@ -1009,13 +1009,20 @@ export async function recheckPages(d: Deps, runId: string): Promise<{ checked: n
   return out;
 }
 
-export type ReviseResult = { revised: string[]; still_flagged: string[]; skipped: { sku: string; reason: string }[]; cost_microusd: number; stopped?: string };
+export type ReviseResult = { revised: string[]; still_flagged: string[]; skipped: { sku: string; reason: string }[]; cost_microusd: number; stopped?: string; paused?: string[] };
 type ReviewRow = { listing_id: string; reviewed_at: string; verdict: string; problems: { kind?: string; detail?: string; fix?: string; severity?: string }[] };
 /** When the page itself last changed: pausing a page stamps it as changed without changing what it says, so the review
  *  that caused the pause still describes the page (2 Dec: paused pages were never rewritten). */
 export const pageChangedAt = (l: { updated_at: string; paused?: { at?: string } | null }) =>
   l.paused?.at && Date.parse(l.paused.at) === Date.parse(l.updated_at) ? -Infinity : Date.parse(l.updated_at);
 /** Most rewrites a page gets from reviews; after that it waits for the owner (a hidden one stays paused). */
+/** What the second try must correct, in words: the language notes AND the invented numbers or claims the checker
+ * removed (3 Dec: a retry was told "unsupported_claim" without the claim, so it could never fix it and two live pages
+ * used up their rewrites on the same refusal). */
+export const retryNotes = (p: { language_notes?: string[]; removed_claims?: string[] }) =>
+  [...(p.language_notes ?? []), ...(p.removed_claims ?? []).filter((x) => /^(numbers|claim) not in the source/.test(String(x)))
+    .map((x) => "remove this, it is not in the supplier's data: " + String(x).replace(/^(numbers|claim) not in the source: /, ""))]
+    .filter((x) => typeof x === "string" && !!x).slice(0, 12);
 export const MAX_REVIEW_REVISIONS = 2;
 
 /**
@@ -1050,7 +1057,16 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
       if (before.revised_for_review === r.reviewed_at && !Array.isArray(before.revision_issues)) { out.skipped.push({ sku: l.sku, reason: "already rewritten for this review" }); continue; }
       // The count restarts when the writer's rules change: a page the old rules could not fix gets new tries.
       const used = before.review_rules === WRITER_RULES_VERSION ? (before.review_revisions ?? 0) : 0;
-      if (used >= MAX_REVIEW_REVISIONS) { out.skipped.push({ sku: l.sku, reason: `rewritten ${MAX_REVIEW_REVISIONS} times; waits for the owner` }); continue; }
+      if (used >= MAX_REVIEW_REVISIONS) {
+        // Out of tries with a major finding still standing: the page comes off the store instead of waiting for the owner
+        // (owner, 2 Dec: "stop telling me to approve things"). A brain pause comes back by itself once a later rewrite
+        // (new writer rules give new tries) passes the review; the owner's own pauses are never touched.
+        if (!l.paused && await d.db.rpc<boolean>("brain_pause_listing", { p_store: d.market, p_listing: l.listing_id,
+            p_reason: `Shopper review still finds a major problem after ${MAX_REVIEW_REVISIONS} rewrites: ` + r.problems.filter((p) => p.severity !== "minor").map((p) => p.detail ?? "").join(" ").slice(0, 300) })) {
+          out.paused = [...(out.paused ?? []), l.sku];
+        } else out.skipped.push({ sku: l.sku, reason: `rewritten ${MAX_REVIEW_REVISIONS} times` });
+        continue;
+      }
       const o = (await loadOffersByKeys(d.db, d.market, [a], runSource(run))).get(key(a));
       if (!o) { out.skipped.push({ sku: l.sku, reason: "supplier data not found" }); continue; }
       const { ctx, sourceText, setPieces } = contentInputs(run, settings, m, a, o);
@@ -1058,16 +1074,21 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
       const reviewNotes = r.problems.filter((p) => p.severity !== "minor").map((p) => [p.detail, p.fix ? "Fix: " + p.fix : ""].filter(Boolean).join(" ")).filter(Boolean);
       // What the photos show, from the step that looked at them: the writer cannot see photos (a 5-piece kit was "one mat").
       const photoNotes = (((before.pictures as { verdicts?: { alt?: string }[] } | undefined)?.verdicts) ?? []).map((v) => v.alt).filter((x): x is string => typeof x === "string" && !!x).slice(0, 8);
-      const write = async (fix?: string[], fixNotes?: string[]) => {
+      const writeOnce = async (fix?: string[], fixNotes?: string[]) => {
         const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.content_model, maxTokens: 8000, cacheSystem: "5m", fetchImpl: d.fetchImpl, timeoutMs: 120_000,
           ...contentPrompt(o, m, { ...ctx, fix, fixNotes, reviewNotes, photoNotes }) });
         await recordCost(d.db, run, "content", "revise:" + key(a), res.metered);
         out.cost_microusd += res.metered.cost_microusd;
         return parseContent(extractJson(res.text), { market: m.code, sourceText, setPieces });
       };
+      // An answer with no readable JSON (seen 3 times on 2 Dec) gets one more try instead of costing the page its turn.
+      const write = async (fix?: string[], fixNotes?: string[]) => {
+        try { return await writeOnce(fix, fixNotes); }
+        catch (e) { if (!/no_json_in_model_output/.test(String(e))) throw e; return await writeOnce(fix, fixNotes); }
+      };
       let page = await write();
       if (page.issues.includes("needs_fix")) {
-        const again = await write(page.issues.filter((i) => i !== "needs_fix"), page.language_notes);
+        const again = await write(page.issues.filter((i) => i !== "needs_fix"), retryNotes(page));
         if (!again.issues.includes("needs_fix") || again.issues.length < page.issues.length) page = again;
       }
       const marks = { revised_for_review: r.reviewed_at, review_revisions: used + 1, review_rules: WRITER_RULES_VERSION };
