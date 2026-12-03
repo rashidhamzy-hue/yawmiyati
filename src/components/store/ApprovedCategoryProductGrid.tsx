@@ -1,5 +1,6 @@
 import {CatalogUnavailable} from "./CatalogUnavailable";
-import {loadStoreCatalog} from "@/lib/store/store-catalog";
+import {byRank,loadStoreCatalog} from "@/lib/store/store-catalog";
+import {usePageSeed} from "@/lib/store/page-seed";
 import {pageCopy} from "@/lib/store/page-copy";
 import {useEffect,useMemo,useState} from "react";
 import {assistantCopy} from "@/lib/store/assistant-copy";
@@ -20,7 +21,9 @@ const {origin,key}=publicBrowserConfig(import.meta.env.VITE_YAWMIYATI_SUPABASE_U
  * Until that backend contract exists, the editorial category page stays intact.
  */
 export function ApprovedCategoryProductGrid({market,slug,categoryTitle}:{market:MarketCode;slug:PublicCategorySlug;categoryTitle:string}){
- const [catalog,setCatalog]=useState<PublicListing[]|null>(null);
+ // Rows the server already read (page seed) are in the first HTML: no skeleton, and the first pictures load at once.
+ const seed=usePageSeed(market)?.rows??null;
+ const [catalog,setCatalog]=useState<PublicListing[]|null>(()=>seed?byRank(seed):null);
  const copy=shopCopy(market),pc=pageCopy(market);
  const [visibleCount,setVisibleCount]=useState(16);
  const [filtersOpen,setFiltersOpen]=useState(false);
@@ -34,11 +37,12 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle}:{market:
  useEffect(()=>setVisibleCount(16),[query,sort,minPrice,maxPrice]);
  useEffect(()=>{
   if(previewCatalogActive()||offers.state!=="off"||!origin||!key){setCatalog([]);return;}
+  if(seed&&attempt===0)return;
   let active=true;setCatalog(null);setFailed(false);
   // A failed load is said as such (with retry and the other sections); it used to look like an empty section.
   loadStoreCatalog(market).then(rows=>{if(active)setCatalog(rows);}).catch(()=>{if(active){setCatalog([]);setFailed(true);}});
   return ()=>{active=false;};
- },[market,offers.state,attempt]);
+ },[market,offers.state,attempt,seed]);
  const versions=offers.state==="ready"?offers.versions:[];
  const imageByListing=useMemo(()=>new Map(versions.map(v=>[v.listing_id,v.image])),[versions]);
  const approved=(offers.state==="ready"?versions.map(offerListing):catalog??[]).filter(row=>row.approved_category_slugs?.includes(slug));

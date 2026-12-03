@@ -1,6 +1,6 @@
 import {pageCopy} from "@/lib/store/page-copy";
 import {PUBLIC_CATEGORY_SLUGS} from "@/lib/store/public-catalog";
-import {SECTION_PHOTOS,storeSection,storeSections} from "@/lib/store/sections";
+import {SECTION_HERO_SIZES,SECTION_PHOTOS,storeSection,storeSections} from "@/lib/store/sections";
 import {StoreFrame} from "./StoreChrome";
 import {ApprovedCategoryProductGrid} from "./ApprovedCategoryProductGrid";
 import {img} from "@/lib/store/images";
@@ -8,21 +8,18 @@ import {editorialSrcSet} from "@/lib/store/editorial-srcset";
 import {marketExperience} from "@/lib/store/market-experience";
 import type {MarketCode} from "@/lib/store/markets";
 import {ArrowLeft,ChevronDown,Search,Sparkles} from "lucide-react";
-import {preload} from "react-dom";
 /** Sections that have a page: slug and photo. Names and short lines come from the market dictionary. */
 export const EDITORIAL_CATEGORIES=PUBLIC_CATEGORY_SLUGS.map(slug=>({slug,image:SECTION_PHOTOS[slug]}));
 export function StoreCategoryPage({market,slug}:{market:MarketCode;slug:string}){
  const pc=pageCopy(market),section=storeSection(market,slug),category=section&&{slug:section.slug,title:section.name,image:section.photo};
  if(!category)return <StoreFrame market={market}><section className="mx-auto max-w-5xl px-4 py-16"><h1 className="font-display text-3xl font-bold">{pageCopy(market).sectionNotFound}</h1><a className="btn-outline mt-6" href={"/"+market}>{pageCopy(market).backToStore}</a></section></StoreFrame>;
- // React 19 hoists this into <head> during SSR, so the LCP photo starts downloading
- // while the HTML is still being parsed (the category hero had no preload before).
+ // The route announces this photo in <head> (sectionHeroPreload), so it starts downloading with the page.
  const heroSrcSet=editorialSrcSet(category.image);
- preload(category.image,{as:"image",fetchPriority:"high",...(heroSrcSet?{imageSrcSet:heroSrcSet,imageSizes:"(min-width: 1280px) 1216px, calc(100vw - 2rem)"}:{})});
  return <StoreFrame market={market}>
   <div className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
    <nav aria-label={pc.crumbs} className="mb-3 text-sm text-muted-foreground"><a href={"/"+market} className="hover:text-primary">{pc.brand}</a> / {category.title}</nav>
    <section className="relative isolate flex min-h-[170px] items-center overflow-hidden rounded-2xl bg-foreground sm:min-h-[230px]">
-    <img src={category.image} srcSet={heroSrcSet} sizes="(min-width: 1280px) 1216px, calc(100vw - 2rem)" alt={category.title} className="absolute inset-0 h-full w-full object-cover" fetchPriority="high"/>
+    <img src={category.image} srcSet={heroSrcSet} sizes={SECTION_HERO_SIZES} alt={category.title} className="absolute inset-0 h-full w-full object-cover" fetchPriority="high"/>
     <div className="absolute inset-0 bg-gradient-to-l from-black/80 via-black/45 to-black/10"/>
     <div className="relative max-w-xl px-5 py-5 text-white sm:px-8 sm:py-8"><p className="mb-1 inline-flex items-center gap-2 text-xs font-bold"><Sparkles className="h-4 w-4"/> {pc.sectionEyebrow}</p>
       <h1 className="font-display text-2xl font-extrabold leading-tight sm:text-4xl">{category.title}</h1><p className="mt-1 text-sm leading-6 text-white/90">{section!.caption}</p>

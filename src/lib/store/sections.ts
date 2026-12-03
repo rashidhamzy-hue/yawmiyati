@@ -4,6 +4,7 @@
  * so a component never writes a section name itself.
  */
 import {img} from "./images";
+import {editorialPreload} from "./editorial-srcset";
 import {marketExperience} from "./market-experience";
 import type {MarketCode} from "./markets";
 import {PUBLIC_CATEGORY_SLUGS,type PublicCategorySlug} from "./public-catalog";
@@ -23,4 +24,10 @@ export function storeSection(market:MarketCode,slug:string):StoreSection|null{
 export function storeSections(market:MarketCode):StoreSection[]{
  const order=[...marketExperience[market].categoryOrder,...PUBLIC_CATEGORY_SLUGS];
  return [...new Set(order)].map(slug=>storeSection(market,slug)).filter((s):s is StoreSection=>s!==null);
+}
+/** The section's banner photo, announced in <head> by the route (same sizes as the picture itself), so it starts with the page. */
+export const SECTION_HERO_SIZES="(min-width: 1280px) 1216px, calc(100vw - 2rem)";
+export function sectionHeroPreload(market:MarketCode,slug:string){
+ const section=storeSection(market,slug);
+ return section?[editorialPreload(section.photo,SECTION_HERO_SIZES)]:[];
 }

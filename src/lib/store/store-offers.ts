@@ -1,4 +1,5 @@
 import {publicRead} from "./public-read";
+import {usePageSeed} from "./page-seed";
 import {useEffect,useState} from "react";
 import type {MarketCode} from "./markets";
 import {catalogConfig} from "./store-catalog";
@@ -49,7 +50,8 @@ export async function fetchStoreOffers(market:MarketCode,request:typeof fetch=fe
  }catch{return NO_OFFERS;}
 }
 export function useStoreOffers(market:MarketCode,enabled=true):StoreOffers{
- const [offers,setOffers]=useState<StoreOffers>(NO_OFFERS);
- useEffect(()=>{if(!enabled)return;let live=true;void fetchStoreOffers(market).then(o=>{if(live)setOffers(o);});return()=>{live=false;};},[market,enabled]);
+ const seed=usePageSeed(market)?.offers??null;
+ const [offers,setOffers]=useState<StoreOffers>(seed??NO_OFFERS);
+ useEffect(()=>{if(!enabled||seed)return;let live=true;void fetchStoreOffers(market).then(o=>{if(live)setOffers(o);});return()=>{live=false;};},[market,enabled,seed]);
  return offers;
 }

@@ -1,4 +1,5 @@
 import {publicRead} from "./public-read";
+import {usePageSeed} from "./page-seed";
 import {useEffect,useState} from "react";
 import type {MarketCode} from "./markets";
 import {catalogConfig} from "./store-catalog";
@@ -63,8 +64,10 @@ export function timeLeft(endsAt:string,now:number):{hours:number;minutes:number}
 }
 /** Today's offers, the time left (refreshed every half minute), and a reload the moment the day ends in the market. */
 export function useDailyOffers(market:MarketCode):{state:"loading"|"ready";data:DailyOffers|null;left:{hours:number;minutes:number}|null}{
- const [got,setGot]=useState<{market:MarketCode;data:DailyOffers|null}|null>(null),[now,setNow]=useState(0),[turn,setTurn]=useState(0);
- useEffect(()=>{let live=true;void fetchDailyOffers(market).then(data=>{if(live){setGot({market,data});setNow(Date.now());}});return()=>{live=false;};},[market,turn]);
+ // Offers the server already read are shown at once; the clock then keeps them honest like any other read.
+ const seed=usePageSeed(market)?.daily;
+ const [got,setGot]=useState<{market:MarketCode;data:DailyOffers|null}|null>(()=>seed!==undefined?{market,data:seed}:null),[now,setNow]=useState(()=>seed?Date.now():0),[turn,setTurn]=useState(0);
+ useEffect(()=>{if(seed!==undefined&&turn===0)return;let live=true;void fetchDailyOffers(market).then(data=>{if(live){setGot({market,data});setNow(Date.now());}});return()=>{live=false;};},[market,turn,seed]);
  const data=got?.market===market?got.data:null,ends=data?.ends_at;
  useEffect(()=>{
   if(!ends)return;

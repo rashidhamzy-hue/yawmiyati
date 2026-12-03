@@ -68,3 +68,26 @@ export function phoneFromOtherMarket(store:MarketCode,raw:string):MarketCode|nul
  }
  return null;
 }
+
+/**
+ * Room for the country notice, kept from the first paint (session 8). The notice is decided in the browser and used to
+ * push the whole page down when it arrived (layout shift 0.11 on every page for a visitor outside the store's country).
+ * The Worker knows the country when it sends the page: for such a visitor it adds this rule to the page's stylesheet,
+ * so the space is already there. A visitor in the store's country gets no rule and no space.
+ */
+export const COUNTRY_SLOT_CLASS="ym-country-slot";
+export const COUNTRY_SLOT_OFF_STYLE="."+COUNTRY_SLOT_CLASS+"{min-height:0!important}";
+export const COUNTRY_SLOT_CSS="."+COUNTRY_SLOT_CLASS+"{min-height:7.5rem}@media (min-width:640px){."+COUNTRY_SLOT_CLASS+"{min-height:4.0625rem}}";
+export function countrySlotCss(request:Request):string{
+ if(request.method!=="GET")return "";
+ const store=/^\/(sa|ae|om|eg|iq)(?:\/|$)/.exec(new URL(request.url).pathname)?.[1] as MarketCode|undefined;
+ if(!store)return "";
+ return visitorPlace(store,countryFromRequest(request)).kind==="same"?"":COUNTRY_SLOT_CSS;
+}
+/** Inline <head> script: a visitor who already closed the notice in this store gets no reserved space (before first paint). */
+export const COUNTRY_SLOT_PRECHECK_SCRIPT=`try{var m=/^\\/(sa|ae|om|eg|iq)(\\/|$)/.exec(location.pathname);if(m){for(var i=0;i<localStorage.length;i++){var k=localStorage.key(i)||"";if(k.indexOf("yawmiyati.place."+m[1]+".")===0){var s=document.createElement("style");s.textContent=${JSON.stringify(COUNTRY_SLOT_OFF_STYLE)};document.head.appendChild(s);break;}}}}catch(e){}`;
+/** Gives the reserved space back (the notice is showing at its own height, was closed, or is not needed). */
+export function releaseCountrySlot(){
+ if(typeof document==="undefined"||document.querySelector("style[data-ym-country-slot-off]"))return;
+ const s=document.createElement("style");s.setAttribute("data-ym-country-slot-off","");s.textContent=COUNTRY_SLOT_OFF_STYLE;document.head.appendChild(s);
+}

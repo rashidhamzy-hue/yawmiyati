@@ -5,6 +5,7 @@ import { parseMinorUnits, type MarketCode } from "./markets";
 import { formatListingPrice, formatPrice, type PublicDetail, type PublicListing } from "./public-catalog";
 import { shopCopy } from "./shop-copy";
 import { pageCopy } from "./page-copy";
+import { PRODUCT_TILE_SIZES } from "./product-media";
 import { filterApprovedListings, presentApprovedDetail, type ApprovedExtra, type ApprovedSort } from "./approved-product-experience";
 
 /**
@@ -42,7 +43,7 @@ export function ApprovedProductGallery({detail,market,extras}:{detail:PublicDeta
   </article>;
 }
 
-export function ApprovedCatalogBrowser({market,products,onOpen,images={},initialQuery=""}:{market:MarketCode;products:readonly PublicListing[];onOpen?:(slug:string)=>void;images?:Record<string,{url:string;alt:string}|null|undefined>;initialQuery?:string}) {
+export function ApprovedCatalogBrowser({market,products,onOpen,images={},initialQuery=""}:{market:MarketCode;products:readonly PublicListing[];onOpen?:(slug:string)=>void;images?:Record<string,{url:string;alt:string;srcSet?:string}|null|undefined>;initialQuery?:string}) {
   const [query,setQuery]=useState(initialQuery);
   const [filtersOpen,setFiltersOpen]=useState(false);
   const [sort,setSort]=useState<ApprovedSort>("default");
@@ -82,9 +83,10 @@ export function ApprovedCatalogBrowser({market,products,onOpen,images={},initial
     {invalidRange?<p role="alert" className="rounded-xl border border-destructive/30 p-4 text-sm">{pc.priceRangeError}</p>:result!.total===0?
       <div className="rounded-2xl border bg-card px-5 py-12 text-center"><PackageSearchFallback/><h2 className="mt-3 text-base font-bold">{pc.noMatchTitle}</h2><p className="mt-2 text-sm text-muted-foreground">{pc.tryOtherWord}</p><button type="button" onClick={reset} className="btn-outline mt-4 min-h-11">{pc.showAll}</button></div>:
       <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-8">
-        {result!.products.map(row=>{const image=images[row.listing_id];return <article key={row.listing_id} className="group min-w-0">
+        {result!.products.map((row,index)=>{const image=images[row.listing_id],first=index<4;return <article key={row.listing_id} className="group min-w-0">
           <a href={`/${market}/p/${encodeURIComponent(row.slug)}`} onClick={onOpen?e=>{e.preventDefault();onOpen(row.slug);}:undefined} aria-label={pc.detailsOf(row.title)} className="block aspect-square overflow-hidden rounded-2xl bg-surface">
-            {image?<img src={image.url} alt={image.alt||row.title} loading="lazy" decoding="async" width={360} height={360} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>:<div className="flex h-full flex-col items-center justify-center gap-2 text-center text-xs text-muted-foreground"><ImageOff aria-hidden="true" className="h-8 w-8"/><span>{pc.noPicture}</span></div>}
+            {/* The first row is on screen when the page opens: those pictures load at once, the first one first. */}
+            {image?<img src={image.url} {...(image.srcSet?{srcSet:image.srcSet,sizes:PRODUCT_TILE_SIZES}:{})} alt={image.alt||row.title} loading={first?"eager":"lazy"} {...(index===0?{fetchPriority:"high" as const}:{})} decoding="async" width={360} height={360} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>:<div className="flex h-full flex-col items-center justify-center gap-2 text-center text-xs text-muted-foreground"><ImageOff aria-hidden="true" className="h-8 w-8"/><span>{pc.noPicture}</span></div>}
           </a>
           <div className="px-0.5 pt-2.5"><h3 className="line-clamp-2 font-sans text-[13px] font-medium leading-[1.375rem] sm:text-sm"><a href={`/${market}/p/${encodeURIComponent(row.slug)}`} onClick={onOpen?e=>{e.preventDefault();onOpen(row.slug);}:undefined} className="hover:underline">{row.title}</a></h3><p className="ym-price mt-1 text-[15px] sm:text-base">{formatPrice(row.price_minor,market)}</p></div>
         </article>;})}

@@ -17,7 +17,7 @@ import {GridSkeleton,gridClass,productHref} from "./ProductTile";
  * Fewer offers than usual are shown as they are; with none, the home section is not rendered at all.
  */
 function Countdown({market,left}:{market:MarketCode;left:{hours:number;minutes:number}}){
- return <p className="ym-chip ym-chip-gold min-h-8 px-3 text-xs sm:text-[13px]" data-daily-countdown="" aria-live="off"><Clock className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden="true"/>{shopCopy(market).dailyEndsIn(left.hours,left.minutes)}</p>;
+ return <p className="ym-chip ym-chip-gold min-h-8 px-3 text-xs sm:text-[13px]" data-daily-countdown="" aria-live="off" suppressHydrationWarning><Clock className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden="true"/>{shopCopy(market).dailyEndsIn(left.hours,left.minutes)}</p>;
 }
 /** One offer. It carries the same data attributes as a product tile, so list impressions and clicks are counted with the placement "daily_offers". */
 function OfferCard({market,offer,eager=false}:{market:MarketCode;offer:DailyOffer;eager?:boolean}){
