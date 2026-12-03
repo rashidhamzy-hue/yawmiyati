@@ -13,6 +13,14 @@ for(const file of process.argv.slice(2)){
   console.log("  LCP element: "+snip(a["largest-contentful-paint-element"]?.details?.items));
   console.log("  LCP breakdown: "+snip(a["lcp-breakdown-insight"]?.details?.items??a["lcp-phases-insight"]?.details?.items));
   console.log("  CLS culprits: "+snip((a["layout-shifts"]?.details?.items??a["cls-culprits-insight"]?.details?.items??[]).slice(0,3)));
+  // The first requests in order (when each started and ended, its size and priority): shows what stands before the first paint.
+  const net=(a["network-requests"]?.details?.items??[]).slice().sort((x,y)=>(x.networkRequestTime??0)-(y.networkRequestTime??0));
+  const t0=net[0]?.networkRequestTime??0;
+  for(const n of net.slice(0,22))console.log(`    net ${Math.round((n.networkRequestTime??0)-t0)}-${Math.round((n.networkEndTime??0)-t0)} ms ${n.resourceType} ${n.priority} ${Math.round((n.transferSize??0)/1024)}KB ${String(n.url).replace(/^https:\/\/[^/]+/,"").slice(0,90)}`);
+  const m=a["metrics"]?.details?.items?.[0]??{};
+  console.log(`  observed: FCP ${m.observedFirstContentfulPaint} LCP ${m.observedLargestContentfulPaint} DCL ${m.observedDomContentLoaded} load ${m.observedLoad} | simulated FCP ${Math.round(m.firstContentfulPaint??0)} LCP ${Math.round(m.largestContentfulPaint??0)}`);
+  console.log("  render-blocking: "+snip(a["render-blocking-insight"]?.details?.items??a["render-blocking-resources"]?.details?.items));
+  console.log("  main thread: "+snip((a["mainthread-work-breakdown"]?.details?.items??[]).slice(0,5))+" bootup "+snip((a["bootup-time"]?.details?.items??[]).slice(0,4)));
   for(const id of ids){
     const x=a[id]; if(!x||x.score===null||x.score>=0.9) continue;
     console.log(`  ## ${id} ${x.displayValue??""}`);
