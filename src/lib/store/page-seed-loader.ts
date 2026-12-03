@@ -2,7 +2,7 @@ import type {MarketCode} from "./markets";
 import {fetchPublicCatalog} from "./public-catalog";
 import {fetchStoreOffers,NO_OFFERS} from "./store-offers";
 import {fetchDailyOffers} from "./daily-offers";
-import {ssrPublicRequest} from "./ssr-public-request";
+import {ssrPublicRequest,ssrSeedRequest} from "./ssr-public-request";
 import {publicBrowserConfig} from "./staging-public-config";
 import {workerSafeFetch} from "@/lib/seo/route-head";
 import type {PageSeed} from "./page-seed";
@@ -17,7 +17,7 @@ export async function loadPageSeed(market:MarketCode,parts:{rows?:boolean;offers
  if(typeof window!=="undefined")return null;
  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
  if(!origin||!key)return null;
- const request=ssrPublicRequest()??workerSafeFetch(SSR_SEED_TIMEOUT_MS);
+ const request=ssrSeedRequest()??ssrPublicRequest()??workerSafeFetch(SSR_SEED_TIMEOUT_MS);
  const [rows,offers,daily]=await Promise.all([
   parts.rows?fetchPublicCatalog(origin,key,market,request).catch(()=>null):null,
   parts.offers?fetchStoreOffers(market,request).catch(()=>NO_OFFERS):NO_OFFERS,

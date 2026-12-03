@@ -1,5 +1,5 @@
 import {beforeEach,describe,expect,it,vi} from "vitest";
-import {FRESH_MS,STALE_MS,planFor,readPublic,resetEdgeMemory,type EdgeDeps} from "@/lib/store/public-edge.server";
+import {FRESH_MS,STALE_MS,planFor,readPublic,readPublicQuick,resetEdgeMemory,type EdgeDeps} from "@/lib/store/public-edge.server";
 import {publicRead} from "@/lib/store/public-read";
 import {submitOrder,type SubmitDeps} from "../../supabase/functions/_shared/order/submit";
 import {fixtureConnector} from "../../supabase/functions/_shared/order/fixtures/connector";
@@ -153,5 +153,40 @@ describe("a stale price is never charged",()=>{
   expect(r.body).toMatchObject({status:"price_changed",quote:{subtotal_minor:9900,total_minor:9900+2800}});
   expect(calls).not.toContain("order_begin");
   expect(connector.calls).toBe(0);
+ });
+});
+describe("session 8: the first HTML never waits long for the catalogue",()=>{
+ const slowWorld=(delayMs:number)=>{
+  const w=world(),fast=w.deps.request,background:Promise<unknown>[]=[];
+  const request=(async(url:URL|string,init?:RequestInit)=>{await new Promise(r=>setTimeout(r,delayMs));return fast(url,init);}) as typeof fetch;
+  return {...w,deps:{...w.deps,request,waitUntil:(p:Promise<unknown>)=>{background.push(p);}},background};
+ };
+ it("a warm copy answers at once; a quick database answers itself",async()=>{
+  const w=slowWorld(0);
+  const first=await readPublicQuick(catalog,w.deps,50);
+  expect(first.headers.get("x-yawmiyati-copy")).toBe("database");
+  const again=await readPublicQuick(catalog,w.deps,50);
+  expect(again.headers.get("x-yawmiyati-copy")).toBe("fresh");expect(w.calls).toHaveLength(1);
+ });
+ it("a slow database: the stored copy is served within the budget and the database read still finishes and refreshes the copies",async()=>{
+  const w=slowWorld(120);
+  w.stored.set("public-copy/"+catalog.id+".json",{body:JSON.stringify([{slug:"stored",price_minor:"9900"}]),at:w.deps.now()-5*60_000});
+  w.set("ok",[{slug:"live",price_minor:"8900"}]);
+  const started=Date.now(),r=await readPublicQuick(catalog,w.deps,20);
+  expect(Date.now()-started).toBeLessThan(110);
+  expect(r.headers.get("x-yawmiyati-copy")).toBe("last-good");expect(await r.json()).toEqual([{slug:"stored",price_minor:"9900"}]);
+  await Promise.all(w.background);
+  // The next reader (the browser's quiet refresh a second later) gets the live answer from the Worker's memory.
+  const next=await readPublic(catalog,w.deps);
+  expect(next.headers.get("x-yawmiyati-copy")).toBe("fresh");expect(await next.json()).toEqual([{slug:"live",price_minor:"8900"}]);
+ });
+ it("no stored copy, or one older than 30 minutes: it waits for the database (never an older copy)",async()=>{
+  const none=slowWorld(60);
+  expect((await readPublicQuick(catalog,none.deps,10)).headers.get("x-yawmiyati-copy")).toBe("database");
+  resetEdgeMemory();
+  const old=slowWorld(60);
+  old.stored.set("public-copy/"+catalog.id+".json",{body:"[]",at:old.deps.now()-STALE_MS-1});
+  const r=await readPublicQuick(catalog,old.deps,10);
+  expect(r.headers.get("x-yawmiyati-copy")).toBe("database");
  });
 });

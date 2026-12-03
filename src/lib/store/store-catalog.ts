@@ -3,6 +3,7 @@ import {publicBrowserConfig} from "./staging-public-config";
 import type {MarketCode} from "./markets";
 import {fetchPublicCatalog,type PublicListing} from "./public-catalog";
 import {usePageSeed} from "./page-seed";
+import {previewCatalogActive} from "./offer-source";
 
 const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
 export const catalogConfig={origin,key};
@@ -28,14 +29,24 @@ export async function loadStoreCatalog(market:MarketCode,request:typeof fetch=fe
   throw error;
  }
 }
+/** The same products at the same prices, in the same order (cheap: a catalogue is a few hundred short rows). */
+export const sameRows=(a:readonly PublicListing[],b:readonly PublicListing[])=>a.length===b.length&&JSON.stringify(a)===JSON.stringify(b);
 export function useStoreCatalog(market:MarketCode,enabled=true):CatalogState{
  const [attempt,setAttempt]=useState(0);
- // Rows the server already read for this page are shown at once (and are in the first HTML); they are not read again.
+ // Rows the server already read for this page are shown at once (and are in the first HTML).
  const seed=usePageSeed(market)?.rows??null;
  const [state,setState]=useState<CatalogState>(()=>seed?{state:"ready",rows:byRank(seed)}:{state:"loading"});
  const retry=useCallback(()=>setAttempt(n=>n+1),[]);
  useEffect(()=>{
-  if(seed&&attempt===0){if(!memory.has(market))memory.set(market,{at:Date.now(),rows:byRank(seed)});return;}
+  if(seed&&attempt===0){
+   // The seed painted the page; one quiet read brings it up to date (the seed may be a stored copy, see readPublicQuick).
+   // A failed read changes nothing: the products already on the page stay.
+   // Not for a reader that is switched off (the assistant before it is opened), and never in the offline preview.
+   if(!enabled||!origin||!key||previewCatalogActive())return;
+   let live=true;
+   loadStoreCatalog(market).then(rows=>{if(live)setState(now=>now.state==="ready"&&sameRows(now.rows,rows)?now:{state:"ready",rows});}).catch(()=>undefined);
+   return()=>{live=false;};
+  }
   if(!enabled||!origin||!key){setState({state:"ready",rows:[]});return;}
   let live=true;setState({state:"loading"});
   loadStoreCatalog(market).then(rows=>{if(live)setState({state:"ready",rows});}).catch(()=>{if(live)setState({state:"error",retry});});

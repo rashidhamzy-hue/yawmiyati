@@ -97,9 +97,14 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
    return;
   }
   if(previewCatalogActive()||!origin||!key)return;
-  // The search page arrives with its products (read by the server): they are not read again.
-  if(initialRows&&!slug&&attempt===0)return;
-  let active=true;setError(false);setRows(null);
+  // The search page arrives with its products (read by the server).
+  let active=true;
+  if(initialRows&&!slug&&attempt===0){
+   // One quiet read brings the seeded products up to date; the grid is never blanked for it.
+   fetchPublicCatalog(origin,key,market).then(data=>{if(active)setRows(now=>now&&now.length===data.length&&JSON.stringify(now)===JSON.stringify(data)?now:data);}).catch(()=>undefined);
+   return()=>{active=false};
+  }
+  setError(false);setRows(null);
   const seeded=!!slug&&seededFor===slug&&attempt===0;
   if(!seeded){setDetail(null);setDetailDone(false);}
   const task=slug?Promise.all([seeded?Promise.resolve():fetchPublicDetail(origin,key,market,slug).then(d=>{if(active){setDetail(d);setDetailDone(true);}}),fetchPublicCatalog(origin,key,market).then(items=>{if(active)setRows(items);}).catch(()=>{if(active)setRows([]);})]).then(()=>{})

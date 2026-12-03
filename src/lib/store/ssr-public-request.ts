@@ -10,3 +10,8 @@
 let reader:typeof fetch|null=null;
 export function setSsrPublicRequest(r:typeof fetch|null){reader=r;}
 export function ssrPublicRequest():typeof fetch|null{return typeof window==="undefined"?reader:null;}
+/** The same reader for page seeds (lists of products, offers): it never holds the first HTML back for a slow database
+ *  read; it answers from the stored copy instead and the page asks again from the browser (public-edge.server.ts). */
+let seedReader:typeof fetch|null=null;
+export function setSsrSeedRequest(r:typeof fetch|null){seedReader=r;}
+export function ssrSeedRequest():typeof fetch|null{return typeof window==="undefined"?seedReader:null;}

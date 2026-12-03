@@ -4,7 +4,7 @@
  * so a component never writes a section name itself.
  */
 import {img} from "./images";
-import {editorialPreload} from "./editorial-srcset";
+import {editorialBanner,editorialPreload} from "./editorial-srcset";
 import {marketExperience} from "./market-experience";
 import type {MarketCode} from "./markets";
 import {PUBLIC_CATEGORY_SLUGS,type PublicCategorySlug} from "./public-catalog";
@@ -29,5 +29,7 @@ export function storeSections(market:MarketCode):StoreSection[]{
 export const SECTION_HERO_SIZES="(min-width: 1280px) 1216px, calc(100vw - 2rem)";
 export function sectionHeroPreload(market:MarketCode,slug:string){
  const section=storeSection(market,slug);
- return section?[editorialPreload(section.photo,SECTION_HERO_SIZES)]:[];
+ if(!section)return [];
+ const banner=editorialBanner(section.photo);
+ return [banner?{rel:"preload",as:"image",href:banner.src,imageSrcSet:banner.srcSet,imageSizes:SECTION_HERO_SIZES,fetchPriority:"high"}:editorialPreload(section.photo,SECTION_HERO_SIZES)];
 }

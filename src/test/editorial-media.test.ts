@@ -10,6 +10,9 @@ describe("same-origin editorial media",()=>{
    .toBe(`https://images.unsplash.com/${id}?auto=format&fit=crop&w=768&q=62`);
  });
  it("refuses anything outside the allowlist (not an open proxy)",()=>{
+  // The wide banner cut (session 8): 2:1, its own two qualities, nothing else.
+  expect(editorialUpstream(new URL(`https://yawmiyati.shop/media/${id}?w=768&q=50&ar=2`))).toBe(`https://images.unsplash.com/${id}?auto=format&fit=crop&w=768&h=384&q=50`);
+  for(const bad of [`?w=768&q=50`,`?w=768&q=50&ar=3`,`?w=768&q=70&ar=2`,`?w=768&q=50&ar=2&x=1`,`?w=777&q=50&ar=2`])expect(editorialUpstream(new URL(`https://yawmiyati.shop/media/${id}${bad}`))).toBeNull();
   for(const path of [`/media/photo-1-abc?w=768&q=62`,`/media/${id}?w=777&q=62`,`/media/${id}?w=768&q=99`,
    `/media/${id}?w=768&q=62&x=1`,`/media/${id}`,`/media/..%2f..%2fetc?w=768&q=62`,`/media/${id}/x?w=768&q=62`])
    expect(editorialUpstream(new URL("https://yawmiyati.shop"+path))).toBeNull();

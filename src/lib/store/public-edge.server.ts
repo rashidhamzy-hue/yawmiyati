@@ -112,6 +112,34 @@ export async function readPublic(plan:Plan,d:EdgeDeps):Promise<Response>{
  return unavailable();
 }
 
+/**
+ * For the first HTML of a page (session 8): the same answer, but never waiting long for it. A warm copy answers at
+ * once. Otherwise the database is asked as usual, and if it has not answered within `budgetMs`, the stored copy is
+ * served when it is younger than STALE_MS (the same 30-minute rule as for a failing database) while the database read
+ * finishes in the background and refreshes the copies. The page asks again from the browser once it is running, so a
+ * copy shown this way lives for a second or two. Measured before this: a cold Worker far from the database held the
+ * whole page back 1.2 s for two catalogue reads.
+ */
+export async function readPublicQuick(plan:Plan,d:EdgeDeps,budgetMs:number):Promise<Response>{
+ const now=d.now(),hit=memory.get(plan.id);
+ if(hit&&now-hit.at<FRESH_MS)return answer(hit.body,"fresh",now-hit.at);
+ const live=readPublic(plan,d);
+ d.waitUntil(live.then(()=>undefined,()=>undefined));
+ const stored=(async():Promise<Response|null>=>{
+  await new Promise(r=>setTimeout(r,budgetMs));
+  if(!d.bucket)return null;
+  try{
+   const object=await d.bucket.get("public-copy/"+plan.id+".json");
+   const at=object?.uploaded instanceof Date?object.uploaded.getTime():0;
+   if(!object||!at||d.now()-at>=STALE_MS)return null;
+   const text=await object.text();JSON.parse(text);
+   return answer(text,"last-good",d.now()-at);
+  }catch{return null;}
+ })();
+ const first=await Promise.race([live,stored]);
+ return first??live;
+}
+
 /** `/api/public/<name>`: null when the request is for something else. */
 export async function handlePublicRead(request:Request,env:unknown,ctx:unknown):Promise<Response|null>{
  const url=new URL(request.url);
@@ -132,7 +160,7 @@ const FN_NAMES:Record<string,string>={public_catalog:"catalog",public_product_pa
  * Worker's copy, exactly as `/api/public/<name>` answers a visitor. Anything else goes to the network without the
  * `cache`/`redirect` options the Workers runtime refuses.
  */
-export function edgePublicRequest(env:unknown):typeof fetch{
+export function edgePublicRequest(env:unknown,options:{ctx?:unknown;quickMs?:number}={}):typeof fetch{
  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
  const media=env&&typeof env==="object"?(env as {MEDIA?:unknown}).MEDIA:null;
  const bucket=media&&typeof (media as Bucket).get==="function"&&typeof (media as Bucket).put==="function"?media as Bucket:null;
@@ -149,7 +177,9 @@ export function edgePublicRequest(env:unknown):typeof fetch{
   if(typeof body["p_offset"]==="number")q.set("offset",String(body["p_offset"]));
   const plan=planFor(name,q);
   if(!plan)return plain(input,init);
-  return readPublic(plan,{request:plain,bucket,cache:(globalThis as {caches?:{default?:Cache}}).caches?.default??null,
-   waitUntil:(p)=>{void p.catch(()=>undefined);},now:Date.now,origin,key});
+  const c=options.ctx as {waitUntil?:(p:Promise<unknown>)=>void}|null|undefined;
+  const deps:EdgeDeps={request:plain,bucket,cache:(globalThis as {caches?:{default?:Cache}}).caches?.default??null,
+   waitUntil:(p)=>{const quiet=p.catch(()=>undefined);if(c?.waitUntil)c.waitUntil(quiet);},now:Date.now,origin,key};
+  return options.quickMs?readPublicQuick(plan,deps,options.quickMs):readPublic(plan,deps);
  };
 }
