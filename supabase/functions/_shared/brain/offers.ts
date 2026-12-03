@@ -114,14 +114,18 @@ export function quantityProposals(listings: OfferListing[], m: MarketFacts, prov
     const tiers = l.tiers ?? [];
     const fresh = l.tiers ? quantityOffersDual(l.price_minor, l, { tiers }, m, proven) : [];
     const byQty = new Map<number, number>();
+    // A deal only stands if it earns at least one single sale at full cost (the same test as the final pass below).
+    // Checked before a deal is kept, so one that fails leaves room for a price that passes (3 Dec: the page's own
+    // 2 for 279 on a 159 cooker failed the test, blocked the search for a deal that pays, and the product got none).
+    const pays = (quantity: number, price: number) => { const full = comboProfit([{ ...l, quantity }], price, m); return proven || (full > 0 && full >= single); };
     // The page's own deals were worked out at the price it was published with. After a re-price they no longer fit:
     // 2 for 349 once one piece costs 169 saves nothing and was dropped (3 Dec: the deals vanished from 16 products),
     // and after a rise they would give away far too much. Only deals that still save 5-25% at today's price are kept.
     for (const q of l.quantity_offers ?? []) {
       const saving = 1 - q.price_minor / (q.quantity * l.price_minor);
-      if (saving * 10000 >= QUANTITY_MIN_SAVING_BPS && saving <= QUANTITY_MAX_SAVING) byQty.set(q.quantity, q.price_minor);
+      if (saving * 10000 >= QUANTITY_MIN_SAVING_BPS && saving <= QUANTITY_MAX_SAVING && pays(q.quantity, q.price_minor)) byQty.set(q.quantity, q.price_minor);
     }
-    for (const q of fresh) if (proven || !byQty.has(q.quantity)) byQty.set(q.quantity, q.price_minor);
+    for (const q of fresh) if ((proven || !byQty.has(q.quantity)) && pays(q.quantity, q.price_minor)) byQty.set(q.quantity, q.price_minor);
     // Our price sits close to Taager's minimum on most small products, so the usual 10% / 15% off falls under the
     // minimum for 2 / 3 pieces and the deal was dropped. Then: the nearest shopper-friendly price at or above the
     // minimum, as long as she still saves at least QUANTITY_MIN_SAVING_BPS.
