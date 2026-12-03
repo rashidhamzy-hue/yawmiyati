@@ -9,22 +9,38 @@ export function inlineStylesheet(response: Response, css: string): Response {
   const type = response.headers.get("content-type") ?? "";
   if (!css || !response.body || !type.includes("text/html")) return response;
   const tag = `<style ${INLINE_STYLE_MARK}="">${css.replace(/<\/style/gi, "<\\/style")}</style>`;
-  const encoder = new TextEncoder(), decoder = new TextDecoder();
-  let done = false, tail = "";
+  // Works on bytes, never decoded text: "</head>" is plain ASCII, and decoding would drop the first bytes of an Arabic
+  // letter that ends a chunk once the tag is found (the page then showed "�" in place of a letter).
+  const tagBytes = new TextEncoder().encode(tag), mark = new TextEncoder().encode("</head>");
+  let done = false, tail = new Uint8Array(0);
   const body = response.body.pipeThrough(new TransformStream<Uint8Array, Uint8Array>({
     transform(chunk, controller) {
       if (done) { controller.enqueue(chunk); return; }
-      const text = tail + decoder.decode(chunk, { stream: true });
-      const at = text.indexOf("</head>");
-      if (at >= 0) { done = true; tail = ""; controller.enqueue(encoder.encode(text.slice(0, at) + tag + text.slice(at))); return; }
+      const bytes = tail.length ? concat(tail, chunk) : chunk;
+      const at = indexOf(bytes, mark);
+      if (at >= 0) { done = true; tail = new Uint8Array(0); controller.enqueue(concat(bytes.subarray(0, at), tagBytes, bytes.subarray(at))); return; }
       // "</head>" may be split across two chunks: hold back its length minus one.
-      const keep = Math.min(6, text.length);
-      if (text.length > keep) controller.enqueue(encoder.encode(text.slice(0, text.length - keep)));
-      tail = text.slice(text.length - keep);
+      const keep = Math.min(mark.length - 1, bytes.length);
+      if (bytes.length > keep) controller.enqueue(bytes.slice(0, bytes.length - keep));
+      tail = bytes.slice(bytes.length - keep);
     },
-    flush(controller) { const rest = tail + decoder.decode(); if (rest) controller.enqueue(encoder.encode(rest)); },
+    flush(controller) { if (tail.length) controller.enqueue(tail); },
   }));
   const headers = new Headers(response.headers);
   headers.delete("content-length");
   return new Response(body, { status: response.status, statusText: response.statusText, headers });
+}
+
+function concat(...parts: Uint8Array[]): Uint8Array {
+  const out = new Uint8Array(parts.reduce((n, p) => n + p.length, 0));
+  let at = 0;
+  for (const p of parts) { out.set(p, at); at += p.length; }
+  return out;
+}
+function indexOf(hay: Uint8Array, needle: Uint8Array): number {
+  outer: for (let i = 0; i + needle.length <= hay.length; i++) {
+    for (let j = 0; j < needle.length; j++) if (hay[i + j] !== needle[j]) continue outer;
+    return i;
+  }
+  return -1;
 }
