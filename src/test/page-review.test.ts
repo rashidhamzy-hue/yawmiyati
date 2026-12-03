@@ -86,6 +86,11 @@ describe("shopper review of live pages",()=>{
   const rewritten=await run({reviewedAt:"2026-12-02T09:00:00Z",updatedAt:"2026-12-02T12:00:00Z",pageChangedAt:"2026-12-02T10:00:00Z"});
   expect(rewritten.r.reviewed).toBe(1);
  });
+ it("a batch stops in time to answer and says how many are left (session 8: a long batch died with 546 and reported nothing)",async()=>{
+  const w=world({verdict:"ok",problems:[]});
+  const r=await reviewLivePages({db:w.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:w.fetchImpl,deadline:Date.now()-1});
+  expect(r.reviewed).toBe(0);expect(r.stopped).toMatch(/^time: 1 left/);expect(w.sent).toHaveLength(0);
+ });
  it("a rewritten page gets a verification of the earlier major findings, not a fresh open review (session 8)",async()=>{
   const earlier=[{kind:"mistranslation",severity:"major",where:"set",detail:"«كرة طائرة» means a volleyball",fix:"say what it is"},{kind:"confusing_text",severity:"minor",where:"faq",detail:"vague answer",fix:""}];
   const w=world({verdict:"ok",problems:[]},{reviewedAt:"2026-12-02T09:00:00Z",pageChangedAt:"2026-12-02T10:00:00Z",lastVerdict:"fix",lastProblems:earlier} as never);

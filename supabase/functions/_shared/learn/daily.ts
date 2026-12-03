@@ -39,6 +39,9 @@ const counts = (c: unknown): ProductCounts => ({ ...EMPTY_COUNTS, ...(c && typeo
 
 export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   const now = (d.now ?? Date.now)(), f = d.fetchImpl ?? fetch;
+  // The real clock, for time limits only: the loop must finish and save its brief inside the function's lifetime, so the
+  // review and rewrite steps stop in time and leave the rest to the hourly jobs (session 8: 25 reviews in a row could not fit).
+  const loopStarted = Date.now();
   // Market figures after Taager's own information pages; falls back to the figures on file when none are stored.
   const { m, stored: pageFacts } = await loadMarket(d.db, d.market);
   const today = new Date(now).toISOString().slice(0, 10), yesterday = new Date(now - 86_400_000).toISOString().slice(0, 10);
@@ -185,8 +188,8 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   //      A page that would mislead a shopper about what she receives is paused at once, with the reason for the owner.
   if (d.anthropicKey) await attempt("shopper_review", async () => {
     const model = (settings as { content_model?: string }).content_model ?? "claude-sonnet-5-5";
-    const r = await reviewLivePages({ db: d.db, market: d.market, anthropicKey: d.anthropicKey!, model, fetchImpl: f, limit: 25, staleOnly: true, act: true });
-    steps.shopper_review = `${r.reviewed} reviewed: ${r.ok} fine, ${r.fix} to fix, ${r.hide} misleading${r.paused.length ? ` (paused: ${r.paused.join(", ")})` : ""}${r.unpaused?.length ? ` (back on the store after a rewrite: ${r.unpaused.join(", ")})` : ""}`;
+    const r = await reviewLivePages({ db: d.db, market: d.market, anthropicKey: d.anthropicKey!, model, fetchImpl: f, limit: 25, staleOnly: true, act: true, deadline: loopStarted + 70_000 });
+    steps.shopper_review = `${r.reviewed} reviewed: ${r.ok} fine, ${r.fix} to fix, ${r.hide} misleading${r.paused.length ? ` (paused: ${r.paused.join(", ")})` : ""}${r.unpaused?.length ? ` (back on the store after a rewrite: ${r.unpaused.join(", ")})` : ""}${r.stopped ? ` (stopped: ${r.stopped})` : ""}`;
     if (r.fix + r.hide > 0) notes.push(`Shopper review: ${r.fix + r.hide} page(s) need work: ` + r.findings.slice(0, 5).map((x) => `${x.sku} (${x.problems.map((p) => p.kind).join(", ")})`).join("; ") + ".");
   }, undefined);
 
@@ -195,13 +198,13 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   //      (the hourly "revise" job does the rest, inside the function's time limit) and 2 rewrites per page; a page still wrong after both comes off the store (brain pause).
   //      The rewritten pages are reviewed again in the same run (3 Dec: they waited a whole day for their next review).
   if (d.anthropicKey) await attempt("page_revisions", async () => {
-    const r = await reviseFromReviews({ db: d.db, market: d.market, woo: null, anthropicKey: d.anthropicKey!, fetchImpl: f }, { limit: 3 });
+    const r = await reviseFromReviews({ db: d.db, market: d.market, woo: null, anthropicKey: d.anthropicKey!, fetchImpl: f }, { limit: 3, deadline: loopStarted + 95_000 });
     steps.page_revisions = `${r.revised.length} rewritten${r.still_flagged.length ? `, ${r.still_flagged.length} still flagged` : ""}${r.paused?.length ? `, ${r.paused.length} taken off the store after 2 rewrites (${r.paused.join(", ")})` : ""}${r.stopped ? ` (stopped: ${r.stopped})` : ""}`;
     if (r.revised.length) notes.push(`Pages rewritten after the shopper review: ${r.revised.join(", ")}.`);
     if (r.paused?.length) notes.push(`Taken off the store (still wrong after 2 rewrites): ${r.paused.join(", ")}.`);
     if (r.revised.length) {
       const model = (settings as { content_model?: string }).content_model ?? "claude-sonnet-5-5";
-      const again = await reviewLivePages({ db: d.db, market: d.market, anthropicKey: d.anthropicKey!, model, fetchImpl: f, only: r.revised, staleOnly: true, act: true });
+      const again = await reviewLivePages({ db: d.db, market: d.market, anthropicKey: d.anthropicKey!, model, fetchImpl: f, only: r.revised, staleOnly: true, act: true, deadline: loopStarted + 115_000 });
       steps.page_revisions += `; re-reviewed: ${again.ok} fine, ${again.fix + again.hide} still to fix${again.unpaused?.length ? ` (back on the store: ${again.unpaused.join(", ")})` : ""}`;
     }
   }, undefined);
@@ -222,6 +225,15 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     const parts = Object.entries(r.counts).sort((a, b) => b[1]! - a[1]!).map(([k, n]) => `${n} ${k.replace(/_/g, " ")}`);
     steps.price_audit = `${r.flagged} flagged of ${r.products}`;
     notes.push(r.flagged ? `Price audit: ${r.flagged} of ${r.products} live prices break a rule (${parts.join(", ")}).` : `Price audit: all ${r.products} live prices pass every rule.`);
+  }, undefined);
+
+  // 7c6. Background calls that died since yesterday (a timeout, a 5xx, a function out of resources): the scheduler
+  //      only knows it SENT them, so their failures were invisible (session 8).
+  await attempt("background_calls", async () => {
+    const r = await d.db.rpc<{ calls?: number; failed?: number; by_status?: Record<string, number>; latest?: { at?: string; detail?: string } | null }>("background_call_failures", { p_hours: 24 });
+    const failed = Number(r?.failed) || 0;
+    steps.background_calls = failed ? `failed: ${failed} of ${Number(r?.calls) || 0}` : "ok";
+    if (failed) notes.push(`${failed} background call(s) failed in the last 24 hours (${Object.entries(r?.by_status ?? {}).map(([k, n]) => `${n} x ${k}`).join(", ")}); latest: ${String(r?.latest?.detail ?? "").slice(0, 140)}`);
   }, undefined);
 
   // 7d. The store check (the rules, over every product on the store): its summary goes into the brief's notes.

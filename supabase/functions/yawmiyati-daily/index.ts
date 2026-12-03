@@ -69,6 +69,8 @@ Deno.serve(async (req) => {
   const byCron = cronSecret.length >= 24 && same(cronSecret, given);
   if (!byCron && !(await isMember(url, anon, req.headers.get("authorization") ?? "", store))) return json({ error: "unauthorized" }, 401);
   const db = createDb(url, service);
+  // When this call started: batches stop in time to answer instead of running the function out of resources.
+  const started = Date.now();
   try {
     if (byCron && body.action !== "advance" && body.action !== "smoke") {
       const on = (await db.select<{ daily_loop_enabled: boolean }>("brain_settings", `select=daily_loop_enabled&store_code=eq.${store}`))[0]?.daily_loop_enabled;
@@ -127,7 +129,7 @@ Deno.serve(async (req) => {
       const only = Array.isArray(b.skus) ? (b.skus.filter((x) => typeof x === "string") as string[]).slice(0, 200) : undefined;
       const limit = typeof b.limit === "number" && b.limit >= 1 && b.limit <= 200 ? Math.floor(b.limit) : 60;
       return json(await reviewLivePages({ db, market: store, anthropicKey, model: settings?.content_model ?? "claude-sonnet-5-5", only, limit,
-        staleOnly: b.stale_only === true, act: b.act === true }), 200);
+        staleOnly: b.stale_only === true, act: b.act === true, deadline: started + 110_000 }), 200);
     }
     if (body.action === "revise") {
       // Scheduler secret only: rewrite live pages whose latest review found a problem, with the reviewer's findings
@@ -137,11 +139,11 @@ Deno.serve(async (req) => {
       const b = body as { skus?: unknown; limit?: unknown };
       const only = Array.isArray(b.skus) ? (b.skus.filter((x) => typeof x === "string") as string[]).slice(0, 200) : undefined;
       const limit = typeof b.limit === "number" && b.limit >= 1 && b.limit <= 40 ? Math.floor(b.limit) : 3;
-      const r = await reviseFromReviews({ db, market: store, woo: null, anthropicKey }, { only, limit });
+      const r = await reviseFromReviews({ db, market: store, woo: null, anthropicKey }, { only, limit, deadline: started + 80_000 });
       // The rewritten pages are reviewed again at once, so a fixed page comes back (or gets its next rewrite) the same hour.
       if (r.revised.length && (body as { review?: unknown }).review !== false) {
         const settings = (await db.select<{ content_model: string }>("brain_settings", `select=content_model&store_code=eq.${store}`))[0];
-        const again = await reviewLivePages({ db, market: store, anthropicKey, model: settings?.content_model ?? "claude-sonnet-5-5", only: r.revised, staleOnly: true, act: true });
+        const again = await reviewLivePages({ db, market: store, anthropicKey, model: settings?.content_model ?? "claude-sonnet-5-5", only: r.revised, staleOnly: true, act: true, deadline: started + 125_000 });
         return json({ ...r, review: { ok: again.ok, fix: again.fix, hide: again.hide, unpaused: again.unpaused ?? [], failed: again.failed, cost_microusd: again.cost_microusd } }, 200);
       }
       return json(r, 200);
