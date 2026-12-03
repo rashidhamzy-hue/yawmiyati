@@ -12,7 +12,8 @@ import { handleProductMedia } from "./lib/store/product-media";
 import { handleVisitorCountry, rootRedirect } from "./lib/store/visitor-country";
 import { mediaBucket, type MediaContext } from "./lib/store/media-store";
 import { inlineStylesheet } from "./lib/inline-css";
-import { handlePublicRead } from "./lib/store/public-edge.server";
+import { edgePublicRequest, handlePublicRead } from "./lib/store/public-edge.server";
+import { setSsrPublicRequest } from "./lib/store/ssr-public-request";
 // The built stylesheet as text, for the server only (it never reaches the browser bundle).
 import storefrontCss from "./styles.css?inline";
 
@@ -133,6 +134,8 @@ const handler = {
       if (meta) return meta;
       const seo = await handleSeoRequest(request);
       if (seo) return withRobotsHeader(seo, robotsHeader);
+      // Server-rendered pages read the public catalogue through this Worker's own copy (see ssr-public-request.ts).
+      setSsrPublicRequest(edgePublicRequest(env));
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return withRobotsHeader(inlineStylesheet(await normalizeCatastrophicSsrResponse(response), import.meta.env.DEV ? "" : storefrontCss), robotsHeader);

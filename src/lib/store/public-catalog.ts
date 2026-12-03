@@ -188,11 +188,15 @@ export function parsePublicProductPage(data:unknown,market:MarketCode,listingId:
    ?{price_minor:data.sale.price_minor,ends_at:data.sale.ends_at,was_price_minor:minorNumber(data.sale.was_price_minor)&&data.sale.was_price_minor>data.sale.price_minor?data.sale.was_price_minor:null}:null,
   free_delivery:data.free_delivery===true,delivery_included:data.delivery_included===true};
 }
-export async function fetchPublicProductPage(origin:string,key:string,market:MarketCode,slug:string,listingId:string,request:typeof fetch=fetch):Promise<PublicProductPage|null>{
+/** The approved page's raw answer, before it is checked against its listing (the server reads it beside the detail). */
+export async function readPublicProductPage(origin:string,key:string,market:MarketCode,slug:string,request:typeof fetch=fetch):Promise<unknown>{
  if(typeof slug!=="string"||!slug||slug.length>200||/[/?#\\]/.test(slug))throw Error("Invalid product slug");
  const url=new URL(origin);
  if(url.protocol!=="https:"||url.username||url.password||url.pathname!=="/"||url.search||url.hash||!key)throw Error("Invalid catalog configuration");
  const response=await publicRead(request,url,key,"product",{p_store:market,p_slug:slug},10000);
  if(!response.ok)throw Error("Product page unavailable");
- return parsePublicProductPage(await response.json(),market,listingId);
+ return response.json();
+}
+export async function fetchPublicProductPage(origin:string,key:string,market:MarketCode,slug:string,listingId:string,request:typeof fetch=fetch):Promise<PublicProductPage|null>{
+ return parsePublicProductPage(await readPublicProductPage(origin,key,market,slug,request),market,listingId);
 }

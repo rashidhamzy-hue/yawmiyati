@@ -125,3 +125,31 @@ export async function handlePublicRead(request:Request,env:unknown,ctx:unknown):
  const waitUntil=(p:Promise<unknown>)=>{const c=ctx as {waitUntil?:(p:Promise<unknown>)=>void}|null;if(c?.waitUntil)c.waitUntil(p);else void p;};
  return readPublic(plan,{request:fetch,bucket,cache:(globalThis as {caches?:{default?:Cache}}).caches?.default??null,waitUntil,now:Date.now,origin,key});
 }
+
+const FN_NAMES:Record<string,string>={public_catalog:"catalog",public_product_page:"product",public_catalog_detail:"detail",public_store_offers:"offers",public_daily_offers:"daily",public_market_facts:"facts"};
+/**
+ * A fetch for the server render: a public read of the database (POST <origin>/rest/v1/rpc/public_…) is answered from this
+ * Worker's copy, exactly as `/api/public/<name>` answers a visitor. Anything else goes to the network without the
+ * `cache`/`redirect` options the Workers runtime refuses.
+ */
+export function edgePublicRequest(env:unknown):typeof fetch{
+ const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
+ const media=env&&typeof env==="object"?(env as {MEDIA?:unknown}).MEDIA:null;
+ const bucket=media&&typeof (media as Bucket).get==="function"&&typeof (media as Bucket).put==="function"?media as Bucket:null;
+ const plain:typeof fetch=(input,init)=>{const {cache:_c,redirect:_r,...rest}=init??{};return fetch(input,rest);};
+ return async(input,init)=>{
+  const url=new URL(typeof input==="string"||input instanceof URL?String(input):input.url);
+  const fn=/^\/rest\/v1\/rpc\/(public_[a-z_]+)$/.exec(url.pathname)?.[1];
+  const name=fn?FN_NAMES[fn]:undefined;
+  if(!name||url.origin!==new URL(origin).origin||(init?.method??"GET")!=="POST")return plain(input,init);
+  let body:Record<string,unknown>={};
+  try{body=JSON.parse(String(init?.body??"{}"));}catch{return plain(input,init);}
+  const q=new URLSearchParams({store:String(body["p_store"]??"")});
+  if(typeof body["p_slug"]==="string")q.set("slug",body["p_slug"]);
+  if(typeof body["p_offset"]==="number")q.set("offset",String(body["p_offset"]));
+  const plan=planFor(name,q);
+  if(!plan)return plain(input,init);
+  return readPublic(plan,{request:plain,bucket,cache:(globalThis as {caches?:{default?:Cache}}).caches?.default??null,
+   waitUntil:(p)=>{void p.catch(()=>undefined);},now:Date.now,origin,key});
+ };
+}
