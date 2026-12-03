@@ -10,13 +10,13 @@ import {track} from "@/lib/analytics/analytics";
 import {ProductRail,ProductTile,listingImage,productHref} from "./ProductTile";
 
 /** A compact row with a one-tap add button: used for "complete the set" and cart add-ons. */
-export function AddOnRow({item,market,source}:{item:PublicListing;market:MarketCode;source:string}){
+export function AddOnRow({item,market,source,note}:{item:PublicListing;market:MarketCode;source:string;note?:string}){
  const copy=shopCopy(market),cart=useShopCart(market),image=listingImage(item);
  const inCart=cart.lines.some(l=>l.kind==="item"&&l.listing_id===item.listing_id);
  const add=()=>{addToCart(market,{kind:"item",listing_id:item.listing_id,slug:item.slug,title:item.title,image:item.image??null,quantity:1});track("add_to_cart",{market,slug:item.slug,quantity:1,value_minor:item.price_minor,source});};
  return <li className="ym-card flex items-center gap-3 p-2.5" data-add-on="">
   <a href={productHref(market,item.slug)} className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-surface" tabIndex={-1} aria-hidden="true">{image&&<img src={image.url} alt="" width={64} height={64} loading="lazy" decoding="async" className="h-full w-full object-cover"/>}</a>
-  <div className="min-w-0 flex-1"><a href={productHref(market,item.slug)} className="line-clamp-2 text-[13px] font-medium leading-5 hover:underline">{item.title}</a><p className="ym-price mt-0.5 text-sm">{formatPrice(item.price_minor,market)}</p></div>
+  <div className="min-w-0 flex-1"><a href={productHref(market,item.slug)} className="line-clamp-2 text-[13px] font-medium leading-5 hover:underline">{item.title}</a><p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1"><span className="ym-price text-sm">{formatPrice(item.price_minor,market)}</span>{note&&<span className="ym-chip ym-chip-gold" data-add-on-note="">{note}</span>}</p></div>
   <button type="button" onClick={add} disabled={inCart} aria-label={(inCart?copy.addedOne:copy.addOne)+": "+item.title} className={"inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-3.5 text-sm font-semibold transition-colors "+(inCart?"bg-primary-soft text-success":"bg-primary text-primary-foreground")}>{inCart?<Check className="h-4 w-4" aria-hidden="true"/>:<Plus className="h-4 w-4" aria-hidden="true"/>}{inCart?copy.addedOne:copy.addOne}</button>
  </li>;
 }

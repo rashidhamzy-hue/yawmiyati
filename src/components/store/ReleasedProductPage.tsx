@@ -27,7 +27,7 @@ export function galleryImages(page:Pick<PublicProductPage,"images"|"bundle">,tit
 }
 export function ProductPageView({page,detail,market}:{page:PublicProductPage;detail:PublicDetail;market:MarketCode}){
  const service=customerServiceCopy[market],copy=shopCopy(market);
- const [more,setMore]=useState(false);
+ const [more,setMore]=useState(false),[quantity,setQuantity]=useState(1);
  const long=page.description.length>420;
  const pieces=page.bundle.reduce((n,b)=>n+b.quantity,0);
  // An approved time-limited price that is still running replaces the normal price everywhere on the page.
@@ -55,8 +55,9 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
      {sale&&<OfferUntil market={market} endsAt={sale.ends_at}/>}
      {page.delivery_included&&<p className="flex items-center gap-2 text-sm font-semibold text-success" data-delivery-included=""><Truck className="h-4 w-4" aria-hidden="true"/>{copy.deliveryIncludedNote}</p>}
     </div>
-    <BuyBox market={market} target={{listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null,price_minor:price}} offers={page.quantity_offers}/>
-    {page.free_delivery&&!page.delivery_included&&<Suspense fallback={null}><ProductFreeDelivery market={market}/></Suspense>}
+    <BuyBox market={market} target={{listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity}/>
+    {/* Room is kept for the bar so the page does not jump when the cart has been read. */}
+    {page.free_delivery&&!page.delivery_included&&<div className="min-h-[3.75rem]"><Suspense fallback={null}><ProductFreeDelivery market={market} choice={{listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null,quantity}}/></Suspense></div>}
     <button type="button" className="btn-quiet w-full justify-center text-sm" onClick={()=>openAssistant(assistantCopy(market).productQuestion(page.title))} data-ask-assistant=""><MessageCircle className="h-4 w-4" aria-hidden="true"/>{assistantCopy(market).askAboutProduct}</button>
     {page.bullets.length>0&&<ul className="space-y-2.5 text-[15px] leading-7">
      {page.bullets.map((b,i)=><li key={i} className="flex items-start gap-3"><Check className="mt-1.5 h-4 w-4 shrink-0" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}

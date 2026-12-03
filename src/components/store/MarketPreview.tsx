@@ -28,6 +28,7 @@ import {OfferProductPanel,FixtureNotice} from "@/components/preview/OfferProduct
 import {ProductTile,GridSkeleton,gridClass,productTileImage} from "./ProductTile";
 import {HomeShelves} from "./HomeShelves";
 import {DailyOffersSection} from "./DailyOffers";
+import {HomeFreeDelivery} from "./FreeDeliveryBar";
 const ProductRecommendations=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ProductRecommendations})));
 import {byRank} from "@/lib/store/store-catalog";
 import {shopCopy} from "@/lib/store/shop-copy";
@@ -143,6 +144,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
       {([{Icon:HandCoins,label:customerServiceCopy[market].paymentHeading},{Icon:Truck,label:customerServiceCopy[market].shippingHeading},{Icon:ShieldCheck,label:customerServiceCopy[market].returnsHeading}]).map(({Icon,label})=><a key={label} href={path+"/info/shipping-returns"} className="flex min-h-12 flex-col items-center justify-center gap-1.5 px-1.5 text-[11px] font-semibold leading-4 text-foreground sm:flex-row sm:gap-2.5 sm:text-sm"><Icon className="h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden="true"/>{label}</a>)}
      </div>
      <p className="mt-2.5 text-center text-xs leading-6 text-muted-foreground">{customerServiceCopy[market].shipping}</p>
+     <HomeFreeDelivery market={market}/>
     </div>
      <div className="flex items-center justify-between gap-3"><h2 id="discover-title" className="font-display text-lg font-extrabold sm:text-xl">{experience.discoverTitle}</h2><span className="hidden text-xs text-muted-foreground sm:inline">{experience.discoveryNote}</span></div>
      <nav aria-label={pc.shopBySection} className="storefront-category-strip mt-3">{orderedCategories.map(c=><a key={c.slug} href={path+"/c/"+c.slug} className="group flex min-w-0 flex-col items-center gap-2 rounded-lg px-1 py-1 text-center"><div className="aspect-square w-full overflow-hidden rounded-2xl bg-muted"><img src={c.photo} srcSet={editorialSrcSet(c.photo)} sizes="(max-width: 640px) 110px, 180px" alt="" width={80} height={80} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"/></div><h3 className="text-xs font-bold leading-5 group-hover:text-primary sm:text-sm">{c.name}</h3></a>)}</nav>

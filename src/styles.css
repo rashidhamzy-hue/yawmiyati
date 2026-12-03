@@ -281,6 +281,8 @@ summary::-webkit-details-marker { display: none; }
 @media (max-width: 767px) {
   body.yawmiyati-product-page nav.store-mobile-nav, body.yawmiyati-order-bar nav.store-mobile-nav { display: none; }
   body.yawmiyati-product-page, body.yawmiyati-order-bar { --mobile-nav-height: 0px; }
+  /* Where a buy bar or an order bar owns the bottom edge, the consent question sits at the top (session 8: it covered the price and the buy buttons). */
+  body.yawmiyati-product-page [data-consent-banner], body.yawmiyati-order-bar [data-consent-banner] { bottom: auto; top: calc(env(safe-area-inset-top) + .5rem); }
 }
 /* The buy bar and the order bar: solid, above the home indicator, never see-through. */
 .ym-order-bar {

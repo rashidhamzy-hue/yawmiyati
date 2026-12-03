@@ -5,19 +5,21 @@ import {formatPrice} from "@/lib/store/public-catalog";
 import {timeLeft,type FreeDeliveryState} from "@/lib/store/free-delivery";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {track} from "@/lib/analytics/analytics";
+import {useStoreOffers} from "@/lib/store/store-offers";
 
 // Light pieces only (no cart code): safe to import from the product page and tiles.
 /** Progress toward the owner-approved free-delivery basket. Renders nothing unless a rule is approved and safe right now. */
-export function FreeDeliveryBar({market,state,where}:{market:MarketCode;state:FreeDeliveryState;where:"cart"|"product"}){
+/** `preview`: the state includes a choice she has not added yet (product page), so the words say "with this choice" and nothing is recorded as reached. */
+export function FreeDeliveryBar({market,state,where,preview=false}:{market:MarketCode;state:FreeDeliveryState;where:"cart"|"product";preview?:boolean}){
  const copy=shopCopy(market),reached=useRef(false);
  useEffect(()=>{
-  if(!state.offered&&!state.free)return;
+  if(preview||(!state.offered&&!state.free))return;
   if(state.free&&!reached.current){reached.current=true;track("free_delivery_reached",{market,where,why:state.why??"",eligible_minor:state.eligible.toString()});}
   if(!state.free)reached.current=false;
- },[state.free,state.offered,state.why,state.eligible,market,where]);
+ },[state.free,state.offered,state.why,state.eligible,market,where,preview]);
  if(!state.offered&&!state.free)return null;
- return <div className="rounded-xl bg-gold-soft px-3.5 py-3 text-gold-foreground" data-free-delivery={state.free?"reached":"progress"}>
-  <p className={"flex items-center gap-2 text-sm font-semibold "+(state.free?"text-success":"")}>{state.free?<Check className="h-4 w-4 flex-none" aria-hidden="true"/>:<Truck className="h-4 w-4 flex-none" aria-hidden="true"/>}{state.free?copy.freeDeliveryReached:copy.freeDeliveryLeft(formatPrice(state.left,market))}</p>
+ return <div className="rounded-xl bg-gold-soft px-3.5 py-3 text-gold-foreground" data-free-delivery={state.free?"reached":"progress"} data-left-minor={state.left.toString()}>
+  <p className={"flex items-center gap-2 text-sm font-semibold "+(state.free?"text-success":"")}>{state.free?<Check className="h-4 w-4 flex-none" aria-hidden="true"/>:<Truck className="h-4 w-4 flex-none" aria-hidden="true"/>}{state.free?(preview?copy.freeDeliveryWithChoice:copy.freeDeliveryReached):(preview?copy.freeDeliveryLeftWithChoice:copy.freeDeliveryLeft)(formatPrice(state.left,market))}</p>
   <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-card" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.progress} aria-label={copy.freeDeliveryReached}><div className={"h-full rounded-full transition-all duration-500 "+(state.free?"bg-success":"bg-gold")} style={{width:state.progress+"%"}}/></div>
   {state.partial&&!state.free&&<p className="mt-2 text-xs text-muted-foreground">{copy.freeDeliveryPartial}</p>}
  </div>;
@@ -30,4 +32,10 @@ export function OfferUntil({market,endsAt,compact=false}:{market:MarketCode;ends
  if(!left)return null;
  if(compact)return <span className="ym-chip ym-chip-gold shadow-sm" data-offer-until="">{copy.offerUntil(dateLabel(endsAt,market))}</span>;
  return <p className="text-sm font-semibold text-sale" data-offer-until="">{copy.offerUntil(dateLabel(endsAt,market))}{left.days<7&&<span className="ms-2 font-normal text-muted-foreground" suppressHydrationWarning>{copy.offerEndsIn(left.days,left.hours)}</span>}</p>;
+}
+
+/** Home: the approved free-delivery basket, said once under the service strip. The line's height is kept so nothing moves when it arrives. */
+export function HomeFreeDelivery({market}:{market:MarketCode}){
+ const copy=shopCopy(market),offers=useStoreOffers(market);
+ return <p className="min-h-6 text-center text-xs font-semibold leading-6" data-home-free-delivery="">{offers.free_delivery&&<a href={"/"+market+"/offers"} className="inline-flex items-center gap-1.5 text-primary underline-offset-4 hover:underline"><Truck className="h-3.5 w-3.5" aria-hidden="true"/>{copy.freeDeliveryFrom(formatPrice(offers.free_delivery.threshold_minor,market))}</a>}</p>;
 }
