@@ -105,6 +105,7 @@ export const QUANTITY_MIN_SAVING_BPS = 500;
 export const quantityAllowed = (l: Pick<OfferListing, "is_bundle" | "price_minor" | "category" | "tiers">, quantity: number, m: MarketFacts) =>
   !l.is_bundle && ((l.tiers ?? []).some((t) => t.quantity === quantity)
     || (l.price_minor <= usdToMinor(QUANTITY_MAX_SINGLE_USD, m) && QUANTITY_SECTIONS.includes(l.category ?? "")));
+export const QUANTITY_MAX_SAVING = 0.25;
 export function quantityProposals(listings: OfferListing[], m: MarketFacts, proven = false): QuantityProposal[] {
   const out: QuantityProposal[] = [];
   for (const l of listings) {
@@ -113,7 +114,13 @@ export function quantityProposals(listings: OfferListing[], m: MarketFacts, prov
     const tiers = l.tiers ?? [];
     const fresh = l.tiers ? quantityOffersDual(l.price_minor, l, { tiers }, m, proven) : [];
     const byQty = new Map<number, number>();
-    for (const q of l.quantity_offers ?? []) byQty.set(q.quantity, q.price_minor);
+    // The page's own deals were worked out at the price it was published with. After a re-price they no longer fit:
+    // 2 for 349 once one piece costs 169 saves nothing and was dropped (3 Dec: the deals vanished from 16 products),
+    // and after a rise they would give away far too much. Only deals that still save 5-25% at today's price are kept.
+    for (const q of l.quantity_offers ?? []) {
+      const saving = 1 - q.price_minor / (q.quantity * l.price_minor);
+      if (saving * 10000 >= QUANTITY_MIN_SAVING_BPS && saving <= QUANTITY_MAX_SAVING) byQty.set(q.quantity, q.price_minor);
+    }
     for (const q of fresh) if (proven || !byQty.has(q.quantity)) byQty.set(q.quantity, q.price_minor);
     // Our price sits close to Taager's minimum on most small products, so the usual 10% / 15% off falls under the
     // minimum for 2 / 3 pieces and the deal was dropped. Then: the nearest shopper-friendly price at or above the
