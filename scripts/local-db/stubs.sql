@@ -33,6 +33,8 @@ declare v bigint; begin
   insert into cron.job(jobname, schedule, command) values (p_name, p_schedule, p_command)
   on conflict (jobname) do update set schedule = excluded.schedule, command = excluded.command returning jobid into v; return v; end $$;
 create or replace function cron.unschedule(p_name text) returns boolean language sql as $$ delete from cron.job where jobname = p_name returning true $$;
+-- pg_net keeps each answer here for a few hours (the real table has the same columns).
+create table if not exists net._http_response (id bigint, status_code integer, content_type text, headers jsonb, content text, timed_out boolean, error_msg text, created timestamptz not null default now());
 create table if not exists net.sent (id bigserial primary key, url text, headers jsonb, body jsonb, at timestamptz default now());
 create or replace function net.http_post(url text, body jsonb default '{}', params jsonb default '{}', headers jsonb default '{}', timeout_milliseconds integer default 5000) returns bigint language sql as $$
   insert into net.sent(url, headers, body) values (url, headers, body) returning id $$;
