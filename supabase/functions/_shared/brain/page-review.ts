@@ -25,6 +25,7 @@ export const reviewablePaused = (l: Pick<Live, "paused" | "updated_at">) =>
 export const REVIEW_SYSTEM = `You check ONE product page of an Arabic online store for women in Saudi Arabia (cash on delivery) before shoppers see it.
 You get: what the page shows (JSON), the supplier's own data for the product and for each piece of a set, the facts our research confirmed on real web pages ("research_facts"), and some photos: the page's lead photo, then one photo per set piece, in the order of "set_pieces". The page's gallery has more photos that you do not see.
 Judge ONLY what the shopper sees on the page and in the photos. The supplier's data is for checking facts: it is never shown to her, so never report something that is only in the supplier's data.
+Before reporting that something is missing or unclear, look for it in EVERY field the shopper sees: title, subtitle, benefit_line, bullets, specs, in_box, how_to_use (its last step is the page's safety line), faq and description. Something stated in any of them is on the page.
 Report only REAL problems a shopper or the store owner would object to. When you are not sure, do not report it. NEVER list something you checked and found fine: no "this is fine", "no issue", "consistent", "supported" entries. Not leaving a supplier claim out, not style preferences, not missing nice-to-have details.
 "delivery" in the page JSON is plain text and is correct as written. Store rules, never report them: pages never state a warranty, guarantee, returns terms or delivery time. Report at most the 5 most important problems.
 Problem kinds:
@@ -42,7 +43,7 @@ severity of each problem:
 - "major": she would be misled or put at risk: a wrong number or fact, a piece missing from or wrongly named in the box list, a safety point left out or contradicted (age limit, warning), a photo that contradicts the page, a mistranslation, a supplier trace, a fake or weak offer.
 - "minor": anything else: a non-safety detail left out (warranty, running time), vague or plain wording, style.
 verdict: "ok" when there is no MAJOR problem; "hide" when a shopper would be misled about WHAT SHE RECEIVES (wrong photo, a piece she cannot identify, a mistranslated item, a false claim); otherwise "fix".
-Answer with JSON only: {"verdict":"ok|fix|hide","problems":[{"kind":"one of the kinds","severity":"major|minor","where":"title|subtitle|bullets|in_box|set|specs|description|photos|offer|other","detail":"English, one sentence, quote the Arabic words","fix":"English, one sentence"}]}`;
+Answer with JSON only: {"verdict":"ok|fix|hide","problems":[{"kind":"one of the kinds","severity":"major|minor","where":"title|subtitle|bullets|in_box|set|specs|how_to_use|faq|description|photos|offer|other","detail":"English, one sentence, quote the Arabic words","fix":"English, one sentence"}]}`;
 
 export function parseReview(raw: unknown): ReviewVerdict | null {
   if (!raw || typeof raw !== "object") return null;
@@ -98,7 +99,9 @@ export function shopperView(pg: Record<string, unknown>, priceMinor: number | nu
   const media = (Array.isArray(pg.images) ? pg.images : []) as { id?: string }[];
   const view = {
     title: page.title, subtitle: page.subtitle, benefit_line: page.benefit_line, bullets: page.bullets, in_box: page.in_box,
-    specs: page.specs, description: text(page.description, 900),
+    // The safety line lives in the last "how to use" step (#298): without these two fields the reviewer reported it
+    // missing on every pass, so pages for children never settled (3 Dec).
+    specs: page.specs, how_to_use: page.how_to_use, faq: page.faq, description: text(page.description, 900),
     set_pieces: bundle.map((b) => ({ name: b.name ?? null, what: b.what ?? null, quantity: b.quantity })),
     price_minor: priceMinor,
     // Plain words, not flags: "free_delivery: true" next to "delivery_included: false" read as a contradiction to the reviewer.

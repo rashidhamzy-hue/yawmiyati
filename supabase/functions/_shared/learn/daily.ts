@@ -182,11 +182,18 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
 
   // 7c3. What the review found goes back to the page writer: those pages are written again with the reviewer's
   //      findings and replace the live page only when the checker finds nothing (price and photos stay). At most 3 here
-  //      (more through the "revise" job) and 2 rewrites per page; the next review reads the new versions.
+  //      (the hourly "revise" job does the rest, inside the function's time limit) and 2 rewrites per page; a page still wrong after both comes off the store (brain pause).
+  //      The rewritten pages are reviewed again in the same run (3 Dec: they waited a whole day for their next review).
   if (d.anthropicKey) await attempt("page_revisions", async () => {
     const r = await reviseFromReviews({ db: d.db, market: d.market, woo: null, anthropicKey: d.anthropicKey!, fetchImpl: f }, { limit: 3 });
-    steps.page_revisions = `${r.revised.length} rewritten${r.still_flagged.length ? `, ${r.still_flagged.length} still flagged` : ""}${r.stopped ? ` (stopped: ${r.stopped})` : ""}`;
+    steps.page_revisions = `${r.revised.length} rewritten${r.still_flagged.length ? `, ${r.still_flagged.length} still flagged` : ""}${r.paused?.length ? `, ${r.paused.length} taken off the store after 2 rewrites (${r.paused.join(", ")})` : ""}${r.stopped ? ` (stopped: ${r.stopped})` : ""}`;
     if (r.revised.length) notes.push(`Pages rewritten after the shopper review: ${r.revised.join(", ")}.`);
+    if (r.paused?.length) notes.push(`Taken off the store (still wrong after 2 rewrites): ${r.paused.join(", ")}.`);
+    if (r.revised.length) {
+      const model = (settings as { content_model?: string }).content_model ?? "claude-sonnet-5-5";
+      const again = await reviewLivePages({ db: d.db, market: d.market, anthropicKey: d.anthropicKey!, model, fetchImpl: f, only: r.revised, staleOnly: true, act: true });
+      steps.page_revisions += `; re-reviewed: ${again.ok} fine, ${again.fix + again.hide} still to fix${again.unpaused?.length ? ` (back on the store: ${again.unpaused.join(", ")})` : ""}`;
+    }
   }, undefined);
 
   // 7d. The store check (the rules, over every product on the store): its summary goes into the brief's notes.

@@ -133,8 +133,15 @@ Deno.serve(async (req) => {
       if (!anthropicKey) return json({ error: "missing secret ANTHROPIC_API_KEY" }, 400);
       const b = body as { skus?: unknown; limit?: unknown };
       const only = Array.isArray(b.skus) ? (b.skus.filter((x) => typeof x === "string") as string[]).slice(0, 200) : undefined;
-      const limit = typeof b.limit === "number" && b.limit >= 1 && b.limit <= 40 ? Math.floor(b.limit) : 10;
-      return json(await reviseFromReviews({ db, market: store, woo: null, anthropicKey }, { only, limit }), 200);
+      const limit = typeof b.limit === "number" && b.limit >= 1 && b.limit <= 40 ? Math.floor(b.limit) : 3;
+      const r = await reviseFromReviews({ db, market: store, woo: null, anthropicKey }, { only, limit });
+      // The rewritten pages are reviewed again at once, so a fixed page comes back (or gets its next rewrite) the same hour.
+      if (r.revised.length && (body as { review?: unknown }).review !== false) {
+        const settings = (await db.select<{ content_model: string }>("brain_settings", `select=content_model&store_code=eq.${store}`))[0];
+        const again = await reviewLivePages({ db, market: store, anthropicKey, model: settings?.content_model ?? "claude-sonnet-5-5", only: r.revised, staleOnly: true, act: true });
+        return json({ ...r, review: { ok: again.ok, fix: again.fix, hide: again.hide, unpaused: again.unpaused ?? [], failed: again.failed, cost_microusd: again.cost_microusd } }, 200);
+      }
+      return json(r, 200);
     }
     if (body.action === "daily_offers") {
       // Scheduler secret only: tomorrow's daily offers worked out again from today's costs (proposals; dry run saves nothing).
