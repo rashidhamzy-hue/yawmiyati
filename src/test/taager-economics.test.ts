@@ -261,3 +261,12 @@ describe("quantity deals after a re-price",()=>{
   for(const p of up)expect(p.price_minor).toBeGreaterThan(17900);
  });
 });
+describe("a page deal that does not pay",()=>{
+ it("is replaced by one that does instead of leaving the product without a deal",()=>{
+  const tiers=[{quantity:2,price_minor:19500,cost_minor:16500},{quantity:3,price_minor:25000,cost_minor:22000}];
+  const l=L("c",15900,12000,1,{category:"kitchen",floor_minor:15000,tiers,quantity_offers:[{quantity:2,price_minor:27900},{quantity:3,price_minor:39900}]});
+  const q=quantityProposals([l],sa);
+  expect(q.map(p=>p.quantity)).toContain(2);
+  for(const p of q){expect(p.profit_full_minor).toBeGreaterThanOrEqual(p.single_profit_minor);expect(p.price_minor).toBeLessThan(p.quantity*15900);}
+ });
+});
