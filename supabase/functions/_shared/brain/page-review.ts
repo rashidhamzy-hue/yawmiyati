@@ -16,11 +16,12 @@ export type ReviewResult = { reviewed: number; ok: number; fix: number; hide: nu
   errors?: { sku: string; reason: string }[]; not_visible?: string[]; unpaused?: string[];
   findings: { sku: string; verdict: string; problems: ReviewProblem[] }[] };
 
-type Live = { listing_id: string; sku: string; slug: string; updated_at: string; paused: { by?: string; at?: string } | null; price_minor: number; run_id?: string | null;
+type Live = { listing_id: string; sku: string; slug: string; updated_at: string; paused: { by?: string; at?: string; kind?: string } | null; price_minor: number; run_id?: string | null;
   taager_product_id?: string | number | null; page?: Record<string, unknown> | null; media?: unknown; extras?: { bundle?: unknown[]; quantity_offers?: unknown[] } | null };
 /** A page the brain paused is reviewed again only after it was rewritten (changed after the pause); the owner's pauses never. */
 export const reviewablePaused = (l: Pick<Live, "paused" | "updated_at">) =>
-  !!l.paused && l.paused.by === "brain" && typeof l.paused.at === "string" && Date.parse(l.updated_at) > Date.parse(l.paused.at);
+  // Only a PAGE pause: a product hidden for refusals or for supplier data does not come back through a page review.
+  !!l.paused && l.paused.by === "brain" && (l.paused.kind ?? "page") === "page" && typeof l.paused.at === "string" && Date.parse(l.updated_at) > Date.parse(l.paused.at);
 
 export const REVIEW_SYSTEM = `You check ONE product page of an Arabic online store for women in Saudi Arabia (cash on delivery) before shoppers see it.
 You get: what the page shows (JSON), the supplier's own data for the product and for each piece of a set, the facts our research confirmed on real web pages ("research_facts"), and some photos: the page's lead photo, then one photo per set piece, in the order of "set_pieces". The page's gallery has more photos that you do not see.
@@ -121,7 +122,7 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
   const fail = (sku: string, reason: string) => { out.failed++; out.errors!.push({ sku, reason: reason.slice(0, 240) }); };
   const published = new Map((await d.db.select<{ id: string; slug: string }>("country_listings", `select=id,slug&store_code=eq.${d.market}&status=eq.published&limit=5000`)).map((x) => [x.id, x.slug]));
   let rows = (await d.db.select<Omit<Live, "slug">>("brain_listings", `select=listing_id,sku,updated_at,paused,price_minor,run_id,taager_product_id,page,media,extras&store_code=eq.${d.market}&limit=5000`))
-    .filter((l) => published.has(l.listing_id) && (!d.only || d.only.includes(l.sku)) && (!l.paused || reviewablePaused(l) || (!!d.only && l.paused.by === "brain"))).map((l) => ({ ...l, slug: published.get(l.listing_id)! }));
+    .filter((l) => published.has(l.listing_id) && (!d.only || d.only.includes(l.sku)) && (!l.paused || reviewablePaused(l) || (!!d.only && l.paused.by === "brain" && (l.paused.kind ?? "page") === "page"))).map((l) => ({ ...l, slug: published.get(l.listing_id)! }));
   if (d.staleOnly) {
     const last = new Map((await d.db.select<{ listing_id: string; reviewed_at: string }>("listing_reviews", `select=listing_id,reviewed_at&store_code=eq.${d.market}&order=reviewed_at.desc&limit=5000`))
       .map((x) => [x.listing_id, x.reviewed_at] as const).reverse());

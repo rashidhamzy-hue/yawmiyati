@@ -57,7 +57,7 @@ export type DailyBrief = { day: string | null; brief: any | null; created_at: st
   price_changes_waiting: number; offers_waiting: number; paused: { listing_id: string; title: string; reason: string; by: string; at: string }[]; autopilot_enabled: boolean; daily_loop_enabled: boolean };
 export const PUBLISH_REASONS: Record<string, string> = {
   paused: "paused (by the brain for refusals, or by you); resume it in the morning brief",
-  margin_below_floor: "earns under the $2 floor per delivered order at Taager's current cost (paused automatically)",
+  margin_below_floor: "earns under the floor per delivered order (Saudi $5, elsewhere $2) at Taager's current cost (paused automatically)",
   not_in_taager_catalogue: "not in the latest Taager sync", missing_from_catalogue: "gone from the Taager sync",
   no_price: "the brain could not price it", no_page_content: "no Arabic page written", page_content_needs_fix: "the Arabic page has wording to fix",
   no_supplier_cost: "Taager shows no cost", below_supplier_cost: "our price is at or under Taager's cost (would be a loss)",
@@ -79,12 +79,29 @@ export const STORE_CHECK_RULES: Record<string, string> = {
   supplier_code_on_page: "the page shows the supplier's product code",
   under_taager_minimum: "priced under Taager's minimum selling price",
   margin_above_band: "profit above the margin band: the price may be too high to sell",
-  margin_below_band: "profit under the margin band or the $2 floor",
+  margin_below_band: "profit under the margin band or the floor (Saudi $5, elsewhere $2)",
   no_quantity_deal: "she would buy several (beauty, fashion, home, organizing, up to $60) and Taager sells 2+ cheaper, but no quantity deal is on",
   no_category: "not in any store section",
+  // The daily price audit (functions/_shared/brain/price-audit.ts).
+  price_margin_below_band: "price audit: margin under 15%", price_margin_above_band: "price audit: margin above 50% with no approved reason",
+  price_profit_under_floor: "price audit: earns under the floor per delivered order (Saudi: $5)",
+  price_dearer_than_cheapest: "price audit: dearer at the door than the cheapest exact seller, and a lower allowed price exists",
+  price_rule_wants_another_price: "price audit: the pricing rule now gives a different price (a re-price is due)",
+  price_under_taager_minimum: "price audit: under Taager's minimum", price_above_taager_maximum: "price audit: above Taager's maximum",
+  price_delivery_flag_mismatch: "price audit: priced with delivery inside, but the shopper is charged delivery (or the reverse)",
+  price_deal_not_cheaper: "price audit: a multi-piece deal that does not beat singles and smaller deals",
+  price_deal_under_taager_price: "price audit: a multi-piece deal under Taager's price for that many pieces",
+  price_deal_earns_less_than_single: "price audit: a multi-piece deal that earns less than one single sale",
+  price_offer_problem: "price audit: a live offer the database itself now refuses",
+  price_was_price_not_real: "price audit: a crossed-out price the product was not really sold at",
+  price_stale_evidence: "price audit: the cheapest seller's price is too old to trust", price_no_supplier_cost: "price audit: Taager states no cost",
+  // Supplier data that cannot be right (supplier_data_issues).
+  supplier_minimum_under_cost: "Taager's minimum price is under its own cost", supplier_no_room_at_minimum: "Taager's minimum leaves no room above cost (a placeholder figure)",
+  supplier_tier_dearer_than_singles: "Taager's price for several pieces costs more per piece than singles (deals count the dearer figure)",
+  supplier_cost_far_from_similar: "Taager's cost is far above similar products (supplier data likely wrong)",
   hidden_out_of_stock: "hidden: out of stock at Taager", hidden_missing_from_catalogue: "hidden: Taager no longer lists it (retire it)",
   hidden_stale_sync: "hidden: the Taager sync is too old", hidden_paused: "hidden: paused", hidden_price_mismatch: "hidden: price changed outside the brain",
-  hidden_no_supplier_cost: "hidden: Taager shows no cost", hidden_below_supplier_cost: "hidden: price at or under Taager's cost", hidden_margin_below_floor: "hidden: earns under the $2 floor",
+  hidden_no_supplier_cost: "hidden: Taager shows no cost", hidden_below_supplier_cost: "hidden: price at or under Taager's cost", hidden_margin_below_floor: "hidden: earns under the floor (Saudi $5, elsewhere $2)",
 };
 export const SECTION_NAMES: Record<string, string> = { kids: "Mother & kids", home: "Home", kitchen: "Kitchen & coffee", beauty: "Beauty", fashion: "Fashion & accessories", wellness: "Comfort & relaxation", organize: "Smart organising" };
 

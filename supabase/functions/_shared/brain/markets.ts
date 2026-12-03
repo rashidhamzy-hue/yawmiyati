@@ -20,6 +20,8 @@ export type MarketFacts = {
   defaultDeliveryRateBps: number;
   /** Approximate units of local currency per 1 USD, for thresholds and cost reporting only (assumption). */
   perUsd: number;
+  /** Least profit per delivered order in US dollars when the market sets its own (Saudi: 5, owner, 3 Dec 2026); absent = the general floor. */
+  marginFloorUsd?: number;
   /** Since 29 Nov 2026 every store is written in the same standard Arabic (docs/ARABIC-STYLE.md); kept as a field because store-facts JSON and prompts carry it. */
   dialect: string;
   retailerHints: string[];
@@ -28,7 +30,7 @@ export type MarketFacts = {
 const STANDARD_ARABIC = "clear simple Modern Standard Arabic, feminine address, no dialect";
 export const MARKETS: Record<Market, MarketFacts> = {
   sa: { code: "sa", country: "SA", countryName: "Saudi Arabia", currency: "SAR", minorDigits: 2, shippingMinor: 2800,
-    vatOnAddedProfitBps: 1500, refusalChargeMinor: 0, defaultDeliveryRateBps: 7500, perUsd: 3.75, dialect: STANDARD_ARABIC,
+    vatOnAddedProfitBps: 1500, refusalChargeMinor: 0, defaultDeliveryRateBps: 7500, perUsd: 3.75, marginFloorUsd: 5, dialect: STANDARD_ARABIC,
     retailerHints: ["amazon.sa", "noon.com/saudi-en", "jarir.com", "extra.com", "centrepointstores.com/sa", "namshi.com", "homecentre.com/sa", "ikea.com/sa", "alsaifgallery.com", "nahdionline.com"] },
   ae: { code: "ae", country: "AE", countryName: "United Arab Emirates", currency: "AED", minorDigits: 2, shippingMinor: 1900,
     vatOnAddedProfitBps: 0, refusalChargeMinor: 0, defaultDeliveryRateBps: 7500, perUsd: 3.6725, dialect: STANDARD_ARABIC,
