@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {parseReview,reviewLivePages,shopperView,supplierText} from "../../supabase/functions/_shared/brain/page-review";
+import {parseReview,REVIEW_SYSTEM,reviewLivePages,shopperView,supplierText} from "../../supabase/functions/_shared/brain/page-review";
 import type {Db} from "../../supabase/functions/_shared/brain/db";
 
 // The shopper's review of live pages (2 Dec 2026): the boxing set's second piece was a "volleyball".
@@ -40,9 +40,9 @@ describe("shopper review of live pages",()=>{
   const db={
    select:async(table:string,q:string)=>{
     if(table==="country_listings")return [{id:"L1",slug:"boxing"}];
-    if(table==="brain_listings")return [{listing_id:"L1",sku:"BOX",updated_at:(opts as {updatedAt?:string}).updatedAt??"2026-12-02T08:00:00Z",paused:(opts as {paused?:unknown}).paused??null,price_minor:29900,
+    if(table==="brain_listings")return [{listing_id:"L1",sku:"BOX",updated_at:(opts as {updatedAt?:string}).updatedAt??"2026-12-02T08:00:00Z",...((opts as {pageChangedAt?:string}).pageChangedAt?{page_changed_at:(opts as {pageChangedAt?:string}).pageChangedAt}:{}),paused:(opts as {paused?:unknown}).paused??null,price_minor:29900,
       page:(page as {page:unknown}).page,media:(page as {images:unknown}).images,extras:{bundle:(page as {bundle:unknown}).bundle}},{listing_id:"L2",sku:"OFF",updated_at:"2026-12-02T08:00:00Z",paused:null,price_minor:100}];
-    if(table==="listing_reviews")return opts.reviewedAt?[{listing_id:"L1",reviewed_at:opts.reviewedAt}]:[];
+    if(table==="listing_reviews")return opts.reviewedAt?[{listing_id:"L1",reviewed_at:opts.reviewedAt,verdict:(opts as {lastVerdict?:string}).lastVerdict??"ok",problems:(opts as {lastProblems?:unknown[]}).lastProblems??[]}]:[];
     if(table==="public_snapshot"&&(opts as {snapshotAt?:string}).snapshotAt)return [{built_at:(opts as {snapshotAt?:string}).snapshotAt}];
     if(table==="public_snapshot_pages"&&(opts as {snapshotAt?:string}).snapshotAt)return [{page}];
     if(table==="taager_catalog")return q.includes("sku=in.")?[{sku:"P2",name:"Magic Flying Ball Toy",listing:{},detail:{description:"تطير وتعود ليدك مثل البوميرانج"}}]
@@ -76,6 +76,27 @@ describe("shopper review of live pages",()=>{
   const fresh=world(hide,{reviewedAt:"2026-12-02T09:00:00Z"});
   const r=await reviewLivePages({db:fresh.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:fresh.fetchImpl,staleOnly:true,act:true});
   expect(r.reviewed).toBe(0);expect(fresh.sent).toHaveLength(0);
+ });
+ it("a new price or a pause is not a new page: reviewed again only when the page itself changed (session 8)",async()=>{
+  const run=(o:Record<string,unknown>)=>{const w=world(hide,o as never);return reviewLivePages({db:w.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:w.fetchImpl,staleOnly:true}).then(r=>({r,w}));};
+  // Reviewed at 09:00, re-priced at 12:00 (updated_at moved), page unchanged since 08:00: nothing to review, nothing paid.
+  const priced=await run({reviewedAt:"2026-12-02T09:00:00Z",updatedAt:"2026-12-02T12:00:00Z",pageChangedAt:"2026-12-02T08:00:00Z"});
+  expect(priced.r.reviewed).toBe(0);expect(priced.w.sent).toHaveLength(0);
+  // The page was rewritten at 10:00: reviewed again.
+  const rewritten=await run({reviewedAt:"2026-12-02T09:00:00Z",updatedAt:"2026-12-02T12:00:00Z",pageChangedAt:"2026-12-02T10:00:00Z"});
+  expect(rewritten.r.reviewed).toBe(1);
+ });
+ it("a rewritten page gets a verification of the earlier major findings, not a fresh open review (session 8)",async()=>{
+  const earlier=[{kind:"mistranslation",severity:"major",where:"set",detail:"«كرة طائرة» means a volleyball",fix:"say what it is"},{kind:"confusing_text",severity:"minor",where:"faq",detail:"vague answer",fix:""}];
+  const w=world({verdict:"ok",problems:[]},{reviewedAt:"2026-12-02T09:00:00Z",pageChangedAt:"2026-12-02T10:00:00Z",lastVerdict:"fix",lastProblems:earlier} as never);
+  await reviewLivePages({db:w.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:w.fetchImpl,staleOnly:true});
+  const user=JSON.parse(w.sent[0].messages[0].content.find((c:{type:string})=>c.type==="text").text);
+  expect(user.previous_problems).toEqual([{kind:"mistranslation",where:"set",detail:"«كرة طائرة» means a volleyball"}]);
+  expect(REVIEW_SYSTEM).toContain("previous_problems");
+  // First review, or a page whose last review passed: no previous problems are sent.
+  const first=world({verdict:"ok",problems:[]});
+  await reviewLivePages({db:first.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:first.fetchImpl});
+  expect(JSON.parse(first.sent[0].messages[0].content.find((c:{type:string})=>c.type==="text").text).previous_problems).toBeUndefined();
  });
  it("reads the prepared snapshot (what shoppers see) when it is newer than the product's last change",async()=>{
   const w=world(hide,{snapshotAt:"2026-12-02T08:30:00Z"} as never);
@@ -141,5 +162,16 @@ describe("a set's box list keeps every piece",()=>{
  it("keeps 15 items (the 15-piece coffee set could never pass with 10)",()=>{
   const items=Array.from({length:15},(_,i)=>`قطعة ${i+1}`);
   expect(parseContent({title:"طقم قهوة 15 قطعة",in_box:items}).in_box).toHaveLength(15);
+ });
+});
+describe("session 8: a failed read of the market figures is said, never silent",()=>{
+ it("the fallback carries a note; price actions refuse to run on figures they could not read",async()=>{
+  const {loadMarket,loadMarketStrict,MARKET_FACTS_UNREADABLE}=await import("../../supabase/functions/_shared/brain/taager-facts");
+  const broken={select:async()=>{throw Error("db_GET_taager_market_facts_503");}} as never;
+  const r=await loadMarket(broken,"sa");
+  expect(r.m.shippingMinor).toBe(2800);expect(r.m.factsNotes[0]).toContain(MARKET_FACTS_UNREADABLE);expect(r.m.factsNotes[0]).toContain("503");
+  await expect(loadMarketStrict(broken,"sa")).rejects.toThrow(/market_facts_unreadable/);
+  const fine={select:async(t:string)=>t==="store_commerce_facts"?[{delivery_fee_minor:2800,vat_added_profit_bps:1500,refusal_charge_minor:0}]:[]} as never;
+  expect((await loadMarketStrict(fine,"sa")).m.factsNotes.some(n=>n.startsWith(MARKET_FACTS_UNREADABLE))).toBe(false);
  });
 });

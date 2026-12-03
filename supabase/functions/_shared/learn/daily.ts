@@ -17,7 +17,7 @@ import { proposeOffers, type OfferListing } from "../brain/offers.ts";
 import { EMPTY_COUNTS, productVerdict, type ProductCounts } from "./scorecard.ts";
 import { buildBrief, type Brief, type BriefInput, type BriefProduct, type DailyOffersBrief } from "./brief.ts";
 import { seasonalPlans } from "./seasonal.ts";
-import { loadMarket, rulesBrief } from "../brain/taager-facts.ts";
+import { loadMarket, MARKET_FACTS_UNREADABLE, rulesBrief } from "../brain/taager-facts.ts";
 import { refreshStaleResearch } from "./research-refresh.ts";
 import { refreshResellerPrices } from "./reseller-prices.ts";
 import { auditPrices, type AuditInput, type AuditResult } from "../brain/price-audit.ts";
@@ -44,6 +44,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   const today = new Date(now).toISOString().slice(0, 10), yesterday = new Date(now - 86_400_000).toISOString().slice(0, 10);
   const steps: Record<string, string> = {}, notes: string[] = [];
   notes.push(...m.factsNotes);
+  if (m.factsNotes.some((n) => n.startsWith(MARKET_FACTS_UNREADABLE))) steps.market_figures = "failed: " + m.factsNotes.find((n) => n.startsWith(MARKET_FACTS_UNREADABLE))!.slice(0, 200);
   const attempt = async <T>(name: string, fn: () => Promise<T>, fallback: T): Promise<T> => {
     try { const v = await fn(); steps[name] ??= "ok"; return v; } catch (e) { steps[name] = "failed: " + String(e).slice(0, 160); notes.push(`${name} failed (${String(e).slice(0, 120)}); the rest of the brief is unaffected.`); return fallback; }
   };

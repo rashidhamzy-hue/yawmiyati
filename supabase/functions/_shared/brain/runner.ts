@@ -553,7 +553,7 @@ async function screenAudience(d: Deps, run: Run, settings: Settings, rows: Analy
   if (!todo.length || !d.anthropicKey) return rows;
   // Budgets stay hard: no room, no screen (the word list has already run).
   if ((await budgetRoom(d, run, settings)).room < estimateMax(settings.research_model, 4000, 1500, 0) * Math.ceil(todo.length / 100)) return rows;
-  const dropped = new Set<string>();
+  const dropped = new Set<string>(), failed: string[] = [];
   for (let i = 0; i < todo.length; i += 100) {
     const chunk = todo.slice(i, i + 100);
     let drop: Map<number, string>;
@@ -561,7 +561,12 @@ async function screenAudience(d: Deps, run: Run, settings: Settings, rows: Analy
       const res = await callClaude({ apiKey: d.anthropicKey, model: settings.research_model, maxTokens: 4000, fetchImpl: d.fetchImpl, ...audiencePrompt(chunk.map((a) => a.title)) });
       await recordCost(d.db, run, "other", null, res.metered);
       drop = parseAudience(extractJson(res.text), chunk.length);
-    } catch { continue; } // the word list already ran; a failed screen never blocks the build
+    } catch (e) {
+      // The word list already ran, so a failed screen never blocks the build; but it is counted and shown with the
+      // build (session 8: it failed without a trace, and research was then paid for products the screen would have dropped).
+      failed.push(`${chunk.length} products: ${String(e instanceof Error ? e.message : e).slice(0, 120)}`);
+      continue;
+    }
     await pool(chunk.map((a, j) => [a, j] as const), 6, async ([a, j]) => {
       const why = drop.get(j);
       if (why) { dropped.add(key(a)); await patchRow(d, run, a, { stage: "excluded", reasons: [...(a.reasons ?? []), "not_for_audience:ai:" + why], economics: { ...(a.economics ?? {}), audience: "drop" } }); }
@@ -569,6 +574,7 @@ async function screenAudience(d: Deps, run: Run, settings: Settings, rows: Analy
     });
   }
   if (dropped.size) run.summary.audience_dropped = Number(run.summary.audience_dropped ?? 0) + dropped.size;
+  if (failed.length) run.summary.audience_screen_failed = [...((run.summary.audience_screen_failed as string[] | undefined) ?? []), ...failed].slice(-10);
   return rows.filter((a) => !dropped.has(key(a)));
 }
 type PrePictures = { order: string[]; dropped: string[]; needs_owner_look: boolean; main_ok: boolean; verdicts: unknown[] };
@@ -1077,8 +1083,9 @@ export type ReviseResult = { revised: string[]; still_flagged: string[]; skipped
 type ReviewRow = { listing_id: string; reviewed_at: string; verdict: string; problems: { kind?: string; detail?: string; fix?: string; severity?: string }[] };
 /** When the page itself last changed: pausing a page stamps it as changed without changing what it says, so the review
  *  that caused the pause still describes the page (2 Dec: paused pages were never rewritten). */
-export const pageChangedAt = (l: { updated_at: string; paused?: { at?: string } | null }) =>
-  l.paused?.at && Date.parse(l.paused.at) === Date.parse(l.updated_at) ? -Infinity : Date.parse(l.updated_at);
+export const pageChangedAt = (l: { updated_at: string; page_changed_at?: string | null; paused?: { at?: string } | null }) =>
+  // The database's own page-change time when the row has it (session 8); the old reading of updated_at otherwise.
+  l.page_changed_at ? Date.parse(l.page_changed_at) : l.paused?.at && Date.parse(l.paused.at) === Date.parse(l.updated_at) ? -Infinity : Date.parse(l.updated_at);
 /** Most rewrites a page gets from reviews; after that it waits for the owner (a hidden one stays paused). */
 /** What the second try must correct, in words: the language notes AND the invented numbers or claims the checker
  * removed (3 Dec: a retry was told "unsupported_claim" without the claim, so it could never fix it and two live pages
@@ -1101,8 +1108,8 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
   const m = (await loadMarket(d.db, d.market)).m;
   const settings = (await d.db.select<Settings>("brain_settings", `select=*&store_code=eq.${d.market}`))[0];
   const reviews = new Map((await d.db.rpc<ReviewRow[]>("listing_review_latest_core", { p_store: d.market }) ?? []).map((r) => [r.listing_id, r]));
-  const listings = (await d.db.select<{ listing_id: string; sku: string; run_id: string; taager_product_id: number; taager_variant_id: number; updated_at: string; paused: { at?: string } | null }>("brain_listings",
-    `select=listing_id,sku,run_id,taager_product_id,taager_variant_id,updated_at,paused&store_code=eq.${d.market}&limit=5000`))
+  const listings = (await d.db.select<{ listing_id: string; sku: string; run_id: string; taager_product_id: number; taager_variant_id: number; updated_at: string; page_changed_at?: string | null; paused: { at?: string } | null }>("brain_listings",
+    `select=listing_id,sku,run_id,taager_product_id,taager_variant_id,updated_at,page_changed_at,paused&store_code=eq.${d.market}&limit=5000`))
     .filter((l) => { const r = reviews.get(l.listing_id); return r && r.verdict !== "ok" && Date.parse(r.reviewed_at) >= pageChangedAt(l) && (!opts.only || opts.only.includes(l.sku)); })
     .slice(0, opts.limit ?? 15);
   const runs = new Map<string, Run>();
