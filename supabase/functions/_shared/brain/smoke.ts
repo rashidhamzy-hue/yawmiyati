@@ -4,7 +4,7 @@
 // red line in /admin before the owner pays for a build that fails. Costs a few cents at most; logged as step "smoke".
 // Since session 7 it also times what a shopper's browser asks for (the catalogue of every visible store) and reads the
 // storefront's own health record, so a slow or failing store is a red line in /admin before a shopper meets it. Free.
-import { callClaude, extractJson, type Metered } from "./anthropic.ts";
+import { callClaude, extractJson, jsonAnswer, type Metered } from "./anthropic.ts";
 import { parsePictureVerdicts, picturePrompt } from "./bundles.ts";
 import { contentPrompt, contentSourceText, parseContent, parseResearch, researchPrompt } from "./prompts.ts";
 import type { MarketFacts } from "./markets.ts";
@@ -71,10 +71,15 @@ export async function runSmoke(d: SmokeDeps, pictureIds: string[]): Promise<{ ok
     }, log),
     timed("page", async () => {
       const ctx = { category: "home" as never, piecesVerified: 6, priceText: "49.00 " + d.m.currency, deliveryText: "paid on delivery", returnsText: "the store's own returns line", research: "", facts: [], buyerQuestions: [] };
-      const res = await callClaude({ apiKey: d.anthropicKey, model: d.contentModel, maxTokens: 8000, fetchImpl: d.fetchImpl, ...contentPrompt(offer, d.m, ctx) });
-      const page = paid(res.metered, () => parseContent(extractJson(res.text), { market: d.m.code, sourceText: contentSourceText(offer, ctx) }));
+      // The page writer as every build uses it: an answer with no readable JSON gets one more try (jsonAnswer). Both tries are logged.
+      const spent: Metered[] = [];
+      const { page, res } = await jsonAnswer(async () => {
+        const r = await callClaude({ apiKey: d.anthropicKey, model: d.contentModel, maxTokens: 8000, fetchImpl: d.fetchImpl, ...contentPrompt(offer, d.m, ctx) });
+        spent.push(r.metered); if (spent.length > 1) await log(spent[0]).catch(() => {});
+        return r;
+      }, (raw, r) => ({ page: paid(r.metered, () => parseContent(raw, { market: d.m.code, sourceText: contentSourceText(offer, ctx) })), res: r }));
       if (page.issues.includes("missing_title") || page.issues.includes("missing_description")) throw Object.assign(Error("page answer has no title or description: " + page.issues.join(", ")), { metered: res.metered });
-      return { detail: `page parsed (${res.metered.output_tokens} tokens out${page.issues.length ? "; checker notes: " + page.issues.slice(0, 4).join(", ") : ""})`, metered: res.metered };
+      return { detail: `page parsed (${res.metered.output_tokens} tokens out${spent.length > 1 ? "; second try after an answer with no JSON" : ""}${page.issues.length ? "; checker notes: " + page.issues.slice(0, 4).join(", ") : ""})`, metered: res.metered };
     }, log),
     timed("pictures", async () => {
       if (pictureIds.length < 2) return { detail: "skipped: no product pictures imported yet" };

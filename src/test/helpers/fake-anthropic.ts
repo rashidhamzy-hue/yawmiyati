@@ -16,6 +16,8 @@ export function fakeAnthropic(opts: {
   pollsBeforeEnd?: number;
   research?: (n: number, body: Record<string, unknown>) => Reply | null;
   page?: (n: number, body: Record<string, unknown>) => Reply | null;
+  /** The picture sorter's answer (default: an empty object, i.e. no verdicts). */
+  pictures?: (n: number, body: Record<string, unknown>) => Reply | null;
   /** custom_ids whose batch result is "errored" / "expired", or missing from the results file. */
   errored?: string[]; expired?: string[]; missing?: string[];
 } = {}) {
@@ -39,7 +41,7 @@ export function fakeAnthropic(opts: {
       const n = ++calls.page;
       return opts.page?.(n, body) ?? { content: [{ type: "text", text: JSON.stringify(PAGE) }], usage: { input_tokens: 3000, output_tokens: 1500 }, stop_reason: "end_turn" };
     }
-    if (sys.includes("sort product pictures")) { calls.pictures++; return { content: [{ type: "text", text: "{}" }], usage: { input_tokens: 1500, output_tokens: 200 }, stop_reason: "end_turn" }; }
+    if (sys.includes("sort product pictures")) { const n = ++calls.pictures; return opts.pictures?.(n, body) ?? { content: [{ type: "text", text: "{}" }], usage: { input_tokens: 1500, output_tokens: 200 }, stop_reason: "end_turn" }; }
     return { content: [{ type: "text", text: "OK" }], usage: { input_tokens: 10, output_tokens: 2 }, stop_reason: "end_turn" };
   }
 

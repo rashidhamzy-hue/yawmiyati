@@ -3,7 +3,7 @@
 // (NOT NULL, unknown columns, statement timeouts) and an Anthropic fake that rejects what the real API rejected.
 import {describe,expect,it} from "vitest";
 import {step,waitingForBatches,budgetRoom,RESEARCH_MAX_AGE_DAYS} from "../../supabase/functions/_shared/brain/runner.ts";
-import {costOf,estimateMax,messageParams,batchId,parseBatchId} from "../../supabase/functions/_shared/brain/anthropic.ts";
+import {costOf,estimateMax,messageParams,batchId,parseBatchId,extractJson,repairJson,jsonAnswer} from "../../supabase/functions/_shared/brain/anthropic.ts";
 import {fakePostgrest} from "./helpers/fake-postgrest";
 import {fakeAnthropic} from "./helpers/fake-anthropic";
 import {taagerRow} from "./helpers/taager-fixture";
@@ -45,6 +45,31 @@ describe("batched builds",()=>{
   expect(w.ai.seen.filter(b=>Array.isArray(b.system)).every(b=>(b.system as {cache_control?:{ttl?:string}}[])[0].cache_control?.ttl==="1h")).toBe(true);
  });
 
+ it("looks at the photos BEFORE paying for research or a page: a product with no photo fit to lead leaves the shortlist, and nobody looks twice",async()=>{
+  // Pictures as Taager really names them (the default fixture's names are not picture ids, so its builds skip this step).
+  const pic=(i:number,k:string)=>`https://media.taager.com/${String(i).padStart(8,"0")}-0000-4000-8000-00000000000${k}.jpg`;
+  const ids=(body:Record<string,unknown>)=>{const m=/in this order: ([^\n]+)\./.exec(JSON.stringify(body).replace(/\\n/g,"\n"));return m?m[1]!.split(", "):[];};
+  const w=world({ai:{pictures:(_n,body)=>{const list=ids(body);const weak=/^0000000[27]-/.test(list[0]??"");
+   return {content:[{type:"text",text:JSON.stringify({pictures:list.map((id,j)=>({id,kind:"clean",main:!weak,best:j===0,alt:"صورة المنتج كاملة"}))})}],usage:{input_tokens:3000,output_tokens:300},stop_reason:"end_turn"};}}});
+  for(const r of w.t.taager_catalog){const i=Number(r.product_id)-1000;(r.detail as {variant:{images:string[]}}).variant.images=[pic(i,"a"),pic(i,"b")];}
+  const run=await w.advance();
+  expect(run.status).toBe("awaiting_review");
+  const rows=w.t.brain_product_analysis as {product_id:number;stage:string;reasons:string[];research:unknown;content:{pictures?:{main_ok?:boolean}}|null;economics:{pictures?:{main_ok:boolean}}}[];
+  const weak=rows.filter(r=>r.reasons.includes("no_lead_photo"));
+  expect(weak.map(r=>r.product_id).sort()).toEqual([1002,1007].filter(id=>rows.some(r=>r.product_id===id&&r.economics?.pictures)));
+  expect(weak.length).toBeGreaterThan(0);
+  // Nothing was paid for them: no research, no page.
+  for(const r of weak){expect(r.stage).toBe("excluded");expect(r.research??null).toBeNull();expect(r.content??null).toBeNull();expect(r.economics.pictures!.main_ok).toBe(false);}
+  // Every page that was written carries the verdict taken before research, and the page batch asked for no second look.
+  const written=rows.filter(r=>r.content&&!("error" in (r.content as object)));
+  expect(written.length).toBeGreaterThan(0);
+  for(const r of written)expect(r.content!.pictures?.main_ok).toBe(true);
+  const judged=rows.filter(r=>r.economics?.pictures).length;
+  expect(w.ai.calls.pictures).toBe(judged);
+  expect((run.summary as {photo_screen?:{checked:number;no_lead_photo:number}}).photo_screen).toMatchObject({checked:judged,no_lead_photo:weak.length});
+  expect(w.t.brain_cost_ledger.filter((x:{step?:string})=>x.step==="pictures")).toHaveLength(judged);
+ });
+
  it("waits for the batch without spending or re-submitting, and reserves the money while it waits",async()=>{
   const w=world({ai:{pollsBeforeEnd:3}});
   let run=await w.advance(60,r=>waitingForBatches(r));
@@ -77,6 +102,34 @@ describe("batched builds",()=>{
   const selected=w.t.brain_product_analysis.filter(r=>r.stage==="selected");
   expect(pages).toBe(selected.length*2); // one draft + one rewrite each, never a third
   for(const s of selected)expect((s.content as Record<string,unknown>).pending_rewrite).toBeUndefined();
+ });
+
+ it("a first page answer with no readable JSON is written again in the rewrite batch instead of being lost",async()=>{
+  let pages=0;
+  const prose={content:[{type:"text",text:"Here is the page you asked for. I hope it helps!"}],usage:{input_tokens:3000,output_tokens:40},stop_reason:"end_turn"};
+  const w=world({ai:{page:(_n,body)=>{pages++;return JSON.stringify(body.messages).includes("answer_was_not_valid_json")?null:prose;}}});
+  const run=await w.advance();
+  expect(run.status).toBe("awaiting_review");
+  const selected=w.t.brain_product_analysis.filter(r=>r.stage==="selected");
+  expect(selected.length).toBeGreaterThan(0);expect(pages).toBe(selected.length*2);
+  for(const s of selected){const c=s.content as Record<string,unknown>;expect(c.title).toBe("منتج مميز");expect(c.error).toBeUndefined();expect(c.pending_rewrite).toBeUndefined();expect(c.unreadable_answer).toBeUndefined();}
+  // Both answers were paid for and both are in the ledger.
+  expect(w.t.brain_cost_ledger.filter((x:{step?:string})=>x.step==="content")).toHaveLength(selected.length*2);
+ });
+ it("reads an answer that is almost JSON: a trailing comma, or cut off before its closing brackets",async()=>{
+  expect(extractJson('```json\n{"title":"منتج","bullets":["أ","ب",],}\n```')).toEqual({title:"منتج",bullets:["أ","ب"]});
+  // Cut off inside the FAQ at the token limit: everything complete before the cut is kept, the open value is dropped.
+  const cut='{"title":"منتج مميز","description":"وصف \\"واضح\\" وكامل.","bullets":["أ","ب"],"faq":[{"q":"سؤال؟","a":"جواب"},{"q":"سؤال ثا';
+  expect(extractJson(cut)).toEqual({title:"منتج مميز",description:'وصف "واضح" وكامل.',bullets:["أ","ب"],faq:[{q:"سؤال؟",a:"جواب"}]});
+  expect(repairJson('{"a":1,"b":{"c":[1,2')).toEqual({a:1,b:{c:[1]}});
+  expect(repairJson("no braces here")).toBeNull();
+  expect(()=>extractJson("I could not write this page.")).toThrow(/no_json_in_model_output/);
+  // jsonAnswer: one more try on an unreadable answer, never on any other error, and never a third.
+  let asked=0;
+  const res=(text:string)=>({text,blocks:[],stop_reason:"end_turn",searchedUrls:[],metered:{model:"m",input_tokens:1,output_tokens:1,cache_read_tokens:0,cache_write_tokens:0,web_searches:0,cost_microusd:5}}) as never;
+  expect(await jsonAnswer(async()=>res(++asked===1?"sorry":'{"ok":true}'),raw=>raw)).toEqual({ok:true});expect(asked).toBe(2);
+  asked=0;await expect(jsonAnswer(async()=>{asked++;return res("still prose");},raw=>raw)).rejects.toThrow(/no_json_in_model_output/);expect(asked).toBe(2);
+  asked=0;await expect(jsonAnswer(async()=>{asked++;return res('{"x":1}');},()=>{throw Error("bad_page");})).rejects.toThrow(/bad_page/);expect(asked).toBe(1);
  });
 
  it("research is reused for 30 days unless Taager's price moved since",async()=>{
