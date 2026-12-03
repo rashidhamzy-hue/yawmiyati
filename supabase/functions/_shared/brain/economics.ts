@@ -282,6 +282,21 @@ export function decidePrice(args: {
     const lowered = [...pool].reverse().find((r) => r.price <= max_minor! && (floor_minor === null || r.price >= floor_minor));
     if (lowered) { pick = lowered; deliveryIncluded = false; headroom = 0; notes.push("Lowered to Taager's maximum selling price."); }
   }
+  // Still dearer at the door than the cheapest exact seller, and the price cannot go lower (Taager's minimum, the
+  // floor or the band holds it): include delivery when that wins. Session 8, 3 Dec 2026: 120 of 139 Saudi prices sit
+  // at Taager's minimum while the cheapest reseller's listed price IS its door total (it pays delivery itself), so the
+  // 28 SAR fee on top was the whole gap. The product price stays at or above Taager's minimum; the fee comes out of
+  // our profit, which must still keep the floor and the band. With the fee on top the same door total would need a
+  // product price under Taager's minimum, which is not ours to choose.
+  if (!deliveryIncluded && targetTotal !== null && pick.price + m.shippingMinor > targetTotal && inBand.length) {
+    const included = rows(true).filter((r) => r.net >= floor && r.bps >= MARGIN_BAND.minBps && r.bps <= MARGIN_BAND.maxBps
+      && r.price <= targetTotal && r.price >= pick.price && (floor_minor === null || r.price >= floor_minor) && (!hasMax || r.price <= max_minor!));
+    const best = included[included.length - 1];
+    if (best) {
+      pick = best; deliveryIncluded = true; headroom = 0; belowOption = null;
+      notes.push("Delivery included: the price cannot go lower (Taager's minimum, the floor or the band), and with the fee inside the price the door total beats the cheapest shop. Approve the delivery-included offer with the product.");
+    }
+  }
   const doorTotal = pick.price + (deliveryIncluded ? 0 : m.shippingMinor);
   const positioning = ref.cheapest_minor === null ? "unknown" : doorTotal < ref.cheapest_minor ? "cheaper" : doorTotal <= (ref.median_minor ?? ref.cheapest_minor) * 1.03 ? "matched" : "dearer";
   const blocksSales = ref.median_minor !== null && doorTotal > ref.median_minor * 1.15;
