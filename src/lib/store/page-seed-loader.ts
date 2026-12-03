@@ -13,7 +13,7 @@ const SSR_SEED_TIMEOUT_MS=1500;
  * copy of the public answers, so it costs no database call when warm); in the browser it returns null and the page
  * reads as it always did. A read that fails or is slow leaves that part out: the page then loads it itself.
  */
-export async function loadPageSeed(market:MarketCode,parts:{rows?:boolean;offers?:boolean;daily?:boolean}):Promise<PageSeed|null>{
+export async function loadPageSeed(market:MarketCode,parts:{rows?:boolean;offers?:boolean;daily?:boolean;section?:string}):Promise<PageSeed|null>{
  if(typeof window!=="undefined")return null;
  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
  if(!origin||!key)return null;
@@ -24,9 +24,11 @@ export async function loadPageSeed(market:MarketCode,parts:{rows?:boolean;offers
   parts.daily?fetchDailyOffers(market,request).catch(()=>null):null,
  ]);
  const seed:PageSeed={market};
- if(rows&&rows.length)seed.rows=rows;
+ // A section page carries its own products only: the whole catalogue in the HTML made its first paint 0.2 s later
+ // in the lab for no gain (the largest thing on that page is the banner, and the rest loads once the page runs).
+ if(rows&&rows.length){if(parts.section)seed.sectionRows=rows.filter(r=>r.approved_category_slugs?.some(s=>s===parts.section));else seed.rows=rows;}
  // "Nothing" and "the read failed" look the same here: neither is passed on, and the page asks again itself.
  if(offers!==NO_OFFERS)seed.offers=offers;
  if(daily)seed.daily=daily;
- return seed.rows||seed.offers||seed.daily?seed:null;
+ return seed.rows||seed.sectionRows?.length||seed.offers||seed.daily?seed:null;
 }

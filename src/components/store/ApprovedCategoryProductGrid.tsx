@@ -22,7 +22,7 @@ const {origin,key}=publicBrowserConfig(import.meta.env.VITE_YAWMIYATI_SUPABASE_U
  */
 export function ApprovedCategoryProductGrid({market,slug,categoryTitle}:{market:MarketCode;slug:PublicCategorySlug;categoryTitle:string}){
  // Rows the server already read (page seed) are in the first HTML: no skeleton, and the first pictures load at once.
- const seed=usePageSeed(market)?.rows??null;
+ const page=usePageSeed(market),seed=page?.sectionRows??page?.rows??null;
  const [catalog,setCatalog]=useState<PublicListing[]|null>(()=>seed?byRank(seed):null);
  const copy=shopCopy(market),pc=pageCopy(market);
  const [visibleCount,setVisibleCount]=useState(16);

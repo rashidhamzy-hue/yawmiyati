@@ -7,7 +7,7 @@ import {loadPageSeed} from "@/lib/store/page-seed-loader";
 import {PageSeedProvider} from "@/lib/store/page-seed";
 import {sectionHeroPreload} from "@/lib/store/sections";
 export const Route=createFileRoute("/om/c/$slug")({
- loader:()=>loadPageSeed("om",{rows:true}),
+ loader:({params})=>loadPageSeed("om",{rows:true,section:params.slug}),
  head:({params})=>{const m=categoryPageMetadata("om",params.slug);const schema=editorialSchema("om",params.slug);return {links:[...sectionHeroPreload("om",params.slug),...(schema?sharedPageLinks("om","/c/"+params.slug):[])],scripts:schema?[{type:"application/ld+json",children:serializeEditorialSchema(schema)}]:[],meta:[{title:m.title},{name:"description",content:m.description},{name:"robots",content:m.robots}]};},
  component:()=>{const {slug}=Route.useParams(),seed=Route.useLoaderData();return <PageSeedProvider seed={seed}><StoreCategoryPage market="om" slug={slug}/></PageSeedProvider>;}
 });
