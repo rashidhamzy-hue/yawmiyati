@@ -129,6 +129,10 @@ begin
  --    Taager raises a cost: that product leaves the eligible set by itself, the rule stays safe.
  update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','115'), listing=jsonb_set(listing,'{financials,originalPrice}','115') where market='sa' and sku='FIXC';
  if (select free_delivery from public.public_catalog('sa') where listing_id=lc) then raise exception 'thin product still eligible'; end if;
+ --    A live rule that is still safe stays live: a new proposal does not switch it off (3 Dec 2026).
+ perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','free_delivery','price_minor',10000,'meta',jsonb_build_object('min_margin_bps',2000))));
+ if (select status from public.store_offers where id=ofd)<>'approved' or (select price_minor from public.store_offers where id=ofd)<>40000 then raise exception 'live safe rule replaced'; end if;
+ update public.store_offers set status='rejected' where id=ofd;
  --    A threshold too low to pay the fee cannot be approved; an ended rule is not public; a future one waits.
  perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','free_delivery','price_minor',10000,'meta',jsonb_build_object('min_margin_bps',2000))));
  select * into st from public.store_offer_state('sa') o where o.id=ofd;
