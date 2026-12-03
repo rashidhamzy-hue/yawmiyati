@@ -15,6 +15,19 @@ export function infoLinks(market:MarketCode,topic:string){
 const SSR_CATALOG_TIMEOUT_MS=1500;
 
 /**
+ * fetch for code that runs inside the Cloudflare Workers runtime: drops the `cache` and `redirect` options, which the
+ * runtime refuses (CLAUDE.md, session 7) and which the shared public reads pass for browsers. 3 Dec 2026: because of
+ * them this loader failed on every request since it was written, so product pages were never rendered on the server
+ * (no title, no Product JSON-LD, the picture not in the first HTML: Lighthouse LCP 5 s).
+ */
+export function workerSafeFetch(timeoutMs:number,base:typeof fetch=fetch):typeof fetch{
+ return (input,init)=>{
+  const {cache:_cache,redirect:_redirect,signal:_signal,...rest}=init??{};
+  return base(input,{...rest,signal:AbortSignal.timeout(timeoutMs)});
+ };
+}
+
+/**
  * Server-side read of one released listing so the first HTML a crawler sees
  * carries the real title, canonical URL and Product JSON-LD. Client-side
  * navigations skip it (the page component loads its own data).
@@ -23,7 +36,7 @@ export type ProductSeo=PublicDetail&{page?:PublicProductPage|null};
 export async function loadProductSeo(market:MarketCode,slug:string):Promise<ProductSeo|null>{
  if(typeof window!=="undefined"||!productSuffix(slug))return null;
  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
- const request:typeof fetch=(input,init)=>fetch(input,{...init,signal:AbortSignal.timeout(SSR_CATALOG_TIMEOUT_MS)});
+ const request=workerSafeFetch(SSR_CATALOG_TIMEOUT_MS);
  try{
   const detail=await fetchPublicDetail(origin,key,market,slug,request);
   if(!detail)return null;
