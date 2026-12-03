@@ -44,9 +44,14 @@ begin
  if not exists (select 1 from jsonb_array_elements(public.store_check('sa')->'products') x where x->>'sku'='CHK2' and x->'problems' ? 'hidden_out_of_stock') then raise exception 'hidden not reported'; end if;
  -- The shopper's review (2 Dec 2026): a review that found a problem after the page's last change is named; an older one is not.
  insert into public.listing_reviews(store_code,listing_id,verdict,problems,reviewed_at)
-   select 'sa',listing_id,'fix','[{"kind":"mistranslation","where":"set","detail":"x","fix":"y"}]',now()+interval '1 minute' from public.brain_listings where store_code='sa' and sku='CHK4';
+   select 'sa',listing_id,'fix','[{"kind":"mistranslation","where":"set","detail":"x","fix":"y"}]',clock_timestamp() from public.brain_listings where store_code='sa' and sku='CHK4';
  if not exists (select 1 from jsonb_array_elements(public.store_check('sa')->'products') x where x->>'sku'='CHK4' and x->'problems' ? 'shopper_review') then raise exception 'review not reported'; end if;
- update public.brain_listings set updated_at=now()+interval '2 minutes' where store_code='sa' and sku='CHK4';
+ -- Session 8: a new price or a pause is not a new page. The finding stays on the list (it used to vanish with the first re-pricing).
+ update public.brain_listings set updated_at=clock_timestamp()+interval '2 minutes', price_minor=price_minor+100, price_since=clock_timestamp() where store_code='sa' and sku='CHK4';
+ if not exists (select 1 from jsonb_array_elements(public.store_check('sa')->'products') x where x->>'sku'='CHK4' and x->'problems' ? 'shopper_review') then raise exception 'finding dropped by a price change'; end if;
+ if (select page_changed_at >= updated_at from public.brain_listings where store_code='sa' and sku='CHK4') then raise exception 'price change counted as a page change'; end if;
+ -- The page itself changes (text, pictures or set pieces): the old review no longer describes it.
+ update public.brain_listings bl set page=coalesce(bl.page,'{}'::jsonb)||'{"title":"عنوان جديد"}'::jsonb where bl.store_code='sa' and bl.sku='CHK4';
  if exists (select 1 from jsonb_array_elements(public.store_check('sa')->'products') x where x->>'sku'='CHK4' and x->'problems' ? 'shopper_review') then raise exception 'stale review reported'; end if;
  -- The review's cost is a ledger step of its own (the first live run was refused without it).
  insert into public.brain_cost_ledger(run_id,store_code,step,item_ref,model,input_tokens,output_tokens,cache_read_tokens,cache_write_tokens,web_searches,cost_microusd)
