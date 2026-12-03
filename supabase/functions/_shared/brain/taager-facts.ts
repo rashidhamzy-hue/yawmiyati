@@ -292,5 +292,18 @@ export async function loadMarket(db: Reader, market: Market): Promise<{ m: Marke
     const stored: StoredFact[] = rows.map((r) => ({ key: r.fact_key, value: r.value, decision: r.decision, summary: r.summary, source_path: r.source_path, source_read_at: r.source_read_at, changed_at: r.changed_at, previous_value: r.previous_value }));
     const guards = (await db.select<Guards>("store_commerce_facts", `select=delivery_fee_minor,vat_added_profit_bps,refusal_charge_minor&store_code=eq.${market}`))[0] ?? null;
     return { m: marketFromGuards(MARKETS[market], stored, guards), stored };
-  } catch { return { m: { ...MARKETS[market], factsNotes: [] }, stored: [] }; }
+  } catch (e) {
+    // Session 8: this used to fall back without a word. The built-in figures are the same ones the store was planned
+    // with, so work goes on, but the fallback is SAID: the daily brief lists it as a failed step and every price
+    // action (re-pricing, offers, the price audit) refuses to run on figures it could not read.
+    return { m: { ...MARKETS[market], factsNotes: [MARKET_FACTS_UNREADABLE + ": " + String(e instanceof Error ? e.message : e).slice(0, 140)] }, stored: [] };
+  }
+}
+export const MARKET_FACTS_UNREADABLE = "Could not read the store's market figures from the database; the built-in figures were used";
+/** For price actions: the market figures, or an error when they could not be read (never a silent fallback). */
+export async function loadMarketStrict(db: Reader, market: Market): Promise<{ m: MarketFacts & { factsNotes: string[] }; stored: StoredFact[] }> {
+  const r = await loadMarket(db, market);
+  const bad = r.m.factsNotes.find((n) => n.startsWith(MARKET_FACTS_UNREADABLE));
+  if (bad) throw Error("market_facts_unreadable: " + bad);
+  return r;
 }

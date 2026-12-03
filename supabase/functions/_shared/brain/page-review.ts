@@ -16,12 +16,15 @@ export type ReviewResult = { reviewed: number; ok: number; fix: number; hide: nu
   errors?: { sku: string; reason: string }[]; not_visible?: string[]; unpaused?: string[];
   findings: { sku: string; verdict: string; problems: ReviewProblem[] }[] };
 
-type Live = { listing_id: string; sku: string; slug: string; updated_at: string; paused: { by?: string; at?: string; kind?: string } | null; price_minor: number; run_id?: string | null;
+type Live = { listing_id: string; sku: string; slug: string; updated_at: string; page_changed_at?: string | null; paused: { by?: string; at?: string; kind?: string } | null; price_minor: number; run_id?: string | null;
   taager_product_id?: string | number | null; page?: Record<string, unknown> | null; media?: unknown; extras?: { bundle?: unknown[]; quantity_offers?: unknown[] } | null };
-/** A page the brain paused is reviewed again only after it was rewritten (changed after the pause); the owner's pauses never. */
-export const reviewablePaused = (l: Pick<Live, "paused" | "updated_at">) =>
+/** When what the shopper reads or sees last changed (session 8): the database keeps it apart from updated_at, which
+ *  also moves with a new price or a pause. Rows read before the column existed fall back to updated_at. */
+export const pageChanged = (l: { updated_at: string; page_changed_at?: string | null }) => Date.parse(l.page_changed_at ?? l.updated_at);
+/** A page the brain paused is reviewed again only after it was rewritten (the page changed after the pause); the owner's pauses never. */
+export const reviewablePaused = (l: Pick<Live, "paused" | "updated_at" | "page_changed_at">) =>
   // Only a PAGE pause: a product hidden for refusals or for supplier data does not come back through a page review.
-  !!l.paused && l.paused.by === "brain" && (l.paused.kind ?? "page") === "page" && typeof l.paused.at === "string" && Date.parse(l.updated_at) > Date.parse(l.paused.at);
+  !!l.paused && l.paused.by === "brain" && (l.paused.kind ?? "page") === "page" && typeof l.paused.at === "string" && pageChanged(l) > Date.parse(l.paused.at);
 
 export const REVIEW_SYSTEM = `You check ONE product page of an Arabic online store for women in Saudi Arabia (cash on delivery) before shoppers see it.
 You get: what the page shows (JSON), the supplier's own data for the product and for each piece of a set, the facts our research confirmed on real web pages ("research_facts"), and some photos: the page's lead photo, then one photo per set piece, in the order of "set_pieces". The page's gallery has more photos that you do not see.
@@ -44,6 +47,7 @@ severity of each problem:
 - "major": she would be misled or put at risk: a wrong number or fact, a piece missing from or wrongly named in the box list, a safety point left out or contradicted (age limit, warning), a photo that contradicts the page, a mistranslation, a supplier trace, a fake or weak offer.
 - "minor": anything else: a non-safety detail left out (warranty, running time), vague or plain wording, style.
 verdict: "ok" when there is no MAJOR problem; "hide" when a shopper would be misled about WHAT SHE RECEIVES (wrong photo, a piece she cannot identify, a mistranslated item, a false claim); otherwise "fix".
+When the input has "previous_problems", the page was REWRITTEN to fix them after an earlier review. Check each one against the page as it is now and report it again only if it is still there (same kind, say what is still wrong). Beyond those, report a NEW major problem only when a shopper would be misled about what she receives or put at risk; anything smaller that you notice only now is "minor". A page settles this way: every pass may only remove problems, never trade them for different small ones.
 Answer with JSON only: {"verdict":"ok|fix|hide","problems":[{"kind":"one of the kinds","severity":"major|minor","where":"title|subtitle|bullets|in_box|set|specs|how_to_use|faq|description|photos|offer|other","detail":"English, one sentence, quote the Arabic words","fix":"English, one sentence"}]}`;
 
 export function parseReview(raw: unknown): ReviewVerdict | null {
@@ -121,13 +125,13 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
   // Every failure says why (2 Dec: 36 of 56 reviews failed silently).
   const fail = (sku: string, reason: string) => { out.failed++; out.errors!.push({ sku, reason: reason.slice(0, 240) }); };
   const published = new Map((await d.db.select<{ id: string; slug: string }>("country_listings", `select=id,slug&store_code=eq.${d.market}&status=eq.published&limit=5000`)).map((x) => [x.id, x.slug]));
-  let rows = (await d.db.select<Omit<Live, "slug">>("brain_listings", `select=listing_id,sku,updated_at,paused,price_minor,run_id,taager_product_id,page,media,extras&store_code=eq.${d.market}&limit=5000`))
+  let rows = (await d.db.select<Omit<Live, "slug">>("brain_listings", `select=listing_id,sku,updated_at,page_changed_at,paused,price_minor,run_id,taager_product_id,page,media,extras&store_code=eq.${d.market}&limit=5000`))
     .filter((l) => published.has(l.listing_id) && (!d.only || d.only.includes(l.sku)) && (!l.paused || reviewablePaused(l) || (!!d.only && l.paused.by === "brain" && (l.paused.kind ?? "page") === "page"))).map((l) => ({ ...l, slug: published.get(l.listing_id)! }));
-  if (d.staleOnly) {
-    const last = new Map((await d.db.select<{ listing_id: string; reviewed_at: string }>("listing_reviews", `select=listing_id,reviewed_at&store_code=eq.${d.market}&order=reviewed_at.desc&limit=5000`))
-      .map((x) => [x.listing_id, x.reviewed_at] as const).reverse());
-    rows = rows.filter((l) => !last.has(l.listing_id) || Date.parse(last.get(l.listing_id)!) < Date.parse(l.updated_at));
-  }
+  // The latest review of each page: "stale" means the PAGE changed after it (a new price or a pause is not a new page),
+  // and its major findings are what a re-review of a rewritten page has to verify.
+  const latest = new Map((await d.db.select<{ listing_id: string; reviewed_at: string; verdict: string; problems: ReviewProblem[] | null }>("listing_reviews",
+    `select=listing_id,reviewed_at,verdict,problems&store_code=eq.${d.market}&order=reviewed_at.desc&limit=5000`)).map((x) => [x.listing_id, x] as const).reverse());
+  if (d.staleOnly) rows = rows.filter((l) => !latest.has(l.listing_id) || Date.parse(latest.get(l.listing_id)!.reviewed_at) < pageChanged(l));
   rows = rows.slice(0, d.limit ?? 60);
   // What shoppers see is the prepared snapshot (fast); the live page is built only for a product changed after the
   // snapshot (2 Dec: 36 of 56 reviews failed on the live page's statement timeout while the snapshot rebuilt).
@@ -160,7 +164,11 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
       const analysis = l.run_id && l.taager_product_id ? (await d.db.select<{ research: { facts?: { fact?: string; cited?: boolean }[] } | null }>("brain_product_analysis",
         `select=research&store_code=eq.${d.market}&run_id=eq.${l.run_id}&product_id=eq.${encodeURIComponent(String(l.taager_product_id))}&limit=1`).catch(() => []))[0] : undefined;
       const research_facts = (analysis?.research?.facts ?? []).filter((f) => f.cited === true && typeof f.fact === "string").map((f) => f.fact as string).slice(0, 40);
-      const user = JSON.stringify({ page: view, research_facts,
+      // A page rewritten after a review with major findings gets a verification, not a fresh open-ended review.
+      const before = latest.get(l.listing_id);
+      const previous_problems = before && before.verdict !== "ok" && Date.parse(before.reviewed_at) < pageChanged(l)
+        ? (before.problems ?? []).filter((p) => p.severity !== "minor").map((p) => ({ kind: p.kind, where: p.where, detail: p.detail })).slice(0, 8) : [];
+      const user = JSON.stringify({ page: view, research_facts, ...(previous_problems.length ? { previous_problems } : {}),
         supplier: { product: supplierText(supplier, 9000), set_pieces: items.map((b) => ({ quantity: b.quantity, supplier: supplierText(pieceRows.find((p) => p.sku === b.sku), 2500) })) } });
       const res = await callClaude({ apiKey: d.anthropicKey, model: d.model, maxTokens: 1600, fetchImpl: d.fetchImpl, timeoutMs: 90_000, images, system: REVIEW_SYSTEM, user });
       out.cost_microusd += res.metered.cost_microusd;

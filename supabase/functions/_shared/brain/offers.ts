@@ -304,7 +304,9 @@ export function freeDeliveryPlan(listings: OfferListing[], _bundles: unknown, m:
  */
 export function deliveryIncludedProposals(listings: OfferListing[], m: MarketFacts): DeliveryIncludedProposal[] {
   const fee = worstDeliveryFee(m), keep = floorMinor(m);
-  return listings.filter((l) => !l.is_bundle && l.priced_with_delivery === true).sort((a, b) => a.rank - b.rank)
+  // A ready-made set is one product with one price like any other (session 8: two sets were priced with delivery and
+  // got no offer, so the shopper saw the dearer price AND the fee).
+  return listings.filter((l) => l.priced_with_delivery === true).sort((a, b) => a.rank - b.rank)
     .map((l) => ({ l, before: profitDelivered(l.price_minor, l, m) }))
     .filter((x) => x.before - fee >= keep && (x.before - fee) * 10000 >= MARGIN_BAND.minBps * x.l.price_minor)
     .map((x) => ({ kind: "delivery_included" as const, listing_id: x.l.listing_id, title: x.l.title, price_minor: x.l.price_minor, profit_minor: x.before - fee, profit_usd: usd(x.before - fee, m), profit_before_minor: x.before }));

@@ -29,7 +29,7 @@ import { contentTrial, reviseFromReviews, step, waitingForBatches } from "../_sh
 import { knownModel } from "../_shared/brain/anthropic.ts";
 import { runSmoke } from "../_shared/brain/smoke.ts";
 import { recheckLivePictures } from "../_shared/brain/picture-recheck.ts";
-import { loadMarket } from "../_shared/brain/taager-facts.ts";
+import { loadMarket, loadMarketStrict } from "../_shared/brain/taager-facts.ts";
 import { FIXTURE_WOO_ORDERS } from "../_shared/learn/fixtures/woo-orders.ts";
 import { fixturesAllowed } from "../_shared/learn/fixtures/flag.ts";
 
@@ -113,7 +113,7 @@ Deno.serve(async (req) => {
       // Scheduler secret only: the daily loop's standing-offer step on its own (proposals for the owner, nothing approved).
       if (!byCron) return json({ error: "unauthorized" }, 401);
       const dry = (body as { dry?: unknown }).dry === true;
-      const r = await proposeStandingOffers(db, store, (await loadMarket(db, store)).m, Date.now(), !dry);
+      const r = await proposeStandingOffers(db, store, (await loadMarketStrict(db, store)).m, Date.now(), !dry);
       return json({ summary: r.summary, saved: r.saved, kinds: r.rows.reduce((k: Record<string, number>, x) => ({ ...k, [String(x.kind)]: (k[String(x.kind)] ?? 0) + 1 }), {}), ...(dry ? { rows: r.rows } : {}) }, 200);
     }
     if (body.action === "review") {
@@ -150,7 +150,7 @@ Deno.serve(async (req) => {
       // Scheduler secret only: tomorrow's daily offers worked out again from today's costs (proposals; dry run saves nothing).
       if (!byCron) return json({ error: "unauthorized" }, 401);
       const dry = (body as { dry?: unknown }).dry === true;
-      const { m } = await loadMarket(db, store);
+      const { m } = await loadMarketStrict(db, store);
       const inp = await db.rpc<DailyInputs>("brain_daily_offer_inputs", { p_store: store });
       if (!inp?.target?.day) return json({ error: "not available" }, 200);
       const proposals = proposeDailyOffers({ ...inp, listings: Array.isArray(inp.listings) ? inp.listings : [] }, m);
@@ -161,7 +161,7 @@ Deno.serve(async (req) => {
       // Scheduler secret only: the daily loop's price step on its own (proposals for the owner; dry run saves nothing).
       if (!byCron) return json({ error: "unauthorized" }, 401);
       const dry = (body as { dry?: unknown }).dry === true;
-      const { m } = await loadMarket(db, store);
+      const { m } = await loadMarketStrict(db, store);
       const settings = (await db.select<{ delivery_rate_bps: number | null }>("brain_settings", `select=delivery_rate_bps&store_code=eq.${store}`))[0] ?? { delivery_rate_bps: null };
       const lastRun = (await db.select<{ summary: Record<string, unknown> }>("brain_runs", `select=summary&store_code=eq.${store}&order=created_at.desc&limit=1`))[0]?.summary ?? {};
       const skus = ((await db.rpc<{ sku: string }[]>("brain_daily_listings", { p_store: store })) ?? []).map((l) => l.sku);
@@ -174,7 +174,7 @@ Deno.serve(async (req) => {
       // counts, the flagged rows and, on request, every row and the free-delivery thresholds side by side.
       if (!byCron) return json({ error: "unauthorized" }, 401);
       const b = body as { dry?: unknown; rows?: unknown; thresholds?: unknown };
-      const { m } = await loadMarket(db, store);
+      const { m } = await loadMarketStrict(db, store);
       const r = await runPriceAudit(db, store, m, Date.now(), b.dry !== true);
       const thresholds = Array.isArray(b.thresholds) ? (b.thresholds.filter((x) => Number.isSafeInteger(x) && (x as number) > 0) as number[]).slice(0, 8) : [];
       const listings = thresholds.length ? ((await db.rpc<{ listings?: { price_minor: number; cost_minor: number | null; floor_minor: number | null }[] }>("price_audit_input_core", { p_store: store }))?.listings ?? []) : [];
