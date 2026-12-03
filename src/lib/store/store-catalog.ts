@@ -3,6 +3,7 @@ import {publicBrowserConfig} from "./staging-public-config";
 import type {MarketCode} from "./markets";
 import {fetchPublicCatalog,type PublicListing} from "./public-catalog";
 import {usePageSeed} from "./page-seed";
+import {previewCatalogActive} from "./offer-source";
 
 const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
 export const catalogConfig={origin,key};
@@ -40,6 +41,8 @@ export function useStoreCatalog(market:MarketCode,enabled=true):CatalogState{
   if(seed&&attempt===0){
    // The seed painted the page; one quiet read brings it up to date (the seed may be a stored copy, see readPublicQuick).
    // A failed read changes nothing: the products already on the page stay.
+   // Not for a reader that is switched off (the assistant before it is opened), and never in the offline preview.
+   if(!enabled||!origin||!key||previewCatalogActive())return;
    let live=true;
    loadStoreCatalog(market).then(rows=>{if(live)setState(now=>now.state==="ready"&&sameRows(now.rows,rows)?now:{state:"ready",rows});}).catch(()=>undefined);
    return()=>{live=false;};
