@@ -81,7 +81,7 @@ begin
  if not exists (select 1 from cron.job where jobname='yawmiyati-brain-daily' and schedule='20 3 * * *') then raise exception 'not scheduled'; end if;
 
  -- 6. Privileges.
- if has_function_privilege('authenticated','public.brain_daily_save(text,date,jsonb,jsonb)','execute') or has_function_privilege('authenticated','public.brain_pause_listing(text,uuid,text)','execute')
+ if has_function_privilege('authenticated','public.brain_daily_save(text,date,jsonb,jsonb)','execute') or has_function_privilege('authenticated','public.brain_pause_listing(text,uuid,text,text)','execute')
     or has_function_privilege('authenticated','public.brain_daily_candidates(text,integer)','execute') or has_function_privilege('anon','public.brain_brief(text,date)','execute')
     or has_function_privilege('authenticated','public.brain_daily_kick()','execute') or has_table_privilege('authenticated','public.brain_briefs','select') then raise exception 'privileges'; end if;
  perform set_config('request.jwt.claims',jsonb_build_object('sub',gen_random_uuid(),'role','authenticated')::text,true);
