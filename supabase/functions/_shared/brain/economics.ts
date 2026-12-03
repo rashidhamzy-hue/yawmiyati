@@ -63,19 +63,24 @@ export type DatedEvidence = CompetitorEvidence & { source?: string | null; seen_
 export const RESELLER_SOURCE = "taager_reseller", RESELLER_FRESH_DAYS = 3;
 /** Research is refreshed after 14 days; the price audit calls evidence stale two days after that. */
 export const RESEARCH_STALE_DAYS = 16;
-const hostOf = (url: string): string => { try { return new URL(url).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; } };
+/**
+ * The shop a URL belongs to: host plus the storefront path before "/product/" ("souqwaffar.com/sa/2"). One company
+ * can run several storefronts on one host with different prices, so the host alone is not the shop.
+ */
+export const storeOf = (url: string): string => {
+  try { const u = new URL(url); const path = u.pathname.split("/product")[0].replace(/\/+$/, "").toLowerCase(); return u.hostname.replace(/^www\./, "").toLowerCase() + (u.pathname.includes("/product") ? path : ""); } catch { return ""; }
+};
 /**
  * The rows a price may be compared with today (one rule for re-pricing and the price audit):
  * - a reseller's price read by SKU counts only while fresh (it is read again every day; an old one may be a price they dropped);
- * - where a shop's own live price was read by SKU, older web-research rows of that same shop are dropped. 3 Dec 2026
- *   audit: research rows of the same reseller, days old and at a lower price, were still "the cheapest seller" beside
- *   its live price.
+ * - where a storefront's own live price was read by SKU, older web-research rows of that SAME storefront are dropped
+ *   (research rows of the reseller's OTHER storefronts stay: they are other prices, and were the cheaper ones).
  */
 export function usableEvidence<T extends DatedEvidence>(rows: T[], now: number): T[] {
   const freshFrom = now - RESELLER_FRESH_DAYS * 86_400_000;
   const kept = rows.filter((r) => r.source !== RESELLER_SOURCE || (!!r.seen_at && Date.parse(r.seen_at) >= freshFrom));
-  const live = new Set(kept.filter((r) => r.source === RESELLER_SOURCE).map((r) => hostOf(r.url)).filter(Boolean));
-  return kept.filter((r) => r.source === RESELLER_SOURCE || !live.has(hostOf(r.url)));
+  const live = new Set(kept.filter((r) => r.source === RESELLER_SOURCE).map((r) => storeOf(r.url)).filter(Boolean));
+  return kept.filter((r) => r.source === RESELLER_SOURCE || !live.has(storeOf(r.url)));
 }
 
 /** Relative demand at our delivered total vs the market's delivered reference (no data -> 1). */

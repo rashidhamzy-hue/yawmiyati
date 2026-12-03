@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
 import {auditPrices,auditTable,exactSellers,freeDeliveryCandidates,type AuditInput,type AuditListing} from "../../supabase/functions/_shared/brain/price-audit";
-import {marketReference,pricePoints,reprice,usableEvidence,type DatedEvidence} from "../../supabase/functions/_shared/brain/economics";
+import {decidePrice,marketReference,pricePoints,reprice,storeOf,usableEvidence,type DatedEvidence} from "../../supabase/functions/_shared/brain/economics";
 import {cheapestWithout,dealCeiling,quantityProposals,type OfferListing} from "../../supabase/functions/_shared/brain/offers";
 import {supplierSanity,worstQuantityCost,medianCost} from "../../supabase/functions/_shared/brain/supplier-sanity";
 import {prefilter} from "../../supabase/functions/_shared/brain/selection";
@@ -81,6 +81,10 @@ describe("the price audit",()=>{
   const live=E("X",23900,{source:"taager_reseller",url:"https://souqwaffar.com/saudi/product/x/",delivery_minor:0,seen_at:new Date(NOW-day).toISOString()});
   const old=E("X",15300,{url:"https://www.souqwaffar.com/saudi/product/x-old/",retailer:"Souq Waffar"});
   expect(usableEvidence([live,old,E("X",20900)],NOW).map(e=>e.price_minor)).toEqual([23900,20900]);
+  // The same reseller's OTHER storefront is another shop with another price: its research row stays (and is the cheapest).
+  const other=E("X",11900,{url:"https://souqwaffar.com/ksa/product/x/",retailer:"Souq Waffar"});
+  expect(usableEvidence([live,old,other],NOW).map(e=>e.price_minor)).toEqual([23900,11900]);
+  expect(storeOf("https://souqwaffar.com/sa/2/product/x/")).toBe("souqwaffar.com/sa/2");expect(storeOf("https://www.amazon.sa/dp/B0")).toBe("amazon.sa");
   expect(usableEvidence([{...live,seen_at:new Date(NOW-4*day).toISOString()},old],NOW).map(e=>e.price_minor)).toEqual([15300]);
  });
  it("sizes free delivery side by side: the margin a product needs, who is left out, the worst and the typical basket",()=>{
@@ -124,6 +128,18 @@ describe("rules the audit found broken (3 Dec 2026)",()=>{
   expect(near.action).toBe("change");expect(near.new_price_minor!).toBeLessThan(18300);expect(near.reason).toMatch(/less at the door/);
   // A seller at Taager's minimum cannot be beaten: the price stays.
   expect(reprice({inputs:{cost_minor:10000,floor_minor:13000,suggested_minor:null},competitors:[E("X",13000)],m:sa,current_price_minor:13900}).action).toBe("keep");
+ });
+ it("delivery is inside the price only where the price rule put it: room above the band's top",()=>{
+  // Cost 60, minimum 90, a seller at 174 delivered: the band tops out at 129 (+28 = 157), so the room is spent on
+  // delivery included at 169 (door 169, under 174), which earns more than 129 with the fee on top.
+  const room=decidePrice({inputs:{cost_minor:6000,floor_minor:9000,suggested_minor:null},competitors:[E("X",17400,{delivery_minor:0})],m:sa});
+  expect(room).toMatchObject({price_minor:16900,delivery_included:true,customer_total_minor:16900,positioning:"cheaper"});
+  // Cost 100, minimum 130, a seller at 204 delivered: 169 + 28 = 197 is already under it. No free delivery to give away.
+  const under=decidePrice({inputs:{cost_minor:10000,floor_minor:13000,suggested_minor:null},competitors:[E("X",20400,{delivery_minor:0})],m:sa});
+  expect(under).toMatchObject({price_minor:16900,delivery_included:false,customer_total_minor:19700});
+  // And a live price with delivery inside that the rule would not give is a re-price (the fee goes back on top).
+  const r=reprice({inputs:{cost_minor:10000,floor_minor:13000,suggested_minor:null},competitors:[E("X",20400,{delivery_minor:0})],m:sa,current_price_minor:16900,current_delivery_included:true});
+  expect(r).toMatchObject({action:"change",new_price_minor:16900,new_delivery_included:false});
  });
  it("keeps supplier data that cannot be right out of builds",()=>{
   expect(supplierSanity({cost_minor:98000,floor_minor:100000})).toEqual([]);expect(supplierSanity({cost_minor:7500,floor_minor:7600})).toEqual([]);   // "cost + 1": Taager leaves the price to us

@@ -239,7 +239,9 @@ describe("free delivery: eligible products only",()=>{
   const eg=MARKETS.eg,egShelf=[1,2,3,4,5].map(i=>L("eg"+i,60000,36000,i));
   const {plan}=freeDeliveryPlan(egShelf,[],eg);
   expect(plan!.worst_case_profit_minor).toBe(Math.floor(plan!.threshold_minor*0.4)-10500);
-  const inc=deliveryIncludedProposals([L("room",20000,9000,1),L("tight",9000,6500,2),L("bundle",30000,9000,3,{is_bundle:true})],MARKETS.ae);
+  // Delivery included follows the price decision: only a product whose price was set as a door price, and only while
+  // it still keeps the floor and the 15% band after the fee. A product that merely could carry the fee gets none.
+  const inc=deliveryIncludedProposals([L("room",20000,9000,1,{priced_with_delivery:true}),L("could",20000,9000,2),L("tight",9000,6500,3,{priced_with_delivery:true}),L("bundle",30000,9000,4,{is_bundle:true,priced_with_delivery:true})],MARKETS.ae);
   expect(inc.map(d=>d.listing_id)).toEqual(["id-room"]);expect(inc[0]!.profit_minor).toBe(11000-1900);
  });
  it("proposeOffers returns every kind and says whether Taager's prices were used",()=>{

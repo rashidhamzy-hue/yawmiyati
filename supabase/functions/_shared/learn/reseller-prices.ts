@@ -11,7 +11,13 @@ import type { Market, MarketFacts } from "../brain/markets.ts";
 
 export type Reseller = { name: string; base: string };
 export const RESELLERS: Partial<Record<Market, Reseller[]>> = {
-  sa: [{ name: "Souq Waffar", base: "https://souqwaffar.com/saudi" }, { name: "Souq Waffar", base: "https://souqwaffar.com/sa/2" }],
+  // Souq Waffar runs FOUR Saudi storefronts with different prices for the same SKU (3 Dec 2026, read live: a neck pillow
+  // at 169 on /saudi, 179 on /sa/2, 124 on /sa/1 and 119 on /ksa). The first version read only the first two, and 42
+  // prices were raised that day against the two dearer ones. All four are read; the cheapest in-stock one counts.
+  // Delivery: their checkout adds a 28 SAR fee and removes it again with an automatic "free shipping" coupon on a
+  // single piece (seen on /saudi, 3 Dec 2026), so the listed price is the door total.
+  sa: [{ name: "Souq Waffar", base: "https://souqwaffar.com/saudi" }, { name: "Souq Waffar", base: "https://souqwaffar.com/sa/2" },
+    { name: "Souq Waffar", base: "https://souqwaffar.com/sa/1" }, { name: "Souq Waffar", base: "https://souqwaffar.com/ksa" }],
 };
 import { RESELLER_FRESH_DAYS, RESELLER_SOURCE } from "../brain/economics.ts";
 export { RESELLER_FRESH_DAYS, RESELLER_SOURCE };
