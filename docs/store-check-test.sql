@@ -32,7 +32,7 @@ begin
  good := (select x from jsonb_array_elements(res->'products') x where x->>'sku'='CHK1');
  if good is not null then raise exception 'a clean product was flagged %', good; end if;
  if not exists (select 1 from jsonb_array_elements(res->'products') x where x->>'sku'='CHK2'
-      and x->'problems' @> '["weak_main_picture","margin_above_band","no_category"]' and not x->'problems' ? 'no_quantity_deal') then
+      and x->'problems' @> '["weak_main_picture","margin_above_band","no_category","no_quantity_deal"]') then
    raise exception 'weak product %', (select x from jsonb_array_elements(res->'products') x where x->>'sku'='CHK2'); end if;
  if not exists (select 1 from jsonb_array_elements(res->'products') x where x->>'sku'='CHK3' and x->'problems' @> '["set_not_described","margin_below_band"]') then
    raise exception 'set product %', (select x from jsonb_array_elements(res->'products') x where x->>'sku'='CHK3'); end if;

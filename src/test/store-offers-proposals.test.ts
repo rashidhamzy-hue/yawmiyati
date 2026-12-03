@@ -55,7 +55,7 @@ describe("offer proposals never lose money",()=>{
   // A set may not cost less than its two pieces' minimums.
   const sets=bundleProposals([L("blender","kitchen",14900,7700,14000,1,{title:"خلاط كهربائي"}),L("rack","organize",9900,5000,9000,2,{title:"رف تنظيم"})],sa);
   expect(sets).toEqual([]);
-  expect(offerMinimum({floor_minor:14000,quantity:2,tier_price_minor:20000,proven:false})).toBe(28000);
+  expect(offerMinimum({floor_minor:14000,quantity:2,tier_price_minor:20000,proven:false})).toBe(20000); // Taager publishes its own price for 2 pieces: that is the floor (profit is still checked at full cost)
   expect(offerMinimum({floor_minor:14000,quantity:2,tier_price_minor:20000,proven:true})).toBe(20000);
   expect(offerMinimum({floor_minor:14000,sale_price_minor:9900,proven:false})).toBe(14000);
   expect(offerMinimum({floor_minor:14000,sale_price_minor:9900,proven:true})).toBe(9900);

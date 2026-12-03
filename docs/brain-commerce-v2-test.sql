@@ -64,7 +64,7 @@ begin
  res:=public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','quantity','listing_id',la,'quantity',2,'price_minor',21900)));
  select id into oq from public.store_offers where store_code='sa' and kind='quantity';
  select * into st from public.store_offer_state('sa') o where o.id=oq;
- if st.profit_full_minor<>5525 or st.profit_taager_minor<>7825 or st.profit_minor<>5525 or st.problem<>'under_supplier_minimum' then raise exception 'dual figures %',to_jsonb(st); end if; -- 219 < 2 x 140 until Taager's own price for 2 pieces (174) is proven
+ if st.profit_full_minor<>5525 or st.profit_taager_minor<>7825 or st.profit_minor<>5525 or st.problem<>'earns_less_than_one_single' then raise exception 'dual figures %',to_jsonb(st); end if; -- Taager's price for 2 (174) is the floor; at full cost it earns less than one single
  begin perform public.brain_offer_decide('sa',oq,'approved'); raise exception 'approved an offer that only earns at Taager''s price';
  exception when sqlstate '22023' then null; end;
  perform public.brain_set_discounts_proven('sa',true);

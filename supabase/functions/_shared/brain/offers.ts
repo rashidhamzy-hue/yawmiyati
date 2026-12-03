@@ -97,11 +97,18 @@ export const QUANTITY_MAX_SINGLE_USD = 60;
 export const QUANTITY_SECTIONS: readonly string[] = ["beauty", "fashion", "home", "organize"];
 /** The smallest saving worth calling a deal: under 5% ("save 9 SAR on 298") reads as no deal at all. */
 export const QUANTITY_MIN_SAVING_BPS = 500;
+/**
+ * 3 Dec 2026 (owner: "the same product on Taager has a discount on multiple pieces which we don't have"): where Taager
+ * itself publishes a price for N pieces, Taager has judged that product sells in multiples, so the deal is offered in
+ * any section and at any price. Our own section / $60 rule only decides for products Taager gives no multi-piece price.
+ */
+export const quantityAllowed = (l: Pick<OfferListing, "is_bundle" | "price_minor" | "category" | "tiers">, quantity: number, m: MarketFacts) =>
+  !l.is_bundle && ((l.tiers ?? []).some((t) => t.quantity === quantity)
+    || (l.price_minor <= usdToMinor(QUANTITY_MAX_SINGLE_USD, m) && QUANTITY_SECTIONS.includes(l.category ?? "")));
 export function quantityProposals(listings: OfferListing[], m: MarketFacts, proven = false): QuantityProposal[] {
   const out: QuantityProposal[] = [];
-  const maxSingle = usdToMinor(QUANTITY_MAX_SINGLE_USD, m);
   for (const l of listings) {
-    if (l.is_bundle || l.price_minor > maxSingle || !QUANTITY_SECTIONS.includes(l.category ?? "")) continue;
+    if (![2, 3, 4, 5].some((q) => quantityAllowed(l, q, m))) continue;
     const single = profitDelivered(l.price_minor, l, m);
     const tiers = l.tiers ?? [];
     const fresh = l.tiers ? quantityOffersDual(l.price_minor, l, { tiers }, m, proven) : [];
@@ -123,7 +130,7 @@ export function quantityProposals(listings: OfferListing[], m: MarketFacts, prov
       if (point !== undefined) byQty.set(quantity, point); else byQty.delete(quantity);
     }
     for (const [quantity, price] of [...byQty].sort((x, y) => x[0] - y[0])) {
-      if (!Number.isInteger(quantity) || quantity < 2 || quantity > 5 || price > Math.floor((quantity * l.price_minor * (10000 - QUANTITY_MIN_SAVING_BPS)) / 10000)) continue;
+      if (!Number.isInteger(quantity) || quantity < 2 || quantity > 5 || !quantityAllowed(l, quantity, m) || price > Math.floor((quantity * l.price_minor * (10000 - QUANTITY_MIN_SAVING_BPS)) / 10000)) continue;
       const qMin = offerMinimum({ floor_minor: l.floor_minor, quantity, tier_price_minor: tiers.find((t) => t.quantity === quantity)?.price_minor ?? null, proven });
       if (qMin === null || price < qMin) continue; // never under Taager's minimum for that many pieces
       const full = comboProfit([{ ...l, quantity }], price, m);

@@ -196,6 +196,17 @@ describe("offer proposals with both figures",()=>{
   expect(proven.find(p=>p.quantity===2)!.price_minor).toBeLessThan(q.find(p=>p.quantity===2)!.price_minor);
   expect(proven.every(p=>p.basis==="taager_price"&&p.profit_minor===p.profit_if_taager_minor)).toBe(true);
  });
+ it("a Taager multi-piece price opens quantity deals in any section and at any price",()=>{
+  // A 189 SAR massager (over $60, wellness): no deal before; with Taager's price for 2 pieces it gets one.
+  const tiers=[{quantity:2,price_minor:28500,cost_minor:23500}];
+  const massager=L("m",18900,14000,1,{category:"wellness",floor_minor:18000,tiers});
+  const q=quantityProposals([massager],sa);
+  expect(q.map(p=>p.quantity)).toEqual([2]);
+  expect(q[0]!.price_minor).toBeGreaterThanOrEqual(28500);
+  expect(q[0]!.profit_full_minor).toBeGreaterThanOrEqual(0);
+  expect(quantityProposals([L("n",18900,14000,1,{category:"wellness",floor_minor:18000})],sa)).toEqual([]);
+  expect(quantityProposals([L("b",18900,14000,1,{category:"wellness",floor_minor:18000,tiers,is_bundle:true})],sa)).toEqual([]);
+ });
  it("sale proposals and notes come from the listing's running Taager sale",()=>{
   const sale=taagerFacts(meta).sale!;
   const {sales,notes}=saleProposals([L("dear",19900,11500,1,{floor_minor:14500,sale,positioning:"dearer"}),L("cheap",19900,11500,2,{floor_minor:14500,sale,positioning:"cheaper"}),L("none",9900,5000,3)],sa,now);
