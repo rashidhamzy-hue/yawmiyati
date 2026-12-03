@@ -175,15 +175,36 @@ describe("margin band (owner rule, 28 Nov 2026)",()=>{
   expect(marketReference(ev,38000)).toMatchObject({basis:"exact",count:2,cheapest_minor:51900,cheapest_retailer:"souqwaffar"});
   const d=decidePrice({inputs:{cost_minor:38000,floor_minor:41000,suggested_minor:null},m:sa,competitors:ev});
   expect(d.state).toBe("priced");expect(d.competitor_basis).toBe("exact");
-  // Beating 519 at the door needs 449 (14% margin, under the band): priced at the lowest in-band price, 499, and the
-  // 449 traffic price is offered to the owner, never taken by itself.
+  // Beating 519 at the door with the fee on top needs 449 (14% margin, under the band). Session 8: the price stays at
+  // the lowest in-band price, 499, and delivery goes INSIDE it: 499 at the door beats 519 and still keeps the band.
   expect(d.price_minor).toBe(49900);expect(d.price_minor!).toBeGreaterThanOrEqual(41000);
-  expect(d.below_band_option?.price_minor).toBe(44900);
+  expect(d.delivery_included).toBe(true);expect(d.customer_total_minor).toBe(49900);expect(d.positioning).toBe("cheaper");
+  expect(d.margin_on_price_pct!).toBeGreaterThanOrEqual(15);expect(d.below_band_option).toBeNull();
   // A shop selling it under our own cost is a different item or bait: it never sets the price.
   const bait=[...ev,{retailer:"cheap",url:"https://c.sa/1",price_minor:19900,match:"exact" as const,confidence:0.7,credible:false}];
   expect(marketReference(bait,38000).cheapest_minor).toBe(51900);
   // Without our cost to compare with (research cache), untrusted sellers stay out as before.
   expect(marketReference(ev).basis).toBe("similar");
+ });
+ it("at Taager's minimum and still dearer at the door: delivery goes inside the price when the floor and band survive (session 8)",()=>{
+  // Invented figures. Cost 150, Taager's minimum 229; a reseller lists it at 254 delivered (its listed price is its door total).
+  const seller=(price:number)=>[{retailer:"reseller",url:"https://r.sa/ksa/product/x",price_minor:price,delivery_minor:0,match:"exact" as const,confidence:0.9,credible:true}];
+  const d=decidePrice({inputs:{cost_minor:15000,floor_minor:22900,suggested_minor:null},m:sa,competitors:seller(25400)});
+  // Fee on top: 229 + 28 = 257 > 254 and 219 is under Taager's minimum. Delivered: 239 (the dearest price point under 254 x 0.98).
+  expect(d).toMatchObject({state:"priced",price_minor:23900,delivery_included:true,customer_total_minor:23900,positioning:"cheaper",taager_position:"within"});
+  expect(d.profit_delivered_minor!).toBeGreaterThanOrEqual(1875);expect(d.margin_on_price_pct!).toBeGreaterThanOrEqual(15);
+  // The fee comes out of our profit: it earns less than 229 with the fee on top would, by less than the fee.
+  const onTop=netPerDelivered(22900,{cost_minor:15000,floor_minor:22900},sa,sa.defaultDeliveryRateBps);
+  expect(onTop-d.profit_delivered_minor!).toBeGreaterThan(0);expect(onTop-d.profit_delivered_minor!).toBeLessThan(2800);
+  // A thin product cannot afford it (cost 205: 229 delivered would earn under the floor): the fee stays on top, dearer and said so.
+  const thin=decidePrice({inputs:{cost_minor:20500,floor_minor:22900,suggested_minor:null},m:sa,competitors:seller(25400)});
+  expect(thin.delivery_included).toBe(false);expect(thin.positioning).toBe("dearer");expect(thin.price_minor!).toBeGreaterThanOrEqual(22900);
+  // A seller we already beat with the fee on top changes nothing.
+  const easy=decidePrice({inputs:{cost_minor:15000,floor_minor:22900,suggested_minor:null},m:sa,competitors:seller(29900)});
+  expect(easy.delivery_included).toBe(false);expect(easy.price_minor!+2800).toBeLessThanOrEqual(29900);
+  // reprice proposes the switch for a product now sold at 229 with the fee on top.
+  const r=reprice({inputs:{cost_minor:15000,floor_minor:22900,suggested_minor:null},m:sa,competitors:seller(25400),current_price_minor:22900,current_delivery_included:false});
+  expect(r).toMatchObject({action:"change",new_price_minor:23900,new_delivery_included:true});
  });
  it("never proposes a new price under Taager's minimum (live camping chair, 2 Dec 2026)",()=>{
   // Taager: cost 60, minimum 90. The same chair sells for 90 elsewhere; the price step marks 79 "below_minimum".
