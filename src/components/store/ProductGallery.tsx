@@ -1,22 +1,23 @@
-import {useEffect,useRef,useState} from "react";
+import {useRef,useState} from "react";
 import {Play} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
-import {productMediaPath,productVideoPath} from "@/lib/store/product-media";
+import {productMediaPath,productMediaSrcSet,productVideoPath} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
 
 type Slide={type:"image";id:string;alt:string}|{type:"video";id:string};
 /**
- * Swipeable gallery (native scroll snapping, no library). The first picture paints from the small
- * card-size file the listing grid already cached, then sharpens once the page is idle. Videos load
+ * Swipeable gallery (native scroll snapping, no library). Every picture carries srcset (the 360 px card file and the
+ * full picture), so the browser takes the right size from the first HTML. Videos load
  * only when the shopper presses play.
  */
 export function ProductGallery({market,images,videos}:{market:MarketCode;images:{id:string;alt:string}[];videos:string[]}){
  const copy=shopCopy(market);
  // The first video sits right after the first picture, where shoppers look for it.
  const slides:Slide[]=[...images.slice(0,1).map(i=>({type:"image" as const,...i})),...videos.slice(0,1).map(id=>({type:"video" as const,id})),...images.slice(1).map(i=>({type:"image" as const,...i})),...videos.slice(1,2).map(id=>({type:"video" as const,id}))];
- const [index,setIndex]=useState(0),[sharp,setSharp]=useState(false),[playing,setPlaying]=useState<string|null>(null);
+ // No timed swap from the small file to the full one (3 Dec: the swap became the largest paint, LCP 5.8 s, and the full
+ // picture's address was not in the first HTML): the browser picks the size from srcset straight from the HTML.
+ const [index,setIndex]=useState(0),[playing,setPlaying]=useState<string|null>(null);
  const strip=useRef<HTMLDivElement>(null);
- useEffect(()=>{const t=window.setTimeout(()=>setSharp(true),1200);return()=>window.clearTimeout(t);},[]);
  const go=(i:number)=>{const el=strip.current?.children[i] as HTMLElement|undefined;if(el&&strip.current)strip.current.scrollTo({left:el.offsetLeft-strip.current.offsetLeft,behavior:"smooth"});setIndex(i);};
  const onScroll=()=>{const el=strip.current;if(!el)return;const i=Math.round(Math.abs(el.scrollLeft)/Math.max(1,el.clientWidth));if(i!==index&&i<slides.length)setIndex(i);};
  const poster=images[0]?productMediaPath(images[0].id,360):undefined;
@@ -25,7 +26,7 @@ export function ProductGallery({market,images,videos}:{market:MarketCode;images:
    <div ref={strip} onScroll={onScroll} role="group" aria-roledescription="carousel" aria-label={copy.gallery} className="flex snap-x snap-mandatory overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
     {slides.map((s,i)=><div key={s.type+s.id} className="relative aspect-square w-full flex-none snap-center" aria-label={s.type==="image"?copy.photo(i+1,slides.length):copy.video}>
      {s.type==="image"
-      ?<img src={i===0&&!sharp?productMediaPath(s.id,360):productMediaPath(s.id)} alt={s.alt} width={800} height={800} {...(i===0?{fetchPriority:"high" as const}:{loading:"lazy" as const})} decoding="async" className="h-full w-full object-contain"/>
+      ?<img src={productMediaPath(s.id)} srcSet={productMediaSrcSet(s.id)} sizes="(min-width: 1024px) 560px, 100vw" alt={s.alt} width={800} height={800} {...(i===0?{fetchPriority:"high" as const}:{loading:"lazy" as const,decoding:"async" as const})} className="h-full w-full object-contain"/>
       :playing===s.id
        ?<video controls autoPlay playsInline poster={poster} className="h-full w-full bg-black object-contain"><source src={productVideoPath(s.id)} type="video/mp4"/></video>
        :<button type="button" onClick={()=>setPlaying(s.id)} aria-label={copy.watchVideo} className="group relative block h-full w-full">
