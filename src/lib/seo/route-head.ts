@@ -1,6 +1,7 @@
 /** Route head helpers shared by the five market storefronts. */
 import type {MarketCode} from "@/lib/store/markets";
-import {fetchPublicDetail,fetchPublicProductPage,type PublicDetail,type PublicProductPage} from "@/lib/store/public-catalog";
+import {fetchPublicDetail,parsePublicProductPage,readPublicProductPage,type PublicDetail,type PublicProductPage} from "@/lib/store/public-catalog";
+import {ssrPublicRequest} from "@/lib/store/ssr-public-request";
 import {productMediaPath,productVideoPath} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
@@ -36,12 +37,16 @@ export type ProductSeo=PublicDetail&{page?:PublicProductPage|null};
 export async function loadProductSeo(market:MarketCode,slug:string):Promise<ProductSeo|null>{
  if(typeof window!=="undefined"||!productSuffix(slug))return null;
  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
- const request=workerSafeFetch(SSR_CATALOG_TIMEOUT_MS);
+ // The Worker's own copy when it is registered (memory, edge cache, last good copy); else the database with a time limit.
+ const request=ssrPublicRequest()??workerSafeFetch(SSR_CATALOG_TIMEOUT_MS);
  try{
+  // Both answers at once: the page is checked against the detail's listing once both are in.
+  const pageRead=readPublicProductPage(origin,key,market,slug,request).catch(()=>null);
   const detail=await fetchPublicDetail(origin,key,market,slug,request);
   if(!detail)return null;
   // The approved page adds the SEO title/description and pictures; a failure keeps the plain detail.
-  const page=await fetchPublicProductPage(origin,key,market,slug,detail.listing_id,request).catch(()=>null);
+  const raw=await pageRead;
+  const page=raw===null?null:parsePublicProductPage(raw,market,detail.listing_id);
   return {...detail,page};
  }
  catch{return null;}
