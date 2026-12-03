@@ -27,7 +27,7 @@ const build=(market:MarketCode)=>{
  deliveryByDestination:"حسب "+region,totalAtDoor:"المجموع عند الاستلام",totalBeforeDelivery:"المجموع قبل التوصيل",
  freeDeliveryLeft:(amount:string)=>"بقي "+amount+" لتحصلي على توصيل مجاني",freeDeliveryReached:"حصل طلبكِ على توصيل مجاني",
  freeDeliveryWithChoice:"مع هذا الاختيار يصبح توصيل طلبكِ مجانيًا",freeDeliveryLeftWithChoice:(amount:string)=>"مع هذا الاختيار يبقى "+amount+" لتحصلي على توصيل مجاني",
- addToCartNamed:(title:string)=>"أضيفي إلى السلة: "+title,reachesFreeDelivery:"يكمل التوصيل المجاني",
+ addToCartNamed:(title:string)=>"أضيفي "+title+" إلى سلتكِ",reachesFreeDelivery:"يكمل التوصيل المجاني",
  freeDeliveryPartial:"بعض ما في سلتكِ لا يدخل في حساب التوصيل المجاني.",freeDeliveryCounts:"يدخل في حساب التوصيل المجاني",
  deliveryIncludedChip:"توصيل مجاني",deliveryIncludedNote:"التوصيل مجاني مع هذا المنتج، وتدفعين سعره فقط عند الاستلام.",
  offerUntil:(date:string)=>"العرض حتى "+date,
