@@ -13,7 +13,7 @@ export type BuyTarget={listing_id:string;slug:string;title:string;image:string|n
  * Quantity choice (single price and the approved "N for X" offers), the order buttons, and the bar that
  * keeps the order button under her thumb on phones once the main button scrolls away.
  */
-export function BuyBox({market,target,offers}:{market:MarketCode;target:BuyTarget;offers:readonly QuantityOffer[]}){
+export function BuyBox({market,target,offers,onQuantity}:{market:MarketCode;target:BuyTarget;offers:readonly QuantityOffer[];onQuantity?:(quantity:number)=>void}){
  const copy=shopCopy(market),unit=BigInt(target.price_minor);
  const real=offers.filter(o=>BigInt(o.price_minor)<unit*BigInt(o.quantity));
  const options=[1,...real.map(o=>o.quantity)].filter((q,i,a)=>a.indexOf(q)===i).sort((a,b)=>a-b).map(q=>({quantity:q,...priceForQuantity(unit,offers,q)})).filter(o=>o.quantity===1||o.saving>0n);
@@ -21,7 +21,9 @@ export function BuyBox({market,target,offers}:{market:MarketCode;target:BuyTarge
  const anchor=useRef<HTMLDivElement>(null),canOrder=useRef(false);
  useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live)canOrder.current=on||owner;});return()=>{live=false;};},[market]);
  const chosen=options.find(o=>o.quantity===quantity)??options[0]!;
- const bestSaving=options.reduce((m,o)=>o.saving>m?o.saving:m,0n);
+ // "Best value" is the choice with the lowest price per piece (cross-multiplied, no rounding); a tie goes to the smaller pack.
+ const best=options.reduce((m,o)=>o.total*BigInt(m.quantity)<m.total*BigInt(o.quantity)?o:m,options[0]!);
+ useEffect(()=>{onQuantity?.(chosen.quantity);},[chosen.quantity]); // eslint-disable-line react-hooks/exhaustive-deps
  useEffect(()=>{
   const el=anchor.current;if(!el||typeof IntersectionObserver==="undefined")return;
   const io=new IntersectionObserver(([e])=>setPinned(!!e&&!e.isIntersecting&&e.boundingClientRect.top<0),{threshold:0});
@@ -38,10 +40,10 @@ export function BuyBox({market,target,offers}:{market:MarketCode;target:BuyTarge
  return <div className="space-y-4" data-buy-box="">
   {options.length>1&&<fieldset>
    <legend className="mb-2 text-sm font-semibold">{copy.chooseQuantity}</legend>
-   <div className="grid gap-2">{options.map(o=>{const on=o.quantity===chosen.quantity;return <label key={o.quantity} className={"flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2.5 transition-colors "+(on?"border-primary bg-blush ring-1 ring-primary":"border-border bg-card hover:border-primary/40")}>
+   <div className="grid gap-2">{options.map(o=>{const on=o.quantity===chosen.quantity;return <label key={o.quantity} data-quantity-option={o.quantity} className={"flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2.5 transition-colors "+(on?"border-primary bg-blush ring-1 ring-primary":"border-border bg-card hover:border-primary/40")}>
      <input type="radio" name="quantity" value={o.quantity} checked={on} onChange={()=>{setQuantity(o.quantity);if(o.quantity>1)track("offer_selected",{market,slug:target.slug,quantity:o.quantity,value_minor:o.total.toString(),saving_minor:o.saving.toString()});}} className="h-4 w-4 accent-[var(--primary)]"/>
-     <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{label(o.quantity)}</span>{o.saving>0n&&<span className="block text-xs font-medium text-sale">{copy.save(formatPrice(o.saving,market))}</span>}</span>
-     {o.saving>0n&&o.saving===bestSaving&&options.length>2&&<span className="ym-chip ym-chip-gold">{copy.bestValue}</span>}
+     <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{label(o.quantity)}</span>{o.saving>0n&&<span className="block text-xs font-medium text-sale">{copy.save(formatPrice(o.saving,market))} · <span className="font-normal text-muted-foreground" data-unit-each="">{copy.unitEach(formatPrice(o.total/BigInt(o.quantity),market))}</span></span>}</span>
+     {o.saving>0n&&o.quantity===best.quantity&&options.length>2&&<span className="ym-chip ym-chip-gold" data-best-value="">{copy.bestValue}</span>}
      <span className="ym-price text-base">{formatPrice(o.total,market)}</span>
     </label>;})}</div>
   </fieldset>}

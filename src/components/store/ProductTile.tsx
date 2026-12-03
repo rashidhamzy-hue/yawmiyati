@@ -1,9 +1,11 @@
-import {Layers,Tag,Truck} from "lucide-react";
-import type {ReactNode} from "react";
+import {Check,Layers,Plus,Tag,Truck} from "lucide-react";
+import {useState,type ReactNode} from "react";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
 import {PRODUCT_TILE_SIZES,productMediaPath,productMediaSrcSet} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
+import {addToCart} from "@/lib/store/shop-cart";
+import {track} from "@/lib/analytics/analytics";
 
 export type TileImage={url:string;alt:string;srcSet?:string}|null|undefined;
 export const listingImage=(item:PublicListing):TileImage=>item.image?productTileImage(item.image,item.title):null;
@@ -16,6 +18,9 @@ export const productHref=(market:MarketCode,slug:string)=>`/${market}/p/${encode
 /** One product card for every grid and rail. Shows only what the released listing carries. */
 export function ProductTile({item,market,image,eager=false,showOffer=false,className=""}:{item:PublicListing;market:MarketCode;image?:TileImage;eager?:boolean;showOffer?:boolean;className?:string}){
  const copy=shopCopy(market),picture=image===undefined?listingImage(item):image,href=productHref(market,item.slug);
+ const [added,setAdded]=useState(false);
+ // One piece at the price on the card; quantity deals are chosen on the product page or in the cart (which prices them the same).
+ const add=()=>{addToCart(market,{kind:"item",listing_id:item.listing_id,slug:item.slug,title:item.title,image:item.image??null,quantity:1});track("add_to_cart",{market,slug:item.slug,quantity:1,value_minor:String(item.price_minor),source:"tile"});setAdded(true);window.setTimeout(()=>setAdded(false),2500);};
  return <article className={"group relative min-w-0 "+className} data-product-tile="" data-slug={item.slug}>
   <a href={href} className="flex h-full flex-col rounded-2xl">
    <div className="relative aspect-square overflow-hidden rounded-2xl bg-card">
@@ -36,6 +41,9 @@ export function ProductTile({item,market,image,eager=false,showOffer=false,class
      :<p className="mt-0.5 text-[11px] font-medium text-sale" data-offer-until="">{copy.offerUntil(shortDate(item.sale.ends_at,market))}</p>)}
    </div>
   </a>
+  {/* Outside the link: a 44 px button on the picture's lower corner (session 8 decision: cards can add to the cart). */}
+  <div className="pointer-events-none absolute inset-x-0 top-0 aspect-square"><button type="button" onClick={add} aria-label={copy.addToCartNamed(item.title)} data-tile-add="" className={"pointer-events-auto absolute bottom-2 end-2 grid h-11 w-11 place-items-center rounded-full shadow-lift transition-colors "+(added?"bg-success text-card":"bg-card text-primary hover:bg-primary hover:text-primary-foreground")}>{added?<Check className="h-5 w-5" aria-hidden="true"/>:<Plus className="h-5 w-5" strokeWidth={2.2} aria-hidden="true"/>}</button></div>
+  <span role="status" aria-live="polite" className="sr-only">{added?copy.addedToCart:""}</span>
  </article>;
 }
 export function TileSkeleton(){

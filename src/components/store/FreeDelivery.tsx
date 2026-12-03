@@ -1,8 +1,8 @@
-import {useMemo} from "react";
+import {useEffect,useMemo,useState} from "react";
 import type {MarketCode} from "@/lib/store/markets";
 import type {PublicListing} from "@/lib/store/public-catalog";
 import {freeDeliveryState} from "@/lib/store/free-delivery";
-import {useShopCart} from "@/lib/store/shop-cart";
+import {lineId,MAX_LINE_QUANTITY,useShopCart,type CartLine} from "@/lib/store/shop-cart";
 import {useStoreOffers} from "@/lib/store/store-offers";
 import {useStoreCatalog} from "@/lib/store/store-catalog";
 import {priceCart,useLineOffers} from "./ShopCartPage";
@@ -14,10 +14,25 @@ export function useCartFreeDelivery(market:MarketCode,rows:readonly PublicListin
  const cart=useShopCart(market),offers=useStoreOffers(market),lineOffers=useLineOffers(market,cart.lines);
  return useMemo(()=>{const priced=priceCart(cart.lines,rows,offers.bundles,lineOffers);return freeDeliveryState(priced.lines,offers,lineOffers,priced.blocked);},[cart.lines,rows,offers,lineOffers]);
 }
-/** Product page: how far the cart is from free delivery. Shown only for a product that counts toward it. */
-export default function ProductFreeDelivery({market}:{market:MarketCode}){
- const catalog=useStoreCatalog(market);
- const state=useCartFreeDelivery(market,catalog.state==="ready"?catalog.rows:NO_ROWS);
- return <FreeDeliveryBar market={market} state={state} where="product"/>;
+export type Choice={listing_id:string;slug:string;title:string;image:string|null;quantity:number};
+/** The cart as it would be after adding her current choice (same rule as addToCart: quantities add up to the line limit). */
+export function cartWithChoice(lines:readonly CartLine[],choice:Choice):CartLine[]{
+ const id="i:"+choice.listing_id,has=lines.some(l=>lineId(l)===id);
+ return has?lines.map(l=>lineId(l)===id?{...l,quantity:Math.min(MAX_LINE_QUANTITY,l.quantity+choice.quantity)}:l):[...lines,{kind:"item" as const,listing_id:choice.listing_id,slug:choice.slug,title:choice.title,image:choice.image,quantity:Math.min(MAX_LINE_QUANTITY,choice.quantity)}];
 }
-
+/**
+ * Product page: how far her order would be from free delivery WITH the choice she is looking at (cart + this
+ * product at the chosen quantity). Nothing is shown until the catalogue and her stored cart are read, so the
+ * bar never states a figure that ignores what she already has (session 8: it said "300 left" with a full cart).
+ */
+export default function ProductFreeDelivery({market,choice}:{market:MarketCode;choice:Choice}){
+ const catalog=useStoreCatalog(market),cart=useShopCart(market),offers=useStoreOffers(market);
+ const [hydrated,setHydrated]=useState(false);
+ useEffect(()=>{setHydrated(true);},[]);
+ const lines=useMemo(()=>cartWithChoice(cart.lines,choice),[cart.lines,choice.listing_id,choice.quantity]); // eslint-disable-line react-hooks/exhaustive-deps
+ const lineOffers=useLineOffers(market,lines),rows=catalog.state==="ready"?catalog.rows:NO_ROWS;
+ const state=useMemo(()=>{const priced=priceCart(lines,rows,offers.bundles,lineOffers);return freeDeliveryState(priced.lines,offers,lineOffers,priced.blocked);},[lines,rows,offers,lineOffers]);
+ // The chosen product's own offers must be read before its line can be priced: wait for them.
+ if(!hydrated||catalog.state!=="ready"||!lineOffers.has(choice.listing_id))return null;
+ return <FreeDeliveryBar market={market} state={state} where="product" preview/>;
+}

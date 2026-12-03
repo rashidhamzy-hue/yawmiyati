@@ -1,5 +1,5 @@
 import {describe,expect,it,vi} from "vitest";
-import {render,screen} from "@testing-library/react";
+import {fireEvent,render,screen} from "@testing-library/react";
 vi.mock("@/lib/analytics/analytics",()=>({track:vi.fn()}));
 import {freeDeliveryState,lineEligible,timeLeft,type FreeDeliveryLine} from "../lib/store/free-delivery";
 import {parseStoreOffers,type StoreOffers} from "../lib/store/store-offers";
@@ -108,5 +108,27 @@ describe("structured data for offers and sets",()=>{
   const p=productNode("sa",row("blender","12900",{sale:{ends_at:"2026-12-28T19:59:59Z",list_price_minor:"14900"}}))!;
   expect((p.offers as {priceValidUntil?:string}).priceValidUntil).toBe("2026-12-28");
   expect((productNode("sa",row("blender","12900"))!.offers as {priceValidUntil?:string}).priceValidUntil).toBeUndefined();
+ });
+});
+describe("session 8: the product page speaks about her choice, the card can add to the cart",()=>{
+ it("with a choice the bar says what the order would be, and records nothing as reached",()=>{
+  vi.mocked(track).mockClear();
+  const left=freeDeliveryState([item("a",25000n,row("a","25000",{free_delivery:true}))],offers(),none);
+  const {unmount}=render(<FreeDeliveryBar market="sa" state={left} where="product" preview/>);
+  expect(screen.getByText(/مع هذا الاختيار يبقى/)).toBeTruthy();
+  expect(document.querySelector("[data-free-delivery]")?.getAttribute("data-left-minor")).toBe("15000");
+  unmount();
+  const reached=freeDeliveryState([item("a",45000n,row("a","45000",{free_delivery:true}))],offers(),none);
+  render(<FreeDeliveryBar market="sa" state={reached} where="product" preview/>);
+  expect(screen.getByText("مع هذا الاختيار يصبح توصيل طلبكِ مجانيًا")).toBeTruthy();
+  expect(vi.mocked(track).mock.calls.some(c=>c[0]==="free_delivery_reached")).toBe(false);
+ });
+ it("a product card adds one piece to the cart without leaving the page",()=>{
+  window.localStorage.clear();
+  render(<ProductTile item={row("tile-a","12900")} market="sa"/>);
+  const button=document.querySelector<HTMLButtonElement>("[data-tile-add]")!;
+  expect(button.closest("a")).toBeNull();
+  fireEvent.click(button);fireEvent.click(button);
+  expect(JSON.parse(window.localStorage.getItem("yawmiyati.cart.v1.sa")!).lines).toEqual([expect.objectContaining({listing_id:"tile-a",quantity:2})]);
  });
 });

@@ -26,6 +26,16 @@ describe("recommendations from the released catalogue",()=>{
   const picks=cartAddOns([rows[2]!],rows).map(r=>r.slug);
   expect(picks).toEqual(["rack","lamp"]);
  });
+ it("short of free delivery: the cheapest counting pieces that close the gap come first, never one over twice the gap",()=>{
+  const counted=rows.map(r=>({...r,free_delivery:r.slug!=="lamp"}));
+  // Blender (150) in the cart, 90 left: rack (99) closes it; lamp does not count; serum (60) is too small; grill (225) is over twice the gap.
+  const picks=cartAddOns([counted[2]!],counted,3,9000n).map(r=>r.slug);
+  expect(picks[0]).toBe("rack");expect(picks).not.toContain("grill");expect(picks).not.toContain("sofa");
+  // No gap: the usual suggestions, unchanged.
+  expect(cartAddOns([counted[2]!],counted,4,0n).map(r=>r.slug)).toEqual(["rack","lamp"]);
+  // A gap nothing can close alone: the usual suggestions.
+  expect(cartAddOns([counted[5]!],counted,4,100000n).map(r=>r.slug)).toEqual(cartAddOns([counted[5]!],counted,4).map(r=>r.slug));
+ });
  it("is the same for every shopper: results depend only on the catalogue and the inputs",()=>{
   expect(completeTheSet(rows[0]!,rows)).toEqual(completeTheSet(rows[0]!,[...rows].reverse()));
  });
