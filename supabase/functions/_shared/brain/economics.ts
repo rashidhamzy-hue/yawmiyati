@@ -24,8 +24,12 @@ export function expectedPerOrder(profit: number, deliveryRateBps: number, m: Mar
   return Math.floor((profit * deliveryRateBps - m.refusalChargeMinor * (10000 - deliveryRateBps)) / 10000);
 }
 
-/** Shopper-friendly price points at or above `from`, up to `to` (minor units). */
-export function pricePoints(from: number, to: number, m: MarketFacts): number[] {
+/**
+ * Shopper-friendly price points at or above `from`, up to `to` (minor units).
+ * `fine` keeps every ...9 ending above 300 too (409, 419 ...): for the price of SEVERAL pieces, where the coarse
+ * 349 / 399 / 449 grid pushed "3 for" prices above "2 for + 1" (3 Dec 2026 audit: 3 for 449 beside 2 for 289 + 159).
+ */
+export function pricePoints(from: number, to: number, m: MarketFacts, fine = false): number[] {
   const unit = 10 ** m.minorDigits;
   const out = new Set<number>();
   const ceilTo = (v: number, step: number) => Math.ceil(v / step) * step;
@@ -38,7 +42,7 @@ export function pricePoints(from: number, to: number, m: MarketFacts): number[] 
   } else {
     // ...9 endings: 49, 59, ... 99, 109 ... ; above 300 step 50 (349, 399)
     for (let whole = Math.ceil(from / unit); whole * unit <= to; whole++) {
-      const ok = whole < 300 ? whole % 10 === 9 : whole % 50 === 49;
+      const ok = whole < 300 || fine ? whole % 10 === 9 : whole % 50 === 49;
       if (ok) out.add(whole * unit);
     }
   }
@@ -53,6 +57,26 @@ export type CompetitorEvidence = {
   /** false when the seller looked unreliable during research (no address or policy pages, marketplace reseller with no ratings, price far off the rest). */
   credible?: boolean;
 };
+
+/** Evidence as stored: where it came from and when it was seen. */
+export type DatedEvidence = CompetitorEvidence & { source?: string | null; seen_at?: string | null };
+export const RESELLER_SOURCE = "taager_reseller", RESELLER_FRESH_DAYS = 3;
+/** Research is refreshed after 14 days; the price audit calls evidence stale two days after that. */
+export const RESEARCH_STALE_DAYS = 16;
+const hostOf = (url: string): string => { try { return new URL(url).hostname.replace(/^www\./, "").toLowerCase(); } catch { return ""; } };
+/**
+ * The rows a price may be compared with today (one rule for re-pricing and the price audit):
+ * - a reseller's price read by SKU counts only while fresh (it is read again every day; an old one may be a price they dropped);
+ * - where a shop's own live price was read by SKU, older web-research rows of that same shop are dropped. 3 Dec 2026
+ *   audit: research rows of the same reseller, days old and at a lower price, were still "the cheapest seller" beside
+ *   its live price.
+ */
+export function usableEvidence<T extends DatedEvidence>(rows: T[], now: number): T[] {
+  const freshFrom = now - RESELLER_FRESH_DAYS * 86_400_000;
+  const kept = rows.filter((r) => r.source !== RESELLER_SOURCE || (!!r.seen_at && Date.parse(r.seen_at) >= freshFrom));
+  const live = new Set(kept.filter((r) => r.source === RESELLER_SOURCE).map((r) => hostOf(r.url)).filter(Boolean));
+  return kept.filter((r) => r.source === RESELLER_SOURCE || !live.has(hostOf(r.url)));
+}
 
 /** Relative demand at our delivered total vs the market's delivered reference (no data -> 1). */
 export function conversionFactor(ourTotal: number, compTotal: number | null): number {
@@ -88,7 +112,9 @@ export function netPerDelivered(price: number, inp: ProfitInputs, m: MarketFacts
   return profitDelivered(price, inp, m, freeDelivery) - undeliveredCostPerDelivered(deliveryRateBps, m);
 }
 export const marginBps = (net: number, price: number): number => (price > 0 ? Math.floor((net * 10000) / price) : 0);
-export const floorMinor = (m: MarketFacts): number => usdToMinor(MARGIN_BAND.floorUsd, m);
+/** The floor in US dollars for this market: its own figure when it has one (Saudi US$5), the general US$2 otherwise. */
+export const floorUsd = (m: MarketFacts): number => m.marginFloorUsd ?? MARGIN_BAND.floorUsd;
+export const floorMinor = (m: MarketFacts): number => usdToMinor(floorUsd(m), m);
 
 export type MarketReference = { basis: "exact" | "similar" | "none"; count: number; ignored: number; median_minor: number | null; cheapest_minor: number | null; cheapest_retailer: string | null };
 /**
@@ -209,7 +235,7 @@ export function decidePrice(args: {
   if (!inBand.length) {
     // Margin rises with price, so an empty band means the floor itself needs more than 50%.
     pick = earning[0];
-    exception = { kind: "above_band", reason: `Low-cost item: earning the US$${MARGIN_BAND.floorUsd} floor per delivered order needs a ${pct(pick.bps)}% margin, above the 50% band.` };
+    exception = { kind: "above_band", reason: `Low-cost item: earning the US$${floorUsd(m)} floor per delivered order needs a ${pct(pick.bps)}% margin, above the 50% band.` };
   } else if (targetTotal === null) {
     pick = [...inBand].reverse().find((r) => r.price <= anchor) ?? inBand[0];
     notes.push(pick.price === anchor ? "No competing retailer found: priced at Taager's default selling price." : "No competing retailer found: Taager's default selling price moved into the 15-50% band.");
@@ -292,15 +318,27 @@ export function reprice(args: Parameters<typeof decidePrice>[0] & { current_pric
   const net = netPerDelivered(args.current_price_minor, { cost_minor: cost, floor_minor: args.inputs.floor_minor }, m, rate, !!args.current_delivery_included);
   const usd = (v: number) => "US$" + (Math.round(minorToUsd(v, m) * 100) / 100).toFixed(2);
   const next = decision.state === "priced" ? { new_price_minor: decision.price_minor, new_delivery_included: !!decision.delivery_included } : {};
-  if (net < floorMinor(m)) return { action: "pause", reason: `This price now earns ${usd(net)} per delivered order, under the US$${MARGIN_BAND.floorUsd} floor.`, ...next, decision };
+  if (net < floorMinor(m)) return { action: "pause", reason: `This price now earns ${usd(net)} per delivered order, under the US$${floorUsd(m)} floor.`, ...next, decision };
   if (decision.state !== "priced") return { action: "keep", reason: "No better price could be worked out (" + decision.blocked_reason + "); the current one still earns " + usd(net) + ".", decision };
   // Never propose a price under Taager's minimum (owner rule until G1 proves Taager accepts it). 2 Dec 2026: five
   // Saudi prices were proposed and approved under it because the decision only MARKED it "below_minimum".
   if (decision.taager_position === "below_minimum")
     return { action: "keep", reason: `Shops sell under Taager's minimum; the price stays at or above it (current ${usd(args.current_price_minor)}, margin ${pct(marginBps(net, args.current_price_minor))}%).`, decision };
+  // Taager's own limits bind until G1: a live price outside them moves even when the change is small.
+  const max = args.inputs.max_minor ?? null, min = args.inputs.floor_minor;
+  if (max !== null && max > 0 && args.current_price_minor > max && decision.price_minor! <= max)
+    return { action: "change", reason: "The price is above Taager's maximum selling price; lowered to stay inside it.", ...next, decision };
+  if (min !== null && args.current_price_minor < min && decision.price_minor! >= min)
+    return { action: "change", reason: "The price is under Taager's minimum selling price; raised to it.", ...next, decision };
   const bps = marginBps(net, args.current_price_minor);
   const outside = bps < MARGIN_BAND.minBps || bps > MARGIN_BAND.maxBps;
   if (outside && !args.exception_approved && !decision.band_exception) return { action: "change", reason: `Margin is now ${pct(bps)}%, outside the 15-50% band.`, ...next, decision };
+  // Dearer at the door than the cheapest exact seller while the rule has a price that is not: move, however small the
+  // step (the 4% rule below is against flicker, not a licence to stay above a seller we can beat).
+  const curDoor = args.current_price_minor + (args.current_delivery_included ? 0 : m.shippingMinor);
+  if (decision.competitor_basis === "exact" && decision.competitor_cheapest_minor != null && curDoor > decision.competitor_cheapest_minor
+    && decision.customer_total_minor! < decision.competitor_cheapest_minor && decision.customer_total_minor! < curDoor)
+    return { action: "change", reason: `${decision.competitor_cheapest_retailer ?? "A shop"} sells the same product for less at the door: a lower price fits the rules.`, ...next, decision };
   const moved = Math.abs(decision.price_minor! - args.current_price_minor) / args.current_price_minor;
   if (moved >= 0.04 || !!decision.delivery_included !== !!args.current_delivery_included) return { action: "change", reason: decision.price_minor! < args.current_price_minor ? "Shops got cheaper or Taager's cost fell: a lower price now fits." : "Taager's cost or shop prices rose: a higher price now fits.", ...next, decision };
   return { action: "keep", reason: `Still right: ${pct(bps)}% margin, ${usd(net)} per delivered order.`, decision };

@@ -104,8 +104,8 @@ describe("the brain's daily loop",()=>{
   // Orders: 7 Saudi fixture orders stored without anything personal; the sync cursor moves to the newest change.
   expect(saved.orders).toHaveLength(7);expect(JSON.stringify(saved.orders)).not.toMatch(/Fixture|street|example\.invalid/);
   expect(saved.syncState.synced_through).toBe("2026-12-01T02:00:00.000Z");
-  // Re-pricing: B sells at 53 against Taager's cost of 45 (79 fits now): a change is proposed; A is left alone.
-  expect(saved.reprice.map(x=>x.listing_id)).toEqual(["b"]);expect(saved.reprice[0]).toMatchObject({action:"change",new_price_minor:7900});
+  // Re-pricing: B sells at 53 against Taager's cost of 45, under Saudi's US$5 floor: hidden with the price that fits (79); A is left alone.
+  expect(saved.reprice.map(x=>x.listing_id)).toEqual(["b"]);expect(saved.reprice[0]).toMatchObject({action:"pause",new_price_minor:7900});
   // C: 1 delivered of 10 finished orders at a 32% planning rate → hidden now, with the reason.
   expect(saved.paused).toEqual(["c"]);
   const b=saved.brief;

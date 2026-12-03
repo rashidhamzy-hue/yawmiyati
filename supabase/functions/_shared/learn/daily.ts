@@ -4,7 +4,8 @@
 // finished orders are mostly refused (reversible in /admin) and file proposals for the owner.
 import { minorToUsd, type Market, type MarketFacts } from "../brain/markets.ts";
 import type { Db } from "../brain/db.ts";
-import { decidePrice, reprice, type CompetitorEvidence } from "../brain/economics.ts";
+import { decidePrice, reprice, usableEvidence, type CompetitorEvidence, type DatedEvidence } from "../brain/economics.ts";
+import { decimalToMinor } from "../brain/markets.ts";
 import { reviewLivePages } from "../brain/page-review.ts";
 import { prefilter } from "../brain/selection.ts";
 import { normalizeTaager, TAAGER_MAPPING, type TaagerCatalogRow } from "../brain/taager-normalize.ts";
@@ -18,7 +19,8 @@ import { buildBrief, type Brief, type BriefInput, type BriefProduct, type DailyO
 import { seasonalPlans } from "./seasonal.ts";
 import { loadMarket, rulesBrief } from "../brain/taager-facts.ts";
 import { refreshStaleResearch } from "./research-refresh.ts";
-import { refreshResellerPrices, RESELLER_FRESH_DAYS, RESELLER_SOURCE } from "./reseller-prices.ts";
+import { refreshResellerPrices } from "./reseller-prices.ts";
+import { auditPrices, type AuditInput, type AuditResult } from "../brain/price-audit.ts";
 
 export type DailyDeps = {
   db: Db; market: Market; now?: () => number; fetchImpl?: typeof fetch;
@@ -121,7 +123,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
       if (!l || !w.visible) continue;
       const v = productVerdict(w.counts, m, { planningDeliveryBps: planning, marginPct: null, doorTotalMinor: null, cheapestMinor: null, medianMinor: null });
       if (v.verdict !== "pause_high_refusal") continue;
-      if (await d.db.rpc<boolean>("brain_pause_listing", { p_store: d.market, p_listing: w.listing_id, p_reason: v.why })) pausedToday.push({ title: w.title, reason: v.why });
+      if (await d.db.rpc<boolean>("brain_pause_listing", { p_store: d.market, p_listing: w.listing_id, p_reason: v.why, p_kind: "refusals" })) pausedToday.push({ title: w.title, reason: v.why });
     }
   }, undefined);
 
@@ -203,6 +205,24 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     }
   }, undefined);
 
+  // 7c4. Supplier data that cannot be right (placeholder costs, no room at Taager's minimum, a cost far from its
+  //      category): such a product is hidden until Taager's figures are sane again, and comes back by itself.
+  await attempt("supplier_data", async () => {
+    const r = await d.db.rpc<{ suspect?: number; hidden?: number; back?: number }>("supplier_data_apply", { p_store: d.market });
+    steps.supplier_data = `${Number(r?.suspect) || 0} suspect rows in Taager's catalogue, ${Number(r?.hidden) || 0} hidden, ${Number(r?.back) || 0} back`;
+    if (Number(r?.hidden) > 0) notes.push(`${r!.hidden} product(s) hidden because Taager's figures for them cannot be right (see the store check).`);
+  }, undefined);
+
+  // 7c5. The price audit: every live price against the rules that set it (cost, Taager's minimum and maximum, the
+  //      15-50% band, the floor, the cheapest exact seller, every live deal). Saved; the store check below shows the
+  //      flags per product, so a wrong price is in /admin the next morning.
+  await attempt("price_audit", async () => {
+    const r = await runPriceAudit(d.db, d.market, m, now);
+    const parts = Object.entries(r.counts).sort((a, b) => b[1]! - a[1]!).map(([k, n]) => `${n} ${k.replace(/_/g, " ")}`);
+    steps.price_audit = `${r.flagged} flagged of ${r.products}`;
+    notes.push(r.flagged ? `Price audit: ${r.flagged} of ${r.products} live prices break a rule (${parts.join(", ")}).` : `Price audit: all ${r.products} live prices pass every rule.`);
+  }, undefined);
+
   // 7d. The store check (the rules, over every product on the store): its summary goes into the brief's notes.
   await attempt("store_check", async () => {
     const c = await d.db.rpc<{ products?: unknown[]; products_on_store?: number; counts?: Record<string, number>; sections?: { category: string; visible: number; thin: boolean }[] }>("store_check_core", { p_store: d.market });
@@ -252,6 +272,16 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   return { day: today, brief, proposals: proposals.length, steps };
 }
 
+/** The price audit over every live product, with the pricing rules themselves (brain/price-audit.ts). Saved unless `save` is false. */
+export async function runPriceAudit(db: Db, market: Market, m: MarketFacts, now: number, save = true): Promise<AuditResult> {
+  const inp = (await db.rpc<Partial<AuditInput> | null>("price_audit_input_core", { p_store: market })) ?? {};
+  const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? v as T[] : []);
+  const result = auditPrices({ listings: arr(inp.listings), offers: arr(inp.offers), daily_offers: arr(inp.daily_offers), evidence: arr(inp.evidence),
+    delivery_rate_bps: typeof inp.delivery_rate_bps === "number" ? inp.delivery_rate_bps : null }, m, now);
+  if (save) await db.rpc("price_audit_save", { p_store: market, p_result: result });
+  return result;
+}
+
 /**
  * Standing offers (quantity deals, our own sets, delivery included, the free-delivery rule, sales), worked out from
  * today's products and costs with the same never-a-loss rules as the owner page. Proposals only: each waits in the
@@ -285,19 +315,20 @@ export async function proposeReprices(db: DailyDeps["db"], market: string, m: Ma
   const res = { changes: 0, pauses: 0, examples: [] as { title: string; reason: string }[], rows: [] as Record<string, unknown>[] };
   const live = listings.filter((l) => l.hidden_reason === null || l.hidden_reason === "margin_below_floor" || l.hidden_reason === "below_supplier_cost");
   if (!live.length) return res;
-  const evidence = new Map<string, CompetitorEvidence[]>();
+  const evidence = new Map<string, CompetitorEvidence[]>(), maxPrice = new Map<string, number>();
   for (let i = 0; i < live.length; i += 80) {
     const skus = live.slice(i, i + 80).map((l) => `"${l.sku.replace(/"/g, "")}"`).join(",");
-    const rows = await db.select<CompetitorEvidence & { sku: string; source?: string | null; seen_at?: string | null }>("market_price_evidence", `select=sku,retailer,url,price_minor,delivery_minor,match,confidence,credible,source,seen_at&store_code=eq.${market}&sku=in.(${skus})&limit=2000`);
-    // A reseller's price is used only while fresh (it is read again every day; an old one may be a price they dropped).
-    const freshFrom = Date.now() - RESELLER_FRESH_DAYS * 86_400_000;
-    for (const { source, seen_at, ...r } of rows) {
-      if (source === RESELLER_SOURCE && !(seen_at && Date.parse(seen_at) >= freshFrom)) continue;
-      evidence.set(r.sku, [...(evidence.get(r.sku) ?? []), { ...r, confidence: Number(r.confidence) }]);
-    }
+    const rows = await db.select<DatedEvidence & { sku: string }>("market_price_evidence", `select=sku,retailer,url,price_minor,delivery_minor,match,confidence,credible,source,seen_at&store_code=eq.${market}&sku=in.(${skus})&limit=2000`);
+    const bySku = new Map<string, (DatedEvidence & { sku: string })[]>();
+    for (const r of rows) bySku.set(r.sku, [...(bySku.get(r.sku) ?? []), { ...r, confidence: Number(r.confidence) }]);
+    // One rule for which rows count today (fresh reseller prices; a shop's live price replaces older research of it).
+    for (const [sku, list] of bySku) evidence.set(sku, usableEvidence(list, Date.now()));
+    // Taager's maximum selling price: a re-price never goes above it (3 Dec 2026 audit: the re-price step did not read it).
+    const fin = await db.select<{ sku: string; financials: { maxPrice?: unknown; pricingRange?: { max?: unknown } } | null }>("taager_catalog", `select=sku,financials&market=eq.${market}&sku=in.(${skus})&limit=200`);
+    for (const t of fin) { const v = decimalToMinor(t.financials?.pricingRange?.max ?? t.financials?.maxPrice, m.minorDigits); if (v && v > 0) maxPrice.set(t.sku, v); }
   }
   for (const l of live) {
-    const r = reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null }, competitors: evidence.get(l.sku) ?? [], m, deliveryRateBps: planning,
+    const r = reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null, max_minor: maxPrice.get(l.sku) ?? null }, competitors: evidence.get(l.sku) ?? [], m, deliveryRateBps: planning,
       current_price_minor: l.price_minor, current_delivery_included: l.pricing?.delivery_included === true, exception_approved: !!l.pricing?.band_exception });
     // No shop evidence for this product: keep a price that still earns the floor rather than drift to Taager's default.
     if (r.action === "change" && !(evidence.get(l.sku)?.length)) continue;
