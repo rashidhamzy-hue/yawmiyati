@@ -180,6 +180,25 @@ describe("session 8: the first HTML never waits long for the catalogue",()=>{
   const next=await readPublic(catalog,w.deps);
   expect(next.headers.get("x-yawmiyati-copy")).toBe("fresh");expect(await next.json()).toEqual([{slug:"live",price_minor:"8900"}]);
  });
+ it("a copy this Worker holds (under 30 minutes) answers at once while the database refreshes it; the next page is asked ahead",async()=>{
+  const w=slowWorld(80);
+  await readPublic(catalog,w.deps);                      // the Worker now holds a copy
+  w.tick(5*60_000);w.set("ok",[{slug:"newer",price_minor:"7900"}]);
+  const started=Date.now(),r=await readPublicQuick(catalog,w.deps,200);
+  expect(Date.now()-started).toBeLessThan(60);          // no wait for the 80 ms database, no wait for the budget
+  expect(r.headers.get("x-yawmiyati-copy")).toBe("last-good");expect(await r.json()).toEqual([{slug:"a",price_minor:"9900"}]);
+  await Promise.all(w.background);
+  // Page 2 of the catalogue was asked for by the same call (not by a second request after page 1 came back).
+  expect(w.calls.map(c=>c.body.p_offset).sort()).toEqual([0,0,100]);
+  const next=await readPublicQuick(catalog,w.deps,200);
+  expect(next.headers.get("x-yawmiyati-copy")).toBe("fresh");expect(await next.json()).toEqual([{slug:"newer",price_minor:"7900"}]);
+  // Two readers at once share one read.
+  resetEdgeMemory();const before=w.calls.length;
+  const [x,y]=await Promise.all([readPublicQuick(catalog,w.deps,200),readPublicQuick(catalog,w.deps,200)]);
+  expect(await x.json()).toEqual(await y.json());
+  await Promise.all(w.background);
+  expect(w.calls.length-before).toBe(2); // page 1 and page 2, once each
+ });
  it("no stored copy, or one older than 30 minutes: it waits for the database (never an older copy)",async()=>{
   const none=slowWorld(60);
   expect((await readPublicQuick(catalog,none.deps,10)).headers.get("x-yawmiyati-copy")).toBe("database");
