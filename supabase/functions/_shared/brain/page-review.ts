@@ -120,7 +120,7 @@ export function shopperView(pg: Record<string, unknown>, priceMinor: number | nu
 }
 
 export async function reviewLivePages(d: { db: Db; market: string; anthropicKey: string; model: string; fetchImpl?: typeof fetch; limit?: number; only?: string[];
-  staleOnly?: boolean; act?: boolean }): Promise<ReviewResult> {
+  staleOnly?: boolean; act?: boolean; deadline?: number }): Promise<ReviewResult> {
   const out: ReviewResult = { reviewed: 0, ok: 0, fix: 0, hide: 0, paused: [], failed: 0, cost_microusd: 0, findings: [], errors: [] };
   // Every failure says why (2 Dec: 36 of 56 reviews failed silently).
   const fail = (sku: string, reason: string) => { out.failed++; out.errors!.push({ sku, reason: reason.slice(0, 240) }); };
@@ -150,6 +150,8 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
     }
   };
   for (const l of rows) {
+    // Stops in time to answer; the rest is picked up by the next run (it is still stale).
+    if (d.deadline && Date.now() > d.deadline) { out.stopped = `time: ${rows.length - rows.indexOf(l)} left for the next run`; break; }
     const budget = await d.db.rpc<{ remaining_microusd?: number } | null>("brain_budget_state_core", {}).catch(() => null);
     if (budget && typeof budget.remaining_microusd === "number" && budget.remaining_microusd < 100_000) { out.stopped = "monthly AI budget"; break; }
     try {

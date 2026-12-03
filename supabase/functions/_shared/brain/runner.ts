@@ -1102,7 +1102,7 @@ export const MAX_REVIEW_REVISIONS = 2;
  * reviewer's exact findings, checked by the same rules as a build, and replaced on the store only when clean.
  * Price, photos and offers stay as they are on the store. The next daily review reads the new version.
  */
-export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: string[] } = {}): Promise<ReviseResult> {
+export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: string[]; deadline?: number } = {}): Promise<ReviseResult> {
   const out: ReviseResult = { revised: [], still_flagged: [], skipped: [], cost_microusd: 0 };
   if (!d.anthropicKey) throw Error("missing_anthropic_key");
   const m = (await loadMarket(d.db, d.market)).m;
@@ -1114,6 +1114,9 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
     .slice(0, opts.limit ?? 15);
   const runs = new Map<string, Run>();
   for (const l of listings) {
+    // A batch stops in time to answer (session 8: 20 rewrites in one call ran the function out of resources and it
+    // died with 546, reporting nothing). What is left waits for the next call.
+    if (opts.deadline && Date.now() > opts.deadline) { out.stopped = `time: ${listings.length - listings.indexOf(l)} left for the next run`; break; }
     const r = reviews.get(l.listing_id)!;
     const est = estimateMax(settings.content_model, 4200, 3500, 0) * 2;
     if ((await budgetRoom(d, { id: l.run_id, store_code: d.market, summary: {} } as unknown as Run, settings)).room < est) { out.stopped = "AI budget"; break; }
