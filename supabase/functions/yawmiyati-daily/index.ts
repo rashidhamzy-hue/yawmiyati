@@ -12,6 +12,7 @@
 //   advance   one step of one running build (scheduler every minute, or right after a build is started). The build runs on
 //             the server; /admin only shows progress. A step that moved the build forward calls the next one at once.
 //   model_trial  writes the latest build's pages again with another model, stores them, publishes nothing.
+//   audit     the price audit of every live product (scheduler secret only; see scripts/price-audit.ts).
 //   smoke     the live smoke test: one cheap real AI call per kind of answer (deploy workflow, scheduler, owner button).
 // It never publishes or switches a flag. It spends AI money only to refresh stale shop prices, inside the daily cap.
 // It approves by itself only when the owner switched autopilot on for the market (database function brain_autopilot_apply).
@@ -21,7 +22,8 @@ import { isMarket, type Market } from "../_shared/brain/markets.ts";
 import { planningBaseBps } from "../_shared/brain/runner.ts";
 import { proposeDailyOffers, type DailyInputs } from "../_shared/brain/daily-offers.ts";
 import { reviewLivePages } from "../_shared/brain/page-review.ts";
-import { proposeReprices, proposeStandingOffers, runDaily } from "../_shared/learn/daily.ts";
+import { proposeReprices, proposeStandingOffers, runDaily, runPriceAudit } from "../_shared/learn/daily.ts";
+import { auditTable, floorUsd, freeDeliveryCandidates } from "../_shared/brain/price-audit.ts";
 import { refreshResellerPrices } from "../_shared/learn/reseller-prices.ts";
 import { contentTrial, reviseFromReviews, step, waitingForBatches } from "../_shared/brain/runner.ts";
 import { knownModel } from "../_shared/brain/anthropic.ts";
@@ -166,6 +168,20 @@ Deno.serve(async (req) => {
       const resellers = await refreshResellerPrices({ db, market: store, m, skus }).catch(() => null);
       const r = await proposeReprices(db, store, m, planningBaseBps(settings as never, lastRun, m), undefined, !dry);
       return json({ changes: r.changes, pauses: r.pauses, saved: !dry, resellers, rows: r.rows }, 200);
+    }
+    if (body.action === "audit") {
+      // Scheduler secret only: the price audit on its own (brain/price-audit.ts). Saved unless dry; the answer carries the
+      // counts, the flagged rows and, on request, every row and the free-delivery thresholds side by side.
+      if (!byCron) return json({ error: "unauthorized" }, 401);
+      const b = body as { dry?: unknown; rows?: unknown; thresholds?: unknown };
+      const { m } = await loadMarket(db, store);
+      const r = await runPriceAudit(db, store, m, Date.now(), b.dry !== true);
+      const thresholds = Array.isArray(b.thresholds) ? (b.thresholds.filter((x) => Number.isSafeInteger(x) && (x as number) > 0) as number[]).slice(0, 8) : [];
+      const listings = thresholds.length ? ((await db.rpc<{ listings?: { price_minor: number; cost_minor: number | null; floor_minor: number | null }[] }>("price_audit_input_core", { p_store: store }))?.listings ?? []) : [];
+      return json({ audited_at: r.audited_at, products: r.products, flagged: r.flagged, counts: r.counts, dearer_at_lowest_allowed: r.dearer_at_lowest_allowed, no_exact_seller: r.no_exact_seller, saved: b.dry !== true,
+        sets: r.sets, rows: b.rows === "all" ? r.rows : b.rows === "none" ? [] : r.rows.filter((x) => x.flags.length),
+        ...(b.rows === "table" ? { table: auditTable(r, m) } : {}),
+        ...(thresholds.length ? { free_delivery: freeDeliveryCandidates(listings, m, thresholds, floorUsd(m)) } : {}) }, 200);
     }
     if (body.action === "smoke") {
       const trigger = byCron ? (body.trigger === "deploy" ? "deploy" : "schedule") : "owner";

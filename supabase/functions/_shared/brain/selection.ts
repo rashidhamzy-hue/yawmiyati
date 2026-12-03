@@ -4,7 +4,8 @@ import { SECTION_AFFINITY } from "./affinity.ts";
 import { minorToUsd, type MarketFacts } from "./markets.ts";
 import type { OfferRow } from "./woo-normalize.ts";
 import type { PriceDecision } from "./economics.ts";
-import { demandFactor, demandSignals, nearDuplicates, titleOverlap, type StockPoint } from "./taager-economics.ts";
+import { demandFactor, demandSignals, nearDuplicates, taagerFacts, titleOverlap, type StockPoint } from "./taager-economics.ts";
+import { medianCost, supplierSanity } from "./supplier-sanity.ts";
 
 // "kids" (mother & kids) is a storefront section like the others since 28 Nov 2026 (photo + migration 20261130160000).
 export const STORE_CATEGORIES = ["kids", "home", "kitchen", "beauty", "fashion", "wellness", "organize"] as const;
@@ -128,6 +129,8 @@ export function prefilterScan(offers: OfferRow[], mapping: FieldMapping, m: Mark
     if (econ.cost_minor === null || econ.floor_minor === null) reasons.push("economics_unknown");
     else if (econ.floor_minor < econ.cost_minor) reasons.push("minimum_price_below_cost");
     else if (econ.floor_minor === econ.cost_minor && mapping.confidence !== "owner") reasons.push("no_margin_at_minimum_price");
+    // Supplier figures that cannot be right (placeholder costs, a quantity price dearer per piece than singles): out before any paid step.
+    if (!reasons.length) for (const issue of supplierSanity({ cost_minor: econ.cost_minor, floor_minor: econ.floor_minor, tiers: taagerFacts(o.meta).tiers })) reasons.push("supplier_data:" + issue);
     if (reasons.length) { rows.push({ ...base, stage: "excluded", prefilter_score: 0, reasons }); continue; }
     // Supplier-stated zero minimum profit (Taager): all profit comes from our markup, so rank on a
     // cautious 15% markup at 60% weight; the decide step prices it properly after research.
@@ -176,6 +179,14 @@ export function deliveredFactor(successBps: unknown): number {
 }
 
 export function prefilterRank(rows: PrefilterRow[], shortlistSize: number): PrefilterRow[] {
+  // A cost far from every similar product's (same section, 8 or more of them) is supplier data gone wrong: out.
+  const bySection = new Map<string, number[]>();
+  for (const r of rows) if (r.stage === "shortlisted" && typeof r.economics.cost_minor === "number") bySection.set(r.category ?? "", [...(bySection.get(r.category ?? "") ?? []), r.economics.cost_minor]);
+  for (const r of rows) {
+    if (r.stage !== "shortlisted" || typeof r.economics.cost_minor !== "number") continue;
+    const peers = bySection.get(r.category ?? "") ?? [];
+    if (supplierSanity({ cost_minor: r.economics.cost_minor, floor_minor: null }, medianCost(peers), peers.length).includes("cost_far_from_similar")) { r.stage = "excluded"; r.prefilter_score = 0; r.reasons = ["supplier_data:cost_far_from_similar"]; }
+  }
   // Keep the best offer per potential family, then cap categories, then cut to the shortlist size.
   const shortlisted = rows.filter((r) => r.stage === "shortlisted").sort((a, b) => b.prefilter_score - a.prefilter_score);
   // The same thing under several Taager ids (Taager's own "exact alternatives", one picture, near-identical titles at a

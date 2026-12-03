@@ -82,14 +82,15 @@ export function quantityOffersDual(price: number, inp: ProfitInputs, facts: Pick
   if (single <= 0) return [];
   const out: QuantityOfferDual[] = [];
   for (const [q, off] of [[2, 0.10], [3, 0.15], [4, 0.18]] as const) {
-    const full = q * inp.cost_minor;
     const tier = facts.tiers.find((t) => t.quantity === q);
+    // The cautious figure: every piece at the unit cost, or Taager's own cost for q pieces when that is higher.
+    const full = Math.max(q * inp.cost_minor, tier?.cost_minor ?? 0);
     const taager = tierCost(facts, q, inp.cost_minor);
     if (q === 4 && taager === null) continue; // four pieces only where Taager itself prices four
     const basisCost = proven && taager !== null ? taager : full;
     const share = proven && taager !== null ? Math.round((full - taager) / 2) : 0;
     const target = Math.floor(q * price * (1 - off)) - share;
-    const points = pricePoints(basisCost + 1, target, m).filter((p) => p < q * price);
+    const points = pricePoints(basisCost + 1, target, m, true).filter((p) => p < q * price);
     if (!points.length) continue;
     const x = Math.max(...points);
     const profitFull = combo(x, full, null, m);

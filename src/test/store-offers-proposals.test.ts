@@ -25,9 +25,10 @@ describe("offer proposals never lose money",()=>{
   expect(quantityProposals(shelf,sa).some(x=>x.listing_id==="id-blender")).toBe(false);
   const q=quantityProposals(shelf.map(s=>s.slug==="blender"?{...s,category:"beauty"}:s),sa);
   // 2 for 259 as the brain priced it; 3 for 200 loses money (cost 231) and sits under the minimum, so it moves to
-  // the usual 15% off (3 for 399). The supplier's ready-made set gets no quantity deal.
+  // the usual 15% off on a fine price grid (3 for 379: one piece is never dearer than in the 2-piece deal, which
+  // "3 for 399" was). The supplier's ready-made set gets no quantity deal.
   const blender=q.filter(x=>x.listing_id==="id-blender").map(x=>[x.quantity,x.price_minor]);
-  expect(blender).toEqual([[2,25900],[3,39900]]);
+  expect(blender).toEqual([[2,25900],[3,37900]]);
   expect(q.some(x=>x.listing_id==="id-readyset")).toBe(false);
   for(const x of q){const l=shelf.find(s=>s.listing_id===x.listing_id)!;
    expect(x.price_minor).toBeLessThan(x.quantity*l.price_minor);

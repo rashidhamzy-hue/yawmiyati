@@ -13,7 +13,9 @@ export type Reseller = { name: string; base: string };
 export const RESELLERS: Partial<Record<Market, Reseller[]>> = {
   sa: [{ name: "Souq Waffar", base: "https://souqwaffar.com/saudi" }, { name: "Souq Waffar", base: "https://souqwaffar.com/sa/2" }],
 };
-export const RESELLER_SOURCE = "taager_reseller", RESELLER_FRESH_DAYS = 3, RESELLER_BATCH = 50, RESELLER_TIMEOUT_MS = 40_000;
+import { RESELLER_FRESH_DAYS, RESELLER_SOURCE } from "../brain/economics.ts";
+export { RESELLER_FRESH_DAYS, RESELLER_SOURCE };
+export const RESELLER_BATCH = 50, RESELLER_TIMEOUT_MS = 40_000;
 
 type StoreApiProduct = { sku?: unknown; name?: unknown; permalink?: unknown; is_in_stock?: unknown;
   prices?: { price?: unknown; currency_code?: unknown; currency_minor_unit?: unknown } };

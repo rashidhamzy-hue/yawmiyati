@@ -5,10 +5,11 @@
 // piece, Saudi VAT, and the delivery fee whenever we are the ones paying it.
 // Pure functions, integer minor units, no I/O. Shared by /admin (proposals) and tests.
 import { SECTION_AFFINITY } from "./affinity.ts";
-import { pricePoints, profitDelivered } from "./economics.ts";
+import { floorMinor, pricePoints, profitDelivered } from "./economics.ts";
 import { minorToUsd, usdToMinor, type MarketFacts } from "./markets.ts";
 import { themedBundles, type ThemedBundle } from "./bundles.ts";
 import { offerMinimum, quantityOffersDual, salePlan, setProfitDual, type TaagerSale } from "./taager-economics.ts";
+import { worstQuantityCost } from "./supplier-sanity.ts";
 
 export type OfferListing = {
   listing_id: string; slug: string; title: string; category: string | null;
@@ -106,6 +107,29 @@ export const quantityAllowed = (l: Pick<OfferListing, "is_bundle" | "price_minor
   !l.is_bundle && ((l.tiers ?? []).some((t) => t.quantity === quantity)
     || (l.price_minor <= usdToMinor(QUANTITY_MAX_SINGLE_USD, m) && QUANTITY_SECTIONS.includes(l.category ?? "")));
 export const QUANTITY_MAX_SAVING = 0.25;
+/**
+ * A bigger deal must be worth choosing over what she can already do (3 Dec 2026 price audit: "3 for 449" stood beside
+ * "2 for 289" on a 159 product, where 2 for 289 plus one single is 448; "4 for 549" beside "3 for 399"):
+ * - it is at least this much cheaper than the cheapest mix of singles and smaller deals;
+ * - one piece never costs more in a bigger deal than in a smaller one.
+ */
+export const QUANTITY_STEP_SAVING_BPS = 300;
+/** Cheapest way to buy `quantity` pieces from singles and the deals for FEWER pieces. */
+export function cheapestWithout(quantity: number, unit: number, deals: ReadonlyMap<number, number>): number {
+  const best = [0];
+  for (let n = 1; n <= quantity; n++) {
+    let v = best[n - 1] + unit;
+    for (const [q, p] of deals) if (q < quantity && q <= n) v = Math.min(v, best[n - q] + p);
+    best.push(v);
+  }
+  return best[quantity];
+}
+/** The highest price an N-piece deal may carry beside the smaller deals already kept (see QUANTITY_STEP_SAVING_BPS). */
+export function dealCeiling(quantity: number, unit: number, kept: ReadonlyMap<number, number>): number {
+  let top = Math.floor((cheapestWithout(quantity, unit, kept) * (10000 - QUANTITY_STEP_SAVING_BPS)) / 10000);
+  for (const [q, p] of kept) if (q < quantity) top = Math.min(top, Math.floor((p * quantity) / q));
+  return top;
+}
 export function quantityProposals(listings: OfferListing[], m: MarketFacts, proven = false): QuantityProposal[] {
   const out: QuantityProposal[] = [];
   for (const l of listings) {
@@ -117,7 +141,9 @@ export function quantityProposals(listings: OfferListing[], m: MarketFacts, prov
     // A deal only stands if it earns at least one single sale at full cost (the same test as the final pass below).
     // Checked before a deal is kept, so one that fails leaves room for a price that passes (3 Dec: the page's own
     // 2 for 279 on a 159 cooker failed the test, blocked the search for a deal that pays, and the product got none).
-    const pays = (quantity: number, price: number) => { const full = comboProfit([{ ...l, quantity }], price, m); return proven || (full > 0 && full >= single); };
+    // "Full cost" of N pieces = N x the unit cost, or Taager's own cost for N where that is HIGHER (worstQuantityCost).
+    const fullProfit = (quantity: number, price: number) => profitDelivered(price, { cost_minor: worstQuantityCost(l.cost_minor, quantity, tiers), floor_minor: null }, m);
+    const pays = (quantity: number, price: number) => { const full = fullProfit(quantity, price); return proven || (full > 0 && full >= single); };
     // The page's own deals were worked out at the price it was published with. After a re-price they no longer fit:
     // 2 for 349 once one piece costs 169 saves nothing and was dropped (3 Dec: the deals vanished from 16 products),
     // and after a rise they would give away far too much. Only deals that still save 5-25% at today's price are kept.
@@ -137,18 +163,24 @@ export function quantityProposals(listings: OfferListing[], m: MarketFacts, prov
       // The usual discount where the minimum allows it, otherwise as close to it as the minimum allows; nice prices only
       // (…9 endings: the lower bound itself is not used unless it is one).
       const lower = Math.max(qMin, Math.floor(quantity * l.price_minor * (1 - off)));
-      const point = pricePoints(lower - 1, ceiling, m).find((p) => p >= lower);
+      const point = pricePoints(lower - 1, ceiling, m, true).find((p) => p >= lower);
       if (point !== undefined) byQty.set(quantity, point); else byQty.delete(quantity);
     }
-    for (const [quantity, price] of [...byQty].sort((x, y) => x[0] - y[0])) {
-      if (!Number.isInteger(quantity) || quantity < 2 || quantity > 5 || !quantityAllowed(l, quantity, m) || price > Math.floor((quantity * l.price_minor * (10000 - QUANTITY_MIN_SAVING_BPS)) / 10000)) continue;
+    const kept = new Map<number, number>();
+    for (const [quantity, first] of [...byQty].sort((x, y) => x[0] - y[0])) {
+      if (!Number.isInteger(quantity) || quantity < 2 || quantity > 5 || !quantityAllowed(l, quantity, m) || first > Math.floor((quantity * l.price_minor * (10000 - QUANTITY_MIN_SAVING_BPS)) / 10000)) continue;
       const qMin = offerMinimum({ floor_minor: l.floor_minor, quantity, tier_price_minor: tiers.find((t) => t.quantity === quantity)?.price_minor ?? null, proven });
-      if (qMin === null || price < qMin) continue; // never under Taager's minimum for that many pieces
-      const full = comboProfit([{ ...l, quantity }], price, m);
+      if (qMin === null || first < qMin) continue; // never under Taager's minimum for that many pieces
+      // Worth choosing beside the smaller deals: otherwise the nearest lower nice price that is, or no deal for this many.
+      const top = dealCeiling(quantity, l.price_minor, kept);
+      const price = first <= top ? first : pricePoints(qMin - 1, top, m, true).filter((p) => p >= qMin && p <= top).pop();
+      if (price === undefined) continue;
+      const full = fullProfit(quantity, price);
       const tier = tiers.find((t) => t.quantity === quantity && t.cost_minor < quantity * l.cost_minor);
       const taager = tier ? profitDelivered(price, { cost_minor: tier.cost_minor, floor_minor: tier.price_minor }, m) : full;
       const profit = proven && tier ? taager : full;
       if (profit <= 0 || profit < single) continue;
+      kept.set(quantity, price);
       out.push({ kind: "quantity", listing_id: l.listing_id, title: l.title, quantity, price_minor: price, saving_minor: quantity * l.price_minor - price,
         profit_minor: profit, profit_usd: usd(profit, m), single_profit_minor: single,
         profit_full_minor: full, profit_full_usd: usd(full, m), profit_if_taager_minor: taager, profit_if_taager_usd: usd(taager, m), basis: proven && tier ? "taager_price" : "full_cost" });
@@ -264,11 +296,11 @@ export function freeDeliveryPlan(listings: OfferListing[], _bundles: unknown, m:
 }
 
 /**
- * Single products whose price can carry the delivery fee: after paying it we still keep at least US$2 and at least
+ * Single products whose price can carry the delivery fee: after paying it we still keep at least the floor (Saudi US$5, elsewhere US$2) and at least
  * 35% of the product's profit. Best-ranked first, at most `limit`.
  */
 export function deliveryIncludedProposals(listings: OfferListing[], m: MarketFacts, limit = 8): DeliveryIncludedProposal[] {
-  const fee = worstDeliveryFee(m), keep = usdToMinor(2, m);
+  const fee = worstDeliveryFee(m), keep = floorMinor(m);
   const ok = listings.filter((l) => !l.is_bundle).sort((a, b) => a.rank - b.rank).map((l) => ({ l, before: profitDelivered(l.price_minor, l, m) }))
     .filter((x) => x.before - fee >= keep && x.before - fee >= x.before * 0.35);
   // Products the brain priced WITH the fee inside the price always get their offer; the rest fill up to the limit.
@@ -290,7 +322,8 @@ export function proposeOffers(args: { market: MarketFacts; listings: OfferListin
   // products by section and price alone ("ride-on car + tricycle", "hair straightener + handbag") and is not used.
   const themed = themedBundles(safe, m, { proven, splitFeeMinor: worstDeliveryFee(m), limit: 8 });
   const bundles = themed.map((t) => withUsd(t, m));
-  const { plan, reason } = freeDeliveryPlan(safe, bundles, m);
+  // A market with its own floor (Saudi US$5) keeps that much on the thinnest basket at the threshold too; others US$1.
+  const { plan, reason } = freeDeliveryPlan(safe, bundles, m, m.marginFloorUsd ?? 1);
   const { sales, notes } = saleProposals(listings, m, args.now ?? Date.now(), proven);
   return { quantity, bundles, free_delivery: plan, free_delivery_reason: reason, sales, sale_notes: notes, delivery_included: deliveryIncludedProposals(safe, m), taager_discounts_proven: proven };
 }

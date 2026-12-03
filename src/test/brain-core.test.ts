@@ -202,10 +202,11 @@ describe("margin band (owner rule, 28 Nov 2026)",()=>{
   const plain=netPerDelivered(4900,{cost_minor:2000,floor_minor:4000},sa,7500);
   expect(d.profit_delivered_minor!).toBeGreaterThan(plain);
  });
- it("keeps the US$2 floor on every listing and writes the reason when that breaks the band",()=>{
+ it("keeps the floor (Saudi US$5, elsewhere US$2) on every listing and writes the reason when that breaks the band",()=>{
   const cheap=decidePrice({inputs:{cost_minor:300,floor_minor:900,suggested_minor:null},m:sa,competitors:shops(3900,4900)});
-  expect(cheap.profit_delivered_minor!).toBeGreaterThanOrEqual(750);
-  expect(cheap.band_exception).toMatchObject({kind:"above_band"});expect(cheap.band_exception!.reason).toMatch(/US\$2 floor/);
+  expect(floorMinor(sa)).toBe(1875);expect(floorMinor(MARKETS.eg)).toBe(usdToMinor(2,MARKETS.eg));
+  expect(cheap.profit_delivered_minor!).toBeGreaterThanOrEqual(1875);
+  expect(cheap.band_exception).toMatchObject({kind:"above_band"});expect(cheap.band_exception!.reason).toMatch(/US\$5 floor/);
   expect(cheap.needs_owner_review).toBe(true);
   for(const m of Object.values(MARKETS)){
    const d=decidePrice({inputs:{cost_minor:usdToMinor(6,m),floor_minor:usdToMinor(8,m),suggested_minor:null},m,competitors:[]});
@@ -213,17 +214,17 @@ describe("margin band (owner rule, 28 Nov 2026)",()=>{
   }
  });
  it("stays in the band when shops are cheaper, marks it and offers the under-band price as an option",()=>{
-  const d=decidePrice({inputs:{cost_minor:8000,floor_minor:8500,suggested_minor:null},m:sa,competitors:shops(12500,12900)});
+  const d=decidePrice({inputs:{cost_minor:20000,floor_minor:21000,suggested_minor:null},m:sa,competitors:shops(26900,27900)});
   expect(inBand(d)).toBe(true);expect(d.positioning==="cheaper").toBe(false);
-  expect(d.below_band_option).toMatchObject({price_minor:8900});expect(d.below_band_option!.margin_on_price_pct).toBeLessThan(15);
-  expect(d.below_band_option!.profit_delivered_minor).toBeGreaterThanOrEqual(750);
+  expect(d.below_band_option).toMatchObject({price_minor:22900});expect(d.below_band_option!.margin_on_price_pct).toBeLessThan(15);
+  expect(d.below_band_option!.profit_delivered_minor).toBeGreaterThanOrEqual(1875);
  });
  it("re-prices after a sync: pause under the floor, change on a real move, otherwise keep",()=>{
   const base={m:sa,competitors:shops(11900,12900)};
   const pause=reprice({...base,current_price_minor:7900,inputs:{cost_minor:7400,floor_minor:7900,suggested_minor:null}});
-  expect(pause.action).toBe("pause");expect(pause.reason).toMatch(/under the US\$2 floor/);expect(pause.new_price_minor!).toBeGreaterThan(7900);
+  expect(pause.action).toBe("pause");expect(pause.reason).toMatch(/under the US\$5 floor/);expect(pause.new_price_minor!).toBeGreaterThan(7900);
   expect(reprice({...base,current_price_minor:7900,inputs:{cost_minor:4500,floor_minor:7900,suggested_minor:null}}).action).toBe("keep");
-  const up=reprice({...base,current_price_minor:5900,inputs:{cost_minor:4500,floor_minor:7900,suggested_minor:null}});
+  const up=reprice({...base,current_price_minor:6900,inputs:{cost_minor:4500,floor_minor:7900,suggested_minor:null}});
   expect(up).toMatchObject({action:"change",new_price_minor:7900});
   const wide=reprice({...base,current_price_minor:19900,inputs:{cost_minor:4500,floor_minor:7900,suggested_minor:null}});
   expect(wide.action).toBe("change");expect(wide.reason).toMatch(/outside the 15-50% band/);
