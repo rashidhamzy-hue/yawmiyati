@@ -33,8 +33,10 @@ describe("Taager resellers' prices by SKU",()=>{
   const db={upsert:async(_t:string,rows:unknown[])=>{written.push(...rows);}} as never;
   const fetchImpl=(async(url:string)=>{calls.push(url);return url.includes("/saudi/")?new Response(JSON.stringify(api),{status:200}):new Response("no",{status:500});}) as typeof fetch;
   const r=await refreshResellerPrices({db,market:"sa",m:sa,skus:["SKU-A","SKU-B","bad sku!"],fetchImpl});
-  expect(calls).toHaveLength(2);expect(calls[0]).toContain("sku=SKU-A,SKU-B");
-  expect(r).toEqual({asked:2,found:2,failed:1});expect(written).toHaveLength(2);
+  // Four Saudi storefronts of the same reseller, each asked once; three of them fail here.
+  expect(calls).toHaveLength(4);expect(calls[0]).toContain("sku=SKU-A,SKU-B");
+  expect(calls.map(u=>new URL(u).pathname.split("/wp-json")[0])).toEqual(["/saudi","/sa/2","/sa/1","/ksa"]);
+  expect(r).toEqual({asked:2,found:2,failed:3});expect(written).toHaveLength(2);
   expect(await refreshResellerPrices({db,market:"om",m:MARKETS.om,skus:["SKU-X1"],fetchImpl})).toEqual({asked:1,found:0,failed:0});
  });
 });

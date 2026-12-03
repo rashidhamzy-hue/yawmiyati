@@ -5,7 +5,7 @@
 // piece, Saudi VAT, and the delivery fee whenever we are the ones paying it.
 // Pure functions, integer minor units, no I/O. Shared by /admin (proposals) and tests.
 import { SECTION_AFFINITY } from "./affinity.ts";
-import { floorMinor, pricePoints, profitDelivered } from "./economics.ts";
+import { floorMinor, MARGIN_BAND, pricePoints, profitDelivered } from "./economics.ts";
 import { minorToUsd, usdToMinor, type MarketFacts } from "./markets.ts";
 import { themedBundles, type ThemedBundle } from "./bundles.ts";
 import { offerMinimum, quantityOffersDual, salePlan, setProfitDual, type TaagerSale } from "./taager-economics.ts";
@@ -296,17 +296,17 @@ export function freeDeliveryPlan(listings: OfferListing[], _bundles: unknown, m:
 }
 
 /**
- * Single products whose price can carry the delivery fee: after paying it we still keep at least the floor (Saudi US$5, elsewhere US$2) and at least
- * 35% of the product's profit. Best-ranked first, at most `limit`.
+ * Delivery included follows the PRICE decision and nothing else (3 Dec 2026 audit): the offer is proposed for a product
+ * only when its own price was set as a door price (decidePrice: room above the band's top, or the only way under the
+ * cheapest seller), and only while the price still keeps the floor and the 15% band after we pay the fee. The old
+ * "best-ranked products that can carry the fee" list gave free delivery to products already cheaper than every seller,
+ * four of them under the band. The database enforces the same link (store_offer_state: price_not_set_with_delivery).
  */
-export function deliveryIncludedProposals(listings: OfferListing[], m: MarketFacts, limit = 8): DeliveryIncludedProposal[] {
+export function deliveryIncludedProposals(listings: OfferListing[], m: MarketFacts): DeliveryIncludedProposal[] {
   const fee = worstDeliveryFee(m), keep = floorMinor(m);
-  const ok = listings.filter((l) => !l.is_bundle).sort((a, b) => a.rank - b.rank).map((l) => ({ l, before: profitDelivered(l.price_minor, l, m) }))
-    .filter((x) => x.before - fee >= keep && x.before - fee >= x.before * 0.35);
-  // Products the brain priced WITH the fee inside the price always get their offer; the rest fill up to the limit.
-  const priced = ok.filter((x) => x.l.priced_with_delivery);
-  const rest = ok.filter((x) => !x.l.priced_with_delivery).slice(0, Math.max(0, limit - priced.length));
-  return [...priced, ...rest].sort((a, b) => a.l.rank - b.l.rank)
+  return listings.filter((l) => !l.is_bundle && l.priced_with_delivery === true).sort((a, b) => a.rank - b.rank)
+    .map((l) => ({ l, before: profitDelivered(l.price_minor, l, m) }))
+    .filter((x) => x.before - fee >= keep && (x.before - fee) * 10000 >= MARGIN_BAND.minBps * x.l.price_minor)
     .map((x) => ({ kind: "delivery_included" as const, listing_id: x.l.listing_id, title: x.l.title, price_minor: x.l.price_minor, profit_minor: x.before - fee, profit_usd: usd(x.before - fee, m), profit_before_minor: x.before }));
 }
 
