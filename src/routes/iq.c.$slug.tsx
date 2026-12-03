@@ -7,7 +7,7 @@ import {loadPageSeed} from "@/lib/store/page-seed-loader";
 import {PageSeedProvider} from "@/lib/store/page-seed";
 import {sectionHeroPreload} from "@/lib/store/sections";
 export const Route=createFileRoute("/iq/c/$slug")({
- loader:()=>loadPageSeed("iq",{rows:true}),
+ loader:({params})=>loadPageSeed("iq",{rows:true,section:params.slug}),
  head:({params})=>{const m=categoryPageMetadata("iq",params.slug);const schema=editorialSchema("iq",params.slug);return {links:[...sectionHeroPreload("iq",params.slug),...(schema?sharedPageLinks("iq","/c/"+params.slug):[])],scripts:schema?[{type:"application/ld+json",children:serializeEditorialSchema(schema)}]:[],meta:[{title:m.title},{name:"description",content:m.description},{name:"robots",content:m.robots}]};},
  component:()=>{const {slug}=Route.useParams(),seed=Route.useLoaderData();return <PageSeedProvider seed={seed}><StoreCategoryPage market="iq" slug={slug}/></PageSeedProvider>;}
 });
