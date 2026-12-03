@@ -53,6 +53,14 @@ begin
  insert into public.store_offers(store_code,kind,listing_id,quantity,price_minor,status) values('sa','quantity',l1,2,19900,'proposed') returning id into o;
  if (select profit_full_minor from public.store_offer_state('sa') where id=o)<>3315 then raise exception 'worst-case deal cost %',(select profit_full_minor from public.store_offer_state('sa') where id=o); end if;
 
+ -- A bigger deal that costs more per piece than a smaller approved one is refused by the database (3 for 300 beside 2 for 199).
+ update public.store_offers set status='approved' where id=o;
+ insert into public.store_offers(store_code,kind,listing_id,quantity,price_minor,status) values('sa','quantity',l1,3,30000,'approved') returning id into o;
+ if (select problem from public.store_offer_state('sa') where id=o) is distinct from 'dearer_per_piece_than_smaller_deal' then raise exception 'per-piece rule %',(select problem from public.store_offer_state('sa') where id=o); end if;
+ update public.store_offers set price_minor=28900 where id=o;
+ if (select problem from public.store_offer_state('sa') where id=o) = 'dearer_per_piece_than_smaller_deal' then raise exception 'a coherent deal was refused'; end if;
+ delete from public.store_offers where store_code='sa' and listing_id=l1;
+
  -- A saved audit reaches the store check: per product and as a summary.
  perform public.price_audit_save('sa',jsonb_build_object('products',1,'flagged',1,'counts',jsonb_build_object('dearer_than_cheapest',1),'dearer_at_lowest_allowed',0,'no_exact_seller',0,'sets','[]'::jsonb,
    'rows',jsonb_build_array(jsonb_build_object('listing_id',l1,'sku','PA1','flags',jsonb_build_array('dearer_than_cheapest')))));
