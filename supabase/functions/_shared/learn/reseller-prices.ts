@@ -13,7 +13,7 @@ export type Reseller = { name: string; base: string };
 export const RESELLERS: Partial<Record<Market, Reseller[]>> = {
   sa: [{ name: "Souq Waffar", base: "https://souqwaffar.com/saudi" }, { name: "Souq Waffar", base: "https://souqwaffar.com/sa/2" }],
 };
-export const RESELLER_SOURCE = "taager_reseller", RESELLER_FRESH_DAYS = 3, RESELLER_BATCH = 50;
+export const RESELLER_SOURCE = "taager_reseller", RESELLER_FRESH_DAYS = 3, RESELLER_BATCH = 50, RESELLER_TIMEOUT_MS = 40_000;
 
 type StoreApiProduct = { sku?: unknown; name?: unknown; permalink?: unknown; is_in_stock?: unknown;
   prices?: { price?: unknown; currency_code?: unknown; currency_minor_unit?: unknown } };
@@ -46,18 +46,20 @@ export async function refreshResellerPrices(d: { db: Db; market: Market; m: Mark
   const out: ResellerResult = { asked: skus.length, found: 0, failed: 0 };
   if (!shops.length || !skus.length) return out;
   const f = d.fetchImpl ?? fetch, seenAt = new Date(d.now ?? Date.now()).toISOString();
-  for (const shop of shops) {
-    for (let i = 0; i < skus.length; i += RESELLER_BATCH) {
-      const part = skus.slice(i, i + RESELLER_BATCH);
-      const url = `${shop.base}/wp-json/wc/store/v1/products?per_page=100&_fields=sku,name,permalink,is_in_stock,prices&sku=${part.map(encodeURIComponent).join(",")}`;
-      try {
-        const res = await f(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(20_000) });
-        if (!res.ok) { out.failed++; continue; }
-        const rows = parseResellerProducts(await res.json(), new Set(part), shop, d.m, seenAt);
-        if (rows.length) { await d.db.upsert("market_price_evidence", rows, "store_code,sku,url"); out.found += rows.length; }
-      } catch { out.failed++; }
-    }
-  }
+  // All requests at once, each with its own time limit: one Store API call for 50 SKUs takes 10-25 s, and eight in a
+  // row ran the function past its limit (3 Dec, first live run: 546, nothing written).
+  const jobs = shops.flatMap((shop) => Array.from({ length: Math.ceil(skus.length / RESELLER_BATCH) }, (_, k) => ({ shop, part: skus.slice(k * RESELLER_BATCH, (k + 1) * RESELLER_BATCH) })));
+  const found = await Promise.all(jobs.map(async ({ shop, part }) => {
+    const url = `${shop.base}/wp-json/wc/store/v1/products?per_page=100&_fields=sku,name,permalink,is_in_stock,prices&sku=${part.map(encodeURIComponent).join(",")}`;
+    try {
+      const res = await f(url, { headers: { accept: "application/json" }, signal: AbortSignal.timeout(RESELLER_TIMEOUT_MS) });
+      if (!res.ok) { out.failed++; return []; }
+      return parseResellerProducts(await res.json(), new Set(part), shop, d.m, seenAt);
+    } catch { out.failed++; return []; }
+  }));
+  const rows = [...new Map(found.flat().map((r) => [r.sku + "|" + r.url, r])).values()];
+  for (let i = 0; i < rows.length; i += 500) await d.db.upsert("market_price_evidence", rows.slice(i, i + 500), "store_code,sku,url");
+  out.found = rows.length;
   return out;
 }
 
