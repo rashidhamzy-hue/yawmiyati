@@ -54,6 +54,7 @@ export async function fetchStoreOffers(market:MarketCode,request:typeof fetch=fe
 export function useStoreOffers(market:MarketCode,enabled=true):StoreOffers{
  const seed=usePageSeed(market)?.offers??null;
  const [offers,setOffers]=useState<StoreOffers>(seed??NO_OFFERS);
- useEffect(()=>{if(!enabled||seed)return;let live=true;void fetchStoreOffers(market).then(o=>{if(live)setOffers(o);});return()=>{live=false;};},[market,enabled,seed]);
+ // A seeded page still asks once, quietly: the seed may be a stored copy (readPublicQuick).
+ useEffect(()=>{if(!enabled)return;let live=true;void fetchStoreOffers(market).then(o=>{if(live&&!(seed&&o===NO_OFFERS))setOffers(now=>JSON.stringify(now)===JSON.stringify(o)?now:o);});return()=>{live=false;};},[market,enabled,seed]);
  return offers;
 }

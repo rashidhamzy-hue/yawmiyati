@@ -13,7 +13,7 @@ import { countrySlotCss, handleVisitorCountry, rootRedirect } from "./lib/store/
 import { mediaBucket, type MediaContext } from "./lib/store/media-store";
 import { inlineStylesheet } from "./lib/inline-css";
 import { edgePublicRequest, handlePublicRead } from "./lib/store/public-edge.server";
-import { setSsrPublicRequest } from "./lib/store/ssr-public-request";
+import { setSsrPublicRequest, setSsrSeedRequest } from "./lib/store/ssr-public-request";
 // The built stylesheet as text, for the server only (it never reaches the browser bundle).
 import storefrontCss from "./styles.css?inline";
 
@@ -136,6 +136,8 @@ const handler = {
       if (seo) return withRobotsHeader(seo, robotsHeader);
       // Server-rendered pages read the public catalogue through this Worker's own copy (see ssr-public-request.ts).
       setSsrPublicRequest(edgePublicRequest(env));
+      // Lists of products for the first HTML wait at most 200 ms for the database, then use the stored copy.
+      setSsrSeedRequest(edgePublicRequest(env, { ctx, quickMs: 200 }));
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       return withRobotsHeader(inlineStylesheet(await normalizeCatastrophicSsrResponse(response), import.meta.env.DEV ? "" : storefrontCss + countrySlotCss(request)), robotsHeader);

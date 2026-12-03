@@ -1,5 +1,5 @@
 import {CatalogUnavailable} from "./CatalogUnavailable";
-import {byRank,loadStoreCatalog} from "@/lib/store/store-catalog";
+import {byRank,loadStoreCatalog,sameRows} from "@/lib/store/store-catalog";
 import {usePageSeed} from "@/lib/store/page-seed";
 import {pageCopy} from "@/lib/store/page-copy";
 import {useEffect,useMemo,useState} from "react";
@@ -37,8 +37,13 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle}:{market:
  useEffect(()=>setVisibleCount(16),[query,sort,minPrice,maxPrice]);
  useEffect(()=>{
   if(previewCatalogActive()||offers.state!=="off"||!origin||!key){setCatalog([]);return;}
-  if(seed&&attempt===0)return;
-  let active=true;setCatalog(null);setFailed(false);
+  let active=true;
+  if(seed&&attempt===0){
+   // Seeded: the products are already on the page; one quiet read brings them up to date and never blanks the grid.
+   loadStoreCatalog(market).then(rows=>{if(active)setCatalog(now=>now&&sameRows(now,rows)?now:rows);}).catch(()=>undefined);
+   return ()=>{active=false;};
+  }
+  setCatalog(null);setFailed(false);
   // A failed load is said as such (with retry and the other sections); it used to look like an empty section.
   loadStoreCatalog(market).then(rows=>{if(active)setCatalog(rows);}).catch(()=>{if(active){setCatalog([]);setFailed(true);}});
   return ()=>{active=false;};

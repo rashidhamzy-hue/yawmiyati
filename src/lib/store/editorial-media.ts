@@ -19,9 +19,11 @@ export const EDITORIAL_PHOTO_IDS=[
 ] as const;
 export const EDITORIAL_WIDTHS=[240,360,480,640,768,960,1000,1080,1200,1280,1600,1800,1920] as const;
 export const EDITORIAL_QUALITIES=[62,70,78] as const;
+/** A wide banner cut (2:1) at a lower quality, for a photo that sits under a dark gradient with text over it (section pages). */
+export const BANNER_QUALITIES=[50,62] as const;
 
-export function editorialMediaPath(id:string,width:number,quality:number){
- return `/media/${id}?w=${width}&q=${quality}`;
+export function editorialMediaPath(id:string,width:number,quality:number,banner=false){
+ return `/media/${id}?w=${width}&q=${quality}`+(banner?"&ar=2":"");
 }
 
 const MEDIA=/^\/media\/(photo-\d+-[0-9a-f]+)$/;
@@ -30,10 +32,12 @@ export function editorialUpstream(url:URL):string|null{
  const m=MEDIA.exec(url.pathname);
  if(!m||!(EDITORIAL_PHOTO_IDS as readonly string[]).includes(m[1]!))return null;
  const keys=[...url.searchParams.keys()];
- if(keys.length!==2||!url.searchParams.has("w")||!url.searchParams.has("q"))return null;
+ const banner=keys.length===3&&url.searchParams.get("ar")==="2";
+ if((keys.length!==2&&!banner)||!url.searchParams.has("w")||!url.searchParams.has("q"))return null;
  const w=Number(url.searchParams.get("w")),q=Number(url.searchParams.get("q"));
- if(!(EDITORIAL_WIDTHS as readonly number[]).includes(w)||!(EDITORIAL_QUALITIES as readonly number[]).includes(q))return null;
- return `https://images.unsplash.com/${m[1]}?auto=format&fit=crop&w=${w}&q=${q}`;
+ if(!(EDITORIAL_WIDTHS as readonly number[]).includes(w)||!((banner?BANNER_QUALITIES:EDITORIAL_QUALITIES) as readonly number[]).includes(q))return null;
+ // The banner cut is half as tall as it is wide: the photo CDN crops it, so the phone does not download rows it never shows.
+ return `https://images.unsplash.com/${m[1]}?auto=format&fit=crop&w=${w}`+(banner?`&h=${w/2}`:"")+`&q=${q}`;
 }
 
 /** Best format this browser accepts; the upstream CDN negotiates on the same header. */
@@ -52,7 +56,7 @@ export async function handleEditorialMedia(request:Request,upstream:typeof fetch
  if(!target)return new Response("Not found",{status:404});
  const accept=preferredAccept(request.headers.get("accept"));
  // Our own copy first (R2); the photo CDN is contacted once per size and format, then never again.
- const key=`editorial/${url.pathname.slice("/media/".length)}/w${url.searchParams.get("w")}-q${url.searchParams.get("q")}.${formatOf(accept)}`;
+ const key=`editorial/${url.pathname.slice("/media/".length)}/w${url.searchParams.get("w")}-q${url.searchParams.get("q")}${url.searchParams.has("ar")?"-ar2":""}.${formatOf(accept)}`;
  const got=await readThrough(store.bucket,key,()=>upstream(target,{headers:{accept},
   // Cache the upstream rendition at Cloudflare, keyed by format.
   cf:{cacheEverything:true,cacheTtl:2592000,cacheKey:target+"#"+accept.split(",")[0]},
