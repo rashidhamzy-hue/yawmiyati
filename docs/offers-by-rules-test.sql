@@ -1,4 +1,4 @@
--- Rollback-only test for 20261211160000_offers_by_rules.sql.
+-- Rollback-only test for 20261211200000_rules_take_off_broken_offers.sql and 20261211160000_offers_by_rules.sql.
 -- Safe standing offers are approved by the rules (on by default); one with a problem waits; with the switch off nothing
 -- is approved; only a member flips the switch; our sets can be taken off by the loop; live sets list their pieces' titles.
 begin;
@@ -61,6 +61,18 @@ begin
  update public.country_listings set status = 'draft' where id = l;
  res := public.brain_offers_apply_rules('ae');
  if (select status from public.store_offers where id = thin) <> 'proposed' then raise exception 'waiting-on-product proposal touched: %', res; end if;
+ update public.country_listings set status = 'published' where id = l;
+
+ -- A live offer whose own numbers broke is taken off by the rules (20261211200000): here a delivery-included offer
+ -- whose price is no longer the product's door price. A live deal that only waits for its product stays live.
+ insert into public.store_offers(store_code, kind, listing_id, price_minor, status, decided_at) values ('ae', 'delivery_included', l, 99900, 'approved', now()) returning id into s;
+ res := public.brain_offers_apply_rules('ae');
+ if (res->>'taken_off')::int <> 1 or (select status from public.store_offers where id = s) <> 'rejected' or (select decided_via from public.store_offers where id = s) <> 'rules' then
+   raise exception 'broken live offer not taken off: % %', res, (select problem from public.store_offer_state('ae') where id = s); end if;
+ if not exists (select 1 from public.brain_autopilot_log where store_code = 'ae' and ref = s::text and detail->>'what' = 'offer_taken_off_by_rules') then raise exception 'not logged'; end if;
+ update public.country_listings set status = 'draft' where id = l;
+ res := public.brain_offers_apply_rules('ae');
+ if (res->>'taken_off')::int <> 0 or (select status from public.store_offers where id = good) <> 'approved' then raise exception 'waiting live deal taken off: %', res; end if;
  update public.country_listings set status = 'published' where id = l;
 
  -- Only a member flips the switch; the loop's functions are service-role only.

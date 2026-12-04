@@ -47,7 +47,7 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
    if(fn==="brain_offers_save_core")return {saved:args.p_proposals.length};
    if(fn==="brain_live_sets")return (state as {liveSets?:unknown}).liveSets??[];
    if(fn==="brain_offers_retire"){(saved as {retired?:string[]}).retired=args.p_ids;return args.p_ids.length;}
-   if(fn==="brain_offers_apply_rules")return {enabled:true,via:"rules",approved:2,refused:1,waiting_on_product:0};
+   if(fn==="brain_offers_apply_rules")return {enabled:true,via:"rules",approved:2,refused:1,waiting_on_product:0,taken_off:1};
    if(fn==="store_check_core")return {products_on_store:3,products:[{sku:"x",problems:["weak_main_picture"]}],counts:{weak_main_picture:1},sections:[{category:"home",visible:2,thin:true}]};
    if(fn==="brain_daily_save"){saved.brief=args.p_brief;saved.proposals=args.p_proposals;return {proposals:args.p_proposals.length};}
    throw Error("unexpected rpc "+fn);},
@@ -104,7 +104,7 @@ describe("the brain's daily loop",()=>{
   expect((saved as {retired?:string[]}).retired).toEqual(["set-bad"]);
   const order=calls.map(c=>c.fn).filter(f=>["brain_offers_retire","brain_offers_save_core","brain_offers_apply_rules"].includes(f));
   expect(order).toEqual(["brain_offers_retire","brain_offers_save_core","brain_offers_apply_rules"]);
-  expect(r.steps["standing_offers"]).toMatch(/2 approved by the rules, 1 refused, 0 waiting on their product, 1 set\(s\) off theme taken off/);
+  expect(r.steps["standing_offers"]).toMatch(/2 approved by the rules, 1 refused, 0 waiting on their product, 1 live offer\(s\) taken off \(their numbers no longer hold\), 1 set\(s\) off theme taken off/);
   const save=calls.find(c=>c.fn==="brain_offers_save_core");
   expect(save).toBeTruthy();
   expect(save!.args.p_store).toBe("sa");
