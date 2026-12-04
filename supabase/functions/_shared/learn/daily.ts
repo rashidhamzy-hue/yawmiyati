@@ -173,6 +173,9 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     // Offers that pass every check go live by the rules (brain_settings.daily_offers_by_rules, on unless the owner
     // switched it off; 4 Dec: a day nobody approved showed one lonely offer). The rest wait for the owner.
     const auto = await d.db.rpc<{ enabled?: boolean; approved?: number }>("brain_daily_offers_autopilot", { p_store: d.market, p_day: inp.target.day });
+    // Today too, when it has fewer offers than the home section needs.
+    const top = inp.today ? await topUpDailyToday(d.db, d.market, m, inp.today).catch(() => null) : null;
+    if (top && top.saved) notes.push(`Daily offers: today had ${top.had}; ${top.saved} added, ${top.approved ?? 0} live for the day by the rules.`);
     const b = (await d.db.rpc<{ stats?: DailyOffersBrief["stats"]; waiting?: number; approved_tomorrow?: number; live_today?: number }>("brain_daily_offers_brief", { p_store: d.market })) ?? {};
     const kind = (k: string) => proposals.filter((p) => p.kind === k).length;
     dailyOffers = { for_day: inp.target.day, proposed: proposals.length, by_kind: { taager_sale: kind("taager_sale"), quantity: kind("quantity"), markdown: kind("markdown") },
@@ -303,6 +306,24 @@ export async function runPriceAudit(db: Db, market: Market, m: MarketFacts, now:
  * today's products and costs with the same never-a-loss rules as the owner page. Proposals only: each waits in the
  * owner's queue; a rejected one is not re-proposed at the same price. Used by the daily loop and the "offers" action.
  */
+/** Below this many offers the day's home section is hidden (src/components/store/DailyOffers.tsx DAILY_HOME_MIN). */
+export const DAILY_TOPUP_BELOW = 4;
+/**
+ * A thin TODAY is topped up the same day from the products that can still carry a real offer, under every rule of a
+ * normal day; the rules then approve what passes (up to 12 for the day). 4 Dec 2026: Friday had one offer and the
+ * home section disappeared.
+ */
+export async function topUpDailyToday(db: Db, market: Market, m: MarketFacts, today: string): Promise<{ had: number; proposed: number; saved: number; approved: number | null }> {
+  const had = (await db.select<{ id: string }>("store_daily_offers", `select=id&store_code=eq.${market}&offer_day=eq.${today}&status=eq.approved`)).length;
+  if (had >= DAILY_TOPUP_BELOW) return { had, proposed: 0, saved: 0, approved: null };
+  const inp = await db.rpc<DailyInputs>("brain_daily_offer_inputs_day", { p_store: market, p_day: today });
+  if (!inp?.target?.day) return { had, proposed: 0, saved: 0, approved: null };
+  const proposals = proposeDailyOffers({ ...inp, listings: Array.isArray(inp.listings) ? inp.listings : [] }, m);
+  const saved = proposals.length ? Number((await db.rpc<{ saved?: number }>("brain_daily_offers_topup", { p_store: market, p_proposals: proposals }))?.saved) || 0 : 0;
+  const auto = await db.rpc<{ enabled?: boolean; approved?: number }>("brain_daily_offers_autopilot", { p_store: market, p_day: today });
+  return { had, proposed: proposals.length, saved, approved: auto?.enabled === true ? Number(auto.approved) || 0 : null };
+}
+
 export async function proposeStandingOffers(db: Db, market: Market, m: MarketFacts, now: number, save = true): Promise<{ summary: string; rows: Record<string, unknown>[]; saved: number }> {
   const inp = await db.rpc<{ listings?: unknown; facts?: { taager_discounts_proven?: unknown } }>("brain_offer_inputs_core", { p_store: market });
   const offerListings = (Array.isArray(inp?.listings) ? inp.listings : []).filter((l): l is OfferListing => !!l && typeof l === "object"

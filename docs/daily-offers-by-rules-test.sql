@@ -56,6 +56,16 @@ begin
  if (select decided_via from public.store_daily_offers where store_code='sa' and offer_day=tomorrow and listing_id=lb)<>'rules' then raise exception 'B not approved by rules'; end if;
  if (select status from public.store_daily_offers where store_code='sa' and offer_day=tomorrow and listing_id=lc)<>'proposed' then raise exception 'C should wait'; end if;
 
+ -- A thin TODAY is topped up the same day (20261211180000): the inputs for today, a save that only adds to today, and
+ -- the rules approve what passes. B already has tomorrow's offer, so today takes C at a price that clears the minimum.
+ if (public.brain_daily_offer_inputs_day('sa', today)->'target'->>'day')::date <> today then raise exception 'inputs for today'; end if;
+ res := public.brain_daily_offers_topup('sa', jsonb_build_array(jsonb_build_object('kind','markdown','listing_id',la,'price_minor',12900)));
+ if (res->>'saved')::int <> 1 or (res->>'day')::date <> today then raise exception 'top-up %', res; end if;
+ if not exists (select 1 from public.store_daily_offers where store_code='sa' and offer_day=today and listing_id=la and status='proposed') then raise exception 'top-up not saved for today'; end if;
+ -- Adding again changes nothing (one offer per product per day).
+ if (public.brain_daily_offers_topup('sa', jsonb_build_array(jsonb_build_object('kind','markdown','listing_id',la,'price_minor',12000)))->>'saved')::int <> 0 then raise exception 'top-up duplicated'; end if;
+ if has_function_privilege('authenticated', 'public.brain_daily_offers_topup(text, jsonb)', 'execute') then raise exception 'top-up privileges'; end if;
+
  -- Only a member can flip the switch.
  perform set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000999',true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub','00000000-0000-4000-8000-000000000999','role','authenticated')::text,true);

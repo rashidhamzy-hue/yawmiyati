@@ -22,6 +22,7 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
    if(table==="order_sync_state")return [{synced_through:"2026-11-01T00:00:00Z"}];
    if(table==="market_price_evidence")return state.evidence??[];
    if(table==="store_offers")return [{id:"o1"},{id:"o2"}];
+   if(table==="store_daily_offers")return (state as {todayApproved?:number}).todayApproved===undefined?[{id:"d1"},{id:"d2"},{id:"d3"},{id:"d4"}]:Array.from({length:(state as {todayApproved:number}).todayApproved},(_,i)=>({id:"d"+i}));
    if(table==="source_scorecard_daily")return [{source:"facebook",medium:"paid",campaign:"launch",visits:300,product_views:200,add_to_cart:20,checkout_starts:6,orders:6,delivered:2,profit_delivered_minor:6000},{source:"facebook",medium:"paid",campaign:"launch",visits:200,product_views:100,add_to_cart:8,checkout_starts:3,orders:2,delivered:1,profit_delivered_minor:3000}];
    if(table==="order_tracking")return saved.orders.map(o=>({status:o.status,profit_minor:o.status==="delivered"?11400:null}));
    throw Error("unexpected table "+table);},
@@ -37,6 +38,8 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
    if(fn==="brain_daily_candidates")return state.candidates??[];
    if(fn==="brain_spent_today")return 120000;
    if(fn==="brain_daily_offer_inputs")return (state as {dailyInputs?:unknown}).dailyInputs??null;
+   if(fn==="brain_daily_offer_inputs_day"){const d=(state as {dailyInputs?:{target:unknown}}).dailyInputs;return d?{...d,target:{day:args.p_day,starts_at:"2026-11-27T21:00:00Z",ends_at:"2026-11-28T21:00:00Z"}}:null;}
+   if(fn==="brain_daily_offers_topup")return {saved:args.p_proposals.length};
    if(fn==="daily_offer_stats_write"||fn==="brain_daily_offers_save")return {};
    if(fn==="brain_daily_offers_autopilot")return {enabled:true,approved:1};
    if(fn==="brain_daily_offers_brief")return {waiting:(calls.find(c=>c.fn==="brain_daily_offers_save")?.args.p_proposals.length)??0,approved_tomorrow:0,live_today:0,stats:[{day:"2026-11-27",offers:2,views:40,clicks:9,add_to_cart:3,orders:1,revenue_usd:25.07}]};
@@ -73,6 +76,21 @@ describe("the brain's daily loop",()=>{
   expect(saved.brief.daily_offers).toMatchObject({for_day:"2026-11-29",proposed:1,waiting:1,autopilot_approved:1});
   expect(saved.brief.daily_offers.note).toMatch(/Only 1 real offers/);
   expect(saved.brief.daily_offers.stats[0]).toMatchObject({views:40,orders:1});
+ });
+ it("tops a thin TODAY up the same day (4 Dec: Friday had one offer and the home section disappeared)",async()=>{
+  const A=listing("a","SKU-A");
+  const dailyInputs={today:"2026-11-28",target:{day:"2026-11-29",starts_at:"2026-11-28T21:00:00Z",ends_at:"2026-11-29T21:00:00Z"},
+   facts:{vat_added_profit_bps:1500,taager_discounts_proven:false,margin_floor_minor:750,margin_min_bps:1500,undelivered_cost_minor:0},
+   listings:[{listing_id:"x1",slug:"blender",title:"خلاط كهربائي",category:"kitchen",price_minor:14900,cost_minor:7000,floor_minor:11000}]};
+  const thin=fakeDb({listings:[A],windows:[win(A)],dailyInputs,todayApproved:1} as never);
+  await runDaily(deps(thin.db));
+  const top=thin.calls.find(c=>c.fn==="brain_daily_offers_topup")!;
+  expect(top.args.p_proposals.map((p:{listing_id:string})=>p.listing_id)).toEqual(["x1"]);
+  expect(thin.calls.some(c=>c.fn==="brain_daily_offers_autopilot"&&c.args.p_day==="2026-11-28")).toBe(true);
+  // A day that already has enough is left alone.
+  const full=fakeDb({listings:[A],windows:[win(A)],dailyInputs,todayApproved:4} as never);
+  await runDaily(deps(full.db));
+  expect(full.calls.some(c=>c.fn==="brain_daily_offers_topup"||c.fn==="brain_daily_offer_inputs_day")).toBe(false);
  });
  it("files standing offers every morning, takes off sets with pieces off their theme, and approves the safe ones by the rules",async()=>{
   const A=listing("a","SKU-A");
