@@ -1,4 +1,5 @@
 /** Route head helpers shared by the five market storefronts. */
+import {redirect} from "@tanstack/react-router";
 import type {MarketCode} from "@/lib/store/markets";
 import {fetchPublicDetail,parsePublicProductPage,readPublicProductPage,type PublicDetail,type PublicProductPage} from "@/lib/store/public-catalog";
 import {ssrPublicRequest} from "@/lib/store/ssr-public-request";
@@ -39,17 +40,21 @@ export async function loadProductSeo(market:MarketCode,slug:string):Promise<Prod
  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
  // The Worker's own copy when it is registered (memory, edge cache, last good copy); else the database with a time limit.
  const request=ssrPublicRequest()??workerSafeFetch(SSR_CATALOG_TIMEOUT_MS);
+ let moved:string|null=null;
  try{
   // Both answers at once: the page is checked against the detail's listing once both are in.
   const pageRead=readPublicProductPage(origin,key,market,slug,request).catch(()=>null);
   const detail=await fetchPublicDetail(origin,key,market,slug,request);
   if(!detail)return null;
+  if(detail.movedFrom){moved=detail.slug;throw Error("moved");}
   // The approved page adds the SEO title/description and pictures; a failure keeps the plain detail.
   const raw=await pageRead;
   const page=raw===null?null:parsePublicProductPage(raw,market,detail.listing_id);
   return {...detail,page};
  }
- catch{return null;}
+ catch{if(moved===null)return null;}
+ // One product, one card: the old link of a pack folded into a card moves there for good (search engines follow 301).
+ throw redirect({to:`/${market}/p/$slug` as "/sa/p/$slug",params:{slug:moved},statusCode:301});
 }
 
 export function productHead(market:MarketCode,loaded:ProductSeo|PublicDetail|null|undefined){

@@ -54,4 +54,22 @@ describe("the server render reads through the Worker's own copy",()=>{
    expect(loaded?.title).toBe("خفاقة حليب");expect(seen.sort()).toEqual(["public_catalog_detail","public_product_page"]);
   }finally{vi.unstubAllGlobals();setSsrPublicRequest(null);}
  });
+ it("the old link of a pack folded into a product card moves there with a 301",async()=>{
+  const {setSsrPublicRequest}=await import("@/lib/store/ssr-public-request");
+  const {loadProductSeo}=await import("@/lib/seo/route-head");
+  const {isRedirect}=await import("@tanstack/react-router");
+  setSsrPublicRequest((async(input:unknown)=>{
+   const fn=String(input).split("/rpc/")[1];
+   if(fn==="public_catalog_detail")return Response.json([{listing_id:"l1",slug:"afghan-hair-cream-150g-21036",title:"كريم",price_minor:"7900",currency:"SAR",description:"وصف"}]);
+   return Response.json(null);
+  }) as typeof fetch);
+  vi.stubGlobal("window",undefined);
+  try{
+   const thrown=await loadProductSeo("sa","afghan-hair-cream-3-jars-150g-21415").then(()=>null,(e:unknown)=>e);
+   expect(isRedirect(thrown)).toBe(true);
+   const r=thrown as {status:number;options:{to?:string;params?:{slug?:string};statusCode?:number}};
+   expect(r.options.statusCode).toBe(301);
+   expect(r.options.to).toBe("/sa/p/$slug");expect(r.options.params?.slug).toBe("afghan-hair-cream-150g-21036");
+  }finally{vi.unstubAllGlobals();setSsrPublicRequest(null);}
+ });
 });

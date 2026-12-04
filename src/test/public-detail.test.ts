@@ -5,7 +5,8 @@ it("accepts only matching details with market currency",()=>{
  expect(parsePublicDetail([row],"sa","supplier-1")).toEqual(row);
  expect(parsePublicDetail([],"sa","supplier-1")).toBeNull();
  expect(()=>parsePublicDetail([{...row,currency:"AED"}],"sa","supplier-1")).toThrow();
- expect(()=>parsePublicDetail([row],"sa","different")).toThrow();
+ // The old link of a pack folded into a product card answers with the card: the page moves there.
+ expect(parsePublicDetail([row],"sa","supplier-1-pack-of-3")).toEqual({...row,movedFrom:"supplier-1-pack-of-3"});
  expect(()=>parsePublicDetail([{...row,description:123}],"sa","supplier-1")).toThrow();
 });
 it("uses a dedicated public RPC and no owner token",async()=>{
