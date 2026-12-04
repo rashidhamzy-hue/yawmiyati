@@ -25,6 +25,7 @@ export const OFFER_PROBLEMS: Record<string, string> = {
   loss: "Would lose money at Taager's current cost.",
   loss_if_two_parcels: "Would lose money if Taager ships it as two parcels.",
   earns_less_than_one_single: "Earns less than selling one piece at full price.",
+  dearer_per_piece_than_pack: "Dearer per piece than Taager's own pack of this product, which the card already offers.",
   no_products_shown: "No products are on the store.",
   loss_on_thinnest_basket: "The least profitable eligible basket would not pay for delivery.",
   no_eligible_products: "No product on the store has enough margin for this rule.",
@@ -46,7 +47,7 @@ export type OwnerDailyOffer = {
   profit_usd: number | null; profit_full_usd: number | null; profit_taager_usd: number | null; required_usd: number | null; margin_pct: number | null;
   starts_at: string | null; ends_at: string | null; problem: string | null; meta: { why?: string; saving_pct?: number } | null; decided_via: "owner" | "autopilot" | null; live: boolean;
 };
-export type OwnerDailyOffers = { today: string; time_zone: string; release: boolean; offers: OwnerDailyOffer[];
+export type OwnerDailyOffers = { today: string; time_zone: string; release: boolean; by_rules?: boolean; offers: OwnerDailyOffer[];
   stats: { day: string; offers: number; views: number; clicks: number; add_to_cart: number; orders: number; revenue_usd: number }[] };
 export const DAILY_OFFER_PROBLEMS: Record<string, string> = {
   product_not_shown: "The product is not on the store right now (hidden, out of stock or stale sync).",
@@ -85,6 +86,8 @@ export function offersClient(origin: string, publicKey: string, token: string, r
     /** Daily offers of the market from yesterday to the next 7 days, with the last days' results. */
     async dailyList(market: MarketCode): Promise<OwnerDailyOffers | null> { check(market); const r = await rpc<unknown>("brain_daily_offers_list", { p_store: market });
       return r && typeof r === "object" && Array.isArray((r as OwnerDailyOffers).offers) ? { ...(r as OwnerDailyOffers), stats: Array.isArray((r as OwnerDailyOffers).stats) ? (r as OwnerDailyOffers).stats : [] } : null; },
+    /** On: the daily loop approves the day's offers that pass every check by itself (problems still wait for the owner). */
+    setDailyByRules(market: MarketCode, on: boolean) { check(market); return rpc<boolean>("brain_set_daily_offers_by_rules", { p_store: market, p_on: on }); },
     /** ids null = every waiting offer of that day ("Approve all"). The database never approves an unsafe offer. */
     dailyDecide(market: MarketCode, day: string, decision: "approved" | "rejected" | "proposed", ids: string[] | null = null) { check(market);
       if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw Error("Invalid day");

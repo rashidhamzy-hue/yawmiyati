@@ -130,7 +130,8 @@ begin
  if (select problem from public.store_daily_offer_state('sa',today+3,today+3) where listing_id=lb)<>'offered_in_the_last_7_days' then raise exception 'repeat allowed'; end if;
  if (select problem from public.store_daily_offer_state('sa',today+8,today+8) where listing_id=lc) is not null then raise exception 'day 8 should be free'; end if;
 
- -- 11. Autopilot does nothing while it is off; a finished day cannot be changed.
+ -- 11. Autopilot (and approval by the rules, 20261211100000) does nothing while both are off; a finished day cannot be changed.
+ update public.brain_settings set daily_offers_by_rules=false where store_code='sa';
  if (public.brain_daily_offers_autopilot('sa',today+3)->>'enabled')::boolean then raise exception 'autopilot ran while off'; end if;
  begin perform public.brain_daily_offers_decide('sa',today-1,'approved'); ok:=false; exception when others then ok:=true; end;
  if not ok then raise exception 'yesterday was changed'; end if;

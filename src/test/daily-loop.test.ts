@@ -51,7 +51,7 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
 const deps=(db:Db,over:Record<string,unknown>={})=>({db,market:"sa" as const,now:()=>NOW,woo:null,posthog:null,phoneHashKey:"k".repeat(32),dialingCode:"+966",...over});
 
 describe("the brain's daily loop",()=>{
- it("measures yesterday's daily offers, proposes tomorrow's from real economics and approves nothing by itself",async()=>{
+ it("measures yesterday's daily offers, proposes tomorrow's from real economics and leaves approval to the database's rules",async()=>{
   const A=listing("a","SKU-A");
   const dailyInputs={today:"2026-11-28",target:{day:"2026-11-29",starts_at:"2026-11-28T21:00:00Z",ends_at:"2026-11-29T21:00:00Z"},
    yesterday:{day:"2026-11-27",starts_at:"2026-11-26T21:00:00Z",ends_at:"2026-11-27T21:00:00Z",slugs:["blender"]},
@@ -65,8 +65,9 @@ describe("the brain's daily loop",()=>{
   expect(save.args.p_day).toBe("2026-11-29");
   expect(save.args.p_proposals.map((p:{listing_id:string})=>p.listing_id)).toEqual(["x1"]); // the thin product cannot carry an offer
   expect(calls.find(c=>c.fn==="daily_offer_stats_write")!.args).toMatchObject({p_day:"2026-11-27",p_views:0,p_clicks:0,p_add_to_cart:0}); // analytics not connected: orders still counted
-  expect(calls.some(c=>c.fn==="brain_daily_offers_autopilot")).toBe(false); // autopilot is off
-  expect(saved.brief.daily_offers).toMatchObject({for_day:"2026-11-29",proposed:1,waiting:1,autopilot_approved:null});
+  // The database decides what goes live by the rules (brain_settings.daily_offers_by_rules); the loop always asks it.
+  expect(calls.find(c=>c.fn==="brain_daily_offers_autopilot")!.args).toEqual({p_store:"sa",p_day:"2026-11-29"});
+  expect(saved.brief.daily_offers).toMatchObject({for_day:"2026-11-29",proposed:1,waiting:1,autopilot_approved:1});
   expect(saved.brief.daily_offers.note).toMatch(/Only 1 real offers/);
   expect(saved.brief.daily_offers.stats[0]).toMatchObject({views:40,orders:1});
  });

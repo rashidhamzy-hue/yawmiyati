@@ -157,7 +157,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   }, undefined);
 
   // 7b. Daily offers: measure yesterday's, propose tomorrow's (8-12 from real economics; fewer when fewer are real, never padded).
-  //     Proposals only: they go live at midnight in the market's own time zone only after "Approve all" (or autopilot, when on).
+  //     They go live at midnight in the market's own time zone: those passing every check by the rules, the rest after "Approve all".
   let dailyOffers: DailyOffersBrief | null = null;
   await attempt("daily_offers", async () => {
     const inp = await d.db.rpc<DailyInputs & { yesterday?: { day: string; starts_at: string; ends_at: string; slugs: string[] } }>("brain_daily_offer_inputs", { p_store: d.market });
@@ -169,7 +169,9 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     }
     const proposals = proposeDailyOffers({ ...inp, listings: Array.isArray(inp.listings) ? inp.listings : [] }, m);
     await d.db.rpc("brain_daily_offers_save", { p_store: d.market, p_day: inp.target.day, p_proposals: proposals });
-    const auto = settings.autopilot_enabled === true ? await d.db.rpc<{ enabled?: boolean; approved?: number }>("brain_daily_offers_autopilot", { p_store: d.market, p_day: inp.target.day }) : null;
+    // Offers that pass every check go live by the rules (brain_settings.daily_offers_by_rules, on unless the owner
+    // switched it off; 4 Dec: a day nobody approved showed one lonely offer). The rest wait for the owner.
+    const auto = await d.db.rpc<{ enabled?: boolean; approved?: number }>("brain_daily_offers_autopilot", { p_store: d.market, p_day: inp.target.day });
     const b = (await d.db.rpc<{ stats?: DailyOffersBrief["stats"]; waiting?: number; approved_tomorrow?: number; live_today?: number }>("brain_daily_offers_brief", { p_store: d.market })) ?? {};
     const kind = (k: string) => proposals.filter((p) => p.kind === k).length;
     dailyOffers = { for_day: inp.target.day, proposed: proposals.length, by_kind: { taager_sale: kind("taager_sale"), quantity: kind("quantity"), markdown: kind("markdown") },
@@ -326,7 +328,8 @@ export async function proposeReprices(db: DailyDeps["db"], market: string, m: Ma
   const listings = listingsIn ?? ((await db.rpc<Listing[]>("brain_daily_listings", { p_store: market })) ?? []);
   const out: Record<string, unknown>[] = [];
   const res = { changes: 0, pauses: 0, examples: [] as { title: string; reason: string }[], rows: [] as Record<string, unknown>[] };
-  const live = listings.filter((l) => l.hidden_reason === null || l.hidden_reason === "margin_below_floor" || l.hidden_reason === "below_supplier_cost");
+  // A pack folded into its product's card (in_family) keeps being priced: its price is the card's "N for X".
+  const live = listings.filter((l) => l.hidden_reason === null || l.hidden_reason === "in_family" || l.hidden_reason === "margin_below_floor" || l.hidden_reason === "below_supplier_cost");
   if (!live.length) return res;
   const evidence = new Map<string, CompetitorEvidence[]>(), maxPrice = new Map<string, number>();
   for (let i = 0; i < live.length; i += 80) {

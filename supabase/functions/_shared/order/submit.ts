@@ -56,7 +56,8 @@ export function parseCatalog(v: unknown): CatalogRow[] {
     return [{ listing_id: r.listing_id.toLowerCase(), slug: r.slug, sku: r.sku, list_price_minor: r.list_price_minor as number, sale_price_minor: money(r.sale_price_minor),
       free_delivery: r.free_delivery === true, delivery_included: r.delivery_included === true,
       quantity_offers: (Array.isArray(r.quantity_offers) ? r.quantity_offers : []).filter(rec).filter((o) => Number.isInteger(o.quantity) && money(o.price_minor) !== null)
-        .map((o) => ({ quantity: o.quantity as number, price_minor: o.price_minor as number, free_delivery: o.free_delivery === true })) }];
+        .map((o) => ({ quantity: o.quantity as number, price_minor: o.price_minor as number, free_delivery: o.free_delivery === true,
+          ...(typeof o.sku === "string" && o.sku ? { sku: o.sku } : {}) })) }];
   });
 }
 export function parseOffers(v: unknown, market: Market, now = Date.now()): OrderOffers {
