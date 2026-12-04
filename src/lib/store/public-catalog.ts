@@ -105,14 +105,17 @@ async function readPublicCatalog(origin:string,key:string,market:MarketCode,requ
  throw Error("Catalog exceeds preview limit");
 }
 
-export type PublicDetail=PublicListing&{description:string};
+/** movedFrom: the old link of a pack folded into one product card (store_listing_family_rows); the row is the card's. */
+export type PublicDetail=PublicListing&{description:string;movedFrom?:string};
 export function parsePublicDetail(data:unknown,market:MarketCode,requestedSlug:string):PublicDetail|null{
  if(!Array.isArray(data)||data.length>1)throw Error("Invalid detail response");
  if(!data.length)return null;
  const row=data[0];
  const [listing]=parsePublicListings([row],market);
- if(listing.slug!==requestedSlug||typeof row.description!=="string"||row.description.length>10000)throw Error("Invalid detail response");
- return {...listing,description:row.description};
+ if(typeof row.description!=="string"||row.description.length>10000)throw Error("Invalid detail response");
+ // public_catalog_detail answers the old link of a folded pack with its product card: the page moves there.
+ const detail:PublicDetail={...listing,description:row.description};
+ return listing.slug!==requestedSlug?{...detail,movedFrom:requestedSlug}:detail;
 }
 export async function fetchPublicDetail(origin:string,key:string,market:MarketCode,slug:string,request:typeof fetch=fetch):Promise<PublicDetail|null>{
  if(typeof slug!=="string"||!slug||slug.length>200||/[/?#\\]/.test(slug))throw Error("Invalid product slug");

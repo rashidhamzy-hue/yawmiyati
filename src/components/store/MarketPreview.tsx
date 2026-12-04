@@ -65,6 +65,8 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
  // with no loading step and no layout jump (3 Dec: product page Lighthouse 59, layout shift 0.328).
  const [seededFor]=useState<string|null>(()=>slug&&initial?slug:null);
  const [rows,setRows]=useState<PublicListing[]|null>(initialRows),[detail,setDetail]=useState<PublicDetail|null>(()=>slug&&initial?withoutPage(initial):null);
+ // A pack folded into one product card: its old link moves to the card (the server answers 301 on a fresh load).
+ useEffect(()=>{if(detail?.movedFrom&&detail.movedFrom===slug)window.location.replace(`/${market}/p/${encodeURIComponent(detail.slug)}`);},[detail,slug,market]);
  const [detailDone,setDetailDone]=useState(()=>!!(slug&&initial));
  const [visibleCount,setVisibleCount]=useState(16);
  const [term,setTerm]=useState(initialSearch),[error,setError]=useState(false),[attempt,setAttempt]=useState(0);
