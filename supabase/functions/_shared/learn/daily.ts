@@ -345,8 +345,10 @@ export async function proposeStandingOffers(db: Db, market: Market, m: MarketFac
   const saved = rows.length ? Number((await db.rpc<{ saved?: number }>("brain_offers_save_core", { p_store: market, p_proposals: rows }))?.saved) || 0 : 0;
   // Every proposal that is safe and earns the floor at full cost goes live by the rules (owner switch, on by default).
   // An unsafe one is refused by them; one waiting on its product's state (not shown, no cost yet) stays until that clears.
-  const rules = await db.rpc<{ enabled?: boolean; approved?: number; refused?: number; waiting_on_product?: number }>("brain_offers_apply_rules", { p_store: market });
-  const approved = rules?.enabled ? `, ${Number(rules.approved) || 0} approved by the rules, ${Number(rules.refused) || 0} refused, ${Number(rules.waiting_on_product) || 0} waiting on their product` : "";
+  // A live offer its own numbers no longer support (e.g. a price changed under it) is taken off by the same step.
+  const rules = await db.rpc<{ enabled?: boolean; approved?: number; refused?: number; waiting_on_product?: number; taken_off?: number }>("brain_offers_apply_rules", { p_store: market });
+  const takenOff = Number(rules?.taken_off) || 0;
+  const approved = rules?.enabled ? `, ${Number(rules.approved) || 0} approved by the rules, ${Number(rules.refused) || 0} refused, ${Number(rules.waiting_on_product) || 0} waiting on their product${takenOff ? `, ${takenOff} live offer(s) taken off (their numbers no longer hold)` : ""}` : "";
   return { summary: `${rows.length} worked out, ${saved} new or changed${approved}${retired ? `, ${retired} set(s) off theme taken off` : ""}`, rows, saved };
 }
 
