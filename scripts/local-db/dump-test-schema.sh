@@ -4,7 +4,7 @@
 # The fake database in the unit tests enforces exactly this, so "works in the test, fails on Postgres" cannot hide there.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
-TABLES="'brain_runs','brain_settings','brain_cost_ledger','brain_product_analysis','supplier_offers','supplier_capability_reports','taager_catalog','market_price_evidence','market_research_cache','brain_health','taager_stock_history','store_commerce_facts','brain_budget'"
+TABLES="'brain_runs','brain_settings','brain_cost_ledger','brain_product_analysis','supplier_offers','supplier_capability_reports','taager_catalog','market_price_evidence','market_research_cache','brain_health','taager_stock_history','store_commerce_facts','brain_budget','brain_listings'"
 scripts/local-db/run.sh psql -At -c "
 select jsonb_pretty(jsonb_object_agg(t.table_name, jsonb_build_object(
   'columns', (select jsonb_agg(c.column_name order by c.ordinal_position) from information_schema.columns c where c.table_schema='public' and c.table_name=t.table_name),

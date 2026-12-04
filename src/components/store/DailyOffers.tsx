@@ -14,8 +14,10 @@ import {GridSkeleton,gridClass,productHref} from "./ProductTile";
  * calendar day in the market's own time zone, re-checked against the supplier's cost on every read.
  * Honest by construction: a crossed-out price appears only when the database confirms the product really sold at it
  * for a full day before; otherwise the card says "سعر اليوم". The countdown runs to the real end of the day.
- * Fewer offers than usual are shown as they are; with none, the home section is not rendered at all.
+ * The home section needs at least DAILY_HOME_MIN offers: one or two lonely cards looked broken (owner, 4 Dec 2026), so
+ * on a thin day the section is not rendered and the offers stay on /<market>/offers/today and their product pages.
  */
+export const DAILY_HOME_MIN=4;
 function Countdown({market,left}:{market:MarketCode;left:{hours:number;minutes:number}}){
  return <p className="ym-chip ym-chip-gold min-h-8 px-3 text-xs sm:text-[13px]" data-daily-countdown="" aria-live="off" suppressHydrationWarning><Clock className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden="true"/>{shopCopy(market).dailyEndsIn(left.hours,left.minutes)}</p>;
 }
@@ -43,10 +45,10 @@ function OfferCard({market,offer,eager=false}:{market:MarketCode;offer:DailyOffe
 }
 const titleOf=(market:MarketCode,data:DailyOffers)=>shopCopy(market).dailyTitle(DAY_NAMES[data.weekday]!);
 
-/** Home page (and offers page) section. Renders nothing until there is at least one real offer today. */
+/** Home page (and offers page) section. Renders nothing on a day with fewer than DAILY_HOME_MIN real offers. */
 export function DailyOffersSection({market}:{market:MarketCode}){
  const copy=shopCopy(market),{data,left}=useDailyOffers(market);
- if(!data||!left)return null;
+ if(!data||!left||data.offers.length<DAILY_HOME_MIN)return null;
  const title=titleOf(market,data);
  // The day's offers sit on a soft gold band: gold is the colour of offers, and of nothing else on the page.
  return <section aria-label={title} className="my-2 bg-gold-soft/70" data-daily-offers={data.day} data-placement="daily_offers"><div className="ym-section">

@@ -226,6 +226,11 @@ async function stagePrefilter(d: Deps, run: Run, m: MarketFacts, settings: Setti
   // rest and the build ended with nothing: the owner's approved additions of 30 Nov never reached research.
   const only = buildProducts(run.summary);
   if (only) for (const r of all) if (r.stage === "shortlisted" && !only.has(r.product_id)) { r.stage = "excluded"; r.reasons.push("not_in_this_batch"); }
+  // A product already on this store (any state) is never researched again by a build: rewrites and price changes have
+  // their own paths. Builds of 28 Nov-3 Dec spent research on products the store already had.
+  const listed = new Set((await d.db.select<{ taager_product_id: number; taager_variant_id: number }>("brain_listings", `select=taager_product_id,taager_variant_id&store_code=eq.${run.store_code}&limit=10000`))
+    .map((l) => `${l.taager_product_id}:${l.taager_variant_id}`));
+  for (const r of all) if (r.stage === "shortlisted" && listed.has(`${r.product_id}:${r.variation_id}`)) { r.stage = "excluded"; r.reasons.push("already_on_store"); }
   const rows = prefilterRank(all, settings.shortlist_size);
   // Whole rows: an upsert is an INSERT … ON CONFLICT, so the required columns must be present even for an update.
   const changed = rows.filter((r) => before.get(`${r.product_id}:${r.variation_id}`) !== r.stage);

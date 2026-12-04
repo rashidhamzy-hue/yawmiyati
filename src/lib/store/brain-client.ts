@@ -64,6 +64,7 @@ export const PUBLISH_REASONS: Record<string, string> = {
   build_before_current_rules: "from a build older than the current language and money rules (29 Nov); not published",
   newer_page_on_store: "already on the store from a newer page; the older page is not used",
   no_pictures: "no usable pictures", out_of_stock: "out of stock at Taager", stale_sync: "Taager sync is too old", unpublished: "taken off the store by you", price_mismatch: "price changed outside the brain",
+  in_family: "a Taager pack of a product on the store: shown on that product's card as \"N for X\", not as its own product",
 };
 
 export type StoreCheck = {
@@ -82,6 +83,8 @@ export const STORE_CHECK_RULES: Record<string, string> = {
   margin_below_band: "profit under the margin band or the floor (Saudi $5, elsewhere $2)",
   no_quantity_deal: "she would buy several (beauty, fashion, home, organizing, up to $60) and Taager sells 2+ cheaper, but no quantity deal is on",
   no_category: "not in any store section",
+  duplicate_on_store: "the same product is on the store twice (a Taager pack of it that cannot fold into its card, or the same SKU listed twice)",
+  set_dearer_than_its_pieces: "a set that costs as much as or more than buying its pieces, which are all on the store",
   // The daily price audit (functions/_shared/brain/price-audit.ts).
   price_margin_below_band: "price audit: margin under 15%", price_margin_above_band: "price audit: margin above 50% with no approved reason",
   price_profit_under_floor: "price audit: earns under the floor per delivered order (Saudi: $5)",

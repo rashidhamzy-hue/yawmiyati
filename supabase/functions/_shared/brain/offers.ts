@@ -26,6 +26,8 @@ export type OfferListing = {
   positioning?: string | null;
   /** The brain priced this product with the delivery fee inside the price (the cost left room above the margin band). */
   priced_with_delivery?: boolean;
+  /** Taager's own packs of this product folded into its card ("N for X", shipped as the pack's SKU), cheaper than N singles. */
+  packs?: { quantity: number; price_minor: number }[];
 };
 /** Both figures the owner sees: what an offer earns if Taager applies its quantity/add-on/sale price, and what it earns if not. */
 export type TwoFigures = { profit_if_taager_minor: number; profit_if_taager_usd: number; profit_full_minor: number; profit_full_usd: number; basis: "full_cost" | "taager_price" };
@@ -167,12 +169,16 @@ export function quantityProposals(listings: OfferListing[], m: MarketFacts, prov
       if (point !== undefined) byQty.set(quantity, point); else byQty.delete(quantity);
     }
     const kept = new Map<number, number>();
+    // Taager's own pack of N already gives N pieces at its price (4 Dec: the Afghan cream 3-jar pack was a second
+    // product). No deal of our own for that many, and none for more pieces that is dearer per piece than a pack.
+    const packs = new Map((l.packs ?? []).filter((p) => Number.isInteger(p.quantity) && p.quantity >= 2 && p.price_minor > 0).map((p) => [p.quantity, p.price_minor] as [number, number]));
     for (const [quantity, first] of [...byQty].sort((x, y) => x[0] - y[0])) {
+      if (packs.has(quantity)) continue;
       if (!Number.isInteger(quantity) || quantity < 2 || quantity > 5 || !quantityAllowed(l, quantity, m) || first > Math.floor((quantity * l.price_minor * (10000 - QUANTITY_MIN_SAVING_BPS)) / 10000)) continue;
       const qMin = offerMinimum({ floor_minor: l.floor_minor, quantity, tier_price_minor: tiers.find((t) => t.quantity === quantity)?.price_minor ?? null, proven });
       if (qMin === null || first < qMin) continue; // never under Taager's minimum for that many pieces
       // Worth choosing beside the smaller deals: otherwise the nearest lower nice price that is, or no deal for this many.
-      const top = dealCeiling(quantity, l.price_minor, kept);
+      const top = dealCeiling(quantity, l.price_minor, new Map([...kept, ...packs]));
       const price = first <= top ? first : pricePoints(qMin - 1, top, m, true).filter((p) => p >= qMin && p <= top).pop();
       if (price === undefined) continue;
       const full = fullProfit(quantity, price);

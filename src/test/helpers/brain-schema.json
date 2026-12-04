@@ -78,6 +78,58 @@
             "ok"
         ]
     },
+    "brain_listings": {
+        "pk": [
+            "store_code",
+            "listing_id"
+        ],
+        "columns": [
+            "store_code",
+            "listing_id",
+            "variant_id",
+            "sku",
+            "taager_product_id",
+            "taager_variant_id",
+            "run_id",
+            "price_minor",
+            "category",
+            "page",
+            "media",
+            "published_by",
+            "published_at",
+            "updated_at",
+            "extras",
+            "price_since",
+            "pricing",
+            "paused",
+            "page_changed_at"
+        ],
+        "not_null": [
+            "store_code",
+            "listing_id",
+            "variant_id",
+            "sku",
+            "taager_product_id",
+            "taager_variant_id",
+            "price_minor",
+            "page",
+            "media",
+            "published_at",
+            "updated_at",
+            "extras",
+            "price_since",
+            "page_changed_at"
+        ],
+        "required": [
+            "store_code",
+            "listing_id",
+            "variant_id",
+            "sku",
+            "taager_product_id",
+            "price_minor",
+            "page"
+        ]
+    },
     "brain_settings": {
         "pk": [
             "store_code"
@@ -98,7 +150,8 @@
             "daily_loop_enabled",
             "autopilot_since",
             "autopilot_by",
-            "use_batches"
+            "use_batches",
+            "daily_offers_by_rules"
         ],
         "not_null": [
             "store_code",
@@ -113,7 +166,8 @@
             "updated_at",
             "stock_max_age_hours",
             "daily_loop_enabled",
-            "use_batches"
+            "use_batches",
+            "daily_offers_by_rules"
         ],
         "required": [
             "store_code"

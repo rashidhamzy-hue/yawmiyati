@@ -154,13 +154,17 @@ describe("daily offers: the section",()=>{
    {id:"1",kind:"price",listing_id:"a",slug:"blender",title:"خلاط",image:null,category:null,quantity:1,price_minor:12900,regular_minor:14900,was_price_minor:14900},
    {id:"2",kind:"price",listing_id:"b",slug:"rack",title:"رف",image:null,category:null,quantity:1,price_minor:9400,regular_minor:9900,was_price_minor:null},
    {id:"3",kind:"quantity",listing_id:"c",slug:"basket",title:"سلة",image:null,category:null,quantity:2,price_minor:24900,regular_minor:25800,was_price_minor:null}]};
+  // Three offers: a thin day, the home section stays hidden (4 Dec 2026: one lonely card looked broken).
+  expect(renderToStaticMarkup(<DailyOffersSection market="sa"/>)).toBe("");
+  const d=state.data as {offers:unknown[]};
+  state.data={...d,offers:[...d.offers,{id:"4",kind:"price",listing_id:"d",slug:"lamp",title:"مصباح",image:null,category:null,quantity:1,price_minor:7900,regular_minor:8900,was_price_minor:null}]};
   const html=renderToStaticMarkup(<DailyOffersSection market="sa"/>);
   expect(html).toContain("عروض الثلاثاء");expect(html).toContain("تنتهي العروض بعد 5 ساعات و12 دقيقة");
   expect(html).toContain('data-placement="daily_offers"');expect(html).toContain('href="/sa/offers/today"');
   expect(html.match(/<s /g)).toHaveLength(1);
-  expect(html.match(/data-price-today/g)).toHaveLength(2);
+  expect(html.match(/data-price-today/g)).toHaveLength(3);
   expect(html).toContain("قطعتان بسعر");expect(html).toContain("بدلًا من");
-  expect(html.match(/data-product-tile/g)).toHaveLength(3);
+  expect(html.match(/data-product-tile/g)).toHaveLength(4);
   vi.doUnmock("../lib/store/daily-offers");
  });
 });

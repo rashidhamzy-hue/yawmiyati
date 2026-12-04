@@ -8,7 +8,7 @@ import type {Db} from "../../supabase/functions/_shared/brain/db.ts";
 // ---- In-memory PostgREST double: supports exactly the filters the runner uses ----
 type Row=Record<string,unknown>;
 function fakeDb(){
- const t:Record<string,Row[]>={brain_settings:[],brain_runs:[],brain_cost_ledger:[],supplier_offers:[],supplier_capability_reports:[],brain_product_analysis:[],taager_catalog:[],market_price_evidence:[],market_research_cache:[]};
+ const t:Record<string,Row[]>={brain_settings:[],brain_runs:[],brain_cost_ledger:[],supplier_offers:[],supplier_capability_reports:[],brain_product_analysis:[],taager_catalog:[],market_price_evidence:[],market_research_cache:[],brain_listings:[]};
  const pk:Record<string,string[]>={supplier_offers:["store_code","provider","product_id","variation_id"],brain_product_analysis:["run_id","product_id","variation_id"],supplier_capability_reports:["run_id"],brain_settings:["store_code"],market_price_evidence:["store_code","sku","url"],market_research_cache:["store_code","sku"]};
  const val=(v:string)=>v==="null"?null:/^-?\d+$/.test(v)?Number(v):v;
  function filter(rows:Row[],q:string){

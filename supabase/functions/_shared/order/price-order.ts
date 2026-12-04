@@ -9,7 +9,9 @@ export const MAX_LINE_QUANTITY = 6, MAX_LINES = 12;
 export type OrderLineIn = { kind: "item"; listing_id: string; quantity: number } | { kind: "bundle"; bundle_id: string; quantity: number };
 export type CatalogRow = {
   listing_id: string; slug: string; sku: string; list_price_minor: number; sale_price_minor: number | null;
-  free_delivery: boolean; delivery_included: boolean; quantity_offers: { quantity: number; price_minor: number; free_delivery?: boolean }[];
+  free_delivery: boolean; delivery_included: boolean;
+  /** "N for X" options. `sku` set = Taager's own pack of N pieces ships instead of N of the product's SKU. */
+  quantity_offers: { quantity: number; price_minor: number; free_delivery?: boolean; sku?: string }[];
 };
 export type OfferBundle = { id: string; slug: string; price_minor: number; free_delivery?: boolean; items: { listing_id: string; quantity: number }[] };
 export type OrderOffers = { free_delivery: { threshold_minor: number } | null; delivery_included: string[]; bundles: OfferBundle[] };
@@ -49,14 +51,29 @@ export function deliveryFeeFor(market: Market, destination: string | null | unde
 
 /** Cheapest way to buy `quantity` pieces from the single price and the approved offers (same rule as the cart). */
 export function priceForQuantity(unit: number, offers: readonly { quantity: number; price_minor: number }[], quantity: number): { total: number; saving: number } {
-  const packs = offers.filter((o) => Number.isInteger(o.quantity) && o.quantity >= 2 && Number.isSafeInteger(o.price_minor) && o.price_minor > 0 && o.price_minor < unit * o.quantity);
-  const best: number[] = [0];
+  const p = planForQuantity(unit, offers, quantity);
+  return { total: p.total, saving: p.saving };
+}
+/**
+ * The same cheapest mix, with what it is made of: how many of each offer, and how many single pieces. On a tie the
+ * offer that ships its own SKU (a Taager pack) is used, since it costs us less.
+ */
+export function planForQuantity<O extends { quantity: number; price_minor: number; sku?: string }>(unit: number, offers: readonly O[], quantity: number): { total: number; saving: number; uses: { offer: O; count: number }[]; singles: number } {
+  const packs = offers.filter((o) => Number.isInteger(o.quantity) && o.quantity >= 2 && Number.isSafeInteger(o.price_minor) && o.price_minor > 0 && o.price_minor < unit * o.quantity)
+    .sort((a, b) => Number(!a.sku) - Number(!b.sku));
+  const best: number[] = [0], pick: number[] = [-1];
   for (let n = 1; n <= quantity; n++) {
-    let v = best[n - 1] + unit;
-    for (const p of packs) if (p.quantity <= n) v = Math.min(v, best[n - p.quantity] + p.price_minor);
-    best.push(v);
+    let v = best[n - 1] + unit, k = -1;
+    packs.forEach((p, i) => { if (p.quantity <= n && best[n - p.quantity] + p.price_minor < v) { v = best[n - p.quantity] + p.price_minor; k = i; } });
+    best.push(v); pick.push(k);
   }
-  return { total: best[quantity], saving: unit * quantity - best[quantity] };
+  const counts = new Map<number, number>();
+  let singles = 0;
+  for (let n = quantity; n > 0;) {
+    const k = pick[n];
+    if (k < 0) { singles++; n--; } else { counts.set(k, (counts.get(k) ?? 0) + 1); n -= packs[k].quantity; }
+  }
+  return { total: best[quantity], saving: unit * quantity - best[quantity], uses: [...counts].map(([i, count]) => ({ offer: packs[i], count })), singles };
 }
 const unitOf = (r: CatalogRow) => (r.sale_price_minor !== null && r.sale_price_minor > 0 && r.sale_price_minor < r.list_price_minor ? r.sale_price_minor : r.list_price_minor);
 /** A set's price shared between its pieces in proportion to their own prices, to the last minor unit. */
@@ -80,8 +97,14 @@ export function quoteOrder(market: Market, lines: readonly OrderLineIn[], rows: 
     if (line.kind === "item") {
       const row = rows.find((r) => r.listing_id === line.listing_id);
       if (!row || !row.sku) return { ok: false, problem: "unavailable_item" };
-      const unit = unitOf(row), p = priceForQuantity(unit, row.quantity_offers, line.quantity);
-      items.push({ sku: row.sku, slug: row.slug, quantity: line.quantity, total_minor: p.total });
+      const unit = unitOf(row), p = planForQuantity(unit, row.quantity_offers, line.quantity);
+      // Taager's own pack ships as its SKU (one line per pack bought); every other piece as the product's SKU.
+      let packTotal = 0, packPieces = 0;
+      for (const u of p.uses) if (u.offer.sku && u.offer.sku !== row.sku) {
+        items.push({ sku: u.offer.sku, slug: row.slug, quantity: u.count, total_minor: u.offer.price_minor * u.count });
+        packTotal += u.offer.price_minor * u.count; packPieces += u.offer.quantity * u.count;
+      }
+      if (line.quantity > packPieces) items.push({ sku: row.sku, slug: row.slug, quantity: line.quantity - packPieces, total_minor: p.total - packTotal });
       slugs.push(row.slug); subtotal += p.total; saving += p.saving; pieces += line.quantity;
       if (row.delivery_included || offers.delivery_included.includes(row.listing_id)) included = true;
       // A discounted quantity price counts toward free delivery only if every approved offer of the product is flagged.
