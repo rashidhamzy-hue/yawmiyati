@@ -341,6 +341,8 @@ describe("what the shopper review finds goes back to the page writer",()=>{
   const listing={store_code:"sa",listing_id:"aaaaaaaa-1111-4111-8111-111111111111",variant_id:"bbbbbbbb-1111-4111-8111-111111111111",sku,taager_product_id:page.product_id,taager_variant_id:page.variation_id,
    run_id:run.id,price_minor:14900,category:"home",page:{},media:[],updated_at:"2026-12-02T08:00:00Z"};
   (w.t.brain_listings ??= []).push(listing);
+  const shelf={id:listing.listing_id,store_code:"sa",status:"published",slug:"product-1"};
+  (w.t.country_listings ??= []).push(shelf);
   const review={listing_id:listing.listing_id,reviewed_at:"2026-12-02T09:00:00Z",verdict:"fix",problems:[{kind:"unsupported_claim",severity:"major",detail:"The page says «2 لتر» per pot; the supplier says 1 litre per pot.",fix:"Write 1 litre per pot."},
    {kind:"other",severity:"minor",detail:"The page never names the lid colour (MINOR-MARKER)."}]};
   const replaced:Record<string,unknown>[]=[];const pauses:Record<string,unknown>[]=[];const unpauses:Record<string,unknown>[]=[];
@@ -350,7 +352,7 @@ describe("what the shopper review finds goes back to the page writer",()=>{
    if(fn==="brain_unpause_listing"){unpauses.push(args);return true;}
    if(fn==="brain_revise_page_core"){replaced.push(args);return {updated:1,published:0,skipped:[]};}
    return w.db.rpc(fn,args as never);}} as typeof w.db;
-  return {w,run,page,listing,review,replaced,pauses,unpauses,deps:{...w.deps,db}};
+  return {w,run,page,listing,shelf,review,replaced,pauses,unpauses,deps:{...w.deps,db}};
  }
  it("rewrites the page with the reviewer's findings and replaces it only when the checker finds nothing",async()=>{
   const x=await published();
@@ -369,6 +371,19 @@ describe("what the shopper review finds goes back to the page writer",()=>{
   expect(c.issues).toEqual([]);expect(c.revised_for_review).toBe(x.review.reviewed_at);expect(c.review_revisions).toBe(1);
   expect(x.w.t.brain_cost_ledger.some(l=>String(l.item_ref).startsWith("revise:"))).toBe(true);
  },30_000);
+ it("never rewrites a product taken off the store (retired, 4 Dec)",async()=>{
+  const x=await published();
+  x.shelf.status="suspended";
+  const before=x.w.ai.calls.page;
+  const r=await reviseFromReviews(x.deps);
+  expect(r.revised).toEqual([]);expect(r.skipped).toEqual([]);expect(x.w.ai.calls.page).toBe(before);
+ },30_000);
+ it("the writer has a fixed safety line for adult devices when the supplier gives none (4 Dec)",async()=>{
+  const {readFileSync}=await import("node:fs");
+  const src=readFileSync("supabase/functions/_shared/brain/prompts.ts","utf8");
+  for(const line of ["توقّفي عن الاستخدام إذا شعرتِ بألم أو دوار","لا تستخدميه على جلد مجروح أو متهيّج","لا تتركيه يعمل دون مراقبة","استخدميه في مكان جيد التهوية"])expect(src).toContain(line);
+  expect(WRITER_RULES_VERSION).toBe("2026-12-04b");
+ });
  it("settles a review left with only photo or offer findings by the rules, for free, and brings a paused page back (4 Dec)",async()=>{
   const x=await published();
   x.review.problems=[{kind:"wrong_photo",where:"photos",severity:"major",detail:"The lead photo shows a UK plug.",fix:"Use another photo."} as never,

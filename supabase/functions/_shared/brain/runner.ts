@@ -1116,9 +1116,11 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
   const m = (await loadMarket(d.db, d.market)).m;
   const settings = (await d.db.select<Settings>("brain_settings", `select=*&store_code=eq.${d.market}`))[0];
   const reviews = new Map((await d.db.rpc<ReviewRow[]>("listing_review_latest_core", { p_store: d.market }) ?? []).map((r) => [r.listing_id, r]));
+  // A product taken off the store (retired) is never rewritten: only published listings, as the reviewer reads them.
+  const published = new Set((await d.db.select<{ id: string }>("country_listings", `select=id&store_code=eq.${d.market}&status=eq.published&limit=5000`)).map((x) => x.id));
   const listings = (await d.db.select<{ listing_id: string; sku: string; run_id: string; taager_product_id: number; taager_variant_id: number; updated_at: string; page_changed_at?: string | null; paused: { at?: string } | null }>("brain_listings",
     `select=listing_id,sku,run_id,taager_product_id,taager_variant_id,updated_at,page_changed_at,paused&store_code=eq.${d.market}&limit=5000`))
-    .filter((l) => { const r = reviews.get(l.listing_id); return r && r.verdict !== "ok" && Date.parse(r.reviewed_at) >= pageChangedAt(l) && (!opts.only || opts.only.includes(l.sku)); });
+    .filter((l) => { const r = reviews.get(l.listing_id); return published.has(l.listing_id) && r && r.verdict !== "ok" && Date.parse(r.reviewed_at) >= pageChangedAt(l) && (!opts.only || opts.only.includes(l.sku)); });
   // The limit counts rewrites actually attempted, not candidates looked at (session 8: pages already out of tries sat
   // at the head of the list, were skipped on every run and used up the hourly job's three places, so nothing behind
   // them was ever rewritten).
