@@ -40,7 +40,7 @@ export const BUNDLE_THEMES: Theme[] = [
   { id: "kitchen-prep", name: "تجهيز المطبخ بسهولة", tagline: "تحضير أسرع وترتيب أسهل", sections: ["kitchen", "organize"], roles: [
     ["prep", /قطاعه|فرامه|مفرمه|مبشره|خلاط|محضر|عصاره|مقشره/],
     ["store", /علب (?:حفظ|تخزين)|حافظات|برطمانات|مرطبانات|اكياس حفظ/],
-    ["organise", /منظم (?:ال)?(?:مطبخ|توابل|بهارات|ادراج|ثلاجه|اطباق|صحون)|رف (?:ال)?(?:مطبخ|تجفيف|توابل|اطباق)|حامل (?:ال)?(?:سكاكين|ملاعق|اطباق)|ستاند|مصفايه/],
+    ["organise", /منظم (?:ال)?(?:مطبخ|توابل|بهارات|ادراج|ثلاجه|اطباق|صحون)|رف (?:ال)?(?:مطبخ|تجفيف|مجفف|توابل|اطباق|صحون)|حامل (?:ال)?(?:سكاكين|ملاعق|اطباق)|ستاند|مصفايه/],
     ["tools", /طقم (?:سكاكين|ملاعق|ادوات)|سكاكين|لوح تقطيع|ميزان مطبخ/] ] },
   { id: "relax", name: "وقت الاسترخاء", tagline: "راحة تستحقينها في آخر اليوم", sections: ["wellness", "home"], roles: [
     ["massage", /مساج|تدليك|مدلك/],
@@ -61,7 +61,8 @@ export const BUNDLE_THEMES: Theme[] = [
     ["feed", /رضاعه|رضاعات|ببرونه|صحن (?:ال)?(?:اطفال|طفل)|كوب (?:ال)?(?:اطفال|طفل)|مريله|تعقيم/],
     ["carry", /حقيبه (?:ال)?(?:ام|مامي|حفاضات)|شياله|حامل (?:ال)?(?:اطفال|طفل)/],
     ["sleep", /مهد|سرير (?:ال)?(?:اطفال|طفل)|ناموسيه|وساده (?:ال)?(?:رضاعه|اطفال|طفل)/],
-    ["play", /لعبه|العاب|سجاده (?:ال)?لعب|عضاضه/] ] },
+    // A baby's things only: a table-football game is not for a baby in a crib (4 Dec 2026).
+    ["play", /عضاضه|خشخيشه|سجاده (?:ال)?لعب|(?:لعبه|العاب) (?:ال)?(?:رضع|رضيع|حديثي الولاده)|حامل العاب/] ] },
 ];
 
 /** A role word must start a word (optionally after "و" / "ال" / "لل" / "بال"): "توك" must not match inside "البوتوكس". */
@@ -131,8 +132,11 @@ export function themedBundles(listings: BundleListing[], m: MarketFacts, opts: {
       const pieces = set.map((p) => ({ cost_minor: p.l.cost_minor, quantity: 1, addon_cost_minor: p.l.addon_cost_minor ?? null }));
       const fullCost = pieces.reduce((s, p) => s + p.cost_minor, 0);
       const bestSingle = Math.max(...set.map((p) => profitDelivered(p.l.price_minor, p.l, m)));
+      // Never under the sum of the pieces' Taager minimums (the database refuses it: a set proposed under it on
+      // 4 Dec only sat in the owner's queue).
+      const minimums = set.reduce((s, p) => s + (p.l.floor_minor ?? 0), 0);
       for (const off of [0.08 + 0.02 * n, 0.1, 0.08, 0.06, 0.05]) {
-        const points = pricePoints(fullCost + 1, Math.floor(separate * (1 - off)), m).filter((p) => p <= Math.floor(separate * 0.95));
+        const points = pricePoints(Math.max(fullCost + 1, minimums), Math.floor(separate * (1 - off)), m).filter((p) => p <= Math.floor(separate * 0.95) && p >= minimums);
         if (!points.length) continue;
         const price = Math.max(...points);
         const dual = setProfitDual(pieces, price, m, opts.proven);

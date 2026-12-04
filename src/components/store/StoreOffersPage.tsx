@@ -36,11 +36,12 @@ function AddSet({market,set,wide=false,compact=false}:{market:MarketCode;set:Res
 }
 /**
  * The set's cover: a layout of the pieces' own pictures only (two side by side, one large + two, or a 2 x 2 grid).
- * Each picture is shown whole on a white tile (4 Dec 2026: cropped to fill, the neck pillow and the clock lost their edges).
+ * Each picture is shown whole on a white tile (4 Dec 2026: cropped to fill, the neck pillow and the clock lost their edges),
+ * and every tile is square, so a square product photo fills it (three pieces: one large square beside two small ones).
  */
 function Pieces({set,size}:{set:Resolved;size:"card"|"page"}){
  const n=set.parts.length;
- return <div className={"grid aspect-[2/1] gap-1.5 overflow-hidden rounded-2xl bg-surface "+(n===3?"grid-cols-2 grid-rows-2 sm:aspect-[2/1] aspect-square":n>=4?"grid-cols-2 grid-rows-2 aspect-square":"grid-cols-2")} data-set-cover={n}>
+ return <div className={"grid gap-1.5 overflow-hidden rounded-2xl bg-surface "+(n===3?"grid-cols-[2fr_1fr] grid-rows-2 aspect-[3/2]":n>=4?"grid-cols-2 grid-rows-2 aspect-square":"grid-cols-2 aspect-[2/1]")} data-set-cover={n}>
   {set.parts.slice(0,4).map((p,i)=><div key={p.row.listing_id} className={"min-h-0 overflow-hidden bg-card p-2 sm:p-3 "+(n===3&&i===0?"row-span-2":"")}>{p.row.image&&<img src={productMediaPath(p.row.image,360)} srcSet={productMediaSrcSet(p.row.image)} sizes={size==="page"?"(min-width: 1024px) 560px, 100vw":"(min-width: 1024px) 280px, 50vw"} alt={p.row.title} width={360} height={360} loading={size==="page"?"eager":"lazy"} decoding="async" className="h-full w-full object-contain"/>}</div>)}
  </div>;
 }

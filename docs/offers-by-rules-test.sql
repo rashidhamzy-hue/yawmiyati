@@ -49,12 +49,19 @@ begin
  if (public.brain_offers_apply_rules('ae')->>'enabled')::boolean then raise exception 'acted while off'; end if;
  if (select status from public.store_offers where id = good) <> 'proposed' then raise exception 'approved while off'; end if;
 
- -- On: the safe deal goes live by the rules; the 3-piece deal saving under 5% waits.
+ -- On: the safe deal goes live by the rules; the 3-piece deal saving under 5% is refused by them (20261211170000):
+ -- nothing waits for the owner because of its own numbers.
  perform public.brain_set_offers_by_rules('ae', true);
  res := public.brain_offers_apply_rules('ae');
- if res->>'via' <> 'rules' or (res->>'approved')::int <> 1 or (res->>'left_for_owner')::int < 1 then raise exception 'by rules %', res; end if;
+ if res->>'via' <> 'rules' or (res->>'approved')::int <> 1 or (res->>'refused')::int <> 1 then raise exception 'by rules %', res; end if;
  if (select status from public.store_offers where id = good) <> 'approved' or (select decided_via from public.store_offers where id = good) <> 'rules' then raise exception 'safe deal not approved'; end if;
- if (select status from public.store_offers where id = thin) <> 'proposed' then raise exception 'unsafe deal approved'; end if;
+ if (select status from public.store_offers where id = thin) <> 'rejected' then raise exception 'unsafe deal not refused'; end if;
+ -- A proposal waiting on the product's state (here: the product taken off the store) is left as it is.
+ update public.store_offers set status = 'proposed', decided_via = null where id = thin;
+ update public.country_listings set status = 'draft' where id = l;
+ res := public.brain_offers_apply_rules('ae');
+ if (select status from public.store_offers where id = thin) <> 'proposed' then raise exception 'waiting-on-product proposal touched: %', res; end if;
+ update public.country_listings set status = 'published' where id = l;
 
  -- Only a member flips the switch; the loop's functions are service-role only.
  perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-000000000999', true);
