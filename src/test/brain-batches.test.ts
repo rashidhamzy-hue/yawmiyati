@@ -343,13 +343,14 @@ describe("what the shopper review finds goes back to the page writer",()=>{
   (w.t.brain_listings ??= []).push(listing);
   const review={listing_id:listing.listing_id,reviewed_at:"2026-12-02T09:00:00Z",verdict:"fix",problems:[{kind:"unsupported_claim",severity:"major",detail:"The page says «2 لتر» per pot; the supplier says 1 litre per pot.",fix:"Write 1 litre per pot."},
    {kind:"other",severity:"minor",detail:"The page never names the lid colour (MINOR-MARKER)."}]};
-  const replaced:Record<string,unknown>[]=[];const pauses:Record<string,unknown>[]=[];
+  const replaced:Record<string,unknown>[]=[];const pauses:Record<string,unknown>[]=[];const unpauses:Record<string,unknown>[]=[];
   const db={...w.db,rpc:async(fn:string,args:Record<string,unknown>)=>{
    if(fn==="listing_review_latest_core")return [review];
    if(fn==="brain_pause_listing"){pauses.push(args);return true;}
+   if(fn==="brain_unpause_listing"){unpauses.push(args);return true;}
    if(fn==="brain_revise_page_core"){replaced.push(args);return {updated:1,published:0,skipped:[]};}
    return w.db.rpc(fn,args as never);}} as typeof w.db;
-  return {w,run,page,listing,review,replaced,pauses,deps:{...w.deps,db}};
+  return {w,run,page,listing,review,replaced,pauses,unpauses,deps:{...w.deps,db}};
  }
  it("rewrites the page with the reviewer's findings and replaces it only when the checker finds nothing",async()=>{
   const x=await published();
@@ -367,6 +368,18 @@ describe("what the shopper review finds goes back to the page writer",()=>{
   expect(x.replaced[0]!.p_listing).toBe(x.listing.listing_id);
   expect(c.issues).toEqual([]);expect(c.revised_for_review).toBe(x.review.reviewed_at);expect(c.review_revisions).toBe(1);
   expect(x.w.t.brain_cost_ledger.some(l=>String(l.item_ref).startsWith("revise:"))).toBe(true);
+ },30_000);
+ it("settles a review left with only photo or offer findings by the rules, for free, and brings a paused page back (4 Dec)",async()=>{
+  const x=await published();
+  x.review.problems=[{kind:"wrong_photo",where:"photos",severity:"major",detail:"The lead photo shows a UK plug.",fix:"Use another photo."} as never,
+   {kind:"weak_offer",where:"offer",severity:"major",detail:"3 for 549 saves 12%.",fix:"Deepen the deal."} as never];
+  (x.listing as Record<string,unknown>).paused={at:"2026-12-02T08:00:00Z",by:"brain",kind:"page"};
+  const before=x.w.ai.calls.page;
+  const r=await reviseFromReviews(x.deps);
+  expect(r.settled).toEqual([x.listing.sku]);expect(r.unpaused).toEqual([x.listing.sku]);expect(r.revised).toEqual([]);
+  expect(x.w.ai.calls.page).toBe(before); // nothing rewritten, nothing paid
+  const row=x.w.t.listing_reviews.at(-1)!;
+  expect(row.verdict).toBe("ok");expect(row.model).toBe("rules");expect((row.problems as {severity:string}[]).every(p=>p.severity==="minor")).toBe(true);
  },30_000);
  it("does not pay twice for the same review, stops after two rewrites, and skips a page changed since its review",async()=>{
   const x=await published();

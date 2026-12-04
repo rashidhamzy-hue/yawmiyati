@@ -50,7 +50,34 @@ verdict: "ok" when there is no MAJOR problem; "hide" when a shopper would be mis
 When the input has "previous_problems", the page was REWRITTEN to fix them after an earlier review. Check each one against the page as it is now and report it again only if it is still there (same kind, say what is still wrong). Beyond those, report a NEW major problem only when a shopper would be misled about what she receives or put at risk; anything smaller that you notice only now is "minor". A page settles this way: every pass may only remove problems, never trade them for different small ones.
 Answer with JSON only: {"verdict":"ok|fix|hide","problems":[{"kind":"one of the kinds","severity":"major|minor","where":"title|subtitle|bullets|in_box|set|specs|how_to_use|faq|description|photos|offer|other","detail":"English, one sentence, quote the Arabic words","fix":"English, one sentence"}]}`;
 
-export function parseReview(raw: unknown): ReviewVerdict | null {
+/**
+ * Which findings a TEXT rewrite can fix. Photos are chosen by the picture step (and reported by the store check as a
+ * weak main picture); offers are set by the offer rules and judged by the daily price audit. Asking the writer to fix
+ * them made pages fail every review (4 Dec 2026: 38 live pages flagged and 15 taken off the store after two rewrites,
+ * mostly for photo and offer findings and for new small findings on every pass).
+ */
+export const textFixable = (p: Pick<ReviewProblem, "kind" | "where">) =>
+  p.kind !== "wrong_photo" && p.kind !== "weak_offer" && p.where !== "photos" && p.where !== "offer";
+/**
+ * The verdict, from the findings, by fixed rules (the model's own verdict only decides "hide" versus "fix"):
+ * - a photo or offer finding is a note (minor) unless the model hides the page (a photo of a different item);
+ * - after a rewrite (`previous` given), a major finding that is not one of the previous ones is a note, unless the page
+ *   is hidden: a page settles, every pass can only keep or remove problems (2-4 Dec: every pass found new ones).
+ */
+export function settleReview(modelVerdict: "ok" | "fix" | "hide", problems: ReviewProblem[], previous: Pick<ReviewProblem, "kind" | "where">[] = []): ReviewVerdict {
+  const hide = modelVerdict === "hide";
+  const known = (p: ReviewProblem) => previous.some((q) => q.kind === p.kind || (q.where === p.where && p.where !== "other"));
+  const out = problems.map((p): ReviewProblem => {
+    if (p.severity !== "major") return p;
+    if (!textFixable(p) && !hide) return { ...p, severity: "minor" };
+    if (previous.length && !hide && textFixable(p) && !known(p)) return { ...p, severity: "minor" };
+    return p;
+  });
+  if (!out.some((p) => p.severity === "major")) return { verdict: "ok", problems: out };
+  return { verdict: hide ? "hide" : "fix", problems: out };
+}
+
+export function parseReview(raw: unknown, previous: Pick<ReviewProblem, "kind" | "where">[] = []): ReviewVerdict | null {
   if (!raw || typeof raw !== "object") return null;
   const r = raw as { verdict?: unknown; problems?: unknown };
   if (r.verdict !== "ok" && r.verdict !== "fix" && r.verdict !== "hide") return null;
@@ -70,8 +97,7 @@ export function parseReview(raw: unknown): ReviewVerdict | null {
   if (r.verdict !== "ok" && !problems.length) return Array.isArray(r.problems) && r.problems.length ? { verdict: "ok", problems: [] } : null;
   // Only major problems make a page "fix" or "hide" (2 Dec: every pass found new small things, so pages never settled);
   // minor ones are kept for the owner to read.
-  if (!problems.some((p) => p.severity === "major")) return { verdict: "ok", problems };
-  return { verdict: r.verdict === "ok" ? "fix" : r.verdict, problems };
+  return settleReview(r.verdict, problems, previous);
 }
 
 const text = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim().slice(0, n) : "");
@@ -177,7 +203,7 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
       await d.db.insert("brain_cost_ledger", { run_id: null, store_code: d.market, step: "review", item_ref: "review:" + l.sku, model: res.metered.model,
         input_tokens: res.metered.input_tokens, output_tokens: res.metered.output_tokens, cache_read_tokens: res.metered.cache_read_tokens,
         cache_write_tokens: res.metered.cache_write_tokens, web_searches: 0, cost_microusd: res.metered.cost_microusd });
-      const v = parseReview(extractJson(res.text));
+      const v = parseReview(extractJson(res.text), previous_problems);
       if (!v) { fail(l.sku, `unreadable answer (stop: ${res.stop_reason}): ${res.text.slice(0, 160)}`); continue; }
       out.reviewed++; out[v.verdict]++;
       await d.db.insert("listing_reviews", { store_code: d.market, listing_id: l.listing_id, verdict: v.verdict, problems: v.problems, model: res.metered.model, cost_microusd: res.metered.cost_microusd });

@@ -12,6 +12,7 @@ import { decidePrice, freeDeliveryThreshold, marketReference, type PriceDecision
 import { quantityOffersDual, salePlan, taagerFacts, titleOverlap, type StockPoint } from "./taager-economics.ts";
 import { orderPictures, parsePictureVerdicts, picturePrompt } from "./bundles.ts";
 import { batchId, batchResults, callClaude, createBatch, estimateMax, extractJson, getBatch, jsonAnswer, messageParams, parseBatchId, readMessage, type BatchLine, type BatchRequest, type CallResult, type Metered } from "./anthropic.ts";
+import { settleReview, type ReviewProblem } from "./page-review.ts";
 import { WRITER_RULES_VERSION, contentPrompt, contentSourceText, evidenceRows, mappingPrompt, parseContent, parseMapping, parseResearch, researchPrompt, type SetPiece } from "./prompts.ts";
 import type { Db } from "./db.ts";
 
@@ -1084,7 +1085,9 @@ export async function recheckPages(d: Deps, runId: string): Promise<{ checked: n
   return out;
 }
 
-export type ReviseResult = { revised: string[]; still_flagged: string[]; skipped: { sku: string; reason: string }[]; cost_microusd: number; stopped?: string; paused?: string[] };
+export type ReviseResult = { revised: string[]; still_flagged: string[]; skipped: { sku: string; reason: string }[]; cost_microusd: number; stopped?: string; paused?: string[];
+  /** Settled by the review rules without a rewrite (only photo or offer notes left), and brain pauses lifted with them. */
+  settled?: string[]; unpaused?: string[] };
 type ReviewRow = { listing_id: string; reviewed_at: string; verdict: string; problems: { kind?: string; detail?: string; fix?: string; severity?: string }[] };
 /** When the page itself last changed: pausing a page stamps it as changed without changing what it says, so the review
  *  that caused the pause still describes the page (2 Dec: paused pages were never rewritten). */
@@ -1128,6 +1131,16 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
     // died with 546, reporting nothing). What is left waits for the next call.
     if (opts.deadline && Date.now() > opts.deadline) { out.stopped = `time: ${listings.length - listings.indexOf(l)} left for the next run`; break; }
     const r = reviews.get(l.listing_id)!;
+    // The review under today's rules (page-review.ts settleReview): when no finding is left that a text rewrite can fix
+    // (only photo or offer notes), the review is settled by those rules for free; nothing is rewritten.
+    const settled = settleReview(r.verdict === "hide" ? "hide" : "fix", (r.problems ?? []).map((p) => ({ ...p, severity: p.severity === "minor" ? "minor" : "major" })) as ReviewProblem[]);
+    if (settled.verdict === "ok") {
+      await d.db.insert("listing_reviews", { store_code: d.market, listing_id: l.listing_id, verdict: "ok", problems: settled.problems, model: "rules", cost_microusd: 0 });
+      if (l.paused && await d.db.rpc<boolean>("brain_unpause_listing", { p_store: d.market, p_listing: l.listing_id, p_note: "Only photo or offer notes were left; text cannot fix them" }))
+        out.unpaused = [...(out.unpaused ?? []), l.sku];
+      out.settled = [...(out.settled ?? []), l.sku];
+      continue;
+    }
     const est = estimateMax(settings.content_model, 4200, 3500, 0) * 2;
     if ((await budgetRoom(d, { id: l.run_id, store_code: d.market, summary: {} } as unknown as Run, settings)).room < est) { out.stopped = "AI budget"; break; }
     try {
@@ -1156,7 +1169,8 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
       attempted++;
       const { ctx, sourceText, setPieces } = contentInputs(run, settings, m, a, o);
       // Only what matters goes to the writer: major problems (reviews before 2 Dec 11:00 have no severity: all of them).
-      const reviewNotes = r.problems.filter((p) => p.severity !== "minor").map((p) => [p.detail, p.fix ? "Fix: " + p.fix : ""].filter(Boolean).join(" ")).filter(Boolean);
+      // Photo and offer findings are not the writer's to fix (settleReview).
+      const reviewNotes = settled.problems.filter((p) => p.severity !== "minor").map((p) => [p.detail, p.fix ? "Fix: " + p.fix : ""].filter(Boolean).join(" ")).filter(Boolean);
       // What the photos show, from the step that looked at them: the writer cannot see photos (a 5-piece kit was "one mat").
       const photoNotes = (((before.pictures as { verdicts?: { alt?: string }[] } | undefined)?.verdicts) ?? []).map((v) => v.alt).filter((x): x is string => typeof x === "string" && !!x).slice(0, 8);
       // An answer with no readable JSON (seen 3 times on 2 Dec) gets one more try instead of costing the page its turn (jsonAnswer).
