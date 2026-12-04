@@ -141,7 +141,9 @@
             "financials",
             "previous_financials",
             "price_changed_at",
-            "seen_in_full_batch"
+            "seen_in_full_batch",
+            "orderable",
+            "taager_created_at"
         ],
         "not_null": [
             "market",
