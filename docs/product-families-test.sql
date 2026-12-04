@@ -66,6 +66,10 @@ begin
    raise exception 'pack option should carry the delivery fee: %', (select jsonb_agg(f) from public.store_listing_families('ae') f); end if;
  delete from public.store_offers where store_code = 'ae' and kind = 'delivery_included' and listing_id = single;
 
+ -- The store check counts the folded pack as the card's deal (no 'no_quantity_deal' while the pack is offered).
+ if exists (select 1 from jsonb_array_elements(public.store_check_core('ae')->'products') x where x->>'sku' = 'FAM1' and x->'problems' ? 'no_quantity_deal') then
+   raise exception 'the pack on the card should count as a deal'; end if;
+
  -- Store check: a folded pack is not a problem, and there is no duplicate.
  chk := public.store_check_core('ae');
  if exists (select 1 from jsonb_array_elements(chk->'products') x where x->>'sku' in ('FAM1', 'FAM3') and (x->'problems' ? 'hidden_in_family' or x->'problems' ? 'duplicate_on_store')) then

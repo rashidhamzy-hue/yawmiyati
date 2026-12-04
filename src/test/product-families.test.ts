@@ -53,4 +53,10 @@ describe("a Taager pack folded into its product's card",()=>{
   const cheapPack=quantityProposals([{...cream,packs:[{quantity:3,price_minor:15900}]}],sa);
   for(const q of cheapPack.filter(x=>x.quantity<3))expect(q.price_minor).toBeLessThan(15900);
  });
+ it("a deal is priced at the first nice price that also earns one single sale (4 Dec: the curler got no deal at all)",()=>{
+  const curler:OfferListing={listing_id:"id-curl",slug:"curl",title:"مجعد شعر",category:"beauty",price_minor:15900,cost_minor:12600,floor_minor:15600,rank:1,tiers:[{quantity:2,cost_minor:21600,price_minor:25600}]};
+  const r=quantityProposals([curler],MARKETS.sa);
+  expect(r.map(q=>[q.quantity,q.price_minor])).toEqual([[2,29900]]);
+  expect(r[0]!.profit_minor).toBeGreaterThanOrEqual(r[0]!.single_profit_minor);
+ });
 });
