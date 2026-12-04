@@ -127,6 +127,7 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
       if (dearer && !flags.has("dearer_than_cheapest")) {
         const d = r.decision;
         dearerBecause = l.floor_minor !== null && cheapest!.price_minor <= l.floor_minor ? "the seller is at or under Taager's minimum price, which we may not go under"
+          : d.state === "priced" && d.notes.some((n) => n.includes("held just under")) ? "the cheapest seller cannot be beaten inside the band, so the price holds just under what shops usually charge"
           : d.state === "priced" && d.price_minor! >= l.price_minor ? "already the lowest price that keeps the 15% margin, the floor and Taager's minimum"
           : "within 4% of the rule's price (prices are not moved for less)";
       }

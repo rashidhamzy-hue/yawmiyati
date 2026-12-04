@@ -259,7 +259,14 @@ export function decidePrice(args: {
         } else if (headroom > 0) notes.push("Taager's cost leaves room above the band: use it for a quantity offer, a set or free delivery.");
       }
     } else {
-      pick = inBand[0];
+      // The cheapest shop cannot be beaten inside the band. Owner decision via Claude, 4 Dec 2026: do not drop to the
+      // lowest allowed price (session 8 measured it: about $6 less per order on 61 products, still dearer than the
+      // cheapest shop, so the cut bought no sale while ads cost $5-10 an order). Hold just under what shops usually
+      // charge instead: the median exact seller's door total, or 10% above the cheapest when there is only one.
+      const holdTotal = Math.floor(Math.max(ref.median_minor ?? 0, Math.round(ref.cheapest_minor! * 1.1)) * UNDERCUT);
+      const held = inBand.filter((r) => r.price + m.shippingMinor <= holdTotal);
+      pick = held.length ? held[held.length - 1] : inBand[0];
+      if (pick !== inBand[0]) notes.push("The cheapest shop cannot be beaten inside the band: held just under what shops usually charge instead of the lowest allowed price.");
       const cheaper = earning.filter((r) => r.price + m.shippingMinor <= targetTotal);
       const alt = cheaper[cheaper.length - 1];
       if (alt) belowOption = { price_minor: alt.price, profit_delivered_minor: alt.net, margin_on_price_pct: pct(alt.bps),
@@ -290,7 +297,7 @@ export function decidePrice(args: {
   // product price under Taager's minimum, which is not ours to choose.
   if (!deliveryIncluded && targetTotal !== null && pick.price + m.shippingMinor > targetTotal && inBand.length) {
     const included = rows(true).filter((r) => r.net >= floor && r.bps >= MARGIN_BAND.minBps && r.bps <= MARGIN_BAND.maxBps
-      && r.price <= targetTotal && r.price >= pick.price && (floor_minor === null || r.price >= floor_minor) && (!hasMax || r.price <= max_minor!));
+      && r.price <= targetTotal && r.price >= inBand[0].price && (floor_minor === null || r.price >= floor_minor) && (!hasMax || r.price <= max_minor!));
     const best = included[included.length - 1];
     if (best) {
       pick = best; deliveryIncluded = true; headroom = 0; belowOption = null;
