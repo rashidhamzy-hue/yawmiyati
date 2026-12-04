@@ -42,6 +42,9 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
    if(fn==="brain_daily_offers_brief")return {waiting:(calls.find(c=>c.fn==="brain_daily_offers_save")?.args.p_proposals.length)??0,approved_tomorrow:0,live_today:0,stats:[{day:"2026-11-27",offers:2,views:40,clicks:9,add_to_cart:3,orders:1,revenue_usd:25.07}]};
    if(fn==="brain_offer_inputs_core")return (state as {offerInputs?:unknown}).offerInputs??{listings:[]};
    if(fn==="brain_offers_save_core")return {saved:args.p_proposals.length};
+   if(fn==="brain_live_sets")return (state as {liveSets?:unknown}).liveSets??[];
+   if(fn==="brain_offers_retire"){(saved as {retired?:string[]}).retired=args.p_ids;return args.p_ids.length;}
+   if(fn==="brain_offers_apply_rules")return {enabled:true,via:"rules",approved:2,left_for_owner:1};
    if(fn==="store_check_core")return {products_on_store:3,products:[{sku:"x",problems:["weak_main_picture"]}],counts:{weak_main_picture:1},sections:[{category:"home",visible:2,thin:true}]};
    if(fn==="brain_daily_save"){saved.brief=args.p_brief;saved.proposals=args.p_proposals;return {proposals:args.p_proposals.length};}
    throw Error("unexpected rpc "+fn);},
@@ -71,19 +74,26 @@ describe("the brain's daily loop",()=>{
   expect(saved.brief.daily_offers.note).toMatch(/Only 1 real offers/);
   expect(saved.brief.daily_offers.stats[0]).toMatchObject({views:40,orders:1});
  });
- it("files standing offers (sets, free delivery, quantity deals) as proposals every morning, through the service-role functions only",async()=>{
+ it("files standing offers every morning, takes off sets with pieces off their theme, and approves the safe ones by the rules",async()=>{
   const A=listing("a","SKU-A");
   const L=(slug:string,category:string,price:number,cost:number,floor:number,rank:number)=>({listing_id:"id-"+slug,slug,title:"منتج "+slug,category,price_minor:price,cost_minor:cost,floor_minor:floor,rank});
   const offerInputs={facts:{taager_discounts_proven:false},listings:[L("blender","kitchen",14900,7700,10000,1),L("rack","organize",9900,5000,6500,2),L("lamp","home",8900,4500,5800,3),L("serum","beauty",6900,3000,4000,4),L("mask","wellness",5900,2500,3300,5)]};
-  const {db,calls}=fakeDb({listings:[A],windows:[win(A)],offerInputs} as never);
+  // A live set whose pieces do not belong to its theme (4 Dec: a wall clock in "time to relax") comes off before the save.
+  const liveSets=[{id:"set-bad",title:"وقت الاسترخاء",theme:"relax",pieces:["جهاز تدليك القدم بالتسخين","ساعة حائط رقمية بشاشة كبيرة وإضاءة ليلية ومنبه"]},
+   {id:"set-good",title:"وقت الاسترخاء",theme:"relax",pieces:["جهاز تدليك القدم بالتسخين","وسادة رقبة من الفوم الميموري"]}];
+  const {db,calls,saved}=fakeDb({listings:[A],windows:[win(A)],offerInputs,liveSets} as never);
   const r=await runDaily(deps(db));
+  expect((saved as {retired?:string[]}).retired).toEqual(["set-bad"]);
+  const order=calls.map(c=>c.fn).filter(f=>["brain_offers_retire","brain_offers_save_core","brain_offers_apply_rules"].includes(f));
+  expect(order).toEqual(["brain_offers_retire","brain_offers_save_core","brain_offers_apply_rules"]);
+  expect(r.steps["standing_offers"]).toMatch(/2 approved by the rules, 1 left for the owner, 1 set\(s\) off theme taken off/);
   const save=calls.find(c=>c.fn==="brain_offers_save_core");
   expect(save).toBeTruthy();
   expect(save!.args.p_store).toBe("sa");
   expect(save!.args.p_proposals.length).toBeGreaterThan(0);
   for(const p of save!.args.p_proposals)expect(["quantity","bundle","sale","delivery_included","free_delivery"]).toContain(p.kind);
   expect(r.steps["standing_offers"]).toMatch(/worked out/);
-  expect(calls.some(c=>c.fn==="brain_offers_save"||c.fn==="brain_offer_decide")).toBe(false); // never the owner's functions, never an approval
+  expect(calls.some(c=>c.fn==="brain_offers_save"||c.fn==="brain_offer_decide")).toBe(false); // never the owner's functions (approval only through the database's rules)
  });
  it("puts the store check (the rules over every product) into the morning brief",async()=>{
   const A=listing("a","SKU-A");

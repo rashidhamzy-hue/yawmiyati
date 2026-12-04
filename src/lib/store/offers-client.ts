@@ -86,6 +86,9 @@ export function offersClient(origin: string, publicKey: string, token: string, r
     /** Daily offers of the market from yesterday to the next 7 days, with the last days' results. */
     async dailyList(market: MarketCode): Promise<OwnerDailyOffers | null> { check(market); const r = await rpc<unknown>("brain_daily_offers_list", { p_store: market });
       return r && typeof r === "object" && Array.isArray((r as OwnerDailyOffers).offers) ? { ...(r as OwnerDailyOffers), stats: Array.isArray((r as OwnerDailyOffers).stats) ? (r as OwnerDailyOffers).stats : [] } : null; },
+    /** Standing offers (deals, sets, sales, delivery included): on = the daily loop approves those passing every check. */
+    async offersByRules(market: MarketCode): Promise<boolean> { check(market); return (await rpc<boolean>("brain_offers_by_rules", { p_store: market })) === true; },
+    setOffersByRules(market: MarketCode, on: boolean) { check(market); return rpc<boolean>("brain_set_offers_by_rules", { p_store: market, p_on: on }); },
     /** On: the daily loop approves the day's offers that pass every check by itself (problems still wait for the owner). */
     setDailyByRules(market: MarketCode, on: boolean) { check(market); return rpc<boolean>("brain_set_daily_offers_by_rules", { p_store: market, p_on: on }); },
     /** ids null = every waiting offer of that day ("Approve all"). The database never approves an unsafe offer. */

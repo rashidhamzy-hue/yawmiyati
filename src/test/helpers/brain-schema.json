@@ -151,7 +151,8 @@
             "autopilot_since",
             "autopilot_by",
             "use_batches",
-            "daily_offers_by_rules"
+            "daily_offers_by_rules",
+            "offers_by_rules"
         ],
         "not_null": [
             "store_code",
@@ -167,7 +168,8 @@
             "stock_max_age_hours",
             "daily_loop_enabled",
             "use_batches",
-            "daily_offers_by_rules"
+            "daily_offers_by_rules",
+            "offers_by_rules"
         ],
         "required": [
             "store_code"

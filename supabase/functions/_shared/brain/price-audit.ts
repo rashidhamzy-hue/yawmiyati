@@ -9,6 +9,7 @@ import { marginBps, MARGIN_BAND, floorMinor, floorUsd, netPerDelivered, profitDe
   type CompetitorEvidence, type DatedEvidence } from "./economics.ts";
 import { comboProfit, dealCeiling } from "./offers.ts";
 import { worstQuantityCost } from "./supplier-sanity.ts";
+import { setFitsTheme } from "./bundles.ts";
 import { minorToDecimal, minorToUsd, usdToMinor, worstDeliveryFee, type MarketFacts } from "./markets.ts";
 
 export type AuditTier = { quantity: number; price_minor: number; cost_minor: number };
@@ -41,7 +42,7 @@ export type AuditFlag =
   | "margin_below_band" | "margin_above_band" | "profit_under_floor" | "dearer_than_cheapest" | "rule_wants_another_price"
   | "under_taager_minimum" | "above_taager_maximum" | "delivery_flag_mismatch"
   | "deal_not_cheaper" | "deal_under_taager_price" | "deal_earns_less_than_single" | "offer_problem"
-  | "was_price_not_real" | "stale_evidence" | "no_supplier_cost";
+  | "was_price_not_real" | "stale_evidence" | "no_supplier_cost" | "set_piece_off_theme";
 export const AUDIT_FLAGS: Record<AuditFlag, string> = {
   margin_below_band: "margin under 15%",
   margin_above_band: "margin above 50% with no approved reason",
@@ -56,6 +57,7 @@ export const AUDIT_FLAGS: Record<AuditFlag, string> = {
   deal_earns_less_than_single: "a multi-piece deal that earns less than one single sale at full cost",
   offer_problem: "a live offer the database itself now refuses",
   was_price_not_real: "a crossed-out price the product was not really sold at",
+  set_piece_off_theme: "one of our sets holds a product that does not belong to its theme (a wall clock in \"time to relax\")",
   stale_evidence: "the cheapest seller's price is too old to trust",
   no_supplier_cost: "Taager states no cost",
 };
@@ -197,6 +199,8 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
     if (separate !== null && o.price_minor >= separate) flags.add("deal_not_cheaper");
     if (known && o.price_minor < pieces.reduce((t, p) => t + (p.l!.floor_minor ?? 0) * p.i.quantity, 0)) flags.add("deal_under_taager_price");
     if (full !== null && (full <= 0 || (bestSingle !== null && full < bestSingle))) flags.add("deal_earns_less_than_single");
+    // 4 Dec 2026: a wall clock sat in "time to relax" and a sleep-sound machine in "skin care".
+    if (pieces.every((p) => p.l) && setFitsTheme(o.title, pieces.map((p) => p.l!.title)) === false) flags.add("set_piece_off_theme");
     return { title: o.title ?? "", price_minor: o.price_minor, separate_minor: separate, profit_minor: full, profit_usd: usd(full), best_single_profit_minor: bestSingle, flags: [...flags], problem: o.problem };
   });
   const counts: Partial<Record<AuditFlag, number>> = {};

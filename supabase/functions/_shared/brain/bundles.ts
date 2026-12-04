@@ -12,7 +12,8 @@ export type BundleListing = {
   listing_id: string; slug: string; title: string; category: string | null; price_minor: number; cost_minor: number; floor_minor: number | null;
   rank: number; image?: string | null; is_bundle?: boolean; addon_cost_minor?: number | null;
 };
-type Theme = { id: string; name: string; tagline: string; sections: string[]; roles: [string, RegExp][] };
+/** `exclude`: a product whose title mentions one of these is never a piece of the theme, wherever the word sits. */
+type Theme = { id: string; name: string; tagline: string; sections: string[]; roles: [string, RegExp][]; exclude?: RegExp };
 
 // Names are plain standard Arabic that reads naturally in all five markets (the dictionary guard checks them).
 export const BUNDLE_THEMES: Theme[] = [
@@ -20,17 +21,17 @@ export const BUNDLE_THEMES: Theme[] = [
     ["styler", /مملس|مكواه شعر|استشوار|سشوار|مجفف شعر|تجعيد|فير شعر|فرشاه حراريه|مصفف/],
     ["brush", /مشط|فرشاه شعر|فرشاه فك|فرشاه تدليك فروه/],
     ["care", /زيت (?:لل)?شعر|سيروم (?:لل)?شعر|ماسك (?:لل)?شعر|حمام كريم|بلسم|شامبو/],
-    ["accessory", /بكل|ربطات شعر|توك|رولات|لفافات شعر|قبعه (?:استحمام|حراريه)|منشفه شعر/] ] },
+    ["accessory", /بكل|ربطات شعر|توك|رولات|لفافات شعر|قبعه (?:استحمام|حراريه)|منشفه شعر/] ], exclude: /(?:^|\s)(?:لل|ال|و)?(?:وجه|بشره)(?:\s|$)/ },
   { id: "skin-care", name: "روتين العناية بالبشرة", tagline: "عناية يومية بخطوات بسيطة", sections: ["beauty", "wellness"], roles: [
     ["cleanse", /غسول|منظف (?:لل)?(?:وجه|بشره)|فرشاه (?:تنظيف )?(?:ال)?وجه|جهاز تنظيف (?:ال)?(?:وجه|بشره)|شفاط/],
     ["treat", /سيروم|ماسك|قناع|مقشر/],
     ["moisturise", /كريم|مرطب|لوشن/],
-    ["tool", /رولر|جوا شا|مساج (?:لل)?وجه|مرآه|مرايه|بخار (?:لل)?وجه/] ] },
+    ["tool", /رولر|جوا شا|مساج (?:لل)?وجه|مرآه|مرايه|بخار (?:لل)?وجه/] ], exclude: /شعر|لحيه|اظافر|(?:^|\s)(?:لل)?رجال/ },
   { id: "makeup", name: "ركن المكياج", tagline: "أدواتكِ مرتّبة وجاهزة", sections: ["beauty", "organize"], roles: [
     ["organiser", /منظم (?:ال)?(?:مكياج|مستحضرات)|حقيبه (?:ال)?مكياج|شنطه (?:ال)?مكياج|علبه (?:ال)?مكياج/],
     ["brushes", /فرش (?:ال)?مكياج|طقم فرش|اسفنج/],
     ["mirror", /مرآه|مرايه/],
-    ["nails", /اظافر|مناكير|مبرد/] ] },
+    ["nails", /اظافر|مناكير|مبرد (?:ال)?اظافر/] ] },
   { id: "coffee", name: "ركن القهوة", tagline: "قهوتكِ المفضّلة في البيت", sections: ["kitchen"], roles: [
     ["maker", /ماكينه (?:تحضير )?(?:ال)?قهوه|صانعه (?:ال)?(?:قهوه|كابتشينو)|مطحنه|دله كهربائيه|موكا|كنكه|ركوه|v60|فرنش برس/],
     ["cups", /اكواب|فناجين|كوب|(?:^|\s)مج(?:\s|$)/],
@@ -39,12 +40,12 @@ export const BUNDLE_THEMES: Theme[] = [
   { id: "kitchen-prep", name: "تجهيز المطبخ بسهولة", tagline: "تحضير أسرع وترتيب أسهل", sections: ["kitchen", "organize"], roles: [
     ["prep", /قطاعه|فرامه|مفرمه|مبشره|خلاط|محضر|عصاره|مقشره/],
     ["store", /علب (?:حفظ|تخزين)|حافظات|برطمانات|مرطبانات|اكياس حفظ/],
-    ["organise", /منظم|رف|حامل|ستاند|مصفايه/],
+    ["organise", /منظم (?:ال)?(?:مطبخ|توابل|بهارات|ادراج|ثلاجه|اطباق|صحون)|رف (?:ال)?(?:مطبخ|تجفيف|توابل|اطباق)|حامل (?:ال)?(?:سكاكين|ملاعق|اطباق)|ستاند|مصفايه/],
     ["tools", /طقم (?:سكاكين|ملاعق|ادوات)|سكاكين|لوح تقطيع|ميزان مطبخ/] ] },
   { id: "relax", name: "وقت الاسترخاء", tagline: "راحة تستحقينها في آخر اليوم", sections: ["wellness", "home"], roles: [
     ["massage", /مساج|تدليك|مدلك/],
-    ["rest", /وساده|مخده|مسند|قناع (?:ال)?نوم|بطانيه/],
-    ["mood", /شموع|شمعه|فواحه|معطر|مبخره|مرطب (?:ال)?(?:جو|هواء)|اضاءه|ابجوره|مصباح/],
+    ["rest", /وساده (?:ال)?(?:رقبه|نوم|ظهر|تدليك)|مخده|مسند (?:ال)?(?:ظهر|رقبه|قدم)|قناع (?:ال)?نوم|بطانيه|اصوات (?:ال)?نوم/],
+    ["mood", /شموع|شمعه|فواحه|معطر|مبخره|موزع زيوت|مرطب (?:ال)?(?:جو|هواء)|ابجوره|مصباح (?:ال)?(?:نوم|ليلي|طاوله)/],
     ["warm", /قربه|كماده|حزام حراري|دفايه (?:ال)?(?:قدم|يد)/] ] },
   { id: "closet", name: "ترتيب الخزانة", tagline: "مساحة أكبر ووصول أسهل", sections: ["organize", "home", "fashion"], roles: [
     ["hang", /شماعات|علاقات|علاقه ملابس|شماعه/],
@@ -66,6 +67,35 @@ export const BUNDLE_THEMES: Theme[] = [
 /** A role word must start a word (optionally after "و" / "ال" / "لل" / "بال"): "توك" must not match inside "البوتوكس". */
 const wordStart = (re: RegExp) => new RegExp("(?:^|\\s)و?(?:ال|لل|بال)?(?:" + re.source + ")");
 const THEME_ROLES = new Map(BUNDLE_THEMES.map((t) => [t.id, t.roles.map(([role, re]) => [role, wordStart(re)] as const)]));
+/**
+ * What the product IS: the first three words of its title (a number in front, as in "3 علب", and a generic lead word
+ * such as "جهاز" are skipped). The role word must begin it, never in the features that follow (4 Dec 2026: a wall clock "with a night light" became the
+ * mood light of "وقت الاسترخاء", and a sleep-sound machine "with a mist humidifier" the moisturiser of
+ * "روتين العناية بالبشرة", because "إضاءة" and "مرطب" appeared later in their titles).
+ */
+const GENERIC_LEAD = new Set(["جهاز", "جهازا", "اداه", "طقم", "مجموعه", "عبوه", "عبوات", "علبه", "علب"]);
+export function productHead(title: string): string {
+  const words = normalizeTitle(title).split(" ").filter((w) => w && !/^\d+$/.test(w));
+  while (words.length > 1 && GENERIC_LEAD.has(words[0])) words.shift(); // "جهاز تدليك القدم" is a massager
+  return words.slice(0, 3).join(" ");
+}
+/** A role word must begin the product's head: "مصباح القرآن الكريم" is a lamp, not a cream. */
+const headStart = (re: RegExp) => new RegExp("^و?(?:ال|لل|بال)?(?:" + re.source + ")");
+const HEAD_ROLES = new Map(BUNDLE_THEMES.map((t) => [t.id, t.roles.map(([role, re]) => [role, headStart(re)] as const)]));
+/** The theme role a published product fills, or null when it is not a piece of that theme. */
+export function themeRole(themeId: string, title: string): string | null {
+  const theme = BUNDLE_THEMES.find((t) => t.id === themeId), roles = HEAD_ROLES.get(themeId);
+  if (!theme || !roles) return null;
+  if (theme.exclude && theme.exclude.test(normalizeTitle(title))) return null;
+  const head = productHead(title);
+  return roles.find(([, re]) => re.test(head))?.[0] ?? null;
+}
+/** Every piece of a set fits the set's theme (a theme is found by its id, or by its shop name for older sets). */
+export function setFitsTheme(theme: string | null | undefined, pieceTitles: string[]): boolean | null {
+  const t = BUNDLE_THEMES.find((x) => x.id === theme || x.name === theme);
+  if (!t) return null;
+  return pieceTitles.length >= 2 && pieceTitles.every((title) => themeRole(t.id, title) !== null);
+}
 
 export type ThemedBundle = DualProfit & {
   kind: "bundle"; theme: string; slug: string; title: string; tagline: string;
@@ -88,9 +118,9 @@ export function themedBundles(listings: BundleListing[], m: MarketFacts, opts: {
   for (const theme of BUNDLE_THEMES) {
     if (out.length >= (opts.limit ?? 6)) break;
     const picked: { l: BundleListing; role: string }[] = [];
-    for (const [role, re] of THEME_ROLES.get(theme.id)!) {
+    for (const [role] of THEME_ROLES.get(theme.id)!) {
       const l = singles.find((s) => !used.has(s.listing_id) && !picked.some((p) => p.l.listing_id === s.listing_id || titleOverlap(p.l.title, s.title) >= 0.5)
-        && (!s.category || theme.sections.includes(s.category)) && re.test(normalizeTitle(s.title)));
+        && (!s.category || theme.sections.includes(s.category)) && themeRole(theme.id, s.title) === role);
       if (l) picked.push({ l, role });
     }
     // Try the fullest set first and the deepest discount first; ease the discount, then drop the weakest-ranked piece,

@@ -14,6 +14,7 @@ import { fetchWooOrders, normalizeWooOrder, type WooOrderCreds } from "./woo-ord
 import { fetchDailyOfferStats, fetchDayFunnel, type PosthogEnv } from "./posthog.ts";
 import { proposeDailyOffers, type DailyInputs } from "../brain/daily-offers.ts";
 import { proposeOffers, type OfferListing } from "../brain/offers.ts";
+import { setFitsTheme } from "../brain/bundles.ts";
 import { EMPTY_COUNTS, productVerdict, type ProductCounts } from "./scorecard.ts";
 import { buildBrief, type Brief, type BriefInput, type BriefProduct, type DailyOffersBrief } from "./brief.ts";
 import { seasonalPlans } from "./seasonal.ts";
@@ -182,8 +183,8 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   }, undefined);
 
   // 7c. Standing offers (quantity deals, our own sets, delivery included, the free-delivery rule, sales), worked out
-  //     from today's products and costs with the same rules the owner page used. Proposals only: each waits in the
-  //     owner's queue, a rejected one is not proposed again at the same price, and every read re-checks it.
+  //     from today's products and costs with the same rules the owner page used. Those that pass every check go live by
+  //     the rules (brain_settings.offers_by_rules); the rest wait for the owner. Every read re-checks them.
   await attempt("standing_offers", async () => { steps.standing_offers = (await proposeStandingOffers(d.db, d.market, m, now)).summary; }, undefined);
 
   // 7c2. The shopper's review: pages new or changed since their last review (at most 25 a day, about $0.02 each).
@@ -314,10 +315,17 @@ export async function proposeStandingOffers(db: Db, market: Market, m: MarketFac
     ...p.delivery_included.map((x) => ({ kind: "delivery_included", listing_id: x.listing_id, price_minor: x.price_minor })),
     ...(p.free_delivery ? [{ kind: "free_delivery", price_minor: p.free_delivery.threshold_minor, meta: { min_margin_bps: p.free_delivery.min_margin_bps } }] : []),
   ];
-  if (!rows.length) return { summary: "nothing safe to propose", rows, saved: 0 };
   if (!save) return { summary: `${rows.length} worked out (dry run, nothing saved)`, rows, saved: 0 };
-  const saved = Number((await db.rpc<{ saved?: number }>("brain_offers_save_core", { p_store: market, p_proposals: rows }))?.saved) || 0;
-  return { summary: `${rows.length} worked out, ${saved} new or changed`, rows, saved };
+  // Our sets whose pieces do not all belong to the set's theme come off first, so a corrected set can take their place
+  // (4 Dec 2026: a wall clock in "time to relax", a sleep-sound machine in "skin care").
+  const live = (await db.rpc<{ id: string; title: string | null; theme: string | null; pieces: string[] }[]>("brain_live_sets", { p_store: market })) ?? [];
+  const off = (Array.isArray(live) ? live : []).filter((x) => setFitsTheme(x.theme ?? x.title, Array.isArray(x.pieces) ? x.pieces : []) === false);
+  const retired = off.length ? Number(await db.rpc<number>("brain_offers_retire", { p_store: market, p_ids: off.map((x) => x.id), p_why: "a piece does not belong to the set's theme" })) || 0 : 0;
+  const saved = rows.length ? Number((await db.rpc<{ saved?: number }>("brain_offers_save_core", { p_store: market, p_proposals: rows }))?.saved) || 0 : 0;
+  // Every proposal that is safe and earns the floor at full cost goes live by the rules (owner switch, on by default).
+  const rules = await db.rpc<{ enabled?: boolean; approved?: number; left_for_owner?: number }>("brain_offers_apply_rules", { p_store: market });
+  const approved = rules?.enabled ? `, ${Number(rules.approved) || 0} approved by the rules, ${Number(rules.left_for_owner) || 0} left for the owner` : "";
+  return { summary: `${rows.length} worked out, ${saved} new or changed${approved}${retired ? `, ${retired} set(s) off theme taken off` : ""}`, rows, saved };
 }
 
 /**
