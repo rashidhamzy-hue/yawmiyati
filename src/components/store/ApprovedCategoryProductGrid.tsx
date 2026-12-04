@@ -71,7 +71,9 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle}:{market:
   {invalidPrice&&<p role="alert" className="text-sm text-destructive">{copy.priceRangeError}</p>}{!invalidPrice&&!shown.length&&<div role="status" className="ym-card p-4 text-sm"><p>{copy.noResults}</p>
    <button type="button" className="mt-3 font-bold underline underline-offset-4" onClick={()=>openAssistant()} data-ask-assistant="">{assistantCopy(market).searchEmptyAsk}</button></div>}
   <div className={gridClass}>
-   {shown.slice(0,visibleCount).map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} image={imageByListing.get(item.listing_id)??listingImage(item)} eager={i<2}/>)}
+   {/* Tiles load lazily: the section banner above them is the largest thing on the page, and since the products come
+       with the first HTML (session 8) eager tiles competed with it (lab LCP 4.0 -> 5.1 s). On-screen tiles still load. */}
+   {shown.slice(0,visibleCount).map(item=><ProductTile key={item.listing_id} item={item} market={market} image={imageByListing.get(item.listing_id)??listingImage(item)}/>)}
   </div>
   {shown.length>visibleCount&&<div className="pt-2 text-center"><button className="btn-outline" onClick={()=>setVisibleCount(n=>n+16)}>{copy.loadMore}</button></div>}
  </section>;
