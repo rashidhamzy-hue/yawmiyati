@@ -22,7 +22,7 @@ import { isMarket, type Market } from "../_shared/brain/markets.ts";
 import { planningBaseBps } from "../_shared/brain/runner.ts";
 import { proposeDailyOffers, type DailyInputs } from "../_shared/brain/daily-offers.ts";
 import { reviewLivePages } from "../_shared/brain/page-review.ts";
-import { proposeReprices, proposeStandingOffers, runDaily, runPriceAudit } from "../_shared/learn/daily.ts";
+import { proposeReprices, proposeStandingOffers, runDaily, runPriceAudit, topUpDailyToday } from "../_shared/learn/daily.ts";
 import { auditTable, floorUsd, freeDeliveryCandidates } from "../_shared/brain/price-audit.ts";
 import { refreshResellerPrices } from "../_shared/learn/reseller-prices.ts";
 import { contentTrial, reviseFromReviews, step, waitingForBatches } from "../_shared/brain/runner.ts";
@@ -158,6 +158,14 @@ Deno.serve(async (req) => {
       const proposals = proposeDailyOffers({ ...inp, listings: Array.isArray(inp.listings) ? inp.listings : [] }, m);
       if (!dry) await db.rpc("brain_daily_offers_save", { p_store: store, p_day: inp.target.day, p_proposals: proposals });
       return json({ day: inp.target.day, proposed: proposals.length, saved: !dry, rows: proposals }, 200);
+    }
+    if (body.action === "daily_topup") {
+      // Scheduler secret only: today's daily offers topped up when fewer than the home section needs (learn/daily.ts).
+      if (!byCron) return json({ error: "unauthorized" }, 401);
+      const { m } = await loadMarketStrict(db, store);
+      const inp = await db.rpc<DailyInputs>("brain_daily_offer_inputs", { p_store: store });
+      if (!inp?.today) return json({ error: "not available" }, 200);
+      return json(await topUpDailyToday(db, store, m, inp.today), 200);
     }
     if (body.action === "reprice") {
       // Scheduler secret only: the daily loop's price step on its own (proposals for the owner; dry run saves nothing).
