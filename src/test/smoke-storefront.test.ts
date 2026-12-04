@@ -25,5 +25,8 @@ describe("smoke: storefront",()=>{
   await expect(storefrontCheck(db({eg:{visible:true,ok:true}},{eg:-1},c),()=>c.t)).rejects.toThrow("eg: the catalogue did not answer");
   await expect(storefrontCheck(db({sa:{visible:true,ok:false,last_error:"canceling statement"}},{sa:5},c),()=>c.t)).rejects.toThrow("rebuild error: canceling statement");
   await expect(storefrontCheck(db({sa:{visible:true,ok:false,failed_24h:3}},{sa:5},c),()=>c.t)).rejects.toThrow("3 visitor reads failed in the last 24 hours");
+  // Failed reads that visitors got from the last good copy are reported, not a failure.
+  expect((await storefrontCheck(db({sa:{visible:true,ok:false,failed_24h:2,last_good_served_24h:2}},{sa:5},c),()=>c.t)).detail).toContain("2 read(s) failed in the last 24 hours, all answered from the last good copy");
+  await expect(storefrontCheck(db({sa:{visible:true,ok:false,failed_24h:3,last_good_served_24h:1}},{sa:5},c),()=>c.t)).rejects.toThrow("3 visitor reads failed");
  });
 });

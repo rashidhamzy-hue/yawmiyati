@@ -51,7 +51,12 @@ export async function storefrontCheck(db: Pick<Db, "rpc">, now: () => number): P
     lines.push(`${store}: ${n} products in ${ms} ms (${h.serving ?? "?"})`);
     if (!Array.isArray(rows)) problems.push(`${store}: the catalogue did not answer`);
     else if (ms > STOREFRONT_SLOW_MS) problems.push(`${store}: the catalogue took ${ms} ms`);
-    if (h.ok === false) problems.push(`${store}: ${h.last_error ? "rebuild error: " + h.last_error : (h.failed_24h ?? 0) > 0 ? `${h.failed_24h} visitor reads failed in the last 24 hours` : "the prepared catalogue is old or slow to build"}`);
+    // Reads that failed earlier but were all answered from the last good copy are history, not a fault now: visitors saw
+    // products. They are reported in the detail and no longer fail the check (4 Dec: two such reads at 20:00 UTC kept
+    // the owner page red, "do not start a build", for 24 hours while everything worked).
+    const covered = h.ok === false && !h.last_error && (h.failed_24h ?? 0) > 0 && (h.last_good_served_24h ?? 0) >= (h.failed_24h ?? 0) && Array.isArray(rows) && ms <= STOREFRONT_SLOW_MS;
+    if (covered) lines.push(`${store}: ${h.failed_24h} read(s) failed in the last 24 hours, all answered from the last good copy`);
+    else if (h.ok === false) problems.push(`${store}: ${h.last_error ? "rebuild error: " + h.last_error : (h.failed_24h ?? 0) > 0 ? `${h.failed_24h} visitor reads failed in the last 24 hours` : "the prepared catalogue is old or slow to build"}`);
   }
   if (problems.length) throw Error(problems.join("; "));
   return { detail: lines.length ? lines.join("; ") : "no store is visible to visitors" };
