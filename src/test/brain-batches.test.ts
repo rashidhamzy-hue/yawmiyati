@@ -378,6 +378,13 @@ describe("what the shopper review finds goes back to the page writer",()=>{
   const r=await reviseFromReviews(x.deps);
   expect(r.revised).toEqual([]);expect(r.skipped).toEqual([]);expect(x.w.ai.calls.page).toBe(before);
  },30_000);
+ it("never rewrites a retired product even if its shelf says published (4 Dec)",async()=>{
+  const x=await published();
+  (x.listing as Record<string,unknown>).paused={by:"claude",kind:"retired",reason:"photos contradict the product",at:"2026-12-04T15:00:00Z"};
+  const before=x.w.ai.calls.page;
+  const r=await reviseFromReviews(x.deps);
+  expect(r.revised).toEqual([]);expect(r.unpaused??[]).toEqual([]);expect(r.settled??[]).toEqual([]);expect(x.w.ai.calls.page).toBe(before);
+ },30_000);
  it("the writer has a fixed safety line for adult devices when the supplier gives none (4 Dec)",async()=>{
   const {readFileSync}=await import("node:fs");
   const src=readFileSync("supabase/functions/_shared/brain/prompts.ts","utf8");
