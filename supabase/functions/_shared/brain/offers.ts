@@ -165,7 +165,9 @@ export function quantityProposals(listings: OfferListing[], m: MarketFacts, prov
       // The usual discount where the minimum allows it, otherwise as close to it as the minimum allows; nice prices only
       // (…9 endings: the lower bound itself is not used unless it is one).
       const lower = Math.max(qMin, Math.floor(quantity * l.price_minor * (1 - off)));
-      const point = pricePoints(lower - 1, ceiling, m, true).find((p) => p >= lower);
+      // The first nice price that also earns at least one single sale at full cost (4 Dec: a curler's 2 for 289 failed
+      // that test and the product got no deal at all, while 2 for 299 passed it and still saved her 6%).
+      const point = pricePoints(lower - 1, ceiling, m, true).find((p) => p >= lower && pays(quantity, p));
       if (point !== undefined) byQty.set(quantity, point); else byQty.delete(quantity);
     }
     const kept = new Map<number, number>();
