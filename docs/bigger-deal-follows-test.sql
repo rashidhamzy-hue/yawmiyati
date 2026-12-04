@@ -27,6 +27,13 @@ begin
  if (select status from public.store_offers where id = three) <> 'approved' or (select price_minor from public.store_offers where id = three) <> 39900 then
    raise exception 'live deal replaced with nothing smaller changing'; end if;
 
+ -- A live deal that saves more than 25% at today's price (3 for 299 on a 149 product: 33% off) may be replaced.
+ update public.store_offers set price_minor = 29900 where id = three;
+ res := public.brain_offers_save_core('ae', jsonb_build_array(jsonb_build_object('kind', 'quantity', 'listing_id', l, 'quantity', 3, 'price_minor', 38900)));
+ if (select status from public.store_offers where id = three) <> 'proposed' or (select price_minor from public.store_offers where id = three) <> 38900 then
+   raise exception 'a live deal saving over 25%% was not replaced'; end if;
+ update public.store_offers set price_minor = 39900, status = 'approved' where id = three;
+
  -- A new "2 for" arrives with its own "3 for": the 3-piece deal follows it.
  res := public.brain_offers_save_core('ae', jsonb_build_array(
    jsonb_build_object('kind', 'quantity', 'listing_id', l, 'quantity', 2, 'price_minor', 25900),
