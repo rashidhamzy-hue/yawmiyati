@@ -2,7 +2,11 @@ import {createFileRoute} from "@tanstack/react-router";
 import {StoreSetPage} from "@/components/store/StoreOffersPage";
 import {metaCopy} from "@/lib/store/meta-copy";
 import {canonicalLink} from "@/lib/seo/site";
+import {loadPageSeed} from "@/lib/store/page-seed-loader";
+import {PageSeedProvider} from "@/lib/store/page-seed";
 export const Route=createFileRoute("/sa/set/$slug")({
  head:({params})=>({links:/^[a-z0-9][a-z0-9_-]{0,139}$/.test(params.slug)?canonicalLink("sa","/set/"+params.slug):[],meta:[{title:metaCopy("sa").setTitle},{name:"robots",content:"noindex,nofollow"}]}),
- component:()=>{const {slug}=Route.useParams();return <StoreSetPage market="sa" slug={slug}/>;}
+ // The set arrives with its pieces (read by the server), not as a loading skeleton.
+ loader:()=>loadPageSeed("sa",{rows:true,offers:true}),
+ component:()=>{const {slug}=Route.useParams();const seed=Route.useLoaderData();return <PageSeedProvider seed={seed}><StoreSetPage market="sa" slug={slug}/></PageSeedProvider>;}
 });

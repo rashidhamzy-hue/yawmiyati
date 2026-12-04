@@ -22,6 +22,19 @@ describe("session 8: pages arrive with the products the server already read",()=
   // Another store's seed is never used.
   expect(renderToString(<PageSeedProvider seed={{market:"ae",rows}}><Probe/></PageSeedProvider>)).toContain('data-state="loading"');
  });
+ it("a set page arrives whole: its name, price and pieces are in the first HTML, not a skeleton",async()=>{
+  const {StoreSetPage}=await import("../components/store/StoreOffersPage");
+  const bundle={id:"b1",slug:"routine-relax-3",title:"وقت الاسترخاء",price_minor:20000,items:[{listing_id:"id-1",quantity:1},{listing_id:"id-2",quantity:1}]};
+  const html=renderToString(<PageSeedProvider seed={{market:"sa",rows,offers:{free_delivery:null,bundles:[bundle],delivery_included:[]}}}><StoreSetPage market="sa" slug="routine-relax-3"/></PageSeedProvider>);
+  expect(html).toContain("وقت الاسترخاء");expect(html).toContain("منتج 1");expect(html).toContain("منتج 2");expect(html).not.toContain('aria-busy="true"');
+ });
+ it("set and today's-offers pages in every store have a server loader",async()=>{
+  const {readFileSync}=await import("node:fs");
+  for(const m of ["sa","ae","om","eg","iq"])for(const f of [`${m}.set.$slug.tsx`,`${m}.offers_.today.tsx`]){
+   const src=readFileSync(`src/routes/${f}`,"utf8");
+   expect(src,f).toContain(`loader:()=>loadPageSeed("${m}"`);expect(src,f).toContain("<PageSeedProvider seed={seed}>");
+  }
+ });
  it("in the browser the loader reads nothing (the page reads as before)",async()=>{
   expect(await loadPageSeed("sa",{rows:true,offers:true,daily:true})).toBeNull();
  });
