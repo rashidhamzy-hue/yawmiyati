@@ -23,7 +23,10 @@ async function main(){
  for(let i=0;i<24;i++){
   await new Promise(r=>setTimeout(r,10_000));
   const rows=await query(`select ok, results, cost_microusd from public.brain_health where trigger = 'deploy' and checked_at >= '${started}' order by checked_at desc limit 1`);
-  if(rows.length){const r=report(rows[0]);console.log(r.text);if(!r.ok){console.error("::error::The live smoke test failed: the brain cannot read the AI's answers. Do not start a build until this is fixed.");process.exit(1);}return;}
+  if(rows.length){const r=report(rows[0]);console.log(r.text);if(!r.ok){const failed=(rows[0].results??[]).filter(c=>!c.ok).map(c=>c.name);
+   // Say what failed: a storefront note is not "the brain cannot read the AI's answers" (4 Dec 2026).
+   console.error(failed.length&&failed.every(n=>n==="storefront")?"::error::The live smoke test failed on the storefront check (see the FAIL line). The brain's AI checks passed."
+    :"::error::The live smoke test failed: "+(failed.join(", ")||"see above")+". Do not start a build until this is fixed.");process.exit(1);}return;}
  }
  console.log("::warning::No smoke-test result after 4 minutes (the AI key may be missing, or the monthly AI budget is used up).");
 }

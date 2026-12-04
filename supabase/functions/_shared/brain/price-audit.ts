@@ -29,7 +29,8 @@ export type AuditOffer = {
   /** Sets only: the pieces. */
   items?: { listing_id: string; quantity: number }[] | null;
 };
-export type AuditDailyOffer = { listing_id: string; kind: string; quantity: number; price_minor: number; offer_day: string; regular_minor: number | null; starts_at: string | null };
+/** was_price_minor: the crossed-out price the store shows on the offer (null: none shown, the card says "today's price"). */
+export type AuditDailyOffer = { listing_id: string; kind: string; quantity: number; price_minor: number; offer_day: string; regular_minor: number | null; starts_at: string | null; was_price_minor?: number | null };
 export type AuditInput = {
   listings: AuditListing[]; offers: AuditOffer[]; daily_offers: AuditDailyOffer[];
   evidence: (DatedEvidence & { sku: string })[];
@@ -169,10 +170,13 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
       const q = Math.max(1, d.quantity);
       const p = l.cost_minor === null ? null : q === 1 ? profitDelivered(d.price_minor, inputs, m, l.delivery_included) : comboProfit([{ cost_minor: l.cost_minor, quantity: q }], d.price_minor, m);
       offerRows.push({ kind: `daily ${d.offer_day}` + (q > 1 ? ` (${q} for)` : ""), quantity: q, price_minor: d.price_minor, profit_minor: p, profit_usd: usd(p) });
-      // The crossed-out price of a daily offer is today's own price, and the product must have sold at it for a day before.
+      // A crossed-out price, where the store shows one, is today's own price, and the product sold at it for a day before.
+      // Judged on what the shopper sees: with no crossed-out price the card says "today's price" (4 Dec: 12 offers on
+      // products re-priced that morning showed none, and were all flagged).
       const dayStart = d.starts_at ? Date.parse(d.starts_at) : Date.parse(d.offer_day + "T00:00:00Z");
+      const shownWas = d.was_price_minor ?? null;
       if (d.regular_minor !== null && d.regular_minor !== q * l.price_minor) flags.add("was_price_not_real");
-      else if (l.price_since && Number.isFinite(dayStart) && Date.parse(l.price_since) > dayStart - 86_400_000) flags.add("was_price_not_real");
+      else if (shownWas !== null && (shownWas !== q * l.price_minor || (l.price_since && Number.isFinite(dayStart) && Date.parse(l.price_since) > dayStart - 86_400_000))) flags.add("was_price_not_real");
       if (p !== null && p <= 0) flags.add("deal_earns_less_than_single");
     }
     rows.push({ listing_id: l.listing_id, sku: l.sku, title: l.title, category: l.category, cost_minor: l.cost_minor, taager_min_minor: l.floor_minor, taager_max_minor: l.max_minor, tiers: l.tiers,
