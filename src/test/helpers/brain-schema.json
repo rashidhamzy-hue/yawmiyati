@@ -216,6 +216,35 @@
             "listing"
         ]
     },
+    "listing_reviews": {
+        "pk": [
+            "id"
+        ],
+        "columns": [
+            "id",
+            "store_code",
+            "listing_id",
+            "reviewed_at",
+            "verdict",
+            "problems",
+            "model",
+            "cost_microusd"
+        ],
+        "not_null": [
+            "id",
+            "store_code",
+            "listing_id",
+            "reviewed_at",
+            "verdict",
+            "problems",
+            "cost_microusd"
+        ],
+        "required": [
+            "store_code",
+            "listing_id",
+            "verdict"
+        ]
+    },
     "supplier_offers": {
         "pk": [
             "store_code",

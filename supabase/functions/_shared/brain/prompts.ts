@@ -162,7 +162,9 @@ export type ContentContext = { category: StoreCategory | null; piecesVerified: n
   photoNotes?: string[] };
 
 /** Bumped when the page writer's rules change: pages that used up their review rewrites get new tries under the new rules. */
-export const WRITER_RULES_VERSION = "2026-12-03a";
+// 2026-12-04a: the review settles by fixed rules (page-review.ts settleReview) and the writer gets only the findings
+// text can fix; the pages paused after two rewrites under the old rules get new tries.
+export const WRITER_RULES_VERSION = "2026-12-04a";
 
 export function contentPrompt(o: OfferRow, m: MarketFacts, ctx: ContentContext) {
   const system = `You write product pages for Yawmiyati (يومياتي), an Arabic lifestyle store for women in ${m.countryName}.

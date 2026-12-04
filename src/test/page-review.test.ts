@@ -17,7 +17,15 @@ describe("shopper review: reading the model's answer",()=>{
   expect(minorOnly.verdict).toBe("ok");expect(minorOnly.problems).toHaveLength(1);
   expect(parseReview({verdict:"fix",problems:[{kind:"other",severity:"minor",detail:"Vague wording."},{kind:"unsupported_claim",severity:"major",detail:"Says 2 litres; the box says 1L+1L."}]})!.verdict).toBe("fix");
   expect(parseReview({verdict:"ok",problems:[]})).toEqual({verdict:"ok",problems:[]});
-  expect(parseReview({verdict:"ok",problems:[{kind:"weak_offer",detail:"Saves 3%."}]})!.verdict).toBe("fix");
+  // Offers are judged by the offer rules and the price audit; photos by the picture step: notes, not text rewrites (4 Dec).
+  expect(parseReview({verdict:"ok",problems:[{kind:"weak_offer",detail:"Saves 3%."}]})!.verdict).toBe("ok");
+  expect(parseReview({verdict:"fix",problems:[{kind:"wrong_photo",where:"photos",severity:"major",detail:"The lead photo shows a UK plug."}]})!.verdict).toBe("ok");
+  // ...unless the model hides the page: a photo of a different item still takes it off.
+  expect(parseReview({verdict:"hide",problems:[{kind:"wrong_photo",where:"photos",severity:"major",detail:"The lead photo shows a different product."}]})!.verdict).toBe("hide");
+  // After a rewrite, a NEW major finding is a note; a previous one still there keeps the page "fix" (a page settles).
+  const prev=[{kind:"unsupported_claim" as const,where:"faq"}];
+  expect(parseReview({verdict:"fix",problems:[{kind:"confusing_text",where:"specs",severity:"major",detail:"«طول» for a round tub is unclear."}]},prev)!.verdict).toBe("ok");
+  expect(parseReview({verdict:"fix",problems:[{kind:"unsupported_claim",where:"faq",severity:"major",detail:"Still says dishwasher safe."}]},prev)!.verdict).toBe("fix");
   expect(parseReview({verdict:"hide",problems:[]})).toBeNull();
   expect(parseReview({verdict:"maybe"})).toBeNull();
   expect(parseReview({verdict:"fix",problems:[{kind:"made_up",detail:"x"}]})!.problems[0]!.kind).toBe("other");
