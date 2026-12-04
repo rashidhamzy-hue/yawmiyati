@@ -34,11 +34,14 @@ function AddSet({market,set,wide=false,compact=false}:{market:MarketCode;set:Res
  return inCart?<a href={"/"+market+"/cart"} className={"btn-outline whitespace-nowrap "+(wide?"w-full":"")+(compact?" min-h-11 px-3 text-sm":"")}><Check className="h-4 w-4" aria-hidden="true"/>{copy.viewCart}</a>
   :<button type="button" onClick={add} className={"btn-primary whitespace-nowrap "+(wide?"w-full":"")+(compact?" min-h-11 px-3 text-sm":"")} data-add-set="">{copy.addSet}</button>;
 }
-/** The set's cover: a layout of the pieces' own pictures only (two side by side, one large + two, or a 2 x 2 grid). */
+/**
+ * The set's cover: a layout of the pieces' own pictures only (two side by side, one large + two, or a 2 x 2 grid).
+ * Each picture is shown whole on a white tile (4 Dec 2026: cropped to fill, the neck pillow and the clock lost their edges).
+ */
 function Pieces({set,size}:{set:Resolved;size:"card"|"page"}){
  const n=set.parts.length;
  return <div className={"grid aspect-[2/1] gap-1.5 overflow-hidden rounded-2xl bg-surface "+(n===3?"grid-cols-2 grid-rows-2 sm:aspect-[2/1] aspect-square":n>=4?"grid-cols-2 grid-rows-2 aspect-square":"grid-cols-2")} data-set-cover={n}>
-  {set.parts.slice(0,4).map((p,i)=><div key={p.row.listing_id} className={"min-h-0 overflow-hidden bg-surface "+(n===3&&i===0?"row-span-2":"")}>{p.row.image&&<img src={productMediaPath(p.row.image,360)} srcSet={productMediaSrcSet(p.row.image)} sizes={size==="page"?"(min-width: 1024px) 560px, 100vw":"(min-width: 1024px) 280px, 50vw"} alt={p.row.title} width={360} height={360} loading={size==="page"?"eager":"lazy"} decoding="async" className="h-full w-full object-cover"/>}</div>)}
+  {set.parts.slice(0,4).map((p,i)=><div key={p.row.listing_id} className={"min-h-0 overflow-hidden bg-card p-2 sm:p-3 "+(n===3&&i===0?"row-span-2":"")}>{p.row.image&&<img src={productMediaPath(p.row.image,360)} srcSet={productMediaSrcSet(p.row.image)} sizes={size==="page"?"(min-width: 1024px) 560px, 100vw":"(min-width: 1024px) 280px, 50vw"} alt={p.row.title} width={360} height={360} loading={size==="page"?"eager":"lazy"} decoding="async" className="h-full w-full object-contain"/>}</div>)}
  </div>;
 }
 function SetCard({market,set}:{market:MarketCode;set:Resolved}){
@@ -98,9 +101,9 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
       <AddSet market={market} set={set} wide/>
       <section aria-label={copy.setContains}><h2 className="ym-h3 mb-3">{copy.setContains}</h2>
        <ul className="grid gap-2">{set.parts.map(p=><li key={p.row.listing_id} className="ym-card flex items-center gap-3 p-2.5">
-        <a href={productHref(market,p.row.slug)} className="h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-surface" tabIndex={-1} aria-hidden="true">{p.row.image&&<img src={productMediaPath(p.row.image,360)} alt="" width={64} height={64} loading="lazy" decoding="async" className="h-full w-full object-cover"/>}</a>
+        <a href={productHref(market,p.row.slug)} className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border bg-card p-1" tabIndex={-1} aria-hidden="true">{p.row.image&&<img src={productMediaPath(p.row.image,360)} alt="" width={64} height={64} loading="lazy" decoding="async" className="h-full w-full object-contain"/>}</a>
         <div className="min-w-0 flex-1"><a href={productHref(market,p.row.slug)} className="line-clamp-2 text-[13px] font-medium leading-5 hover:underline">{p.row.title}</a><p className="mt-0.5 text-xs text-muted-foreground">{formatPrice(p.row.price_minor,market)}</p></div>
-        <span className="shrink-0 font-bold tabular-nums">× {p.quantity}</span></li>)}</ul></section>
+        {p.quantity>1&&<span className="shrink-0 font-bold tabular-nums">× {p.quantity}</span>}</li>)}</ul></section>
       <p className="text-sm leading-7 text-muted-foreground">{service.paymentHeading} · {copy.reassureCall}. {service.shipping}</p>
      </div>
     </article>}

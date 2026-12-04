@@ -20,8 +20,9 @@ export function OffersPanel({ market, origin, publicKey, token, request }: { mar
   const [note, setNote] = useState("");
   const [error, setError] = useState("");
   const [report, setReport] = useState<FreeDeliveryReport | null>(null);
+  const [byRules, setByRules] = useState<boolean | null>(null);
   const [saleNotes, setSaleNotes] = useState<{ title: string; reason: string; banked_profit_usd: number; normal_profit_usd: number }[]>([]);
-  const load = useCallback(async () => { try { setOffers(await client.list(market)); setReport(await client.freeDeliveryReport(market).catch(() => null)); } catch (e) { setOffers([]); setError(String((e as Error).message ?? e)); } }, [client, market]);
+  const load = useCallback(async () => { try { setOffers(await client.list(market)); setReport(await client.freeDeliveryReport(market).catch(() => null)); setByRules(await client.offersByRules(market).catch(() => null)); } catch (e) { setOffers([]); setError(String((e as Error).message ?? e)); } }, [client, market]);
   useEffect(() => { setNote(""); setError(""); setOffers(null); setSaleNotes([]); void load(); }, [load]);
   // The brain panel files proposals right after "Publish approved": show them here without a reload.
   useEffect(() => { const on = () => void load(); window.addEventListener("yawmiyati:offers-updated", on); return () => window.removeEventListener("yawmiyati:offers-updated", on); }, [load]);
@@ -45,7 +46,7 @@ export function OffersPanel({ market, origin, publicKey, token, request }: { mar
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h2 className="text-lg font-extrabold">Bundles, discounts and offers</h2>
-        <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Nothing here is shown to shoppers until you approve it. Each offer shows two profit figures per delivered order, in US dollars: what it earns if Taager applies its own quantity, add-on or sale price to our orders, and what it earns if it does not (full cost of every piece). Until the first test orders (G1) prove it, the second figure decides. Taager's own bundles are products: you approve those in the product list above.</p>
+        <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Every day the brain works out the offers again; those that pass every check go live by the rules (switch below), and any with a problem waits here for you. Each offer shows two profit figures per delivered order, in US dollars: what it earns if Taager applies its own quantity, add-on or sale price to our orders, and what it earns if it does not (full cost of every piece). Until the first test orders (G1) prove it, the second figure decides. Taager's own bundles are products: you approve those in the product list above.</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={propose} className="min-h-11 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50">Work out offers</button>
@@ -57,6 +58,11 @@ export function OffersPanel({ market, origin, publicKey, token, request }: { mar
         onChange={(e) => { const on = e.target.checked; if (!on || window.confirm(`Switch on only after test orders in the ${market.toUpperCase()} store showed Taager charging its quantity and add-on prices on our WooCommerce orders. Continue?`)) void act(() => client.setDiscountsProven(market, on)); }} />
       <span><strong>Taager discounts proven</strong> in this market. {proven ? "On: offers are checked against Taager's own quantity, add-on and sale prices." : "Off: every offer must be profitable at the full cost of every piece (safe default until G1)."}</span>
     </label>
+    {byRules !== null && <label className="flex flex-wrap items-center gap-3 rounded-2xl border px-4 py-3 text-sm" data-offers-by-rules="">
+      <input type="checkbox" className="h-5 w-5" checked={byRules} disabled={busy} aria-label="Offers live by the rules"
+        onChange={(e) => { const on = e.target.checked; void act(() => client.setOffersByRules(market, on)); }} />
+      <span><strong>Live by the rules</strong>: {byRules ? "on. Every day, offers that are safe and earn the floor at full cost are approved for you." : "off. Every offer waits for your approval."}</span>
+    </label>}
     {note && <p className="rounded-xl bg-muted px-3 py-2 text-sm">{note}</p>}
     {saleNotes.length > 0 && <div className="rounded-xl border px-3 py-2 text-sm"><p className="font-bold">Taager sales where the brain keeps our price and banks the margin</p>
       <ul className="mt-1 space-y-1 text-xs text-muted-foreground">{saleNotes.slice(0, 12).map((n, i) => <li key={i} dir="auto"><span className="font-semibold text-foreground">{n.title}</span>: {usd(n.banked_profit_usd)} per delivered order while the sale lasts if Taager applies it (normally {usd(n.normal_profit_usd)}). {n.reason}</li>)}</ul></div>}
