@@ -1,0 +1,28 @@
+import {afterEach,describe,expect,it} from "vitest";
+import {readFileSync} from "node:fs";
+import {CART_PHOTO,cartPhotoPrecheck} from "../lib/store/cart-photo";
+
+const run=(market:"sa"|"ae")=>new Function(cartPhotoPrecheck(market))();
+const links=()=>[...document.head.querySelectorAll("link[data-cart-photo]")] as HTMLLinkElement[];
+afterEach(()=>{links().forEach(l=>l.remove());localStorage.clear();});
+
+describe("the empty cart's photo starts with the page (4 Dec: 3.2 s late on a phone)",()=>{
+ it("an empty cart asks for the photo at once, with its sizes and high priority",()=>{
+  run("sa");
+  const [l]=links();
+  expect(l).toBeTruthy();expect(l!.rel).toBe("preload");expect(l!.getAttribute("as")).toBe("image");expect(l!.getAttribute("href")).toBe(CART_PHOTO);
+  expect(l!.getAttribute("imagesrcset")).toContain("768w");expect(l!.getAttribute("imagesizes")).toContain("100vw");expect(l!.getAttribute("fetchpriority")).toBe("high");
+ });
+ it("a cart with products asks for nothing; another store's cart does not count",()=>{
+  localStorage.setItem("yawmiyati.cart.v1.sa",JSON.stringify({lines:[{listing_id:"x",quantity:1}]}));
+  run("sa");expect(links()).toHaveLength(0);
+  run("ae");expect(links()).toHaveLength(1);
+ });
+ it("broken storage never stops the page",()=>{
+  localStorage.setItem("yawmiyati.cart.v1.sa","{not json");
+  expect(()=>run("sa")).not.toThrow();
+ });
+ it("every store's cart page runs it",()=>{
+  for(const m of ["sa","ae","om","eg","iq"])expect(readFileSync(`src/routes/${m}.cart.tsx`,"utf8")).toContain(`cartPhotoPrecheck("${m}")`);
+ });
+});
