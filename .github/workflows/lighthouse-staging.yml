@@ -4,6 +4,14 @@
 name: Lighthouse staging audit
 on:
   workflow_dispatch:
+    inputs:
+      base:
+        description: Storefront to audit (the workers.dev staging address, or the real domain where the edge cache is active)
+        type: choice
+        default: https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev
+        options:
+          - https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev
+          - https://yawmiyati.shop
   push:
     branches: [qa/lighthouse-staging, 'perf/**']
 permissions:
@@ -13,18 +21,21 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
-      BASE: https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev
+      BASE: ${{ inputs.base || 'https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev' }}
     steps:
       - name: Run Lighthouse (mobile)
         run: |
           set -u
           mkdir -p lh
           # The store chooser, then home, a section page and the cart in every market, plus search, a policy page and the story once.
-          pages="?choose=1 sa/search sa/info/shipping-returns sa/story"
+          pages="?choose=1 sa/search sa/info/shipping-returns sa/story sa/offers sa/offers/today"
           for m in sa ae om eg iq; do pages="$pages $m $m/c/kitchen $m/cart"; done
           # A real product page of the Saudi store (the first product its catalogue returns), when it has one.
           slug=$(curl -fsS "$BASE/api/public/catalog?store=sa" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const r=JSON.parse(s);process.stdout.write(r[0]?encodeURIComponent(r[0].slug):"")}catch{}})' || true)
           if [ -n "$slug" ]; then pages="$pages sa/p/$slug"; fi
+          # A set page of the Saudi store (the first set its offers return), when it has one.
+          set=$(curl -fsS "$BASE/api/public/offers?store=sa" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const r=JSON.parse(s);const b=(r.bundles||[])[0];process.stdout.write(b?encodeURIComponent(b.slug):"")}catch{}})' || true)
+          if [ -n "$set" ]; then pages="$pages sa/set/$set"; fi
           for p in $pages; do
             name=$(echo "$p" | tr '/?=' '___')
             npx -y lighthouse@12 "$BASE/$p" --quiet --chrome-flags="--headless=new --no-sandbox" \
