@@ -382,7 +382,7 @@ describe("what the shopper review finds goes back to the page writer",()=>{
   const {readFileSync}=await import("node:fs");
   const src=readFileSync("supabase/functions/_shared/brain/prompts.ts","utf8");
   for(const line of ["توقّفي عن الاستخدام إذا شعرتِ بألم أو دوار","لا تستخدميه على جلد مجروح أو متهيّج","لا تتركيه يعمل دون مراقبة","استخدميه في مكان جيد التهوية"])expect(src).toContain(line);
-  expect(WRITER_RULES_VERSION).toBe("2026-12-04b");
+  expect(WRITER_RULES_VERSION).toBe("2026-12-04c");
  });
  it("settles a review left with only photo or offer findings by the rules, for free, and brings a paused page back (4 Dec)",async()=>{
   const x=await published();

@@ -164,7 +164,7 @@ export type ContentContext = { category: StoreCategory | null; piecesVerified: n
 /** Bumped when the page writer's rules change: pages that used up their review rewrites get new tries under the new rules. */
 // 2026-12-04a: the review settles by fixed rules (page-review.ts settleReview) and the writer gets only the findings
 // text can fix; the pages paused after two rewrites under the old rules get new tries.
-export const WRITER_RULES_VERSION = "2026-12-04b";
+export const WRITER_RULES_VERSION = "2026-12-04c";
 
 export function contentPrompt(o: OfferRow, m: MarketFacts, ctx: ContentContext) {
   const system = `You write product pages for Yawmiyati (يومياتي), an Arabic lifestyle store for women in ${m.countryName}.
@@ -244,7 +244,9 @@ const norm = (t: string) => t.replace(/[ً-ٟـ]/g, "").replace(/[أإآ]/g, "ا
 const latinDigits = (t: string) => t.replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0));
 const numbersIn = (t: string) => (latinDigits(t).match(/\d+(?:[.,]\d+)?/g) ?? []).map((n) => n.replace(",", ".").replace(/\.0+$/, ""));
 const TITLE_PROMO = /عرض|خصم|تخفيض|مجان|الافضل|افضل |حصري|اصلي ?100|100 ?%|٪|!|★|🔥|✨|اشتري|اطلبي|توصيل/;
-const CLAIMS = /معتمد|شهاده|مرخص|طبي|طبيه|مضاد للبكتيريا|ضد البكتيريا|يقضي على|ضمان (?:سنه|سنتين|\d)|صنع في|fda|iso|\bce\b/i;
+// «طبي» is matched as a whole word (with «ال»/«و»/«ب» in front): inside «طبيبكِ» it is the fixed safety line's
+// "ask your doctor", not a medical claim (4 Dec: three safety-line rewrites were refused for it).
+const CLAIMS = /معتمد|شهاده|مرخص|(?<![\u0621-\u064A])(?:و|ب)?(?:ال)?طبي(?:ه)?(?![\u0621-\u064A])|مضاد للبكتيريا|ضد البكتيريا|يقضي على|ضمان (?:سنه|سنتين|\d)|صنع في|fda|iso|\bce\b/i;
 /** A source or a hedge showing through («حسب وصف المنتج», «بعض القوائم تذكر»): the page states facts, it does not cite. */
 const SOURCE_LEAK = /حسب (?:وصف|بيانات|معلومات|مواصفات) المنتج|حسب (?:المصدر|الوصف|القائمه|البيانات)|بعض القوائم|القوائم تذكر|المذكور(?:ه)? في (?:الوصف|القائمه|المصدر)|غير مذكور|لم يذكر|ما ذكر/;
 /** A warranty, guarantee or service agent: the store cannot honour a supplier's promise. */

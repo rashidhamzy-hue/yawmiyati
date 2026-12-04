@@ -419,6 +419,10 @@ describe("AI plumbing",()=>{
   const invented=parseContent({...good,bullets:["قوة 500 واط","معتمدة من هيئة الغذاء","تدخل أي درج"]},{market:"sa",sourceText:source});
   expect(invented.issues).toEqual(expect.arrayContaining(["unsupported_number","unsupported_claim","needs_fix"]));
   expect(invented.removed_claims.join(" ")).toMatch(/500/);
+  // A medical claim is caught as a word; the fixed safety line's «استشيري طبيبكِ» is not a claim (4 Dec).
+  for(const b of ["جهاز طبي للرقبة","بدرجة طبية عالية","من الفئة الطبية"])expect(parseContent({...good,bullets:[b,"تعمل ببطاريتين AA","طولها 24 سم وتدخل أي درج"]},{market:"sa",sourceText:source}).issues).toContain("unsupported_claim");
+  const safe=parseContent({...good,how_to_use:["ضعي الرأس في الحليب","توقّفي عن الاستخدام إذا شعرتِ بألم أو دوار، واستشيري طبيبكِ قبل الاستخدام إن كنتِ حاملًا أو لديكِ مشكلة صحية."]},{market:"sa",sourceText:source});
+  expect(safe.issues).not.toContain("unsupported_claim");
   // Arabic-Indic digits count as the same number for the no-invention check, but the page must use Western digits.
   const indic=parseContent({...good,specs:[{label:"الطول",value:"٢٤ سم"}]},{market:"sa",sourceText:source});
   expect(indic.issues).not.toContain("unsupported_number");expect(indic.issues).toContain("spelling");
