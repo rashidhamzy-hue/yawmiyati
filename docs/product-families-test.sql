@@ -53,6 +53,19 @@ begin
  select o.problem into p from public.store_offer_state('ae') o where o.id = deal;
  if p is distinct from 'dearer_per_piece_than_pack' then raise exception '3 for 139 beside a 99 pack: %', p; end if;
 
+ -- "2 for 93" beside the 3-piece pack at 99 is a real choice (fewer pieces, less money): not refused by the pack rule.
+ -- (Fewer pieces for the same money or more is refused and never shown; here 2 singles cost 98, so it cannot arise.)
+ perform public.brain_offers_save('ae', jsonb_build_array(jsonb_build_object('kind', 'quantity', 'listing_id', single, 'quantity', 2, 'price_minor', 9300)));
+ select o.problem into p from public.store_offer_state('ae') o where o.listing_id = single and o.kind = 'quantity' and o.quantity = 2;
+ if p = 'dearer_per_piece_than_pack' then raise exception '2 for 93 beside a 3-piece pack at 99 was refused'; end if;
+
+ -- When the card's price includes delivery, the pack's option includes it too (pack price + the delivery fee).
+ insert into public.store_offers(store_code, kind, listing_id, price_minor, status) values ('ae', 'delivery_included', single, 4900, 'approved');
+ if not exists (select 1 from public.store_listing_families('ae') f where f.head_listing_id = single
+                 and f.price_minor = 9900 + (select delivery_fee_minor from public.store_commerce_facts where store_code = 'ae')) then
+   raise exception 'pack option should carry the delivery fee: %', (select jsonb_agg(f) from public.store_listing_families('ae') f); end if;
+ delete from public.store_offers where store_code = 'ae' and kind = 'delivery_included' and listing_id = single;
+
  -- Store check: a folded pack is not a problem, and there is no duplicate.
  chk := public.store_check_core('ae');
  if exists (select 1 from jsonb_array_elements(chk->'products') x where x->>'sku' in ('FAM1', 'FAM3') and (x->'problems' ? 'hidden_in_family' or x->'problems' ? 'duplicate_on_store')) then

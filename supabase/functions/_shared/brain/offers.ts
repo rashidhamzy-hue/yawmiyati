@@ -181,6 +181,8 @@ export function quantityProposals(listings: OfferListing[], m: MarketFacts, prov
       const top = dealCeiling(quantity, l.price_minor, new Map([...kept, ...packs]));
       const price = first <= top ? first : pricePoints(qMin - 1, top, m, true).filter((p) => p >= qMin && p <= top).pop();
       if (price === undefined) continue;
+      // Never fewer pieces for the same money or more than a pack of more ("2 for 189" beside a 3-jar pack at 179).
+      if ([...packs].some(([q, p]) => q > quantity && p <= price)) continue;
       const full = fullProfit(quantity, price);
       const tier = tiers.find((t) => t.quantity === quantity && t.cost_minor < quantity * l.cost_minor);
       const taager = tier ? profitDelivered(price, { cost_minor: tier.cost_minor, floor_minor: tier.price_minor }, m) : full;

@@ -48,5 +48,9 @@ describe("a Taager pack folded into its product's card",()=>{
   const withPack=quantityProposals([{...cream,packs:[{quantity:3,price_minor:17900}]}],sa);
   expect(withPack.some(q=>q.quantity===3)).toBe(false);
   for(const q of withPack.filter(x=>x.quantity>3))expect(q.price_minor*3).toBeLessThanOrEqual(17900*q.quantity);
+  // Fewer pieces never cost as much as the pack of more (4 Dec: "2 for 189" stood beside the 3-jar pack at 179).
+  for(const q of withPack.filter(x=>x.quantity<3))expect(q.price_minor).toBeLessThan(17900);
+  const cheapPack=quantityProposals([{...cream,packs:[{quantity:3,price_minor:15900}]}],sa);
+  for(const q of cheapPack.filter(x=>x.quantity<3))expect(q.price_minor).toBeLessThan(15900);
  });
 });
