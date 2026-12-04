@@ -57,12 +57,16 @@ describe("the price audit",()=>{
   const offer=(l:AuditListing,q:number,price:number,problem:string|null=null)=>({id:l.sku+q,kind:"quantity" as const,listing_id:l.listing_id,quantity:q,price_minor:price,title:null,problem,separate_minor:q*l.price_minor,profit_full_minor:null,was_price_minor:null,ends_at:null});
   const r=auditPrices(input({listings:[P,Q,L("DAY",19900,10000,13000,{price_since:"2026-12-03T10:00:00Z"})],evidence:[E("DEAL",19900),E("GOOD",19900),E("DAY",24900)],
    offers:[offer(P,2,28900),offer(P,3,44900),offer(Q,2,28900),offer(Q,3,40900)],
-   daily_offers:[{listing_id:"id-DAY",kind:"markdown",quantity:1,price_minor:16900,offer_day:"2026-12-04",regular_minor:19900,starts_at:"2026-12-03T21:00:00Z"}]}),sa,NOW);
+   daily_offers:[{listing_id:"id-DAY",kind:"markdown",quantity:1,price_minor:16900,offer_day:"2026-12-04",regular_minor:19900,starts_at:"2026-12-03T21:00:00Z",was_price_minor:19900}]}),sa,NOW);
   // 3 for 449 beside 2 for 289 and a single at 159 (= 448): not worth choosing. 3 for 409 is.
   expect(flagsOf(r,"DEAL")).toEqual(["deal_not_cheaper"]);expect(flagsOf(r,"GOOD")).toEqual([]);
   expect(r.rows.find(x=>x.sku==="GOOD")!.offers.map(o=>[o.kind,o.price_minor,o.profit_minor])).toEqual([["2 for",28900,8900-1335],["3 for",40900,10900-1635]]);
   // A daily offer's crossed-out price must have been the real price for a day before the offer starts.
   expect(flagsOf(r,"DAY")).toContain("was_price_not_real");
+  // No crossed-out price shown ("today's price"): nothing to judge, even on a product re-priced that morning (4 Dec).
+  const plain=auditPrices(input({listings:[L("DAY",19900,10000,13000,{price_since:"2026-12-03T10:00:00Z"})],evidence:[E("DAY",24900)],
+   daily_offers:[{listing_id:"id-DAY",kind:"markdown",quantity:1,price_minor:16900,offer_day:"2026-12-04",regular_minor:19900,starts_at:"2026-12-03T21:00:00Z",was_price_minor:null}]}),sa,NOW);
+  expect(flagsOf(plain,"DAY")).not.toContain("was_price_not_real");
   const bad=auditPrices(input({listings:[P],evidence:[E("DEAL",19900)],offers:[offer(P,2,22900),offer(P,3,29900,"earns_less_than_one_single")]}),sa,NOW);
   expect(flagsOf(bad,"DEAL")).toEqual(expect.arrayContaining(["deal_under_taager_price","deal_earns_less_than_single","offer_problem"]));
  });
