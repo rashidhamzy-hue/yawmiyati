@@ -54,7 +54,8 @@ describe("cart and order page while ordering is off",()=>{
   expect(container.querySelector("[data-continue]")).not.toBeNull();
   expect(container.querySelectorAll("[data-order-bar]")).toHaveLength(1);
   expect(container.querySelector("[data-ordering-soon]")).toBeNull();
-  expect(document.body.classList.contains("yawmiyati-order-bar")).toBe(true);
+  // The body class is set by an effect after the bar renders: wait for it (it raced on a slow CI runner, 4 Dec).
+  await waitFor(()=>expect(document.body.classList.contains("yawmiyati-order-bar")).toBe(true));
  });
  it("a signed-in owner gets the order form in test mode while ordering is off, and it says so",async()=>{
   state.owner=true;
