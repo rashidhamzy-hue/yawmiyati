@@ -1,7 +1,8 @@
 import {createFileRoute} from "@tanstack/react-router";
 import {StoreCommerceGuard} from "@/components/store/StoreCommerceGuard";
 import {metaCopy} from "@/lib/store/meta-copy";
+import {cartPhotoPrecheck} from "@/lib/store/cart-photo";
 export const Route=createFileRoute("/iq/cart")({
- head:()=>({meta:[{title:metaCopy("iq").cartTitle},{name:"robots",content:"noindex,nofollow"}]}),
+ head:()=>({meta:[{title:metaCopy("iq").cartTitle},{name:"robots",content:"noindex,nofollow"}],scripts:[{children:cartPhotoPrecheck("iq")}]}),
  component:()=> <StoreCommerceGuard market="iq" type="cart"/>
 });

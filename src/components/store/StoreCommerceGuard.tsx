@@ -2,6 +2,7 @@ import {pageCopy} from "@/lib/store/page-copy";
 import {ArrowLeft,ArrowRight,ShoppingBag,PackageSearch,ShieldCheck,Search} from "lucide-react";
 import {StoreFrame} from "./StoreChrome";
 import {img} from "@/lib/store/images";
+import {CART_PHOTO,CART_PHOTO_SIZES} from "@/lib/store/cart-photo";
 import {editorialSrcSet} from "@/lib/store/editorial-srcset";
 import type {MarketCode} from "@/lib/store/markets";
 import {marketExperience} from "@/lib/store/market-experience";
@@ -18,7 +19,7 @@ const ShopCartPage=lazy(()=>import("./ShopCartPage").then(m=>({default:m.ShopCar
 // layout shift 0.59-0.69 on every cart page). Now the footer starts below the fold and nothing visible moves.
 const cartFallback=<div className="mx-auto min-h-[calc(100svh-4rem)] max-w-3xl px-4 py-8" aria-busy="true" data-cart-skeleton=""><div className="ym-skeleton h-8 w-32"/><div className="ym-skeleton mt-6 h-64 sm:h-[480px]"/><div className="ym-skeleton mt-6 h-24"/></div>;
 import {readCart,useShopCart} from "@/lib/store/shop-cart";
-const content={cart:{image:img["cat-home"],icon:ShoppingBag},checkout:{image:img["cat-kitchen"],icon:ShieldCheck},order:{image:img["cat-organize"],icon:PackageSearch}} as const;
+const content={cart:{image:CART_PHOTO,icon:ShoppingBag},checkout:{image:img["cat-kitchen"],icon:ShieldCheck},order:{image:img["cat-organize"],icon:PackageSearch}} as const;
 export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof typeof content}){
  // Approved offer versions (isolated fixture mode only, for now) replace the empty
  // state when this market's cart holds selections. Orders are never submitted.
@@ -51,7 +52,7 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
   <section className="mx-auto max-w-6xl px-4 pb-20 pt-7 sm:px-6 sm:pt-12 lg:px-8">
    <nav aria-label={pc.crumbs} className="mb-6 text-sm text-muted-foreground"><a href={path} className="hover:text-primary">{pc.brand}</a> / {words.eyebrow}</nav>
    <div className="grid overflow-hidden rounded-[2rem] border bg-card shadow-soft md:grid-cols-2">
-    <img src={entry.image} srcSet={editorialSrcSet(entry.image)} sizes="(min-width: 1152px) 560px, (min-width: 768px) 50vw, calc(100vw - 2rem)" alt={words.alt} width={1200} height={800} fetchPriority="high" className="h-64 w-full object-cover md:h-full md:min-h-[480px]"/>
+    <img src={entry.image} srcSet={editorialSrcSet(entry.image)} sizes={CART_PHOTO_SIZES} alt={words.alt} width={1200} height={800} fetchPriority="high" className="h-64 w-full object-cover md:h-full md:min-h-[480px]"/>
     <div className="flex flex-col justify-center p-7 sm:p-12">
      <span className="mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-primary"><Icon className="h-7 w-7"/></span>
      <p className="text-sm font-extrabold text-primary">{words.eyebrow}</p>
