@@ -33,6 +33,8 @@ export type DailyProposal = {
 // of 99). A daily offer saves at least 15% (aims for about 20%) or it is not made; fewer offers, never filler. It may
 // earn less than the normal 15% band for one day, never less than the $2 floor and 8% of its price.
 export const DAILY_MIN_SAVING = 0.15, DAILY_MIN_MARGIN_BPS = 800;
+/** A free-delivery day saves her a fixed, visible fee: it counts from 10% of her usual door total (database: store_daily_offer_state). */
+export const DAILY_FREE_DELIVERY_MIN_SAVING = 0.1;
 const MAX = 12, PER_SECTION = 3, MIN_SAVING = DAILY_MIN_SAVING, REPEAT_DAYS = 7, DAY = 86_400_000;
 const supplierUtc = (t: string | null | undefined) => (t ? Date.parse(/(Z|[+-]\d{2}:?\d{2})$/.test(t) ? t : t + "Z") : NaN);
 
@@ -111,12 +113,12 @@ function candidateFor(l: DailyListing, i: DailyInputs, m: MarketFacts, dayStart:
   };
   // 4. Free delivery for the day (5 Dec 2026): her usual price, and we pay the delivery. Our prices sit close to Taager's
   //    minimum, so a 15% price cut rarely fits; the delivery fee is often 15% or more of what she pays at the door.
-  //    The same rules: at least 15% off her usual door total, and the profit after we pay delivery clears the floor and 8%.
+  //    At least 10% off her usual door total (price cuts need 15%), and the profit after we pay delivery clears the floor and 8%.
   const freeDelivery = (): Candidate | null => {
     const fee = Number(f.delivery_fee_minor ?? 0);
     if (!Number.isSafeInteger(fee) || fee <= 0 || l.standing_sale_minor) return null;
     const regular = unitNow + fee;
-    if (unitNow * 100 > regular * (100 - MIN_SAVING * 100)) return null;
+    if (unitNow * 100 > regular * (100 - DAILY_FREE_DELIVERY_MIN_SAVING * 100)) return null;
     const profit = dailyProfit(unitNow, l.cost_minor, l.floor_minor, f) - fee;
     if (profit < dailyRequired(unitNow, f)) return null;
     return out("free_delivery", 1, unitNow, regular, profit, "free delivery for the day at her usual price, the delivery paid from our margin");
