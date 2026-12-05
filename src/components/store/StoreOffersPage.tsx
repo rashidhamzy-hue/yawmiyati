@@ -69,7 +69,7 @@ export function StoreOffersPage({market}:{market:MarketCode}){
    <nav aria-label={copy.breadcrumb} className="mb-3 text-sm text-muted-foreground"><a href={"/"+market} className="hover:underline">{copy.breadcrumbHome}</a> / {copy.offersNav}</nav>
    <header className="max-w-2xl"><h1 className="ym-h1">{copy.offersTitle}</h1><p className="ym-body mt-2">{copy.offersIntro}</p></header>
    {offers.free_delivery&&rows.length>0&&<p className="mt-5 flex items-center gap-3 rounded-2xl bg-primary px-4 py-3.5 text-sm font-semibold text-primary-foreground" data-free-delivery-banner=""><Truck className="h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden="true"/>{copy.freeDeliveryFrom(formatPrice(offers.free_delivery.threshold_minor,market))}</p>}
-   <div className="-mx-4 sm:-mx-6 lg:-mx-8"><DailyOffersSection market={market}/></div>
+   <div className="-mx-4 sm:-mx-6 lg:-mx-8"><DailyOffersSection market={market} lead/></div>
    {catalog.state==="loading"&&<div className="mt-8"><GridSkeleton count={8}/></div>}
    {catalog.state==="error"&&<CatalogUnavailable market={market} onRetry={catalog.retry}/>}
    {nothing&&<div className="ym-card mt-8 px-5 py-12 text-center" role="status"><h2 className="ym-h3">{copy.offersEmptyTitle}</h2><p className="ym-body mt-2">{copy.offersEmptyBody}</p><a href={"/"+market+"/search"} className="btn-outline mt-5">{copy.allProducts}</a></div>}

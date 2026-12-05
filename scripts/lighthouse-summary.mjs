@@ -1,7 +1,7 @@
 // Prints a compact Lighthouse summary plus the top findings that drive performance.
 // Usage: node scripts/lighthouse-summary.mjs lh/*.report.json
 import {readFileSync} from "node:fs";
-const ids=["render-blocking-insight","render-blocking-resources","unused-javascript","uses-responsive-images","image-delivery-insight","largest-contentful-paint-element","lcp-discovery-insight","bootup-time","mainthread-work-breakdown","font-display-insight","label-content-name-mismatch","color-contrast","heading-order"];
+const ids=["layout-shifts","cls-culprits-insight","render-blocking-insight","render-blocking-resources","unused-javascript","uses-responsive-images","image-delivery-insight","largest-contentful-paint-element","lcp-discovery-insight","bootup-time","mainthread-work-breakdown","font-display-insight","label-content-name-mismatch","color-contrast","heading-order"];
 for(const file of process.argv.slice(2)){
   const r=JSON.parse(readFileSync(file,"utf8"));const c=r.categories;const a=r.audits;
   const s=k=>Math.round((c[k]?.score??0)*100);

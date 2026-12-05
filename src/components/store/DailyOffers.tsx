@@ -22,7 +22,7 @@ function Countdown({market,left}:{market:MarketCode;left:{hours:number;minutes:n
  return <p className="ym-chip ym-chip-gold min-h-8 px-3 text-xs sm:text-[13px]" data-daily-countdown="" aria-live="off" suppressHydrationWarning><Clock className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden="true"/>{shopCopy(market).dailyEndsIn(left.hours,left.minutes)}</p>;
 }
 /** One offer. It carries the same data attributes as a product tile, so list impressions and clicks are counted with the placement "daily_offers". */
-function OfferCard({market,offer,eager=false}:{market:MarketCode;offer:DailyOffer;eager?:boolean}){
+function OfferCard({market,offer,eager=false,lead=false}:{market:MarketCode;offer:DailyOffer;eager?:boolean;lead?:boolean}){
  const copy=shopCopy(market),price=formatPrice(offer.price_minor,market);
  // What she saves, stated plainly (owner, 5 Dec 2026: "it only gives the price"). A price cut shows its usual price
  // crossed out and the discount only when the database confirms it (was_price); a deal or a free-delivery day says how
@@ -34,7 +34,7 @@ function OfferCard({market,offer,eager=false}:{market:MarketCode;offer:DailyOffe
  return <article className="group relative min-w-0" data-product-tile="" data-slug={offer.slug} data-daily-offer={offer.kind}>
   <a href={productHref(market,offer.slug)} className="flex h-full flex-col rounded-2xl">
    <div className="relative aspect-square overflow-hidden rounded-2xl bg-card">
-    {offer.image?<img src={productMediaPath(offer.image,360)} srcSet={productMediaSrcSet(offer.image)} sizes={PRODUCT_TILE_SIZES} alt={offer.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding="async" className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"/>
+    {offer.image?<img src={productMediaPath(offer.image,360)} srcSet={productMediaSrcSet(offer.image)} sizes={PRODUCT_TILE_SIZES} alt={offer.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding={lead?undefined:"async"} fetchPriority={lead?"high":undefined} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
     {offer.kind==="quantity"&&<span className="pointer-events-none absolute start-2 top-2"><span className="ym-chip ym-chip-gold"><Layers className="h-3 w-3" aria-hidden="true"/>{copy.pieces(offer.quantity)}</span></span>}
     {offer.kind==="delivery"&&<span className="pointer-events-none absolute start-2 top-2"><span className="ym-chip ym-chip-gold"><Truck className="h-3 w-3" aria-hidden="true"/>{copy.deliveryIncludedChip}</span></span>}
@@ -59,7 +59,8 @@ function OfferCard({market,offer,eager=false}:{market:MarketCode;offer:DailyOffe
 const titleOf=(market:MarketCode,data:DailyOffers)=>shopCopy(market).dailyTitle(DAY_NAMES[data.weekday]!);
 
 /** Home page (and offers page) section. Renders nothing on a day with fewer than DAILY_HOME_MIN real offers. */
-export function DailyOffersSection({market}:{market:MarketCode}){
+/** lead: the section opens the page (the offers page), so its first pictures are the page's largest and come first. */
+export function DailyOffersSection({market,lead=false}:{market:MarketCode;lead?:boolean}){
  const copy=shopCopy(market),{data,left}=useDailyOffers(market);
  if(!data||!left||data.offers.length<DAILY_HOME_MIN)return null;
  const title=titleOf(market,data);
@@ -70,7 +71,7 @@ export function DailyOffersSection({market}:{market:MarketCode}){
    <a href={"/"+market+"/offers/today"} className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold underline underline-offset-4">{copy.dailySeeAll}</a>
   </div>
   <div className="ym-scroller -mx-4 px-4 sm:mx-0 sm:px-0 [&>*]:w-[42%] [&>*]:shrink-0 sm:[&>*]:w-[30%] md:[&>*]:w-[23%] lg:[&>*]:w-[calc((100%-3.75rem)/6)]">
-   {data.offers.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<2}/>)}
+   {data.offers.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<2} lead={lead&&i<2}/>)}
   </div>
  </div></section>;
 }
@@ -83,7 +84,7 @@ export function DailyOffersPage({market}:{market:MarketCode}){
    <header className="max-w-2xl space-y-2"><h1 className="ym-h1">{data?titleOf(market,data):copy.dailyNav}</h1><p className="ym-body">{copy.dailyIntro}</p>{data&&left&&<Countdown market={market} left={left}/>}</header>
    {state==="loading"?<div className="mt-8"><GridSkeleton count={8} market={market}/></div>
    :!data?<div className="ym-card mt-8 px-5 py-12 text-center" role="status"><h2 className="ym-h3">{copy.dailyEmptyTitle}</h2><p className="ym-body mt-2">{copy.dailyEmptyBody}</p><a href={"/"+market+"/offers"} className="btn-outline mt-5">{copy.offersTitle}</a></div>
-   :<div className={"mt-8 "+gridClass} data-placement="daily_offers">{data.offers.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<4}/>)}</div>}
+   :<div className={"mt-8 "+gridClass} data-placement="daily_offers">{data.offers.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<4} lead={i<2}/>)}</div>}
   </div>
  </StoreFrame>;
 }
