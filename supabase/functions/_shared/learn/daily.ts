@@ -183,7 +183,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     if (top && top.saved) notes.push(`Daily offers: today had ${top.had}; ${top.saved} added, ${top.approved ?? 0} live for the day by the rules.`);
     const b = (await d.db.rpc<{ stats?: DailyOffersBrief["stats"]; waiting?: number; approved_tomorrow?: number; live_today?: number }>("brain_daily_offers_brief", { p_store: d.market })) ?? {};
     const kind = (k: string) => proposals.filter((p) => p.kind === k).length;
-    dailyOffers = { for_day: inp.target.day, proposed: proposals.length, by_kind: { taager_sale: kind("taager_sale"), quantity: kind("quantity"), markdown: kind("markdown") },
+    dailyOffers = { for_day: inp.target.day, proposed: proposals.length, by_kind: { taager_sale: kind("taager_sale"), quantity: kind("quantity"), markdown: kind("markdown"), free_delivery: kind("free_delivery") },
       waiting: Number(b.waiting) || 0, approved_tomorrow: Number(b.approved_tomorrow) || 0, live_today: Number(b.live_today) || 0,
       autopilot_approved: auto?.enabled === true ? Number(auto.approved) || 0 : null,
       note: proposals.length === 0 ? "No product can carry a real daily offer tomorrow at today's costs: the section stays hidden rather than padded." : proposals.length < 4 ? `Only ${proposals.length} real offers for tomorrow: the section shows just those.` : null,

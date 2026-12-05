@@ -75,6 +75,7 @@ describe("the brain's daily loop",()=>{
   // The database decides what goes live by the rules (brain_settings.daily_offers_by_rules); the loop always asks it.
   expect(calls.find(c=>c.fn==="brain_daily_offers_autopilot")!.args).toEqual({p_store:"sa",p_day:"2026-11-29"});
   expect(saved.brief.daily_offers).toMatchObject({for_day:"2026-11-29",proposed:1,waiting:1,autopilot_approved:1});
+  expect(saved.brief.daily_offers.by_kind).toHaveProperty("free_delivery");
   expect(saved.brief.daily_offers.note).toMatch(/Only 1 real offers/);
   expect(saved.brief.daily_offers.stats[0]).toMatchObject({views:40,orders:1});
  });
