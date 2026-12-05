@@ -177,7 +177,11 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
       // products re-priced that morning showed none, and were all flagged).
       const dayStart = d.starts_at ? Date.parse(d.starts_at) : Date.parse(d.offer_day + "T00:00:00Z");
       const shownWas = d.was_price_minor ?? null;
-      if (d.regular_minor !== null && d.regular_minor !== q * l.price_minor) flags.add("was_price_not_real");
+      // The usual price of q pieces is the cheaper of q singles and the product's own everyday deal for q (the database's
+      // rule, store_daily_offer_state). 5 Dec: "3 for 269" against an everyday "3 for 319" was flagged for not being 3 x 129.
+      const everyday = offerRows.find((o) => o.quantity === q && /^\d+ for$/.test(o.kind))?.price_minor;
+      const usual = Math.min(q * l.price_minor, everyday ?? q * l.price_minor);
+      if (d.regular_minor !== null && d.regular_minor !== usual && d.regular_minor !== q * l.price_minor) flags.add("was_price_not_real");
       else if (shownWas !== null && (shownWas !== q * l.price_minor || (l.price_since && Number.isFinite(dayStart) && Date.parse(l.price_since) > dayStart - 86_400_000))) flags.add("was_price_not_real");
       if (p !== null && p <= 0) flags.add("deal_earns_less_than_single");
     }
