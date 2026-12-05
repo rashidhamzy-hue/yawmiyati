@@ -7,9 +7,11 @@
  * code made the picture and the text wait: about 300 ms on a real visit, 2.9-4.6 s in Lighthouse (5 Dec 2026).
  *
  * This removes the code's <link rel="modulepreload"> tags from the head and replaces the code's <script> at the end of
- * the page with a tiny script that adds the same links and script once the first frame is on screen (and after at most
- * 1.5 s, for a page opened in a background tab, where frames do not run). The code itself is unchanged and still
- * fetched in parallel. On a real phone the page becomes interactive about one frame later.
+ * the page with a tiny script that adds the same links and script once the page's pictures are in and drawn (its load
+ * event, then two frames), at once if she touches or types first, and in any case after 1.5 s (a background tab runs no
+ * frames). The first version waited for one frame only: the product page's main picture is drawn a frame after the
+ * first text, so the code still raced it (product page 87 on 5 Dec, others 97-98). The code itself is unchanged and
+ * still fetched in parallel; on a real phone the page becomes interactive a little later, never more than 1.5 s.
  *
  * Streaming: the head is held until "</head>" (it is small: the stylesheet is added after this step), then the body
  * passes through with only a short tail held back to find the closing script tag across chunk boundaries. Text is
@@ -24,7 +26,10 @@ export function loaderScript(preloads: readonly string[], entry: string): string
   return `<script data-ym-defer="">(function(d){var o=${data},n=0;function g(){if(n)return;n=1;`
     + `for(var i=0;i<o.p.length;i++){var l=d.createElement("link");l.rel="modulepreload";l.href=o.p[i];d.head.appendChild(l);}`
     + `var s=d.createElement("script");s.type="module";s.src=o.e;d.body.appendChild(s);}`
-    + `requestAnimationFrame(function(){setTimeout(g,0);});setTimeout(g,1500);})(document)</script>`;
+    + `function a(){requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(g,0);});});}`
+    + `if(d.readyState==="complete")a();else addEventListener("load",a,{once:true});`
+    + `["pointerdown","keydown","touchstart"].forEach(function(t){addEventListener(t,g,{once:true,passive:true,capture:true});});`
+    + `setTimeout(g,1500);})(document)</script>`;
 }
 
 /** The same change on a whole page as text (used by the stream below, and by tests). */

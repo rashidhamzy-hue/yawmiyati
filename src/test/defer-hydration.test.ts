@@ -19,7 +19,8 @@ describe("page code starts after the first paint (5 Dec: Lighthouse LCP 2.9-4.6 
   expect(out).toContain('<link rel="preload" as="image" href="/media/x?w=768"/>');
   expect(out).toContain('as="font"');expect(out).toContain("يومياتي — منتجات");
   expect(loaderScript(["/a.js"],"/e.js")).toContain('s.type="module"');
-  expect(loaderScript(["/a.js"],"/e.js")).toContain("setTimeout(g,1500)");
+  const l=loaderScript(["/a.js"],"/e.js");
+  expect(l).toContain("setTimeout(g,1500)");expect(l).toContain('addEventListener("load",a');expect(l).toContain('"pointerdown"');
  });
  it("streams the same result whatever the chunk size, Arabic letters split across chunks included",async()=>{
   const want=deferHydrationText(page);

@@ -84,7 +84,7 @@ export function DailyOffersPage({market}:{market:MarketCode}){
    <header className="max-w-2xl space-y-2"><h1 className="ym-h1">{data?titleOf(market,data):copy.dailyNav}</h1><p className="ym-body">{copy.dailyIntro}</p>{data&&left&&<Countdown market={market} left={left}/>}</header>
    {state==="loading"?<div className="mt-8"><GridSkeleton count={8} market={market}/></div>
    :!data?<div className="ym-card mt-8 px-5 py-12 text-center" role="status"><h2 className="ym-h3">{copy.dailyEmptyTitle}</h2><p className="ym-body mt-2">{copy.dailyEmptyBody}</p><a href={"/"+market+"/offers"} className="btn-outline mt-5">{copy.offersTitle}</a></div>
-   :<div className={"mt-8 "+gridClass} data-placement="daily_offers">{data.offers.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<4} lead={i<2}/>)}</div>}
+   :<section aria-labelledby="daily-all"><h2 id="daily-all" className="sr-only">{copy.dailySeeAll}</h2><div className={"mt-8 "+gridClass} data-placement="daily_offers">{data.offers.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<4} lead={i<2}/>)}</div></section>}
   </div>
  </StoreFrame>;
 }
