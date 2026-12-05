@@ -235,9 +235,54 @@ async function assistantChecks(page,width,out,label){
  }
  return problems;
 }
+// QA_ALL_PRODUCTS=true (with QA_LIVE): every product the store shows, at 390 px and 1280 px (5 Dec 2026: "is Saudi 10/10?").
+// Each page must open with its buy box, its title as the heading, a main picture that has loaded, no broken picture,
+// the «طقم» chip only on a set the catalogue calls a set, and pass the same page checks as every other page.
+async function allProducts(browser,m,report){
+ const rows=[];
+ for(let offset=0;offset<2000;offset+=100){
+  const r=await fetch(base+"/api/public/catalog?store="+m+(offset?"&offset="+offset:""));if(!r.ok)throw new Error("catalogue answered "+r.status);
+  const j=await r.json(),list=Array.isArray(j)?j:(j.rows||j.items||j.products||[]);rows.push(...list);if(list.length<100)break;}
+ console.log(m+": "+rows.length+" products");
+ if(!rows.length){report.push({label:m+"-every-product",problems:["the catalogue lists no product"]});return;}
+ for(const width of [390,1280]){
+  const context=await browser.newContext({viewport:{width,height:width===390?844:900},deviceScaleFactor:1,locale:"ar"});
+  await context.addInitScript(()=>{try{localStorage.setItem("yawmiyati.consent","denied");}catch{}});
+  await context.route(/^https:\/\/([a-z.]*posthog\.com|[a-z0-9.]*sentry\.io)\//,r=>r.abort());
+  const page=await context.newPage();
+  for(const row of rows){
+   const label=m+"-product-"+row.slug+"-"+width;
+   try{
+    await page.goto(base+"/"+m+"/p/"+row.slug,{waitUntil:"domcontentloaded",timeout:40000});
+    await page.locator("[data-buy-box]").waitFor({timeout:20000});
+    await page.waitForLoadState("networkidle",{timeout:10000}).catch(()=>{});
+    const extra=await page.evaluate(({title,isSet})=>{const p=[];
+     const h1=document.querySelector("h1")?.textContent?.trim();if(h1!==title)p.push("the heading is «"+h1+"», the catalogue says «"+title+"»");
+     const main=document.querySelector("[data-product-gallery] img, [aria-roledescription] img, main article img");
+     if(!main)p.push("no main picture");else if(!(main.complete&&main.naturalWidth>0))p.push("the main picture did not load");
+     for(const img of document.querySelectorAll("main img"))if(img.complete&&img.getAttribute("src")&&img.naturalWidth===0&&img.loading!=="lazy")p.push("a broken picture: "+img.getAttribute("src").slice(-60));
+     const chip=[...document.querySelectorAll("main .ym-chip")].some(c=>/طقم/.test(c.textContent||""));
+     if(chip&&!isSet)p.push("shows «طقم» but the catalogue does not call it a set");
+     if(!chip&&isSet)p.push("a set without its «طقم» chip");
+     return p;},{title:row.title,isSet:row.kind==="bundle"});
+    const problems=[...new Set([...await page.evaluate(inspect),...extra])];
+    if(width===390||problems.length)await page.screenshot({path:path.join(out,label+".png"),animations:"disabled"});
+    report.push({label,problems});if(problems.length)console.log("PROBLEMS "+label+"\n  - "+problems.join("\n  - "));
+   }catch(e){report.push({label,problems:["could not open: "+String(e).slice(0,160)]});console.log("FAILED "+label+": "+String(e).slice(0,160));}
+  }
+  await context.close();
+  const done=report.filter(r=>r.label.endsWith("-"+width)&&r.label.startsWith(m+"-product-"));
+  console.log(m+" at "+width+" px: "+done.length+" product pages, "+done.filter(r=>r.problems.length).length+" with problems");
+ }
+}
 (async()=>{
  const browser=await chromium.launch({headless:true,...(fs.existsSync("/usr/bin/google-chrome")&&!process.env.PLAYWRIGHT_BROWSERS_PATH?{executablePath:"/usr/bin/google-chrome"}:{})});
  const report=[];
+ if(LIVE&&process.env.QA_ALL_PRODUCTS==="true"){
+  for(const m of markets)await allProducts(browser,m,report);
+  await browser.close();fs.writeFileSync(path.join(out,"report.json"),JSON.stringify(report,null,1));
+  const bad=report.filter(r=>r.problems.length);console.log(`\n${report.length} product pages checked, ${bad.length} with problems.`);return;
+ }
  // Colour: every text/background pair of the palette must pass WCAG AA (scripts/contrast.cjs reads src/styles.css).
  const contrast=require("./contrast.cjs").check();
  if(contrast.problems.length){console.log("PROBLEMS palette contrast\n  - "+contrast.problems.join("\n  - "));report.push({label:"palette-contrast",problems:contrast.problems});}
