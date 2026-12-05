@@ -10,6 +10,7 @@ import { handleMetaEvents, type CapiEnv } from "./lib/analytics/meta-capi.server
 import { handleEditorialMedia } from "./lib/store/editorial-media";
 import { handleProductMedia } from "./lib/store/product-media";
 import { countrySlotCss, handleVisitorCountry, rootRedirect } from "./lib/store/visitor-country";
+import { deferHydration } from "./lib/defer-hydration";
 import { mediaBucket, type MediaContext } from "./lib/store/media-store";
 import { inlineStylesheet } from "./lib/inline-css";
 import { edgePublicRequest, handlePublicRead } from "./lib/store/public-edge.server";
@@ -140,7 +141,9 @@ const handler = {
       setSsrSeedRequest(edgePublicRequest(env, { ctx, quickMs: 200 }));
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
-      return withRobotsHeader(inlineStylesheet(await normalizeCatastrophicSsrResponse(response), import.meta.env.DEV ? "" : storefrontCss + countrySlotCss(request)), robotsHeader);
+      // Page code starts after the first paint (defer-hydration.ts); the stylesheet is written in after that step.
+      const page = await normalizeCatastrophicSsrResponse(response);
+      return withRobotsHeader(inlineStylesheet(import.meta.env.DEV ? page : deferHydration(page), import.meta.env.DEV ? "" : storefrontCss + countrySlotCss(request)), robotsHeader);
     } catch (error) {
       console.error(error);
       Sentry.captureException(error, { tags: { boundary: "worker_fetch" } });
