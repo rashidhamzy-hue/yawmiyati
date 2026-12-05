@@ -78,7 +78,8 @@ export function ApprovedCatalogBrowser({market,products,onOpen,images={},initial
         <input inputMode="decimal" aria-label={pc.lowestPrice} placeholder={shopCopy(market).priceFrom} value={min} onChange={e=>{setMin(e.target.value);setPage(1);}} className="field min-w-0 text-sm"/>
         <input inputMode="decimal" aria-label={pc.highestPrice} placeholder={shopCopy(market).priceTo} value={max} onChange={e=>{setMax(e.target.value);setPage(1);}} className="field min-w-0 text-sm"/>
       </div>
-      <p role="status" className="text-xs text-muted-foreground">{invalidRange?pc.priceRangeCheck:pc.resultCount(result!.total)}</p>
+      {/* The results' heading (the product cards below are h3): headings go h1 → h2 → h3 for screen readers. */}
+      <h2 role="status" className="text-xs font-normal text-muted-foreground">{invalidRange?pc.priceRangeCheck:pc.resultCount(result!.total)}</h2>
     </div>
     {invalidRange?<p role="alert" className="rounded-xl border border-destructive/30 p-4 text-sm">{pc.priceRangeError}</p>:result!.total===0?
       <div className="rounded-2xl border bg-card px-5 py-12 text-center"><PackageSearchFallback/><h2 className="mt-3 text-base font-bold">{pc.noMatchTitle}</h2><p className="mt-2 text-sm text-muted-foreground">{pc.tryOtherWord}</p><button type="button" onClick={reset} className="btn-outline mt-4 min-h-11">{pc.showAll}</button></div>:
