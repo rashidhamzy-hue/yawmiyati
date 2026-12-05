@@ -1,5 +1,5 @@
 import {useRef,useState} from "react";
-import {Play} from "lucide-react";
+import {Play,Layers} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {productMediaPath,productMediaSrcSet,productVideoPath} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
@@ -10,7 +10,9 @@ type Slide={type:"image";id:string;alt:string}|{type:"video";id:string};
  * full picture), so the browser takes the right size from the first HTML. Videos load
  * only when the shopper presses play.
  */
-export function ProductGallery({market,images,videos}:{market:MarketCode;images:{id:string;alt:string}[];videos:string[]}){
+/** `count`: the pieces she has chosen. Above one, the photos show a gold «3 قطع» badge, so a photo of one jar never
+ * stands alone beside an order for three (owner, 5 Dec 2026: the Afghan cream's 3-jar pack). */
+export function ProductGallery({market,images,videos,count=1}:{market:MarketCode;images:{id:string;alt:string}[];videos:string[];count?:number}){
  const copy=shopCopy(market);
  // The first video sits right after the first picture, where shoppers look for it.
  const slides:Slide[]=[...images.slice(0,1).map(i=>({type:"image" as const,...i})),...videos.slice(0,1).map(id=>({type:"video" as const,id})),...images.slice(1).map(i=>({type:"image" as const,...i})),...videos.slice(1,2).map(id=>({type:"video" as const,id}))];
@@ -35,6 +37,7 @@ export function ProductGallery({market,images,videos}:{market:MarketCode;images:
         </button>}
     </div>)}
    </div>
+   {count>1&&<span className="pointer-events-none absolute start-3 top-3 z-10" data-gallery-count={count} aria-live="polite"><span className="ym-chip ym-chip-gold min-h-8 px-3 text-xs sm:text-[13px]"><Layers className="h-4 w-4" aria-hidden="true"/>{copy.pieces(count)}</span></span>}
    {slides.length>1&&<span className="pointer-events-none absolute bottom-3 start-3 rounded-full bg-foreground/75 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-background" dir="ltr" aria-hidden="true">{index+1} / {slides.length}</span>}
   </div>
   {slides.length>1&&<div className="ym-scroller mt-3">
