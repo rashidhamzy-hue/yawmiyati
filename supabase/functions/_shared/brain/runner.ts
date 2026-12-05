@@ -639,7 +639,7 @@ async function screenPhotos(d: Deps, run: Run, settings: Settings, rows: Analysi
         const pics = pictureIds(offers.get(key(a))!);
         try {
           const res = await callClaude({ apiKey: d.anthropicKey!, model: settings.research_model, maxTokens: 2000, fetchImpl: d.fetchImpl, timeoutMs: 60_000,
-            images: pics.map((id) => `https://media.taager.com/${id}`), ...picturePrompt(pics) });
+            images: pics.map((id) => `https://media.taager.com/${id}`), ...picturePrompt(pics, a.title) });
           await recordCost(d.db, run, "pictures", key(a), res.metered);
           seen.cost_microusd += res.metered.cost_microusd;
           const verdicts = parsePictureVerdicts(extractJson(res.text), pics);
@@ -775,7 +775,7 @@ async function stageContentBatch(d: Deps, run: Run, m: MarketFacts, settings: Se
         // Picture rule (M11): clean pictures first, promo artwork never the face of the product. One small vision call,
         // unless the photos were already judged before research (screenPhotos).
         if (pics.length >= 1 && !looked) requests.push({ custom_id: batchId("x", a.product_id, a.variation_id),
-          params: messageParams({ model: settings.research_model, maxTokens: 2000, images: pics.map((id) => `https://media.taager.com/${id}`), ...picturePrompt(pics) }) });
+          params: messageParams({ model: settings.research_model, maxTokens: 2000, images: pics.map((id) => `https://media.taager.com/${id}`), ...picturePrompt(pics, a.title) }) });
         todo.push({ a, requests, est: pageEach + (pics.length >= 1 && !looked ? picEach : 0) });
       } else {
         const draft = (a.content ?? {}) as { issues?: string[]; language_notes?: string[]; removed_claims?: string[] };
@@ -904,7 +904,7 @@ async function stageContent(d: Deps, run: Run, m: MarketFacts, settings: Setting
         if (pics.length >= 1 && !content.pictures) {
           try {
             const seen = await callClaude({ apiKey: d.anthropicKey!, model: settings.research_model, maxTokens: 2000, fetchImpl: d.fetchImpl,
-              images: pics.map((id) => `https://media.taager.com/${id}`), ...picturePrompt(pics) });
+              images: pics.map((id) => `https://media.taager.com/${id}`), ...picturePrompt(pics, a.title) });
             await recordCost(d.db, run, "pictures", key(a), seen.metered);
             cost += seen.metered.cost_microusd;
             const verdicts = parsePictureVerdicts(extractJson(seen.text), pics);

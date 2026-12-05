@@ -38,7 +38,7 @@ export function ProductTile({item,market,image,eager=false,showOffer=false,class
     <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className={"ym-price text-[15px] sm:text-base "+(item.sale?"text-sale":"")}>{formatPrice(item.price_minor,market)}</span>
      {item.sale?.was_price_minor&&<s className="text-xs text-muted-foreground">{formatPrice(item.sale.was_price_minor,market)}</s>}</p>
     {item.sale&&(endsToday(item.sale.ends_at)?<p className="mt-0.5 text-[11px] font-medium text-sale" data-price-today="">{copy.priceToday}</p>
-     :<p className="mt-0.5 text-[11px] font-medium text-sale" data-offer-until="">{copy.offerUntil(shortDate(item.sale.ends_at,market))}</p>)}
+     :<p className="mt-0.5 text-[11px] font-medium text-sale" data-offer-until="">{item.sale.was_price_minor?copy.offerUntil(shortDate(item.sale.ends_at,market)):copy.priceUntil(shortDate(item.sale.ends_at,market))}</p>)}
    </div>
   </a>
   {/* Outside the link: a 44 px button on the picture's lower corner (session 8 decision: cards can add to the cart). */}

@@ -1,4 +1,5 @@
 import {lazy,Suspense,useEffect,useState,type ReactNode} from "react";
+import {bundlePieces} from "@/lib/store/bundle-pieces";
 import {Check,ChevronDown,HandCoins,MessageCircle,Package,RotateCcw,Truck} from "lucide-react";
 import {assistantCopy} from "@/lib/store/assistant-copy";
 import {openAssistant} from "@/lib/store/assistant-open";
@@ -29,7 +30,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
  const service=customerServiceCopy[market],copy=shopCopy(market);
  const [more,setMore]=useState(false),[quantity,setQuantity]=useState(1);
  const long=page.description.length>420;
- const pieces=page.bundle.reduce((n,b)=>n+b.quantity,0);
+ const pieces=bundlePieces(page.bundle);
  // An approved time-limited price that is still running replaces the normal price everywhere on the page.
  const sale=page.sale&&BigInt(page.sale.price_minor)<BigInt(detail.price_minor)?page.sale:null;
  const price=sale?String(sale.price_minor):detail.price_minor;
@@ -41,8 +42,8 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
    <div className="min-w-0 lg:sticky lg:top-28 lg:self-start"><ProductGallery market={market} images={galleryImages(page,detail.title)} videos={page.videos} count={quantity}/></div>
    <div className="min-w-0 space-y-5">
     <div className="space-y-2">
-     {(page.bundle.length>0||page.stock_signal==="low")&&<p className="flex flex-wrap gap-2">
-      {page.bundle.length>0&&<span className="ym-chip ym-chip-ink"><Package className="h-3 w-3" aria-hidden="true"/>{copy.inThisSet(pieces)}</span>}
+     {(pieces>=2||page.stock_signal==="low")&&<p className="flex flex-wrap gap-2">
+      {pieces>=2&&<span className="ym-chip ym-chip-ink"><Package className="h-3 w-3" aria-hidden="true"/>{copy.inThisSet(pieces)}</span>}
       {page.stock_signal==="low"&&<span className="ym-chip ym-chip-sand" data-stock-signal="">{copy.lowStock}</span>}
      </p>}
      <h1 className="ym-h2 break-words">{page.title}</h1>

@@ -1,0 +1,8 @@
+/**
+ * Packaging (a gift box, case or bag) is not a piece of a set. The same rule as the catalogue's card kind
+ * (public.bundle_pieces): a product is a «طقم» only with 2+ real pieces (5 Dec 2026: a curling brush with its gift box).
+ */
+const PACKAGING = /^\s*(صندوق|علبة|كيس|حقيبة|غلاف|تغليف)\s*(ال)?هد(ية|ايا)/;
+export function bundlePieces(items: { name?: string | null; quantity: number }[]): number {
+  return items.reduce((n, b) => n + (PACKAGING.test(b.name ?? "") ? 0 : b.quantity), 0);
+}
