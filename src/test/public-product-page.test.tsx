@@ -86,6 +86,29 @@ describe("released listings with pictures",()=>{
   expect(container.querySelector("[data-delivery-included]")).not.toBeNull();
   expect(container.textContent).not.toMatch(/رسوم التوصيل/);
  });
+ it("one product in several colours: the page lists every colour, marks this one and links the others (5 Dec 2026)",async()=>{
+  const colours=[{slug:"abaya-white-2",colour:"white",current:false},{slug:"abaya-black-1",colour:"black",current:true}];
+  const page=parsePublicProductPage({...payload,colours},"sa","l1")!;
+  expect(page.colours).toEqual(colours);
+  // Anything not a clean group shows no choice: one colour, two current, an unknown colour, a repeated colour, a path in a slug.
+  for(const bad of [[colours[1]],[colours[0],{...colours[1],current:false}],[colours[0],{...colours[1],colour:"teal"}],
+                    [colours[1],{...colours[0],colour:"black"}],[{...colours[0],slug:"a/b"},colours[1]],null,"x"]){
+   expect(parsePublicProductPage({...payload,colours:bad},"sa","l1")!.colours).toEqual([]);
+  }
+  vi.stubGlobal("fetch",vi.fn(async()=>Response.json({...payload,colours})));
+  const {container}=render(<ReleasedProductPage origin="https://x.supabase.co" apiKey="pk" market="sa" detail={detail} fallback={<p>plain</p>}/>);
+  await screen.findByRole("heading",{level:1,name:"خفاقة حليب كهربائية"});
+  const nav=container.querySelector("[data-colour-choice]")!;
+  expect(nav.textContent).toContain("اللون: أسود");
+  expect(nav.querySelector("[aria-current]")!.textContent).toBe("أسود");
+  expect(screen.getByRole("link",{name:"أبيض"})).toHaveAttribute("href","/sa/p/abaya-white-2");
+ });
+ it("shows no colour choice for a product in one colour",async()=>{
+  vi.stubGlobal("fetch",vi.fn(async()=>Response.json(payload)));
+  const {container}=render(<ReleasedProductPage origin="https://x.supabase.co" apiKey="pk" market="sa" detail={detail} fallback={<p>plain</p>}/>);
+  await screen.findByRole("heading",{level:1,name:"خفاقة حليب كهربائية"});
+  expect(container.querySelector("[data-colour-choice]")).toBeNull();
+ });
 });
 
 describe("owner store publication panel",()=>{
