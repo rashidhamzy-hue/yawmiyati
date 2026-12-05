@@ -60,11 +60,18 @@ begin
  if st.problem is distinct from 'price_changed' then raise exception 'changed price: problem %', st.problem; end if;
  if (select k.delivery_included from public.store_listing_perks('ae') k where k.listing_id = single) then raise exception 'still free delivery after the price changed'; end if;
 
- -- Too dear for the fee to be 15% of the door total: refused.
+ -- Too dear for the fee to be 10% of the door total (9.1%): refused.
  update public.brain_listings set price_minor = fee * 10 where store_code = 'ae' and listing_id = single;
  update public.listing_variants v set price_minor = fee * 10 from public.brain_listings b where b.store_code = 'ae' and b.listing_id = single and (v.store_code, v.id) = (b.store_code, b.variant_id);
  update public.store_daily_offers set price_minor = fee * 10 where id = d;
  select * into st from public.store_daily_offer_state('ae', public.store_day('ae'), public.store_day('ae')) s where s.id = d;
  if st.problem is distinct from 'saving_too_small' then raise exception 'dear: problem %', st.problem; end if;
+
+ -- The fee at 12.5% of the door total is enough for a free-delivery day (price cuts need 15%).
+ update public.brain_listings set price_minor = fee * 7 where store_code = 'ae' and listing_id = single;
+ update public.listing_variants v set price_minor = fee * 7 from public.brain_listings b where b.store_code = 'ae' and b.listing_id = single and (v.store_code, v.id) = (b.store_code, b.variant_id);
+ update public.store_daily_offers set price_minor = fee * 7 where id = d;
+ select * into st from public.store_daily_offer_state('ae', public.store_day('ae'), public.store_day('ae')) s where s.id = d;
+ if st.problem = 'saving_too_small' then raise exception '12.5%% free delivery refused as too small'; end if;
 end $$;
 rollback;
