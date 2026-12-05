@@ -42,6 +42,11 @@ describe("daily offers: the brain's proposals",()=>{
   const ok=proposeDailyOffers(inputs([L("lamp","home",19900,9000,12000)]),sa);
   expect(ok).toHaveLength(1);expect(ok[0]!.meta.saving_pct).toBeGreaterThanOrEqual(15);
  });
+ it("cuts only a usual price that held a full day before the offer's day, so the card can show it crossed out (5 Dec)",()=>{
+  // The offer's day starts 30 Nov 21:00 UTC: a price set on 29 Nov at 20:00 or earlier held a full day; one set later did not.
+  expect(proposeDailyOffers(inputs([L("lamp","kitchen",19900,9000,12000,{price_since:"2026-11-29T20:00:00Z"})]),sa)[0]).toMatchObject({kind:"markdown"});
+  expect(proposeDailyOffers(inputs([L("lamp","kitchen",19900,9000,12000,{price_since:"2026-11-30T05:13:00Z"})]),sa).filter(o=>o.kind==="markdown")).toEqual([]);
+ });
  it("free delivery for the day when a price cut cannot fit: her usual price, at least 10% off her door total, the profit after we pay delivery (5 Dec)",()=>{
   const withFee={...facts,delivery_fee_minor:2800};
   // The camping chair: no 15% cut above its 90 minimum, but 28 of 127 at the door is 22%.
@@ -166,7 +171,7 @@ describe("daily offers: wording",()=>{
    expect(c.dailyEndsIn(0,0)).toBe("تنتهي العروض بعد أقل من دقيقة");
    expect(c.dailyQuantity(2,"249 ر.س")).toBe("قطعتان بسعر 249 ر.س");
    expect(c.dailyQuantity(3,"249 ر.س")).toBe("3 قطع بسعر 249 ر.س");
-   for(const t of [c.dailyTitle(DAY_NAMES[5]),c.dailyIntro,c.dailySeeAll,c.priceToday,c.dailyFreeDelivery,c.dailyEmptyTitle,c.dailyEmptyBody,c.dailyNav,c.dailyEndsIn(3,4)])expect(languageFindings(t,m)).toEqual([]);
+   for(const t of [c.dailyTitle(DAY_NAMES[5]),c.dailyIntro,c.dailySeeAll,c.priceToday,c.dailyFreeDelivery,c.dailyOff(17),c.save("20 ر.س"),c.dailyEmptyTitle,c.dailyEmptyBody,c.dailyNav,c.dailyEndsIn(3,4)])expect(languageFindings(t,m)).toEqual([]);
   }
  });
 });
@@ -189,14 +194,18 @@ describe("daily offers: the section",()=>{
   expect(html).toContain("عروض الثلاثاء");expect(html).toContain("تنتهي العروض بعد 5 ساعات و12 دقيقة");
   expect(html).toContain('data-placement="daily_offers"');expect(html).toContain('href="/sa/offers/today"');
   expect(html.match(/<s /g)).toHaveLength(1);
-  expect(html.match(/data-price-today/g)).toHaveLength(3);
-  expect(html).toContain("قطعتان بسعر");expect(html).toContain("بدلًا من");
+  // What she saves, stated plainly (5 Dec 2026): a confirmed price cut shows its discount and the amount; a cut with no
+  // confirmed earlier price still says only «سعر اليوم».
+  expect(html.match(/data-price-today/g)).toHaveLength(2);
+  expect(html).toContain('data-daily-percent="13"');expect(html).toContain("-13%");expect(html).toContain('data-daily-saving="2000"');
+  expect(html.match(/data-daily-percent/g)).toHaveLength(1);
+  expect(html).toContain("قطعتان بسعر");expect(html).toContain("بدلًا من");expect(html).toContain('data-daily-saving="900"');
   expect(html.match(/data-product-tile/g)).toHaveLength(4);
   // A free-delivery day: the usual price, «توصيل مجاني اليوم», and what it costs with delivery; no crossed-out price.
   state.data={...d,offers:[...d.offers,{id:"5",kind:"delivery",listing_id:"e",slug:"mug",title:"كوب",image:null,category:null,quantity:1,price_minor:12900,regular_minor:15700,was_price_minor:null}]};
   const fd=renderToStaticMarkup(<DailyOffersSection market="sa"/>);
   expect(fd).toContain("توصيل مجاني اليوم");expect(fd).toContain('data-daily-offer="delivery"');expect(fd.match(/<s /g)).toHaveLength(1);
-  expect(fd.match(/data-free-delivery-today/g)).toHaveLength(1);
+  expect(fd.match(/data-free-delivery-today/g)).toHaveLength(1);expect(fd).toContain('data-daily-saving="2800"');expect(fd).toContain("وفّري 28");
   vi.doUnmock("../lib/store/daily-offers");
  });
 });

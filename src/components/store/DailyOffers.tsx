@@ -24,6 +24,13 @@ function Countdown({market,left}:{market:MarketCode;left:{hours:number;minutes:n
 /** One offer. It carries the same data attributes as a product tile, so list impressions and clicks are counted with the placement "daily_offers". */
 function OfferCard({market,offer,eager=false}:{market:MarketCode;offer:DailyOffer;eager?:boolean}){
  const copy=shopCopy(market),price=formatPrice(offer.price_minor,market);
+ // What she saves, stated plainly (owner, 5 Dec 2026: "it only gives the price"). A price cut shows its usual price
+ // crossed out and the discount only when the database confirms it (was_price); a deal or a free-delivery day says how
+ // much she saves against her usual door total. The percent is rounded down, never up.
+ const usual=offer.kind==="price"?offer.was_price_minor:offer.regular_minor;
+ const saved=usual!==null&&usual>offer.price_minor?usual-offer.price_minor:null;
+ const pct=saved!==null&&usual?Math.floor(saved*100/usual):null;
+ const savedLine=saved!==null&&<p className="mt-0.5 text-[11px] font-semibold text-sale" data-daily-saving={saved}>{copy.save(formatPrice(saved,market))}</p>;
  return <article className="group relative min-w-0" data-product-tile="" data-slug={offer.slug} data-daily-offer={offer.kind}>
   <a href={productHref(market,offer.slug)} className="flex h-full flex-col rounded-2xl">
    <div className="relative aspect-square overflow-hidden rounded-2xl bg-card">
@@ -31,20 +38,20 @@ function OfferCard({market,offer,eager=false}:{market:MarketCode;offer:DailyOffe
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
     {offer.kind==="quantity"&&<span className="pointer-events-none absolute start-2 top-2"><span className="ym-chip ym-chip-gold"><Layers className="h-3 w-3" aria-hidden="true"/>{copy.pieces(offer.quantity)}</span></span>}
     {offer.kind==="delivery"&&<span className="pointer-events-none absolute start-2 top-2"><span className="ym-chip ym-chip-gold"><Truck className="h-3 w-3" aria-hidden="true"/>{copy.deliveryIncludedChip}</span></span>}
+    {offer.kind==="price"&&pct!==null&&pct>=5&&<span className="pointer-events-none absolute start-2 top-2"><span className="ym-chip ym-chip-gold" dir="ltr" data-daily-percent={pct}>{copy.dailyOff(pct)}</span></span>}
    </div>
    <div className="flex flex-1 flex-col px-0.5 pt-2.5">
     <h3 className="line-clamp-2 font-sans text-[13px] font-medium leading-[1.375rem] text-foreground group-hover:underline sm:text-sm">{offer.title}</h3>
     {offer.kind==="quantity"
      ?<><p className="mt-1 ym-price text-[15px] text-sale sm:text-base">{copy.dailyQuantity(offer.quantity,price)}</p>
-       <p className="mt-0.5 text-[11px] text-muted-foreground">{copy.insteadOf(formatPrice(offer.regular_minor,market))}</p></>
+       <p className="mt-0.5 text-[11px] text-muted-foreground">{copy.insteadOf(formatPrice(offer.regular_minor,market))}</p>{savedLine}</>
      :offer.kind==="delivery"
      // Free delivery today: the usual price, and what she would pay with delivery on any other day.
      ?<><p className="mt-1 ym-price text-[15px] text-foreground sm:text-base">{price}</p>
-       <p className="mt-0.5 text-[11px] font-medium text-sale" data-free-delivery-today="">{copy.dailyFreeDelivery}</p>
-       <p className="text-[11px] text-muted-foreground">{copy.insteadOf(formatPrice(offer.regular_minor,market))}</p></>
+       <p className="mt-0.5 text-[11px] font-medium text-sale" data-free-delivery-today="">{copy.dailyFreeDelivery}</p>{savedLine}</>
      :<><p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-[15px] text-sale sm:text-base">{price}</span>
         {offer.was_price_minor!==null&&<s className="text-xs text-muted-foreground">{formatPrice(offer.was_price_minor,market)}</s>}</p>
-       <p className="mt-0.5 text-[11px] font-medium text-sale" data-price-today="">{copy.priceToday}</p></>}
+       {savedLine||<p className="mt-0.5 text-[11px] font-medium text-sale" data-price-today="">{copy.priceToday}</p>}</>}
    </div>
   </a>
  </article>;

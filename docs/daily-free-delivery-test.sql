@@ -35,6 +35,10 @@ begin
  -- The proposer reads the fee.
  if (public.brain_daily_offer_inputs_day('ae', public.store_day('ae'))->'facts'->>'delivery_fee_minor')::bigint <> fee then raise exception 'inputs lack the fee'; end if;
  if (public.brain_daily_offer_inputs('ae')->'facts'->>'delivery_fee_minor')::bigint <> fee then raise exception 'inputs (tomorrow) lack the fee'; end if;
+ -- Each product carries when its usual price started (5 Dec: a price cut needs it held a full day).
+ if not exists (select 1 from jsonb_array_elements(public.brain_daily_offer_inputs('ae')->'listings') l where l->>'listing_id' = single::text and l->>'price_since' is not null)
+    or not exists (select 1 from jsonb_array_elements(public.brain_daily_offer_inputs_day('ae', public.store_day('ae'))->'listings') l where l->>'price_since' is not null) then
+   raise exception 'inputs lack price_since'; end if;
 
  -- Today, at her usual price, approved.
  insert into public.store_daily_offers(store_code, offer_day, kind, listing_id, quantity, price_minor, position, status, decided_via, decided_at)
