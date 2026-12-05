@@ -1,5 +1,5 @@
 import {lazy,Suspense,useEffect,useState,type ReactNode} from "react";
-import {bundlePieces} from "@/lib/store/bundle-pieces";
+import {bundlePieces,isPackaging} from "@/lib/store/bundle-pieces";
 import {Check,ChevronDown,HandCoins,MessageCircle,Package,RotateCcw,Truck} from "lucide-react";
 import {assistantCopy} from "@/lib/store/assistant-copy";
 import {openAssistant} from "@/lib/store/assistant-open";
@@ -20,10 +20,10 @@ const ProductFreeDelivery=lazy(()=>import("./FreeDelivery"));
  * Renders only what that release-gated RPC returns; while it loads or when there is no such page,
  * the fallback (plain approved detail) is shown. No order is created from this page.
  */
-/** A set shows every piece it contains: each piece's picture joins the gallery after the set's own pictures. */
+/** A set shows every piece it contains: each piece's picture joins the gallery after the set's own pictures. Packaging does not (a second photo of the gift box, 5 Dec 2026). */
 export function galleryImages(page:Pick<PublicProductPage,"images"|"bundle">,title:string){
  const seen=new Set(page.images.map(i=>i.id));
- const pieces=page.bundle.flatMap(b=>b.image&&isProductMediaId(b.image)&&!seen.has(b.image)&&seen.add(b.image)?[{id:b.image,alt:title}]:[]);
+ const pieces=page.bundle.flatMap(b=>!isPackaging(b.name)&&b.image&&isProductMediaId(b.image)&&!seen.has(b.image)&&seen.add(b.image)?[{id:b.image,alt:title}]:[]);
  return [...page.images,...pieces];
 }
 export function ProductPageView({page,detail,market}:{page:PublicProductPage;detail:PublicDetail;market:MarketCode}){
@@ -35,7 +35,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
  const sale=page.sale&&BigInt(page.sale.price_minor)<BigInt(detail.price_minor)?page.sale:null;
  const price=sale?String(sale.price_minor):detail.price_minor;
  // Funnel step 1 (view): what the shopper was shown, never who she is.
- useEffect(()=>{track("product_viewed",{market,slug:detail.slug,value_minor:price,on_offer:!!sale,quantity_offers:page.quantity_offers.length,is_set:page.bundle.length>0,
+ useEffect(()=>{track("product_viewed",{market,slug:detail.slug,value_minor:price,on_offer:!!sale,quantity_offers:page.quantity_offers.length,is_set:pieces>=2,
   free_delivery:page.free_delivery,delivery_included:page.delivery_included,low_stock:page.stock_signal==="low"});},[market,detail.slug]); // eslint-disable-line react-hooks/exhaustive-deps
  return <article dir="rtl" aria-label={copy.productDetails} className="space-y-10">
   <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
@@ -77,7 +77,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
     </ul>
    </div>
   </div>
-  {page.bundle.length>0&&<section aria-label={copy.bundleContents} className="max-w-3xl">
+  {pieces>=2&&<section aria-label={copy.bundleContents} className="max-w-3xl">
    <h2 className="ym-h3 mb-3">{copy.bundleContents}</h2>
    {/* Each piece with its own picture and one line saying what it is (2 Dec 2026: a set's second piece was a mystery). */}
    <ul className="grid gap-2 sm:grid-cols-2">{page.bundle.map((b,i)=><li key={i} className="ym-card flex items-start gap-3 p-3 text-sm" data-set-piece="">
