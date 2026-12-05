@@ -196,16 +196,21 @@ export function stockVelocity(points: StockPoint[], now: number, windowDays = 14
   return Math.round((sold / (span / DAY)) * 100) / 100;
 }
 
-export type DemandSignals = { velocity_per_day: number | null; confirmation_rate_bps: number | null; is_new: boolean; created_at: string | null };
-export function demandSignals(args: { history?: StockPoint[]; confirmationRate?: unknown; createdAt?: unknown; now: number }): DemandSignals {
+/** Taager's own lists (sync v6): its best-seller rank (1 = top) and whether it features the product. Taager-wide, all merchants. */
+export type TaagerRank = { best_seller_rank: number | null; featured: boolean };
+export type DemandSignals = { velocity_per_day: number | null; confirmation_rate_bps: number | null; is_new: boolean; created_at: string | null;
+  best_seller_rank?: number | null; featured?: boolean };
+export function demandSignals(args: { history?: StockPoint[]; confirmationRate?: unknown; createdAt?: unknown; now: number; taager?: TaagerRank }): DemandSignals {
   const c = typeof args.confirmationRate === "number" && args.confirmationRate > 0 && args.confirmationRate <= 1 ? Math.round(args.confirmationRate * 10000) : null;
   const created = typeof args.createdAt === "string" ? taagerTime(args.createdAt) : NaN;
   return { velocity_per_day: args.history ? stockVelocity(args.history, args.now) : null, confirmation_rate_bps: c,
-    is_new: !Number.isNaN(created) && args.now - created <= 30 * DAY, created_at: Number.isNaN(created) ? null : new Date(created).toISOString() };
+    is_new: !Number.isNaN(created) && args.now - created <= 30 * DAY, created_at: Number.isNaN(created) ? null : new Date(created).toISOString(),
+    best_seller_rank: args.taager?.best_seller_rank ?? null, featured: args.taager?.featured === true };
 }
 /**
- * Multiplier on a product's ranking score, between 0.85 and 1.45:
- * stock leaving fast (+ up to 30%), a confirmation rate above / below 60% (+-10%), a new arrival (+5%).
+ * Multiplier on a product's ranking score, between 0.85 and 1.65:
+ * stock leaving fast (+ up to 30%), a confirmation rate above / below 60% (+-10%), a new arrival (+5%),
+ * Taager's best-seller list (+20% for the top product, falling to 0 at rank 200) and its featured list (+5%).
  * Products without data stay at 1: missing data never pushes a product down.
  */
 export function demandFactor(s: DemandSignals): number {
@@ -213,7 +218,9 @@ export function demandFactor(s: DemandSignals): number {
   if (s.velocity_per_day !== null) f += Math.min(0.3, (s.velocity_per_day / 20) * 0.3);
   if (s.confirmation_rate_bps !== null) f += Math.max(-0.15, Math.min(0.1, ((s.confirmation_rate_bps - 6000) / 4000) * 0.1 * 2.5));
   if (s.is_new) f += 0.05;
-  return Math.round(Math.max(0.85, Math.min(1.45, f)) * 100) / 100;
+  if (typeof s.best_seller_rank === "number" && s.best_seller_rank >= 1) f += Math.max(0, 0.2 * (1 - (s.best_seller_rank - 1) / 200));
+  if (s.featured) f += 0.05;
+  return Math.round(Math.max(0.85, Math.min(1.65, f)) * 100) / 100;
 }
 
 // ---- Near-identical products under different Taager ids (saves research spend) ---------------------------------------

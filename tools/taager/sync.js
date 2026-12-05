@@ -1,7 +1,7 @@
 (async()=>{
 if(window.__ymSync){alert('Yawmiyati sync is already running in this tab.');return;}
 window.__ymSync=1;
-const VERSION=5;
+const VERSION=6;
 const ADMIN='https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev/admin#taager-link';
 const S=ms=>new Promise(r=>setTimeout(r,ms));
 const MK={sa:'SAU',ae:'ARE',om:'OMN',eg:'EGY',iq:'IRQ'};
@@ -105,6 +105,19 @@ let title='',links=[];try{title=w.document.title||'';const as=w.document.querySe
 links=[...new Set(links)];for(const l of links)if(!done.has(l)&&queue.indexOf(l)<0)queue.push(l);
 let fin='';try{fin=w.location.pathname;}catch(e){}out.push({path,final_path:fin,title,read_at:new Date().toISOString(),text:redact(text).slice(0,60000),links,api:(w.__ymApi||[]).slice(0,40)});}
 return out;};
+/* v6 (5 Dec 2026): Taager's best-seller and featured lists per country, in order, as a demand signal for choosing products. SKUs come from Taager's own API answers inside the page, or from its product links mapped through the listing. */
+const SECTIONS={best_seller:'best-seller',featured:'featured'};
+const readSections=async(mk,listing)=>{const out={};const byId={};for(const v of listing||[])if(v&&v.productId&&v.sku&&!byId[v.productId])byId[v.productId]=v.sku;
+for(const key of Object.keys(SECTIONS)){if(stopped)break;const path='/'+mk+'/explore/products/'+SECTIONS[key];
+show('Reading Taager list: <b>'+path+'</b>');
+let w=await loadFrame(path,true,25000);if(!w){await S(3000);w=await loadFrame(path,true,45000);}if(!w){out[key]={path,error:'could not open',skus:[]};continue;}
+for(let i=0;i<14&&!stopped;i++){await S(700);try{w.scrollTo(0,w.document.body.scrollHeight);}catch(e){}}
+const skus=[],seen=new Set(),add=x=>{if(typeof x==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(x)&&!seen.has(x)){seen.add(x);skus.push(x);}};
+const walk=o=>{if(Array.isArray(o))o.forEach(walk);else if(o&&typeof o==='object'){if(o.sku)add(o.sku);for(const k in o)if(k!=='sku'&&typeof o[k]==='object')walk(o[k]);}};
+for(const a of (w.__ymApi||[]))if(!/market-closure|analytics|engagement/.test(a.url||''))walk(a.json);
+if(!skus.length){try{for(const a of w.document.querySelectorAll('a[href*="/products/"]')){const m=/\/products\/(\d+)/.exec(a.getAttribute('href')||'');if(m&&byId[m[1]])add(byId[m[1]]);}}catch(e){}}
+out[key]={path,read_at:new Date().toISOString(),skus:skus.slice(0,1000)};}
+return out;};
 let lastPagesAt=0;
 const deliver=async file=>{
 const name='taager-sync-'+(file.countries.length===1?file.countries[0].market:'all')+'-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';
@@ -121,6 +134,7 @@ return 'Imported into Yawmiyati: '+String(lastAck.message||'').slice(0,300);
 do{
 const file={source:'taager-merchant-sync',version:VERSION,created_at:new Date().toISOString(),countries:[]};
 for(let i=0;i<list.length&&!stopped;i++){file.countries.push(await runCountry(list[i],i));}
+file.sections={};for(const c of file.countries){if(stopped)break;head='Taager lists for <b>'+MK[c.market]+'</b><br>';file.sections[c.market]=await readSections(c.market,c.listing);}try{if(frame)await loadFrame(LIST,false,8000);}catch(e){}
 if(!stopped&&Date.now()-lastPagesAt>20*3600000){file.pages={};for(const mk of list){if(stopped)break;head='Information pages for <b>'+MK[mk]+'</b><br>';file.pages[mk]=await readPages(mk);}lastPagesAt=Date.now();try{if(frame)await loadFrame(LIST,false,8000);}catch(e){}}
 head='';
 const msg=await deliver(file);

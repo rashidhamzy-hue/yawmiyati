@@ -30,6 +30,31 @@ export function preparePages(input: string | unknown): PreparedPages[] {
   return out;
 }
 
+/** Taager's best-seller and featured lists (sync v6, 5 Dec 2026): SKUs in Taager's order, per market. A demand signal for
+ * choosing products; never shown to shoppers. Lists with no SKU are dropped here (the database also keeps the old list). */
+export type TaagerSectionKey = "best_seller" | "featured";
+export type PreparedSections = { market: MarketCode; sections: Partial<Record<TaagerSectionKey, { skus: string[]; read_at: string | null }>> };
+const SECTION_KEYS: TaagerSectionKey[] = ["best_seller", "featured"];
+export function prepareSections(input: string | unknown): PreparedSections[] {
+  let data: unknown = input;
+  if (typeof input === "string") { try { data = JSON.parse(input); } catch { return []; } }
+  const all = data && typeof data === "object" ? (data as { sections?: unknown }).sections : null;
+  if (!all || typeof all !== "object" || Array.isArray(all)) return [];
+  const out: PreparedSections[] = [];
+  for (const market of MARKETS) {
+    const per = (all as Record<string, unknown>)[market];
+    if (!per || typeof per !== "object" || Array.isArray(per)) continue;
+    const sections: PreparedSections["sections"] = {};
+    for (const key of SECTION_KEYS) {
+      const s = (per as Record<string, unknown>)[key] as { skus?: unknown; read_at?: unknown } | undefined;
+      const skus = Array.isArray(s?.skus) ? [...new Set(s!.skus.filter((x): x is string => typeof x === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(x)))].slice(0, 1000) : [];
+      if (skus.length) sections[key] = { skus, read_at: typeof s?.read_at === "string" && !Number.isNaN(Date.parse(s.read_at)) ? s.read_at : null };
+    }
+    if (Object.keys(sections).length) out.push({ market, sections });
+  }
+  return out;
+}
+
 export function taagerPagesClient(origin: string, publicKey: string, token: string, request: typeof fetch = fetch) {
   const base = new URL(origin);
   if (base.protocol !== "https:" || base.pathname !== "/" || !publicKey || !token) throw Error("Import configuration unavailable");
@@ -46,6 +71,7 @@ export function taagerPagesClient(origin: string, publicKey: string, token: stri
   }
   return {
     importPages: (p: PreparedPages) => rpc<PagesImportResult>("taager_pages_import", { p_store: p.market, p_pages: p.pages, p_facts: p.facts }),
+    importSections: (s: PreparedSections) => rpc<Record<string, number | string>>("taager_sections_import", { p_store: s.market, p_sections: s.sections }),
     overview: (m: MarketCode) => rpc<RulesOverview>("taager_facts_overview", { p_store: m }),
     decide: (m: MarketCode, id: string, decision: "confirmed" | "rejected") => rpc<Record<string, number>>("taager_fact_decide", { p_store: m, p_fact: id, p_decision: decision }),
     versions: (m: MarketCode, path: string) => rpc<{ version: number; title: string; read_at: string | null; imported_at: string; text: string }[]>("taager_page_versions", { p_store: m, p_path: path }),

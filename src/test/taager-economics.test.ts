@@ -101,6 +101,14 @@ describe("demand signals",()=>{
   expect(demandFactor(demandSignals({confirmationRate:0.3,now}))).toBe(0.85);
   expect(demandSignals({confirmationRate:0,createdAt:"2025-01-01T00:00:00",now})).toMatchObject({confirmation_rate_bps:null,is_new:false});
  });
+ it("lifts Taager's best sellers and featured products when choosing what to build (sync v6, 5 Dec 2026)",()=>{
+  expect(demandFactor(demandSignals({now,taager:{best_seller_rank:1,featured:false}}))).toBe(1.2);
+  expect(demandFactor(demandSignals({now,taager:{best_seller_rank:101,featured:true}}))).toBe(1.15);
+  expect(demandFactor(demandSignals({now,taager:{best_seller_rank:500,featured:false}}))).toBe(1); // past rank 200: no lift
+  // Every signal at its best reaches 1.65, never more.
+  const all=demandSignals({history:[{at:new Date(now-2*DAY).toISOString(),low:300},{at:new Date(now).toISOString(),low:200}],confirmationRate:0.9,createdAt:"2026-11-20T10:00:00",now,taager:{best_seller_rank:1,featured:true}});
+  expect(demandFactor(all)).toBe(1.65);
+ });
  it("the shortlist ranks an in-demand product above an identical quiet one and records the signals",()=>{
   const row=(sku:string,id:number,name:string,conf:number)=>({market:"sa",sku,product_id:id,variant_id:0,item_type:"product",name,alternatives:null,
    listing:{financials:{price:140,originalPrice:77,profit:63},createdAt:"2026-01-01T00:00:00"},

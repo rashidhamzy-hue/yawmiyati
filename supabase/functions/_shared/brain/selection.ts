@@ -4,7 +4,7 @@ import { SECTION_AFFINITY } from "./affinity.ts";
 import { minorToUsd, type MarketFacts } from "./markets.ts";
 import type { OfferRow } from "./woo-normalize.ts";
 import type { PriceDecision } from "./economics.ts";
-import { demandFactor, demandSignals, nearDuplicates, taagerFacts, titleOverlap, type StockPoint } from "./taager-economics.ts";
+import { demandFactor, demandSignals, nearDuplicates, taagerFacts, titleOverlap, type StockPoint, type TaagerRank } from "./taager-economics.ts";
 import { medianCost, supplierSanity } from "./supplier-sanity.ts";
 
 // "kids" (mother & kids) is a storefront section like the others since 28 Nov 2026 (photo + migration 20261130160000).
@@ -95,7 +95,7 @@ export type PrefilterRow = {
 };
 
 /** Deterministic first pass over every offer: who deserves paid research. */
-export function prefilter(offers: OfferRow[], mapping: FieldMapping, m: MarketFacts, shortlistSize: number, opts: { stockHistory?: Map<string, StockPoint[]>; now?: number } = {}): PrefilterRow[] {
+export function prefilter(offers: OfferRow[], mapping: FieldMapping, m: MarketFacts, shortlistSize: number, opts: { stockHistory?: Map<string, StockPoint[]>; taagerRanks?: Map<string, TaagerRank>; now?: number } = {}): PrefilterRow[] {
   return prefilterRank(prefilterScan(offers, mapping, m, opts), shortlistSize);
 }
 
@@ -109,7 +109,7 @@ const altSkuList = (alternatives: unknown): string[] => (Array.isArray(alternati
  * Per-offer part of the prefilter: kills, exclusions and a score for every offer, independent of the others. It can run over
  * the catalogue in batches (one request each, inside the edge function's CPU budget). Candidates carry `economics.dedup`.
  */
-export function prefilterScan(offers: OfferRow[], mapping: FieldMapping, m: MarketFacts, opts: { stockHistory?: Map<string, StockPoint[]>; now?: number } = {}): PrefilterRow[] {
+export function prefilterScan(offers: OfferRow[], mapping: FieldMapping, m: MarketFacts, opts: { stockHistory?: Map<string, StockPoint[]>; taagerRanks?: Map<string, TaagerRank>; now?: number } = {}): PrefilterRow[] {
   const now = opts.now ?? Date.now();
   const rows: PrefilterRow[] = [];
   // Sellable units: simple products, and variations (their parent "variable" row is not itself orderable).
@@ -143,7 +143,7 @@ export function prefilterScan(offers: OfferRow[], mapping: FieldMapping, m: Mark
     const kindFactor = kind.kind === "title_claims_multipack" || kind.kind === "bundle_unverified" ? 0.9 : 1;
     const video = o.videos.length ? 1.05 : 1;
     // Demand: stock leaving Taager's warehouse between syncs, Taager's confirmation rate, new arrivals (no data = neutral).
-    const signals = demandSignals({ history: o.sku ? opts.stockHistory?.get(o.sku) : undefined, confirmationRate: o.meta["taager_confirmation_rate"], createdAt: o.meta["taager_created_at"], now });
+    const signals = demandSignals({ history: o.sku ? opts.stockHistory?.get(o.sku) : undefined, confirmationRate: o.meta["taager_confirmation_rate"], createdAt: o.meta["taager_created_at"], now, taager: o.sku ? opts.taagerRanks?.get(o.sku) : undefined });
     const demand = demandFactor(signals);
     const dedup: DedupInfo = { sku: o.sku ?? null, alternatives: altSkuList(o.meta["taager_alternatives"]), first_image: o.images[0]?.src ?? null };
     base.economics = { ...base.economics, demand: { ...signals, factor: demand }, dedup };
