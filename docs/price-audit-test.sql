@@ -65,7 +65,7 @@ begin
  perform public.price_audit_save('sa',jsonb_build_object('products',1,'flagged',1,'counts',jsonb_build_object('dearer_than_cheapest',1),'dearer_at_lowest_allowed',0,'no_exact_seller',0,'sets','[]'::jsonb,
    'rows',jsonb_build_array(jsonb_build_object('listing_id',l1,'sku','PA1','flags',jsonb_build_array('dearer_than_cheapest')))));
  res := public.store_check('sa');
- if not exists (select 1 from jsonb_array_elements(res->'products') p where p->>'sku'='PA1' and p->'problems' @> '["price_dearer_than_cheapest","supplier_tier_dearer_than_singles"]') then
+ if not exists (select 1 from jsonb_array_elements(res->'products') p where p->>'sku'='PA1' and p->'problems' @> '["price_dearer_than_cheapest"]' and not p->'problems' ? 'supplier_tier_dearer_than_singles') then -- the tier note is the audit's, not a store problem (5 Dec)
    raise exception 'store check %',(select p from jsonb_array_elements(res->'products') p where p->>'sku'='PA1'); end if;
  if (res->'price_audit'->>'flagged')::int<>1 or (res->'price_audit'->>'stale')::boolean or (res->'counts'->>'price_dearer_than_cheapest')::int<>1 then raise exception 'summary %',res->'price_audit'; end if;
  if (public.price_audit_latest('sa')->>'flagged')::int<>1 then raise exception 'latest'; end if;
