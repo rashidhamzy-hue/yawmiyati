@@ -43,3 +43,15 @@ describe("5 Dec walk-through fixes",()=>{
   expect(cartAddOns([cream],[cream,knee,dryer],3,21300n)[0]!.listing_id).toBe("dryer");
  });
 });
+
+describe("a pack card counts its pieces (5 Dec 2026: «قطعة واحدة» under 3 bottles)",()=>{
+ it("one pack of three reads «3 قطع», two packs «6 قطع»; a normal card stays «قطعة واحدة»",async()=>{
+  const {BuyBox}=await import("@/components/store/BuyBox");
+  const target={listing_id:"00000000-0000-4000-8000-000000000001",slug:"shampoo-3",title:"3 عبوات شامبو",image:null,price_minor:"13900"};
+  const offers=[{quantity:2,price_minor:25900}];
+  const pack=render(<BuyBox market="sa" target={target} offers={offers} perUnit={3}/>).container.textContent??"";
+  expect(pack).toContain("3 قطع");expect(pack).toContain("6 قطع");expect(pack).not.toContain("قطعة واحدة");
+  const one=render(<BuyBox market="sa" target={target} offers={offers}/>).container.textContent??"";
+  expect(one).toContain("قطعة واحدة");
+ });
+});

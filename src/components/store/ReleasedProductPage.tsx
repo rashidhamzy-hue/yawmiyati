@@ -30,7 +30,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
  const service=customerServiceCopy[market],copy=shopCopy(market);
  const [more,setMore]=useState(false),[quantity,setQuantity]=useState(1);
  const long=page.description.length>420;
- const pieces=bundlePieces(page.bundle),isSet=bundleKinds(page.bundle)>=2;
+ const pieces=bundlePieces(page.bundle),isSet=bundleKinds(page.bundle)>=2,perUnit=isSet?1:Math.max(1,pieces);
  // An approved time-limited price that is still running replaces the normal price everywhere on the page.
  const sale=page.sale&&BigInt(page.sale.price_minor)<BigInt(detail.price_minor)?page.sale:null;
  const price=sale?String(sale.price_minor):detail.price_minor;
@@ -39,7 +39,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
   free_delivery:page.free_delivery,delivery_included:page.delivery_included,low_stock:page.stock_signal==="low"});},[market,detail.slug]); // eslint-disable-line react-hooks/exhaustive-deps
  return <article dir="rtl" aria-label={copy.productDetails} className="space-y-10">
   <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
-   <div className="min-w-0 lg:sticky lg:top-28 lg:self-start"><ProductGallery market={market} images={galleryImages(page,detail.title)} videos={page.videos} count={quantity}/></div>
+   <div className="min-w-0 lg:sticky lg:top-28 lg:self-start"><ProductGallery market={market} images={galleryImages(page,detail.title)} videos={page.videos} count={quantity*perUnit}/></div>
    <div className="min-w-0 space-y-5">
     <div className="space-y-2">
      {(isSet||page.stock_signal==="low")&&<p className="flex flex-wrap gap-2">
@@ -63,7 +63,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
      {sale&&<OfferUntil market={market} endsAt={sale.ends_at} priceOnly={!sale.was_price_minor}/>}
      {page.delivery_included&&<p className="flex items-center gap-2 text-sm font-semibold text-success" data-delivery-included=""><Truck className="h-4 w-4" aria-hidden="true"/>{copy.deliveryIncludedNote}</p>}
     </div>
-    <BuyBox market={market} target={{listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity}/>
+    <BuyBox market={market} target={{listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit}/>
     {/* Room is kept for the bar so the page does not jump when the cart has been read. */}
     {page.free_delivery&&!page.delivery_included&&<div className="min-h-[3.75rem]"><Suspense fallback={null}><ProductFreeDelivery market={market} choice={{listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null,quantity}}/></Suspense></div>}
     <button type="button" className="btn-quiet w-full justify-center text-sm" onClick={()=>openAssistant(assistantCopy(market).productQuestion(page.title))} data-ask-assistant=""><MessageCircle className="h-4 w-4" aria-hidden="true"/>{assistantCopy(market).askAboutProduct}</button>
