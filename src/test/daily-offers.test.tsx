@@ -42,6 +42,22 @@ describe("daily offers: the brain's proposals",()=>{
   const ok=proposeDailyOffers(inputs([L("lamp","home",19900,9000,12000)]),sa);
   expect(ok).toHaveLength(1);expect(ok[0]!.meta.saving_pct).toBeGreaterThanOrEqual(15);
  });
+ it("free delivery for the day when a price cut cannot fit: her usual price, at least 15% off her door total, the profit after we pay delivery (5 Dec)",()=>{
+  const withFee={...facts,delivery_fee_minor:2800};
+  // The camping chair: no 15% cut above its 90 minimum, but 28 of 127 at the door is 22%.
+  const chair=proposeDailyOffers(inputs([L("chair","home",9900,6000,9000)],withFee),sa);
+  expect(chair).toHaveLength(1);
+  expect(chair[0]).toMatchObject({kind:"free_delivery",quantity:1,price_minor:9900});
+  expect(chair[0]!.meta.regular_minor).toBe(12700);expect(chair[0]!.meta.saving_pct).toBe(22);
+  expect(chair[0]!.meta.profit_minor).toBe(dailyProfit(9900,6000,9000,withFee)-2800);
+  // Without a delivery fee there is nothing to give: no offer, as before.
+  expect(proposeDailyOffers(inputs([L("chair","home",9900,6000,9000)]),sa)).toEqual([]);
+  // Too dear for 28 to be 15% of the door total, or too thin to pay the delivery: nothing.
+  expect(proposeDailyOffers(inputs([L("dear","home",29900,26000,29000)],withFee),sa)).toEqual([]);
+  expect(proposeDailyOffers(inputs([L("thin","home",9900,8500,9000)],withFee),sa)).toEqual([]);
+  // Where a real price cut fits, it is still preferred.
+  expect(proposeDailyOffers(inputs([L("lamp","home",19900,9000,12000)],withFee),sa)[0]!.kind).not.toBe("free_delivery");
+ });
  it("never proposes a loss, a thin offer, or a price above what the product costs anyway",()=>{
   const shelf=[L("blender","kitchen",14900,7000,11000),L("rack","organize",9900,5000,9000),L("thin","home",12900,11800,12000),L("serum","beauty",6900,3000,6000),L("basket","home",12900,10000,12000)];
   const out=proposeDailyOffers(inputs(shelf),sa);
