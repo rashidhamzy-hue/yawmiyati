@@ -156,8 +156,12 @@ Deno.serve(async (req) => {
       const inp = await db.rpc<DailyInputs>("brain_daily_offer_inputs", { p_store: store });
       if (!inp?.target?.day) return json({ error: "not available" }, 200);
       const proposals = proposeDailyOffers({ ...inp, listings: Array.isArray(inp.listings) ? inp.listings : [] }, m);
-      if (!dry) await db.rpc("brain_daily_offers_save", { p_store: store, p_day: inp.target.day, p_proposals: proposals });
-      return json({ day: inp.target.day, proposed: proposals.length, saved: !dry, rows: proposals }, 200);
+      if (dry) return json({ day: inp.target.day, proposed: proposals.length, saved: false, rows: proposals }, 200);
+      await db.rpc("brain_daily_offers_save", { p_store: store, p_day: inp.target.day, p_proposals: proposals });
+      // The same as the daily loop: offers that pass every check go live by the rules (5 Dec: run on its own, ten
+      // good offers waited as proposals).
+      const auto = await db.rpc<{ enabled?: boolean; approved?: number }>("brain_daily_offers_autopilot", { p_store: store, p_day: inp.target.day });
+      return json({ day: inp.target.day, proposed: proposals.length, saved: true, approved: auto?.enabled === true ? Number(auto.approved) || 0 : null, rows: proposals }, 200);
     }
     if (body.action === "daily_topup") {
       // Scheduler secret only: today's daily offers topped up when fewer than the home section needs (learn/daily.ts).

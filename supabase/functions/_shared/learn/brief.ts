@@ -25,7 +25,7 @@ export type BriefInput = {
   taager_rules?: RulesBrief | null;
 };
 export type DailyOffersBrief = {
-  for_day: string; proposed: number; by_kind: { taager_sale: number; quantity: number; markdown: number }; waiting: number; approved_tomorrow: number; live_today: number;
+  for_day: string; proposed: number; by_kind: { taager_sale: number; quantity: number; markdown: number; free_delivery?: number }; waiting: number; approved_tomorrow: number; live_today: number;
   autopilot_approved: number | null; note: string | null;
   stats: { day: string; offers: number; views: number; clicks: number; add_to_cart: number; orders: number; revenue_usd: number }[];
 };
