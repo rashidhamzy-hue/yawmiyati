@@ -9,6 +9,10 @@ on:
       markets:
         description: "Markets to look at, comma separated (default: sa, the only visible store)"
         default: "sa"
+      every_product:
+        description: "Open every product page the store shows (390 px and 1280 px) instead of the usual pages"
+        type: boolean
+        default: false
 permissions:
   contents: read
 concurrency:
@@ -17,11 +21,12 @@ concurrency:
 jobs:
   live:
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 50
     env:
       QA_BASE_URL: https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev
       QA_LIVE: "true"
       QA_LABEL: staging
+      QA_ALL_PRODUCTS: ${{ inputs.every_product && 'true' || 'false' }}
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
@@ -34,6 +39,7 @@ jobs:
       - name: Storefront pages and a shopper's journey
         run: node scripts/design-qa.cjs "${{ inputs.markets || 'sa' }}"
       - name: Owner page, signed out
+        if: ${{ !inputs.every_product }}
         run: node scripts/admin-qa.cjs
       - name: Problems fail the run
         run: node -e 'const r=require("./artifacts/design-qa/staging/report.json");const bad=r.filter(x=>x.problems.length);for(const b of bad)console.log("PROBLEMS "+b.label+"\n  - "+b.problems.join("\n  - "));console.log(r.length+" checks, "+bad.length+" with problems");process.exit(bad.length?1:0)'
