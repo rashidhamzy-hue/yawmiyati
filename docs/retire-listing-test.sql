@@ -50,6 +50,13 @@ begin
  res := public.brain_revise_page_core('ae', single, content - 'issues');
  if (res->>'updated')::int <> 0 or res->'skipped'->0->>'reason' <> 'retired' then raise exception 'rewrite saved for a retired product: %', res; end if;
 
+ -- Retiring refuses the offers that sell it (checked on a fresh product, since single is already retired).
+ insert into public.store_offers(store_code, kind, listing_id, quantity, price_minor, status, decided_via)
+   values ('ae', 'quantity', pack, 2, 15000, 'approved', 'rules');
+ perform public.brain_retire_listing('ae', array[pack], 'duplicate of another card on the store');
+ if exists (select 1 from public.store_offers where store_code = 'ae' and listing_id = pack and status = 'approved') then raise exception 'offer on a retired product stayed approved'; end if;
+ if (select meta->>'refused' from public.store_offers where store_code = 'ae' and listing_id = pack limit 1) <> 'product_retired' then raise exception 'refusal note'; end if;
+
  -- Only the service role (and the database owner) can retire.
  if has_function_privilege('authenticated', 'public.brain_retire_listing(text, uuid[], text)', 'execute') then raise exception 'privileges'; end if;
 end $$;

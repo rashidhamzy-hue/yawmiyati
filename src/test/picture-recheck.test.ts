@@ -33,6 +33,21 @@ describe("main-picture re-check of products already on the store",()=>{
   const urls=JSON.stringify(w.sent[0]);expect(urls).toContain("media.taager.com/22222222");expect(urls).not.toContain("360x360");
   expect(w.sent).toHaveLength(1); // L2 is not published: not checked, not paid for
  });
+ it("names the product to the model and never re-sorts a picture order set by hand",async()=>{
+  const w=world({pictures:[{id:car[0]!.id,kind:"clean",main:false},{id:car[1]!.id,kind:"clean",main:true},{id:car[2]!.id,kind:"promo",main:false}]});
+  const base=w.db.select.bind(w.db);
+  (w.db as any).select=async(table:string,q:string)=>table==="brain_listings"
+   ?[{listing_id:"L1",sku:"CAR",run_id:"R1",taager_product_id:1,taager_variant_id:0,media:car,title:"كاميرا مراقبة مع لوح شمسي",pinned:true}]
+   :base(table,q);
+  const r=await recheckLivePictures({db:w.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:w.fetchImpl});
+  expect(r.checked).toBe(0);expect(w.sent).toHaveLength(0);expect(w.patches).toHaveLength(0);
+  (w.db as any).select=async(table:string,q:string)=>table==="brain_listings"
+   ?[{listing_id:"L1",sku:"CAR",run_id:"R1",taager_product_id:1,taager_variant_id:0,media:car,title:"كاميرا مراقبة مع لوح شمسي",pinned:null}]
+   :base(table,q);
+  await recheckLivePictures({db:w.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:w.fetchImpl});
+  const prompt=JSON.stringify(w.sent[0]);
+  expect(prompt).toContain("كاميرا مراقبة مع لوح شمسي");expect(prompt).toContain("never \\\"main\\\"");
+ });
  it("flags a product with no photo that may lead, and changes nothing when the order is already right",async()=>{
   const w=world({pictures:car.map(c=>({id:c.id,kind:"clean",main:false}))});
   const r=await recheckLivePictures({db:w.db,market:"sa",anthropicKey:"k",model:"claude-haiku-5-5",fetchImpl:w.fetchImpl});

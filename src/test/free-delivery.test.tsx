@@ -84,10 +84,11 @@ describe("approved offers arrive fail-closed",()=>{
  });
  it("tiles show the offer price with its end date, a crossed-out price only when one was charged, and the delivery label",()=>{
   const {container,rerender}=render(<ProductTile market="sa" item={row("a","12900",{sale:{ends_at:"2026-12-28T19:59:59Z",list_price_minor:"14900"},delivery_included:true})}/>);
-  expect(container.querySelector("[data-offer-until]")!.textContent).toMatch(/العرض حتى 28 ديسمبر/);
+  expect(container.querySelector("[data-offer-until]")!.textContent).toMatch(/بهذا السعر حتى 28 ديسمبر/);
   expect(container.querySelector("s")).toBeNull();expect(screen.getByText("توصيل مجاني")).toBeTruthy();
   rerender(<ProductTile market="sa" item={row("a","12900",{sale:{ends_at:"2026-12-28T19:59:59Z",list_price_minor:"14900",was_price_minor:"14900"}})}/>);
   expect(container.querySelector("s")!.textContent).toMatch(/149/);
+  expect(container.querySelector("[data-offer-until]")!.textContent).toMatch(/العرض حتى 28 ديسمبر/);
  });
  it("the countdown comes only from the real end date and disappears when it has passed",()=>{
   expect(timeLeft("2026-12-03T05:00:00Z",Date.parse("2026-12-01T00:00:00Z"))).toEqual({days:2,hours:5});

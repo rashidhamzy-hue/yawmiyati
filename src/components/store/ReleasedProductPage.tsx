@@ -29,7 +29,8 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
  const service=customerServiceCopy[market],copy=shopCopy(market);
  const [more,setMore]=useState(false),[quantity,setQuantity]=useState(1);
  const long=page.description.length>420;
- const pieces=page.bundle.reduce((n,b)=>n+b.quantity,0);
+ // Packaging (a gift box) is not a piece: the same rule as the card's «طقم» (public.bundle_pieces).
+ const pieces=page.bundle.reduce((n,b)=>n+(/^\s*(صندوق|علبة|كيس|حقيبة|غلاف|تغليف)\s*(ال)?هد(ية|ايا)/.test(b.name??"")?0:b.quantity),0);
  // An approved time-limited price that is still running replaces the normal price everywhere on the page.
  const sale=page.sale&&BigInt(page.sale.price_minor)<BigInt(detail.price_minor)?page.sale:null;
  const price=sale?String(sale.price_minor):detail.price_minor;
@@ -42,7 +43,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
    <div className="min-w-0 space-y-5">
     <div className="space-y-2">
      {(page.bundle.length>0||page.stock_signal==="low")&&<p className="flex flex-wrap gap-2">
-      {page.bundle.length>0&&<span className="ym-chip ym-chip-ink"><Package className="h-3 w-3" aria-hidden="true"/>{copy.inThisSet(pieces)}</span>}
+      {pieces>=2&&<span className="ym-chip ym-chip-ink"><Package className="h-3 w-3" aria-hidden="true"/>{copy.inThisSet(pieces)}</span>}
       {page.stock_signal==="low"&&<span className="ym-chip ym-chip-sand" data-stock-signal="">{copy.lowStock}</span>}
      </p>}
      <h1 className="ym-h2 break-words">{page.title}</h1>
