@@ -48,6 +48,13 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
      <h1 className="ym-h2 break-words">{page.title}</h1>
      {(page.benefit_line||page.subtitle)&&<p className="ym-body" data-benefit-line="">{page.benefit_line||page.subtitle}</p>}
     </div>
+    {/* The same product in other colours: one card on the lists, a choice here (each colour has its own page). */}
+    {page.colours.length>=2&&<nav aria-label={copy.colourLabel} className="space-y-2" data-colour-choice="">
+     <p className="text-sm font-semibold">{copy.colourLabel}: <span className="font-normal text-muted-foreground">{copy.colourNames[page.colours.find(c=>c.current)!.colour]}</span></p>
+     <ul className="flex flex-wrap gap-2">{page.colours.map(c=><li key={c.slug}>{c.current
+      ?<span aria-current="true" className="inline-flex min-h-11 items-center rounded-full border-2 border-foreground px-4 text-sm font-semibold">{copy.colourNames[c.colour]}</span>
+      :<a href={"/"+market+"/p/"+encodeURIComponent(c.slug)} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm hover:border-foreground">{copy.colourNames[c.colour]}</a>}</li>)}</ul>
+    </nav>}
     <div className="space-y-1.5">
      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className={"ym-price text-[1.75rem] leading-none "+(sale?"text-sale":"")} data-price="">{formatPrice(price,market)}</span>
       {/* Crossed out only when the database confirms the product was sold at that price before the offer. */}

@@ -1,4 +1,5 @@
 import type {MarketCode} from "./markets";
+import type {ColourKey} from "./public-catalog";
 import {marketLocal} from "./market-local";
 import {counted,NOUNS} from "../../../supabase/functions/_shared/arabic";
 /**
@@ -45,6 +46,8 @@ const build=(market:MarketCode)=>{
  // Daily offers: the section is named after the day; the countdown is to the real end (midnight in the market).
  dailyTitle:(day:string)=>"عروض "+day,dailyNav:"عروض اليوم",dailyIntro:"أسعار خاصة بهذا اليوم فقط، تنتهي عند منتصف الليل.",
  dailySeeAll:"كل عروض اليوم",priceToday:"سعر اليوم",dailyFreeDelivery:"توصيل مجاني اليوم",
+ colourLabel:"اللون",
+ colourNames:{black:"أسود",white:"أبيض",red:"أحمر",blue:"أزرق",pink:"زهري",grey:"رمادي",beige:"بيج",brown:"بني",green:"أخضر",gold:"ذهبي",silver:"فضي",purple:"بنفسجي",navy:"كحلي"} as Record<ColourKey,string>,
  dailyEndsIn:(hours:number,minutes:number)=>hours>=1?"تنتهي العروض بعد "+counted(hours,NOUNS.hour,true)+(minutes>=1?" و"+counted(minutes,NOUNS.minute,true):""):minutes>=1?"تنتهي العروض بعد "+counted(minutes,NOUNS.minute,true):"تنتهي العروض بعد أقل من دقيقة",
  dailyQuantity:(n:number,amount:string)=>counted(n,NOUNS.piece)+" بسعر "+amount,
  dailyEmptyTitle:"لا توجد عروض لهذا اليوم",dailyEmptyBody:"تتجدّد عروض اليوم عند منتصف الليل. تصفّحي الأطقم وبقية العروض.",
