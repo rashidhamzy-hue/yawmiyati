@@ -116,6 +116,13 @@ describe("released listings with pictures",()=>{
   await screen.findByRole("heading",{level:1,name:"خفاقة حليب كهربائية"});
   expect(container.querySelector("[data-colour-choice]")).toBeNull();
  });
+ it("a product with its gift box is not a set: no set chip and no set contents, only the box list (5 Dec 2026)",async()=>{
+  vi.stubGlobal("fetch",vi.fn(async()=>Response.json({...payload,bundle:[{name:"فرشاة تصفيف حرارية",quantity:1,image:img1},{name:"صندوق هدية",quantity:1,image:img2}]})));
+  const {container}=render(<ReleasedProductPage origin="https://x.supabase.co" apiKey="pk" market="sa" detail={detail} fallback={<p>plain</p>}/>);
+  await screen.findByRole("heading",{level:1,name:"خفاقة حليب كهربائية"});
+  expect(container.querySelector("[data-set-piece]")).toBeNull();
+  expect(container.textContent).not.toContain("في طقم واحد");
+ });
 });
 
 describe("owner store publication panel",()=>{
