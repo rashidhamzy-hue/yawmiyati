@@ -4,7 +4,7 @@ import {CART_PHOTO,cartPhotoPrecheck} from "../lib/store/cart-photo";
 
 const run=(market:"sa"|"ae")=>new Function(cartPhotoPrecheck(market))();
 const links=()=>[...document.head.querySelectorAll("link[data-cart-photo]")] as HTMLLinkElement[];
-afterEach(()=>{links().forEach(l=>l.remove());localStorage.clear();});
+afterEach(()=>{links().forEach(l=>l.remove());localStorage.clear();document.documentElement.removeAttribute("data-cart-empty");});
 
 describe("the empty cart's photo starts with the page (4 Dec: 3.2 s late on a phone)",()=>{
  it("an empty cart asks for the photo at once, with its sizes and high priority",()=>{
@@ -17,6 +17,16 @@ describe("the empty cart's photo starts with the page (4 Dec: 3.2 s late on a ph
   localStorage.setItem("yawmiyati.cart.v1.sa",JSON.stringify({lines:[{listing_id:"x",quantity:1}]}));
   run("sa");expect(links()).toHaveLength(0);
   run("ae");expect(links()).toHaveLength(1);
+ });
+ it("an empty cart marks the page so the server-drawn empty cart shows before any code runs; a full one does not",()=>{
+  run("sa");expect(document.documentElement.hasAttribute("data-cart-empty")).toBe(true);
+  document.documentElement.removeAttribute("data-cart-empty");
+  localStorage.setItem("yawmiyati.cart.v1.sa",JSON.stringify({lines:[{listing_id:"x",quantity:1}]}));
+  run("sa");expect(document.documentElement.hasAttribute("data-cart-empty")).toBe(false);
+  const css=readFileSync("src/styles.css","utf8");
+  expect(css).toContain("html[data-cart-empty] [data-cart-ssr-empty] { display: block; }");
+  expect(css).toContain("html[data-cart-empty] [data-cart-pending] { display: none; }");
+  expect(readFileSync("src/components/store/StoreCommerceGuard.tsx","utf8")).toContain('data-cart-ssr-empty=""');
  });
  it("broken storage never stops the page",()=>{
   localStorage.setItem("yawmiyati.cart.v1.sa","{not json");
