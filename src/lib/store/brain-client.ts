@@ -40,7 +40,7 @@ export type OwnerHome = {
   /** Session 7: the owner's test orders of the last 7 days. */
   test_orders?: TestOrder[] | null;
 };
-export type StoreSpeed = { ok: boolean; visible?: boolean; serving: "prepared" | "live"; products: number; build_ms: number | null; age_seconds: number | null; last_error: string | null; last_error_at: string | null; last_good_served_24h: number; failed_24h: number };
+export type StoreSpeed = { ok: boolean; visible?: boolean; serving: "prepared" | "held" | "live"; products: number; build_ms: number | null; age_seconds: number | null; last_error: string | null; last_error_at: string | null; last_good_served_24h: number; failed_24h: number };
 export type TestOrder = { order_number: string; created_at: string; deleted_at: string; would_do: "allow" | "confirm_whatsapp" | "hold" | "refuse"; would_reasons: string[]; total_minor: number; total_usd: number; products: { quantity: number; title: string }[] | null };
 /** Plain-English reasons for the owner: why an approved product was not published, or why a published one is hidden. */
 /** A price change (or a pause) the brain proposes after a Taager sync or new shop prices. Money in minor units; per_usd for dollar display. */
@@ -84,6 +84,7 @@ export const STORE_CHECK_RULES: Record<string, string> = {
   no_quantity_deal: "she would buy several (beauty, fashion, home, organizing, up to $60) and Taager sells 2+ cheaper, but no quantity deal is on",
   no_category: "not in any store section",
   duplicate_on_store: "the same product is on the store twice (a Taager pack of it that cannot fold into its card, or the same SKU listed twice)",
+  same_product_twice: "another product on the store has the same Taager name (the same product under another Taager SKU): keep one card",
   set_dearer_than_its_pieces: "a set that costs as much as or more than buying its pieces, which are all on the store",
   // The daily price audit (functions/_shared/brain/price-audit.ts).
   price_margin_below_band: "price audit: margin under 15%", price_margin_above_band: "price audit: margin above 50% with no approved reason",

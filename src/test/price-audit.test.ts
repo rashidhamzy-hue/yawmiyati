@@ -75,6 +75,15 @@ describe("the price audit",()=>{
   expect(flagsOf(daily3(31900),"HANG")).not.toContain("was_price_not_real");
   expect(flagsOf(daily3(38700),"HANG")).not.toContain("was_price_not_real");
   expect(flagsOf(daily3(35000),"HANG")).toContain("was_price_not_real");
+  // A free-delivery day: her usual price with the delivery fee as the usual door total; profit counted after we pay delivery.
+  const fdDay=(price:number,regular:number,cost=3500)=>auditPrices(input({listings:[L("CHAIR",9900,cost,9000)],evidence:[E("CHAIR",12900)],
+   daily_offers:[{listing_id:"id-CHAIR",kind:"free_delivery",quantity:1,price_minor:price,offer_day:"2026-12-06",regular_minor:regular,starts_at:"2026-12-05T21:00:00Z",was_price_minor:null}]}),sa,NOW);
+  for(const f of ["offer_problem","was_price_not_real","profit_under_floor"])expect(flagsOf(fdDay(9900,12700),"CHAIR")).not.toContain(f);
+  const fdRow=fdDay(9900,12700).rows[0]!.offers.find(o=>o.kind.includes("free delivery"))!;
+  expect(fdRow.profit_minor).toBe(fdDay(9900,12700).rows[0]!.profit_minor!-2800);
+  expect(flagsOf(fdDay(8900,11700),"CHAIR")).toContain("offer_problem");
+  expect(flagsOf(fdDay(9900,19900),"CHAIR")).toContain("was_price_not_real");
+  expect(flagsOf(fdDay(9900,12700,5600),"CHAIR")).toContain("profit_under_floor");
   const bad=auditPrices(input({listings:[P],evidence:[E("DEAL",19900)],offers:[offer(P,2,22900),offer(P,3,29900,"earns_less_than_one_single")]}),sa,NOW);
   expect(flagsOf(bad,"DEAL")).toEqual(expect.arrayContaining(["deal_under_taager_price","deal_earns_less_than_single","offer_problem"]));
  });

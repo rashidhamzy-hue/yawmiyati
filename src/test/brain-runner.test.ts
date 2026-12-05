@@ -236,6 +236,27 @@ describe("Yawmiyati Brain on Taager merchant data",()=>{
   }
   expect(a.filter(r=>r.stage==="selected").length).toBeGreaterThan(0);
  });
+ it("never builds the same product twice under another Taager SKU (5 Dec: two identical storage cabinets)",async()=>{
+  const {sameName}=await import("../../supabase/functions/_shared/brain/runner");
+  expect(sameName("دولاب تخزين - 5 أدوار ومزود بعجلات (102×47×24 سم)")).toBe(sameName("دولاب تخزين - 5 ادوار ومزود  بعجلات"));
+  expect(sameName("Umrah Hoodie Abaya Black - XL")).not.toBe(sameName("Umrah Hoodie Abaya White - XL"));
+  const {db,t}=fakeDb();
+  t.brain_settings.push({store_code:"sa",daily_budget_microusd:10_000_000,research_model:"claude-haiku-5-5",content_model:"claude-sonnet-5-5",shortlist_size:12,selection_size:6,max_searches_per_product:3,delivery_rate_bps:null,field_mapping:{}});
+  t.brain_runs.push({id:"run-d",store_code:"sa",stage:"ingest",status:"running",cursor:{},progress:{},summary:{},locked_until:null});
+  for(let i=1;i<=10;i++)t.taager_catalog.push(taagerRow(i));
+  // On the store already: another SKU whose Taager name is product 7's, with a size in brackets.
+  const twin={...taagerRow(77),sku:"SATWIN0099",product_id:9077,variant_id:9577,name:"منتج تاجر 7 (40×30 سم)"};
+  t.taager_catalog.push(twin);
+  (t.brain_listings??=[]).push({store_code:"sa",listing_id:"l-twin",sku:"SATWIN0099",taager_product_id:9077,taager_variant_id:9577});
+  const deps={db,market:"sa" as const,woo:null,anthropicKey:"sk-test",fetchImpl:fakeFetch({research:0,content:0,mapping:0}),concurrency:4,timeBudgetMs:600_000};
+  let run=await step(deps,"run-d");
+  for(let i=0;i<20&&run.status==="running"&&run.stage!=="research";i++)run=await step(deps,"run-d");
+  const a=t.brain_product_analysis as Record<string,any>[];
+  const seven=a.find(r=>r.product_id===1007)!;
+  expect(seven.stage).toBe("excluded");expect(seven.reasons).toContain("same_product_on_store");
+  expect(a.find(r=>r.product_id===9077)!.reasons).toContain("already_on_store");
+  expect(a.find(r=>r.product_id===1008)!.reasons).not.toContain("same_product_on_store");
+ });
  it("treats Taager's maximum as a reference, not a cap",()=>{
   const over=decidePrice({inputs:{cost_minor:3500,floor_minor:6000,suggested_minor:null,max_minor:6500},competitors:[{retailer:"amazon.sa",url:"https://amazon.sa/x",price_minor:14900,match:"exact",confidence:0.9}],m:MARKETS.sa});
   expect(over.state).toBe("priced");expect(over.price_minor!).toBeGreaterThan(6500);expect(over.taager_position).toBe("above_maximum");

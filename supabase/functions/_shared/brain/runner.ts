@@ -193,6 +193,9 @@ async function stageAudit(d: Deps, run: Run, m: MarketFacts, settings: Settings)
 // (4,161 Saudi products failed at 2,003 ms on 29 Nov): "scan" scores batches of offers and saves them; "rank" then picks the
 // shortlist from the saved candidates only (light rows, no product payloads).
 const PREFILTER_BATCH = 700;
+/** Names compared for "the same product": case, spacing, Arabic letter forms and a trailing size in brackets ignored
+ *  (the supplier's listing title often drops the size Taager's name carries). */
+export const sameName = (t: string) => t.replace(/\s*\([^()]*\)\s*$/, "").normalize("NFKC").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase().replace(/\s+/g, " ").trim();
 const PREFILTER_COLS = OFFER_COLS.replace(",raw", "");
 async function stagePrefilter(d: Deps, run: Run, m: MarketFacts, settings: Settings) {
   const mapping = (run.summary.capability as { mapping?: FieldMapping } | undefined)?.mapping ?? settings.field_mapping;
@@ -232,6 +235,16 @@ async function stagePrefilter(d: Deps, run: Run, m: MarketFacts, settings: Setti
   const listed = new Set((await d.db.select<{ taager_product_id: number; taager_variant_id: number }>("brain_listings", `select=taager_product_id,taager_variant_id&store_code=eq.${run.store_code}&limit=10000`))
     .map((l) => `${l.taager_product_id}:${l.taager_variant_id}`));
   for (const r of all) if (r.stage === "shortlisted" && listed.has(`${r.product_id}:${r.variation_id}`)) { r.stage = "excluded"; r.reasons.push("already_on_store"); }
+  // The same product under another Taager SKU (same Taager name): one card per product (5 Dec 2026: two "transparent
+  // 5-tier storage cabinets" at 239 and 259).
+  const onStoreSkus = (await d.db.select<{ sku: string }>("brain_listings", `select=sku&store_code=eq.${run.store_code}&limit=10000`)).map((l) => l.sku).filter(Boolean);
+  const names = new Set<string>();
+  for (let i = 0; i < onStoreSkus.length; i += 150) {
+    const skus = onStoreSkus.slice(i, i + 150).map((s) => `"${s.replace(/"/g, "")}"`).join(",");
+    for (const t of await d.db.select<{ name: string | null }>("taager_catalog", `select=name&market=eq.${run.store_code}&sku=in.(${skus})&limit=200`)) if (t.name) names.add(sameName(t.name));
+    for (const o of await d.db.select<{ title: string | null }>("supplier_offers", `select=title&store_code=eq.${run.store_code}&sku=in.(${skus})&limit=400`)) if (o.title) names.add(sameName(o.title));
+  }
+  for (const r of all) if (r.stage === "shortlisted" && r.title && names.has(sameName(r.title))) { r.stage = "excluded"; r.reasons.push("same_product_on_store"); }
   const rows = prefilterRank(all, settings.shortlist_size);
   // Whole rows: an upsert is an INSERT … ON CONFLICT, so the required columns must be present even for an update.
   const changed = rows.filter((r) => before.get(`${r.product_id}:${r.variation_id}`) !== r.stage);

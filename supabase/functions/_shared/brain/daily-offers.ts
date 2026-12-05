@@ -13,7 +13,8 @@ import { offerMinimum } from "./taager-economics.ts";
 import { usdToMinor, type MarketFacts } from "./markets.ts";
 import { QUANTITY_MAX_SINGLE_USD, QUANTITY_SECTIONS } from "./offers.ts";
 
-export type DailyFacts = { vat_added_profit_bps: number; taager_discounts_proven: boolean; margin_floor_minor: number; margin_min_bps: number; undelivered_cost_minor: number };
+/** delivery_fee_minor: what she pays for delivery on a normal day (store_commerce_facts); a free-delivery day saves her that. */
+export type DailyFacts = { vat_added_profit_bps: number; taager_discounts_proven: boolean; margin_floor_minor: number; margin_min_bps: number; undelivered_cost_minor: number; delivery_fee_minor?: number | null };
 export type DailyListing = {
   listing_id: string; slug: string; title: string; category: string | null; price_minor: number; cost_minor: number; floor_minor: number | null;
   is_bundle?: boolean; score?: number | null; created_at?: string | null; stock_per_day?: number | null; family_key?: string | null;
@@ -24,7 +25,7 @@ export type DailyListing = {
 };
 export type DailyInputs = { today: string; target: { day: string; starts_at: string; ends_at: string }; facts: DailyFacts; listings: DailyListing[] };
 export type DailyProposal = {
-  kind: "taager_sale" | "quantity" | "markdown"; listing_id: string; quantity: number; price_minor: number;
+  kind: "taager_sale" | "quantity" | "markdown" | "free_delivery"; listing_id: string; quantity: number; price_minor: number;
   /** For the owner's eyes only: why this product, what it saves her, what it earns. */
   meta: { why: string; saving_pct: number; regular_minor: number; profit_minor: number; category: string | null };
 };
@@ -32,6 +33,8 @@ export type DailyProposal = {
 // of 99). A daily offer saves at least 15% (aims for about 20%) or it is not made; fewer offers, never filler. It may
 // earn less than the normal 15% band for one day, never less than the $2 floor and 8% of its price.
 export const DAILY_MIN_SAVING = 0.15, DAILY_MIN_MARGIN_BPS = 800;
+/** A free-delivery day saves her a fixed, visible fee: it counts from 10% of her usual door total (database: store_daily_offer_state). */
+export const DAILY_FREE_DELIVERY_MIN_SAVING = 0.1;
 const MAX = 12, PER_SECTION = 3, MIN_SAVING = DAILY_MIN_SAVING, REPEAT_DAYS = 7, DAY = 86_400_000;
 const supplierUtc = (t: string | null | undefined) => (t ? Date.parse(/(Z|[+-]\d{2}:?\d{2})$/.test(t) ? t : t + "Z") : NaN);
 
@@ -108,7 +111,19 @@ function candidateFor(l: DailyListing, i: DailyInputs, m: MarketFacts, dayStart:
     const p = pick(lowest, Math.floor(unitNow * (1 - MIN_SAVING)), Math.round(unitNow * 0.8), m, (v) => dailyProfit(v, l.cost_minor, l.floor_minor, f) >= dailyRequired(v, f) && setsOk(v));
     return p === null ? null : out("markdown", 1, p, unitNow, dailyProfit(p, l.cost_minor, l.floor_minor, f), "one-day lower price paid from the margin above the band's floor");
   };
-  return preferQuantity ? quantity() ?? markdown() : markdown() ?? quantity();
+  // 4. Free delivery for the day (5 Dec 2026): her usual price, and we pay the delivery. Our prices sit close to Taager's
+  //    minimum, so a 15% price cut rarely fits; the delivery fee is often 15% or more of what she pays at the door.
+  //    At least 10% off her usual door total (price cuts need 15%), and the profit after we pay delivery clears the floor and 8%.
+  const freeDelivery = (): Candidate | null => {
+    const fee = Number(f.delivery_fee_minor ?? 0);
+    if (!Number.isSafeInteger(fee) || fee <= 0 || l.standing_sale_minor) return null;
+    const regular = unitNow + fee;
+    if (unitNow * 100 > regular * (100 - DAILY_FREE_DELIVERY_MIN_SAVING * 100)) return null;
+    const profit = dailyProfit(unitNow, l.cost_minor, l.floor_minor, f) - fee;
+    if (profit < dailyRequired(unitNow, f)) return null;
+    return out("free_delivery", 1, unitNow, regular, profit, "free delivery for the day at her usual price, the delivery paid from our margin");
+  };
+  return (preferQuantity ? quantity() ?? markdown() : markdown() ?? quantity()) ?? freeDelivery();
 }
 
 /**
