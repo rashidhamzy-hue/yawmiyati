@@ -17,6 +17,17 @@ for(const file of process.argv.slice(2)){
       console.log(`    ${Math.round(q.networkRequestTime??q.rendererStartTime)}→${Math.round(q.networkEndTime??0)} ${q.priority??""} ${Math.round((q.transferSize??0)/1024)}KB ${q.resourceType??""} ${u}`);
     }
   }
+  // Simulated (scored) vs observed timings, and how much the page asked for: under the simulated slow phone every
+  // request shares one connection, so the number and size of early requests decide the LCP image's "load delay".
+  const m=a["metrics"]?.details?.items?.[0]??{};
+  const all=a["network-requests"]?.details?.items??[];
+  const kinds={};for(const q of all){const k=q.resourceType??"?";kinds[k]=kinds[k]??{n:0,kb:0};kinds[k].n++;kinds[k].kb+=Math.round((q.transferSize??0)/1024);}
+  console.log(`  ## timings FCP ${Math.round(m.firstContentfulPaint??0)} (observed ${Math.round(m.observedFirstContentfulPaint??0)}) LCP ${Math.round(m.largestContentfulPaint??0)} (observed ${Math.round(m.observedLargestContentfulPaint??0)}) SI ${Math.round(m.speedIndex??0)} | requests ${all.length} ${JSON.stringify(kinds)}`);
+  const dep=a["network-dependency-tree-insight"]?.details?.items??[];
+  const chain=(nodes,depth=0,out=[])=>{for(const n of Object.values(nodes??{})){out.push("    "+"  ".repeat(depth)+String(n.url??n.request?.url??"").replace(/^https?:\/\/[^/]+/,"").slice(0,80)+" "+Math.round(n.navStartToEndTime??n.endTime??0));if(out.length<14)chain(n.children,depth+1,out);}return out;};
+  for(const it of dep){if(it.type==="list-section"||it.value?.chains){const lines=chain(it.value?.chains??{});if(lines.length){console.log("  ## critical chain (end ms)");console.log(lines.slice(0,14).join("\n"));}}}
+  const disc=a["lcp-discovery-insight"]?.details?.items?.[0]??a["lcp-discovery-insight"]?.details;
+  if(disc)console.log("  ## lcp discovery "+JSON.stringify(disc).slice(0,400));
   for(const id of ids){
     const x=a[id]; if(!x||x.score===null||x.score>=0.9) continue;
     console.log(`  ## ${id} ${x.displayValue??""}`);

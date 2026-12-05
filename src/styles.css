@@ -302,3 +302,9 @@ summary::-webkit-details-marker { display: none; }
 
 /* Far-below-the-fold blocks are laid out when the shopper gets near them, not before the first paint. */
 #main-content > section:nth-of-type(n+4), #main-content ~ footer { content-visibility: auto; contain-intrinsic-size: auto 640px; }
+
+/* Cart before its code runs (StoreCommerceGuard): the empty cart is in the page but hidden, the skeleton shows.
+   The head script marks <html data-cart-empty> for an empty cart, which swaps them before the first paint. */
+[data-cart-ssr-empty] { display: none; }
+html[data-cart-empty] [data-cart-ssr-empty] { display: block; }
+html[data-cart-empty] [data-cart-pending] { display: none; }

@@ -41,15 +41,15 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  // The stored cart arrives after the first paint. Until then the cart and order pages show a skeleton, not the
  // "your cart is empty" page for a moment (seen on staging, 30 Nov).
  const [hydrated,setHydrated]=useState(false);
- useEffect(()=>setHydrated(true),[]);
- if(type!=="order"&&!hydrated)return <StoreFrame market={market} focused={type==="checkout"}>{cartFallback}</StoreFrame>;
+ // Once the page code runs it draws the cart itself; the head script's mark is no longer needed (and must not show the
+ // empty cart for a moment after she adds products and comes back without reloading).
+ useEffect(()=>{setHydrated(true);document.documentElement.removeAttribute("data-cart-empty");},[]);
  if(type!=="order"&&offers.state==="ready"&&offerCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"}><Suspense fallback={cartFallback}><OfferCartPage market={market} type={type} versions={offers.versions}/></Suspense></StoreFrame>;
  if(type!=="order"&&offers.state==="off"&&shopCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"}><Suspense fallback={cartFallback}><ShopCartPage market={market} type={type}/></Suspense></StoreFrame>;
  const entry=content[type],Icon=entry.icon,path="/"+market,pc=pageCopy(market);
  const words={cart:{eyebrow:pc.cartEyebrow,title:pc.cartTitle,alt:pc.cartAlt},checkout:{eyebrow:pc.checkoutEyebrow,title:pc.checkoutTitle,alt:pc.checkoutAlt},order:{eyebrow:pc.orderEyebrow,title:pc.orderTitle,alt:pc.orderAlt}}[type];
  const copy=customerServiceCopy[market],shop=shopCopy(market);
- return <StoreFrame market={market}>
-  <section className="mx-auto max-w-6xl px-4 pb-20 pt-7 sm:px-6 sm:pt-12 lg:px-8">
+ const page=<section className="mx-auto max-w-6xl px-4 pb-20 pt-7 sm:px-6 sm:pt-12 lg:px-8">
    <nav aria-label={pc.crumbs} className="mb-6 text-sm text-muted-foreground"><a href={path} className="hover:text-primary">{pc.brand}</a> / {words.eyebrow}</nav>
    <div className="grid overflow-hidden rounded-[2rem] border bg-card shadow-soft md:grid-cols-2">
     <img src={entry.image} srcSet={editorialSrcSet(entry.image)} sizes={CART_PHOTO_SIZES} alt={words.alt} width={1200} height={800} fetchPriority="high" className="h-64 w-full object-cover md:h-full md:min-h-[480px]"/>
@@ -75,6 +75,14 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
      <p className="mt-6 text-xs leading-6 text-muted-foreground">{pc.browseHint} <a href={path+"/info/shipping-returns"} className="font-bold text-primary underline underline-offset-2">{pc.policiesLink}</a></p>
     </div>
    </div>
-  </section>
+  </section>;
+ // The stored cart is read in the browser. Before that, the server's page holds both the skeleton and the empty
+ // cart, and the head script (cartPhotoPrecheck) marks <html data-cart-empty> when this browser's cart is empty, so
+ // the empty cart and its photo show at once instead of after the page's code has run (cart LCP 4.5 s, 5 Dec:
+ // 2 s of it waiting for that code). A cart with products keeps the skeleton until its lines are drawn.
+ if(type!=="order"&&!hydrated)return <StoreFrame market={market} focused={type==="checkout"}>
+  <div data-cart-pending="">{cartFallback}</div>
+  {type==="cart"&&<div data-cart-ssr-empty="">{page}</div>}
  </StoreFrame>;
+ return <StoreFrame market={market}>{page}</StoreFrame>;
 }
