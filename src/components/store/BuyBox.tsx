@@ -16,7 +16,7 @@ export type BuyTarget={listing_id:string;slug:string;title:string;image:string|n
  * Quantity choice (single price and the approved "N for X" offers), the order buttons, and the bar that
  * keeps the order button under her thumb on phones once the main button scrolls away.
  */
-export function BuyBox({market,target,offers,onQuantity}:{market:MarketCode;target:BuyTarget;offers:readonly QuantityOffer[];onQuantity?:(quantity:number)=>void}){
+export function BuyBox({market,target,offers,onQuantity,perUnit=1}:{market:MarketCode;target:BuyTarget;offers:readonly QuantityOffer[];onQuantity?:(quantity:number)=>void;perUnit?:number}){
  const copy=shopCopy(market),unit=BigInt(target.price_minor);
  const real=offers.filter(o=>BigInt(o.price_minor)<unit*BigInt(o.quantity));
  const options=[1,...real.map(o=>o.quantity)].filter((q,i,a)=>a.indexOf(q)===i).sort((a,b)=>a-b).map(q=>({quantity:q,...priceForQuantity(unit,offers,q)})).filter(o=>o.quantity===1||o.saving>0n);
@@ -33,7 +33,8 @@ export function BuyBox({market,target,offers,onQuantity}:{market:MarketCode;targ
   io.observe(el);return()=>io.disconnect();
  },[]);
  useEffect(()=>{document.body.classList.add("yawmiyati-product-page");return()=>document.body.classList.remove("yawmiyati-product-page");},[]);
- const label=(q:number)=>q===1?copy.onePiece:q===2?copy.twoPieces:copy.pieces(q);
+ // A card that is a pack (3 bottles of one shampoo) counts its pieces: one pack is «3 قطع», never «قطعة واحدة» (5 Dec 2026).
+ const label=(q:number)=>{const n=q*Math.max(1,perUnit);return n===1?copy.onePiece:n===2?copy.twoPieces:copy.pieces(n);};
  const add=(go:boolean)=>{
   addToCart(market,{kind:"item",listing_id:target.listing_id,slug:target.slug,title:target.title,image:target.image,quantity:chosen.quantity});
   track("add_to_cart",{market,slug:target.slug,quantity:chosen.quantity,value_minor:chosen.total.toString(),source:go?"order_now":"add"});
