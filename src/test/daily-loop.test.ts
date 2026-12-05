@@ -16,7 +16,7 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
  const calls:{fn:string;args:any}[]=[];const saved:{brief?:any;proposals?:any[];reprice:any[];orders:any[];paused:string[];syncState?:any}={reprice:[],orders:[],paused:[]};
  const db={
   select:async(table:string,_q:string)=>{
-   if(table==="brain_settings")return [{daily_budget_microusd:10_000_000,delivery_rate_bps:null,stock_max_age_hours:72}];
+   if(table==="brain_settings")return [{daily_budget_microusd:10_000_000,delivery_rate_bps:null,stock_max_age_hours:72,...((state as {settings?:object}).settings??{})}];
    if(table==="brain_runs")return [{summary:{prefilter:{taager_success_median_bps:3200}}}];
    if(table==="taager_catalog")return state.lastSync===null?[]:[{synced_at:state.lastSync??"2026-11-27T20:00:00Z"}];
    if(table==="order_sync_state")return [{synced_through:"2026-11-01T00:00:00Z"}];
@@ -152,6 +152,16 @@ describe("the brain's daily loop",()=>{
   expect(saved.proposals!.map(p=>p.kind+":"+p.ref).sort()).toEqual(["retire_product:d","retire_product:e"]);
   // It never publishes, approves or flips a switch.
   expect(calls.map(c=>c.fn).filter(f=>/publish|decide|release|autopilot|approve/.test(f))).toEqual([]);
+ });
+ it("proposes no new products where the owner switched them off (5 Dec: no new Saudi products until Saudi is 10/10)",async()=>{
+  const A=listing("a","SKU-A");
+  const off=fakeDb({listings:[A],windows:[win(A)],settings:{propose_new_products:false}} as never);
+  await runDaily(deps(off.db));
+  expect(off.calls.some(c=>c.fn==="brain_daily_candidates")).toBe(false);
+  expect((off.saved.proposals??[]).filter((p:any)=>p.kind==="add_product")).toEqual([]);
+  const on=fakeDb({listings:[A],windows:[win(A)]});
+  await runDaily(deps(on.db));
+  expect(on.calls.some(c=>c.fn==="brain_daily_candidates")).toBe(true);
  });
  it("puts safe re-prices live by the rules before working out offers; the brief asks the owner for none of them (5 Dec)",async()=>{
   const A=listing("a","SKU-A",{price_minor:9900});
