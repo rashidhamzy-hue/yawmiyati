@@ -156,6 +156,8 @@ export type PublicProductPage={listing_id:string;category:PublicCategorySlug|nul
  bundle:{name:string|null;quantity:number;image:string|null;what:string|null}[];
  /** "low" only when the supplier itself reports low quantity for this product right now. Never invented. */
  stock_signal:"low"|null;
+ /** The same product in other colours (one page each); empty unless the database sends a group of 2+ (5 Dec 2026). */
+ colours:{slug:string;colour:ColourKey;current:boolean}[];
  /** Owner-approved time-limited price running now; was_price_minor only when that price was really charged before. */
  sale:{price_minor:number;ends_at:string;was_price_minor:number|null}|null;
  free_delivery:boolean;delivery_included:boolean};
@@ -163,6 +165,15 @@ const text=(v:unknown,max:number)=>typeof v==="string"?v.trim().slice(0,max):"";
 const list=(v:unknown,max:number)=>Array.isArray(v)?v.slice(0,max):[];
 const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
 /** Null when the response is not a released page for exactly this listing and market. */
+export const COLOUR_KEYS=["black","white","red","blue","pink","grey","beige","brown","green","gold","silver","purple","navy"] as const;
+export type ColourKey=typeof COLOUR_KEYS[number];
+/** A colour group: 2-8 known colours, distinct slugs and colours, exactly one marked as this page. Anything else: no choice shown. */
+function colourChoices(v:unknown):PublicProductPage["colours"]{
+ const rows=list(v,8).filter(record).filter(c=>typeof c["slug"]==="string"&&c["slug"].length>0&&c["slug"].length<=200&&!/[/?#\\]/.test(c["slug"])&&(COLOUR_KEYS as readonly string[]).includes(c["colour"] as string))
+  .map(c=>({slug:c["slug"] as string,colour:c["colour"] as ColourKey,current:c["current"]===true}));
+ if(rows.length<2||new Set(rows.map(r=>r.slug)).size!==rows.length||new Set(rows.map(r=>r.colour)).size!==rows.length||rows.filter(r=>r.current).length!==1)return [];
+ return rows;
+}
 export function parsePublicProductPage(data:unknown,market:MarketCode,listingId:string):PublicProductPage|null{
  if(!record(data)||data.release!=="public_approved"||data.market!==market||data.listing_id!==listingId||!record(data.page))return null;
  const p=data.page,seo=record(p.seo)?p.seo:{};
@@ -187,6 +198,7 @@ export function parsePublicProductPage(data:unknown,market:MarketCode,listingId:
    .map(b=>{const name=text(b.name,160),what=text(b.what,200);return {name:name&&!/[A-Za-z]{4,}/.test(name)?name:null,quantity:b.quantity as number,image:isProductMediaId(b.image)?b.image as string:null,
      what:what&&!/[A-Za-z]{4,}/.test(what)?what:null};}),
   stock_signal:data.stock_signal==="low"?"low":null,
+  colours:colourChoices(data["colours"]),
   sale:record(data.sale)&&minorNumber(data.sale.price_minor)&&futureIso(data.sale.ends_at,Date.now())
    ?{price_minor:data.sale.price_minor,ends_at:data.sale.ends_at,was_price_minor:minorNumber(data.sale.was_price_minor)&&data.sale.was_price_minor>data.sale.price_minor?data.sale.was_price_minor:null}:null,
   free_delivery:data.free_delivery===true,delivery_included:data.delivery_included===true};
