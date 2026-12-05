@@ -44,7 +44,7 @@ const build=(market:MarketCode)=>{
  setChip:"طقم يومياتي",setContains:"يحتوي الطقم على",setSave:(amount:string)=>"وفّري "+amount+" مقارنةً بشراء القطع منفردة",addSet:"أضيفي الطقم",
  // Daily offers: the section is named after the day; the countdown is to the real end (midnight in the market).
  dailyTitle:(day:string)=>"عروض "+day,dailyNav:"عروض اليوم",dailyIntro:"أسعار خاصة بهذا اليوم فقط، تنتهي عند منتصف الليل.",
- dailySeeAll:"كل عروض اليوم",priceToday:"سعر اليوم",
+ dailySeeAll:"كل عروض اليوم",priceToday:"سعر اليوم",dailyFreeDelivery:"توصيل مجاني اليوم",
  dailyEndsIn:(hours:number,minutes:number)=>hours>=1?"تنتهي العروض بعد "+counted(hours,NOUNS.hour,true)+(minutes>=1?" و"+counted(minutes,NOUNS.minute,true):""):minutes>=1?"تنتهي العروض بعد "+counted(minutes,NOUNS.minute,true):"تنتهي العروض بعد أقل من دقيقة",
  dailyQuantity:(n:number,amount:string)=>counted(n,NOUNS.piece)+" بسعر "+amount,
  dailyEmptyTitle:"لا توجد عروض لهذا اليوم",dailyEmptyBody:"تتجدّد عروض اليوم عند منتصف الليل. تصفّحي الأطقم وبقية العروض.",

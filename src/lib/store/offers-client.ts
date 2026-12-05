@@ -42,7 +42,7 @@ export const OFFER_PROBLEMS: Record<string, string> = {
 };
 /** One daily offer as the owner sees it: profit per delivered order in US dollars at the cost that decides, and why it is unsafe when it is. */
 export type OwnerDailyOffer = {
-  id: string; day: string; kind: "taager_sale" | "quantity" | "markdown"; status: "proposed" | "approved" | "rejected"; listing_id: string; slug: string | null; title: string | null; category: string | null;
+  id: string; day: string; kind: "taager_sale" | "quantity" | "markdown" | "free_delivery"; status: "proposed" | "approved" | "rejected"; listing_id: string; slug: string | null; title: string | null; category: string | null;
   quantity: number; price_minor: number; regular_minor: number | null; was_price_minor: number | null; price_usd: number | null; regular_usd: number | null;
   profit_usd: number | null; profit_full_usd: number | null; profit_taager_usd: number | null; required_usd: number | null; margin_pct: number | null;
   starts_at: string | null; ends_at: string | null; problem: string | null; meta: { why?: string; saving_pct?: number } | null; decided_via: "owner" | "autopilot" | null; live: boolean;

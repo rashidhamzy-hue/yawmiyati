@@ -136,6 +136,14 @@ describe("daily offers: what the storefront accepts",()=>{
   expect(parseDailyOffers({...good,offers:[{...good.offers[0],slug:"a/b"},{...good.offers[2],quantity:1},good.offers[1],good.offers[1]]},"sa",now)!.offers).toHaveLength(1);
   expect(parseDailyOffers(null,"sa",now)).toBeNull();
  });
+ it("accepts a free-delivery day: one piece, its usual price, cheaper than with delivery; never a crossed-out price (5 Dec)",()=>{
+  const fd={id:"5",kind:"delivery",listing_id:"e",slug:"lamp",title:"مصباح",image:null,category:"home",quantity:1,price_minor:12900,regular_minor:15700,was_price_minor:15700};
+  const d=parseDailyOffers({...good,offers:[fd]},"sa",now)!;
+  expect(d.offers[0]).toMatchObject({kind:"delivery",price_minor:12900,regular_minor:15700,was_price_minor:null});
+  expect(parseDailyOffers({...good,offers:[{...fd,quantity:2}]},"sa",now)).toBeNull();
+  expect(parseDailyOffers({...good,offers:[{...fd,regular_minor:12900}]},"sa",now)).toBeNull();
+  expect(parseDailyOffers({...good,offers:[{...fd,kind:"gift"}]},"sa",now)).toBeNull();
+ });
  it("counts the real time left",()=>{
   expect(timeLeft("2026-12-01T21:00:00Z",now)).toEqual({hours:11,minutes:0});
   expect(timeLeft("2026-12-01T21:00:00Z",Date.parse("2026-12-01T20:58:30Z"))).toEqual({hours:0,minutes:1});
@@ -155,7 +163,7 @@ describe("daily offers: wording",()=>{
    expect(c.dailyEndsIn(0,0)).toBe("تنتهي العروض بعد أقل من دقيقة");
    expect(c.dailyQuantity(2,"249 ر.س")).toBe("قطعتان بسعر 249 ر.س");
    expect(c.dailyQuantity(3,"249 ر.س")).toBe("3 قطع بسعر 249 ر.س");
-   for(const t of [c.dailyTitle(DAY_NAMES[5]),c.dailyIntro,c.dailySeeAll,c.priceToday,c.dailyEmptyTitle,c.dailyEmptyBody,c.dailyNav,c.dailyEndsIn(3,4)])expect(languageFindings(t,m)).toEqual([]);
+   for(const t of [c.dailyTitle(DAY_NAMES[5]),c.dailyIntro,c.dailySeeAll,c.priceToday,c.dailyFreeDelivery,c.dailyEmptyTitle,c.dailyEmptyBody,c.dailyNav,c.dailyEndsIn(3,4)])expect(languageFindings(t,m)).toEqual([]);
   }
  });
 });
@@ -181,6 +189,11 @@ describe("daily offers: the section",()=>{
   expect(html.match(/data-price-today/g)).toHaveLength(3);
   expect(html).toContain("قطعتان بسعر");expect(html).toContain("بدلًا من");
   expect(html.match(/data-product-tile/g)).toHaveLength(4);
+  // A free-delivery day: the usual price, «توصيل مجاني اليوم», and what it costs with delivery; no crossed-out price.
+  state.data={...d,offers:[...d.offers,{id:"5",kind:"delivery",listing_id:"e",slug:"mug",title:"كوب",image:null,category:null,quantity:1,price_minor:12900,regular_minor:15700,was_price_minor:null}]};
+  const fd=renderToStaticMarkup(<DailyOffersSection market="sa"/>);
+  expect(fd).toContain("توصيل مجاني اليوم");expect(fd).toContain('data-daily-offer="delivery"');expect(fd.match(/<s /g)).toHaveLength(1);
+  expect(fd.match(/data-free-delivery-today/g)).toHaveLength(1);
   vi.doUnmock("../lib/store/daily-offers");
  });
 });
