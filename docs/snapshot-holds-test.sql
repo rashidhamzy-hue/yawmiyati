@@ -73,5 +73,15 @@ begin
  if not public.public_snapshot_ok('sa') then raise exception 'not prepared after the rebuild'; end if;
  select * into c from public.public_catalog('sa',100,0) x where x.listing_id=la;
  if c.price_minor<>'15900' or not c.offer then raise exception 'after rebuild: %',to_jsonb(c); end if;
+
+ -- 5. A rebuild computes the shared offer pieces once (snapshot_build_once) and leaves nothing behind: no marker, no
+ --    work rows; outside a rebuild the three functions compute live.
+ if coalesce(current_setting('yawmiyati.snapshot_build', true), '') <> '' then raise exception 'rebuild marker left set'; end if;
+ if exists (select 1 from public.snapshot_work_daily) or exists (select 1 from public.snapshot_work_perks) or exists (select 1 from public.snapshot_work_quantity) then
+   raise exception 'work rows left behind'; end if;
+ delete from public.store_offers where store_code='sa' and listing_id=la and kind='quantity';
+ if exists (select 1 from public.store_quantity_offers('sa') where listing_id=la) then raise exception 'deals not computed live outside a rebuild'; end if;
+ if (select jsonb_agg(to_jsonb(x) order by x.listing_id) from public.store_listing_perks('sa') x) is distinct from (select jsonb_agg(to_jsonb(x) order by x.listing_id) from public.store_listing_perks_compute('sa') x) then
+   raise exception 'perks differ from the computation'; end if;
 end $$;
 rollback;
