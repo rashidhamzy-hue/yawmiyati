@@ -38,7 +38,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
   free_delivery:page.free_delivery,delivery_included:page.delivery_included,low_stock:page.stock_signal==="low"});},[market,detail.slug]); // eslint-disable-line react-hooks/exhaustive-deps
  return <article dir="rtl" aria-label={copy.productDetails} className="space-y-10">
   <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
-   <div className="min-w-0 lg:sticky lg:top-28 lg:self-start"><ProductGallery market={market} images={galleryImages(page,detail.title)} videos={page.videos}/></div>
+   <div className="min-w-0 lg:sticky lg:top-28 lg:self-start"><ProductGallery market={market} images={galleryImages(page,detail.title)} videos={page.videos} count={quantity}/></div>
    <div className="min-w-0 space-y-5">
     <div className="space-y-2">
      {(page.bundle.length>0||page.stock_signal==="low")&&<p className="flex flex-wrap gap-2">

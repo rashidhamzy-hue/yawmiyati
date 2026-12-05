@@ -65,6 +65,13 @@ describe("released listings with pictures",()=>{
   expect(two.closest("label")).toHaveTextContent(/وفّري.*29/);
   expect(screen.queryByRole("radio",{name:/3 قطع/})).toBeNull();
   expect(screen.getAllByRole("radio")).toHaveLength(2);
+  // Choosing two pieces puts «قطعتان» on the photos; back to one, the badge goes (5 Dec 2026: a one-jar photo beside an order for three).
+  expect(container.querySelector("[data-gallery-count]")).toBeNull();
+  fireEvent.click(two);
+  await waitFor(()=>expect(container.querySelector("[data-gallery-count]")).toHaveAttribute("data-gallery-count","2"));
+  expect(container.querySelector("[data-gallery-count]")).toHaveTextContent("قطعتان");
+  fireEvent.click(screen.getByRole("radio",{name:/قطعة واحدة/}));
+  await waitFor(()=>expect(container.querySelector("[data-gallery-count]")).toBeNull());
   expect(screen.getByText("سيروم الشعر")).toBeInTheDocument();expect(screen.getByText("× 2")).toBeInTheDocument();
   // The video downloads nothing until she presses play.
   expect(container.querySelector("video")).toBeNull();
