@@ -9,7 +9,7 @@ import { normalizeTaager, TAAGER_MAPPING, type TaagerCatalogRow } from "./taager
 import { capabilityReport, offerKind, type FieldMapping } from "./catalog-analysis.ts";
 import { audiencePrompt, parseAudience, prefilterRank, prefilterScan, finalScore, selectFinal, merchandise, type PrefilterRow, type StoreCategory } from "./selection.ts";
 import { decidePrice, freeDeliveryThreshold, marketReference, type PriceDecision } from "./economics.ts";
-import { quantityOffersDual, salePlan, taagerFacts, titleOverlap, type StockPoint } from "./taager-economics.ts";
+import { quantityOffersDual, salePlan, taagerFacts, titleOverlap, type StockPoint, type TaagerRank } from "./taager-economics.ts";
 import { orderPictures, parsePictureVerdicts, picturePrompt } from "./bundles.ts";
 import { batchId, batchResults, callClaude, createBatch, estimateMax, extractJson, getBatch, jsonAnswer, messageParams, parseBatchId, readMessage, type BatchLine, type BatchRequest, type CallResult, type Metered } from "./anthropic.ts";
 import { settleReview, type ReviewProblem } from "./page-review.ts";
@@ -206,7 +206,8 @@ async function stagePrefilter(d: Deps, run: Run, m: MarketFacts, settings: Setti
     const page = await d.db.select<OfferRow>("supplier_offers", `select=${PREFILTER_COLS}&store_code=eq.${run.store_code}&last_run_id=eq.${run.id}&order=product_id,variation_id&limit=${PREFILTER_BATCH}&offset=${c.pf.offset}`);
     const offers = page.map((o) => ({ ...o, raw: {}, store_code: run.store_code, provider: o.provider ?? "taager_woo", revision: "" })) as OfferRow[];
     if (!offers.length && c.pf.offset === 0) throw Error("no_products_ingested");
-    const rows = prefilterScan(offers, mapping, m, { stockHistory: await loadStockHistory(d, run.store_code, offers.map((o) => o.sku).filter((x): x is string => !!x)), now });
+    const skus = offers.map((o) => o.sku).filter((x): x is string => !!x);
+    const rows = prefilterScan(offers, mapping, m, { stockHistory: await loadStockHistory(d, run.store_code, skus), taagerRanks: await loadTaagerRanks(d, run.store_code), now });
     for (let i = 0; i < rows.length; i += 350) {
       await d.db.upsert("brain_product_analysis", rows.slice(i, i + 350).map((r) => ({ run_id: run.id, store_code: run.store_code, ...r, updated_at: new Date().toISOString() })), "run_id,product_id,variation_id");
     }
@@ -274,6 +275,18 @@ async function loadStockHistory(d: Deps, store: string, skus: string[]): Promise
       const part = skus.slice(i, i + 120).map((x) => `"${x.replace(/"/g, "")}"`).join(",");
       const rows = await d.db.select<{ sku: string; observed_at: string; stock_low: number }>("taager_stock_history", `select=sku,observed_at,stock_low&market=eq.${store}&sku=in.(${encodeURIComponent(part)})&observed_at=gte.${since}&order=sku.asc,observed_at.asc&limit=5000`);
       for (const r of rows) out.set(r.sku, [...(out.get(r.sku) ?? []), { at: r.observed_at, low: r.stock_low }]);
+    }
+  } catch { /* demand signals are optional */ }
+  return out;
+}
+/** Taager's best-seller and featured lists for the market (sync v6). Missing table or rows = no signal. */
+async function loadTaagerRanks(d: Deps, store: string): Promise<Map<string, TaagerRank>> {
+  const out = new Map<string, TaagerRank>();
+  try {
+    for (const r of await d.db.select<{ sku: string; section: string; rank: number }>("taager_sections", `select=sku,section,rank&market=eq.${store}&limit=2000`)) {
+      const cur = out.get(r.sku) ?? { best_seller_rank: null, featured: false };
+      if (r.section === "best_seller") cur.best_seller_rank = r.rank; else if (r.section === "featured") cur.featured = true;
+      out.set(r.sku, cur);
     }
   } catch { /* demand signals are optional */ }
   return out;
