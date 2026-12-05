@@ -84,6 +84,7 @@ export const STORE_CHECK_RULES: Record<string, string> = {
   no_quantity_deal: "she would buy several (beauty, fashion, home, organizing, up to $60) and Taager sells 2+ cheaper, but no quantity deal is on",
   no_category: "not in any store section",
   duplicate_on_store: "the same product is on the store twice (a Taager pack of it that cannot fold into its card, or the same SKU listed twice)",
+  same_product_twice: "another product on the store has the same Taager name (the same product under another Taager SKU): keep one card",
   set_dearer_than_its_pieces: "a set that costs as much as or more than buying its pieces, which are all on the store",
   // The daily price audit (functions/_shared/brain/price-audit.ts).
   price_margin_below_band: "price audit: margin under 15%", price_margin_above_band: "price audit: margin above 50% with no approved reason",
