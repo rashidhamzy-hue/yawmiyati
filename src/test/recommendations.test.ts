@@ -12,11 +12,23 @@ const rows=[
 ];
 afterEach(()=>window.localStorage.clear());
 describe("recommendations from the released catalogue",()=>{
- it("complete the set pairs partner sections, skips other packs of the same product and anything dearer",()=>{
-  const set=completeTheSet(rows[0]!,rows);
-  expect(set.map(r=>r.slug)).toEqual(["rack","lamp","blender"]);
-  expect(set.some(r=>r.slug==="grill-2"||r.slug==="sofa"||r.slug==="serum")).toBe(false);
+ it("complete the set offers only other pieces of the product's own routine, never another pack, never dearer",()=>{
+  const hair=[row("styler","مكواة شعر بالبخار وصفائح سيراميك","beauty",20000,1),row("styler-2","عرض قطعتين مكواة شعر بالبخار وصفائح سيراميك","beauty",15000,2),
+   row("comb","مشط فك تشابك الشعر","beauty",3000,3),row("comb-b","مشط خشبي للشعر","beauty",2500,4),row("oil","زيت الشعر بالأرغان","beauty",5000,5),
+   row("pricey-oil","زيت شعر فاخر","beauty",90000,6),row("rack","رف تنظيم المطبخ","organize",9900,7)];
+  const set=completeTheSet(hair[0]!,hair);
+  expect(set.map(r=>r.slug)).toEqual(["comb","oil","comb-b"]); // one per role first, then the rest of the routine
+  expect(set.some(r=>r.slug==="styler-2"||r.slug==="pricey-oil"||r.slug==="rack")).toBe(false);
   expect(sameness(rows[0]!.title,rows[1]!.title)).toBeGreaterThan(0.7);
+ });
+ it("a product that belongs to no routine gets no complete-the-set (security camera, 5 Dec 2026)",()=>{
+  const live=[row("cam","كاميرا مراقبة خارجية لاسلكية بالطاقة الشمسية","home",23900,1),row("cabinet","خزانة مطبخ معدنية بيضاء تحت الحوض","kitchen",16500,2),
+   row("pillow","وسادة تدليك الرقبة بالتسخين","wellness",13900,3),row("stove","موقد رحلات بشعلتين","home",20900,4)];
+  expect(completeTheSet(live[0]!,live)).toEqual([]);
+  expect(completeTheSet(rows[0]!,rows)).toEqual([]);
+  // A routine counts only in its sections: a kitchen peeler is not a skin-care step.
+  const mixed=[row("peeler","مقشرة كهربائية لاسلكية مع خلاط يدوي","kitchen",19900,1),row("wash","غسول الرماد البركاني للوجه","beauty",11900,2)];
+  expect(completeTheSet(mixed[0]!,mixed)).toEqual([]);
  });
  it("related products prefer the same section and never repeat the product itself",()=>{
   const related=relatedProducts(rows[0]!,rows,3).map(r=>r.slug);
@@ -37,7 +49,8 @@ describe("recommendations from the released catalogue",()=>{
   expect(cartAddOns([counted[5]!],counted,4,100000n).map(r=>r.slug)).toEqual(cartAddOns([counted[5]!],counted,4).map(r=>r.slug));
  });
  it("is the same for every shopper: results depend only on the catalogue and the inputs",()=>{
-  expect(completeTheSet(rows[0]!,rows)).toEqual(completeTheSet(rows[0]!,[...rows].reverse()));
+  const hair=[row("styler","مكواة شعر بالبخار","beauty",20000,1),row("comb","مشط للشعر","beauty",3000,1),row("oil","زيت الشعر","beauty",3000,1)];
+  expect(completeTheSet(hair[0]!,hair)).toEqual(completeTheSet(hair[0]!,[...hair].reverse()));
  });
 });
 describe("viewed before stays in the browser and needs consent",()=>{

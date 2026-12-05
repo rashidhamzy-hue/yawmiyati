@@ -1,4 +1,5 @@
 import {SECTION_AFFINITY} from "../../../supabase/functions/_shared/brain/affinity";
+import {BUNDLE_THEMES,themeRole} from "../../../supabase/functions/_shared/brain/bundles";
 import type {PublicListing} from "./public-catalog";
 import {normalizeSearch} from "./smart-search";
 
@@ -26,19 +27,32 @@ export function relatedProducts(current:PublicListing,rows:readonly PublicListin
   .sort((a,b)=>b.score-a.score||a.r.slug.localeCompare(b.r.slug)).slice(0,limit).map(x=>x.r);
 }
 /**
- * "Complete the set": things that go WITH the product, from the sections the brain pairs with its section.
- * Never another version of the same product, and never dearer than the product itself, so it reads as an add-on.
+ * "Complete the set": things that go WITH the product. A piece qualifies only when it fills ANOTHER role of a routine
+ * the product itself belongs to (BUNDLE_THEMES: a hair styler goes with a brush and a hair oil). A product that belongs
+ * to no routine gets no "complete the set" at all (5 Dec 2026: a security camera was offered a kitchen cabinet, a neck
+ * pillow and a camping stove because their sections are paired). Never another version of the same product, and never
+ * dearer than the product itself, so it reads as an add-on.
  */
 export function completeTheSet(current:PublicListing,rows:readonly PublicListing[],limit=3):PublicListing[]{
- const cat=section(current),partners=affinity(cat),price=BigInt(current.price_minor);
- if(!cat)return [];
- const pool=rows.filter(r=>sameMarket(current,r)&&sameness(current.title,r.title)<0.5&&BigInt(r.price_minor)<=price);
- const pick=(slugs:readonly string[])=>pool.filter(r=>slugs.includes(section(r)??"")).sort((a,b)=>order(a)-order(b)||a.slug.localeCompare(b.slug));
- const out:PublicListing[]=[];
- // One from each partner section first for variety, then fill from the product's own section.
- for(const p of partners){const hit=pick([p]).find(r=>!out.includes(r));if(hit)out.push(hit);}
- for(const r of [...pick([cat]),...pick(partners)])if(out.length<limit&&!out.includes(r))out.push(r);
- return out.slice(0,limit);
+ const price=BigInt(current.price_minor);
+ // A routine counts only in its own sections: an electric vegetable peeler («مقشرة») is not a skin-care step.
+ const inTheme=(t:{sections:string[]},r:PublicListing)=>t.sections.includes(section(r)??"");
+ const themes=BUNDLE_THEMES.flatMap(t=>{const role=inTheme(t,current)?themeRole(t.id,current.title):null;return role?[{id:t.id,role,t}]:[];});
+ if(!themes.length)return [];
+ const pool=rows.filter(r=>sameMarket(current,r)&&sameness(current.title,r.title)<0.5&&BigInt(r.price_minor)<=price)
+  .sort((a,b)=>order(a)-order(b)||a.slug.localeCompare(b.slug));
+ const out:PublicListing[]=[],roles=new Set<string>();
+ // One piece per role first (a brush and an oil beat two brushes), then any other piece of the same routines.
+ for(const pass of [0,1])for(const r of pool){
+  if(out.length>=limit)break;
+  if(out.includes(r))continue;
+  const fit=themes.map(t=>({t,role:inTheme(t.t,r)?themeRole(t.id,r.title):null})).find(x=>x.role&&x.role!==x.t.role);
+  if(!fit)continue;
+  const key=fit.t.id+":"+fit.role;
+  if(pass===0&&roles.has(key))continue;
+  roles.add(key);out.push(r);
+ }
+ return out;
 }
 /** Add-ons for the cart: partner-section products not already in it, cheaper than what she is already buying. */
 export function cartAddOns(inCart:readonly PublicListing[],rows:readonly PublicListing[],limit=4,gapMinor:bigint=0n):PublicListing[]{
