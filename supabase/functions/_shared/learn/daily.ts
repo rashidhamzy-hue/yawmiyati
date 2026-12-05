@@ -117,8 +117,13 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   // 5. Re-price from Taager's current cost and the dated shop prices. Proposals only; the floor itself is enforced by the database.
   const repriceOut = await attempt("reprice", async () => {
     const r = await proposeReprices(d.db, d.market, m, planning, listings, true);
-    return { changes: r.changes, pauses: r.pauses, examples: r.examples };
-  }, { changes: 0, pauses: 0, examples: [] as { title: string; reason: string }[] });
+    // Safe proposals go live by the rules (the same checks as the owner's button), before the offers are worked out.
+    // A failure here leaves the proposals saved (the step still reports them) and says so in the brief.
+    const rules = await d.db.rpc<{ enabled?: boolean; applied?: number; refused?: number; superseded?: number; left?: number }>("brain_reprice_apply_rules", { p_store: d.market })
+      .catch((e) => { steps.reprice_rules = "failed: " + String(e).slice(0, 120); return null; });
+    if (rules?.enabled) steps.reprice_rules = `${Number(rules.applied) || 0} applied by the rules, ${Number(rules.refused) || 0} refused, ${Number(rules.left) || 0} left for review`;
+    return { changes: r.changes, pauses: r.pauses, examples: r.examples, applied: Number(rules?.applied) || 0 };
+  }, { changes: 0, pauses: 0, examples: [] as { title: string; reason: string }[], applied: 0 });
 
   // 6. Products whose finished orders are mostly refused: hidden now (protects the delivery rate), shown in the brief.
   const pausedToday: { title: string; reason: string }[] = [];

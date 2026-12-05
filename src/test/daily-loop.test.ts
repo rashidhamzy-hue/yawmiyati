@@ -34,6 +34,7 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
    if(fn==="brain_daily_listings")return state.listings;
    if(fn==="scorecard_window")return args.p_days===1?state.windows.map(w=>({...w,counts:{...w.counts,orders:Math.min(w.counts.orders,2)}})):state.windows;
    if(fn==="brain_reprice_save"){saved.reprice.push(...args.p_rows);return args.p_rows.length;}
+   if(fn==="brain_reprice_apply_rules")return (state as {repriceRules?:unknown}).repriceRules??{enabled:true,applied:saved.reprice.filter((r:any)=>r.action==="change").length,refused:0,superseded:0,left:saved.reprice.filter((r:any)=>r.action==="pause").length};
    if(fn==="brain_pause_listing"){saved.paused.push(args.p_listing);return true;}
    if(fn==="brain_daily_candidates")return state.candidates??[];
    if(fn==="brain_spent_today")return 120000;
@@ -150,6 +151,17 @@ describe("the brain's daily loop",()=>{
   expect(saved.proposals!.map(p=>p.kind+":"+p.ref).sort()).toEqual(["retire_product:d","retire_product:e"]);
   // It never publishes, approves or flips a switch.
   expect(calls.map(c=>c.fn).filter(f=>/publish|decide|release|autopilot|approve/.test(f))).toEqual([]);
+ });
+ it("puts safe re-prices live by the rules before working out offers; the brief asks the owner for none of them (5 Dec)",async()=>{
+  const A=listing("a","SKU-A",{price_minor:9900});
+  const shop=(sku:string,price:number)=>({sku,retailer:"noon",url:"https://noon.com/"+sku,price_minor:price,delivery_minor:null,match:"exact",confidence:0.9,credible:true});
+  const {db,calls,saved}=fakeDb({listings:[A],windows:[win(A)],evidence:[shop("SKU-A",17900),shop("SKU-A",18900)],repriceRules:{enabled:true,applied:1,refused:0,superseded:0,left:0}} as any);
+  const r=await runDaily(deps(db));
+  const order=calls.map(c=>c.fn);
+  expect(order.indexOf("brain_reprice_apply_rules")).toBeGreaterThan(order.lastIndexOf("brain_reprice_save"));
+  expect(order.indexOf("brain_reprice_apply_rules")).toBeLessThan(order.indexOf("brain_offer_inputs_core"));
+  expect(r.steps.reprice_rules).toBe("1 applied by the rules, 0 refused, 0 left for review");
+  expect(saved.brief.to_approve.price_changes).toBe(Math.max(0,saved.reprice.length-1));
  });
  it("keeps going when a step fails, and says so in the brief",async()=>{
   const {db,saved}=fakeDb({listings:[listing("a","SKU-A")],windows:[],lastSync:"2026-11-20T00:00:00Z"});

@@ -15,7 +15,8 @@ export type BriefInput = {
   sources: (SourceCounts & { source: string; medium: string; campaign: string })[];
   orders: { placed: number; delivered: number; refused: number; returned: number; unreachable: number; cancelled: number; open: number; unknown_status: number; profit_delivered_minor: number };
   sync: { last_sync_at: string | null; max_age_hours: number; orders_connected: boolean; analytics_connected: boolean; order_sync_error?: string | null };
-  reprice: { changes: number; pauses: number; examples: { title: string; reason: string }[] };
+  /** applied: changes the rules already put live this morning (brain_reprice_apply_rules); they wait for nobody. */
+  reprice: { changes: number; pauses: number; examples: { title: string; reason: string }[]; applied?: number };
   paused_today: { title: string; reason: string }[];
   add: { sku: string; product_id: number; title: string; why: string; margin_pct: number | null; profit_usd: number | null }[];
   search_gaps: { query: string; searches: number }[];
@@ -99,6 +100,6 @@ export function buildBrief(i: BriefInput): Brief {
     health: { sync_age_hours: syncAge, sync_ok: syncAge !== null && syncAge <= i.sync.max_age_hours, orders_connected: i.sync.orders_connected, analytics_connected: i.sync.analytics_connected,
       unknown_order_statuses: i.orders.unknown_status, spend_today_usd: i.spend_today_usd, daily_cap_usd: i.daily_cap_usd, notes: i.notes },
     taager_rules: i.taager_rules ?? null,
-    to_approve: { products_to_add: i.add.length, products_to_retire: retire.length, price_changes: i.reprice.changes + i.reprice.pauses, offers: i.offers_waiting },
+    to_approve: { products_to_add: i.add.length, products_to_retire: retire.length, price_changes: Math.max(0, i.reprice.changes + i.reprice.pauses - (i.reprice.applied ?? 0)), offers: i.offers_waiting },
   };
 }
