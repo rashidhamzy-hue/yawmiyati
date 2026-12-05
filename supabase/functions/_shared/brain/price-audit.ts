@@ -170,6 +170,15 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
     }
     for (const d of input.daily_offers.filter((x) => x.listing_id === l.listing_id)) {
       const q = Math.max(1, d.quantity);
+      // A free-delivery day (5 Dec): her usual price, and we pay the delivery (the dearest fee the market can charge us).
+      if (d.kind === "free_delivery") {
+        const fee = worstDeliveryFee(m), pf = l.cost_minor === null ? null : profitDelivered(d.price_minor, inputs, m, l.delivery_included) - fee;
+        offerRows.push({ kind: `daily ${d.offer_day} (free delivery)`, quantity: 1, price_minor: d.price_minor, profit_minor: pf, profit_usd: usd(pf) });
+        if (d.price_minor !== l.price_minor) flags.add("offer_problem");
+        if (d.regular_minor !== null && (d.regular_minor <= l.price_minor || d.regular_minor > l.price_minor + fee)) flags.add("was_price_not_real");
+        if (pf !== null && pf < floor) flags.add("profit_under_floor");
+        continue;
+      }
       const p = l.cost_minor === null ? null : q === 1 ? profitDelivered(d.price_minor, inputs, m, l.delivery_included) : comboProfit([{ cost_minor: l.cost_minor, quantity: q }], d.price_minor, m);
       offerRows.push({ kind: `daily ${d.offer_day}` + (q > 1 ? ` (${q} for)` : ""), quantity: q, price_minor: d.price_minor, profit_minor: p, profit_usd: usd(p) });
       // A crossed-out price, where the store shows one, is today's own price, and the product sold at it for a day before.
