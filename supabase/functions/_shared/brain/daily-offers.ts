@@ -22,6 +22,8 @@ export type DailyListing = {
   supplier_sale?: { price_minor: number | null; cost_minor: number | null; starts_at: string | null; expires_at: string | null } | null;
   standing_sale_minor?: number | null; standing_quantity?: { quantity: number; price_minor: number }[];
   delivery_included?: boolean; in_sets?: { price_minor: number; separate_minor: number; quantity: number }[]; last_offered?: string | null;
+  /** When the usual price started. A price cut needs it held a full day before the offer's day (5 Dec 2026). */
+  price_since?: string | null;
 };
 export type DailyInputs = { today: string; target: { day: string; starts_at: string; ends_at: string }; facts: DailyFacts; listings: DailyListing[] };
 export type DailyProposal = {
@@ -107,6 +109,9 @@ function candidateFor(l: DailyListing, i: DailyInputs, m: MarketFacts, dayStart:
   };
   // 3. A one-day lower price out of our own margin: about 20% off (at least 15%), never under the supplier's minimum.
   const markdown = (): Candidate | null => {
+    // Only on a usual price that held a full day before the offer's day: the card then shows it crossed out with the
+    // saving. A cut from a price set yesterday could show nothing but «سعر اليوم».
+    if (l.price_since && Date.parse(l.price_since) > Date.parse(i.target.starts_at) - DAY) return null;
     const lowest = Math.max(l.floor_minor ?? 1, l.cost_minor + 1);
     const p = pick(lowest, Math.floor(unitNow * (1 - MIN_SAVING)), Math.round(unitNow * 0.8), m, (v) => dailyProfit(v, l.cost_minor, l.floor_minor, f) >= dailyRequired(v, f) && setsOk(v));
     return p === null ? null : out("markdown", 1, p, unitNow, dailyProfit(p, l.cost_minor, l.floor_minor, f), "one-day lower price paid from the margin above the band's floor");
