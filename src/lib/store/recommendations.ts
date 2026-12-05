@@ -45,14 +45,17 @@ export function cartAddOns(inCart:readonly PublicListing[],rows:readonly PublicL
  if(!inCart.length)return [];
  const ids=new Set(inCart.map(r=>r.listing_id));
  const cats=new Set(inCart.flatMap(r=>{const c=section(r);return c?[c,...affinity(c)]:[];}));
+ // Her own sections first (a hair cream suggests beauty before a knee massager), then the sections paired with them.
+ const own=new Set<string>(inCart.flatMap(r=>{const c=section(r);return c?[c]:[];}));
+ const near=(r:PublicListing)=>{const c=section(r)??"";return own.has(c)?2:cats.has(c)?1:0;};
  const dearest=inCart.reduce((m,r)=>BigInt(r.price_minor)>m?BigInt(r.price_minor):m,0n);
  const fresh=rows.filter(r=>!ids.has(r.listing_id)&&r.currency===inCart[0]!.currency&&!inCart.some(c=>sameness(c.title,r.title)>=0.5));
- const usual=fresh.filter(r=>cats.has(section(r)??"")&&BigInt(r.price_minor)<=dearest).sort((a,b)=>order(a)-order(b)||a.slug.localeCompare(b.slug));
+ const usual=fresh.filter(r=>cats.has(section(r)??"")&&BigInt(r.price_minor)<=dearest).sort((a,b)=>near(b)-near(a)||order(a)-order(b)||a.slug.localeCompare(b.slug));
  if(gapMinor<=0n)return usual.slice(0,limit);
  // She is short of free delivery: first the cheapest pieces that count toward it AND close the gap on their own
  // (from her sections when there are any), then the usual suggestions. Never a piece that costs more than twice the gap.
  const closes=fresh.filter(r=>r.free_delivery===true&&BigInt(r.price_minor)>=gapMinor&&BigInt(r.price_minor)<=gapMinor*2n)
-  .sort((a,b)=>Number(cats.has(section(b)??""))-Number(cats.has(section(a)??""))||Number(BigInt(a.price_minor)-BigInt(b.price_minor))||a.slug.localeCompare(b.slug)).slice(0,Math.min(2,limit));
+  .sort((a,b)=>near(b)-near(a)||Number(BigInt(a.price_minor)-BigInt(b.price_minor))||a.slug.localeCompare(b.slug)).slice(0,Math.min(2,limit));
  const taken=new Set(closes.map(r=>r.listing_id));
  return [...closes,...usual.filter(r=>!taken.has(r.listing_id))].slice(0,limit);
 }

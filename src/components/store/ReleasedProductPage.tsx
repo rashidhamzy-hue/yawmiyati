@@ -59,7 +59,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className={"ym-price text-[1.75rem] leading-none "+(sale?"text-sale":"")} data-price="">{formatPrice(price,market)}</span>
       {/* Crossed out only when the database confirms the product was sold at that price before the offer. */}
       {sale?.was_price_minor&&<s className="text-base text-muted-foreground" data-was-price="">{formatPrice(String(sale.was_price_minor),market)}</s>}</p>
-     {sale&&<OfferUntil market={market} endsAt={sale.ends_at}/>}
+     {sale&&<OfferUntil market={market} endsAt={sale.ends_at} priceOnly={!sale.was_price_minor}/>}
      {page.delivery_included&&<p className="flex items-center gap-2 text-sm font-semibold text-success" data-delivery-included=""><Truck className="h-4 w-4" aria-hidden="true"/>{copy.deliveryIncludedNote}</p>}
     </div>
     <BuyBox market={market} target={{listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity}/>

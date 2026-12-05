@@ -3,6 +3,7 @@ import {shopCopy} from "@/lib/store/shop-copy";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {paymentAnswer} from "../../../supabase/functions/_shared/payment-policy";
 import {StoreFrame} from "./StoreChrome";
+import {HomeFreeDelivery} from "./FreeDeliveryBar";
 import type {MarketCode} from "@/lib/store/markets";
 import {ChevronDown,HelpCircle,ShieldCheck,Truck,FileText,ArrowLeft,Search,LockKeyhole,MessageCircle} from "lucide-react";
 import {img} from "@/lib/store/images";
@@ -73,6 +74,8 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
      <div className="mt-5 rounded-[1.5rem] border bg-muted/40 p-5 text-sm leading-7 text-muted-foreground">
       <ShieldCheck className="mb-2 h-5 w-5 text-primary"/>
       {topic==="privacy"?pc.privacyNote:topic==="terms"?pc.termsNote:customerServiceCopy[market].shipping}
+      {/* The approved free-delivery basket, from the live offer (no offer, no line). */}
+      {topic==="shipping-returns"&&<div className="mt-1"><HomeFreeDelivery market={market} align="start"/></div>}
      </div>
      <div className="mt-8 flex flex-wrap gap-3 text-sm">{([{label:pc.linkHelp,id:"help"},{label:pc.linkShipping,id:"shipping-returns"},{label:pc.linkPrivacy,id:"privacy"},{label:pc.linkTerms,id:"terms"}] as const).filter(x=>x.id!==topic).map(x=><a key={x.id} href={"/"+market+"/info/"+x.id} className="inline-flex min-h-11 items-center rounded-full border bg-card px-4 font-bold text-primary hover:bg-primary-soft">{x.label}</a>)}</div>
     </div>

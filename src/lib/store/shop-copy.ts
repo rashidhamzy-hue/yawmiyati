@@ -32,6 +32,8 @@ const build=(market:MarketCode)=>{
  freeDeliveryPartial:"بعض ما في سلتكِ لا يدخل في حساب التوصيل المجاني.",freeDeliveryCounts:"يدخل في حساب التوصيل المجاني",
  deliveryIncludedChip:"توصيل مجاني",deliveryIncludedNote:"التوصيل مجاني مع هذا المنتج، وتدفعين سعره فقط عند الاستلام.",
  offerUntil:(date:string)=>"العرض حتى "+date,
+ // A lower price whose usual price is not shown (it has not been charged long enough to be quoted) is never called an "offer".
+ priceUntil:(date:string)=>"بهذا السعر حتى "+date,
  // The one countdown line: built ONLY from an approved offer's real end date (language guard: REAL_END_DATE_KEY).
  offerEndsIn:(days:number,hours:number)=>days>=2?"ينتهي العرض بعد "+counted(days,NOUNS.day,true):days===1?(hours>=1?"ينتهي العرض بعد يوم و"+counted(hours,NOUNS.hour,true):"ينتهي العرض بعد يوم واحد"):hours>=1?"ينتهي العرض بعد "+counted(hours,NOUNS.hour,true):"ينتهي العرض بعد أقل من ساعة",
  newChip:"جديد",newShelfTitle:"وصل حديثًا",trendingShelfTitle:"مطلوبة هذه الأيام",setPieces:(n:number)=>counted(n,NOUNS.piece)+" معًا",

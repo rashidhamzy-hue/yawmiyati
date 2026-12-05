@@ -27,8 +27,11 @@ export function ViewedRail({market,rows,exclude}:{market:MarketCode;rows:readonl
  return <div className="-mx-4 sm:-mx-6 lg:-mx-8" data-viewed-rail=""><ProductRail title={shopCopy(market).viewedTitle}>{items.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail></div>;
 }
 /** Everything under a released product: complete the set, similar products, viewed before. */
-export function ProductRecommendations({market,current,rows}:{market:MarketCode;current:PublicListing;rows:readonly PublicListing[]}){
+export function ProductRecommendations({market,current:shown,rows}:{market:MarketCode;current:PublicListing;rows:readonly PublicListing[]}){
  const copy=shopCopy(market);
+ // The page's own detail can arrive without its sections (product-page seed); the catalogue row has them, and
+ // without a section the picks fall back to store order (a hair cream once showed a kids' car first).
+ const current=rows.find(r=>r.listing_id===shown.listing_id)??shown;
  const [ready,setReady]=useState(false);
  // Remember this view after the page has settled; rememberViewed itself does nothing without consent.
  useEffect(()=>{const t=window.setTimeout(()=>{rememberViewed(market,current.slug);setReady(true);},800);return()=>window.clearTimeout(t);},[market,current.slug]);

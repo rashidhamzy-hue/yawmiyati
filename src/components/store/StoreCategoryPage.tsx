@@ -8,6 +8,11 @@ import {editorialBanner,editorialSrcSet} from "@/lib/store/editorial-srcset";
 import {marketExperience} from "@/lib/store/market-experience";
 import type {MarketCode} from "@/lib/store/markets";
 import {ArrowLeft,ChevronDown,Search,Sparkles} from "lucide-react";
+/** On a phone the section chips scroll sideways: bring the current one into view so the shopper sees where she is. */
+function showCurrentSection(nav:HTMLElement|null){
+ const here=nav?.querySelector<HTMLElement>("[aria-current=page]");
+ if(nav&&here&&nav.scrollWidth>nav.clientWidth) here.scrollIntoView({block:"nearest",inline:"center"});
+}
 /** Sections that have a page: slug and photo. Names and short lines come from the market dictionary. */
 export const EDITORIAL_CATEGORIES=PUBLIC_CATEGORY_SLUGS.map(slug=>({slug,image:SECTION_PHOTOS[slug]}));
 export function StoreCategoryPage({market,slug}:{market:MarketCode;slug:string}){
@@ -26,7 +31,7 @@ export function StoreCategoryPage({market,slug}:{market:MarketCode;slug:string})
       <button type="button" className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-bold text-foreground transition-colors hover:bg-white/90 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))}><Search className="h-4 w-4"/> {pc.sectionSearch}</button>
     </div>
    </section>
-   <nav data-section-switch="" aria-label={pc.switchSections} className="mt-4 flex gap-2 overflow-x-auto pb-2">
+   <nav data-section-switch="" aria-label={pc.switchSections} ref={showCurrentSection} className="mt-4 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap">
     <a href={"/"+market+"/search"} className="inline-flex min-h-11 shrink-0 items-center rounded-full border bg-card px-4 text-xs font-bold">{pc.allProducts}</a>
     {storeSections(market).map(c=><a key={c.slug} href={"/"+market+"/c/"+c.slug} aria-current={c.slug===slug?"page":undefined} className={"inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-xs font-bold "+(c.slug===slug?"border-primary bg-primary text-primary-foreground":"bg-card text-foreground")}>{c.name}</a>)}
    </nav>
