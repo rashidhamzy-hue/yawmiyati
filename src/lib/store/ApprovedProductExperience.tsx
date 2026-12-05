@@ -78,8 +78,9 @@ export function ApprovedCatalogBrowser({market,products,onOpen,images={},initial
         <input inputMode="decimal" aria-label={pc.lowestPrice} placeholder={shopCopy(market).priceFrom} value={min} onChange={e=>{setMin(e.target.value);setPage(1);}} className="field min-w-0 text-sm"/>
         <input inputMode="decimal" aria-label={pc.highestPrice} placeholder={shopCopy(market).priceTo} value={max} onChange={e=>{setMax(e.target.value);setPage(1);}} className="field min-w-0 text-sm"/>
       </div>
-      {/* The results' heading (the product cards below are h3): headings go h1 → h2 → h3 for screen readers. */}
-      <h2 role="status" className="text-xs font-normal text-muted-foreground">{invalidRange?pc.priceRangeCheck:pc.resultCount(result!.total)}</h2>
+      {/* The results' heading (the product cards below are h3): headings go h1 → h2 → h3 for screen readers. A role on
+          the h2 itself would replace its heading role (5 Dec: still "heading-order"), so the live count is a span inside. */}
+      <h2 className="text-xs font-normal text-muted-foreground"><span role="status">{invalidRange?pc.priceRangeCheck:pc.resultCount(result!.total)}</span></h2>
     </div>
     {invalidRange?<p role="alert" className="rounded-xl border border-destructive/30 p-4 text-sm">{pc.priceRangeError}</p>:result!.total===0?
       <div className="rounded-2xl border bg-card px-5 py-12 text-center"><PackageSearchFallback/><h2 className="mt-3 text-base font-bold">{pc.noMatchTitle}</h2><p className="mt-2 text-sm text-muted-foreground">{pc.tryOtherWord}</p><button type="button" onClick={reset} className="btn-outline mt-4 min-h-11">{pc.showAll}</button></div>:
@@ -87,7 +88,7 @@ export function ApprovedCatalogBrowser({market,products,onOpen,images={},initial
         {result!.products.map((row,index)=>{const image=images[row.listing_id],first=index<4;return <article key={row.listing_id} className="group min-w-0">
           <a href={`/${market}/p/${encodeURIComponent(row.slug)}`} onClick={onOpen?e=>{e.preventDefault();onOpen(row.slug);}:undefined} aria-label={pc.detailsOf(row.title)} className="block aspect-square overflow-hidden rounded-2xl bg-surface">
             {/* The first row is on screen when the page opens: those pictures load at once, the first one first. */}
-            {image?<img src={image.url} {...(image.srcSet?{srcSet:image.srcSet,sizes:PRODUCT_TILE_SIZES}:{})} alt={image.alt||row.title} loading={first?"eager":"lazy"} {...(index===0?{fetchPriority:"high" as const}:{})} decoding="async" width={360} height={360} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>:<div className="flex h-full flex-col items-center justify-center gap-2 text-center text-xs text-muted-foreground"><ImageOff aria-hidden="true" className="h-8 w-8"/><span>{pc.noPicture}</span></div>}
+            {image?<img src={image.url} {...(image.srcSet?{srcSet:image.srcSet,sizes:PRODUCT_TILE_SIZES}:{})} alt={image.alt||row.title} loading={first?"eager":"lazy"} {...(index===0?{fetchPriority:"high" as const}:{decoding:"async" as const})} width={360} height={360} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>:<div className="flex h-full flex-col items-center justify-center gap-2 text-center text-xs text-muted-foreground"><ImageOff aria-hidden="true" className="h-8 w-8"/><span>{pc.noPicture}</span></div>}
           </a>
           <div className="px-0.5 pt-2.5"><h3 className="line-clamp-2 font-sans text-[13px] font-medium leading-[1.375rem] sm:text-sm"><a href={`/${market}/p/${encodeURIComponent(row.slug)}`} onClick={onOpen?e=>{e.preventDefault();onOpen(row.slug);}:undefined} className="hover:underline">{row.title}</a></h3><p className="ym-price mt-1 text-[15px] sm:text-base">{formatPrice(row.price_minor,market)}</p></div>
         </article>;})}
