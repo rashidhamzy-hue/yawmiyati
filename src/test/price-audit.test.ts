@@ -67,6 +67,14 @@ describe("the price audit",()=>{
   const plain=auditPrices(input({listings:[L("DAY",19900,10000,13000,{price_since:"2026-12-03T10:00:00Z"})],evidence:[E("DAY",24900)],
    daily_offers:[{listing_id:"id-DAY",kind:"markdown",quantity:1,price_minor:16900,offer_day:"2026-12-04",regular_minor:19900,starts_at:"2026-12-03T21:00:00Z",was_price_minor:null}]}),sa,NOW);
   expect(flagsOf(plain,"DAY")).not.toContain("was_price_not_real");
+  // A daily "3 for" measured against the product's everyday "3 for" (the database's usual price) is honest (5 Dec);
+  // a usual price that is neither 3 singles nor the everyday deal is not.
+  const H=L("HANG",12900,6500,8500,{tiers});
+  const daily3=(regular:number)=>auditPrices(input({listings:[H],evidence:[E("HANG",15900)],offers:[offer(H,3,31900)],
+   daily_offers:[{listing_id:"id-HANG",kind:"quantity",quantity:3,price_minor:26900,offer_day:"2026-12-06",regular_minor:regular,starts_at:"2026-12-05T21:00:00Z",was_price_minor:null}]}),sa,NOW);
+  expect(flagsOf(daily3(31900),"HANG")).not.toContain("was_price_not_real");
+  expect(flagsOf(daily3(38700),"HANG")).not.toContain("was_price_not_real");
+  expect(flagsOf(daily3(35000),"HANG")).toContain("was_price_not_real");
   const bad=auditPrices(input({listings:[P],evidence:[E("DEAL",19900)],offers:[offer(P,2,22900),offer(P,3,29900,"earns_less_than_one_single")]}),sa,NOW);
   expect(flagsOf(bad,"DEAL")).toEqual(expect.arrayContaining(["deal_under_taager_price","deal_earns_less_than_single","offer_problem"]));
  });
