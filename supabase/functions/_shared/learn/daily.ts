@@ -52,7 +52,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   const attempt = async <T>(name: string, fn: () => Promise<T>, fallback: T): Promise<T> => {
     try { const v = await fn(); steps[name] ??= "ok"; return v; } catch (e) { steps[name] = "failed: " + String(e).slice(0, 160); notes.push(`${name} failed (${String(e).slice(0, 120)}); the rest of the brief is unaffected.`); return fallback; }
   };
-  const settings = (await d.db.select<{ daily_budget_microusd: number; delivery_rate_bps: number | null; stock_max_age_hours: number; autopilot_enabled?: boolean; research_model?: string; max_searches_per_product?: number; content_model?: string }>("brain_settings", `select=daily_budget_microusd,delivery_rate_bps,stock_max_age_hours,autopilot_enabled,research_model,content_model,max_searches_per_product&store_code=eq.${d.market}`))[0]
+  const settings = (await d.db.select<{ daily_budget_microusd: number; delivery_rate_bps: number | null; stock_max_age_hours: number; autopilot_enabled?: boolean; research_model?: string; max_searches_per_product?: number; content_model?: string; propose_new_products?: boolean }>("brain_settings", `select=daily_budget_microusd,delivery_rate_bps,stock_max_age_hours,autopilot_enabled,research_model,content_model,max_searches_per_product,propose_new_products&store_code=eq.${d.market}`))[0]
     ?? { daily_budget_microusd: 0, delivery_rate_bps: null, stock_max_age_hours: 72 };
   const lastRun = await attempt("planning_rate", async () => (await d.db.select<{ summary: Record<string, unknown> }>("brain_runs", `select=summary&store_code=eq.${d.market}&order=created_at.desc&limit=1`))[0]?.summary ?? {}, {});
   const planning = planningBaseBps(settings, lastRun, m);
@@ -140,6 +140,8 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   // 7. Three to five new products: newest and fastest-moving catalogue rows through the same shortlist rules, priced in the band.
   const add: BriefInput["add"] = [];
   await attempt("new_products", async () => {
+    // The owner's per-store switch (5 Dec 2026: no new Saudi products until Saudi is 10/10).
+    if (settings.propose_new_products === false) return;
     const rows = (await d.db.rpc<(TaagerCatalogRow & { stock_per_day?: number })[]>("brain_daily_candidates", { p_store: d.market, p_limit: 60 })) ?? [];
     if (!rows.length) return;
     const offers = rows.map((r) => normalizeTaager(d.market, m, r, now));

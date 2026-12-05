@@ -28,7 +28,7 @@ dl.textContent='Download';dl.style.cssText=btn+'background:#2e3071;display:none'
 let stopped=false;stop.onclick=()=>{stopped=true;stop.textContent='Stopping...';};
 box.append(txt,stop,dl);document.body.appendChild(box);
 let head='';
-const show=h=>{txt.innerHTML='<b>Yawmiyati Taager sync v5.2</b><br>'+head+h;};
+const show=h=>{txt.innerHTML='<b>Yawmiyati Taager sync v'+VERSION+'</b><br>'+head+h;};
 const ansC=prompt('Which countries? Type all, or codes like sa,ae (this page is '+here+').','all');
 if(ansC===null){box.remove();restore();window.__ymSync=0;return;}
 const list=(/^\s*all\s*$/i.test(ansC)?Object.keys(MK):ansC.toLowerCase().split(/[\s,]+/).filter(c=>MK[c]));
@@ -141,7 +141,8 @@ const msg=await deliver(file);
 const tot=file.countries.reduce((s,c)=>s+c.counts.listing,0);
 const pg=file.pages?Object.values(file.pages).reduce((s,a)=>s+a.filter(x=>!x.error).length,0):0;
 const pgTxt=file.pages?'<br>Information pages read: '+pg+' (shipping, loyalty and others; kept in the file).':'';
-if(stopped||!every){show((stopped?'Stopped. ':'Finished. ')+tot+' products listed in '+file.countries.length+' countries.'+pgTxt+'<br>'+msg);break;}
+const secTxt=file.sections?'<br>Taager lists: '+Object.entries(file.sections).map(([mk,v])=>mk+' best sellers '+((v.best_seller&&v.best_seller.skus.length)||0)+', featured '+((v.featured&&v.featured.skus.length)||0)).join(' · '):'';
+if(stopped||!every){show((stopped?'Stopped. ':'Finished. ')+tot+' products listed in '+file.countries.length+' countries.'+pgTxt+secTxt+'<br>'+msg);break;}
 const nextAt=Date.now()+every*3600000;
 while(!stopped&&Date.now()<nextAt){show('Finished at '+new Date().toLocaleTimeString()+'. '+tot+' products.<br>'+msg+'<br><br>Automatic mode: next run at '+new Date(nextAt).toLocaleTimeString()+'. Keep this tab open.');await S(30000);}
 }while(!stopped);
