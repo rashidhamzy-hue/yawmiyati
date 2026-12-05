@@ -32,6 +32,13 @@ begin
  if (select count(*) from public.store_colour_rows('ae') c where c.listing_id in (blk, wht) and c.head_listing_id = wht) <> 2 then
    raise exception 'group: %', (select jsonb_agg(c) from public.store_colour_rows('ae') c); end if;
  if exists (select 1 from public.store_colour_rows('ae') c where c.listing_id = lone) then raise exception 'a lone colour is not a group'; end if;
+ -- A product whose title does not name its SKU's colour (its photos may show another) joins no group.
+ update public.brain_listings set page = jsonb_set(page, '{title}', '"عباءة بغطاء للرأس"') where listing_id = wht;
+ update public.country_listings set title = 'عباءة بغطاء للرأس' where id = wht;
+ if exists (select 1 from public.store_colour_rows('ae') c where c.listing_id in (blk, wht)) then
+   raise exception 'colour group without the colour in a title: %', (select jsonb_agg(c) from public.store_colour_rows('ae') c); end if;
+ update public.brain_listings set page = jsonb_set(page, '{title}', '"عباءة بيضاء"') where listing_id = wht;
+ update public.country_listings set title = 'عباءة بيضاء' where id = wht;
 
  -- Lists: one card (white); the scarf stays.
  if exists (select 1 from public.public_catalog_live('ae') where listing_id = blk) then raise exception 'black still has its own card'; end if;
