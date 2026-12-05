@@ -11,7 +11,8 @@ import {previewCatalogActive} from "./offer-source";
  * current cost on every read. `ends_at` is the real end (midnight in the market), so a countdown to it is honest.
  * Fail closed: anything malformed, another market's answer or a day that is already over means "no offers today".
  */
-export type DailyOffer={id:string;kind:"price"|"quantity";listing_id:string;slug:string;title:string;image:string|null;category:string|null;
+/** kind "delivery" (5 Dec 2026): the product at its usual price with free delivery for the day; regular_minor is what she pays with delivery. */
+export type DailyOffer={id:string;kind:"price"|"quantity"|"delivery";listing_id:string;slug:string;title:string;image:string|null;category:string|null;
  quantity:number;price_minor:number;
  /** What the same pieces cost on the store without today's offer. */
  regular_minor:number;
@@ -32,8 +33,8 @@ export function parseDailyOffers(data:unknown,market:MarketCode,now=Date.now()):
  for(const o of Array.isArray(data["offers"])?data["offers"].slice(0,12):[]){
   if(!rec(o)||typeof o["id"]!=="string"||!o["id"]||typeof o["listing_id"]!=="string"||!o["listing_id"]||!slugOk(o["slug"])||typeof o["title"]!=="string"||!o["title"].trim()||o["title"].length>300)continue;
   const kind=o["kind"],quantity=o["quantity"],price=o["price_minor"],regular=o["regular_minor"],was=o["was_price_minor"];
-  if((kind!=="price"&&kind!=="quantity")||!Number.isInteger(quantity)||!money(price)||!money(regular)||price>=regular||seen.has(o["listing_id"]))continue;
-  if(kind==="price"?quantity!==1:(quantity as number)<2||(quantity as number)>5)continue;
+  if((kind!=="price"&&kind!=="quantity"&&kind!=="delivery")||!Number.isInteger(quantity)||!money(price)||!money(regular)||price>=regular||seen.has(o["listing_id"]))continue;
+  if(kind==="quantity"?(quantity as number)<2||(quantity as number)>5:quantity!==1)continue;
   seen.add(o["listing_id"]);
   offers.push({id:o["id"],kind,listing_id:o["listing_id"],slug:o["slug"],title:o["title"].trim(),image:typeof o["image"]==="string"&&o["image"]?o["image"]:null,
    category:typeof o["category"]==="string"&&o["category"]?o["category"]:null,quantity:quantity as number,price_minor:price,regular_minor:regular,
