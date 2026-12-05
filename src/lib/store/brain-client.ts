@@ -40,7 +40,7 @@ export type OwnerHome = {
   /** Session 7: the owner's test orders of the last 7 days. */
   test_orders?: TestOrder[] | null;
 };
-export type StoreSpeed = { ok: boolean; visible?: boolean; serving: "prepared" | "live"; products: number; build_ms: number | null; age_seconds: number | null; last_error: string | null; last_error_at: string | null; last_good_served_24h: number; failed_24h: number };
+export type StoreSpeed = { ok: boolean; visible?: boolean; serving: "prepared" | "held" | "live"; products: number; build_ms: number | null; age_seconds: number | null; last_error: string | null; last_error_at: string | null; last_good_served_24h: number; failed_24h: number };
 export type TestOrder = { order_number: string; created_at: string; deleted_at: string; would_do: "allow" | "confirm_whatsapp" | "hold" | "refuse"; would_reasons: string[]; total_minor: number; total_usd: number; products: { quantity: number; title: string }[] | null };
 /** Plain-English reasons for the owner: why an approved product was not published, or why a published one is hidden. */
 /** A price change (or a pause) the brain proposes after a Taager sync or new shop prices. Money in minor units; per_usd for dollar display. */
