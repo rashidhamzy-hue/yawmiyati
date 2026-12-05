@@ -261,7 +261,8 @@ async function allProducts(browser,m,report){
      const main=document.querySelector("[data-product-gallery] img, [aria-roledescription] img, main article img");
      if(!main)p.push("no main picture");else if(!(main.complete&&main.naturalWidth>0))p.push("the main picture did not load");
      for(const img of document.querySelectorAll("main img"))if(img.complete&&img.getAttribute("src")&&img.naturalWidth===0&&img.loading!=="lazy")p.push("a broken picture: "+img.getAttribute("src").slice(-60));
-     const chip=[...document.querySelectorAll("main .ym-chip")].some(c=>/طقم/.test(c.textContent||""));
+     const product=document.querySelector("[data-buy-box]")?.closest("article")??document.body;
+     const chip=[...product.querySelectorAll(".ym-chip")].some(c=>/طقم/.test(c.textContent||""));
      if(chip&&!isSet)p.push("shows «طقم» but the catalogue does not call it a set");
      if(!chip&&isSet)p.push("a set without its «طقم» chip");
      return p;},{title:row.title,isSet:row.kind==="bundle"});
