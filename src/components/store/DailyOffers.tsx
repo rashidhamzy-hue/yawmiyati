@@ -1,4 +1,4 @@
-import {Clock,Layers} from "lucide-react";
+import {Clock,Layers,Truck} from "lucide-react";
 import {DAY_NAMES} from "../../../supabase/functions/_shared/arabic";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice} from "@/lib/store/public-catalog";
@@ -30,12 +30,18 @@ function OfferCard({market,offer,eager=false}:{market:MarketCode;offer:DailyOffe
     {offer.image?<img src={productMediaPath(offer.image,360)} srcSet={productMediaSrcSet(offer.image)} sizes={PRODUCT_TILE_SIZES} alt={offer.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding="async" className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
     {offer.kind==="quantity"&&<span className="pointer-events-none absolute start-2 top-2"><span className="ym-chip ym-chip-gold"><Layers className="h-3 w-3" aria-hidden="true"/>{copy.pieces(offer.quantity)}</span></span>}
+    {offer.kind==="delivery"&&<span className="pointer-events-none absolute start-2 top-2"><span className="ym-chip ym-chip-gold"><Truck className="h-3 w-3" aria-hidden="true"/>{copy.deliveryIncludedChip}</span></span>}
    </div>
    <div className="flex flex-1 flex-col px-0.5 pt-2.5">
     <h3 className="line-clamp-2 font-sans text-[13px] font-medium leading-[1.375rem] text-foreground group-hover:underline sm:text-sm">{offer.title}</h3>
     {offer.kind==="quantity"
      ?<><p className="mt-1 ym-price text-[15px] text-sale sm:text-base">{copy.dailyQuantity(offer.quantity,price)}</p>
        <p className="mt-0.5 text-[11px] text-muted-foreground">{copy.insteadOf(formatPrice(offer.regular_minor,market))}</p></>
+     :offer.kind==="delivery"
+     // Free delivery today: the usual price, and what she would pay with delivery on any other day.
+     ?<><p className="mt-1 ym-price text-[15px] text-foreground sm:text-base">{price}</p>
+       <p className="mt-0.5 text-[11px] font-medium text-sale" data-free-delivery-today="">{copy.dailyFreeDelivery}</p>
+       <p className="text-[11px] text-muted-foreground">{copy.insteadOf(formatPrice(offer.regular_minor,market))}</p></>
      :<><p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-[15px] text-sale sm:text-base">{price}</span>
         {offer.was_price_minor!==null&&<s className="text-xs text-muted-foreground">{formatPrice(offer.was_price_minor,market)}</s>}</p>
        <p className="mt-0.5 text-[11px] font-medium text-sale" data-price-today="">{copy.priceToday}</p></>}

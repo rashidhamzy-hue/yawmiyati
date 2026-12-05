@@ -5,7 +5,7 @@ import { DAILY_OFFER_PROBLEMS, offersClient, type OwnerDailyOffer, type OwnerDai
 
 const usd = (v: number | null | undefined) => (v === null || v === undefined ? "—" : (v < 0 ? "−$" : "$") + Math.abs(v).toFixed(2));
 const local = (minor: number | null | undefined, market: MarketCode) => (minor === null || minor === undefined ? "—" : (minor / 10 ** markets[market].minorDigits).toLocaleString("en-US") + " " + markets[market].currency);
-const KIND: Record<OwnerDailyOffer["kind"], string> = { taager_sale: "Taager sale passed on", quantity: "Several pieces for one price", markdown: "One-day lower price" };
+const KIND: Record<OwnerDailyOffer["kind"], string> = { taager_sale: "Taager sale passed on", quantity: "Several pieces for one price", markdown: "One-day lower price", free_delivery: "Free delivery for the day" };
 const weekday = (day: string) => new Date(day + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" });
 
 /**
