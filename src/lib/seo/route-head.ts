@@ -50,7 +50,10 @@ export async function loadProductSeo(market:MarketCode,slug:string):Promise<Prod
   // The approved page adds the SEO title/description and pictures; a failure keeps the plain detail.
   const raw=await pageRead;
   const page=raw===null?null:parsePublicProductPage(raw,market,detail.listing_id);
-  return {...detail,page};
+  // The detail read carries no sections; the approved page names its section, which the breadcrumb and the
+  // "you may also like" picks need on the first paint.
+  const sections=detail.approved_category_slugs??(page?.category?[page.category]:undefined);
+  return {...detail,...(sections?{approved_category_slugs:sections}:{}),page};
  }
  catch{if(moved===null)return null;}
  // One product, one card: the old link of a pack folded into a card moves there for good (search engines follow 301).

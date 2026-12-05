@@ -24,7 +24,13 @@ const synonymGroups=[
 export function normalizeSearch(value:string){
  return value.normalize("NFKC").toLocaleLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/g," ");
 }
-function tokens(query:string){return normalizeSearch(query).split(" ").filter(Boolean).slice(0,8);}
+/**
+ * Fixed names whose last word is also a product word: "القرآن الكريم" and "آيس كريم" must not answer a search for
+ * «كريم» (cream). Each is joined into one word, in titles and in the query alike, so searching the full name still works.
+ */
+const FIXED_PHRASES:readonly [RegExp,string][]=[[/(^| )((ال)?قران) (ال)?كريم(?= |$)/g,"$1$2 قرانكريم"],[/(^| )(ال)?ايس ?كريم(?= |$)/g,"$1ايسكريم"]];
+export function searchText(value:string){let out=normalizeSearch(value);for(const [re,to] of FIXED_PHRASES)out=out.replace(re,to);return out;}
+function tokens(query:string){return searchText(query).split(" ").filter(Boolean).slice(0,8);}
 function distance(a:string,b:string,max=2){
  if(Math.abs(a.length-b.length)>max)return max+1;
  let prev=Array.from({length:b.length+1},(_,i)=>i);
@@ -34,7 +40,8 @@ function distance(a:string,b:string,max=2){
 function tokenScore(query:string,titleTokens:string[],title:string){
  if(title===query)return 120;
  if(title.startsWith(query))return 90;
- if(title.includes(query))return 65;
+ // A word of the title starts with the query (with or without «ال»); never the middle of a word, so «كريم» is not found inside «قرانكريم».
+ if(titleTokens.some(w=>w.startsWith(query)||(w.startsWith("ال")&&w.slice(2).startsWith(query))))return 65;
  let best=0;
  for(const word of titleTokens){
   if(word===query)best=Math.max(best,45);
@@ -42,7 +49,7 @@ function tokenScore(query:string,titleTokens:string[],title:string){
   else if(query.length>=4&&distance(query,word,2)<=1)best=Math.max(best,15);
  }
  const aliases=synonymGroups.find(group=>group.some(item=>normalizeSearch(item)===query))??[];
- for(const alias of aliases){const norm=normalizeSearch(alias);if(titleTokens.includes(norm)||title.includes(norm))best=Math.max(best,20);}
+ for(const alias of aliases){const norm=normalizeSearch(alias);if(titleTokens.some(w=>w===norm||w==="ال"+norm||(norm.includes(" ")&&title.includes(norm))))best=Math.max(best,20);}
  return best;
 }
 /** Deterministic lexical intelligence on the *approved public catalog only*.
@@ -54,7 +61,7 @@ export function smartCatalogSearch(query:string,listings:readonly PublicListing[
  const qs=tokens(query);
  if(!qs.length)return [...listings].slice(0,limit);
  return listings.map(listing=>{
-  const title=normalizeSearch(listing.title),ws=title.split(" ");
+  const title=searchText(listing.title),ws=title.split(" ");
   const scores=qs.map(q=>tokenScore(q,ws,title));const matched=scores.filter(x=>x>0).length;
   return {listing,score:matched===qs.length?scores.reduce((a,b)=>a+b,0)+35:scores.reduce((a,b)=>a+b,0)/2};
  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.listing.title.localeCompare(b.listing.title,"ar")).slice(0,limit).map(x=>x.listing);

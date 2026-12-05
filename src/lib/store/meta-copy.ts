@@ -17,6 +17,8 @@ const build=(market:MarketCode)=>{
   // The page title does not name the day: a cached page must never show yesterday's name. The page itself does.
   todayOffersTitle:page("عروض اليوم"),todayOffersDescription:"عروض اليوم في "+store+": أسعار خاصة بهذا اليوم تنتهي عند منتصف الليل، والدفع نقدًا عند الاستلام.",
   setTitle:page("طقم يومياتي"),
+  // A set's page is titled by the set's own name (data, not dictionary text) once the server has read it.
+  setNamed:(name:string)=>page(name),
   searchTitle:page("البحث"),searchDescription:"ابحثي في منتجات "+store+".",
   helpTitle:page("مركز المساعدة"),helpDescription:"إجابات واضحة عن الطلب والدفع والتوصيل والاسترجاع في "+store+".",
   privacyTitle:page("سياسة الخصوصية"),privacyDescription:"ما البيانات التي نحتاج إليها لتوصيل طلبكِ، وما الذي لا نجمعه أبدًا.",
@@ -35,3 +37,9 @@ const build=(market:MarketCode)=>{
 };
 export type MetaCopy=ReturnType<typeof build>;
 export const metaCopy=(market:MarketCode):MetaCopy=>build(market);
+
+/** The set page's title: the set's name from the server's seed, or the general set title. */
+export function setTitleFor(market:MarketCode,slug:string,seed:{offers?:{bundles?:readonly {slug?:string|null;title?:string|null}[]}|null}|null|undefined):string{
+ const name=seed?.offers?.bundles?.find(b=>b.slug===slug)?.title?.trim();
+ return name?metaCopy(market).setNamed(name):metaCopy(market).setTitle;
+}

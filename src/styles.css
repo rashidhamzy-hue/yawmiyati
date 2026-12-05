@@ -222,7 +222,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 summary::-webkit-details-marker { display: none; }
 .storefront-hero { display: flex; min-height: 340px; }
 .storefront-hero-title { font-size: 32px; letter-spacing: 0; }
-.storefront-category-strip { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 30px) / 3.35); gap: 10px; overflow-x: auto; padding: 4px 2px 8px; scroll-snap-type: x proximity; scrollbar-width: thin; }
+.storefront-category-strip { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 30px) / 3.35); gap: 10px; overflow-x: auto; padding: 4px 2px 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
+.storefront-category-strip::-webkit-scrollbar { display: none; }
 .storefront-category-strip > a { scroll-snap-align: start; }
 @media (min-width: 640px) {
   .storefront-hero { min-height: 380px; }

@@ -27,15 +27,17 @@ export function FreeDeliveryBar({market,state,where,preview=false}:{market:Marke
 
 const dateLabel=(iso:string,market:MarketCode)=>{try{return new Intl.DateTimeFormat(markets[market].numberLocale,{day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(iso));}catch{return iso.slice(0,10);}};
 /** "Offer until <date>" with a countdown from the offer's real end date. No end date, no line. */
-export function OfferUntil({market,endsAt,compact=false}:{market:MarketCode;endsAt:string;compact?:boolean}){
+export function OfferUntil({market,endsAt,compact=false,priceOnly=false}:{market:MarketCode;endsAt:string;compact?:boolean;priceOnly?:boolean}){
  const copy=shopCopy(market),left=timeLeft(endsAt);
  if(!left)return null;
- if(compact)return <span className="ym-chip ym-chip-gold shadow-sm" data-offer-until="">{copy.offerUntil(dateLabel(endsAt,market))}</span>;
- return <p className="text-sm font-semibold text-sale" data-offer-until="">{copy.offerUntil(dateLabel(endsAt,market))}{left.days<7&&<span className="ms-2 font-normal text-muted-foreground" suppressHydrationWarning>{copy.offerEndsIn(left.days,left.hours)}</span>}</p>;
+ // priceOnly: the saving cannot be shown (no usual price may be quoted yet), so the line names the price, not an offer.
+ const label=priceOnly?(left.days<1?copy.priceToday:copy.priceUntil(dateLabel(endsAt,market))):copy.offerUntil(dateLabel(endsAt,market));
+ if(compact)return <span className="ym-chip ym-chip-gold shadow-sm" data-offer-until="">{label}</span>;
+ return <p className="text-sm font-semibold text-sale" data-offer-until="" data-price-only={priceOnly?"":undefined}>{label}{!priceOnly&&left.days<7&&<span className="ms-2 font-normal text-muted-foreground" suppressHydrationWarning>{copy.offerEndsIn(left.days,left.hours)}</span>}</p>;
 }
 
 /** Home: the approved free-delivery basket, said once under the service strip. The line's height is kept so nothing moves when it arrives. */
-export function HomeFreeDelivery({market}:{market:MarketCode}){
+export function HomeFreeDelivery({market,align="center"}:{market:MarketCode;align?:"center"|"start"}){
  const copy=shopCopy(market),offers=useStoreOffers(market);
- return <p className="min-h-6 text-center text-xs font-semibold leading-6" data-home-free-delivery="">{offers.free_delivery&&<a href={"/"+market+"/offers"} className="inline-flex items-center gap-1.5 text-primary underline-offset-4 hover:underline"><Truck className="h-3.5 w-3.5" aria-hidden="true"/>{copy.freeDeliveryFrom(formatPrice(offers.free_delivery.threshold_minor,market))}</a>}</p>;
+ return <p className={"min-h-6 text-xs font-semibold leading-6 "+(align==="start"?"text-start":"text-center")} data-home-free-delivery="">{offers.free_delivery&&<a href={"/"+market+"/offers"} className="inline-flex items-center gap-1.5 text-primary underline-offset-4 hover:underline"><Truck className="h-3.5 w-3.5" aria-hidden="true"/>{copy.freeDeliveryFrom(formatPrice(offers.free_delivery.threshold_minor,market))}</a>}</p>;
 }
