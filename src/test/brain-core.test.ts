@@ -265,6 +265,9 @@ describe("free delivery threshold",()=>{
 describe("selection and safety",()=>{
  it("kills banned products and flags sensitive ones",async()=>{
   expect(riskCheck({title:"حبوب تخسيس سريعة",categories:[],description:""}).kills).toContain("medicine_claims");
+  // Licensed characters are out; ordinary words that look alike stay in (6 Dec 2026).
+  for(const t of ["حمام سباحة قابل للنفخ ميكي ماوس للأطفال","ميدالية لابوبو Labubu V2","Spiderman kids bag","شنطة باربي للبنات"])expect(riskCheck({title:t,categories:[],description:""}).kills,t).toContain("licensed_character");
+  for(const t of ["فرشاة أسنان سونيك كهربائية","ماكينة آيس كريم من الفواكه المجمدة frozen fruit","حقيبة ميني للمكياج"])expect(riskCheck({title:t,categories:[],description:""}).kills,t).not.toContain("licensed_character");
   expect(riskCheck({title:"حبوب قهوة عربية",categories:[],description:""}).kills).toEqual([]);
   expect(riskCheck({title:"شيشة الكترونية",categories:[],description:""}).kills).toContain("tobacco_vape");
   expect(riskCheck({title:"سماعات Apple AirPods",categories:[],description:""}).kills).toContain("counterfeit_brands");
