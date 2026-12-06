@@ -273,6 +273,16 @@ export function decidePrice(args: {
         reason: `Beating ${ref.cheapest_retailer ?? "the cheapest shop"} needs a ${pct(alt.bps)}% margin, under the 15% band. Choose it only as a deliberate traffic product.` };
     }
   }
+  // Only similar items were found (not the product itself): they may warn that a price is too dear, never lift it above
+  // what we charge with no shop at all. 6 Dec 2026, Oman: one rotating drum slicer on Noon at 19.07 OMR priced a hand
+  // grater whose Taager minimum is 7.5 OMR at 18.9, while two other similar slicers sold for 1.2 and 2.5 OMR.
+  if (ref.basis === "similar" && inBand.length) {
+    const plain = [...inBand].reverse().find((r) => r.price <= anchor) ?? inBand[0];
+    if (pick.price > plain.price) {
+      pick = plain; deliveryIncluded = false; headroom = 0;
+      notes.push("Only similar items were found, not this product: priced as with no shop found (Taager's default selling price, inside the band).");
+    }
+  }
   // Taager's minimum and maximum selling prices bind until G1 proves otherwise (owner rule, 29 Nov 2026). On the real
   // Saudi runs most rejected products were priced a little under Taager's minimum only to sit just below the cheapest
   // shop. Selling at Taager's minimum is right whenever that is still a price shoppers pay (within 15% of what shops
