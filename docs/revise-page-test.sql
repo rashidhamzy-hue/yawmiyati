@@ -33,6 +33,12 @@ begin
  if (select price_minor from public.brain_listings where listing_id = l) <> 13900 then raise exception 'live price reset'; end if;
  if (select media->0->>'id' from public.brain_listings where listing_id = l) <> '66666666-2222-3333-4444-555555555555.jpg' then raise exception 'photo order reset'; end if;
  if (select title from public.country_listings where id = l) <> 'قدر مزدوج 1 لتر لكل قدر' then raise exception 'listing title'; end if;
+ -- What was set by hand on the live product survives a republish (20261211380000_publish_keeps_hand_extras.sql).
+ update public.brain_listings set extras = extras || '{"page_facts":["الكرة مع منفاخ"],"pictures_pinned":true}'::jsonb where listing_id = l;
+ res := public.brain_revise_page_core('ae', l, format(tpl, 'قدر مزدوج 1 لتر لكل قدر', 'rev-pot')::jsonb);
+ if (select extras->'page_facts'->>0 from public.brain_listings where listing_id = l) is distinct from 'الكرة مع منفاخ' then raise exception 'page facts lost'; end if;
+ if (select extras->>'pictures_pinned' from public.brain_listings where listing_id = l) is distinct from 'true' then raise exception 'photo pin lost'; end if;
+ if (select extras ? 'videos' from public.brain_listings where listing_id = l) is not true then raise exception 'rebuilt extras missing'; end if;
  -- Only that product was published again.
  if (select updated_at from public.brain_listings where store_code = 'ae' and sku = 'REVB') > now() - interval '30 minutes' then raise exception 'other product touched'; end if;
 
