@@ -31,8 +31,11 @@ jobs:
           pages="?choose=1 sa/search sa/info/shipping-returns sa/story sa/offers sa/offers/today"
           for m in sa ae om eg iq; do pages="$pages $m $m/c/kitchen $m/cart"; done
           # A real product page of the Saudi store (the first product its catalogue returns), when it has one.
-          slug=$(curl -fsS "$BASE/api/public/catalog?store=sa" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const r=JSON.parse(s);process.stdout.write(r[0]?encodeURIComponent(r[0].slug):"")}catch{}})' || true)
-          if [ -n "$slug" ]; then pages="$pages sa/p/$slug"; fi
+          # One product page per store (all five are shown since 6 Dec 2026).
+          for m in sa ae om eg iq; do
+            slug=$(curl -fsS "$BASE/api/public/catalog?store=$m" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const r=JSON.parse(s);process.stdout.write(r[0]?encodeURIComponent(r[0].slug):"")}catch{}})' || true)
+            if [ -n "$slug" ]; then pages="$pages $m/p/$slug"; fi
+          done
           # A set page of the Saudi store (the first set its offers return), when it has one.
           set=$(curl -fsS "$BASE/api/public/offers?store=sa" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{try{const r=JSON.parse(s);const b=(r.bundles||[])[0];process.stdout.write(b?encodeURIComponent(b.slug):"")}catch{}})' || true)
           if [ -n "$set" ]; then pages="$pages sa/set/$set"; fi
