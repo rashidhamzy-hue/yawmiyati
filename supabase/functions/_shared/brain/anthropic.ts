@@ -80,10 +80,15 @@ export type MessageOpts = {
    */
   cacheSystem?: "5m" | "1h";
 };
+/** Countries the web search tool accepts as the searcher's location; checked live (Saudi works; AE, OM, EG, IQ are refused). */
+export const SEARCH_LOCATION_COUNTRIES: ReadonlySet<string> = new Set(["SA"]);
 /** The Messages API request body for one call: the same body goes to a direct call or into a batch. */
 export function messageParams(opts: MessageOpts, messages?: { role: string; content: unknown }[]): Record<string, unknown> {
+  // The search tool refuses a location in a country it does not serve ("Country code OM is not supported", 6 Dec 2026:
+  // every UAE, Oman, Egypt and Iraq research request failed on it). There the prompt names the country and its shops instead.
+  const located = opts.webSearch && SEARCH_LOCATION_COUNTRIES.has(opts.webSearch.country);
   const tools = opts.webSearch ? [{ type: "web_search_20250305", name: "web_search", max_uses: opts.webSearch.maxUses,
-    user_location: { type: "approximate", country: opts.webSearch.country } }] : undefined;
+    ...(located ? { user_location: { type: "approximate", country: opts.webSearch.country } } : {}) }] : undefined;
   const first: unknown = opts.images?.length
     ? [...opts.images.map((url) => ({ type: "image", source: { type: "url", url } })), { type: "text", text: opts.user }] : opts.user;
   const system: unknown = opts.cacheSystem

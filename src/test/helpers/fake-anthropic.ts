@@ -50,7 +50,10 @@ export function fakeAnthropic(opts: {
     if (url.hostname !== "api.anthropic.com") return new Response("unexpected host " + url.hostname, { status: 500 });
     const method = (init?.method ?? "GET").toUpperCase();
     const body = init?.body ? JSON.parse(String(init.body)) as Record<string, unknown> : {};
-    const check = (params: Record<string, unknown>): string | null => ("temperature" in params ? "`temperature` is deprecated for this model." : null);
+    // The search tool serves only some countries as a location (6 Dec 2026: "Country code OM is not supported"); Saudi works.
+    const located = (params: Record<string, unknown>) => ((params["tools"] as { user_location?: { country?: string } }[] | undefined) ?? []).map((t) => t.user_location?.country).find((c) => c && c !== "SA");
+    const check = (params: Record<string, unknown>): string | null => ("temperature" in params ? "`temperature` is deprecated for this model."
+      : located(params) ? `tools.0.web_search_20250305: Country code ${located(params)} is not supported.` : null);
     if (url.pathname === "/v1/messages" && method === "POST") {
       calls.direct++; seen.push(body);
       const bad = check(body);
