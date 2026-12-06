@@ -1,4 +1,4 @@
--- Rollback-only test for 20261211230000_reprices_by_rules.sql.
+-- Rollback-only test for 20261211230000_reprices_by_rules.sql and 20261211390000_reprice_clears_daily_offers.sql.
 -- Safe re-prices go live by the rules (the owner's button's checks); unsafe ones are refused; stale ones superseded.
 begin;
 do $$
@@ -47,7 +47,9 @@ begin
  if (select status || '/' || decided_via from public.brain_reprice_proposals where id = bad_id) <> 'rejected/rules' then raise exception 'unsafe not refused'; end if;
  if (select price_minor from public.brain_listings where store_code = 'ae' and listing_id = single) <> now_price then raise exception 'stale price applied'; end if;
 
- -- Round 2: a safe rise goes live; a pause is left for review.
+ -- Round 2: a safe rise goes live (and takes that product's day offers off); a pause is left for review.
+ insert into public.store_daily_offers(store_code, offer_day, kind, listing_id, quantity, price_minor, position, status, meta)
+   values ('ae', public.store_day('ae') + 1, 'quantity', single, 2, now_price * 2 - 500, 1, 'approved', jsonb_build_object('regular_minor', now_price * 2));
  insert into public.brain_reprice_proposals(store_code, listing_id, action, old_price_minor, new_price_minor, reason, pricing)
    values ('ae', single, 'change', now_price, now_price + 1000, 'shops rose', '{"state":"priced"}') returning id into ok_id;
  insert into public.brain_reprice_proposals(store_code, listing_id, action, old_price_minor, new_price_minor, reason, pricing)
@@ -57,6 +59,7 @@ begin
  if (select price_minor from public.brain_listings where store_code = 'ae' and listing_id = single) <> now_price + 1000 then raise exception 'safe price not applied'; end if;
  if (select status || '/' || decided_via from public.brain_reprice_proposals where id = ok_id) <> 'approved/rules' then raise exception 'safe not approved by rules'; end if;
  if (select status from public.brain_reprice_proposals where id = pause_id) <> 'proposed' then raise exception 'pause decided'; end if;
+ if exists (select 1 from public.store_daily_offers where store_code = 'ae' and listing_id = single and status = 'approved') then raise exception 'day offer kept after re-price'; end if;
  if not exists (select 1 from public.brain_autopilot_log where store_code = 'ae' and kind = 'price_change' and ref = single::text) then raise exception 'not logged'; end if;
  if has_function_privilege('authenticated', 'public.brain_reprice_apply_rules(text)', 'execute') then raise exception 'privileges'; end if;
 end $$;
