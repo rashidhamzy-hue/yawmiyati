@@ -145,6 +145,14 @@ export function shopperView(pg: Record<string, unknown>, priceMinor: number | nu
   return { view, images: [...lead, ...pieces].slice(0, 6) };
 }
 
+/** Facts the store confirmed by hand for one page (brain_listings.extras.page_facts). The writer must keep them and the
+ * reviewer treats them as checked: a hand fix is never lost in the next automatic rewrite (6 Dec 2026: the kids' sofa's
+ * "the design is random" was dropped by the hourly rewrite). */
+export function pageFacts(extras: unknown): string[] {
+  const f = (extras as { page_facts?: unknown } | null | undefined)?.page_facts;
+  return Array.isArray(f) ? f.filter((x): x is string => typeof x === "string" && x.trim().length > 0).map((x) => x.trim()).slice(0, 12) : [];
+}
+
 export async function reviewLivePages(d: { db: Db; market: string; anthropicKey: string; model: string; fetchImpl?: typeof fetch; limit?: number; only?: string[];
   staleOnly?: boolean; act?: boolean; deadline?: number }): Promise<ReviewResult> {
   const out: ReviewResult = { reviewed: 0, ok: 0, fix: 0, hide: 0, paused: [], failed: 0, cost_microusd: 0, findings: [], errors: [] };
@@ -191,7 +199,9 @@ export async function reviewLivePages(d: { db: Db; market: string; anthropicKey:
         `select=sku,name,listing,detail&market=eq.${d.market}&sku=in.(${items.map((b) => encodeURIComponent(b.sku!)).join(",")})&limit=50`) : [];
       const analysis = l.run_id && l.taager_product_id ? (await d.db.select<{ research: { facts?: { fact?: string; cited?: boolean }[] } | null }>("brain_product_analysis",
         `select=research&store_code=eq.${d.market}&run_id=eq.${l.run_id}&product_id=eq.${encodeURIComponent(String(l.taager_product_id))}&limit=1`).catch(() => []))[0] : undefined;
-      const research_facts = (analysis?.research?.facts ?? []).filter((f) => f.cited === true && typeof f.fact === "string").map((f) => f.fact as string).slice(0, 40);
+      // Facts the store confirmed by hand (brain_listings.extras.page_facts, e.g. "the ball comes with a hand pump",
+      // "the design is random") count as checked facts (6 Dec 2026).
+      const research_facts = [...pageFacts(l.extras), ...(analysis?.research?.facts ?? []).filter((f) => f.cited === true && typeof f.fact === "string").map((f) => f.fact as string)].slice(0, 40);
       // A page rewritten after a review with major findings gets a verification, not a fresh open-ended review.
       const before = latest.get(l.listing_id);
       const previous_problems = before && before.verdict !== "ok" && Date.parse(before.reviewed_at) < pageChanged(l)

@@ -12,7 +12,7 @@ import { decidePrice, freeDeliveryThreshold, marketReference, type PriceDecision
 import { quantityOffersDual, salePlan, taagerFacts, titleOverlap, type StockPoint, type TaagerRank } from "./taager-economics.ts";
 import { orderPictures, parsePictureVerdicts, picturePrompt } from "./bundles.ts";
 import { batchId, batchResults, callClaude, createBatch, estimateMax, extractJson, getBatch, jsonAnswer, messageParams, parseBatchId, readMessage, type BatchLine, type BatchRequest, type CallResult, type Metered } from "./anthropic.ts";
-import { settleReview, type ReviewProblem } from "./page-review.ts";
+import { pageFacts, settleReview, type ReviewProblem } from "./page-review.ts";
 import { WRITER_RULES_VERSION, contentPrompt, contentSourceText, evidenceRows, mappingPrompt, parseContent, parseMapping, parseResearch, researchPrompt, type SetPiece } from "./prompts.ts";
 import type { Db } from "./db.ts";
 
@@ -1144,8 +1144,8 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
   const reviews = new Map((await d.db.rpc<ReviewRow[]>("listing_review_latest_core", { p_store: d.market }) ?? []).map((r) => [r.listing_id, r]));
   // A product taken off the store (retired) is never rewritten: only published listings, as the reviewer reads them.
   const published = new Set((await d.db.select<{ id: string }>("country_listings", `select=id&store_code=eq.${d.market}&status=eq.published&limit=5000`)).map((x) => x.id));
-  const listings = (await d.db.select<{ listing_id: string; sku: string; run_id: string; taager_product_id: number; taager_variant_id: number; updated_at: string; page_changed_at?: string | null; paused: { at?: string } | null }>("brain_listings",
-    `select=listing_id,sku,run_id,taager_product_id,taager_variant_id,updated_at,page_changed_at,paused&store_code=eq.${d.market}&limit=5000`))
+  const listings = (await d.db.select<{ listing_id: string; sku: string; run_id: string; taager_product_id: number; taager_variant_id: number; updated_at: string; page_changed_at?: string | null; paused: { at?: string } | null; extras?: unknown }>("brain_listings",
+    `select=listing_id,sku,run_id,taager_product_id,taager_variant_id,updated_at,page_changed_at,paused,extras&store_code=eq.${d.market}&limit=5000`))
     .filter((l) => { const r = reviews.get(l.listing_id); return published.has(l.listing_id) && (l.paused as { kind?: string } | null)?.kind !== "retired" && r && r.verdict !== "ok" && Date.parse(r.reviewed_at) >= pageChangedAt(l) && (!opts.only || opts.only.includes(l.sku)); });
   // The limit counts rewrites actually attempted, not candidates looked at (session 8: pages already out of tries sat
   // at the head of the list, were skipped on every run and used up the hourly job's three places, so nothing behind
@@ -1198,7 +1198,10 @@ export async function reviseFromReviews(d: Deps, opts: { limit?: number; only?: 
       const { ctx, sourceText, setPieces } = contentInputs(run, settings, m, a, o);
       // Only what matters goes to the writer: major problems (reviews before 2 Dec 11:00 have no severity: all of them).
       // Photo and offer findings are not the writer's to fix (settleReview).
-      const reviewNotes = settled.problems.filter((p) => p.severity !== "minor").map((p) => [p.detail, p.fix ? "Fix: " + p.fix : ""].filter(Boolean).join(" ")).filter(Boolean);
+      const reviewNotes = [
+        // Facts the store confirmed by hand stay on the page through every rewrite (page-review.ts pageFacts).
+        ...pageFacts(l.extras).map((f) => "Confirmed by the store, MUST stay on the page (box list, specs or FAQ as fits): " + f),
+        ...settled.problems.filter((p) => p.severity !== "minor").map((p) => [p.detail, p.fix ? "Fix: " + p.fix : ""].filter(Boolean).join(" ")).filter(Boolean)];
       // What the photos show, from the step that looked at them: the writer cannot see photos (a 5-piece kit was "one mat").
       const photoNotes = (((before.pictures as { verdicts?: { alt?: string }[] } | undefined)?.verdicts) ?? []).map((v) => v.alt).filter((x): x is string => typeof x === "string" && !!x).slice(0, 8);
       // An answer with no readable JSON (seen 3 times on 2 Dec) gets one more try instead of costing the page its turn (jsonAnswer).
