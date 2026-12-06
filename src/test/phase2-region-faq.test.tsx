@@ -14,7 +14,7 @@ describe("distinct five-market storefronts",()=>{
   expect(screen.getByRole("heading",{level:1,name:new RegExp(heading)})).toBeTruthy();
   expect(screen.getByRole("button",{name:search})).toBeTruthy();
   const service=screen.getByRole("region",{name:"الدفع والتوصيل والاسترجاع"});
-  expect(service.textContent).toContain(customerServiceCopy[market].shipping);
+  expect(service.textContent).toContain(customerServiceCopy[market].shippingShort);
   expect(service.querySelectorAll("a")).toHaveLength(3);
   const faq=container.querySelector("#questions");
   expect(faq).toBeTruthy();

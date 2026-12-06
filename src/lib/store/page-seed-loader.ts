@@ -1,5 +1,5 @@
 import type {MarketCode} from "./markets";
-import {fetchPublicCatalog} from "./public-catalog";
+import {fetchPublicCatalog,fetchPublicProductPage,type PublicProductPage} from "./public-catalog";
 import {fetchStoreOffers,NO_OFFERS} from "./store-offers";
 import {fetchDailyOffers} from "./daily-offers";
 import {ssrPublicRequest,ssrSeedRequest} from "./ssr-public-request";
@@ -13,7 +13,7 @@ const SSR_SEED_TIMEOUT_MS=1500;
  * copy of the public answers, so it costs no database call when warm); in the browser it returns null and the page
  * reads as it always did. A read that fails or is slow leaves that part out: the page then loads it itself.
  */
-export async function loadPageSeed(market:MarketCode,parts:{rows?:boolean;offers?:boolean;daily?:boolean;section?:string}):Promise<PageSeed|null>{
+export async function loadPageSeed(market:MarketCode,parts:{rows?:boolean;offers?:boolean;daily?:boolean;section?:string;set?:string}):Promise<PageSeed|null>{
  if(typeof window!=="undefined")return null;
  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
  if(!origin||!key)return null;
@@ -30,5 +30,14 @@ export async function loadPageSeed(market:MarketCode,parts:{rows?:boolean;offers
  // "Nothing" and "the read failed" look the same here: neither is passed on, and the page asks again itself.
  if(offers!==NO_OFFERS)seed.offers=offers;
  if(daily)seed.daily=daily;
+ // A set page also carries each piece's own page (what it is, its photos, its points): read in parallel, each read bounded.
+ const bundle=parts.set&&rows&&offers!==NO_OFFERS?offers.bundles.find(b=>b.slug===parts.set):undefined;
+ if(bundle&&rows){
+  const got=await Promise.all(bundle.items.map(i=>{const row=rows.find(r=>r.listing_id===i.listing_id);
+   return row?fetchPublicProductPage(origin,key,market,row.slug,row.listing_id,request).catch(()=>null):Promise.resolve(null);}));
+  const pieces:Record<string,PublicProductPage>={};
+  got.forEach(p=>{if(p)pieces[p.listing_id]=p;});
+  if(Object.keys(pieces).length)seed.pieces=pieces;
+ }
  return seed.rows||seed.sectionRows?.length||seed.offers||seed.daily?seed:null;
 }
