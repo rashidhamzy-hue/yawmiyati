@@ -184,7 +184,10 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   {ownerLine}
   <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
    <div className="space-y-6">{list}
-    {addOns.length>0&&<section aria-label={copy.addOnsTitle}><h2 className="ym-h3 mb-3">{copy.addOnsTitle}</h2><ul className="grid gap-2">{addOns.map(item=>{const closes=fd.offered&&!fd.free&&fd.left>0n&&item.free_delivery===true&&BigInt(item.price_minor)>=fd.left;return <AddOnRow key={item.listing_id} item={item} market={market} source={closes?"cart_free_delivery":"cart_add_on"} {...(closes?{note:copy.reachesFreeDelivery}:{})}/>;})}</ul></section>}
+    {addOns.length>0&&<section aria-label={copy.addOnsTitle}><h2 className="ym-h3 mb-3">{copy.addOnsTitle}</h2><ul className="grid gap-2">{(()=>{let noted=false;return addOns.map(item=>{const closes=fd.offered&&!fd.free&&fd.left>0n&&item.free_delivery===true&&BigInt(item.price_minor)>=fd.left;
+     // One "completes free delivery" note, on the first suggestion that does it: the same line on every row read as noise (6 Dec 2026, four new stores).
+     const note=closes&&!noted;if(note)noted=true;
+     return <AddOnRow key={item.listing_id} item={item} market={market} source={closes?"cart_free_delivery":"cart_add_on"} {...(note?{note:copy.reachesFreeDelivery}:{})}/>;});})()}</ul></section>}
    </div>
    <div className="space-y-3 lg:sticky lg:top-28">{summary}
     {priced.blocked&&<p role="alert" className="text-sm font-medium text-destructive">{copy.removeUnavailable}</p>}
