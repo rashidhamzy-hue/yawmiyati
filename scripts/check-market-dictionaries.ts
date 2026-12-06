@@ -91,7 +91,7 @@ for (const m of MARKETS) for (const e of dict[m]) {
 // ---- 6. Only local facts differ between markets ----
 // Each market's local words are replaced by placeholders; what is left must be identical in all five markets.
 // The keys below hold a market's own FACTS (fees, delivery times, return rules, which photograph leads), not wording.
-const FACT_KEY = /^(service\.(shipping|delivery|returns)|experience\.(heroAlt|questions\[\d+\]\.answer)|pages\.(buyerQuestions|helpGroups|terms)\[\d+\]\[1\]|policyPage\.groups\[\d+\]\[[01]\])$/;
+const FACT_KEY = /^(service\.(shipping|delivery|returns|shippingShort|returnsShort)|experience\.(heroAlt|questions\[\d+\]\.answer)|pages\.(buyerQuestions|helpGroups|terms)\[\d+\]\[1\]|policyPage\.groups\[\d+\]\[[01]\])$/;
 const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function neutral(m: MarketCode, text: string): string {
   const l = marketLocal[m], id = marketIdentity[m];

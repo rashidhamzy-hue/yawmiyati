@@ -44,6 +44,12 @@ const build=(market:MarketCode)=>{
  ownerTestPlaced:"طلب تجريبي: لم يُرسَل للتنفيذ ولا يدخل في الإحصاءات، ويُحذف بعد 7 أيام.",
  addOnsTitle:"أضيفي إلى طلبكِ",continueToOrder:"أكملي الطلب",backToCart:"تعديل السلة",orderSummary:"ملخّص الطلب",
  destination:region,chooseDestination:"اختاري "+region,confirmOrder:"إرسال الطلب",itemsCount:(n:number)=>counted(n,NOUNS.piece),
+ // Set page (6 Dec 2026): how the saving adds up, the cover slide, other sets, and the one question every set raises.
+ setSavingTitle:"حساب التوفير",setPiecesSeparately:"القطع منفردة",setPriceLabel:"سعر الطقم",setYourSaving:"توفيركِ",
+ setCoverLabel:"كل قطع الطقم",otherSetsTitle:"أطقم أخرى",
+ setSingleQ:"هل يمكنني شراء قطعة واحدة فقط؟",setSingleA:"نعم، لكل قطعة صفحتها وسعرها. وسعر الطقم أقل من مجموع أسعار قطعه منفردة.",
+ // The home page's three promise cards (6 Dec 2026): one short line under each title.
+ payCallShort:"نتصل بكِ قبل الشحن",freeFromShort:(amount:string)=>"ومجاني من "+amount,
  setChip:"طقم يومياتي",setContains:"يحتوي الطقم على",setSave:(amount:string)=>"وفّري "+amount+" مقارنةً بشراء القطع منفردة",addSet:"أضيفي الطقم",
  // Daily offers: the section is named after the day; the countdown is to the real end (midnight in the market).
  dailyTitle:(day:string)=>"عروض "+day,dailyNav:"عروض اليوم",dailyIntro:"أسعار خاصة بهذا اليوم فقط، تنتهي عند منتصف الليل.",

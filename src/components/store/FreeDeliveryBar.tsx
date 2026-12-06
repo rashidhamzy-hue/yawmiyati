@@ -41,3 +41,8 @@ export function HomeFreeDelivery({market,align="center"}:{market:MarketCode;alig
  const copy=shopCopy(market),offers=useStoreOffers(market);
  return <p className={"min-h-6 text-xs font-semibold leading-6 "+(align==="start"?"text-start":"text-center")} data-home-free-delivery="">{offers.free_delivery&&<a href={"/"+market+"/offers"} className="inline-flex items-center gap-1.5 text-primary underline-offset-4 hover:underline"><Truck className="h-3.5 w-3.5" aria-hidden="true"/>{copy.freeDeliveryFrom(formatPrice(offers.free_delivery.threshold_minor,market))}</a>}</p>;
 }
+/** The free-delivery line inside the home page's delivery card: its line is kept while the offers load, so the cards do not grow. */
+export function FreeDeliveryShort({market}:{market:MarketCode}){
+ const copy=shopCopy(market),offers=useStoreOffers(market);
+ return <span className="block min-h-4 text-[11px] font-semibold leading-4 text-primary sm:text-xs" data-home-free-delivery="">{offers.free_delivery?copy.freeFromShort(formatPrice(offers.free_delivery.threshold_minor,market)):"\u00a0"}</span>;
+}

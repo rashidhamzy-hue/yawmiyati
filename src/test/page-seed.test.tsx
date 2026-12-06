@@ -28,11 +28,21 @@ describe("session 8: pages arrive with the products the server already read",()=
   const html=renderToString(<PageSeedProvider seed={{market:"sa",rows,offers:{free_delivery:null,bundles:[bundle],delivery_included:[]}}}><StoreSetPage market="sa" slug="routine-relax-3"/></PageSeedProvider>);
   expect(html).toContain("وقت الاسترخاء");expect(html).toContain("منتج 1");expect(html).toContain("منتج 2");expect(html).not.toContain('aria-busy="true"');
  });
+ it("a set page shows each piece in detail (from its own page), how the saving adds up, and the set's questions",async()=>{
+  const {StoreSetPage}=await import("../components/store/StoreOffersPage");
+  const bundle={id:"b1",slug:"closet-2",title:"ترتيب الخزانة",price_minor:20000,items:[{listing_id:"id-1",quantity:1},{listing_id:"id-2",quantity:1}]};
+  const page=(id:string,line:string)=>({listing_id:id,category:null,title:"صفحة "+id,subtitle:"",description:"",bullets:["نقطة أولى "+id,"نقطة ثانية "+id],benefit_line:line,in_box:[],how_to_use:[],specs:[],
+   faq:[{q:"سؤال "+id,a:"جواب "+id}],seo:{title:"",description:""},images:[{id:"00000000-0000-4000-8000-0000000000"+id.slice(-1)+"9.jpg",alt:""}],videos:[],quantity_offers:[],bundle:[],stock_signal:null,colours:[],sale:null,free_delivery:false,delivery_included:false});
+  const html=renderToString(<PageSeedProvider seed={{market:"sa",rows,offers:{free_delivery:null,bundles:[bundle],delivery_included:[]},pieces:{"id-1":page("id-1","يرتّب الأحذية"),"id-2":page("id-2","يزيل التجاعيد")}}}><StoreSetPage market="sa" slug="closet-2"/></PageSeedProvider>);
+  for(const t of ["يرتّب الأحذية","يزيل التجاعيد","نقطة أولى id-1","سؤال id-2","حساب التوفير","سعر الطقم","هل يمكنني شراء قطعة واحدة فقط؟","data-product-gallery","data-set-sum"])expect(html,t).toContain(t);
+  // 100 + 101 riyals separately, the set 200: the saving is 1 riyal, and a page with pieces still has no skeleton line.
+  expect(html).toContain('data-set-piece');expect(html).not.toContain('ym-skeleton');
+ });
  it("set and today's-offers pages in every store have a server loader",async()=>{
   const {readFileSync}=await import("node:fs");
   for(const m of ["sa","ae","om","eg","iq"])for(const f of [`${m}.set.$slug.tsx`,`${m}.offers_.today.tsx`]){
    const src=readFileSync(`src/routes/${f}`,"utf8");
-   expect(src,f).toContain(`loader:()=>loadPageSeed("${m}"`);expect(src,f).toContain("<PageSeedProvider seed={seed}>");
+   expect(src,f).toMatch(new RegExp(`loader:\\(\\{?(params)?\\}?\\)=>loadPageSeed\\("${m}"`));expect(src,f).toContain("<PageSeedProvider seed={seed}>");
   }
  });
  it("in the browser the loader reads nothing (the page reads as before)",async()=>{

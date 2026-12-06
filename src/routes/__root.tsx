@@ -82,7 +82,11 @@ export const Route = createRootRoute({
       // Both Arabic fonts start with the page instead of after the stylesheet is read.
       { rel: "preload", as: "font", type: "font/woff2", href: headingFont, crossOrigin: "anonymous" as const },
       { rel: "preload", as: "font", type: "font/woff2", href: textFont, crossOrigin: "anonymous" as const },
-      { rel: "icon", href: "/favicon.ico", type: "image/x-icon" },
+      // Yawmiyati's own mark (6 Dec 2026: the tab showed the old builder's icon): the drawn icon first, the .ico for old browsers.
+      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
+      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
+      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
+      { rel: "manifest", href: "/site.webmanifest" },
     ],
   }),
   shellComponent: RootShell,

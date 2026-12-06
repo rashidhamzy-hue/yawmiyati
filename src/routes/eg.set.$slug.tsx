@@ -7,6 +7,6 @@ import {PageSeedProvider} from "@/lib/store/page-seed";
 export const Route=createFileRoute("/eg/set/$slug")({
  head:({params,loaderData})=>({links:/^[a-z0-9][a-z0-9_-]{0,139}$/.test(params.slug)?canonicalLink("eg","/set/"+params.slug):[],meta:[{title:setTitleFor("eg",params.slug,loaderData)},{name:"robots",content:"noindex,nofollow"}]}),
  // The set arrives with its pieces (read by the server), not as a loading skeleton.
- loader:()=>loadPageSeed("eg",{rows:true,offers:true}),
+ loader:({params})=>loadPageSeed("eg",{rows:true,offers:true,set:params.slug}),
  component:()=>{const {slug}=Route.useParams();const seed=Route.useLoaderData();return <PageSeedProvider seed={seed}><StoreSetPage market="eg" slug={slug}/></PageSeedProvider>;}
 });

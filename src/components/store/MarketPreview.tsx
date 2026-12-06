@@ -2,7 +2,7 @@ import {CatalogUnavailable} from "./CatalogUnavailable";
 import {pageCopy} from "@/lib/store/page-copy";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
 import {lazy,Suspense,useEffect,useState} from "react";
-import {ArrowLeft,ArrowUpLeft,ChevronDown,Heart,Package,Search,Sparkles,Truck,HandCoins,ShieldCheck} from "lucide-react";
+import {ArrowLeft,ArrowUpLeft,ChevronDown,Heart,Package,Search,Sparkles,Truck,HandCoins,RotateCcw} from "lucide-react";
 import {Button} from "@/components/ui/button";
 import {img} from "@/lib/store/images";
 import {editorialSrcSet} from "@/lib/store/editorial-srcset";
@@ -28,7 +28,7 @@ import {OfferProductPanel,FixtureNotice} from "@/components/preview/OfferProduct
 import {ProductTile,GridSkeleton,gridClass,productTileImage} from "./ProductTile";
 import {HomeShelves} from "./HomeShelves";
 import {DailyOffersSection} from "./DailyOffers";
-import {HomeFreeDelivery} from "./FreeDeliveryBar";
+import {FreeDeliveryShort} from "./FreeDeliveryBar";
 const ProductRecommendations=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ProductRecommendations})));
 import {byRank} from "@/lib/store/store-catalog";
 import {shopCopy} from "@/lib/store/shop-copy";
@@ -75,7 +75,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
  const path="/"+market;
  const experience=marketExperience[market];
  const orderedCategories=storeSections(market);
- const pc=pageCopy(market);
+ const pc=pageCopy(market),sc=shopCopy(market);
  const shopName=pc.storeOf(marketIdentity[market].name);
  // Approved offer versions (isolated fixtures today) take over the catalog without touching Supabase.
  const offers=useOfferVersions(market);
@@ -149,11 +149,16 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
    {!slug&&!searchOnly&&<>
     <section id="discover" aria-labelledby="discover-title" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-5 sm:px-6 lg:px-8">
     <div role="region" aria-label={pc.homePolicies} className="mb-6">
-     <div className="grid grid-cols-3 divide-x divide-x-reverse divide-border rounded-2xl bg-card py-2.5 text-center ring-1 ring-border">
-      {([{Icon:HandCoins,label:customerServiceCopy[market].paymentHeading},{Icon:Truck,label:customerServiceCopy[market].shippingHeading},{Icon:ShieldCheck,label:customerServiceCopy[market].returnsHeading}]).map(({Icon,label})=><a key={label} href={path+"/info/shipping-returns"} className="flex min-h-12 flex-col items-center justify-center gap-1.5 px-1.5 text-[11px] font-semibold leading-4 text-foreground sm:flex-row sm:gap-2.5 sm:text-sm"><Icon className="h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden="true"/>{label}</a>)}
-     </div>
-     <p className="mt-2.5 text-center text-xs leading-6 text-muted-foreground">{customerServiceCopy[market].shipping}</p>
-     <HomeFreeDelivery market={market}/>
+     {/* Three equal cards, each a title and one short line (6 Dec 2026: a bar with one stray divider and two loose lines under it). */}
+     <ul className="grid grid-cols-3 gap-2 sm:gap-3">
+      {([{Icon:HandCoins,title:customerServiceCopy[market].paymentHeading,line:sc.payCallShort,extra:null},
+        {Icon:Truck,title:customerServiceCopy[market].shippingHeading,line:customerServiceCopy[market].shippingShort,extra:<FreeDeliveryShort market={market}/>},
+        {Icon:RotateCcw,title:customerServiceCopy[market].returnsHeading,line:customerServiceCopy[market].returnsShort,extra:null}]).map(({Icon,title,line,extra})=><li key={title} className="min-w-0">
+       <a href={path+"/info/shipping-returns"} className="flex h-full flex-col items-center gap-2 rounded-2xl bg-card px-2 py-3 text-center ring-1 ring-border transition-shadow hover:shadow-soft sm:flex-row sm:items-center sm:gap-3 sm:px-4 sm:py-3.5 sm:text-start">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-blush text-primary sm:h-11 sm:w-11" aria-hidden="true"><Icon className="h-5 w-5" strokeWidth={1.7}/></span>
+        <span className="min-w-0"><span className="block text-xs font-bold leading-5 text-foreground sm:text-sm">{title}</span><span className="block text-[11px] leading-4 text-muted-foreground sm:text-xs sm:leading-5">{line}</span>{extra}</span>
+       </a></li>)}
+     </ul>
     </div>
      <div className="flex items-center justify-between gap-3"><h2 id="discover-title" className="font-display text-lg font-extrabold sm:text-xl">{experience.discoverTitle}</h2><span className="hidden text-xs text-muted-foreground sm:inline">{experience.discoveryNote}</span></div>
      <nav aria-label={pc.shopBySection} className="storefront-category-strip mt-3">{orderedCategories.map(c=><a key={c.slug} href={path+"/c/"+c.slug} className="group flex min-w-0 flex-col items-center gap-2 rounded-lg px-1 py-1 text-center"><div className="aspect-square w-full overflow-hidden rounded-2xl bg-muted"><img src={c.photo} srcSet={editorialSrcSet(c.photo)} sizes="(max-width: 640px) 110px, 180px" alt="" width={80} height={80} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"/></div><h3 className="text-xs font-bold leading-5 group-hover:text-primary sm:text-sm">{c.name}</h3></a>)}</nav>
