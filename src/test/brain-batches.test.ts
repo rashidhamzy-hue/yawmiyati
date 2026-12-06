@@ -371,6 +371,15 @@ describe("what the shopper review finds goes back to the page writer",()=>{
   expect(c.issues).toEqual([]);expect(c.revised_for_review).toBe(x.review.reviewed_at);expect(c.review_revisions).toBe(1);
   expect(x.w.t.brain_cost_ledger.some(l=>String(l.item_ref).startsWith("revise:"))).toBe(true);
  },30_000);
+ it("facts the store confirmed by hand reach every rewrite (6 Dec: the sofa's random design was dropped)",async()=>{
+  const x=await published();
+  (x.listing as Record<string,unknown>).extras={page_facts:["يصلكِ شكل واحد من الأشكال الظاهرة في الصور، ويُحدَّد عشوائيًا."," ",7]};
+  await reviseFromReviews(x.deps);
+  const sent=JSON.stringify(x.w.ai.seen.at(-1));
+  expect(sent).toContain("MUST stay on the page");expect(sent).toContain("يُحدَّد عشوائيًا");
+  const {pageFacts}=await import("../../supabase/functions/_shared/brain/page-review.ts");
+  expect(pageFacts({page_facts:["أ"," ",3,"ب"]})).toEqual(["أ","ب"]);expect(pageFacts(null)).toEqual([]);
+ },30_000);
  it("never rewrites a product taken off the store (retired, 4 Dec)",async()=>{
   const x=await published();
   x.shelf.status="suspended";
