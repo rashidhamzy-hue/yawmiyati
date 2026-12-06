@@ -46,6 +46,8 @@ const KILL_TITLE: [string, RegExp][] = [
   ["medicine_claims", /علاج|يعالج|(?<!منظم (?:لل|ال)?|منظم حبوب |علبه (?:لل|ال)?)(?:دواء|ادويه)|تخسيس|حرق الدهون|حبوب (?:تخسيس|طبيه|تكبير)|كبسولات(?! (?:ال)?قهوه)|مكمل غذائي|سكري|ضغط الدم|\bcure|\btreat(s|ment)\b|slimming|weight loss pill|supplement|diabet/],
   // Copies and branded items we cannot prove genuine. Accessories that only name a phone ("case for iPhone") are fine.
   ["counterfeit_brands", /\b(airpods|nike|adidas|dior|chanel|gucci|louis vuitton|rolex|high copy|semi original|master copy)\b|(?:^|\s)(?:ال)?(?:ايربودز|نايك|اديداس|ديور|شانيل|غوتشي|جوتشي|رولكس|شبيه|كوبي|ماستر كوبي)(?:\s|$)/],
+  // Licensed characters (6 Dec 2026: a Mickey Mouse pool reached the Egypt store): a supplier cannot prove the licence.
+  ["licensed_character", /\b(disney|mickey|minnie|spider ?man|marvel|avengers|barbie|hello kitty|labubu|pokemon|pikachu|cocomelon|paw patrol|minecraft|peppa|batman|superman)\b|(?:^|\s)(?:ال)?(?:ديزني|ميكي|ميني ماوس|فروزن|سبايدر ?مان|مارفل|افنجرز|باربي|هيلو كيتي|هالو كيتي|لابوبو|بوكيمون|بيكاتشو|كوكوميلون|باو باترول|ستيتش|ماينكرافت|باتمان|سوبرمان)(?:\s|$)/],
   ["counterfeit_brands", /^(?!.*(?:جراب|كفر|كافر|غطاء|شاحن|كابل|متوافق|حامل|ستاند|واقي|سوار|\bcase\b|\bcover\b|charger|cable|compatible|\bfor\b|holder|strap)).*(?:\b(?:apple|iphone|samsung|dyson)\b|(?:^|\s)(?:ال)?(?:ايفون|ابل|سامسونج|دايسون)(?:\s|$))/],
 ];
 const KILL_DESCRIPTION: [string, RegExp][] = [
