@@ -722,7 +722,7 @@ async function stageResearchBatch(d: Deps, run: Run, m: MarketFacts, settings: S
       let research: Record<string, unknown>, cost = 0;
       try {
         if (!o) throw Error("offer_missing");
-        if (!line || line.result.type !== "succeeded" || !line.result.message) throw Error("batch_" + (line?.result.type ?? "no_result"));
+        if (!line || line.result.type !== "succeeded" || !line.result.message) throw Error("batch_" + (line?.result.type ?? "no_result") + batchErrorDetail(line?.result.error));
         let res = readMessage(settings.research_model, line.result.message, { batch: true });
         await recordCost(d.db, run, "research", key(a), res.metered);
         cost = res.metered.cost_microusd;
@@ -740,11 +740,26 @@ async function stageResearchBatch(d: Deps, run: Run, m: MarketFacts, settings: S
       await patchRow(d, run, a, { research, stage: "researched", cost_microusd: Number(a.cost_microusd ?? 0) + cost });
     });
     run.progress.researched = Number(run.progress.researched ?? 0) + b.keys.length;
+    // A batch whose every request the API refused is not "no shop found": stop the build with the API's reason
+    // (6 Dec 2026: four stores were priced as if no shop sold anything because the search location was refused).
+    const refused = lines.length > 0 && lines.every((l) => l.result.type === "errored");
+    if (refused) {
+      run.status = "failed";
+      (run as Run & { error?: string }).error = "Research was refused for every product in a batch" + batchErrorDetail(lines[0]?.result.error) + ". Nothing was priced from it; start the build again once fixed.";
+      return;
+    }
     c.rb.batches = c.rb.batches.filter((x) => x.id !== b.id);
     release(run, b.est);
   }
   if (!c.rb.batches.length) { delete c.rb; delete run.progress.waiting; (c as { decide_next?: boolean }).decide_next = true; }
   run.cursor = c;
+}
+
+/** The API's own words for a refused batch request, short: ": tools.0...: Country code OM is not supported." */
+function batchErrorDetail(error: unknown): string {
+  const e = error as { error?: { message?: unknown }; message?: unknown } | null | undefined;
+  const msg = typeof e?.error?.message === "string" ? e.error.message : typeof e?.message === "string" ? e.message : "";
+  return msg ? ": " + msg.slice(0, 200) : "";
 }
 
 async function stageContentBatch(d: Deps, run: Run, m: MarketFacts, settings: Settings, deadline: number) {

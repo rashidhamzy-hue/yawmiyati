@@ -472,3 +472,23 @@ describe("what the shopper review finds goes back to the page writer",()=>{
 function fakeAnthropicWith(_x:unknown,reply:unknown,_n:number){
  return (async()=>new Response(JSON.stringify(reply),{status:200})) as unknown as typeof fetch;
 }
+
+describe("web search location (6 Dec 2026)",()=>{
+ it("names the searcher's country only where the tool serves it: UAE, Oman, Egypt and Iraq were refused",()=>{
+  const tool=(country:string)=>(messageParams({model:"claude-haiku-5-5",system:"s",user:"u",maxTokens:100,webSearch:{maxUses:2,country}}).tools as {user_location?:{country:string}}[])[0]!;
+  expect(tool("SA").user_location).toEqual({type:"approximate",country:"SA"});
+  for(const c of ["AE","OM","EG","IQ"])expect(tool(c).user_location,c).toBeUndefined();
+ });
+});
+
+describe("a refused research batch (6 Dec 2026)",()=>{
+ it("stops the build with the API's reason instead of pricing every product as if no shop sold it",async()=>{
+  const ids=Array.from({length:10},(_,k)=>batchId("r",1001+k,5001+k));
+  const w=world({ai:{errored:ids}});
+  const run=await w.advance();
+  expect(run.status).toBe("failed");
+  expect(String((run as {error?:string}).error)).toMatch(/Research was refused for every product/);
+  expect(w.t.brain_product_analysis.filter(r=>r.stage==="selected"&&r.content)).toHaveLength(0);
+  expect(w.ai.calls.page).toBe(0);
+ });
+});
