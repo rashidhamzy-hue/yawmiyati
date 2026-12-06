@@ -492,3 +492,18 @@ describe("a refused research batch (6 Dec 2026)",()=>{
   expect(w.ai.calls.page).toBe(0);
  });
 });
+
+describe("similar items never lift a price (6 Dec 2026)",()=>{
+ it("one similar slicer at 19 OMR does not price a 7.5 OMR hand grater at 18.9",async()=>{
+  const {decidePrice}=await import("../../supabase/functions/_shared/brain/economics.ts");
+  const {MARKETS}=await import("../../supabase/functions/_shared/brain/markets.ts");
+  const similar={retailer:"Noon Oman",url:"https://www.noon.com/x",price_minor:19070,match:"similar" as const,confidence:0.5,credible:true};
+  const d=decidePrice({inputs:{cost_minor:6500,floor_minor:7500,suggested_minor:null},competitors:[similar],m:MARKETS.om,deliveryRateBps:3367});
+  const none=decidePrice({inputs:{cost_minor:6500,floor_minor:7500,suggested_minor:null},competitors:[],m:MARKETS.om,deliveryRateBps:3367});
+  expect(d.price_minor).toBe(none.price_minor);
+  expect(d.price_minor!).toBeLessThan(12000);
+  // The same shop selling THIS product still sets the price.
+  const exact=decidePrice({inputs:{cost_minor:6500,floor_minor:7500,suggested_minor:null},competitors:[{...similar,match:"exact" as const,confidence:0.8}],m:MARKETS.om,deliveryRateBps:3367});
+  expect(exact.price_minor!).toBeGreaterThan(d.price_minor!);
+ });
+});
