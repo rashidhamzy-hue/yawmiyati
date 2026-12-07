@@ -29,7 +29,11 @@ export function AnalyticsRoot(){
  if(!askConsent||pathname.startsWith("/admin"))return null;
  const decide=(v:"granted"|"denied")=>{setConsent(v);setAskConsent(false);};
  const copy=chromeCopy(marketFromPath(pathname));
- return <div data-consent-banner="" role="region" aria-label={copy.consentLabel} className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+var(--mobile-nav-height,0px)+0.75rem)] z-[80] mx-auto flex max-w-xl flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-border bg-card px-4 py-3 text-[13px] shadow-lift sm:bottom-5">
+ // Where the bottom edge belongs to the page's own action (the buy bar on a product or set page, the country list on the
+ // store chooser) the question sits at the top FROM THE FIRST HTML. It used to start at the bottom and jump up once the
+ // page's code added a class to <body>: a 0.25 layout shift on product pages (Lighthouse, 7 Dec 2026).
+ const top=pathname==="/"?"always":/^\/(?:sa|ae|om|eg|iq)\/(?:p|set)\//.test(pathname)?"phone":undefined;
+ return <div data-consent-banner="" data-consent-top={top} role="region" aria-label={copy.consentLabel} className="fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+var(--mobile-nav-height,0px)+0.75rem)] z-[80] mx-auto flex max-w-xl flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border border-border bg-card px-4 py-3 text-[13px] shadow-lift sm:bottom-5">
   <p className="min-w-[13rem] flex-1 leading-6 text-foreground">{copy.consentText}</p>
   <div className="flex shrink-0 gap-2">
    <button type="button" onClick={()=>decide("granted")} className="min-h-11 rounded-full bg-primary px-5 font-bold text-primary-foreground">{copy.consentAccept}</button>
