@@ -54,6 +54,13 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   };
   const settings = (await d.db.select<{ daily_budget_microusd: number; delivery_rate_bps: number | null; stock_max_age_hours: number; autopilot_enabled?: boolean; research_model?: string; max_searches_per_product?: number; content_model?: string; propose_new_products?: boolean }>("brain_settings", `select=daily_budget_microusd,delivery_rate_bps,stock_max_age_hours,autopilot_enabled,research_model,content_model,max_searches_per_product,propose_new_products&store_code=eq.${d.market}`))[0]
     ?? { daily_budget_microusd: 0, delivery_rate_bps: null, stock_max_age_hours: 72 };
+  // The owner's AI pause (7 Dec 2026). One switch: the scheduled smoke test's job switched off (brain_ai_paused()).
+  // While it is off this loop makes NO paid call: no shopper review, no rewrite, no research refresh. Everything else
+  // (sync check, re-prices by the rules, offers, audits, the brief) needs no AI and runs as usual. If the question itself
+  // cannot be answered the loop behaves as paused: a missed review costs nothing, an unwanted one costs money.
+  const aiPaused = await d.db.rpc<boolean>("brain_ai_paused", {}).then((v) => v === true, () => true);
+  const aiKey = aiPaused ? null : d.anthropicKey ?? null;
+  if (aiPaused && d.anthropicKey) { steps.ai = "paused"; notes.push("AI is paused (owner's switch): no page review, rewrite or shop-price refresh ran, and nothing was spent."); }
   const lastRun = await attempt("planning_rate", async () => (await d.db.select<{ summary: Record<string, unknown> }>("brain_runs", `select=summary&store_code=eq.${d.market}&order=created_at.desc&limit=1`))[0]?.summary ?? {}, {});
   const planning = planningBaseBps(settings, lastRun, m);
 
@@ -102,7 +109,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   // 4b. Shop prices older than 14 days are refreshed first (oldest first, inside the daily cap), so the re-pricing below never works from old prices.
   const startedAt = Date.now();
   await attempt("research_refresh", async () => {
-    const r = await refreshStaleResearch({ db: d.db, market: d.market, m, anthropicKey: d.anthropicKey ?? null, fetchImpl: f, now, deadline: startedAt + Math.floor((d.timeBudgetMs ?? 100_000) * 0.6),
+    const r = await refreshStaleResearch({ db: d.db, market: d.market, m, anthropicKey: aiKey, fetchImpl: f, now, deadline: startedAt + Math.floor((d.timeBudgetMs ?? 100_000) * 0.6),
       settings, listings: listings.map((l) => ({ sku: l.sku, hidden_reason: l.hidden_reason })) });
     steps.research_refresh = r.stopped === "done" || r.stopped === "nothing_stale" ? "ok" : r.stopped;
     if (r.note) notes.push(r.note);
@@ -199,9 +206,9 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
 
   // 7c2. The shopper's review: pages new or changed since their last review (at most 25 a day, about $0.02 each).
   //      A page that would mislead a shopper about what she receives is paused at once, with the reason for the owner.
-  if (d.anthropicKey) await attempt("shopper_review", async () => {
+  if (aiKey) await attempt("shopper_review", async () => {
     const model = (settings as { content_model?: string }).content_model ?? "claude-sonnet-5-5";
-    const r = await reviewLivePages({ db: d.db, market: d.market, anthropicKey: d.anthropicKey!, model, fetchImpl: f, limit: 25, staleOnly: true, act: true, deadline: loopStarted + 70_000 });
+    const r = await reviewLivePages({ db: d.db, market: d.market, anthropicKey: aiKey!, model, fetchImpl: f, limit: 25, staleOnly: true, act: true, deadline: loopStarted + 70_000 });
     steps.shopper_review = `${r.reviewed} reviewed: ${r.ok} fine, ${r.fix} to fix, ${r.hide} misleading${r.paused.length ? ` (paused: ${r.paused.join(", ")})` : ""}${r.unpaused?.length ? ` (back on the store after a rewrite: ${r.unpaused.join(", ")})` : ""}${r.stopped ? ` (stopped: ${r.stopped})` : ""}`;
     if (r.fix + r.hide > 0) notes.push(`Shopper review: ${r.fix + r.hide} page(s) need work: ` + r.findings.slice(0, 5).map((x) => `${x.sku} (${x.problems.map((p) => p.kind).join(", ")})`).join("; ") + ".");
   }, undefined);
@@ -210,14 +217,14 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   //      findings and replace the live page only when the checker finds nothing (price and photos stay). At most 3 here
   //      (the hourly "revise" job does the rest, inside the function's time limit) and 2 rewrites per page; a page still wrong after both comes off the store (brain pause).
   //      The rewritten pages are reviewed again in the same run (3 Dec: they waited a whole day for their next review).
-  if (d.anthropicKey) await attempt("page_revisions", async () => {
-    const r = await reviseFromReviews({ db: d.db, market: d.market, woo: null, anthropicKey: d.anthropicKey!, fetchImpl: f }, { limit: 3, deadline: loopStarted + 95_000 });
+  if (aiKey) await attempt("page_revisions", async () => {
+    const r = await reviseFromReviews({ db: d.db, market: d.market, woo: null, anthropicKey: aiKey!, fetchImpl: f }, { limit: 3, deadline: loopStarted + 95_000 });
     steps.page_revisions = `${r.revised.length} rewritten${r.still_flagged.length ? `, ${r.still_flagged.length} still flagged` : ""}${r.paused?.length ? `, ${r.paused.length} taken off the store after 2 rewrites (${r.paused.join(", ")})` : ""}${r.stopped ? ` (stopped: ${r.stopped})` : ""}`;
     if (r.revised.length) notes.push(`Pages rewritten after the shopper review: ${r.revised.join(", ")}.`);
     if (r.paused?.length) notes.push(`Taken off the store (still wrong after 2 rewrites): ${r.paused.join(", ")}.`);
     if (r.revised.length) {
       const model = (settings as { content_model?: string }).content_model ?? "claude-sonnet-5-5";
-      const again = await reviewLivePages({ db: d.db, market: d.market, anthropicKey: d.anthropicKey!, model, fetchImpl: f, only: r.revised, staleOnly: true, act: true, deadline: loopStarted + 115_000 });
+      const again = await reviewLivePages({ db: d.db, market: d.market, anthropicKey: aiKey!, model, fetchImpl: f, only: r.revised, staleOnly: true, act: true, deadline: loopStarted + 115_000 });
       steps.page_revisions += `; re-reviewed: ${again.ok} fine, ${again.fix + again.hide} still to fix${again.unpaused?.length ? ` (back on the store: ${again.unpaused.join(", ")})` : ""}`;
     }
   }, undefined);
@@ -295,6 +302,11 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     if (done && done.enabled === true) { brief.autopilot = { price_changes: Number(done.price_changes) || 0, retired: Number(done.retired) || 0, offers: Number(done.offers) || 0, left_for_owner: Number(done.left_for_owner) || 0, new_products_waiting: Number(done.new_products_waiting) || 0 };
       await d.db.rpc("brain_brief_merge", { p_store: d.market, p_day: today, p_patch: { autopilot: brief.autopilot } }); }
   }, undefined);
+  // A step that fails here used to be one sentence inside the brief (the analytics read timed out every night in all
+  // five stores and nobody saw it). Every run now leaves a health record for its store: one line per step, red when a
+  // step failed, shown at the top of /admin (session 9).
+  const stepLines = Object.entries(steps).map(([name, v]) => ({ name: "nightly " + name, ok: !String(v).startsWith("failed"), detail: String(v).slice(0, 300), cost_microusd: 0, ms: 0 }));
+  await d.db.insert("brain_health", { trigger: "schedule", store_code: d.market, ok: stepLines.every((x) => x.ok), results: stepLines, cost_microusd: 0 }).catch(() => {});
   return { day: today, brief, proposals: proposals.length, steps };
 }
 

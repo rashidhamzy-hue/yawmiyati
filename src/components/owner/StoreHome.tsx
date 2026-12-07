@@ -140,6 +140,9 @@ export function StoreHome({ market, name, origin, publicKey, token }: Props) {
   const ads: { title: string; why: string; show_price_usd?: number }[] = Array.isArray(b?.push_in_ads) ? b.push_in_ads.slice(0, 3) : [];
   const stat = (label: string, value: string, hint?: string) => <div className="rounded-2xl bg-background p-3"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 text-lg font-extrabold">{value}</p>{hint && <p className="text-[11px] text-muted-foreground">{hint}</p>}</div>;
   const health = home.health;
+  // Last night in three lines at most: the price audit, the store check, and whether AI was paused.
+  const glance: string[] = (Array.isArray(b?.health?.notes) ? (b.health.notes as unknown[]).filter((n): n is string => typeof n === "string") : [])
+    .filter((n) => /^(Price audit|Store check|AI is paused|Taken off the store|Pages rewritten)/.test(n)).slice(0, 3);
 
   return <div className="space-y-5">
     {/* The one switch that decides whether visitors see this store. */}
@@ -155,9 +158,22 @@ export function StoreHome({ market, name, origin, publicKey, token }: Props) {
 
     {error && <p role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p>}
     {health && !health.ok && <div role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-      <p className="font-bold">The AI check failed ({new Date(health.checked_at).toLocaleString("en-GB")}). Do not start a build until it passes: tell Claude.</p>
+      <p className="font-bold">{health.results.filter((r) => !r.ok).every((r) => r.name.startsWith("nightly "))
+        ? `Part of last night's run failed (${new Date(health.checked_at).toLocaleString("en-GB")}). The store keeps working; tell Claude.`
+        : `The AI check failed (${new Date(health.checked_at).toLocaleString("en-GB")}). Do not start a build until it passes: tell Claude.`}</p>
       <ul className="mt-1 list-disc pl-5">{health.results.filter((r) => !r.ok).map((r) => <li key={r.name}>{r.name}: {r.detail}</li>)}</ul>
     </div>}
+    {/* Three plain lines before anything else (session 9): what is live, what needs the owner, what the brain did last night. */}
+    <section aria-label="At a glance" data-at-a-glance="" className="grid gap-3 rounded-3xl border bg-card p-5 sm:grid-cols-3">
+      <div><p className="text-xs font-bold text-muted-foreground">What is live</p>
+        <p className="mt-1 text-sm font-bold">{home.visible ? `${home.on_store.visible} product${home.on_store.visible === 1 ? "" : "s"} shown to visitors` : "The store is hidden from visitors"}</p>
+        <p className="text-xs text-muted-foreground">Ordering is switched {home.checkout ? "ON" : "off"}.</p></div>
+      <div><p className="text-xs font-bold text-muted-foreground">What needs you</p>
+        <p className="mt-1 text-sm font-bold">{syncStatus === "needs" ? "A Taager sync (step 1)" : cards.length ? `${cards.length} product${cards.length === 1 ? "" : "s"} to look at (step 2)` : "Nothing right now"}</p>
+        <p className="text-xs text-muted-foreground">{health && !health.ok ? "One check is red (see the note below): tell Claude." : "Prices, offers and daily offers are handled by the rules."}</p></div>
+      <div><p className="text-xs font-bold text-muted-foreground">What the brain did last night</p>
+        {glance.length ? <ul className="mt-1 space-y-1 text-xs leading-5">{glance.map((n, i) => <li key={i}>{n}</li>)}</ul> : <p className="mt-1 text-sm text-muted-foreground">No report yet today.</p>}</div>
+    </section>
     {notes.length > 0 && <ul role="status" className="space-y-1 rounded-2xl border border-primary/30 bg-primary-soft px-4 py-3 text-sm">{notes.map((n, i) => <li key={i} className={i === 0 ? "font-bold" : ""}>{n}</li>)}</ul>}
 
     <Step n={1} title="Update from Taager" status={syncStatus} note={syncNote}>
@@ -233,7 +249,7 @@ export function StoreHome({ market, name, origin, publicKey, token }: Props) {
           <button disabled={!!busy || !budgetText.trim()} className="min-h-10 rounded-xl border px-4 text-sm font-bold disabled:opacity-50">Save</button>
           <button type="button" disabled={!!busy} onClick={() => void act("smoke", async () => { const r = await brain.smoke(market); return r.skipped ?? (r.ok ? `The AI answers correctly (test cost ${usd(r.cost_microusd)}).` : "The AI check FAILED: " + (r.error ?? (r.checks ?? []).filter((c) => !c.ok).map((c) => `${c.name}: ${c.detail}`).join("; "))); })} className="ml-auto min-h-10 rounded-xl border px-4 text-sm font-bold disabled:opacity-50">{busy === "smoke" ? "Testing…" : "Test the AI now (a few cents)"}</button>
         </form>
-        {health && <p className="mt-2 text-xs text-muted-foreground">Last AI check: {health.ok ? "passed" : "FAILED"} · {new Date(health.checked_at).toLocaleString("en-GB")}</p>}
+        {health && <p className="mt-2 text-xs text-muted-foreground">Last health check: {health.ok ? "passed" : "FAILED"} · {new Date(health.checked_at).toLocaleString("en-GB")}</p>}
       </div>
       <div className="mt-4">
         <h3 className="text-sm font-extrabold">What the brain recommends for ads</h3>
