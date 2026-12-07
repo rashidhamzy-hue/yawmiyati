@@ -50,8 +50,13 @@ Before #418 every change rebuilt all five stores: 16:40:00 UTC, ae 1,090 ms + eg
 
 ## Lighthouse (yawmiyati.shop, mobile)
 
-16:50 UTC, before #419: 92–98 on every page except three product pages at 83–84 (CLS 0.246, the consent jump).
-After #419: CLS 0 on every product page. The run taken straight after that deploy was cold (70–99); rerun when warm.
+| Run (UTC) | Result |
+|---|---|
+| 16:50, before #419 | 92–98 on every page except three product pages at 83–84 (CLS 0.246: the consent jump) |
+| 17:20, straight after the #419 deploy (cold) | CLS 0 everywhere; performance 70–99 (LCP up to 7 s on a cold edge: not a judgement) |
+| 17:40, warm | **93–99 on every store page, CLS 0–0.005**: home sa 99, ae 97, om 95, eg 99, iq 96; section 98–99; cart 98; product 96–98; offers 93, today's offers 96, search 94, set 97. The store chooser scored 80 in this run only (one 670 ms script pause; 97 and 98 in the two runs before) |
+
+Run Lighthouse a few minutes after a deploy, not at once.
 
 ## Known issues / still open from the brief
 
