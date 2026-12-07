@@ -63,7 +63,8 @@
             "trigger",
             "ok",
             "results",
-            "cost_microusd"
+            "cost_microusd",
+            "store_code"
         ],
         "not_null": [
             "id",

@@ -234,3 +234,32 @@ describe("local fixture flag",()=>{
   expect(fixturesAllowed("true","not a url",undefined)).toBe(false);
  });
 });
+
+// Session 9 (7 Dec 2026): the nightly loop was believed to need no AI; it reviews changed pages, rewrites some and
+// refreshes old shop prices. While the owner's switch is off it must not make one paid call.
+describe("the nightly loop while AI spend is paused",()=>{
+ const A=listing("a","SKU-A");
+ const net=()=>{const urls:string[]=[];const f=(async(u:unknown)=>{urls.push(String(u));return new Response("{}",{status:500});}) as typeof fetch;return {urls,f};};
+ it("makes no call to the AI and says so in the brief",async()=>{
+  const {db,saved}=fakeDb({listings:[A],windows:[win(A)]});
+  const {urls,f}=net();
+  const paused={...db,rpc:async(fn:string,args:unknown)=>fn==="brain_ai_paused"?true:db.rpc(fn,args)} as unknown as Db;
+  const r=await runDaily(deps(paused,{anthropicKey:"sk-test",fetchImpl:f}));
+  expect(r.steps["ai"]).toBe("paused");
+  expect(r.steps["shopper_review"]).toBeUndefined();expect(r.steps["page_revisions"]).toBeUndefined();
+  expect(urls.filter(u=>u.includes("anthropic"))).toEqual([]);
+  expect(JSON.stringify(saved.brief)).toContain("AI is paused");
+ });
+ it("is paused too when the switch cannot be read (a missed review is free, an unwanted one is not)",async()=>{
+  const {db}=fakeDb({listings:[A],windows:[win(A)]});
+  const {urls,f}=net();
+  const r=await runDaily(deps(db,{anthropicKey:"sk-test",fetchImpl:f}));
+  expect(r.steps["ai"]).toBe("paused");expect(urls.filter(u=>u.includes("anthropic"))).toEqual([]);
+ });
+ it("is not marked paused when the switch is on",async()=>{
+  const {db}=fakeDb({listings:[A],windows:[win(A)]});
+  const on={...db,rpc:async(fn:string,args:unknown)=>fn==="brain_ai_paused"?false:db.rpc(fn,args)} as unknown as Db;
+  const r=await runDaily(deps(on));
+  expect(r.steps["ai"]).toBeUndefined();
+ });
+});
