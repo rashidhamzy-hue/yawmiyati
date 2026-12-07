@@ -102,7 +102,7 @@ function median(xs: number[]): number | null {
 // Margin = profit per DELIVERED order after Taager's cost, Saudi VAT and the expected cost of undelivered orders,
 // as a share of the selling price. Normal band 15-50%. Hard floor: US$2 per delivered order on every listing.
 // Outside the band only with a written reason the owner sees in /admin.
-export const MARGIN_BAND = { minBps: 1500, maxBps: 5000, floorUsd: 2 } as const;
+export const MARGIN_BAND = { minBps: 1500, maxBps: 5000, floorUsd: 3 } as const; // owner, 7 Dec 2026: no product earns under US$3 per delivered order (Saudi: US$5)
 /** How far under the cheapest credible shop's door total ours should land ("just under"). */
 const UNDERCUT = 0.98;
 

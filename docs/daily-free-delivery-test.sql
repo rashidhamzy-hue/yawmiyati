@@ -31,6 +31,8 @@ begin
 
  select delivery_fee_minor into fee from public.store_commerce_facts where store_code = 'ae';
  if coalesce(fee, 0) <= 0 then raise exception 'test premise: ae has a delivery fee'; end if;
+ -- This test's sample product earns 9.20 after paying delivery; it was written under the US$2 floor (7 Dec 2026: US$3).
+ update public.store_commerce_facts set margin_floor_minor = 735 where store_code = 'ae';
  select price_minor into price from public.brain_listings where store_code = 'ae' and listing_id = single;
  -- The proposer reads the fee.
  if (public.brain_daily_offer_inputs_day('ae', public.store_day('ae'))->'facts'->>'delivery_fee_minor')::bigint <> fee then raise exception 'inputs lack the fee'; end if;

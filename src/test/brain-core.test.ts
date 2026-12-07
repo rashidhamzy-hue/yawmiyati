@@ -223,9 +223,9 @@ describe("margin band (owner rule, 28 Nov 2026)",()=>{
   const plain=netPerDelivered(4900,{cost_minor:2000,floor_minor:4000},sa,7500);
   expect(d.profit_delivered_minor!).toBeGreaterThan(plain);
  });
- it("keeps the floor (Saudi US$5, elsewhere US$2) on every listing and writes the reason when that breaks the band",()=>{
+ it("keeps the floor (Saudi US$5, elsewhere US$3) on every listing and writes the reason when that breaks the band",()=>{
   const cheap=decidePrice({inputs:{cost_minor:300,floor_minor:900,suggested_minor:null},m:sa,competitors:shops(3900,4900)});
-  expect(floorMinor(sa)).toBe(1875);expect(floorMinor(MARKETS.eg)).toBe(usdToMinor(2,MARKETS.eg));
+  expect(floorMinor(sa)).toBe(1875);expect(floorMinor(MARKETS.eg)).toBe(usdToMinor(3,MARKETS.eg));
   expect(cheap.profit_delivered_minor!).toBeGreaterThanOrEqual(1875);
   expect(cheap.band_exception).toMatchObject({kind:"above_band"});expect(cheap.band_exception!.reason).toMatch(/US\$5 floor/);
   expect(cheap.needs_owner_review).toBe(true);
