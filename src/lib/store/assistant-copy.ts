@@ -24,6 +24,8 @@ const base={
  addToCart:"أضيفي إلى السلة",added:"تمت الإضافة إلى السلة",viewProduct:"التفاصيل",
  askAboutProduct:"هل لديكِ سؤال عن هذا المنتج؟ اسألي مساعدة يومياتي",searchEmptyAsk:"لم تجدي ما تبحثين عنه؟ اسألي مساعدة يومياتي",
  productQuestion:(title:string)=>"أخبريني أكثر عن: "+title,
+ // The answer to that question (asked from a product page's own button): her product as a card, and where its facts are.
+ productQuestionLead:"أخبريني أكثر عن: ",aboutThisProduct:"تجدين وصف هذا المنتج ومواصفاته وأسئلته الشائعة في صفحته. اسأليني عن الدفع أو التوصيل أو الاسترجاع.",
  greeting:(country:string)=>"أهلًا بكِ في يومياتي "+country+". اسأليني عن منتج، أو عن الدفع والتوصيل والاسترجاع.",
  emptyQuestion:"اكتبي سؤالكِ لأساعدكِ.",
  // The same assistant on WhatsApp (one number for the five stores). Service facts still come from customer-service-copy.ts.
