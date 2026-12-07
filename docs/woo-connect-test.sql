@@ -12,6 +12,10 @@ do $$ declare s jsonb; t uuid; ok boolean; c jsonb; begin
   ok := public.woo_connect_finish('sa', t, 'ck_' || repeat('a', 40), 'cs_' || repeat('b', 40), 'read_write');
   assert ok, 'accepted';
   assert not public.woo_connect_finish('sa', t, 'ck_' || repeat('c', 40), 'cs_' || repeat('d', 40), 'read_write'), 'token used once';
+  -- WooCommerce posts the same key twice: the repeat is answered ok, nothing changes
+  assert public.woo_connect_finish('sa', t, 'ck_' || repeat('a', 40), 'cs_' || repeat('b', 40), 'read_write'), 'same key repeat ok';
+  update public.woo_connect_requests set used_at = now() - interval '6 minutes' where token = t;
+  assert not public.woo_connect_finish('sa', t, 'ck_' || repeat('a', 40), 'cs_' || repeat('b', 40), 'read_write'), 'late repeat refused';
   c := public.woo_credentials('sa');
   assert c->>'url' = 'https://ops-sa.yawmiyati.shop' and c->>'key' = 'ck_' || repeat('a', 40) and c->>'secret' = 'cs_' || repeat('b', 40), 'stored';
   assert (public.woo_connection_status('sa')->>'connected')::boolean, 'status';
