@@ -6,8 +6,12 @@ import {img,editorialRemote} from "@/lib/store/images";
 import {editorialPreload} from "@/lib/store/editorial-srcset";
 import {marketExperience} from "@/lib/store/market-experience";
 import {metaCopy} from "@/lib/store/meta-copy";
+import {loadPageSeed} from "@/lib/store/page-seed-loader";
+import {PageSeedProvider} from "@/lib/store/page-seed";
 const meta=metaCopy("iq"),picture=editorialRemote[marketExperience.iq.heroImage];
 export const Route=createFileRoute("/iq/")({
+ // The section strip lists only sections with products in them; the counts come with the first HTML.
+ loader:()=>loadPageSeed("iq",{counts:true}),
  head:()=>({links:[editorialPreload(img[marketExperience.iq.heroImage]),...sharedPageLinks("iq")],scripts:[{type:"application/ld+json",children:serializeEditorialSchema(editorialSchema("iq")!)}],meta:[
   {title:meta.homeTitle},
   {name:"description",content:meta.homeDescription},
@@ -17,5 +21,5 @@ export const Route=createFileRoute("/iq/")({
   {property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"},
   {property:"og:image",content:picture},{name:"twitter:image",content:picture}
  ]}),
- component:()=> <MarketPreview market="iq"/>
+ component:()=>{const seed=Route.useLoaderData();return <PageSeedProvider seed={seed}><MarketPreview market="iq"/></PageSeedProvider>;}
 });

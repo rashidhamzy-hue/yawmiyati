@@ -34,9 +34,9 @@ function ShopCartLink({market}:{market:MarketCode}){
  return <a href={"/"+market+"/cart"} aria-label={shopCopy(market).cart+shopCopy(market).listSeparator+shopCopy(market).itemsCount(count)} className="tap relative grid place-items-center rounded-full border border-border bg-card transition-colors hover:border-primary/40" data-shop-cart-link=""><ShoppingBag className="h-[19px] w-[19px]"/><span className="absolute -left-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full bg-primary px-1 text-[11px] font-bold text-primary-foreground">{count}</span></a>;
 }
 /** The fifth tab is always the cart (its count appears once something is in it). Help lives in the menu and the footer. */
-function MobileCart({market}:{market:MarketCode}){
+function MobileCart({market,here=false}:{market:MarketCode;here?:boolean}){
  const count=cartCount(useShopCart(market));
- return <a href={"/"+market+"/cart"} className={tab+" relative text-muted-foreground hover:text-primary"} aria-label={count?shopCopy(market).cart+shopCopy(market).listSeparator+shopCopy(market).itemsCount(count):undefined} data-tab-cart="">
+ return <a href={"/"+market+"/cart"} aria-current={here?"page":undefined} className={tab+" relative "+(here?"text-primary":"text-muted-foreground hover:text-primary")} aria-label={count?shopCopy(market).cart+shopCopy(market).listSeparator+shopCopy(market).itemsCount(count):undefined} data-tab-cart="">
   <span className="relative"><ShoppingBag className="h-5 w-5" aria-hidden="true"/>{count>0&&<span className="absolute -left-2 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-primary px-1 text-[10px] text-primary-foreground">{count}</span>}</span>{shopCopy(market).cart}</a>;
 }
 export function StoreHeader({market}:{market:MarketCode}){
@@ -96,7 +96,9 @@ export function StoreHeader({market}:{market:MarketCode}){
   {menu&&<nav id="mobile-yawmiyati-menu" aria-label={copy.mobileMenu} className="grid gap-0 border-t bg-card px-5 py-2 text-sm font-bold lg:hidden">{navLinks(copy).map(([title,hash])=><a key={hash} href={path+(hash.startsWith("/")?hash:hash)} onClick={()=>setMenu(false)} className="min-h-12 border-b border-border/50 py-3 last:border-0">{title}</a>)}</nav>}
  </header><StoreSearchOverlay market={market} open={searchOpen} onClose={()=>setSearchOpen(false)}/></>;
 }
-export function StoreFooter({market}:{market:MarketCode}){
+/** `here`: which tab of the phone tab bar is the page she is on (7 Dec 2026: «الرئيسية» was lit on every page). */
+export type StoreTab="home"|"sections"|"cart";
+export function StoreFooter({market,here=null}:{market:MarketCode;here?:StoreTab|null}){
  const path="/"+market,identity=marketIdentity[market],copy=chromeCopy(market);
  return <><footer className="border-t border-border bg-blush pb-16 text-foreground md:pb-0">
   <div className="mx-auto grid max-w-7xl gap-6 px-4 py-9 sm:grid-cols-2 sm:px-6 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
@@ -106,23 +108,23 @@ export function StoreFooter({market}:{market:MarketCode}){
   </div>
   <div className="border-t border-foreground/10 px-4 py-5 text-center text-xs text-muted-foreground">{copy.rights}</div>
  </footer><nav aria-label={copy.quickNav} data-tab-bar="" className="store-mobile-nav fixed inset-x-0 bottom-0 z-[55] grid grid-cols-5 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_18px_rgba(60,30,40,.08)] md:hidden">
-  <a href={path} className={tab+" text-primary"}><Home className="h-5 w-5" aria-hidden="true"/>{copy.tabHome}</a>
-  <a href={path+"/#discover"} className={tab+" text-muted-foreground hover:text-primary"}><LayoutGrid className="h-5 w-5" aria-hidden="true"/>{copy.tabSections}</a>
+  <a href={path} aria-current={here==="home"?"page":undefined} className={tab+(here==="home"?" text-primary":" text-muted-foreground hover:text-primary")}><Home className="h-5 w-5" aria-hidden="true"/>{copy.tabHome}</a>
+  <a href={path+"/#discover"} aria-current={here==="sections"?"page":undefined} className={tab+(here==="sections"?" text-primary":" text-muted-foreground hover:text-primary")}><LayoutGrid className="h-5 w-5" aria-hidden="true"/>{copy.tabSections}</a>
   <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className={tab+" text-muted-foreground hover:text-primary"}><Search className="h-5 w-5" aria-hidden="true"/>{copy.tabSearch}</button>
   {/* On phones the assistant has no floating bubble: it opens from here as a full-screen sheet. */}
   <button type="button" onClick={()=>openAssistant()} className={tab+" text-muted-foreground hover:text-primary"} data-tab-ask=""><MessageCircle className="h-5 w-5" aria-hidden="true"/>{copy.tabAsk}</button>
-  <MobileCart market={market}/>
+  <MobileCart market={market} here={here==="cart"}/>
  </nav>
  {/* One assistant per page, wherever the tab bar is (its «اسألي» opens it). The order page has neither. */}
  <ShoppingAssistant market={market} products={[]}/></>;
 }
 /** `focused` drops the footer and mobile bottom nav so checkout has one job: finishing the order. */
-export function StoreFrame({market,children,focused=false}:{market:MarketCode;children:ReactNode;focused?:boolean}){
+export function StoreFrame({market,children,focused=false,here=null}:{market:MarketCode;children:ReactNode;focused?:boolean;here?:StoreTab|null}){
  return <div dir="rtl" data-yawmiyati-market={market} className="min-h-screen overflow-x-clip bg-background text-foreground">
   <a href="#main-content" className="skip-link">{chromeCopy(market).skip}</a>
   <div className="bg-primary px-4 py-2 text-center text-[11px] font-semibold tracking-wide text-primary-foreground sm:text-xs">{marketExperience[market].announcement}</div>
   <StoreHeader market={market}/>{/* Space is kept by the server for a visitor outside this country (visitor-country.ts), so the notice does not push the page. */}<div className={COUNTRY_SLOT_CLASS}><Suspense fallback={null}><CountryNotice market={market}/></Suspense></div><main id="main-content">{children}</main>
   {/* The order page ends quietly: the form itself already says how she pays and that we call her (said once). */}
-  {focused?<p className="border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">{chromeCopy(market).rights}</p>:<StoreFooter market={market}/>}
+  {focused?<p className="border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">{chromeCopy(market).rights}</p>:<StoreFooter market={market} here={here}/>}
  </div>;
 }

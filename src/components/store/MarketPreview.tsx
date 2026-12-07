@@ -32,7 +32,8 @@ import {FreeDeliveryShort} from "./FreeDeliveryBar";
 const ProductRecommendations=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ProductRecommendations})));
 import {byRank} from "@/lib/store/store-catalog";
 import {shopCopy} from "@/lib/store/shop-copy";
-import {storeSection,storeSections} from "@/lib/store/sections";
+import {listedSections,storeSection} from "@/lib/store/sections";
+import {usePageSeed} from "@/lib/store/page-seed";
 
 const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
 function SectionIntro({eyebrow,title,description}:{eyebrow:string;title:string;description?:string|undefined}){
@@ -74,7 +75,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
  
  const path="/"+market;
  const experience=marketExperience[market];
- const orderedCategories=storeSections(market);
+ const orderedCategories=listedSections(market,usePageSeed(market)?.sectionCounts);
  const pc=pageCopy(market),sc=shopCopy(market);
  const shopName=pc.storeOf(marketIdentity[market].name);
  // Approved offer versions (isolated fixtures today) take over the catalog without touching Supabase.
@@ -196,7 +197,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
     <section id="questions" className="mx-auto max-w-5xl scroll-mt-4 px-4 py-9 sm:px-6 sm:py-12 lg:px-8"><div className="max-w-2xl"><SectionIntro eyebrow={experience.faqEyebrow} title={experience.faqTitle} description={experience.faqDescription}/><a href={path+"/info/shipping-returns"} className="mt-5 inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary underline underline-offset-4">{pc.seePolicies} <ArrowLeft className="h-4 w-4" aria-hidden="true"/></a></div><div className="mt-4 grid items-start gap-2 sm:grid-cols-2">{(market==="sa"?saudiHomeQuestions:experience.questions).map((q,i)=><details key={q.question} className="group rounded-2xl border bg-card px-5 py-4" open={undefined}><summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-bold marker:hidden">{q.question}<ChevronDown className="h-5 w-5 shrink-0 text-primary transition-transform group-open:rotate-180" aria-hidden="true"/></summary><p className="pb-2 pt-3 text-sm leading-8 text-muted-foreground">{q.answer}</p></details>)}</div></section>
    </>}
   </main>
-  <StoreFooter market={market}/>
+  <StoreFooter market={market} here={homePage?"home":null}/>
  </div>;
 }
 function EmptyProducts({title,message}:{title:string;message:string}){

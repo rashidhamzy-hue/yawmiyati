@@ -9,7 +9,7 @@ const build=(market:MarketCode)=>{
  const store="يومياتي "+marketLocal[market].name,page=(title:string)=>title+" | "+store;
  return {
   store,page,
-  homeTitle:store+" | تفاصيل صغيرة تجعل يومكِ أجمل",
+  homeTitle:store+" | تفاصيل صغيرة تجمّل يومكِ",
   homeDescription:"متجر "+store+": منتجات للبيت والمطبخ والجمال والعناية، لكِ ولأطفالكِ. الدفع نقدًا عند الاستلام.",
   homeShareDescription:"منتجات للبيت والمطبخ والجمال والعناية، والدفع نقدًا عند الاستلام.",
   cartTitle:page("سلتكِ"),checkoutTitle:page("إتمام الطلب"),orderTitle:page("متابعة الطلب"),

@@ -44,8 +44,8 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  // Once the page code runs it draws the cart itself; the head script's mark is no longer needed (and must not show the
  // empty cart for a moment after she adds products and comes back without reloading).
  useEffect(()=>{setHydrated(true);document.documentElement.removeAttribute("data-cart-empty");},[]);
- if(type!=="order"&&offers.state==="ready"&&offerCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"}><Suspense fallback={cartFallback}><OfferCartPage market={market} type={type} versions={offers.versions}/></Suspense></StoreFrame>;
- if(type!=="order"&&offers.state==="off"&&shopCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"}><Suspense fallback={cartFallback}><ShopCartPage market={market} type={type}/></Suspense></StoreFrame>;
+ if(type!=="order"&&offers.state==="ready"&&offerCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"} here={type==="cart"?"cart":null}><Suspense fallback={cartFallback}><OfferCartPage market={market} type={type} versions={offers.versions}/></Suspense></StoreFrame>;
+ if(type!=="order"&&offers.state==="off"&&shopCart.lines.length)return <StoreFrame market={market} focused={type==="checkout"} here={type==="cart"?"cart":null}><Suspense fallback={cartFallback}><ShopCartPage market={market} type={type}/></Suspense></StoreFrame>;
  const entry=content[type],Icon=entry.icon,path="/"+market,pc=pageCopy(market);
  const words={cart:{eyebrow:pc.cartEyebrow,title:pc.cartTitle,alt:pc.cartAlt},checkout:{eyebrow:pc.checkoutEyebrow,title:pc.checkoutTitle,alt:pc.checkoutAlt},order:{eyebrow:pc.orderEyebrow,title:pc.orderTitle,alt:pc.orderAlt}}[type];
  const copy=customerServiceCopy[market],shop=shopCopy(market);
@@ -80,9 +80,9 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  // cart, and the head script (cartPhotoPrecheck) marks <html data-cart-empty> when this browser's cart is empty, so
  // the empty cart and its photo show at once instead of after the page's code has run (cart LCP 4.5 s, 5 Dec:
  // 2 s of it waiting for that code). A cart with products keeps the skeleton until its lines are drawn.
- if(type!=="order"&&!hydrated)return <StoreFrame market={market} focused={type==="checkout"}>
+ if(type!=="order"&&!hydrated)return <StoreFrame market={market} focused={type==="checkout"} here={type==="cart"?"cart":null}>
   <div data-cart-pending="">{cartFallback}</div>
   {type==="cart"&&<div data-cart-ssr-empty="">{page}</div>}
  </StoreFrame>;
- return <StoreFrame market={market}>{page}</StoreFrame>;
+ return <StoreFrame market={market} here={type==="cart"?"cart":null}>{page}</StoreFrame>;
 }

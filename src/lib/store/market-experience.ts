@@ -53,7 +53,7 @@ const build=(market:MarketCode):MarketExperience=>{
  const local=marketLocal[market],service=customerServiceCopy[market];
  return {
   regionName:local.name,
-  announcement:"تفاصيل صغيرة تجعل يومكِ أجمل",
+  announcement:"تفاصيل صغيرة تجمّل يومكِ",
   eyebrow:"يومياتي "+local.name,
   heroStart:"كل يوم يستحق",heroAccent:"لمسة أجمل",
   heroDescription:"من ركن القهوة ودفء البيت إلى العناية والجمال… اكتشفي تفاصيل تضيف لمسة جميلة إلى يومكِ.",
