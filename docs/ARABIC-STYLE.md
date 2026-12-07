@@ -20,6 +20,10 @@ every page the brain writes, and the paid assistant's replies are discarded when
   read "not yet". The full banned list, with what to write instead, is `BANNED_DIALECT` in `language-rules.ts`
   (بس، عشان، اللي، شو، شنو، وش، إيش، وين، ليش، شلون، إزاي، الحين، هسه، دلوقتي، كده، مش، مو، مب، تقدرين، أبغى، أبا،
   عايزة، إنتي، حق "of", ردّي "go back", باجي، ده، دي، جوه، كتير، وايد، كمان، لسه، چ، گ …).
+- Household words too (session 9, found in the newer stores' titles; all in the guard): طاولة (never ترابيزة), سحّاب
+  (سوستة), منشفة (فوطة), وسادة (مخدة), غطاء (كفر), باب / ببابين (ضلفة), حامل (ستاند), بخاخ (سبراي), المغسلة (السنك),
+  النادي الرياضي (الجيم), كرسي استلقاء (شازلونج), موزّع (ديسبنسر), مخمل (فيلفت). The unit is «واط». Another maker's
+  brand is never used for a generic product (سماعات لاسلكية, never ايربودز). «كِ» never sits on a word with «ال».
 - One word per thing, in every market: التوصيل (never الشحن for the service or its fee; «قبل الشحن» is the moment
   the parcel leaves), الاسترجاع (never الإرجاع), السلة, الطقم / الأطقم, القسم / الأقسام, الطلب, العروض,
   مساعدة يومياتي (she is "المساعدة"), واتساب.
