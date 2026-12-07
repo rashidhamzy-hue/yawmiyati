@@ -1,0 +1,422 @@
+[
+ {
+  "label": "all-chooser-390",
+  "problems": []
+ },
+ {
+  "label": "sa-home-390",
+  "problems": []
+ },
+ {
+  "label": "sa-section-390",
+  "problems": []
+ },
+ {
+  "label": "sa-offers-390",
+  "problems": []
+ },
+ {
+  "label": "sa-offers-today-390",
+  "problems": []
+ },
+ {
+  "label": "sa-cart-empty-390",
+  "problems": []
+ },
+ {
+  "label": "sa-search-empty-390",
+  "problems": []
+ },
+ {
+  "label": "sa-story-390",
+  "problems": []
+ },
+ {
+  "label": "sa-shipping-390",
+  "problems": []
+ },
+ {
+  "label": "sa-privacy-390",
+  "problems": []
+ },
+ {
+  "label": "sa-terms-390",
+  "problems": []
+ },
+ {
+  "label": "sa-help-390",
+  "problems": []
+ },
+ {
+  "label": "sa-order-390",
+  "problems": []
+ },
+ {
+  "label": "all-chooser-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-home-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-section-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-offers-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-offers-today-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-cart-empty-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-search-empty-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-story-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-shipping-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-privacy-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-terms-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-help-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-order-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-live-product-offer-390",
+  "problems": []
+ },
+ {
+  "label": "sa-live-product-390",
+  "problems": []
+ },
+ {
+  "label": "sa-live-assistant-390",
+  "problems": []
+ },
+ {
+  "label": "sa-live-cart-390",
+  "problems": []
+ },
+ {
+  "label": "sa-live-checkout-390",
+  "problems": []
+ },
+ {
+  "label": "sa-live-reads-390",
+  "problems": [],
+  "timings": [
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 43
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 46
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 49
+   },
+   {
+    "what": "daily",
+    "status": 200,
+    "copy": "database",
+    "ms": 560
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 46
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 37
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 39
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 37
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 33
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 36
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 38
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 36
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 40
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 44
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "database",
+    "ms": 302
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "database",
+    "ms": 276
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 34
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 34
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 38
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "database",
+    "ms": 372
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 32
+   }
+  ]
+ },
+ {
+  "label": "sa-live-product-offer-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-live-product-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-live-assistant-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-live-cart-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-live-checkout-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-live-reads-1280",
+  "problems": [],
+  "timings": [
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 37
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 39
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 38
+   },
+   {
+    "what": "daily",
+    "status": 200,
+    "copy": "database",
+    "ms": 223
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 34
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 36
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 35
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 35
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 38
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 39
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 40
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 37
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 34
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 37
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 69
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 35
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 40
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 39
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 43
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 36
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 37
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 40
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 35
+   }
+  ]
+ }
+]
