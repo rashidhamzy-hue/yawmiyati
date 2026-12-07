@@ -80,6 +80,8 @@ Deno.serve(async (req) => {
         const hasTaager = (await db.select("taager_catalog", `select=sku&market=eq.${store}&limit=1`)).length > 0;
         if (!woo && !hasTaager) return json({ error: `No Taager catalogue imported for this market and missing secrets WOO_${store.toUpperCase()}_URL / _KEY / _SECRET` }, 400, origin);
         if (!anthropicKey) return json({ error: "missing secret ANTHROPIC_API_KEY" }, 400, origin);
+        // The owner's AI pause (7 Dec 2026): no new paid build while it is on; /admin also locks the button.
+        if (await db.rpc<boolean>("brain_ai_paused", {}).then((v) => v === true, () => true)) return json({ error: "AI is paused until the credit is back: no build was started" }, 409, origin);
         const active = await db.select("brain_runs", `select=id,stage,status&store_code=eq.${store}&status=in.(running,paused_budget)`);
         if (active.length) return json({ run: active[0], note: "already_running" }, 200, origin);
         const b64 = (jwt.replace(/^Bearer\s+/i, "").split(".")[1] ?? "e30").replace(/-/g, "+").replace(/_/g, "/");

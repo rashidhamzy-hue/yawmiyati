@@ -263,3 +263,29 @@ describe("the nightly loop while AI spend is paused",()=>{
   expect(r.steps["ai"]).toBeUndefined();
  });
 });
+
+describe("the nightly order-site check",()=>{
+ const A=listing("a","SKU-A");
+ const site=(skus:string[],hooks:unknown[])=>(async(u:unknown)=>{const url=new URL(String(u));
+  if(url.pathname==="/wp-json/wc/v3/orders")return new Response("[]",{status:200});
+  if(url.pathname==="/wp-json/wc/v3/products")return new Response(JSON.stringify(skus.map((sku,i)=>({id:i+1,sku,type:"simple"}))),{status:200});
+  if(url.pathname==="/wp-json/wc/v3/webhooks")return new Response(JSON.stringify(hooks),{status:200});
+  return new Response("{}",{status:500});}) as typeof fetch;
+ const woo={origin:"https://ops-sa.yawmiyati.shop",key:"ck",secret:"cs"};
+ const hook={id:3,status:"active",topic:"order.created",delivery_url:"https://stores.api.taager.com/x"};
+ it("hands the site's SKUs and hooks to the database and turns red when a product is missing",async()=>{
+  const {db,calls}=fakeDb({listings:[A],windows:[win(A)]});
+  const withSite={...db,rpc:async(fn:string,args:any)=>fn==="woo_site_apply"?(calls.push({fn,args}),{missing:["SKU-B"],hidden:1,back:0,refused:false,detail:"1 product(s) not on the order site, hidden until they are (SKU-B): run Taager add all"}):db.rpc(fn,args)} as unknown as Db;
+  const r=await runDaily(deps(withSite,{woo,fetchImpl:site(["SKU-A"],[hook])}));
+  const call=calls.find(c=>c.fn==="woo_site_apply")!;
+  expect(call.args.p_skus).toEqual(["SKU-A"]);expect(call.args.p_hooks.ok).toBe(true);
+  expect(r.steps["order_site"]).toMatch(/^failed: 1 product/);
+  expect(r.brief.notes?.join(" ")??JSON.stringify(r.brief)).toContain("Taager add all");
+ });
+ it("is green with every product on the site and one hook; says 'not connected' without a site",async()=>{
+  const {db}=fakeDb({listings:[A],windows:[win(A)]});
+  const ok={...db,rpc:async(fn:string,args:any)=>fn==="woo_site_apply"?{missing:[],hidden:0,back:0,refused:false,detail:"all 1 products are on the order site"}:db.rpc(fn,args)} as unknown as Db;
+  expect((await runDaily(deps(ok,{woo,fetchImpl:site(["SKU-A"],[hook])}))).steps["order_site"]).toBe("all 1 products are on the order site; 1 active Taager order hook");
+  expect((await runDaily(deps(ok))).steps["order_site"]).toBe("not connected");
+ });
+});

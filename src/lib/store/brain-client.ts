@@ -29,6 +29,8 @@ export type AiBudget = { month: string; limit_microusd: number; spent_microusd: 
 export type AiHealth = { checked_at: string; trigger: "deploy" | "schedule" | "owner"; ok: boolean; results: { name: string; ok: boolean; detail: string; cost_microusd: number; ms: number }[] };
 export type OwnerBuild = { id: string; stage: string; status: BrainRun["status"]; progress: BrainRun["progress"] & { waiting?: { for: string; products: number; since: string }; prefiltered?: number; taager_catalog_products?: number };
   error: string | null; created_at: string; updated_at: string; finished_at: string | null; budget_stop: "day" | "month" | null; build: { target?: number; product_ids?: number[] } | null; waiting: number; /** Approved but not on the store from this build. */ approved_waiting?: number };
+export type OrderSiteCheck = { checked_at: string; ok: boolean; missing: string[]; hidden: number; refused: boolean; detail: string | null;
+  hooks: { ok?: boolean; active?: number; inactive?: number; paused_now?: number[]; detail?: string } };
 /** What owner_home returns for one store. */
 export type OwnerHome = {
   store: MarketCode; visible: boolean; checkout: boolean;
@@ -37,6 +39,10 @@ export type OwnerHome = {
   builds: OwnerBuild[]; budget: AiBudget; store_today_microusd: number; store_daily_cap_microusd: number | null; health: AiHealth | null;
   /** Session 7: how the storefront's own reads are doing (null until its migration is applied). */
   store_speed?: StoreSpeed | null;
+  /** 7 Dec 2026: AI spend paused by the owner (paid buttons are locked while true). */
+  ai_paused?: boolean;
+  /** 7 Dec 2026: the last nightly check of the store's order site (WooCommerce SKUs and Taager order hook). */
+  order_site?: OrderSiteCheck | null;
   /** Session 7: the owner's test orders of the last 7 days. */
   test_orders?: TestOrder[] | null;
 };
@@ -105,8 +111,10 @@ export const STORE_CHECK_RULES: Record<string, string> = {
   supplier_cost_far_from_similar: "Taager's cost is far above similar products (supplier data likely wrong)",
   hidden_out_of_stock: "hidden: out of stock at Taager", hidden_missing_from_catalogue: "hidden: Taager no longer lists it (retire it)",
   hidden_stale_sync: "hidden: the Taager sync is too old", hidden_paused: "hidden: paused", hidden_price_mismatch: "hidden: price changed outside the brain",
-  hidden_no_supplier_cost: "hidden: Taager shows no cost", hidden_below_supplier_cost: "hidden: price at or under Taager's cost", hidden_margin_below_floor: "hidden: earns under the floor (Saudi $5, elsewhere $2)",
+  hidden_no_supplier_cost: "hidden: Taager shows no cost", hidden_below_supplier_cost: "hidden: price at or under Taager's cost", hidden_margin_below_floor: "hidden: earns under the floor (Saudi $5, elsewhere $3)",
 };
+/** Findings that clear by themselves (nothing to do). Same list as the daily loop (supabase/functions/_shared/learn/daily.ts SELF_HEALING). */
+export const STORE_CHECK_SELF_HEALING: ReadonlySet<string> = new Set(["hidden_out_of_stock"]);
 export const SECTION_NAMES: Record<string, string> = { kids: "Mother & kids", home: "Home", kitchen: "Kitchen & coffee", beauty: "Beauty", fashion: "Fashion & accessories", wellness: "Comfort & relaxation", organize: "Smart organising" };
 
 export type WooStatus = { connected: boolean; site_url: string; connected_at?: string; permissions?: string };
