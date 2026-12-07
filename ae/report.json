@@ -1,0 +1,342 @@
+[
+ {
+  "label": "all-chooser-390",
+  "problems": []
+ },
+ {
+  "label": "ae-home-390",
+  "problems": []
+ },
+ {
+  "label": "ae-section-390",
+  "problems": []
+ },
+ {
+  "label": "ae-offers-390",
+  "problems": []
+ },
+ {
+  "label": "ae-offers-today-390",
+  "problems": []
+ },
+ {
+  "label": "ae-cart-empty-390",
+  "problems": []
+ },
+ {
+  "label": "ae-search-empty-390",
+  "problems": []
+ },
+ {
+  "label": "ae-story-390",
+  "problems": []
+ },
+ {
+  "label": "ae-shipping-390",
+  "problems": []
+ },
+ {
+  "label": "ae-privacy-390",
+  "problems": []
+ },
+ {
+  "label": "ae-terms-390",
+  "problems": []
+ },
+ {
+  "label": "ae-help-390",
+  "problems": []
+ },
+ {
+  "label": "ae-order-390",
+  "problems": []
+ },
+ {
+  "label": "all-chooser-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-home-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-section-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-offers-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-offers-today-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-cart-empty-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-search-empty-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-story-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-shipping-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-privacy-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-terms-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-help-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-order-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-live-product-390",
+  "problems": []
+ },
+ {
+  "label": "ae-live-assistant-390",
+  "problems": []
+ },
+ {
+  "label": "ae-live-cart-390",
+  "problems": []
+ },
+ {
+  "label": "ae-live-checkout-390",
+  "problems": []
+ },
+ {
+  "label": "ae-live-reads-390",
+  "problems": [],
+  "timings": [
+   {
+    "what": "daily",
+    "status": 200,
+    "copy": "database",
+    "ms": 232
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "database",
+    "ms": 431
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "database",
+    "ms": 459
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 27
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 28
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 28
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 30
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 30
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 33
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 41
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 36
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 36
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 36
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 30
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 34
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 34
+   }
+  ]
+ },
+ {
+  "label": "ae-live-product-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-live-assistant-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-live-cart-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-live-checkout-1280",
+  "problems": []
+ },
+ {
+  "label": "ae-live-reads-1280",
+  "problems": [],
+  "timings": [
+   {
+    "what": "daily",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 33
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 34
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 34
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 32
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 31
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 33
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 33
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 32
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 33
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 34
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 34
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 37
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 38
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 33
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 35
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 35
+   }
+  ]
+ }
+]
