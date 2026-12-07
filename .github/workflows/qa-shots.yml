@@ -1,0 +1,50 @@
+# Copies the screenshots of one "Staging storefront QA (live)" run to the branch `qa-shots` as small JPEGs, so they can be
+# looked at where artifact downloads are not reachable (session 9, 7 Dec 2026). The branch holds only the latest copies per
+# store, has no history worth keeping and is never merged. Started by hand with the QA run's id.
+name: QA screenshots to a branch
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Run id of the Staging storefront QA (live) run"
+        required: true
+      store:
+        description: "Folder name on the branch (the store that run looked at)"
+        required: true
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: qa-shots
+  cancel-in-progress: false
+jobs:
+  copy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: staging-qa
+          path: shots
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ github.token }}
+      - name: Small JPEGs
+        run: |
+          sudo apt-get install -y -qq imagemagick >/dev/null
+          mkdir -p out
+          for f in shots/*.png; do
+            convert "$f" -background white -flatten -resize '1000x>' -quality 62 "out/$(basename "${f%.png}").jpg"
+          done
+          cp shots/report.json out/ 2>/dev/null || true
+          ls out | wc -l; du -sh out
+      - name: Put them on the branch
+        env:
+          STORE: ${{ inputs.store }}
+          TOKEN: ${{ github.token }}
+        run: |
+          git clone -q --depth 1 --branch qa-shots "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" br 2>/dev/null || {
+            mkdir br && cd br && git init -q && git checkout -q --orphan qa-shots && git remote add origin "https://x-access-token:${TOKEN}@github.com/${{ github.repository }}.git" && cd ..; }
+          rm -rf "br/$STORE" && mkdir -p "br/$STORE" && cp out/* "br/$STORE/"
+          cd br
+          git config user.name "yawmiyati-qa" && git config user.email "qa@yawmiyati.invalid"
+          git add -A && git commit -q -m "QA screenshots: $STORE (run ${{ inputs.run_id }})" && git push -q origin qa-shots
