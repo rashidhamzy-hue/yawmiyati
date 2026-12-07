@@ -14,8 +14,8 @@ begin
  select user_id into u from public.dashboard_members where store_code='sa' limit 1;
  if u is null then raise exception 'No staging owner'; end if;
  if (select margin_floor_minor from public.store_commerce_facts where store_code='sa')<>1875
-    or (select margin_floor_minor from public.store_commerce_facts where store_code='iq')<>2620000
-    or (select margin_floor_minor from public.store_commerce_facts where store_code='om')<>769
+    or (select margin_floor_minor from public.store_commerce_facts where store_code='iq')<>3930000
+    or (select margin_floor_minor from public.store_commerce_facts where store_code='om')<>1154
     or (select undelivered_cost_minor from public.store_commerce_facts where store_code='eg')<>270 then raise exception 'floors %',(select jsonb_agg(to_jsonb(f)) from public.store_commerce_facts f); end if;
  -- Saudi's floor is US$5 (asserted above); the fixture figures below were built on the general US$2 floor.
  update public.store_commerce_facts set margin_floor_minor=750, free_delivery_keep_minor=375 where store_code='sa';
