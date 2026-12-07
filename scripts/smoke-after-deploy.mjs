@@ -14,9 +14,15 @@ export function report(row){
  const lines=(row.results??[]).map(c=>`${c.ok?"OK  ":"FAIL"} ${c.name}: ${c.detail} ($${(Number(c.cost_microusd??0)/1e6).toFixed(4)})`);
  return {ok:row.ok===true,text:lines.join("\n")+`\ntotal $${(Number(row.cost_microusd??0)/1e6).toFixed(4)}`};
 }
+/** True when the scheduled smoke job exists and is switched off. No such job = not paused. A failed read stops the script (red job, nothing spent). */
+export const pausedFrom=rows=>Array.isArray(rows)&&rows.length>0&&rows.every(r=>r.active===false);
+const aiPaused=async()=>pausedFrom(await query("select active from cron.job where jobname = 'yawmiyati-brain-smoke'"));
 async function main(){
  if(process.env.PROJECT!==STAGING)throw Error("this script only talks to staging");
  if(!process.env.SUPABASE_ACCESS_TOKEN)throw Error("SUPABASE_ACCESS_TOKEN is not set");
+ // While the owner's AI credit is paused the scheduled smoke test is switched off (7 Dec 2026); a deploy then must not
+ // spend either. One switch for both: cron job "yawmiyati-brain-smoke" inactive = no paid smoke call from here.
+ if(await aiPaused()){console.log("::notice::AI spend is paused (the scheduled smoke test is switched off): the live smoke test was skipped and nothing was spent. It runs again on the first deploy after the job is switched back on.");return;}
  const started=new Date().toISOString();
  const sent=await query("select public.brain_smoke_kick('deploy') as n");
  if(!(sent[0]?.n>0)){console.log("::warning::Smoke test not started: the database could not call the function (scheduler secrets missing from the vault, or the pg_net extension is off).");return;}
