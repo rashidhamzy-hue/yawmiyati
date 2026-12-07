@@ -32,8 +32,8 @@ import {FreeDeliveryShort} from "./FreeDeliveryBar";
 const ProductRecommendations=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ProductRecommendations})));
 import {byRank} from "@/lib/store/store-catalog";
 import {shopCopy} from "@/lib/store/shop-copy";
-import {listedSections,storeSection} from "@/lib/store/sections";
-import {usePageSeed} from "@/lib/store/page-seed";
+import {storeSection} from "@/lib/store/sections";
+import {useListedSections} from "@/lib/store/listed-sections";
 
 const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
 function SectionIntro({eyebrow,title,description}:{eyebrow:string;title:string;description?:string|undefined}){
@@ -75,7 +75,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
  
  const path="/"+market;
  const experience=marketExperience[market];
- const orderedCategories=listedSections(market,usePageSeed(market)?.sectionCounts);
+ const orderedCategories=useListedSections(market);
  const pc=pageCopy(market),sc=shopCopy(market);
  const shopName=pc.storeOf(marketIdentity[market].name);
  // Approved offer versions (isolated fixtures today) take over the catalog without touching Supabase.

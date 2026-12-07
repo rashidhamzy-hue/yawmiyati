@@ -1,7 +1,7 @@
 import {pageCopy} from "@/lib/store/page-copy";
 import {PUBLIC_CATEGORY_SLUGS} from "@/lib/store/public-catalog";
-import {SECTION_HERO_SIZES,SECTION_PHOTOS,listedSections,storeSection} from "@/lib/store/sections";
-import {usePageSeed} from "@/lib/store/page-seed";
+import {SECTION_HERO_SIZES,SECTION_PHOTOS,storeSection} from "@/lib/store/sections";
+import {useListedSections} from "@/lib/store/listed-sections";
 import {StoreFrame} from "./StoreChrome";
 import {ApprovedCategoryProductGrid} from "./ApprovedCategoryProductGrid";
 import {img} from "@/lib/store/images";
@@ -17,7 +17,7 @@ function showCurrentSection(nav:HTMLElement|null){
 /** Sections that have a page: slug and photo. Names and short lines come from the market dictionary. */
 export const EDITORIAL_CATEGORIES=PUBLIC_CATEGORY_SLUGS.map(slug=>({slug,image:SECTION_PHOTOS[slug]}));
 export function StoreCategoryPage({market,slug}:{market:MarketCode;slug:string}){
- const listed=listedSections(market,usePageSeed(market)?.sectionCounts,slug);
+ const listed=useListedSections(market,slug);
  const pc=pageCopy(market),section=storeSection(market,slug),category=section&&{slug:section.slug,title:section.name,image:section.photo};
  if(!category)return <StoreFrame market={market}><section className="mx-auto max-w-5xl px-4 py-16"><h1 className="font-display text-3xl font-bold">{pageCopy(market).sectionNotFound}</h1><a className="btn-outline mt-6" href={"/"+market}>{pageCopy(market).backToStore}</a></section></StoreFrame>;
  // The route announces this photo in <head> (sectionHeroPreload), so it starts downloading with the page.
