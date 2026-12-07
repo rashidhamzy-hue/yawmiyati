@@ -279,6 +279,8 @@ summary::-webkit-details-marker { display: none; }
 /* One floating thing at a time on phones (session 7).
    Browse pages: the tab bar. Product page: the buy bar replaces it. Cart and order page: the order bar replaces it.
    The assistant has no bubble on phones (it opens from the tab bar as a full-screen sheet). */
+/* On the store chooser the list of countries IS the page's action and reaches the bottom edge: the question sits at the top there too (7 Dec 2026: it hid Oman and Egypt). */
+body:has([data-store-chooser]) [data-consent-banner] { bottom: auto; top: calc(env(safe-area-inset-top) + .5rem); }
 @media (max-width: 767px) {
   body.yawmiyati-product-page nav.store-mobile-nav, body.yawmiyati-order-bar nav.store-mobile-nav { display: none; }
   body.yawmiyati-product-page, body.yawmiyati-order-bar { --mobile-nav-height: 0px; }

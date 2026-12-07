@@ -25,6 +25,23 @@ export function storeSections(market:MarketCode):StoreSection[]{
  const order=[...marketExperience[market].categoryOrder,...PUBLIC_CATEGORY_SLUGS];
  return [...new Set(order)].map(slug=>storeSection(market,slug)).filter((s):s is StoreSection=>s!==null);
 }
+/**
+ * A section is listed (home strip, section chips, "other sections", search) only when it holds enough products to look
+ * like a section: 7 Dec 2026, the UAE store linked to «التنظيم الذكي» with no product in it, and to sections of one.
+ * Its own address still opens (its products stay reachable from links and search), and it lists itself again as soon as
+ * the catalogue fills it. Without counts (the server could not read the catalogue) every section is listed, as before.
+ */
+export const SECTION_MIN_PRODUCTS=3;
+export type SectionCounts=Partial<Record<PublicCategorySlug,number>>;
+export function sectionCounts(rows:readonly {approved_category_slugs?:readonly string[]|null}[]):SectionCounts{
+ const counts:SectionCounts={};
+ for(const r of rows)for(const s of r.approved_category_slugs??[]){const k=PUBLIC_CATEGORY_SLUGS.find(x=>x===s);if(k)counts[k]=(counts[k]??0)+1;}
+ return counts;
+}
+export function listedSections(market:MarketCode,counts:SectionCounts|null|undefined,keep?:string):StoreSection[]{
+ const all=storeSections(market);
+ return counts?all.filter(s=>s.slug===keep||(counts[s.slug]??0)>=SECTION_MIN_PRODUCTS):all;
+}
 /** The section's banner photo, announced in <head> by the route (same sizes as the picture itself), so it starts with the page. */
 export const SECTION_HERO_SIZES="(min-width: 1280px) 1216px, calc(100vw - 2rem)";
 export function sectionHeroPreload(market:MarketCode,slug:string){

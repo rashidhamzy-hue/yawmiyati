@@ -1,6 +1,7 @@
 import {pageCopy} from "@/lib/store/page-copy";
 import {PUBLIC_CATEGORY_SLUGS} from "@/lib/store/public-catalog";
-import {SECTION_HERO_SIZES,SECTION_PHOTOS,storeSection,storeSections} from "@/lib/store/sections";
+import {SECTION_HERO_SIZES,SECTION_PHOTOS,storeSection} from "@/lib/store/sections";
+import {useListedSections} from "@/lib/store/listed-sections";
 import {StoreFrame} from "./StoreChrome";
 import {ApprovedCategoryProductGrid} from "./ApprovedCategoryProductGrid";
 import {img} from "@/lib/store/images";
@@ -16,11 +17,12 @@ function showCurrentSection(nav:HTMLElement|null){
 /** Sections that have a page: slug and photo. Names and short lines come from the market dictionary. */
 export const EDITORIAL_CATEGORIES=PUBLIC_CATEGORY_SLUGS.map(slug=>({slug,image:SECTION_PHOTOS[slug]}));
 export function StoreCategoryPage({market,slug}:{market:MarketCode;slug:string}){
+ const listed=useListedSections(market,slug);
  const pc=pageCopy(market),section=storeSection(market,slug),category=section&&{slug:section.slug,title:section.name,image:section.photo};
  if(!category)return <StoreFrame market={market}><section className="mx-auto max-w-5xl px-4 py-16"><h1 className="font-display text-3xl font-bold">{pageCopy(market).sectionNotFound}</h1><a className="btn-outline mt-6" href={"/"+market}>{pageCopy(market).backToStore}</a></section></StoreFrame>;
  // The route announces this photo in <head> (sectionHeroPreload), so it starts downloading with the page.
  const banner=editorialBanner(category.image),heroSrc=banner?.src??category.image,heroSrcSet=banner?.srcSet??editorialSrcSet(category.image);
- return <StoreFrame market={market}>
+ return <StoreFrame market={market} here="sections">
   <div className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
    <nav aria-label={pc.crumbs} className="mb-3 text-sm text-muted-foreground"><a href={"/"+market} className="hover:text-primary">{pc.brand}</a> / {category.title}</nav>
    <section className="relative isolate flex min-h-[170px] items-center overflow-hidden rounded-2xl bg-foreground sm:min-h-[230px]">
@@ -33,7 +35,7 @@ export function StoreCategoryPage({market,slug}:{market:MarketCode;slug:string})
    </section>
    <nav data-section-switch="" aria-label={pc.switchSections} ref={showCurrentSection} className="mt-4 flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap">
     <a href={"/"+market+"/search"} className="inline-flex min-h-11 shrink-0 items-center rounded-full border bg-card px-4 text-xs font-bold">{pc.allProducts}</a>
-    {storeSections(market).map(c=><a key={c.slug} href={"/"+market+"/c/"+c.slug} aria-current={c.slug===slug?"page":undefined} className={"inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-xs font-bold "+(c.slug===slug?"border-primary bg-primary text-primary-foreground":"bg-card text-foreground")}>{c.name}</a>)}
+    {listed.map(c=><a key={c.slug} href={"/"+market+"/c/"+c.slug} aria-current={c.slug===slug?"page":undefined} className={"inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-xs font-bold "+(c.slug===slug?"border-primary bg-primary text-primary-foreground":"bg-card text-foreground")}>{c.name}</a>)}
    </nav>
    <p className="ym-body mt-3 max-w-2xl" data-section-intro="">{pc.sectionIntro[category.slug as keyof typeof pc.sectionIntro]}</p>
    <ApprovedCategoryProductGrid market={market} slug={category.slug} categoryTitle={category.title}/>
@@ -44,7 +46,7 @@ export function StoreCategoryPage({market,slug}:{market:MarketCode;slug:string})
     <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-sm font-semibold"><a href={"/"+market+"/offers"} className="inline-flex min-h-11 items-center underline underline-offset-4">{pc.seeOffers}</a><a href={"/"+market+"/info/shipping-returns"} className="inline-flex min-h-11 items-center underline underline-offset-4">{pc.seePolicies}</a></p>
    </section>
    <section aria-label={pc.otherSections} className="mt-12 grid gap-7 lg:grid-cols-[1fr_1.1fr]"><div><p className="text-xs font-extrabold text-primary">{pc.moreEyebrow}</p><h2 className="mt-2 font-display text-3xl font-bold">{pc.moreTitle}</h2><p className="mt-4 text-sm leading-8 text-muted-foreground">{pc.moreText}</p></div>
-    <div className="grid grid-cols-2 gap-3">{storeSections(market).filter(x=>x.slug!==slug).slice(0,4).map(x=><a key={x.slug} href={"/"+market+"/c/"+x.slug} className="group overflow-hidden rounded-2xl border bg-card"><img src={x.photo} srcSet={editorialSrcSet(x.photo)} sizes="(min-width: 1024px) 220px, 45vw" alt="" loading="lazy" decoding="async" width={360} height={270} className="aspect-[4/3] w-full object-cover transition-transform group-hover:scale-105"/><div className="flex items-center justify-between gap-2 p-3 text-xs font-bold">{x.name}<ArrowLeft className="h-4 w-4 text-primary"/></div></a>)}</div></section>
+    <div className="grid grid-cols-2 gap-3">{listed.filter(x=>x.slug!==slug).slice(0,4).map(x=><a key={x.slug} href={"/"+market+"/c/"+x.slug} className="group overflow-hidden rounded-2xl border bg-card"><img src={x.photo} srcSet={editorialSrcSet(x.photo)} sizes="(min-width: 1024px) 220px, 45vw" alt="" loading="lazy" decoding="async" width={360} height={270} className="aspect-[4/3] w-full object-cover transition-transform group-hover:scale-105"/><div className="flex items-center justify-between gap-2 p-3 text-xs font-bold">{x.name}<ArrowLeft className="h-4 w-4 text-primary"/></div></a>)}</div></section>
   </div>
  </StoreFrame>;
 }

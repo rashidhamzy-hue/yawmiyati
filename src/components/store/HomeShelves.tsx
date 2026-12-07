@@ -3,6 +3,8 @@ import type {PublicListing} from "@/lib/store/public-catalog";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {ProductRail,ProductTile,gridClass} from "./ProductTile";
 import {lazy,Suspense} from "react";
+/** A shelf needs this many products to read as a shelf. */
+const SHELF_MIN=3;
 const ViewedRail=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ViewedRail})));
 
 /**
@@ -12,14 +14,17 @@ const ViewedRail=lazy(()=>import("./ProductRecommendations").then(m=>({default:m
 export function HomeShelves({market,rows,categories}:{market:MarketCode;rows:readonly PublicListing[];categories:readonly {slug:string;name:string}[]}){
  const copy=shopCopy(market),path="/"+market;
  const picks=rows.slice(0,8),picked=new Set(picks.map(r=>r.listing_id));
- const rails=categories.map(c=>({c,items:rows.filter(r=>r.approved_category_slugs?.includes(c.slug as never))})).filter(x=>x.items.length>=3);
+ const rails=categories.map(c=>({c,items:rows.filter(r=>r.approved_category_slugs?.includes(c.slug as never))})).filter(x=>x.items.length>=SHELF_MIN);
  // "New" = introduced by the supplier within 30 days; "in demand" = its stock is moving fast there. Both come from the
  // database; a shelf appears only with at least four such products.
- // Each shelf shows products the shopper has not already seen above it first, so no shelf repeats the one before.
- const unseenFirst=(items:readonly PublicListing[],seen:Set<string>)=>[...items.filter(i=>!seen.has(i.listing_id)),...items.filter(i=>seen.has(i.listing_id))].slice(0,10);
- const moving=unseenFirst(rows.filter(r=>r.trending&&!r.is_new),picked);
- const seenAfterMoving=new Set([...picked,...(moving.length>=4?moving.map(r=>r.listing_id):[])]);
- const fresh=unseenFirst(rows.filter(r=>r.is_new),seenAfterMoving);
+ // No product appears twice on the home page (7 Dec 2026: with 36 products the UAE home showed the same lamp on three
+ // shelves). A shelf takes only what no shelf above it has shown, and appears only if enough is left to fill it; the
+ // section itself stays one tap away in the strip above.
+ const seen=new Set(picked);
+ const take=(items:readonly PublicListing[],min:number)=>{const left=items.filter(i=>!seen.has(i.listing_id)).slice(0,10);if(left.length<min)return [];left.forEach(i=>seen.add(i.listing_id));return left;};
+ const moving=take(rows.filter(r=>r.trending&&!r.is_new),4);
+ const fresh=take(rows.filter(r=>r.is_new),4);
+ const sectionShelves=rails.map(({c,items})=>({c,items:take(items,SHELF_MIN)})).filter(x=>x.items.length);
  return <>
   <div className={"mt-5 "+gridClass}>{picks.map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} eager={i<2}/>)}</div>
   {rows.length>picks.length&&<div className="mt-8 text-center"><a href={path+"/search"} className="btn-outline">{copy.allProducts}</a></div>}
@@ -28,10 +33,6 @@ export function HomeShelves({market,rows,categories}:{market:MarketCode;rows:rea
    {fresh.length>=4&&<ProductRail title={copy.newShelfTitle} href={path+"/search"} linkLabel={copy.seeAll}>{fresh.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail>}
   </div>}
   <Suspense fallback={null}><ViewedRail market={market} rows={rows}/></Suspense>
-  <div className="-mx-4 mt-4 sm:-mx-6 lg:-mx-8">{rails.map(({c,items})=>{
-   // Prefer products not already shown in the picks so every rail adds something new.
-   const unseen=unseenFirst(items,picked);
-   return <ProductRail key={c.slug} title={c.name} href={path+"/c/"+c.slug} linkLabel={copy.seeAll}>{unseen.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail>;
-  })}</div>
+  <div className="-mx-4 mt-4 sm:-mx-6 lg:-mx-8">{sectionShelves.map(({c,items})=><ProductRail key={c.slug} title={c.name} href={path+"/c/"+c.slug} linkLabel={copy.seeAll}>{items.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail>)}</div>
  </>;
 }
