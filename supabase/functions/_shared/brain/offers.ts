@@ -5,7 +5,7 @@
 // piece, Saudi VAT, and the delivery fee whenever we are the ones paying it.
 // Pure functions, integer minor units, no I/O. Shared by /admin (proposals) and tests.
 import { SECTION_AFFINITY } from "./affinity.ts";
-import { floorMinor, MARGIN_BAND, pricePoints, profitDelivered } from "./economics.ts";
+import { floorMinor, floorUsd, MARGIN_BAND, pricePoints, profitDelivered } from "./economics.ts";
 import { minorToUsd, usdToMinor, type MarketFacts } from "./markets.ts";
 import { themedBundles, type ThemedBundle } from "./bundles.ts";
 import { offerMinimum, quantityOffersDual, salePlan, setProfitDual, type TaagerSale } from "./taager-economics.ts";
@@ -334,8 +334,9 @@ export function proposeOffers(args: { market: MarketFacts; listings: OfferListin
   // products by section and price alone ("ride-on car + tricycle", "hair straightener + handbag") and is not used.
   const themed = themedBundles(safe, m, { proven, splitFeeMinor: worstDeliveryFee(m), limit: 8 });
   const bundles = themed.map((t) => withUsd(t, m));
-  // A market with its own floor (Saudi US$5) keeps that much on the thinnest basket at the threshold too; others US$1.
-  const { plan, reason } = freeDeliveryPlan(safe, bundles, m, m.marginFloorUsd ?? 1);
+  // The thinnest basket at the threshold keeps the market's floor after we pay the delivery (Saudi US$5, elsewhere US$3:
+  // owner, 7 Dec 2026, "no order earns under the floor"; it was US$1 outside Saudi).
+  const { plan, reason } = freeDeliveryPlan(safe, bundles, m, floorUsd(m));
   const { sales, notes } = saleProposals(listings, m, args.now ?? Date.now(), proven);
   return { quantity, bundles, free_delivery: plan, free_delivery_reason: reason, sales, sale_notes: notes, delivery_included: deliveryIncludedProposals(safe, m), taager_discounts_proven: proven };
 }
