@@ -167,6 +167,13 @@ function inspect(){
 // QA_LIVE only: what a shopper does on the real site, signed out, with its real products. Product page (one with an offer
 // if there is one), the assistant, add to cart, the cart, and the order page (which goes back to the cart while ordering
 // is off). Nothing is submitted. Read timings of the catalogue and a product page are written to the report.
+// A full-page picture paints only what is near the screen (sections below the fold use content-visibility, pictures load
+// lazily), so before one is taken everything is shown and the page is walked once from top to bottom (session 9).
+async function whole(page){
+ await page.addStyleTag({content:"*{content-visibility:visible!important}"}).catch(()=>{});
+ await page.evaluate(async()=>{const h=()=>document.documentElement.scrollHeight;for(let y=0;y<h();y+=600){window.scrollTo(0,y);await new Promise(r=>setTimeout(r,120));}
+  for(const i of document.images)i.loading="eager";window.scrollTo(0,0);await new Promise(r=>setTimeout(r,400));}).catch(()=>{});
+}
 async function liveJourney(browser,m,width,report){
  const context=await browser.newContext({viewport:{width,height:width===390?844:900},deviceScaleFactor:1,locale:"ar"});
  const page=await context.newPage(),timings=[];
@@ -176,7 +183,8 @@ async function liveJourney(browser,m,width,report){
  page.on("request",r=>{if(new URL(r.url()).pathname.startsWith("/api/public/"))started.set(r,Date.now());});
  page.on("response",r=>{const u=new URL(r.url());if(u.pathname.startsWith("/api/public/"))timings.push({what:u.pathname.split("/").pop(),status:r.status(),copy:r.headers()["x-yawmiyati-copy"]||"",ms:Date.now()-(started.get(r.request())??Date.now())});});
  const step=async(name,fn)=>{const label=m+"-live-"+name+"-"+width;try{const extra=(await fn())||[];await page.waitForTimeout(500);
-   const problems=[...await page.evaluate(inspect),...extra];await page.screenshot({path:path.join(out,label+".png"),fullPage:width>=640,animations:"disabled"});
+   const problems=[...await page.evaluate(inspect),...extra];if(width>=640)await whole(page);await page.screenshot({path:path.join(out,label+".png"),fullPage:width>=640,animations:"disabled"});
+   if(width<640&&name.startsWith("product")){await whole(page);await page.screenshot({path:path.join(out,label+"-full.png"),fullPage:true,animations:"disabled"});}
    report.push({label,problems});console.log(problems.length?"PROBLEMS "+label+"\n  - "+problems.join("\n  - "):"ok "+label);
   }catch(e){report.push({label,problems:["could not finish: "+String(e).slice(0,200)]});console.log("FAILED "+label+": "+String(e).slice(0,200));}};
  const settle=async()=>{await page.waitForLoadState("networkidle",{timeout:20000}).catch(()=>{});await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]));};
@@ -330,7 +338,7 @@ async function allProducts(browser,m,report){
    if(opt.assistant)problems.push(...await assistantChecks(page,width,out,label));
    // Phones: also what she actually sees first (the floating bars are where they really are, not mid-page as in a full-page picture).
    if(width<640)await page.screenshot({path:path.join(out,label+"-view.png"),animations:"disabled"});
-   await page.screenshot({path:path.join(out,label+".png"),fullPage:true,animations:"disabled"});
+   await whole(page);await page.screenshot({path:path.join(out,label+".png"),fullPage:true,animations:"disabled"});
    if(name==="home"||name==="chooser"){await page.screenshot({path:path.join(out,label+"-top.png"),animations:"disabled"});
     const menu=page.locator("header details > summary").first();
     if(name==="home"&&await menu.count()){await menu.click().catch(()=>{});await page.waitForTimeout(300);await page.screenshot({path:path.join(out,label+"-countries.png"),animations:"disabled"});}}
