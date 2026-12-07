@@ -77,3 +77,30 @@ describe("one language rule for all five stores (docs/ARABIC-STYLE.md)",()=>{
   expect(ARABIC_VOICE).toContain("يمكنكِ");
  });
 });
+
+// Session 9 (7 Dec 2026): every kind of mistake found in the titles of the four newer stores is now a rule.
+describe("session 9: mistakes found in the newer stores' titles",()=>{
+ const kinds=(t:string)=>languageFindings(t,"ae").map(f=>f.why);
+ it.each([
+  ["بكرة إضاءة للزينة بطول 8 متر للداخل والخارج","singular after 3–10"],
+  ["مكنسة 3 في 1 للشفط الجاف والرطب بسعة 10 لتر","singular after 3–10"],
+  ["قدر كهربائي مزدوج 450 وات لطهي وجبتين معًا","unit spelling «وات»"],
+  ["رف السنكِ الأسود مع منظف","«كِ» on a word with «ال»"],
+  ["شاشة للسيارة 60 سم تتحكم بها من هاتفكِ","masculine verb with «كِ»"],
+  ["ترابيزة سفر للأطفال قابلة للطي","«ترابيزة»"],
+  ["حقيبتان لغسل الأحذية مع سوستة وخطّاف","«سوستة»"],
+  ["طقم تنظيف الأحذية: منظف وفرشاة وفوطة مايكروفايبر","«فوطة»"],
+  ["مخدة مساج كهربائية للمنزل","«مخدة»"],
+  ["خزانة ملابس بضلفتين من المعدن والقماش","«ضلفة»"],
+  ["خزانة أحذية وستاند 3 في 1","«ستاند»"],
+  ["سبراي مزيل البقع الجاف","«سبراي»"],
+  ["حقيبة زجاجة مياه مغناطيسية للجيم","«الجيم»"],
+  ["شازلونج شاطئ قابل للطي","transliterated household word"],
+  ["كفر ظهر السرير 180 سم بيج","«كفر» for a cover"],
+  ["ساعة ذكية مع ايربودز لاسلكية","another maker's brand name used for a generic product (سماعات لاسلكية)"],
+ ])("%s",(text,why)=>{expect(kinds(text)).toContain(why);});
+ it("leaves correct wording alone",()=>{
+  for(const ok of ["بكرة إضاءة بطول 8 أمتار","حوض سباحة بحجم 2.6 متر","مبرد هواء 20 لترًا","ديسبنسر".replace("ديسبنسر","موزّع عصير 3.5 لتر"),"قدر كهربائي 450 واط","شاشة تتحكمين بها من هاتفكِ","يمكنكِ الطلب لأهلكِ","الكفر عن الذنب","وسادة رقبة","حامل ملابس","بخاخ مزيل البقع"])
+   expect(kinds(ok),ok).toEqual([]);
+ });
+});

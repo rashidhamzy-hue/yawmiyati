@@ -13,6 +13,7 @@ export const BANNED_WORDING: [RegExp, string][] = [
   [/تاجر\b|Taager|المورّد|المورد|المورِّد|الموزّع المعتمد/i, "supplier identity"],
   [/آخر قطعة|آخر القطع|ينتهي العرض|ينتهي خلال|لفترة محدودة|الكمية تنفد|سارعي|لا تفوّتي|لا تفوتي|عرض اليوم فقط/, "invented urgency"],
   [/خصم \d+ ?[٪%]|خصم [٪%]|تخفيضات حتى|الأكثر مبيعاً|الأكثر مبيعًا|الأكثر مبيعا|الأعلى تقييماً|الأعلى تقييمًا|\d+ ?تقييم|عميلة سعيدة|ضمان استرجاع المال/, "unproven claim (discount, best seller, ratings, guarantee)"],
+  [/[إاأآ]ير\s?بودز/, "another maker's brand name used for a generic product (سماعات لاسلكية)"],
   [/شحن مجاني لكل الطلبات|توصيل مجاني لكل الطلبات|توصيل مجاني دائماً|توصيل مجاني دائمًا/, "blanket free delivery"],
 ];
 
@@ -84,6 +85,18 @@ export const BANNED_DIALECT: { re: RegExp; name: string; say: string }[] = [
   { re: word("أيوه|ايوه|أيوة|إي|هيه|يلا|يلّا|هلا|هلا وغلا|مشكورة|تسلمين|لو سمحتي|رجاءً اختصري"), name: "colloquial interjection", say: "نعم / أهلًا بكِ / شكرًا لكِ / من فضلكِ" },
   { re: word("طلعة|طلّة|طلة|طلّتك|لمّة|اللمّة|اللمة|جمعة الأهل|على أصوله|تستاهلين|تستاهلينها|تستاهليها|تستاهل|دلّعي|دلعي|تمشي مع|تمشي ويا|تلوگ|تليق ويا"), name: "colloquial expression", say: "إطلالة / لقاء العائلة / تستحقينها / دلّلي / تناسب" },
   { re: word("ولادك|صغارج|عيالك|بزرانك"), name: "local word for children", say: "أطفالكِ / صغاركِ" },
+  // --- session 9 (7 Dec 2026): household words found in the titles of the four newer stores
+  { re: word("(?:ال|لل|بال)?(?:ترابيزة|ترابيزات|طرابيزة)"), name: "«ترابيزة»", say: "طاولة" },
+  { re: word("(?:ال|لل|بال)?(?:سوستة|سوست)"), name: "«سوستة»", say: "سحّاب" },
+  { re: word("(?:ال|لل|بال)?(?:فوطة|فوط)"), name: "«فوطة»", say: "منشفة / مناشف" },
+  { re: word("(?:ال|لل|بال)?(?:مخدة|مخدات|مخدّة)"), name: "«مخدة»", say: "وسادة" },
+  { re: word("(?:ال|لل|بال|ب)?(?:ضلفة|ضلفتين|ضلفتان|ضلف)"), name: "«ضلفة»", say: "باب / بابين (خزانة ببابين)" },
+  { re: word("(?:ال|لل|بال)?(?:ستاند|استاند)"), name: "«ستاند»", say: "حامل" },
+  { re: word("(?:ال|لل|بال)?(?:سبراي|اسبراي|إسبراي)"), name: "«سبراي»", say: "بخاخ" },
+  { re: word("(?:ال|لل|بال)?(?:سنك|سنكِ)"), name: "«سنك»", say: "حوض المطبخ / المغسلة" },
+  { re: word("(?:ال|لل|بال)جيم"), name: "«الجيم»", say: "النادي الرياضي / التمارين" },
+  { re: word("(?:ال|لل|بال)?(?:شازلونج|ديسبنسر|فيلفت|فلفت)"), name: "transliterated household word", say: "كرسي استلقاء / موزّع / مخمل" },
+  { re: new RegExp(B + "[وف]?كفر(?=\\s+(?:ال)?(?:سرير|لحاف|ظهر|وسادة|مرتبة|كنبة|أريكة|غسالة|ثلاجة|طاولة))"), name: "«كفر» for a cover", say: "غطاء" },
 ];
 
 /**
@@ -112,6 +125,15 @@ export const SPELLING: { re: RegExp; name: string; say: string }[] = [
   { re: bare("مجانا|شكرا|عادتا|جدا|جدًا|فورا|قريبا|حاليا|أهلا|نقدا|كاملا|دائما|أحيانا|غالبا|يوميا|لاحقا|مسبقا|تماما|أولا|ثانيا|مثلا|تقريبا|خصوصا|طبعا|فعلا"), name: "missing tanween", say: "مجانًا، شكرًا، عادةً، جدًّا، قريبًا، حاليًّا، أهلًا، نقدًا، كاملًا، دائمًا" },
   { re: bare("واتس اب|واتس آب|الواتس|وتساب|واتسب|الواتساب"), name: "WhatsApp spelling", say: "واتساب" },
   { re: bare("كود|أوردر|اوردر|الأوردر|شوبينج|ديليفري|دليفري|أوفر\\b(?= ?!)|كوبون"), name: "transliterated shop word", say: "رمز / طلب / تسوّق / توصيل / قسيمة" },
+  // Session 9 (7 Dec 2026), from the four newer stores' titles:
+  // 3 to 10 take the plural («8 متر» → «8 أمتار»); a decimal (2.6 متر) and 11+ keep the singular.
+  { re: new RegExp("(?<![\\d.,])(?:[3-9]|10)\\s*(?:متر|لتر)" + A), name: "singular after 3–10", say: "3 أمتار، 10 لترات (ARABIC-STYLE §5)" },
+  // «واط» is the one spelling of the unit.
+  { re: new RegExp("\\d\\s*وات" + A), name: "unit spelling «وات»", say: "واط" },
+  // «كِ» is the shopper's pronoun; a word carrying «ال» cannot take it («رف السنكِ»).
+  { re: new RegExp(B + "(?:[وفبلك]|لل)?ال[" + AR + "]{2,}كِ" + A), name: "«كِ» on a word with «ال»", say: "the word's own ك has no kasra; or name the thing differently" },
+  // She is addressed in the feminine: «تتحكمين بها من هاتفكِ», never «تتحكم بها من هاتفكِ».
+  { re: new RegExp(B + "(?:تتحكم|تستخدم|تشغّل|تشغل|تضبط|تتابع)\\s+(?:به|بها|فيه|فيها|ه|ها)\\s+(?:من|عبر|على)\\s+[" + AR + "]+كِ" + A), name: "masculine verb with «كِ»", say: "تتحكمين / تستخدمين / تشغّلين / تضبطين" },
 ];
 
 /**
