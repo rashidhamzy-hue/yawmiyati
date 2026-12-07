@@ -7,9 +7,10 @@
 do $$
 declare j bigint;
 begin
-  if exists (select 1 from pg_namespace where nspname = 'cron') then
+  -- The test database's scheduler stand-in has no alter_job; the real pg_cron does.
+  if exists (select 1 from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'cron' and p.proname = 'alter_job') then
     for j in select jobid from cron.job where jobname = 'yawmiyati-brain-smoke' loop
-      perform cron.alter_job(j, active := false);
+      execute 'select cron.alter_job($1, active := false)' using j;
     end loop;
   end if;
 end $$;
