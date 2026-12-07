@@ -9,15 +9,11 @@
  },
  {
   "label": "eg-product-dsp-kc3016-electric-crepe-qatayef-maker-20cm-17394-390",
-  "problems": [
-   "could not open: TimeoutError: page.goto: Timeout 40000ms exceeded.\nCall log:\n  - navigating to \"https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev/eg/p/dsp-kc3016-el"
-  ]
+  "problems": []
  },
  {
   "label": "eg-product-electric-kettle-flanek-stainless-base-19694-390",
-  "problems": [
-   "the main picture did not load"
-  ]
+  "problems": []
  },
  {
   "label": "eg-product-electronic-face-massager-metal-rollers-22182-390",
