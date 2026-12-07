@@ -11,6 +11,7 @@ import { prefilter } from "../brain/selection.ts";
 import { normalizeTaager, TAAGER_MAPPING, type TaagerCatalogRow } from "../brain/taager-normalize.ts";
 import { planningBaseBps, reviseFromReviews } from "../brain/runner.ts";
 import { fetchWooOrders, normalizeWooOrder, type WooOrderCreds } from "./woo-orders.ts";
+import { readOrderSite } from "./woo-site.ts";
 import { fetchDailyOfferStats, fetchDayFunnel, type PosthogEnv } from "./posthog.ts";
 import { proposeDailyOffers, type DailyInputs } from "../brain/daily-offers.ts";
 import { proposeOffers, type OfferListing } from "../brain/offers.ts";
@@ -36,6 +37,9 @@ type Listing = { listing_id: string; sku: string; slug: string; title: string; c
   cost_minor: number | null; floor_minor: number | null; pricing: Record<string, unknown>; has_video: boolean; synced_at: string | null };
 type Window = { listing_id: string; slug: string; title: string; visible: boolean; hidden_reason: string | null; price_minor: number; cost_minor: number | null; floor_minor: number | null; cheapest_minor: number | null; median_minor: number | null; counts: ProductCounts };
 const NEW_PER_DAY = 5, WINDOW_DAYS = 14;
+/** Store-check findings that clear by themselves (nothing for the owner or Claude to do). Same list as /admin's StoreCheck. */
+export const SELF_HEALING = new Set(["hidden_out_of_stock"]);
+export const isSelfHealing = (problems: unknown): boolean => Array.isArray(problems) && problems.length > 0 && problems.every((k) => SELF_HEALING.has(String(k)));
 const counts = (c: unknown): ProductCounts => ({ ...EMPTY_COUNTS, ...(c && typeof c === "object" ? c as Partial<ProductCounts> : {}) });
 
 export async function runDaily(d: DailyDeps): Promise<DailyResult> {
@@ -89,6 +93,21 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     if (!d.phoneHashKey) notes.push("BLACKLIST_HASH_KEY is not set: orders are stored without the phone hash, so the blacklist cannot count them.");
   }, undefined).then(() => { if (steps.orders?.startsWith("failed")) orderError = steps.orders; });
   if (orderError) await attempt("orders_error", () => d.db.patch("order_sync_state", `store_code=eq.${d.market}`, { last_run_at: new Date(now).toISOString(), last_error: orderError }), []);
+
+  // 2b. The order site itself (7 Dec 2026): every product the store needs is on it (a missing one is hidden until it
+  //     is, and comes back by itself), and exactly one active Taager order hook exists (duplicates are paused).
+  if (!d.fixtureOrders) await attempt("order_site", async () => {
+    if (!d.woo) { steps.order_site = "not connected"; return; }
+    const site = await readOrderSite(d.woo, f);
+    const r = await d.db.rpc<{ detail?: string; missing?: string[]; hidden?: number; back?: number; refused?: boolean }>("woo_site_apply",
+      { p_store: d.market, p_skus: site.skus, p_hooks: site.hooks });
+    const missing = Array.isArray(r?.missing) ? r!.missing.length : 0;
+    const bad = missing > 0 || r?.refused === true || !site.hooks.ok;
+    steps.order_site = (bad ? "failed: " : "") + [r?.detail ?? "", site.hooks.detail, Number(r?.back) ? `${r!.back} back on the store` : ""].filter(Boolean).join("; ");
+    if (missing) notes.push(`Order site: ${missing} product(s) the store needs are not on the WooCommerce site, so they are hidden until they are: run "Taager add all" for this store.`);
+    if (!site.hooks.ok) notes.push(`Order site: ${site.hooks.detail}.`);
+    if (site.hooks.paused_now.length) notes.push(`Order site: ${site.hooks.paused_now.length} duplicate Taager order hook(s) paused, so each order reaches Taager once.`);
+  }, undefined);
 
   // 3. Yesterday's visits and funnel from PostHog (counts per product and per source only), then the order roll-up.
   let searchGaps: { query: string; searches: number }[] = [];
@@ -258,11 +277,14 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
 
   // 7d. The store check (the rules, over every product on the store): its summary goes into the brief's notes.
   await attempt("store_check", async () => {
-    const c = await d.db.rpc<{ products?: unknown[]; products_on_store?: number; counts?: Record<string, number>; sections?: { category: string; visible: number; thin: boolean }[] }>("store_check_core", { p_store: d.market });
-    const flagged = Array.isArray(c?.products) ? c.products.length : 0;
-    const parts = Object.entries(c?.counts ?? {}).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${k.replace(/_/g, " ")}`);
+    const c = await d.db.rpc<{ products?: { problems?: string[] }[]; products_on_store?: number; counts?: Record<string, number>; sections?: { category: string; visible: number; thin: boolean }[] }>("store_check_core", { p_store: d.market });
+    const all = Array.isArray(c?.products) ? c.products : [];
+    // A product hidden only because Taager is out of stock needs nobody: it comes back by itself (7 Dec 2026).
+    const selfHealing = all.filter((p) => isSelfHealing(p.problems)).length, flagged = all.length - selfHealing;
+    const parts = Object.entries(c?.counts ?? {}).filter(([k]) => !SELF_HEALING.has(k)).sort((a, b) => b[1] - a[1]).map(([k, n]) => `${n} ${k.replace(/_/g, " ")}`);
     const thin = (c?.sections ?? []).filter((x) => x.thin).map((x) => `${x.category} ${x.visible}`);
-    notes.push(flagged ? `Store check: ${flagged} of ${c?.products_on_store ?? "?"} products need attention (${parts.join(", ")}).` : "Store check: every product passes.");
+    notes.push((flagged ? `Store check: ${flagged} of ${c?.products_on_store ?? "?"} products need attention (${parts.join(", ")}).` : "Store check: every product passes.")
+      + (selfHealing ? ` ${selfHealing} hidden while out of stock at Taager (back by itself).` : ""));
     if (thin.length) notes.push(`Thin sections (under 12 products): ${thin.join(", ")}.`);
     steps.store_check = `${flagged} flagged`;
   }, undefined);

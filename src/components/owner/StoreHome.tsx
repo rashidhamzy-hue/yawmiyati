@@ -142,7 +142,9 @@ export function StoreHome({ market, name, origin, publicKey, token }: Props) {
   const health = home.health;
   // Last night in three lines at most: the price audit, the store check, and whether AI was paused.
   const glance: string[] = (Array.isArray(b?.health?.notes) ? (b.health.notes as unknown[]).filter((n): n is string => typeof n === "string") : [])
-    .filter((n) => /^(Price audit|Store check|AI is paused|Taken off the store|Pages rewritten)/.test(n)).slice(0, 3);
+    .filter((n) => /^(Order site|Price audit|Store check|AI is paused|Taken off the store|Pages rewritten)/.test(n)).slice(0, 4);
+  const aiPaused = home.ai_paused === true, site = home.order_site ?? null;
+  const siteMissing = site?.missing?.length ?? 0, siteHookBad = !!site && site.hooks?.ok === false;
 
   return <div className="space-y-5">
     {/* The one switch that decides whether visitors see this store. */}
@@ -158,7 +160,9 @@ export function StoreHome({ market, name, origin, publicKey, token }: Props) {
 
     {error && <p role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{error}</p>}
     {health && !health.ok && <div role="alert" className="rounded-2xl border border-destructive/40 bg-destructive/5 px-4 py-3 text-sm text-destructive">
-      <p className="font-bold">{health.results.filter((r) => !r.ok).every((r) => r.name.startsWith("nightly "))
+      <p className="font-bold">{health.results.filter((r) => !r.ok).every((r) => r.name === "nightly order_site")
+        ? `The order site needs you (last night's check, ${new Date(health.checked_at).toLocaleString("en-GB")}).`
+        : health.results.filter((r) => !r.ok).every((r) => r.name.startsWith("nightly "))
         ? `Part of last night's run failed (${new Date(health.checked_at).toLocaleString("en-GB")}). The store keeps working; tell Claude.`
         : `The AI check failed (${new Date(health.checked_at).toLocaleString("en-GB")}). Do not start a build until it passes: tell Claude.`}</p>
       <ul className="mt-1 list-disc pl-5">{health.results.filter((r) => !r.ok).map((r) => <li key={r.name}>{r.name}: {r.detail}</li>)}</ul>
@@ -169,8 +173,8 @@ export function StoreHome({ market, name, origin, publicKey, token }: Props) {
         <p className="mt-1 text-sm font-bold">{home.visible ? `${home.on_store.visible} product${home.on_store.visible === 1 ? "" : "s"} shown to visitors` : "The store is hidden from visitors"}</p>
         <p className="text-xs text-muted-foreground">Ordering is switched {home.checkout ? "ON" : "off"}.</p></div>
       <div><p className="text-xs font-bold text-muted-foreground">What needs you</p>
-        <p className="mt-1 text-sm font-bold">{syncStatus === "needs" ? "A Taager sync (step 1)" : cards.length ? `${cards.length} product${cards.length === 1 ? "" : "s"} to look at (step 2)` : "Nothing right now"}</p>
-        <p className="text-xs text-muted-foreground">{health && !health.ok ? "One check is red (see the note below): tell Claude." : "Prices, offers and daily offers are handled by the rules."}</p></div>
+        <p className="mt-1 text-sm font-bold">{syncStatus === "needs" ? "A Taager sync (step 1)" : siteMissing ? `Taager add all: ${siteMissing} product${siteMissing === 1 ? " is" : "s are"} not on the order site` : siteHookBad ? "Link the store in Taager again" : cards.length ? `${cards.length} product${cards.length === 1 ? "" : "s"} to look at (step 2)` : "Nothing right now"}</p>
+        <p className="text-xs text-muted-foreground">{siteMissing ? "They are hidden until the site holds them, then come back by themselves." : siteHookBad ? (site?.hooks?.detail ?? "") : health && !health.ok ? "One check is red (see the note above): tell Claude." : "Prices, offers and daily offers are handled by the rules."}</p></div>
       <div><p className="text-xs font-bold text-muted-foreground">What the brain did last night</p>
         {glance.length ? <ul className="mt-1 space-y-1 text-xs leading-5">{glance.map((n, i) => <li key={i}>{n}</li>)}</ul> : <p className="mt-1 text-sm text-muted-foreground">No report yet today.</p>}</div>
     </section>
@@ -222,8 +226,9 @@ export function StoreHome({ market, name, origin, publicKey, token }: Props) {
       {!building && <div className="mt-5 flex flex-wrap items-end gap-3 border-t pt-4">
         <label className="text-sm font-semibold">Add products to this store
           <input type="number" min={1} max={200} value={count} onChange={(e) => setCount(Math.max(1, Math.min(200, Math.round(Number(e.target.value) || 1))))} className="mt-1 block h-11 w-28 rounded-xl border bg-background px-3 text-base" /></label>
-        <button type="button" disabled={!!busy || never || budget.reached} onClick={() => { const est = count * COST_PER_NEW_PRODUCT_USD; if (window.confirm(`Build ${count} product page(s) for ${name}? It costs about ${dollars(est)} of the AI budget (${dollars(budget.remaining_microusd / 1e6)} left this month) and runs on the server; the pages come to this queue for approval.`)) void act("build", async () => { await brain.buildStore(market, count); return `The build has started on the server. You can close this page; ${count} page(s) will appear here when ready.`; }); }}
+        <button type="button" disabled={!!busy || never || budget.reached || aiPaused} onClick={() => { const est = count * COST_PER_NEW_PRODUCT_USD; if (window.confirm(`Build ${count} product page(s) for ${name}? It costs about ${dollars(est)} of the AI budget (${dollars(budget.remaining_microusd / 1e6)} left this month) and runs on the server; the pages come to this queue for approval.`)) void act("build", async () => { await brain.buildStore(market, count); return `The build has started on the server. You can close this page; ${count} page(s) will appear here when ready.`; }); }}
           className="min-h-11 rounded-full border border-primary px-5 text-sm font-bold text-primary disabled:opacity-50">Build {count} product{count === 1 ? "" : "s"} (about {dollars(count * COST_PER_NEW_PRODUCT_USD)})</button>
+        {aiPaused && <p className="basis-full text-sm font-bold text-amber-900">AI is paused until you recharge: building is locked. Tell Claude when the credit is back.</p>}
         {budget.reached && <p className="basis-full text-sm font-bold text-amber-900">The monthly AI budget is used up: the brain proposes no paid work until next month, or until you raise it in Results.</p>}
         {never && <p className="basis-full text-sm text-muted-foreground">Import the Taager catalogue first (step 1).</p>}
       </div>}
@@ -247,7 +252,7 @@ export function StoreHome({ market, name, origin, publicKey, token }: Props) {
           <label className="text-xs font-semibold text-muted-foreground">Monthly AI budget for all five stores (US$)
             <input inputMode="decimal" value={budgetText} onChange={(e) => setBudgetText(e.target.value)} placeholder={String(limitUsd)} className="mt-1 block h-10 w-28 rounded-xl border bg-card px-3 text-base text-foreground" /></label>
           <button disabled={!!busy || !budgetText.trim()} className="min-h-10 rounded-xl border px-4 text-sm font-bold disabled:opacity-50">Save</button>
-          <button type="button" disabled={!!busy} onClick={() => void act("smoke", async () => { const r = await brain.smoke(market); return r.skipped ?? (r.ok ? `The AI answers correctly (test cost ${usd(r.cost_microusd)}).` : "The AI check FAILED: " + (r.error ?? (r.checks ?? []).filter((c) => !c.ok).map((c) => `${c.name}: ${c.detail}`).join("; "))); })} className="ml-auto min-h-10 rounded-xl border px-4 text-sm font-bold disabled:opacity-50">{busy === "smoke" ? "Testing…" : "Test the AI now (a few cents)"}</button>
+          <button type="button" disabled={!!busy || aiPaused} title={aiPaused ? "AI is paused until you recharge" : undefined} onClick={() => void act("smoke", async () => { const r = await brain.smoke(market); return r.skipped ?? (r.ok ? `The AI answers correctly (test cost ${usd(r.cost_microusd)}).` : "The AI check FAILED: " + (r.error ?? (r.checks ?? []).filter((c) => !c.ok).map((c) => `${c.name}: ${c.detail}`).join("; "))); })} className="ml-auto min-h-10 rounded-xl border px-4 text-sm font-bold disabled:opacity-50">{busy === "smoke" ? "Testing…" : aiPaused ? "AI paused (test locked)" : "Test the AI now (a few cents)"}</button>
         </form>
         {health && <p className="mt-2 text-xs text-muted-foreground">Last health check: {health.ok ? "passed" : "FAILED"} · {new Date(health.checked_at).toLocaleString("en-GB")}</p>}
       </div>

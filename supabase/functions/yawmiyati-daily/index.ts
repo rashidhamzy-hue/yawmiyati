@@ -202,6 +202,8 @@ Deno.serve(async (req) => {
       if (!anthropicKey) { await db.insert("brain_health", { trigger, ok: false, results: [{ name: "research", ok: false, detail: "The AI key (ANTHROPIC_API_KEY) is not set on the server", cost_microusd: 0, ms: 0 }], cost_microusd: 0 }); return json({ ok: false, error: "missing secret ANTHROPIC_API_KEY" }, 200); }
       const budget = await db.rpc<{ remaining_microusd?: number } | null>("brain_budget_state_core", {}).catch(() => null);
       if (budget && typeof budget.remaining_microusd === "number" && budget.remaining_microusd < 100_000) return json({ ok: true, skipped: "the monthly AI budget is used up; the test spends nothing" }, 200);
+      // The owner's AI pause covers the owner's own button too (7 Dec 2026); a deploy already skips it (#415).
+      if (trigger === "owner" && await db.rpc<boolean>("brain_ai_paused", {}).then((v) => v === true, () => true)) return json({ ok: true, skipped: "AI is paused until the credit is back; the test spends nothing" }, 200);
       const settings = (await db.select<{ research_model: string; content_model: string }>("brain_settings", `select=research_model,content_model&store_code=eq.${store}`))[0];
       const sample = (await db.select<{ detail: { media?: { url?: string }[] } | null; listing: { picture?: string } | null }>("taager_catalog", `select=detail,listing&market=eq.${store}&limit=5`).catch(() => []));
       const pics = [...new Set(JSON.stringify(sample).match(/[0-9a-f]{8}-[0-9a-f-]{27}\.(?:jpe?g|png|webp)/g) ?? [])];
