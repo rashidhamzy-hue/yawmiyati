@@ -124,100 +124,94 @@
   "problems": [],
   "timings": [
    {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 17
+   },
+   {
     "what": "daily",
     "status": 200,
     "copy": "database",
-    "ms": 232
-   },
-   {
-    "what": "offers",
-    "status": 200,
-    "copy": "database",
-    "ms": 431
+    "ms": 691
    },
    {
     "what": "catalog",
     "status": 200,
     "copy": "database",
-    "ms": 459
-   },
-   {
-    "what": "catalog",
-    "status": 200,
-    "copy": "fresh",
-    "ms": 27
-   },
-   {
-    "what": "catalog",
-    "status": 200,
-    "copy": "fresh",
-    "ms": 28
+    "ms": 708
    },
    {
     "what": "product",
     "status": 200,
     "copy": "fresh",
-    "ms": 28
+    "ms": 16
    },
    {
     "what": "offers",
     "status": 200,
     "copy": "fresh",
-    "ms": 30
-   },
-   {
-    "what": "offers",
-    "status": 200,
-    "copy": "fresh",
-    "ms": 30
+    "ms": 19
    },
    {
     "what": "catalog",
     "status": 200,
-    "copy": "fresh",
-    "ms": 33
+    "copy": "database",
+    "ms": 626
    },
    {
     "what": "product",
     "status": 200,
     "copy": "fresh",
-    "ms": 41
+    "ms": 109
    },
    {
     "what": "catalog",
     "status": 200,
-    "copy": "fresh",
-    "ms": 36
+    "copy": "database",
+    "ms": 657
    },
    {
     "what": "offers",
     "status": 200,
-    "copy": "fresh",
-    "ms": 36
+    "copy": "database",
+    "ms": 744
    },
    {
     "what": "product",
     "status": 200,
     "copy": "fresh",
-    "ms": 36
+    "ms": 94
    },
    {
-    "what": "product",
+    "what": "offers",
     "status": 200,
-    "copy": "fresh",
-    "ms": 30
+    "copy": "database",
+    "ms": 236
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "database",
+    "ms": 595
    },
    {
     "what": "offers",
     "status": 200,
     "copy": "fresh",
-    "ms": 34
+    "ms": 17
    },
    {
     "what": "catalog",
     "status": 200,
     "copy": "fresh",
-    "ms": 34
+    "ms": 21
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 99
    }
   ]
  },
@@ -242,100 +236,100 @@
   "problems": [],
   "timings": [
    {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 23
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 28
+   },
+   {
     "what": "daily",
     "status": 200,
-    "copy": "fresh",
-    "ms": 33
-   },
-   {
-    "what": "offers",
-    "status": 200,
-    "copy": "fresh",
-    "ms": 34
+    "copy": "database",
+    "ms": 207
    },
    {
     "what": "catalog",
     "status": 200,
-    "copy": "fresh",
-    "ms": 34
-   },
-   {
-    "what": "catalog",
-    "status": 200,
-    "copy": "fresh",
-    "ms": 32
-   },
-   {
-    "what": "offers",
-    "status": 200,
-    "copy": "fresh",
-    "ms": 31
-   },
-   {
-    "what": "catalog",
-    "status": 200,
-    "copy": "fresh",
-    "ms": 33
+    "copy": "database",
+    "ms": 222
    },
    {
     "what": "product",
     "status": 200,
     "copy": "fresh",
-    "ms": 33
+    "ms": 21
    },
    {
-    "what": "product",
+    "what": "offers",
     "status": 200,
-    "copy": "fresh",
-    "ms": 32
+    "copy": "database",
+    "ms": 588
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "database",
+    "ms": 616
    },
    {
     "what": "offers",
     "status": 200,
     "copy": "fresh",
-    "ms": 33
+    "ms": 17
    },
    {
     "what": "catalog",
     "status": 200,
     "copy": "fresh",
-    "ms": 34
-   },
-   {
-    "what": "catalog",
-    "status": 200,
-    "copy": "fresh",
-    "ms": 34
+    "ms": 17
    },
    {
     "what": "product",
     "status": 200,
     "copy": "fresh",
-    "ms": 37
-   },
-   {
-    "what": "offers",
-    "status": 200,
-    "copy": "fresh",
-    "ms": 38
-   },
-   {
-    "what": "catalog",
-    "status": 200,
-    "copy": "fresh",
-    "ms": 33
+    "ms": 24
    },
    {
     "what": "product",
     "status": 200,
     "copy": "fresh",
-    "ms": 35
+    "ms": 16
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "database",
+    "ms": 554
    },
    {
     "what": "offers",
     "status": 200,
+    "copy": "database",
+    "ms": 558
+   },
+   {
+    "what": "catalog",
+    "status": 200,
     "copy": "fresh",
-    "ms": 35
+    "ms": 25
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 24
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "database",
+    "ms": 614
    }
   ]
  }
