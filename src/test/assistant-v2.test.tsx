@@ -84,6 +84,10 @@ describe("free local answers: published text only",()=>{
    expect(assistantAnswer("متى يوصل؟",m,[]).text).toContain(customerServiceCopy[m].delivery);
    expect(assistantAnswer("متى تتصلون لتأكيد الطلب؟",m,[]).text).toBe(assistantCopy(m).callAnswer);
    expect(assistantAnswer("ما رأيك في مباراة اليوم",m,[]).text).toBe(assistantCopy(m).dontKnow);
+   // Session 9: the product page's own question is answered with that product, loaded catalogue or not, whatever its title names.
+   const own={listing_id:"l1",slug:"charger",title:"شاحن سريع مع توصيل مغناطيسي",price_minor:"9900",currency:"SAR"} as PublicListing,ask=assistantCopy(m).productQuestion(own.title);
+   expect(assistantAnswer(ask,m,[own])).toMatchObject({text:assistantCopy(m).aboutThisProduct,products:[own],intent:"products"});
+   expect(assistantAnswer(ask,m,[]).text).toBe(assistantCopy(m).aboutThisProduct);
    expect(assistantAnswer("هل فيه توصيل مجاني؟",m,[]).text).toContain(assistantCopy(m).freeDeliveryNo);
   }
   expect(assistantAnswer("هل فيه توصيل مجاني؟","sa",[],40000).text).toBe(assistantCopy("sa").freeDeliveryYes("400 ر.س"));

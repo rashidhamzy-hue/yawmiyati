@@ -73,6 +73,10 @@ export function assistantAnswer(question:string,market:MarketCode,rows:readonly 
  const done=(intent:Intent,text:string,products:PublicListing[]=[],links:AssistantLink[]=[]):AssistantAnswer=>({intent,text,products,links});
  const help={href:path+"/info/help",label:copy.helpLink},human=humanLink(market);
  if(q.length>MAX_QUESTION)return done("other",copy.tooLong);
+ // Asked from a product page's own button: that product as a card (when the catalogue is loaded) and where its facts are,
+ // never "I do not know" (design walk, 7 Dec 2026: the question was sometimes sent before the catalogue arrived).
+ if(q.startsWith(copy.productQuestionLead)){const title=q.slice(copy.productQuestionLead.length).trim(),own=rows.find(r=>r.title.trim()===title);
+  return done("products",copy.aboutThisProduct,own?[own]:[]);}
  const intent=detectIntent(q),facts={currency:markets[market].currency,minor_digits:markets[market].minorDigits};
  if(asksAboutPayment(q)||intent==="payment")return done("payment",service.payment,[],[{href:path+"/info/shipping-returns",label:chromeCopy(market).footerShipping}]);
  if(intent==="returns")return done(intent,service.returns,[],[{href:path+"/info/shipping-returns",label:chromeCopy(market).footerShipping}]);
