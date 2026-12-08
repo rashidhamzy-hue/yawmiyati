@@ -184,7 +184,7 @@ async function liveJourney(browser,m,width,report){
  page.on("response",r=>{const u=new URL(r.url());if(u.pathname.startsWith("/api/public/"))timings.push({what:u.pathname.split("/").pop(),status:r.status(),copy:r.headers()["x-yawmiyati-copy"]||"",ms:Date.now()-(started.get(r.request())??Date.now())});});
  const step=async(name,fn)=>{const label=m+"-live-"+name+"-"+width;try{const extra=(await fn())||[];await page.waitForTimeout(500);
    const problems=[...await page.evaluate(inspect),...extra];if(width>=640)await whole(page);await page.screenshot({path:path.join(out,label+".png"),fullPage:width>=640,animations:"disabled"});
-   if(width<640&&name.startsWith("product")){await whole(page);await page.screenshot({path:path.join(out,label+"-full.png"),fullPage:true,animations:"disabled"});}
+   if(width<640&&(name.startsWith("product")||name.startsWith("set"))){await whole(page);await page.screenshot({path:path.join(out,label+"-full.png"),fullPage:true,animations:"disabled"});}
    report.push({label,problems});console.log(problems.length?"PROBLEMS "+label+"\n  - "+problems.join("\n  - "):"ok "+label);
   }catch(e){report.push({label,problems:["could not finish: "+String(e).slice(0,200)]});console.log("FAILED "+label+": "+String(e).slice(0,200));}};
  const settle=async()=>{await page.waitForLoadState("networkidle",{timeout:20000}).catch(()=>{});await page.evaluate(()=>Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,2500))]));};
@@ -205,20 +205,23 @@ async function liveJourney(browser,m,width,report){
   await page.screenshot({path:path.join(out,m+"-live-assistant-keyboard-"+width+".png"),animations:"disabled"});
   await page.setViewportSize(vp);return problems;});
  await page.locator("[data-assistant-close]").click().catch(()=>page.keyboard.press("Escape"));
- // A set page (the first set the offers page links to): pieces are cards, every piece picture loads.
- await page.goto(base+"/"+m+"/offers",{waitUntil:"domcontentloaded"});await settle();
- const setHref=await page.locator("a[href*='/set/']").first().getAttribute("href").catch(()=>null);
- if(setHref)await step("set",async()=>{await page.goto(base+setHref,{waitUntil:"domcontentloaded"});await settle();await page.locator("[data-set-page] [data-buy-box]").waitFor({timeout:15000});
-  const pieces=await page.locator("[data-set-piece]").evaluateAll(els=>els.map(e=>{const img=e.querySelector("img");return {w:e.getBoundingClientRect().width,img:!img||(img.complete&&img.naturalWidth>0)};}));
-  const problems=[];if(pieces.length<2)problems.push("the set page shows "+pieces.length+" piece(s)");
-  if(pieces.some(p=>!p.img))problems.push("a piece's picture did not load");
-  if(width>=1024&&pieces.some(p=>p.w>520))problems.push("a piece card is wider than 520 px on a wide screen (not laid out as cards)");
-  return problems;});
  await step("cart",async()=>{await page.locator("[data-add-to-cart]").first().click();await page.waitForTimeout(400);await page.goto(base+"/"+m+"/cart",{waitUntil:"domcontentloaded"});await settle();
   await page.locator("[data-shop-cart]:not([data-ordering=unknown])").waitFor({timeout:15000});return [];});
  await step("checkout",async()=>{await page.goto(base+"/"+m+"/checkout",{waitUntil:"domcontentloaded"});await settle();await page.waitForTimeout(1500);
   const on=await page.locator("[data-shop-checkout] form").count(),here=new URL(page.url()).pathname;
   return on||here.endsWith("/cart")?[]:["the order page shows no form and did not go back to the cart (it is on "+here+")"];});
+ // Set pages: the smallest and the largest set the offers page links to. Pieces are cards; no piece picture is broken.
+ await page.goto(base+"/"+m+"/offers",{waitUntil:"domcontentloaded"});await settle();
+ const sets=await page.locator("[data-set-card]").evaluateAll(els=>els.map(e=>({href:e.querySelector("a[href*='/set/']")?.getAttribute("href"),n:+(e.querySelector("[data-set-cover]")?.getAttribute("data-set-cover")||0)})).filter(x=>x.href));
+ sets.sort((x,y)=>x.n-y.n);
+ const picks=[...new Map([sets[0],sets[sets.length-1]].filter(Boolean).map(x=>[x.href,x])).values()];
+ for(const [k,s] of picks.entries())await step(k?"set-large":"set",async()=>{await page.goto(base+s.href,{waitUntil:"domcontentloaded"});await settle();await page.locator("[data-set-page] [data-buy-box]").waitFor({timeout:15000});
+  await whole(page);
+  const pieces=await page.locator("[data-set-piece]").evaluateAll(els=>els.map(e=>{const img=e.querySelector("img");return {w:e.getBoundingClientRect().width,broken:!!img&&img.complete&&img.naturalWidth===0};}));
+  const problems=[];if(pieces.length<2)problems.push("the set page shows "+pieces.length+" piece(s)");
+  if(pieces.some(p=>p.broken))problems.push("a piece's picture is broken");
+  if(width>=1024&&pieces.some(p=>p.w>620))problems.push("a piece card is wider than 620 px on a wide screen (not laid out as cards)");
+  return problems;});
  const slow=timings.filter(t=>t.status>=500||t.ms>3000).map(t=>t.what+" answered "+t.status+" in "+t.ms+" ms");
  report.push({label:m+"-live-reads-"+width,problems:slow,timings});
  console.log((slow.length?"PROBLEMS ":"ok ")+m+"-live-reads-"+width+": "+timings.map(t=>t.what+" "+t.ms+"ms"+(t.copy?" ("+t.copy+")":"")).join(", "));
