@@ -78,12 +78,18 @@ begin
  perform public.brain_set_daily_loop('sa', false);
  if (select daily_loop_enabled from public.brain_settings where store_code='sa') or (select autopilot_enabled from public.brain_settings where store_code='sa') then raise exception 'switches'; end if;
  if public.brain_daily_kick() <> 0 then raise exception 'scheduler ran without secrets'; end if;
- if not exists (select 1 from cron.job where jobname='yawmiyati-brain-daily' and schedule='20 3 * * *') then raise exception 'not scheduled'; end if;
+ if not exists (select 1 from cron.job where jobname='yawmiyati-brain-daily' and schedule='20-56/4 3 * * *') then raise exception 'not scheduled'; end if;
+ -- 8 Dec 2026: the stores take turns, one per firing, each once a day; none when all have run.
+ update public.brain_settings set daily_loop_enabled = (store_code in ('sa','eg'));
+ if public.brain_daily_next_store('2030-01-01') <> 'sa' then raise exception 'turns: sa first'; end if;
+ if public.brain_daily_next_store('2030-01-01') <> 'eg' then raise exception 'turns: eg second'; end if;
+ if public.brain_daily_next_store('2030-01-01') is not null then raise exception 'turns: a store ran twice'; end if;
+ if public.brain_daily_next_store('2030-01-02') <> 'sa' then raise exception 'turns: a new day starts again'; end if;
 
  -- 6. Privileges.
  if has_function_privilege('authenticated','public.brain_daily_save(text,date,jsonb,jsonb)','execute') or has_function_privilege('authenticated','public.brain_pause_listing(text,uuid,text,text)','execute')
     or has_function_privilege('authenticated','public.brain_daily_candidates(text,integer)','execute') or has_function_privilege('anon','public.brain_brief(text,date)','execute')
-    or has_function_privilege('authenticated','public.brain_daily_kick()','execute') or has_table_privilege('authenticated','public.brain_briefs','select') then raise exception 'privileges'; end if;
+    or has_function_privilege('authenticated','public.brain_daily_kick()','execute') or has_function_privilege('authenticated','public.brain_daily_next_store(date)','execute') or has_table_privilege('authenticated','public.brain_briefs','select') then raise exception 'privileges'; end if;
  perform set_config('request.jwt.claims',jsonb_build_object('sub',gen_random_uuid(),'role','authenticated')::text,true);
  perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
  begin perform public.brain_brief('sa'); raise exception 'a non-member read the brief'; exception when sqlstate '42501' then null; end;
