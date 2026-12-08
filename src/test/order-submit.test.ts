@@ -120,13 +120,13 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   expect(Object.fromEntries(sent.meta_data.map(m=>[m.key,m.value]))).toMatchObject({ym_free_delivery:"threshold",ym_sets:"kitchen-duo"});
   expect(splitSetPrice(1000,[{weight:1},{weight:1},{weight:1}])).toEqual([333,333,334]);
  });
- it("refuses a blacklisted phone politely and sends nothing; one undelivered order waits for a WhatsApp confirmation",async()=>{
+ it("refuses a blacklisted phone politely and sends nothing; one undelivered order goes on (no WhatsApp number yet: Taager's call confirms it)",async()=>{
   const blocked=world({undelivered:2});
   expect(await submitOrder(body(),blocked.deps)).toEqual({http:200,body:{status:"refused"}});
   expect(blocked.connector.calls).toBe(0);
   const once=world({undelivered:1});
-  expect((await submitOrder(body(),once.deps)).body).toMatchObject({status:"ok",next:"whatsapp"});
-  expect(once.connector.orders[0]!.order.status).toBe("on-hold");
+  expect((await submitOrder(body(),once.deps)).body).toMatchObject({status:"ok",next:"call"});
+  expect(once.connector.orders[0]!.order.status).toBe("processing");
  });
  it("holds a test name for the owner (sent on hold), asks to fix a phone from another country, and rejects an item that is no longer released",async()=>{
   const w=world();
