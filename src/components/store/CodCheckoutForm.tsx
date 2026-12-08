@@ -5,6 +5,7 @@ import type {MarketCode} from "@/lib/store/markets";
 import {cityLabel,dialCode,phoneExample,validateCod,type CodErrors,type CodField,type CodForm} from "@/lib/store/cod-checkout";
 import {track} from "@/lib/analytics/analytics";
 import {chromeCopy} from "@/lib/store/chrome-copy";
+import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 
 const empty:CodForm={name:"",phone:"",city:"",address:"",notes:""};
 
@@ -43,6 +44,7 @@ export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors}:
   <div className="rounded-xl border border-border bg-muted/50 px-3.5 py-3" data-delivery-country={market}>
    <p className="flex items-center justify-between gap-3 text-sm"><span className="font-extrabold">{copy.formCountry}</span><span className="inline-flex items-center gap-1.5 font-bold"><Lock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true"/>{marketExperience[market].regionName}</span></p>
    <p className="mt-1 text-xs leading-5 text-muted-foreground">{copy.formCountryFixed(marketExperience[market].regionName)} · {copy.formGiftNote}</p>
+   {customerServiceCopy[market].orderNote&&<p className="mt-1.5 text-xs font-bold leading-5 text-foreground" data-order-note="">{customerServiceCopy[market].orderNote}</p>}
   </div>
   <div><label htmlFor="cod-name" className="block text-sm font-extrabold">{copy.formName}</label>
    <input id="cod-name" className={field} name="name" autoComplete="name" value={form.name} onChange={e=>update("name",e.target.value)} onBlur={()=>blur("name")} {...described("name")}/>{err("name")}</div>

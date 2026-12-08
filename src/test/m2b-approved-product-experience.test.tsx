@@ -82,7 +82,7 @@ describe("M2B approved UI",()=>{
     const articles=container.querySelectorAll("article");
     expect(within(articles[0] as HTMLElement).getByText(sa[0].title)).toBeTruthy();
     fireEvent.change(screen.getByRole("searchbox",{name:"البحث في المنتجات"}),{target:{value:"لا يوجد"}});
-    expect(screen.getByText("لم نجد منتجات مطابقة")).toBeTruthy();
+    expect(screen.getByText("لم نجد منتجات لـ«لا يوجد»")).toBeTruthy();expect(screen.getByRole("heading",{level:1}).textContent).toBe("نتائج البحث عن «لا يوجد»");
     fireEvent.change(screen.getByRole("searchbox",{name:"البحث في المنتجات"}),{target:{value:""}});
     fireEvent.change(screen.getByRole("textbox",{name:"الأقل سعرًا"}),{target:{value:"abc"}});
     expect(screen.getByRole("alert")).toBeTruthy();

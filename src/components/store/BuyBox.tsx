@@ -10,6 +10,8 @@ import {fetchOwnerTestMode} from "@/lib/store/owner-session";
 
 /** Price per piece of a deal, rounded UP to 100 minor units (1 riyal, 0.1 rial): never a cheaper figure than the truth, never 59.66. */
 export const unitEach=(total:bigint,quantity:number)=>{const q=BigInt(Math.max(1,quantity)),each=(total+q-1n)/q;return (each+99n)/100n*100n;};
+/** The per-piece figure is exact only when the deal total splits into whole units; otherwise it says «نحو» (1,359 for two is «نحو 680»). */
+export const unitEachExact=(total:bigint,quantity:number)=>{const q=BigInt(Math.max(1,quantity));return total%q===0n&&(total/q)%100n===0n;};
 
 export type BuyTarget={listing_id:string;slug:string;title:string;image:string|null;price_minor:string};
 /**
@@ -46,7 +48,7 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1}:{market:Marke
    <legend className="mb-2 text-sm font-semibold">{copy.chooseQuantity}</legend>
    <div className="grid gap-2">{options.map(o=>{const on=o.quantity===chosen.quantity;return <label key={o.quantity} data-quantity-option={o.quantity} className={"flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2.5 transition-colors "+(on?"border-primary bg-blush ring-1 ring-primary":"border-border bg-card hover:border-primary/40")}>
      <input type="radio" name="quantity" value={o.quantity} checked={on} onChange={()=>{setQuantity(o.quantity);if(o.quantity>1)track("offer_selected",{market,slug:target.slug,quantity:o.quantity,value_minor:o.total.toString(),saving_minor:o.saving.toString()});}} className="h-4 w-4 accent-[var(--primary)]"/>
-     <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{label(o.quantity)}</span>{o.saving>0n&&<span className="block text-xs font-medium text-sale"><span className="whitespace-nowrap">{copy.save(formatPrice(o.saving,market))} ·</span> <span className="whitespace-nowrap font-normal text-muted-foreground" data-unit-each="">{copy.unitEach(formatPrice(unitEach(o.total,o.quantity),market))}</span></span>}</span>
+     <span className="min-w-0 flex-1"><span className="block text-sm font-semibold">{label(o.quantity)}</span>{o.saving>0n&&<span className="block text-xs font-medium text-sale"><span className="whitespace-nowrap">{copy.save(formatPrice(o.saving,market))} ·</span> <span className="whitespace-nowrap font-normal text-muted-foreground" data-unit-each="">{(unitEachExact(o.total,o.quantity)?copy.unitEach:copy.unitEachAbout)(formatPrice(unitEach(o.total,o.quantity),market))}</span></span>}</span>
      {o.saving>0n&&o.quantity===best.quantity&&options.length>2&&<span className="ym-chip ym-chip-gold" data-best-value="">{copy.bestValue}</span>}
      <span className="ym-price text-base">{formatPrice(o.total,market)}</span>
     </label>;})}</div>

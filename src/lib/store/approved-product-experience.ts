@@ -7,6 +7,7 @@
  */
 import { markets, type MarketCode } from "./markets";
 import { formatListingPrice, type PublicDetail, type PublicListing } from "./public-catalog";
+import { smartCatalogSearch } from "./smart-search";
 
 export type ApprovedSort = "popular" | "default" | "price_asc" | "price_desc" | "title";
 export type ApprovedFilter = {
@@ -43,10 +44,11 @@ export function filterApprovedListings(rows: readonly PublicListing[], market: M
     seen.add(row.slug);
     return row;
   });
-  const products = valid.filter(row => {
+  // A query is matched like the search box (smart-search.ts: spelling, synonyms, English words, one typo), best first.
+  const ranked = normalized ? smartCatalogSearch(query, valid, 100) : valid;
+  const products = ranked.filter(row => {
     const price = Number(row.price_minor);
-    return (!normalized || normalizeArabic(row.title).includes(normalized)) &&
-      (minPriceMinor === undefined || price >= minPriceMinor) &&
+    return (minPriceMinor === undefined || price >= minPriceMinor) &&
       (maxPriceMinor === undefined || price <= maxPriceMinor);
   });
   if (sort === "popular") products.sort((a,b) => (a.popularity_rank??Number.MAX_SAFE_INTEGER)-(b.popularity_rank??Number.MAX_SAFE_INTEGER));

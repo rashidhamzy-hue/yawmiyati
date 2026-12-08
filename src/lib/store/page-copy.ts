@@ -53,7 +53,7 @@ const shared={
  // Home page
  searchByName:"ابحثي باسم المنتج أو القسم",refreshFailed:"تعذّر تحديث المنتجات الآن. يمكنكِ تصفّح الأقسام أو المحاولة مرة أخرى.",emptyTitle:"اكتشفي أقسام يومياتي",emptyText:"لا توجد منتجات معروضة هنا الآن. اكتشفي أقسام البيت والجمال والعناية.",
  loadFailed:"تعذّر تحميل المنتجات الآن",moreChoices:"اختيارات أخرى من يومياتي",notInStoreTitle:"هذا المنتج لم يعد متاحًا",notInStoreText:"ربما نفدت كميته أو أُزيل من المتجر. تصفّحي اختيارات أخرى قد تعجبكِ.",loadMore:"عرض المزيد من المنتجات",
- noMatchTitle:"لم نجد منتجات مطابقة",startTitle:"من هنا تبدأ اختياراتكِ",tryOtherWord:"جرّبي البحث بكلمة أخرى.",browseIdea:"تصفّحي الأقسام واكتشفي الأفكار التي تعجبكِ.",beautyEyebrow:"العناية تبدأ من التفاصيل",homeEyebrow:"بيت يعكس ذوقكِ",
+ noMatchTitle:"لم نجد منتجات مطابقة",resultsFor:(q:string)=>"نتائج البحث عن «"+q+"»",noMatchFor:(q:string)=>"لم نجد منتجات لـ«"+q+"»",tryTheseSections:"جرّبي أحد الأقسام:",popularNow:"قد يعجبكِ",startTitle:"من هنا تبدأ اختياراتكِ",tryOtherWord:"جرّبي البحث بكلمة أخرى.",browseIdea:"تصفّحي الأقسام واكتشفي الأفكار التي تعجبكِ.",beautyEyebrow:"العناية تبدأ من التفاصيل",homeEyebrow:"بيت يعكس ذوقكِ",
  // Help page
  helpTitle:"كيف يمكننا مساعدتكِ؟",helpIntro:"إجابات واضحة عن الدفع والتوصيل والاسترجاع وطريقة الطلب.",helpEyebrow:"مركز مساعدة يومياتي",shippingEyebrow:"معلومات قبل الطلب",answersEyebrow:"إجابات واضحة",answersTitle:"كل ما تحتاجين إلى معرفته",
  asideTitle:"نسهّل عليكِ الاختيار",asideText:"ابدئي بتصفّح الأقسام، أو استخدمي البحث للوصول إلى المنتج الذي يناسبكِ.",assistantTitle:"مساعدة تناسب سؤالكِ",
