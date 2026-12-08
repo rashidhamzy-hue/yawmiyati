@@ -69,7 +69,7 @@ const build=(market:MarketCode)=>{
  gallery:"صور المنتج",photo:(i:number,n:number)=>"الصورة "+i+" من "+n,video:"فيديو المنتج",watchVideo:"شاهدي الفيديو",
  // Order form answers from the order-quality filter (the same rule for every customer; never names a reason or a person).
  orderNeedsConfirm:"نحتاج إلى تأكيدكِ على واتساب قبل تجهيز الطلب.",orderConfirmButton:"تأكيد الطلب على واتساب",
- orderRefused:"نعتذر، لا نستطيع استقبال طلب جديد على هذا الرقم الآن. تواصلي معنا على واتساب لنساعدكِ.",
+ orderRefused:"نعتذر، لا نستطيع استقبال طلب جديد على هذا الرقم الآن.",
  orderUnderReview:"استلمنا طلبكِ، وسنراجعه ونتواصل معكِ قريبًا.",
  // Order submission (G3): what the form says while sending, after an order is placed, and when something changed.
  orderSending:"جارٍ إرسال طلبكِ…",orderThanksTitle:"استلمنا طلبكِ",orderThanksBody:"سنتصل بكِ لتأكيد الطلب قبل الشحن، وتدفعين عند الاستلام.",orderNumberLabel:"رقم الطلب",

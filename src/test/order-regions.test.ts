@@ -34,3 +34,12 @@ describe("order regions = the supplier's provinces",()=>{
   expect(o.billing.state).toBe("بغداد");expect(o.billing.country).toBe("IR");expect(o.shipping.state).toBe("بغداد");
  });
 });
+
+import {WHATSAPP_CONFIRMATIONS,withoutWhatsApp} from "../../supabase/functions/_shared/order/submit";
+describe("no WhatsApp number yet (8 Dec 2026)",()=>{
+ it("an order that would wait for WhatsApp confirmation goes on like any other (Taager's call confirms it)",()=>{
+  expect(WHATSAPP_CONFIRMATIONS).toBe(false);
+  expect(withoutWhatsApp("confirm_whatsapp")).toBe("allow");
+  expect(withoutWhatsApp("hold")).toBe("hold");expect(withoutWhatsApp("refuse")).toBe("refuse");expect(withoutWhatsApp("allow")).toBe("allow");
+ });
+});

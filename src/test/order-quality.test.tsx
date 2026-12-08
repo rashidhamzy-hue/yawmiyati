@@ -37,7 +37,7 @@ describe("order-quality filter",()=>{
  });
  it("answers politely in the same clear Arabic in every market, never naming a reason",()=>{
   for(const m of ["sa","ae","om","eg","iq"] as const){const c=shopCopy(m);
-   expect(c.orderRefused).toMatch(/واتساب/);expect(c.orderNeedsConfirm).toMatch(/واتساب/);expect(c.privacyOrdersText.length).toBeGreaterThan(80);
+   expect(c.orderRefused).not.toMatch(/واتساب/);expect(c.orderNeedsConfirm).toMatch(/واتساب/);expect(c.privacyOrdersText.length).toBeGreaterThan(80);
    expect(c.orderRefused).not.toMatch(/قائمة|سوداء|محظور|مرتجع|رفض/);}
   expect(new Set((["sa","ae","om","eg","iq"] as const).map(m=>shopCopy(m).orderRefused)).size).toBe(1);expect(shopCopy("eg").orderRefused).not.toMatch(/دلوقتي|هسه|الحين/);
  });

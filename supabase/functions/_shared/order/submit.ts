@@ -94,6 +94,12 @@ async function sha256(s: string) {
 }
 const publicQuote = (q: Quote) => ({ subtotal_minor: q.subtotal_minor, saving_minor: q.saving_minor, delivery_minor: q.delivery_minor, total_minor: q.total_minor, free_delivery: q.free_delivery });
 
+/** No WhatsApp number yet (owner, 8 Dec 2026: "later"). Until one exists, a shopper with one undelivered order is not
+ *  asked to confirm on WhatsApp (nobody would answer): her order goes on like any other, and Taager's confirmation
+ *  call, which every order gets, is the confirmation. Set to true once WhatsApp confirmations are switched on. */
+export const WHATSAPP_CONFIRMATIONS = false;
+export const withoutWhatsApp = (action: string): string => (!WHATSAPP_CONFIRMATIONS && action === "confirm_whatsapp" ? "allow" : action);
+
 export async function submitOrder(input: unknown, d: SubmitDeps): Promise<SubmitResult> {
   if (!rec(input) || typeof input.market !== "string" || !(MARKET_CODES as readonly string[]).includes(input.market)) return out(400, { status: "invalid" });
   const market = input.market as Market, lines = parseLines(input.lines), form = rec(input.form) ? input.form : null;
@@ -145,7 +151,8 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
         p_quote: { ...publicQuote(quote), items: quote.items } });
       if (!rec(r) || typeof r.order_number !== "string" || typeof r.action !== "string") throw Error("bad_answer");
       if (r.action === "refuse") return out(200, { status: "refused", test: true });
-      const next = r.action === "allow" ? "call" : r.action === "confirm_whatsapp" ? "whatsapp" : "review";
+      const act = withoutWhatsApp(r.action as string);
+      const next = act === "allow" ? "call" : act === "confirm_whatsapp" ? "whatsapp" : "review";
       return out(200, { status: "ok", test: true, order_number: r.order_number, event_id: eventId, next, ...publicQuote(quote), slugs: quote.slugs.slice(0, 20), pieces: quote.pieces });
     } catch { return out(503, { status: "try_again", reason: "unavailable" }); }
   }
@@ -162,7 +169,7 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
     begun = r;
   } catch (e) { return String((e as Error)?.message ?? "").includes("checkout_off") ? out(403, { status: "checkout_off" }) : out(503, { status: "try_again", reason: "unavailable" }); }
 
-  const orderNumber = begun.order_number as string, action = begun.action as "allow" | "confirm_whatsapp" | "hold" | "refuse";
+  const orderNumber = begun.order_number as string, action = withoutWhatsApp(begun.action as string) as "allow" | "confirm_whatsapp" | "hold" | "refuse";
   if (action === "refuse") return out(200, { status: "refused" });
   const next = action === "allow" ? "call" : action === "confirm_whatsapp" ? "whatsapp" : "review";
   const done = { status: "ok", order_number: orderNumber, event_id: eventId, next, ...publicQuote(quote), slugs: quote.slugs.slice(0, 20), pieces: quote.pieces };
