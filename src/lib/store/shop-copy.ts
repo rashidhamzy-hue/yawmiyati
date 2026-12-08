@@ -82,7 +82,7 @@ const build=(market:MarketCode)=>{
  sectionNames:{kids:"الأم والطفل",home:"المنزل والديكور",kitchen:"المطبخ والقهوة",beauty:"الجمال والعناية",fashion:"الأزياء والإكسسوارات",wellness:"الراحة والاسترخاء",organize:"التنظيم الذكي"} as Record<string,string>,
  aboutProduct:"عن المنتج",readMore:"عرض المزيد",readLess:"عرض أقل",specs:"المواصفات",productFaq:"أسئلة شائعة",
  bundleContents:"محتويات الطقم",inThisSet:(n:number)=>counted(n,NOUNS.piece)+" في طقم واحد",
- reassureCall:"نتصل بكِ لتأكيد الطلب قبل الشحن",unitEach:(amount:string)=>amount+" للقطعة",
+ reassureCall:"نتصل بكِ لتأكيد الطلب قبل الشحن",unitEach:(amount:string)=>amount+" للقطعة",unitEachAbout:(amount:string)=>"نحو "+amount+" للقطعة",
  breadcrumbHome:"الرئيسية",productNotFoundTitle:"هذا المنتج غير متاح الآن",productNotFoundBody:"ربما نفدت كميته أو تغيّر رابطه. تصفّحي بقية المنتجات.",moreFrom:(name:string)=>"من "+name,
  };
 };

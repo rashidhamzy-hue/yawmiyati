@@ -9,18 +9,51 @@ export const SEARCH_GROUPS=[
  {slug:"wellness",title:"الراحة والاسترخاء",terms:["راحة","رفاهية","استرخاء","عطر","شمعة","wellness","relax"]},
  {slug:"organize",title:"التنظيم الذكي",terms:["تنظيم","ترتيب","تخزين","صندوق","رفوف","organize","storage","organizer"]},
 ] as const;
-// Bidirectional synonym sets so customers can search in either colloquial or standard Arabic.
+// Bidirectional synonym sets: colloquial and standard Arabic, and the English word a shopper may type ("chair" → كرسي).
+// Arabic is compared after normalizeSearch (أ/إ/آ → ا, ة → ه, ى → ي), and a title word also matches with a leading
+// «ال»/«لل»/«ل»/«ب»/«بال»/«و»/«وال» (للأطفال, بالحرارة). 8 Dec 2026: the search page answered "chair" with nothing.
 const synonymGroups=[
  ["قهوة","قهوه","دلة","دله","فنجان","coffee"],
  ["مكياج","تجميل","makeup","cosmetics"],
- ["بشرة","بشره","عناية","عنايه","كريم","سيروم","skin","skincare"],
- ["تنظيم","ترتيب","تخزين","منظم","organizer"],
- ["حقيبة","حقيبه","شنطة","شنطه","bag"],
+ ["بشرة","بشره","عناية","عنايه","سيروم","skin","skincare","serum"],
+ ["كريم","cream","lotion","لوشن"],
+ ["تنظيم","ترتيب","تخزين","منظم","organizer","organiser","storage"],
+ ["حقيبة","حقيبه","شنطة","شنطه","bag","bags","handbag"],
  ["عباية","عبايه","عباءة","عباءه","abaya"],
  ["بيت","منزل","ديكور","home","decor"],
- ["هدية","هديه","هدايا","gift"],
- ["عطر","عطور","perfume"],
+ ["هدية","هديه","هدايا","gift","gifts"],
+ ["عطر","عطور","perfume","fragrance"],
+ ["كرسي","كراسي","مقعد","chair","chairs","seat"],
+ ["شامبو","shampoo"],["بلسم","conditioner"],["زيت","oil"],
+ ["مكنسة","مكنسه","شفاط","vacuum","cleaner"],
+ ["خلاط","خلاطات","blender","mixer"],["عصارة","عصاره","juicer"],["مطحنة","مطحنه","grinder"],
+ ["محضرة","قطاعة","قطّاعة","مقطع","chopper","slicer","cutter"],
+ ["قلاية","مقلاة","مقلاه","fryer","pan"],["غلاية","غلايه","kettle"],["قدر","طنجرة","pot","cookware"],
+ ["كاميرا","camera"],["ساعة","ساعه","watch","clock"],
+ ["مساج","تدليك","مدلك","massage","massager"],
+ ["شعر","hair"],["مجفف","سشوار","dryer","hairdryer"],["مكواة","مكواه","بخار","iron","steamer"],
+ ["فرشاة","فرشاه","فرشايه","brush"],["مشط","comb"],
+ ["وسادة","وساده","مخدة","مخده","pillow","cushion"],
+ ["خزانة","خزانه","دولاب","cabinet","wardrobe","closet"],
+ ["اضاءة","اضاءه","مصباح","لمبة","ابجورة","ليد","lamp","light","lighting","led"],
+ ["دراجة","دراجه","سيكل","bike","bicycle"],["سكوتر","scooter"],
+ ["حذاء","احذية","احذيه","جزمة","shoes","shoe"],["ملابس","clothes","clothing"],
+ ["طاولة","طاوله","table","desk"],["لعبة","لعبه","العاب","toy","toys","game"],
+ ["عربة","عربه","stroller","trolley"],["سيارة","سياره","car"],
+ ["مرآة","مرايه","mirror"],["رف","رفوف","ستاند","shelf","rack","stand"],["سلة","سله","basket"],
+ ["صندوق","علبة","علب","box","container"],["زجاجة","زجاجه","قارورة","مطارة","bottle"],["كوب","اكواب","مج","cup","mug"],
+ ["مرطب","فواحة","فواحه","humidifier","diffuser"],["مروحة","مروحه","fan"],["دفاية","مدفاة","heater"],["مكيف","مبرد","cooler"],
+ ["ميزان","scale"],["منشفة","منشفه","فوطة","towel"],["بطانية","بطانيه","blanket"],["ستارة","ستاره","curtain"],["سجادة","سجاده","rug","carpet","mat"],
+ ["فستان","dress"],["اكسسوارات","اكسسوار","accessories","jewelry"],["اظافر","مناكير","nail","nails"],
+ ["تمارين","رياضة","رياضه","لياقة","fitness","exercise","sport","yoga","gym"],
+ ["سماعة","سماعه","سماعات","speaker","headphones","earphones"],["شاحن","charger"],["حامل","holder"],
+ ["شاي","tea"],["سكين","سكاكين","knife","knives"],["مضخة","مضخه","pump"],["حوض","مغسلة","sink"],["حمام","bath","bathroom"],
+ ["غسالة","غساله","washer"],["ثلاجة","ثلاجه","fridge"],["فرن","oven"],["كنبة","كنبه","صوفا","sofa","couch"],["سرير","bed"],
+ ["طفل","اطفال","رضيع","بيبي","baby","kids","child"],["مطبخ","kitchen"],["سفر","travel"],
 ] as const;
+const PREFIXES=["","ال","لل","ل","ب","بال","و","وال","ف","ك"] as const;
+/** The title word, or the title word without one leading prefix, equals `norm`. */
+const wordIs=(word:string,norm:string)=>PREFIXES.some(p=>word===p+norm);
 export function normalizeSearch(value:string){
  return value.normalize("NFKC").toLocaleLowerCase().replace(/[\u064B-\u065F\u0670\u0640]/g,"").replace(/[إأآٱ]/g,"ا").replace(/ى/g,"ي").replace(/ة/g,"ه").replace(/ؤ/g,"و").replace(/ئ/g,"ي").replace(/[^\p{L}\p{N}]+/gu," ").trim().replace(/\s+/g," ");
 }
@@ -49,7 +82,7 @@ function tokenScore(query:string,titleTokens:string[],title:string){
   else if(query.length>=4&&distance(query,word,2)<=1)best=Math.max(best,15);
  }
  const aliases=synonymGroups.find(group=>group.some(item=>normalizeSearch(item)===query))??[];
- for(const alias of aliases){const norm=normalizeSearch(alias);if(titleTokens.some(w=>w===norm||w==="ال"+norm||(norm.includes(" ")&&title.includes(norm))))best=Math.max(best,20);}
+ for(const alias of aliases){const norm=normalizeSearch(alias);if(titleTokens.some(w=>wordIs(w,norm)||(norm.includes(" ")&&title.includes(norm))))best=Math.max(best,20);}
  return best;
 }
 /** Deterministic lexical intelligence on the *approved public catalog only*.

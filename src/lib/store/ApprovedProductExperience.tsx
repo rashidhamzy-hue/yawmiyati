@@ -1,5 +1,5 @@
 import {paymentLabel} from "../../../supabase/functions/_shared/payment-policy";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { ImageOff } from "lucide-react";
 import { parseMinorUnits, type MarketCode } from "./markets";
 import { formatListingPrice, formatPrice, type PublicDetail, type PublicListing } from "./public-catalog";
@@ -7,6 +7,7 @@ import { shopCopy } from "./shop-copy";
 import { pageCopy } from "./page-copy";
 import { PRODUCT_TILE_SIZES } from "./product-media";
 import { filterApprovedListings, presentApprovedDetail, type ApprovedExtra, type ApprovedSort } from "./approved-product-experience";
+import { suggestEditorialCategories } from "./smart-search";
 
 /**
  * Reusable public-catalog presentation components.
@@ -62,8 +63,14 @@ export function ApprovedCatalogBrowser({market,products,onOpen,images={},initial
   const result=invalidRange?null:filterApprovedListings(categoryProducts,market,{query,sort,minPriceMinor,maxPriceMinor,page,pageSize:12});
   const reset=()=>{setQuery("");setSort("default");setMin("");setMax("");setCategory("all");setPage(1);};
   const hasFilters=Boolean(query||min||max||sort!=="default"||category!=="all");
+  const q=query.trim();
+  // The address carries the search (?q=), so a search can be shared and comes back with the browser's back button.
+  useEffect(()=>{try{const url=new URL(window.location.href);if((url.searchParams.get("q")??"")===q)return;if(q)url.searchParams.set("q",q);else url.searchParams.delete("q");window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);}catch{/* no history */}},[q]);
+  const suggestions=q?suggestEditorialCategories(q).map(g=>g.slug as string).filter(slug=>availableCategories.includes(slug)):[];
+  const suggestedSections=(suggestions.length?suggestions:availableCategories).slice(0,4);
+  const popular=q?[...products].sort((a,b)=>(a.popularity_rank??Number.MAX_SAFE_INTEGER)-(b.popularity_rank??Number.MAX_SAFE_INTEGER)).slice(0,4):[];
   return <section dir="rtl" aria-label={pc.browseAllLabel} className="space-y-5">
-    <div className="flex items-center justify-between gap-3"><div className="min-w-0"><h1 className="font-display text-xl font-extrabold leading-tight sm:text-2xl">{pc.allProducts}</h1></div><span className="shrink-0 rounded-full bg-primary-soft px-3 py-2 text-xs font-bold text-primary">{pc.productCount(categoryProducts.length)}</span></div>
+    <div className="flex items-center justify-between gap-3"><div className="min-w-0"><h1 className="font-display text-xl font-extrabold leading-tight sm:text-2xl">{q?pc.resultsFor(q):pc.allProducts}</h1></div><span className="shrink-0 rounded-full bg-primary-soft px-3 py-2 text-xs font-bold text-primary">{pc.productCount(q&&result?result.total:categoryProducts.length)}</span></div>
     {availableCategories.length>0&&<nav aria-label={pc.filterBySection} className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{["all",...availableCategories].map(slug=><button key={slug} type="button" aria-pressed={category===slug} onClick={()=>{setCategory(slug);setPage(1);}} className={"min-h-10 shrink-0 rounded-full border px-4 text-xs font-bold "+(category===slug?"border-primary bg-primary text-primary-foreground":"bg-card text-foreground")}>{slug==="all"?pc.allSections:categoryNames[slug]}</button>)}</nav>}
     <div className="space-y-2">
       <input type="search" aria-label={pc.searchBox} maxLength={120} value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}} placeholder={shopCopy(market).searchInSection} className="field min-h-12 w-full"/>
@@ -83,7 +90,10 @@ export function ApprovedCatalogBrowser({market,products,onOpen,images={},initial
       <h2 className="text-xs font-normal text-muted-foreground"><span role="status">{invalidRange?pc.priceRangeCheck:pc.resultCount(result!.total)}</span></h2>
     </div>
     {invalidRange?<p role="alert" className="rounded-xl border border-destructive/30 p-4 text-sm">{pc.priceRangeError}</p>:result!.total===0?
-      <div className="rounded-2xl border bg-card px-5 py-12 text-center"><PackageSearchFallback/><h2 className="mt-3 text-base font-bold">{pc.noMatchTitle}</h2><p className="mt-2 text-sm text-muted-foreground">{pc.tryOtherWord}</p><button type="button" onClick={reset} className="btn-outline mt-4 min-h-11">{pc.showAll}</button></div>:
+      <div className="rounded-2xl border bg-card px-5 py-12 text-center"><PackageSearchFallback/><h2 className="mt-3 text-base font-bold">{q?pc.noMatchFor(q):pc.noMatchTitle}</h2><p className="mt-2 text-sm text-muted-foreground">{pc.tryOtherWord}</p>
+        {q&&suggestedSections.length>0&&<div className="mt-4"><p className="text-sm font-bold">{pc.tryTheseSections}</p><div className="mt-2 flex flex-wrap justify-center gap-2">{suggestedSections.map(slug=><a key={slug} href={`/${market}/c/${slug}`} className="inline-flex min-h-10 items-center rounded-full border bg-card px-4 text-xs font-bold text-primary hover:bg-primary-soft">{categoryNames[slug]}</a>)}</div></div>}
+        <button type="button" onClick={reset} className="btn-outline mt-4 min-h-11">{pc.showAll}</button>
+        {popular.length>0&&<div className="mt-6 text-start"><p className="text-sm font-bold">{pc.popularNow}</p><ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{popular.map(row=>{const image=images[row.listing_id];return <li key={row.listing_id}><a href={`/${market}/p/${encodeURIComponent(row.slug)}`} className="block">{image?<img src={image.url} alt={image.alt||row.title} loading="lazy" decoding="async" width={180} height={180} className="aspect-square w-full rounded-xl bg-surface object-cover"/>:<span className="block aspect-square w-full rounded-xl bg-surface"/>}<span className="mt-1.5 line-clamp-2 block text-xs font-medium">{row.title}</span><span className="ym-price block text-sm">{formatPrice(row.price_minor,market)}</span></a></li>;})}</ul></div>}</div>:
       <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-8">
         {result!.products.map((row,index)=>{const image=images[row.listing_id],first=index<4;return <article key={row.listing_id} className="group min-w-0">
           <a href={`/${market}/p/${encodeURIComponent(row.slug)}`} onClick={onOpen?e=>{e.preventDefault();onOpen(row.slug);}:undefined} aria-label={pc.detailsOf(row.title)} className="block aspect-square overflow-hidden rounded-2xl bg-surface">
