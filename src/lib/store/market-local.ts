@@ -9,13 +9,13 @@ export type MarketLocal={
  /** Country, short: "السعودية". */ name:string;
  /** Currency with the article, after "بـ": "الريال السعودي". */ currencyDefinite:string;
  /** What a mobile number is called: "الجوال" (Saudi Arabia, UAE, Oman) or "الموبايل" (Egypt, Iraq). */ phone:string;
- /** The administrative area a delivery goes to: "المنطقة", "الإمارة", "المحافظة". */ region:string;
+ /** The administrative area a delivery goes to, as the supplier lists it: "المنطقة", "الإمارة", "الولاية", "المحافظة". */ region:string;
  /** Local time zone, for day names, dates and offer ends. */ timeZone:string;
 };
 export const marketLocal:Record<MarketCode,MarketLocal>={
  sa:{name:"السعودية",currencyDefinite:"الريال السعودي",phone:"الجوال",region:"المنطقة",timeZone:"Asia/Riyadh"},
  ae:{name:"الإمارات",currencyDefinite:"الدرهم الإماراتي",phone:"الجوال",region:"الإمارة",timeZone:"Asia/Dubai"},
- om:{name:"عُمان",currencyDefinite:"الريال العُماني",phone:"الجوال",region:"المحافظة",timeZone:"Asia/Muscat"},
+ om:{name:"عُمان",currencyDefinite:"الريال العُماني",phone:"الجوال",region:"الولاية",timeZone:"Asia/Muscat"},
  eg:{name:"مصر",currencyDefinite:"الجنيه المصري",phone:"الموبايل",region:"المحافظة",timeZone:"Africa/Cairo"},
  iq:{name:"العراق",currencyDefinite:"الدينار العراقي",phone:"الموبايل",region:"المحافظة",timeZone:"Asia/Baghdad"},
 };

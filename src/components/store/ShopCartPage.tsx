@@ -102,7 +102,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const total=free?priced.subtotal:fee===null?null:priced.subtotal+BigInt(fee);
  const inCartRows=priced.lines.flatMap(p=>p.row?[p.row]:[]);
  const addOns=cartAddOns(inCartRows,rows,3,fd.offered&&!fd.free?fd.left:0n);
- const regionChosen=!regions.length||regions.includes(destination);
+ const regionChosen=!regions.length||regions.some(r=>r.value===destination);
  const canSubmit=canOrder&&formValid&&!!form&&!priced.blocked&&total!==null&&regionChosen&&!sending;
  const confirmOrder=async()=>{
   if(!canSubmit||!form||total===null)return;
@@ -139,7 +139,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  // The region from a fixed list: Egypt's governorate sets the delivery fee (so the cart asks too); the supplier needs the
  // Saudi region. On the order page it sits with the address fields.
  const regionField=<label className="block text-sm font-semibold">{copy.destination}
-   <select value={destination} onChange={e=>chooseDestination(e.target.value)} className="field mt-1.5 text-base" data-order-region="" aria-invalid={form!==null&&formValid&&!regionChosen}><option value="">{copy.chooseDestination}</option>{regions.map(d=><option key={d} value={d}>{d}</option>)}</select>
+   <select value={destination} onChange={e=>chooseDestination(e.target.value)} className="field mt-1.5 text-base" data-order-region="" aria-invalid={form!==null&&formValid&&!regionChosen}><option value="">{copy.chooseDestination}</option>{regions.map(r=><option key={r.value} value={r.value}>{r.label}</option>)}</select>
   </label>;
  const summary=<div className="ym-card space-y-3 p-4 sm:p-5" data-cart-summary="">
   <FreeDeliveryBar market={market} state={fd} where="cart"/>

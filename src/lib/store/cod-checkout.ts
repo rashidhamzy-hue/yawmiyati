@@ -21,7 +21,8 @@ const mobile:Record<MarketCode,{re:RegExp;example:string}>={
  iq:{re:/^7[3-9]\d{8}$/,example:"07xxxxxxxxx"},
 };
 export const phoneExample=(m:MarketCode)=>mobile[m].example;
-export const cityLabel:Record<MarketCode,string>={sa:"المدينة",ae:"الإمارة / المدينة",om:"الولاية / المدينة",eg:"المحافظة / المدينة",iq:"المحافظة / المدينة"};
+/** The region (emirate, wilayat, governorate…) is chosen from the supplier's list above the form; this field is the town and district. */
+export const cityLabel:Record<MarketCode,string>={sa:"المدينة / الحي",ae:"المدينة / الحي",om:"المدينة / الحي",eg:"المدينة / الحي",iq:"المدينة / الحي"};
 
 const arabicDigits="٠١٢٣٤٥٦٧٨٩",persianDigits="۰۱۲۳۴۵۶۷۸۹";
 export function toLatinDigits(s:string){return s.replace(/[٠-٩۰-۹]/g,d=>String(Math.max(arabicDigits.indexOf(d),persianDigits.indexOf(d))));}

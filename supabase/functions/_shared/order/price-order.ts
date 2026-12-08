@@ -4,6 +4,7 @@
 // cheaper than their pieces, free delivery only from owner-approved rules, the market's delivery fee otherwise.
 // Pure and unit-tested; src/test/order-pricing-parity.test.ts proves it agrees with the cart for the same basket.
 import type { Market } from "../brain/markets.ts";
+import { ORDER_REGIONS, regionFor } from "./regions.ts";
 
 export const MAX_LINE_QUANTITY = 6, MAX_LINES = 12;
 export type OrderLineIn = { kind: "item"; listing_id: string; quantity: number } | { kind: "bundle"; bundle_id: string; quantity: number };
@@ -25,16 +26,12 @@ export type QuoteProblem = "empty" | "invalid_line" | "unavailable_item" | "dest
 
 /** Delivery fee the customer pays, in minor units: the amounts the cart and the service pages state. */
 export const FLAT_DELIVERY: Record<Exclude<Market, "eg">, number> = { sa: 2800, ae: 1900, om: 3000, iq: 7000000 };
-export const EGYPT_BANDS: { fee_minor: number; destinations: string[] }[] = [
-  { fee_minor: 9500, destinations: ["القاهرة", "الجيزة", "الإسكندرية"] },
-  { fee_minor: 10000, destinations: ["بورسعيد", "كفر الشيخ", "المحلة", "العاشر من رمضان", "طنطا", "بني سويف", "دمياط", "البحيرة", "الدقهلية", "الشرقية", "الغربية", "القليوبية", "الإسماعيلية", "المنوفية", "السويس"] },
-  { fee_minor: 10500, destinations: ["المنيا", "وادي النطرون", "مطروح", "الأقصر", "الساحل الشمالي", "البحر الأحمر", "سوهاج", "أسيوط", "الفيوم", "العين السخنة", "أسوان", "قنا"] },
-];
-/** Saudi regions exactly as the supplier's WooCommerce plugin lists them; the order's "state" must be one of them. */
-export const SAUDI_REGIONS: readonly string[] = ["منطقة الرياض","منطقة مكة المكرمة","المنطقة الشرقية","منطقة المدينة المنورة","منطقة القصيم","منطقة عسير","منطقة تبوك","منطقة حائل","منطقة الحدود الشمالية","منطقة جازان","منطقة نجران","منطقة الباحة","منطقة الجوف"];
-/** Markets whose order must name one of a fixed list of regions (Egypt's list is the fee bands above). */
+/** Egypt's fee per governorate and every store's region list: the supplier's own (regions.ts). */
+export const EGYPT_BANDS: { fee_minor: number; destinations: string[] }[] = [9500, 10000, 10500].map((fee_minor) => ({
+  fee_minor, destinations: ORDER_REGIONS.eg.filter((r) => r.fee_minor === fee_minor).map((r) => r.value) }));
+/** Every store's order must name one of the supplier's regions (its WooCommerce "state"); Egypt's also sets the fee. */
 export function requiredRegions(market: Market): readonly string[] | null {
-  return market === "sa" ? SAUDI_REGIONS : market === "eg" ? EGYPT_BANDS.flatMap((b) => b.destinations) : null;
+  return ORDER_REGIONS[market].map((r) => r.value);
 }
 export type ConfirmedFees = { flat_minor: number | null; zones: { places: string[]; fee_minor: number }[] } | null;
 /**
@@ -44,7 +41,8 @@ export type ConfirmedFees = { flat_minor: number | null; zones: { places: string
 export function deliveryFeeFor(market: Market, destination: string | null | undefined, confirmed: ConfirmedFees = null): number | null {
   const ours = market === "eg" ? EGYPT_BANDS.find((b) => b.destinations.includes(destination ?? ""))?.fee_minor ?? null : FLAT_DELIVERY[market];
   if (ours === null) return null;
-  const zone = confirmed?.zones.find((z) => z.places.includes(destination ?? ""))?.fee_minor;
+  const label = regionFor(market, destination)?.label;
+  const zone = confirmed?.zones.find((z) => z.places.includes(destination ?? "") || (!!label && z.places.includes(label)))?.fee_minor;
   const theirs = zone ?? (market === "eg" ? null : confirmed?.flat_minor ?? null);
   return theirs !== null && theirs !== undefined && Number.isSafeInteger(theirs) && theirs > ours ? theirs : ours;
 }
