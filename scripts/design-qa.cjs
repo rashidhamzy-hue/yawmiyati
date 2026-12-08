@@ -205,6 +205,15 @@ async function liveJourney(browser,m,width,report){
   await page.screenshot({path:path.join(out,m+"-live-assistant-keyboard-"+width+".png"),animations:"disabled"});
   await page.setViewportSize(vp);return problems;});
  await page.locator("[data-assistant-close]").click().catch(()=>page.keyboard.press("Escape"));
+ // A set page (the first set the offers page links to): pieces are cards, every piece picture loads.
+ await page.goto(base+"/"+m+"/offers",{waitUntil:"domcontentloaded"});await settle();
+ const setHref=await page.locator("a[href*='/set/']").first().getAttribute("href").catch(()=>null);
+ if(setHref)await step("set",async()=>{await page.goto(base+setHref,{waitUntil:"domcontentloaded"});await settle();await page.locator("[data-set-page] [data-buy-box]").waitFor({timeout:15000});
+  const pieces=await page.locator("[data-set-piece]").evaluateAll(els=>els.map(e=>{const img=e.querySelector("img");return {w:e.getBoundingClientRect().width,img:!img||(img.complete&&img.naturalWidth>0)};}));
+  const problems=[];if(pieces.length<2)problems.push("the set page shows "+pieces.length+" piece(s)");
+  if(pieces.some(p=>!p.img))problems.push("a piece's picture did not load");
+  if(width>=1024&&pieces.some(p=>p.w>520))problems.push("a piece card is wider than 520 px on a wide screen (not laid out as cards)");
+  return problems;});
  await step("cart",async()=>{await page.locator("[data-add-to-cart]").first().click();await page.waitForTimeout(400);await page.goto(base+"/"+m+"/cart",{waitUntil:"domcontentloaded"});await settle();
   await page.locator("[data-shop-cart]:not([data-ordering=unknown])").waitFor({timeout:15000});return [];});
  await step("checkout",async()=>{await page.goto(base+"/"+m+"/checkout",{waitUntil:"domcontentloaded"});await settle();await page.waitForTimeout(1500);
