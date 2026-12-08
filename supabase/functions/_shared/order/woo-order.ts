@@ -4,6 +4,7 @@
 import { MARKETS, type Market } from "../brain/markets.ts";
 import type { Quote } from "./price-order.ts";
 
+import { WOO_COUNTRY } from "./regions.ts";
 export type OrderCustomer = { name: string; phone: string; city: string; address: string; notes: string; destination: string | null };
 export type OrderSource = { source: string | null; medium: string | null; campaign: string | null; paid_click: string | null; first_source: string | null };
 export type ConnectorOrder = {
@@ -18,7 +19,7 @@ export type Connector = { createOrder(market: Market, orderNumber: string, order
 export const major = (minor: number, digits: number) => (minor / 10 ** digits).toFixed(digits);
 export function connectorOrder(market: Market, orderNumber: string, eventId: string, quote: Quote, c: OrderCustomer, s: OrderSource, gate: "allow" | "confirm_whatsapp" | "hold"): ConnectorOrder {
   const m = MARKETS[market], money = (v: number) => major(v, m.minorDigits);
-  const address = { first_name: c.name, last_name: "", address_1: c.address, city: c.city, state: c.destination ?? "", country: m.country, phone: "+" + c.phone };
+  const address = { first_name: c.name, last_name: "", address_1: c.address, city: c.city, state: c.destination ?? "", country: WOO_COUNTRY[market], phone: "+" + c.phone };
   const meta: [string, string | null][] = [
     ["ym_order_number", orderNumber], ["ym_phone", "+" + c.phone], ["ym_event_id", eventId], ["ym_gate", gate],
     ["ym_last_source", s.source], ["ym_last_medium", s.medium], ["ym_last_campaign", s.campaign], ["ym_paid_click", s.paid_click], ["ym_first_source", s.first_source],

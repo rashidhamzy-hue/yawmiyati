@@ -44,7 +44,7 @@ describe("store offers contract fails closed",()=>{
 describe("delivery fee shown in the cart matches the service pages",()=>{
  it("is flat outside Egypt and by destination in Egypt",()=>{
   expect(deliveryFee("sa")).toBe(2800);expect(deliveryFee("ae")).toBe(1900);expect(deliveryFee("om")).toBe(3000);expect(deliveryFee("iq")).toBe(7000000);
-  expect(deliveryFee("eg")).toBeNull();expect(deliveryFee("eg","القاهرة")).toBe(9500);expect(deliveryFee("eg","طنطا")).toBe(10000);expect(deliveryFee("eg","أسوان")).toBe(10500);
+  expect(deliveryFee("eg")).toBeNull();expect(deliveryFee("eg","القاهرة")).toBe(9500);expect(deliveryFee("eg","الغربية")).toBe(10000);expect(deliveryFee("eg","الأسكندرية")).toBe(9500);expect(deliveryFee("eg","أسوان")).toBe(10500);
   expect(deliveryFee("eg","مكان غير مدرج")).toBeNull();expect(new Set(egyptDestinations).size).toBe(egyptDestinations.length);
  });
  it("formats whole prices without an empty fraction and keeps real fractions",()=>{

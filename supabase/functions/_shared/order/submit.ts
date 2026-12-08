@@ -105,7 +105,7 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   if (!phone) { const other = otherMarketOf(String(form.phone ?? "").slice(0, 40), market); return out(422, { status: "fix_form", field: "phone", reason: other ? "wrong_country_phone" : "invalid_phone", other_market: other }); }
   if (city.length < 2) return out(422, { status: "fix_form", field: "city", reason: "required" });
   if (address.length < 8) return out(422, { status: "fix_form", field: "address", reason: "required" });
-  // The supplier's plugin needs the region from its own list (Saudi Arabia); Egypt's governorate also sets the fee.
+  // The supplier needs the region from its own list in every store (regions.ts); Egypt's governorate also sets the fee.
   const regions = requiredRegions(market);
   if (regions && !regions.includes(destination ?? "")) return out(422, { status: "fix_form", field: "destination", reason: "required" });
   if (!d.hashKey) return out(503, { status: "try_again", reason: "not_configured" });

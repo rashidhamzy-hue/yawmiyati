@@ -13,7 +13,7 @@ describe("COD checkout form",()=>{
   expect(phone.getAttribute("aria-invalid")).toBe("true");
   fireEvent.change(screen.getByLabelText("الاسم الكامل"),{target:{value:"منى أحمد"}});
   fireEvent.change(phone,{target:{value:"٠١٠ ١٢٣٤ ٥٦٧٨"}});
-  fireEvent.change(screen.getByLabelText("المحافظة / المدينة"),{target:{value:"الجيزة"}});
+  fireEvent.change(screen.getByLabelText("المدينة / الحي"),{target:{value:"الجيزة"}});
   fireEvent.change(screen.getByLabelText("العنوان بالتفصيل"),{target:{value:"الدقي، شارع التحرير، مبنى ٥"}});
   expect(onValid).toHaveBeenLastCalledWith(true);
   expect(document.querySelector("form")!.getAttribute("action")).toBeNull();
