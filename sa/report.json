@@ -112,19 +112,19 @@
   "problems": []
  },
  {
-  "label": "sa-live-set-390",
-  "problems": [
-   "a piece's picture did not load"
-  ]
- },
- {
   "label": "sa-live-cart-390",
-  "problems": [
-   "could not finish: TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-add-to-cart]').first()\n"
-  ]
+  "problems": []
  },
  {
   "label": "sa-live-checkout-390",
+  "problems": []
+ },
+ {
+  "label": "sa-live-set-390",
+  "problems": []
+ },
+ {
+  "label": "sa-live-set-large-390",
   "problems": []
  },
  {
@@ -135,85 +135,139 @@
     "what": "catalog",
     "status": 200,
     "copy": "fresh",
-    "ms": 17
+    "ms": 33
    },
    {
     "what": "catalog",
     "status": 200,
     "copy": "fresh",
-    "ms": 14
+    "ms": 28
    },
    {
     "what": "offers",
     "status": 200,
     "copy": "database",
-    "ms": 521
+    "ms": 458
    },
    {
     "what": "daily",
     "status": 200,
     "copy": "database",
-    "ms": 565
+    "ms": 469
    },
    {
     "what": "catalog",
     "status": 200,
     "copy": "fresh",
-    "ms": 15
+    "ms": 57
    },
    {
     "what": "catalog",
     "status": 200,
     "copy": "fresh",
-    "ms": 12
+    "ms": 22
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 24
    },
    {
     "what": "product",
     "status": 200,
     "copy": "fresh",
-    "ms": 15
-   },
-   {
-    "what": "offers",
-    "status": 200,
-    "copy": "fresh",
-    "ms": 15
+    "ms": 23
    },
    {
     "what": "catalog",
     "status": 200,
     "copy": "fresh",
-    "ms": 17
-   },
-   {
-    "what": "catalog",
-    "status": 200,
-    "copy": "fresh",
-    "ms": 13
+    "ms": 24
    },
    {
     "what": "offers",
     "status": 200,
     "copy": "database",
-    "ms": 221
+    "ms": 206
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 110
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "database",
+    "ms": 433
    },
    {
     "what": "catalog",
     "status": 200,
     "copy": "database",
-    "ms": 369
+    "ms": 670
    },
    {
     "what": "catalog",
     "status": 200,
     "copy": "database",
-    "ms": 200
+    "ms": 163
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 27
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "database",
+    "ms": 402
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 22
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "database",
+    "ms": 506
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "database",
+    "ms": 159
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "database",
+    "ms": 297
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "database",
+    "ms": 439
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 30
    },
    {
     "what": "offers",
     "status": 200,
     "copy": "fresh",
-    "ms": 17
+    "ms": 32
    },
    {
     "what": "catalog",
@@ -225,7 +279,19 @@
     "what": "catalog",
     "status": 200,
     "copy": "fresh",
-    "ms": 18
+    "ms": 20
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 20
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 27
    }
   ]
  },
@@ -238,19 +304,19 @@
   "problems": []
  },
  {
-  "label": "sa-live-set-1280",
-  "problems": [
-   "a piece card is wider than 520 px on a wide screen (not laid out as cards)"
-  ]
- },
- {
   "label": "sa-live-cart-1280",
-  "problems": [
-   "could not finish: TimeoutError: locator.click: Timeout 30000ms exceeded.\nCall log:\n  - waiting for locator('[data-add-to-cart]').first()\n"
-  ]
+  "problems": []
  },
  {
   "label": "sa-live-checkout-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-live-set-1280",
+  "problems": []
+ },
+ {
+  "label": "sa-live-set-large-1280",
   "problems": []
  },
  {
@@ -258,46 +324,52 @@
   "problems": [],
   "timings": [
    {
-    "what": "catalog",
-    "status": 200,
-    "copy": "fresh",
-    "ms": 41
-   },
-   {
-    "what": "catalog",
-    "status": 200,
-    "copy": "fresh",
-    "ms": 21
-   },
-   {
     "what": "offers",
     "status": 200,
-    "copy": "database",
-    "ms": 210
+    "copy": "fresh",
+    "ms": 23
    },
    {
     "what": "daily",
     "status": 200,
-    "copy": "database",
-    "ms": 232
-   },
-   {
-    "what": "catalog",
-    "status": 200,
-    "copy": "fresh",
-    "ms": 28
-   },
-   {
-    "what": "catalog",
-    "status": 200,
     "copy": "fresh",
     "ms": 25
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 31
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 26
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 29
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 24
    },
    {
     "what": "product",
     "status": 200,
     "copy": "fresh",
     "ms": 23
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 25
    },
    {
     "what": "catalog",
@@ -309,19 +381,37 @@
     "what": "catalog",
     "status": 200,
     "copy": "fresh",
-    "ms": 18
-   },
-   {
-    "what": "offers",
-    "status": 200,
-    "copy": "database",
-    "ms": 196
+    "ms": 22
    },
    {
     "what": "catalog",
     "status": 200,
     "copy": "fresh",
-    "ms": 27
+    "ms": 22
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 34
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 31
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "database",
+    "ms": 418
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 24
    },
    {
     "what": "offers",
@@ -333,7 +423,61 @@
     "what": "catalog",
     "status": 200,
     "copy": "fresh",
-    "ms": 16
+    "ms": 19
+   },
+   {
+    "what": "product",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 19
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 20
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 24
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 26
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 19
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 26
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 26
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 20
+   },
+   {
+    "what": "offers",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 31
    },
    {
     "what": "catalog",
@@ -345,13 +489,19 @@
     "what": "offers",
     "status": 200,
     "copy": "fresh",
-    "ms": 22
+    "ms": 17
    },
    {
     "what": "catalog",
     "status": 200,
     "copy": "fresh",
-    "ms": 12
+    "ms": 18
+   },
+   {
+    "what": "catalog",
+    "status": 200,
+    "copy": "fresh",
+    "ms": 16
    }
   ]
  }
