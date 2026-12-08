@@ -129,19 +129,24 @@ function SetBuy({market,set}:{market:MarketCode;set:Resolved}){
   </div>
  </div>;
 }
-/** One piece of the set: its picture, name, what it does in one line, its main points, its price and a link to its own page. */
-function SetPiece({market,part,page}:{market:MarketCode;part:{row:PublicListing;quantity:number};page:PublicProductPage|undefined}){
+/** One piece of the set: its picture, name, what it does in one line, its main points, its price and a link to its own page.
+ *  Phones: picture beside the text. From md (8 Dec 2026, owner: the desktop cards were cramped and uneven): a column card
+ *  like a product tile, the picture on top on a white band, text below, price and link on one footer line, equal heights. */
+function SetPiece({market,part,page,index}:{market:MarketCode;part:{row:PublicListing;quantity:number};page:PublicProductPage|undefined;index:number}){
  const copy=shopCopy(market),href=productHref(market,part.row.slug),line=page?(page.benefit_line||page.subtitle):"";
  const image=page?.images[0]?.id??part.row.image;
- return <li className="ym-card flex min-w-0 gap-4 p-3 sm:p-4" data-set-piece="">
-  <a href={href} className="block h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-card sm:h-32 sm:w-32" tabIndex={-1} aria-hidden="true">{image&&<img src={productMediaPath(image,360)} alt="" width={128} height={128} loading="lazy" decoding="async" className="h-full w-full object-contain"/>}</a>
-  <div className="flex min-w-0 flex-1 flex-col gap-1.5">
-   <h3 className="text-[15px] font-semibold leading-6"><a href={href} className="hover:underline">{page?.title||part.row.title}</a></h3>
-   {page?line&&<p className="text-sm leading-6 text-muted-foreground">{line}</p>:<span className="ym-skeleton h-4 w-3/4" aria-hidden="true"/>}
-   {page&&page.bullets.length>0&&<ul className="mt-1 space-y-1 text-[13px] leading-6">{page.bullets.slice(0,3).map((b,i)=><li key={i} className="flex items-start gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}</ul>}
-   <p className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-2 text-sm">
-    <span><span className="font-semibold tabular-nums">{formatPrice(part.row.price_minor,market)}</span>{part.quantity>1&&<span className="ms-1.5 font-bold tabular-nums">× {part.quantity}</span>}</span>
-    <a href={href} className="inline-flex min-h-11 items-center gap-1 font-semibold underline underline-offset-4">{copy.productDetails}<ChevronLeft className="h-4 w-4" aria-hidden="true"/></a>
+ return <li className="ym-card flex min-w-0 gap-4 p-3 sm:p-4 md:flex-col md:gap-0 md:overflow-hidden md:p-0" data-set-piece="">
+  <a href={href} className="relative block h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-card sm:h-32 sm:w-32 md:h-56 md:w-full md:rounded-none md:border-b md:border-border md:bg-photo-foreground md:p-5" tabIndex={-1} aria-hidden="true">
+   {image&&<img src={productMediaPath(image,360)} srcSet={productMediaSrcSet(image)} sizes="(min-width: 1024px) 340px, (min-width: 768px) 45vw, 128px" alt="" width={320} height={224} loading="lazy" decoding="async" className="h-full w-full object-contain"/>}
+   <span className="absolute start-3 top-3 hidden h-7 min-w-7 items-center justify-center rounded-full bg-blush px-2 text-xs font-bold tabular-nums text-primary md:inline-flex">{index+1}</span>
+  </a>
+  <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:gap-2 md:p-5">
+   <h3 className="text-[15px] font-semibold leading-6 md:line-clamp-2 md:min-h-12 md:text-base"><a href={href} className="hover:underline">{page?.title||part.row.title}</a></h3>
+   {page?line&&<p className="text-sm leading-6 text-muted-foreground md:line-clamp-2">{line}</p>:<span className="ym-skeleton h-4 w-3/4" aria-hidden="true"/>}
+   {page&&page.bullets.length>0&&<ul className="mt-1 space-y-1 text-[13px] leading-6">{page.bullets.slice(0,3).map((b,i)=><li key={i} className="flex items-start gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}</ul>}
+   <p className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-2 text-sm md:mt-auto md:border-t md:border-border md:pt-3">
+    <span><span className="ym-price font-semibold tabular-nums md:text-base">{formatPrice(part.row.price_minor,market)}</span>{part.quantity>1&&<span className="ms-1.5 font-bold tabular-nums">× {part.quantity}</span>}</span>
+    <a href={href} className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary underline underline-offset-4">{copy.productDetails}<ChevronLeft className="h-4 w-4" aria-hidden="true"/></a>
    </p>
   </div>
  </li>;
@@ -203,7 +208,7 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
      </div>
      <section aria-label={copy.setContains}>
       <h2 className="ym-h3 mb-4">{copy.setContains}</h2>
-      <ul className={"grid gap-3 "+(set.parts.length>=3?"lg:grid-cols-3":"md:grid-cols-2")}>{set.parts.map(p=><SetPiece key={p.row.listing_id} market={market} part={p} page={pages[p.row.listing_id]}/>)}</ul>
+      <ul className={"grid gap-3 md:gap-5 "+(set.parts.length>=3?"md:grid-cols-2 lg:grid-cols-3":"md:grid-cols-2")}>{set.parts.map((p,i)=><SetPiece key={p.row.listing_id} market={market} part={p} page={pages[p.row.listing_id]} index={i}/>)}</ul>
      </section>
      {faq.length>0&&<section aria-label={copy.productFaq} className="max-w-3xl">
       <h2 className="ym-h3 mb-3">{copy.productFaq}</h2>
