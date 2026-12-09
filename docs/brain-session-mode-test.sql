@@ -25,7 +25,9 @@ do $$ declare r jsonb; v uuid; refused boolean := false; begin
   assert refused, 'one open build per store';
   refused := false;
   begin perform public.brain_session_control('{"action":"start","store":"om","product_ids":[]}'); exception when invalid_parameter_value then refused := true; end;
-  assert refused, 'needs products';
+  assert refused, 'needs products or a target';
+  r := public.brain_session_control('{"action":"start","store":"om","target":120}');
+  assert (select summary->'build'->>'target' = '120' and not (summary->'build' ? 'product_ids') from public.brain_runs where id = (r->>'started')::uuid), 'rules pick';
   refused := false;
   begin perform public.brain_session_control(jsonb_build_object('action','publish','store','sa','run_id',v)); exception when invalid_parameter_value then refused := true; end;
   assert refused, 'publish only a session build of the same store';

@@ -17,7 +17,9 @@ branch `brain-session` + workflow "Brain session answers" (`scripts/session-answ
    one product per family (no colour or pack twins), lead photo shows the product itself. Best sellers first
    (Taager's own rank and featured lists). Up to 200 per build; 100 is a comfortable wave.
 2. **Start the build**: push `control/<store>-<n>-start.json` to `brain-session`:
-   `{"action":"start","store":"sa","product_ids":[...],"note":"Session wave 1"}`.
+   `{"action":"start","store":"sa","product_ids":[...],"note":"Session wave 1"}`, or
+   `{"action":"start","store":"sa","target":100}` to let the build's own ranking (Taager demand, margin room,
+   stock, the word lists) pick; off-audience picks are then refused while answering (`{"refused":"…"}`).
    The scheduler (job 3, every minute) runs ingest, audit and prefilter; the research requests then wait.
 3. **Answer the research**: read the waiting requests
    (`select batch_id, custom_id, params from brain_session_requests where answered_at is null and store_code='sa'`).

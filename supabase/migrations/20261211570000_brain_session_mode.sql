@@ -42,27 +42,29 @@ grant execute on function public.brain_session_answer(text, text, jsonb) to serv
 
 -- The session's two other moves, sent the same way as answers (files under control/ on the brain-session branch):
 --   {"action": "start", "store": "sa", "product_ids": [...], "note": "..."}  a session build of exactly those products
+--   {"action": "start", "store": "sa", "target": 100}  a session build that picks its products by the build's own rules
 --   {"action": "publish", "store": "sa", "run_id": "...", "product_ids": [...] or null}
 --     publishes the build's pages that have nothing to look at (brain_claude_publish: no checker issue, lead photo fine).
 -- A store has one open build at a time, as with the owner's "Build" button.
 create or replace function public.brain_session_control(p jsonb) returns jsonb
 language plpgsql volatile security definer set search_path = '' as $$
-declare v_store text := p->>'store'; v_ids bigint[]; v_run uuid; r jsonb;
+declare v_store text := p->>'store'; v_ids bigint[]; v_run uuid; r jsonb; v_target integer;
 begin
   if v_store is null or v_store not in ('sa', 'ae', 'om', 'eg', 'iq') then raise exception 'unknown store' using errcode = '22023'; end if;
   if jsonb_typeof(p->'product_ids') = 'array' then
     select array_agg(x::bigint) into v_ids from jsonb_array_elements_text(p->'product_ids') x where x ~ '^[0-9]{1,12}$';
   end if;
   if p->>'action' = 'start' then
-    if coalesce(cardinality(v_ids), 0) not between 1 and 200 then raise exception 'start needs 1 to 200 product_ids' using errcode = '22023'; end if;
+    v_target := coalesce(cardinality(v_ids), case when p->>'target' ~ '^[0-9]{1,3}$' then (p->>'target')::integer end, 0);
+    if v_target not between 1 and 200 then raise exception 'start needs 1 to 200 product_ids, or a target from 1 to 200' using errcode = '22023'; end if;
     if exists (select 1 from public.brain_runs where store_code = v_store and status in ('running', 'paused_budget')) then
       raise exception 'a build is already open for %', v_store using errcode = '22023';
     end if;
     insert into public.brain_runs(store_code, summary)
     values (v_store, jsonb_build_object('source', 'taager_api', 'note', left(coalesce(p->>'note', 'Session build'), 300),
-      'build', jsonb_build_object('target', cardinality(v_ids), 'session', true, 'product_ids', to_jsonb(v_ids))))
+      'build', jsonb_build_object('target', v_target, 'session', true) || case when v_ids is null then '{}'::jsonb else jsonb_build_object('product_ids', to_jsonb(v_ids)) end))
     returning id into v_run;
-    return jsonb_build_object('started', v_run, 'products', cardinality(v_ids));
+    return jsonb_build_object('started', v_run, 'target', v_target, 'chosen', v_ids is not null);
   elsif p->>'action' = 'publish' then
     v_run := (p->>'run_id')::uuid;
     if not exists (select 1 from public.brain_runs where id = v_run and store_code = v_store and (summary->'build'->>'session')::boolean) then
