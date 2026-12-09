@@ -42,6 +42,8 @@ do $$ declare v uuid := gen_random_uuid(); r jsonb; begin
   assert (r->>'price_checked')::int = 1, 'one cleared: ' || r::text;
   assert (select decision->>'needs_owner_review' = 'false' and decision ? 'reviewed_by_claude' from public.brain_product_analysis where run_id = v and product_id = 901), '901 cleared';
   assert (select decision->>'needs_owner_review' = 'true' from public.brain_product_analysis where run_id = v and product_id = 902), '902 held';
+  r := public.brain_session_control(jsonb_build_object('action','publish','store','iq','run_id',v,'product_ids',jsonb_build_array(902),'price_check',true,'price_check_pct',40));
+  assert (r->>'price_checked')::int = 1, '902 cleared at 40%: ' || r::text;
 end $$;
 -- skip_research answers only the waiting research requests of that session build
 do $$ declare v uuid := gen_random_uuid(); b text := 'session_' || gen_random_uuid()::text; r jsonb; begin
