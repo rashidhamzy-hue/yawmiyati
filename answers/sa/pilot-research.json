@@ -1,0 +1,89 @@
+[
+ {
+  "batch_id": "session_0052fb12-1ae1-4d5a-9c13-c0aeeedca8bf",
+  "custom_id": "r_11085_14950",
+  "answer": {
+   "content": [
+    {
+     "type": "web_search_tool_result",
+     "content": [
+      {
+       "type": "web_search_result",
+       "url": "https://sa.opensooq.com/ar/search/281213468",
+       "title": "مكيف صحراوي متنقل DCL سعة 20 لتر"
+      },
+      {
+       "type": "web_search_result",
+       "url": "https://sa.opensooq.com/en/search/281245822",
+       "title": "مكيف صحراوي متنقل DLC سعة 20 لتر"
+      },
+      {
+       "type": "web_search_result",
+       "url": "https://haraj.com.sa/en/11182968312/DLC_20_Liter_Desert_Cooler/",
+       "title": "DLC 20 Liter Desert Cooler"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "{\"search_terms\": [\"مكيف صحراوي DLC 20 لتر DLC-36329 سعر\"], \"listings\": [{\"retailer\": \"OpenSooq\", \"url\": \"https://sa.opensooq.com/ar/search/281213468\", \"title\": \"مكيف صحراوي متنقل DCL سعة 20 لتر بضمان عامين (تبريد بالثلج)\", \"price\": \"349.00\", \"delivery\": null, \"currency\": \"SAR\", \"includes_delivery\": null, \"match\": \"similar\", \"kind\": \"reseller\", \"page\": \"listing\", \"confidence\": 0.5, \"credible\": false, \"note\": \"Classifieds listing of a DLC 20 L cooler; model number not shown.\"}, {\"retailer\": \"OpenSooq\", \"url\": \"https://sa.opensooq.com/en/search/281245822\", \"title\": \"مكيف صحراوي متنقل DLC سعة 20 لتر بضمان عامين\", \"price\": \"345.00\", \"delivery\": null, \"currency\": \"SAR\", \"includes_delivery\": null, \"match\": \"similar\", \"kind\": \"reseller\", \"page\": \"listing\", \"confidence\": 0.5, \"credible\": false, \"note\": \"Classifieds listing, same 20 L / 80 W description; model not stated.\"}, {\"retailer\": \"Haraj\", \"url\": \"https://haraj.com.sa/en/11182968312/DLC_20_Liter_Desert_Cooler/\", \"title\": \"DLC 20 Liter Desert Cooler\", \"price\": \"285.00\", \"delivery\": null, \"currency\": \"SAR\", \"includes_delivery\": null, \"match\": \"similar\", \"kind\": \"reseller\", \"page\": \"product\", \"confidence\": 0.4, \"credible\": false, \"note\": \"Classifieds listing in Jeddah; specs 80 W, 20 L.\"}], \"facts\": [{\"kind\": \"other\", \"fact\": \"DLC 20-litre portable desert coolers sold in Saudi Arabia are rated at 80 W with three fan speeds and an ice box.\", \"url\": \"https://sa.opensooq.com/ar/search/281213468\"}], \"buyer_questions\": [\"How long does a full tank last?\", \"Does it really cool or only humidify?\", \"How big a room does it suit?\", \"Can ice be added?\", \"Is it noisy?\"], \"demand_signals\": [{\"source\": \"OpenSooq\", \"signal\": \"Several sellers list the same DLC 20 L cooler\", \"url\": \"https://sa.opensooq.com/en/search/281245822\"}], \"seasonality\": \"Peaks in the hot months (May to September).\", \"risks\": [\"Evaporative coolers work poorly in humid coastal cities.\"], \"summary\": \"Only classifieds resellers list this DLC 20 L cooler, at 285 to 349 SAR; no mainstream retailer listing was found.\"}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_0052fb12-1ae1-4d5a-9c13-c0aeeedca8bf",
+  "custom_id": "r_13003_17256",
+  "answer": {
+   "content": [
+    {
+     "type": "web_search_tool_result",
+     "content": [
+      {
+       "type": "web_search_result",
+       "url": "https://www.desertcart.com.sa/products/191846009-ypn-11-pcs-ortable-exercise-resistance-band-set-pull-rope.md",
+       "title": "YPN 11 Pcs Exercise Resistance Band Set"
+      },
+      {
+       "type": "web_search_result",
+       "url": "https://sa.tilga.com/prod/5614945/",
+       "title": "مجموعة 11 قطعة من أحزمة المقاومة من جاكوبس بارتس"
+      }
+     ]
+    },
+    {
+     "type": "text",
+     "text": "{\"search_terms\": [\"أحزمة مقاومة 11 قطعة 5 مستويات مرساة باب سعر السعودية\"], \"listings\": [{\"retailer\": \"desertcart\", \"url\": \"https://www.desertcart.com.sa/products/191846009-ypn-11-pcs-ortable-exercise-resistance-band-set-pull-rope.md\", \"title\": \"YPN 11 Pcs Exercise Resistance Band Set with Door Anchor, Ankle Straps, Carrying Bag\", \"price\": \"124.00\", \"delivery\": null, \"currency\": \"SAR\", \"includes_delivery\": null, \"match\": \"exact\", \"kind\": \"marketplace\", \"page\": \"product\", \"confidence\": 0.8, \"credible\": true, \"note\": \"Same 11-piece set: 5 stackable bands, door anchor, handles, ankle straps, bag.\"}, {\"retailer\": \"Tilga\", \"url\": \"https://sa.tilga.com/prod/5614945/\", \"title\": \"JacobsParts 11-piece resistance band set with door anchor, handles, ankle straps + 2 extra handles\", \"price\": \"65.00\", \"delivery\": null, \"currency\": \"SAR\", \"includes_delivery\": null, \"match\": \"similar\", \"kind\": \"marketplace\", \"page\": \"product\", \"confidence\": 0.6, \"credible\": true, \"note\": \"Same set plus two extra handles.\"}], \"facts\": [{\"kind\": \"in_box\", \"fact\": \"These 11-piece sets hold five stackable bands, a door anchor, two handles, two ankle straps and a carry bag.\", \"url\": \"https://www.desertcart.com.sa/products/191846009-ypn-11-pcs-ortable-exercise-resistance-band-set-pull-rope.md\"}], \"buyer_questions\": [\"Which band is the lightest?\", \"Can bands be combined for more resistance?\", \"Will the door anchor damage the door?\", \"Is it suitable for beginners?\", \"Is it latex?\"], \"demand_signals\": [], \"seasonality\": \"Steady all year; higher in January.\", \"risks\": [\"Natural rubber latex may not suit people with a latex allergy.\"], \"summary\": \"The same 11-piece set sells for 124 SAR on desertcart; a close set with extra handles is 65 SAR on Tilga.\"}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_0052fb12-1ae1-4d5a-9c13-c0aeeedca8bf",
+  "custom_id": "r_17374_21710",
+  "answer": {
+   "refused": "A Mercedes-branded ride-on replica: we cannot confirm the brand licence, and branded replicas are not sold in this store."
+  }
+ },
+ {
+  "batch_id": "session_0052fb12-1ae1-4d5a-9c13-c0aeeedca8bf",
+  "custom_id": "r_16456_20779",
+  "answer": {
+   "refused": "A Mercedes-branded ride-on replica: we cannot confirm the brand licence, and branded replicas are not sold in this store."
+  }
+ },
+ {
+  "batch_id": "session_0052fb12-1ae1-4d5a-9c13-c0aeeedca8bf",
+  "custom_id": "r_22745_27084",
+  "answer": {
+   "refused": "A desert-trip projector and power bank bundle: camping gear is off-audience for this women's store."
+  }
+ },
+ {
+  "batch_id": "session_0052fb12-1ae1-4d5a-9c13-c0aeeedca8bf",
+  "custom_id": "r_16326_20649",
+  "answer": {
+   "refused": "A supplier bundle of unrelated appliances (blender, meat grinder, air cooler): a shopper cannot tell why they come together."
+  }
+ }
+]
