@@ -43,6 +43,16 @@ do $$ declare v uuid := gen_random_uuid(); r jsonb; begin
   assert (select decision->>'needs_owner_review' = 'false' and decision ? 'reviewed_by_claude' from public.brain_product_analysis where run_id = v and product_id = 901), '901 cleared';
   assert (select decision->>'needs_owner_review' = 'true' from public.brain_product_analysis where run_id = v and product_id = 902), '902 held';
 end $$;
+-- skip_research answers only the waiting research requests of that session build
+do $$ declare v uuid := gen_random_uuid(); b text := 'session_' || gen_random_uuid()::text; r jsonb; begin
+  insert into public.brain_runs(id, store_code, stage, status, summary) values (v, 'eg', 'research', 'running', '{"build":{"target":2,"session":true}}');
+  insert into public.brain_session_requests(batch_id, run_id, store_code, custom_id, kind, params) values
+    (b, v, 'eg', 'r_1_0', 'r', '{}'), (b, v, 'eg', 'r_2_0', 'r', '{}'), (b, v, 'eg', 'c_3_0', 'c', '{}');
+  r := public.brain_session_control(jsonb_build_object('action','skip_research','store','eg','run_id',v));
+  assert (r->>'research_skipped')::int = 2, r::text;
+  assert (select answered_at is null from public.brain_session_requests where batch_id = b and custom_id = 'c_3_0'), 'pages untouched';
+  assert (select bool_and(answer->'content'->0->>'type' = 'text') from public.brain_session_requests where batch_id = b and kind = 'r'), 'answered as text';
+end $$;
 -- shoppers and members cannot read or answer
 select set_config('request.jwt.claims', '{"role":"authenticated"}', true);
 set local role authenticated;

@@ -44,7 +44,7 @@ branch `brain-session` + workflow "Brain session answers" (`scripts/session-answ
 ## Writing pages in parallel
 The owner approved parallel helpers (9 Dec). Give each helper about 8 products and `docs/handoff/SESSION-HELPER-BRIEF.md`;
 helpers write answer files and check them with `bun scripts/session-check.ts` (the build's own checker); the main session
-alone commits, pushes and dispatches. Bulk waves answer research without a search: the build prices by its no-shop rule and
+alone commits, pushes and dispatches. Bulk waves answer research without a search (`control/<store>-<n>-skip.json`: `{"action":"skip_research","store":"sa","run_id":"…"}`): the build prices by its no-shop rule and
 the publish uses `price_check`; the scheduled research checks real shop prices once the API is back.
 
 ## Rules that do not change
