@@ -567,6 +567,41 @@
             "stage"
         ]
     },
+    "brain_session_requests": {
+        "pk": [
+            "id"
+        ],
+        "columns": [
+            "id",
+            "batch_id",
+            "run_id",
+            "store_code",
+            "custom_id",
+            "kind",
+            "params",
+            "answer",
+            "answered_at",
+            "created_at"
+        ],
+        "not_null": [
+            "id",
+            "batch_id",
+            "run_id",
+            "store_code",
+            "custom_id",
+            "kind",
+            "params",
+            "created_at"
+        ],
+        "required": [
+            "batch_id",
+            "run_id",
+            "store_code",
+            "custom_id",
+            "kind",
+            "params"
+        ]
+    },
     "supplier_capability_reports": {
         "pk": [
             "run_id"
