@@ -1,0 +1,43 @@
+begin;
+do $$ declare r uuid := gen_random_uuid(); b text := 'session_' || gen_random_uuid()::text; ok boolean; refused boolean := false; begin
+  insert into public.brain_runs(id, store_code, stage, status, summary) values (r, 'sa', 'research', 'running', '{"build":{"target":1,"session":true}}');
+  insert into public.brain_session_requests(batch_id, run_id, store_code, custom_id, kind, params) values (b, r, 'sa', 'r_1_0', 'r', '{"system":"x"}');
+  -- a malformed answer is refused and writes nothing
+  begin perform public.brain_session_answer(b, 'r_1_0', '{"text":"no content"}'); exception when invalid_parameter_value then refused := true; end;
+  assert refused, 'malformed answer refused';
+  assert (select answered_at is null from public.brain_session_requests where batch_id = b), 'nothing written';
+  ok := public.brain_session_answer(b, 'r_1_0', '{"content":[{"type":"text","text":"{}"}]}');
+  assert ok, 'answered';
+  -- a second answer changes nothing
+  assert not public.brain_session_answer(b, 'r_1_0', '{"refused":"late"}'), 'answered once';
+  assert (select answer->'content'->0->>'text' = '{}' from public.brain_session_requests where batch_id = b), 'first answer kept';
+  assert not public.brain_session_answer(b, 'c_9_0', '{"refused":"x"}'), 'unknown request';
+  -- a bad batch id never enters
+  refused := false;
+  begin insert into public.brain_session_requests(batch_id, run_id, store_code, custom_id, kind, params) values ('msgbatch_1', r, 'sa', 'r_2_0', 'r', '{}'); exception when check_violation then refused := true; end;
+  assert refused, 'batch id checked';
+end $$;
+do $$ declare r jsonb; v uuid; refused boolean := false; begin
+  r := public.brain_session_control('{"action":"start","store":"ae","product_ids":[11,12],"note":"wave 1"}');
+  v := (r->>'started')::uuid;
+  assert (select summary->'build'->>'session' = 'true' and summary->>'source' = 'taager_api' and summary->'build'->>'target' = '2' and status = 'running' and stage = 'ingest' from public.brain_runs where id = v), 'session build started';
+  begin perform public.brain_session_control('{"action":"start","store":"ae","product_ids":[13]}'); exception when invalid_parameter_value then refused := true; end;
+  assert refused, 'one open build per store';
+  refused := false;
+  begin perform public.brain_session_control('{"action":"start","store":"om","product_ids":[]}'); exception when invalid_parameter_value then refused := true; end;
+  assert refused, 'needs products';
+  refused := false;
+  begin perform public.brain_session_control(jsonb_build_object('action','publish','store','sa','run_id',v)); exception when invalid_parameter_value then refused := true; end;
+  assert refused, 'publish only a session build of the same store';
+end $$;
+-- shoppers and members cannot read or answer
+select set_config('request.jwt.claims', '{"role":"authenticated"}', true);
+set local role authenticated;
+do $$ declare refused boolean := false; begin
+  begin perform 1 from public.brain_session_requests; exception when insufficient_privilege then refused := true; end;
+  assert refused, 'no read for authenticated';
+  refused := false;
+  begin perform public.brain_session_answer('session_00000000-0000-4000-8000-000000000000', 'r_1_0', '{"refused":"x"}'); exception when insufficient_privilege then refused := true; end;
+  assert refused, 'no answer for authenticated';
+end $$;
+rollback;

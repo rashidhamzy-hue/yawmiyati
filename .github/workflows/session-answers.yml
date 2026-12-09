@@ -1,0 +1,41 @@
+# Session mode: a Claude session pushes its answers (research, pages, photo checks) to the branch "brain-session";
+# this writes the files changed by the push into the database (scripts/session-answers.mjs), and the waiting build
+# carries on by itself. Uses the repository secret SUPABASE_ACCESS_TOKEN.
+name: Brain session answers
+on:
+  push:
+    branches: [brain-session]
+    paths: ["answers/**", "control/**"]
+  workflow_dispatch:
+    inputs:
+      files:
+        description: "Answer files to (re)send, space separated, relative to the brain-session branch"
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: session-answers
+  cancel-in-progress: false
+jobs:
+  write:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, path: tool }
+      - uses: actions/checkout@v4
+        with: { ref: brain-session, path: data, fetch-depth: 0 }
+      - name: Write the answers
+        working-directory: data
+        env:
+          BEFORE: ${{ github.event.before }}
+          AFTER: ${{ github.sha }}
+          FILES: ${{ inputs.files }}
+        run: |
+          if [ -n "$FILES" ]; then list="$FILES";
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then list=$(git diff --name-only --diff-filter=AM "$BEFORE" "$AFTER" -- control answers | sort);
+          else list=$(git ls-files control answers | sort); fi
+          [ -z "$list" ] && { echo "no answer files"; exit 0; }
+          node ../tool/scripts/session-answers.mjs $list

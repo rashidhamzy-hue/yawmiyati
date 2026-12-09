@@ -11,6 +11,7 @@ import { audiencePrompt, parseAudience, prefilterRank, prefilterScan, finalScore
 import { decidePrice, freeDeliveryThreshold, marketReference, type PriceDecision } from "./economics.ts";
 import { quantityOffersDual, salePlan, taagerFacts, titleOverlap, type StockPoint, type TaagerRank } from "./taager-economics.ts";
 import { orderPictures, parsePictureVerdicts, picturePrompt } from "./bundles.ts";
+import { isSessionBatch, isSessionRun, SESSION_GIVE_UP_MS, sessionBatchEnded, sessionBatchResults, sessionCreateBatch } from "./session.ts";
 import { batchId, batchResults, callClaude, createBatch, estimateMax, extractJson, getBatch, jsonAnswer, messageParams, parseBatchId, readMessage, type BatchLine, type BatchRequest, type CallResult, type Metered } from "./anthropic.ts";
 import { pageFacts, settleReview, type ReviewProblem } from "./page-review.ts";
 import { WRITER_RULES_VERSION, contentPrompt, contentSourceText, evidenceRows, mappingPrompt, parseContent, parseMapping, parseResearch, researchPrompt, type SetPiece } from "./prompts.ts";
@@ -304,6 +305,8 @@ const reservedOf = (run: Run) => Math.max(0, Number((run.summary as { reserved_m
  * budget for all five stores (brain + assistant + every running build's reservation). The monthly budget is hard.
  */
 export async function budgetRoom(d: Deps, run: Run, settings: Settings): Promise<{ room: number; limit: "day" | "month" }> {
+  // Session mode: the AI work is answered on the owner's Max plan, nothing is billed.
+  if (isSessionRun(run)) return { room: Number.MAX_SAFE_INTEGER, limit: "day" };
   const day = settings.daily_budget_microusd - (await spentToday(d.db, run.store_code)) - reservedOf(run);
   let month = Infinity;
   try {
@@ -557,6 +560,9 @@ export function waitingForBatches(run: { cursor: Record<string, unknown> }): boo
   const c = run.cursor as { rb?: BatchCursor; cb?: BatchCursor };
   return !!(c.rb?.batches.length || c.cb?.batches.length);
 }
+/** Submits a batch to the API, or to the database for a Claude session (session mode). */
+const makeBatch = (d: Deps, run: Run, requests: BatchRequest[], now: number) =>
+  isSessionRun(run) ? sessionCreateBatch(d.db, run, requests, now) : createBatch(d.anthropicKey!, requests, d.fetchImpl);
 const release = (run: Run, est: number) => { run.summary.reserved_microusd = Math.max(0, reservedOf(run) - est); };
 const patchRow = (d: Deps, run: Run, a: { product_id: number; variation_id: number }, body: Record<string, unknown>) =>
   d.db.patch("brain_product_analysis", `run_id=eq.${run.id}&product_id=eq.${a.product_id}&variation_id=eq.${a.variation_id}`, { ...body, updated_at: new Date().toISOString() });
@@ -568,10 +574,15 @@ async function rowsByKeys(d: Deps, run: Run, keys: string[]): Promise<Analysis[]
   return rows.filter((r) => want.has(key(r)));
 }
 /** Ended batches (or ones the AI never finished in 26 hours), at most two per call so one request stays light. */
-async function endedBatches(d: Deps, cur: BatchCursor, deadline: number, now: number): Promise<{ b: Pending; lines: BatchLine[] }[]> {
+async function endedBatches(d: Deps, cur: BatchCursor, deadline: number, now: number, model = ""): Promise<{ b: Pending; lines: BatchLine[] }[]> {
   const out: { b: Pending; lines: BatchLine[] }[] = [];
   for (const b of cur.batches) {
     if (out.length >= 2 || Date.now() > deadline - 20_000) break;
+    if (isSessionBatch(b.id)) {
+      if (await sessionBatchEnded(d.db, b.id)) out.push({ b, lines: await sessionBatchResults(d.db, b.id, model) });
+      else if (now - b.at > SESSION_GIVE_UP_MS) out.push({ b, lines: await sessionBatchResults(d.db, b.id, model) });
+      continue;
+    }
     const st = await getBatch(d.anthropicKey!, b.id, d.fetchImpl);
     if (st.processing_status === "ended") out.push({ b, lines: await batchResults(d.anthropicKey!, b.id, d.fetchImpl) });
     else if (now - b.at > BATCH_GIVE_UP_MS) out.push({ b, lines: [] });
@@ -582,7 +593,8 @@ async function endedBatches(d: Deps, cur: BatchCursor, deadline: number, now: nu
 /** Drops shortlisted products a woman would not buy in this store, before research is paid for. Each row is screened once. */
 async function screenAudience(d: Deps, run: Run, settings: Settings, rows: Analysis[]): Promise<Analysis[]> {
   const todo = rows.filter((a) => !(a.economics as { audience?: string } | null)?.audience);
-  if (!todo.length || !d.anthropicKey) return rows;
+  // Session mode: the session picked the products (build.product_ids) for this store's shoppers; no API call.
+  if (!todo.length || !d.anthropicKey || isSessionRun(run)) return rows;
   // Budgets stay hard: no room, no screen (the word list has already run).
   if ((await budgetRoom(d, run, settings)).room < estimateMax(settings.research_model, 4000, 1500, 0) * Math.ceil(todo.length / 100)) return rows;
   const dropped = new Set<string>(), failed: string[] = [];
@@ -627,7 +639,8 @@ async function screenPhotos(d: Deps, run: Run, settings: Settings, rows: Analysi
   const ok: Analysis[] = [], queue = [...rows];
   const each = estimateMax(settings.research_model, 3500, 700, 0);
   const seen = (run.summary.photo_screen ?? { checked: 0, no_lead_photo: 0, cost_microusd: 0 }) as { checked: number; no_lead_photo: number; cost_microusd: number };
-  let more = false, judge = !!d.anthropicKey;
+  // Session mode: the photos are judged with the page (the "x" request of the page batch), never by a direct API call.
+  let more = false, judge = !!d.anthropicKey && !isSessionRun(run);
   while (queue.length && ok.length < want) {
     const chunk = queue.splice(0, 6);
     const todo = judge ? chunk.filter((a) => !prePictures(a) && offers.get(key(a)) && pictureIds(offers.get(key(a))!).length >= 1) : [];
@@ -659,7 +672,7 @@ async function screenPhotos(d: Deps, run: Run, settings: Settings, rows: Analysi
 }
 
 async function stageResearchBatch(d: Deps, run: Run, m: MarketFacts, settings: Settings, deadline: number) {
-  if (!d.anthropicKey) throw Error("missing_anthropic_key");
+  if (!d.anthropicKey && !isSessionRun(run)) throw Error("missing_anthropic_key");
   const now = (d.now ?? Date.now)();
   const c = run.cursor as { rb?: BatchCursor };
   const search = { maxUses: settings.max_searches_per_product, country: m.country };
@@ -702,7 +715,7 @@ async function stageResearchBatch(d: Deps, run: Run, m: MarketFacts, settings: S
       const part = take.slice(i, i + RESEARCH_PER_BATCH);
       const requests: BatchRequest[] = part.map((a) => ({ custom_id: batchId("r", a.product_id, a.variation_id),
         params: messageParams({ model: settings.research_model, maxTokens: 8000, webSearch: search, cacheSystem: "1h", ...researchPrompt(offers.get(key(a))!, m) }) }));
-      const made = await createBatch(d.anthropicKey, requests, d.fetchImpl);
+      const made = await makeBatch(d, run, requests, now);
       batches.push({ id: made.id, keys: part.map(key), est: each * part.length, at: now });
       // Saved after every submission, so a request that dies here never submits (and pays for) the same products twice.
       run.summary.reserved_microusd = reservedOf(run) + each * part.length;
@@ -713,7 +726,7 @@ async function stageResearchBatch(d: Deps, run: Run, m: MarketFacts, settings: S
     run.progress.waiting = { for: "research", products: take.length, since: new Date(now).toISOString() };
     return;
   }
-  for (const { b, lines } of await endedBatches(d, c.rb, deadline, now)) {
+  for (const { b, lines } of await endedBatches(d, c.rb, deadline, now, settings.research_model)) {
     const rows = await rowsByKeys(d, run, b.keys);
     const offers = await loadOffersByKeys(d.db, run.store_code, rows, runSource(run));
     const byKey = new Map(lines.map((l) => { const id = parseBatchId(l.custom_id); return [id ? `${id.product_id}:${id.variation_id}` : "", l] as const; }));
@@ -726,7 +739,7 @@ async function stageResearchBatch(d: Deps, run: Run, m: MarketFacts, settings: S
         let res = readMessage(settings.research_model, line.result.message, { batch: true });
         await recordCost(d.db, run, "research", key(a), res.metered);
         cost = res.metered.cost_microusd;
-        if (res.stop_reason === "pause_turn") {
+        if (res.stop_reason === "pause_turn" && !isSessionRun(run)) {
           // The search turn paused before the answer: finish it with one direct call that continues from the paused turn.
           const more = await callClaude({ apiKey: d.anthropicKey!, model: settings.research_model, maxTokens: 8000, webSearch: search, fetchImpl: d.fetchImpl,
             ...researchPrompt(o, m), resume: [{ role: "assistant", content: line.result.message.content }] });
@@ -763,7 +776,7 @@ function batchErrorDetail(error: unknown): string {
 }
 
 async function stageContentBatch(d: Deps, run: Run, m: MarketFacts, settings: Settings, deadline: number) {
-  if (!d.anthropicKey) throw Error("missing_anthropic_key");
+  if (!d.anthropicKey && !isSessionRun(run)) throw Error("missing_anthropic_key");
   const now = (d.now ?? Date.now)();
   const c = run.cursor as { cb?: BatchCursor };
   const pageEach = estimateMax(settings.content_model, 4200, 2500, 0, 0, true), picEach = estimateMax(settings.research_model, 3500, 700, 0, 0, true);
@@ -809,7 +822,7 @@ async function stageContentBatch(d: Deps, run: Run, m: MarketFacts, settings: Se
     const batches: Pending[] = [];
     for (let i = 0; i < take.length; i += PAGES_PER_BATCH) {
       const part = take.slice(i, i + PAGES_PER_BATCH), est = part.reduce((s, t) => s + t.est, 0);
-      const made = await createBatch(d.anthropicKey, part.flatMap((t) => t.requests), d.fetchImpl);
+      const made = await makeBatch(d, run, part.flatMap((t) => t.requests), now);
       batches.push({ id: made.id, keys: part.map((t) => key(t.a)), est, at: now });
       run.summary.reserved_microusd = reservedOf(run) + est;
       c.cb = { batches, round }; run.cursor = c;
@@ -819,7 +832,7 @@ async function stageContentBatch(d: Deps, run: Run, m: MarketFacts, settings: Se
     return;
   }
   const round = c.cb.round ?? 1;
-  for (const { b, lines } of await endedBatches(d, c.cb, deadline, now)) {
+  for (const { b, lines } of await endedBatches(d, c.cb, deadline, now, settings.content_model)) {
     const rows = await rowsByKeys(d, run, b.keys);
     const offers = await loadOffersByKeys(d.db, run.store_code, rows, runSource(run));
     const got = new Map<string, BatchLine>();
@@ -1018,9 +1031,9 @@ export async function step(d: Deps, runId: string): Promise<Run> {
       if (run.stage === "ingest") await stageIngest(d, run, m, deadline);
       else if (run.stage === "audit") await stageAudit(d, run, m, settings);
       else if (run.stage === "prefilter") await stagePrefilter(d, run, m, settings);
-      else if (run.stage === "research") await (settings.use_batches === true ? stageResearchBatch : stageResearch)(d, run, m, settings, deadline);
+      else if (run.stage === "research") await (settings.use_batches === true || isSessionRun(run) ? stageResearchBatch : stageResearch)(d, run, m, settings, deadline);
       else if (run.stage === "decide") await stageDecide(d, run, m, settings);
-      else if (run.stage === "content") await (settings.use_batches === true ? stageContentBatch : stageContent)(d, run, m, settings, deadline);
+      else if (run.stage === "content") await (settings.use_batches === true || isSessionRun(run) ? stageContentBatch : stageContent)(d, run, m, settings, deadline);
       else if (run.stage === "merchandise") await stageMerchandise(d, run);
       else break;
       if (run.stage === before && run.status === "running") break; // stage needs another call
