@@ -36,7 +36,8 @@ branch `brain-session` + workflow "Brain session answers" (`scripts/session-answ
    answer the verdict JSON). A product that cannot be sold honestly: `{"refused":"why"}`.
 6. The checker reads each page; a page that breaks a rule comes back once as an `f_…` request with the exact
    words to fix. When the build is `awaiting_review`, **publish**: `control/<store>-<n>-publish.json`
-   `{"action":"publish","store":"sa","run_id":"...","product_ids":null}` (only pages with nothing to look at).
+   `{"action":"publish","store":"sa","run_id":"...","product_ids":[...],"price_check":true}` (only pages with nothing
+   to look at; `price_check` clears a no-shop-found price at most 15% over Taager's minimum, dearer ones stay for the owner).
 7. **After publishing**: the owner runs "Taager add all" for that store (otherwise the nightly order-site check hides
    the new products); then the every-product live QA for the store, the price audit (0 flags) and the store check.
 

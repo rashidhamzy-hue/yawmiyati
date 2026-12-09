@@ -32,6 +32,17 @@ do $$ declare r jsonb; v uuid; refused boolean := false; begin
   begin perform public.brain_session_control(jsonb_build_object('action','publish','store','sa','run_id',v)); exception when invalid_parameter_value then refused := true; end;
   assert refused, 'publish only a session build of the same store';
 end $$;
+-- price check: an unknown-positioning price at most 15% over Taager's minimum is cleared; a dearer one is not
+do $$ declare v uuid := gen_random_uuid(); r jsonb; begin
+  insert into public.brain_runs(id, store_code, stage, status, summary) values (v, 'iq', 'review', 'awaiting_review', '{"build":{"target":2,"session":true}}');
+  insert into public.brain_product_analysis(run_id, store_code, product_id, variation_id, title, offer_kind, stage, decision, content)
+  values (v, 'iq', 901, 0, 'a', 'simple', 'selected', '{"price_minor":1150,"taager_minimum_minor":1000,"positioning":"unknown","needs_owner_review":true}', '{"title":"x","issues":[]}'),
+         (v, 'iq', 902, 0, 'b', 'simple', 'selected', '{"price_minor":1160,"taager_minimum_minor":1000,"positioning":"unknown","needs_owner_review":true}', '{"title":"y","issues":[]}');
+  r := public.brain_session_control(jsonb_build_object('action','publish','store','iq','run_id',v,'product_ids',jsonb_build_array(901,902),'price_check',true));
+  assert (r->>'price_checked')::int = 1, 'one cleared: ' || r::text;
+  assert (select decision->>'needs_owner_review' = 'false' and decision ? 'reviewed_by_claude' from public.brain_product_analysis where run_id = v and product_id = 901), '901 cleared';
+  assert (select decision->>'needs_owner_review' = 'true' from public.brain_product_analysis where run_id = v and product_id = 902), '902 held';
+end $$;
 -- shoppers and members cannot read or answer
 select set_config('request.jwt.claims', '{"role":"authenticated"}', true);
 set local role authenticated;
