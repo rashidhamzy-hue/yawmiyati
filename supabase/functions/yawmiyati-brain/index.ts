@@ -1,5 +1,5 @@
 // Yawmiyati Brain — owner-only control endpoint (verify_jwt = true).
-// Actions: test_woo, test_ai, start, build_store, step, resume, cancel.
+// Actions: test_woo, pick_list, test_ai, start, build_store, step, resume, cancel.
 // A started build is advanced on the server (yawmiyati-daily "advance", called by the scheduler every minute): /admin only shows progress.
 // Secrets (Supabase Edge Function secrets, never in the browser):
 //   ANTHROPIC_API_KEY. The market's WooCommerce key comes from Vault (one-click link, yawmiyati-woo-connect).
@@ -7,6 +7,7 @@ import { vaultWoo } from "../_shared/woo-credentials.ts";
 import { createDb } from "../_shared/brain/db.ts";
 import { isMarket, MARKETS, type Market } from "../_shared/brain/markets.ts";
 import { recheckPages, step, wooGet, type WooCreds } from "../_shared/brain/runner.ts";
+import { pickListMissing, type PickRow } from "../_shared/learn/woo-site.ts";
 import { callClaude, cancelBatch } from "../_shared/brain/anthropic.ts";
 
 const ALLOWED_ORIGINS = new Set([
@@ -68,6 +69,21 @@ Deno.serve(async (req) => {
         const currency = await wooGet(woo, "settings/general/woocommerce_currency").catch(() => null);
         return json({ ok: true, products_total: products.total, currency: (currency?.body as { value?: string } | null)?.value ?? null,
           expected_currency: MARKETS[store].currency }, 200, origin);
+      }
+      case "pick_list": {
+        // "Taager add all" (9 Dec 2026): only the store's products not yet on its order site; the full list if the site cannot be read.
+        const res = await fetch(url.replace(/\/$/, "") + "/rest/v1/rpc/owner_store_taager_ids", { method: "POST",
+          headers: { apikey: anon, authorization: jwt, "content-type": "application/json" }, body: JSON.stringify({ p_store: store }), signal: AbortSignal.timeout(15000) });
+        if (!res.ok) return json({ error: "store_products_unreadable" }, 502, origin);
+        const ids = ((await res.json()) as number[] | null ?? []).filter((x) => Number.isSafeInteger(x) && x > 0);
+        const rows: PickRow[] = [];
+        for (let i = 0; i < ids.length; i += 150) {
+          const part = await db.select<{ taager_product_id: number; sku: string | null }>("brain_listings",
+            `select=taager_product_id,sku&store_code=eq.${store}&taager_product_id=in.(${ids.slice(i, i + 150).join(",")})`);
+          for (const r of part) rows.push({ id: Number(r.taager_product_id), sku: r.sku });
+        }
+        for (const id of ids) if (!rows.some((r) => r.id === id)) rows.push({ id, sku: null });
+        return json(await pickListMissing(woo, rows), 200, origin);
       }
       case "test_ai": {
         if (!anthropicKey) return json({ ok: false, error: "missing secret ANTHROPIC_API_KEY" }, 200, origin);

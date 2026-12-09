@@ -64,3 +64,29 @@ describe("order site: Taager order hook",()=>{
   expect(r.skus).toEqual(["A"]);expect(r.hooks.ok).toBe(false);expect(r.hooks.detail).toMatch(/could not be read/);
  });
 });
+
+import {missingPicks,pickListMissing} from "../../supabase/functions/_shared/learn/woo-site.ts";
+import {pickListMessage} from "@/components/owner/StoreHome";
+describe("Taager add all: only the missing products",()=>{
+ const rows=[{id:11,sku:"SA-A"},{id:12,sku:"SA-B"},{id:13,sku:"sa-c "},{id:14,sku:null},{id:15,sku:"SA-E"},{id:15,sku:"SA-E2"}];
+ it("keeps a product only when one of its SKUs is not on the site (case and spaces ignored)",()=>{
+  expect(missingPicks(rows,["SA-A","SA-C","SA-E"])).toEqual([12,14,15]);
+  expect(missingPicks(rows,["SA-A","SA-B","SA-C","SA-E","SA-E2"])).toEqual([14]);
+ });
+ it("reads the site and lists the missing ones",async()=>{
+  const {f}=fakeFetch((u)=>u.pathname==="/wp-json/wc/v3/products"?json([{id:1,sku:"SA-A",type:"simple"},{id:2,sku:"SA-B",type:"simple"},{id:3,sku:"SA-C",type:"simple"},{id:4,sku:"SA-E",type:"simple"},{id:5,sku:"SA-E2",type:"simple"}]):undefined);
+  const r=await pickListMissing(creds,rows.filter((x)=>x.id!==14),f);
+  expect(r).toEqual({ids:[],total:4,missing:0,site_read:true,site_skus:5});
+ });
+ it("falls back to the full list when the site cannot be read or is not linked",async()=>{
+  const {f}=fakeFetch(()=>new Response("down",{status:503}));
+  const r=await pickListMissing(creds,rows,f);
+  expect(r.site_read).toBe(false);expect(r.ids).toEqual([11,12,13,14,15]);expect(r.error).toMatch(/503/);
+  expect((await pickListMissing(null,rows,f)).ids).toHaveLength(5);
+ });
+ it("says how many are missing, and 0 means nothing to do",()=>{
+  expect(pickListMessage("sa",{ids:[],total:274,missing:0,site_read:true})).toMatch(/^0 missing.*Nothing to do/);
+  expect(pickListMessage("sa",{ids:[1,2],total:274,missing:2,site_read:true})).toMatch(/^2 missing \(of 274/);
+  expect(pickListMessage("sa",{ids:[1,2,3],total:3,missing:3,site_read:false})).toMatch(/could not be read.*full list: 3/);
+ });
+});

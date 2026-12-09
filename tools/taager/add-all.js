@@ -11,6 +11,7 @@ const picks=pm?new Set(pm[2].split(',').filter(Boolean)):null;
 if(pm&&pm[1]!==mk){alert('This pick list is for '+pm[1]+'. Open the Taager page for that country first.');window.__ymAdd=0;return;}
 const max=picks?picks.size:Math.max(0,parseInt(ans,10)||0);const recordOnly=!picks&&max===0;
 const found=new Set();
+const CAP=1500;let capped=false;
 const LS='ym_taager_facts_'+mk;
 let facts={};try{facts=JSON.parse(localStorage.getItem(LS)||'{}');}catch(e){facts={};}
 const saveFacts=()=>{try{localStorage.setItem(LS,JSON.stringify(facts));}catch(e){}};
@@ -30,14 +31,14 @@ let nafter=0;
 let napi=0;const wrapF=w=>{try{if(!w||w.__ymWrapped)return;w.__ymWrapped=1;const of=w.fetch;w.fetch=async function(i,o){const r=await of.apply(this,arguments);try{const m=((o&&o.method)||(i&&i.method)||'GET').toUpperCase();const u=typeof i==='string'?i:(i&&i.url)||'';if(m!=='GET'&&napi<12&&/taager/i.test(u)&&!/auth|login|token|wallet|payout|payment/i.test(u)){napi++;let b=o&&typeof o.body==='string'?o.body:'';b=b.replace(/"(phone|email|token|password)"\s*:\s*"[^"]*"/gi,'"$1":"[x]"').slice(0,600);facts['api:'+napi]={api:m+' '+u,status:r.status,body:b,at:new Date().toISOString()};}}catch(e){}return r;};const X=w.XMLHttpRequest&&w.XMLHttpRequest.prototype;if(X&&!X.__ymW){X.__ymW=1;const oo=X.open,os=X.send;X.open=function(m,u){this.__ym=[String(m).toUpperCase(),String(u)];return oo.apply(this,arguments);};X.send=function(body){const me=this;try{me.addEventListener('loadend',()=>{try{const[m,u]=me.__ym||[];if(m&&m!=='GET'&&napi<12&&/taager/i.test(u)&&!/auth|login|token|wallet|payout|payment/i.test(u)){napi++;facts['api:'+napi]={api:m+' '+u,status:me.status,body:typeof body==='string'?body.replace(/"(phone|email|token|password)"\s*:\s*"[^"]*"/gi,'"$1":"[x]"').slice(0,600):'',reply:String(me.responseText||'').slice(0,400),at:new Date().toISOString()};}}catch(e){}});}catch(e){}return os.apply(this,arguments);};}}catch(e){}};wrapF(window);
 let ndiag=0;const diag=(pid,stage,doc,pop,b)=>{if(ndiag>=6)return;ndiag++;const h=x=>x?x.outerHTML.replace(/radix-[^"]+/g,'R').replace(/ d="([^"]{0,30})[^"]*"/g,' d="$1~"').slice(0,4000):'';facts['diag:'+pid]={diag:stage,product_id:pid,frame_url:doc&&doc.location?doc.location.href:'',store_buttons:doc?doc.querySelectorAll('button#store-actions-button').length:-1,add_ids:doc?[...doc.querySelectorAll('[id^="add-to-store"]')].map(x=>x.id+(x.disabled?'(disabled)':'')).slice(0,10):[],popover:h(pop),button:h(b),open_dialogs:doc?[...doc.querySelectorAll('[role=dialog][data-state=open],[data-radix-popper-content-wrapper]')].map(x=>h(x).slice(0,1500)).slice(0,2):[],at:new Date().toISOString()};};
 let added=0,already=0,skipped=0,failed=0,seen=0;const done=new Set();
-const show=s=>{dl.textContent='Download facts ('+Object.keys(facts).length+')';txt.innerHTML='<b>Yawmiyati add-all v6</b>'+(recordOnly?' (record only)':picks?' (pick list: '+found.size+' of '+picks.size+' found)':'')+'<br>Cards read: '+seen+'<br>Added: '+added+(recordOnly?'':' / '+max)+'<br>Already in store: '+already+'<br>Skipped (risky title): '+skipped+'<br>Not confirmed: '+failed+(s?'<br><i>'+s+'</i>':'');};
+const show=s=>{dl.textContent='Download facts ('+Object.keys(facts).length+')';txt.innerHTML='<b>Yawmiyati add-all v7</b>'+(recordOnly?' (record only)':picks?' (pick list: '+found.size+' of '+picks.size+' found)':'')+'<br>Cards read: '+seen+'<br>Added: '+added+(recordOnly?'':' / '+max)+'<br>Already in store: '+already+'<br>Skipped (risky title): '+skipped+'<br>Not confirmed: '+failed+(s?'<br><i>'+s+'</i>':'');};
 const closeP=async b=>{document.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));await S(250);if(b.getAttribute('data-state')==='open'){b.click();await S(250);}};
 const keyOf=b=>{const c=b.closest('div.flex.size-full')||b.parentElement;const a=c&&c.querySelector('a[id^="product-"]');return [a?a.id.replace(/-(image|title)-link$/,'').replace(/^product-/,''):null,c];};
 const record=(k,c,state)=>{const tl=c.querySelector('a[id$="-title-link"]');const im=c.querySelector('img');const href=tl?tl.href:'';const m=href.match(/\/products\/(\d+)/);const prev=facts[k]||{};facts[k]={taager_key:k,product_id:m?m[1]:null,url:href,title:(c.querySelector('a[id$="-title-link"] p')||{}).textContent||'',image:im?im.src:'',card_text:(c.innerText||'').replace(/\s+\n/g,'\n').slice(0,1500),page:location.pathname,seen_at:new Date().toISOString(),store_state:state||prev.store_state||null};};
 let idle=0;show('working...');
-while(!stopped&&(recordOnly||(picks?found.size<picks.size:added<max))&&idle<(picks?8:3)){
+while(!stopped&&!capped&&(recordOnly||(picks?found.size<picks.size:added<max))&&idle<(picks?8:3)){
 const btns=[...document.querySelectorAll('button#store-actions-button')].filter(b=>{const k=keyOf(b)[0];return k&&!done.has(k);});
-if(!btns.length){idle++;const all=document.querySelectorAll('button#store-actions-button');if(all.length)all[all.length-1].scrollIntoView({block:'end'});window.scrollBy(0,2000);show('loading more products...');await S(2500);continue;}
+if(!btns.length){const all=document.querySelectorAll('button#store-actions-button');if(all.length>=CAP){capped=true;show('stopped scrolling at '+all.length+' cards so this tab does not run out of memory');break;}idle++;if(all.length)all[all.length-1].scrollIntoView({block:'end'});window.scrollBy(0,2000);show('loading more products...');await S(2500);continue;}
 idle=0;
 for(const b of btns){
 if(stopped||(!recordOnly&&!picks&&added>=max)||(picks&&found.size>=picks.size))break;
@@ -83,8 +84,8 @@ facts['id:'+pid]={product_id:pid,url:location.origin+'/'+mk+'/products/'+pid,sto
 show();await S(rnd(1200,2400));}
 if(fr)fr.remove();saveFacts();
 if(miss.length){try{await navigator.clipboard.writeText('ym:'+mk+':'+miss.join(','));}catch(e){}}
-show(stopped?'Stopped.':'Finished the pick list. '+(miss.length?miss.length+' could not be confirmed; their list is copied: run again and paste it.':'Every pick is in your store.'));
-}else show(stopped?'Stopped.':picks&&found.size<picks.size?'Finished this page. '+(picks.size-found.size)+' picks were not on it: open the all-products page or their category and run again.':'Finished. Click Download facts, then attach the file in Claude.');
+show(stopped?'Stopped.':(capped?'Stopped scrolling at 1,500 cards (memory); opened the rest one by one. ':'')+'Finished the pick list. '+(miss.length?miss.length+' could not be confirmed; their list is copied: run again and paste it.':'Every pick is in your store.'));
+}else show(stopped?'Stopped.':capped?'Stopped at 1,500 cards so this tab does not run out of memory. Reload the page and run again for more.':picks&&found.size<picks.size?'Finished this page. '+(picks.size-found.size)+' picks were not on it: open the all-products page or their category and run again.':'Finished. Click Download facts, then attach the file in Claude.');
 stop.textContent='Close';stop.style.background='#1f6f63';stop.onclick=()=>box.remove();
 window.__ymAdd=0;
 })();

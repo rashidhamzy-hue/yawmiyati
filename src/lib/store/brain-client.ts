@@ -117,6 +117,7 @@ export const STORE_CHECK_RULES: Record<string, string> = {
 export const STORE_CHECK_SELF_HEALING: ReadonlySet<string> = new Set(["hidden_out_of_stock"]);
 export const SECTION_NAMES: Record<string, string> = { kids: "Mother & kids", home: "Home", kitchen: "Kitchen & coffee", beauty: "Beauty", fashion: "Fashion & accessories", wellness: "Comfort & relaxation", organize: "Smart organising" };
 
+export type TaagerPickList = { ids: number[]; total: number; missing: number; site_read: boolean; site_skus?: number; error?: string };
 export type WooStatus = { connected: boolean; site_url: string; connected_at?: string; permissions?: string };
 /** WooCommerce's standard app-authorisation address (the same screen Taager uses). */
 export function wooAuthorizeUrl(site: string, token: string, returnUrl: string, callbackUrl: string) {
@@ -170,6 +171,8 @@ export function brainClient(origin: string, publicKey: string, token: string, re
     repriceList: (m: MarketCode) => { assertMarket(m); return rpc<RepriceProposal[] | null>("brain_reprice_list", { p_store: m }); },
     repriceDecide: (m: MarketCode, ids: string[] | null, decision: "approved" | "rejected") => { assertMarket(m); return rpc<{ decided: number; skipped_unsafe: number }>("brain_reprice_decide", { p_store: m, p_ids: ids, p_decision: decision }); },
     setRelease: (m: MarketCode, enabled: boolean) => { assertMarket(m); return rpc<boolean>("brain_set_release", { p_store: m, p_enabled: enabled }); },
+    /** "Taager add all" pick list: only the products not yet on the order site (the full list when the site cannot be read). */
+    pickList: (m: MarketCode) => action<TaagerPickList>(m, "pick_list"),
     testWoo: (m: MarketCode) => action<{ ok: boolean; error?: string; products_total?: number | null; currency?: string | null; expected_currency?: string }>(m, "test_woo"),
     testAi: (m: MarketCode) => action<{ ok: boolean; error?: string; cost_microusd?: number }>(m, "test_ai"),
     start: (m: MarketCode) => action<{ run: BrainRun; note?: string }>(m, "start"),

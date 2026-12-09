@@ -5,7 +5,7 @@
 // Builds run on the server: this page only shows their progress, so it can be closed at any time.
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock3, Eye, EyeOff, Loader2, RefreshCw } from "lucide-react";
-import { brainClient, PUBLISH_REASONS, usd, type BrainItem, type DailyBrief, type OwnerBuild, type OwnerHome, type RepriceProposal, type StoreSpeed, type TestOrder, type WooStatus } from "@/lib/store/brain-client";
+import { brainClient, PUBLISH_REASONS, usd, type BrainItem, type DailyBrief, type OwnerBuild, type OwnerHome, type RepriceProposal, type StoreSpeed, type TaagerPickList, type TestOrder, type WooStatus } from "@/lib/store/brain-client";
 import { offersClient, type OwnerDailyOffers, type OwnerOffer } from "@/lib/store/offers-client";
 import { taagerPagesClient, type StoredRule } from "@/lib/store/taager-pages";
 import { approvableInBulk, buildQueue, decideCards, dollars, type QueueCard, type QueueClients } from "@/lib/store/owner-queue";
@@ -303,21 +303,32 @@ function OrderSystem({ market, brain }: { market: MarketCode; brain: ReturnType<
     {err && <p className="mt-2 text-sm text-red-700">{err}</p>}
   </div>;
 }
-/** Copies "ym:<market>:<ids>" for the Taager add bookmarklet: every product on the store must also be in the connector site. */
+/** Copies "ym:<market>:<ids>" for the Taager add bookmarklet: only the store's products not yet on its order site
+ *  (9 Dec 2026: the full list of 274 crashed Chrome on Taager's 4,000-card page). The full list if the site cannot be read. */
+export function pickListMessage(market: MarketCode, p: TaagerPickList): string {
+  const where = `On taager.com (${market.toUpperCase()}), open all products, press the "Taager add all" bookmark and paste.`;
+  if (!p.total) return "No product is on the store yet.";
+  if (p.site_read && p.missing === 0) return `0 missing: all ${p.total} products are already on the order site. Nothing to do.`;
+  if (p.site_read) return `${p.missing} missing (of ${p.total} on the store). Copied their list. ${where}`;
+  return `The order site could not be read, so this is the full list: ${p.total} products. Copied. ${where}`;
+}
 function PickList({ market, brain }: { market: MarketCode; brain: ReturnType<typeof brainClient> }) {
-  const [msg, setMsg] = useState("");
+  const [msg, setMsg] = useState(""), [busy, setBusy] = useState(false);
   const copy = async () => {
+    setBusy(true); setMsg("Checking which products the order site is missing…");
     try {
-      const ids = await brain.storeTaagerIds(market);
-      if (!ids.length) { setMsg("No product is on the store yet."); return; }
-      const text = `ym:${market}:${ids.join(",")}`;
-      try { await navigator.clipboard.writeText(text); setMsg(`Copied: ${ids.length} products. On taager.com (${market.toUpperCase()}), open all products, press the "Taager add all" bookmark and paste.`); }
-      catch { window.prompt("Copy this list, then paste it into the Taager add bookmark:", text); }
+      const p = await brain.pickList(market);
+      const message = pickListMessage(market, p);
+      if (!p.ids.length || (p.site_read && p.missing === 0)) { setMsg(message); return; }
+      const text = `ym:${market}:${p.ids.join(",")}`;
+      try { await navigator.clipboard.writeText(text); setMsg(message); }
+      catch { setMsg(message.replace(" Copied their list.", "").replace(" Copied.", "")); window.prompt("Copy this list, then paste it into the Taager add bookmark:", text); }
     } catch { setMsg("Could not read the store's products. Try again."); }
+    finally { setBusy(false); }
   };
   return <div className="mt-3">
-    <button type="button" onClick={() => void copy()} className="inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold" data-copy-picks="">Copy the store's products for Taager</button>
-    {msg && <p className="mt-2 text-sm text-muted-foreground">{msg}</p>}
+    <button type="button" disabled={busy} onClick={() => void copy()} className="inline-flex min-h-11 items-center rounded-full border px-5 text-sm font-bold disabled:opacity-50" data-copy-picks="">{busy ? "Checking…" : "Copy the store's products for Taager"}</button>
+    {msg && <p className="mt-2 text-sm text-muted-foreground" data-pick-message="">{msg}</p>}
   </div>;
 }
 const WOULD: Record<TestOrder["would_do"], string> = {

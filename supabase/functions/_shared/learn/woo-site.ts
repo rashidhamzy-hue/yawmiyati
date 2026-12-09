@@ -79,3 +79,27 @@ export async function readOrderSite(creds: WooOrderCreds, f: typeof fetch = fetc
   const hooks = await checkTaagerHooks(creds, f).catch((e): TaagerHooks => ({ ok: false, active: 0, inactive: 0, paused_now: [], detail: "webhooks could not be read: " + String(e).slice(0, 120) }));
   return { skus, hooks };
 }
+
+/** The "Taager add all" pick list (9 Dec 2026): only the store's products that are NOT yet on its order site. A list of
+ *  274 made the bookmarklet scroll Taager's 4,000-card Saudi page until Chrome ran out of memory. When the site cannot be
+ *  read, the full list comes back (`site_read=false`) so the owner can still add everything. */
+export type PickRow = { id: number; sku: string | null };
+export type PickList = { ids: number[]; total: number; missing: number; site_read: boolean; site_skus?: number; error?: string };
+export function missingPicks(rows: PickRow[], siteSkus: Iterable<string>): number[] {
+  const site = new Set([...siteSkus].map((s) => s.trim().toLowerCase()));
+  const byId = new Map<number, (string | null)[]>();
+  for (const r of rows) if (Number.isSafeInteger(r.id) && r.id > 0) byId.set(r.id, [...(byId.get(r.id) ?? []), r.sku]);
+  // A product counts as on the site only when every SKU it is sold under is there (a product with no SKU cannot be checked).
+  return [...byId].filter(([, skus]) => skus.some((s) => !s || !site.has(s.trim().toLowerCase()))).map(([id]) => id).sort((a, b) => a - b);
+}
+export async function pickListMissing(creds: WooOrderCreds | null, rows: PickRow[], f: typeof fetch = fetch): Promise<PickList> {
+  const all = [...new Set(rows.map((r) => r.id).filter((id) => Number.isSafeInteger(id) && id > 0))].sort((a, b) => a - b);
+  if (!creds) return { ids: all, total: all.length, missing: all.length, site_read: false, error: "order_site_not_linked" };
+  try {
+    const skus = await fetchSiteSkus(creds, f);
+    const ids = missingPicks(rows, skus);
+    return { ids, total: all.length, missing: ids.length, site_read: true, site_skus: skus.length };
+  } catch (e) {
+    return { ids: all, total: all.length, missing: all.length, site_read: false, error: String(e).slice(0, 120) };
+  }
+}
