@@ -41,6 +41,12 @@ branch `brain-session` + workflow "Brain session answers" (`scripts/session-answ
 7. **After publishing**: the owner runs "Taager add all" for that store (otherwise the nightly order-site check hides
    the new products); then the every-product live QA for the store, the price audit (0 flags) and the store check.
 
+## Writing pages in parallel
+The owner approved parallel helpers (9 Dec). Give each helper about 8 products and `docs/handoff/SESSION-HELPER-BRIEF.md`;
+helpers write answer files and check them with `bun scripts/session-check.ts` (the build's own checker); the main session
+alone commits, pushes and dispatches. Bulk waves answer research without a search: the build prices by its no-shop rule and
+the publish uses `price_check`; the scheduled research checks real shop prices once the API is back.
+
 ## Rules that do not change
 - One open build per store. Bulk work one store at a time.
 - Customer Arabic is the standard Arabic of `docs/ARABIC-STYLE.md` (the checker enforces it).
