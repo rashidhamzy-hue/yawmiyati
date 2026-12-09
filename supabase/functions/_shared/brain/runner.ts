@@ -1007,7 +1007,8 @@ export function buildTarget(summary: Record<string, unknown>): number | null {
 export function buildProducts(summary: Record<string, unknown>): Set<number> | null {
   const ids = (summary.build as { product_ids?: unknown } | undefined)?.product_ids;
   if (!Array.isArray(ids)) return null;
-  const clean = ids.filter((x): x is number => typeof x === "number" && Number.isSafeInteger(x) && x > 0).slice(0, 50);
+  // Up to 200: the owner's "Build" button sends at most 50; a session build (session mode) may choose up to 200.
+  const clean = ids.filter((x): x is number => typeof x === "number" && Number.isSafeInteger(x) && x > 0).slice(0, 200);
   return clean.length ? new Set(clean) : null;
 }
 /** Research half as many again as the target (blocked prices, weak research and near-duplicates fall out), at most 400. */
