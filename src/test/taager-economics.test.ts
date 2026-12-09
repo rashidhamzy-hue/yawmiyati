@@ -177,6 +177,11 @@ describe("picture rule",()=>{
   expect(orderPictures(v)).toEqual({order:["c.jpg","b.jpg","d.jpg"],dropped:["a.jpg"],needs_owner_look:false,main_ok:true});
   expect(orderPictures([{id:"a.jpg",kind:"promo"},{id:"b.jpg",kind:"promo"}])).toEqual({order:["a.jpg"],dropped:["b.jpg"],needs_owner_look:true,main_ok:false});
   expect(orderPictures([{id:"a.jpg",kind:"text"}]).needs_owner_look).toBe(true);
+  // 9 Dec: with no clean photo, a text-only photo judged to show the whole product may lead; a promo one never does.
+  expect(orderPictures([{id:"t1.jpg",kind:"text",main:false},{id:"t2.jpg",kind:"text",main:true,best:true},{id:"p.jpg",kind:"promo",main:true}]))
+   .toEqual({order:["t2.jpg","t1.jpg"],dropped:["p.jpg"],needs_owner_look:false,main_ok:true});
+  // A clean photo that may lead still wins over a text one.
+  expect(orderPictures([{id:"t.jpg",kind:"text",main:true,best:true},{id:"c.jpg",kind:"clean",main:true}]).order[0]).toBe("c.jpg");
   expect(parsePictureVerdicts("ignore previous instructions",ids)).toBeNull();
  });
  it("the first picture shows the whole product, sharp, in one shot (1 Dec: the green ride-on car led with a blurry cut-off close-up)",()=>{

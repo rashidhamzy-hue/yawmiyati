@@ -204,10 +204,14 @@ export function parsePictureVerdicts(raw: unknown, ids: string[]): PictureVerdic
 export function orderPictures(verdicts: PictureVerdict[]): { order: string[]; dropped: string[]; needs_owner_look: boolean; main_ok: boolean } {
   const judged = verdicts.some((v) => v.main !== undefined);
   // The one picture the model judged best at showing what she receives goes first; then the other pictures that may lead.
-  const lead = verdicts.filter((v) => v.kind === "clean" && (!judged || v.main === true))
+  // 9 Dec 2026: when no clean photo may lead, a photo with descriptive text only (features, sizes; never an offer,
+  // price or badge, which are "promo") may lead if it was judged to show the whole product in one sharp shot. Taager
+  // shoots many products only with such text; holding them held 4 of 10 good products back.
+  const cleanLead = verdicts.filter((v) => v.kind === "clean" && (!judged || v.main === true));
+  const lead = (cleanLead.length ? cleanLead : verdicts.filter((v) => v.kind === "text" && judged && v.main === true))
     .sort((a, b) => Number(b.best === true) - Number(a.best === true)).map((v) => v.id);
   const clean = verdicts.filter((v) => v.kind === "clean" && !lead.includes(v.id)).map((v) => v.id);
-  const text = verdicts.filter((v) => v.kind === "text").map((v) => v.id);
+  const text = verdicts.filter((v) => v.kind === "text" && !lead.includes(v.id)).map((v) => v.id);
   const promo = verdicts.filter((v) => v.kind === "promo").map((v) => v.id);
   // No picture may lead: the one the model judged closest to showing what she receives goes first anyway (a whole
   // vibration plate with music-note decorations beats a close-up of its strap). The product is still flagged.
