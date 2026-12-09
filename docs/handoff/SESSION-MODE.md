@@ -29,7 +29,7 @@ branch `brain-session` + workflow "Brain session answers" (`scripts/session-answ
    **Only URLs the session really saw in its search results go in the result block**: they are what makes a shop
    price "cited"; an uncited price cannot set our price. No shop found is a valid answer (empty listings).
 4. Push the answers as `answers/<store>/<name>.json` (`{"batch_id","custom_id","answer"}`; a file
-   may hold an array). Then dispatch "Brain session answers" with `files` = those paths (a push alone does not start it: the data branch carries no workflow). The workflow writes them; the build prices by the rules (profit floor, 15% band, under the
+   may hold an array). Then dispatch "Brain session answers" with `files` = those paths (a push alone does not start it: the data branch carries no workflow). `scripts/session-send.sh <paths>` does the commit, push, dispatch and result in one step. The workflow writes them; the build prices by the rules (profit floor, 15% band, under the
    cheapest exact seller where it can) and asks for pages.
 5. **Answer the pages** (`c_…` requests: the page writer's instructions + product data, answer = the page JSON as
    text) and the photo checks (`x_…`: the photos are in `params.messages[0].content` as image URLs; open them,
@@ -46,6 +46,19 @@ The owner approved parallel helpers (9 Dec). Give each helper about 8 products a
 helpers write answer files and check them with `bun scripts/session-check.ts` (the build's own checker); the main session
 alone commits, pushes and dispatches. Bulk waves answer research without a search (`control/<store>-<n>-skip.json`: `{"action":"skip_research","store":"sa","run_id":"…"}`): the build prices by its no-shop rule and
 the publish uses `price_check`; the scheduled research checks real shop prices once the API is back.
+
+## Starting in a fresh session (nothing from an earlier session is on disk)
+1. Clone this repository to `/home/claude/yawmiyati`, then `bun install`. The helpers' checker needs it.
+2. `chmod +x scripts/session-send.sh`. Its first run clones the data branch to `/home/claude/bs`.
+3. Read where things stand: the project doc `claude/update-2026-12-09-fill-stores.md` (or a newer update), and
+   `select store_code, status, stage from brain_runs where status not in ('done','failed') order by created_at desc`.
+   Waves left `awaiting_review` are fine: they only hold pages for the owner's queue and do not block a new build.
+4. Pick candidates with `scripts/session-pick.sql`: 2,065 Saudi products on 9 Dec. Read the names, drop the
+   off-audience ones, and keep about 90 per wave. Write them to `/home/claude/bs/control/<store>-<n>-start.json`.
+   `<n>` is the next free number: `ls /home/claude/bs/control`.
+5. Then the steps above. Ten helpers of about 9 products each finish a wave of 90 in about 10 minutes. Background
+   helpers may be refused; run them in the foreground, several in one message (they run at the same time).
+   Saudi waves so far: about 85% of picks end up written, and about 90% of those publish.
 
 ## Rules that do not change
 - One open build per store. Bulk work one store at a time.

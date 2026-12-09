@@ -34,6 +34,9 @@ do NOT run GitHub workflows, do NOT search the web. You only read, look at photo
    - category by what the product IS (kids, home, kitchen, beauty, fashion, wellness, organize).
 5. Write the photo verdicts in the exact JSON the x_ prompt asks for: every id once, kind clean|text|promo, main true only
    when the whole product (what she receives) is in one sharp shot, exactly one best, a short Arabic alt of what is visible.
+   A photo with descriptive text only (features, sizes) is "text"; any offer, price, discount, warranty or delivery badge
+   makes it "promo". A "text" photo may be main when it shows the whole product in one shot (it leads only when no clean
+   photo can). A promo photo is never main.
 6. Answers file `<brain-session checkout>/answers/<store>/<your file>.json`: a JSON array of
    `{"batch_id":"session_…","custom_id":"c_…","answer":{"content":[{"type":"text","text":"<the page JSON as a string>"}]}}`
    and the same for x_ (text = the verdict JSON as a string). Refusals: `"answer":{"refused":"…"}`.
