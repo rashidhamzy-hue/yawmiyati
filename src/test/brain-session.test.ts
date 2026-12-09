@@ -1,7 +1,7 @@
 // Session mode (9 Dec 2026): a build whose research and pages are answered by a Claude session on the owner's Max plan.
 // The build must never call the API, must bill nothing, and must otherwise behave exactly like a batched build.
 import {describe,expect,it} from "vitest";
-import {step,waitingForBatches,sessionRefusal} from "../../supabase/functions/_shared/brain/runner.ts";
+import {step,waitingForBatches,sessionRefusal,buildProducts} from "../../supabase/functions/_shared/brain/runner.ts";
 import {toLine,isSessionBatch} from "../../supabase/functions/_shared/brain/session.ts";
 import {fakePostgrest} from "./helpers/fake-postgrest";
 import {fakeAnthropic} from "./helpers/fake-anthropic";
@@ -70,6 +70,11 @@ describe("session mode",()=>{
   const row=w.t.brain_product_analysis.find((r:{product_id:number;variation_id:number})=>r.product_id===pid&&r.variation_id===vid) as {stage:string;reasons:string[];decision:unknown};
   expect(row.stage).toBe("excluded");expect(row.reasons).toContain("session_refused: branded replica");expect(row.decision??null).toBeNull();
   expect((w.t.brain_session_requests as {custom_id:string}[]).some(r=>r.custom_id===`c_${pid}_${vid}`)).toBe(false);
+ });
+
+ it("a session build may choose up to 200 products (the owner's button sends at most 50)",()=>{
+  const ids=Array.from({length:250},(_,i)=>i+1);
+  expect(buildProducts({build:{product_ids:ids}})!.size).toBe(200);
  });
 
  it("only a session's own refusal counts as a refusal",()=>{
