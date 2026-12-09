@@ -28,8 +28,8 @@ branch `brain-session` + workflow "Brain session answers" (`scripts/session-answ
    `{"content":[{"type":"web_search_tool_result","content":[{"type":"web_search_result","url":"...","title":"..."}]},{"type":"text","text":"<the JSON the instructions ask for>"}]}`.
    **Only URLs the session really saw in its search results go in the result block**: they are what makes a shop
    price "cited"; an uncited price cannot set our price. No shop found is a valid answer (empty listings).
-4. Push the answers as `answers/<store>/<batch_id>/<custom_id>.json` (`{"batch_id","custom_id","answer"}`; a file
-   may hold an array). The workflow writes them; the build prices by the rules (profit floor, 15% band, under the
+4. Push the answers as `answers/<store>/<name>.json` (`{"batch_id","custom_id","answer"}`; a file
+   may hold an array). Then dispatch "Brain session answers" with `files` = those paths (a push alone does not start it: the data branch carries no workflow). The workflow writes them; the build prices by the rules (profit floor, 15% band, under the
    cheapest exact seller where it can) and asks for pages.
 5. **Answer the pages** (`c_…` requests: the page writer's instructions + product data, answer = the page JSON as
    text) and the photo checks (`x_…`: the photos are in `params.messages[0].content` as image URLs; open them,

@@ -560,6 +560,11 @@ export function waitingForBatches(run: { cursor: Record<string, unknown> }): boo
   const c = run.cursor as { rb?: BatchCursor; cb?: BatchCursor };
   return !!(c.rb?.batches.length || c.cb?.batches.length);
 }
+/** The session's reason for refusing a product, from its answer line (session mode only). */
+export function sessionRefusal(line: BatchLine | undefined): string | null {
+  const msg = (line?.result.error as { error?: { message?: unknown } } | undefined)?.error?.message;
+  return line?.result.type === "errored" && typeof msg === "string" && msg.startsWith("session: ") && msg !== "session: no answer" ? msg.slice(9, 300) : null;
+}
 /** Submits a batch to the API, or to the database for a Claude session (session mode). */
 const makeBatch = (d: Deps, run: Run, requests: BatchRequest[], now: number) =>
   isSessionRun(run) ? sessionCreateBatch(d.db, run, requests, now) : createBatch(d.anthropicKey!, requests, d.fetchImpl);
@@ -732,6 +737,10 @@ async function stageResearchBatch(d: Deps, run: Run, m: MarketFacts, settings: S
     const byKey = new Map(lines.map((l) => { const id = parseBatchId(l.custom_id); return [id ? `${id.product_id}:${id.variation_id}` : "", l] as const; }));
     await pool(rows.filter((a) => a.stage === "shortlisted"), 4, async (a) => {
       const o = offers.get(key(a)), line = byKey.get(key(a));
+      // Session mode: a product the session refused (off-audience, a branded replica, photos that show another item)
+      // leaves the build with the session's reason; it is never priced from "no shop found".
+      const refusal = sessionRefusal(line);
+      if (refusal) { await patchRow(d, run, a, { stage: "excluded", reasons: [...(a.reasons ?? []), "session_refused: " + refusal] }); return; }
       let research: Record<string, unknown>, cost = 0;
       try {
         if (!o) throw Error("offer_missing");

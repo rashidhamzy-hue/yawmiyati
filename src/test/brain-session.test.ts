@@ -1,7 +1,7 @@
 // Session mode (9 Dec 2026): a build whose research and pages are answered by a Claude session on the owner's Max plan.
 // The build must never call the API, must bill nothing, and must otherwise behave exactly like a batched build.
 import {describe,expect,it} from "vitest";
-import {step,waitingForBatches} from "../../supabase/functions/_shared/brain/runner.ts";
+import {step,waitingForBatches,sessionRefusal} from "../../supabase/functions/_shared/brain/runner.ts";
 import {toLine,isSessionBatch} from "../../supabase/functions/_shared/brain/session.ts";
 import {fakePostgrest} from "./helpers/fake-postgrest";
 import {fakeAnthropic} from "./helpers/fake-anthropic";
@@ -57,6 +57,25 @@ describe("session mode",()=>{
   // The paid API saw nothing, and every ledger line (if any) is free.
   expect(w.api.calls).toMatchObject({direct:0,batchCreates:0,research:0,page:0,pictures:0});
   expect(w.t.brain_cost_ledger.every((l:{cost_microusd:number})=>Number(l.cost_microusd)===0)).toBe(true);
+ });
+
+ it("a product the session refuses leaves the build with the reason, and is never priced",async()=>{
+  const w=world();
+  let run=await w.advance();
+  const first=(w.t.brain_session_requests as {custom_id:string;answer:unknown;answered_at:string|null}[])[0]!;
+  first.answer={refused:"branded replica"};first.answered_at=new Date().toISOString();
+  await w.answerAll();
+  for(let i=0;i<10&&run.status==="running";i++){run=await w.advance();await w.answerAll();}
+  const [,pid,vid]=first.custom_id.split("_").map(Number);
+  const row=w.t.brain_product_analysis.find((r:{product_id:number;variation_id:number})=>r.product_id===pid&&r.variation_id===vid) as {stage:string;reasons:string[];decision:unknown};
+  expect(row.stage).toBe("excluded");expect(row.reasons).toContain("session_refused: branded replica");expect(row.decision??null).toBeNull();
+  expect((w.t.brain_session_requests as {custom_id:string}[]).some(r=>r.custom_id===`c_${pid}_${vid}`)).toBe(false);
+ });
+
+ it("only a session's own refusal counts as a refusal",()=>{
+  expect(sessionRefusal(toLine("r_1_0",{refused:"off-audience"},"m"))).toBe("off-audience");
+  expect(sessionRefusal(toLine("r_1_0",null,"m"))).toBeNull();
+  expect(sessionRefusal({custom_id:"r_1_0",result:{type:"errored",error:{error:{message:"overloaded"}}}})).toBeNull();
  });
 
  it("a refused product is an errored line, never a page",()=>{
