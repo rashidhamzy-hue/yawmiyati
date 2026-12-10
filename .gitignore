@@ -30,4 +30,9 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
-artifacts/design-qa/
+
+# QA screenshots and reports: CI uploads them as workflow artifacts; never committed.
+artifacts/
+# Supplier photos downloaded by session helpers (scripts/session-photos.py keeps its own cache outside the repo).
+/img/
+session-work/
