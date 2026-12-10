@@ -247,6 +247,13 @@ async function stagePrefilter(d: Deps, run: Run, m: MarketFacts, settings: Setti
     for (const o of await d.db.select<{ title: string | null }>("supplier_offers", `select=title&store_code=eq.${run.store_code}&sku=in.(${skus})&limit=400`)) if (o.title) names.add(sameName(o.title));
   }
   for (const r of all) if (r.stage === "shortlisted" && r.title && names.has(sameName(r.title))) { r.stage = "excluded"; r.reasons.push("same_product_on_store"); }
+  // Two SKUs with the same Taager name in one build: only the best-ranked one goes on (10 Dec 2026: three such pairs reached
+  // the Saudi store).
+  const inBuild = new Set<string>();
+  for (const r of all.filter((x) => x.stage === "shortlisted" && x.title).sort((a, b) => Number(b.prefilter_score ?? 0) - Number(a.prefilter_score ?? 0))) {
+    const k = sameName(r.title);
+    if (inBuild.has(k)) { r.stage = "excluded"; r.reasons.push("same_product_in_build"); } else inBuild.add(k);
+  }
   const rows = prefilterRank(all, settings.shortlist_size);
   // Whole rows: an upsert is an INSERT … ON CONFLICT, so the required columns must be present even for an update.
   const changed = rows.filter((r) => before.get(`${r.product_id}:${r.variation_id}`) !== r.stage);
