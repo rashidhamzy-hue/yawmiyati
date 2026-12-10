@@ -90,3 +90,18 @@ One store at a time.
    shopper review, so the store check does not list the page as changed since its review.
 5. Export again and run `bun scripts/session-voice-check.ts --count`: 0 pages with findings. Then the every-product
    live QA for the store.
+
+## Cleaning the owner's approval queue (11 Dec 2026, session 11)
+Owner: "What needs you" shows only what he must decide. Read the queue with SQL (`brain_runs` with status
+`awaiting_review`, their `brain_product_analysis` rows with `stage='selected'` and no `owner_decision`; also
+`brain_daily_proposals`, `brain_reprice_proposals`, `store_offers`, `store_daily_offers` with status `proposed`), then:
+- **Take out what can never publish**: `control/<store>-q<n>-reject.json`
+  `{"action":"reject","store":"sa","items":[{"run_id":"…","product_id":1,"variation_id":0,"reason":"…"}],"reason":"…"}`.
+  Fashion, the never-sold list, pages that errored or were refused, no whole-product photo, Taager's minimum above the
+  market. A build left with nothing waiting is closed.
+- **Pages written before 10 Dec are in the feminine address**: export them to a pages.json-shaped file (one object per
+  item, `listing_id` = `<run>:<product>:<variation>`), run `scripts/session-voice.py` and `scripts/session-voice-check.ts`
+  exactly as for live pages, then send each as `{"action":"reword","store":"sa","run_id":"…","product_id":1,"variation_id":0,"content":{…}}`
+  (only the shopper's text is replaced; price, pictures and decision stay).
+- **Publish** what passes with the usual `publish` + `price_check` (API builds of 6 Dec are accepted too).
+- What is left is a real decision for the owner: say what each one is.

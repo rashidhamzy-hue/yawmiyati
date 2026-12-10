@@ -3,7 +3,7 @@
 // database. Each answers file holds one answer or an array of them:
 //   { "batch_id": "session_<uuid>", "custom_id": "r_123_0", "answer": { "content": [ ...blocks ] } }
 //   { "batch_id": "...", "custom_id": "c_123_0", "answer": { "refused": "why the product cannot be sold" } }
-// A file under control/ is one move: {"action":"start"|"publish", ...} (brain_session_control).
+// A file under control/ is one move: {"action":"start"|"publish"|"skip_research"|"reject"|"reword", ...} (brain_session_control).
 // A file under revise/ holds rewritten live pages (brain_session_revise).
 // Usage: node session-answers.mjs <file>...   (SUPABASE_ACCESS_TOKEN; one SQL call per file; an answer already
 // written is left as it is, so sending a file twice changes nothing).
@@ -41,7 +41,7 @@ async function query(sql) {
 
 export function controlSql(text) {
   const c = JSON.parse(text);
-  if (!["start", "publish", "skip_research"].includes(c?.action) || !/^(sa|ae|om|eg|iq)$/.test(String(c?.store))) throw Error("bad control file");
+  if (!["start", "publish", "skip_research", "reject", "reword"].includes(c?.action) || !/^(sa|ae|om|eg|iq)$/.test(String(c?.store))) throw Error("bad control file");
   const json = JSON.stringify(c);
   let tag = "c"; while (json.includes("$" + tag + "$")) tag += "c";
   return `select public.brain_session_control($${tag}$${json}$${tag}$::jsonb) as result`;
