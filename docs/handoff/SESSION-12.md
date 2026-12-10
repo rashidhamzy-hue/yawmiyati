@@ -44,7 +44,7 @@ below lists what the next session should take first.
 | --- | --- | --- |
 | Live QA, five stores | 186 checks, 0 problems | 186 checks, 0 problems (run 48626094114) |
 | Unit tests | 1,198 pass | 1,203 pass |
-| Section tiles on the Saudi home that repeat a picture | 5 of 10 | 0 of 10 |
+| Section tiles on the Saudi home that share a picture with another tile | 7 of 10 (3 photographs) | 0 of 10 |
 | Sets on the Saudi offers page that cannot be told apart by name | 5 | 0 (piece count on the chip) |
 | Live products that break a standing rule (found by the title search) | 4 | 0 |
 | Lighthouse performance, 27 pages (mobile) | average 95.9, lowest 77 | average 95.7, lowest 90 (run 48629567604) |
