@@ -1,12 +1,12 @@
 import {describe,expect,it} from "vitest";
-import {ARABIC_VOICE,BANNED_DIALECT,SPELLING,bareFeminineKaf,languageFindings} from "../../supabase/functions/_shared/brain/language-rules";
+import {ARABIC_VOICE,BANNED_DIALECT,SPELLING,feminineAddress,languageFindings} from "../../supabase/functions/_shared/brain/language-rules";
 import {counted,NOUNS,westernDigits,DAY_NAMES} from "../../supabase/functions/_shared/arabic";
 import {marketDictionary} from "../lib/store/dictionary";
 import {BUNDLE_THEMES} from "../../supabase/functions/_shared/brain/bundles";
 import {marketLocal} from "../lib/store/market-local";
 
 const all=["sa","ae","om","eg","iq"] as const;
-const why=(text:string)=>languageFindings(text,"sa",{feminineKaf:true}).map(f=>f.kind+":"+f.hit);
+const why=(text:string)=>languageFindings(text,"sa",{address:true}).map(f=>f.kind+":"+f.hit);
 
 describe("one language rule for all five stores (docs/ARABIC-STYLE.md)",()=>{
  it("catches the sentence that started the rule, in every market",()=>{
@@ -14,7 +14,7 @@ describe("one language rule for all five stores (docs/ARABIC-STYLE.md)",()=>{
   for(const m of all)expect(languageFindings("نوصّل بعد داخل باقي دولنا الخمس",m).some(f=>f.kind==="dialect"&&f.hit==="بعد")).toBe(true);
   expect(why("يمكن يعجبكِ بعد")).toContain("dialect:بعد");
   // «بعد» meaning "after" is ordinary Arabic and stays allowed.
-  expect(why("بعد تسجيل الطلب نتصل بكِ لتأكيده قبل الشحن.")).toEqual([]);
+  expect(why("بعد تسجيل الطلب نتصل بك لتأكيده قبل الشحن.")).toEqual([]);
   expect(why("ينتهي العرض بعد 3 أيام")).toEqual(["banned:ينتهي العرض"]); // urgency wording: only the real-end-date line may say it
   expect(languageFindings("ينتهي العرض بعد 3 أيام","sa",{allowRealEndDate:true})).toEqual([]);
  });
@@ -27,10 +27,10 @@ describe("one language rule for all five stores (docs/ARABIC-STYLE.md)",()=>{
    expect(found.every(f=>!!f.say),text).toBe(true);
   }
   // The same words inside ordinary Arabic are not flagged: حقوقكِ, دول, هم as "they", بعدها.
-  expect(why("حقوقكِ النظامية محفوظة، ولدينا متاجر في دول أخرى.")).toEqual([]);
+  expect(why("حقوقك النظامية محفوظة، ولدينا متاجر في دول أخرى.")).toEqual([]);
   expect(BANNED_DIALECT.length).toBeGreaterThan(40);
  });
- it("enforces the spelling standard: tanween, hamza, ة and ى, punctuation, digits, the feminine كِ",()=>{
+ it("enforces the spelling standard: tanween, hamza, ة and ى, punctuation, digits, the general address",()=>{
   const wrong:Record<string,string>={"شكراً لكِ":"اً","الدفع نقدا":"نقدا","انتقلي الى المتجر":"الى","إختاري الكمية":"إختاري","أضيفي للسله":"للسله","يومياتى":"يومياتى",
    "السعر ٢٨ ريالًا":"٢","هل تريدين المساعدة?":"?","اختاري ،ثم أكملي":" ،","انتظري...":"...","جـــديد":"ـ","تسوقي الآن":"تسوقي","واتس اب":"واتس اب"};
   for(const [text,hit] of Object.entries(wrong)){
@@ -38,9 +38,9 @@ describe("one language rule for all five stores (docs/ARABIC-STYLE.md)",()=>{
    expect(found.length,text).toBeGreaterThan(0);
    if(hit)expect(found.map(f=>f.hit).join(" "),text).toContain(hit.trim()||hit);
   }
-  expect(bareFeminineKaf("طلبك في سلتك، وذلك هناك")).toEqual(["طلبك","سلتك"]);
-  expect(bareFeminineKaf("طلبكِ في سلتكِ من البلاستيك والسيراميك")).toEqual([]);
-  expect(why("يمكنكِ الدفع نقدًا عند الاستلام، وشكرًا لكِ.")).toEqual([]);
+  expect(feminineAddress("طلبكِ في سلتكِ، وذلك هناك")).toEqual(["طلبكِ","سلتكِ"]);
+  expect(feminineAddress("طلبك في سلتك من البلاستيك والسيراميك. اختر وأضف، تخزين وتسخين")).toEqual([]);
+  expect(why("يمكنك الدفع نقدًا عند الاستلام، وشكرًا لك.")).toEqual([]);
   expect(SPELLING.length).toBeGreaterThan(12);
  });
  it("every dictionary string of every market passes, and the brain's set names too",()=>{
@@ -49,7 +49,7 @@ describe("one language rule for all five stores (docs/ARABIC-STYLE.md)",()=>{
    const d=marketDictionary(m) as Record<string,unknown>;
    for(const [part,value] of Object.entries(d))for(const text of strings(value)){
     if(/^[a-z0-9-]+$/.test(text))continue; // slugs and picture keys
-    const found=languageFindings(text,m,{feminineKaf:true,allowRealEndDate:part==="shop"&&text.startsWith("ينتهي العرض بعد")});
+    const found=languageFindings(text,m,{address:true,allowRealEndDate:part==="shop"&&text.startsWith("ينتهي العرض بعد")});
     expect(found.map(f=>f.why+": "+f.hit),m+" "+part+": "+text).toEqual([]);
    }
   }
@@ -73,8 +73,8 @@ describe("one language rule for all five stores (docs/ARABIC-STYLE.md)",()=>{
   expect(eg.service.shipping).not.toBe(sa.service.shipping); // a fact, not wording
  });
  it("gives every model that writes for shoppers the same rule",()=>{
-  expect(ARABIC_VOICE).toMatch(/Modern Standard Arabic/);expect(ARABIC_VOICE).toMatch(/feminine singular/);expect(ARABIC_VOICE).toMatch(/Western digits/);
-  expect(ARABIC_VOICE).toContain("يمكنكِ");
+  expect(ARABIC_VOICE).toMatch(/Modern Standard Arabic/);expect(ARABIC_VOICE).toMatch(/GENERAL form/);expect(ARABIC_VOICE).toMatch(/NEVER the feminine address/);expect(ARABIC_VOICE).toMatch(/Western digits/);
+  expect(ARABIC_VOICE).toContain("يمكنك،");expect(languageFindings("يمكنكِ الدفع","sa",{address:true}).map(f=>f.why)).toContain("feminine address");
  });
 });
 
@@ -85,8 +85,6 @@ describe("session 9: mistakes found in the newer stores' titles",()=>{
   ["بكرة إضاءة للزينة بطول 8 متر للداخل والخارج","singular after 3–10"],
   ["مكنسة 3 في 1 للشفط الجاف والرطب بسعة 10 لتر","singular after 3–10"],
   ["قدر كهربائي مزدوج 450 وات لطهي وجبتين معًا","unit spelling «وات»"],
-  ["رف السنكِ الأسود مع منظف","«كِ» on a word with «ال»"],
-  ["شاشة للسيارة 60 سم تتحكم بها من هاتفكِ","masculine verb with «كِ»"],
   ["ترابيزة سفر للأطفال قابلة للطي","«ترابيزة»"],
   ["حقيبتان لغسل الأحذية مع سوستة وخطّاف","«سوستة»"],
   ["طقم تنظيف الأحذية: منظف وفرشاة وفوطة مايكروفايبر","«فوطة»"],

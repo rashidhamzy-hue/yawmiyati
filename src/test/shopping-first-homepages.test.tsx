@@ -18,7 +18,7 @@ describe("shopping-first homepage interactions",()=>{
   await waitFor(()=>expect(fetchPublicCatalog).toHaveBeenCalledWith("https://example.invalid","public-test-key",market));
   fireEvent.click(screen.getByRole("button",{name:marketExperience[market].searchCta}));
   const dialog=screen.getByRole("dialog",{name:"البحث في يومياتي"});
-  const input=within(dialog).getByRole("searchbox",{name:"ابحثي في منتجات يومياتي"});
+  const input=within(dialog).getByRole("searchbox",{name:"ابحث في منتجات يومياتي"});
   fireEvent.change(input,{target:{value:"قهوة"}});
   expect((input as HTMLInputElement).value).toBe("قهوة");
   expect(window.location.pathname).toBe(currentPath);
@@ -32,7 +32,7 @@ describe("shopping-first homepage interactions",()=>{
   const categorySection=document.getElementById("discover");
   if(!categorySection)throw new Error("Category discovery is missing");
   const scroll=vi.fn();categorySection.scrollIntoView=scroll;
-  fireEvent.click(screen.getByRole("link",{name:/اختاري ما يعجبكِ/}));
+  fireEvent.click(screen.getByRole("link",{name:/اختر ما يعجبك/}));
   expect(scroll).toHaveBeenCalledWith({behavior:"auto",block:"start"});
   await waitFor(()=>expect(fetchPublicCatalog).toHaveBeenCalled());
   media.mockRestore();

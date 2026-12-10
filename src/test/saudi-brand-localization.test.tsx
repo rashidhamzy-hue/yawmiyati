@@ -11,7 +11,7 @@ it("names the country and the local riyal in the header, with no emoji flag and 
  expect(screen.getByRole("button",{name:"فتح البحث في يومياتي"})).toBeTruthy();
  fireEvent.click(screen.getByRole("button",{name:"فتح البحث في يومياتي"}));
  expect(screen.getByRole("dialog",{name:"البحث في يومياتي"})).toBeTruthy();
- expect(screen.getByRole("searchbox",{name:"ابحثي في منتجات يومياتي"})).toBeTruthy();
+ expect(screen.getByRole("searchbox",{name:"ابحث في منتجات يومياتي"})).toBeTruthy();
  fireEvent.click(screen.getByRole("button",{name:"إغلاق البحث"}));
  expect(screen.queryByRole("dialog",{name:"البحث في يومياتي"})).toBeNull();
  expect(screen.getByRole("navigation",{name:"التنقل الرئيسي"})).toBeTruthy();

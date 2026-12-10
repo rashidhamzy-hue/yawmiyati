@@ -16,7 +16,7 @@ import {marketExperience} from "./market-experience";
 import type {PublicListing} from "./public-catalog";
 
 export const SEO_EDITORIAL_SLUGS=[
- "kids","home","kitchen","beauty","fashion","wellness","organize",
+ "kids","home","kitchen","beauty","wellness","organize","cleaning","appliances","grooming","tools","car",
 ] as const;
 export type SeoCategory=typeof SEO_EDITORIAL_SLUGS[number];
 export type SeoRouteKind="home"|"category"|"product"|"search";
@@ -32,7 +32,8 @@ export type SeoDraft={
 const categoryNames:Record<SeoCategory,string>={
  kids:"الأم والطفل",
  home:"المنزل والديكور",kitchen:"المطبخ والقهوة",beauty:"الجمال والعناية",
- fashion:"الأزياء والإكسسوارات",wellness:"الراحة والاسترخاء",organize:"التنظيم الذكي",
+ wellness:"الراحة والاسترخاء",organize:"التنظيم الذكي",
+ cleaning:"التنظيف والغسيل",appliances:"الأجهزة المنزلية",grooming:"عناية الرجل",tools:"أدوات المنزل",car:"إكسسوارات السيارة",
 };
 const safeText=(value:string,max=320)=>value.replace(/\s+/g," ").trim().slice(0,max);
 const validSlug=(slug:unknown):slug is string=>typeof slug==="string"&&

@@ -118,7 +118,7 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  useEffect(()=>{if(open&&queued.current&&!busy){const q=queued.current;queued.current="";void send(q,"page");}});
  function submit(e:FormEvent){e.preventDefault();void send(draft);}
  const toggle=()=>{setOpen(v=>{if(!v)track("assistant_opened",{market,source:"button"});return !v;});};
- // Phones: no floating bubble (it opens from the tab bar's «اسألي» and from the product page) and a full-screen sheet.
+ // Phones: no floating bubble (it opens from the tab bar's «اسأل» and from the product page) and a full-screen sheet.
  // From 640 px up: the bubble in the corner and a panel above it, as before.
  return <div dir="rtl" data-shopping-assistant="" data-open={open?"":undefined} className="left-3 z-[70] sm:fixed sm:bottom-6 sm:left-6">
   {open&&<section ref={sheetRef} role="dialog" aria-label={copy.title} aria-modal="true" onKeyDown={e=>{if(e.key==="Escape")setOpen(false)}} className="ym-assistant-sheet flex flex-col overflow-hidden bg-card sm:mb-3 sm:h-[min(74dvh,580px)] sm:max-h-[calc(100dvh-5rem)] sm:w-[min(calc(100vw-24px),390px)] sm:rounded-[1.6rem] sm:border sm:border-border sm:shadow-2xl">

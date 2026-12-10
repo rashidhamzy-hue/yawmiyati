@@ -12,8 +12,10 @@ branch `brain-session` + workflow "Brain session answers" (`scripts/session-answ
 ## One wave, step by step
 
 1. **Pick the products** (the session's judgement; the build's own rules still run on them): from `taager_catalog`
-   for the store, not already on the store (`brain_listings`), women's sections (beauty, home, kitchen, organise,
-   mother & kids, wellness, fashion), no licensed characters, no off-audience items (CCTV, camping, tools for men),
+   for the store, not already on the store (`brain_listings`), for everyone (10 Dec 2026): kitchen, home, cleaning,
+   home appliances, organise, beauty and personal care for women and men, men's grooming, mother & kids, wellness,
+   household hand tools, small car accessories; NO fashion (anything worn, carried as fashion or sold by size), no
+   phones, tablets or drones, no power tools, car parts, CCTV or gaming, no licensed characters,
    one product per family (no colour or pack twins), lead photo shows the product itself. Best sellers first
    (Taager's own rank and featured lists). Up to 200 per build; 100 is a comfortable wave.
 2. **Start the build**: push `control/<store>-<n>-start.json` to `brain-session`:
@@ -72,3 +74,19 @@ the publish uses `price_check`; the scheduled research checks real shop prices o
 - Customer Arabic is the standard Arabic of `docs/ARABIC-STYLE.md` (the checker enforces it).
 - Never invent a fact; the supplier's data and cited research are the only sources.
 - The API stays paused until the owner says the credit is back; session mode never touches it.
+
+## Rewriting live pages in a session (10 Dec 2026)
+For a change that touches many live pages (first use: the move from the feminine address to the general address).
+One store at a time.
+1. Dispatch the workflow **Brain session export** for the store. It writes `export/<store>/pages.json` on the
+   `brain-session` branch: every page that is not retired, with the content it was published from.
+2. `git -C /home/claude/bs pull`, then `python3 scripts/session-voice.py <store> /home/claude/bs/export/<store>/pages.json
+   /home/claude/bs/revise/<store>/voice-1.json --table`. The table lists every word the rules changed: read it.
+3. `bun scripts/session-voice-check.ts /home/claude/bs/revise/<store>/voice-1.json` lists the pages that still hold a
+   feminine form, dialect or a spelling fault. Give those to helpers (about 10 pages each) to finish by hand in the
+   revise file: they change words only, never a number or a fact, and re-run the check until it prints 0.
+4. `scripts/session-send.sh revise/<store>/voice-1.json`. Each page is saved through `brain_revise_page_core`
+   (`brain_session_revise`), or refused on its own with the reason; `"reviewed": true` records the session's read as a
+   shopper review, so the store check does not list the page as changed since its review.
+5. Export again and run `bun scripts/session-voice-check.ts --count`: 0 pages with findings. Then the every-product
+   live QA for the store.

@@ -32,8 +32,8 @@ export function daysPhrase(_market:MarketCode,min:number,max:number):string{
 const templates=(market:MarketCode)=>({
  shippingFlat:(fee:string)=>"رسوم التوصيل داخل "+marketLocal[market].name+" "+fee+" للطلب كله.",
  deliveryWithin:(d:string)=>"بعد تأكيد الطلب، يصل عادةً خلال "+d+".",
- returnsWithin:(d:string)=>"يمكنكِ طلب الاسترجاع خلال "+d+". احتفظي برقم الطلب.",
- returnsDefectWithin:(d:string)=>"إذا وصلكِ منتج معيب أو مختلف عن الوصف، يمكنكِ طلب استرجاعه خلال "+d+".",
+ returnsWithin:(d:string)=>"يمكنك طلب الاسترجاع خلال "+d+". احتفظ برقم الطلب.",
+ returnsDefectWithin:(d:string)=>"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال "+d+".",
 });
 export const policyTemplates:Record<MarketCode,ReturnType<typeof templates>>={sa:templates("sa"),ae:templates("ae"),om:templates("om"),eg:templates("eg"),iq:templates("iq")};
 const amount=(market:MarketCode,minor:number)=>{const digits=markets[market].minorDigits,v=minor/10**digits;return (Number.isInteger(v)?v.toLocaleString("en-US"):v.toFixed(digits))+" "+marketIdentity[market].currencyLabel;};

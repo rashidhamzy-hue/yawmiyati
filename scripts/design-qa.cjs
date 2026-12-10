@@ -25,7 +25,7 @@ const base_products=[
  ["kids-lunch-box","حافظة طعام للأطفال بثلاثة أقسام","kids",59],["neck-massager","جهاز تدليك الرقبة والكتفين","wellness",199],
  ["drawer-organizer","منظّم أدراج قابل للتعديل","organize",39],["vegetable-chopper","قطّاعة خضار يدوية متعددة الشفرات","kitchen",79],
  ["face-roller","أداة تدليك الوجه من حجر اليشم","beauty",45],["bed-sheet-set","طقم مفرش سرير قطني مزدوج","home",169],
- ["baby-bottle-warmer","جهاز تدفئة رضّاعات الأطفال","kids",129],["satin-scarf","وشاح ساتان ناعم بألوان متعددة","fashion",35],
+ ["baby-bottle-warmer","جهاز تدفئة رضّاعات الأطفال","kids",129],["car-phone-holder","حامل هاتف مغناطيسي للسيارة","car",35],
  ["air-fryer-liners","أوراق قلّاية هوائية، 100 ورقة","kitchen",29],["makeup-organizer","منظّم مستحضرات التجميل الدوّار","organize",99],
 ];
 function priceOf(m,sar){const p=sar*M[m].scale;const whole=m==="om"?Math.round(p*10)/10:m==="iq"?Math.round(p/500)*500:m==="eg"?Math.round(p/10)*10-1:Math.round(p);return Math.round(whole*M[m].unit);}
@@ -52,9 +52,9 @@ function answer(fn,body,m){
  if(fn==="public_product_page"){const r=rows.find(x=>x.slug===body.p_slug);if(!r)return null;
   const price=Number(r.price_minor);
   return {listing_id:r.listing_id,market:m,release:"public_approved",category:r.approved_category_slugs[0],
-   page:{title:r.title,subtitle:"تفصيل صغير يسهّل يومكِ",description:"تصميم عملي يناسب الاستعمال اليومي، بخامات سهلة التنظيف وحجم لا يأخذ مساحة كبيرة.\n\nيصلكِ جاهزًا للاستعمال مع تعليمات واضحة.",
-    bullets:["سهل الاستعمال والتنظيف","حجم مناسب للتخزين","خامات متينة للاستعمال اليومي","مناسب كهدية"],benefit_line:"راحة أكثر في تفاصيل يومكِ",
-    in_box:["القطعة الأساسية","دليل الاستعمال"],how_to_use:["أخرجي القطعة من العلبة.","اتبعي التعليمات المرفقة.","نظّفيها بعد كل استعمال."],
+   page:{title:r.title,subtitle:"تفصيل صغير يسهّل يومك",description:"تصميم عملي يناسب الاستعمال اليومي، بخامات سهلة التنظيف وحجم لا يأخذ مساحة كبيرة.\n\nيصلك جاهزًا للاستعمال مع تعليمات واضحة.",
+    bullets:["سهل الاستعمال والتنظيف","حجم مناسب للتخزين","خامات متينة للاستعمال اليومي","مناسب كهدية"],benefit_line:"راحة أكثر في تفاصيل يومك",
+    in_box:["القطعة الأساسية","دليل الاستعمال"],how_to_use:["أخرج القطعة من العلبة.","اتبع التعليمات المرفقة.","نظّفها بعد كل استعمال."],
     specs:[{label:"اللون",value:"أبيض"},{label:"الوزن",value:"350 غرامًا"},{label:"المقاس",value:"20 × 12 سم"}],
     faq:[{q:"هل يحتاج إلى بطاريات؟",a:"لا، يعمل بالشحن عبر كابل USB المرفق."},{q:"كيف أنظّفه؟",a:"بقطعة قماش مبلّلة، ويُترك حتى يجفّ تمامًا."}],seo:{title:r.title,description:r.title}},
    images:[0,1,2].map(i=>({id:pic((Number(r.rank)+i)%14),alt:r.title})),videos:[],bundle:r.kind==="bundle"?[{name:"برطمان زجاجي",quantity:12,image:null},{name:"ملصقات أسماء التوابل",quantity:1,image:null}]:[],
@@ -62,7 +62,7 @@ function answer(fn,body,m){
    sale:r.sale_price_minor?{price_minor:r.sale_price_minor,ends_at:r.sale_ends_at,was_price_minor:r.was_price_minor}:null,free_delivery:r.free_delivery,delivery_included:r.delivery_included,stock_signal:r.rank===4?"low":null,
    daily:r.rank===3||r.rank===9?{kind:"price",quantity:1,ends_at:dayEnd.toISOString()}:null};}
  if(fn==="public_store_offers")return {market:m,release:"owner_approved",free_delivery:{threshold_minor:priceOf(m,299)},delivery_included:[id(6)],
-  bundles:[{id:id(501),slug:"set-hair-care",title:"طقم العناية بالشعر",price_minor:priceOf(m,175),tagline:"كل ما يحتاج إليه شعركِ في طقم واحد",theme:"hair-care",free_delivery:true,items:[{listing_id:id(3),quantity:1},{listing_id:id(9),quantity:1}]},
+  bundles:[{id:id(501),slug:"set-hair-care",title:"طقم العناية بالشعر",price_minor:priceOf(m,175),tagline:"كل ما يحتاج إليه شعرك في طقم واحد",theme:"hair-care",free_delivery:true,items:[{listing_id:id(3),quantity:1},{listing_id:id(9),quantity:1}]},
    {id:id(502),slug:"set-kitchen-start",title:"طقم بداية المطبخ",price_minor:priceOf(m,139),items:[{listing_id:id(1),quantity:1},{listing_id:id(8),quantity:1},{listing_id:id(13),quantity:1}]}]};
  if(fn==="public_daily_offers"){
   const price=(n,share)=>priceOf(m,base_products[n][3]*share),card=(n,o)=>({id:id(700+n),listing_id:rows[n].listing_id,slug:rows[n].slug,title:rows[n].title,image:rows[n].image,category:rows[n].approved_category_slugs[0],...o});
@@ -82,7 +82,7 @@ function answer(fn,body,m){
 const cartOf=m=>JSON.stringify({lines:[{kind:"item",listing_id:id(1),slug:"milk-frother",title:base_products[0][1],image:pic(0),quantity:2},{kind:"item",listing_id:id(3),slug:"hair-dryer-brush",title:base_products[2][1],image:pic(2),quantity:1},
  {kind:"bundle",bundle_id:id(502),slug:"set-kitchen-start",title:"طقم بداية المطبخ",image:pic(0),quantity:1}]});
 const pages=[
- ["chooser",()=>"/",{}],["home",m=>"/"+m,{}],["section",m=>"/"+m+"/c/kitchen",{}],["section-empty",m=>"/"+m+"/c/fashion",{empty:true}],
+ ["chooser",()=>"/",{}],["home",m=>"/"+m,{}],["section",m=>"/"+m+"/c/kitchen",{}],["section-empty",m=>"/"+m+"/c/car",{empty:true}],
  ["product",m=>"/"+m+"/p/hair-dryer-brush",{}],["product-quantity",m=>"/"+m+"/p/milk-frother",{}],["product-bundle",m=>"/"+m+"/p/spice-jars",{}],["product-missing",m=>"/"+m+"/p/not-here",{}],
  ["set",m=>"/"+m+"/set/set-hair-care",{}],["offers",m=>"/"+m+"/offers",{}],["offers-today",m=>"/"+m+"/offers/today",{}],["offers-today-empty",m=>"/"+m+"/offers/today",{noDaily:true}],
  // Ordering is off unless a page says otherwise (as on staging today): the cart says so, the order page goes back to the cart.
@@ -158,7 +158,7 @@ function inspect(){
  const scope=document.querySelector("[data-shop-cart],[data-shop-checkout]");
  if(scope){const seen=new Map();for(const el of scope.querySelectorAll("p,li,span,dt,dd")){if(!vis(el)||el.children.length)continue;const t=el.textContent.replace(/\s+/g," ").trim();if(t.length<14||el.closest("[data-cart-line],[data-cart-lines],[data-order-bar]")||/^[0-9.,\s]/.test(t))continue;seen.set(t,(seen.get(t)||0)+1);}
   for(const [t,n] of seen)if(n>1)problems.push("the same line appears "+n+" times: "+short(t));
-  const whole=scope.innerText.replace(/\s+/g," ");for(const phrase of ["الدفع عند الاستلام","نتصل بكِ لتأكيد الطلب"]){const n=whole.split(phrase).length-1;if(n>1)problems.push("«"+phrase+"» appears "+n+" times");}}
+  const whole=scope.innerText.replace(/\s+/g," ");for(const phrase of ["الدفع عند الاستلام","نتصل بك لتأكيد الطلب"]){const n=whole.split(phrase).length-1;if(n>1)problems.push("«"+phrase+"» appears "+n+" times");}}
  // With ordering off nobody is offered a button that does nothing.
  if(document.querySelector("[data-shop-cart][data-ordering=off]")){for(const el of document.querySelectorAll("[data-continue],[data-order-bar],[data-submit-order]"))if(vis(el))problems.push("an order button shows while ordering is off");
   if(!document.querySelector("[data-ordering-soon]"))problems.push("the cart does not say that ordering opens soon");}
@@ -246,7 +246,7 @@ async function assistantChecks(page,width,out,label){
   await page.setViewportSize(vp);await page.waitForTimeout(200);
   await page.locator("[data-assistant-close]").click();await page.waitForTimeout(250);
   if(await page.locator("[role=dialog]").count())problems.push("the assistant did not close");
-  if(!(await page.evaluate(()=>document.activeElement?.hasAttribute("data-tab-ask"))))problems.push("focus did not return to «اسألي» after closing the assistant");
+  if(!(await page.evaluate(()=>document.activeElement?.hasAttribute("data-tab-ask"))))problems.push("focus did not return to «اسأل» after closing the assistant");
   if(await page.evaluate(()=>getComputedStyle(document.body).overflow==="hidden"))problems.push("the page stays locked after the assistant closes");
   await page.locator("[data-tab-ask]").click();await page.locator("[role=dialog] input").waitFor({timeout:5000});
  }else{
@@ -322,7 +322,7 @@ async function allProducts(browser,m,report){
    if(opt.fail&&fn==="public_catalog")return r.fulfill({status:503,contentType:"application/json",body:"{}"});
    let data=answer(fn,body,body.p_store||m);
    if(opt.noDaily&&fn==="public_daily_offers")data=null;
-   if(opt.empty&&fn==="public_catalog")data=data.filter(x=>!x.approved_category_slugs.includes("fashion"));
+   if(opt.empty&&fn==="public_catalog")data=data.filter(x=>!x.approved_category_slugs.includes("car"));
    return r.fulfill({status:200,contentType:"application/json",headers:{"access-control-allow-origin":"*"},body:JSON.stringify(data)});
   });
   if(!LIVE)await page.route(/\/api\/public\/[a-z]+/,async r=>{
@@ -331,7 +331,7 @@ async function allProducts(browser,m,report){
    if(opt.fail&&fn==="public_catalog")return r.fulfill({status:503,contentType:"application/json",body:"{}"});
    let data=answer(fn,body,body.p_store);
    if(opt.noDaily&&fn==="public_daily_offers")data=null;
-   if(opt.empty&&fn==="public_catalog")data=data.filter(x=>!x.approved_category_slugs.includes("fashion"));
+   if(opt.empty&&fn==="public_catalog")data=data.filter(x=>!x.approved_category_slugs.includes("car"));
    return r.fulfill({status:200,contentType:"application/json",body:JSON.stringify(data)});
   });
   await page.route(/\/(rest|functions)\/v1\//,r=>r.request().method()==="OPTIONS"?r.fulfill({status:204,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"*"}}):r.fallback());

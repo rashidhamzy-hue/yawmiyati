@@ -320,8 +320,22 @@ describe("audience screen",()=>{
  });
  it("the word list now stops the products that reached the store on 30 Nov",async()=>{
   const {audienceCheck}=await import("../../supabase/functions/_shared/brain/selection");
-  for(const t of ["مولد كهربائي بنزين 8 كيلو واط","جزازة عشب كهربائية لاسلكية","مضخة مياه سطحية 0.5 حصان","تابلت SU16 بشاشة 9 بوصات","مجهر رقمي بشاشة 7 بوصة","سلم تلسكوبي من الألمنيوم"])
+  for(const t of ["مولد كهربائي بنزين 8 كيلو واط","جزازة عشب كهربائية لاسلكية","مضخة مياه سطحية 0.5 حصان","مجهر رقمي بشاشة 7 بوصة"])
    expect(audienceCheck({title:t})).toContain("off_brand");
+  // 10 Dec 2026: the store is for everyone. Men's and car products and household hand tools are no longer left out;
+  // power tools and vehicle parts are; phones, tablets and drones are kills; fashion is a kill.
+  const {riskCheck,fashionCheck,mapCategory}=await import("../../supabase/functions/_shared/brain/selection");
+  for(const t of ["ماكينة حلاقة رجالية قابلة للشحن","حامل هاتف مغناطيسي للسيارة","طقم مفكات 32 قطعة","سلم تلسكوبي من الألمنيوم","زيت لحية للرجال"])expect(audienceCheck({title:t})).toEqual([]);
+  expect(audienceCheck({title:"دريل كهربائي لاسلكي 21 فولت"})).toContain("power_tools");
+  expect(audienceCheck({title:"إطارات سيارة مقاس 15"})).toContain("vehicle_parts");
+  const kills=(title:string)=>riskCheck({title,categories:[],description:""}).kills;
+  expect(kills("تابلت SU16 بشاشة 9 بوصات")).toContain("phones_drones");expect(kills("درون بكاميرا 4K")).toContain("phones_drones");
+  expect(kills("حامل جوال للسيارة")).toEqual([]);
+  for(const t of ["عباية هودي سوداء، مقاس XL","حقيبة يد جلدية بقفل بصمة","4 أحجبة شيفون","سواران ذهبيان بسلسلة عملات","نظارات شمسية بإطار معدني","حذاء رياضي خفيف","غطاء حذاء من السيليكون، مقاس L","خاتم تسبيح ذكي، مقاس 19","محفظة جلدية رجالية","ساعة يد كوارتز"])expect(fashionCheck({title:t}),t).toBe(true);
+  for(const t of ["منظم أحذية بطابقين","خزانة ملابس ببابين","غسالة ملابس صغيرة","مجفف أحذية كهربائي","كريم تنظيف الأحذية البيضاء","ساعة حائط رقمية","ساعة ذكية مع سماعات","جوارب تقشير القدمين","حقيبة أم كبيرة لمستلزمات الطفل","كرسي تخييم مع حقيبة حمل","قفازات مطبخ سيليكون","مرتبة مقاس 200 سم","خاتم تسبيح إلكتروني بعدّاد"])expect(fashionCheck({title:t}),t).toBe(false);
+  expect(kills("عباية سوداء")).toContain("fashion");
+  expect(mapCategory({title:"ماكينة حلاقة رجالية",categories:[]})).toBe("grooming");expect(mapCategory({title:"مكنسة روبوت ذكية للمنزل",categories:[]})).toBe("appliances");
+  expect(mapCategory({title:"حامل هاتف للسيارة",categories:[]})).toBe("car");expect(mapCategory({title:"بخاخ منظف الدهون للمطبخ",categories:[]})).not.toBe("fashion");
   expect(audienceCheck({title:"مرتبة تدليك حراري لكامل الجسم"})).toEqual([]);
  });
 });
@@ -330,7 +344,7 @@ import {reviseFromReviews} from "../../supabase/functions/_shared/brain/runner.t
 import {WRITER_RULES_VERSION} from "../../supabase/functions/_shared/brain/prompts.ts";
 describe("what the shopper review finds goes back to the page writer",()=>{
  // A page the checker finds nothing wrong with (three questions, nothing invented).
- const CLEAN={title:"منتج مميز",benefit_line:"يرتّب يومكِ بخطوة بسيطة.",description:"وصف عربي واضح.",bullets:["فائدة أولى","فائدة ثانية","فائدة ثالثة"],
+ const CLEAN={title:"منتج مميز",benefit_line:"يرتّب يومك بخطوة بسيطة.",description:"وصف عربي واضح.",bullets:["فائدة أولى","فائدة ثانية","فائدة ثالثة"],
   faq:[{q:"هل هو سهل؟",a:"نعم، سهل الاستخدام."},{q:"هل يناسب البيت؟",a:"نعم، يناسب البيت."},{q:"هل يحتاج تركيب؟",a:"لا يحتاج تركيبا."}],
   seo:{title:"منتج مميز",meta_description:"وصف",slug:"product"},category:"home"};
  async function published(over:Parameters<typeof world>[0]={}){
@@ -373,7 +387,7 @@ describe("what the shopper review finds goes back to the page writer",()=>{
  },30_000);
  it("facts the store confirmed by hand reach every rewrite (6 Dec: the sofa's random design was dropped)",async()=>{
   const x=await published();
-  (x.listing as Record<string,unknown>).extras={page_facts:["يصلكِ شكل واحد من الأشكال الظاهرة في الصور، ويُحدَّد عشوائيًا."," ",7]};
+  (x.listing as Record<string,unknown>).extras={page_facts:["يصلك شكل واحد من الأشكال الظاهرة في الصور، ويُحدَّد عشوائيًا."," ",7]};
   await reviseFromReviews(x.deps);
   const sent=JSON.stringify(x.w.ai.seen.at(-1));
   expect(sent).toContain("MUST stay on the page");expect(sent).toContain("يُحدَّد عشوائيًا");
@@ -397,8 +411,8 @@ describe("what the shopper review finds goes back to the page writer",()=>{
  it("the writer has a fixed safety line for adult devices when the supplier gives none (4 Dec)",async()=>{
   const {readFileSync}=await import("node:fs");
   const src=readFileSync("supabase/functions/_shared/brain/prompts.ts","utf8");
-  for(const line of ["توقّفي عن الاستخدام إذا شعرتِ بألم أو دوار","لا تستخدميه على جلد مجروح أو متهيّج","لا تتركيه يعمل دون مراقبة","استخدميه في مكان جيد التهوية"])expect(src).toContain(line);
-  expect(WRITER_RULES_VERSION).toBe("2026-12-04d");
+  for(const line of ["توقّف عن الاستخدام إذا شعرت بألم أو دوار","لا تستخدمه على جلد مجروح أو متهيّج","لا تتركه يعمل دون مراقبة","استخدمه في مكان جيد التهوية"])expect(src).toContain(line);
+  expect(WRITER_RULES_VERSION).toBe("2026-12-10a");
   // A set piece that is itself a pack keeps the supplier's quantity and says what it holds (4 Dec: lunch-box set).
   expect(src).toContain("طقم 3 علب غداء مع حقيبة عازلة");
   expect(readFileSync("supabase/functions/_shared/brain/page-review.ts","utf8")).toContain("Never ask to split a pack into pieces");

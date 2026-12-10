@@ -2,7 +2,7 @@ import {describe,it,expect} from "vitest";
 import {img,editorialRemote} from "../lib/store/images";
 import {editorialSrcSet} from "../lib/store/editorial-srcset";
 
-const editorial=["hero","cat-home","cat-kitchen","cat-beauty","cat-fashion","cat-wellness","cat-organize"] as const;
+const editorial=["hero","cat-home","cat-kitchen","cat-beauty","cat-wellness","cat-organize"] as const;
 describe("portable licensed editorial media",()=>{
  it("serves every editorial image from the licensed image CDN",()=>{
   for(const key of editorial){

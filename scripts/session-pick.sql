@@ -1,12 +1,16 @@
 -- Session mode: candidates for the next wave of one store (read-only; run with the Supabase tool).
 -- Replace 'sa' (two places) and the limit. Returns products that are orderable at Taager, not on the store,
 -- and were last left out of a build only for room ("not_in_this_batch", "below_shortlist_cut", "category_cap",
--- "no_lead_photo") or never looked at, ranked by the build's own prefilter score. The session still reads the
--- names and drops anything off-audience (cars, tools, men, camping, CCTV, gaming, phones/tablets, licensed
--- characters, brand look-alikes, medical or slimming claims) before starting the build.
--- Since 10 Dec (PR #451) a build for chosen products keeps every priced pick: no 35% section cap (products whose
--- Taager category maps to no section all counted as "other" and were dropped). Still mix the sections for the store.
--- Most of what is left is off-audience (phones, drones, tools, camping, men's items): filter names by keyword.
+-- "no_lead_photo") or never looked at, ranked by the build's own prefilter score.
+-- 10 Dec 2026 (owner): the store is for EVERYONE and sells NO FASHION. Pick for the whole household: kitchen, home and
+-- decor, cleaning and laundry, home appliances, organising, beauty and personal care for women and men, men's
+-- grooming, mother and kids, wellness and fitness, household hand tools, small car accessories. Read the names and
+-- drop: fashion of any kind (clothing, abayas, hijabs, shoes, handbags, wallets, jewellery, wrist watches,
+-- sunglasses, anything sold by clothing, shoe or ring size), phones, tablets, drones, power tools, car parts and
+-- tyres, CCTV, gaming, weapons, medicine or slimming claims, licensed characters, brand look-alikes.
+-- The build kills fashion, phones and drones by itself (selection.ts fashionCheck, KILL_TITLE); the name filter below
+-- only saves the session from reading them.
+-- Since 10 Dec (PR #451) a build for chosen products keeps every priced pick: no 35% section cap. Still mix the sections.
 with last as (
   select distinct on (product_id) product_id, stage, reasons, prefilter_score
     from public.brain_product_analysis where store_code = 'sa'
@@ -30,5 +34,7 @@ select c.product_id, left(c.name, 70) as name, l.prefilter_score, coalesce(l.rea
    and not exists (select 1 from public.brain_product_analysis p where p.store_code = c.market and p.product_id = c.product_id
                     and p.content->'pictures'->>'main_ok' = 'false')
    and not coalesce(l.reasons ? 'no_lead_photo', false)
+   -- No fashion, phones or drones (the build would kill them anyway).
+   and c.name !~* '(عباي|فستان|قميص|بنطال|بنطلون|جاكيت|بيجام|حجاب|طرح[ةه]|حذاء|أحذية رياض|شبشب|صندل|حقيبة (يد|كتف|ظهر|خصر)|شنطة (يد|كتف|ظهر)|محفظ|سوار|أساور|قلاد|أقراط|مجوهرات|نظار(ة|ات) شمسي|ساعة (يد|نسائ|رجال)|مشد|كورسيه|مقاس (S|M|L|XL|[0-9]XL)|^(هاتف|جوال|موبايل|تابلت)|درون|drone)'
  order by l.prefilter_score desc nulls last, c.product_id desc
  limit 150;

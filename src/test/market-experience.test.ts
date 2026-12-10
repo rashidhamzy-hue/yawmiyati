@@ -11,8 +11,8 @@ describe("country-specific editorial experience",()=>{
   expect(new Set(codes.map(code=>marketExperience[code as keyof typeof marketExperience].heroImage)).size).toBe(5);
   for(const market of codes){
    const cfg=marketExperience[market as keyof typeof marketExperience];
-   expect(cfg.categoryOrder).toHaveLength(7);
-   expect(new Set(cfg.categoryOrder).size).toBe(7);
+   expect(cfg.categoryOrder).toHaveLength(11);
+   expect(new Set(cfg.categoryOrder).size).toBe(11);
    expect(cfg.categoryOrder.every(slug=>Object.hasOwn(cfg.categoryCaptions,slug))).toBe(true);
    expect(cfg.questions.every(q=>Boolean(q.question.trim())&&Boolean(q.answer.trim()))).toBe(true);
    for(const field of ["discoveryNote","beautyLinkLabel","homeLinkLabel","faqEyebrow","storyLinkLabel","storyBrowseLabel"] as const){expect(cfg[field].trim().length).toBeGreaterThan(3);}
@@ -20,7 +20,7 @@ describe("country-specific editorial experience",()=>{
  });
  it("preserves established Saudi hero and localized other-market CTAs",()=>{
   expect(marketExperience.sa.heroStart).toBe("كل يوم يستحق");
-  expect(marketExperience.sa.searchCta).toBe("ابحثي عمّا تريدين");
+  expect(marketExperience.sa.searchCta).toBe("ابحث عمّا تريد");
   for(const m of ["ae","om","eg","iq"] as const){
    expect(marketExperience[m].searchCta).toBe(marketExperience.sa.searchCta);
    expect(marketExperience[m].discoverDescription).toBe(marketExperience.sa.discoverDescription);

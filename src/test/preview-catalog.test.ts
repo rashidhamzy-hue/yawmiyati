@@ -8,7 +8,7 @@ describe("temporary 600-listing preview",()=>{
   const versions=previewOfferVersions(market);
   expect(versions).toHaveLength(120);
   expect(new Set(versions.map(v=>v.slug)).size).toBe(120);
-  expect(new Set(versions.map(v=>v.category_slug)).size).toBe(6);
+  expect(new Set(versions.map(v=>v.category_slug)).size).toBe(5);
   for(const v of versions){
    expect(v.market).toBe(market);
    expect(v.currency).toBe(markets[market].currency);

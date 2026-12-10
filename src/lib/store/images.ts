@@ -26,18 +26,24 @@ export const editorialRemote={
  "cat-home":photo("photo-1762529716272-b316f61502e7",1200),
  "cat-kitchen":photo("photo-1765341448915-57b22d2c53ae",1200),
  "cat-beauty":photo("photo-1778373620793-a369943bf9b3",1000),
- "cat-fashion":photo("photo-1559563458-527698bf5295",1000),
  "cat-wellness":photo("photo-1675149476008-83dbfa2ee917",1000),
  "cat-organize":photo("photo-1652349566831-1b41ce15ba6c",1000),
  // Mother & kids: a white baby dress in a crib, by Marius Muresan on Unsplash (Unsplash License). No people in the frame.
  "cat-kids":photo("photo-1764665818844-7cb4f51935d5",1000),
 } as const;
+/**
+ * Sections added on 10 Dec 2026 (cleaning, appliances, men's grooming, home tools, car accessories) borrow a photograph
+ * already licensed above until each has its own. A section is listed only once it holds 3+ products, so a borrowed
+ * photograph shows only then. Give a section its own photograph by adding a key to editorialRemote and pointing here.
+ */
+const borrowed={"cat-cleaning":"cat-organize","cat-appliances":"cat-home","cat-grooming":"cat-wellness","cat-tools":"cat-organize","cat-car":"hero"} as const;
 /** Same-origin paths for the page itself (see editorial-media.ts): the Worker serves the
  * Unsplash CDN's AVIF/WebP rendition, so no second connection is opened on mobile. */
 const local=(remote:string)=>{const u=new URL(remote);return editorialMediaPath(u.pathname.slice(1),Number(u.searchParams.get("w")),Number(u.searchParams.get("q")));};
 export const editorialLocal=Object.fromEntries(Object.entries(editorialRemote).map(([k,v])=>[k,local(v)])) as {readonly [K in keyof typeof editorialRemote]:string};
 export const img={
  ...editorialLocal,
+ ...(Object.fromEntries(Object.entries(borrowed).map(([k,v])=>[k,editorialLocal[v]])) as {readonly [K in keyof typeof borrowed]:string}),
  "p1":p1,"p2":p2,"p3":p3,"p4":p4,
  "p5":p5,"p6":p6,"p7":p7,"p8":p8,
 } as const;

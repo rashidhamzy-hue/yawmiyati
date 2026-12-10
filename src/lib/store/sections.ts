@@ -12,7 +12,8 @@ import {shopCopy} from "./shop-copy";
 
 export const SECTION_PHOTOS:Record<PublicCategorySlug,string>={
  kids:img["cat-kids"],home:img["cat-home"],kitchen:img["cat-kitchen"],beauty:img["cat-beauty"],
- fashion:img["cat-fashion"],wellness:img["cat-wellness"],organize:img["cat-organize"],
+ wellness:img["cat-wellness"],organize:img["cat-organize"],
+ cleaning:img["cat-cleaning"],appliances:img["cat-appliances"],grooming:img["cat-grooming"],tools:img["cat-tools"],car:img["cat-car"],
 };
 export type StoreSection={slug:PublicCategorySlug;name:string;caption:string;photo:string};
 export function storeSection(market:MarketCode,slug:string):StoreSection|null{

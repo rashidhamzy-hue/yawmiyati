@@ -100,7 +100,7 @@ function displayPrice(row:PublicListing,market:MarketCode){
 export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>{
  const lines:string[]=[
   "# Yawmiyati (يومياتي)","",
-  "> Yawmiyati is an Arabic online lifestyle store for home, kitchen and coffee, beauty and care, fashion accessories, wellness and smart organizing. It runs one store per country — Saudi Arabia, United Arab Emirates, Oman, Egypt and Iraq — with local prices, local delivery fees and cash on delivery.","",
+  "> Yawmiyati is an Arabic online lifestyle store for home, kitchen and coffee, cleaning, home appliances, beauty and personal care for women and men, mother and kids, wellness and smart organizing. It sells no fashion. It runs one store per country — Saudi Arabia, United Arab Emirates, Oman, Egypt and Iraq — with local prices, local delivery fees and cash on delivery.","",
   "- Language: Arabic. Every store is written in the same clear standard Arabic; only local facts differ (currency, delivery fee and time, country).",
   "- Payment: cash on delivery only. No card is needed to order.",
   "- Every order is confirmed with the customer by phone before it ships.",

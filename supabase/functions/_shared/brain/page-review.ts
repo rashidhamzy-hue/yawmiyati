@@ -26,7 +26,7 @@ export const reviewablePaused = (l: Pick<Live, "paused" | "updated_at" | "page_c
   // Only a PAGE pause: a product hidden for refusals or for supplier data does not come back through a page review.
   !!l.paused && l.paused.by === "brain" && (l.paused.kind ?? "page") === "page" && typeof l.paused.at === "string" && pageChanged(l) > Date.parse(l.paused.at);
 
-export const REVIEW_SYSTEM = `You check ONE product page of an Arabic online store for women in Saudi Arabia (cash on delivery) before shoppers see it.
+export const REVIEW_SYSTEM = `You check ONE product page of an Arabic online household store for everyone (men, women and families; cash on delivery) before shoppers see it.
 You get: what the page shows (JSON), the supplier's own data for the product and for each piece of a set, the facts our research confirmed on real web pages ("research_facts"), and some photos: the page's lead photo, then one photo per set piece, in the order of "set_pieces". The page's gallery has more photos that you do not see.
 Judge ONLY what the shopper sees on the page and in the photos. The supplier's data is for checking facts: it is never shown to her, so never report something that is only in the supplier's data.
 Before reporting that something is missing or unclear, look for it in EVERY field the shopper sees: title, subtitle, benefit_line, bullets, specs, in_box, how_to_use (its last step is the page's safety line), faq and description. Something stated in any of them is on the page.

@@ -6,7 +6,7 @@ do $$
 declare u uuid; r uuid; res jsonb; blk uuid; wht uuid; lone uuid; pg jsonb; n int;
   fin jsonb := '{"price":30,"originalPrice":20,"profit":10}';
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
-  tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"fashion","seo":{"slug":"%s"},"issues":[]}';
+  tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"home","seo":{"slug":"%s"},"issues":[]}';
 begin
  select user_id into u from public.dashboard_members where store_code = 'ae' limit 1;
  if u is null then raise exception 'No staging owner'; end if;

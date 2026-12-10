@@ -12,9 +12,9 @@ const row=(n:number,section:string,extra:Partial<PublicListing>={}):PublicListin
 describe("sections worth listing",()=>{
  it("lists every section when the counts are unknown",()=>{expect(listedSections("ae",null)).toEqual(storeSections("ae"));});
  it("leaves out an empty or nearly empty section, and keeps the one she is on",()=>{
-  const rows=[...Array.from({length:SECTION_MIN_PRODUCTS},(_,i)=>row(i,"beauty")),row(50,"fashion")];
+  const rows=[...Array.from({length:SECTION_MIN_PRODUCTS},(_,i)=>row(i,"beauty")),row(50,"car")];
   const counts=sectionCounts(rows);
-  expect(counts).toEqual({beauty:SECTION_MIN_PRODUCTS,fashion:1});
+  expect(counts).toEqual({beauty:SECTION_MIN_PRODUCTS,car:1});
   expect(listedSections("ae",counts).map(s=>s.slug)).toEqual(["beauty"]);
   expect(listedSections("ae",counts,"organize").map(s=>s.slug).sort()).toEqual(["beauty","organize"]);
  });

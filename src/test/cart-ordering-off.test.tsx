@@ -30,7 +30,7 @@ describe("cart and order page while ordering is off",()=>{
   expect(screen.getAllByText(/الطلب من هذا المتجر يُفتح قريبًا/)).toHaveLength(1);
   expect(container.querySelector("[data-continue]")).toBeNull();
   expect(container.querySelector("[data-order-bar]")).toBeNull();
-  expect(screen.queryByText("أكملي الطلب")).toBeNull();
+  expect(screen.queryByText("أكمل الطلب")).toBeNull();
   expect(document.body.classList.contains("yawmiyati-order-bar")).toBe(false);
   // The cash-on-delivery line is said once.
   expect(container.querySelectorAll("[data-cod-line]")).toHaveLength(1);

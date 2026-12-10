@@ -31,7 +31,7 @@ describe("daily offers: the brain's proposals",()=>{
   const out=proposeDailyOffers(inputs(shelf),sa);
   for(const o of out.filter(o=>o.kind==="quantity")){
    const l=shelf.find(x=>x.listing_id===o.listing_id)!;
-   expect(["beauty","fashion","home","organize"]).toContain(l.category);
+   expect(["beauty","home","organize","cleaning","grooming"]).toContain(l.category);
    expect(l.slug).not.toBe("dear"); // one piece over $60
   }
  });
@@ -205,7 +205,7 @@ describe("daily offers: the section",()=>{
   state.data={...d,offers:[...d.offers,{id:"5",kind:"delivery",listing_id:"e",slug:"mug",title:"كوب",image:null,category:null,quantity:1,price_minor:12900,regular_minor:15700,was_price_minor:null}]};
   const fd=renderToStaticMarkup(<DailyOffersSection market="sa"/>);
   expect(fd).toContain("توصيل مجاني اليوم");expect(fd).toContain('data-daily-offer="delivery"');expect(fd.match(/<s /g)).toHaveLength(1);
-  expect(fd.match(/data-free-delivery-today/g)).toHaveLength(1);expect(fd).toContain('data-daily-saving="2800"');expect(fd).toContain("وفّري 28");
+  expect(fd.match(/data-free-delivery-today/g)).toHaveLength(1);expect(fd).toContain('data-daily-saving="2800"');expect(fd).toContain("وفّر 28");
   vi.doUnmock("../lib/store/daily-offers");
  });
 });

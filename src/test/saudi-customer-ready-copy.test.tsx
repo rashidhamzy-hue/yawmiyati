@@ -25,12 +25,12 @@ it.each(["help","terms","privacy","shipping-returns"] as const)(
  if(topic==="shipping-returns"){
   expect(container.textContent).toContain(customerServiceCopy.sa.shipping);
   expect(container.textContent).toContain(customerServiceCopy.sa.returns);
-  expect(container.textContent).toContain("حقوقكِ النظامية");
+  expect(container.textContent).toContain("حقوقك النظامية");
  }
 });
 it.each(["cart","checkout","order"] as const)(
  "keeps Saudi %s non-transactional",(type)=>{
  const {container}=render(<StoreCommerceGuard market="sa" type={type}/>);
  expect(container.textContent).not.toMatch(/شراء الآن|طلب ناجح|سيكون متاحاً/);
- expect(screen.queryByRole("button",{name:/ادفعي|تأكيد الطلب|شراء الآن/})).toBeNull();
+ expect(screen.queryByRole("button",{name:/ادفع|تأكيد الطلب|شراء الآن/})).toBeNull();
 });
