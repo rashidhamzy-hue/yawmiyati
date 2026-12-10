@@ -36,7 +36,9 @@ try{
  for(const path of paths)write(path,"export const safe = true;\n");
  write("src/routes/__root.tsx",'export const meta = { name: "robots", content: "noindex,nofollow" };\n');
  write("src/routes/sa.index.tsx",'export const seo = {name:"robots",content:"noindex,nofollow"};\n');
- write("src/routes/sa.search.tsx",'export const seo = {name:"robots",content:"noindex,nofollow"};\n');
+ // The search route hands its robots value to shareMeta, which writes the tag (10 Dec 2026).
+ write("src/routes/sa.search.tsx",'export const meta = shareMeta("sa",{title:"t",description:"d",robots:"noindex,nofollow"},"/search");\n');
+ write("src/lib/seo/share-meta.ts",'export const shareMeta=(market,m)=>[{name:"robots",content:m.robots}];\n');
  check(true,"baseline");
  // Deliberately split the quote onto the next line to catch an incorrect
  // literal "\\n" splitter and a doubly escaped regex.
