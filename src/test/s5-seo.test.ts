@@ -140,7 +140,8 @@ describe("crawler files",()=>{
    const set=readFileSync(`src/routes/${m}.set.$slug.tsx`,"utf8"),offers=readFileSync(`src/routes/${m}.offers.tsx`,"utf8");
    expect(set).toContain(`canonicalLink("${m}","/set/"+params.slug)`);
    expect(offers).toContain(`canonicalLink("${m}","/offers")`);
-   for(const file of [set,offers])expect(file).toContain('{name:"robots",content:"noindex,nofollow"}');
+   expect(set).toContain('{name:"robots",content:"noindex,nofollow"}');
+   expect(offers).toContain('robots:"noindex,nofollow"},"/offers")');
   }
  });
  it("an unreachable catalog still yields a valid sitemap",async()=>{

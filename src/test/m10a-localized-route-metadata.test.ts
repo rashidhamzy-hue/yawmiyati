@@ -32,7 +32,8 @@ describe("M10A localized prelaunch route metadata",()=>{
    for(const [suffix,fn] of [["info.$topic","infoPageMetadata"],["c.$slug","categoryPageMetadata"],["story","storyPageMetadata"]] as const){
     const file=readFileSync("src/routes/"+market+"."+suffix+".tsx","utf8");
     expect(file).toContain(fn);
-    expect(file).toContain("m.robots");
+    // The share-card helper writes title, description and m.robots (share-meta.ts).
+    expect(file).toContain("shareMeta(\""+market+"\",m,");
    }
    // Product routes share one server-rendered head helper (S5).
    expect(readFileSync("src/routes/"+market+".p.$slug.tsx","utf8")).toContain("productHead(\""+market+"\"");
@@ -40,5 +41,6 @@ describe("M10A localized prelaunch route metadata",()=>{
   const shared=readFileSync("src/lib/seo/route-head.ts","utf8");
   expect(shared).toContain("productPageMetadata");
   expect(shared).toContain("m.robots");
+  expect(readFileSync("src/lib/seo/share-meta.ts","utf8")).toContain('{name:"robots",content:m.robots}');
  });
 });
