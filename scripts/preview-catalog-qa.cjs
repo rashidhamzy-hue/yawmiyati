@@ -34,7 +34,7 @@ async function main(){
   await page.getByRole("button",{name:"زيادة الكمية"}).click();
   const door=await page.locator("[data-door-total]").innerText();
   assert.notEqual(door,before);
-  await page.locator("[data-mobile-buybar]").getByRole("button",{name:"اشترِ الآن"}).click();
+  await page.locator("[data-mobile-buybar]").getByRole("button",{name:"اشتري الآن"}).click();
   await page.locator("[data-cart-door-total]").waitFor();
   assert.equal(await page.locator("[data-cart-door-total]").innerText(),door);
   assert.ok(await page.getByRole("button",{name:/^(تأكيد الطلب|إرسال الطلب)$/}).isDisabled());

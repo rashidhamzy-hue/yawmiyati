@@ -54,7 +54,7 @@ function answer(fn,body,m){
   return {listing_id:r.listing_id,market:m,release:"public_approved",category:r.approved_category_slugs[0],
    page:{title:r.title,subtitle:"تفصيل صغير يسهّل يومك",description:"تصميم عملي يناسب الاستعمال اليومي، بخامات سهلة التنظيف وحجم لا يأخذ مساحة كبيرة.\n\nيصلك جاهزًا للاستعمال مع تعليمات واضحة.",
     bullets:["سهل الاستعمال والتنظيف","حجم مناسب للتخزين","خامات متينة للاستعمال اليومي","مناسب كهدية"],benefit_line:"راحة أكثر في تفاصيل يومك",
-    in_box:["القطعة الأساسية","دليل الاستعمال"],how_to_use:["أخرج القطعة من العلبة.","اتبع التعليمات المرفقة.","نظّفيها بعد كل استعمال."],
+    in_box:["القطعة الأساسية","دليل الاستعمال"],how_to_use:["أخرج القطعة من العلبة.","اتبع التعليمات المرفقة.","نظّفها بعد كل استعمال."],
     specs:[{label:"اللون",value:"أبيض"},{label:"الوزن",value:"350 غرامًا"},{label:"المقاس",value:"20 × 12 سم"}],
     faq:[{q:"هل يحتاج إلى بطاريات؟",a:"لا، يعمل بالشحن عبر كابل USB المرفق."},{q:"كيف أنظّفه؟",a:"بقطعة قماش مبلّلة، ويُترك حتى يجفّ تمامًا."}],seo:{title:r.title,description:r.title}},
    images:[0,1,2].map(i=>({id:pic((Number(r.rank)+i)%14),alt:r.title})),videos:[],bundle:r.kind==="bundle"?[{name:"برطمان زجاجي",quantity:12,image:null},{name:"ملصقات أسماء التوابل",quantity:1,image:null}]:[],
