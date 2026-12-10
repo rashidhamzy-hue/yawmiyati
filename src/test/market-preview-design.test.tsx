@@ -9,17 +9,17 @@ describe("Yawmiyati premium storefront",()=>{
   expect(screen.getByRole("navigation",{name:"التنقل الرئيسي"})).toBeTruthy();
   expect(screen.getByText("البلد والعملة: المملكة العربية السعودية، ريال سعودي").closest("summary")!).toBeTruthy();
   expect(screen.getByRole("link",{name:/الانتقال إلى المحتوى/})).toBeTruthy();
-  expect(screen.getByRole("heading",{name:"اختيارات تناسب يومكِ"})).toBeTruthy();
-  expect(screen.getByRole("link",{name:/اكتشفي منتجات العناية/}).getAttribute("href")).toBe("/sa/c/beauty");
-  expect(screen.getByRole("link",{name:/اكتشفي لمسات البيت/}).getAttribute("href")).toBe("/sa/c/home");
-  fireEvent.click(screen.getByRole("button",{name:"ابحثي عمّا تريدين"}));
+  expect(screen.getByRole("heading",{name:"اختيارات تناسب يومك"})).toBeTruthy();
+  expect(screen.getByRole("link",{name:/اكتشف منتجات العناية/}).getAttribute("href")).toBe("/sa/c/beauty");
+  expect(screen.getByRole("link",{name:/اكتشف لمسات البيت/}).getAttribute("href")).toBe("/sa/c/home");
+  fireEvent.click(screen.getByRole("button",{name:"ابحث عمّا تريد"}));
   expect(screen.getByRole("dialog",{name:"البحث في يومياتي"})).toBeTruthy();
   fireEvent.click(screen.getByRole("button",{name:"إغلاق البحث"}));
   expect(screen.getByRole("heading",{name:"أسئلة شائعة"})).toBeTruthy();
-  expect(screen.queryByRole("button",{name:/أضيفي إلى السلة|شراء الآن|اطلبي الآن/})).toBeNull();
+  expect(screen.queryByRole("button",{name:/أضف إلى السلة|شراء الآن|اطلب الآن/})).toBeNull();
   expect(screen.queryByText(/قريبًا|قريباً|مرحلة التحضير|قبل الإطلاق/)).toBeNull();
   // The assistant loads once the browser is idle, after the first paint.
-  fireEvent.click(await screen.findByRole("button",{name:"اسألي مساعدة يومياتي"},{timeout:4000}));
+  fireEvent.click(await screen.findByRole("button",{name:"اسأل مساعدة يومياتي"},{timeout:4000}));
   expect(screen.getByRole("dialog",{name:"مساعدة يومياتي"})).toBeTruthy();
   // A suggested question is answered from the store's published policy text.
   fireEvent.click(screen.getByRole("button",{name:"كيف أدفع ومتى يصل الطلب؟"}));
@@ -33,7 +33,7 @@ describe("Yawmiyati premium storefront",()=>{
  });
  it("keeps a protected product detail unavailable without a configured catalog",()=>{
   render(<MarketPreview market="ae" slug="not-a-product"/>);
-  expect(screen.getByText("اكتشفي أقسام يومياتي")).toBeTruthy();
+  expect(screen.getByText("اكتشف أقسام يومياتي")).toBeTruthy();
   expect(screen.queryByText(/سعر تجريبي/)).toBeNull();
  });
 });

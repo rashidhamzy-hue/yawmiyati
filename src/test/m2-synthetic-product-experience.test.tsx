@@ -48,7 +48,7 @@ describe("isolated owner-only simulation component",()=>{
   expect(screen.getByText("DEMO · SIMULATION ONLY")).toBeTruthy();
   expect(screen.getByText(/30 نتيجة اصطناعية/)).toBeTruthy();
   expect(container.querySelector('[data-simulation-only="true"]')).toBeTruthy();
-  expect(screen.queryByRole("button",{name:/شراء|اطلب|ادفعي|إضافة للسلة/})).toBeNull();
+  expect(screen.queryByRole("button",{name:/شراء|اطلب|ادفع|إضافة للسلة/})).toBeNull();
   expect(container.querySelector('form[action]')).toBeNull();
  });
  it("filters, sorts, opens gallery and updates variant without purchase",()=>{

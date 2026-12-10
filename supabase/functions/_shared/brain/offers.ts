@@ -93,11 +93,11 @@ export function comboProfit(items: { cost_minor: number; quantity: number }[], p
  * Quantity deals only where buying several is natural (1 Dec 2026, first real Saudi proposals: "2 ride-on cars for 1,699
  * SAR", "4 tricycles", then "3 playpens", "2 baby rockers", "3 exercise pedals"): one piece costs at most this much, the
  * product is not already a set of pieces, and it is in a section where she buys for herself AND for family or as gifts
- * (hair oil, an abaya, a bag, a storage box, a Quran speaker). Children's gear, kitchen machines and fitness or massage
+ * (hair oil, a cleaning spray, a storage box, a Quran speaker). Children's gear, kitchen machines and fitness or massage
  * devices are bought once.
  */
 export const QUANTITY_MAX_SINGLE_USD = 60;
-export const QUANTITY_SECTIONS: readonly string[] = ["beauty", "fashion", "home", "organize"];
+export const QUANTITY_SECTIONS: readonly string[] = ["beauty", "home", "organize", "cleaning", "grooming"];
 /** The smallest saving worth calling a deal: under 5% ("save 9 SAR on 298") reads as no deal at all. */
 export const QUANTITY_MIN_SAVING_BPS = 500;
 /**

@@ -1,13 +1,17 @@
 import type {PublicListing} from "./public-catalog";
-export type SearchCategory="kids"|"home"|"kitchen"|"beauty"|"fashion"|"wellness"|"organize";
+export type SearchCategory="kids"|"home"|"kitchen"|"beauty"|"wellness"|"organize"|"cleaning"|"appliances"|"grooming"|"tools"|"car";
 export const SEARCH_GROUPS=[
  {slug:"kids",title:"الأم والطفل",terms:["اطفال","طفل","رضع","رضيع","مولود","بيبي","العاب","حضانة","kids","baby","toys"]},
  {slug:"home",title:"المنزل والديكور",terms:["منزل","بيت","ديكور","اثاث","غرفة","home","decor","furniture"]},
  {slug:"kitchen",title:"المطبخ والقهوة",terms:["مطبخ","قهوة","كوب","اكواب","دلة","دله","coffee","kitchen","cup"]},
  {slug:"beauty",title:"الجمال والعناية",terms:["جمال","مكياج","بشرة","عناية","كريم","سيروم","beauty","skincare","serum"]},
- {slug:"fashion",title:"الأزياء والإكسسوارات",terms:["ازياء","موضة","ملابس","عباية","حقيبة","اكسسوارات","fashion","accessories","bag"]},
  {slug:"wellness",title:"الراحة والاسترخاء",terms:["راحة","رفاهية","استرخاء","عطر","شمعة","wellness","relax"]},
  {slug:"organize",title:"التنظيم الذكي",terms:["تنظيم","ترتيب","تخزين","صندوق","رفوف","organize","storage","organizer"]},
+ {slug:"cleaning",title:"التنظيف والغسيل",terms:["تنظيف","منظف","غسيل","ممسحة","بقع","cleaning","clean","laundry","mop"]},
+ {slug:"appliances",title:"الأجهزة المنزلية",terms:["اجهزة","جهاز","مكنسة","غسالة","مروحة","مدفأة","مكواة","appliances","vacuum","fan","heater"]},
+ {slug:"grooming",title:"عناية الرجل",terms:["رجالي","رجال","لحية","حلاقة","ماكينة","grooming","beard","shaver","men"]},
+ {slug:"tools",title:"أدوات المنزل",terms:["ادوات","عدة","مفك","تصليح","صيانة","tools","repair","screwdriver"]},
+ {slug:"car",title:"إكسسوارات السيارة",terms:["سيارة","سيارات","car","auto"]},
 ] as const;
 // Bidirectional synonym sets: colloquial and standard Arabic, and the English word a shopper may type ("chair" → كرسي).
 // Arabic is compared after normalizeSearch (أ/إ/آ → ا, ة → ه, ى → ي), and a title word also matches with a leading
@@ -18,8 +22,7 @@ const synonymGroups=[
  ["بشرة","بشره","عناية","عنايه","سيروم","skin","skincare","serum"],
  ["كريم","cream","lotion","لوشن"],
  ["تنظيم","ترتيب","تخزين","منظم","organizer","organiser","storage"],
- ["حقيبة","حقيبه","شنطة","شنطه","bag","bags","handbag"],
- ["عباية","عبايه","عباءة","عباءه","abaya"],
+ ["حقيبة","حقيبه","شنطة","شنطه","bag","bags"],
  ["بيت","منزل","ديكور","home","decor"],
  ["هدية","هديه","هدايا","gift","gifts"],
  ["عطر","عطور","perfume","fragrance"],
@@ -37,14 +40,14 @@ const synonymGroups=[
  ["خزانة","خزانه","دولاب","cabinet","wardrobe","closet"],
  ["اضاءة","اضاءه","مصباح","لمبة","ابجورة","ليد","lamp","light","lighting","led"],
  ["دراجة","دراجه","سيكل","bike","bicycle"],["سكوتر","scooter"],
- ["حذاء","احذية","احذيه","جزمة","shoes","shoe"],["ملابس","clothes","clothing"],
+ ["حذاء","احذية","احذيه","جزمة","shoes","shoe"],["ملابس","غسيل","clothes","clothing","laundry"],["تنظيف","منظف","cleaning","cleaner","clean"],["ممسحة","ممسحه","mop"],
  ["طاولة","طاوله","table","desk"],["لعبة","لعبه","العاب","toy","toys","game"],
  ["عربة","عربه","stroller","trolley"],["سيارة","سياره","car"],
  ["مرآة","مرايه","mirror"],["رف","رفوف","ستاند","shelf","rack","stand"],["سلة","سله","basket"],
  ["صندوق","علبة","علب","box","container"],["زجاجة","زجاجه","قارورة","مطارة","bottle"],["كوب","اكواب","مج","cup","mug"],
  ["مرطب","فواحة","فواحه","humidifier","diffuser"],["مروحة","مروحه","fan"],["دفاية","مدفاة","heater"],["مكيف","مبرد","cooler"],
  ["ميزان","scale"],["منشفة","منشفه","فوطة","towel"],["بطانية","بطانيه","blanket"],["ستارة","ستاره","curtain"],["سجادة","سجاده","rug","carpet","mat"],
- ["فستان","dress"],["اكسسوارات","اكسسوار","accessories","jewelry"],["اظافر","مناكير","nail","nails"],
+ ["اكسسوارات","اكسسوار","accessories"],["حلاقة","حلاقه","ماكينة","shaver","trimmer","razor"],["لحية","لحيه","ذقن","beard"],["رجالي","رجال","men","mens"],["ادوات","عدة","عده","tools","tool"],["مفك","screwdriver"],["اظافر","مناكير","nail","nails"],
  ["تمارين","رياضة","رياضه","لياقة","fitness","exercise","sport","yoga","gym"],
  ["سماعة","سماعه","سماعات","speaker","headphones","earphones"],["شاحن","charger"],["حامل","holder"],
  ["شاي","tea"],["سكين","سكاكين","knife","knives"],["مضخة","مضخه","pump"],["حوض","مغسلة","sink"],["حمام","bath","bathroom"],

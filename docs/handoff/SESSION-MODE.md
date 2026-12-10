@@ -12,8 +12,10 @@ branch `brain-session` + workflow "Brain session answers" (`scripts/session-answ
 ## One wave, step by step
 
 1. **Pick the products** (the session's judgement; the build's own rules still run on them): from `taager_catalog`
-   for the store, not already on the store (`brain_listings`), women's sections (beauty, home, kitchen, organise,
-   mother & kids, wellness, fashion), no licensed characters, no off-audience items (CCTV, camping, tools for men),
+   for the store, not already on the store (`brain_listings`), for everyone (10 Dec 2026): kitchen, home, cleaning,
+   home appliances, organise, beauty and personal care for women and men, men's grooming, mother & kids, wellness,
+   household hand tools, small car accessories; NO fashion (anything worn, carried as fashion or sold by size), no
+   phones, tablets or drones, no power tools, car parts, CCTV or gaming, no licensed characters,
    one product per family (no colour or pack twins), lead photo shows the product itself. Best sellers first
    (Taager's own rank and featured lists). Up to 200 per build; 100 is a comfortable wave.
 2. **Start the build**: push `control/<store>-<n>-start.json` to `brain-session`:

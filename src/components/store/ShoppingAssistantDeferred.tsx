@@ -5,7 +5,7 @@ import {ASSISTANT_EVENT,openAssistant} from "@/lib/store/assistant-open";
 const Loaded=lazy(()=>import("./ShoppingAssistant").then(m=>({default:m.ShoppingAssistant})));
 /**
  * The shopping assistant is not needed for the first paint: its code is fetched once the browser is idle,
- * so the hero picture and the first products never wait for it. A tap on «اسألي» (tab bar, product page) before that
+ * so the hero picture and the first products never wait for it. A tap on «اسأل» (tab bar, product page) before that
  * loads it at once and is replayed when it is ready, so the first tap always opens it.
  */
 export function ShoppingAssistant(props:ComponentProps<typeof Eager>){

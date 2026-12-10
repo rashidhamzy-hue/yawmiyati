@@ -87,7 +87,7 @@ export const STORE_CHECK_RULES: Record<string, string> = {
   under_taager_minimum: "priced under Taager's minimum selling price",
   margin_above_band: "profit above the margin band: the price may be too high to sell",
   margin_below_band: "profit under the margin band or the floor (Saudi $5, elsewhere $2)",
-  no_quantity_deal: "she would buy several (beauty, fashion, home, organizing, up to $60) and Taager sells 2+ cheaper, but no quantity deal is on",
+  no_quantity_deal: "a shopper would buy several (beauty, grooming, home, cleaning, organizing, up to $60) and Taager sells 2+ cheaper, but no quantity deal is on",
   no_category: "not in any store section",
   duplicate_on_store: "the same product is on the store twice (a Taager pack of it that cannot fold into its card, or the same SKU listed twice)",
   same_product_twice: "another product on the store has the same Taager name (the same product under another Taager SKU): keep one card",
@@ -115,7 +115,7 @@ export const STORE_CHECK_RULES: Record<string, string> = {
 };
 /** Findings that clear by themselves (nothing to do). Same list as the daily loop (supabase/functions/_shared/learn/daily.ts SELF_HEALING). */
 export const STORE_CHECK_SELF_HEALING: ReadonlySet<string> = new Set(["hidden_out_of_stock"]);
-export const SECTION_NAMES: Record<string, string> = { kids: "Mother & kids", home: "Home", kitchen: "Kitchen & coffee", beauty: "Beauty", fashion: "Fashion & accessories", wellness: "Comfort & relaxation", organize: "Smart organising" };
+export const SECTION_NAMES: Record<string, string> = { kids: "Mother & kids", home: "Home", kitchen: "Kitchen & coffee", beauty: "Beauty", wellness: "Comfort & relaxation", organize: "Smart organising", cleaning: "Cleaning & laundry", appliances: "Home appliances", grooming: "Men's grooming", tools: "Home tools", car: "Car accessories" };
 
 export type TaagerPickList = { ids: number[]; total: number; missing: number; site_read: boolean; site_skus?: number; error?: string };
 export type WooStatus = { connected: boolean; site_url: string; connected_at?: string; permissions?: string };

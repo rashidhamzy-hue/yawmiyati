@@ -51,7 +51,7 @@ async function main(){
   const categoryGrid=page.locator("[data-section-products]");
   await categoryGrid.locator('article a[href*="/p/preview-"]').first().waitFor({timeout:20000});
   const switches=page.locator("[data-section-switch]");
-  for(const slug of ["kitchen","beauty","fashion","wellness","organize","home"]){
+  for(const slug of ["kitchen","beauty","wellness","organize","home"]){
    await switches.locator('a[href$="/c/'+slug+'"]').click();
    await page.waitForURL(new RegExp("/"+market+"/c/"+slug+"$"));
    // Preview products only appear once the page is running in the browser (the first HTML may already carry products

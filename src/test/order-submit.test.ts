@@ -52,7 +52,7 @@ function world(opts:{checkout?:boolean;undelivered?:number;failTimes?:number;fee
  };
  return {deps:{rpc,connector,hashKey:KEY,caller:"203.0.113.9|test"} as SubmitDeps,connector,orders,calls};
 }
-const form={name:"سارة أحمد",phone:"0512345678",city:"الرياض",address:"حي النخيل، شارع العليا، مبنى 12",notes:"اتصلي قبل التوصيل"};
+const form={name:"سارة أحمد",phone:"0512345678",city:"الرياض",address:"حي النخيل، شارع العليا، مبنى 12",notes:"اتصل قبل التوصيل"};
 const body=(over:Record<string,unknown>={})=>({market:"sa",event_id:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",lines:[{kind:"item",listing_id:A,quantity:2},{kind:"item",listing_id:C,quantity:1}],form,destination:"منطقة الرياض",
  expected_total_minor:16000+4000+2800,attribution:{first:{source:"instagram",medium:"paid",campaign:"launch",click_ids:{fbclid:"abc"}},last:{source:"facebook",medium:"paid",campaign:"winter-kitchen",click_ids:{fbclid:"xyz"}}},...over});
 

@@ -15,8 +15,8 @@ export type InfoTopic="help"|"privacy"|"terms"|"shipping-returns";
 const visuals:Record<InfoTopic,{hero:string;accent:string;secondary:string}>={
  help:{hero:img["cat-kitchen"],accent:img["cat-home"],secondary:img["cat-beauty"]},
  privacy:{hero:img["cat-home"],accent:img["cat-wellness"],secondary:img["cat-organize"]},
- terms:{hero:img["cat-organize"],accent:img["cat-home"],secondary:img["cat-fashion"]},
- "shipping-returns":{hero:img["cat-fashion"],accent:img["cat-kitchen"],secondary:img["cat-organize"]},
+ terms:{hero:img["cat-organize"],accent:img["cat-home"],secondary:img["cat-kitchen"]},
+ "shipping-returns":{hero:img["cat-organize"],accent:img["cat-kitchen"],secondary:img["cat-home"]},
 };
 /** Help, privacy and terms come from the market dictionary (page-copy.ts); the shipping page keeps its own market file. */
 function infoPage(market:MarketCode,topic:InfoTopic){

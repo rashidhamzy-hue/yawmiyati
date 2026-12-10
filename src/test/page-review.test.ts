@@ -165,8 +165,8 @@ describe("shopper review: the supplier's data it checks against",()=>{
 
 describe("the reviewer sees every field the shopper sees",()=>{
  it("includes the how-to-use steps (the safety line) and the questions",()=>{
-  const {view}=shopperView({page:{title:"كرسي هزاز",how_to_use:["ضعي الطفل","لا تتركي طفلكِ دون مراقبة أثناء الاستخدام"],faq:[{q:"لأي عمر؟",a:"حتى 18 كجم."}]}});
-  expect(view.how_to_use).toEqual(["ضعي الطفل","لا تتركي طفلكِ دون مراقبة أثناء الاستخدام"]);
+  const {view}=shopperView({page:{title:"كرسي هزاز",how_to_use:["ضع الطفل","لا تترك طفلك دون مراقبة أثناء الاستخدام"],faq:[{q:"لأي عمر؟",a:"حتى 18 كجم."}]}});
+  expect(view.how_to_use).toEqual(["ضع الطفل","لا تترك طفلك دون مراقبة أثناء الاستخدام"]);
   expect(view.faq).toEqual([{q:"لأي عمر؟",a:"حتى 18 كجم."}]);
  });
 });

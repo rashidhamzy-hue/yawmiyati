@@ -50,7 +50,7 @@ describe("M10C mobile storefront details",()=>{
  it.each(["sa","ae","om","eg","iq"] as const)("%s search overlay uses local COD wording",market=>{
   const {container}=render(<StoreSearchOverlay market={market} open onClose={()=>{}}/>);
   expect(container.textContent).toContain(customerServiceCopy[market].payment);
-  const input=screen.getByRole("searchbox",{name:"ابحثي في منتجات يومياتي"});
+  const input=screen.getByRole("searchbox",{name:"ابحث في منتجات يومياتي"});
   fireEvent.change(input,{target:{value:"قهوة"}});
   const clear=screen.getByRole("button",{name:"مسح البحث"});
   expect(clear.className).toContain("min-w-12");
@@ -59,7 +59,7 @@ describe("M10C mobile storefront details",()=>{
  });
  it.each(["sa","ae","om","eg","iq"] as const)("%s category and checkout use customer language, not database architecture",market=>{
   const category=render(<StoreCategoryPage market={market} slug="kitchen"/>);
-  const expectedHeading="اكتشفي ما يناسب يومكِ"; // the same sentence in every market
+  const expectedHeading="اكتشف ما يناسب يومك"; // the same sentence in every market
   expect(category.container.textContent).toContain(expectedHeading);
   expect(category.container.querySelector("h1")?.textContent).toBe("المطبخ والقهوة");
   expect(category.container.textContent).not.toMatch(/لا يدّعي تصنيف|معلومات معتمدة/);
@@ -70,7 +70,7 @@ describe("M10C mobile storefront details",()=>{
  });
  it("assistant visibility moves composer above mobile nav and removes global state on close/unmount",async()=>{
   const {unmount}=render(<><StoreFooter market="sa"/><ShoppingAssistant market="sa" products={[]}/></>);
-  const button=screen.getByRole("button",{name:"اسألي مساعدة يومياتي"});
+  const button=screen.getByRole("button",{name:"اسأل مساعدة يومياتي"});
   fireEvent.click(button);
   await waitFor(()=>expect(document.body.classList.contains("yawmiyati-assistant-open")).toBe(true));
   expect(screen.getByRole("dialog",{name:"مساعدة يومياتي"})).toBeTruthy();

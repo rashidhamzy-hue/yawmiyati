@@ -9,7 +9,7 @@ const path=require("node:path");
 const base=process.env.QA_BASE_URL||"http://127.0.0.1:4173";
 const out=path.join(process.cwd(),"docs","qa");
 const now=Date.now(),iso=ms=>new Date(now+ms).toISOString(),H=3600e3;
-const page1={title:"مرتبة التدليك الحراري لكامل الجسم",benefit_line:"استرخاء بعد يوم طويل، في بيتكِ.",description:"مرتبة تدليك بعشر نقاط اهتزاز وخاصية التدفئة، تُفرد على السرير أو الأريكة وتُطوى بعد الاستخدام.",
+const page1={title:"مرتبة التدليك الحراري لكامل الجسم",benefit_line:"استرخاء بعد يوم طويل، في بيتك.",description:"مرتبة تدليك بعشر نقاط اهتزاز وخاصية التدفئة، تُفرد على السرير أو الأريكة وتُطوى بعد الاستخدام.",
  bullets:["عشر نقاط اهتزاز موزعة على الظهر والساقين","خاصية تدفئة لمنطقة الظهر","جهاز تحكم بيد واحدة","تُطوى وتُحفظ بسهولة"],specs:[{label:"عدد نقاط الاهتزاز",value:"10"},{label:"طريقة التشغيل",value:"كهرباء"}],
  faq:[{q:"هل يمكن استخدامها على الأريكة؟",a:"نعم، تُفرد على أي سطح مستوٍ."}],issues:[]};
 const item=(id,title,price,profit,extra={})=>({product_id:id,variation_id:0,title,family_key:null,offer_kind:"single",category:"wellness",stage:"selected",prefilter_score:5,score:5,economics:{},research:null,

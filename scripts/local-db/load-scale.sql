@@ -6,7 +6,7 @@
 -- Every figure is invented (no supplier cost is real). The store is switched to "visible" so the public functions answer.
 do $$
 declare m text; u uuid; r uuid; n integer; pad text := repeat('وصف تفصيلي للمنتج يشرح الخامة والمقاس وطريقة الاستخدام. ', 30);
-  img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg'; today date; cats text[] := array['kids','home','kitchen','beauty','fashion','wellness','organize'];
+  img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg'; today date; cats text[] := array['kids','home','kitchen','beauty','wellness','organize','cleaning','appliances','grooming','tools','car'];
 begin
   select user_id into u from public.dashboard_members limit 1;
   perform set_config('request.jwt.claim.sub', u::text, true);
