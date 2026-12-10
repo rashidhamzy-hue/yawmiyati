@@ -19,6 +19,8 @@ const build=(market:MarketCode)=>{
  // Sub-sections of a section page (sub-sections.ts reads them from the product's title); "section:id" → label.
  subAll:"الكل",subLabel:"تصفية حسب النوع",
  subSections:{"home:appliances":"الأجهزة المنزلية","home:cleaning":"التنظيف والعناية","home:storage":"التنظيم والتخزين","home:comfort":"الراحة","home:decor":"الديكور والإضاءة",
+  "appliances:cooling":"التبريد والتهوية","appliances:heating":"التدفئة","appliances:laundry":"الغسيل والكي","appliances:floors":"المكانس والتنظيف",
+  "cleaning:floors":"المماسح","cleaning:laundry":"الغسيل والنشر","cleaning:bathroom":"الحمام والتصريف","cleaning:surfaces":"الأسطح والمطبخ",
   "kitchen:prep":"تحضير الطعام","kitchen:cooking":"أجهزة الطهي","kitchen:drinks":"القهوة والمشروبات","kitchen:storage":"الحفظ والتنظيم","kitchen:cleaning":"تنظيف المطبخ",
   "beauty:grooming":"الحلاقة وإزالة الشعر","beauty:hair":"العناية بالشعر","beauty:makeup":"المكياج","beauty:skin":"العناية بالبشرة","beauty:body":"العناية بالجسم",
   "kids:seats":"كراسي ومقاعد","kids:rideons":"دراجات وسيارات","kids:play":"ألعاب","kids:care":"عناية وأمان",

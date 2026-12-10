@@ -26,37 +26,44 @@ export type CustomerServiceCopy={
  readonly shippingIntro:string;
  readonly preCheckoutNotice:string;
 };
+/**
+ * Returns, 10 Dec 2026 (external review: say it plainly in every market), from confirmed facts only.
+ * Every confirmed window says it counts from receipt of the order. Iraq has no confirmed window yet (the two
+ * published readings disagree and the owner's decision is pending in /admin; see docs/handoff/SESSION-10.md):
+ * its line states what both agree on (a defective or different product can be returned or exchanged; keep the
+ * invoice and the order number) and no number. When a window is confirmed, policy-facts.ts writes it into the page.
+ */
 /** Local facts only: what delivery costs, how long it takes, and how returns work in each country. */
 const facts:Record<MarketCode,{shipping:string;delivery:string;returns:string;shippingShort:string;returnsShort:string;orderNote:string}>={
  sa:{
   shipping:"رسوم التوصيل داخل السعودية 28 ريالًا للطلب كله.",
   delivery:"بعد تأكيد الطلب، يصل عادةً خلال يومين إلى 3 أيام في الرياض وجدة والدمام، وخلال 4 إلى 5 أيام في بقية المناطق.",
-  returns:"يمكنك طلب الاسترجاع خلال 7 أيام. احتفظ برقم الطلب، وحقوقك النظامية محفوظة.",
+  returns:"يمكنك طلب الاسترجاع خلال 7 أيام من استلام الطلب. احتفظ برقم الطلب، وحقوقك النظامية محفوظة.",
   shippingShort:"28 ريالًا للطلب كله",returnsShort:"خلال 7 أيام",orderNote:"",
  },
  ae:{
   shipping:"رسوم التوصيل داخل الإمارات 19 درهمًا للطلب كله.",
   delivery:"بعد تأكيد الطلب، يصل عادةً خلال 24 إلى 48 ساعة.",
-  returns:"يمكنك طلب الاسترجاع خلال 7 أيام. احتفظ برقم الطلب.",
+  returns:"يمكنك طلب الاسترجاع خلال 7 أيام من استلام الطلب. احتفظ برقم الطلب.",
   shippingShort:"19 درهمًا للطلب كله",returnsShort:"خلال 7 أيام",orderNote:"",
  },
  om:{
   shipping:"رسوم التوصيل داخل عُمان 3 ريالات عُمانية للطلب كله.",
   delivery:"تختلف مدة التوصيل من ولاية إلى أخرى.",
-  returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 15 يومًا.",
+  returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 15 يومًا من استلام الطلب. احتفظ برقم الطلب.",
   shippingShort:"3 ريالات عُمانية للطلب كله",returnsShort:"للمعيب أو المختلف خلال 15 يومًا",orderNote:"",
  },
  eg:{
   shipping:"رسوم التوصيل 95 جنيهًا للقاهرة والجيزة والإسكندرية، و100 أو 105 جنيهات لبقية الوجهات، وتجد قائمتها في صفحة «الدفع والتوصيل والاسترجاع». تُحسب الرسوم مرة واحدة للطلب كله.",
   delivery:"بعد تأكيد الطلب، يصل عادةً خلال يومَي عمل في القاهرة والجيزة والإسكندرية، وخلال 3 أيام عمل في الوجه البحري والقليوبية، وخلال يومين إلى 5 أيام في بقية الوجهات.",
-  returns:"يمكنك استرجاع المنتج أو استبداله خلال 14 يومًا. احتفظ بالفاتورة. لا يمكن فتح الطرد قبل الدفع.",
+  returns:"يمكنك استرجاع المنتج أو استبداله خلال 14 يومًا من استلام الطلب. احتفظ بالفاتورة. لا يمكن فتح الطرد قبل الدفع.",
   shippingShort:"من 95 جنيهًا للطلب كله",returnsShort:"أو الاستبدال خلال 14 يومًا",orderNote:"لا يمكن فتح الطرد قبل الدفع.",
  },
  iq:{
   shipping:"رسوم التوصيل داخل العراق 7,000 دينار عراقي للطلب كله.",
   delivery:"تختلف مدة التوصيل من محافظة إلى أخرى.",
-  returns:"يمكنك طلب الاسترجاع أو الاستبدال. احتفظ برقم الطلب، وإذا كان في المنتج عيب فاذكره في طلبك.",
-  shippingShort:"7,000 دينار عراقي للطلب كله",returnsShort:"أو الاستبدال برقم الطلب",orderNote:"",
+  returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه أو استبداله. احتفظ بالفاتورة وبرقم الطلب، واذكر العيب في طلبك.",
+  shippingShort:"7,000 دينار عراقي للطلب كله",returnsShort:"للمعيب أو المختلف، برقم الطلب",orderNote:"",
  },
 };
 const build=(market:MarketCode):CustomerServiceCopy=>({

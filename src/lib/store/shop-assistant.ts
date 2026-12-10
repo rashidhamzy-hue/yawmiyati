@@ -1,3 +1,4 @@
+import {asksAboutThisProduct,pageAnswer,type AssistantPageFacts} from "./assistant-page";
 import {egyptScreenshotShippingEvidence} from "./egypt-shipping-evidence";
 import {asksAboutPayment} from "../../../supabase/functions/_shared/payment-policy";
 import type {MarketCode} from "./markets";
@@ -54,7 +55,7 @@ import {markets} from "./markets";
 import {chromeCopy} from "./chrome-copy";
 
 export type AssistantLink={href:string;label:string;external?:boolean};
-export type AssistantAnswer={text:string;products:PublicListing[];links:AssistantLink[];intent:Intent};
+export type AssistantAnswer={text:string;products:PublicListing[];links:AssistantLink[];intent:Intent|"page"};
 export type AssistantMessage={role:"visitor"|"assistant";text:string;products?:PublicListing[];links?:AssistantLink[];addSlug?:string|null};
 /** WhatsApp numbers where a person answers, per market (digits only, with country code). None configured yet: owner decision. */
 export const SUPPORT_WHATSAPP:Readonly<Record<MarketCode,string|null>>={sa:null,ae:null,om:null,eg:null,iq:null};
@@ -68,15 +69,18 @@ export function toAssistantProducts(rows:readonly PublicListing[]):AssistantProd
  * Policy questions are answered with the store's own published sentences, word for word. Product questions return
  * real published products (as cards) or an honest "nothing fits". It never states an amount of its own.
  */
-export function assistantAnswer(question:string,market:MarketCode,rows:readonly PublicListing[],freeDeliveryMinor:number|null=null):AssistantAnswer{
+export function assistantAnswer(question:string,market:MarketCode,rows:readonly PublicListing[],freeDeliveryMinor:number|null=null,page:AssistantPageFacts|null=null):AssistantAnswer{
  const copy=assistantCopy(market),service=customerServiceCopy[market],path="/"+market,q=question.trim();
- const done=(intent:Intent,text:string,products:PublicListing[]=[],links:AssistantLink[]=[]):AssistantAnswer=>({intent,text,products,links});
+ const done=(intent:Intent|"page",text:string,products:PublicListing[]=[],links:AssistantLink[]=[]):AssistantAnswer=>({intent,text,products,links});
  const help={href:path+"/info/help",label:copy.helpLink},human=humanLink(market);
  if(q.length>MAX_QUESTION)return done("other",copy.tooLong);
  // Asked from a product page's own button: that product as a card (when the catalogue is loaded) and where its facts are,
  // never "I do not know" (design walk, 7 Dec 2026: the question was sometimes sent before the catalogue arrived).
+ const leads={box:copy.pageBoxLead,use:copy.pageUseLead,spec:copy.pageSpec,unknown:copy.pageUnknown};
  if(q.startsWith(copy.productQuestionLead)){const title=q.slice(copy.productQuestionLead.length).trim(),own=rows.find(r=>r.title.trim()===title);
-  return done("products",copy.aboutThisProduct,own?[own]:[]);}
+  // On the product's own page the answer is what the page says about it (10 Dec 2026), not only where to look.
+  const about=page&&page.title.trim()===title?pageAnswer("ما هو "+title,page,leads):null;
+  return done(about&&about.kind!=="unknown"?"page":"products",about&&about.kind!=="unknown"?about.text:copy.aboutThisProduct,own?[own]:[]);}
  const intent=detectIntent(q),facts={currency:markets[market].currency,minor_digits:markets[market].minorDigits};
  if(asksAboutPayment(q)||intent==="payment")return done("payment",service.payment,[],[{href:path+"/info/shipping-returns",label:chromeCopy(market).footerShipping}]);
  if(intent==="returns")return done(intent,service.returns,[],[{href:path+"/info/shipping-returns",label:chromeCopy(market).footerShipping}]);
@@ -87,6 +91,9 @@ export function assistantAnswer(question:string,market:MarketCode,rows:readonly 
  if(intent==="delivery")return done(intent,serviceAnswer(q,market)??service.shipping+" "+service.delivery);
  if(intent==="sections")return done(intent,copy.sectionsLead+" "+groups.join("، ")+".",[],[{href:path+"/search",label:chromeCopy(market).navAll}]);
  if(intent==="greeting")return done(intent,marketGreeting(market));
+ // A question about the product on screen: from the page's verified facts, or "the page does not say". Payment, delivery
+ // and returns were answered above from the market's facts. A "page" answer is final: the paid model is not asked.
+ if(page&&asksAboutThisProduct(q)){const a=pageAnswer(q,page,leads);return done("page",a.text,[],a.kind==="unknown"?[{href:path+"/p/"+encodeURIComponent(page.slug),label:copy.pageLink},help]:[]);}
  const bySlug=new Map(rows.map(r=>[r.slug,r]));
  const found=searchProducts(q,toAssistantProducts(rows),facts.minor_digits,4).map(p=>bySlug.get(p.slug)!).filter(Boolean);
  const budget=parseBudget(q,facts.minor_digits).max_minor;
