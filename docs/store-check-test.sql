@@ -38,7 +38,7 @@ begin
    raise exception 'set product %', (select x from jsonb_array_elements(res->'products') x where x->>'sku'='CHK3'); end if;
  if not exists (select 1 from jsonb_array_elements(res->'products') x where x->>'sku'='CHK4' and x->'problems' = '["no_quantity_deal"]') then
    raise exception 'hair oil with Taager tiers %', (select x from jsonb_array_elements(res->'products') x where x->>'sku'='CHK4'); end if;
- if (res->'counts'->>'weak_main_picture')::int < 1 or jsonb_array_length(res->'sections') <> 7 then raise exception 'summary %', res - 'products'; end if;
+ if (res->'counts'->>'weak_main_picture')::int < 1 or jsonb_array_length(res->'sections') <> 11 then raise exception 'summary %', res - 'products'; end if;
  -- Taager stops listing the weak product: it is reported as hidden too.
  update public.taager_catalog set listing=listing||'{"stockAvailability":{"stockRange":"not_available"}}'::jsonb where market='sa' and sku='CHK2';
  if not exists (select 1 from jsonb_array_elements(public.store_check('sa')->'products') x where x->>'sku'='CHK2' and x->'problems' ? 'hidden_out_of_stock') then raise exception 'hidden not reported'; end if;
