@@ -3,7 +3,7 @@ import type {MarketCode} from "./markets";
 import type {PublicListing,PublicProductPage} from "./public-catalog";
 import type {StoreOffers} from "./store-offers";
 import type {DailyOffers} from "./daily-offers";
-import type {SectionCounts} from "./sections";
+import type {SectionCounts,SectionPictures} from "./sections";
 
 /**
  * What the server already read for this page (session 8). A route's loader reads the public catalogue (and, for the
@@ -14,7 +14,7 @@ import type {SectionCounts} from "./sections";
 /** `sectionRows`: only one section's products, for that section's grid alone (the page stays light; the whole catalogue is not in the HTML). */
 /** `pieces`: on a set page, each piece's approved product page (by listing id), so the set's details are in the first HTML. */
 /** `sectionCounts`: how many products each section holds, so the first HTML lists only sections worth opening (no jump later). */
-export type PageSeed={market:MarketCode;sectionCounts?:SectionCounts|null;rows?:PublicListing[]|null;sectionRows?:PublicListing[]|null;offers?:StoreOffers|null;daily?:DailyOffers|null;pieces?:Record<string,PublicProductPage>|null};
+export type PageSeed={market:MarketCode;sectionCounts?:SectionCounts|null;sectionPictures?:SectionPictures|null;rows?:PublicListing[]|null;sectionRows?:PublicListing[]|null;offers?:StoreOffers|null;daily?:DailyOffers|null;pieces?:Record<string,PublicProductPage>|null};
 const Seed=createContext<PageSeed|null>(null);
 export function PageSeedProvider({seed,children}:{seed:PageSeed|null|undefined;children:ReactNode}){return <Seed.Provider value={seed??null}>{children}</Seed.Provider>;}
 export function usePageSeed(market:MarketCode):PageSeed|null{const s=useContext(Seed);return s&&s.market===market?s:null;}

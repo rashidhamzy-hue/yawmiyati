@@ -32,7 +32,7 @@ import {FreeDeliveryShort} from "./FreeDeliveryBar";
 const ProductRecommendations=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ProductRecommendations})));
 import {byRank} from "@/lib/store/store-catalog";
 import {shopCopy} from "@/lib/store/shop-copy";
-import {storeSection} from "@/lib/store/sections";
+import {sectionTileImage,storeSection} from "@/lib/store/sections";
 import {useListedSections} from "@/lib/store/listed-sections";
 
 const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
@@ -166,7 +166,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
    {!slug&&!searchOnly&&<>
     <section id="discover" aria-labelledby="discover-title" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-5 sm:px-6 lg:px-8">
      <div className="flex items-center justify-between gap-3"><h2 id="discover-title" className="font-display text-lg font-extrabold sm:text-xl">{experience.discoverTitle}</h2><span className="hidden text-xs text-muted-foreground sm:inline">{experience.discoveryNote}</span></div>
-     <nav aria-label={pc.shopBySection} className="storefront-category-strip mt-3">{orderedCategories.map(c=><a key={c.slug} href={path+"/c/"+c.slug} className="group flex min-w-0 flex-col items-center gap-2 rounded-lg px-1 py-1 text-center"><div className="aspect-square w-full overflow-hidden rounded-2xl bg-muted"><img src={c.photo} srcSet={editorialSrcSet(c.photo)} sizes="(max-width: 640px) 110px, 180px" alt="" width={80} height={80} loading="lazy" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"/></div><h3 className="text-xs font-bold leading-5 group-hover:text-primary sm:text-sm">{c.name}</h3></a>)}</nav>
+     <nav aria-label={pc.shopBySection} className="storefront-category-strip mt-3">{orderedCategories.map(c=><a key={c.slug} href={path+"/c/"+c.slug} className="group flex min-w-0 flex-col items-center gap-2 rounded-lg px-1 py-1 text-center"><div className="aspect-square w-full overflow-hidden rounded-2xl bg-card ring-1 ring-border/60">{(t=><img src={t.src} srcSet={t.srcSet} sizes="(max-width: 640px) 110px, 180px" alt="" width={80} height={80} loading="lazy" data-section-picture={t.product?"product":"photo"} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"/>)(sectionTileImage(c))}</div><h3 className="text-xs font-bold leading-5 group-hover:text-primary sm:text-sm">{c.name}</h3></a>)}</nav>
     </section>
    </>}
    {/* Today's offers come after the section list, so the sections stay in the first screen (2 Dec 2026). */}

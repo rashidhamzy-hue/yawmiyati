@@ -11,9 +11,8 @@ import {offerFixturesRequested,previewCatalogActive,useOfferVersions} from "@/li
 import {offerListing} from "@/lib/store/offer-version";
 import {smartCatalogSearch,suggestEditorialCategories,SEARCH_GROUPS} from "@/lib/store/smart-search";
 import {img} from "@/lib/store/images";
-import {editorialSrcSet} from "@/lib/store/editorial-srcset";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
-import {listedSections,sectionCounts} from "@/lib/store/sections";
+import {listedSections,sectionCounts,sectionPictures,sectionTileImage} from "@/lib/store/sections";
 const {origin,key}=publicBrowserConfig(import.meta.env.VITE_YAWMIYATI_SUPABASE_URL,import.meta.env.VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY);
 export function StoreSearchOverlay({market,open,onClose}:{market:MarketCode;open:boolean;onClose:()=>void}){
  const [q,setQ]=useState(""),[items,setItems]=useState<PublicListing[]|null>(null),[error,setError]=useState(false);
@@ -58,7 +57,7 @@ export function StoreSearchOverlay({market,open,onClose}:{market:MarketCode;open
  const seenIds=new Set(localResults.map(p=>p.listing_id));
  const results=[...localResults,...remoteResults.filter(p=>!seenIds.has(p.listing_id))].slice(0,12);
  const recommended=suggestEditorialCategories(q);
- const ordered=listedSections(market,visibleItems?sectionCounts(visibleItems):null);
+ const ordered=listedSections(market,visibleItems?sectionCounts(visibleItems):null,undefined,visibleItems?sectionPictures(visibleItems):null);
  const shown=q.trim()?ordered.filter(x=>recommended.some(s=>s.slug===x.slug)):ordered;
  function submit(event:FormEvent){event.preventDefault();input.current?.blur();if(q.trim())track("search_submitted",{query:q.trim().slice(0,80),category_matches:shown.length});}
  return <div className="fixed inset-0 z-[90] flex justify-center bg-foreground/70 p-0 backdrop-blur-sm sm:items-start sm:px-4 sm:pt-[7vh]" dir="rtl" role="presentation" onMouseDown={e=>{if(e.target===e.currentTarget)onClose();}}>
@@ -76,7 +75,7 @@ export function StoreSearchOverlay({market,open,onClose}:{market:MarketCode;open
       {!isolated&&(!origin||!key)?<p role="status" className="mt-3 rounded-xl bg-muted p-4 text-sm">{pc.searchUnreachable}</p>:error?<p role="alert" className="mt-3 rounded-xl bg-muted p-4 text-sm">{pc.searchFailed}</p>:visibleItems===null?<p role="status" className="mt-4 flex items-center gap-2 text-sm text-muted-foreground"><LoaderCircle className="h-4 w-4 animate-spin"/> {pc.searching}</p>:results.length?<div className="mt-4 grid gap-2 sm:grid-cols-2">{results.map(x=><a key={x.listing_id} href={"/"+market+"/p/"+encodeURIComponent(x.slug)} className="flex items-center gap-3 rounded-2xl border bg-card p-4 hover:border-primary"><span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl bg-primary-soft text-primary">{offers.state==="ready"&&offers.versions.find(v=>v.listing_id===x.listing_id)?.image?<img src={offers.versions.find(v=>v.listing_id===x.listing_id)!.image!.url} alt="" loading="lazy" className="h-full w-full object-contain"/>:<Package className="h-6 w-6"/>}</span><span className="min-w-0 flex-1"><strong className="block truncate text-sm">{x.title}</strong><span className="text-xs font-bold text-primary">{formatListingPrice(x,market)}</span></span><ArrowLeft className="h-4 w-4 text-primary"/></a>)}</div>:serverBusy?<p role="status" className="mt-4 text-sm text-muted-foreground">{pc.searching}</p>:<div className="mt-4 rounded-2xl border bg-card p-5 text-sm text-muted-foreground">{pc.searchNone}</div>}
     </section>}
     <section className="mt-8" aria-label={pc.suggestedSections}><div className="flex items-center justify-between"><h3 className="font-display text-lg font-extrabold">{q.trim()?pc.sectionsMayLike:pc.sectionsByInterest}</h3><a className="text-xs font-bold text-primary hover:underline" href={"/"+market+"#discover"} onClick={onClose}>{pc.allSections}</a></div>
-     {shown.length?<div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">{shown.map(x=><a key={x.slug} href={"/"+market+"/c/"+x.slug} className="group overflow-hidden rounded-2xl border bg-card hover:border-primary"><img src={x.photo} srcSet={editorialSrcSet(x.photo)} sizes="(max-width: 640px) 45vw, 240px" width={360} height={216} alt="" loading="lazy" decoding="async" className="aspect-[5/3] w-full object-cover transition-transform group-hover:scale-105"/><p className="px-3 py-3 text-xs font-bold sm:text-sm">{x.name}<span className="mt-1 block text-[11px] font-normal text-muted-foreground">{experience.categoryCaptions[x.slug]}</span></p></a>)}</div>:<p className="mt-4 text-sm text-muted-foreground">{pc.noSections}</p>}
+     {shown.length?<div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">{shown.map(x=><a key={x.slug} href={"/"+market+"/c/"+x.slug} className="group overflow-hidden rounded-2xl border bg-card hover:border-primary">{(t=><img src={t.src} srcSet={t.srcSet} sizes="(max-width: 640px) 45vw, 240px" width={360} height={216} alt="" loading="lazy" decoding="async" className="aspect-[5/3] w-full object-cover transition-transform group-hover:scale-105"/>)(sectionTileImage(x))}<p className="px-3 py-3 text-xs font-bold sm:text-sm">{x.name}<span className="mt-1 block text-[11px] font-normal text-muted-foreground">{experience.categoryCaptions[x.slug]}</span></p></a>)}</div>:<p className="mt-4 text-sm text-muted-foreground">{pc.noSections}</p>}
     </section>
    </div>
   </section>

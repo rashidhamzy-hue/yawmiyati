@@ -54,7 +54,8 @@ function SetCard({market,set}:{market:MarketCode;set:Resolved}){
  return <article className="ym-card flex min-w-0 flex-col gap-2.5 p-2 sm:p-3" data-set-card="">
   <a href={setHref(market,set.bundle.slug)} className="block" tabIndex={-1} aria-hidden="true"><Pieces set={set} size="card"/></a>
   <div className="flex flex-1 flex-col gap-2 px-1 pb-1">
-   <span className="ym-chip ym-chip-ink self-start"><Layers className="h-3 w-3" aria-hidden="true"/>{copy.setChip}</span>
+   {/* The number of pieces tells apart sets that share a name (10 Dec 2026: three «ترتيب الخزانة» of 2, 3 and 4 pieces looked like one set repeated). */}
+   <span className="ym-chip ym-chip-ink self-start" data-set-pieces={set.parts.length}><Layers className="h-3 w-3" aria-hidden="true"/>{copy.setChip} · {copy.pieces(set.parts.length)}</span>
    <h3 className="line-clamp-2 font-sans text-sm font-medium leading-6"><a href={setHref(market,set.bundle.slug)} className="hover:underline">{set.bundle.title}</a></h3>
    <p className="flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-base sm:text-lg">{formatPrice(set.bundle.price_minor,market)}</span><span className="text-xs text-muted-foreground">{copy.insteadOf(formatPrice(set.separate,market))}</span></p>
    <p className="text-xs font-semibold text-sale">{copy.save(formatPrice(set.saving,market))}</p>
