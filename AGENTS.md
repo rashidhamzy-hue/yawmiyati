@@ -1,11 +1,10 @@
-## Lovable retired (26 Nov 2026)
-Lovable is no longer connected to this repository; the former Lovable-managed rules (schema via Lovable, Lovable secrets, AI gateway) no longer apply. Keep these rules: never force-push or rewrite published history; do not edit generated files (for example `src/routeTree.gen.ts`); never put secret values in the repository or in `VITE_` variables. Database changes go through versioned files in `supabase/migrations/`, applied to the Yawmiyati staging project in order. See `CLAUDE.md` "CURRENT REALITY — 26 Nov 2026".
+# AGENTS.md
 
-## Yawmiyati owner-approved architecture (19 November 2026)
-The external Supabase project skhtunkknshvolturqlm is independently managed; Lovable cloud database is disabled. For this project's external database only, versioned SQL migrations under supabase/migrations are managed through GitHub and the external Supabase deployment workflow. This is the owner-approved exception to the Lovable-managed database instruction above. Lovable remains frontend-only. External server-side Anthropic calls require explicit budget reservations and server secrets; do not use browser keys or provision a second database. All other Lovable protections remain in effect. Never modify other projects.
+Read `CLAUDE.md`: it is the current guide (architecture, what is on and off, rules, where things are, how sessions work).
 
-## Storefront design preservation (20 Nov 2026)
-The owner explicitly requires the original Lovable Saudi storefront visual identity (hero photograph, rich category imagery, editorial sections, branded header/footer, desktop and mobile layouts) to remain visible even when no products are yet published or Supabase environment variables are absent. Never replace it with a plain staging dashboard or demo-only conditional. The customer storefront can display clear prelaunch/empty states, but not fabricated prices, delivery promises, ratings, or orders. Reuse this visual system for all five country stores. The temporary TasteWP Saudi Woo setup was retired at the owner's request; future supplier connectors require new hosted credentials and explicit approval.
-
-## Shared storefront presentation
-Keep homepage hierarchy in the shared `MarketPreview` presentation, with market-specific content supplied by existing identity modules; this prevents country storefronts diverging while retaining their catalog guards and dedicated search/product experiences.
+Rules that never change:
+- Yawmiyati only. Do not touch any other project, account or database.
+- Never force-push or rewrite published history. Do not edit generated files (`src/routeTree.gen.ts`).
+- Never put a secret in the repository or in a `VITE_` variable.
+- Database changes are versioned files in `supabase/migrations/`, applied in order with the Staging SQL workflow.
+- Spending money, real orders, contacting Taager, DNS changes and launch switches need the owner's explicit yes.
