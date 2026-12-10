@@ -85,3 +85,67 @@ The price audit was not touched by this session (no price work); the nightly run
   workflow dispatches.
 - One live-QA run for all five stores takes about 17 minutes and runs the stores one after another.
 - The "Workers Builds" check fails on every PR branch and passes on main: it is not a merge blocker.
+
+---
+
+# Session 12, part 2 (10 Dec 2026, late evening): first shelf in the first HTML, steadier offers page, set themes
+
+A second sitting with the same prompt. It took items 1, 3 and 4 of the list above and stopped there (context long
+again). Paid API paused; no orders, no Taager contact, no DNS or indexing change, no spending, no price touched.
+
+## Pull requests
+
+| PR | What |
+| --- | --- |
+| #475 | Home page's first shelf seeded by the server; `readDailyOffers` tells "no offers today" from "the read failed"; the offers page keeps the daily rail's room while the browser reads it; bathroom set theme excludes kitchen, car and floor pieces |
+| #476 | The home loader makes no extra read for it and the shelf's photos load lazily (see "Lesson") |
+
+## What was found and changed
+
+1. **Cause of the layout jump on the offers page: found (CI-PASSED; live QA and Lighthouse clean).** The server reads
+   the day's offers with a 1.5 s bound. When that read missed (cold copy), the page was sent without the gold rail and
+   the browser inserted it at the top a moment later, pushing the whole page down (the 0.13 of 10 Dec morning). It was
+   intermittent because it only happened on a missed read. Now (a) a read that worked is passed on even when the day
+   has no offers (`seed.daily = null`), so the browser does not ask again; (b) when the read did miss, the offers page
+   draws a placeholder of the rail's size (`data-daily-offers-loading`) until the offers arrive. A jump can now happen
+   only when the server read fails **and** the day has fewer than four offers. The product-page jump (0.138 once, an
+   Iraq page) was not reproduced; the product page already keeps room for its late parts. Not explained.
+2. **Home page products are in the first HTML (CI-PASSED: `page-seed.test.tsx` renders it on the server).** The loader
+   passes the first shelf's eight products (`seed.homePicks`, the same eight `HomeShelves` picks itself, from the
+   catalogue read that already counts the sections). The rest of the home page still loads in the browser.
+3. **Set theme rule.** «حمّام مرتّب» in Saudi held a soap dispenser and kitchen foam wipes («مناشف» matched). The
+   bathroom theme now refuses kitchen, dish, car and floor pieces (`exclude` in `bundles.ts`, test in
+   `sets-theme.test.ts`). The live set is flagged `set_piece_off_theme` and withdrawn by the nightly run
+   (`learn/daily.ts`): SOURCE-ONLY until tonight's run; check `/sa/offers` tomorrow.
+4. Audited by SQL: all 15 live sets in the five stores (only that one was off theme). Sets that share a name and nest
+   (Saudi closet 2/3/4 pieces, skin care 2/3) are left: the chip states the piece count.
+
+## Numbers
+
+| | Before (end of part 1) | After |
+| --- | --- | --- |
+| Unit tests | 1,203 | 1,206 after #475, same count after #476 (one assertion added) |
+| Live QA, five stores | 186 checks, 0 problems | 182 checks, 0 problems (runs 48644831318 and 48653691380; four fewer pages to check after part 1's retirements) |
+| Lighthouse performance, 27 pages, phone | average 95.7, lowest 90 | average 95.9, lowest 90 (run 48651949139) |
+| Home pages (sa / ae / om / eg / iq) | 96 / 95 / 93 / 96 / 97 | 95 / 95 / 92 / 94 / 96 |
+| sa/offers | 94, LCP 2.6 s, CLS 0 | 97, LCP 1.5 s, CLS 0 |
+| CLS above 0.1 | 0 pages | 0 pages (highest 0.004) |
+| Accessibility / best practices | 100 / 100 | 100 / 100 |
+| Products in the home page's first HTML | 0 | 8 |
+| Live sets with a piece off theme | 1 of 15 | 1 until tonight's nightly run withdraws it |
+
+## Lesson
+
+- #475 first also seeded the day's offers on the home page and kept the shelf's first two photos eager. The five home
+  pages then measured LCP +0.1 to +1.2 s (run 48648224840: sa 91, om 86). #476 removed both and the homes returned to
+  their earlier numbers. **Do not add a server read to the home loader, and nothing under the opening picture loads
+  eagerly.** Always compare the home pages page by page after a home change, not only the average.
+
+## Still open (take these next, in this order)
+
+1. Poster-style main pictures (needs a look at each picture: session helpers, one store at a time).
+2. Five real photographs for cleaning, appliances, grooming, tools, car.
+3. The assistant's answers, /admin signed in, information pages line by line, the four smaller stores' product pages.
+4. Sets that share a name and nest inside each other: consider showing only the largest of a family.
+5. The Saudi «للطفل ووالديه» set pairs a mother's bag with a bed mosquito tent: on theme by the rule, weak as a pair.
+6. The once-seen product-page layout jump.
