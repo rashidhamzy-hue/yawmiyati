@@ -34,7 +34,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Ordering / checkout | **OFF** in every store (owner switch) |
 | Indexing by search engines | **OFF** (`INDEXING_LIVE`, owner switch) |
 | Paid Anthropic API | **PAUSED** until the owner says the credit is back (planned 16 Dec). The switch is cron job 4 (`yawmiyati-brain-smoke`) off ⇒ `public.brain_ai_paused()`; jobs 8 and 9 are off too |
-| Product growth | Session mode on the owner's Max plan (`docs/handoff/SESSION-MODE.md`), paused while session 10 works |
+| Product growth | Session mode on the owner's Max plan (`docs/handoff/SESSION-MODE.md`), paused until the owner says to resume (session 10 finished on 10 Dec) |
 | Assistant's paid answers | OFF (it answers from the store's published facts) |
 | WhatsApp | No number yet (`SUPPORT_WHATSAPP` empty, `WHATSAPP_CONFIRMATIONS = false`) |
 | Taager discounts ("proven" switch) | OFF until a real order proves Taager applies them |
@@ -80,6 +80,12 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   Unit tests cannot reach the network; fixtures passing is not proof of a working store.
 - Code that runs in the Workers runtime never passes `redirect` or `cache` to `fetch` (use `workerSafeFetch`).
 - `bun run build` before `bun run test` (the route tree is generated). Do not edit `src/routeTree.gen.ts`.
+- Search and "similar products" are measured: `src/test/search-relevance.test.ts` (132 queries on real Saudi titles,
+  precision@5 ≥ 0.95) and `related-products.test.ts`. Change `smart-search.ts`, `recommendations.ts` or
+  `sub-sections.ts` only with those tests; a shelf shows nothing rather than unrelated products.
+- A page's title, description, robots and share card come from `shareMeta` (`src/lib/seo/share-meta.ts`).
+- Returns, delivery and payment sentences state confirmed facts only (`customer-service-copy.ts`; a window confirmed
+  in /admin → Taager's rules is written in by `policy-facts.ts`). Iraq's return window is not confirmed: no number.
 - Status words: VERIFIED LIVE, DATABASE-TESTED, CI-PASSED, SOURCE-ONLY. Never call SOURCE-ONLY done.
 
 ## 4. Where things are
@@ -96,6 +102,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Owner dashboard `/admin` | `src/routes/admin.tsx`, `src/components/owner/` |
 | Taager bookmarklets | `tools/taager/`, `docs/handoff/TAAGER-BROWSER-SYNC.md` |
 | Connector sites | `tools/connector/`, `docs/handoff/CONNECTOR-SITES.md` |
+| Search, similar products, sub-sections | `src/lib/store/{smart-search,recommendations,sub-sections}.ts` |
+| Assistant (free answers, page facts) | `src/lib/store/{shop-assistant,assistant-page}.ts` |
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database` |
