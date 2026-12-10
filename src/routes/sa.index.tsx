@@ -11,7 +11,7 @@ import {PageSeedProvider} from "@/lib/store/page-seed";
 const meta=metaCopy("sa"),picture=editorialRemote[marketExperience.sa.heroImage];
 export const Route=createFileRoute("/sa/")({
  // The section strip lists only sections with products in them; the counts come with the first HTML.
- loader:()=>loadPageSeed("sa",{counts:true,home:true,daily:true}),
+ loader:()=>loadPageSeed("sa",{counts:true,home:true}),
  head:()=>({links:[editorialPreload(img[marketExperience.sa.heroImage]),...sharedPageLinks("sa")],scripts:[{type:"application/ld+json",children:serializeEditorialSchema(editorialSchema("sa")!)}],meta:[
   {title:meta.homeTitle},
   {name:"description",content:meta.homeDescription},

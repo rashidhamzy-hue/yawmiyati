@@ -26,7 +26,7 @@ export function HomeShelves({market,rows,categories}:{market:MarketCode;rows:rea
  const fresh=take(rows.filter(r=>r.is_new),4);
  const sectionShelves=rails.map(({c,items})=>({c,items:take(items,SHELF_MIN)})).filter(x=>x.items.length);
  return <>
-  <div className={"mt-5 "+gridClass}>{picks.map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} eager={i<2}/>)}</div>
+  <div className={"mt-5 "+gridClass}>{/* The first shelf is in the first HTML and sits under the opening picture: its photos load as she reaches them, so they never compete with that picture. */}{picks.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</div>
   {rows.length>picks.length&&<div className="mt-8 text-center"><a href={path+"/search"} className="btn-outline">{copy.allProducts}</a></div>}
   {(fresh.length>=4||moving.length>=4)&&<div className="-mx-4 mt-4 sm:-mx-6 lg:-mx-8">
    {moving.length>=4&&<ProductRail title={copy.trendingShelfTitle} href={path+"/search"} linkLabel={copy.seeAll}>{moving.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail>}
