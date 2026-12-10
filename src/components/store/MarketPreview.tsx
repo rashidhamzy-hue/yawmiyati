@@ -27,6 +27,7 @@ import {offerListing} from "@/lib/store/offer-version";
 import {OfferProductPanel,FixtureNotice} from "@/components/preview/OfferProductPanel";
 import {ProductTile,GridSkeleton,gridClass,productTileImage} from "./ProductTile";
 import {HomeShelves} from "./HomeShelves";
+import {usePageSeed} from "@/lib/store/page-seed";
 import {DailyOffersSection} from "./DailyOffers";
 import {FreeDeliveryShort} from "./FreeDeliveryBar";
 const ProductRecommendations=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ProductRecommendations})));
@@ -127,6 +128,8 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
  const matchedIds=new Set(localMatches.map(x=>x.listing_id));
  const matching=[...localMatches,...remoteMatches.filter(x=>!matchedIds.has(x.listing_id))];
  const homePage=!searchOnly&&!slug;
+ // The first shelf arrives with the page (read by the server); the rest of the home page follows once the catalogue is read.
+ const homePicks=usePageSeed(market)?.homePicks;
  const browseEmpty=homePage&&!term.trim()&&offers.state==="off"&&(!origin||!key||rows?.length===0);
  // The three promises (payment, delivery, returns). On a phone they sit after today's offers, without icons, so the
  // first products are nearer the first screen (10 Dec 2026); on wider screens they stay under the hero (CSS order).
@@ -180,6 +183,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
     {searchOnly&&(!rows||error||!origin||!key)&&<div className="mb-5 space-y-3"><p className="text-[11px] font-extrabold text-primary">{shopName}</p><h1 className="font-display text-2xl font-extrabold sm:text-3xl">{pc.allProducts}</h1><label className="block text-sm font-bold">{pc.searchProducts}<input type="search" aria-label={pc.searchProductsLabel} maxLength={120} value={term} onChange={e=>setTerm(e.target.value)} placeholder={pc.searchByName} className="field mt-2 min-h-12 w-full"/></label></div>}
     {searchOnly&&rows!==null&&!error?<ApprovedCatalogBrowser market={market} products={rows} initialQuery={initialSearch} images={Object.fromEntries(rows.map(row=>[row.listing_id,imageFor(row)]))}/>:browseEmpty?<BrowseProducts market={market}/>:homePage&&error?<><BrowseProducts market={market}/><div role="alert" className="mx-auto max-w-7xl px-4 pb-6 text-center text-sm text-muted-foreground"><p>{pc.refreshFailed}</p><Button variant="outline" className="mt-3 min-h-10" onClick={()=>setAttempt(v=>v+1)}>{pc.retry}</Button></div></>:offers.state==="off"&&(!origin||!key)?<EmptyProducts title={pc.emptyTitle} message={pc.emptyText}/>
     :error?<div className="min-h-[20rem]"><CatalogUnavailable market={market} onRetry={()=>setAttempt(v=>v+1)}/></div>
+    :rows===null&&homePage&&homePicks?.length&&offers.state==="off"?<HomeShelves market={market} rows={homePicks} categories={[]}/>
     :rows===null&&!(slug&&detail&&offers.state==="off")?<div className="mt-6 min-h-[33rem] sm:min-h-[24rem]"><GridSkeleton count={4}/></div>
     :slug&&offerVersion&&offerVersions?<div className="mt-8"><OfferProductPanel key={offerVersion.version_id} market={market} version={offerVersion} versions={offerVersions}/>
       <div className="mt-8"><h3 className="mb-4 font-display text-xl font-extrabold">{pc.moreChoices}</h3><div className={gridClass}>{recommendOffers(offerVersion,offerVersions).map(v=><ShopCard key={v.listing_id} item={offerListing(v)} market={market} image={v.image}/>)}</div></div></div>

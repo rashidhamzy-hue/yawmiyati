@@ -29,6 +29,9 @@ describe("our sets hold only products of their theme",()=>{
   expect(setFitsTheme("روتين العناية بالبشرة",["غسول الرماد البركاني",sleepSounds])).toBe(false);
   expect(setFitsTheme("relax",["جهاز تدليك القدم بالتسخين","وسادة رقبة من الفوم الميموري"])).toBe(true);
   expect(setFitsTheme("not a theme",["a","b"])).toBeNull();
+  // Kitchen wipes are not a bathroom piece, whatever the word "مناشف" says.
+  expect(setFitsTheme("bathroom",["موزع صابون رغوة تلقائي يعمل دون لمس","مناشف رغوية لتنظيف المطبخ برائحة الليمون"])).toBe(false);
+  expect(setFitsTheme("bathroom",["موزع صابون رغوة تلقائي يعمل دون لمس","مناشف قطنية للحمام"])).toBe(true);
  });
  it("never builds a set with a product that only names a theme word among its features",()=>{
   const L=(slug:string,title:string,category:string,rank:number):BundleListing=>({listing_id:"id-"+slug,slug,title,category,price_minor:15900,cost_minor:6000,floor_minor:9000,rank});

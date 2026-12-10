@@ -85,3 +85,27 @@ describe("session 8: the country notice has its space from the first paint",()=>
   window.localStorage.clear();window.history.replaceState(null,"","/");
  });
 });
+
+describe("session 12: the home page's first shelf and the day's offers arrive with the page",()=>{
+ it("the home page's first HTML has the first shelf's products; without them it shows the skeleton as before",async()=>{
+  const {MarketPreview}=await import("../components/store/MarketPreview");
+  const html=renderToString(<PageSeedProvider seed={{market:"sa",homePicks:rows}}><MarketPreview market="sa"/></PageSeedProvider>);
+  for(const r of rows)expect(html).toContain("/sa/p/"+r.slug);
+  expect(html.match(/data-product-tile/g)).toHaveLength(rows.length);
+  const bare=renderToString(<PageSeedProvider seed={{market:"sa"}}><MarketPreview market="sa"/></PageSeedProvider>);
+  expect(bare).not.toContain("data-product-tile");expect(bare).toContain("ym-skeleton");
+ });
+ it("every store's home page asks the server for its first shelf and the day's offers",async()=>{
+  const {readFileSync}=await import("node:fs");
+  for(const m of ["sa","ae","om","eg","iq"])expect(readFileSync(`src/routes/${m}.index.tsx`,"utf8"),m).toContain(`loadPageSeed("${m}",{counts:true,home:true,daily:true})`);
+ });
+ it("where the day's offers open the page, their room is kept while the browser reads them; a day known to have none keeps no room",async()=>{
+  const {DailyOffersSection}=await import("../components/store/DailyOffers");
+  const waiting=renderToString(<PageSeedProvider seed={{market:"sa"}}><DailyOffersSection market="sa" lead/></PageSeedProvider>);
+  expect(waiting).toContain("data-daily-offers-loading");expect(waiting).toContain('aria-hidden="true"');
+  // The server read the day and it has no offers: nothing is drawn and nothing is asked again.
+  expect(renderToString(<PageSeedProvider seed={{market:"sa",daily:null}}><DailyOffersSection market="sa" lead/></PageSeedProvider>)).toBe("");
+  // On the home page (not the page's opening section) nothing is drawn while it loads.
+  expect(renderToString(<PageSeedProvider seed={{market:"sa"}}><DailyOffersSection market="sa"/></PageSeedProvider>)).toBe("");
+ });
+});

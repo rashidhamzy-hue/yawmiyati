@@ -61,7 +61,16 @@ const titleOf=(market:MarketCode,data:DailyOffers)=>shopCopy(market).dailyTitle(
 /** Home page (and offers page) section. Renders nothing on a day with fewer than DAILY_HOME_MIN real offers. */
 /** lead: the section opens the page (the offers page), so its first pictures are the page's largest and come first. */
 export function DailyOffersSection({market,lead=false}:{market:MarketCode;lead?:boolean}){
- const copy=shopCopy(market),{data,left}=useDailyOffers(market);
+ const copy=shopCopy(market),{state,data,left}=useDailyOffers(market);
+ // The server's read of the day's offers can miss (a cold copy, a slow answer); the browser then reads them itself.
+ // Where the section opens the page, its room is kept meanwhile, so the page below does not jump when the offers
+ // arrive (10 Dec 2026: layout shift 0.13 on some loads of the offers page).
+ if(lead&&state==="loading")return <div className="my-2 bg-gold-soft/70" aria-hidden="true" data-daily-offers-loading=""><div className="ym-section">
+  <div className="mb-4 space-y-1"><div className="ym-skeleton h-8 w-40"/><div className="ym-skeleton h-8 w-48 rounded-full"/></div>
+  <div className="ym-scroller -mx-4 px-4 sm:mx-0 sm:px-0 [&>*]:w-[42%] [&>*]:shrink-0 sm:[&>*]:w-[30%] md:[&>*]:w-[23%] lg:[&>*]:w-[calc((100%-3.75rem)/6)]">
+   {Array.from({length:6},(_,i)=><div key={i}><div className="ym-skeleton aspect-square rounded-2xl"/><div className="h-[6.25rem]"/></div>)}
+  </div>
+ </div></div>;
  if(!data||!left||data.offers.length<DAILY_HOME_MIN)return null;
  const title=titleOf(market,data);
  // The day's offers sit on a soft gold band: gold is the colour of offers, and of nothing else on the page.
