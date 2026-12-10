@@ -17,7 +17,7 @@ fi
 cd "$BS"
 git pull -q --rebase origin brain-session
 git add "$@"
-git -c user.email=noreply@anthropic.com -c user.name=Claude commit -qm "Session answers: $# files"
+git diff --cached --quiet || git -c user.email=noreply@anthropic.com -c user.name=Claude commit -qm "Session answers: $# files"
 git push -q origin brain-session
 before=$(gh api "repos/$REPO/actions/workflows/session-answers.yml/runs?per_page=1" --jq '.workflow_runs[0].id // 0')
 gh api -X POST "repos/$REPO/actions/workflows/session-answers.yml/dispatches" -f ref=main -f "inputs[files]=$*"
