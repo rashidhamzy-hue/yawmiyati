@@ -4,7 +4,7 @@
 // number, the items, the totals, where the visit came from and a KEYED HASH of the phone number (for the blacklist).
 // UNPROVEN UNTIL G1: which status names Taager's plugin writes. Woo's own statuses are mapped exactly; custom ones
 // are matched by keyword in English and Arabic; anything else stays "unknown" with the raw status kept, and G1's
-// test orders tell us the real names (docs/handoff/SESSION-3.md lists what to record).
+// test orders tell us the real names (docs/archive/SESSION-3.md lists what to record).
 import { decimalToMinor, type Market, type MarketFacts } from "../brain/markets.ts";
 
 export type Lifecycle = "placed" | "confirmed" | "shipped" | "delivered" | "refused" | "returned" | "unreachable" | "cancelled" | "unknown";
