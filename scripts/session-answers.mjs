@@ -4,6 +4,7 @@
 //   { "batch_id": "session_<uuid>", "custom_id": "r_123_0", "answer": { "content": [ ...blocks ] } }
 //   { "batch_id": "...", "custom_id": "c_123_0", "answer": { "refused": "why the product cannot be sold" } }
 // A file under control/ is one move: {"action":"start"|"publish", ...} (brain_session_control).
+// A file under revise/ holds rewritten live pages (brain_session_revise).
 // Usage: node session-answers.mjs <file>...   (SUPABASE_ACCESS_TOKEN; one SQL call per file; an answer already
 // written is left as it is, so sending a file twice changes nothing).
 import { readFileSync } from "node:fs";
@@ -46,11 +47,37 @@ export function controlSql(text) {
   return `select public.brain_session_control($${tag}$${json}$${tag}$::jsonb) as result`;
 }
 
+/**
+ * revise/<store>/<name>.json: rewritten live pages, an array of {"store","listing_id","content","reviewed"?}
+ * (brain_session_revise, 20261212110000). Sent 15 pages per call; each page is saved or refused on its own.
+ */
+export function reviseBatches(text, size = 15) {
+  const raw = JSON.parse(text), list = Array.isArray(raw) ? raw : [raw];
+  for (const x of list) if (!/^(sa|ae|om|eg|iq)$/.test(String(x?.store)) || !/^[0-9a-f-]{36}$/.test(String(x?.listing_id)) || !x.content || typeof x.content !== "object" || Array.isArray(x.content)) throw Error("bad page in a revise file: " + JSON.stringify(x).slice(0, 120));
+  const out = [];
+  for (let i = 0; i < list.length; i += size) out.push(list.slice(i, i + size));
+  return out;
+}
+export function reviseSql(batch) {
+  return "select listing_id, r from (values " + batch.map((x) => {
+    const json = JSON.stringify({ store: x.store, listing_id: x.listing_id, content: x.content, reviewed: x.reviewed === true });
+    let tag = "v"; while (json.includes("$" + tag + "$")) tag += "v";
+    return `('${x.listing_id}', public.brain_session_revise($${tag}$${json}$${tag}$::jsonb))`;
+  }).join(", ") + ") v(listing_id, r)";
+}
+
 if (import.meta.url === `file://${process.argv[1]}`) {
   const files = process.argv.slice(2).filter((f) => f.endsWith(".json"));
   let bad = 0;
   for (const f of files) {
     try {
+      if (/(^|\/)revise\//.test(f)) {
+        let ok = 0; const failed = [];
+        for (const batch of reviseBatches(readFileSync(f, "utf8"))) for (const row of await query(reviseSql(batch))) { if (row.r?.updated === 1) ok++; else failed.push(row.listing_id + ": " + (row.r?.error ?? "?")); }
+        console.log(`${f}: ${ok} pages saved, ${failed.length} refused` + (failed.length ? "\n  " + failed.slice(0, 40).join("\n  ") : ""));
+        if (failed.length) bad++;
+        continue;
+      }
       if (/(^|\/)control\//.test(f)) { const [row] = await query(controlSql(readFileSync(f, "utf8"))); console.log(`${f}: ${JSON.stringify(row.result)}`); continue; }
       const list = answersOf(readFileSync(f, "utf8"));
       const [row] = await query(sqlFor(list));

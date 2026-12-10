@@ -5,7 +5,7 @@ name: Brain session answers
 on:
   push:
     branches: [brain-session]
-    paths: ["answers/**", "control/**"]
+    paths: ["answers/**", "control/**", "revise/**"]
   workflow_dispatch:
     inputs:
       files:
@@ -35,7 +35,7 @@ jobs:
           FILES: ${{ inputs.files }}
         run: |
           if [ -n "$FILES" ]; then list="$FILES";
-          elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then list=$(git diff --name-only --diff-filter=AM "$BEFORE" "$AFTER" -- control answers | sort);
-          else list=$(git ls-files control answers | sort); fi
+          elif [ -n "$BEFORE" ] && [ "$BEFORE" != "0000000000000000000000000000000000000000" ]; then list=$(git diff --name-only --diff-filter=AM "$BEFORE" "$AFTER" -- control answers revise | sort);
+          else list=$(git ls-files control answers revise | sort); fi
           [ -z "$list" ] && { echo "no answer files"; exit 0; }
           node ../tool/scripts/session-answers.mjs $list
