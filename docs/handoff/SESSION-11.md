@@ -43,7 +43,7 @@ SilverCrest), a drone accessory, a "gift" listing with no product photo; the ses
   "Taager add all". `reseller_prices` reports "failed" (reading other resellers' prices); not one of the four steps.
 - `bun run test`: 171 files, 1,198 tests pass (after each wave).
 - Every-product live QA for Saudi: the first run (during the nightly reruns) had 25 page-load timeouts of 1,014 checks;
-  a solo rerun after #471 is recorded in the project doc.
+  the solo rerun after #471: **1,010 checks, 0 problems** (VERIFIED LIVE).
 
 ## Lessons
 
