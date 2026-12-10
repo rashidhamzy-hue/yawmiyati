@@ -19,7 +19,7 @@ PHRASES = [
     ("لا تستخدميه على جلد مجروح أو متهيّج، وأبعديه عن متناول الأطفال.", "لا تستخدمه على جلد مجروح أو متهيّج، وأبعده عن متناول الأطفال."),
     ("لا تتركيه يعمل دون مراقبة، وأبعديه عن متناول الأطفال.", "لا تتركه يعمل دون مراقبة، وأبعده عن متناول الأطفال."),
     ("استخدميه في مكان جيد التهوية وبعيدًا عن المواد القابلة للاشتعال.", "استخدمه في مكان جيد التهوية وبعيدًا عن المواد القابلة للاشتعال."),
-    ("وتقدرين", "وتستطيع"),
+    ("وتقدرين", "وتستطيع"), ("صلّيها ب", "صِلها ب"), ("، فصلي الأجزاء", "، افصل الأجزاء"), ("صلّيه ب", "صِله ب"),
 ]
 
 # ---- ت...ين : nouns and other words that are NOT "you (f.) do" ----
@@ -47,7 +47,7 @@ def join_suffix(base, suf):
 
 # ---- imperatives and jussive / subjunctive forms ending in ي ----
 # Words ending in ي (with or without an object pronoun) that are NOT a feminine verb form.
-NOT_VERB_Y = set("""تنبيه توجيه تمويه تشبيه تنزيه تخطّي تخطي أواني اواني انجفي ومنقّي منقّي ايوني أيوني تفاعلي تلسكوبي تابي تفوّتي تفوتي تجريبي تدريبي ترفيهي تعليمي تجاري تقليدي تركي تلقائي تحدّي تحدي تمشي يأتي تأتي وهي فهي مللي يمكنني عليه عليها وفيها وفيه إليها إليه وفي ملي حديثي لأي بأي وأي أي في التي الذي هي لكي كي حتى
+NOT_VERB_Y = set("""افتراضي دوري سيري عودي زوري قولي أغاني الأغاني اكتفينا فاكتفينا لتفادي تفادي فاملي أسبوعي أعتني أوانيها أوانيه أواني أغانيها أمامي أرضي أفقي أصلي أساسي أولي احتياطي توتي تسلّي تسلّيه تسلّيها اصطناعي اجتماعي ابتدائي احترافي اقتصادي استثنائي انسيابي استوائي تراثي تسلسلي تنازلي توربيني تصلني تنبّهني ندّعي تطرّي تسليه وتسليه تنبيه توجيه تمويه تشبيه تنزيه تخطّي تخطي أواني اواني انجفي ومنقّي منقّي ايوني أيوني تفاعلي تلسكوبي تابي تفوّتي تفوتي تجريبي تدريبي ترفيهي تعليمي تجاري تقليدي تركي تلقائي تحدّي تحدي تمشي يأتي تأتي وهي فهي مللي يمكنني عليه عليها وفيها وفيه إليها إليه وفي ملي حديثي لأي بأي وأي أي في التي الذي هي لكي كي حتى
 إيكوالبيري بيري فاي توكي كيرفي تاكسي شعري حافتي مقبضيها مسامي حوالي أصابعي طرفيها طرفي قطعتي وقطعتي فردتي أذنيه بجناحيه سوكاني
 حبلي سماوي قفازي علبتي قاعدتي حوضي هاتفي طفلي لطفلي وحلقتي بمقاسي بقاعدتي وعلبتي أوانيه كيسي بقطعتي جانبيه أغانيه فنّي مصافي بيديه
 جراحي بوصلتي طحلبي أوروبي وبكرتي مطبخي ليالي ومنفذي بزري بكرتي حلقي يدي لوحتي أمريكي ومسامي مجاني بلاي وكابلي بشرتي وبالتساوي ثلاجتي
@@ -57,9 +57,11 @@ NOT_VERB_Y = set("""تنبيه توجيه تمويه تشبيه تنزيه تخ�
 بنفسي ومفتاحَي أذنيها ولوحتَي عندي ساقيه أسطوانتي وماسورتي بكوبي بكوبَي عينيها غسالتي فتحتيه ورباطي وسرعتيه لظهري وقفازي فاكهي ولوحتي
 تيفاني ودرجتي لديها لديهم يديه وكتفيه وإليه وعليها لدي علي إلي ذاتي تلقائي يدوي ثاني مثالي حالي كافي أساسي إضافي داخلي خارجي طهيه
 كرسي الكرسي وكرسي لكرسي ككرسي ماضي راقي عالي غالي باقي واقي الواقي هادي وادي نادي قاضي شاي عادي حيوي""".split())
-NOT_VERB_Y = {strip(w) for w in NOT_VERB_Y}
+# A word written with a shadda is compared only with the listed words that carry one («وجّهي» is a command, «وجهي» is "my face").
+NOT_VERB_SHADDA = {strip(w) for w in NOT_VERB_Y if "ّ" in w}
+NOT_VERB_Y = {strip(w) for w in NOT_VERB_Y if "ّ" not in w}
 # roots whose 3rd-person / 2nd-masc form already ends in ي: a ت/ي-prefixed word built on them needs no change
-DEF_STEMS = set("""أت كف حم حتو عط غن غل نطو نمّ نم قوّ قو حاك بق ؤد ؤدّ مش ختف نته خف ق كو غذّ غذ صفّ صف قل نحن سلّ طرّ ستلق ستو شو
+DEF_STEMS = set("""نه ُنه نهّ طو نثن لتو نحن رتد شتر ستلق نته بد أت كف حم حتو عط غن غل نطو نمّ نم قوّ قو حاك بق ؤد ؤدّ مش ختف نته خف ق كو غذّ غذ صفّ صف قل نحن سلّ طرّ ستلق ستو شو
 طه ج غط غطّ بن جر سق ضف قض رخ عن قتن ؤذ عتن بك رو حو هو لق رتق لتق كتف رم هد ثن رب نقّ سوّ هوّ نش ستغن نتق در ح ع ف""".split())
 # feminine imperative (stem without the final ي) -> masculine imperative, where dropping the ي is not enough
 IMP_FIX = {
@@ -70,11 +72,11 @@ IMP_FIX = {
     # final weak root: the masculine imperative drops the weak letter (the kasra keeps the word readable)
     "اطو": "اطوِ", "اشو": "اشوِ", "اقل": "اقلِ", "اغل": "اغلِ", "اطه": "اطهُ", "ارتد": "ارتدِ", "انته": "انتهِ", "استلق": "استلقِ",
     "ابق": "ابقَ", "أبق": "أبقِ", "صفّ": "صفِّ", "غطّ": "غطِّ", "سوّ": "سوِّ", "هوّ": "هوِّ", "أعط": "أعطِ", "اكو": "اكوِ", "احم": "احمِ",
-    "امش": "امشِ", "اثن": "اثنِ", "اشتر": "اشترِ", "ارم": "ارمِ", "اكتف": "اكتفِ", "اعتن": "اعتنِ", "ابن": "ابنِ", "اسق": "اسقِ", "انحن": "انحنِ",
+    "امش": "امشِ", "اثن": "اثنِ", "احتم": "احتمِ", "اشتر": "اشترِ", "ارم": "ارمِ", "اكتف": "اكتفِ", "اعتن": "اعتنِ", "ابن": "ابنِ", "اسق": "اسقِ", "انحن": "انحنِ",
     "قوّ": "قوِّ", "نمّ": "نمِّ", "غذّ": "غذِّ", "نقّ": "نقِّ", "ربّ": "ربِّ", "أرخ": "أرخِ", "أخف": "أخفِ", "تخطّ": "تخطَّ", "تفاد": "تفادَ",
     # final hamza
     "ابدئ": "ابدأ", "املئ": "املأ", "اقرئ": "اقرأ", "أطفئ": "أطفئ", "أنشئ": "أنشئ", "عبّئ": "عبّئ", "هيّئ": "هيّئ", "دفّئ": "دفّئ", "أضئ": "أضئ",
-    "خذ": "خذ", "ضع": "ضع", "دع": "دع", "قف": "قف", "زن": "زن", "صِل": "صِل", "صل": "صل",
+    "صلّ": "صلِّ", "خذ": "خذ", "ضع": "ضع", "دع": "دع", "قف": "قف", "زن": "زن", "صِل": "صِل", "صل": "صل",
 }
 # ت-prefixed feminine jussive/subjunctive stems (without the final ي) -> (after لا/لم, otherwise)
 JUS_FIX = {"تعيد": ("تعد", "تعيد"), "تزيد": ("تزد", "تزيد"), "تدير": ("تدر", "تدير"), "تزيل": ("تزل", "تزيل"), "تضيف": ("تضف", "تضيف"),
@@ -90,6 +92,16 @@ NOT_IMP = set("""اصطناع اجتماع ابتدائ إضاف أساس احت
 أمريك أوروب أرجوان إيطال ألمان إسبان أسترال أفريق آس اختيار إلكترون أوتوماتيك إسفنج أكريليك ألومنيوم استوائ انسياب
 فنّ صحّ سرّ طبّ حسّ كلّ جوّ برّ سكّر جدّ ودّ حقّ ذكّ مكّ فضّ بنّ رمّ عنّ منّ إنّ أنّ لكنّ كأنّ لعلّ""".split())
 NEG = {"لا", "ولا", "فلا", "لم", "ولم", "فلم", "ألا"}
+
+ME_WORDS = set("تصلني تنبهني تساعدني تمنحني تعطيني تكفيني تناسبني تهمني تلزمني تفيدني تريحني تخبرني".split())
+QUESTION = {"هل", "وهل", "كيف", "متى", "أين", "لماذا", "ماذا", "كم", "أن", "لن", "قد", "سوف"}
+PURPOSE = {"حتى", "كي", "لكي", "أن", "لئلا", "كيلا"}
+PREV2 = [""]
+def fix(table, stem, sp):
+    """An irregular form: the stem as written, or without its marks when it carries no shadda (كوّني is not كوني)."""
+    if stem in table: return table[stem]
+    if "ّ" not in stem and sp in table: return table[sp]
+    return None
 
 def conv_word(w, prev):
     """-> (new_word or None, doubt:boolean)"""
@@ -114,11 +126,16 @@ def conv_tail(w, prev):
             return pre + join_suffix(base, suf)
         if cands & NOUN_IN: return None
     # --- ...ي
-    if plain in NOT_VERB_Y or core in NOT_VERB_Y: return None
+    listed = NOT_VERB_SHADDA if "ّ" in w else NOT_VERB_Y
+    if plain in listed or (len(core) >= 4 and core in listed): return None
+    if plain.endswith("ني") and not plain.endswith("يني") and re.sub("^[وفس]+", "", plain) in ME_WORDS: return None   # تصلني: "me"
     m = Y_RE.match(w)
     if not m: return None
     conj, lam, stem, suf = m.group(1), m.group(2), m.group(3), m.group(4) or ""
+    if conj and (stem.startswith("ّ") or len(strip(stem)) < 2 or (len(strip(stem)) == 2 and stem[1:2] == "ّ" and not lam)):
+        conj, stem = "", conj + stem                                                # وصّلي، وزّعي، فكّي، وفّري: the letter is the root's
     sp = strip(stem)
+    if re.match("^ت[^ي]{2}ي[^ي]$", sp): return None                               # تسويقي، تقريبي، تدريبي: adjectives
     if len(sp) < 2: return None
     if sp[0] in "تي" or lam:                         # تتركي / لتختاري / يحمي
         if sp[0] == "ي" or sp[0] == "ن" : return None
@@ -130,18 +147,33 @@ def conv_tail(w, prev):
             for k in (root, root.lstrip("ُ")):
                 if k in DEF_STEMS: return None
             # form V imperative (توقّفي، تأكّدي، تجنّبي، تخلّصي، تمرّني، تعرّفي، تحكّمي) keeps its ت and loses the ي
-            if stem in JUS_FIX or sp in JUS_FIX:
-                a, b = JUS_FIX.get(stem) or JUS_FIX[sp]
-                return conj + lam + (a if prev in NEG else b) + suf
+            j = fix(JUS_FIX, stem, sp)
+            if j:
+                a, b = j
+                short = prev in ("لم", "ولم", "فلم") or (prev in NEG and PREV2[0] not in PURPOSE and not lam)
+                return conj + lam + (a if short else b) + suf
             return conj + lam + stem + suf
-    if stem in IMP_FIX: base = IMP_FIX[stem]
-    elif sp in IMP_FIX: base = IMP_FIX[sp]
-    elif sp in NOT_IMP or stem in NOT_IMP or re.match("^[وفبلك]?(?:ال|لل)", plain) or sp[0] == "ي" or (sp[0] == "ن" and "ّ" not in stem and sp not in IMP_FIX): return None
-    elif sp in IMP_LIST or stem in IMP_LIST or IMP_SHAPE.match(stem): base = stem
+    if "ُ" in stem[:2] and sp[0] == "أ": return None                                # أُبقي: "I keep"
+    if sp in ("أبق", "أعط", "أحم") and prev in QUESTION: return None               # هل أبقي…؟ first person
+    f = fix(IMP_FIX, stem, sp)
+    if f: base = f
+    elif sp in NOT_IMP or stem in NOT_IMP or ("ّ" not in w and re.match("^[وفبلك]?(?:ال|لل)", plain)) or sp[0] == "ي" or (sp[0] == "ن" and "ّ" not in stem and sp not in IMP_FIX and sp not in IMP_LIST): return None
+    elif sp in IMP_LIST or stem in IMP_LIST or IMP_SHAPE.match(re.sub("[\u064B-\u0650\u0652\u0670]", "", stem)): base = stem
     else: return None
     return conj + lam + base + suf
 
+# After the words are converted: adjectives that described the shopper as a woman.
+AFTER = [(re.compile("(وأنت|أنت|كنت|لست) (واقف|جالس|مطمئن|مستيقظ|مرتاح|مشغول|مستلقي|نائم|متعب|مسافر|مستعد|واثق|متأكد|منشغل|بعيد|قادر|مضطر)ة(?![" + AR + "])"), lambda m: m.group(1) + " " + m.group(2) + ("ًا" if m.group(1) in ("كنت", "لست") else "")),
+         (re.compile("جالسةً أو واقفةً أو مستلقيةً"), "جالسًا أو واقفًا أو مستلقيًا"), (re.compile("والمستخدِمة جالسة"), "والمستخدم جالس"),
+         (re.compile("مستلقي(?![" + AR + DIAC + "])"), "مستلقٍ")]
 def convert(text):
+    new, ch = convert_words(text)
+    for rx, to in AFTER:
+        fixed = rx.sub(to, new)
+        if fixed != new: ch["(adjective agreement)"] = "masculine"; new = fixed
+    return new, ch
+
+def convert_words(text):
     for a, b in PHRASES: text = text.replace(a, b)
     changes = {}
     out, pos, prev = [], 0, ""
@@ -151,8 +183,9 @@ def convert(text):
         new, _ = conv_word(w, prev)
         if new and new != w: changes[w] = new; out.append(new)
         else: out.append(w)
-        if re.search("[.!؟:\n]", text[pos:m.start()]): prev = ""
-        prev = strip(w); pos = m.end()
+        gap = text[pos:m.start()]
+        if re.search("[.!؟:\n]", gap): prev = ""
+        PREV2[0] = prev; prev = strip(w); pos = m.end()
     out.append(text[pos:])
     return "".join(out), changes
 
