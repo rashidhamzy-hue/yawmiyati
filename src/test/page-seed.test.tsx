@@ -92,12 +92,14 @@ describe("session 12: the home page's first shelf and the day's offers arrive wi
   const html=renderToString(<PageSeedProvider seed={{market:"sa",homePicks:rows}}><MarketPreview market="sa"/></PageSeedProvider>);
   for(const r of rows)expect(html).toContain("/sa/p/"+r.slug);
   expect(html.match(/data-product-tile/g)).toHaveLength(rows.length);
+  // Under the opening picture: none of these photos is fetched eagerly.
+  expect(html).not.toMatch(/data-product-tile[\s\S]*loading="eager"/);
   const bare=renderToString(<PageSeedProvider seed={{market:"sa"}}><MarketPreview market="sa"/></PageSeedProvider>);
   expect(bare).not.toContain("data-product-tile");expect(bare).toContain("ym-skeleton");
  });
- it("every store's home page asks the server for its first shelf and the day's offers",async()=>{
+ it("every store's home page asks the server for its first shelf (one read, the same one that counts the sections)",async()=>{
   const {readFileSync}=await import("node:fs");
-  for(const m of ["sa","ae","om","eg","iq"])expect(readFileSync(`src/routes/${m}.index.tsx`,"utf8"),m).toContain(`loadPageSeed("${m}",{counts:true,home:true,daily:true})`);
+  for(const m of ["sa","ae","om","eg","iq"])expect(readFileSync(`src/routes/${m}.index.tsx`,"utf8"),m).toContain(`loadPageSeed("${m}",{counts:true,home:true})`);
  });
  it("where the day's offers open the page, their room is kept while the browser reads them; a day known to have none keeps no room",async()=>{
   const {DailyOffersSection}=await import("../components/store/DailyOffers");
