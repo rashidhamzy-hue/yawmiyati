@@ -34,7 +34,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Ordering / checkout | **OFF** in every store (owner switch) |
 | Indexing by search engines | **OFF** (`INDEXING_LIVE`, owner switch) |
 | Paid Anthropic API | **PAUSED** until the owner says the credit is back (planned 16 Dec). The switch is cron job 4 (`yawmiyati-brain-smoke`) off ⇒ `public.brain_ai_paused()`; jobs 8 and 9 are off too |
-| Product growth | Session mode on the owner's Max plan (`docs/handoff/SESSION-MODE.md`), paused until the owner says to resume (session 10 finished on 10 Dec) |
+| Product growth | Session mode on the owner's Max plan (`docs/handoff/SESSION-MODE.md`); resumed 10 Dec (session 11). Scheduled task "Yawmiyati daily product wave" runs one wave a day (13:47 Beirut) |
 | Assistant's paid answers | OFF (it answers from the store's published facts) |
 | WhatsApp | No number yet (`SUPPORT_WHATSAPP` empty, `WHATSAPP_CONFIRMATIONS = false`) |
 | Taager discounts ("proven" switch) | OFF until a real order proves Taager applies them |
@@ -48,7 +48,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - Merge and deploy yourself once checks pass. Report in English; prices to the owner in USD.
 - Needs the owner's explicit yes: spending money, real orders, contacting Taager, DNS changes, indexing/launch,
   switching ordering on.
-- Bulk work (builds, reviews, QA, page rewrites) **one store at a time**: five at once timed the database out.
+- Bulk work (builds, reviews, QA, page rewrites) **one store at a time**: five at once timed the database out. Never run
+  the every-product QA while a nightly run works (both load the database; pages time out).
 - Never commit secrets, a supplier cost, or downloaded pictures. Never force-push or rewrite history.
 
 **The store (owner decisions, 10 Dec 2026)**
@@ -107,7 +108,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database` |
-| Latest session handoffs | `docs/handoff/SESSION-10.md`, `SESSION-9.md` |
+| Latest session handoffs | `docs/handoff/SESSION-11.md`, `SESSION-10.md` |
 | History | `docs/archive/` (index in its README) |
 
 Workflows (GitHub Actions): Commerce checks (CI), Deploy Yawmiyati Brain (edge functions, on merge), Staging SQL,
