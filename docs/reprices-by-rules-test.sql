@@ -1,4 +1,5 @@
--- Rollback-only test for 20261211230000_reprices_by_rules.sql and 20261211390000_reprice_clears_daily_offers.sql.
+-- Rollback-only test for 20261211230000_reprices_by_rules.sql, 20261211390000_reprice_clears_daily_offers.sql and
+-- 20261211640000_reprice_rules_scale.sql.
 -- Safe re-prices go live by the rules (the owner's button's checks); unsafe ones are refused; stale ones superseded.
 begin;
 do $$
@@ -56,6 +57,7 @@ begin
    values ('ae', pack, 'pause', (select price_minor from public.brain_listings where store_code='ae' and listing_id=pack), null, 'no safe price', '{}') returning id into pause_id;
  res := public.brain_reprice_apply_rules('ae');
  if res->>'applied' <> '1' or res->>'left' <> '1' then raise exception 'round 2 counts %', res; end if;
+ if (res->>'more')::boolean then raise exception 'stopped early on a small batch %', res; end if;
  if (select price_minor from public.brain_listings where store_code = 'ae' and listing_id = single) <> now_price + 1000 then raise exception 'safe price not applied'; end if;
  if (select status || '/' || decided_via from public.brain_reprice_proposals where id = ok_id) <> 'approved/rules' then raise exception 'safe not approved by rules'; end if;
  if (select status from public.brain_reprice_proposals where id = pause_id) <> 'proposed' then raise exception 'pause decided'; end if;

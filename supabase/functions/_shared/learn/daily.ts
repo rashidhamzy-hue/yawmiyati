@@ -145,8 +145,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     const r = await proposeReprices(d.db, d.market, m, planning, listings, true);
     // Safe proposals go live by the rules (the same checks as the owner's button), before the offers are worked out.
     // A failure here leaves the proposals saved (the step still reports them) and says so in the brief.
-    const rules = await d.db.rpc<{ enabled?: boolean; applied?: number; refused?: number; superseded?: number; left?: number }>("brain_reprice_apply_rules", { p_store: d.market })
-      .catch((e) => { steps.reprice_rules = "failed: " + String(e).slice(0, 120); return null; });
+    const rules = await applyRepriceRules(d.db, d.market).catch((e) => { steps.reprice_rules = "failed: " + String(e).slice(0, 120); return null; });
     if (rules?.enabled) steps.reprice_rules = `${Number(rules.applied) || 0} applied by the rules, ${Number(rules.refused) || 0} refused, ${Number(rules.left) || 0} left for review`;
     return { changes: r.changes, pauses: r.pauses, examples: r.examples, applied: Number(rules?.applied) || 0 };
   }, { changes: 0, pauses: 0, examples: [] as { title: string; reason: string }[], applied: 0 });
@@ -383,7 +382,8 @@ export async function proposeStandingOffers(db: Db, market: Market, m: MarketFac
   const live = (await db.rpc<{ id: string; title: string | null; theme: string | null; pieces: string[] }[]>("brain_live_sets", { p_store: market })) ?? [];
   const off = (Array.isArray(live) ? live : []).filter((x) => setFitsTheme(x.theme ?? x.title, Array.isArray(x.pieces) ? x.pieces : []) === false);
   const retired = off.length ? Number(await db.rpc<number>("brain_offers_retire", { p_store: market, p_ids: off.map((x) => x.id), p_why: "a piece does not belong to the set's theme" })) || 0 : 0;
-  const saved = rows.length ? Number((await db.rpc<{ saved?: number }>("brain_offers_save_core", { p_store: market, p_proposals: rows }))?.saved) || 0 : 0;
+  let saved = 0;
+  for (const chunk of offerChunks(rows)) saved += Number((await db.rpc<{ saved?: number }>("brain_offers_save_core", { p_store: market, p_proposals: chunk }))?.saved) || 0;
   // Every proposal that is safe and earns the floor at full cost goes live by the rules (owner switch, on by default).
   // An unsafe one is refused by them; one waiting on its product's state (not shown, no cost yet) stays until that clears.
   // A live offer its own numbers no longer support (e.g. a price changed under it) is taken off by the same step.
@@ -391,6 +391,46 @@ export async function proposeStandingOffers(db: Db, market: Market, m: MarketFac
   const takenOff = Number(rules?.taken_off) || 0;
   const approved = rules?.enabled ? `, ${Number(rules.approved) || 0} approved by the rules, ${Number(rules.refused) || 0} refused, ${Number(rules.waiting_on_product) || 0} waiting on their product${takenOff ? `, ${takenOff} live offer(s) taken off (their numbers no longer hold)` : ""}` : "";
   return { summary: `${rows.length} worked out, ${saved} new or changed${approved}${retired ? `, ${retired} set(s) off theme taken off` : ""}`, rows, saved };
+}
+
+/**
+ * The re-price rules in rounds: the database stops after about 5 seconds and says `more` (10 Dec 2026: 159 waiting
+ * re-prices timed out in one statement), so the loop calls again until nothing is left, at most 12 rounds.
+ */
+export async function applyRepriceRules(db: Pick<DailyDeps["db"], "rpc">, market: string) {
+  type Round = { enabled?: boolean; applied?: number; refused?: number; superseded?: number; left?: number; more?: boolean };
+  const total = { enabled: false, applied: 0, refused: 0, superseded: 0, left: 0, more: false, rounds: 0 };
+  for (let i = 0; i < 12; i++) {
+    const r = await db.rpc<Round>("brain_reprice_apply_rules", { p_store: market });
+    total.rounds++;
+    if (!r?.enabled) return total;
+    total.enabled = true;
+    total.applied += Number(r.applied) || 0; total.refused += Number(r.refused) || 0; total.superseded += Number(r.superseded) || 0;
+    total.left = Number(r.left) || 0; total.more = r.more === true;
+    if (!total.more) break;
+  }
+  return total;
+}
+
+/**
+ * Standing-offer proposals in batches the database accepts (brain_offers_save_core takes at most 400; 10 Dec 2026:
+ * Saudi's 590 products made more and the whole step failed). A product's deals stay in one batch, because a new deal
+ * for fewer pieces decides whether that product's live bigger deal is kept.
+ */
+export function offerChunks<T extends Record<string, unknown>>(rows: T[], size = 300): T[][] {
+  const groups = new Map<string, T[]>();
+  rows.forEach((r, i) => {
+    const k = r.kind === "quantity" && typeof r.listing_id === "string" ? "q:" + r.listing_id : "x:" + i;
+    groups.set(k, [...(groups.get(k) ?? []), r]);
+  });
+  const out: T[][] = [];
+  let cur: T[] = [];
+  for (const g of groups.values()) {
+    if (cur.length && cur.length + g.length > size) { out.push(cur); cur = []; }
+    cur.push(...g);
+  }
+  if (cur.length) out.push(cur);
+  return out;
 }
 
 /**
