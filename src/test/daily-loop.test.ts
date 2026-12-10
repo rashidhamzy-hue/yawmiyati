@@ -1,7 +1,7 @@
 import {describe,expect,it} from "vitest";
 import type {Db} from "../../supabase/functions/_shared/brain/db.ts";
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets.ts";
-import {runDaily} from "../../supabase/functions/_shared/learn/daily.ts";
+import {applyRepriceRules,offerChunks,runDaily} from "../../supabase/functions/_shared/learn/daily.ts";
 import {FIXTURE_WOO_ORDERS} from "../../supabase/functions/_shared/learn/fixtures/woo-orders.ts";
 import {EMPTY_COUNTS} from "../../supabase/functions/_shared/learn/scorecard.ts";
 import {buildBrief} from "../../supabase/functions/_shared/learn/brief.ts";
@@ -287,5 +287,30 @@ describe("the nightly order-site check",()=>{
   const ok={...db,rpc:async(fn:string,args:any)=>fn==="woo_site_apply"?{missing:[],hidden:0,back:0,refused:false,detail:"all 1 products are on the order site"}:db.rpc(fn,args)} as unknown as Db;
   expect((await runDaily(deps(ok,{woo,fetchImpl:site(["SKU-A"],[hook])}))).steps["order_site"]).toBe("all 1 products are on the order site; 1 active Taager order hook");
   expect((await runDaily(deps(ok))).steps["order_site"]).toBe("not connected");
+ });
+});
+
+describe("nightly steps at 1,000 products (10 Dec 2026)",()=>{
+ it("re-price rules run in rounds until the database says nothing is left",async()=>{
+  const rounds=[{enabled:true,applied:60,refused:1,superseded:2,left:0,more:true},{enabled:true,applied:59,refused:0,superseded:0,left:1,more:true},{enabled:true,applied:40,refused:0,superseded:0,left:1,more:false}];
+  let n=0;const db={rpc:async(fn:string)=>{expect(fn).toBe("brain_reprice_apply_rules");return rounds[n++];}};
+  const r=await applyRepriceRules(db as never,"sa");
+  expect(r).toMatchObject({enabled:true,applied:159,refused:1,superseded:2,left:1,more:false,rounds:3});
+  const off=await applyRepriceRules({rpc:async()=>({enabled:false})} as never,"sa");
+  expect(off).toMatchObject({enabled:false,applied:0,rounds:1});
+  let calls=0;const stuck=await applyRepriceRules({rpc:async()=>{calls++;return {enabled:true,applied:1,more:true};}} as never,"sa");
+  expect(calls).toBe(12);expect(stuck.more).toBe(true);
+ });
+ it("standing offers are saved in batches under the database's 400, a product's deals together",()=>{
+  const rows:Record<string,unknown>[]=[];
+  for(let i=0;i<450;i++)for(const q of [2,3])rows.push({kind:"quantity",listing_id:"L"+i,quantity:q,price_minor:1000*q});
+  for(let i=0;i<20;i++)rows.push({kind:"bundle",slug:"s"+i,price_minor:5000,items:[]});
+  rows.push({kind:"free_delivery",price_minor:20000,meta:{min_margin_bps:1500}});
+  const chunks=offerChunks(rows);
+  expect(chunks.flat()).toHaveLength(rows.length);
+  for(const c of chunks)expect(c.length).toBeLessThanOrEqual(300);
+  const where=new Map<string,number>();
+  chunks.forEach((c,i)=>c.filter(r=>r.kind==="quantity").forEach(r=>{const k=String(r.listing_id);if(where.has(k))expect(where.get(k)).toBe(i);where.set(k,i);}));
+  expect(offerChunks([])).toEqual([]);
  });
 });
