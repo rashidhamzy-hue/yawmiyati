@@ -60,7 +60,8 @@ the publish uses `price_check`; the scheduled research checks real shop prices o
    helpers may be refused; run them in the foreground, several in one message (they run at the same time).
    Saudi waves so far: about 85% of picks end up written, and about 90% of those publish.
    9 Dec night (waves 4–7): 157 published from 378 picks. What was lost: cached research that priced over the band
-   (now filtered by the query), the 35% section cap (mix the sections), no whole-product photo (45 held), and
+   (now filtered by the query), the 35% section cap (really the "other" bucket: products whose Taager category maps
+   to no section; fixed 10 Dec, PR #451, chosen-product builds keep every priced pick), no whole-product photo (45 held), and
    honest refusals (31, mostly photos that contradict the data). Helpers can read their own share of a run with
    `row_number() over (order by batch_id, custom_id) % N` instead of copying ids. A 502 from session-send means
    the workflow could not reach the database: dispatch "Brain session answers" again with the same files

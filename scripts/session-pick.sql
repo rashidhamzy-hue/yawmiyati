@@ -4,9 +4,9 @@
 -- "no_lead_photo") or never looked at, ranked by the build's own prefilter score. The session still reads the
 -- names and drops anything off-audience (cars, tools, men, camping, CCTV, gaming, phones/tablets, licensed
 -- characters, brand look-alikes, medical or slimming claims) before starting the build.
--- Mix the sections: the build takes at most 35% of a wave from one section (selectFinal), so a wave of mostly
--- kitchen and home ends at about 34 pages; priced products left out that way are 'not_selected' and do not come
--- back in this query (list them by hand from the run).
+-- Since 10 Dec (PR #451) a build for chosen products keeps every priced pick: no 35% section cap (products whose
+-- Taager category maps to no section all counted as "other" and were dropped). Still mix the sections for the store.
+-- Most of what is left is off-audience (phones, drones, tools, camping, men's items): filter names by keyword.
 with last as (
   select distinct on (product_id) product_id, stage, reasons, prefilter_score
     from public.brain_product_analysis where store_code = 'sa'
