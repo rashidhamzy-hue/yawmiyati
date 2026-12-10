@@ -63,6 +63,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   look-alikes, power tools, vehicle parts, CCTV kits, gaming gear.
 - Sections: kids, home, kitchen, beauty, wellness, organize, cleaning, appliances, grooming, tools, car. A section is
   listed only when the store holds 3+ products in it.
+  A section without its own photograph (`SECTION_OWN_PHOTO`) is pictured by its best-ranked product, never by another
+  section's photograph.
 
 **Money**
 - Profit floor per delivered order: US$5 in Saudi, US$3 elsewhere; no 0–5% and no 70–100% margins. Never a loss on
@@ -108,7 +110,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database` |
-| Latest session handoffs | `docs/handoff/SESSION-11.md`, `SESSION-10.md` |
+| Latest session handoffs | `docs/handoff/SESSION-12.md`, `SESSION-11.md` |
 | History | `docs/archive/` (index in its README) |
 
 Workflows (GitHub Actions): Commerce checks (CI), Deploy Yawmiyati Brain (edge functions, on merge), Staging SQL,
