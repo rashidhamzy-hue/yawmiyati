@@ -1,6 +1,6 @@
 -- Session 11 (10 Dec 2026): run Saudi's nightly loop again after wave 10 (65 products) and the grooming and car moves,
 -- so re-prices, standing offers, the price audit and the store check are worked out on the new state today.
--- does nothing if the pause is off: it must never be the reason a paid review runs.
+-- AI is paused (brain_ai_paused() = true), so the run makes no paid call; the file does nothing if the pause is off: it must never be the reason a paid review runs.
 do $$
 declare v_url text; v_secret text;
 begin
