@@ -23,8 +23,12 @@ describe("shopping-first homes with a released product",()=>{
   const hero=container.querySelector("main")?.firstElementChild;
   expect(hero?.id).toBe("store-hero");
   const discover=container.querySelector("#discover") as HTMLElement;
-  expect(hero?.nextElementSibling).toBe(discover);
-  expect(discover?.nextElementSibling).toBe(shelf);
+  // Hero, then one column holding the sections and (after today's offers on a phone, first from sm up) the three promises, then the products.
+  const column=hero?.nextElementSibling as HTMLElement;
+  expect(column.firstElementChild).toBe(discover);
+  expect(column.querySelectorAll("[data-home-promise]")).toHaveLength(1);
+  expect(column.querySelector("[data-home-promise]")!.parentElement!.className).toContain("sm:order-first");
+  expect(column.nextElementSibling).toBe(shelf);
   expect(shelf.querySelector("nav")).toBeNull();
  });
 });

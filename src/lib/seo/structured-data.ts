@@ -54,7 +54,9 @@ function returnPolicy(market:MarketCode){
 export type ProductImage={url:string};
 
 /** Product + Offer for one released listing, or null if it is not publishable. */
-export function productNode(market:MarketCode,listing:PublicListing|PublicDetail,image?:ProductImage|null){
+/** `image`: the product's verified gallery, first picture first (one picture or a list); only https addresses are published. */
+export function productNode(market:MarketCode,listing:PublicListing|PublicDetail,image?:ProductImage|readonly ProductImage[]|null){
+ const gallery=[...new Set((Array.isArray(image)?image:image?[image as ProductImage]:[]).map(i=>i.url).filter(u=>u?.startsWith("https://")))];
  const suffix=productSuffix(listing.slug);
  if(!suffix||listing.currency!==markets[market].currency)return null;
  const url=marketUrl(market,suffix);
@@ -62,7 +64,7 @@ export function productNode(market:MarketCode,listing:PublicListing|PublicDetail
  const shipping=shippingDetails(market),returns=returnPolicy(market);
  return {"@type":"Product","@id":url+"#product",name:listing.title.trim(),url,sku:listing.slug,
   ...(description?{description}:{}),
-  ...(image?.url?.startsWith("https://")?{image:[image.url]}:{}),
+  ...(gallery.length?{image:gallery}:{}),
   offers:{"@type":"Offer",url,priceCurrency:listing.currency,
    price:minorToDecimal(listing.price_minor,markets[market].minorDigits),
    // An owner-approved time-limited price carries its real end date (never invented).

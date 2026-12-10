@@ -88,7 +88,12 @@ describe("approved offers arrive fail-closed",()=>{
   expect(container.querySelector("s")).toBeNull();expect(screen.getByText("توصيل مجاني")).toBeTruthy();
   rerender(<ProductTile market="sa" item={row("a","12900",{sale:{ends_at:"2026-12-28T19:59:59Z",list_price_minor:"14900",was_price_minor:"14900"}})}/>);
   expect(container.querySelector("s")!.textContent).toMatch(/149/);
-  expect(container.querySelector("[data-offer-until]")!.textContent).toMatch(/العرض حتى 28 ديسمبر/);
+  // With a usual price to compare with, the card says the saving in money (one line under the price; the end date is on the product page).
+  expect(container.querySelector("[data-tile-saving]")!.textContent).toMatch(/وفّر 20/);
+  expect(container.querySelector("[data-offer-until]")).toBeNull();
+  // One badge at most: a set that also ships free shows the set badge only.
+  rerender(<ProductTile market="sa" item={row("a","12900",{kind:"bundle",delivery_included:true,is_new:true} as never)}/>);
+  expect(container.querySelectorAll(".ym-chip")).toHaveLength(1);expect(container.querySelector("[data-tile-badge]")!.getAttribute("data-tile-badge")).toBe("bundle");
  });
  it("the countdown comes only from the real end date and disappears when it has passed",()=>{
   expect(timeLeft("2026-12-03T05:00:00Z",Date.parse("2026-12-01T00:00:00Z"))).toEqual({days:2,hours:5});

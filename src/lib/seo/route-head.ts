@@ -67,7 +67,9 @@ export function productHead(market:MarketCode,loaded:ProductSeo|PublicDetail|nul
  const m=page?.seo.title?{...base,title:page.seo.title,description:page.seo.description||base.description}:base;
  const image=page?.images[0]?{url:SITE_ORIGIN+productMediaPath(page.images[0].id),alt:page.images[0].alt}:null;
  const suffix=detail?productSuffix(detail.slug):null;
- const product=detail&&suffix?productNode(market,detail,image):null;
+ // Every verified gallery picture goes into the Product's `image` (10 Dec 2026: only the first was listed).
+ const gallery=(page?.images??[]).map(i=>({url:SITE_ORIGIN+productMediaPath(i.id)}));
+ const product=detail&&suffix?productNode(market,detail,gallery.length?gallery:image):null;
  const url=suffix?marketUrl(market,suffix):"";
  // Home > section > product when the approved page names a section; plus the page's own FAQ and first video.
  const section=page?.category?shopCopy(market).sectionNames[page.category]:undefined;
@@ -78,7 +80,8 @@ export function productHead(market:MarketCode,loaded:ProductSeo|PublicDetail|nul
   links:suffix?canonicalLink(market,suffix):[],
   scripts:product&&suffix?[{type:"application/ld+json",children:serializeJsonLd(graph(product,breadcrumbNode(market,trail),faq,video))}]:[],
   meta:[{title:m.title},{name:"description",content:m.description},{name:"robots",content:m.robots},
-   ...(page?[{property:"og:type",content:"product"},{property:"og:title",content:m.title},{property:"og:description",content:m.description}]:[]),
-   ...(image?[{property:"og:image",content:image.url},{property:"og:image:alt",content:image.alt}]:[])],
+   ...(page?[{property:"og:type",content:"product"},{property:"og:title",content:m.title},{property:"og:description",content:m.description},
+    ...(url?[{property:"og:url",content:url}]:[]),{name:"twitter:card",content:"summary_large_image"},{name:"twitter:title",content:m.title},{name:"twitter:description",content:m.description}]:[]),
+   ...(image?[{property:"og:image",content:image.url},{property:"og:image:alt",content:image.alt},{name:"twitter:image",content:image.url}]:[])],
  };
 }

@@ -19,6 +19,8 @@ export const productHref=(market:MarketCode,slug:string)=>`/${market}/p/${encode
 export function ProductTile({item,market,image,eager=false,showOffer=false,className=""}:{item:PublicListing;market:MarketCode;image?:TileImage;eager?:boolean;showOffer?:boolean;className?:string}){
  const copy=shopCopy(market),picture=image===undefined?listingImage(item):image,href=productHref(market,item.slug);
  const [added,setAdded]=useState(false);
+ const badge=item.kind==="bundle"?"bundle":item.delivery_included?"delivery":showOffer&&item.offer?"offer":item.is_new?"new":null;
+ const saving=item.sale?.was_price_minor&&BigInt(item.sale.was_price_minor)>BigInt(item.price_minor)?String(BigInt(item.sale.was_price_minor)-BigInt(item.price_minor)):null;
  // One piece at the price on the card; quantity deals are chosen on the product page or in the cart (which prices them the same).
  const add=()=>{addToCart(market,{kind:"item",listing_id:item.listing_id,slug:item.slug,title:item.title,image:item.image??null,quantity:1});track("add_to_cart",{market,slug:item.slug,quantity:1,value_minor:String(item.price_minor),source:"tile"});setAdded(true);window.setTimeout(()=>setAdded(false),2500);};
  return <article className={"group relative min-w-0 "+className} data-product-tile="" data-slug={item.slug}>
@@ -26,19 +28,23 @@ export function ProductTile({item,market,image,eager=false,showOffer=false,class
    <div className="relative aspect-square overflow-hidden rounded-2xl bg-card">
     {picture?<img src={picture.url} {...(picture.srcSet?{srcSet:picture.srcSet,sizes:PRODUCT_TILE_SIZES}:{})} alt={picture.alt||item.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding="async" className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
-    {(item.kind==="bundle"||(showOffer&&item.offer)||item.delivery_included||item.is_new)&&<span className="pointer-events-none absolute start-2 top-2 flex flex-col items-start gap-1">
-     {item.kind==="bundle"&&<span className="ym-chip ym-chip-ink"><Layers className="h-3 w-3" aria-hidden="true"/>{copy.bundleChip}</span>}
-     {showOffer&&item.offer&&item.kind!=="bundle"&&<span className="ym-chip ym-chip-gold shadow-sm"><Tag className="h-3 w-3" aria-hidden="true"/>{copy.offerChip}</span>}
-     {item.delivery_included&&<span className="ym-chip ym-chip-gold shadow-sm" data-delivery-included=""><Truck className="h-3 w-3" aria-hidden="true"/>{copy.deliveryIncludedChip}</span>}
-     {item.is_new&&item.kind!=="bundle"&&!item.delivery_included&&<span className="ym-chip bg-card text-primary shadow-sm">{copy.newChip}</span>}
+    {/* One badge at most (10 Dec 2026: up to three were stacked on the picture). What the product IS comes first
+        (a set), then what the price includes (delivery), then an offer, then "new". */}
+    {badge&&<span className="pointer-events-none absolute start-2 top-2" data-tile-badge={badge}>
+     {badge==="bundle"?<span className="ym-chip ym-chip-ink"><Layers className="h-3 w-3" aria-hidden="true"/>{copy.bundleChip}</span>
+     :badge==="delivery"?<span className="ym-chip ym-chip-gold shadow-sm" data-delivery-included=""><Truck className="h-3 w-3" aria-hidden="true"/>{copy.deliveryIncludedChip}</span>
+     :badge==="offer"?<span className="ym-chip ym-chip-gold shadow-sm"><Tag className="h-3 w-3" aria-hidden="true"/>{copy.offerChip}</span>
+     :<span className="ym-chip bg-card text-primary shadow-sm">{copy.newChip}</span>}
     </span>}
    </div>
    <div className="flex flex-1 flex-col px-0.5 pt-2.5">
-    <h3 className="line-clamp-2 font-sans text-[13px] font-medium leading-[1.375rem] text-foreground group-hover:underline sm:text-sm">{item.title}</h3>
-    <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className={"ym-price text-[15px] sm:text-base "+(item.sale?"text-sale":"")}>{formatPrice(item.price_minor,market)}</span>
+    <h3 className="line-clamp-2 font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline">{item.title}</h3>
+    <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className={"ym-price text-base sm:text-[17px] "+(item.sale?"text-sale":"")}>{formatPrice(item.price_minor,market)}</span>
      {item.sale?.was_price_minor&&<s className="text-xs text-muted-foreground">{formatPrice(item.sale.was_price_minor,market)}</s>}</p>
-    {item.sale&&(endsToday(item.sale.ends_at)?<p className="mt-0.5 text-[11px] font-medium text-sale" data-price-today="">{copy.priceToday}</p>
-     :<p className="mt-0.5 text-[11px] font-medium text-sale" data-offer-until="">{item.sale.was_price_minor?copy.offerUntil(shortDate(item.sale.ends_at,market)):copy.priceUntil(shortDate(item.sale.ends_at,market))}</p>)}
+    {/* One line under the price: the saving in money when there is a usual price to compare with, else until when the price holds. */}
+    {item.sale&&(saving?<p className="mt-0.5 text-xs font-semibold text-sale" data-tile-saving="">{copy.save(formatPrice(saving,market))}</p>
+     :endsToday(item.sale.ends_at)?<p className="mt-0.5 text-[11px] font-medium text-sale" data-price-today="">{copy.priceToday}</p>
+     :<p className="mt-0.5 text-[11px] font-medium text-sale" data-offer-until="">{copy.priceUntil(shortDate(item.sale.ends_at,market))}</p>)}
    </div>
   </a>
   {/* Outside the link: a 44 px button on the picture's lower corner (session 8 decision: cards can add to the cart). */}
