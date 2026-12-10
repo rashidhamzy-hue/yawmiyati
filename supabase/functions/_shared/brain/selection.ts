@@ -255,8 +255,23 @@ export type Candidate = { product_id: number; variation_id: number; family_key: 
 /** Share of a selection every store section keeps when it has candidates: about 7% each, at least one product. */
 export const sectionReserve = (size: number) => Math.max(1, Math.floor(size * 0.07));
 
-export function selectFinal(cands: Candidate[], size: number) {
+/**
+ * The products a build delivers. An ordinary run keeps every section's reserved share, then the best of the rest
+ * under a 35% cap per section. A build for chosen products (`sectionCap: false`: the owner's approved additions or a
+ * session wave, already mixed by whoever chose them) keeps every priced pick, one per family: products whose Taager
+ * category maps to no store section all count as "other", and the cap dropped 18 good picks from one session wave (10 Dec).
+ */
+export function selectFinal(cands: Candidate[], size: number, opts: { sectionCap?: boolean } = {}) {
   const sorted = cands.filter((c) => !c.blocked && c.score > 0).sort((a, b) => b.score - a.score);
+  if (opts.sectionCap === false) {
+    const fam = new Set<string>(), chosen: Candidate[] = [];
+    for (const c of sorted) {
+      if (chosen.length >= size) break;
+      if (fam.has(c.family_key)) continue;
+      fam.add(c.family_key); chosen.push(c);
+    }
+    return chosen;
+  }
   const cap = Math.max(3, Math.ceil(size * 0.35));
   const fam = new Set<string>(), perCat: Record<string, number> = {};
   const chosen: Candidate[] = [];
