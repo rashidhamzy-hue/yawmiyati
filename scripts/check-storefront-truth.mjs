@@ -64,6 +64,7 @@ if(!rootSource.includes('{ name: "robots", content: "noindex,nofollow" }')||
 const index=readFileSync(join(routesDir,"sa.index.tsx"),"utf8");
 const search=readFileSync(join(routesDir,"sa.search.tsx"),"utf8");
 if(!index.includes('name:"robots",content:"noindex,nofollow"')||
- !search.includes('name:"robots",content:"noindex,nofollow"'))bad.push("Saudi home/search must remain noindex");
+ // The search route's head is written by shareMeta (share-meta.ts), which is given the robots value by the route.
+ !search.includes('robots:"noindex,nofollow"},"/search")')||!readFileSync("src/lib/seo/share-meta.ts","utf8").includes('{name:"robots",content:m.robots}'))bad.push("Saudi home/search must remain noindex");
 if(bad.length){console.error(bad.join("\n"));process.exit(1);}
 console.log("Storefront truth and prelaunch noindex boundary passed.");

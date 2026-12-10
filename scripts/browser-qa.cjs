@@ -42,9 +42,11 @@ async function main(){
      assert.ok(!schema.some(raw=>/"@type"\s*:\s*"(Product|Offer)"/.test(raw)),label+": commercial schema leaked");
      const hero=page.locator("main > #store-hero:first-child");
      assert.equal(await hero.count(),1,label+": country hero must open the homepage");
-     assert.equal(await page.locator("#store-hero + #discover").count(),1,label+": department discovery must follow hero");
+     // The sections, today's offers and the three promises share one column (10 Dec 2026): the sections open it.
+     assert.equal(await page.locator("#store-hero + div > #discover:first-child").count(),1,label+": department discovery must follow hero");
+     assert.equal(await page.locator("[data-home-promise]").count(),1,label+": the three promises must appear once");
      // Today's offers sit between the sections and the shelf when the day has approved offers (real from 2 Dec 2026).
-     assert.equal(await page.locator("#discover + #collection, #discover + [data-daily-offers] + #collection").count(),1,label+": product shelf (or today's offers) must follow department discovery");
+     assert.equal(await page.locator("#store-hero + div + #collection").count(),1,label+": product shelf (or today's offers) must follow department discovery");
      if(width===390)await page.screenshot({path:path.join(output,label+"-first-screen.png"),animations:"disabled"});
      const firstDepartment=page.locator("#discover nav a").first();
      assert.ok(await firstDepartment.count(),label+": first department link missing");
