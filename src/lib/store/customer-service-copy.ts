@@ -27,12 +27,11 @@ export type CustomerServiceCopy={
  readonly preCheckoutNotice:string;
 };
 /**
- * Returns, 10 Dec 2026 (external review: say it plainly in every market, Iraq above all), from confirmed facts only.
- * Every line now says the window counts from receipt of the order. Iraq has NO confirmed window: Taager's Iraq page
- * read on 10 Dec says 14 days for defects (low confidence, the owner's decision is pending in /admin -> Taager's
- * rules) while its older policy text said a 3-day money-back guarantee. So Iraq's line states only what both agree on
- * (a defective or different product can be returned or exchanged; keep the invoice and the order number) and no
- * number; when the owner confirms a window there, policy-facts.ts writes it into the page by itself.
+ * Returns, 10 Dec 2026 (external review: say it plainly in every market), from confirmed facts only.
+ * Every confirmed window says it counts from receipt of the order. Iraq has no confirmed window yet (the two
+ * published readings disagree and the owner's decision is pending in /admin; see docs/handoff/SESSION-10.md):
+ * its line states what both agree on (a defective or different product can be returned or exchanged; keep the
+ * invoice and the order number) and no number. When a window is confirmed, policy-facts.ts writes it into the page.
  */
 /** Local facts only: what delivery costs, how long it takes, and how returns work in each country. */
 const facts:Record<MarketCode,{shipping:string;delivery:string;returns:string;shippingShort:string;returnsShort:string;orderNote:string}>={
