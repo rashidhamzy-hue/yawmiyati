@@ -472,7 +472,8 @@ async function stageDecide(d: Deps, run: Run, m: MarketFacts, settings: Settings
     if (twin) why.set(key(x.a), "not_selected:same_product_as:" + twin.k);
     else keptForDup.push({ k: key(x.a), cost: e.cost_minor, floor: e.floor_minor, cat: x.a.category, title: x.a.title });
   }
-  const chosen = selectFinal(scored.map((x) => ({ product_id: x.a.product_id, variation_id: x.a.variation_id, family_key: x.a.family_key ?? key(x.a), category: x.a.category, score: x.score, blocked: x.decision.state !== "priced" || why.has(key(x.a)) })), settings.selection_size);
+  const chosen = selectFinal(scored.map((x) => ({ product_id: x.a.product_id, variation_id: x.a.variation_id, family_key: x.a.family_key ?? key(x.a), category: x.a.category, score: x.score, blocked: x.decision.state !== "priced" || why.has(key(x.a)) })), settings.selection_size,
+    { sectionCap: !buildProducts(run.summary) });
   const chosenKeys = new Set(chosen.map(key));
   const updates = scored.map((x) => ({ run_id: run.id, store_code: run.store_code, product_id: x.a.product_id, variation_id: x.a.variation_id, title: x.a.title, offer_kind: x.a.offer_kind,
     stage: chosenKeys.has(key(x.a)) ? "selected" : "not_selected", score: x.score, decision: x.decision,

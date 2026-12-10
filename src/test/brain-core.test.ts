@@ -317,6 +317,13 @@ describe("selection and safety",()=>{
   expect(spread).toHaveLength(9); // 7 kitchen (35% cap) + the only kids and wellness products
   expect(spread.map(x=>x.product_id)).toEqual(expect.arrayContaining([900,901]));
   expect(spread.filter(x=>x.category==="kitchen")).toHaveLength(7);
+  // Chosen products (owner's additions, session waves): no section cap, still one per family and never a blocked price.
+  const nullCat=[...Array.from({length:30},(_,i)=>({product_id:200+i,variation_id:0,family_key:"n"+i,category:null,score:1+i/100,blocked:false})),
+   {product_id:300,variation_id:0,family_key:"n0",category:null,score:5,blocked:false},{product_id:301,variation_id:0,family_key:"z",category:null,score:4,blocked:true}];
+  expect(selectFinal(nullCat,30)).toHaveLength(11); // "other" capped at 35%
+  const chosen=selectFinal(nullCat,30,{sectionCap:false});
+  expect(chosen).toHaveLength(30);
+  expect(chosen.map(x=>x.product_id)).toContain(300);expect(chosen.map(x=>x.product_id)).not.toContain(200);expect(chosen.map(x=>x.product_id)).not.toContain(301);
   const plan=merchandise([{key:"1:0",category:"kitchen",score:9,price_minor:9900,images:3},{key:"4:0",category:"organize",score:5,price_minor:4900,images:1}]);
   expect(plan.hero).toBe("1:0");expect(plan.cross_sell["1:0"]).toEqual(["4:0"]);
  });
