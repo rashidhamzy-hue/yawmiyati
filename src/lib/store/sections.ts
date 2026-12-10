@@ -4,7 +4,8 @@
  * so a component never writes a section name itself.
  */
 import {img} from "./images";
-import {editorialBanner,editorialPreload} from "./editorial-srcset";
+import {editorialBanner,editorialPreload,editorialSrcSet} from "./editorial-srcset";
+import {isProductMediaId,productMediaPath,productMediaSrcSet} from "./product-media";
 import {marketExperience} from "./market-experience";
 import type {MarketCode} from "./markets";
 import {PUBLIC_CATEGORY_SLUGS,type PublicCategorySlug} from "./public-catalog";
@@ -15,7 +16,30 @@ export const SECTION_PHOTOS:Record<PublicCategorySlug,string>={
  wellness:img["cat-wellness"],organize:img["cat-organize"],
  cleaning:img["cat-cleaning"],appliances:img["cat-appliances"],grooming:img["cat-grooming"],tools:img["cat-tools"],car:img["cat-car"],
 };
-export type StoreSection={slug:PublicCategorySlug;name:string;caption:string;photo:string};
+/**
+ * Sections with a licensed photograph of their own. The others borrow one (images.ts), so on 10 Dec 2026 the Saudi home
+ * strip showed the same photograph two and three times. A borrowing section is now pictured by its own strongest
+ * product (`productImage`, from the catalogue the page already read) and its page opens with a plain brand banner.
+ */
+export const SECTION_OWN_PHOTO:ReadonlySet<PublicCategorySlug>=new Set<PublicCategorySlug>(["kids","home","kitchen","beauty","wellness","organize"]);
+export type StoreSection={slug:PublicCategorySlug;name:string;caption:string;photo:string;productImage?:string};
+export type SectionPictures=Partial<Record<PublicCategorySlug,string>>;
+/** For each section without its own photograph: the picture of its best-ranked product (no picture is used twice). */
+export function sectionPictures(rows:readonly {approved_category_slugs?:readonly string[]|null;image?:string|null;rank?:number|null}[]):SectionPictures{
+ const ranked=rows.map((row,i)=>({row,i})).sort((a,b)=>(a.row.rank??1e9)-(b.row.rank??1e9)||a.i-b.i).map(x=>x.row);
+ const pictures:SectionPictures={},used=new Set<string>();
+ for(const slug of PUBLIC_CATEGORY_SLUGS){
+  if(SECTION_OWN_PHOTO.has(slug))continue;
+  const pick=ranked.find(r=>isProductMediaId(r.image)&&!used.has(r.image)&&r.approved_category_slugs?.includes(slug));
+  if(pick?.image){pictures[slug]=pick.image;used.add(pick.image);}
+ }
+ return pictures;
+}
+/** What a section's tile shows: its product picture when it has no photograph of its own, else the photograph. */
+export function sectionTileImage(section:StoreSection):{src:string;srcSet:string|undefined;product:boolean}{
+ return section.productImage?{src:productMediaPath(section.productImage,360),srcSet:productMediaSrcSet(section.productImage),product:true}
+  :{src:section.photo,srcSet:editorialSrcSet(section.photo),product:false};
+}
 export function storeSection(market:MarketCode,slug:string):StoreSection|null{
  const known=PUBLIC_CATEGORY_SLUGS.find(s=>s===slug);
  if(!known)return null;
@@ -39,15 +63,16 @@ export function sectionCounts(rows:readonly {approved_category_slugs?:readonly s
  for(const r of rows)for(const s of r.approved_category_slugs??[]){const k=PUBLIC_CATEGORY_SLUGS.find(x=>x===s);if(k)counts[k]=(counts[k]??0)+1;}
  return counts;
 }
-export function listedSections(market:MarketCode,counts:SectionCounts|null|undefined,keep?:string):StoreSection[]{
- const all=storeSections(market);
+export function listedSections(market:MarketCode,counts:SectionCounts|null|undefined,keep?:string,pictures?:SectionPictures|null):StoreSection[]{
+ const all=storeSections(market).map(s=>pictures?.[s.slug]?{...s,productImage:pictures[s.slug]}:s);
  return counts?all.filter(s=>s.slug===keep||(counts[s.slug]??0)>=SECTION_MIN_PRODUCTS):all;
 }
 /** The section's banner photo, announced in <head> by the route (same sizes as the picture itself), so it starts with the page. */
 export const SECTION_HERO_SIZES="(min-width: 1280px) 1216px, calc(100vw - 2rem)";
 export function sectionHeroPreload(market:MarketCode,slug:string){
  const section=storeSection(market,slug);
- if(!section)return [];
+ // A section without its own photograph opens with a plain brand banner: nothing to announce.
+ if(!section||!SECTION_OWN_PHOTO.has(section.slug))return [];
  const banner=editorialBanner(section.photo);
  return [banner?{rel:"preload",as:"image",href:banner.src,imageSrcSet:banner.srcSet,imageSizes:SECTION_HERO_SIZES,fetchPriority:"high"}:editorialPreload(section.photo,SECTION_HERO_SIZES)];
 }

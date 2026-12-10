@@ -6,7 +6,7 @@ import {ssrPublicRequest,ssrSeedRequest} from "./ssr-public-request";
 import {publicBrowserConfig} from "./staging-public-config";
 import {workerSafeFetch} from "@/lib/seo/route-head";
 import type {PageSeed} from "./page-seed";
-import {sectionCounts} from "./sections";
+import {sectionCounts,sectionPictures} from "./sections";
 
 const SSR_SEED_TIMEOUT_MS=1500;
 /**
@@ -30,6 +30,7 @@ export async function loadPageSeed(market:MarketCode,parts:{rows?:boolean;counts
  if(rows&&rows.length){
   // The home page asks for the counts alone (`counts`): its products still load in the browser, as before.
   seed.sectionCounts=sectionCounts(rows);
+  seed.sectionPictures=sectionPictures(rows);
   if(parts.section)seed.sectionRows=rows.filter(r=>r.approved_category_slugs?.some(s=>s===parts.section));else if(parts.rows)seed.rows=rows;
  }
  // "Nothing" and "the read failed" look the same here: neither is passed on, and the page asks again itself.
