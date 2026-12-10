@@ -30,9 +30,12 @@ describe("recommendations from the released catalogue",()=>{
   const mixed=[row("peeler","مقشرة كهربائية لاسلكية مع خلاط يدوي","kitchen",19900,1),row("wash","غسول الرماد البركاني للوجه","beauty",11900,2)];
   expect(completeTheSet(mixed[0]!,mixed)).toEqual([]);
  });
- it("related products prefer the same section and never repeat the product itself",()=>{
-  const related=relatedProducts(rows[0]!,rows,3).map(r=>r.slug);
-  expect(related[0]).toBe("blender");expect(related).not.toContain("grill");expect(related).not.toContain("grill-2");
+ it("related products are for the same use in the same section, never the product itself or its other pack",()=>{
+  // A blender is not similar to a grill table: nothing is shown rather than an unrelated product.
+  expect(relatedProducts(rows[0]!,rows,3)).toEqual([]);
+  const fans=[row("fan","مروحة طاولة قابلة للشحن","home",9900,1),row("fan-2","عرض مروحتين طاولة قابلة للشحن","home",17900,2),row("fan-b","مروحة سقف بإضاءة","home",19900,3),
+   row("cooler","مبرد هواء صغير","home",14900,4),row("clock","ساعة حائط رقمية","home",8900,5),row("pan","مقلاة عميقة","kitchen",9900,6)];
+  expect(relatedProducts(fans[0]!,fans).map(r=>r.slug)).toEqual(["fan-b","cooler"]);
  });
  it("cart add-ons exclude what is already in the cart and never cost more than her dearest item",()=>{
   const picks=cartAddOns([rows[2]!],rows).map(r=>r.slug);

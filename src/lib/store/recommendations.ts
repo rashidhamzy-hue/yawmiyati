@@ -2,6 +2,7 @@ import {SECTION_AFFINITY} from "../../../supabase/functions/_shared/brain/affini
 import {BUNDLE_THEMES,themeRole} from "../../../supabase/functions/_shared/brain/bundles";
 import type {PublicListing} from "./public-catalog";
 import {normalizeSearch} from "./smart-search";
+import {headWord,subSectionOf} from "./sub-sections";
 
 /**
  * Recommendations from the released catalogue only. Inputs are: the product on screen, the cart, what this
@@ -19,12 +20,23 @@ const order=(row:PublicListing)=>row.popularity_rank??row.rank??1e9;
 const affinity=(slug:string|null):readonly string[]=>slug&&slug in SECTION_AFFINITY?SECTION_AFFINITY[slug as keyof typeof SECTION_AFFINITY]:[];
 const sameMarket=(a:PublicListing,b:PublicListing)=>a.currency===b.currency&&a.listing_id!==b.listing_id&&a.slug!==b.slug;
 
-/** Similar products: same section first, then shared words, then the store's own order. */
-export function relatedProducts(current:PublicListing,rows:readonly PublicListing[],limit=8):PublicListing[]{
- const words=titleWords(current.title),cat=section(current);
- return rows.filter(r=>sameMarket(current,r)&&sameness(current.title,r.title)<0.7)
-  .map(r=>({r,score:(cat&&section(r)===cat?300:0)+shared(words,titleWords(r.title))*60-Math.min(200,order(r))}))
-  .sort((a,b)=>b.score-a.score||a.r.slug.localeCompare(b.r.slug)).slice(0,limit).map(x=>x.r);
+/**
+ * Similar products (10 Dec 2026, measured by src/test/related-products.test.ts on the real Saudi catalogue).
+ * A product is similar only when it is in the SAME section and is for the same use: the same sub-section
+ * (sub-sections.ts), or the same head word («مروحة …» with «مروحة …»), or two shared title words. Ranked: same head
+ * word, same sub-section, shared words, then the store's own order. Anything else is not shown: with fewer than
+ * `min` similar products the shelf is empty rather than filled with unrelated things (the external review found a
+ * power socket beside chairs). A product with no section has no similar products.
+ */
+export function relatedProducts(current:PublicListing,rows:readonly PublicListing[],limit=8,min=2):PublicListing[]{
+ const cat=section(current);if(!cat)return [];
+ const words=titleWords(current.title),sub=subSectionOf(current.title,cat),head=headWord(current.title);
+ const picks=rows.filter(r=>sameMarket(current,r)&&section(r)===cat&&sameness(current.title,r.title)<0.7).flatMap(r=>{
+  const sameHead=head.length>=3&&headWord(r.title)===head,sameSub=!!sub&&subSectionOf(r.title,cat)===sub,common=shared(words,titleWords(r.title));
+  if(!sameHead&&!sameSub&&common<2)return [];
+  return [{r,score:(sameHead?400:0)+(sameSub?300:0)+Math.min(3,common)*60-Math.min(200,order(r))/4}];
+ }).sort((a,b)=>b.score-a.score||a.r.slug.localeCompare(b.r.slug)).map(x=>x.r);
+ return picks.length<min?[]:picks.slice(0,limit);
 }
 /**
  * "Complete the set": things that go WITH the product. A piece qualifies only when it fills ANOTHER role of a routine

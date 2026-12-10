@@ -19,37 +19,37 @@ export const SEARCH_GROUPS=[
 const synonymGroups=[
  ["قهوة","قهوه","دلة","دله","فنجان","coffee"],
  ["مكياج","تجميل","makeup","cosmetics"],
- ["بشرة","بشره","عناية","عنايه","سيروم","skin","skincare","serum"],
+ ["بشرة","بشره","skin","skincare"],["سيروم","serum"],["عناية","عنايه","care"],
  ["كريم","cream","lotion","لوشن"],
- ["تنظيم","ترتيب","تخزين","منظم","organizer","organiser","storage"],
+ ["منظم","منظمات","organizer","organiser"],["تنظيم","ترتيب"],["تخزين","storage"],
  ["حقيبة","حقيبه","شنطة","شنطه","bag","bags"],
  ["بيت","منزل","ديكور","home","decor"],
  ["هدية","هديه","هدايا","gift","gifts"],
- ["عطر","عطور","perfume","fragrance"],
+ ["عطر","عطور","بارفيوم","perfume","fragrance"],
  ["كرسي","كراسي","مقعد","chair","chairs","seat"],
  ["شامبو","shampoo"],["بلسم","conditioner"],["زيت","oil"],
- ["مكنسة","مكنسه","شفاط","vacuum","cleaner"],
- ["خلاط","خلاطات","blender","mixer"],["عصارة","عصاره","juicer"],["مطحنة","مطحنه","grinder"],
+ ["مكنسة","مكنسه","مكانس","vacuum"],
+ ["خلاط","خلاطات","blender"],["خفاق","خفاقة","خفاقه","mixer","whisk"],["عصارة","عصاره","juicer"],["مطحنة","مطحنه","grinder"],
  ["محضرة","قطاعة","قطّاعة","مقطع","chopper","slicer","cutter"],
- ["قلاية","مقلاة","مقلاه","fryer","pan"],["غلاية","غلايه","kettle"],["قدر","طنجرة","pot","cookware"],
+ ["قلاية","قلايه","fryer"],["مقلاة","مقلاه","pan"],["غلاية","غلايه","kettle"],["قدر","طنجرة","pot","cookware"],
  ["كاميرا","camera"],["ساعة","ساعه","watch","clock"],
  ["مساج","تدليك","مدلك","massage","massager"],
- ["شعر","hair"],["مجفف","سشوار","dryer","hairdryer"],["مكواة","مكواه","بخار","iron","steamer"],
+ ["شعر","hair"],["مجفف","سشوار","dryer","hairdryer"],["مكواة","مكواه","كواية","iron"],["بخار","steam","steamer"],
  ["فرشاة","فرشاه","فرشايه","brush"],["مشط","comb"],
  ["وسادة","وساده","مخدة","مخده","pillow","cushion"],
  ["خزانة","خزانه","دولاب","cabinet","wardrobe","closet"],
- ["اضاءة","اضاءه","مصباح","لمبة","ابجورة","ليد","lamp","light","lighting","led"],
+ ["مصباح","مصابيح","لمبة","اباجورة","ابجورة","اضاءة","اضاءه","انارة","lamp","light","lighting"],["ليد","led"],
  ["دراجة","دراجه","سيكل","bike","bicycle"],["سكوتر","scooter"],
  ["حذاء","احذية","احذيه","جزمة","shoes","shoe"],["ملابس","غسيل","clothes","clothing","laundry"],["تنظيف","منظف","cleaning","cleaner","clean"],["ممسحة","ممسحه","mop"],
- ["طاولة","طاوله","table","desk"],["لعبة","لعبه","العاب","toy","toys","game"],
+ ["طاولة","طاوله","table","desk"],["لعبة","لعبه","لعب","العاب","toy","toys","game"],
  ["عربة","عربه","stroller","trolley"],["سيارة","سياره","car"],
- ["مرآة","مرايه","mirror"],["رف","رفوف","ستاند","shelf","rack","stand"],["سلة","سله","basket"],
+ ["مرآة","مراه","مرايه","مرايا","mirror"],["رف","رفوف","ستاند","shelf","rack","stand"],["سلة","سله","basket"],
  ["صندوق","علبة","علب","box","container"],["زجاجة","زجاجه","قارورة","مطارة","bottle"],["كوب","اكواب","مج","cup","mug"],
- ["مرطب","فواحة","فواحه","humidifier","diffuser"],["مروحة","مروحه","fan"],["دفاية","مدفاة","heater"],["مكيف","مبرد","cooler"],
- ["ميزان","scale"],["منشفة","منشفه","فوطة","towel"],["بطانية","بطانيه","blanket"],["ستارة","ستاره","curtain"],["سجادة","سجاده","rug","carpet","mat"],
+ ["مرطب","فواحة","فواحه","humidifier","diffuser"],["مروحة","مروحه","fan"],["دفاية","دفايه","مدفاة","مدفاه","مدفأة","heater"],["مكيف","مبرد","cooler"],
+ ["ميزان","scale"],["منشفة","منشفه","مناشف","فوطة","towel","towels"],["بطانية","بطانيه","blanket"],["ستارة","ستاره","curtain"],["سجادة","سجاده","rug","carpet","mat"],
  ["اكسسوارات","اكسسوار","accessories"],["حلاقة","حلاقه","ماكينة","shaver","trimmer","razor"],["لحية","لحيه","ذقن","beard"],["رجالي","رجال","men","mens"],["ادوات","عدة","عده","tools","tool"],["مفك","screwdriver"],["اظافر","مناكير","nail","nails"],
  ["تمارين","رياضة","رياضه","لياقة","fitness","exercise","sport","yoga","gym"],
- ["سماعة","سماعه","سماعات","speaker","headphones","earphones"],["شاحن","charger"],["حامل","holder"],
+ ["سماعة","سماعه","سماعات","سبيكر","مكبر","speaker","headphones","earphones"],["شاحن","charger"],["حامل","holder"],
  ["شاي","tea"],["سكين","سكاكين","knife","knives"],["مضخة","مضخه","pump"],["حوض","مغسلة","sink"],["حمام","bath","bathroom"],
  ["غسالة","غساله","washer"],["ثلاجة","ثلاجه","fridge"],["فرن","oven"],["كنبة","كنبه","صوفا","sofa","couch"],["سرير","bed"],
  ["طفل","اطفال","رضيع","بيبي","baby","kids","child"],["مطبخ","kitchen"],["سفر","travel"],
@@ -67,40 +67,77 @@ export function normalizeSearch(value:string){
 const FIXED_PHRASES:readonly [RegExp,string][]=[[/(^| )((ال)?قران) (ال)?كريم(?= |$)/g,"$1$2 قرانكريم"],[/(^| )(ال)?ايس ?كريم(?= |$)/g,"$1ايسكريم"]];
 export function searchText(value:string){let out=normalizeSearch(value);for(const [re,to] of FIXED_PHRASES)out=out.replace(re,to);return out;}
 function tokens(query:string){return searchText(query).split(" ").filter(Boolean).slice(0,8);}
-function distance(a:string,b:string,max=2){
- if(Math.abs(a.length-b.length)>max)return max+1;
- let prev=Array.from({length:b.length+1},(_,i)=>i);
- for(let i=1;i<=a.length;i++){const next=[i];let floor=next[0];for(let j=1;j<=b.length;j++){const v=Math.min(next[j-1]+1,prev[j]+1,prev[j-1]+(a[i-1]===b[j-1]?0:1));next[j]=v;floor=Math.min(floor,v);}if(floor>max)return max+1;prev=next;}
- return prev[b.length];
-}
-function tokenScore(query:string,titleTokens:string[],title:string){
- if(title===query)return 120;
- if(title.startsWith(query))return 90;
- // A word of the title starts with the query (with or without «ال»); never the middle of a word, so «كريم» is not found inside «قرانكريم».
- if(titleTokens.some(w=>w.startsWith(query)||(w.startsWith("ال")&&w.slice(2).startsWith(query))))return 65;
- let best=0;
- for(const word of titleTokens){
-  if(word===query)best=Math.max(best,45);
-  else if(word.startsWith(query)||query.startsWith(word))best=Math.max(best,27);
-  else if(query.length>=4&&distance(query,word,2)<=1)best=Math.max(best,15);
- }
- const aliases=synonymGroups.find(group=>group.some(item=>normalizeSearch(item)===query))??[];
- for(const alias of aliases){const norm=normalizeSearch(alias);if(titleTokens.some(w=>wordIs(w,norm)||(norm.includes(" ")&&title.includes(norm))))best=Math.max(best,20);}
+const stripPrefix=(word:string)=>{for(const p of ["وال","بال","لل","ال"])if(word.startsWith(p)&&word.length-p.length>=3)return word.slice(p.length);return word;};
+const aliasIndex=new Map<string,readonly string[]>();
+for(const group of synonymGroups){const norms=group.map(item=>normalizeSearch(item));for(const n of norms)if(!aliasIndex.has(n))aliasIndex.set(n,norms.filter(x=>x!==n));}
+const groupTerms=new Map<string,ReadonlySet<string>>(SEARCH_GROUPS.map(g=>[g.slug,new Set(g.terms.map(t=>normalizeSearch(t)))]));
+/** How one word of the query matches a title. The order is the ranking rule: the title's own words first
+ * (the product's head word above the rest), then words that mean the same, then nothing. */
+const TITLE_WORD=70,TITLE_START=55,TITLE_STEM=45,SAME_MEANING=40,SAME_MEANING_START=32,SECTION=14,TYPO=10,HEAD=20;
+function titleScore(raw:string,words:readonly string[]){
+ const q=stripPrefix(raw);let best=0;
+ words.forEach((w,i)=>{
+  const word=stripPrefix(w),head=i===0?HEAD:0;let s=0;
+  if(word===q||w===raw)s=TITLE_WORD;
+  // A word of the title starts with the query («خلاط» finds «خلاطات»); never the middle of a word, so «كريم» is not found inside «قرانكريم».
+  else if(q.length>=2&&word.startsWith(q))s=TITLE_START;
+  // The query is the title's word with an ending («خلاطات» finds «خلاط»); never a short word («لابتوب» is not «لا»).
+  else if(word.length>=3&&q.startsWith(word)&&q.length-word.length<=2)s=TITLE_STEM;
+  // The word with one joined letter in front («وميزان», «بحزام», «للابتوب»): the exact word only.
+  else if(wordIs(w,q)||wordIs(w,raw))s=TITLE_WORD-10;
+  if(s)best=Math.max(best,s+head);
+ });
+ if(best)return best;
+ for(const alias of aliasIndex.get(q)??aliasIndex.get(raw)??[])words.forEach((w,i)=>{
+  const word=stripPrefix(w),head=i===0?HEAD/2:0;
+  if(word===alias||wordIs(w,alias))best=Math.max(best,SAME_MEANING+head);
+  else if(alias.length>=3&&word.startsWith(alias))best=Math.max(best,SAME_MEANING_START+head);
+ });
  return best;
 }
-/** Deterministic lexical intelligence on the *approved public catalog only*.
- * Arabic spelling normalization, synonyms, 1-edit typo tolerance, token ranking.
- * NOT a semantic vector/LLM backend; never manufactures missing products.
+/** The query word names the product's section (or means the same as a word that does). */
+function sectionScore(raw:string,categories:readonly string[]|undefined){
+ const q=stripPrefix(raw),all=[q,raw,...(aliasIndex.get(q)??[])];
+ return (categories??[]).some(c=>{const terms=groupTerms.get(c);return !!terms&&all.some(x=>terms.has(x));})?SECTION:0;
+}
+/** One wrong or swapped letter in a word of six letters or more, same length, same first letter. Used only when nothing else answers. */
+function typoScore(raw:string,words:readonly string[]){
+ const q=stripPrefix(raw);if(q.length<6)return 0;
+ return words.some(w=>{const word=stripPrefix(w);if(word.length!==q.length||word[0]!==q[0])return false;
+  const diff:number[]=[];for(let i=0;i<q.length&&diff.length<3;i++)if(q[i]!==word[i])diff.push(i);
+  return diff.length===1||(diff.length===2&&diff[1]===diff[0]+1&&q[diff[0]]===word[diff[1]]&&q[diff[1]]===word[diff[0]]);})?TYPO:0;
+}
+/** Deterministic lexical search on the *approved public catalog only*.
+ * Ranking (10 Dec 2026, measured by src/test/search-relevance.test.ts): a product whose title holds every word of
+ * the query comes first (its head word above the rest), then words that mean the same, then the product's section;
+ * section-only answers are added only when the titles give fewer than six. A query of several words may be answered
+ * by products holding at least half of them in the title when none holds them all. A one-letter typo is forgiven
+ * only when nothing else answers. Never a semantic/LLM backend; never manufactures missing products.
  */
 export function smartCatalogSearch(query:string,listings:readonly PublicListing[],limit=40){
  if(!Number.isSafeInteger(limit)||limit<1||limit>100)throw Error("Invalid search limit");
  const qs=tokens(query);
  if(!qs.length)return [...listings].slice(0,limit);
- return listings.map(listing=>{
-  const title=searchText(listing.title),ws=title.split(" ");
-  const scores=qs.map(q=>tokenScore(q,ws,title));const matched=scores.filter(x=>x>0).length;
-  return {listing,score:matched===qs.length?scores.reduce((a,b)=>a+b,0)+35:scores.reduce((a,b)=>a+b,0)/2};
- }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score||a.listing.title.localeCompare(b.listing.title,"ar")).slice(0,limit).map(x=>x.listing);
+ const phrase=qs.join(" ");
+ const rows=listings.map(listing=>{
+  const title=searchText(listing.title),words=title.split(" ");
+  const inTitle=qs.map(q=>titleScore(q,words));
+  const inSection=qs.map((q,i)=>inTitle[i]?0:sectionScore(q,listing.approved_category_slugs));
+  return {listing,title,words,inTitle,inSection,titled:inTitle.filter(Boolean).length,covered:qs.filter((_,i)=>inTitle[i]||inSection[i]).length};
+ });
+ const sum=(xs:readonly number[])=>xs.reduce((a,b)=>a+b,0);
+ const byScore=(a:{score:number;listing:PublicListing},b:{score:number;listing:PublicListing})=>b.score-a.score||Number(a.listing.rank??0)-Number(b.listing.rank??0)||a.listing.title.localeCompare(b.listing.title,"ar");
+ // 1. Every word answered, at least one of them by the title.
+ const full=rows.filter(r=>r.covered===qs.length&&r.titled>0).map(r=>({listing:r.listing,score:1000+sum(r.inTitle)+sum(r.inSection)+(r.title===phrase?200:r.title.startsWith(phrase)?60:r.title.includes(phrase)?30:0)})).sort(byScore);
+ const out=full.map(x=>x.listing),seen=new Set(out.map(l=>l.listing_id));
+ const add=(xs:readonly {listing:PublicListing}[])=>{for(const x of xs)if(!seen.has(x.listing.listing_id)){seen.add(x.listing.listing_id);out.push(x.listing);}};
+ // 2. Several words, none holds them all: products whose title holds at least half.
+ if(!out.length&&qs.length>1)add(rows.filter(r=>r.titled*2>=qs.length).map(r=>({listing:r.listing,score:r.titled*100+sum(r.inTitle)+sum(r.inSection)})).sort(byScore));
+ // 3. The section, when the titles gave little.
+ if(out.length<6)add(rows.filter(r=>r.covered===qs.length&&r.titled===0).map(r=>({listing:r.listing,score:sum(r.inSection)})).sort(byScore));
+ // 4. A typo, when nothing answered.
+ if(!out.length)add(rows.map(r=>({listing:r.listing,typo:qs.map((q,i)=>r.inTitle[i]||typoScore(q,r.words))})).filter(r=>r.typo.every(Boolean)).map(r=>({listing:r.listing,score:sum(r.typo)})).sort(byScore));
+ return out.slice(0,limit);
 }
 export function suggestEditorialCategories(query:string){
  const qs=tokens(query);
