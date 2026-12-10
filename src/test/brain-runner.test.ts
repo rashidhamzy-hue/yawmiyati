@@ -257,6 +257,22 @@ describe("Yawmiyati Brain on Taager merchant data",()=>{
   expect(a.find(r=>r.product_id===9077)!.reasons).toContain("already_on_store");
   expect(a.find(r=>r.product_id===1008)!.reasons).not.toContain("same_product_on_store");
  });
+ it("keeps one of two SKUs with the same Taager name inside one build (10 Dec: three such pairs on the Saudi store)",async()=>{
+  const {db,t}=fakeDb();
+  t.brain_settings.push({store_code:"sa",daily_budget_microusd:10_000_000,research_model:"claude-haiku-5-5",content_model:"claude-sonnet-5-5",shortlist_size:12,selection_size:6,max_searches_per_product:3,delivery_rate_bps:null,field_mapping:{}});
+  t.brain_runs.push({id:"run-e",store_code:"sa",stage:"ingest",status:"running",cursor:{},progress:{},summary:{},locked_until:null});
+  for(let i=1;i<=6;i++)t.taager_catalog.push(taagerRow(i));
+  const base=taagerRow(88) as Record<string,any>;const nm="منتج تاجر 5";
+  t.taager_catalog.push({...base,sku:"SATWIN0088",product_id:9088,variant_id:9588,name:nm,listing:{...base.listing,sku:"SATWIN0088",productId:9088,variantId:9588,name:nm},detail:{...base.detail,productId:9088,name:nm}});
+  const deps={db,market:"sa" as const,woo:null,anthropicKey:"sk-test",fetchImpl:fakeFetch({research:0,content:0,mapping:0}),concurrency:4,timeBudgetMs:600_000};
+  let run=await step(deps,"run-e");
+  for(let i=0;i<20&&run.status==="running"&&run.stage!=="research";i++)run=await step(deps,"run-e");
+  const a=t.brain_product_analysis as Record<string,any>[];
+  const pair=a.filter(r=>r.product_id===1005||r.product_id===9088);
+  expect(pair).toHaveLength(2);
+  expect(pair.filter(r=>r.reasons.includes("same_product_in_build"))).toHaveLength(1);
+  expect(pair.filter(r=>r.stage==="shortlisted")).toHaveLength(1);
+ });
  it("treats Taager's maximum as a reference, not a cap",()=>{
   const over=decidePrice({inputs:{cost_minor:3500,floor_minor:6000,suggested_minor:null,max_minor:6500},competitors:[{retailer:"amazon.sa",url:"https://amazon.sa/x",price_minor:14900,match:"exact",confidence:0.9}],m:MARKETS.sa});
   expect(over.state).toBe("priced");expect(over.price_minor!).toBeGreaterThan(6500);expect(over.taager_position).toBe("above_maximum");
