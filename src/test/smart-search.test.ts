@@ -26,7 +26,7 @@ it("searches typo-tolerantly with synonyms and preserves approved-only input",()
 it("suggests editorial categories without claiming they contain products",()=>{
  expect(suggestEditorialCategories("قهوه").map(x=>x.slug)).toContain("kitchen");
  expect(suggestEditorialCategories("تخزين").map(x=>x.slug)).toContain("organize");
- expect(suggestEditorialCategories("")).toHaveLength(7);
+ expect(suggestEditorialCategories("")).toHaveLength(11);
   expect(suggestEditorialCategories("رضيع").map(x=>x.slug)).toContain("kids");
 });
 it("is bounded and deterministic",()=>{

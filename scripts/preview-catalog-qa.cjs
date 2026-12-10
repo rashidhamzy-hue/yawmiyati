@@ -34,7 +34,7 @@ async function main(){
   await page.getByRole("button",{name:"زيادة الكمية"}).click();
   const door=await page.locator("[data-door-total]").innerText();
   assert.notEqual(door,before);
-  await page.locator("[data-mobile-buybar]").getByRole("button",{name:"اشتري الآن"}).click();
+  await page.locator("[data-mobile-buybar]").getByRole("button",{name:"اشترِ الآن"}).click();
   await page.locator("[data-cart-door-total]").waitFor();
   assert.equal(await page.locator("[data-cart-door-total]").innerText(),door);
   assert.ok(await page.getByRole("button",{name:/^(تأكيد الطلب|إرسال الطلب)$/}).isDisabled());
@@ -51,7 +51,7 @@ async function main(){
   const categoryGrid=page.locator("[data-section-products]");
   await categoryGrid.locator('article a[href*="/p/preview-"]').first().waitFor({timeout:20000});
   const switches=page.locator("[data-section-switch]");
-  for(const slug of ["kitchen","beauty","fashion","wellness","organize","home"]){
+  for(const slug of ["kitchen","beauty","wellness","organize","home"]){
    await switches.locator('a[href$="/c/'+slug+'"]').click();
    await page.waitForURL(new RegExp("/"+market+"/c/"+slug+"$"));
    // Preview products only appear once the page is running in the browser (the first HTML may already carry products

@@ -1,5 +1,5 @@
 -- Rollback-only test for 20261206160000_quantity_deal_rule.sql.
--- A quantity deal is only on where she buys several (beauty, fashion, home, organize; one piece at most $60, not a
+-- A quantity deal is only on where she buys several (beauty, grooming, home, cleaning, organize; one piece at most $60, not a
 -- supplier set) and only when she saves at least 5%. Otherwise the offer check names the reason, approval is refused,
 -- and an approved deal switches itself off when the product stops qualifying.
 begin;

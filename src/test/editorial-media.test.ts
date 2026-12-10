@@ -32,7 +32,7 @@ describe("same-origin editorial media",()=>{
   expect(await handleEditorialMedia(new Request("https://x.dev/sa"),upstream)).toBeNull();
  });
  it("page images and every srcset width are same-origin and allowed",()=>{
-  for(const key of ["hero","cat-home","cat-kitchen","cat-beauty","cat-fashion","cat-wellness","cat-organize"] as const){
+  for(const key of ["hero","cat-home","cat-kitchen","cat-beauty","cat-wellness","cat-organize"] as const){
    expect(img[key].startsWith("/media/photo-")).toBe(true);
    expect(editorialUpstream(new URL("https://yawmiyati.shop"+img[key]))).not.toBeNull();
    for(const entry of editorialSrcSet(img[key])!.split(", ")){

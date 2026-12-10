@@ -1,12 +1,13 @@
 /**
  * Language guard for the five storefronts (run in CI with `bun scripts/check-market-dictionaries.ts`).
- * The rule since 29 Nov 2026 (docs/ARABIC-STYLE.md): one clear standard Arabic in all five markets, feminine address;
+ * The rule since 29 Nov 2026 (docs/ARABIC-STYLE.md): one clear standard Arabic in all five markets; since 10 Dec 2026
+ * the general address (the store is for everyone), never the feminine one;
  * a market differs only in its local facts. Fails when:
  *   1. a market's dictionary misses a key another market has, or holds an empty value;
  *   2. Latin letters leak into customer-facing Arabic text (a short allow-list covers real needs);
  *   3. banned wording appears: M9 placeholders, supplier identity, invented urgency or savings;
  *   4. a dialect or slang word appears, in ANY market (the list in language-rules.ts says what to write instead);
- *   5. the spelling standard is broken: tanween, hamza, ة/ه, ى/ي, punctuation, digits, the feminine «كِ»;
+ *   5. the spelling standard is broken (tanween, hamza, ة/ه, ى/ي, punctuation, digits), or the shopper is addressed in the feminine;
  *   6. a string differs between two markets by more than a local fact (country, currency, phone word, region word);
  *   7. new hard-coded Arabic sentences are added to storefront components instead of the dictionary
  *      (a per-file ceiling that may only go down).
@@ -18,7 +19,7 @@ import { join } from "node:path";
 import { marketDictionary } from "../src/lib/store/dictionary";
 import { markets, type MarketCode } from "../src/lib/store/markets";
 // One rule set for the dictionaries and for the pages the brain writes.
-import { BANNED_WORDING, BANNED_DIALECT, SPELLING, HOUSE_SPELLING, bareFeminineKaf } from "../supabase/functions/_shared/brain/language-rules";
+import { BANNED_WORDING, BANNED_DIALECT, SPELLING, HOUSE_SPELLING, feminineAddress } from "../supabase/functions/_shared/brain/language-rules";
 import { marketLocal } from "../src/lib/store/market-local";
 import { marketIdentity } from "../src/lib/store/market-identity";
 
@@ -80,14 +81,14 @@ for (const m of MARKETS) for (const e of dict[m]) {
   }
 }
 
-// ---- 5. Spelling standard, and the feminine «كِ» ----
+// ---- 5. Spelling standard, and the general address ----
 for (const m of MARKETS) for (const e of dict[m]) {
   if (DATA_KEY.test(e.key)) continue;
   for (const d of [...SPELLING, ...HOUSE_SPELLING]) {
     const hit = e.text.match(d.re);
     if (hit) fail(`[spelling] ${m}.${e.key}: ${d.name} "${hit[0]}" in "${e.text.slice(0, 70)}" → ${d.say}`);
   }
-  for (const w of bareFeminineKaf(e.text)) fail(`[spelling] ${m}.${e.key}: "${w}" addresses the shopper without the kasra → ${w}ِ (or add the word to FINAL_KAF_OK if its ك is part of the word)`);
+  for (const w of feminineAddress(e.text)) fail(`[address] ${m}.${e.key}: "${w}" addresses the shopper as a woman → the general form (يمكنك، اختر، تضعه); a noun that only looks like such a verb goes into TAFEEL_NOUNS`);
 }
 
 // ---- 6. Only local facts differ between markets ----

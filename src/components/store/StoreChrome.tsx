@@ -115,7 +115,7 @@ export function StoreFooter({market,here=null}:{market:MarketCode;here?:StoreTab
   <button type="button" onClick={()=>openAssistant()} className={tab+" text-muted-foreground hover:text-primary"} data-tab-ask=""><MessageCircle className="h-5 w-5" aria-hidden="true"/>{copy.tabAsk}</button>
   <MobileCart market={market} here={here==="cart"}/>
  </nav>
- {/* One assistant per page, wherever the tab bar is (its «اسألي» opens it). The order page has neither. */}
+ {/* One assistant per page, wherever the tab bar is (its «اسأل» opens it). The order page has neither. */}
  <ShoppingAssistant market={market} products={[]}/></>;
 }
 /** `focused` drops the footer and mobile bottom nav so checkout has one job: finishing the order. */

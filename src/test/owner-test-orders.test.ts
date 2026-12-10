@@ -32,7 +32,7 @@ function world(o:{checkout?:boolean;owner?:string|null;gate?:string;ownerFails?:
  const ownerOf=o.owner===undefined?undefined:async()=>{if(o.ownerFails)throw Error("auth down");return o.owner??null;};
  return {deps:{rpc,connector,hashKey:KEY,caller:"203.0.113.9|test",ownerOf} as SubmitDeps,connector,calls,tests,writes};
 }
-const form={name:"سارة أحمد",phone:"0512345678",city:"الرياض",address:"حي النخيل، شارع العليا، مبنى 12",notes:"اتصلي قبل التوصيل"};
+const form={name:"سارة أحمد",phone:"0512345678",city:"الرياض",address:"حي النخيل، شارع العليا، مبنى 12",notes:"اتصل قبل التوصيل"};
 const body=(over:Record<string,unknown>={})=>({market:"sa",event_id:"bbbbbbbb-bbbb-4bbb-8bbb-bbbbbbbbbbbb",lines:[{kind:"item",listing_id:A,quantity:2}],form,destination:"منطقة الرياض",expected_total_minor:16000+2800,...over});
 
 describe("owner test orders",()=>{
@@ -79,7 +79,7 @@ describe("owner test orders",()=>{
   const r=await submitOrder(body(),w.deps);
   expect(r.body).toMatchObject({status:"ok",test:true,next:"review"});
   const kept=JSON.stringify(w.tests[0].args);
-  expect(kept).not.toMatch(/سارة|512345678|النخيل|اتصلي|phone_hash|browser_hash/);
+  expect(kept).not.toMatch(/سارة|512345678|النخيل|اتصل|phone_hash|browser_hash/);
   expect(w.tests[0].args).toMatchObject({p_store:"sa",p_owner:OWNER,p_gate:{action:"hold",reasons:["invalid_name"]},p_quote:{total_minor:18800,items:[{sku:"TG-A",slug:"glass-jar-set",quantity:2,total_minor:16000}]}});
  });
  it("a blacklisted phone is refused as a shopper would be, read only",async()=>{

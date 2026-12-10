@@ -37,7 +37,7 @@ export const OFFER_PROBLEMS: Record<string, string> = {
   price_changed: "The product's price changed since you approved this.",
   loss_after_delivery: "After paying delivery this product would not earn enough.",
   under_supplier_minimum: "Under Taager's minimum price for that many pieces (not allowed until the first test order proves Taager accepts it).",
-  not_bought_several: "Not something she buys several of: quantity deals are only for beauty, fashion, home and organizing products up to $60 a piece.",
+  not_bought_several: "Not something people buy several of: quantity deals are only for beauty, grooming, home, cleaning and organizing products up to $60 a piece.",
   saving_too_small: "She saves under 5% against buying the pieces one by one: not worth calling a deal.",
 };
 /** One daily offer as the owner sees it: profit per delivered order in US dollars at the cost that decides, and why it is unsafe when it is. */

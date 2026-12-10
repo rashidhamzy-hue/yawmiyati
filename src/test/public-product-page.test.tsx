@@ -62,7 +62,7 @@ describe("released listings with pictures",()=>{
   // 2 for 229 SAR saves 29 SAR on 2 × 129; 3 for 400 is dearer than 3 × 129 and is not offered.
   const two=screen.getByRole("radio",{name:/قطعتان/});
   expect(two.closest("label")).toHaveTextContent("229");
-  expect(two.closest("label")).toHaveTextContent(/وفّري.*29/);
+  expect(two.closest("label")).toHaveTextContent(/وفّر.*29/);
   expect(screen.queryByRole("radio",{name:/3 قطع/})).toBeNull();
   expect(screen.getAllByRole("radio")).toHaveLength(2);
   // Choosing two pieces puts «قطعتان» on the photos; back to one, the badge goes (5 Dec 2026: a one-jar photo beside an order for three).
@@ -75,10 +75,10 @@ describe("released listings with pictures",()=>{
   expect(screen.getByText("سيروم الشعر")).toBeInTheDocument();expect(screen.getByText("× 2")).toBeInTheDocument();
   // The video downloads nothing until she presses play.
   expect(container.querySelector("video")).toBeNull();
-  fireEvent.click(screen.getAllByRole("button",{name:"شاهدي الفيديو"})[0]!);
+  fireEvent.click(screen.getAllByRole("button",{name:"شاهد الفيديو"})[0]!);
   expect(container.querySelector("video source")).toHaveAttribute("src","/media/v/"+vid);
   expect(screen.getByAltText("خفاقة حليب كهربائية")).toHaveAttribute("src","/media/p/"+img2);
-  expect(screen.getByRole("button",{name:"اطلبي الآن"})).toBeInTheDocument();
+  expect(screen.getByRole("button",{name:"اطلب الآن"})).toBeInTheDocument();
   await waitFor(()=>expect(document.title).toBe("خفاقة حليب | يومياتي"));
   unmount();
   vi.stubGlobal("fetch",vi.fn(async()=>Response.json(null)));

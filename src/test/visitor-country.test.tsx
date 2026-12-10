@@ -38,8 +38,8 @@ describe("root: visitors from our countries go to their store, everyone else and
  it("the chooser links every store with its own hreflang, and home pages point x-default at it",()=>{
   const {container}=render(<StoreChooser/>);
   expect([...container.querySelectorAll("[data-store-link]")].map(a=>[a.getAttribute("href"),a.getAttribute("hreflang")])).toEqual([["/sa","ar-SA"],["/ae","ar-AE"],["/om","ar-OM"],["/eg","ar-EG"],["/iq","ar-IQ"]]);
-  expect(screen.getByRole("heading",{level:1}).textContent).toBe("تفاصيل صغيرة تجمّل يومكِ");
-  expect(screen.getByRole("heading",{level:2}).textContent).toBe("اختاري بلد التوصيل");
+  expect(screen.getByRole("heading",{level:1}).textContent).toBe("تفاصيل صغيرة تجمّل يومك");
+  expect(screen.getByRole("heading",{level:2}).textContent).toBe("اختر بلد التوصيل");
   // Each store says what it offers in its own words, with the currency by name and no flag emoji.
   expect(container.querySelector('[data-store-link="eg"]')!.textContent).toContain("جنيه مصري");
   expect(container.querySelector('[data-store-link="eg"]')!.textContent).toContain("الدفع عند الاستلام · التوصيل داخل مصر");
@@ -88,8 +88,8 @@ describe("the notice bar",()=>{
  it("offers her own store in the store's one language, and remembers the dismissal in this browser",async()=>{
   const first=await mount("AE","sa");
   await waitFor(()=>expect(first.container.querySelector("[data-country-notice=other_store]")).toBeTruthy());
-  expect(first.container.textContent).toContain("أنتِ في الإمارات، وهذا المتجر يوصّل داخل السعودية فقط.");
-  expect(screen.getByRole("link",{name:"انتقلي إلى متجر الإمارات"}).getAttribute("href")).toBe("/ae");
+  expect(first.container.textContent).toContain("أنت في الإمارات، وهذا المتجر يوصّل داخل السعودية فقط.");
+  expect(screen.getByRole("link",{name:"انتقل إلى متجر الإمارات"}).getAttribute("href")).toBe("/ae");
   fireEvent.click(screen.getByRole("button",{name:"إغلاق التنبيه"}));
   expect(first.container.querySelector("[data-country-notice]")).toBeNull();
   expect(window.localStorage.getItem("yawmiyati.place.sa.ae")).toBe("1");

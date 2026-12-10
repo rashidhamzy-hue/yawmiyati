@@ -20,7 +20,7 @@ describe("full Yawmiyati brand story",()=>{
  });
  it("links Saudi homepage story teaser to dedicated route",()=>{
   render(<MarketPreview market="sa"/>);
-  expect(screen.getByRole("link",{name:/اقرئي قصتنا كاملة/}).getAttribute("href")).toBe("/sa/story");
+  expect(screen.getByRole("link",{name:/اقرأ قصتنا كاملة/}).getAttribute("href")).toBe("/sa/story");
  });
  it.each(["sa","eg","iq"] as const)("exposes story in shared navigation and footer",market=>{
   const {container}=render(<><StoreHeader market={market}/><StoreFooter market={market}/></>);

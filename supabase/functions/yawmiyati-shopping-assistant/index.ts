@@ -12,8 +12,8 @@ import { ASSISTANT_MODELS, buildPrompt, costMicroUsd, detectIntent, estimateTurn
 import { thinkingFor } from "../_shared/brain/anthropic.ts";
 import { ARABIC_VOICE, languageFindings } from "../_shared/brain/language-rules.ts";
 /** A paid reply with dialect, banned wording or a spelling fault is thrown away (the shopper gets the free answer). */
-// A word ending in ك that comes from a product's own name is not an address to the shopper.
-const languageProblem = (market: StoreFacts["market"], titles: string) => (reply: string) => { const f = languageFindings(reply, market, { feminineKaf: true }).find((x) => !(x.why.startsWith("feminine") && titles.includes(x.hit))); return f ? f.why + ":" + f.hit : null; };
+// A word that only looks like a feminine address but comes from a product's own name is not an address to the shopper.
+const languageProblem = (market: StoreFacts["market"], titles: string) => (reply: string) => { const f = languageFindings(reply, market, { address: true }).find((x) => !(x.why.startsWith("feminine") && titles.includes(x.hit))); return f ? f.why + ":" + f.hit : null; };
 
 const MARKETS = new Set(["sa", "ae", "om", "eg", "iq"]);
 const MAX_BODY = 9000;

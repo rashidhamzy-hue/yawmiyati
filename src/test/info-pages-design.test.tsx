@@ -5,7 +5,7 @@ import {StoreInfoPage} from "../components/store/StoreInfoPage";
 import {customerServiceCopy} from "../lib/store/customer-service-copy";
 it("displays a photographic help page with a working search action",()=>{
  const {container}=render(<StoreInfoPage market="sa" topic="help"/>);
- expect(screen.getByRole("heading",{name:"كيف يمكننا مساعدتكِ؟"})).toBeTruthy();
+ expect(screen.getByRole("heading",{name:"كيف يمكننا مساعدتك؟"})).toBeTruthy();
  expect(container.querySelectorAll("img").length).toBeGreaterThanOrEqual(3);
  const eventSpy=vi.fn();
  document.addEventListener("yawmiyati:open-search",eventSpy,{once:true});
@@ -32,5 +32,5 @@ it("removes the repeated Saudi payment question and adapts help microcopy per co
  expect(screen.getAllByText("كيف أدفع؟")).toHaveLength(1);
  sa.unmount();
  // One language for every market since 29 Nov 2026: the same sentence in Egypt and Iraq.
- for(const m of ["eg","iq"] as const){const page=render(<StoreInfoPage market={m} topic="help"/>);expect(screen.getByText("نسهّل عليكِ الاختيار")).toBeTruthy();page.unmount();}
+ for(const m of ["eg","iq"] as const){const page=render(<StoreInfoPage market={m} topic="help"/>);expect(screen.getByText("نسهّل عليك الاختيار")).toBeTruthy();page.unmount();}
 });

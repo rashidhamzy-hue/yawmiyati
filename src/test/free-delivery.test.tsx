@@ -41,16 +41,16 @@ describe("free delivery in the cart: eligible products only",()=>{
  it("the bar shows the amount left in the market's wording, then the reached state, and reports it once",()=>{
   const left=freeDeliveryState([item("a",25000n,row("a","25000",{free_delivery:true}))],offers(),none);
   const {rerender,container}=render(<FreeDeliveryBar market="sa" state={left} where="cart"/>);
-  expect(screen.getByText(/بقي .*150.* لتحصلي على توصيل مجاني/)).toBeTruthy();
+  expect(screen.getByText(/بقي .*150.* لتحصل على توصيل مجاني/)).toBeTruthy();
   expect(container.querySelector("[role=progressbar]")!.getAttribute("aria-valuenow")).toBe("62");
   const done=freeDeliveryState([item("a",45000n,row("a","45000",{free_delivery:true}))],offers(),none);
   rerender(<FreeDeliveryBar market="sa" state={done} where="cart"/>);rerender(<FreeDeliveryBar market="sa" state={done} where="cart"/>);
-  expect(screen.getByText("حصل طلبكِ على توصيل مجاني")).toBeTruthy();
+  expect(screen.getByText("حصل طلبك على توصيل مجاني")).toBeTruthy();
   expect(vi.mocked(track).mock.calls.filter(c=>c[0]==="free_delivery_reached")).toHaveLength(1);
   const off=render(<FreeDeliveryBar market="eg" state={freeDeliveryState([],offers({free_delivery:null}),none)} where="product"/>);
   expect(off.container.innerHTML).toBe("");
   render(<FreeDeliveryBar market="eg" state={freeDeliveryState([item("a",25000n,row("a","25000",{free_delivery:true})),item("t",1n,row("t","1"))],offers(),none)} where="cart"/>);
-  expect(screen.getByText(/بقي .* لتحصلي على توصيل مجاني/)).toBeTruthy();expect(screen.getByText(/لا يدخل في حساب التوصيل المجاني/)).toBeTruthy();
+  expect(screen.getByText(/بقي .* لتحصل على توصيل مجاني/)).toBeTruthy();expect(screen.getByText(/لا يدخل في حساب التوصيل المجاني/)).toBeTruthy();
  });
 });
 
@@ -121,7 +121,7 @@ describe("session 8: the product page speaks about her choice, the card can add 
   unmount();
   const reached=freeDeliveryState([item("a",45000n,row("a","45000",{free_delivery:true}))],offers(),none);
   render(<FreeDeliveryBar market="sa" state={reached} where="product" preview/>);
-  expect(screen.getByText("مع هذا الاختيار يصبح توصيل طلبكِ مجانيًا")).toBeTruthy();
+  expect(screen.getByText("مع هذا الاختيار يصبح توصيل طلبك مجانيًا")).toBeTruthy();
   expect(vi.mocked(track).mock.calls.some(c=>c[0]==="free_delivery_reached")).toBe(false);
  });
  it("a product card adds one piece to the cart without leaving the page",()=>{

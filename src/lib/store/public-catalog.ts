@@ -2,7 +2,8 @@ import {publicRead} from "./public-read";
 import {formatMoney} from "./money";
 import {markets,type MarketCode} from "./markets";
 import {isProductMediaId,isProductVideoId} from "./product-media";
-export const PUBLIC_CATEGORY_SLUGS=["kids","home","kitchen","beauty","fashion","wellness","organize"] as const;
+/** Store sections. No fashion since 10 Dec 2026 (owner decision); cleaning, appliances, grooming, tools and car were added the same day. */
+export const PUBLIC_CATEGORY_SLUGS=["kids","home","kitchen","beauty","wellness","organize","cleaning","appliances","grooming","tools","car"] as const;
 export type PublicCategorySlug=typeof PUBLIC_CATEGORY_SLUGS[number];
 export type PublicListing={listing_id:string;slug:string;title:string;price_minor:string;currency:string;
  /** Present only after category membership is owner-approved in a release-gated RPC. */

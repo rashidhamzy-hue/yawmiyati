@@ -74,9 +74,9 @@ describe("Product JSON-LD from released data only",()=>{
  it("product head carries FAQ, section breadcrumb and video from the approved page, in the fixed layout",()=>{
   const img="11111111-2222-3333-4444-555555555555.jpg",vid="aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee.mp4";
   const page=parsePublicProductPage({release:"public_approved",market:"sa",listing_id:"l1",category:"kitchen",images:[{id:img,alt:"خفاقة حليب"}],videos:[vid],
-   page:{title:"خفاقة حليب",description:"وصف.",benefit_line:"رغوة ناعمة في ثوانٍ.",bullets:["أ","ب","ج"],in_box:["خفاقة"],how_to_use:["اضغطي الزر"],
+   page:{title:"خفاقة حليب",description:"وصف.",benefit_line:"رغوة ناعمة في ثوانٍ.",bullets:["أ","ب","ج"],in_box:["خفاقة"],how_to_use:["اضغط الزر"],
     faq:[{q:"هل تحتاج بطاريات؟",a:"نعم، تعمل ببطاريتين."},{q:"هل تُغسل؟",a:"يُغسل الرأس بالماء."}],seo:{title:"خفاقة حليب كهربائية",description:"خفاقة حليب لرغوة ناعمة."}}},"sa","l1")!;
-  expect(page).toMatchObject({benefit_line:"رغوة ناعمة في ثوانٍ.",in_box:["خفاقة"],how_to_use:["اضغطي الزر"]});
+  expect(page).toMatchObject({benefit_line:"رغوة ناعمة في ثوانٍ.",in_box:["خفاقة"],how_to_use:["اضغط الزر"]});
   const head=productHead("sa",{...listing(),listing_id:"l1",description:"وصف",page});
   const g=JSON.parse(head.scripts[0].children)["@graph"] as Record<string,any>[];
   expect(g.map(n=>n["@type"])).toEqual(["Product","BreadcrumbList","FAQPage","VideoObject"]);
@@ -200,7 +200,7 @@ describe("mother & kids section",()=>{
   const {editorialUpstream}=await import("@/lib/store/editorial-media");
   for(const m of ["sa","ae","om","eg","iq"] as const){
    const all=storeSections(m),kids=storeSection(m,"kids")!;
-   expect(all).toHaveLength(7);
+   expect(all).toHaveLength(11);
    expect(all.map(s=>s.slug)).toContain("kids");
    expect(kids.name).toBe("الأم والطفل");
    expect(kids.caption.length).toBeGreaterThan(3);

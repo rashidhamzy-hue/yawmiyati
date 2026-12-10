@@ -1,5 +1,5 @@
 import {riskCheck as riskCheckForTest} from "../../supabase/functions/_shared/brain/selection.ts";
-import { bareFeminineKaf } from "../../supabase/functions/_shared/brain/language-rules";
+import { feminineAddress } from "../../supabase/functions/_shared/brain/language-rules";
 import {describe,expect,it} from "vitest";
 import {MARKETS,decimalToMinor,minorToDecimal,usdToMinor} from "../../supabase/functions/_shared/brain/markets.ts";
 import {normalizeWoo,findVideos,flattenMeta} from "../../supabase/functions/_shared/brain/woo-normalize.ts";
@@ -281,14 +281,14 @@ describe("selection and safety",()=>{
   expect(mapCategory({title:"كرسي رحلات محمول قابل للطي مع حقيبة تتحول إلى مقعد",categories:[]})).toBe("home");
   expect(mapCategory({title:"مجهر رقمي بشاشة 7 بوصة وتكبير 1200X",categories:[]})).toBe("kids");
   expect(mapCategory({title:"ترامبولين لياقة 45 إنش بمقبض قابل للتعديل",categories:[]})).toBe("wellness");
-  expect(mapCategory({title:"حقيبة يد جلدية بقفل",categories:[]})).toBe("fashion");
+  expect(mapCategory({title:"حقيبة يد جلدية بقفل",categories:[]})).toBeNull();
   // Real Taager titles that older rules blocked by mistake (27 Nov 2026 Saudi sync).
-  for(const title of ["منشفة تجفيف ميكرو فيبر","شعلة فحم كهربائية للمبخرة والعود بدون ولاعة ولا دخان","حقيبة خصر رياضية للجنسين","منشط تربة الحديقة 200 جرام",
+  for(const title of ["منشفة تجفيف ميكرو فيبر","شعلة فحم كهربائية للمبخرة والعود بدون ولاعة ولا دخان","منشط تربة الحديقة 200 جرام",
     "مسدس حرارة","مسدس تعقيم محمول","مضرب صاعق للحشرات قابل للطي","جراب آيفون مضيء في الظلام","زجاجة مياه مع حقيبة منظم حبوب دواء"])
    expect(riskCheck({title,categories:[],description:""}).kills).toEqual([]);
   expect(riskCheck({title:"عطر",categories:[],description:"مناسب للجنسين"}).kills).toEqual([]);
-  // Women-only audience: men's, car, tool, gaming and fishing products leave the shortlist; home, kids and unisex stay.
-  for(const [title,why] of [["حذاء رجالي مقاس 44","men"],["زيت نمو اللحية","men"],["حامل هاتف للسياره","car"],["داش كام للسيارة 1080 hd","car"],["مثقاب كهربائي","tools"],["طاولة الجيمنج","gaming"],["شمسية صيد السمك","hunting_fishing"],["سيستم كاميرات كامل 4 كاميرات","off_brand"],["ماكينة قص شعر الحيوانات والمواشي","off_brand"]] as const)
+  // For everyone since 10 Dec 2026: power tools, gaming, fishing and off-brand gear leave the shortlist; men's and car products stay.
+  for(const [title,why] of [["مثقاب كهربائي","power_tools"],["طاولة الجيمنج","gaming"],["شمسية صيد السمك","hunting_fishing"],["سيستم كاميرات كامل 4 كاميرات","off_brand"],["ماكينة قص شعر الحيوانات والمواشي","off_brand"]] as const)
    expect(audienceCheck({title})).toContain(why);
   for(const title of ["عطر فالي للنساء و الرجال","المروحة المحمولة للمنزل والسيارة","سيارة كهربائية للاطفال","مصيدة ناموس كهربائية","جهاز لحام وإغلاق الأكياس الحراري","درج ثلاجة معلق بدون دريل","مشط حراري لفرد الشعر واللحية","منقل شواء للرحلات والتخييم"])
    expect(audienceCheck({title})).toEqual([]);
@@ -379,7 +379,7 @@ describe("AI plumbing",()=>{
  });
  it("a set's page names every piece in Arabic and its title says it is a set (1 Dec: hidden gift toy, 3 massagers sold as one)",()=>{
   const source="خفاقة حليب كهربائية تعمل ببطاريتين AA طولها 24 سم من الستانلس ستيل لعبة كرة طائرة 1 3";
-  const base={title:"خفاقة حليب كهربائية لرغوة ناعمة",benefit_line:"رغوة ناعمة لقهوتكِ في ثوانٍ.",description:"خفاقة خفيفة تجهّز رغوة الحليب بسرعة.\n\nسهلة التنظيف بعد كل استخدام.",
+  const base={title:"خفاقة حليب كهربائية لرغوة ناعمة",benefit_line:"رغوة ناعمة لقهوتك في ثوانٍ.",description:"خفاقة خفيفة تجهّز رغوة الحليب بسرعة.\n\nسهلة التنظيف بعد كل استخدام.",
    bullets:["رأس من الستانلس ستيل","تعمل ببطاريتين AA","طولها 24 سم وتدخل أي درج"],specs:[],in_box:["خفاقة حليب"],how_to_use:[],
    faq:[{q:"هل تحتاج بطاريات؟",a:"نعم، تعمل ببطاريتين AA."},{q:"كم طولها؟",a:"طولها 24 سم."},{q:"ما مادة الرأس؟",a:"الرأس من الستانلس ستيل."}],
    seo:{title:"خفاقة حليب كهربائية",meta_description:"خفاقة حليب لرغوة ناعمة.",keywords:["خفاقة حليب"],slug:"milk-frother"},category:"kitchen"};
@@ -419,19 +419,19 @@ describe("AI plumbing",()=>{
  });
  it("enforces the fixed layout, the one language rule and the no-invention rule on brain pages",()=>{
   const source="خفاقة حليب كهربائية تعمل ببطاريتين AA طولها 24 سم من الستانلس ستيل";
-  const good={title:"خفاقة حليب كهربائية لرغوة ناعمة",benefit_line:"رغوة ناعمة لقهوتكِ في ثوانٍ.",description:"خفاقة خفيفة تجهّز رغوة الحليب بسرعة.\n\nسهلة التنظيف بعد كل استخدام.",
-   bullets:["رأس من الستانلس ستيل","تعمل ببطاريتين AA","طولها 24 سم وتدخل أي درج"],specs:[{label:"الطول",value:"24 سم"}],in_box:["خفاقة حليب"],how_to_use:["ضعي الرأس في الحليب","اضغطي الزر"],
+  const good={title:"خفاقة حليب كهربائية لرغوة ناعمة",benefit_line:"رغوة ناعمة لقهوتك في ثوانٍ.",description:"خفاقة خفيفة تجهّز رغوة الحليب بسرعة.\n\nسهلة التنظيف بعد كل استخدام.",
+   bullets:["رأس من الستانلس ستيل","تعمل ببطاريتين AA","طولها 24 سم وتدخل أي درج"],specs:[{label:"الطول",value:"24 سم"}],in_box:["خفاقة حليب"],how_to_use:["ضع الرأس في الحليب","اضغط الزر"],
    faq:[{q:"هل تحتاج بطاريات؟",a:"نعم، تعمل ببطاريتين AA."},{q:"كم طولها؟",a:"طولها 24 سم."},{q:"ما مادة الرأس؟",a:"الرأس من الستانلس ستيل."}],
    seo:{title:"خفاقة حليب كهربائية",meta_description:"خفاقة حليب لرغوة ناعمة.",keywords:["خفاقة حليب"],slug:"milk-frother"},category:"kitchen"};
   const ok=parseContent(good,{market:"sa",sourceText:source});
-  expect(ok.issues).toEqual([]);expect(ok.benefit_line).toBe("رغوة ناعمة لقهوتكِ في ثوانٍ.");expect(ok.in_box).toEqual(["خفاقة حليب"]);expect(ok.how_to_use).toHaveLength(2);
+  expect(ok.issues).toEqual([]);expect(ok.benefit_line).toBe("رغوة ناعمة لقهوتك في ثوانٍ.");expect(ok.in_box).toEqual(["خفاقة حليب"]);expect(ok.how_to_use).toHaveLength(2);
   // An invented size, an invented certification and an invented origin are all caught.
   const invented=parseContent({...good,bullets:["قوة 500 واط","معتمدة من هيئة الغذاء","تدخل أي درج"]},{market:"sa",sourceText:source});
   expect(invented.issues).toEqual(expect.arrayContaining(["unsupported_number","unsupported_claim","needs_fix"]));
   expect(invented.removed_claims.join(" ")).toMatch(/500/);
-  // A medical claim is caught as a word; the fixed safety line's «استشيري طبيبكِ» is not a claim (4 Dec).
+  // A medical claim is caught as a word; the fixed safety line's «استشر طبيبك» is not a claim (4 Dec).
   for(const b of ["جهاز طبي للرقبة","بدرجة طبية عالية","من الفئة الطبية"])expect(parseContent({...good,bullets:[b,"تعمل ببطاريتين AA","طولها 24 سم وتدخل أي درج"]},{market:"sa",sourceText:source}).issues).toContain("unsupported_claim");
-  const safe=parseContent({...good,how_to_use:["ضعي الرأس في الحليب","توقّفي عن الاستخدام إذا شعرتِ بألم أو دوار، واستشيري طبيبكِ قبل الاستخدام إن كنتِ حاملًا أو لديكِ مشكلة صحية."]},{market:"sa",sourceText:source});
+  const safe=parseContent({...good,how_to_use:["ضع الرأس في الحليب","توقّف عن الاستخدام إذا شعرت بألم أو دوار، واستشر طبيبك قبل الاستخدام في حالة الحمل أو وجود مشكلة صحية."]},{market:"sa",sourceText:source});
   expect(safe.issues).not.toContain("unsupported_claim");
   // Arabic-Indic digits count as the same number for the no-invention check, but the page must use Western digits.
   const indic=parseContent({...good,specs:[{label:"الطول",value:"٢٤ سم"}]},{market:"sa",sourceText:source});
@@ -441,16 +441,16 @@ describe("AI plumbing",()=>{
    const d=parseContent({...good,benefit_line:"مش هتلاقي زيها دلوقتي."},{market,sourceText:source});
    expect(d.issues).toEqual(expect.arrayContaining(["wrong_dialect","needs_fix"]));expect(d.language_notes.join(" ")).toMatch(/مش|دلوقتي/);
   }
-  expect(parseContent({...good,benefit_line:"تقدرين تجهّزين رغوة ناعمة بس بضغطة."},{market:"sa",sourceText:source}).issues).toContain("wrong_dialect");
+  expect(parseContent({...good,benefit_line:"تقدرين تجهّز رغوة ناعمة بس بضغطة."},{market:"sa",sourceText:source}).issues).toContain("wrong_dialect");
   // Spelling standard: tanween after the alif, a missing hamza, the shopper's pronoun without its kasra.
   expect(parseContent({...good,benefit_line:"رغوة ناعمة جداً."},{market:"sa",sourceText:source}).issues).toContain("spelling");
-  expect(parseContent({...good,description:"تصل الى بيتكِ جاهزة."},{market:"ae",sourceText:source}).issues).toContain("spelling");
-  const kaf=parseContent({...good,benefit_line:"رغوة ناعمة لقهوتك في ثوانٍ."},{market:"om",sourceText:source});
-  expect(kaf.issues).toContain("spelling");expect(kaf.language_notes.join(" ")).toContain("لقهوتكِ");
+  expect(parseContent({...good,description:"تصل الى بيتك جاهزة."},{market:"ae",sourceText:source}).issues).toContain("spelling");
+  const kaf=parseContent({...good,benefit_line:"رغوة ناعمة لقهوتكِ في ثوانٍ."},{market:"om",sourceText:source});
+  expect(kaf.issues).toContain("spelling");expect(kaf.language_notes.join(" ")).toContain("لقهوتكِ");expect(kaf.language_notes.join(" ")).toContain("feminine address");
   // A verb whose root ends in ك is not "you" (second real Saudi run, 30 Nov: "لتتحرك السيارة", "هل تتحرك الخزانة?").
-  expect(bareFeminineKaf("تضغط الطفلة على الدواسة لتتحرك السيارة. هل تتحرك الخزانة بسهولة؟ يتماسك الهيكل ويملك قاعدة ثابتة.")).toEqual([]);
+  expect(feminineAddress("تضغط الطفلة على الدواسة لتتحرك السيارة. هل تتحرك الخزانة بسهولة؟ يتماسك الهيكل ويملك قاعدة ثابتة.")).toEqual([]);
   // …while the real mistakes are still caught.
-  expect(bareFeminineKaf("يمنحك الراحة ويساعدك في بيتك")).toEqual(["يمنحك","ويساعدك","بيتك"]);
+  expect(feminineAddress("يمنحك الراحة ويساعدك في بيتك")).toEqual([]);expect(feminineAddress("يمنحكِ الراحة ويساعدكِ في بيتكِ حين تضعينه، ثبّتيه ولا تتركيه. إذا شعرتِ بألم")).toEqual(["يمنحكِ","ويساعدكِ","بيتكِ","تضعينه","ثبّتيه","تتركيه","شعرتِ"]);
   // A product word that ends in ك is not an address to the shopper.
   expect(parseContent({...good,title:"خفاقة حليب بلاستيك لرغوة ناعمة",bullets:["جسم من البلاستيك","تعمل ببطاريتين AA","طولها 24 سم وتدخل أي درج"]},{market:"sa",sourceText:source+" بلاستيك"}).issues).toEqual([]);
   expect(parseContent({...good,title:"عرض خاص خفاقة حليب"},{market:"sa",sourceText:source}).issues).toContain("title_promo_words");
@@ -474,7 +474,7 @@ describe("AI plumbing",()=>{
   const warranty=parseContent({...good,bullets:[...good.bullets,"الضمان سنتان عبر الوكيل"]},{market:"sa",sourceText:source+" بضمان عامين"});
   expect(warranty.issues).toEqual(expect.arrayContaining(["warranty_claim","needs_fix"]));
   expect(parseContent({...good,description:"تصميم يساعد على ضمان ثبات الرأس أثناء الخفق."},{market:"sa",sourceText:source}).issues).not.toContain("warranty_claim");
-  for(const line of ["ما فيه مقاس محدد مذكور للسوار.","تشفطين الغبار الجاف والمويه بجهاز واحد","ركّبي الرأس المناسب للمكان اللي تبين تنظفينه.","وش لون السيارة؟","خلي طفلكِ يجلس في السيارة"])
+  for(const line of ["ما فيه مقاس محدد مذكور للسوار.","تشفط الغبار الجاف والمويه بجهاز واحد","ركّب الرأس المناسب للمكان اللي تبين تنظفه.","وش لون السيارة؟","خلي طفلك يجلس في السيارة"])
    expect(parseContent({...good,benefit_line:line},{market:"sa",sourceText:source}).issues,line).toContain("wrong_dialect");
   // The prompt tells the writer the same rules, with the one language rule for every market.
   const pr=contentPrompt({title:"x",sku:"1",categories:[],attributes:[],description:"",short_description:"",images:[],videos:[],meta:{}} as never,MARKETS.eg,{category:null,piecesVerified:null,priceText:"",deliveryText:"",returnsText:"",research:"",facts:[{kind:"size",fact:"24 cm long"}],buyerQuestions:["Does it need batteries?"],fix:["unsupported_number"]});
@@ -539,20 +539,20 @@ describe("quantity offers",()=>{
 // 30 Nov 2026: false flags that held 15 of the first 100 approved Saudi pages off the store.
 import { languageFindings } from "../../supabase/functions/_shared/brain/language-rules";
 describe("checker: correct Standard Arabic is not flagged", () => {
-  const clean = (t: string) => languageFindings(t, "sa", { feminineKaf: true }).map((f) => f.hit);
+  const clean = (t: string) => languageFindings(t, "sa", { address: true }).map((f) => f.hit);
   it("root-ك words and foreign words", () => {
-    expect(bareFeminineKaf("جهاز للتدليك ومدلك للقدم، أداة للفك، يُفك بسهولة، بدون أسلاك، يعمل مع وماك")).toEqual([]);
-    expect(bareFeminineKaf("يدلّك القدم بلطف")).toEqual([]);
+    expect(feminineAddress("جهاز للتدليك ومدلك للقدم، أداة للفك، يُفك بسهولة، بدون أسلاك، تخزين سهل وتمارين وتسخين، صندوق فعلي")).toEqual([]);
+    expect(feminineAddress("يدلّك القدم بلطف، يحتوي على قطعتين ويأتي مع حقيبة")).toEqual([]);
   });
   it("ordinary words that end like a dialect form", () => {
     expect(clean("تابلت بمعالج سريع، والمعالج ثماني النواة")).toEqual([]);
     expect(clean("جهاز تحكم عن بعد، وشاحن.")).toEqual([]);
-    expect(clean("لفّي الوسادة حول رقبتكِ")).toEqual([]);
+    expect(clean("لفّي الوسادة حول رقبتك")).toEqual([]);
     expect(clean("طقم أدوات الحديقة بجميع قطعه")).toEqual([]);
     expect(clean("كيف أحصل على أفضل نتيجة؟")).toEqual([]);
   });
   it("still catches the real mistakes", () => {
-    expect(clean("يمنحك الراحة")).toContain("يمنحك");
+    expect(clean("يمنحكِ الراحة")).toContain("يمنحكِ");expect(clean("يمنحك الراحة")).toEqual([]);
     expect(clean("طقم من 4 قطعه")).not.toEqual([]);
     expect(clean("القطعه الواحدة")).not.toEqual([]);
     expect(clean("ويناسبج وعندج")).not.toEqual([]);

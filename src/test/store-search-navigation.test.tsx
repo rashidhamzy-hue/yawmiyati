@@ -10,8 +10,8 @@ it("opens the same in-page search from mobile navigation, never changes routes",
  const nav=screen.getByRole("navigation",{name:"التنقل السريع"});
  fireEvent.click(within(nav).getByRole("button",{name:"البحث"}));
  expect(screen.getByRole("dialog",{name:"البحث في يومياتي"})).toBeTruthy();
- expect(screen.getByRole("searchbox",{name:"ابحثي في منتجات يومياتي"})).toBeTruthy();
- fireEvent.change(screen.getByRole("searchbox",{name:"ابحثي في منتجات يومياتي"}),{target:{value:"دله"}});
+ expect(screen.getByRole("searchbox",{name:"ابحث في منتجات يومياتي"})).toBeTruthy();
+ fireEvent.change(screen.getByRole("searchbox",{name:"ابحث في منتجات يومياتي"}),{target:{value:"دله"}});
  expect(screen.getByRole("link",{name:/المطبخ والقهوة/}).getAttribute("href")).toBe("/sa/c/kitchen");
  fireEvent.click(screen.getByRole("button",{name:"إغلاق البحث"}));
  expect(screen.queryByRole("dialog",{name:"البحث في يومياتي"})).toBeNull();
@@ -21,7 +21,7 @@ it("editorial CTA scrolls to real visible categories rather than empty catalog",
  const section=document.getElementById("discover");
  expect(section).toBeTruthy();
  const scroll=vi.fn();if(section)section.scrollIntoView=scroll;
- fireEvent.click(screen.getByRole("link",{name:/اختاري ما يعجبكِ/}));
+ fireEvent.click(screen.getByRole("link",{name:/اختر ما يعجبك/}));
  expect(scroll).toHaveBeenCalledWith({behavior:"smooth",block:"start"});
 });
 

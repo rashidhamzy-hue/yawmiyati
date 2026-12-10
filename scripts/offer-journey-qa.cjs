@@ -49,7 +49,7 @@ async function main(){
     assert.equal(await page.locator("[data-assistant-bubble]").evaluateAll(els=>els.filter(el=>getComputedStyle(el).display!=="none").length),0,label+": a chat bubble floats over the mobile product page");
    }
    const door=await page.locator("[data-door-total]").innerText();
-   await page.getByRole("button",{name:"أضيفي إلى السلة"}).click();
+   await page.getByRole("button",{name:"أضف إلى السلة"}).click();
    await page.getByRole("status").filter({hasText:"أُضيف إلى السلة"}).waitFor();
    await page.goto(base+"/"+market+"/cart",{waitUntil:"domcontentloaded"});
    await page.locator("[data-cart-door-total]").waitFor();

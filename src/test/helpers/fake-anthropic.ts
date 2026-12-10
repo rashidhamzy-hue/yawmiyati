@@ -8,7 +8,7 @@ export type Reply = { content: Block[]; usage: Record<string, unknown>; stop_rea
 export type FakeAnthropic = ReturnType<typeof fakeAnthropic>;
 
 const systemText = (body: Record<string, unknown>) => (typeof body.system === "string" ? body.system : ((body.system as { text?: string }[] | undefined)?.[0]?.text ?? ""));
-const PAGE = { title: "منتج مميز", benefit_line: "يرتّب يومكِ بخطوة بسيطة.", description: "وصف عربي واضح.", bullets: ["فائدة أولى", "فائدة ثانية", "فائدة ثالثة"],
+const PAGE = { title: "منتج مميز", benefit_line: "يرتّب يومك بخطوة بسيطة.", description: "وصف عربي واضح.", bullets: ["فائدة أولى", "فائدة ثانية", "فائدة ثالثة"],
   seo: { title: "منتج مميز", meta_description: "وصف", slug: "product" }, category: "home", image_alt: ["صورة المنتج"], faq: [] };
 
 export function fakeAnthropic(opts: {

@@ -7,7 +7,7 @@ import {marketExperience} from "../lib/store/market-experience";
 import {customerServiceCopy} from "../lib/store/customer-service-copy";
 
 // One language in every market (docs/ARABIC-STYLE.md): the same heading and search label, each market's own facts.
-const countries=(["ae","om","eg","iq"] as const).map(m=>[m,"كل يوم يستحق","ابحثي عمّا تريدين"] as const);
+const countries=(["ae","om","eg","iq"] as const).map(m=>[m,"كل يوم يستحق","ابحث عمّا تريد"] as const);
 describe("distinct five-market storefronts",()=>{
  it.each(countries)("%s local heading, search and unique FAQs",(market,heading,search)=>{
   const {container}=render(<MarketPreview market={market}/>);
