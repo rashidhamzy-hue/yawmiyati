@@ -43,19 +43,22 @@ export function parseDailyOffers(data:unknown,market:MarketCode,now=Date.now()):
  return offers.length?{day,weekday:weekday as number,ends_at:ends,offers}:null;
 }
 const memory=new Map<MarketCode,{at:number;data:DailyOffers|null}>();
-export async function fetchDailyOffers(market:MarketCode,request:typeof fetch=fetch):Promise<DailyOffers|null>{
+/** `ok` tells "no offers today" (true, null) apart from "the read failed" (false): a page seeds the first and asks again only after the second. */
+export async function readDailyOffers(market:MarketCode,request:typeof fetch=fetch):Promise<{ok:boolean;data:DailyOffers|null}>{
  const {origin,key}=catalogConfig;
  // The offline preview catalogue never contacts the database.
- if(!origin||!key||previewCatalogActive())return null;
+ if(!origin||!key||previewCatalogActive())return {ok:false,data:null};
  const hit=memory.get(market);
- if(request===fetch&&hit&&Date.now()-hit.at<60_000&&(!hit.data||Date.parse(hit.data.ends_at)>Date.now()))return hit.data;
+ if(request===fetch&&hit&&Date.now()-hit.at<60_000&&(!hit.data||Date.parse(hit.data.ends_at)>Date.now()))return {ok:true,data:hit.data};
  try{
   const response=await publicRead(request,origin,key,"daily",{p_store:market},8000);
-  const data=response.ok?parseDailyOffers(await response.json(),market):null;
+  if(!response.ok)return {ok:false,data:null};
+  const data=parseDailyOffers(await response.json(),market);
   if(request===fetch)memory.set(market,{at:Date.now(),data});
-  return data;
- }catch{return null;}
+  return {ok:true,data};
+ }catch{return {ok:false,data:null};}
 }
+export async function fetchDailyOffers(market:MarketCode,request:typeof fetch=fetch):Promise<DailyOffers|null>{return (await readDailyOffers(market,request)).data;}
 /** Whole hours and minutes left until `endsAt`; null once it has passed. */
 export function timeLeft(endsAt:string,now:number):{hours:number;minutes:number}|null{
  const ms=Date.parse(endsAt)-now;

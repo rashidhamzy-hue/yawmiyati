@@ -11,7 +11,7 @@ import {PageSeedProvider} from "@/lib/store/page-seed";
 const meta=metaCopy("iq"),picture=editorialRemote[marketExperience.iq.heroImage];
 export const Route=createFileRoute("/iq/")({
  // The section strip lists only sections with products in them; the counts come with the first HTML.
- loader:()=>loadPageSeed("iq",{counts:true}),
+ loader:()=>loadPageSeed("iq",{counts:true,home:true,daily:true}),
  head:()=>({links:[editorialPreload(img[marketExperience.iq.heroImage]),...sharedPageLinks("iq")],scripts:[{type:"application/ld+json",children:serializeEditorialSchema(editorialSchema("iq")!)}],meta:[
   {title:meta.homeTitle},
   {name:"description",content:meta.homeDescription},
