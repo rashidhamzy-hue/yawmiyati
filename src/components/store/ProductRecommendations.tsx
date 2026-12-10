@@ -3,6 +3,7 @@ import {Check,Plus} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
 import {completeTheSet,relatedProducts} from "@/lib/store/recommendations";
+import {subSectionOf} from "@/lib/store/sub-sections";
 import {rememberViewed,useViewed} from "@/lib/store/recently-viewed";
 import {addToCart,useShopCart} from "@/lib/store/shop-cart";
 import {shopCopy} from "@/lib/store/shop-copy";
@@ -37,12 +38,15 @@ export function ProductRecommendations({market,current:shown,rows}:{market:Marke
  useEffect(()=>{const t=window.setTimeout(()=>{rememberViewed(market,current.slug);setReady(true);},800);return()=>window.clearTimeout(t);},[market,current.slug]);
  const set=completeTheSet(current,rows),setIds=new Set(set.map(r=>r.listing_id));
  const related=relatedProducts(current,rows,10).filter(r=>!setIds.has(r.listing_id)).slice(0,8);
+ // "See all" opens the product's own section, on its sub-section when it has one.
+ const cat=current.approved_category_slugs?.[0],sub=cat?subSectionOf(current.title,cat):null;
+ const relatedHref=cat?"/"+market+"/c/"+cat+(sub?"?sub="+sub:""):"/"+market+"/search";
  return <div className="mt-10 space-y-2" data-recommendations="">
   {set.length>0&&<section aria-label={copy.completeSet} className="max-w-3xl">
    <h2 className="ym-h3">{copy.completeSet}</h2><p className="ym-body mb-3 text-sm">{copy.completeSetHint}</p>
    <ul className="grid gap-2 sm:grid-cols-1">{set.map(item=><AddOnRow key={item.listing_id} item={item} market={market} source="complete_the_set"/>)}</ul>
   </section>}
-  {related.length>0&&<div className="-mx-4 sm:-mx-6 lg:-mx-8"><ProductRail title={copy.relatedTitle} href={"/"+market+"/search"} linkLabel={copy.seeAll}>{related.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail></div>}
+  {related.length>0&&<div className="-mx-4 sm:-mx-6 lg:-mx-8"><ProductRail title={copy.relatedTitle} href={relatedHref} linkLabel={copy.seeAll}>{related.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail></div>}
   {ready&&<ViewedRail market={market} rows={rows} exclude={current.slug}/>}
  </div>;
 }
