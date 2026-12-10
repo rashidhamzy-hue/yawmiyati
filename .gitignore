@@ -36,3 +36,4 @@ artifacts/
 # Supplier photos downloaded by session helpers (scripts/session-photos.py keeps its own cache outside the repo).
 /img/
 session-work/
+__pycache__/
