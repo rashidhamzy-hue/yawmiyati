@@ -1,62 +1,86 @@
-# Session 10 (10 Dec 2026): for everyone, no fashion, clean repository
+# Session 10 (10 Dec 2026): for everyone, no fashion, clean repository, external review
 
-Owner's brief: project doc `claude/fable-session-10-prompt-2026-12-10.md` and `claude/decisions-2026-12-10.md`.
-AI spend: US$0 (paid API paused). **Status at the end of the session: four pull requests are written and pass their
-checks, but none is merged or deployed.** The session's safety layer refused the merge-and-apply step although the
-owner's brief says "merge and deploy yourself"; the owner has to approve it (or merge the four himself). Nothing on
-the live store or in the database changed in this session.
+Status words: VERIFIED LIVE (seen on the deployed store or in the database), CI-PASSED, SOURCE-ONLY.
+Everything below is merged to `main` and deployed unless it says otherwise. The paid API stayed paused; no orders,
+no contact with Taager, no DNS or indexing change.
 
-## The four pull requests, in the order they must go in
+## Pull requests (all merged, in this order)
 
-| PR | What | Checks | After merging |
-|---|---|---|---|
-| **#455** | Data: retire every fashion product (12: abaya, hijabs, gloves, 2 handbags, 3 bracelets/ring items, sunglasses, shoe cover, shapewear, sized smart ring); move 8 non-fashion products out of the fashion section (smart watch, tasbih counter, shoe-cleaning kit, fabric restorer, 2 gym bottle pouches, umbrella, luggage set) | verify, database: pass | Staging SQL → `20261212090000_no_fashion_retire.sql` |
-| **#456** | Code: general address in every dictionary, the guard, the page checker, the writer (rules version 2026-12-10a) and the assistant; sections (fashion removed; cleaning, appliances, grooming, tools, car added); builds kill fashion, phones and drones and no longer leave out men's, car and hand-tool products; session tooling | verify, database: pass | Staging SQL → `20261212100000_sections_for_everyone.sql`, then "Staging storefront QA (live)" and Lighthouse |
-| **#458** (stacked on #456) | Tooling to rewrite every live page in the general address through `brain_revise_page_core`: export workflow, `revise/` files, rule-based converter, check | verify, database: pass | Staging SQL → `20261212110000_session_revise.sql`, then the page rewrite below |
-| **#457** | Repository cleanup: `img/` (1,160 photos, 36 MB) and `artifacts/` removed and ignored; 55 old docs to `docs/archive/` with an index; new short `CLAUDE.md`, status `README.md`; pre-Taager catalogue workflow, old preview worker and two obsolete guards removed | verify, database: pass (165 test files, 1,177 tests locally) | nothing |
+| PR | What | Migration (applied with Staging SQL) |
+| --- | --- | --- |
+| #455 | No fashion: 12 products retired, 8 non-fashion products moved out of the section | `20261212090000_no_fashion_retire` |
+| #456 | Store for everyone: general address in every dictionary, guard, writer and checker rules, assistant; 11 sections; fashion removed from code | `20261212100000_sections_for_everyone` |
+| #458 | Rewriting live pages in a session: export, converter, checker, `brain_session_revise` | `20261212110000_session_revise` |
+| #457 | Repository cleanup: `img/`, `artifacts/`, old code and 55 old docs (to `docs/archive/`), short `CLAUDE.md`, status `README.md` | none |
+| #459 | Converter fixes found while rewriting the five stores | none |
+| #460 | Search test set and ranking, similar products by use, sub-section filters | none |
+| #461 | Own share cards, full gallery in Product JSON-LD, compact consent on phones, phone home order, one-badge cards | none |
+| #462 | Assistant answers from the page's facts, returns copy from confirmed facts, cart isolation test, sections by use | `20261212120000_sections_by_use` |
 
-**Why this order:** #455's migration must be applied before #456 deploys (the new storefront refuses a product whose
-section is "fashion", so a fashion row left in the catalogue would empty the store). #456's migration is applied right
-after its merge. New-section moves (below) come only after the new storefront is live.
+## What changed
 
-## What changed (all SOURCE + CI until merged)
+1. **For everyone (decision 1).** Customer Arabic is in the general address (`docs/ARABIC-STYLE.md`); the dictionary
+   guard fails the build on the feminine address (759 strings per market, 0 findings). `WRITER_RULES_VERSION`
+   2026-12-10a. **Every published product page was rewritten: 736 pages (sa 520, ae 59, om 62, eg 51, iq 44), 0
+   refused, 0 left with «كِ»/«ـتِ»** (VERIFIED LIVE, counted in the database). How: `docs/handoff/SESSION-MODE.md`,
+   "Rewriting live pages in a session".
+2. **Sections.** kids, home, kitchen, beauty, wellness, organize, cleaning, appliances, grooming, tools, car. A section
+   is listed only with 3+ products. Live products moved by title head (#462): Saudi 40 appliances, 38 cleaning,
+   8 tools; UAE 6, Oman 8, Egypt 5 appliances; Iraq none (a store gets a new section only with 4+ products and when
+   the old section keeps 4+). **Men's grooming and car accessories have no section in any store yet** (Saudi holds 3
+   and 2 such products): they fill when product waves add them. The five new sections borrow photos (`images.ts`).
+3. **No fashion (decision 2).** 0 products in fashion in any store; builds and picks kill fashion (`fashionCheck`).
+4. **Repository (decision 3).** Done in #457. Kept on purpose: `tools/connector` (a workflow uses it), M12 offer
+   fixtures, `src/components/preview/*`. **Merged branches are NOT deleted** (owner: "don't delete branches yet").
+5. **External review (decision 4).**
+   - **Search** (`smart-search.ts`): title words first (the product's head word above the rest), then words that
+     mean the same, then the section; a one-letter typo is forgiven only when nothing else answers.
+     Test: `src/test/search-relevance.test.ts`, 132 Arabic/English queries on the Saudi store's 520 real titles, in CI.
+   - **Similar products** (`recommendations.ts`, `sub-sections.ts`): same section and same use, else no shelf.
+   - **Sub-sections**: read from the title; section pages show filter chips (3+ products), kept in `?sub=`. Sorting
+     and price filters were already there.
+   - **Phones**: consent prompt in fewer words with two equal buttons (about 135 px → 100 px; nothing about consent
+     changes); the three promises sit after today's offers, hero 310 → 250 px (first products start about 260 px
+     higher); product cards show one badge at most, larger title and price, and the saving in money.
+   - **Sharing and schema**: section, search, offers, story and information pages have their own Open Graph /
+     Twitter card (`share-meta.ts`); Product JSON-LD lists every verified gallery picture.
+   - **Assistant**: on a product page, questions about the product are answered from the page's own verified facts
+     (box contents, how to use, specifications, the page's questions); when the page does not say, it says so.
+     No AI call. The paid model's prompt was not changed (the API is paused and it could not be tried).
+   - **Returns copy**: every confirmed window says it counts from receipt. **Iraq has no confirmed window**: Taager's
+     Iraq page read on 10 Dec says 14 days for defects (low confidence, decision pending in /admin → Taager's
+     rules); Taager's older policy text said a 3-day money-back guarantee. Iraq's line states only what both agree
+     on and no number. Not added because they are in the older text only: UAE "refund to the bank account",
+     Egypt "personal-care products are not returned".
+   - **Cart isolation**: `src/test/cart-isolation.test.tsx` (five stores, storage keys, open pages).
 
-**Voice (decision 1).** All 9 dictionary files, the set taglines, the writer's fixed safety lines and the assistant's
-prompts are in the general address. `feminineAddress()` in `language-rules.ts` replaces the old "missing «كِ»" rule:
-it fails «كِ», «ـتِ», «تختارين / تضعينه» and the common feminine commands, in the dictionaries (CI guard), in every
-page the brain or a session writes, and in the assistant's paid answers. `docs/ARABIC-STYLE.md` §1 is rewritten.
-Dictionary guard: 5 markets, 718 strings each, 0 findings.
+## Measured (10 Dec 2026)
 
-**Sections (decisions 1 and 2).** `kids, home, kitchen, beauty, wellness, organize, cleaning, appliances, grooming,
-tools, car`. A section is listed only with 3+ products, so the five new ones appear per store as the catalogue fills
-them. `/c/fashion` no longer exists (section-not-found page, never in the sitemap). Egypt's lead photograph is no
-longer the handbag picture; the two info pages and the UAE home card that used it use other photographs.
-The five new sections borrow existing photographs for now (`images.ts`, `borrowed`): **they need their own photos.**
+| What | Before | After |
+| --- | --- | --- |
+| Search precision@5 (132 queries, real Saudi titles) | 0.896 | **0.975** |
+| Search: first answer right | 92.4% | **100%** |
+| Search: queries for things not sold answer nothing | 7 of 13 (first set) | **15 of 15** |
+| Similar products: Saudi products with a shelf, all picks same section and use | not measured | **513 of 520**; 10 hand-judged shelves pass |
+| Titles with a sub-section (Saudi) | n/a | 510 of 520 |
+| Unit tests | 169 files / 1,188 (before the cleanup removed 4 old files) | 163 files / 1,164, all pass |
+| Live QA, five stores, after the last deploy | 186 checks, 0 problems | **186 checks, 0 problems** |
+| Every-product live QA after the last deploy | | ae 102, om 106, eg 92, iq 76 checks: **0 problems**; Saudi 814 checks: **0 problems** |
+| Lighthouse on yawmiyati.shop, 27 pages in five stores | 93–98 (6 Dec) | performance **91–99** on 26 pages; accessibility and best practices 100 everywhere |
 
-**Builds and picks.** `fashionCheck()` kills fashion from the head of the title and any clothing, shoe or ring size
-(tests: 10 fashion titles killed, 13 look-alikes kept: shoe rack, wardrobe, clothes dryer, clock, peeling socks…).
-`phones_drones` is a kill. The audience list keeps out only vehicle parts, power tools, gaming, off-brand gear,
-hunting and fishing. `session-pick.sql`, `SESSION-HELPER-BRIEF.md` and `SESSION-MODE.md` say the same.
+Lighthouse notes (single run, not chased): `/sa/info/shipping-returns` scored 77 (680 ms blocking time in that run);
+CLS 0.13 on `/sa/offers` and 0.14 on one Iraq product page. Rerun before deciding they are real. SEO 66–69 is the
+deliberate noindex.
 
-**Repository (decision 3).** Working tree 68 MB → 9.9 MB (without `node_modules`). History is untouched (`.git` 64 MB).
-Kept in place on purpose: `tools/connector` (used by the "Connector site files" workflow), the M12 offer fixtures and
-the offline/simulation modules (still covered by guards and tests; removing them is a separate, larger job).
-**Not done:** deleting merged GitHub branches.
+## Not done (honest list)
 
-## Not done in this session (honest list)
-
-1. **Live product pages are still in the feminine address** (about 700 pages). The pipeline is ready (#458): per
-   store, export → `scripts/session-voice.py` → check → helpers finish the leftovers by hand → send → export again and
-   count 0. Steps: `docs/handoff/SESSION-MODE.md`, last section. Until it runs, the store frame speaks in the general
-   address and the product pages in the feminine one. Pages waiting in the approval queues were written in the
-   feminine too: publish them only after the same pass.
-2. **Moving live products into the five new sections** (cleaning, appliances, grooming, tools, car): a data migration
-   by title rules, to write and apply after #456 is live.
-3. **The external review (decision 4): nothing built.** Search test set and ranking, related products, home
-   sub-sections with filters, compact cookie banner, phone home page, product cards, JSON-LD gallery and Open Graph,
-   assistant answers from page facts, explicit returns copy, cart isolation test.
-4. **Measurements:** no live QA, Lighthouse or every-product QA was run (nothing was deployed).
-5. **Automation (decision 5):** designed below, nothing built.
+1. **Automation (decision 5): designed, nothing built.** See below.
+2. Men's grooming and car sections are empty in every store; own photos for the five new sections.
+3. 22 suspended Saudi rows (not on the store) and pages waiting in approval queues are still in the feminine
+   address: pass them through the converter before publishing.
+4. The paid assistant's prompt does not yet receive the page's facts (API paused).
+5. Branch deletion (waiting for the owner's word).
+6. Left for G1 as agreed: live checkout, order tracking, verified reviews, analytics delivery checks, indexing.
 
 ## Automation design (decision 5)
 
@@ -88,21 +112,23 @@ Neither is switched on. (1) costs no money but starts work every day, so it wait
 ## What still blocks launch
 
 Unchanged: the owner's G1 order, proof of Taager's quantity prices and delivery fee on our orders, a WhatsApp number,
-then the owner's switches (ordering, indexing). Added by this session: the page rewrite to the general address should
-be finished before any advertising, so the store speaks with one voice.
+then the owner's switches (ordering, indexing). New: Iraq's return window needs the owner's decision.
 
 ## Exactly what the owner must do
 
-1. Say **"merge the four PRs"** in the session (or merge #455, #456, #458, #457 himself in that order). Claude then
-   applies the three migrations, runs the live QA and Lighthouse, and runs the page rewrite store by store.
-2. Decide on automation B(1): yes or no to a daily scheduled product session.
-3. Optional, free: upgrade the 2017 MacBook Pro to macOS Ventura so Chrome keeps updating for the unattended tab.
-4. Still waiting from 10 Dec: "Taager add all" for Saudi (105 missing) and the one product each in UAE, Oman, Egypt
-   (Egypt's is the shoe cover, retired by #455: skip it).
+1. **Taager add all** for Saudi (105 products hidden until then) and the one product each in UAE and Oman.
+2. **/admin → Taager's rules → Iraq → return window**: decide (Taager's page says 14 days for defects). The store
+   then states it by itself.
+3. Automation: say yes or no to the daily scheduled product session (free, on the Max plan), and to a watched
+   trial of the unattended Taager tab.
+4. Say when branches may be deleted, and when product waves should resume (they are still paused).
+5. Optional, free: upgrade the 2017 MacBook Pro to macOS Ventura so Chrome keeps updating.
 
-## Open decisions Claude took (reversible)
+## Decisions Claude took (reversible)
 
-- Kept, moved out of fashion: luggage set and umbrella (home), gym bottle pouches (wellness), smart watch with
-  earphones (wellness), unsized tasbih counter (home). Say so if any should go.
-- A household ladder and garden hand tools are now allowed (household tools); power tools, generators, pumps stay out.
-- Gaming gear stays out (it was not in the "add" list).
+- Kept: camping, ladders, garden hand tools, luggage set, umbrella, bottle pouches, watch set, tasbih counter;
+  gaming stays out (owner confirmed on 10 Dec).
+- A new section needs 4+ products in a store before products move into it.
+- Product cards show the saving in money instead of the offer's end date when a usual price exists (the date is on
+  the product page).
+- Iraq's returns line carries no number until the window is confirmed.
