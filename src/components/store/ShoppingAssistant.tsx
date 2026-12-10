@@ -1,3 +1,4 @@
+import {assistantPage} from "@/lib/store/assistant-page";
 import {offerFixturesRequested,previewCatalogActive} from "@/lib/store/offer-source";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
 import {useEffect,useRef,useState,type FormEvent} from "react";
@@ -92,7 +93,9 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
   setBusy(true);setDraft("");
   setMessages(prev=>[...prev.slice(-15),{role:"visitor",text:question}]);
   // The free, exact answer first; the paid model only improves product advice and is never needed for policies.
-  const local=assistantAnswer(question,market,rows,offers.free_delivery?.threshold_minor??null);
+  // The open product page's facts count only while that page is on screen.
+  const page=assistantPage(),onPage=page&&decodeURIComponent(window.location.pathname).endsWith("/p/"+page.slug)?page:null;
+  const local=assistantAnswer(question,market,rows,offers.free_delivery?.threshold_minor??null,onPage);
   let answer:AssistantMessage={role:"assistant",text:local.text,products:local.products,links:local.links},paid=false;
   if(apiEnabled&&!previewCatalogActive()&&(local.intent==="products"||local.intent==="other")){
    try{

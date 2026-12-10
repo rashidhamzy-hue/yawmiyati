@@ -1,3 +1,4 @@
+import {setAssistantPage} from "@/lib/store/assistant-page";
 import {lazy,Suspense,useEffect,useState,type ReactNode} from "react";
 import {bundleKinds,bundlePieces,isPackaging} from "@/lib/store/bundle-pieces";
 import {Check,ChevronDown,HandCoins,MessageCircle,Package,RotateCcw,Truck} from "lucide-react";
@@ -37,6 +38,8 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
  // Funnel step 1 (view): what the shopper was shown, never who she is.
  useEffect(()=>{track("product_viewed",{market,slug:detail.slug,value_minor:price,on_offer:!!sale,quantity_offers:page.quantity_offers.length,is_set:isSet,
   free_delivery:page.free_delivery,delivery_included:page.delivery_included,low_stock:page.stock_signal==="low"});},[market,detail.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+ // What the assistant may say about this product: the page's own verified facts, while the page is open.
+ useEffect(()=>{setAssistantPage({slug:detail.slug,title:page.title,benefit_line:page.benefit_line,bullets:page.bullets,in_box:page.in_box,how_to_use:page.how_to_use,specs:page.specs,faq:page.faq});return()=>setAssistantPage(null);},[detail.slug,page]);
  return <article dir="rtl" aria-label={copy.productDetails} className="space-y-10">
   <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
    <div className="min-w-0 lg:sticky lg:top-28 lg:self-start"><ProductGallery market={market} images={galleryImages(page,detail.title)} videos={page.videos} count={quantity*perUnit}/></div>

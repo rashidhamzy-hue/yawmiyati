@@ -25,6 +25,9 @@ const base={
  askAboutProduct:"هل لديك سؤال عن هذا المنتج؟ اسأل مساعدة يومياتي",searchEmptyAsk:"لم تجد ما تبحث عنه؟ اسأل مساعدة يومياتي",
  productQuestion:(title:string)=>"أخبرني أكثر عن: "+title,
  // The answer to that question (asked from a product page's own button): her product as a card, and where its facts are.
+ // Answers from the open product page's own facts (assistant-page.ts).
+ pageLink:"صفحة المنتج",pageBoxLead:"تحتوي العلبة على:",pageUseLead:"طريقة الاستخدام:",pageSpec:(label:string,value:string)=>label+": "+value+".",
+ pageUnknown:"لا تذكر صفحة المنتج هذه المعلومة، ولا أريد أن أخمّن. تجد كل ما نعرفه عنه في صفحته، ويمكنني إجابتك عن الدفع والتوصيل والاسترجاع.",
  productQuestionLead:"أخبرني أكثر عن: ",aboutThisProduct:"تجد وصف هذا المنتج ومواصفاته وأسئلته الشائعة في صفحته. اسألني عن الدفع أو التوصيل أو الاسترجاع.",
  greeting:(country:string)=>"أهلًا بك في يومياتي "+country+". اسألني عن منتج، أو عن الدفع والتوصيل والاسترجاع.",
  emptyQuestion:"اكتب سؤالك لأساعدك.",
