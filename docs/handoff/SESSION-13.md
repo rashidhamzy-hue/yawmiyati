@@ -16,9 +16,11 @@ This session finished duplicates and main pictures in all five stores and proved
 | #482 | 21 duplicates retired; the permanent duplicate check; Egypt's returns wording |
 | #483 | Main-picture standard; audit of ae, om, eg, iq; picture frame; nightly picture check; duplicate verdicts recorded |
 | #484 | Saudi main-picture audit; two medical-claim listings retired; `scripts/integrity-prices.sql`; this file |
+| #485 | Wrap-up migration (see section 4) |
 
 Migrations: `20261214100000_s13_retire_duplicates`, `20261214110000_s13_twin_check`,
-`20261214120000_s13_main_pictures_small_stores`, `20261214130000_s13_twin_reviews`, `20261214140000_s13_main_pictures_sa`.
+`20261214120000_s13_main_pictures_small_stores`, `20261214130000_s13_twin_reviews`, `20261214140000_s13_main_pictures_sa`,
+`20261214150000_s13_wrap_up`.
 
 ## 1. Duplicates (VERIFIED LIVE: `store_twin_candidates` returns 0 rows in all five stores)
 
@@ -105,11 +107,13 @@ Done: two Saudi listings retired under the standing rules (FEG hair-growth spray
 Egypt's returns sentence now says a defective or different product, 14 days (`customer-service-copy.ts`,
 `commerce-facts.ts`).
 
+Also fixed (#485, migration `20261214150000_s13_wrap_up`): six Saudi listings of never-sold kinds that were not shown
+but not retired (two tablets, a solar CCTV camera, a camera robot, a cordless garden tool set, a grass trimmer); set
+taglines written before 10 Dec that still addressed a woman («شعركِ»); the ae colour twin (white nano sprayer) whose
+first picture had not been on a sheet (looked at, approved). **A colour twin has no card of its own: sheets built from
+the catalogue miss it. Build them from `store_picture_check` instead.**
+
 Found and **not** fixed:
-- ae set `routine-hair-care-2`: the tagline «كل ما يحتاج إليه شعركِ» is a feminine form.
-- Saudi holds unpaused listings of never-sold kinds that are not shown today but could return: two tablets
-  (`b06b97…`, `702c7d…`), a solar CCTV camera (`e23cbe…`), a camera robot (`ee3b81…`), a cordless garden tool set
-  (`0228ae…`) and a lawn trimmer (`b677ec…`). Retire them.
 - Galleries: photos that contradict the product were seen (a hand gripper in the yoga ball's gallery, a green roll in
   the pink cloth roll's) and not removed; no gallery clean-up was done.
 - Not checked at all: section of each product, page numbers against Taager's data, counts and variants against the
@@ -125,14 +129,19 @@ Found and **not** fixed:
    sets, daily offers and thin sections the morning after (several small-store sections may fall under 3 products).
 6. Hidden products: look at Taager's full image list (`taager_catalog.detail.variant.images`) for the 226, not only the
    page's gallery; restore the ones that have a passing photo.
-7. The live QA and Lighthouse after #484 (see "Checks").
 
 ## Checks
 
 - Unit tests 1,212 pass (was 1,206); SQL test `twin-check` added to CI; `bun run build` clean.
-- After #482 and #483 the migrations were verified by SQL (counts above). The storefront deploys from main by itself.
-- Live QA and Lighthouse after the last deploy: see the project doc `claude/update-2026-12-11-session-13.md` for the
-  run numbers, or "not run" if the session ended first.
+- Every migration was verified by SQL after it ran: `store_twin_candidates` 0 rows in five stores; `store_picture_check`
+  0 unapproved in five stores; shown products sa 436, ae 35 (34 cards and one colour twin), om 34, eg 32, iq 28.
+- Live QA after the last data change, five stores (run 48732362702): **182 checks, 0 problems**.
+- Lighthouse of yawmiyati.shop, 27 pages, phone (run 48734928129): average 96.4, lowest 83 (the country chooser, one
+  run; it was 89 on the morning run), homes sa 98, ae 97, om 91, eg 96, iq 98; no page with a layout jump above 0.1;
+  accessibility and best practices 100 on every page.
+- Sets after the hides: sa 5 (was 11), ae 2, om 1, eg 0, iq 0; no shown set holds a hidden piece (SQL).
+- Sections that fell under 3 products and are therefore not listed: ae appliances, organize; eg appliances, beauty,
+  organize; iq organize; om kids, organize.
 
 ## Lessons
 
