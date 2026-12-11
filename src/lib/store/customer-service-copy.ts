@@ -28,10 +28,9 @@ export type CustomerServiceCopy={
 };
 /**
  * Returns, 10 Dec 2026 (external review: say it plainly in every market), from confirmed facts only.
- * Every confirmed window says it counts from receipt of the order. Iraq has no confirmed window yet (the two
- * published readings disagree and the owner's decision is pending in /admin; see docs/handoff/SESSION-10.md):
- * its line states what both agree on (a defective or different product can be returned or exchanged; keep the
- * invoice and the order number) and no number. When a window is confirmed, policy-facts.ts writes it into the page.
+ * Every confirmed window says it counts from receipt of the order. Iraq: the owner confirmed 14 days for a
+ * defective or different product in /admin on 10 Dec 2026 (taager_market_facts, decision "confirmed"), so the line
+ * states it. A later confirmed change reaches the assistant's facts through policy-facts.ts; the pages read this file.
  */
 /** Local facts only: what delivery costs, how long it takes, and how returns work in each country. */
 const facts:Record<MarketCode,{shipping:string;delivery:string;returns:string;shippingShort:string;returnsShort:string;orderNote:string}>={
@@ -62,8 +61,8 @@ const facts:Record<MarketCode,{shipping:string;delivery:string;returns:string;sh
  iq:{
   shipping:"رسوم التوصيل داخل العراق 7,000 دينار عراقي للطلب كله.",
   delivery:"تختلف مدة التوصيل من محافظة إلى أخرى.",
-  returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه أو استبداله. احتفظ بالفاتورة وبرقم الطلب، واذكر العيب في طلبك.",
-  shippingShort:"7,000 دينار عراقي للطلب كله",returnsShort:"للمعيب أو المختلف، برقم الطلب",orderNote:"",
+  returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه أو استبداله خلال 14 يومًا من استلام الطلب. احتفظ بالفاتورة وبرقم الطلب، واذكر العيب في طلبك.",
+  shippingShort:"7,000 دينار عراقي للطلب كله",returnsShort:"للمعيب أو المختلف خلال 14 يومًا",orderNote:"",
  },
 };
 const build=(market:MarketCode):CustomerServiceCopy=>({

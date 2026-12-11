@@ -88,7 +88,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   `sub-sections.ts` only with those tests; a shelf shows nothing rather than unrelated products.
 - A page's title, description, robots and share card come from `shareMeta` (`src/lib/seo/share-meta.ts`).
 - Returns, delivery and payment sentences state confirmed facts only (`customer-service-copy.ts`; a window confirmed
-  in /admin → Taager's rules is written in by `policy-facts.ts`). Iraq's return window is not confirmed: no number.
+  in /admin → Taager's rules reaches the assistant's facts through `policy-facts.ts`; the pages read the dictionary, so
+  write a newly confirmed window there too). Iraq: 14 days for a defective or different product (owner, 10 Dec).
 - Status words: VERIFIED LIVE, DATABASE-TESTED, CI-PASSED, SOURCE-ONLY. Never call SOURCE-ONLY done.
 
 ## 4. Where things are

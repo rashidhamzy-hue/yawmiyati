@@ -32,9 +32,9 @@ describe("the assistant answers product questions from the open page's verified 
    expect(ask("كم رسوم التوصيل؟",market).text).toContain(customerServiceCopy[market].shipping);
    expect(ask("هل الدفع عند الاستلام؟",market).text).toBe(customerServiceCopy[market].payment);
   }
-  // Every confirmed window says when it starts; Iraq has no confirmed window, so it states no number at all.
-  for(const market of ["sa","ae","om","eg"] as MarketCode[])expect(customerServiceCopy[market].returns).toContain("من استلام الطلب");
-  expect(customerServiceCopy.iq.returns).not.toMatch(/[0-9٠-٩]/);expect(customerServiceCopy.iq.returns).toContain("معيب");
+  // Every confirmed window says when it starts. Iraq: 14 days for a defective or different product (owner, 10 Dec 2026).
+  for(const market of ["sa","ae","om","eg","iq"] as MarketCode[])expect(customerServiceCopy[market].returns).toContain("من استلام الطلب");
+  expect(customerServiceCopy.iq.returns).toContain("خلال 14 يومًا");expect(customerServiceCopy.iq.returns).toContain("معيب");expect(customerServiceCopy.iq.returnsShort).toContain("14 يومًا");
  });
  it("the product page's own button gets what the page says about the product",()=>{
   const a=ask(assistantCopy("sa").productQuestion(page.title));

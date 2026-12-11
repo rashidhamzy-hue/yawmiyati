@@ -59,7 +59,7 @@ describe("M4D owner-supplied supplier evidence stays internal",()=>{
  it("does not turn unverified delivery or return windows into customer promises",()=>{
   const content=JSON.stringify([saudiDelivery,saudiShippingPage,marketPolicyPages]);
   expect(content).toContain("7 أيام");
-  expect(marketPolicyPages.iq.groups.find(row=>row[0].includes("أسترجع"))?.[1]).not.toMatch(/[٠-٩\d]/);
+  expect(marketPolicyPages.iq.groups.find(row=>row[0].includes("أسترجع"))?.[1]).toMatch(/معيب.*خلال 14 يومًا/);
   expect(content).not.toMatch(/المورّد|المورد|Taager|سيتم نشر|عند بدء استقبال الطلبات/);
  });
 });
