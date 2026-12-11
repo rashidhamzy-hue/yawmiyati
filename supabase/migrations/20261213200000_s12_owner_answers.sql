@@ -34,7 +34,8 @@ begin
   t := replace(t, 'هل يناسب لوح التمارين المبتدئات؟', 'هل يناسب لوح التمارين المبتدئين؟');
   t := replace(t, 'نعم، فهو يناسب المبتدئات ومن تمارس الرياضة بانتظام.', 'نعم، فهو يناسب المبتدئين ومن يمارس الرياضة بانتظام.');
   t := replace(t, 'مناسب للمبتدئات ولمن تتمرن بانتظام', 'مناسب للمبتدئين ولمن يتمرن بانتظام');
-  if t ~ 'نحت|المبتدئات|للمبتدئات' then raise exception 's12 owner answers: the Oman page still carries the old wording'; end if;
+  -- (the page's internal list of removed claims mentions «ونحت الجسم»; that note is not shown and is left alone)
+  if t ~ 'لنحت|المبتدئات|للمبتدئات' then raise exception 's12 owner answers: the Oman page still carries the old wording'; end if;
   r := public.brain_revise_page_core('om', 'f23675b4-1aeb-4753-92fa-365acfefd023'::uuid, t::jsonb);
   if coalesce((r->>'updated')::int, 0) <> 1 then raise exception 's12 owner answers: page not saved: %', r::text; end if;
   raise notice 's12 owner answers: Oman workout board reworded';
