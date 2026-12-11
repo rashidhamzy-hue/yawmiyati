@@ -48,7 +48,7 @@ export function mapCategory(o: Pick<OfferRow, "title" | "categories">): StoreCat
  * fashion is never sold: clothing, abayas and hijabs, shoes, handbags and wallets, jewellery, wrist watches, sunglasses,
  * and anything sold in a clothing or shoe size. Read from the HEAD of the title (what the product is), after removing a
  * bag that only comes with the product, so storage and care products stay: a shoe rack, a wardrobe, a clothes dryer, a
- * shoe cleaner, a watch-shaped toy, a clock. A build, a session pick and the publish step all ask this one function.
+ * shoe cleaner, a watch-shaped toy, a clock. A smart watch is a watch (owner, 10 Dec 2026, night). A build, a session pick and the publish step all ask this one function.
  */
 const FASHION_HEAD = new RegExp("^(?:(?:طقم|مجموعه|زوج|\\d{1,2}) )?(?:(?:من|قطع|قطعه) )?(?:ال)?(?:" + [
   "عبايه|عبايات|عباءه|فستان|فساتين|قميص|قمصان|بنطال|بنطلون|بناطيل|جينز|جاكيت|جاكت|معطف|بالطو|كارديجان|سويتر|هودي|بلوفر|تيشيرت|تي شيرت|بلوزه|تنوره|جلابيه|قفطان|ثوب|شماغ|غتره|بيجامه|بيجاما|روب|لانجري|ليقنز|ليجنز|بدله|فيست|شورت",
@@ -57,8 +57,10 @@ const FASHION_HEAD = new RegExp("^(?:(?:طقم|مجموعه|زوج|\\d{1,2}) )?(
   "حذاء|احذيه|جزمه|شبشب|شباشب|صندل|صنادل|نعال|نعل|بوت|كوتشي|سنيكرز|خف",
   "حقيبه (?:يد|كتف|ظهر|نسائيه|رجاليه|كروس|خصر|جلد|جلديه)|شنطه (?:يد|كتف|ظهر|نسائيه|رجاليه|كروس|خصر|جلد)|محفظه|محافظ|كلتش",
   "سوار|سواران|اسواره|اساور|خاتم(?! (?:تسبيح|ذكي))|خواتم|قلاده|قلائد|عقد(?: |$)|سلسال|سلسله (?:ذهب|فضه|رقبه)|اقراط|حلق(?: |$)|حلقان|خلخال|بروش|مجوهرات|اكسسوارات (?:نسائيه|رجاليه|شعر)",
-  "نظاره شمسيه|نظارات شمسيه|ساعه (?:يد|نسائيه|رجاليه|كوارتز|ميكانيكيه)|حزام (?:جلد|جلدي|رجالي|نسائي|بنطلون)",
-  "abaya|dress|shirt|t ?shirt|blouse|skirt|trousers|pants|jeans|jacket|coat|hoodie|pajamas?|lingerie|leggings|hijab|scarf|shawl|socks|gloves|sneakers?|shoes?|sandals?|slippers?|boots?|heels|handbag|purse|wallet|clutch|bracelet|necklace|earrings?|jewel(?:le)?ry|sunglasses|wrist ?watch|corset|shapewear|bra",
+  "نظاره شمسيه|نظارات شمسيه|ساعه (?:يد|ذكيه|نسائيه|رجاليه|كوارتز|ميكانيكيه)|حزام (?:جلد|جلدي|رجالي|نسائي|بنطلون)",
+  // Worn to shape the body or the face (owner, 10 Dec 2026, night: a smart watch and a face belt are removed).
+  "حزام (?:(?:ال)?وجه|شد|تنحيف|نحت|(?:ال)?خصر|(?:ال)?بطن|(?:ال)?فك)|مصحح (?:ال)?(?:ظهر|قوام|كتف|اكتاف|وضعيه)",
+  "abaya|dress|shirt|t ?shirt|blouse|skirt|trousers|pants|jeans|jacket|coat|hoodie|pajamas?|lingerie|leggings|hijab|scarf|shawl|socks|gloves|sneakers?|shoes?|sandals?|slippers?|boots?|heels|handbag|purse|wallet|clutch|bracelet|necklace|earrings?|jewel(?:le)?ry|sunglasses|(?:wrist|smart) ?watch|corset|shapewear|bra",
 ].join("|") + ")(?: |$)(?!(?:rack|organi[sz]er|cabinet|storage|cleaner|cleaning|dryer|box|brush|polish|covers?|washing|washer|hangers?|steamer|stand)(?: |$))");
 // A clothing or shoe size in the title ("مقاس XL", "مقاس 42", "size L"); a measure in cm or a bed size is not one.
 const WORN_SIZE = /(?:مقاس|قياس|size) (?:(?:\d?x{0,3}[sml]|xl|free)(?: |$)|(?:1[6-9]|[2-4]\d)(?! ?(?:سم|cm|x|×|\*|\d))(?: |$))/;

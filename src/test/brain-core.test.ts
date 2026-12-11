@@ -433,6 +433,10 @@ describe("AI plumbing",()=>{
   for(const b of ["جهاز طبي للرقبة","بدرجة طبية عالية","من الفئة الطبية"])expect(parseContent({...good,bullets:[b,"تعمل ببطاريتين AA","طولها 24 سم وتدخل أي درج"]},{market:"sa",sourceText:source}).issues).toContain("unsupported_claim");
   const safe=parseContent({...good,how_to_use:["ضع الرأس في الحليب","توقّف عن الاستخدام إذا شعرت بألم أو دوار، واستشر طبيبك قبل الاستخدام في حالة الحمل أو وجود مشكلة صحية."]},{market:"sa",sourceText:source});
   expect(safe.issues).not.toContain("unsupported_claim");
+  // A page never promises to shape the body or the face (owner, 10 Dec night); saying what a product is used for is fine.
+  {
+   for(const t of ["لوح تمارين متعدد لنحت البطن والذراعين","حزام لتحديد خط الفك وشد أسفل الوجه","يساعد على حرق الدهون"])expect(languageFindings(t,"om").map(f=>f.why).join(),t).toMatch(/body-shaping/);
+   for(const t of ["لوح تمارين متعدد للبطن والذراعين في البيت","وسادة تدليك بالتسخين وشد الرقبة","حبل شد للأطفال"])expect(languageFindings(t,"om").map(f=>f.why).join(),t).not.toMatch(/body-shaping/);}
   // Arabic-Indic digits count as the same number for the no-invention check, but the page must use Western digits.
   const indic=parseContent({...good,specs:[{label:"الطول",value:"٢٤ سم"}]},{market:"sa",sourceText:source});
   expect(indic.issues).not.toContain("unsupported_number");expect(indic.issues).toContain("spelling");

@@ -16,6 +16,8 @@ export const BANNED_WORDING: [RegExp, string][] = [
   [/آخر قطعة|آخر القطع|ينتهي العرض|ينتهي خلال|لفترة محدودة|الكمية تنفد|سارعي|لا تفوّتي|لا تفوتي|عرض اليوم فقط/, "invented urgency"],
   [/خصم \d+ ?[٪%]|خصم [٪%]|تخفيضات حتى|الأكثر مبيعاً|الأكثر مبيعًا|الأكثر مبيعا|الأعلى تقييماً|الأعلى تقييمًا|\d+ ?تقييم|عميلة سعيدة|ضمان استرجاع المال/, "unproven claim (discount, best seller, ratings, guarantee)"],
   [/[إاأآ]ير\s?بودز/, "another maker's brand name used for a generic product (سماعات لاسلكية)"],
+  // Owner, 10 Dec 2026 (night): a fitness product stays, its page never promises to shape the body or the face.
+  [/نحت (?:ال)?(?:بطن|خصر|جسم|ذراعين|أرداف|وجه|فك|عضلات)|لنحت|تنحيف|شدّ? (?:أسفل )?(?:ال)?(?:وجه|بطن|ترهلات|صدر|جلد|بشرة)|حرق الدهون|إنقاص الوزن|خسارة الوزن|فقدان الوزن|تحديد خط الفك/, "body-shaping claim (say what the product is used for: تمارين البطن والذراعين)"],
   [/شحن مجاني لكل الطلبات|توصيل مجاني لكل الطلبات|توصيل مجاني دائماً|توصيل مجاني دائمًا/, "blanket free delivery"],
 ];
 
