@@ -65,6 +65,12 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - **Main picture** (11 Dec): the standard in `docs/DESIGN-SYSTEM.md`. No passing supplier photo means the product is
   hidden (`paused.kind = "main_picture"`). A session records the picture it approved in `extras.main_picture_ok`;
   `store_picture_check(store)` must show 0 unapproved.
+- **Galleries, sections, page figures** (11 Dec, session 13b): a session records the gallery it looked at
+  (`extras.gallery_ok`), the section it confirmed (`section_ok`) and figures read on the supplier's photos
+  (`figures_ok`). `store_integrity_check(store)` and the nightly step `integrity` must show 0: no gallery or section
+  nobody looked at, no repeated photo, no page figure outside Taager's data, no feminine form, no broken main picture.
+  A product more than 15% dearer at the door than an identical item, with no lower allowed price, is hidden
+  (`paused.kind = "market_price"`).
 - Never sold: phones, tablets, drones, weapons, tobacco, medicine or slimming claims, licensed characters, brand
   look-alikes, power tools, vehicle parts, CCTV kits, gaming gear.
 - Sections: kids, home, kitchen, beauty, wellness, organize, cleaning, appliances, grooming, tools, car. A section is
@@ -118,7 +124,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database` |
 | Latest session handoffs | `docs/handoff/SESSION-13.md`, `SESSION-12.md` |
-| Integrity tools | `scripts/integrity-export.mjs` (workflow "Integrity export"), `integrity-duplicates.py`, `integrity-prices.sql`, `picture-sheets.sh` |
+| Integrity tools | `scripts/integrity-export.mjs` (workflow "Integrity export": listings, Taager photos and texts, `market.md`), `integrity-pages.ts`, `integrity-duplicates.py`, `integrity-prices.sql`, `picture-sheets.sh`; `brain_daily_rerun(store)` starts the nightly loop by hand (a migration; refused 03:15-04:05 UTC) |
 | History | `docs/archive/` (index in its README) |
 
 Workflows (GitHub Actions): Commerce checks (CI), Deploy Yawmiyati Brain (edge functions, on merge), Staging SQL,
