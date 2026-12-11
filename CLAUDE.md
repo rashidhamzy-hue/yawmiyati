@@ -34,7 +34,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Ordering / checkout | **OFF** in every store (owner switch) |
 | Indexing by search engines | **OFF** (`INDEXING_LIVE`, owner switch) |
 | Paid Anthropic API | **PAUSED** until the owner says the credit is back (planned 16 Dec). The switch is cron job 4 (`yawmiyati-brain-smoke`) off ⇒ `public.brain_ai_paused()`; jobs 8 and 9 are off too |
-| Product growth | Session mode on the owner's Max plan (`docs/handoff/SESSION-MODE.md`); resumed 10 Dec (session 11). Scheduled task "Yawmiyati daily product wave" runs one wave a day (13:47 Beirut) |
+| Product growth | Session mode on the owner's Max plan (`docs/handoff/SESSION-MODE.md`). Scheduled task "Yawmiyati daily product wave" (13:47 Beirut) is **PAUSED since 11 Dec** (session 13, catalogue integrity); session 14 switches it back on |
 | Assistant's paid answers | OFF (it answers from the store's published facts) |
 | WhatsApp | No number yet (`SUPPORT_WHATSAPP` empty, `WHATSAPP_CONFIRMATIONS = false`) |
 | Taager discounts ("proven" switch) | OFF until a real order proves Taager applies them |
@@ -59,6 +59,12 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   page checker (`parseContent`, `language-rules.ts`) fail dialect, spelling faults and a feminine form.
 - **No fashion**, ever: nothing worn or carried as fashion or sold by clothing, shoe or ring size
   (`fashionCheck` in `selection.ts` kills it in every build).
+- **One card per product** (11 Dec): the same moulded product under another SKU, brand print or colour, or a bundle whose
+  main picture is the single product's, is a duplicate. `store_twin_candidates(store)` must return no rows; a publish
+  holds look-alike picks (`brain_run_twin_hold`); verdicts live in `store_duplicate_reviews`.
+- **Main picture** (11 Dec): the standard in `docs/DESIGN-SYSTEM.md`. No passing supplier photo means the product is
+  hidden (`paused.kind = "main_picture"`). A session records the picture it approved in `extras.main_picture_ok`;
+  `store_picture_check(store)` must show 0 unapproved.
 - Never sold: phones, tablets, drones, weapons, tobacco, medicine or slimming claims, licensed characters, brand
   look-alikes, power tools, vehicle parts, CCTV kits, gaming gear.
 - Sections: kids, home, kitchen, beauty, wellness, organize, cleaning, appliances, grooming, tools, car. A section is
@@ -111,7 +117,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database` |
-| Latest session handoffs | `docs/handoff/SESSION-12.md`, `SESSION-11.md` |
+| Latest session handoffs | `docs/handoff/SESSION-13.md`, `SESSION-12.md` |
+| Integrity tools | `scripts/integrity-export.mjs` (workflow "Integrity export"), `integrity-duplicates.py`, `integrity-prices.sql`, `picture-sheets.sh` |
 | History | `docs/archive/` (index in its README) |
 
 Workflows (GitHub Actions): Commerce checks (CI), Deploy Yawmiyati Brain (edge functions, on merge), Staging SQL,
