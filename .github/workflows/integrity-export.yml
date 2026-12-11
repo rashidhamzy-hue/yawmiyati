@@ -1,0 +1,33 @@
+# Catalogue integrity (session 13): copies what the duplicate and main-picture audits need (titles, Taager names and
+# ids, picture ids, prices, Taager's minimum; never a supplier cost) to the branch "brain-session" under integrity/.
+# Read-only in the database. Started by hand.
+name: Integrity export
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: session-export
+  cancel-in-progress: false
+jobs:
+  export:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, path: tool }
+      - uses: actions/checkout@v4
+        with: { ref: brain-session, path: data }
+      - run: node tool/scripts/integrity-export.mjs data
+      - name: Put the files on the branch
+        working-directory: data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add integrity
+          git diff --cached --quiet && { echo "nothing changed"; exit 0; }
+          git commit -q -m "Integrity export: five stores"
+          git push -q origin brain-session
