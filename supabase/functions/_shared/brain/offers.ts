@@ -211,6 +211,18 @@ export function saleProposals(listings: OfferListing[], m: MarketFacts, now: num
         banked_profit_minor: plan.banked_profit_minor, banked_profit_usd: usd(plan.banked_profit_minor, m), normal_profit_minor: plan.normal_profit_minor, normal_profit_usd: usd(plan.normal_profit_minor, m) });
       continue;
     }
+    // A price that carries the delivery fee (delivery included) leaves no room to pass a sale on unless the sale price
+    // still keeps the floor and the 15% band after we pay the fee. Session 13b: a 119 SAR door price got a 109 SAR sale,
+    // the database then refused the delivery-included offer (loss_after_delivery), and the shopper paid the dearer
+    // price AND the fee; the price audit flagged it every night.
+    if (plan.action === "time_limited_offer" && plan.offer && l.priced_with_delivery === true) {
+      const after = profitDelivered(plan.offer.price_minor, l, m) - worstDeliveryFee(m);
+      if (after < floorMinor(m) || after * 10000 < MARGIN_BAND.minBps * plan.offer.price_minor) {
+        notes.push({ listing_id: l.listing_id, title: l.title, reason: "Taager sale running, but delivery is inside this price: a lower sale price would not keep the floor after the delivery fee; price kept.",
+          banked_profit_minor: plan.banked_profit_minor, banked_profit_usd: usd(plan.banked_profit_minor, m), normal_profit_minor: plan.normal_profit_minor, normal_profit_usd: usd(plan.normal_profit_minor, m) });
+        continue;
+      }
+    }
     if (plan.action === "time_limited_offer" && plan.offer) {
       const o = plan.offer;
       sales.push({ kind: "sale", listing_id: l.listing_id, title: l.title, price_minor: o.price_minor, saving_minor: o.saving_minor, ends_at: o.ends_at, reason: plan.reason,

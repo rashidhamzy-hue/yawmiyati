@@ -227,6 +227,16 @@ describe("offer proposals with both figures",()=>{
   expect(sales.map(s=>s.listing_id)).toEqual(["id-dear"]);expect(sales[0]!.ends_at).toBe("2026-12-28T19:59:59.999Z");
   expect(notes.map(n=>n.listing_id)).toEqual(["id-cheap"]);expect(notes[0]!.banked_profit_usd).toBeGreaterThan(notes[0]!.normal_profit_usd);
  });
+ it("no sale is passed on for a price that carries the delivery fee and cannot carry the sale too (session 13b)",()=>{
+  const sale=taagerFacts(meta).sale!;
+  // the same product as "dear" above, but its price was set with delivery inside and is thin: the fee and a sale together go under the floor
+  const thin=saleProposals([L("door",12900,9500,1,{floor_minor:9500,sale:{...sale,price_minor:9000,cost_minor:8000},positioning:"dearer",priced_with_delivery:true})],sa,now);
+  expect(thin.sales).toEqual([]);
+  expect(thin.notes.map(n=>n.listing_id)).toEqual(["id-door"]);expect(thin.notes[0]!.reason).toContain("delivery is inside");
+  // with room for both, the sale still goes out
+  const roomy=saleProposals([L("door",39900,11500,1,{floor_minor:14500,sale,positioning:"dearer",priced_with_delivery:true})],sa,now);
+  expect(roomy.sales.length+roomy.notes.length).toBe(1);
+ });
 });
 
 describe("free delivery: eligible products only",()=>{
