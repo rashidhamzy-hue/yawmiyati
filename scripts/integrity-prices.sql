@@ -1,6 +1,7 @@
 -- Independent price proof (session 13, 11 Dec 2026). Read-only. It recomputes every shown price from the raw Taager
 -- rows (taager_catalog.financials) with its own arithmetic: nothing here calls the pricing code, the price audit or
 -- any database function of theirs. Run it with read-only SQL; every row it returns is a disagreement to explain.
+-- 11 Dec 2026: 2 rows (Egypt, margin 50.1% and 50.7%), the same two the nightly audit flags; nothing else in five stores.
 --   cost      = financials.originalPrice        Taager's minimum = financials.price       maximum = pricingRange.max | maxPrice
 --   profit per delivered order = price - cost - VAT on the part above Taager's minimum (Saudi 15%) - what refused
 --               orders cost each delivered one (Egypt: 5 EGP x (1 - rate) / rate, rate 65%)
@@ -23,13 +24,17 @@ l as (
          nullif(coalesce(t.financials->'pricingRange'->>'max', t.financials->>'maxPrice'), '')::numeric as tmax,
          t.financials->'tieredPricing' as tiers, b.extras->'quantity_offers' as deals, b.pricing->>'band_exception' as band_exception,
          m.digits, m.per_usd, m.floor_usd * m.per_usd as floor_local, m.vat_bps, m.worst_delivery,
-         case when m.refusal > 0 then m.refusal * (10000 - m.rate_bps)::numeric / m.rate_bps else 0 end as undelivered
+         case when m.refusal > 0 then m.refusal * (10000 - m.rate_bps)::numeric / m.rate_bps else 0 end as undelivered,
+         -- a product priced as a door price (an approved "delivery included" offer): the delivery fee comes out of the profit
+         exists (select 1 from public.store_offers o where o.store_code = b.store_code and o.listing_id = b.listing_id
+                  and o.kind = 'delivery_included' and o.status = 'approved' and (o.ends_at is null or o.ends_at > now())) as door_price
     from public.brain_listings b
     join m on m.store = b.store_code
     join public.public_snapshot_pages p on (p.store_code, p.listing_id) = (b.store_code, b.listing_id)
     left join public.taager_catalog t on (t.market, t.sku) = (b.store_code, b.sku)
    where b.paused is null),
-x as (select l.*, price - cost - greatest(0, price - coalesce(tmin, cost)) * vat_bps / 10000.0 - undelivered as profit from l),
+x as (select l.*, price - cost - greatest(0, price - coalesce(tmin, cost)) * vat_bps / 10000.0 - undelivered
+                 - case when door_price then worst_delivery else 0 end as profit from l),
 single as (
   select store, listing_id, title, u.problem, round(price, 3) as price, round(profit / per_usd, 2) as profit_usd,
          round(100 * profit / nullif(price, 0), 1) as margin_pct, tmin, tmax

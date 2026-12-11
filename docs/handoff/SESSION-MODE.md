@@ -119,3 +119,12 @@ with `"not_duplicates": [product ids]`.
 After the wave, `select * from public.store_twin_candidates('<store>')` must return no rows: retire one of each pair
 (`brain_retire_listing`, by migration) or record the verdict in `store_duplicate_reviews` (store, the two listing ids
 with the smaller first, reason). The nightly run reports open pairs in the brief (step `duplicates`).
+
+## Main pictures after a wave (session 13, 11 Dec 2026)
+
+A page is published only when a photo meets the main-picture standard (`docs/DESIGN-SYSTEM.md`): helpers set `main`
+true for such photos only. After the wave, `select public.store_picture_check('<store>')` lists the new products as
+unapproved. Make contact sheets of their first pictures (`scripts/picture-sheets.sh`), look at each one, and write one
+migration in the shape of `20261214120000_s13_main_pictures_small_stores.sql`: `pass` records the approval, `swap`
+puts a passing gallery photo first, `hide` hides the product until Taager adds a passing photo. The check must then
+show 0 unapproved. Products listed under `hidden_with_new_photo` get the same look.

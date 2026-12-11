@@ -1,6 +1,6 @@
 -- Session 13 (11 Dec 2026): the main-picture audit of the Saudi store (docs/DESIGN-SYSTEM.md, "Main picture").
 -- All 607 shown main pictures were looked at on contact sheets in the order the shopper sees them; the galleries of
--- the 216 that fail were looked at photo by photo. 'swap' = a gallery photo that passes now leads (order pinned);
+-- the 216 that fail were looked at photo by photo (47 swapped, 169 hidden, 391 approved). 'swap' = a gallery photo that passes now leads (order pinned);
 -- 'hide' = no supplier photo passes, the product is hidden (paused.kind = main_picture) until Taager adds one;
 -- 'pass' = approved as it is. A row is touched only while its first picture is still the one that was looked at.
 -- Two listings found on the way are retired under the standing rules (medical claims are never sold).
@@ -28,10 +28,7 @@ begin
       ('sa', '10aa910b-dd59-4eb7-af2b-1a4030569517', 'swap', 'a1191ad6-f35d-4313-9494-8f99d79d8c37.jpg', '91d4fa9d-536e-4920-ad0a-d5c0e05eb8bc.jpg'),
       ('sa', 'e5196586-02b9-457b-ac4e-136bf99bf9bf', 'swap', '0acbb9b5-40f3-4d33-b5f3-cf3fee89e8af.jpg', '48df35da-ab22-477c-b553-35134865310b.jpg'),
       ('sa', '23adce75-abcd-44b9-9b86-d2015ecd190e', 'swap', '044f4988-eb11-4145-8103-ac5477230037.jpg', '5042b293-56dd-4179-9ad7-4e5fb6b56631.jpg'),
-      ('sa', '6aa22304-65f1-49d7-baa2-0aef6e3f78b7', 'swap', 'b80385be-ffd9-450d-82cf-01a43f5c351c.jpeg', 'b2169c27-57e4-49c2-be52-ef4e9ce755f6.jpeg'),
-      ('sa', '3ae6a658-2045-4a68-8068-f394b5a21863', 'swap', 'bbae8b2a-4266-4699-b1fe-532b1a020b2b.jpg', '396c7bd3-bb2c-4a33-87b9-6b1303e4cc0d.jpg'),
       ('sa', '5d51dc82-2bf0-488c-9748-bb9f7929e8c3', 'swap', '5967567c-4454-4c71-a5c8-06ee40dcb849.jpg', '81c2a690-e78b-45a9-ab88-08390454bd77.jpg'),
-      ('sa', '603f2b83-be69-4b28-b6d6-79f9e105a54d', 'swap', '56683c27-cc8e-4d7c-adfb-1cc16c3dd0d3.png', 'c9296062-42a0-4b8d-a67a-becb70223dc1.png'),
       ('sa', '8f06c083-2220-441b-81d4-9443d16c9ffe', 'swap', '2b3d0c58-e550-47c8-9fcb-a856d34ca118.png', '8741b0a1-cd3c-488e-8b70-550bae4dada7.jpg'),
       ('sa', '4c8fdd56-ab13-4ba7-919b-8e8a69659967', 'swap', 'd081b7e4-3924-405d-9d1e-31afe4c71ea1.jpg', '5250ae53-632f-427b-bcc6-e38716952745.jpg'),
       ('sa', '1c5b16b3-cdaf-4687-b698-4ed0537235b3', 'swap', '8856ae77-b2b5-4045-aeb9-86327c3cb8bf.jpg', 'aa19f4a6-1c96-4a2d-86b7-4ece10d45882.jpg'),
@@ -72,6 +69,9 @@ begin
       ('sa', '4dd73beb-a851-47cd-b42d-2a7ffa6e34a2', 'swap', '0b50c6cf-1f64-41d5-8881-b0dcaac7ca94.png', 'e1721be4-bda6-40ca-aa23-24abb0683fbe.png'),
       ('sa', '508d9168-4ec8-4833-870a-afb7416399f8', 'swap', '319fbac9-c1d3-412d-a401-cbc16c7fdd71.jpg', 'ea9c14a1-01d2-4467-a8d9-5fae6e5632b9.png'),
       ('sa', '017af45b-a975-4be1-9b80-f907aa309223', 'swap', '1a1dd370-4980-462c-be99-4013e1d1cdf5.png', 'c4f20642-5a8a-4b8e-9f3c-17e2e1c45eb7.png'),
+      ('sa', '6aa22304-65f1-49d7-baa2-0aef6e3f78b7', 'hide', 'b80385be-ffd9-450d-82cf-01a43f5c351c.jpeg', null),
+      ('sa', '3ae6a658-2045-4a68-8068-f394b5a21863', 'hide', 'bbae8b2a-4266-4699-b1fe-532b1a020b2b.jpg', null),
+      ('sa', '603f2b83-be69-4b28-b6d6-79f9e105a54d', 'hide', '56683c27-cc8e-4d7c-adfb-1cc16c3dd0d3.png', null),
       ('sa', '427809a8-be17-44e7-bf52-7ef9c356cdeb', 'hide', 'bb176d49-35cd-464d-a629-bff993846dc5.jpg', null),
       ('sa', '7f7e2d63-90c4-4bf1-ab31-09629f2f5419', 'hide', '3544d4c6-8d36-4efa-9ca4-8c9501ca7219.jpg', null),
       ('sa', '91229f1d-56e7-48b8-b6de-f0fb24209de6', 'hide', 'd465068d-0f1c-4cc1-ade7-c8f18bdc3555.jpg', null),
