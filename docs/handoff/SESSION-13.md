@@ -278,7 +278,8 @@ organize 2.
 
 ## State after part 2
 
-Shown: sa 434, ae 35, om 34, eg 29, iq 28 (560). QA_LINE
+Shown: sa 434, ae 35, om 34, eg 29, iq 28 (560). Live QA after the last data change, five stores
+(run 48753763487): **182 checks, 0 problems**. Lighthouse (run 48756599245): 27 pages on a phone, average 98.4, lowest 95 (Saudi search), homes sa 99, ae 99, om 96, eg 99, iq 98, no layout jump above 0.1, accessibility and best practices 100 on every page. Unit tests: 1,222 pass (was 1,212).
 
 ## Not finished
 
