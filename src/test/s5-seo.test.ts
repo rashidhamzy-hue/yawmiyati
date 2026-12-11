@@ -97,7 +97,7 @@ describe("commerce facts mirror customer copy",()=>{
   expect(customerServiceCopy.eg.shipping).toContain(arabic("105"));
   expect(customerServiceCopy.iq.shipping).toContain("7,000");
   expect(customerServiceCopy.sa.returns).toContain(arabic(String(commerceFacts.sa.returnDays)));
-  expect(customerServiceCopy.eg.returns).toContain(arabic(String(commerceFacts.eg.returnDays)));
+  expect(customerServiceCopy.eg.returns).toContain(arabic(String(commerceFacts.eg.defectiveOnlyReturnDays)));
   expect(customerServiceCopy.om.returns).toContain(arabic(String(commerceFacts.om.defectiveOnlyReturnDays)));
  });
 });

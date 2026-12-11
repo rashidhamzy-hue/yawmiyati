@@ -24,7 +24,7 @@ export const commerceFacts:Readonly<Record<MarketCode,MarketCommerceFacts>>={
  sa:{countryCode:"SA",flatShipping:"28",shippingRange:null,deliveryDays:{min:2,max:5},returnDays:7,defectiveOnlyReturnDays:null},
  ae:{countryCode:"AE",flatShipping:"19",shippingRange:null,deliveryDays:{min:1,max:2},returnDays:7,defectiveOnlyReturnDays:null},
  om:{countryCode:"OM",flatShipping:"3",shippingRange:null,deliveryDays:null,returnDays:null,defectiveOnlyReturnDays:15},
- eg:{countryCode:"EG",flatShipping:null,shippingRange:{min:"95",max:"105"},deliveryDays:{min:2,max:5},returnDays:14,defectiveOnlyReturnDays:null},
+ eg:{countryCode:"EG",flatShipping:null,shippingRange:{min:"95",max:"105"},deliveryDays:{min:2,max:5},returnDays:null,defectiveOnlyReturnDays:14},
  iq:{countryCode:"IQ",flatShipping:"7000",shippingRange:null,deliveryDays:null,returnDays:null,defectiveOnlyReturnDays:14},
 };
 
