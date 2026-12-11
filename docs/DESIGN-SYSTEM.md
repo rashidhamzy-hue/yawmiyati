@@ -68,3 +68,39 @@ Tap targets ≥ 44 px; one `h1` per page; RTL first (logical properties, `ms-`/`
 pictures always carry width/height or an aspect box; savings, stock notes and ratings appear only when the data behind
 them is real (`scripts/check-storefront-truth.mjs`); a service line (how she pays, that we call her) is said once per page.
 `scripts/design-qa.cjs` checks all of this in a real browser at 390 and 1280 px.
+
+## Main picture (11 Dec 2026, session 13)
+
+The main picture is the first picture of a product: the one on every grid tile, in search, in the cart and on a shared
+link. The grid is only as good as its worst tile, so the standard is strict and a product that cannot meet it is not
+shown. The owner prefers fewer products with a perfect grid.
+
+A main picture **passes** only when all of this is true:
+
+1. **The whole product, alone.** Nothing cut off by the frame. Its own parts and accessories laid out beside it are the
+   product; its retail box may stand beside or behind it when the product itself is the larger subject. No people, no
+   hands holding it up to a scene, no food or furniture styled around it as the subject.
+2. **Sharp**: at least 500 px on the short side, in focus, not an enlarged thumbnail.
+3. **Nothing drawn over it**: no text in any language, price, badge, logo, watermark, arrows, size lines or numbers,
+   before/after frames, icons or music notes. Print on the product or on its box is part of the product.
+4. **One picture**: not a collage, not several views pasted together, not a packaging poster or an advertisement.
+5. **A light, plain background**: white, or a light even studio surface. Not a room, a kitchen, a beach, a dark or
+   coloured backdrop.
+6. **Centred**, with air on all four sides.
+7. **The item the title names**: the same model, colour, count and set as the title and the page.
+
+Choosing: the first gallery photo that passes leads; the old first picture stays in the gallery. If no supplier photo
+passes, the product is hidden (`paused.kind = "main_picture"`, with the reason and the photo ids that were looked at)
+and returns when Taager adds a photo that passes: the nightly run lists hidden products that have a new supplier photo.
+
+How it is enforced:
+
+- **Builds**: the page writer's picture check sets `content.pictures.main_ok`; `brain_claude_publish` never publishes a
+  page whose main picture failed (`docs/handoff/SESSION-HELPER-BRIEF.md` carries this standard).
+- **After a look**: a session records the picture it approved in `extras.main_picture_ok` (the photo id). The nightly
+  run (`store_picture_check`, step `main_pictures`) reports every shown product whose first picture is not the approved
+  one: a new product nobody has looked at, or a picture that changed.
+- **The frame**: every product picture is drawn whole (`object-fit: contain`) in the same square white frame with even
+  padding (`ProductTile.tsx`; test `product-picture-frame.test.ts`). A product picture is never cropped or stretched.
+
+Galleries: a photo that shows another colour, model or count than the product, and a repeated photo, is removed.
