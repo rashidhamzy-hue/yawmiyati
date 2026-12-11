@@ -298,6 +298,15 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     if (note) notes.push(note);
   }, undefined);
 
+  // 7f. Main pictures (session 13): a shown product whose first picture no session has approved against the standard
+  // (docs/DESIGN-SYSTEM.md), and a product hidden for its picture that now has a new supplier photo to look at.
+  await attempt("main_pictures", async () => {
+    const c = await d.db.rpc<PictureCheck>("store_picture_check", { p_store: d.market });
+    steps.main_pictures = `${Number(c?.unapproved) || 0} unapproved, ${Number(c?.hidden_for_picture) || 0} hidden`;
+    const note = pictureNote(c ?? {});
+    if (note) notes.push(note);
+  }, undefined);
+
   // 8. The brief.
   const spent = await attempt("spend", async () => Number(await d.db.rpc<number>("brain_spent_today", { p_store: d.market })) || 0, 0);
   const offersWaiting = await attempt("offers_waiting", async () => (await d.db.select<{ id: string }>("store_offers", `select=id&store_code=eq.${d.market}&status=eq.proposed&limit=500`)).length, 0);
@@ -489,4 +498,14 @@ export function duplicateNote(pairs: TwinCandidate[]): string {
   if (!pairs.length) return "";
   const show = pairs.slice(0, 3).map((p) => `«${String(p.title_a ?? p.listing_a).slice(0, 60)}» / «${String(p.title_b ?? p.listing_b).slice(0, 60)}»`).join("; ");
   return `Possible duplicates: ${pairs.length} pair(s) of shown products look like one product (${show}${pairs.length > 3 ? "; …" : ""}). Look at each pair side by side: retire one, or record that they differ (store_duplicate_reviews).`;
+}
+
+export type PictureCheck = { shown?: number; unapproved?: number; unapproved_examples?: { title?: string }[]; hidden_for_picture?: number; hidden_with_new_photo?: { title?: string; new_photos?: number }[] };
+/** The brief's line about main pictures. Empty when every shown main picture is approved and no hidden product has a new photo. */
+export function pictureNote(c: PictureCheck): string {
+  const un = Number(c.unapproved) || 0, back = Array.isArray(c.hidden_with_new_photo) ? c.hidden_with_new_photo : [];
+  const parts: string[] = [];
+  if (un) parts.push(`${un} of ${Number(c.shown) || 0} shown products have a main picture no session has approved against the standard (for example ${(c.unapproved_examples ?? []).slice(0, 2).map((e) => `«${String(e.title ?? "").slice(0, 50)}»`).join(", ")})`);
+  if (back.length) parts.push(`${back.length} product(s) hidden for their main picture have a new supplier photo to look at (${back.slice(0, 2).map((e) => `«${String(e.title ?? "").slice(0, 50)}»`).join(", ")})`);
+  return parts.length ? `Main pictures: ${parts.join("; ")}.` : "";
 }

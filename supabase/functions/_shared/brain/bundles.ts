@@ -210,7 +210,10 @@ export function orderPictures(verdicts: PictureVerdict[]): { order: string[]; dr
   // price or badge, which are "promo") may lead if it was judged to show the whole product in one sharp shot. Taager
   // shoots many products only with such text; holding them held 4 of 10 good products back.
   const cleanLead = verdicts.filter((v) => v.kind === "clean" && (!judged || v.main === true));
-  const lead = (cleanLead.length ? cleanLead : verdicts.filter((v) => v.kind === "text" && judged && v.main === true))
+  // 11 Dec 2026 (session 13, owner): a picture with any text never leads. The main-picture standard
+  // (docs/DESIGN-SYSTEM.md) wants the whole product alone on a light plain background with nothing drawn over it; a
+  // product without such a photo is not published (main_ok false) and waits for a better supplier photo.
+  const lead = cleanLead
     .sort((a, b) => Number(b.best === true) - Number(a.best === true)).map((v) => v.id);
   const clean = verdicts.filter((v) => v.kind === "clean" && !lead.includes(v.id)).map((v) => v.id);
   const text = verdicts.filter((v) => v.kind === "text" && !lead.includes(v.id)).map((v) => v.id);

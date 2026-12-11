@@ -42,8 +42,13 @@ do NOT run GitHub workflows, do NOT search the web. You only read, look at photo
 5. Write the photo verdicts in the exact JSON the x_ prompt asks for: every id once, kind clean|text|promo, main true only
    when the whole product (what the shopper receives) is in one sharp shot, exactly one best, a short Arabic alt of what is visible.
    A photo with descriptive text only (features, sizes) is "text"; any offer, price, discount, warranty or delivery badge
-   makes it "promo". A "text" photo may be main when it shows the whole product in one shot (it leads only when no clean
-   photo can). A promo photo is never main.
+   makes it "promo". A promo photo is never main, and since 11 Dec 2026 a "text" photo is never main either.
+   **Main-picture standard (docs/DESIGN-SYSTEM.md, "Main picture"): set main true ONLY for a photo that shows the whole
+   product alone (its own parts or its box beside it are fine), sharp, on a white or light plain background, centred,
+   with NOTHING drawn over it (no text in any language, price, badge, logo, watermark, arrows, size lines, icons), that
+   is one picture (no collage, no advertisement), with no people, hands in a scene, rooms, food styling or dark or
+   coloured backdrops, and that shows the item the title names (model, colour, count).** If no photo meets it, set main
+   false on every photo: the product is then not published and waits for a better supplier photo. Do not bend this.
 6. Answers file `<brain-session checkout>/answers/<store>/<your file>.json`: a JSON array of
    `{"batch_id":"session_…","custom_id":"c_…","answer":{"content":[{"type":"text","text":"<the page JSON as a string>"}]}}`
    and the same for x_ (text = the verdict JSON as a string). Refusals: `"answer":{"refused":"…"}`.
