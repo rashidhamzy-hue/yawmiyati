@@ -22,6 +22,7 @@ import { seasonalPlans } from "./seasonal.ts";
 import { loadMarket, MARKET_FACTS_UNREADABLE, rulesBrief } from "../brain/taager-facts.ts";
 import { refreshStaleResearch } from "./research-refresh.ts";
 import { refreshResellerPrices } from "./reseller-prices.ts";
+import { checkPages, integrityNote, type IntegrityRow, type PageIntegrity, type SqlIntegrity } from "./page-integrity.ts";
 import { auditPrices, type AuditInput, type AuditResult } from "../brain/price-audit.ts";
 
 export type DailyDeps = {
@@ -304,6 +305,18 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     const c = await d.db.rpc<PictureCheck>("store_picture_check", { p_store: d.market });
     steps.main_pictures = `${Number(c?.unapproved) || 0} unapproved, ${Number(c?.hidden_for_picture) || 0} hidden`;
     const note = pictureNote(c ?? {});
+    if (note) notes.push(note);
+  }, undefined);
+
+  // 7g. Integrity (session 13b): galleries and sections no session has looked at, a repeated photo, a page figure that
+  // Taager's data does not give, a feminine form, a main picture that no longer loads. No model; about ten seconds.
+  await attempt("integrity", async () => {
+    const sql = (await d.db.rpc<SqlIntegrity>("store_integrity_check", { p_store: d.market })) ?? {};
+    let pages: PageIntegrity | null = null;
+    try { const rows = await d.db.rpc<IntegrityRow[]>("store_page_integrity_rows", { p_store: d.market }); pages = await checkPages(Array.isArray(rows) ? rows : [], f, (d.now ?? Date.now)() + 20_000, d.now ?? Date.now); } catch { pages = null; }
+    steps.integrity = `${Number(sql.galleries_unreviewed) || 0} galleries, ${Number(sql.sections_unreviewed) || 0} sections, ${Number(sql.gallery_repeats) || 0} repeats, `
+      + (pages ? `${pages.invented_figures} figures, ${pages.feminine} feminine, ${pages.broken_pictures} broken of ${pages.pictures_checked} pictures` : "pages not read");
+    const note = integrityNote(sql, pages);
     if (note) notes.push(note);
   }, undefined);
 
