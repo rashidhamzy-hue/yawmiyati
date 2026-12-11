@@ -105,3 +105,17 @@ Owner: "What needs you" shows only what he must decide. Read the queue with SQL 
   (only the shopper's text is replaced; price, pictures and decision stay).
 - **Publish** what passes with the usual `publish` + `price_check` (API builds of 6 Dec are accepted too).
 - What is left is a real decision for the owner: say what each one is.
+
+## Duplicates are held at publish (session 13, 11 Dec 2026)
+
+`publish` first runs `brain_run_twin_hold`: a pick whose page looks like a product already on the store, or like a
+better-ranked pick of the same build (same first picture; or one section, three or more shared title words that are half
+of the shorter title, and Taager minimums within 15%), is held with `decision.possible_duplicate_of` and is not
+published. The answer counts them (`held_as_possible_duplicates`). Look at each held pick beside the product it names
+(`scripts/picture-sheets.sh`). The same moulded product under another SKU, brand print or colour, or a supplier bundle
+whose main picture is the single product's, is a duplicate: reject it. If they are different products, publish again
+with `"not_duplicates": [product ids]`.
+
+After the wave, `select * from public.store_twin_candidates('<store>')` must return no rows: retire one of each pair
+(`brain_retire_listing`, by migration) or record the verdict in `store_duplicate_reviews` (store, the two listing ids
+with the smaller first, reason). The nightly run reports open pairs in the brief (step `duplicates`).

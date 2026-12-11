@@ -30,7 +30,8 @@ export type CustomerServiceCopy={
  * Returns, 10 Dec 2026 (external review: say it plainly in every market), from confirmed facts only.
  * Every confirmed window says it counts from receipt of the order. Iraq: the owner confirmed 14 days for a
  * defective or different product in /admin on 10 Dec 2026 (taager_market_facts, decision "confirmed"), so the line
- * states it. A later confirmed change reaches the assistant's facts through policy-facts.ts; the pages read this file.
+ * states it. Egypt: the owner chose the same wording on 11 Dec 2026 (Taager's own sentence for Egypt speaks of a
+ * defect), so Egypt no longer promises a return of any product. A later confirmed change reaches the assistant's facts through policy-facts.ts; the pages read this file.
  */
 /** Local facts only: what delivery costs, how long it takes, and how returns work in each country. */
 const facts:Record<MarketCode,{shipping:string;delivery:string;returns:string;shippingShort:string;returnsShort:string;orderNote:string}>={
@@ -55,8 +56,8 @@ const facts:Record<MarketCode,{shipping:string;delivery:string;returns:string;sh
  eg:{
   shipping:"رسوم التوصيل 95 جنيهًا للقاهرة والجيزة والإسكندرية، و100 أو 105 جنيهات لبقية الوجهات، وتجد قائمتها في صفحة «الدفع والتوصيل والاسترجاع». تُحسب الرسوم مرة واحدة للطلب كله.",
   delivery:"بعد تأكيد الطلب، يصل عادةً خلال يومَي عمل في القاهرة والجيزة والإسكندرية، وخلال 3 أيام عمل في الوجه البحري والقليوبية، وخلال يومين إلى 5 أيام في بقية الوجهات.",
-  returns:"يمكنك استرجاع المنتج أو استبداله خلال 14 يومًا من استلام الطلب. احتفظ بالفاتورة. لا يمكن فتح الطرد قبل الدفع.",
-  shippingShort:"من 95 جنيهًا للطلب كله",returnsShort:"أو الاستبدال خلال 14 يومًا",orderNote:"لا يمكن فتح الطرد قبل الدفع.",
+  returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه أو استبداله خلال 14 يومًا من استلام الطلب. احتفظ بالفاتورة. لا يمكن فتح الطرد قبل الدفع.",
+  shippingShort:"من 95 جنيهًا للطلب كله",returnsShort:"للمعيب أو المختلف خلال 14 يومًا",orderNote:"لا يمكن فتح الطرد قبل الدفع.",
  },
  iq:{
   shipping:"رسوم التوصيل داخل العراق 7,000 دينار عراقي للطلب كله.",

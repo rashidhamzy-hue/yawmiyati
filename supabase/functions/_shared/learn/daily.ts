@@ -288,6 +288,16 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     steps.store_check = `${flagged} flagged`;
   }, undefined);
 
+  // 7e. Duplicates (session 13): pairs of shown products that look like one product and that no session has judged
+  // to be different. One card per product: a session looks at each pair and retires one or records the verdict.
+  await attempt("duplicates", async () => {
+    const rows = await d.db.rpc<TwinCandidate[]>("store_twin_candidates", { p_store: d.market });
+    const pairs = Array.isArray(rows) ? rows : [];
+    steps.duplicates = `${pairs.length} pairs`;
+    const note = duplicateNote(pairs);
+    if (note) notes.push(note);
+  }, undefined);
+
   // 8. The brief.
   const spent = await attempt("spend", async () => Number(await d.db.rpc<number>("brain_spent_today", { p_store: d.market })) || 0, 0);
   const offersWaiting = await attempt("offers_waiting", async () => (await d.db.select<{ id: string }>("store_offers", `select=id&store_code=eq.${d.market}&status=eq.proposed&limit=500`)).length, 0);
@@ -471,4 +481,12 @@ export async function proposeReprices(db: DailyDeps["db"], market: string, m: Ma
   }
   if (save) for (let i = 0; i < out.length; i += 200) await db.rpc("brain_reprice_save", { p_store: market, p_rows: out.slice(i, i + 200) });
   return res;
+}
+
+export type TwinCandidate = { listing_a: string; listing_b: string; title_a?: string | null; title_b?: string | null; same_picture?: boolean };
+/** The brief's line about possible duplicates: how many, and the first three pairs by title. Empty when there are none. */
+export function duplicateNote(pairs: TwinCandidate[]): string {
+  if (!pairs.length) return "";
+  const show = pairs.slice(0, 3).map((p) => `«${String(p.title_a ?? p.listing_a).slice(0, 60)}» / «${String(p.title_b ?? p.listing_b).slice(0, 60)}»`).join("; ");
+  return `Possible duplicates: ${pairs.length} pair(s) of shown products look like one product (${show}${pairs.length > 3 ? "; …" : ""}). Look at each pair side by side: retire one, or record that they differ (store_duplicate_reviews).`;
 }
