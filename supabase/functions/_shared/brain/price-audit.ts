@@ -124,7 +124,7 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
         current_price_minor: l.price_minor, current_delivery_included: l.delivery_included, exception_approved: l.band_exception });
       const dearer = cheapest !== null && door > cheapest.door_minor;
       // No shop evidence: the daily loop keeps a price that still earns the floor (it never drifts to Taager's default).
-      const acts = r.action !== "keep" && (evidence.length > 0 || r.action === "pause");
+      const acts = r.action !== "keep" && (evidence.length > 0 || r.action === "pause" || r.forced === true);
       if (acts && dearer && r.decision.state === "priced" && (r.decision.customer_total_minor ?? door) < door) flags.add("dearer_than_cheapest");
       else if (acts) { flags.add("rule_wants_another_price"); notes.push(r.reason); }
       if (dearer && !flags.has("dearer_than_cheapest")) {

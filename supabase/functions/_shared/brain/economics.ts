@@ -340,7 +340,26 @@ export function decidePrice(args: {
   };
 }
 
-export type Reprice = { action: "keep" | "change" | "pause"; reason: string; new_price_minor?: number; new_delivery_included?: boolean; decision: PriceDecision };
+export type Reprice = { action: "keep" | "change" | "pause"; reason: string; new_price_minor?: number; new_delivery_included?: boolean; decision: PriceDecision;
+  /** The current price breaks a hard rule (Taager's limits or the 15-50% band): it moves even when no shop price is known. */
+  forced?: boolean };
+/**
+ * A product published without a shop price whose margin left the band (session 13b, 11 Dec 2026: two Egypt fans sat
+ * at 50.1% and 50.7% every night, because a product with no shop evidence was never re-priced). The answer is the
+ * price point NEAREST to the current price that is inside the band, earns the floor and respects Taager's limits:
+ * a small step back into the band, not a jump to Taager's default price. Null when no such point exists.
+ */
+export function nearestInBand(args: { cost_minor: number; floor_minor: number | null; max_minor?: number | null; current_price_minor: number; delivery_included: boolean; m: MarketFacts; deliveryRateBps: number }): number | null {
+  const { m } = args, floor = floorMinor(m), max = args.max_minor ?? null;
+  const ok = pricePoints(args.cost_minor + 1, Math.max(args.current_price_minor * 2, args.cost_minor * 4), m).filter((p) => {
+    if (args.floor_minor !== null && p < args.floor_minor) return false;
+    if (max !== null && max > 0 && p > max) return false;
+    const net = netPerDelivered(p, { cost_minor: args.cost_minor, floor_minor: args.floor_minor }, m, args.deliveryRateBps, args.delivery_included), bps = marginBps(net, p);
+    return net >= floor && bps >= MARGIN_BAND.minBps && bps <= MARGIN_BAND.maxBps;
+  });
+  if (!ok.length) return null;
+  return ok.reduce((best, p) => (Math.abs(p - args.current_price_minor) < Math.abs(best - args.current_price_minor) ? p : best), ok[0]);
+}
 /**
  * A listing after a new Taager sync or new shop prices. Pause (hidden at once, the database does the same on every
  * read) when the current price earns under the floor; propose a change when the margin left the band without an
@@ -364,12 +383,24 @@ export function reprice(args: Parameters<typeof decidePrice>[0] & { current_pric
   // Taager's own limits bind until G1: a live price outside them moves even when the change is small.
   const max = args.inputs.max_minor ?? null, min = args.inputs.floor_minor;
   if (max !== null && max > 0 && args.current_price_minor > max && decision.price_minor! <= max)
-    return { action: "change", reason: "The price is above Taager's maximum selling price; lowered to stay inside it.", ...next, decision };
+    return { action: "change", reason: "The price is above Taager's maximum selling price; lowered to stay inside it.", ...next, decision, forced: true };
   if (min !== null && args.current_price_minor < min && decision.price_minor! >= min)
-    return { action: "change", reason: "The price is under Taager's minimum selling price; raised to it.", ...next, decision };
+    return { action: "change", reason: "The price is under Taager's minimum selling price; raised to it.", ...next, decision, forced: true };
   const bps = marginBps(net, args.current_price_minor);
   const outside = bps < MARGIN_BAND.minBps || bps > MARGIN_BAND.maxBps;
-  if (outside && !args.exception_approved && !decision.band_exception) return { action: "change", reason: `Margin is now ${pct(bps)}%, outside the 15-50% band.`, ...next, decision };
+  if (outside && !args.exception_approved && !decision.band_exception) {
+    // No shop price is known: step to the nearest price inside the band instead of jumping to Taager's default.
+    if (!args.competitors.length) {
+      const near = nearestInBand({ cost_minor: cost, floor_minor: args.inputs.floor_minor, max_minor: max, current_price_minor: args.current_price_minor, delivery_included: !!args.current_delivery_included, m, deliveryRateBps: rate });
+      if (near !== null && near !== args.current_price_minor) {
+        const total = near + (args.current_delivery_included ? 0 : m.shippingMinor);
+        return { action: "change", reason: `Margin is now ${pct(bps)}%, outside the 15-50% band; no shop price is known, so the price moves to the nearest one inside the band.`,
+          new_price_minor: near, new_delivery_included: !!args.current_delivery_included, forced: true,
+          decision: { ...decision, price_minor: near, delivery_included: !!args.current_delivery_included, customer_total_minor: total, notes: [...decision.notes, "No shop price known: nearest price inside the 15-50% band."] } };
+      }
+    }
+    return { action: "change", reason: `Margin is now ${pct(bps)}%, outside the 15-50% band.`, ...next, decision, forced: true };
+  }
   // Dearer at the door than the cheapest exact seller while the rule has a price that is not: move, however small the
   // step (the 4% rule below is against flicker, not a licence to stay above a seller we can beat).
   const curDoor = args.current_price_minor + (args.current_delivery_included ? 0 : m.shippingMinor);

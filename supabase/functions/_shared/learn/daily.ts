@@ -492,7 +492,9 @@ export async function proposeReprices(db: DailyDeps["db"], market: string, m: Ma
     const r = reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null, max_minor: maxPrice.get(l.sku) ?? null }, competitors: evidence.get(l.sku) ?? [], m, deliveryRateBps: planning,
       current_price_minor: l.price_minor, current_delivery_included: l.pricing?.delivery_included === true, exception_approved: !!l.pricing?.band_exception });
     // No shop evidence for this product: keep a price that still earns the floor rather than drift to Taager's default.
-    if (r.action === "change" && !(evidence.get(l.sku)?.length)) continue;
+    // A price that breaks a hard rule (Taager's limits, the 15-50% band) moves all the same (session 13b: two Egypt
+    // products published without a shop price sat above the 50% ceiling every night).
+    if (r.action === "change" && !(evidence.get(l.sku)?.length) && !r.forced) continue;
     if (r.action === "keep") continue;
     out.push({ listing_id: l.listing_id, action: r.action, new_price_minor: r.new_price_minor ?? null, reason: r.reason, pricing: r.decision.state === "priced" ? r.decision : {} });
     res.rows.push({ sku: l.sku, title: l.title, action: r.action, old_price_minor: l.price_minor, new_price_minor: r.new_price_minor ?? null, reason: r.reason,
