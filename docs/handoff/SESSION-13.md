@@ -150,3 +150,148 @@ Found and **not** fixed:
 - A contact sheet of 56 tiles (150 px) and a gallery sheet of 28 products are the right sizes for a look.
 - The page's stored `extras.quantity_offers` is not what the store shows; live deals are `store_offers`.
 - "responsive" takes about 15 minutes on every storefront PR.
+
+---
+
+# Session 13, part 2 (13b, 11 Dec 2026): hidden products, galleries, price audit, page checks
+
+Prompt: the owner's answer to part 1 (the standard is right, do not loosen it; white and light grey both pass).
+PRs #487 to #496. The daily product task stays paused (session 14 switches it on). No spending, no orders, no Taager
+contact, no DNS or indexing change, owner switches untouched.
+
+## Migrations (all applied with Staging SQL)
+
+`20261215100000_s13b_recover_hidden`, `…110000_s13b_galleries_pages`, `…120000_s13b_rerun_and_verdicts`,
+`…130000_s13b_rerun_nightly`, `…140000_s13b_market_search`, `…150000_s13b_sale_on_door_price`,
+`…160000_s13b_offers_second_pass`, `…170000_s13b_rerun_sa`, `…180000_s13b_market_hides_eg`.
+
+## 1. Hidden products judged again at full size (VERIFIED LIVE)
+
+Every photo of each hidden product (page gallery + `taager_catalog.detail.variant.images`; Taager held no photo
+that part 1 had not seen) on 384 px tiles, every candidate again at 768 px.
+
+| Store | Judged again | Recovered | Still hidden |
+| --- | --- | --- | --- |
+| sa | 169 | 8 | 161 |
+| ae | 15 | 1 | 14 |
+| om | 19 | 1 | 18 |
+| eg | 14 | 0 | 14 |
+| iq | 9 | 0 | 9 |
+| all | 226 | 10 | 216 |
+
+Recovered: sa travel steam iron, DLC hair straightener, toilet cleaning tablets, bed mosquito tent, double quilt,
+retractable baby gate, sink strainer holder, Pilates set; ae travel steam iron; om transparent table cover. Each of
+the 216 carries its own reason in `paused.reason` (`paused.rejudged = "session-13b"`). The reasons by kind: text or
+a poster on every photo (about 150), a person or a hand in the clean shots, room or kitchen scenes only, a set of
+which no photo shows every piece, the product cut at the frame.
+
+**The full-size look also found ten SHOWN products that part 1 had approved from small tiles and that break the
+standard** (sa: labels drawn on the curler, icon panels on the hot-air brush, a hand holding the Dr. Althea tube, a
+collage on the cup holder, a caption on the gel cushion, the neck massager on a hand; and four sets whose main picture
+shows one piece only: sa cup + lunch boxes, sa peeler + hand blender, sa food processor + mandoline, om blender +
+grinder + chopper). Hidden. Hidden for the main picture now: sa 170, ae 14, om 19, eg 14, iq 9 (226).
+Honest limit: the other 554 shown main pictures were looked at again on 200 px tiles (the gallery sheets), not at 384.
+
+## 2. Galleries (VERIFIED LIVE)
+
+Every photo of every shown product looked at (3,163 photos, 575 products, 200 px tiles in catalogue order).
+Removed: another colour, model or count; repeats (found by picture hash and by eye); posters after the main picture
+while at least three photos remain (60 posters stay because the gallery would fall under three).
+
+| Store | Galleries looked at | Changed | Photos removed | posters | other colour/model/count | repeats |
+| --- | --- | --- | --- | --- | --- | --- |
+| sa | 444 | 141 | 268 | 243 | 17 | 8 |
+| ae | 36 | 24 | 45 | 36 | 7 | 2 |
+| om | 35 | 20 | 41 | 35 | 2 | 4 |
+| eg | 32 | 18 | 38 | 32 | 4 | 2 |
+| iq | 28 | 15 | 45 | 34 | 10 | 1 |
+| all | 575 | 218 | 437 | 380 | 40 | 17 |
+
+`extras.gallery_ok` = the photo ids a session looked at; `extras.section_ok` = the section it confirmed. A republish
+now keeps `main_picture_ok`, `gallery_ok`, `section_ok`, `figures_ok` (they name what was approved, so a changed
+picture is still reported). Retired: the Egypt bundle "pen holder with clock + 4 workbooks" (led by the single
+holder's picture, sold as its own card).
+
+## 3. Price audit: 0 flags in five stores (VERIFIED LIVE, saved audits of 11 Dec 08:50 to 09:16 UTC)
+
+- **Re-price rule**: `proposeReprices` skipped every product without a shop price. `reprice()` now marks a change
+  `forced` when the price breaks Taager's limits or the 15-50% band; without a shop price the answer is the nearest
+  price point inside the band (`nearestInBand`), not Taager's default. The audit counts a forced change too.
+  Test `reprice-no-evidence.test.ts`. The two Egypt fans of part 1 are hidden for their main picture today, so
+  the rule will act on them when they return (they are out of the audit while hidden).
+- **Saudi "delivery setting"**: the salad spinner was priced with delivery inside (119 SAR) and then received a
+  Taager-sale offer (109 SAR); together they went under the floor, the database refused its delivery-included offer
+  (`loss_after_delivery`) and the shopper paid the price and the fee. `saleProposals` no longer passes a sale on for a
+  door price that cannot carry it; the sale was withdrawn and the delivery-included offer restored.
+- **Found on the way**: `brain_offers_apply_rules` took broken live offers off before it approved the night's new
+  ones, so a new "2 for" could leave an older "3 for" dearer per piece until the next night (flag `deal_not_cheaper`).
+  It now takes off again after the approvals.
+- Saved audits: sa 434 products 0 flags, ae 36/0, om 34/0, eg 31/0, iq 28/0.
+
+## 4. Market comparison: PARTLY done
+
+- `scripts/integrity-export.mjs` now writes `integrity/market.md` on `brain-session`: the 150 most visible Saudi
+  products and 30 per smaller store against the cheapest identical item in `market_price_evidence`, with links.
+  Project doc `claude/market-comparison-2026-12-11.md`.
+- Result: sa 149 of 150 have an identical item, 89 more than 15% dearer **against one shop, Souq Waffar (another
+  Taager reseller), whose saved rows carry no delivery fee**. Its shipping page says delivery is not free for one
+  piece and the fee shows at checkout (free from two pieces). With a fee like ours most of the 89 are not dearer.
+  Nothing was hidden on that basis. ae 2 of 30 with an identical item (0 dearer), om 1 (0), eg 8 (3 dearer), iq 4 (0).
+- **Fresh web search today: 4 Saudi products only** (Anua serum, Seoul 1988 cream, Dr. Althea 345, Karseell mask)
+  against Nahdi, Sephora, Al-Dawaa, Watsons, Nana. Saved as evidence; the rule lowered the Anua serum from 129 to
+  89 SAR; the Karseell mask (Nana 46.75 SAR, Taager minimum 85) is hidden (`paused.kind = "market_price"`).
+  Egypt: DSP crepe maker and kids' horse chair hidden (43% and 48% dearer than DSP's own shop and rozks.com).
+- **Not done**: a fresh web search of the other 146 Saudi and 120 smaller-store products against Amazon.sa and Noon.
+  One search costs about 12,000 tokens of results; 270 products do not fit one session. Do it in batches of 25,
+  branded products first (they are the ones with an identical item at a pharmacy or marketplace).
+- Open question for the owner (money): the Saudi US$5 floor and the reseller's real delivery fee.
+
+## 5. Section 4 of the prompt, every shown product
+
+| Check | How | Result |
+| --- | --- | --- |
+| Title matches the main picture | every main picture beside its title on the sheets | 4 sets hidden, 1 bundle retired, 1 cabinet retitled from Taager's specification (it was sold as "4-tier + 3-tier"; Taager sells one 7-drawer cabinet) |
+| Every number is in Taager's data | `scripts/integrity-pages.ts` (name, description, specifications, how-to-use, attributes; unit equivalents) | 22 of 565 pages carried a figure Taager does not give: removed on 16, kept and recorded on 6 where it was read on the supplier's photos (`extras.figures_ok`) |
+| Section | every product seen in its section | 1 moved (Saudi solar light, tools to home); recorded in `section_ok` |
+| Colour, variant, count match the photos | galleries | 40 photos removed |
+| Broken image | every photo downloaded | 0 broken in shown galleries (122 unreadable files are Taager's videos, not shown) |
+| Feminine form | `feminineAddress` over every page field | 0 |
+| Sets fit their theme | nightly `setFitsTheme` (already there); sets after the hides | no shown set holds a hidden piece |
+
+**Nightly step `integrity`** (`learn/page-integrity.ts`, `store_integrity_check`, `store_page_integrity_rows`):
+galleries and sections no session has looked at, a photo twice in a gallery, a page figure Taager does not give, a
+feminine form, a main picture that no longer loads (HEAD, eight at a time, 20 s). Test `page-integrity.test.ts`.
+
+## 6. The nightly checks ran (VERIFIED LIVE)
+
+The 03:20 UTC run of 11 Dec was before part 1's code was merged, so it proved nothing. `brain_daily_rerun(store)` /
+`brain_daily_rerun_all(first)` start the nightly loop by hand, one store every four minutes, and refuse inside
+03:15-04:05 UTC. Runs of 08:46-09:16 UTC, every store: `duplicates: 0 pairs`, `main_pictures: 0 unapproved`,
+`integrity: 0 galleries, 0 sections, 0 repeats, 0 figures, 0 feminine, 0 broken of N pictures` (N = 434, 36, 34, 31,
+28). The duplicate check raised two pairs after this session's own retitle and section move: looked at, different,
+recorded.
+
+## 7. Thin sections
+
+Left unlisted, nothing added: ae organize 1; om kids 1, organize 1; eg appliances 2, beauty 1, organize 2; iq
+organize 2.
+
+## State after part 2
+
+Shown: sa 434, ae 35, om 34, eg 29, iq 28 (560). QA_LINE
+
+## Not finished
+
+1. Market comparison by fresh web search: 4 of 270 products done (section 4 above).
+2. Main pictures of shown products were re-judged at 200 px, not at 384 px; ten misses were found that way, more
+   small text marks may remain.
+3. Colour stated on a page against the main picture was not checked product by product (seen: the Saudi bed table
+   page says black, its main picture is white).
+
+## Lessons
+
+- A workflow writes long tables to `brain-session`; a project doc takes them from disk (`local_path`).
+- `gh pr create` and `gh workflow run` use GraphQL, which this session cannot reach: use the REST calls
+  (`repos/…/pulls`, `actions/workflows/<file>/dispatches`).
+- The "Workers Builds" check fails on every PR branch and passes on main: not a gate.
+- `brain_revise_page_core` takes the analysis content (same keys as the page) and republishes.
