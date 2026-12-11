@@ -149,3 +149,87 @@ again). Paid API paused; no orders, no Taager contact, no DNS or indexing change
 4. Sets that share a name and nest inside each other: consider showing only the largest of a family.
 5. The Saudi «للطفل ووالديه» set pairs a mother's bag with a bed mosquito tent: on theme by the rule, weak as a pair.
 6. The once-seen product-page layout jump.
+
+---
+
+# Session 12, part 3 (11 Dec 2026, morning): the owner's answers, Iraq's return window, main pictures measured
+
+A third sitting with the same prompt. It stopped after one finished, deployed and checked change set (context long).
+Paid API paused; no orders, no Taager contact, no DNS or indexing change, no spending, no price touched.
+
+## Pull requests and migrations
+
+| PR | What |
+| --- | --- |
+| #478 | Owner's answers; the rules behind them (`fashionCheck`, `BANNED_WORDING`); Iraq's confirmed return window in the dictionary and `commerce-facts.ts`; two main pictures; `scripts/picture-sheets.sh` |
+| #479 | The owner-answers migration's guard reads only the shown wording (its first run stopped on the page's internal removed-claims note and rolled back: nothing had changed) |
+
+Migrations applied with Staging SQL: `20261213200000_s12_owner_answers.sql` (run 48721088076),
+`20261213210000_s12_first_pictures_small_stores.sql` (run 48721198878).
+
+## What was found and changed
+
+1. **The bathroom set was withdrawn by the nightly run (VERIFIED LIVE by SQL).** `public_snapshot.store_offers`: 14 sets
+   in the five stores, no «حمّام مرتّب».
+2. **The owner's answers of 10 Dec night had not been applied** (part 2 still listed them as questions). Now
+   (VERIFIED LIVE by SQL): ae smart watch A8 MAX and ae V-shape face belt retired (ae shows 50 products, was 52); the
+   om workout board's title is «لوح تمارين متعدد للبطن والذراعين في البيت», and its page says «المبتدئين».
+   Rules so it cannot repeat: a smart watch («ساعة ذكية», "smart watch") and a belt or corrector worn to shape the body
+   or the face now fail `fashionCheck`; a page that promises to shape the body or the face («لنحت البطن», «شد الوجه»,
+   «حرق الدهون», «تحديد خط الفك») fails the language rule. SQL scan of all live pages after the change: 0 such claims.
+3. **Iraq's return window was confirmed in /admin (14 days, defective or different product) but no shopper page said
+   so**: only `/api/store-facts/iq.json` (the assistant) read it. The pages read the dictionary. It is now in
+   `customer-service-copy.ts` (sentence and the home card) and `commerce-facts.ts` (CI-PASSED; deployed).
+4. **Main pictures that carry text, measured for the first time** (the picture verdict of each page's first picture):
+   169 of 816 live products (sa 148 of 627, ae 6, eg 7, om 6, iq 2). 126 of them have no clean photograph at all in
+   the supplier's set, so nothing can replace them. In the four smaller stores the 7 that do have one were looked at
+   picture by picture: 2 swapped (eg 5-in-1 kitchen tool, om luqaimat maker; order pinned), 5 left (the clean ones
+   are close-ups). Saudi's 36 candidates were not looked at.
+5. **New finding, not fixed: the home page can jump on a day with daily offers.** Lighthouse run 48722539807: `/eg`
+   CLS 0.161, the shifting element is `section#collection`. Cause: `DailyOffersSection` on the home page
+   (`MarketPreview.tsx`, above `#collection`) keeps no room while the browser reads `/api/public/daily`; when the day
+   has enough offers the rail is inserted and pushes the first shelf down. Part 2 fixed this on the offers page only
+   (`lead`). It shows only on days when a store has daily offers, which is why last night's run was clean.
+6. Scans with no finding: feminine address in live pages (0 in ae, om, eg, iq; 1 regex hit in sa, not opened); pages
+   without pictures (0); pages with fewer than 3 questions (0).
+7. Decided, not a defect: sets that share a name and nest (Saudi closet 2/3/4, skin care 2/3/4) stay; the chip states
+   the piece count and hiding the smaller ones would remove a cheaper choice.
+
+## Numbers
+
+| | Before (end of part 2) | After |
+| --- | --- | --- |
+| Unit tests | 1,206 | 1,206 (assertions added to existing tests) |
+| Live QA, five stores | 182 checks, 0 problems | 184 checks, 0 problems (run 48723606595) |
+| Lighthouse performance, 27 pages, phone | average 95.9, lowest 90 | average 97.3, lowest 89 (the country chooser, one run) (run 48722539807) |
+| Home pages (sa / ae / om / eg / iq) | 95 / 95 / 92 / 94 / 96 | 93 / 99 / 94 / 91 / 97 |
+| CLS above 0.1 | 0 pages | 1 page (`/eg` 0.161, item 5) |
+| Accessibility / best practices | 100 / 100 | 100 / 100 |
+| Live products breaking a standing rule | 2 (awaiting the owner) | 0 |
+| Live pages with a body-shaping claim | 2 | 0 |
+| Main pictures that carry text | not measured | 169 of 816 before, 167 of 814 after |
+| Stores whose pages state a return window | 4 of 5 | 5 of 5 |
+
+## Lessons
+
+- "Staging storefront QA (live)" checks Saudi only unless started with `inputs[markets]=sa,ae,om,eg,iq`.
+- A guard inside a migration must test the shown fields, not the whole content: the content also holds the writer's
+  internal notes (`removed_claims`).
+- Supplier pictures are at `https://media.taager.com/<id>` and can be read from a session's shell.
+  `scripts/picture-sheets.sh` turns a list of `<name> <id> <id> …` into numbered contact sheets.
+- The Supabase connector's read-only SQL returns into the context: keep result sets small.
+
+## Still open (take these next, in this order)
+
+1. **Home page jump on days with daily offers** (item 5). Do not add a server read to the home loader (part 2's
+   lesson). Options: keep the rail's room only when the Worker already knows the store has offers today (a value
+   remembered in memory by the `/api/public/daily` proxy and passed in the seed), or place the rail under the first
+   shelf on the home page.
+2. Saudi main pictures: the 36 text-led products that also hold a clean photograph. List them with the query in the
+   migration `20261213210000` comment's spirit (first picture's verdict is `text`, a `clean` verdict exists), make
+   sheets with `scripts/picture-sheets.sh`, swap and pin.
+3. Five real photographs for cleaning, appliances, grooming, tools, car.
+4. The assistant's answers, /admin signed in, information pages line by line, the four smaller stores' product pages.
+5. The Saudi «للطفل ووالديه» set (a mother's bag with a bed mosquito tent); the once-seen product-page jump.
+6. Egypt's return sentence promises a return or exchange within 14 days for any product; Taager's own sentence for
+   Egypt speaks of a defect. Left as written (the owner's word is needed).
