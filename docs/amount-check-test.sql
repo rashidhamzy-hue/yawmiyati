@@ -51,3 +51,26 @@ do $$ declare s text := 'iq'; a uuid := '00000000-0000-4000-8000-0000000014a1'; 
   assert (r->>'problems')::int = 0, 'each fixture was rolled back: ' || r::text;
 end $$;
 rollback;
+begin;
+-- Session 14: the un-pause guard. A product hidden for a reason that heals by itself comes back only with an approved
+-- first picture; otherwise it stays hidden for its main picture, with nothing seen, for a session to look at.
+do $$ declare l uuid; p uuid; v uuid := gen_random_uuid(); r uuid := gen_random_uuid(); begin
+  insert into public.catalog_products default values returning id into p;
+  l := gen_random_uuid();
+  insert into public.country_listings(store_code, id, product_id, slug, title, status) values ('om', l, p, 't14-guard', 'g', 'published');
+  insert into public.listing_variants(store_code, id, listing_id, sku, price_minor) values ('om', v, l, 'T14G', 9900);
+  insert into public.brain_runs(id, store_code, stage, status, summary) values (r, 'om', 'content', 'awaiting_review', '{}');
+  insert into public.brain_listings(store_code, listing_id, variant_id, sku, taager_product_id, taager_variant_id, run_id, price_minor, category, page, media, paused)
+  values ('om', l, v, 'T14G', 91401, 91401, r, 9900, 'home', '{"title":"g"}', '[{"id":"g1.jpg"},{"id":"g2.jpg"}]',
+          '{"by":"brain","kind":"order_site","reason":"x"}');
+  update public.brain_listings set paused = null where listing_id = l;
+  assert (select paused->>'kind' from public.brain_listings where listing_id = l) = 'main_picture', 'no approved picture: stays hidden';
+  assert (select paused->>'came_back_from' from public.brain_listings where listing_id = l) = 'order_site', 'records where it came from';
+  update public.brain_listings set paused = '{"by":"brain","kind":"order_site","reason":"x"}' where listing_id = l;
+  update public.brain_listings set extras = jsonb_build_object('main_picture_ok', 'g2.jpg') where listing_id = l;
+  update public.brain_listings set paused = null where listing_id = l;
+  assert (select paused->>'kind' from public.brain_listings where listing_id = l) = 'main_picture', 'approved picture is not the first: stays hidden';
+  update public.brain_listings set paused = null, extras = jsonb_build_object('main_picture_ok', 'g1.jpg') where listing_id = l;
+  assert (select paused from public.brain_listings where listing_id = l) is null, 'a session restore in one statement passes';
+end $$;
+rollback;
