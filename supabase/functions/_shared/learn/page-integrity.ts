@@ -112,7 +112,7 @@ export async function checkPages(rows: IntegrityRow[], fetchImpl: typeof fetch, 
   for (let i = 0; i < withPicture.length && now() < deadline; i += 8) {
     await Promise.all(withPicture.slice(i, i + 8).map(async (r) => {
       try {
-        const res = await fetchImpl(mediaUrl(r.first_picture), { method: "HEAD", signal: AbortSignal.timeout(8000) });
+        const res = await fetchImpl(mediaUrl(String(r.first_picture)), { method: "HEAD", signal: AbortSignal.timeout(8000) });
         out.pictures_checked++;
         if (res.status === 404 || res.status === 410 || !String(res.headers.get("content-type") ?? "image/").startsWith("image/")) { out.broken_pictures++; say("picture gone", r); }
       } catch { /* the host did not answer: not a verdict on the picture */ }
