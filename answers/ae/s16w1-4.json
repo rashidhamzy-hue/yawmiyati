@@ -1,0 +1,134 @@
+[
+ {
+  "batch_id": "session_88808a42-2e9f-43ef-9931-3ab9295d1ccc",
+  "custom_id": "c_14495_18817",
+  "answer": {
+   "refused": "Its whole point is an anti-wrinkle «botox effect» claim shown with before-and-after photos, and the data gives no size, so the page cannot say honestly what it is or what arrives."
+  }
+ },
+ {
+  "batch_id": "session_88808a42-2e9f-43ef-9931-3ab9295d1ccc",
+  "custom_id": "x_14495_18817",
+  "answer": {
+   "refused": "Its whole point is an anti-wrinkle «botox effect» claim shown with before-and-after photos, and the data gives no size, so the page cannot say honestly what it is or what arrives."
+  }
+ },
+ {
+  "batch_id": "session_ac9890ef-8de1-4897-9c32-8e937ae58fc4",
+  "custom_id": "c_12807_17056",
+  "answer": {
+   "refused": "The photos show at least three different phone holders (a branded wireless-charging mount, a magnetic disc and a gravity clamp) while the data describes a magnetic vent holder, so what arrives is unclear."
+  }
+ },
+ {
+  "batch_id": "session_ac9890ef-8de1-4897-9c32-8e937ae58fc4",
+  "custom_id": "x_12807_17056",
+  "answer": {
+   "refused": "The photos show at least three different phone holders (a branded wireless-charging mount, a magnetic disc and a gravity clamp) while the data describes a magnetic vent holder, so what arrives is unclear."
+  }
+ },
+ {
+  "batch_id": "session_ca9e326a-bbaa-4f85-ac6c-5f4c4ae42d98",
+  "custom_id": "c_14558_18880",
+  "answer": {
+   "refused": "Every photo shows the stove on a two-shelf stand, but the data never mentions a stand and its size (500 × 490 × 140 mm) fits the stove top alone, so what arrives is unclear."
+  }
+ },
+ {
+  "batch_id": "session_ca9e326a-bbaa-4f85-ac6c-5f4c4ae42d98",
+  "custom_id": "x_14558_18880",
+  "answer": {
+   "refused": "Every photo shows the stove on a two-shelf stand, but the data never mentions a stand and its size (500 × 490 × 140 mm) fits the stove top alone, so what arrives is unclear."
+  }
+ },
+ {
+  "batch_id": "session_ca9e326a-bbaa-4f85-ac6c-5f4c4ae42d98",
+  "custom_id": "c_22822_27161",
+  "answer": {
+   "refused": "The photos show a paper-roll mini printer with printed photo stickers, while the data describes an EVEBOT handheld ink-cartridge printer, so the photos contradict the data."
+  }
+ },
+ {
+  "batch_id": "session_ca9e326a-bbaa-4f85-ac6c-5f4c4ae42d98",
+  "custom_id": "x_22822_27161",
+  "answer": {
+   "refused": "The photos show a paper-roll mini printer with printed photo stickers, while the data describes an EVEBOT handheld ink-cartridge printer, so the photos contradict the data."
+  }
+ },
+ {
+  "batch_id": "session_f284747f-b1e6-4910-bfa9-207f2e7622b9",
+  "custom_id": "c_12360_16558",
+  "answer": {
+   "refused": "The photos show a «Spin Spa» branded as-seen-on-TV box, a branded item we cannot verify, and it says battery powered while the title says rechargeable."
+  }
+ },
+ {
+  "batch_id": "session_f284747f-b1e6-4910-bfa9-207f2e7622b9",
+  "custom_id": "x_12360_16558",
+  "answer": {
+   "refused": "The photos show a «Spin Spa» branded as-seen-on-TV box, a branded item we cannot verify, and it says battery powered while the title says rechargeable."
+  }
+ },
+ {
+  "batch_id": "session_f284747f-b1e6-4910-bfa9-207f2e7622b9",
+  "custom_id": "c_6911_10076",
+  "answer": {
+   "refused": "A cordless high-pressure washer gun on a power-tool battery pack is a power tool, which the store does not sell."
+  }
+ },
+ {
+  "batch_id": "session_f284747f-b1e6-4910-bfa9-207f2e7622b9",
+  "custom_id": "x_6911_10076",
+  "answer": {
+   "refused": "A cordless high-pressure washer gun on a power-tool battery pack is a power tool, which the store does not sell."
+  }
+ },
+ {
+  "batch_id": "session_88808a42-2e9f-43ef-9931-3ab9295d1ccc",
+  "custom_id": "c_5840_8202",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"رأس دش تربو بمروحة دوّارة وفلتر ماء ومفتاح تشغيل وإيقاف\", \"benefit_line\": \"مروحة صغيرة داخل الرأس تزيد سرعة تدفق الماء، فتحصل على دفعة ماء أقوى في كل استحمام.\", \"subtitle\": \"رأس دش يدور 360 درجة مع فلتر للماء\", \"bullets\": [\"مروحة دوّارة داخل الرأس تزيد سرعة تدفق الماء وقوته\", \"يأتي مع فلتر للماء يمر عبره الماء قبل خروجه من الرأس\", \"مفتاح تشغيل وإيقاف على الرأس للتحكم في الماء بيدك\", \"يدور 360 درجة لكي توجّه الماء إلى حيث تريد\", \"رأس شفاف تظهر من خلاله المروحة وهي تدور\"], \"specs\": [{\"label\": \"النوع\", \"value\": \"رأس دش تربو مع فلتر ماء\"}, {\"label\": \"الدوران\", \"value\": \"360 درجة\"}, {\"label\": \"التحكم\", \"value\": \"مفتاح تشغيل وإيقاف على الرأس\"}, {\"label\": \"الوزن\", \"value\": \"500 غرام\"}], \"in_box\": [\"رأس دش تربو\", \"فلتر ماء\"], \"how_to_use\": [\"أغلق الماء، ثم فكّ رأس الدش القديم عن الخرطوم.\", \"ركّب رأس الدش التربو على الخرطوم وثبّته جيدًا.\", \"افتح الماء واستخدم المفتاح الموجود على الرأس لتشغيل الماء وإيقافه.\", \"أغلق الماء دائمًا قبل فك الرأس أو تنظيفه.\"], \"description\": \"رأس دش تربو فيه مروحة صغيرة تدور مع مرور الماء، فتزيد سرعة تدفقه وقوته. الرأس شفاف، ويدور 360 درجة لكي توجّه الماء كما تريد.\\n\\nيأتي مع فلتر للماء، وعلى الرأس مفتاح تشغيل وإيقاف يتيح لك إيقاف الماء من يدك. وزنه 500 غرام.\", \"faq\": [{\"q\": \"كيف يزيد رأس الدش التربو قوة الماء؟\", \"a\": \"تدور مروحة صغيرة داخل الرأس مع مرور الماء، فتزيد سرعة تدفقه وقوته.\"}, {\"q\": \"هل يمكن إيقاف الماء من رأس الدش نفسه؟\", \"a\": \"نعم، على الرأس مفتاح تشغيل وإيقاف يتحكم في خروج الماء.\"}, {\"q\": \"هل يأتي رأس الدش مع فلتر؟\", \"a\": \"نعم، يأتي رأس الدش التربو مع فلتر للماء.\"}, {\"q\": \"هل يتحرك رأس الدش في كل الاتجاهات؟\", \"a\": \"نعم، يدور رأس الدش 360 درجة لتوجيه الماء إلى الجهة التي تريدها.\"}, {\"q\": \"كم وزن رأس الدش؟\", \"a\": \"وزن رأس الدش التربو 500 غرام.\"}], \"seo\": {\"title\": \"رأس دش تربو بفلتر ماء ومروحة دوارة\", \"meta_description\": \"رأس دش تربو بمروحة دوّارة تزيد سرعة تدفق الماء، مع فلتر للماء ومفتاح تشغيل وإيقاف، ويدور 360 درجة.\", \"keywords\": [\"رأس دش تربو\", \"دش تربو\", \"رأس دش بفلتر\", \"رأس دش ضغط عالي\", \"دش بمروحة\", \"فلتر دش\", \"دش يدوي للحمام\", \"turbo shower head\", \"shower head with filter\", \"high pressure shower head\"], \"slug\": \"turbo-shower-head-with-filter\"}, \"image_alt\": [], \"category\": \"home\", \"tags\": [\"الحمام\", \"رأس دش\", \"دش تربو\", \"فلتر ماء\"], \"upsell_angle\": \"Bathroom accessories such as a shower hose or a bathroom shelf.\", \"unverified_or_removed_claims\": [\"saves up to 40% water compared with a normal shower head (comparison claim, left out)\", \"sizes 7.8 cm, 26 cm, 2 cm and 9.5 cm appear only in a photo, not in the data\", \"no colour stated in the data, so no colour words on the page\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_88808a42-2e9f-43ef-9931-3ab9295d1ccc",
+  "custom_id": "x_5840_8202",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"650fb9eb-f0f3-4b10-9ac4-213ed7e39a0e.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"رأس الدش يرش الماء وتظهر المروحة داخله\"}, {\"id\": \"3242ff38-cae3-438f-a969-f8213f842cb3.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"رأس الدش عن قرب والمروحة داخله\"}, {\"id\": \"c1fbbd14-c5ef-4768-909d-bfaaf043e3c8.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"رأس الدش والمقبض والفلتر على خلفية سوداء\"}, {\"id\": \"c821c4fe-15a5-46f5-9da0-f5e89fd2f527.jpg\", \"kind\": \"text\", \"main\": false, \"best\": true, \"alt\": \"رأس الدش والمقبض والفلتر مع خطوط المقاسات\"}, {\"id\": \"5f6d2bb1-abde-49ef-ab2f-a7e70e1fae84.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"يد تمسك رأس الدش أثناء رش الماء في الحمام\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_ac9890ef-8de1-4897-9c32-8e937ae58fc4",
+  "custom_id": "c_21225_25562",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"ثلاجة سيارة محمولة 7.5 لتر للتبريد والتسخين على 12 فولت\", \"benefit_line\": \"مشروباتك وطعامك معك في السيارة والرحلات، بوضع للتبريد ووضع للتسخين.\", \"subtitle\": \"تعمل من مقبس السيارة 12 فولت مع حامل أكواب في الغطاء\", \"bullets\": [\"وضع للتبريد ووضع للتسخين، فتختار ما تحتاجه في كل رحلة\", \"سعة 7.5 لتر للمشروبات والطعام\", \"تعمل من مقبس 12 فولت في السيارة بكابل مرفق\", \"فتحات في الغطاء العلوي تُستخدم حاملًا للأكواب\", \"جسم من بلاستيك ABS بحجم صغير يناسب السيارة\"], \"specs\": [{\"label\": \"السعة\", \"value\": \"7.5 لتر\"}, {\"label\": \"الأوضاع\", \"value\": \"تبريد وتسخين\"}, {\"label\": \"الجهد\", \"value\": \"12 فولت\"}, {\"label\": \"التوصيل\", \"value\": \"قابس مقبس السيارة 12 فولت\"}, {\"label\": \"المادة\", \"value\": \"بلاستيك ABS\"}, {\"label\": \"الأبعاد\", \"value\": \"24.3 × 32.6 × 36.2 سم\"}, {\"label\": \"الوزن\", \"value\": \"1.95 كجم\"}, {\"label\": \"بلد الصنع\", \"value\": \"الصين\"}], \"in_box\": [\"ثلاجة سيارة 7.5 لتر\", \"كابل توصيل 12 فولت للسيارة\", \"دليل استخدام مختصر\"], \"how_to_use\": [\"وصّل كابل الثلاجة بمقبس 12 فولت في السيارة، ثم اختر وضع التبريد أو التسخين.\", \"ضع المشروبات أو الطعام داخل الثلاجة وأغلق الغطاء.\", \"افصل الكابل عند عدم الاستخدام لكي تحافظ على بطارية السيارة.\", \"لا تتركه يعمل دون مراقبة، وأبعده عن متناول الأطفال.\"], \"description\": \"ثلاجة سيارة محمولة سعتها 7.5 لتر، تحفظ المشروبات والطعام في السيارة وفي الرحلات. لها وضعان: التبريد والتسخين، وتعمل من مقبس 12 فولت في السيارة.\\n\\nجسمها من بلاستيك ABS، وأبعادها 24.3 × 32.6 × 36.2 سم، ووزنها 1.95 كجم. في غطائها العلوي فتحات تُستخدم حاملًا للأكواب.\", \"faq\": [{\"q\": \"هل تبرّد الثلاجة وتسخّن؟\", \"a\": \"نعم، للثلاجة وضع للتبريد ووضع للتسخين، وتختار الوضع الذي تحتاجه.\"}, {\"q\": \"على أي كهرباء تعمل ثلاجة السيارة؟\", \"a\": \"تعمل الثلاجة على كهرباء السيارة من مقبس 12 فولت، وكابل التوصيل مرفق معها.\"}, {\"q\": \"كم سعة الثلاجة؟\", \"a\": \"سعة الثلاجة 7.5 لتر، وهي للمشروبات والطعام.\"}, {\"q\": \"ما أبعاد الثلاجة ووزنها؟\", \"a\": \"أبعاد الثلاجة 24.3 × 32.6 × 36.2 سم، ووزنها 1.95 كجم.\"}, {\"q\": \"ماذا يوجد في العلبة؟\", \"a\": \"في العلبة ثلاجة السيارة وكابل توصيل 12 فولت ودليل استخدام مختصر.\"}], \"seo\": {\"title\": \"ثلاجة سيارة محمولة 7.5 لتر تبريد وتسخين 12 فولت\", \"meta_description\": \"ثلاجة سيارة محمولة سعتها 7.5 لتر بوضعي التبريد والتسخين، تعمل من مقبس السيارة 12 فولت، مع حامل أكواب في الغطاء.\", \"keywords\": [\"ثلاجة سيارة\", \"ثلاجة سيارة محمولة\", \"ثلاجة سيارة صغيرة\", \"ثلاجة رحلات\", \"ثلاجة 12 فولت\", \"ثلاجة تبريد وتسخين\", \"ثلاجة سيارة 7.5 لتر\", \"car fridge\", \"portable car refrigerator\", \"car cooler 12V\"], \"slug\": \"portable-car-fridge-7-5l-cooling-warming-12v\"}, \"image_alt\": [], \"category\": \"car\", \"tags\": [\"السيارة\", \"الرحلات\", \"ثلاجة سيارة\", \"تبريد وتسخين\"], \"upsell_angle\": \"Other trip and car accessories, such as a car seat organiser or a travel flask.\", \"unverified_or_removed_claims\": [\"one-year warranty and warranty agent\", \"brand Auto Best (not visible on the box in the photos)\", \"colour light blue: the photos show a stronger blue body with a grey lid, so colour words are left out\", \"«ميني فريزر» (freezer) wording\", \"keeps drinks cold after unplugging\", \"low power use that does not affect the car battery\", \"the shoulder strap seen in one photo is not in the box list, so it is not mentioned\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_ac9890ef-8de1-4897-9c32-8e937ae58fc4",
+  "custom_id": "x_21225_25562",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"b8763a19-4a89-450b-b27b-b7d33cbd1e05.webp\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"علبة ثلاجة السيارة المحمولة\"}, {\"id\": \"41f2781a-4c06-4958-9d88-98dfd68c0679.webp\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"الجهة الخلفية للثلاجة مع فتحة المروحة والمفاتيح\"}, {\"id\": \"25432f25-2f35-4873-9471-7427fb78bbb2.webp\", \"kind\": \"clean\", \"main\": true, \"best\": false, \"alt\": \"ثلاجة السيارة من الأمام وغطاؤها مغلق\"}, {\"id\": \"08f67856-38c5-42b0-820d-935f63814e76.webp\", \"kind\": \"clean\", \"main\": true, \"best\": false, \"alt\": \"ثلاجة السيارة من الجانب وفتحات الأكواب في الغطاء\"}, {\"id\": \"354b6f1e-9f58-4bf9-80f6-03e0af24ee3e.webp\", \"kind\": \"clean\", \"main\": true, \"best\": true, \"alt\": \"الثلاجة مفتوحة مع كابل السيارة ودليل الاستخدام\"}, {\"id\": \"7fa811a5-7395-4678-b33c-2fe898f2ee61.webp\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"الثلاجة مفتوحة مع ملحقاتها ونص بالمميزات والمواصفات\"}]}"
+    }
+   ]
+  }
+ }
+]
