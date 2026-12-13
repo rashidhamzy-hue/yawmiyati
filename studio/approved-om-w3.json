@@ -1,0 +1,87 @@
+[
+ {
+  "store": "om",
+  "listing_id": "11641",
+  "verdict": "approve",
+  "photo": "0ea72c93-bf3b-49a2-b171-ee47001bb356.PNG",
+  "variant": "main",
+  "alt": "موزع حبوب دوّار شفاف بقاعدة بيضاء ودرج أزرق على خلفية بيضاء",
+  "gallery": [
+   "f0af7e57-a04e-45ae-b24c-d21e46a31e60.jpg",
+   "3cf588ef-877a-4bdb-953c-55f4ab07bcbf.PNG",
+   "68ea5bcd-35ea-4f3b-b05e-acedf7819ee9.PNG",
+   "0ea72c93-bf3b-49a2-b171-ee47001bb356.PNG",
+   "71aa8004-a786-468b-9637-b0e5c25a4ca3.PNG",
+   "a82af4c2-6311-4d68-b41c-ce976e532e68.PNG"
+  ],
+  "colour_ok": true,
+  "section_ok": true,
+  "bundle_counted": false,
+  "note": "photo 4, 458 px; kitchen counter, sink and plant removed; empty dispenser whole, transparent dome and lid intact, no fringe",
+  "my_look": "pass",
+  "studio_id": "studio-fee2bf14-afb3-4046-8d70-1e5897c52d8b.jpg"
+ },
+ {
+  "store": "om",
+  "listing_id": "16178",
+  "verdict": "approve",
+  "photo": "3a201df1-8164-4d27-a24c-071bb3af2622.png",
+  "variant": "main",
+  "alt": "رأس دش محمول رمادي بزر تحكم ومقبض طويل على خلفية بيضاء",
+  "gallery": [
+   "927767bf-91b3-42c9-980b-1c06f5c4fe74.jpg",
+   "27898eeb-3958-48ee-a5db-278fd84735b7.jpg",
+   "6f34372c-16b1-4b25-8a56-326ac8fce37b.jpg",
+   "357afb3e-fbaa-43af-a05d-ecc564e134a3.jpg",
+   "c5bb1290-901a-448b-ae41-26e0ba6b5621.jpg",
+   "3a201df1-8164-4d27-a24c-071bb3af2622.png",
+   "cfbe60e1-2550-4ba4-8391-389edc12d578.jpg"
+  ],
+  "colour_ok": true,
+  "section_ok": true,
+  "bundle_counted": false,
+  "note": "poster photo 6, 557 px, no edge; blue background, Arabic/English text and order button dropped; whole head to threaded end, no blue fringe on zoom",
+  "my_look": "pass",
+  "studio_id": "studio-3c858b10-5d12-42e7-89b8-4f5c2ba0d3da.jpg"
+ },
+ {
+  "store": "om",
+  "listing_id": "17507",
+  "verdict": "approve",
+  "photo": "787ee782-6dba-41a4-996f-c32af0dc6cde.jpg",
+  "variant": "main",
+  "alt": "كرسي تخييم قابل للطي باللون الأسود بمسند للظهر والساقين على خلفية بيضاء",
+  "gallery": [
+   "9daf4dd8-1428-4642-bdc1-fc74b0256641.png",
+   "f340716c-2795-416f-b789-0afde5633dfa.jpg",
+   "36877e24-9c21-47e3-b5ea-b167041663a7.png",
+   "787ee782-6dba-41a4-996f-c32af0dc6cde.jpg"
+  ],
+  "colour_ok": true,
+  "section_ok": true,
+  "bundle_counted": false,
+  "note": "photo 5, 510 px; dimension lines and cm labels dropped; whole chair with all feet and footrest hook, clean outline. Title names no colour; supplier photos show beige, navy, white and black, so photo 4 (two chairs in other colours) dropped from gallery; delivered colour unconfirmed",
+  "my_look": "pass",
+  "studio_id": "studio-d7180afb-46fb-48d6-8350-d77fc387e7ca.jpg"
+ },
+ {
+  "store": "om",
+  "listing_id": "21145",
+  "verdict": "approve",
+  "photo": "447d697a-3215-4ecc-adc3-375d7439f7c6.jpg",
+  "variant": "main",
+  "alt": "كشاف LED أسود بالطاقة الشمسية مع لوح شمسي وجهاز تحكم عن بعد على خلفية بيضاء",
+  "gallery": [
+   "447d697a-3215-4ecc-adc3-375d7439f7c6.jpg",
+   "a577ac67-8ff1-4a14-a1cf-9c26b3934c13.webp",
+   "6f2db384-b788-44cd-999e-48c7d23e16b7.webp",
+   "a663fcc8-9edb-496e-b19e-c5154e21e383.webp"
+  ],
+  "colour_ok": true,
+  "section_ok": true,
+  "bundle_counted": false,
+  "note": "floodlight, solar panel with stand and remote all whole, clean outline, 459 px, print only on product",
+  "my_look": "pass",
+  "studio_id": "studio-aed3ae36-5eee-4ece-ba72-42f064a2dc6a.jpg"
+ }
+]
