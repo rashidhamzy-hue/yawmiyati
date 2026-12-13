@@ -283,7 +283,7 @@ async function allProducts(browser,m,report){
     await page.goto(base+"/"+m+"/p/"+row.slug,{waitUntil:"domcontentloaded",timeout:40000});
     await page.locator("[data-buy-box]").waitFor({timeout:20000});
     await page.waitForLoadState("networkidle",{timeout:10000}).catch(()=>{});
-    const extra=await page.evaluate(({title,isSet})=>{const p=[];
+    const extra=await page.evaluate(({title,isSet,currency,slug})=>{const p=[];
      const h1=document.querySelector("h1")?.textContent?.trim();if(h1!==title)p.push("the heading is «"+h1+"», the catalogue says «"+title+"»");
      const main=document.querySelector("[data-product-gallery] img, [aria-roledescription] img, main article img");
      if(!main)p.push("no main picture");else if(!(main.complete&&main.naturalWidth>0))p.push("the main picture did not load");
