@@ -16,6 +16,7 @@ import {COMMERCE_EVENTS} from "@/lib/analytics/commerce-tracking";
 import {deliveryFee,orderRegions} from "@/lib/store/delivery-fees";
 import {freeDeliveryState} from "@/lib/store/free-delivery";
 import {FreeDeliveryBar} from "./FreeDeliveryBar";
+import {SafePart} from "./SafePart";
 import {cartAddOns} from "@/lib/store/recommendations";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
@@ -142,7 +143,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    <select value={destination} onChange={e=>chooseDestination(e.target.value)} className="field mt-1.5 text-base" data-order-region="" aria-invalid={form!==null&&formValid&&!regionChosen}><option value="">{copy.chooseDestination}</option>{regions.map(r=><option key={r.value} value={r.value}>{r.label}</option>)}</select>
   </label>;
  const summary=<div className="ym-card space-y-3 p-4 sm:p-5" data-cart-summary="">
-  <FreeDeliveryBar market={market} state={fd} where="cart"/>
+  <SafePart name="free_delivery"><FreeDeliveryBar market={market} state={fd} where="cart"/></SafePart>
   {type==="cart"&&market==="eg"&&regionField}
   <dl className="space-y-2 text-sm">
    <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.subtotal} · {copy.itemsCount(cartCount(cart))}</dt><dd className="ym-price">{formatPrice(priced.subtotal,market)}</dd></div>

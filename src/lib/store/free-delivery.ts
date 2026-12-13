@@ -34,7 +34,10 @@ export function freeDeliveryState(lines:readonly FreeDeliveryLine[],offers:Store
   if(lineEligible(l,l.line.kind==="item"?lineOffers.get(l.line.listing_id)??[]:[]))eligible+=l.total;else partial=true;
  }
  const reached=threshold!==null&&eligible>=threshold&&!blocked;
- const left=threshold!==null&&!reached?threshold-eligible:0n;
+ // Never negative (13 Dec 2026, Sentry YAWMIYATI-STOREFRONT-3/5): with an unavailable line in the cart ("blocked") the
+ // eligible lines can already pass the threshold without free delivery being granted, and "threshold - eligible" went
+ // below zero; the bar then formatted a negative amount and the whole product page crashed.
+ const gap=threshold!==null&&!reached?threshold-eligible:0n,left=gap>0n?gap:0n;
  const progress=threshold!==null&&threshold>0n?Math.min(100,Number(eligible*100n/threshold)):0;
  return {offered:threshold!==null,free:included||reached,why:included?"included":reached?"threshold":null,threshold,eligible,left,progress:included?100:progress,partial:threshold!==null&&partial&&!included};
 }
