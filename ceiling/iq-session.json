@@ -1,0 +1,9 @@
+{"store":"iq","taager_orderable":780,"undecided_before_wave1":607,
+"waves":[{"build":"4192b273","picked":89,"not_selected_by_build":11,"priced":78,"published":31,"pass_photo":24,"studio_published":7,
+ "left_out":{"page refused (data contradicts itself or photos, brand replicas, power tools, claims)":13,
+             "market check also failed: Fino Premium Touch 230 g mask, ElRyan 12,780-20,000 IQD vs Taager minimum 29,000 IQD":0,
+             "no passing picture even after the studio":34,
+             "Gizzu power station with a South African socket":1,
+             "hidden for its picture after publish (wardrobe with clothes in its only clean photo)":1}}],
+"picked_but_not_selected_by_build":"11 of 89: see brain_product_analysis for run 4192b273 (kills, out of stock, no profit data)",
+"next":"waves 2+ from the widened pick: read names, single items only, skip bundles/multipacks (most of the remaining ~500 are 'عرض' bundles)"}
