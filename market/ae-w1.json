@@ -1,0 +1,125 @@
+[
+ {
+  "product_id": 19395,
+  "verdict": "out",
+  "confidence": "high",
+  "ours_door_aed": 88,
+  "note": "GETSUN Multi-Purpose Foam Cleaner 650 ml (same brand and product on the photo): desertcart.ae AED 33 each, free delivery, so 2 = AED 66 delivered vs our AED 88 (33% dearer). At Taager's minimum (49 + 19 = 68) still dearer and under the floor.",
+  "links": [
+   "https://www.desertcart.ae/products/299289921-multi-purpose-foam-cleaner-650-ml-g-5014"
+  ],
+  "date": "2026-12-13"
+ },
+ {
+  "product_id": 5840,
+  "verdict": "publish",
+  "confidence": "medium",
+  "ours_door_aed": 58,
+  "market": "Turbo propeller shower head with filter: generic same-design items, no identical item confirmed. Carrefour UAE AED 40 (khomat), 49 (Fayrooz), 59 (kohelia), plus delivery. Our AED 58 delivered sits in that range.",
+  "links": [
+   "https://www.carrefouruae.com/mafuae/en/shower-accessories/handheld-turbocharged-shower-head-360-rotating-pressure-propeller-with-pause-switch-turbo-fan-shower-head-with-filter-high-pressure-water-flow-/p/693003714960"
+  ],
+  "date": "2026-12-13"
+ },
+ {
+  "product_id": 12216,
+  "verdict": "publish",
+  "confidence": "low",
+  "ours_door_aed": 78,
+  "market": "Pest Reject-style plug-in repeller: Trendyol 'Pest Reject' AED 71 with free shipping; Danube Home AED 24 + 10 is another brand (Mirfa). No identical item cheaper with high confidence.",
+  "links": [
+   "https://www.danubehome.com/ae/en/p/ultrasonic-plug-in-pest-and-insect-repellent-179900108270"
+  ],
+  "date": "2026-12-13"
+ },
+ {
+  "product_id": 12641,
+  "verdict": "publish",
+  "confidence": "low",
+  "ours_door_aed": 58,
+  "market": "Self-wringing twist mop: generic; desertcart.ae AED 33 (markq, free delivery), KeFanta AED 150-159. Not confirmed identical.",
+  "links": [
+   "https://www.desertcart.ae/products/579787787-twist-mop"
+  ],
+  "date": "2026-12-13"
+ },
+ {
+  "product_id": 7653,
+  "verdict": "publish",
+  "confidence": "low",
+  "ours_door_aed": 68,
+  "market": "High-pressure filtered shower head, black: generic similars on Carrefour UAE AED 39-97 plus delivery. Not confirmed identical.",
+  "links": [
+   "https://www.carrefouruae.com/mafuae/en/shower-accessories/high-pressure-filtered-shower-head-with-on-off-switch-3-setting-handheld-showerhead-for-powerful-spray-massage-removable-water-purifier-with-multi-function/p/731906976259"
+  ],
+  "date": "2026-12-13"
+ },
+ {
+  "product_id": 15939,
+  "verdict": "publish",
+  "confidence": "low",
+  "ours_door_aed": 68,
+  "market": "Microfibre towel 50x60 cm: generic; Carrefour UAE Fabienne 2 x 50x90 cm AED 29. Not the same item.",
+  "links": [
+   "https://www.carrefouruae.com/mafuae/en/beach-pack-towel/fabienne-2-piece-microfiber-gym-towel-hand-towel-face-towel-car-cleaning-towel-50x90-cm-blue-grey/p/8690101135804"
+  ],
+  "date": "2026-12-13"
+ },
+ {
+  "product_id": 6987,
+  "verdict": "publish",
+  "confidence": "medium",
+  "ours_door_aed": 78,
+  "market": "Pocket cylinder mini shaver: similar designs on Carrefour UAE AED 32 (Rock Pow Mini), 53.58 (khomat), 65 (Sarvion), 99. Not confirmed identical.",
+  "links": [
+   "https://www.carrefouruae.com/mafuae/en/men-s-shavers/rock-pow-mini-2023-new-pocket-portable-electric-shaver-magic-usb-rechargeable-travel-razors-for-men-shaving-face-silver/p/2176655005327"
+  ],
+  "date": "2026-12-13"
+ },
+ {
+  "product_id": 15333,
+  "verdict": "out",
+  "confidence": "high",
+  "ours_door_aed": 158,
+  "note": "DENX DX3421 2.5 L 1800 W hot pot and grill (red, hinged grill plate that opens flat, two controls, as on our photos): Trendyol UAE AED 109.05 with free shipping (also 129, 137). Ours 45% dearer; at Taager's minimum (125 + 19 = 144) still 32% dearer.",
+  "links": [
+   "https://www.trendyol.com/en/2-stages-denx-red-food-preparation-x-b172689-r7-c145465-a159-v23553",
+   "https://www.carrefouruae.com/mafuae/en/hot-plate/multi-function-electric-hot-pot-grill-2-5l-1800w-dx3421/p/7463392513504"
+  ],
+  "date": "2026-12-13"
+ },
+ {
+  "product_id": 22787,
+  "verdict": "out",
+  "confidence": "high",
+  "ours_door_aed": 208,
+  "note": "Saachi citrus juicer NL-CJ-4072 (ours -BK, model named in Taager's text): Carrefour UAE AED 125 (-RD, sold by Saachi Electronics), Sharaf DG AED 145 (-RD), AED 159.39 (-WH). Ours 208; at Taager's minimum 189: still over 15% dearer.",
+  "links": [
+   "https://carrefouruae.com/mafuae/en/juicer/saachi-citrus-juicer-nl-cj-4072-rd-with-stainless-steel-filter/p/5094301140720",
+   "https://uae.sharafdg.com/product/saachi-citrus-juicer-nl-cj-4072-rd/"
+  ],
+  "date": "2026-12-13"
+ },
+ {
+  "product_id": 17459,
+  "verdict": "out",
+  "confidence": "high",
+  "ours_door_aed": 158,
+  "note": "Krypton 4-in-1 salad maker KNSM6306 (stainless body, four coloured cones, as on our photos): Danube Home AED 108. Ours 158; at Taager's minimum 138: still over 15% dearer.",
+  "links": [
+   "https://www.danubehome.com/ae/en/p/4-in-1-salad-maker-stainless-steel-housing-knsm6306-or-stainless-steel-blades-or-4-attachments-or-noiseless-operation-or-anti-slip-rubber-feet-or-2-years-warranty-179900107863"
+  ],
+  "date": "2026-12-13"
+ },
+ {
+  "product_id": 11266,
+  "verdict": "publish",
+  "confidence": "high",
+  "ours_door_aed": 78,
+  "market": "Karseell collagen hair mask 500 ml: wee.ae AED 79.20, Carrefour UAE AED 81.90 (with serum). Ours 78 delivered: matched.",
+  "links": [
+   "https://wee.ae/product/karseell-hair-mask-collagen-treatment-natural-argan-oil-coconut-conditioner-for-dr-damaged-hair-169-109468"
+  ],
+  "date": "2026-12-13"
+ }
+]
