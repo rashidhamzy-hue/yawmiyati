@@ -40,7 +40,8 @@ export async function loadProductSeo(market:MarketCode,slug:string):Promise<Prod
  // No product address looks like this (capitals, Arabic, symbols): a real 404, without asking the database.
  if(!/^[a-z0-9][a-z0-9_-]{0,139}$/.test(slug))throw notFound();
  // Names kept for the offline previews (preview-…, sim-…, …demo…) are never read from the database: the page decides.
- if(slug.startsWith("preview-")||!productSuffix(slug))return null;
+ // The same for a build that shows offer fixtures only (CI's offer journey): its products are not in the database.
+ if(slug.startsWith("preview-")||!productSuffix(slug)||import.meta.env["VITE_YAWMIYATI_OFFER_FIXTURES"]==="true")return null;
  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
  // The Worker's own copy when it is registered (memory, edge cache, last good copy); else the database with a time limit.
  const request=ssrPublicRequest()??workerSafeFetch(SSR_CATALOG_TIMEOUT_MS);
