@@ -1,0 +1,9 @@
+[
+ {"store":"sa","listing_id":"603f2b83-be69-4b28-b6d6-79f9e105a54d","verdict":"reject","reason":"props on the shelves (bottles, food, towels, plants) in every photo; photo 4 is another colour (black)"},
+ {"store":"sa","listing_id":"605ac14c-ff98-4296-8a40-d0ccb36a30f2","verdict":"reject","reason":"only pair photo over 400 px (2) mixes blue and pink while others show matched pairs (colour unclear), pink unit has yellow fringe and eaten lower edge; other pairs under 400 px"},
+ {"store":"sa","listing_id":"61d5456d-1a95-433a-b052-27c1cba797e8","verdict":"reject","reason":"only photo over 400 px (1) has the retail box taking much of the picture; others under 400 px with text/food"},
+ {"store":"sa","listing_id":"6376f808-b429-4e44-8e1e-89e246e71691","verdict":"reject","reason":"hand or pizza on/in place of the peel in every photo; collage and text elsewhere"},
+ {"store":"sa","listing_id":"63986a34-4600-4bc2-8e5d-d5ecfa7953de","verdict":"reject","reason":"photo 6 (420 px) keeps callout dots/lines on the head and the head is eaten where the inset was; photo 2 keeps the road prop; rest under 400 px or with people"},
+ {"store":"sa","listing_id":"639a02ec-7e36-49fd-8357-31de4f75eba7","verdict":"reject","reason":"one piece of a two-piece set; the two-piece photo is a poster with text and a hand"},
+ {"store":"sa","listing_id":"642f3be7-a33d-4e62-8b32-637a8f0b408d","verdict":"reject","reason":"no clean photo shows brush and serum together (only the 220 px text infographic); bundle not complete in any result"}
+]

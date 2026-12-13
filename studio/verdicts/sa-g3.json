@@ -1,0 +1,10 @@
+[
+ {"store":"sa","listing_id":"cfd1a6d9-7312-432c-be01-74d312ec0268","verdict":"reject","reason":"every clean tube is under 400 px (392, 344, 318, 284); the only larger ones have a hand or person"},
+ {"store":"sa","listing_id":"d105164f-f260-4a91-b503-c92c7ab5118f","verdict":"reject","reason":"no clean result shows the whole device: photo 1 has fruit stuck to it, photo 3 lacks the base, photo 4 is 350 px, photo 5 has an order badge"},
+ {"store":"sa","listing_id":"d76e79f3-9770-4321-b1f2-c66420d6e812","verdict":"approve","photo":"988345e6-e3ee-4e16-a872-85bff042e679.jpg","variant":"main","alt":"ماكينة تشذيب سوداء من كيمي مثبتة على قاعدتها على خلفية بيضاء","gallery":["545bfa43-3182-4e92-b766-416b345af9c9.jpg","7fab3896-cb8e-40e1-9980-17b2a979a029.jpg","b43bbbc2-bbad-437b-b4d8-a0daa01f8431.jpg"],"colour_ok":true,"section_ok":true,"bundle_counted":false,"note":"photo 7 main, 436 px: black Kemei trimmer on its base, whole, clean outline; feature labels and warranty badge dropped"},
+ {"store":"sa","listing_id":"d7d7ee9a-2153-433b-9287-9f8a4e8d4a3a","verdict":"reject","reason":"every photo is under 400 px (max 394); the remote named in the title is missing from the clean results"},
+ {"store":"sa","listing_id":"d8ca776e-5fc0-4a74-8f5e-233afa0d7f32","verdict":"reject","reason":"only photo 7 reaches 400 px and its left flap is blurred and eaten where the caption sat; all others are under 400 px"},
+ {"store":"sa","listing_id":"d8f57050-fb77-4a8b-b4ab-b1272b435378","verdict":"reject","reason":"only photo 2 reaches 400 px and it stands on a marble plinth prop; the others are small, collages, or lack the charging base the title names"},
+ {"store":"sa","listing_id":"daacfa10-ef35-4d7e-bba1-2132c61e95d8","verdict":"reject","reason":"no clean result shows the dough hooks the title names; photo 1 is dominated by the box with its print eaten; brand differs between photos (Porodo box, Silver Crest mixer)"},
+ {"store":"sa","listing_id":"db42e506-86e4-4b58-b8a3-8972513944ff","verdict":"reject","reason":"photo 1 is 356 px and loses the stand; photos 2 and 3 have people or are cut off at the right; photo 4 has caption text and a damaged outline"}
+]

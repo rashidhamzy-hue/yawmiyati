@@ -1,0 +1,12 @@
+[
+ {"store":"sa","listing_id":"16835e41-7d1f-4b88-b007-35fc5d55da69","verdict":"reject","reason":"white pot body eaten away in photo 2; photo 1 small (325 px); others wooden board, hand, food, text or scene"},
+ {"store":"sa","listing_id":"16ad647b-15a6-4191-a6f3-ddba9b8ecf2e","verdict":"reject","reason":"clean photos small (158-271 px); large ones have faces, hands, text or before/after"},
+ {"store":"sa","listing_id":"174033d2-b9d1-4232-accf-40baeb5f1e8d","verdict":"reject","reason":"black cap eaten away in the only clean cut (photo 2); others text and podium, face, or cut off"},
+ {"store":"sa","listing_id":"17952eb0-b4ac-4c59-ac73-bfa7b2083f18","verdict":"reject","reason":"small in every photo (248-324 px) except photo 4, where a hand holds foam under it"},
+ {"store":"sa","listing_id":"17be5b04-8b9e-4c0f-a62a-a03ddb4401d1","verdict":"approve","photo":"9e23b648-a37a-4233-938f-b0307591c374.jpg","variant":"main","alt":"طاولة سرير قابلة للطي بسطح خشبي فاتح مائل ومكان للكوب وأرجل معدنية سوداء على خلفية بيضاء","gallery":["9e23b648-a37a-4233-938f-b0307591c374.jpg"],"colour_ok":true,"section_ok":true,"bundle_counted":false,"note":"light-wood table, 544 px, legs and cup holder whole, clean edges; title names no colour but other photos show black, grey and brown tables, so they were dropped from the gallery"},
+ {"store":"sa","listing_id":"17cdbefa-8aee-4a3a-b95b-4b8b22a93cac","verdict":"reject","reason":"hands, sponge, bottles or utensils in every photo; others cut off, red arrows or text"},
+ {"store":"sa","listing_id":"1878fbc6-1159-4bbd-a89c-3825c76ef13c","verdict":"reject","reason":"children and domino rows broken by the cut in the scene photos; others box only, diagram frames or text"},
+ {"store":"sa","listing_id":"18847bb8-b21f-4873-a3ec-e371f0a4e75b","verdict":"reject","reason":"model: the only clean two-piece photo shows grey leg boots, the real device is black mesh wraps with an LCD remote (photo 1, worn); neck massager alone is small with a woman"},
+ {"store":"sa","listing_id":"19e1cb25-7d4a-4c3e-b414-4fd294fe7e10","verdict":"reject","reason":"bottles and sponge on it in the large photo; others small, collage, box only, or a black shelf with text"},
+ {"store":"sa","listing_id":"1aac9a16-4de3-4279-9ab4-e26a3f7a8f48","verdict":"reject","reason":"blue glow fringe along the bottom edge of the only large clean cut; others small, scene or text badge; printed red-circle logo looks like an LG look-alike"}
+]

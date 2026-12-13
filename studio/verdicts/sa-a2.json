@@ -1,0 +1,12 @@
+[
+ {"store":"sa","listing_id":"0939b9fb-96b4-4599-be85-2a313c556e97","verdict":"reject","reason":"only one photo, 360 px (under 400); the video does not open"},
+ {"store":"sa","listing_id":"0dfdf263-b53e-44a5-aa68-4dcd4b80afb8","verdict":"reject","reason":"photos 1-2 show front and back views pasted together; the rest are under 400 px, on a pedestal, with a finger or a power bank"},
+ {"store":"sa","listing_id":"0ff5844d-4ac7-47a1-af50-583c36de6c56","verdict":"reject","reason":"handle cut off where a hand held it and water splash in the mop-and-bucket shots; mop alone lacks the bucket; full set only 125 px or in a step collage"},
+ {"store":"sa","listing_id":"10051f04-361c-46f3-932e-c683eea7d00a","verdict":"reject","reason":"food in every photo over 400 px; the clean closed shots are 308 and 306 px"},
+ {"store":"sa","listing_id":"109c7e52-dad7-41ec-a8fe-f836bd26cf48","verdict":"reject","reason":"photo 1 cut-out eats away the hob; photo 2 has a pan of meat; photo 3 a hand"},
+ {"store":"sa","listing_id":"1260c968-71c5-434b-8f7e-d9742f166c38","verdict":"reject","reason":"leader lines left across the product in the clean shots (4, 5); photo 8 shows two units; the rest have food, hands or text"},
+ {"store":"sa","listing_id":"12f9a315-c936-469d-bf44-811d87a3279d","verdict":"reject","reason":"jar-alone shots under 400 px; the larger shots have a face or overlaid text"},
+ {"store":"sa","listing_id":"15ee5562-f670-411d-80e4-262f3428a3c9","verdict":"reject","reason":"laptop prop on the table in every clean photo; others have a person, sofa or price badge"},
+ {"store":"sa","listing_id":"16149eea-ff68-486c-b934-c57e00b17572","verdict":"reject","reason":"potato in the cutter in every photo; also fries, vegetables or a hand"},
+ {"store":"sa","listing_id":"1653849a-d3f6-49df-b825-27e7c3bed9d7","verdict":"reject","reason":"drawn glow balls and arrows over the pillow (1, 9); car seat, person, hand or collage in the rest; photo 4 is 398 px"}
+]

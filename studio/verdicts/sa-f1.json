@@ -1,0 +1,10 @@
+[
+ {"store":"sa","listing_id":"aeff5a66-df76-49e7-84d7-85b366bccca7","verdict":"reject","reason":"photo 2: box remnants left, right handle and some heads eaten; photo 1 back view without the heads; photo 3 detail only; photo 4 box only; photo 5 badge and box"},
+ {"store":"sa","listing_id":"afacf3d9-79b4-44c2-a42f-8f28bf2ca559","verdict":"reject","reason":"under 400 px in every clean photo (290-344 px); the larger ones have a person, props or text; massage head not shown apart"},
+ {"store":"sa","listing_id":"b1108b8e-a770-4ebe-aceb-a29926c89820","verdict":"reject","reason":"photo 1: box takes much of the picture, food in the plates and base edge eaten; photos 2-4 under 400 px with food; photo 5 a video"},
+ {"store":"sa","listing_id":"b1942500-1e9b-4113-b571-7df69aa12d04","verdict":"reject","reason":"food (popcorn) in the bowl and under 400 px in photo 1; hand in photo 2; text, badge and popcorn cup in photo 3"},
+ {"store":"sa","listing_id":"b31c0433-f7d7-46bf-b3d8-b49732f9ba94","verdict":"reject","reason":"food plate against it in photos 1 and 6; photo 2 box only in main; photo 3 without its cover; 4 and 5 details only"},
+ {"store":"sa","listing_id":"b3e09897-69c9-429b-9039-f53d07fb2836","verdict":"reject","reason":"photo 4: label leader dots left on the product; photo 8: seen from behind, stake buried and cut; others under 400 px, hand or box only"},
+ {"store":"sa","listing_id":"b4dee43a-72b0-445c-a65f-8ae38a0410ed","verdict":"reject","reason":"photo 1: mug, magazine and tablet on it; others under 400 px, scene with text, hand, cut off, or parts only"},
+ {"store":"sa","listing_id":"b4e9bc23-48f4-4e27-949b-476ed39dd4c5","verdict":"reject","reason":"photo 1 clean but 397 px (under 400); food or groceries in photos 2-4; person in 5-7"}
+]

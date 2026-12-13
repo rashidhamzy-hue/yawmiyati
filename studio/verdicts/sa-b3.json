@@ -1,0 +1,12 @@
+[
+ {"store":"sa","listing_id":"5a9383d7-9cf5-4e02-b449-f4a13e7f0db4","verdict":"reject","reason":"only photo 2 reaches 400 px and it keeps a stained bib prop; others under 400 px, box only, text or basket"},
+ {"store":"sa","listing_id":"5acabfcb-348b-45ce-bd18-ab506f1c1675","verdict":"reject","reason":"baby in photo 1, circle inset in photo 2, others under 400 px and without the canopy"},
+ {"store":"sa","listing_id":"5b44db5b-7b14-44ab-b175-f8e7c35416a7","verdict":"approve","photo":"c48e9e57-c25a-4c35-81a2-b6d8f5c08ee6.png","variant":"main","alt":"درج ثلاجة معلّق بإطار أبيض وسلة سيليكون خضراء على خلفية بيضاء","gallery":["c48e9e57-c25a-4c35-81a2-b6d8f5c08ee6.png","37ac77ec-8a0f-4822-829d-9e3f08cfb1f7.png","dfb2e6a1-80d5-419a-8cf8-0700e6bafd69.png","78e85398-4b2c-4059-99e8-77d52111693d.png"],"colour_ok":true,"section_ok":true,"bundle_counted":false,"note":"430 px; white frame and green basket whole, size lines and text dropped, clean edge"},
+ {"store":"sa","listing_id":"5c848cbd-7bda-4a1f-8991-25a7b34f1edd","verdict":"reject","reason":"photo 1: inner ears eaten to white holes and bottom fur clipped where the bag was; others hand, floating number labels or under 400 px"},
+ {"store":"sa","listing_id":"5d89cca7-a4b3-4b8f-9c18-0206af7a03a3","verdict":"reject","reason":"photos of 400 px+ all keep a sofa, chair legs, hand or person; clean ones under 400 px"},
+ {"store":"sa","listing_id":"5da23b52-58d7-411f-adb2-319754dbed65","verdict":"reject","reason":"water jets over it in photo 1; hand and glass in every other photo"},
+ {"store":"sa","listing_id":"5df76d3d-e9d1-46ea-8c60-bd1eec79c47c","verdict":"reject","reason":"one piece of a two-piece set: no clean photo shows blender and mandoline together (photo 3 has text, badge, food, 302 px)"},
+ {"store":"sa","listing_id":"5dff34ad-75f4-4cc9-a9cf-12a673bc4c89","verdict":"reject","reason":"photo 1 keeps pedestal and caption; legs and feet in the others; photo 4 a poster with text"},
+ {"store":"sa","listing_id":"5e2099e5-7cc5-4bbd-a8e1-ca261898e558","verdict":"reject","reason":"poster layout: plus sign and drawn badges with text between and under the two packs"},
+ {"store":"sa","listing_id":"5e62fe05-d806-477e-a97b-e3cb53dba08b","verdict":"reject","reason":"toilet bowl left inside the ladder in photos 1 and 3; child on it in photo 2"}
+]

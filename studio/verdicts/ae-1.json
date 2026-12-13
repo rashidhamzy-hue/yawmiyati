@@ -1,0 +1,13 @@
+[
+ {"store":"ae","listing_id":"0607e6f7-2071-4591-b790-57d32f70fc44","verdict":"reject","reason":"body eaten away or cut off; hands, text, or small in the other photos"},
+ {"store":"ae","listing_id":"0decbdda-3536-46d6-acc1-3c76071f0153","verdict":"reject","reason":"transparent tank eaten away in photo 1; splash and glow effects in photo 2; others box or face with text"},
+ {"store":"ae","listing_id":"2ad55e1e-162a-44f4-bfae-e8639c536d6f","verdict":"reject","reason":"holes in the box and handle in photo 1; cup eaten and cable cut off in photo 3; others small, hand, or scene"},
+ {"store":"ae","listing_id":"58bf07d9-b00f-4853-8748-aa465bfdc24d","verdict":"reject","reason":"small in every product photo; handle eaten in photo 1; others text or people"},
+ {"store":"ae","listing_id":"673a75c5-9af0-4785-9013-a06083f9fe23","verdict":"reject","reason":"fruit inside and cut off at the top in photo 1; every other photo small"},
+ {"store":"ae","listing_id":"7c9f3fd2-1fc6-4e43-a23c-ad6d96d2f973","verdict":"approve","photo":"94514c59-ddfb-476a-9f78-7fd06447dd56.jpg","variant":"main","alt":"أنبوب كريم للعين أزرق بغطاء أبيض على خلفية بيضاء","gallery":["94514c59-ddfb-476a-9f78-7fd06447dd56.jpg","93f07c26-47b1-4a87-962d-1785b26167f0.jpg","eae66121-77d7-4035-a6cc-9f791bac0e4e.jpg"],"colour_ok":true,"section_ok":true,"bundle_counted":false,"note":"blue tube with white cap, face dropped, clean edges, white cap intact"},
+ {"store":"ae","listing_id":"938a08e5-d2ae-40dc-a68a-8b2df9b082de","verdict":"reject","reason":"small in every photo; clothes and water inside in photo 1"},
+ {"store":"ae","listing_id":"b3fadbb4-9e28-4cc0-9694-ec0332de4c40","verdict":"reject","reason":"water and basin in photo 1; arrows in photo 2; only one of the two pieces shown"},
+ {"store":"ae","listing_id":"c0efac1f-a5b2-40e7-90d0-289bb88f39f0","verdict":"reject","reason":"small in every photo; hands, food, or text in most"},
+ {"store":"ae","listing_id":"d65bb5aa-57ca-43fb-92a3-c38a9b1599cc","verdict":"reject","reason":"small in every photo; several colours, fruit, or people"},
+ {"store":"ae","listing_id":"f4878de6-86cd-4c8e-a67e-ecaf0ded4cd7","verdict":"reject","reason":"small and eaten away in photos 1 and 3; drawing with mites in photo 2"}
+]

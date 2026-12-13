@@ -1,0 +1,11 @@
+[
+ {"store":"sa","listing_id":"649ad8c9-1f86-4ff1-b3d4-576c6863bc0e","verdict":"reject","reason":"clean scale shots are under 400 px (281-338); the two larger photos have a hand or kettle and dripper on it"},
+ {"store":"sa","listing_id":"65c66d0f-2394-4286-bbce-c3c3f356babd","verdict":"reject","reason":"under 400 px in photos 1-5; photo 6 (415 px) cuts the bin off at the bottom and left"},
+ {"store":"sa","listing_id":"65d6b1b1-5c53-4c6e-b806-8f0668115f94","verdict":"reject","reason":"photo 1: lettuce and tomato covered the bowl, and the cut-out eats away the bowl's lower left; other green photos have a hand or salad, or are close-ups; photos 8-10 show a mint model"},
+ {"store":"sa","listing_id":"66727343-f707-499f-9b55-45223766aff4","verdict":"reject","reason":"photo 2: white fringes eaten away and right side clipped; photo 1 has a caption on top; others have holes, a bag or a ribbon, or are cut off"},
+ {"store":"sa","listing_id":"66e05f33-17d2-4ba9-9c13-b4988aaa705a","verdict":"reject","reason":"photo 1: transparent suction cup and back plate eaten away; others have toothbrushes, an icon box, a person, are close-ups or are under 400 px"},
+ {"store":"sa","listing_id":"6a93730c-9ba3-44aa-9c23-1c747f52aeee","verdict":"reject","reason":"box-only shots are under 400 px, the ties named in the title never show, and photo 6 has a person"},
+ {"store":"sa","listing_id":"6aa22304-65f1-49d7-baa2-0aef6e3f78b7","verdict":"reject","reason":"title names several accessories, but no photo shows the unit with them; other photos have a hand, text or a badge"},
+ {"store":"sa","listing_id":"6c4f3f78-ca8e-4056-b499-8d41a92b4cb1","verdict":"reject","reason":"photo 1: mirror punched out to white and callout line and dot left on the rim; photo 4: mirror has holes; photos 2-3 under 400 px"},
+ {"store":"sa","listing_id":"6ecc2a2f-d684-40c1-8ae6-6653cc72fc20","verdict":"reject","reason":"only the clean cut-out (photo 5) is pink while the listing shows teal; the teal photos have wall bits or foam inside; others are box-only or show a person or a baby"}
+]

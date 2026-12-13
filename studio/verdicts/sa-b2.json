@@ -1,0 +1,12 @@
+[
+ {"store":"sa","listing_id":"4d581adb-96e4-48df-8671-232f68fe615b","verdict":"reject","reason":"stove, pan or person in every usable result; clean-ish cuts eaten or under 400 px"},
+ {"store":"sa","listing_id":"4defeff7-807b-42b1-9830-e49406f9326c","verdict":"reject","reason":"every photo under 400 px except one with a hand; colour reads pink in some, green in others"},
+ {"store":"sa","listing_id":"4edabfef-7042-40ce-9732-524eb6654bfd","verdict":"reject","reason":"empty shelf photo cut out with the transparent shelf eaten away; bottles and jars on it in every other photo"},
+ {"store":"sa","listing_id":"56831863-8042-4475-b4bf-ea52c8a0e012","verdict":"approve","photo":"45b31956-1da7-43bc-97e9-9a43595d611e.jpg","variant":"main","alt":"زجاجة عطر على شكل كب كيك بالفراولة باللونين الأحمر والوردي على خلفية بيضاء","gallery":["f4a54f14-278b-44b6-8d97-aad0245b10e5.jpg","45b31956-1da7-43bc-97e9-9a43595d611e.jpg","85d62f75-4e4c-48f9-93e2-7fffccf718cf.jpg"],"colour_ok":true,"section_ok":true,"bundle_counted":false,"note":"whole bottle with strawberry cap and straws, 422 px, clean outline, poster text and fruit dropped"},
+ {"store":"sa","listing_id":"5692f009-9e53-4b6c-b2ad-cae276687d7d","verdict":"reject","reason":"hand or person holds it, or the pole is cut off, in every photo"},
+ {"store":"sa","listing_id":"577c4e2f-0afe-4a81-a379-b6ecdda204e8","verdict":"reject","reason":"clean photos lose the hanging strap with the rod; clothes, closet, rod or icons in the rest"},
+ {"store":"sa","listing_id":"58e667a6-e67b-41bd-9dfa-9b0421176181","verdict":"reject","reason":"citrus unit named in title missing from assembled-juicer results; flat-lay result cuts the bowl spout off; fruit or text elsewhere"},
+ {"store":"sa","listing_id":"58e7d40d-ffa3-4e70-b07b-bd282b740c53","verdict":"reject","reason":"only photo over 400 px without a hand keeps floating box text 'Cordless' beside it; rest small or hand/person"},
+ {"store":"sa","listing_id":"58f6b003-6771-49c0-b6d6-f97e714b83b3","verdict":"reject","reason":"only photo is 389 px, under 400; cap has a hole punched in it"},
+ {"store":"sa","listing_id":"59cd50df-208d-4a79-b824-fac485adb83c","verdict":"reject","reason":"two-piece photo keeps a caption leader line in the front piece's slot; other photos text, box only, stove or cut off"}
+]

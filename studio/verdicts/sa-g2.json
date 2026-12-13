@@ -1,0 +1,10 @@
+[
+ {"store":"sa","listing_id":"caa07340-2ea8-4761-b52f-18e6d417e31d","verdict":"reject","reason":"only photo 1 is usable and its retail box takes up much of the picture; remote dropped in main; people or close-ups elsewhere"},
+ {"store":"sa","listing_id":"cb05f3c0-9126-4663-b382-1a3100f2fd8a","verdict":"reject","reason":"pack photo only 362 px; hands, food or people in every other photo"},
+ {"store":"sa","listing_id":"cb93bf0c-fcf8-4a1e-8b0b-4b31f5c75f14","verdict":"reject","reason":"food on the grill in every assembled photo; photo 1 parts view has iron and stone plates eaten away"},
+ {"store":"sa","listing_id":"cbe13781-3a27-4126-a57a-aa03ee999df8","verdict":"reject","reason":"photo 1 white rack eaten away at top right; photo 9 has holes punched through the slots; dishes on it in the rest"},
+ {"store":"sa","listing_id":"cdbf4133-95c4-4f5a-9a3a-b9f3dd0820d7","verdict":"reject","reason":"photo 1 pack cut off at the edge with a hole punched in it; air fryer, hand, text or person in the others"},
+ {"store":"sa","listing_id":"ceda8b06-e10d-46e1-a49c-4c961482b60b","verdict":"reject","reason":"only plain photo is 392 px and cut off at the edge; person and caption in every other photo"},
+ {"store":"sa","listing_id":"cf386fa5-bb76-4f9d-909d-28ba3cfbf4b3","verdict":"approve","photo":"a556c340-bc72-442a-a3b3-1f8f9d022b9f.png","variant":"main","alt":"وسادة مقعد سيارة سوداء بحواف زرقاء مع سلك USB ولوحة التحكم على خلفية بيضاء","gallery":["a556c340-bc72-442a-a3b3-1f8f9d022b9f.png","860b9b7d-c77c-4fbc-90d0-a716fdc99e75.png","3309f056-484c-4a6d-8ecc-88a3f8afef6b.png","72cdb1fd-a07f-4bc9-8c5a-08b4a021afc3.png","7df76bb3-8e4a-4e8d-8b5e-b426d03cc0d5.png","9ce6a4cb-d6ca-4d4b-b277-e7a07758c55e.png"],"colour_ok":true,"section_ok":true,"bundle_counted":false,"note":"489 px; whole cushion with cable, controller and USB plug, caption dropped, clean edges; photo 2 is a byte-identical repeat of photo 1, dropped"},
+ {"store":"sa","listing_id":"cfce76be-d9c8-4618-a628-b19d1eab28b7","verdict":"reject","reason":"remote named in title missing from the only 400+ px result (photo 2, 411 px, also shows two clocks); all other photos under 400 px"}
+]

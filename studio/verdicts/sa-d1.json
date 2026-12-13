@@ -1,0 +1,70 @@
+[
+ {
+  "store": "sa",
+  "listing_id": "7f7e2d63-90c4-4bf1-ab31-09629f2f5419",
+  "verdict": "reject",
+  "reason": "best photo (2) keeps the old room seen through the mesh walls and the corner foot touches the border; others have people, scene or text"
+ },
+ {
+  "store": "sa",
+  "listing_id": "80905c43-bb88-42cb-aacf-ab354e194695",
+  "verdict": "reject",
+  "reason": "main keeps one filter of a four-filter set; all-four photos are under 400 px (max 294) and carry text; photo 7 is only the box"
+ },
+ {
+  "store": "sa",
+  "listing_id": "83f83cdf-4957-449d-960c-5e000f01ba1e",
+  "verdict": "reject",
+  "reason": "cut off at the border, hand or person in every photo; the one clean shot (1) is 384 px and loses the pads"
+ },
+ {
+  "store": "sa",
+  "listing_id": "87701d1a-94a4-40d0-a3ba-e5d730ee5ad7",
+  "verdict": "reject",
+  "reason": "feature-text card beside it in 1, badge across it in 6, others under 400 px or a cut-off close-up"
+ },
+ {
+  "store": "sa",
+  "listing_id": "87e82a04-ef0c-4c7c-b2e2-93e5befe318e",
+  "verdict": "approve",
+  "photo": "c1495854-abb7-4282-bfc8-bbdf8fd40cfd.png",
+  "variant": "main",
+  "alt": "سيارة سباق حمراء وزرقاء بالتحكم عن بعد مع جهاز التصويب وجهاز التحكم على خلفية بيضاء",
+  "gallery": [
+   "c1495854-abb7-4282-bfc8-bbdf8fd40cfd.png",
+   "fb9e3797-b73c-49ea-a377-5197d14e0823.png",
+   "cf42621e-8672-4adb-bf09-65101ed7ecad.jpg",
+   "6e853d1a-f6ae-4dc7-9b4f-839ceb6d06c9.png",
+   "c82e2085-3a65-4639-b47d-2948b278c3ea.png",
+   "9acb5775-6ca2-454c-a879-dfa2ca14eb51.png"
+  ],
+  "colour_ok": true,
+  "section_ok": true,
+  "bundle_counted": false,
+  "note": "456 px; car, IR aiming gun and controller whole, clean outline, title text and icons dropped; gallery drops photo 6 (track and stand not in the box)"
+ },
+ {
+  "store": "sa",
+  "listing_id": "883ace51-ee93-4112-ba7d-4e93c574d761",
+  "verdict": "reject",
+  "reason": "title names the bag: clean 400+ px shots (4, 7) show the curler alone; photos with the bag are under 400 px, carry text or show a woman"
+ },
+ {
+  "store": "sa",
+  "listing_id": "884ff3bb-e1de-45a3-abab-ff9bff8e2262",
+  "verdict": "reject",
+  "reason": "colour: clean photo 1 shows a white jar, photos 2 and 3 show a silver jar"
+ },
+ {
+  "store": "sa",
+  "listing_id": "89778de7-f6ce-47ae-9abf-8220c323bfe3",
+  "verdict": "reject",
+  "reason": "every clean photo under 400 px (max 373); photo 4 is a blue dryer, photo 2 has a person"
+ },
+ {
+  "store": "sa",
+  "listing_id": "89bd03d2-5963-45ce-aafe-e0165bebb54d",
+  "verdict": "reject",
+  "reason": "two-stick picture (3) is 390 px with a badge scrap; photos 1 and 4 show one piece of the two-piece set with a box"
+ }
+]

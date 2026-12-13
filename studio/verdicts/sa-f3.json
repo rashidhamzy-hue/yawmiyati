@@ -1,0 +1,8 @@
+[
+ {"store":"sa","listing_id":"bcbe616c-f909-407e-9ec0-dea798b0e54d","verdict":"reject","reason":"clean photos under 400 px (389, 368, 368); 447 px has a hand; 600 px is an underside view with inset pictures"},
+ {"store":"sa","listing_id":"bd6cf482-abce-4cff-b663-5fd3b0e0cc46","verdict":"reject","reason":"all clean candidates under 400 px and show only 1-2 feet of the set; larger ones have a hand, washer scene or broom, text across"},
+ {"store":"sa","listing_id":"be86716e-af16-4ed0-85c9-eb4d359d8c2d","verdict":"reject","reason":"every photo under 400 px except a poster with a woman and text; no photo shows razor, soap and two blades together cleanly"},
+ {"store":"sa","listing_id":"bf3ab230-89ec-47ed-9885-273b889a3907","verdict":"reject","reason":"all jar photos under 400 px (214-342); the only larger one has a woman and text"},
+ {"store":"sa","listing_id":"bfb485c7-96a0-4210-92f1-3e7a0afb25a0","verdict":"approve","photo":"0f751689-0424-4957-8c43-d3388d8254be.jpg","variant":"all","alt":"فرامة كهربائية بوعاء فولاذي وشاشة لمس مع أقراص التقطيع والشفرات والملحقات على خلفية بيضاء","gallery":["0f751689-0424-4957-8c43-d3388d8254be.jpg","05ca0c64-def8-4f0a-82f7-379d7bd38fcd.jpg","5064e4a7-df12-4ec2-978b-f3804f862af2.jpg","e72b6039-1bdb-4998-9bf4-5b815b503fba.jpg","98516bbb-42bd-4d5f-8cc5-36985e80dbe5.jpg","e94ad302-633a-402c-a9f4-1bf3fd212981.jpg"],"colour_ok":true,"section_ok":true,"bundle_counted":false,"note":"513 px group: chopper with lid, cable, manual, discs, blades, whisk, pusher, spatula; all its own pieces; clean outline, clear lid kept, no counter left, headline text dropped"},
+ {"store":"sa","listing_id":"c002f6be-db3a-4cdb-a899-b5a51f07d4bd","verdict":"reject","reason":"title names a storage box that no photo shows"}
+]

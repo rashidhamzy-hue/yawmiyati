@@ -1,0 +1,39 @@
+{
+ "ae": {
+  "too small (under 400 px)": 15,
+  "person, hand or props in every photo": 10,
+  "recovered": 4,
+  "cut off or eaten away by the cut-out": 1,
+  "text, badges or drawn marks left": 1
+ },
+ "om": {
+  "recovered": 6,
+  "person, hand or props in every photo": 9,
+  "too small (under 400 px)": 18,
+  "cut off or eaten away by the cut-out": 2
+ },
+ "iq": {
+  "too small (under 400 px)": 8,
+  "person, hand or props in every photo": 8,
+  "recovered": 4,
+  "text, badges or drawn marks left": 2
+ },
+ "eg": {
+  "too small (under 400 px)": 8,
+  "person, hand or props in every photo": 14,
+  "recovered": 5,
+  "cut off or eaten away by the cut-out": 2,
+  "set or count not shown whole": 1,
+  "text, badges or drawn marks left": 1
+ },
+ "sa": {
+  "too small (under 400 px)": 134,
+  "person, hand or props in every photo": 58,
+  "recovered": 38,
+  "colour or model differs": 5,
+  "text, badges or drawn marks left": 8,
+  "cut off or eaten away by the cut-out": 7,
+  "set or count not shown whole": 3,
+  "other": 1
+ }
+}

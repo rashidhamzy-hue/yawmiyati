@@ -1,0 +1,10 @@
+[
+ {"store":"sa","listing_id":"dc586ae2-d208-418c-95d0-129a099fb942","verdict":"reject","reason":"photo 1: strap hook ring eaten and grey background sliver at bottom strap; photo 5 sideways with straps eaten; others have text, size arrows or a car inset"},
+ {"store":"sa","listing_id":"dd3a42c7-91d8-4583-abde-5e8cd402f029","verdict":"reject","reason":"hand or food in every photo; photo 5 also too small (302 px) with cucumber slices"},
+ {"store":"sa","listing_id":"dd850c2d-293d-4fae-a64b-0abe9fd5908a","verdict":"reject","reason":"photo 1: white back bars partly eaten (white on white); others show a person, only the hooks, or a large retail box"},
+ {"store":"sa","listing_id":"dec2e078-3396-44e2-bd96-203084364e00","verdict":"reject","reason":"under 400 px in every clean column (311-354 px); food, hand or poster layout in the rest"},
+ {"store":"sa","listing_id":"df285ae1-9688-4c0b-a198-6421677a939c","verdict":"reject","reason":"title names 3 blade types: photo 9 'all' keeps a text remnant, the clean 'main' results show the cutter without its blades; others box, text or under 400 px"},
+ {"store":"sa","listing_id":"df7378a1-d822-412e-b3a9-566f1b5c432b","verdict":"reject","reason":"photo 1 too small (234 px); photo 2 person; photo 3 cut off and 374 px"},
+ {"store":"sa","listing_id":"e0687bb2-884d-4561-9f5d-c74a049f72f4","verdict":"approve","photo":"4f7e30b3-7ecc-4b99-b1e8-c5ecfa7d8266.jpg","variant":"main","alt":"حبل غسيل قابل للسحب بعلبة دائرية من الفولاذ المقاوم للصدأ مع قطعة التثبيت المقابلة على خلفية بيضاء","gallery":["69bfe5a2-7c9b-4e3f-84f7-c9791c502558.jpg","4f7e30b3-7ecc-4b99-b1e8-c5ecfa7d8266.jpg"],"colour_ok":true,"section_ok":true,"bundle_counted":false,"note":"steel case and wall plate with steel wire, clean outline, 549 px, usage insets dropped; photo 1 dropped from gallery (white cord, not steel wire)"},
+ {"store":"sa","listing_id":"e0947713-b00b-481f-816e-50393bdafe86","verdict":"reject","reason":"bundle: only photo 2 'all' shows both pieces and there the beaker is missing and the chopper bowl eaten; other columns one piece or under 400 px"}
+]

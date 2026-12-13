@@ -1,0 +1,11 @@
+[
+ {"store":"sa","listing_id":"89e6a6f8-28cf-4dea-804c-98bb6ad00d89","verdict":"reject","reason":"whole-pack photos too small (317/282 px); others are faucet with water, cut off, or person with text"},
+ {"store":"sa","listing_id":"8b0d4b16-1bc5-47e4-96ea-7120c40f254b","verdict":"reject","reason":"every clean photo under 400 px (max 373); only photo 451 px has a person; 4 heads shown only with caption text at 320 px"},
+ {"store":"sa","listing_id":"8b2c132d-d2f6-43c8-b5c2-87c5e2788b4e","verdict":"reject","reason":"food in the pot in every product photo; other photo is only the box"},
+ {"store":"sa","listing_id":"8cbe34c6-dabd-4aad-9802-710bd8b0351b","verdict":"reject","reason":"holes punched through the grille in every larger result; the only clean one is 299 px"},
+ {"store":"sa","listing_id":"8da6cb34-6b2c-4c30-bf93-9b67157a9bfa","verdict":"reject","reason":"all photos under 400 px (max 329 clean); title's three nozzles not shown; hand or text in others"},
+ {"store":"sa","listing_id":"8f633ec1-d00f-47ea-987d-ca602a94d783","verdict":"reject","reason":"bits of old background left in both usable results (slate shard by strap in photo 2, box corner behind sleeve in photo 8); others small, person or cut off"},
+ {"store":"sa","listing_id":"8fb7906c-59b9-461e-8fe8-b892a03ffe56","verdict":"reject","reason":"only clean result (photo 9) shows a different design (slanted grey-topped lid, no badges) from the supplier's real photos; others have food, hands, car scene or text"},
+ {"store":"sa","listing_id":"8fd41623-2f8a-45bf-879d-2bffbd657249","verdict":"reject","reason":"food inside in every photo of 400 px+; empty one is 358 px"},
+ {"store":"sa","listing_id":"9002208a-eeaa-4609-a695-ecc4dffe0300","verdict":"reject","reason":"model/colour unclear: clean photo 1 is hexagonal with green cords, photos 2-4 show an octagonal black-cord model with lime rim (and a person)"}
+]

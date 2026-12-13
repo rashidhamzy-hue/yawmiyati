@@ -1,0 +1,12 @@
+[
+ {"store":"ae","listing_id":"0b8864af-67ae-4a66-b235-899a1e6fb866","verdict":"reject","reason":"small in every photo; hand holds it in the only clean one, others scenes with text"},
+ {"store":"ae","listing_id":"249df240-941d-48fe-bfd8-b4f8e23ebfab","verdict":"reject","reason":"text, clothes, scene or arrows in every photo; none shows the dryer alone"},
+ {"store":"ae","listing_id":"3e5403d9-6133-48db-ad1f-8d84af14ad15","verdict":"reject","reason":"clean photos small with colour swatches drawn beside it; large ones have a face and text"},
+ {"store":"ae","listing_id":"5cb630bd-c37a-4bb5-b0dc-4d069af252cc","verdict":"reject","reason":"hole punched in the white rim of the only clean photo; others people, text, box only or close-ups"},
+ {"store":"ae","listing_id":"720bc223-1811-41de-beb8-77f142c04402","verdict":"reject","reason":"small in every photo; all have text, insets or collages"},
+ {"store":"ae","listing_id":"804cdfa4-08e4-4aaa-916a-14c3a3fdb2ad","verdict":"reject","reason":"phone (not in the box) with a face on its screen mounted in every photo; hand or text in the others"},
+ {"store":"ae","listing_id":"a752a34e-0e6a-4979-9b8a-7a8385382a78","verdict":"reject","reason":"leaf left on the cap in the only large clean photo; others small, faces or text"},
+ {"store":"ae","listing_id":"c0558ce0-56cd-4e93-837f-8f9606f8d9f3","verdict":"reject","reason":"small in every photo; pedal and bar eaten away in the clean one, the large one cut off"},
+ {"store":"ae","listing_id":"d080df86-de2f-4029-a09a-1ead010362c6","verdict":"approve","photo":"c4203004-9bf4-423a-8759-c05965e70cad.jpg","variant":"main","alt":"جهاز تدليك القدم باللون الأحمر الداكن مع كابل التوصيل على خلفية بيضاء","gallery":["c4203004-9bf4-423a-8759-c05965e70cad.jpg","109eab4d-75aa-40ef-8f18-235f7e6339a1.jpg","eb42db5c-43f3-43cf-8dc4-8de2c14818d2.jpg"],"colour_ok":true,"section_ok":true,"bundle_counted":false,"note":"555 px, no flags; whole massager with cable, clean outline, no halo; dropped photo 3 (pinker colour, different finish)"},
+ {"store":"ae","listing_id":"e65df0b7-3eb7-4ada-8788-648714302935","verdict":"reject","reason":"small in every photo; text, food or parts eaten away in the rest"}
+]

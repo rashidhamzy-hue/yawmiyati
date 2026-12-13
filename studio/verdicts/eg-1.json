@@ -1,0 +1,13 @@
+[
+ {"store":"eg","listing_id":"0a87817d-74ea-4e12-855c-aa6f9e16e1c8","verdict":"reject","reason":"base cut off at the left in photos 2 and 7, top close-up crop in 1; clean photos 4, 5, 6 under 400 px (392 at best)"},
+ {"store":"eg","listing_id":"1b051acb-2ae7-4b7f-b2d4-a0dacc5a1c61","verdict":"reject","reason":"only clean photo (1, all): transparent bowl eaten away to a rim; hands, food or text in every other photo"},
+ {"store":"eg","listing_id":"2a8b88a3-0443-45ff-a6cc-5ea8a7cfc58d","verdict":"reject","reason":"cut off at the photo edge in every clean photo (1, 2, 3, 7); child, text or posters in the rest"},
+ {"store":"eg","listing_id":"4bcf1160-b4b8-4f2b-bae4-863676b3c235","verdict":"reject","reason":"only uncut photo (1): air-conditioner vent piece and fingertips left, straps missing; hands, AC unit or text in every other photo"},
+ {"store":"eg","listing_id":"58a3ed7a-44e8-40c9-aa54-24a57da59f1a","verdict":"reject","reason":"only uncut photo (1): left handle eaten away (main drops it, all keeps a fragment); others cut off at the edge or show a person"},
+ {"store":"eg","listing_id":"80f10a75-4a1f-4a3b-b20d-6cfe1ad70e20","verdict":"reject","reason":"props (umbrella, hat, scarf, bags, books, shoes) on it in every photo; hole punched in a drawer in the cut-out; drawers look beige, title says white"},
+ {"store":"eg","listing_id":"9236ca2a-3a81-4a0a-8738-46c922fbbd5b","verdict":"reject","reason":"water splash left around the drum and muzzle glow in every clean cut (2, 3, 4); others two guns, target flare, poster text or edge"},
+ {"store":"eg","listing_id":"9e012f76-08b7-40cc-be1a-9117546ab21b","verdict":"reject","reason":"hand, child, scene or stage in every photo; the one clean build (5) is 361 px with text and badge"},
+ {"store":"eg","listing_id":"b7c76c83-e663-4a8a-b958-2469df080a5e","verdict":"reject","reason":"photo 1: box corner eaten and grey fringe at the muzzle; photo 5: water jet from the muzzle; people, text or insets in the rest"},
+ {"store":"eg","listing_id":"e4d0ac3f-e499-41a9-aa93-556996cd8c37","verdict":"reject","reason":"photo 1 is 398 px with the grey backdrop shape kept; photo 2 is mostly the box, whose print shows a blue device, with leaflet and no brush"},
+ {"store":"eg","listing_id":"f9be4097-5d28-4ab9-82c5-abf76df1e959","verdict":"reject","reason":"diffuser photos: cable cut to a stub and room tint through the crystal (1), mist kept (4), under 400 px (2, 3); photos 5-10 show a lamp without the diffuser cap (other model)"}
+]

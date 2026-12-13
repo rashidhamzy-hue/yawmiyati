@@ -1,0 +1,71 @@
+[
+ {
+  "store": "iq",
+  "listing_id": "21488dba-2a6a-422e-af33-83b966b28a57",
+  "verdict": "approve",
+  "photo": "f833e7c6-ad28-411d-b8f0-c2a0e8d1d368.png",
+  "variant": "main",
+  "alt": "خزانة ملابس من القماش باللون الأحمر الداكن ببابين مرفوعين وأرفف جانبية على خلفية بيضاء",
+  "gallery": [
+   "3c5e0ec1-1034-4968-8cda-12ec90046082.jpg"
+  ],
+  "colour_ok": true,
+  "section_ok": true,
+  "bundle_counted": false,
+  "note": "poster text and button dropped, whole wardrobe with feet, 452 px, clean outline; photo 1 cut at the bottom; photo 2 dropped from gallery (more purple shade, different shelving, clothes props)",
+  "studio_id": "studio-b2adb2dd-2d5c-4075-940c-bb03414b0ee5.jpg"
+ },
+ {
+  "store": "iq",
+  "listing_id": "31fa8897-9b22-4101-adfe-37f7a5c24c59",
+  "verdict": "approve",
+  "photo": "fd12643d-259c-4684-acc9-f74e19c31d41.jpg",
+  "variant": "main",
+  "alt": "جهاز مساج صغير أسود بجناحين بحواف زرقاء وشاشة رقمية على خلفية بيضاء",
+  "gallery": [
+   "fd12643d-259c-4684-acc9-f74e19c31d41.jpg",
+   "d6975145-389f-46f7-bf4e-3f83f9533cfb.jpg"
+  ],
+  "colour_ok": true,
+  "section_ok": true,
+  "bundle_counted": false,
+  "note": "usage insets and cable dropped, device whole and sharp at 582 px, clean edges; print on device only",
+  "studio_id": "studio-b1312b76-d260-4396-8000-4d56a53c9253.jpg"
+ },
+ {
+  "store": "iq",
+  "listing_id": "56fe3c07-e528-4d51-a914-bcd6ee9c78f3",
+  "verdict": "approve",
+  "photo": "1a25b0d8-6663-4f73-a888-f19abfa46b31.jpeg",
+  "variant": "all",
+  "alt": "جهاز ملاكمة جداري أسود بأضواء زرقاء مع قفازي ملاكمة على خلفية بيضاء",
+  "gallery": [
+   "1a25b0d8-6663-4f73-a888-f19abfa46b31.jpeg",
+   "649b4cd8-0638-4b48-8277-396a266d7689.jpg",
+   "07e4aa61-2325-4d59-91d1-f3e40d3dcf8b.jpg",
+   "108cccc8-080f-4688-bdcb-a38db6cb925f.jpg"
+  ],
+  "colour_ok": true,
+  "section_ok": true,
+  "bundle_counted": false,
+  "note": "device plus both gloves (in_box contents) kept, 538 px, clean outline, nothing added",
+  "studio_id": "studio-aba87ef2-dc7d-44cf-96dd-f95b547dd916.jpg"
+ },
+ {
+  "store": "iq",
+  "listing_id": "d2e64ea5-c398-4d5e-9da8-54abd761cedc",
+  "verdict": "approve",
+  "photo": "c65afe31-0219-4a4f-8d74-c7041aca33fd.png",
+  "variant": "main",
+  "alt": "مطحنة زرقاء داكنة بغطاء شفاف وزر وردي على خلفية بيضاء",
+  "gallery": [
+   "baaafe85-2931-449c-8d3c-cf34a8513bb6.png",
+   "c65afe31-0219-4a4f-8d74-c7041aca33fd.png"
+  ],
+  "colour_ok": true,
+  "section_ok": true,
+  "bundle_counted": false,
+  "note": "475 px, whole grinder with feet, clear lid intact, size lines dropped; photo 1 has a hand, photo 3 is 360 px",
+  "studio_id": "studio-6c9c87e5-6d15-45e7-9b4e-007fc3227603.jpg"
+ }
+]

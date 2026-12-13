@@ -1,0 +1,17 @@
+[
+ {"store":"om","listing_id":"204fafc0-bd4a-4cb9-82a9-f8b7dc3ebbb1","verdict":"reject","reason":"goods/props on shelves or two racks in most photos; the bare rack (photo 8) loses its side bracing, keeps a size-line remnant and the wheel is cut; supplier racks show 5 tiers vs title 4"},
+ {"store":"om","listing_id":"4abf8cca-ccd6-4d5a-845d-657b761e9bef","verdict":"reject","reason":"heat glow and rings drawn over the only person-free photo; a person wears it in every other photo"},
+ {"store":"om","listing_id":"6019c852-68b6-4425-adbc-b1dfcaa0f7ae","verdict":"reject","reason":"clean lock photo is only 220 px; child, fridge scene or text in all others"},
+ {"store":"om","listing_id":"701a29f7-b5a2-498a-a1ca-2e93003bc848","verdict":"reject","reason":"hand holds the steam gun, hose cut off, alibaba watermark on the body; other photos under 400 px, text or cut off"},
+ {"store":"om","listing_id":"987d20fd-571d-4fae-90ea-c91ba5ea485d","verdict":"reject","reason":"brush cut off at the bottom in every usable photo; set photo only 287 px; text/person elsewhere"},
+ {"store":"om","listing_id":"b80317e9-51f1-4a38-b7ea-7fc550e1fedf","verdict":"reject","reason":"only clean photo (7) has a handle cut off at the border; hands, stones, bottle, people or text in all others"},
+ {"store":"om","listing_id":"be37f96d-1615-49bb-9fd5-0de97a52dd6f","verdict":"reject","reason":"white tray lost on white or covered with food in every photo; text badges elsewhere; all under 400 px"},
+ {"store":"om","listing_id":"d48df227-5ac6-4879-bd44-018a3e1b5e90","verdict":"reject","reason":"one photo only, 161 px, person in it; main keeps one strap of a 6-piece set"},
+ {"store":"om","listing_id":"f1e3dc64-a3cc-4261-8fd7-daa8490deb31","verdict":"reject","reason":"only the sealed bag (product not visible); table scene or hand in the others"},
+ {"store":"ae","listing_id":"58bf07d9-b00f-4853-8748-aa465bfdc24d","verdict":"reject","reason":"handle eaten away in photo 1 (green on green); top cut off in photo 2; people/hair elsewhere"},
+ {"store":"ae","listing_id":"d65bb5aa-57ca-43fb-92a3-c38a9b1599cc","verdict":"reject","reason":"single blender only 356 px at best; others show fruit, several units or people"},
+ {"store":"ae","listing_id":"5a8472e5-6f3c-4874-96dc-4a445ea1f022","verdict":"reject","reason":"scene (stairs) left in photo 5 and cut at the edge; photo 1 only 368 px; children/text elsewhere"},
+ {"store":"ae","listing_id":"b456e3b9-3cdd-4180-a2d9-cb90b6e8223f","verdict":"reject","reason":"hand removed leaves a mangled toothbrush; toothbrush props; other photos text, hands or under 400 px"},
+ {"store":"ae","listing_id":"3e5403d9-6133-48db-ad1f-8d84af14ad15","verdict":"reject","reason":"colour swatches painted under the pen in the only clean photo; box only, text or a face elsewhere"},
+ {"store":"ae","listing_id":"e65df0b7-3eb7-4ada-8788-648714302935","verdict":"reject","reason":"cleanest cut (photo 5) only 371 px; others eaten, food, text or cut off"}
+]

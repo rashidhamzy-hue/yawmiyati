@@ -1,0 +1,6 @@
+[
+ {"store":"sa","listing_id":"a6389239-2fcb-43d7-b011-fd8f8c8ac70f","verdict":"reject","reason":"too small in every photo (largest 396 px, under 400); text over several photos"},
+ {"store":"sa","listing_id":"a94f802f-c064-4408-ab96-37a80d6c1f7b","verdict":"reject","reason":"only photo with the remote (2, 497 px) keeps bits of the table under the wing and inside the cable loop; photo 1 has no remote, photo 3 is 289 px with no cable, photo 4 has a cat"},
+ {"store":"sa","listing_id":"aa772a4b-be84-4263-94dd-5f90479ce831","verdict":"reject","reason":"too small in every photo (largest 170 px, under 400)"},
+ {"store":"sa","listing_id":"aee3cf63-fb45-4964-a6a9-a777334909c4","verdict":"reject","reason":"only clean product photo (1) is 318 px, under 400; every other photo has a person or hand, and photo 3 has a caption"}
+]

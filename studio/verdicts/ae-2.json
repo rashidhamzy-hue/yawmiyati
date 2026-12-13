@@ -1,0 +1,12 @@
+[
+ {"store":"ae","listing_id":"093c44da-8910-4eec-b1f3-bf23ecc91f4f","verdict":"reject","reason":"net eaten away in every cut-out; bed and room kept in the only whole one"},
+ {"store":"ae","listing_id":"1c30e895-7a61-474a-98f0-5868771be803","verdict":"reject","reason":"hand and food in the large photo; others small, collage or white parts eaten away"},
+ {"store":"ae","listing_id":"3671ecea-ed7a-4da0-a9ad-b7f9aeb44579","verdict":"reject","reason":"small in every clean photo; the large one has hands and food"},
+ {"store":"ae","listing_id":"5a8472e5-6f3c-4874-96dc-4a445ea1f022","verdict":"reject","reason":"people in the large photos; others small and cut off at the edge"},
+ {"store":"ae","listing_id":"6921aa02-7707-4f3d-a235-619d15a35edf","verdict":"reject","reason":"one jar of a two-jar bundle in every photo; clean ones small, others have a face and text"},
+ {"store":"ae","listing_id":"7d8d65e5-42f4-49c2-9244-6822939c47e3","verdict":"reject","reason":"count: picture shows two pillows, title and box one; other photos props, text or small"},
+ {"store":"ae","listing_id":"9e90adc9-927f-426a-847a-db7fc122691b","verdict":"reject","reason":"food beside it in the only large uncut photo; others small, cut off, text or a child"},
+ {"store":"ae","listing_id":"b456e3b9-3cdd-4180-a2d9-cb90b6e8223f","verdict":"reject","reason":"small in every photo; hand and text across the large one"},
+ {"store":"ae","listing_id":"ce5c0454-6d31-4022-92f1-c5bfde7d8d84","verdict":"reject","reason":"cut off at the bottom and small; the other is a sink scene with text"},
+ {"store":"ae","listing_id":"e2c2436d-4e5a-4dd0-ab25-63d2687b943e","verdict":"reject","reason":"phone, watch and earbuds on it (not in the box) in the only large photo; others small, box only or collage"}
+]

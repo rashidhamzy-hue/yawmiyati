@@ -1,0 +1,12 @@
+[
+ {"store":"sa","listing_id":"1bbf3848-31d1-4990-b18d-190cd6a4c65c","verdict":"reject","reason":"white handle eaten away in photos 1 and 5; others cropped, top view, or hand and food"},
+ {"store":"sa","listing_id":"1c5b16b3-cdaf-4687-b698-4ed0537235b3","verdict":"reject","reason":"title says two locks, every photo shows one; size lines, circles, inset or fridge door on each"},
+ {"store":"sa","listing_id":"1cd05a48-af93-4a8b-aa9a-2d29f5f3265a","verdict":"reject","reason":"all photos under 400 px except photo 4, where a hand holds it with cabbage"},
+ {"store":"sa","listing_id":"1ce9a765-4631-4170-aab5-aa83c165b886","verdict":"reject","reason":"power cable cut away in room scenes (photo 6 467 px); flat-lay and others small, text or collage"},
+ {"store":"sa","listing_id":"1dabc783-211d-4529-8908-080ec2150a96","verdict":"approve","photo":"a8356c76-ffc0-405f-b55a-48446c664d00.png","variant":"main","alt":"وسادة مقعد من الجل الأزرق بتصميم شبكي داخل غطائها الأسود نصف المفتوح على خلفية بيضاء","gallery":["78712b4e-ada7-44c3-a9f7-8e37248b9dee.png","a8356c76-ffc0-405f-b55a-48446c664d00.png","cef91e19-32bd-46ba-b505-9e4b5b7cee1a.png","28f8a3f0-e44e-489c-8300-b0e89a230a8c.png","751056a2-11f4-412e-99e1-f00e92780f25.png","0d9af0de-97f0-4d17-8b8d-22925857f0ab.png","eebb5fe3-78ca-4e66-8fa3-cd31055ea14c.png"],"colour_ok":true,"section_ok":true,"bundle_counted":false,"note":"photo 2, 442 px: blue gel cushion half in black zip cover, clean outline, caption and table dropped"},
+ {"store":"sa","listing_id":"1f4c0f60-8fdb-46b2-a847-8e094c613aba","verdict":"reject","reason":"cut off or close-up in photos 1, 3, 5; only box in 4; nozzle only in 2; photo 6 391 px with text"},
+ {"store":"sa","listing_id":"1fbfa6f1-1bcc-429d-bcaa-e0d4878b9e7b","verdict":"reject","reason":"wing rails eaten (photo 1), cable cut and stray stick (photo 2); others with towels, clothes, insets or drawing"},
+ {"store":"sa","listing_id":"2073b0e4-9460-4a4e-9069-e813f15b4c8d","verdict":"reject","reason":"orange fringe from background on photo 1; lid missing or cut off, hands, food or text in the rest"},
+ {"store":"sa","listing_id":"2141560b-bf58-4461-913b-a9dd57eae26b","verdict":"reject","reason":"gold callout dots drawn on the cushion (photos 1, 2); others cut off, chair, person or car scene"},
+ {"store":"sa","listing_id":"22d522da-8d75-43d6-ba34-e84e6959313b","verdict":"reject","reason":"set shown only on a bed with furniture or as cut fragments; flat-lay of the set 192 px"}
+]
