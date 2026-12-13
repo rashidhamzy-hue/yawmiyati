@@ -34,7 +34,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Ordering / checkout | **OFF** in every store (owner switch) |
 | Indexing by search engines | **OFF** (`INDEXING_LIVE`, owner switch) |
 | Paid Anthropic API | **PAUSED** until the owner says the credit is back (planned 16 Dec). The switch is cron job 4 (`yawmiyati-brain-smoke`) off ⇒ `public.brain_ai_paused()`; jobs 8 and 9 are off too |
-| Product growth | Session mode on the owner's Max plan (`docs/handoff/SESSION-MODE.md`). Scheduled task "Yawmiyati daily product wave" (13:47 Beirut) is **PAUSED since 11 Dec** (session 13, catalogue integrity); session 14 switches it back on |
+| Product growth | Session mode on the owner's Max plan (`docs/handoff/SESSION-MODE.md`). Scheduled task "Yawmiyati daily product wave" (13:47 Beirut) is **ON again since 13 Dec** (session 14 gate passed): UAE, Oman, Egypt, Iraq first; it switches itself off when a nightly check fails |
 | Assistant's paid answers | OFF (it answers from the store's published facts) |
 | WhatsApp | No number yet (`SUPPORT_WHATSAPP` empty, `WHATSAPP_CONFIRMATIONS = false`) |
 | Taager discounts ("proven" switch) | OFF until a real order proves Taager applies them |
@@ -62,7 +62,9 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - **One card per product** (11 Dec): the same moulded product under another SKU, brand print or colour, or a bundle whose
   main picture is the single product's, is a duplicate. `store_twin_candidates(store)` must return no rows; a publish
   holds look-alike picks (`brain_run_twin_hold`); verdicts live in `store_duplicate_reviews`.
-- **Main picture** (11 Dec): the standard in `docs/DESIGN-SYSTEM.md`. No passing supplier photo means the product is
+- **Main picture** (11 Dec): the standard in `docs/DESIGN-SYSTEM.md`. A bundle of 2+ pieces needs a picture showing all of
+  them (`extras.bundle_picture_ok`, counted by `store_picture_check`, 13 Dec); a hidden product comes back only with an
+  approved first picture (`brain_listing_unpause_guard`). No passing supplier photo means the product is
   hidden (`paused.kind = "main_picture"`). A session records the picture it approved in `extras.main_picture_ok`;
   `store_picture_check(store)` must show 0 unapproved.
 - **Galleries, sections, page figures** (11 Dec, session 13b): a session records the gallery it looked at
@@ -81,6 +83,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 **Money**
 - Profit floor per delivered order: US$5 in Saudi, US$3 elsewhere; no 0–5% and no 70–100% margins. Never a loss on
   a price or an offer. An offer must be profitable at full unit cost while "Taager discounts proven" is off.
+- Market prices are compared as delivered totals on both sides (Souq Waffar adds 28 SAR at checkout, 13 Dec).
 - The price audit is the judge (`bun scripts/price-audit.ts`, nightly step): after any price work it must show 0 flags.
 - Offers, re-prices and daily offers go live by the rules every night; never ask the owner to approve them.
 - Honest wording only: no invented urgency, savings, ratings or reviews; a crossed-out price only if really charged.
@@ -123,7 +126,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database` |
-| Latest session handoffs | `docs/handoff/SESSION-13.md`, `SESSION-12.md` |
+| Latest session handoffs | `docs/handoff/SESSION-14.md`, `SESSION-13.md` |
 | Integrity tools | `scripts/integrity-export.mjs` (workflow "Integrity export": listings, Taager photos and texts, `market.md`), `integrity-pages.ts`, `integrity-duplicates.py`, `integrity-prices.sql`, `picture-sheets.sh`; `brain_daily_rerun(store)` starts the nightly loop by hand (a migration; refused 03:15-04:05 UTC) |
 | History | `docs/archive/` (index in its README) |
 
