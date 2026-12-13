@@ -70,6 +70,11 @@ begin
  if jsonb_array_length(public.brain_reprice_list('sa'))<>0 then raise exception 'queue not empty'; end if;
  -- Same price as now: nothing to propose.
  if public.brain_reprice_save('sa',jsonb_build_array(jsonb_build_object('listing_id',ld,'action','change','new_price_minor',11900,'reason','same price')))<>0 then raise exception 'no-op saved'; end if;
+ -- Session 14: the same price with the delivery fee moved in or out of it IS a change (it was dropped, and the audit
+ -- flagged it every night); the same price with the same flag is still nothing.
+ if public.brain_reprice_save('sa',jsonb_build_array(jsonb_build_object('listing_id',ld,'action','change','new_price_minor',11900,'reason','same flag','pricing',jsonb_build_object('delivery_included',coalesce((select (b.pricing->>'delivery_included')::boolean from public.brain_listings b where b.listing_id=ld),false)))))<>0 then raise exception 'same flag saved'; end if;
+ if public.brain_reprice_save('sa',jsonb_build_array(jsonb_build_object('listing_id',ld,'action','change','new_price_minor',11900,'reason','flag moves','pricing',jsonb_build_object('delivery_included',not coalesce((select (b.pricing->>'delivery_included')::boolean from public.brain_listings b where b.listing_id=ld),false)))))<>1 then raise exception 'delivery flag change not saved'; end if;
+ update public.brain_reprice_proposals set status='superseded' where store_code='sa' and listing_id=ld and status='proposed';
 
  -- 6. Privileges: anon and non-members reach nothing; only the service role writes proposals.
  if has_function_privilege('anon','public.brain_reprice_list(text)','execute') or has_function_privilege('authenticated','public.brain_reprice_save(text,jsonb)','execute')
