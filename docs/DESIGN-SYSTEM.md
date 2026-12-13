@@ -103,4 +103,19 @@ How it is enforced:
 - **The frame**: every product picture is drawn whole (`object-fit: contain`) in the same square white frame with even
   padding (`ProductTile.tsx`; test `product-picture-frame.test.ts`). A product picture is never cropped or stretched.
 
+### Studio pictures (session 16, 13 Dec 2026)
+
+When no supplier photo passes as it is, the picture studio may make one that does, from the supplier's own photo of
+the product: `scripts/picture-studio.py` cuts the product out with a free local background-removal model (rembg,
+ISNet "general use", on the CPU) and places it, centred and 1:1 (never enlarged), on a pure white square with the
+product at 80% of the side. Nothing is drawn, generated or retouched; every pixel of the product is the supplier's.
+The result must meet all seven points above at full size, beside the original: no text, badge, logo, arrow or hand left
+on or over the product, nothing of the product cut off or eaten away (thin handles, cables, clear and white parts), at
+least 400 px of product in the supplier photo (so the square is at least 500 px), the right model, colour and count.
+Files live in our public Storage bucket `product-media` (`studio/<uuid>.jpg`, card size `studio/360/<uuid>.jpg`), id
+`studio-<uuid>.jpg`, served through `/media/p/` like every product picture. `public.studio_pictures` records each one
+(source photo, variant, model and settings, checksums, who approved it); `studio_restore()` puts it first, keeps the
+supplier's real photos after it and records the approvals the nightly checks read. The supplier's photos stay in the
+gallery. How it runs: `docs/handoff/STUDIO-HELPER-BRIEF.md`, `docs/handoff/SESSION-MODE.md` ("Picture studio").
+
 Galleries: a photo that shows another colour, model or count than the product, and a repeated photo, is removed.
