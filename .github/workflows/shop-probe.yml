@@ -1,0 +1,36 @@
+# Shopping probe (session 15): measures the real store as a shopper meets it, on a phone and a desktop. Read-only.
+# Prints the consent prompt's size and what it covers, where the first product starts on the home page, what a section
+# page offers (sort, filters, paging), the product cards' sizes, how unknown addresses answer, and the sitemaps.
+# Started by hand (before and after a storefront change), or by a push to a branch named qa/probe-*.
+name: Shopping probe (live)
+on:
+  workflow_dispatch:
+    inputs:
+      base:
+        description: Storefront to measure
+        type: choice
+        default: https://yawmiyati.shop
+        options:
+          - https://yawmiyati.shop
+          - https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev
+      markets:
+        description: "Stores, comma separated"
+        default: "sa,ae,om,eg,iq"
+  push:
+    branches: ['qa/probe-**']
+permissions:
+  contents: read
+concurrency:
+  group: shop-probe
+  cancel-in-progress: true
+jobs:
+  probe:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      PROBE_BASE: ${{ inputs.base || 'https://yawmiyati.shop' }}
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save --no-package-lock playwright@1.58.2
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/shop-probe.cjs "${{ inputs.markets || 'sa,ae,om,eg,iq' }}"
