@@ -69,6 +69,16 @@ do $$ declare v uuid := gen_random_uuid(); r jsonb; begin
   assert (select decision->>'needs_owner_review' = 'false' and decision->'market_check'->>'note' like 'Amazon.ae%' from public.brain_product_analysis where run_id = v and product_id = 911), '911 cleared with its market check';
   assert (select bool_and(decision->>'needs_owner_review' = 'true') from public.brain_product_analysis where run_id = v and product_id in (912,913,914,915,916)), 'the others held';
 end $$;
+-- publish_for_studio (session 16): only a pick whose photos all fail the main-picture standard is approved, to be published hidden
+do $$ declare v uuid := gen_random_uuid(); r jsonb; begin
+  insert into public.brain_runs(id, store_code, stage, status, summary) values (v, 'om', 'review', 'awaiting_review', '{"build":{"target":2,"session":true}}');
+  insert into public.brain_product_analysis(run_id, store_code, product_id, variation_id, title, offer_kind, stage, decision, content)
+  values (v, 'om', 931, 0, 'a', 'simple', 'selected', '{"price_minor":5900,"taager_minimum_minor":5000,"positioning":"unknown","needs_owner_review":true}', '{"title":"x","issues":[],"pictures":{"main_ok":false}}'),
+         (v, 'om', 932, 0, 'b', 'simple', 'selected', '{"price_minor":5900,"taager_minimum_minor":5000,"positioning":"unknown","needs_owner_review":true}', '{"title":"y","issues":[],"pictures":{"main_ok":true}}');
+  r := public.brain_session_control(jsonb_build_object('action','publish_for_studio','store','om','run_id',v,'product_ids',jsonb_build_array(931,932),'price_check',true,'price_check_pct',40));
+  assert (r->>'approved_for_studio')::int = 1, 'only the main_ok false pick: ' || r::text;
+  assert (select owner_decision is null from public.brain_product_analysis where run_id = v and product_id = 932), 'a pick with a passing photo is left for publish';
+end $$;
 -- skip_research answers only the waiting research requests of that session build
 do $$ declare v uuid := gen_random_uuid(); b text := 'session_' || gen_random_uuid()::text; r jsonb; begin
   insert into public.brain_runs(id, store_code, stage, status, summary) values (v, 'eg', 'research', 'running', '{"build":{"target":2,"session":true}}');
