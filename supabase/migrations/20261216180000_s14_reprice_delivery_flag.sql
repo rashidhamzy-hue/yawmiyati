@@ -29,5 +29,11 @@ end $$;
 revoke all on function public.brain_reprice_save(text, jsonb) from public, anon, authenticated;
 grant execute on function public.brain_reprice_save(text, jsonb) to service_role;
 
+-- Two of our sets now earn less than one sale of their best piece after today's re-prices (deal_earns_less_than_single):
+-- «للطفل ووالديه» at 290 SAR and «روتين العناية بالبشرة» at 219 SAR. Refused; the nightly proposes sets that pay.
+update public.store_offers set status = 'rejected', decided_via = 'claude', decided_at = now(),
+       meta = coalesce(meta, '{}'::jsonb) || jsonb_build_object('reason', 'Session 14: earns less than one sale of its best piece after the 13 Dec re-prices')
+ where store_code = 'sa' and kind = 'bundle' and status = 'approved' and id in ('46844e19-efb8-4c53-9af3-190bd0bf9d0e', 'dd592fc7-9a8e-4205-854e-8ba7ab221ecc');
+
 -- Then one more by-hand Saudi nightly run, so the held delivery-flag changes are proposed, applied by the rules and audited.
 select public.brain_daily_rerun('sa');
