@@ -3,7 +3,37 @@
 Owner's goal (13 Dec): "I will not launch with this amount of products. I want a full store before going live."
 Prompt: `claude/session-16-fill-prompt-2026-12-13.md`. Status words as in CLAUDE.md.
 
-## 0. Third session 16 (13 Dec, afternoon): where it stopped (read first)
+## 0. Fourth session 16 (13 Dec, evening): Oman decided (read first)
+
+**Oman is fully decided.** Two waves, 20 new Oman products shown; every other orderable Oman product has a recorded
+reason (notes on `brain-session` under `ceiling/om-*.json`, for the ceiling report).
+- Wave 1 (build 3d104149, 51 picks): 10 pass with their supplier photo, 5 through the studio (wrench, Kemei shaver,
+  DENX wet/dry vacuum, flashlight set, beard pen); 14 page refusals, 1 duplicate (mist fan already live), 1 market-check
+  reject (Mi Portable Photo Printer: OMR 19.9 at Gadgets Oman, Taager minimum OMR 25), 21 no picture after the studio.
+  PR #518, migration `20261217119000_s16_om_wave1.sql`.
+- Wave 2 (build af66a930, 27 picks from the 112 still undecided): 1 passes (drum slicer), 4 through the studio (grain
+  dispenser, shower head, camping lounger, DENX 500 W floodlight); 7 page refusals, 12 no picture after the studio,
+  2 no honest data (Taager profit 0 at minimum), 1 under the floor and a probable duplicate. PR #519, migration
+  `20261217120000_s16_om_wave2.sql` (also: `studio_pictures.source_photo` check now ignores extension case; Taager has
+  `.PNG` photos).
+- The other 85 undecided Oman products are left out by reading names (multipacks of decided products, CCTV/dash
+  cams/GPS, phones/tablets/watches, medical and anti-ageing claims, power tools, an e-scooter, extra-warranty items).
+- Checks after the rerun: price audit 0 flagged of 46, duplicates 0, unapproved pictures 0, integrity 0, amounts 0.
+- **Oman needs "Taager add all"**: the order-site check lists 21 products missing from the connector site.
+
+**Workspace note:** a fresh workspace has no `rembg`: `pip install --break-system-packages -r
+scripts/picture-studio-requirements.txt` before making studio sheets, or every sheet is an error sheet (the model
+downloads on first use; its sha256 matches `MODEL_SHA256`).
+
+**Next: Iraq.** 607 undecided candidates (the widened pick). Wave 1 pick read and ready (89, single items, no
+bundles/multipacks, look-alikes, power tools, gaming, tablets, claims):
+`9144 16295 20303 19535 11936 13587 12003 10966 12628 10427 16094 20329 20170 17110 16327 10713 19343 14413 12586 18244
+9142 21581 18686 18569 16734 15499 14542 14409 13356 13036 11629 10806 10432 10315 10310 22683 18678 22378 22051 20901
+20780 13279 20862 20832 20138 19767 19540 19537 18935 18342 17622 17240 16933 15503 14463 14122 13400 13184 12948 12678
+12513 11295 10933 10685 10566 10237 10233 9815 9176 9019 19502 11071 12876 15846 19513 13631 13333 9806 19512 20444 19772
+19523 19500 19368 19150 19010 18568 18351 18249`. Then Egypt, Saudi, the ceiling report, the daily task back on.
+
+## 0b. Third session 16 (13 Dec, afternoon): where it stopped
 
 **Part 1 (studio) is DONE and live.** All 57 studio pictures approved in the first session are uploaded and restored:
 UAE 4, Oman 6, Iraq 4, Egypt 5, Saudi 38 (PRs #512, #514; `studio_restore`). After each store: 0 twins, 0 unapproved
