@@ -81,6 +81,7 @@ begin
  if (x->>'hidden')::int<>1 or (select paused->>'kind' from public.brain_listings where store_code='sa' and sku='PA1')<>'supplier_data' then raise exception 'not hidden %',x; end if;
  if public.brain_unpause_listing('sa',l1,'review passed') then raise exception 'a supplier-data pause was lifted by a page review'; end if;
  update public.taager_catalog set financials=fin where market='sa' and sku='PA1';
+ update public.brain_listings set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', media->0->>'id') where store_code='sa' and sku='PA1'; -- session 14 guard
  x := public.supplier_data_apply('sa');
  if (x->>'back')::int<>1 or (select paused from public.brain_listings where store_code='sa' and sku='PA1') is not null then raise exception 'not back %',x; end if;
  if not public.brain_pause_listing('sa',l1,'mostly refused','refusals') or public.brain_unpause_listing('sa',l1,'review passed') then raise exception 'refusal pause lifted'; end if;

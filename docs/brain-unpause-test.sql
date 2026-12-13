@@ -25,6 +25,8 @@ begin
  if not public.brain_pause_listing('ae', l1, 'Shopper review: x') then raise exception 'pause'; end if;
  update public.brain_listings set paused = jsonb_build_object('by', 'owner', 'reason', 'owner', 'at', now()) where listing_id = l2;
 
+ -- Session 14: a product comes back on its own only with an approved first picture (brain_listing_unpause_guard).
+ update public.brain_listings set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', media->0->>'id') where listing_id = l1;
  if not public.brain_unpause_listing('ae', l1, 'review ok') then raise exception 'brain pause not undone'; end if;
  if (select paused from public.brain_listings where listing_id = l1) is not null then raise exception 'still paused'; end if;
  if (select extras->'last_unpause'->'was'->>'reason' from public.brain_listings where listing_id = l1) <> 'Shopper review: x' then raise exception 'not recorded'; end if;
