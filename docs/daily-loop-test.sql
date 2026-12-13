@@ -43,6 +43,7 @@ begin
  if (select hidden_reason from public.brain_listing_state('sa') where listing_id=lb) is distinct from 'paused' or (select hidden_reason from public.brain_listing_state('sa') where listing_id=la) is not null then raise exception 'paused state'; end if;
  res := public.brain_brief('sa');
  if res->'paused'->0->>'reason' not like 'Only 10%%' or res->'paused'->0->>'by'<>'brain' or (res->>'autopilot_enabled')::boolean then raise exception 'brief paused %',res; end if;
+ update public.brain_listings set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', media->0->>'id') where listing_id = lb; -- session 14 guard
  perform public.brain_set_paused('sa', lb, false);
  if (select hidden_reason from public.brain_listing_state('sa') where listing_id=lb) is not null then raise exception 'resume'; end if;
 
