@@ -14,9 +14,17 @@ Commands
   picture-studio.py look <out_dir> <photo_id> <all|main>
       Writes <out_dir>/<photo_id>.look.jpg: the supplier photo beside the result, each up to 1000 px, for the
       full-size look before a result is approved.
-  picture-studio.py final <out_dir> <photo_id> <all|main> <uuid>
-      Writes the approved result under its storage name: <out_dir>/final/<uuid>.jpg (full) and
-      <out_dir>/final/360/<uuid>.jpg (card size), and prints its sha256 and size.
+  picture-studio.py entry <out_dir> <photo_id> <all|main>
+      Prints the manifest entry of an approved result: its source photo, variant, square side, the product's box, and a
+      fingerprint (the cut-out's outline at 32 x 32, numbers only; no photo is ever written to git).
+  picture-studio.py reproduce <manifest.json> <out_dir>
+      Used by the workflow "Studio pictures upload": makes every manifest entry again from the supplier's photo with
+      the same pinned model and settings, and keeps a result only when its side, box and outline match the entry the
+      session approved (float noise between processors moves a few edge pixels at most). Writes <uuid>.jpg and
+      <uuid>.360.jpg to <out_dir> and prints one JSON line per entry with the files' sha256.
+
+A session cannot upload to Storage and may not commit photos, so the approved look travels as numbers only: the
+workflow re-makes the picture and proves it is the same one.
 
 Photos are downloaded from the supplier's media host into a cache OUTSIDE the repository (never commit photos).
 Automatic flags only point the eye; the decision is always a look at full size (docs/DESIGN-SYSTEM.md, "Main picture").
@@ -35,7 +43,9 @@ MODEL = os.environ.get("STUDIO_MODEL", "isnet-general-use")
 FILL = 0.80          # the product's long side takes 80% of the square: 10% white on each side at least
 MIN_LONG = 500       # the standard's sharpness floor, measured on the product in the supplier photo
 MAX_SIDE = 1600
-PROCESS = {"model": MODEL, "tool": "rembg", "fill": FILL, "background": "#ffffff", "format": "jpeg", "quality": 92}
+MODEL_SHA256 = "60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a"   # isnet-general-use.onnx, rembg release v0.0.0
+PROCESS = {"tool": "rembg 2.0.92, onnxruntime 1.29.0 (CPU)", "model": MODEL, "model_sha256": MODEL_SHA256, "fill": FILL,
+           "background": "#ffffff", "format": "jpeg", "quality": 92, "card": 360, "script": "scripts/picture-studio.py"}
 
 _session = None
 def session():
@@ -202,6 +212,62 @@ def look(out_dir: str, pid: str, variant: str):
     sh.save(p, quality=88)
     print(p)
 
+def fingerprint(alpha: np.ndarray) -> str:
+    import cv2
+    return cv2.resize(alpha, (32, 32), interpolation=cv2.INTER_AREA).astype(np.uint8).tobytes().hex()
+
+def render(pid: str, variant: str):
+    rgb, alpha = cut(pid)
+    alpha = clean(alpha)
+    if variant == "main": alpha = largest(alpha)
+    m = measure(alpha)
+    if m.get("empty"): raise ValueError("nothing was cut out")
+    return compose(rgb, alpha, m), alpha, m
+
+def entry(out_dir: str, pid: str, variant: str):
+    res, alpha, m = render(pid, variant)
+    kept = Image.open(os.path.join(out_dir, f"{pid}.{variant}.jpg"))
+    assert kept.size == res.size, "the result on disk was made with other settings"
+    print(json.dumps({"source": pid, "variant": variant, "side": res.width, "box": m["box"], "long_side": m["long_side"],
+                      "flags": m["flags"], "fp": fingerprint(alpha)}))
+
+def same(e: dict, res: Image.Image, alpha: np.ndarray, m: dict):
+    """True when a re-made picture is the one the session approved: same square, box within 3 px, outline within noise."""
+    if abs(res.width - e["side"]) > 2: return False, f"side {res.width} vs {e['side']}"
+    if max(abs(a - b) for a, b in zip(m["box"], e["box"])) > 3: return False, f"box {m['box']} vs {e['box']}"
+    a = np.frombuffer(bytes.fromhex(fingerprint(alpha)), np.uint8).astype(int)
+    b = np.frombuffer(bytes.fromhex(e["fp"]), np.uint8).astype(int)
+    d = np.abs(a - b)
+    if d.mean() > 1.5 or d.max() > 64: return False, f"outline differs (mean {d.mean():.2f}, max {d.max()})"
+    return True, f"outline mean diff {d.mean():.2f}"
+
+def reproduce(manifest: str, out_dir: str):
+    import hashlib as h
+    from rembg import new_session  # noqa: F401  (fails early when the tools are missing)
+    os.makedirs(out_dir, exist_ok=True)
+    model = os.path.join(os.path.expanduser("~"), ".u2net", MODEL + ".onnx")
+    session()
+    for cand in (model, os.path.join(os.path.expanduser("~"), ".rembg", "models", MODEL, MODEL + ".onnx")):
+        if os.path.exists(cand):
+            got = h.sha256(open(cand, "rb").read()).hexdigest()
+            if got != MODEL_SHA256: raise SystemExit(f"model checksum differs: {got}")
+    bad = 0
+    for e in json.load(open(manifest)):
+        uuid = e["id"][len("studio-"):-len(".jpg")]
+        try:
+            res, alpha, m = render(e["source"], e["variant"])
+            ok, why = same(e, res, alpha, m)
+            if not ok: raise ValueError(why)
+            full, card = os.path.join(out_dir, uuid + ".jpg"), os.path.join(out_dir, uuid + ".360.jpg")
+            res.convert("RGB").save(full, quality=92)
+            small = res.convert("RGB"); small.thumbnail((360, 360), Image.LANCZOS); small.save(card, quality=88)
+            print(json.dumps({"id": e["id"], "ok": True, "side": res.width, "check": why,
+                              "sha256": h.sha256(open(full, "rb").read()).hexdigest(), "sha256_360": h.sha256(open(card, "rb").read()).hexdigest()}), flush=True)
+        except Exception as x:
+            bad += 1
+            print(json.dumps({"id": e.get("id"), "ok": False, "why": str(x)[:200]}), flush=True)
+    return bad
+
 def final(out_dir: str, pid: str, variant: str, uuid: str):
     res = Image.open(os.path.join(out_dir, f"{pid}.{variant}.jpg")).convert("RGB")
     os.makedirs(os.path.join(out_dir, "final", "360"), exist_ok=True)
@@ -218,4 +284,6 @@ if __name__ == "__main__":
     if cmd == "sheet" and len(sys.argv) >= 4: sheet(sys.argv[2], sys.argv[3:])
     elif cmd == "look" and len(sys.argv) == 5: look(sys.argv[2], sys.argv[3], sys.argv[4])
     elif cmd == "final" and len(sys.argv) == 6: final(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])
+    elif cmd == "entry" and len(sys.argv) == 5: entry(sys.argv[2], sys.argv[3], sys.argv[4])
+    elif cmd == "reproduce" and len(sys.argv) == 4: sys.exit(1 if reproduce(sys.argv[2], sys.argv[3]) else 0)
     else: print(__doc__); sys.exit(2)
