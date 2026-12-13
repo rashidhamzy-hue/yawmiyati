@@ -41,3 +41,7 @@ create or replace function net.http_post(url text, body jsonb default '{}', para
 create table if not exists supabase_migrations.schema_migrations (version text primary key, name text);
 grant usage on schema auth, extensions to anon, authenticated, service_role;
 alter default privileges in schema public grant all on tables to service_role;
+-- Supabase Storage (session 16, picture studio): only the two tables the migrations read.
+create schema if not exists storage;
+create table if not exists storage.buckets (id text primary key, name text, public boolean default false);
+create table if not exists storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text, created_at timestamptz default now());

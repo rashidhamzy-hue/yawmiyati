@@ -1,0 +1,57 @@
+# Picture studio (session 16, 13 Dec 2026). A session approves studio main pictures at full size but cannot reach
+# Storage and never commits a photo. Its manifest (numbers only: source photo, variant, side, box, outline) is on the
+# branch brain-session under studio/. This workflow re-makes each picture from the supplier's photo with the same pinned
+# tools and model, keeps it only when it matches the approved outline, uploads it to the public Storage bucket
+# "product-media" (studio/<uuid>.jpg, studio/360/<uuid>.jpg), reads it back, and writes the checksums next to the
+# manifest (<name>.result.jsonl). Writes nothing to the database: a reviewed migration registers and uses the pictures.
+name: Studio pictures upload
+on:
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: "Manifest path on the branch brain-session, e.g. studio/ae-1.json"
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: studio-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      MANIFEST: ${{ inputs.manifest }}
+    steps:
+      - name: Check the path
+        run: |
+          case "$MANIFEST" in studio/*.json) ;; *) echo "manifest must be studio/<name>.json"; exit 2;; esac
+          case "$MANIFEST" in *..*|*" "*) echo "bad path"; exit 2;; esac
+      - uses: actions/checkout@v4
+        with: { ref: main, path: tool }
+      - uses: actions/checkout@v4
+        with: { ref: brain-session, path: data }
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -q -r tool/scripts/picture-studio-requirements.txt
+      - name: Re-make the approved pictures
+        run: |
+          mkdir -p out
+          OMP_NUM_THREADS=2 python tool/scripts/picture-studio.py reproduce "data/$MANIFEST" out | tee out/results.jsonl || true
+      - name: Upload and read back
+        run: node tool/scripts/studio-upload.mjs out/results.jsonl out
+      - name: Put the checksums on the branch (numbers only)
+        if: always()
+        working-directory: data
+        run: |
+          res="${MANIFEST%.json}.result.jsonl"
+          cp ../out/results.jsonl "$res" || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add "$res"
+          git diff --cached --quiet && exit 0
+          git commit -q -m "Studio results: $MANIFEST"
+          git pull -q --rebase origin brain-session
+          git push -q origin brain-session

@@ -1,0 +1,6 @@
+# Picture studio (session 16): the exact tools the session used, so the workflow re-makes the same pictures.
+rembg==2.0.92
+onnxruntime==1.29.0
+numpy==2.5.3
+pillow==13.0.0.post1
+opencv-python-headless==5.0.0.93

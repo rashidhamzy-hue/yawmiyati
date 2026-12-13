@@ -128,3 +128,22 @@ unapproved. Make contact sheets of their first pictures (`scripts/picture-sheets
 migration in the shape of `20261214120000_s13_main_pictures_small_stores.sql`: `pass` records the approval, `swap`
 puts a passing gallery photo first, `hide` hides the product until Taager adds a passing photo. The check must then
 show 0 unapproved. Products listed under `hidden_with_new_photo` get the same look.
+
+## Picture studio (session 16, 13 Dec 2026)
+
+A product whose supplier photos all fail the main-picture standard is not dropped before the studio has tried.
+1. Sheets: `python3 scripts/picture-studio.py sheet <dir> <photo ids…>` per product (OMP_NUM_THREADS=2, about 1.5 s a
+   photo; photos are cached outside the repository). For a wave: the picks whose `content.pictures.main_ok` is false
+   (held at publish), and every product hidden with `paused.kind = "main_picture"`.
+2. Review: helpers with `docs/handoff/STUDIO-HELPER-BRIEF.md` (about 10 products each), verdicts to JSON. The session
+   then looks at every approved result itself at full size beside the original (`look`), and drops any doubt.
+3. Manifest (numbers only, never a photo in git): `picture-studio.py entry <dir> <photo> <variant>` for each approval,
+   with a new id `studio-<uuid>.jpg`, as a JSON array in `studio/<name>.json` on the branch `brain-session`.
+4. Dispatch the workflow **Studio pictures upload** with `manifest=studio/<name>.json`: it re-makes each picture from
+   the supplier photo with the pinned tools (`scripts/picture-studio-requirements.txt`), keeps it only if it matches the
+   approved outline, uploads both sizes to the bucket `product-media`, reads them back, and writes
+   `studio/<name>.result.jsonl` (checksums) next to the manifest.
+5. A migration in the shape of `20261217110000_s16_studio_small_stores.sql`: register the pictures in
+   `studio_pictures`, then `studio_restore(store, listing, picture, alt, gallery, section, bundle_counted, session)` for
+   each. For a new pick that has not published yet, publish the page first (it is held as hidden by its picture),
+   then restore it. Then the nightly rerun: `store_picture_check` and `store_integrity_check` must show 0.

@@ -7,6 +7,7 @@
 // paused at once when `act` is on, with the reason shown to the owner). Server only, inside the monthly AI budget.
 import { callClaude, extractJson } from "./anthropic.ts";
 import type { Db } from "./db.ts";
+import { mediaUrl } from "./media-url.ts";
 
 export const REVIEW_KINDS = ["unclear_set_piece", "mistranslation", "wrong_photo", "title_mismatch", "unsupported_claim",
   "confusing_text", "weak_offer", "supplier_trace", "other"] as const;
@@ -140,8 +141,8 @@ export function shopperView(pg: Record<string, unknown>, priceMinor: number | nu
       : pg.free_delivery === true ? "delivery fee is added at the door; this product counts toward the store's free-delivery threshold" : "delivery fee is added at the door",
     sale: pg.sale ?? null, daily_offer: pg.daily ?? null, quantity_offers: pg.quantity_offers ?? [],
   };
-  const lead = media[0]?.id ? [`https://media.taager.com/${media[0].id}`] : [];
-  const pieces = bundle.map((b) => (b.image ? `https://media.taager.com/${b.image}` : null)).filter((x): x is string => !!x);
+  const lead = media[0]?.id ? [mediaUrl(media[0].id)] : [];
+  const pieces = bundle.map((b) => (b.image ? mediaUrl(b.image) : null)).filter((x): x is string => !!x);
   return { view, images: [...lead, ...pieces].slice(0, 6) };
 }
 
