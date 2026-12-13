@@ -25,13 +25,24 @@ reason (notes on `brain-session` under `ceiling/om-*.json`, for the ceiling repo
 scripts/picture-studio-requirements.txt` before making studio sheets, or every sheet is an error sheet (the model
 downloads on first use; its sha256 matches `MODEL_SHA256`).
 
-**Next: Iraq.** 607 undecided candidates (the widened pick). Wave 1 pick read and ready (89, single items, no
-bundles/multipacks, look-alikes, power tools, gaming, tablets, claims):
-`9144 16295 20303 19535 11936 13587 12003 10966 12628 10427 16094 20329 20170 17110 16327 10713 19343 14413 12586 18244
-9142 21581 18686 18569 16734 15499 14542 14409 13356 13036 11629 10806 10432 10315 10310 22683 18678 22378 22051 20901
-20780 13279 20862 20832 20138 19767 19540 19537 18935 18342 17622 17240 16933 15503 14463 14122 13400 13184 12948 12678
-12513 11295 10933 10685 10566 10237 10233 9815 9176 9019 19502 11071 12876 15846 19513 13631 13333 9806 19512 20444 19772
-19523 19500 19368 19150 19010 18568 18351 18249`. Then Egypt, Saudi, the ceiling report, the daily task back on.
+**Iraq wave 1 DONE** (build 4192b273, 89 picks read from names; the build priced 78): **31 published** (24 with a passing
+supplier photo, 7 through the studio); 13 page refusals; 34 no picture after the studio; the Gizzu power station left out
+(South African socket on the box); the plastic wardrobe hidden for its picture (clothes hang inside in its only clean
+photo). PRs #521 (pictures, 15 gallery photos dropped), #522 (two duplicate-check pairs recorded as different; an age
+"from 3 years" Taager does not give removed from the counting board), #523 (repair: see the warning below).
+Checks after the last rerun: price audit 0 flagged of 46, duplicates 0, unapproved pictures 0, integrity 0, amounts 0.
+Oman every-product live QA (after its second wave): 93 checks, 0 problems. Iraq's live QA is due after its next wave.
+
+**Warning (learned the hard way):** `brain_revise_page_core(store, listing, content)` takes the FULL analysis content
+(`brain_product_analysis.content`, as in `20261215110000_s13b_galleries_pages.sql`: `(c - 'issues') || patch`), not
+`brain_listings.page`. Passing the page wipes the product's section and stored picture verdicts (fixed by #523).
+
+**Taager add all:** Oman 21 waiting (owner told), UAE 16, Iraq 28 so far (ask when Iraq is finished).
+
+**Next: Iraq wave 2 onward.** Run the widened pick for `iq` (replace both `'sa'` filters, not the `case` lines; limit 300+).
+About 500 remain undecided, most of them «عرض» bundles or multipacks of products already decided; pick single items,
+one per family, skip what wave 1 decided. Then Egypt, Saudi, the ceiling report (notes on `brain-session` under
+`ceiling/`), and switch the daily product task back on.
 
 ## 0b. Third session 16 (13 Dec, afternoon): where it stopped
 
