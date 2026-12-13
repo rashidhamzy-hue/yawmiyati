@@ -7,7 +7,8 @@ import {assistantCopy} from "@/lib/store/assistant-copy";
 import {openAssistant} from "@/lib/store/assistant-open";
 import {previewCatalogActive,useOfferVersions} from "@/lib/store/offer-source";
 import {offerListing} from "@/lib/store/offer-version";
-import {SlidersHorizontal} from "lucide-react";
+import {SlidersHorizontal,Tag} from "lucide-react";
+import {SECTION_PAGE,isSectionSort,onOffer,sortSection,type SectionSort} from "@/lib/store/section-browse";
 import {ProductTile,GridSkeleton,gridClass,listingImage} from "./ProductTile";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
@@ -28,10 +29,11 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle}:{market:
  const page=usePageSeed(market),seed=page?.sectionRows??page?.rows??null;
  const [catalog,setCatalog]=useState<PublicListing[]|null>(()=>seed?byRank(seed):null);
  const copy=shopCopy(market),pc=pageCopy(market);
- const [visibleCount,setVisibleCount]=useState(16);
+ const [visibleCount,setVisibleCount]=useState(SECTION_PAGE);
  const [filtersOpen,setFiltersOpen]=useState(false);
  const offers=useOfferVersions(market);
- const [sort,setSort]=useState("featured");
+ const [sort,setSort]=useState<SectionSort>("featured");
+ const [offersOnly,setOffersOnly]=useState(false);
  const [failed,setFailed]=useState(false),[attempt,setAttempt]=useState(0);
  const [query,setQuery]=useState("");
  const [minPrice,setMinPrice]=useState("");
@@ -40,8 +42,8 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle}:{market:
  const [sub,setSub]=useState("");
  useEffect(()=>{setSub(new URLSearchParams(window.location.search).get("sub")??"");},[market,slug]);
  const chooseSub=(id:string)=>{setSub(id);const url=new URL(window.location.href);if(id)url.searchParams.set("sub",id);else url.searchParams.delete("sub");window.history.replaceState(window.history.state,"",url);};
- useEffect(()=>{setVisibleCount(16);setQuery("");setSort("featured");},[market,slug]);
- useEffect(()=>setVisibleCount(16),[query,sort,minPrice,maxPrice,sub]);
+ useEffect(()=>{setVisibleCount(SECTION_PAGE);setQuery("");setSort("featured");setOffersOnly(false);},[market,slug]);
+ useEffect(()=>setVisibleCount(SECTION_PAGE),[query,sort,minPrice,maxPrice,sub,offersOnly]);
  useEffect(()=>{
   if(previewCatalogActive()||offers.state!=="off"||!origin||!key){setCatalog([]);return;}
   let active=true;
@@ -64,30 +66,36 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle}:{market:
  let minMinor:number|undefined,maxMinor:number|undefined,invalidPrice=false;
  try{minMinor=minPrice?parseMinorUnits(market,minPrice):undefined;maxMinor=maxPrice?parseMinorUnits(market,maxPrice):undefined;}catch{invalidPrice=true;}
  if(minMinor!==undefined&&maxMinor!==undefined&&minMinor>maxMinor)invalidPrice=true;
- const shown=useMemo(()=>{const normalized=normalizeSearch(query);const result=approved.filter(x=>{const price=Number(x.price_minor);return (!activeSub||subOf.get(x.listing_id)===activeSub)&&(!normalized||normalizeSearch(x.title).includes(normalized))&&(minMinor===undefined||price>=minMinor)&&(maxMinor===undefined||price<=maxMinor);});if(sort==="popular")result.sort((a,b)=>(a.popularity_rank??Number.MAX_SAFE_INTEGER)-(b.popularity_rank??Number.MAX_SAFE_INTEGER));if(sort==="low"||sort==="high")result.sort((a,b)=>{const x=BigInt(a.price_minor),y=BigInt(b.price_minor);return (x===y?0:x<y?-1:1)*(sort==="low"?1:-1);});return result;},[approved,query,sort,minPrice,maxPrice,market,activeSub,subOf]);
+ // The "on offer" switch is shown only when the section holds such a product today (a lower price now, or delivery in the price).
+ const offerCount=approved.filter(onOffer).length,onlyOffers=offersOnly&&offerCount>0;
+ const shown=useMemo(()=>{const normalized=normalizeSearch(query);const result=approved.filter(x=>{const price=Number(x.price_minor);return (!activeSub||subOf.get(x.listing_id)===activeSub)&&(!onlyOffers||onOffer(x))&&(!normalized||normalizeSearch(x.title).includes(normalized))&&(minMinor===undefined||price>=minMinor)&&(maxMinor===undefined||price<=maxMinor);});return sortSection(result,sort);},[approved,query,sort,minPrice,maxPrice,market,activeSub,subOf,onlyOffers]);
+ const filtered=!!(activeSub||onlyOffers||query||minPrice||maxPrice);
+ const clearAll=()=>{chooseSub("");setOffersOnly(false);setQuery("");setMinPrice("");setMaxPrice("");};
  if(offers.state==="loading"||(offers.state==="off"&&catalog===null))return <section data-section-products="" aria-label={pc.sectionProducts} className="mt-6 min-h-[33rem] sm:min-h-[24rem]" aria-busy="true"><GridSkeleton count={4}/></section>;
  if(failed)return <section data-section-products="" aria-label={pc.sectionProducts}><CatalogUnavailable market={market} onRetry={()=>setAttempt(n=>n+1)}/></section>;
  if(!approved.length)return <section data-section-products="" aria-label={pc.sectionProducts} className="ym-card mt-6 flex min-h-[20rem] flex-col items-center justify-center px-5 py-10 text-center sm:min-h-[20rem]"><h2 className="ym-h3">{copy.sectionEmptyTitle}</h2><p className="ym-body mt-2">{copy.sectionEmptyBody}</p><a href={"/"+market+"/search"} className="btn-outline mt-5">{copy.allProducts}</a></section>;
  return <section data-section-products="" aria-label={pc.sectionProducts} className="mt-6 space-y-4">
   <div className="flex items-end justify-between gap-3">
    <h2 className="ym-h2">{pc.productsOf(categoryTitle)}</h2>
-   <span className="text-xs text-muted-foreground">{copy.productsCount(approved.length)}</span>
+   <span className="text-xs text-muted-foreground" data-section-count="" aria-live="polite">{copy.productsCount(filtered&&!invalidPrice?shown.length:approved.length)}</span>
   </div>
   {offers.state==="ready"&&<p role="note" className="rounded-xl border border-dashed p-3 text-xs">{pc.previewOnly}</p>}
   {subs.length>=2&&<div role="group" aria-label={copy.subLabel} data-sub-sections="" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap">
    {[{id:"",label:copy.subAll,count:approved.length},...subs].map(x=><button key={x.id} type="button" data-sub={x.id} aria-pressed={activeSub===x.id} onClick={()=>chooseSub(x.id)} className={"inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-xs font-semibold "+(activeSub===x.id?"border-primary bg-primary-soft text-primary":"bg-card text-foreground")}>{x.label}<span className="text-muted-foreground">{x.count}</span></button>)}
   </div>}
   <div>
-   <div className="flex items-center gap-2"><select data-sort="" aria-label={copy.sortLabel} value={sort} onChange={e=>setSort(e.target.value)} className="field min-h-11 min-w-0 flex-1 text-sm sm:max-w-xs">{approved.some(row=>row.popularity_rank!==undefined)&&<option value="popular">{pc.mostPopular}</option>}<option value="featured">{copy.sortFeatured}</option><option value="low">{copy.sortLow}</option><option value="high">{copy.sortHigh}</option></select><button type="button" aria-expanded={filtersOpen} aria-controls="category-filters" data-filter-toggle="" onClick={()=>setFiltersOpen(v=>!v)} className="btn-quiet shrink-0"><SlidersHorizontal className="h-4 w-4" aria-hidden="true"/>{copy.filter}{(query||minPrice||maxPrice)?" •":""}</button></div>
-   <div id="category-filters" className={(filtersOpen?"grid":"hidden")+" mt-2 gap-2 sm:grid-cols-3"}><input type="search" data-section-search="" aria-label={pc.searchInThisSection} placeholder={copy.searchInSection} value={query} onChange={e=>setQuery(e.target.value)} className="field min-h-11 min-w-0 text-sm sm:col-span-2"/><div className="grid grid-cols-2 gap-2"><input inputMode="decimal" aria-label={pc.lowestPrice} placeholder={copy.priceFrom} value={minPrice} onChange={e=>setMinPrice(e.target.value)} className="field min-w-0 text-sm"/><input inputMode="decimal" aria-label={pc.highestPrice} placeholder={copy.priceTo} value={maxPrice} onChange={e=>setMaxPrice(e.target.value)} className="field min-w-0 text-sm"/></div></div>
+   <div className="flex items-center gap-2"><select data-sort="" aria-label={copy.sortLabel} value={sort} onChange={e=>{if(isSectionSort(e.target.value))setSort(e.target.value);}} className="field min-h-11 min-w-0 flex-1 text-sm sm:max-w-xs"><option value="featured">{copy.sortFeatured}</option><option value="newest">{copy.sortNewest}</option><option value="low">{copy.sortLow}</option><option value="high">{copy.sortHigh}</option><option value="offers">{copy.sortOffers}</option></select>{offerCount>0&&<button type="button" data-filter-offer="" aria-pressed={onlyOffers} onClick={()=>setOffersOnly(v=>!v)} className={"inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold "+(onlyOffers?"border-primary bg-primary-soft text-primary":"bg-card text-foreground")}><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.filterOffers}<span className="text-muted-foreground">{offerCount}</span></button>}<button type="button" aria-expanded={filtersOpen} aria-controls="category-filters" data-filter-toggle="" onClick={()=>setFiltersOpen(v=>!v)} aria-label={copy.filter} className="btn-quiet shrink-0 max-[430px]:min-w-11 max-[430px]:px-3"><SlidersHorizontal className="h-4 w-4" aria-hidden="true"/><span className="max-[430px]:sr-only">{copy.filter}</span>{(query||minPrice||maxPrice)?" •":""}</button></div>
+   <div id="category-filters" data-price-range="" className={(filtersOpen||query||minPrice||maxPrice?"grid":"hidden")+" mt-2 gap-2 sm:grid-cols-3"}><input type="search" data-section-search="" aria-label={pc.searchInThisSection} placeholder={copy.searchInSection} value={query} onChange={e=>setQuery(e.target.value)} className="field min-h-11 min-w-0 text-sm sm:col-span-2"/><div className="grid grid-cols-2 gap-2"><input inputMode="decimal" aria-label={pc.lowestPrice} placeholder={copy.priceFrom} value={minPrice} onChange={e=>setMinPrice(e.target.value)} className="field min-w-0 text-sm"/><input inputMode="decimal" aria-label={pc.highestPrice} placeholder={copy.priceTo} value={maxPrice} onChange={e=>setMaxPrice(e.target.value)} className="field min-w-0 text-sm"/></div></div>
   </div>
   {invalidPrice&&<p role="alert" className="text-sm text-destructive">{copy.priceRangeError}</p>}{!invalidPrice&&!shown.length&&<div role="status" className="ym-card p-4 text-sm"><p>{copy.noResults}</p>
+   {filtered&&<button type="button" className="mt-3 block min-h-11 font-bold underline underline-offset-4" onClick={clearAll} data-clear-filters="">{pc.clearFilters}</button>}
    <button type="button" className="mt-3 font-bold underline underline-offset-4" onClick={()=>openAssistant()} data-ask-assistant="">{assistantCopy(market).searchEmptyAsk}</button></div>}
   <div className={gridClass}>
    {/* Tiles load lazily: the section banner above them is the largest thing on the page, and since the products come
        with the first HTML (session 8) eager tiles competed with it (lab LCP 4.0 -> 5.1 s). On-screen tiles still load. */}
-   {shown.slice(0,visibleCount).map(item=><ProductTile key={item.listing_id} item={item} market={market} image={imageByListing.get(item.listing_id)??listingImage(item)}/>)}
+   {(invalidPrice?[]:shown).slice(0,visibleCount).map(item=><ProductTile key={item.listing_id} item={item} market={market} image={imageByListing.get(item.listing_id)??listingImage(item)}/>)}
   </div>
-  {shown.length>visibleCount&&<div className="pt-2 text-center"><button className="btn-outline" onClick={()=>setVisibleCount(n=>n+16)}>{copy.loadMore}</button></div>}
+  {/* A long section stays light: 16 cards first, 16 more with each tap, and the count says how far she is. */}
+  {!invalidPrice&&shown.length>visibleCount&&<div className="pt-2 text-center"><p className="mb-3 text-xs text-muted-foreground" data-shown-of="">{Math.min(visibleCount,shown.length)} / {shown.length}</p><button type="button" data-load-more="" className="btn-outline" onClick={()=>setVisibleCount(n=>n+SECTION_PAGE)}>{copy.loadMore}</button></div>}
  </section>;
 }

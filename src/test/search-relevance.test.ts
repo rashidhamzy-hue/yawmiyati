@@ -25,6 +25,7 @@ describe("search relevance on the real Saudi catalogue",()=>{
  it("keeps precision@5 at 0.95 or better and the first answer right 98% of the time",()=>{
   const m=measure();
   // Measured 10 Dec 2026: 0.896 / 0.924 before the ranking change, 0.97+ / 0.99 after.
+  // 13 Dec 2026 (section words and endings tightened for the smaller stores): 0.9746 / 1.000 before, 0.9701 / 0.992 after («علب تخزين» is the one query that lost).
   expect(m.precision,m.weak.join("\n")).toBeGreaterThanOrEqual(0.95);
   expect(m.top1,m.weak.join("\n")).toBeGreaterThanOrEqual(0.98);
  });

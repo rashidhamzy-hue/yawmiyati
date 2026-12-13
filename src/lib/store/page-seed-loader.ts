@@ -9,6 +9,7 @@ import {ssrPublicRequest,ssrSeedRequest} from "./ssr-public-request";
 import {publicBrowserConfig} from "./staging-public-config";
 import {workerSafeFetch} from "@/lib/seo/route-head";
 import type {PageSeed} from "./page-seed";
+import {notFound} from "@tanstack/react-router";
 import {sectionCounts,sectionPictures} from "./sections";
 
 const SSR_SEED_TIMEOUT_MS=1500;
@@ -54,4 +55,15 @@ export async function loadPageSeed(market:MarketCode,parts:{rows?:boolean;counts
   if(Object.keys(pieces).length)seed.pieces=pieces;
  }
  return seed.rows||seed.sectionCounts||seed.offers||seed.daily!==undefined?seed:null;
+}
+/**
+ * A set page's seed, or a real 404 (13 Dec 2026: an unknown set answered 200 with an empty page). Only when the server
+ * READ the store's offers and no set on sale has this name; an address no set can have is a 404 at once. A read that
+ * failed (no seed, or no offers in it) decides nothing: the page loads the set in the browser, as before.
+ */
+export function setSeedOr404(slug:string,seed:PageSeed|null):PageSeed|null{
+ if(typeof window!=="undefined")return seed;
+ if(!/^[a-z0-9][a-z0-9_-]{0,139}$/.test(slug))throw notFound();
+ if(seed?.offers&&!seed.offers.bundles.some(b=>b.slug===slug))throw notFound();
+ return seed;
 }

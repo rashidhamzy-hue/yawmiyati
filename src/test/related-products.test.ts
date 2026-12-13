@@ -12,7 +12,7 @@ const JUDGED:readonly (readonly [string,string])[]=[
  ["كرسي طعام","كرسي|مقعد|اريك"],["مروحة","مروح"],["قلاية هوائية","قلاي|قدر|طنجر|صانع|فرن|مقلا|طباخ|شواي|صاج|موقد|جهاز|ماكين|ال[هة]"],
  ["جهاز تدليك الرقبة","تدليك|مساج|مدلك"],["ممسحة","ممسح"],["سكوتر","سكوتر|دراج|عرب|سيار|شاحن|قطار"],
  ["ماكينة حلاقة","حلاق|تشذيب|ازال|شمع|اظافر|موس|نتف"],["ساعة حائط","ساع|مصباح|اباجور|فانوس|اضاء|ديكور|الواح|طاول|عمود|مكتب|سجاد|كشاف|نبات|زراع|مرا|ورق"],
- ["ميزان مطبخ","ميزان|ادا[هة]|قطاع|خرام|مفرم|مقشر|مبشر|محضر|هراس|مقص|لوح|مطحن|ملاقط|ملقاط|مكبس|مقوار"],["عطر","عطر|مبخر|بخور|معطر|مناشف|جسم|ليف|جوارب|قدم"],
+ ["ميزان مطبخ","ميزان|ادا[هة]|قطاع|خرام|مفرم|مقشر|مبشر|محضر|هراس|مقص|لوح|مطحن|ملاقط|ملقاط|مكبس|مقوار"],
 ];
 describe("similar products on the real Saudi catalogue",()=>{
  it("every pick is in the product's own section, and never the product itself",()=>{
@@ -23,6 +23,9 @@ describe("similar products on the real Saudi catalogue",()=>{
  });
  it("shows nothing rather than unrelated products (the review found a power socket beside chairs)",()=>{
   expect(shelf("مشترك كهرباء")).toEqual([]);expect(shelf("شواية فحم")).toEqual([]);
+  // 13 Dec 2026: a perfume used to sit beside a towel warmer («جهاز تسخين المناشف», the same "body" sub-section by a
+  // guess). With one other perfume in the store there is no shelf: one product is not a shelf.
+  expect(shelf("عطر بيري")).toEqual([]);
   const none={...listings[0]!,listing_id:"x",slug:"x",approved_category_slugs:[]} as PublicListing;
   expect(relatedProducts(none,listings)).toEqual([]);
  });

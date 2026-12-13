@@ -42,8 +42,16 @@ async function main(){
      assert.ok(!schema.some(raw=>/"@type"\s*:\s*"(Product|Offer)"/.test(raw)),label+": commercial schema leaked");
      const hero=page.locator("main > #store-hero:first-child");
      assert.equal(await hero.count(),1,label+": country hero must open the homepage");
-     // The sections, today's offers and the three promises share one column (10 Dec 2026): the sections open it.
-     assert.equal(await page.locator("#store-hero + div > #discover:first-child").count(),1,label+": department discovery must follow hero");
+     // The first shelf, the sections, today's offers and the three promises share one column. When the store has products,
+     // the first shelf opens it, right under the opening picture (13 Dec 2026), and its first card starts in the first screen.
+     assert.equal(await page.locator("#store-hero + div > #discover").count(),1,label+": department discovery must follow hero");
+     const firstShelf=page.locator("#store-hero + div > [data-home-first-shelf]:first-child");
+     if(await page.locator("[data-home-first-shelf]").count()){
+      assert.equal(await firstShelf.count(),1,label+": the first product shelf must open the column under the hero");
+      const card=await firstShelf.locator("[data-product-tile]").first().boundingBox();
+      const view=page.viewportSize();
+      assert.ok(card&&view&&card.y+card.height*0.5<view.height,label+": the first product must start in the first screen (top "+Math.round(card?.y??-1)+" px)");
+     }else assert.equal(await page.locator("#store-hero + div > #discover:first-child").count(),1,label+": without products the sections open the column");
      assert.equal(await page.locator("[data-home-promise]").count(),1,label+": the three promises must appear once");
      // Today's offers sit between the sections and the shelf when the day has approved offers (real from 2 Dec 2026).
      assert.equal(await page.locator("#store-hero + div + #collection").count(),1,label+": product shelf (or today's offers) must follow department discovery");
@@ -54,7 +62,7 @@ async function main(){
      assert.ok(await departmentPhoto.count(),label+": department photo missing");
      const firstBox=await firstDepartment.boundingBox();
      assert.ok(firstBox&&firstBox.y+60<900,label+": department discovery below first viewport");
-     const firstShoppingTile=page.locator("#collection nav a, #collection article a").first();
+     const firstShoppingTile=page.locator("[data-home-first-shelf] article a, #collection nav a, #collection article a").first();
      assert.ok(await firstShoppingTile.count(),label+": approved product or editorial browsing tile missing");
      const lovProxyImages=await page.locator('main img[src^="/__l5e/"]').count();
      if(lovProxyImages){

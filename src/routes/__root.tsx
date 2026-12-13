@@ -20,6 +20,9 @@ import { COUNTRY_SLOT_PRECHECK_SCRIPT } from "@/lib/store/visitor-country";
 import {img} from "@/lib/store/images";
 import {chromeCopy,marketFromPath} from "@/lib/store/chrome-copy";
 import {pageCopy} from "@/lib/store/page-copy";
+import {MARKET_CODES} from "@/lib/seo/site";
+import {marketIdentity} from "@/lib/store/market-identity";
+import {Flag} from "@/components/store/Flag";
 import {ArrowRight,RefreshCw,Search} from "lucide-react";
 
 function useChrome(){
@@ -28,16 +31,20 @@ function useChrome(){
  return {market,copy:chromeCopy(market)};
 }
 function NotFoundComponent() {
- const {market,copy}=useChrome(),home="/"+market;
- return <main dir="rtl" className="min-h-screen bg-background px-4 py-12 text-foreground sm:py-20">
+ const pathname=useRouterState({select:state=>state.location.pathname});
+ const {market,copy}=useChrome();
+ // An address outside every store (/kw, /qa, /bh…) is not a Saudi page: it offers the five stores (13 Dec 2026).
+ const inStore=/^\/(?:sa|ae|om|eg|iq)(?:\/|$)/.test(pathname),home=inStore?"/"+market:"/?choose=1";
+ return <main dir="rtl" data-not-found={inStore?"store":"site"} className="min-h-screen bg-background px-4 py-8 text-foreground sm:py-20">
    <div className="mx-auto max-w-5xl overflow-hidden rounded-[2rem] border bg-card shadow-soft lg:grid lg:grid-cols-2">
-    <img src={img["cat-home"]} alt={copy.notFoundAlt} width={1200} height={800} className="h-56 w-full object-cover lg:h-full" loading="lazy"/>
-    <div className="flex flex-col justify-center px-7 py-12 sm:px-12">
+    <img src={img["cat-home"]} alt={copy.notFoundAlt} width={1200} height={800} className="h-40 w-full object-cover sm:h-56 lg:h-full" loading="lazy"/>
+    <div className="flex flex-col justify-center px-7 py-9 sm:px-12 sm:py-12">
      <a href={home} className="font-display text-2xl font-extrabold text-primary">{copy.brand}<span className="text-gold">.</span></a>
-     <p className="mt-7 text-sm font-bold text-muted-foreground">{copy.notFoundBadge}</p>
+     <p className="mt-6 text-sm font-bold text-muted-foreground">{copy.notFoundBadge}</p>
      <h1 className="ym-h2 mt-3">{copy.notFoundTitle}</h1>
-     <p className="ym-body mt-4">{copy.notFoundBody}</p>
-     <div className="mt-8 flex flex-wrap gap-3"><a href={home} className="btn-primary"><ArrowRight className="h-4 w-4" aria-hidden="true"/>{copy.notFoundHome}</a><a href={home+"#discover"} className="btn-outline"><Search className="h-4 w-4" aria-hidden="true"/>{copy.notFoundBrowse}</a></div>
+     <p className="ym-body mt-4">{inStore?copy.notFoundBody:copy.notFoundBodySite}</p>
+     {inStore?<div className="mt-8 flex flex-wrap gap-3"><a href={home} className="btn-primary"><ArrowRight className="h-4 w-4" aria-hidden="true"/>{copy.notFoundHome}</a><a href={home+"#discover"} className="btn-outline"><Search className="h-4 w-4" aria-hidden="true"/>{copy.notFoundBrowse}</a></div>
+     :<nav aria-label={copy.chooserStoresLabel} className="mt-6 flex flex-wrap gap-2">{MARKET_CODES.map(m=><a key={m} href={"/"+m} className="inline-flex min-h-11 items-center gap-2 rounded-full border bg-background px-4 text-sm font-bold"><Flag code={m}/>{marketIdentity[m].name}</a>)}</nav>}
     </div>
    </div>
  </main>;
@@ -113,8 +120,10 @@ function RootComponent() {
   return (
     <>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      {/* Before the page: on a product, set, cart or order page (phones) and on the store chooser the consent question is
+          an ordinary block above the page; everywhere else it floats above the bottom edge (AnalyticsRoot.tsx). */}
       <AnalyticsRoot />
+      <Outlet />
     </>
   );
 }

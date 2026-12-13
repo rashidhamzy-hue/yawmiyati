@@ -23,7 +23,7 @@ describe("every storefront speaks the same clear Arabic",()=>{
  it("uses the same words in every market and changes only local facts",()=>{
   expect(chromeCopy("eg").formPhone).toBe("رقم الموبايل");expect(chromeCopy("sa").formPhone).toBe("رقم الجوال");
   expect(chromeCopy("ae").formPhone).toBe("رقم الجوال");expect(chromeCopy("om").formPhone).toBe("رقم الجوال");expect(chromeCopy("iq").formPhone).toBe("رقم الموبايل");
-  for(const key of ["notFoundTitle","openSearch","errorBody","consentText","formCall"] as const)expect(new Set(all.map(m=>chromeCopy(m)[key])).size).toBe(1);
+  for(const key of ["notFoundTitle","openSearch","errorBody","consentQuestion","formCall"] as const)expect(new Set(all.map(m=>chromeCopy(m)[key])).size).toBe(1);
   for(const key of ["orderNow","addToCart","cartEmptyTitle","orderRefused","relatedTitle"] as const)expect(new Set(all.map(m=>marketDictionary(m).shop[key])).size).toBe(1);
   expect(marketDictionary("ae").shop.destination).toBe("الإمارة");expect(marketDictionary("eg").shop.destination).toBe("المحافظة");
   expect(marketFromPath("/iq/p/x")).toBe("iq");expect(marketFromPath("/admin")).toBe("sa");expect(marketFromPath("/")).toBe("sa");

@@ -18,6 +18,8 @@ import {publicBrowserConfig} from "@/lib/store/staging-public-config";
 import {productMediaPath} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {commerceFacts} from "./commerce-facts";
+import {ssrPublicRequest} from "@/lib/store/ssr-public-request";
+import {workerSafeFetch} from "./route-head";
 import {fetchPolicyFacts,policySentences,type PolicyFacts} from "@/lib/store/policy-facts";
 import {
  DEFAULT_MARKET,MARKET_CODES,SHARED_INFO_TOPICS,SITE_ORIGIN,hostMayBeIndexed,
@@ -26,9 +28,17 @@ import {
 
 export type CatalogReader=(market:MarketCode)=>Promise<PublicListing[]>;
 
+/**
+ * How the crawler files read the catalogue inside the Worker: its own copy of the public answers when registered
+ * (server.ts), else the database through a fetch the Workers runtime accepts. 13 Dec 2026: these files used the plain
+ * `fetch` with the browser's `cache` and `redirect` options, which the runtime refuses (CLAUDE.md), so every sitemap,
+ * llms.txt and feed on the live store listed NO product: the failure was caught and read as an empty catalogue.
+ */
+const SEO_READ_TIMEOUT_MS=8000;
+const seoRequest=():typeof fetch=>ssrPublicRequest()??workerSafeFetch(SEO_READ_TIMEOUT_MS);
 const defaultCatalog:CatalogReader=market=>{
  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
- return fetchPublicCatalog(origin,key,market);
+ return fetchPublicCatalog(origin,key,market,seoRequest());
 };
 
 /** Released products only; an unreachable catalog yields an empty list, never an error page. */
@@ -65,7 +75,7 @@ function alternates(suffix:string):string{
 /** Slugs of the owner-approved sets on sale in a market (the offers page lists them). */
 export type SetReader=(market:MarketCode)=>Promise<string[]>;
 const SET_SLUG=/^[a-z0-9][a-z0-9_-]{0,139}$/;
-const defaultSets:SetReader=async market=>(await fetchStoreOffers(market)).bundles.map(b=>b.slug);
+const defaultSets:SetReader=async market=>(await fetchStoreOffers(market,seoRequest())).bundles.map(b=>b.slug);
 async function releasedSets(read:SetReader,market:MarketCode):Promise<string[]>{
  try{return [...new Set(await read(market))].filter(slug=>SET_SLUG.test(slug)&&!slug.startsWith("sim-")&&!slug.includes("demo"));}
  catch{return [];}
@@ -211,7 +221,7 @@ export async function handleSeoRequest(request:Request,read:CatalogReader=defaul
  if(facts){
   const m=facts[1] as MarketCode;
   let policy:PolicyFacts|null=null;
-  try{const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);policy=await fetchPolicyFacts(origin,key,m);}catch{policy=null;}
+  try{const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);policy=await fetchPolicyFacts(origin,key,m,seoRequest());}catch{policy=null;}
   return text(JSON.stringify(storeFacts(m,policy)),"application/json");
  }
  const sitemap=/^\/sitemaps\/(sa|ae|om|eg|iq)\.xml$/.exec(path);

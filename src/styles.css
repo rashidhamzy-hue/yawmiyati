@@ -279,15 +279,14 @@ summary::-webkit-details-marker { display: none; }
 /* One floating thing at a time on phones (session 7).
    Browse pages: the tab bar. Product page: the buy bar replaces it. Cart and order page: the order bar replaces it.
    The assistant has no bubble on phones (it opens from the tab bar as a full-screen sheet). */
-/* The consent question at the top, decided by the address in the first HTML (AnalyticsRoot): everywhere on the store
-   chooser (its list of countries reaches the bottom edge), on phones on a product or set page (the buy bar owns the bottom). */
-[data-consent-banner][data-consent-top="always"] { bottom: auto; top: calc(env(safe-area-inset-top) + .5rem); }
-@media (max-width: 767px) { [data-consent-banner][data-consent-top] { bottom: auto; top: calc(env(safe-area-inset-top) + .5rem); } }
+/* The consent question as an ordinary block above the page, decided by the address in the first HTML (AnalyticsRoot):
+   everywhere on the store chooser (its list of countries reaches the bottom edge), and on phones wherever a buy bar or an
+   order bar owns the bottom edge (product, set, cart, order page). It pushes the page down and covers no control. */
+[data-consent-banner][data-consent-flow="always"] { position: static; margin: .5rem auto; width: calc(100% - 1rem); }
+@media (max-width: 767px) { [data-consent-banner][data-consent-flow] { position: static; margin: .5rem; width: auto; } }
 @media (max-width: 767px) {
   body.yawmiyati-product-page nav.store-mobile-nav, body.yawmiyati-order-bar nav.store-mobile-nav { display: none; }
   body.yawmiyati-product-page, body.yawmiyati-order-bar { --mobile-nav-height: 0px; }
-  /* Where a buy bar or an order bar owns the bottom edge, the consent question sits at the top (session 8: it covered the price and the buy buttons). */
-  body.yawmiyati-product-page [data-consent-banner], body.yawmiyati-order-bar [data-consent-banner] { bottom: auto; top: calc(env(safe-area-inset-top) + .5rem); }
 }
 /* The buy bar and the order bar: solid, above the home indicator, never see-through. */
 .ym-order-bar {

@@ -265,6 +265,13 @@ async function allProducts(browser,m,report){
   const j=await r.json(),list=Array.isArray(j)?j:(j.rows||j.items||j.products||[]);rows.push(...list);if(list.length<100)break;}
  console.log(m+": "+rows.length+" products");
  if(!rows.length){report.push({label:m+"-every-product",problems:["the catalogue lists no product"]});return;}
+ // The store's sitemap lists every product the catalogue shows, and nothing the catalogue does not show (it stays unreachable for search engines until indexing is switched on: robots.txt).
+ {const r=await fetch(base+"/sitemaps/"+m+".xml"),xml=r.ok?await r.text():"",listed=new Set([...xml.matchAll(/<loc>[^<]*\/p\/([^<]+)<\/loc>/g)].map(x=>decodeURIComponent(x[1])));
+  const missing=rows.filter(x=>!listed.has(x.slug)).map(x=>x.slug),extra=[...listed].filter(x=>!rows.some(y=>y.slug===x));
+  const problems=[];if(!r.ok)problems.push("the sitemap answered "+r.status);
+  if(missing.length)problems.push(missing.length+" products are not in the sitemap: "+missing.slice(0,5).join(", "));
+  if(extra.length)problems.push(extra.length+" sitemap addresses are not in the catalogue: "+extra.slice(0,5).join(", "));
+  console.log(m+": sitemap lists "+listed.size+" of "+rows.length+" products");report.push({label:m+"-sitemap-products",problems});if(problems.length)console.log("PROBLEMS "+m+"-sitemap-products\n  - "+problems.join("\n  - "));}
  for(const width of [390,1280]){
   const context=await browser.newContext({viewport:{width,height:width===390?844:900},deviceScaleFactor:1,locale:"ar"});
   await context.addInitScript(()=>{try{localStorage.setItem("yawmiyati.consent","denied");}catch{}});
@@ -285,7 +292,23 @@ async function allProducts(browser,m,report){
      const chip=[...product.querySelectorAll(".ym-chip")].some(c=>/طقم/.test(c.textContent||""));
      if(chip&&!isSet)p.push("shows «طقم» but the catalogue does not call it a set");
      if(!chip&&isSet)p.push("a set without its «طقم» chip");
-     return p;},{title:row.title,isSet:row.kind==="bundle"});
+     // Ready for launch day (13 Dec 2026): every product page carries Product structured data that says what the page says.
+     const nodes=[...document.querySelectorAll('script[type="application/ld+json"]')].flatMap(x=>{try{const j=JSON.parse(x.textContent||"");return Array.isArray(j)?j:j["@graph"]||[j];}catch{return [{"@type":"unparsable"}];}});
+     const prod=nodes.find(n=>n["@type"]==="Product"),offer=prod&&(Array.isArray(prod.offers)?prod.offers[0]:prod.offers);
+     if(!prod)p.push("no Product structured data");
+     else{
+      if(!prod.name||!String(prod.name).trim())p.push("Product structured data has no name");
+      if(!(Array.isArray(prod.image)?prod.image.length:prod.image))p.push("Product structured data has no image");
+      if(!offer||!(Number(offer.price)>0))p.push("Product structured data has no price");
+      else if(offer.priceCurrency!==currency)p.push("Product structured data says "+offer.priceCurrency+", the store sells in "+currency);
+      if(offer&&!/InStock$/.test(String(offer.availability||"")))p.push("Product structured data does not say the product is in stock");
+      if(offer&&!String(offer.url||prod.url||"").endsWith("/p/"+slug))p.push("Product structured data names another address: "+(offer.url||prod.url));
+     }
+     if(nodes.some(n=>n["@type"]==="unparsable"))p.push("structured data that cannot be read");
+     if(nodes.some(n=>n.aggregateRating||n.review))p.push("structured data claims ratings or reviews (the store has none)");
+     const canonical=document.querySelector('link[rel="canonical"]')?.getAttribute("href")||"";
+     if(!canonical.endsWith("/p/"+slug))p.push("the canonical address is «"+canonical+"»");
+     return p;},{title:row.title,isSet:row.kind==="bundle",currency:row.currency,slug:row.slug});
     const problems=[...new Set([...await page.evaluate(inspect),...extra])];
     if(width===390||problems.length)await page.screenshot({path:path.join(out,label+".png"),animations:"disabled"});
     report.push({label,problems});if(problems.length)console.log("PROBLEMS "+label+"\n  - "+problems.join("\n  - "));

@@ -1,4 +1,4 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026)
+# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 13 Dec 2026)
 
 Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
 `yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
@@ -99,12 +99,25 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - Code that runs in the Workers runtime never passes `redirect` or `cache` to `fetch` (use `workerSafeFetch`).
 - `bun run build` before `bun run test` (the route tree is generated). Do not edit `src/routeTree.gen.ts`.
 - Search and "similar products" are measured: `src/test/search-relevance.test.ts` (132 queries on real Saudi titles,
-  precision@5 ≥ 0.95) and `related-products.test.ts`. Change `smart-search.ts`, `recommendations.ts` or
-  `sub-sections.ts` only with those tests; a shelf shows nothing rather than unrelated products.
+  precision@5 ≥ 0.95), `search-relevance-markets.test.ts` (131 queries written from the UAE, Oman, Egypt and Iraq titles,
+  precision@5 ≥ 0.95 in each store, where an unrelated answer counts against it) and `related-products.test.ts`. Change
+  `smart-search.ts`, `recommendations.ts` or `sub-sections.ts` only with those tests; a shelf shows nothing rather than
+  unrelated products. A section word in search answers by section only when it names the section itself.
+- The shopper's first screen is measured (13 Dec): workflow "Shopping probe (live)" (`scripts/shop-probe.cjs`) prints the
+  consent prompt's height and what it covers, where the first product starts on the home page, the section page's sort
+  and filters, card sizes, how unknown addresses answer and what the sitemaps list. Run it before and after a change to
+  the home page, the header, the consent prompt or the cards. The home page's first shelf sits right under the hero; the
+  consent prompt is one bar that covers no fixed control (an ordinary block at the top on product, set, cart and order
+  pages on phones, and on the store chooser).
+- An address the store does not have answers 404, never 200 with an empty page: an unknown section
+  (`storeSection`), a product the database says it does not have (`loadProductSeo`; a failed read is not a 404), and
+  anything outside the five stores (the root 404 offers the five stores).
 - A page's title, description, robots and share card come from `shareMeta` (`src/lib/seo/share-meta.ts`).
 - Returns, delivery and payment sentences state confirmed facts only (`customer-service-copy.ts`; a window confirmed
   in /admin → Taager's rules reaches the assistant's facts through `policy-facts.ts`; the pages read the dictionary, so
-  write a newly confirmed window there too). Iraq: 14 days for a defective or different product (owner, 10 Dec).
+  write a newly confirmed window there too). The windows the stores state today: Saudi Arabia and UAE: 7 days.
+  Oman: 15 days for a defective or different product. Egypt and Iraq: 14 days for a defective or different product
+  (owner, 10 and 11 Dec). README repeats the customer sentences word for word (`src/test/readme-policies.test.ts`).
 - Status words: VERIFIED LIVE, DATABASE-TESTED, CI-PASSED, SOURCE-ONLY. Never call SOURCE-ONLY done.
 
 ## 4. Where things are
@@ -126,12 +139,14 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database` |
-| Latest session handoffs | `docs/handoff/SESSION-14.md`, `SESSION-13.md` |
+| Latest session handoffs | `docs/handoff/SESSION-15.md`, `SESSION-14.md` |
+| Section page sort, on-offer filter, paging | `src/lib/store/section-browse.ts`, `src/components/store/ApprovedCategoryProductGrid.tsx` |
+| Live measuring | `scripts/shop-probe.cjs` (workflow "Shopping probe (live)"), `scripts/design-qa.cjs` (live QA; with "every product" it also checks each page's Product structured data and the store's sitemap) |
 | Integrity tools | `scripts/integrity-export.mjs` (workflow "Integrity export": listings, Taager photos and texts, `market.md`), `integrity-pages.ts`, `integrity-duplicates.py`, `integrity-prices.sql`, `picture-sheets.sh`; `brain_daily_rerun(store)` starts the nightly loop by hand (a migration; refused 03:15-04:05 UTC) |
 | History | `docs/archive/` (index in its README) |
 
 Workflows (GitHub Actions): Commerce checks (CI), Deploy Yawmiyati Brain (edge functions, on merge), Staging SQL,
-Staging storefront QA (live), QA screenshots to a branch (`qa-shots`), Lighthouse staging, Brain session answers,
+Staging storefront QA (live), Shopping probe (live), QA screenshots to a branch (`qa-shots`), Lighthouse staging, Brain session answers,
 Taager sync reminder, Connector site files (Hostinger). The storefront itself deploys from `main` through Cloudflare's
 own GitHub build.
 
@@ -144,8 +159,9 @@ own GitHub build.
    a control file on the `brain-session` branch, answer page requests with helpers
    (`docs/handoff/SESSION-HELPER-BRIEF.md`), send with `scripts/session-send.sh`, publish with `price_check`, then the
    owner runs "Taager add all" for that store.
-4. A session cannot reach the store or download workflow artifacts: read QA pictures from the `qa-shots` branch and
-   check the database with read-only SQL.
+4. A session cannot reach the store or download workflow artifacts: read QA pictures from the `qa-shots` branch,
+   read numbers from a workflow's log (`gh api repos/<owner>/<repo>/actions/jobs/<id>/logs`: the probe and Lighthouse
+   print theirs there) and check the database with read-only SQL.
 5. End every session with `docs/handoff/SESSION-<n>.md` and a project doc `claude/update-<date>-….md`: what changed,
    what was tested and the numbers, what still blocks launch, exactly what the owner must do.
 

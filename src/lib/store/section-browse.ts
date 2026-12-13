@@ -1,0 +1,34 @@
+import type {PublicListing} from "./public-catalog";
+/**
+ * Sorting and the "on offer" filter of a section page (session 15, 13 Dec 2026). Pure, so it is measured by
+ * src/test/section-browse.test.ts on the real catalogue. Every order is stable: products that tie keep the store's own
+ * order (the brain's rank), so a page never reshuffles between two visits.
+ */
+export const SECTION_SORTS=["featured","newest","low","high","offers"] as const;
+export type SectionSort=typeof SECTION_SORTS[number];
+export const isSectionSort=(v:string):v is SectionSort=>(SECTION_SORTS as readonly string[]).includes(v);
+/** How many cards a section shows first, and how many each «عرض المزيد» adds. */
+export const SECTION_PAGE=16;
+/**
+ * "On offer" on a card means something the shopper gets today without doing anything: a lower price that is running now,
+ * or delivery inside the price. A quantity deal (296 of 343 Saudi products have one) is not counted here: nearly every
+ * product would be "on offer" and the filter would say nothing.
+ */
+export const onOffer=(row:PublicListing):boolean=>!!row.sale||row.delivery_included===true;
+/** The supplier's product number at the end of a slug: a higher number was introduced later. 0 when the slug has none. */
+export const supplierNumber=(slug:string):number=>{const m=/-(\d{1,9})$/.exec(slug);return m?Number(m[1]):0;};
+const price=(row:PublicListing)=>BigInt(row.price_minor);
+/** Offers first: a running lower price, then delivery inside the price, then a quantity deal, then everything else. */
+const offerTier=(row:PublicListing)=>row.sale?0:row.delivery_included?1:row.offer?2:3;
+export function sortSection(rows:readonly PublicListing[],sort:SectionSort):PublicListing[]{
+ const keyed=rows.map((row,i)=>({row,i}));
+ const by=(cmp:(a:PublicListing,b:PublicListing)=>number)=>keyed.sort((a,b)=>cmp(a.row,b.row)||a.i-b.i).map(x=>x.row);
+ switch(sort){
+  case "low":return by((a,b)=>{const x=price(a),y=price(b);return x===y?0:x<y?-1:1;});
+  case "high":return by((a,b)=>{const x=price(a),y=price(b);return x===y?0:x>y?-1:1;});
+  // Newest: what the supplier introduced within 30 days first (the «جديد» mark), then the later product numbers.
+  case "newest":return by((a,b)=>(b.is_new?1:0)-(a.is_new?1:0)||supplierNumber(b.slug)-supplierNumber(a.slug));
+  case "offers":return by((a,b)=>offerTier(a)-offerTier(b));
+  default:return keyed.map(x=>x.row);
+ }
+}
