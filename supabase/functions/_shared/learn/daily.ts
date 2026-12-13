@@ -320,6 +320,16 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     if (note) notes.push(note);
   }, undefined);
 
+  // 7h. Amounts (session 14): every price, sale, crossed-out price, deal, set, free-delivery threshold and daily offer a
+  // page shows must be a whole positive amount that makes sense (a deal cheaper than its pieces, a sale under the price).
+  // Sentry YAWMIYATI-STOREFRONT-3/5 (8-11 Dec 2026): one amount the page could not show took the whole page down.
+  await attempt("amounts", async () => {
+    const c = await d.db.rpc<{ problems?: number; examples?: { kind: string; slug: string | null; value: string | null }[] }>("store_amount_check", { p_store: d.market });
+    const n = Number(c?.problems) || 0;
+    steps.amounts = `${n} problems`;
+    if (n) notes.push(`Amounts: ${n} price(s) a page cannot show (${(c?.examples ?? []).slice(0, 3).map((e) => `${e.kind} ${e.slug ?? ""}`.trim()).join("; ")}). Fix the data before the next build.`);
+  }, undefined);
+
   // 8. The brief.
   const spent = await attempt("spend", async () => Number(await d.db.rpc<number>("brain_spent_today", { p_store: d.market })) || 0, 0);
   const offersWaiting = await attempt("offers_waiting", async () => (await d.db.select<{ id: string }>("store_offers", `select=id&store_code=eq.${d.market}&status=eq.proposed&limit=500`)).length, 0);

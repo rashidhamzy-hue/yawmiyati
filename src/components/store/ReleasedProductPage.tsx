@@ -13,6 +13,7 @@ import {ProductGallery} from "./ProductGallery";
 import {BuyBox} from "./BuyBox";
 import {track} from "@/lib/analytics/analytics";
 import {OfferUntil} from "./FreeDeliveryBar";
+import {SafePart} from "./SafePart";
 // The cart-progress bar reads the cart and its offers: loaded after the page, only for products that count.
 const ProductFreeDelivery=lazy(()=>import("./FreeDelivery"));
 
@@ -42,7 +43,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
  useEffect(()=>{setAssistantPage({slug:detail.slug,title:page.title,benefit_line:page.benefit_line,bullets:page.bullets,in_box:page.in_box,how_to_use:page.how_to_use,specs:page.specs,faq:page.faq});return()=>setAssistantPage(null);},[detail.slug,page]);
  return <article dir="rtl" aria-label={copy.productDetails} className="space-y-10">
   <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
-   <div className="min-w-0 lg:sticky lg:top-28 lg:self-start"><ProductGallery market={market} images={galleryImages(page,detail.title)} videos={page.videos} count={quantity*perUnit}/></div>
+   <div className="min-w-0 lg:sticky lg:top-28 lg:self-start"><SafePart name="gallery"><ProductGallery market={market} images={galleryImages(page,detail.title)} videos={page.videos} count={quantity*perUnit}/></SafePart></div>
    <div className="min-w-0 space-y-5">
     <div className="space-y-2">
      {(isSet||page.stock_signal==="low")&&<p className="flex flex-wrap gap-2">
@@ -63,12 +64,12 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className={"ym-price text-[1.75rem] leading-none "+(sale?"text-sale":"")} data-price="">{formatPrice(price,market)}</span>
       {/* Crossed out only when the database confirms the product was sold at that price before the offer. */}
       {sale?.was_price_minor&&<s className="text-base text-muted-foreground" data-was-price="">{formatPrice(String(sale.was_price_minor),market)}</s>}</p>
-     {sale&&<OfferUntil market={market} endsAt={sale.ends_at} priceOnly={!sale.was_price_minor}/>}
+     {sale&&<SafePart name="offer_until"><OfferUntil market={market} endsAt={sale.ends_at} priceOnly={!sale.was_price_minor}/></SafePart>}
      {page.delivery_included&&<p className="flex items-center gap-2 text-sm font-semibold text-success" data-delivery-included=""><Truck className="h-4 w-4" aria-hidden="true"/>{copy.deliveryIncludedNote}</p>}
     </div>
-    <BuyBox market={market} target={{listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit}/>
+    <SafePart name="buy_box"><BuyBox market={market} target={{listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit}/></SafePart>
     {/* Room is kept for the bar so the page does not jump when the cart has been read. */}
-    {page.free_delivery&&!page.delivery_included&&<div className="min-h-[3.75rem]"><Suspense fallback={null}><ProductFreeDelivery market={market} choice={{listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null,quantity}}/></Suspense></div>}
+    {page.free_delivery&&!page.delivery_included&&<div className="min-h-[3.75rem]"><SafePart name="free_delivery"><Suspense fallback={null}><ProductFreeDelivery market={market} choice={{listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null,quantity}}/></Suspense></SafePart></div>}
     <button type="button" className="btn-quiet w-full justify-center text-sm" onClick={()=>openAssistant(assistantCopy(market).productQuestion(page.title))} data-ask-assistant=""><MessageCircle className="h-4 w-4" aria-hidden="true"/>{assistantCopy(market).askAboutProduct}</button>
     {page.bullets.length>0&&<ul className="space-y-2.5 text-[15px] leading-7">
      {page.bullets.map((b,i)=><li key={i} className="flex items-start gap-3"><Check className="mt-1.5 h-4 w-4 shrink-0" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}

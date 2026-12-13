@@ -16,6 +16,7 @@ import {recommendOffers} from "@/lib/store/offer-recommendations";
 import {curateCatalog} from "@/lib/store/curated-merchandising";
 import {ReleasedEditorial} from "./EditorialPage";
 import {ReleasedProductPage} from "./ReleasedProductPage";
+import {SafePart} from "./SafePart";
 import {ApprovedCatalogBrowser,ApprovedProductGallery} from "@/lib/store/ApprovedProductExperience";
 import {smartCatalogSearch} from "@/lib/store/smart-search";
 import {type MarketCode} from "@/lib/store/markets";
@@ -66,6 +67,10 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
  // The product the server already read for the page's SEO (route loader): the first HTML is the finished product page,
  // with no loading step and no layout jump (3 Dec: product page Lighthouse 59, layout shift 0.328).
  const [seededFor]=useState<string|null>(()=>slug&&initial?slug:null);
+ // The preview-catalogue switch reads the address and the tab's storage, which the server cannot see: read it after
+ // hydration, so the server's HTML and the first client render agree (Sentry YAWMIYATI-STOREFRONT-4, 10 Dec 2026).
+ const [previewMode,setPreviewMode]=useState(false);
+ useEffect(()=>{setPreviewMode(previewCatalogActive());},[]);
  const [rows,setRows]=useState<PublicListing[]|null>(initialRows),[detail,setDetail]=useState<PublicDetail|null>(()=>slug&&initial?withoutPage(initial):null);
  // A pack folded into one product card: its old link moves to the card (the server answers 301 on a fresh load).
  useEffect(()=>{if(detail?.movedFrom&&detail.movedFrom===slug)window.location.replace(`/${market}/p/${encodeURIComponent(detail.slug)}`);},[detail,slug,market]);
@@ -173,7 +178,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
     </section>
    </>}
    {/* Today's offers come after the section list, so the sections stay in the first screen (2 Dec 2026). */}
-   {homePage&&offers.state==="off"&&!previewCatalogActive()&&<DailyOffersSection market={market}/>}
+   {homePage&&offers.state==="off"&&!previewMode&&<SafePart name="daily_offers"><DailyOffersSection market={market}/></SafePart>}
    {!slug&&!searchOnly&&<div className="mx-auto w-full max-w-7xl px-4 pt-4 sm:order-first sm:px-6 sm:pt-5 lg:px-8">{promise("")}</div>}
    </div>
 
@@ -189,7 +194,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
       <div className="mt-8"><h3 className="mb-4 font-display text-xl font-extrabold">{pc.moreChoices}</h3><div className={gridClass}>{recommendOffers(offerVersion,offerVersions).map(v=><ShopCard key={v.listing_id} item={offerListing(v)} market={market} image={v.image}/>)}</div></div></div>
     :slug&&offerVersions?<EmptyProducts title={pc.notInStoreTitle} message={pc.notInStoreText}/>
     :slug?detail?<div className="mt-2"><ReleasedEditorial key={market+slug} origin={origin} apiKey={key} market={market} slug={slug} fallback={<ReleasedProductPage key={detail.listing_id} origin={origin} apiKey={key} market={market} detail={detail} initialPage={seededFor===slug?initial?.page??null:null} fallback={<ApprovedProductGallery market={market} detail={detail}/>}/>}/>
-      {rows&&<Suspense fallback={null}><ProductRecommendations market={market} current={detail} rows={rows}/></Suspense>}</div>
+      {rows&&<SafePart name="recommendations"><Suspense fallback={null}><ProductRecommendations market={market} current={detail} rows={rows}/></Suspense></SafePart>}</div>
     :!detailDone?<div className="mt-6 min-h-[33rem] sm:min-h-[24rem]"><GridSkeleton count={4}/></div>
     :<EmptyProducts title={pc.notInStoreTitle} message={pc.notInStoreText}/>
     :matching.length?<>{offerVersions&&<div className="mt-5"><FixtureNotice/></div>}{homePage&&!term.trim()&&!offerVersions?<HomeShelves market={market} rows={matching} categories={orderedCategories.map(c=>({slug:c.slug,name:c.name}))}/>:<><div className={"mt-6 "+gridClass}>{matching.slice(0,visibleCount).map((item,i)=><ShopCard key={item.listing_id} item={item} market={market} image={imageFor(item)}/>)}</div>{matching.length>visibleCount&&<div className="mt-8 text-center"><p className="mb-3 text-xs text-muted-foreground">{Math.min(visibleCount,matching.length)} / {matching.length}</p><button type="button" data-load-more="" className="btn-outline" onClick={()=>setVisibleCount(n=>n+16)}>{pc.loadMore}</button></div>}</>}</>
