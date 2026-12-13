@@ -31,6 +31,6 @@ jobs:
       PROBE_BASE: ${{ inputs.base || 'https://yawmiyati.shop' }}
     steps:
       - uses: actions/checkout@v4
-      - run: npm install --no-save --no-package-lock playwright@1.58.2
-      - run: npx playwright install --with-deps chromium
-      - run: node scripts/shop-probe.cjs "${{ inputs.markets || 'sa,ae,om,eg,iq' }}"
+      # Outside the project tree: npm cannot add a package to it before the project's own install, and the probe needs nothing else.
+      - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install playwright@1.58.2 && npx playwright install --with-deps chromium
+      - run: NODE_PATH=/tmp/pw/node_modules node scripts/shop-probe.cjs "${{ inputs.markets || 'sa,ae,om,eg,iq' }}"
