@@ -3,13 +3,47 @@
 Owner's goal (13 Dec): "I will not launch with this amount of products. I want a full store before going live."
 Prompt: `claude/session-16-fill-prompt-2026-12-13.md`. Status words as in CLAUDE.md.
 
-## 1. Where it stopped (read first)
+## 1. Where it stopped (read first; updated 13 Dec, second session 16)
 
-- **PR #509 is green but NOT merged.** Auto mode refused the merge in this session; the owner was asked and had not
-  answered. Everything below that needs the bucket, the workflow or the migration waits on that merge.
-- **"Yawmiyati daily product wave" was NOT paused.** Auto mode refused that too (owner asked). It still fires 13:47 Beirut.
-  The next session must not run a wave on a store the daily task is working on (one open build per store).
-- Part 1 (studio) is fully judged. Part 2 (waves) has not started: the widened pick is in the PR.
+- **PR #509 merged** (owner's yes); migration `20261217100000_s16_picture_studio.sql` applied with Staging SQL.
+- **Daily product task: OFF** (the owner switched it off himself for the fill). Switch it back on only when every store
+  is decided (prompt, part 2).
+- **Owner decision (13 Dec, on the profit floor)**: keep US$5 Saudi / US$3 elsewhere, but do not leave a product out
+  for earning less than the floor at Taager's minimum: price it higher, up to Taager's maximum (where Taager sets one;
+  `financials.pricingRange.max` / `maxPrice`, absent on most products), until it earns the floor; then the market check;
+  publish only if no identical item is cheaper with high confidence; record every product left out, with the reason,
+  in the ceiling report. Written into CLAUDE.md and SESSION-MODE.md.
+- **Waiting for merge (auto mode blocked the merges; the owner was asked for a standing yes):**
+  - **#510** `scripts/picture-studio-requirements.txt`: Pillow `13.0.0` (the pin `13.0.0.post1` is not on PyPI, so the
+    workflow "Studio pictures upload" failed at pip install). CI green.
+  - **#511**: (a) `20261217105000_s16_price_up_publish.sql`: publish takes `price_up` [{product_id, market}];
+    (b) `scripts/session-pick.sql` without the floor-at-minimum filter (keeps out only a product whose Taager maximum
+    cannot earn the floor); (c) `20261217106000_s16_publish_for_studio.sql`: control action `publish_for_studio`
+    publishes a pick whose photos all fail the standard **hidden** (paused main_picture), ready for `studio_restore`;
+    (d) `20261217107000_s16_ae_wave1_pictures.sql`: UAE wave 1 pictures (5 approved, beard pencil hidden for the studio,
+    one off-colour gallery photo dropped) + `brain_daily_rerun('ae')`. Tests in `docs/brain-session-mode-test.sql`.
+- **After the merges, in this order:** Staging SQL 105000, 106000, 107000 (the last reruns UAE's nightly loop; not
+  03:15-04:05 UTC); dispatch "Studio pictures upload" with `studio/s16-1.json` then `studio/s16-2.json`; then restore
+  store by store (section 4 below); then the UAE wave 1 studio picks (section 1b).
+
+### 1b. UAE wave 1 (build 70b53c1e-addc-40d7-ba0b-b6b88eaeeefe, 82 picks)
+- Picked from the widened pick by reading every name: 82 kept of ~140 (dropped phones, tablets, dash cams, hidden or
+  solar cameras, GPS trackers, power tools and welders, medical devices, haemorrhoid sprays and pain patches,
+  hair-growth and skin-lightening claims, Toppik/COSRX/MagSafe/Airwrap look-alikes, multipack twins).
+- Build: 79 priced (every one earns at least US$3.27 per delivered order), 1 blocked (no research), 2 not selected.
+  Research skipped (bulk wave); pages by 10 helpers: **26 refused** (claims, data contradicting the photos, power
+  tools, a mobility aid, an AirPods look-alike, a car-exhaust whistle), **6 with a passing photo**, **47 with no passing
+  photo** (studio candidates).
+- **Published: 6** (sewing machine, aluminium tape, binoculars, forearm trainer, 7.5 L car fridge, beard pencil, which
+  the pictures migration hides for the studio). 3 held as possible duplicates (desert cooler 28 L vs the live 20 L one;
+  Karseell single vs the hidden 2-pack; foam cleaner single vs the 2-pack).
+- **Market check** (`/home/claude/s16/ae-w1-market.json`, copied into the update doc): 5 rejected as dearer than an
+  identical item with high confidence: GETSUN foam cleaner x2 and x1, DENX DX3421 hot pot, Saachi NL-CJ-4072 juicer,
+  Krypton KNSM6306 salad maker. Priced-up picks checked (mop, two shower heads, pest repeller, microfibre towel, mini
+  shaver): no identical item found cheaper: publish with `price_up` once their studio picture exists.
+- **Next for this build:** studio sheets for the 47 main-false picks (`picture-studio.py sheet`, helpers with
+  `STUDIO-HELPER-BRIEF.md`, session looks at every approval), manifest `studio/ae-w1.json`, upload, then
+  `publish_for_studio` (with `price_check` 40 and `price_up` for the six above) and a `studio_restore` migration.
 
 ## 2. The picture studio (PR #509, CI-PASSED, not yet live)
 
