@@ -61,7 +61,9 @@ async function main(){
      const departmentPhoto=firstDepartment.locator("img");
      assert.ok(await departmentPhoto.count(),label+": department photo missing");
      const firstBox=await firstDepartment.boundingBox();
-     assert.ok(firstBox&&firstBox.y+60<900,label+": department discovery below first viewport");
+     // The first shelf now opens the page (13 Dec 2026): the sections follow it, inside the first screen on a phone and
+     // at the top of the second on wider screens (where the header also links to them).
+     assert.ok(firstBox&&firstBox.y+60<(width<640?900:1500),label+": department discovery too far down ("+Math.round(firstBox?.y??-1)+" px)");
      const firstShoppingTile=page.locator("[data-home-first-shelf] article a, #collection nav a, #collection article a").first();
      assert.ok(await firstShoppingTile.count(),label+": approved product or editorial browsing tile missing");
      const lovProxyImages=await page.locator('main img[src^="/__l5e/"]').count();

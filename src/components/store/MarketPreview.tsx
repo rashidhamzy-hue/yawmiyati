@@ -172,11 +172,11 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
       </div>
      </div>
     </section>}
-   {/* One column. Phone: first shelf, sections, today's offers, the three promises. From sm up: first shelf, promises, sections, today's offers (CSS order, one copy of each in the page). */}
+   {/* One column, the same order at every width (13 Dec 2026): first shelf, sections, today's offers, the three promises. */}
    <div className="flex flex-col">
    {/* The first shelf sits right under the opening picture (13 Dec 2026: the first product started 0.87 of a phone screen
        down, behind the tab bar). It is in the first HTML (the server read these picks), one row to swipe on a phone. */}
-   {firstShelf&&<div data-home-first-shelf="" data-placement="home_first_shelf" className="pt-1 sm:order-first sm:pt-0 [&_.ym-section]:pb-2 [&_.ym-section]:pt-4"><ProductRail title={experience.collectionTitle} href={path+"/search"} linkLabel={sc.allProducts}>{firstShelf.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail></div>}
+   {firstShelf&&<div data-home-first-shelf="" data-placement="home_first_shelf" className="pt-1 sm:pt-0 [&_.ym-section]:pb-2 [&_.ym-section]:pt-4"><ProductRail title={experience.collectionTitle} href={path+"/search"} linkLabel={sc.allProducts}>{firstShelf.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail></div>}
    {!slug&&!searchOnly&&<>
     <section id="discover" aria-labelledby="discover-title" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-5 sm:px-6 lg:px-8">
      <div className="flex items-center justify-between gap-3"><h2 id="discover-title" className="font-display text-lg font-extrabold sm:text-xl">{experience.discoverTitle}</h2><span className="hidden text-xs text-muted-foreground sm:inline">{experience.discoveryNote}</span></div>
@@ -185,7 +185,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
    </>}
    {/* Today's offers come after the section list, so the sections stay in the first screen (2 Dec 2026). */}
    {homePage&&offers.state==="off"&&!previewMode&&<SafePart name="daily_offers"><DailyOffersSection market={market}/></SafePart>}
-   {!slug&&!searchOnly&&<div className="mx-auto w-full max-w-7xl px-4 pt-4 sm:order-first sm:px-6 sm:pt-5 lg:px-8">{promise("")}</div>}
+   {!slug&&!searchOnly&&<div className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 sm:pt-5 lg:px-8">{promise("")}</div>}
    </div>
 
    <section id="collection" className={"mx-auto max-w-7xl scroll-mt-24 px-4 pb-8 sm:px-6 lg:px-8 "+(slug?"pt-3 sm:pt-6":searchOnly?"pt-8 sm:pt-12":"pt-2 sm:pt-4")}>
