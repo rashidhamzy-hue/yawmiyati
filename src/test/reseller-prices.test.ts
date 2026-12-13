@@ -11,10 +11,10 @@ const api=[{sku:"SKU-A",name:"جهاز",permalink:"https://shop.example/p/a",is_
  {sku:"NOT-ASKED",prices:{price:"99",currency_code:"SAR",currency_minor_unit:0}},
  {sku:"SKU-E",prices:{price:"0",currency_code:"SAR",currency_minor_unit:0}}];
 describe("Taager resellers' prices by SKU",()=>{
- it("reads in-stock SKUs we asked for, in our minor units, as exact credible shops with delivery included",()=>{
+ it("reads in-stock SKUs we asked for, in our minor units, as exact credible shops; their door total adds the market's delivery fee (session 14)",()=>{
   const rows=parseResellerProducts(api,new Set(["SKU-A","SKU-B","SKU-C","SKU-D","SKU-E"]),shop,sa,"2026-12-03T12:00:00Z");
   expect(rows.map(r=>[r.sku,r.price_minor])).toEqual([["SKU-A",20900],["SKU-B",15900]]);
-  expect(rows[0]).toMatchObject({match:"exact",credible:true,delivery_minor:0,source:"taager_reseller",url:"https://shop.example/p/a",retailer:"Souq Waffar"});
+  expect(rows[0]).toMatchObject({match:"exact",credible:true,delivery_minor:sa.shippingMinor,source:"taager_reseller",url:"https://shop.example/p/a",retailer:"Souq Waffar"});
   expect(parseResellerProducts({error:1},new Set(["SKU-A"]),shop,sa,"x")).toEqual([]);
  });
  it("a product with no other shop is no longer priced at Taager's minimum when a reseller sells it for much more",()=>{
@@ -25,7 +25,7 @@ describe("Taager resellers' prices by SKU",()=>{
   expect(alone.price_minor).toBeLessThan(15000);
   expect(withShop.competitor_basis).toBe("exact");
   expect(withShop.price_minor!).toBeGreaterThan(alone.price_minor!);
-  expect(withShop.customer_total_minor!).toBeLessThan(20900);
+  expect(withShop.customer_total_minor!).toBeLessThan(20900+sa.shippingMinor);
   expect(withShop.margin_on_price_pct!).toBeLessThanOrEqual(50);
  });
  it("asks each shop in batches, writes what it finds and survives a failing shop",async()=>{

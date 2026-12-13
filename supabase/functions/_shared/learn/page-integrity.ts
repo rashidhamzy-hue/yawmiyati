@@ -38,21 +38,50 @@ export function figures(text: string): number[] {
 // Counts the supplier writes as words. A page may write them as digits («قطعتان» → 2 is not read; the page keeps the word too).
 const WORDS: [RegExp, number][] = [[/واحد|واحدة|\bone\b|single/i, 1], [/اثنان|اثنين|اثنتان|اثنتين|ثنائي|مزدوج|زوج|قطعتان|قطعتين|عبوتان|عبوتين|\btwo\b|double|dual|pair/i, 2], [/ثلاث|ثلاثي|\bthree\b|triple/i, 3],
   [/أربع|اربع|رباعي|\bfour\b/i, 4], [/خمس|خماسي|\bfive\b/i, 5], [/ست(?:ة|\s)|سداسي|\bsix\b/i, 6], [/سبع|\bseven\b/i, 7], [/ثمان|\beight\b/i, 8], [/تسع|\bnine\b/i, 9], [/عشر|\bten\b/i, 10]];
-/** The figures Taager gives for a product, with the plain equivalents a page may honestly use (1.2 l = 1200 ml, 2 kg = 2000 g, 1 m = 100 cm). */
+// Measuring units after a figure. Only a measured figure may change unit (1.2 l = 1200 ml, 2 kg = 2000 g, 1 m = 100 cm,
+// 8 cm = 80 mm). Session 14 (13 Dec 2026): any supplier figure used to be scaled by 10, 100 and 1000, so «50 واط» let a
+// page say «5 شفرات», «3000 م³/ساعة» let it say «3 في 1» and «32Ω» let it say «3 ثوانٍ»; those three invented facts
+// were live in Saudi.
+const UNIT = /^\s?(?:ml|liters?|litres?|l|kg|grams?|gm|g|mm|cm|meters?|metres?|m|لترًا|لترات|لتر|مللي ?لتر|ملل|مل|كجم|كغ|كيلو|غرامًا|غرام|جرامًا|جرام|جم|ملم|مم|سنتيمتر|سم|مترًا|أمتار|متر)(?![\u0600-\u06FFA-Za-z])/i;
+const unitAfter = (text: string, end: number): boolean => UNIT.test(text.slice(end, end + 12));
+function measured(text: string): number[] {
+  const out: number[] = [], t = western(text);
+  for (const m of t.matchAll(/\d+(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?/g)) {
+    const raw = m[0], n = Number(/,\d{3}(?!\d)/.test(raw) ? raw.replace(/,/g, "") : raw.replace(",", "."));
+    if (Number.isFinite(n) && unitAfter(t, (m.index ?? 0) + raw.length)) out.push(n);
+  }
+  return out;
+}
+const supplierText = (s: SupplierText): string =>
+  [s.name, s.description, s.specifications, s.how_to_use, typeof s.attributes === "string" ? s.attributes : JSON.stringify(s.attributes ?? "")].map((x) => x ?? "").join("\n");
+/** The figures Taager gives for a product, as written (digits, or a count written as a word). */
 export function supplierFigures(s: SupplierText): Set<number> {
-  const text = [s.name, s.description, s.specifications, s.how_to_use, typeof s.attributes === "string" ? s.attributes : JSON.stringify(s.attributes ?? "")].map((x) => x ?? "").join("\n");
-  const set = new Set<number>();
-  for (const n of figures(text)) { set.add(n); for (const k of [1000, 100, 10]) { set.add(Math.round(n * k * 1000) / 1000); set.add(Math.round((n / k) * 1e6) / 1e6); } }
+  const text = supplierText(s), set = new Set<number>(figures(text));
   for (const [re, n] of WORDS) if (re.test(text)) set.add(n);
+  return set;
+}
+/** Taager's measured figures in the other units of the same measure (only figures followed by a unit). */
+export function supplierConverted(s: SupplierText): Set<number> {
+  const set = new Set<number>();
+  for (const n of measured(supplierText(s))) for (const k of [1000, 100, 10]) { set.add(Math.round(n * k * 1000) / 1000); set.add(Math.round((n / k) * 1e6) / 1e6); }
   return set;
 }
 // Figures a page may carry without a supplier source: 1 (one piece), 100 («100%» is caught by the wording rules, not here), 360 only when sourced.
 const FREE = new Set([1]);
 /** Page figures that Taager's data does not hold, with the field they stand in. Empty when the page invents no figure.
+ * A converted figure counts only when the page writes it with a measuring unit too.
  * `approved` = figures a session read on the supplier's own photos (extras.figures_ok). */
 export function numbersNotInSupplierData(page: LivePage, supplier: SupplierText, approved: number[] = []): { field: string; figure: number }[] {
-  const known = supplierFigures(supplier), out: { field: string; figure: number }[] = [];
-  for (const [field, text] of pageFields(page)) for (const n of figures(text)) if (!FREE.has(n) && !known.has(n) && !approved.includes(n) && !out.some((o) => o.figure === n)) out.push({ field, figure: n });
+  const known = supplierFigures(supplier), conv = supplierConverted(supplier), out: { field: string; figure: number }[] = [];
+  for (const [field, text] of pageFields(page)) {
+    const t = western(text);
+    for (const m of t.matchAll(/\d+(?:,\d{3})+(?:\.\d+)?|\d+(?:[.,]\d+)?/g)) {
+      const raw = m[0], n = Number(/,\d{3}(?!\d)/.test(raw) ? raw.replace(/,/g, "") : raw.replace(",", "."));
+      if (!Number.isFinite(n) || FREE.has(n) || known.has(n) || approved.includes(n) || out.some((o) => o.figure === n)) continue;
+      if (conv.has(n) && unitAfter(t, (m.index ?? 0) + raw.length)) continue;
+      out.push({ field, figure: n });
+    }
+  }
   return out;
 }
 /** Feminine forms left on a page (the general address is the rule since 10 Dec 2026). */
