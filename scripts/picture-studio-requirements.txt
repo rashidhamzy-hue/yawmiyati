@@ -2,5 +2,5 @@
 rembg==2.0.92
 onnxruntime==1.29.0
 numpy==2.5.3
-pillow==13.0.0.post1
+pillow==13.0.0
 opencv-python-headless==5.0.0.93
