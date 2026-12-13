@@ -3,7 +3,50 @@
 Owner's goal (13 Dec): "I will not launch with this amount of products. I want a full store before going live."
 Prompt: `claude/session-16-fill-prompt-2026-12-13.md`. Status words as in CLAUDE.md.
 
-## 1. Where it stopped (read first; updated 13 Dec, second session 16)
+## 0. Third session 16 (13 Dec, afternoon): where it stopped (read first)
+
+**Part 1 (studio) is DONE and live.** All 57 studio pictures approved in the first session are uploaded and restored:
+UAE 4, Oman 6, Iraq 4, Egypt 5, Saudi 38 (PRs #512, #514; `studio_restore`). After each store: 0 twins, 0 unapproved
+pictures, 0 integrity, 0 amount problems.
+
+**Fixes found while running the studio for new picks** (both merged, tested):
+- #512 `20261217115000_s16_publish_for_studio_fix.sql`: `publish_for_studio` refused every pick it exists for (the
+  build sets `needs_owner_look = not main_ok`). It now ignores that flag, runs the duplicate hold first, and accepts
+  `price_up`. Test in `docs/brain-session-mode-test.sql`.
+- #513 `scripts/session-answers.mjs` did not allow the control action `publish_for_studio` ("bad control file").
+- Restore migrations skip a listing absent from the database (the CI test database) and count it.
+
+**UAE**
+- Wave 1 (build 70b53c1e) finished: studio on the 40 picks without a passing photo: helpers approved 8, the session
+  dropped 1 at full size (steam cleaner: the title names 9 accessories the picture does not show): **7 published
+  through the studio** (#515). 26 page refusals and 35 studio/duplicate rejects recorded with reasons
+  (`control/ae-003-reject.json`, `control/ae-005-reject.json` on `brain-session`). Build closed.
+- Wave 2 (build 1cdb69b8, the last 20 eligible undecided UAE products): 4 refused (power tool, data contradicts photos
+  or mains voltage, no shade data), 4 with a passing photo, 1 through the studio; 1 left out by the market check
+  (N7 neck massager: AED 98 at Carrefour UAE vs our AED 159; Taager minimum AED 140); 1 retired as a duplicate (white
+  mini robot vacuum = the black SWEEPIN ROBOT from wave 1). **5 published** (#516). Build closed.
+- **UAE is fully decided**: the 48 products the widened pick still lists are all left out by reading names:
+  dash cams/GPS trackers/cameras/doorbell cameras (CCTV), glucose and blood-pressure meters, ear camera (medical), tablets
+  and tablet pens, power tools (angle grinder, nail gun, paint gun, pruning shears, foam guns on tool batteries),
+  exhaust whistle/car parts, hair-growth, skin-lightening, botox/anti-ageing and haemorrhoid claims, detox patches,
+  Toppik/COSRX/Airwrap/MagSafe look-alikes, multipacks of products already decided, an electric scooter, a laser pointer.
+- Checks after wave 2 (UAE rerun 14:49 UTC): twins 0, unapproved pictures 0, integrity 0, amounts 0, price audit all 26
+  live prices pass. Every-product live QA after the rerun: 53 checks (26 pages at 390 and 1280 px + sitemap), 0 problems.
+- **UAE needs "Taager add all"**: 16 products are hidden only because they are not on the connector site.
+
+**Next (open a new session with the same prompt):**
+1. Oman wave. The pick is read and ready: 51 products (one per family, single items over multipacks):
+   `21354 21383 21136 16184 11674 17024 21291 22335 21251 15711 11564 11546 15950 18828 16634 21485 17010 14024 20554
+   16956 15722 11408 16183 22108 20918 21256 16633 19016 16043 22363 18988 17482 16573 11401 19391 21765 21322 21321
+   21252 20399 17026 15713 14173 21248 19353 19352 16574 11602 11595 11552 11533`.
+   Write `control/om-001`-style start (next free number), skip research, 5-6 page helpers, studio for main_ok false
+   picks (sheets with `studio/tools/sheets.py` on brain-session (copy to /home/claude/studio), judge, `mk_manifest.py`, upload, `publish_for_studio`, restore
+   migration), `publish` with `price_check_pct` 40 and `price_up` for picks over 140% of Taager's minimum after a market
+   check, reject the rest with reasons, picture migration, rerun, checks.
+2. Then Iraq, Egypt, Saudi. Then the ceiling report and switch the daily product task back on.
+3. The daily product wave stays OFF until every store is decided.
+
+## 1. Where it stopped (second session 16, kept for history)
 
 - **PR #509 merged** (owner's yes); migration `20261217100000_s16_picture_studio.sql` applied with Staging SQL.
 - **Daily product task: OFF** (the owner switched it off himself for the fill). Switch it back on only when every store

@@ -34,7 +34,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Ordering / checkout | **OFF** in every store (owner switch) |
 | Indexing by search engines | **OFF** (`INDEXING_LIVE`, owner switch) |
 | Paid Anthropic API | **PAUSED** until the owner says the credit is back (planned 16 Dec). The switch is cron job 4 (`yawmiyati-brain-smoke`) off ⇒ `public.brain_ai_paused()`; jobs 8 and 9 are off too |
-| Product growth | Session mode on the owner's Max plan (`docs/handoff/SESSION-MODE.md`). Scheduled task "Yawmiyati daily product wave" (13:47 Beirut) is **ON again since 13 Dec** (session 14 gate passed): UAE, Oman, Egypt, Iraq first; it switches itself off when a nightly check fails |
+| Product growth | Session mode on the owner's Max plan (`docs/handoff/SESSION-MODE.md`). Scheduled task "Yawmiyati daily product wave" (13:47 Beirut) is **OFF during the session 16 fill** (`docs/handoff/SESSION-16.md`); the fill switches it back on when every store is decided. It switches itself off when a nightly check fails |
 | Assistant's paid answers | OFF (it answers from the store's published facts) |
 | WhatsApp | No number yet (`SUPPORT_WHATSAPP` empty, `WHATSAPP_CONFIRMATIONS = false`) |
 | Taager discounts ("proven" switch) | OFF until a real order proves Taager applies them |
@@ -141,7 +141,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database` |
-| Latest session handoffs | `docs/handoff/SESSION-15.md`, `SESSION-14.md` |
+| Latest session handoffs | `docs/handoff/SESSION-16.md` (fill to the ceiling, picture studio), `SESSION-15.md` |
 | Section page sort, on-offer filter, paging | `src/lib/store/section-browse.ts`, `src/components/store/ApprovedCategoryProductGrid.tsx` |
 | Live measuring | `scripts/shop-probe.cjs` (workflow "Shopping probe (live)"), `scripts/design-qa.cjs` (live QA; with "every product" it also checks each page's Product structured data and the store's sitemap) |
 | Integrity tools | `scripts/integrity-export.mjs` (workflow "Integrity export": listings, Taager photos and texts, `market.md`), `integrity-pages.ts`, `integrity-duplicates.py`, `integrity-prices.sql`, `picture-sheets.sh`; `brain_daily_rerun(store)` starts the nightly loop by hand (a migration; refused 03:15-04:05 UTC) |
