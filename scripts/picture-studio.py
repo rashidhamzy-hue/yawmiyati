@@ -39,6 +39,7 @@ from PIL import Image, ImageDraw, ImageOps
 
 HOST = "https://media.taager.com/"
 CACHE = os.environ.get("SESSION_PHOTO_CACHE") or os.path.join(os.path.expanduser("~"), ".cache", "yawmiyati-session-photos")
+os.environ.setdefault("OMP_NUM_THREADS", "2")   # the session and the workflow both run the model on two threads
 MODEL = os.environ.get("STUDIO_MODEL", "isnet-general-use")
 FILL = 0.80          # the product's long side takes 80% of the square: 10% white on each side at least
 MIN_LONG = 500       # the standard's sharpness floor, measured on the product in the supplier photo

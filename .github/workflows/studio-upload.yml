@@ -39,7 +39,7 @@ jobs:
       - name: Re-make the approved pictures
         run: |
           mkdir -p out
-          python tool/scripts/picture-studio.py reproduce "data/$MANIFEST" out | tee out/results.jsonl || true
+          OMP_NUM_THREADS=2 python tool/scripts/picture-studio.py reproduce "data/$MANIFEST" out | tee out/results.jsonl || true
       - name: Upload and read back
         run: node tool/scripts/studio-upload.mjs out/results.jsonl out
       - name: Put the checksums on the branch (numbers only)
