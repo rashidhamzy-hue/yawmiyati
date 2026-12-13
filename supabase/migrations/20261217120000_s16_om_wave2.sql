@@ -10,6 +10,10 @@ update public.brain_listings b
        updated_at = now()
  where b.store_code = 'om' and b.listing_id = 'fdd51ce1-5d0c-450f-b608-235d73566146'
    and b.media->0->>'id' = '4fcdbf5e-0834-4c98-885c-26d9857267f3.jpg' and b.category = 'kitchen';
+-- Taager names some photos with an upper-case extension (….PNG): the source-photo check now ignores case.
+alter table public.studio_pictures drop constraint if exists studio_pictures_source_photo_check;
+alter table public.studio_pictures add constraint studio_pictures_source_photo_check
+  check (source_photo ~* '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpe?g|png|webp)$');
 -- The studio pictures (products hidden for their main picture come back with a studio picture (scripts/picture-studio.py:
 -- the supplier's own photo cut out locally and centred on white). Each was judged at full size beside its original by a
 -- helper and again by the session against docs/DESIGN-SYSTEM.md ("Main picture"); the workflow "Studio pictures upload"
