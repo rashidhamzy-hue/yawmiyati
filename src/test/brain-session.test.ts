@@ -92,6 +92,7 @@ describe("session mode",()=>{
 
  it("control files start or publish a session build, nothing else",()=>{
   expect(controlSql(JSON.stringify({action:"start",store:"sa",product_ids:[1,2]}))).toContain("brain_session_control($c$");
+  expect(controlSql(JSON.stringify({action:"publish_for_studio",store:"ae",run_id:RUN,product_ids:[1]}))).toContain("brain_session_control($c$");
   expect(()=>controlSql(JSON.stringify({action:"drop",store:"sa"}))).toThrow();
   expect(()=>controlSql(JSON.stringify({action:"start",store:"xx"}))).toThrow();
  });

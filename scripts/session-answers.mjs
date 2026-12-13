@@ -41,7 +41,7 @@ async function query(sql) {
 
 export function controlSql(text) {
   const c = JSON.parse(text);
-  if (!["start", "publish", "skip_research", "reject", "reword"].includes(c?.action) || !/^(sa|ae|om|eg|iq)$/.test(String(c?.store))) throw Error("bad control file");
+  if (!["start", "publish", "publish_for_studio", "skip_research", "reject", "reword"].includes(c?.action) || !/^(sa|ae|om|eg|iq)$/.test(String(c?.store))) throw Error("bad control file");
   const json = JSON.stringify(c);
   let tag = "c"; while (json.includes("$" + tag + "$")) tag += "c";
   return `select public.brain_session_control($${tag}$${json}$${tag}$::jsonb) as result`;
