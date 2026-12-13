@@ -14,8 +14,11 @@ export const RESELLERS: Partial<Record<Market, Reseller[]>> = {
   // Souq Waffar runs FOUR Saudi storefronts with different prices for the same SKU (3 Dec 2026, read live: a neck pillow
   // at 169 on /saudi, 179 on /sa/2, 124 on /sa/1 and 119 on /ksa). The first version read only the first two, and 42
   // prices were raised that day against the two dearer ones. All four are read; the cheapest in-stock one counts.
-  // Delivery: their checkout adds a 28 SAR fee and removes it again with an automatic "free shipping" coupon on a
-  // single piece (seen on /saudi, 3 Dec 2026), so the listed price is the door total.
+  // Delivery: their checkout adds a 28 SAR fee. On 3 Dec an automatic "free shipping" coupon removed it on /saudi; on
+  // 11 Dec their shipping page said delivery is free from two pieces only, and on 13 Dec the owner confirmed that the
+  // saved prices exclude their delivery fee. From session 14 a reseller's door total is its price plus the market's
+  // standard Taager delivery fee (the 28 SAR their checkout adds), not the bare price: 115 Saudi prices were lowered on
+  // the night of 13 Dec against bare reseller prices.
   sa: [{ name: "Souq Waffar", base: "https://souqwaffar.com/saudi" }, { name: "Souq Waffar", base: "https://souqwaffar.com/sa/2" },
     { name: "Souq Waffar", base: "https://souqwaffar.com/sa/1" }, { name: "Souq Waffar", base: "https://souqwaffar.com/ksa" }],
 };
@@ -41,7 +44,7 @@ export function parseResellerProducts(body: unknown, asked: Set<string>, r: Rese
     if (!Number.isFinite(raw) || raw <= 0 || !Number.isInteger(digits) || digits < 0 || digits > 4) continue;
     const price_minor = Math.round((raw / 10 ** digits) * 10 ** m.minorDigits);
     const url = typeof p.permalink === "string" && /^https:\/\//.test(p.permalink) ? p.permalink : `${r.base}/?sku=${encodeURIComponent(sku)}`;
-    out.push({ store_code: m.code, sku, url, retailer: r.name, title: typeof p.name === "string" ? p.name.slice(0, 200) : null, price_minor, delivery_minor: 0,
+    out.push({ store_code: m.code, sku, url, retailer: r.name, title: typeof p.name === "string" ? p.name.slice(0, 200) : null, price_minor, delivery_minor: m.shippingMinor,
       match: "exact", confidence: 0.95, credible: true, cited: false, source: RESELLER_SOURCE, seen_at: seenAt });
   }
   return out;
