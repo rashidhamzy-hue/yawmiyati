@@ -15,6 +15,14 @@ describe("page integrity (session 13b)", () => {
     expect(numbersNotInSupplierData(page, supplier)).toEqual([{ field: "description", figure: 168 }]);
     expect(numbersNotInSupplierData(page, supplier, [168])).toEqual([]);
   });
+  it("a figure scaled from a supplier figure counts only as a measure with its unit (session 14)", () => {
+    // Live in Saudi until 13 Dec: «50 واط» let a page claim «5 شفرات», «3000 م³/ساعة» let it claim «3 في 1».
+    const fan = { name: "مروحة", specifications: "القدرة: 50 واط\nتدفق الهواء: 3000 متر مكعب/ساعة\nطول السلك: 170 سم" };
+    expect(numbersNotInSupplierData({ specs: [{ label: "عدد الشفرات", value: "5" }] }, fan)).toEqual([{ field: "specs[0]", figure: 5 }]);
+    expect(numbersNotInSupplierData({ title: "مروحة 3 في 1" }, fan)).toEqual([{ field: "title", figure: 3 }]);
+    expect(numbersNotInSupplierData({ bullets: ["سلك طوله 1.7 متر"] }, fan)).toEqual([]);
+    expect(numbersNotInSupplierData({ bullets: ["سلك طوله 1700 ملم"] }, fan)).toEqual([]);
+  });
   it("finds a feminine form and passes the general address", () => {
     expect(feminineOnPage({ description: "يمكنكِ استخدامه كل يوم" }).length).toBe(1);
     expect(feminineOnPage({ description: "يمكنك استخدامه كل يوم" })).toEqual([]);
