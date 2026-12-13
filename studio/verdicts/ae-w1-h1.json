@@ -1,0 +1,12 @@
+[
+ {"store":"ae","listing_id":"5574","verdict":"reject","reason":"food bowl stuck to it in photo 1; photo 2 only 262 px; text banner in photo 3; hand in photo 4"},
+ {"store":"ae","listing_id":"6512","verdict":"reject","reason":"phone (not included) with picture on screen mounted in every full-set photo; monocular-alone photos miss the holder and tripod"},
+ {"store":"ae","listing_id":"8172","verdict":"reject","reason":"never-sold: GP-Pointer is a look-alike of the Garrett Pro-Pointer (orange body, black cap); other photos are posters, hands or cut off"},
+ {"store":"ae","listing_id":"12216","verdict":"reject","reason":"under 400 px (238/279 px) or cut off at the edge in every clean photo; text and scenes elsewhere"},
+ {"store":"ae","listing_id":"15069","verdict":"reject","reason":"photo 1: remote cut off at edge and dropped, white blades eaten away; other photos are room scenes, hands, collages or small"},
+ {"store":"ae","listing_id":"16349","verdict":"approve","photo":"b6b80a67-62d3-4526-9d18-7ba5bb15b2f9.jpeg","variant":"all","alt":"أنبوب جل مقشر للجسم بلون وردي فاتح بجانب علبته على خلفية بيضاء","gallery":["b6b80a67-62d3-4526-9d18-7ba5bb15b2f9.jpeg","54a517c8-87eb-4bd7-8b4a-a7fb1b0175f3.jpeg","25dd0a69-5503-482a-9187-7132fd362000.png","5c33f9ba-0317-4400-acac-d1d615eb07d7.jpeg","f79937f8-4e35-4e9e-a83a-5dc5b12aa863.jpeg","285e16a9-83ea-4575-9d0b-4259c6ee4baa.jpeg"],"colour_ok":true,"section_ok":true,"bundle_counted":false,"note":"tube and box, 462 px, woman and flowers removed cleanly, no fringe; photos 2 and 3 repeat photo 1"},
+ {"store":"ae","listing_id":"19449","verdict":"reject","reason":"photo 1: sponge's blue face eaten away; sponge cut off or missing in every other photo; rest are small or posters"},
+ {"store":"ae","listing_id":"20912","verdict":"reject","reason":"photo 1 cut off at the top with fan badge; photo 2 has car seat headrest and airflow graphic; others are collages/text"},
+ {"store":"ae","listing_id":"22791","verdict":"reject","reason":"photo 1: garden/car scene left inside the handle and spray gun dropped; car behind it in photo 3; box/poster/hand elsewhere"},
+ {"store":"ae","listing_id":"22836","verdict":"reject","reason":"no photo shows lever and 4 bases alone: photo 1 lever cut and 266 px, photo 2 box covers set, others have text or dimension lines"}
+]

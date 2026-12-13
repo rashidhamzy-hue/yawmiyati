@@ -1,0 +1,12 @@
+[
+ {"store":"ae","listing_id":"5840","verdict":"reject","reason":"no whole product alone: size lines and parts layout, hand in two photos, close-up cut-offs, text collage"},
+ {"store":"ae","listing_id":"6987","verdict":"reject","reason":"person or hand in every whole-product photo; others are cut-off close-ups of the base or head"},
+ {"store":"ae","listing_id":"8328","verdict":"reject","reason":"only clean photo has ice-cube props and drawn airflow lines and leaves over the fan; others have hands, text or insets"},
+ {"store":"ae","listing_id":"12419","verdict":"reject","reason":"count: one bottle in every photo, title says two bottles"},
+ {"store":"ae","listing_id":"15245","verdict":"reject","reason":"only whole lantern photo is 387 px (with circle insets); others cut off, callout dots and lines, or scenes"},
+ {"store":"ae","listing_id":"16914","verdict":"reject","reason":"bottle under 400 px in every photo (max 361 px); scene props and text around it"},
+ {"store":"ae","listing_id":"19486","verdict":"reject","reason":"single photo: person lying on the bed, room scene, text across the top"},
+ {"store":"ae","listing_id":"21590","verdict":"reject","reason":"hand holds the cloth in every photo; scenes and text"},
+ {"store":"ae","listing_id":"22801","verdict":"approve","photo":"1ddbcc8b-dc48-4e39-be37-027661bea971.jpg","variant":"main","alt":"طقم ستائر شمس شبكية رمادية لنوافذ السيارة الخلفية والجانبية على خلفية بيضاء","gallery":["1ddbcc8b-dc48-4e39-be37-027661bea971.jpg","9f7f8838-e7ab-44a0-8e24-1e4417f94c7d.jpg","62f98bd5-cad4-464b-bdf0-7fb684fc8cda.jpg","89f000e1-60cd-4753-a9ca-b01f094fd0a8.jpg","2cc69b47-36e0-4ee8-a012-ec24a72fd12c.jpg","adbec4b4-1a38-4d04-92e6-9f3d5f5371d7.jpg"],"colour_ok":true,"section_ok":true,"bundle_counted":false,"note":"594 px, all five shades (one rear, four side) whole, clean outline, no text; suction cups not shown (title does not name them); sun shades are an accessory, not a vehicle part"},
+ {"store":"ae","listing_id":"22840","verdict":"reject","reason":"count: clean photo shows 3 of the 5 heads; the photo with all heads has a hand and tooth insets; rest are box, text posters or a face"}
+]
