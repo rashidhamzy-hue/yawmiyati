@@ -1,0 +1,22 @@
+[
+ {
+  "store": "om",
+  "listing_id": "11602",
+  "verdict": "approve",
+  "photo": "9c933b49-d5c6-4b80-b73e-df4f741aa796.jpg",
+  "variant": "all",
+  "alt": "قلم تحديد اللحية والحواجب الأسود مع فرشاة التمشيط على خلفية بيضاء",
+  "gallery": [
+   "9c933b49-d5c6-4b80-b73e-df4f741aa796.jpg",
+   "6eadbaaa-4e55-44a1-addc-2f1191631e0f.jpg",
+   "a71d5492-1fbc-455e-b1ff-8a1ed3b77357.jpg",
+   "5cc3ef65-01cf-47af-aae8-b4a6fd1a295c.jpg"
+  ],
+  "colour_ok": true,
+  "section_ok": true,
+  "bundle_counted": false,
+  "note": "session: supplier photo clean but the brush touches the bottom edge; studio gives it air. Gallery drops a repeated photo and a before/after photo of another pen.",
+  "my_look": "pass",
+  "studio_id": "studio-04377d1e-f61a-4756-b830-ee304e17cd55.jpg"
+ }
+]
