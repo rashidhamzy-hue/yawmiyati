@@ -103,6 +103,10 @@ two products for the same use yet. That is the rule working, and it fills as the
 
 Checks: CI green (`verify`, `database`, `responsive`); live QA after the deploy, five stores: 180 checks, 0 problems;
 unit tests 1,260+ passing.
+Every-product live QA after the deploy, one store at a time (each page at 390 and 1280 px, now with the structured-data
+and sitemap checks): Saudi 343 products, UAE 18, Oman 20, Egypt 11, Iraq 14: 0 problems in every store, and each
+sitemap lists exactly its store's products. (The first runs failed on a slip in the new check itself, two values it
+was not given; fixed in PR #507 and rerun.)
 
 ## 5. What remains
 
