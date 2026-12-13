@@ -1,0 +1,12 @@
+{"store":"om","taager_orderable":305,
+"waves":[
+ {"build":"3d104149","picked":51,"published":15,"studio_published":5,"pass_photo":10,
+  "left_out":{"page refused (data contradicts photos or itself, look-alike brands, claims)":14,
+              "market check: identical Mi Portable Photo Printer OMR 19.9 at Gadgets Oman vs Taager minimum OMR 25":1,
+              "duplicate of a live product (mist fan)":1,
+              "no passing picture even after the studio":21}},
+ {"build":"af66a930","picked":27,"published":5,"studio_published":4,"pass_photo":1,
+  "left_out":{"page refused":7,"no passing picture even after the studio":12,
+              "no honest data (Taager profit 0 at minimum: foot massager, car charger)":2,
+              "under the floor at minimum, no Taager maximum, probable duplicate of the DENX potato cutter":1}}],
+"by_name_left_out_file":"om-names.json"}
