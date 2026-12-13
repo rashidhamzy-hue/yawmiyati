@@ -5,6 +5,7 @@
 //   feminine address          the store is for everyone: the general form only (language-rules.ts, feminineAddress).
 // Used by the nightly step "page_integrity" (learn/daily.ts) and by scripts/integrity-pages.ts on the exported data.
 import { feminineAddress } from "../brain/language-rules.ts";
+import { mediaUrl } from "../brain/media-url.ts";
 
 export type LivePage = { title?: unknown; subtitle?: unknown; benefit_line?: unknown; description?: unknown; bullets?: unknown; in_box?: unknown; how_to_use?: unknown;
   specs?: unknown; faq?: unknown };
@@ -94,7 +95,7 @@ export function feminineOnPage(page: LivePage): { field: string; word: string }[
 export type IntegrityRow = { listing_id: string; page?: LivePage | null; first_picture?: string | null; figures_ok?: number[] | null; supplier?: SupplierText | null };
 export type SqlIntegrity = { shown?: number; galleries_unreviewed?: number; gallery_repeats?: number; sections_unreviewed?: number; examples?: { title?: string }[] };
 export type PageIntegrity = { pages: number; invented_figures: number; feminine: number; broken_pictures: number; pictures_checked: number; examples: string[] };
-const PICTURE = /^[0-9a-f-]{36}\.(?:jpe?g|png|webp)$/i;
+const PICTURE = /^(?:[0-9a-f-]{36}\.(?:jpe?g|png|webp)|studio-[0-9a-f-]{36}\.jpg)$/i;
 /** The nightly page check of one store: invented figures, feminine forms, and first pictures that no longer load.
  * Pictures are asked for with HEAD, eight at a time, and the look stops at `deadline`; an unreachable host counts nothing. */
 export async function checkPages(rows: IntegrityRow[], fetchImpl: typeof fetch, deadline: number, now: () => number = Date.now): Promise<PageIntegrity> {
@@ -111,7 +112,7 @@ export async function checkPages(rows: IntegrityRow[], fetchImpl: typeof fetch, 
   for (let i = 0; i < withPicture.length && now() < deadline; i += 8) {
     await Promise.all(withPicture.slice(i, i + 8).map(async (r) => {
       try {
-        const res = await fetchImpl(`https://media.taager.com/${r.first_picture}`, { method: "HEAD", signal: AbortSignal.timeout(8000) });
+        const res = await fetchImpl(mediaUrl(r.first_picture), { method: "HEAD", signal: AbortSignal.timeout(8000) });
         out.pictures_checked++;
         if (res.status === 404 || res.status === 410 || !String(res.headers.get("content-type") ?? "image/").startsWith("image/")) { out.broken_pictures++; say("picture gone", r); }
       } catch { /* the host did not answer: not a verdict on the picture */ }

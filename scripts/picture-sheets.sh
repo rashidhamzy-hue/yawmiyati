@@ -8,7 +8,10 @@ list="$1"; out="${2:-$HOME/picture-sheets}"; mkdir -p "$out"
 here="$(cd "$(dirname "$0")" && pwd)"
 while read -r name ids; do
   [ -z "$name" ] && continue
-  urls=(); for id in $ids; do urls+=("https://media.taager.com/$id"); done
+  # Studio pictures (session 16) live in our own bucket; a session reads its local copy from the studio folder first.
+  urls=(); for id in $ids; do case "$id" in
+    studio-*) u="${id#studio-}"; urls+=("https://skhtunkknshvolturqlm.supabase.co/storage/v1/object/public/product-media/studio/$u");;
+    *) urls+=("https://media.taager.com/$id");; esac; done
   python3 "$here/session-photos.py" "$out/$name.jpg" "${urls[@]}"
 done < "$list"
 echo "sheets in $out"

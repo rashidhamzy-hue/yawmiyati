@@ -16,6 +16,16 @@ describe("product pictures",()=>{
   for(const bad of ["/media/p/100/"+id,"/media/p/0360/"+id,"/media/p/360/360/"+id,"/media/p/"+id+"/x","/media/p/"+id+"?u=https://evil.example","/media/p/%2e%2e/"+id,"/media/p/x.jpg","/media/photo-1-a"])
    expect(u(bad)).toBeNull();
  });
+ it("serves studio pictures from our own bucket, at both sizes, and nothing else under that name",()=>{
+  const u=(p:string)=>productUpstream(new URL("https://shop.example"+p));
+  const sid="studio-11111111-2222-3333-4444-555555555555.jpg";
+  expect(isProductMediaId(sid)).toBe(true);
+  expect(productMediaPath(sid)).toBe("/media/p/"+sid);
+  expect(u("/media/p/"+sid)).toBe("https://skhtunkknshvolturqlm.supabase.co/storage/v1/object/public/product-media/studio/11111111-2222-3333-4444-555555555555.jpg");
+  expect(u("/media/p/360/"+sid)).toBe("https://skhtunkknshvolturqlm.supabase.co/storage/v1/object/public/product-media/studio/360/11111111-2222-3333-4444-555555555555.jpg");
+  for(const bad of ["studio-11111111-2222-3333-4444-555555555555.png","studio-x.jpg","studio-"+id.replace(".jpg",".webp"),"studio-11111111-2222-3333-4444-555555555555.jpg/..","Studio-11111111-2222-3333-4444-555555555555.jpg"])
+   expect(isProductMediaId(bad)).toBe(false);
+ });
  it("serves a cached picture with our own headers only",async()=>{
   const upstream=vi.fn(async()=>new Response("img",{status:200,headers:{"content-type":"image/webp","server":"Google Frontend","x-goog-meta":"taager","set-cookie":"a=b"}}));
   const res=await handleProductMedia(new Request("https://shop.example/media/p/360/"+id,{headers:{accept:"image/avif,image/webp"}}),upstream as unknown as typeof fetch);

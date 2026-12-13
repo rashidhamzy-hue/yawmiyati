@@ -1,0 +1,39 @@
+# Picture studio (session 16, 13 Dec 2026): copies approved studio main pictures from a DRAFT release into the public
+# Storage bucket "product-media" (studio/<uuid>.jpg, studio/360/<uuid>.jpg), checking each file's sha256 against the
+# manifest on the branch brain-session before and after the upload, then deletes the release assets. Photos never go
+# into git. Writes nothing to the database (a reviewed migration registers and uses the pictures). Started by hand.
+name: Studio pictures upload
+on:
+  workflow_dispatch:
+    inputs:
+      manifest:
+        description: "Manifest path on the branch brain-session, e.g. studio/ae-1.json"
+        required: true
+      tag:
+        description: "Draft release tag holding the files, e.g. studio-ae-1"
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: studio-upload
+  cancel-in-progress: false
+jobs:
+  upload:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      GH_TOKEN: ${{ github.token }}
+      MANIFEST: ${{ inputs.manifest }}
+      TAG: ${{ inputs.tag }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, path: tool }
+      - uses: actions/checkout@v4
+        with: { ref: brain-session, path: data }
+      - name: Upload and read back
+        run: |
+          case "$MANIFEST" in studio/*.json) ;; *) echo "manifest must be studio/<name>.json"; exit 2;; esac
+          case "$MANIFEST" in *..*) echo "bad path"; exit 2;; esac
+          node tool/scripts/studio-upload.mjs "data/$MANIFEST" "$TAG"

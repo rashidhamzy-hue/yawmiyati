@@ -7,6 +7,7 @@
 import { callClaude, extractJson } from "./anthropic.ts";
 import { orderPictures, parsePictureVerdicts, picturePrompt } from "./bundles.ts";
 import type { Db } from "./db.ts";
+import { mediaUrl } from "./media-url.ts";
 
 const TAAGER_PICTURE = /^https:\/\/media\.taager\.com\/([0-9a-f-]{36}\.(?:jpe?g|png|webp))$/;
 type Listing = { listing_id: string; sku: string; run_id: string; taager_product_id: number; taager_variant_id: number; media: { id: string; alt?: string }[]; title?: string | null; pinned?: boolean | null };
@@ -33,7 +34,7 @@ export async function recheckLivePictures(d: { db: Db; market: string; anthropic
     const ids = [...new Set([...l.media.map((m) => m.id), ...(taager.get(l.sku) ?? [])])].slice(0, 12);
     try {
       const res = await callClaude({ apiKey: d.anthropicKey, model: d.model, maxTokens: 1500, fetchImpl: d.fetchImpl, timeoutMs: 90_000,
-        images: ids.map((id) => `https://media.taager.com/${id}`), ...picturePrompt(ids, l.title) });
+        images: ids.map((id) => mediaUrl(id)), ...picturePrompt(ids, l.title) });
       out.cost_microusd += res.metered.cost_microusd;
       await d.db.insert("brain_cost_ledger", { run_id: null, store_code: d.market, step: "pictures", item_ref: "recheck:" + l.sku, model: res.metered.model,
         input_tokens: res.metered.input_tokens, output_tokens: res.metered.output_tokens, cache_read_tokens: res.metered.cache_read_tokens,

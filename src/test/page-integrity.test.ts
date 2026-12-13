@@ -37,6 +37,14 @@ describe("page integrity (session 13b)", () => {
     expect(r).toMatchObject({ pages: 3, broken_pictures: 1, pictures_checked: 2, invented_figures: 0, feminine: 0 });
     expect(integrityNote({}, r)).toContain("1 main picture(s) no longer load");
   });
+  it("checks a studio main picture in our own bucket, not on the supplier's host (session 16)", async () => {
+    const asked: string[] = [];
+    const fetchImpl = (async (u: string) => { asked.push(u); return new Response(null, { status: u.includes("/storage/v1/object/public/product-media/studio/") ? 200 : 404, headers: { "content-type": "image/jpeg" } }); }) as unknown as typeof fetch;
+    const rows = [{ listing_id: "a", page: { title: "كوب" }, first_picture: "studio-11111111-2222-3333-4444-555555555555.jpg", supplier: {} }];
+    const r = await checkPages(rows, fetchImpl, Date.now() + 5000);
+    expect(r).toMatchObject({ pictures_checked: 1, broken_pictures: 0 });
+    expect(asked).toEqual(["https://skhtunkknshvolturqlm.supabase.co/storage/v1/object/public/product-media/studio/11111111-2222-3333-4444-555555555555.jpg"]);
+  });
   it("says nothing when everything was looked at", () => {
     expect(integrityNote({ shown: 30, galleries_unreviewed: 0, gallery_repeats: 0, sections_unreviewed: 0 }, { pages: 30, invented_figures: 0, feminine: 0, broken_pictures: 0, pictures_checked: 30, examples: [] })).toBe("");
     expect(integrityNote({ galleries_unreviewed: 2, examples: [{ title: "خلاط" }] }, null)).toContain("2 gallery(ies)");

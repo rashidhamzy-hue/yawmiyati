@@ -10,7 +10,15 @@
  * Anything else is 404 — this is not an open proxy.
  */
 import {MAX_STORED_VIDEO_BYTES,readThrough,type MediaBucket,type MediaContext} from "./media-store";
-export const PRODUCT_MEDIA_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:jpe?g|png|webp)$/;
+export const PRODUCT_MEDIA_ID=/^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:jpe?g|png|webp)|studio-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg)$/;
+/**
+ * Studio pictures (session 16, 13 Dec 2026): a clean main picture made from the supplier's own photo by
+ * `scripts/picture-studio.py` (cut out locally, centred on white). Id `studio-<uuid>.jpg`; the files live in our own
+ * public Supabase Storage bucket `product-media` (`studio/<uuid>.jpg` and `studio/360/<uuid>.jpg`), never on the
+ * supplier's host. Served through the same `/media/p/` paths, sizes and R2 copy as every product picture.
+ */
+export const STUDIO_MEDIA_ID=/^studio-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.jpg$/;
+export const STUDIO_UPSTREAM="https://skhtunkknshvolturqlm.supabase.co/storage/v1/object/public/product-media/studio/";
 export const PRODUCT_MEDIA_SIZES=[360] as const;
 /** Product videos: `/media/v/<uuid>.mp4`, same rules (fixed host, uuid names, no query). Range requests pass through. */
 export const PRODUCT_VIDEO_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.mp4$/;
@@ -38,15 +46,21 @@ export function productMediaSrcSet(id:string){
 /** Grid tiles: 2 columns on phones, 3 on tablets, 4 on desktop (max page width about 1152 px). */
 export const PRODUCT_TILE_SIZES="(min-width: 1024px) 280px, (min-width: 640px) 33vw, 50vw";
 
+/** Where one allowed picture comes from: a studio picture from our bucket, anything else from the supplier's host. */
+function source(id:string,size?:number):string{
+ const studio=STUDIO_MEDIA_ID.exec(id);
+ if(studio)return size?`${STUDIO_UPSTREAM}${size}/${studio[1]}.jpg`:`${STUDIO_UPSTREAM}${studio[1]}.jpg`;
+ return size?`${UPSTREAM}${size}x${size}/${id}`:UPSTREAM+id;
+}
 /** Upstream URL for an allowed request, or null. */
 export function productUpstream(url:URL):string|null{
  if(url.search)return null;
  const parts=url.pathname.split("/");
  // ["", "media", "p", id] or ["", "media", "p", size, id]
  if(parts[1]!=="media"||parts[2]!=="p")return null;
- if(parts.length===4&&isProductMediaId(parts[3]))return UPSTREAM+parts[3];
+ if(parts.length===4&&isProductMediaId(parts[3]))return source(parts[3]);
  if(parts.length===5&&isProductMediaId(parts[4])&&(PRODUCT_MEDIA_SIZES as readonly number[]).includes(Number(parts[3]))&&String(Number(parts[3]))===parts[3])
-  return `${UPSTREAM}${parts[3]}x${parts[3]}/${parts[4]}`;
+  return source(parts[4],Number(parts[3]));
  return null;
 }
 
