@@ -73,10 +73,17 @@ end $$;
 do $$ declare v uuid := gen_random_uuid(); r jsonb; begin
   insert into public.brain_runs(id, store_code, stage, status, summary) values (v, 'om', 'review', 'awaiting_review', '{"build":{"target":2,"session":true}}');
   insert into public.brain_product_analysis(run_id, store_code, product_id, variation_id, title, offer_kind, stage, decision, content)
-  values (v, 'om', 931, 0, 'a', 'simple', 'selected', '{"price_minor":5900,"taager_minimum_minor":5000,"positioning":"unknown","needs_owner_review":true}', '{"title":"x","issues":[],"pictures":{"main_ok":false}}'),
-         (v, 'om', 932, 0, 'b', 'simple', 'selected', '{"price_minor":5900,"taager_minimum_minor":5000,"positioning":"unknown","needs_owner_review":true}', '{"title":"y","issues":[],"pictures":{"main_ok":true}}');
-  r := public.brain_session_control(jsonb_build_object('action','publish_for_studio','store','om','run_id',v,'product_ids',jsonb_build_array(931,932),'price_check',true,'price_check_pct',40));
-  assert (r->>'approved_for_studio')::int = 1, 'only the main_ok false pick: ' || r::text;
+  values (v, 'om', 931, 0, 'a', 'simple', 'selected', '{"price_minor":5900,"taager_minimum_minor":5000,"positioning":"unknown","needs_owner_review":true}', '{"title":"x","issues":[],"pictures":{"main_ok":false,"needs_owner_look":true}}'),
+         (v, 'om', 932, 0, 'b', 'simple', 'selected', '{"price_minor":5900,"taager_minimum_minor":5000,"positioning":"unknown","needs_owner_review":true}', '{"title":"y","issues":[],"pictures":{"main_ok":true}}'),
+         -- priced up to the floor (8000 > 140% of 5000): cleared only by price_up with a market check
+         (v, 'om', 933, 0, 'c', 'simple', 'selected', '{"price_minor":8000,"taager_minimum_minor":5000,"positioning":"unknown","needs_owner_review":true,"taager_position":"within","profit_delivered_minor":1300,"margin_on_price_pct":30}', '{"title":"z","issues":[],"pictures":{"main_ok":false,"needs_owner_look":true}}'),
+         (v, 'om', 934, 0, 'd', 'simple', 'selected', '{"price_minor":8000,"taager_minimum_minor":5000,"positioning":"unknown","needs_owner_review":true,"taager_position":"within","profit_delivered_minor":1300,"margin_on_price_pct":30}', '{"title":"w","issues":[],"pictures":{"main_ok":false,"needs_owner_look":true}}');
+  r := public.brain_session_control(jsonb_build_object('action','publish_for_studio','store','om','run_id',v,'product_ids',jsonb_build_array(931,932,933,934),'price_check',true,'price_check_pct',40,
+    'price_up', jsonb_build_array(jsonb_build_object('product_id',933,'market','local shops in Oman: no identical item'))));
+  assert (r->>'approved_for_studio')::int = 2, 'the main_ok false picks, the one without a market check held: ' || r::text;
+  assert (r->>'priced_up')::int = 1, 'price_up applied: ' || r::text;
+  assert (select owner_decision = 'approved' and decision->'market_check'->>'note' like 'local shops%' from public.brain_product_analysis where run_id = v and product_id = 933), '933 priced up and approved';
+  assert (select owner_decision is null from public.brain_product_analysis where run_id = v and product_id = 934), '934 held: no market check';
   assert (select owner_decision is null from public.brain_product_analysis where run_id = v and product_id = 932), 'a pick with a passing photo is left for publish';
 end $$;
 -- skip_research answers only the waiting research requests of that session build
