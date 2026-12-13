@@ -11,6 +11,7 @@ export function AnalyticsRoot(){
  // Rendered on the server for everyone (painted with the page, not ~3 s later after hydration);
  // the inline head precheck hides it instantly for visitors who already answered.
  const [askConsent,setAskConsent]=useState(analyticsConfigured);
+ const [details,setDetails]=useState(false);
  useEffect(()=>{startErrorMonitoring();try{captureAttribution();}catch{/* never block the page */}},[]);
  useEffect(()=>{
   if(!analyticsEnabled())return;
@@ -28,18 +29,31 @@ export function AnalyticsRoot(){
  useEffect(()=>{trackPageview();},[pathname]);
  if(!askConsent||pathname.startsWith("/admin"))return null;
  const decide=(v:"granted"|"denied")=>{setConsent(v);setAskConsent(false);};
- const copy=chromeCopy(marketFromPath(pathname));
- // Where the bottom edge belongs to the page's own action (the buy bar on a product or set page, the country list on the
- // store chooser) the question sits at the top FROM THE FIRST HTML. It used to start at the bottom and jump up once the
- // page's code added a class to <body>: a 0.25 layout shift on product pages (Lighthouse, 7 Dec 2026).
- const top=pathname==="/"?"always":/^\/(?:sa|ae|om|eg|iq)\/(?:p|set)\//.test(pathname)?"phone":undefined;
- // Phones: the same question in fewer words, the two answers side by side and equal in size (10 Dec 2026: the prompt
- // covered a fifth of the first screen). Nothing about consent itself changes: no analytics before an answer, both answers one tap.
- return <div data-consent-banner="" data-consent-top={top} role="region" aria-label={copy.consentLabel} className="fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+var(--mobile-nav-height,0px)+0.5rem)] z-[80] mx-auto flex max-w-xl flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl border border-border bg-card px-3 py-2 text-[12px] shadow-lift sm:inset-x-3 sm:bottom-5 sm:gap-y-2 sm:px-4 sm:py-3 sm:text-[13px]">
-  <p className="min-w-[13rem] flex-1 leading-[1.15rem] text-foreground sm:leading-6"><span className="sm:hidden">{copy.consentTextShort}</span><span className="hidden sm:inline">{copy.consentText}</span></p>
-  <div className="flex w-full shrink-0 gap-2 sm:w-auto">
-   <button type="button" onClick={()=>decide("granted")} className="min-h-11 flex-1 rounded-full bg-primary px-5 font-bold text-primary-foreground sm:flex-none">{copy.consentAccept}</button>
-   <button type="button" onClick={()=>decide("denied")} className="min-h-11 flex-1 rounded-full border border-border px-4 font-semibold text-foreground sm:flex-none">{copy.consentDecline}</button>
+ const market=marketFromPath(pathname),copy=chromeCopy(market);
+ // Where the bottom edge belongs to the page's own action (the buy bar on a product or set page, the order bar on the cart
+ // and the order page, the country list on the store chooser) the question is an ordinary block at the top of the page,
+ // decided by the address FROM THE FIRST HTML: it pushes the page down by its own height and lies over nothing.
+ // (Until 13 Dec 2026 it floated at the top there and covered the logo, the country switch and the menu; before that it
+ // started at the bottom and jumped up after hydration: a 0.25 layout shift on product pages, Lighthouse 7 Dec 2026.)
+ const flow=pathname==="/"?"always":/^\/(?:sa|ae|om|eg|iq)\/(?:p\/|set\/|cart$|checkout$)/.test(pathname)?"phone":undefined;
+ // One bar, one sentence, three answers (13 Dec 2026: the prompt was 105 px tall on a phone, and its sentence was in the
+ // page twice, a short and a long copy with one hidden). «خيارات» opens the same prompt with the whole explanation and the
+ // privacy page. Nothing about consent itself changes: memory-only measuring before an answer, both answers one tap,
+ // equal in size, and the answer is stored exactly as before.
+ return <div data-consent-banner="" data-consent-flow={flow} data-consent-open={details?"":undefined} role="region" aria-label={copy.consentLabel} className="fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+var(--mobile-nav-height,0px)+0.5rem)] z-[80] mx-auto max-w-xl rounded-2xl border border-border bg-card px-2.5 py-2 text-[11.5px] shadow-lift sm:inset-x-3 sm:bottom-5 sm:px-4 sm:py-2.5 sm:text-[13px]">
+  {details&&<div id="consent-details" data-consent-details="" className="mb-2 space-y-1.5 border-b border-border px-1 pb-2.5 pt-1 text-[12.5px] leading-6 text-foreground sm:text-[13px]">
+   <p className="font-bold">{copy.consentLabel}</p>
+   <p>{copy.consentAlways}</p>
+   <p>{copy.consentOptional}</p>
+   <p><a href={"/"+market+"/info/privacy"} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{copy.footerPrivacy}</a></p>
+  </div>}
+  <div className="flex items-center gap-2 sm:gap-3">
+   <p className="min-w-0 flex-1 leading-4 text-foreground sm:leading-5">{copy.consentQuestion}</p>
+   <div className="flex shrink-0 items-center gap-1.5">
+    <button type="button" data-consent-accept="" onClick={()=>decide("granted")} className="min-h-11 min-w-[3.6rem] rounded-full bg-primary px-3 font-bold text-primary-foreground sm:px-5">{copy.consentAccept}</button>
+    <button type="button" data-consent-decline="" onClick={()=>decide("denied")} className="min-h-11 min-w-[3.6rem] rounded-full border border-border px-3 font-bold text-foreground sm:px-5">{copy.consentDecline}</button>
+    <button type="button" data-consent-preferences="" aria-expanded={details} aria-controls="consent-details" onClick={()=>setDetails(v=>!v)} className="min-h-11 rounded-full px-2 font-semibold text-foreground underline underline-offset-4 sm:px-3">{details?copy.consentLess:copy.consentMore}</button>
+   </div>
   </div>
  </div>;
 }

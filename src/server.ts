@@ -133,10 +133,12 @@ const handler = {
       // Server half of the Meta events (same event id as the browser Pixel). Sends nothing without its two secrets.
       const meta = await handleMetaEvents(request, env as CapiEnv);
       if (meta) return meta;
+      // Server-rendered pages and the crawler files (sitemaps, llms.txt, feeds) read the public catalogue through this
+      // Worker's own copy (see ssr-public-request.ts). Registered BEFORE the crawler files are answered: until
+      // 13 Dec 2026 they were answered first, with a fetch the runtime refuses, and listed no product.
+      setSsrPublicRequest(edgePublicRequest(env));
       const seo = await handleSeoRequest(request);
       if (seo) return withRobotsHeader(seo, robotsHeader);
-      // Server-rendered pages read the public catalogue through this Worker's own copy (see ssr-public-request.ts).
-      setSsrPublicRequest(edgePublicRequest(env));
       // Lists of products for the first HTML wait at most 200 ms for the database, then use the stored copy.
       setSsrSeedRequest(edgePublicRequest(env, { ctx, quickMs: 200 }));
       const handler = await getServerEntry();

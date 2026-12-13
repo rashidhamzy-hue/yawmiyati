@@ -5,6 +5,8 @@ import {StoreInfoPage,type InfoTopic} from "@/components/store/StoreInfoPage";
 const topics:readonly string[]=["help","privacy","terms","shipping-returns"];
 import {infoPageMetadata} from "@/lib/store/store-page-metadata";
 export const Route=createFileRoute("/ae/info/$topic")({
+ // An unknown topic is a real 404 from the server (the check used to run while drawing the page: a 200 with the 404 words).
+ loader:({params})=>{if(!topics.includes(params.topic))throw notFound();return null;},
  head:({params})=>{const m=infoPageMetadata("ae",params.topic);return {links:infoLinks("ae",params.topic),meta:shareMeta("ae",m,"/info/"+params.topic)};},
  component:Info
 });

@@ -25,7 +25,7 @@ export function ProductTile({item,market,image,eager=false,showOffer=false,class
  const add=()=>{addToCart(market,{kind:"item",listing_id:item.listing_id,slug:item.slug,title:item.title,image:item.image??null,quantity:1});track("add_to_cart",{market,slug:item.slug,quantity:1,value_minor:String(item.price_minor),source:"tile"});setAdded(true);window.setTimeout(()=>setAdded(false),2500);};
  return <article className={"group relative min-w-0 "+className} data-product-tile="" data-slug={item.slug}>
   <a href={href} className="flex h-full flex-col rounded-2xl">
-   <div className="relative aspect-square overflow-hidden rounded-2xl bg-card">
+   <div className="relative aspect-square overflow-hidden rounded-2xl bg-card" data-tile-frame="">
     {picture?<img src={picture.url} {...(picture.srcSet?{srcSet:picture.srcSet,sizes:PRODUCT_TILE_SIZES}:{})} alt={picture.alt||item.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding="async" className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
     {/* One badge at most (10 Dec 2026: up to three were stacked on the picture). What the product IS comes first
@@ -38,7 +38,8 @@ export function ProductTile({item,market,image,eager=false,showOffer=false,class
     </span>}
    </div>
    <div className="flex flex-1 flex-col px-0.5 pt-2.5">
-    <h3 className="line-clamp-2 font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline">{item.title}</h3>
+    {/* Up to three lines: every title in the five stores (35 to 66 letters, 13 Dec 2026) is read whole on a 360 px phone; two lines cut 10 of the first 12 Saudi cards. The height is kept, so prices in a row line up. */}
+    <h3 className="line-clamp-3 min-h-[4.2rem] font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline sm:min-h-[2.8rem]">{item.title}</h3>
     <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className={"ym-price text-base sm:text-[17px] "+(item.sale?"text-sale":"")}>{formatPrice(item.price_minor,market)}</span>
      {item.sale?.was_price_minor&&<s className="text-xs text-muted-foreground">{formatPrice(item.sale.was_price_minor,market)}</s>}</p>
     {/* One line under the price: the saving in money when there is a usual price to compare with, else until when the price holds. */}

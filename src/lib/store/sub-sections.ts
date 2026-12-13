@@ -61,10 +61,22 @@ export const SUB_SECTIONS:Readonly<Record<string,readonly SubSection[]>>={
   {id:"general",match:r("منظم|رف|رفوف|ارفف|سل[هة]|سلتا|درج|حامل|شريط|موزع")},
  ],
 };
+/**
+ * Phrases read before the ordinary rules (13 Dec 2026): «وعاء طهي كهربائي» is a cooker, not a storage container
+ * (the first word alone said «وعاء»), and a protein shaker cup is a fitness item, not something to relax with.
+ */
+const PHRASES:Readonly<Record<string,readonly SubSection[]>>={
+ kitchen:[{id:"cooking",match:/(^| )(وعاء|اناء|جهاز) (ال)?(طهي|طبخ)( |$)/}],
+ wellness:[{id:"fitness",match:/(^| )(لل|ال)?بروتين( |$)/}],
+ // A Quran player «للثلاجة والمكتب» is not décor or lighting (UAE: it stood beside a lamp and a light strip). No sub-section.
+ home:[{id:"",match:/(^| )مشغل (ال)?قران( |$)/}],
+};
 /** The sub-section of a product in its section, or null. The head of the title decides before the rest. */
 export function subSectionOf(title:string,section:string|null|undefined):string|null{
  const rules=section?SUB_SECTIONS[section]:undefined;if(!rules)return null;
- const text=searchText(title),head=text.split(" ").filter(w=>!/^\d+$/.test(w)).slice(0,3).join(" ");
+ const text=searchText(title);
+ for(const phrase of PHRASES[section!]??[])if(phrase.match.test(text))return phrase.id||null;
+ const head=text.split(" ").filter(w=>!/^\d+$/.test(w)).slice(0,3).join(" ");
  // Beauty and organising are read from the whole title (what it is for comes after the head: «سيروم … للشعر»,
  // «منظم … للمطبخ»); elsewhere the head word decides first.
  const parts=WHOLE_TITLE.has(section!)?[text]:[head.split(" ")[0],head,text];
@@ -73,8 +85,16 @@ export function subSectionOf(title:string,section:string|null|undefined):string|
 }
 /** The head word of a title: its first word that is not a number or a pack word («3 عبوات شامبو» → شامبو). */
 const PACK=new Set(["عبوات","عبوه","علب","قطع","قطعه","طقم","مجموعه","حبات","زوج","ازواج","بخاخات","فرش","رول"]);
+/** Words that open a title without naming the product: «جهاز تدليك» is a massager, «ماكينة كريب» a crepe maker, «علبة صابون» a soap box. */
+const GENERIC=new Set(["جهاز","ماكينه","اله","اداه","علبه","صندوق"]);
+/** True when the title opens with such a word: its sub-section alone then says little about what it is for. */
+export function opensGeneric(title:string):boolean{
+ const first=searchText(title).split(" ").find(w=>!/^\d+$/.test(w)&&!PACK.has(w))??"";
+ return GENERIC.has(first.replace(/^(ال|لل)/,""));
+}
 export function headWord(title:string):string{
  const words=searchText(title).split(" ").filter(w=>!/^\d+$/.test(w));
- const head=words.find(w=>!PACK.has(w))??words[0]??"";
+ // «جهاز تدليك الرقبة» and «جهاز إغلاق الأكياس» share only «جهاز»: the head is the word after it (13 Dec 2026).
+ const head=words.find(w=>!PACK.has(w)&&!GENERIC.has(w.replace(/^(ال|لل)/,"")))??words.find(w=>!PACK.has(w))??words[0]??"";
  return head.replace(/^(ال|لل)/,"");
 }

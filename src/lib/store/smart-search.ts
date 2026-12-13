@@ -38,7 +38,8 @@ const synonymGroups=[
  ["فرشاة","فرشاه","فرشايه","brush"],["مشط","comb"],
  ["وسادة","وساده","مخدة","مخده","pillow","cushion"],
  ["خزانة","خزانه","دولاب","cabinet","wardrobe","closet"],
- ["مصباح","مصابيح","لمبة","اباجورة","ابجورة","اضاءة","اضاءه","انارة","lamp","light","lighting"],["ليد","led"],
+ // A lamp and "has lights" are two things (13 Dec 2026: «مصباح» answered a children's bike «بإضاءة وموسيقى» in the Iraq store).
+ ["مصباح","مصابيح","لمبة","اباجورة","ابجورة","lamp","lamps"],["اضاءة","اضاءه","انارة","light","lights","lighting"],["ليد","led"],
  ["دراجة","دراجه","سيكل","bike","bicycle"],["سكوتر","scooter"],
  ["حذاء","احذية","احذيه","جزمة","shoes","shoe"],["ملابس","غسيل","clothes","clothing","laundry"],["تنظيف","منظف","cleaning","cleaner","clean"],["ممسحة","ممسحه","mop"],
  ["طاولة","طاوله","table","desk"],["لعبة","لعبه","لعب","العاب","toy","toys","game"],
@@ -53,6 +54,11 @@ const synonymGroups=[
  ["شاي","tea"],["سكين","سكاكين","knife","knives"],["مضخة","مضخه","pump"],["حوض","مغسلة","sink"],["حمام","bath","bathroom"],
  ["غسالة","غساله","washer"],["ثلاجة","ثلاجه","fridge"],["فرن","oven"],["كنبة","كنبه","صوفا","sofa","couch"],["سرير","bed"],
  ["طفل","اطفال","رضيع","بيبي","baby","kids","child"],["مطبخ","kitchen"],["سفر","travel"],
+ // Added 13 Dec 2026 from the UAE, Oman, Egypt and Iraq titles (search-relevance-markets.test.ts).
+ ["خضار","خضروات","خضره","vegetable","vegetables","veggies"],["بيتزا","pizza"],["اسبريسو","espresso"],["حفاضات","حفاض","حفاضه","diaper","diapers","nappy"],
+ ["ثلج","ice"],["ايسكريم","icecream","gelato"],["قران","مصحف","quran","koran"],["ارز","رز","rice"],["طبخ","طهي","طباخ","cooking","cooker"],
+ ["شواية","شوايه","شواء","grill","bbq","barbecue"],["موقد","بوتاجاز","stove","cooktop"],["عصير","juice"],["مسدس","gun"],["مفرمة","مفرمه","mincer"],
+ ["خبازة","خبازه","خبز","bread","baker"],["سلطة","سلطه","salad"],["لحم","لحوم","meat"],["مبخرة","مبخره","بخور","incense"],["غاز","gas"],
 ] as const;
 const PREFIXES=["","ال","لل","ل","ب","بال","و","وال","ف","ك"] as const;
 /** The title word, or the title word without one leading prefix, equals `norm`. */
@@ -64,15 +70,22 @@ export function normalizeSearch(value:string){
  * Fixed names whose last word is also a product word: "القرآن الكريم" and "آيس كريم" must not answer a search for
  * «كريم» (cream). Each is joined into one word, in titles and in the query alike, so searching the full name still works.
  */
-const FIXED_PHRASES:readonly [RegExp,string][]=[[/(^| )((ال)?قران) (ال)?كريم(?= |$)/g,"$1$2 قرانكريم"],[/(^| )(ال)?ايس ?كريم(?= |$)/g,"$1ايسكريم"]];
+const FIXED_PHRASES:readonly [RegExp,string][]=[[/(^| )((ال)?قران) (ال)?كريم(?= |$)/g,"$1$2 قرانكريم"],[/(^| )(ال)?ايس ?كريم(?= |$)/g,"$1ايسكريم"],
+ // The English name too: «ice cream» is neither ice (ثلج) nor a cream (كريم).
+ [/(^| )ice ?cream(?= |$)/g,"$1icecream"]];
 export function searchText(value:string){let out=normalizeSearch(value);for(const [re,to] of FIXED_PHRASES)out=out.replace(re,to);return out;}
 function tokens(query:string){return searchText(query).split(" ").filter(Boolean).slice(0,8);}
 const stripPrefix=(word:string)=>{for(const p of ["وال","بال","لل","ال"])if(word.startsWith(p)&&word.length-p.length>=3)return word.slice(p.length);return word;};
 const aliasIndex=new Map<string,readonly string[]>();
 for(const group of synonymGroups){const norms=group.map(item=>normalizeSearch(item));for(const n of norms)if(!aliasIndex.has(n))aliasIndex.set(n,norms.filter(x=>x!==n));}
+/** Words that mean the same only when the other one is the product's own name (the first word of its title). */
+const HEAD_SYNONYMS=[[["مصباح","مصابيح","لمبة","اباجورة","ابجورة","lamp","lamps"],["اضاءة","انارة"]],[["اضاءة","انارة","light","lights","lighting"],["مصباح","لمبة","اباجورة"]]] as const;
+const headAliasIndex=new Map<string,readonly string[]>();
+for(const [from,to] of HEAD_SYNONYMS)for(const f of from)headAliasIndex.set(normalizeSearch(f),to.map(t=>normalizeSearch(t)));
 const groupTerms=new Map<string,ReadonlySet<string>>(SEARCH_GROUPS.map(g=>[g.slug,new Set(g.terms.map(t=>normalizeSearch(t)))]));
 /** How one word of the query matches a title. The order is the ranking rule: the title's own words first
  * (the product's head word above the rest), then words that mean the same, then nothing. */
+const ENDINGS:ReadonlySet<string>=new Set(["ه","ات","ين","ون","ان","ي","يه","تين","تان","s","es"]);
 const TITLE_WORD=70,TITLE_START=55,TITLE_STEM=45,SAME_MEANING=40,SAME_MEANING_START=32,SECTION=14,TYPO=10,HEAD=20;
 function titleScore(raw:string,words:readonly string[]){
  const q=stripPrefix(raw);let best=0;
@@ -81,8 +94,9 @@ function titleScore(raw:string,words:readonly string[]){
   if(word===q||w===raw)s=TITLE_WORD;
   // A word of the title starts with the query («خلاط» finds «خلاطات»); never the middle of a word, so «كريم» is not found inside «قرانكريم».
   else if(q.length>=2&&word.startsWith(q))s=TITLE_START;
-  // The query is the title's word with an ending («خلاطات» finds «خلاط»); never a short word («لابتوب» is not «لا»).
-  else if(word.length>=3&&q.startsWith(word)&&q.length-word.length<=2)s=TITLE_STEM;
+  // The query is the title's word with an ending («خلاطات» finds «خلاط»); never a short word («لابتوب» is not «لا»),
+  // and only a real ending (13 Dec 2026: «بيتزا» answered a coffee pot «في البيت», بيت + زا).
+  else if(word.length>=3&&q.startsWith(word)&&ENDINGS.has(q.slice(word.length)))s=TITLE_STEM;
   // The word with one joined letter in front («وميزان», «بحزام», «للابتوب»): the exact word only.
   else if(wordIs(w,q)||wordIs(w,raw))s=TITLE_WORD-10;
   if(s)best=Math.max(best,s+head);
@@ -93,12 +107,26 @@ function titleScore(raw:string,words:readonly string[]){
   if(word===alias||wordIs(w,alias))best=Math.max(best,SAME_MEANING+head);
   else if(alias.length>=3&&word.startsWith(alias))best=Math.max(best,SAME_MEANING_START+head);
  });
+ // A lamp is also sold as «إضاءة ليلية…»: the other word counts only as the title's first word, where it names the product.
+ if(!best){const first=stripPrefix(words[0]??"");for(const alias of headAliasIndex.get(q)??headAliasIndex.get(raw)??[])if(first===alias)best=SAME_MEANING_START+HEAD/2;}
  return best;
 }
-/** The query word names the product's section (or means the same as a word that does). */
+/**
+ * The query word names the product's section (or means the same as a word that does): «اطفال» answers the kids section's
+ * products whose titles do not say it. Only a word that names the SECTION does this. A word that names a product kept in
+ * a section (قهوة, كوب, عطر, سيروم, مكواة, مروحة) is answered by titles only: 13 Dec 2026, in the smaller stores «قهوة»
+ * answered an ice maker and a food warmer, and «عطر», which the store does not sell, answered a knee massager.
+ * The wider word lists (SEARCH_GROUPS) still suggest the section's chip on the search page.
+ */
+const SECTION_NAMES:Readonly<Record<string,readonly string[]>>={
+ kids:["اطفال","طفل","رضع","رضيع","مولود","بيبي","kids","baby"],home:["منزل","بيت","ديكور","home","decor"],kitchen:["مطبخ","kitchen"],
+ beauty:["جمال","عنايه","تجميل","beauty","skincare"],wellness:["راحه","رفاهيه","استرخاء","wellness","relax"],organize:["تنظيم","ترتيب","تخزين","organize","storage"],
+ cleaning:["تنظيف","غسيل","cleaning","clean","laundry"],appliances:["اجهزه","appliances"],grooming:["رجالي","رجال","grooming","men"],tools:["ادوات","عده","tools"],car:["سياره","سيارات","car","auto"],
+};
+const sectionNames=new Map<string,ReadonlySet<string>>(Object.entries(SECTION_NAMES).map(([slug,terms])=>[slug,new Set(terms.map(t=>normalizeSearch(t)))]));
 function sectionScore(raw:string,categories:readonly string[]|undefined){
- const q=stripPrefix(raw),all=[q,raw,...(aliasIndex.get(q)??[])];
- return (categories??[]).some(c=>{const terms=groupTerms.get(c);return !!terms&&all.some(x=>terms.has(x));})?SECTION:0;
+ const q=stripPrefix(raw),all=[q,raw];
+ return (categories??[]).some(c=>{const terms=sectionNames.get(c);return !!terms&&all.some(x=>terms.has(x));})?SECTION:0;
 }
 /** One wrong or swapped letter in a word of six letters or more, same length, same first letter. Used only when nothing else answers. */
 function typoScore(raw:string,words:readonly string[]){
@@ -110,8 +138,9 @@ function typoScore(raw:string,words:readonly string[]){
 /** Deterministic lexical search on the *approved public catalog only*.
  * Ranking (10 Dec 2026, measured by src/test/search-relevance.test.ts): a product whose title holds every word of
  * the query comes first (its head word above the rest), then words that mean the same, then the product's section;
- * section-only answers are added only when the titles give fewer than six. A query of several words may be answered
- * by products holding at least half of them in the title when none holds them all. A one-letter typo is forgiven
+ * section-only answers are added only when the titles give fewer than six, and only for a word that names the section
+ * itself (13 Dec 2026, measured on the UAE, Oman, Egypt and Iraq titles: search-relevance-markets.test.ts). A query of
+ * several words may be answered by products holding at least half of them in the title when no title holds them all. A one-letter typo is forgiven
  * only when nothing else answers. Never a semantic/LLM backend; never manufactures missing products.
  */
 export function smartCatalogSearch(query:string,listings:readonly PublicListing[],limit=40){
@@ -129,10 +158,12 @@ export function smartCatalogSearch(query:string,listings:readonly PublicListing[
  const byScore=(a:{score:number;listing:PublicListing},b:{score:number;listing:PublicListing})=>b.score-a.score||Number(a.listing.rank??0)-Number(b.listing.rank??0)||a.listing.title.localeCompare(b.listing.title,"ar");
  // 1. Every word answered, at least one of them by the title.
  const full=rows.filter(r=>r.covered===qs.length&&r.titled>0).map(r=>({listing:r.listing,score:1000+sum(r.inTitle)+sum(r.inSection)+(r.title===phrase?200:r.title.startsWith(phrase)?60:r.title.includes(phrase)?30:0)})).sort(byScore);
- const out=full.map(x=>x.listing),seen=new Set(out.map(l=>l.listing_id));
+ const out:PublicListing[]=[],seen=new Set<string>();
  const add=(xs:readonly {listing:PublicListing}[])=>{for(const x of xs)if(!seen.has(x.listing.listing_id)){seen.add(x.listing.listing_id);out.push(x.listing);}};
- // 2. Several words, none holds them all: products whose title holds at least half.
- if(!out.length&&qs.length>1)add(rows.filter(r=>r.titled*2>=qs.length).map(r=>({listing:r.listing,score:r.titled*100+sum(r.inTitle)+sum(r.inSection)})).sort(byScore));
+ // 2. Several words and no title holds them all: the products above (a word answered by their section) and the products
+ //    whose title holds at least half of the words are ranked together, by how much of the query their title says.
+ if(qs.length>1&&!rows.some(r=>r.titled===qs.length))add(rows.filter(r=>(r.covered===qs.length&&r.titled>0)||r.titled*2>=qs.length).map(r=>({listing:r.listing,score:r.titled*100+sum(r.inTitle)+sum(r.inSection)})).sort(byScore));
+ else add(full);
  // 3. The section, when the titles gave little.
  if(out.length<6)add(rows.filter(r=>r.covered===qs.length&&r.titled===0).map(r=>({listing:r.listing,score:sum(r.inSection)})).sort(byScore));
  // 4. A typo, when nothing answered.

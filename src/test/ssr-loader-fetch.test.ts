@@ -72,4 +72,29 @@ describe("the server render reads through the Worker's own copy",()=>{
    expect(r.options.to).toBe("/sa/p/$slug");expect(r.options.params?.slug).toBe("afghan-hair-cream-150g-21036");
   }finally{vi.unstubAllGlobals();setSsrPublicRequest(null);}
  });
+ it("a product the store does not have is a real 404; a failed read and a preview name are not",async()=>{
+  const {setSsrPublicRequest}=await import("@/lib/store/ssr-public-request");
+  const {loadProductSeo}=await import("@/lib/seo/route-head");
+  const {isNotFound}=await import("@tanstack/react-router");
+  let asked=0,mode:"none"|"down"="none";
+  setSsrPublicRequest((async(input:unknown)=>{
+   asked++;
+   if(mode==="down")return new Response(null,{status:503});
+   return String(input).includes("public_catalog_detail")?Response.json([]):Response.json(null);
+  }) as typeof fetch);
+  vi.stubGlobal("window",undefined);
+  try{
+   // The database answered "no such product": 404.
+   expect(isNotFound(await loadProductSeo("sa","not-a-product-000").then(()=>null,(e:unknown)=>e))).toBe(true);
+   // An address no product can have: 404 without a read.
+   const before=asked;
+   expect(isNotFound(await loadProductSeo("sa","Not A Product").then(()=>null,(e:unknown)=>e))).toBe(true);
+   expect(asked).toBe(before);
+   // Offline preview names are left to the page, as before.
+   expect(await loadProductSeo("sa","preview-kettle-1")).toBeNull();expect(asked).toBe(before);
+   // The database did not answer: no 404 (the product may well exist); the page loads it in the browser.
+   mode="down";
+   expect(await loadProductSeo("sa","milk-frother-22929")).toBeNull();
+  }finally{vi.unstubAllGlobals();setSsrPublicRequest(null);}
+ });
 });

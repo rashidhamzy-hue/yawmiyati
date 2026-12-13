@@ -1,14 +1,17 @@
 import {shareMeta} from "@/lib/seo/share-meta";
 import {sharedPageLinks} from "@/lib/seo/site";
 import {editorialSchema,serializeEditorialSchema} from "@/lib/store/editorial-schema";
-import {createFileRoute} from "@tanstack/react-router";
+import {createFileRoute,notFound} from "@tanstack/react-router";
 import {StoreCategoryPage} from "@/components/store/StoreCategoryPage";
 import {categoryPageMetadata} from "@/lib/store/store-page-metadata";
 import {loadPageSeed} from "@/lib/store/page-seed-loader";
 import {PageSeedProvider} from "@/lib/store/page-seed";
-import {sectionHeroPreload} from "@/lib/store/sections";
+import {sectionHeroPreload,storeSection} from "@/lib/store/sections";
+import {StoreNotFound} from "@/components/store/StoreNotFound";
 export const Route=createFileRoute("/iq/c/$slug")({
- loader:({params})=>loadPageSeed("iq",{rows:true,section:params.slug}),
+ // An address that names no section of the store is a real 404 (it answered 200 with an empty page until 13 Dec 2026).
+ loader:({params})=>{if(!storeSection("iq",params.slug))throw notFound();return loadPageSeed("iq",{rows:true,section:params.slug});},
+ notFoundComponent:()=><StoreNotFound market="iq" kind="section"/>,
  head:({params})=>{const m=categoryPageMetadata("iq",params.slug);const schema=editorialSchema("iq",params.slug);return {links:[...sectionHeroPreload("iq",params.slug),...(schema?sharedPageLinks("iq","/c/"+params.slug):[])],scripts:schema?[{type:"application/ld+json",children:serializeEditorialSchema(schema)}]:[],meta:shareMeta("iq",m,"/c/"+params.slug,params.slug)};},
  component:()=>{const {slug}=Route.useParams(),seed=Route.useLoaderData();return <PageSeedProvider seed={seed}><StoreCategoryPage market="iq" slug={slug}/></PageSeedProvider>;}
 });

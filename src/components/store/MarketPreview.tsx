@@ -26,8 +26,8 @@ const withoutPage=(x:ProductSeo):PublicDetail=>{const {page:_page,...rest}=x;ret
 import {previewCatalogActive,useOfferVersions} from "@/lib/store/offer-source";
 import {offerListing} from "@/lib/store/offer-version";
 import {OfferProductPanel,FixtureNotice} from "@/components/preview/OfferProductPanel";
-import {ProductTile,GridSkeleton,gridClass,productTileImage} from "./ProductTile";
-import {HomeShelves} from "./HomeShelves";
+import {ProductRail,ProductTile,GridSkeleton,gridClass,productTileImage} from "./ProductTile";
+import {HomeShelves,HOME_FIRST_SHELF,HOME_FIRST_SHELF_MIN} from "./HomeShelves";
 import {usePageSeed} from "@/lib/store/page-seed";
 import {DailyOffersSection} from "./DailyOffers";
 import {FreeDeliveryShort} from "./FreeDeliveryBar";
@@ -135,6 +135,9 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
  const homePage=!searchOnly&&!slug;
  // The first shelf arrives with the page (read by the server); the rest of the home page follows once the catalogue is read.
  const homePicks=usePageSeed(market)?.homePicks;
+ // Home merchandising needs the real catalogue: the picks the server read (first HTML), then the whole ranked list.
+ const homeRows=homePage&&offers.state==="off"&&!error&&!term.trim()?(rows?localMatches:homePicks??null):null;
+ const firstShelf=homeRows&&homeRows.length>=HOME_FIRST_SHELF_MIN?homeRows.slice(0,HOME_FIRST_SHELF):null;
  const browseEmpty=homePage&&!term.trim()&&offers.state==="off"&&(!origin||!key||rows?.length===0);
  // The three promises (payment, delivery, returns). On a phone they sit after today's offers, without icons, so the
  // first products are nearer the first screen (10 Dec 2026); on wider screens they stay under the hero (CSS order).
@@ -152,25 +155,28 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
     </div>;
  return <div dir="rtl" data-yawmiyati-market={market} className="min-h-screen overflow-x-clip bg-background text-foreground">
   <a href="#main-content" className="skip-link">{pc.skip}</a>
-  <div className="bg-primary px-4 py-2.5 text-center text-[11px] font-bold tracking-wide text-primary-foreground sm:text-xs">{experience.announcement}</div>
+  <div className="bg-primary px-4 py-1.5 text-center text-[11px] font-bold tracking-wide text-primary-foreground sm:py-2.5 sm:text-xs">{experience.announcement}</div>
   <StoreHeader market={market}/>
 
   <main id="main-content">
-   {homePage&&<section id="store-hero" aria-label={pc.homeIntro} className="store-hero-editorial relative isolate flex min-h-[250px] overflow-hidden sm:min-h-[390px] lg:min-h-[460px] bg-foreground">
+   {homePage&&<section id="store-hero" aria-label={pc.homeIntro} data-home-hero="" className="store-hero-editorial relative isolate flex min-h-[188px] overflow-hidden sm:min-h-[340px] lg:min-h-[380px] bg-foreground">
      <img src={img[experience.heroImage]} srcSet={editorialSrcSet(img[experience.heroImage])} sizes="100vw" alt={experience.heroAlt} fetchPriority="high" width={1600} height={900} className="absolute inset-0 h-full w-full object-cover object-center"/>
      <div className="absolute inset-0 bg-hero-fade"/>
-     <div className="relative mx-auto flex w-full max-w-7xl flex-col justify-center px-5 py-7 text-photo-foreground sm:px-6 sm:py-10 lg:px-8">
-      <p className="mb-3 flex items-center gap-2 text-xs font-bold"><Sparkles className="h-4 w-4" aria-hidden="true"/>{experience.eyebrow}</p>
-      <h1 className="max-w-2xl text-[1.95rem] sm:text-4xl lg:text-[3.6rem] font-display font-extrabold leading-tight">{experience.heroStart}<br/><span className="text-photo-accent">{experience.heroAccent}</span></h1>
+     <div className="relative mx-auto flex w-full max-w-7xl flex-col justify-center px-5 py-4 text-photo-foreground sm:px-6 sm:py-10 lg:px-8">
+      <p className="mb-1.5 flex items-center gap-2 text-xs font-bold sm:mb-3"><Sparkles className="h-4 w-4" aria-hidden="true"/>{experience.eyebrow}</p>
+      <h1 className="max-w-2xl text-[clamp(1.45rem,7vw,1.7rem)] sm:text-4xl lg:text-[3.6rem] font-display font-extrabold leading-tight">{experience.heroStart}<br/><span className="text-photo-accent">{experience.heroAccent}</span></h1>
       <p className="mt-3 hidden max-w-md text-sm leading-7 text-photo-foreground/95 sm:block sm:text-base">{experience.heroDescription}</p>
-      <div className="mt-5 flex flex-wrap gap-2">
-       <Button asChild className="h-auto min-h-11 rounded-full bg-photo-foreground px-5 py-3 font-extrabold text-foreground hover:bg-photo-accent"><a href={path+"#discover"}>{experience.discoverCta} <ArrowLeft aria-hidden="true"/></a></Button>
-       <Button variant="outline" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className="h-auto min-h-11 rounded-full border-photo-foreground/60 bg-transparent px-5 py-3 text-photo-foreground hover:bg-photo-foreground/15 hover:text-photo-foreground"><Search aria-hidden="true"/>{experience.searchCta}</Button>
+      <div className="mt-3 flex flex-wrap gap-2 sm:mt-5">
+       <Button asChild className="h-auto min-h-11 rounded-full bg-photo-foreground px-5 py-2.5 max-[379px]:px-3.5 max-[379px]:text-[13px] sm:py-3 font-extrabold text-foreground hover:bg-photo-accent"><a href={path+"#discover"}>{experience.discoverCta} <ArrowLeft aria-hidden="true"/></a></Button>
+       <Button variant="outline" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className="h-auto min-h-11 rounded-full border-photo-foreground/60 bg-transparent px-5 py-2.5 text-photo-foreground max-[379px]:px-3.5 max-[379px]:text-[13px] sm:py-3 hover:bg-photo-foreground/15 hover:text-photo-foreground"><Search aria-hidden="true"/>{experience.searchCta}</Button>
       </div>
      </div>
     </section>}
-   {/* One column: on a phone the promises come after today's offers; from sm up they are first (CSS order, one copy in the page). */}
+   {/* One column, the same order at every width (13 Dec 2026): first shelf, sections, today's offers, the three promises. */}
    <div className="flex flex-col">
+   {/* The first shelf sits right under the opening picture (13 Dec 2026: the first product started 0.87 of a phone screen
+       down, behind the tab bar). It is in the first HTML (the server read these picks), one row to swipe on a phone. */}
+   {firstShelf&&<div data-home-first-shelf="" data-placement="home_first_shelf" className="pt-1 sm:pt-0 [&_.ym-section]:pb-2 [&_.ym-section]:pt-4"><ProductRail title={experience.collectionTitle} href={path+"/search"} linkLabel={sc.allProducts}>{firstShelf.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail></div>}
    {!slug&&!searchOnly&&<>
     <section id="discover" aria-labelledby="discover-title" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-5 sm:px-6 lg:px-8">
      <div className="flex items-center justify-between gap-3"><h2 id="discover-title" className="font-display text-lg font-extrabold sm:text-xl">{experience.discoverTitle}</h2><span className="hidden text-xs text-muted-foreground sm:inline">{experience.discoveryNote}</span></div>
@@ -179,16 +185,17 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
    </>}
    {/* Today's offers come after the section list, so the sections stay in the first screen (2 Dec 2026). */}
    {homePage&&offers.state==="off"&&!previewMode&&<SafePart name="daily_offers"><DailyOffersSection market={market}/></SafePart>}
-   {!slug&&!searchOnly&&<div className="mx-auto w-full max-w-7xl px-4 pt-4 sm:order-first sm:px-6 sm:pt-5 lg:px-8">{promise("")}</div>}
+   {!slug&&!searchOnly&&<div className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 sm:pt-5 lg:px-8">{promise("")}</div>}
    </div>
 
-   <section id="collection" className={"mx-auto max-w-7xl scroll-mt-24 px-4 pb-8 sm:px-6 lg:px-8 "+(slug?"pt-3 sm:pt-6":searchOnly?"pt-8 sm:pt-12":"pt-6 sm:pt-8")}>
+   <section id="collection" className={"mx-auto max-w-7xl scroll-mt-24 px-4 pb-8 sm:px-6 lg:px-8 "+(slug?"pt-3 sm:pt-6":searchOnly?"pt-8 sm:pt-12":"pt-2 sm:pt-4")}>
     {slug&&<nav aria-label={pc.crumbPath} className="mb-4 flex flex-wrap items-center gap-2 text-xs font-bold text-muted-foreground sm:text-sm"><a href={path} className="inline-flex min-h-9 items-center text-primary hover:underline">{pc.crumbHome}</a><span aria-hidden="true">/</span>{(()=>{const categorySlug=offerVersion?.category_slug??detail?.approved_category_slugs?.[0]??null;const category=categorySlug?storeSection(market,categorySlug):null;return category?<><a href={path+"/c/"+category.slug} className="inline-flex min-h-9 items-center text-primary hover:underline">{category.name}</a><span aria-hidden="true">/</span></>:<><a href={path+"/search"} className="inline-flex min-h-9 items-center text-primary hover:underline">{pc.allProducts}</a><span aria-hidden="true">/</span></>;})()}<span aria-current="page" className="line-clamp-1 max-w-[55vw] text-foreground">{detail?.title??offerVersion?.title??pc.productDetails}</span></nav>}
-    <div className="flex flex-wrap items-end justify-between gap-5">{homePage?<h2 className="ym-h2">{experience.collectionTitle}</h2>:null}</div>
+    {/* The shelf's name stands here only while it has no shelf under the opening picture (no catalogue yet, or none at all). */}
+    {homePage&&!firstShelf&&<div className="flex flex-wrap items-end justify-between gap-5"><h2 className="ym-h2">{experience.collectionTitle}</h2></div>}
     {searchOnly&&(!rows||error||!origin||!key)&&<div className="mb-5 space-y-3"><p className="text-[11px] font-extrabold text-primary">{shopName}</p><h1 className="font-display text-2xl font-extrabold sm:text-3xl">{pc.allProducts}</h1><label className="block text-sm font-bold">{pc.searchProducts}<input type="search" aria-label={pc.searchProductsLabel} maxLength={120} value={term} onChange={e=>setTerm(e.target.value)} placeholder={pc.searchByName} className="field mt-2 min-h-12 w-full"/></label></div>}
     {searchOnly&&rows!==null&&!error?<ApprovedCatalogBrowser market={market} products={rows} initialQuery={initialSearch} images={Object.fromEntries(rows.map(row=>[row.listing_id,imageFor(row)]))}/>:browseEmpty?<BrowseProducts market={market}/>:homePage&&error?<><BrowseProducts market={market}/><div role="alert" className="mx-auto max-w-7xl px-4 pb-6 text-center text-sm text-muted-foreground"><p>{pc.refreshFailed}</p><Button variant="outline" className="mt-3 min-h-10" onClick={()=>setAttempt(v=>v+1)}>{pc.retry}</Button></div></>:offers.state==="off"&&(!origin||!key)?<EmptyProducts title={pc.emptyTitle} message={pc.emptyText}/>
     :error?<div className="min-h-[20rem]"><CatalogUnavailable market={market} onRetry={()=>setAttempt(v=>v+1)}/></div>
-    :rows===null&&homePage&&homePicks?.length&&offers.state==="off"?<HomeShelves market={market} rows={homePicks} categories={[]}/>
+    :rows===null&&homePage&&homePicks?.length&&offers.state==="off"?null
     :rows===null&&!(slug&&detail&&offers.state==="off")?<div className="mt-6 min-h-[33rem] sm:min-h-[24rem]"><GridSkeleton count={4}/></div>
     :slug&&offerVersion&&offerVersions?<div className="mt-8"><OfferProductPanel key={offerVersion.version_id} market={market} version={offerVersion} versions={offerVersions}/>
       <div className="mt-8"><h3 className="mb-4 font-display text-xl font-extrabold">{pc.moreChoices}</h3><div className={gridClass}>{recommendOffers(offerVersion,offerVersions).map(v=><ShopCard key={v.listing_id} item={offerListing(v)} market={market} image={v.image}/>)}</div></div></div>
@@ -197,7 +204,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
       {rows&&<SafePart name="recommendations"><Suspense fallback={null}><ProductRecommendations market={market} current={detail} rows={rows}/></Suspense></SafePart>}</div>
     :!detailDone?<div className="mt-6 min-h-[33rem] sm:min-h-[24rem]"><GridSkeleton count={4}/></div>
     :<EmptyProducts title={pc.notInStoreTitle} message={pc.notInStoreText}/>
-    :matching.length?<>{offerVersions&&<div className="mt-5"><FixtureNotice/></div>}{homePage&&!term.trim()&&!offerVersions?<HomeShelves market={market} rows={matching} categories={orderedCategories.map(c=>({slug:c.slug,name:c.name}))}/>:<><div className={"mt-6 "+gridClass}>{matching.slice(0,visibleCount).map((item,i)=><ShopCard key={item.listing_id} item={item} market={market} image={imageFor(item)}/>)}</div>{matching.length>visibleCount&&<div className="mt-8 text-center"><p className="mb-3 text-xs text-muted-foreground">{Math.min(visibleCount,matching.length)} / {matching.length}</p><button type="button" data-load-more="" className="btn-outline" onClick={()=>setVisibleCount(n=>n+16)}>{pc.loadMore}</button></div>}</>}</>
+    :matching.length?<>{offerVersions&&<div className="mt-5"><FixtureNotice/></div>}{homePage&&!term.trim()&&!offerVersions?<HomeShelves market={market} rows={matching} categories={orderedCategories.map(c=>({slug:c.slug,name:c.name}))} shownAbove={firstShelf?firstShelf.length:0}/>:<><div className={"mt-6 "+gridClass}>{matching.slice(0,visibleCount).map((item,i)=><ShopCard key={item.listing_id} item={item} market={market} image={imageFor(item)}/>)}</div>{matching.length>visibleCount&&<div className="mt-8 text-center"><p className="mb-3 text-xs text-muted-foreground">{Math.min(visibleCount,matching.length)} / {matching.length}</p><button type="button" data-load-more="" className="btn-outline" onClick={()=>setVisibleCount(n=>n+16)}>{pc.loadMore}</button></div>}</>}</>
     :<EmptyProducts title={rows.length?pc.noMatchTitle:pc.startTitle} message={rows.length?pc.tryOtherWord:pc.browseIdea}/>}
    </section>
    {!slug&&!searchOnly&&<>

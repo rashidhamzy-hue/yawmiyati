@@ -42,8 +42,24 @@ describe("session 8: pages arrive with the products the server already read",()=
   const {readFileSync}=await import("node:fs");
   for(const m of ["sa","ae","om","eg","iq"])for(const f of [`${m}.set.$slug.tsx`,`${m}.offers_.today.tsx`]){
    const src=readFileSync(`src/routes/${f}`,"utf8");
-   expect(src,f).toMatch(new RegExp(`loader:\\(\\{?(params)?\\}?\\)=>loadPageSeed\\("${m}"`));expect(src,f).toContain("<PageSeedProvider seed={seed}>");
+   // A set page's loader also answers 404 for a set the store does not have (setSeedOr404, 13 Dec 2026).
+   expect(src,f).toMatch(new RegExp(`loader:(async)?\\(\\{?(params)?\\}?\\)=>(setSeedOr404\\(params\\.slug,await )?loadPageSeed\\("${m}"`));expect(src,f).toContain("<PageSeedProvider seed={seed}>");
   }
+ });
+ it("a set the store does not have is a 404 only when the server read the offers",async()=>{
+  const {setSeedOr404}=await import("@/lib/store/page-seed-loader");
+  const {isNotFound}=await import("@tanstack/react-router");
+  const offers=(slugs:string[])=>({market:"sa",offers:{free_delivery:null,bundles:slugs.map(slug=>({slug,items:[]})),delivery_included:[]}}) as never;
+  const thrown=(fn:()=>unknown)=>{try{fn();return null;}catch(e){return e;}};
+  vi.stubGlobal("window",undefined);
+  try{
+   expect(setSeedOr404("coffee-corner",offers(["coffee-corner"]))).toBeTruthy();
+   expect(isNotFound(thrown(()=>setSeedOr404("no-such-set",offers(["coffee-corner"]))))).toBe(true);
+   expect(isNotFound(thrown(()=>setSeedOr404("Bad Slug",null)))).toBe(true);
+   // The read failed (no seed, or a seed without offers): no 404, the page loads the set itself.
+   expect(setSeedOr404("coffee-corner",null)).toBeNull();
+   expect(setSeedOr404("coffee-corner",{market:"sa"} as never)).toEqual({market:"sa"});
+  }finally{vi.unstubAllGlobals();}
  });
  it("in the browser the loader reads nothing (the page reads as before)",async()=>{
   expect(await loadPageSeed("sa",{rows:true,offers:true,daily:true})).toBeNull();

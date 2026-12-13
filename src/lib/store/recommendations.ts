@@ -2,7 +2,7 @@ import {SECTION_AFFINITY} from "../../../supabase/functions/_shared/brain/affini
 import {BUNDLE_THEMES,themeRole} from "../../../supabase/functions/_shared/brain/bundles";
 import type {PublicListing} from "./public-catalog";
 import {normalizeSearch} from "./smart-search";
-import {headWord,subSectionOf} from "./sub-sections";
+import {headWord,opensGeneric,subSectionOf} from "./sub-sections";
 
 /**
  * Recommendations from the released catalogue only. Inputs are: the product on screen, the cart, what this
@@ -11,6 +11,15 @@ import {headWord,subSectionOf} from "./sub-sections";
  * There are no customer profiles: every shopper with the same page and cart sees the same picks and the same prices.
  */
 const STOP=new Set(["جديد","قطعه","قطع","منتج","شكل","عدد","مجموعه","عرض","طقم","مع","من","في","على","الى","ضمان","اصلي","الاصلي"]);
+/**
+ * Words that describe HOW a product is built or powered, not what it is: two titles that share only these are not
+ * similar (13 Dec 2026, Oman: a food processor and a smokeless grill shared «كهربائية» and «واط»).
+ */
+const SPEC=new Set(["كهربايي","كهرباييه","الكهربايي","الكهرباييه","كهربا","واط","بقدره","بقوه","قدره","قوه","لتر","لترات","لترا","بسعه","سعه","مل","سم","متر","امتار","كجم","غرام","غراما",
+ "صغير","صغيره","كبير","كبيره","محمول","محموله","متنقل","متنقله","لاسلكي","لاسلكيه","قابل","قابله","للطي","للشحن","بالشحن","يعمل","تعمل","usb","led","بجهاز","تحكم","جهاز","بعد","عن",
+ "ستانلس","ستيل","بلاستيك","ابيض","اسود","سرعات","مستويات","اوضاع","بثلاث","بثلاثه","واحد","واحده","بدون","اكثر","داخل","المنزل","البيت","للبيت","للمنزل","رقميه","بشاشه","شاشه","سريع","سريعه","يدوي","يدويه","للاستخدام"]);
+/** Title words that say what the product is or what it is for (no pack, spec or build words). */
+const useWords=(title:string)=>{const out=new Set<string>();for(const w of titleWords(title))if(!SPEC.has(w)&&!/^\d/.test(w))out.add(w);return out;};
 export const titleWords=(title:string)=>new Set(normalizeSearch(title).split(" ").filter(w=>w.length>=3&&!STOP.has(w)));
 const shared=(a:Set<string>,b:Set<string>)=>{let n=0;for(const w of a)if(b.has(w))n++;return n;};
 /** 0..1: how much two titles describe the same thing (near 1 = the same product in another pack or colour). */
@@ -23,16 +32,25 @@ const sameMarket=(a:PublicListing,b:PublicListing)=>a.currency===b.currency&&a.l
 /**
  * Similar products (10 Dec 2026, measured by src/test/related-products.test.ts on the real Saudi catalogue).
  * A product is similar only when it is in the SAME section and is for the same use: the same sub-section
- * (sub-sections.ts), or the same head word («مروحة …» with «مروحة …»), or two shared title words. Ranked: same head
+ * (sub-sections.ts), or the same head word («مروحة …» with «مروحة …») when the two are not read as different uses, or
+ * two shared title words about the use (never words about power, size or material). Ranked: same head
  * word, same sub-section, shared words, then the store's own order. Anything else is not shown: with fewer than
  * `min` similar products the shelf is empty rather than filled with unrelated things (the external review found a
- * power socket beside chairs). A product with no section has no similar products.
+ * power socket beside chairs; 13 Dec 2026: checked on 20 real pages of each store). A product with no section has no similar products.
  */
 export function relatedProducts(current:PublicListing,rows:readonly PublicListing[],limit=8,min=2):PublicListing[]{
  const cat=section(current);if(!cat)return [];
- const words=titleWords(current.title),sub=subSectionOf(current.title,cat),head=headWord(current.title);
+ const words=useWords(current.title),sub=subSectionOf(current.title,cat),head=headWord(current.title);
+ const generic=opensGeneric(current.title);
  const picks=rows.filter(r=>sameMarket(current,r)&&section(r)===cat&&sameness(current.title,r.title)<0.7).flatMap(r=>{
-  const sameHead=head.length>=3&&headWord(r.title)===head,sameSub=!!sub&&subSectionOf(r.title,cat)===sub,common=shared(words,titleWords(r.title));
+  const rsub=subSectionOf(r.title,cat),common=shared(words,useWords(r.title));
+  // The same sub-section means the same use, except for a title that opens with a word naming no product («جهاز …»,
+  // «ماكينة …», «علبة …»): there the sub-section is a guess, and it counts only with a shared word about the use
+  // (13 Dec 2026, Saudi: a mosquito zapper beside a Quran device and a knitting machine; Oman: an ice-cream maker beside stoves).
+  const sameSub=!!sub&&rsub===sub&&(common>=1||(!generic&&!opensGeneric(r.title)));
+  // The same first word names the same kind of thing only when the two are not read as different uses
+  // (13 Dec 2026, UAE: a hair-styling brush and a shower brush are both «فرشاة»).
+  const sameHead=head.length>=3&&headWord(r.title)===head&&!(sub&&rsub&&sub!==rsub);
   if(!sameHead&&!sameSub&&common<2)return [];
   return [{r,score:(sameHead?400:0)+(sameSub?300:0)+Math.min(3,common)*60-Math.min(200,order(r))/4}];
  }).sort((a,b)=>b.score-a.score||a.r.slug.localeCompare(b.r.slug)).map(x=>x.r);

@@ -1,5 +1,5 @@
 /** Route head helpers shared by the five market storefronts. */
-import {redirect} from "@tanstack/react-router";
+import {notFound,redirect} from "@tanstack/react-router";
 import type {MarketCode} from "@/lib/store/markets";
 import {fetchPublicDetail,parsePublicProductPage,readPublicProductPage,type PublicDetail,type PublicProductPage} from "@/lib/store/public-catalog";
 import {ssrPublicRequest} from "@/lib/store/ssr-public-request";
@@ -36,16 +36,23 @@ export function workerSafeFetch(timeoutMs:number,base:typeof fetch=fetch):typeof
  */
 export type ProductSeo=PublicDetail&{page?:PublicProductPage|null};
 export async function loadProductSeo(market:MarketCode,slug:string):Promise<ProductSeo|null>{
- if(typeof window!=="undefined"||!productSuffix(slug))return null;
+ if(typeof window!=="undefined")return null;
+ // No product address looks like this (capitals, Arabic, symbols): a real 404, without asking the database.
+ if(!/^[a-z0-9][a-z0-9_-]{0,139}$/.test(slug))throw notFound();
+ // Names kept for the offline previews (preview-…, sim-…, …demo…) are never read from the database: the page decides.
+ // The same for a build that shows offer fixtures only (CI's offer journey): its products are not in the database.
+ if(slug.startsWith("preview-")||!productSuffix(slug)||import.meta.env["VITE_YAWMIYATI_OFFER_FIXTURES"]==="true")return null;
  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
  // The Worker's own copy when it is registered (memory, edge cache, last good copy); else the database with a time limit.
  const request=ssrPublicRequest()??workerSafeFetch(SSR_CATALOG_TIMEOUT_MS);
- let moved:string|null=null;
+ let moved:string|null=null,gone=false;
  try{
   // Both answers at once: the page is checked against the detail's listing once both are in.
   const pageRead=readPublicProductPage(origin,key,market,slug,request).catch(()=>null);
   const detail=await fetchPublicDetail(origin,key,market,slug,request);
-  if(!detail)return null;
+  // The database answered, and the store has no such product: a real 404 (13 Dec 2026: this was a 200 with an empty page).
+  // A read that FAILED is different: it stays null below, and the page loads the product in the browser.
+  if(!detail){gone=true;throw Error("gone");}
   if(detail.movedFrom){moved=detail.slug;throw Error("moved");}
   // The approved page adds the SEO title/description and pictures; a failure keeps the plain detail.
   const raw=await pageRead;
@@ -55,7 +62,7 @@ export async function loadProductSeo(market:MarketCode,slug:string):Promise<Prod
   const sections=detail.approved_category_slugs??(page?.category?[page.category]:undefined);
   return {...detail,...(sections?{approved_category_slugs:sections}:{}),page};
  }
- catch{if(moved===null)return null;}
+ catch{if(gone)throw notFound();if(moved===null)return null;}
  // One product, one card: the old link of a pack folded into a card moves there for good (search engines follow 301).
  throw redirect({to:`/${market}/p/$slug` as "/sa/p/$slug",params:{slug:moved},statusCode:301});
 }
