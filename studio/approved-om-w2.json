@@ -1,0 +1,80 @@
+[
+ {
+  "store": "om",
+  "listing_id": "11552",
+  "verdict": "approve",
+  "photo": "b31361fd-8fc7-4092-92e6-ebc84da225de.jpg",
+  "variant": "main",
+  "alt": "مفتاح براغي وصواميل متعدد الرؤوس بمقبض أسود وأحمر على خلفية بيضاء",
+  "gallery": [
+   "b31361fd-8fc7-4092-92e6-ebc84da225de.jpg",
+   "61b28af0-11b7-470c-94f9-4914956c9834.jpg",
+   "faf08f9a-768d-4e91-8884-d421c51400ab.jpg",
+   "ea883eb9-887b-4f5c-99da-5b4195e4daec.jpg",
+   "f22009e1-e3af-4c57-964c-bc2609dc82d1.jpg",
+   "41ec461d-4871-49de-a6ec-2bba7a89f577.jpg",
+   "af0f963f-7c5a-4363-bbd3-16b875d09745.jpg",
+   "8dc39d80-8b04-46de-9736-f017454a15e9.jpg",
+   "9355a7c7-824c-40b5-a80e-355947b21ead.jpg"
+  ],
+  "colour_ok": true,
+  "section_ok": true,
+  "bundle_counted": false,
+  "note": "poster photo 1, 474 px; text and circle insets dropped; whole wrench, both socket heads intact, clean outline",
+  "my_look": "pass",
+  "studio_id": "studio-d774e6d4-5c2f-484f-80bf-f6c76674321d.jpg"
+ },
+ {
+  "store": "om",
+  "listing_id": "14173",
+  "verdict": "approve",
+  "photo": "25ab19a2-eaad-4de6-81c7-2beeea10e19b.png",
+  "variant": "main",
+  "alt": "ماكينة حلاقة لاسلكية سوداء بلمسة صفراء على قاعدة الشحن على خلفية بيضاء",
+  "gallery": [
+   "25ab19a2-eaad-4de6-81c7-2beeea10e19b.png"
+  ],
+  "colour_ok": true,
+  "section_ok": true,
+  "bundle_counted": false,
+  "note": "only photo, 440 px; poster text, podium and order badge dropped; shaver on its stand whole, outline clean",
+  "my_look": "pass",
+  "studio_id": "studio-72467d0b-c357-4195-b57b-2324039c9052.jpg"
+ },
+ {
+  "store": "om",
+  "listing_id": "16183",
+  "verdict": "approve",
+  "photo": "666513d0-a987-422e-b4df-952d1b238473.png",
+  "variant": "main",
+  "alt": "مكنسة كهربائية حمراء وسوداء للتنظيف الجاف والرطب مع خرطوم وفرشاة أرضيات على خلفية بيضاء",
+  "gallery": [
+   "666513d0-a987-422e-b4df-952d1b238473.png",
+   "2f2929b8-b258-4fa0-b2da-e20c517cd56f.png"
+  ],
+  "colour_ok": true,
+  "section_ok": true,
+  "bundle_counted": false,
+  "note": "405 px, whole vacuum with hose, nozzle and all wheels; poster text and floor dropped; clean outline",
+  "my_look": "pass",
+  "studio_id": "studio-48e3e7bf-8086-4ba5-9335-30e98cd90def.jpg"
+ },
+ {
+  "store": "om",
+  "listing_id": "17024",
+  "verdict": "approve",
+  "photo": "4bc7c9c5-9d64-44fb-912f-ea940da62cbd.jpg",
+  "variant": "all",
+  "alt": "كشاف LED أسود قابل للشحن بإضاءة جانبية مع حبل تعليق وكابل شحن على خلفية بيضاء",
+  "gallery": [
+   "5020344b-5cb2-4197-b336-336a03256fe4.png",
+   "4bc7c9c5-9d64-44fb-912f-ea940da62cbd.jpg"
+  ],
+  "colour_ok": true,
+  "section_ok": true,
+  "bundle_counted": false,
+  "note": "516 px, flashlight with its lanyard and cable (box contents); 'Products include' text box dropped; clean",
+  "my_look": "pass",
+  "studio_id": "studio-5347a492-a4de-47ce-9302-7cf65a2db1be.jpg"
+ }
+]
