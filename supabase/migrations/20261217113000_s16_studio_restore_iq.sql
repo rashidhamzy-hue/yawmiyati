@@ -9,7 +9,7 @@ insert into public.studio_pictures(id, source_photo, variant, process, side, sha
   ('studio-6c9c87e5-6d15-45e7-9b4e-007fc3227603.jpg', 'c65afe31-0219-4a4f-8d74-c7041aca33fd.png', 'main', '{"tool": "rembg 2.0.92, onnxruntime 1.29.0 (CPU, 2 threads)", "model": "isnet-general-use", "model_sha256": "60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a", "variant": "main", "fill": 0.8, "background": "#ffffff", "box_in_source": [156, 44, 412, 518], "product_px": 475, "remade_by_workflow": "outline mean diff 0.00", "script": "scripts/picture-studio.py"}'::jsonb, 599, '9bdb97f01f4f6c37974c51b8b0cf6a702dc267d80267b150b751942aa1a86672', '9eaf7b2ae66530c2c5b9e775c1be57173fdb781fda515ff22a1941f8be96dd56', 'session-16', '475 px, whole grinder with feet, clear lid intact, size lines dropped; photo 1 has a hand, photo 3 is 360 px')
 on conflict (id) do nothing;
 do $$
-declare r record; restored integer := 0;
+declare r record; restored integer := 0; absent integer := 0;
 begin
   for r in select * from (values
   ('iq', '21488dba-2a6a-422e-af33-83b966b28a57'::uuid, 'studio-b2adb2dd-2d5c-4075-940c-bb03414b0ee5.jpg', 'خزانة ملابس من القماش باللون الأحمر الداكن ببابين مرفوعين وأرفف جانبية على خلفية بيضاء', array['3c5e0ec1-1034-4968-8cda-12ec90046082.jpg']::text[], 'organize', false),
@@ -18,8 +18,10 @@ begin
   ('iq', 'd2e64ea5-c398-4d5e-9da8-54abd761cedc'::uuid, 'studio-6c9c87e5-6d15-45e7-9b4e-007fc3227603.jpg', 'مطحنة زرقاء داكنة بغطاء شفاف وزر وردي على خلفية بيضاء', array['baaafe85-2931-449c-8d3c-cf34a8513bb6.png', 'c65afe31-0219-4a4f-8d74-c7041aca33fd.png']::text[], 'kitchen', false)
     ) as t(store, listing, picture, alt, gallery, section, bundle_counted)
   loop
+    -- a test database (CI) holds none of these listings: skip, and count them
+    if not exists (select 1 from public.brain_listings b where b.store_code = r.store and b.listing_id = r.listing) then absent := absent + 1; continue; end if;
     if public.studio_restore(r.store, r.listing, r.picture, r.alt, r.gallery, r.section, r.bundle_counted, 'session-16') then restored := restored + 1; end if;
   end loop;
-  raise notice 'studio: % products shown again', restored;
+  raise notice 'studio: % products shown again, % listings not in this database', restored, absent;
 end $$;
 select public.brain_daily_rerun('iq');

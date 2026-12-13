@@ -10,7 +10,7 @@ insert into public.studio_pictures(id, source_photo, variant, process, side, sha
   ('studio-65f7bc3c-4b62-4cda-84b1-3fd1a1da83ae.jpg', '034dbb79-0494-43f4-abb6-6c52582f2cf6.png', 'main', '{"tool": "rembg 2.0.92, onnxruntime 1.29.0 (CPU, 2 threads)", "model": "isnet-general-use", "model_sha256": "60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a", "variant": "main", "fill": 0.8, "background": "#ffffff", "box_in_source": [57, 114, 561, 531], "product_px": 505, "remade_by_workflow": "outline mean diff 0.00", "script": "scripts/picture-studio.py"}'::jsonb, 636, 'cf4a93ce83a4d743ec00b6c53a534e4d13b2dc155391264e60ef5e548141deb3', 'e2c4fe0e58aef6e9b46ea1180901e60d438ba8f6d7659a2d3da9d82d0323e41f', 'session-16', 'photo 2 main: whole lounger with back support, sand, sea and palm removed, clean edges, 505 px')
 on conflict (id) do nothing;
 do $$
-declare r record; restored integer := 0;
+declare r record; restored integer := 0; absent integer := 0;
 begin
   for r in select * from (values
   ('eg', '2bb42454-d4d4-425c-88ea-f8a6f81b4113'::uuid, 'studio-096e87bb-c755-4d0f-a953-8c7fbccec9f7.jpg', 'مكنسة محمولة صغيرة خضراء مع فرشاة وفوهة رفيعة على خلفية بيضاء', array['c6762649-964d-49ad-8ca6-dea7ea0e0611.jpg', 'aa463ce2-f265-4467-b798-addc4ecc0da9.jpg', '6e916c7a-f615-4fa5-b0ec-0df46ee7efe1.jpg', 'fb83c127-1bdf-41e8-bc3c-2a4c02e0f2cb.jpg']::text[], 'appliances', false),
@@ -20,8 +20,10 @@ begin
   ('eg', 'f20ac3bd-830d-4d03-bb67-f7d6897254e4'::uuid, 'studio-65f7bc3c-4b62-4cda-84b1-3fd1a1da83ae.jpg', 'كرسي استلقاء شاطئ وردي بطبعات فواكه ومسند ظهر مرفوع على خلفية بيضاء', array['1b00c813-a6b7-4f1d-a68c-a89a42e4f7f1.png', '034dbb79-0494-43f4-abb6-6c52582f2cf6.png', '9723d28e-70a9-4072-b3e7-eabd5d7d3fd5.jpg', '029365a3-0f4f-460f-81a3-1fe633e3c427.png', '084e666c-c009-49b0-a3df-fdf909ba9e84.png']::text[], 'home', false)
     ) as t(store, listing, picture, alt, gallery, section, bundle_counted)
   loop
+    -- a test database (CI) holds none of these listings: skip, and count them
+    if not exists (select 1 from public.brain_listings b where b.store_code = r.store and b.listing_id = r.listing) then absent := absent + 1; continue; end if;
     if public.studio_restore(r.store, r.listing, r.picture, r.alt, r.gallery, r.section, r.bundle_counted, 'session-16') then restored := restored + 1; end if;
   end loop;
-  raise notice 'studio: % products shown again', restored;
+  raise notice 'studio: % products shown again, % listings not in this database', restored, absent;
 end $$;
 select public.brain_daily_rerun('eg');

@@ -11,7 +11,7 @@ insert into public.studio_pictures(id, source_photo, variant, process, side, sha
   ('studio-338a8132-8b65-4fcc-98cb-e77926f9d865.jpg', '202c6462-f04d-41ab-af73-c20cf4e8c70c.jpg', 'main', '{"tool": "rembg 2.0.92, onnxruntime 1.29.0 (CPU, 2 threads)", "model": "isnet-general-use", "model_sha256": "60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a", "variant": "main", "fill": 0.8, "background": "#ffffff", "box_in_source": [169, 55, 431, 544], "product_px": 490, "remade_by_workflow": "outline mean diff 0.00", "script": "scripts/picture-studio.py"}'::jsonb, 618, 'bdb91d77da55305b5e53e5cca42f8d510a8e6525c2ef03e140d3dbb2eb0d7ed9', 'f4a02b07ee0b806f67c2ce983b4813359b2c3b7754bd01de9d2438a849fca6d1', 'session-16', 'maker on its stand whole with metal nozzle, 490 px, size lines and blue background gone; photo 1 rejected (nozzle eaten, batter inside); gallery drops photo 5, a repeat of photo 4')
 on conflict (id) do nothing;
 do $$
-declare r record; restored integer := 0;
+declare r record; restored integer := 0; absent integer := 0;
 begin
   for r in select * from (values
   ('om', '183bc6de-4882-44f1-bcd2-707c9e4942a8'::uuid, 'studio-76751839-06c1-4c2d-812c-7bb6f4a99aea.jpg', 'جهاز مساج رمادي داكن بستة رؤوس سوداء وإضاءة حمراء في الوسط على خلفية بيضاء', array['bbb484d0-a098-4026-90f9-df88e4fbb51b.jpg', 'a5e905b1-86b9-411e-9cd0-71a864abc5e5.png', 'bb4a0dcc-f95b-4b17-8895-cff022363c5c.jpg', 'c0fe5a37-1a25-471f-92a0-91530b1eed7c.jpg', 'be7c088f-ee49-4fe4-91be-853b7d502e1a.jpg', 'f121ef3f-2ec2-4bc7-84d5-fc2c71bbc35a.jpg', '9dce11ab-75b3-44fb-9ec0-79f0e79d1f1c.jpg', 'cd42fce8-38f2-41cf-b695-7e53bbd4437b.jpg']::text[], 'wellness', false),
@@ -22,8 +22,10 @@ begin
   ('om', 'dd0e1147-0a9e-42a6-ad49-c2a7f326d3b3'::uuid, 'studio-338a8132-8b65-4fcc-98cb-e77926f9d865.jpg', 'صانعة لقيمات كهربائية سوداء بلمسات فضية على قاعدتها على خلفية بيضاء', array['d795f962-9763-4330-8822-0e4a62c52799.jpg', '202c6462-f04d-41ab-af73-c20cf4e8c70c.jpg', 'd30e2945-49bd-4144-afd3-e65d8c0909fa.jpg', '20c79a1d-bcdd-4ef6-b24e-182bd0a581e3.jpg', '02b49bd7-9b58-4b35-9823-f7d0215c9b2c.jpg', '5a1178ac-c7b2-4feb-93b7-c9fa1cf707a0.jpg']::text[], 'kitchen', false)
     ) as t(store, listing, picture, alt, gallery, section, bundle_counted)
   loop
+    -- a test database (CI) holds none of these listings: skip, and count them
+    if not exists (select 1 from public.brain_listings b where b.store_code = r.store and b.listing_id = r.listing) then absent := absent + 1; continue; end if;
     if public.studio_restore(r.store, r.listing, r.picture, r.alt, r.gallery, r.section, r.bundle_counted, 'session-16') then restored := restored + 1; end if;
   end loop;
-  raise notice 'studio: % products shown again', restored;
+  raise notice 'studio: % products shown again, % listings not in this database', restored, absent;
 end $$;
 select public.brain_daily_rerun('om');

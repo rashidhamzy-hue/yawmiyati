@@ -9,7 +9,7 @@ insert into public.studio_pictures(id, source_photo, variant, process, side, sha
   ('studio-98689653-eb71-467a-9ad9-fdfe52eda35b.jpg', 'c4203004-9bf4-423a-8759-c05965e70cad.jpg', 'main', '{"tool": "rembg 2.0.92, onnxruntime 1.29.0 (CPU, 2 threads)", "model": "isnet-general-use", "model_sha256": "60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a", "variant": "main", "fill": 0.8, "background": "#ffffff", "box_in_source": [29, 65, 583, 567], "product_px": 555, "remade_by_workflow": "outline mean diff 0.00", "script": "scripts/picture-studio.py"}'::jsonb, 699, 'ddd1191df427f891e0d8ecc554a1d0ee7f4e77be484191d4fa602eb420648bf3', '8bf338000c05f701df6bf71336a9402f5edeafb3c310463c8bcd130a41b564c9', 'session-16', '555 px, no flags; whole massager with cable, clean outline, no halo; dropped photo 3 (pinker colour, different finish)')
 on conflict (id) do nothing;
 do $$
-declare r record; restored integer := 0;
+declare r record; restored integer := 0; absent integer := 0;
 begin
   for r in select * from (values
   ('ae', '7c9f3fd2-1fc6-4e43-a23c-ad6d96d2f973'::uuid, 'studio-4582390d-f4b2-4408-994a-5f2ebb609d4d.jpg', 'أنبوب كريم للعين أزرق بغطاء أبيض على خلفية بيضاء', array['94514c59-ddfb-476a-9f78-7fd06447dd56.jpg', '93f07c26-47b1-4a87-962d-1785b26167f0.jpg', 'eae66121-77d7-4035-a6cc-9f791bac0e4e.jpg']::text[], 'beauty', false),
@@ -18,8 +18,10 @@ begin
   ('ae', 'd080df86-de2f-4029-a09a-1ead010362c6'::uuid, 'studio-98689653-eb71-467a-9ad9-fdfe52eda35b.jpg', 'جهاز تدليك القدم باللون الأحمر الداكن مع كابل التوصيل على خلفية بيضاء', array['c4203004-9bf4-423a-8759-c05965e70cad.jpg', '109eab4d-75aa-40ef-8f18-235f7e6339a1.jpg', 'eb42db5c-43f3-43cf-8dc4-8de2c14818d2.jpg']::text[], 'wellness', false)
     ) as t(store, listing, picture, alt, gallery, section, bundle_counted)
   loop
+    -- a test database (CI) holds none of these listings: skip, and count them
+    if not exists (select 1 from public.brain_listings b where b.store_code = r.store and b.listing_id = r.listing) then absent := absent + 1; continue; end if;
     if public.studio_restore(r.store, r.listing, r.picture, r.alt, r.gallery, r.section, r.bundle_counted, 'session-16') then restored := restored + 1; end if;
   end loop;
-  raise notice 'studio: % products shown again', restored;
+  raise notice 'studio: % products shown again, % listings not in this database', restored, absent;
 end $$;
 select public.brain_daily_rerun('ae');
