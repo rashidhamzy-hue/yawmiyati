@@ -90,10 +90,10 @@ async function main(){
  if(process.env.PROBE_DUMP){await dump();return;}
  const report={base,at:new Date().toISOString(),markets:{},unknown_paths:[],seo:{}};
  // 1. Unknown paths and SEO files by plain HTTP.
- for(const p of ["/kw","/qa","/bh","/jo","/xx/anything","/sa/nothing-here","/sa/c/not-a-section","/sa/p/not-a-product-000","/definitely-not-a-page","/kw/"]){
+ for(const p of ["/kw","/qa","/bh","/jo","/xx/anything","/sa/nothing-here","/sa/c/not-a-section","/sa/p/not-a-product-000","/ae/p/Not%20A%20Product","/iq/c/fashion","/sa/set/not-a-set","/sa/info/nothing","/definitely-not-a-page","/kw/"]){
   const r=await plain(p);report.unknown_paths.push({...lean(r),has_404_text:/404/.test(r.body),noindex:/noindex/.test(r.body)});
  }
- for(const p of ["/robots.txt","/sitemap.xml",...markets.map(m=>"/sitemap-"+m+".xml"),...markets.map(m=>"/"+m+"/sitemap.xml")]){
+ for(const p of ["/robots.txt","/sitemap.xml",...markets.map(m=>"/sitemaps/"+m+".xml"),"/llms.txt"]){
   const r=await plain(p);report.seo[p]={...lean(r),urls:(r.body.match(/<loc>/g)||[]).length,product_urls:(r.body.match(/<loc>[^<]*\/p\//g)||[]).length,head:r.body.slice(0,160).replace(/\s+/g," ")};
  }
  const browser=await chromium.launch({headless:true,...launch});
