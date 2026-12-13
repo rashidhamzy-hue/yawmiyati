@@ -33,8 +33,16 @@ select c.product_id, left(c.name, 70) as name, l.prefilter_score, coalesce(l.rea
                                                          'not_for_audience:car', 'not_for_audience:men', 'not_for_audience:tools'])
             and not (l.reasons ?| array['not_for_audience:off_brand', 'not_for_audience:vehicle_parts', 'not_for_audience:power_tools',
                                         'not_for_audience:gaming', 'not_for_audience:hunting_fishing', 'out_of_stock'])))
-   -- Profit floor at Taager's minimum: $5 in Saudi, $3 elsewhere (the build re-checks it). Use 3 for ae, om, eg, iq.
-   and coalesce(substring(l.reasons->>0 from 'spread≈\$([0-9.]+)')::numeric, 99) >= 5
+   -- Profit floor (owner, 13 Dec 2026): $5 in Saudi, $3 elsewhere, but a product under the floor at Taager's minimum is
+   -- NOT left out: the build prices it higher until it earns the floor, up to Taager's maximum where Taager sets one
+   -- (financials.pricingRange.max or maxPrice; absent = no maximum). Only a product whose maximum cannot earn the floor
+   -- is left out here (cost = minimum price - minimum profit; Saudi pays 15% VAT on profit added above the minimum).
+   -- Such a product is published only through "price_up" with the session's market check (SESSION-MODE.md).
+   and not exists (
+     select 1 from (select (c.financials->>'price')::numeric as mn, (c.financials->>'price')::numeric - (c.financials->>'profit')::numeric as cost,
+                           coalesce(nullif(c.financials->'pricingRange'->>'max', '')::numeric, nullif(c.financials->>'maxPrice', '')::numeric) as mx) f
+      where f.mx > 0 and (f.mx - f.cost - case when c.market = 'sa' then 0.15 * greatest(0, f.mx - f.mn) else 0 end)
+                         < case c.market when 'sa' then 18.75 when 'ae' then 11.02 when 'om' then 1.154 when 'eg' then 144 else 3930 end)
    -- 9 Dec night: skip what usually ends unpublished. A cached shop-price research with shops found mostly
    -- prices above the 15% band (36 of 52 in wave 4); an earlier page whose photo check found no whole-product
    -- photo, or a 'no_lead_photo' exclusion, is held again.

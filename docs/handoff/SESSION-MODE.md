@@ -147,3 +147,21 @@ A product whose supplier photos all fail the main-picture standard is not droppe
    `studio_pictures`, then `studio_restore(store, listing, picture, alt, gallery, section, bundle_counted, session)` for
    each. For a new pick that has not published yet, publish the page first (it is held as hidden by its picture),
    then restore it. Then the nightly rerun: `store_picture_check` and `store_integrity_check` must show 0.
+
+## Products under the floor at Taager's minimum (owner, 13 Dec 2026)
+
+Owner: keep the floor (US$5 Saudi, US$3 elsewhere), but do not leave a product out only because it earns less than the
+floor at Taager's minimum price. Price it higher, up to Taager's maximum, until it reaches the floor, then do the market
+check; publish it only if no identical item is cheaper with high confidence; record every product left out, with the
+reason, in the ceiling report.
+
+- `scripts/session-pick.sql` no longer drops these products. It leaves out only a product whose Taager maximum
+  (`financials.pricingRange.max` or `maxPrice`; absent or 0 = Taager sets none) cannot earn the floor.
+- The build already prices them at the lowest price that earns the floor (`decidePrice`), marked for review because no
+  shop was found. `price_check` clears them only up to 40% over Taager's minimum.
+- For the others, the session does the market check (web search for the identical item in that country, delivered
+  totals on both sides, as the daily task's check 5), then publishes with
+  `"price_up": [{"product_id": 1, "market": "searched Amazon.ae, Noon: no identical item"}, …]` beside `price_check`.
+  The database clears a listed pick only when the price earns the floor, is at or over Taager's minimum, is not above
+  Taager's maximum, has a margin under 70%, does not block sales and is not held as a duplicate; the note is kept on the
+  decision as `market_check`. A pick whose identical item is cheaper with high confidence is rejected with the link.

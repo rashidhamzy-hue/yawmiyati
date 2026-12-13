@@ -82,7 +82,9 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 
 **Money**
 - Profit floor per delivered order: US$5 in Saudi, US$3 elsewhere; no 0–5% and no 70–100% margins. Never a loss on
-  a price or an offer. An offer must be profitable at full unit cost while "Taager discounts proven" is off.
+  a price or an offer. **A product under the floor at Taager's minimum is not left out (owner, 13 Dec 2026)**: it is
+  priced higher, up to Taager's maximum where Taager sets one, until it earns the floor; then the market check; it is
+  published only if no identical item is cheaper with high confidence (publish with `price_up`, SESSION-MODE.md). An offer must be profitable at full unit cost while "Taager discounts proven" is off.
 - Market prices are compared as delivered totals on both sides (Souq Waffar adds 28 SAR at checkout, 13 Dec).
 - The price audit is the judge (`bun scripts/price-audit.ts`, nightly step): after any price work it must show 0 flags.
 - Offers, re-prices and daily offers go live by the rules every night; never ask the owner to approve them.

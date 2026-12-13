@@ -45,6 +45,30 @@ do $$ declare v uuid := gen_random_uuid(); r jsonb; begin
   r := public.brain_session_control(jsonb_build_object('action','publish','store','iq','run_id',v,'product_ids',jsonb_build_array(902),'price_check',true,'price_check_pct',40));
   assert (r->>'price_checked')::int = 1, '902 cleared at 40%: ' || r::text;
 end $$;
+-- price_up (owner, 13 Dec 2026): a pick priced up to earn the floor is cleared only with a market check written, under
+-- Taager's maximum, under a 70% margin, earning the floor, and not held as a possible duplicate
+do $$ declare v uuid := gen_random_uuid(); r jsonb; begin
+  insert into public.brain_runs(id, store_code, stage, status, summary) values (v, 'ae', 'review', 'awaiting_review', '{"build":{"target":6,"session":true}}');
+  insert into public.brain_product_analysis(run_id, store_code, product_id, variation_id, title, offer_kind, stage, decision, content)
+  select v, 'ae', id, 0, 't' || id, 'simple', 'selected', d::jsonb, '{"title":"x","issues":[]}'::jsonb from (values
+    (911, '{"price_minor":3900,"taager_minimum_minor":2500,"positioning":"unknown","needs_owner_review":true,"taager_position":"within","profit_delivered_minor":1150,"margin_on_price_pct":29.5}'),
+    (912, '{"price_minor":3900,"taager_minimum_minor":2500,"positioning":"unknown","needs_owner_review":true,"taager_position":"above_maximum","profit_delivered_minor":1150,"margin_on_price_pct":29.5}'),
+    (913, '{"price_minor":2900,"taager_minimum_minor":2500,"positioning":"unknown","needs_owner_review":true,"taager_position":"within","profit_delivered_minor":2050,"margin_on_price_pct":70.7}'),
+    (914, '{"price_minor":3900,"taager_minimum_minor":2500,"positioning":"unknown","needs_owner_review":true,"taager_position":"within","profit_delivered_minor":900,"margin_on_price_pct":23.1}'),
+    (915, '{"price_minor":3900,"taager_minimum_minor":2500,"positioning":"unknown","needs_owner_review":true,"taager_position":"within","profit_delivered_minor":1150,"margin_on_price_pct":29.5,"possible_duplicate_of":"abc"}'),
+    (916, '{"price_minor":3900,"taager_minimum_minor":2500,"positioning":"unknown","needs_owner_review":true,"taager_position":"within","profit_delivered_minor":1150,"margin_on_price_pct":29.5}')) t(id, d);
+  r := public.brain_session_control(jsonb_build_object('action','publish','store','ae','run_id',v,'product_ids',jsonb_build_array(911,912,913,914,915,916),
+    'price_up', jsonb_build_array(
+      jsonb_build_object('product_id',911,'market','Amazon.ae, Noon: no identical item'),
+      jsonb_build_object('product_id',912,'market','Amazon.ae, Noon: no identical item'),
+      jsonb_build_object('product_id',913,'market','Amazon.ae, Noon: no identical item'),
+      jsonb_build_object('product_id',914,'market','Amazon.ae, Noon: no identical item'),
+      jsonb_build_object('product_id',915,'market','Amazon.ae, Noon: no identical item'),
+      jsonb_build_object('product_id',916,'market','none'))));
+  assert (r->>'priced_up')::int = 1, 'only 911 cleared: ' || r::text;
+  assert (select decision->>'needs_owner_review' = 'false' and decision->'market_check'->>'note' like 'Amazon.ae%' from public.brain_product_analysis where run_id = v and product_id = 911), '911 cleared with its market check';
+  assert (select bool_and(decision->>'needs_owner_review' = 'true') from public.brain_product_analysis where run_id = v and product_id in (912,913,914,915,916)), 'the others held';
+end $$;
 -- skip_research answers only the waiting research requests of that session build
 do $$ declare v uuid := gen_random_uuid(); b text := 'session_' || gen_random_uuid()::text; r jsonb; begin
   insert into public.brain_runs(id, store_code, stage, status, summary) values (v, 'eg', 'research', 'running', '{"build":{"target":2,"session":true}}');
