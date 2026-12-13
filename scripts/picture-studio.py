@@ -29,7 +29,8 @@ workflow re-makes the picture and proves it is the same one.
 Photos are downloaded from the supplier's media host into a cache OUTSIDE the repository (never commit photos).
 Automatic flags only point the eye; the decision is always a look at full size (docs/DESIGN-SYSTEM.md, "Main picture").
   edge     the cut-out touches the photo's border: the product may be cut off in the supplier photo itself
-  small    the product is under 500 px on its long side in the supplier photo: too soft to be a main picture
+  small    the product is under 400 px on its long side in the supplier photo: the square would be under the
+           standard's 500 px without enlarging it (the studio never enlarges)
   pieces   more than one large separate shape (fine for a set; a collage or a text block also shows as pieces)
   soft     many half-transparent pixels: the model was unsure about the outline
 """
@@ -42,7 +43,7 @@ CACHE = os.environ.get("SESSION_PHOTO_CACHE") or os.path.join(os.path.expanduser
 os.environ.setdefault("OMP_NUM_THREADS", "2")   # the session and the workflow both run the model on two threads
 MODEL = os.environ.get("STUDIO_MODEL", "isnet-general-use")
 FILL = 0.80          # the product's long side takes 80% of the square: 10% white on each side at least
-MIN_LONG = 500       # the standard's sharpness floor, measured on the product in the supplier photo
+MIN_LONG = 400       # the result is a 1:1 crop at 80% fill, so 400 px of product makes the standard's 500 px square (never enlarged)
 MAX_SIDE = 1600
 MODEL_SHA256 = "60920e99c45464f2ba57bee2ad08c919a52bbf852739e96947fbb4358c0d964a"   # isnet-general-use.onnx, rembg release v0.0.0
 PROCESS = {"tool": "rembg 2.0.92, onnxruntime 1.29.0 (CPU)", "model": MODEL, "model_sha256": MODEL_SHA256, "fill": FILL,

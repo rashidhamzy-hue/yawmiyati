@@ -23,17 +23,24 @@ select c.product_id, left(c.name, 70) as name, l.prefilter_score, coalesce(l.rea
    and coalesce((c.listing->>'isPrimary')::boolean, true)
    and not exists (select 1 from public.brain_listings b
                     where b.store_code = c.market and b.taager_product_id::text = c.product_id::text)
+   -- Session 16 (13 Dec 2026, "fill every store to its ceiling"): every product not yet DECIDED. Left out only for room,
+   -- or by the women-only audience words of before 10 Dec (car, men, tools: the store is for everyone now), or never
+   -- looked at. Decided and not picked again: kills (never-sold list, fashion, medicine), the current never-sold words
+   -- (off_brand, vehicle_parts, power_tools, gaming, hunting_fishing), duplicates, impossible supplier data, and build
+   -- verdicts (market below Taager's minimum, price blocks sales, a page refused). The build re-checks everything.
    and (l.product_id is null
-        or (l.stage = 'excluded' and (l.reasons ?| array['not_in_this_batch', 'below_shortlist_cut', 'category_cap', 'no_lead_photo'])))
-   -- Profit floor at Taager's minimum: $5 in Saudi, $3 elsewhere (the build re-checks it).
+        or (l.stage = 'excluded' and (l.reasons ?| array['not_in_this_batch', 'below_shortlist_cut', 'category_cap', 'no_lead_photo',
+                                                         'not_for_audience:car', 'not_for_audience:men', 'not_for_audience:tools'])
+            and not (l.reasons ?| array['not_for_audience:off_brand', 'not_for_audience:vehicle_parts', 'not_for_audience:power_tools',
+                                        'not_for_audience:gaming', 'not_for_audience:hunting_fishing', 'out_of_stock'])))
+   -- Profit floor at Taager's minimum: $5 in Saudi, $3 elsewhere (the build re-checks it). Use 3 for ae, om, eg, iq.
    and coalesce(substring(l.reasons->>0 from 'spread≈\$([0-9.]+)')::numeric, 99) >= 5
    -- 9 Dec night: skip what usually ends unpublished. A cached shop-price research with shops found mostly
    -- prices above the 15% band (36 of 52 in wave 4); an earlier page whose photo check found no whole-product
    -- photo, or a 'no_lead_photo' exclusion, is held again.
    and not exists (select 1 from public.market_research_cache m where m.store_code = c.market and m.sku = c.sku and m.shops > 0)
-   and not exists (select 1 from public.brain_product_analysis p where p.store_code = c.market and p.product_id = c.product_id
-                    and p.content->'pictures'->>'main_ok' = 'false')
-   and not coalesce(l.reasons ? 'no_lead_photo', false)
+   -- A product whose photos all failed the main-picture check before is picked again (session 16): the picture studio
+   -- (scripts/picture-studio.py) tries it after the build; only a product the studio also fails stays out.
    -- No fashion, phones or drones (the build would kill them anyway).
    and c.name !~* '(عباي|فستان|قميص|بنطال|بنطلون|جاكيت|بيجام|حجاب|طرح[ةه]|حذاء|أحذية رياض|شبشب|صندل|حقيبة (يد|كتف|ظهر|خصر)|شنطة (يد|كتف|ظهر)|محفظ|سوار|أساور|قلاد|أقراط|مجوهرات|نظار(ة|ات) شمسي|ساعة (يد|نسائ|رجال)|مشد|كورسيه|مقاس (S|M|L|XL|[0-9]XL)|^(هاتف|جوال|موبايل|تابلت)|درون|drone)'
  order by l.prefilter_score desc nulls last, c.product_id desc

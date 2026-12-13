@@ -11,7 +11,9 @@ You only read files, look at pictures, run the studio script, and write one verd
    the product touched the supplier photo's border: look hard; a knob, lid, cable, wheel or corner missing is a fail).
    Its own parts and accessories beside it are fine; its retail box may stand beside or behind it. No person, face,
    hand, finger, arm, food, plant, prop, furniture, water splash.
-2. **Sharp**: no `small` flag (the product is under 500 px in the supplier photo), not blurred, not blocky.
+2. **Sharp**: the product is at least **400 px** on its long side in the supplier photo (the number under each column;
+   the studio places it 1:1 at 80% fill, so 400 px makes the standard's 500 px square; it never enlarges). Sheets made
+   before 13 Dec 12:20 flag `small` below 500 px: go by the number, not that flag. Not blurred, not blocky.
 3. **Nothing drawn over or around it**: no text in any language, price, badge, logo stamp, watermark, arrow, size line,
    number, icon, check mark, circle inset, "before/after". Print that is physically ON the product or its box is part
    of the product and is fine. A caption, slogan or feature label floating next to or across the product is a fail.
