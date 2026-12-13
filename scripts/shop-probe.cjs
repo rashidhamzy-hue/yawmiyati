@@ -75,7 +75,19 @@ const sectionProbe=()=>{
   more_button:!!grid?.querySelector("[data-load-more],button.btn-outline"),dom_nodes:document.querySelectorAll("*").length};
 };
 
+/** PROBE_DUMP=1: prints the public catalogue answers (what any visitor's browser reads) in base64 chunks, for offline measuring. */
+async function dump(){
+ const out=(tag,text)=>{const b=Buffer.from(require("node:zlib").gzipSync(text)).toString("base64");for(let i=0,n=0;i<b.length;i+=3000,n++)console.log(`DUMP ${tag} ${n} ${b.slice(i,i+3000)}`);console.log(`DUMPEND ${tag}`);};
+ for(const m of markets){
+  let rows=[];
+  for(let offset=0;offset<1000;offset+=100){const r=await plain(`/api/public/catalog?store=${m}&offset=${offset}`);let page=[];try{page=JSON.parse(r.body);}catch{}rows=rows.concat(page);if(page.length<100)break;}
+  out(m+".catalog",JSON.stringify(rows));
+  for(const name of ["offers","daily","facts"]){const r=await plain(`/api/public/${name}?store=${m}`);out(m+"."+name,r.body);}
+  for(const row of rows.slice(0,3)){for(const name of ["product","detail"]){const r=await plain(`/api/public/${name}?store=${m}&slug=${encodeURIComponent(row.slug)}`);out(`${m}.${name}.${row.slug}`,r.body);}}
+ }
+}
 async function main(){
+ if(process.env.PROBE_DUMP){await dump();return;}
  const report={base,at:new Date().toISOString(),markets:{},unknown_paths:[],seo:{}};
  // 1. Unknown paths and SEO files by plain HTTP.
  for(const p of ["/kw","/qa","/bh","/jo","/xx/anything","/sa/nothing-here","/sa/c/not-a-section","/sa/p/not-a-product-000","/definitely-not-a-page","/kw/"]){

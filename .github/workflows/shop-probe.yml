@@ -16,6 +16,10 @@ on:
       markets:
         description: "Stores, comma separated"
         default: "sa,ae,om,eg,iq"
+      dump:
+        description: "Also print the public catalogue answers (base64) for offline measuring"
+        type: boolean
+        default: false
   push:
     branches: ['qa/probe-**']
 permissions:
@@ -34,3 +38,6 @@ jobs:
       # Outside the project tree: npm cannot add a package to it before the project's own install, and the probe needs nothing else.
       - run: mkdir -p /tmp/pw && cd /tmp/pw && npm init -y >/dev/null && npm install playwright@1.58.2 && npx playwright install --with-deps chromium
       - run: NODE_PATH=/tmp/pw/node_modules node scripts/shop-probe.cjs "${{ inputs.markets || 'sa,ae,om,eg,iq' }}"
+      - name: Public catalogue answers, for offline measuring (only when asked)
+        if: ${{ inputs.dump || github.event_name == 'push' }}
+        run: PROBE_DUMP=1 NODE_PATH=/tmp/pw/node_modules node scripts/shop-probe.cjs "${{ inputs.markets || 'sa,ae,om,eg,iq' }}"
