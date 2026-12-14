@@ -18,6 +18,13 @@ branch `brain-session` + workflow "Brain session answers" (`scripts/session-answ
    phones, tablets or drones, no power tools, car parts, CCTV or gaming, no licensed characters,
    one product per family (no colour or pack twins), lead photo shows the product itself. Best sellers first
    (Taager's own rank and featured lists). Up to 200 per build; 100 is a comfortable wave.
+1b. **Market verdicts first (owner, 15 Dec 2026; standing rule).** Before any build is started, so before a single page
+   is written, every candidate gets Duet's market verdict: append the candidates to `docs/handoff/market-check-queue.md`
+   (Taager id, title, our delivered total at the price the build will use, what the session found), tell the owner, and
+   wait for `docs/handoff/market-check-verdicts-<store>-<date>.md`. Then start the build with **only** the candidates that
+   pass, including "no identical item found". Fails are recorded as left out ("dearer than market", with the link) in
+   the ceiling report; candidates Duet could not check are held for the next round. Match verdicts to candidates by
+   Taager id and name, never by row number. Duet's note per product goes into the publish's `price_up` note.
 2. **Start the build**: push `control/<store>-<n>-start.json` to `brain-session`:
    `{"action":"start","store":"sa","product_ids":[...],"note":"Session wave 1"}`, or
    `{"action":"start","store":"sa","target":100}` to let the build's own ranking (Taager demand, margin room,
@@ -169,6 +176,9 @@ reason, in the ceiling report.
   decision as `market_check`. A pick whose identical item is cheaper with high confidence is rejected with the link.
 
 ## Market check for every pick (owner, 14 Dec 2026)
+
+- **Since 15 Dec the market verdict comes before the pages** (step 1b above): no page is written for an unchecked
+  candidate, and the check below is the confirmation at publish, not the first look.
 
 - Every new pick in **sa, ae and eg** is checked on **Noon** (and **Jumia** in Egypt; Amazon in that country as well)
   before it is published, whatever its price. Oman and Iraq: web search as before.
