@@ -1,9 +1,43 @@
-# Session 16 (13 Dec 2026): the picture studio, and the fill toward each store's ceiling
+# Session 16 (13-14 Dec 2026): the picture studio, and the fill toward each store's ceiling
 
 Owner's goal (13 Dec): "I will not launch with this amount of products. I want a full store before going live."
 Prompt: `claude/session-16-fill-prompt-2026-12-13.md`. Status words as in CLAUDE.md.
 
-## 00. Fifth session 16 (14 Dec): Iraq fully decided, colour twins (read first)
+## 000. Sixth session 16 (14 Dec, afternoon): Egypt waves 1-2, the owner's rules of 14 Dec (read first)
+
+**Egypt wave 1** (build b32971e9): 24 published, 13 from supplier photos and 11 through the studio (PR #527,
+`20261218105000_s16_eg_wave1.sql`). One retired as the same fan as a new listing. Follow-up PR #528
+(`20261218106000_s16_eg_wave1_fixes.sql`): three duplicate verdicts, one re-price to 339, one band exception.
+Checks after the rerun, 13:40 UTC: 35 shown, price audit 0 flagged, twins 0, unapproved pictures 0, integrity 0,
+amounts 0.
+
+**Egypt wave 2** (build c1c5c234, 103 picks) is **decided except for Duet's Noon check**:
+- 22 page refusals (no honest data, never sold: brand look-alikes Casio, BLAWLESS, Revlon-style, La Girl; Mickey;
+  salicylic acid; face shield; card holder).
+- 7 dearer than market with high confidence (Jumia, Amazon.eg, Noon via search): 285, 672, 2123, 15539, 17115, 17537,
+  20732.
+- 42 with no main picture even after the studio. 547 from wave 1 had no readable photo. 10018 is never sold: the car
+  hand sign has a rude-gesture mode.
+- **26 ready and waiting** in `docs/handoff/market-check-queue.md`: 15 with supplier photos, 11 with studio pictures.
+  The studio upload is manifest `studio/eg-w2.json`.
+  - When Duet's verdicts come back: send `publish` (or `publish_for_studio` for the 11) for the passes with
+    `price_check` 40 and `price_up` notes; reject the fails with "market_price: dearer than market".
+  - Then `mk_wave_sql.py` + `mk_studio_sql.py` for the wave migration, rerun, and the checks.
+
+**Owner's rules of 14 Dec** (PR #529):
+- Souq Waffar is no longer the market: `usableEvidence` drops Taager sellers, and the nightly loop no longer reads
+  them.
+- Every sa/ae/eg pick gets a Noon check (Jumia too in Egypt) before publishing. A session that cannot read Noon writes
+  the picks to the queue file.
+- `scripts/picture-check.py` measures backgrounds: dark, busy (marble, rooms), surface (counters, plinths), two views.
+- The daily task's check 5 is rewritten to match. The task stays off.
+
+**Not done, blocked:** the independent Saudi audit (owner's project doc `claude/audit-duet-2026-12-14.md`) cannot be
+read from a session. Its items 2 (51 "yes" products), 3 (17 pictures, r23/r26/r55/r59/r138/r106/r372 titles,
+r16/r25/r44/r76/r109 upscales) and 4 (r67, r54/r106, r65/r205) wait until the audit is in the repository
+(`docs/handoff/audit-duet-2026-12-14.md`). No Saudi wave before then.
+
+## 00. Fifth session 16 (14 Dec): Iraq fully decided, colour twins 
 
 **Blocked on merges.** Auto mode refused to merge PRs in this session although the owner's prompt approves merges once
 checks pass; the owner was asked in chat. Waiting, all checks green (verify, database; the Workers preview fails on every
