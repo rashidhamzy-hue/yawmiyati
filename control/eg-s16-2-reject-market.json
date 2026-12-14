@@ -1,0 +1,84 @@
+{
+ "action": "reject",
+ "store": "eg",
+ "items": [
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 7819,
+   "variation_id": 11094,
+   "reason": "market_price: dearer than market: Jumia sells the identical item (High confidence, Duet check 14 Dec 2026) for EGP 75 + 30 = 105; at most 15% above that is EGP 121, ours is EGP 349 delivered. https://www.jumia.com.eg/1-pcs-wondeful-drink-saver-dispenser-home-bar-coke-fizzy-soda-soft-drinking-faucet-r-generic-mpg3915909.html"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 9710,
+   "variation_id": 13500,
+   "reason": "market_price: dearer than market: Jumia sells the identical item (High confidence, Duet check 14 Dec 2026) for EGP 150 + 25 = 175; at most 15% above that is EGP 201, ours is EGP 449 delivered. https://www.jumia.com.eg/ar/generic-bpa-free-pill-organizer-with-600ml-water-bottle-for-home-and-travel-red-134761370.html"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 9526,
+   "variation_id": 13315,
+   "reason": "market_price: dearer than market: Noon sells the identical item (High confidence, Duet check 14 Dec 2026) for EGP 100 + 100 (assumed) = 200; at most 15% above that is EGP 230, ours is EGP 449 delivered. https://www.noon.com/egypt-en/premium-heated-eyelash-curler-heavy-duty-handheld-electric-eyelash-clip-durable-high-density-usb-rechargeable-lash-styling-tool-with-2-temperature-modes-fast-pre-heating-color-changing-silicone-safety-pad-sleek-modern-pastel-pink-space-saving-profile/Z14EA28D1B8787D9F0CA4Z/p/?o=a5f6675361b9886b"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 6970,
+   "variation_id": 10148,
+   "reason": "market_price: dearer than market: Noon sells the identical item (Medium confidence, Duet check 14 Dec 2026) for EGP 118 + 100 (assumed) = 218; at most 15% above that is EGP 251, ours is EGP 449 delivered. https://www.noon.com/egypt-en/spa-shower-head-with-water-saving-filter-for-hair-falling-and-dry-skin-silver/N52263623A/p/?o=b034933b26d3c8cf"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 11025,
+   "variation_id": 14890,
+   "reason": "market_price: dearer than market: Noon sells the identical item (High confidence, Duet check 14 Dec 2026) for EGP 349.95 + 100 (assumed) = 449.95; at most 15% above that is EGP 517, ours is EGP 849 delivered. https://www.noon.com/egypt-en/nfd-k12-portable-wireless-bluetooth-karaoke-speaker-with-dual-wireless-microphones-rgb-led-lights-usb-rechargeable/Z0D76FD2B4FBE98F53A65Z/p/?o=c024068f32d83ead"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 1582,
+   "variation_id": 1583,
+   "reason": "market_price: dearer than market: Jumia sells the identical item (Medium confidence, Duet check 14 Dec 2026) for EGP 199 + 25 = 224; at most 15% above that is EGP 258, ours is EGP 389 delivered. https://www.jumia.com.eg/generic-punch-free-automatic-sensor-door-closer-with-steel-cable-135157766.html"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 12210,
+   "variation_id": 16405,
+   "reason": "market_price: dearer than market: Jumia sells the identical item (High confidence, Duet check 14 Dec 2026) for EGP 465 + 30 = 495; at most 15% above that is EGP 569, ours is EGP 849 delivered. https://www.jumia.com.eg/ar/generic-electric-popcorn-maker-machine-red-hot-air-popper-with-measuring-cup-easy-pour-chute-onoff-switch-home-movie-theater-snack-maker-134070044.html"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 17188,
+   "variation_id": 21524,
+   "reason": "market_price: dearer than market: Jumia sells the identical item (Medium confidence, Duet check 14 Dec 2026) for EGP 285 + 40 = 325; at most 15% above that is EGP 374, ours is EGP 549 delivered. https://www.jumia.com.eg/ar/jmc-wine-bottle-travel-umbrella-stylish-automatic-folding-umbrella-for-rain-sun-durable-compact-hidden-design-fun-gift-for-men-women-multicolor-135440698.html"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 10505,
+   "variation_id": 14337,
+   "reason": "market_price: dearer than market: Noon sells the identical item (Medium confidence, Duet check 14 Dec 2026) for EGP 200 + 100 (assumed) = 300; at most 15% above that is EGP 345, ours is EGP 499 delivered. https://www.noon.com/egypt-en/2-in-1-wiper-with-folding-brush-triangle-mop-dual-side-wiper-dust-remover-window-cleaning-brush-multipurpose-floor-sweeper-mop-for-home-bathroom-kitchen-pack-of-1-ac-220/Z7A435B96B59DC17FC52CZ/p/?o=cbdb931c2e2d801e"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 9652,
+   "variation_id": 13441,
+   "reason": "market_price: dearer than market: Noon sells the identical item (High confidence, Duet check 14 Dec 2026) for EGP 265 + 100 (assumed) = 365; at most 15% above that is EGP 420, ours is EGP 599 delivered. https://www.noon.com/egypt-en/automatic-dumpling-maker-mold-double-head-qatayef-press-with-2-slots/ZC1084E38F91C7C701592Z/p/?o=e1f6ba689947ee1d"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 7746,
+   "variation_id": 11020,
+   "reason": "market_price: dearer than market: Jumia sells the identical item (Medium confidence, Duet check 14 Dec 2026) for EGP 169 + 30 = 199; at most 15% above that is EGP 229, ours is EGP 309 delivered. https://www.jumia.com.eg/generic-amazing-melon-cutter-watermelon-slicer-knife-stainless-steel-fruit-cutter-tool-green-safe-and-durable-kitchen-gadget-134342023.html"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 14440,
+   "variation_id": 18761,
+   "reason": "market_price: dearer than market: Jumia sells the identical item (High confidence, Duet check 14 Dec 2026) for EGP 399 + 25 = 424; at most 15% above that is EGP 488, ours is EGP 649 delivered. https://www.jumia.com.eg/ar/generic-led-desk-lamp-with-multiple-brightness-levels-black-93141637.html"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 1850,
+   "variation_id": 1851,
+   "reason": "market_price: dearer than market: Noon sells the identical item (Medium confidence, Duet check 14 Dec 2026) for EGP 299 + 100 (assumed) = 399; at most 15% above that is EGP 459, ours is EGP 549 delivered. https://www.noon.com/egypt-en/charcoal-lighter-electric-hot-plate-electric-charcoal-torch-for-camping-heating-and-charcoal-black/Z5E32FED928989921C97EZ/p/?o=c4b4a9762299be2b"
+  }
+ ]
+}
