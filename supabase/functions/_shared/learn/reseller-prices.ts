@@ -19,8 +19,9 @@ export const RESELLERS: Partial<Record<Market, Reseller[]>> = {
   // saved prices exclude their delivery fee. From session 14 a reseller's door total is its price plus the market's
   // standard Taager delivery fee (the 28 SAR their checkout adds), not the bare price: 115 Saudi prices were lowered on
   // the night of 13 Dec against bare reseller prices.
-  sa: [{ name: "Souq Waffar", base: "https://souqwaffar.com/saudi" }, { name: "Souq Waffar", base: "https://souqwaffar.com/sa/2" },
-    { name: "Souq Waffar", base: "https://souqwaffar.com/sa/1" }, { name: "Souq Waffar", base: "https://souqwaffar.com/ksa" }],
+  // 14 Dec 2026 (owner): Souq Waffar is another Taager seller and no longer counts as a market check, so it is no
+  // longer read (usableEvidence drops its rows; TAAGER_SELLER_HOSTS in brain/economics.ts). The storefronts were
+  // /saudi, /sa/2, /sa/1 and /ksa on souqwaffar.com.
 };
 import { RESELLER_FRESH_DAYS, RESELLER_SOURCE } from "../brain/economics.ts";
 export { RESELLER_FRESH_DAYS, RESELLER_SOURCE };
