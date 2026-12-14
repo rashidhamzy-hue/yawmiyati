@@ -165,3 +165,15 @@ reason, in the ceiling report.
   The database clears a listed pick only when the price earns the floor, is at or over Taager's minimum, is not above
   Taager's maximum, has a margin under 70%, does not block sales and is not held as a duplicate; the note is kept on the
   decision as `market_check`. A pick whose identical item is cheaper with high confidence is rejected with the link.
+
+## Colour twins (session 16, 14 Dec 2026)
+
+Products that differ only by colour are one card (colour choice) or one is retired. Since migration
+`20261218100000_s16_colour_twins.sql` the duplicate check (`store_twin_candidates`, the publish hold
+`brain_run_twin_hold`) reads titles without colour words (`is_colour_word`, also «فاتح/غامق») and also meets two products
+of one section from the same Taager supplier line (first ten SKU characters) whose titles share two of their first three
+words. The picture side is a session step: after every wave (and in the daily task's duplicate check) run
+`python3 scripts/colour-twins.py scan <listings.json> <out.json>` with `[{listing_id, section, photo, title}]` (photo = the
+Taager photo id of the main picture; for a studio picture its `studio_pictures.source_photo`). It compares silhouettes and
+colour-blind edge structure of the cut-out product, and the whole photo's blurred edge structure; look at every pair it
+lists, then retire one or record "different" in `store_duplicate_reviews`.
