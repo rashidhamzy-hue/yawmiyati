@@ -110,6 +110,8 @@ function median(xs: number[]): number | null {
 export const MARGIN_BAND = { minBps: 1500, maxBps: 5000, floorUsd: 3 } as const; // owner, 7 Dec 2026: no product earns under US$3 per delivered order (Saudi: US$5)
 /** How far under the cheapest credible shop's door total ours should land ("just under"). */
 const UNDERCUT = 0.98;
+/** Owner, 14 Dec 2026: a product's door total may be at most 15% above the cheapest identical item's delivered price. */
+export const MARKET_MAX_ABOVE_CHEAPEST = 1.15;
 
 /** What undelivered orders cost, carried by each delivered one (Egypt's refusal charge; no other market publishes one). */
 export function undeliveredCostPerDelivered(deliveryRateBps: number, m: MarketFacts): number {
@@ -268,7 +270,10 @@ export function decidePrice(args: {
       // lowest allowed price (session 8 measured it: about $6 less per order on 61 products, still dearer than the
       // cheapest shop, so the cut bought no sale while ads cost $5-10 an order). Hold just under what shops usually
       // charge instead: the median exact seller's door total, or 10% above the cheapest when there is only one.
-      const holdTotal = Math.floor(Math.max(ref.median_minor ?? 0, Math.round(ref.cheapest_minor! * 1.1)) * UNDERCUT);
+      // Owner's market rule, 14 Dec 2026: a door total more than 15% above the cheapest identical item at a real shop
+      // (its delivery included) is not held, whatever the median says: the hold never passes 1.15 x the cheapest.
+      const holdTotal = Math.min(Math.floor(Math.max(ref.median_minor ?? 0, Math.round(ref.cheapest_minor! * 1.1)) * UNDERCUT),
+        Math.floor(ref.cheapest_minor! * MARKET_MAX_ABOVE_CHEAPEST));
       const held = inBand.filter((r) => r.price + m.shippingMinor <= holdTotal);
       pick = held.length ? held[held.length - 1] : inBand[0];
       if (pick !== inBand[0]) notes.push("The cheapest shop cannot be beaten inside the band: held just under what shops usually charge instead of the lowest allowed price.");

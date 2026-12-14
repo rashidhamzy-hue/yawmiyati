@@ -1,0 +1,47 @@
+-- Session 16 (15 Dec 2026): main pictures from the Duet audits of 14 Dec, and from the measured picture check run over
+-- every shown Saudi main picture. Each one was looked at full size: a scene (marble counter, room, bed, table, plinth),
+-- a two-view collage, or a badge or logo drawn on. Hidden for their main picture (paused.kind = main_picture); a product
+-- comes back only with an approved plain picture (brain_listing_unpause_guard), from the picture studio.
+--  * 18 from the audits (the other 6 of the 24 were retired in 20261218114000 and 114200), and r106's underside-only picture.
+--  * 11 more the check flagged and the full-size look confirmed (plinth, grey studio floor, table, dark background).
+-- Three of the 9 products that could pass the market line in 20261218114000 cannot after all: prices end in 9, and at
+-- the lowest such price their door total is still over 1.15 x (Noon + 28 SAR): retired, "dearer than market".
+update public.brain_listings b
+   set paused = jsonb_build_object('by', 'claude', 'kind', 'main_picture', 'at', now(), 'reason', t.reason), updated_at = now()
+  from (values
+    ('e3bdac0f-c735-40cd-a31b-9b7191e5b747', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (denx 3 in 1 fan 18 inch); hidden until the picture studio gives it a plain one.'),
+    ('19cc6271-4484-4b55-84c3-48cacf6b9de1', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (denx cordless steam iron 2200w); hidden until the picture studio gives it a plain one.'),
+    ('7bf217e2-a212-418b-89b3-c41279f7de5f', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (dlc ice cream maker 1000ml); hidden until the picture studio gives it a plain one.'),
+    ('83854591-67ff-4937-9c02-c23d78942aeb', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (clothes stand with incense burner); hidden until the picture studio gives it a plain one.'),
+    ('e4f0cf2a-a3b3-4370-a4e0-b09af97fedbb', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (automatic rotating hair curler ceramic 4 temperatures); hidden until the picture studio gives it a plain one.'),
+    ('9ecb37f3-6592-4061-9075-a9289cc32d57', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (foldable kids tricycle push handle); hidden until the picture studio gives it a plain one.'),
+    ('e0e8a3a5-a89e-4afe-bfe6-ff51739e9537', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (baby car seat group 0 plus 13kg canopy); hidden until the picture studio gives it a plain one.'),
+    ('2dcef444-453d-41b1-b6b2-8341bbe87667', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (4 in 1 hot air hair brush gift box); hidden until the picture studio gives it a plain one.'),
+    ('d595709c-bd46-4b30-a9de-ed380a34005a', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (kids 3 in 1 three wheel scooter removable seat); hidden until the picture studio gives it a plain one.'),
+    ('9b5ddf00-ab9f-44a5-aee6-4d80236d2062', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (multi blade vegetable chopper with containers); hidden until the picture studio gives it a plain one.'),
+    ('14da5154-6ba4-4293-b45e-1cb9a49ff4b0', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (magic cleaning sponge 24 pack); hidden until the picture studio gives it a plain one.'),
+    ('a06dd2ab-9b52-48e9-92b0-dae3ba44f0a2', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (hot towel steamer 9 towels); hidden until the picture studio gives it a plain one.'),
+    ('8f06c083-2220-441b-81d4-9443d16c9ffe', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (raf 661vc electric vegetable slicer 6 blades); hidden until the picture studio gives it a plain one.'),
+    ('fc9c0287-e803-4ed5-b4c4-f853a89a4a43', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (ruay ra115 misting fan); hidden until the picture studio gives it a plain one.'),
+    ('b6629c8c-8307-4f3e-955e-7de88c2b7f27', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (laundry soap box with foam rollers); hidden until the picture studio gives it a plain one.'),
+    ('0e8c924b-a4bb-40ea-88aa-d96cd78dd911', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (disposable toilet brush wall mount); hidden until the picture studio gives it a plain one.'),
+    ('2cbd2545-3dbc-4632-9a18-72d970147fde', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (hair oil applicator bottle 60ml); hidden until the picture studio gives it a plain one.'),
+    ('f2f0c805-cf0d-4ed2-8332-ac9013f102f7', 'Duet audit 14 Dec 2026: main picture is a scene, a collage, or has a badge or logo drawn on (double sided winter comforter 220x240); hidden until the picture studio gives it a plain one.'),
+    ('42aed968-c0c6-4427-8c5a-209ede4f09eb', 'Duet audit 14 Dec 2026 (r106): the main picture shows only the cooker''s underside; hidden until the studio gives it a top view.'),
+    ('0a3c31f1-87b1-4154-8e69-08c0ab27cebd', 'Session 16 measured picture check (15 Dec 2026), confirmed at full size: the main picture stands on a plinth, a table or a dark or grey studio background, not a light plain one (electric grill pan 30cm thermostat).'),
+    ('bbee3f35-2d51-49b7-8daa-de42a19c0026', 'Session 16 measured picture check (15 Dec 2026), confirmed at full size: the main picture stands on a plinth, a table or a dark or grey studio background, not a light plain one (eyebrow styling wax brush).'),
+    ('9663a9fe-6368-412c-a213-a0533c564f92', 'Session 16 measured picture check (15 Dec 2026), confirmed at full size: the main picture stands on a plinth, a table or a dark or grey studio background, not a light plain one (foldable 3 tier clothes drying rack wheels).'),
+    ('1208cbdd-ccc3-4d52-885a-54add02336bf', 'Session 16 measured picture check (15 Dec 2026), confirmed at full size: the main picture stands on a plinth, a table or a dark or grey studio background, not a light plain one (foldable kids play tent playpen).'),
+    ('6d40ca27-d0e4-4a34-842e-53e8be1940f6', 'Session 16 measured picture check (15 Dec 2026), confirmed at full size: the main picture stands on a plinth, a table or a dark or grey studio background, not a light plain one (foldable mosquito net bed tent).'),
+    ('de581a03-abe1-4477-8cc4-6e5dcae3875b', 'Session 16 measured picture check (15 Dec 2026), confirmed at full size: the main picture stands on a plinth, a table or a dark or grey studio background, not a light plain one (foldable plastic storage cabinet 3 tier).'),
+    ('ebdba075-57e3-4cd5-a517-109be8b68a98', 'Session 16 measured picture check (15 Dec 2026), confirmed at full size: the main picture stands on a plinth, a table or a dark or grey studio background, not a light plain one (self adhesive marble wall panels 20).'),
+    ('50dde52b-61ad-4d3c-a10c-95332ec60839', 'Session 16 measured picture check (15 Dec 2026), confirmed at full size: the main picture stands on a plinth, a table or a dark or grey studio background, not a light plain one (slush ice cream machine 2 6l).'),
+    ('49d20279-4f9c-43eb-952d-92ed10a15cc8', 'Session 16 measured picture check (15 Dec 2026), confirmed at full size: the main picture stands on a plinth, a table or a dark or grey studio background, not a light plain one (small foldable ironing board with iron rest).'),
+    ('d7b907c1-6c3d-433d-b0cf-e94116057061', 'Session 16 measured picture check (15 Dec 2026), confirmed at full size: the main picture stands on a plinth, a table or a dark or grey studio background, not a light plain one (microcurrent face massager bg 666).'),
+    ('1837f52f-25e7-4c60-b745-27eb54e679ad', 'Session 16 measured picture check (15 Dec 2026), confirmed at full size: the main picture stands on a plinth, a table or a dark or grey studio background, not a light plain one (large diaper bag with changing mat).')
+  ) as t(listing, reason)
+ where b.store_code = 'sa' and b.listing_id = t.listing::uuid and b.paused is null;
+
+select public.brain_retire_listing('sa', array['a38766b7-71b2-4eef-98f1-edd0fc8ba329'::uuid], 'dearer than market: Noon sells the identical mini pancake maker for 98.99 SAR + 28 SAR delivery; at most 15% above that is 146.04 SAR at the door, and our lowest allowed price (119 SAR, prices end in 9) makes 147 SAR.');
+select public.brain_retire_listing('sa', array['ff3cf81d-ab00-4ccc-af74-d849bc7bfd2a'::uuid], 'dearer than market: Noon sells the identical sleep sound machine for 160.02 SAR + 28 SAR delivery; at most 15% above that is 216.18 SAR at the door, and our lowest allowed price (189 SAR, prices end in 9) makes 217 SAR.');
+select public.brain_retire_listing('sa', array['79d32d2b-b8c2-4e11-ad7a-8aa28ad8a064'::uuid], 'dearer than market: Noon sells the identical Sadu folding camping chair for 149.02 SAR + 28 SAR delivery; at most 15% above that is 203.57 SAR at the door, and our lowest allowed price (179 SAR, prices end in 9) makes 207 SAR.');
