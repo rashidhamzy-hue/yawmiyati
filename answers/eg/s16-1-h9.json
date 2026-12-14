@@ -1,0 +1,134 @@
+[
+ {
+  "batch_id": "session_00b9254a-0e22-4666-b08b-026363c04493",
+  "custom_id": "c_13939_18257",
+  "answer": {
+   "refused": "no_honest_data: the product data holds no description, specification or contents at all, and the only photo is an advertisement, so the page cannot say honestly what arrives."
+  }
+ },
+ {
+  "batch_id": "session_00b9254a-0e22-4666-b08b-026363c04493",
+  "custom_id": "x_13939_18257",
+  "answer": {
+   "refused": "no_honest_data: the product data holds no description, specification or contents at all, and the only photo is an advertisement, so the page cannot say honestly what arrives."
+  }
+ },
+ {
+  "batch_id": "session_00b9254a-0e22-4666-b08b-026363c04493",
+  "custom_id": "c_8754_12304",
+  "answer": {
+   "refused": "no_honest_data: the data says the shape and colour are random and does not list the pens, discs or book shown in the photos, so what arrives cannot be stated honestly."
+  }
+ },
+ {
+  "batch_id": "session_00b9254a-0e22-4666-b08b-026363c04493",
+  "custom_id": "x_8754_12304",
+  "answer": {
+   "refused": "no_honest_data: the data says the shape and colour are random and does not list the pens, discs or book shown in the photos, so what arrives cannot be stated honestly."
+  }
+ },
+ {
+  "batch_id": "session_9d8fa664-521f-423d-ba4d-ede32d4f2e83",
+  "custom_id": "c_3455_3951",
+  "answer": {
+   "refused": "never_sold: a bubble machine shaped as a bazooka with a gun sticker is a weapon-like toy."
+  }
+ },
+ {
+  "batch_id": "session_9d8fa664-521f-423d-ba4d-ede32d4f2e83",
+  "custom_id": "x_3455_3951",
+  "answer": {
+   "refused": "never_sold: a bubble machine shaped as a bazooka with a gun sticker is a weapon-like toy."
+  }
+ },
+ {
+  "batch_id": "session_abffe42e-12d9-46b9-900a-23e0117b9e08",
+  "custom_id": "c_10683_14521",
+  "answer": {
+   "refused": "no_honest_data: every photo shows two floats (red and blue) while the data sells one float with no colour or count, so what arrives is unclear."
+  }
+ },
+ {
+  "batch_id": "session_abffe42e-12d9-46b9-900a-23e0117b9e08",
+  "custom_id": "x_10683_14521",
+  "answer": {
+   "refused": "no_honest_data: every photo shows two floats (red and blue) while the data sells one float with no colour or count, so what arrives is unclear."
+  }
+ },
+ {
+  "batch_id": "session_abffe42e-12d9-46b9-900a-23e0117b9e08",
+  "custom_id": "c_19788_24124",
+  "answer": {
+   "refused": "no_honest_data: the photos show different boards (a rectangular board with a top light bar and a board on a wooden base) that do not match the data's 15 × 15 cm board, so what arrives is unclear."
+  }
+ },
+ {
+  "batch_id": "session_abffe42e-12d9-46b9-900a-23e0117b9e08",
+  "custom_id": "x_19788_24124",
+  "answer": {
+   "refused": "no_honest_data: the photos show different boards (a rectangular board with a top light bar and a board on a wooden base) that do not match the data's 15 × 15 cm board, so what arrives is unclear."
+  }
+ },
+ {
+  "batch_id": "session_e745c799-af73-419c-97ca-f2e58399d128",
+  "custom_id": "c_18229_22565",
+  "answer": {
+   "refused": "no_honest_data: the data says the 8 pieces are silver while the photos show 4 silver and 4 gold pieces."
+  }
+ },
+ {
+  "batch_id": "session_e745c799-af73-419c-97ca-f2e58399d128",
+  "custom_id": "x_18229_22565",
+  "answer": {
+   "refused": "no_honest_data: the data says the 8 pieces are silver while the photos show 4 silver and 4 gold pieces."
+  }
+ },
+ {
+  "batch_id": "session_9d8fa664-521f-423d-ba4d-ede32d4f2e83",
+  "custom_id": "c_11178_15044",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"مروحة متنقلة قابلة للشحن بارتفاع قابل للتعديل\", \"benefit_line\": \"هواء منعش في أي مكان، حتى عند انقطاع الكهرباء، لأنها تعمل ببطارية قابلة للشحن.\", \"subtitle\": \"مروحة تعمل بالشحن ويمكن ضبط ارتفاعها\", \"bullets\": [\"تعمل ببطارية قابلة للشحن، فتبقى مفيدة عند انقطاع الكهرباء.\", \"يمكنك تعديل طولها وارتفاعها حسب المكان الذي تضعها فيه.\", \"سهلة النقل من غرفة إلى أخرى أو في السفر.\", \"صوتها هادئ أثناء التشغيل.\", \"سهلة الاستخدام لكل أفراد الأسرة.\"], \"specs\": [{\"label\": \"مصدر الطاقة\", \"value\": \"بطارية قابلة للشحن\"}, {\"label\": \"الارتفاع\", \"value\": \"قابل للتعديل\"}], \"in_box\": [\"مروحة واحدة\"], \"how_to_use\": [\"اشحن المروحة جيدًا.\", \"اضبط ارتفاعها على الطول الذي يناسبك.\", \"ضعها على سطح ثابت ثم شغّلها.\", \"أبعدها عن الماء وعن متناول الأطفال أثناء الشحن.\"], \"description\": \"مروحة متنقلة تعمل ببطارية قابلة للشحن، فيمكنك استخدامها في الأيام الحارة حتى عندما تنقطع الكهرباء.\\n\\nيمكنك تعديل طولها وارتفاعها، ونقلها إلى المكتب أو غرفة النوم أو أخذها معك في السفر، وصوتها هادئ أثناء العمل.\", \"faq\": [{\"q\": \"هل تعمل المروحة دون كهرباء؟\", \"a\": \"نعم، تعمل ببطارية قابلة للشحن، فيمكنك استخدامها عند انقطاع الكهرباء بعد شحنها.\"}, {\"q\": \"هل يمكن تعديل ارتفاع المروحة؟\", \"a\": \"نعم، يمكنك تعديل طولها وارتفاعها حسب حاجتك.\"}, {\"q\": \"هل صوت المروحة مرتفع؟\", \"a\": \"لا، صوتها هادئ أثناء التشغيل.\"}, {\"q\": \"هل يسهل نقل المروحة؟\", \"a\": \"نعم، يمكنك نقلها إلى أي مكان في البيت أو أخذها معك في السفر.\"}], \"seo\": {\"title\": \"مروحة متنقلة قابلة للشحن بارتفاع قابل للتعديل\", \"meta_description\": \"مروحة متنقلة تعمل ببطارية قابلة للشحن، يمكن تعديل ارتفاعها، وصوتها هادئ، ومفيدة عند انقطاع الكهرباء.\", \"keywords\": [\"مروحة قابلة للشحن\", \"مروحة شحن\", \"مروحة متنقلة\", \"مروحة بالبطارية\", \"مروحة لانقطاع الكهرباء\", \"مروحة بارتفاع قابل للتعديل\", \"مروحة مكتب\", \"rechargeable fan\", \"portable fan\"], \"slug\": \"rechargeable-portable-adjustable-fan\"}, \"image_alt\": [], \"category\": \"appliances\", \"tags\": [\"مروحة\", \"قابلة للشحن\", \"متنقلة\", \"الصيف\"], \"upsell_angle\": \"كشاف قابل للشحن لأوقات انقطاع الكهرباء.\", \"unverified_or_removed_claims\": [\"بطارية تدوم طويلًا: لا توجد مدة محددة\", \"كفاءة عالية\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_9d8fa664-521f-423d-ba4d-ede32d4f2e83",
+  "custom_id": "x_11178_15044",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"56a3a59e-1fe2-44f8-96ca-33ede6af938b.jpg\", \"kind\": \"promo\", \"main\": false, \"best\": false, \"alt\": \"مروحة بيضاء على طاولة قرب نافذة\"}, {\"id\": \"5d521ed4-1fc1-4fcb-8de3-6a1df625fcf9.png\", \"kind\": \"clean\", \"main\": false, \"best\": true, \"alt\": \"مروحة بيضاء مطوية ومفتوحة بارتفاعات مختلفة\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_e745c799-af73-419c-97ca-f2e58399d128",
+  "custom_id": "c_12065_16188",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"كشاف يدوي قابل للشحن مع حامل لإضاءة قوية\", \"benefit_line\": \"إضاءة قوية تحملها بيدك أو تثبّتها على الحامل في المكتب أو الرحلات.\", \"subtitle\": \"كشاف يعمل بالشحن ويأتي مع حامل\", \"bullets\": [\"إضاءة قوية ومتوازنة تنير الأماكن ضعيفة الإضاءة.\", \"يأتي مع حامل يبقيه ثابتًا ويريح يدك.\", \"تصميم صغير يسهل حمله في السفر والرحلات.\", \"يعمل ببطارية قابلة للشحن.\", \"مناسب للمكتب وأعمال الصيانة والخروج في الظلام.\"], \"specs\": [{\"label\": \"مصدر الطاقة\", \"value\": \"بطارية قابلة للشحن\"}], \"in_box\": [\"كشاف يدوي واحد\", \"حامل\"], \"how_to_use\": [\"اشحن الكشاف جيدًا.\", \"ركّبه على الحامل أو احمله بيدك.\", \"شغّله ووجّه الضوء إلى المكان الذي تريده.\", \"لا توجّه الضوء إلى العينين مباشرةً، وأبعده عن متناول الأطفال.\"], \"description\": \"كشاف يدوي يعطي إضاءة قوية ومتوازنة، تحمله بيدك أو تضعه على الحامل الذي يأتي معه ليبقى ثابتًا.\\n\\nحجمه صغير ويعمل ببطارية قابلة للشحن، فيناسب المكتب وأعمال الصيانة في البيت والرحلات والخروج في الظلام.\", \"faq\": [{\"q\": \"هل يأتي الكشاف مع حامل؟\", \"a\": \"نعم، يأتي مع حامل يبقيه ثابتًا ويغنيك عن حمله طوال الوقت.\"}, {\"q\": \"كيف يعمل الكشاف؟\", \"a\": \"يعمل ببطارية قابلة للشحن، فتشحنه ثم تستخدمه دون سلك.\"}, {\"q\": \"أين يمكن استخدام الكشاف؟\", \"a\": \"يمكنك استخدامه في المكتب وأعمال الصيانة والرحلات وعند الخروج في الظلام.\"}, {\"q\": \"هل يسهل حمل الكشاف؟\", \"a\": \"نعم، تصميمه صغير ويسهل حمله في السفر والرحلات.\"}], \"seo\": {\"title\": \"كشاف يدوي قابل للشحن مع حامل\", \"meta_description\": \"كشاف يدوي قابل للشحن بإضاءة قوية ومتوازنة، يأتي مع حامل، ومناسب للمكتب والصيانة والرحلات.\", \"keywords\": [\"كشاف يدوي\", \"كشاف قابل للشحن\", \"كشاف شحن\", \"كشاف مع حامل\", \"كشاف رحلات\", \"كشاف إضاءة قوية\", \"كشاف للتخييم\", \"hand lamp\", \"rechargeable flashlight\"], \"slug\": \"rechargeable-hand-lamp-with-stand\"}, \"image_alt\": [], \"category\": \"home\", \"tags\": [\"كشاف\", \"إضاءة\", \"قابل للشحن\", \"رحلات\"], \"upsell_angle\": \"مروحة قابلة للشحن لأوقات انقطاع الكهرباء.\", \"unverified_or_removed_claims\": [\"الأبعاد 90×90×195 سم: الصور تذكرها بالمليمتر\", \"بطارية تدوم لساعات طويلة: لا توجد مدة محددة\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_e745c799-af73-419c-97ca-f2e58399d128",
+  "custom_id": "x_12065_16188",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"34353f4c-9dde-42af-8853-02dc15c60b5a.jpg\", \"kind\": \"text\", \"main\": false, \"best\": true, \"alt\": \"كشاف يدوي أسود مثبّت على حامل بثلاث أرجل\"}, {\"id\": \"b2c1dffe-cd63-4e63-970e-98885781a6b4.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"الكشاف على الحامل في أوضاع مختلفة\"}, {\"id\": \"e3890b79-79c4-4235-83cb-8748beda1bcc.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"كشاف يدوي أسود بمقبض علوي\"}, {\"id\": \"12161ab0-9835-4bd7-b6f2-00e1faee55a1.png\", \"kind\": \"promo\", \"main\": false, \"best\": false, \"alt\": \"كشاف على حامل يضيء في مكان مظلم\"}]}"
+    }
+   ]
+  }
+ }
+]
