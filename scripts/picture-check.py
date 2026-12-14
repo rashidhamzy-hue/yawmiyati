@@ -6,7 +6,8 @@ independent Saudi audit found 17 main pictures on marble counters, in rooms, on 
 had passed). It cuts the product out of a supplier photo with the studio's own local model (scripts/picture-studio.py)
 and measures the rest of the photo, the background:
 
-  dark_bg     the background is not white or light (median brightness under 200): a room, a dark studio, a table
+  dark_bg     the background is not white or light (median brightness under 215): a room, a dark studio, a table, a
+              grey marble slab or a grey display stand filling the frame
   busy_bg     the background has texture (veins, grain, furniture, a pattern): edge density or spread too high
   surface     the product stands on a surface of another colour (a counter, a table, a plinth or podium): the strip
               under the product differs from the background above it
@@ -20,6 +21,12 @@ pass: the full-size look still decides (text, badges, hands, colour, count).
 
 Calibrated on 24 approved Saudi main pictures (14 Dec 2026): it caught a black studio, a scene with text, props on a
 table and a grey studio floor; a set of three bowls and a cloth with a faint shadow stay clean.
+15 Dec 2026, against the 24 main pictures the two Duet audits flagged by eye: 16 caught at the first cut-off (200); the
+pack on a marble slab (211), the slicer on an acrylic plinth (207) and the quilt on a bed (203) sat just above it, while
+30 approved Saudi pictures measure 218 to 255 (the 218 one stands on a table and is flagged "surface"), so the cut-off
+is now 215. Still for the eye: a small second view pasted in a corner, parts laid out in a grid, badges or a logo drawn
+on, props loaded on the product, and a ledge whose colour is close to the wall's (a difference of 30 against 35: an
+approved picture measures 33, so the measure cannot separate them).
 
 Commands
   picture-check.py check <photo_id> [<photo_id> ...]   one JSON line per photo: measures and flags
@@ -28,7 +35,7 @@ Commands
 import importlib.util, json, os, sys
 import numpy as np
 
-DARK = 200          # median brightness (0-255) of the background under which it is not light
+DARK = 215          # median brightness (0-255) of the background under which it is not light (15 Dec: was 200)
 EDGE_DENSITY = 0.04 # share of background pixels on an edge: plain white is ~0, marble and rooms are far above
 SPREAD = 22         # standard deviation of background brightness
 SURFACE = 35        # colour distance between the strip under the product and the background above it
@@ -146,6 +153,7 @@ def selftest():
     img[veins & (a == 0)] = (150, 150, 155)
     cases["marble"] = (img, a)
     cases["room"] = scene((90, 70, 55))
+    cases["grey slab"] = scene((207, 207, 209))   # 15 Dec 2026: a marble slab or display stand filling the frame
     img, a = scene((250, 250, 250))
     img[300:400, 60:340] = (120, 90, 60)          # a wooden plinth under the product
     cases["plinth"] = (img, a)
@@ -157,7 +165,7 @@ def selftest():
     for x0 in (150, 270):                          # a set of three pieces is not two views
         img[150:260, x0:x0 + 90] = (200, 40, 40); a[150:260, x0:x0 + 90] = 255
     cases["set of three"] = (img, a)
-    expect = {"set of three": set(), "white": set(), "light grey": set(), "marble": {"busy_bg"}, "room": {"dark_bg"},
+    expect = {"set of three": set(), "white": set(), "light grey": set(), "marble": {"busy_bg"}, "room": {"dark_bg"}, "grey slab": {"dark_bg"},
               "plinth": {"surface"}, "two views": {"two_views"}}
     bad = 0
     for k, (img, a) in cases.items():
