@@ -46,8 +46,8 @@ do NOT run GitHub workflows, do NOT search the web. You only read, look at photo
    **Main-picture standard (docs/DESIGN-SYSTEM.md, "Main picture"): set main true ONLY for a photo that shows the whole
    product alone (its own parts or its box beside it are fine), sharp, on a white or light plain background, centred,
    with NOTHING drawn over it (no text in any language, price, badge, logo, watermark, arrows, size lines, icons), that
-   is one picture (no collage, no advertisement), with no people, hands in a scene, rooms, food styling or dark or
-   coloured backdrops, and that shows the item the title names (model, colour, count).** If no photo meets it, set main
+   is one picture (no collage, no two-view picture, no advertisement), with no people, hands in a scene, rooms, marble
+   or wood counters, table tops, plinths or podiums, food styling or dark or coloured backdrops, and that shows the item the title names (model, colour, count).** If no photo meets it, set main
    false on every photo: the product is then not published and waits for a better supplier photo. Do not bend this.
 6. Answers file `<brain-session checkout>/answers/<store>/<your file>.json`: a JSON array of
    `{"batch_id":"session_…","custom_id":"c_…","answer":{"content":[{"type":"text","text":"<the page JSON as a string>"}]}}`
