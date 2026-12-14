@@ -3,6 +3,28 @@
 Owner's goal (13 Dec): "I will not launch with this amount of products. I want a full store before going live."
 Prompt: `claude/session-16-fill-prompt-2026-12-13.md`. Status words as in CLAUDE.md.
 
+## 0000. Sixth session 16, later (14 Dec, 14:00-14:40 UTC): Saudi's catalogue read, the last audit flags
+
+**177 Saudi products were hidden by a broken Taager read, now fixed (PR #531, DATABASE-TESTED, applied):**
+- The 10:03 read stopped on a network error at page 34 (1,650 of about 4,320 products) and was imported a second time
+  at 13:03 with "full read" ticked. Every shown product it never reached counted as `missing_from_catalogue`: 381 → 208
+  shown.
+- `20261218108000_taager_partial_read_not_full.sql`: a read with errors, or under 90% of the last full read, is stored
+  as partial whatever the tick says. The broken batch is repaired. Test: `docs/taager-partial-read-test.sql`.
+- Saudi is back to 381 shown, 0 missing.
+
+**The wall laundry basket's delivery offer (`20261218109000_rules_reopen_delivery_included.sql`):**
+- The rules took its delivery-included offer off on 13 Dec, when Souq Waffar prices re-priced it without delivery.
+- Today's re-price set it back to delivery included at the same 129 SAR. The save step reopened decided offers only
+  on a price change.
+- Now an offer the rules refused reopens. One the owner refused still does not. Test:
+  `docs/rules-reopen-delivery-test.sql`. The offer is approved again.
+
+**Two "4 for 449" deals** (indoor fountain, citrus press) saved under 3% against two "2 for 229"; set to 439
+(`20261218111000_s16_sa_four_for_439.sql`).
+
+**Oman:** the two vegetable cutters (cone shredder vs drum slicer) are recorded as different products.
+
 ## 000. Sixth session 16 (14 Dec, afternoon): Egypt waves 1-2, the owner's rules of 14 Dec (read first)
 
 **Egypt wave 1** (build b32971e9): 24 published, 13 from supplier photos and 11 through the studio (PR #527,
