@@ -45,6 +45,7 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
    if(fn==="brain_daily_offers_autopilot")return {enabled:true,approved:1};
    if(fn==="brain_daily_offers_brief")return {waiting:(calls.find(c=>c.fn==="brain_daily_offers_save")?.args.p_proposals.length)??0,approved_tomorrow:0,live_today:0,stats:[{day:"2026-11-27",offers:2,views:40,clicks:9,add_to_cart:3,orders:1,revenue_usd:25.07}]};
    if(fn==="brain_offer_inputs_core")return (state as {offerInputs?:unknown}).offerInputs??{listings:[]};
+   if(fn==="store_offer_state")return (state as {offerState?:unknown}).offerState??[];
    if(fn==="brain_offers_save_core")return {saved:args.p_proposals.length};
    if(fn==="brain_live_sets")return (state as {liveSets?:unknown}).liveSets??[];
    if(fn==="brain_offers_retire"){(saved as {retired?:string[]}).retired=args.p_ids;return args.p_ids.length;}
@@ -93,6 +94,19 @@ describe("the brain's daily loop",()=>{
   const full=fakeDb({listings:[A],windows:[win(A)],dailyInputs,todayApproved:4} as never);
   await runDaily(deps(full.db));
   expect(full.calls.some(c=>c.fn==="brain_daily_offers_topup"||c.fn==="brain_daily_offer_inputs_day")).toBe(false);
+ });
+ it("proposes a live quantity deal the database keeps at its live price (14 Dec 2026)",async()=>{
+  const A=listing("a","SKU-A");
+  const offerInputs={facts:{taager_discounts_proven:false},listings:[{listing_id:"id-rack",slug:"rack",title:"رف",category:"organize",price_minor:9900,cost_minor:5000,floor_minor:6500,rank:1}]};
+  const offerState=[{kind:"quantity",status:"approved",problem:null,listing_id:"id-rack",quantity:2,price_minor:18400},
+   {kind:"quantity",status:"approved",problem:"saving_too_small_beside_smaller_deal",listing_id:"id-rack",quantity:4,price_minor:39900}];
+  const {db,calls}=fakeDb({listings:[A],windows:[win(A)],offerInputs,offerState} as never);
+  await runDaily(deps(db));
+  const props=(calls.filter(c=>c.fn==="brain_offers_save_core").flatMap(c=>c.args.p_proposals as {kind:string;listing_id?:string;quantity?:number;price_minor:number}[]));
+  const two=props.find(p=>p.kind==="quantity"&&p.listing_id==="id-rack"&&p.quantity===2);
+  expect(two?.price_minor).toBe(18400);
+  const four=props.find(p=>p.kind==="quantity"&&p.listing_id==="id-rack"&&p.quantity===4);
+  if(four) expect(four.price_minor).toBeLessThanOrEqual(Math.floor(2*18400*0.97));
  });
  it("files standing offers every morning, takes off sets with pieces off their theme, and approves the safe ones by the rules",async()=>{
   const A=listing("a","SKU-A");

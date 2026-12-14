@@ -20,8 +20,18 @@ Prompt: `claude/session-16-fill-prompt-2026-12-13.md`. Status words as in CLAUDE
 - Now an offer the rules refused reopens. One the owner refused still does not. Test:
   `docs/rules-reopen-delivery-test.sql`. The offer is approved again.
 
-**Two "4 for 449" deals** (indoor fountain, citrus press) saved under 3% against two "2 for 229"; set to 439
-(`20261218111000_s16_sa_four_for_439.sql`).
+**Two "4 for 449" deals** (indoor fountain, citrus press) saved under 3% against two "2 for 229". Setting them to 439
+(`20261218111000`) did not hold: the nightly engine put them back to 449.
+- Cause: the engine priced bigger deals against its own new "2 for 249", while the database keeps the live
+  "2 for 229".
+- PR #533: the engine reads the live deals the database keeps (`store_offer_state`, `OfferListing.live_quantity`) and
+  repeats them.
+- `20261218112000_deal_step_beside_live_deal.sql`: a bigger deal that saves under 3% beside a live smaller deal is
+  `saving_too_small_beside_smaller_deal`, so the rules reopen it.
+- Tests: `docs/deal-step-test.sql`, price-audit and daily-loop unit tests.
+
+**Saudi twins after the 177 came back** (`20261218112500`): four pairs recorded as different. The mini shaver boxed as
+"BLAWLESS" (a Flawless look-alike, refused in Egypt the same day) is retired, never sold.
 
 **Oman:** the two vegetable cutters (cone shredder vs drum slicer) are recorded as different products.
 

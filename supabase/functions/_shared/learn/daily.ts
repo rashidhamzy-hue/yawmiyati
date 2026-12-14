@@ -410,6 +410,14 @@ export async function proposeStandingOffers(db: Db, market: Market, m: MarketFac
   const inp = await db.rpc<{ listings?: unknown; facts?: { taager_discounts_proven?: unknown } }>("brain_offer_inputs_core", { p_store: market });
   const offerListings = (Array.isArray(inp?.listings) ? inp.listings : []).filter((l): l is OfferListing => !!l && typeof l === "object"
     && typeof (l as OfferListing).listing_id === "string" && Number.isSafeInteger((l as OfferListing).price_minor) && Number.isSafeInteger((l as OfferListing).cost_minor));
+  // The live quantity deals the database keeps (approved, no problem): the proposal prices bigger deals against them.
+  const state = await db.rpc<{ kind?: string; status?: string; problem?: string | null; listing_id?: string | null; quantity?: number | null; price_minor?: number }[]>("store_offer_state", { p_store: market });
+  const liveBy = new Map<string, { quantity: number; price_minor: number }[]>();
+  for (const o of Array.isArray(state) ? state : []) {
+    if (o.kind !== "quantity" || o.status !== "approved" || o.problem || !o.listing_id || !Number.isInteger(o.quantity) || !Number.isSafeInteger(o.price_minor)) continue;
+    liveBy.set(o.listing_id, [...(liveBy.get(o.listing_id) ?? []), { quantity: o.quantity!, price_minor: o.price_minor! }]);
+  }
+  for (const l of offerListings) l.live_quantity = liveBy.get(l.listing_id) ?? [];
   const p = proposeOffers({ market: m, listings: offerListings, proven: inp?.facts?.taager_discounts_proven === true, now });
   const rows: Record<string, unknown>[] = [
     ...p.quantity.map((q) => ({ kind: "quantity", listing_id: q.listing_id, quantity: q.quantity, price_minor: q.price_minor })),
