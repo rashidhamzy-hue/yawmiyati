@@ -178,3 +178,23 @@ describe("rules the audit found broken (3 Dec 2026)",()=>{
   expect(rows.find(r=>r.product_id===51)).toMatchObject({stage:"excluded",reasons:["supplier_data:cost_far_from_similar"]});
  });
 });
+
+describe("live deals the database keeps (14 Dec 2026)",()=>{
+  const press:OfferListing={rank:95,packs:[],tiers:[{quantity:2,cost_minor:11000,price_minor:16000},{quantity:3,cost_minor:14000,price_minor:20000},{quantity:4,cost_minor:17000,price_minor:23000}],
+    category:"kitchen",is_bundle:false,cost_minor:7500,listing_id:"press",slug:"press",floor_minor:11500,price_minor:13900,
+    quantity_offers:[{quantity:2,price_minor:20900},{quantity:3,price_minor:29900},{quantity:4,price_minor:38900}],title:"عصارة"} as OfferListing;
+  const deals=(l:OfferListing)=>quantityProposals([l],MARKETS.sa).map((p)=>[p.quantity,p.price_minor]);
+  it("without live deals the engine picks its own 2 for and prices the 4 for against it",()=>{
+    expect(deals(press)).toEqual([[2,24900],[3,34900],[4,44900]]);
+  });
+  it("repeats a live 2 for 229 and prices bigger deals at least 3% under two of them",()=>{
+    const d=deals({...press,live_quantity:[{quantity:2,price_minor:22900}]});
+    expect(d[0]).toEqual([2,22900]);
+    const four=d.find((x)=>x[0]===4)![1];
+    expect(four).toBeLessThanOrEqual(dealCeiling(4,13900,new Map([[2,22900]])));
+    expect(four).toBe(43900);
+  });
+  it("ignores a live deal that saves more than 25% (the database does not keep it)",()=>{
+    expect(deals({...press,live_quantity:[{quantity:2,price_minor:19900}]})[0]).toEqual([2,24900]);
+  });
+});

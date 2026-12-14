@@ -16,6 +16,9 @@ export type OfferListing = {
   price_minor: number; cost_minor: number; floor_minor: number | null;
   rank: number; image?: string | null; is_bundle?: boolean;
   quantity_offers?: { quantity: number; price_minor: number }[];
+  /** The store's live (approved) quantity deals for this product. The database keeps a live deal that is safe and saves
+   * at most 25% (brain_offers_save_core), so the proposal repeats its price and prices bigger deals against it. */
+  live_quantity?: { quantity: number; price_minor: number }[];
   /** Taager's own quantity prices: total minimum price and total cost for N pieces (unproven for our orders until G1). */
   tiers?: { quantity: number; price_minor: number; cost_minor: number }[];
   /** Taager's cost when the product is another product in the same cart (second_placement), if it states one. */
@@ -154,13 +157,18 @@ export function quantityProposals(listings: OfferListing[], m: MarketFacts, prov
       if (saving * 10000 >= QUANTITY_MIN_SAVING_BPS && saving <= QUANTITY_MAX_SAVING && pays(q.quantity, q.price_minor)) byQty.set(q.quantity, q.price_minor);
     }
     for (const q of fresh) if ((proven || !byQty.has(q.quantity)) && pays(q.quantity, q.price_minor)) byQty.set(q.quantity, q.price_minor);
+    // A live deal the database keeps stays as it is (14 Dec 2026: the engine proposed 2 for 249 and priced 4 for 449
+    // against it, while the live 2 for 229 stayed; two of those cost 458 and the audit flagged the 4 for 449).
+    const live = new Map((l.live_quantity ?? []).filter((d) => Number.isInteger(d.quantity) && d.quantity >= 2 && d.price_minor > 0
+      && d.price_minor < d.quantity * l.price_minor && d.price_minor * 4 >= d.quantity * l.price_minor * 3).map((d) => [d.quantity, d.price_minor] as [number, number]));
+    for (const [quantity, price] of live) byQty.set(quantity, price);
     // Our price sits close to Taager's minimum on most small products, so the usual 10% / 15% off falls under the
     // minimum for 2 / 3 pieces and the deal was dropped. Then: the nearest shopper-friendly price at or above the
     // minimum, as long as she still saves at least QUANTITY_MIN_SAVING_BPS.
     for (const [quantity, off] of [[2, 0.10], [3, 0.15]] as const) {
       const qMin = offerMinimum({ floor_minor: l.floor_minor, quantity, tier_price_minor: tiers.find((t) => t.quantity === quantity)?.price_minor ?? null, proven });
       const current = byQty.get(quantity);
-      if (qMin === null || (current !== undefined && current >= qMin)) continue;
+      if (live.has(quantity) || qMin === null || (current !== undefined && current >= qMin)) continue;
       const ceiling = Math.floor((quantity * l.price_minor * (10000 - QUANTITY_MIN_SAVING_BPS)) / 10000);
       // The usual discount where the minimum allows it, otherwise as close to it as the minimum allows; nice prices only
       // (…9 endings: the lower bound itself is not used unless it is one).
