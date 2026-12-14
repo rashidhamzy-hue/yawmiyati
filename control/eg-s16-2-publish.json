@@ -1,0 +1,36 @@
+{
+ "action": "publish",
+ "store": "eg",
+ "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+ "product_ids": [
+  9990,
+  4963,
+  7837,
+  8110,
+  8399
+ ],
+ "price_check": true,
+ "price_check_pct": 40,
+ "price_up": [
+  {
+   "product_id": 9990,
+   "market": "pass: Noon sells the identical Rocky large grill at EGP 799 + delivery (EGP 100 assumed) = 899; ours 799 delivered, limit 1,034. Jumia 999 + 40 (Duet check 14 Dec 2026 (docs/handoff/market-check-verdicts-eg-2026-12-14.md); Amazon.eg not reachable)"
+  },
+  {
+   "product_id": 4963,
+   "market": "searched Noon, Jumia: no Tanako blush-in-brush on either shop (Duet check 14 Dec 2026 (docs/handoff/market-check-verdicts-eg-2026-12-14.md); Amazon.eg not reachable)"
+  },
+  {
+   "product_id": 7837,
+   "market": "searched Noon, Jumia: no identical cat-ear clip fan; nearest are round clip fans without ears (Noon 225, Jumia 259) (Duet check 14 Dec 2026 (docs/handoff/market-check-verdicts-eg-2026-12-14.md); Amazon.eg not reachable)"
+  },
+  {
+   "product_id": 8110,
+   "market": "searched Noon, Jumia: no identical single-COB-panel solar light with central sensor strip and remote; nearest have different housings (Duet check 14 Dec 2026 (docs/handoff/market-check-verdicts-eg-2026-12-14.md); Amazon.eg not reachable)"
+  },
+  {
+   "product_id": 8399,
+   "market": "searched Noon, Jumia: no pink flat mini iron with round dial; only a different green upright micro steam iron (Duet check 14 Dec 2026 (docs/handoff/market-check-verdicts-eg-2026-12-14.md); Amazon.eg not reachable)"
+  }
+ ]
+}
