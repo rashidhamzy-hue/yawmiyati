@@ -1,0 +1,54 @@
+{
+ "action": "reject",
+ "store": "eg",
+ "items": [
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 4085,
+   "variation_id": 4878,
+   "reason": "never_sold: the box and title name La Girl, a brand look-alike (as Pink Stuff and Mielle before)."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 285,
+   "variation_id": 286,
+   "reason": "market_price: dearer than market. Amazon.eg EGP 200 (B078YHX8GP), Noon EGP 279.75, Jumia EGP 250 for the same Pro-Wax 100; most we may charge is EGP 345 delivered, under Taager's minimum."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 672,
+   "variation_id": 673,
+   "reason": "market_price: dearer than market. Jumia EGP 85 and Noon EGP 111 for the same 160 cm claw drain snake; most we may charge is EGP 212 delivered, under Taager's minimum."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 2123,
+   "variation_id": 2124,
+   "reason": "market_price: dearer than market. Jumia EGP 129 for the same 9-in-1 kitchen scissors with magnetic cover; most we may charge is EGP 263 delivered, under the US$3 floor."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 15539,
+   "variation_id": 19862,
+   "reason": "market_price: dearer than market. Amazon.eg EGP 117 (Jumia 200-275, Noon 220) for the same 2-in-1 ice cube straw bottle; most we may charge is EGP 249 delivered, under Taager's minimum."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 17115,
+   "variation_id": 21451,
+   "reason": "market_price: dearer than market. Amazon.eg EGP 166 (others 225-325) for the same hanging duck table-tennis toy; most we may charge is EGP 306 delivered, under Taager's minimum."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 17537,
+   "variation_id": 21873,
+   "reason": "market_price: dearer than market. Amazon.eg EGP 570-599 for the same 24 cm fry pot with clip thermometer and rack; most we may charge is EGP 770 delivered, under the US$3 floor."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 20732,
+   "variation_id": 25068,
+   "reason": "market_price: dearer than market. Noon EGP 300 for the same 15-roll washable cloth set with wooden holder; most we may charge is EGP 460 delivered, under Taager's minimum."
+  }
+ ]
+}
