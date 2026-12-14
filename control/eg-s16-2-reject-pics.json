@@ -1,0 +1,258 @@
+{
+ "action": "reject",
+ "store": "eg",
+ "items": [
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 9440,
+   "variation_id": 13205,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: only clean set photo is 353 px; other photos loose pieces under 400 px, hands or scenes"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 9570,
+   "variation_id": 13359,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: only photo is 360 px (under 400)"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 7695,
+   "variation_id": 10966,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: single glove cut off at the cuff; other photos show hands, food or poster; pair never shown clean"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 8098,
+   "variation_id": 11500,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: best result keeps wind streaks over the grille and loses the ring's left rim; others have text badges, a power bank or order button"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 619,
+   "variation_id": 620,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: best result has a blade bar eaten away; other photos hand, text or cut off"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 2850,
+   "variation_id": 3039,
+   "reason": "main_picture: no supplier photo passes; the studio cut-out leaves out the five blades of the 6-in-1 cutter, so it does not show what the title sells."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 3595,
+   "variation_id": 4185,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: pair only shown with text; clean result is one piece of a two-piece pair"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 4538,
+   "variation_id": 5495,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: hand or cut-off handle in every photo"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 2525,
+   "variation_id": 2534,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: handle cut off or held by a hand in every photo; one photo has a wattage badge"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 544,
+   "variation_id": 545,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: hands holding it or car scene in every photo"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 302,
+   "variation_id": 303,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: under 400 px in every photo; body eaten in results"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 2787,
+   "variation_id": 2953,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: roll eaten or under 400 px; other photos are room scenes or posters"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 2550,
+   "variation_id": 2559,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: large photos show two balls or drawn swoosh; single-ball photos under 400 px"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 3009,
+   "variation_id": 3290,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: food, hands or text in every photo; clean blades under 400 px"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 6659,
+   "variation_id": 9814,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: only single-stone photo is 392 px; others show several colours, a foot or text"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 10018,
+   "variation_id": 13815,
+   "reason": "never_sold: a car hand-gesture sign whose remote shows the rude one-finger gesture this product is known for; not for a store for families."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 10255,
+   "variation_id": 14077,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: close-up crops only: product cut off, cut-out empty or 289 px"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 12535,
+   "variation_id": 16736,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: hand in every photo, text/collage, net cut off at the border"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 13717,
+   "variation_id": 18021,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: food scene, gift ribbon over the set and text everywhere; mould eaten in cut"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 12246,
+   "variation_id": 16441,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: holes punched into the slots and cut at the left edge; others have hands, insets or a person"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 10020,
+   "variation_id": 13817,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: white top edge of the dispenser eaten (white on white); second photo is a food scene with text"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 13812,
+   "variation_id": 18126,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: blade cut off at the top in photo 1; photo 2 has a rock prop and text"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 11610,
+   "variation_id": 15530,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: 318 px and top part missing; other photos are scenes with a clock, hand or text"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 9658,
+   "variation_id": 13447,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: main photo 371 px and shows 2 combs, not 4; others are single accessories"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 13643,
+   "variation_id": 17946,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: remote named in title missing from every clean cut; posters with text"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 12309,
+   "variation_id": 16505,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: props (flowers, frame) and scenes everywhere, watermark text"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 13361,
+   "variation_id": 17649,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: plane design differs across photos and the USB lead in the title is never shown"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 10511,
+   "variation_id": 14343,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: hand or food in every photo, text"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 12827,
+   "variation_id": 17079,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: only photo 257 px, two colours with the box and text"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 13936,
+   "variation_id": 18254,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: hand holds it and a text badge sits over it in the only photo"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 19622,
+   "variation_id": 23958,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: hand holds the steam gun; cut-out loses hose and gun, only one photo"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 15599,
+   "variation_id": 19922,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: mattress cut off at the frame in every product-only photo; others show people or hands"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 18484,
+   "variation_id": 22820,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: runner never shown alone with both cushion covers; room scenes, props, cut off"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 14920,
+   "variation_id": 19242,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: bottom of the device cut off by the frame; other photo text across it"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 16055,
+   "variation_id": 20378,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: drawn circle behind the wand in every clean photo; others show two colours or text"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 15535,
+   "variation_id": 19858,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: photos show a hand, food or text; the only clean one is another model with size text"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 14053,
+   "variation_id": 18374,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: only photo is a wrapped mirror cut off at the top"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 20976,
+   "variation_id": 25312,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: no photo shows all four soaps large enough without text or props (234 px)"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 18220,
+   "variation_id": 22556,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: rack full of dishes and cups and cut off; others are posters with text"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 18517,
+   "variation_id": 22853,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: clean photo is dark-wired and the wire cut off; other photos cut off at the frame"
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 17589,
+   "variation_id": 21925,
+   "reason": "main_picture: no supplier photo passes, and the studio could not make one: hand holds the bag; cut-out has holes; others cut off or with folded blankets"
+  },
+  {
+   "run_id": "b32971e9-33d7-442b-9897-f78596ba06f2",
+   "product_id": 547,
+   "variation_id": 548,
+   "reason": "main_picture: the supplier gives no photo that can be read (the studio found none), so no main picture can pass."
+  }
+ ]
+}
