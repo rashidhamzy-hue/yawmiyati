@@ -30,6 +30,16 @@ Prompt: `claude/session-16-fill-prompt-2026-12-13.md`. Status words as in CLAUDE
   `saving_too_small_beside_smaller_deal`, so the rules reopen it.
 - Tests: `docs/deal-step-test.sql`, price-audit and daily-loop unit tests.
 
+**Result, 14:46 UTC (VERIFIED in the database; PRs #531-#533 merged, every migration applied with Staging SQL):**
+- All five stores are at 0 on the five checks: price audit, twins, unapproved main pictures, integrity, amounts.
+  - sa: 380 shown, audit 0 of 380.
+  - ae: 38 shown, audit 0.
+  - om: 46 shown, audit 0.
+  - eg: 35 shown, audit 0.
+  - iq: 104 shown, audit 0 of 106.
+- Citrus press deals: 2 for 229, 3 for 339, 4 for 439, all live.
+- Fountain: its 4-for is off. No 4-for at or under 444 earns more than a single sale, so the engine proposes none.
+
 **Saudi twins after the 177 came back** (`20261218112500`): four pairs recorded as different. The mini shaver boxed as
 "BLAWLESS" (a Flawless look-alike, refused in Egypt the same day) is retired, never sold.
 
