@@ -174,7 +174,10 @@ reason, in the ceiling report.
   before it is published, whatever its price. Oman and Iraq: web search as before.
 - **Souq Waffar does not count** (another Taager seller), nor any Taager, dropship or Facebook-page seller.
 - Pass: our delivered total <= 1.15 x (cheapest identical item + its delivery; 28 SAR in Saudi Arabia, else the store's
-  delivery fee when the shop's is unknown). A fail is priced down to pass when the floor allows; otherwise it is
+  delivery fee when the shop's is unknown).
+- **"Sourced Globally" (owner, 15 Dec 2026):** a Noon listing marked "Sourced Globally" ships from abroad. When the only
+  cheaper identical Noon listing is one of those, compare with the cheapest identical listing that ships from inside the
+  country instead (and write both in the note). A fail is priced down to pass when the floor allows; otherwise it is
   rejected or retired with `market_price: dearer than market` and the link.
 - Write the result in the publish's `price_up` note for every pick ("searched Noon, Jumia: …").
 - If the session cannot read Noon, it does not publish those picks: it writes them to

@@ -3,7 +3,8 @@
 Session 16 cannot read Noon (noon.com resets the connection; Jumia answers with a Cloudflare challenge), so under the
 owner's rule of 14 Dec these Egypt picks wait for Duet's Noon and Jumia check before they are published. Search-snippet
 findings from Jumia, Amazon.eg and Noon are below. Rule: pass if our delivered total <= 1.15 x (cheapest identical item
-+ its delivery; EGP 100 when unknown). Build run `c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef`; product 547 is in run
++ its delivery; EGP 100 when unknown). If the only cheaper identical Noon listing is "Sourced Globally", compare with the
+cheapest one that ships from inside Egypt instead (owner, 15 Dec 2026). Build run `c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef`; product 547 is in run
 `b32971e9-33d7-442b-9897-f78596ba06f2`. **At risk** = a cheaper item was seen whose sameness could not be confirmed.
 
 Fill in the last column: `pass`, `fail <shop> <price> <link>`.
