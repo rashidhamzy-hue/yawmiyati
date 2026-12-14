@@ -1,4 +1,4 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 15 Dec 2026)
+# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 15 Dec 2026, market verdicts before pages)
 
 Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
 `yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
@@ -92,6 +92,11 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   abroad), compare with the cheapest listing that ships from inside the country instead (owner, 15 Dec 2026).
   Otherwise lower the price if the floor allows, else retire it ("dearer than market"). Every new pick in sa, ae and eg gets a Noon check (and Jumia in Egypt) before it is published; a session
   that cannot read Noon writes its picks to `docs/handoff/market-check-queue.md` (a session cannot write project docs) and tells the owner.
+- **Market verdicts before pages (owner, 15 Dec 2026)**: before pages are written for any wave, in any store, the
+  candidates get Duet's market verdicts first (the session writes them to `market-check-queue.md`; Duet answers in
+  `docs/handoff/market-check-verdicts-<store>-<date>.md`). Pages are written only for products that pass, which
+  includes "no identical item found". A fail is left out as "dearer than market"; a candidate Duet could not check is
+  held. No build is started with an unchecked candidate (`SESSION-MODE.md`, "One wave, step by step").
 - The price audit is the judge (`bun scripts/price-audit.ts`, nightly step): after any price work it must show 0 flags.
 - Offers, re-prices and daily offers go live by the rules every night; never ask the owner to approve them.
 - Honest wording only: no invented urgency, savings, ratings or reviews; a crossed-out price only if really charged.

@@ -1,7 +1,7 @@
 (async()=>{
 if(window.__ymSync){alert('Yawmiyati sync is already running in this tab.');return;}
 window.__ymSync=1;
-const VERSION=6;
+const VERSION=7;
 const ADMIN='https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev/admin#taager-link';
 const S=ms=>new Promise(r=>setTimeout(r,ms));
 const MK={sa:'SAU',ae:'ARE',om:'OMN',eg:'EGY',iq:'IRQ'};
@@ -65,11 +65,15 @@ const prev=readCache(mk);
 const firstQuick=quick&&!Object.keys(prev).length;
 const out={market:mk,country,mode:quick&&!firstQuick?'quick':'full',started_at:new Date().toISOString(),listing:[],details:{},alternatives:{},errors:[]};
 const next={};
-let page=1,seen=0,det=0;
+let page=1,seen=0,det=0,skipped=0;
 head='Country '+(idx+1)+' of '+list.length+': <b>'+country+'</b> ('+out.mode+')<br>';
 while(!stopped){
-const L=await get(country,'/api/products/variants?pageSize=50&page='+page+'&sortBy=introducedAt&sortOrder=descending&query=','en');
-if(!Array.isArray(L)){if(!(L&&L.__status===400&&page>1))out.errors.push({page,status:L&&L.__status});break;}
+/* v7 (14 Dec 2026): a list page that fails on a network error or a server error is tried 3 more times, waiting 10, 30 then 60 seconds; if it still fails it is recorded and skipped, and the read goes on (the read stays marked partial). */
+const lp='/api/products/variants?pageSize=50&page='+page+'&sortBy=introducedAt&sortOrder=descending&query=';
+let L=await get(country,lp,'en');
+const transient=x=>x&&(x.__status==='network'||(typeof x.__status==='number'&&x.__status>=500));
+for(let r=0;r<3&&!stopped&&!Array.isArray(L)&&transient(L);r++){const w=[10,30,60][r];show('Products listed: '+seen+'<br>Page '+page+' did not answer. Trying again in '+w+' seconds (try '+(r+2)+' of 4)...');await S(w*1000);L=await get(country,lp,'en');}
+if(!Array.isArray(L)){if(L&&L.__status===400&&page>1)break;out.errors.push({page,status:L&&L.__status});if(transient(L)&&skipped<3){skipped++;page++;continue;}break;}
 if(!L.length)break;
 for(const v of L){
 if(stopped)break;

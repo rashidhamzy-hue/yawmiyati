@@ -3,6 +3,30 @@
 Owner's goal (13 Dec): "I will not launch with this amount of products. I want a full store before going live."
 Prompt: `claude/session-16-fill-prompt-2026-12-13.md`. Status words as in CLAUDE.md.
 
+## 000000. Seventh session 16, continued (14 Dec, 19:15-20:30 UTC): Saudi read, Egypt wave 2, sync v7 (read first)
+
+- **Saudi Taager read:** the owner's second read (18:56 UTC) is full: 4,352 rows, no errors. Saudi rerun (PR #539,
+  `20261218116500`): 264 shown, price audit 0, none shown on data older than today. All five stores: twins 0,
+  unapproved pictures 0, integrity 0.
+- **Egypt wave 2 closed with Duet's verdicts** (`market-check-verdicts-eg-2026-12-14.md`, build c1c5c234):
+  - Published 11: the 3 passes (9990 Rocky grill, 15142 RAF waffle, 17395 DSP KC3018 crepe maker) and the 8 with no identical
+    item (4963, 7837, 8110, 8399 from supplier photos; 9695, 11511, 13412, 14713 through the studio).
+  - 17395 was held as a look-alike of 17394, the DSP KC3016 crepe and qatayef maker (20 cm). It is a different model and
+    size, so it was sent as `not_duplicates` and published.
+  - 13 rejected `market_price: dearer than market` with Duet's link: 1582, 1850, 6970, 7746, 7819, 9526, 9652, 9710,
+    10505, 11025, 12210, 14440, 17188.
+  - **Held (still `selected` in the build):** 2935 spice dispenser and 16976 makhala. A possible Amazon.eg match was never
+    checked because Amazon.eg was blocked for Duet.
+  - Migration `20261218117000_s16_eg_wave2.sql`: first pictures, galleries (9 sales-text, model and other-fan photos
+    dropped) and sections for the 5 supplier-photo picks, looked at at full size, `picture-check.py` clean. Studio
+    pictures for the 6 others. Then an Egypt rerun.
+- **Taager sync v7** (`tools/taager/sync.js`): a list page that fails on a network or server error is tried 3 more
+  times (10, 30, 60 s), then skipped, and the read goes on (it stays partial). Mock-tested; the owner replaces the bookmark
+  (`TAAGER-BROWSER-SYNC.md`, section 4).
+- **Standing rule (owner, 15 Dec):** Duet's market verdicts come before any page is written (CLAUDE.md, SESSION-MODE.md
+  step 1b).
+- Still waiting: Duet for the 10 Saudi queue items; the owner's "Taager add all" for Saudi and now Egypt (11 new).
+
 ## 00000. Seventh session 16 (14 Dec, 15:00-17:00 UTC): the two Saudi audits done (read first)
 
 The owner's decisions of 14 Dec and 15 Dec applied to both Duet audits (`docs/handoff/audit-duet-2026-12-14.md` and
