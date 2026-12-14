@@ -373,12 +373,26 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   return { day: today, brief, proposals: proposals.length, steps };
 }
 
+/** The delivery rate the nightly re-price plans with (`planningBaseBps`: the store's setting, else the latest build's
+ *  measured Taager rate, else the market default). A failed read falls back to the market default. */
+export async function auditPlanningBps(db: Pick<Db, "select">, market: string, m: MarketFacts): Promise<number> {
+  try {
+    const settings = (await db.select<{ delivery_rate_bps: number | null }>("brain_settings", `select=delivery_rate_bps&store_code=eq.${market}`))[0] ?? { delivery_rate_bps: null };
+    const last = (await db.select<{ summary: Record<string, unknown> }>("brain_runs", `select=summary&store_code=eq.${market}&order=created_at.desc&limit=1`))[0]?.summary ?? {};
+    return planningBaseBps(settings, last, m);
+  } catch { return m.defaultDeliveryRateBps; }
+}
+
 /** The price audit over every live product, with the pricing rules themselves (brain/price-audit.ts). Saved unless `save` is false. */
 export async function runPriceAudit(db: Db, market: Market, m: MarketFacts, now: number, save = true): Promise<AuditResult> {
   const inp = (await db.rpc<Partial<AuditInput> | null>("price_audit_input_core", { p_store: market })) ?? {};
   const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? v as T[] : []);
+  // The audit judges prices with the same delivery rate the re-price used to set them (14 Dec 2026: Egypt's audit
+  // used the market default while the nightly re-price used the planning rate from the latest build, so two prices set
+  // seconds earlier were flagged, and the flags came and went with every new build).
+  const rate = typeof inp.delivery_rate_bps === "number" ? inp.delivery_rate_bps : await auditPlanningBps(db, market, m);
   const result = auditPrices({ listings: arr(inp.listings), offers: arr(inp.offers), daily_offers: arr(inp.daily_offers), evidence: arr(inp.evidence),
-    delivery_rate_bps: typeof inp.delivery_rate_bps === "number" ? inp.delivery_rate_bps : null }, m, now);
+    delivery_rate_bps: rate }, m, now);
   if (save) await db.rpc("price_audit_save", { p_store: market, p_result: result });
   return result;
 }
