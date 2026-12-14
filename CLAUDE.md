@@ -1,4 +1,4 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 13 Dec 2026)
+# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 14 Dec 2026)
 
 Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
 `yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
@@ -85,7 +85,12 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   a price or an offer. **A product under the floor at Taager's minimum is not left out (owner, 13 Dec 2026)**: it is
   priced higher, up to Taager's maximum where Taager sets one, until it earns the floor; then the market check; it is
   published only if no identical item is cheaper with high confidence (publish with `price_up`, SESSION-MODE.md). An offer must be profitable at full unit cost while "Taager discounts proven" is off.
-- Market prices are compared as delivered totals on both sides (Souq Waffar adds 28 SAR at checkout, 13 Dec).
+- Market prices are compared as delivered totals on both sides. **Market rule (owner, 14 Dec 2026)**: Souq Waffar is
+  another Taager seller and is not a market check (nor any Taager or dropship seller). A product stays shown only if its
+  delivered price is at most 15% above the cheapest identical item at a real shop plus delivery (28 SAR in Saudi Arabia,
+  else that country's delivery fee). Otherwise lower the price if the floor allows, else retire it ("dearer than
+  market"). Every new pick in sa, ae and eg gets a Noon check (and Jumia in Egypt) before it is published; a session
+  that cannot read Noon writes its picks to `docs/handoff/market-check-queue.md` (a session cannot write project docs) and tells the owner.
 - The price audit is the judge (`bun scripts/price-audit.ts`, nightly step): after any price work it must show 0 flags.
 - Offers, re-prices and daily offers go live by the rules every night; never ask the owner to approve them.
 - Honest wording only: no invented urgency, savings, ratings or reviews; a crossed-out price only if really charged.
