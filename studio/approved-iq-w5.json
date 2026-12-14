@@ -1,0 +1,44 @@
+[
+ {
+  "store": "iq",
+  "listing_id": "22191",
+  "verdict": "approve",
+  "photo": "8be138fd-096a-4e52-99fc-cb13f7201673.png",
+  "variant": "main",
+  "alt": "حامل هاتف أسود للسيارة يُثبَّت على المرآة الداخلية مع ملقط الهاتف على خلفية بيضاء",
+  "gallery": [
+   "7c6657e3-d3ad-4d1b-af52-f30474705c65.png",
+   "f3985cd5-ebbe-43ab-bc78-d78cae472e0f.png",
+   "478ca5d8-27dc-4d5c-be11-0c8d903fac73.png",
+   "c125671b-8c69-45b0-873b-71b8438d8bb9.png",
+   "e718898f-87f3-4693-909e-1cf1ebf5be43.png",
+   "97f59588-033a-47d0-aa8b-0dbd247989ab.png",
+   "817e469a-13a3-40a4-a1ef-fe022449f634.png"
+  ],
+  "colour_ok": true,
+  "section_ok": true,
+  "bundle_counted": false,
+  "note": "whole black holder, clean outline, 575 px; approved supplier photo dropped from gallery as a repeat",
+  "my_look": "pass",
+  "studio_id": "studio-4cec010b-accf-4960-aa43-683631e3be4b.jpg"
+ },
+ {
+  "store": "iq",
+  "listing_id": "9022",
+  "verdict": "approve",
+  "photo": "5a464140-467f-454f-b556-59a9665b60de.png",
+  "variant": "main",
+  "alt": "مكواة ملابس صغيرة محمولة باللون الأخضر المزرق على خلفية بيضاء",
+  "gallery": [
+   "d9bca7e2-9d51-4260-89c1-56b454c9e2c7.png",
+   "97ab8f94-c4eb-463f-873c-4a04ca4ec0e6.png",
+   "7e77c5ca-c200-48aa-99e2-f1dfe95abe1d.png"
+  ],
+  "colour_ok": true,
+  "section_ok": true,
+  "bundle_counted": false,
+  "note": "whole teal iron, soleplate inset dropped, clean, 537 px; dropped 87762e3d (steamer with hose, different model) and the approved photo itself",
+  "my_look": "pass",
+  "studio_id": "studio-4fcb9c1f-8322-4270-acec-95fa9de8a1e9.jpg"
+ }
+]
