@@ -1,0 +1,132 @@
+{
+ "action": "reject",
+ "store": "eg",
+ "items": [
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 12941,
+   "variation_id": 17194,
+   "reason": "no_honest_data: the photos show several candles in holders while the data never says how many candles arrive or whether a holder comes, so what the shopper receives is unclear."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 1811,
+   "variation_id": 1812,
+   "reason": "never_sold: a face shield sold for protection against corona is protective medical gear worn on the face, and the case, spray and cloth the data promises appear in no photo."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 8977,
+   "variation_id": 12585,
+   "reason": "never_sold: the box is printed BLAWLESS, a look-alike of the Flawless brand of hair-removal devices."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 13831,
+   "variation_id": 18145,
+   "reason": "never_sold: the photos show a copy of the Revlon One-Step pink and black hot-air brush (a brand look-alike), and it is not the rotating brush the title names."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 20551,
+   "variation_id": 24887,
+   "reason": "no_honest_data: the photos show two different models, one with flat straightening plates and one with wavy crimping plates, so it is unclear which mini iron arrives."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 13707,
+   "variation_id": 18010,
+   "reason": "no_honest_data: the data has no size, material details or contents and the only photo is a blurry close-up of folded fabric in a bag, so what arrives cannot be described."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 4129,
+   "variation_id": 4940,
+   "reason": "no_honest_data: the data gives one stainless-steel magnet with no piece count, while the photos show white plastic catches in a set of two with screws, so what arrives is unclear."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 10577,
+   "variation_id": 14412,
+   "reason": "no_honest_data: the title sells 12 sweat pads while the data describes a 40 g antiperspirant stick, so what arrives is unclear."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 12145,
+   "variation_id": 16268,
+   "reason": "no_honest_data: the data describes a light-pink cat-shaped humidifier while every photo shows a cylinder humidifier in several colours, so what arrives is unclear."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 14717,
+   "variation_id": 19039,
+   "reason": "no_honest_data: the data gives no size, fit or material for this corner sofa cover and its only photo shows a straight sofa in a room, so what arrives and what it fits is unclear."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 16896,
+   "variation_id": 21222,
+   "reason": "no_honest_data: the title says black while the description and every photo show a brown bag, so the colour that arrives is unclear."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 19683,
+   "variation_id": 24019,
+   "reason": "never_sold: the fan is a Mickey and Minnie Mouse look-alike (the data says Mickey style and every photo shows the ears and bow), a licensed character."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 9686,
+   "variation_id": 13475,
+   "reason": "no_honest_data: the data describes a multicoloured drum decorated with Ramadan drawings and characters, while the photos show a plain hide drum with beads, so the page cannot say which one arrives."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 16411,
+   "variation_id": 20734,
+   "reason": "no_honest_data: the data is only a title with no description, power source, plug or size, and the single photo is a staged dashboard scene, so what arrives cannot be stated."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 22347,
+   "variation_id": 26686,
+   "reason": "no_honest_data: four of the six set pieces have no name or description in the data and the contents list disagrees with itself (a glass cleaning tool versus a pen), so what arrives cannot be stated honestly."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 3927,
+   "variation_id": 4692,
+   "reason": "never_sold: a metal card holder is a wallet carried in a pocket or bag, which is fashion."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 12736,
+   "variation_id": 16963,
+   "reason": "no_honest_data: the product data is empty and the only photo is a screenshot of a listing, so what arrives (jar count, stand, material) cannot be stated honestly."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 13832,
+   "variation_id": 18146,
+   "reason": "no_honest_data: the photos show the chair with a footstool and an electric pump that the data never lists, so what arrives is unclear."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 8304,
+   "variation_id": 11754,
+   "reason": "never_sold: a Casio-branded scientific calculator (fx-95ES Plus) whose genuineness cannot be confirmed, a likely brand look-alike."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 16145,
+   "variation_id": 20468,
+   "reason": "no_honest_data: the data has no description, size or material, and the only photo shows hands on a mat, so what arrives cannot be stated honestly."
+  },
+  {
+   "run_id": "c1c5c234-e2d9-465e-9b9d-c9e5f1b43fef",
+   "product_id": 21746,
+   "variation_id": 26085,
+   "reason": "never_sold: the set includes a callus remover with 40% salicylic acid (a medicine-type product), and two of its three pieces have no data."
+  }
+ ]
+}
