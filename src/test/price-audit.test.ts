@@ -1,6 +1,6 @@
 import {describe,expect,it} from "vitest";
 import {auditPrices,auditTable,exactSellers,freeDeliveryCandidates,type AuditInput,type AuditListing} from "../../supabase/functions/_shared/brain/price-audit";
-import {decidePrice,marketReference,pricePoints,reprice,storeOf,usableEvidence,type DatedEvidence} from "../../supabase/functions/_shared/brain/economics";
+import {decidePrice,marketReference,pricePoints,reprice,storeOf,usableEvidence,isTaagerSeller,type DatedEvidence} from "../../supabase/functions/_shared/brain/economics";
 import {cheapestWithout,dealCeiling,quantityProposals,type OfferListing} from "../../supabase/functions/_shared/brain/offers";
 import {supplierSanity,worstQuantityCost,medianCost} from "../../supabase/functions/_shared/brain/supplier-sanity";
 import {prefilter} from "../../supabase/functions/_shared/brain/selection";
@@ -98,15 +98,15 @@ describe("the price audit",()=>{
  it("compares with the same sellers the pricing rule uses, and only with evidence that counts today",()=>{
   const ev=[E("X",20900),E("X",19900,{credible:false,confidence:0.4}),E("X",9000,{credible:false,confidence:0.4}),E("X",15000,{match:"similar"})];
   expect(exactSellers(ev,10000,NOW)[0]!.door_minor).toBe(marketReference(ev,10000).cheapest_minor);
-  // A reseller's price read by SKU counts for 3 days; while fresh it replaces older research rows of that same shop.
+  // Owner, 14 Dec 2026: Souq Waffar is another Taager seller, not the market. Its rows never count: read by SKU or found
+  // by web research, on any of its storefronts; a real shop's row stays.
   const live=E("X",23900,{source:"taager_reseller",url:"https://souqwaffar.com/saudi/product/x/",delivery_minor:0,seen_at:new Date(NOW-day).toISOString()});
   const old=E("X",15300,{url:"https://www.souqwaffar.com/saudi/product/x-old/",retailer:"Souq Waffar"});
-  expect(usableEvidence([live,old,E("X",20900)],NOW).map(e=>e.price_minor)).toEqual([23900,20900]);
-  // The same reseller's OTHER storefront is another shop with another price: its research row stays (and is the cheapest).
   const other=E("X",11900,{url:"https://souqwaffar.com/ksa/product/x/",retailer:"Souq Waffar"});
-  expect(usableEvidence([live,old,other],NOW).map(e=>e.price_minor)).toEqual([23900,11900]);
+  expect(usableEvidence([live,old,other,E("X",20900)],NOW).map(e=>e.price_minor)).toEqual([20900]);
+  expect(isTaagerSeller({url:"https://www.souqwaffar.com/sa/1/product/y/"})).toBe(true);
+  expect(isTaagerSeller({url:"https://www.noon.com/saudi-ar/x/p/"})).toBe(false);
   expect(storeOf("https://souqwaffar.com/sa/2/product/x/")).toBe("souqwaffar.com/sa/2");expect(storeOf("https://www.amazon.sa/dp/B0")).toBe("amazon.sa");
-  expect(usableEvidence([{...live,seen_at:new Date(NOW-4*day).toISOString()},old],NOW).map(e=>e.price_minor)).toEqual([15300]);
  });
  it("sizes free delivery side by side: the margin a product needs, who is left out, the worst and the typical basket",()=>{
   const shelf=[L("A",16900,10000,13000),L("B",9900,6000,9000),L("C",29900,24000,27000),L("D",12900,10700,12000)];

@@ -71,16 +71,21 @@ export const storeOf = (url: string): string => {
   try { const u = new URL(url); const path = u.pathname.split("/product")[0].replace(/\/+$/, "").toLowerCase(); return u.hostname.replace(/^www\./, "").toLowerCase() + (u.pathname.includes("/product") ? path : ""); } catch { return ""; }
 };
 /**
- * The rows a price may be compared with today (one rule for re-pricing and the price audit):
- * - a reseller's price read by SKU counts only while fresh (it is read again every day; an old one may be a price they dropped);
- * - where a storefront's own live price was read by SKU, older web-research rows of that SAME storefront are dropped
- *   (research rows of the reseller's OTHER storefronts stay: they are other prices, and were the cheaper ones).
+ * Shops that sell Taager's own products: they are other Taager sellers, not the market (owner, 14 Dec 2026: "Souq
+ * Waffar is another Taager seller and no longer counts as a market check"). Their prices never set or judge ours.
  */
-export function usableEvidence<T extends DatedEvidence>(rows: T[], now: number): T[] {
-  const freshFrom = now - RESELLER_FRESH_DAYS * 86_400_000;
-  const kept = rows.filter((r) => r.source !== RESELLER_SOURCE || (!!r.seen_at && Date.parse(r.seen_at) >= freshFrom));
-  const live = new Set(kept.filter((r) => r.source === RESELLER_SOURCE).map((r) => storeOf(r.url)).filter(Boolean));
-  return kept.filter((r) => r.source === RESELLER_SOURCE || !live.has(storeOf(r.url)));
+export const TAAGER_SELLER_HOSTS = ["souqwaffar.com"];
+export const isTaagerSeller = (r: { url?: string | null; source?: string | null }): boolean => {
+  if (r.source === RESELLER_SOURCE) return true;
+  const host = storeOf(r.url ?? "").split("/")[0];
+  return TAAGER_SELLER_HOSTS.some((h) => host === h || host.endsWith("." + h));
+};
+/**
+ * The rows a price may be compared with today (one rule for re-pricing and the price audit): every row except those
+ * of Taager sellers (read by SKU, or found by web research). Until 14 Dec 2026 fresh Souq Waffar prices counted.
+ */
+export function usableEvidence<T extends DatedEvidence>(rows: T[], _now: number): T[] {
+  return rows.filter((r) => !isTaagerSeller(r));
 }
 
 /** Relative demand at our delivered total vs the market's delivered reference (no data -> 1). */

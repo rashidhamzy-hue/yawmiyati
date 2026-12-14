@@ -75,7 +75,7 @@ for (const store of ["sa", "ae", "om", "eg", "iq"]) {
     ev as (select m.listing_id, e.retailer, e.url, e.source, e.seen_at::date as seen, e.delivery_minor, e.price_minor + greatest(coalesce(e.delivery_minor, 0), 0) as sdoor,
                   row_number() over (partition by m.listing_id order by e.price_minor + greatest(coalesce(e.delivery_minor, 0), 0)) r
              from mine m join public.market_price_evidence e on e.store_code = '${store}' and e.sku = m.sku and e.match = 'exact' and e.credible and e.price_minor > 0
-              and coalesce(e.confidence, 1) >= 0.6 and (e.source <> 'taager_reseller' or e.seen_at >= now() - interval '3 days'))
+              and coalesce(e.confidence, 1) >= 0.6 and e.source is distinct from 'taager_reseller' and e.url !~* '^https?://([a-z0-9-]+[.])*souqwaffar[.]com/')
     select m.n, m.title, m.slug, m.door, e.retailer, e.url, e.source, e.seen, e.sdoor, e.delivery_minor
       from mine m left join ev e on e.listing_id = m.listing_id and e.r = 1 order by m.n`);
   const withSeller = rows.filter((r) => r.sdoor != null), dearer = withSeller.filter((r) => Number(r.door) > Number(r.sdoor) * 1.15);

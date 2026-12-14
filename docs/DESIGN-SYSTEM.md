@@ -83,9 +83,11 @@ A main picture **passes** only when all of this is true:
 2. **Sharp**: at least 500 px on the short side, in focus, not an enlarged thumbnail.
 3. **Nothing drawn over it**: no text in any language, price, badge, logo, watermark, arrows, size lines or numbers,
    before/after frames, icons or music notes. Print on the product or on its box is part of the product.
-4. **One picture**: not a collage, not several views pasted together, not a packaging poster or an advertisement.
+4. **One picture**: not a collage, not several views pasted together (a two-view picture: the same product twice, side
+   by side or front and back), not a packaging poster or an advertisement.
 5. **A light, plain background**: white, or a light even studio surface. Not a room, a kitchen, a beach, a dark or
-   coloured backdrop.
+   coloured backdrop; not a marble or wood counter, a table top, a plinth, podium or display stand (14 Dec 2026, the
+   independent Saudi audit found such pictures approved).
 6. **Centred**, with air on all four sides.
 7. **The item the title names**: the same model, colour, count and set as the title and the page.
 
@@ -97,6 +99,10 @@ How it is enforced:
 
 - **Builds**: the page writer's picture check sets `content.pictures.main_ok`; `brain_claude_publish` never publishes a
   page whose main picture failed (`docs/handoff/SESSION-HELPER-BRIEF.md` carries this standard).
+- **Measured first** (14 Dec 2026): `python3 scripts/picture-check.py check <photo ids…>` cuts the product out and
+  measures the rest of the photo: `dark_bg`, `busy_bg` (marble, grain, rooms, props), `surface` (a counter, table or
+  plinth under the product), `two_views`. A flagged photo does not pass as it is (the studio may fix the background; a
+  kept plinth or a two-view picture fails there too); an unflagged one still needs the full-size look.
 - **After a look**: a session records the picture it approved in `extras.main_picture_ok` (the photo id). The nightly
   run (`store_picture_check`, step `main_pictures`) reports every shown product whose first picture is not the approved
   one: a new product nobody has looked at, or a picture that changed.

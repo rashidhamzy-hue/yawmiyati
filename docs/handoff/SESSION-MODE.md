@@ -124,7 +124,9 @@ with the smaller first, reason). The nightly run reports open pairs in the brief
 
 A page is published only when a photo meets the main-picture standard (`docs/DESIGN-SYSTEM.md`): helpers set `main`
 true for such photos only. After the wave, `select public.store_picture_check('<store>')` lists the new products as
-unapproved. Make contact sheets of their first pictures (`scripts/picture-sheets.sh`), look at each one, and write one
+unapproved. Run `python3 scripts/picture-check.py check <first picture ids…>` on them (14 Dec 2026: it flags dark and
+busy backgrounds, counters, plinths and two-view pictures; a flagged picture is not passed as it is), make contact
+sheets of their first pictures (`scripts/picture-sheets.sh`), look at each one, and write one
 migration in the shape of `20261214120000_s13_main_pictures_small_stores.sql`: `pass` records the approval, `swap`
 puts a passing gallery photo first, `hide` hides the product until Taager adds a passing photo. The check must then
 show 0 unapproved. Products listed under `hidden_with_new_photo` get the same look.
@@ -165,6 +167,18 @@ reason, in the ceiling report.
   The database clears a listed pick only when the price earns the floor, is at or over Taager's minimum, is not above
   Taager's maximum, has a margin under 70%, does not block sales and is not held as a duplicate; the note is kept on the
   decision as `market_check`. A pick whose identical item is cheaper with high confidence is rejected with the link.
+
+## Market check for every pick (owner, 14 Dec 2026)
+
+- Every new pick in **sa, ae and eg** is checked on **Noon** (and **Jumia** in Egypt; Amazon in that country as well)
+  before it is published, whatever its price. Oman and Iraq: web search as before.
+- **Souq Waffar does not count** (another Taager seller), nor any Taager, dropship or Facebook-page seller.
+- Pass: our delivered total <= 1.15 x (cheapest identical item + its delivery; 28 SAR in Saudi Arabia, else the store's
+  delivery fee when the shop's is unknown). A fail is priced down to pass when the floor allows; otherwise it is
+  rejected or retired with `market_price: dearer than market` and the link.
+- Write the result in the publish's `price_up` note for every pick ("searched Noon, Jumia: …").
+- If the session cannot read Noon, it does not publish those picks: it writes them to
+  `docs/handoff/market-check-queue.md` (a session cannot write project docs) and tells the owner (Duet checks them).
 
 ## Colour twins (session 16, 14 Dec 2026)
 
