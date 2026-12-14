@@ -3,6 +3,64 @@
 Owner's goal (13 Dec): "I will not launch with this amount of products. I want a full store before going live."
 Prompt: `claude/session-16-fill-prompt-2026-12-13.md`. Status words as in CLAUDE.md.
 
+## 00000. Seventh session 16 (14 Dec, 15:00-17:00 UTC): the two Saudi audits done (read first)
+
+The owner's decisions of 14 Dec and 15 Dec applied to both Duet audits (`docs/handoff/audit-duet-2026-12-14.md` and
+`-part2.md`), matched to live listings by name and link (all 97 "yes" products matched). No helpers and no new waves
+(owner: not before Saturday 11 pm Beirut). PRs #536 and #537 are DATABASE-TESTED and applied. The Saudi reruns ran at
+16:22 and 16:36 UTC.
+
+**Market (rule: door total at most 1.15 x (cheapest identical in-Saudi item + 28 SAR))**
+- Noon's prices are saved as exact evidence (`source = owner`, 28 SAR delivery) for the 87 decided products.
+- 6 re-priced within the line: rice cooker 169, Ruay induction cooker 119, DLC ice cream maker 239, soap-dispensing dish
+  brush 69, DENX air fryer oven 269, body peeling pads 89.
+- **81 retired "dearer than market"**: no allowed price reaches the line (floor US$5, band 15-50%, Taager's minimum,
+  prices ending in 9). Three of them (pancake maker, sound machine, Sadu chair) miss by 1-4 SAR because of the 9-ending;
+  three (steam cleaner, drone fan light, cooler table) would pass only with delivery folded into the price, which the
+  re-price does not hold.
+- **10 wait for Duet** (`docs/handoff/market-check-queue.md`, Saudi section): 7 whose cheaper Noon listing is (or
+  reads as) Sourced Globally, and 3 the auditor marked unsure. They stay as they are until Duet answers. 3 of the 10 are
+  hidden for their picture anyway.
+- Engine: the re-price "held just under what shops usually charge" (the median seller) even when that was more than 15%
+  above the cheapest identical item. It now never holds above 1.15 x the cheapest (`MARKET_MAX_ABOVE_CHEAPEST`,
+  `economics.ts`; test in `hold-price.test.ts`).
+
+**Pictures**
+- 31 hidden for their main picture (`paused.kind = main_picture`):
+  - 18 of the 24 the audits flagged (the other 6 were retired);
+  - r106, the GRR cooker shown from underneath;
+  - 11 more that the measured check flagged over all shown Saudi main pictures and the full-size look confirmed;
+  - the 3-pack of steam brushes whose photos show one brush (116000).
+- They return only through the picture studio (approved plain picture). **Not done yet: the studio pass on these 31**
+  (no helpers until Saturday; a session can do it alone, about 5 photos each).
+- `scripts/picture-check.py`: the dark-background cut-off rose from 200 to 215. Against the audits' 24, it caught 16 at
+  200, and the marble slab, the acrylic plinth and the bed sat at 203-212. Approved pictures measure 218 and up. Still
+  for the eye: a small inset view, parts laid out in a grid, drawn badges, props, and a ledge close to the wall's colour.
+- Title/picture notes:
+  - r372 (scalp brush, "four rotating balls") and r164 (towels, "4"): the titles are right. Taager's sheet shows the 4
+    metal balls under the dome, and one sachet holds 4 towels.
+  - The drum vacuum no longer states a power: Taager's text says 1200 W, its box photo reads 120W.
+  - r108 (ES-1001 vs ES-1081) and r134 (blanked Lattafa label) were retired as dearer than market.
+  - r23, r26, r59 and r138 of part 1 match no live product by title or picture (the audit gives ranks only): Duet can
+    send their links.
+- Upscale r16, r25, r44, r76, r109: r16, r25 and r76 are retired; r44 and r109 could not be identified from the ranks.
+
+**Duplicates**
+- r67 retired (a bundle of r232).
+- r65/r205: different pots (oval 2.2 L with the dial in the lid vs round 3.2 L with a side thermometer).
+- r54/r106: different cookers (Bosstech vs GRR-1913). Both recorded in `store_duplicate_reviews`.
+
+**Checks after the 16:36 UTC rerun**
+- Every store: price audit 0, twins 0, unapproved pictures 0, integrity 0, amounts 0.
+- Products shown: sa 265 (377 before: 82 retired, 31 hidden for pictures), ae 38, om 46, eg 35, iq 104.
+
+**Still open**
+- Studio pass on the 31 hidden Saudi pictures.
+- Egypt's 26 picks wait for Duet's verdicts (`market-check-queue.md`).
+- One Saudi product, SA04030300WMP00, is not on the order site: "Taager add all" for Saudi.
+- 173 shown Saudi products were last synced on 12 Dec. They go stale (hidden) from 15 Dec 10:40 UTC unless a complete
+  Saudi read is imported (clicks in the report).
+
 ## 0000. Sixth session 16, later (14 Dec, 14:00-14:40 UTC): Saudi's catalogue read, the last audit flags
 
 **177 Saudi products were hidden by a broken Taager read, now fixed (PR #531, DATABASE-TESTED, applied):**
