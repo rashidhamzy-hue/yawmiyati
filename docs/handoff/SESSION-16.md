@@ -3,6 +3,42 @@
 Owner's goal (13 Dec): "I will not launch with this amount of products. I want a full store before going live."
 Prompt: `claude/session-16-fill-prompt-2026-12-13.md`. Status words as in CLAUDE.md.
 
+## 00. Fifth session 16 (14 Dec): Iraq fully decided, colour twins (read first)
+
+**Blocked on merges.** Auto mode refused to merge PRs in this session although the owner's prompt approves merges once
+checks pass; the owner was asked in chat. Waiting, all checks green (verify, database; the Workers preview fails on every
+branch):
+- **#525** colour twins: `20261218100000_s16_colour_twins.sql` (title_words drops colour words incl. فاتح/غامق; new rule
+  "same Taager supplier line (first 10 SKU characters) + 2 of the first 3 title words, one section"; catches the UAE
+  robot pair 9582/13957), `scripts/colour-twins.py` (picture scan: silhouette + colour-blind edges + whole-photo
+  structure; robot 0.82, tablecloth light/dark 0.67, unrelated 0.15-0.34, threshold 0.60), test in
+  `docs/twin-check-test.sql` (PASSED locally). After applying: `store_twin_candidates` for every store may list new pairs:
+  look at each, retire one or record "different".
+- **#526** Iraq waves 2-5 pictures: migrations `20261218101000`…`104000` (first-picture approvals, gallery drops incl.
+  other colours, hides, section fixes, studio register + restore, each ends with `brain_daily_rerun('iq')`). Apply in
+  order after #525 with Staging SQL (not 03:15-04:05 UTC), then check: price audit, twins, `store_picture_check('iq')`,
+  `store_integrity_check('iq')`, amounts all 0; then the every-product live QA for Iraq.
+
+**Iraq waves this session** (all builds closed): wave 2 build 83e31e87 (91 picks: 31 published, 10 via studio), wave 3
+1eb8d2b2 (90: 25, 7 via studio, + 2 wave-2 products rescued), wave 4 5800420b (66: 16, 6 via studio), wave 5 a879c6c3
+(41 family alternates: 11, 2 via studio). Studio uploads all "uploaded and read back" (manifests `studio/iq-w2..w5.json`).
+The session's own look at first pictures (helpers marked too many `main` true) hides 13 more for the studio/Taager.
+Rejections carry prefixed reasons (`main_picture`, `never_sold`, `no_honest_data`, `duplicate`) used by
+`scripts/ceiling-report.sql`. **Iraq is fully decided**; what is left is read by name (bundles/multipacks of decided
+products, never-sold names, one-per-family duplicates).
+
+**Ceiling report:** project doc `claude/catalogue-ceiling-2026-12-14.md` (UAE, Oman, Iraq).
+
+**Taager add all (owner):** UAE 16, Oman 21, Iraq: every product published in waves 1-5 (about 110; the order-site check
+lists them after the reruns).
+
+**Next:** after the merges and checks above, Egypt, then Saudi (`/tmp/pick` = scripts/session-pick.sql with both 'sa'
+filters replaced). Workflow tips: helpers query their own share with row_number() % N; one "studio prep+judge" helper per
+wave writes tasks/sheets/verdicts; the session looks at every approval (contact sheet of look images); then
+`/home/claude/studio/mk_manifest.py`, dispatch "Studio pictures upload", `publish_for_studio`, a page-review helper for
+first pictures and galleries, and `mk_wave_sql.py` + `mk_studio_sql.py` (copies on `brain-session` under `studio/tools/`)
+write the wave migration.
+
 ## 0. Fourth session 16 (13 Dec, evening): Oman decided (read first)
 
 **Oman is fully decided.** Two waves, 20 new Oman products shown; every other orderable Oman product has a recorded
