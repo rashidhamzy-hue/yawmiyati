@@ -50,9 +50,16 @@ Prompt: `claude/session-16-fill-prompt-2026-12-13.md`. Status words as in CLAUDE
   were left out of earlier builds only as `below_shortlist_cut` or `not_in_this_batch`. Same count for the other stores
   (pick without a limit): eg 369, iq 472, om 122, ae 116. Iraq, Oman and UAE were already read by name (notes under
   `ceiling/` on brain-session). Egypt's pool has not been read.
-  Next: read the Saudi and Egypt names (3 helpers, `/home/claude/session-work/sa-names/sa-pool.sql`), write the kept
-  ones to `market-check-queue.md` for Duet, and build only after Duet's verdicts. The first helper run stopped at
-  14:00 UTC because the Supabase connector answered "Service Unavailable".
+- **Names read (15 Dec, 14:45-15:00 UTC, after the connector came back):**
+  - Saudi: 1,773 never-judged products, 535 left out by the store's rules, **1,238 queued for Duet** in five batches of
+    250 (`market-check-sa-queue-2026-12-15.md`, #560).
+  - Egypt: 369 never-judged products, 113 left out, **256 queued for Duet** (`market-check-eg-queue-2026-12-15.md`).
+  - Session decisions on top of the helpers' reading: blood pressure and glucose meters are left out as medical devices;
+    foam guns on tool batteries and a car polisher count as power tools; a card replicator and a door-opening kit are
+    security bypass tools; voice-recorder pens count as covert recording devices; every FLAWLESS item counts as a brand
+    look-alike; products with no real name ("." or one letter) are left out as having no honest data.
+  - Next session: build Saudi and Egypt waves of about 90 from each batch of passes, as soon as Duet answers.
+    **Saudi and Egypt are not at their ceiling until then.** Iraq, Oman and UAE were already read by name.
 - Shown product 11244 (listing 34fb8479) is a 110 V hair comb whose page says to use a converter. The owner should
   decide whether to keep it.
 

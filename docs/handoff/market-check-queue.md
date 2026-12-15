@@ -69,3 +69,7 @@ Fill in the last column: `pass`, `fail <shop> <price> <link>` (in-Saudi listing)
 # Saudi: the rest of the catalogue (15 Dec 2026)
 
 1,238 Saudi products wait for Duet in `market-check-sa-queue-2026-12-15.md` (five batches in score order; batch A first).
+
+# Egypt: the rest of the catalogue (15 Dec 2026)
+
+256 Egypt products wait for Duet (Noon Egypt and Jumia) in `market-check-eg-queue-2026-12-15.md`.
