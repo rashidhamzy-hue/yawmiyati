@@ -2,273 +2,212 @@
 
 `scripts/session-pick.sql` with no limit gives 369 Egypt products that were never judged (left out of the two Egypt
 builds only for room). The session read every name on 15 Dec and left out 113 by the store's rules (section 2).
-**256 go to Duet.** Rule (owner, 14 and 15 Dec): pass if our delivered total <= 1.15 x (cheapest identical item at a
+Of the other 256, the automatic picture check (15 Dec) moved 73 with no usable picture to
+`PICTURES-FOR-TAAGER-2026-12-15.md`. **183 go to Duet** (batch A first). Rule (owner, 14 and 15 Dec): pass if our delivered total <= 1.15 x (cheapest identical item at a
 real shop + its delivery; EGP 100 when unknown), checked on Noon Egypt and Jumia. If the only cheaper identical Noon
 listing is Sourced Globally, compare with the cheapest one that ships from inside Egypt. Souq Waffar, other Taager
 sellers and dropship sellers are not a market check. Arabic names and Taager's prices: `taager_catalog`, market `eg`
 (read-only). Write no Taager price into the verdict file. Answer in `docs/handoff/market-check-verdicts-eg-<date>.md`,
 one line per id: `pass`, `pass (no identical item)`, `fail <shop> <price> <link>`, `drop <reason>` or `unchecked`.
 
-## 1. The 256 to check
+## 1. The 183 to check
 
-| # | Taager id | Product |
-|---|---|---|
-| 1 | 194 | Activated carbon faucet water filter |
-| 2 | 239 | Star Master projector lamp |
-| 3 | 304 | Electronic mosquito and insect zapper |
-| 4 | 467 | Nova electronic mosquito zapper |
-| 5 | 584 | Bladeless neck fan |
-| 6 | 605 | Toothbrush holder and sterilizer |
-| 7 | 840 | Drain cleaning powder + 160cm drain snake |
-| 8 | 956 | Buds Q Pro earbuds |
-| 9 | 1006 | USB laser light for car interior |
-| 10 | 1070 | Car dent repair puller tool |
-| 11 | 1171 | Magic 6-in-1 vegetable cutter |
-| 12 | 1748 | Small solar light |
-| 13 | 2189 | Transforming robot toy car |
-| 14 | 2487 | The Pink Stuff cleaning paste |
-| 15 | 3046 | Line-following robot toy |
-| 16 | 3263 | Earbuds M5 wireless |
-| 17 | 3281 | Kids multipurpose safety seat |
-| 18 | 3455 | Giant bubble bazooka toy |
-| 19 | 3728 | Portable brush set |
-| 20 | 3983 | Foldable 6-in-1 cutlery set |
-| 21 | 4023 | Teeth whitening pen |
-| 22 | 4372 | Fridge juice dispenser |
-| 23 | 4474 | Magnetic sticks building set 64 pieces |
-| 24 | 4574 | Waterproof sealing tape, 2 pieces |
-| 25 | 4811 | Magic mosquito zapper |
-| 26 | 4870 | Ear cleaning device |
-| 27 | 5272 | Carbon fibre steering wheel cover, 2 pieces |
-| 28 | 5615 | Easy-fit faucet filter, 2 pieces |
-| 29 | 6677 | Fresh Juice portable blender |
-| 30 | 7151 | Crystal touch table lamp |
-| 31 | 7336 | Silicone foot exfoliating and moisturising socks |
-| 32 | 7354 | SWS faucet water filter, 2 pieces |
-| 33 | 7398 | Portable table fan with mist and night light |
-| 34 | 7551 | Arctic wearable neck cooler |
-| 35 | 7558 | Portable air cooler |
-| 36 | 7561 | Modern grater |
-| 37 | 7612 | Dual-head USB car fan |
-| 38 | 7702 | Refill bags for bag sealer |
-| 39 | 8109 | Cool Clean AC cleaner spray, 2 pieces |
-| 40 | 8138 | Portable handheld steam iron |
-| 41 | 8151 | Magic heating wire |
-| 42 | 8679 | Kids colouring set 86 pieces |
-| 43 | 8709 | Foot massager |
-| 44 | 8713 | Multi-use face mask |
-| 45 | 8754 | Kids educational projector toy |
-| 46 | 8879 | 3-in-1 drum grater, 2 pieces |
-| 47 | 9072 | Portable heater |
-| 48 | 9165 | Hotel-style duvet |
-| 49 | 9251 | Dancing Santa toy with glasses |
-| 50 | 9427 | Multi-function massage pillow |
-| 51 | 9459 | Baby sleeping bag 6-24 months |
-| 52 | 9521 | Portable heater |
-| 53 | 9691 | Sheikh al-Arab dancing toy |
-| 54 | 9693 | Dancing clown toy |
-| 55 | 9715 | Anker PowerPort Nano 20W charger |
-| 56 | 9723 | VIDVIE BT859 Bluetooth neckband headset |
-| 57 | 9726 | Joyroom Type-C to Lightning cable 3m 20W |
-| 58 | 9727 | Celebrat Bluetooth neckband headset |
-| 59 | 9742 | Earldom PD20 magnetic power bank 15W |
-| 60 | 9837 | Rosemary shampoo and conditioner |
-| 61 | 10200 | Fruit juicer + yogurt maker |
-| 62 | 10224 | Mosquito zapper |
-| 63 | 10340 | Glowing foam glider plane |
-| 64 | 10346 | VGR V-391 shaver |
-| 65 | 10462 | Air cooler and diffuser |
-| 66 | 10475 | Electric water gun toy |
-| 67 | 10509 | Toy water gun |
-| 68 | 10515 | Mini clip fan |
-| 69 | 10516 | LED flashlight + emergency power bank |
-| 70 | 10518 | Electric water sprayer |
-| 71 | 10532 | Ultra Air Cooler 3 speeds |
-| 72 | 10639 | Yes hair remover + rechargeable eyebrow trimmer |
-| 73 | 10644 | 3-in-1 vegetable cutter |
-| 74 | 10667 | DSP electric grill |
-| 75 | 10683 | Baby float bed with mesh and headrest |
-| 76 | 10730 | Galaxy Gold blender + grinder |
-| 77 | 10758 | Magnetic sticks 36 pieces |
-| 78 | 10796 | Bikini Palm trimmer |
-| 79 | 10811 | Rosemary shampoo, conditioner and hair mask set |
-| 80 | 10813 | Satin pillowcase 48x70cm, 2 pieces |
-| 81 | 10856 | Rotating gear blocks toy 3+ |
-| 82 | 10865 | Rechargeable oscillating fan |
-| 83 | 10885 | Cooling fan with diffuser, 2 pieces |
-| 84 | 10978 | Double Fan fan and diffuser |
-| 85 | 11008 | USB smart LED light, 2 pieces light brown |
-| 86 | 11045 | Magnetic gas level indicator |
-| 87 | 11050 | Extendable feather duster |
-| 88 | 11138 | Bag sealer, 2 pieces |
-| 89 | 11161 | Joyroom JR-L005 power bank 10000mAh |
-| 90 | 11393 | HI-SMILE Red Velvet teeth whitening |
-| 91 | 11612 | 5-in-1 car-shaped wireless charger |
-| 92 | 12001 | IPL laser hair removal device |
-| 93 | 12023 | Outdoor AC unit cover 3 HP |
-| 94 | 12091 | Nail gun + nails |
-| 95 | 12132 | Trendy Speaker G Bluetooth |
-| 96 | 12459 | Astronaut galaxy projector |
-| 97 | 12461 | Waterproof touch phone holder with card slot |
-| 98 | 12608 | Silver Crest 6L air fryer + silicone mould + spray |
-| 99 | 12721 | Kids ball pit with balls |
-| 100 | 12866 | Wonder Warm heater |
-| 101 | 12917 | Silver Crest blender + grinder 4500W |
-| 102 | 12942 | LED candle set 4 pieces |
-| 103 | 12958 | Compression knee brace green |
-| 104 | 13097 | Car interior laser light with remote |
-| 105 | 13166 | Glowing jellyfish lamp |
-| 106 | 13167 | Kids car race track |
-| 107 | 13294 | Fur duvet 220x235 + 2 satin pillowcases |
-| 108 | 13338 | Japanese repair shampoo for damaged hair |
-| 109 | 13427 | Hand blender |
-| 110 | 13458 | Silver Crest blender + grinder + 5L chopper |
-| 111 | 13515 | Large sofa cover set + 3 napkins brown |
-| 112 | 13602 | Mini sticker printer, 2 pieces |
-| 113 | 13672 | Musical boxing target board |
-| 114 | 13787 | Quilted capitonne cover set |
-| 115 | 13813 | Crescent and star warm light string |
-| 116 | 13939 | Long-range strong light flashlight |
-| 117 | 14028 | Light-up star curtain |
-| 118 | 14090 | Digital baby bottle warmer |
-| 119 | 14128 | Camping gas stove |
-| 120 | 14279 | 120W GaN USB-C fast charger |
-| 121 | 14348 | Gobelin sofa cover olive |
-| 122 | 14399 | MOEHAIR-7169 hair brush |
-| 123 | 14614 | Electronic mosquito zapper |
-| 124 | 14714 | Window lock, 3 pieces |
-| 125 | 14901 | Olay Paradise camel milk white musk lotion |
-| 126 | 14904 | Paradise jasmine yogurt body product |
-| 127 | 14905 | Olay Paradise mango yogurt body lotion |
-| 128 | 15358 | Foldable kick scooter |
-| 129 | 15601 | Handheld vacuum + car adapter + car diffuser |
-| 130 | 15643 | Heated heel pad |
-| 131 | 15655 | Pet hair removal and grooming brush |
-| 132 | 15860 | 3-in-1 hair removal offer |
-| 133 | 15964 | Disposable 3-piece bed sheet set |
-| 134 | 16052 | Soundcore Bass Up wireless earbuds |
-| 135 | 16056 | Flower bubble maker toy |
-| 136 | 16064 | Crab toy (walking crab) |
-| 137 | 16070 | Active Max insect bait gel, 2 pieces |
-| 138 | 16131 | Cute teddy bear speaker |
-| 139 | 16146 | CONS triple spray floor mop |
-| 140 | 16304 | Lada remote control toy car |
-| 141 | 16354 | 2-in-1 scalp massage brush + hair serum |
-| 142 | 16478 | Hair massage brush oil applicator |
-| 143 | 16637 | One Step hair brush + hair serum |
-| 144 | 16688 | Sank magic practice copybooks, 2 sets |
-| 145 | 16756 | Women's home hair remover 3-in-1 |
-| 146 | 16817 | Kids race car chase toy |
-| 147 | 16842 | Absorbent mat set, 2 sets |
-| 148 | 16888 | Kids electronic piggy bank |
-| 149 | 16922 | Navy fur winter quilt 220x235 with 2 pillows |
-| 150 | 16941 | 2 fur winter quilts 220x235 + 4 pillows |
-| 151 | 17176 | Head massager |
-| 152 | 17194 | Electric hot plate cooker |
-| 153 | 17214 | Smart multifunction screwdriver |
-| 154 | 17297 | Dry indigo hair powder |
-| 155 | 17387 | Clear waterproof sealant coating 300 ml |
-| 156 | 17452 | MJ-35 magnetic wireless power bank |
-| 157 | 17497 | Bed headboard cover 180 cm cashmere |
-| 158 | 17498 | Bed headboard cover 160cm cashmere |
-| 159 | 17552 | Face and neck lifting device |
-| 160 | 17639 | Shoe cleaning kit, 4 pieces |
-| 161 | 17640 | Shoe cleaning kit, 5 pieces |
-| 162 | 17738 | Vacuum blower + glass cleaning sponge |
-| 163 | 18062 | Easy-wring mop + 2 bubble cleaner sprays |
-| 164 | 18066 | Deep cleaning spray |
-| 165 | 18067 | Deep cleaning spray, 2 pieces |
-| 166 | 18071 | Portable heater 1500W + back support cushion |
-| 167 | 18072 | Counterfeit money detector pen |
-| 168 | 18113 | Pink Stuff paste + deep cleaning spray |
-| 169 | 18214 | Door hinge closer |
-| 170 | 18229 | Stainless steel plate set 8 pieces |
-| 171 | 18278 | Steel-wood 2-tier dish rack + 8 plates |
-| 172 | 18343 | Oval mirror sticker 30x40, 2 pieces |
-| 173 | 18382 | Touch orange juicer + City yogurt maker |
-| 174 | 18482 | Ramadan sofa cover black |
-| 175 | 18485 | Table runner + 2 cushion covers |
-| 176 | 18486 | Ramadan sofa cover set with 2 doilies |
-| 177 | 18519 | Ramadan LED string lights 2 plugs |
-| 178 | 18577 | Palm-shaped date bowl with light |
-| 179 | 18578 | Electric heated mug |
-| 180 | 18629 | Battle game toy, 2 pieces |
-| 181 | 18649 | Jacquard fur duvet cover set beige |
-| 182 | 18650 | Fur jacquard quilt cover set off-white |
-| 183 | 18653 | Ramadan sofa covers beige, 3 pieces |
-| 184 | 18705 | Rechargeable water gun + battle game toy |
-| 185 | 18782 | Ramadan sofa set covers, napkins, runner, cushions |
-| 186 | 18858 | Kids gift boxes, boys and girls |
-| 187 | 18902 | Ramadan runner + 2 cushion covers + lights |
-| 188 | 18959 | Double face-lifting offer |
-| 189 | 19066 | Instant stain remover |
-| 190 | 19224 | Bubble cleaner spray + wire glove |
-| 191 | 19367 | Vegetable peeler + fruit and vegetable washer |
-| 192 | 19529 | Spin cleaning brush set + bubble cleaner spray |
-| 193 | 19582 | Rust remover spray + wood polish |
-| 194 | 19623 | Sausage stuffer with 3 steel tubes |
-| 195 | 19650 | USB mosquito zapper |
-| 196 | 19681 | Rechargeable hands-free mini neck fan |
-| 197 | 19684 | Cartoon handheld fan, 2 pieces |
-| 198 | 19777 | Interlock grey sofa cover, 2 pieces |
-| 199 | 19785 | Interlock sofa covers off-white, 3 pieces |
-| 200 | 19786 | Turbo grinder with foldable extendable mop |
-| 201 | 19788 | Erasable acrylic board with light |
-| 202 | 19922 | Car scratch remover + H2O car freshener |
-| 203 | 19926 | Kids ball pit play house |
-| 204 | 19930 | Baby head-shaping support pillow |
-| 205 | 20048 | Crystal lamp + diffuser, 2 pieces |
-| 206 | 20063 | Tablecloth + 8 dining chair covers |
-| 207 | 20168 | DSP aero knife, 2 pieces |
-| 208 | 20225 | Cool Clean AC cleaner car/home, 3 pieces |
-| 209 | 20423 | Blue Peptide serum + HIFU face device |
-| 210 | 20456 | Blue Peptide serum + lifting face mask |
-| 211 | 20552 | Thermal hair cap |
-| 212 | 20567 | Electric chopper 8500W with 5 blades |
-| 213 | 20569 | WiFi video projector |
-| 214 | 20688 | White musk body scent |
-| 215 | 20711 | Gel shoe insoles anti-shock |
-| 216 | 20714 | Silicone electric toothbrush |
-| 217 | 20731 | Reusable kitchen towel roll 25x25 cm |
-| 218 | 20856 | Electric meat mincer stainless 5L 400W |
-| 219 | 21200 | Callus remover gel 250 ml |
-| 220 | 21353 | Camping gas stove + gas torch |
-| 221 | 21387 | Smart auto-off charger + 2-in-1 cable |
-| 222 | 21388 | Auto power-off smart charger adapter + desk phone holder |
-| 223 | 21467 | Spray mop + Pink Stuff paste + dish rack |
-| 224 | 21479 | Zippered mattress cover 120cm grey |
-| 225 | 21487 | Erasable acrylic light board, 2 pieces |
-| 226 | 21524 | Pink Stuff + 3 multipurpose bubble sprays |
-| 227 | 21525 | Arabic-English card reader + notepad case + blocks |
-| 228 | 21529 | Spray mop + Pink Stuff + 3 cleaning sprays |
-| 229 | 21530 | 3 bubble cleaner sprays + Pink Stuff paste |
-| 230 | 21531 | Pink Stuff + 12-in-1 cleaning brush bundle |
-| 231 | 21601 | Hidden camera detector |
-| 232 | 21747 | Power bank 10000 mAh black |
-| 233 | 21783 | Callus and dead skin gel 250ml, 2 pieces |
-| 234 | 21805 | Foldable newborn baby bed |
-| 235 | 21832 | Electric hair smoothing machine |
-| 236 | 21839 | Mattress topper 160cm with 2 pillows 500g |
-| 237 | 21848 | Shaver 1910 + JILILAI electric smoother |
-| 238 | 21849 | Cellulite massager + heat pad |
-| 239 | 22117 | Tool bag with torch + screwdriver bit set |
-| 240 | 22225 | Handheld vacuum blower + 2 scratch removers |
-| 241 | 22236 | The Pink Stuff cleaning paste, 6 pieces |
-| 242 | 22272 | Absorbent mat set 2 pieces + spray mop |
-| 243 | 22293 | Wearable grey blanket + portable heater 1500W |
-| 244 | 22388 | 3-door plastic wardrobe + 7-tier shoe rack |
-| 245 | 22518 | Metal stand 125x80 + 2 absorbent carpet sets |
-| 246 | 22561 | Rechargeable knife sharpener + cut-resistant glove |
-| 247 | 22862 | Face mask with filter |
-| 248 | 22863 | Blue Peptide serum + electric face massager |
-| 249 | 23070 | DSP 70538 double-head hair remover |
-| 250 | 23095 | Cupcake mould 6 cups |
-| 251 | 23096 | Silicone waffle mould |
-| 252 | 23099 | Silicone ice cube mould |
-| 253 | 23102 | Fridge organizer set 6 pieces |
-| 254 | 23103 | Silicone set 1x2 |
-| 255 | 23105 | Magic cleaning sponge |
-| 256 | 23106 | Kids silicone spoon and fork |
+**Picture check (15 Dec, script only).** Every product was first run through the automatic picture check (`scripts/picture-check.py`, then `scripts/picture-studio.py` on each of Taager's gallery photos, then 6 frames of Taager's own product video). Products with no usable picture are not in this queue: they are listed in `PICTURES-FOR-TAAGER-2026-12-15.md`. The queue below holds only picture-ready products, in batches of 150: those whose Taager photo passes as it is first (`photo`), then those that need the studio (`studio`), then a video frame (`video`), each in the build's score order. This is an automatic check: the picture still gets a full-size look before a page is built.
+
+Picture-ready: 183 (76 photo, 101 studio, 6 video). Moved to the pictures list: 73.
+
+### Batch A (150)
+
+| # | Taager id | Product | Picture |
+|---|---|---|---|
+| 1 | 21839 | Mattress topper 160cm with 2 pillows 500g | photo |
+| 2 | 11161 | Joyroom JR-L005 power bank 10000mAh | photo |
+| 3 | 7558 | Portable air cooler | photo |
+| 4 | 1006 | USB laser light for car interior | photo |
+| 5 | 22225 | Handheld vacuum blower + 2 scratch removers | photo |
+| 6 | 15860 | 3-in-1 hair removal offer | photo |
+| 7 | 11612 | 5-in-1 car-shaped wireless charger | photo |
+| 8 | 19922 | Car scratch remover + H2O car freshener | photo |
+| 9 | 22388 | 3-door plastic wardrobe + 7-tier shoe rack | photo |
+| 10 | 16064 | Crab toy (walking crab) | photo |
+| 11 | 8109 | Cool Clean AC cleaner spray, 2 pieces | photo |
+| 12 | 9165 | Hotel-style duvet | photo |
+| 13 | 10518 | Electric water sprayer | photo |
+| 14 | 9691 | Sheikh al-Arab dancing toy | photo |
+| 15 | 3728 | Portable brush set | photo |
+| 16 | 10644 | 3-in-1 vegetable cutter | photo |
+| 17 | 12958 | Compression knee brace green | photo |
+| 18 | 16941 | 2 fur winter quilts 220x235 + 4 pillows | photo |
+| 19 | 20714 | Silicone electric toothbrush | photo |
+| 20 | 12461 | Waterproof touch phone holder with card slot | photo |
+| 21 | 15655 | Pet hair removal and grooming brush | photo |
+| 22 | 7561 | Modern grater | photo |
+| 23 | 11138 | Bag sealer, 2 pieces | photo |
+| 24 | 9742 | Earldom PD20 magnetic power bank 15W | photo |
+| 25 | 10813 | Satin pillowcase 48x70cm, 2 pieces | photo |
+| 26 | 4474 | Magnetic sticks building set 64 pieces | photo |
+| 27 | 2189 | Transforming robot toy car | photo |
+| 28 | 18858 | Kids gift boxes, boys and girls | photo |
+| 29 | 17738 | Vacuum blower + glass cleaning sponge | photo |
+| 30 | 14399 | MOEHAIR-7169 hair brush | photo |
+| 31 | 13294 | Fur duvet 220x235 + 2 satin pillowcases | photo |
+| 32 | 21529 | Spray mop + Pink Stuff + 3 cleaning sprays | photo |
+| 33 | 21524 | Pink Stuff + 3 multipurpose bubble sprays | photo |
+| 34 | 18485 | Table runner + 2 cushion covers | photo |
+| 35 | 18278 | Steel-wood 2-tier dish rack + 8 plates | photo |
+| 36 | 16637 | One Step hair brush + hair serum | photo |
+| 37 | 20711 | Gel shoe insoles anti-shock | photo |
+| 38 | 12001 | IPL laser hair removal device | photo |
+| 39 | 21467 | Spray mop + Pink Stuff paste + dish rack | photo |
+| 40 | 13167 | Kids car race track | photo |
+| 41 | 22863 | Blue Peptide serum + electric face massager | photo |
+| 42 | 18382 | Touch orange juicer + City yogurt maker | photo |
+| 43 | 16756 | Women's home hair remover 3-in-1 | photo |
+| 44 | 19066 | Instant stain remover | photo |
+| 45 | 21849 | Cellulite massager + heat pad | photo |
+| 46 | 21848 | Shaver 1910 + JILILAI electric smoother | photo |
+| 47 | 22236 | The Pink Stuff cleaning paste, 6 pieces | photo |
+| 48 | 11045 | Magnetic gas level indicator | photo |
+| 49 | 21487 | Erasable acrylic light board, 2 pieces | photo |
+| 50 | 584 | Bladeless neck fan | photo |
+| 51 | 18959 | Double face-lifting offer | photo |
+| 52 | 12023 | Outdoor AC unit cover 3 HP | photo |
+| 53 | 20731 | Reusable kitchen towel roll 25x25 cm | photo |
+| 54 | 10532 | Ultra Air Cooler 3 speeds | photo |
+| 55 | 18629 | Battle game toy, 2 pieces | photo |
+| 56 | 19684 | Cartoon handheld fan, 2 pieces | photo |
+| 57 | 21530 | 3 bubble cleaner sprays + Pink Stuff paste | photo |
+| 58 | 21525 | Arabic-English card reader + notepad case + blocks | photo |
+| 59 | 20423 | Blue Peptide serum + HIFU face device | photo |
+| 60 | 18705 | Rechargeable water gun + battle game toy | photo |
+| 61 | 18519 | Ramadan LED string lights 2 plugs | photo |
+| 62 | 15643 | Heated heel pad | photo |
+| 63 | 14714 | Window lock, 3 pieces | photo |
+| 64 | 9715 | Anker PowerPort Nano 20W charger | photo |
+| 65 | 21531 | Pink Stuff + 12-in-1 cleaning brush bundle | photo |
+| 66 | 840 | Drain cleaning powder + 160cm drain snake | photo |
+| 67 | 3455 | Giant bubble bazooka toy | photo |
+| 68 | 3983 | Foldable 6-in-1 cutlery set | photo |
+| 69 | 9727 | Celebrat Bluetooth neckband headset | photo |
+| 70 | 9837 | Rosemary shampoo and conditioner | photo |
+| 71 | 12866 | Wonder Warm heater | photo |
+| 72 | 16131 | Cute teddy bear speaker | photo |
+| 73 | 17387 | Clear waterproof sealant coating 300 ml | photo |
+| 74 | 19788 | Erasable acrylic board with light | photo |
+| 75 | 21747 | Power bank 10000 mAh black | photo |
+| 76 | 22518 | Metal stand 125x80 + 2 absorbent carpet sets | photo |
+| 77 | 13097 | Car interior laser light with remote | studio |
+| 78 | 15358 | Foldable kick scooter | studio |
+| 79 | 16478 | Hair massage brush oil applicator | studio |
+| 80 | 16304 | Lada remote control toy car | studio |
+| 81 | 4574 | Waterproof sealing tape, 2 pieces | studio |
+| 82 | 12721 | Kids ball pit with balls | studio |
+| 83 | 7612 | Dual-head USB car fan | studio |
+| 84 | 12917 | Silver Crest blender + grinder 4500W | studio |
+| 85 | 17552 | Face and neck lifting device | studio |
+| 86 | 19681 | Rechargeable hands-free mini neck fan | studio |
+| 87 | 20567 | Electric chopper 8500W with 5 blades | studio |
+| 88 | 13787 | Quilted capitonne cover set | studio |
+| 89 | 2487 | The Pink Stuff cleaning paste | studio |
+| 90 | 3263 | Earbuds M5 wireless | studio |
+| 91 | 10683 | Baby float bed with mesh and headrest | studio |
+| 92 | 8679 | Kids colouring set 86 pieces | studio |
+| 93 | 22272 | Absorbent mat set 2 pieces + spray mop | studio |
+| 94 | 20552 | Thermal hair cap | studio |
+| 95 | 18578 | Electric heated mug | studio |
+| 96 | 21783 | Callus and dead skin gel 250ml, 2 pieces | studio |
+| 97 | 13458 | Silver Crest blender + grinder + 5L chopper | studio |
+| 98 | 14090 | Digital baby bottle warmer | studio |
+| 99 | 9072 | Portable heater | studio |
+| 100 | 21832 | Electric hair smoothing machine | studio |
+| 101 | 10515 | Mini clip fan | studio |
+| 102 | 18343 | Oval mirror sticker 30x40, 2 pieces | studio |
+| 103 | 10462 | Air cooler and diffuser | studio |
+| 104 | 9427 | Multi-function massage pillow | studio |
+| 105 | 21353 | Camping gas stove + gas torch | studio |
+| 106 | 20168 | DSP aero knife, 2 pieces | studio |
+| 107 | 19367 | Vegetable peeler + fruit and vegetable washer | studio |
+| 108 | 18577 | Palm-shaped date bowl with light | studio |
+| 109 | 17639 | Shoe cleaning kit, 4 pieces | studio |
+| 110 | 4023 | Teeth whitening pen | studio |
+| 111 | 5272 | Carbon fibre steering wheel cover, 2 pieces | studio |
+| 112 | 16842 | Absorbent mat set, 2 sets | studio |
+| 113 | 4372 | Fridge juice dispenser | studio |
+| 114 | 19785 | Interlock sofa covers off-white, 3 pieces | studio |
+| 115 | 18782 | Ramadan sofa set covers, napkins, runner, cushions | studio |
+| 116 | 18653 | Ramadan sofa covers beige, 3 pieces | studio |
+| 117 | 16056 | Flower bubble maker toy | studio |
+| 118 | 11393 | HI-SMILE Red Velvet teeth whitening | studio |
+| 119 | 10475 | Electric water gun toy | studio |
+| 120 | 8151 | Magic heating wire | studio |
+| 121 | 22561 | Rechargeable knife sharpener + cut-resistant glove | studio |
+| 122 | 10516 | LED flashlight + emergency power bank | studio |
+| 123 | 1171 | Magic 6-in-1 vegetable cutter | studio |
+| 124 | 23102 | Fridge organizer set 6 pieces | studio |
+| 125 | 23099 | Silicone ice cube mould | studio |
+| 126 | 14128 | Camping gas stove | studio |
+| 127 | 6677 | Fresh Juice portable blender | studio |
+| 128 | 1748 | Small solar light | studio |
+| 129 | 22293 | Wearable grey blanket + portable heater 1500W | studio |
+| 130 | 19777 | Interlock grey sofa cover, 2 pieces | studio |
+| 131 | 22117 | Tool bag with torch + screwdriver bit set | studio |
+| 132 | 19529 | Spin cleaning brush set + bubble cleaner spray | studio |
+| 133 | 20225 | Cool Clean AC cleaner car/home, 3 pieces | studio |
+| 134 | 8754 | Kids educational projector toy | studio |
+| 135 | 10856 | Rotating gear blocks toy 3+ | studio |
+| 136 | 16888 | Kids electronic piggy bank | studio |
+| 137 | 20569 | WiFi video projector | studio |
+| 138 | 9251 | Dancing Santa toy with glasses | studio |
+| 139 | 9693 | Dancing clown toy | studio |
+| 140 | 18214 | Door hinge closer | studio |
+| 141 | 605 | Toothbrush holder and sterilizer | studio |
+| 142 | 18229 | Stainless steel plate set 8 pieces | studio |
+| 143 | 10509 | Toy water gun | studio |
+| 144 | 10667 | DSP electric grill | studio |
+| 145 | 9459 | Baby sleeping bag 6-24 months | studio |
+| 146 | 19582 | Rust remover spray + wood polish | studio |
+| 147 | 19224 | Bubble cleaner spray + wire glove | studio |
+| 148 | 18650 | Fur jacquard quilt cover set off-white | studio |
+| 149 | 18062 | Easy-wring mop + 2 bubble cleaner sprays | studio |
+| 150 | 17640 | Shoe cleaning kit, 5 pieces | studio |
+
+### Batch B (33)
+
+| # | Taager id | Product | Picture |
+|---|---|---|---|
+| 151 | 18072 | Counterfeit money detector pen | studio |
+| 152 | 12091 | Nail gun + nails | studio |
+| 153 | 10885 | Cooling fan with diffuser, 2 pieces | studio |
+| 154 | 20048 | Crystal lamp + diffuser, 2 pieces | studio |
+| 155 | 18902 | Ramadan runner + 2 cushion covers + lights | studio |
+| 156 | 18482 | Ramadan sofa cover black | studio |
+| 157 | 16688 | Sank magic practice copybooks, 2 sets | studio |
+| 158 | 18486 | Ramadan sofa cover set with 2 doilies | studio |
+| 159 | 17297 | Dry indigo hair powder | studio |
+| 160 | 19650 | USB mosquito zapper | studio |
+| 161 | 16070 | Active Max insect bait gel, 2 pieces | studio |
+| 162 | 23103 | Silicone set 1x2 | studio |
+| 163 | 23096 | Silicone waffle mould | studio |
+| 164 | 23070 | DSP 70538 double-head hair remover | studio |
+| 165 | 21805 | Foldable newborn baby bed | studio |
+| 166 | 304 | Electronic mosquito and insect zapper | studio |
+| 167 | 7551 | Arctic wearable neck cooler | studio |
+| 168 | 8713 | Multi-use face mask | studio |
+| 169 | 9521 | Portable heater | studio |
+| 170 | 10978 | Double Fan fan and diffuser | studio |
+| 171 | 13813 | Crescent and star warm light string | studio |
+| 172 | 15964 | Disposable 3-piece bed sheet set | studio |
+| 173 | 16922 | Navy fur winter quilt 220x235 with 2 pillows | studio |
+| 174 | 21200 | Callus remover gel 250 ml | studio |
+| 175 | 21388 | Auto power-off smart charger adapter + desk phone holder | studio |
+| 176 | 22862 | Face mask with filter | studio |
+| 177 | 19786 | Turbo grinder with foldable extendable mop | studio |
+| 178 | 11050 | Extendable feather duster | video |
+| 179 | 7151 | Crystal touch table lamp | video |
+| 180 | 8138 | Portable handheld steam iron | video |
+| 181 | 15601 | Handheld vacuum + car adapter + car diffuser | video |
+| 182 | 7398 | Portable table fan with mist and night light | video |
+| 183 | 14279 | 120W GaN USB-C fast charger | video |
 
 ## 2. Left out by the session's name read (113)
 
