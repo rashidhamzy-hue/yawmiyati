@@ -10,7 +10,7 @@ Also for Taager: Egypt SKU EG040104WSSX99 (product 13497) is a hot-air brush in 
 
 | Store | Hidden (published, waiting for a photo) | Left out (never published for its picture) |
 |---|---|---|
-| Saudi Arabia | 210 | 78 |
+| Saudi Arabia | 210 + 29 from the later waves (below) | 78 |
 | UAE | 27 | 61 |
 | Oman | 28 | 42 |
 | Egypt | 25 | 116 |
@@ -238,6 +238,42 @@ Also for Taager: Egypt SKU EG040104WSSX99 (product 13497) is a hot-air brush in 
 Not picked because no Taager photo showed the whole product cleanly. Ask Taager for photos only of those you want in the store.
 
 `SA010TAB3B2` `SA030101CYN099` `SA030101HX116` `SA030102FQL799BUNDLE` `SA030102MIR999` `SA030102TD11099BU` `SA030104HO0099` `SA030104HSL399` `SA030104KSPPP899` `SA030104WWZ399` `SA030107FOBUD99` `SA030107SXT499` `SA030108PPN799` `SA030109ASR999` `SA030109BUNHPY099` `SA030109KKP099` `SA030109KLA499` `SA030109SRK899` `SA030109ZBA099` `SA03010A3J0099` `SA03010C10099` `SA03010QT10099` `SA03010WE10099` `SA030301RB0099` `SA030302MOBARDNEW0099` `SA030401HGI899` `SA030401JY0099` `SA030401KA0099BH` `SA030401LG0099` `SA030401QV0099BH` `SA030401WEV899` `SA030401YJ0099` `SA030402IAR699` `SA030403QEC699` `SA03050130099` `SA030501ADW999` `SA030501FT0099` `SA030501IUG299` `SA030501JKM499` `SA030501MYI999` `SA030501NBX699` `SA030501SGC199` `SA030501YBL799` `SA040103UD0099` `SA040104HXF000` `SA040104IG0099BH` `SA040104WJ0099` `SA040107DO0099` `SA040107TADD0099` `SA040301L0099` `SA040301OSCU99` `SA040303ICC0099` `SA040305SMQ499` `SA04040100LC00` `SA04040500LOAF002` `SA04040500LOAF003` `SA04050100CM00` `SA04050100LA00` `SA04050100RSS00` `SA04050100SF00` `SA040501RAR499` `SA040501SVV0099` `SA040501XXL599` `SA04050300NDTCB00` `SA04050400BRU003` `SA04050400GEMF00` `SA040504KZBKF299` `SA04050SAD0099` `SA05010YS1010099` `SA0503017R009` `SA050301PM0099` `SA050301TX0099` `SA050301WDV399` `SA050301XEF599` `SA050501XN0099BH` `SA0505FLOW20099` `SA05070S10W099` `SA0509YS910099`
+
+## Saudi Arabia, waves s16-1 and s16-2 (added 15 Dec, later)
+
+The two Saudi waves built from Duet's Noon passes published 39 products hidden for want of a picture. Taager's gallery photos and video frames (where Taager has a video) went through the studio, and each result was checked at full size. 10 passed and are shown again. These 29 still fail:
+
+| SKU | Product | Why |
+|---|---|---|
+| SA051001VNL899 | خيمة تخييم أوتوماتيكية تفتح في دقيقة بمقاس 210 × 260 × 160 سم | awning pole cut or holes punched in the tent in every cut-out (photos 2, 3, 7 looked); rest are scenes with a person, text or edge |
+| SA050401XNV899 | 4 مفاتيح ربط حوض متعددة الوظائف 8 في 1 للسباكة | one wrench of the four-piece set in the clean photo; the four-piece photo is a text poster |
+| SA01003UBH199 | محول كهرباء للسيارة 300 واط بأربعة منافذ USB وشاشة رقمية | clean photos have a plugged-in charger and cables cut off at the frame, and print 500W not 300W; rest are car scenes |
+| SA050106AKN499 | 4 عبوات بخاخ تلميع وحماية لطلاء السيارة مع مناشف | only photo is a 289 px text poster; cut-out keeps 2 of the 4 bottles and no towels |
+| SA030201YPP799 | كشاف LED بالطاقة الشمسية مع لوح شمسي وجهاز تحكم | hand or person in the large photos, solar panel hollowed or cut at the edge in the others, the rest under 400 px |
+| SA050901LQB799 | حامل هاتف للحمام مقاوم للماء مع سماعة بلوتوث | hand in every large photo; clean views only 369 px and 282 px |
+| SA030302YDNBS199 | مروحة عمودية بخمس ريش مع مجموعتي رذاذ ماء للجلسات الخارجية | only one of the two mist sets in any photo; other photos are text posters under 400 px |
+| SA0104030099 | بطارية شحن متنقلة 60000 مللي أمبير مع كشاف LED وشاشة | clean views all under 400 px (largest 390); larger photos have a phone and cables or text panels |
+| SA030501PNV499 | غسالة ملابس صغيرة 3 في 1 مع فرشاة تمليس الشعر الحرارية | no photo shows washer and brush together without people and text; single-piece photos are one piece of a two-piece set |
+| SA030201UMZ499 | مصباح جداري بالطاقة الشمسية بـ 8 عدسات LED للحدائق | product under 400 px in every photo (best 390 px); text and scenes in all |
+| SA030102TEGPNWR099 | قطاعة خضروات كهربائية TAG بقوة 200 واط مع مكنسة روبوت | only photo is a poster: text across it, food beside the slicer, ribbon over the robot |
+| SA0506YS610099 | 6 عصي لتنظيف الغبار برأس ألياف تطول حتى 280 سم | one photo: room scene, badge text, size arrow; shows one stick of six |
+| SA030107GIFTMTJ999 | مكنسة روبوت ذكية للكنس والمسح مع مكنسة دينكس 3 في 1 بخزان 10 لترات | two-piece bundle: only photo 3 shows both, with gift tag and ribbon over the vacuum and text; others one piece |
+| SA030501NEF799 | موقد غاز سفري مزدوج قابل للطي مع طاولة رحلات قابلة للطي | one photo: pan of food, teapot and flames on the stove, text banner |
+| SA050101OQI899 | محول كهرباء للسيارة 300 واط بمخرجين 220 فولت ومنافذ شحن | cable cut off at the photo border in photos 1 and 3; phones, text, charger plugged in or box only elsewhere; video shows a power bank in hands with text |
+| SA040501KMI0099 | ماكينة حلاقة كيمي لاسلكية للشعر والجسم مقاومة للماء، قطعتان | two-piece bundle: only photo 1 shows both, with text and warranty badge; others one trimmer (base cut off, badge, box print) |
+| SA050WZW200199 | طقم تمارين منزلي: حزاما مقاومة للورك مع طقمي أحبال مقاومة | one poster: person wearing it, text everywhere, not all pieces |
+| SA050101HAM0099 | مظلتان للزجاج الأمامي للسيارة قابلتان للسحب | car interior scene in every photo, text and insets, never the two shades alone |
+| SA05100130099B | طاولة شواء خشبية قابلة للطي بحوض نار مع مكبر صوت ساوند بار RGB | two-piece bundle: only photo 1 shows both, with text, badge and bench; table photos have food or one piece |
+| SA010MTAQA00992 | مصباح تخييم يُشحن بالطاقة الشمسية مع 5 أوضاع إضاءة | under 400 px in every photo except photo 2 (446 px), where a scene rope hangs from the hook |
+| SA030501GWV799 | جهاز تدليك الرقبة والظهر مع وسادة دعم الصدر والوجه | one poster: people using both pieces, text and badges |
+| SA030109GIFTKIR899 | جهاز تنظيف بالبخار مع علبة 20 منشفة مايكروفايبر | one poster: hand holds the steamer, text and gift badge, steamer body only in the scene |
+| SA040107EWCC99 | منظف الأذن بكاميرا وإضاءة LED مع تطبيق على الهاتف | phone prop and edge cut in photo 1, phone and text in photo 3; photo 2 set cut-out leaves blue fringe and eats the card and stand |
+| SA050301RAI499 | جهاز ملاكمة موسيقي ذكي يُثبّت على الجدار مع قفازات | gloves in the title missing from every clean cut (photos 6, 8); where gloves show, text label attached, person, or poster text |
+| SA050101KOQ199 | مكنسة سيارة محمولة 120 واط للشفط الجاف والرطب مع كشاف LED | photo 1 cut loses the power cord and shows crumbs in the bin; others hand, scene, text, or under 400 px (photo 4 375 px) |
+| SA050102CT0099 | منفاخ هواء محمول للسيارة بشاشة رقمية وإضاءة طوارئ | only photo: text and feature badges against the product, edge cut |
+| SA030303LAC299 | مكواة بخار لاسلكية مع قاعدة بقدرة 2200 واط | only photo: poster with shirts, text and inset panels; iron eaten in the cut |
+| SA030201II0099 | ممسحة مثلثة Denx برأس يدور 360 درجة ويد قابلة للتمدد | handle cut off in every close-up; only full mop is 335 px beside a white model with size lines; photo 2 only the box |
+| SA05060140099B | بروجكتور دوّار مع شاشة 120 بوصة وبطارية متنقلة | bundle of 3: no photo shows projector, screen and power bank together except a text collage (photo 12); single-piece photos small or with text |
 
 ## UAE
 
