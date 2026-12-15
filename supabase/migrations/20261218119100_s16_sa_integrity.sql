@@ -40,6 +40,7 @@ begin
   t := c::text;
   t := replace(t, 'يضغط بالهواء عبر 20 كيسًا هوائيًّا، ويقدّم', 'يضغط بالهواء عبر أكياس هوائية، ويقدّم');
   t := replace(t, 'لفّي جهاز الساقين', 'لُفّ جهاز الساقين');
+  t := replace(t, 'ويضغط بالهواء عبر 20 كيسًا هوائيًّا، بـ3', 'ويضغط بالهواء عبر أكياس هوائية، بـ3');
   c := t::jsonb;
   c := jsonb_set(c, '{specs}', coalesce((select jsonb_agg(s) from jsonb_array_elements(c->'specs') s where s->>'label' <> 'عدد الأكياس الهوائية'), '[]'::jsonb));
   if c::text like '%20 كيس%' or c::text like '%لفّي%' then raise exception 'leg massager: not fully revised'; end if;
