@@ -68,8 +68,8 @@ Fill in the last column: `pass`, `fail <shop> <price> <link>` (in-Saudi listing)
 
 # Saudi: the rest of the catalogue (15 Dec 2026)
 
-1,238 Saudi products wait for Duet in `market-check-sa-queue-2026-12-15.md` (five batches in score order; batch A first).
+1,003 Saudi products wait for Duet in `market-check-sa-queue-2026-12-15.md` (seven batches of up to 150, picture-ready first; batch A first). 235 more have no usable picture and are in `PICTURES-FOR-TAAGER-2026-12-15.md`.
 
 # Egypt: the rest of the catalogue (15 Dec 2026)
 
-256 Egypt products wait for Duet (Noon Egypt and Jumia) in `market-check-eg-queue-2026-12-15.md`.
+183 Egypt products wait for Duet (Noon Egypt and Jumia; 73 more with no usable picture are in `PICTURES-FOR-TAAGER-2026-12-15.md`) in `market-check-eg-queue-2026-12-15.md`.

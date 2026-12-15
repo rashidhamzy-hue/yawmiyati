@@ -54,6 +54,13 @@ Prompt: `claude/session-16-fill-prompt-2026-12-13.md`. Status words as in CLAUDE
   - Saudi: 1,773 never-judged products, 535 left out by the store's rules, **1,238 queued for Duet** in five batches of
     250 (`market-check-sa-queue-2026-12-15.md`, #560).
   - Egypt: 369 never-judged products, 113 left out, **256 queued for Duet** (`market-check-eg-queue-2026-12-15.md`).
+  - **Picture check before Duet (15 Dec, 15:30-16:55 UTC, script only).** Every queued product went through
+    `picture-check.py`, the studio on up to 8 of Taager's gallery photos, then 6 frames of Taager's video (Taager's media ids
+    come from the read-only workflow "Queue media export", #562). Saudi: 1,003 picture-ready (578 Taager photo as it is,
+    376 studio, 49 video frame), 235 with no usable picture. Egypt: 183 ready (76 photo, 101 studio, 6 video), 73 with
+    none (23 of them have only Taager's catalogue thumbnail). The 308 without a picture moved to
+    `PICTURES-FOR-TAAGER-2026-12-15.md`; both queues now hold only picture-ready products, photo first, then studio, then
+    video, in batches of 150 (Saudi A-G, Egypt A-B). Automatic only: every picture still gets the full-size look at build.
   - Session decisions on top of the helpers' reading: blood pressure and glucose meters are left out as medical devices;
     foam guns on tool batteries and a car polisher count as power tools; a card replicator and a door-opening kit are
     security bypass tools; voice-recorder pens count as covert recording devices; every FLAWLESS item counts as a brand
