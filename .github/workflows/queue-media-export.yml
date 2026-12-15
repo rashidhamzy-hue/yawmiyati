@@ -1,0 +1,38 @@
+# Session 16 (15 Dec 2026): Taager's photo and video ids for a market-check queue (queue/<store>-ids.txt on the branch
+# "brain-session") to queue/<store>-media.json on the same branch, for the session's picture check. Read-only.
+name: Queue media export
+on:
+  workflow_dispatch:
+    inputs:
+      store:
+        type: choice
+        options: [sa, ae, om, eg, iq]
+        required: true
+permissions:
+  contents: write
+concurrency:
+  group: session-export
+  cancel-in-progress: false
+jobs:
+  export:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      STORE: ${{ inputs.store }}
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main, path: tool }
+      - uses: actions/checkout@v4
+        with: { ref: brain-session, path: data }
+      - run: node tool/scripts/queue-media-export.mjs data "$STORE"
+      - name: Put the list on the branch
+        working-directory: data
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add queue
+          git diff --cached --quiet && { echo "nothing changed"; exit 0; }
+          git commit -q -m "Queue media: $STORE"
+          git push -q origin brain-session
