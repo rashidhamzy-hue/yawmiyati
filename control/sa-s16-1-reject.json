@@ -1,0 +1,138 @@
+{
+ "action": "reject",
+ "store": "sa",
+ "items": [
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 4714,
+   "variation_id": 5782,
+   "reason": "title says AC foam cleaner, photos show car upholstery cleaner"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 7922,
+   "variation_id": 11259,
+   "reason": "electrical data says 110 V only; Saudi mains is 220 V"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 8406,
+   "variation_id": 11914,
+   "reason": "photos do not match the data"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 8572,
+   "variation_id": 12087,
+   "reason": "car jump starter: vehicle part"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 9126,
+   "variation_id": 12799,
+   "reason": "car jump starter: vehicle part, not sold"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 10581,
+   "variation_id": 14416,
+   "reason": "dearer than market: 247 SAR at the door vs Noon identical 184.07 + 28 delivery (limit 243.9)"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 13691,
+   "variation_id": 17994,
+   "reason": "photos show two different devices"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 14204,
+   "variation_id": 18525,
+   "reason": "car jump starter: vehicle part"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 15793,
+   "variation_id": 20116,
+   "reason": "car jump starter: vehicle part"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 16473,
+   "variation_id": 20796,
+   "reason": "packaging template photos and dark-circle/wrinkle claims"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 16963,
+   "variation_id": 21291,
+   "reason": "car jump starter: vehicle part"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 18599,
+   "variation_id": 22935,
+   "reason": "dearer than market: 577 SAR at the door vs Noon identical 429.92 + 28 delivery (limit 526.6); the floor price is above the limit"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 19667,
+   "variation_id": 24003,
+   "reason": "48 V power tool"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 20320,
+   "variation_id": 24656,
+   "reason": "brand look-alike (BOSS shown as Bosch)"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 20911,
+   "variation_id": 25247,
+   "reason": "photos do not match the data"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 21035,
+   "variation_id": 25372,
+   "reason": "data says 110 V only"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 21100,
+   "variation_id": 25437,
+   "reason": "photos show a power bank, title says 300 W inverter"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 21902,
+   "variation_id": 26241,
+   "reason": "car jump starter: vehicle part"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 22057,
+   "variation_id": 26396,
+   "reason": "brand look-alike (Sheglam name)"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 22542,
+   "variation_id": 26881,
+   "reason": "photos do not match the data"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 22631,
+   "variation_id": 26970,
+   "reason": "whitening/melasma cream sold on a treatment claim"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 22745,
+   "variation_id": 27084,
+   "reason": "data contradicts itself on what arrives"
+  }
+ ]
+}
