@@ -65,3 +65,7 @@ Fill in the last column: `pass`, `fail <shop> <price> <link>` (in-Saudi listing)
 | automatic protein shaker 380ml | `4a396b0f-1cef-4e65-b3b3-f1b28199db1f` | 109 + 28 = 137 | 65.01 | 107 | 118 | auditor note cut off at "Source…" (likely Sourced Globally); Noon body pink-tinted, ours clear | [Noon](https://www.noon.com/saudi-en/380ml-electric-protein-shaker-bottle-portable-mixer-cup-battery-powered-coffee-shaker-cups-supplement-mixer-for-protein-shakes-gym-pre-workout/Z6457911E0D9847ECB8BCZ/p/?o=fc3a5e997524054b) | |
 | foldable 3 tier clothes drying rack wheels | `9663a9fe-6368-412c-a213-a0533c564f92` | 159 + 28 = 187 | 92.01 | 138 | 151 | size not confirmed | [Noon](https://www.noon.com/saudi-en/foldable-3-tier-clothes-drying-rack-for-laundry-rolling/ZB6F9F4F26EF1403BFA3CZ/p/?o=zb6f9f4f26ef1403bfa3cz-1) | |
 | denx cordless steam iron 2200w | `19cc6271-4484-4b55-84c3-48cacf6b9de1` | 159 + 28 = 187 | 112.29 | 161 | 170 | our box reads DX3012 or DX3014 (blurry); Noon is DX3012 | [Noon](https://www.noon.com/saudi-en/electric-iron-2-in-1-corded-cordless-steam-iron-with-ceramic-soleplate-330ml-water-tank-detachable-charging-base/Z95A92E69F54CFE6280D6Z/p/?o=c41f07942e28e38f) | |
+
+# Saudi: the rest of the catalogue (15 Dec 2026)
+
+1,238 Saudi products wait for Duet in `market-check-sa-queue-2026-12-15.md` (five batches in score order; batch A first).
