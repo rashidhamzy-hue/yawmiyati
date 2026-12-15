@@ -1,7 +1,78 @@
-# Session 16 (13-14 Dec 2026): the picture studio, and the fill toward each store's ceiling
+# Session 16 (13-15 Dec 2026, closed): the picture studio, and the fill toward each store's ceiling
 
 Owner's goal (13 Dec): "I will not launch with this amount of products. I want a full store before going live."
 Prompt: `claude/session-16-fill-prompt-2026-12-13.md`. Status words as in CLAUDE.md.
+
+## HANDOFF: session 16 closed (15 Dec 2026, evening). A new session takes over (read this first)
+
+**State of the five stores** (read-only count of `brain_listings`, 15 Dec 18:40 UTC; "hidden" includes retired and
+market-price products):
+
+| Store | Shown | Hidden | of which for the main picture | Retired or dearer than market |
+|---|---|---|---|---|
+| Saudi Arabia | 332 | 462 | 242 | 172 |
+| UAE | 46 | 40 | 27 | 13 |
+| Oman | 50 | 39 | 28 | 8 |
+| Egypt | 51 | 50 | 25 | 21 |
+| Iraq | 129 | 41 | 22 | 15 |
+
+Last checks: every store had 0 unapproved pictures, clean integrity and 0 price-audit flags after its last rerun
+(Saudi 15 Dec 13:12 UTC; Saudi every-product live QA 13:46 UTC: 306 pages, 0 problems). About 45 Saudi products are
+hidden only until the owner runs "Taager add all" for Saudi.
+
+**Queued for Duet's market check** (nothing in these files is built before Duet's verdicts, owner's rule of 15 Dec):
+
+- `market-check-sa-queue-2026-12-15.md`: **1,190 Saudi products**, batches A-H of up to 150 (A-G 150, H 140),
+  picture-ready first (836 Taager photo as it is, 348 studio, 6 video frame). 535 left out by name (section 3).
+  Answers go to `market-check-verdicts-sa-<date>.md`.
+- `market-check-eg-queue-2026-12-15.md`: **241 Egypt products**, batches A-B (150, 91): 191 photo, 50 studio. 113 left
+  out by name (section 2). Answers go to `market-check-verdicts-eg-<date>.md`.
+- `market-check-queue.md`: the older Egypt picks and the Saudi audit items still waiting for Duet.
+- The picture result in the queues is automatic only (`scripts/picture-check.py` `rule()`): every picture still gets
+  the full-size look before a page is built.
+
+**New main-picture rule (owner, 15 Dec; PR #564, merged):** whole product the customer receives; no added text, logo,
+watermark, price, badge or sales graphics (print on the product or box is fine); not a collage; no item that is not
+included; at least 500 px (upscale if smaller). Scenes, lifestyle shots and hands are allowed; galleries follow the same
+rule; Taager's own photos and video frames only. Written into CLAUDE.md, `docs/DESIGN-SYSTEM.md`,
+`SESSION-HELPER-BRIEF.md`, `SESSION-MODE.md`; `picture-check.py selftest` covers it (it needs
+`pip install rapidocr-onnxruntime`, a local text detector). The rule run moved 48 Saudi and 15 Egypt queue products to
+`PICTURES-FOR-TAAGER-2026-12-15.md` (the stricter first run had moved 308).
+
+**Still open, in order:**
+
+1. **Re-judge the picture-blocked products under the new rule** (owner's task 3, from Saturday 19 Dec, 11 pm Beirut,
+   when the owner's plan resets): everything in `PICTURES-FOR-TAAGER-2026-12-15.md` (hidden and left out per store),
+   one store at a time. Hidden ones that pass go back on sale (full-size look, a migration recording the approval,
+   nightly rerun with 0 flags); left-out ones go to Duet first. **Start with Saudi products that already passed Noon.**
+   The script: `scripts/picture-check.py check <photo ids>`; the queue run's driver is described in the queue files.
+2. **Build Saudi and Egypt waves of about 90** from each batch of Duet passes, one store and one wave at a time, at most
+   3 page-writing helpers. Saudi and Egypt are not at their ceiling until these are built.
+3. **The UAE test order (G1)**: `docs/handoff/G1-RUN-SHEET-UAE.md` is ready. Nothing is switched on; it needs the owner's
+   yes before anything is switched.
+4. At the very end, when every store is decided: the ceiling report (`claude/catalogue-ceiling-<date>.md`, every product
+   left out with its reason) and switch the scheduled task "Yawmiyati daily product wave"
+   (trig_01MSfC1c6Qy2JtggziUD6kot) back on. **It stays off until then.**
+
+**What the owner must do:**
+
+- Run "Taager add all" for Saudi (about 45 hidden until then), Oman, Iraq and Egypt (11 from Egypt wave 2).
+- Replace the Taager sync bookmark with v7.
+- Ask Taager for the photos in `PICTURES-FOR-TAAGER-2026-12-15.md` (after the re-judge under the new rule it will shrink).
+- Decide on the 110 V hair comb 11244 (listing 34fb8479), shown, whose page says to use a converter.
+- Say yes (or not yet) to the UAE test order with Hussein.
+
+Still off: ordering, indexing, WhatsApp, the paid API, the daily product wave. This session's Saturday reminder was
+cancelled; the new session starts the work above.
+
+## 000000000. Tenth session 16 (15 Dec, 14:00-19:30 UTC): names read, queues for Duet, the new picture rule
+
+- Names read for Saudi (1,773) and Egypt (369) (details in the next section); queues for Duet (#560, #561).
+- "Queue media export" workflow (#562, read-only) writes Taager's photo and video ids for queued products to
+  brain-session (`queue/<store>-media.json`).
+- First picture check under the old rule (#563), then the owner's new rule (#564) and a second run on all 1,494 queued
+  products (15 Dec, 18:20-19:25 UTC): Saudi 1,190 ready, 48 none; Egypt 241 ready, 15 none. Every product that failed
+  the new rule had also failed the old one.
 
 ## 00000000. Ninth session 16 (15 Dec, 11:30-13:45 UTC): Saudi fully built from Duet's verdicts (read first)
 

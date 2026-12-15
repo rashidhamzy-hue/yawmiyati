@@ -16,8 +16,8 @@ Also for Taager: Egypt SKU EG040104WSSX99 (product 13497) is a hot-air brush in 
 | Egypt | 25 | 116 |
 | Iraq | 22 | 165 |
 
-Also, from the queues waiting for Duet's market check (picture check of 15 Dec, below): **Saudi Arabia 235**, **Egypt 73**
-products never published that have no usable picture from Taager's photos, the studio or Taager's video.
+Also, from the queues waiting for Duet's market check (below): **Saudi Arabia 48**, **Egypt 15** products never
+published that have no picture passing the owner's rule of 15 Dec from Taager's photos, the studio or Taager's video.
 
 ## Saudi Arabia
 
@@ -435,329 +435,84 @@ Not picked because no Taager photo showed the whole product cleanly. Ask Taager 
 
 `IQ010106BMLJ99` `IQ010106BMMJ99` `IQ010106BMMM99` `IQ010106NNKJ99` `IQ010401KRHG99` `IQ010503PQBA99` `IQ030101ASDI99` `IQ030101GRET99` `IQ030101KANE99` `IQ030101MANN99` `IQ030101MOHK99` `IQ030102LEDS99` `IQ030102LICA99` `IQ030103AIRS99` `IQ030103CORS99` `IQ030103MOON99` `IQ030104GAZA99` `IQ030105DESS99` `IQ030106MABK99` `IQ030106MOON99` `IQ030106ZAWW99` `IQ030107BAKK99` `IQ030107IESS99` `IQ030107KICL99` `IQ030107LAMT99` `IQ030107MASS99` `IQ030107MSHO99` `IQ030107MZZA99` `IQ030107SPLK99` `IQ030107STTL99` `IQ030107STUU99` `IQ030108GRBO10` `IQ030108GRGK10` `IQ030108LKSD10` `IQ030108MAFS10` `IQ030108MAKS00` `IQ030108MASLK99` `IQ030108SHAR02` `IQ030108STTR99` `IQ030201KALM99` `IQ030201SOLR99` `IQ030201STRO99` `IQ030201STRR99` `IQ030201STSXXR99` `IQ030202MEEZ99` `IQ030202MIST99` `IQ030202MNKB99` `IQ030202NOVV99` `IQ030302BNNN99` `IQ030302CAOL99` `IQ030302COAR99` `IQ030302COKJ99` `IQ030302COLA99` `IQ030302FANK99` `IQ030302FKMK99` `IQ030302ICECR99` `IQ030302ICEK99` `IQ030302MBKD99` `IQ030302MOAZ99` `IQ030302MOBB99` `IQ030302MOKU99` `IQ030302MORD99` `IQ030302PORT99` `IQ030302TURB99` `IQ030302WAST99` `IQ030303BOJH99` `IQ030303DESP99` `IQ030303FRRS99` `IQ030303HASH99` `IQ030303MAGF99` `IQ030303MBBS99` `IQ030303SMAR99` `IQ030304GUFY99` `IQ030401ASRA99` `IQ030401COFE99` `IQ030401GZZM99` `IQ030401HAND99` `IQ030401HANS99` `IQ030401K99TAG` `IQ030401LTRO99` `IQ030401MAND99` `IQ030401NMTS99` `IQ030401RAAF99` `IQ030401RASS99` `IQ030401TAWA99` `IQ030402BATAT99` `IQ030402MAKR99` `IQ030402VIGGE99` `IQ030403SENK99` `IQ030404ZPY099` `IQ03040MAYA99` `IQ030501FRHH99` `IQ040101AZZX99` `IQ040102SHLP99` `IQ040102ZJLQ99` `IQ040104BRUS99` `IQ040104BRUS99TELE` `IQ040104HASM99` `IQ040105EYTA99` `IQ040107ZGAG99` `IQ040108HEAD99` `IQ040108MASE99` `IQ040108MSSG99` `IQ040108ZMMN99` `IQ040110LOAF99` `IQ040303FFUN99` `IQ040303TLMF99CONS` `IQ040304KOHG99` `IQ040401QZBY99` `IQ040403BUBL99` `IQ050101ADAPC99` `IQ050101AUTO99` `IQ050101CARH99` `IQ050101CF0099` `IQ050101HOSE99` `IQ050101JUST99` `IQ050101LICL99` `IQ050101MAZL99` `IQ050101REFG99` `IQ050101SCFA99` `IQ050101TOBB99` `IQ050102COAT99` `IQ050102FELD99` `IQ050102SCCA99` `IQ050102SHER99` `IQ050103VIQU99` `IQ050105CARP99` `IQ050106VACC99` `IQ050201FIRT00` `IQ050201PIKE99` `IQ050201POOL99` `IQ050201PTOL99` `IQ050201QRTI00` `IQ050202PUMP99` `IQ050301ASAM99` `IQ050301CABA99` `IQ050301CAHO99` `IQ050301DOAI99` `IQ050301DOOB99` `IQ050301GUWN99` `IQ050301HXS0099` `IQ050301IS0099` `IQ050301PKRR99` `IQ050301PLYD99` `IQ050301PROJ199` `IQ050301REBO9` `IQ050301ROPE99` `IQ050301SHSH99` `IQ050301SQFO99` `IQ050301XOXO99` `IQ050302BUNN99` `IQ050401GENI99` `IQ050401KMSH99` `IQ050401SPRO99` `IQ050401WREN99` `IQ050402CRRA99` `IQ050402POWR00` `IQ050403MESU99` `IQ050501LIGH99` `IQ050502POTY99` `IQ050601CAPA99` `IQ050601TRAN99` `IQ050901KORS99` `IQ051001KAFO99` `IQ051001SUNS99`
 
-## From the market-check queues (added 15 Dec, after the automatic picture check)
+## From the market-check queues (15 Dec, after the automatic picture check under the owner's rule of 15 Dec)
 
-These products were never published. They were queued for Duet's market check (`market-check-sa-queue-2026-12-15.md`,
-`market-check-eg-queue-2026-12-15.md`) and taken out of those queues because the automatic check found no usable main
-picture: up to 8 of Taager's gallery photos as they are (`scripts/picture-check.py`), the same photos through the studio
-(`scripts/picture-studio.py`), then 6 frames of Taager's first product video. Script only, no full-size look: a product
-whose photo arrives goes back into the queue for Duet. "Why" sums the flags across the photos tried (the English name is
-the session's reading; the Arabic name is in `taager_catalog`).
+These products were never published. They were queued for Duet's market check and taken out of the queues because no
+Taager picture passes the owner's main-picture rule of 15 Dec under `scripts/picture-check.py` (`rule()`): up to 8 of
+Taager's gallery photos as they are, the same photos through the studio, then 6 frames of Taager's first product video.
+Script only, no full-size look: a product whose photo arrives goes back into the queue for Duet. "Why" lists what failed
+on the photos (the English name is the session's reading; the Arabic name is in `taager_catalog`). The first run, under
+the older and stricter rule, had moved 308 here; 245 of them passed the new rule and went back into the queues.
 
-### Saudi Arabia (235)
-
-| Taager id | SKU | Product | Why |
-|---|---|---|---|
-| 23156 | SA051001ZWT899 | KRAWN SHINEBEST 2-in-1 gas heater and stove | 5 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22207 | SA030101GLH899 | 2-in-1 portable exhaust fan 4 inch | 2 photos: busy background, dark background, on a surface; studio: cut at the border, under 400 px; no video |
-| 21044 | SA050101XGC399 | 4 rechargeable LED lights with remote | 4 photos: busy background, on a surface, cut at the border; studio: under 400 px, cut at the border; video frames fail too |
-| 22727 | SA030301NFP699 | Ruay 5-direction heater 2000W | 1 photo: busy background, dark background; studio: under 400 px; no video |
-| 19215 | SA030106MG0099EC | Waterproof plastic table cover | 4 photos: cut at the border, busy background, dark background; studio: cut at the border, under 400 px; no video |
-| 13568 | SA030107YO0099 | Smart glass wiper | 5 photos: busy background, dark background, cut at the border; studio: under 400 px, cut at the border; no video |
-| 14340 | SA040104WJ0099 | Denx hair brush | 3 photos: busy background, cut at the border, two views in one photo; studio: cut at the border, under 400 px; no video |
-| 22898 | SA030501ADW999 | Reusable microfiber towel roll + steel cup | 1 photo: busy background; studio: under 400 px; no video |
-| 22854 | SA04050300NDTCB00 | Cuticle protection pen 3-pack | 1 photo: busy background, cut at the border; studio: cut at the border; no video |
-| 22176 | SA04050100BORO00 | 2-in-1 dual hair styler + Indian oil bundle | 1 photo: busy background, dark background, two views in one photo; studio: under 400 px; no video |
-| 21898 | SA030107FOAMBU3399 | AC foam cleaner 650ml 3-pack | 1 photo: busy background, on a surface; studio: under 400 px; no video |
-| 22668 | SA040504KZBKF299 | Grey-cover hair dye pen (offer of 3) | 1 photo: busy background, cut at the border; studio: cut at the border; no video |
-| 22208 | SA030302MOBMOB0099 | Hot/cold cooler with AC vent diffuser bundle | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 23202 | SA030501DJD799 | Steam cleaner cleaning bundle | 1 photo: busy background, dark background; studio: under 400 px; no video |
-| 21897 | SA030107FOAMBU299 | AC foam cleaner 650 ml (offer of 2) | 1 photo: busy background, two views in one photo, under 400 px; studio: under 400 px; no video |
-| 17107 | SA0508YS810099 | Feather duster sticks 8-pack | 1 photo: busy background, dark background, cut at the border; studio: under 400 px; no video |
-| 10980 | SA040110WC0099 | Skin tightening device with 3 lights | 2 photos: busy background, dark background, on a surface; studio: under 400 px; video frames fail too |
-| 21261 | SA050301UWL799 | Musical touch piano toy | 4 photos: busy background, dark background, on a surface; studio: under 400 px; video frames fail too |
-| 23180 | SA030501KJY399 | Kitchen set: food dryer, slicer, juicer, 3L chopper | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 23135 | SA040501KMHI0099 | Kemei body shaver 2-pack | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22944 | SA030501RGD399 | Home bundle heater dryer fan | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22926 | SA040501SYR999 | Nigerian beauty and care package | 1 photo: busy background, cut at the border; studio: cut at the border; no video |
-| 22919 | SA030501NBX699 | Food dehydrator, slicer, juicer, chopper bundle | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 22867 | SA030501BKR999 | Camping bundle gas heater and stove | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22738 | SA030107WBU099 | Rechargeable electric window cleaner | 6 photos: busy background, cut at the border, dark background; studio: cut at the border, under 400 px; video frames fail too |
-| 22677 | SA040501RAR499 | Essential hair and body care collection | 1 photo: busy background, dark background; studio: under 400 px; no video |
-| 19981 | SA04040500S00HAMP | Hair dye shampoo with hair mask | 2 photos: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 17770 | SA04050100SF00 | Perfect Look serum and foundation set | 2 photos: two views in one photo, busy background, dark background; studio: ok, under 400 px; no video |
-| 22358 | SA030201JCQ599 | IP65 solar wall light, 8 LEDs | 8 photos: busy background, dark background, on a surface; studio: under 400 px, cut at the border; video frames fail too |
-| 18363 | SA04050100LASHES00 | Eyelash thickening serum with lash oil | 4 photos: busy background, two views in one photo, dark background; studio: under 400 px, cut at the border, ok; no video |
-| 22482 | SA04040100HRS00 | Body hair removal spray with soothing cream | 7 photos: busy background, two views in one photo, under 400 px; studio: under 400 px, cut at the border; video frames fail too |
-| 23140 | SA010MOSBAH0099 | Quran and ruqyah lamp | 8 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 23080 | SA010ADAA0099 | LRC BD-8 solar wall light | 8 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22530 | SA030501CMA999 | Denx 3-in-1 wet/dry vacuum blower + gift | 1 photo: busy background, dark background, cut at the border; studio: under 400 px; no video |
-| 22528 | SA030501HQX899 | DENX 3-in-1 wet/dry/blow vacuum | 1 photo: busy background, dark background, cut at the border; studio: under 400 px; no video |
-| 22498 | SA040508QNDNX0099 | Denx foot massager with neck massager | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22310 | SA040503HDDD0099 | Thermal straightening brush with heat glove | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22253 | SA030501CHP599 | Cordless rotating spray mop | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 22216 | SA04050100SBG00 | Sadour collagen and facial massage set | 1 photo: busy background, cut at the border; studio: under 400 px; no video |
-| 22049 | SA030501KFW199 | TAG glass air fryer 4-in-1 bundle | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 21972 | SA030501YVA299 | Cordless steam iron 2200W with base | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 21742 | SA030501NQY299 | Plastic cabinet 3-tier with clothes rack | 1 photo: busy background, dark background, two views in one photo; studio: under 400 px; no video |
-| 21741 | SA030501CXQ699 | Portable gas stove 2000W + blender bundle | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 21619 | SA030501OGG299 | Rodent and insect repellent tablets set | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 21520 | SA030102FQL799BUNDLE | Smart wall light, motion sensor, up/down | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 21317 | SA030501FBQ199 | Air cooler and heater with mist, 2 pieces | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 20953 | SA030501MRE999 | 12-arm drying rack with electric dryer | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 20934 | SA030501UCE899 | Denx 3-in-1 wet/dry blow vacuum | 1 photo: busy background; studio: under 400 px; no video |
-| 20830 | SA030501NAP199 | Incense stand + 9-tier wardrobe hanger | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 20483 | SA030302AY0099BUNDLE | DLC desert air cooler 20L | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 18888 | SA05050100PACIFIER00 | Rechargeable UV pacifier sterilizer | 5 photos: busy background, two views in one photo, under 400 px; studio: under 400 px; no video |
-| 17275 | SA040501OMBD0000 | Octopus scalp massager + hair dye + comb | 1 photo: busy background, dark background, two views in one photo; studio: under 400 px; no video |
-| 15815 | SA050101YMZ0099 | Car sunshade | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 22259 | SA030501VYA999 | TAG steam cleaner | 1 photo: busy background, dark background, on a surface; studio: cut at the border, under 400 px; no video |
-| 21944 | SA04050400BRU00 | Self-cleaning hair brush (offer of 2) | 1 photo: busy background, on a surface, two views in one photo; studio: ok; no video |
-| 19673 | SA030107FSD699 | P30 smart robot vacuum | 8 photos: busy background, dark background, cut at the border; studio: under 400 px, cut at the border; no video |
-| 17600 | SA05023010099 | Weight lifting hooks | 6 photos: dark background, busy background, cut at the border; studio: under 400 px, cut at the border; no video |
-| 15543 | SA0405010099 | Hair straightener for curly hair + comb | 5 photos: cut at the border, busy background; studio: cut at the border, under 400 px; no video |
-| 14621 | SA010403QA0099 | Solar power bank with flashlight | 8 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 13811 | SA050201NZ0099 | Exercise ball | 3 photos: busy background, on a surface, dark background; studio: under 400 px; no video |
-| 22903 | SA030102TEGKAWA099 | TAG electric slicer with travel iron | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 21675 | SA050101PIJ399 | Foldable small car trash bin | 2 photos: cut at the border, busy background, dark background; studio: cut at the border, under 400 px; no video |
-| 23148 | SA030501NPU899 | Faucet water filter + swivel tap bundle | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 23055 | SA030201QZYRTL399 | Solar rotating garden decoration, 7 colours | 1 photo: busy background, dark background; studio: under 400 px; no video |
-| 22852 | SA04050300NDCB00 | Cuticle protection pen (offer of 2) | 1 photo: busy background, cut at the border; studio: cut at the border; no video |
-| 17813 | SA04050SAD0099 | SADEER lymphatic face brush + vitamin C serum | 1 photo: busy background, cut at the border; studio: cut at the border; video frames fail too |
-| 23038 | SA040501HDT099 | Healthy hair beauty package | 1 photo: busy background, cut at the border; studio: cut at the border; no video |
-| 22950 | SA040501YXQ899 | Complete beauty and radiance package | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22946 | SA040501XXL599 | At-home foot care package | 1 photo: busy background, on a surface, cut at the border; studio: cut at the border; no video |
-| 20009 | SA04050300DSH002 | Dr. Joon black hair colour shampoo, 2 bottles | 2 photos: two views in one photo, busy background, dark background; studio: ok, cut at the border; no video |
-| 23174 | SA030108ENG999 | Pet hair removal glove | 8 photos: busy background, dark background, on a surface; studio: under 400 px, cut at the border; no video |
-| 23075 | SA030201EHQ699 | Rechargeable solar camping lantern | 6 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22630 | SA04050300ABCC00 | Khalaba radiance cream 2-pack | 1 photo: busy background, cut at the border; studio: cut at the border; no video |
-| 22485 | SA04030500FBLH00 | 2-in-1 hair styler package with gift | 1 photo: busy background, dark background, cut at the border; studio: under 400 px; no video |
-| 22355 | SA04010800MSGGUN00 | Deep-tissue massage gun, 7 heads | 1 photo: busy background, cut at the border; studio: cut at the border; no video |
-| 22040 | SA05030500BTE00 | Ring hair straightening brush + heat glove | 1 photo: busy background, on a surface, two views in one photo; studio: under 400 px; no video |
-| 22000 | SA030109QRTE799 | Insect protection bundle | 1 photo: busy background; studio: under 400 px; no video |
-| 21997 | SA030109SOGK899 | Kitchen saving bundle, 4 products | 1 photo: busy background, on a surface, cut at the border; studio: under 400 px; no video |
-| 21806 | SA030101WAP399 | No-drill cable organizer | 6 photos: busy background, dark background, cut at the border; studio: cut at the border, under 400 px; video frames fail too |
-| 21751 | SA030107FOBUD99 | Reusable antibacterial kitchen towels | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 21522 | SA030109ACG999BUNDLE | Aluminium stretch food covers, 36 pieces | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 20841 | SA030501WQF099 | Tile reform repair paste 2-pack | 1 photo: busy background, cut at the border; studio: cut at the border, under 400 px; no video |
-| 18845 | SA04010700ODOR00 | Sumifun herbal body odor cream | 4 photos: busy background, dark background, cut at the border; studio: cut at the border, under 400 px; no video |
-| 11762 | SA040402LO0099 | Handmade cologne bath soap for men | 8 photos: busy background, dark background, on a surface; studio: under 400 px; video frames fail too |
-| 22627 | SA040501XXQ199 | Hair styling and cutting care set | 1 photo: busy background, cut at the border; studio: cut at the border; no video |
-| 22598 | SA040501JHM999 | Hydration set for dry hair | 1 photo: busy background, cut at the border; studio: cut at the border; no video |
-| 22558 | SA04050300GDTTF00 | Safflower and rose body oil duo | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22221 | SA030501CSD999 | Smart ceramic stove + German blender bundle | 2 photos: busy background, dark background, cut at the border; studio: cut at the border, under 400 px; no video |
-| 19884 | SA03010D10099BUNDLE | Water bottle with pill organizer bag | 2 photos: busy background, dark background, under 400 px; studio: under 400 px, ok; no video |
-| 14119 | SA040104IG0099BH | DENX DX1346 hair curler | 2 photos: cut at the border, two views in one photo, busy background; studio: cut at the border; no video |
-| 9591 | SA051001BU0099 | Folding camping chair with side table | 5 photos: cut at the border, busy background; studio: cut at the border; no video |
-| 22594 | SA04040500FEETM00 | Foot peeling mask 5-pack | 1 photo: busy background, on a surface, cut at the border; studio: cut at the border; no video |
-| 21014 | SA030302WU30099 | Mist sprayer 30m, 30 nozzles | 1 photo: busy background, dark background; studio: under 400 px; no video |
-| 15478 | SA030501AX0099 | 40m misting system 40 nozzles | 2 photos: busy background, dark background, on a surface; studio: under 400 px, cut at the border; no video |
-| 20359 | SA010KUWAJIA | Kuwajia KH-51 smart power cut-off adapter | 4 photos: under 400 px, busy background, two views in one photo; studio: under 400 px; video frames fail too |
-| 16363 | SA03010100991 | Denix 240V wet and dry vacuum | 3 photos: busy background, dark background, cut at the border; studio: cut at the border; video frames fail too |
-| 13496 | SA051001OQ0099 | Camping headlamp | 8 photos: on a surface, busy background, under 400 px; studio: under 400 px; video frames fail too |
-| 13331 | SA030301RB0099 | Portable clothes and shoe dryer | 3 photos: dark background, busy background, cut at the border; studio: cut at the border, under 400 px, ok; video frames fail too |
-| 23039 | SA040501UDA299 | Natural hair and beauty care set | 1 photo: busy background, cut at the border; studio: cut at the border; no video |
-| 9706 | SA050106WA0099 | Cordless handheld vacuum 3-in-1 | 2 photos: busy background, cut at the border, dark background; studio: cut at the border, under 400 px; no video |
-| 23207 | SA030501VWR999 | 2-in-1 heater and dryer + AC vent gift | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 23205 | SA030501FMH299 | Ruay motion-sensor light strip + tape | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 23189 | SA030501DRV099 | Kitchen bundle ceramic stove 3500W, mincer | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 23185 | SA030501ZSZ199 | Trip set: 3 camping chairs + folding table | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 19059 | SA01030A6020099 | 3-in-1 charging station | 8 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 13495 | SA050101PS0099 | LED light glove for camping and work | 5 photos: cut at the border, busy background, dark background; studio: cut at the border, under 400 px; no video |
-| 13206 | SA030201VP0099 | Adhesive child fridge door lock | 5 photos: busy background, two views in one photo; studio: under 400 px; no video |
-| 4461 | SA010401QC0000 | Quran speaker with lamp and digital clock | 4 photos: busy background, cut at the border, under 400 px; studio: under 400 px, cut at the border; no video |
-| 22496 | SA04030500GOC00 | Oil-applicator hair comb (offer of 2) | 1 photo: busy background, dark background, under 400 px; studio: under 400 px; no video |
-| 21852 | SA030401SQH299 | Multifunction ceramic stove | 2 photos: busy background, dark background, under 400 px; studio: under 400 px, cut at the border; no video |
-| 11033 | SA050101OD0099 | USB car LED light | 2 photos: cut at the border, busy background, dark background; studio: cut at the border; no video |
-| 23022 | SA030108FBUOOFC599 | Portable washing machine + hidden clothesline | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22951 | SA030501UDU599 | Home bundle robot vacuum, TAG steam cleaner, mandoline | 1 photo: busy background, on a surface, two views in one photo; studio: ok; no video |
-| 22949 | SA030501IUG299 | Two-tier dish rack + soap brush set | 1 photo: busy background, on a surface, two views in one photo; studio: ok; no video |
-| 22894 | SA03010MRHGW700P99 | Microfiber towel roll with portable washer | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22875 | SA040501RQY899 | Natural radiance and beauty routine set | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 22849 | SA030501RKK699 | Speed pipe leak repair bundle | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 20646 | SA03010A3J0099 | Portable velvet baby crib | 1 photo: busy background, cut at the border; studio: cut at the border; video frames fail too |
-| 19459 | SA050106AOXLY099 | Car scratch remover | 2 photos: busy background, dark background, cut at the border; studio: cut at the border, under 400 px; no video |
-| 22625 | SA030501YBL799 | Stove splash guard and foil covers bundle | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 22569 | SA040501TKM299 | Hair styling and colouring collection | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 22503 | SA030104WNWKSP899 | Touch-screen air fryer + 2 gifts | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 22473 | SA030501ZZU899 | Home cleaning bundle: toilet gel and tablets | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22469 | SA030501EJT599 | Kitchen bundle: blender with grinder | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22391 | SA030501WDR599 | Ceramic electric stove 3500W + mincer bundle | 1 photo: busy background, dark background, on a surface; studio: cut at the border, under 400 px; no video |
-| 22334 | SA030501YMKNEW299 | Triple bundle: 3-in-1 vacuum, handheld, steam cleaner | 1 photo: busy background, dark background, cut at the border; studio: cut at the border, under 400 px; no video |
-| 22258 | SA030107MBTUJV999 | 2-in-1 robot vacuum and mop | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22230 | SA030501YKS199 | Home bundle: blender + ceramic stove | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 22128 | SA030501SJV599 | Sink sponge holder + food strainer set | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22023 | SA030501YMK299 | DENX triple bundle: 3-in-1 vacuum, handheld, steamer | 1 photo: busy background, dark background; studio: under 400 px; no video |
-| 21962 | SA030106EMGIFT99 | Foldable garden chair-bed | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 21315 | SA030501SXO599 | Mist cooler and heater + AC foam cleaner | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 20975 | SA030501GHJ399 | DENX 100W solar floodlight with remote bundle | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 20641 | SA03040910099 | Wireless handheld electric cutter | 1 photo: busy background, on a surface; studio: under 400 px; no video |
-| 20381 | SA030501PDX699 | Magic foam cleaner + roller wall paint brush | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 20018 | SA030107FOAM99BUNDLE | Magic foam cleaner | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 19935 | SA03010D10099BUNDLE3 | Water bottle with pill organiser 3-pack | 1 photo: busy background, on a surface, cut at the border; studio: under 400 px; no video |
-| 6282 | SA030101TILE99 | Tile floor and wall repair paste | 2 photos: busy background, cut at the border, two views in one photo; studio: under 400 px, cut at the border; no video |
-| 23048 | SA010SAB0099 | V98 ultrasonic aroma diffuser humidifier | 8 photos: busy background, dark background, on a surface; studio: under 400 px; video frames fail too |
-| 22573 | SA040501CGF699 | Foot exfoliating mask and moisturizing socks (3) | 1 photo: busy background, on a surface, cut at the border; studio: cut at the border, under 400 px; no video |
-| 20852 | SA010SSS020 | Wi-Fi protection adapter | 4 photos: busy background, under 400 px, on a surface; studio: under 400 px; video frames fail too |
-| 20657 | SA050301GCO299 | Bouncy exercise balls | 2 photos: on a surface, under 400 px, busy background; studio: under 400 px; video frames fail too |
-| 18130 | SA0510341001199 | Magic pop-up travel tent | 2 photos: busy background, dark background, on a surface; studio: cut at the border, ok; no video |
-| 17228 | SA010403SO99 | Electronic floodlight with remote | 8 photos: busy background, dark background, under 400 px; studio: under 400 px, cut at the border; no video |
-| 22187 | SA030109HOBAB299 | Drain unclogging granules | 2 photos: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 21356 | SA030109ACG999 | Aluminium elastic food covers 36 pieces 36cm | 2 photos: busy background, cut at the border, dark background; studio: cut at the border, under 400 px; no video |
-| 21798 | SA030109RMQE199 | Waterproof gap filler paste 5 pieces | 3 photos: busy background, dark background, on a surface; studio: under 400 px, cut at the border; no video |
-| 21235 | SA040507ONEW00099 | Thermal compression knee support 2-pack | 4 photos: busy background, cut at the border; studio: cut at the border, under 400 px; no video |
-| 21131 | SA030101WCBUN0099 | Floor drain anti-clog set, 6 pieces | 2 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 18265 | SA0304RAFAT2899 | Automatic fruit and vegetable peeler | 3 photos: busy background, dark background, cut at the border; studio: under 400 px, cut at the border; no video |
-| 18248 | SA0301060UI099 | Glow-in-the-dark star stickers | 6 photos: busy background; studio: under 400 px; no video |
-| 17792 | SA03001014R0099 | Waterproof shading glass paint | 5 photos: busy background, dark background, cut at the border; studio: under 400 px, cut at the border; no video |
-| 16294 | SA040107PSO0099 | Pumpkin seed oil | 5 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 15154 | SA030202HX0099 | 18m misting system 18 nozzles | 5 photos: busy background, dark background, on a surface; studio: under 400 px, cut at the border; no video |
-| 14316 | SA050103TK0099 | MagCharge 2-in-1 magnetic wireless car mount | 4 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 14244 | SA010403BS0099 | ZigBee door and window sensor | 7 photos: busy background, on a surface, two views in one photo; studio: under 400 px; no video |
-| 14225 | SA030401BD0099 | 4-in-1 slicer and strainer | 6 photos: busy background, cut at the border, dark background; studio: under 400 px, cut at the border; no video |
-| 14105 | SA030401ON0099BH | Meat grinder DX3218 | 2 photos: cut at the border, busy background, on a surface; studio: cut at the border, under 400 px; no video |
-| 23131 | SA030501ZAA899 | Kitchen bundle cooking bags and food covers | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 23068 | SA030108NIDFFC599 | Retractable wall clothesline + washer feet | 1 photo: busy background, dark background, cut at the border; studio: under 400 px; no video |
-| 22870 | SA030109SBUDZN799 | Aluminium zip freezer bags, 2 packs of 24 | 1 photo: busy background, dark background; studio: under 400 px; no video |
-| 22851 | SA04050700WEFTFF00 | Collagen forehead wrinkle strips 3-pack | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 20220 | SA030402GTJ299 | Adhesive cutlery organizer with cover | 1 photo: busy background, dark background, on a surface; studio: under 400 px; video frames fail too |
-| 13396 | SA010106WL0099 | Bluetooth mouse | 2 photos: under 400 px, busy background, dark background; studio: under 400 px, cut at the border; video frames fail too |
-| 22628 | SA030401GIFTUIA799 | Portable electric stove 3500W + gift | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22261 | SA03010SRUIBUDE799 | Strong double-sided mesh tape | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 9775 | SA030401SFAS99 | Silver Crest blender grinder | 1 photo: under 400 px; studio: under 400 px; no video |
-| 17935 | SA04030300BS00 | Gentle body exfoliating gel | 7 photos: dark background, busy background, cut at the border; studio: cut at the border, under 400 px; no video |
-| 22923 | SA040501WSX599 | Complete men's care collection | 1 photo: busy background, dark background; studio: under 400 px; no video |
-| 21063 | SA030202NAMBO99 | 30m garden hose offer | 2 photos: busy background, cut at the border, dark background; studio: under 400 px; no video |
-| 19329 | SA030401NPA199 | Denx 3L meat grinder | 2 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 18897 | SA04050100EQQUAL00 | EQQUAL BERRY vitamin C and serum glow set | 2 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 13156 | SA040303IQ0099 | Beard oil | 8 photos: busy background, dark background, cut at the border; studio: cut at the border, under 400 px; no video |
-| 21827 | SA030109PBTREW299 | 12L air fryer + 50 baking papers | 2 photos: busy background, dark background, cut at the border; studio: cut at the border, under 400 px; no video |
-| 23163 | SA030101GYV899 | Plug-in UV LED insect trap | 7 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 23025 | SA010403SO8N | Large solar LED floodlight | 7 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22344 | SA04050100LOABB00 | Silicone loofah spa set with spray | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 22196 | SA030103JIBBUNL099 | Orthopedic back and seat support 2-pack | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 21840 | SA030109MXJNEW299 | Drain and pipe unclogging granules | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 18908 | SA040101MIES99EC | Small hair straightener | 1 photo: busy background, two views in one photo; studio: under 400 px; no video |
-| 22138 | SA04030300DSF00 | Double-sided foot file | 6 photos: busy background, on a surface, dark background; studio: under 400 px, cut at the border; video frames fail too |
-| 22850 | SA04050700WEFFF00 | Collagen forehead smoothing strips, 2 packs | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 11144 | SA040301KAOR99 | Black kohl 100g | 1 photo: busy background; studio: under 400 px; no video |
-| 23175 | SA030401RFG099 | Hourglass olive pickle jar with strainer | 8 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22314 | SA04050300ROV00 | Rose oil with African loofah 3-pack | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 22110 | SA04050400BULOO0 | Bubble Mousse dye shampoo with mashat mask | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 21122 | SA0304010BUN099 | Electric vegetable peeler with gifts | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 19034 | SA04010900TP00EC | Natural whitening toothpaste | 7 photos: busy background, cut at the border, dark background; studio: under 400 px, cut at the border; no video |
-| 18274 | SA04010900TP00 | Natural whitening toothpaste | 6 photos: busy background, cut at the border, two views in one photo; studio: ok, under 400 px, cut at the border; no video |
-| 17936 | SA04030300LM00 | Collagen lip mask, berry | 6 photos: busy background, dark background, two views in one photo; studio: under 400 px, cut at the border; no video |
-| 16648 | SA01040KD99 | Thermal printer paper, 50 sheets | 4 photos: busy background, under 400 px, cut at the border; studio: under 400 px, cut at the border; video frames fail too |
-| 19898 | SA030106MG0099BUNDLE | Anti-scratch surface protector film | 2 photos: busy background, dark background, cut at the border; studio: cut at the border, under 400 px; no video |
-| 19895 | SA030401SSMA99BUNDLE | Qatayef maker | 2 photos: busy background, on a surface, cut at the border; studio: cut at the border, under 400 px; no video |
-| 19890 | SA030106VU0099BUNDLE | Marble alternative panels 30x60 2-pack | 2 photos: busy background, dark background, cut at the border; studio: under 400 px, cut at the border; no video |
-| 19882 | SA030102PNB099BUNDLE | Eid star and crescent lights | 2 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 17888 | SA040301EASY0099EC2 | Peter Thomas Roth instant eye firming cream | 2 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 5602 | SA030201KH0099 | Solar powered floodlight | 4 photos: under 400 px, busy background, dark background; studio: under 400 px; no video |
-| 23147 | SA040501DHH799 | Body comfort and care package | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 10407 | SA050401NS0014 | Solder wire spool 25g | 5 photos: on a surface, under 400 px, busy background; studio: under 400 px, cut at the border; no video |
-| 13681 | SA040305SO0099 | Body composition scale | 6 photos: busy background, dark background, cut at the border; studio: under 400 px, cut at the border; no video |
-| 7456 | SA030106BGHS99 | Anti-gravity humidifier | 7 photos: busy background, dark background, on a surface; studio: under 400 px, cut at the border; no video |
-| 22444 | SA04040100FEETM00 | Foot peeling mask | 1 photo: busy background, on a surface, cut at the border; studio: cut at the border; no video |
-| 23138 | SA030501HLV799 | Roof waterproofing set: sealant, brush, foil tape | 1 photo: busy background, dark background; studio: under 400 px; no video |
-| 23054 | SA03040BOMB80099 | Electric shoe dryer with gifts | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 22876 | SA040501SPH099 | Foot moisturizing and softening care | 1 photo: busy background; studio: under 400 px; no video |
-| 22571 | SA040501XLE499 | Shoe insoles and toe separators set | 1 photo: busy background, cut at the border; studio: cut at the border; no video |
-| 22556 | SA040501BTC199 | Dental care and whitening package | 1 photo: busy background, cut at the border; studio: cut at the border; no video |
-| 22099 | SA030501QTL899 | Foldable travel iron | 1 photo: busy background, dark background, two views in one photo; studio: under 400 px; no video |
-| 21831 | SA030501QIK399 | Ceramic stove and rice cooker duo | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 20075 | SA040301NR0000CNF | Nail polish remover wipes | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 7424 | SA030101UNYS99 | Automatic retractable door closer | 6 photos: busy background, dark background, on a surface; studio: cut at the border, under 400 px, ok; no video |
-| 19285 | SA050401BXO699 | Hinge LED closet light | 5 photos: busy background, dark background, under 400 px; studio: under 400 px, cut at the border; no video |
-| 19031 | SA050301WRD999 | Cotton plush puppy toy | 1 photo: cut at the border; studio: cut at the border; no video |
-| 22504 | SA040501EVR199 | Foot care package | 1 photo: busy background, on a surface, two views in one photo; studio: cut at the border, under 400 px; no video |
-| 12035 | SA040301SB0099 | SP-4 probiotic whitening toothpaste | 1 photo: busy background, two views in one photo, cut at the border; studio: cut at the border; no video |
-| 15125 | SA040305ZC8999CONS | Beard shaving apron | 3 photos: busy background, cut at the border, two views in one photo; studio: under 400 px, cut at the border; video frames fail too |
-| 19561 | SA050106DJP699 | Car headlight cleaning spray | 3 photos: two views in one photo, dark background, busy background; studio: ok, under 400 px; video frames fail too |
-| 14949 | SA030202SHH099 | DLC smokeless instant grill | 1 photo: busy background, cut at the border; studio: cut at the border; no video |
-| 13018 | SA050101DR0099 | Car charger | 3 photos: busy background, under 400 px, dark background; studio: under 400 px, cut at the border; no video |
-| 12439 | SA030101RK0099 | Children's tableware set | 6 photos: busy background, cut at the border, dark background; studio: cut at the border, under 400 px; no video |
-| 16513 | SA0401080099EC | Electric leg massager | 1 photo: busy background, cut at the border; studio: cut at the border; no video |
-| 21519 | SA030401VNR899 | 6-piece knife set with 2 cutting boards | 2 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 19336 | SA030501ROMA21209 | Denx 3-in-1 vacuum 10L with microwave fryer bundle | 2 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 18462 | SA030501ROMA1209 | 3-in-1 vacuum 10L + microwave offer | 2 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 17563 | SA030501KMA12099 | 3-in-1 wet/dry/blow vacuum 10L set | 2 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 19990 | SA030501SSS299 | DLC desert air cooler 4L | 1 photo: busy background, on a surface; studio: under 400 px; no video |
-| 19988 | SA030501JMM299 | Denx air fryer 12L with DLC cooler | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 16801 | SA0501071047091 | National Day car bonnet cover | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 6854 | SA030402ATAS99 | Fruit peeling tool | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 18809 | SA030CHEF010099EC | Super Chef 18-program glass kettle | 3 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 11548 | SA040501BF0099 | Ithmid black kohl 100g + kohl pot | 3 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 16805 | SA050101047094 | National Day green medal | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 16804 | SA050101047099 | Saudi National Day medal | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 16802 | SA050101047091 | Saudi flag | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 12440 | SA030101HI0099 | Silicone pot holders, 2 pcs | 8 photos: busy background, dark background, on a surface; studio: under 400 px, cut at the border; no video |
-
-### Egypt (73)
+### Saudi Arabia (48)
 
 | Taager id | SKU | Product | Why |
 |---|---|---|---|
-| 19930 | EG050501EBFB99 | Baby head-shaping support pillow | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 13939 | EG030201LOKJ99 | Long-range strong light flashlight | 1 photo: busy background, cut at the border; studio: under 400 px; no video |
-| 17194 | EG030401BOTG9 | Electric hot plate cooker | 6 photos: cut at the border, busy background, on a surface; studio: cut at the border, under 400 px; no video |
-| 17498 | EG030401OZ16K99 | Bed headboard cover 160cm cashmere | 5 photos: busy background, dark background, on a surface; studio: cut at the border, under 400 px; no video |
-| 10639 | EG040501YEFL99 | Yes hair remover + rechargeable eyebrow trimmer | 1 photo: busy background, on a surface; studio: under 400 px; no video |
-| 1070 | 03RSCS06 | Car dent repair puller tool | 2 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 14348 | EG030108GOBL13 | Gobelin sofa cover olive | 1 photo: busy background, dark background, on a surface; studio: ok; no video |
-| 21601 | EG010403CSA99 | Hidden camera detector | 5 photos: busy background, dark background, on a surface; studio: under 400 px, cut at the border; no video |
-| 13338 | EG040304SXCV99 | Japanese repair shampoo for damaged hair | 4 photos: busy background, cut at the border, dark background; studio: cut at the border, under 400 px; no video |
-| 3046 | 050301RK0099 | Line-following robot toy | 7 photos: busy background, dark background, cut at the border; studio: under 400 px, cut at the border; no video |
-| 16817 | EG050301SLVM99 / EG050301SLBM99 / EG050301SLSM99 / EG050301SLGK99 | Kids race car chase toy | 3 photos: cut at the border, busy background; studio: cut at the border; no video |
-| 17452 | EG0105030MJ3500 | MJ-35 magnetic wireless power bank | 3 photos: busy background, cut at the border, dark background; studio: under 400 px, cut at the border; no video |
-| 20456 | EG040501BVOE99 | Blue Peptide serum + lifting face mask | 8 photos: busy background, cut at the border, dark background; studio: cut at the border, under 400 px; no video |
-| 10796 | EG040401BIKI99 | Bikini Palm trimmer | 3 photos: busy background, dark background, cut at the border; studio: cut at the border, under 400 px; no video |
-| 10811 | EG040501VREW99 | Rosemary shampoo, conditioner and hair mask set | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 11008 | EG030501LKMN45 | USB smart LED light, 2 pieces light brown | 1 photo: dark background, under 400 px; studio: under 400 px; no video |
-| 16146 | EG030107MSHH99C531 | CONS triple spray floor mop | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 3281 | 050103CH0009 | Kids multipurpose safety seat | 7 photos: busy background, dark background, under 400 px; studio: under 400 px, ok, cut at the border; no video |
-| 4870 | EG040107ERMI99 | Ear cleaning device | 6 photos: busy background, dark background, cut at the border; studio: under 400 px, cut at the border; video frames fail too |
-| 467 | 03REMT99 | Nova electronic mosquito zapper | 6 photos: busy background, dark background, on a surface; studio: under 400 px, cut at the border; no video |
-| 21387 | EG010601INAC00 | Smart auto-off charger + 2-in-1 cable | 2 photos: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 18649 | EG030108FDA99 | Jacquard fur duvet cover set beige | 8 photos: busy background, dark background, on a surface; studio: under 400 px, cut at the border; no video |
-| 18067 | EG030401D2P99 | Deep cleaning spray, 2 pieces | 5 photos: cut at the border, busy background, dark background; studio: cut at the border, under 400 px; no video |
-| 10865 | EG030302BNKK99 | Rechargeable oscillating fan | 2 photos: cut at the border, dark background; studio: under 400 px; no video |
-| 7354 | EG030402TSWS99 | SWS faucet water filter, 2 pieces | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 13166 | EG050901JILY99 | Glowing jellyfish lamp | 7 photos: busy background, dark background, on a surface; studio: under 400 px, cut at the border; no video |
-| 16354 | EG040501EKLI99 | 2-in-1 scalp massage brush + hair serum | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 20063 | EG030108SO8F99 | Tablecloth + 8 dining chair covers | 5 photos: busy background, cut at the border, dark background; studio: cut at the border; no video |
-| 14905 | EG040303ZMMN99 | Olay Paradise mango yogurt body lotion | 3 photos: busy background, dark background, cut at the border; studio: cut at the border, under 400 px; no video |
-| 14901 | EG040303AUYW99 | Olay Paradise camel milk white musk lotion | 4 photos: on a surface, under 400 px, busy background; studio: under 400 px; no video |
-| 7702 | EG030403AKYA99 | Refill bags for bag sealer | 6 photos: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 956 | 01RBQP06 | Buds Q Pro earbuds | 4 photos: busy background, dark background, two views in one photo; studio: under 400 px; no video |
-| 13515 | EG030108COVB44 | Large sofa cover set + 3 napkins brown | 1 photo: busy background, dark background, under 400 px; studio: under 400 px; no video |
-| 10340 | EG050301TAFE99 | Glowing foam glider plane | 1 photo: busy background, dark background; studio: under 400 px; no video |
-| 23105 | EG030405MSCS99 | Magic cleaning sponge | 1 photo: busy background, dark background, under 400 px; studio: under 400 px; no video |
-| 23095 | EG030405UMCS99 | Cupcake mould 6 cups | 1 photo: busy background, dark background; studio: under 400 px; no video |
-| 21479 | EG030108B120GM99 | Zippered mattress cover 120cm grey | 1 photo: busy background, dark background, two views in one photo; studio: ok; no video |
-| 19623 | EG030402SUG99 | Sausage stuffer with 3 steel tubes | 1 photo: busy background, cut at the border; studio: cut at the border; no video |
-| 12459 | EG050901FADA99 | Astronaut galaxy projector | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 194 | HA0101 | Activated carbon faucet water filter | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 13602 | EG010206WB0000 | Mini sticker printer, 2 pieces | 4 photos: cut at the border, busy background, dark background; studio: cut at the border, under 400 px; no video |
-| 19926 | EG050301BHBO99 | Kids ball pit play house | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 17176 | EG040107JNBV99 | Head massager | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 18066 | EG030401SP99 | Deep cleaning spray | 4 photos: cut at the border, busy background, dark background; studio: cut at the border, under 400 px; no video |
-| 17497 | EG030401OZ18K99 | Bed headboard cover 180 cm cashmere | 5 photos: busy background, dark background, cut at the border; studio: cut at the border, under 400 px; no video |
-| 12608 | EG030501SVVL99NEW | Silver Crest 6L air fryer + silicone mould + spray | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 16052 | EG010102SO90B0 | Soundcore Bass Up wireless earbuds | 7 photos: busy background, dark background, on a surface; studio: under 400 px, cut at the border; no video |
-| 13427 | EG030401BLEN99 | Hand blender | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 8879 | EG030501MBSH99 | 3-in-1 drum grater, 2 pieces | 1 photo: busy background, dark background, on a surface; studio: cut at the border; no video |
-| 18113 | EG050701PSSP99 | Pink Stuff paste + deep cleaning spray | 8 photos: cut at the border, busy background, dark background; studio: cut at the border, under 400 px; no video |
-| 12132 | EG010401XLU99 | Trendy Speaker G Bluetooth | 3 photos: busy background, under 400 px, cut at the border; studio: under 400 px, cut at the border; no video |
-| 9726 | EG010502CHAR99 | Joyroom Type-C to Lightning cable 3m 20W | 3 photos: busy background, two views in one photo, under 400 px; studio: under 400 px, cut at the border; no video |
-| 4811 | EG30101NAMS99 | Magic mosquito zapper | 4 photos: under 400 px, busy background, dark background; studio: under 400 px; no video |
-| 12942 | EG030501SHAM99 | LED candle set 4 pieces | 1 photo: cut at the border; studio: cut at the border; no video |
-| 10758 | EG050301PMQW99 | Magnetic sticks 36 pieces | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 14904 | EG040303QQUU99 | Paradise jasmine yogurt body product | 3 photos: under 400 px, on a surface, busy background; studio: under 400 px; no video |
-| 10730 | EG030401GALX99 | Galaxy Gold blender + grinder | 3 photos: busy background, cut at the border, on a surface; studio: cut at the border; no video |
-| 14028 | EG030106SKJM99 | Light-up star curtain | 1 photo: busy background, dark background, cut at the border; studio: cut at the border, under 400 px; no video |
-| 10200 | EG030501SAMN99 | Fruit juicer + yogurt maker | 2 photos: busy background, dark background; studio: under 400 px; no video |
-| 14614 | EG030501NEWW99 | Electronic mosquito zapper | 6 photos: cut at the border, busy background, on a surface; studio: cut at the border, under 400 px; no video |
-| 20688 | EG040302WHIT99 | White musk body scent | 4 photos: busy background, under 400 px, dark background; studio: under 400 px; no video |
-| 10224 | EG030101SAKK99C33 | Mosquito zapper | 3 photos: busy background, dark background, cut at the border; studio: under 400 px; no video |
-| 23106 | EG030405KKCS99 | Kids silicone spoon and fork | 1 photo: busy background, on a surface, cut at the border; studio: cut at the border, under 400 px; no video |
-| 20856 | EG030401MR99 | Electric meat mincer stainless 5L 400W | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 18071 | EG050701AP99 | Portable heater 1500W + back support cushion | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 17214 | EG050401MSE99 | Smart multifunction screwdriver | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 13672 | EG050201QOXM99 | Musical boxing target board | 1 photo: busy background, dark background, cut at the border; studio: cut at the border; no video |
-| 8709 | EG040108BLUE99 | Foot massager | 1 photo: busy background, dark background; studio: under 400 px; no video |
-| 5615 | EG030501HA0199 | Easy-fit faucet filter, 2 pieces | 1 photo: busy background, dark background, on a surface; studio: cut at the border, under 400 px; no video |
-| 239 | 06CSMG99 | Star Master projector lamp | 1 photo: busy background, dark background, on a surface; studio: under 400 px; no video |
-| 7336 | EG040303SOCK99 | Silicone foot exfoliating and moisturising socks | 4 photos: busy background, two views in one photo, on a surface; studio: under 400 px, cut at the border; no video |
-| 9723 | EG010203VIDV99 | VIDVIE BT859 Bluetooth neckband headset | 6 photos: cut at the border, dark background, on a surface; studio: cut at the border, under 400 px, blurred; video frames fail too |
-| 10346 | EG040101VGGH99 | VGR V-391 shaver | 1 photo: busy background, dark background, two views in one photo; studio: cut at the border, under 400 px; no video |
+| 22854 | SA04050300NDTCB00 | Cuticle protection pen 3-pack | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 22668 | SA040504KZBKF299 | Grey-cover hair dye pen (offer of 3) | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 23180 | SA030501KJY399 | Kitchen set: food dryer, slicer, juicer, 3L chopper | 1 photo: added text; studio: product cut off; no video |
+| 22926 | SA040501SYR999 | Nigerian beauty and care package | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 22919 | SA030501NBX699 | Food dehydrator, slicer, juicer, chopper bundle | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 19981 | SA04040500S00HAMP | Hair dye shampoo with hair mask | 2 photos: product cut off by the frame; studio: product cut off; no video |
+| 22253 | SA030501CHP599 | Cordless rotating spray mop | 1 photo: added text; studio: product cut off; no video |
+| 15815 | SA050101YMZ0099 | Car sunshade | 1 photo: added text; studio: product cut off; no video |
+| 22259 | SA030501VYA999 | TAG steam cleaner | 1 photo: added text; studio: product cut off; no video |
+| 23148 | SA030501NPU899 | Faucet water filter + swivel tap bundle | 1 photo: product cut off by the frame; studio: product cut off; no video |
+| 22852 | SA04050300NDCB00 | Cuticle protection pen (offer of 2) | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 23038 | SA040501HDT099 | Healthy hair beauty package | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 22946 | SA040501XXL599 | At-home foot care package | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 22630 | SA04050300ABCC00 | Khalaba radiance cream 2-pack | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 22355 | SA04010800MSGGUN00 | Deep-tissue massage gun, 7 heads | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 20841 | SA030501WQF099 | Tile reform repair paste 2-pack | 1 photo: added text; studio: product cut off; no video |
+| 22627 | SA040501XXQ199 | Hair styling and cutting care set | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 22598 | SA040501JHM999 | Hydration set for dry hair | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 14119 | SA040104IG0099BH | DENX DX1346 hair curler | 2 photos: added text, collage, product cut off by the frame; studio: product cut off; no video |
+| 9591 | SA051001BU0099 | Folding camping chair with side table | 5 photos: product cut off by the frame; studio: product cut off; no video |
+| 22594 | SA04040500FEETM00 | Foot peeling mask 5-pack | 1 photo: product cut off by the frame; studio: product cut off; no video |
+| 23039 | SA040501UDA299 | Natural hair and beauty care set | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 23207 | SA030501VWR999 | 2-in-1 heater and dryer + AC vent gift | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 11033 | SA050101OD0099 | USB car LED light | 2 photos: product cut off by the frame; studio: product cut off; no video |
+| 22875 | SA040501RQY899 | Natural radiance and beauty routine set | 1 photo: product cut off by the frame; studio: product cut off; no video |
+| 22849 | SA030501RKK699 | Speed pipe leak repair bundle | 1 photo: added text; studio: product cut off; no video |
+| 22569 | SA040501TKM299 | Hair styling and colouring collection | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 22503 | SA030104WNWKSP899 | Touch-screen air fryer + 2 gifts | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 22391 | SA030501WDR599 | Ceramic electric stove 3500W + mincer bundle | 1 photo: added text; studio: product cut off; no video |
+| 22230 | SA030501YKS199 | Home bundle: blender + ceramic stove | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 22573 | SA040501CGF699 | Foot exfoliating mask and moisturizing socks (3) | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 22187 | SA030109HOBAB299 | Drain unclogging granules | 2 photos: added text, product cut off by the frame; studio: product cut off; no video |
+| 23131 | SA030501ZAA899 | Kitchen bundle cooking bags and food covers | 1 photo: added text; studio: product cut off; no video |
+| 22851 | SA04050700WEFTFF00 | Collagen forehead wrinkle strips 3-pack | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 22261 | SA03010SRUIBUDE799 | Strong double-sided mesh tape | 1 photo: added text; studio: product cut off; no video |
+| 22344 | SA04050100LOABB00 | Silicone loofah spa set with spray | 1 photo: added text; studio: product cut off; no video |
+| 22196 | SA030103JIBBUNL099 | Orthopedic back and seat support 2-pack | 1 photo: added text; studio: product cut off; no video |
+| 21840 | SA030109MXJNEW299 | Drain and pipe unclogging granules | 1 photo: product cut off by the frame; studio: product cut off; no video |
+| 22850 | SA04050700WEFFF00 | Collagen forehead smoothing strips, 2 packs | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 23147 | SA040501DHH799 | Body comfort and care package | 1 photo: added text; studio: product cut off; no video |
+| 22444 | SA04040100FEETM00 | Foot peeling mask | 1 photo: product cut off by the frame; studio: product cut off; no video |
+| 22571 | SA040501XLE499 | Shoe insoles and toe separators set | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 22556 | SA040501BTC199 | Dental care and whitening package | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 19031 | SA050301WRD999 | Cotton plush puppy toy | 1 photo: product cut off by the frame; studio: product cut off; no video |
+| 22504 | SA040501EVR199 | Foot care package | 1 photo: collage, added text; studio: product cut off; no video |
+| 12035 | SA040301SB0099 | SP-4 probiotic whitening toothpaste | 1 photo: collage, product cut off by the frame, added text; studio: product cut off; no video |
+| 14949 | SA030202SHH099 | DLC smokeless instant grill | 1 photo: added text; studio: product cut off; no video |
+| 16513 | SA0401080099EC | Electric leg massager | 1 photo: product cut off by the frame; studio: product cut off; no video |
+
+### Egypt (15)
+
+| Taager id | SKU | Product | Why |
+|---|---|---|---|
+| 16817 | EG050301SLVM99 / EG050301SLBM99 / EG050301SLSM99 / EG050301SLGK99 | Kids race car chase toy | 3 photos: product cut off by the frame; studio: product cut off; no video |
+| 16146 | EG030107MSHH99C531 | CONS triple spray floor mop | 1 photo: product cut off by the frame; studio: product cut off; no video |
+| 7354 | EG030402TSWS99 | SWS faucet water filter, 2 pieces | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 194 | HA0101 | Activated carbon faucet water filter | 1 photo: product cut off by the frame; studio: product cut off; no video |
+| 19926 | EG050301BHBO99 | Kids ball pit play house | 1 photo: product cut off by the frame; studio: product cut off; no video |
+| 17176 | EG040107JNBV99 | Head massager | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 12608 | EG030501SVVL99NEW | Silver Crest 6L air fryer + silicone mould + spray | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 13427 | EG030401BLEN99 | Hand blender | 1 photo: added text; studio: product cut off; no video |
+| 10758 | EG050301PMQW99 | Magnetic sticks 36 pieces | 1 photo: product cut off by the frame, added text; studio: product cut off; no video |
+| 10730 | EG030401GALX99 | Galaxy Gold blender + grinder | 3 photos: product cut off by the frame, added text; studio: product cut off; no video |
+| 14028 | EG030106SKJM99 | Light-up star curtain | 1 photo: added text; studio: product cut off; no video |
+| 23106 | EG030405KKCS99 | Kids silicone spoon and fork | 1 photo: added text; studio: product cut off; no video |
+| 18071 | EG050701AP99 | Portable heater 1500W + back support cushion | 1 photo: added text; studio: product cut off; no video |
+| 5615 | EG030501HA0199 | Easy-fit faucet filter, 2 pieces | 1 photo: added text; studio: product cut off; no video |
+| 10346 | EG040101VGGH99 | VGR V-391 shaver | 1 photo: collage, added text; studio: product cut off; no video |
