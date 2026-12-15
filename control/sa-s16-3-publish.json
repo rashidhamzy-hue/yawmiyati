@@ -1,0 +1,9 @@
+{
+ "action": "publish",
+ "store": "sa",
+ "run_id": "82128a09-4c47-45b1-be40-c8f20788a385",
+ "product_ids": [
+  18833
+ ],
+ "price_check": true
+}
