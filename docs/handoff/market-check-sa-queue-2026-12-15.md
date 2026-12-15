@@ -4,9 +4,9 @@ The 259 Saudi verdicts in `market-check-sa-candidates-2026-12-15.md` covered onl
 `scripts/session-pick.sql`. The same pick with no limit, minus the 310 ids in that file, gives 1,773 more Saudi
 products that were never judged (most were left out of earlier builds only for room: `below_shortlist_cut`,
 `not_in_this_batch`). The session read every name (15 Dec, 14:45-14:55 UTC) and left out 535 by the store's rules
-(section 3). Of the other 1,238, the automatic picture check (15 Dec) moved 235 with no usable picture to
-`PICTURES-FOR-TAAGER-2026-12-15.md`. **1,003 go to Duet**, picture-ready first, in seven batches of up to 150. Please
-check batch A first; the session builds from each batch as soon as its verdicts arrive.
+(section 3). Of the other 1,238, the automatic picture check under the owner's rule of 15 Dec moved 48 with no usable
+picture to `PICTURES-FOR-TAAGER-2026-12-15.md`. **1,190 go to Duet**, picture-ready first, in batches of up to 150.
+Please check batch A first; the session builds from each batch as soon as its verdicts arrive.
 
 **Rule** (same as the 15 Dec candidates file): a product fails if our lowest possible door price (Taager's minimum
 selling price + 28 SAR) is more than 1.15 x (cheapest identical Noon item + 28 SAR). If the only cheaper identical
@@ -20,11 +20,11 @@ vehicle parts, medicine or slimming claims, licensed characters, brand look-alik
 Answer in `docs/handoff/market-check-verdicts-sa-<date>.md`: one line per id, `pass`, `pass (no identical item)`,
 `fail <price> <link>`, `drop <reason>` or `unchecked`.
 
-## 1. The 1003 to check
+## 1. The 1,190 to check
 
-**Picture check (15 Dec, script only).** Every product was first run through the automatic picture check (`scripts/picture-check.py`, then `scripts/picture-studio.py` on each of Taager's gallery photos, then 6 frames of Taager's own product video). Products with no usable picture are not in this queue: they are listed in `PICTURES-FOR-TAAGER-2026-12-15.md`. The queue below holds only picture-ready products, in batches of 150: those whose Taager photo passes as it is first (`photo`), then those that need the studio (`studio`), then a video frame (`video`), each in the build's score order. This is an automatic check: the picture still gets a full-size look before a page is built.
+**Picture check (15 Dec, script only, the owner's main-picture rule of 15 Dec).** Every product was run through `scripts/picture-check.py` (`rule()`: whole product, no added text, not a collage; scenes, lifestyle shots and hands allowed; under 500 px is upscaled), first on each of Taager's gallery photos (up to 8) as they are, then through the studio, then on 6 frames of Taager's own product video. Products with no usable picture are not in this queue: they are listed in `PICTURES-FOR-TAAGER-2026-12-15.md`. The queue holds only picture-ready products, in batches of 150: those whose Taager photo passes as it is first (`photo`), then studio (`studio`), then a video frame (`video`), each in the build's score order. Automatic only: logos and badges without text and items that are not included are for the eye, so every picture still gets the full-size look before a page is built.
 
-Picture-ready: 1003 (578 photo, 376 studio, 49 video). Moved to the pictures list: 235.
+Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures list: 48.
 
 ### Batch A (150)
 
@@ -32,1037 +32,1229 @@ Picture-ready: 1003 (578 photo, 376 studio, 49 video). Moved to the pictures lis
 |---|---|---|---|
 | 1 | 17462 | Silver Crest 3-in-1 wet/dry vacuum 12L | photo |
 | 2 | 15276 | Dinex 30L portable air conditioner | photo |
-| 3 | 18717 | Automatic foldable camping tent | photo |
-| 4 | 22360 | 5-in-1 cotton kids play mat | photo |
-| 5 | 12912 | Foldable sleeping bag with carry bag | photo |
-| 6 | 10292 | Air conditioner washing bag | photo |
-| 7 | 17687 | Silver Crest 3-in-1 wet/dry vacuum 20L | photo |
-| 8 | 16491 | BARDEFU giant blender | photo |
-| 9 | 11051 | Denx 3-speed air cooler fan purifier | photo |
-| 10 | 18125 | 2-in-1 wooden electric heater table | photo |
-| 11 | 13252 | Knee massager | photo |
-| 12 | 8810 | Cordless steam iron | photo |
-| 13 | 4176 | Rotating mandi and mqalqal cooker | photo |
-| 14 | 13192 | Camping gas heater and stove 2000W | photo |
-| 15 | 19998 | High pressure water pump | photo |
-| 16 | 18154 | Folding camping chair with side pocket and bag | photo |
-| 17 | 16517 | Full body hair removal device | photo |
-| 18 | 20574 | Summer skincare set Centella cleanser Anua | photo |
-| 19 | 16988 | USB rechargeable body massage wand | photo |
-| 20 | 9115 | Laser hair straightening brush | photo |
-| 21 | 20779 | Heated hair straightening brush | photo |
-| 22 | 16317 | Fordil electric cooking pot 10L 500W | photo |
-| 23 | 22229 | SWORD PRO crystal car coating spray | photo |
-| 24 | 21628 | Portable bed table + cleaning set | photo |
-| 25 | 21434 | Arencia 5% vitamin C face cream 2-pack | photo |
-| 26 | 20974 | Indian 108-herb hair oil with red comb oil | photo |
-| 27 | 20789 | Protein hair straightening and thickening set | photo |
-| 28 | 18662 | Smart ear cleaner with camera | photo |
-| 29 | 18397 | Heat-preserving food storage containers | photo |
-| 30 | 17771 | Radiance set: cleanser and moisturising cream | photo |
-| 31 | 15029 | Denx car vacuum cleaner | photo |
-| 32 | 14579 | DLC solar wall light | photo |
-| 33 | 14472 | 4-in-1 hair brush | photo |
-| 34 | 21343 | Steam hair straightening brush (offer of 2) | photo |
-| 35 | 21309 | Steam hair straightening brush, anti-burn design | photo |
-| 36 | 5838 | UV light cleaner/sterilizer | photo |
-| 37 | 21617 | Hair clipper | photo |
-| 38 | 13233 | Homonth rust remover | photo |
-| 39 | 21501 | Portable double gas stove for camping | photo |
-| 40 | 19298 | Relaxation glasses | photo |
-| 41 | 20119 | Neck support pillow | photo |
-| 42 | 19091 | Volcanic ash body wash (bundle of 3) | photo |
-| 43 | 18850 | Celimax Vita-A retinol firming serum 30ml | photo |
-| 44 | 22322 | Batana hair oil | photo |
-| 45 | 22794 | Foldable stainless frying and boiling basket | photo |
-| 46 | 22736 | Transparent sink organizer rack | photo |
-| 47 | 19963 | Kids ear cleaner with magnifier and LED | photo |
-| 48 | 17774 | Skin renewal set: retinol cream and serum | photo |
-| 49 | 10303 | 12V car searchlight | photo |
-| 50 | 20878 | Electric nose hair trimmer | photo |
-| 51 | 20000 | Ice maker | photo |
-| 52 | 19564 | Dhikr Quran speaker lamp | photo |
-| 53 | 22611 | MOOG DUJA instant electric water heater | photo |
-| 54 | 22384 | PRASONX nature sounds speaker night light | photo |
-| 55 | 22367 | Lighthouse lamp with moon projection and speaker | photo |
-| 56 | 22044 | Laptop light | photo |
-| 57 | 21616 | Women's dual-head shaver | photo |
-| 58 | 21432 | Manual wall and marble cleaning tool | photo |
-| 59 | 20984 | All-in-one baby care table | photo |
-| 60 | 20716 | Cordless electric vacuum cleaner | photo |
-| 61 | 20302 | Portable monitor 14 inch dual USB-C | photo |
-| 62 | 20215 | Magnetic wireless motion-sensor night light | photo |
-| 63 | 20197 | 3-in-1 thermal hair styling brush | photo |
-| 64 | 20043 | 8-in-1 wire stripping pliers | photo |
-| 65 | 19965 | Portable car wash pump, lighter plug | photo |
-| 66 | 19964 | Fruit ice cream maker with vegetable cutter | photo |
-| 67 | 19955 | Rechargeable waterproof LED work light | photo |
-| 68 | 19842 | 5-in-1 hand blender 500W | photo |
-| 69 | 17832 | Universal surface mount holder | photo |
-| 70 | 17611 | LED ring light with metal stand | photo |
-| 71 | 14578 | DENX DX2539 portable air cooler | photo |
-| 72 | 14360 | Denx desert air cooler 4L 60W | photo |
-| 73 | 14044 | DLC 3-in-1 glass cleaner | photo |
-| 74 | 13684 | Hair dye shampoo with comb, black | photo |
-| 75 | 13009 | Laptop sleeve + wireless charger | photo |
-| 76 | 12394 | Smart RGB TV backlight with sensor | photo |
-| 77 | 11860 | Portable coffee maker | photo |
-| 78 | 10762 | Cooling car seat cushion | photo |
-| 79 | 6095 | Pocket hair removal machine | photo |
-| 80 | 20980 | Self-adhesive wheels for storage boxes | photo |
-| 81 | 18837 | 4-in-1 hair drying and styling brush | photo |
-| 82 | 15841 | Electronic metal safe box | photo |
-| 83 | 20370 | Denix portable fan, 3 speeds | photo |
-| 84 | 11506 | 2-in-1 magic clothes dryer | photo |
-| 85 | 19202 | Barrel wet/dry vacuum 1600W | photo |
-| 86 | 14805 | Pickleball racket set with net | photo |
-| 87 | 21899 | German blender, grinder, mincer, juicer bundle | photo |
-| 88 | 20884 | Nano coating wax spray for car paint | photo |
-| 89 | 20708 | 10-tier plastic storage cabinet | photo |
-| 90 | 20706 | 8-tier foldable plastic storage cabinet | photo |
-| 91 | 19960 | Torch-style light pole 50cm | photo |
-| 92 | 17856 | Al Fazaa bundle | photo |
-| 93 | 17064 | Shea butter lip balm set of 4 | photo |
-| 94 | 14073 | Sokany cordless steam iron | photo |
-| 95 | 13280 | Blender with grinder and meat mincer 3L | photo |
-| 96 | 13110 | Podcast microphone kit + 2 LED panels | photo |
-| 97 | 12988 | Portable speaker for focus and sleep | photo |
-| 98 | 12680 | Boxing ball | photo |
-| 99 | 10648 | DLC portable desert air cooler 4L | photo |
-| 100 | 10293 | DLC portable desert air cooler 4L | photo |
-| 101 | 8862 | 2-in-1 gas heater | photo |
-| 102 | 6161 | Silver Crest blender 4500W | photo |
-| 103 | 22752 | Foldable wall-mounted laundry drying rack | photo |
-| 104 | 22714 | Hair styling brush and comb | photo |
-| 105 | 18752 | Illuminated majlis crescent and star decoration 3m | photo |
-| 106 | 23005 | KAI TAI 5m drain cleaning snake | photo |
-| 107 | 15023 | DLC children's hair clipper | photo |
-| 108 | 19035 | Dhikr and Quran speaker with light | photo |
-| 109 | 15661 | DLC portable inflator 60W | photo |
-| 110 | 16962 | Binoculars | photo |
-| 111 | 14479 | Interactive steering wheel toy | photo |
-| 112 | 21724 | Dual pedal exerciser for legs and arms | photo |
-| 113 | 20280 | 4-in-1 hair styling brush + glove | photo |
-| 114 | 14123 | Foldable hair styler | photo |
-| 115 | 20207 | Anua hyaluronic acid cream 100ml | photo |
-| 116 | 19105 | Bee venom eye lifting cream | photo |
-| 117 | 23139 | Shinora deep stain remover | photo |
-| 118 | 22581 | Disposable underarm sweat pads | photo |
-| 119 | 22462 | Leg care massage cream | photo |
-| 120 | 22435 | Waterproof leg cast shower cover | photo |
-| 121 | 22398 | 200W solar LED floodlight | photo |
-| 122 | 22369 | Extendable over-sink dish rack | photo |
-| 123 | 22265 | USB rechargeable camping lamp | photo |
-| 124 | 20955 | Adjustable carbon steel wrench set | photo |
-| 125 | 20387 | Adhesive window mosquito net | photo |
-| 126 | 20187 | South Moon under-eye whitehead remover 30 ml | photo |
-| 127 | 20044 | Self-locking cargo tie-down straps | photo |
-| 128 | 19707 | Telescopic headlamp flashlight | photo |
-| 129 | 19096 | Denx Ramadan radio | photo |
-| 130 | 15789 | Kemei professional hair clipper | photo |
-| 131 | 14182 | MOOG MAX iPad keyboard cover | photo |
-| 132 | 13528 | Rotating storage rack | photo |
-| 133 | 10787 | Bullsone leather cleaner 300ml | photo |
-| 134 | 8700 | Eye area wrinkle cream | photo |
-| 135 | 19805 | 2-in-1 car scratch repair spray 500 ml | photo |
-| 136 | 17918 | Eraser foundation stick 2x1 | photo |
-| 137 | 22438 | Frosted glass privacy paint | photo |
-| 138 | 14487 | Remote-controlled jet airplane toy | photo |
-| 139 | 22523 | YOU mai an stain remover wipes | photo |
-| 140 | 20219 | 8-in-1 multi-function basin wrench | photo |
-| 141 | 18532 | 187-piece tool case | photo |
-| 142 | 9109 | German meat grinder 8L | photo |
-| 143 | 19428 | Waterproof Bluetooth business headset | photo |
-| 144 | 18005 | Indian 108 herbs hair oil 50 ml | photo |
-| 145 | 13661 | Hair wax stick | photo |
-| 146 | 6888 | Multi-use training gloves | photo |
-| 147 | 18948 | Solar clip light with motion sensor | photo |
-| 148 | 17629 | Wooden BBQ table | photo |
-| 149 | 20279 | Heat-resistant protective glove | photo |
-| 150 | 22348 | Double outdoor mattress | photo |
+| 3 | 23073 | Camping tent for outdoor and desert trips | photo |
+| 4 | 18717 | Automatic foldable camping tent | photo |
+| 5 | 15817 | STOOF 20L air cooler | photo |
+| 6 | 17034 | Automatic inflatable air bed | photo |
+| 7 | 22360 | 5-in-1 cotton kids play mat | photo |
+| 8 | 12912 | Foldable sleeping bag with carry bag | photo |
+| 9 | 10292 | Air conditioner washing bag | photo |
+| 10 | 17687 | Silver Crest 3-in-1 wet/dry vacuum 20L | photo |
+| 11 | 16491 | BARDEFU giant blender | photo |
+| 12 | 14664 | DLC tower air conditioner | photo |
+| 13 | 11051 | Denx 3-speed air cooler fan purifier | photo |
+| 14 | 21917 | Fruit ice cream and dessert maker | photo |
+| 15 | 18125 | 2-in-1 wooden electric heater table | photo |
+| 16 | 19319 | JT-6890 professional men's shaver | photo |
+| 17 | 20070 | Garden set: 100W solar floodlight + 30m hose | photo |
+| 18 | 13252 | Knee massager | photo |
+| 19 | 8810 | Cordless steam iron | photo |
+| 20 | 4176 | Rotating mandi and mqalqal cooker | photo |
+| 21 | 22207 | 2-in-1 portable exhaust fan 4 inch | photo |
+| 22 | 21044 | 4 rechargeable LED lights with remote | photo |
+| 23 | 13441 | Women's perfume gift set | photo |
+| 24 | 19215 | Waterproof plastic table cover | photo |
+| 25 | 13192 | Camping gas heater and stove 2000W | photo |
+| 26 | 19617 | Gissah Calabria perfume 200 ml | photo |
+| 27 | 19998 | High pressure water pump | photo |
+| 28 | 18154 | Folding camping chair with side pocket and bag | photo |
+| 29 | 16517 | Full body hair removal device | photo |
+| 30 | 20574 | Summer skincare set Centella cleanser Anua | photo |
+| 31 | 9115 | Laser hair straightening brush | photo |
+| 32 | 20779 | Heated hair straightening brush | photo |
+| 33 | 16317 | Fordil electric cooking pot 10L 500W | photo |
+| 34 | 13568 | Smart glass wiper | photo |
+| 35 | 22229 | SWORD PRO crystal car coating spray | photo |
+| 36 | 21628 | Portable bed table + cleaning set | photo |
+| 37 | 21434 | Arencia 5% vitamin C face cream 2-pack | photo |
+| 38 | 20974 | Indian 108-herb hair oil with red comb oil | photo |
+| 39 | 20789 | Protein hair straightening and thickening set | photo |
+| 40 | 20325 | 100000 lumen zoom flashlight + headlamp | photo |
+| 41 | 18662 | Smart ear cleaner with camera | photo |
+| 42 | 18397 | Heat-preserving food storage containers | photo |
+| 43 | 17771 | Radiance set: cleanser and moisturising cream | photo |
+| 44 | 16691 | Solar lamppost set of six | photo |
+| 45 | 14579 | DLC solar wall light | photo |
+| 46 | 14472 | 4-in-1 hair brush | photo |
+| 47 | 12354 | Karseell hair mask + 5-in-1 straightening brush | photo |
+| 48 | 7962 | Ice air cooler | photo |
+| 49 | 21343 | Steam hair straightening brush (offer of 2) | photo |
+| 50 | 21309 | Steam hair straightening brush, anti-burn design | photo |
+| 51 | 5838 | UV light cleaner/sterilizer | photo |
+| 52 | 21617 | Hair clipper | photo |
+| 53 | 9626 | Hair fibres for thinning spots | photo |
+| 54 | 18963 | Foldable solar panel charger | photo |
+| 55 | 22208 | Hot/cold cooler with AC vent diffuser bundle | photo |
+| 56 | 13233 | Homonth rust remover | photo |
+| 57 | 23202 | Steam cleaner cleaning bundle | photo |
+| 58 | 22529 | Radiance and beauty face cream | photo |
+| 59 | 23092 | Rechargeable solar camping lantern | photo |
+| 60 | 10582 | Vertical air cooler | photo |
+| 61 | 21501 | Portable double gas stove for camping | photo |
+| 62 | 19298 | Relaxation glasses | photo |
+| 63 | 9794 | Ramadan decoration 2-pack | photo |
+| 64 | 21510 | Air conditioner air deflector | photo |
+| 65 | 21261 | Musical touch piano toy | photo |
+| 66 | 20119 | Neck support pillow | photo |
+| 67 | 19091 | Volcanic ash body wash (bundle of 3) | photo |
+| 68 | 18850 | Celimax Vita-A retinol firming serum 30ml | photo |
+| 69 | 9840 | Ombre Noir perfume 100ml | photo |
+| 70 | 22322 | Batana hair oil | photo |
+| 71 | 22959 | DENX DX2350 electric mosquito killer | photo |
+| 72 | 23186 | 60cm track socket with 4 adapters | photo |
+| 73 | 22151 | 40cm LED motion sensor light | photo |
+| 74 | 19963 | Kids ear cleaner with magnifier and LED | photo |
+| 75 | 17774 | Skin renewal set: retinol cream and serum | photo |
+| 76 | 22358 | IP65 solar wall light, 8 LEDs | photo |
+| 77 | 22967 | Phone-shaped makeup palette with mirror | photo |
+| 78 | 10303 | 12V car searchlight | photo |
+| 79 | 20878 | Electric nose hair trimmer | photo |
+| 80 | 18363 | Eyelash thickening serum with lash oil | photo |
+| 81 | 20000 | Ice maker | photo |
+| 82 | 19564 | Dhikr Quran speaker lamp | photo |
+| 83 | 23181 | Smart electronic incense burner with Quran speaker | photo |
+| 84 | 23171 | Divided granite cooking pot two compartments | photo |
+| 85 | 23140 | Quran and ruqyah lamp | photo |
+| 86 | 22611 | MOOG DUJA instant electric water heater | photo |
+| 87 | 22367 | Lighthouse lamp with moon projection and speaker | photo |
+| 88 | 22044 | Laptop light | photo |
+| 89 | 21889 | Foldable camping chair with cup holder | photo |
+| 90 | 21824 | Portable travel coffee maker (Arabic coffee, karak) | photo |
+| 91 | 21616 | Women's dual-head shaver | photo |
+| 92 | 21432 | Manual wall and marble cleaning tool | photo |
+| 93 | 20984 | All-in-one baby care table | photo |
+| 94 | 20934 | Denx 3-in-1 wet/dry blow vacuum | photo |
+| 95 | 20783 | ROY portable desert air cooler 5.5L | photo |
+| 96 | 20716 | Cordless electric vacuum cleaner | photo |
+| 97 | 20483 | DLC desert air cooler 20L | photo |
+| 98 | 20302 | Portable monitor 14 inch dual USB-C | photo |
+| 99 | 20215 | Magnetic wireless motion-sensor night light | photo |
+| 100 | 20197 | 3-in-1 thermal hair styling brush | photo |
+| 101 | 20043 | 8-in-1 wire stripping pliers | photo |
+| 102 | 19965 | Portable car wash pump, lighter plug | photo |
+| 103 | 19964 | Fruit ice cream maker with vegetable cutter | photo |
+| 104 | 19955 | Rechargeable waterproof LED work light | photo |
+| 105 | 19620 | Structural silicone sealant 610ml | photo |
+| 106 | 19593 | Clip-on wall air cooling fan with LED display | photo |
+| 107 | 18888 | Rechargeable UV pacifier sterilizer | photo |
+| 108 | 17832 | Universal surface mount holder | photo |
+| 109 | 17707 | C-shaped video shooting kit | photo |
+| 110 | 17611 | LED ring light with metal stand | photo |
+| 111 | 14360 | Denx desert air cooler 4L 60W | photo |
+| 112 | 14209 | Inflatable rechargeable camping lantern | photo |
+| 113 | 14044 | DLC 3-in-1 glass cleaner | photo |
+| 114 | 13684 | Hair dye shampoo with comb, black | photo |
+| 115 | 13009 | Laptop sleeve + wireless charger | photo |
+| 116 | 12394 | Smart RGB TV backlight with sensor | photo |
+| 117 | 11860 | Portable coffee maker | photo |
+| 118 | 11233 | Steam cleaner | photo |
+| 119 | 6095 | Pocket hair removal machine | photo |
+| 120 | 20980 | Self-adhesive wheels for storage boxes | photo |
+| 121 | 18837 | 4-in-1 hair drying and styling brush | photo |
+| 122 | 19821 | Floor drain filter tape | photo |
+| 123 | 15841 | Electronic metal safe box | photo |
+| 124 | 20370 | Denix portable fan, 3 speeds | photo |
+| 125 | 11506 | 2-in-1 magic clothes dryer | photo |
+| 126 | 19202 | Barrel wet/dry vacuum 1600W | photo |
+| 127 | 14805 | Pickleball racket set with net | photo |
+| 128 | 21899 | German blender, grinder, mincer, juicer bundle | photo |
+| 129 | 20884 | Nano coating wax spray for car paint | photo |
+| 130 | 20707 | Plastic cabinet 9-tier | photo |
+| 131 | 20706 | 8-tier foldable plastic storage cabinet | photo |
+| 132 | 19960 | Torch-style light pole 50cm | photo |
+| 133 | 19673 | P30 smart robot vacuum | photo |
+| 134 | 18643 | Pop-up camping tent 250x250, 8 persons | photo |
+| 135 | 18638 | Portable inkjet printer 12.7mm | photo |
+| 136 | 18182 | 50m LED party string lights | photo |
+| 137 | 17856 | Al Fazaa bundle | photo |
+| 138 | 17600 | Weight lifting hooks | photo |
+| 139 | 17064 | Shea butter lip balm set of 4 | photo |
+| 140 | 16144 | Clip-on travel fan | photo |
+| 141 | 15618 | Home fitness set Pilates bar yoga ball | photo |
+| 142 | 15543 | Hair straightener for curly hair + comb | photo |
+| 143 | 14621 | Solar power bank with flashlight | photo |
+| 144 | 14073 | Sokany cordless steam iron | photo |
+| 145 | 13733 | DLC electric cooker | photo |
+| 146 | 13280 | Blender with grinder and meat mincer 3L | photo |
+| 147 | 13110 | Podcast microphone kit + 2 LED panels | photo |
+| 148 | 12988 | Portable speaker for focus and sleep | photo |
+| 149 | 12680 | Boxing ball | photo |
+| 150 | 10648 | DLC portable desert air cooler 4L | photo |
 
 ### Batch B (150)
 
 | # | Taager id | Product | Picture |
 |---|---|---|---|
-| 151 | 5193 | GETSUN carnauba car scratch remover wax | photo |
-| 152 | 21062 | Knee support brace | photo |
-| 153 | 17203 | Inner thigh, waist and hip trainer | photo |
-| 154 | 16826 | Denx large floodlight | photo |
-| 155 | 13384 | Electric heated blanket | photo |
-| 156 | 22510 | Silver mirror effect spray paint | photo |
-| 157 | 20815 | Ruay misting system with pump | photo |
-| 158 | 19653 | Silicone food storage covers | photo |
-| 159 | 18950 | 85-piece tool set with box | photo |
-| 160 | 19019 | Foot peeler | photo |
-| 161 | 22015 | Double-sided mesh adhesive tape | photo |
-| 162 | 22199 | Retractable double light sword toy | photo |
-| 163 | 20243 | Pull-up bar stand | photo |
-| 164 | 18694 | Magic flying disc ball toy | photo |
-| 165 | 17633 | Structural silicone sealant adhesive | photo |
-| 166 | 9638 | Magic popcorn maker | photo |
-| 167 | 8062 | Inflatable pool with blower | photo |
-| 168 | 22699 | Modern multi-use table + bag gift | photo |
-| 169 | 22609 | Luminous reflective football size 5 | photo |
-| 170 | 22309 | Magnetic wireless power bank with stand | photo |
-| 171 | 22198 | Rotating flying sword toy K600 | photo |
-| 172 | 22082 | Remote-control magnetic snake toy | photo |
-| 173 | 22021 | Portable 12V diesel transfer pump | photo |
-| 174 | 21642 | Fan speaker with cooling | photo |
-| 175 | 21631 | Laser distance meter | photo |
-| 176 | 21495 | Rechargeable solar LED lamp 6 modes | photo |
-| 177 | 20981 | Wireless charging power strip with extension | photo |
-| 178 | 20892 | Portable multi-purpose massager | photo |
-| 179 | 20833 | Wire tracker | photo |
-| 180 | 20624 | Portable smart watch charger | photo |
-| 181 | 20623 | Foldable keyboard case | photo |
-| 182 | 20489 | Bean bag sofa, footrest, popcorn maker | photo |
-| 183 | 20454 | Aluminium phone holder | photo |
-| 184 | 20436 | Smart water valve controller, app | photo |
-| 185 | 20331 | Smart mobile-controlled door lock | photo |
-| 186 | 20322 | Foldable solar panel USB charger | photo |
-| 187 | 20299 | Laser projection wall clock | photo |
-| 188 | 20045 | Baofeng two-way radio | photo |
-| 189 | 20036 | Mobile photography lens | photo |
-| 190 | 20032 | Baofeng walkie talkie | photo |
-| 191 | 19989 | Tyre repair adhesive, quick drying | photo |
-| 192 | 19909 | 3-in-1 power bank | photo |
-| 193 | 19745 | Trend power bank | photo |
-| 194 | 19506 | Waterproof phone holder | photo |
-| 195 | 19143 | 4-in-1 hidden camera detector | photo |
-| 196 | 18852 | Electric vegetable slicer + door closer gift | photo |
-| 197 | 18808 | Super Chef Pyrex cooker 18 programs | photo |
-| 198 | 18612 | Hard-drive media player | photo |
-| 199 | 18598 | Insect killer fogger | photo |
-| 200 | 18269 | Multi-purpose stove stand | photo |
-| 201 | 18268 | 4-burner gas stove | photo |
-| 202 | 18167 | Camping picnic set, table with 2 chairs | photo |
-| 203 | 17608 | Portable dimmable LED lamp | photo |
-| 204 | 17601 | Microfiber car drying towel | photo |
-| 205 | 17354 | Portable solar multifunction flashlight | photo |
-| 206 | 17353 | Translation wireless earbuds | photo |
-| 207 | 17288 | Hotel-style mattress topper 200x200 | photo |
-| 208 | 17206 | Portable power station 25000mAh 200W | photo |
-| 209 | 17149 | Hand massager heat air compression | photo |
-| 210 | 16916 | Phone shooting grip | photo |
-| 211 | 16915 | Smart mouse | photo |
-| 212 | 16905 | Walking cane with LED light | photo |
-| 213 | 16863 | DLC multi-purpose camping lantern | photo |
-| 214 | 16828 | Camping chair and bed | photo |
-| 215 | 16806 | National Day set | photo |
-| 216 | 16138 | Table football game | photo |
-| 217 | 15454 | Foam cleaner spray | photo |
-| 218 | 14208 | Baby hand and foot print kit, red | photo |
-| 219 | 13543 | Modern corded vacuum cleaner | photo |
-| 220 | 12764 | Wooden organizer 10x1 | photo |
-| 221 | 12650 | Microphone with RGB speaker | photo |
-| 222 | 12164 | Hair and body glitter spray | photo |
-| 223 | 12162 | Foldable chair with umbrella | photo |
-| 224 | 11983 | DLC hair curler | photo |
-| 225 | 11735 | Foam washer | photo |
-| 226 | 11126 | Hanging bathroom cosmetics organizer | photo |
-| 227 | 10480 | Battery desk fan | photo |
-| 228 | 9861 | Double garment rack | photo |
-| 229 | 9500 | Car cup holder with phone holder and tray | photo |
-| 230 | 9469 | Protein hair straightening cream | photo |
-| 231 | 5049 | Portable air conditioner | photo |
-| 232 | 4928 | 3-tier multipurpose stand | photo |
-| 233 | 4706 | Feather cleaning duster stick | photo |
-| 234 | 4178 | Automatic hair curler | photo |
-| 235 | 15474 | Type-C earphones | photo |
-| 236 | 15924 | AI smart portable translator | photo |
-| 237 | 7345 | Multi-purpose water sprayer | photo |
-| 238 | 14549 | Hair detangling brush | photo |
-| 239 | 19806 | Derzyap floor and wall repair paste | photo |
-| 240 | 19207 | Portable wireless device | photo |
-| 241 | 18807 | Car air freshener spray | photo |
-| 242 | 16690 | Foot massager | photo |
-| 243 | 20604 | Digital angle finder | photo |
-| 244 | 18544 | Rechargeable multi-function LED flashlight | photo |
-| 245 | 21029 | Summer look beauty package | photo |
-| 246 | 20047 | Louqaimat maker, 100 pieces per minute | photo |
-| 247 | 20046 | Binoculars 40mm, 1000m range | photo |
-| 248 | 19214 | Neck and shoulder trapezius massager | photo |
-| 249 | 18949 | Phone SSD hub | photo |
-| 250 | 18844 | Easy-open phone holder | photo |
-| 251 | 18842 | DENX smart emergency power inverter 300W | photo |
-| 252 | 18763 | Hand blender, grinder and chopper set | photo |
-| 253 | 18359 | Super Chef 20-program glass kettle | photo |
-| 254 | 17977 | Projector + 60-inch screen | photo |
-| 255 | 17328 | Hotel-style mattress topper 200x120 | photo |
-| 256 | 16447 | Adjustable stadium seat | photo |
-| 257 | 15638 | Power bank 5000 mAh | photo |
-| 258 | 15306 | Multi-function spice rack | photo |
-| 259 | 14588 | Mesh blackout curtains | photo |
-| 260 | 14522 | Instant rust remover | photo |
-| 261 | 14184 | MOOG MAX headphones + speaker | photo |
-| 262 | 13875 | Educational prayer toy | photo |
-| 263 | 13563 | Multi-use electric cooker | photo |
-| 264 | 13561 | 2-tier fruit and vegetable basket | photo |
-| 265 | 13013 | Fruit and vegetable washer | photo |
-| 266 | 12747 | Rechargeable waterproof camping light | photo |
-| 267 | 12707 | Handheld vacuum and blower | photo |
-| 268 | 12300 | Water hose reel for home and garden | photo |
-| 269 | 10949 | Egyptian magic body and face cream | photo |
-| 270 | 9633 | Majlis water dispenser flask | photo |
-| 271 | 7343 | Multi-use lint remover | photo |
-| 272 | 6559 | Small hair trimmer | photo |
-| 273 | 5895 | Eco-Thermo smart cup heating/cooling base | photo |
-| 274 | 22701 | Foldable metal outdoor table and chairs | photo |
-| 275 | 14048 | Denx 6L air fryer | photo |
-| 276 | 21695 | ELITE multi-purpose silicone sealant | photo |
-| 277 | 19089 | Digital GPS speedometer HUD | photo |
-| 278 | 12664 | Unbreakable plastic cabinet, 4 tiers | photo |
-| 279 | 12203 | 4K HDMI display emulator adapter | photo |
-| 280 | 19807 | Suction-cup wall organizer, kitchen and bath | photo |
-| 281 | 13804 | Coffee pot DX2036 | photo |
-| 282 | 17566 | Camping and picnic table with 2 chairs | photo |
-| 283 | 19397 | Inflatable outdoor sofa | photo |
-| 284 | 19632 | Multi-layer professional tool set G1 | photo |
-| 285 | 16438 | Dinex juice maker set | photo |
-| 286 | 16716 | 2-in-1 lip liner and gloss kit | photo |
-| 287 | 22312 | Ruay retractable wall clothesline | photo |
-| 288 | 20188 | Phone stand | photo |
-| 289 | 20049 | Wireless CarPlay adapter | photo |
-| 290 | 18836 | Car scratch remover | photo |
-| 291 | 20420 | Solar floodlight 400W | photo |
-| 292 | 17871 | Portable folding camping chair | photo |
-| 293 | 15957 | Power bank 10000 mAh | photo |
-| 294 | 8566 | Magnetic shooting grip with camera button | photo |
-| 295 | 14489 | Foldable white laser flashlight 100000 lumen | photo |
-| 296 | 3913 | Sewing machine | photo |
-| 297 | 20558 | Handheld ironing machine | photo |
-| 298 | 22417 | Silicone exfoliating loofah, 3 pieces | photo |
-| 299 | 22012 | Instant cooling spray | photo |
-| 300 | 21596 | HFC520-2 automatic door closer | photo |
+| 151 | 10293 | DLC portable desert air cooler 4L | photo |
+| 152 | 8862 | 2-in-1 gas heater | photo |
+| 153 | 6161 | Silver Crest blender 4500W | photo |
+| 154 | 22903 | TAG electric slicer with travel iron | photo |
+| 155 | 21402 | Robot vacuum cleaner | photo |
+| 156 | 21675 | Foldable small car trash bin | photo |
+| 157 | 21082 | Double-sided mesh adhesive tape | photo |
+| 158 | 19833 | Floor stand for phone and tablet | photo |
+| 159 | 16497 | Rotating paint brush for wall repair | photo |
+| 160 | 18752 | Illuminated majlis crescent and star decoration 3m | photo |
+| 161 | 19035 | Dhikr and Quran speaker with light | photo |
+| 162 | 14169 | MOOGMAX magnetic power bank | photo |
+| 163 | 15661 | DLC portable inflator 60W | photo |
+| 164 | 16962 | Binoculars | photo |
+| 165 | 14479 | Interactive steering wheel toy | photo |
+| 166 | 20280 | 4-in-1 hair styling brush + glove | photo |
+| 167 | 14123 | Foldable hair styler | photo |
+| 168 | 22664 | Herbal hair oils | photo |
+| 169 | 20207 | Anua hyaluronic acid cream 100ml | photo |
+| 170 | 19525 | Hair colour shampoo with comb, chestnut | photo |
+| 171 | 23143 | Washing machine cleaning tablets, 12 | photo |
+| 172 | 23139 | Shinora deep stain remover | photo |
+| 173 | 22500 | Foldable 10L camping water container (2 pack) | photo |
+| 174 | 22490 | Bag Buddy shopping bag carrier | photo |
+| 175 | 22435 | Waterproof leg cast shower cover | photo |
+| 176 | 22398 | 200W solar LED floodlight | photo |
+| 177 | 22369 | Extendable over-sink dish rack | photo |
+| 178 | 22265 | USB rechargeable camping lamp | photo |
+| 179 | 21710 | Transparent adhesive cable holders | photo |
+| 180 | 21443 | Flat stackable zip food storage bags | photo |
+| 181 | 20955 | Adjustable carbon steel wrench set | photo |
+| 182 | 20387 | Adhesive window mosquito net | photo |
+| 183 | 20187 | South Moon under-eye whitehead remover 30 ml | photo |
+| 184 | 20044 | Self-locking cargo tie-down straps | photo |
+| 185 | 19707 | Telescopic headlamp flashlight | photo |
+| 186 | 19610 | 360 car mirror phone holder | photo |
+| 187 | 19096 | Denx Ramadan radio | photo |
+| 188 | 18845 | Sumifun herbal body odor cream | photo |
+| 189 | 15789 | Kemei professional hair clipper | photo |
+| 190 | 14182 | MOOG MAX iPad keyboard cover | photo |
+| 191 | 13528 | Rotating storage rack | photo |
+| 192 | 8700 | Eye area wrinkle cream | photo |
+| 193 | 19805 | 2-in-1 car scratch repair spray 500 ml | photo |
+| 194 | 17918 | Eraser foundation stick 2x1 | photo |
+| 195 | 22438 | Frosted glass privacy paint | photo |
+| 196 | 14487 | Remote-controlled jet airplane toy | photo |
+| 197 | 22523 | YOU mai an stain remover wipes | photo |
+| 198 | 20219 | 8-in-1 multi-function basin wrench | photo |
+| 199 | 17988 | 50000mAh power bank | photo |
+| 200 | 18532 | 187-piece tool case | photo |
+| 201 | 9109 | German meat grinder 8L | photo |
+| 202 | 22188 | Oil applicator hair comb | photo |
+| 203 | 21922 | Car polishing and protection wax | photo |
+| 204 | 20900 | Bubble mousse black hair dye shampoo + bottle | photo |
+| 205 | 20308 | Car vacuum cleaner + air freshener | photo |
+| 206 | 19888 | 3-in-1 drum grater | photo |
+| 207 | 19884 | Water bottle with pill organizer bag | photo |
+| 208 | 18005 | Indian 108 herbs hair oil 50 ml | photo |
+| 209 | 13661 | Hair wax stick | photo |
+| 210 | 6888 | Multi-use training gloves | photo |
+| 211 | 19879 | Denx projector | photo |
+| 212 | 18948 | Solar clip light with motion sensor | photo |
+| 213 | 17629 | Wooden BBQ table | photo |
+| 214 | 19362 | TOSIER nano car polish spray | photo |
+| 215 | 13905 | Japanese multi-purpose electric grinder | photo |
+| 216 | 20279 | Heat-resistant protective glove | photo |
+| 217 | 22348 | Double outdoor mattress | photo |
+| 218 | 5193 | GETSUN carnauba car scratch remover wax | photo |
+| 219 | 22316 | Hair styling tool kit | photo |
+| 220 | 21062 | Knee support brace | photo |
+| 221 | 17203 | Inner thigh, waist and hip trainer | photo |
+| 222 | 16826 | Denx large floodlight | photo |
+| 223 | 13384 | Electric heated blanket | photo |
+| 224 | 9447 | Multi-size wrench | photo |
+| 225 | 22510 | Silver mirror effect spray paint | photo |
+| 226 | 20815 | Ruay misting system with pump | photo |
+| 227 | 20108 | White gift box | photo |
+| 228 | 19653 | Silicone food storage covers | photo |
+| 229 | 18950 | 85-piece tool set with box | photo |
+| 230 | 19019 | Foot peeler | photo |
+| 231 | 22015 | Double-sided mesh adhesive tape | photo |
+| 232 | 22199 | Retractable double light sword toy | photo |
+| 233 | 21177 | NORA engine surface degreaser 500 ml | photo |
+| 234 | 20359 | Kuwajia KH-51 smart power cut-off adapter | photo |
+| 235 | 20243 | Pull-up bar stand | photo |
+| 236 | 18694 | Magic flying disc ball toy | photo |
+| 237 | 18132 | 120-inch projector screen | photo |
+| 238 | 17463 | Hanging round hammock chair | photo |
+| 239 | 11254 | Foldable table with 4 chairs | photo |
+| 240 | 9885 | Cosrx snail serum | photo |
+| 241 | 17633 | Structural silicone sealant adhesive | photo |
+| 242 | 13619 | Phone screen magnifier | photo |
+| 243 | 9638 | Magic popcorn maker | photo |
+| 244 | 8062 | Inflatable pool with blower | photo |
+| 245 | 22699 | Modern multi-use table + bag gift | photo |
+| 246 | 22609 | Luminous reflective football size 5 | photo |
+| 247 | 22309 | Magnetic wireless power bank with stand | photo |
+| 248 | 22198 | Rotating flying sword toy K600 | photo |
+| 249 | 22082 | Remote-control magnetic snake toy | photo |
+| 250 | 22024 | Wireless CarPlay adapter | photo |
+| 251 | 22021 | Portable 12V diesel transfer pump | photo |
+| 252 | 21990 | Handheld security metal detector | photo |
+| 253 | 21642 | Fan speaker with cooling | photo |
+| 254 | 21633 | Agricultural spray gun | photo |
+| 255 | 21631 | Laser distance meter | photo |
+| 256 | 21495 | Rechargeable solar LED lamp 6 modes | photo |
+| 257 | 21133 | Camping hammock with canopy and mosquito net | photo |
+| 258 | 20981 | Wireless charging power strip with extension | photo |
+| 259 | 20892 | Portable multi-purpose massager | photo |
+| 260 | 20833 | Wire tracker | photo |
+| 261 | 20624 | Portable smart watch charger | photo |
+| 262 | 20623 | Foldable keyboard case | photo |
+| 263 | 20489 | Bean bag sofa, footrest, popcorn maker | photo |
+| 264 | 20454 | Aluminium phone holder | photo |
+| 265 | 20436 | Smart water valve controller, app | photo |
+| 266 | 20331 | Smart mobile-controlled door lock | photo |
+| 267 | 20322 | Foldable solar panel USB charger | photo |
+| 268 | 20299 | Laser projection wall clock | photo |
+| 269 | 20045 | Baofeng two-way radio | photo |
+| 270 | 20036 | Mobile photography lens | photo |
+| 271 | 20032 | Baofeng walkie talkie | photo |
+| 272 | 19989 | Tyre repair adhesive, quick drying | photo |
+| 273 | 19937 | Power bank with triple plug adapter | photo |
+| 274 | 19911 | Al Harameen dual-time azan wall clock | photo |
+| 275 | 19909 | 3-in-1 power bank | photo |
+| 276 | 19769 | Magnetic floating lamp, black | photo |
+| 277 | 19745 | Trend power bank | photo |
+| 278 | 19669 | Phone video holder | photo |
+| 279 | 19585 | Smart wall clock | photo |
+| 280 | 19571 | Travel charger | photo |
+| 281 | 19506 | Waterproof phone holder | photo |
+| 282 | 19421 | Rechargeable LED face mask Bluetooth | photo |
+| 283 | 19402 | Power strip with charger | photo |
+| 284 | 19143 | 4-in-1 hidden camera detector | photo |
+| 285 | 19092 | DLC ground sprinkler and 79cm misting system | photo |
+| 286 | 18852 | Electric vegetable slicer + door closer gift | photo |
+| 287 | 18808 | Super Chef Pyrex cooker 18 programs | photo |
+| 288 | 18612 | Hard-drive media player | photo |
+| 289 | 18598 | Insect killer fogger | photo |
+| 290 | 18269 | Multi-purpose stove stand | photo |
+| 291 | 18268 | 4-burner gas stove | photo |
+| 292 | 18167 | Camping picnic set, table with 2 chairs | photo |
+| 293 | 17601 | Microfiber car drying towel | photo |
+| 294 | 17599 | Rechargeable lithium batteries | photo |
+| 295 | 17354 | Portable solar multifunction flashlight | photo |
+| 296 | 17353 | Translation wireless earbuds | photo |
+| 297 | 17288 | Hotel-style mattress topper 200x200 | photo |
+| 298 | 17206 | Portable power station 25000mAh 200W | photo |
+| 299 | 17149 | Hand massager heat air compression | photo |
+| 300 | 17041 | Magnetic shooting grip + wireless power bank | photo |
 
 ### Batch C (150)
 
 | # | Taager id | Product | Picture |
 |---|---|---|---|
-| 301 | 21595 | Plant-based rodent repellent tablets | photo |
-| 302 | 21430 | Coffee, spice and nut grinder | photo |
-| 303 | 21203 | V34 teeth whitening strips, 14 pieces | photo |
-| 304 | 20979 | Watermelon pool float 43 inch | photo |
-| 305 | 20598 | Multi-use straightening curling drying brush | photo |
-| 306 | 20450 | Octopus phone holder | photo |
-| 307 | 20437 | Phone holder with shooting rig | photo |
-| 308 | 20031 | USB rechargeable eyebrow trimmer | photo |
-| 309 | 19649 | Small LED keychain light | photo |
-| 310 | 18841 | DENX 30000mAh power bank | photo |
-| 311 | 18590 | Data transfer device | photo |
-| 312 | 18394 | Solar power system for camping | photo |
-| 313 | 16730 | Lip care set with lip enhancer device | photo |
-| 314 | 16703 | Zinc moisturising sunscreen SPF50 | photo |
-| 315 | 16644 | LAC 2-in-1 rotating styling brush | photo |
-| 316 | 16361 | 180-degree adjustable TV wall mount | photo |
-| 317 | 16104 | Moroccan argan oil | photo |
-| 318 | 13644 | Wireless massage gun, 6 speeds, 4 heads | photo |
-| 319 | 13305 | Large practical plastic cabinet | photo |
-| 320 | 12384 | Denex wireless charger phone stand | photo |
-| 321 | 12373 | SP6 whitening toothpaste | photo |
-| 322 | 11996 | Rosemary mint shampoo, sulfate free | photo |
-| 323 | 11779 | Nano eye steamer | photo |
-| 324 | 10877 | Rosemary mint strengthening hair oil | photo |
-| 325 | 9337 | Kemei KM-T10 trimmer | photo |
-| 326 | 8080 | Ab wheel with digital display | photo |
-| 327 | 4250 | Trusty Cane folding cane | photo |
-| 328 | 5930 | Portable electric slicer | photo |
-| 329 | 19431 | 5-in-1 thermal hair styling brush | photo |
-| 330 | 18854 | All-language translator device | photo |
-| 331 | 14339 | Foldable multi-purpose utility cart | photo |
-| 332 | 12837 | Electronic lip plumper | photo |
-| 333 | 20804 | Rechargeable foot scrubber + foot spray | photo |
-| 334 | 20226 | Retinol routine kit | photo |
-| 335 | 19286 | Hinge LED closet light, 4 pcs | photo |
-| 336 | 18611 | Phone and tablet stand | photo |
-| 337 | 17942 | Indian 108-herb hair oil mini 50ml | photo |
-| 338 | 17202 | Automatic U-shaped silicone toothbrush | photo |
-| 339 | 15565 | Dinex power bank 10000mAh | photo |
-| 340 | 15420 | 2-in-1 magnetic drawing board | photo |
-| 341 | 14109 | Smart toothbrush | photo |
-| 342 | 13589 | Power twister arm exerciser | photo |
-| 343 | 13324 | Juice dispenser | photo |
-| 344 | 13308 | Japanese Sakura conditioner | photo |
-| 345 | 13183 | Lightweight multipurpose table | photo |
-| 346 | 13079 | Dry shampoo | photo |
-| 347 | 12779 | Magnetic LED selfie light | photo |
-| 348 | 11017 | Batana palm nut oil | photo |
-| 349 | 10170 | Extendable garden hose 22.5m | photo |
-| 350 | 5321 | Small portable steam iron | photo |
-| 351 | 4994 | Dancing tricycle toy | photo |
-| 352 | 20200 | Solar powered water fountain | photo |
-| 353 | 19652 | Solar triple-head wall light, motion sensor | photo |
-| 354 | 19187 | SADOER body lotion 2-pack | photo |
-| 355 | 17996 | Family camping tent | photo |
-| 356 | 15563 | 3-in-1 phone anti-vibration holder | photo |
-| 357 | 13534 | Denix smart kettle | photo |
-| 358 | 11909 | 6-in-1 noodle maker | photo |
-| 359 | 12506 | 108-piece mechanical tool set | photo |
-| 360 | 4989 | Furniture lifter | photo |
-| 361 | 4818 | Car dent removal tool | photo |
-| 362 | 18555 | Care Cool feminine wash 215 ml | photo |
-| 363 | 16838 | Complete dental care kit | photo |
-| 364 | 17125 | Electric cutter and peeler | photo |
-| 365 | 15564 | Waterproof dry bag | photo |
-| 366 | 12879 | Automatic stirring mug | photo |
-| 367 | 22144 | Desktop power strip | photo |
-| 368 | 22136 | Backrest and seat support cushion | photo |
-| 369 | 21974 | African back exfoliating loofah | photo |
-| 370 | 21068 | Phone CPL lens filter | photo |
-| 371 | 20120 | Knee support | photo |
-| 372 | 20050 | Phone holder | photo |
-| 373 | 18226 | Portable money counting machine | photo |
-| 374 | 22227 | USB star and galaxy projector | photo |
-| 375 | 19993 | DLC tabletop water cooler | photo |
-| 376 | 20908 | Hot round brush 1.5 inch + glove | photo |
-| 377 | 13077 | Viva Elegant shampoo | photo |
-| 378 | 10845 | Rosemary and mint oil | photo |
-| 379 | 22743 | GEEPAS GSI7805 travel steam iron | photo |
-| 380 | 22459 | OLYMPIA electric rice cooker | photo |
-| 381 | 22371 | Folding stair-climbing trolley cart | photo |
-| 382 | 22039 | 50m extension reel, multiple sockets | photo |
-| 383 | 18744 | Care Cool feminine wash 215ml | photo |
-| 384 | 17530 | Solar LED strip 20m | photo |
-| 385 | 15748 | Baby sleep pillow | photo |
-| 386 | 12277 | Car glass cleaner and insulator | photo |
-| 387 | 17004 | Lumbar cold compress gel pack | photo |
-| 388 | 22816 | Mini DC UPS POE-432E 10000mAh | photo |
-| 389 | 22548 | Rotating extension reel | photo |
-| 390 | 22397 | Double solar garden lantern 192 LED, motion sensor | photo |
-| 391 | 22200 | Mini UV flashlight | photo |
-| 392 | 22132 | Door and window rubber sealing strip | photo |
-| 393 | 22041 | Phone cooler and power bank | photo |
-| 394 | 21809 | Devil eye LED warning light | photo |
-| 395 | 21690 | Fast-drying wall repair paste | photo |
-| 396 | 21672 | Water dispenser | photo |
-| 397 | 21609 | 5m power strip | photo |
-| 398 | 21382 | Space-saving 9-slot clothes hanger | photo |
-| 399 | 20702 | Foldable 2-in-1 rechargeable mosquito swatter | photo |
-| 400 | 20383 | Laser guided scissors | photo |
-| 401 | 20201 | Compact multi-function travel kettle | photo |
-| 402 | 19952 | Charcoal grill | photo |
-| 403 | 19933 | Solar LED street light | photo |
-| 404 | 19931 | Sansar herbal hair oil | photo |
-| 405 | 19784 | Power bank 30000 mAh | photo |
-| 406 | 19619 | 18-lens solar flood light with pole | photo |
-| 407 | 19559 | Electric cooker | photo |
-| 408 | 19480 | ELLHOE electric toothbrush with whitening gel | photo |
-| 409 | 18448 | Wireless cupping massage device | photo |
-| 410 | 17913 | Mobile fault detector | photo |
-| 411 | 17844 | 60-inch projector screen | photo |
-| 412 | 17706 | 360 face-tracking phone holder | photo |
-| 413 | 17663 | Baby stroller | photo |
-| 414 | 17613 | Hard drive enclosure rack | photo |
-| 415 | 17562 | 3-lens electric floodlight | photo |
-| 416 | 17230 | Photography grip and selfie stick | photo |
-| 417 | 16669 | DENX mobile-to-computer adapter | photo |
-| 418 | 16274 | iPhone battery case power bank | photo |
-| 419 | 16273 | Battery case cover for iPhone | photo |
-| 420 | 16258 | Portable power source 7500 mAh | photo |
-| 421 | 15952 | Car start-stop button cover | photo |
-| 422 | 15917 | Portable hard drive 500 GB | photo |
-| 423 | 15636 | Small charging station | photo |
-| 424 | 15229 | Electric citrus juicer | photo |
-| 425 | 14464 | Wi-Fi smoke and fire alarm | photo |
-| 426 | 13906 | 3-in-1 fast charging cable | photo |
-| 427 | 12713 | Electric spice grinders set of 2 | photo |
-| 428 | 12577 | TV to Android converter box | photo |
-| 429 | 12368 | Magnetic wireless microphone | photo |
-| 430 | 12297 | Cleaning brush with soap tank | photo |
-| 431 | 9960 | LED decoration light reel 8m | photo |
-| 432 | 22416 | Silicone bath scrub belt, 2 pieces | photo |
-| 433 | 22320 | Power bank | photo |
-| 434 | 20389 | Chicago portable baby stroller | photo |
-| 435 | 17112 | Hair mashat oil | photo |
-| 436 | 19188 | Car scratch remover and polish | photo |
-| 437 | 21961 | Solar LED street light | photo |
-| 438 | 20061 | Magic wall cover roll 2-pack | photo |
-| 439 | 20059 | 100W solar home floodlight (2 pack) | photo |
-| 440 | 19958 | Fire extinguisher spray | photo |
-| 441 | 19556 | Foot care spray 100 ml (offer of 2) | photo |
-| 442 | 18006 | LED automatic toothbrush + toothpaste | photo |
-| 443 | 17857 | Smartphone creator bundle | photo |
-| 444 | 16165 | Floor seat | photo |
-| 445 | 15922 | Remote-controlled speedboat toy | photo |
-| 446 | 15726 | budi power bank 20000mAh | photo |
-| 447 | 13494 | Camping lamp and power bank | photo |
-| 448 | 12273 | Table (type not specified) | photo |
-| 449 | 10664 | Beach and pool lounge chair cover | photo |
-| 450 | 9763 | Instant fast-bond adhesive | photo |
+| 301 | 16916 | Phone shooting grip | photo |
+| 302 | 16915 | Smart mouse | photo |
+| 303 | 16905 | Walking cane with LED light | photo |
+| 304 | 16828 | Camping chair and bed | photo |
+| 305 | 16806 | National Day set | photo |
+| 306 | 16698 | DENX solar power bank | photo |
+| 307 | 16451 | Football training net | photo |
+| 308 | 16138 | Table football game | photo |
+| 309 | 15920 | Moonlight projector | photo |
+| 310 | 15454 | Foam cleaner spray | photo |
+| 311 | 15307 | Abdominal muscle training machine | photo |
+| 312 | 14498 | Protein hair straightening cream | photo |
+| 313 | 14208 | Baby hand and foot print kit, red | photo |
+| 314 | 13543 | Modern corded vacuum cleaner | photo |
+| 315 | 13496 | Camping headlamp | photo |
+| 316 | 13331 | Portable clothes and shoe dryer | photo |
+| 317 | 12764 | Wooden organizer 10x1 | photo |
+| 318 | 12746 | 3D LED light panels | photo |
+| 319 | 12650 | Microphone with RGB speaker | photo |
+| 320 | 12638 | Food and fruit dehydrator | photo |
+| 321 | 12448 | Portable camping water tank | photo |
+| 322 | 12164 | Hair and body glitter spray | photo |
+| 323 | 12162 | Foldable chair with umbrella | photo |
+| 324 | 11983 | DLC hair curler | photo |
+| 325 | 11735 | Foam washer | photo |
+| 326 | 11126 | Hanging bathroom cosmetics organizer | photo |
+| 327 | 10480 | Battery desk fan | photo |
+| 328 | 9500 | Car cup holder with phone holder and tray | photo |
+| 329 | 9469 | Protein hair straightening cream | photo |
+| 330 | 5049 | Portable air conditioner | photo |
+| 331 | 4928 | 3-tier multipurpose stand | photo |
+| 332 | 4178 | Automatic hair curler | photo |
+| 333 | 15474 | Type-C earphones | photo |
+| 334 | 15924 | AI smart portable translator | photo |
+| 335 | 7345 | Multi-purpose water sprayer | photo |
+| 336 | 17551 | Microfiber shoe washing bag | photo |
+| 337 | 14549 | Hair detangling brush | photo |
+| 338 | 23185 | Trip set: 3 camping chairs + folding table | photo |
+| 339 | 21102 | Modern multipurpose table | photo |
+| 340 | 21752 | Portable power inverter for outdoor use | photo |
+| 341 | 19806 | Derzyap floor and wall repair paste | photo |
+| 342 | 19207 | Portable wireless device | photo |
+| 343 | 18807 | Car air freshener spray | photo |
+| 344 | 16690 | Foot massager | photo |
+| 345 | 20604 | Digital angle finder | photo |
+| 346 | 18544 | Rechargeable multi-function LED flashlight | photo |
+| 347 | 22534 | Money counting machine with fake detector | photo |
+| 348 | 21029 | Summer look beauty package | photo |
+| 349 | 20047 | Louqaimat maker, 100 pieces per minute | photo |
+| 350 | 20046 | Binoculars 40mm, 1000m range | photo |
+| 351 | 19214 | Neck and shoulder trapezius massager | photo |
+| 352 | 19141 | Gecko wall racer car toy | photo |
+| 353 | 19026 | 2-in-1 charcoal grill and brazier + fridge lock | photo |
+| 354 | 18949 | Phone SSD hub | photo |
+| 355 | 18844 | Easy-open phone holder | photo |
+| 356 | 18842 | DENX smart emergency power inverter 300W | photo |
+| 357 | 18763 | Hand blender, grinder and chopper set | photo |
+| 358 | 18606 | Foldable desk 60x40cm | photo |
+| 359 | 18605 | Foldable desk 80x40cm | photo |
+| 360 | 18359 | Super Chef 20-program glass kettle | photo |
+| 361 | 17977 | Projector + 60-inch screen | photo |
+| 362 | 17607 | Family camping tent, 8 people | photo |
+| 363 | 17328 | Hotel-style mattress topper 200x120 | photo |
+| 364 | 16447 | Adjustable stadium seat | photo |
+| 365 | 15638 | Power bank 5000 mAh | photo |
+| 366 | 15306 | Multi-function spice rack | photo |
+| 367 | 15303 | Easy-install bathroom organiser | photo |
+| 368 | 15266 | Dish drying rack | photo |
+| 369 | 14588 | Mesh blackout curtains | photo |
+| 370 | 14522 | Instant rust remover | photo |
+| 371 | 14198 | Baby hand and footprint ink pad | photo |
+| 372 | 14184 | MOOG MAX headphones + speaker | photo |
+| 373 | 13968 | Ramadan Mubarak decorations | photo |
+| 374 | 13875 | Educational prayer toy | photo |
+| 375 | 13563 | Multi-use electric cooker | photo |
+| 376 | 13561 | 2-tier fruit and vegetable basket | photo |
+| 377 | 13560 | Five-burner gas stove | photo |
+| 378 | 13495 | LED light glove for camping and work | photo |
+| 379 | 13482 | Wet and dry vacuum 20L | photo |
+| 380 | 13206 | Adhesive child fridge door lock | photo |
+| 381 | 13017 | Foldable car sunshade | photo |
+| 382 | 13013 | Fruit and vegetable washer | photo |
+| 383 | 12972 | Plastic cabinet, 6 tiers | photo |
+| 384 | 12747 | Rechargeable waterproof camping light | photo |
+| 385 | 12707 | Handheld vacuum and blower | photo |
+| 386 | 12300 | Water hose reel for home and garden | photo |
+| 387 | 10949 | Egyptian magic body and face cream | photo |
+| 388 | 9998 | Hareem Al Sultan gold perfume oil | photo |
+| 389 | 9633 | Majlis water dispenser flask | photo |
+| 390 | 7687 | Speech translation pen, 70+ languages | photo |
+| 391 | 7343 | Multi-use lint remover | photo |
+| 392 | 6559 | Small hair trimmer | photo |
+| 393 | 5895 | Eco-Thermo smart cup heating/cooling base | photo |
+| 394 | 4461 | Quran speaker with lamp and digital clock | photo |
+| 395 | 14048 | Denx 6L air fryer | photo |
+| 396 | 21953 | Transparent waterproof sealant with brush | photo |
+| 397 | 21695 | ELITE multi-purpose silicone sealant | photo |
+| 398 | 19089 | Digital GPS speedometer HUD | photo |
+| 399 | 12664 | Unbreakable plastic cabinet, 4 tiers | photo |
+| 400 | 12203 | 4K HDMI display emulator adapter | photo |
+| 401 | 19807 | Suction-cup wall organizer, kitchen and bath | photo |
+| 402 | 19459 | Car scratch remover | photo |
+| 403 | 13804 | Coffee pot DX2036 | photo |
+| 404 | 11089 | Dr. Hair rosemary conditioner | photo |
+| 405 | 22343 | Rechargeable solar camping lantern set | photo |
+| 406 | 17566 | Camping and picnic table with 2 chairs | photo |
+| 407 | 19397 | Inflatable outdoor sofa | photo |
+| 408 | 18659 | Portable inflatable sofa with footrest | photo |
+| 409 | 22373 | Arabic floor seating majlis set | photo |
+| 410 | 19632 | Multi-layer professional tool set G1 | photo |
+| 411 | 16438 | Dinex juice maker set | photo |
+| 412 | 16716 | 2-in-1 lip liner and gloss kit | photo |
+| 413 | 22625 | Stove splash guard and foil covers bundle | photo |
+| 414 | 22334 | Triple bundle: 3-in-1 vacuum, handheld, steam cleaner | photo |
+| 415 | 19935 | Water bottle with pill organiser 3-pack | photo |
+| 416 | 15972 | Magnetic insect door screen | photo |
+| 417 | 7537 | Portable flexible fan with LED, 3 speeds | photo |
+| 418 | 20188 | Phone stand | photo |
+| 419 | 20049 | Wireless CarPlay adapter | photo |
+| 420 | 18836 | Car scratch remover | photo |
+| 421 | 23093 | Two-tier dish drying rack with drain | photo |
+| 422 | 20420 | Solar floodlight 400W | photo |
+| 423 | 21444 | RUAY foot peeler | photo |
+| 424 | 8566 | Magnetic shooting grip with camera button | photo |
+| 425 | 21712 | Portable infrared electric stove 3500W | photo |
+| 426 | 14489 | Foldable white laser flashlight 100000 lumen | photo |
+| 427 | 3913 | Sewing machine | photo |
+| 428 | 20558 | Handheld ironing machine | photo |
+| 429 | 14201 | Pilates bar set | photo |
+| 430 | 22012 | Instant cooling spray | photo |
+| 431 | 21596 | HFC520-2 automatic door closer | photo |
+| 432 | 21203 | V34 teeth whitening strips, 14 pieces | photo |
+| 433 | 20979 | Watermelon pool float 43 inch | photo |
+| 434 | 20854 | Solar bug zapper and garden light | photo |
+| 435 | 20852 | Wi-Fi protection adapter | photo |
+| 436 | 20840 | Hand press flashlight | photo |
+| 437 | 20657 | Bouncy exercise balls | photo |
+| 438 | 20598 | Multi-use straightening curling drying brush | photo |
+| 439 | 20450 | Octopus phone holder | photo |
+| 440 | 20437 | Phone holder with shooting rig | photo |
+| 441 | 20031 | USB rechargeable eyebrow trimmer | photo |
+| 442 | 19649 | Small LED keychain light | photo |
+| 443 | 19315 | Eid women's personal care set | photo |
+| 444 | 19022 | DENX single burner gas stove | photo |
+| 445 | 18841 | DENX 30000mAh power bank | photo |
+| 446 | 18590 | Data transfer device | photo |
+| 447 | 18394 | Solar power system for camping | photo |
+| 448 | 17747 | Suction speaker | photo |
+| 449 | 17037 | Portable shoe dryer | photo |
+| 450 | 16730 | Lip care set with lip enhancer device | photo |
 
 ### Batch D (150)
 
 | # | Taager id | Product | Picture |
 |---|---|---|---|
-| 451 | 5796 | Desk lamp | photo |
-| 452 | 10288 | Anti-scratch glass surface protector | photo |
-| 453 | 22970 | KAMKON KA42 neckband earphones | photo |
-| 454 | 21688 | Disposable hotel bed linen set | photo |
-| 455 | 19994 | Mist spray pump system | photo |
-| 456 | 19948 | Granite knife set 5 pcs + grater | photo |
-| 457 | 22941 | Manual roller foot massager | photo |
-| 458 | 20074 | Rechargeable mosquito swatter | photo |
-| 459 | 15855 | Hanging closet organizer, 6 shelves | photo |
-| 460 | 20020 | Phone camera privacy shutter | photo |
-| 461 | 20019 | Silicone anti-mosquito band | photo |
-| 462 | 16906 | Small portable trimmer | photo |
-| 463 | 12121 | Anti-insect drain strainer | photo |
-| 464 | 18746 | Care Cool feminine wash, blue indigo 215 ml | photo |
-| 465 | 22149 | Flying insect trap | photo |
-| 466 | 20208 | Centella oil facial cleanser | photo |
-| 467 | 8739 | Inflatable sofa set | photo |
-| 468 | 23151 | Manual food chopper | photo |
-| 469 | 22655 | Forehead smoothing collagen blend | photo |
-| 470 | 22446 | UV nano sanitizing spray gun | photo |
-| 471 | 22405 | 5-in-1 mini toothbrush | photo |
-| 472 | 22263 | Solar decorative light flowers | photo |
-| 473 | 20452 | Hand warmer and power bank | photo |
-| 474 | 20384 | Car headlight key holder | photo |
-| 475 | 20230 | Over-the-door clothes and bag hanger | photo |
-| 476 | 20183 | 15-hole garden sprinkler | photo |
-| 477 | 19808 | Nasal breathing strips | photo |
-| 478 | 19765 | Vegetable and French fries cutter | photo |
-| 479 | 17510 | Universal stylus pen | photo |
-| 480 | 14125 | LED magnetic hand rest | photo |
-| 481 | 13255 | Dry body exfoliation brush | photo |
-| 482 | 13223 | Instant lip plumper | photo |
-| 483 | 12163 | Scented body talc powder | photo |
-| 484 | 6705 | Electronic mosquito killer | photo |
-| 485 | 22613 | Aluminium stove and oven covers | photo |
-| 486 | 22251 | Toe corrector | photo |
-| 487 | 15966 | Dinex body analysis scale | photo |
-| 488 | 16981 | Inner thigh and glute trainer | photo |
-| 489 | 19894 | Safe smart mandoline slicer | photo |
-| 490 | 18437 | SKY FIX floor and wall repair paste | photo |
-| 491 | 13168 | Fruit pit remover tool | photo |
-| 492 | 13025 | USB to Type-C cable | photo |
-| 493 | 13021 | Type-C to Type-C cable | photo |
-| 494 | 11887 | Lip night mask | photo |
-| 495 | 8898 | Bluetooth keyboard | photo |
-| 496 | 5427 | Selfie stick | photo |
-| 497 | 19966 | Cutting board set | photo |
-| 498 | 12966 | Ultrasonic pest repeller | photo |
-| 499 | 12597 | Wall charger | photo |
-| 500 | 11248 | Dudu Osun soap | photo |
-| 501 | 19947 | Mesh repair patch and drain protector 20-pack | photo |
-| 502 | 22491 | UV counterfeit money detector | photo |
-| 503 | 21060 | Three-finger phone grip | photo |
-| 504 | 20267 | Portable LED pen light | photo |
-| 505 | 14521 | Magic flying ball toy | photo |
-| 506 | 12849 | Rotating device holder | photo |
-| 507 | 12836 | Hand and foot moisturising stick, blue | photo |
-| 508 | 12714 | Pink hand and foot moisturising stick | photo |
-| 509 | 12611 | Noise-cancelling wireless earphones | photo |
-| 510 | 12576 | Vertical Bluetooth mouse | photo |
-| 511 | 12564 | Noise-cancelling wireless earphones | photo |
-| 512 | 12393 | Bluetooth karaoke speaker with microphone | photo |
-| 513 | 12367 | Mini wireless lavalier microphone | photo |
-| 514 | 12291 | 4K Android TV box | photo |
-| 515 | 12276 | Tow rope | photo |
-| 516 | 11063 | Multi-use binocular with flashlight | photo |
-| 517 | 8559 | Rosemary oil | photo |
-| 518 | 7842 | Charcoal teeth whitening powder | photo |
-| 519 | 6674 | Water pumping connector | photo |
-| 520 | 6114 | Wireless power bank 10000mAh | photo |
-| 521 | 5808 | Selfie stick tripod | photo |
-| 522 | 18443 | Hand towel | photo |
-| 523 | 16697 | Spicy plumping lip gloss | photo |
-| 524 | 12986 | Bluetooth DJ mixer | photo |
-| 525 | 12665 | Electric cooking pot 400W | photo |
-| 526 | 12630 | Mobile to computer converter | photo |
-| 527 | 11269 | Derma roller | photo |
-| 528 | 11072 | Calculator with LCD writing tablet | photo |
-| 529 | 10361 | German nail holders, 30 pcs | photo |
-| 530 | 8819 | Travel toilet and changing tent | photo |
-| 531 | 5794 | Media player | photo |
-| 532 | 4832 | Quick kibbeh maker press | photo |
-| 533 | 17850 | Charger cable protector winder | photo |
-| 534 | 9606 | Mobile accessory set | photo |
-| 535 | 7372 | Aluminium insulating tape 5m | photo |
-| 536 | 22045 | Speaker | photo |
-| 537 | 14951 | DLC Turkish knife set | photo |
-| 538 | 17472 | WiFi extender, 4 antennas | photo |
-| 539 | 17981 | 4-inch exhaust duct pipe | photo |
-| 540 | 23183 | Three-pin track adapter | photo |
-| 541 | 15267 | Scent diffuser | photo |
-| 542 | 22204 | Kingdom gift showcase | photo |
-| 543 | 21993 | 360 detachable sports phone holder | photo |
-| 544 | 20027 | Vegetable cutter 3 blades + cleaning cloths | photo |
-| 545 | 20026 | Automatic vegetable cutter kitchen bundle | photo |
-| 546 | 19953 | Knife sharpener | photo |
-| 547 | 17546 | Magnetic insect window screen | photo |
-| 548 | 16971 | Adjustable sports belt | photo |
-| 549 | 16673 | DENX 2-in-1 air fryer and grill | photo |
-| 550 | 14755 | Ice cream maker | photo |
-| 551 | 14562 | Interactive puppy toy | photo |
-| 552 | 7356 | Pharaonic shaving machine | photo |
-| 553 | 19818 | Blender, grinder, 3L meat grinder, cordless juicer set | photo |
-| 554 | 13565 | Car glass fog and oil remover | photo |
-| 555 | 12908 | Mouse trap | photo |
-| 556 | 12802 | Foldable cotton back cushion | photo |
-| 557 | 11736 | Car diffuser | photo |
-| 558 | 10291 | 360-degree rotating garden sprinkler | photo |
-| 559 | 4134 | Foldable camping mat with backrest | photo |
-| 560 | 12949 | Smart gas level indicator | photo |
-| 561 | 15940 | Herbal hand and foot cream | photo |
-| 562 | 14581 | Foldable food warmer tray | photo |
-| 563 | 12581 | 2-in-1 electric grill pot | photo |
-| 564 | 11062 | Henna printer | photo |
-| 565 | 8956 | Foldable portable steam iron | photo |
-| 566 | 4683 | Manual qatayef and samosa maker | photo |
-| 567 | 16824 | Reverse water gun | photo |
-| 568 | 13558 | DLC 2-in-1 mincer and kneader | photo |
-| 569 | 11061 | Diamond tester device | photo |
-| 570 | 7059 | Magic oil skimming spoon | photo |
-| 571 | 19606 | Glow stick set, 94 pcs | photo |
-| 572 | 16329 | Cockroach killer tablets, 12 pieces | photo |
-| 573 | 12284 | Thermal school lunch box 3-piece | photo |
-| 574 | 17565 | 18-lens solar floodlight | photo |
-| 575 | 14110 | Koolen oven 35L | photo |
-| 576 | 5780 | Water faucet filter | photo |
-| 577 | 4926 | Grape leaf rolling tool | photo |
-| 578 | 20195 | Car vacuum cleaner | photo |
-| 579 | 23073 | Camping tent for outdoor and desert trips | studio |
-| 580 | 23155 | Foldable floor camping chair, traditional pattern | studio |
-| 581 | 15817 | STOOF 20L air cooler | studio |
-| 582 | 17034 | Automatic inflatable air bed | studio |
-| 583 | 14664 | DLC tower air conditioner | studio |
-| 584 | 22969 | EXTRA magic sponge floor mop | studio |
-| 585 | 21917 | Fruit ice cream and dessert maker | studio |
-| 586 | 20070 | Garden set: 100W solar floodlight + 30m hose | studio |
-| 587 | 13441 | Women's perfume gift set | studio |
-| 588 | 19617 | Gissah Calabria perfume 200 ml | studio |
-| 589 | 22027 | Kemei KM-1840 digital hair clipper | studio |
-| 590 | 15797 | DENX air cooler 10L 85W | studio |
-| 591 | 23084 | Bubble mousse hair dye shampoo dark brown | studio |
-| 592 | 21464 | Heat-resistant adhesive paper | studio |
-| 593 | 21930 | SWORD PRO car water spot remover 500 ml | studio |
-| 594 | 20325 | 100000 lumen zoom flashlight + headlamp | studio |
-| 595 | 16691 | Solar lamppost set of six | studio |
-| 596 | 15072 | Modern hair straightening iron | studio |
-| 597 | 12354 | Karseell hair mask + 5-in-1 straightening brush | studio |
-| 598 | 7962 | Ice air cooler | studio |
-| 599 | 5013 | Car windshield sunshade | studio |
-| 600 | 19401 | Dual display screens | studio |
+| 451 | 16703 | Zinc moisturising sunscreen SPF50 | photo |
+| 452 | 16644 | LAC 2-in-1 rotating styling brush | photo |
+| 453 | 16361 | 180-degree adjustable TV wall mount | photo |
+| 454 | 16104 | Moroccan argan oil | photo |
+| 455 | 13644 | Wireless massage gun, 6 speeds, 4 heads | photo |
+| 456 | 13305 | Large practical plastic cabinet | photo |
+| 457 | 12384 | Denex wireless charger phone stand | photo |
+| 458 | 12373 | SP6 whitening toothpaste | photo |
+| 459 | 12166 | Scalp care device | photo |
+| 460 | 11996 | Rosemary mint shampoo, sulfate free | photo |
+| 461 | 11779 | Nano eye steamer | photo |
+| 462 | 10877 | Rosemary mint strengthening hair oil | photo |
+| 463 | 9337 | Kemei KM-T10 trimmer | photo |
+| 464 | 8080 | Ab wheel with digital display | photo |
+| 465 | 7427 | 2-in-1 power bank keychain | photo |
+| 466 | 5839 | Electronic tasbeeh counter ring | photo |
+| 467 | 4250 | Trusty Cane folding cane | photo |
+| 468 | 5930 | Portable electric slicer | photo |
+| 469 | 15313 | Solar garden path light poles | photo |
+| 470 | 21643 | Work light with power bank | photo |
+| 471 | 19431 | 5-in-1 thermal hair styling brush | photo |
+| 472 | 18854 | All-language translator device | photo |
+| 473 | 14341 | 18-inch heavy-duty rebar cutter | photo |
+| 474 | 14339 | Foldable multi-purpose utility cart | photo |
+| 475 | 12837 | Electronic lip plumper | photo |
+| 476 | 12386 | Mosquito zapper | photo |
+| 477 | 15052 | Flexible phone and tablet holder | photo |
+| 478 | 15002 | DENX 200W solar floodlight | photo |
+| 479 | 21235 | Thermal compression knee support 2-pack | photo |
+| 480 | 20804 | Rechargeable foot scrubber + foot spray | photo |
+| 481 | 20226 | Retinol routine kit | photo |
+| 482 | 19295 | Wireless LED strobe lights with remote | photo |
+| 483 | 19286 | Hinge LED closet light, 4 pcs | photo |
+| 484 | 18611 | Phone and tablet stand | photo |
+| 485 | 18265 | Automatic fruit and vegetable peeler | photo |
+| 486 | 18248 | Glow-in-the-dark star stickers | photo |
+| 487 | 17942 | Indian 108-herb hair oil mini 50ml | photo |
+| 488 | 17792 | Waterproof shading glass paint | photo |
+| 489 | 17330 | Vegan sunscreen stick SPF50 | photo |
+| 490 | 17202 | Automatic U-shaped silicone toothbrush | photo |
+| 491 | 15565 | Dinex power bank 10000mAh | photo |
+| 492 | 15420 | 2-in-1 magnetic drawing board | photo |
+| 493 | 15154 | 18m misting system 18 nozzles | photo |
+| 494 | 14244 | ZigBee door and window sensor | photo |
+| 495 | 14225 | 4-in-1 slicer and strainer | photo |
+| 496 | 14109 | Smart toothbrush | photo |
+| 497 | 14104 | Denx 1200W portable garment steamer | photo |
+| 498 | 13589 | Power twister arm exerciser | photo |
+| 499 | 13324 | Juice dispenser | photo |
+| 500 | 13308 | Japanese Sakura conditioner | photo |
+| 501 | 13268 | Rotatable multi-function faucet | photo |
+| 502 | 13183 | Lightweight multipurpose table | photo |
+| 503 | 13079 | Dry shampoo | photo |
+| 504 | 12779 | Magnetic LED selfie light | photo |
+| 505 | 12317 | Bag organiser set of 2 | photo |
+| 506 | 11160 | Japanese Sakura shampoo | photo |
+| 507 | 11017 | Batana palm nut oil | photo |
+| 508 | 10170 | Extendable garden hose 22.5m | photo |
+| 509 | 5321 | Small portable steam iron | photo |
+| 510 | 4994 | Dancing tricycle toy | photo |
+| 511 | 20200 | Solar powered water fountain | photo |
+| 512 | 19652 | Solar triple-head wall light, motion sensor | photo |
+| 513 | 19187 | SADOER body lotion 2-pack | photo |
+| 514 | 18855 | Portable AI translator with camera | photo |
+| 515 | 17996 | Family camping tent | photo |
+| 516 | 13534 | Denix smart kettle | photo |
+| 517 | 11909 | 6-in-1 noodle maker | photo |
+| 518 | 13396 | Bluetooth mouse | photo |
+| 519 | 21818 | Foldable travel iron | photo |
+| 520 | 22046 | Yasmina device (type not in name) | photo |
+| 521 | 21394 | Chengji 3-in-1 target throwing game | photo |
+| 522 | 21037 | Rodent and insect repellent tablets | photo |
+| 523 | 12506 | 108-piece mechanical tool set | photo |
+| 524 | 9775 | Silver Crest blender grinder | photo |
+| 525 | 17772 | Eyelash oil | photo |
+| 526 | 7920 | DLC-38422B electric charcoal fire starter | photo |
+| 527 | 4989 | Furniture lifter | photo |
+| 528 | 13148 | Portable grill and travel stove | photo |
+| 529 | 4818 | Car dent removal tool | photo |
+| 530 | 18555 | Care Cool feminine wash 215 ml | photo |
+| 531 | 17125 | Electric cutter and peeler | photo |
+| 532 | 15564 | Waterproof dry bag | photo |
+| 533 | 12879 | Automatic stirring mug | photo |
+| 534 | 22144 | Desktop power strip | photo |
+| 535 | 22136 | Backrest and seat support cushion | photo |
+| 536 | 21974 | African back exfoliating loofah | photo |
+| 537 | 17570 | Smart phone lock | photo |
+| 538 | 21932 | Pink sunscreen stick for lips and cheeks | photo |
+| 539 | 21068 | Phone CPL lens filter | photo |
+| 540 | 20120 | Knee support | photo |
+| 541 | 20050 | Phone holder | photo |
+| 542 | 18262 | SADOER nicotinamide marshmallow body lotion | photo |
+| 543 | 17935 | Gentle body exfoliating gel | photo |
+| 544 | 17541 | Lymphatic contour face brush | photo |
+| 545 | 18226 | Portable money counting machine | photo |
+| 546 | 22227 | USB star and galaxy projector | photo |
+| 547 | 19993 | DLC tabletop water cooler | photo |
+| 548 | 20908 | Hot round brush 1.5 inch + glove | photo |
+| 549 | 19329 | Denx 3L meat grinder | photo |
+| 550 | 13077 | Viva Elegant shampoo | photo |
+| 551 | 10845 | Rosemary and mint oil | photo |
+| 552 | 22459 | OLYMPIA electric rice cooker | photo |
+| 553 | 22039 | 50m extension reel, multiple sockets | photo |
+| 554 | 21827 | 12L air fryer + 50 baking papers | photo |
+| 555 | 18744 | Care Cool feminine wash 215ml | photo |
+| 556 | 17530 | Solar LED strip 20m | photo |
+| 557 | 16272 | iPhone battery case power bank | photo |
+| 558 | 15748 | Baby sleep pillow | photo |
+| 559 | 12277 | Car glass cleaner and insulator | photo |
+| 560 | 8267 | Wall repair roll | photo |
+| 561 | 17004 | Lumbar cold compress gel pack | photo |
+| 562 | 23154 | Foldable Sadu camping chair with armrests | photo |
+| 563 | 22548 | Rotating extension reel | photo |
+| 564 | 22397 | Double solar garden lantern 192 LED, motion sensor | photo |
+| 565 | 22132 | Door and window rubber sealing strip | photo |
+| 566 | 22041 | Phone cooler and power bank | photo |
+| 567 | 21850 | KONNECT KN17 power bank 22000mAh | photo |
+| 568 | 21809 | Devil eye LED warning light | photo |
+| 569 | 21717 | Silicone bath scrub belt | photo |
+| 570 | 21690 | Fast-drying wall repair paste | photo |
+| 571 | 21672 | Water dispenser | photo |
+| 572 | 21609 | 5m power strip | photo |
+| 573 | 21382 | Space-saving 9-slot clothes hanger | photo |
+| 574 | 20702 | Foldable 2-in-1 rechargeable mosquito swatter | photo |
+| 575 | 20383 | Laser guided scissors | photo |
+| 576 | 20201 | Compact multi-function travel kettle | photo |
+| 577 | 19952 | Charcoal grill | photo |
+| 578 | 19933 | Solar LED street light | photo |
+| 579 | 19931 | Sansar herbal hair oil | photo |
+| 580 | 19839 | Large foldable ironing table | photo |
+| 581 | 19823 | Portable ice maker 9 cubes | photo |
+| 582 | 19784 | Power bank 30000 mAh | photo |
+| 583 | 19668 | 6-tier over-door organizer | photo |
+| 584 | 19619 | 18-lens solar flood light with pole | photo |
+| 585 | 19559 | Electric cooker | photo |
+| 586 | 19480 | ELLHOE electric toothbrush with whitening gel | photo |
+| 587 | 19430 | Solar phone charger | photo |
+| 588 | 19429 | Charging cable with stand | photo |
+| 589 | 19140 | Kenita Moroccan moisturising lotion | photo |
+| 590 | 19094 | Saachi 2-in-1 luqaimat and donut maker | photo |
+| 591 | 18546 | Electronic toy sword | photo |
+| 592 | 17913 | Mobile fault detector | photo |
+| 593 | 17844 | 60-inch projector screen | photo |
+| 594 | 17706 | 360 face-tracking phone holder | photo |
+| 595 | 17663 | Baby stroller | photo |
+| 596 | 17613 | Hard drive enclosure rack | photo |
+| 597 | 17562 | 3-lens electric floodlight | photo |
+| 598 | 17230 | Photography grip and selfie stick | photo |
+| 599 | 16669 | DENX mobile-to-computer adapter | photo |
+| 600 | 16274 | iPhone battery case power bank | photo |
 
 ### Batch E (150)
 
 | # | Taager id | Product | Picture |
 |---|---|---|---|
-| 601 | 22900 | Reusable microfiber towel roll 3-pack | studio |
-| 602 | 9626 | Hair fibres for thinning spots | studio |
-| 603 | 18963 | Foldable solar panel charger | studio |
-| 604 | 23199 | High-pressure steam cleaner + waterproof sealant bundle | studio |
-| 605 | 23092 | Rechargeable solar camping lantern | studio |
-| 606 | 10582 | Vertical air cooler | studio |
-| 607 | 9794 | Ramadan decoration 2-pack | studio |
-| 608 | 17705 | Clothing tagging gun | studio |
-| 609 | 9840 | Ombre Noir perfume 100ml | studio |
-| 610 | 22959 | DENX DX2350 electric mosquito killer | studio |
-| 611 | 22793 | GEEPAS electric grill GGM5394N | studio |
-| 612 | 22700 | DENX memory foam seat cushion DX3701 | studio |
-| 613 | 23186 | 60cm track socket with 4 adapters | studio |
-| 614 | 22151 | 40cm LED motion sensor light | studio |
-| 615 | 23089 | Ruay double-sided quartz heater R0293 | studio |
-| 616 | 23081 | Ruay R0303 1600W quartz heater with humidifier | studio |
-| 617 | 22967 | Phone-shaped makeup palette with mirror | studio |
-| 618 | 10823 | Split AC air deflector, no drilling | studio |
-| 619 | 23181 | Smart electronic incense burner with Quran speaker | studio |
-| 620 | 23172 | Ruay R0289 motion sensor LED light 50cm | studio |
-| 621 | 23171 | Divided granite cooking pot two compartments | studio |
-| 622 | 23170 | Multipurpose microwave storage rack | studio |
-| 623 | 23164 | JAWAY outdoor LED string lights | studio |
-| 624 | 23158 | Foldable toddler bathtub | studio |
-| 625 | 22440 | Magnetic LED camping light | studio |
-| 626 | 22190 | Cordless steam iron 2200W with base | studio |
-| 627 | 22098 | Ceramic multi-cooker kitchen bundle | studio |
-| 628 | 22053 | Steam cleaner with 10 attachments bundle | studio |
-| 629 | 22033 | RAF 3-in-1 wet/dry/blow vacuum | studio |
-| 630 | 21824 | Portable travel coffee maker (Arabic coffee, karak) | studio |
-| 631 | 21729 | Smart ceramic stove + portable hood fan | studio |
-| 632 | 21727 | Silicone sink splash guard | studio |
-| 633 | 21544 | Car-shaped solar speaker radio | studio |
-| 634 | 20783 | ROY portable desert air cooler 5.5L | studio |
-| 635 | 19620 | Structural silicone sealant 610ml | studio |
-| 636 | 19593 | Clip-on wall air cooling fan with LED display | studio |
-| 637 | 19027 | Denx dual electric cooker bundle | studio |
-| 638 | 18404 | Retinal firming cream 15 ml (offer of 3) | studio |
-| 639 | 17707 | C-shaped video shooting kit | studio |
-| 640 | 14209 | Inflatable rechargeable camping lantern | studio |
-| 641 | 11233 | Steam cleaner | studio |
-| 642 | 6977 | Smart robot vacuum, wet and dry | studio |
-| 643 | 4321 | LED fan-shaped bulb with Bluetooth speaker | studio |
-| 644 | 19821 | Floor drain filter tape | studio |
-| 645 | 22715 | Waterproof sealing tape, bathroom and kitchen | studio |
-| 646 | 17791 | Batana oil hair care set | studio |
-| 647 | 20707 | Plastic cabinet 9-tier | studio |
-| 648 | 18643 | Pop-up camping tent 250x250, 8 persons | studio |
-| 649 | 18638 | Portable inkjet printer 12.7mm | studio |
-| 650 | 18182 | 50m LED party string lights | studio |
-| 651 | 16144 | Clip-on travel fan | studio |
-| 652 | 15618 | Home fitness set Pilates bar yoga ball | studio |
-| 653 | 13733 | DLC electric cooker | studio |
-| 654 | 12839 | Rechargeable baby nasal aspirator | studio |
-| 655 | 21402 | Robot vacuum cleaner | studio |
-| 656 | 21505 | Touch electric stove 3500W | studio |
-| 657 | 19833 | Floor stand for phone and tablet | studio |
-| 658 | 21097 | Structural silicone sealant 850g | studio |
-| 659 | 23064 | Foldable camping chair | studio |
-| 660 | 23153 | Exfoliating body brush with 6 heads | studio |
-| 661 | 22632 | Solar decorative tree garden light | studio |
-| 662 | 22432 | Air conditioner dust cover | studio |
-| 663 | 17814 | Lymphatic contour face brush with serum | studio |
-| 664 | 16497 | Rotating paint brush for wall repair | studio |
-| 665 | 23187 | Travel picnic bag and mat | studio |
-| 666 | 22966 | Outdoor camping mats and cushions | studio |
-| 667 | 14169 | MOOGMAX magnetic power bank | studio |
-| 668 | 22429 | Ruay red light spray massage comb | studio |
-| 669 | 20334 | Large electric cheese and vegetable slicer | studio |
-| 670 | 22664 | Herbal hair oils | studio |
-| 671 | 22321 | V-shape face mask | studio |
-| 672 | 19525 | Hair colour shampoo with comb, chestnut | studio |
-| 673 | 22362 | Football rebound training net | studio |
-| 674 | 20277 | NORA penetrating oil spray 450 ml | studio |
-| 675 | 23150 | 5-tier shoe storage cabinet | studio |
-| 676 | 23143 | Washing machine cleaning tablets, 12 | studio |
-| 677 | 22549 | Bee venom facial moisturising cream | studio |
-| 678 | 22500 | Foldable 10L camping water container (2 pack) | studio |
-| 679 | 22490 | Bag Buddy shopping bag carrier | studio |
-| 680 | 22465 | EELHOE polypeptide firming cream 50 ml | studio |
-| 681 | 22092 | Pink rose body oil (offer of 3) | studio |
-| 682 | 21934 | Sticky 360 swivel wheels 2x4 | studio |
-| 683 | 21443 | Flat stackable zip food storage bags | studio |
-| 684 | 20773 | Fast car coating spray 500 ml | studio |
-| 685 | 19610 | 360 car mirror phone holder | studio |
-| 686 | 18581 | 8-lens solar spotlight | studio |
-| 687 | 11041 | Two-tier tea kettle | studio |
-| 688 | 21649 | 3-in-1 cordless air pump, power bank, flashlight | studio |
-| 689 | 9353 | Flexible anti-corrosion water hose | studio |
-| 690 | 17988 | 50000mAh power bank | studio |
-| 691 | 23013 | T409 super bright flashlight | studio |
-| 692 | 22188 | Oil applicator hair comb | studio |
-| 693 | 21922 | Car polishing and protection wax | studio |
-| 694 | 20900 | Bubble mousse black hair dye shampoo + bottle | studio |
-| 695 | 20310 | Home pedal exerciser with bands | studio |
-| 696 | 20308 | Car vacuum cleaner + air freshener | studio |
-| 697 | 19888 | 3-in-1 drum grater | studio |
-| 698 | 19886 | Self-wringing spin mop | studio |
-| 699 | 19879 | Denx projector | studio |
-| 700 | 23079 | Waterproof camping tarpaulin | studio |
-| 701 | 19362 | TOSIER nano car polish spray | studio |
-| 702 | 22741 | Glowsong GL-01 outdoor gas stove | studio |
-| 703 | 13905 | Japanese multi-purpose electric grinder | studio |
-| 704 | 9447 | Multi-size wrench | studio |
-| 705 | 20108 | White gift box | studio |
-| 706 | 10647 | Keyboard and mouse for tablet (Z Fold) | studio |
-| 707 | 21177 | NORA engine surface degreaser 500 ml | studio |
-| 708 | 18132 | 120-inch projector screen | studio |
-| 709 | 17463 | Hanging round hammock chair | studio |
-| 710 | 11254 | Foldable table with 4 chairs | studio |
-| 711 | 9885 | Cosrx snail serum | studio |
-| 712 | 13619 | Phone screen magnifier | studio |
-| 713 | 23065 | Rechargeable LED motion sensor light bar 60cm | studio |
-| 714 | 22162 | Porodo VIBEGO mini RGB touch speaker | studio |
-| 715 | 22081 | Dual-head handheld flashlight | studio |
-| 716 | 21990 | Handheld security metal detector | studio |
-| 717 | 21664 | DENX portable photo printer | studio |
-| 718 | 21633 | Agricultural spray gun | studio |
-| 719 | 21133 | Camping hammock with canopy and mosquito net | studio |
-| 720 | 19937 | Power bank with triple plug adapter | studio |
-| 721 | 19911 | Al Harameen dual-time azan wall clock | studio |
-| 722 | 19855 | DENX solar charging station with lamp | studio |
-| 723 | 19769 | Magnetic floating lamp, black | studio |
-| 724 | 19669 | Phone video holder | studio |
-| 725 | 19585 | Smart wall clock | studio |
-| 726 | 19571 | Travel charger | studio |
-| 727 | 19421 | Rechargeable LED face mask Bluetooth | studio |
-| 728 | 19402 | Power strip with charger | studio |
-| 729 | 19092 | DLC ground sprinkler and 79cm misting system | studio |
-| 730 | 18931 | Foldable keyboard + wireless mouse | studio |
-| 731 | 17599 | Rechargeable lithium batteries | studio |
-| 732 | 17041 | Magnetic shooting grip + wireless power bank | studio |
-| 733 | 16698 | DENX solar power bank | studio |
-| 734 | 16451 | Football training net | studio |
-| 735 | 15920 | Moonlight projector | studio |
-| 736 | 15307 | Abdominal muscle training machine | studio |
-| 737 | 14498 | Protein hair straightening cream | studio |
-| 738 | 13199 | Sink cleaning tool holder | studio |
-| 739 | 13061 | Portable charcoal grill | studio |
-| 740 | 12761 | RGB stereo soundbar speaker | studio |
-| 741 | 12746 | 3D LED light panels | studio |
-| 742 | 12448 | Portable camping water tank | studio |
-| 743 | 20151 | Foldable vertical clothes drying rack | studio |
-| 744 | 17551 | Microfiber shoe washing bag | studio |
-| 745 | 18987 | SADOER collagen skincare set 6-in-1 | studio |
-| 746 | 21102 | Modern multipurpose table | studio |
-| 747 | 21752 | Portable power inverter for outdoor use | studio |
-| 748 | 22534 | Money counting machine with fake detector | studio |
-| 749 | 19205 | Spy device detector | studio |
-| 750 | 19141 | Gecko wall racer car toy | studio |
+| 601 | 16273 | Battery case cover for iPhone | photo |
+| 602 | 16258 | Portable power source 7500 mAh | photo |
+| 603 | 15952 | Car start-stop button cover | photo |
+| 604 | 15917 | Portable hard drive 500 GB | photo |
+| 605 | 15827 | Teddy bear rotating gift box | photo |
+| 606 | 15636 | Small charging station | photo |
+| 607 | 15229 | Electric citrus juicer | photo |
+| 608 | 13906 | 3-in-1 fast charging cable | photo |
+| 609 | 12713 | Electric spice grinders set of 2 | photo |
+| 610 | 12676 | Magnetic multi-purpose storage rack | photo |
+| 611 | 12577 | TV to Android converter box | photo |
+| 612 | 12368 | Magnetic wireless microphone | photo |
+| 613 | 12297 | Cleaning brush with soap tank | photo |
+| 614 | 10081 | 6-section rotating cereal dispenser + qatayef maker | photo |
+| 615 | 9960 | LED decoration light reel 8m | photo |
+| 616 | 22320 | Power bank | photo |
+| 617 | 20389 | Chicago portable baby stroller | photo |
+| 618 | 17112 | Hair mashat oil | photo |
+| 619 | 22138 | Double-sided foot file | photo |
+| 620 | 21792 | Digital code electronic safe | photo |
+| 621 | 19188 | Car scratch remover and polish | photo |
+| 622 | 23072 | Manual peeler with bottle opener | photo |
+| 623 | 21961 | Solar LED street light | photo |
+| 624 | 20061 | Magic wall cover roll 2-pack | photo |
+| 625 | 20059 | 100W solar home floodlight (2 pack) | photo |
+| 626 | 19958 | Fire extinguisher spray | photo |
+| 627 | 19957 | Portable mini sewing machine | photo |
+| 628 | 19556 | Foot care spray 100 ml (offer of 2) | photo |
+| 629 | 18006 | LED automatic toothbrush + toothpaste | photo |
+| 630 | 17857 | Smartphone creator bundle | photo |
+| 631 | 16165 | Floor seat | photo |
+| 632 | 15922 | Remote-controlled speedboat toy | photo |
+| 633 | 15726 | budi power bank 20000mAh | photo |
+| 634 | 14577 | Electric rice cooker | photo |
+| 635 | 13494 | Camping lamp and power bank | photo |
+| 636 | 13392 | Electric heated massager, 6 levels | photo |
+| 637 | 12273 | Table (type not specified) | photo |
+| 638 | 11070 | Emergency power bank | photo |
+| 639 | 10664 | Beach and pool lounge chair cover | photo |
+| 640 | 9763 | Instant fast-bond adhesive | photo |
+| 641 | 5796 | Desk lamp | photo |
+| 642 | 12783 | Camping toilet | photo |
+| 643 | 18917 | Star-shaped pimple patches | photo |
+| 644 | 10288 | Anti-scratch glass surface protector | photo |
+| 645 | 22970 | KAMKON KA42 neckband earphones | photo |
+| 646 | 21688 | Disposable hotel bed linen set | photo |
+| 647 | 19994 | Mist spray pump system | photo |
+| 648 | 19948 | Granite knife set 5 pcs + grater | photo |
+| 649 | 10185 | Giant foldable storage bag | photo |
+| 650 | 22918 | Cherry and pistachio deodorant | photo |
+| 651 | 22717 | 6-hook rotating wall organiser | photo |
+| 652 | 20074 | Rechargeable mosquito swatter | photo |
+| 653 | 15855 | Hanging closet organizer, 6 shelves | photo |
+| 654 | 20020 | Phone camera privacy shutter | photo |
+| 655 | 20019 | Silicone anti-mosquito band | photo |
+| 656 | 16906 | Small portable trimmer | photo |
+| 657 | 12121 | Anti-insect drain strainer | photo |
+| 658 | 18746 | Care Cool feminine wash, blue indigo 215 ml | photo |
+| 659 | 22149 | Flying insect trap | photo |
+| 660 | 20208 | Centella oil facial cleanser | photo |
+| 661 | 12888 | Podcast kit: microphone and sound card | photo |
+| 662 | 8739 | Inflatable sofa set | photo |
+| 663 | 23175 | Hourglass olive pickle jar with strainer | photo |
+| 664 | 23152 | Rotating chicken shredder | photo |
+| 665 | 22446 | UV nano sanitizing spray gun | photo |
+| 666 | 22405 | 5-in-1 mini toothbrush | photo |
+| 667 | 22263 | Solar decorative light flowers | photo |
+| 668 | 22249 | Athletic kinesiology tape | photo |
+| 669 | 20453 | Ammo power bank battery | photo |
+| 670 | 20452 | Hand warmer and power bank | photo |
+| 671 | 20384 | Car headlight key holder | photo |
+| 672 | 20230 | Over-the-door clothes and bag hanger | photo |
+| 673 | 20183 | 15-hole garden sprinkler | photo |
+| 674 | 19954 | Hand fan for charcoal lighting | photo |
+| 675 | 19808 | Nasal breathing strips | photo |
+| 676 | 19765 | Vegetable and French fries cutter | photo |
+| 677 | 19405 | Suction phone holder | photo |
+| 678 | 19034 | Natural whitening toothpaste | photo |
+| 679 | 18266 | Mini micellar water dispenser | photo |
+| 680 | 18199 | SADOER nicotinamide body lotion | photo |
+| 681 | 14212 | Retractable power strip with USB | photo |
+| 682 | 14125 | LED magnetic hand rest | photo |
+| 683 | 13255 | Dry body exfoliation brush | photo |
+| 684 | 13223 | Instant lip plumper | photo |
+| 685 | 12165 | Brow fixing wax pen | photo |
+| 686 | 12163 | Scented body talc powder | photo |
+| 687 | 11090 | Rosemary hair mask | photo |
+| 688 | 6705 | Electronic mosquito killer | photo |
+| 689 | 4586 | Star and moon decoration lights | photo |
+| 690 | 4484 | Star and crescent curtain lights with remote | photo |
+| 691 | 22613 | Aluminium stove and oven covers | photo |
+| 692 | 17371 | USB rechargeable plasma lighter | photo |
+| 693 | 22251 | Toe corrector | photo |
+| 694 | 6277 | Foot care spray 100ml | photo |
+| 695 | 15966 | Dinex body analysis scale | photo |
+| 696 | 12301 | 6-in-1 luggage bag organizer | photo |
+| 697 | 16981 | Inner thigh and glute trainer | photo |
+| 698 | 20272 | Large electric slicer and grater | photo |
+| 699 | 19898 | Anti-scratch surface protector film | photo |
+| 700 | 19895 | Qatayef maker | photo |
+| 701 | 19894 | Safe smart mandoline slicer | photo |
+| 702 | 19892 | Fridge door lock | photo |
+| 703 | 19890 | Marble alternative panels 30x60 2-pack | photo |
+| 704 | 19887 | Grape leaf rolling tool | photo |
+| 705 | 19882 | Eid star and crescent lights | photo |
+| 706 | 18437 | SKY FIX floor and wall repair paste | photo |
+| 707 | 17888 | Peter Thomas Roth instant eye firming cream | photo |
+| 708 | 13168 | Fruit pit remover tool | photo |
+| 709 | 13025 | USB to Type-C cable | photo |
+| 710 | 13021 | Type-C to Type-C cable | photo |
+| 711 | 12897 | AHA face toner spray | photo |
+| 712 | 11887 | Lip night mask | photo |
+| 713 | 11504 | Manual steel slicer | photo |
+| 714 | 8898 | Bluetooth keyboard | photo |
+| 715 | 5602 | Solar powered floodlight | photo |
+| 716 | 5427 | Selfie stick | photo |
+| 717 | 22526 | Universal device controller | photo |
+| 718 | 19966 | Cutting board set | photo |
+| 719 | 12966 | Ultrasonic pest repeller | photo |
+| 720 | 12597 | Wall charger | photo |
+| 721 | 11248 | Dudu Osun soap | photo |
+| 722 | 19947 | Mesh repair patch and drain protector 20-pack | photo |
+| 723 | 22491 | UV counterfeit money detector | photo |
+| 724 | 22341 | Scorpion-style car phone holder | photo |
+| 725 | 21060 | Three-finger phone grip | photo |
+| 726 | 20267 | Portable LED pen light | photo |
+| 727 | 15169 | LED baseball bat toy | photo |
+| 728 | 14521 | Magic flying ball toy | photo |
+| 729 | 13967 | Handheld electronic XO game | photo |
+| 730 | 12849 | Rotating device holder | photo |
+| 731 | 12836 | Hand and foot moisturising stick, blue | photo |
+| 732 | 12714 | Pink hand and foot moisturising stick | photo |
+| 733 | 12646 | 360 rotating tablet holder | photo |
+| 734 | 12611 | Noise-cancelling wireless earphones | photo |
+| 735 | 12576 | Vertical Bluetooth mouse | photo |
+| 736 | 12564 | Noise-cancelling wireless earphones | photo |
+| 737 | 12393 | Bluetooth karaoke speaker with microphone | photo |
+| 738 | 12367 | Mini wireless lavalier microphone | photo |
+| 739 | 12322 | Turmeric soap | photo |
+| 740 | 12276 | Tow rope | photo |
+| 741 | 11063 | Multi-use binocular with flashlight | photo |
+| 742 | 8559 | Rosemary oil | photo |
+| 743 | 7842 | Charcoal teeth whitening powder | photo |
+| 744 | 6674 | Water pumping connector | photo |
+| 745 | 6114 | Wireless power bank 10000mAh | photo |
+| 746 | 5808 | Selfie stick tripod | photo |
+| 747 | 10407 | Solder wire spool 25g | photo |
+| 748 | 12031 | Double-sided tape | photo |
+| 749 | 18528 | Pot handle cover | photo |
+| 750 | 18443 | Hand towel | photo |
 
 ### Batch F (150)
 
 | # | Taager id | Product | Picture |
 |---|---|---|---|
-| 751 | 19026 | 2-in-1 charcoal grill and brazier + fridge lock | studio |
-| 752 | 18606 | Foldable desk 60x40cm | studio |
-| 753 | 18605 | Foldable desk 80x40cm | studio |
-| 754 | 17607 | Family camping tent, 8 people | studio |
-| 755 | 17432 | Binoculars 21mm, 1000m view | studio |
-| 756 | 15303 | Easy-install bathroom organiser | studio |
-| 757 | 15266 | Dish drying rack | studio |
-| 758 | 14198 | Baby hand and footprint ink pad | studio |
-| 759 | 13968 | Ramadan Mubarak decorations | studio |
-| 760 | 13560 | Five-burner gas stove | studio |
-| 761 | 13523 | DLC vacuum cleaner 1400W | studio |
-| 762 | 13482 | Wet and dry vacuum 20L | studio |
-| 763 | 13425 | Magnetic suction phone holder wireless charger | studio |
-| 764 | 13269 | Derma Ten glowing facial serum | studio |
-| 765 | 13149 | Pull-out spice rack drawer organizer | studio |
-| 766 | 13017 | Foldable car sunshade | studio |
-| 767 | 12972 | Plastic cabinet, 6 tiers | studio |
-| 768 | 9998 | Hareem Al Sultan gold perfume oil | studio |
-| 769 | 7687 | Speech translation pen, 70+ languages | studio |
-| 770 | 18877 | Men's electric shaver, 3D floating blades | studio |
-| 771 | 23136 | Bathroom kitchen organising bundle corner rack | studio |
-| 772 | 22893 | Decor panel mounting glue bundle | studio |
-| 773 | 22710 | Golden Life coffee airpot 1.9L | studio |
-| 774 | 16851 | Adjustable hand training glove | studio |
-| 775 | 22908 | Foldable aluminium magnetic phone stand | studio |
-| 776 | 22882 | TV wall mount bracket | studio |
-| 777 | 11089 | Dr. Hair rosemary conditioner | studio |
-| 778 | 22343 | Rechargeable solar camping lantern set | studio |
-| 779 | 21892 | Camping table with 2 chairs | studio |
-| 780 | 18659 | Portable inflatable sofa with footrest | studio |
-| 781 | 23063 | X230 wired and wireless microphone set | studio |
-| 782 | 22373 | Arabic floor seating majlis set | studio |
-| 783 | 22527 | Camping set folding chair and water jerrycan | studio |
-| 784 | 15972 | Magnetic insect door screen | studio |
-| 785 | 7537 | Portable flexible fan with LED, 3 speeds | studio |
-| 786 | 12594 | Headphone | studio |
-| 787 | 23093 | Two-tier dish drying rack with drain | studio |
-| 788 | 22048 | Portable rechargeable LED work light | studio |
-| 789 | 21444 | RUAY foot peeler | studio |
-| 790 | 21712 | Portable infrared electric stove 3500W | studio |
-| 791 | 14201 | Pilates bar set | studio |
-| 792 | 23162 | Silver Crest SC-8303S electric meat chopper | studio |
-| 793 | 21969 | Pink lip and cheek sun stick (3) | studio |
-| 794 | 21711 | Shade net | studio |
-| 795 | 20854 | Solar bug zapper and garden light | studio |
-| 796 | 19022 | DENX single burner gas stove | studio |
-| 797 | 17751 | Posture correction belt | studio |
-| 798 | 17747 | Suction speaker | studio |
-| 799 | 17166 | LANBENA aloe vera under-eye patches | studio |
-| 800 | 17037 | Portable shoe dryer | studio |
-| 801 | 16222 | Solar searchlight | studio |
-| 802 | 12946 | Collagen night wrapping mask | studio |
-| 803 | 12166 | Scalp care device | studio |
-| 804 | 7427 | 2-in-1 power bank keychain | studio |
-| 805 | 15313 | Solar garden path light poles | studio |
-| 806 | 21643 | Work light with power bank | studio |
-| 807 | 21148 | Digital alarm clock with 15W wireless charger | studio |
-| 808 | 17933 | Red light anti-aging device | studio |
-| 809 | 14341 | 18-inch heavy-duty rebar cutter | studio |
-| 810 | 12386 | Mosquito zapper | studio |
-| 811 | 15165 | DENX DX1383 (product type not in name) | studio |
-| 812 | 15052 | Flexible phone and tablet holder | studio |
-| 813 | 15002 | DENX 200W solar floodlight | studio |
-| 814 | 14325 | 180-degree TV stand | studio |
-| 815 | 22152 | Ceramic stove + portable power package | studio |
-| 816 | 21888 | Self-adhesive magnetic wall holder, 5 pieces | studio |
-| 817 | 19295 | Wireless LED strobe lights with remote | studio |
-| 818 | 17330 | Vegan sunscreen stick SPF50 | studio |
-| 819 | 14104 | Denx 1200W portable garment steamer | studio |
-| 820 | 13268 | Rotatable multi-function faucet | studio |
-| 821 | 12317 | Bag organiser set of 2 | studio |
-| 822 | 11160 | Japanese Sakura shampoo | studio |
-| 823 | 18855 | Portable AI translator with camera | studio |
-| 824 | 22313 | 5-tier electric food dehydrator | studio |
-| 825 | 21818 | Foldable travel iron | studio |
-| 826 | 21394 | Chengji 3-in-1 target throwing game | studio |
-| 827 | 21037 | Rodent and insect repellent tablets | studio |
-| 828 | 17221 | Mushat hair oil, 2 bottles | studio |
-| 829 | 15933 | Water bottle with magnetic phone holder | studio |
-| 830 | 22720 | MICROPLUS electric oven 35L | studio |
-| 831 | 13148 | Portable grill and travel stove | studio |
-| 832 | 20206 | Foldable USB bug zapper racket | studio |
-| 833 | 22711 | DENX digital air fryer 8L | studio |
-| 834 | 19803 | Projector with carry case | studio |
-| 835 | 22325 | Walkie-talkie | studio |
-| 836 | 17570 | Smart phone lock | studio |
-| 837 | 18262 | SADOER nicotinamide marshmallow body lotion | studio |
-| 838 | 17541 | Lymphatic contour face brush | studio |
-| 839 | 13423 | LISEN 360 phone holder | studio |
-| 840 | 23020 | Portable carbon monoxide detector HD09 | studio |
-| 841 | 22718 | PORODO solar hand-crank power bank 20000mAh | studio |
-| 842 | 13771 | Metal wet/dry vacuum 1500W | studio |
-| 843 | 23184 | Home electrical track socket | studio |
-| 844 | 17538 | Vita Feet 3-in-1 cordless heated foot massager | studio |
-| 845 | 22173 | Electric callus remover + padded foot socks | studio |
-| 846 | 22135 | Smart Wi-Fi air purifier | studio |
-| 847 | 16272 | iPhone battery case power bank | studio |
-| 848 | 8267 | Wall repair roll | studio |
-| 849 | 23154 | Foldable Sadu camping chair with armrests | studio |
-| 850 | 22633 | Magnetic suction phone holder | studio |
-| 851 | 22184 | Ultimate exfoliation and glow spa set | studio |
-| 852 | 21896 | GEEPAS tabletop hot water dispenser | studio |
-| 853 | 21850 | KONNECT KN17 power bank 22000mAh | studio |
-| 854 | 21788 | Headlamp glasses | studio |
-| 855 | 21717 | Silicone bath scrub belt | studio |
-| 856 | 21626 | Compact foldable camping gas stove | studio |
-| 857 | 21610 | 5-metre charging station | studio |
-| 858 | 19839 | Large foldable ironing table | studio |
-| 859 | 19823 | Portable ice maker 9 cubes | studio |
-| 860 | 19668 | 6-tier over-door organizer | studio |
-| 861 | 19430 | Solar phone charger | studio |
-| 862 | 19429 | Charging cable with stand | studio |
-| 863 | 19140 | Kenita Moroccan moisturising lotion | studio |
-| 864 | 19094 | Saachi 2-in-1 luqaimat and donut maker | studio |
-| 865 | 18546 | Electronic toy sword | studio |
-| 866 | 16037 | 5500W blender with grinder + 3L meat grinder | studio |
-| 867 | 15827 | Teddy bear rotating gift box | studio |
-| 868 | 12676 | Magnetic multi-purpose storage rack | studio |
-| 869 | 10081 | 6-section rotating cereal dispenser + qatayef maker | studio |
-| 870 | 9394 | Foldable 4-tier cabinet | studio |
-| 871 | 21792 | Digital code electronic safe | studio |
-| 872 | 23072 | Manual peeler with bottle opener | studio |
-| 873 | 19957 | Portable mini sewing machine | studio |
-| 874 | 18370 | Solar animal and pest repeller | studio |
-| 875 | 17839 | Vlogging monitor screen | studio |
-| 876 | 17564 | Binoculars 21mm | studio |
-| 877 | 17231 | Air Tap headphones | studio |
-| 878 | 14577 | Electric rice cooker | studio |
-| 879 | 13392 | Electric heated massager, 6 levels | studio |
-| 880 | 13352 | Refreshing mouthwash | studio |
-| 881 | 11197 | 5-in-1 multi-purpose pliers set | studio |
-| 882 | 11070 | Emergency power bank | studio |
-| 883 | 12783 | Camping toilet | studio |
-| 884 | 18917 | Star-shaped pimple patches | studio |
-| 885 | 10185 | Giant foldable storage bag | studio |
-| 886 | 22883 | Reusable microfiber towel roll, large | studio |
-| 887 | 22717 | 6-hook rotating wall organiser | studio |
-| 888 | 22716 | 4-in-1 refillable spray bottles | studio |
-| 889 | 12888 | Podcast kit: microphone and sound card | studio |
-| 890 | 22971 | Foldable adjustable portable bed | studio |
-| 891 | 23173 | Multi-purpose grill basket | studio |
-| 892 | 23152 | Rotating chicken shredder | studio |
-| 893 | 22493 | DLC rechargeable work light | studio |
-| 894 | 22489 | Teeth whitening strips for sensitive teeth | studio |
-| 895 | 22249 | Athletic kinesiology tape | studio |
-| 896 | 21447 | Shatter-resistant rechargeable lamp | studio |
-| 897 | 21149 | X BLS 070 foldable silicone phone holder | studio |
-| 898 | 19954 | Hand fan for charcoal lighting | studio |
-| 899 | 19405 | Suction phone holder | studio |
-| 900 | 18199 | SADOER nicotinamide body lotion | studio |
+| 751 | 17250 | Instant stain remover roller | photo |
+| 752 | 16697 | Spicy plumping lip gloss | photo |
+| 753 | 13681 | Body composition scale | photo |
+| 754 | 12986 | Bluetooth DJ mixer | photo |
+| 755 | 12665 | Electric cooking pot 400W | photo |
+| 756 | 12630 | Mobile to computer converter | photo |
+| 757 | 11269 | Derma roller | photo |
+| 758 | 11072 | Calculator with LCD writing tablet | photo |
+| 759 | 10361 | German nail holders, 30 pcs | photo |
+| 760 | 8819 | Travel toilet and changing tent | photo |
+| 761 | 7456 | Anti-gravity humidifier | photo |
+| 762 | 5794 | Media player | photo |
+| 763 | 4832 | Quick kibbeh maker press | photo |
+| 764 | 23054 | Electric shoe dryer with gifts | photo |
+| 765 | 17850 | Charger cable protector winder | photo |
+| 766 | 9606 | Mobile accessory set | photo |
+| 767 | 7372 | Aluminium insulating tape 5m | photo |
+| 768 | 22045 | Speaker | photo |
+| 769 | 14096 | Electric mosquito swatter racket | photo |
+| 770 | 19285 | Hinge LED closet light | photo |
+| 771 | 22266 | Solar clip spotlight | photo |
+| 772 | 14951 | DLC Turkish knife set | photo |
+| 773 | 17472 | WiFi extender, 4 antennas | photo |
+| 774 | 17981 | 4-inch exhaust duct pipe | photo |
+| 775 | 12756 | USB car star laser projector | photo |
+| 776 | 15267 | Scent diffuser | photo |
+| 777 | 22476 | Kemei KM-1840 digital hair clipper | photo |
+| 778 | 22204 | Kingdom gift showcase | photo |
+| 779 | 21993 | 360 detachable sports phone holder | photo |
+| 780 | 21644 | Modern wall socket | photo |
+| 781 | 20157 | Eid knife set, grill, sharpener, fan bundle | photo |
+| 782 | 20027 | Vegetable cutter 3 blades + cleaning cloths | photo |
+| 783 | 20026 | Automatic vegetable cutter kitchen bundle | photo |
+| 784 | 19953 | Knife sharpener | photo |
+| 785 | 17546 | Magnetic insect window screen | photo |
+| 786 | 16971 | Adjustable sports belt | photo |
+| 787 | 16673 | DENX 2-in-1 air fryer and grill | photo |
+| 788 | 14755 | Ice cream maker | photo |
+| 789 | 7356 | Pharaonic shaving machine | photo |
+| 790 | 21340 | Home bundle air cooler and slicer | photo |
+| 791 | 19818 | Blender, grinder, 3L meat grinder, cordless juicer set | photo |
+| 792 | 13565 | Car glass fog and oil remover | photo |
+| 793 | 13018 | Car charger | photo |
+| 794 | 12908 | Mouse trap | photo |
+| 795 | 12838 | Niacinamide radiance serum | photo |
+| 796 | 12802 | Foldable cotton back cushion | photo |
+| 797 | 11736 | Car diffuser | photo |
+| 798 | 10291 | 360-degree rotating garden sprinkler | photo |
+| 799 | 4134 | Foldable camping mat with backrest | photo |
+| 800 | 9867 | Marble wall and floor tiles 30x60, 2 pcs | photo |
+| 801 | 12439 | Children's tableware set | photo |
+| 802 | 19975 | Microwave-fryer-coffee 3-in-1 + German blender offer | photo |
+| 803 | 19336 | Denx 3-in-1 vacuum 10L with microwave fryer bundle | photo |
+| 804 | 18462 | 3-in-1 vacuum 10L + microwave offer | photo |
+| 805 | 17563 | 3-in-1 wet/dry/blow vacuum 10L set | photo |
+| 806 | 16801 | National Day car bonnet cover | photo |
+| 807 | 6854 | Fruit peeling tool | photo |
+| 808 | 12949 | Smart gas level indicator | photo |
+| 809 | 15940 | Herbal hand and foot cream | photo |
+| 810 | 16335 | Denx electric rice cooker | photo |
+| 811 | 14581 | Foldable food warmer tray | photo |
+| 812 | 12581 | 2-in-1 electric grill pot | photo |
+| 813 | 11062 | Henna printer | photo |
+| 814 | 10404 | Long-range garden sprayer 110m | photo |
+| 815 | 8956 | Foldable portable steam iron | photo |
+| 816 | 4683 | Manual qatayef and samosa maker | photo |
+| 817 | 18809 | Super Chef 18-program glass kettle | photo |
+| 818 | 13558 | DLC 2-in-1 mincer and kneader | photo |
+| 819 | 11548 | Ithmid black kohl 100g + kohl pot | photo |
+| 820 | 11061 | Diamond tester device | photo |
+| 821 | 7059 | Magic oil skimming spoon | photo |
+| 822 | 19606 | Glow stick set, 94 pcs | photo |
+| 823 | 16329 | Cockroach killer tablets, 12 pieces | photo |
+| 824 | 12284 | Thermal school lunch box 3-piece | photo |
+| 825 | 17565 | 18-lens solar floodlight | photo |
+| 826 | 14332 | Modern corner clothes stand | photo |
+| 827 | 14110 | Koolen oven 35L | photo |
+| 828 | 5780 | Water faucet filter | photo |
+| 829 | 16805 | National Day green medal | photo |
+| 830 | 16804 | Saudi National Day medal | photo |
+| 831 | 16802 | Saudi flag | photo |
+| 832 | 14050 | Air fryer DX3409 | photo |
+| 833 | 4926 | Grape leaf rolling tool | photo |
+| 834 | 20195 | Car vacuum cleaner | photo |
+| 835 | 18840 | Fire extinguisher spray | photo |
+| 836 | 21316 | Gift box (minor) | photo |
+| 837 | 23155 | Foldable floor camping chair, traditional pattern | studio |
+| 838 | 23156 | KRAWN SHINEBEST 2-in-1 gas heater and stove | studio |
+| 839 | 22969 | EXTRA magic sponge floor mop | studio |
+| 840 | 22727 | Ruay 5-direction heater 2000W | studio |
+| 841 | 22027 | Kemei KM-1840 digital hair clipper | studio |
+| 842 | 16988 | USB rechargeable body massage wand | studio |
+| 843 | 15797 | DENX air cooler 10L 85W | studio |
+| 844 | 23084 | Bubble mousse hair dye shampoo dark brown | studio |
+| 845 | 21464 | Heat-resistant adhesive paper | studio |
+| 846 | 21930 | SWORD PRO car water spot remover 500 ml | studio |
+| 847 | 15072 | Modern hair straightening iron | studio |
+| 848 | 15029 | Denx car vacuum cleaner | studio |
+| 849 | 14340 | Denx hair brush | studio |
+| 850 | 5013 | Car windshield sunshade | studio |
+| 851 | 19401 | Dual display screens | studio |
+| 852 | 22900 | Reusable microfiber towel roll 3-pack | studio |
+| 853 | 22898 | Reusable microfiber towel roll + steel cup | studio |
+| 854 | 22176 | 2-in-1 dual hair styler + Indian oil bundle | studio |
+| 855 | 21898 | AC foam cleaner 650ml 3-pack | studio |
+| 856 | 23199 | High-pressure steam cleaner + waterproof sealant bundle | studio |
+| 857 | 21897 | AC foam cleaner 650 ml (offer of 2) | studio |
+| 858 | 17107 | Feather duster sticks 8-pack | studio |
+| 859 | 10980 | Skin tightening device with 3 lights | studio |
+| 860 | 17705 | Clothing tagging gun | studio |
+| 861 | 23135 | Kemei body shaver 2-pack | studio |
+| 862 | 22944 | Home bundle heater dryer fan | studio |
+| 863 | 22867 | Camping bundle gas heater and stove | studio |
+| 864 | 22794 | Foldable stainless frying and boiling basket | studio |
+| 865 | 22793 | GEEPAS electric grill GGM5394N | studio |
+| 866 | 22738 | Rechargeable electric window cleaner | studio |
+| 867 | 22736 | Transparent sink organizer rack | studio |
+| 868 | 22700 | DENX memory foam seat cushion DX3701 | studio |
+| 869 | 22677 | Essential hair and body care collection | studio |
+| 870 | 17770 | Perfect Look serum and foundation set | studio |
+| 871 | 23089 | Ruay double-sided quartz heater R0293 | studio |
+| 872 | 23081 | Ruay R0303 1600W quartz heater with humidifier | studio |
+| 873 | 10823 | Split AC air deflector, no drilling | studio |
+| 874 | 22482 | Body hair removal spray with soothing cream | studio |
+| 875 | 23172 | Ruay R0289 motion sensor LED light 50cm | studio |
+| 876 | 23170 | Multipurpose microwave storage rack | studio |
+| 877 | 23164 | JAWAY outdoor LED string lights | studio |
+| 878 | 23158 | Foldable toddler bathtub | studio |
+| 879 | 23080 | LRC BD-8 solar wall light | studio |
+| 880 | 22530 | Denx 3-in-1 wet/dry vacuum blower + gift | studio |
+| 881 | 22528 | DENX 3-in-1 wet/dry/blow vacuum | studio |
+| 882 | 22498 | Denx foot massager with neck massager | studio |
+| 883 | 22440 | Magnetic LED camping light | studio |
+| 884 | 22384 | PRASONX nature sounds speaker night light | studio |
+| 885 | 22310 | Thermal straightening brush with heat glove | studio |
+| 886 | 22216 | Sadour collagen and facial massage set | studio |
+| 887 | 22190 | Cordless steam iron 2200W with base | studio |
+| 888 | 22098 | Ceramic multi-cooker kitchen bundle | studio |
+| 889 | 22053 | Steam cleaner with 10 attachments bundle | studio |
+| 890 | 22049 | TAG glass air fryer 4-in-1 bundle | studio |
+| 891 | 22033 | RAF 3-in-1 wet/dry/blow vacuum | studio |
+| 892 | 21972 | Cordless steam iron 2200W with base | studio |
+| 893 | 21742 | Plastic cabinet 3-tier with clothes rack | studio |
+| 894 | 21741 | Portable gas stove 2000W + blender bundle | studio |
+| 895 | 21729 | Smart ceramic stove + portable hood fan | studio |
+| 896 | 21727 | Silicone sink splash guard | studio |
+| 897 | 21619 | Rodent and insect repellent tablets set | studio |
+| 898 | 21544 | Car-shaped solar speaker radio | studio |
+| 899 | 21520 | Smart wall light, motion sensor, up/down | studio |
+| 900 | 21317 | Air cooler and heater with mist, 2 pieces | studio |
 
-### Batch G (103)
+### Batch G (150)
 
 | # | Taager id | Product | Picture |
 |---|---|---|---|
-| 901 | 16267 | Niacinamide whitening toothpaste | studio |
-| 902 | 14212 | Retractable power strip with USB | studio |
-| 903 | 12165 | Brow fixing wax pen | studio |
-| 904 | 11090 | Rosemary hair mask | studio |
-| 905 | 4586 | Star and moon decoration lights | studio |
-| 906 | 4484 | Star and crescent curtain lights with remote | studio |
-| 907 | 22603 | Patellar tendon knee support | studio |
-| 908 | 21170 | Compressed travel towel | studio |
-| 909 | 17371 | USB rechargeable plasma lighter | studio |
-| 910 | 6277 | Foot care spray 100ml | studio |
-| 911 | 12301 | 6-in-1 luggage bag organizer | studio |
-| 912 | 20272 | Large electric slicer and grater | studio |
-| 913 | 19892 | Fridge door lock | studio |
-| 914 | 19887 | Grape leaf rolling tool | studio |
-| 915 | 12897 | AHA face toner spray | studio |
-| 916 | 11504 | Manual steel slicer | studio |
-| 917 | 19615 | Furniture and appliance mover | studio |
-| 918 | 21797 | Waterproof gap sealing paste | studio |
-| 919 | 12334 | Purple teeth brightening gel | studio |
-| 920 | 22341 | Scorpion-style car phone holder | studio |
-| 921 | 15169 | LED baseball bat toy | studio |
-| 922 | 13967 | Handheld electronic XO game | studio |
-| 923 | 12031 | Double-sided tape | studio |
-| 924 | 18528 | Pot handle cover | studio |
-| 925 | 17250 | Instant stain remover roller | studio |
-| 926 | 12890 | Smart touch flush button | studio |
-| 927 | 15968 | Multifunctional electric grinder | studio |
-| 928 | 23071 | Digital inner thigh and glute trainer | studio |
-| 929 | 22166 | Exfoliating foot socks, 3 pairs | studio |
-| 930 | 22165 | Exfoliating foot socks 2-pack | studio |
-| 931 | 21825 | Ceramic stove + German mincer 8L bundle | studio |
-| 932 | 21823 | Rice cooker + smart ceramic stove set | studio |
-| 933 | 20596 | Rechargeable foot file 2-pack | studio |
-| 934 | 14096 | Electric mosquito swatter racket | studio |
-| 935 | 22266 | Solar clip spotlight | studio |
-| 936 | 14950 | DLC 4-in-1 knife sharpener | studio |
-| 937 | 12756 | USB car star laser projector | studio |
-| 938 | 22476 | Kemei KM-1840 digital hair clipper | studio |
-| 939 | 20157 | Eid knife set, grill, sharpener, fan bundle | studio |
-| 940 | 9635 | CYBER 2-in-1 blender and grinder | studio |
-| 941 | 21340 | Home bundle air cooler and slicer | studio |
-| 942 | 14226 | Portable automatic washing machine | studio |
-| 943 | 12838 | Niacinamide radiance serum | studio |
-| 944 | 16389 | Complete beauty set blush and lip stain | studio |
-| 945 | 19975 | Microwave-fryer-coffee 3-in-1 + German blender offer | studio |
-| 946 | 20894 | 3-in-1 microwave, fryer, coffee maker + food processor | studio |
-| 947 | 16335 | Denx electric rice cooker | studio |
-| 948 | 13317 | Electric kettle with pump | studio |
-| 949 | 10404 | Long-range garden sprayer 110m | studio |
-| 950 | 14332 | Modern corner clothes stand | studio |
-| 951 | 19984 | Eid knife, grill and cutting board set | studio |
-| 952 | 14050 | Air fryer DX3409 | studio |
-| 953 | 18840 | Fire extinguisher spray | studio |
-| 954 | 21316 | Gift box (minor) | studio |
-| 955 | 19319 | JT-6890 professional men's shaver | video |
-| 956 | 22529 | Radiance and beauty face cream | video |
-| 957 | 21510 | Air conditioner air deflector | video |
-| 958 | 21889 | Foldable camping chair with cup holder | video |
-| 959 | 21082 | Double-sided mesh adhesive tape | video |
-| 960 | 15015 | Smart portable printer | video |
-| 961 | 22269 | Foldable camping table and 2 chairs | video |
-| 962 | 23010 | IP65 solar wall light 6 LEDs | video |
-| 963 | 22431 | HAPPY DEER scented naphthalene balls 100g | video |
-| 964 | 21710 | Transparent adhesive cable holders | video |
-| 965 | 10325 | Landscape star projector | video |
-| 966 | 22316 | Hair styling tool kit | video |
-| 967 | 22024 | Wireless CarPlay adapter | video |
-| 968 | 19515 | Orange charging station | video |
-| 969 | 15919 | DENX 120000mAh power bank | video |
-| 970 | 12638 | Food and fruit dehydrator | video |
-| 971 | 21953 | Transparent waterproof sealant with brush | video |
-| 972 | 20697 | ATC 5-blade pedestal fan | video |
-| 973 | 19766 | Dafvi food processor 7 cups 600W | video |
-| 974 | 21458 | Motion sensor wall light | video |
-| 975 | 21856 | CHRMSHDG automatic fire suppression unit | video |
-| 976 | 21705 | Toilet cleaning and fragrance gel | video |
-| 977 | 20840 | Hand press flashlight | video |
-| 978 | 19315 | Eid women's personal care set | video |
-| 979 | 14171 | MOOGMAX headphones | video |
-| 980 | 6856 | Proxy argan oil | video |
-| 981 | 5839 | Electronic tasbeeh counter ring | video |
-| 982 | 12429 | Kitchen apron with two towels | video |
-| 983 | 22046 | Yasmina device (type not in name) | video |
-| 984 | 17772 | Eyelash oil | video |
-| 985 | 7920 | DLC-38422B electric charcoal fire starter | video |
-| 986 | 21932 | Pink sunscreen stick for lips and cheeks | video |
-| 987 | 21410 | Collapsible 15L water container with tap | video |
-| 988 | 19608 | Speaker with display screen | video |
-| 989 | 17749 | 360 smartphone stabilizer | video |
-| 990 | 22958 | NEVO NE11 earbuds | video |
-| 991 | 10386 | 2-in-1 star ceiling projector with speaker | video |
-| 992 | 22918 | Cherry and pistachio deodorant | video |
-| 993 | 21733 | Triple wall soap and shampoo dispenser | video |
-| 994 | 8884 | Long range mobile binoculars | video |
-| 995 | 20453 | Ammo power bank battery | video |
-| 996 | 18266 | Mini micellar water dispenser | video |
-| 997 | 17471 | Portable speaker | video |
-| 998 | 22526 | Universal device controller | video |
-| 999 | 20857 | Elastic aluminium food covers, 50 pieces 40cm | video |
-| 1000 | 12646 | 360 rotating tablet holder | video |
-| 1001 | 12322 | Turmeric soap | video |
-| 1002 | 21644 | Modern wall socket | video |
-| 1003 | 9867 | Marble wall and floor tiles 30x60, 2 pcs | video |
+| 901 | 20953 | 12-arm drying rack with electric dryer | studio |
+| 902 | 20830 | Incense stand + 9-tier wardrobe hanger | studio |
+| 903 | 19842 | 5-in-1 hand blender 500W | studio |
+| 904 | 19027 | Denx dual electric cooker bundle | studio |
+| 905 | 18404 | Retinal firming cream 15 ml (offer of 3) | studio |
+| 906 | 17275 | Octopus scalp massager + hair dye + comb | studio |
+| 907 | 14578 | DENX DX2539 portable air cooler | studio |
+| 908 | 10762 | Cooling car seat cushion | studio |
+| 909 | 6977 | Smart robot vacuum, wet and dry | studio |
+| 910 | 4321 | LED fan-shaped bulb with Bluetooth speaker | studio |
+| 911 | 21944 | Self-cleaning hair brush (offer of 2) | studio |
+| 912 | 22715 | Waterproof sealing tape, bathroom and kitchen | studio |
+| 913 | 17791 | Batana oil hair care set | studio |
+| 914 | 20708 | 10-tier plastic storage cabinet | studio |
+| 915 | 13811 | Exercise ball | studio |
+| 916 | 12839 | Rechargeable baby nasal aspirator | studio |
+| 917 | 21505 | Touch electric stove 3500W | studio |
+| 918 | 21097 | Structural silicone sealant 850g | studio |
+| 919 | 23064 | Foldable camping chair | studio |
+| 920 | 15015 | Smart portable printer | studio |
+| 921 | 23153 | Exfoliating body brush with 6 heads | studio |
+| 922 | 22752 | Foldable wall-mounted laundry drying rack | studio |
+| 923 | 22269 | Foldable camping table and 2 chairs | studio |
+| 924 | 22632 | Solar decorative tree garden light | studio |
+| 925 | 23055 | Solar rotating garden decoration, 7 colours | studio |
+| 926 | 23010 | IP65 solar wall light 6 LEDs | studio |
+| 927 | 22714 | Hair styling brush and comb | studio |
+| 928 | 22432 | Air conditioner dust cover | studio |
+| 929 | 17814 | Lymphatic contour face brush with serum | studio |
+| 930 | 23187 | Travel picnic bag and mat | studio |
+| 931 | 23005 | KAI TAI 5m drain cleaning snake | studio |
+| 932 | 15023 | DLC children's hair clipper | studio |
+| 933 | 22966 | Outdoor camping mats and cushions | studio |
+| 934 | 22950 | Complete beauty and radiance package | studio |
+| 935 | 22429 | Ruay red light spray massage comb | studio |
+| 936 | 21724 | Dual pedal exerciser for legs and arms | studio |
+| 937 | 20334 | Large electric cheese and vegetable slicer | studio |
+| 938 | 20009 | Dr. Joon black hair colour shampoo, 2 bottles | studio |
+| 939 | 22321 | V-shape face mask | studio |
+| 940 | 19105 | Bee venom eye lifting cream | studio |
+| 941 | 22362 | Football rebound training net | studio |
+| 942 | 20277 | NORA penetrating oil spray 450 ml | studio |
+| 943 | 23174 | Pet hair removal glove | studio |
+| 944 | 23150 | 5-tier shoe storage cabinet | studio |
+| 945 | 23075 | Rechargeable solar camping lantern | studio |
+| 946 | 22581 | Disposable underarm sweat pads | studio |
+| 947 | 22549 | Bee venom facial moisturising cream | studio |
+| 948 | 22485 | 2-in-1 hair styler package with gift | studio |
+| 949 | 22465 | EELHOE polypeptide firming cream 50 ml | studio |
+| 950 | 22462 | Leg care massage cream | studio |
+| 951 | 22431 | HAPPY DEER scented naphthalene balls 100g | studio |
+| 952 | 22092 | Pink rose body oil (offer of 3) | studio |
+| 953 | 22040 | Ring hair straightening brush + heat glove | studio |
+| 954 | 22000 | Insect protection bundle | studio |
+| 955 | 21997 | Kitchen saving bundle, 4 products | studio |
+| 956 | 21934 | Sticky 360 swivel wheels 2x4 | studio |
+| 957 | 21806 | No-drill cable organizer | studio |
+| 958 | 21751 | Reusable antibacterial kitchen towels | studio |
+| 959 | 21522 | Aluminium stretch food covers, 36 pieces | studio |
+| 960 | 20773 | Fast car coating spray 500 ml | studio |
+| 961 | 18581 | 8-lens solar spotlight | studio |
+| 962 | 11762 | Handmade cologne bath soap for men | studio |
+| 963 | 11041 | Two-tier tea kettle | studio |
+| 964 | 10787 | Bullsone leather cleaner 300ml | studio |
+| 965 | 21649 | 3-in-1 cordless air pump, power bank, flashlight | studio |
+| 966 | 22558 | Safflower and rose body oil duo | studio |
+| 967 | 9353 | Flexible anti-corrosion water hose | studio |
+| 968 | 23013 | T409 super bright flashlight | studio |
+| 969 | 22221 | Smart ceramic stove + German blender bundle | studio |
+| 970 | 20310 | Home pedal exerciser with bands | studio |
+| 971 | 19886 | Self-wringing spin mop | studio |
+| 972 | 19428 | Waterproof Bluetooth business headset | studio |
+| 973 | 23079 | Waterproof camping tarpaulin | studio |
+| 974 | 22741 | Glowsong GL-01 outdoor gas stove | studio |
+| 975 | 10325 | Landscape star projector | studio |
+| 976 | 21014 | Mist sprayer 30m, 30 nozzles | studio |
+| 977 | 15478 | 40m misting system 40 nozzles | studio |
+| 978 | 10647 | Keyboard and mouse for tablet (Z Fold) | studio |
+| 979 | 23065 | Rechargeable LED motion sensor light bar 60cm | studio |
+| 980 | 22162 | Porodo VIBEGO mini RGB touch speaker | studio |
+| 981 | 22081 | Dual-head handheld flashlight | studio |
+| 982 | 21664 | DENX portable photo printer | studio |
+| 983 | 19855 | DENX solar charging station with lamp | studio |
+| 984 | 19515 | Orange charging station | studio |
+| 985 | 18931 | Foldable keyboard + wireless mouse | studio |
+| 986 | 17608 | Portable dimmable LED lamp | studio |
+| 987 | 16863 | DLC multi-purpose camping lantern | studio |
+| 988 | 15919 | DENX 120000mAh power bank | studio |
+| 989 | 13199 | Sink cleaning tool holder | studio |
+| 990 | 13061 | Portable charcoal grill | studio |
+| 991 | 12761 | RGB stereo soundbar speaker | studio |
+| 992 | 9861 | Double garment rack | studio |
+| 993 | 4706 | Feather cleaning duster stick | studio |
+| 994 | 20151 | Foldable vertical clothes drying rack | studio |
+| 995 | 9706 | Cordless handheld vacuum 3-in-1 | studio |
+| 996 | 23205 | Ruay motion-sensor light strip + tape | studio |
+| 997 | 23189 | Kitchen bundle ceramic stove 3500W, mincer | studio |
+| 998 | 18987 | SADOER collagen skincare set 6-in-1 | studio |
+| 999 | 19205 | Spy device detector | studio |
+| 1000 | 19059 | 3-in-1 charging station | studio |
+| 1001 | 17432 | Binoculars 21mm, 1000m view | studio |
+| 1002 | 13523 | DLC vacuum cleaner 1400W | studio |
+| 1003 | 13425 | Magnetic suction phone holder wireless charger | studio |
+| 1004 | 13269 | Derma Ten glowing facial serum | studio |
+| 1005 | 13149 | Pull-out spice rack drawer organizer | studio |
+| 1006 | 22701 | Foldable metal outdoor table and chairs | studio |
+| 1007 | 22496 | Oil-applicator hair comb (offer of 2) | studio |
+| 1008 | 21852 | Multifunction ceramic stove | studio |
+| 1009 | 18877 | Men's electric shaver, 3D floating blades | studio |
+| 1010 | 23136 | Bathroom kitchen organising bundle corner rack | studio |
+| 1011 | 23022 | Portable washing machine + hidden clothesline | studio |
+| 1012 | 22951 | Home bundle robot vacuum, TAG steam cleaner, mandoline | studio |
+| 1013 | 22949 | Two-tier dish rack + soap brush set | studio |
+| 1014 | 22894 | Microfiber towel roll with portable washer | studio |
+| 1015 | 22893 | Decor panel mounting glue bundle | studio |
+| 1016 | 22710 | Golden Life coffee airpot 1.9L | studio |
+| 1017 | 19766 | Dafvi food processor 7 cups 600W | studio |
+| 1018 | 16851 | Adjustable hand training glove | studio |
+| 1019 | 22908 | Foldable aluminium magnetic phone stand | studio |
+| 1020 | 22882 | TV wall mount bracket | studio |
+| 1021 | 21892 | Camping table with 2 chairs | studio |
+| 1022 | 23063 | X230 wired and wireless microphone set | studio |
+| 1023 | 22312 | Ruay retractable wall clothesline | studio |
+| 1024 | 22527 | Camping set folding chair and water jerrycan | studio |
+| 1025 | 22473 | Home cleaning bundle: toilet gel and tablets | studio |
+| 1026 | 22469 | Kitchen bundle: blender with grinder | studio |
+| 1027 | 22258 | 2-in-1 robot vacuum and mop | studio |
+| 1028 | 22128 | Sink sponge holder + food strainer set | studio |
+| 1029 | 22023 | DENX triple bundle: 3-in-1 vacuum, handheld, steamer | studio |
+| 1030 | 21962 | Foldable garden chair-bed | studio |
+| 1031 | 21315 | Mist cooler and heater + AC foam cleaner | studio |
+| 1032 | 20975 | DENX 100W solar floodlight with remote bundle | studio |
+| 1033 | 20641 | Wireless handheld electric cutter | studio |
+| 1034 | 20381 | Magic foam cleaner + roller wall paint brush | studio |
+| 1035 | 20018 | Magic foam cleaner | studio |
+| 1036 | 6282 | Tile floor and wall repair paste | studio |
+| 1037 | 12594 | Headphone | studio |
+| 1038 | 23048 | V98 ultrasonic aroma diffuser humidifier | studio |
+| 1039 | 22048 | Portable rechargeable LED work light | studio |
+| 1040 | 21458 | Motion sensor wall light | studio |
+| 1041 | 17871 | Portable folding camping chair | studio |
+| 1042 | 15957 | Power bank 10000 mAh | studio |
+| 1043 | 23162 | Silver Crest SC-8303S electric meat chopper | studio |
+| 1044 | 22417 | Silicone exfoliating loofah, 3 pieces | studio |
+| 1045 | 21969 | Pink lip and cheek sun stick (3) | studio |
+| 1046 | 21856 | CHRMSHDG automatic fire suppression unit | studio |
+| 1047 | 21711 | Shade net | studio |
+| 1048 | 21705 | Toilet cleaning and fragrance gel | studio |
+| 1049 | 21595 | Plant-based rodent repellent tablets | studio |
+| 1050 | 21430 | Coffee, spice and nut grinder | studio |
+
+### Batch H (140)
+
+| # | Taager id | Product | Picture |
+|---|---|---|---|
+| 1051 | 18130 | Magic pop-up travel tent | studio |
+| 1052 | 17751 | Posture correction belt | studio |
+| 1053 | 17166 | LANBENA aloe vera under-eye patches | studio |
+| 1054 | 16222 | Solar searchlight | studio |
+| 1055 | 14171 | MOOGMAX headphones | studio |
+| 1056 | 12946 | Collagen night wrapping mask | studio |
+| 1057 | 6856 | Proxy argan oil | studio |
+| 1058 | 21148 | Digital alarm clock with 15W wireless charger | studio |
+| 1059 | 17933 | Red light anti-aging device | studio |
+| 1060 | 17228 | Electronic floodlight with remote | studio |
+| 1061 | 15165 | DENX DX1383 (product type not in name) | studio |
+| 1062 | 14325 | 180-degree TV stand | studio |
+| 1063 | 21356 | Aluminium elastic food covers 36 pieces 36cm | studio |
+| 1064 | 22152 | Ceramic stove + portable power package | studio |
+| 1065 | 21888 | Self-adhesive magnetic wall holder, 5 pieces | studio |
+| 1066 | 21798 | Waterproof gap filler paste 5 pieces | studio |
+| 1067 | 21131 | Floor drain anti-clog set, 6 pieces | studio |
+| 1068 | 16294 | Pumpkin seed oil | studio |
+| 1069 | 14316 | MagCharge 2-in-1 magnetic wireless car mount | studio |
+| 1070 | 14105 | Meat grinder DX3218 | studio |
+| 1071 | 23068 | Retractable wall clothesline + washer feet | studio |
+| 1072 | 22870 | Aluminium zip freezer bags, 2 packs of 24 | studio |
+| 1073 | 20220 | Adhesive cutlery organizer with cover | studio |
+| 1074 | 15563 | 3-in-1 phone anti-vibration holder | studio |
+| 1075 | 22313 | 5-tier electric food dehydrator | studio |
+| 1076 | 22628 | Portable electric stove 3500W + gift | studio |
+| 1077 | 17221 | Mushat hair oil, 2 bottles | studio |
+| 1078 | 15933 | Water bottle with magnetic phone holder | studio |
+| 1079 | 22720 | MICROPLUS electric oven 35L | studio |
+| 1080 | 16838 | Complete dental care kit | studio |
+| 1081 | 20206 | Foldable USB bug zapper racket | studio |
+| 1082 | 22711 | DENX digital air fryer 8L | studio |
+| 1083 | 19803 | Projector with carry case | studio |
+| 1084 | 22325 | Walkie-talkie | studio |
+| 1085 | 13423 | LISEN 360 phone holder | studio |
+| 1086 | 23020 | Portable carbon monoxide detector HD09 | studio |
+| 1087 | 22718 | PORODO solar hand-crank power bank 20000mAh | studio |
+| 1088 | 22923 | Complete men's care collection | studio |
+| 1089 | 13771 | Metal wet/dry vacuum 1500W | studio |
+| 1090 | 23184 | Home electrical track socket | studio |
+| 1091 | 17538 | Vita Feet 3-in-1 cordless heated foot massager | studio |
+| 1092 | 22173 | Electric callus remover + padded foot socks | studio |
+| 1093 | 21063 | 30m garden hose offer | studio |
+| 1094 | 18897 | EQQUAL BERRY vitamin C and serum glow set | studio |
+| 1095 | 22743 | GEEPAS GSI7805 travel steam iron | studio |
+| 1096 | 21410 | Collapsible 15L water container with tap | studio |
+| 1097 | 13156 | Beard oil | studio |
+| 1098 | 22371 | Folding stair-climbing trolley cart | studio |
+| 1099 | 22135 | Smart Wi-Fi air purifier | studio |
+| 1100 | 23163 | Plug-in UV LED insect trap | studio |
+| 1101 | 23025 | Large solar LED floodlight | studio |
+| 1102 | 22816 | Mini DC UPS POE-432E 10000mAh | studio |
+| 1103 | 22633 | Magnetic suction phone holder | studio |
+| 1104 | 22200 | Mini UV flashlight | studio |
+| 1105 | 22184 | Ultimate exfoliation and glow spa set | studio |
+| 1106 | 21896 | GEEPAS tabletop hot water dispenser | studio |
+| 1107 | 21788 | Headlamp glasses | studio |
+| 1108 | 21626 | Compact foldable camping gas stove | studio |
+| 1109 | 21610 | 5-metre charging station | studio |
+| 1110 | 19608 | Speaker with display screen | studio |
+| 1111 | 18908 | Small hair straightener | studio |
+| 1112 | 18448 | Wireless cupping massage device | studio |
+| 1113 | 17749 | 360 smartphone stabilizer | studio |
+| 1114 | 16037 | 5500W blender with grinder + 3L meat grinder | studio |
+| 1115 | 14464 | Wi-Fi smoke and fire alarm | studio |
+| 1116 | 9394 | Foldable 4-tier cabinet | studio |
+| 1117 | 22416 | Silicone bath scrub belt, 2 pieces | studio |
+| 1118 | 22958 | NEVO NE11 earbuds | studio |
+| 1119 | 10386 | 2-in-1 star ceiling projector with speaker | studio |
+| 1120 | 18370 | Solar animal and pest repeller | studio |
+| 1121 | 17839 | Vlogging monitor screen | studio |
+| 1122 | 17564 | Binoculars 21mm | studio |
+| 1123 | 17231 | Air Tap headphones | studio |
+| 1124 | 13352 | Refreshing mouthwash | studio |
+| 1125 | 11197 | 5-in-1 multi-purpose pliers set | studio |
+| 1126 | 22941 | Manual roller foot massager | studio |
+| 1127 | 22883 | Reusable microfiber towel roll, large | studio |
+| 1128 | 22716 | 4-in-1 refillable spray bottles | studio |
+| 1129 | 21733 | Triple wall soap and shampoo dispenser | studio |
+| 1130 | 11144 | Black kohl 100g | studio |
+| 1131 | 22971 | Foldable adjustable portable bed | studio |
+| 1132 | 23173 | Multi-purpose grill basket | studio |
+| 1133 | 23151 | Manual food chopper | studio |
+| 1134 | 22655 | Forehead smoothing collagen blend | studio |
+| 1135 | 22493 | DLC rechargeable work light | studio |
+| 1136 | 22489 | Teeth whitening strips for sensitive teeth | studio |
+| 1137 | 22314 | Rose oil with African loofah 3-pack | studio |
+| 1138 | 22110 | Bubble Mousse dye shampoo with mashat mask | studio |
+| 1139 | 21447 | Shatter-resistant rechargeable lamp | studio |
+| 1140 | 21149 | X BLS 070 foldable silicone phone holder | studio |
+| 1141 | 21122 | Electric vegetable peeler with gifts | studio |
+| 1142 | 18274 | Natural whitening toothpaste | studio |
+| 1143 | 17936 | Collagen lip mask, berry | studio |
+| 1144 | 17510 | Universal stylus pen | studio |
+| 1145 | 17471 | Portable speaker | studio |
+| 1146 | 16648 | Thermal printer paper, 50 sheets | studio |
+| 1147 | 16267 | Niacinamide whitening toothpaste | studio |
+| 1148 | 22603 | Patellar tendon knee support | studio |
+| 1149 | 21170 | Compressed travel towel | studio |
+| 1150 | 20857 | Elastic aluminium food covers, 50 pieces 40cm | studio |
+| 1151 | 19615 | Furniture and appliance mover | studio |
+| 1152 | 21797 | Waterproof gap sealing paste | studio |
+| 1153 | 12334 | Purple teeth brightening gel | studio |
+| 1154 | 12291 | 4K Android TV box | studio |
+| 1155 | 12890 | Smart touch flush button | studio |
+| 1156 | 23138 | Roof waterproofing set: sealant, brush, foil tape | studio |
+| 1157 | 22876 | Foot moisturizing and softening care | studio |
+| 1158 | 15968 | Multifunctional electric grinder | studio |
+| 1159 | 23071 | Digital inner thigh and glute trainer | studio |
+| 1160 | 22166 | Exfoliating foot socks, 3 pairs | studio |
+| 1161 | 22165 | Exfoliating foot socks 2-pack | studio |
+| 1162 | 22099 | Foldable travel iron | studio |
+| 1163 | 21831 | Ceramic stove and rice cooker duo | studio |
+| 1164 | 21825 | Ceramic stove + German mincer 8L bundle | studio |
+| 1165 | 21823 | Rice cooker + smart ceramic stove set | studio |
+| 1166 | 20596 | Rechargeable foot file 2-pack | studio |
+| 1167 | 20075 | Nail polish remover wipes | studio |
+| 1168 | 7424 | Automatic retractable door closer | studio |
+| 1169 | 14950 | DLC 4-in-1 knife sharpener | studio |
+| 1170 | 23183 | Three-pin track adapter | studio |
+| 1171 | 15125 | Beard shaving apron | studio |
+| 1172 | 19561 | Car headlight cleaning spray | studio |
+| 1173 | 14562 | Interactive puppy toy | studio |
+| 1174 | 9635 | CYBER 2-in-1 blender and grinder | studio |
+| 1175 | 14226 | Portable automatic washing machine | studio |
+| 1176 | 16389 | Complete beauty set blush and lip stain | studio |
+| 1177 | 21519 | 6-piece knife set with 2 cutting boards | studio |
+| 1178 | 20894 | 3-in-1 microwave, fryer, coffee maker + food processor | studio |
+| 1179 | 19990 | DLC desert air cooler 4L | studio |
+| 1180 | 19988 | Denx air fryer 12L with DLC cooler | studio |
+| 1181 | 13317 | Electric kettle with pump | studio |
+| 1182 | 16824 | Reverse water gun | studio |
+| 1183 | 19984 | Eid knife, grill and cutting board set | studio |
+| 1184 | 12440 | Silicone pot holders, 2 pcs | studio |
+| 1185 | 17813 | SADEER lymphatic face brush + vitamin C serum | video |
+| 1186 | 16363 | Denix 240V wet and dry vacuum | video |
+| 1187 | 20697 | ATC 5-blade pedestal fan | video |
+| 1188 | 20646 | Portable velvet baby crib | video |
+| 1189 | 12429 | Kitchen apron with two towels | video |
+| 1190 | 8884 | Long range mobile binoculars | video |
 
 ## 3. Left out by the session's name read (535)
 
