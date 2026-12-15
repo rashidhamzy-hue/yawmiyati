@@ -1,0 +1,48 @@
+{
+ "action": "reject",
+ "store": "sa",
+ "items": [
+  {
+   "run_id": "a4e12dbf-629e-4e39-b32b-755b74b53e60",
+   "product_id": 10282,
+   "variation_id": 14105,
+   "reason": "photos show a stick vacuum with mop head; the data describes a small handheld with three different power sources"
+  },
+  {
+   "run_id": "a4e12dbf-629e-4e39-b32b-755b74b53e60",
+   "product_id": 11267,
+   "variation_id": 15137,
+   "reason": "beard growth oil: sold on a hair-growth claim; photos show two different bottles"
+  },
+  {
+   "run_id": "a4e12dbf-629e-4e39-b32b-755b74b53e60",
+   "product_id": 12345,
+   "variation_id": 16543,
+   "reason": "photos and data give different sizes and load (28-40 cm/200 kg vs 63x40 cm/138 kg)"
+  },
+  {
+   "run_id": "a4e12dbf-629e-4e39-b32b-755b74b53e60",
+   "product_id": 15816,
+   "variation_id": 20139,
+   "reason": "hair oil sold to stop hair loss in 15 days: medical claim"
+  },
+  {
+   "run_id": "a4e12dbf-629e-4e39-b32b-755b74b53e60",
+   "product_id": 17847,
+   "variation_id": 22183,
+   "reason": "data describes a 1000 rpm blender, photos show a SilverCrest look-alike 7000 rpm mug"
+  },
+  {
+   "run_id": "a4e12dbf-629e-4e39-b32b-755b74b53e60",
+   "product_id": 19081,
+   "variation_id": 23417,
+   "reason": "TENS/EMS device sold for muscle pain relief: medical claim"
+  },
+  {
+   "run_id": "a4e12dbf-629e-4e39-b32b-755b74b53e60",
+   "product_id": 22327,
+   "variation_id": 26666,
+   "reason": "title says camping mat, description and photos show a prayer rug"
+  }
+ ]
+}

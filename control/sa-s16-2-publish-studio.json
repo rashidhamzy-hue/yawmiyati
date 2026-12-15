@@ -1,0 +1,16 @@
+{
+ "action": "publish_for_studio",
+ "store": "sa",
+ "run_id": "a4e12dbf-629e-4e39-b32b-755b74b53e60",
+ "product_ids": [
+  9499,
+  11058,
+  13200,
+  22009,
+  22186,
+  22374,
+  23058,
+  23144
+ ],
+ "price_check": true
+}
