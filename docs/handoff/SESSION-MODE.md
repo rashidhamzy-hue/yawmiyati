@@ -131,8 +131,8 @@ with the smaller first, reason). The nightly run reports open pairs in the brief
 
 A page is published only when a photo meets the main-picture standard (`docs/DESIGN-SYSTEM.md`): helpers set `main`
 true for such photos only. After the wave, `select public.store_picture_check('<store>')` lists the new products as
-unapproved. Run `python3 scripts/picture-check.py check <first picture ids…>` on them (14 Dec 2026: it flags dark and
-busy backgrounds, counters, plinths and two-view pictures; a flagged picture is not passed as it is), make contact
+unapproved. Run `python3 scripts/picture-check.py check <first picture ids…>` on them (rule of 15 Dec 2026: it fails added
+text, a collage and a cut-off product and notes photos to upscale; a failed picture is not passed as it is), make contact
 sheets of their first pictures (`scripts/picture-sheets.sh`), look at each one, and write one
 migration in the shape of `20261214120000_s13_main_pictures_small_stores.sql`: `pass` records the approval, `swap`
 puts a passing gallery photo first, `hide` hides the product until Taager adds a passing photo. The check must then

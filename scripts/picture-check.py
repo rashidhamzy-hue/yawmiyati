@@ -1,36 +1,35 @@
 #!/usr/bin/env python3
-"""Measured main-picture check (session 16, 14 Dec 2026; owner: catch marble counters, rooms, plinths, two-view pictures).
+"""Main-picture check under the owner's rule of 15 Dec 2026 (replaces the stricter background rule of 11-14 Dec).
 
-The x_ photo check and the full-size look stay the decision; this script measures what the eye missed on 14 Dec (the
-independent Saudi audit found 17 main pictures on marble counters, in rooms, on plinths or as two-view collages that
-had passed). It cuts the product out of a supplier photo with the studio's own local model (scripts/picture-studio.py)
-and measures the rest of the photo, the background:
+A main picture (and every gallery picture) passes when:
+  1. it shows the whole product the customer receives (nothing cut off by the frame);
+  2. nothing is added to the photo: no text, logo, watermark, price, badge or sales graphics (print on the product or on
+     its box is part of the product and is fine);
+  3. it is one picture, not a collage of several pictures;
+  4. it shows no item that is not included;
+  5. it is at least 500 px (a smaller photo is upscaled, not refused).
+Scenes (a room, a counter, a stand), lifestyle shots and a hand holding or using the product are allowed. Photos come
+only from Taager's own photos and video frames, never from other shops.
 
-  dark_bg     the background is not white or light (median brightness under 215): a room, a dark studio, a table, a
-              grey marble slab or a grey display stand filling the frame
-  busy_bg     the background has texture (veins, grain, furniture, a pattern): edge density or spread too high
-  surface     the product stands on a surface of another colour (a counter, a table, a plinth or podium): the strip
-              under the product differs from the background above it
-  two_views   the photo is two pictures: a straight seam across the frame, or exactly two separate large shapes of
-              about the same size (the same product shown twice; a real pair, like two gloves, also shows here: the
-              look decides against in_box)
+What this script measures (it cuts the product out with the studio's local model, scripts/picture-studio.py, and finds
+text with a local text detector, rapidocr-onnxruntime: `pip install rapidocr-onnxruntime`; no paid API):
+  added_text  a line of text that lies mostly outside the product's outline: text, a price or a slogan drawn on the photo
+              (text inside the outline is print on the product or its box and is not counted)
+  collage     a straight seam across the frame, or exactly two large shapes of about the same size (the same product
+              shown twice; a real pair also shows here: the look decides)
+  cut_off     the product's outline touches two or more sides of the frame (a hand coming in from one side is fine)
+  no_product  the model found no product
+Notes, not failures: upscale (the short side is under 500 px), pieces:N (several separate shapes: included parts, or
+props that are not included: the look decides), and the old background measures (dark_bg, busy_bg, surface) for the
+record only. Logos, badges and drawn icons without text, and items that are not included, are for the eye: a photo
+with no failure still gets the full-size look before it is published.
 
-A photo with any flag does not pass as a main picture as it is: try the picture studio (it puts the cut-out on white;
-a "surface" whose plinth the model kept, or a two-view picture, fails there too), else hide. No flag does not mean
-pass: the full-size look still decides (text, badges, hands, colour, count).
-
-Calibrated on 24 approved Saudi main pictures (14 Dec 2026): it caught a black studio, a scene with text, props on a
-table and a grey studio floor; a set of three bowls and a cloth with a faint shadow stay clean.
-15 Dec 2026, against the 24 main pictures the two Duet audits flagged by eye: 16 caught at the first cut-off (200); the
-pack on a marble slab (211), the slicer on an acrylic plinth (207) and the quilt on a bed (203) sat just above it, while
-30 approved Saudi pictures measure 218 to 255 (the 218 one stands on a table and is flagged "surface"), so the cut-off
-is now 215. Still for the eye: a small second view pasted in a corner, parts laid out in a grid, badges or a logo drawn
-on, props loaded on the product, and a ledge whose colour is close to the wall's (a difference of 30 against 35: an
-approved picture measures 33, so the measure cannot separate them).
+Studio (step 2): a photo that fails only on added text may pass through the studio, which keeps the product's largest
+shape on white (the text and props around it drop away); the result is checked again under the same rule.
 
 Commands
-  picture-check.py check <photo_id> [<photo_id> ...]   one JSON line per photo: measures and flags
-  picture-check.py selftest                            checks the measures on drawn test pictures (no model needed)
+  picture-check.py check <photo_id> [<photo_id> ...]   one JSON line per photo: {"pass", "fail", "notes", measures}
+  picture-check.py selftest                            checks the rule on drawn test pictures
 """
 import importlib.util, json, os, sys
 import numpy as np
@@ -113,6 +112,59 @@ def analyse(rgb: np.ndarray, alpha: np.ndarray) -> dict:
     return out
 
 
+MIN_SIDE = 500      # the short side under which a photo is upscaled (owner, 15 Dec 2026)
+TEXT_OUTSIDE = 0.5  # a text line counts as added when less than this share of it lies on the product
+TEXT_MIN_H = 0.015  # text lines lower than this share of the photo's short side are ignored (noise, tiny print)
+
+_ocr = None
+def text_lines(rgb: np.ndarray) -> list:
+    """Quadrilaterals of the text lines in the photo (local detector, no recognition needed)."""
+    global _ocr
+    if _ocr is None:
+        from rapidocr_onnxruntime import RapidOCR
+        _ocr = RapidOCR()
+    r, _ = _ocr(rgb, use_det=True, use_cls=False, use_rec=False)
+    out = []
+    for b in r or []:
+        box = b[0] if len(b) and isinstance(b[0], (list, tuple, np.ndarray)) and len(b[0]) == 4 and not np.isscalar(b[0][0]) else b
+        out.append(np.array(box, np.float32).reshape(4, 2))
+    return out
+
+
+def rule(rgb: np.ndarray, alpha: np.ndarray, lines=None) -> dict:
+    """The 15 Dec 2026 rule on one photo. rgb: HxWx3 uint8, alpha: HxW uint8 (product = opaque).
+    lines: text lines (text_lines(rgb)); None runs the detector. Returns pass, fail, notes and the measures."""
+    import cv2
+    h, w = alpha.shape
+    product = alpha > 127
+    fail, notes = [], []
+    if product.sum() < 0.002 * h * w:
+        return {"pass": False, "fail": ["no_product"], "notes": []}
+    m = analyse(rgb, alpha)
+    if "two_views" in m["flags"]: fail.append("collage")
+    notes += [f for f in m["flags"] if f != "two_views"]
+    # cut off: the largest shape touches two or more sides of the frame
+    n, lab, stats, _ = cv2.connectedComponentsWithStats(product.astype(np.uint8), 8)
+    main = lab == (1 + int(np.argmax(stats[1:, cv2.CC_STAT_AREA])))
+    sides = sum(bool(s.sum() > 0.02 * len(s)) for s in (main[0], main[-1], main[:, 0], main[:, -1]))
+    if sides >= 2: fail.append("cut_off")
+    big = int((stats[1:, cv2.CC_STAT_AREA] >= stats[1:, cv2.CC_STAT_AREA].max() * 0.1).sum())
+    if big > 1: notes.append(f"pieces:{big}")
+    # added text: a text line mostly outside the product's outline
+    near = cv2.dilate(product.astype(np.uint8), np.ones((9, 9), np.uint8))
+    added = 0
+    for box in (text_lines(rgb) if lines is None else lines):
+        if box[:, 1].max() - box[:, 1].min() < TEXT_MIN_H * min(h, w): continue
+        mk = np.zeros((h, w), np.uint8)
+        cv2.fillPoly(mk, [box.astype(np.int32)], 1)
+        if mk.sum() and (mk & near).sum() / mk.sum() < TEXT_OUTSIDE: added += 1
+    if added: fail.append("added_text")
+    m["text_added"] = added
+    if min(h, w) < MIN_SIDE: notes.append("upscale")
+    m.pop("flags", None)
+    return {"pass": not fail, "fail": fail, "notes": sorted(set(notes)), **m}
+
+
 def _studio():
     spec = importlib.util.spec_from_file_location("picture_studio", os.path.join(os.path.dirname(__file__), "picture-studio.py"))
     mod = importlib.util.module_from_spec(spec)
@@ -126,9 +178,9 @@ def check(ids):
         try:
             rgb, alpha = st.cut(pid)
             alpha = st.clean(alpha)
-            r = analyse(np.asarray(rgb), alpha)
+            r = rule(np.asarray(rgb), alpha)
         except Exception as e:  # a photo that cannot be read is a flag of its own
-            r = {"flags": ["unreadable"], "error": str(e)[:120]}
+            r = {"pass": False, "fail": ["unreadable"], "error": str(e)[:120]}
         print(json.dumps({"photo": pid, **r}))
 
 
@@ -168,6 +220,29 @@ def selftest():
     expect = {"set of three": set(), "white": set(), "light grey": set(), "marble": {"busy_bg"}, "room": {"dark_bg"}, "grey slab": {"dark_bg"},
               "plinth": {"surface"}, "two views": {"two_views"}}
     bad = 0
+    # the 15 Dec 2026 rule: scenes pass; added text, a collage and a cut-off product fail; small photos are upscaled
+    rule_cases = {}
+    img, a = scene((90, 70, 55)); rule_cases["room scene"] = (img, a, True, set(), set())
+    img, a = scene((235, 235, 235))
+    cv2.putText(img, "SALE 50%", (40, 70), cv2.FONT_HERSHEY_SIMPLEX, 1.6, (20, 20, 20), 4)
+    rule_cases["added text"] = (img, a, False, {"added_text"}, set())
+    img, a = scene((255, 255, 255))
+    cv2.putText(img, "KITCHEN", (150, 220), cv2.FONT_HERSHEY_SIMPLEX, 0.9, (255, 255, 255), 2)
+    rule_cases["print on the product"] = (img, a, True, set(), set())
+    img, a = cases["two views"]; rule_cases["collage"] = (img, a, False, {"collage"}, set())
+    img, a = scene((255, 255, 255), box=(0, 0, 300, 400)); rule_cases["cut off"] = (img, a, False, {"cut_off"}, set())
+    img, a = scene((255, 255, 255), box=(140, 120, 260, 300), colour=(200, 40, 40))
+    img = np.ascontiguousarray(img[::2, ::2]); a = np.ascontiguousarray(a[::2, ::2])
+    rule_cases["small photo"] = (img, a, True, set(), {"upscale"})
+    img, a = scene((255, 255, 255))
+    img = np.ascontiguousarray(np.repeat(np.repeat(img, 2, 0), 2, 1)); a = np.ascontiguousarray(np.repeat(np.repeat(a, 2, 0), 2, 1))
+    rule_cases["800 px photo"] = (img, a, True, set(), set())
+    for k, (img, a, want, wfail, wnote) in rule_cases.items():
+        r = rule(img, a)
+        ok = r["pass"] == want and wfail <= set(r["fail"]) and wnote <= set(r["notes"]) and (wfail or not r["fail"])
+        if k == "800 px photo": ok = ok and "upscale" not in r["notes"]
+        print(f"{'ok  ' if ok else 'FAIL'} rule, {k}: pass={r['pass']} fail={r['fail']} notes={r['notes']}")
+        bad += not ok
     for k, (img, a) in cases.items():
         got = set(analyse(img, a)["flags"])
         ok = expect[k] <= got and (expect[k] or not got)
