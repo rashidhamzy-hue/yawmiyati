@@ -17,6 +17,11 @@ Commands
   picture-studio.py entry <out_dir> <photo_id> <all|main>
       Prints the manifest entry of an approved result: its source photo, variant, square side, the product's box, and a
       fingerprint (the cut-out's outline at 32 x 32, numbers only; no photo is ever written to git).
+  picture-studio.py frames <out_dir> <video_id> [<count>]
+      For a product whose photos all fail: samples the supplier's own product video (a Taager <uuid>.mp4), keeps the
+      sharpest <count> frames (default 12) and writes <out_dir>/<video_id>.frames.jpg, each frame labelled with its
+      source id "<uuid>.mp4#f<n>". Such an id works everywhere a photo id does (sheet, look, entry, reproduce): the frame
+      is decoded again, exactly, from the same video (frame number n, counted from 0, lossless PNG in the cache).
   picture-studio.py reproduce <manifest.json> <out_dir>
       Used by the workflow "Studio pictures upload": makes every manifest entry again from the supplier's photo with
       the same pinned model and settings, and keeps a result only when its side, box and outline match the entry the
@@ -34,7 +39,7 @@ Automatic flags only point the eye; the decision is always a look at full size (
   pieces   more than one large separate shape (fine for a set; a collage or a text block also shows as pieces)
   soft     many half-transparent pixels: the model was unsure about the outline
 """
-import hashlib, io, json, os, subprocess, sys
+import hashlib, io, json, os, re, subprocess, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageOps
 
@@ -57,8 +62,35 @@ def session():
         _session = new_session(MODEL)
     return _session
 
+VIDEO_FRAME = re.compile(r"^([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.mp4)#f([0-9]{1,6})$", re.I)
+
+def video(vid: str) -> str:
+    os.makedirs(CACHE, exist_ok=True)
+    f = os.path.join(CACHE, vid)
+    if not os.path.exists(f) or os.path.getsize(f) == 0:
+        subprocess.run(["curl", "-s", "-f", "-o", f, "--max-time", "120", HOST + vid], check=False)
+    return f
+
+def frame_count(f: str) -> int:
+    r = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-count_packets", "-show_entries",
+                        "stream=nb_read_packets", "-of", "csv=p=0", f], capture_output=True, text=True, check=True)
+    return int(r.stdout.strip().split(",")[0])
+
+def frame_file(vid: str, n: int) -> str:
+    """Frame n (from 0) of a supplier video, decoded to a lossless PNG in the cache: the same video gives the same frame."""
+    f = video(vid)
+    out = os.path.join(CACHE, f"{vid}.f{n}.png")
+    if not os.path.exists(out) or os.path.getsize(out) == 0:
+        subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", f, "-vf", f"select=eq(n\\,{n})", "-fps_mode", "passthrough",
+                        "-frames:v", "1", out], check=True)
+    if not os.path.exists(out) or os.path.getsize(out) == 0: raise ValueError(f"no frame {n} in {vid}")
+    return out
+
 def photo(pid: str) -> Image.Image:
     os.makedirs(CACHE, exist_ok=True)
+    v = VIDEO_FRAME.match(pid)
+    if v:
+        return Image.open(frame_file(v.group(1), int(v.group(2)))).convert("RGB")
     f = os.path.join(CACHE, pid)
     if not os.path.exists(f) or os.path.getsize(f) == 0:
         subprocess.run(["curl", "-s", "-f", "-o", f, "--max-time", "30", HOST + pid], check=False)
@@ -214,6 +246,30 @@ def look(out_dir: str, pid: str, variant: str):
     sh.save(p, quality=88)
     print(p)
 
+def frames(out_dir: str, vid: str, count: int = 12):
+    """The sharpest frames of a supplier video, spread over its length, on one sheet with their source ids."""
+    import cv2
+    os.makedirs(out_dir, exist_ok=True)
+    total = frame_count(video(vid))
+    step = max(1, total // (count * 3))
+    picks = []
+    for n in range(step // 2, total, step):
+        g = np.asarray(Image.open(frame_file(vid, n)).convert("L"))
+        picks.append((cv2.Laplacian(g, cv2.CV_64F).var(), n))
+    # the sharpest frame in each of <count> stretches of the video, so the sheet shows different moments
+    chunk = max(1, len(picks) // count)
+    best = [max(picks[i:i + chunk]) for i in range(0, len(picks), chunk)][:count]
+    S = 300
+    sh = Image.new("RGB", (len(best) * (S + 8), S + 22), "white")
+    d = ImageDraw.Draw(sh)
+    for c, (sharp, n) in enumerate(best):
+        sh.paste(fit(photo(f"{vid}#f{n}"), S), (c * (S + 8), 0))
+        d.text((c * (S + 8) + 2, S + 4), f"{vid[:8]}..#f{n}", fill="black")
+    p = os.path.join(out_dir, f"{vid}.frames.jpg")
+    sh.save(p, quality=85)
+    print(p)
+    for sharp, n in best: print(f"{vid}#f{n}\t{int(sharp)}")
+
 def fingerprint(alpha: np.ndarray) -> str:
     import cv2
     return cv2.resize(alpha, (32, 32), interpolation=cv2.INTER_AREA).astype(np.uint8).tobytes().hex()
@@ -287,5 +343,6 @@ if __name__ == "__main__":
     elif cmd == "look" and len(sys.argv) == 5: look(sys.argv[2], sys.argv[3], sys.argv[4])
     elif cmd == "final" and len(sys.argv) == 6: final(sys.argv[2], sys.argv[3], sys.argv[4], sys.argv[5])
     elif cmd == "entry" and len(sys.argv) == 5: entry(sys.argv[2], sys.argv[3], sys.argv[4])
+    elif cmd == "frames" and len(sys.argv) in (4, 5): frames(sys.argv[2], sys.argv[3], int(sys.argv[4]) if len(sys.argv) == 5 else 12)
     elif cmd == "reproduce" and len(sys.argv) == 4: sys.exit(1 if reproduce(sys.argv[2], sys.argv[3]) else 0)
     else: print(__doc__); sys.exit(2)
