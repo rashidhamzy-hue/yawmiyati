@@ -38,11 +38,21 @@ Prompt: `claude/session-16-fill-prompt-2026-12-13.md`. Status words as in CLAUDE
   - Noon evidence for 13200 and 14806, so the nightly re-price brings both within 15%.
   - The leg massager set's bundle approval was restored after its revision (#553).
 - **General address** (#554, #555): «لفّي» and «شدّي» are now feminine commands in `language-rules.ts`. 14 Saudi pages
-  were revised to «لُفّ». **Open, owner's decision**: shown listing 9cf847e5, the gym set 17612 published 30 Nov, still
-  says «لفّي الخطافات». Its build page reads "rejected", so `brain_revise_page_core` cannot revise it. Either approve
-  a session revision of it (a one-line migration) or retire it.
+  were revised to «لُفّ». The last one, shown listing 9cf847e5 (gym set 17612, published 30 Nov, its build page still
+  "rejected"), was approved and revised by the session (#558, `20261218119600`). No shown or hidden page now has
+  «لفّي» or «شدّي».
 - **Saudi after the rerun of 13:12 UTC**: price audit 0 of 305, 0 duplicate pairs, integrity all 0. 45 products are
   hidden only until "Taager add all" runs for Saudi.
+- **Saudi every-product live QA** (15 Dec, 13:46 UTC, run 49554729878): 306 product pages at 390 px and 1280 px,
+  613 checks, 0 with problems; the sitemap lists 306 of 306.
+- **Saudi is not yet at its ceiling.** Duet's 259 were only the top 300 of `scripts/session-pick.sql`. The same pick
+  without a limit, minus the 310 ids in Duet's file, still holds about 1,700 Saudi products that no one has read. Most
+  were left out of earlier builds only as `below_shortlist_cut` or `not_in_this_batch`. Same count for the other stores
+  (pick without a limit): eg 369, iq 472, om 122, ae 116. Iraq, Oman and UAE were already read by name (notes under
+  `ceiling/` on brain-session). Egypt's pool has not been read.
+  Next: read the Saudi and Egypt names (3 helpers, `/home/claude/session-work/sa-names/sa-pool.sql`), write the kept
+  ones to `market-check-queue.md` for Duet, and build only after Duet's verdicts. The first helper run stopped at
+  14:00 UTC because the Supabase connector answered "Service Unavailable".
 - Shown product 11244 (listing 34fb8479) is a 110 V hair comb whose page says to use a converter. The owner should
   decide whether to keep it.
 
