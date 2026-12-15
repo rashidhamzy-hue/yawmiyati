@@ -86,6 +86,14 @@ do $$ declare v uuid := gen_random_uuid(); r jsonb; begin
   assert (select owner_decision is null from public.brain_product_analysis where run_id = v and product_id = 934), '934 held: no market check';
   assert (select owner_decision is null from public.brain_product_analysis where run_id = v and product_id = 932), 'a pick with a passing photo is left for publish';
 end $$;
+-- publish_for_studio honours not_duplicates: a held look-alike that a session found different is approved for the studio
+do $$ declare v uuid := gen_random_uuid(); r jsonb; begin
+  insert into public.brain_runs(id, store_code, stage, status, summary) values (v, 'om', 'review', 'awaiting_review', '{"build":{"target":2,"session":true}}');
+  insert into public.brain_product_analysis(run_id, store_code, product_id, variation_id, title, offer_kind, stage, decision, content)
+  values (v, 'om', 941, 0, 'a', 'simple', 'selected', '{"price_minor":5900,"taager_minimum_minor":5000,"positioning":"unknown","needs_owner_review":true,"possible_duplicate_of":"pick:1"}', '{"title":"x","issues":[],"pictures":{"main_ok":false,"needs_owner_look":true}}');
+  r := public.brain_session_control(jsonb_build_object('action','publish_for_studio','store','om','run_id',v,'product_ids',jsonb_build_array(941),'not_duplicates',jsonb_build_array(941),'price_check',true,'price_check_pct',40));
+  assert (select owner_decision = 'approved' and decision->>'not_a_duplicate' is not null and not decision ? 'possible_duplicate_of' from public.brain_product_analysis where run_id = v and product_id = 941), '941 cleared and approved: ' || r::text;
+end $$;
 -- skip_research answers only the waiting research requests of that session build
 do $$ declare v uuid := gen_random_uuid(); b text := 'session_' || gen_random_uuid()::text; r jsonb; begin
   insert into public.brain_runs(id, store_code, stage, status, summary) values (v, 'eg', 'research', 'running', '{"build":{"target":2,"session":true}}');
