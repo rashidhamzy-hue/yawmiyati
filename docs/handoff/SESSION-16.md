@@ -3,30 +3,48 @@
 Owner's goal (13 Dec): "I will not launch with this amount of products. I want a full store before going live."
 Prompt: `claude/session-16-fill-prompt-2026-12-13.md`. Status words as in CLAUDE.md.
 
-## 00000000. Ninth session 16 (15 Dec, 11:30-13:30 UTC): Saudi waves from Duet's verdicts (read first)
+## 00000000. Ninth session 16 (15 Dec, 11:30-13:45 UTC): Saudi fully built from Duet's verdicts (read first)
 
-- **Saudi candidates** (`docs/handoff/market-check-sa-candidates-2026-12-15.md`, 259 verdicts, on main). Plan:
-  132 passes kept, 71 left out: one card per product 20, CCTV/cameras (dash cams included) 16, no passing Taager photo
-  10, bundle whose main item is another pick 5, the owner's 15 Dec exclusions 4, car parts 4, powered ride-ons 3, and 9
-  single reasons. Duet's fails (51 + 5 with notes) are out as "dearer than market".
-- **Wave s16-1** (run c02cd429, 90 picks): 23 shown, 31 published hidden for the studio, 27 rejected (18 helper refusals:
-  claims or look-alikes or data contradicting the photos; 110 V 7922; jump starter 9126; dearer than Noon 10581 and 18599;
-  duplicates 18474, 21834, 23026, 20556, 23130). The build left out 7 by its own rules or market data.
+- **Saudi candidates** (`docs/handoff/market-check-sa-candidates-2026-12-15.md`, 259 verdicts, on main). 132 passes kept
+  and 71 left out:
+
+  | Reason | Count |
+  |---|---|
+  | One card per product | 20 |
+  | CCTV/cameras (dash cams included) | 16 |
+  | No passing Taager photo | 10 |
+  | Bundle whose main item is another pick | 5 |
+  | The owner's 15 Dec exclusions | 4 |
+  | Car parts | 4 |
+  | Powered ride-ons | 3 |
+  | Single reasons | 9 |
+
+  Duet's fails are out as "dearer than market". Every kept pass is now decided. **No Saudi candidate is left to build.**
+- **Wave s16-1** (run c02cd429, 90 picks): 23 shown, 31 published hidden for the studio, 27 rejected. The rejects were
+  18 helper refusals (claims, look-alikes or data contradicting the photos), 110 V 7922, jump starter 9126, dearer than
+  Noon 10581 and 18599, and duplicates 18474, 21834, 23026, 20556 and 23130. The build left out 7 by its own rules or
+  market data.
 - **Wave s16-2** (run a4e12dbf, 29 picks): 11 shown, 8 hidden for the studio, 7 rejected (reasons in
-  `control/sa-s16-2-reject.json` on brain-session), 2 not selected. 4 look-alikes were compared and published as different.
-- **Wave s16-3** (run 82128a09, 13 picks): the last kept passes. 7 were refused for pictures in earlier sessions and get
-  the studio this time.
-- **Studio** on the 39 hidden: 10 pictures approved at full size and restored (PRs #549, #552). 29 still fail, now listed in
+  `control/sa-s16-2-reject.json` on brain-session), 2 not selected.
+- **Wave s16-3** (run 82128a09, 13 picks): 6 were already shown. Juicer 18833 is shown. 4 went out hidden for the
+  studio. 2 were rejected because their main item is already in the store: 21945, three of brush 21855, and 17271,
+  massager 15866 plus a cushion.
+- **Studio** on the 43 hidden: 11 approved at full size and restored (PRs #549, #552, #556). 32 still fail, listed in
   `PICTURES-FOR-TAAGER-2026-12-15.md`.
-- **Fixes**: `publish_for_studio` honours `not_duplicates` (#548). Massager and lamp pairs recorded as different (#551,
-  #552). Two page figures nobody could read on the photos were removed (trunk organiser sizes, leg massager air-bag count;
-  #551). The leg massager set's bundle approval was restored after its revision (#553). Noon evidence was added for 13200
-  and 14806, so the nightly re-price brings both within 15%.
-- **Saudi after the rerun (13:12 UTC)**: price audit 0 of 305, 0 duplicate pairs, integrity all 0, 1 unapproved picture
-  (fixed by #553). 45 products are waiting for "Taager add all".
-- Shown product 11244 (listing 34fb8479) is a 110 V hair comb; its page tells the buyer to use a converter. The owner
-  should decide whether to keep it.
-- The feminine check let «لفّي» through. The page is fixed; the gap in `language-rules.ts` is still open.
+- **Fixes**:
+  - `publish_for_studio` honours `not_duplicates` (#548).
+  - Massager and lamp pairs recorded as different (#551, #552).
+  - Two page figures nobody could read on the photos were removed (trunk organiser sizes, leg massager air-bag count).
+  - Noon evidence for 13200 and 14806, so the nightly re-price brings both within 15%.
+  - The leg massager set's bundle approval was restored after its revision (#553).
+- **General address** (#554, #555): «لفّي» and «شدّي» are now feminine commands in `language-rules.ts`. 14 Saudi pages
+  were revised to «لُفّ». **Open, owner's decision**: shown listing 9cf847e5, the gym set 17612 published 30 Nov, still
+  says «لفّي الخطافات». Its build page reads "rejected", so `brain_revise_page_core` cannot revise it. Either approve
+  a session revision of it (a one-line migration) or retire it.
+- **Saudi after the rerun of 13:12 UTC**: price audit 0 of 305, 0 duplicate pairs, integrity all 0. 45 products are
+  hidden only until "Taager add all" runs for Saudi.
+- Shown product 11244 (listing 34fb8479) is a 110 V hair comb whose page says to use a converter. The owner should
+  decide whether to keep it.
 
 ## 0000000. Eighth session 16 (15 Dec): the owner's 15 Dec decisions, pictures pass done (read first)
 

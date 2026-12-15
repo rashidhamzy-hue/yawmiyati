@@ -10,7 +10,7 @@ Also for Taager: Egypt SKU EG040104WSSX99 (product 13497) is a hot-air brush in 
 
 | Store | Hidden (published, waiting for a photo) | Left out (never published for its picture) |
 |---|---|---|
-| Saudi Arabia | 210 + 29 from the later waves (below) | 78 |
+| Saudi Arabia | 210 + 32 from the later waves (below) | 78 |
 | UAE | 27 | 61 |
 | Oman | 28 | 42 |
 | Egypt | 25 | 116 |
@@ -239,9 +239,9 @@ Not picked because no Taager photo showed the whole product cleanly. Ask Taager 
 
 `SA010TAB3B2` `SA030101CYN099` `SA030101HX116` `SA030102FQL799BUNDLE` `SA030102MIR999` `SA030102TD11099BU` `SA030104HO0099` `SA030104HSL399` `SA030104KSPPP899` `SA030104WWZ399` `SA030107FOBUD99` `SA030107SXT499` `SA030108PPN799` `SA030109ASR999` `SA030109BUNHPY099` `SA030109KKP099` `SA030109KLA499` `SA030109SRK899` `SA030109ZBA099` `SA03010A3J0099` `SA03010C10099` `SA03010QT10099` `SA03010WE10099` `SA030301RB0099` `SA030302MOBARDNEW0099` `SA030401HGI899` `SA030401JY0099` `SA030401KA0099BH` `SA030401LG0099` `SA030401QV0099BH` `SA030401WEV899` `SA030401YJ0099` `SA030402IAR699` `SA030403QEC699` `SA03050130099` `SA030501ADW999` `SA030501FT0099` `SA030501IUG299` `SA030501JKM499` `SA030501MYI999` `SA030501NBX699` `SA030501SGC199` `SA030501YBL799` `SA040103UD0099` `SA040104HXF000` `SA040104IG0099BH` `SA040104WJ0099` `SA040107DO0099` `SA040107TADD0099` `SA040301L0099` `SA040301OSCU99` `SA040303ICC0099` `SA040305SMQ499` `SA04040100LC00` `SA04040500LOAF002` `SA04040500LOAF003` `SA04050100CM00` `SA04050100LA00` `SA04050100RSS00` `SA04050100SF00` `SA040501RAR499` `SA040501SVV0099` `SA040501XXL599` `SA04050300NDTCB00` `SA04050400BRU003` `SA04050400GEMF00` `SA040504KZBKF299` `SA04050SAD0099` `SA05010YS1010099` `SA0503017R009` `SA050301PM0099` `SA050301TX0099` `SA050301WDV399` `SA050301XEF599` `SA050501XN0099BH` `SA0505FLOW20099` `SA05070S10W099` `SA0509YS910099`
 
-## Saudi Arabia, waves s16-1 and s16-2 (added 15 Dec, later)
+## Saudi Arabia, waves s16-1 to s16-3 (added 15 Dec, later)
 
-The two Saudi waves built from Duet's Noon passes published 39 products hidden for want of a picture. Taager's gallery photos and video frames (where Taager has a video) went through the studio, and each result was checked at full size. 10 passed and are shown again. These 29 still fail:
+The three Saudi waves built from Duet's Noon passes published 43 products hidden for want of a picture. Taager's gallery photos and video frames (where Taager has a video) went through the studio, and each result was checked at full size. 11 passed and are shown again. These 32 still fail:
 
 | SKU | Product | Why |
 |---|---|---|
@@ -274,6 +274,9 @@ The two Saudi waves built from Duet's Noon passes published 39 products hidden f
 | SA030303LAC299 | مكواة بخار لاسلكية مع قاعدة بقدرة 2200 واط | only photo: poster with shirts, text and inset panels; iron eaten in the cut |
 | SA030201II0099 | ممسحة مثلثة Denx برأس يدور 360 درجة ويد قابلة للتمدد | handle cut off in every close-up; only full mop is 335 px beside a white model with size lines; photo 2 only the box |
 | SA05060140099B | بروجكتور دوّار مع شاشة 120 بوصة وبطارية متنقلة | bundle of 3: no photo shows projector, screen and power bank together except a text collage (photo 12); single-piece photos small or with text |
+| SA03050130099 | حصيرة تسخين طعام قابلة للطي مع طقم 3 علب غداء وحقيبة حرارية | set of mat, 3 lunch boxes and bag: no photo shows every piece cleanly (photo 1 promo band, photo 2 boxes and bag only, photo 3 mat with food) |
+| SA030501JKM499 | جهاز طبخ كهربائي بقدرين من دينكس مع قطاعة خضار قابلة للطي | cooker and slicer together only in an advert; its cut keeps food in the pots and a cucumber in the slicer |
+| SA030501SGC199 | مجفف ملابس كهربائي بكيس تجفيف مع مجفف أحذية كهربائي | only photo: advert with a warranty badge, drawn flames and text; the shoe dryer is in a scene |
 
 ## UAE
 
