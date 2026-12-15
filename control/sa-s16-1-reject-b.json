@@ -1,0 +1,36 @@
+{
+ "action": "reject",
+ "store": "sa",
+ "items": [
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 18474,
+   "variation_id": 22810,
+   "reason": "duplicate: 3-pack of the TVLV foundation stick already in the store"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 21834,
+   "variation_id": 26173,
+   "reason": "duplicate: the CYBER wall heater with drying rack already in the store"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 23026,
+   "variation_id": 27365,
+   "reason": "duplicate: 2-pack of the KRAWN lantern already in the store"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 20556,
+   "variation_id": 24892,
+   "reason": "duplicate: 4-pack of the 108-herb hair oil already in the store"
+  },
+  {
+   "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+   "product_id": 23130,
+   "variation_id": 27469,
+   "reason": "duplicate: dark-brown colour of the dye shampoo already in the store (colour twin)"
+  }
+ ]
+}

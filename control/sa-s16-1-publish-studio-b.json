@@ -1,0 +1,23 @@
+{
+ "action": "publish_for_studio",
+ "store": "sa",
+ "run_id": "c02cd429-74ec-4a7c-b010-8f0a271ae112",
+ "product_ids": [
+  15166,
+  21287,
+  21778,
+  22901,
+  23120,
+  23009,
+  21188
+ ],
+ "not_duplicates": [
+  15166,
+  21287,
+  21778,
+  22901,
+  23120,
+  23009
+ ],
+ "price_check": true
+}
