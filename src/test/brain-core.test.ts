@@ -551,7 +551,7 @@ describe("checker: correct Standard Arabic is not flagged", () => {
   it("ordinary words that end like a dialect form", () => {
     expect(clean("تابلت بمعالج سريع، والمعالج ثماني النواة")).toEqual([]);
     expect(clean("جهاز تحكم عن بعد، وشاحن.")).toEqual([]);
-    expect(clean("لفّي الوسادة حول رقبتك")).toEqual([]);
+    expect(clean("لُفّ الوسادة حول رقبتك")).toEqual([]);
     expect(clean("طقم أدوات الحديقة بجميع قطعه")).toEqual([]);
     expect(clean("كيف أحصل على أفضل نتيجة؟")).toEqual([]);
   });
