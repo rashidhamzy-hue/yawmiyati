@@ -1,0 +1,18 @@
+{
+ "action": "reject",
+ "store": "sa",
+ "items": [
+  {
+   "run_id": "82128a09-4c47-45b1-be40-c8f20788a385",
+   "product_id": 21945,
+   "variation_id": 26284,
+   "reason": "duplicate: a 3-pack of the hair brush 21855 already shown; owner 15 Dec: a bundle whose main item is already in the store is out"
+  },
+  {
+   "run_id": "82128a09-4c47-45b1-be40-c8f20788a385",
+   "product_id": 17271,
+   "variation_id": 21607,
+   "reason": "duplicate: its main item is the heated massager 15866 already in the store (with a gel seat cushion); owner 15 Dec: a bundle whose main item is already in the store is out"
+  }
+ ]
+}
