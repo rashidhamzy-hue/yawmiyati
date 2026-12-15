@@ -41,18 +41,18 @@
 | 35 | [موقد حث كهربائي Ruay بشاشة لمس مع قدر وغطاء زجاجي](https://yawmiyati.shop/sa/p/ruay-induction-cooker-with-pot-22634) | $39.20 | [Noon](https://www.noon.com/saudi-en/ruay-r0254-3500w-electric-induction-cooker-with-touch-control-digital-display-multiple-cooking-modes-adjustable-temperature-timer-black/Z550D3E005F6E3EDBC698Z/p/?o=e647c865444f671f) | $36.80 | +7% | 2026-12-14 |
 | 36 | [فرشاة سيليكون لتنظيف حوض المرحاض مع وعاء حامل](https://yawmiyati.shop/sa/p/silicone-toilet-brush-with-holder-13522) | $31.20 | none found |  |  |  |
 | 37 | [مضخة هواء يدوية لتسليك المغاسل والمراحيض ومصارف المطبخ](https://yawmiyati.shop/sa/p/manual-air-pressure-drain-unblocker-21173) | $33.87 | none found |  |  |  |
-| 38 | [شفاط روائح مكتبي للمطبخ قابل للشحن بفلتر وخزان للزيت](https://yawmiyati.shop/sa/p/portable-desktop-kitchen-range-hood-19705) | $55.20 | none found |  |  |  |
-| 39 | [حمالة أطفال بحزام كتف عريض وقماش شبكي مع مشبك تثبيت](https://yawmiyati.shop/sa/p/mesh-baby-sling-carrier-14251) | $33.87 | none found |  |  |  |
-| 40 | [ملقاط طعام مع مصفاة زيت من الستانلس ستيل للمقليات](https://yawmiyati.shop/sa/p/stainless-steel-frying-strainer-tongs-22147) | $33.87 | none found |  |  |  |
-| 41 | [غراء تثبيت الألواح الديكورية بديل الشريط اللاصق المزدوج](https://yawmiyati.shop/sa/p/sky-fix-decor-panel-adhesive-450g-21423) | $44.53 | none found |  |  |  |
-| 42 | [قناع الأرز الورقي للوجه لترطيب البشرة، 10 أقنعة](https://yawmiyati.shop/sa/p/rice-sheet-face-mask-10-pack-16696) | $36.53 | none found |  |  |  |
-| 43 | [صاعق بعوض كهربائي Y13 بضوء UV يعمل بالشحن](https://yawmiyati.shop/sa/p/rechargeable-uv-mosquito-killer-lamp-y13-19932) | $44.53 | none found |  |  |  |
-| 44 | [جهاز تنظيف الأسنان بالماء محمول وقابل للشحن مع 4 رؤوس](https://yawmiyati.shop/sa/p/portable-rechargeable-water-flosser-18463) | $47.20 | none found |  |  |  |
-| 45 | [لعبة طائر تفاعلية للقطط بجهاز تحكم وقابلة للشحن](https://yawmiyati.shop/sa/p/interactive-flapping-bird-cat-toy-19614) | $39.20 | none found |  |  |  |
-| 46 | [كوب خلط تلقائي للبروتين والمشروبات بسعة 380 مل يعمل بالبطاريات](https://yawmiyati.shop/sa/p/automatic-protein-shaker-380ml-20655) | $36.53 | none found |  |  |  |
-| 47 | [منشر غسيل 3 أدوار بعجلات قابل للطي مع أذرع للشماعات](https://yawmiyati.shop/sa/p/foldable-3-tier-clothes-drying-rack-wheels-21567) | $49.87 | none found |  |  |  |
-| 48 | [مكواة بخار DENX لاسلكية مع قاعدة بقوة 2200 واط](https://yawmiyati.shop/sa/p/denx-cordless-steam-iron-2200w-19811) | $49.87 | none found |  |  |  |
-| 49 | [زيت الورد للبشرة 250 مل للترطيب والعناية اليومية](https://yawmiyati.shop/sa/p/rose-oil-for-skin-250ml-22050) | $33.87 | none found |  |  |  |
+| 38 | [حمالة أطفال بحزام كتف عريض وقماش شبكي مع مشبك تثبيت](https://yawmiyati.shop/sa/p/mesh-baby-sling-carrier-14251) | $33.87 | none found |  |  |  |
+| 39 | [ملقاط طعام مع مصفاة زيت من الستانلس ستيل للمقليات](https://yawmiyati.shop/sa/p/stainless-steel-frying-strainer-tongs-22147) | $33.87 | none found |  |  |  |
+| 40 | [غراء تثبيت الألواح الديكورية بديل الشريط اللاصق المزدوج](https://yawmiyati.shop/sa/p/sky-fix-decor-panel-adhesive-450g-21423) | $44.53 | none found |  |  |  |
+| 41 | [قناع الأرز الورقي للوجه لترطيب البشرة، 10 أقنعة](https://yawmiyati.shop/sa/p/rice-sheet-face-mask-10-pack-16696) | $36.53 | none found |  |  |  |
+| 42 | [صاعق بعوض كهربائي Y13 بضوء UV يعمل بالشحن](https://yawmiyati.shop/sa/p/rechargeable-uv-mosquito-killer-lamp-y13-19932) | $44.53 | none found |  |  |  |
+| 43 | [جهاز تنظيف الأسنان بالماء محمول وقابل للشحن مع 4 رؤوس](https://yawmiyati.shop/sa/p/portable-rechargeable-water-flosser-18463) | $47.20 | none found |  |  |  |
+| 44 | [لعبة طائر تفاعلية للقطط بجهاز تحكم وقابلة للشحن](https://yawmiyati.shop/sa/p/interactive-flapping-bird-cat-toy-19614) | $39.20 | none found |  |  |  |
+| 45 | [كوب خلط تلقائي للبروتين والمشروبات بسعة 380 مل يعمل بالبطاريات](https://yawmiyati.shop/sa/p/automatic-protein-shaker-380ml-20655) | $36.53 | none found |  |  |  |
+| 46 | [شفاط روائح مكتبي للمطبخ قابل للشحن بفلتر وخزان للزيت](https://yawmiyati.shop/sa/p/portable-desktop-kitchen-range-hood-19705) | $55.20 | none found |  |  |  |
+| 47 | [مكواة بخار DENX لاسلكية مع قاعدة بقوة 2200 واط](https://yawmiyati.shop/sa/p/denx-cordless-steam-iron-2200w-19811) | $49.87 | none found |  |  |  |
+| 48 | [زيت الورد للبشرة 250 مل للترطيب والعناية اليومية](https://yawmiyati.shop/sa/p/rose-oil-for-skin-250ml-22050) | $33.87 | none found |  |  |  |
+| 49 | [منشر غسيل 3 أدوار بعجلات قابل للطي مع أذرع للشماعات](https://yawmiyati.shop/sa/p/foldable-3-tier-clothes-drying-rack-wheels-21567) | $49.87 | none found |  |  |  |
 | 50 | [مضخة حليب كهربائية قابلة للارتداء بثلاثة أوضاع](https://yawmiyati.shop/sa/p/wearable-electric-breast-pump-21045) | $44.53 | none found |  |  |  |
 | 51 | [فواحة بركانية مرطبة للهواء بإضاءة اللهب وجهاز تحكم](https://yawmiyati.shop/sa/p/volcano-flame-aroma-diffuser-300ml-22250) | $39.20 | none found |  |  |  |
 | 52 | [مصباح قراءة صغير بمشبك للكتب والمصحف قابل للشحن](https://yawmiyati.shop/sa/p/rechargeable-clip-on-reading-light-14245) | $36.53 | none found |  |  |  |
@@ -67,12 +67,12 @@
 | 61 | [منظم أحذية بطابقين، 4 قطع لتوفير مساحة الخزانة](https://yawmiyati.shop/sa/p/double-deck-shoe-organizer-4-pieces-21411) | $33.87 | none found |  |  |  |
 | 62 | [ماكينة حلاقة Kemei KM-C50 صغيرة محمولة برأس شبكي مزدوج](https://yawmiyati.shop/sa/p/kemei-km-c50-mini-portable-shaver-16848) | $44.53 | none found |  |  |  |
 | 63 | [طقم مناشف تنظيف مايكروفايبر للاستخدام الجاف والمبلل](https://yawmiyati.shop/sa/p/microfiber-cleaning-cloth-set-30x40-20266) | $28.53 | none found |  |  |  |
-| 64 | [منشر غسيل قابل للطي بطابقين وأجنحة جانبية](https://yawmiyati.shop/sa/p/foldable-2-tier-clothes-drying-rack-22458) | $47.20 | none found |  |  |  |
-| 65 | [سيروم فيتامين سي للوجه من SADOER بحجم 30 مل](https://yawmiyati.shop/sa/p/sadoer-vitamin-c-face-serum-30ml-17540) | $33.87 | none found |  |  |  |
-| 66 | [مكواة شعر صغيرة 2 في 1 للتموجات واللفّات بسيراميك التورمالين](https://yawmiyati.shop/sa/p/mini-2-in-1-hair-styling-iron-18340) | $39.20 | none found |  |  |  |
-| 67 | [منظم فتحة مقعد السيارة مع شاحن سريع ومنفذ ولاعة](https://yawmiyati.shop/sa/p/car-seat-gap-organizer-fast-charger-13754) | $55.20 | none found |  |  |  |
-| 68 | [قواعد للغسالة مانعة للاهتزاز والانزلاق بارتفاع قابل للتعديل](https://yawmiyati.shop/sa/p/anti-vibration-washing-machine-feet-21686) | $44.53 | none found |  |  |  |
-| 69 | [كريم العين NAD+ بالريتينول والببتيدات في عبوة مضخة 10 مل](https://yawmiyati.shop/sa/p/nad-retinol-peptide-eye-cream-10ml-18880) | $36.53 | none found |  |  |  |
+| 64 | [سيروم فيتامين سي للوجه من SADOER بحجم 30 مل](https://yawmiyati.shop/sa/p/sadoer-vitamin-c-face-serum-30ml-17540) | $33.87 | none found |  |  |  |
+| 65 | [مكواة شعر صغيرة 2 في 1 للتموجات واللفّات بسيراميك التورمالين](https://yawmiyati.shop/sa/p/mini-2-in-1-hair-styling-iron-18340) | $39.20 | none found |  |  |  |
+| 66 | [منظم فتحة مقعد السيارة مع شاحن سريع ومنفذ ولاعة](https://yawmiyati.shop/sa/p/car-seat-gap-organizer-fast-charger-13754) | $55.20 | none found |  |  |  |
+| 67 | [منشر غسيل قابل للطي بطابقين وأجنحة جانبية](https://yawmiyati.shop/sa/p/foldable-2-tier-clothes-drying-rack-22458) | $47.20 | none found |  |  |  |
+| 68 | [كريم العين NAD+ بالريتينول والببتيدات في عبوة مضخة 10 مل](https://yawmiyati.shop/sa/p/nad-retinol-peptide-eye-cream-10ml-18880) | $36.53 | none found |  |  |  |
+| 69 | [قواعد للغسالة مانعة للاهتزاز والانزلاق بارتفاع قابل للتعديل](https://yawmiyati.shop/sa/p/anti-vibration-washing-machine-feet-21686) | $44.53 | none found |  |  |  |
 | 70 | [ليفة الظهر الطويلة بمقبضين لتقشير الجلد الميت](https://yawmiyati.shop/sa/p/long-nylon-back-scrub-strap-21851) | $36.53 | none found |  |  |  |
 | 71 | [مشبك حراري لاسلكي يرفع جذور الشعر ويمنحه حجمًا](https://yawmiyati.shop/sa/p/cordless-hair-root-volume-clip-22210) | $39.20 | none found |  |  |  |
 | 72 | [مكنسة روبوت Ruay ذكية للكنس والمسح تعمل 90 دقيقة](https://yawmiyati.shop/sa/p/ruay-smart-robot-vacuum-mop-20262) | $55.20 | none found |  |  |  |
@@ -83,77 +83,77 @@
 | 77 | [بخاخ تثبيت المكياج بلمسة مطفية مع حماية من الشمس SPF30](https://yawmiyati.shop/sa/p/matte-makeup-setting-spray-spf30-80ml-16718) | $39.20 | none found |  |  |  |
 | 78 | [دراجة رباعية كهربائية للأطفال بموسيقى وحركة للأمام والخلف](https://yawmiyati.shop/sa/p/kids-electric-ride-on-quad-20035) | $60.53 | none found |  |  |  |
 | 79 | [عصارة فواكه وخضروات كهربائية 1000 واط بسرعتين وفتحة إدخال واسعة](https://yawmiyati.shop/sa/p/electric-centrifugal-juicer-1000w-23041) | $39.20 | none found |  |  |  |
-| 80 | [شامبو صبغة الشعر الأسود الرغوي 500 مل خالٍ من الأمونيا](https://yawmiyati.shop/sa/p/black-hair-dye-foam-shampoo-500ml-19120) | $36.53 | none found |  |  |  |
-| 81 | [موقد ودفاية غاز متنقلة 2 في 1 للتخييم والرحلات](https://yawmiyati.shop/sa/p/portable-camping-gas-heater-stove-2-in-1-13235) | $71.20 | none found |  |  |  |
-| 82 | [كريم العين بسم النحل مع رولر معدني، عبوتان 15 مل](https://yawmiyati.shop/sa/p/bee-venom-eye-cream-roller-2-pack-19801) | $39.20 | none found |  |  |  |
-| 83 | [مكنسة برميل لاسلكية للغبار والسوائل مع خاصية النفخ](https://yawmiyati.shop/sa/p/cordless-wet-dry-drum-vacuum-blower-1200w-22593) | $63.20 | none found |  |  |  |
-| 84 | [مصفاة حوض المطبخ مع حامل لاصق و50 كيسًا شبكيًا](https://yawmiyati.shop/sa/p/kitchen-sink-strainer-holder-50-mesh-bags-21940) | $39.20 | none found |  |  |  |
-| 85 | [فرامة لحم وخضار كهربائية 4 لترات بشاشة لمس وقوة 600 واط من DSP](https://yawmiyati.shop/sa/p/dsp-km4114-electric-meat-vegetable-chopper-4l-22940) | $63.20 | none found |  |  |  |
-| 86 | [مشط حراري لاسلكي لفرد الشعر بثلاث درجات حرارة وغطاء حماية](https://yawmiyati.shop/sa/p/cordless-heat-straightening-comb-20115) | $36.53 | none found |  |  |  |
-| 87 | [ماكينة حلاقة VGR خمسة في واحد برأس من سبعة رؤوس دوارة](https://yawmiyati.shop/sa/p/vgr-v327-5-in-1-rotary-head-shaver-19889) | $41.87 | none found |  |  |  |
-| 88 | [وسادة مقعد من الجل بتصميم شبكي مع غطاء قابل للغسل](https://yawmiyati.shop/sa/p/honeycomb-gel-seat-cushion-with-cover-6094) | $36.53 | none found |  |  |  |
-| 89 | [مكنسة لاسلكية محمولة 5 في 1 للبيت والسيارة مع فلتر HEPA](https://yawmiyati.shop/sa/p/cordless-handheld-vacuum-5-in-1-20358) | $52.53 | none found |  |  |  |
-| 90 | [حامل أكواب مزدوج للسيارة يدور 360 درجة بقطر قابل للتعديل](https://yawmiyati.shop/sa/p/dual-car-cup-holder-360-5761) | $36.53 | none found |  |  |  |
-| 91 | [فرشاة أسنان كهربائية برأس سيليكون يحيط بالأسنان وقاعدة شحن لاسلكية](https://yawmiyati.shop/sa/p/u-shaped-electric-toothbrush-wireless-charging-16423) | $39.20 | none found |  |  |  |
-| 92 | [قدر طبخ كهربائي صغير 1.8 لتر بغطاء زجاجي وطبقة غير لاصقة](https://yawmiyati.shop/sa/p/mini-electric-cooking-pot-1-8l-22874) | $33.87 | none found |  |  |  |
-| 93 | [كريم أساس TLM سائل يتغير لونه عند الدمج على البشرة](https://yawmiyati.shop/sa/p/tlm-color-changing-liquid-foundation-30ml-15623) | $41.87 | none found |  |  |  |
-| 94 | [كريم كيراتين بزيت الأرغان لنعومة الشعر ولمعانه 300 مل](https://yawmiyati.shop/sa/p/keratin-argan-oil-hair-treatment-300ml-19791) | $41.87 | none found |  |  |  |
-| 95 | [كريم دكتور ألثيا 345 المرطب والمهدئ لجميع أنواع البشرة 50 مل](https://yawmiyati.shop/sa/p/dr-althea-345-relief-cream-50ml-17435) | $36.53 | none found |  |  |  |
-| 96 | [طباخ أرز كهربائي DLC سعة 2.2 لتر مع صينية تبخير](https://yawmiyati.shop/sa/p/dlc-rice-cooker-2-2l-22488) | $52.53 | [Noon](https://www.noon.com/saudi-en/rice-cooker-2-2l-2-2-l-822-white-silver/N35793380A/p/?o=dc4aaa3e509d41ec) | $50.13 | +5% | 2026-12-14 |
-| 97 | [مجفف أحذية كهربائي لتجفيف الأحذية والتخلص من الرطوبة](https://yawmiyati.shop/sa/p/electric-shoe-dryer-12w-22400) | $33.87 | none found |  |  |  |
-| 98 | [نافورة ديكور داخلية بشلالات ماء وإضاءة](https://yawmiyati.shop/sa/p/indoor-tabletop-waterfall-fountain-6450) | $44.53 | none found |  |  |  |
-| 99 | [فرشاة هواء ساخن لتجفيف الشعر وتصفيفه مع قفاز واقٍ من الحرارة](https://yawmiyati.shop/sa/p/hot-air-brush-with-heat-glove-20586) | $47.20 | none found |  |  |  |
-| 100 | [كرسي طعام للأطفال 2 في 1 بصينية وعجلات دوارة](https://yawmiyati.shop/sa/p/baby-high-chair-2-in-1-wheels-tray-13332) | $63.20 | none found |  |  |  |
-| 101 | [مجفف شعر VGR V-400 بسرعتين وزر للهواء البارد](https://yawmiyati.shop/sa/p/vgr-v400-hair-dryer-2000w-18059) | $36.53 | none found |  |  |  |
-| 102 | [إضاءة LED تتفاعل مع الموسيقى بتحكم من تطبيق الهاتف](https://yawmiyati.shop/sa/p/sound-reactive-rgb-led-light-bar-17118) | $39.20 | none found |  |  |  |
-| 103 | [مصد سيليكون لمقبض الباب بقاعدة شفط يحمي الجدار من الصدمات](https://yawmiyati.shop/sa/p/silicone-door-handle-bumper-suction-21659) | $33.87 | none found |  |  |  |
-| 104 | [أقراص إزالة الصدأ للأواني والستانلس ستيل، 20 قرصًا](https://yawmiyati.shop/sa/p/rust-remover-tablets-20-pack-21750) | $39.20 | none found |  |  |  |
-| 105 | [حبل غسيل قابل للسحب بطول 3 أمتار من الفولاذ المقاوم للصدأ](https://yawmiyati.shop/sa/p/retractable-stainless-steel-clothesline-12956) | $36.53 | none found |  |  |  |
-| 106 | [كريم إزالة شعر الجسم OUHOE بالصبار وزبدة الشيا مع أداة كشط](https://yawmiyati.shop/sa/p/ouhoe-body-hair-removal-cream-100g-17036) | $36.53 | none found |  |  |  |
-| 107 | [جهاز تدليك الرقبة والظهر بخاصية التدفئة و3 سرعات](https://yawmiyati.shop/sa/p/neck-back-massager-heat-3-speeds-15635) | $41.87 | none found |  |  |  |
-| 108 | [جهاز تدليك متعدد الرؤوس بمقبضين و20 مستوى وشاشة رقمية](https://yawmiyati.shop/sa/p/multi-head-massager-20-levels-20234) | $41.87 | none found |  |  |  |
-| 109 | [طقم 5 أربطة مقاومة من اللاتكس بمستويات مختلفة](https://yawmiyati.shop/sa/p/latex-resistance-bands-set-5-levels-20891) | $39.20 | none found |  |  |  |
-| 110 | [فرشاة هواء ساخن 3 في 1 لتجفيف الشعر وتمليسه وتصفيفه](https://yawmiyati.shop/sa/p/hot-air-brush-3-in-1-1200w-14040) | $47.20 | none found |  |  |  |
-| 111 | [ناموسية خيمة للسرير قابلة للطي ومحمولة تحمي من البعوض](https://yawmiyati.shop/sa/p/foldable-mosquito-net-bed-tent-19640) | $63.20 | none found |  |  |  |
-| 112 | [فرن كهربائي 12 لترًا بأربع وظائف ومؤقت حتى 60 دقيقة](https://yawmiyati.shop/sa/p/electric-oven-12l-4-functions-19021) | $55.20 | none found |  |  |  |
-| 113 | [عصارة حمضيات كهربائية Dinex من الستانلس ستيل بقوة 130 واط](https://yawmiyati.shop/sa/p/dinex-electric-citrus-juicer-130w-18831) | $63.20 | none found |  |  |  |
-| 114 | [قلم تعبئة وتحديد اللحية مع فرشاة دمج](https://yawmiyati.shop/sa/p/beard-filling-pen-with-brush-5931) | $36.53 | none found |  |  |  |
-| 115 | [جهاز إفطار 3 في 1: فرن كهربائي وقلاية وصانعة قهوة](https://yawmiyati.shop/sa/p/3-in-1-breakfast-maker-oven-pan-coffee-13686) | $71.20 | none found |  |  |  |
-| 116 | [فرشاة تدليك كهربائية لفروة الرأس مع خزان لتوزيع الزيت](https://yawmiyati.shop/sa/p/electric-scalp-massager-oil-applicator-15568) | $44.53 | none found |  |  |  |
-| 117 | [شمع تثبيت الحواجب بفرشاة دقيقة لمظهر مرتب وطبيعي](https://yawmiyati.shop/sa/p/eyebrow-styling-wax-brush-16392) | $36.53 | none found |  |  |  |
-| 118 | [مكنسة كهربائية سلكية 2 في 1 بقوة 650 واط من DENX](https://yawmiyati.shop/sa/p/denx-2-in-1-corded-stick-vacuum-650w-14113) | $52.53 | none found |  |  |  |
-| 119 | [منظم فرش المكياج الدوار بغطاء شفاف وثلاثة أقسام](https://yawmiyati.shop/sa/p/rotating-makeup-brush-organizer-clear-lid-22437) | $31.20 | none found |  |  |  |
-| 120 | [جهاز طهي الأرز الكهربائي سعة 1.5 لتر يبقي الأرز دافئًا](https://yawmiyati.shop/sa/p/electric-rice-cooker-1-5-liter-500w-14102) | $49.87 | none found |  |  |  |
-| 121 | [بخاخ إطفاء حريق برغوة سعة 1000 مل للبيت والسيارة](https://yawmiyati.shop/sa/p/foam-fire-extinguisher-spray-1000ml-17745) | $31.20 | none found |  |  |  |
-| 122 | [سلتا تخزين من الخيزران المنسوج بحجمين مع بطانة سوداء](https://yawmiyati.shop/sa/p/woven-storage-baskets-set-of-2-21817) | $52.53 | none found |  |  |  |
-| 123 | [رأس دش بثلاث درجات تدفق وزر إيقاف وفلتر مدمج](https://yawmiyati.shop/sa/p/turbo-shower-head-filter-stop-button-21951) | $36.53 | none found |  |  |  |
-| 124 | [طقم عناية بالبشرة والجسم للسفر من 8 خطوات](https://yawmiyati.shop/sa/p/travel-skin-and-body-care-kit-8-steps-16280) | $33.87 | none found |  |  |  |
-| 125 | [واقي رذاذ الزيت للمقالي بشبكة ستانلس ستيل 33 سم](https://yawmiyati.shop/sa/p/stainless-steel-oil-splatter-screen-33cm-14327) | $31.20 | none found |  |  |  |
-| 126 | [جهاز تدليك فروة الرأس على شكل أخطبوط لاسترخاء يومي](https://yawmiyati.shop/sa/p/octopus-scalp-massager-16832) | $41.87 | none found |  |  |  |
-| 127 | [طنجرة طهي كهربائية صغيرة بسعة 0.8 لتر وطلاء غير لاصق](https://yawmiyati.shop/sa/p/mini-electric-cooking-pot-0-8l-18870) | $44.53 | none found |  |  |  |
-| 128 | [درج معلّق للثلاجة يُثبّت تحت الرف دون ثقب أو لاصق](https://yawmiyati.shop/sa/p/hanging-fridge-drawer-silicone-21412) | $28.53 | none found |  |  |  |
-| 129 | [فرشاة الهواء الساخن الدوّارة من Gemei لتجفيف الشعر وتصفيفه](https://yawmiyati.shop/sa/p/gemei-rotating-hot-air-brush-19689) | $47.20 | none found |  |  |  |
-| 130 | [حافظة الأعشاب الطازجة للثلاجة بغطاء شفاف وفتحات تهوية](https://yawmiyati.shop/sa/p/fresh-herb-keeper-fridge-12905) | $31.20 | none found |  |  |  |
-| 131 | [شاحنة ديناصور تتحول إلى مضمار سيارات مع سيارات معدنية](https://yawmiyati.shop/sa/p/dinosaur-transporter-car-track-20033) | $49.87 | none found |  |  |  |
-| 132 | [صندوق خبز من الخيزران بغطاء منزلق](https://yawmiyati.shop/sa/p/bamboo-bread-box-roll-top-17766) | $52.53 | none found |  |  |  |
-| 133 | [جهاز تدليك الجسم بـ 8 رؤوس و9 سرعات مع شاشة لمس](https://yawmiyati.shop/sa/p/8-head-body-massager-9-speeds-touch-screen-20235) | $52.53 | none found |  |  |  |
-| 134 | [مكنسة روبوت ذكية للتنظيف الجاف والرطب مع تطبيق للتحكم](https://yawmiyati.shop/sa/p/dlc-robot-vacuum-dry-wet-5284) | $73.87 | none found |  |  |  |
-| 135 | [حامل أكواب ذكي للسيارة يبرّد ويسخّن مشروبك](https://yawmiyati.shop/sa/p/smart-car-cup-holder-cooling-heating-11988) | $60.53 | [3roodna](https://3roodna.com/products/%D8%AD%D8%A7%D9%85%D9%84-%D8%A7%D9%84%D8%A7%D9%83%D9%88%D8%A7%D8%A8-%D8%A7%D9%84%D8%B0%D9%83%D9%8A) | $38.67 (no delivery fee stated) | +57% **dearer** | 2026-12-03 |
-| 136 | [مكواة بخار يدوية محمولة للملابس بسخونة سريعة](https://yawmiyati.shop/sa/p/bosstech-bt-9731-handheld-garment-steamer-21172) | $44.53 | none found |  |  |  |
-| 137 | [شريط لاصق مقاوم للماء والحرارة من مطاط البوتيل بطول 5 أمتار](https://yawmiyati.shop/sa/p/waterproof-butyl-tape-5m-9762) | $33.87 | none found |  |  |  |
-| 138 | [خزانة تخزين بلاستيكية قابلة للطي من 3 طوابق](https://yawmiyati.shop/sa/p/foldable-plastic-storage-cabinet-3-tier-12609) | $71.20 | none found |  |  |  |
-| 139 | [قطاعة ومبشرة خضار يدوية مع وعاء مصفاة وشفرات قابلة للتبديل](https://yawmiyati.shop/sa/p/manual-vegetable-cutter-grater-drain-basket-18745) | $36.53 | none found |  |  |  |
-| 140 | [مكحلة نحاسية بتصميم تراثي لحفظ الكحل](https://yawmiyati.shop/sa/p/traditional-brass-kohl-holder-10076) | $31.73 | none found |  |  |  |
-| 141 | [موزع مشروبات غازية للقارورة المقلوبة بصنبور شفاف](https://yawmiyati.shop/sa/p/upside-down-soda-bottle-dispenser-14290) | $31.20 | none found |  |  |  |
-| 142 | [فرشاة تجفيف وتصفيف الشعر 2 في 1 بطلاء سيراميك](https://yawmiyati.shop/sa/p/2-in-1-hot-air-hair-dryer-brush-ceramic-19832) | $44.53 | none found |  |  |  |
-| 143 | [فانوس تخييم LED قابل للشحن بضوء أصفر دافئ وخطاف للتعليق](https://yawmiyati.shop/sa/p/krawn-rechargeable-camping-lantern-led-23011) | $33.87 | none found |  |  |  |
-| 144 | [سلة تعليق معدنية لتنظيم أدوات المطبخ والحمام](https://yawmiyati.shop/sa/p/hanging-metal-basket-kitchen-bathroom-organizer-15974) | $31.20 | none found |  |  |  |
-| 145 | [جهاز تدليك لاسلكي للساق والذراع بالحرارة و3 أوضاع](https://yawmiyati.shop/sa/p/cordless-leg-arm-massager-heat-15622) | $44.53 | none found |  |  |  |
-| 146 | [صينية تقديم دوارة بيضاوية للطاولة بـ 8 أقسام دائرية](https://yawmiyati.shop/sa/p/oval-rotating-table-serving-tray-19603) | $52.53 | none found |  |  |  |
-| 147 | [رف مدخل مع 6 خطافات ومصباح يضيء تلقائيًا عند الحركة](https://yawmiyati.shop/sa/p/entryway-shelf-key-hooks-motion-sensor-light-20245) | $44.53 | none found |  |  |  |
-| 148 | [غسالة ملابس قابلة للطي سعة 11 لترًا للقطع الصغيرة](https://yawmiyati.shop/sa/p/foldable-mini-washing-machine-11l-15028) | $55.73 | none found |  |  |  |
-| 149 | [مكواة كهربائية جافة DENX بقوة 1000 واط وتسخين سريع](https://yawmiyati.shop/sa/p/denx-electric-dry-iron-1000w-15010) | $34.40 | none found |  |  |  |
-| 150 | [سائل مزيل خدوش السيارات 300 مل لإعادة لمعان الطلاء](https://yawmiyati.shop/sa/p/sword-pro-car-scratch-remover-300ml-9662) | $41.87 | none found |  |  |  |
+| 80 | [فرامة لحم وخضار كهربائية 4 لترات بشاشة لمس وقوة 600 واط من DSP](https://yawmiyati.shop/sa/p/dsp-km4114-electric-meat-vegetable-chopper-4l-22940) | $63.20 | none found |  |  |  |
+| 81 | [طباخ أرز كهربائي DLC سعة 2.2 لتر مع صينية تبخير](https://yawmiyati.shop/sa/p/dlc-rice-cooker-2-2l-22488) | $52.53 | [Noon](https://www.noon.com/saudi-en/rice-cooker-2-2l-2-2-l-822-white-silver/N35793380A/p/?o=dc4aaa3e509d41ec) | $50.13 | +5% | 2026-12-14 |
+| 82 | [مكنسة برميل لاسلكية للغبار والسوائل مع خاصية النفخ](https://yawmiyati.shop/sa/p/cordless-wet-dry-drum-vacuum-blower-1200w-22593) | $63.20 | none found |  |  |  |
+| 83 | [شامبو صبغة الشعر الأسود الرغوي 500 مل خالٍ من الأمونيا](https://yawmiyati.shop/sa/p/black-hair-dye-foam-shampoo-500ml-19120) | $36.53 | none found |  |  |  |
+| 84 | [موقد ودفاية غاز متنقلة 2 في 1 للتخييم والرحلات](https://yawmiyati.shop/sa/p/portable-camping-gas-heater-stove-2-in-1-13235) | $71.20 | none found |  |  |  |
+| 85 | [مشط حراري لاسلكي لفرد الشعر بثلاث درجات حرارة وغطاء حماية](https://yawmiyati.shop/sa/p/cordless-heat-straightening-comb-20115) | $36.53 | none found |  |  |  |
+| 86 | [ماكينة حلاقة VGR خمسة في واحد برأس من سبعة رؤوس دوارة](https://yawmiyati.shop/sa/p/vgr-v327-5-in-1-rotary-head-shaver-19889) | $41.87 | none found |  |  |  |
+| 87 | [شمع تثبيت الحواجب بفرشاة دقيقة لمظهر مرتب وطبيعي](https://yawmiyati.shop/sa/p/eyebrow-styling-wax-brush-16392) | $36.53 | none found |  |  |  |
+| 88 | [مصفاة حوض المطبخ مع حامل لاصق و50 كيسًا شبكيًا](https://yawmiyati.shop/sa/p/kitchen-sink-strainer-holder-50-mesh-bags-21940) | $39.20 | none found |  |  |  |
+| 89 | [قدر طبخ كهربائي صغير 1.8 لتر بغطاء زجاجي وطبقة غير لاصقة](https://yawmiyati.shop/sa/p/mini-electric-cooking-pot-1-8l-22874) | $33.87 | none found |  |  |  |
+| 90 | [وسادة مقعد من الجل بتصميم شبكي مع غطاء قابل للغسل](https://yawmiyati.shop/sa/p/honeycomb-gel-seat-cushion-with-cover-6094) | $36.53 | none found |  |  |  |
+| 91 | [مكنسة لاسلكية محمولة 5 في 1 للبيت والسيارة مع فلتر HEPA](https://yawmiyati.shop/sa/p/cordless-handheld-vacuum-5-in-1-20358) | $52.53 | none found |  |  |  |
+| 92 | [حامل أكواب مزدوج للسيارة يدور 360 درجة بقطر قابل للتعديل](https://yawmiyati.shop/sa/p/dual-car-cup-holder-360-5761) | $36.53 | none found |  |  |  |
+| 93 | [فرشاة أسنان كهربائية برأس سيليكون يحيط بالأسنان وقاعدة شحن لاسلكية](https://yawmiyati.shop/sa/p/u-shaped-electric-toothbrush-wireless-charging-16423) | $39.20 | none found |  |  |  |
+| 94 | [كريم أساس TLM سائل يتغير لونه عند الدمج على البشرة](https://yawmiyati.shop/sa/p/tlm-color-changing-liquid-foundation-30ml-15623) | $41.87 | none found |  |  |  |
+| 95 | [كريم كيراتين بزيت الأرغان لنعومة الشعر ولمعانه 300 مل](https://yawmiyati.shop/sa/p/keratin-argan-oil-hair-treatment-300ml-19791) | $41.87 | none found |  |  |  |
+| 96 | [كريم دكتور ألثيا 345 المرطب والمهدئ لجميع أنواع البشرة 50 مل](https://yawmiyati.shop/sa/p/dr-althea-345-relief-cream-50ml-17435) | $36.53 | none found |  |  |  |
+| 97 | [نافورة ديكور داخلية بشلالات ماء وإضاءة](https://yawmiyati.shop/sa/p/indoor-tabletop-waterfall-fountain-6450) | $44.53 | none found |  |  |  |
+| 98 | [فرشاة هواء ساخن لتجفيف الشعر وتصفيفه مع قفاز واقٍ من الحرارة](https://yawmiyati.shop/sa/p/hot-air-brush-with-heat-glove-20586) | $47.20 | none found |  |  |  |
+| 99 | [كرسي طعام للأطفال 2 في 1 بصينية وعجلات دوارة](https://yawmiyati.shop/sa/p/baby-high-chair-2-in-1-wheels-tray-13332) | $63.20 | none found |  |  |  |
+| 100 | [مجفف شعر VGR V-400 بسرعتين وزر للهواء البارد](https://yawmiyati.shop/sa/p/vgr-v400-hair-dryer-2000w-18059) | $36.53 | none found |  |  |  |
+| 101 | [إضاءة LED تتفاعل مع الموسيقى بتحكم من تطبيق الهاتف](https://yawmiyati.shop/sa/p/sound-reactive-rgb-led-light-bar-17118) | $39.20 | none found |  |  |  |
+| 102 | [مصد سيليكون لمقبض الباب بقاعدة شفط يحمي الجدار من الصدمات](https://yawmiyati.shop/sa/p/silicone-door-handle-bumper-suction-21659) | $33.87 | none found |  |  |  |
+| 103 | [أقراص إزالة الصدأ للأواني والستانلس ستيل، 20 قرصًا](https://yawmiyati.shop/sa/p/rust-remover-tablets-20-pack-21750) | $39.20 | none found |  |  |  |
+| 104 | [حبل غسيل قابل للسحب بطول 3 أمتار من الفولاذ المقاوم للصدأ](https://yawmiyati.shop/sa/p/retractable-stainless-steel-clothesline-12956) | $36.53 | none found |  |  |  |
+| 105 | [كريم إزالة شعر الجسم OUHOE بالصبار وزبدة الشيا مع أداة كشط](https://yawmiyati.shop/sa/p/ouhoe-body-hair-removal-cream-100g-17036) | $36.53 | none found |  |  |  |
+| 106 | [جهاز تدليك الرقبة والظهر بخاصية التدفئة و3 سرعات](https://yawmiyati.shop/sa/p/neck-back-massager-heat-3-speeds-15635) | $41.87 | none found |  |  |  |
+| 107 | [جهاز تدليك متعدد الرؤوس بمقبضين و20 مستوى وشاشة رقمية](https://yawmiyati.shop/sa/p/multi-head-massager-20-levels-20234) | $41.87 | none found |  |  |  |
+| 108 | [طقم 5 أربطة مقاومة من اللاتكس بمستويات مختلفة](https://yawmiyati.shop/sa/p/latex-resistance-bands-set-5-levels-20891) | $39.20 | none found |  |  |  |
+| 109 | [فرشاة هواء ساخن 3 في 1 لتجفيف الشعر وتمليسه وتصفيفه](https://yawmiyati.shop/sa/p/hot-air-brush-3-in-1-1200w-14040) | $47.20 | none found |  |  |  |
+| 110 | [ناموسية خيمة للسرير قابلة للطي ومحمولة تحمي من البعوض](https://yawmiyati.shop/sa/p/foldable-mosquito-net-bed-tent-19640) | $63.20 | none found |  |  |  |
+| 111 | [فرن كهربائي 12 لترًا بأربع وظائف ومؤقت حتى 60 دقيقة](https://yawmiyati.shop/sa/p/electric-oven-12l-4-functions-19021) | $55.20 | none found |  |  |  |
+| 112 | [عصارة حمضيات كهربائية Dinex من الستانلس ستيل بقوة 130 واط](https://yawmiyati.shop/sa/p/dinex-electric-citrus-juicer-130w-18831) | $63.20 | none found |  |  |  |
+| 113 | [قلم تعبئة وتحديد اللحية مع فرشاة دمج](https://yawmiyati.shop/sa/p/beard-filling-pen-with-brush-5931) | $36.53 | none found |  |  |  |
+| 114 | [جهاز إفطار 3 في 1: فرن كهربائي وقلاية وصانعة قهوة](https://yawmiyati.shop/sa/p/3-in-1-breakfast-maker-oven-pan-coffee-13686) | $71.20 | none found |  |  |  |
+| 115 | [مجفف أحذية كهربائي لتجفيف الأحذية والتخلص من الرطوبة](https://yawmiyati.shop/sa/p/electric-shoe-dryer-12w-22400) | $33.87 | none found |  |  |  |
+| 116 | [مكنسة كهربائية سلكية 2 في 1 بقوة 650 واط من DENX](https://yawmiyati.shop/sa/p/denx-2-in-1-corded-stick-vacuum-650w-14113) | $52.53 | none found |  |  |  |
+| 117 | [فرشاة تدليك كهربائية لفروة الرأس مع خزان لتوزيع الزيت](https://yawmiyati.shop/sa/p/electric-scalp-massager-oil-applicator-15568) | $44.53 | none found |  |  |  |
+| 118 | [جهاز طهي الأرز الكهربائي سعة 1.5 لتر يبقي الأرز دافئًا](https://yawmiyati.shop/sa/p/electric-rice-cooker-1-5-liter-500w-14102) | $49.87 | none found |  |  |  |
+| 119 | [سلتا تخزين من الخيزران المنسوج بحجمين مع بطانة سوداء](https://yawmiyati.shop/sa/p/woven-storage-baskets-set-of-2-21817) | $52.53 | none found |  |  |  |
+| 120 | [رأس دش بثلاث درجات تدفق وزر إيقاف وفلتر مدمج](https://yawmiyati.shop/sa/p/turbo-shower-head-filter-stop-button-21951) | $36.53 | none found |  |  |  |
+| 121 | [طقم عناية بالبشرة والجسم للسفر من 8 خطوات](https://yawmiyati.shop/sa/p/travel-skin-and-body-care-kit-8-steps-16280) | $33.87 | none found |  |  |  |
+| 122 | [واقي رذاذ الزيت للمقالي بشبكة ستانلس ستيل 33 سم](https://yawmiyati.shop/sa/p/stainless-steel-oil-splatter-screen-33cm-14327) | $31.20 | none found |  |  |  |
+| 123 | [جهاز تدليك فروة الرأس على شكل أخطبوط لاسترخاء يومي](https://yawmiyati.shop/sa/p/octopus-scalp-massager-16832) | $41.87 | none found |  |  |  |
+| 124 | [طنجرة طهي كهربائية صغيرة بسعة 0.8 لتر وطلاء غير لاصق](https://yawmiyati.shop/sa/p/mini-electric-cooking-pot-0-8l-18870) | $44.53 | none found |  |  |  |
+| 125 | [درج معلّق للثلاجة يُثبّت تحت الرف دون ثقب أو لاصق](https://yawmiyati.shop/sa/p/hanging-fridge-drawer-silicone-21412) | $28.53 | none found |  |  |  |
+| 126 | [فرشاة الهواء الساخن الدوّارة من Gemei لتجفيف الشعر وتصفيفه](https://yawmiyati.shop/sa/p/gemei-rotating-hot-air-brush-19689) | $47.20 | none found |  |  |  |
+| 127 | [حافظة الأعشاب الطازجة للثلاجة بغطاء شفاف وفتحات تهوية](https://yawmiyati.shop/sa/p/fresh-herb-keeper-fridge-12905) | $31.20 | none found |  |  |  |
+| 128 | [شاحنة ديناصور تتحول إلى مضمار سيارات مع سيارات معدنية](https://yawmiyati.shop/sa/p/dinosaur-transporter-car-track-20033) | $49.87 | none found |  |  |  |
+| 129 | [صندوق خبز من الخيزران بغطاء منزلق](https://yawmiyati.shop/sa/p/bamboo-bread-box-roll-top-17766) | $52.53 | none found |  |  |  |
+| 130 | [جهاز تدليك الجسم بـ 8 رؤوس و9 سرعات مع شاشة لمس](https://yawmiyati.shop/sa/p/8-head-body-massager-9-speeds-touch-screen-20235) | $52.53 | none found |  |  |  |
+| 131 | [بخاخ إطفاء حريق برغوة سعة 1000 مل للبيت والسيارة](https://yawmiyati.shop/sa/p/foam-fire-extinguisher-spray-1000ml-17745) | $31.20 | none found |  |  |  |
+| 132 | [منظم فرش المكياج الدوار بغطاء شفاف وثلاثة أقسام](https://yawmiyati.shop/sa/p/rotating-makeup-brush-organizer-clear-lid-22437) | $31.20 | none found |  |  |  |
+| 133 | [مكنسة روبوت ذكية للتنظيف الجاف والرطب مع تطبيق للتحكم](https://yawmiyati.shop/sa/p/dlc-robot-vacuum-dry-wet-5284) | $73.87 | none found |  |  |  |
+| 134 | [حامل أكواب ذكي للسيارة يبرّد ويسخّن مشروبك](https://yawmiyati.shop/sa/p/smart-car-cup-holder-cooling-heating-11988) | $60.53 | [3roodna](https://3roodna.com/products/%D8%AD%D8%A7%D9%85%D9%84-%D8%A7%D9%84%D8%A7%D9%83%D9%88%D8%A7%D8%A8-%D8%A7%D9%84%D8%B0%D9%83%D9%8A) | $38.67 (no delivery fee stated) | +57% **dearer** | 2026-12-03 |
+| 135 | [مكواة بخار يدوية محمولة للملابس بسخونة سريعة](https://yawmiyati.shop/sa/p/bosstech-bt-9731-handheld-garment-steamer-21172) | $44.53 | none found |  |  |  |
+| 136 | [مكحلة نحاسية بتصميم تراثي لحفظ الكحل](https://yawmiyati.shop/sa/p/traditional-brass-kohl-holder-10076) | $31.73 | none found |  |  |  |
+| 137 | [خزانة تخزين بلاستيكية قابلة للطي من 3 طوابق](https://yawmiyati.shop/sa/p/foldable-plastic-storage-cabinet-3-tier-12609) | $71.20 | none found |  |  |  |
+| 138 | [قطاعة ومبشرة خضار يدوية مع وعاء مصفاة وشفرات قابلة للتبديل](https://yawmiyati.shop/sa/p/manual-vegetable-cutter-grater-drain-basket-18745) | $36.53 | none found |  |  |  |
+| 139 | [شريط لاصق مقاوم للماء والحرارة من مطاط البوتيل بطول 5 أمتار](https://yawmiyati.shop/sa/p/waterproof-butyl-tape-5m-9762) | $33.87 | none found |  |  |  |
+| 140 | [موزع مشروبات غازية للقارورة المقلوبة بصنبور شفاف](https://yawmiyati.shop/sa/p/upside-down-soda-bottle-dispenser-14290) | $31.20 | none found |  |  |  |
+| 141 | [فرشاة تجفيف وتصفيف الشعر 2 في 1 بطلاء سيراميك](https://yawmiyati.shop/sa/p/2-in-1-hot-air-hair-dryer-brush-ceramic-19832) | $44.53 | none found |  |  |  |
+| 142 | [فانوس تخييم LED قابل للشحن بضوء أصفر دافئ وخطاف للتعليق](https://yawmiyati.shop/sa/p/krawn-rechargeable-camping-lantern-led-23011) | $33.87 | none found |  |  |  |
+| 143 | [سلة تعليق معدنية لتنظيم أدوات المطبخ والحمام](https://yawmiyati.shop/sa/p/hanging-metal-basket-kitchen-bathroom-organizer-15974) | $31.20 | none found |  |  |  |
+| 144 | [جهاز تدليك لاسلكي للساق والذراع بالحرارة و3 أوضاع](https://yawmiyati.shop/sa/p/cordless-leg-arm-massager-heat-15622) | $44.53 | none found |  |  |  |
+| 145 | [سائل مزيل خدوش السيارات 300 مل لإعادة لمعان الطلاء](https://yawmiyati.shop/sa/p/sword-pro-car-scratch-remover-300ml-9662) | $41.87 | none found |  |  |  |
+| 146 | [رف مدخل مع 6 خطافات ومصباح يضيء تلقائيًا عند الحركة](https://yawmiyati.shop/sa/p/entryway-shelf-key-hooks-motion-sensor-light-20245) | $44.53 | none found |  |  |  |
+| 147 | [غسالة ملابس قابلة للطي سعة 11 لترًا للقطع الصغيرة](https://yawmiyati.shop/sa/p/foldable-mini-washing-machine-11l-15028) | $55.73 | none found |  |  |  |
+| 148 | [مكواة كهربائية جافة DENX بقوة 1000 واط وتسخين سريع](https://yawmiyati.shop/sa/p/denx-electric-dry-iron-1000w-15010) | $34.40 | none found |  |  |  |
+| 149 | [صينية تقديم دوارة بيضاوية للطاولة بـ 8 أقسام دائرية](https://yawmiyati.shop/sa/p/oval-rotating-table-serving-tray-19603) | $52.53 | none found |  |  |  |
+| 150 | [بخاخ تنظيف المكيف 500 مل للبيت والسيارة](https://yawmiyati.shop/sa/p/ac-cleaner-spray-500ml-10718) | $28.53 | none found |  |  |  |
 
 ## AE: 30 products, 0 with an identical item at another shop, 0 more than 15% dearer at the door
 
