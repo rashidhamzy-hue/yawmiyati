@@ -41,6 +41,8 @@ describe("one language rule for all five stores (docs/ARABIC-STYLE.md)",()=>{
   expect(feminineAddress("طلبكِ في سلتكِ، وذلك هناك")).toEqual(["طلبكِ","سلتكِ"]);
   expect(feminineAddress("طلبك في سلتك من البلاستيك والسيراميك. اختر وأضف، تخزين وتسخين")).toEqual([]);
   expect(why("يمكنك الدفع نقدًا عند الاستلام، وشكرًا لك.")).toEqual([]);
+  expect(feminineAddress("لفّي جهاز الساقين، ثم شدّيه جيدًا")).toEqual(["لفّي","شدّيه"]);
+  expect(feminineAddress("لُفّ جهاز الساقين، ثم شدّه. لفي القماش وشدي")).toEqual([]);
   expect(SPELLING.length).toBeGreaterThan(12);
  });
  it("every dictionary string of every market passes, and the brain's set names too",()=>{
