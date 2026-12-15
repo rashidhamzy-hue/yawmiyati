@@ -3,6 +3,27 @@
 Owner's goal (13 Dec): "I will not launch with this amount of products. I want a full store before going live."
 Prompt: `claude/session-16-fill-prompt-2026-12-13.md`. Status words as in CLAUDE.md.
 
+## 0000000. Eighth session 16 (15 Dec): the owner's 15 Dec decisions, pictures pass done (read first)
+
+- **G1 run sheet for the UAE** (PR #542, `docs/handoff/G1-RUN-SHEET-UAE.md`). It covers what to switch on and for how long,
+  what Hussein does, the checks at each stage, and how to switch back. Nothing is switched on; that needs the owner's yes.
+- **Pictures pass (owner decision 3).** Every product hidden or left out for its picture was retried from Taager's own
+  sources only: every gallery photo, studio v2 on each, and clean frames from Taager's product video. Video frames came in
+  with PR #543 (`picture-studio.py frames`, source id `<uuid>.mp4#f<n>`, a migration widens the source check).
+  Helpers judged, at most 3 at a time. Every approval was looked at full size, and 4 doubtful ones were dropped. Restored:
+  Saudi Arabia 41 (PR #546), Iraq 11, Oman 1 (PR #544), UAE 1 (PR #545), Egypt 0. Three Saudi pictures are video frames.
+  - After the reruns: all five stores have 0 unapproved pictures and clean integrity. Saudi price audit 0 flagged of 305,
+    UAE 0 of 39, Oman 0 of 47, Iraq 0 of 112.
+  - Still blocked, listed by SKU for the owner to ask Taager: `docs/handoff/PICTURES-FOR-TAAGER-2026-12-15.md`.
+    Hidden: sa 210, ae 27, om 28, eg 25, iq 22. Left out for a picture: sa 78, ae 61, om 42, eg 116, iq 165.
+  - Egypt EG040104WSSX99 (13497): the photos show a hot-air brush, but Taager names it a camping stove. Hidden.
+- **Not on the order site (owner: "Taager add all"):** Saudi SA04030300WMP00, Oman OM030401KN0000BH, Iraq IQ030401DEXF99
+  and IQ040108RABA99, plus Egypt's 11 from wave 2.
+- **Saudi waves from Duet's 259 verdicts:** blocked. `docs/handoff/market-check-sa-candidates-2026-12-15.md` is on no
+  branch (checked main and all branches three times). Waiting for the owner to push it again.
+- Plan limit (owner): at most 3 page-writing helpers, one wave at a time, stop cleanly before Thursday morning, resume
+  Saturday 11 pm Beirut. The daily task stays off.
+
 ## 000000. Seventh session 16, continued (14 Dec, 19:15-20:30 UTC): Saudi read, Egypt wave 2, sync v7 (read first)
 
 - **Saudi Taager read:** the owner's second read (18:56 UTC) is full: 4,352 rows, no errors. Saudi rerun (PR #539,
