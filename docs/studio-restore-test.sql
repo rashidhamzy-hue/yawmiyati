@@ -55,5 +55,14 @@ do $$ declare s text := 'iq'; l uuid := gen_random_uuid(); p uuid; v uuid := gen
   -- the first picture changed later: caught
   update public.brain_listings set media = '[{"id":"aaaaaaaa-0000-4000-8000-000000000002.jpg"}]' || media where listing_id = l;
   assert (public.store_picture_check(s)->>'unapproved')::int = base_pc + 1, 'a changed first picture is caught again';
+  -- a frame of the supplier's own video is a source (owner decision 3, 15 Dec 2026); anything else is not
+  insert into public.studio_pictures(id, source_photo, variant, process, side, sha256, sha256_360, approved_by)
+  values ('studio-' || gen_random_uuid() || '.jpg', 'aaaaaaaa-0000-4000-8000-000000000003.mp4#f262', 'main', '{"model":"isnet-general-use"}', 720, repeat('a', 64), repeat('b', 64), 'session-16');
+  begin
+    insert into public.studio_pictures(id, source_photo, variant, process, side, sha256, sha256_360, approved_by)
+    values ('studio-' || gen_random_uuid() || '.jpg', 'https://example.com/photo.jpg', 'main', '{}', 720, repeat('a', 64), repeat('b', 64), 'session-16');
+    raise exception 'a photo from elsewhere was accepted';
+  exception when check_violation then null;
+  end;
 end $$;
 rollback;
