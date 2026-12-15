@@ -72,24 +72,23 @@ them is real (`scripts/check-storefront-truth.mjs`); a service line (how she pay
 ## Main picture (11 Dec 2026, session 13)
 
 The main picture is the first picture of a product: the one on every grid tile, in search, in the cart and on a shared
-link. The grid is only as good as its worst tile, so the standard is strict and a product that cannot meet it is not
-shown. The owner prefers fewer products with a perfect grid.
+link. A product that cannot meet the standard below is not shown.
 
-A main picture **passes** only when all of this is true:
+A main picture **passes** when all of this is true (owner, 15 Dec 2026; it replaces the stricter rule of 11-14 Dec,
+which also asked for a light plain background and no hands or scenes):
 
-1. **The whole product, alone.** Nothing cut off by the frame. Its own parts and accessories laid out beside it are the
-   product; its retail box may stand beside or behind it when the product itself is the larger subject. No people, no
-   hands holding it up to a scene, no food or furniture styled around it as the subject.
-2. **Sharp**: at least 500 px on the short side, in focus, not an enlarged thumbnail.
-3. **Nothing drawn over it**: no text in any language, price, badge, logo, watermark, arrows, size lines or numbers,
-   before/after frames, icons or music notes. Print on the product or on its box is part of the product.
-4. **One picture**: not a collage, not several views pasted together (a two-view picture: the same product twice, side
-   by side or front and back), not a packaging poster or an advertisement.
-5. **A light, plain background**: white, or a light even studio surface. Not a room, a kitchen, a beach, a dark or
-   coloured backdrop; not a marble or wood counter, a table top, a plinth, podium or display stand (14 Dec 2026, the
-   independent Saudi audit found such pictures approved).
-6. **Centred**, with air on all four sides.
-7. **The item the title names**: the same model, colour, count and set as the title and the page.
+1. **The whole product the customer receives.** Nothing cut off by the frame; for a set or bundle, every piece.
+2. **Nothing added**: no added text in any language, logo, watermark, price, badge or sales graphics (arrows, icons,
+   size lines, before/after frames). Print on the product or on its box is part of the product and is fine.
+3. **One picture**: not a collage of several pictures (not the same product twice side by side).
+4. **Nothing that is not included**: no other item in the picture that the customer does not receive (a cup, food or a
+   phone styled beside it), unless it is plainly the scene (a room, a counter).
+5. **At least 500 px**: a smaller photo is upscaled (never refused for size alone), and it must still look sharp.
+6. **The item the title names**: the same model, colour, count and set as the title and the page.
+
+Allowed since 15 Dec 2026: scenes (a room, a counter, a stand), lifestyle shots, and a hand holding or using the product.
+Galleries follow the same rule. Photos come only from Taager's own photos and from frames of Taager's own videos, never
+from another shop.
 
 Choosing: the first gallery photo that passes leads; the old first picture stays in the gallery. If no supplier photo
 passes, the product is hidden (`paused.kind = "main_picture"`, with the reason and the photo ids that were looked at)
@@ -99,10 +98,11 @@ How it is enforced:
 
 - **Builds**: the page writer's picture check sets `content.pictures.main_ok`; `brain_claude_publish` never publishes a
   page whose main picture failed (`docs/handoff/SESSION-HELPER-BRIEF.md` carries this standard).
-- **Measured first** (14 Dec 2026): `python3 scripts/picture-check.py check <photo ids…>` cuts the product out and
-  measures the rest of the photo: `dark_bg`, `busy_bg` (marble, grain, rooms, props), `surface` (a counter, table or
-  plinth under the product), `two_views`. A flagged photo does not pass as it is (the studio may fix the background; a
-  kept plinth or a two-view picture fails there too); an unflagged one still needs the full-size look.
+- **Measured first** (15 Dec 2026 rule): `python3 scripts/picture-check.py check <photo ids…>` cuts the product out,
+  finds text lines with a local detector and fails `added_text` (a line mostly outside the product's outline),
+  `collage`, `cut_off` (the product touches two sides of the frame) and `no_product`; `upscale` is a note. A failed
+  photo may pass through the studio (the product on white, the added text gone), checked again; a passed one still
+  needs the full-size look (logos and badges without text, items not included). `selftest` checks the rule.
 - **After a look**: a session records the picture it approved in `extras.main_picture_ok` (the photo id). The nightly
   run (`store_picture_check`, step `main_pictures`) reports every shown product whose first picture is not the approved
   one: a new product nobody has looked at, or a picture that changed.
@@ -115,9 +115,9 @@ When no supplier photo passes as it is, the picture studio may make one that doe
 the product: `scripts/picture-studio.py` cuts the product out with a free local background-removal model (rembg,
 ISNet "general use", on the CPU) and places it, centred and 1:1 (never enlarged), on a pure white square with the
 product at 80% of the side. Nothing is drawn, generated or retouched; every pixel of the product is the supplier's.
-The result must meet all seven points above at full size, beside the original: no text, badge, logo, arrow or hand left
+The result must meet every point above at full size, beside the original: no text, badge, logo, arrow or hand left
 on or over the product, nothing of the product cut off or eaten away (thin handles, cables, clear and white parts), at
-least 400 px of product in the supplier photo (so the square is at least 500 px), the right model, colour and count.
+least 500 px for the square (since 15 Dec 2026 a smaller result is upscaled, if it still looks sharp), the right model, colour and count.
 Files live in our public Storage bucket `product-media` (`studio/<uuid>.jpg`, card size `studio/360/<uuid>.jpg`), id
 `studio-<uuid>.jpg`, served through `/media/p/` like every product picture. `public.studio_pictures` records each one
 (source photo, variant, model and settings, checksums, who approved it); `studio_restore()` puts it first, keeps the

@@ -211,7 +211,7 @@ export function orderPictures(verdicts: PictureVerdict[]): { order: string[]; dr
   // shoots many products only with such text; holding them held 4 of 10 good products back.
   const cleanLead = verdicts.filter((v) => v.kind === "clean" && (!judged || v.main === true));
   // 11 Dec 2026 (session 13, owner): a picture with any text never leads. The main-picture standard
-  // (docs/DESIGN-SYSTEM.md) wants the whole product alone on a light plain background with nothing drawn over it; a
+  // (docs/DESIGN-SYSTEM.md, owner's rule of 15 Dec 2026) wants the whole product with nothing added to the photo; a
   // product without such a photo is not published (main_ok false) and waits for a better supplier photo.
   const lead = cleanLead
     .sort((a, b) => Number(b.best === true) - Number(a.best === true)).map((v) => v.id);

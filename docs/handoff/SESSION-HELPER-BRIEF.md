@@ -43,12 +43,14 @@ do NOT run GitHub workflows, do NOT search the web. You only read, look at photo
    when the whole product (what the shopper receives) is in one sharp shot, exactly one best, a short Arabic alt of what is visible.
    A photo with descriptive text only (features, sizes) is "text"; any offer, price, discount, warranty or delivery badge
    makes it "promo". A promo photo is never main, and since 11 Dec 2026 a "text" photo is never main either.
-   **Main-picture standard (docs/DESIGN-SYSTEM.md, "Main picture"): set main true ONLY for a photo that shows the whole
-   product alone (its own parts or its box beside it are fine), sharp, on a white or light plain background, centred,
-   with NOTHING drawn over it (no text in any language, price, badge, logo, watermark, arrows, size lines, icons), that
-   is one picture (no collage, no two-view picture, no advertisement), with no people, hands in a scene, rooms, marble
-   or wood counters, table tops, plinths or podiums, food styling or dark or coloured backdrops, and that shows the item the title names (model, colour, count).** If no photo meets it, set main
-   false on every photo: the product is then not published and waits for a better supplier photo. Do not bend this.
+   **Main-picture standard (owner, 15 Dec 2026; docs/DESIGN-SYSTEM.md, "Main picture"): set main true ONLY for a photo
+   that shows the whole product the customer receives (every piece of a set), with nothing added to the photo (no added
+   text in any language, logo, watermark, price, badge or sales graphics; print on the product or its box is fine), that
+   is one picture (not a collage), that shows no item that is not included, and that shows the item the title names
+   (model, colour, count). Scenes (a room, a counter, a stand), lifestyle shots and a hand holding or using the product
+   are fine. A photo under 500 px is fine too (it is upscaled) if it is sharp. Galleries follow the same rule.** If no
+   photo meets it, set main false on every photo: the product is then not published and waits for a better photo from
+   Taager. Photos come only from Taager (its photos and video frames), never from another shop. Do not bend this.
 6. Answers file `<brain-session checkout>/answers/<store>/<your file>.json`: a JSON array of
    `{"batch_id":"session_…","custom_id":"c_…","answer":{"content":[{"type":"text","text":"<the page JSON as a string>"}]}}`
    and the same for x_ (text = the verdict JSON as a string). Refusals: `"answer":{"refused":"…"}`.

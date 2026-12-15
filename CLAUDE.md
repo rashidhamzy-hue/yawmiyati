@@ -62,7 +62,12 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - **One card per product** (11 Dec): the same moulded product under another SKU, brand print or colour, or a bundle whose
   main picture is the single product's, is a duplicate. `store_twin_candidates(store)` must return no rows; a publish
   holds look-alike picks (`brain_run_twin_hold`); verdicts live in `store_duplicate_reviews`.
-- **Main picture** (11 Dec): the standard in `docs/DESIGN-SYSTEM.md`. A bundle of 2+ pieces needs a picture showing all of
+- **Main picture** (owner, 15 Dec 2026, replacing the stricter rule of 11-14 Dec): a main picture, and every gallery
+  picture, passes if it shows the whole product the customer receives; has no added text, logo, watermark, price, badge
+  or sales graphics (print on the product or its box is fine); is not a collage; shows no item that is not included; and
+  is at least 500 px (upscale a smaller one). Scenes (room, counter, stand), lifestyle shots and a hand holding or using
+  the product are allowed. Photos come only from Taager's own photos and video frames, never from other shops.
+  `scripts/picture-check.py` measures it (`selftest`); the full-size look decides. Details: `docs/DESIGN-SYSTEM.md`. A bundle of 2+ pieces needs a picture showing all of
   them (`extras.bundle_picture_ok`, counted by `store_picture_check`, 13 Dec); a hidden product comes back only with an
   approved first picture (`brain_listing_unpause_guard`). No passing supplier photo means the product is
   hidden (`paused.kind = "main_picture"`). A session records the picture it approved in `extras.main_picture_ok`;
