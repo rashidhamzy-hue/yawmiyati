@@ -120,56 +120,56 @@ Picture-ready: 241 (191 photo, 50 studio, 0 video). Moved to the pictures list: 
 | 98 | 19623 | Sausage stuffer with 3 steel tubes | photo | pass (sausage stuffer with 3 nozzles on dark background, no text) | 4f5412e8 |
 | 99 | 14128 | Camping gas stove | photo | pass (whole camping gas stove on soft background, no text) | 1c0cfd2b |
 | 100 | 22293 | Wearable grey blanket + portable heater 1500W | photo | no picture: no photo shows blanket and heater together without text; others show a person |  |
-| 101 | 12001 | IPL laser hair removal device | photo |  |  |
-| 102 | 21467 | Spray mop + Pink Stuff paste + dish rack | photo |  |  |
-| 103 | 13167 | Kids car race track | photo |  |  |
-| 104 | 22863 | Blue Peptide serum + electric face massager | photo |  |  |
-| 105 | 22117 | Tool bag with torch + screwdriver bit set | photo |  |  |
-| 106 | 19529 | Spin cleaning brush set + bubble cleaner spray | photo |  |  |
-| 107 | 20225 | Cool Clean AC cleaner car/home, 3 pieces | photo |  |  |
-| 108 | 18382 | Touch orange juicer + City yogurt maker | photo |  |  |
-| 109 | 8754 | Kids educational projector toy | photo |  |  |
-| 110 | 18066 | Deep cleaning spray | photo |  |  |
-| 111 | 16756 | Women's home hair remover 3-in-1 | photo |  |  |
-| 112 | 19066 | Instant stain remover | photo |  |  |
-| 113 | 10856 | Rotating gear blocks toy 3+ | photo |  |  |
-| 114 | 16888 | Kids electronic piggy bank | photo |  |  |
-| 115 | 21849 | Cellulite massager + heat pad | photo |  |  |
-| 116 | 17497 | Bed headboard cover 180 cm cashmere | photo |  |  |
-| 117 | 21848 | Shaver 1910 + JILILAI electric smoother | photo |  |  |
-| 118 | 22236 | The Pink Stuff cleaning paste, 6 pieces | photo |  |  |
-| 119 | 16052 | Soundcore Bass Up wireless earbuds | photo |  |  |
-| 120 | 11045 | Magnetic gas level indicator | photo |  |  |
-| 121 | 9251 | Dancing Santa toy with glasses | photo |  |  |
-| 122 | 21487 | Erasable acrylic light board, 2 pieces | photo |  |  |
-| 123 | 584 | Bladeless neck fan | photo |  |  |
-| 124 | 9693 | Dancing clown toy | photo |  |  |
-| 125 | 18959 | Double face-lifting offer | photo |  |  |
-| 126 | 12023 | Outdoor AC unit cover 3 HP | photo |  |  |
-| 127 | 18214 | Door hinge closer | photo |  |  |
-| 128 | 605 | Toothbrush holder and sterilizer | photo |  |  |
-| 129 | 18229 | Stainless steel plate set 8 pieces | photo |  |  |
-| 130 | 10509 | Toy water gun | photo |  |  |
-| 131 | 15601 | Handheld vacuum + car adapter + car diffuser | photo |  |  |
-| 132 | 9459 | Baby sleeping bag 6-24 months | photo |  |  |
-| 133 | 8879 | 3-in-1 drum grater, 2 pieces | photo |  |  |
-| 134 | 7398 | Portable table fan with mist and night light | photo |  |  |
-| 135 | 20731 | Reusable kitchen towel roll 25x25 cm | photo |  |  |
-| 136 | 19582 | Rust remover spray + wood polish | photo |  |  |
-| 137 | 19224 | Bubble cleaner spray + wire glove | photo |  |  |
-| 138 | 18650 | Fur jacquard quilt cover set off-white | photo |  |  |
-| 139 | 18113 | Pink Stuff paste + deep cleaning spray | photo |  |  |
-| 140 | 18062 | Easy-wring mop + 2 bubble cleaner sprays | photo |  |  |
-| 141 | 12132 | Trendy Speaker G Bluetooth | photo |  |  |
-| 142 | 18072 | Counterfeit money detector pen | photo |  |  |
-| 143 | 10532 | Ultra Air Cooler 3 speeds | photo |  |  |
-| 144 | 12091 | Nail gun + nails | photo |  |  |
-| 145 | 4811 | Magic mosquito zapper | photo |  |  |
-| 146 | 18629 | Battle game toy, 2 pieces | photo |  |  |
-| 147 | 19684 | Cartoon handheld fan, 2 pieces | photo |  |  |
-| 148 | 12942 | LED candle set 4 pieces | photo |  |  |
-| 149 | 21530 | 3 bubble cleaner sprays + Pink Stuff paste | photo |  |  |
-| 150 | 21525 | Arabic-English card reader + notepad case + blocks | photo |  |  |
+| 101 | 12001 | IPL laser hair removal device | photo | pass (white IPL device whole on plain brown backdrop, no text) | c1a08683 |
+| 102 | 21467 | Spray mop + Pink Stuff paste + dish rack | photo | no picture: only photo with all 3 has Arabic text, plates, glasses; studio drops paste, edge cut |  |
+| 103 | 13167 | Kids car race track | photo | pass (green puzzle car track with red car on white, no text) | 8586fe73 |
+| 104 | 22863 | Blue Peptide serum + electric face massager | photo | no picture: no clean photo of serum plus massager; studio keeps title text or drops massager |  |
+| 105 | 22117 | Tool bag with torch + screwdriver bit set | photo | pass (studio main: tool case, work light and bit set together on white, clean) | dc9b316f |
+| 106 | 19529 | Spin cleaning brush set + bubble cleaner spray | photo | no picture: set with spray only in text-covered photo; studio left title text, dropped brush |  |
+| 107 | 20225 | Cool Clean AC cleaner car/home, 3 pieces | photo | no picture: 3 bottles only with text; studio cut-out eats bottle edges, holes |  |
+| 108 | 18382 | Touch orange juicer + City yogurt maker | photo | no picture: juicer and yogurt maker only with Arabic text; studio adds fruit, juice, cups, edge |  |
+| 109 | 8754 | Kids educational projector toy | photo | pass (studio main: yellow giraffe projector table with pens, inset dropped, clean) | fcd94e6c |
+| 110 | 18066 | Deep cleaning spray | photo | no picture: hand photo crops the can at right; white-bg photo cuts can top and bottom |  |
+| 111 | 16756 | Women's home hair remover 3-in-1 | photo | no picture: set photo has Arabic text and badge; studio cut-out drops pieces, wrong count for 3-in-1 |  |
+| 112 | 19066 | Instant stain remover | photo | pass (DAGA stain treater bottle whole on white, no text) | 1ed4abca |
+| 113 | 10856 | Rotating gear blocks toy 3+ | photo | no picture: photos show six builds, child cropped, or Arabic text; no whole single set |  |
+| 114 | 16888 | Kids electronic piggy bank | photo | no picture: banknotes and coins around bank, or Arabic text/gradient; main shot cropped |  |
+| 115 | 21849 | Cellulite massager + heat pad | photo | no picture: no photo shows massager and heat pad together; others have text or collage |  |
+| 116 | 17497 | Bed headboard cover 180 cm cashmere | photo | no picture: photos show whole bed with mattress or room, Arabic text, or crops; not the cover |  |
+| 117 | 21848 | Shaver 1910 + JILILAI electric smoother | photo | no picture: only both-item photo has Arabic text; studio clean but product 393 px, under 400 |  |
+| 118 | 22236 | The Pink Stuff cleaning paste, 6 pieces | photo | no picture: six-jar photo has badge and Arabic text; studio keeps tap, badge, edge cut |  |
+| 119 | 16052 | Soundcore Bass Up wireless earbuds | photo | no picture: overturned: photos mix two different earbuds (green Soundcore R90i, black-white unbranded); which one ships is unclear, Anker brand not verified |  |
+| 120 | 11045 | Magnetic gas level indicator | photo | no picture: clean photo shows card front and back (two units); studio main only 340 px |  |
+| 121 | 9251 | Dancing Santa toy with glasses | photo | no picture: Santa photos cropped close-ups or Arabic ribbon/badge; studio keeps ribbon text |  |
+| 122 | 21487 | Erasable acrylic light board, 2 pieces | photo | no picture: two-board photo has Arabic text; single-board box photo shows one board only; studio fails |  |
+| 123 | 584 | Bladeless neck fan | photo | no picture: white-bg photos cropped or green leaf graphics; studio leaves leaf bits on fans |  |
+| 124 | 9693 | Dancing clown toy | photo | pass (single green dancing clown toy whole on white, no text) | f863ccf1 |
+| 125 | 18959 | Double face-lifting offer | photo | no picture: only photo with neck device and bandage has text and face; studio mangles device |  |
+| 126 | 12023 | Outdoor AC unit cover 3 HP | photo | pass (blue cover whole on AC unit, white background, no text) | b583c1f0 |
+| 127 | 18214 | Door hinge closer | photo | pass (studio main: whole spring door closer on white, clean edges) | dde0b7ef |
+| 128 | 605 | Toothbrush holder and sterilizer | photo | no picture: all photos have text/icons/dimensions or collage; toothbrushes and paste shown, not included |  |
+| 129 | 18229 | Stainless steel plate set 8 pieces | photo | no picture: no clean photo of all 8 pieces (4 silver+4 gold); text banner or partial sets with food |  |
+| 130 | 10509 | Toy water gun | photo | no picture: Glock-branded lookalike water gun; photos have text/collage or black fringed cut-out |  |
+| 131 | 15601 | Handheld vacuum + car adapter + car diffuser | photo | no picture: bundle of 3; every photo has Arabic text/badges or collage, none shows all pieces cleanly |  |
+| 132 | 9459 | Baby sleeping bag 6-24 months | photo | no picture: only no-text photo crops pattern or bag touches bottom edge with hanger; others text |  |
+| 133 | 8879 | 3-in-1 drum grater, 2 pieces | photo | no picture: single photo with '2 pieces' badge, Arabic title, hands and food; no clean shot |  |
+| 134 | 7398 | Portable table fan with mist and night light | photo | no picture: all photos have text overlays, collage or finger over product; night shot shows plug |  |
+| 135 | 20731 | Reusable kitchen towel roll 25x25 cm | photo | pass (single Sparkle cloth roll on white, no added text) | 56c130f9 |
+| 136 | 19582 | Rust remover spray + wood polish | photo | no picture: bundle spray+wax; no clean photo shows both; bundle shots carry text, others single or collage |  |
+| 137 | 19224 | Bubble cleaner spray + wire glove | photo | no picture: clean glove+can shot has glove cropped at left edge; others text, collage or extras |  |
+| 138 | 18650 | Fur jacquard quilt cover set off-white | photo | no picture: set of cover, blanket, pillowcases never shown whole; photos have text, models, props |  |
+| 139 | 18113 | Pink Stuff paste + deep cleaning spray | photo | no picture: bundle paste+spray; only text-banner shows both; others single items, hands or collage |  |
+| 140 | 18062 | Easy-wring mop + 2 bubble cleaner sprays | photo | no picture: bundle mop+2 sprays; only text banner shows all; clean photos show mop or sprays alone |  |
+| 141 | 12132 | Trendy Speaker G Bluetooth | photo | no picture: phone on charger pad shown (not included), faint watermark and inset collage |  |
+| 142 | 18072 | Counterfeit money detector pen | photo | no picture: pen photos cropped, over blurred banknote, text, hands or macro; studio cut had edge crop |  |
+| 143 | 10532 | Ultra Air Cooler 3 speeds | photo | pass (whole Ultra Air Cooler on white, no text) | 6da47d8a |
+| 144 | 12091 | Nail gun + nails | photo | no picture: nail gun+nails never shown cleanly; photos are text banners, spec tables, dimension lines |  |
+| 145 | 4811 | Magic mosquito zapper | photo | pass (whole mosquito zapper on white, ICONMRT print on product, no text) | f344c3c7 |
+| 146 | 18629 | Battle game toy, 2 pieces | photo | pass (two Battle Game sets on white, no text) | f2c2a553 |
+| 147 | 19684 | Cartoon handheld fan, 2 pieces | photo | no picture: mismatch: 4 Mickey/Minnie licensed-character fans shown, title sells 2 |  |
+| 148 | 12942 | LED candle set 4 pieces | photo | no picture: single scene photo: candle holders not included, plant, 4 candles not clearly LED set |  |
+| 149 | 21530 | 3 bubble cleaner sprays + Pink Stuff paste | photo | no picture: bundle of 5 items; only text banner shows set, others single items or collage |  |
+| 150 | 21525 | Arabic-English card reader + notepad case + blocks | photo | no picture: 3-item bundle; only text banner shows all; clean photos show single parts or box |  |
 
 ### Batch B (91)
 
