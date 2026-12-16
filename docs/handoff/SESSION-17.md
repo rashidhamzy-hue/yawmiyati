@@ -147,6 +147,7 @@ check it against the no-fashion rule before a page.
 | Batch F rows 776-836 (the last "photo" rows) | 32 | 29 |
 | Rows 837-900 (studio rows; 10 of the passes via the studio) | 15 | 49 |
 | Rows 901-950 (studio rows; 13 of the passes via the studio) | 20 | 30 |
+| Rows 951-1,000 (studio rows; 8 of the passes via the studio) | 15 | 35 |
 | Batch B rows 176-275 | 75 | 25 |
 
 Overturned on spot-checks: 18125 (heater table: the clean photo adds firewood logs that are not included).
@@ -196,4 +197,8 @@ For the page session (rows 901-950): 10762 is a headrest seat cooling fan (the q
 the box says car seat cooling fan); 22321 V Fox V-face mask: its box prints "lifting and firming" / "thin", so check
 the no-slimming-claims rule before a page; 22549 (bee venom cream) and 22462 (leg massage cream): no medical claims.
 
-Next: studio rows from 951, 25 at a time.
+For the page session (rows 951-1,000): 23065 (Ruay-style 60 cm sensor light bar) and 23172 (Ruay 50 cm) are the
+same bar in two lengths (twin check); 21664 failed because the photos show a DENX label maker, not the photo printer
+in the title.
+
+Next: studio rows from 1,001, 25 at a time.
