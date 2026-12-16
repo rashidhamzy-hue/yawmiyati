@@ -7,7 +7,7 @@ after every wave. Merges of the session's own PRs and their Staging SQL runs are
 
 ## Where it stands (updated after every wave)
 
-### Saudi, step 1: waves s16-1 to s16-3 (PR in progress)
+### Saudi, step 1: waves s16-1 to s16-3 (done, applied 16 Dec 05:20 UTC)
 - **Found at the start:** the owner's "Taager add all" for Saudi let 36 products come back from the order-site hide on
   16 Dec 03:xx UTC. `brain_listing_unpause_guard` hid them again as `main_picture` ("came back ... no session has
   approved"): their first picture had never been recorded as approved. Together with the 32 still waiting for the studio,
@@ -24,11 +24,27 @@ after every wave. Merges of the session's own PRs and their Staging SQL runs are
   21567 drying rack and 19811 DENX iron (low confidence). Three of them were on sale. Migration
   `20261218119700_s17_sa_queue_fails.sql`.
 
+### Saudi, step 2a: products with a market verdict from the 14 Dec audits (done, applied)
+- Of the other 210 hidden Saudi products, only 8 hold a verdict in `audit-duet-2026-12-14*.md` (hidden on 14 Dec for
+  their audit picture flags). Judged at full size: **6 shown again** (21883 DENX fan, 14524 baby car seat, 20599 4-in-1
+  hot-air brush, 21548 sponge 24-pack, 22522 disposable toilet brush, 15262 15-in-1 slicer). **2 stay hidden**: 18559
+  steamer stand (every photo shows clothes that are not included) and 14523 kids tricycle (every photo adds ghosted
+  parts, arcs or an inset view). Migration `20261218119900_s17_sa_pictures_audited.sql` (PR #567).
+
+### Saudi checks (done)
+- PR #568 (`20261218120000_s17_sa_checks.sql`): 3 look-alike pairs recorded as different (coolers 30 L vs 20 L,
+  DLC curler vs another brand, red 2-pack brush vs small black brush); eye cream 2-pack bundle picture approved (both
+  tubes shown); gym package 17612 hidden for its picture (main photo shows three bottles and two phones).
+- After it: price audit 0 flagged of 349 (rerun 05:20 UTC), twins 0, unapproved pictures 0 (bundles 0), integrity 0,
+  amounts 0. **354 shown** in the shop (the checks' count; 27 older unpaused listings are outside the snapshot, none
+  from this session). Live QA, every product: run 49726794869.
+
 ### Next
-- Merge, Staging SQL 119700 then 119800, then the checks for Saudi: price audit, twins, unapproved pictures,
-  integrity and amounts.
-- Saudi step 2: the other ~208 hidden for their picture. Most were hidden on 11-13 Dec, before the Duet audits, so most
-  have no market verdict on file. They go to Duet's queue unless matched to the audits.
+- Saudi step 2b: the 202 other hidden products have no market verdict on file. Automatic picture check running; then
+  they go to Duet's queue in `market-check-sa-queue-2026-12-16-hidden.md`, picture-ready first.
+- Step 3: none of the hidden products in Iraq (22), UAE (27), Oman (28) or Egypt (25) has a verdict on file (Egypt's
+  verdict file covers only the wave-2 picks). All go to Duet's queue, one file per store. Iraq's nightly audit flagged
+  2 (`margin_above_band`, IQ030301LHAB99 and IQ030301SOBA99).
 
 ## Workspace (recreate if missing)
 Scratch folder `/tmp/claude-0/s/930219720553/scratchpad/s17`: `step1.json` (items), `checks1.jsonl`, `sheet.py`
