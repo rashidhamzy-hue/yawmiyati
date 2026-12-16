@@ -248,3 +248,17 @@ looked at full size before it came back.
   the robot vacuum just brought back (14670) at 13.5% margin, under the 15% band, so `20261218120700_s17_iq_robot_band.sql`
   prices it IQD 54,000 (was 52,000) and reruns Iraq. The order-site check names IQ030401DEXF99 as missing on Iraq's
   connector site: the owner's "Taager add all" for Iraq fixes it.
+
+### UAE and Oman hidden queues: picture verdicts (16 Dec, owner's request)
+
+The same full-size judging as Saudi (raw photos first, the studio cut-out only when no raw photo passes), written into
+`market-check-ae-queue-2026-12-16-hidden.md` and `market-check-om-queue-2026-12-16-hidden.md` (columns "Picture
+verdict" and "Taager photo"). Nothing was restored: these products also need Duet's market verdict first.
+
+| Queue | Rows | Pass | No picture |
+|---|---|---|---|
+| UAE hidden | 27 | 10 | 17 |
+| Oman hidden | 28 | 6 | 22 |
+
+Overturned on the full-size look: UAE 22829 (the box print says lipstick, our title says eye-shadow pen). The studio was
+tried on 14 products in these two queues and passed none.
