@@ -210,106 +210,106 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 | 173 | 22500 | Foldable 10L camping water container (2 pack) | photo | no picture: single photo is an ad with title banner, icons, 10L badge and inset circles |  |
 | 174 | 22490 | Bag Buddy shopping bag carrier | photo | pass (whole Bag Buddy carrier on retail card, print on pack only) | d01d2990 |
 | 175 | 22435 | Waterproof leg cast shower cover | photo | pass (whole cast cover with teal ring on white, no text) | a5878e61 |
-| 176 | 22398 | 200W solar LED floodlight | photo |  |  |
-| 177 | 22369 | Extendable over-sink dish rack | photo |  |  |
-| 178 | 22265 | USB rechargeable camping lamp | photo |  |  |
-| 179 | 21710 | Transparent adhesive cable holders | photo |  |  |
-| 180 | 21443 | Flat stackable zip food storage bags | photo |  |  |
-| 181 | 20955 | Adjustable carbon steel wrench set | photo |  |  |
-| 182 | 20387 | Adhesive window mosquito net | photo |  |  |
-| 183 | 20187 | South Moon under-eye whitehead remover 30 ml | photo |  |  |
-| 184 | 20044 | Self-locking cargo tie-down straps | photo |  |  |
-| 185 | 19707 | Telescopic headlamp flashlight | photo |  |  |
-| 186 | 19610 | 360 car mirror phone holder | photo |  |  |
-| 187 | 19096 | Denx Ramadan radio | photo |  |  |
-| 188 | 18845 | Sumifun herbal body odor cream | photo |  |  |
-| 189 | 15789 | Kemei professional hair clipper | photo |  |  |
-| 190 | 14182 | MOOG MAX iPad keyboard cover | photo |  |  |
-| 191 | 13528 | Rotating storage rack | photo |  |  |
-| 192 | 8700 | Eye area wrinkle cream | photo |  |  |
-| 193 | 19805 | 2-in-1 car scratch repair spray 500 ml | photo |  |  |
-| 194 | 17918 | Eraser foundation stick 2x1 | photo |  |  |
-| 195 | 22438 | Frosted glass privacy paint | photo |  |  |
-| 196 | 14487 | Remote-controlled jet airplane toy | photo |  |  |
-| 197 | 22523 | YOU mai an stain remover wipes | photo |  |  |
-| 198 | 20219 | 8-in-1 multi-function basin wrench | photo |  |  |
-| 199 | 17988 | 50000mAh power bank | photo |  |  |
-| 200 | 18532 | 187-piece tool case | photo |  |  |
-| 201 | 9109 | German meat grinder 8L | photo |  |  |
-| 202 | 22188 | Oil applicator hair comb | photo |  |  |
-| 203 | 21922 | Car polishing and protection wax | photo |  |  |
-| 204 | 20900 | Bubble mousse black hair dye shampoo + bottle | photo |  |  |
-| 205 | 20308 | Car vacuum cleaner + air freshener | photo |  |  |
-| 206 | 19888 | 3-in-1 drum grater | photo |  |  |
-| 207 | 19884 | Water bottle with pill organizer bag | photo |  |  |
-| 208 | 18005 | Indian 108 herbs hair oil 50 ml | photo |  |  |
-| 209 | 13661 | Hair wax stick | photo |  |  |
-| 210 | 6888 | Multi-use training gloves | photo |  |  |
-| 211 | 19879 | Denx projector | photo |  |  |
-| 212 | 18948 | Solar clip light with motion sensor | photo |  |  |
-| 213 | 17629 | Wooden BBQ table | photo |  |  |
-| 214 | 19362 | TOSIER nano car polish spray | photo |  |  |
-| 215 | 13905 | Japanese multi-purpose electric grinder | photo |  |  |
-| 216 | 20279 | Heat-resistant protective glove | photo |  |  |
-| 217 | 22348 | Double outdoor mattress | photo |  |  |
-| 218 | 5193 | GETSUN carnauba car scratch remover wax | photo |  |  |
-| 219 | 22316 | Hair styling tool kit | photo |  |  |
-| 220 | 21062 | Knee support brace | photo |  |  |
-| 221 | 17203 | Inner thigh, waist and hip trainer | photo |  |  |
-| 222 | 16826 | Denx large floodlight | photo |  |  |
-| 223 | 13384 | Electric heated blanket | photo |  |  |
-| 224 | 9447 | Multi-size wrench | photo |  |  |
-| 225 | 22510 | Silver mirror effect spray paint | photo |  |  |
-| 226 | 20815 | Ruay misting system with pump | photo |  |  |
-| 227 | 20108 | White gift box | photo |  |  |
-| 228 | 19653 | Silicone food storage covers | photo |  |  |
-| 229 | 18950 | 85-piece tool set with box | photo |  |  |
-| 230 | 19019 | Foot peeler | photo |  |  |
-| 231 | 22015 | Double-sided mesh adhesive tape | photo |  |  |
-| 232 | 22199 | Retractable double light sword toy | photo |  |  |
-| 233 | 21177 | NORA engine surface degreaser 500 ml | photo |  |  |
-| 234 | 20359 | Kuwajia KH-51 smart power cut-off adapter | photo |  |  |
-| 235 | 20243 | Pull-up bar stand | photo |  |  |
-| 236 | 18694 | Magic flying disc ball toy | photo |  |  |
-| 237 | 18132 | 120-inch projector screen | photo |  |  |
-| 238 | 17463 | Hanging round hammock chair | photo |  |  |
-| 239 | 11254 | Foldable table with 4 chairs | photo |  |  |
-| 240 | 9885 | Cosrx snail serum | photo |  |  |
-| 241 | 17633 | Structural silicone sealant adhesive | photo |  |  |
-| 242 | 13619 | Phone screen magnifier | photo |  |  |
-| 243 | 9638 | Magic popcorn maker | photo |  |  |
-| 244 | 8062 | Inflatable pool with blower | photo |  |  |
-| 245 | 22699 | Modern multi-use table + bag gift | photo |  |  |
-| 246 | 22609 | Luminous reflective football size 5 | photo |  |  |
-| 247 | 22309 | Magnetic wireless power bank with stand | photo |  |  |
-| 248 | 22198 | Rotating flying sword toy K600 | photo |  |  |
-| 249 | 22082 | Remote-control magnetic snake toy | photo |  |  |
-| 250 | 22024 | Wireless CarPlay adapter | photo |  |  |
-| 251 | 22021 | Portable 12V diesel transfer pump | photo |  |  |
-| 252 | 21990 | Handheld security metal detector | photo |  |  |
-| 253 | 21642 | Fan speaker with cooling | photo |  |  |
-| 254 | 21633 | Agricultural spray gun | photo |  |  |
-| 255 | 21631 | Laser distance meter | photo |  |  |
-| 256 | 21495 | Rechargeable solar LED lamp 6 modes | photo |  |  |
-| 257 | 21133 | Camping hammock with canopy and mosquito net | photo |  |  |
-| 258 | 20981 | Wireless charging power strip with extension | photo |  |  |
-| 259 | 20892 | Portable multi-purpose massager | photo |  |  |
-| 260 | 20833 | Wire tracker | photo |  |  |
-| 261 | 20624 | Portable smart watch charger | photo |  |  |
-| 262 | 20623 | Foldable keyboard case | photo |  |  |
-| 263 | 20489 | Bean bag sofa, footrest, popcorn maker | photo |  |  |
-| 264 | 20454 | Aluminium phone holder | photo |  |  |
-| 265 | 20436 | Smart water valve controller, app | photo |  |  |
-| 266 | 20331 | Smart mobile-controlled door lock | photo |  |  |
-| 267 | 20322 | Foldable solar panel USB charger | photo |  |  |
-| 268 | 20299 | Laser projection wall clock | photo |  |  |
-| 269 | 20045 | Baofeng two-way radio | photo |  |  |
-| 270 | 20036 | Mobile photography lens | photo |  |  |
-| 271 | 20032 | Baofeng walkie talkie | photo |  |  |
-| 272 | 19989 | Tyre repair adhesive, quick drying | photo |  |  |
-| 273 | 19937 | Power bank with triple plug adapter | photo |  |  |
-| 274 | 19911 | Al Harameen dual-time azan wall clock | photo |  |  |
-| 275 | 19909 | 3-in-1 power bank | photo |  |  |
+| 176 | 22398 | 200W solar LED floodlight | photo | pass (solar floodlight with its box and USB cable on white, no text) | 4d4b3284 |
+| 177 | 22369 | Extendable over-sink dish rack | photo | pass (drying mat with plastic rack and instruction leaflet, plain background, no text) | a5d8527d |
+| 178 | 22265 | USB rechargeable camping lamp | photo | pass (camping lamp with box and USB cable on white, no overlay) | c6a19bb4 |
+| 179 | 21710 | Transparent adhesive cable holders | photo | no picture: all 5 photos carry Arabic headlines, '3 pieces' badges or before/after collage; none clean |  |
+| 180 | 21443 | Flat stackable zip food storage bags | photo | no picture: mismatch: title is zip storage bags but photos show stretch bowl-cover wraps; others have overlays |  |
+| 181 | 20955 | Adjustable carbon steel wrench set | photo | pass (both adjustable wrenches in their blister pack on grey, only printed packaging text) | f781a7a3 |
+| 182 | 20387 | Adhesive window mosquito net | photo | pass (mosquito net, magnetic tape, leaflet and box on white, no added text; magnetic type) | cd68f5ed |
+| 183 | 20187 | South Moon under-eye whitehead remover 30 ml | photo | pass (South Moon 30 ml dropper bottle beside its box on marble, no text) | 5833b0d5 |
+| 184 | 20044 | Self-locking cargo tie-down straps | photo | pass (whole orange ratchet strap with hooks on plain grey, no overlay; single strap shown) | da42edb1 |
+| 185 | 19707 | Telescopic headlamp flashlight | photo | pass (headlamp with strap, box and USB cable on grey, no overlay) | 5d575b6f |
+| 186 | 19610 | 360 car mirror phone holder | photo | pass (mirror phone holder beside its retail box on grey, no added text) | 3cfdc6e0 |
+| 187 | 19096 | Denx Ramadan radio | photo | pass (Denx radio whole, front view on white, no text) | b24aa5cd |
+| 188 | 18845 | Sumifun herbal body odor cream | photo | pass (Sumifun tube whole on counter, woman using another in scene, no overlay) | 47365d72 |
+| 189 | 15789 | Kemei professional hair clipper | photo | pass (Kemei clipper with 4 combs, brush, oil, cable, comb, box on white, no text) | d7d20000 |
+| 190 | 14182 | MOOG MAX iPad keyboard cover | photo | no picture: every photo has Arabic/English overlays, size table or badge; clean one shows an iPad not included |  |
+| 191 | 13528 | Rotating storage rack | photo | pass (whole white rotating rack with bottles and hand, plain white background, no text) | 3a56d45b |
+| 192 | 8700 | Eye area wrinkle cream | photo | no picture: mismatch: photos show EELHOE double-eyelid setting cream, not an eye wrinkle cream |  |
+| 193 | 19805 | 2-in-1 car scratch repair spray 500 ml | photo | no picture: clean photo shows bottle without spray trigger or cloth; all others have Arabic overlays |  |
+| 194 | 17918 | Eraser foundation stick 2x1 | photo | no picture: clean photo shows one stick with box, title sells 2x1; others have text or inset panels |  |
+| 195 | 22438 | Frosted glass privacy paint | photo | pass (paint jar, roller, tape and box on white, no overlay) | a8cfeadf |
+| 196 | 14487 | Remote-controlled jet airplane toy | photo | pass (jet airplane toy with its remote on white, no text) | d8e25dc1 |
+| 197 | 22523 | YOU mai an stain remover wipes | photo | pass (YOU mai an wipes pack on plain grey, only package print) | 69a83660 |
+| 198 | 20219 | 8-in-1 multi-function basin wrench | photo | pass (red basin wrench with two caps, insert and bolt parts on white, no text) | c66e4ee7 |
+| 199 | 17988 | 50000mAh power bank | photo | pass (whole black 50000mAh power bank on light grey, no text) | 7bcb60fe |
+| 200 | 18532 | 187-piece tool case | photo | no picture: photos are tray close-up, box back, or DENX text graphics and collage; no clean whole-case shot |  |
+| 201 | 9109 | German meat grinder 8L | photo | pass (Bosstech grinder bowl, motor unit, lid, box and manuals on white; no text) | a6501ff6 |
+| 202 | 22188 | Oil applicator hair comb | photo | pass (Crystal Liquid Guide Comb with dropper, cap and box, plain grey; no text) | 95bdc16e |
+| 203 | 21922 | Car polishing and protection wax | photo | pass (Single wax tin on white, label print only, no overlay) | 1541d550 |
+| 204 | 20900 | Bubble mousse black hair dye shampoo + bottle | photo | no picture: no photo shows shampoo and dispenser bottle together cleanly; bottle alone or ad graphics with badges |  |
+| 205 | 20308 | Car vacuum cleaner + air freshener | photo | no picture: every photo has Arabic ad text/badges; collage; spray can gift and vacuum with hands |  |
+| 206 | 19888 | 3-in-1 drum grater | photo | pass (Green drum grater in use with two spare drums on counter; no text) | cd69da42 |
+| 207 | 19884 | Water bottle with pill organizer bag | photo | pass (Water bottle with open pill organizer on white; no text) | 57292027 |
+| 208 | 18005 | Indian 108 herbs hair oil 50 ml | photo | pass (Single 50 ml herbal oil bottle on white; label print only) | 89f4ca77 |
+| 209 | 13661 | Hair wax stick | photo | pass (Single IKT wax stick on white, label print only) | 93bf8a9a |
+| 210 | 6888 | Multi-use training gloves | photo | pass (Finger trainer and wrist strap on plain grey, no text) | 4838c76a |
+| 211 | 19879 | Denx projector | photo | pass (Orange and white mini projector on plain grey, no text) | a21f3f20 |
+| 212 | 18948 | Solar clip light with motion sensor | photo | pass (Solar motion light front on plain stand, no text) | a22626a4 |
+| 213 | 17629 | Wooden BBQ table | photo | pass (Round BBQ table with grill insert on white, no props or text) | 29b4ba3b |
+| 214 | 19362 | TOSIER nano car polish spray | photo | no picture: mismatch: title TOSIER but bottle is Veteran Nano; all photos have Arabic ad text |  |
+| 215 | 13905 | Japanese multi-purpose electric grinder | photo | no picture: every photo has drawn badge and Arabic slogan over a person using a grinder |  |
+| 216 | 20279 | Heat-resistant protective glove | photo | no picture: mismatch: photos show different knit and nitrile gloves, none clearly heat-resistant |  |
+| 217 | 22348 | Double outdoor mattress | photo | pass (Double air mattress with box, bag, pump and cable on white; no text) | 081af4ba |
+| 218 | 5193 | GETSUN carnauba car scratch remover wax | photo | pass (GETSUN carnauba wax tin, lid and sponge on white; no text) | 7a21e3b6 |
+| 219 | 22316 | Hair styling tool kit | photo | no picture: all photos carry Arabic ad text or people and mirrored collages; no clean kit shot |  |
+| 220 | 21062 | Knee support brace | photo | pass (Single knee brace on plain grey, no text) | 926e4c06 |
+| 221 | 17203 | Inner thigh, waist and hip trainer | photo | no picture: clean trainer photo omits the free gift; other photos have text, collage or badge |  |
+| 222 | 16826 | Denx large floodlight | photo | pass (Denx floodlight with remote panel on white; print only) | ce7e35dc |
+| 223 | 13384 | Electric heated blanket | photo | no picture: only boxed and bagged blanket shown; blanket not visible; others text or collage |  |
+| 224 | 9447 | Multi-size wrench | photo | pass (Sheffield wrench with its box on plain white; print only) | ffb120e4 |
+| 225 | 22510 | Silver mirror effect spray paint | photo | pass (Single GETSUN chrome spray can on plain background, no text) | ce3c5647 |
+| 226 | 20815 | Ruay misting system with pump | photo | no picture: Clean flat-lay has drawn install diagram; box shot shows box only; others text or scene composite |  |
+| 227 | 20108 | White gift box | photo | pass (single plain white gift box on light background, no text) | 99c762a4 |
+| 228 | 19653 | Silicone food storage covers | photo | pass (onion pod cover on onion, spare cover and retail box, marble counter, no text) | 97114664 |
+| 229 | 18950 | 85-piece tool set with box | photo | pass (open orange tool chest filled with tools on white, no text) | 15ed4f96 |
+| 230 | 19019 | Foot peeler | photo | pass (pedicure device, box, USB cable and two roller heads on white, no overlay) | 294a6bd0 |
+| 231 | 22015 | Double-sided mesh adhesive tape | photo | pass (single carded roll of Highpower mesh tape on light backdrop, no overlay) | 59f01272 |
+| 232 | 22199 | Retractable double light sword toy | photo | pass (whole double-headed light sword on clean gradient, no text) | 05b5d6a2 |
+| 233 | 21177 | NORA engine surface degreaser 500 ml | photo | pass (single degreaser can on plain plinth, no overlay text) | 3c88064f |
+| 234 | 20359 | Kuwajia KH-51 smart power cut-off adapter | photo | pass (single KUWAJIA KH-51 adapter on white, printed label only) | 6faf603a |
+| 235 | 20243 | Pull-up bar stand | photo | pass (assembled pull-up bar with manual and USB cable on white, no overlay) | 0a2ef143 |
+| 236 | 18694 | Magic flying disc ball toy | photo | no picture: clean photo shows ball plus opened disc as two units; others have text or collage |  |
+| 237 | 18132 | 120-inch projector screen | photo | no picture: whole screen only with corner inset; others show partial corner, folded bag or hooks |  |
+| 238 | 17463 | Hanging round hammock chair | photo | pass (whole hanging macrame chair on white; round cushion shown, no text) | d09108ce |
+| 239 | 11254 | Foldable table with 4 chairs | photo | no picture: clean photo adds folded table and carry case as extra views; others text or collage |  |
+| 240 | 9885 | Cosrx snail serum | photo | pass (single COSRX Snail 96 essence bottle on plain backdrop, no overlay) | 4914c1c9 |
+| 241 | 17633 | Structural silicone sealant adhesive | photo | pass (single sealant sausage pack on plain background, no overlay) | 6c3a61b9 |
+| 242 | 13619 | Phone screen magnifier | photo | no picture: all photos carry Arabic captions, dimension lines, steps or cashback badge |  |
+| 243 | 9638 | Magic popcorn maker | photo | pass (red popcorn maker with popcorn bowl on white, no text) | 1f3531fd |
+| 244 | 8062 | Inflatable pool with blower | photo | no picture: title says with blower; clean photo shows no blower, other has caption and children |  |
+| 245 | 22699 | Modern multi-use table + bag gift | photo | no picture: table photos have captions, badges or laptop; no photo shows table with gift bag |  |
+| 246 | 22609 | Luminous reflective football size 5 | photo | pass (single green reflective football on white, no text) | bd0a7b96 |
+| 247 | 22309 | Magnetic wireless power bank with stand | photo | pass (single Green Lion magnetic power bank on light backdrop, no overlay) | 07942285 |
+| 248 | 22198 | Rotating flying sword toy K600 | photo | pass (K600 sword drone with watch controller, props, manual, cable, box; no overlay) | 7b634000 |
+| 249 | 22082 | Remote-control magnetic snake toy | photo | pass (whole magnetic snake toy on plain gradient, no text; remote not shown) | 97be911f |
+| 250 | 22024 | Wireless CarPlay adapter | photo | pass (CarPlay dongle, USB-C adapter, manual and box on white, no overlay) | 153c1c6a |
+| 251 | 22021 | Portable 12V diesel transfer pump | photo | pass (pump, clamps, fittings, tape, manual and box on grey, no text) | 349d8839 |
+| 252 | 21990 | Handheld security metal detector | photo | no picture: every photo has drawn Arabic captions, icons or spec badges; only the scanner itself is clean in none |  |
+| 253 | 21642 | Fan speaker with cooling | photo | pass (waist fan, USB cable, strap and retail box, no added text) | 98956ea2 |
+| 254 | 21633 | Agricultural spray gun | photo | pass (whole spray wand with shoulder strap on plain grey, no text) | bf3cd7a9 |
+| 255 | 21631 | Laser distance meter | photo | pass (single Boss laser meter on plain background, no text) | 57379b88 |
+| 256 | 21495 | Rechargeable solar LED lamp 6 modes | photo | pass (solar floodlight with USB cable and box, no added text) | d85881c7 |
+| 257 | 21133 | Camping hammock with canopy and mosquito net | photo | no picture: strap ends cropped at the frame edge on the only clean photo |  |
+| 258 | 20981 | Wireless charging power strip with extension | photo | pass (Celibery tower power strip with cord on plain background, no text) | 29af4ec0 |
+| 259 | 20892 | Portable multi-purpose massager | photo | pass (neck massager with adapter and manual on plain background, no text) | 5c9641ce |
+| 260 | 20833 | Wire tracker | photo | pass (wire tracker pair, earphones, cables, batteries, manual; no added text) | 4a17934f |
+| 261 | 20624 | Portable smart watch charger | photo | pass (watch charger case, power unit, box and manual laid out, no text) | 2aff6625 |
+| 262 | 20623 | Foldable keyboard case | photo | pass (Green Lion foldable keyboard case open with cable, manual, box; no text) | 2ddbf7b6 |
+| 263 | 20489 | Bean bag sofa, footrest, popcorn maker | photo | pass (bean bag sofa, footrest, pump and popcorn maker on grey, no text) | e65ddd03 |
+| 264 | 20454 | Aluminium phone holder | photo | pass (aluminium phone cage with two handles on plain background, no text) | 85216409 |
+| 265 | 20436 | Smart water valve controller, app | photo | pass (valve controller with pipe clamp and hex key on white, no text) | 4b04dd5c |
+| 266 | 20331 | Smart mobile-controlled door lock | photo | pass (Rockbros NFC lock, keys, cards, cable, manual, box; no added text) | 53d2ee9e |
+| 267 | 20322 | Foldable solar panel USB charger | photo | pass (folded solar panel with cable set, manual, carabiners; no added text) | 5ae52ae8 |
+| 268 | 20299 | Laser projection wall clock | photo | no picture: title sells a wall clock; photos show a stand-mounted projection clock |  |
+| 269 | 20045 | Baofeng two-way radio | photo | pass (Baofeng radio with box, charger, earpiece, clip, strap, manual; no text) | 72facca9 |
+| 270 | 20036 | Mobile photography lens | photo | pass (Apexel lens kit in case with cloth, clip, manual and box; no text) | 3e69d600 |
+| 271 | 20032 | Baofeng walkie talkie | photo | pass (Baofeng walkie talkie with box, dock, earpiece, clip, strap, manual) | 6d9a6067 |
+| 272 | 19989 | Tyre repair adhesive, quick drying | photo | pass (glue tube with spatula, nozzle and box on white, no added text) | 88fd6217 |
+| 273 | 19937 | Power bank with triple plug adapter | photo | pass (Powerology travel adapter power bank with box and card, no added text) | d48ce060 |
+| 274 | 19911 | Al Harameen dual-time azan wall clock | photo | pass (Al Harameen azan wall clock whole, soft room scene, no added text) | 51cf9127 |
+| 275 | 19909 | 3-in-1 power bank | photo | pass (power bank with UK plug and built-in cable on white, no text) | 0b2e7993 |
 | 276 | 19769 | Magnetic floating lamp, black | photo |  |  |
 | 277 | 19745 | Trend power bank | photo |  |  |
 | 278 | 19669 | Phone video holder | photo |  |  |
