@@ -106,5 +106,30 @@ Verdicts: `market-check-verdicts-sa-2026-12-16-hidden-A1.md` (37 pass, 21 fail, 
   unapproved bundle picture (the marble panels' stack of 10 packs) is approved in `20261218120400_s17_sa_panels_bundle.sql`.
   Order site: only 22858 still missing (Saudi "add all" pending). Live QA not run after A1 (owner asked to stop).
 
-## Paused until Saturday 19 Dec, 11 pm Beirut (owner)
-Next: Saudi batch A rows 61-129 when Duet answers, then the other queue files, store by store.
+## Superseded plan (owner, 16 Dec): use the rest of the week's plan on picture verdicts
+
+The owner withdrew the pause: judge pictures now (full size, at most 4 helpers), write a picture verdict and the
+chosen Taager photo into the Saudi queue files, commit after every 50 products. No pages and no restores until
+Saturday: only products that pass both picture and market get pages. The eg, iq, ae and om hidden queues are Duet's.
+
+### Saudi hidden queue (`market-check-sa-queue-2026-12-16-hidden.md`): all 205 rows have a picture verdict
+
+New columns "Picture verdict" and "Taager photo" (first 8 characters of the media id). Rows 1-60 carry the A1
+outcome from earlier today; rows 61-202 and batch C were judged now from contact sheets of every Taager photo, each
+pass opened at full size and checked against the title (brand, model, piece count). I spot-checked helper verdicts
+at full size and overturned one pass (18186: the title includes an eye mask no photo shows).
+
+| | Rows |
+|---|---|
+| Pass (picture) | 50: 13 restored in A1, 37 new |
+| No picture | 132 (mostly drawn Arabic text or badges on every Taager photo; some collages, box-only shots, missing pieces or brand mismatches) |
+| Retired before judging (A1 fails, drops, 110 V) | 23 |
+
+The 37 new picture passes, still waiting for Duet's market verdict before a page: 16443, 17227, 19037, 19601, 5626,
+14074, 14383, 15008, 15214, 16110, 16318, 17310, 18090, 18153, 18247, 18856, 18863, 18967, 19583, 19774, 20229,
+12979, 13193, 15973, 19912, 19913, 21767, 10166, 15866, 16266, 16463, 18947, 19072, 20685, 14576 (batch B),
+19584 (batch B), 18814 (batch B). The batch B passes carry the photo the session chose, which the automatic check
+had failed; a session restoring them must record it in `extras.main_picture_ok`. 16463 is a gym bag with a bottle:
+check it against the no-fashion rule before a page.
+
+Next: `market-check-sa-queue-2026-12-15.md` batch A (150) in chunks of 25, same two columns.
