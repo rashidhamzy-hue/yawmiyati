@@ -1240,21 +1240,21 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 | 1173 | 14562 | Interactive puppy toy | studio | no picture: red arrows drawn on toy remain after cut-out; 'Chirp' text in raw |  |
 | 1174 | 9635 | CYBER 2-in-1 blender and grinder | studio | no picture: best cut-out shows blender only; grinder jar missing, other cut-outs under 400 px |  |
 | 1175 | 14226 | Portable automatic washing machine | studio | pass (studio main: orange portable washer whole, clean outline, no text) | 555caff6 |
-| 1176 | 16389 | Complete beauty set blush and lip stain | studio |  |  |
-| 1177 | 21519 | 6-piece knife set with 2 cutting boards | studio |  |  |
-| 1178 | 20894 | 3-in-1 microwave, fryer, coffee maker + food processor | studio |  |  |
-| 1179 | 19990 | DLC desert air cooler 4L | studio |  |  |
-| 1180 | 19988 | Denx air fryer 12L with DLC cooler | studio |  |  |
-| 1181 | 13317 | Electric kettle with pump | studio |  |  |
-| 1182 | 16824 | Reverse water gun | studio |  |  |
-| 1183 | 19984 | Eid knife, grill and cutting board set | studio |  |  |
-| 1184 | 12440 | Silicone pot holders, 2 pcs | studio |  |  |
-| 1185 | 17813 | SADEER lymphatic face brush + vitamin C serum | video |  |  |
-| 1186 | 16363 | Denix 240V wet and dry vacuum | video |  |  |
-| 1187 | 20697 | ATC 5-blade pedestal fan | video |  |  |
-| 1188 | 20646 | Portable velvet baby crib | video |  |  |
-| 1189 | 12429 | Kitchen apron with two towels | video |  |  |
-| 1190 | 8884 | Long range mobile binoculars | video |  |  |
+| 1176 | 16389 | Complete beauty set blush and lip stain | studio | no picture: photos show lip booster tubes/Magic Pink tint with drawn text; mismatch with set, no whole set |  |
+| 1177 | 21519 | 6-piece knife set with 2 cutting boards | studio | no picture: studio main 335px small and drops cutting boards; raw photos carry Arabic offer text, woman |  |
+| 1178 | 20894 | 3-in-1 microwave, fryer, coffee maker + food processor | studio | no picture: single photo: woman, drawn text, parts inset; not whole clean product |  |
+| 1179 | 19990 | DLC desert air cooler 4L | studio | no picture: photo shows cooler, blender, chopper together with text banner; not title's single cooler |  |
+| 1180 | 19988 | Denx air fryer 12L with DLC cooler | studio | no picture: photo shows air fryer plus cooler with boxes and headline text; no clean single picture |  |
+| 1181 | 13317 | Electric kettle with pump | studio | pass (studio main: white TOLON kettle, pump tube, cord and hose on white, clean) | 64d1a401 |
+| 1182 | 16824 | Reverse water gun | studio | no picture: all photos have text/callouts; studio gun only 366px small, hand shot has text |  |
+| 1183 | 19984 | Eid knife, grill and cutting board set | studio | no picture: photo is multi-item BBQ bundle with banner text and grill, lights; not clean |  |
+| 1184 | 12440 | Silicone pot holders, 2 pcs | studio | no picture: all photos have text; studio results under 400px or leave hooks/stray text |  |
+| 1185 | 17813 | SADEER lymphatic face brush + vitamin C serum | video | no picture: photos fail; video frames not tried: photo has drawn text, model face, serum and brush overlay, Lymphatic brush cut look |  |
+| 1186 | 16363 | Denix 240V wet and dry vacuum | video | no picture: photos fail; video frames not tried: clean photos crop hose/wand; badge photo has text; whole vacuum never fully in frame |  |
+| 1187 | 20697 | ATC 5-blade pedestal fan | video | no picture: photos fail; video frames not tried: single photo with drawn snow graphic, Arabic text and box; studio leaves text, edge |  |
+| 1188 | 20646 | Portable velvet baby crib | video | no picture: photos fail; video frames not tried: photo has drawn text, icon, inset circle collage; not clean |  |
+| 1189 | 12429 | Kitchen apron with two towels | video | no picture: photos fail; video frames not tried: photo worn by person with orange text banners drawn over apron |  |
+| 1190 | 8884 | Long range mobile binoculars | video | no picture: photos fail; video frames not tried: photo shows monocular on phone with hand, drawn text and button; phone not included |  |
 
 ## 3. Left out by the session's name read (535)
 
