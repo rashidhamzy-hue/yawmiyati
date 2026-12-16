@@ -46,6 +46,19 @@ Answer in `docs/handoff/market-check-verdicts-<store>-<date>.md`. Picture-ready 
   every sitemap lists all of its store's products. Egypt's first run showed 4 pictures that loaded too slowly; the re-run
   was clean.
 
+## Later on 16 Dec: Duet's Egypt and Iraq verdicts, more picture verdicts
+
+- **Egypt:** 4 products back on sale (sofa throw, crystal diffuser, racing toy, cutter set); 5 retired as "dearer than
+  market". Then: 49 shown, price audit 0 of 49, twins, pictures, integrity and amounts all 0.
+- **Iraq:** 3 back on sale (mop, robot, Bestway trampoline); 10497 bubble gun stays hidden (the photo misses the bubble
+  liquid in the title); retired: 2 dearer than market, 10708 car strobe lights (vehicle part), 13696 breo scalp brush
+  (brand look-alike: Taager's text says a generic Chinese brush, every photo shows breo). The robot was repriced to stay
+  inside the margin band. Then: audit 0 of 116, all other checks 0. The queue's delivery fee typo (70,000) is now IQD 7,000.
+- Live QA, Egypt and Iraq, every product: 332 page checks, 0 problems.
+- **Picture verdicts written into the queues:** UAE hidden queue 10 pass of 27; Oman hidden queue 6 pass of 28; Egypt 15 Dec
+  queue 73 pass of 241. The six Saudi "video" rows were tried with frames from Taager's videos: none passes.
+- Nothing new is on sale from these verdicts: the UAE, Oman and Egypt passes still need Duet's market verdicts.
+
 ## What you must do
 
 1. **Taager "add all" for Saudi Arabia, Iraq and Oman** (one product each is missing from the order site):
