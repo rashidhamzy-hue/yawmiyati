@@ -330,3 +330,21 @@ Of the 73 picture passes:
   picture. Studio pictures for 8 pages (20552, 20168, 21353, 10667, 22117, 21805, 23099, 5272): manifest
   `studio/eg-s17-1.json`.
 
+### Saudi wave sa-s17-1 (run e93ca8c3-a6d1-4157-ba9d-3479556b4eea): 75 pages ready
+
+Saudi's 610 picture passes, before any build: 32 were refused by earlier builds (reasons stand), 18 already have a page,
+17 are left out on this file's flags (22198 drone; 12506 includes a drill; 9626 Toppik, 9840 Ombre Noir, 17888 Peter
+Thomas Roth, 23162 Silver Crest look-alikes; 22204 includes a watch; 16806 hat and bag; 5839 finger ring; 16971 sports
+belt; 22321 slimming print; twins 22024, 18744, 18746, 12564, 23172, 17432). **543 to write**, in queue order, about 100
+a wave.
+
+Wave 1 (queue rows 4-212, 100 products): 11 left out by the build (3 market below Taager's minimum or price blocks sales
+on cached research, 1 above Taager's maximum, 4 same product already on the store, 3 near-duplicates of a pick in this
+wave). 89 pages asked, **75 written** (checker 0 to fix), 14 refused: 18643 (tent colour and size contradict), 19564
+(two versions; ruqya claims), 6161 and 17687 (Silver Crest look-alikes), 9115 (hair-regrowth claim), 11506 and 18154
+(photos show one where the data sells two), 13441 (extra piece; copied perfume design), 16962 (two colours), 6095
+(printed «Finishing Touch»), 10303 (red-blue flashing car light), 19884 (bundles a warranty piece), 20187 (milia
+treatment claims), 22322 (label says batana oil, ingredients have none). Held by their picture until a photo shows
+every piece: 21432 (wipes not shown), 21922 (sponge and cloth not shown), 18005 (one bottle of a 2-pack). 14664 is a
+30 W tower fan the supplier calls an air conditioner: written as a fan.
+
