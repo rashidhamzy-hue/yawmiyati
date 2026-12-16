@@ -545,136 +545,136 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 | 498 | 13589 | Power twister arm exerciser | photo | pass (whole twister arm exerciser on plain light background, no text) | 3b1a39ae |
 | 499 | 13324 | Juice dispenser | photo | pass (whole glass drink dispenser with tap on white, no text) | 67b20ad5 |
 | 500 | 13308 | Japanese Sakura conditioner | photo | pass (single Sakura conditioner bottle on plain grey, no added text) | f2418c62 |
-| 501 | 13268 | Rotatable multi-function faucet | photo |  |  |
-| 502 | 13183 | Lightweight multipurpose table | photo |  |  |
-| 503 | 13079 | Dry shampoo | photo |  |  |
-| 504 | 12779 | Magnetic LED selfie light | photo |  |  |
-| 505 | 12317 | Bag organiser set of 2 | photo |  |  |
-| 506 | 11160 | Japanese Sakura shampoo | photo |  |  |
-| 507 | 11017 | Batana palm nut oil | photo |  |  |
-| 508 | 10170 | Extendable garden hose 22.5m | photo |  |  |
-| 509 | 5321 | Small portable steam iron | photo |  |  |
-| 510 | 4994 | Dancing tricycle toy | photo |  |  |
-| 511 | 20200 | Solar powered water fountain | photo |  |  |
-| 512 | 19652 | Solar triple-head wall light, motion sensor | photo |  |  |
-| 513 | 19187 | SADOER body lotion 2-pack | photo |  |  |
-| 514 | 18855 | Portable AI translator with camera | photo |  |  |
-| 515 | 17996 | Family camping tent | photo |  |  |
-| 516 | 13534 | Denix smart kettle | photo |  |  |
-| 517 | 11909 | 6-in-1 noodle maker | photo |  |  |
-| 518 | 13396 | Bluetooth mouse | photo |  |  |
-| 519 | 21818 | Foldable travel iron | photo |  |  |
-| 520 | 22046 | Yasmina device (type not in name) | photo |  |  |
-| 521 | 21394 | Chengji 3-in-1 target throwing game | photo |  |  |
-| 522 | 21037 | Rodent and insect repellent tablets | photo |  |  |
-| 523 | 12506 | 108-piece mechanical tool set | photo |  |  |
-| 524 | 9775 | Silver Crest blender grinder | photo |  |  |
-| 525 | 17772 | Eyelash oil | photo |  |  |
-| 526 | 7920 | DLC-38422B electric charcoal fire starter | photo |  |  |
-| 527 | 4989 | Furniture lifter | photo |  |  |
-| 528 | 13148 | Portable grill and travel stove | photo |  |  |
-| 529 | 4818 | Car dent removal tool | photo |  |  |
-| 530 | 18555 | Care Cool feminine wash 215 ml | photo |  |  |
-| 531 | 17125 | Electric cutter and peeler | photo |  |  |
-| 532 | 15564 | Waterproof dry bag | photo |  |  |
-| 533 | 12879 | Automatic stirring mug | photo |  |  |
-| 534 | 22144 | Desktop power strip | photo |  |  |
-| 535 | 22136 | Backrest and seat support cushion | photo |  |  |
-| 536 | 21974 | African back exfoliating loofah | photo |  |  |
-| 537 | 17570 | Smart phone lock | photo |  |  |
-| 538 | 21932 | Pink sunscreen stick for lips and cheeks | photo |  |  |
-| 539 | 21068 | Phone CPL lens filter | photo |  |  |
-| 540 | 20120 | Knee support | photo |  |  |
-| 541 | 20050 | Phone holder | photo |  |  |
-| 542 | 18262 | SADOER nicotinamide marshmallow body lotion | photo |  |  |
-| 543 | 17935 | Gentle body exfoliating gel | photo |  |  |
-| 544 | 17541 | Lymphatic contour face brush | photo |  |  |
-| 545 | 18226 | Portable money counting machine | photo |  |  |
-| 546 | 22227 | USB star and galaxy projector | photo |  |  |
-| 547 | 19993 | DLC tabletop water cooler | photo |  |  |
-| 548 | 20908 | Hot round brush 1.5 inch + glove | photo |  |  |
-| 549 | 19329 | Denx 3L meat grinder | photo |  |  |
-| 550 | 13077 | Viva Elegant shampoo | photo |  |  |
-| 551 | 10845 | Rosemary and mint oil | photo |  |  |
-| 552 | 22459 | OLYMPIA electric rice cooker | photo |  |  |
-| 553 | 22039 | 50m extension reel, multiple sockets | photo |  |  |
-| 554 | 21827 | 12L air fryer + 50 baking papers | photo |  |  |
-| 555 | 18744 | Care Cool feminine wash 215ml | photo |  |  |
-| 556 | 17530 | Solar LED strip 20m | photo |  |  |
-| 557 | 16272 | iPhone battery case power bank | photo |  |  |
-| 558 | 15748 | Baby sleep pillow | photo |  |  |
-| 559 | 12277 | Car glass cleaner and insulator | photo |  |  |
-| 560 | 8267 | Wall repair roll | photo |  |  |
-| 561 | 17004 | Lumbar cold compress gel pack | photo |  |  |
-| 562 | 23154 | Foldable Sadu camping chair with armrests | photo |  |  |
-| 563 | 22548 | Rotating extension reel | photo |  |  |
-| 564 | 22397 | Double solar garden lantern 192 LED, motion sensor | photo |  |  |
-| 565 | 22132 | Door and window rubber sealing strip | photo |  |  |
-| 566 | 22041 | Phone cooler and power bank | photo |  |  |
-| 567 | 21850 | KONNECT KN17 power bank 22000mAh | photo |  |  |
-| 568 | 21809 | Devil eye LED warning light | photo |  |  |
-| 569 | 21717 | Silicone bath scrub belt | photo |  |  |
-| 570 | 21690 | Fast-drying wall repair paste | photo |  |  |
-| 571 | 21672 | Water dispenser | photo |  |  |
-| 572 | 21609 | 5m power strip | photo |  |  |
-| 573 | 21382 | Space-saving 9-slot clothes hanger | photo |  |  |
-| 574 | 20702 | Foldable 2-in-1 rechargeable mosquito swatter | photo |  |  |
-| 575 | 20383 | Laser guided scissors | photo |  |  |
-| 576 | 20201 | Compact multi-function travel kettle | photo |  |  |
-| 577 | 19952 | Charcoal grill | photo |  |  |
-| 578 | 19933 | Solar LED street light | photo |  |  |
-| 579 | 19931 | Sansar herbal hair oil | photo |  |  |
-| 580 | 19839 | Large foldable ironing table | photo |  |  |
-| 581 | 19823 | Portable ice maker 9 cubes | photo |  |  |
-| 582 | 19784 | Power bank 30000 mAh | photo |  |  |
-| 583 | 19668 | 6-tier over-door organizer | photo |  |  |
-| 584 | 19619 | 18-lens solar flood light with pole | photo |  |  |
-| 585 | 19559 | Electric cooker | photo |  |  |
-| 586 | 19480 | ELLHOE electric toothbrush with whitening gel | photo |  |  |
-| 587 | 19430 | Solar phone charger | photo |  |  |
-| 588 | 19429 | Charging cable with stand | photo |  |  |
-| 589 | 19140 | Kenita Moroccan moisturising lotion | photo |  |  |
-| 590 | 19094 | Saachi 2-in-1 luqaimat and donut maker | photo |  |  |
-| 591 | 18546 | Electronic toy sword | photo |  |  |
-| 592 | 17913 | Mobile fault detector | photo |  |  |
-| 593 | 17844 | 60-inch projector screen | photo |  |  |
-| 594 | 17706 | 360 face-tracking phone holder | photo |  |  |
-| 595 | 17663 | Baby stroller | photo |  |  |
-| 596 | 17613 | Hard drive enclosure rack | photo |  |  |
-| 597 | 17562 | 3-lens electric floodlight | photo |  |  |
-| 598 | 17230 | Photography grip and selfie stick | photo |  |  |
-| 599 | 16669 | DENX mobile-to-computer adapter | photo |  |  |
-| 600 | 16274 | iPhone battery case power bank | photo |  |  |
+| 501 | 13268 | Rotatable multi-function faucet | photo | pass (faucet with wrench and rings fully visible in blister pack, no added text) | 1792b585 |
+| 502 | 13183 | Lightweight multipurpose table | photo | no picture: all photos are multi-angle collages, dimension lines or sales text; main one has laptop inset |  |
+| 503 | 13079 | Dry shampoo | photo | pass (single dry shampoo bottle on white, no added text) | 1b4b8078 |
+| 504 | 12779 | Magnetic LED selfie light | photo | pass (whole magnetic LED light, front ring and back plate, white, no text) | 970c071e |
+| 505 | 12317 | Bag organiser set of 2 | photo | no picture: real-scene photo shows bags and sweater not included; other photo has Arabic text and badge |  |
+| 506 | 11160 | Japanese Sakura shampoo | photo | pass (whole sakura shampoo bottle on warehouse counter, no added text) | 1bbef4cf |
+| 507 | 11017 | Batana palm nut oil | photo | pass (single Batana oil jar on white, print on label only) | 4ee76867 |
+| 508 | 10170 | Extendable garden hose 22.5m | photo | pass (coiled blue hose with spray gun and connector on white, no text) | e3979d79 |
+| 509 | 5321 | Small portable steam iron | photo | pass (green mini steam iron with cord and plug on white, no text) | ecddb7fe |
+| 510 | 4994 | Dancing tricycle toy | photo | pass (whole dancing tricycle toy on white, no text) | 5a43b0a8 |
+| 511 | 20200 | Solar powered water fountain | photo | pass (solar fountain with four nozzle heads on white, no text) | 9ae2f8b0 |
+| 512 | 19652 | Solar triple-head wall light, motion sensor | photo | pass (whole triple-head solar lamp with box, cable and screws, no text) | cea70911 |
+| 513 | 19187 | SADOER body lotion 2-pack | photo | no picture: 2-pack SADOER lotion: every photo shows one bottle only, others have text or collage |  |
+| 514 | 18855 | Portable AI translator with camera | photo | pass (single AI translator device on gold podium, no text) | 40a93a3a |
+| 515 | 17996 | Family camping tent | photo | pass (whole camping tent on white, closed door, no text) | 818ac984 |
+| 516 | 13534 | Denix smart kettle | photo | pass (whole black smart kettle on white, no added text) | 1ae33a10 |
+| 517 | 11909 | 6-in-1 noodle maker | photo | pass (noodle maker with its six discs on white, small noodle bowl, no text) | 1fb01c5d |
+| 518 | 13396 | Bluetooth mouse | photo | no picture: only a USB dongle close-up and a cropped mouse top; no whole mouse shown |  |
+| 519 | 21818 | Foldable travel iron | photo | pass (whole green travel iron with cord and plug on light grey, no text) | 84c91882 |
+| 520 | 22046 | Yasmina device (type not in name) | photo | no picture: every photo is a bedside scene with Arabic text, badges or collage; device type unclear |  |
+| 521 | 21394 | Chengji 3-in-1 target throwing game | photo | pass (target board on wall with hooks and three throwing pieces, no text) | 0b5b20c6 |
+| 522 | 21037 | Rodent and insect repellent tablets | photo | pass (repellent box, eight blue discs and adhesive pads on grey, no added text) | 4a206108 |
+| 523 | 12506 | 108-piece mechanical tool set | photo | pass (flat lay of whole tool set with drill, hand tools and bits, no text) | e7a8d829 |
+| 524 | 9775 | Silver Crest blender grinder | photo | no picture: shows only a transparent jar, no motor base or whole blender; no Silver Crest branding |  |
+| 525 | 17772 | Eyelash oil | photo | pass (eyelash oil bottle and box on white, no added text) | 91be785e |
+| 526 | 7920 | DLC-38422B electric charcoal fire starter | photo | pass (whole fire starter with cord on white, no text) | 2486189b |
+| 527 | 4989 | Furniture lifter | photo | pass (lever and 4 lifter pads on plain background, no text) | 9238cee9 |
+| 528 | 13148 | Portable grill and travel stove | photo | pass (whole grill with its retail box behind, no added text) | 1c4d1f8b |
+| 529 | 4818 | Car dent removal tool | photo | pass (whole suction cup tool on grey, no text) | 154b573d |
+| 530 | 18555 | Care Cool feminine wash 215 ml | photo | pass (whole 215 ml wash bottle on white, print only) | 2a452626 |
+| 531 | 17125 | Electric cutter and peeler | photo | pass (whole peeler with USB cable and manual, no text) | c47169d7 |
+| 532 | 15564 | Waterproof dry bag | photo | pass (whole sling bag on grey, only printed logo) | fba31077 |
+| 533 | 12879 | Automatic stirring mug | photo | pass (whole green stirring mug with lid, plain background) | f4a17cc9 |
+| 534 | 22144 | Desktop power strip | photo | pass (whole power strip with cord on grey, no text) | 3543d586 |
+| 535 | 22136 | Backrest and seat support cushion | photo | pass (whole backrest and seat cushion on grey, no text) | 3ec646e2 |
+| 536 | 21974 | African back exfoliating loofah | photo | pass (whole blue back loofah with handles, no text) | 064ef61d |
+| 537 | 17570 | Smart phone lock | photo | no picture: only tiny lifestyle shots or Arabic-text graphic; product small beside people, no clean whole-product photo |  |
+| 538 | 21932 | Pink sunscreen stick for lips and cheeks | photo | pass (whole sunscreen stick on plain grey, printed brand only) | 015d5fad |
+| 539 | 21068 | Phone CPL lens filter | photo | pass (flat lay of filter, clip, cloth, cap, cord, leaflet, no text) | baa97c77 |
+| 540 | 20120 | Knee support | photo | pass (whole knee support laid flat on white, no text) | 80ca2bf7 |
+| 541 | 20050 | Phone holder | photo | no picture: mismatch: photos show checker tray with gold dial and stickers, not a phone holder |  |
+| 542 | 18262 | SADOER nicotinamide marshmallow body lotion | photo | pass (SADOER lotion bottle on pink, cotton and marshmallow props, no text) | de9beb2b |
+| 543 | 17935 | Gentle body exfoliating gel | photo | pass (scrub gel bottle with its box on white, no text) | 4a29e6aa |
+| 544 | 17541 | Lymphatic contour face brush | photo | pass (whole contour face brush on white, no text) | 7a5350cd |
+| 545 | 18226 | Portable money counting machine | photo | pass (whole money counter on light grey, no text) | decaf0d9 |
+| 546 | 22227 | USB star and galaxy projector | photo | pass (astronaut projector with remote and USB cable, no text) | 9464950c |
+| 547 | 19993 | DLC tabletop water cooler | photo | pass (whole DLC tabletop dispenser with cord on grey, no text) | 0d8e16b8 |
+| 548 | 20908 | Hot round brush 1.5 inch + glove | photo | no picture: no photo shows brush and glove together; brush photo lacks glove, glove photo lacks brush |  |
+| 549 | 19329 | Denx 3L meat grinder | photo | pass (whole grinder in kitchen scene with food, no text) | f352174d |
+| 550 | 13077 | Viva Elegant shampoo | photo | pass (Viva Elegant shampoo bottle on white, no added text, soft) | 5d200ee6 |
+| 551 | 10845 | Rosemary and mint oil | photo | pass (bottle and box on white, no text) | 7a9a44d0 |
+| 552 | 22459 | OLYMPIA electric rice cooker | photo | pass (Olympia cooker, box, cup, spoon, cord on white, no text) | 15022257 |
+| 553 | 22039 | 50m extension reel, multiple sockets | photo | pass (whole reel on white, no added text) | e5481eb3 |
+| 554 | 21827 | 12L air fryer + 50 baking papers | photo | no picture: bundle: no photo shows fryer and 50 papers together; others have text |  |
+| 555 | 18744 | Care Cool feminine wash 215ml | photo | pass (single 215ml bottle on white, no added text) | dc970001 |
+| 556 | 17530 | Solar LED strip 20m | photo | pass (strip reel with solar panel on white, no text) | f21a8316 |
+| 557 | 16272 | iPhone battery case power bank | photo | no picture: every photo has added Arabic text or icons; iPhone case |  |
+| 558 | 15748 | Baby sleep pillow | photo | pass (whole pillow on plain beige, no text) | b1e3b6f7 |
+| 559 | 12277 | Car glass cleaner and insulator | photo | pass (whole bottle on white, no added text) | 24dc0e36 |
+| 560 | 8267 | Wall repair roll | photo | no picture: all photos have added text, hand, insets or paint graphics |  |
+| 561 | 17004 | Lumbar cold compress gel pack | photo | pass (tube and box on white, no added text) | 04598410 |
+| 562 | 23154 | Foldable Sadu camping chair with armrests | photo | no picture: every photo carries added Arabic text overlay |  |
+| 563 | 22548 | Rotating extension reel | photo | pass (whole reel with cord on plain grey, no text) | 9348e13f |
+| 564 | 22397 | Double solar garden lantern 192 LED, motion sensor | photo | pass (double lantern with accessories on plain background, no text) | d22f5af6 |
+| 565 | 22132 | Door and window rubber sealing strip | photo | pass (wrapped 6m roll, print only on packaging) | 0e8aa089 |
+| 566 | 22041 | Phone cooler and power bank | photo | pass (whole cooler on white, no text) | bcb598a8 |
+| 567 | 21850 | KONNECT KN17 power bank 22000mAh | photo | pass (KONNECT power bank, cables, manual on white, no text) | 84c69424 |
+| 568 | 21809 | Devil eye LED warning light | photo | pass (whole eye light on plain background, no text) | fe5783b7 |
+| 569 | 21717 | Silicone bath scrub belt | photo | no picture: every photo has added text or collage layout |  |
+| 570 | 21690 | Fast-drying wall repair paste | photo | pass (paste tube, scraper, sanding pad on white; print on tube) | 2d9ec73f |
+| 571 | 21672 | Water dispenser | photo | pass (whole dispenser on plain background, no text) | 36ea4153 |
+| 572 | 21609 | 5m power strip | photo | pass (whole power strip with cord on white, no text) | a247b09b |
+| 573 | 21382 | Space-saving 9-slot clothes hanger | photo | no picture: photos have dimension line, text or collage; clean ones show clothes, count unclear |  |
+| 574 | 20702 | Foldable 2-in-1 rechargeable mosquito swatter | photo | pass (swatter, cable, manual, box on white, no added text) | 27fbe1de |
+| 575 | 20383 | Laser guided scissors | photo | pass (whole laser scissors on white, no text) | 3a071865 |
+| 576 | 20201 | Compact multi-function travel kettle | photo | pass (kettle, base, cord, rack, pouch on white, no text) | ab96dd0d |
+| 577 | 19952 | Charcoal grill | photo | pass (whole folding grill with rack on white, no text) | c7321b1b |
+| 578 | 19933 | Solar LED street light | photo | pass (whole solar street light front on grey, no text) | 9f338c11 |
+| 579 | 19931 | Sansar herbal hair oil | photo | pass (Sansar bottle and its box on white, no overlay) | f1ce081b |
+| 580 | 19839 | Large foldable ironing table | photo | no picture: mismatch: wall-mounted tabletop board with iron shown; collage and box shots |  |
+| 581 | 19823 | Portable ice maker 9 cubes | photo | pass (ice maker with basket, cord, manual and box, no overlay) | 7766365e |
+| 582 | 19784 | Power bank 30000 mAh | photo | pass (Konnect 30000 power bank, box, cable, manual, no overlay) | c6c0d2a0 |
+| 583 | 19668 | 6-tier over-door organizer | photo | pass (six-basket door organizer on bathroom door, carton beside) | 5fb67d64 |
+| 584 | 19619 | 18-lens solar flood light with pole | photo | pass (18-lens solar light, pole, screws, remote on white) | e0c9f86b |
+| 585 | 19559 | Electric cooker | photo | pass (whole DENX cooker with lid on white, no text) | 083b1cb1 |
+| 586 | 19480 | ELLHOE electric toothbrush with whitening gel | photo | no picture: every photo has drawn text, insets or collage; gel and brush never clean |  |
+| 587 | 19430 | Solar phone charger | photo | pass (solar panel with cable and its boxes, no overlay) | 4feab262 |
+| 588 | 19429 | Charging cable with stand | photo | no picture: clean photo crops the cable at bottom; all others carry text and devices |  |
+| 589 | 19140 | Kenita Moroccan moisturising lotion | photo | pass (Kenita lotion bottle on white, no overlay) | 50df07e7 |
+| 590 | 19094 | Saachi 2-in-1 luqaimat and donut maker | photo | pass (whole Saachi maker on kitchen counter, no text) | 65e56359 |
+| 591 | 18546 | Electronic toy sword | photo | no picture: all photos have drawn text, insets or collage; none clean |  |
+| 592 | 17913 | Mobile fault detector | photo | pass (whole fault detector board on white, no overlay) | 1d56c58e |
+| 593 | 17844 | 60-inch projector screen | photo | pass (folded white projector screen on white, no text) | 896fc472 |
+| 594 | 17706 | 360 face-tracking phone holder | photo | no picture: photos carry text, hands, icon grids or inset thumbnails; no clean whole shot |  |
+| 595 | 17663 | Baby stroller | photo | pass (whole stroller on white, no overlay, low quality) | 8d8181c9 |
+| 596 | 17613 | Hard drive enclosure rack | photo | pass (whole HDD enclosure on white, no text) | 706f5d34 |
+| 597 | 17562 | 3-lens electric floodlight | photo | pass (whole 3-lens floodlight on white, no text) | 7a8c03d6 |
+| 598 | 17230 | Photography grip and selfie stick | photo | no picture: clean shot shows a phone attached (not included); others text or box only |  |
+| 599 | 16669 | DENX mobile-to-computer adapter | photo | pass (whole 7-port USB-C hub on grey, no text) | a9a4c01b |
+| 600 | 16274 | iPhone battery case power bank | photo | no picture: all photos have drawn text or insets; clean one shows phone not included |  |
 
 ### Batch E (150)
 
 | # | Taager id | Product | Picture | Picture verdict | Taager photo |
 |---|---|---|---|---|---|
-| 601 | 16273 | Battery case cover for iPhone | photo |  |  |
-| 602 | 16258 | Portable power source 7500 mAh | photo |  |  |
-| 603 | 15952 | Car start-stop button cover | photo |  |  |
-| 604 | 15917 | Portable hard drive 500 GB | photo |  |  |
-| 605 | 15827 | Teddy bear rotating gift box | photo |  |  |
-| 606 | 15636 | Small charging station | photo |  |  |
-| 607 | 15229 | Electric citrus juicer | photo |  |  |
-| 608 | 13906 | 3-in-1 fast charging cable | photo |  |  |
-| 609 | 12713 | Electric spice grinders set of 2 | photo |  |  |
-| 610 | 12676 | Magnetic multi-purpose storage rack | photo |  |  |
-| 611 | 12577 | TV to Android converter box | photo |  |  |
-| 612 | 12368 | Magnetic wireless microphone | photo |  |  |
-| 613 | 12297 | Cleaning brush with soap tank | photo |  |  |
-| 614 | 10081 | 6-section rotating cereal dispenser + qatayef maker | photo |  |  |
-| 615 | 9960 | LED decoration light reel 8m | photo |  |  |
-| 616 | 22320 | Power bank | photo |  |  |
-| 617 | 20389 | Chicago portable baby stroller | photo |  |  |
-| 618 | 17112 | Hair mashat oil | photo |  |  |
-| 619 | 22138 | Double-sided foot file | photo |  |  |
-| 620 | 21792 | Digital code electronic safe | photo |  |  |
-| 621 | 19188 | Car scratch remover and polish | photo |  |  |
-| 622 | 23072 | Manual peeler with bottle opener | photo |  |  |
-| 623 | 21961 | Solar LED street light | photo |  |  |
-| 624 | 20061 | Magic wall cover roll 2-pack | photo |  |  |
-| 625 | 20059 | 100W solar home floodlight (2 pack) | photo |  |  |
+| 601 | 16273 | Battery case cover for iPhone | photo | no picture: all photos have drawn text/insets or show a 3-camera phone, not iPhone 15 case |  |
+| 602 | 16258 | Portable power source 7500 mAh | photo | pass (battery, inverter, charger, cable and manual on white, no drawn text) | bf1e453a |
+| 603 | 15952 | Car start-stop button cover | photo | pass (red/black ball cover with base and adhesive disc, plain grey, no text) | 08a8e6dc |
+| 604 | 15917 | Portable hard drive 500 GB | photo | no picture: clean shot shows four colours stacked; others have laptop, text or icons |  |
+| 605 | 15827 | Teddy bear rotating gift box | photo | pass (whole red teddy gift box with rose, no text; bear is red, title says pink) | 635ee60c |
+| 606 | 15636 | Small charging station | photo | pass (station, solar panel, 3 bulbs and cable on white, no text) | 057c8f34 |
+| 607 | 15229 | Electric citrus juicer | photo | pass (whole black citrus juicer with juice and oranges, no added text) | 17f5b719 |
+| 608 | 13906 | 3-in-1 fast charging cable | photo | pass (orange 3-in-1 cable, whole, on white, no text) | f5e5ab9c |
+| 609 | 12713 | Electric spice grinders set of 2 | photo | no picture: set of 2 not shown cleanly: single grinder in hand, four-colour dimension shot, text-covered photo |  |
+| 610 | 12676 | Magnetic multi-purpose storage rack | photo | no picture: only collage of parts, inset circles or Arabic sales text; no clean whole rack photo |  |
+| 611 | 12577 | TV to Android converter box | photo | no picture: box alone, collage, labelled diagrams or text banners; no clean whole-set photo |  |
+| 612 | 12368 | Magnetic wireless microphone | photo | pass (charging case, 2 microphones and receiver on white, no text) | edb927cc |
+| 613 | 12297 | Cleaning brush with soap tank | photo | pass (single soap-tank brush beside its box on white marble, no added text) | 95c7877f |
+| 614 | 10081 | 6-section rotating cereal dispenser + qatayef maker | photo | no picture: no clean photo shows both dispenser and qatayef maker; others are insets or text |  |
+| 615 | 9960 | LED decoration light reel 8m | photo | no picture: reel shown without its light string, or composite night scene, or text overlays |  |
+| 616 | 22320 | Power bank | photo | pass (power bank with its box and cable on light studio, no added text) | cd4310ae |
+| 617 | 20389 | Chicago portable baby stroller | photo | pass (whole stroller on white, front view, no text) | d477636c |
+| 618 | 17112 | Hair mashat oil | photo | pass (single 250ml oil bottle on white, no added text) | a7c94d3b |
+| 619 | 22138 | Double-sided foot file | photo | no picture: every photo carries Arabic captions, labels or callout arrows |  |
+| 620 | 21792 | Digital code electronic safe | photo | pass (white digital safe open with key on grey studio, no text) | dc7a7ec9 |
+| 621 | 19188 | Car scratch remover and polish | photo | pass (spray bottle, box and cloth on white, no added text) | ce6dd5b1 |
+| 622 | 23072 | Manual peeler with bottle opener | photo | no picture: every photo has Arabic captions or dimension lines over scene |  |
+| 623 | 21961 | Solar LED street light | photo | no picture: clean shot omits the pole shown as included; others have text or collage |  |
+| 624 | 20061 | Magic wall cover roll 2-pack | photo | no picture: 2-pack count unclear; boxes and extra items in frame, blurred second set |  |
+| 625 | 20059 | 100W solar home floodlight (2 pack) | photo | no picture: 2 pack not shown: one light with panel, or boxes only |  |
 | 626 | 19958 | Fire extinguisher spray | photo |  |  |
 | 627 | 19957 | Portable mini sewing machine | photo |  |  |
 | 628 | 19556 | Foot care spray 100 ml (offer of 2) | photo |  |  |

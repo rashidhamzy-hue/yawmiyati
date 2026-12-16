@@ -141,6 +141,7 @@ check it against the no-fashion rule before a page.
 | Batch B rows 151-175 | 13 | 12 |
 | Batch B rows 276-300 and C rows 301-375 | 60 | 40 |
 | Batch C rows 376-450 and D rows 451-500 | 76 | 49 |
+| Batch D rows 501-600 | 78 | 22 |
 | Batch B rows 176-275 | 75 | 25 |
 
 Overturned on spot-checks: 18125 (heater table: the clean photo adds firewood logs that are not included).
@@ -160,4 +161,10 @@ Also overturned: 22343 (lantern "set", one lantern shown), 8566 (grip shown on a
 20450 (photo shows a bigger kit than sold). For the page session: 5839 is a tasbeeh counter ring (worn on a finger:
 check the no-fashion rule); 20049 and 22024 are both wireless CarPlay adapters (twin check).
 
-Next: batch D rows 501-600, then E onward, 25 at a time.
+For the page session: 12506 (108-piece tool set) includes a drill: power tools are never sold. 18555 and 18744
+are both Care Cool feminine wash 215 ml (twin check).
+
+Saudi live QA after batch A1 (run 49757484453, every product): 366 products, sitemap 366 of 366, 733 checks,
+0 problems.
+
+Next: batch E onward, 25 at a time.
