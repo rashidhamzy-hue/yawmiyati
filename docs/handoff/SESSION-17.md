@@ -270,6 +270,7 @@ tried on 14 products in these two queues and passed none.
 | Rows 1-50 (3 passes via the studio) | 19 | 31 |
 | Rows 51-100 (4 passes via the studio) | 14 | 36 |
 | Rows 101-150 (3 passes via the studio) | 12 | 38 |
+| Rows 151-200 | 15 | 35 |
 
 Overturned on review: 17552 (studio cut leaves a fringe), 20567 (title says BRAUN, the brand is not visible), 7612
 (cable cropped). For the page session: 10518 "electric water sprayer" is a gel blaster (weapon look-alike check);
@@ -280,6 +281,9 @@ Rows 51-100: overturned 2189 (Spider-Man print: licensed character), 14901 (titl
 Rows 101-150: overturned 16052 (the photos mix two different earbuds, green Soundcore R90i and a black-and-white pair;
 which one ships is unclear). Helpers failed a Glock-branded water gun and a licensed-character fan. For the page session:
 12001 IPL hair-removal device (no medical claims).
+Rows 151-200: helpers failed 12917 as a SilverCrest look-alike and 7551 (Arctic brand not visible, props shown). For the
+page session: 9715 Anker charger (check it is genuine); 7336 silicone foot socks (check not sold by shoe size); 3983
+folding cutlery set has a small knife blade; 17387 the tub says 300 g where the title says 300 ml.
 
 ### Saudi "video" rows: frames tried
 

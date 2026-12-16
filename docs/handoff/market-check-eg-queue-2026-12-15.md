@@ -175,56 +175,56 @@ Picture-ready: 241 (191 photo, 50 studio, 0 video). Moved to the pictures list: 
 
 | # | Taager id | Product | Picture | Picture verdict | Taager photo |
 |---|---|---|---|---|---|
-| 151 | 20423 | Blue Peptide serum + HIFU face device | photo |  |  |
-| 152 | 20048 | Crystal lamp + diffuser, 2 pieces | photo |  |  |
-| 153 | 18902 | Ramadan runner + 2 cushion covers + lights | photo |  |  |
-| 154 | 18705 | Rechargeable water gun + battle game toy | photo |  |  |
-| 155 | 18519 | Ramadan LED string lights 2 plugs | photo |  |  |
-| 156 | 18482 | Ramadan sofa cover black | photo |  |  |
-| 157 | 16688 | Sank magic practice copybooks, 2 sets | photo |  |  |
-| 158 | 15643 | Heated heel pad | photo |  |  |
-| 159 | 14904 | Paradise jasmine yogurt body product | photo |  |  |
-| 160 | 14714 | Window lock, 3 pieces | photo |  |  |
-| 161 | 9715 | Anker PowerPort Nano 20W charger | photo |  |  |
-| 162 | 18486 | Ramadan sofa cover set with 2 doilies | photo |  |  |
-| 163 | 21531 | Pink Stuff + 12-in-1 cleaning brush bundle | photo |  |  |
-| 164 | 17297 | Dry indigo hair powder | photo |  |  |
-| 165 | 840 | Drain cleaning powder + 160cm drain snake | photo |  |  |
-| 166 | 19650 | USB mosquito zapper | photo |  |  |
-| 167 | 14614 | Electronic mosquito zapper | photo |  |  |
-| 168 | 16070 | Active Max insect bait gel, 2 pieces | photo |  |  |
-| 169 | 20688 | White musk body scent | photo |  |  |
-| 170 | 10224 | Mosquito zapper | photo |  |  |
-| 171 | 13672 | Musical boxing target board | photo |  |  |
-| 172 | 304 | Electronic mosquito and insect zapper | photo |  |  |
-| 173 | 3455 | Giant bubble bazooka toy | photo |  |  |
-| 174 | 3983 | Foldable 6-in-1 cutlery set | photo |  |  |
-| 175 | 7336 | Silicone foot exfoliating and moisturising socks | photo |  |  |
-| 176 | 7551 | Arctic wearable neck cooler | photo |  |  |
-| 177 | 9521 | Portable heater | photo |  |  |
-| 178 | 9723 | VIDVIE BT859 Bluetooth neckband headset | photo |  |  |
-| 179 | 9837 | Rosemary shampoo and conditioner | photo |  |  |
-| 180 | 10978 | Double Fan fan and diffuser | photo |  |  |
-| 181 | 12866 | Wonder Warm heater | photo |  |  |
-| 182 | 13813 | Crescent and star warm light string | photo |  |  |
-| 183 | 15964 | Disposable 3-piece bed sheet set | photo |  |  |
-| 184 | 16131 | Cute teddy bear speaker | photo |  |  |
-| 185 | 16922 | Navy fur winter quilt 220x235 with 2 pillows | photo |  |  |
-| 186 | 17387 | Clear waterproof sealant coating 300 ml | photo |  |  |
-| 187 | 19788 | Erasable acrylic board with light | photo |  |  |
-| 188 | 21388 | Auto power-off smart charger adapter + desk phone holder | photo |  |  |
-| 189 | 21747 | Power bank 10000 mAh black | photo |  |  |
-| 190 | 19786 | Turbo grinder with foldable extendable mop | photo |  |  |
-| 191 | 22518 | Metal stand 125x80 + 2 absorbent carpet sets | photo |  |  |
-| 192 | 13097 | Car interior laser light with remote | studio |  |  |
-| 193 | 13939 | Long-range strong light flashlight | studio |  |  |
-| 194 | 11612 | 5-in-1 car-shaped wireless charger | studio |  |  |
-| 195 | 12917 | Silver Crest blender + grinder 4500W | studio |  |  |
-| 196 | 10639 | Yes hair remover + rechargeable eyebrow trimmer | studio |  |  |
-| 197 | 1070 | Car dent repair puller tool | studio |  |  |
-| 198 | 14348 | Gobelin sofa cover olive | studio |  |  |
-| 199 | 20456 | Blue Peptide serum + lifting face mask | studio |  |  |
-| 200 | 10796 | Bikini Palm trimmer | studio |  |  |
+| 151 | 20423 | Blue Peptide serum + HIFU face device | photo | no picture: no photo with serum and device together without text; studio dropped device |  |
+| 152 | 20048 | Crystal lamp + diffuser, 2 pieces | photo | no picture: two-lamp photo has text and badge; studio kept one lamp, small, leftovers |  |
+| 153 | 18902 | Ramadan runner + 2 cushion covers + lights | photo | no picture: no photo shows runner, cushions and light string together; lanterns only as scenery |  |
+| 154 | 18705 | Rechargeable water gun + battle game toy | photo | no picture: only photo with gun and toy has text; studio left flame fringe; realistic pistol shape |  |
+| 155 | 18519 | Ramadan LED string lights 2 plugs | photo | no picture: 2-plug photos carry text and order button; studio left button; others show controller box |  |
+| 156 | 18482 | Ramadan sofa cover black | photo | no picture: clean photo shows extra cushion in same print; inclusion unconfirmed, borderline |  |
+| 157 | 16688 | Sank magic practice copybooks, 2 sets | photo | no picture: all-set photo has text badge; studio dropped pen and refills; others show fewer items |  |
+| 158 | 15643 | Heated heel pad | photo | pass (whole black heated ankle/heel pad on white, no text) | bcc622ea |
+| 159 | 14904 | Paradise jasmine yogurt body product | photo | pass (Oli Paradise Jasmine jar with cork lid beside it, white, no text) | bcb0ed7d |
+| 160 | 14714 | Window lock, 3 pieces | photo | no picture: no photo shows 3 locks; others have text, dimension lines or single lock |  |
+| 161 | 9715 | Anker PowerPort Nano 20W charger | photo | pass (single Anker Nano charger on white, no text) | fbf82b08 |
+| 162 | 18486 | Ramadan sofa cover set with 2 doilies | photo | pass (sofa cover with two arm doilies on white, no text) | 3b6076ab |
+| 163 | 21531 | Pink Stuff + 12-in-1 cleaning brush bundle | photo | no picture: no photo shows all three items; brush photo is a face massager, mismatch |  |
+| 164 | 17297 | Dry indigo hair powder | photo | no picture: bag photo cropped at top with cluttered background; other is back of bag |  |
+| 165 | 840 | Drain cleaning powder + 160cm drain snake | photo | pass (drain powder bottle plus long drain snake on white, no text) | 44830e1e |
+| 166 | 19650 | USB mosquito zapper | photo | pass (black USB zapper racket with full cable and plug on wood, no text) | 0fbbfe7b |
+| 167 | 14614 | Electronic mosquito zapper | photo | no picture: photos have mosquito graphics, text or icons; studio cut-out lost base and stand |  |
+| 168 | 16070 | Active Max insect bait gel, 2 pieces | photo | no picture: only photo is framed with barcodes, text and badge; shows one tube not two |  |
+| 169 | 20688 | White musk body scent | photo | no picture: clean photo has butterfly logo on podium; studio result under 400 px |  |
+| 170 | 10224 | Mosquito zapper | photo | no picture: raw photos have text or icon panel; studio cut-outs lose base, under 400 px |  |
+| 171 | 13672 | Musical boxing target board | photo | pass (whole musical boxing target board on white, no text) | b7d6fc6d |
+| 172 | 304 | Electronic mosquito and insect zapper | photo | no picture: raw photos have mosquito graphics or text; studio results small or glow leftovers |  |
+| 173 | 3455 | Giant bubble bazooka toy | photo | pass (single blue bubble bazooka gun on white, no text) | 88e9886b |
+| 174 | 3983 | Foldable 6-in-1 cutlery set | photo | pass (unfolded 6-in-1 cutlery tool whole on white, no text) | ac0e0f0d |
+| 175 | 7336 | Silicone foot exfoliating and moisturising socks | photo | pass (pink gel sock pair worn on sofa, no text) | f02f952c |
+| 176 | 7551 | Arctic wearable neck cooler | photo | no picture: Arctic brand not visible on product; speaker and book props in scene; borderline |  |
+| 177 | 9521 | Portable heater | photo | no picture: heater cropped at left, top and bottom edges; other photos have text/graphics |  |
+| 178 | 9723 | VIDVIE BT859 Bluetooth neckband headset | photo | no picture: all photos have VIDVIE logos/text; studio cut-outs lose thin cables, edges fringed |  |
+| 179 | 9837 | Rosemary shampoo and conditioner | photo | no picture: no clean shot of both bottles; pair photo has Arabic text, red bow, rock, leaves |  |
+| 180 | 10978 | Double Fan fan and diffuser | photo | no picture: product cropped at frame edge; other photo has text and wind graphics |  |
+| 181 | 12866 | Wonder Warm heater | photo | pass (Wonder Warm heater, remote, box and manual on white wood, no overlays) | 2a9a6922 |
+| 182 | 13813 | Crescent and star warm light string | photo | no picture: only close-ups or cropped curtain string; no whole string; text on other photo |  |
+| 183 | 15964 | Disposable 3-piece bed sheet set | photo | no picture: no photo shows the 3 pieces; only fabric closeups, text pack, bed scene |  |
+| 184 | 16131 | Cute teddy bear speaker | photo | pass (teddy bear speaker alone on white, whole, no text) | e2a85bd0 |
+| 185 | 16922 | Navy fur winter quilt 220x235 with 2 pillows | photo | no picture: only bed scene with patterned bedding not included, pillows or folded quilt separately |  |
+| 186 | 17387 | Clear waterproof sealant coating 300 ml | photo | pass (Jaysuing 300g tub, box and brush on white, no overlays) | 98ca37ee |
+| 187 | 19788 | Erasable acrylic board with light | photo | pass (acrylic board, stand, markers, cloth, cable and box on white) | 3a1ee7f5 |
+| 188 | 21388 | Auto power-off smart charger adapter + desk phone holder | photo | no picture: mismatch: photos show phone stand only or a different power adapter, not both items |  |
+| 189 | 21747 | Power bank 10000 mAh black | photo | pass (Voltix 10000 power bank black with its box, no overlays) | 77b9ef56 |
+| 190 | 19786 | Turbo grinder with foldable extendable mop | photo | no picture: no clean photo of grinder plus foldable mop together; combined photo has text and badges |  |
+| 191 | 22518 | Metal stand 125x80 + 2 absorbent carpet sets | photo | no picture: stand and 2 mats never together cleanly; combined photo has text, food items on stand |  |
+| 192 | 13097 | Car interior laser light with remote | studio | no picture: studio main shows white and black lamps, no remote; two colours; glow remnants |  |
+| 193 | 13939 | Long-range strong light flashlight | studio | no picture: studio result only 398px and banner overlaps product; single photo with text |  |
+| 194 | 11612 | 5-in-1 car-shaped wireless charger | studio | no picture: product cropped or holding phone, watch and earbuds not included; text overlays |  |
+| 195 | 12917 | Silver Crest blender + grinder 4500W | studio | no picture: studio clean but Silver Crest is a copied Lidl SilverCrest brand look-alike |  |
+| 196 | 10639 | Yes hair remover + rechargeable eyebrow trimmer | studio | no picture: only one item survives cut-out, small 250px; source is split-panel collage with text |  |
+| 197 | 1070 | Car dent repair puller tool | studio | no picture: mismatch: photos show only car dent before/after examples, no puller tool |  |
+| 198 | 14348 | Gobelin sofa cover olive | studio | no picture: single collage photo of sofa cover in several colours, inset circles |  |
+| 199 | 20456 | Blue Peptide serum + lifting face mask | studio | no picture: serum and mask never shown together cleanly; photos have woman, text, graphics |  |
+| 200 | 10796 | Bikini Palm trimmer | studio | no picture: hand-held, other shop's NOSHA-STORE watermark; label says Bikini Balm |  |
 | 201 | 11050 | Extendable feather duster | studio |  |  |
 | 202 | 21783 | Callus and dead skin gel 250ml, 2 pieces | studio |  |  |
 | 203 | 13458 | Silver Crest blender + grinder + 5L chopper | studio |  |  |
