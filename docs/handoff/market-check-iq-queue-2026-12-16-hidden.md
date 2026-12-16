@@ -6,7 +6,7 @@ they wait here for Duet. They were published before (pages exist), so a pass let
 full-size picture look, with no new page.
 
 **Rule** (owner, 14 and 15 Dec 2026): a product fails if our lowest possible door price (Taager's minimum selling price
-+ the store's delivery fee, IQD 70,000) is more than 1.15 x (cheapest identical item at a real shop + its delivery).
++ the store's delivery fee, IQD 7,000) is more than 1.15 x (cheapest identical item at a real shop + its delivery).
 Shops: any real shop that delivers in Iraq (for example Miswag, Amazon or Noon listings that ship to Iraq); no Noon store of its own. If the only cheaper identical Noon listing is Sourced Globally, compare with the cheapest one that ships
 from inside the country. Identical means the same brand and model, or for generic items the same moulding, parts, count
 and size judged from the pictures. Souq Waffar, other Taager sellers and dropship sellers are not a market check. Write
