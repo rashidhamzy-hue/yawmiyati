@@ -142,6 +142,7 @@ check it against the no-fashion rule before a page.
 | Batch B rows 276-300 and C rows 301-375 | 60 | 40 |
 | Batch C rows 376-450 and D rows 451-500 | 76 | 49 |
 | Batch D rows 501-600 | 78 | 22 |
+| Batch E rows 601-675 | 37 | 38 |
 | Batch B rows 176-275 | 75 | 25 |
 
 Overturned on spot-checks: 18125 (heater table: the clean photo adds firewood logs that are not included).
@@ -167,4 +168,7 @@ are both Care Cool feminine wash 215 ml (twin check).
 Saudi live QA after batch A1 (run 49757484453, every product): 366 products, sitemap 366 of 366, 733 checks,
 0 problems.
 
-Next: batch E onward, 25 at a time.
+Also overturned: 15827 (title says pink, the bear is red), 19948 (title adds a grater, photo shows a peeler).
+18746 is a third Care Cool feminine wash listing (with 18555 and 18744).
+
+Next: batch E rows 676-750, then F onward, 25 at a time.
