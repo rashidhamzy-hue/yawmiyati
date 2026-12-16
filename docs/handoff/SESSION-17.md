@@ -376,4 +376,21 @@ and connectors; the box has only the hose). Noted, not refused: 9998 Hareem Al S
 shampoo, 18841 DENX and other printed brands (no authenticity claim); 20049 CarPlay adapter and 18855 camera translator
 are kept as accessories, not phones.
 
-**Pages ready so far: Egypt 32, Saudi 245 (75 + 84 + 86). Next: wave sa-s17-4 (queue rows 538-719).**
+### Saudi wave sa-s17-4 (run c95aecaa-dd83-4782-b56a-dbd5465b7636): 74 pages ready
+
+Queue rows 538-719, 100 products. 3 left out by the build as duplicates: 18199 (same product in the build), 21672
+(near-duplicate of 19993), 22320 (near-duplicate of 21850). 97 pages asked, **74 written** (the build's checker: 0 to
+fix), 23 refused: 13906 (photos show a 3-tip USB-A cable, data a USB-C cable), 16258 (photos show a battery-pack
+inverter, data a car inverter), 13494 (red-blue emergency mode; no power-bank output in the data), 19894 (bundles a
+warranty piece, as 19884), 17663 (stroller the data calls a tricycle; child-safety item), 12277 (Rain-X print on a
+generic bottle), 17004 (pain and inflammation gel), 22041 (mobile gaming cooler), 21609 (two power strip versions),
+12368 (2.4 GHz wireless microphone transmitter), 19188 (photos show another scratch remover), 12121 (three colours, a
+different strainer), 20384 (Toyota AE86 look-alike), 19808 (nasal strips: health claims), 20020 (webcam cover count not
+confirmable), 16981 (colours disagree; slimming claims), 20120 (knee brace, as 12958 and 21062), 15748 (random animal
+versions; pillow next to an infant), 21809 (two eye designs; car warning light), 15229 (three models, 350 W against
+85 W), 20019 (watch-style band; repellent claims), 22249 (kinesiology tape: therapy claims), 10845 (label prints Biotin
+that the ingredients lack, as 22322). Held by their picture: 22397 (main photo shows a wall plate, module and screws not
+in the box), 20272 (no photo shows the free table protector).
+
+**Pages ready so far: Egypt 32, Saudi 319 (75 + 84 + 86 + 74). Next: wave sa-s17-5 (queue rows 720-986, the first
+with studio rows).**
