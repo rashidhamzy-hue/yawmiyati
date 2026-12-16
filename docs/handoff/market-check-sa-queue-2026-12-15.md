@@ -1010,56 +1010,56 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 | 948 | 22485 | 2-in-1 hair styler package with gift | studio | no picture: single collage photo with text, gift card and drawn badge; hair styler partly cropped |  |
 | 949 | 22465 | EELHOE polypeptide firming cream 50 ml | studio | pass (EELHOE polypeptide cream jar with its box on light background, no text) | 40491a61 |
 | 950 | 22462 | Leg care massage cream | studio | pass (Jaysuing leg cream jar on its box plus instruction box panel, no added text) | ea735d1b |
-| 951 | 22431 | HAPPY DEER scented naphthalene balls 100g | studio |  |  |
-| 952 | 22092 | Pink rose body oil (offer of 3) | studio |  |  |
-| 953 | 22040 | Ring hair straightening brush + heat glove | studio |  |  |
-| 954 | 22000 | Insect protection bundle | studio |  |  |
-| 955 | 21997 | Kitchen saving bundle, 4 products | studio |  |  |
-| 956 | 21934 | Sticky 360 swivel wheels 2x4 | studio |  |  |
-| 957 | 21806 | No-drill cable organizer | studio |  |  |
-| 958 | 21751 | Reusable antibacterial kitchen towels | studio |  |  |
-| 959 | 21522 | Aluminium stretch food covers, 36 pieces | studio |  |  |
-| 960 | 20773 | Fast car coating spray 500 ml | studio |  |  |
-| 961 | 18581 | 8-lens solar spotlight | studio |  |  |
-| 962 | 11762 | Handmade cologne bath soap for men | studio |  |  |
-| 963 | 11041 | Two-tier tea kettle | studio |  |  |
-| 964 | 10787 | Bullsone leather cleaner 300ml | studio |  |  |
-| 965 | 21649 | 3-in-1 cordless air pump, power bank, flashlight | studio |  |  |
-| 966 | 22558 | Safflower and rose body oil duo | studio |  |  |
-| 967 | 9353 | Flexible anti-corrosion water hose | studio |  |  |
-| 968 | 23013 | T409 super bright flashlight | studio |  |  |
-| 969 | 22221 | Smart ceramic stove + German blender bundle | studio |  |  |
-| 970 | 20310 | Home pedal exerciser with bands | studio |  |  |
-| 971 | 19886 | Self-wringing spin mop | studio |  |  |
-| 972 | 19428 | Waterproof Bluetooth business headset | studio |  |  |
-| 973 | 23079 | Waterproof camping tarpaulin | studio |  |  |
-| 974 | 22741 | Glowsong GL-01 outdoor gas stove | studio |  |  |
-| 975 | 10325 | Landscape star projector | studio |  |  |
-| 976 | 21014 | Mist sprayer 30m, 30 nozzles | studio |  |  |
-| 977 | 15478 | 40m misting system 40 nozzles | studio |  |  |
-| 978 | 10647 | Keyboard and mouse for tablet (Z Fold) | studio |  |  |
-| 979 | 23065 | Rechargeable LED motion sensor light bar 60cm | studio |  |  |
-| 980 | 22162 | Porodo VIBEGO mini RGB touch speaker | studio |  |  |
-| 981 | 22081 | Dual-head handheld flashlight | studio |  |  |
-| 982 | 21664 | DENX portable photo printer | studio |  |  |
-| 983 | 19855 | DENX solar charging station with lamp | studio |  |  |
-| 984 | 19515 | Orange charging station | studio |  |  |
-| 985 | 18931 | Foldable keyboard + wireless mouse | studio |  |  |
-| 986 | 17608 | Portable dimmable LED lamp | studio |  |  |
-| 987 | 16863 | DLC multi-purpose camping lantern | studio |  |  |
-| 988 | 15919 | DENX 120000mAh power bank | studio |  |  |
-| 989 | 13199 | Sink cleaning tool holder | studio |  |  |
-| 990 | 13061 | Portable charcoal grill | studio |  |  |
-| 991 | 12761 | RGB stereo soundbar speaker | studio |  |  |
-| 992 | 9861 | Double garment rack | studio |  |  |
-| 993 | 4706 | Feather cleaning duster stick | studio |  |  |
-| 994 | 20151 | Foldable vertical clothes drying rack | studio |  |  |
-| 995 | 9706 | Cordless handheld vacuum 3-in-1 | studio |  |  |
-| 996 | 23205 | Ruay motion-sensor light strip + tape | studio |  |  |
-| 997 | 23189 | Kitchen bundle ceramic stove 3500W, mincer | studio |  |  |
-| 998 | 18987 | SADOER collagen skincare set 6-in-1 | studio |  |  |
-| 999 | 19205 | Spy device detector | studio |  |  |
-| 1000 | 19059 | 3-in-1 charging station | studio |  |  |
+| 951 | 22431 | HAPPY DEER scented naphthalene balls 100g | studio | no picture: studio cut-out of pack only 360 px (<400); raw photos carry Arabic text/scenes |  |
+| 952 | 22092 | Pink rose body oil (offer of 3) | studio | no picture: 3 bottles, but studio leaves pink badge fragments; raw has banner text and buttons |  |
+| 953 | 22040 | Ring hair straightening brush + heat glove | studio | no picture: single photo is collage with gloves, two brushes, price tag and text |  |
+| 954 | 22000 | Insect protection bundle | studio | no picture: single photo is a 4-panel collage with text; no whole-bundle picture |  |
+| 955 | 21997 | Kitchen saving bundle, 4 products | studio | no picture: single photo is collage of four items with text; shows foil covers only partly |  |
+| 956 | 21934 | Sticky 360 swivel wheels 2x4 | studio | no picture: one blister pack plus loose wheel with Arabic feature text; count mismatch |  |
+| 957 | 21806 | No-drill cable organizer | studio | no picture: studio cut-outs show one clip with cable, small or cropped; set of 6 not shown |  |
+| 958 | 21751 | Reusable antibacterial kitchen towels | studio | no picture: hands, gift box badge and Arabic text; roll cropped; no clean photo |  |
+| 959 | 21522 | Aluminium stretch food covers, 36 pieces | studio | no picture: only photo: foil on salad bowl with text; 36-piece set not shown |  |
+| 960 | 20773 | Fast car coating spray 500 ml | studio | pass (Veteran Nano 500 ml bottle with spray head, clean grey studio, no text) | d8887192 |
+| 961 | 18581 | 8-lens solar spotlight | studio | no picture: front and back views side by side (looks like two units); other photo has text |  |
+| 962 | 11762 | Handmade cologne bath soap for men | studio | no picture: studio soap cut-outs only 199-244 px (<400) with leftover text; raw photos have text |  |
+| 963 | 11041 | Two-tier tea kettle | studio | pass (studio main: whole two-tier glass kettle with tea, clean white, 440 px) | 8d866a05 |
+| 964 | 10787 | Bullsone leather cleaner 300ml | studio | pass (studio main: Bullsone leather cleaner 300 ml bottle, clean outline, 466 px) | 5abd7a89 |
+| 965 | 21649 | 3-in-1 cordless air pump, power bank, flashlight | studio | pass (Moogmax pump with box, hose, nozzles, pouch, car cable on grey, no text) | 593a3af8 |
+| 966 | 22558 | Safflower and rose body oil duo | studio | no picture: single photo has captions, badge and flowers; three items with added text |  |
+| 967 | 9353 | Flexible anti-corrosion water hose | studio | no picture: all photos have heavy Arabic text, icons, box and inset collage; no clean shot |  |
+| 968 | 23013 | T409 super bright flashlight | studio | no picture: studio cut-outs keep callout dots or small (351/360 px); raw photos have text |  |
+| 969 | 22221 | Smart ceramic stove + German blender bundle | studio | no picture: both photos are text-heavy collages of many items |  |
+| 970 | 20310 | Home pedal exerciser with bands | studio | no picture: photos are collages or pedal only with text; bands not shown with pedal |  |
+| 971 | 19886 | Self-wringing spin mop | studio | no picture: studio cut-outs crop the handle; raw photos have text and second mop head |  |
+| 972 | 19428 | Waterproof Bluetooth business headset | studio | no picture: inset ear photo collage, text, ear view; studio output broken or small |  |
+| 973 | 23079 | Waterproof camping tarpaulin | studio | pass (studio main: whole flat blue tarpaulin, clean white, 547 px) | b4bb92ae |
+| 974 | 22741 | Glowsong GL-01 outdoor gas stove | studio | no picture: studio stove clean at 413 px but small callout dot left on burner; raw has labels |  |
+| 975 | 10325 | Landscape star projector | studio | no picture: studio projector cut-outs only 200-234 px (<400); raw photos have text |  |
+| 976 | 21014 | Mist sprayer 30m, 30 nozzles | studio | no picture: single photo: badges, Arabic text, sofa scene, ties overlap hose |  |
+| 977 | 15478 | 40m misting system 40 nozzles | studio | no picture: scenes with people, box not clearly included, drawn text on both photos |  |
+| 978 | 10647 | Keyboard and mouse for tablet (Z Fold) | studio | no picture: photos show whole tablet (not in title) with drawn text, spec collage |  |
+| 979 | 23065 | Rechargeable LED motion sensor light bar 60cm | studio | pass (studio main: single white 60cm sensor light bar, clean outline, 509px) | f3e676a4 |
+| 980 | 22162 | Porodo VIBEGO mini RGB touch speaker | studio | pass (whole white speaker with USB cable on grey, no text) | ca53f581 |
+| 981 | 22081 | Dual-head handheld flashlight | studio | pass (dual-head flashlight, 4 batteries, cable, lanyard on white, no text) | 86b72a43 |
+| 982 | 21664 | DENX portable photo printer | studio | no picture: mismatch: photos show DENX label maker, title says photo printer; all have drawn text |  |
+| 983 | 19855 | DENX solar charging station with lamp | studio | no picture: studio result keeps table, chairs, tent and car; edge-cropped; drawn badges |  |
+| 984 | 19515 | Orange charging station | studio | no picture: studio main only 319px; others keep fan, hand, cup, callouts |  |
+| 985 | 18931 | Foldable keyboard + wireless mouse | studio | no picture: studio main drops the mouse; raw photos carry text; set incomplete |  |
+| 986 | 17608 | Portable dimmable LED lamp | studio | pass (whole teal LED work lamp beside its box on white, no text) | c364b9d7 |
+| 987 | 16863 | DLC multi-purpose camping lantern | studio | pass (studio main: DLC telescopic lantern on tripod, clean cutout, 528px) | f0123bf1 |
+| 988 | 15919 | DENX 120000mAh power bank | studio | no picture: studio results under 400px (286-390), cables clipped, props and labels |  |
+| 989 | 13199 | Sink cleaning tool holder | studio | pass (pink sink tray, rails and box laid out on grey, no text) | 43133fa9 |
+| 990 | 13061 | Portable charcoal grill | studio | pass (whole black kettle charcoal grill on wheels, plain grey, no text) | a85bdff6 |
+| 991 | 12761 | RGB stereo soundbar speaker | studio | no picture: studio keeps plinth, waveform graphics or dimension-line remnants; small |  |
+| 992 | 9861 | Double garment rack | studio | pass (studio main: white double-bar garment rack alone, clean outline, 428px) | e58db6b9 |
+| 993 | 4706 | Feather cleaning duster stick | studio | pass (studio main: grey microfibre extendable duster, full pole, 412px) | 6bc6e8c9 |
+| 994 | 20151 | Foldable vertical clothes drying rack | studio | no picture: single photo: inset circles, drawn text, collage of panels |  |
+| 995 | 9706 | Cordless handheld vacuum 3-in-1 | studio | no picture: both photos are text-heavy collages with insets and accessories panels |  |
+| 996 | 23205 | Ruay motion-sensor light strip + tape | studio | no picture: collage of two panels with plus sign, text and checklist |  |
+| 997 | 23189 | Kitchen bundle ceramic stove 3500W, mincer | studio | no picture: text banner collage of three appliances with ingredients and badges |  |
+| 998 | 18987 | SADOER collagen skincare set 6-in-1 | studio | no picture: best raw shows 6 pieces in box but box cropped at frame edges |  |
+| 999 | 19205 | Spy device detector | studio | pass (studio main: black handheld spy detector with antenna, clean, 464px) | 44625d85 |
+| 1000 | 19059 | 3-in-1 charging station | studio | no picture: studio main only 357px; others keep phone, box, props and labels |  |
 | 1001 | 17432 | Binoculars 21mm, 1000m view | studio |  |  |
 | 1002 | 13523 | DLC vacuum cleaner 1400W | studio |  |  |
 | 1003 | 13425 | Magnetic suction phone holder wireless charger | studio |  |  |
