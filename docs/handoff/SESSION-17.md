@@ -262,3 +262,13 @@ verdict" and "Taager photo"). Nothing was restored: these products also need Due
 
 Overturned on the full-size look: UAE 22829 (the box print says lipstick, our title says eye-shadow pen). The studio was
 tried on 14 products in these two queues and passed none.
+
+### Egypt 15 Dec queue (`market-check-eg-queue-2026-12-15.md`, 241 rows): picture verdicts
+
+| Done | Pass | No picture |
+|---|---|---|
+| Rows 1-50 (3 passes via the studio) | 19 | 31 |
+
+Overturned on review: 17552 (studio cut leaves a fringe), 20567 (title says BRAUN, the brand is not visible), 7612
+(cable cropped). For the page session: 10518 "electric water sprayer" is a gel blaster (weapon look-alike check);
+3281 child safety seat for the car (check against "vehicle parts"); 12958 knee brace (no medical claims).
