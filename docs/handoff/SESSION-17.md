@@ -148,6 +148,7 @@ check it against the no-fashion rule before a page.
 | Rows 837-900 (studio rows; 10 of the passes via the studio) | 15 | 49 |
 | Rows 901-950 (studio rows; 13 of the passes via the studio) | 20 | 30 |
 | Rows 951-1,000 (studio rows; 8 of the passes via the studio) | 15 | 35 |
+| Rows 1,001-1,050 (studio rows; 10 of the passes via the studio) | 13 | 37 |
 | Batch B rows 176-275 | 75 | 25 |
 
 Overturned on spot-checks: 18125 (heater table: the clean photo adds firewood logs that are not included).
@@ -201,4 +202,9 @@ For the page session (rows 951-1,000): 23065 (Ruay-style 60 cm sensor light bar)
 same bar in two lengths (twin check); 21664 failed because the photos show a DENX label maker, not the photo printer
 in the title.
 
-Next: studio rows from 1,001, 25 at a time.
+Rows 1,001-1,050: overturned 21430 (Ruay grinder: the studio cut keeps the drawn glow ring at the lid). For the page
+session: 23162 "Silver Crest" meat chopper (brand look-alike check: SilverCrest is a retailer's own brand);
+16851 rehab hand-training glove (no medical claims); 21595 rodent-repellent tablets (check what the pack says before a
+page).
+
+Next: studio rows from 1,051, 25 at a time.
