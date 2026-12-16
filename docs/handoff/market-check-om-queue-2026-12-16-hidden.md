@@ -49,3 +49,9 @@ Answer in `docs/handoff/market-check-verdicts-om-<date>.md`: one line per Taager
 | 26 | 19485 | OM050301ASAA99 | لعبة العصي المغناطيسية للأطفال لبناء الأشكال وتنمية التفكير | kids | 0 of 7 |
 | 27 | 16571 | OM040108AOOP99 | جهاز مساج للرقبة والكتفين بالعجن والتدفئة | wellness | 0 of 7 |
 | 28 | 22094 | OM050AL200100 | طقم أربطة مقاومة للتمارين المنزلية بمقاييس من 4.5 إلى 13.6 كجم | wellness | 0 of 2 |
+
+## Also: hidden as not on the order site, no verdict on file (1)
+
+| Taager id | SKU | Product |
+|---|---|---|
+| 21289 | OM030401KN0000BH | DLC electric cooker 1250 W for home and camping |
