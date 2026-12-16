@@ -269,6 +269,7 @@ tried on 14 products in these two queues and passed none.
 |---|---|---|
 | Rows 1-50 (3 passes via the studio) | 19 | 31 |
 | Rows 51-100 (4 passes via the studio) | 14 | 36 |
+| Rows 101-150 (3 passes via the studio) | 12 | 38 |
 
 Overturned on review: 17552 (studio cut leaves a fringe), 20567 (title says BRAUN, the brand is not visible), 7612
 (cable cropped). For the page session: 10518 "electric water sprayer" is a gel blaster (weapon look-alike check);
@@ -276,6 +277,9 @@ Overturned on review: 17552 (studio cut leaves a fringe), 20567 (title says BRAU
 Rows 51-100: overturned 2189 (Spider-Man print: licensed character), 14901 (title says Olay, the jar says Oli Paradise),
 16842 (title says 2 sets, the photo shows one), 7702 (refill-bag count not shown). For the page session: 11393 HI-SMILE
 (check it is the genuine brand, not a look-alike); 20711 gel insoles (check it is not sold by shoe size).
+Rows 101-150: overturned 16052 (the photos mix two different earbuds, green Soundcore R90i and a black-and-white pair;
+which one ships is unclear). Helpers failed a Glock-branded water gun and a licensed-character fan. For the page session:
+12001 IPL hair-removal device (no medical claims).
 
 ### Saudi "video" rows: frames tried
 
@@ -283,3 +287,8 @@ The six Saudi 15 Dec rows marked "video" (17813, 16363, 20697, 20646, 12429, 888
 videos (a frame every 1-2 s, then full size). None passes: drawn text on every frame that shows the whole product, or the
 product cropped in every clean frame (the fan's base, the crib's end), or a set never shown whole (17813 serum alone). The
 Saudi 15 Dec queue stays at 610 pass and 580 no picture.
+
+### Live QA after the Egypt and Iraq restores
+
+"Staging storefront QA (live)" with every product, eg and iq (run 49776219213): 332 product pages checked, 0 with problems;
+the sitemaps list 49 of 49 (eg) and 116 of 116 (iq) products.
