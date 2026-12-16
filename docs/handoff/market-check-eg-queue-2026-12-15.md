@@ -70,56 +70,56 @@ Picture-ready: 241 (191 photo, 50 studio, 0 video). Moved to the pictures list: 
 | 48 | 9072 | Portable heater | photo | no picture: all photos carry text, icons, heat-wave graphics or remote and wall scene |  |
 | 49 | 15655 | Pet hair removal and grooming brush | photo | pass (orange pet grooming brush on white, whole, no text) | e713edd5 |
 | 50 | 7561 | Modern grater | photo | no picture: all photos text, collage or dimension lines; studio result lost the crank handle |  |
-| 51 | 21832 | Electric hair smoothing machine | photo |  |  |
-| 52 | 11138 | Bag sealer, 2 pieces | photo |  |  |
-| 53 | 10515 | Mini clip fan | photo |  |  |
-| 54 | 9742 | Earldom PD20 magnetic power bank 15W | photo |  |  |
-| 55 | 467 | Nova electronic mosquito zapper | photo |  |  |
-| 56 | 18343 | Oval mirror sticker 30x40, 2 pieces | photo |  |  |
-| 57 | 21387 | Smart auto-off charger + 2-in-1 cable | photo |  |  |
-| 58 | 10813 | Satin pillowcase 48x70cm, 2 pieces | photo |  |  |
-| 59 | 4474 | Magnetic sticks building set 64 pieces | photo |  |  |
-| 60 | 2189 | Transforming robot toy car | photo |  |  |
-| 61 | 21353 | Camping gas stove + gas torch | photo |  |  |
-| 62 | 19367 | Vegetable peeler + fruit and vegetable washer | photo |  |  |
-| 63 | 18858 | Kids gift boxes, boys and girls | photo |  |  |
-| 64 | 18649 | Jacquard fur duvet cover set beige | photo |  |  |
-| 65 | 18577 | Palm-shaped date bowl with light | photo |  |  |
-| 66 | 18067 | Deep cleaning spray, 2 pieces | photo |  |  |
-| 67 | 17738 | Vacuum blower + glass cleaning sponge | photo |  |  |
-| 68 | 17639 | Shoe cleaning kit, 4 pieces | photo |  |  |
-| 69 | 13294 | Fur duvet 220x235 + 2 satin pillowcases | photo |  |  |
-| 70 | 10865 | Rechargeable oscillating fan | photo |  |  |
-| 71 | 7151 | Crystal touch table lamp | photo |  |  |
-| 72 | 4023 | Teeth whitening pen | photo |  |  |
-| 73 | 8138 | Portable handheld steam iron | photo |  |  |
-| 74 | 13166 | Glowing jellyfish lamp | photo |  |  |
-| 75 | 5272 | Carbon fibre steering wheel cover, 2 pieces | photo |  |  |
-| 76 | 16842 | Absorbent mat set, 2 sets | photo |  |  |
-| 77 | 4372 | Fridge juice dispenser | photo |  |  |
-| 78 | 21529 | Spray mop + Pink Stuff + 3 cleaning sprays | photo |  |  |
-| 79 | 21524 | Pink Stuff + 3 multipurpose bubble sprays | photo |  |  |
-| 80 | 20063 | Tablecloth + 8 dining chair covers | photo |  |  |
-| 81 | 19785 | Interlock sofa covers off-white, 3 pieces | photo |  |  |
-| 82 | 18782 | Ramadan sofa set covers, napkins, runner, cushions | photo |  |  |
-| 83 | 18653 | Ramadan sofa covers beige, 3 pieces | photo |  |  |
-| 84 | 18485 | Table runner + 2 cushion covers | photo |  |  |
-| 85 | 18278 | Steel-wood 2-tier dish rack + 8 plates | photo |  |  |
-| 86 | 16637 | One Step hair brush + hair serum | photo |  |  |
-| 87 | 16056 | Flower bubble maker toy | photo |  |  |
-| 88 | 14905 | Olay Paradise mango yogurt body lotion | photo |  |  |
-| 89 | 14901 | Olay Paradise camel milk white musk lotion | photo |  |  |
-| 90 | 11393 | HI-SMILE Red Velvet teeth whitening | photo |  |  |
-| 91 | 8151 | Magic heating wire | photo |  |  |
-| 92 | 7702 | Refill bags for bag sealer | photo |  |  |
-| 93 | 10516 | LED flashlight + emergency power bank | photo |  |  |
-| 94 | 13515 | Large sofa cover set + 3 napkins brown | photo |  |  |
-| 95 | 20711 | Gel shoe insoles anti-shock | photo |  |  |
-| 96 | 23105 | Magic cleaning sponge | photo |  |  |
-| 97 | 23099 | Silicone ice cube mould | photo |  |  |
-| 98 | 19623 | Sausage stuffer with 3 steel tubes | photo |  |  |
-| 99 | 14128 | Camping gas stove | photo |  |  |
-| 100 | 22293 | Wearable grey blanket + portable heater 1500W | photo |  |  |
+| 51 | 21832 | Electric hair smoothing machine | photo | pass (studio main: black mini shaver whole, inset circle and background removed) | 0390a593 |
+| 52 | 11138 | Bag sealer, 2 pieces | photo | no picture: only one sealer per clean photo, title sells 2; pink-scene shot has text/badge |  |
+| 53 | 10515 | Mini clip fan | photo | no picture: fan clip base cropped at bottom, black-cutout fringes; other photo has text |  |
+| 54 | 9742 | Earldom PD20 magnetic power bank 15W | photo | pass (whole Earldom magnetic power bank on white, no overlay text) | 38a93f5f |
+| 55 | 467 | Nova electronic mosquito zapper | photo | no picture: all photos carry Arabic text/icons or crop the unit; studio results cropped or ghosted |  |
+| 56 | 18343 | Oval mirror sticker 30x40, 2 pieces | photo | no picture: clean photos show one oval mirror, title sells 2; two-mirror photo has text badge |  |
+| 57 | 21387 | Smart auto-off charger + 2-in-1 cable | photo | no picture: mismatch: photos show lifestyle collage and a different KUWAJIA box device, no charger+cable |  |
+| 58 | 10813 | Satin pillowcase 48x70cm, 2 pieces | photo | no picture: one pillowcase only, or dimension lines, or text/badge banners; no clean pair |  |
+| 59 | 4474 | Magnetic sticks building set 64 pieces | photo | no picture: clean white shot is four separate builds, count unclear; others text, hands, kids |  |
+| 60 | 2189 | Transforming robot toy car | photo | no picture: overturned: Spider-Man print on the toy (licensed character, never sold) |  |
+| 61 | 21353 | Camping gas stove + gas torch | photo | pass (studio main: stove and gas torch together on white, badges removed) | eb7c6242 |
+| 62 | 19367 | Vegetable peeler + fruit and vegetable washer | photo | no picture: peeler and washer never shown together cleanly; photos have text, collages, hands |  |
+| 63 | 18858 | Kids gift boxes, boys and girls | photo | no picture: boys and girls boxes never together cleanly; combined shot has text and gift scene |  |
+| 64 | 18649 | Jacquard fur duvet cover set beige | photo | pass (beige jacquard fur comforter plus 2 pillow covers in bedroom, no text) | f06806ca |
+| 65 | 18577 | Palm-shaped date bowl with light | photo | no picture: palm date bowl clean photos crop palm leaf tips or plate edge |  |
+| 66 | 18067 | Deep cleaning spray, 2 pieces | photo | no picture: 2-can shot cropped at bottom; others single can, hand, or text badge |  |
+| 67 | 17738 | Vacuum blower + glass cleaning sponge | photo | no picture: vacuum and sponge never together cleanly; studio ate vacuum nozzle, text on scene shot |  |
+| 68 | 17639 | Shoe cleaning kit, 4 pieces | photo | no picture: no photo shows 4 bags; photos have text, hands, washer, shoes not included |  |
+| 69 | 13294 | Fur duvet 220x235 + 2 satin pillowcases | photo | no picture: mismatch: photo shows striped blue-red blanket, no pillowcases, not brown fur duvet |  |
+| 70 | 10865 | Rechargeable oscillating fan | photo | no picture: raw shot crops several fans at edge; other has text, fan too small for studio |  |
+| 71 | 7151 | Crystal touch table lamp | photo | no picture: raw photos have text, collage or box; studio cutout only 335 px |  |
+| 72 | 4023 | Teeth whitening pen | photo | pass (whole dazzling WHITE pen with cap on black, no overlay text) | 3648fb3e |
+| 73 | 8138 | Portable handheld steam iron | photo | no picture: iron raw crops or has text/hand; studio cutout cord cropped at edge |  |
+| 74 | 13166 | Glowing jellyfish lamp | photo | no picture: raw shots text/collage with extra lamps; studio cutouts cropped at edge or tiny |  |
+| 75 | 5272 | Carbon fibre steering wheel cover, 2 pieces | photo | pass (studio all: both red carbon cover halves on white, Chinese text removed) | dd24dee7 |
+| 76 | 16842 | Absorbent mat set, 2 sets | photo | no picture: overturned: title sells 2 sets, the photo shows one set |  |
+| 77 | 4372 | Fridge juice dispenser | photo | pass (whole drink dispenser on plain white block, no text) | 078919cc |
+| 78 | 21529 | Spray mop + Pink Stuff + 3 cleaning sprays | photo | no picture: only a text/badge ad collage shows mop, paste, 3 sprays; studio left text and badge |  |
+| 79 | 21524 | Pink Stuff + 3 multipurpose bubble sprays | photo | no picture: set shown only in ad collage with text, badges; no clean photo of all items |  |
+| 80 | 20063 | Tablecloth + 8 dining chair covers | photo | no picture: clean scene shows fewer than 8 chair covers; full-set photo has overlaid text |  |
+| 81 | 19785 | Interlock sofa covers off-white, 3 pieces | photo | no picture: 3-piece count not shown; only one sofa with cushions, ad text or steps |  |
+| 82 | 18782 | Ramadan sofa set covers, napkins, runner, cushions | photo | no picture: no photo shows sofa cover, napkins, runner and cushions together; text on set shot |  |
+| 83 | 18653 | Ramadan sofa covers beige, 3 pieces | photo | no picture: 3 pieces not shown; single multicolour cover on sofa, title says beige |  |
+| 84 | 18485 | Table runner + 2 cushion covers | photo | no picture: cushions alone, or runner on table with sofa; set shot has Arabic title text |  |
+| 85 | 18278 | Steel-wood 2-tier dish rack + 8 plates | photo | no picture: set shot has text; studio cutout left glow, holes in rack wires |  |
+| 86 | 16637 | One Step hair brush + hair serum | photo | no picture: brush plus serum only in ad photo with ribbon, text, badge; no clean combined shot |  |
+| 87 | 16056 | Flower bubble maker toy | photo | pass (whole flower bubble toy on white with bubbles, no text) | 36b9fdec |
+| 88 | 14905 | Olay Paradise mango yogurt body lotion | photo | no picture: every photo has overlaid text or is a cropped close-up with hand/leaf |  |
+| 89 | 14901 | Olay Paradise camel milk white musk lotion | photo | no picture: overturned: title says Olay, the jar reads Oli Paradise (brand look-alike / mismatch) |  |
+| 90 | 11393 | HI-SMILE Red Velvet teeth whitening | photo | pass (whole hismile red velvet tube on red table with desserts, no text) | 6fdbb927 |
+| 91 | 8151 | Magic heating wire | photo | no picture: heat-shrink tube photos all have inset circles, text or lists |  |
+| 92 | 7702 | Refill bags for bag sealer | photo | no picture: overturned: one bag shown; the pack count of the refill bags is not shown |  |
+| 93 | 10516 | LED flashlight + emergency power bank | photo | no picture: torch photos show inset night shot, small tripod, hand, or Arabic ad text |  |
+| 94 | 13515 | Large sofa cover set + 3 napkins brown | photo | no picture: mismatch: photo is a bagged brown fleece with a person's legs, not the cover set |  |
+| 95 | 20711 | Gel shoe insoles anti-shock | photo | pass (pair of gel insoles on white, no text) | ed3274c4 |
+| 96 | 23105 | Magic cleaning sponge | photo | pass (magic sponge pack in bag, whole, on white, printed brand only) | 2d92baf5 |
+| 97 | 23099 | Silicone ice cube mould | photo | pass (studio main: blue silicone ice-stick mould, whole, clean outline, 443px) | 55b1bf4a |
+| 98 | 19623 | Sausage stuffer with 3 steel tubes | photo | pass (sausage stuffer with 3 nozzles on dark background, no text) | 4f5412e8 |
+| 99 | 14128 | Camping gas stove | photo | pass (whole camping gas stove on soft background, no text) | 1c0cfd2b |
+| 100 | 22293 | Wearable grey blanket + portable heater 1500W | photo | no picture: no photo shows blanket and heater together without text; others show a person |  |
 | 101 | 12001 | IPL laser hair removal device | photo |  |  |
 | 102 | 21467 | Spray mop + Pink Stuff paste + dish rack | photo |  |  |
 | 103 | 13167 | Kids car race track | photo |  |  |

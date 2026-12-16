@@ -1249,12 +1249,12 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 | 1182 | 16824 | Reverse water gun | studio | no picture: all photos have text/callouts; studio gun only 366px small, hand shot has text |  |
 | 1183 | 19984 | Eid knife, grill and cutting board set | studio | no picture: photo is multi-item BBQ bundle with banner text and grill, lights; not clean |  |
 | 1184 | 12440 | Silicone pot holders, 2 pcs | studio | no picture: all photos have text; studio results under 400px or leave hooks/stray text |  |
-| 1185 | 17813 | SADEER lymphatic face brush + vitamin C serum | video | no picture: photos fail; video frames not tried: photo has drawn text, model face, serum and brush overlay, Lymphatic brush cut look |  |
-| 1186 | 16363 | Denix 240V wet and dry vacuum | video | no picture: photos fail; video frames not tried: clean photos crop hose/wand; badge photo has text; whole vacuum never fully in frame |  |
-| 1187 | 20697 | ATC 5-blade pedestal fan | video | no picture: photos fail; video frames not tried: single photo with drawn snow graphic, Arabic text and box; studio leaves text, edge |  |
-| 1188 | 20646 | Portable velvet baby crib | video | no picture: photos fail; video frames not tried: photo has drawn text, icon, inset circle collage; not clean |  |
-| 1189 | 12429 | Kitchen apron with two towels | video | no picture: photos fail; video frames not tried: photo worn by person with orange text banners drawn over apron |  |
-| 1190 | 8884 | Long range mobile binoculars | video | no picture: photos fail; video frames not tried: photo shows monocular on phone with hand, drawn text and button; phone not included |  |
+| 1185 | 17813 | SADEER lymphatic face brush + vitamin C serum | video | no picture: video frames tried (16 s): every brush frame carries drawn text; the one clean frame shows the serum alone, so the set is never whole |  |
+| 1186 | 16363 | Denix 240V wet and dry vacuum | video | no picture: video frames tried (21 s): drawn text and emoji on every frame; the whole vacuum is never in frame |  |
+| 1187 | 20697 | ATC 5-blade pedestal fan | video | no picture: video frames tried (88 s, unboxing): once assembled, the base is always cropped; no frame shows the whole fan |  |
+| 1188 | 20646 | Portable velvet baby crib | video | no picture: video frames tried (37 s): the crib is cut off at the bottom in every clean frame and sits on plastic wrap; others carry drawn text |  |
+| 1189 | 12429 | Kitchen apron with two towels | video | no picture: video frames tried (10 s): a drawn title bar on every frame, and the apron is only shown worn |  |
+| 1190 | 8884 | Long range mobile binoculars | video | no picture: video frames tried (18 s): drawn text on every frame showing the whole monocular; clean frames show only the phone screen |  |
 
 ## 3. Left out by the session's name read (535)
 

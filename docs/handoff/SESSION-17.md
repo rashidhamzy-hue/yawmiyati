@@ -268,7 +268,18 @@ tried on 14 products in these two queues and passed none.
 | Done | Pass | No picture |
 |---|---|---|
 | Rows 1-50 (3 passes via the studio) | 19 | 31 |
+| Rows 51-100 (4 passes via the studio) | 14 | 36 |
 
 Overturned on review: 17552 (studio cut leaves a fringe), 20567 (title says BRAUN, the brand is not visible), 7612
 (cable cropped). For the page session: 10518 "electric water sprayer" is a gel blaster (weapon look-alike check);
 3281 child safety seat for the car (check against "vehicle parts"); 12958 knee brace (no medical claims).
+Rows 51-100: overturned 2189 (Spider-Man print: licensed character), 14901 (title says Olay, the jar says Oli Paradise),
+16842 (title says 2 sets, the photo shows one), 7702 (refill-bag count not shown). For the page session: 11393 HI-SMILE
+(check it is the genuine brand, not a look-alike); 20711 gel insoles (check it is not sold by shoe size).
+
+### Saudi "video" rows: frames tried
+
+The six Saudi 15 Dec rows marked "video" (17813, 16363, 20697, 20646, 12429, 8884) were tried with frames from Taager's own
+videos (a frame every 1-2 s, then full size). None passes: drawn text on every frame that shows the whole product, or the
+product cropped in every clean frame (the fan's base, the crib's end), or a set never shown whole (17813 serum alone). The
+Saudi 15 Dec queue stays at 610 pass and 580 no picture.
