@@ -87,3 +87,22 @@ Scratch folder `/tmp/claude-0/s/930219720553/scratchpad/s17`: `step1.json` (item
 (contact sheets), `look.py` (final look), `mk_restore.py <store> <items> <final> <out.sql> <header>` (migration
 writer), `JUDGE-BRIEF.md` (helper brief). Integrity export on `brain-session` (`integrity/<store>.json`) gives every
 listing with Taager's photo list.
+
+## Duet batch A1, Saudi hidden queue rows 1-60 (16 Dec 2026, after the owner's message)
+Verdicts: `market-check-verdicts-sa-2026-12-16-hidden-A1.md` (37 pass, 21 fail, 2 drop). Migration
+`20261218120300_s17_sa_duet_A1.sql`:
+- **13 passes shown again** after a full-size look at the main picture and gallery: 19595 kitchen wipes, 11452 fridge
+  lock, 15347 UV umbrella, 18904 clothes dryer, 13205 ironing board, 10568 baby swim float, 14723 potty ladder, 15951
+  kids scooter, 19043 face massager, 21043 windshield cover, 20042 marble wall panels, 12307 trolley (stairs photo),
+  18444 microfiber roll (hands photo).
+- **24 passes stay hidden for their pictures** (reason written on each row): added text or badges (15047, 4177, 23086,
+  21879, 21994, 21171, 21187, 23017, 18284), collages or insets (9415, 14121, 13207, 18473, 5896), box only (22351,
+  12739, 15305), fewer pieces shown than sold (21796, 21761, 17526; 17526's page also claims hair growth), items not
+  included or missing the sponge (18604, 13433), arrows or a watermark (15633), photo brand differs from the title
+  (9869: Cyber Silver Crest vs DLC). They come back when Taager adds a passing photo.
+- **Retired:** 20 fails as dearer than market (21453 was already retired on 15 Dec), the 2 drops as never sold (19465
+  brand look-alike, 21540 medicine claim), and 11244 the 110 V hair and beard comb (owner: Gulf mains are 220-240 V).
+- Then a by-hand Saudi run.
+
+## Paused until Saturday 19 Dec, 11 pm Beirut (owner)
+Next: Saudi batch A rows 61-129 when Duet answers, then the other queue files, store by store.
