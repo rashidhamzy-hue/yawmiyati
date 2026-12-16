@@ -151,6 +151,8 @@ check it against the no-fashion rule before a page.
 | Rows 1,001-1,050 (studio rows; 10 of the passes via the studio) | 13 | 37 |
 | Rows 1,051-1,100 (studio rows; 7 of the passes via the studio) | 11 | 39 |
 | Rows 1,101-1,175 (studio rows; 12 of the passes via the studio) | 20 | 55 |
+| Rows 1,176-1,190 (9 studio and the 6 "video" rows; 1 pass via the studio) | 1 | 14 |
+| **Whole queue, 1,190 rows** (61 passes via the studio) | **610** | **580** |
 | Batch B rows 176-275 | 75 | 25 |
 
 Overturned on spot-checks: 18125 (heater table: the clean photo adds firewood logs that are not included).
@@ -217,4 +219,11 @@ Rows 1,101-1,175: overturned 22716 (4-in-1 spray bottles: the studio cut shows o
 session: 17564 and 17432 are both 21 mm binoculars (twin check); 22489 teeth-whitening strips and the whitening
 toothpastes 18274 and 16267 (no medical claims).
 
-Next: rows 1,176-1,190 (the last 15, including the 6 "video" rows 1,185-1,190).
+**The 15 Dec queue is fully judged (1,190 of 1,190).** The 6 "video" rows (1,185-1,190) were judged on their Taager
+photos; none passed and their video frames were not tried (reason "photos fail; video frames not tried"), so a later
+session may still try frames for them. 8884 "mobile binoculars" is a monocular shown clipped to a phone: check it is
+not a phone accessory before any page.
+
+What comes next (not this session): a product gets a page only if it passes both the picture verdict here and Duet's
+market verdict. Pages start from Saturday, one store at a time, per `SESSION-MODE.md`; studio passes need their studio
+picture made again and recorded (`STUDIO-HELPER-BRIEF.md`).
