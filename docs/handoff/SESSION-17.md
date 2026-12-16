@@ -477,12 +477,39 @@ each goes to `market-check-<store>-queue-2026-12-17-leftout.md` for Duet; pages 
 - Two products had no cached research; research was skipped (`control/iq-s17-lo1-skip.json`), so the publish needs `price_check`.
 - 15936 (desert cooler) uses a studio main picture: studio upload before the picture migration.
 
-### Egypt left-out: 116 re-judged, 33 pass (build waits for Iraq)
+### Egypt wave eg-s17-lo1 (run 5685d643-8332-4a0e-985a-c2f184f97129): 116 re-judged, 33 pass, 26 pages ready
 
-- Queue for Duet: `market-check-eg-queue-2026-12-17-leftout.md` (33 rows).
-- Session look overruled 10 judge passes: 544, 4129, 20710 (cropped), 11610, 10511, 13605, 18578 (props not included), 17851 (US plug), 2400 (colour does not match), 1811 (face visor, worn).
+- Queue for Duet: `market-check-eg-queue-2026-12-17-leftout.md` (33 rows; none had a market verdict).
+- Session's full-size look overruled the judges on: 544 (the shade is cropped at the edges, held by hands); 4129 (pieces cropped at the photo edge); 20710 (the nozzles are cut off at the bottom edge); 11610 (glasses and vase on the nightstand are not included); 10511 (plate of cucumbers is not included); 17851 (not sold: US flat-pin plug adapter shown, does not suit Egypt); 2400 (the curtain colour in the room photo does not match the product's other photos); 13605 (book, cup and glasses on the bed, and the pillowcases are not shown clearly); 18578 (plate and lime around the mug are not included); 1811 (not sold: a face visor is worn on the face).
+- Refused at the page step (no page, stays out): 12023 (badge says 3.5 hp, title says 3 hp); 12145 (three colours shown, data gives one); 13167 (different versions shown; 13 pieces on the photo, data says 12); 13832 (no box contents in the data; photo also shows an electric pump); 10856 (photo shows six builds and not the battery unit and base in the data); 14399 (pink and teal branded brush shown, data says black); 17387 (jar labels say 100 g and 200 g, data says 300 ml; a brush not in the box list).
+- Approved main picture per product (a reused page keeps its old picture verdict, `main_ok` false: after publish, a
+  picture migration `swap`s this photo first; a studio row needs the studio upload first):
+  16130 `c51be306`, 4944 `20a2f02b`, 18484 `bf6aadb6`, 20714 `9120e849`, 10519 `4a00d6ef`, 21160 `548e201a`, 2787 `d44d2537`, 2550 `a20c8394`, 13643 `b7dc6e17`, 2850 `18c28379`, 547 `03WLHB97`, 12065 `34353f4c` (studio main), 12535 `53336f95`, 18517 `197bed8f`, 10666 `e3c042d5`, 13812 `408a350d`, 13361 `f8f72af6`, 2815 `4065730e` (studio main), 7409 `965460dd`, 7501 `1e257d8b`, 7695 `69c9a8c0`, 21747 `77b9ef56`, 15961 `0ff7704b` (studio main), 19788 `3a1ee7f5`, 9570 `8f85784d`, 19139 `d1f5ffdd`.
+- One product had no cached research; research was skipped (`control/eg-s17-lo1-skip.json`), so the publish needs `price_check`.
 
-### Saudi left-out: 73 re-judged (78 minus 5 already listed), 9 pass
+### Saudi Arabia wave sa-s17-lo1 (run 3d88f3df-29d3-46cf-a1a5-3d5abaff0523): 73 re-judged, 9 pass, 6 pages ready
 
-- Queue for Duet: `market-check-sa-queue-2026-12-17-leftout.md` (9 rows).
-- Session look overruled 6 judge passes: 22082 (remote not shown), 15023 (kit not shown), 22716 (bottles not shown), 13255 (two brushes, one sold; cellulite claim), 16470 (medicated urea and salicylic cream), 21627 (table cover, title says furniture).
+- Queue for Duet: `market-check-sa-queue-2026-12-17-leftout.md` (9 rows; none had a market verdict).
+- Session's full-size look overruled the judges on: 22082 (the wireless remote named in the title is not shown); 15023 (only the clipper is shown, not the combs, charger and brush of the kit); 22716 (the 4 bottles inside the case are not shown); 13255 (photo shows two brushes, title sells one; title makes a cellulite claim); 16470 (not sold: 40% urea with salicylic acid is a medicated foot cream); 21627 (a clear table-style cover, title says furniture covers).
+- Refused at the page step (no page, stays out): 13582 (two body colours in the photos, no colour choice); 14123 (concentrator nozzle in the data is not in any photo); 19823 (scoop in the data is not in any photo).
+- Approved main picture per product (a reused page keeps its old picture verdict, `main_ok` false: after publish, a
+  picture migration `swap`s this photo first; a studio row needs the studio upload first):
+  21704 `12627695` (studio main), 22715 `81a17174` (studio main), 22065 `9a839bb7` (studio main), 22416 `620eb61f` (studio main), 4458 `39bd67d7`, 21170 `bec73577`.
+- Studio main pictures (21704, 22065, 22416, 22715): studio upload before the picture migration at publish.
+
+### Left-out re-judge: totals (16 Dec evening)
+
+| Store | Re-judged | Picture pass | Pages ready (awaiting_review) | Run |
+|---|---|---|---|---|
+| UAE | 61 | 17 | 14 | a98ed111 |
+| Oman | 42 | 14 | 12 | 45a84445 |
+| Iraq | 165 | 53 | 37 | fdf7930a |
+| Egypt | 116 | 33 | 26 | 5685d643 |
+| Saudi | 73 | 9 | 6 | 3d88f3df |
+| **All** | **457** | **126** | **95** | |
+
+Nothing is published. Every pass is in `market-check-<store>-queue-2026-12-17-leftout.md` for Duet; a pass refused at the
+page step is listed above and may be skipped. To publish a store after Duet's verdicts: retire the market fails from the
+held run as "dearer than market", publish the rest with `price_check`, then the picture migration (`swap` the approved
+photo first; studio rows need the studio upload first), then the store's checks (price audit, twins, pictures,
+integrity, amounts all 0) and its live QA, then "Taager add all" for that store.
