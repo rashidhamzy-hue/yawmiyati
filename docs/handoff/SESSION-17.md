@@ -137,9 +137,11 @@ check it against the no-fashion rule before a page.
 | Done | Pass | No picture |
 |---|---|---|
 | Batch A rows 1-100 | 56 | 44 |
+| Batch A rows 101-150 | 27 | 23 |
+| Batch B rows 151-175 | 13 | 12 |
 
 Overturned on spot-checks: 18125 (heater table: the clean photo adds firewood logs that are not included).
 Flags for the page session, not picture faults: 9626 (Toppik fibres) and 9840 (Ombre Noir perfume) need the
 brand look-alike check; 19617 and 20574 fail because the photos show another product than the title.
 
-Next: batch A rows 101-150, then batch B onward, 25 at a time.
+Next: batch B from row 176, then C onward, 25 at a time.
