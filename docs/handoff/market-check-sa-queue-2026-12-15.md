@@ -725,111 +725,111 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 | 673 | 20183 | 15-hole garden sprinkler | photo | pass (whole oscillating sprinkler on white, no text) | bfd23045 |
 | 674 | 19954 | Hand fan for charcoal lighting | photo | pass (pink charcoal fan on white, no text) | 589b8c5e |
 | 675 | 19808 | Nasal breathing strips | photo | pass (nasal strips pouch of 6 on white, print only) | 66073f9c |
-| 676 | 19765 | Vegetable and French fries cutter | photo |  |  |
-| 677 | 19405 | Suction phone holder | photo |  |  |
-| 678 | 19034 | Natural whitening toothpaste | photo |  |  |
-| 679 | 18266 | Mini micellar water dispenser | photo |  |  |
-| 680 | 18199 | SADOER nicotinamide body lotion | photo |  |  |
-| 681 | 14212 | Retractable power strip with USB | photo |  |  |
-| 682 | 14125 | LED magnetic hand rest | photo |  |  |
-| 683 | 13255 | Dry body exfoliation brush | photo |  |  |
-| 684 | 13223 | Instant lip plumper | photo |  |  |
-| 685 | 12165 | Brow fixing wax pen | photo |  |  |
-| 686 | 12163 | Scented body talc powder | photo |  |  |
-| 687 | 11090 | Rosemary hair mask | photo |  |  |
-| 688 | 6705 | Electronic mosquito killer | photo |  |  |
-| 689 | 4586 | Star and moon decoration lights | photo |  |  |
-| 690 | 4484 | Star and crescent curtain lights with remote | photo |  |  |
-| 691 | 22613 | Aluminium stove and oven covers | photo |  |  |
-| 692 | 17371 | USB rechargeable plasma lighter | photo |  |  |
-| 693 | 22251 | Toe corrector | photo |  |  |
-| 694 | 6277 | Foot care spray 100ml | photo |  |  |
-| 695 | 15966 | Dinex body analysis scale | photo |  |  |
-| 696 | 12301 | 6-in-1 luggage bag organizer | photo |  |  |
-| 697 | 16981 | Inner thigh and glute trainer | photo |  |  |
-| 698 | 20272 | Large electric slicer and grater | photo |  |  |
-| 699 | 19898 | Anti-scratch surface protector film | photo |  |  |
-| 700 | 19895 | Qatayef maker | photo |  |  |
-| 701 | 19894 | Safe smart mandoline slicer | photo |  |  |
-| 702 | 19892 | Fridge door lock | photo |  |  |
-| 703 | 19890 | Marble alternative panels 30x60 2-pack | photo |  |  |
-| 704 | 19887 | Grape leaf rolling tool | photo |  |  |
-| 705 | 19882 | Eid star and crescent lights | photo |  |  |
-| 706 | 18437 | SKY FIX floor and wall repair paste | photo |  |  |
-| 707 | 17888 | Peter Thomas Roth instant eye firming cream | photo |  |  |
-| 708 | 13168 | Fruit pit remover tool | photo |  |  |
-| 709 | 13025 | USB to Type-C cable | photo |  |  |
-| 710 | 13021 | Type-C to Type-C cable | photo |  |  |
-| 711 | 12897 | AHA face toner spray | photo |  |  |
-| 712 | 11887 | Lip night mask | photo |  |  |
-| 713 | 11504 | Manual steel slicer | photo |  |  |
-| 714 | 8898 | Bluetooth keyboard | photo |  |  |
-| 715 | 5602 | Solar powered floodlight | photo |  |  |
-| 716 | 5427 | Selfie stick | photo |  |  |
-| 717 | 22526 | Universal device controller | photo |  |  |
-| 718 | 19966 | Cutting board set | photo |  |  |
-| 719 | 12966 | Ultrasonic pest repeller | photo |  |  |
-| 720 | 12597 | Wall charger | photo |  |  |
-| 721 | 11248 | Dudu Osun soap | photo |  |  |
-| 722 | 19947 | Mesh repair patch and drain protector 20-pack | photo |  |  |
-| 723 | 22491 | UV counterfeit money detector | photo |  |  |
-| 724 | 22341 | Scorpion-style car phone holder | photo |  |  |
-| 725 | 21060 | Three-finger phone grip | photo |  |  |
-| 726 | 20267 | Portable LED pen light | photo |  |  |
-| 727 | 15169 | LED baseball bat toy | photo |  |  |
-| 728 | 14521 | Magic flying ball toy | photo |  |  |
-| 729 | 13967 | Handheld electronic XO game | photo |  |  |
-| 730 | 12849 | Rotating device holder | photo |  |  |
-| 731 | 12836 | Hand and foot moisturising stick, blue | photo |  |  |
-| 732 | 12714 | Pink hand and foot moisturising stick | photo |  |  |
-| 733 | 12646 | 360 rotating tablet holder | photo |  |  |
-| 734 | 12611 | Noise-cancelling wireless earphones | photo |  |  |
-| 735 | 12576 | Vertical Bluetooth mouse | photo |  |  |
-| 736 | 12564 | Noise-cancelling wireless earphones | photo |  |  |
-| 737 | 12393 | Bluetooth karaoke speaker with microphone | photo |  |  |
-| 738 | 12367 | Mini wireless lavalier microphone | photo |  |  |
-| 739 | 12322 | Turmeric soap | photo |  |  |
-| 740 | 12276 | Tow rope | photo |  |  |
-| 741 | 11063 | Multi-use binocular with flashlight | photo |  |  |
-| 742 | 8559 | Rosemary oil | photo |  |  |
-| 743 | 7842 | Charcoal teeth whitening powder | photo |  |  |
-| 744 | 6674 | Water pumping connector | photo |  |  |
-| 745 | 6114 | Wireless power bank 10000mAh | photo |  |  |
-| 746 | 5808 | Selfie stick tripod | photo |  |  |
-| 747 | 10407 | Solder wire spool 25g | photo |  |  |
-| 748 | 12031 | Double-sided tape | photo |  |  |
-| 749 | 18528 | Pot handle cover | photo |  |  |
-| 750 | 18443 | Hand towel | photo |  |  |
+| 676 | 19765 | Vegetable and French fries cutter | photo | pass (all cutter parts and handle laid out on white, no text) | 5fab490e |
+| 677 | 19405 | Suction phone holder | photo | no picture: every photo has Arabic/English text, phone, collage panels or 10kg graphic |  |
+| 678 | 19034 | Natural whitening toothpaste | photo | pass (toothpaste tube and its box on white, no text) | eb53ba03 |
+| 679 | 18266 | Mini micellar water dispenser | photo | no picture: all photos carry Arabic text or diagrams, child scenes with graphics; none clean |  |
+| 680 | 18199 | SADOER nicotinamide body lotion | photo | pass (SADOER lotion bottle beside arm applying lotion, no text) | 8a2cdb92 |
+| 681 | 14212 | Retractable power strip with USB | photo | pass (whole pull-out power strip with cable, plug, USB ports, no text) | ca1b6e08 |
+| 682 | 14125 | LED magnetic hand rest | photo | pass (whole reacher grabber with LED on white, no text) | 7ea951ae |
+| 683 | 13255 | Dry body exfoliation brush | photo | pass (both body brush heads on white, no text) | 35939e80 |
+| 684 | 13223 | Instant lip plumper | photo | no picture: only clean photo shows tube plus two retail boxes; rest have text or faces |  |
+| 685 | 12165 | Brow fixing wax pen | photo | pass (brow wax pen and its box flat on plain surface, no text) | 3ca31709 |
+| 686 | 12163 | Scented body talc powder | photo | no picture: clean photo shows two cans in two scents; other has text and model |  |
+| 687 | 11090 | Rosemary hair mask | photo | pass (whole rosemary hair mask jar with plants behind, no text) | 00cea0ac |
+| 688 | 6705 | Electronic mosquito killer | photo | pass (whole black mosquito killer lamp on white, no text) | bdcce544 |
+| 689 | 4586 | Star and moon decoration lights | photo | pass (whole star-and-moon light string with battery box, no text) | 16ae336a |
+| 690 | 4484 | Star and crescent curtain lights with remote | photo | no picture: curtain cropped, remote not shown, other photos have text or closeups |  |
+| 691 | 22613 | Aluminium stove and oven covers | photo | no picture: clean photo shows box and two covers, not the 10 pieces; others have text |  |
+| 692 | 17371 | USB rechargeable plasma lighter | photo | no picture: every photo has Arabic text overlays |  |
+| 693 | 22251 | Toe corrector | photo | pass (toe corrector pair with its box on grey, no text) | 04b8aaeb |
+| 694 | 6277 | Foot care spray 100ml | photo | no picture: every photo has Arabic text, icons or callout circles |  |
+| 695 | 15966 | Dinex body analysis scale | photo | no picture: clean photo shows a phone not included; other has Arabic text |  |
+| 696 | 12301 | 6-in-1 luggage bag organizer | photo | no picture: clean-ish photos show clothes and two organizers; other has text; mismatch of count |  |
+| 697 | 16981 | Inner thigh and glute trainer | photo | pass (whole purple trainer device on white, no text) | 0bd9023d |
+| 698 | 20272 | Large electric slicer and grater | photo | pass (RAF slicer with box, four blades, cable, manual; no text) | 02c0fcaf |
+| 699 | 19898 | Anti-scratch surface protector film | photo | no picture: clear sheet cropped at table edge; other photo has Arabic text and badge |  |
+| 700 | 19895 | Qatayef maker | photo | no picture: cropped hands pressing the maker; other photo has text and inset |  |
+| 701 | 19894 | Safe smart mandoline slicer | photo | pass (whole slicer on white with bowls of cut vegetables, no text) | eb14601d |
+| 702 | 19892 | Fridge door lock | photo | no picture: only photos have dimension lines or Arabic title overlay; no clean fridge lock picture |  |
+| 703 | 19890 | Marble alternative panels 30x60 2-pack | photo | no picture: clean photo shows one tile only; 2-pack photo has Arabic text, offer badge, x2 |  |
+| 704 | 19887 | Grape leaf rolling tool | photo | pass (whole roller in hands with stuffed grape leaves, white background, no text) | 0f1e235e |
+| 705 | 19882 | Eid star and crescent lights | photo | no picture: clean photo crops the hanging light strings at top; other has Arabic text overlay |  |
+| 706 | 18437 | SKY FIX floor and wall repair paste | photo | pass (single SKY FIX tube on white, no added text) | 1fc8fe98 |
+| 707 | 17888 | Peter Thomas Roth instant eye firming cream | photo | pass (Peter Thomas Roth tube with brush, candle and towel scene, no text) | ac9ab074 |
+| 708 | 13168 | Fruit pit remover tool | photo | pass (whole pit remover on plain grey, no text) | c170cc58 |
+| 709 | 13025 | USB to Type-C cable | photo | pass (whole coiled USB-A to Type-C cable on plain background, no text) | 7667d4bc |
+| 710 | 13021 | Type-C to Type-C cable | photo | no picture: mismatch: photos show USB-A to Type-C cable, title says Type-C to Type-C; others have text |  |
+| 711 | 12897 | AHA face toner spray | photo | pass (toner bottle and box on white, no added text) | 0a8f3194 |
+| 712 | 11887 | Lip night mask | photo | pass (lip mask jar, brush and box on white, no text) | 5635aed1 |
+| 713 | 11504 | Manual steel slicer | photo | pass (whole steel slicer on counter with cut potato and carrot, no text) | 60d43c19 |
+| 714 | 8898 | Bluetooth keyboard | photo | no picture: photos show several colours stacked or have icons, Arabic text or collage; no single clean keyboard |  |
+| 715 | 5602 | Solar powered floodlight | photo | pass (whole solar wall light on white, no text) | 17128214 |
+| 716 | 5427 | Selfie stick | photo | no picture: photos have dimension lines, instruction collages or Arabic title; no clean whole staff shot |  |
+| 717 | 22526 | Universal device controller | photo | no picture: every photo has Arabic text or warranty badge; one also shows a phone and TV |  |
+| 718 | 19966 | Cutting board set | photo | no picture: photo adds a knife the title does not include |  |
+| 719 | 12966 | Ultrasonic pest repeller | photo | pass (single pest repeller plug unit on plain background, no text) | 9aab3a78 |
+| 720 | 12597 | Wall charger | photo | pass (whole black and green wall charger on white, no text) | 2536826a |
+| 721 | 11248 | Dudu Osun soap | photo | pass (Dudu-Osun soap bar with box on white, no added text) | 5a2a0943 |
+| 722 | 19947 | Mesh repair patch and drain protector 20-pack | photo | no picture: 20-pack title; clean photos show only one or two cards, not 20 pieces; others have text |  |
+| 723 | 22491 | UV counterfeit money detector | photo | pass (whole UV money detector with cord on plain background, no text) | 4de0a135 |
+| 724 | 22341 | Scorpion-style car phone holder | photo | pass (car phone holder with its retail box on plain background, no text) | 9afb024d |
+| 725 | 21060 | Three-finger phone grip | photo | pass (whole metal phone grip on plain background, no text) | fa080cc3 |
+| 726 | 20267 | Portable LED pen light | photo | pass (steel LED pen light lit, plain white, no text) | d6b90a1c |
+| 727 | 15169 | LED baseball bat toy | photo | pass (whole black LED bat with wrist strap on wood, no text) | eafb100e |
+| 728 | 14521 | Magic flying ball toy | photo | no picture: other photos have Arabic text, dimensions, birds, before/after; clean one adds unexplained orange remote |  |
+| 729 | 13967 | Handheld electronic XO game | photo | no picture: only clean photo is a child's hands covering the game's edges; others have box, kids or text |  |
+| 730 | 12849 | Rotating device holder | photo | no picture: all photos have insets, dimension lines, Arabic text or show only the box |  |
+| 731 | 12836 | Hand and foot moisturising stick, blue | photo | pass (blue HIH moisturising stick on white, no text) | ae5a30c6 |
+| 732 | 12714 | Pink hand and foot moisturising stick | photo | pass (pink moisturising stick on white, no added text) | 98bb7762 |
+| 733 | 12646 | 360 rotating tablet holder | photo | no picture: photos are collages, ghosted views, text and badge; one shows extra phone and tablet |  |
+| 734 | 12611 | Noise-cancelling wireless earphones | photo | pass (whole grey over-ear headphones on white, no text) | 066e7087 |
+| 735 | 12576 | Vertical Bluetooth mouse | photo | no picture: every photo has 2.4GHz icon, labels, diagrams or Arabic text; shows receiver not for Bluetooth |  |
+| 736 | 12564 | Noise-cancelling wireless earphones | photo | pass (whole grey over-ear headphones on white, no text) | 4ac787c8 |
+| 737 | 12393 | Bluetooth karaoke speaker with microphone | photo | no picture: every photo has Arabic text, icons or spec panel overlays; scenes add people and objects |  |
+| 738 | 12367 | Mini wireless lavalier microphone | photo | pass (two lavalier mics, receiver and adapter on white, no text) | cce92b83 |
+| 739 | 12322 | Turmeric soap | photo | pass (turmeric soap box and bar on plain backdrop, no overlay) | 3606758b |
+| 740 | 12276 | Tow rope | photo | pass (yellow tow strap with two hooks, plain, no text) | c774dbc5 |
+| 741 | 11063 | Multi-use binocular with flashlight | photo | no picture: mismatch: title says binoculars with flashlight, photo shows an inspection camera |  |
+| 742 | 8559 | Rosemary oil | photo | no picture: every photo has Arabic text overlay or hair-loss diagrams and box collage |  |
+| 743 | 7842 | Charcoal teeth whitening powder | photo | pass (charcoal whitening jar with open-lid view, white, no added text) | 0e7b042e |
+| 744 | 6674 | Water pumping connector | photo | pass (nozzle with tap adapter, two connectors, washer and card, no overlay) | cd70355c |
+| 745 | 6114 | Wireless power bank 10000mAh | photo | pass (single power bank with four built-in cables, plane-window scene, no text) | cdd5e008 |
+| 746 | 5808 | Selfie stick tripod | photo | no picture: clean photo shows only folded stick without remote; other photos have phones, collage or text |  |
+| 747 | 10407 | Solder wire spool 25g | photo | pass (25g solder spool front on white, printed label only) | 94a8ca81 |
+| 748 | 12031 | Double-sided tape | photo | pass (clear double-sided tape roll with cut strips on black, no text) | a52b4787 |
+| 749 | 18528 | Pot handle cover | photo | no picture: all photos have English/Arabic text, collage panels, holiday graphics or a woman cooking |  |
+| 750 | 18443 | Hand towel | photo | pass (green dog hand towel with hook on white, no text) | 0072e37a |
 
 ### Batch F (150)
 
 | # | Taager id | Product | Picture | Picture verdict | Taager photo |
 |---|---|---|---|---|---|
-| 751 | 17250 | Instant stain remover roller | photo |  |  |
-| 752 | 16697 | Spicy plumping lip gloss | photo |  |  |
-| 753 | 13681 | Body composition scale | photo |  |  |
-| 754 | 12986 | Bluetooth DJ mixer | photo |  |  |
-| 755 | 12665 | Electric cooking pot 400W | photo |  |  |
-| 756 | 12630 | Mobile to computer converter | photo |  |  |
-| 757 | 11269 | Derma roller | photo |  |  |
-| 758 | 11072 | Calculator with LCD writing tablet | photo |  |  |
-| 759 | 10361 | German nail holders, 30 pcs | photo |  |  |
-| 760 | 8819 | Travel toilet and changing tent | photo |  |  |
-| 761 | 7456 | Anti-gravity humidifier | photo |  |  |
-| 762 | 5794 | Media player | photo |  |  |
-| 763 | 4832 | Quick kibbeh maker press | photo |  |  |
-| 764 | 23054 | Electric shoe dryer with gifts | photo |  |  |
-| 765 | 17850 | Charger cable protector winder | photo |  |  |
-| 766 | 9606 | Mobile accessory set | photo |  |  |
-| 767 | 7372 | Aluminium insulating tape 5m | photo |  |  |
-| 768 | 22045 | Speaker | photo |  |  |
-| 769 | 14096 | Electric mosquito swatter racket | photo |  |  |
-| 770 | 19285 | Hinge LED closet light | photo |  |  |
-| 771 | 22266 | Solar clip spotlight | photo |  |  |
-| 772 | 14951 | DLC Turkish knife set | photo |  |  |
-| 773 | 17472 | WiFi extender, 4 antennas | photo |  |  |
-| 774 | 17981 | 4-inch exhaust duct pipe | photo |  |  |
-| 775 | 12756 | USB car star laser projector | photo |  |  |
+| 751 | 17250 | Instant stain remover roller | photo | no picture: every photo has text graphics or steps; only lifestyle shot shows three bottles plus shirt |  |
+| 752 | 16697 | Spicy plumping lip gloss | photo | pass (single MLSMILE lip plump bottle on grey, no added text) | 87880c43 |
+| 753 | 13681 | Body composition scale | photo | no picture: tape measure shown in two colours or cropped on black; others have text collage or sewing machine |  |
+| 754 | 12986 | Bluetooth DJ mixer | photo | pass (whole sound card mixer front view, plain background, no text) | 691ac01c |
+| 755 | 12665 | Electric cooking pot 400W | photo | pass (whole Nikai cooker with steamer and lid on white, no text) | aba5227f |
+| 756 | 12630 | Mobile to computer converter | photo | pass (whole Yesido USB-C hub top view on white, no text) | 918f7b3f |
+| 757 | 11269 | Derma roller | photo | pass (whole derma roller on grey, no text) | 6fb381d9 |
+| 758 | 11072 | Calculator with LCD writing tablet | photo | pass (whole calculator with LCD tablet on white, no text) | 659a83cf |
+| 759 | 10361 | German nail holders, 30 pcs | photo | pass (bag of about 30 nail holders, only bag label print) | 8e010728 |
+| 760 | 8819 | Travel toilet and changing tent | photo | pass (whole green pop-up tent on white, no text) | 5f3ac80d |
+| 761 | 7456 | Anti-gravity humidifier | photo | pass (humidifier with box, manual and USB cable on white, no text) | a86785d7 |
+| 762 | 5794 | Media player | photo | pass (MiraScreen dongle with cables on white, no text) | 5dd7bab2 |
+| 763 | 4832 | Quick kibbeh maker press | photo | no picture: clean views have dimension lines or text; food scenes crop the mold and add ingredients |  |
+| 764 | 23054 | Electric shoe dryer with gifts | photo | no picture: only photo is a sales graphic with gift items, badges and text |  |
+| 765 | 17850 | Charger cable protector winder | photo | pass (charger protector set in clear bag on white, no text) | e4486e03 |
+| 766 | 9606 | Mobile accessory set | photo | no picture: set of 4 only shown together in text-covered collage; others show single items |  |
+| 767 | 7372 | Aluminium insulating tape 5m | photo | pass (whole aluminium tape roll on white, only print on roll) | a5929ed7 |
+| 768 | 22045 | Speaker | photo | pass (speaker stand with box and cable on plain background, no text) | 7b971fdc |
+| 769 | 14096 | Electric mosquito swatter racket | photo | no picture: racket handle cropped in one; other adds laptop, camera, outlet and charging base |  |
+| 770 | 19285 | Hinge LED closet light | photo | pass (hinge LED light with bracket and screw on white, no text) | 35bb9d5c |
+| 771 | 22266 | Solar clip spotlight | photo | pass (solar clip light with box, cable, screws on plain backdrop) | 2793d982 |
+| 772 | 14951 | DLC Turkish knife set | photo | no picture: low-res blurry knife roll bag, brand reads L.C not DLC, blades barely visible |  |
+| 773 | 17472 | WiFi extender, 4 antennas | photo | pass (WiFi repeater with 4 antennas on its box, no text) | 057a70da |
+| 774 | 17981 | 4-inch exhaust duct pipe | photo | no picture: blurry low-res; shows two duct pieces for a single 4-inch duct |  |
+| 775 | 12756 | USB car star laser projector | photo | pass (USB star laser projector whole on white with dots, no text) | 4c3ba701 |
 | 776 | 15267 | Scent diffuser | photo |  |  |
 | 777 | 22476 | Kemei KM-1840 digital hair clipper | photo |  |  |
 | 778 | 22204 | Kingdom gift showcase | photo |  |  |
