@@ -654,7 +654,7 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 | 602 | 16258 | Portable power source 7500 mAh | photo | pass (battery, inverter, charger, cable and manual on white, no drawn text) | bf1e453a |
 | 603 | 15952 | Car start-stop button cover | photo | pass (red/black ball cover with base and adhesive disc, plain grey, no text) | 08a8e6dc |
 | 604 | 15917 | Portable hard drive 500 GB | photo | no picture: clean shot shows four colours stacked; others have laptop, text or icons |  |
-| 605 | 15827 | Teddy bear rotating gift box | photo | pass (whole red teddy gift box with rose, no text; bear is red, title says pink) | 635ee60c |
+| 605 | 15827 | Teddy bear rotating gift box | photo | no picture: colour mismatch: title says pink, photos show a red bear |  |
 | 606 | 15636 | Small charging station | photo | pass (station, solar panel, 3 bulbs and cable on white, no text) | 057c8f34 |
 | 607 | 15229 | Electric citrus juicer | photo | pass (whole black citrus juicer with juice and oranges, no added text) | 17f5b719 |
 | 608 | 13906 | 3-in-1 fast charging cable | photo | pass (orange 3-in-1 cable, whole, on white, no text) | f5e5ab9c |
@@ -675,56 +675,56 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 | 623 | 21961 | Solar LED street light | photo | no picture: clean shot omits the pole shown as included; others have text or collage |  |
 | 624 | 20061 | Magic wall cover roll 2-pack | photo | no picture: 2-pack count unclear; boxes and extra items in frame, blurred second set |  |
 | 625 | 20059 | 100W solar home floodlight (2 pack) | photo | no picture: 2 pack not shown: one light with panel, or boxes only |  |
-| 626 | 19958 | Fire extinguisher spray | photo |  |  |
-| 627 | 19957 | Portable mini sewing machine | photo |  |  |
-| 628 | 19556 | Foot care spray 100 ml (offer of 2) | photo |  |  |
-| 629 | 18006 | LED automatic toothbrush + toothpaste | photo |  |  |
-| 630 | 17857 | Smartphone creator bundle | photo |  |  |
-| 631 | 16165 | Floor seat | photo |  |  |
-| 632 | 15922 | Remote-controlled speedboat toy | photo |  |  |
-| 633 | 15726 | budi power bank 20000mAh | photo |  |  |
-| 634 | 14577 | Electric rice cooker | photo |  |  |
-| 635 | 13494 | Camping lamp and power bank | photo |  |  |
-| 636 | 13392 | Electric heated massager, 6 levels | photo |  |  |
-| 637 | 12273 | Table (type not specified) | photo |  |  |
-| 638 | 11070 | Emergency power bank | photo |  |  |
-| 639 | 10664 | Beach and pool lounge chair cover | photo |  |  |
-| 640 | 9763 | Instant fast-bond adhesive | photo |  |  |
-| 641 | 5796 | Desk lamp | photo |  |  |
-| 642 | 12783 | Camping toilet | photo |  |  |
-| 643 | 18917 | Star-shaped pimple patches | photo |  |  |
-| 644 | 10288 | Anti-scratch glass surface protector | photo |  |  |
-| 645 | 22970 | KAMKON KA42 neckband earphones | photo |  |  |
-| 646 | 21688 | Disposable hotel bed linen set | photo |  |  |
-| 647 | 19994 | Mist spray pump system | photo |  |  |
-| 648 | 19948 | Granite knife set 5 pcs + grater | photo |  |  |
-| 649 | 10185 | Giant foldable storage bag | photo |  |  |
-| 650 | 22918 | Cherry and pistachio deodorant | photo |  |  |
-| 651 | 22717 | 6-hook rotating wall organiser | photo |  |  |
-| 652 | 20074 | Rechargeable mosquito swatter | photo |  |  |
-| 653 | 15855 | Hanging closet organizer, 6 shelves | photo |  |  |
-| 654 | 20020 | Phone camera privacy shutter | photo |  |  |
-| 655 | 20019 | Silicone anti-mosquito band | photo |  |  |
-| 656 | 16906 | Small portable trimmer | photo |  |  |
-| 657 | 12121 | Anti-insect drain strainer | photo |  |  |
-| 658 | 18746 | Care Cool feminine wash, blue indigo 215 ml | photo |  |  |
-| 659 | 22149 | Flying insect trap | photo |  |  |
-| 660 | 20208 | Centella oil facial cleanser | photo |  |  |
-| 661 | 12888 | Podcast kit: microphone and sound card | photo |  |  |
-| 662 | 8739 | Inflatable sofa set | photo |  |  |
-| 663 | 23175 | Hourglass olive pickle jar with strainer | photo |  |  |
-| 664 | 23152 | Rotating chicken shredder | photo |  |  |
-| 665 | 22446 | UV nano sanitizing spray gun | photo |  |  |
-| 666 | 22405 | 5-in-1 mini toothbrush | photo |  |  |
-| 667 | 22263 | Solar decorative light flowers | photo |  |  |
-| 668 | 22249 | Athletic kinesiology tape | photo |  |  |
-| 669 | 20453 | Ammo power bank battery | photo |  |  |
-| 670 | 20452 | Hand warmer and power bank | photo |  |  |
-| 671 | 20384 | Car headlight key holder | photo |  |  |
-| 672 | 20230 | Over-the-door clothes and bag hanger | photo |  |  |
-| 673 | 20183 | 15-hole garden sprinkler | photo |  |  |
-| 674 | 19954 | Hand fan for charcoal lighting | photo |  |  |
-| 675 | 19808 | Nasal breathing strips | photo |  |  |
+| 626 | 19958 | Fire extinguisher spray | photo | no picture: all photos have drawn Arabic text, badges or collage |  |
+| 627 | 19957 | Portable mini sewing machine | photo | no picture: every photo has added text or warranty badge; none clean |  |
+| 628 | 19556 | Foot care spray 100 ml (offer of 2) | photo | no picture: clean photo shows one bottle only; title needs offer of 2 |  |
+| 629 | 18006 | LED automatic toothbrush + toothpaste | photo | no picture: no clean photo of toothbrush plus toothpaste; added text, collages |  |
+| 630 | 17857 | Smartphone creator bundle | photo | no picture: no photo shows full bundle cleanly; text, collages, laptop present |  |
+| 631 | 16165 | Floor seat | photo | pass (whole floor seat on white, no text) | 6fb92781 |
+| 632 | 15922 | Remote-controlled speedboat toy | photo | no picture: only clean photo shows black hull underside; others text, collage or box |  |
+| 633 | 15726 | budi power bank 20000mAh | photo | pass (whole budi power bank on white, no text) | 24b0e89e |
+| 634 | 14577 | Electric rice cooker | photo | no picture: every photo has warranty badge or drawn Arabic text |  |
+| 635 | 13494 | Camping lamp and power bank | photo | pass (whole lamp with its tool kit on light background, no text) | 16061030 |
+| 636 | 13392 | Electric heated massager, 6 levels | photo | no picture: photos show oil box, cable or hand, plus text, dimension lines |  |
+| 637 | 12273 | Table (type not specified) | photo | pass (whole folding table on white, no text) | 46c5f3f8 |
+| 638 | 11070 | Emergency power bank | photo | no picture: clean photo shows 3-capsule set with dock; title implies single bank |  |
+| 639 | 10664 | Beach and pool lounge chair cover | photo | pass (whole lounge chair cover on white, no text) | 96a66367 |
+| 640 | 9763 | Instant fast-bond adhesive | photo | pass (glue bottle, spray can and caps on white, no text) | 9283db5e |
+| 641 | 5796 | Desk lamp | photo | no picture: phone charging on lamp, laptop or text in every photo |  |
+| 642 | 12783 | Camping toilet | photo | no picture: photos have dimension lines, text, or composite with family scene |  |
+| 643 | 18917 | Star-shaped pimple patches | photo | no picture: '240PCS' tag graphic added above box in all clean photos |  |
+| 644 | 10288 | Anti-scratch glass surface protector | photo | no picture: clean photos show only a plastic bag; product barely visible |  |
+| 645 | 22970 | KAMKON KA42 neckband earphones | photo | no picture: every photo has drawn Arabic text, icons or callouts |  |
+| 646 | 21688 | Disposable hotel bed linen set | photo | no picture: clean photo shows closed bag only; others have text overlays |  |
+| 647 | 19994 | Mist spray pump system | photo | pass (whole mist kit with box, pump, hose, fittings, no added text) | 5fff82f3 |
+| 648 | 19948 | Granite knife set 5 pcs + grater | photo | no picture: title adds a grater; photo shows five knives and a peeler |  |
+| 649 | 10185 | Giant foldable storage bag | photo | no picture: photos show extra items, man with laptop, drawn text, diagrams |  |
+| 650 | 22918 | Cherry and pistachio deodorant | photo | pass (whole deodorant stick with cap, no text) | 3455ab71 |
+| 651 | 22717 | 6-hook rotating wall organiser | photo | no picture: every photo has Arabic headlines, callouts or badges drawn on |  |
+| 652 | 20074 | Rechargeable mosquito swatter | photo | no picture: swatter shown with promo poster card and warranty card; not clean single product |  |
+| 653 | 15855 | Hanging closet organizer, 6 shelves | photo | no picture: photos show two units or clothes inside; Arabic text/red banner on lifestyle shot |  |
+| 654 | 20020 | Phone camera privacy shutter | photo | pass (single camera shutter on white, no text) | 0e0455c2 |
+| 655 | 20019 | Silicone anti-mosquito band | photo | pass (band with its box and leaflet, no added text) | 4974e54d |
+| 656 | 16906 | Small portable trimmer | photo | pass (whole blue trimmer on white, no text) | 6bff3cd6 |
+| 657 | 12121 | Anti-insect drain strainer | photo | pass (all strainer parts laid out, no text) | 8cea13d3 |
+| 658 | 18746 | Care Cool feminine wash, blue indigo 215 ml | photo | pass (215 ml Cool wash bottle on white, no added text) | b62e98c4 |
+| 659 | 22149 | Flying insect trap | photo | pass (fly trap roll with its box, no added text) | 0ebe9dc5 |
+| 660 | 20208 | Centella oil facial cleanser | photo | no picture: mismatch: photos show Skin1004 Centella toning toner, not an oil cleanser |  |
+| 661 | 12888 | Podcast kit: microphone and sound card | photo | no picture: all photos carry Arabic headlines; no clean image of full kit |  |
+| 662 | 8739 | Inflatable sofa set | photo | pass (inflatable chair and ottoman on white, no text) | 99c3fba9 |
+| 663 | 23175 | Hourglass olive pickle jar with strainer | photo | no picture: all photos have Arabic text overlays and callouts |  |
+| 664 | 23152 | Rotating chicken shredder | photo | no picture: every photo has Arabic headline text; no clean shot |  |
+| 665 | 22446 | UV nano sanitizing spray gun | photo | pass (spray gun, cable and manual on grey, no added text) | 8e339d95 |
+| 666 | 22405 | 5-in-1 mini toothbrush | photo | pass (whole 5-in-1 mini brush pouch on white, no text) | cbabe68b |
+| 667 | 22263 | Solar decorative light flowers | photo | pass (whole solar flower light with its box, no text) | dfd8abd5 |
+| 668 | 22249 | Athletic kinesiology tape | photo | pass (single kinesiology tape roll on wood, no text) | 9ffbd604 |
+| 669 | 20453 | Ammo power bank battery | photo | no picture: clean shot crops the battery; other photos have overlay text or only case |  |
+| 670 | 20452 | Hand warmer and power bank | photo | pass (hand warmer power bank, cable, strap, manual on white, no text) | d95b5908 |
+| 671 | 20384 | Car headlight key holder | photo | pass (car-front key holder hung on wall with keys, no text) | 68353055 |
+| 672 | 20230 | Over-the-door clothes and bag hanger | photo | pass (over-door hook rack with its printed card, no added text) | 7a23d814 |
+| 673 | 20183 | 15-hole garden sprinkler | photo | pass (whole oscillating sprinkler on white, no text) | bfd23045 |
+| 674 | 19954 | Hand fan for charcoal lighting | photo | pass (pink charcoal fan on white, no text) | 589b8c5e |
+| 675 | 19808 | Nasal breathing strips | photo | pass (nasal strips pouch of 6 on white, print only) | 66073f9c |
 | 676 | 19765 | Vegetable and French fries cutter | photo |  |  |
 | 677 | 19405 | Suction phone holder | photo |  |  |
 | 678 | 19034 | Natural whitening toothpaste | photo |  |  |
