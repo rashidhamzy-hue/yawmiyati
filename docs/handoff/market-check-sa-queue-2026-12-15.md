@@ -830,67 +830,67 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 | 773 | 17472 | WiFi extender, 4 antennas | photo | pass (WiFi repeater with 4 antennas on its box, no text) | 057a70da |
 | 774 | 17981 | 4-inch exhaust duct pipe | photo | no picture: blurry low-res; shows two duct pieces for a single 4-inch duct |  |
 | 775 | 12756 | USB car star laser projector | photo | pass (USB star laser projector whole on white with dots, no text) | 4c3ba701 |
-| 776 | 15267 | Scent diffuser | photo |  |  |
-| 777 | 22476 | Kemei KM-1840 digital hair clipper | photo |  |  |
-| 778 | 22204 | Kingdom gift showcase | photo |  |  |
-| 779 | 21993 | 360 detachable sports phone holder | photo |  |  |
-| 780 | 21644 | Modern wall socket | photo |  |  |
-| 781 | 20157 | Eid knife set, grill, sharpener, fan bundle | photo |  |  |
-| 782 | 20027 | Vegetable cutter 3 blades + cleaning cloths | photo |  |  |
-| 783 | 20026 | Automatic vegetable cutter kitchen bundle | photo |  |  |
-| 784 | 19953 | Knife sharpener | photo |  |  |
-| 785 | 17546 | Magnetic insect window screen | photo |  |  |
-| 786 | 16971 | Adjustable sports belt | photo |  |  |
-| 787 | 16673 | DENX 2-in-1 air fryer and grill | photo |  |  |
-| 788 | 14755 | Ice cream maker | photo |  |  |
-| 789 | 7356 | Pharaonic shaving machine | photo |  |  |
-| 790 | 21340 | Home bundle air cooler and slicer | photo |  |  |
-| 791 | 19818 | Blender, grinder, 3L meat grinder, cordless juicer set | photo |  |  |
-| 792 | 13565 | Car glass fog and oil remover | photo |  |  |
-| 793 | 13018 | Car charger | photo |  |  |
-| 794 | 12908 | Mouse trap | photo |  |  |
-| 795 | 12838 | Niacinamide radiance serum | photo |  |  |
-| 796 | 12802 | Foldable cotton back cushion | photo |  |  |
-| 797 | 11736 | Car diffuser | photo |  |  |
-| 798 | 10291 | 360-degree rotating garden sprinkler | photo |  |  |
-| 799 | 4134 | Foldable camping mat with backrest | photo |  |  |
-| 800 | 9867 | Marble wall and floor tiles 30x60, 2 pcs | photo |  |  |
-| 801 | 12439 | Children's tableware set | photo |  |  |
-| 802 | 19975 | Microwave-fryer-coffee 3-in-1 + German blender offer | photo |  |  |
-| 803 | 19336 | Denx 3-in-1 vacuum 10L with microwave fryer bundle | photo |  |  |
-| 804 | 18462 | 3-in-1 vacuum 10L + microwave offer | photo |  |  |
-| 805 | 17563 | 3-in-1 wet/dry/blow vacuum 10L set | photo |  |  |
-| 806 | 16801 | National Day car bonnet cover | photo |  |  |
-| 807 | 6854 | Fruit peeling tool | photo |  |  |
-| 808 | 12949 | Smart gas level indicator | photo |  |  |
-| 809 | 15940 | Herbal hand and foot cream | photo |  |  |
-| 810 | 16335 | Denx electric rice cooker | photo |  |  |
-| 811 | 14581 | Foldable food warmer tray | photo |  |  |
-| 812 | 12581 | 2-in-1 electric grill pot | photo |  |  |
-| 813 | 11062 | Henna printer | photo |  |  |
-| 814 | 10404 | Long-range garden sprayer 110m | photo |  |  |
-| 815 | 8956 | Foldable portable steam iron | photo |  |  |
-| 816 | 4683 | Manual qatayef and samosa maker | photo |  |  |
-| 817 | 18809 | Super Chef 18-program glass kettle | photo |  |  |
-| 818 | 13558 | DLC 2-in-1 mincer and kneader | photo |  |  |
-| 819 | 11548 | Ithmid black kohl 100g + kohl pot | photo |  |  |
-| 820 | 11061 | Diamond tester device | photo |  |  |
-| 821 | 7059 | Magic oil skimming spoon | photo |  |  |
-| 822 | 19606 | Glow stick set, 94 pcs | photo |  |  |
-| 823 | 16329 | Cockroach killer tablets, 12 pieces | photo |  |  |
-| 824 | 12284 | Thermal school lunch box 3-piece | photo |  |  |
-| 825 | 17565 | 18-lens solar floodlight | photo |  |  |
-| 826 | 14332 | Modern corner clothes stand | photo |  |  |
-| 827 | 14110 | Koolen oven 35L | photo |  |  |
-| 828 | 5780 | Water faucet filter | photo |  |  |
-| 829 | 16805 | National Day green medal | photo |  |  |
-| 830 | 16804 | Saudi National Day medal | photo |  |  |
-| 831 | 16802 | Saudi flag | photo |  |  |
-| 832 | 14050 | Air fryer DX3409 | photo |  |  |
-| 833 | 4926 | Grape leaf rolling tool | photo |  |  |
-| 834 | 20195 | Car vacuum cleaner | photo |  |  |
-| 835 | 18840 | Fire extinguisher spray | photo |  |  |
-| 836 | 21316 | Gift box (minor) | photo |  |  |
+| 776 | 15267 | Scent diffuser | photo | pass (reed diffuser bottle with 5 sticks on white, no text) | 5041195e |
+| 777 | 22476 | Kemei KM-1840 digital hair clipper | photo | no picture: mismatch: photos show BSTWSH Zikr counter ring, not Kemei KM-1840 hair clipper |  |
+| 778 | 22204 | Kingdom gift showcase | photo | pass (watch, earbuds with case, plush charm, cable flat on plain background, no text) | 77f67543 |
+| 779 | 21993 | 360 detachable sports phone holder | photo | pass (phone wrist holder, two bands and box on plain grey, no text) | ce234f22 |
+| 780 | 21644 | Modern wall socket | photo | no picture: only DENX socket photos have badge or sales text; the one clean photo is just the box |  |
+| 781 | 20157 | Eid knife set, grill, sharpener, fan bundle | photo | pass (grill, knives, peeler, sharpener, fan, Eid lights all shown on table, no text) | abf8d5a0 |
+| 782 | 20027 | Vegetable cutter 3 blades + cleaning cloths | photo | pass (RAF cutter with box, blades, cloths, cable and manual, no added text) | 1c7be195 |
+| 783 | 20026 | Automatic vegetable cutter kitchen bundle | photo | pass (RAF vegetable cutter, blades, cable and pink towel roll, no added text) | 7fd20785 |
+| 784 | 19953 | Knife sharpener | photo | pass (knife sharpener whole in front of its box, no added text) | 0a64d50e |
+| 785 | 17546 | Magnetic insect window screen | photo | no picture: Magic Mesh door photos are box only, or have price badge, text, collage or drawing |  |
+| 786 | 16971 | Adjustable sports belt | photo | pass (adjustable belt wrap flat on white, whole, no text) | cb41a04d |
+| 787 | 16673 | DENX 2-in-1 air fryer and grill | photo | pass (DENX air fryer whole in kitchen with food, no added text) | 8b5479a4 |
+| 788 | 14755 | Ice cream maker | photo | pass (ice cream maker whole on white with fruit and bowl, no text) | fe94143f |
+| 789 | 7356 | Pharaonic shaving machine | photo | pass (gold dragon clipper whole on white, no text) | 78f271e0 |
+| 790 | 21340 | Home bundle air cooler and slicer | photo | no picture: bundle of 5 items; no clean photo shows all, others are text graphics or single items |  |
+| 791 | 19818 | Blender, grinder, 3L meat grinder, cordless juicer set | photo | no picture: set of blender, grinder, meat grinder, juicer; photos single items with warranty badges |  |
+| 792 | 13565 | Car glass fog and oil remover | photo | no picture: photos have before/after collage, caption text, or product with inset collage pictures |  |
+| 793 | 13018 | Car charger | photo | pass (black dual-port car charger whole on white, no text) | 99633dd3 |
+| 794 | 12908 | Mouse trap | photo | pass (metal cage mouse trap whole on white, no text) | 13851d76 |
+| 795 | 12838 | Niacinamide radiance serum | photo | no picture: serum photos all carry drawn text, model faces, ingredient panels or collage |  |
+| 796 | 12802 | Foldable cotton back cushion | photo | pass (teal back and seat support whole on white, no text) | 2af26e50 |
+| 797 | 11736 | Car diffuser | photo | pass (car diffuser, oil bottle, card, sticks, cable on white, no added text) | c3dfdf82 |
+| 798 | 10291 | 360-degree rotating garden sprinkler | photo | pass (3-arm sprinkler with hose connectors on white, no text) | 2a9721c6 |
+| 799 | 4134 | Foldable camping mat with backrest | photo | pass (whole folded brown mat with backrest on plain grey, no text) | 13074478 |
+| 800 | 9867 | Marble wall and floor tiles 30x60, 2 pcs | photo | no picture: only the one-tile photos or text-badged 2-pack lifestyle shot; no clean photo of both tiles |  |
+| 801 | 12439 | Children's tableware set | photo | pass (whole set: bowl, sippy cup, spoon, fork on plain background, no text) | a184a9bc |
+| 802 | 19975 | Microwave-fryer-coffee 3-in-1 + German blender offer | photo | no picture: bundle photos carry Arabic offer text and graphics; collage-style panels |  |
+| 803 | 19336 | Denx 3-in-1 vacuum 10L with microwave fryer bundle | photo | no picture: bundle photos carry 'offer' and order-now text; panel collage of items |  |
+| 804 | 18462 | 3-in-1 vacuum 10L + microwave offer | photo | no picture: bundle photos carry 'offer' and order-now text; panel collage of items |  |
+| 805 | 17563 | 3-in-1 wet/dry/blow vacuum 10L set | photo | no picture: bundle photos carry offer text and callouts; no clean photo of all pieces |  |
+| 806 | 16801 | National Day car bonnet cover | photo | no picture: cluttered mix of hat, bags, pins and cover; item set unclear, not the bonnet cover alone |  |
+| 807 | 6854 | Fruit peeling tool | photo | no picture: only photo has a heart icon overlay in the corner |  |
+| 808 | 12949 | Smart gas level indicator | photo | pass (magnetic gas indicator card in its packaging on plain pedestal, no added text) | b6e5395a |
+| 809 | 15940 | Herbal hand and foot cream | photo | no picture: mismatch: photo is Grocerism urea 40% cream, title says herbal extract cream |  |
+| 810 | 16335 | Denx electric rice cooker | photo | pass (whole white rice cooker with steamer and glass lid on white, no text) | 23453f92 |
+| 811 | 14581 | Foldable food warmer tray | photo | no picture: every photo has Arabic text, icons or labels; no clean product shot |  |
+| 812 | 12581 | 2-in-1 electric grill pot | photo | pass (whole 2-in-1 grill and pot with food on white, no text) | fba11672 |
+| 813 | 11062 | Henna printer | photo | pass (printer with box, manual, USB cable and cartridge on white, no text) | 3fa58a07 |
+| 814 | 10404 | Long-range garden sprayer 110m | photo | pass (coiled misting hose with nozzles, two connectors and ties on grey, no text) | 1f46428f |
+| 815 | 8956 | Foldable portable steam iron | photo | pass (whole travel iron with cord and water cap on white, no text) | acce6171 |
+| 816 | 4683 | Manual qatayef and samosa maker | photo | pass (whole blue qatayef/samosa maker top view, no text) | c665fde0 |
+| 817 | 18809 | Super Chef 18-program glass kettle | photo | no picture: only a box photo with printed kettle, or photos with added text and badges |  |
+| 818 | 13558 | DLC 2-in-1 mincer and kneader | photo | no picture: DLC photos have added logo/text/badges or 'white label' background; one is a box |  |
+| 819 | 11548 | Ithmid black kohl 100g + kohl pot | photo | no picture: photos show only kohl jar with drawn badges and text; pot separate, no photo with both |  |
+| 820 | 11061 | Diamond tester device | photo | pass (whole diamond tester device on white, no text) | 996fed36 |
+| 821 | 7059 | Magic oil skimming spoon | photo | pass (whole stainless oil-skimming ladle on plain grey, no text) | 080d7560 |
+| 822 | 19606 | Glow stick set, 94 pcs | photo | no picture: piece count of 94 not visible; best photo shows partial sticks, others have insets or people |  |
+| 823 | 16329 | Cockroach killer tablets, 12 pieces | photo | no picture: photos show 15 or 8 tablets, not 12; blister with printed text only |  |
+| 824 | 12284 | Thermal school lunch box 3-piece | photo | no picture: clean photo shows 4 containers plus bag, not 3; others have text, laptops or people |  |
+| 825 | 17565 | 18-lens solar floodlight | photo | pass (whole 18-lens solar floodlight front view on plain background, no text) | bcb517a9 |
+| 826 | 14332 | Modern corner clothes stand | photo | no picture: Clothes, washer and basket shown on stand; other photo has Arabic callout |  |
+| 827 | 14110 | Koolen oven 35L | photo | pass (whole Koolen oven on white, no added text) | 7638d599 |
+| 828 | 5780 | Water faucet filter | photo | pass (whole faucet filter with clamp and rings on white, no text) | 261819ec |
+| 829 | 16805 | National Day green medal | photo | no picture: mismatch: photo shows a pile of mixed National Day items and hat, not a medal |  |
+| 830 | 16804 | Saudi National Day medal | photo | no picture: mismatch: photo shows a pile of mixed National Day items and hat, not a medal |  |
+| 831 | 16802 | Saudi flag | photo | no picture: mismatch: photo shows mixed National Day items and cowboy hat, not a single flag |  |
+| 832 | 14050 | Air fryer DX3409 | photo | no picture: Only photo has food-picture collage panel across the top of the fryer |  |
+| 833 | 4926 | Grape leaf rolling tool | photo | pass (whole grape leaf roller on grey, no added text) | 221471a3 |
+| 834 | 20195 | Car vacuum cleaner | photo | no picture: Inset thumbnail makes a collage; no clean whole-product photo |  |
+| 835 | 18840 | Fire extinguisher spray | photo | no picture: Only photo has Arabic text, spraying hand and sparks scene |  |
+| 836 | 21316 | Gift box (minor) | photo | pass (plain pink gift box, whole, no text) | 7310c1b2 |
 | 837 | 23155 | Foldable floor camping chair, traditional pattern | studio |  |  |
 | 838 | 23156 | KRAWN SHINEBEST 2-in-1 gas heater and stove | studio |  |  |
 | 839 | 22969 | EXTRA magic sponge floor mop | studio |  |  |
