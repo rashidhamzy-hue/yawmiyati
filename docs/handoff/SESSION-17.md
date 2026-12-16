@@ -455,3 +455,18 @@ each goes to `market-check-<store>-queue-2026-12-17-leftout.md` for Duet; pages 
   picture migration `swap`s this photo first; a studio row needs the studio upload first):
   22840 `47247678`, 11885 `38c157de`, 5574 `720a7552`, 22836 `f4ce9e3c`, 22791 `1b916a0c`, 14016 `94aa470a`, 10381 `5e1a1361`, 19449 `e091bc7d`, 22842 `a6664e1d`, 6345 `17644f6c`, 18417 `696ae65f`, 12110 `51c21953`, 7653 `33e2c5dd`, 5852 `63e146b2`.
 
+### Oman wave om-s17-lo1 (run 45a84445-07be-48f8-b94e-52c7f2da7c9a): 42 re-judged, 14 pass, 12 pages ready
+
+- Queue for Duet: `market-check-om-queue-2026-12-17-leftout.md` (14 rows; none had a market verdict).
+- Session's full-size look overruled the judges on: 18827 (plates of cut vegetables around slicer are not included); 11564 (not sold: 'original Xiaomi' brand claim cannot be confirmed from Taager's data); 21250 (washer small in a busy kitchen scene with other items).
+- Refused at the page step (no page, stays out): 19548 (Silver Crest brand printed on a generic fryer, and the photo says 2800 W while the data says 1800-2000 W).
+- Left out by the build: 22857 (robot vacuum: `supplier_data:tier_dearer_than_singles`), no page; Duet may skip it.
+- Approved main picture per product (a reused page keeps its old picture verdict, `main_ok` false: after publish, a
+  picture migration `swap`s this photo first; a studio row needs the studio upload first):
+  11546 `77feba39`, 11533 `4f33ee4f`, 19391 `ae943e5a`, 21256 `9db3024b`, 19353 `dbb6ee88`, 11401 `865f7870`, 18988 `129b7e6b` (studio main), 21251 `59ba0b08`, 21288 `21ab1c44`, 11637 `f2fafd85`, 16574 `ce795b47`, 17026 `f261f920`.
+
+
+### Iraq wave iq-s17-lo1 (run fdf7930a-4aea-4e27-9068-a84423b66b05): 165 re-judged, 53 pass, build running
+
+- Queue for Duet: `market-check-iq-queue-2026-12-17-leftout.md` (53 rows).
+- Session look overruled 8 judge passes: 20137, 21006 (water guns), 15338 (gun-shaped bubble toy), 22378 (remote not shown), 9806 (piece count not visible), 19343 (South African sockets), 11938 (plate, tomato and board not included), 10145 (product small in the frame, blanked label).
