@@ -243,3 +243,8 @@ looked at full size before it came back.
   (breo-branded scalp brush: Taager describes a generic Chinese brush, so a brand look-alike, owner). 14730 (nasal
   dilator) has no picture and would be never-sold anyway (snoring claims).
 - The Iraq queue file's delivery fee is corrected from IQD 70,000 to IQD 7,000 (Duet used 7,000).
+- Checks after the reruns. **Egypt** (10:24 UTC): 49 shown, price audit 0 of 49, twins 0, unapproved pictures 0,
+  integrity 0, amounts 0. **Iraq** (10:26 UTC): 116 shown, twins, pictures, integrity and amounts 0; the audit flagged
+  the robot vacuum just brought back (14670) at 13.5% margin, under the 15% band, so `20261218120700_s17_iq_robot_band.sql`
+  prices it IQD 54,000 (was 52,000) and reruns Iraq. The order-site check names IQ030401DEXF99 as missing on Iraq's
+  connector site: the owner's "Taager add all" for Iraq fixes it.
