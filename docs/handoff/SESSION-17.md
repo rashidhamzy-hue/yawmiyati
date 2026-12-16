@@ -150,6 +150,7 @@ check it against the no-fashion rule before a page.
 | Rows 951-1,000 (studio rows; 8 of the passes via the studio) | 15 | 35 |
 | Rows 1,001-1,050 (studio rows; 10 of the passes via the studio) | 13 | 37 |
 | Rows 1,051-1,100 (studio rows; 7 of the passes via the studio) | 11 | 39 |
+| Rows 1,101-1,175 (studio rows; 12 of the passes via the studio) | 20 | 55 |
 | Batch B rows 176-275 | 75 | 25 |
 
 Overturned on spot-checks: 18125 (heater table: the clean photo adds firewood logs that are not included).
@@ -212,4 +213,8 @@ Rows 1,051-1,100: studio passes that show the main item without small loose part
 cable, 23184 track rail without screws, 22371 stair trolley without straps) are accepted, as for 23172; the page must
 still list those parts as included. 17166 failed: title says aloe vera, the jar label says retinol.
 
-Next: studio rows from 1,101, 25 at a time (the 6 "video" rows are 1,185-1,190).
+Rows 1,101-1,175: overturned 22716 (4-in-1 spray bottles: the studio cut shows only the closed case). For the page
+session: 17564 and 17432 are both 21 mm binoculars (twin check); 22489 teeth-whitening strips and the whitening
+toothpastes 18274 and 16267 (no medical claims).
+
+Next: rows 1,176-1,190 (the last 15, including the 6 "video" rows 1,185-1,190).

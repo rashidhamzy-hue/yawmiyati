@@ -1165,81 +1165,81 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 | 1098 | 22371 | Folding stair-climbing trolley cart | studio | pass (studio main: whole folding stair trolley, clean outline) | e5ecc830 |
 | 1099 | 22135 | Smart Wi-Fi air purifier | studio | pass (DENX purifier with adapter and manual on plain grey, no overlay text) | 400e14ef |
 | 1100 | 23163 | Plug-in UV LED insect trap | studio | no picture: every studio result under 310px; raw photos carry text and scene overlays |  |
-| 1101 | 23025 | Large solar LED floodlight | studio |  |  |
-| 1102 | 22816 | Mini DC UPS POE-432E 10000mAh | studio |  |  |
-| 1103 | 22633 | Magnetic suction phone holder | studio |  |  |
-| 1104 | 22200 | Mini UV flashlight | studio |  |  |
-| 1105 | 22184 | Ultimate exfoliation and glow spa set | studio |  |  |
-| 1106 | 21896 | GEEPAS tabletop hot water dispenser | studio |  |  |
-| 1107 | 21788 | Headlamp glasses | studio |  |  |
-| 1108 | 21626 | Compact foldable camping gas stove | studio |  |  |
-| 1109 | 21610 | 5-metre charging station | studio |  |  |
-| 1110 | 19608 | Speaker with display screen | studio |  |  |
-| 1111 | 18908 | Small hair straightener | studio |  |  |
-| 1112 | 18448 | Wireless cupping massage device | studio |  |  |
-| 1113 | 17749 | 360 smartphone stabilizer | studio |  |  |
-| 1114 | 16037 | 5500W blender with grinder + 3L meat grinder | studio |  |  |
-| 1115 | 14464 | Wi-Fi smoke and fire alarm | studio |  |  |
-| 1116 | 9394 | Foldable 4-tier cabinet | studio |  |  |
-| 1117 | 22416 | Silicone bath scrub belt, 2 pieces | studio |  |  |
-| 1118 | 22958 | NEVO NE11 earbuds | studio |  |  |
-| 1119 | 10386 | 2-in-1 star ceiling projector with speaker | studio |  |  |
-| 1120 | 18370 | Solar animal and pest repeller | studio |  |  |
-| 1121 | 17839 | Vlogging monitor screen | studio |  |  |
-| 1122 | 17564 | Binoculars 21mm | studio |  |  |
-| 1123 | 17231 | Air Tap headphones | studio |  |  |
-| 1124 | 13352 | Refreshing mouthwash | studio |  |  |
-| 1125 | 11197 | 5-in-1 multi-purpose pliers set | studio |  |  |
-| 1126 | 22941 | Manual roller foot massager | studio |  |  |
-| 1127 | 22883 | Reusable microfiber towel roll, large | studio |  |  |
-| 1128 | 22716 | 4-in-1 refillable spray bottles | studio |  |  |
-| 1129 | 21733 | Triple wall soap and shampoo dispenser | studio |  |  |
-| 1130 | 11144 | Black kohl 100g | studio |  |  |
-| 1131 | 22971 | Foldable adjustable portable bed | studio |  |  |
-| 1132 | 23173 | Multi-purpose grill basket | studio |  |  |
-| 1133 | 23151 | Manual food chopper | studio |  |  |
-| 1134 | 22655 | Forehead smoothing collagen blend | studio |  |  |
-| 1135 | 22493 | DLC rechargeable work light | studio |  |  |
-| 1136 | 22489 | Teeth whitening strips for sensitive teeth | studio |  |  |
-| 1137 | 22314 | Rose oil with African loofah 3-pack | studio |  |  |
-| 1138 | 22110 | Bubble Mousse dye shampoo with mashat mask | studio |  |  |
-| 1139 | 21447 | Shatter-resistant rechargeable lamp | studio |  |  |
-| 1140 | 21149 | X BLS 070 foldable silicone phone holder | studio |  |  |
-| 1141 | 21122 | Electric vegetable peeler with gifts | studio |  |  |
-| 1142 | 18274 | Natural whitening toothpaste | studio |  |  |
-| 1143 | 17936 | Collagen lip mask, berry | studio |  |  |
-| 1144 | 17510 | Universal stylus pen | studio |  |  |
-| 1145 | 17471 | Portable speaker | studio |  |  |
-| 1146 | 16648 | Thermal printer paper, 50 sheets | studio |  |  |
-| 1147 | 16267 | Niacinamide whitening toothpaste | studio |  |  |
-| 1148 | 22603 | Patellar tendon knee support | studio |  |  |
-| 1149 | 21170 | Compressed travel towel | studio |  |  |
-| 1150 | 20857 | Elastic aluminium food covers, 50 pieces 40cm | studio |  |  |
-| 1151 | 19615 | Furniture and appliance mover | studio |  |  |
-| 1152 | 21797 | Waterproof gap sealing paste | studio |  |  |
-| 1153 | 12334 | Purple teeth brightening gel | studio |  |  |
-| 1154 | 12291 | 4K Android TV box | studio |  |  |
-| 1155 | 12890 | Smart touch flush button | studio |  |  |
-| 1156 | 23138 | Roof waterproofing set: sealant, brush, foil tape | studio |  |  |
-| 1157 | 22876 | Foot moisturizing and softening care | studio |  |  |
-| 1158 | 15968 | Multifunctional electric grinder | studio |  |  |
-| 1159 | 23071 | Digital inner thigh and glute trainer | studio |  |  |
-| 1160 | 22166 | Exfoliating foot socks, 3 pairs | studio |  |  |
-| 1161 | 22165 | Exfoliating foot socks 2-pack | studio |  |  |
-| 1162 | 22099 | Foldable travel iron | studio |  |  |
-| 1163 | 21831 | Ceramic stove and rice cooker duo | studio |  |  |
-| 1164 | 21825 | Ceramic stove + German mincer 8L bundle | studio |  |  |
-| 1165 | 21823 | Rice cooker + smart ceramic stove set | studio |  |  |
-| 1166 | 20596 | Rechargeable foot file 2-pack | studio |  |  |
-| 1167 | 20075 | Nail polish remover wipes | studio |  |  |
-| 1168 | 7424 | Automatic retractable door closer | studio |  |  |
-| 1169 | 14950 | DLC 4-in-1 knife sharpener | studio |  |  |
-| 1170 | 23183 | Three-pin track adapter | studio |  |  |
-| 1171 | 15125 | Beard shaving apron | studio |  |  |
-| 1172 | 19561 | Car headlight cleaning spray | studio |  |  |
-| 1173 | 14562 | Interactive puppy toy | studio |  |  |
-| 1174 | 9635 | CYBER 2-in-1 blender and grinder | studio |  |  |
-| 1175 | 14226 | Portable automatic washing machine | studio |  |  |
+| 1101 | 23025 | Large solar LED floodlight | studio | no picture: all photos have text; studio cuts leave stray logo or only 381px; person/box shots |  |
+| 1102 | 22816 | Mini DC UPS POE-432E 10000mAh | studio | no picture: text/callouts on all; studio results cut off, two units or under 400px |  |
+| 1103 | 22633 | Magnetic suction phone holder | studio | no picture: phone mounted in every photo (not included), plus badges and text |  |
+| 1104 | 22200 | Mini UV flashlight | studio | pass (studio main: black flashlight with lanyard and USB cable, clean, 415px) | 14b2443d |
+| 1105 | 22184 | Ultimate exfoliation and glow spa set | studio | no picture: single photo, text overlay cuts across, scrub cloth cropped at edge |  |
+| 1106 | 21896 | GEEPAS tabletop hot water dispenser | studio | pass (GEEPAS dispenser with cable on clean grey, no text) | b2a9a65f |
+| 1107 | 21788 | Headlamp glasses | studio | no picture: all have text; studio result 402px with background showing through lenses |  |
+| 1108 | 21626 | Compact foldable camping gas stove | studio | no picture: stove shown with pot and flame (not included), text on all photos |  |
+| 1109 | 21610 | 5-metre charging station | studio | no picture: callouts and text on all; studio result keeps circle insets or under 400px |  |
+| 1110 | 19608 | Speaker with display screen | studio | no picture: text, box and card props, hand; studio results small (under 360px) or ragged |  |
+| 1111 | 18908 | Small hair straightener | studio | no picture: collage of four scenes with heading text |  |
+| 1112 | 18448 | Wireless cupping massage device | studio | no picture: text and icons; studio gives 284px or keeps box, manual and platform props |  |
+| 1113 | 17749 | 360 smartphone stabilizer | studio | no picture: text, desk and room props; studio cut-outs wrong (desk only) or tiny |  |
+| 1114 | 16037 | 5500W blender with grinder + 3L meat grinder | studio | no picture: one low-res photo with sale badge and text, product mismatch to title pieces |  |
+| 1115 | 14464 | Wi-Fi smoke and fire alarm | studio | no picture: text cards on all photos; studio cut-outs under 400px or contain stray text |  |
+| 1116 | 9394 | Foldable 4-tier cabinet | studio | no picture: shoes shown in cabinet (not included), banner text and price-style graphics |  |
+| 1117 | 22416 | Silicone bath scrub belt, 2 pieces | studio | pass (studio main: both blue scrub belts on white, clean outline, 542px) | 620eb61f |
+| 1118 | 22958 | NEVO NE11 earbuds | studio | pass (NEVO box, case, two earbud styles, cable on stone, no text) | 6466e63d |
+| 1119 | 10386 | 2-in-1 star ceiling projector with speaker | studio | pass (DLC star projector alone on light grey, no text) | 40f9b141 |
+| 1120 | 18370 | Solar animal and pest repeller | studio | no picture: text on all; studio result has ragged cut at spike tip |  |
+| 1121 | 17839 | Vlogging monitor screen | studio | no picture: text, phone and accessories in photos; studio results small or phone only |  |
+| 1122 | 17564 | Binoculars 21mm | studio | pass (studio main: 20x21 binoculars on white, whole, clean, 446px) | 94255dd2 |
+| 1123 | 17231 | Air Tap headphones | studio | no picture: text/icons on all; studio result has headband eaten away near hinge |  |
+| 1124 | 13352 | Refreshing mouthwash | studio | pass (four mouthwash sachets on white, no text) | dfadec20 |
+| 1125 | 11197 | 5-in-1 multi-purpose pliers set | studio | no picture: text on all photos; studio cut-out of tray has ragged edges, lid dropped |  |
+| 1126 | 22941 | Manual roller foot massager | studio | pass (studio main: whole green roller foot massager, clean outline, 468px) | bac15137 |
+| 1127 | 22883 | Reusable microfiber towel roll, large | studio | no picture: studio leaves holes in towel roll; raw has text, gift box, collage insets |  |
+| 1128 | 22716 | 4-in-1 refillable spray bottles | studio | no picture: overturned: studio cut shows only the closed case, the 4 bottles of the title are not visible; other photos carry text |  |
+| 1129 | 21733 | Triple wall soap and shampoo dispenser | studio | no picture: mismatch: photos show two-chamber dispenser, title says triple; all carry text |  |
+| 1130 | 11144 | Black kohl 100g | studio | no picture: studio result only 328px; raw has badges, text and brush |  |
+| 1131 | 22971 | Foldable adjustable portable bed | studio | pass (studio main: whole grey folding camp bed with pillow, clean, 549px) | 4e0d57e9 |
+| 1132 | 23173 | Multi-purpose grill basket | studio | no picture: studio eats thin wire mesh and handle; raw has text, food and hands |  |
+| 1133 | 23151 | Manual food chopper | studio | no picture: studio results under 400px or with props; raw photos have text overlays |  |
+| 1134 | 22655 | Forehead smoothing collagen blend | studio | no picture: studio results small (under 360px) or patch eaten; raw has text, model, collage |  |
+| 1135 | 22493 | DLC rechargeable work light | studio | no picture: studio leaves ghost/props/stamps; raw has badges, text, phones, collage views |  |
+| 1136 | 22489 | Teeth whitening strips for sensitive teeth | studio | pass (studio all: box with 7 purple whitening strip sachets, clean, 536px) | f7e8e7f0 |
+| 1137 | 22314 | Rose oil with African loofah 3-pack | studio | no picture: studio shows only bottles with count badge; loofah missing; 247px |  |
+| 1138 | 22110 | Bubble Mousse dye shampoo with mashat mask | studio | no picture: studio damages box outline; raw has text, spices, extra tool pack |  |
+| 1139 | 21447 | Shatter-resistant rechargeable lamp | studio | pass (studio main: whole black camping lamp with bulb, clean, 448px (cable not shown)) | 60fb226c |
+| 1140 | 21149 | X BLS 070 foldable silicone phone holder | studio | no picture: studio holder 253px; other photos show a phone or icons |  |
+| 1141 | 21122 | Electric vegetable peeler with gifts | studio | no picture: studio result small 269px, top damaged; raw has gift boxes and text |  |
+| 1142 | 18274 | Natural whitening toothpaste | studio | pass (whole toothpaste tube with its box on white, no added text, 600px) | 01aa0f0f |
+| 1143 | 17936 | Collagen lip mask, berry | studio | no picture: mismatch: no berry flavours shown; studio results under 400px (397px) or box clipped |  |
+| 1144 | 17510 | Universal stylus pen | studio | no picture: studio pen only 338px; other photos have text panels, spec lines |  |
+| 1145 | 17471 | Portable speaker | studio | no picture: studio speaker 154-395px or phone beside it; raw has badges and props |  |
+| 1146 | 16648 | Thermal printer paper, 50 sheets | studio | pass (one US Letter thermal paper pack on white, no text added, 600px) | e49240e2 |
+| 1147 | 16267 | Niacinamide whitening toothpaste | studio | pass (whole whitening toothpaste tube with its box on light backdrop, no added text) | 92e88c90 |
+| 1148 | 22603 | Patellar tendon knee support | studio | no picture: studio results small (309-343px) or person/leg with text; raw has text, legs |  |
+| 1149 | 21170 | Compressed travel towel | studio | pass (single compressed towel pouch on white, no added text, 600px) | bec73577 |
+| 1150 | 20857 | Elastic aluminium food covers, 50 pieces 40cm | studio | no picture: studio result messy with bowl prop, 371px; raw has icons, text, steps |  |
+| 1151 | 19615 | Furniture and appliance mover | studio | no picture: badge 'Supports 226 kg' and dimension text over product in every photo |  |
+| 1152 | 21797 | Waterproof gap sealing paste | studio | pass (studio main: sealant pack with putty blob, clean outline) | 8e1dc750 |
+| 1153 | 12334 | Purple teeth brightening gel | studio | no picture: studio cut-outs only 331-349 px (<400); tube and box not both cleanly cut |  |
+| 1154 | 12291 | 4K Android TV box | studio | no picture: remote dropped or product under 290 px; box shots and icon text remain |  |
+| 1155 | 12890 | Smart touch flush button | studio | no picture: studio cut-out only 363 px (<400); other shots have cable or slab fragments |  |
+| 1156 | 23138 | Roof waterproofing set: sealant, brush, foil tape | studio | no picture: set shown inside text-heavy banner; studio leaves only title ribbon, product eaten |  |
+| 1157 | 22876 | Foot moisturizing and softening care | studio | no picture: collage banner with text and mixed items; no clean single product shot |  |
+| 1158 | 15968 | Multifunctional electric grinder | studio | pass (studio main: DENX steel grinder with lid, clean outline) | 2742f255 |
+| 1159 | 23071 | Digital inner thigh and glute trainer | studio | no picture: badges left over after cut-out; person and box in background |  |
+| 1160 | 22166 | Exfoliating foot socks, 3 pairs | studio | no picture: studio cut-out has holes and ragged edge on front pack |  |
+| 1161 | 22165 | Exfoliating foot socks 2-pack | studio | no picture: studio cut-out has white holes in pack artwork and clipped corner |  |
+| 1162 | 22099 | Foldable travel iron | studio | no picture: gift box, garments and sales text in only photo; not clean |  |
+| 1163 | 21831 | Ceramic stove and rice cooker duo | studio | no picture: family people, food and text banner; only photo |  |
+| 1164 | 21825 | Ceramic stove + German mincer 8L bundle | studio | no picture: people, food, banners and badges; only photo; bundle items not clean |  |
+| 1165 | 21823 | Rice cooker + smart ceramic stove set | studio | no picture: people, food and banners; only photo; three-item set not clean |  |
+| 1166 | 20596 | Rechargeable foot file 2-pack | studio | no picture: shows one device with foot photo and text; 2-pack not shown |  |
+| 1167 | 20075 | Nail polish remover wipes | studio | no picture: hand holding wipe, text overlay; only photo |  |
+| 1168 | 7424 | Automatic retractable door closer | studio | no picture: all photos have text, icons, hand or box shots; cut-outs under 180 px or hand |  |
+| 1169 | 14950 | DLC 4-in-1 knife sharpener | studio | pass (studio main: DLC 4-in-1 sharpener whole, clean outline) | 1d19377b |
+| 1170 | 23183 | Three-pin track adapter | studio | no picture: studio cut-outs only 212-277 px (<400); raw photos carry text |  |
+| 1171 | 15125 | Beard shaving apron | studio | no picture: person wearing apron in photos or line-drawing instructions; no clean product shot |  |
+| 1172 | 19561 | Car headlight cleaning spray | studio | pass (studio main: single Headlight Renovation spray can, clean) | 100d0eaa |
+| 1173 | 14562 | Interactive puppy toy | studio | no picture: red arrows drawn on toy remain after cut-out; 'Chirp' text in raw |  |
+| 1174 | 9635 | CYBER 2-in-1 blender and grinder | studio | no picture: best cut-out shows blender only; grinder jar missing, other cut-outs under 400 px |  |
+| 1175 | 14226 | Portable automatic washing machine | studio | pass (studio main: orange portable washer whole, clean outline, no text) | 555caff6 |
 | 1176 | 16389 | Complete beauty set blush and lip stain | studio |  |  |
 | 1177 | 21519 | 6-piece knife set with 2 cutting boards | studio |  |  |
 | 1178 | 20894 | 3-in-1 microwave, fryer, coffee maker + food processor | studio |  |  |
