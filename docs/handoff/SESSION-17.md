@@ -300,3 +300,33 @@ Saudi 15 Dec queue stays at 610 pass and 580 no picture.
 
 "Staging storefront QA (live)" with every product, eg and iq (run 49776219213): 332 product pages checked, 0 with problems;
 the sitemaps list 49 of 49 (eg) and 116 of 116 (iq) products.
+
+## Pages written ahead of Duet (owner, 16 Dec 2026): held, not published
+
+Owner, 16 Dec: write pages now for products whose picture verdict is "pass" and that have no page yet, Egypt's 15 Dec
+queue first, then Saudi's top first; publish nothing; every page waits for Duet's market verdict and goes on sale only if
+it passes. This replaces, for this round only, step 1b of `SESSION-MODE.md` ("market verdicts before pages"): the pages
+are written first and the market verdict still decides publishing. Each wave is an ordinary session build left at
+`awaiting_review` (research skipped: the build prices by its no-shop rule; Duet's verdict and `price_check` come at
+publish). Studio pictures are remade and uploaded with "Studio pictures upload" (manifest `studio/<store>-s17-<n>.json` on
+`brain-session`); they are registered and restored (`studio_restore`) only after a page is published.
+
+### Egypt wave eg-s17-1 (run 7a95ca3a-c44b-42fa-bdf0-c6e1bc50d879): 32 pages ready
+
+Of the 73 picture passes:
+- Left out before the build (21): flagged in this file: 10518 gel blaster (weapon look-alike), 12958 knee brace
+  (medical), 3281 child car seat, 11393 HI-SMILE and 9715 Anker (brand not verifiable); refused by the 14 Dec builds and
+  the reasons still hold: 3983, 19788, 21832, 3455, 7336, 21200, 20714, 13167, 8754, 21747, 2487, 12023, 16131, 17387,
+  18578; 20731 already has a page (14 Dec build).
+- Left out by the build's own pricing (11), from cached shop research: the market is below Taager's minimum (16064,
+  3046, 9691, 3728, 19623, 18214, 9693, 19066), price blocks sales (12001, 9165), same product already on the store
+  (14128).
+- Refused while writing (9): 10475 water blaster (gun-shaped, «إطلاق النار»), 11161 (photo shows a USB-C cable, data
+  says Lightning), 14904 (photos show two different Oli Paradise creams), 16304 (copies a Lada car), 10644 (two
+  versions of the cutter), 3263 (data says one earphone, photos a pair), 19650 (three different zapper versions), 20856
+  (photo says Lovelace, data says FLANEK), 23102 (photos show stretch lids, data says storage boxes).
+- **32 pages written and checked** (the build's checker: 0 to fix). Do not publish 21783 (40% callus remover liquid:
+  medicinal, as 21200 was refused); 13787's photos show cushions the data does not include, so it stays held by its
+  picture. Studio pictures for 8 pages (20552, 20168, 21353, 10667, 22117, 21805, 23099, 5272): manifest
+  `studio/eg-s17-1.json`.
+
