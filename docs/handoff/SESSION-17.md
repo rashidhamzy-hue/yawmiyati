@@ -470,3 +470,8 @@ each goes to `market-check-<store>-queue-2026-12-17-leftout.md` for Duet; pages 
 
 - Queue for Duet: `market-check-iq-queue-2026-12-17-leftout.md` (53 rows).
 - Session look overruled 8 judge passes: 20137, 21006 (water guns), 15338 (gun-shaped bubble toy), 22378 (remote not shown), 9806 (piece count not visible), 19343 (South African sockets), 11938 (plate, tomato and board not included), 10145 (product small in the frame, blanked label).
+
+### Egypt left-out: 116 re-judged, 33 pass (build waits for Iraq)
+
+- Queue for Duet: `market-check-eg-queue-2026-12-17-leftout.md` (33 rows).
+- Session look overruled 10 judge passes: 544, 4129, 20710 (cropped), 11610, 10511, 13605, 18578 (props not included), 17851 (US plug), 2400 (colour does not match), 1811 (face visor, worn).
