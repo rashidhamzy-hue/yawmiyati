@@ -130,86 +130,86 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 | 98 | 20302 | Portable monitor 14 inch dual USB-C | photo | pass (Monitor with cables, adapter and manual on white, no overlay) | 81843b79 |
 | 99 | 20215 | Magnetic wireless motion-sensor night light | photo | pass (Night light with magnet disc, 3M pad and USB cable on white) | 0593381c |
 | 100 | 20197 | 3-in-1 thermal hair styling brush | photo | pass (Whole 3-in-1 hot brush with plug on plain background, no text) | 68667115 |
-| 101 | 20043 | 8-in-1 wire stripping pliers | photo |  |  |
-| 102 | 19965 | Portable car wash pump, lighter plug | photo |  |  |
-| 103 | 19964 | Fruit ice cream maker with vegetable cutter | photo |  |  |
-| 104 | 19955 | Rechargeable waterproof LED work light | photo |  |  |
-| 105 | 19620 | Structural silicone sealant 610ml | photo |  |  |
-| 106 | 19593 | Clip-on wall air cooling fan with LED display | photo |  |  |
-| 107 | 18888 | Rechargeable UV pacifier sterilizer | photo |  |  |
-| 108 | 17832 | Universal surface mount holder | photo |  |  |
-| 109 | 17707 | C-shaped video shooting kit | photo |  |  |
-| 110 | 17611 | LED ring light with metal stand | photo |  |  |
-| 111 | 14360 | Denx desert air cooler 4L 60W | photo |  |  |
-| 112 | 14209 | Inflatable rechargeable camping lantern | photo |  |  |
-| 113 | 14044 | DLC 3-in-1 glass cleaner | photo |  |  |
-| 114 | 13684 | Hair dye shampoo with comb, black | photo |  |  |
-| 115 | 13009 | Laptop sleeve + wireless charger | photo |  |  |
-| 116 | 12394 | Smart RGB TV backlight with sensor | photo |  |  |
-| 117 | 11860 | Portable coffee maker | photo |  |  |
-| 118 | 11233 | Steam cleaner | photo |  |  |
-| 119 | 6095 | Pocket hair removal machine | photo |  |  |
-| 120 | 20980 | Self-adhesive wheels for storage boxes | photo |  |  |
-| 121 | 18837 | 4-in-1 hair drying and styling brush | photo |  |  |
-| 122 | 19821 | Floor drain filter tape | photo |  |  |
-| 123 | 15841 | Electronic metal safe box | photo |  |  |
-| 124 | 20370 | Denix portable fan, 3 speeds | photo |  |  |
-| 125 | 11506 | 2-in-1 magic clothes dryer | photo |  |  |
-| 126 | 19202 | Barrel wet/dry vacuum 1600W | photo |  |  |
-| 127 | 14805 | Pickleball racket set with net | photo |  |  |
-| 128 | 21899 | German blender, grinder, mincer, juicer bundle | photo |  |  |
-| 129 | 20884 | Nano coating wax spray for car paint | photo |  |  |
-| 130 | 20707 | Plastic cabinet 9-tier | photo |  |  |
-| 131 | 20706 | 8-tier foldable plastic storage cabinet | photo |  |  |
-| 132 | 19960 | Torch-style light pole 50cm | photo |  |  |
-| 133 | 19673 | P30 smart robot vacuum | photo |  |  |
-| 134 | 18643 | Pop-up camping tent 250x250, 8 persons | photo |  |  |
-| 135 | 18638 | Portable inkjet printer 12.7mm | photo |  |  |
-| 136 | 18182 | 50m LED party string lights | photo |  |  |
-| 137 | 17856 | Al Fazaa bundle | photo |  |  |
-| 138 | 17600 | Weight lifting hooks | photo |  |  |
-| 139 | 17064 | Shea butter lip balm set of 4 | photo |  |  |
-| 140 | 16144 | Clip-on travel fan | photo |  |  |
-| 141 | 15618 | Home fitness set Pilates bar yoga ball | photo |  |  |
-| 142 | 15543 | Hair straightener for curly hair + comb | photo |  |  |
-| 143 | 14621 | Solar power bank with flashlight | photo |  |  |
-| 144 | 14073 | Sokany cordless steam iron | photo |  |  |
-| 145 | 13733 | DLC electric cooker | photo |  |  |
-| 146 | 13280 | Blender with grinder and meat mincer 3L | photo |  |  |
-| 147 | 13110 | Podcast microphone kit + 2 LED panels | photo |  |  |
-| 148 | 12988 | Portable speaker for focus and sleep | photo |  |  |
-| 149 | 12680 | Boxing ball | photo |  |  |
-| 150 | 10648 | DLC portable desert air cooler 4L | photo |  |  |
+| 101 | 20043 | 8-in-1 wire stripping pliers | photo | pass (whole pliers on white, clean, no text) | be8581eb |
+| 102 | 19965 | Portable car wash pump, lighter plug | photo | pass (whole kit: pump, gun, hose, cable, bag, box on white, no text) | 786576a6 |
+| 103 | 19964 | Fruit ice cream maker with vegetable cutter | photo | pass (ice cream maker with 5 blade cones, box, manual, no overlay) | 1bd2025b |
+| 104 | 19955 | Rechargeable waterproof LED work light | photo | pass (whole work light with box and USB cable, no overlay) | 407c2dff |
+| 105 | 19620 | Structural silicone sealant 610ml | photo | no picture: every photo has Arabic text overlays, steps, before/after collage; none clean |  |
+| 106 | 19593 | Clip-on wall air cooling fan with LED display | photo | pass (clip fan with LED display, cable, discs, hook and boxes, no text) | 9681ff5b |
+| 107 | 18888 | Rechargeable UV pacifier sterilizer | photo | pass (whole UV sterilizer device on white, no text; cable not shown) | 3e4dec2b |
+| 108 | 17832 | Universal surface mount holder | photo | pass (whole magnetic mount holder on white, no overlay) | b72af006 |
+| 109 | 17707 | C-shaped video shooting kit | photo | pass (C-bracket kit laid out: mic, light, clamp, cables, box; no overlay) | 97c389fa |
+| 110 | 17611 | LED ring light with metal stand | photo | pass (whole ring light with tripod and phone holder on white, no text) | 0137909d |
+| 111 | 14360 | Denx desert air cooler 4L 60W | photo | pass (whole air cooler on white, no text) | e9f2a8a2 |
+| 112 | 14209 | Inflatable rechargeable camping lantern | photo | no picture: all seven photos carry Arabic caption text overlays; no clean whole-product shot |  |
+| 113 | 14044 | DLC 3-in-1 glass cleaner | photo | pass (whole green glass cleaner on white, no text) | 70d067a9 |
+| 114 | 13684 | Hair dye shampoo with comb, black | photo | pass (natural black hair colour comb bottle with box on white) | 26e97cab |
+| 115 | 13009 | Laptop sleeve + wireless charger | photo | no picture: phone, watch, earbuds shown charging on pad (not included); other photos text/inset or sleeve only |  |
+| 116 | 12394 | Smart RGB TV backlight with sensor | photo | no picture: clean shot shows phone app and remote beyond sold contents; others Arabic text or app screens |  |
+| 117 | 11860 | Portable coffee maker | photo | no picture: whole machine never shown clean; hand and console hide base, others have text or labels |  |
+| 118 | 11233 | Steam cleaner | photo | no picture: best shot crops the steamer and parts at edges; others collage, labels or text |  |
+| 119 | 6095 | Pocket hair removal machine | photo | pass (hair remover with spare head on white, no text) | d6cf4619 |
+| 120 | 20980 | Self-adhesive wheels for storage boxes | photo | pass (4 self-adhesive wheels with 4 pads on grey, no text) | 33e84adc |
+| 121 | 18837 | 4-in-1 hair drying and styling brush | photo | pass (whole styling brush with cord on white, no text) | 8ea8f850 |
+| 122 | 19821 | Floor drain filter tape | photo | no picture: every photo shows two packs side by side (front and back card), reads as 2 units |  |
+| 123 | 15841 | Electronic metal safe box | photo | pass (safe with keys, bolts, manual on white, no overlay) | ae22490b |
+| 124 | 20370 | Denix portable fan, 3 speeds | photo | no picture: mismatch: photos show Ruay tower fan, title says Denix portable fan |  |
+| 125 | 11506 | 2-in-1 magic clothes dryer | photo | pass (dryer unit with bag, mat and remote, plain floor, no text) | 8384828e |
+| 126 | 19202 | Barrel wet/dry vacuum 1600W | photo | pass (whole red wet/dry vacuum with hose and nozzles on white, no text) | d3dd2573 |
+| 127 | 14805 | Pickleball racket set with net | photo | no picture: set photos are text-covered collages; only net or paddles shown separately, never full set |  |
+| 128 | 21899 | German blender, grinder, mincer, juicer bundle | photo | no picture: no photo shows blender, grinder, mincer and juicer together; set photo has sales text |  |
+| 129 | 20884 | Nano coating wax spray for car paint | photo | pass (whole spray bottle with trigger on plain background, no text) | d144c500 |
+| 130 | 20707 | Plastic cabinet 9-tier | photo | no picture: 9-tier photos carry sales text or show 6/3-tier units with toy figures inside |  |
+| 131 | 20706 | 8-tier foldable plastic storage cabinet | photo | pass (whole 8-tier cabinet on plain background, no text) | 9b66d3e5 |
+| 132 | 19960 | Torch-style light pole 50cm | photo | no picture: torch photos are closeups, boxed product, or have icons and Arabic sales text |  |
+| 133 | 19673 | P30 smart robot vacuum | photo | no picture: robot vacuum photos show cropped views, dimension line, or sales text and badges |  |
+| 134 | 18643 | Pop-up camping tent 250x250, 8 persons | photo | pass (whole pop-up tent on white, no text) | ca6ac660 |
+| 135 | 18638 | Portable inkjet printer 12.7mm | photo | pass (whole handheld inkjet printer on plain studio background, no overlay text) | 915c5ac5 |
+| 136 | 18182 | 50m LED party string lights | photo | no picture: 50m string lights shown only in decorated scenes or collages; coil photo has sales text |  |
+| 137 | 17856 | Al Fazaa bundle | photo | no picture: bundle of camera plus solar light never shown together; only single boxes or text ads |  |
+| 138 | 17600 | Weight lifting hooks | photo | pass (both lifting hooks worn in use at pull-up bar, no text) | b6466135 |
+| 139 | 17064 | Shea butter lip balm set of 4 | photo | no picture: no photo shows set of 4 lip balms; singles, collage or text only |  |
+| 140 | 16144 | Clip-on travel fan | photo | no picture: fan photos show two colours, text badges, or fan with clip hidden under shirt |  |
+| 141 | 15618 | Home fitness set Pilates bar yoga ball | photo | no picture: all set photos have Arabic text, circles or collage; ball photo alone |  |
+| 142 | 15543 | Hair straightener for curly hair + comb | photo | no picture: free extra comb never shown; photos are collages or have sales text |  |
+| 143 | 14621 | Solar power bank with flashlight | photo | pass (whole solar light with box, cable and manual on white, no text) | e603d2b6 |
+| 144 | 14073 | Sokany cordless steam iron | photo | no picture: photos show AFRIA-branded iron, not Sokany; most carry Arabic text and effects |  |
+| 145 | 13733 | DLC electric cooker | photo | no picture: photos show kettles and tea items not included, or carry badge and logo text |  |
+| 146 | 13280 | Blender with grinder and meat mincer 3L | photo | no picture: no photo shows blender plus grinder plus 3L mincer together without sales text |  |
+| 147 | 13110 | Podcast microphone kit + 2 LED panels | photo | no picture: kit and 2 LED panels never together cleanly; combined photos have sales text |  |
+| 148 | 12988 | Portable speaker for focus and sleep | photo | pass (whole speaker with its box on white bedding, no text) | 9c5ed6c8 |
+| 149 | 12680 | Boxing ball | photo | pass (whole boxing ball on suction base, hand punching, no text) | 8a79bbc9 |
+| 150 | 10648 | DLC portable desert air cooler 4L | photo | pass (whole DLC air cooler on white, no overlay text) | 87bcaa4a |
 
 ### Batch B (150)
 
 | # | Taager id | Product | Picture | Picture verdict | Taager photo |
 |---|---|---|---|---|---|
-| 151 | 10293 | DLC portable desert air cooler 4L | photo |  |  |
-| 152 | 8862 | 2-in-1 gas heater | photo |  |  |
-| 153 | 6161 | Silver Crest blender 4500W | photo |  |  |
-| 154 | 22903 | TAG electric slicer with travel iron | photo |  |  |
-| 155 | 21402 | Robot vacuum cleaner | photo |  |  |
-| 156 | 21675 | Foldable small car trash bin | photo |  |  |
-| 157 | 21082 | Double-sided mesh adhesive tape | photo |  |  |
-| 158 | 19833 | Floor stand for phone and tablet | photo |  |  |
-| 159 | 16497 | Rotating paint brush for wall repair | photo |  |  |
-| 160 | 18752 | Illuminated majlis crescent and star decoration 3m | photo |  |  |
-| 161 | 19035 | Dhikr and Quran speaker with light | photo |  |  |
-| 162 | 14169 | MOOGMAX magnetic power bank | photo |  |  |
-| 163 | 15661 | DLC portable inflator 60W | photo |  |  |
-| 164 | 16962 | Binoculars | photo |  |  |
-| 165 | 14479 | Interactive steering wheel toy | photo |  |  |
-| 166 | 20280 | 4-in-1 hair styling brush + glove | photo |  |  |
-| 167 | 14123 | Foldable hair styler | photo |  |  |
-| 168 | 22664 | Herbal hair oils | photo |  |  |
-| 169 | 20207 | Anua hyaluronic acid cream 100ml | photo |  |  |
-| 170 | 19525 | Hair colour shampoo with comb, chestnut | photo |  |  |
-| 171 | 23143 | Washing machine cleaning tablets, 12 | photo |  |  |
-| 172 | 23139 | Shinora deep stain remover | photo |  |  |
-| 173 | 22500 | Foldable 10L camping water container (2 pack) | photo |  |  |
-| 174 | 22490 | Bag Buddy shopping bag carrier | photo |  |  |
-| 175 | 22435 | Waterproof leg cast shower cover | photo |  |  |
+| 151 | 10293 | DLC portable desert air cooler 4L | photo | pass (whole DLC-36327 air cooler front on white, no text) | 4c3541cd |
+| 152 | 8862 | 2-in-1 gas heater | photo | pass (whole black gas heater on white, no text) | c32719cd |
+| 153 | 6161 | Silver Crest blender 4500W | photo | pass (whole Silver Crest SC-1589 blender with fruit and juice props, no text) | 1fa2707d |
+| 154 | 22903 | TAG electric slicer with travel iron | photo | no picture: only photo is a bundle ad with title, plus sign, icons and slicer discs drawn on |  |
+| 155 | 21402 | Robot vacuum cleaner | photo | no picture: every photo has Arabic headlines, warranty badge, dimension lines or cashback banner drawn on |  |
+| 156 | 21675 | Foldable small car trash bin | photo | pass (whole black car bin with lid open on white, no text) | 2ef15fa7 |
+| 157 | 21082 | Double-sided mesh adhesive tape | photo | no picture: only clean photo is a plain tan roll side; mesh invisible, others are infographics |  |
+| 158 | 19833 | Floor stand for phone and tablet | photo | no picture: photos crop the stand's base, show arm-stand variant or collage with box; none whole |  |
+| 159 | 16497 | Rotating paint brush for wall repair | photo | pass (whole roller paint bottle with roller on white, no text) | 05e98103 |
+| 160 | 18752 | Illuminated majlis crescent and star decoration 3m | photo | pass (whole lit crescent-and-star string with controller, plain grey, no text) | d2e9f188 |
+| 161 | 19035 | Dhikr and Quran speaker with light | photo | pass (single lit Quran speaker front on dark, no text) | dd162dc3 |
+| 162 | 14169 | MOOGMAX magnetic power bank | photo | no picture: MOOGMAX logo added on every photo; others show phone attached, crop, ad text or box only |  |
+| 163 | 15661 | DLC portable inflator 60W | photo | pass (whole DLC inflator front on grey, no text) | 2dcd5e3e |
+| 164 | 16962 | Binoculars | photo | pass (whole binoculars on white, no text) | 55bc3bfa |
+| 165 | 14479 | Interactive steering wheel toy | photo | pass (whole steering wheel car toy on white, no text) | 8c80458f |
+| 166 | 20280 | 4-in-1 hair styling brush + glove | photo | no picture: brush photo has hair-model circles; other photo is glove alone in a hand |  |
+| 167 | 14123 | Foldable hair styler | photo | no picture: LAC box only (dryer printed on box) or ad poster with Arabic text and button |  |
+| 168 | 22664 | Herbal hair oils | photo | no picture: all photos have Arabic headlines, callouts or banners drawn over the bottle |  |
+| 169 | 20207 | Anua hyaluronic acid cream 100ml | photo | no picture: mismatch: photos show Anua 30ml PDRN serum dropper, not 100ml hyaluronic cream |  |
+| 170 | 19525 | Hair colour shampoo with comb, chestnut | photo | pass (whole brown hair colour bottle with comb tip on grey, no text) | 13060bf6 |
+| 171 | 23143 | Washing machine cleaning tablets, 12 | photo | no picture: every photo has Arabic headlines; the 12-tablet shot also has model number text |  |
+| 172 | 23139 | Shinora deep stain remover | photo | no picture: every photo has Arabic headlines, icons or step graphics over the bottle |  |
+| 173 | 22500 | Foldable 10L camping water container (2 pack) | photo | no picture: single photo is an ad with title banner, icons, 10L badge and inset circles |  |
+| 174 | 22490 | Bag Buddy shopping bag carrier | photo | pass (whole Bag Buddy carrier on retail card, print on pack only) | d01d2990 |
+| 175 | 22435 | Waterproof leg cast shower cover | photo | pass (whole cast cover with teal ring on white, no text) | a5878e61 |
 | 176 | 22398 | 200W solar LED floodlight | photo |  |  |
 | 177 | 22369 | Extendable over-sink dish rack | photo |  |  |
 | 178 | 22265 | USB rechargeable camping lamp | photo |  |  |
