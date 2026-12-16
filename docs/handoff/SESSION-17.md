@@ -392,5 +392,23 @@ versions; pillow next to an infant), 21809 (two eye designs; car warning light),
 that the ingredients lack, as 22322). Held by their picture: 22397 (main photo shows a wall plate, module and screws not
 in the box), 20272 (no photo shows the free table protector).
 
-**Pages ready so far: Egypt 32, Saudi 319 (75 + 84 + 86 + 74). Next: wave sa-s17-5 (queue rows 720-986, the first
-with studio rows).**
+### Saudi wave sa-s17-5 (run 1e546a6f-8091-4e59-8486-21682d2df6c6): 76 pages ready
+
+Queue rows 720-986, 100 products (the first try, run bbfeb5df, timed out at ingest and was restarted). 5 left out by
+the build: 20157, 17565, 21316 (supplier cost far from similar items), 4926 (no shop found, price unknown), 10787 (same
+product already on the store). 95 pages asked, **76 written** (the build's checker: 0 to fix), 19 refused: 12276, 4683,
+5780, 10762 (photos show two colours, no choice), 12665 (NIKAI print on a generic steamer), 10361 (photos show pins,
+data clips), 12581 (110 V, power figures conflict), 22162 (photos show another speaker brand), 22549 (box prints
+BOTOX), 12611 (AirPods Max look-alike), 12802 (posture seat with spine-pain graphics; random colour), 11062 (skin-print
+photo, data a paper printer), 15169 (bat-shaped flashlight sold for self-defence), 11269 (derma roller), 22045 (no data;
+features not confirmable), 22462 (varicose-vein cream), 12367 (wireless microphone transmitter, as 12368), 15267
+(photos show an empty diffuser bottle, data an oil-filled one), 14110 (photos show a white oven, data black). Held by
+their picture: 21649 (pouch not in the box), 12367 is refused anyway.
+
+Studio pictures: the 18 studio products with a page request got a full-size look (all pass) and their pictures were
+remade and uploaded (manifest `studio/sa-s17-5.json`, workflow run 49809955223, 18 of 18 ok). Studio products whose page
+was refused (10762) are not registered; the rest are registered and restored only after their page is published.
+
+**Pages ready so far: Egypt 32, Saudi 395 (75 + 84 + 86 + 74 + 76). Next: wave sa-s17-6 (queue rows 987-1181, the last
+41 products; 16851 powered hand-rehabilitation glove and 17564 binoculars with a pasted lens graphic were left out at the
+studio look).**
