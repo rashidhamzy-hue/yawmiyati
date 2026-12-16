@@ -90,7 +90,7 @@ listing with Taager's photo list.
 
 ## Duet batch A1, Saudi hidden queue rows 1-60 (16 Dec 2026, after the owner's message)
 Verdicts: `market-check-verdicts-sa-2026-12-16-hidden-A1.md` (37 pass, 21 fail, 2 drop). Migration
-`20261218120300_s17_sa_duet_A1.sql`:
+`20261218120300_s17_sa_duet_a1.sql`:
 - **13 passes shown again** after a full-size look at the main picture and gallery: 19595 kitchen wipes, 11452 fridge
   lock, 15347 UV umbrella, 18904 clothes dryer, 13205 ironing board, 10568 baby swim float, 14723 potty ladder, 15951
   kids scooter, 19043 face massager, 21043 windshield cover, 20042 marble wall panels, 12307 trolley (stairs photo),
