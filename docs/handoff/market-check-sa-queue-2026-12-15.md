@@ -310,111 +310,111 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 | 273 | 19937 | Power bank with triple plug adapter | photo | pass (Powerology travel adapter power bank with box and card, no added text) | d48ce060 |
 | 274 | 19911 | Al Harameen dual-time azan wall clock | photo | pass (Al Harameen azan wall clock whole, soft room scene, no added text) | 51cf9127 |
 | 275 | 19909 | 3-in-1 power bank | photo | pass (power bank with UK plug and built-in cable on white, no text) | 0b2e7993 |
-| 276 | 19769 | Magnetic floating lamp, black | photo |  |  |
-| 277 | 19745 | Trend power bank | photo |  |  |
-| 278 | 19669 | Phone video holder | photo |  |  |
-| 279 | 19585 | Smart wall clock | photo |  |  |
-| 280 | 19571 | Travel charger | photo |  |  |
-| 281 | 19506 | Waterproof phone holder | photo |  |  |
-| 282 | 19421 | Rechargeable LED face mask Bluetooth | photo |  |  |
-| 283 | 19402 | Power strip with charger | photo |  |  |
-| 284 | 19143 | 4-in-1 hidden camera detector | photo |  |  |
-| 285 | 19092 | DLC ground sprinkler and 79cm misting system | photo |  |  |
-| 286 | 18852 | Electric vegetable slicer + door closer gift | photo |  |  |
-| 287 | 18808 | Super Chef Pyrex cooker 18 programs | photo |  |  |
-| 288 | 18612 | Hard-drive media player | photo |  |  |
-| 289 | 18598 | Insect killer fogger | photo |  |  |
-| 290 | 18269 | Multi-purpose stove stand | photo |  |  |
-| 291 | 18268 | 4-burner gas stove | photo |  |  |
-| 292 | 18167 | Camping picnic set, table with 2 chairs | photo |  |  |
-| 293 | 17601 | Microfiber car drying towel | photo |  |  |
-| 294 | 17599 | Rechargeable lithium batteries | photo |  |  |
-| 295 | 17354 | Portable solar multifunction flashlight | photo |  |  |
-| 296 | 17353 | Translation wireless earbuds | photo |  |  |
-| 297 | 17288 | Hotel-style mattress topper 200x200 | photo |  |  |
-| 298 | 17206 | Portable power station 25000mAh 200W | photo |  |  |
-| 299 | 17149 | Hand massager heat air compression | photo |  |  |
-| 300 | 17041 | Magnetic shooting grip + wireless power bank | photo |  |  |
+| 276 | 19769 | Magnetic floating lamp, black | photo | pass (whole black star-globe on lit base, no text, box behind) | 155b045b |
+| 277 | 19745 | Trend power bank | photo | pass (single white magnetic power bank with kickstand, plain, no text) | 9212030e |
+| 278 | 19669 | Phone video holder | photo | no picture: every photo adds mic/light rig, dimension lines, box only or overlay text |  |
+| 279 | 19585 | Smart wall clock | photo | pass (Krawn LED wall clock whole, mounted in bedroom scene, no text) | 68281d76 |
+| 280 | 19571 | Travel charger | photo | pass (black travel adapter with wireless puck cable, no text) | 5fd65a90 |
+| 281 | 19506 | Waterproof phone holder | photo | pass (whole waterproof phone holder on white, no text) | 5a72998f |
+| 282 | 19421 | Rechargeable LED face mask Bluetooth | photo | no picture: all photos have Arabic/English overlays, collages, feature grids or people with unrelated masks |  |
+| 283 | 19402 | Power strip with charger | photo | no picture: clean photo has phone covering sockets; others carry Arabic/English overlay text |  |
+| 284 | 19143 | 4-in-1 hidden camera detector | photo | no picture: photos have red wave graphics, dimension text, pen prop, extra units or overlays |  |
+| 285 | 19092 | DLC ground sprinkler and 79cm misting system | photo | pass (tripod misting system with hose and wheeled tank in courtyard, no text) | a6fab899 |
+| 286 | 18852 | Electric vegetable slicer + door closer gift | photo | no picture: no clean photo shows slicer plus door lock; slicer alone or text overlays |  |
+| 287 | 18808 | Super Chef Pyrex cooker 18 programs | photo | no picture: brand mismatch: title says Super Chef, photo shows a Tolon cooker |  |
+| 288 | 18612 | Hard-drive media player | photo | pass (whole dual-bay drive dock with RGB light, white, no text) | f218e9b6 |
+| 289 | 18598 | Insect killer fogger | photo | no picture: every photo carries Arabic overlays, icon grids or step diagrams over the fogger |  |
+| 290 | 18269 | Multi-purpose stove stand | photo | no picture: mismatch: photos show blue corner protectors, or a gas stove, not a stove stand |  |
+| 291 | 18268 | 4-burner gas stove | photo | pass (whole 4-burner stove with blue shelf stand on plinth, no text) | 597f9608 |
+| 292 | 18167 | Camping picnic set, table with 2 chairs | photo | pass (table, 2 chairs and carry bags on white, no text) | a3011886 |
+| 293 | 17601 | Microfiber car drying towel | photo | pass (single blue microfiber towel on plain background, no text) | 916ab1fa |
+| 294 | 17599 | Rechargeable lithium batteries | photo | no picture: mismatch: clean photo shows charger box without batteries; others overlay Arabic text |  |
+| 295 | 17354 | Portable solar multifunction flashlight | photo | pass (solar flood light with its box on white, no added text) | 0ae46559 |
+| 296 | 17353 | Translation wireless earbuds | photo | pass (open-ear earbuds with charging case on white, no text) | 5d87764d |
+| 297 | 17288 | Hotel-style mattress topper 200x200 | photo | no picture: only a bagged pack without visible topper; others have Arabic text, girl or hands |  |
+| 298 | 17206 | Portable power station 25000mAh 200W | photo | pass (Ugreen 25000mAh power bank with USB-C cable on white, no text) | 404b6426 |
+| 299 | 17149 | Hand massager heat air compression | photo | pass (whole mitt hand massager on plain background, no text) | 0e86d2cc |
+| 300 | 17041 | Magnetic shooting grip + wireless power bank | photo | no picture: phone attached hides grip, others Arabic text or two-unit render |  |
 
 ### Batch C (150)
 
 | # | Taager id | Product | Picture | Picture verdict | Taager photo |
 |---|---|---|---|---|---|
-| 301 | 16916 | Phone shooting grip | photo |  |  |
-| 302 | 16915 | Smart mouse | photo |  |  |
-| 303 | 16905 | Walking cane with LED light | photo |  |  |
-| 304 | 16828 | Camping chair and bed | photo |  |  |
-| 305 | 16806 | National Day set | photo |  |  |
-| 306 | 16698 | DENX solar power bank | photo |  |  |
-| 307 | 16451 | Football training net | photo |  |  |
-| 308 | 16138 | Table football game | photo |  |  |
-| 309 | 15920 | Moonlight projector | photo |  |  |
-| 310 | 15454 | Foam cleaner spray | photo |  |  |
-| 311 | 15307 | Abdominal muscle training machine | photo |  |  |
-| 312 | 14498 | Protein hair straightening cream | photo |  |  |
-| 313 | 14208 | Baby hand and foot print kit, red | photo |  |  |
-| 314 | 13543 | Modern corded vacuum cleaner | photo |  |  |
-| 315 | 13496 | Camping headlamp | photo |  |  |
-| 316 | 13331 | Portable clothes and shoe dryer | photo |  |  |
-| 317 | 12764 | Wooden organizer 10x1 | photo |  |  |
-| 318 | 12746 | 3D LED light panels | photo |  |  |
-| 319 | 12650 | Microphone with RGB speaker | photo |  |  |
-| 320 | 12638 | Food and fruit dehydrator | photo |  |  |
-| 321 | 12448 | Portable camping water tank | photo |  |  |
-| 322 | 12164 | Hair and body glitter spray | photo |  |  |
-| 323 | 12162 | Foldable chair with umbrella | photo |  |  |
-| 324 | 11983 | DLC hair curler | photo |  |  |
-| 325 | 11735 | Foam washer | photo |  |  |
-| 326 | 11126 | Hanging bathroom cosmetics organizer | photo |  |  |
-| 327 | 10480 | Battery desk fan | photo |  |  |
-| 328 | 9500 | Car cup holder with phone holder and tray | photo |  |  |
-| 329 | 9469 | Protein hair straightening cream | photo |  |  |
-| 330 | 5049 | Portable air conditioner | photo |  |  |
-| 331 | 4928 | 3-tier multipurpose stand | photo |  |  |
-| 332 | 4178 | Automatic hair curler | photo |  |  |
-| 333 | 15474 | Type-C earphones | photo |  |  |
-| 334 | 15924 | AI smart portable translator | photo |  |  |
-| 335 | 7345 | Multi-purpose water sprayer | photo |  |  |
-| 336 | 17551 | Microfiber shoe washing bag | photo |  |  |
-| 337 | 14549 | Hair detangling brush | photo |  |  |
-| 338 | 23185 | Trip set: 3 camping chairs + folding table | photo |  |  |
-| 339 | 21102 | Modern multipurpose table | photo |  |  |
-| 340 | 21752 | Portable power inverter for outdoor use | photo |  |  |
-| 341 | 19806 | Derzyap floor and wall repair paste | photo |  |  |
-| 342 | 19207 | Portable wireless device | photo |  |  |
-| 343 | 18807 | Car air freshener spray | photo |  |  |
-| 344 | 16690 | Foot massager | photo |  |  |
-| 345 | 20604 | Digital angle finder | photo |  |  |
-| 346 | 18544 | Rechargeable multi-function LED flashlight | photo |  |  |
-| 347 | 22534 | Money counting machine with fake detector | photo |  |  |
-| 348 | 21029 | Summer look beauty package | photo |  |  |
-| 349 | 20047 | Louqaimat maker, 100 pieces per minute | photo |  |  |
-| 350 | 20046 | Binoculars 40mm, 1000m range | photo |  |  |
-| 351 | 19214 | Neck and shoulder trapezius massager | photo |  |  |
-| 352 | 19141 | Gecko wall racer car toy | photo |  |  |
-| 353 | 19026 | 2-in-1 charcoal grill and brazier + fridge lock | photo |  |  |
-| 354 | 18949 | Phone SSD hub | photo |  |  |
-| 355 | 18844 | Easy-open phone holder | photo |  |  |
-| 356 | 18842 | DENX smart emergency power inverter 300W | photo |  |  |
-| 357 | 18763 | Hand blender, grinder and chopper set | photo |  |  |
-| 358 | 18606 | Foldable desk 60x40cm | photo |  |  |
-| 359 | 18605 | Foldable desk 80x40cm | photo |  |  |
-| 360 | 18359 | Super Chef 20-program glass kettle | photo |  |  |
-| 361 | 17977 | Projector + 60-inch screen | photo |  |  |
-| 362 | 17607 | Family camping tent, 8 people | photo |  |  |
-| 363 | 17328 | Hotel-style mattress topper 200x120 | photo |  |  |
-| 364 | 16447 | Adjustable stadium seat | photo |  |  |
-| 365 | 15638 | Power bank 5000 mAh | photo |  |  |
-| 366 | 15306 | Multi-function spice rack | photo |  |  |
-| 367 | 15303 | Easy-install bathroom organiser | photo |  |  |
-| 368 | 15266 | Dish drying rack | photo |  |  |
-| 369 | 14588 | Mesh blackout curtains | photo |  |  |
-| 370 | 14522 | Instant rust remover | photo |  |  |
-| 371 | 14198 | Baby hand and footprint ink pad | photo |  |  |
-| 372 | 14184 | MOOG MAX headphones + speaker | photo |  |  |
-| 373 | 13968 | Ramadan Mubarak decorations | photo |  |  |
-| 374 | 13875 | Educational prayer toy | photo |  |  |
-| 375 | 13563 | Multi-use electric cooker | photo |  |  |
+| 301 | 16916 | Phone shooting grip | photo | no picture: Grip photos all carry drawn text, insets or feature panels; none clean |  |
+| 302 | 16915 | Smart mouse | photo | no picture: Every Cheerdots mouse photo has drawn Arabic text, icons or numbered steps |  |
+| 303 | 16905 | Walking cane with LED light | photo | no picture: Only clean cane photo is a person's legs with plain cane; LED not shown, mismatch |  |
+| 304 | 16828 | Camping chair and bed | photo | pass (Whole recliner chair with footrest on white, no text) | aeaf4a40 |
+| 305 | 16806 | National Day set | photo | pass (Whole National Day set on white: flag, car cover, hat, bag, pins; no text) | 42abf44f |
+| 306 | 16698 | DENX solar power bank | photo | no picture: Every DENX power bank photo has badges, icons or text; extra phone shown |  |
+| 307 | 16451 | Football training net | photo | pass (Whole red rebounder net with stakes on grey, no text) | f764865d |
+| 308 | 16138 | Table football game | photo | pass (Whole table football on white, no text) | c2b9e118 |
+| 309 | 15920 | Moonlight projector | photo | pass (Lighthouse moon projector on shelf projecting moon, no text) | 16bd7157 |
+| 310 | 15454 | Foam cleaner spray | photo | pass (Foam cleaner can with brush cap on white, no text) | 3da4eee1 |
+| 311 | 15307 | Abdominal muscle training machine | photo | no picture: All ab machine photos carry Arabic slogans, icons or dimension lines or people |  |
+| 312 | 14498 | Protein hair straightening cream | photo | no picture: All cream photos carry Arabic text, ingredient graphics or before/after insets |  |
+| 313 | 14208 | Baby hand and foot print kit, red | photo | pass (Red ink pad in its sealed pack on white, no text drawn) | 1305b5c4 |
+| 314 | 13543 | Modern corded vacuum cleaner | photo | no picture: Clean photo repeats handheld unit twice, piece count unclear; rest have text or panels |  |
+| 315 | 13496 | Camping headlamp | photo | pass (Headlamp with strap and USB cable on steel, no text) | 739140fb |
+| 316 | 13331 | Portable clothes and shoe dryer | photo | no picture: All dryer photos have Arabic captions, panels or inset collages |  |
+| 317 | 12764 | Wooden organizer 10x1 | photo | no picture: Clean-ish photos show phone, watch, airpods not included, or text and diagrams |  |
+| 318 | 12746 | 3D LED light panels | photo | no picture: Light panel photos all have Arabic text, box graphics or colour-swatch collages |  |
+| 319 | 12650 | Microphone with RGB speaker | photo | pass (Speaker and wireless mic on white, no text) | 9fd3e5ec |
+| 320 | 12638 | Food and fruit dehydrator | photo | no picture: Dehydrator photos have Arabic text, spec panels, or show only loose trays |  |
+| 321 | 12448 | Portable camping water tank | photo | pass (Whole water bag with pouch, hose and shower head, no text) | 0d87985b |
+| 322 | 12164 | Hair and body glitter spray | photo | pass (Whole glitter spray bottle on plain background, no text) | 459d78e9 |
+| 323 | 12162 | Foldable chair with umbrella | photo | pass (Folding canopy chair with carry bag on white, no text) | 4c7249d6 |
+| 324 | 11983 | DLC hair curler | photo | pass (DLC curler with cord, box and manuals on grey, no text) | 612ff062 |
+| 325 | 11735 | Foam washer | photo | pass (Whole foam washer kit: gun, hose, charger, nozzle, manual; no text) | 9805842b |
+| 326 | 11126 | Hanging bathroom cosmetics organizer | photo | pass (wall organizer, white, cosmetics inside, plain background, no text) | 47792872 |
+| 327 | 10480 | Battery desk fan | photo | no picture: every photo has Arabic text; only clean one is cropped at clip base with hand |  |
+| 328 | 9500 | Car cup holder with phone holder and tray | photo | pass (cup holder with phone holder and tray, whole, grey studio, no text) | cbe1ac2c |
+| 329 | 9469 | Protein hair straightening cream | photo | pass (single 60ml straightening cream tube on plain grey, no added text) | 4e68e50d |
+| 330 | 5049 | Portable air conditioner | photo | pass (portable cube air cooler, whole, white background, no text) | e66eab90 |
+| 331 | 4928 | 3-tier multipurpose stand | photo | pass (3-tier rolling cart, whole, white background, no text) | 59b4a2c2 |
+| 332 | 4178 | Automatic hair curler | photo | no picture: every photo has Arabic text/callouts or is a collage; no clean curler shot |  |
+| 333 | 15474 | Type-C earphones | photo | pass (pair of white Type-C earphones with plug, plain white, no text) | b2b28540 |
+| 334 | 15924 | AI smart portable translator | photo | pass (translator device front and back on white, no text) | 81d25987 |
+| 335 | 7345 | Multi-purpose water sprayer | photo | pass (hose reel with spray gun and connector on white, no text) | a8ee76c5 |
+| 336 | 17551 | Microfiber shoe washing bag | photo | pass (blue microfiber shoe-wash bag with shoe inside on washer, no text) | c2221bc2 |
+| 337 | 14549 | Hair detangling brush | photo | no picture: clean brush photo shows serum bottle and jar props; others text, before/after or box |  |
+| 338 | 23185 | Trip set: 3 camping chairs + folding table | photo | no picture: only photo has Arabic headline, badges and an inset bag circle |  |
+| 339 | 21102 | Modern multipurpose table | photo | pass (whole table with manual and hex key on plain background, no text) | c7433703 |
+| 340 | 21752 | Portable power inverter for outdoor use | photo | no picture: all six photos carry Arabic headlines, callouts or badges |  |
+| 341 | 19806 | Derzyap floor and wall repair paste | photo | pass (Derzyap tube with black applicator on plain grey, no added text) | 21552aa1 |
+| 342 | 19207 | Portable wireless device | photo | pass (portable radio device whole on white, no added text) | d3f220df |
+| 343 | 18807 | Car air freshener spray | photo | pass (single air freshener spray can on white, no added text) | edb4cda8 |
+| 344 | 16690 | Foot massager | photo | no picture: every photo has alibaba watermark, ECOM DEELZ logo or callout text |  |
+| 345 | 20604 | Digital angle finder | photo | pass (digital angle finder whole on plain grey, no added text) | 4611fd5e |
+| 346 | 18544 | Rechargeable multi-function LED flashlight | photo | pass (LED flashlight with USB cable on grey, no text) | c02d8f35 |
+| 347 | 22534 | Money counting machine with fake detector | photo | no picture: photos with both machines have Arabic text; the clean one shows only the counter |  |
+| 348 | 21029 | Summer look beauty package | photo | no picture: no clean photo shows massager and lotion together; the bundle shot has text |  |
+| 349 | 20047 | Louqaimat maker, 100 pieces per minute | photo | pass (louqaimat maker with cup and adapter on white, no text) | 31b967f2 |
+| 350 | 20046 | Binoculars 40mm, 1000m range | photo | pass (binoculars with case and cloth on white, no added text) | 085dab33 |
+| 351 | 19214 | Neck and shoulder trapezius massager | photo | pass (whole green massager held on a hand, plain grey, no text) | a29708af |
+| 352 | 19141 | Gecko wall racer car toy | photo | pass (gecko toy with remote and printed box on white, no added text) | 50575c7d |
+| 353 | 19026 | 2-in-1 charcoal grill and brazier + fridge lock | photo | no picture: no photo shows grill plus fridge lock together; all have Arabic text, collage or lock alone |  |
+| 354 | 18949 | Phone SSD hub | photo | pass (whole ACASIS hub on white, no text) | c378183a |
+| 355 | 18844 | Easy-open phone holder | photo | pass (whole Torima tripod phone holder on plain backdrop, no text) | 1a4f8e15 |
+| 356 | 18842 | DENX smart emergency power inverter 300W | photo | pass (whole DENX inverter with car plug on grey, no text) | 1f4ade9f |
+| 357 | 18763 | Hand blender, grinder and chopper set | photo | pass (whole Sokany blender, whisk, chopper, jug and discs on white) | 33888973 |
+| 358 | 18606 | Foldable desk 60x40cm | photo | pass (whole folding desk in plain room, no text) | 43067291 |
+| 359 | 18605 | Foldable desk 80x40cm | photo | pass (whole folding desk beside sofa, light props on top, no text) | 86dc0f78 |
+| 360 | 18359 | Super Chef 20-program glass kettle | photo | no picture: brand mismatch: title says Super Chef, photo shows a RAF kettle |  |
+| 361 | 17977 | Projector + 60-inch screen | photo | no picture: no photo shows projector and screen together without Arabic text, licensed Spider-Man or blur |  |
+| 362 | 17607 | Family camping tent, 8 people | photo | pass (whole green family tent on grass, no text) | 699cc2ea |
+| 363 | 17328 | Hotel-style mattress topper 200x120 | photo | no picture: photos carry Arabic text; only clean one is the bagged topper in packaging |  |
+| 364 | 16447 | Adjustable stadium seat | photo | pass (whole black stadium seat on white, no text) | cd8d9b65 |
+| 365 | 15638 | Power bank 5000 mAh | photo | no picture: MOOGMAX logo drawn on clean shot, others have badge or box only |  |
+| 366 | 15306 | Multi-function spice rack | photo | pass (whole four-bottle wall spice rack on white, no text) | 1ef3c876 |
+| 367 | 15303 | Easy-install bathroom organiser | photo | no picture: photos have dimension lines, Arabic text or collages; no clean whole shelf |  |
+| 368 | 15266 | Dish drying rack | photo | pass (whole dish rack in kitchen with plates, no text) | e9b911f3 |
+| 369 | 14588 | Mesh blackout curtains | photo | no picture: all scenes carry Arabic text or icons; only clean one is a packaged roll tube |  |
+| 370 | 14522 | Instant rust remover | photo | pass (whole Safi Wax spray can on white, no added text) | 85300550 |
+| 371 | 14198 | Baby hand and footprint ink pad | photo | no picture: every photo has Arabic text overlays or collage; AI-style scenes |  |
+| 372 | 14184 | MOOG MAX headphones + speaker | photo | no picture: photos show Arabic text, warranty badge, or box only |  |
+| 373 | 13968 | Ramadan Mubarak decorations | photo | pass (whole lit Ramadan acrylic lamp on shelf, no added text) | f6f4b5ec |
+| 374 | 13875 | Educational prayer toy | photo | no picture: book shown only in box or with dimension lines, arrows or Arabic text |  |
+| 375 | 13563 | Multi-use electric cooker | photo | pass (whole cream electric cooker on white, no text) | d0d8a6b4 |
 | 376 | 13561 | 2-tier fruit and vegetable basket | photo |  |  |
 | 377 | 13560 | Five-burner gas stove | photo |  |  |
 | 378 | 13495 | LED light glove for camping and work | photo |  |  |

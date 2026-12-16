@@ -139,6 +139,7 @@ check it against the no-fashion rule before a page.
 | Batch A rows 1-100 | 56 | 44 |
 | Batch A rows 101-150 | 27 | 23 |
 | Batch B rows 151-175 | 13 | 12 |
+| Batch B rows 276-300 and C rows 301-375 | 60 | 40 |
 | Batch B rows 176-275 | 75 | 25 |
 
 Overturned on spot-checks: 18125 (heater table: the clean photo adds firewood logs that are not included).
@@ -149,4 +150,9 @@ Also overturned: 20299 (title says wall clock, photos show a stand projection cl
 Not-sold check for the page session: 22198 "flying sword" K600 is a drone (drones are never sold); 20044 tie-down
 straps: the photo shows one strap, so check the piece count before a page.
 
-Next: batch B rows 276-300, then C onward, 25 at a time.
+Also overturned: 18808 and 18359 (titles say Super Chef; photos show Tolon and RAF cookers).
+Convention used: things that show the product in use (food in a cooker, bottles on a rack, a shoe in a shoe-wash
+bag) count as scene dressing, like food; extra devices, decorations or gifts that are not sold count against.
+For the page session: 16806 National Day set includes a hat and bag, so check the no-fashion rule.
+
+Next: batch C rows 376-450, then D onward, 25 at a time.
