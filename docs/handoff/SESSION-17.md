@@ -363,4 +363,17 @@ door lock), 19214 (bundled pain-relief gel not shown, medical claim), 20046 (Bus
 Noted, not refused: 9885 Cosrx, 17206 UGREEN, 19571 Porodo, 18807 Turtle Wax print their brand and the pages claim no
 authenticity; Duet's check should confirm they are genuine.
 
-**Pages ready so far: Egypt 32, Saudi 159 (75 + 84). Next: wave sa-s17-3 (run dea3912c, queue rows 376-536).**
+### Saudi wave sa-s17-3 (run dea3912c-3de7-48d1-9263-68ebb441a5a2): 86 pages ready
+
+Queue rows 376-536, 100 products. 5 left out by the build: 6559, 17125 and 19807 (same product already on the store),
+5321 (near-duplicate of 20558), 15564 (market below Taager's minimum). 95 pages asked, **86 written** (the build's
+checker: 0 to fix), 9 refused: 18836 (tin prints X-PRO 99 carwax, data says Sword scratch remover), 17330 (photos print
+another sunscreen brand; size given as both 20 g and 50 ml), 21394 (axe, ninja star and knife throwing game), 13644 and
+4994 (photos show two colour versions, as 16962), 10877 (MIELLE print on a no-brand item; hair-loss claims), 19632
+(includes a cordless electric screwdriver: power tool), 11779 (photos show a medical mesh nebulizer, data an eye
+steamer), 21037 (insecticide whose form and count disagree). Held by its picture: 10170 (every photo shows a spray gun
+and connectors; the box has only the hose). Noted, not refused: 9998 Hareem Al Sultan perfume oil, 11996 Mielle
+shampoo, 18841 DENX and other printed brands (no authenticity claim); 20049 CarPlay adapter and 18855 camera translator
+are kept as accessories, not phones.
+
+**Pages ready so far: Egypt 32, Saudi 245 (75 + 84 + 86). Next: wave sa-s17-4 (queue rows 538-719).**
