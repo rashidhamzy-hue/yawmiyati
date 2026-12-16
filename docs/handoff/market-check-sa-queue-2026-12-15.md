@@ -1060,56 +1060,56 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 | 998 | 18987 | SADOER collagen skincare set 6-in-1 | studio | no picture: best raw shows 6 pieces in box but box cropped at frame edges |  |
 | 999 | 19205 | Spy device detector | studio | pass (studio main: black handheld spy detector with antenna, clean, 464px) | 44625d85 |
 | 1000 | 19059 | 3-in-1 charging station | studio | no picture: studio main only 357px; others keep phone, box, props and labels |  |
-| 1001 | 17432 | Binoculars 21mm, 1000m view | studio |  |  |
-| 1002 | 13523 | DLC vacuum cleaner 1400W | studio |  |  |
-| 1003 | 13425 | Magnetic suction phone holder wireless charger | studio |  |  |
-| 1004 | 13269 | Derma Ten glowing facial serum | studio |  |  |
-| 1005 | 13149 | Pull-out spice rack drawer organizer | studio |  |  |
-| 1006 | 22701 | Foldable metal outdoor table and chairs | studio |  |  |
-| 1007 | 22496 | Oil-applicator hair comb (offer of 2) | studio |  |  |
-| 1008 | 21852 | Multifunction ceramic stove | studio |  |  |
-| 1009 | 18877 | Men's electric shaver, 3D floating blades | studio |  |  |
-| 1010 | 23136 | Bathroom kitchen organising bundle corner rack | studio |  |  |
-| 1011 | 23022 | Portable washing machine + hidden clothesline | studio |  |  |
-| 1012 | 22951 | Home bundle robot vacuum, TAG steam cleaner, mandoline | studio |  |  |
-| 1013 | 22949 | Two-tier dish rack + soap brush set | studio |  |  |
-| 1014 | 22894 | Microfiber towel roll with portable washer | studio |  |  |
-| 1015 | 22893 | Decor panel mounting glue bundle | studio |  |  |
-| 1016 | 22710 | Golden Life coffee airpot 1.9L | studio |  |  |
-| 1017 | 19766 | Dafvi food processor 7 cups 600W | studio |  |  |
-| 1018 | 16851 | Adjustable hand training glove | studio |  |  |
-| 1019 | 22908 | Foldable aluminium magnetic phone stand | studio |  |  |
-| 1020 | 22882 | TV wall mount bracket | studio |  |  |
-| 1021 | 21892 | Camping table with 2 chairs | studio |  |  |
-| 1022 | 23063 | X230 wired and wireless microphone set | studio |  |  |
-| 1023 | 22312 | Ruay retractable wall clothesline | studio |  |  |
-| 1024 | 22527 | Camping set folding chair and water jerrycan | studio |  |  |
-| 1025 | 22473 | Home cleaning bundle: toilet gel and tablets | studio |  |  |
-| 1026 | 22469 | Kitchen bundle: blender with grinder | studio |  |  |
-| 1027 | 22258 | 2-in-1 robot vacuum and mop | studio |  |  |
-| 1028 | 22128 | Sink sponge holder + food strainer set | studio |  |  |
-| 1029 | 22023 | DENX triple bundle: 3-in-1 vacuum, handheld, steamer | studio |  |  |
-| 1030 | 21962 | Foldable garden chair-bed | studio |  |  |
-| 1031 | 21315 | Mist cooler and heater + AC foam cleaner | studio |  |  |
-| 1032 | 20975 | DENX 100W solar floodlight with remote bundle | studio |  |  |
-| 1033 | 20641 | Wireless handheld electric cutter | studio |  |  |
-| 1034 | 20381 | Magic foam cleaner + roller wall paint brush | studio |  |  |
-| 1035 | 20018 | Magic foam cleaner | studio |  |  |
-| 1036 | 6282 | Tile floor and wall repair paste | studio |  |  |
-| 1037 | 12594 | Headphone | studio |  |  |
-| 1038 | 23048 | V98 ultrasonic aroma diffuser humidifier | studio |  |  |
-| 1039 | 22048 | Portable rechargeable LED work light | studio |  |  |
-| 1040 | 21458 | Motion sensor wall light | studio |  |  |
-| 1041 | 17871 | Portable folding camping chair | studio |  |  |
-| 1042 | 15957 | Power bank 10000 mAh | studio |  |  |
-| 1043 | 23162 | Silver Crest SC-8303S electric meat chopper | studio |  |  |
-| 1044 | 22417 | Silicone exfoliating loofah, 3 pieces | studio |  |  |
-| 1045 | 21969 | Pink lip and cheek sun stick (3) | studio |  |  |
-| 1046 | 21856 | CHRMSHDG automatic fire suppression unit | studio |  |  |
-| 1047 | 21711 | Shade net | studio |  |  |
-| 1048 | 21705 | Toilet cleaning and fragrance gel | studio |  |  |
-| 1049 | 21595 | Plant-based rodent repellent tablets | studio |  |  |
-| 1050 | 21430 | Coffee, spice and nut grinder | studio |  |  |
+| 1001 | 17432 | Binoculars 21mm, 1000m view | studio | pass (studio main: binoculars alone on white, clean outline, 446px) | a377f777 |
+| 1002 | 13523 | DLC vacuum cleaner 1400W | studio | pass (studio main: DLC blue vacuum with hose and floor head, no text) | 22beb8bf |
+| 1003 | 13425 | Magnetic suction phone holder wireless charger | studio | no picture: holder base only 195-350px in supplier photos; other photos show phone, car, overlays |  |
+| 1004 | 13269 | Derma Ten glowing facial serum | studio | no picture: bottle only 320-353px in clean shots; the 532px shot adds fruit props |  |
+| 1005 | 13149 | Pull-out spice rack drawer organizer | studio | no picture: studio main drops a jar (5 of 6); the 6-jar cut is only 346px |  |
+| 1006 | 22701 | Foldable metal outdoor table and chairs | studio | no picture: studio cut-out eats thin table legs; other photos have text, dimension lines, tea props |  |
+| 1007 | 22496 | Oil-applicator hair comb (offer of 2) | studio | no picture: only one comb shown (title offer of 2), pink comb with text and extra bottle |  |
+| 1008 | 21852 | Multifunction ceramic stove | studio | no picture: photo 1 man cooking with text and icons; photo 2 rotated box frame, no clean product |  |
+| 1009 | 18877 | Men's electric shaver, 3D floating blades | studio | pass (studio main: blue 3-head shaver upright, clean, 419px) | 0c47f576 |
+| 1010 | 23136 | Bathroom kitchen organising bundle corner rack | studio | no picture: collage of rack and brush organizer with text, 2-in-1 badge, box photo |  |
+| 1011 | 23022 | Portable washing machine + hidden clothesline | studio | no picture: collage with offer title, icons, circles and extra washer shots |  |
+| 1012 | 22951 | Home bundle robot vacuum, TAG steam cleaner, mandoline | studio | no picture: three-panel collage with plus signs, 3-in-1 badge and text banners |  |
+| 1013 | 22949 | Two-tier dish rack + soap brush set | studio | no picture: two-panel collage with hand shot, plus sign, badge and text |  |
+| 1014 | 22894 | Microfiber towel roll with portable washer | studio | no picture: collage with title, icons, ribbon, gift graphic and car/kitchen insets |  |
+| 1015 | 22893 | Decor panel mounting glue bundle | studio | no picture: studio keeps text banner, badges, podium and icon strip; not clean |  |
+| 1016 | 22710 | Golden Life coffee airpot 1.9L | studio | pass (studio main: white Golden Life airpot flask alone, clean, 454px) | e7776bc1 |
+| 1017 | 19766 | Dafvi food processor 7 cups 600W | studio | no picture: mismatch: photo shows REBUNE processor with text, title says Dafvi |  |
+| 1018 | 16851 | Adjustable hand training glove | studio | pass (studio main: two gloves, controller, charger cable flat-lay, 567px, clean) | b412b932 |
+| 1019 | 22908 | Foldable aluminium magnetic phone stand | studio | no picture: studio keeps white podium; clean cut-out only 389px; others show phone or text |  |
+| 1020 | 22882 | TV wall mount bracket | studio | pass (studio main: swivel TV arm bracket alone, clean cut, 426px) | 4f7789d9 |
+| 1021 | 21892 | Camping table with 2 chairs | studio | pass (studio main: camping table with 2 chairs, clean cut, 538px) | 2d29baf8 |
+| 1022 | 23063 | X230 wired and wireless microphone set | studio | no picture: cut-outs drop cables, windscreens, manual or batteries; set pieces missing or under 400px |  |
+| 1023 | 22312 | Ruay retractable wall clothesline | studio | pass (Ruay clothesline unit, plate, screws, glue, manual, box flat-lay on grey, no overlays) | 8c16807c |
+| 1024 | 22527 | Camping set folding chair and water jerrycan | studio | no picture: studio cut-out has ragged transparent jerrycan edge and broken spout; raw photo full of badges |  |
+| 1025 | 22473 | Home cleaning bundle: toilet gel and tablets | studio | no picture: 3-product bundle with title banner, icon captions and badges over photo; not clean |  |
+| 1026 | 22469 | Kitchen bundle: blender with grinder | studio | no picture: only poster; studio main cuts blender alone, bundle needs both; 275px |  |
+| 1027 | 22258 | 2-in-1 robot vacuum and mop | studio | no picture: poster with gift box and text; studio robot only 291px, small |  |
+| 1028 | 22128 | Sink sponge holder + food strainer set | studio | no picture: poster text; shows towel, sponge, soap, brush not included |  |
+| 1029 | 22023 | DENX triple bundle: 3-in-1 vacuum, handheld, steamer | studio | no picture: collage poster with insets and text; no clean single photo |  |
+| 1030 | 21962 | Foldable garden chair-bed | studio | no picture: poster with gift box; studio chair only 351px, small |  |
+| 1031 | 21315 | Mist cooler and heater + AC foam cleaner | studio | no picture: mismatch: no cooler/heater shown, only AC and foam can; collage text |  |
+| 1032 | 20975 | DENX 100W solar floodlight with remote bundle | studio | no picture: collage poster with people, text; no clear solar light set |  |
+| 1033 | 20641 | Wireless handheld electric cutter | studio | no picture: poster text and salad maker; studio cut-out partial, parts missing |  |
+| 1034 | 20381 | Magic foam cleaner + roller wall paint brush | studio | no picture: collage of insets with people and text; not whole product |  |
+| 1035 | 20018 | Magic foam cleaner | studio | no picture: two-panel collage with hands and text labels |  |
+| 1036 | 6282 | Tile floor and wall repair paste | studio | no picture: hand holding bottle, price badge and text; two-piece poster, no clean photo |  |
+| 1037 | 12594 | Headphone | studio | no picture: all photos carry text panels; clean studio cut-out only 328px |  |
+| 1038 | 23048 | V98 ultrasonic aroma diffuser humidifier | studio | pass (studio all: diffuser, lid, adapter, remote on white, clean) | b5b6a153 |
+| 1039 | 22048 | Portable rechargeable LED work light | studio | pass (whole work light beside its box on plain backdrop, no text) | 377d0a25 |
+| 1040 | 21458 | Motion sensor wall light | studio | no picture: posters/hands/people; studio cut-outs tiny or person clothing only |  |
+| 1041 | 17871 | Portable folding camping chair | studio | no picture: studio chair clean but leftover leader-line fragment on pocket |  |
+| 1042 | 15957 | Power bank 10000 mAh | studio | pass (studio main: black power bank with white cable, clean, 418px) | f48641cc |
+| 1043 | 23162 | Silver Crest SC-8303S electric meat chopper | studio | pass (studio main: steel chopper with bowl, lid, cord, 411px clean) | d57330a4 |
+| 1044 | 22417 | Silicone exfoliating loofah, 3 pieces | studio | no picture: studio cut-out: leftover motion strokes, faded edges of rear pieces |  |
+| 1045 | 21969 | Pink lip and cheek sun stick (3) | studio | no picture: mismatch: sticks tan/brown, title says pink; three different shades |  |
+| 1046 | 21856 | CHRMSHDG automatic fire suppression unit | studio | no picture: studio main cuts a wire or keeps icon box; all-variant has ghost text |  |
+| 1047 | 21711 | Shade net | studio | no picture: posters with text; studio results edge-cut or leftover text, small |  |
+| 1048 | 21705 | Toilet cleaning and fragrance gel | studio | no picture: posters with text/hand; studio shows only box or toilet lid, 234px |  |
+| 1049 | 21595 | Plant-based rodent repellent tablets | studio | pass (green box with 4 wrapped tablets on white, no text) | 9c5507e2 |
+| 1050 | 21430 | Coffee, spice and nut grinder | studio | no picture: overturned: studio cut keeps the drawn glow ring at the lid; raw photos carry text |  |
 
 ### Batch H (140)
 
