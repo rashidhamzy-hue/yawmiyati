@@ -139,9 +139,14 @@ check it against the no-fashion rule before a page.
 | Batch A rows 1-100 | 56 | 44 |
 | Batch A rows 101-150 | 27 | 23 |
 | Batch B rows 151-175 | 13 | 12 |
+| Batch B rows 176-275 | 75 | 25 |
 
 Overturned on spot-checks: 18125 (heater table: the clean photo adds firewood logs that are not included).
 Flags for the page session, not picture faults: 9626 (Toppik fibres) and 9840 (Ombre Noir perfume) need the
 brand look-alike check; 19617 and 20574 fail because the photos show another product than the title.
 
-Next: batch B from row 176, then C onward, 25 at a time.
+Also overturned: 20299 (title says wall clock, photos show a stand projection clock) and 21133 (strap cropped).
+Not-sold check for the page session: 22198 "flying sword" K600 is a drone (drones are never sold); 20044 tie-down
+straps: the photo shows one strap, so check the piece count before a page.
+
+Next: batch B rows 276-300, then C onward, 25 at a time.
