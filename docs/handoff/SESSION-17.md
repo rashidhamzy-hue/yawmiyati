@@ -146,6 +146,7 @@ check it against the no-fashion rule before a page.
 | Batch E rows 676-750 and F rows 751-775 | 61 | 39 |
 | Batch F rows 776-836 (the last "photo" rows) | 32 | 29 |
 | Rows 837-900 (studio rows; 10 of the passes via the studio) | 15 | 49 |
+| Rows 901-950 (studio rows; 13 of the passes via the studio) | 20 | 30 |
 | Batch B rows 176-275 | 75 | 25 |
 
 Overturned on spot-checks: 18125 (heater table: the clean photo adds firewood logs that are not included).
@@ -191,4 +192,8 @@ Rows 837-900: studio rows pass far less often than photo rows (15 of 64): most T
 cut-out loses part of the product or keeps drawn arrows. Spot-checked studio passes 22794 (mesh basket) and 23172
 (LED bar; the bar alone, its clips and cable are left out of the picture, which is allowed).
 
-Next: studio rows from 901, 25 at a time.
+For the page session (rows 901-950): 10762 is a headrest seat cooling fan (the queue's English "cushion" is wrong;
+the box says car seat cooling fan); 22321 V Fox V-face mask: its box prints "lifting and firming" / "thin", so check
+the no-slimming-claims rule before a page; 22549 (bee venom cream) and 22462 (leg massage cream): no medical claims.
+
+Next: studio rows from 951, 25 at a time.

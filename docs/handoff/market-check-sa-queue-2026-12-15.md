@@ -960,56 +960,56 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 
 | # | Taager id | Product | Picture | Picture verdict | Taager photo |
 |---|---|---|---|---|---|
-| 901 | 20953 | 12-arm drying rack with electric dryer | studio |  |  |
-| 902 | 20830 | Incense stand + 9-tier wardrobe hanger | studio |  |  |
-| 903 | 19842 | 5-in-1 hand blender 500W | studio |  |  |
-| 904 | 19027 | Denx dual electric cooker bundle | studio |  |  |
-| 905 | 18404 | Retinal firming cream 15 ml (offer of 3) | studio |  |  |
-| 906 | 17275 | Octopus scalp massager + hair dye + comb | studio |  |  |
-| 907 | 14578 | DENX DX2539 portable air cooler | studio |  |  |
-| 908 | 10762 | Cooling car seat cushion | studio |  |  |
-| 909 | 6977 | Smart robot vacuum, wet and dry | studio |  |  |
-| 910 | 4321 | LED fan-shaped bulb with Bluetooth speaker | studio |  |  |
-| 911 | 21944 | Self-cleaning hair brush (offer of 2) | studio |  |  |
-| 912 | 22715 | Waterproof sealing tape, bathroom and kitchen | studio |  |  |
-| 913 | 17791 | Batana oil hair care set | studio |  |  |
-| 914 | 20708 | 10-tier plastic storage cabinet | studio |  |  |
-| 915 | 13811 | Exercise ball | studio |  |  |
-| 916 | 12839 | Rechargeable baby nasal aspirator | studio |  |  |
-| 917 | 21505 | Touch electric stove 3500W | studio |  |  |
-| 918 | 21097 | Structural silicone sealant 850g | studio |  |  |
-| 919 | 23064 | Foldable camping chair | studio |  |  |
-| 920 | 15015 | Smart portable printer | studio |  |  |
-| 921 | 23153 | Exfoliating body brush with 6 heads | studio |  |  |
-| 922 | 22752 | Foldable wall-mounted laundry drying rack | studio |  |  |
-| 923 | 22269 | Foldable camping table and 2 chairs | studio |  |  |
-| 924 | 22632 | Solar decorative tree garden light | studio |  |  |
-| 925 | 23055 | Solar rotating garden decoration, 7 colours | studio |  |  |
-| 926 | 23010 | IP65 solar wall light 6 LEDs | studio |  |  |
-| 927 | 22714 | Hair styling brush and comb | studio |  |  |
-| 928 | 22432 | Air conditioner dust cover | studio |  |  |
-| 929 | 17814 | Lymphatic contour face brush with serum | studio |  |  |
-| 930 | 23187 | Travel picnic bag and mat | studio |  |  |
-| 931 | 23005 | KAI TAI 5m drain cleaning snake | studio |  |  |
-| 932 | 15023 | DLC children's hair clipper | studio |  |  |
-| 933 | 22966 | Outdoor camping mats and cushions | studio |  |  |
-| 934 | 22950 | Complete beauty and radiance package | studio |  |  |
-| 935 | 22429 | Ruay red light spray massage comb | studio |  |  |
-| 936 | 21724 | Dual pedal exerciser for legs and arms | studio |  |  |
-| 937 | 20334 | Large electric cheese and vegetable slicer | studio |  |  |
-| 938 | 20009 | Dr. Joon black hair colour shampoo, 2 bottles | studio |  |  |
-| 939 | 22321 | V-shape face mask | studio |  |  |
-| 940 | 19105 | Bee venom eye lifting cream | studio |  |  |
-| 941 | 22362 | Football rebound training net | studio |  |  |
-| 942 | 20277 | NORA penetrating oil spray 450 ml | studio |  |  |
-| 943 | 23174 | Pet hair removal glove | studio |  |  |
-| 944 | 23150 | 5-tier shoe storage cabinet | studio |  |  |
-| 945 | 23075 | Rechargeable solar camping lantern | studio |  |  |
-| 946 | 22581 | Disposable underarm sweat pads | studio |  |  |
-| 947 | 22549 | Bee venom facial moisturising cream | studio |  |  |
-| 948 | 22485 | 2-in-1 hair styler package with gift | studio |  |  |
-| 949 | 22465 | EELHOE polypeptide firming cream 50 ml | studio |  |  |
-| 950 | 22462 | Leg care massage cream | studio |  |  |
+| 901 | 20953 | 12-arm drying rack with electric dryer | studio | no picture: collage of two stacked banners with Arabic text, clothes on rack, dryer separate |  |
+| 902 | 20830 | Incense stand + 9-tier wardrobe hanger | studio | no picture: text banner with inset circle; shows steamer, clothes, hanger inset, not incense stand |  |
+| 903 | 19842 | 5-in-1 hand blender 500W | studio | pass (whole 5-in-1 set laid out on marble: stand, cup, chopper, whisk, no text) | 38995e0a |
+| 904 | 19027 | Denx dual electric cooker bundle | studio | no picture: studio leaves red warranty badge and gift icon on cooker; Arabic text |  |
+| 905 | 18404 | Retinal firming cream 15 ml (offer of 3) | studio | no picture: shows one tube beside face with text and badge; title needs 3 tubes |  |
+| 906 | 17275 | Octopus scalp massager + hair dye + comb | studio | no picture: two colours with text overlay; hair dye and comb not shown |  |
+| 907 | 14578 | DENX DX2539 portable air cooler | studio | no picture: clean cutout only 333px; others keep airflow streaks, arrows or ice-pack graphics |  |
+| 908 | 10762 | Cooling car seat cushion | studio | pass (studio main: black headrest car cooling fan on white, 468px, clean) | 3f5aa70e |
+| 909 | 6977 | Smart robot vacuum, wet and dry | studio | no picture: robot cutouts all under 320px; photos carry glow effects and text panels |  |
+| 910 | 4321 | LED fan-shaped bulb with Bluetooth speaker | studio | pass (studio main: white folding three-blade LED bulb on white, clean, 465px) | 095e2106 |
+| 911 | 21944 | Self-cleaning hair brush (offer of 2) | studio | pass (studio all: both pink LULA brushes on white, no text, 2 pieces) | 50632bf3 |
+| 912 | 22715 | Waterproof sealing tape, bathroom and kitchen | studio | pass (studio main: Shark Grip tape blister pack on white, clean, 403px) | a7a287ea |
+| 913 | 17791 | Batana oil hair care set | studio | no picture: studio leaves hair and woman fragments; set not cleanly separated from model photos |  |
+| 914 | 20708 | 10-tier plastic storage cabinet | studio | no picture: cabinet shows 9 tiers while title says 10; text and icons |  |
+| 915 | 13811 | Exercise ball | studio | no picture: ball cutouts all under 320px; scenes with text and swirl graphics |  |
+| 916 | 12839 | Rechargeable baby nasal aspirator | studio | no picture: clean cutout cropped at handle; other photos small, hands, baby, steps collage |  |
+| 917 | 21505 | Touch electric stove 3500W | studio | no picture: cutouts eat glass top or keep pan props, icon badges and warranty sticker |  |
+| 918 | 21097 | Structural silicone sealant 850g | studio | pass (studio main: single 850g weather sealant sausage tube on white, 489px) | 082693e3 |
+| 919 | 23064 | Foldable camping chair | studio | no picture: stool cutouts only 290-382px; others have person, bag or text |  |
+| 920 | 15015 | Smart portable printer | studio | pass (whole printer with USB cable and manual on grey, no text) | 73c6bf56 |
+| 921 | 23153 | Exfoliating body brush with 6 heads | studio | no picture: cutouts lack the 6 heads or keep towel, vase leftovers; full set shots under 400px |  |
+| 922 | 22752 | Foldable wall-mounted laundry drying rack | studio | pass (studio main: grey wall-mounted folding rack on white, clean, 455px) | 5cf30c7e |
+| 923 | 22269 | Foldable camping table and 2 chairs | studio | no picture: set cutouts only 214-250px; larger photo cropped at table with cups props |  |
+| 924 | 22632 | Solar decorative tree garden light | studio | no picture: fibre-optic strands eaten by cutout; leftover text, small and ragged |  |
+| 925 | 23055 | Solar rotating garden decoration, 7 colours | studio | no picture: free hose gift, badges, text; lantern too small and extra item shown |  |
+| 926 | 23010 | IP65 solar wall light 6 LEDs | studio | no picture: every photo has Arabic text/dimension lines; cut-out product only 259-353px, under 400 |  |
+| 927 | 22714 | Hair styling brush and comb | studio | pass (studio main: pink-black V clip hair comb, whole, clean outline) | 96cd299b |
+| 928 | 22432 | Air conditioner dust cover | studio | no picture: only folded single cover shown, pack is 2 covers; in-use shots under 400px, text residue |  |
+| 929 | 17814 | Lymphatic contour face brush with serum | studio | no picture: single collage: woman's face, serum bottle, brush, Arabic headline and text |  |
+| 930 | 23187 | Travel picnic bag and mat | studio | pass (studio main: folded foil mat beside blue storage bag, clean) | 7b63d22a |
+| 931 | 23005 | KAI TAI 5m drain cleaning snake | studio | pass (studio main: whole 5m drain snake with black handle, ruler removed) | 3b8084a6 |
+| 932 | 15023 | DLC children's hair clipper | studio | pass (studio main: pink DLC child hair clipper alone, clean, 465px) | db0e05b4 |
+| 933 | 22966 | Outdoor camping mats and cushions | studio | pass (studio all: striped mat, 2 cushions and olive bag, text removed) | bd7090b8 |
+| 934 | 22950 | Complete beauty and radiance package | studio | no picture: four-panel collage of different products (face strap, cream, patches, collagen) with text |  |
+| 935 | 22429 | Ruay red light spray massage comb | studio | pass (Ruay R0266 spray comb with box, USB cable, leaflet on grey, no added text) | a63d20ef |
+| 936 | 21724 | Dual pedal exerciser for legs and arms | studio | pass (studio main: whole black pedal exerciser with green grips, 461px) | ac909960 |
+| 937 | 20334 | Large electric cheese and vegetable slicer | studio | no picture: woman, gift box and carton shown; items not included; Arabic headline text |  |
+| 938 | 20009 | Dr. Joon black hair colour shampoo, 2 bottles | studio | no picture: title says 2 bottles; photos show one bottle plus box, other has model and text |  |
+| 939 | 22321 | V-shape face mask | studio | pass (studio main: V Fox box with pink lycra V mask, text removed) | 58484467 |
+| 940 | 19105 | Bee venom eye lifting cream | studio | no picture: studio keeps honey jar, eye photos or woman's face with bottle; text graphics throughout |  |
+| 941 | 22362 | Football rebound training net | studio | pass (red-black pop-up rebound net with 4 pegs and leaflet on grey, no text) | 47ba69c7 |
+| 942 | 20277 | NORA penetrating oil spray 450 ml | studio | no picture: studio cut-out eats can's right edge or leaves holes in cap; raw photos carry text |  |
+| 943 | 23174 | Pet hair removal glove | studio | no picture: studio cut-outs of glove only 267-367px, under 400; raw photos have text and cat/hand |  |
+| 944 | 23150 | 5-tier shoe storage cabinet | studio | no picture: raw photos all have Arabic text or dimension lines; studio cut-out eats cover's left front panel |  |
+| 945 | 23075 | Rechargeable solar camping lantern | studio | no picture: lantern cut-outs only 174-355px, under 400; raw photos have text, icons, tent scenes |  |
+| 946 | 22581 | Disposable underarm sweat pads | studio | no picture: studio 'all' leaves text residue; box-only cut-out is 305px, pads missing |  |
+| 947 | 22549 | Bee venom facial moisturising cream | studio | pass (OUHOE bee venom cream tube with its box on light grey, no text) | 209cc04c |
+| 948 | 22485 | 2-in-1 hair styler package with gift | studio | no picture: single collage photo with text, gift card and drawn badge; hair styler partly cropped |  |
+| 949 | 22465 | EELHOE polypeptide firming cream 50 ml | studio | pass (EELHOE polypeptide cream jar with its box on light background, no text) | 40491a61 |
+| 950 | 22462 | Leg care massage cream | studio | pass (Jaysuing leg cream jar on its box plus instruction box panel, no added text) | ea735d1b |
 | 951 | 22431 | HAPPY DEER scented naphthalene balls 100g | studio |  |  |
 | 952 | 22092 | Pink rose body oil (offer of 3) | studio |  |  |
 | 953 | 22040 | Ring hair straightening brush + heat glove | studio |  |  |
