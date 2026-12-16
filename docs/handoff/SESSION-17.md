@@ -140,6 +140,7 @@ check it against the no-fashion rule before a page.
 | Batch A rows 101-150 | 27 | 23 |
 | Batch B rows 151-175 | 13 | 12 |
 | Batch B rows 276-300 and C rows 301-375 | 60 | 40 |
+| Batch C rows 376-450 and D rows 451-500 | 76 | 49 |
 | Batch B rows 176-275 | 75 | 25 |
 
 Overturned on spot-checks: 18125 (heater table: the clean photo adds firewood logs that are not included).
@@ -155,4 +156,8 @@ Convention used: things that show the product in use (food in a cooker, bottles 
 bag) count as scene dressing, like food; extra devices, decorations or gifts that are not sold count against.
 For the page session: 16806 National Day set includes a hat and bag, so check the no-fashion rule.
 
-Next: batch C rows 376-450, then D onward, 25 at a time.
+Also overturned: 22343 (lantern "set", one lantern shown), 8566 (grip shown on a phone that is not included),
+20450 (photo shows a bigger kit than sold). For the page session: 5839 is a tasbeeh counter ring (worn on a finger:
+check the no-fashion rule); 20049 and 22024 are both wireless CarPlay adapters (twin check).
+
+Next: batch D rows 501-600, then E onward, 25 at a time.
