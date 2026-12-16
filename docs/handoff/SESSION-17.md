@@ -49,10 +49,10 @@ UAE and Oman have none), so none goes back on sale; all wait for Duet. Every Taa
 
 | Store | File | Products | A Taager photo passes |
 |---|---|---|---|
-| Saudi | `market-check-sa-queue-2026-12-16-hidden.md` | 204 (batch A 129, B 73, C 2: 22936, 12739) | 129 |
+| Saudi | `market-check-sa-queue-2026-12-16-hidden.md` | 205 (batch A 129, B 73, C 3: 22936, 12739, 22858) | 129 |
 | Iraq | `market-check-iq-queue-2026-12-16-hidden.md` | 22 | 21 |
 | UAE | `market-check-ae-queue-2026-12-16-hidden.md` | 27 | 21 |
-| Oman | `market-check-om-queue-2026-12-16-hidden.md` | 28 | 23 |
+| Oman | `market-check-om-queue-2026-12-16-hidden.md` | 29 (28 + 21289) | 23 |
 | Egypt | `market-check-eg-queue-2026-12-16-hidden.md` | 25 | 22 |
 
 When a verdict file arrives: a pass with a passing photo is looked at full size and restored with `mk_restore.py`
@@ -63,7 +63,24 @@ When a verdict file arrives: a pass with a passing photo is looked at full size 
   Egypt 45 (unchanged; nothing restored there).
 - Iraq: twins, pictures, integrity, amounts 0; the audit flagged 2 heaters above the 50% band after Taager's cost fell.
   `20261218120100_s17_iq_band.sql` reprices them (3D-flame heater 26,000 to 16,500 IQD, 48.5%; 800 W heater
-  32,000 to 30,500 IQD, 49.2%) and reruns Iraq. Shown: 113.
+  32,000 to 30,500 IQD, 49.2%) and reruns Iraq. Shown: 113. Audit after the rerun: 0 of 113.
+- Live QA, every product: Iraq 113 (227 checks), UAE 39 (79), Oman 44 (89), Egypt 45 (91), 0 problems, sitemaps
+  complete. Egypt's first run (49734656878) showed 4 slow pictures; the re-run (49736030918) was clean.
+- Order site (checks of 16 Dec): one product each missing on Saudi (22858 GECOMO brow powder), Iraq (20276 10 L wet/dry
+  vacuum, picture approved) and Oman (21289 DLC cooker). The Saudi and Oman ones have neither a verdict nor a picture
+  approval, so they were added to their queues (Saudi batch C, Oman's last section).
+- `20261218120200_s17_sa_rerun.sql`: a by-hand Saudi run after the live QA, so the audit covers the last 6 restored.
+
+## End of session 17 (16 Dec 2026)
+Shown: Saudi 354, Iraq 113, UAE 39, Oman 44, Egypt 45. Brought back: 41 (all Saudi). Retired: 4 (Saudi, dearer than
+market). Queued for Duet: Saudi 205, Iraq 22, UAE 27, Oman 29, Egypt 25 (files in the table above). Owner: "Taager add
+all" for Saudi Arabia, Iraq and Oman. Project doc text: `docs/handoff/update-2026-12-16-session-17.md` (copy to
+`claude/update-2026-12-16-session-17.md`). Not done this session (on purpose): new candidates, the daily task (off),
+UAE ordering.
+
+### Next session
+- When a verdict file arrives: for each pass with a passing photo, look at it full size, then restore it with `mk_restore.py`
+  (no page to write). Retire each fail as dearer than market. Then run the store's five checks and its live QA.
 
 ## Workspace (recreate if missing)
 Scratch folder `/tmp/claude-0/s/930219720553/scratchpad/s17`: `step1.json` (items), `checks1.jsonl`, `sheet.py`

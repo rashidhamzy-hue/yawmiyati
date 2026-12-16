@@ -234,12 +234,13 @@ Even with a pass these stay hidden until Taager adds a photo that passes; a verd
 | 201 | 22938 | SA040108VBY699 | مسدس تدليك صغير مع 4 رؤوس تدليك و5 سرعات | wellness | 0 of 7 |
 | 202 | 22976 | SA040107NEWKMM0099 | جهاز تدليك الركبة اللاسلكي بالحرارة والاهتزاز | wellness | 0 of 8 |
 
-## Batch C: from the session-16 waves, older run, no verdict on file (2)
+## Batch C: no verdict on file, outside the picture hides (3)
 
 | Taager id | Listing | Product | Picture |
 |---|---|---|---|
 | 22936 | 4df45075-0e3f-4fe8-8455-b79cc96c598a | DSP steam cleaner 1200 W with brushes and nozzles | new Taager photos (8) |
 | 12739 | e72b0902-545f-4d60-8f0d-d74ad92f798f | Kemei KM-MAX5090 cordless clipper with 4 guards | new Taager photos (4) |
+| 22858 | SA04030300WMP00 | GECOMO two-shade brow powder with stamps and a dual brush (hidden: not on the order site) | not looked at |
 
 ## Not queued
 - 18559 steamer stand and 14523 kids tricycle hold a verdict from the 14 Dec audits but no Taager photo passes the
