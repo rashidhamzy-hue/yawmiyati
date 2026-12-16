@@ -225,47 +225,47 @@ Picture-ready: 241 (191 photo, 50 studio, 0 video). Moved to the pictures list: 
 | 198 | 14348 | Gobelin sofa cover olive | studio | no picture: single collage photo of sofa cover in several colours, inset circles |  |
 | 199 | 20456 | Blue Peptide serum + lifting face mask | studio | no picture: serum and mask never shown together cleanly; photos have woman, text, graphics |  |
 | 200 | 10796 | Bikini Palm trimmer | studio | no picture: hand-held, other shop's NOSHA-STORE watermark; label says Bikini Balm |  |
-| 201 | 11050 | Extendable feather duster | studio |  |  |
-| 202 | 21783 | Callus and dead skin gel 250ml, 2 pieces | studio |  |  |
-| 203 | 13458 | Silver Crest blender + grinder + 5L chopper | studio |  |  |
-| 204 | 4870 | Ear cleaning device | studio |  |  |
-| 205 | 10462 | Air cooler and diffuser | studio |  |  |
-| 206 | 9427 | Multi-function massage pillow | studio |  |  |
-| 207 | 20168 | DSP aero knife, 2 pieces | studio |  |  |
-| 208 | 14399 | MOEHAIR-7169 hair brush | studio |  |  |
-| 209 | 16354 | 2-in-1 scalp massage brush + hair serum | studio |  |  |
-| 210 | 10475 | Electric water gun toy | studio |  |  |
-| 211 | 956 | Buds Q Pro earbuds | studio |  |  |
-| 212 | 22561 | Rechargeable knife sharpener + cut-resistant glove | studio |  |  |
-| 213 | 1171 | Magic 6-in-1 vegetable cutter | studio |  |  |
-| 214 | 10340 | Glowing foam glider plane | studio |  |  |
-| 215 | 23102 | Fridge organizer set 6 pieces | studio |  |  |
-| 216 | 23095 | Cupcake mould 6 cups | studio |  |  |
-| 217 | 21479 | Zippered mattress cover 120cm grey | studio |  |  |
-| 218 | 12459 | Astronaut galaxy projector | studio |  |  |
-| 219 | 6677 | Fresh Juice portable blender | studio |  |  |
-| 220 | 1748 | Small solar light | studio |  |  |
-| 221 | 19777 | Interlock grey sofa cover, 2 pieces | studio |  |  |
-| 222 | 13602 | Mini sticker printer, 2 pieces | studio |  |  |
-| 223 | 20569 | WiFi video projector | studio |  |  |
-| 224 | 10667 | DSP electric grill | studio |  |  |
-| 225 | 17640 | Shoe cleaning kit, 5 pieces | studio |  |  |
-| 226 | 9726 | Joyroom Type-C to Lightning cable 3m 20W | studio |  |  |
-| 227 | 10885 | Cooling fan with diffuser, 2 pieces | studio |  |  |
-| 228 | 10200 | Fruit juicer + yogurt maker | studio |  |  |
-| 229 | 23103 | Silicone set 1x2 | studio |  |  |
-| 230 | 23096 | Silicone waffle mould | studio |  |  |
-| 231 | 23070 | DSP 70538 double-head hair remover | studio |  |  |
-| 232 | 21805 | Foldable newborn baby bed | studio |  |  |
-| 233 | 20856 | Electric meat mincer stainless 5L 400W | studio |  |  |
-| 234 | 17214 | Smart multifunction screwdriver | studio |  |  |
-| 235 | 8709 | Foot massager | studio |  |  |
-| 236 | 239 | Star Master projector lamp | studio |  |  |
-| 237 | 8713 | Multi-use face mask | studio |  |  |
-| 238 | 9727 | Celebrat Bluetooth neckband headset | studio |  |  |
-| 239 | 14279 | 120W GaN USB-C fast charger | studio |  |  |
-| 240 | 21200 | Callus remover gel 250 ml | studio |  |  |
-| 241 | 22862 | Face mask with filter | studio |  |  |
+| 201 | 11050 | Extendable feather duster | studio | no picture: every photo has text/badges or a person; studio cut-out keeps ceiling fan, tiny/edge |  |
+| 202 | 21783 | Callus and dead skin gel 250ml, 2 pieces | studio | pass (studio main: both foot-gel pump bottles, clean white cut-out) | 9a26258c |
+| 203 | 13458 | Silver Crest blender + grinder + 5L chopper | studio | no picture: no photo shows blender+grinder+chopper set cleanly; studio of blender photo omits chopper |  |
+| 204 | 4870 | Ear cleaning device | studio | no picture: WaxVac clean cut-out only 331 px in source (<400); other photos have text, faces, diagrams |  |
+| 205 | 10462 | Air cooler and diffuser | studio | no picture: one photo with text and button; cut-out right edge cropped, pink halo, cable cut |  |
+| 206 | 9427 | Multi-function massage pillow | studio | no picture: cut-outs cropped at left edge or chopped arm tip with fringes; raw photos carry text |  |
+| 207 | 20168 | DSP aero knife, 2 pieces | studio | pass (studio main: both aero knives on white, clean outline, no text) | b83c250c |
+| 208 | 14399 | MOEHAIR-7169 hair brush | studio | no picture: product printed CALISTA (copied brand, GoGo Mini photos); other photos show different colours/versions |  |
+| 209 | 16354 | 2-in-1 scalp massage brush + hair serum | studio | no picture: only photo has Arabic text and hands, shows serum only; no scalp massage brush |  |
+| 210 | 10475 | Electric water gun toy | studio | pass (studio main: red-blue water blaster toy, clean outline on white) | 68a0ee92 |
+| 211 | 956 | Buds Q Pro earbuds | studio | no picture: Buds Q Pro earbuds in photos only 332-379 px in source (<400) and carry text/badges |  |
+| 212 | 22561 | Rechargeable knife sharpener + cut-resistant glove | studio | no picture: sharpener and glove only in separate photos; none shows both; text and badges |  |
+| 213 | 1171 | Magic 6-in-1 vegetable cutter | studio | no picture: photos show two versions (red vs pink cutter), hands, text and collages |  |
+| 214 | 10340 | Glowing foam glider plane | studio | no picture: only photo: several coloured planes with English text, lights; not one product |  |
+| 215 | 23102 | Fridge organizer set 6 pieces | studio | pass (raw: nested stack of all 6 pink lids on white, no text) | 91b37b30 |
+| 216 | 23095 | Cupcake mould 6 cups | studio | pass (raw: 6-cup flower silicone mould on white, no text) | 4de62443 |
+| 217 | 21479 | Zippered mattress cover 120cm grey | studio | no picture: photos show whole bed, pillowcases and base not included; text overlays; cut-out keeps bed |  |
+| 218 | 12459 | Astronaut galaxy projector | studio | no picture: cut-out of astronaut has blue beam fringe, remote/cable dropped; other photos text or small |  |
+| 219 | 6677 | Fresh Juice portable blender | studio | no picture: cut-outs keep leftover Arabic text/order button and holes in bottle; raw photos text/hands |  |
+| 220 | 1748 | Small solar light | studio | pass (raw: solar sensor wall light, whole, on white, no text) | b879682a |
+| 221 | 19777 | Interlock grey sofa cover, 2 pieces | studio | no picture: no photo shows 2 pieces; sofa with text, cushions, or fabric close-up with hand |  |
+| 222 | 13602 | Mini sticker printer, 2 pieces | studio | no picture: text, stickers, bow and badges on both printer photos; cut-out keeps them, 2x count unclear |  |
+| 223 | 20569 | WiFi video projector | studio | no picture: projector in cut-outs only 384-398 px (<400) with colour fringes; raw photos carry text/badges |  |
+| 224 | 10667 | DSP electric grill | studio | pass (studio main: open black sandwich grill, 750W badge removed, clean) | 698fb1bb |
+| 225 | 17640 | Shoe cleaning kit, 5 pieces | studio | no picture: no photo shows 5 pieces; bag with shoes in washer, text, collages, hands |  |
+| 226 | 9726 | Joyroom Type-C to Lightning cable 3m 20W | studio | no picture: cable cropped at both ends, box/text overlays; no whole-cable photo |  |
+| 227 | 10885 | Cooling fan with diffuser, 2 pieces | studio | no picture: only one photo: red bow, badge and button cover the two fans |  |
+| 228 | 10200 | Fruit juicer + yogurt maker | studio | no picture: both photos carry red offer circle/banners over juicer and yogurt maker; collage frame |  |
+| 229 | 23103 | Silicone set 1x2 | studio | pass (spatula and brush, both pieces, on white, no text) | 8f343855 |
+| 230 | 23096 | Silicone waffle mould | studio | pass (whole 4-cavity blue waffle mould on white, no text) | 8b036492 |
+| 231 | 23070 | DSP 70538 double-head hair remover | studio | no picture: raw photos have text/box/dimension lines; studio left '1.1' remnant, shows single head only |  |
+| 232 | 21805 | Foldable newborn baby bed | studio | pass (studio main: whole baby bed with pillow, clean cut-out, 446px) | f2841fed |
+| 233 | 20856 | Electric meat mincer stainless 5L 400W | studio | pass (whole Lovelace stainless mincer on white, no text) | 2b52550e |
+| 234 | 17214 | Smart multifunction screwdriver | studio | pass (whole multi-bit screwdriver on white, no text) | 0abe8b13 |
+| 235 | 8709 | Foot massager | studio | no picture: studio cut-out only 372px (small); other photos have feet, text, collage; mat shapes differ |  |
+| 236 | 239 | Star Master projector lamp | studio | no picture: photos show two versions (red STAR base vs black STAR MASTER); others have text/insets/dimensions |  |
+| 237 | 8713 | Multi-use face mask | studio | no picture: raw photos have text/dimension lines; studio cut-out eats the clear visor edges |  |
+| 238 | 9727 | Celebrat Bluetooth neckband headset | studio | no picture: watermark/logo overlays, text; boxes show A15 and A16, neckband versions differ |  |
+| 239 | 14279 | 120W GaN USB-C fast charger | studio | no picture: all photos have text/badges; shows 65W and 120W print versions, not one product |  |
+| 240 | 21200 | Callus remover gel 250 ml | studio | pass (studio main: whole callus gel pump bottle, clean cut-out, 437px) | 8518c898 |
+| 241 | 22862 | Face mask with filter | studio | no picture: overturned: a black balaclava worn over the head (clothing, fashion rule), borderline |  |
 
 ## 2. Left out by the session's name read (113)
 

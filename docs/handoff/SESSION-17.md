@@ -271,6 +271,8 @@ tried on 14 products in these two queues and passed none.
 | Rows 51-100 (4 passes via the studio) | 14 | 36 |
 | Rows 101-150 (3 passes via the studio) | 12 | 38 |
 | Rows 151-200 | 15 | 35 |
+| Rows 201-241 (6 passes via the studio) | 13 | 28 |
+| **All 241** (16 via the studio) | **73** | **168** |
 
 Overturned on review: 17552 (studio cut leaves a fringe), 20567 (title says BRAUN, the brand is not visible), 7612
 (cable cropped). For the page session: 10518 "electric water sprayer" is a gel blaster (weapon look-alike check);
@@ -284,6 +286,8 @@ which one ships is unclear). Helpers failed a Glock-branded water gun and a lice
 Rows 151-200: helpers failed 12917 as a SilverCrest look-alike and 7551 (Arctic brand not visible, props shown). For the
 page session: 9715 Anker charger (check it is genuine); 7336 silicone foot socks (check not sold by shoe size); 3983
 folding cutlery set has a small knife blade; 17387 the tub says 300 g where the title says 300 ml.
+Rows 201-241: overturned 22862 (a balaclava worn over the head: clothing). The water blaster 10475 is a bright red-blue
+toy and passed. Next for Egypt: Duet's market verdicts on the 73 passes, then pages (from Saturday).
 
 ### Saudi "video" rows: frames tried
 
