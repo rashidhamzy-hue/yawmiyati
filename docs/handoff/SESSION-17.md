@@ -435,3 +435,23 @@ even with a pass (listed per wave above). Studio pictures (Egypt 8, Saudi 43) ar
 How to publish a wave after Duet: for each run, publish only the product ids with a pass verdict (the session publish
 control file with `price_check`, SESSION-MODE.md), then refuse/leave the rest in the run. The refusals and holds listed
 in each wave stand regardless of Duet.
+
+## Left out for their picture, re-judged (owner, 16 Dec evening): pages held, not published
+
+Session 16 left out products whose pictures failed the old, stricter rule (`PICTURES-FOR-TAAGER-2026-12-15.md`,
+"Left out"). Exact current list from the database (`taager_catalog` by SKU, minus anything with a listing): UAE 61,
+Oman 42, Iraq 165, Egypt 116, Saudi 73 (78 minus 5 already published: 13197, 18833, 15823, 19410, 22917). Each was
+judged again under the rule of 15 Dec (scenes and hands allowed) by helpers (`JUDGE-BRIEF3`: Taager's photos as they
+are first, then the studio), then every pass was looked at full size by the session. Passes have no market verdict, so
+each goes to `market-check-<store>-queue-2026-12-17-leftout.md` for Duet; pages are written now and held at
+`awaiting_review`. Order: UAE, Oman, Iraq, Egypt, Saudi.
+
+### UAE wave ae-s17-lo1 (run a98ed111-96df-4ba0-a0c9-644411068209): 61 re-judged, 17 pass, 14 pages ready
+
+- Queue for Duet: `market-check-ae-queue-2026-12-17-leftout.md` (17 rows; none had a market verdict).
+- Session's full-size look overruled the judges on: 21590 (roll of 80 cloths, photo shows one cloth); 6343 (knives, boards, utensils not included shown in rack); 14558 (stand shown, not in product data).
+- Refused at the page step (no page, stays out): 15429 (photo shows an Intex pump, data names Bestway); 15092 (US plug 110 V; data and photos disagree on the product); 8013 (120 V unit, not for UAE mains).
+- Approved main picture per product (a reused page keeps its old picture verdict, `main_ok` false: after publish, a
+  picture migration `swap`s this photo first; a studio row needs the studio upload first):
+  22840 `47247678`, 11885 `38c157de`, 5574 `720a7552`, 22836 `f4ce9e3c`, 22791 `1b916a0c`, 14016 `94aa470a`, 10381 `5e1a1361`, 19449 `e091bc7d`, 22842 `a6664e1d`, 6345 `17644f6c`, 18417 `696ae65f`, 12110 `51c21953`, 7653 `33e2c5dd`, 5852 `63e146b2`.
+
