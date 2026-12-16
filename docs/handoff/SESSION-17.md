@@ -466,12 +466,23 @@ each goes to `market-check-<store>-queue-2026-12-17-leftout.md` for Duet; pages 
   11546 `77feba39`, 11533 `4f33ee4f`, 19391 `ae943e5a`, 21256 `9db3024b`, 19353 `dbb6ee88`, 11401 `865f7870`, 18988 `129b7e6b` (studio main), 21251 `59ba0b08`, 21288 `21ab1c44`, 11637 `f2fafd85`, 16574 `ce795b47`, 17026 `f261f920`.
 
 
-### Iraq wave iq-s17-lo1 (run fdf7930a-4aea-4e27-9068-a84423b66b05): 165 re-judged, 53 pass, build running
+### Iraq wave iq-s17-lo1 (run fdf7930a-4aea-4e27-9068-a84423b66b05): 165 re-judged, 53 pass, 37 pages ready
 
-- Queue for Duet: `market-check-iq-queue-2026-12-17-leftout.md` (53 rows).
-- Session look overruled 8 judge passes: 20137, 21006 (water guns), 15338 (gun-shaped bubble toy), 22378 (remote not shown), 9806 (piece count not visible), 19343 (South African sockets), 11938 (plate, tomato and board not included), 10145 (product small in the frame, blanked label).
+- Queue for Duet: `market-check-iq-queue-2026-12-17-leftout.md` (53 rows; none had a market verdict).
+- Session's full-size look overruled the judges on: 20137 (not sold: water gun, weapon-like toy); 21006 (not sold: water gun, weapon-like toy); 15338 (not sold: gun-shaped bubble toy, weapon-like); 22378 (the included remote is not shown); 9806 (piece count in the description cannot be seen in the photo); 19343 (not sold: South African socket outlets, do not take Iraqi plugs); 11938 (plate of cucumbers, tomato and board are not included); 10145 (product small in a corner of the frame, blanked label area).
+- Refused at the page step (no page, stays out): 10139 (photos show different pots, colour and steamer not in the data); 10156 (three colours of the rose dome, no colour choice); 10228 (photos show a gesture sign with a rude-gesture button, data differs); 12452 (photos show a shoe cream, data a steel paste); 13087 (photos show a film-removal cream, data has no facts); 13500 (photos show a corded lever press, data a USB press); 14978 (two different coolers in the photos; 60 Hz does not suit Iraq); 15204 (two branded versions in the photos, carry case not in the data); 18007 (several different dolls in the photos); 18251 (two body colours, film count disagrees); 19523 (data copies another brand listing, photos show a different cleaner); 20593 (Silver Crest printed on a generic fan); 20663 (data describes a neck light, photos a flexible torch); 20446 (can design resembles a famous brand); 9142 (photos contradict the data on size, screen and languages); 22443 (glass lid in the data is not in any photo).
+- Approved main picture per product (a reused page keeps its old picture verdict, `main_ok` false: after publish, a
+  picture migration `swap`s this photo first; a studio row needs the studio upload first):
+  15691 `ca4d449e`, 10214 `2f96784a`, 20135 `51556fef`, 19189 `db0f9be2`, 9815 `dcc918f9` (studio main), 11295 `9b6c35ec` (studio main), 14216 `03574a4f` (studio main), 14544 `6bc8501f`, 18869 `2e696640`, 15936 `bf0b6a1b` (studio main), 10336 `9f7c74c6`, 12948 `b510ff21`, 19150 `1ea5f1fa`, 19454 `4fe9f42b`, 10886 `9081944f`, 12072 `42008038`, 19012 `1613245f`, 13914 `9d0b951c`, 12425 `fc607543`, 13616 `87775f42`, 10211 `7a121235`, 10713 `e0162885` (studio main), 17622 `129d699e`, 10151 `ad6fb995`, 20862 `9696fb62`, 17240 `4f4fae02`, 8313 `30ef0871`, 21301 `02a773a0`, 10806 `3a19d5d7`, 10425 `9bca409b`, 10212 `fd8bceb8`, 15397 `69a6c787`, 14335 `1dc57e8f`, 12875 `92d62144`, 20748 `306378e2`, 17005 `d639f7e4`, 13923 `20c23600`.
+- Two products had no cached research; research was skipped (`control/iq-s17-lo1-skip.json`), so the publish needs `price_check`.
+- 15936 (desert cooler) uses a studio main picture: studio upload before the picture migration.
 
 ### Egypt left-out: 116 re-judged, 33 pass (build waits for Iraq)
 
 - Queue for Duet: `market-check-eg-queue-2026-12-17-leftout.md` (33 rows).
 - Session look overruled 10 judge passes: 544, 4129, 20710 (cropped), 11610, 10511, 13605, 18578 (props not included), 17851 (US plug), 2400 (colour does not match), 1811 (face visor, worn).
+
+### Saudi left-out: 73 re-judged (78 minus 5 already listed), 9 pass
+
+- Queue for Duet: `market-check-sa-queue-2026-12-17-leftout.md` (9 rows).
+- Session look overruled 6 judge passes: 22082 (remote not shown), 15023 (kit not shown), 22716 (bottles not shown), 13255 (two brushes, one sold; cellulite claim), 16470 (medicated urea and salicylic cream), 21627 (table cover, title says furniture).
