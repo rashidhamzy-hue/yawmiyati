@@ -144,6 +144,7 @@ check it against the no-fashion rule before a page.
 | Batch D rows 501-600 | 78 | 22 |
 | Batch E rows 601-675 | 37 | 38 |
 | Batch E rows 676-750 and F rows 751-775 | 61 | 39 |
+| Batch F rows 776-836 (the last "photo" rows) | 32 | 29 |
 | Batch B rows 176-275 | 75 | 25 |
 
 Overturned on spot-checks: 18125 (heater table: the clean photo adds firewood logs that are not included).
@@ -176,4 +177,13 @@ Also overturned: 19966 (cutting boards shown with a knife the title does not inc
 binoculars, photo shows an inspection camera). For the page session: 17888 Peter Thomas Roth eye cream (brand
 look-alike check); 12611 and 12564 are the same grey headphones (twin check).
 
-Next: batch F rows 776-900, then G and H, 25 at a time.
+For the page session: 22204 "Kingdom gift showcase" includes a watch (no-fashion check); 16971 sports belt
+(no-fashion and no slimming claim).
+
+**Studio rows (837-1,190: 348 studio, 6 video).** Their raw Taager photos nearly all carry text (a first chunk judged
+on raw photos passed 0 of 25), so they are judged on the studio result: `scripts/picture-studio.py` cuts the product
+out of a Taager photo onto white (nothing drawn; every pixel is Taager's), then the full-size look decides. A studio
+pass is written as "pass (studio main: …)" with the source Taager photo; the page session must make that studio
+picture again and record it (`docs/handoff/STUDIO-HELPER-BRIEF.md`, "Studio pictures upload").
+
+Next: studio rows from 837, 25 at a time.
