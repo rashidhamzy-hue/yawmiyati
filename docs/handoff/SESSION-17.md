@@ -403,12 +403,35 @@ BOTOX), 12611 (AirPods Max look-alike), 12802 (posture seat with spine-pain grap
 photo, data a paper printer), 15169 (bat-shaped flashlight sold for self-defence), 11269 (derma roller), 22045 (no data;
 features not confirmable), 22462 (varicose-vein cream), 12367 (wireless microphone transmitter, as 12368), 15267
 (photos show an empty diffuser bottle, data an oil-filled one), 14110 (photos show a white oven, data black). Held by
-their picture: 21649 (pouch not in the box), 12367 is refused anyway.
+its picture: 21649 (pouch not in the box).
 
 Studio pictures: the 18 studio products with a page request got a full-size look (all pass) and their pictures were
 remade and uploaded (manifest `studio/sa-s17-5.json`, workflow run 49809955223, 18 of 18 ok). Studio products whose page
 was refused (10762) are not registered; the rest are registered and restored only after their page is published.
 
-**Pages ready so far: Egypt 32, Saudi 395 (75 + 84 + 86 + 74 + 76). Next: wave sa-s17-6 (queue rows 987-1181, the last
-41 products; 16851 powered hand-rehabilitation glove and 17564 binoculars with a pasted lens graphic were left out at the
-studio look).**
+### Saudi wave sa-s17-6 (run 45fe6d4a-0d8f-467e-bcfa-8872bcaeeca3): 36 pages ready, the last Saudi wave
+
+Queue rows 987-1181, the last 43 products. Left out at the studio look: 16851 (powered hand-rehabilitation glove,
+medical device) and 17564 (binocular lenses carry a pasted sunset graphic). 22941's queue photo (bac15137) had no studio
+result; the approved studio picture of photo 6b85a4ee is used. 41 in the build, 1 left out by it (18877, same product
+already on the store). 40 pages asked, **36 written** (the build's checker: 0 to fix), 4 refused: 22958 (FreeClip
+look-alike earbuds), 15957 (data DENX, product prints SAMEX), 18897 (contents say one serum, the set lists two), 14226
+(orange and red versions). Held by its picture: 13352 (photo shows 4 of 20 sachets). Studio pictures: 25 looked at full
+size (all pass), uploaded with manifest `studio/sa-s17-6.json` (workflow run 49814350568, 25 of 25 ok).
+
+## Pages ready, held for Duet (end of 16 Dec)
+
+| Store | Run(s), all `awaiting_review` | Pages written and checked |
+|---|---|---|
+| Egypt | 7a95ca3a | **32** |
+| Saudi Arabia | e93ca8c3, 3a66072c, dea3912c, c95aecaa, 1e546a6f, 45fe6d4a | **431** (75 + 84 + 86 + 74 + 76 + 36) |
+
+Nothing was published. Every page waits for Duet's market verdict (`market-check-sa-queue-2026-12-15.md`,
+`market-check-eg-queue-2026-12-15.md`); a page goes on sale only on "pass" (or "no identical item found"), then
+`price_check`, the twin check, the picture check and the integrity check as usual. A few pages are held by their picture
+even with a pass (listed per wave above). Studio pictures (Egypt 8, Saudi 43) are uploaded; register and restore them
+(`studio_restore`) only for pages that get published. Do not publish 21783 (Egypt).
+
+How to publish a wave after Duet: for each run, publish only the product ids with a pass verdict (the session publish
+control file with `price_check`, SESSION-MODE.md), then refuse/leave the rest in the run. The refusals and holds listed
+in each wave stand regardless of Duet.
