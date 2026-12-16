@@ -415,136 +415,136 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 | 373 | 13968 | Ramadan Mubarak decorations | photo | pass (whole lit Ramadan acrylic lamp on shelf, no added text) | f6f4b5ec |
 | 374 | 13875 | Educational prayer toy | photo | no picture: book shown only in box or with dimension lines, arrows or Arabic text |  |
 | 375 | 13563 | Multi-use electric cooker | photo | pass (whole cream electric cooker on white, no text) | d0d8a6b4 |
-| 376 | 13561 | 2-tier fruit and vegetable basket | photo |  |  |
-| 377 | 13560 | Five-burner gas stove | photo |  |  |
-| 378 | 13495 | LED light glove for camping and work | photo |  |  |
-| 379 | 13482 | Wet and dry vacuum 20L | photo |  |  |
-| 380 | 13206 | Adhesive child fridge door lock | photo |  |  |
-| 381 | 13017 | Foldable car sunshade | photo |  |  |
-| 382 | 13013 | Fruit and vegetable washer | photo |  |  |
-| 383 | 12972 | Plastic cabinet, 6 tiers | photo |  |  |
-| 384 | 12747 | Rechargeable waterproof camping light | photo |  |  |
-| 385 | 12707 | Handheld vacuum and blower | photo |  |  |
-| 386 | 12300 | Water hose reel for home and garden | photo |  |  |
-| 387 | 10949 | Egyptian magic body and face cream | photo |  |  |
-| 388 | 9998 | Hareem Al Sultan gold perfume oil | photo |  |  |
-| 389 | 9633 | Majlis water dispenser flask | photo |  |  |
-| 390 | 7687 | Speech translation pen, 70+ languages | photo |  |  |
-| 391 | 7343 | Multi-use lint remover | photo |  |  |
-| 392 | 6559 | Small hair trimmer | photo |  |  |
-| 393 | 5895 | Eco-Thermo smart cup heating/cooling base | photo |  |  |
-| 394 | 4461 | Quran speaker with lamp and digital clock | photo |  |  |
-| 395 | 14048 | Denx 6L air fryer | photo |  |  |
-| 396 | 21953 | Transparent waterproof sealant with brush | photo |  |  |
-| 397 | 21695 | ELITE multi-purpose silicone sealant | photo |  |  |
-| 398 | 19089 | Digital GPS speedometer HUD | photo |  |  |
-| 399 | 12664 | Unbreakable plastic cabinet, 4 tiers | photo |  |  |
-| 400 | 12203 | 4K HDMI display emulator adapter | photo |  |  |
-| 401 | 19807 | Suction-cup wall organizer, kitchen and bath | photo |  |  |
-| 402 | 19459 | Car scratch remover | photo |  |  |
-| 403 | 13804 | Coffee pot DX2036 | photo |  |  |
-| 404 | 11089 | Dr. Hair rosemary conditioner | photo |  |  |
-| 405 | 22343 | Rechargeable solar camping lantern set | photo |  |  |
-| 406 | 17566 | Camping and picnic table with 2 chairs | photo |  |  |
-| 407 | 19397 | Inflatable outdoor sofa | photo |  |  |
-| 408 | 18659 | Portable inflatable sofa with footrest | photo |  |  |
-| 409 | 22373 | Arabic floor seating majlis set | photo |  |  |
-| 410 | 19632 | Multi-layer professional tool set G1 | photo |  |  |
-| 411 | 16438 | Dinex juice maker set | photo |  |  |
-| 412 | 16716 | 2-in-1 lip liner and gloss kit | photo |  |  |
-| 413 | 22625 | Stove splash guard and foil covers bundle | photo |  |  |
-| 414 | 22334 | Triple bundle: 3-in-1 vacuum, handheld, steam cleaner | photo |  |  |
-| 415 | 19935 | Water bottle with pill organiser 3-pack | photo |  |  |
-| 416 | 15972 | Magnetic insect door screen | photo |  |  |
-| 417 | 7537 | Portable flexible fan with LED, 3 speeds | photo |  |  |
-| 418 | 20188 | Phone stand | photo |  |  |
-| 419 | 20049 | Wireless CarPlay adapter | photo |  |  |
-| 420 | 18836 | Car scratch remover | photo |  |  |
-| 421 | 23093 | Two-tier dish drying rack with drain | photo |  |  |
-| 422 | 20420 | Solar floodlight 400W | photo |  |  |
-| 423 | 21444 | RUAY foot peeler | photo |  |  |
-| 424 | 8566 | Magnetic shooting grip with camera button | photo |  |  |
-| 425 | 21712 | Portable infrared electric stove 3500W | photo |  |  |
-| 426 | 14489 | Foldable white laser flashlight 100000 lumen | photo |  |  |
-| 427 | 3913 | Sewing machine | photo |  |  |
-| 428 | 20558 | Handheld ironing machine | photo |  |  |
-| 429 | 14201 | Pilates bar set | photo |  |  |
-| 430 | 22012 | Instant cooling spray | photo |  |  |
-| 431 | 21596 | HFC520-2 automatic door closer | photo |  |  |
-| 432 | 21203 | V34 teeth whitening strips, 14 pieces | photo |  |  |
-| 433 | 20979 | Watermelon pool float 43 inch | photo |  |  |
-| 434 | 20854 | Solar bug zapper and garden light | photo |  |  |
-| 435 | 20852 | Wi-Fi protection adapter | photo |  |  |
-| 436 | 20840 | Hand press flashlight | photo |  |  |
-| 437 | 20657 | Bouncy exercise balls | photo |  |  |
-| 438 | 20598 | Multi-use straightening curling drying brush | photo |  |  |
-| 439 | 20450 | Octopus phone holder | photo |  |  |
-| 440 | 20437 | Phone holder with shooting rig | photo |  |  |
-| 441 | 20031 | USB rechargeable eyebrow trimmer | photo |  |  |
-| 442 | 19649 | Small LED keychain light | photo |  |  |
-| 443 | 19315 | Eid women's personal care set | photo |  |  |
-| 444 | 19022 | DENX single burner gas stove | photo |  |  |
-| 445 | 18841 | DENX 30000mAh power bank | photo |  |  |
-| 446 | 18590 | Data transfer device | photo |  |  |
-| 447 | 18394 | Solar power system for camping | photo |  |  |
-| 448 | 17747 | Suction speaker | photo |  |  |
-| 449 | 17037 | Portable shoe dryer | photo |  |  |
-| 450 | 16730 | Lip care set with lip enhancer device | photo |  |  |
+| 376 | 13561 | 2-tier fruit and vegetable basket | photo | pass (2-tier black basket with fruit and vegetables, white background, no text) | ab1054d1 |
+| 377 | 13560 | Five-burner gas stove | photo | pass (whole five-burner stove with lid on kitchen counter, no text) | 70f084c6 |
+| 378 | 13495 | LED light glove for camping and work | photo | pass (light glove worn on hand, white background, no text) | 33c96974 |
+| 379 | 13482 | Wet and dry vacuum 20L | photo | no picture: all photos have drawn badges, text or panels; one has WHITE LABEL backdrop text |  |
+| 380 | 13206 | Adhesive child fridge door lock | photo | no picture: only clean photo shows 2 lock sets, title implies one; rest have text and steps |  |
+| 381 | 13017 | Foldable car sunshade | photo | pass (opened black sunshade umbrella on plain grey, no text) | ba79d4d5 |
+| 382 | 13013 | Fruit and vegetable washer | photo | pass (whole fruit and vegetable washer with apples beside, white background, no text) | bd769e6a |
+| 383 | 12972 | Plastic cabinet, 6 tiers | photo | no picture: photos have drawn text or figurines; clean shot shows 4 tiers, not 6 |  |
+| 384 | 12747 | Rechargeable waterproof camping light | photo | pass (camping light unit with its retail box on white, no added text) | 8435c6b4 |
+| 385 | 12707 | Handheld vacuum and blower | photo | pass (vacuum/blower with all accessories laid out on white, no text) | 9244ce28 |
+| 386 | 12300 | Water hose reel for home and garden | photo | pass (hose reel with spray gun and connectors on grey, no text) | a3178990 |
+| 387 | 10949 | Egyptian magic body and face cream | photo | pass (whole Magic Cream jar on white, only printed label) | f308c695 |
+| 388 | 9998 | Hareem Al Sultan gold perfume oil | photo | pass (Hareem Al Sultan bottle with its box on marble, no added text) | ca1ac23e |
+| 389 | 9633 | Majlis water dispenser flask | photo | pass (whole water dispenser with cups on white, no added text) | 6993b064 |
+| 390 | 7687 | Speech translation pen, 70+ languages | photo | no picture: only clean photo shows two pens front and back; rest have Arabic captions |  |
+| 391 | 7343 | Multi-use lint remover | photo | pass (whole lint remover on white, no text) | 21d64cb2 |
+| 392 | 6559 | Small hair trimmer | photo | pass (trimmer with brush, cap, cable and box on white, no added text) | eed45ce6 |
+| 393 | 5895 | Eco-Thermo smart cup heating/cooling base | photo | pass (heating/cooling base with one cup, cable and card, no added text) | 5a648ae9 |
+| 394 | 4461 | Quran speaker with lamp and digital clock | photo | no picture: photos blurry, collage or captioned; no clean whole speaker picture |  |
+| 395 | 14048 | Denx 6L air fryer | photo | pass (whole DENX air fryer with food on white, no added text) | bc0cd2ef |
+| 396 | 21953 | Transparent waterproof sealant with brush | photo | pass (sealant tub with brush on plain grey, no text) | 34400d17 |
+| 397 | 21695 | ELITE multi-purpose silicone sealant | photo | pass (whole ELITE neutral silicone 6500 sausage pouch, plain grey, no text) | 49ab3e13 |
+| 398 | 19089 | Digital GPS speedometer HUD | photo | pass (GPS speedometer unit with suction mount on white, no text) | 11a9b748 |
+| 399 | 12664 | Unbreakable plastic cabinet, 4 tiers | photo | pass (whole 4-tier cabinet on marble floor, no text) | 2a2ec5e8 |
+| 400 | 12203 | 4K HDMI display emulator adapter | photo | no picture: every photo has Arabic text, spec icons or graphic overlay; no clean adapter |  |
+| 401 | 19807 | Suction-cup wall organizer, kitchen and bath | photo | pass (5-hook suction-cup rail whole on white, no text) | a51dca01 |
+| 402 | 19459 | Car scratch remover | photo | no picture: mismatch: photos show Bullsone carnauba wax; main cropped, other has sales graphics and inset |  |
+| 403 | 13804 | Coffee pot DX2036 | photo | pass (black coffee pot with two cups on white, no text) | 7f23e360 |
+| 404 | 11089 | Dr. Hair rosemary conditioner | photo | pass (whole Dr. Hair rosemary conditioner bottle, plants as scene only, no text) | ceefa48d |
+| 405 | 22343 | Rechargeable solar camping lantern set | photo | no picture: title sells a lantern set; the clean photo shows one lantern |  |
+| 406 | 17566 | Camping and picnic table with 2 chairs | photo | pass (table with 2 chairs on white, no text) | 2a350be5 |
+| 407 | 19397 | Inflatable outdoor sofa | photo | pass (whole inflatable sofa on grey studio, no text) | d6711a3a |
+| 408 | 18659 | Portable inflatable sofa with footrest | photo | pass (inflatable chair with footrest on floor, no text) | 3d106666 |
+| 409 | 22373 | Arabic floor seating majlis set | photo | no picture: only clean photo adds a jug, glass and bag props; all others carry Arabic taglines |  |
+| 410 | 19632 | Multi-layer professional tool set G1 | photo | pass (G1 tool case with three open trays of tools, white background) | d24c2c0e |
+| 411 | 16438 | Dinex juice maker set | photo | pass (blender base, tall cup, mug, small cup and lids on white) | 93f75ee5 |
+| 412 | 16716 | 2-in-1 lip liner and gloss kit | photo | pass (lip liner and gloss in open black box, no text) | 1423fd4c |
+| 413 | 22625 | Stove splash guard and foil covers bundle | photo | no picture: single photo is a sales graphic with Arabic text, badges and before/after panels |  |
+| 414 | 22334 | Triple bundle: 3-in-1 vacuum, handheld, steam cleaner | photo | no picture: single photo is a sales poster with Arabic headings and badges; three appliances not clean |  |
+| 415 | 19935 | Water bottle with pill organiser 3-pack | photo | no picture: single photo has Arabic banner, 3X badge and spilled pills; no clean shot |  |
+| 416 | 15972 | Magnetic insect door screen | photo | pass (magnetic door screen whole on white, no text) | 7ba9e1c6 |
+| 417 | 7537 | Portable flexible fan with LED, 3 speeds | photo | pass (whole pink LED fan on bedside table, no text) | 96edd712 |
+| 418 | 20188 | Phone stand | photo | pass (rotating metal phone stand whole on white, no text) | 406c5c3f |
+| 419 | 20049 | Wireless CarPlay adapter | photo | pass (adapter, cable, manual and box laid out, no added text) | ff1a5e3e |
+| 420 | 18836 | Car scratch remover | photo | pass (whole X-PRO carnauba wax tin on white, no text) | 9073bb49 |
+| 421 | 23093 | Two-tier dish drying rack with drain | photo | pass (two-tier black dish rack with cup holder on kitchen counter) | 63729b00 |
+| 422 | 20420 | Solar floodlight 400W | photo | pass (solar floodlight, panel, remote, brackets and screws on grey; print only) | 1a80c97c |
+| 423 | 21444 | RUAY foot peeler | photo | no picture: every photo has Arabic overlay text, badges, before/after or discount banner |  |
+| 424 | 8566 | Magnetic shooting grip with camera button | photo | no picture: photo shows the grip on a phone that is not included |  |
+| 425 | 21712 | Portable infrared electric stove 3500W | photo | pass (whole infrared hob with handles on white, no text) | 6164b0d7 |
+| 426 | 14489 | Foldable white laser flashlight 100000 lumen | photo | pass (whole black flashlight with strap on white, no text) | bca040fd |
+| 427 | 3913 | Sewing machine | photo | pass (whole sewing machine on white, no text) | 2ad648fd |
+| 428 | 20558 | Handheld ironing machine | photo | pass (iron, base, cup, manual, plug on plain background, no text) | 183d0dab |
+| 429 | 14201 | Pilates bar set | photo | no picture: all photos are collages or carry Arabic text/badges; one shows many extra accessories |  |
+| 430 | 22012 | Instant cooling spray | photo | pass (cooling spray bottle with detached nozzle on plain backdrop, no text) | 03dc2c18 |
+| 431 | 21596 | HFC520-2 automatic door closer | photo | pass (HFC520 door closer fully visible in blister pack with screws, no added text) | cded8c60 |
+| 432 | 21203 | V34 teeth whitening strips, 14 pieces | photo | pass (box, 14 pouches and pad on clear trays, no text) | 7502cb47 |
+| 433 | 20979 | Watermelon pool float 43 inch | photo | no picture: mismatch: title says watermelon float, all photos show an orange-slice ring |  |
+| 434 | 20854 | Solar bug zapper and garden light | photo | no picture: both photos carry Arabic headline text and feature panels; no clean photo |  |
+| 435 | 20852 | Wi-Fi protection adapter | photo | pass (adapter with cap on white surface, no text) | 760b8138 |
+| 436 | 20840 | Hand press flashlight | photo | pass (hand-press flashlight with strap on white block, no text) | 1537f581 |
+| 437 | 20657 | Bouncy exercise balls | photo | no picture: title says balls plural but every photo shows one ball; piece count unclear |  |
+| 438 | 20598 | Multi-use straightening curling drying brush | photo | pass (hot air brush with all 3 attachments and manual, no text) | 15dbd51e |
+| 439 | 20450 | Octopus phone holder | photo | no picture: photo shows a larger kit (mic, light) than the title sells |  |
+| 440 | 20437 | Phone holder with shooting rig | photo | pass (rig cage, tripod grip, 2 lights, mic, cable on white, no text) | f2842485 |
+| 441 | 20031 | USB rechargeable eyebrow trimmer | photo | pass (eyebrow trimmer, box and USB cable on white, no text) | f8b90478 |
+| 442 | 19649 | Small LED keychain light | photo | pass (keychain light, box and USB cable on counter, no text) | 6caec457 |
+| 443 | 19315 | Eid women's personal care set | photo | no picture: both photos carry Arabic Eid banners, badges and balloons; no clean photo |  |
+| 444 | 19022 | DENX single burner gas stove | photo | no picture: every photo adds pots, pans or kettle not included; the clean-looking one has text and badge |  |
+| 445 | 18841 | DENX 30000mAh power bank | photo | pass (DENX power bank whole on white, no text) | 69b7a942 |
+| 446 | 18590 | Data transfer device | photo | no picture: clean shot is sealed in retail box with window; other photos have text overlays |  |
+| 447 | 18394 | Solar power system for camping | photo | no picture: one photo has Arabic text and button; other is a box with printed picture only |  |
+| 448 | 17747 | Suction speaker | photo | no picture: photos have text, collages, or two speakers in two colours; none show one clean unit |  |
+| 449 | 17037 | Portable shoe dryer | photo | no picture: all photos carry Arabic headlines, callouts or step panels; none clean |  |
+| 450 | 16730 | Lip care set with lip enhancer device | photo | no picture: clean photo shows only the gloss, not the device; others have text or collage inset |  |
 
 ### Batch D (150)
 
 | # | Taager id | Product | Picture | Picture verdict | Taager photo |
 |---|---|---|---|---|---|
-| 451 | 16703 | Zinc moisturising sunscreen SPF50 | photo |  |  |
-| 452 | 16644 | LAC 2-in-1 rotating styling brush | photo |  |  |
-| 453 | 16361 | 180-degree adjustable TV wall mount | photo |  |  |
-| 454 | 16104 | Moroccan argan oil | photo |  |  |
-| 455 | 13644 | Wireless massage gun, 6 speeds, 4 heads | photo |  |  |
-| 456 | 13305 | Large practical plastic cabinet | photo |  |  |
-| 457 | 12384 | Denex wireless charger phone stand | photo |  |  |
-| 458 | 12373 | SP6 whitening toothpaste | photo |  |  |
-| 459 | 12166 | Scalp care device | photo |  |  |
-| 460 | 11996 | Rosemary mint shampoo, sulfate free | photo |  |  |
-| 461 | 11779 | Nano eye steamer | photo |  |  |
-| 462 | 10877 | Rosemary mint strengthening hair oil | photo |  |  |
-| 463 | 9337 | Kemei KM-T10 trimmer | photo |  |  |
-| 464 | 8080 | Ab wheel with digital display | photo |  |  |
-| 465 | 7427 | 2-in-1 power bank keychain | photo |  |  |
-| 466 | 5839 | Electronic tasbeeh counter ring | photo |  |  |
-| 467 | 4250 | Trusty Cane folding cane | photo |  |  |
-| 468 | 5930 | Portable electric slicer | photo |  |  |
-| 469 | 15313 | Solar garden path light poles | photo |  |  |
-| 470 | 21643 | Work light with power bank | photo |  |  |
-| 471 | 19431 | 5-in-1 thermal hair styling brush | photo |  |  |
-| 472 | 18854 | All-language translator device | photo |  |  |
-| 473 | 14341 | 18-inch heavy-duty rebar cutter | photo |  |  |
-| 474 | 14339 | Foldable multi-purpose utility cart | photo |  |  |
-| 475 | 12837 | Electronic lip plumper | photo |  |  |
-| 476 | 12386 | Mosquito zapper | photo |  |  |
-| 477 | 15052 | Flexible phone and tablet holder | photo |  |  |
-| 478 | 15002 | DENX 200W solar floodlight | photo |  |  |
-| 479 | 21235 | Thermal compression knee support 2-pack | photo |  |  |
-| 480 | 20804 | Rechargeable foot scrubber + foot spray | photo |  |  |
-| 481 | 20226 | Retinol routine kit | photo |  |  |
-| 482 | 19295 | Wireless LED strobe lights with remote | photo |  |  |
-| 483 | 19286 | Hinge LED closet light, 4 pcs | photo |  |  |
-| 484 | 18611 | Phone and tablet stand | photo |  |  |
-| 485 | 18265 | Automatic fruit and vegetable peeler | photo |  |  |
-| 486 | 18248 | Glow-in-the-dark star stickers | photo |  |  |
-| 487 | 17942 | Indian 108-herb hair oil mini 50ml | photo |  |  |
-| 488 | 17792 | Waterproof shading glass paint | photo |  |  |
-| 489 | 17330 | Vegan sunscreen stick SPF50 | photo |  |  |
-| 490 | 17202 | Automatic U-shaped silicone toothbrush | photo |  |  |
-| 491 | 15565 | Dinex power bank 10000mAh | photo |  |  |
-| 492 | 15420 | 2-in-1 magnetic drawing board | photo |  |  |
-| 493 | 15154 | 18m misting system 18 nozzles | photo |  |  |
-| 494 | 14244 | ZigBee door and window sensor | photo |  |  |
-| 495 | 14225 | 4-in-1 slicer and strainer | photo |  |  |
-| 496 | 14109 | Smart toothbrush | photo |  |  |
-| 497 | 14104 | Denx 1200W portable garment steamer | photo |  |  |
-| 498 | 13589 | Power twister arm exerciser | photo |  |  |
-| 499 | 13324 | Juice dispenser | photo |  |  |
-| 500 | 13308 | Japanese Sakura conditioner | photo |  |  |
+| 451 | 16703 | Zinc moisturising sunscreen SPF50 | photo | pass (whole sunscreen bottle on white, no added text) | 5fed4ba4 |
+| 452 | 16644 | LAC 2-in-1 rotating styling brush | photo | pass (brush handle with both heads on white, no text) | 828203c0 |
+| 453 | 16361 | 180-degree adjustable TV wall mount | photo | pass (whole TV wall mount on white, no text) | a29e8aee |
+| 454 | 16104 | Moroccan argan oil | photo | pass (Entalia argan oil bottle and box, no added text) | 7b5c6cde |
+| 455 | 13644 | Wireless massage gun, 6 speeds, 4 heads | photo | pass (massage gun with 4 heads, charger and box on white) | 07aa2f5b |
+| 456 | 13305 | Large practical plastic cabinet | photo | no picture: every photo shows clothes, bags and shoes on the rack, not included; some add text |  |
+| 457 | 12384 | Denex wireless charger phone stand | photo | pass (whole Denx magnetic stand with charging pad on white) | b3ae2a46 |
+| 458 | 12373 | SP6 whitening toothpaste | photo | pass (SP6 toothpaste tube and box on white, no added text) | 60fff590 |
+| 459 | 12166 | Scalp care device | photo | pass (whole scalp device held by hand on scalp, no text) | f65f4cb1 |
+| 460 | 11996 | Rosemary mint shampoo, sulfate free | photo | pass (whole shampoo pump bottle on plain grey, no text) | a1bad6c3 |
+| 461 | 11779 | Nano eye steamer | photo | pass (device with two masks and mouthpiece on white, no text) | ad390241 |
+| 462 | 10877 | Rosemary mint strengthening hair oil | photo | pass (whole oil dropper bottle on white, no text) | e0d60f23 |
+| 463 | 9337 | Kemei KM-T10 trimmer | photo | pass (whole Kemei trimmer on water ripple background, no text) | 0a5b44a6 |
+| 464 | 8080 | Ab wheel with digital display | photo | pass (whole ab wheel with display on white, no text) | d1b03cbc |
+| 465 | 7427 | 2-in-1 power bank keychain | photo | pass (power bank keychain with USB cable on grey, no text) | e47a6b7c |
+| 466 | 5839 | Electronic tasbeeh counter ring | photo | pass (single tasbeeh ring on white, no text) | 7a03ce7f |
+| 467 | 4250 | Trusty Cane folding cane | photo | pass (whole folded Trusty cane on white, no text) | 4dd5925c |
+| 468 | 5930 | Portable electric slicer | photo | pass (slicer with slicing disc and extra bowl on white, no text) | 7078c6e2 |
+| 469 | 15313 | Solar garden path light poles | photo | no picture: light pole photos have Arabic overlays or are a split-panel collage; no clean photo |  |
+| 470 | 21643 | Work light with power bank | photo | pass (whole work light front view on grey, no text) | 9dd5d83c |
+| 471 | 19431 | 5-in-1 thermal hair styling brush | photo | no picture: clean photo crops the cord and shows one brush, not the 5 attachments; others are text or box |  |
+| 472 | 18854 | All-language translator device | photo | no picture: only a box photo (box alone) or overlays; device not clean without text |  |
+| 473 | 14341 | 18-inch heavy-duty rebar cutter | photo | no picture: bolt cutter photos have Arabic text, cropped handles, or inset collage panels |  |
+| 474 | 14339 | Foldable multi-purpose utility cart | photo | no picture: every cart photo has Arabic text, dimension lines or icons drawn over it |  |
+| 475 | 12837 | Electronic lip plumper | photo | no picture: lip plumper photos carry Arabic captions or a warranty badge; no clean photo |  |
+| 476 | 12386 | Mosquito zapper | photo | pass (AlShabah zapper beside its box on white, no added text) | 1c1e9d6c |
+| 477 | 15052 | Flexible phone and tablet holder | photo | no picture: Photos are cropped close-ups, collages, or carry Arabic text and insets; none shows whole holder cleanly |  |
+| 478 | 15002 | DENX 200W solar floodlight | photo | no picture: All photos are lifestyle ads with Arabic text, warranty badges or price tag; none clean |  |
+| 479 | 21235 | Thermal compression knee support 2-pack | photo | no picture: Pair shot has Arabic text, icons and inset circles; other photos show only one support |  |
+| 480 | 20804 | Rechargeable foot scrubber + foot spray | photo | no picture: No clean photo showing scrubber and spray together; combined shot has text, icons |  |
+| 481 | 20226 | Retinol routine kit | photo | no picture: Kit photo has headline text; clean ones show only serum with box or tube alone |  |
+| 482 | 19295 | Wireless LED strobe lights with remote | photo | no picture: All photos are ads with Arabic text/icons; none shows the strobe light clean on plain background |  |
+| 483 | 19286 | Hinge LED closet light, 4 pcs | photo | no picture: Only a single hinge light is shown clean; title sells 4 pcs, other photos have text or wardrobes |  |
+| 484 | 18611 | Phone and tablet stand | photo | no picture: Clean-looking shots are text-overlaid, dimension drawings, cropped, or show laptops and phones not included |  |
+| 485 | 18265 | Automatic fruit and vegetable peeler | photo | no picture: mismatch: photos show a dome chopper and dolma roller, not an automatic peeler |  |
+| 486 | 18248 | Glow-in-the-dark star stickers | photo | no picture: mismatch: photos show cardboard planet models, not glow-in-the-dark star stickers |  |
+| 487 | 17942 | Indian 108-herb hair oil mini 50ml | photo | pass (single 50ml oil bottle on white, no added text) | 2d2ef0ad |
+| 488 | 17792 | Waterproof shading glass paint | photo | pass (glass paint jar with brush on white, no added text) | a9be8538 |
+| 489 | 17330 | Vegan sunscreen stick SPF50 | photo | pass (sunscreen stick with its box on white, no added text) | 5dfd9370 |
+| 490 | 17202 | Automatic U-shaped silicone toothbrush | photo | no picture: One photo is the box only, the other a before/after collage with arrow |  |
+| 491 | 15565 | Dinex power bank 10000mAh | photo | no picture: Photos carry DENX logo, warranty badge or are box-only; brand is Denx not Dinex |  |
+| 492 | 15420 | 2-in-1 magnetic drawing board | photo | no picture: Photos have Arabic text, dimension lines, circular insets or multi-view collage; none clean |  |
+| 493 | 15154 | 18m misting system 18 nozzles | photo | no picture: All photos are collages or text overlays, or close-ups of one nozzle; kit never shown whole |  |
+| 494 | 14244 | ZigBee door and window sensor | photo | pass (sensor and magnet piece, whole, on plain light background, no text) | 9c9c2446 |
+| 495 | 14225 | 4-in-1 slicer and strainer | photo | no picture: Photos are collages, dimension drawings or have Arabic headline text and badge |  |
+| 496 | 14109 | Smart toothbrush | photo | pass (DENX brush, 3 heads, cable and manual on white, no added text) | 1a8ceb74 |
+| 497 | 14104 | Denx 1200W portable garment steamer | photo | no picture: Main photo has Arabic text and DENX ad logo; other is cropped close-up |  |
+| 498 | 13589 | Power twister arm exerciser | photo | pass (whole twister arm exerciser on plain light background, no text) | 3b1a39ae |
+| 499 | 13324 | Juice dispenser | photo | pass (whole glass drink dispenser with tap on white, no text) | 67b20ad5 |
+| 500 | 13308 | Japanese Sakura conditioner | photo | pass (single Sakura conditioner bottle on plain grey, no added text) | f2418c62 |
 | 501 | 13268 | Rotatable multi-function faucet | photo |  |  |
 | 502 | 13183 | Lightweight multipurpose table | photo |  |  |
 | 503 | 13079 | Dry shampoo | photo |  |  |
