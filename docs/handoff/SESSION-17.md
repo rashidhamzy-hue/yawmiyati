@@ -227,3 +227,19 @@ not a phone accessory before any page.
 What comes next (not this session): a product gets a page only if it passes both the picture verdict here and Duet's
 market verdict. Pages start from Saturday, one store at a time, per `SESSION-MODE.md`; studio passes need their studio
 picture made again and recorded (`STUDIO-HELPER-BRIEF.md`).
+
+### Egypt and Iraq hidden queues: Duet verdicts brought in (16 Dec, owner's request)
+
+Duet's picture and market verdicts (`market-check-verdicts-eg-2026-12-16-hidden.md`, `...-iq-...`). Every pass was
+looked at full size before it came back.
+
+- **Egypt** (migration `20261218120500_s17_eg_duet_hidden.sql`): back on sale 17265 (sofa throw), 19698 (crystal
+  diffuser; Duet calls the market pass shaky: the Noon card shows two sizes), 19281 (racing toy), 7166 (cutter set).
+  Retired as dearer than market: 7431, 10759, 13996, 17212, 18075. The 16 with no picture stay hidden.
+- **Iraq** (migration `20261218120600_s17_iq_duet_hidden.sql`): back on sale 10350 (mop and bucket), 14670 (mini
+  robot vacuum), 20269 (Bestway WonderJump trampoline: Taager's description says genuine Bestway, so it is not treated
+  as a look-alike). 10497 (bubble gun) stays hidden: its clean photo does not show the bubble liquid the title
+  includes. Retired: 10133 and 11625 (dearer than market), 10708 (car strobe lights, vehicle part, owner), 13696
+  (breo-branded scalp brush: Taager describes a generic Chinese brush, so a brand look-alike, owner). 14730 (nasal
+  dilator) has no picture and would be never-sold anyway (snoring claims).
+- The Iraq queue file's delivery fee is corrected from IQD 70,000 to IQD 7,000 (Duet used 7,000).
