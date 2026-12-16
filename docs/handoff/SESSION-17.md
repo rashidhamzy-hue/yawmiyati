@@ -102,7 +102,9 @@ Verdicts: `market-check-verdicts-sa-2026-12-16-hidden-A1.md` (37 pass, 21 fail, 
   (9869: Cyber Silver Crest vs DLC). They come back when Taager adds a passing photo.
 - **Retired:** 20 fails as dearer than market (21453 was already retired on 15 Dec), the 2 drops as never sold (19465
   brand look-alike, 21540 medicine claim), and 11244 the 110 V hair and beard comb (owner: Gulf mains are 220-240 V).
-- Then a by-hand Saudi run.
+- Then a by-hand Saudi run (08:15 UTC): **366 shown**, price audit 0 of 366, twins 0, integrity 0, amounts 0. One
+  unapproved bundle picture (the marble panels' stack of 10 packs) is approved in `20261218120400_s17_sa_panels_bundle.sql`.
+  Order site: only 22858 still missing (Saudi "add all" pending). Live QA not run after A1 (owner asked to stop).
 
 ## Paused until Saturday 19 Dec, 11 pm Beirut (owner)
 Next: Saudi batch A rows 61-129 when Duet answers, then the other queue files, store by store.
