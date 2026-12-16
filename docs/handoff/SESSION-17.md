@@ -348,3 +348,19 @@ treatment claims), 22322 (label says batana oil, ingredients have none). Held by
 every piece: 21432 (wipes not shown), 21922 (sponge and cloth not shown), 18005 (one bottle of a 2-pack). 14664 is a
 30 W tower fan the supplier calls an air conditioner: written as a fan.
 
+
+### Saudi wave sa-s17-2 (run 3a66072c-d33c-4108-a001-34a385b99c71): 84 pages ready
+
+Queue rows 213-375, 100 products (the first try, run 6dce811f, timed out at audit and was restarted). 6 left out by
+the build: 20108 (no shop found, price unknown), 19019 (market below Taager's minimum), 21102 and 20047 (same product
+already on the store), 20045 (near-duplicate of 20032), 18606 (near-duplicate of 18605). 94 pages asked, **84 written**
+(the build's checker: 0 to fix), 10 refused: 21062 (knee sleeve sold by size, joint-support claims), 22199 (light-sword
+toy), 20032 (Baofeng two-way radio: a licensed transmitter in Saudi Arabia), 19207 (two units and a different brand
+from the data; unverifiable 4G claims), 19909 (two power bank versions), 20331 (photos show a branded bike lock, data a
+door lock), 19214 (bundled pain-relief gel not shown, medical claim), 20046 (Bushnell print), 19092 (photos show a
+15 L tank system, data a tripod), 15474 (Apple EarPods look-alike). Main picture changed from the queue's: 12448 and
+21642 (the queue photo shows parts not in the box), 17463 (cushion not included), 20489 (pump not included).
+Noted, not refused: 9885 Cosrx, 17206 UGREEN, 19571 Porodo, 18807 Turtle Wax print their brand and the pages claim no
+authenticity; Duet's check should confirm they are genuine.
+
+**Pages ready so far: Egypt 32, Saudi 159 (75 + 84). Next: wave sa-s17-3 (run dea3912c, queue rows 376-536).**
