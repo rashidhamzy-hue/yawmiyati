@@ -891,70 +891,70 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 | 834 | 20195 | Car vacuum cleaner | photo | no picture: Inset thumbnail makes a collage; no clean whole-product photo |  |
 | 835 | 18840 | Fire extinguisher spray | photo | no picture: Only photo has Arabic text, spraying hand and sparks scene |  |
 | 836 | 21316 | Gift box (minor) | photo | pass (plain pink gift box, whole, no text) | 7310c1b2 |
-| 837 | 23155 | Foldable floor camping chair, traditional pattern | studio |  |  |
-| 838 | 23156 | KRAWN SHINEBEST 2-in-1 gas heater and stove | studio |  |  |
-| 839 | 22969 | EXTRA magic sponge floor mop | studio |  |  |
-| 840 | 22727 | Ruay 5-direction heater 2000W | studio |  |  |
-| 841 | 22027 | Kemei KM-1840 digital hair clipper | studio |  |  |
-| 842 | 16988 | USB rechargeable body massage wand | studio |  |  |
-| 843 | 15797 | DENX air cooler 10L 85W | studio |  |  |
-| 844 | 23084 | Bubble mousse hair dye shampoo dark brown | studio |  |  |
-| 845 | 21464 | Heat-resistant adhesive paper | studio |  |  |
-| 846 | 21930 | SWORD PRO car water spot remover 500 ml | studio |  |  |
-| 847 | 15072 | Modern hair straightening iron | studio |  |  |
-| 848 | 15029 | Denx car vacuum cleaner | studio |  |  |
-| 849 | 14340 | Denx hair brush | studio |  |  |
-| 850 | 5013 | Car windshield sunshade | studio |  |  |
-| 851 | 19401 | Dual display screens | studio |  |  |
-| 852 | 22900 | Reusable microfiber towel roll 3-pack | studio |  |  |
-| 853 | 22898 | Reusable microfiber towel roll + steel cup | studio |  |  |
-| 854 | 22176 | 2-in-1 dual hair styler + Indian oil bundle | studio |  |  |
-| 855 | 21898 | AC foam cleaner 650ml 3-pack | studio |  |  |
-| 856 | 23199 | High-pressure steam cleaner + waterproof sealant bundle | studio |  |  |
-| 857 | 21897 | AC foam cleaner 650 ml (offer of 2) | studio |  |  |
-| 858 | 17107 | Feather duster sticks 8-pack | studio |  |  |
-| 859 | 10980 | Skin tightening device with 3 lights | studio |  |  |
-| 860 | 17705 | Clothing tagging gun | studio |  |  |
-| 861 | 23135 | Kemei body shaver 2-pack | studio |  |  |
-| 862 | 22944 | Home bundle heater dryer fan | studio |  |  |
-| 863 | 22867 | Camping bundle gas heater and stove | studio |  |  |
-| 864 | 22794 | Foldable stainless frying and boiling basket | studio |  |  |
-| 865 | 22793 | GEEPAS electric grill GGM5394N | studio |  |  |
-| 866 | 22738 | Rechargeable electric window cleaner | studio |  |  |
-| 867 | 22736 | Transparent sink organizer rack | studio |  |  |
-| 868 | 22700 | DENX memory foam seat cushion DX3701 | studio |  |  |
-| 869 | 22677 | Essential hair and body care collection | studio |  |  |
-| 870 | 17770 | Perfect Look serum and foundation set | studio |  |  |
-| 871 | 23089 | Ruay double-sided quartz heater R0293 | studio |  |  |
-| 872 | 23081 | Ruay R0303 1600W quartz heater with humidifier | studio |  |  |
-| 873 | 10823 | Split AC air deflector, no drilling | studio |  |  |
-| 874 | 22482 | Body hair removal spray with soothing cream | studio |  |  |
-| 875 | 23172 | Ruay R0289 motion sensor LED light 50cm | studio |  |  |
-| 876 | 23170 | Multipurpose microwave storage rack | studio |  |  |
-| 877 | 23164 | JAWAY outdoor LED string lights | studio |  |  |
-| 878 | 23158 | Foldable toddler bathtub | studio |  |  |
-| 879 | 23080 | LRC BD-8 solar wall light | studio |  |  |
-| 880 | 22530 | Denx 3-in-1 wet/dry vacuum blower + gift | studio |  |  |
-| 881 | 22528 | DENX 3-in-1 wet/dry/blow vacuum | studio |  |  |
-| 882 | 22498 | Denx foot massager with neck massager | studio |  |  |
-| 883 | 22440 | Magnetic LED camping light | studio |  |  |
-| 884 | 22384 | PRASONX nature sounds speaker night light | studio |  |  |
-| 885 | 22310 | Thermal straightening brush with heat glove | studio |  |  |
-| 886 | 22216 | Sadour collagen and facial massage set | studio |  |  |
-| 887 | 22190 | Cordless steam iron 2200W with base | studio |  |  |
-| 888 | 22098 | Ceramic multi-cooker kitchen bundle | studio |  |  |
-| 889 | 22053 | Steam cleaner with 10 attachments bundle | studio |  |  |
-| 890 | 22049 | TAG glass air fryer 4-in-1 bundle | studio |  |  |
-| 891 | 22033 | RAF 3-in-1 wet/dry/blow vacuum | studio |  |  |
-| 892 | 21972 | Cordless steam iron 2200W with base | studio |  |  |
-| 893 | 21742 | Plastic cabinet 3-tier with clothes rack | studio |  |  |
-| 894 | 21741 | Portable gas stove 2000W + blender bundle | studio |  |  |
-| 895 | 21729 | Smart ceramic stove + portable hood fan | studio |  |  |
-| 896 | 21727 | Silicone sink splash guard | studio |  |  |
-| 897 | 21619 | Rodent and insect repellent tablets set | studio |  |  |
-| 898 | 21544 | Car-shaped solar speaker radio | studio |  |  |
-| 899 | 21520 | Smart wall light, motion sensor, up/down | studio |  |  |
-| 900 | 21317 | Air cooler and heater with mist, 2 pieces | studio |  |  |
+| 837 | 23155 | Foldable floor camping chair, traditional pattern | studio | pass (studio main: whole red floor chair on white, 486px) | 36fc8f37 |
+| 838 | 23156 | KRAWN SHINEBEST 2-in-1 gas heater and stove | studio | no picture: heater only 284-388px in photos, drawn Arabic text on all; studio too small |  |
+| 839 | 22969 | EXTRA magic sponge floor mop | studio | no picture: studio drops mop head or leaves text; box/dots included; raw photos have text |  |
+| 840 | 22727 | Ruay 5-direction heater 2000W | studio | no picture: single photo with badges, icons; studio leaves arrows and warranty badge |  |
+| 841 | 22027 | Kemei KM-1840 digital hair clipper | studio | pass (whole Kemei KM-1840 clipper on charging stand, white, no text) | 5b5f056c |
+| 842 | 16988 | USB rechargeable body massage wand | studio | pass (studio main: whole purple massage wand on white, 493px) | 51388fef |
+| 843 | 15797 | DENX air cooler 10L 85W | studio | pass (studio main: whole DENX air cooler on white, 409px) | 1cfd7c09 |
+| 844 | 23084 | Bubble mousse hair dye shampoo dark brown | studio | pass (studio main: whole dark brown shampoo bottle on white, 406px) | f1757ac3 |
+| 845 | 21464 | Heat-resistant adhesive paper | studio | pass (studio main: silver foil paper roll on white, arrows removed) | 3ac8d659 |
+| 846 | 21930 | SWORD PRO car water spot remover 500 ml | studio | pass (whole SWORD PRO 500ml spray bottle on light backdrop, no text) | 7839c45e |
+| 847 | 15072 | Modern hair straightening iron | studio | no picture: photos are partial crops, tape measure, drawn text and inset; no whole iron |  |
+| 848 | 15029 | Denx car vacuum cleaner | studio | pass (studio all: DENX hand vacuum with own accessories, logo removed) | a896bfdc |
+| 849 | 14340 | Denx hair brush | studio | no picture: photos have hands, faces, text, badges, collage; studio yields hand/face |  |
+| 850 | 5013 | Car windshield sunshade | studio | pass (studio main: whole open windshield sunshade on white, 526px) | 062ddc19 |
+| 851 | 19401 | Dual display screens | studio | no picture: no clean photo: all text/scenes; studio cutouts cut off or partial |  |
+| 852 | 22900 | Reusable microfiber towel roll 3-pack | studio | no picture: 3-pack plus cup only in text-covered sales graphic; studio leaves headline |  |
+| 853 | 22898 | Reusable microfiber towel roll + steel cup | studio | no picture: sales graphic with badges; studio cutout keeps badge and extras |  |
+| 854 | 22176 | 2-in-1 dual hair styler + Indian oil bundle | studio | no picture: badge 'ضمان عام' on photo; studio keeps badge, cutout incomplete |  |
+| 855 | 21898 | AC foam cleaner 650ml 3-pack | studio | no picture: 3 cans with text; studio cutout leaves cut-off, ragged outline |  |
+| 856 | 23199 | High-pressure steam cleaner + waterproof sealant bundle | studio | no picture: sales graphic; studio cutout only headline text and hose |  |
+| 857 | 21897 | AC foam cleaner 650 ml (offer of 2) | studio | no picture: offer of 2 shows one can only; studio cutout under 400px |  |
+| 858 | 17107 | Feather duster sticks 8-pack | studio | no picture: one duster shown for 8-pack, drawn text and size line |  |
+| 859 | 10980 | Skin tightening device with 3 lights | studio | pass (device with box, manual, cable on white table, no text; faint pink smudge) | a4984b02 |
+| 860 | 17705 | Clothing tagging gun | studio | no picture: all photos hands, text, collage; studio cutouts small or with hand |  |
+| 861 | 23135 | Kemei body shaver 2-pack | studio | no picture: studio cutout only trimmer, no accessories, under 400px; raw has text |  |
+| 862 | 22944 | Home bundle heater dryer fan | studio | no picture: collage sales graphic of 3 products; studio fails |  |
+| 863 | 22867 | Camping bundle gas heater and stove | studio | no picture: sales graphic with text badges; studio cutout keeps labels |  |
+| 864 | 22794 | Foldable stainless frying and boiling basket | studio | pass (studio main: steel mesh basket with handle, clean cutout, 465px) | 70681633 |
+| 865 | 22793 | GEEPAS electric grill GGM5394N | studio | no picture: raw photos have text; studio cutouts under 400px or inset collage |  |
+| 866 | 22738 | Rechargeable electric window cleaner | studio | no picture: raw photos text/person; studio cutouts under 400px or cropped |  |
+| 867 | 22736 | Transparent sink organizer rack | studio | no picture: transparent shelf: studio cutout has holes and leftover lines |  |
+| 868 | 22700 | DENX memory foam seat cushion DX3701 | studio | no picture: raw has text; studio cutout leaves leader lines on cushion |  |
+| 869 | 22677 | Essential hair and body care collection | studio | no picture: collage with person and many products, text; mismatch |  |
+| 870 | 17770 | Perfect Look serum and foundation set | studio | no picture: no photo shows both serum and foundation; dimension lines, brand mismatch |  |
+| 871 | 23089 | Ruay double-sided quartz heater R0293 | studio | no picture: raw photos text; studio cutouts under 400px, holes, or cropped |  |
+| 872 | 23081 | Ruay R0303 1600W quartz heater with humidifier | studio | no picture: raw text; studio cutout leaves pale floor/cord halo under heater |  |
+| 873 | 10823 | Split AC air deflector, no drilling | studio | no picture: raw text; studio cutout leaves dimension-line tick fragments at ends |  |
+| 874 | 22482 | Body hair removal spray with soothing cream | studio | no picture: raw text/collage; studio cutout shows only mousse, under 400px |  |
+| 875 | 23172 | Ruay R0289 motion sensor LED light 50cm | studio | pass (studio main: white 50cm LED strip alone, clean outline, 506px) | 6710d750 |
+| 876 | 23170 | Multipurpose microwave storage rack | studio | no picture: all photos have text; props (microwave, toaster, jars) shown; studio not viable |  |
+| 877 | 23164 | JAWAY outdoor LED string lights | studio | no picture: text overlays on every photo; thin string lights unsuitable for cutout |  |
+| 878 | 23158 | Foldable toddler bathtub | studio | pass (studio main: teal folding tub on white, clean outline, ~510px) | 9d0eac20 |
+| 879 | 23080 | LRC BD-8 solar wall light | studio | no picture: text overlays; studio cutouts only 240-334px (too small) |  |
+| 880 | 22530 | Denx 3-in-1 wet/dry vacuum blower + gift | studio | no picture: text, badges, gift box and collage; studio not clean |  |
+| 881 | 22528 | DENX 3-in-1 wet/dry/blow vacuum | studio | no picture: badges and collage; studio main clean but only 340px |  |
+| 882 | 22498 | Denx foot massager with neck massager | studio | no picture: collage with text, two products, offer banner |  |
+| 883 | 22440 | Magnetic LED camping light | studio | pass (work light beside its box on grey, no added text) | e787bd4f |
+| 884 | 22384 | PRASONX nature sounds speaker night light | studio | pass (speaker on white with cable and manual, no text, 600px) | 0e364eea |
+| 885 | 22310 | Thermal straightening brush with heat glove | studio | no picture: text banner; box and glove collage, brush not shown |  |
+| 886 | 22216 | Sadour collagen and facial massage set | studio | no picture: text, badges, set collage with gift items |  |
+| 887 | 22190 | Cordless steam iron 2200W with base | studio | no picture: cropped, text and gift box over photo |  |
+| 888 | 22098 | Ceramic multi-cooker kitchen bundle | studio | no picture: collage with text and props, multi-item bundle |  |
+| 889 | 22053 | Steam cleaner with 10 attachments bundle | studio | no picture: text overlays, props, robot vacuum shown not included |  |
+| 890 | 22049 | TAG glass air fryer 4-in-1 bundle | studio | no picture: text, icons, badges; bundle pieces collaged |  |
+| 891 | 22033 | RAF 3-in-1 wet/dry/blow vacuum | studio | no picture: studio left badge and gift box; text over photo |  |
+| 892 | 21972 | Cordless steam iron 2200W with base | studio | no picture: text, gift and shirt props; studio cutout 232px, damaged |  |
+| 893 | 21742 | Plastic cabinet 3-tier with clothes rack | studio | no picture: split collage with text and props, wrong items |  |
+| 894 | 21741 | Portable gas stove 2000W + blender bundle | studio | no picture: collage with text; stove, blender, badge |  |
+| 895 | 21729 | Smart ceramic stove + portable hood fan | studio | no picture: text, badges, person and hood fan inset |  |
+| 896 | 21727 | Silicone sink splash guard | studio | no picture: studio left dark counter strip; other photos text or collage |  |
+| 897 | 21619 | Rodent and insect repellent tablets set | studio | no picture: collage with text; items beyond title, door curtain |  |
+| 898 | 21544 | Car-shaped solar speaker radio | studio | no picture: studio cutout loses antenna; text over photos |  |
+| 899 | 21520 | Smart wall light, motion sensor, up/down | studio | no picture: collage with text, people and icons |  |
+| 900 | 21317 | Air cooler and heater with mist, 2 pieces | studio | no picture: collage with text, person, icons; two pieces not shown |  |
 
 ### Batch G (150)
 

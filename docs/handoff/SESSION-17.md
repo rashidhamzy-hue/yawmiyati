@@ -145,6 +145,7 @@ check it against the no-fashion rule before a page.
 | Batch E rows 601-675 | 37 | 38 |
 | Batch E rows 676-750 and F rows 751-775 | 61 | 39 |
 | Batch F rows 776-836 (the last "photo" rows) | 32 | 29 |
+| Rows 837-900 (studio rows; 10 of the passes via the studio) | 15 | 49 |
 | Batch B rows 176-275 | 75 | 25 |
 
 Overturned on spot-checks: 18125 (heater table: the clean photo adds firewood logs that are not included).
@@ -186,4 +187,8 @@ out of a Taager photo onto white (nothing drawn; every pixel is Taager's), then 
 pass is written as "pass (studio main: …)" with the source Taager photo; the page session must make that studio
 picture again and record it (`docs/handoff/STUDIO-HELPER-BRIEF.md`, "Studio pictures upload").
 
-Next: studio rows from 837, 25 at a time.
+Rows 837-900: studio rows pass far less often than photo rows (15 of 64): most Taager photos are collages, or the
+cut-out loses part of the product or keeps drawn arrows. Spot-checked studio passes 22794 (mesh basket) and 23172
+(LED bar; the bar alone, its clips and cable are left out of the picture, which is allowed).
+
+Next: studio rows from 901, 25 at a time.
