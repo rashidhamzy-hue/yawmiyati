@@ -39,12 +39,31 @@ after every wave. Merges of the session's own PRs and their Staging SQL runs are
   amounts 0. **354 shown** in the shop (the checks' count; 27 older unpaused listings are outside the snapshot, none
   from this session). Live QA, every product: run 49726794869.
 
-### Next
-- Saudi step 2b: the 202 other hidden products have no market verdict on file. Automatic picture check running; then
-  they go to Duet's queue in `market-check-sa-queue-2026-12-16-hidden.md`, picture-ready first.
-- Step 3: none of the hidden products in Iraq (22), UAE (27), Oman (28) or Egypt (25) has a verdict on file (Egypt's
-  verdict file covers only the wave-2 picks). All go to Duet's queue, one file per store. Iraq's nightly audit flagged
-  2 (`margin_above_band`, IQ030301LHAB99 and IQ030301SOBA99).
+- **Saudi live QA** (run 49726794869, every product): 354 products, sitemap 354 of 354, 709 page checks at 390 and
+  1280 px, 0 with problems.
+
+### Saudi step 2b and step 3: Duet's queues (written 16 Dec)
+No other hidden product in any store has a market verdict on file (Egypt's verdict file covers only its wave-2 picks; Iraq,
+UAE and Oman have none), so none goes back on sale; all wait for Duet. Every Taager photo was run through
+`picture-check.py`; picture-ready rows come first.
+
+| Store | File | Products | A Taager photo passes |
+|---|---|---|---|
+| Saudi | `market-check-sa-queue-2026-12-16-hidden.md` | 204 (batch A 129, B 73, C 2: 22936, 12739) | 129 |
+| Iraq | `market-check-iq-queue-2026-12-16-hidden.md` | 22 | 21 |
+| UAE | `market-check-ae-queue-2026-12-16-hidden.md` | 27 | 21 |
+| Oman | `market-check-om-queue-2026-12-16-hidden.md` | 28 | 23 |
+| Egypt | `market-check-eg-queue-2026-12-16-hidden.md` | 25 | 22 |
+
+When a verdict file arrives: a pass with a passing photo is looked at full size and restored with `mk_restore.py`
+(no new page); a fail is retired as dearer than market.
+
+### Other stores' checks (16 Dec)
+- UAE, Oman, Egypt: price audit 0, twins 0, unapproved pictures 0, integrity 0, amounts 0. Shown: UAE 39, Oman 44,
+  Egypt 45 (unchanged; nothing restored there).
+- Iraq: twins, pictures, integrity, amounts 0; the audit flagged 2 heaters above the 50% band after Taager's cost fell.
+  `20261218120100_s17_iq_band.sql` reprices them (3D-flame heater 26,000 to 16,500 IQD, 48.5%; 800 W heater
+  32,000 to 30,500 IQD, 49.2%) and reruns Iraq. Shown: 113.
 
 ## Workspace (recreate if missing)
 Scratch folder `/tmp/claude-0/s/930219720553/scratchpad/s17`: `step1.json` (items), `checks1.jsonl`, `sheet.py`
