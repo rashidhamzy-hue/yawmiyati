@@ -1115,56 +1115,56 @@ Picture-ready: 1,190 (836 photo, 348 studio, 6 video). Moved to the pictures lis
 
 | # | Taager id | Product | Picture | Picture verdict | Taager photo |
 |---|---|---|---|---|---|
-| 1051 | 18130 | Magic pop-up travel tent | studio |  |  |
-| 1052 | 17751 | Posture correction belt | studio |  |  |
-| 1053 | 17166 | LANBENA aloe vera under-eye patches | studio |  |  |
-| 1054 | 16222 | Solar searchlight | studio |  |  |
-| 1055 | 14171 | MOOGMAX headphones | studio |  |  |
-| 1056 | 12946 | Collagen night wrapping mask | studio |  |  |
-| 1057 | 6856 | Proxy argan oil | studio |  |  |
-| 1058 | 21148 | Digital alarm clock with 15W wireless charger | studio |  |  |
-| 1059 | 17933 | Red light anti-aging device | studio |  |  |
-| 1060 | 17228 | Electronic floodlight with remote | studio |  |  |
-| 1061 | 15165 | DENX DX1383 (product type not in name) | studio |  |  |
-| 1062 | 14325 | 180-degree TV stand | studio |  |  |
-| 1063 | 21356 | Aluminium elastic food covers 36 pieces 36cm | studio |  |  |
-| 1064 | 22152 | Ceramic stove + portable power package | studio |  |  |
-| 1065 | 21888 | Self-adhesive magnetic wall holder, 5 pieces | studio |  |  |
-| 1066 | 21798 | Waterproof gap filler paste 5 pieces | studio |  |  |
-| 1067 | 21131 | Floor drain anti-clog set, 6 pieces | studio |  |  |
-| 1068 | 16294 | Pumpkin seed oil | studio |  |  |
-| 1069 | 14316 | MagCharge 2-in-1 magnetic wireless car mount | studio |  |  |
-| 1070 | 14105 | Meat grinder DX3218 | studio |  |  |
-| 1071 | 23068 | Retractable wall clothesline + washer feet | studio |  |  |
-| 1072 | 22870 | Aluminium zip freezer bags, 2 packs of 24 | studio |  |  |
-| 1073 | 20220 | Adhesive cutlery organizer with cover | studio |  |  |
-| 1074 | 15563 | 3-in-1 phone anti-vibration holder | studio |  |  |
-| 1075 | 22313 | 5-tier electric food dehydrator | studio |  |  |
-| 1076 | 22628 | Portable electric stove 3500W + gift | studio |  |  |
-| 1077 | 17221 | Mushat hair oil, 2 bottles | studio |  |  |
-| 1078 | 15933 | Water bottle with magnetic phone holder | studio |  |  |
-| 1079 | 22720 | MICROPLUS electric oven 35L | studio |  |  |
-| 1080 | 16838 | Complete dental care kit | studio |  |  |
-| 1081 | 20206 | Foldable USB bug zapper racket | studio |  |  |
-| 1082 | 22711 | DENX digital air fryer 8L | studio |  |  |
-| 1083 | 19803 | Projector with carry case | studio |  |  |
-| 1084 | 22325 | Walkie-talkie | studio |  |  |
-| 1085 | 13423 | LISEN 360 phone holder | studio |  |  |
-| 1086 | 23020 | Portable carbon monoxide detector HD09 | studio |  |  |
-| 1087 | 22718 | PORODO solar hand-crank power bank 20000mAh | studio |  |  |
-| 1088 | 22923 | Complete men's care collection | studio |  |  |
-| 1089 | 13771 | Metal wet/dry vacuum 1500W | studio |  |  |
-| 1090 | 23184 | Home electrical track socket | studio |  |  |
-| 1091 | 17538 | Vita Feet 3-in-1 cordless heated foot massager | studio |  |  |
-| 1092 | 22173 | Electric callus remover + padded foot socks | studio |  |  |
-| 1093 | 21063 | 30m garden hose offer | studio |  |  |
-| 1094 | 18897 | EQQUAL BERRY vitamin C and serum glow set | studio |  |  |
-| 1095 | 22743 | GEEPAS GSI7805 travel steam iron | studio |  |  |
-| 1096 | 21410 | Collapsible 15L water container with tap | studio |  |  |
-| 1097 | 13156 | Beard oil | studio |  |  |
-| 1098 | 22371 | Folding stair-climbing trolley cart | studio |  |  |
-| 1099 | 22135 | Smart Wi-Fi air purifier | studio |  |  |
-| 1100 | 23163 | Plug-in UV LED insect trap | studio |  |  |
+| 1051 | 18130 | Magic pop-up travel tent | studio | no picture: photos are a cropped interior close-up and a collage of insets; no whole-tent shot |  |
+| 1052 | 17751 | Posture correction belt | studio | no picture: clean photo shows front and back belt as two pieces, reads as two units; others have text |  |
+| 1053 | 17166 | LANBENA aloe vera under-eye patches | studio | no picture: title says Aloe Vera but jar label reads Retinol; mismatch; other photos carry text |  |
+| 1054 | 16222 | Solar searchlight | studio | pass (studio main: whole solar light with bracket, clean white, 457 px) | c9abab1c |
+| 1055 | 14171 | MOOGMAX headphones | studio | no picture: headphones only 374 px or side view in studio; raw photos show logo text, badge, box |  |
+| 1056 | 12946 | Collagen night wrapping mask | studio | no picture: studio cut-out damages tube edge and brush tip, speck left; raw photos carry text and faces |  |
+| 1057 | 6856 | Proxy argan oil | studio | no picture: mismatch: title brand Proxy, photos show ENTALIA bottle; all photos have drawn text |  |
+| 1058 | 21148 | Digital alarm clock with 15W wireless charger | studio | no picture: studio clock under 400 px or leaves box fragment and text; raw photos have text, dimension lines |  |
+| 1059 | 17933 | Red light anti-aging device | studio | no picture: studio loses the wand or picks manual; raw photos show faces, text, icons |  |
+| 1060 | 17228 | Electronic floodlight with remote | studio | no picture: remote named in title not shown in clean cut-outs; full-set cut-out only 388 px with manual remnants |  |
+| 1061 | 15165 | DENX DX1383 (product type not in name) | studio | pass (studio main: whole DENX hair dryer, clean outline, 426 px) | 4b193330 |
+| 1062 | 14325 | 180-degree TV stand | studio | no picture: studio cut-outs of stand are holed, small (250-346 px) or leave text fragments |  |
+| 1063 | 21356 | Aluminium elastic food covers 36 pieces 36cm | studio | no picture: photos show one cover close-up and salad bowl; 36 pieces not shown, text overlays |  |
+| 1064 | 22152 | Ceramic stove + portable power package | studio | no picture: clean photo crops the stove at the right edge and cable at left; other has text and person |  |
+| 1065 | 21888 | Self-adhesive magnetic wall holder, 5 pieces | studio | no picture: only five-set photo has text and insets; studio gives one pair at 147 px |  |
+| 1066 | 21798 | Waterproof gap filler paste 5 pieces | studio | no picture: five-pack photo has badge and text; studio cut-out leaves only pipe, edge, small |  |
+| 1067 | 21131 | Floor drain anti-clog set, 6 pieces | studio | no picture: all photos are text collages; studio stack of six only 334 px |  |
+| 1068 | 16294 | Pumpkin seed oil | studio | no picture: studio bottle clean but only 355 px (under 400); raw photos have text and badges |  |
+| 1069 | 14316 | MagCharge 2-in-1 magnetic wireless car mount | studio | no picture: studio holder only 353 px; flat-lay photos have text; other shows car interior with phone |  |
+| 1070 | 14105 | Meat grinder DX3218 | studio | no picture: clean photo crops tray at top and left; other photo has logo, badge, text |  |
+| 1071 | 23068 | Retractable wall clothesline + washer feet | studio | no picture: single photo: heavy text, badge, gift ribbon, washer, clothes collage |  |
+| 1072 | 22870 | Aluminium zip freezer bags, 2 packs of 24 | studio | no picture: single photo: heavy text, badge, plus, loose bags; not clean |  |
+| 1073 | 20220 | Adhesive cutlery organizer with cover | studio | no picture: single photo: three colours shown, text and icons, hand; title names one organizer |  |
+| 1074 | 15563 | 3-in-1 phone anti-vibration holder | studio | no picture: title anti-vibration device, photos show K07 selfie tripod twice plus box; mismatch, text elsewhere |  |
+| 1075 | 22313 | 5-tier electric food dehydrator | studio | no picture: all photos have text; studio cut-outs under 400 px, edge-cut, or leave text/food |  |
+| 1076 | 22628 | Portable electric stove 3500W + gift | studio | no picture: all photos have Black Friday text; studio shows only gift foil trays, stove lost |  |
+| 1077 | 17221 | Mushat hair oil, 2 bottles | studio | no picture: single bottle only (title says 2) and hair/text background; studio 469px one bottle |  |
+| 1078 | 15933 | Water bottle with magnetic phone holder | studio | pass (black bottle, box and magnetic ring on grey, no text) | 569ce8d6 |
+| 1079 | 22720 | MICROPLUS electric oven 35L | studio | no picture: studio ovens cut off at edge or under 400px; leader-line stubs left on oven |  |
+| 1080 | 16838 | Complete dental care kit | studio | pass (studio all: toothbrush and water flosser set on white, logo removed) | c3a50524 |
+| 1081 | 20206 | Foldable USB bug zapper racket | studio | no picture: studio main drops USB charger the title includes; other photos have lightning graphic and text |  |
+| 1082 | 22711 | DENX digital air fryer 8L | studio | no picture: studio results keep leader-line dots/stubs or are under 400px |  |
+| 1083 | 19803 | Projector with carry case | studio | no picture: carry-case set pieces under 400px in studio; clean raw photo lacks case |  |
+| 1084 | 22325 | Walkie-talkie | studio | no picture: studio drops belt clip and manual, box art shows 3 units, ragged box edge |  |
+| 1085 | 13423 | LISEN 360 phone holder | studio | no picture: studio shows holder only 279px or holder plus pad; number stickers missing, set incomplete |  |
+| 1086 | 23020 | Portable carbon monoxide detector HD09 | studio | no picture: all studio results under 350px or keep glow rings and text remnants |  |
+| 1087 | 22718 | PORODO solar hand-crank power bank 20000mAh | studio | pass (studio main: PORODO solar power bank with its box, clean outline) | 7ac21fbc |
+| 1088 | 22923 | Complete men's care collection | studio | no picture: 4-item set; studio keeps one tube only or 275px small; raw full of text |  |
+| 1089 | 13771 | Metal wet/dry vacuum 1500W | studio | pass (studio main: whole steel wet/dry vacuum with hose and nozzle) | 1fee631e |
+| 1090 | 23184 | Home electrical track socket | studio | pass (studio main: whole track rail, clean outline, 522px) | b85c8c83 |
+| 1091 | 17538 | Vita Feet 3-in-1 cordless heated foot massager | studio | pass (grey foot wrap with controller, USB cable, red box, manual; no text) | 8db6867a |
+| 1092 | 22173 | Electric callus remover + padded foot socks | studio | no picture: studio cut-out leaves holes in sock; raw photos carry headline text |  |
+| 1093 | 21063 | 30m garden hose offer | studio | no picture: gift tag with text and numbered circles remain on hoses; studio under 400px |  |
+| 1094 | 18897 | EQQUAL BERRY vitamin C and serum glow set | studio | pass (both EQQUAL BERRY serum bottles on bathroom shelf, no text) | 3af15d91 |
+| 1095 | 22743 | GEEPAS GSI7805 travel steam iron | studio | no picture: studio iron keeps leader-line stub across dial; others small or cut |  |
+| 1096 | 21410 | Collapsible 15L water container with tap | studio | no picture: mismatch: title says 15L, photos show 10L container with text overlays |  |
+| 1097 | 13156 | Beard oil | studio | no picture: studio drops bottle or leaves holes/under 400px; raw photos have text and hand |  |
+| 1098 | 22371 | Folding stair-climbing trolley cart | studio | pass (studio main: whole folding stair trolley, clean outline) | e5ecc830 |
+| 1099 | 22135 | Smart Wi-Fi air purifier | studio | pass (DENX purifier with adapter and manual on plain grey, no overlay text) | 400e14ef |
+| 1100 | 23163 | Plug-in UV LED insect trap | studio | no picture: every studio result under 310px; raw photos carry text and scene overlays |  |
 | 1101 | 23025 | Large solar LED floodlight | studio |  |  |
 | 1102 | 22816 | Mini DC UPS POE-432E 10000mAh | studio |  |  |
 | 1103 | 22633 | Magnetic suction phone holder | studio |  |  |

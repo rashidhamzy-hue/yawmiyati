@@ -149,6 +149,7 @@ check it against the no-fashion rule before a page.
 | Rows 901-950 (studio rows; 13 of the passes via the studio) | 20 | 30 |
 | Rows 951-1,000 (studio rows; 8 of the passes via the studio) | 15 | 35 |
 | Rows 1,001-1,050 (studio rows; 10 of the passes via the studio) | 13 | 37 |
+| Rows 1,051-1,100 (studio rows; 7 of the passes via the studio) | 11 | 39 |
 | Batch B rows 176-275 | 75 | 25 |
 
 Overturned on spot-checks: 18125 (heater table: the clean photo adds firewood logs that are not included).
@@ -207,4 +208,8 @@ session: 23162 "Silver Crest" meat chopper (brand look-alike check: SilverCrest 
 16851 rehab hand-training glove (no medical claims); 21595 rodent-repellent tablets (check what the pack says before a
 page).
 
-Next: studio rows from 1,051, 25 at a time.
+Rows 1,051-1,100: studio passes that show the main item without small loose parts (22718 power bank without its
+cable, 23184 track rail without screws, 22371 stair trolley without straps) are accepted, as for 23172; the page must
+still list those parts as included. 17166 failed: title says aloe vera, the jar label says retinol.
+
+Next: studio rows from 1,101, 25 at a time (the 6 "video" rows are 1,185-1,190).
