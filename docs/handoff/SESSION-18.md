@@ -1,0 +1,81 @@
+# Session 18 (18 Dec 2026 onward): publish what Duet passes, run by run, store by store
+
+Owner's prompt (18 Dec): the weekly limit is almost used until **Saturday 19 Dec, 11 pm Beirut**. Until then only cheap
+preparation: this file (every held run, its pages and holds; every queue waiting for Duet), then a wake-up for
+19 Dec 23:10 Beirut, then a check of `docs/handoff` for new `market-check-verdicts-*-2026-12-19-*.md` every 30 minutes
+until the owner says stop. Budget after the reset: about 15% of the weekly plan a day over 7 days, at most 4 helpers,
+one store at a time, no Fable, this file updated after every step.
+
+Approved for this session (owner's card, 18 Dec): merging the session's own PRs once verify and database pass (and
+responsive when the storefront changes; Workers Builds failing on doc-only or migration-only branches is not a
+blocker), and the Staging SQL runs that apply them. Migration file names lowercase only. Still needs the owner's yes:
+ordering, spending money, contacting Taager, launch switches. No real test order yet. Daily task stays off; ordering
+stays off.
+
+## Work order once verdicts arrive (owner, 18 Dec)
+
+1. Pages already written and held: publish only products whose verdict is pass (or "no identical item found"), run by
+   run, with `price_check`. Approved photo first (picture migration `swap`); studio pictures uploaded and registered
+   (`studio_restore`) only for published pages. Never publish **21783** (Egypt, medicinal callus remover) or a page held
+   for its picture (lists below). Check the shop price of the **three pages built without price research** (Iraq 2 in
+   run fdf7930a, Egypt 1 in run 5685d643; find them with
+   `select product_id from brain_product_analysis where run_id = '<run>' and (research is null or research->>'skipped' = 'true')`
+   or the equivalent column) before they publish.
+2. Hidden products with picture pass + market pass: full-size look, then back on sale (`mk_restore.py`, no new page).
+3. Market fails: retire as "dearer than market" (`brain_retire_listing`, or refuse in the held run).
+4. Picture passes with no page yet: write pages, then publish the market passes.
+5. After each store: price audit, twins, unapproved pictures, integrity, amounts all 0, then the store's live QA.
+6. End of each day: this file, `docs/handoff/update-<date>-session-18.md`, shown count per store, and exactly which
+   "Taager add all" the owner must run.
+
+## Shown at the end of session 17 (16 Dec)
+
+Saudi 366 (after batch A1), Iraq 116, Egypt 49, UAE 39, Oman 44. Owner's "Taager add all" was pending for Saudi, Iraq
+and Oman.
+
+## A. Held build runs (all `awaiting_review`, nothing published)
+
+| Store | Wave | Run | Pages written | Verdicts needed from | Held whatever Duet says |
+|---|---|---|---|---|---|
+| Egypt | eg-s17-1 | 7a95ca3a-c44b-42fa-bdf0-c6e1bc50d879 | 32 | `market-check-eg-queue-2026-12-15.md` | 21783 (medicinal, never), 13787 (picture: cushions not included). Studio: 20552, 20168, 21353, 10667, 22117, 21805, 23099, 5272 (`studio/eg-s17-1.json`) |
+| Egypt | eg-s17-lo1 | 5685d643-8332-4a0e-985a-c2f184f97129 | 26 | `market-check-eg-queue-2026-12-17-leftout.md` | 1 page without price research (check shop price). Studio mains: 12065, 2815, 15961 |
+| Saudi | sa-s17-1 | e93ca8c3-a6d1-4157-ba9d-3479556b4eea | 75 | `market-check-sa-queue-2026-12-15.md` | Picture: 21432, 21922, 18005 |
+| Saudi | sa-s17-2 | 3a66072c-d33c-4108-a001-34a385b99c71 | 84 | same | none by picture; main changed from the queue for 12448, 21642, 17463, 20489. Ask Duet to confirm genuine: 9885 Cosrx, 17206 UGREEN, 19571 Porodo, 18807 Turtle Wax |
+| Saudi | sa-s17-3 | dea3912c-3de7-48d1-9263-68ebb441a5a2 | 86 | same | Picture: 10170 |
+| Saudi | sa-s17-4 | c95aecaa-dd83-4782-b56a-dbd5465b7636 | 74 | same | Picture: 22397, 20272 |
+| Saudi | sa-s17-5 | 1e546a6f-8091-4e59-8486-21682d2df6c6 | 76 | same | Picture: 21649. Studio uploads `studio/sa-s17-5.json` (18) |
+| Saudi | sa-s17-6 | 45fe6d4a-0d8f-467e-bcfa-8872bcaeeca3 | 36 | same | Picture: 13352. Studio uploads `studio/sa-s17-6.json` (25) |
+| Saudi | sa-s17-lo1 | 3d88f3df-29d3-46cf-a1a5-3d5abaff0523 | 6 | `market-check-sa-queue-2026-12-17-leftout.md` | Studio mains: 21704, 22715, 22065, 22416 (upload before the picture migration) |
+| UAE | ae-s17-lo1 | a98ed111-96df-4ba0-a0c9-644411068209 | 14 | `market-check-ae-queue-2026-12-17-leftout.md` | none |
+| Oman | om-s17-lo1 | 45a84445-07be-48f8-b94e-52c7f2da7c9a | 12 | `market-check-om-queue-2026-12-17-leftout.md` | Studio main: 18988 |
+| Iraq | iq-s17-lo1 | fdf7930a-4aea-4e27-9068-a84423b66b05 | 37 | `market-check-iq-queue-2026-12-17-leftout.md` | 2 pages without price research (check shop price). Studio mains: 9815, 11295, 14216, 15936, 10713 |
+| **All** | | 12 runs | **558** (Saudi 437, Egypt 58, Iraq 37, UAE 14, Oman 12) | | |
+
+The approved main picture per product of the left-out runs (lo1) is listed in `SESSION-17.md` per wave; a reused page
+keeps its old picture verdict (`main_ok` false), so after publish the picture migration `swap`s the approved photo first.
+Refusals and left-outs listed per wave in `SESSION-17.md` stand whatever Duet says.
+
+## B. Queue files waiting for Duet (no verdict file yet)
+
+| Store | Queue file | Rows | What a pass leads to |
+|---|---|---|---|
+| Saudi | `market-check-sa-queue-2026-12-15.md` | 1,190 (610 picture pass; 431 pages held in the six sa-s17 runs) | publish held pages; other picture passes need pages (step 4) |
+| Saudi | `market-check-sa-queue-2026-12-16-hidden.md` rows 61-205 (rows 1-60 done in A1) | 145 (37 new picture passes, listed in SESSION-17.md; 16463 gym bag needs the no-fashion check) | restore hidden products (step 2), no new page |
+| Saudi | `market-check-sa-queue-2026-12-17-leftout.md` | 9 (6 pages held) | publish run 3d88f3df |
+| Egypt | `market-check-eg-queue-2026-12-15.md` | 241 (73 picture pass; 32 pages held) | publish run 7a95ca3a |
+| Egypt | `market-check-eg-queue-2026-12-17-leftout.md` | 33 (26 pages held) | publish run 5685d643 |
+| Iraq | `market-check-iq-queue-2026-12-17-leftout.md` | 53 (37 pages held) | publish run fdf7930a |
+| UAE | `market-check-ae-queue-2026-12-16-hidden.md` | 27 (10 picture pass) | restore hidden products (step 2) |
+| UAE | `market-check-ae-queue-2026-12-17-leftout.md` | 17 (14 pages held) | publish run a98ed111 |
+| Oman | `market-check-om-queue-2026-12-16-hidden.md` | 29 (6 picture pass; 21289 DLC cooker added) | restore hidden products (step 2) |
+| Oman | `market-check-om-queue-2026-12-17-leftout.md` | 14 (12 pages held) | publish run 45a84445 |
+
+Already answered (nothing waiting): `market-check-queue.md` (Egypt wave 2 → `market-check-verdicts-eg-2026-12-14.md`;
+Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egypt hidden and Iraq hidden
+(`market-check-verdicts-{eg,iq}-2026-12-16-hidden.md`, applied in session 17), Saudi hidden rows 1-60
+(`market-check-verdicts-sa-2026-12-16-hidden-A1.md`, applied).
+
+## C. Log (updated after every step)
+
+- 18 Dec: this file written; approvals card answered (approve all). Wake-up scheduled for Sat 19 Dec 23:10 Beirut
+  (21:10 UTC); from then, a check for `market-check-verdicts-*-2026-12-19-*.md` every 30 minutes.
