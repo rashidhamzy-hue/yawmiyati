@@ -262,3 +262,10 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   - 88 Oman listings unpaused, 74 shown. Not shown: 10 whose Taager stock reading is older than 72 hours (21765, 18824,
     11637, 18822, 17507, 21331, 16956, 15984, 21383, 22170: an Oman "sync" brings them back), 3 out of stock at Taager
     (21469, 21687, 16197), 12794 (bundle, under 10 in stock).
+- 20 Dec, **Oman live QA** (run 50612308625, every product): 149 checks, 3 problems. 11665 had no main picture: its
+  judged photo is named `.PNG`, and the storefront (`PRODUCT_MEDIA_ID`) and the snapshot SQL accept only lowercase
+  names (Taager serves the file only as `.PNG`). `20261220121500_s18_om_11665_photo.sql` leads with its one lowercase
+  Taager photo (rule 2 overlay) and reruns Oman. It is the only shown listing in any store with an uppercase name.
+  Follow-up (not done): accept uppercase extensions in `product-media.ts` and the snapshot SQL. The sitemap said
+  "0 of 74": the sitemap gives an empty list when its catalogue read fails, and the QA ran while the set migration
+  changed Oman's offers; re-checked by the next QA run.
