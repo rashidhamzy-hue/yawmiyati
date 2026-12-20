@@ -92,7 +92,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   (`figures_ok`). `store_integrity_check(store)` and the nightly step `integrity` must show 0: no gallery or section
   nobody looked at, no repeated photo, no page figure outside Taager's data, no feminine form, no broken main picture.
   A product more than 15% dearer at the door than an identical item, with no lower allowed price, is hidden
-  (`paused.kind = "market_price"`).
+  (`paused.kind = "market_price"`). **For now (owner, 20 Dec 2026) the limit is 30% (1.30x), as in fill-week rule 1.**
 - Never sold (fill-week rule 3 opens power tools, car accessories, dash cams and gaming gear): phones, tablets, drones, weapons, tobacco, medicine or slimming claims, licensed characters, brand
   look-alikes, power tools, vehicle parts, CCTV kits, gaming gear.
 - Sections: kids, home, kitchen, beauty, wellness, organize, cleaning, appliances, grooming, tools, car. A section is
@@ -107,7 +107,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   published only if no identical item is cheaper with high confidence (publish with `price_up`, SESSION-MODE.md). An offer must be profitable at full unit cost while "Taager discounts proven" is off.
 - Market prices are compared as delivered totals on both sides. **Market rule (owner, 14 Dec 2026)**: Souq Waffar is
   another Taager seller and is not a market check (nor any Taager or dropship seller). A product stays shown only if its
-  delivered price is at most 15% above the cheapest identical item at a real shop plus delivery (28 SAR in Saudi Arabia,
+  delivered price is at most 15% above (**for now 30%, 1.30x: owner, 20 Dec 2026**) the cheapest identical item at a real shop plus delivery (28 SAR in Saudi Arabia,
   else that country's delivery fee). If the only cheaper identical Noon listing is "Sourced Globally" (shipped from
   abroad), compare with the cheapest listing that ships from inside the country instead (owner, 15 Dec 2026).
   Otherwise lower the price if the floor allows, else retire it ("dearer than market"). Every new pick in sa, ae and eg gets a Noon check (and Jumia in Egypt) before it is published; a session

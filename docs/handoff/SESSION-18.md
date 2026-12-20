@@ -195,3 +195,12 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
 - 20 Dec 07:10 UTC: owner added the nine by hand; UAE rerun (PR #623): the order-site check still finds the 9 missing
   from the UAE WooCommerce site (they stay hidden; UAE shown 83). The brief also asks for a quick Taager sync for UAE and
   flags the cooler pair 14974/14732: recorded as different (`20261220071500_s18_ae_coolers_differ.sql`).
+- 20 Dec, owner: ran "Taager add all" for UAE again (Taager shows all nine as already in the store) and a quick sync.
+  One more UAE rerun (`20261220074500_s18_ae_rerun_after_sync.sql`); if the nine are still missing they are left to the
+  nightly run (owner: no more time on them).
+- **Owner decision, 20 Dec: the market limit is 1.30x for now** (the same as fill-week rule 1). Recorded in CLAUDE.md
+  (the market rule and the `market_price` hide). Note: no nightly code hides a product for its market price; those hides
+  are written by sessions from Duet's verdicts, so from now on a session hides only above 1.30x. The pricing code's own
+  cap (`MARKET_MAX_ABOVE_CHEAPEST` = 1.15 in `economics.ts`) only limits how high a price is *held* when a shop is cheaper,
+  never hides anything; it is left at 1.15 (it keeps prices lower).
+- Owner: stop for today; **Oman starts tomorrow morning** (steps 1-5, same order).
