@@ -309,3 +309,12 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   and stays out. **20523 is priced 1.41x the minimum**: not published, waits for Duet. 10315 (children's camera) stays
   hidden: cameras stay out. Migration `20261220150000_s18_iq_step3_pictures.sql` pins the judged photo on 69 and
   reruns Iraq.
+- 20 Dec 12:35-12:55, **Iraq step 4** (opened categories, build d2849039): 31 candidates; the build kept 19 (out:
+  4 `vehicle_parts` by tyre words, 4 `off_brand`, 1 out of stock, 2 near-duplicates, 1 same family as a stronger offer,
+  10430 already in step 3). Prices 1.01-1.17x the minimum: none priced up. 3 helpers wrote 17 pages (9182 dash cam and
+  13087 refused: data and photos disagree). Published 11; nine back on sale with a rule-2 photo
+  (`20261220153000_s18_iq_step4_pictures.sql`): 10311 saw, 12588 gas soldering pen, 12957 screwdriver, 13340 foam wash
+  gun, 13622 soldering iron, 13912 drill-to-saw adapter, 15204 car 5-in-1, 15574 welding gun, 20860 headlight spray
+  (Flamingo, not the GETSUN listing). Hidden: 14011 (four boxes in the photo), 22029 (no photo of both pieces).
+  **Not published, owner may want to look:** 12548 drill and 13859 grinder, teal and black and sold as "Japanese":
+  possible Makita look-alikes. 12030/22758 (packs around the car vacuum Iraq already sells), 21040, 22281 left out.
