@@ -204,3 +204,8 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   cap (`MARKET_MAX_ABOVE_CHEAPEST` = 1.15 in `economics.ts`) only limits how high a price is *held* when a shop is cheaper,
   never hides anything; it is left at 1.15 (it keeps prices lower).
 - Owner: stop for today; **Oman starts tomorrow morning** (steps 1-5, same order).
+- 20 Dec, **Oman step 1**: run 45a84445, 12 pages published hidden (`control/om-s18-1-publish.json`, `main_ok` false on
+  reused pages); 19548 stays out (refused at the page step). All 12 priced 1.05-1.13x the minimum: none priced up.
+  **Oman step 2**: the 6 picture passes of `market-check-om-queue-2026-12-16-hidden.md` (11593, 11678, 14022, 17027,
+  19170, 21254). 21289 (DLC cooker) is hidden by the order-site check, not its picture. Migration
+  `20261220101500_s18_om_pictures.sql` puts session 17's approved photo first on all 18 and reruns Oman.
