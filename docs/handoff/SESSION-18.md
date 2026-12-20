@@ -318,3 +318,9 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   (Flamingo, not the GETSUN listing). Hidden: 14011 (four boxes in the photo), 22029 (no photo of both pieces).
   **Not published, owner may want to look:** 12548 drill and 13859 grinder, teal and black and sold as "Japanese":
   possible Makita look-alikes. 12030/22758 (packs around the car vacuum Iraq already sells), 21040, 22281 left out.
+- 20 Dec 13:00-13:20, **Iraq done** (steps 1-5). Look-alike verdicts applied (`20261220154500_s18_iq_twins.sql`);
+  picture check 0 unapproved, integrity 0, twins 0; live QA every product (run 50627997071) 375 checks, 0 problems,
+  sitemap 187 of 187. Price proof: 6 Iraq quantity offers whose 3-piece price equals the 2-piece per-piece price (nightly
+  offer builder; follow-up). Shown / unpaused: sa 366/393, ae 65/72, om 84/92, eg 47/56, iq 187/225. Duet list
+  `market-check-priced-up-iraq-2026-12-20.md` (20523 held; 119 for the background check). Owner: "Taager add all"
+  Iraq (79 new + 28 waiting), then an Iraq sync (36 stale stock readings). **Next: Egypt** (steps 1-5), then Saudi.

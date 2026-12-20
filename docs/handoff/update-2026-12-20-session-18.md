@@ -93,6 +93,59 @@ Saudi 366 / 393 · UAE 65 / 72 · Oman 74 / 88 · Egypt 47 / 56 · Iraq 114 / 13
 - `selection.ts` reads tyre words as vehicle parts, so it drops tyre-care and tyre-pump car accessories that rule 3
   opened (11542, 11596, 11605, 15738, 16575, 17506).
 
+## Iraq, steps 1-5 (20 Dec 2026, afternoon)
+
+### What changed
+- **Step 1**: 31 of session 17's held pages published (run fdf7930a), each with its approved photo first. Prices
+  1.00-1.24x Taager's minimum. The two pages without price research (12425, 20748) were never built, so there is no shop
+  price to check. Not published: 14216 (another shop's watermark), 10713 (photo claims it "stimulates blood
+  circulation"), 10806 (same mirror phone holder as 22191).
+- **Steps 2-3**: 115 products re-judged under picture rule 2 by 4 helpers; I looked at every pass on contact sheets:
+  85 pass.
+  - 10 hidden listings are back on sale.
+  - 70 published from build cefc0325 (66 pages reused, 6 new).
+  - Overruled:
+    - 15171 Skyworth and 17031 Intex prints that Taager does not name;
+    - 15503 action camera;
+    - 18799 The Pink Stuff, a famous brand.
+  - Refused by the writer: 13608 and 15685 (the data does not say what arrives).
+  - 10790 is the same folding fan Iraq already sells; it stays out.
+  - 10315 (children's camera) stays hidden: cameras stay out.
+- **Priced up**: 20523 (juice dispenser, 1.41x the minimum) is **not published**; it waits for Duet.
+- **Step 4** (opened categories, build d2849039): 31 candidates.
+  - The build kept 19 (it reads tyre words as vehicle parts and drops "off-brand" kits); all priced 1.01-1.17x.
+  - Back on sale with a rule-2 photo: saw 10311, gas soldering pen 12588, screwdriver 12957, foam wash gun 13340,
+    soldering iron 13622, drill-to-saw adapter 13912, car 5-in-1 15204, welding gun 15574, headlight spray 20860.
+  - Hidden: 14011 (its photo shows four boxes), 22029 (no photo of both pieces).
+  - **Not published, for the owner's eye**: 12548 drill and 13859 grinder, teal and black and sold by Taager as
+    "Japanese": possible Makita look-alikes. No gaming gear in Iraq's catalogue.
+- **Step 5**: 3 title look-alike pairs looked at and recorded as different (`20261220154500_s18_iq_twins.sql`).
+- Migrations: `20261220133000_s18_iq_step1_pictures.sql`, `20261220141500_s18_iq_rejudge_restore.sql`,
+  `20261220150000_s18_iq_step3_pictures.sql`, `20261220153000_s18_iq_step4_pictures.sql`,
+  `20261220154500_s18_iq_twins.sql`; reruns for Oman and UAE after the owner's add all.
+
+### Checks (Iraq)
+- Picture check 0 unapproved, integrity 0, look-alike pairs 0 after the verdicts.
+- Price proof (`scripts/integrity-prices.sql`): Iraq has 6 quantity offers whose 3-piece price is the same per piece
+  as the 2-piece price (made by the nightly offer builder, not today's work: honest, but not a better deal). Egypt 2
+  (margin above 50%, known since 11 Dec), Saudi 4 sets that hold a piece not shown.
+- Live QA every product (run 50627997071): 375 checks, 0 problems; the sitemap lists 187 of 187.
+
+### Shown per store now (on the store / unpaused)
+Saudi 366 / 393 · UAE 65 / 72 · Oman 84 / 92 · Egypt 47 / 56 · **Iraq 187 / 225** (was 114 / 133 this morning).
+Iraq: 36 unpaused products are not shown only because their Taager stock reading is over 72 hours old.
+
+### What the owner must do now
+1. **"Taager add all" for Iraq**: 79 products published this afternoon, plus 28 already waiting on the order-site check.
+2. Then **a Taager "sync" for Iraq** (36 stale stock readings).
+3. Oman: 8 still on the order-site check (19016, 21289, 21288, 15984, 16573, 19391, 22566, 21106) and UAE 6 (22842,
+   22840, 22791, 7653, 19491, 5840): left to the nightly run as you said, or one more "add all" if you like.
+4. Duet: `docs/handoff/market-check-priced-up-iraq-2026-12-20.md` (20523 priced up; 119 products for the 1.30x check).
+5. Your call: are the teal "Japanese" drill 12548 and grinder 13859 Makita look-alikes? I left them out.
+
+### Next
+Egypt (steps 1-5), then Saudi. Egypt's one page built without price research (run 5685d643) gets its shop-price check.
+
 ## Still blocking launch
 Unchanged: the G1 test order, proof of Taager's quantity prices and delivery fee, a WhatsApp number, then the owner's
 ordering and indexing switches.
