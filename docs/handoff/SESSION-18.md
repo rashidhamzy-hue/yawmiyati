@@ -241,3 +241,18 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
     media: still hidden.
   - 16 passes need pages (step 3 build): 15722, 16573, 16956, 17010, 17482, 18823, 18827, 19016, 19492, 19825, 20399,
     21108, 21250, 21291, 21765, 22566.
+- 20 Dec, **Oman step 3 build + step 4** (opened categories): build 4a04e0a1 (`control/om-s18-3-start.json`, 27
+  products: the 16 step-3 passes plus 11 step-4 picks), 21 selected. Pages for the new ones written by me
+  (`answers/om/s18-3-a.json`, `s18-3-b.json`: 11665, 15718, 15984, 18824, 21106, 21765). Published: 12 hidden for their
+  picture (`publish_for_studio`), 4 shown (15718, 15984, 18824, 21106), 4 more with `not_duplicates` (15722, 17482,
+  18827, 19492: different products from their look-alike match). 21291 left out: same DENX moulding as 21145.
+  - Step 4 picks the build excluded by its own rules (left out; `selection.ts` reads tyre words as vehicle parts, or
+    `off_brand`): 11542, 11596, 11605, 15738, 16575, 17506. Excluded by me: GPS tracker 11379, cameras 16181, 16725,
+    20479, 21016, 21482 (too close to CCTV / dash-cam photo fails), concrete saw 17483 (OMR 105, trade use), 18821
+    (Makita trade dress), 19119 (no photo), 19352 (Shine Armor brand), 22332, 23211, 17172 (only photo says «عرض» or
+    shows a brand).
+  - Migration `20261220111500_s18_om_steps34_pictures.sql` puts the judged photo first on all 20 (5 photos the build had
+    dropped are added back with Arabic alt text) and reruns Oman.
+  - Priced up: none in Oman (every pick and restore 1.03-1.16x the minimum).
+    `market-check-priced-up-oman-2026-12-20.md` says so and lists the 49 products published or restored today for
+    Duet's background 1.30x check.
