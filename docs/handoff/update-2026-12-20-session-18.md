@@ -146,6 +146,34 @@ Iraq: 36 unpaused products are not shown only because their Taager stock reading
 ### Next
 Egypt (steps 1-5), then Saudi. Egypt's one page built without price research (run 5685d643) gets its shop-price check.
 
+## Egypt (evening, steps 1-5)
+
+- **Step 1**: session 17's two held builds: 28 published (13 with their main picture, 5 studio pictures, 10 Taager
+  leads). Not published: 21783 (medicinal), 13787, 547 (no servable photo) and 27 priced more than 1.40x the minimum.
+- **Step 2**: 8 hidden products back with a rule-2 photo; 8 stay hidden (cropped, props not included, water guns).
+- **Steps 3-4**: 69 picture fails of session 17 judged again (45 pass) and 30 picks from the opened categories, in one
+  build (74f3e1fd). 34 new pages by 4 helpers; 6 refused (two car parts, a brand look-alike drill, three with no honest
+  data). 38 published, 33 of them on sale after their pictures were pinned (`20261220190000_s18_eg_step3_pins.sql`);
+  5 stay hidden for their picture; 21 more priced up held for Duet; 13367 left out as the same drill as 11828.
+- **Step 5**: look-alike pairs recorded (`20261220173000_s18_eg_twins.sql`, `20261220193000_s18_eg_twins2.sql`):
+  0 left. Picture check 0 unapproved, integrity 0. Live QA every product (run 50664381114): 175 checks, 0 problems;
+  sitemap 87 of 87. The rerun's price audit passed; its only failed step is the order site (55 missing).
+- Pages built without price research (research skipped in 74f3e1fd and 5685d643): all are on the Duet list below, so
+  Duet's 1.30x check is their shop-price check.
+
+### Shown per store now (on the store / unpaused)
+Saudi 366 / 393 · UAE 65 / 72 · Oman 84 / 92 · **Egypt 87 / 102** (was 47 / 56) · Iraq 196 / 235.
+
+### What the owner must do now (Egypt)
+1. **"Taager add all" for Egypt**: the order-site check lists 55 products the store needs that the Egypt connector
+   site does not have. Egypt products not yet on the site stay on the store but cannot be ordered until then.
+2. Duet: `docs/handoff/market-check-priced-up-egypt-2026-12-20.md`: 48 priced up (not on sale until they pass) and 69
+   on sale for the 1.30x background check.
+3. Your call: 20711, gel insoles for shoes, is it fashion? It is held as priced up either way.
+
+### Next
+Saudi (steps 1-5) tomorrow morning.
+
 ## Still blocking launch
 Unchanged: the G1 test order, proof of Taager's quantity prices and delivery fee, a WhatsApp number, then the owner's
 ordering and indexing switches.
