@@ -204,3 +204,22 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   cap (`MARKET_MAX_ABOVE_CHEAPEST` = 1.15 in `economics.ts`) only limits how high a price is *held* when a shop is cheaper,
   never hides anything; it is left at 1.15 (it keeps prices lower).
 - Owner: stop for today; **Oman starts tomorrow morning** (steps 1-5, same order).
+- 20 Dec, later: owner continues today; Oman starts today. Duet's two UAE verdict files reached main
+  (`market-check-verdicts-ae-2026-12-20-published-since-19-dec.md`, `...-priced-up.md`). Owner's correction: the
+  published-since file used Taager's minimum, so its passes were recomputed in SQL with our shown price + AED 19 at 1.30x.
+  - Fails retired "dearer than market": 18417, 19449, 22836, 14495, 20068, 22064, 7183.
+  - Passes that fail at our shown price, retired: 5574 (138 vs 120.58), 5852 (78 vs 69.23), 11885 (78 vs 70.98),
+    12217 (68 vs 59.80), 14016 (168 vs 154.64), 15981 (88 vs 78.92). None could be lowered: the passing price leaves a
+    margin under 15% or a profit under the floor. Passes that still pass: 12110, 6345, 6987, 10723, 15069, 19491, 6403,
+    22842 (22762 passed too, retired as the twin). No match (pass): 10381, 22791, 22840, 14732, 15245, 7585, 20912, 7367.
+  - Priced up: 7653 and 5840 published (`control/ae-s18-5-publish-7653-studio.json`, `ae-s18-5-publish-5840c.json`
+    with `not_duplicates`: 5840 and 7653 are different shower heads, recorded in `store_duplicate_reviews`); 11868
+    retired; 12216 was never published (left in run 3968da37).
+  - 22762 / 22842 (same Saachi NL-COF-7055): 22842 kept (AED 249), 22762 (AED 349) retired as the twin. 22842 is still
+    waiting for the UAE order site (one of the nine).
+  - 6512 retired: Taager's photo shows another seller's brand name (ReLYbo) on the monocular.
+  - 19486 hidden (`main_picture`): its only photo shows a shower head. Session 18's step-3 picture pass for it was wrong.
+  - Botox wording: no live page in any store says Botox / بوتوكس / "without needles" (searched pages, snapshot, offers);
+    14495's wording was in Taager's description, not our page. Egypt pick 14903 (unpublished) lists those words only
+    as claims to avoid.
+  - Migration `20261220094500_s18_ae_duet_verdicts.sql` does all of the above and reruns UAE.
