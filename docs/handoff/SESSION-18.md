@@ -12,7 +12,36 @@ blocker), and the Staging SQL runs that apply them. Migration file names lowerca
 ordering, spending money, contacting Taager, launch switches. No real test order yet. Daily task stays off; ordering
 stays off.
 
-## Work order once verdicts arrive (owner, 18 Dec)
+## Fill-week rules (owner, 20 Dec 2026): they replace the Duet-first plan below
+
+Duet did not run on 19 Dec; the 30-minute checks were stopped and their wake-up deleted on 20 Dec. The owner says when
+Duet's files reach main; the session does not poll.
+
+1. **Publish first, check afterwards.** A product with a passing picture goes on sale without a market verdict. Duet
+   checks in the background at 1.30× (cheapest identical item plus that shop's delivery); a fail is retired as "dearer
+   than market". Exception: a **priced-up** product (its profit at Taager's minimum is under the floor, so the price is
+   above the minimum to earn it) needs a Duet pass first; those go to a file for Duet. The database guard changes only
+   that far: `price_check` no longer clears a priced-up pick.
+2. **Pictures.** With no clean Taager photo, Taager's own photo with sales text, badges or a collage may lead, if it
+   shows the product the customer receives. It fails on an overlay with a medical or slimming claim, "original",
+   another brand's logo, or a price or discount. Clean photos first; upscale small ones; never other shops' photos.
+3. **Never-sold list.** Open: power tools, car accessories, dash cams, gaming gear (no licensed characters or brand
+   look-alikes). Still closed: phones, tablets, smartwatches, car parts, CCTV, fashion. The newly opened categories
+   never go on the home page or in curated shelves.
+4. **Unchanged:** profit floor and never a loss, no look-alikes or licensed characters, no medicine or slimming
+   claims, no weapons, honest wording. Taager profit 0 at the minimum stays out.
+
+Order, one store at a time: **UAE, Oman, Iraq, Egypt, Saudi.** For each store:
+1. Publish the held pages from SESSION-17 (not 21783, not those held for their picture), except priced-up products,
+   which are listed for Duet.
+2. Hidden products with a picture pass back on sale.
+3. Re-judge the products left out for pictures under rule 2; pages for new passes; publish.
+4. Products from the newly opened categories: pick, write pages, publish.
+5. The usual checks all 0 and the store's live QA; then the "Taager add all" the owner must run.
+
+Pace: about 15% of the weekly plan a day, at most 4 helpers. This file is updated after every step.
+
+## Superseded: work order once verdicts arrive (owner, 18 Dec)
 
 1. Pages already written and held: publish only products whose verdict is pass (or "no identical item found"), run by
    run, with `price_check`. Approved photo first (picture migration `swap`); studio pictures uploaded and registered
@@ -79,3 +108,4 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
 
 - 18 Dec: this file written; approvals card answered (approve all). Wake-up scheduled for Sat 19 Dec 23:10 Beirut
   (21:10 UTC); from then, a check for `market-check-verdicts-*-2026-12-19-*.md` every 30 minutes.
+- 20 Dec: checks stopped (wake-up deleted). Owner's fill-week rules recorded in CLAUDE.md and here.
