@@ -20,3 +20,5 @@ or shown again (hidden product); a fail is retired as "dearer than market".
 |---|---|---|---|---|---|
 | 7653 | UA030301MFSA99 | دش متعددة الوظائف (multi-function shower head) | held page, run a98ed111 | 49 | 68 |
 | 11868 | UA040301PX0099 | ماسك الوجه بالشاي الأخضر على شكل عصا لتنظيف البشرة | hidden listing | 109 | 128 |
+| 5840 | UA040401SHRHDF | رأس دش تربو بمروحة دوّارة وفلتر ماء (turbo shower head with filter) | page held, run 3968da37 | 39 | 58 |
+| 12216 | UA030303NA0099 | جهاز طارد للحشرات والقوارض بالموجات فوق الصوتية (plug-in ultrasonic pest repeller) | page held, run 3968da37 | 59 | 78 |

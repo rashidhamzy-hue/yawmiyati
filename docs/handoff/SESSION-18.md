@@ -138,3 +138,14 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
     charger, 20912 car seat cushion.
   - Page notes: 14495's supplier text promises a "botox effect" (never repeat it); 15140's supplier title promises a
     2-year warranty (not a confirmed fact: leave it out); 12216 (pest repeller) states no effectiveness claim.
+- 20 Dec, UAE step 3 continued: migration `20261220050500_s18_ae_rejudge_restore.sql` (PR #614) applied; the 6 hidden
+  passes are shown. Build **3968da37** for the 19 page-less passes (the 4 car items wait for step 4): 22822 excluded by
+  the build (supplier cost far from similar items); 14 pages reused from earlier sessions, 4 written (helper):
+  **refused** 9350 (photo crops the bottle and box; data says nothing) and 14459 (set pieces unknown, photos disagree).
+  Published hidden (`control/ae-s18-3-publish-hidden.json`), then migration `20261220055500_s18_ae_step3_pictures.sql`
+  shows 11: 6512, 6987, 10723, 12217, 14495, 15069, 19486, 19491, 20068, 22064, 22762.
+  - **Priced up, to Duet** (not published): 5840 (1.63x), 12216 (1.51x); added to `market-check-priced-up-2026-12-20.md`.
+  - **Held as possible duplicates**: 11266 (single Karseell collagen hair mask; the two-pack 11268 is hidden for its
+    picture) and 14732 (28 L desert cooler vs 14974, 20 L): need a verdict in `store_duplicate_reviews`.
+  - **15245** (solar camping lantern): the judged photo is not in its listing's media (Taager's photos changed): stays
+    hidden until its current photos are judged.
