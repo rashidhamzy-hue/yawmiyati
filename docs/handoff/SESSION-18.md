@@ -275,3 +275,11 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   published this afternoon), then an Oman sync (10 stale stock readings), "Taager add all" UAE again (6 still on
   `order_site`). **Next: Iraq** (steps 1-5), then Egypt, then Saudi.
 - 20 Dec, owner ran "Taager add all" for Oman and UAE. Reruns: `20261220130000_s18_om_rerun_after_add_all.sql`, then `20261220131500_s18_ae_rerun_after_add_all.sql`.
+- 20 Dec, **Iraq step 1** (run fdf7930a, session 17's held pages): 31 published (`control/iq-s18-1-publish.json`,
+  `-publish-main.json`, `-publish-notdup.json`), all 1.00-1.24x Taager's minimum: none priced up. The two products
+  without price research (12425, 20748) never got pages, so there is no shop price to check. Studio photos for 9815,
+  11295, 15936 were never made: their Taager photo passes under rule 2 and leads. Not published: 14216 (another shop's
+  watermark on its only usable photo), 10713 (photo claims it "stimulates blood circulation"), 10806 (same mirror phone
+  holder as 22191). Twin holds cleared after looking at the photos: 11295 (Shieldom spray vs Shield Bright and S-Pro),
+  13923 (manual chopper vs electric grater and spiraliser), 21301 (Bubble Mousse vs Argan shampoo).
+  Migration `20261220133000_s18_iq_step1_pictures.sql` puts the approved photo first on all 31 and reruns Iraq.
