@@ -379,3 +379,11 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   25 more back on the store: **Egypt shows 102**. Still not on the connector site, hidden until they are (left to the
   nightly run): 19139, 19154, 19622, 19788, 20552, 20582, 20976, 21353.
   Shown per store at day end: sa 366, ae 65, om 84, eg 102, iq 196. **Next: Saudi** (steps 1-5) tomorrow morning.
+- 20 Dec 21:30-21:45, **owner's notes for Saudi**: (1) tyre care and tyre pumps are car accessories, not parts: picker
+  fixed (`selection.ts`, PR #654 and the repair-kit follow-up; tests in `brain-batches.test.ts`; helper brief's refusal
+  list now follows fill-week rule 3). UAE/Oman ids to take in: 11542, 11596, 11605, 16575, 17506 (15738 was left out as a
+  near-duplicate of 21106, not as a part). Saudi candidates found: inflators and compressors 7557, 9005, 9482, 9675,
+  13460, 15031, 17574 (16966 to read); tyre shine 13289; wheel-nut drills 11012, 19563; tyre lever 10308; puncture
+  repair 10163, 10225, 19722, 19989. (2) The upper-case .PNG/.JPG photo fix waits (one product). (3) Duet now checks all
+  stores in risk order and writes `market-check-verdicts-risk-2026-12-20-part-<n>.md`; when the owner says a part is on
+  main, apply it with our actual shown price, as for UAE.

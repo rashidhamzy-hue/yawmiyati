@@ -20,7 +20,7 @@ do NOT run GitHub workflows, do NOT search the web. You only read, look at photo
    anything sold by clothing, shoe or ring size: the store sells none); it is a phone, tablet, smartwatch, drone, games
    console, car part (lamps, sensors, engine or ignition parts, body parts, tyres themselves) or CCTV kit; its whole
    point is a medical or slimming claim; or the data cannot say honestly what arrives. Men's products, hand tools, power
-   tools, car accessories (tyre care, tyre inflators and compressors, a wheel-nut drill), dash cams and gaming gear are
+   tools, car accessories (tyre care and puncture repair kits, tyre inflators and compressors, a wheel-nut drill), dash cams and gaming gear are
    welcome (owner's fill-week rule 3 and tyre note, 20 Dec 2026), unless they copy another brand's look.
 4. Write the page: one JSON object exactly in the "Return:" shape at the end of the product message, following EVERY rule
    in the writer's instructions. The ones most often broken:
