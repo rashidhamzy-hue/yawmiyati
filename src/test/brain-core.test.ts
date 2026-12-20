@@ -287,10 +287,11 @@ describe("selection and safety",()=>{
     "مسدس حرارة","مسدس تعقيم محمول","مضرب صاعق للحشرات قابل للطي","جراب آيفون مضيء في الظلام","زجاجة مياه مع حقيبة منظم حبوب دواء"])
    expect(riskCheck({title,categories:[],description:""}).kills).toEqual([]);
   expect(riskCheck({title:"عطر",categories:[],description:"مناسب للجنسين"}).kills).toEqual([]);
-  // For everyone since 10 Dec 2026: power tools, gaming, fishing and off-brand gear leave the shortlist; men's and car products stay.
-  for(const [title,why] of [["مثقاب كهربائي","power_tools"],["طاولة الجيمنج","gaming"],["شمسية صيد السمك","hunting_fishing"],["سيستم كاميرات كامل 4 كاميرات","off_brand"],["ماكينة قص شعر الحيوانات والمواشي","off_brand"]] as const)
+  // For everyone since 10 Dec 2026: fishing, off-brand gear and games consoles leave the shortlist; men's and car products stay.
+  // Fill-week rule 3 (owner, 20 Dec 2026): power tools and gaming gear are open.
+  for(const [title,why] of [["جهاز بلايستيشن 5 مع يدين تحكم","game_console"],["شمسية صيد السمك","hunting_fishing"],["سيستم كاميرات كامل 4 كاميرات","off_brand"],["ماكينة قص شعر الحيوانات والمواشي","off_brand"]] as const)
    expect(audienceCheck({title})).toContain(why);
-  for(const title of ["عطر فالي للنساء و الرجال","المروحة المحمولة للمنزل والسيارة","سيارة كهربائية للاطفال","مصيدة ناموس كهربائية","جهاز لحام وإغلاق الأكياس الحراري","درج ثلاجة معلق بدون دريل","مشط حراري لفرد الشعر واللحية","منقل شواء للرحلات والتخييم"])
+  for(const title of ["عطر فالي للنساء و الرجال","المروحة المحمولة للمنزل والسيارة","سيارة كهربائية للاطفال","مصيدة ناموس كهربائية","جهاز لحام وإغلاق الأكياس الحراري","درج ثلاجة معلق بدون دريل","مشط حراري لفرد الشعر واللحية","منقل شواء للرحلات والتخييم","مثقاب كهربائي","طاولة الجيمنج"])
    expect(audienceCheck({title})).toEqual([]);
   for(const [title,kill] of [["هاتف شبيه ايفون 18","counterfeit_brands"],["ايربودز عالية الجودة","counterfeit_brands"],["سماعة Apple الأصلية","counterfeit_brands"],["لعبة مسدس تصويب الكرات الهوائية","weapons"],["فيب نكهة نعناع","tobacco_vape"]] as const)
    expect(riskCheck({title,categories:[],description:""}).kills).toContain(kill);

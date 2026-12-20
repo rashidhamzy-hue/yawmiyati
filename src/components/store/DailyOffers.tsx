@@ -5,6 +5,7 @@ import {formatPrice} from "@/lib/store/public-catalog";
 import {PRODUCT_TILE_SIZES,productMediaPath,productMediaSrcSet} from "@/lib/store/product-media";
 import {useDailyOffers,type DailyOffer,type DailyOffers} from "@/lib/store/daily-offers";
 import {shopCopy} from "@/lib/store/shop-copy";
+import {isOpenedCategory} from "@/lib/store/opened-categories";
 import {StoreFrame} from "./StoreChrome";
 import {GridSkeleton,gridClass,productHref} from "./ProductTile";
 
@@ -71,7 +72,10 @@ export function DailyOffersSection({market,lead=false}:{market:MarketCode;lead?:
    {Array.from({length:6},(_,i)=><div key={i}><div className="ym-skeleton aspect-square rounded-2xl"/><div className="h-[6.25rem]"/></div>)}
   </div>
  </div></div>;
- if(!data||!left||data.offers.length<DAILY_HOME_MIN)return null;
+ // On the home page (not lead) power tools, car accessories, dash cams and gaming gear are left out (fill-week rule 3,
+ // owner, 20 Dec 2026); the offers page lists every offer of the day.
+ const shown=data?(lead?data.offers:data.offers.filter(o=>!isOpenedCategory({title:o.title,approved_category_slugs:o.category?[o.category]:null}))):[];
+ if(!data||!left||shown.length<DAILY_HOME_MIN)return null;
  const title=titleOf(market,data);
  // The day's offers sit on a soft gold band: gold is the colour of offers, and of nothing else on the page.
  return <section aria-label={title} className="my-2 bg-gold-soft/70" data-daily-offers={data.day} data-placement="daily_offers"><div className="ym-section">
@@ -80,7 +84,7 @@ export function DailyOffersSection({market,lead=false}:{market:MarketCode;lead?:
    <a href={"/"+market+"/offers/today"} className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold underline underline-offset-4">{copy.dailySeeAll}</a>
   </div>
   <div className="ym-scroller -mx-4 px-4 sm:mx-0 sm:px-0 [&>*]:w-[42%] [&>*]:shrink-0 sm:[&>*]:w-[30%] md:[&>*]:w-[23%] lg:[&>*]:w-[calc((100%-3.75rem)/6)]">
-   {data.offers.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<2} lead={lead&&i<2}/>)}
+   {shown.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<2} lead={lead&&i<2}/>)}
   </div>
  </div></section>;
 }

@@ -1,9 +1,14 @@
 import type {PublicListing} from "./public-catalog";
-/** Diversity-first merchandising, not a sales or popularity prediction. */
+import {isOpenedCategory} from "./opened-categories";
+/**
+ * Diversity-first merchandising, not a sales or popularity prediction. Power tools, car accessories, dash cams and gaming
+ * gear are never curated (fill-week rule 3, owner, 20 Dec 2026): they stay on their section page, in search and on their own page.
+ */
 export function curateCatalog(rows:readonly PublicListing[],categories:readonly string[]):PublicListing[]{
  const groups=new Map(categories.map(c=>[c,[] as PublicListing[]]));
  const fallback:PublicListing[]=[];
  for(const row of rows){
+  if(isOpenedCategory(row))continue;
   const cat=row.approved_category_slugs?.find(c=>groups.has(c));
   if(cat)groups.get(cat)!.push(row);else fallback.push(row);
  }

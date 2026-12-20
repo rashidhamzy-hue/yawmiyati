@@ -10,6 +10,7 @@ import {marketExperience} from "./market-experience";
 import type {MarketCode} from "./markets";
 import {PUBLIC_CATEGORY_SLUGS,type PublicCategorySlug} from "./public-catalog";
 import {shopCopy} from "./shop-copy";
+import {isOpenedCategory} from "./opened-categories";
 
 export const SECTION_PHOTOS:Record<PublicCategorySlug,string>={
  kids:img["cat-kids"],home:img["cat-home"],kitchen:img["cat-kitchen"],beauty:img["cat-beauty"],
@@ -24,13 +25,17 @@ export const SECTION_PHOTOS:Record<PublicCategorySlug,string>={
 export const SECTION_OWN_PHOTO:ReadonlySet<PublicCategorySlug>=new Set<PublicCategorySlug>(["kids","home","kitchen","beauty","wellness","organize"]);
 export type StoreSection={slug:PublicCategorySlug;name:string;caption:string;photo:string;productImage?:string};
 export type SectionPictures=Partial<Record<PublicCategorySlug,string>>;
-/** For each section without its own photograph: the picture of its best-ranked product (no picture is used twice). */
-export function sectionPictures(rows:readonly {approved_category_slugs?:readonly string[]|null;image?:string|null;rank?:number|null}[]):SectionPictures{
+/**
+ * For each section without its own photograph: the picture of its best-ranked product (no picture is used twice). Outside
+ * the car section a power tool, dash cam or gaming product pictures a section only when nothing else can (fill-week rule 3).
+ */
+export function sectionPictures(rows:readonly {title?:string;approved_category_slugs?:readonly string[]|null;image?:string|null;rank?:number|null}[]):SectionPictures{
  const ranked=rows.map((row,i)=>({row,i})).sort((a,b)=>(a.row.rank??1e9)-(b.row.rank??1e9)||a.i-b.i).map(x=>x.row);
  const pictures:SectionPictures={},used=new Set<string>();
  for(const slug of PUBLIC_CATEGORY_SLUGS){
   if(SECTION_OWN_PHOTO.has(slug))continue;
-  const pick=ranked.find(r=>isProductMediaId(r.image)&&!used.has(r.image)&&r.approved_category_slugs?.includes(slug));
+  const fits=(r:typeof ranked[number])=>isProductMediaId(r.image)&&!used.has(r.image)&&!!r.approved_category_slugs?.includes(slug);
+  const pick=(slug==="car"?undefined:ranked.find(r=>fits(r)&&!isOpenedCategory({title:r.title??"",approved_category_slugs:r.approved_category_slugs})))??ranked.find(fits);
   if(pick?.image){pictures[slug]=pick.image;used.add(pick.image);}
  }
  return pictures;
