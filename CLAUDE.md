@@ -1,4 +1,4 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 15 Dec 2026, market verdicts before pages)
+# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 20 Dec 2026, fill-week rules)
 
 Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
 `yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
@@ -62,6 +62,21 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - **One card per product** (11 Dec): the same moulded product under another SKU, brand print or colour, or a bundle whose
   main picture is the single product's, is a duplicate. `store_twin_candidates(store)` must return no rows; a publish
   holds look-alike picks (`brain_run_twin_hold`); verdicts live in `store_duplicate_reviews`.
+- **Fill-week rules (owner, 20 Dec 2026; they override the bullets below where they differ, `docs/handoff/SESSION-18.md`)**:
+  1. *Publish first, check afterwards.* A product with a passing picture goes on sale without a market verdict. Duet
+     checks in the background at **1.30×** (cheapest identical item plus that shop's delivery); a fail is retired as
+     "dearer than market". Exception: a product **priced up** (its profit at Taager's minimum is under the floor, so it
+     is priced above the minimum to earn it) still needs a Duet pass before it is published (`price_up` with Duet's
+     note); `price_check` does not clear it.
+  2. *Pictures.* When no clean Taager photo exists, Taager's own photo with sales text, badges or a collage may lead.
+     It must show the product the customer receives. It fails if the overlay makes a medical or slimming claim, says
+     "original", shows another brand's logo, or shows a price or discount. Clean photos still come first; upscale small
+     ones. Never photos from other shops.
+  3. *Never-sold list.* Open: power tools, car accessories, dash cams, and gaming gear (no licensed characters or brand
+     look-alikes). Still closed: phones, tablets, smartwatches, car parts, CCTV, fashion. The newly opened categories
+     never go on the home page or in curated shelves.
+  4. Unchanged: the profit floor and never-a-loss, no look-alikes or licensed characters, no medicine or slimming
+     claims, no weapons, honest wording. A product with Taager profit 0 at the minimum stays out.
 - **Main picture** (owner, 15 Dec 2026, replacing the stricter rule of 11-14 Dec): a main picture, and every gallery
   picture, passes if it shows the whole product the customer receives; has no added text, logo, watermark, price, badge
   or sales graphics (print on the product or its box is fine); is not a collage; shows no item that is not included; and
@@ -78,7 +93,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   nobody looked at, no repeated photo, no page figure outside Taager's data, no feminine form, no broken main picture.
   A product more than 15% dearer at the door than an identical item, with no lower allowed price, is hidden
   (`paused.kind = "market_price"`).
-- Never sold: phones, tablets, drones, weapons, tobacco, medicine or slimming claims, licensed characters, brand
+- Never sold (fill-week rule 3 opens power tools, car accessories, dash cams and gaming gear): phones, tablets, drones, weapons, tobacco, medicine or slimming claims, licensed characters, brand
   look-alikes, power tools, vehicle parts, CCTV kits, gaming gear.
 - Sections: kids, home, kitchen, beauty, wellness, organize, cleaning, appliances, grooming, tools, car. A section is
   listed only when the store holds 3+ products in it.
@@ -97,7 +112,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   abroad), compare with the cheapest listing that ships from inside the country instead (owner, 15 Dec 2026).
   Otherwise lower the price if the floor allows, else retire it ("dearer than market"). Every new pick in sa, ae and eg gets a Noon check (and Jumia in Egypt) before it is published; a session
   that cannot read Noon writes its picks to `docs/handoff/market-check-queue.md` (a session cannot write project docs) and tells the owner.
-- **Market verdicts before pages (owner, 15 Dec 2026)**: before pages are written for any wave, in any store, the
+- **Market verdicts before pages (owner, 15 Dec 2026; suspended for the fill week by rule 1 above)**: before pages are written for any wave, in any store, the
   candidates get Duet's market verdicts first (the session writes them to `market-check-queue.md`; Duet answers in
   `docs/handoff/market-check-verdicts-<store>-<date>.md`). Pages are written only for products that pass, which
   includes "no identical item found". A fail is left out as "dearer than market"; a candidate Duet could not check is
