@@ -149,3 +149,11 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
     picture) and 14732 (28 L desert cooler vs 14974, 20 L): need a verdict in `store_duplicate_reviews`.
   - **15245** (solar camping lantern): the judged photo is not in its listing's media (Taager's photos changed): stays
     hidden until its current photos are judged.
+- 20 Dec: migration `20261220055500_s18_ae_step3_pictures.sql` (PR #616) applied: 19486 shown; the other 10 wait on
+  the order-site check ("Taager add all" for UAE). **PR #615 merged** (step 4 code: power tools, gaming gear and dash
+  cams no longer dropped by the brain; consoles, smartwatches, car parts and CCTV still are; the car section, power
+  tools, dash cams and gaming gear never stand on the home page, its daily-offers band or curated shelves). Deployed
+  (Workers build and brain deploy green on main). Live QA, shopping probe and Lighthouse dispatched.
+- UAE checks after step 3: picture check 0 unapproved, integrity 0, one twin candidate (15140 dryer vs 6257 washer:
+  different, recorded). 14732 compared with 14974 side by side (different models), published with `not_duplicates`;
+  migration `20261220060500_s18_ae_cooler_twins.sql` shows it and records the dryer/washer verdict.
