@@ -1,0 +1,12 @@
+# Market check, UAE, priced-up products (20 Dec 2026)
+
+Rule (owner, 20 Dec): fail if our door price is more than 1.30 x (cheapest identical item at the shop + AED 19 delivery). For these priced-up products our door price is the priced-up price plus delivery, from `docs/handoff/market-check-priced-up-2026-12-20.md`. Compared in SQL. Shop: Noon UAE, prices read from search results on 20 Dec 2026; "Sourced Globally" listings not used for price. Medium = matched by pictures, High = same brand and model.
+
+**4 products: 2 pass, 2 fail.**
+
+| Taager id | Product | Verdict | Shop price with delivery | Shop | Link | Note |
+|---|---|---|---|---|---|---|
+| 7653 | Multi-function shower head with silicone scalp-massage spikes, grey, 3 modes | pass | AED 52.90 (33.9 + 19) | Noon UAE | [Noon](https://www.noon.com/uae-en/high-pressure-shower-head-with-scalp-massager-filtered-water-shower-head-for-hair-and-skin-health-includes-shampoo-brush-enhances-cleansing-improves-circulation-ideal-for-relaxation-and-skin-care/Z52583F068C2E839A3A23Z/p/?o=z52583f068c2e839a3a23z-1) | Same grey head with massage spikes (Medium, by pictures). Passes narrowly. |
+| 11868 | MEIDIAN Green Mask Stick (green tea clay stick mask), single | fail | AED 41.85 (22.85 + 19) | Noon UAE | [Noon](https://www.noon.com/uae-en/green-mask-stick-green-tea-purifying-clay-stick-mask-natural-face-moisturizes-oil-control-soften-dead-cuticle-cells-deeply-cleanse-pores-improves-skin-for-all-skin/Z661B98267649BB4F23B6Z/p/?o=f1260339e2af3b6e) | Same MEIDIAN green mask stick (High). |
+| 5840 | Turbo fan shower head with filter (clear round head, yellow propeller, 360 rotating) | pass | AED 63.99 (44.99 + 19) | Noon UAE | [Noon](https://www.noon.com/uae-en/high-pressure-turbo-shower-head-with-filter-for-household-use-compact-design-for-effective-water-flow-and-rain-shower-experience/Z801BE644F3F09541C54FZ/p/?o=z801be644f3f09541c54fz-1) | Same clear turbo head with yellow fan and filter (Medium). |
+| 12216 | Pest Reject ultrasonic plug-in pest repeller (white, pink logo, round LED), 1 pc | fail | AED 54.00 (35 + 19) | Noon UAE | [Noon](https://www.noon.com/uae-en/110v-220v-pest-reject-pro-ultrasonic-repeller-bed-bug-moths-spider-defender-roaches-electronic-mosquito-repellent/ZC07EE378C12F114F2032Z/p/?o=zc07ee378c12f114f2032z-1) | Same Pest Reject plug-in repeller (Medium). An identical one Sourced Globally is AED 23; the in-country price is used. |
