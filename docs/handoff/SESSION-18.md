@@ -274,3 +274,4 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   sa 366/393, ae 65/72, om 74/88, eg 47/56, iq 114/133. Owner: "Taager add all" Oman (12 on `order_site` + the 20
   published this afternoon), then an Oman sync (10 stale stock readings), "Taager add all" UAE again (6 still on
   `order_site`). **Next: Iraq** (steps 1-5), then Egypt, then Saudi.
+- 20 Dec, owner ran "Taager add all" for Oman and UAE. Reruns: `20261220130000_s18_om_rerun_after_add_all.sql`, then `20261220131500_s18_ae_rerun_after_add_all.sql`.
