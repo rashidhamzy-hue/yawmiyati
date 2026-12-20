@@ -302,3 +302,10 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   saws, foam wash guns, inflators/compressors, car vacuums, a dash cam 9182). Left out: DeWALT and Porsche prints
   (look-alikes), CarPlay adapter (Apple name), headlight bulbs (car part), driving and dimming glasses (fashion),
   Taager-profit-0 items. No gaming gear in Iraq's catalogue.
+- 20 Dec 12:30-12:50, **Iraq step 3** (build cefc0325): 6 new pages by one helper (13608 and 15685 refused: contents
+  unclear or contradictory), 66 reused. Published hidden for their photo: 70 (`control/iq-s18-3-publish.json`,
+  `-publish-main.json`, `-publish-notdup.json`). Twin holds looked at side by side: 9 are different products
+  (10134, 10842, 12069, 11990, 10696, 20170, 9139, 21441, 20444); **10790 is the same folding fan** Iraq already sells
+  and stays out. **20523 is priced 1.41x the minimum**: not published, waits for Duet. 10315 (children's camera) stays
+  hidden: cameras stay out. Migration `20261220150000_s18_iq_step3_pictures.sql` pins the judged photo on 69 and
+  reruns Iraq.
