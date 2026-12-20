@@ -324,3 +324,28 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   offer builder; follow-up). Shown / unpaused: sa 366/393, ae 65/72, om 84/92, eg 47/56, iq 187/225. Duet list
   `market-check-priced-up-iraq-2026-12-20.md` (20523 held; 119 for the background check). Owner: "Taager add all"
   Iraq (79 new + 28 waiting), then an Iraq sync (36 stale stock readings). **Next: Egypt** (steps 1-5), then Saudi.
+- 20 Dec 17:40, owner ran **"Taager add all" for Iraq**; Iraq rerun `20261220160000_s18_iq_rerun_after_add_all.sql`
+  (PR #642) applied.
+- 20 Dec 17:45-18:05, **Egypt step 1** (session 17's held builds 7a95ca3a and 5685d643). Published 28
+  (`control/eg-s18-1a-publish*.json`, `eg-s18-1b-publish*.json`, price check 40%): 13 with their main picture, 15 hidden
+  for the studio or a Taager photo. Not published: 21783 (medicinal), 13787 (cushions not included), 547 (photo file
+  names hold spaces; page has no picture) and **26 priced more than 1.40x the minimum** (to Duet): 840, 1748, 4023,
+  4372, 4811, 5272, 15655, 18486, 20168, 20711, 23095, 23096, 23099, 23103, 23105 (7a95ca3a); 2550, 2787, 2850, 7409,
+  7501 (1.402x), 7695, 10519, 12065, 13361, 13643, 18484, 18517 (5685d643). Migration
+  `20261220163000_s18_eg_step1_pictures.sql` (PR #643): 5 studio pictures of session 17 registered and restored (10667,
+  20552, 21353, 21805, 22117); 10 Taager leads pinned (2815, 9570, 15961 overlay under rule 2; 9570's approved photo is an
+  upper-case .JPG, so its other photo leads).
+- 20 Dec 18:00, **Egypt step 2**: 16 hidden for their picture judged again. Back (`20261220170000_s18_eg_step2_restore.sql`,
+  PR #644): 515, 1158, 6479, 8050, 10875, 11179, 15283, 22181 (overlay leads), plus looked-at records for the 13 pages
+  published with their main picture. Still hidden: 13497, 18838 (cropped), 18219, 19278, 21374 (props not included),
+  22273 (no photo of both pieces), 16302 and 19920 (water guns). Twin 11179 vs 10830 (different fans) recorded
+  (`20261220173000_s18_eg_twins.sql`, PR #645). Picture check 0 unapproved, integrity 0. The order-site check lists 23
+  products missing on the Egypt connector site: the owner's "Taager add all" for Egypt brings them in.
+- 20 Dec 18:10, **Egypt step 3**: 69 of session 17's 83 left-out picture fails sent to 4 helpers (`eg-group1..4.txt`,
+  `JUDGE-BRIEF-S18.md`); 14 stay out for reasons rule 2 does not change (19683, 17851, 1811 not sold; 544, 4129, 20710,
+  11610, 10511, 2400, 13605, 18578 session look; 14279, 16896 mismatch; 12736 price on photo).
+  **Egypt step 4** candidates (30, for the same build): 259, 1006, 1070, 2347, 2779, 7612, 8069, 9104, 9383, 9402,
+  10018, 11168, 11201, 11513, 11828, 13097, 13367, 13464, 13702, 14005, 16814, 17677, 18141, 18964, 19154, 20158, 21039,
+  21804, 22506, 23036. Left out: LED lamps, parking sensor, ignition buttons, valve caps, shock guard (car parts); CarPlay
+  screens; 10655 (handheld console with 500 built-in games); 10572 (Transformers); 2- and 3-packs of 8069; bundles mixing
+  unrelated items.
