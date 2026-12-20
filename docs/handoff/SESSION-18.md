@@ -256,3 +256,9 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   - Priced up: none in Oman (every pick and restore 1.03-1.16x the minimum).
     `market-check-priced-up-oman-2026-12-20.md` says so and lists the 49 products published or restored today for
     Duet's background 1.30x check.
+- 20 Dec, **Oman step 5** (checks after the 10:02 rerun): picture check shown 74, unapproved 0; integrity 0; price
+  proof 0 for every shown product. Look-alike check: 7 pairs on title words, all different products (photos looked at),
+  recorded in `20261220114500_s18_om_twins_set.sql`, which also withdraws set 83b120d2 (its piece 21331 is not shown).
+  - 88 Oman listings unpaused, 74 shown. Not shown: 10 whose Taager stock reading is older than 72 hours (21765, 18824,
+    11637, 18822, 17507, 21331, 16956, 15984, 21383, 22170: an Oman "sync" brings them back), 3 out of stock at Taager
+    (21469, 21687, 16197), 12794 (bundle, under 10 in stock).
