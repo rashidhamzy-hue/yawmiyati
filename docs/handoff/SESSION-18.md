@@ -283,3 +283,13 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   holder as 22191). Twin holds cleared after looking at the photos: 11295 (Shieldom spray vs Shield Bright and S-Pro),
   13923 (manual chopper vs electric grater and spiraliser), 21301 (Bubble Mousse vs Argan shampoo).
   Migration `20261220133000_s18_iq_step1_pictures.sql` puts the approved photo first on all 31 and reruns Iraq.
+- 20 Dec, **Iraq steps 2-3** (re-judge under rule 2): 115 products (15 hidden for their picture, 100 of session 17's
+  112 left-out fails; the 12 failed for "not sold", a mismatch or the session's own look stay out) judged by 4 helpers,
+  every pass looked at by me on contact sheets: **85 pass**. Overruled: 15171 (Skyworth print, a big brand Taager's
+  data does not name), 17031 (Intex print, not named), 15503 (action camera: cameras stay out, as in Oman), 18799 (The
+  Pink Stuff: a famous UK brand that Taager's data cannot show is genuine), 14409 (judged photo does not exist).
+  Intex on 14926 and Vacmaster on 20170 stand: Taager's own data names them.
+  - 10 hidden listings back on sale (`20261220141500_s18_iq_rejudge_restore.sql`): 13630, 9181, 10219, 19767, 20613,
+    22206, 17621, 20676, 11032, 12002. 10497 (gun-shaped bubble toy), 14730 (snoring claims), 19069 (two brands),
+    22585 and 22931 («عرض» on the only two-piece photo) stay hidden.
+  - 75 passes need pages (build next): `iq-lo-pass-ids` in the session scratchpad, listed in the build's control file.
