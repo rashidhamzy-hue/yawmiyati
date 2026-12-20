@@ -65,9 +65,9 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - **Fill-week rules (owner, 20 Dec 2026; they override the bullets below where they differ, `docs/handoff/SESSION-18.md`)**:
   1. *Publish first, check afterwards.* A product with a passing picture goes on sale without a market verdict. Duet
      checks in the background at **1.30×** (cheapest identical item plus that shop's delivery); a fail is retired as
-     "dearer than market". Exception: a product **priced up** (its profit at Taager's minimum is under the floor, so it
-     is priced above the minimum to earn it) still needs a Duet pass before it is published (`price_up` with Duet's
-     note); `price_check` does not clear it.
+     "dearer than market". Exception: a product **priced up**, meaning more than 40% over Taager's minimum (owner's choice,
+     20 Dec), still needs a Duet pass before it is published (`price_up` with Duet's note). `price_check` with
+     `price_check_pct` 40 already clears only up to 40%, so the database guard is unchanged.
   2. *Pictures.* When no clean Taager photo exists, Taager's own photo with sales text, badges or a collage may lead.
      It must show the product the customer receives. It fails if the overlay makes a medical or slimming claim, says
      "original", shows another brand's logo, or shows a price or discount. Clean photos still come first; upscale small

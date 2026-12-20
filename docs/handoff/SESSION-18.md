@@ -19,9 +19,11 @@ Duet's files reach main; the session does not poll.
 
 1. **Publish first, check afterwards.** A product with a passing picture goes on sale without a market verdict. Duet
    checks in the background at 1.30× (cheapest identical item plus that shop's delivery); a fail is retired as "dearer
-   than market". Exception: a **priced-up** product (its profit at Taager's minimum is under the floor, so the price is
-   above the minimum to earn it) needs a Duet pass first; those go to a file for Duet. The database guard changes only
-   that far: `price_check` no longer clears a priced-up pick.
+   than market". Exception: a **priced-up** product needs a Duet pass first; those go to a file for Duet. Owner's
+   choice (20 Dec, after the session showed that Taager's profit at the minimum is under the floor for almost every
+   product and Taager has no separate default price): priced up = **more than 40% over Taager's minimum**. That is
+   `price_check` with `price_check_pct` 40, so the database guard is unchanged. Held pages publishable now at 40%:
+   UAE 16 of 17, Oman 13 of 13, Iraq 49 of 50, Egypt 44 of 79, Saudi 514 of 519 (before picture holds and 21783).
 2. **Pictures.** With no clean Taager photo, Taager's own photo with sales text, badges or a collage may lead, if it
    shows the product the customer receives. It fails on an overlay with a medical or slimming claim, "original",
    another brand's logo, or a price or discount. Clean photos first; upscale small ones; never other shops' photos.
