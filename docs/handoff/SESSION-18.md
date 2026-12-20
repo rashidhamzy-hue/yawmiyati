@@ -157,3 +157,19 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
 - UAE checks after step 3: picture check 0 unapproved, integrity 0, one twin candidate (15140 dryer vs 6257 washer:
   different, recorded). 14732 compared with 14974 side by side (different models), published with `not_duplicates`;
   migration `20261220060500_s18_ae_cooler_twins.sql` shows it and records the dryer/washer verdict.
+- 20 Dec: PR #617 applied (14732 shown, dryer/washer verdict). Live checks after PR #615: shopping probe green;
+  Lighthouse green (UAE home 98, section 98, cart 99, product 99; accessibility 100; SEO 69 because the store is noindex);
+  storefront QA 184 pages, 1 problem: Iraq's first three live reads took about 3 s (database, while UAE reruns ran);
+  every repeat read was fresh. Price proof (`scripts/integrity-prices.sql`): UAE 1 row, the set «وقت الاسترخاء» holds 11857
+  (hidden for its picture for good): withdrawn below. Other stores' rows (Egypt 2 margins, Iraq 6 deals, Oman and Saudi
+  sets) wait for their turn.
+- 20 Dec, **UAE step 4** (opened categories): candidates read from the catalogue (car, dash cam, power tool and gaming
+  words; earlier power_tools/gaming exclusions). Left out without judging: GPS trackers 6764 and 9345 (covert tracking),
+  16071 DeWALT welder (brand look-alike), 8353 (two-pack of 7367), 15939 and 19396 (picture fails). Judged (helper):
+  7183, 7367, 23074 pass; 14497 (BOSS welder, Bosch look-alike), 18124 (DENX logo on the only whole photos), 19395
+  (photo shows one of two cans) fail. Build **1c4caad0** for 6403, 7585, 15981, 20912 (passed in step 3), 7183, 7367,
+  23074: 23074 left out by the build (same product already on the store); 5 pages reused, 7367 written (dash-cam
+  mirror; resolution, angle and "24-hour protection" left out). Lead switched to the mirror-and-rear-camera render
+  (the kit photo shows a charger and cables the data does not list). Prices 1.12-1.32x the minimum. Published
+  (`ae-s18-4-publish-hidden.json`, `ae-s18-4-publish.json`); migration `20261220064500_s18_ae_step4_pictures.sql` pins
+  the judged photo on all 6 and withdraws the set.
