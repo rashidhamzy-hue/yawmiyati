@@ -293,3 +293,12 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
     22206, 17621, 20676, 11032, 12002. 10497 (gun-shaped bubble toy), 14730 (snoring claims), 19069 (two brands),
     22585 and 22931 («عرض» on the only two-piece photo) stay hidden.
   - 75 passes need pages (build next): `iq-lo-pass-ids` in the session scratchpad, listed in the build's control file.
+- 20 Dec 12:15-12:25: Iraq rerun (12:06) finished; restore migration applied (12:15, success); UAE rerun
+  (`20261220131500_s18_ae_rerun_after_add_all.sql`) dispatched 12:22. Iraq build **cefc0325** started for the 75
+  passes (`control/iq-s18-3-start.json`, research skipped): 74 selected, 9145 stays out (Taager profit 0 at the
+  minimum, fill rule 4). 66 pages reused from session 17's writing; 8 new pages being written by one helper
+  (batch `session_13d35d9a…`). Iraq step-4 candidates (opened categories, profit above 0, not listed, not in this
+  build) saved for the next build once this one is published: 31 car accessories and power tools (welders, drills,
+  saws, foam wash guns, inflators/compressors, car vacuums, a dash cam 9182). Left out: DeWALT and Porsche prints
+  (look-alikes), CarPlay adapter (Apple name), headlight bulbs (car part), driving and dimming glasses (fashion),
+  Taager-profit-0 items. No gaming gear in Iraq's catalogue.
