@@ -17,9 +17,11 @@ do NOT run GitHub workflows, do NOT search the web. You only read, look at photo
 3. Decide honestly. Refuse a product (answer `{"refused":"<one-sentence reason>"}` for BOTH its c_ and x_) when: the photos
    show a different item or contradict the data; it is a branded replica or licensed character (Mercedes, Disney, Barbie…);
    it is FASHION of any kind (clothing, abayas, hijabs, shoes, handbags, wallets, jewellery, wrist watches, sunglasses,
-   anything sold by clothing, shoe or ring size: the store sells none); it is a phone, tablet, drone, power tool, car
-   part, CCTV kit or gaming gear; its whole point is a medical or slimming claim; or the data cannot say honestly
-   what arrives. Men's products, household hand tools and small car accessories are welcome.
+   anything sold by clothing, shoe or ring size: the store sells none); it is a phone, tablet, smartwatch, drone, games
+   console, car part (lamps, sensors, engine or ignition parts, body parts, tyres themselves) or CCTV kit; its whole
+   point is a medical or slimming claim; or the data cannot say honestly what arrives. Men's products, hand tools, power
+   tools, car accessories (tyre care, tyre inflators and compressors, a wheel-nut drill), dash cams and gaming gear are
+   welcome (owner's fill-week rule 3 and tyre note, 20 Dec 2026), unless they copy another brand's look.
 4. Write the page: one JSON object exactly in the "Return:" shape at the end of the product message, following EVERY rule
    in the writer's instructions. The ones most often broken:
    - Modern Standard Arabic only, no dialect. GENERAL address: the masculine singular used for any reader, or neutral
