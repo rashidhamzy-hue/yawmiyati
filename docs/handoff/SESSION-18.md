@@ -124,3 +124,17 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   connector site yet: 5574, 5852, 6345, 10381, 11885, 12110, 14016, 18417, 22791, 22836, 22840, 22842). They come back
   after the owner's **"Taager add all" for UAE**. UAE shown: 56.
 - Duet file for priced-up products: `docs/handoff/market-check-priced-up-2026-12-20.md` (UAE: 7653, 11868).
+- 20 Dec, **UAE step 3** (re-judge under rule 2): 61 products once left out or hidden for their picture; 11 fail
+  for reasons rule 2 does not change (items not included, count or title mismatch, not a household product). The other
+  50 were judged at full size by 4 helpers (`JUDGE-BRIEF-S18.md` in the session scratchpad) and checked by me: **29 pass**,
+  21 fail. Fails: 5844, 19901, 12214, 12419, 14369, 19396, 12380, 14258, 14598, 15939, 19360, 6460 (caption 5-in-1
+  vs 4-in-1), 8328 (insets of other appliances), 7364, 9432 (V34 look-alike), 12641, 16123, 22062, 13596, 12807 (another
+  brand's logo), 16914 (Adivasi look-alike).
+  - 6 passes are hidden listings, priced 1.18-1.31x the minimum: 6257, 16196, 16016, 17317, 15140, 6683. Migration
+    `20261220050500_s18_ae_rejudge_restore.sql` puts the passing photo first and shows them.
+  - 23 passes have no page yet: 5840, 6403, 6512, 6987, 7585, 9350, 10723, 11266, 12216, 12217, 14459, 14495, 14732,
+    15069, 15245, 15981, 19486, 19491, 20068, 20912, 22064, 22762, 22822. Next: a session build for these and their pages.
+    Opened category (rule 3, never on the home page or curated shelves): 6403 car mattress, 7585 car sunshade, 15981 car
+    charger, 20912 car seat cushion.
+  - Page notes: 14495's supplier text promises a "botox effect" (never repeat it); 15140's supplier title promises a
+    2-year warranty (not a confirmed fact: leave it out); 12216 (pest repeller) states no effectiveness claim.
