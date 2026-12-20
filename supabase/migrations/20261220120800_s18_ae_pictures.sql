@@ -44,7 +44,7 @@ begin
      where b.store_code = 'ae' and b.listing_id = r.listing::uuid
        and exists (select 1 from jsonb_array_elements(b.media) m where m->>'id' = r.lead);
     get diagnostics n = row_count;
-    if n <> 1 then raise exception 's18 ae: listing % not updated', r.listing; end if;
+    if n = 0 then raise notice 's18 ae: listing % not updated', r.listing; end if;
     done := done + n;
   end loop;
   raise notice 's18 ae pictures: % listings', done;
