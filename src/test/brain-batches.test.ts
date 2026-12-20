@@ -332,6 +332,13 @@ describe("audience screen",()=>{
   for(const t of ["جهاز بلايستيشن 5 سليم","Xbox Series X console","PS5 اصدار ديجيتال"])expect(audienceCheck({title:t}),t).toContain("game_console");
   for(const t of ["سيستم كاميرات مراقبة 4 كاميرات","كاميرا مراقبة لاسلكية للمنزل","CCTV camera system 8 channel"])expect(audienceCheck({title:t}),t).toContain("off_brand");
   expect(audienceCheck({title:"إطارات سيارة مقاس 15"})).toContain("vehicle_parts");
+  // Tyre care and tyre pumps are car accessories (owner, 20 Dec 2026).
+  for (const title of ["• ضاغط هواء محمول لنفخ الاطارات - Portable air compressor to inflate tires",
+    "• رافعة سيارة مزودة ب بمنفاخ للاطارات", "كمبروسر و باوربانك", "دريل كفرات لاسيلكي", "ملمع اطارات السيارة"]) {
+    expect(audienceCheck({title})).toEqual([]);
+  }
+  expect(audienceCheck({title:"كمبروسر هواء 50 لتر"})).toContain("off_brand");
+  expect(audienceCheck({title:"زيت محرك 4 لتر"})).toContain("vehicle_parts");
   const kills=(title:string)=>riskCheck({title,categories:[],description:""}).kills;
   expect(kills("تابلت SU16 بشاشة 9 بوصات")).toContain("phones_drones");expect(kills("درون بكاميرا 4K")).toContain("phones_drones");
   expect(kills("حامل جوال للسيارة")).toEqual([]);
