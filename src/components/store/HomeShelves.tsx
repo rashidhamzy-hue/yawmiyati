@@ -4,6 +4,7 @@ import {shopCopy} from "@/lib/store/shop-copy";
 import {pageCopy} from "@/lib/store/page-copy";
 import {ProductRail,ProductTile,gridClass} from "./ProductTile";
 import {lazy,Suspense} from "react";
+import {withoutOpenedCategories} from "@/lib/store/opened-categories";
 /** A shelf needs this many products to read as a shelf. */
 const SHELF_MIN=3;
 /** The shelf under the opening picture appears with at least this many products; a thinner store starts with its sections. */
@@ -16,8 +17,10 @@ const ViewedRail=lazy(()=>import("./ProductRecommendations").then(m=>({default:m
  * Home merchandising from the released catalogue only: the first picks as a grid, then one rail per
  * section that has enough products. Order comes from the brain's rank; nothing here claims sales or popularity.
  */
-export function HomeShelves({market,rows,categories,shownAbove=0}:{market:MarketCode;rows:readonly PublicListing[];categories:readonly {slug:string;name:string}[];shownAbove?:number}){
+export function HomeShelves({market,rows:all,categories,shownAbove=0}:{market:MarketCode;rows:readonly PublicListing[];categories:readonly {slug:string;name:string}[];shownAbove?:number}){
  const copy=shopCopy(market),path="/"+market;
+ // Power tools, car accessories, dash cams and gaming gear never stand on the home page (fill-week rule 3, owner, 20 Dec 2026).
+ const rows=withoutOpenedCategories(all);
  // `shownAbove`: the first picks already stand in the shelf under the opening picture (MarketPreview), so they are not
  // drawn again here; they still count as shown, and no shelf below repeats them.
  const picks=rows.slice(0,shownAbove||8),picked=new Set(picks.map(r=>r.listing_id));

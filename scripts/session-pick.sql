@@ -4,10 +4,12 @@
 -- "no_lead_photo") or never looked at, ranked by the build's own prefilter score.
 -- 10 Dec 2026 (owner): the store is for EVERYONE and sells NO FASHION. Pick for the whole household: kitchen, home and
 -- decor, cleaning and laundry, home appliances, organising, beauty and personal care for women and men, men's
--- grooming, mother and kids, wellness and fitness, household hand tools, small car accessories. Read the names and
+-- grooming, mother and kids, wellness and fitness, hand and power tools, car accessories and dash cams, gaming gear. Read the names and
 -- drop: fashion of any kind (clothing, abayas, hijabs, shoes, handbags, wallets, jewellery, wrist watches,
--- sunglasses, anything sold by clothing, shoe or ring size), phones, tablets, drones, power tools, car parts and
--- tyres, CCTV, gaming, weapons, medicine or slimming claims, licensed characters, brand look-alikes.
+-- sunglasses, anything sold by clothing, shoe or ring size), phones, tablets, smartwatches, drones, games consoles, car
+-- parts and tyres, CCTV, weapons, medicine or slimming claims, licensed characters, brand look-alikes.
+-- Fill-week rule 3 (owner, 20 Dec 2026): power tools, car accessories, dash cams and gaming gear (no licensed characters,
+-- no brand look-alikes) are OPEN; they never go on the home page or in curated shelves (the storefront leaves them out).
 -- The build kills fashion, phones and drones by itself (selection.ts fashionCheck, KILL_TITLE); the name filter below
 -- only saves the session from reading them.
 -- Since 10 Dec (PR #451) a build for chosen products keeps every priced pick: no 35% section cap. Still mix the sections.
@@ -26,13 +28,15 @@ select c.product_id, left(c.name, 70) as name, l.prefilter_score, coalesce(l.rea
    -- Session 16 (13 Dec 2026, "fill every store to its ceiling"): every product not yet DECIDED. Left out only for room,
    -- or by the women-only audience words of before 10 Dec (car, men, tools: the store is for everyone now), or never
    -- looked at. Decided and not picked again: kills (never-sold list, fashion, medicine), the current never-sold words
-   -- (off_brand, vehicle_parts, power_tools, gaming, hunting_fishing), duplicates, impossible supplier data, and build
+   -- (off_brand, vehicle_parts, game_console, hunting_fishing), duplicates, impossible supplier data, and build
    -- verdicts (market below Taager's minimum, price blocks sales, a page refused). The build re-checks everything.
    and (l.product_id is null
         or (l.stage = 'excluded' and (l.reasons ?| array['not_in_this_batch', 'below_shortlist_cut', 'category_cap', 'no_lead_photo',
-                                                         'not_for_audience:car', 'not_for_audience:men', 'not_for_audience:tools'])
-            and not (l.reasons ?| array['not_for_audience:off_brand', 'not_for_audience:vehicle_parts', 'not_for_audience:power_tools',
-                                        'not_for_audience:gaming', 'not_for_audience:hunting_fishing', 'out_of_stock'])))
+                                                         'not_for_audience:car', 'not_for_audience:men', 'not_for_audience:tools',
+                                                         -- Opened by fill-week rule 3 (20 Dec 2026); the build re-checks consoles.
+                                                         'not_for_audience:power_tools', 'not_for_audience:gaming'])
+            and not (l.reasons ?| array['not_for_audience:off_brand', 'not_for_audience:vehicle_parts', 'not_for_audience:game_console',
+                                        'not_for_audience:hunting_fishing', 'out_of_stock'])))
    -- Profit floor (owner, 13 Dec 2026): $5 in Saudi, $3 elsewhere, but a product under the floor at Taager's minimum is
    -- NOT left out: the build prices it higher until it earns the floor, up to Taager's maximum where Taager sets one
    -- (financials.pricingRange.max or maxPrice; absent = no maximum). Only a product whose maximum cannot earn the floor

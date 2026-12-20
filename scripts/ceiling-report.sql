@@ -12,7 +12,7 @@ b as (select distinct on (taager_product_id) taager_product_id::bigint as pid, p
 h as (select product_id,
         max(reasons->>0) filter (where stage = 'killed') as killed,
         max(reasons->>0) filter (where stage = 'excluded' and reasons ?| array['not_for_audience:off_brand', 'not_for_audience:vehicle_parts',
-            'not_for_audience:power_tools', 'not_for_audience:gaming', 'not_for_audience:hunting_fishing']) as never_sold,
+            'not_for_audience:game_console', 'not_for_audience:hunting_fishing']) as never_sold,
         bool_or(stage = 'selected') as selected,
         bool_or(stage = 'selected' and content ? 'refused') as refused,
         max(decision->>'rejected_by_claude') as rejected,

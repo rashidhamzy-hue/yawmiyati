@@ -326,11 +326,17 @@ describe("audience screen",()=>{
   // power tools and vehicle parts are; phones, tablets and drones are kills; fashion is a kill.
   const {riskCheck,fashionCheck,mapCategory}=await import("../../supabase/functions/_shared/brain/selection");
   for(const t of ["ماكينة حلاقة رجالية قابلة للشحن","حامل هاتف مغناطيسي للسيارة","طقم مفكات 32 قطعة","سلم تلسكوبي من الألمنيوم","زيت لحية للرجال"])expect(audienceCheck({title:t})).toEqual([]);
-  expect(audienceCheck({title:"دريل كهربائي لاسلكي 21 فولت"})).toContain("power_tools");
+  // Fill-week rule 3 (owner, 20 Dec 2026): power tools, dash cams and gaming gear are open; a games console, CCTV, car
+  // parts and smartwatches stay closed.
+  for(const t of ["دريل كهربائي لاسلكي 21 فولت","منشار كهربائي ترددي","سماعة رأس جيمنج مع ميكروفون","ستاند شحن ليد تحكم PS5","قاعدة شحن مزدوجة لذراع تحكم بلايستيشن 5","كاميرا داش كام للسيارة بدقة 4K","كاميرا مراقبة للسيارة أمامية وخلفية","Dash Cam 1080p"])expect(audienceCheck({title:t}),t).toEqual([]);
+  for(const t of ["جهاز بلايستيشن 5 سليم","Xbox Series X console","PS5 اصدار ديجيتال"])expect(audienceCheck({title:t}),t).toContain("game_console");
+  for(const t of ["سيستم كاميرات مراقبة 4 كاميرات","كاميرا مراقبة لاسلكية للمنزل","CCTV camera system 8 channel"])expect(audienceCheck({title:t}),t).toContain("off_brand");
   expect(audienceCheck({title:"إطارات سيارة مقاس 15"})).toContain("vehicle_parts");
   const kills=(title:string)=>riskCheck({title,categories:[],description:""}).kills;
   expect(kills("تابلت SU16 بشاشة 9 بوصات")).toContain("phones_drones");expect(kills("درون بكاميرا 4K")).toContain("phones_drones");
   expect(kills("حامل جوال للسيارة")).toEqual([]);
+  for(const t of ["ساعة ذكية T900 Ultra","جديد ساعة ذكية مقاومة للماء","Smart Watch Series 9"])expect(kills(t),t).toContain("smartwatch");
+  for(const t of ["دريل كهربائي لاسلكي 21 فولت","سماعة رأس جيمنج مع ميكروفون","ستاند شحن ليد تحكم PS5","كاميرا داش كام للسيارة","شاحن ساعة ذكية مغناطيسي"])expect(kills(t),t).toEqual([]);
   for(const t of ["عباية هودي سوداء، مقاس XL","حقيبة يد جلدية بقفل بصمة","4 أحجبة شيفون","سواران ذهبيان بسلسلة عملات","نظارات شمسية بإطار معدني","حذاء رياضي خفيف","غطاء حذاء من السيليكون، مقاس L","خاتم تسبيح ذكي، مقاس 19","محفظة جلدية رجالية","ساعة يد كوارتز","ساعة ذكية مع سماعات","ساعة ذكية A8 MAX مع سماعات لاسلكية","حزام وجه على شكل حرف V","حزام شد البطن","مصحح الظهر والأكتاف"])expect(fashionCheck({title:t}),t).toBe(true);
   for(const t of ["منظم أحذية بطابقين","خزانة ملابس ببابين","غسالة ملابس صغيرة","مجفف أحذية كهربائي","كريم تنظيف الأحذية البيضاء","ساعة حائط رقمية","لوح تمارين متعدد مع أشرطة مقاومة","حزام أمان للسيارة","وسادة تدليك الرقبة بالتسخين وشد الرقبة","جوارب تقشير القدمين","حقيبة أم كبيرة لمستلزمات الطفل","كرسي تخييم مع حقيبة حمل","قفازات مطبخ سيليكون","مرتبة مقاس 200 سم","خاتم تسبيح إلكتروني بعدّاد"])expect(fashionCheck({title:t}),t).toBe(false);
   expect(kills("عباية سوداء")).toContain("fashion");
