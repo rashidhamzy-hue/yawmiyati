@@ -269,3 +269,8 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   Follow-up (not done): accept uppercase extensions in `product-media.ts` and the snapshot SQL. The sitemap said
   "0 of 74": the sitemap gives an empty list when its catalogue read fails, and the QA ran while the set migration
   changed Oman's offers; re-checked by the next QA run.
+- 20 Dec, **Oman done** (steps 1-5). After the 11665 fix and rerun: picture check 0 unapproved, integrity 0, twins 0;
+  live QA every product (run 50614291332) 149 checks, 0 problems, sitemap 74 of 74. Shown on the store / unpaused:
+  sa 366/393, ae 65/72, om 74/88, eg 47/56, iq 114/133. Owner: "Taager add all" Oman (12 on `order_site` + the 20
+  published this afternoon), then an Oman sync (10 stale stock readings), "Taager add all" UAE again (6 still on
+  `order_site`). **Next: Iraq** (steps 1-5), then Egypt, then Saudi.
