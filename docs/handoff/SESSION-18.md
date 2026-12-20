@@ -192,3 +192,6 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   (UA030401BODN99N), 7183 (UA030107FCSP99), 14495 (UA040303YZNW99), 19491 (UA040304OBM099), 20068 (UA050AL200100).
   All are orderable at Taager. Four have SKUs without the usual "UA" prefix. Owner: check these on Taager's
   UAE "add all" page (they may need adding one by one), then they come back at the next UAE run.
+- 20 Dec 07:10 UTC: owner added the nine by hand; UAE rerun (PR #623): the order-site check still finds the 9 missing
+  from the UAE WooCommerce site (they stay hidden; UAE shown 83). The brief also asks for a quick Taager sync for UAE and
+  flags the cooler pair 14974/14732: recorded as different (`20261220071500_s18_ae_coolers_differ.sql`).
