@@ -366,3 +366,7 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   Duet list `market-check-priced-up-egypt-2026-12-20.md`: 48 priced up (27 from session 17's builds + 21), 69 on sale
   for the background check. The rerun's order-site check: 55 products the store needs are missing on the Egypt
   connector site, so the owner's "Taager add all" for Egypt is needed.
+- 20 Dec 19:15, **Egypt done** (steps 1-5). Twins 0 after `20261220193000_s18_eg_twins2.sql` (PR #648). Live QA every
+  product (run 50664381114): 175 checks, 0 problems, sitemap 87 of 87. Shown / unpaused: sa 366/393, ae 65/72, om 84/92,
+  eg 87/102, iq 196/235. Owner: "Taager add all" for Egypt (55 missing on the connector site); Duet list
+  `market-check-priced-up-egypt-2026-12-20.md`. **Next: Saudi** (steps 1-5) tomorrow morning.
