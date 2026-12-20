@@ -111,3 +111,16 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
 - 18 Dec: this file written; approvals card answered (approve all). Wake-up scheduled for Sat 19 Dec 23:10 Beirut
   (21:10 UTC); from then, a check for `market-check-verdicts-*-2026-12-19-*.md` every 30 minutes.
 - 20 Dec: checks stopped (wake-up deleted). Owner's fill-week rules recorded in CLAUDE.md and here.
+- 20 Dec, rule 1 settled with the owner: Taager's catalogue has no separate default price (the build's "default selling
+  price" is Taager's minimum), and Taager's profit at the minimum is under the floor for almost every product, so the
+  owner chose: **priced up = more than 40% over Taager's minimum**. `price_check` with `price_check_pct` 40 already
+  enforces that; no guard change. PR #612 (rules) merged.
+- 20 Dec, **UAE step 1** (run a98ed111, 14 pages): 13 published (`control/ae-s18-1-publish.json` 2 shown;
+  `ae-s18-1-publish-hidden.json` 11 published hidden: their reused pages carried `main_ok` false). 7653 (1.44x the
+  minimum) priced up: to Duet. **UAE step 2**: 9 hidden picture passes of `market-check-ae-queue-2026-12-16-hidden.md`
+  (5578, 6413, 6907, 8443, 10436, 11156, 18615, 21723, 22826) back on sale; 11868 (2.48x) priced up: to Duet.
+  Migration `20261220120800_s18_ae_pictures.sql` (PR #613, applied 04:58 UTC) put session 17's approved photo first on
+  all 22 and recorded it; UAE rerun. Result: 10 shown at once; **12 hidden by the order-site check** (not on the UAE
+  connector site yet: 5574, 5852, 6345, 10381, 11885, 12110, 14016, 18417, 22791, 22836, 22840, 22842). They come back
+  after the owner's **"Taager add all" for UAE**. UAE shown: 56.
+- Duet file for priced-up products: `docs/handoff/market-check-priced-up-2026-12-20.md` (UAE: 7653, 11868).
