@@ -223,3 +223,21 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
     14495's wording was in Taager's description, not our page. Egypt pick 14903 (unpublished) lists those words only
     as claims to avoid.
   - Migration `20261220094500_s18_ae_duet_verdicts.sql` does all of the above and reruns UAE.
+- 20 Dec, **Oman step 1**: run 45a84445, 12 pages published hidden (`control/om-s18-1-publish.json`, `main_ok` false on
+  reused pages); 19548 stays out (refused at the page step). All 12 priced 1.05-1.13x the minimum: none priced up.
+  **Oman step 2**: the 6 picture passes of `market-check-om-queue-2026-12-16-hidden.md` (11593, 11678, 14022, 17027,
+  19170, 21254). 21289 (DLC cooker) is hidden by the order-site check, not its picture. Migration
+  `20261220101500_s18_om_pictures.sql` puts session 17's approved photo first on all 18 and reruns Oman.
+- 20 Dec, **Oman step 3** (re-judge under rule 2): 48 products (22 hidden for their picture, 26 left out in session 16)
+  judged by 4 helpers (`JUDGE-BRIEF-S18.md`), every pass checked by me: **29 pass**, 19 fail. Overruled: 15713 (Geepas
+  print on the cooler, a big brand Taager's data does not name; plus a "2-year warranty" badge) and 17309 (thumb-size
+  camera: too close to the closed CCTV category). Fails: 15712 (DENX only in the ad text), 15720 (breo look-alike),
+  15992 (pump not shown), 16176 (table part not shown), 16580 (photos show 5 tiers, title 4), 16929 (hair-growth promise),
+  18550 (Silver Crest print), 20349 and 22271 (the only set photo says «بسعر خاص» / «عرض»), 11595 (can cut off), 11674 and
+  16184 (another shop's watermark), 16955 (STRAUSS brand), 20918 (Makita trade dress), 21253 (no whole photo), 21651
+  (photo shows a different product), 22363 (photo shows another product, «عرض»).
+  - 11 hidden listings back on sale (`20261220104500_s18_om_rejudge_restore.sql`): 11590, 12794, 16040, 16179, 16571,
+    19354, 19485, 21176, 21244, 22094, 22174. 18826 and 21155 pass but their judged photo is no longer in the listing's
+    media: still hidden.
+  - 16 passes need pages (step 3 build): 15722, 16573, 16956, 17010, 17482, 18823, 18827, 19016, 19492, 19825, 20399,
+    21108, 21250, 21291, 21765, 22566.
