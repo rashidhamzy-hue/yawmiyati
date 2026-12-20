@@ -375,3 +375,7 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   hidden until they are** (4944, 9742, 10018, 10667, 12535, 14719, 15599, 15643, 15693, 15826, 15961, 16055, 16056,
   16130, 17194, 17214, 18141, 18220, 18629, 19139, 19154, 19622, 19788, 20552, 20582, 20976, 21353, 21747, 21804, 21805,
   22117, 22272, 23036). Egypt shows 77. The nightly run puts each back as soon as the site lists it.
+- 20 Dec 21:20, owner ran **"Taager add all" for Egypt again**; rerun `20261220210500_s18_eg_rerun_after_add_all_2.sql`.
+  25 more back on the store: **Egypt shows 102**. Still not on the connector site, hidden until they are (left to the
+  nightly run): 19139, 19154, 19622, 19788, 20552, 20582, 20976, 21353.
+  Shown per store at day end: sa 366, ae 65, om 84, eg 102, iq 196. **Next: Saudi** (steps 1-5) tomorrow morning.
