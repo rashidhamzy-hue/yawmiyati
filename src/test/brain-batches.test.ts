@@ -334,7 +334,8 @@ describe("audience screen",()=>{
   expect(audienceCheck({title:"إطارات سيارة مقاس 15"})).toContain("vehicle_parts");
   // Tyre care and tyre pumps are car accessories (owner, 20 Dec 2026).
   for (const title of ["• ضاغط هواء محمول لنفخ الاطارات - Portable air compressor to inflate tires",
-    "• رافعة سيارة مزودة ب بمنفاخ للاطارات", "كمبروسر و باوربانك", "دريل كفرات لاسيلكي", "ملمع اطارات السيارة"]) {
+    "• رافعة سيارة مزودة ب بمنفاخ للاطارات", "كمبروسر و باوربانك", "دريل كفرات لاسيلكي", "ملمع اطارات السيارة",
+    "• عرض حبتين رقع إطار الكفرات", " Tire Repair Plugs – 10 Pieces", "• منفاخ اطارات مزود بباور بانك للجوال", " 288W Car Tire Air Compressor with 6-Month Warranty "]) {
     expect(audienceCheck({title})).toEqual([]);
   }
   expect(audienceCheck({title:"كمبروسر هواء 50 لتر"})).toContain("off_brand");
