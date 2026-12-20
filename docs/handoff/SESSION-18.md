@@ -370,3 +370,8 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   product (run 50664381114): 175 checks, 0 problems, sitemap 87 of 87. Shown / unpaused: sa 366/393, ae 65/72, om 84/92,
   eg 87/102, iq 196/235. Owner: "Taager add all" for Egypt (55 missing on the connector site); Duet list
   `market-check-priced-up-egypt-2026-12-20.md`. **Next: Saudi** (steps 1-5) tomorrow morning.
+- 20 Dec 20:55, owner ran **"Taager add all" for Egypt**; rerun `20261220194500_s18_eg_rerun_after_add_all.sql` (PR #650).
+  The site read now works: 6 products came back, but **33 published today are not on the Egypt connector site and are
+  hidden until they are** (4944, 9742, 10018, 10667, 12535, 14719, 15599, 15643, 15693, 15826, 15961, 16055, 16056,
+  16130, 17194, 17214, 18141, 18220, 18629, 19139, 19154, 19622, 19788, 20552, 20582, 20976, 21353, 21747, 21804, 21805,
+  22117, 22272, 23036). Egypt shows 77. The nightly run puts each back as soon as the site lists it.
