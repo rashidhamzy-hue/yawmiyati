@@ -173,3 +173,16 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   (the kit photo shows a charger and cables the data does not list). Prices 1.12-1.32x the minimum. Published
   (`ae-s18-4-publish-hidden.json`, `ae-s18-4-publish.json`); migration `20261220064500_s18_ae_step4_pictures.sql` pins
   the judged photo on all 6 and withdraws the set.
+- 20 Dec: migration `20261220064500_s18_ae_step4_pictures.sql` (PR #618) applied: the 6 step 4 products shown, the set
+  withdrawn. **UAE step 5 checks: all 0**: twins 0, unapproved pictures 0, integrity 0 (61 shown in its count), price
+  proof for UAE 0 rows. UAE live QA with every product (run 50588471847): 121 product pages, 0 problems; sitemap 60 of 60.
+  **UAE done.** Owner: run **"Taager add all" for UAE** (23 products wait on the order-site check).
+- End of day 20 Dec: shown sa 393, ae 69 (+23 after "Taager add all"), om 50, eg 56, iq 133. Next: Oman, steps 1-5.
+
+### UAE still open (for the owner or a later pass)
+- Waiting for Duet (priced up, more than 40% over Taager's minimum): 7653, 11868, 5840, 12216
+  (`market-check-priced-up-2026-12-20.md`).
+- 11266 (Karseell collagen hair mask, single) held as a possible duplicate of 11268 (two-pack, hidden for its picture):
+  publish 11266 with `not_duplicates` only if 11268 is retired, else keep one card.
+- 15245 (solar camping lantern): its listing's photos changed since judging; judge the current photos.
+- The nightly `market_price` hide still uses the 15% rule, while the fill week checks at 1.30x: flagged to the owner.
