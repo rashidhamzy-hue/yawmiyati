@@ -349,3 +349,20 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   21804, 22506, 23036. Left out: LED lamps, parking sensor, ignition buttons, valve caps, shock guard (car parts); CarPlay
   screens; 10655 (handheld console with 500 built-in games); 10572 (Transformers); 2- and 3-packs of 8069; bundles mixing
   unrelated items.
+- 20 Dec 18:15-19:10, **Egypt steps 3 and 4** (build 74f3e1fd, 75 ids; 66 selected; 34 new pages by 4 helpers, whose
+  prompt said power tools, car accessories and dash cams are now sold). Helpers refused 6: 21832 and 13939 (no product
+  data), 8754 (random shape and colour), 2347 (bumper lip: a car part), 13097 (exterior fog lamp: a car part), 22506
+  (drill in another big brand's yellow-and-black look). Build left out 1006 (market below minimum), 9402 off-brand,
+  17677 and 21039 (tier dearer than singles), 16411 (near-duplicate of 7612), 11201 and 11513 (cost far from similar),
+  18964 and 20158 (same family as a stronger offer). **21 priced more than 1.40x the minimum, not published (to Duet):**
+  259, 302, 605, 619, 2525, 2779, 3009, 3595, 4445, 4538, 7151, 8098, 9004, 9521, 9686, 10020, 14029, 15535, 17589,
+  19923, 20551. 13367 (bare TOTAL drill) is the same drill as the 11828 kit: not published (one card per product).
+  Published 38 (`control/eg-s18-3-publish*.json`; four held look-alikes published with `not_duplicates` after a side
+  look: 18141, 20582, 13701, 11178). Pictures (`20261220190000_s18_eg_step3_pins.sql`, PR #647): 27 back with a judged
+  lead (21 step-3 verdicts; new picks 9383, 10018, 14005, 18141, 19154, 21804), 6 shown pages keep only clean photos.
+  Still hidden: 1070 (dent collages only), 11168 (extra battery shown), 11828 (one battery of two), 13464 (no photo
+  with the polish bottles), 16814 (no photo with the headlight restorer). Look-alike verdicts for 3 pairs
+  (`20261220193000_s18_eg_twins2.sql`). Egypt after the rerun: shown 87, picture check 0 unapproved, integrity 0.
+  Duet list `market-check-priced-up-egypt-2026-12-20.md`: 48 priced up (27 from session 17's builds + 21), 69 on sale
+  for the background check. The rerun's order-site check: 55 products the store needs are missing on the Egypt
+  connector site, so the owner's "Taager add all" for Egypt is needed.
