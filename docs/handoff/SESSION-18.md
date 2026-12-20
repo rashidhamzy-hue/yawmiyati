@@ -186,3 +186,9 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   publish 11266 with `not_duplicates` only if 11268 is retired, else keep one card.
 - 15245 (solar camping lantern): its listing's photos changed since judging; judge the current photos.
 - The nightly `market_price` hide still uses the 15% rule, while the fill week checks at 1.30x: flagged to the owner.
+- 20 Dec 06:10 UTC: owner ran "Taager add all" for UAE; UAE rerun (migration `20261220061500_s18_ae_rerun_after_add_all.sql`,
+  PR #620): 14 back on sale, **UAE shown 83**. **9 are still not on the UAE connector site** (WooCommerce), so they
+  stay hidden: 22836 (030103FM0099), 22842 (030402EM0002), 22840 (040401DJ0099), 22791 (07CW0099), 18417
+  (UA030401BODN99N), 7183 (UA030107FCSP99), 14495 (UA040303YZNW99), 19491 (UA040304OBM099), 20068 (UA050AL200100).
+  All are orderable at Taager. Four have SKUs without the usual "UA" prefix. Owner: check these on Taager's
+  UAE "add all" page (they may need adding one by one), then they come back at the next UAE run.
