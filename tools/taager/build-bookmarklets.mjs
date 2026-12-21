@@ -9,3 +9,5 @@ for (const name of ["add-all.js", "sync.js", "recorder.js"]) {
   new Function(one); // syntax check
   console.log(`--- ${name} (${one.length} chars)\njavascript:${one}\n`);
 }
+// add-all.bookmarklet.txt holds the add-all line ready to paste into the bookmark (the owner copies it from GitHub with
+// "Copy raw file"): rebuild it after changing add-all.js:  node tools/taager/build-bookmarklets.mjs | sed -n 2p | tr -d '\n' > tools/taager/add-all.bookmarklet.txt
