@@ -60,7 +60,10 @@ SAR). All are priced at most 1.40 x Taager's minimum.
 - **wellness (18)**: 4250, 6888, 8080, 12680, 13589, 16451, 17149, 17538, 17600, 20243, 20892, 21724, 21993, 22136,
   22362, 22384, 22609, 22941
 
-## List 3: on sale, market evidence older than 14 days (please re-check first)
+## List 3: on sale, market evidence older than 14 days
+
+**21 Dec, owner: Duet's market checks are stopped for this week. The market check moves to just before ads, only
+for the products the owner picks to advertise. List 1 stays off sale.**
 
 The nightly price audit flags these 33 Saudi products as "stale evidence": the cheapest seller we hold on file was read
 17 to 20 days ago. Their prices are not wrong by any rule; only the market reading is old. Same rule: our door price is

@@ -63,7 +63,9 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   main picture is the single product's, is a duplicate. `store_twin_candidates(store)` must return no rows; a publish
   holds look-alike picks (`brain_run_twin_hold`); verdicts live in `store_duplicate_reviews`.
 - **Fill-week rules (owner, 20 Dec 2026; they override the bullets below where they differ, `docs/handoff/SESSION-18.md`)**:
-  1. *Publish first, check afterwards.* A product with a passing picture goes on sale without a market verdict. Duet
+  1. *Publish first.* **Duet's market checks are stopped for the fill week (owner, 21 Dec 2026: Noon cannot be read
+     cheaply); the market check moves to just before ads, only for the products the owner picks to advertise. Products
+     priced more than 40% over Taager's minimum stay off sale.** Earlier wording: *Publish first, check afterwards.* A product with a passing picture goes on sale without a market verdict. Duet
      checks in the background at **1.30×** (cheapest identical item plus that shop's delivery); a fail is retired as
      "dearer than market". Exception: a product **priced up**, meaning more than 40% over Taager's minimum (owner's choice,
      20 Dec), still needs a Duet pass before it is published (`price_up` with Duet's note). `price_check` with

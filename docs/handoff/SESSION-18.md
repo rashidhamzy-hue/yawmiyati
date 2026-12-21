@@ -416,3 +416,12 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   Deferred to the next days (pace): Saudi steps 2-4 (37 hidden with a picture pass, ~580 picture fails, the tyre-care
   build incl. 16966) and studio pictures for 21704, 22065, 22416, 22715. Owner: **"Taager add all" for Saudi** (405
   missing on ops-sa), then I rerun Saudi. Day note: `update-2026-12-21-session-18.md`.
+- 21 Dec 06:30, owner: "Taager add all" for Saudi crashed Chrome four times (out of memory, 405 picks). (1) The 403 still
+  needed (5013 and 20026 retired since) given to the owner as 9 `ym:sa:` lists of up to 50, from `woo_site_checks.missing`.
+  (2) `tools/taager/add-all.js` v8: at most 50 a run; a pick list opens product pages one by one without scrolling the
+  card page and copies the rest after 50; card scrolling stops at 800 (browser test: 53 picks → 50 added, 3 copied).
+  (3) Owner: Duet's market checks stopped for this week; the market check moves to just before ads, only for the products
+  the owner picks to advertise; 7059, 7356, 12439, 12756 stay off sale (CLAUDE.md fill rule 1 updated). (4) /admin
+  "Could not load daily offers": `store_daily_offer_state('sa')` took 8.3 s (signed-in limit 8 s);
+  `20261221150000_s18_daily_offers_list_speed.sql` computes its d0 step once: 2.4 s, same rows. Next: owner's add-all
+  batches, Saudi rerun, then Saudi steps 2-4 at today's pace.
