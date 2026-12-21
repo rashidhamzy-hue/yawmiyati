@@ -409,3 +409,10 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   umbrella) and 20026 (near-copy of the 20027 cutter bundle) retired, 118 recorded as different
   (`20261221133000_s18_sa_twins.sql`). Duet list `market-check-priced-up-sa-2026-12-21.md`: 4 priced up (7059, 7356,
   12439, 12756; 5780 was refused by its helper), 407 on sale for the background check.
+- 21 Dec 05:05-06:05, Saudi day closed. Price audit "33 flagged of 763": all `stale_evidence` (seller readings 17-20
+  days old), no price rule broken; listed as List 3 in `market-check-priced-up-sa-2026-12-21.md` for Duet. Live QA
+  every product (run 50733240111): sitemap 761 of 761; 390 px 761 pages, 0 problems; desktop pass cut by the 50-minute
+  workflow limit (raised to 110). Shown: sa 761 / 799, ae 67 / 74, om 84 / 92, eg 102 / 117, iq 196 / 235.
+  Deferred to the next days (pace): Saudi steps 2-4 (37 hidden with a picture pass, ~580 picture fails, the tyre-care
+  build incl. 16966) and studio pictures for 21704, 22065, 22416, 22715. Owner: **"Taager add all" for Saudi** (405
+  missing on ops-sa), then I rerun Saudi. Day note: `update-2026-12-21-session-18.md`.
