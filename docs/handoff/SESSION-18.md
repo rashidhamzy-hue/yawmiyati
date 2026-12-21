@@ -387,3 +387,17 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   repair 10163, 10225, 19722, 19989. (2) The upper-case .PNG/.JPG photo fix waits (one product). (3) Duet now checks all
   stores in risk order and writes `market-check-verdicts-risk-2026-12-20-part-<n>.md`; when the owner says a part is on
   main, apply it with our actual shown price, as for UAE.
+- 21 Dec 04:00-05:00, **Saudi step 1** (owner: "Start Saudi now, steps 1-5 … keep to about 15% of the weekly plan").
+  Seven held session-17 builds published (`control/sa-s18-1-*`, all with `price_check` 40): about 260 shown and 64
+  hidden for their picture. Left out: picture holds 21432, 21922, 18005, 10170, 22397, 20272, 21649, 13352; session-17
+  refusals; priced more than 1.40x Taager's minimum (Duet first): 7059, 7356, 12439, 12756.
+  **Look-alike holds**: 104 held, each looked at side by side with the listed product. 90 published with
+  `not_duplicates` (`control/sa-s18-dup-*`: 76 shown, 14 hidden for their picture). Left out as the same product:
+  8739 (=18659 inflatable sofa), 12714 (=12836 stick, colour), 15920 (=22367 lighthouse lamp), 18274 (=19034
+  toothpaste), 20219 (single of the 4-pack 21630), 20420 (=21778 flood light, brand print), 20598 (=20599 hot-air
+  brush), 21953 (=22131 sealant), 21892 (colour of 17566 table set), 17942 (50 ml of 16132 oil); 21643 left out as a
+  look-alike of a power-tool brand's work light; 18005, 20272, 22397 picture holds.
+  **Pictures** (`20261221120000_s18_sa_step1_pictures.sql`): 39 pages lead with session 17's studio picture
+  (manifests `studio/sa-s17-5`, `sa-s17-6`, each looked at), 35 with the Taager photo the 15 Dec queue approved (each
+  looked at again). Still hidden for their picture: 21704, 22065, 22416, 22715 (studio pictures not made yet).
+  Saudi before this migration: 729 shown.
