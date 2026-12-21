@@ -105,10 +105,10 @@ const KILL_DESCRIPTION: [string, RegExp][] = [
 // smartwatches, car parts, CCTV and fashion stay closed.
 const NOT_FOR_AUDIENCE: [string, RegExp, RegExp | null][] = [
   // Tyre care and tyre pumps are car accessories, not parts (owner, 20 Dec 2026): an inflator, a compressor, a pressure
-  // gauge, a tyre shine or cleaner, a puncture repair kit, or a cordless wheel-nut drill passes even when its title names tyres or a car jack.
+  // gauge, a tyre shine or cleaner, a puncture repair kit, or a cordless wheel-nut drill passes (Taager also calls a pump «ماطور هواء») even when its title names tyres or a car jack.
   // Tyres themselves, engine oil and motorcycles stay out.
   ["vehicle_parts", /دراجه ناريه|موتوسيكل|اطارات|كفرات|زيت (?:ال)?محرك|بطاريه سياره|اشتراك (?:بطاريه|سياره)|بادئ تشغيل|رافعه سياره|كوريك|motorcycle|\btyres?\b|\btires?\b|engine oil|jump starter|car jack/,
-    /نفخ|منفاخ|ضاغط|كمبروسر|ضغط (?:ال)?هواء|مقياس (?:ال)?ضغط|تلميع|ملمع|لمعان|منظف|دريل|مفك|رقع|ترقيع|لاصق|inflat|compressor|\bpumps?\b|pressure gauge|shine|polish|cleaner|impact wrench|repair|patch|plugs?\b/],
+    /نفخ|منفاخ|ضاغط|كمبروسر|ما[طت]ور هواء|ضغط (?:ال)?هواء|مقياس (?:ال)?ضغط|تلميع|ملمع|لمعان|منظف|دريل|مفك|رقع|ترقيع|لاصق|inflat|compressor|\bpumps?\b|pressure gauge|shine|polish|cleaner|impact wrench|repair|patch|plugs?\b/],
   // Fill-week rule 3 (owner, 20 Dec 2026): power tools and gaming gear are sold now. A games console itself is a brand device
   // (like a phone) and stays out; an accessory that only names a console ("stand for PS5", "متوافق مع بلايستيشن") is fine.
   ["game_console", /بلايستيشن|بلاي ستيشن|اكس بوكس|نينتندو|(?:^|\s)(?:بي اس|ps) ?[2-5](?:\s|$)|playstation|\bxbox\b|nintendo/,
