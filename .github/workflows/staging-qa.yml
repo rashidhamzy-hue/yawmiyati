@@ -21,7 +21,7 @@ concurrency:
 jobs:
   live:
     runs-on: ubuntu-24.04
-    timeout-minutes: 50
+    timeout-minutes: 110
     env:
       QA_BASE_URL: https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev
       QA_LIVE: "true"

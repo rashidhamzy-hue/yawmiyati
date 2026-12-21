@@ -59,3 +59,45 @@ SAR). All are priced at most 1.40 x Taager's minimum.
   20383, 20436, 20604, 20833, 20955, 21097, 21596, 21631, 21690, 21695, 21797, 22015, 22021, 22048, 22510, 22882
 - **wellness (18)**: 4250, 6888, 8080, 12680, 13589, 16451, 17149, 17538, 17600, 20243, 20892, 21724, 21993, 22136,
   22362, 22384, 22609, 22941
+
+## List 3: on sale, market evidence older than 14 days (please re-check first)
+
+The nightly price audit flags these 33 Saudi products as "stale evidence": the cheapest seller we hold on file was read
+17 to 20 days ago. Their prices are not wrong by any rule; only the market reading is old. Same rule: our door price is
+the price below plus SAR 28; fail above 1.30x the cheapest identical item at a real shop plus its delivery.
+
+| Taager id | SKU | Our price (SAR) |
+|---|---|---|
+| 4320 | SA030102PRJC99 | 109 |
+| 4458 | SA050301PM0099 | 149 |
+| 5422 | SA050202ELDHPD | 139 |
+| 10568 | SA050302VI0099 | 129 |
+| 11988 | SA050103RP0099 | 199 |
+| 12307 | SA051001UG0099 | 229 |
+| 12673 | SA030107JM0099 | 399 |
+| 13197 | SA030104HO0099 | 189 |
+| 14723 | SA050502SP0099 | 139 |
+| 14814 | SA030101XY0000 | 159 |
+| 15026 | SA040104WT0099BH | 119 |
+| 15942 | SA040108EHM0099 | 139 |
+| 15944 | SA040108BCML0099 | 349 |
+| 15951 | SA050311010099 | 649 |
+| 16158 | SA040103SGH0000 | 119 |
+| 16711 | SA030101009QR9 | 749 |
+| 16788 | SA030403WR0099 | 209 |
+| 16821 | SA0301010QX099 | 289 |
+| 17294 | SA050302W0U092 | 349 |
+| 17661 | SA050090RT10099 | 449 |
+| 18834 | SA030401WTG399 | 169 |
+| 18884 | SA04010800NECK3100 | 209 |
+| 18940 | SA03001010099 | 499 |
+| 18944 | SA0101R520099 | 169 |
+| 19085 | SA04030300VOLC00 | 99 |
+| 19121 | SA030403BCM399 | 209 |
+| 19568 | SA030401OZV299 | 799 |
+| 19764 | SA030402CIB999 | 129 |
+| 19824 | SA04010400GEM00 | 149 |
+| 20889 | SA030107JWI199 | 109 |
+| 20910 | SA030104XXJ999 | 159 |
+| 21954 | SA030108WLO099 | 149 |
+| 21973 | SA050108WZSHLB0000 | 299 |
