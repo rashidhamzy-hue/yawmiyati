@@ -401,3 +401,11 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   (manifests `studio/sa-s17-5`, `sa-s17-6`, each looked at), 35 with the Taager photo the 15 Dec queue approved (each
   looked at again). Still hidden for their picture: 21704, 22065, 22416, 22715 (studio pictures not made yet).
   Saudi before this migration: 729 shown.
+- 21 Dec 05:00-05:40, Saudi step 1 closed. `20261221120000_s18_sa_step1_pictures.sql` (PR #656) put 74 hidden pages back
+  (Saudi 802 shown). The picture check then showed 329 shown pages with no recorded picture (published with the helper's
+  approved main, but not recorded): `20261221130000_s18_sa_step1_record_pictures.sql` (PR #657) records the main
+  picture, the clean gallery and the section of 328 and hides 19409 (3 bottles; no clean photo shows all three).
+  Picture check 0 unapproved, integrity 0. Look-alike check: 120 pairs, each looked at; 5013 (= 13017 windscreen
+  umbrella) and 20026 (near-copy of the 20027 cutter bundle) retired, 118 recorded as different
+  (`20261221133000_s18_sa_twins.sql`). Duet list `market-check-priced-up-sa-2026-12-21.md`: 4 priced up (7059, 7356,
+  12439, 12756; 5780 was refused by its helper), 407 on sale for the background check.
