@@ -447,3 +447,20 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   name "." or pairs judged this morning. Shown: sa 903 / 944, ae 67 / 74, om 84 / 92, eg 102 / 117, iq 196 / 235.
   Republishing a bundle clears its bundle-picture approval: 21508 and 21586 recorded again
   (`20261221210000_s18_sa_bundle_pictures.sql`). Not done today (pace): step 3 (59 hidden for their picture plus the ~580 picture fails), step 4 (the tyre-care build).
+- 21 Dec 18:40-19:30, owner: "Ran add all for 21704 and 22015. Rerun Saudi. Start the tyre-care build (step 4), then
+  stop for today." Saudi rerun (`20261221220000`): 21704 shown; 22015 (SA03010SRUI799) still missing on ops-sa though
+  orderable at Taager: left to the nightly run. **Picker word list** (PR #668, deployed): «ماطور/ماتور هواء» (air pump)
+  no longer reads as a car part. **Saudi step 4**, build ff80c679 (session mode, 2 helpers): left out 7557, 9005, 9482,
+  10225, 10308 (not orderable at Taager), 10163 (near-copy of 19722 and under the floor), 19563 (BOSS wrench in Bosch's
+  look, refused by its helper); 9675 and 13460 were dropped by the old word list (a second build for them next time).
+  Six pages written; leads looked at full size: 11012, 15031, 17574 clean, 13289 with Taager's sales text: pass;
+  16966 (no photo shows the ten plugs the title names) and 19722 (the only whole-set photo has a discount badge) stay
+  hidden for their picture. 15031 was held as a twin of 20879 (pump with hand vacuum): a jump starter, different,
+  published with `not_duplicates` and recorded. Lesson: `publish_for_studio` takes only picks whose main photo failed
+  (`main_ok` false); a pick with a passing main photo needs `publish` (17574 was silently left out the first time).
+  `20261221230000_s18_sa_tyre_pictures.sql` (PR #669) pins the four leads and reruns Saudi; the four now wait for the
+  order site (`ym:sa:11012,13289,15031,17574`). Checks after: picture 0 unapproved, look-alikes 0, integrity 0.
+  Sections under 3 shown products: ae grooming 1, organize 1, tools 1; eg beauty 2, grooming 2, organize 2; om
+  cleaning 2, grooming 2, kids 2, organize 2, tools 2; sa and iq none (a section under 3 is not listed in the menu).
+  Shown: sa 904 / 945, ae 67 / 74, om 84 / 92, eg 102 / 117, iq 196 / 235. Next (22 Dec, ~15%): Saudi step 3, first the
+  61 hidden for their picture, then the ~580 picture fails, best-selling sections first; build 4b (9675, 13460).

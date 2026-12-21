@@ -26,7 +26,16 @@
   The morning fix briefly took 9 pages out of their section; put back the same hour (PR #664).
 - **Look-alikes**: 30 new candidate pairs looked at side by side; all different products.
 
+- **Evening, Saudi step 4 (tyre care)**: picker fixed so air pumps («ماطور هواء») count as car accessories. Six pages
+  written; four pass the picture rule (11012 tyre repair kit, 13289 tyre shine, 15031 jump starter with pump, 17574
+  twin-cylinder compressor) and wait for the order site; 16966 and 19722 stay hidden for their picture. Left out:
+  5 not orderable at Taager, 10163 (near-copy, under the floor), 19563 (brand look-alike). 9675 and 13460 next time.
+- **Sections with under 3 shown products** (not listed in the menu until they reach 3): UAE grooming 1, organize 1,
+  tools 1; Egypt beauty 2, grooming 2, organize 2; Oman cleaning 2, grooming 2, kids 2, organize 2, tools 2. Saudi and
+  Iraq: none.
+
 ## Checks (Saudi)
+- After step 4 (rerun 19:22 UTC): picture check 0 unapproved; integrity 0; look-alike pairs 0.
 - After step 2 (rerun 10:20 UTC): picture check 0 unapproved; integrity 0; look-alike pairs 0; price audit 38 of 903,
   all "stale evidence" (no price rule broken).
 - Picture check 0 unapproved; integrity 0; look-alike pairs 0.
@@ -38,7 +47,7 @@
   raised to 110 minutes in this PR.
 
 ## Shown per store now (on the store / unpaused)
-Saudi **903 / 944** (761 this morning, 366 yesterday) · UAE 67 / 74 · Oman 84 / 92 · Egypt 102 / 117 · Iraq 196 / 235.
+Saudi **904 / 945** (903 at noon) (761 this morning, 366 yesterday) · UAE 67 / 74 · Oman 84 / 92 · Egypt 102 / 117 · Iraq 196 / 235.
 
 ## Pace
 Saudi's step 1 alone more than doubled the store, so the rest of Saudi waits for the next days, as the owner asked
@@ -53,6 +62,7 @@ number, then the owner's switches (ordering, indexing).
 
 ## What the owner must do
 1. Done: the 9 Saudi add-all batches.
-2. **"Taager add all" for Saudi, one small batch**: `ym:sa:21704,22015` (the only two Saudi products missing from ops-sa;
-   both stay hidden until they are there).
-3. Duet's checks are stopped this week (owner, 21 Dec); the Duet file stays for the pre-ads check.
+2. Done: `ym:sa:21704,22015` (21704 shown; 22015 still missing on ops-sa, left to the nightly run).
+3. **"Taager add all" for Saudi, one small batch**: `ym:sa:11012,13289,15031,17574` (the four tyre-care products; shown
+   after the next Saudi run once they are on ops-sa).
+4. Duet's checks are stopped this week (owner, 21 Dec); the Duet file stays for the pre-ads check.
