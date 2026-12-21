@@ -425,3 +425,24 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   "Could not load daily offers": `store_daily_offer_state('sa')` took 8.3 s (signed-in limit 8 s);
   `20261221150000_s18_daily_offers_list_speed.sql` computes its d0 step once: 2.4 s, same rows. Next: owner's add-all
   batches, Saudi rerun, then Saudi steps 2-4 at today's pace.
+- 21 Dec 10:00-10:45, owner: "all 9 saudi batches added". Saudi rerun (`20261221160000`): order site missing only
+  22015 (SA03010SRUI799) and, after step 2, 21704 (SA030104WWZ399).
+  **Page figures** (`20261221170000_s18_sa_page_figures.sql`, PR #663): 8 pages with a figure Taager's data does not
+  give and 1 feminine verb («لُفّي») fixed. Mistake found afterwards: the fix sent each page's shown text to
+  `brain_revise_page_core`, which reads the section from the page's own content, so the 9 lost their section;
+  `20261221190000_s18_sa_sections_twins.sql` (PR #664) put each back from `extras.section_ok`. Lesson: always revise
+  from the approved content (`brain_product_analysis.content`), never from `brain_listings.page`.
+  **Saudi step 2** (`20261221180000_s18_sa_step2_pictures.sql`, PR #663): the 205 products hidden for their picture
+  judged again under fill-week rule 2 by 4 helpers (`JUDGE-BRIEF-S18.md`); 150 passes, each lead looked at full size.
+  Left out: 18814 (video walkie-talkie: cameras stay out), 22436 and 4988 (feminine sales text on the photo). 147 pinned
+  (34 clean, 113 with Taager's sales text; 7 bundles with a lead showing every piece: 18509, 21508, 22897, 21586, 22925,
+  21630, 20685). 146 shown; 21704 waits for the order site. 59 still hidden for their picture (step 3).
+  After the rerun: picture check 0 unapproved; 30 look-alike pairs, each looked at side by side, all different
+  (`20261221190000`, `20261221200000_s18_sa_twins2.sql`); the page check (Integrity export + `integrity-pages.ts`)
+  found 10 newly shown pages with a figure Taager's text does not give: 21879's 3 attachments and 21586's 4 bottles are
+  on Taager's photos (figures_ok); 21586's photo says 500 g a bottle, the page said 500 ml (corrected); the rest taken
+  off the page (2 in 1, SUS 304, 3 ways, 5 litres, 134 cm, 360°). Integrity 0. Price audit "38 flagged of 903", all
+  `stale_evidence`. The store check's "same product twice" lists products sharing a Taager name: the new pair
+  22374 / 10767 (boxing machines) are different (6-pad octagon vs 4-pad board); the rest are Taager's placeholder
+  name "." or pairs judged this morning. Shown: sa 903 / 944, ae 67 / 74, om 84 / 92, eg 102 / 117, iq 196 / 235.
+  Not done today (pace): step 3 (59 hidden for their picture plus the ~580 picture fails), step 4 (the tyre-care build).
