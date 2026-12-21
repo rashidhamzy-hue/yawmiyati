@@ -445,4 +445,5 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   `stale_evidence`. The store check's "same product twice" lists products sharing a Taager name: the new pair
   22374 / 10767 (boxing machines) are different (6-pad octagon vs 4-pad board); the rest are Taager's placeholder
   name "." or pairs judged this morning. Shown: sa 903 / 944, ae 67 / 74, om 84 / 92, eg 102 / 117, iq 196 / 235.
-  Not done today (pace): step 3 (59 hidden for their picture plus the ~580 picture fails), step 4 (the tyre-care build).
+  Republishing a bundle clears its bundle-picture approval: 21508 and 21586 recorded again
+  (`20261221210000_s18_sa_bundle_pictures.sql`). Not done today (pace): step 3 (59 hidden for their picture plus the ~580 picture fails), step 4 (the tyre-care build).
