@@ -102,7 +102,7 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
     Fix live 11:08 UTC (PR 690): home, sections and search show products; the sitemap lists 1,099.
 25. **Live QA of Saudi, every product, in four slices**: 1/4, 3/4 and 4/4 clean, 0 problems at 390 and 1280 px (runs 51042117059, 51049562830,
     51054418967). 2/4 stopped at 11:45 after pages in a row did not open (run 51047290418): from 11:42 to 11:45 the database cancelled 38 statements
-    and the Saudi snapshot rebuild (about 25 s, every nine minutes) took 123 s. The cause of that one slow rebuild is not in the logs. The five pages
+    and the Saudi snapshot rebuild (about 25 s, every nine minutes) took 123 s. The cause: item 30. The five pages
     named open normally afterwards.
 26. **Hidden for their picture outside Saudi (42)**: session 18 judged them again under the rule of 20 Dec, but `paused.reason` still carries the text of
     11-14 Dec; do not read it as the current verdict. Three have new files since: Egypt's TOTAL drill and Iraq's welder a video only, Iraq's bubble gun
@@ -112,3 +112,21 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
     the data 22,000), 23120 (the only photo of the whole set says «عرض خاص»), 17612 and 16966 (a video only).
 28. **Lighthouse on yawmiyati.shop** (run 51065479862): accessibility and best practices 100 on the Saudi pages; the scores per page are in the
     run's log. SEO 66-69 because indexing is off. Saudi pages that read the whole catalogue carry a document of about 160 KB (offers, search, sets).
+29. **Order-site reruns after "add all"** (`20261222240000`): UAE 76 shown (8172 and 15239 back, tools reaches 3), Saudi 1,104 (9635, 14578, 20370, 22269,
+    23186 back; 22015 is gone from Taager's catalogue), Oman 88 (22566 back). Seven look-alike pairs and one bundle picture looked at
+    (`20261222270000`). All three stores: pictures 0, look-alikes 0, integrity 0.
+30. **The slowdown of 11:42 UTC, cause**: a prepared copy stopped counting 10 minutes after it was built. When the Saudi rebuild was late, every visitor's
+    request computed the whole store for itself (14 to 16 s of database time each at 1,100 products), which starved the rebuild. What made that first
+    rebuild late is not proven.
+31. **Fix in three migrations**: `20261222250000` (a late rebuild is answered from the copy, never by live computation, unless a store has no copy),
+    `20261222280000` (the check of a held copy costs 10 ms instead of 0.3 to 3.9 s, costs and deals are computed once per rebuild), both applied;
+    `20261222300000` (an unchanged store is rebuilt every 20 minutes instead of every 9) **merged, NOT applied**: the database was unreachable.
+    All 69 database tests pass.
+32. **The proof FAILED with the first migration alone and has not been repeated**: 14:36 UTC, live check of Saudi 2/4 (run 51082737415, cancelled), late
+    state forced by `20261222260000`: more than 60 reads cancelled, the rebuild at its 2 minute limit (120.8 s). That led to `20261222280000`.
+    `20261222290000` forces the same state again: apply it only during a live check, and only once the database is steady.
+33. **OPEN: the database does not stay up.** After that test it refused connections from about 14:42 to 15:03 UTC, worked for four minutes
+    (all five stores rebuilt, Saudi in 56 s), and stopped answering again after 15:07 with 15 visitor reads in that minute and no live check. So the
+    visitors' pile-up is not the whole story: the server itself runs out of something (processor, memory or disk allowance; the logs do not say which).
+    While it is down pages open without products or with old copies. Next: the owner restarts it and reads the usage charts; then apply
+    `20261222300000`, watch a few rebuilds, repeat the proof, then decide on the server size.
