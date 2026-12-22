@@ -60,3 +60,11 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
     ae, om) stay out of the menu; the rules are not stretched. The owner ran every "add all" list of the morning; the
     order-site check (`brain_daily_rerun`) runs for each store once the Saudi live QA has ended. The newest Taager sync in
     the database is the one read 05:07-05:27 UTC.
+15. **Database starved from 07:23 UTC** (22 Dec). The Saudi every-product QA (run 50997866145, started 07:13) was cut at its
+    110-minute limit and is **not valid**: from 07:24, 252 product pages did not open and 2 opened without their data; the
+    desktop pass never started. Postgres logs: 1,570 statements cancelled by time-out since 07:03 (public catalogue reads,
+    and cron job 6 `public_snapshot_refresh_due`, last completed 07:23). A plain count of 7,000 rows took 27 s; after the QA
+    ended (09:03) connections were still refused. Cause not proven; it looks like a small server out of disk or processor
+    allowance, kept busy by the minute-by-minute snapshot job that times out and starts again. The two failed builds and the
+    first run of `20261222170000` (09:03, connection time-out, nothing applied) belong to this. Not applied yet: `20261222170000`,
+    `20261222160000`. Next Saudi QA: in slices with pauses, not 911 pages twice in one run.
