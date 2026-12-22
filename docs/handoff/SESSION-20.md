@@ -67,7 +67,7 @@ The pressure came from the large tables and the builds that read them, which ste
 ## 8. Iraq, one pass over everything Taager offers there that is not shown
 
 Every undecided product that earns something at Taager's minimum was read by name (314), 31 were looked at in photos, 14 went into build `0b715e27`,
-**10 published**, priced 1.06 to 1.32 times Taager's minimum:
+10 published, and one more in build `4ec1d025`: **11 in all**, priced 1.06 to 1.32 times Taager's minimum:
 
 | Taager id | Product | Price |
 |---|---|---|
@@ -81,6 +81,7 @@ Every undecided product that earns something at Taager's minimum was read by nam
 | 19599 | Structural silicone sealant 9900 | IQD 29,500 (US$23) |
 | 19859 | Retro call handset, USB-C | IQD 25,000 (US$19) |
 | 20654 | Hose spray nozzle with connectors | IQD 22,000 (US$17) |
+| 11958 | Multi-tool pen with screwdrivers and phone stand | IQD 23,000 (US$18) |
 
 **What stays out, by reason** (counts from the last build's verdicts plus this pass):
 
@@ -89,7 +90,7 @@ Every undecided product that earns something at Taager's minimum was read by nam
 | Taager's profit is 0 at its minimum price (fill-week rule 4) | 108 |
 | Read by name and left out: mostly multipacks of products Iraq already sells (one card per product), then medical claims, phones, consoles, CCTV, car parts, look-alikes | 283 |
 | Looked at in photos and left out (below) | 15 |
-| Built, then refused (below) | 4 |
+| Built, then refused (below) | 5 |
 | Counterfeit or look-alike brands | about 30 |
 | Medicine or slimming claims | 12 |
 | Phones, drones, a smartwatch | 14 |
@@ -104,11 +105,12 @@ Every undecided product that earns something at Taager's minimum was read by nam
 | Published, then retired / hidden for its picture / hidden for its page | 19 / 8 / 2 |
 
 - **Refused after the build**: 11654 paint sprayer (photos show two different guns), 14130 car LED display (photos contradict the size and show parts the
-  data does not list), 19193 dash cam (no contents list, no word on a power cable), 22002 large blower (every whole photo shows two batteries, one arrives).
+  data does not list), 19193 dash cam (no contents list, no word on a power cable), 22002 large blower (every whole photo shows two batteries, one arrives), 12998 set of two mats (the only photo of
+  both cuts one off and says "only with us").
 - **Left out after a second look at the photos**: photos that show another machine, brand or origin than the data says (10198, 12546, 20545, 23197, 19287);
   data that the photos contradict (15398 robot mop: two mop pads, no suction or laser; 8937 welder: no digital display; 10383 mirrors: adhesive pads, not a
   suction cup); a known brand's product or tool look (19294 H2O X5 steam mop, 11470 pruning shears, 10900 blower, 20946 drill attachment); 19194 dash cam (rear
   camera "optional"); 13920 two digital tasbih (the only photo of both carries an offer badge); 12052 insect traps (Iraq sells the same one).
-- **Fit, and go in a second small build**: 11958 multi-tool pen, 12998 set of two mats.
 
-Pictures pinned by migration `20261222350000`. Still to do by the owner: "Taager add all" for Iraq, so the ten reach the order site.
+Pictures pinned by migrations `20261222350000` ([PR 701](https://github.com/rashidhamzy-hue/yawmiyati/pull/701)) and `20261222360000`. The nightly loop hides a product that is not on the
+order site yet (`paused.kind = "order_site"`): the new ones appear once the owner has run "Taager add all" for Iraq.
