@@ -15,6 +15,7 @@
  * is shown to her before anything is sent (test: src/test/public-edge.test.ts, "a stale price is never charged").
  * Search, the checkout switch and orders are never served from a copy.
  */
+import {CATALOG_MAX} from "./public-read";
 import {publicBrowserConfig} from "./staging-public-config";
 
 export const FRESH_MS=60_000;
@@ -38,7 +39,7 @@ export function planFor(name:string,q:URLSearchParams):Plan|null{
  switch(name){
   case "catalog":{
    const offset=Number(q.get("offset")??"0");
-   if(!Number.isInteger(offset)||offset<0||offset>900||offset%100)return null;
+   if(!Number.isInteger(offset)||offset<0||offset>=CATALOG_MAX||offset%100)return null;
    return {id:`catalog/${store}/${offset}`,fn:"public_catalog",body:{p_store:store,p_limit:100,p_offset:offset},keepEvery:60_000};
   }
   case "product":return SLUG.test(slug)?{id:`product/${store}/${slug}`,fn:"public_product_page",body:{p_store:store,p_slug:slug},keepEvery:300_000}:null;
@@ -163,7 +164,7 @@ export async function readPublicQuick(plan:Plan,d:EdgeDeps,budgetMs:number):Prom
  // store with more than 100 products does not pay two round trips in a row.
  if(plan.fn==="public_catalog"){
   const offset=Number(plan.body["p_offset"])+100;
-  const next=offset<=900?planFor("catalog",new URLSearchParams({store:String(plan.body["p_store"]),offset:String(offset)})):null;
+  const next=offset<CATALOG_MAX?planFor("catalog",new URLSearchParams({store:String(plan.body["p_store"]),offset:String(offset)})):null;
   if(next&&!quickFlights.has(next.id)){const ahead=fly(next);d.waitUntil(ahead.then(()=>undefined,()=>undefined));}
  }
  return (await mine).clone();

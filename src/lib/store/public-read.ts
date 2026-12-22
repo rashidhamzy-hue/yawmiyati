@@ -10,6 +10,9 @@
 export type PublicName="catalog"|"product"|"detail"|"offers"|"daily"|"facts";
 const FN:Record<PublicName,string>={catalog:"public_catalog",product:"public_product_page",detail:"public_catalog_detail",offers:"public_store_offers",daily:"public_daily_offers",facts:"public_market_facts"};
 const RETRY_AFTER_MS=500;
+/** The most products one store's catalogue may hold (public_catalog's own offset limit). The reader and the Worker's
+ * route share it: at 1,000 in each of them, Saudi Arabia's catalogue stopped opening on 22 Dec 2026 with 1,099 products. */
+export const CATALOG_MAX=10_000;
 
 /** True in a real browser page; false on the server and under the unit-test runner. */
 export const throughWorker=(request:typeof fetch):boolean=>
