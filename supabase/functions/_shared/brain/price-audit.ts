@@ -126,6 +126,11 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
       // No shop evidence: the daily loop keeps a price that still earns the floor (it never drifts to Taager's default).
       const acts = r.action !== "keep" && (evidence.length > 0 || r.action === "pause" || r.forced === true);
       if (acts && dearer && r.decision.state === "priced" && (r.decision.customer_total_minor ?? door) < door) flags.add("dearer_than_cheapest");
+      // The owner's 40% limit (22 Dec 2026): without an exact shop price the nightly rules do not raise past 40% over the
+      // supplier's minimum (brain_reprice_apply_rules), so a price held there is right, not due for a change.
+      else if (acts && r.action === "change" && r.decision.competitor_basis !== "exact" && (l.floor_minor ?? 0) > 0
+        && (r.decision.price_minor ?? 0) > l.price_minor && (r.decision.price_minor ?? 0) * 100 > l.floor_minor! * 140)
+        notes.push("the rule would raise it past 40% over Taager's minimum: held at the owner's limit");
       else if (acts) { flags.add("rule_wants_another_price"); notes.push(r.reason); }
       if (dearer && !flags.has("dearer_than_cheapest")) {
         const d = r.decision;

@@ -26,6 +26,12 @@ describe("the price audit",()=>{
   const table=auditTable(r,sa);
   expect(table.split("\n")[0]).toMatch(/1 products, 0 flagged/);expect(table).toMatch(/OK\t100\t130\t-\t-\t169\t\+28\t197\t63\.15\t16\.84\t37\.4\tShop 209\+\?\t209\t2/);
  });
+ it("holds a price at the owner's 40% limit instead of asking for a higher one without an exact shop price",()=>{
+  // UAE, invented figures: cost 30, minimum 31, live at 43 (39% over). The rule alone would say more.
+  const at=(match:"exact"|"similar")=>auditPrices(input({listings:[L("HOLD",4300,3000,3100)],evidence:[E("HOLD",15000,{match})]}),MARKETS.ae,NOW).rows[0]!;
+  expect(at("similar").flags).toEqual([]);expect(at("similar").notes.join()).toMatch(/held at the owner's limit/);
+  expect(at("exact").flags).toEqual(["rule_wants_another_price"]);
+ });
  it("flags every broken rule by name",()=>{
   const r=auditPrices(input({
    listings:[

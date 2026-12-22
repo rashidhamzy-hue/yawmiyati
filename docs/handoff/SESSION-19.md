@@ -85,3 +85,6 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
     22566, sa 9635, 14578, 20370, 22015, 22269, 23186, and the new ae 8172, 15239. Six look-alike pairs seen side by side: all different.
 20. **The nightly rules raised UAE 7191 from 40 to 49 AED (69% over the minimum)**: without an exact shop price the rules no longer
     raise past 40% (`20261222210000_s19_reprice_forty_percent.sql`, tested); 7191 is back at 40.
+21. **Saudi step 3 closed**: 21961 (15-lens solar light with pole) stays out: the smaller copy of 19619 at the same 149 SAR. Egypt 10881
+    rejected (42.6% over the minimum). The price audit knows the 40% limit: a price held there is noted, not flagged. The 37 Saudi audit
+    flags are all `stale_evidence` (shop prices getting old while market checks are paused).
