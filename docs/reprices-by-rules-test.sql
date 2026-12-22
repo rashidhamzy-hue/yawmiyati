@@ -63,6 +63,14 @@ begin
  if (select status from public.brain_reprice_proposals where id = pause_id) <> 'proposed' then raise exception 'pause decided'; end if;
  if exists (select 1 from public.store_daily_offers where store_code = 'ae' and listing_id = single and status = 'approved') then raise exception 'day offer kept after re-price'; end if;
  if not exists (select 1 from public.brain_autopilot_log where store_code = 'ae' and kind = 'price_change' and ref = single::text) then raise exception 'not logged'; end if;
+ -- 22 Dec 2026: "delivery included" is read from the analysis decision when the listing carries no pricing of its own.
+ update public.brain_listings set pricing = null where store_code = 'ae' and listing_id = single;
+ update public.brain_product_analysis set decision = decision || '{"delivery_included":true}' where run_id = r and product_id = 900000601;
+ select price_minor into now_price from public.brain_listings where store_code = 'ae' and listing_id = single;
+ if public.brain_reprice_save('ae', jsonb_build_array(jsonb_build_object('listing_id', single, 'action', 'change', 'new_price_minor', now_price, 'reason', 'same',
+      'pricing', '{"delivery_included":true}'::jsonb))) <> 0 then raise exception 'same flag proposed'; end if;
+ if public.brain_reprice_save('ae', jsonb_build_array(jsonb_build_object('listing_id', single, 'action', 'change', 'new_price_minor', now_price, 'reason', 'flag',
+      'pricing', '{"delivery_included":false}'::jsonb))) <> 1 then raise exception 'flag change dropped'; end if;
  if has_function_privilege('authenticated', 'public.brain_reprice_apply_rules(text)', 'execute') then raise exception 'privileges'; end if;
 end $$;
 rollback;
