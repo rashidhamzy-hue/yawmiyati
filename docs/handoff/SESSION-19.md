@@ -24,3 +24,6 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
    (19960, 19895, 19958, 19882: a "warranty" is a piece of the set; 23025, 17230: photos and data disagree). They wait for
    the owner's "Taager add all". Wave 2 (118 products, run `5edf0eb4`) started.
 6. **UAE thin sections**: 7217 (grooming) and 18993 (tools) published (`20261222101000_s19_ae_thin_pictures.sql`).
+7. **Thin sections, state on 22 Dec morning** (catalogues synced 05:40 UTC in all five stores): Oman kids 3 of 3 (16175, 18826,
+   19485) and cleaning 3 of 3 (21108, 21292, 21321). Oman 18825 (tile repair paste) is refused by the `off_brand` rule of
+   `selection.ts` because of the word «بلاط» (building material). Egypt build `db57858f` (3080, 9054, 2547, 19701, 18001) started.
