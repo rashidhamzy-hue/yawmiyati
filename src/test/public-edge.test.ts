@@ -37,7 +37,7 @@ describe("what may be asked",()=>{
   expect(planFor("offers",new URLSearchParams("store=eg"))!.fn).toBe("public_store_offers");
   expect(planFor("daily",new URLSearchParams("store=iq"))!.fn).toBe("public_daily_offers");
   expect(planFor("facts",new URLSearchParams("store=om"))!.fn).toBe("public_market_facts");
-  for(const [n,q] of [["catalog","store=us"],["catalog","store=sa&offset=7"],["catalog","store=sa&offset=1000"],["product","store=sa"],["product","store=sa&slug=a/b"],
+  for(const [n,q] of [["catalog","store=us"],["catalog","store=sa&offset=7"],["catalog","store=sa&offset=10000"],["product","store=sa"],["product","store=sa&slug=a/b"],
    ["search","store=sa"],["order_checkout_state","store=sa"],["owner_home","store=sa"],["../rest","store=sa"]] as const)
    expect(planFor(n,new URLSearchParams(q)),n+"?"+q).toBeNull();
  });

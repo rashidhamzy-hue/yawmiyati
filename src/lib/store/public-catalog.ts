@@ -1,4 +1,4 @@
-import {publicRead} from "./public-read";
+import {CATALOG_MAX,publicRead} from "./public-read";
 import {formatMoney} from "./money";
 import {markets,type MarketCode} from "./markets";
 import {isProductMediaId,isProductVideoId} from "./product-media";
@@ -96,14 +96,14 @@ async function readPublicCatalog(origin:string,key:string,market:MarketCode,requ
  if(url.protocol!=="https:"||url.username||url.password||url.pathname!=="/"||url.search||url.hash||!key)throw Error("Invalid catalog configuration");
  const all:PublicListing[]=[];
  const seen=new Set<string>();
- for(let offset=0;offset<1000;offset+=100){
+ for(let offset=0;offset<CATALOG_MAX;offset+=100){
   const response=await publicRead(request,url,key,"catalog",{p_store:market,p_limit:100,p_offset:offset},10000);
   if(!response.ok)throw Error("Catalog unavailable");
   const rows=parsePublicListings(await response.json(),market);
   for(const row of rows){if(seen.has(row.slug))throw Error("Catalog changed during pagination");seen.add(row.slug);all.push(row);}
   if(rows.length<100)return all;
  }
- throw Error("Catalog exceeds preview limit");
+ throw Error("Catalog exceeds the store limit");
 }
 
 /** movedFrom: the old link of a pack folded into one product card (store_listing_family_rows); the row is the card's. */

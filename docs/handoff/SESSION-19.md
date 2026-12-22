@@ -91,3 +91,11 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
 22. **Saudi checks**: 83 pairs with similar titles looked at side by side: all different products (`20261222230000`). Cabinet 20708's
     picture shows all ten tiers: approved. Page figures, all five stores: 11 found, 10 read on Taager's photos earlier, 1 (Iraq 10219) in
     Taager's text as a word. No feminine form.
+23. **Live QA, every product**: Oman 87 of 87, 0 problems at 390 and 1280 px (run 51033486099). UAE 73 cards (22761 is folded under its colour
+    family), 0 problems at 390 px; at 1280 px two pages came once without their structured data, within a minute or so of the page fix of 6907
+    being applied; both were right in 6 reads each afterwards (run 51031969814). Do not apply migrations while a live QA runs.
+    `20261222233000` puts 6907's page in the general address.
+24. **Saudi pages showed no products from about 09:35 UTC, found at 11:00 and fixed in the storefront**: the catalogue reader and the Worker's
+    `/api/public/catalog` both stopped at 1,000 products (the reader then threw), and Saudi passed 1,000 with the order-site rerun. Home, sections,
+    search and sitemap were empty in Saudi; the other stores were not touched. One shared limit now (`CATALOG_MAX` 10,000, `public-read.ts`), with a
+    test on a 1,250-product store. Live QA: Egypt 111 and Iraq 212, 0 problems (runs 51034687570, 51036553445).
