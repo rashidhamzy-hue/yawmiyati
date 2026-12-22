@@ -47,11 +47,15 @@ export async function wooGet(creds: WooCreds, path: string, f: typeof fetch = fe
 type Source = "taager_api" | "taager_woo";
 const runSource = (run: Run): Source => ((run.summary as { source?: Source }).source === "taager_api" ? "taager_api" : "taager_woo");
 
-async function loadOffers(db: Db, store: string, runId: string): Promise<OfferRow[]> {
+/** Every offer of a build, or only those of `ids`. The raw payload is read for WooCommerce products only (the audit counts their
+ *  linked products); Taager rows never held those fields, and one Saudi build moved about 17 MB more with it (22 Dec 2026). */
+async function loadOffers(db: Db, store: string, runId: string, source: Source, ids?: Iterable<number>): Promise<OfferRow[]> {
   const out: OfferRow[] = [];
+  const cols = source === "taager_woo" ? OFFER_COLS : OFFER_COLS.replace(",raw", "");
+  const some = ids ? `&product_id=in.(${[...ids].join(",")})` : "";
   for (let offset = 0; offset < 100_000; offset += 1000) {
-    const page = await db.select<OfferRow>("supplier_offers", `select=${OFFER_COLS}&store_code=eq.${store}&last_run_id=eq.${runId}&order=product_id,variation_id&limit=1000&offset=${offset}`);
-    out.push(...page.map((o) => ({ ...o, store_code: store, provider: o.provider ?? "taager_woo", revision: "" })));
+    const page = await db.select<OfferRow>("supplier_offers", `select=${cols}&store_code=eq.${store}&last_run_id=eq.${runId}${some}&order=product_id,variation_id&limit=1000&offset=${offset}`);
+    out.push(...page.map((o) => ({ ...o, raw: o.raw ?? {}, store_code: store, provider: o.provider ?? "taager_woo", revision: "" })));
     if (page.length < 1000) break;
   }
   return out;
@@ -158,7 +162,10 @@ async function stageIngest(d: Deps, run: Run, m: MarketFacts, deadline: number) 
 }
 
 async function stageAudit(d: Deps, run: Run, m: MarketFacts, settings: Settings) {
-  const offers = await loadOffers(d.db, run.store_code, run.id);
+  // A build for chosen products is audited on those products alone; the whole catalogue is read only when none is there.
+  const only = runSource(run) === "taager_api" ? buildProducts(run.summary) : null;
+  let offers = only ? await loadOffers(d.db, run.store_code, run.id, "taager_api", only) : [];
+  if (!offers.length) offers = await loadOffers(d.db, run.store_code, run.id, runSource(run));
   if (!offers.length) throw Error("no_products_ingested");
   const report = capabilityReport(offers, m);
   const fromTaager = runSource(run) === "taager_api";

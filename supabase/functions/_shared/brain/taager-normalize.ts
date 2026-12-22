@@ -118,7 +118,7 @@ export function normalizeTaager(store: string, m: MarketFacts, row: TaagerCatalo
     meta,
     description: [description, specs ? "المواصفات:\n" + specs : null, howTo ? "طريقة الاستخدام:\n" + howTo : null].filter(Boolean).join("\n\n") || null,
     short_description: null,
-    raw: { listing: row.listing, detail: row.detail },
+    raw: {}, // taager_catalog keeps the supplier's own record; a second copy here cost 17 MB of a 500 MB database.
     revision: String(row.synced_at ?? ""),
   };
 }
