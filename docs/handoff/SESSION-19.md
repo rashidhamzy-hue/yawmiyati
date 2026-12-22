@@ -119,14 +119,26 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
     request computed the whole store for itself (14 to 16 s of database time each at 1,100 products), which starved the rebuild. What made that first
     rebuild late is not proven.
 31. **Fix in three migrations**: `20261222250000` (a late rebuild is answered from the copy, never by live computation, unless a store has no copy),
-    `20261222280000` (the check of a held copy costs 10 ms instead of 0.3 to 3.9 s, costs and deals are computed once per rebuild), both applied;
-    `20261222300000` (an unchanged store is rebuilt every 20 minutes instead of every 9) **merged, NOT applied**: the database was unreachable.
+    `20261222280000` (the check of a held copy costs 10 ms instead of 0.3 to 3.9 s, costs and deals are computed once per rebuild), both applied before the restart;
+    `20261222300000` (an unchanged store is rebuilt every 20 minutes instead of every 9) applied 15:59 UTC after the restart (item 34).
     All 69 database tests pass.
 32. **The proof FAILED with the first migration alone and has not been repeated**: 14:36 UTC, live check of Saudi 2/4 (run 51082737415, cancelled), late
     state forced by `20261222260000`: more than 60 reads cancelled, the rebuild at its 2 minute limit (120.8 s). That led to `20261222280000`.
     `20261222290000` forces the same state again: apply it only during a live check, and only once the database is steady.
-33. **OPEN: the database does not stay up.** After that test it refused connections from about 14:42 to 15:03 UTC, worked for four minutes
+33. **The database did not stay up after that test (restarted by the owner at 15:55 UTC, item 34).** After that test it refused connections from about 14:42 to 15:03 UTC, worked for four minutes
     (all five stores rebuilt, Saudi in 56 s), and stopped answering again after 15:07 with 15 visitor reads in that minute and no live check. So the
     visitors' pile-up is not the whole story: the server itself runs out of something (processor, memory or disk allowance; the logs do not say which).
-    While it is down pages open without products or with old copies. Next: the owner restarts it and reads the usage charts; then apply
-    `20261222300000`, watch a few rebuilds, repeat the proof, then decide on the server size.
+    While it is down pages open without products or with old copies.
+34. **After the owner's restart (15:55 UTC)**: `20261222300000` applied 15:59. Three normal Saudi rebuilds watched, 1,104 products: 16:08 8.7 s, 16:27 8.6 s,
+    16:46 8.1 s (about 20 s before the fixes). The other stores: UAE 1.4 s, Egypt 1.2 s, Iraq 2.2 to 2.5 s, Oman 0.9 to 1.0 s. No failed run, no cancelled
+    or timed-out statement from 15:58 to 16:48. All five stores show products again (home page and one section each, 16:48).
+35. **State at the end of session 19, for the next session**:
+    - NOT PROVEN: that the store holds under a live check while a rebuild is late. The only such test failed, before `20261222280000`. The owner stopped
+      all load tests for 22 Dec. `20261222290000` (the forced late state) is in the repository and NOT applied: never apply it as routine catch-up, only with
+      the owner's yes.
+    - NOT KNOWN: which allowance of the server ran out (processor, memory or disk). Ask the owner for the charts of Reports, Database, 14:30 to 15:55 UTC
+      on 22 Dec, before any every-product live check or load test. A bigger server costs money: the owner's decision.
+    - Until then no every-product live check while a rebuild is due (Saudi: every 19 minutes; `valid_until` in `public_snapshot` less 90 seconds), and none
+      together with builds or migrations.
+    - Seen, not checked: the page of Saudi cooler SA030302GW0002 says touch control and Taager's name says 4 litres; its photos show knobs and buttons and
+      a box that says 6 litres.
