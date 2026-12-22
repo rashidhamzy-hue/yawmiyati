@@ -1,6 +1,6 @@
 # Update, 22 December 2026 (session 19)
 
-**OPEN: the database stopped answering at 15:07 UTC on 22 Dec (SESSION-19.md, item 33).**
+**The database went down on 22 Dec after a load test (about 14:42 to 15:55 UTC, with short recoveries) and is steady since the owner's restart. Not yet proven under load (SESSION-19.md, items 30 to 35).**
 
 **Shown**: Saudi Arabia 1,104, Iraq 212, Egypt 111, Oman 88, UAE 76. Ordering, indexing and the daily task are off.
 
@@ -22,10 +22,10 @@
   structured data, right in six re-reads each. Saudi 1,099: 0 problems (four slices).
 
 ## For the owner
-All "add all" lists are done. Restart the database (Supabase, project yawmiyati-staging, Settings, General, Restart project) and look at Reports, Database:
-which of processor, memory or disk is at its limit.
+All "add all" lists are done. Still wanted: Supabase, project yawmiyati-staging, Reports, Database, 14:30 to 15:55 UTC
+on 22 Dec: which of processor, memory or disk was at its limit.
 
 ## Still blocks launch
 The owner's test order through each connector site, proof of Taager's quantity prices and delivery fee, a WhatsApp number, then the switches.
-The database server: it runs out under one live check of the Saudi store. The cause of the 11:42 slowdown is found and mostly fixed, but the proof under
-load has not passed yet (items 30 to 33).
+The database server: it ran out under one live check of the Saudi store. The cause of the 11:42 slowdown is found and all three fixes are applied (Saudi
+rebuild 8 to 9 s instead of about 20), but no test under load has passed yet (items 30 to 35).
