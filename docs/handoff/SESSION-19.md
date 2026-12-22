@@ -88,3 +88,6 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
 21. **Saudi step 3 closed**: 21961 (15-lens solar light with pole) stays out: the smaller copy of 19619 at the same 149 SAR. Egypt 10881
     rejected (42.6% over the minimum). The price audit knows the 40% limit: a price held there is noted, not flagged. The 37 Saudi audit
     flags are all `stale_evidence` (shop prices getting old while market checks are paused).
+22. **Saudi checks**: 83 pairs with similar titles looked at side by side: all different products (`20261222230000`). Cabinet 20708's
+    picture shows all ten tiers: approved. Page figures, all five stores: 11 found, 10 read on Taager's photos earlier, 1 (Iraq 10219) in
+    Taager's text as a word. No feminine form.
