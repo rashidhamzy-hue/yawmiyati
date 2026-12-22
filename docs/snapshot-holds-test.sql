@@ -1,7 +1,7 @@
 -- Rollback-only test for 20261211270000_snapshot_holds_while_rebuilding.sql.
--- After a change, visitors still read the prepared snapshot (no slow live computation) for up to 5 minutes, checked
+-- After a change, visitors still read the prepared snapshot (no slow live computation) until the rebuild, however late, checked
 -- against what is released now: a paused product is gone at once, a new price shows at once, and a product whose price
--- changed shows none of its offer claims until the rebuild. Past 5 minutes, or with no snapshot, reads go live.
+-- changed shows none of its offer claims until the rebuild. Only a store with no snapshot reads live.
 begin;
 do $$
 declare u uuid; r uuid; res jsonb; la uuid; lb uuid; sa text; sb text; v jsonb; c record;
@@ -62,11 +62,17 @@ begin
  v := public.public_store_offers('sa');
  if v is not null and exists (select 1 from jsonb_array_elements(coalesce(v->'delivery_included','[]'::jsonb)) d where (d#>>'{}')::uuid in (la,lb)) then raise exception 'delivery-included of a changed product'; end if;
 
- -- 3. A change waiting over 5 minutes (a failing rebuild): back to the live computation.
- update public.public_snapshot_changes set at = now() - interval '6 minutes';
- if public.public_snapshot_held('sa') then raise exception 'held past 5 minutes'; end if;
- if (select (h->>'serving') from public.public_read_health('sa') h)<>'live' then raise exception 'health after 5 minutes'; end if;
- if (select x.price_minor from public.public_catalog('sa',100,0) x where x.listing_id=la)<>'15900' then raise exception 'live path'; end if;
+ -- 3. A change waiting for an hour on an old copy (a failing rebuild): still held, never the live computation.
+ update public.public_snapshot_changes set at = now() - interval '1 hour';
+ update public.public_snapshot set built_at = now() - interval '1 hour', valid_until = now() - interval '50 minutes' where store_code = 'sa';
+ if not public.public_snapshot_held('sa') then raise exception 'not held after an hour'; end if;
+ if (select (h->>'serving') from public.public_read_health('sa') h)<>'held' then raise exception 'health after an hour'; end if;
+ if (select (h->>'ok')::boolean from public.public_read_health('sa') h) then raise exception 'an hour-old copy reported healthy'; end if;
+ select * into c from public.public_catalog('sa',100,0) x where x.listing_id=la;
+ if c.price_minor<>'15900' or c.offer then raise exception 'held after an hour: %',to_jsonb(c); end if;
+ if exists (select 1 from public.public_catalog_detail('sa',sb)) then raise exception 'paused product still has its row'; end if;
+ if (select x.price_minor from public.public_catalog_search('sa','خلاط',40) x where x.listing_id=la)<>'15900' then raise exception 'held search price'; end if;
+ if exists (select 1 from public.public_catalog_search('sa','رف مطبخ',40) x where x.listing_id=lb) then raise exception 'paused product still found'; end if;
 
  -- 4. After the rebuild: the prepared answer again, with the deal back on the card at the new price.
  perform public.public_snapshot_refresh_due();
