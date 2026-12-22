@@ -51,3 +51,6 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
     Out: UAE 18387 (case and bits on the photo, bag and 2 sockets in the data), 17469 (only "expected" specifications); Oman
     11714 (two of 11602, already on sale: a duplicate), so Oman grooming stays at 2. Saudi 19892 is the same item as 11452.
     UAE 15245 (camping light) comes back with a newer Taager photo (`20261222160000_s19_ae_camping_light.sql`).
+13. **Prices** (`20261222170000_s19_reprice_flag_and_prices.sql`): the delivery flag of item 12 fixed in `brain_reprice_save`
+    (test `reprices-by-rules`). UAE 9245, 17317 and 7191 were hidden because Taager's cost leaves them just under US$3; the
+    nightly rules leave such "pause" proposals undecided, so they are decided here: 59, 79 and 40 AED. Egypt 6479: 509 EGP.
