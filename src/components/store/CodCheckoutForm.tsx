@@ -14,11 +14,13 @@ const empty:CodForm={name:"",phone:"",city:"",address:"",notes:""};
  * clear Arabic errors. Values live in memory only (never stored in the browser) and are sent
  * once, when she confirms the order and order submission is switched on for the market.
  */
-export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors}:{market:MarketCode;onValidityChange?:(valid:boolean)=>void;
+export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors,basket}:{market:MarketCode;onValidityChange?:(valid:boolean)=>void;
  /** The order page keeps the typed values in memory to send them once, on "confirm order". */
  onChange?:(form:CodForm)=>void;
  /** A field the server asked her to fix (shown until she edits that field). */
- serverErrors?:CodErrors}){
+ serverErrors?:CodErrors;
+ /** What is being ordered (product slugs, value, pieces), sent with "checkout_started" so ads can be measured by product. */
+ basket?:{market:MarketCode;slugs:string[];value_minor:string;quantity:number}}){
  const copy=chromeCopy(market);
  const [form,setForm]=useState<CodForm>(empty);
  const [touched,setTouched]=useState<Partial<Record<CodField,boolean>>>({});
@@ -26,7 +28,7 @@ export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors}:
  const errors:CodErrors=validateCod(market,form);
  const show=(f:CodField)=>touched[f]&&errors[f]?errors[f]:serverErrors?.[f];
  const update=(f:CodField,v:string)=>{
-  if(!started.current){started.current=true;track("checkout_started",{});}
+  if(!started.current){started.current=true;track("checkout_started",basket??{});}
   const next={...form,[f]:v};setForm(next);onChange?.(next);onValidityChange?.(Object.keys(validateCod(market,next)).length===0);
  };
  const blur=(f:CodField)=>{setTouched(t=>({...t,[f]:true}));const err=validateCod(market,form)[f];if(err)track("checkout_field_error",{field:f});};

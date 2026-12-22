@@ -131,7 +131,7 @@ const handler = {
     if (geo) return withRobotsHeader(geo, robotsHeader);
     try {
       // Server half of the Meta events (same event id as the browser Pixel). Sends nothing without its two secrets.
-      const meta = await handleMetaEvents(request, env as CapiEnv);
+      const meta = await handleMetaEvents(request, { META_PIXEL_ID: import.meta.env["VITE_META_PIXEL_ID"], ...(env as CapiEnv) });
       if (meta) return meta;
       // Server-rendered pages and the crawler files (sitemaps, llms.txt, feeds) read the public catalogue through this
       // Worker's own copy (see ssr-public-request.ts). Registered BEFORE the crawler files are answered: until

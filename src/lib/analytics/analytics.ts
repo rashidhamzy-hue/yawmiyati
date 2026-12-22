@@ -73,8 +73,23 @@ export function track(event:string,props:Record<string,unknown>={}){
  // interaction or a few seconds after load, so analytics never competes with the page's first paint.
  if(client)client.capture(event,payload);else if(queue.length<60)queue.push([event,payload]);
  // Meta twin (Pixel + Conversions API, one shared event id): only when a Pixel id is configured and she accepted analytics.
- if(import.meta.env["VITE_META_PIXEL_ID"]&&readConsent()==="granted")void import("./meta-events").then(m=>{m.forwardToMeta(event,payload,"granted");}).catch(()=>undefined);
+ if(import.meta.env["VITE_META_PIXEL_ID"])toMeta(event,payload);
 }
+
+// What happened on the page she is reading before she answered the consent prompt. An ad's visitor lands on a product
+// page and accepts a moment later: without this the ad's own ViewContent would never be counted. It stays in memory,
+// it is dropped when she leaves the page or refuses, and nothing is sent before she accepts.
+let beforeConsent:{path:string;event:string;payload:Record<string,unknown>}[]=[];
+const sendMeta=(event:string,payload:Record<string,unknown>)=>void import("./meta-events").then(m=>{m.forwardToMeta(event,payload,"granted");}).catch(()=>undefined);
+function toMeta(event:string,payload:Record<string,unknown>){
+ const consent=readConsent();
+ if(consent==="granted")return sendMeta(event,payload);
+ if(consent==="denied"){beforeConsent=[];return;}
+ const path=window.location.pathname;
+ beforeConsent=[...beforeConsent.filter(e=>e.path===path),{path,event,payload}].slice(-20);
+}
+/** After she accepts: this page's events, once, in order. */
+function releaseToMeta(){const path=window.location.pathname,held=beforeConsent.filter(e=>e.path===path);beforeConsent=[];for(const e of held)sendMeta(e.event,e.payload);}
 
 export function trackPageview(){
  if(!analyticsEnabled())return;
@@ -85,6 +100,7 @@ export function trackPageview(){
 export function setConsent(value:"granted"|"denied"){
  try{window.localStorage.setItem(CONSENT_KEY,value);}catch{/* private mode: keep memory-only */}
  if(value==="granted")persistAttributionAfterConsent();
+ if(value==="granted")releaseToMeta();else beforeConsent=[];
  track("consent_decided",{consent:value});
  if(!client)return;
  if(value==="granted"){client.set_config({persistence:"localStorage+cookie"});client.startSessionRecording();}

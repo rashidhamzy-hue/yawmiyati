@@ -69,6 +69,13 @@ begin
  if (p->>'visits')::int<>500 or (p->>'orders')::int<>2 or (p->>'delivered')::int<>1 or (p->>'undelivered')::int<>1 or (p->>'profit_delivered_minor')::bigint<>11400 then raise exception 'source card %',p; end if;
  if (sc->'orders'->>'placed')::int<3 or (sc->'orders'->>'delivered')::int<1 or sc->'search_gaps'->0->>'query'<>'مكواة بخار' then raise exception 'totals %',sc->'orders'; end if;
 
+ -- 3b. The owner's report: an order that moved on to delivered or refused still counts as confirmed; profit is per DELIVERED order, in USD.
+ sc := public.brain_order_report('sa', 30);
+ select x into p from jsonb_array_elements(sc->'products') x where x->>'sku'='FIXA';
+ if (p->>'orders')::int<>3 or (p->>'confirmed')::int<>2 or (p->>'shipped')::int<>2 or (p->>'delivered')::int<>1 or (p->>'refused')::int<>1 or (p->>'returned')::int<>0
+    or (p->>'profit_per_delivered_usd')::numeric<>round(114.0/(select per_usd from public.store_commerce_facts where store_code='sa'),2) then raise exception 'order report %',p; end if;
+ if jsonb_array_length(sc->'unknown_status')<>0 then raise exception 'unknown statuses %',sc->'unknown_status'; end if;
+
  -- 4. Nothing personal can be stored: the table has no such column, and a raw phone is not a valid hash.
  if exists (select 1 from information_schema.columns where table_schema='public' and table_name in ('order_tracking','product_scorecard_daily','source_scorecard_daily')
             and column_name ~ '(name|address|email|phone$|city|session|visitor|distinct)') then raise exception 'personal column present'; end if;
@@ -83,6 +90,9 @@ begin
  perform set_config('request.jwt.claim.sub',gen_random_uuid()::text,true);
  begin perform public.brain_scorecards('sa',14); raise exception 'a non-member read scorecards';
  exception when sqlstate '42501' then null; end;
+ begin perform public.brain_order_report('sa',30); raise exception 'a non-member read the order report';
+ exception when sqlstate '42501' then null; end;
+ if has_function_privilege('anon','public.brain_order_report(text,integer)','execute') then raise exception 'anon may run the order report'; end if;
  raise notice 'order tracking and scorecards: all checks passed';
 end $$;
 rollback;

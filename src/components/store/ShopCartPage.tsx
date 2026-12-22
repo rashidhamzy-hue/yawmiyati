@@ -207,7 +207,8 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   <a href={path+"/cart"} className="mb-3 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{copy.backToCart}</a>
   {ownerLine}
   <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
-   <div className="ym-card p-4 sm:p-6"><CodCheckoutForm market={market} onValidityChange={setFormValid} onChange={f=>{setForm(f);setServerErrors({});}} serverErrors={serverErrors}/>
+   <div className="ym-card p-4 sm:p-6"><CodCheckoutForm market={market} onValidityChange={setFormValid} onChange={f=>{setForm(f);setServerErrors({});}} serverErrors={serverErrors}
+     basket={{market,slugs:cart.lines.map(l=>l.slug),value_minor:String(total??priced.subtotal),quantity:cartCount(cart)}}/>
     {regions.length>0&&<div className="mt-4">{regionField}</div>}
     <button type="button" disabled={!canSubmit} aria-disabled={!canSubmit} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="" data-checkout={checkoutOn?"on":ownerTest?"owner-test":"off"} data-form-valid={formValid} className="btn-primary mt-5 hidden w-full disabled:opacity-60 md:flex">{sending?copy.orderSending:copy.confirmOrder}</button>
     {notice&&<p role="alert" className="mt-3 rounded-xl bg-blush px-4 py-3 text-sm font-medium leading-7 text-foreground" data-order-notice="">{notice}</p>}

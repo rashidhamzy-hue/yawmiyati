@@ -175,6 +175,11 @@ function colourChoices(v:unknown):PublicProductPage["colours"]{
  if(rows.length<2||new Set(rows.map(r=>r.slug)).size!==rows.length||new Set(rows.map(r=>r.colour)).size!==rows.length||rows.filter(r=>r.current).length!==1)return [];
  return rows;
 }
+/**
+ * What is in the box. A page whose supplier never listed the contents says the one thing that is certain: the product
+ * itself (22 Dec 2026: 39 pages had no such section). A set lists its pieces in its own section instead.
+ */
+const boxOf=(stated:string[],title:string,pieces:number):string[]=>stated.length||pieces?stated:[text(title,120)];
 export function parsePublicProductPage(data:unknown,market:MarketCode,listingId:string):PublicProductPage|null{
  if(!record(data)||data.release!=="public_approved"||data.market!==market||data.listing_id!==listingId||!record(data.page))return null;
  const p=data.page,seo=record(p.seo)?p.seo:{};
@@ -186,7 +191,7 @@ export function parsePublicProductPage(data:unknown,market:MarketCode,listingId:
  return {listing_id:listingId,category:PUBLIC_CATEGORY_SLUGS.find(c=>c===data.category)??null,
   title,subtitle:text(p.subtitle,200),description,
   bullets:list(p.bullets,6).map(b=>text(b,200)).filter(Boolean),
-  benefit_line:text(p.benefit_line,160),in_box:list(p.in_box,10).map(b=>text(b,120)).filter(Boolean),how_to_use:list(p.how_to_use,5).map(b=>text(b,200)).filter(Boolean),
+  benefit_line:text(p.benefit_line,160),in_box:boxOf(list(p.in_box,10).map(b=>text(b,120)).filter(Boolean),title,list(data.bundle,12).length),how_to_use:list(p.how_to_use,5).map(b=>text(b,200)).filter(Boolean),
   specs:list(p.specs,12).filter(record).map(s=>({label:text(s.label,60),value:text(s.value,160)})).filter(s=>s.label&&s.value),
   faq:list(p.faq,5).filter(record).map(f=>({q:text(f.q,160),a:text(f.a,400)})).filter(f=>f.q&&f.a),
   seo:{title:text(seo.title,70),description:text(seo.description,170)},images,
