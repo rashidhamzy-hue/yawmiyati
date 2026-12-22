@@ -54,3 +54,21 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
 13. **Prices** (`20261222170000_s19_reprice_flag_and_prices.sql`): the delivery flag of item 12 fixed in `brain_reprice_save`
     (test `reprices-by-rules`). UAE 9245, 17317 and 7191 were hidden because Taager's cost leaves them just under US$3; the
     nightly rules leave such "pause" proposals undecided, so they are decided here: 59, 79 and 40 AED. Egypt 6479: 509 EGP.
+14. **Owner's answers (22 Dec, 08:30 UTC)**: a photo with a warranty badge may **not** lead, because the warranty is not
+    confirmed: those 44 (43 Saudi, UAE 14227) stay out. The four prices of item 13 are approved as long as each stays within 40%
+    of Taager's minimum (checked: 37.2, 16.2, 37.9, 3.2%). Sections that cannot reach 3 (grooming in ae, eg, om; organize in
+    ae, om) stay out of the menu; the rules are not stretched. The owner ran every "add all" list of the morning; the
+    order-site check (`brain_daily_rerun`) runs for each store once the Saudi live QA has ended. The newest Taager sync in
+    the database is the one read 05:07-05:27 UTC.
+15. **Database starved from 07:23 UTC** (22 Dec). The Saudi every-product QA (run 50997866145, started 07:13) was cut at its
+    110-minute limit and is **not valid**: from 07:24, 252 product pages did not open and 2 opened without their data; the
+    desktop pass never started. Postgres logs: 1,570 statements cancelled by time-out since 07:03 (public catalogue reads,
+    and cron job 6 `public_snapshot_refresh_due`, last completed 07:23). A plain count of 7,000 rows took 27 s; after the QA
+    ended (09:03) connections were still refused. Cause not proven; it looks like a small server out of disk or processor
+    allowance, kept busy by the minute-by-minute snapshot job that times out and starts again. The two failed builds and the
+    first run of `20261222170000` (09:03, connection time-out, nothing applied) belong to this. Not applied yet: `20261222170000`,
+    `20261222160000`. Next Saudi QA: in slices with pauses, not 911 pages twice in one run.
+16. **Recovered at 09:33 UTC** without a restart (30 minutes after the QA ended). Applied one by one, checking the database
+    after each: `20261222170000` (UAE 59, 79 and 40 AED; Egypt 6479 went back to 499 EGP by the rules, now with delivery charged
+    separately, so it earns the floor; Egypt price audit 0 flags) and `20261222160000` (UAE 15245 back). Order-site check: no
+    product waits in ae or eg. Shown: ae 74, eg 111. Oman, Iraq and Saudi follow with `20261222180000_s19_order_site_runs.sql`.

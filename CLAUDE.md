@@ -72,7 +72,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
      `price_check_pct` 40 already clears only up to 40%, so the database guard is unchanged.
   2. *Pictures.* When no clean Taager photo exists, Taager's own photo with sales text, badges or a collage may lead.
      It must show the product the customer receives. It fails if the overlay makes a medical or slimming claim, says
-     "original", shows another brand's logo, or shows a price or discount. Clean photos still come first; upscale small
+     "original", shows another brand's logo, shows a price or discount, or carries a warranty badge (owner, 22 Dec 2026:
+     the warranty is not confirmed). Clean photos still come first; upscale small
      ones. Never photos from other shops.
   3. *Never-sold list.* Open: power tools, car accessories, dash cams, and gaming gear (no licensed characters or brand
      look-alikes). Still closed: phones, tablets, smartwatches, car parts, CCTV, fashion. The newly opened categories
