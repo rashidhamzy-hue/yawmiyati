@@ -70,12 +70,22 @@ begin
  perform public.public_snapshot_refresh_due();
  if not exists (select 1 from public.public_catalog('sa',100,0) c where c.listing_id=la) then raise exception 'product did not come back'; end if;
 
- -- 5. Past its time limit (an offer ended, the day turned) or older than 15 minutes: the live computation answers.
+ -- 5. Past the planned rebuild: still the prepared answer (a late rebuild never sends visitors to the live computation).
+ --    More than 3 minutes past the clock moment, or older than 30 minutes: held (checked against what is released now).
  update public.public_snapshot set valid_until=now()-interval '1 second' where store_code='sa';
- if public.public_snapshot_ok('sa') then raise exception 'served past its time limit'; end if;
- if not exists (select 1 from public.public_catalog('sa',100,0) c where c.listing_id=la) then raise exception 'no live answer past the limit'; end if;
- update public.public_snapshot set valid_until=now()+interval '5 minutes', built_at=now()-interval '16 minutes' where store_code='sa';
- if public.public_snapshot_ok('sa') then raise exception 'served when too old'; end if;
+ if not public.public_snapshot_ok('sa') then raise exception 'a late rebuild pushed visitors off the prepared answer'; end if;
+ update public.public_snapshot set hard_until=now()-interval '1 minute' where store_code='sa';
+ if not public.public_snapshot_ok('sa') then raise exception 'no grace at the clock moment'; end if;
+ update public.public_snapshot set hard_until=now()-interval '4 minutes' where store_code='sa';
+ if public.public_snapshot_ok('sa') or not public.public_snapshot_held('sa') then raise exception 'not held past the clock moment'; end if;
+ if exists (select 1 from public.public_snapshot_overlay('sa') o where o.same_price) then raise exception 'offer claims kept past the clock moment'; end if;
+ if not exists (select 1 from public.public_catalog('sa',100,0) c where c.listing_id=la) then raise exception 'no answer past the limit'; end if;
+ update public.public_snapshot set store_offers=store_offers||jsonb_build_object('free_delivery',jsonb_build_object('threshold_minor',50000,'ends_at',now()-interval '1 minute')) where store_code='sa';
+ if public.public_store_offers('sa')->'free_delivery'<>'null'::jsonb then raise exception 'an ended free delivery still offered'; end if;
+ update public.public_snapshot set store_offers=store_offers||jsonb_build_object('free_delivery',jsonb_build_object('threshold_minor',50000,'ends_at',null)) where store_code='sa';
+ if public.public_store_offers('sa')->'free_delivery'->>'threshold_minor'<>'50000' then raise exception 'a running free delivery dropped'; end if;
+ update public.public_snapshot set valid_until=now()+interval '5 minutes', hard_until=now()+interval '5 hours', built_at=now()-interval '31 minutes' where store_code='sa';
+ if public.public_snapshot_ok('sa') or not public.public_snapshot_held('sa') then raise exception 'served as prepared when too old'; end if;
  perform public.public_snapshot_refresh_due();
  if not public.public_snapshot_ok('sa') then raise exception 'an old snapshot was not rebuilt'; end if;
  -- A snapshot whose limit falls before the scheduler's next tick could act is rebuilt now, not after it has lapsed.
