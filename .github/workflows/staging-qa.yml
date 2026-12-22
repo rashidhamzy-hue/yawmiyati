@@ -13,6 +13,10 @@ on:
         description: "Open every product page the store shows (390 px and 1280 px) instead of the usual pages"
         type: boolean
         default: false
+      slice:
+        description: "Every product, one part of the list: 2/4 is the second quarter (use slices for Saudi Arabia)"
+        required: false
+        default: "1/1"
 permissions:
   contents: read
 concurrency:
@@ -27,6 +31,7 @@ jobs:
       QA_LIVE: "true"
       QA_LABEL: staging
       QA_ALL_PRODUCTS: ${{ inputs.every_product && 'true' || 'false' }}
+      QA_SLICE: ${{ inputs.slice || '1/1' }}
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2
