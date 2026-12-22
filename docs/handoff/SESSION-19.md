@@ -107,3 +107,8 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
 26. **Hidden for their picture outside Saudi (42)**: session 18 judged them again under the rule of 20 Dec, but `paused.reason` still carries the text of
     11-14 Dec; do not read it as the current verdict. Three have new files since: Egypt's TOTAL drill and Iraq's welder a video only, Iraq's bubble gun
     photos without the liquid its title names. Oman 16580 (rack) stays out: photos show five shelves, the data says four.
+27. **Saudi live QA complete**: slice 2/4 again, 275 products, 0 problems (run 51060014091). All 1,099 pass at 390 and 1280 px. Checks: unapproved
+    pictures 0, look-alikes 0, integrity 0. Four hidden Saudi products have new files since they were judged; none may lead: 23144 (photos say 50,000 mAh,
+    the data 22,000), 23120 (the only photo of the whole set says «عرض خاص»), 17612 and 16966 (a video only).
+28. **Lighthouse on yawmiyati.shop** (run 51065479862): accessibility and best practices 100 on the Saudi pages; the scores per page are in the
+    run's log. SEO 66-69 because indexing is off. Saudi pages that read the whole catalogue carry a document of about 160 KB (offers, search, sets).

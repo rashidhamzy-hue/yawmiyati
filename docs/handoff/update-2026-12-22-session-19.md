@@ -17,7 +17,7 @@
 - Pictures, look-alikes and integrity: 0 in every store. Page figures: every one accounted for. No feminine form.
 - Price audit: 0 in Egypt, Oman and Iraq; the UAE flag was a false alarm; Saudi's 37 are old shop prices (market checks are paused).
 - Live QA of every product on phone and desktop: Oman 87, Egypt 111, Iraq 212: 0 problems. UAE 73 cards: 0 on phone; two desktop pages once without
-  structured data, right in six re-reads each. Saudi: see SESSION-19.md, items 25 and 27.
+  structured data, right in six re-reads each. Saudi 1,099: 0 problems (four slices).
 
 ## For the owner
 "Taager add all": `ym:ae:8172,15239`, `ym:sa:9635,14578,20370,22015,22269,23186`, `ym:om:22566`. Then say so, and the order-site check runs again.
