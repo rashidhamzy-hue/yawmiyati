@@ -52,7 +52,7 @@ begin
  insert into public.store_daily_offers(store_code, offer_day, kind, listing_id, quantity, price_minor, position, status, meta)
    values ('ae', public.store_day('ae') + 1, 'quantity', single, 2, now_price * 2 - 500, 1, 'approved', jsonb_build_object('regular_minor', now_price * 2));
  insert into public.brain_reprice_proposals(store_code, listing_id, action, old_price_minor, new_price_minor, reason, pricing)
-   values ('ae', single, 'change', now_price, now_price + 1000, 'shops rose', '{"state":"priced"}') returning id into ok_id;
+   values ('ae', single, 'change', now_price, now_price + 1000, 'shops rose', '{"state":"priced","competitor_basis":"exact"}') returning id into ok_id;
  insert into public.brain_reprice_proposals(store_code, listing_id, action, old_price_minor, new_price_minor, reason, pricing)
    values ('ae', pack, 'pause', (select price_minor from public.brain_listings where store_code='ae' and listing_id=pack), null, 'no safe price', '{}') returning id into pause_id;
  res := public.brain_reprice_apply_rules('ae');
@@ -63,6 +63,12 @@ begin
  if (select status from public.brain_reprice_proposals where id = pause_id) <> 'proposed' then raise exception 'pause decided'; end if;
  if exists (select 1 from public.store_daily_offers where store_code = 'ae' and listing_id = single and status = 'approved') then raise exception 'day offer kept after re-price'; end if;
  if not exists (select 1 from public.brain_autopilot_log where store_code = 'ae' and kind = 'price_change' and ref = single::text) then raise exception 'not logged'; end if;
+ -- 22 Dec 2026: without an exact shop price the rules do not raise past 40% over Taager's minimum (30 AED here).
+ insert into public.brain_reprice_proposals(store_code, listing_id, action, old_price_minor, new_price_minor, reason, pricing)
+   values ('ae', single, 'change', now_price + 1000, now_price + 2000, 'default price', '{"state":"priced","competitor_basis":"none"}');
+ res := public.brain_reprice_apply_rules('ae');
+ if res->>'capped' <> '1' or res->>'applied' <> '0' then raise exception '40 percent limit %', res; end if;
+ if (select price_minor from public.brain_listings where store_code = 'ae' and listing_id = single) <> now_price + 1000 then raise exception 'price raised past the limit'; end if;
  -- 22 Dec 2026: "delivery included" is read from the analysis decision when the listing carries no pricing of its own.
  update public.brain_listings set pricing = null where store_code = 'ae' and listing_id = single;
  update public.brain_product_analysis set decision = decision || '{"delivery_included":true}' where run_id = r and product_id = 900000601;

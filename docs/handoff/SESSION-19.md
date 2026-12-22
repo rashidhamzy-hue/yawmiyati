@@ -81,3 +81,7 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
     started over at once: 5% of every hour until 04:00 UTC, 60-92% from 07:00 (again from 09:49). `20261222200000_snapshot_one_store_at_a_time.sql`:
     finished stores are kept, the rest wait for the next minute, a store that hit the limit rests three minutes.
     The every-product live check can run in slices (`slice` 1/4 … 4/4) and stops after five pages in a row that do not open.
+19. **Order-site reruns after the owner's "add all"**: Saudi 1,099 shown, Iraq 212, Oman 87, Egypt 111, UAE 74. Still waiting: om 21289 and
+    22566, sa 9635, 14578, 20370, 22015, 22269, 23186, and the new ae 8172, 15239. Six look-alike pairs seen side by side: all different.
+20. **The nightly rules raised UAE 7191 from 40 to 49 AED (69% over the minimum)**: without an exact shop price the rules no longer
+    raise past 40% (`20261222210000_s19_reprice_forty_percent.sql`, tested); 7191 is back at 40.
