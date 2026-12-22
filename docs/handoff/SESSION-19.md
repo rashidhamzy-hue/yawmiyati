@@ -34,3 +34,7 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
    12440 (96% over Taager's minimum), 6854 (no photo in the build).
 9. **Egypt thin sections** (run `db57858f`): 2547 and 19701 published in organize (`20261222131000_s19_eg_thin_pictures.sql`).
    3080, 9054 and 18001 were refused by the pricing rules (price above the shops or above Taager's maximum).
+10. **Oman tools**: 21245 (paint roller) and 11593 (door closer) moved from home to tools (`20261222140000_s19_om_tools_section.sql`):
+    4 shown there. Second look for the rest: UAE grooming has 6260 shown and 7217 waiting for "add all" (6987 is not in Taager's
+    stock now); UAE tools has 9245 (18993 not in stock now); Oman organize has 11641 (21137, 22170 not in stock now); Egypt
+    grooming has 9658, 13812. Nothing else in those catalogues fits honestly.
