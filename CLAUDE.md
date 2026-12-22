@@ -1,4 +1,4 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 20 Dec 2026, fill-week rules)
+# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 22 Dec 2026, session 20)
 
 Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
 `yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
@@ -48,7 +48,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - Merge and deploy yourself once checks pass. Report in English; prices to the owner in USD.
 - Needs the owner's explicit yes: spending money, real orders, contacting Taager, DNS changes, indexing/launch,
   switching ordering on.
-- Bulk work (builds, reviews, QA, page rewrites) **one store at a time**: five at once timed the database out. Never run
+- Bulk work (builds, reviews, QA, page rewrites) **one store at a time**: five at once timed the database out. Until the
+  Supabase Pro upgrade, live QA is a sample only (input `sample`, at most 30 pages per store). Never run
   the every-product QA while a nightly run works (both load the database; pages time out).
 - Never commit secrets, a supplier cost, or downloaded pictures. Never force-push or rewrite history.
 
@@ -175,7 +176,9 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database` |
-| Latest session handoffs | `docs/handoff/SESSION-16.md` (fill to the ceiling, picture studio), `SESSION-15.md` |
+| Latest session handoffs | `docs/handoff/SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
+| Orders by product (owner report) | `brain_order_report(store, days)`, `/admin` → "Orders by product" |
+| Ads: Pixel and Conversions API | `src/lib/analytics/`; the Pixel ID is public, the access token (`META_CAPI_TOKEN`) is a Cloudflare secret, never in the repo |
 | Section page sort, on-offer filter, paging | `src/lib/store/section-browse.ts`, `src/components/store/ApprovedCategoryProductGrid.tsx` |
 | Live measuring | `scripts/shop-probe.cjs` (workflow "Shopping probe (live)"), `scripts/design-qa.cjs` (live QA; with "every product" it also checks each page's Product structured data and the store's sitemap) |
 | Integrity tools | `scripts/integrity-export.mjs` (workflow "Integrity export": listings, Taager photos and texts, `market.md`), `integrity-pages.ts`, `integrity-duplicates.py`, `integrity-prices.sql`, `picture-sheets.sh`; `brain_daily_rerun(store)` starts the nightly loop by hand (a migration; refused 03:15-04:05 UTC) |
