@@ -272,12 +272,19 @@ async function allProducts(browser,m,report){
   if(missing.length)problems.push(missing.length+" products are not in the sitemap: "+missing.slice(0,5).join(", "));
   if(extra.length)problems.push(extra.length+" sitemap addresses are not in the catalogue: "+extra.slice(0,5).join(", "));
   console.log(m+": sitemap lists "+listed.size+" of "+rows.length+" products");report.push({label:m+"-sitemap-products",problems});if(problems.length)console.log("PROBLEMS "+m+"-sitemap-products\n  - "+problems.join("\n  - "));}
+ // QA_SLICE="2/4" opens only the second quarter of the products. 22 Dec 2026: 911 Saudi pages twice in one run left the
+ // database with no answer for two hours, so a big store is checked in slices with a rest between them.
+ const [part,parts]=(process.env.QA_SLICE||"1/1").split("/").map(Number);
+ if(!(part>=1&&parts>=part))throw new Error("QA_SLICE must look like 2/4");
+ const slice=rows.filter((_,i)=>i%parts===part-1);
+ if(parts>1)console.log(m+": slice "+part+" of "+parts+", "+slice.length+" products");
+ let unanswered=0;
  for(const width of [390,1280]){
   const context=await browser.newContext({viewport:{width,height:width===390?844:900},deviceScaleFactor:1,locale:"ar"});
   await context.addInitScript(()=>{try{localStorage.setItem("yawmiyati.consent","denied");}catch{}});
   await context.route(/^https:\/\/([a-z.]*posthog\.com|[a-z0-9.]*sentry\.io)\//,r=>r.abort());
   const page=await context.newPage();
-  for(const row of rows){
+  for(const row of slice){
    const label=m+"-product-"+row.slug+"-"+width;
    try{
     await page.goto(base+"/"+m+"/p/"+row.slug,{waitUntil:"domcontentloaded",timeout:40000});
@@ -312,7 +319,11 @@ async function allProducts(browser,m,report){
     const problems=[...new Set([...await page.evaluate(inspect),...extra])];
     if(width===390||problems.length)await page.screenshot({path:path.join(out,label+".png"),animations:"disabled"});
     report.push({label,problems});if(problems.length)console.log("PROBLEMS "+label+"\n  - "+problems.join("\n  - "));
-   }catch(e){report.push({label,problems:["could not open: "+String(e).slice(0,160)]});console.log("FAILED "+label+": "+String(e).slice(0,160));}
+   }catch(e){report.push({label,problems:["could not open: "+String(e).slice(0,160)]});console.log("FAILED "+label+": "+String(e).slice(0,160));
+    // Five pages in a row that do not open: the store is not answering, and more visits only make it worse.
+    if(++unanswered>=5){report.push({label:m+"-stopped",problems:["stopped: 5 product pages in a row did not open; the rest was not checked"]});await context.close();return;}
+    continue;}
+   unanswered=0;
   }
   await context.close();
   const done=report.filter(r=>r.label.endsWith("-"+width)&&r.label.startsWith(m+"-product-"));
