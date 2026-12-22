@@ -27,3 +27,10 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
 7. **Thin sections, state on 22 Dec morning** (catalogues synced 05:40 UTC in all five stores): Oman kids 3 of 3 (16175, 18826,
    19485) and cleaning 3 of 3 (21108, 21292, 21321). Oman 18825 (tile repair paste) is refused by the `off_brand` rule of
    `selection.ts` because of the word «بلاط» (building material). Egypt build `db57858f` (3080, 9054, 2547, 19701, 18001) started.
+8. **Saudi step 3, wave 2** (run `5edf0eb4`): 118 started, 112 selected, 92 published with their picture
+   (`20261222130000_s19_sa_wave2_pictures.sql`). Rejected as duplicates of products on sale: 4178, 14498, 17918, 19362, 19431,
+   19805, 21505, 23156, 22334. Refused: 17936, 22482, 23139, 21897, 19821 (title and photos show different products), 13543
+   (120 V), 19898 (a "warranty" is a piece of the set), 22967 (iPhone look-alike), 22208 (photo promises cooling). Off sale:
+   12440 (96% over Taager's minimum), 6854 (no photo in the build).
+9. **Egypt thin sections** (run `db57858f`): 2547 and 19701 published in organize (`20261222131000_s19_eg_thin_pictures.sql`).
+   3080, 9054 and 18001 were refused by the pricing rules (price above the shops or above Taager's maximum).
