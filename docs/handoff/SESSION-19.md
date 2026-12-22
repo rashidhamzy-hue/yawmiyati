@@ -40,5 +40,14 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
     grooming has 9658, 13812. Nothing else in those catalogues fits honestly.
 11. **Checks after the waves**: `store_picture_check`, `store_integrity_check` and `store_twin_candidates` at 0 in sa, ae, om, eg.
     Page figures: 9 looked at, 2 pages corrected (`20261222150000_s19_page_figures.sql`). Price audit: ae, om, iq 0 flags;
-    Saudi 37 `stale_evidence` only (market checks are stopped this week, owner 21 Dec); Egypt 2 (515, 6479: Taager's cost rose
-    today; the nightly re-price answers them).
+    Saudi 37 `stale_evidence` only (market checks are stopped this week, owner 21 Dec); Egypt 2 (515, 6479), see 12.
+12. **Corrections and a second survey** (22 Dec, 07:30 UTC). Egypt organize shows 2, not 3: 2547 and 18219 are missing from
+    Taager's latest list, so it waits for 19701. Egypt 515 and 6479 have been flagged since 20 Dec (not a cost change today):
+    `brain_reprice_save` reads "delivery included" from `brain_listings.pricing`, which is empty for them, while the real
+    value sits in the analysis decision, so the nightly correction is dropped as "no change". 6479 earns US$2.94 (floor
+    US$3). To fix: fall back to the decision, as `brain_daily_listings` does. Oman build `b8b2db04` and Saudi build
+    `55293076` stopped at ingest (time-out) while the every-product QA ran: no builds during a QA.
+    New candidates: UAE tools 8172 (metal detector pointer), 15239 (cordless blower); Egypt organize 10881 (shoe rack).
+    Out: UAE 18387 (case and bits on the photo, bag and 2 sockets in the data), 17469 (only "expected" specifications); Oman
+    11714 (two of 11602, already on sale: a duplicate), so Oman grooming stays at 2. Saudi 19892 is the same item as 11452.
+    UAE 15245 (camping light) comes back with a newer Taager photo (`20261222160000_s19_ae_camping_light.sql`).
