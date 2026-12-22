@@ -114,3 +114,10 @@ Every undecided product that earns something at Taager's minimum was read by nam
 
 Pictures pinned by migrations `20261222350000` ([PR 701](https://github.com/rashidhamzy-hue/yawmiyati/pull/701)) and `20261222360000`. The nightly loop hides a product that is not on the
 order site yet (`paused.kind = "order_site"`): the new ones appear once the owner has run "Taager add all" for Iraq.
+
+## 9. Live check, 12 products per store (320 px and 1280 px)
+
+- sa, ae, om, eg: 100 checks, 3 with one fault: at 320 px the quantity box ran 23 to 27 px off the screen, prices included, on products with long prices.
+  Fixed in `BuyBox.tsx` (the "best value" chip sits beside the piece count; the row may shrink) and measured on those three live pages: every option at 16 to 304 px.
+- The sitemaps list every product they should: 1104, 75, 88 and 111.
+- [PR 702](https://github.com/rashidhamzy-hue/yawmiyati/pull/702) merged and applied: the last two Iraq pictures.
