@@ -9,3 +9,13 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
 1. **Saudi hidden for their picture (61)**: judged again with `docs/handoff/JUDGE-BRIEF.md`. 11 approved
    (`20261222070000_s19_sa_hidden_pictures.sql`). 11 more pass only if a warranty text on the photo is allowed: held for the
    owner. The rest have no usable Taager photo.
+2. **Air pumps**: 9675 is on sale with a studio cut-out of Taager's photo (`20261222073000_s19_sa_pump_studio.sql`: pump, hose
+   and plug only; every supplier photo shows tools the data does not list or a warranty). 13460 is refused: its photos show
+   different prints, one a near-copy of another brand, and the listed storage bag is never shown.
+3. **Saudi picture fails (580)**: all judged. 240 approved after a second look (health, whitening and hair claims, look-alikes,
+   cropped photos and wrong contents taken out); they are built in two waves. About 30 more pass only if a warranty text on
+   the photo is allowed (owner's question).
+4. **Thin sections, judged**: Oman kids (+18826) and cleaning (+21292, moved from home) reach 3
+   (`20261222080000_s19_om_thin_sections.sql`); Egypt organize (+18219) reaches 3 (`20261222081000_s19_eg_thin_sections.sql`).
+   To build: UAE 7217, 18993; Oman 18825; Egypt 3080, 9054, 2547, 19701, 18001.
+   Cannot reach 3 honestly: UAE organize, Oman grooming.
