@@ -83,7 +83,8 @@ begin
  -- 5. A rebuild computes the shared offer pieces once (snapshot_build_once) and leaves nothing behind: no marker, no
  --    work rows; outside a rebuild the three functions compute live.
  if coalesce(current_setting('yawmiyati.snapshot_build', true), '') <> '' then raise exception 'rebuild marker left set'; end if;
- if exists (select 1 from public.snapshot_work_daily) or exists (select 1 from public.snapshot_work_perks) or exists (select 1 from public.snapshot_work_quantity) then
+ if exists (select 1 from public.snapshot_work_daily) or exists (select 1 from public.snapshot_work_perks) or exists (select 1 from public.snapshot_work_quantity)
+    or exists (select 1 from public.snapshot_work_costs) or exists (select 1 from public.snapshot_work_offers) then
    raise exception 'work rows left behind'; end if;
  delete from public.store_offers where store_code='sa' and listing_id=la and kind='quantity';
  if exists (select 1 from public.store_quantity_offers('sa') where listing_id=la) then raise exception 'deals not computed live outside a rebuild'; end if;
