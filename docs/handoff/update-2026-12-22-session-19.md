@@ -1,10 +1,12 @@
 # Update, 22 December 2026 (session 19)
 
-**Shown**: Saudi Arabia 1,099, Iraq 212, Egypt 111, Oman 87, UAE 74. Ordering, indexing and the daily task are off.
+**OPEN: the database stopped answering at 15:07 UTC on 22 Dec (SESSION-19.md, item 33).**
+
+**Shown**: Saudi Arabia 1,104, Iraq 212, Egypt 111, Oman 88, UAE 76. Ordering, indexing and the daily task are off.
 
 ## Done
 - Saudi step 3: finished. Air pump 9675 is on sale; 13460 is refused (photos show different prints, one a near-copy of a brand).
-- Thin sections: Egypt organize 3 and beauty 4; Oman kids 3, cleaning 3, tools 4; UAE tools reaches 3 when 8172 and 15239 are added.
+- Thin sections: Egypt organize 3 and beauty 4; Oman kids 3, cleaning 3, tools 4; UAE tools 3.
 - Cannot reach 3 honestly, hidden from the menu (owner's decision): grooming in UAE, Egypt, Oman (2 each); organize in UAE and Oman (1 each).
 - Prices: the night no longer raises a price more than 40% over Taager's minimum without an exact shop price; the audit knows the limit.
 
@@ -20,8 +22,10 @@
   structured data, right in six re-reads each. Saudi 1,099: 0 problems (four slices).
 
 ## For the owner
-"Taager add all": `ym:ae:8172,15239`, `ym:sa:9635,14578,20370,22015,22269,23186`, `ym:om:22566`. Then say so, and the order-site check runs again.
+All "add all" lists are done. Restart the database (Supabase, project yawmiyati-staging, Settings, General, Restart project) and look at Reports, Database:
+which of processor, memory or disk is at its limit.
 
 ## Still blocks launch
 The owner's test order through each connector site, proof of Taager's quantity prices and delivery fee, a WhatsApp number, then the switches.
-A database that slows down for a few minutes still makes pages nobody opened recently fail (item 25): worth a decision before launch.
+The database server: it runs out under one live check of the Saudi store. The cause of the 11:42 slowdown is found and mostly fixed, but the proof under
+load has not passed yet (items 30 to 33).
