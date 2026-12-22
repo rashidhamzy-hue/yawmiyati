@@ -46,3 +46,69 @@ All 7,486 page requests and all 7,036 supplier offers are still there; no build 
 - **Product pages**: every live page has an FAQ. 39 of 1,722 had no "what's in the box": they now name the product itself.
   78 have no "how to use" (most in Saudi Arabia, 59).
 - **Live checks**: "Staging storefront QA (live)" has a `sample` input (1 to 15 products per store, at 320 px and 1280 px, so 30 pages at most).
+
+[PR 700](https://github.com/rashidhamzy-hue/yawmiyati/pull/700) merged 17:36 UTC (`verify`, `database`, `responsive` passed); migration `20261222340000` applied with Staging SQL;
+main's checks and Cloudflare deploy passed; the five stores, a product page and `/admin` answer 200. Its "Workers Builds" check failed before the merge: Cloudflare's preview step
+asks for a `previews` block in the Wrangler configuration, on every pull request branch, while main's own build passes.
+
+## 6. Memory settings: left as they are
+
+Postgres's memory settings can only be changed through Supabase's management API with a restart, and the Pro upgrade replaces the machine within days.
+The pressure came from the large tables and the builds that read them, which steps 1 to 4 cut. Look again after the first night on Pro.
+
+## 7. Ad candidates and the UAE test order
+
+- Twenty candidates with four reserves: `market-check-ads-2026-12-22.md` (Duet's list). Profit figures went to the owner in chat only: this repository is public.
+- `G1-RUN-SHEET-UAE.md` brought up to date: today's basket (2 mint sprays AED 89, 1 repair tape AED 59, delivery AED 19: about AED 167, US$45), the owner's
+  clicks in order, and the switch-off migration merged in advance so that switching off never waits for checks. Ordering is still off in every store.
+- **Open question for the owner**: some live products are priced more than 40% over Taager's minimum (ae 4, eg 13, iq 5, om 0, sa 28; two of the UAE ones have
+  a Duet pass). Nearly all were published before the rule of 20/21 Dec. Nothing was changed; none is an ad candidate.
+
+## 8. Iraq, one pass over everything Taager offers there that is not shown
+
+Every undecided product that earns something at Taager's minimum was read by name (314), 31 were looked at in photos, 14 went into build `0b715e27`,
+**10 published**, priced 1.06 to 1.32 times Taager's minimum:
+
+| Taager id | Product | Price |
+|---|---|---|
+| 9177 | Furniture mover set: 4 wheeled pads and a lifting bar | IQD 14,500 (US$11) |
+| 14728 | Cordless jet blower | IQD 32,500 (US$25) |
+| 16026 | Children's electric go-kart | IQD 98,500 (US$75) |
+| 17916 | Dash cam, 4 cameras, Wi-Fi | IQD 61,500 (US$47) |
+| 20664 | Dash cam, 4 lenses, Full HD | IQD 48,500 (US$37) |
+| 19425 | Cordless tyre inflator with a gauge | IQD 32,000 (US$24) |
+| 19478 | Solar wall light shaped like a camera (the page says it does not record) | IQD 28,500 (US$22) |
+| 19599 | Structural silicone sealant 9900 | IQD 29,500 (US$23) |
+| 19859 | Retro call handset, USB-C | IQD 25,000 (US$19) |
+| 20654 | Hose spray nozzle with connectors | IQD 22,000 (US$17) |
+
+**What stays out, by reason** (counts from the last build's verdicts plus this pass):
+
+| Reason | Products |
+|---|---|
+| Taager's profit is 0 at its minimum price (fill-week rule 4) | 108 |
+| Read by name and left out: mostly multipacks of products Iraq already sells (one card per product), then medical claims, phones, consoles, CCTV, car parts, look-alikes | 283 |
+| Looked at in photos and left out (below) | 15 |
+| Built, then refused (below) | 4 |
+| Counterfeit or look-alike brands | about 30 |
+| Medicine or slimming claims | 12 |
+| Phones, drones, a smartwatch | 14 |
+| Fashion | 9 |
+| Vehicle parts | 7 |
+| Weapons, hunting, tobacco | 6 |
+| Licensed characters | 2 |
+| Impossible supplier data | 3 |
+| Near duplicates of a pick | 3 |
+| Out of stock at Taager | 8 |
+| Rejected by earlier sessions on their merits (`SESSION-17.md`, `SESSION-18.md`) | about 100 |
+| Published, then retired / hidden for its picture / hidden for its page | 19 / 8 / 2 |
+
+- **Refused after the build**: 11654 paint sprayer (photos show two different guns), 14130 car LED display (photos contradict the size and show parts the
+  data does not list), 19193 dash cam (no contents list, no word on a power cable), 22002 large blower (every whole photo shows two batteries, one arrives).
+- **Left out after a second look at the photos**: photos that show another machine, brand or origin than the data says (10198, 12546, 20545, 23197, 19287);
+  data that the photos contradict (15398 robot mop: two mop pads, no suction or laser; 8937 welder: no digital display; 10383 mirrors: adhesive pads, not a
+  suction cup); a known brand's product or tool look (19294 H2O X5 steam mop, 11470 pruning shears, 10900 blower, 20946 drill attachment); 19194 dash cam (rear
+  camera "optional"); 13920 two digital tasbih (the only photo of both carries an offer badge); 12052 insect traps (Iraq sells the same one).
+- **Fit, and go in a second small build**: 11958 multi-tool pen, 12998 set of two mats.
+
+Pictures pinned by migration `20261222350000`. Still to do by the owner: "Taager add all" for Iraq, so the ten reach the order site.
