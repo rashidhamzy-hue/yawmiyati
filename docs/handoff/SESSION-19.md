@@ -38,3 +38,7 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
     4 shown there. Second look for the rest: UAE grooming has 6260 shown and 7217 waiting for "add all" (6987 is not in Taager's
     stock now); UAE tools has 9245 (18993 not in stock now); Oman organize has 11641 (21137, 22170 not in stock now); Egypt
     grooming has 9658, 13812. Nothing else in those catalogues fits honestly.
+11. **Checks after the waves**: `store_picture_check`, `store_integrity_check` and `store_twin_candidates` at 0 in sa, ae, om, eg.
+    Page figures: 9 looked at, 2 pages corrected (`20261222150000_s19_page_figures.sql`). Price audit: ae, om, iq 0 flags;
+    Saudi 37 `stale_evidence` only (market checks are stopped this week, owner 21 Dec); Egypt 2 (515, 6479: Taager's cost rose
+    today; the nightly re-price answers them).
