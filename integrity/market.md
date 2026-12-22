@@ -74,86 +74,86 @@
 | 68 | [منظف الأذن بكاميرا وإضاءة LED مع تطبيق على الهاتف](https://yawmiyati.shop/sa/p/smart-ear-cleaner-camera-app-11058) | $33.87 | none found |  |  |  |
 | 69 | [عوامة مسبح على شكل دبابة مع رشاش ماء لشخص واحد](https://yawmiyati.shop/sa/p/inflatable-tank-pool-float-water-squirter-21925) | $55.20 | none found |  |  |  |
 | 70 | [أداة تنظيف رادياتير السيارة بعمود معدني 63 سم ووصلة نحاسية](https://yawmiyati.shop/sa/p/car-radiator-cleaning-wand-63cm-21858) | $52.53 | none found |  |  |  |
-| 71 | [ماكينة حلاقة كهربائية صغيرة محمولة بشحن USB](https://yawmiyati.shop/sa/p/mini-portable-rotary-electric-shaver-usb-16906) | $33.87 | none found |  |  |  |
-| 72 | [مسدس رغوة لغسيل السيارات بخزان سعته 1 لتر](https://yawmiyati.shop/sa/p/car-wash-foam-gun-1l-5305) | $39.20 | none found |  |  |  |
-| 73 | [مصباح تخييم يُشحن بالطاقة الشمسية مع 5 أوضاع إضاءة](https://yawmiyati.shop/sa/p/solar-rechargeable-camping-lamp-5-modes-23003) | $36.53 | none found |  |  |  |
-| 74 | [جهاز طارد الفئران والحشرات بالموجات فوق الصوتية للمنزل](https://yawmiyati.shop/sa/p/ultrasonic-rodent-insect-repeller-plug-in-12966) | $28.53 | none found |  |  |  |
-| 75 | [منشار ومقص تقليم أشجار بعصا تلسكوبية للأغصان العالية](https://yawmiyati.shop/sa/p/wantok-telescopic-tree-pruner-with-saw-23078) | $65.87 | none found |  |  |  |
-| 76 | [محول كهرباء للسيارة 300 واط بمخرجين 220 فولت ومنافذ شحن](https://yawmiyati.shop/sa/p/powerology-car-power-inverter-300w-18945) | $68.53 | none found |  |  |  |
-| 77 | [سلة مهملات صغيرة للسيارة بغطاء ضاغط ومشبك تعليق](https://yawmiyati.shop/sa/p/small-car-trash-bin-hanging-clip-21675) | $33.87 | none found |  |  |  |
-| 78 | [كرسي أرضي قابل للطي بنقشة تراثية حمراء ومسند ظهر](https://yawmiyati.shop/sa/p/foldable-floor-camping-chair-red-heritage-23155) | $57.87 | none found |  |  |  |
-| 79 | [طربال تغطية مقاوم للماء مقاس 5 × 6 أمتار](https://yawmiyati.shop/sa/p/waterproof-tarpaulin-5x6-m-23079) | $44.53 | none found |  |  |  |
-| 80 | [جلسة البر المتكاملة: فرشة 3 أمتار مع مسندين وحقيبة حفظ](https://yawmiyati.shop/sa/p/desert-sitting-set-mat-300x70-cushions-22966) | $68.53 | none found |  |  |  |
-| 81 | [راديو دينكس DX713 بتصميم كلاسيكي وبلوتوث ومصباح](https://yawmiyati.shop/sa/p/denx-dx713-classic-radio-bluetooth-19096) | $47.20 | none found |  |  |  |
-| 82 | [بطارية شحن متنقلة 60000 مللي أمبير مع كشاف LED وشاشة](https://yawmiyati.shop/sa/p/power-bank-60000mah-65w-led-light-17175) | $87.20 | none found |  |  |  |
-| 83 | [جهاز دواسات رياضي مزدوج للرجلين واليدين](https://yawmiyati.shop/sa/p/dual-pedal-exerciser-legs-arms-21724) | $57.87 | none found |  |  |  |
-| 84 | [4 مفاتيح ربط حوض متعددة الوظائف 8 في 1 للسباكة](https://yawmiyati.shop/sa/p/basin-wrench-8-in-1-set-of-4-21630) | $52.53 | none found |  |  |  |
-| 85 | [كشاف LED بالطاقة الشمسية مع لوح شمسي وجهاز تحكم](https://yawmiyati.shop/sa/p/solar-led-flood-light-100w-remote-21778) | $36.53 | none found |  |  |  |
-| 86 | [قطعتان من فرشاة فرد الشعر الحرارية بحرارة من 130 إلى 200 درجة](https://yawmiyati.shop/sa/p/hair-straightener-brush-2-pack-21287) | $41.87 | none found |  |  |  |
-| 87 | [موقد غاز سفري مزدوج قابل للطي مع طاولة رحلات قابلة للطي](https://yawmiyati.shop/sa/p/double-camping-gas-stove-folding-table-set-22925) | $100.53 | none found |  |  |  |
-| 88 | [جهاز تجعيد الشعر الأوتوماتيكي DLC CurlPro 4000 لاسلكي](https://yawmiyati.shop/sa/p/dlc-curlpro-4000-automatic-hair-curler-15166) | $52.53 | none found |  |  |  |
-| 89 | [4 عبوات بخاخ تلميع وحماية لطلاء السيارة مع مناشف](https://yawmiyati.shop/sa/p/car-paint-polish-protection-spray-4-pack-21586) | $63.20 | none found |  |  |  |
-| 90 | [علبة دهان أبيض برول دوّار لإصلاح الجدران مع رول إضافي](https://yawmiyati.shop/sa/p/wall-repair-paint-roller-500g-16497) | $44.53 | none found |  |  |  |
-| 91 | [خيمة تخييم أوتوماتيكية تفتح في دقيقة بمقاس 210 × 260 × 160 سم](https://yawmiyati.shop/sa/p/automatic-camping-tent-210x260x160-22759) | $100.53 | none found |  |  |  |
-| 92 | [خزانة تخزين نحيفة للمساحات الضيقة بغطاء علوي شفاف](https://yawmiyati.shop/sa/p/slim-narrow-space-storage-cabinet-13197) | $57.87 | none found |  |  |  |
-| 93 | [قلم شمع شفاف لتثبيت شعيرات الحواجب](https://yawmiyati.shop/sa/p/clear-brow-fixing-wax-pen-12165) | $31.20 | none found |  |  |  |
-| 94 | [شامبو ساكورا بالأحماض الأمينية للتحكم في دهون الشعر](https://yawmiyati.shop/sa/p/sakura-amino-acid-oil-control-shampoo-19051) | $39.20 | none found |  |  |  |
-| 95 | [حبل غسيل جداري قابل للسحب بطول 4.2 متر من Ruay](https://yawmiyati.shop/sa/p/ruay-retractable-wall-clothesline-22312) | $31.20 | none found |  |  |  |
-| 96 | [مرطب هواء صغير بإضاءة ليلية ودمية لطيفة قابلة للإزالة](https://yawmiyati.shop/sa/p/mini-air-humidifier-night-light-22383) | $33.87 | none found |  |  |  |
-| 97 | [زيت شعر الحلزون بخلاصة الصبار 250 مل للشعر الجاف](https://yawmiyati.shop/sa/p/snail-hair-oil-aloe-250ml-17793) | $47.73 | none found |  |  |  |
-| 98 | [وسادة تقشير الجسم على شكل قفاز بوجهين، 8 أظرف](https://yawmiyati.shop/sa/p/korean-body-peeling-pad-8-pack-22409) | $31.20 | [Noon](https://www.noon.com/saudi-en/body-peeling-pad-clean-and-nourish-mom-s-bath-recipe-25-ml-8-ea/ZFD3F20C9915B17A4B1EEZ/p/?o=e14bc9d0ff7f456e) | $27.19 | +15% | 2026-12-14 |
-| 99 | [مزيل وبر كهربائي قابل للشحن بخزان شفاف](https://yawmiyati.shop/sa/p/electric-lint-remover-rechargeable-7343) | $28.53 | none found |  |  |  |
-| 100 | [بلسم إكليل الجبل للشعر Dr. Hair عبوة 355 مل](https://yawmiyati.shop/sa/p/dr-hair-rosemary-conditioner-355ml-11089) | $28.53 | none found |  |  |  |
-| 101 | [مسن سكاكين يدوي بمرحلتين للشحذ والتنعيم](https://yawmiyati.shop/sa/p/smart-kitchen-sm-22753-knife-sharpener-19953) | $33.87 | none found |  |  |  |
-| 102 | [مكواة بخار محمولة قابلة للطي للسفر](https://yawmiyati.shop/sa/p/portable-folding-travel-steam-iron-ht-258b-8956) | $31.20 | none found |  |  |  |
-| 103 | [جهاز تعطير محمول للسيارة بشحن USB](https://yawmiyati.shop/sa/p/portable-car-fragrance-diffuser-11736) | $33.87 | none found |  |  |  |
-| 104 | [ماكينة صنع آيس كريم الفاكهة بسعة 1 لتر](https://yawmiyati.shop/sa/p/fruit-ice-cream-maker-1l-14755) | $36.53 | none found |  |  |  |
-| 105 | [سجادة جلوس قابلة للطي بمسند ظهر، 113 × 53 سم](https://yawmiyati.shop/sa/p/folding-seat-mat-with-backrest-113x53-4134) | $33.87 | none found |  |  |  |
-| 106 | [جهاز اختبار الألماس بمؤشر ضوئي وتنبيه صوتي](https://yawmiyati.shop/sa/p/diamond-tester-device-11061) | $36.53 | none found |  |  |  |
-| 107 | [سي سي كريم لتوحيد لون البشرة بعامل حماية SPF 25](https://yawmiyati.shop/sa/p/cc-cream-color-correcting-spf25-45ml-17349) | $36.53 | none found |  |  |  |
-| 108 | [ماسك شعر بإكليل الجبل، عبوة 340 غرامًا](https://yawmiyati.shop/sa/p/rosemary-hair-mask-340g-11090) | $28.53 | none found |  |  |  |
-| 109 | [ماكينة تشذيب الحواجب وإزالة شعر الوجه قابلة للشحن](https://yawmiyati.shop/sa/p/rechargeable-eyebrow-facial-hair-trimmer-17838) | $33.87 | none found |  |  |  |
-| 110 | [فرش أسنان صغيرة 5 في 1 بنكهة الشاي الأخضر، 10 قطع](https://yawmiyati.shop/sa/p/mini-toothbrush-5in1-green-tea-22405) | $28.53 | none found |  |  |  |
-| 111 | [رشاش مياه دوار 360 درجة لري الحدائق](https://yawmiyati.shop/sa/p/rotating-garden-sprinkler-360-10291) | $25.87 | none found |  |  |  |
-| 112 | [لاصق سريع التثبيت مع بخاخ منشط للخشب وMDF](https://yawmiyati.shop/sa/p/fast-bond-adhesive-with-activator-spray-9763) | $25.87 | none found |  |  |  |
-| 113 | [فرشاة تنظيف بخزان صابون مدمج](https://yawmiyati.shop/sa/p/cleaning-brush-with-soap-tank-12297) | $25.87 | none found |  |  |  |
-| 114 | [بروجيكتور رائد فضاء للنجوم والسدم بجهاز تحكم عن بعد يعمل بـ USB](https://yawmiyati.shop/sa/p/astronaut-star-galaxy-projector-usb-22227) | $31.20 | none found |  |  |  |
-| 115 | [رف توابل جداري متعدد الوظائف بدرج وصنابير ضغط شفافة](https://yawmiyati.shop/sa/p/wall-mounted-spice-rack-dispenser-15306) | $41.87 | none found |  |  |  |
-| 116 | [منظم حمام معلق لمستحضرات التجميل بباب مغناطيسي ودرج](https://yawmiyati.shop/sa/p/wall-mounted-bathroom-cosmetics-organizer-11126) | $33.87 | none found |  |  |  |
-| 117 | [موزع منافذ USB-C بـ 6 منافذ وقارئ بطاقات SD](https://yawmiyati.shop/sa/p/type-c-hub-6-ports-hb10-12630) | $36.53 | none found |  |  |  |
-| 118 | [قبضة حامل للجوال بثلاثة أصابع تدور 360 درجة](https://yawmiyati.shop/sa/p/three-finger-phone-grip-360-21060) | $28.53 | none found |  |  |  |
-| 119 | [مصباح رأسي قابل للشحن للتخييم والأنشطة الخارجية](https://yawmiyati.shop/sa/p/rechargeable-camping-headlamp-13496) | $33.87 | none found |  |  |  |
-| 120 | [مصباح ديكور رمضان ثلاثي الأبعاد بإضاءة LED بيضاء دافئة](https://yawmiyati.shop/sa/p/ramadan-3d-acrylic-led-lamp-13968) | $33.87 | none found |  |  |  |
-| 121 | [عارض شاشة الجوال على التلفزيون بدقة Full HD](https://yawmiyati.shop/sa/p/mirascreen-m2-pro-display-dongle-5794) | $33.87 | none found |  |  |  |
-| 122 | [حافظة ماء للمجالس والرحلات بسعة 2 لتر مع أكواب](https://yawmiyati.shop/sa/p/majlis-water-flask-2l-9633) | $33.87 | none found |  |  |  |
-| 123 | [رف تجفيف أطباق قابل للطي مع حامل أكواب ودرج للملاعق](https://yawmiyati.shop/sa/p/foldable-dish-drying-rack-15266) | $31.20 | none found |  |  |  |
-| 124 | [عصا تجعيد الشعر DLC بتسخين سريع ومقبض عازل](https://yawmiyati.shop/sa/p/dlc-hair-curling-wand-hs-5415-11983) | $36.53 | none found |  |  |  |
-| 125 | [حامل جوال للسيارة بقاعدة شفط وذراع قابل للتعديل](https://yawmiyati.shop/sa/p/denx-dx1280-car-phone-holder-22341) | $31.20 | none found |  |  |  |
-| 126 | [آلة حاسبة 2 في 1 مع لوح كتابة بشاشة LCD](https://yawmiyati.shop/sa/p/davin-dwt01-calculator-writing-tablet-11072) | $41.87 | none found |  |  |  |
-| 127 | [حامل أكواب للسيارة مع حامل جوال وصينية طعام](https://yawmiyati.shop/sa/p/car-cup-holder-phone-holder-tray-9500) | $33.87 | none found |  |  |  |
-| 128 | [مصباح LED للمفصلة الداخلية للخزانة](https://yawmiyati.shop/sa/p/cabinet-hinge-led-light-19285) | $25.87 | none found |  |  |  |
-| 129 | [مايك مع سبيكر بلوتوث وإضاءة RGB وتأثيرات صوت](https://yawmiyati.shop/sa/p/bluetooth-karaoke-speaker-microphone-rgb-12650) | $36.53 | none found |  |  |  |
-| 130 | [مرطّب جو بقطرات مضادة للجاذبية بإضاءة LED وسعة 500 مل](https://yawmiyati.shop/sa/p/anti-gravity-water-drop-humidifier-hjf-01-7456) | $44.53 | none found |  |  |  |
-| 131 | [سيليكون لاصق مقاوم للعوامل الجوية GP Alsolo للزجاج والألمنيوم والحجر](https://yawmiyati.shop/sa/p/gp-alsolo-weather-resistant-silicone-17633) | $28.53 | none found |  |  |  |
-| 132 | [بخاخ معطر ومزيل روائح للسيارة Turtle Wax بنكهة العلكة](https://yawmiyati.shop/sa/p/turtle-wax-car-odor-spray-bubblegum-18807) | $31.20 | none found |  |  |  |
-| 133 | [جراب حماية لكابل الشحن ورأس الشاحن، 5 قطع زهرية](https://yawmiyati.shop/sa/p/charger-cable-protector-5-pieces-pink-17850) | $28.53 | none found |  |  |  |
-| 134 | [مشط قص وتخفيف الشعر 2 في 1 للغرة والأطراف](https://yawmiyati.shop/sa/p/hair-cutting-thinning-comb-2-in-1-22582) | $25.87 | none found |  |  |  |
-| 135 | [كريم الوجه Seoul 1988 بهلام الحلزون 93% والأرز، 100 مل](https://yawmiyati.shop/sa/p/seoul-1988-snail-mucin-rice-face-cream-19820) | $31.20 | [Nahdi](https://www.nahdionline.com/en-sa/k-secret-seoul-1988-snail-93-rice-cream-100-ml/pdp/104260616) | $33.73 (no delivery fee stated) | -8% | 2026-12-11 |
-| 136 | [فرشاة توزيع الزيت والسيروم على فروة الرأس بأربع كرات دوّارة](https://yawmiyati.shop/sa/p/scalp-oil-serum-applicator-brush-22604) | $31.20 | none found |  |  |  |
-| 137 | [طاولة جانبية متنقلة بعجلات ورف سفلي وجيب تخزين](https://yawmiyati.shop/sa/p/rolling-side-table-shelf-storage-pocket-21994) | $47.20 | none found |  |  |  |
-| 138 | [عمود إضاءة أرضي RGB بجهاز تحكم و16 لونًا يتفاعل مع الموسيقى](https://yawmiyati.shop/sa/p/rgb-led-corner-floor-lamp-21807) | $44.53 | none found |  |  |  |
-| 139 | [جهاز إغلاق الأكياس الحراري المحمول مع قاطع، يُشحن عبر USB](https://yawmiyati.shop/sa/p/portable-heat-bag-sealer-cutter-usb-21718) | $39.20 | none found |  |  |  |
-| 140 | [مفرمة لحم وخضار يدوية بشفرتين وقاعدة شفط مطاطية](https://yawmiyati.shop/sa/p/manual-meat-vegetable-grinder-21691) | $52.53 | none found |  |  |  |
-| 141 | [زيت كيشافار الهندي للشعر 25 مل للتغذية والترطيب](https://yawmiyati.shop/sa/p/kesavardhini-indian-hair-oil-25ml-19049) | $28.53 | none found |  |  |  |
-| 142 | [ملاقط إغلاق أكياس الطعام مع فوهة سكب، قطعتان](https://yawmiyati.shop/sa/p/food-bag-sealing-clips-pour-spout-2-pcs-21732) | $41.87 | none found |  |  |  |
-| 143 | [موزع مشروبات باردة مزدوج شفاف بحنفيتين](https://yawmiyati.shop/sa/p/double-cold-drink-dispenser-acrylic-19774) | $47.20 | none found |  |  |  |
-| 144 | [كريم أساس كوشن بتغطية طبيعية مع أداة لتوزيعه](https://yawmiyati.shop/sa/p/cc-cushion-foundation-shade-01-10876) | $31.20 | none found |  |  |  |
-| 145 | [إضاءة ليلية LED للسيارة تُعلّق على المرآة بمستشعر حركة](https://yawmiyati.shop/sa/p/car-mirror-led-night-light-motion-sensor-20152) | $36.53 | none found |  |  |  |
-| 146 | [مدفأة يد كهربائية على شكل كابيبارا قابلة للشحن بشاشة رقمية](https://yawmiyati.shop/sa/p/capybara-rechargeable-hand-warmer-19072) | $44.53 | none found |  |  |  |
-| 147 | [مظلة قابلة للطي بفتح وإغلاق تلقائي بزر للشمس والمطر](https://yawmiyati.shop/sa/p/automatic-folding-umbrella-sun-rain-15347) | $41.87 | none found |  |  |  |
-| 148 | [بخاخ نانو لتلميع السيارة وحمايتها 500 مل](https://yawmiyati.shop/sa/p/veteran-nano-coating-car-spray-500ml-20773) | $31.20 | none found |  |  |  |
-| 149 | [كابل شحن ونقل بيانات USB إلى Type-C بطول 120 سم](https://yawmiyati.shop/sa/p/usb-to-type-c-cable-120cm-13025) | $28.53 | none found |  |  |  |
-| 150 | [لمبة تخييم LED تُشحن بالطاقة الشمسية وكابل USB](https://yawmiyati.shop/sa/p/usb-rechargeable-solar-camping-lamp-22265) | $31.20 | none found |  |  |  |
+| 71 | [جل تلميع الإطارات GETSUN بلمعة واضحة 500 مل](https://yawmiyati.shop/sa/p/getsun-high-gloss-tire-gel-500ml-13289) | $31.20 | none found |  |  |  |
+| 72 | [ماكينة حلاقة كهربائية صغيرة محمولة بشحن USB](https://yawmiyati.shop/sa/p/mini-portable-rotary-electric-shaver-usb-16906) | $33.87 | none found |  |  |  |
+| 73 | [مسدس رغوة لغسيل السيارات بخزان سعته 1 لتر](https://yawmiyati.shop/sa/p/car-wash-foam-gun-1l-5305) | $39.20 | none found |  |  |  |
+| 74 | [مصباح تخييم يُشحن بالطاقة الشمسية مع 5 أوضاع إضاءة](https://yawmiyati.shop/sa/p/solar-rechargeable-camping-lamp-5-modes-23003) | $36.53 | none found |  |  |  |
+| 75 | [جهاز طارد الفئران والحشرات بالموجات فوق الصوتية للمنزل](https://yawmiyati.shop/sa/p/ultrasonic-rodent-insect-repeller-plug-in-12966) | $28.53 | none found |  |  |  |
+| 76 | [منشار ومقص تقليم أشجار بعصا تلسكوبية للأغصان العالية](https://yawmiyati.shop/sa/p/wantok-telescopic-tree-pruner-with-saw-23078) | $65.87 | none found |  |  |  |
+| 77 | [محول كهرباء للسيارة 300 واط بمخرجين 220 فولت ومنافذ شحن](https://yawmiyati.shop/sa/p/powerology-car-power-inverter-300w-18945) | $68.53 | none found |  |  |  |
+| 78 | [سلة مهملات صغيرة للسيارة بغطاء ضاغط ومشبك تعليق](https://yawmiyati.shop/sa/p/small-car-trash-bin-hanging-clip-21675) | $33.87 | none found |  |  |  |
+| 79 | [كرسي أرضي قابل للطي بنقشة تراثية حمراء ومسند ظهر](https://yawmiyati.shop/sa/p/foldable-floor-camping-chair-red-heritage-23155) | $57.87 | none found |  |  |  |
+| 80 | [طربال تغطية مقاوم للماء مقاس 5 × 6 أمتار](https://yawmiyati.shop/sa/p/waterproof-tarpaulin-5x6-m-23079) | $44.53 | none found |  |  |  |
+| 81 | [جلسة البر المتكاملة: فرشة 3 أمتار مع مسندين وحقيبة حفظ](https://yawmiyati.shop/sa/p/desert-sitting-set-mat-300x70-cushions-22966) | $68.53 | none found |  |  |  |
+| 82 | [راديو دينكس DX713 بتصميم كلاسيكي وبلوتوث ومصباح](https://yawmiyati.shop/sa/p/denx-dx713-classic-radio-bluetooth-19096) | $47.20 | none found |  |  |  |
+| 83 | [بطارية شحن متنقلة 60000 مللي أمبير مع كشاف LED وشاشة](https://yawmiyati.shop/sa/p/power-bank-60000mah-65w-led-light-17175) | $87.20 | none found |  |  |  |
+| 84 | [جهاز دواسات رياضي مزدوج للرجلين واليدين](https://yawmiyati.shop/sa/p/dual-pedal-exerciser-legs-arms-21724) | $57.87 | none found |  |  |  |
+| 85 | [4 مفاتيح ربط حوض متعددة الوظائف 8 في 1 للسباكة](https://yawmiyati.shop/sa/p/basin-wrench-8-in-1-set-of-4-21630) | $52.53 | none found |  |  |  |
+| 86 | [كشاف LED بالطاقة الشمسية مع لوح شمسي وجهاز تحكم](https://yawmiyati.shop/sa/p/solar-led-flood-light-100w-remote-21778) | $36.53 | none found |  |  |  |
+| 87 | [قطعتان من فرشاة فرد الشعر الحرارية بحرارة من 130 إلى 200 درجة](https://yawmiyati.shop/sa/p/hair-straightener-brush-2-pack-21287) | $41.87 | none found |  |  |  |
+| 88 | [موقد غاز سفري مزدوج قابل للطي مع طاولة رحلات قابلة للطي](https://yawmiyati.shop/sa/p/double-camping-gas-stove-folding-table-set-22925) | $100.53 | none found |  |  |  |
+| 89 | [دريل إطارات لاسلكي 21 فولت مع بطاريتين وحقيبة حمل](https://yawmiyati.shop/sa/p/cordless-tyre-impact-wrench-21v-11012) | $127.20 | none found |  |  |  |
+| 90 | [جهاز تجعيد الشعر الأوتوماتيكي DLC CurlPro 4000 لاسلكي](https://yawmiyati.shop/sa/p/dlc-curlpro-4000-automatic-hair-curler-15166) | $52.53 | none found |  |  |  |
+| 91 | [4 عبوات بخاخ تلميع وحماية لطلاء السيارة مع مناشف](https://yawmiyati.shop/sa/p/car-paint-polish-protection-spray-4-pack-21586) | $63.20 | none found |  |  |  |
+| 92 | [جهاز تشغيل السيارة مع منفاخ إطارات لاسلكي وشاشة رقمية](https://yawmiyati.shop/sa/p/car-jump-starter-with-tyre-inflator-mk-326-15031) | $100.53 | none found |  |  |  |
+| 93 | [علبة دهان أبيض برول دوّار لإصلاح الجدران مع رول إضافي](https://yawmiyati.shop/sa/p/wall-repair-paint-roller-500g-16497) | $44.53 | none found |  |  |  |
+| 94 | [خيمة تخييم أوتوماتيكية تفتح في دقيقة بمقاس 210 × 260 × 160 سم](https://yawmiyati.shop/sa/p/automatic-camping-tent-210x260x160-22759) | $100.53 | none found |  |  |  |
+| 95 | [خزانة تخزين نحيفة للمساحات الضيقة بغطاء علوي شفاف](https://yawmiyati.shop/sa/p/slim-narrow-space-storage-cabinet-13197) | $57.87 | none found |  |  |  |
+| 96 | [قلم شمع شفاف لتثبيت شعيرات الحواجب](https://yawmiyati.shop/sa/p/clear-brow-fixing-wax-pen-12165) | $31.20 | none found |  |  |  |
+| 97 | [شامبو ساكورا بالأحماض الأمينية للتحكم في دهون الشعر](https://yawmiyati.shop/sa/p/sakura-amino-acid-oil-control-shampoo-19051) | $39.20 | none found |  |  |  |
+| 98 | [حبل غسيل جداري قابل للسحب بطول 4.2 متر من Ruay](https://yawmiyati.shop/sa/p/ruay-retractable-wall-clothesline-22312) | $31.20 | none found |  |  |  |
+| 99 | [مرطب هواء صغير بإضاءة ليلية ودمية لطيفة قابلة للإزالة](https://yawmiyati.shop/sa/p/mini-air-humidifier-night-light-22383) | $33.87 | none found |  |  |  |
+| 100 | [زيت شعر الحلزون بخلاصة الصبار 250 مل للشعر الجاف](https://yawmiyati.shop/sa/p/snail-hair-oil-aloe-250ml-17793) | $47.73 | none found |  |  |  |
+| 101 | [وسادة تقشير الجسم على شكل قفاز بوجهين، 8 أظرف](https://yawmiyati.shop/sa/p/korean-body-peeling-pad-8-pack-22409) | $31.20 | [Noon](https://www.noon.com/saudi-en/body-peeling-pad-clean-and-nourish-mom-s-bath-recipe-25-ml-8-ea/ZFD3F20C9915B17A4B1EEZ/p/?o=e14bc9d0ff7f456e) | $27.19 | +15% | 2026-12-14 |
+| 102 | [مزيل وبر كهربائي قابل للشحن بخزان شفاف](https://yawmiyati.shop/sa/p/electric-lint-remover-rechargeable-7343) | $28.53 | none found |  |  |  |
+| 103 | [بلسم إكليل الجبل للشعر Dr. Hair عبوة 355 مل](https://yawmiyati.shop/sa/p/dr-hair-rosemary-conditioner-355ml-11089) | $28.53 | none found |  |  |  |
+| 104 | [مسن سكاكين يدوي بمرحلتين للشحذ والتنعيم](https://yawmiyati.shop/sa/p/smart-kitchen-sm-22753-knife-sharpener-19953) | $33.87 | none found |  |  |  |
+| 105 | [مكواة بخار محمولة قابلة للطي للسفر](https://yawmiyati.shop/sa/p/portable-folding-travel-steam-iron-ht-258b-8956) | $31.20 | none found |  |  |  |
+| 106 | [جهاز تعطير محمول للسيارة بشحن USB](https://yawmiyati.shop/sa/p/portable-car-fragrance-diffuser-11736) | $33.87 | none found |  |  |  |
+| 107 | [ماكينة صنع آيس كريم الفاكهة بسعة 1 لتر](https://yawmiyati.shop/sa/p/fruit-ice-cream-maker-1l-14755) | $36.53 | none found |  |  |  |
+| 108 | [سجادة جلوس قابلة للطي بمسند ظهر، 113 × 53 سم](https://yawmiyati.shop/sa/p/folding-seat-mat-with-backrest-113x53-4134) | $33.87 | none found |  |  |  |
+| 109 | [جهاز اختبار الألماس بمؤشر ضوئي وتنبيه صوتي](https://yawmiyati.shop/sa/p/diamond-tester-device-11061) | $36.53 | none found |  |  |  |
+| 110 | [سي سي كريم لتوحيد لون البشرة بعامل حماية SPF 25](https://yawmiyati.shop/sa/p/cc-cream-color-correcting-spf25-45ml-17349) | $36.53 | none found |  |  |  |
+| 111 | [ماسك شعر بإكليل الجبل، عبوة 340 غرامًا](https://yawmiyati.shop/sa/p/rosemary-hair-mask-340g-11090) | $28.53 | none found |  |  |  |
+| 112 | [ماكينة تشذيب الحواجب وإزالة شعر الوجه قابلة للشحن](https://yawmiyati.shop/sa/p/rechargeable-eyebrow-facial-hair-trimmer-17838) | $33.87 | none found |  |  |  |
+| 113 | [فرش أسنان صغيرة 5 في 1 بنكهة الشاي الأخضر، 10 قطع](https://yawmiyati.shop/sa/p/mini-toothbrush-5in1-green-tea-22405) | $28.53 | none found |  |  |  |
+| 114 | [رشاش مياه دوار 360 درجة لري الحدائق](https://yawmiyati.shop/sa/p/rotating-garden-sprinkler-360-10291) | $25.87 | none found |  |  |  |
+| 115 | [لاصق سريع التثبيت مع بخاخ منشط للخشب وMDF](https://yawmiyati.shop/sa/p/fast-bond-adhesive-with-activator-spray-9763) | $25.87 | none found |  |  |  |
+| 116 | [فرشاة تنظيف بخزان صابون مدمج](https://yawmiyati.shop/sa/p/cleaning-brush-with-soap-tank-12297) | $25.87 | none found |  |  |  |
+| 117 | [بروجيكتور رائد فضاء للنجوم والسدم بجهاز تحكم عن بعد يعمل بـ USB](https://yawmiyati.shop/sa/p/astronaut-star-galaxy-projector-usb-22227) | $31.20 | none found |  |  |  |
+| 118 | [رف توابل جداري متعدد الوظائف بدرج وصنابير ضغط شفافة](https://yawmiyati.shop/sa/p/wall-mounted-spice-rack-dispenser-15306) | $41.87 | none found |  |  |  |
+| 119 | [منظم حمام معلق لمستحضرات التجميل بباب مغناطيسي ودرج](https://yawmiyati.shop/sa/p/wall-mounted-bathroom-cosmetics-organizer-11126) | $33.87 | none found |  |  |  |
+| 120 | [موزع منافذ USB-C بـ 6 منافذ وقارئ بطاقات SD](https://yawmiyati.shop/sa/p/type-c-hub-6-ports-hb10-12630) | $36.53 | none found |  |  |  |
+| 121 | [قبضة حامل للجوال بثلاثة أصابع تدور 360 درجة](https://yawmiyati.shop/sa/p/three-finger-phone-grip-360-21060) | $28.53 | none found |  |  |  |
+| 122 | [مصباح رأسي قابل للشحن للتخييم والأنشطة الخارجية](https://yawmiyati.shop/sa/p/rechargeable-camping-headlamp-13496) | $33.87 | none found |  |  |  |
+| 123 | [مصباح ديكور رمضان ثلاثي الأبعاد بإضاءة LED بيضاء دافئة](https://yawmiyati.shop/sa/p/ramadan-3d-acrylic-led-lamp-13968) | $33.87 | none found |  |  |  |
+| 124 | [عارض شاشة الجوال على التلفزيون بدقة Full HD](https://yawmiyati.shop/sa/p/mirascreen-m2-pro-display-dongle-5794) | $33.87 | none found |  |  |  |
+| 125 | [حافظة ماء للمجالس والرحلات بسعة 2 لتر مع أكواب](https://yawmiyati.shop/sa/p/majlis-water-flask-2l-9633) | $33.87 | none found |  |  |  |
+| 126 | [رف تجفيف أطباق قابل للطي مع حامل أكواب ودرج للملاعق](https://yawmiyati.shop/sa/p/foldable-dish-drying-rack-15266) | $31.20 | none found |  |  |  |
+| 127 | [عصا تجعيد الشعر DLC بتسخين سريع ومقبض عازل](https://yawmiyati.shop/sa/p/dlc-hair-curling-wand-hs-5415-11983) | $36.53 | none found |  |  |  |
+| 128 | [حامل جوال للسيارة بقاعدة شفط وذراع قابل للتعديل](https://yawmiyati.shop/sa/p/denx-dx1280-car-phone-holder-22341) | $31.20 | none found |  |  |  |
+| 129 | [آلة حاسبة 2 في 1 مع لوح كتابة بشاشة LCD](https://yawmiyati.shop/sa/p/davin-dwt01-calculator-writing-tablet-11072) | $41.87 | none found |  |  |  |
+| 130 | [حامل أكواب للسيارة مع حامل جوال وصينية طعام](https://yawmiyati.shop/sa/p/car-cup-holder-phone-holder-tray-9500) | $33.87 | none found |  |  |  |
+| 131 | [مصباح LED للمفصلة الداخلية للخزانة](https://yawmiyati.shop/sa/p/cabinet-hinge-led-light-19285) | $25.87 | none found |  |  |  |
+| 132 | [مايك مع سبيكر بلوتوث وإضاءة RGB وتأثيرات صوت](https://yawmiyati.shop/sa/p/bluetooth-karaoke-speaker-microphone-rgb-12650) | $36.53 | none found |  |  |  |
+| 133 | [مرطّب جو بقطرات مضادة للجاذبية بإضاءة LED وسعة 500 مل](https://yawmiyati.shop/sa/p/anti-gravity-water-drop-humidifier-hjf-01-7456) | $44.53 | none found |  |  |  |
+| 134 | [سيليكون لاصق مقاوم للعوامل الجوية GP Alsolo للزجاج والألمنيوم والحجر](https://yawmiyati.shop/sa/p/gp-alsolo-weather-resistant-silicone-17633) | $28.53 | none found |  |  |  |
+| 135 | [بخاخ معطر ومزيل روائح للسيارة Turtle Wax بنكهة العلكة](https://yawmiyati.shop/sa/p/turtle-wax-car-odor-spray-bubblegum-18807) | $31.20 | none found |  |  |  |
+| 136 | [جراب حماية لكابل الشحن ورأس الشاحن، 5 قطع زهرية](https://yawmiyati.shop/sa/p/charger-cable-protector-5-pieces-pink-17850) | $28.53 | none found |  |  |  |
+| 137 | [مشط قص وتخفيف الشعر 2 في 1 للغرة والأطراف](https://yawmiyati.shop/sa/p/hair-cutting-thinning-comb-2-in-1-22582) | $25.87 | none found |  |  |  |
+| 138 | [كريم الوجه Seoul 1988 بهلام الحلزون 93% والأرز، 100 مل](https://yawmiyati.shop/sa/p/seoul-1988-snail-mucin-rice-face-cream-19820) | $31.20 | [Nahdi](https://www.nahdionline.com/en-sa/k-secret-seoul-1988-snail-93-rice-cream-100-ml/pdp/104260616) | $33.73 (no delivery fee stated) | -8% | 2026-12-11 |
+| 139 | [فرشاة توزيع الزيت والسيروم على فروة الرأس بأربع كرات دوّارة](https://yawmiyati.shop/sa/p/scalp-oil-serum-applicator-brush-22604) | $31.20 | none found |  |  |  |
+| 140 | [طاولة جانبية متنقلة بعجلات ورف سفلي وجيب تخزين](https://yawmiyati.shop/sa/p/rolling-side-table-shelf-storage-pocket-21994) | $47.20 | none found |  |  |  |
+| 141 | [عمود إضاءة أرضي RGB بجهاز تحكم و16 لونًا يتفاعل مع الموسيقى](https://yawmiyati.shop/sa/p/rgb-led-corner-floor-lamp-21807) | $44.53 | none found |  |  |  |
+| 142 | [جهاز إغلاق الأكياس الحراري المحمول مع قاطع، يُشحن عبر USB](https://yawmiyati.shop/sa/p/portable-heat-bag-sealer-cutter-usb-21718) | $39.20 | none found |  |  |  |
+| 143 | [مفرمة لحم وخضار يدوية بشفرتين وقاعدة شفط مطاطية](https://yawmiyati.shop/sa/p/manual-meat-vegetable-grinder-21691) | $52.53 | none found |  |  |  |
+| 144 | [زيت كيشافار الهندي للشعر 25 مل للتغذية والترطيب](https://yawmiyati.shop/sa/p/kesavardhini-indian-hair-oil-25ml-19049) | $28.53 | none found |  |  |  |
+| 145 | [ملاقط إغلاق أكياس الطعام مع فوهة سكب، قطعتان](https://yawmiyati.shop/sa/p/food-bag-sealing-clips-pour-spout-2-pcs-21732) | $41.87 | none found |  |  |  |
+| 146 | [موزع مشروبات باردة مزدوج شفاف بحنفيتين](https://yawmiyati.shop/sa/p/double-cold-drink-dispenser-acrylic-19774) | $47.20 | none found |  |  |  |
+| 147 | [كريم أساس كوشن بتغطية طبيعية مع أداة لتوزيعه](https://yawmiyati.shop/sa/p/cc-cushion-foundation-shade-01-10876) | $31.20 | none found |  |  |  |
+| 148 | [إضاءة ليلية LED للسيارة تُعلّق على المرآة بمستشعر حركة](https://yawmiyati.shop/sa/p/car-mirror-led-night-light-motion-sensor-20152) | $36.53 | none found |  |  |  |
+| 149 | [مدفأة يد كهربائية على شكل كابيبارا قابلة للشحن بشاشة رقمية](https://yawmiyati.shop/sa/p/capybara-rechargeable-hand-warmer-19072) | $44.53 | none found |  |  |  |
+| 150 | [مظلة قابلة للطي بفتح وإغلاق تلقائي بزر للشمس والمطر](https://yawmiyati.shop/sa/p/automatic-folding-umbrella-sun-rain-15347) | $41.87 | none found |  |  |  |
 
 ## AE: 30 products, 0 with an identical item at another shop, 0 more than 15% dearer at the door
 
