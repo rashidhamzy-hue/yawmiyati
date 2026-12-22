@@ -16,6 +16,7 @@ import { TaagerRules } from "@/components/owner/TaagerRules";
 import { OffersPanel } from "@/components/owner/OffersPanel";
 import { DailyOffersPanel } from "@/components/owner/DailyOffersPanel";
 import { MorningBrief } from "@/components/owner/MorningBrief";
+import { OrderReportPanel } from "@/components/owner/OrderReportPanel";
 import { OrderQualityPanel } from "@/components/owner/OrderQualityPanel";
 import { AssistantPanel } from "@/components/owner/AssistantPanel";
 import { markets, type MarketCode } from "../lib/store/markets";
@@ -149,6 +150,7 @@ function OwnerDashboard(){
     </div>
    </div>
    {origin&&key&&<PanelBoundary key={"home-b-"+market} name="This store's page"><StoreHome key={"home-"+market} market={market} name={names[market]} origin={origin} publicKey={key} token={token}/></PanelBoundary>}
+   {origin&&key&&<PanelBoundary key={"orders-b-"+market} name="Orders by product"><OrderReportPanel key={"orders-"+market} market={market} origin={origin} publicKey={key} token={token}/></PanelBoundary>}
    {/* Everything else: research details, logs, settings and the older tools. Closed unless the owner opens it. */}
    <details className="group rounded-3xl border bg-card/60 p-5" onToggle={e=>setDetailsOpen((e.currentTarget as HTMLDetailsElement).open)}>
     <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold text-muted-foreground"><Settings2 className="h-4 w-4" aria-hidden="true"/>Details for {names[market]}<span className="font-normal">: research, logs, Taager's rules, offers, order checks, assistant, autopilot</span><span className="ml-auto text-xs group-open:hidden">Open</span><span className="ml-auto hidden text-xs group-open:inline">Close</span></summary>

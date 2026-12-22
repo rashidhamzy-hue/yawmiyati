@@ -276,11 +276,16 @@ async function allProducts(browser,m,report){
  // database with no answer for two hours, so a big store is checked in slices with a rest between them.
  const [part,parts]=(process.env.QA_SLICE||"1/1").split("/").map(Number);
  if(!(part>=1&&parts>=part))throw new Error("QA_SLICE must look like 2/4");
- const slice=rows.filter((_,i)=>i%parts===part-1);
+ let slice=rows.filter((_,i)=>i%parts===part-1);
  if(parts>1)console.log(m+": slice "+part+" of "+parts+", "+slice.length+" products");
+ // QA_SAMPLE="12" opens only that many products, spread evenly over the list, at 320 px and 1280 px. 22 Dec 2026: a full
+ // pass spends a large part of the plan's monthly traffic, so between full passes a store is checked by a sample.
+ const sample=Number(process.env.QA_SAMPLE||0);
+ if(!Number.isInteger(sample)||sample<0||sample>15)throw new Error("QA_SAMPLE must be 1 to 15 products (30 pages per store at most)");
+ if(sample&&slice.length>sample){const all=slice;slice=Array.from({length:sample},(_,i)=>all[Math.floor(i*all.length/sample)]);console.log(m+": a sample of "+slice.length+" products");}
  let unanswered=0;
- for(const width of [390,1280]){
-  const context=await browser.newContext({viewport:{width,height:width===390?844:900},deviceScaleFactor:1,locale:"ar"});
+ for(const width of sample?[320,1280]:[390,1280]){
+  const context=await browser.newContext({viewport:{width,height:width<640?(width===320?640:844):900},deviceScaleFactor:1,locale:"ar"});
   await context.addInitScript(()=>{try{localStorage.setItem("yawmiyati.consent","denied");}catch{}});
   await context.route(/^https:\/\/([a-z.]*posthog\.com|[a-z0-9.]*sentry\.io)\//,r=>r.abort());
   const page=await context.newPage();
@@ -317,7 +322,7 @@ async function allProducts(browser,m,report){
      if(!canonical.endsWith("/p/"+slug))p.push("the canonical address is «"+canonical+"»");
      return p;},{title:row.title,isSet:row.kind==="bundle",currency:row.currency,slug:row.slug});
     const problems=[...new Set([...await page.evaluate(inspect),...extra])];
-    if(width===390||problems.length)await page.screenshot({path:path.join(out,label+".png"),animations:"disabled"});
+    if(width<640||problems.length)await page.screenshot({path:path.join(out,label+".png"),animations:"disabled"});
     report.push({label,problems});if(problems.length)console.log("PROBLEMS "+label+"\n  - "+problems.join("\n  - "));
    }catch(e){report.push({label,problems:["could not open: "+String(e).slice(0,160)]});console.log("FAILED "+label+": "+String(e).slice(0,160));
     // Five pages in a row that do not open: the store is not answering, and more visits only make it worse.

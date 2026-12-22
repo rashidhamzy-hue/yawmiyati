@@ -57,6 +57,9 @@ export type AssistantStatus = { enabled: boolean; daily_budget_usd: number; dail
   days: { day: string; calls: number; discarded: number; cost_usd: number; input_tokens: number; output_tokens: number }[] };
 export type OrderQuality = { queue: { id: string; order_ref: string; reasons: string[]; summary: Record<string, unknown>; created_at: string; customer: string; undelivered_90d: number }[];
   blacklist: { customer: string; key: string; undelivered_90d: number; last_at: string; delivered_all_time: number }[]; rule: { window_days: number; confirm_at: number; refuse_at: number } };
+/** What brain_order_report returns: every product with an order in the window, as Taager reports each step. */
+export type OrderReport = { days: number; orders: number; unknown_status: string[]; last_read: string | null; last_error: string | null;
+  products: { sku: string; title: string; orders: number; confirmed: number; shipped: number; delivered: number; returned: number; refused: number; not_confirmed: number; profit_per_delivered_usd: number | null }[] };
 /** What brain_brief returns: the latest morning brief and everything waiting for a decision. */
 export type DailyBrief = { day: string | null; brief: any | null; created_at: string | null; days: string[];
   proposals: { id: string; kind: "add_product" | "retire_product"; ref: string; title: string; why: string; data: Record<string, any>; status: string; day: string }[];
@@ -184,6 +187,7 @@ export function brainClient(origin: string, publicKey: string, token: string, re
     assistantSet: (m: MarketCode, enabled: boolean, dailyBudgetUsd: number) => { assertMarket(m); if (!Number.isFinite(dailyBudgetUsd) || dailyBudgetUsd < 0 || dailyBudgetUsd > 20) throw Error("The daily cap must be between $0 and $20");
       if (enabled && dailyBudgetUsd <= 0) throw Error("Set a daily cap above $0 before switching the assistant on"); return rpc<AssistantStatus>("assistant_owner_set", { p_store: m, p_enabled: enabled, p_daily_budget_usd: Math.round(dailyBudgetUsd * 100) / 100 }); },
     orderQuality: (m: MarketCode) => { assertMarket(m); return rpc<OrderQuality>("brain_order_quality", { p_store: m }); },
+    orderReport: (m: MarketCode, days = 30) => { assertMarket(m); return rpc<OrderReport>("brain_order_report", { p_store: m, p_days: days }); },
     customerUnblock: (m: MarketCode, key: string, note: string | null = null) => { assertMarket(m); if (!/^[0-9a-f]{64}$/.test(key)) throw Error("Invalid customer"); return rpc<boolean>("brain_customer_unblock", { p_store: m, p_phone_hash: key, p_note: note }); },
     orderQueueDecide: (m: MarketCode, id: string, decision: "released" | "cancelled") => { assertMarket(m); return rpc<{ order_ref: string; status: string }>("brain_order_queue_decide", { p_store: m, p_id: id, p_decision: decision }); },
     brief: (m: MarketCode, day: string | null = null) => { assertMarket(m); return rpc<DailyBrief>("brain_brief", { p_store: m, p_day: day }); },

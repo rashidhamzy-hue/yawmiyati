@@ -49,4 +49,32 @@ describe("Meta events: browser Pixel and server Conversions API share one event 
   expect((await handleMetaEvents(new Request("https://yawmiyati.shop/api/meta-events"),{},send as unknown as typeof fetch))!.status).toBe(405);
   expect(await handleMetaEvents(new Request("https://yawmiyati.shop/sa"),{},send as unknown as typeof fetch)).toBeNull();
  });
+ it("keeps three decimals for the Omani rial",()=>{
+  expect(metaEventFor("add_to_cart",{market:"om",slug:"milk-frother",value_minor:"4555"},ID)!.params.value).toBe(4.555);
+ });
+ it("server: builds the ad's click id from the address when the cookie is not there yet, and says when Meta refuses",async()=>{
+  const body={name:"ViewContent",event_id:ID,market:"sa",params:{content_ids:["milk-frother"]},url:"https://yawmiyati.shop/sa/p/milk-frother?fbclid=IwAR0abcdefghijk"};
+  const req=(cookie="")=>new Request("https://yawmiyati.shop/api/meta-events",{method:"POST",body:JSON.stringify(body),headers:{"content-type":"application/json",cookie}});
+  expect(capiPayload(body,req(),1_800_000_000_000)!.user_data).toMatchObject({fbc:"fb.1.1800000000000.IwAR0abcdefghijk"});
+  expect(capiPayload(body,req("_fbc=fb.1.1.own"),1_800_000_000_000)!.user_data).toMatchObject({fbc:"fb.1.1.own"});
+  expect(capiPayload(body,req())!.event_source_url).toBe("https://yawmiyati.shop/sa/p/milk-frother");
+  const quiet=vi.spyOn(console,"error").mockImplementation(()=>{});
+  const refused=await handleMetaEvents(req(),{META_PIXEL_ID:"1234567890123456",META_CAPI_TOKEN:"tok"},(async()=>new Response("{}",{status:400})) as unknown as typeof fetch);
+  expect(refused!.status).toBe(204);expect(refused!.headers.get("x-meta-capi")).toBe("failed");expect(JSON.stringify(quiet.mock.calls)).not.toContain("tok");quiet.mockRestore();
+ });
+ it("holds this page's events until she accepts, then sends them once; refusing sends nothing",async()=>{
+  const sent:string[]=[];
+  vi.stubEnv("VITE_META_PIXEL_ID","1234567890123456");vi.stubEnv("VITE_YAWMIYATI_POSTHOG_KEY","phc_test");vi.resetModules();
+  vi.stubGlobal("fetch",vi.fn(async(_u:unknown,init?:RequestInit)=>{sent.push(String(init?.body));return new Response(null,{status:204});}));
+  window.localStorage.clear();window.history.replaceState({},"","/sa/p/milk-frother");
+  const a=await import("@/lib/analytics/analytics"),settle=()=>new Promise(r=>setTimeout(r,50));
+  try{
+   a.track("product_viewed",{market:"sa",slug:"milk-frother",value_minor:"8900"});await settle();expect(sent).toEqual([]);
+   a.setConsent("denied");await settle();a.setConsent("granted");await settle();expect(sent).toEqual([]);
+   window.localStorage.clear();
+   a.track("product_viewed",{market:"sa",slug:"milk-frother",value_minor:"8900"});a.setConsent("granted");await settle();
+   expect(sent.map(b=>JSON.parse(b).name)).toEqual(["ViewContent"]);
+   a.track("add_to_cart",{market:"sa",slug:"milk-frother",value_minor:"8900"});await settle();expect(sent.map(b=>JSON.parse(b).name)).toEqual(["ViewContent","AddToCart"]);
+  }finally{vi.unstubAllEnvs();vi.unstubAllGlobals();window.localStorage.clear();vi.resetModules();}
+ });
 });

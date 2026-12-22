@@ -17,6 +17,10 @@ on:
         description: "Every product, one part of the list: 2/4 is the second quarter (use slices for Saudi Arabia)"
         required: false
         default: "1/1"
+      sample:
+        description: "Every product, but only this many per store (1 to 15), at 320 px and 1280 px. Leave 0 for all of them"
+        required: false
+        default: "0"
 permissions:
   contents: read
 concurrency:
@@ -32,6 +36,7 @@ jobs:
       QA_LABEL: staging
       QA_ALL_PRODUCTS: ${{ inputs.every_product && 'true' || 'false' }}
       QA_SLICE: ${{ inputs.slice || '1/1' }}
+      QA_SAMPLE: ${{ inputs.sample || '0' }}
     steps:
       - uses: actions/checkout@v4
       - uses: oven-sh/setup-bun@v2

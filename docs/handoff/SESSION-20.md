@@ -18,3 +18,31 @@ indexing and the daily task stay off. No every-product live check until the upgr
 3. **Egress, what the code shows**: a Saudi build read the whole catalogue four times (about 73 MB of JSON before compression). The
    audit step no longer reads the raw copy and, in a build for chosen products, reads only those: about 33 MB less per Saudi build.
    The repository is public: no archive with Taager's costs may be put in it.
+
+## 4. Diet applied (17:20–17:35 UTC, 22 Dec)
+
+[PR 699](https://github.com/rashidhamzy-hue/yawmiyati/pull/699) merged (`verify`, `database` passed; edge functions deployed). Measured in the live database after each migration:
+
+| Step | Database |
+|---|---|
+| Before | 497 MB |
+| Page-writing prompts, scheduler log over 7 days, nightly housekeeping job | 456 MB |
+| Second copy of Taager's raw data in `supplier_offers` (it stays in `taager_catalog`) | 404 MB |
+| Repeated "left out" verdicts | **221 MB** |
+
+All 7,486 page requests and all 7,036 supplier offers are still there; no build was open. `store_twin_candidates` answers 0 for ae, om, eg, iq
+(Saudi Arabia not run). Not yet seen: a night's run on the smaller tables (first one 23 Dec, 03:20 UTC).
+
+## 5. Ads readiness
+
+- **Already there**: Pixel + Conversions API with one shared event id (waiting for the Pixel ID and token), order statuses read
+  every night from the five order sites, hreflang and canonicals, sitemaps.
+- **Fixed**: an ad's visitor who accepted the consent prompt after landing was never counted as a product view (the page's
+  events now wait in memory and are sent once when they accept; refusing drops them); the click id is built from the ad's address when the Pixel has
+  not written its cookie yet; "checkout started" carries products, value and pieces; Omani amounts keep three decimals;
+  a refusal by Meta is logged (status only) instead of being reported as sent.
+- **New**: `/admin` → "Orders by product" (`brain_order_report`): orders, confirmed, shipped, delivered, returned, refused, cancelled or no answer, profit
+  per delivered order in USD. It names any Taager status we do not recognise. The status names are unproven until the first real order.
+- **Product pages**: every live page has an FAQ. 39 of 1,722 had no "what's in the box": they now name the product itself.
+  78 have no "how to use" (most in Saudi Arabia, 59).
+- **Live checks**: "Staging storefront QA (live)" has a `sample` input (1 to 15 products per store, at 320 px and 1280 px, so 30 pages at most).

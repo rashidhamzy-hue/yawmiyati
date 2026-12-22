@@ -24,7 +24,7 @@ export function metaEventFor(event:string,props:Record<string,unknown>,eventId:s
  const minor=typeof props.value_minor==="string"&&/^\d{1,15}$/.test(props.value_minor)?Number(props.value_minor):typeof props.value_minor==="number"&&Number.isSafeInteger(props.value_minor)&&props.value_minor>=0?props.value_minor:null;
  const params:MetaEvent["params"]={};
  if(slugs.length){params.content_ids=slugs;params.content_type="product";}
- if(minor!==null&&name!=="PageView"&&name!=="Search"){params.value=Math.round(minor/10**digits*100)/100;params.currency=currency;}
+ if(minor!==null&&name!=="PageView"&&name!=="Search"){params.value=Number((minor/10**digits).toFixed(digits));params.currency=currency;}
  if(typeof props.quantity==="number"&&Number.isInteger(props.quantity)&&props.quantity>0)params.num_items=props.quantity;
  if(name==="Search"&&typeof props.query==="string")params.search_string=props.query.slice(0,80);
  if((name==="ViewContent"||name==="AddToCart")&&!params.content_ids)return null; // a product event without a product id is useless to the catalogue

@@ -32,7 +32,9 @@ export function capiPayload(body:unknown,request:Request,now=Date.now()):Rec|nul
  if(b.name==="Search"&&typeof p.search_string==="string")custom.search_string=p.search_string.slice(0,80);
  const user:Rec={client_user_agent:(request.headers.get("user-agent")??"").slice(0,400)};
  const ip=request.headers.get("cf-connecting-ip");if(ip)user.client_ip_address=ip;
- const fbp=cookie(request.headers.get("cookie"),"_fbp"),fbc=cookie(request.headers.get("cookie"),"_fbc");
+ // The first event of an ad's visitor is sent before the Pixel has written its click cookie: build it from the address.
+ const click=/^[\w-]{10,400}$/.exec(url.searchParams.get("fbclid")??"")?.[0];
+ const fbp=cookie(request.headers.get("cookie"),"_fbp"),fbc=cookie(request.headers.get("cookie"),"_fbc")??(click?"fb.1."+now+"."+click:undefined);
  if(fbp)user.fbp=fbp;if(fbc)user.fbc=fbc;
  return {event_name:b.name,event_time:Math.floor(now/1000),event_id:b.event_id,action_source:"website",event_source_url:url.origin+url.pathname,user_data:user,custom_data:custom};
 }
@@ -48,9 +50,12 @@ export async function handleMetaEvents(request:Request,env:CapiEnv,send:typeof f
  const event=capiPayload(body,request);
  if(!event)return new Response(null,{status:400});
  if(!env.META_PIXEL_ID||!/^\d{8,20}$/.test(env.META_PIXEL_ID)||!env.META_CAPI_TOKEN)return new Response(null,{status:204,headers:{"x-meta-capi":"not-configured"}});
+ let ok=false;
  try{
-  await send(`https://graph.facebook.com/v21.0/${env.META_PIXEL_ID}/events`,{method:"POST",headers:{"content-type":"application/json"},signal:AbortSignal.timeout(4000),
+  const r=await send(`https://graph.facebook.com/v21.0/${env.META_PIXEL_ID}/events`,{method:"POST",headers:{"content-type":"application/json"},signal:AbortSignal.timeout(4000),
    body:JSON.stringify({data:[event],access_token:env.META_CAPI_TOKEN,...(env.META_TEST_EVENT_CODE?{test_event_code:env.META_TEST_EVENT_CODE}:{})})});
+  ok=r.ok;
+  if(!ok)console.error("meta-capi: Meta answered "+r.status); // the status only: the answer can repeat what was sent
  }catch{/* measuring never fails a page */}
- return new Response(null,{status:204,headers:{"x-meta-capi":"sent"}});
+ return new Response(null,{status:204,headers:{"x-meta-capi":ok?"sent":"failed"}});
 }
