@@ -54,3 +54,9 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
 13. **Prices** (`20261222170000_s19_reprice_flag_and_prices.sql`): the delivery flag of item 12 fixed in `brain_reprice_save`
     (test `reprices-by-rules`). UAE 9245, 17317 and 7191 were hidden because Taager's cost leaves them just under US$3; the
     nightly rules leave such "pause" proposals undecided, so they are decided here: 59, 79 and 40 AED. Egypt 6479: 509 EGP.
+14. **Owner's answers (22 Dec, 08:30 UTC)**: a photo with a warranty badge may **not** lead, because the warranty is not
+    confirmed: those 44 (43 Saudi, UAE 14227) stay out. The four prices of item 13 are approved as long as each stays within 40%
+    of Taager's minimum (checked: 37.2, 16.2, 37.9, 3.2%). Sections that cannot reach 3 (grooming in ae, eg, om; organize in
+    ae, om) stay out of the menu; the rules are not stretched. The owner ran every "add all" list of the morning; the
+    order-site check (`brain_daily_rerun`) runs for each store once the Saudi live QA has ended. The newest Taager sync in
+    the database is the one read 05:07-05:27 UTC.
