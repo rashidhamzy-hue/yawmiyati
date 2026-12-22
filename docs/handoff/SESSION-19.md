@@ -19,3 +19,8 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
    (`20261222080000_s19_om_thin_sections.sql`); Egypt organize (+18219) reaches 3 (`20261222081000_s19_eg_thin_sections.sql`).
    To build: UAE 7217, 18993; Oman 18825; Egypt 3080, 9054, 2547, 19701, 18001.
    Cannot reach 3 honestly: UAE organize, Oman grooming.
+5. **Saudi step 3, wave 1** (run `19292332`): 122 started, 113 written, 104 published with their picture
+   (`20261222100000_s19_sa_wave1_pictures.sql`); 3 rejected as duplicates of products on sale (13183, 9960, 22625), 6 refused
+   (19960, 19895, 19958, 19882: a "warranty" is a piece of the set; 23025, 17230: photos and data disagree). They wait for
+   the owner's "Taager add all". Wave 2 (118 products, run `5edf0eb4`) started.
+6. **UAE thin sections**: 7217 (grooming) and 18993 (tools) published (`20261222101000_s19_ae_thin_pictures.sql`).
