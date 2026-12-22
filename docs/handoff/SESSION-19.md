@@ -68,3 +68,7 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
     allowance, kept busy by the minute-by-minute snapshot job that times out and starts again. The two failed builds and the
     first run of `20261222170000` (09:03, connection time-out, nothing applied) belong to this. Not applied yet: `20261222170000`,
     `20261222160000`. Next Saudi QA: in slices with pauses, not 911 pages twice in one run.
+16. **Recovered at 09:33 UTC** without a restart (30 minutes after the QA ended). Applied one by one, checking the database
+    after each: `20261222170000` (UAE 59, 79 and 40 AED; Egypt 6479 went back to 499 EGP by the rules, now with delivery charged
+    separately, so it earns the floor; Egypt price audit 0 flags) and `20261222160000` (UAE 15245 back). Order-site check: no
+    product waits in ae or eg. Shown: ae 74, eg 111. Oman, Iraq and Saudi follow with `20261222180000_s19_order_site_runs.sql`.
