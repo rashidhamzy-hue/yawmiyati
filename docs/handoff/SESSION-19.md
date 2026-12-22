@@ -72,3 +72,7 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
     after each: `20261222170000` (UAE 59, 79 and 40 AED; Egypt 6479 went back to 499 EGP by the rules, now with delivery charged
     separately, so it earns the floor; Egypt price audit 0 flags) and `20261222160000` (UAE 15245 back). Order-site check: no
     product waits in ae or eg. Shown: ae 74, eg 111. Oman, Iraq and Saudi follow with `20261222180000_s19_order_site_runs.sql`.
+17. **Last thin-section builds**: UAE run `214c9e66`: 15239 (cordless blower, 79 AED, clean photo, no voltage on the page because the
+    data says 48 V and a photo 21 V) and 8172 (metal detector, 59 AED) published in tools
+    (`20261222190000_s19_ae_tools_pictures.sql`); both wait for the owner's "add all". Egypt run `15362e78`: 10881 (shoe rack)
+    stays out, its price would be 42.6% over Taager's minimum. Egypt organize shows 3 (2623, 11235, 19701) and beauty 4 without it.
