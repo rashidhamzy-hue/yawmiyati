@@ -76,3 +76,8 @@ launch switches. Goal: Saudi step 3, the air pumps (9675, 13460) and the thin se
     data says 48 V and a photo 21 V) and 8172 (metal detector, 59 AED) published in tools
     (`20261222190000_s19_ae_tools_pictures.sql`); both wait for the owner's "add all". Egypt run `15362e78`: 10881 (shoe rack)
     stays out, its price would be 42.6% over Taager's minimum. Egypt organize shows 3 (2623, 11235, 19701) and beauty 4 without it.
+18. **Why the store stopped answering this morning (found and fixed in the database)**: the minute job that rebuilds the prepared pages
+    did all five stores in one statement. When the busy server needed more than the two-minute limit, all of it was thrown away and
+    started over at once: 5% of every hour until 04:00 UTC, 60-92% from 07:00 (again from 09:49). `20261222200000_snapshot_one_store_at_a_time.sql`:
+    finished stores are kept, the rest wait for the next minute, a store that hit the limit rests three minutes.
+    The every-product live check can run in slices (`slice` 1/4 … 4/4) and stops after five pages in a row that do not open.
