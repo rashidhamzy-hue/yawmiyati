@@ -376,3 +376,24 @@ ym:om:11581,11970,15738
 - Looked at by name and photo, 54 in all. Left out: eg 13978 15620 (hidden-type and surveillance cameras), 18631 (photos show different mats), 19240 (flies like a
   drone), 19661 (medical mouthguard), 20750 (film look-alike swords), 13212 (the same brush as 13497, already on sale); om 22315 (no honest photo of the pair); sa 13267 (treatment claim on the bottle),
   14199 (the pink version of 14203), 15541 (photo shows another product), 19467 (warranty badge on every photo), 21863 (socks).
+- **Guard** `store_singles_only` (migration `20261223240000`, applied 19:09 UTC): for many of the Egypt products Taager's quantity prices are no longer dearer, so
+  the rule alone would have given them quantity offers again. The owner's 41 products are listed there: no quantity offer on the page, no standing or daily deal.
+- **The 41 looked-at products**: 23 published, all without a quantity offer (eg 1346 9934 10756 11385 12093 13438 14006 18541 18748 19488 19692 20159 21121; sa 12877 14203 15919 17839
+  21933 21982; om 20922 21481 22231; ae 22337).
+  Refused, 14: eg 9748 (colour differs), 9941 (no photo of the whole gift box), 10793 (brand not proven, no whole pair), 11055 (added logo, collages), 12438 (another
+  brand's name on the device), 12606 (shelf and hook counts contradict), 14962 (another maker's pen, colour differs), 15540 (electric or stovetop unclear), 18792 (no power source
+  or box contents), 18898 (data electric, photos hand-cranked); sa 19611 (scent and bottle contradict), 19810 (two different fans); om 16728 (car and phone
+  brands on every photo), 21460 (only before/after collages).
+  Priced out by the market rule, 4: eg 1429 11221; sa 14114 15275 (the shops are cheaper than Taager's minimum allows).
+- Pictures approved and 11 look-alike pairs recorded as different: migration `20261223250000`, which also starts the rerun in all five stores.
+- Order-site check after the seven blocks: 7 products not found on their order site: eg 14090 17567 17851, om 21289, sa 16250 23173 23181.
+- The owner's second Taager sync of 23 Dec did not reach the database (newest catalogue 07:05 UTC).
+
+"Taager add all" (new products and the 7 leftovers; they replace every earlier block):
+
+```
+ym:eg:1346,9934,10756,11385,12093,13438,14006,14090,17567,17851,18541,18748,19488,19692,20159,21121
+ym:sa:12877,14203,15919,16250,17839,21933,21982,23173,23181
+ym:om:20922,21289,21481,22231
+ym:ae:22337
+```
