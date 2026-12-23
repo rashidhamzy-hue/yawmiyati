@@ -121,3 +121,71 @@ order site yet (`paused.kind = "order_site"`): the new ones appear once the owne
   Fixed in `BuyBox.tsx` (the "best value" chip sits beside the piece count; the row may shrink) and measured on those three live pages: every option at 16 to 304 px.
 - The sitemaps list every product they should: 1104, 75, 88 and 111.
 - [PR 702](https://github.com/rashidhamzy-hue/yawmiyati/pull/702) merged and applied: the last two Iraq pictures.
+
+Re-check of the products fixed on 22 Dec, on the live site: 75 checks, 0 problems.
+
+## 10. 23 December: the owner's new plan, fill the stores until 15 January
+
+The owner's decisions (also in `CLAUDE.md`, "Until launch"): no launch before 15 January. The Meta Pixel, the Conversions API, order-status tracking and
+the ad candidates wait for the week before launch; `market-check-ads-2026-12-22.md` stays as it is. The products more than 40% over Taager's minimum stay on
+sale; Duet checks them in early January. Until then: fill the stores under the current rules, Egypt first, then Saudi Arabia.
+
+### Last night's nightly run on the smaller database: fine
+All five stores finished, housekeeping took 5.9 s, and duplicates, pictures and integrity were 0 everywhere. The price audit had one real flag:
+Saudi 14184 (MOOG MAX headphones), whose Taager maximum had dropped. It went from SAR 159 to SAR 157
+([PR 704](https://github.com/rashidhamzy-hue/yawmiyati/pull/704)). The other 37 Saudi flags are old shop readings, not wrong prices.
+
+### The ceiling: every Taager product that can be ordered, by reason (`scripts/ceiling-report.sql`, 23 Dec 05:03 UTC, before today's builds)
+
+| | sa | ae | om | eg | iq |
+|---|---|---|---|---|---|
+| Orderable at Taager | 3,227 | 278 | 321 | 904 | 786 |
+| On sale | 1,131 | 78 | 98 | 128 | 258 |
+| Hidden: picture | 49 | 12 | 9 | 11 | 8 |
+| Hidden: dearer than the market | 3 | 0 | 0 | 2 | 0 |
+| Hidden: not on the order site yet | 0 | 0 | 1 | 0 | 6 |
+| Hidden: page or supplier data | 2 | 0 | 2 | 3 | 2 |
+| Published before, then retired | 192 | 29 | 8 | 23 | 19 |
+| Taager profit 0 | 10 | 8 | 22 | 1 | 135 |
+| Never-sold list | 270 | 42 | 47 | 97 | 72 |
+| No honest data, or page refused | 30 | 15 | 16 | 91 | 33 |
+| No passing picture | 58 | 12 | 1 | 48 | 16 |
+| Dearer than the market | 2 | 6 | 1 | 24 | 3 |
+| Duplicate of a product on sale | 17 | 1 | 1 | 1 | 2 |
+| Rejected for another reason | 94 | 3 | 22 | 19 | 21 |
+| Floor not reached within 40% of Taager's minimum | 4 | 0 | 0 | 93 | 0 |
+| Chosen for a build, never published | 172 | 17 | 6 | 123 | 23 |
+| No recorded decision: multipack or bundle | 478 | 8 | 50 | 106 | 113 |
+| No recorded decision: single product | 715 | 47 | 37 | 134 | 75 |
+
+"On sale" counts Taager products behind the pages; one page can hold several. The last two rows are not a reserve: the UAE's, Oman's and Iraq's names were
+all read in sessions 16 and 20 and left out (medical claims, tobacco aids, CCTV, tablets, multipacks); in Saudi Arabia 286 of them have no usable photo
+(session 19) and most of the rest are multipacks, never-sold or duplicates.
+
+### Egypt, full pass
+Every undecided Egypt product was read. 318 were left out before a build:
+
+| Reason | Products |
+|---|---|
+| The profit floor needs a price more than 40% over Taager's minimum | 111 |
+| No photo that can lead | 49 |
+| Fashion | 22 |
+| Multipacks and bundles of products already decided | 18 |
+| Brand look-alikes and licensed characters | about 17 |
+| Data and photos disagree | 15 |
+| Medicine or medical claims | about 15 |
+| Same product already on sale | 14 |
+| Dearer than the market | 12 |
+| The picture lacks a piece of the set | 11 |
+| Other never-sold groups, season items, pricing rules | the rest |
+
+134 went into build `1ee537fb`: 62 fell out on known shop prices, Taager's maximum or as the same product; 71 were looked at in photos; 27 of those were refused.
+**40 were published**, one was a duplicate of 21163 (17347 pliers), and three wait for Duet because the floor needs 41 to 44% over the minimum:
+3720 (clothes and shoe rack), 18485 (table runner with two cushion covers), 19699 (hand coffee grinder), each EGP 549.
+
+- Refused, picture: 10516 (tripod not in the data), 15096 (three bases shown, one arrives), 17452, 11092, 12236, 19367, 21848, 22388, 10730, 22294, 10758, 19529, 5615.
+- Refused, data and photos disagree: 7398, 12459, 20063, 21571, 19700, 20569, 9427; 23167 (Anker print, nothing proves it is genuine).
+- Refused, never sold: 11609, 16756, 21157, 16817, 12994, 14469.
+
+Pictures: migration `20261223060000` ([PR 705](https://github.com/rashidhamzy-hue/yawmiyati/pull/705)).
+It pinned 31; for the other nine the photo filter had dropped the approved photo (Taager's photo with text), so `20261223070000` puts it back.
