@@ -16,9 +16,11 @@ describe("when the cheapest shop cannot be beaten",()=>{
   expect(d.customer_total_minor!).toBeLessThanOrEqual(Math.floor(12500*1.15));
   expect(d.margin_on_price_pct!).toBeLessThanOrEqual(50);
  });
- it("with a single unbeatable shop, stays within about 8% of it",()=>{
-  const d=decidePrice({inputs,competitors:[seller(11000,"https://a.example/1")],m:sa});
+ it("with a single unbeatable shop, stays within about 8% of it, but never under Taager's minimum",()=>{
+  const d=decidePrice({inputs:{...inputs,floor_minor:7900},competitors:[seller(11000,"https://a.example/1")],m:sa});
   expect(d.customer_total_minor!).toBeLessThanOrEqual(Math.floor(11000*1.1*0.98));
+  // Minimum 95: 99 + 28 = 127, inside 1.30 x 110 = 143, so it is sold at the minimum instead of being dropped (owner, 23 Dec 2026).
+  expect(decidePrice({inputs,competitors:[seller(11000,"https://a.example/1")],m:sa})).toMatchObject({price_minor:9900,taager_position:"within",price_blocks_sales:false});
  });
  it("never holds more than 15% above the cheapest identical item, whatever the median (owner, 14 Dec 2026)",()=>{
   // The cheapest sells at 127 delivered; three others at 169-189 would put the median hold far above 1.15 x 127.

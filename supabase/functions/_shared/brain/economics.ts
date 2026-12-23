@@ -110,8 +110,14 @@ function median(xs: number[]): number | null {
 export const MARGIN_BAND = { minBps: 1500, maxBps: 5000, floorUsd: 3 } as const; // owner, 7 Dec 2026: no product earns under US$3 per delivered order (Saudi: US$5)
 /** How far under the cheapest credible shop's door total ours should land ("just under"). */
 const UNDERCUT = 0.98;
-/** Owner, 14 Dec 2026: a product's door total may be at most 15% above the cheapest identical item's delivered price. */
+/** How high a price may be HELD above the cheapest identical item when it cannot be beaten (14 Dec 2026). A target, not a block. */
 export const MARKET_MAX_ABOVE_CHEAPEST = 1.15;
+/**
+ * The market rule (owner, 23 Dec 2026, replacing the 29 November setting of 1.15 x the median shop): a product stays out
+ * only when our price + delivery is more than 1.30 x the cheapest IDENTICAL item + its delivery. A shop that does not
+ * state its delivery counts with the country's own fee. Similar items never block, and Taager sellers never count.
+ */
+export const MARKET_BLOCK_ABOVE_CHEAPEST = 1.3;
 
 /** What undelivered orders cost, carried by each delivered one (Egypt's refusal charge; no other market publishes one). */
 export function undeliveredCostPerDelivered(deliveryRateBps: number, m: MarketFacts): number {
@@ -128,7 +134,9 @@ export const marginBps = (net: number, price: number): number => (price > 0 ? Ma
 export const floorUsd = (m: MarketFacts): number => m.marginFloorUsd ?? MARGIN_BAND.floorUsd;
 export const floorMinor = (m: MarketFacts): number => usdToMinor(floorUsd(m), m);
 
-export type MarketReference = { basis: "exact" | "similar" | "none"; count: number; ignored: number; median_minor: number | null; cheapest_minor: number | null; cheapest_retailer: string | null };
+export type MarketReference = { basis: "exact" | "similar" | "none"; count: number; ignored: number; median_minor: number | null; cheapest_minor: number | null; cheapest_retailer: string | null;
+  /** The cheapest row delivered, an unstated delivery counted as `unstatedDeliveryMinor`. */
+  cheapest_delivered_minor: number | null };
 /**
  * Door totals of the shops worth comparing with. Exact matches win over similar items (confidence >= 0.5, which get a
  * 10% allowance), and a similar item never sets the price while the exact product is on sale somewhere.
@@ -138,9 +146,10 @@ export type MarketReference = { basis: "exact" | "similar" | "none"; count: numb
  * Amazon (1,784 SAR) set our price at 949. Those shops are exactly who a shopper compares us with; a price under our
  * own cost is a different item or bait, and stays out. Similar items still need a trusted seller. A price under 40% or
  * over 3x the median of three or more shops is dropped (a wrong item, a part, or a seller that will not deliver).
+ * Taager sellers (Souq Waffar) are left out here, so no caller can count them by accident.
  */
-export function marketReference(competitors: CompetitorEvidence[], minPlausibleMinor: number | null = null): MarketReference {
-  const priced = competitors.filter((c) => c.price_minor > 0);
+export function marketReference(competitors: CompetitorEvidence[], minPlausibleMinor: number | null = null, unstatedDeliveryMinor = 0): MarketReference {
+  const priced = competitors.filter((c) => c.price_minor > 0 && !isTaagerSeller(c));
   const strong = priced.filter((c) => c.match === "exact" && (
     (c.credible !== false && c.confidence >= 0.6) ||
     (minPlausibleMinor !== null && c.confidence >= 0.4 && c.price_minor >= minPlausibleMinor)));
@@ -148,15 +157,16 @@ export function marketReference(competitors: CompetitorEvidence[], minPlausibleM
   const basis = strong.length ? "exact" : weak.length ? "similar" : "none";
   const pool = basis === "exact" ? strong : basis === "similar" ? weak : [];
   const k = basis === "similar" ? 1.1 : 1;
-  let rows = pool.map((c) => ({ retailer: c.retailer, total: Math.round((c.price_minor + Math.max(0, c.delivery_minor ?? 0)) * k) }));
+  let rows = pool.map((c) => ({ retailer: c.retailer, total: Math.round((c.price_minor + Math.max(0, c.delivery_minor ?? 0)) * k),
+    delivered: c.price_minor + Math.max(0, c.delivery_minor ?? unstatedDeliveryMinor) }));
   if (rows.length >= 3) {
     const mid = median(rows.map((r) => r.total))!;
     rows = rows.filter((r) => r.total >= mid * 0.4 && r.total <= mid * 3);
   }
   const ignored = competitors.length - rows.length;
-  if (!rows.length) return { basis: "none", count: 0, ignored, median_minor: null, cheapest_minor: null, cheapest_retailer: null };
+  if (!rows.length) return { basis: "none", count: 0, ignored, median_minor: null, cheapest_minor: null, cheapest_retailer: null, cheapest_delivered_minor: null };
   const cheapest = rows.reduce((a, b) => (b.total < a.total ? b : a));
-  return { basis, count: rows.length, ignored, median_minor: median(rows.map((r) => r.total)), cheapest_minor: cheapest.total, cheapest_retailer: cheapest.retailer };
+  return { basis, count: rows.length, ignored, median_minor: median(rows.map((r) => r.total)), cheapest_minor: cheapest.total, cheapest_retailer: cheapest.retailer, cheapest_delivered_minor: Math.min(...rows.map((r) => r.delivered)) };
 }
 
 export type BandException = { kind: "above_band" | "below_band"; reason: string };
@@ -190,8 +200,10 @@ export type PriceDecision = {
   headroom_minor?: number;
   /** A cheaper price that would beat the cheapest shop but sits under the 15% band: the owner may choose it as a traffic product. */
   below_band_option?: PriceOption | null;
-  /** Our best in-band price is still well above what shops charge. */
+  /** Over the market rule: more than 1.30 x the cheapest identical item, both delivered. */
   price_blocks_sales?: boolean;
+  /** Lifted to Taager's minimum although that is over 15% above the usual shop: sellable, but no reason to move a live price. */
+  lifted_above_market?: boolean;
   quantity_offers?: QuantityOffer[];
   /** Where the price sits against Taager's own minimum / maximum (reference only; unproven with Taager until G1). */
   taager_position?: "below_minimum" | "within" | "above_maximum" | "unknown";
@@ -225,7 +237,10 @@ export function decidePrice(args: {
   const rate = args.deliveryRateBps ?? m.defaultDeliveryRateBps;
   const inputs = { cost_minor, floor_minor };
   const floor = floorMinor(m);
-  const ref = marketReference(args.competitors, cost_minor);
+  const ref = marketReference(args.competitors, cost_minor, m.shippingMinor);
+  // The most a shopper may pay us at the door; null when no identical item is on sale elsewhere.
+  const marketLimit = ref.basis === "exact" ? Math.floor(ref.cheapest_delivered_minor! * MARKET_BLOCK_ABOVE_CHEAPEST) : null;
+  let liftedAboveMarket = false;
   const anchor = Math.max(floor_minor ?? 0, suggested_minor ?? 0);
   if (ref.basis === "none" && anchor <= cost_minor) return { state: "blocked", blocked_reason: "needs_market_research", notes: ["Taager's minimum profit is 0 and no other shop was found: price unknown."] };
 
@@ -295,15 +310,16 @@ export function decidePrice(args: {
   }
   // Taager's minimum and maximum selling prices bind until G1 proves otherwise (owner rule, 29 Nov 2026). On the real
   // Saudi runs most rejected products were priced a little under Taager's minimum only to sit just below the cheapest
-  // shop. Selling at Taager's minimum is right whenever that is still a price shoppers pay (within 15% of what shops
-  // usually charge); likewise a price above Taager's maximum comes down to it. Otherwise the product stays out.
+  // shop. Selling at Taager's minimum is right whenever that is still inside the market rule (1.30 x the cheapest
+  // identical item, both delivered); likewise a price above Taager's maximum comes down to it. Otherwise the product stays out.
   const pool = inBand.length ? inBand : earning;
   const hasMax = max_minor !== null && max_minor > 0;
   if (floor_minor !== null && pick.price < floor_minor) {
     const lifted = pool.find((r) => r.price >= floor_minor && (!hasMax || r.price <= max_minor!));
-    if (lifted && (ref.median_minor === null || lifted.price + m.shippingMinor <= ref.median_minor * 1.15)) {
+    if (lifted && (marketLimit === null || lifted.price + m.shippingMinor <= marketLimit)) {
+      liftedAboveMarket = ref.median_minor !== null && lifted.price + m.shippingMinor > ref.median_minor * 1.15;
       pick = lifted; deliveryIncluded = false; headroom = 0; belowOption = null;
-      notes.push("The cheapest shop is under Taager's minimum price: priced at Taager's minimum, still within 15% of what shops usually charge.");
+      notes.push("The cheapest shop is under Taager's minimum price: priced at Taager's minimum, still inside the market rule.");
     }
   } else if (hasMax && pick.price > max_minor!) {
     const lowered = [...pool].reverse().find((r) => r.price <= max_minor! && (floor_minor === null || r.price >= floor_minor));
@@ -326,12 +342,12 @@ export function decidePrice(args: {
   }
   const doorTotal = pick.price + (deliveryIncluded ? 0 : m.shippingMinor);
   const positioning = ref.cheapest_minor === null ? "unknown" : doorTotal < ref.cheapest_minor ? "cheaper" : doorTotal <= (ref.median_minor ?? ref.cheapest_minor) * 1.03 ? "matched" : "dearer";
-  const blocksSales = ref.median_minor !== null && doorTotal > ref.median_minor * 1.15;
+  const blocksSales = marketLimit !== null && doorTotal > marketLimit;
   const taager_position = floor_minor === null ? "unknown" : pick.price < floor_minor ? "below_minimum" : max_minor !== null && max_minor > 0 && pick.price > max_minor ? "above_maximum" : "within";
   if (taager_position === "below_minimum") notes.push("Priced below Taager's minimum to match the market; confirm Taager accepts it with the first test order.");
   if (taager_position === "above_maximum") notes.push("Priced above Taager's maximum; confirm Taager accepts it with the first test order.");
   if (positioning === "dearer") notes.push("Door total is above the cheapest shop even at the lowest in-band price; demand will be weaker.");
-  if (blocksSales) notes.push("Price blocks sales: more than 15% above what shops typically charge.");
+  if (blocksSales) notes.push("Price blocks sales: more than 30% above the cheapest identical item, both delivered.");
   if (exception) notes.push(exception.reason);
   const exp = expectedPerOrder(profitDelivered(pick.price, inputs, m, deliveryIncluded), rate, m);
   const f = conversionFactor(doorTotal, ref.cheapest_minor);
@@ -345,7 +361,7 @@ export function decidePrice(args: {
     positioning, conversion_factor: Math.round(f * 100) / 100, delivery_rate_bps: rate,
     needs_owner_review: !!exception || ref.basis === "none" || blocksSales, band_exception: exception,
     delivery_included: deliveryIncluded, headroom_minor: headroom, below_band_option: belowOption, price_blocks_sales: blocksSales,
-    taager_position, taager_minimum_minor: floor_minor,
+    ...(liftedAboveMarket ? { lifted_above_market: true } : {}), taager_position, taager_minimum_minor: floor_minor,
     quantity_offers: deliveryIncluded ? [] : quantityOffers(pick.price, inputs, m), notes,
   };
 }
@@ -388,7 +404,7 @@ export function reprice(args: Parameters<typeof decidePrice>[0] & { current_pric
   if (decision.state !== "priced") return { action: "keep", reason: "No better price could be worked out (" + decision.blocked_reason + "); the current one still earns " + usd(net) + ".", decision };
   // Never propose a price under Taager's minimum (owner rule until G1 proves Taager accepts it). 2 Dec 2026: five
   // Saudi prices were proposed and approved under it because the decision only MARKED it "below_minimum".
-  if (decision.taager_position === "below_minimum")
+  if (decision.taager_position === "below_minimum" || (decision.lifted_above_market && args.current_price_minor >= (args.inputs.floor_minor ?? 0)))
     return { action: "keep", reason: `Shops sell under Taager's minimum; the price stays at or above it (current ${usd(args.current_price_minor)}, margin ${pct(marginBps(net, args.current_price_minor))}%).`, decision };
   // Taager's own limits bind until G1: a live price outside them moves even when the change is small.
   const max = args.inputs.max_minor ?? null, min = args.inputs.floor_minor;

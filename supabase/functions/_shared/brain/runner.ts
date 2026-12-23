@@ -8,7 +8,7 @@ import { normalizeWoo, type OfferRow } from "./woo-normalize.ts";
 import { normalizeTaager, TAAGER_MAPPING, type TaagerCatalogRow } from "./taager-normalize.ts";
 import { capabilityReport, offerKind, type FieldMapping } from "./catalog-analysis.ts";
 import { audiencePrompt, parseAudience, prefilterRank, prefilterScan, finalScore, selectFinal, merchandise, type PrefilterRow, type StoreCategory } from "./selection.ts";
-import { decidePrice, freeDeliveryThreshold, marketReference, type PriceDecision } from "./economics.ts";
+import { decidePrice, freeDeliveryThreshold, isTaagerSeller, marketReference, type PriceDecision } from "./economics.ts";
 import { quantityOffersDual, salePlan, taagerFacts, titleOverlap, type StockPoint, type TaagerRank } from "./taager-economics.ts";
 import { orderPictures, parsePictureVerdicts, picturePrompt } from "./bundles.ts";
 import { isSessionBatch, isSessionRun, SESSION_GIVE_UP_MS, sessionBatchEnded, sessionBatchResults, sessionCreateBatch } from "./session.ts";
@@ -452,7 +452,7 @@ async function stageDecide(d: Deps, run: Run, m: MarketFacts, settings: Settings
   const now = (d.now ?? Date.now)();
   const scored = rows.map((a) => {
     const research = (a.research ?? {}) as { listings?: { retailer: string; url: string; price_minor: number; match: "exact" | "similar"; confidence: number; delivery_minor?: number | null; credible?: boolean }[]; demand_signals?: unknown[]; risks?: string[] };
-    const listings = research.listings ?? [];
+    const listings = (research.listings ?? []).filter((l) => !isTaagerSeller(l));
     const decision = decidePrice({ inputs: a.economics as { cost_minor: number | null; floor_minor: number | null; suggested_minor: number | null; max_minor?: number | null }, competitors: listings, m,
       deliveryRateBps: plannedSuccessBps(offers.get(key(a)), planningBaseBps(settings, run.summary, m)) });
     // Taager's own quantity prices and sale: both figures on every offer; full cost rules until the market is proven.
