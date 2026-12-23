@@ -272,3 +272,39 @@ because 22761 is the white colour of 22826 and sits on its page).
 Next session: the owner runs the blocks above; then check that the `order_site` rows are on sale. Every undecided name in the five stores has now been
 read, so new products come only from a fresh "Taager sync", from Duet's January verdicts, or from a change of rule (the warranty badge alone holds back
 15797 19412 22711 22714 22720 22743 in Saudi Arabia).
+
+## 12. 23 December, second part: the market rule, the held products and the last wave
+
+The owner ran all five "add all" blocks and a Taager sync, then ordered: rerun the order-site check, fix the builder's market rule, rebuild what it had
+held, keep the six warranty-badge products out, a final ceiling table, and the weekly routine until launch.
+
+- **Order-site check** rerun in every store.
+- **Market rule** ([PR 712](https://github.com/rashidhamzy-hue/yawmiyati/pull/712)): the build blocks a product only when our price + delivery is more than
+  1.30x the cheapest identical item + its delivery; Souq Waffar is no longer read as a shop. It replaces the 29 November setting.
+- **Weekly routine until launch**: written in `CLAUDE.md` and `SESSION-MODE.md` ("After each Taager sync").
+- **Pictures and look-alikes of the last wave** ([PR 714](https://github.com/rashidhamzy-hue/yawmiyati/pull/714), Staging SQL run 51295894310): 76 products' pictures (sa 38, ae 9, om 3, eg 11, iq 15)
+  and 22 look-alike pairs judged.
+
+### The products the old rule had held
+
+| Store | On the store again | Still out, and why |
+|---|---|---|
+| ae | 7477, 22830 | 6461, 13655: the data does not support an honest page. 13593: never sold |
+| om | 11970 | |
+| iq | 18569 | |
+| eg | | 3720 (44%), 18485 (41%), 19699 (41%), 10601 (51%): the price must be more than 40% over Taager's minimum, so Duet's pass is needed first |
+| sa | 15789 | |
+
+Also waiting for Duet for the same reason (more than 40% over the minimum): eg 302 619 2550 2787 2850 3009 3595 4538 7409 7501 7695 8098 8776 9004 10020
+10511 10519 12065 12309 13361 13643 14029 14920 15535 17589 18484 18517 19923; sa 12439 12440 12756.
+
+Still dearer than 1.30x: ae 8786 10039 11858 12305 12396 21904 22832; iq 21129; sa 7724 12997 14108 14911 15119 15168 15275 15446 16105 17746 18107 18392 20001
+20218 20498 20686 20887 21090 21438 21632 22107 22709; eg 2536 2734 2912 3071 3533 3580 3651 3865 8966 9136 9693 9793 10477 11683 11928 11949 14903 16687 16815
+17841 18516 19177.
+
+### Findings for the next session
+
+- `publish` and `publish_for_studio` leave out silently: the other picture kind, prices more than 40% over the minimum, and photos whose extension is in
+  capitals (`.PNG`, `.JPG`). Compare the published count with the expected one.
+- A build skips a product that already has a listing, even a retired one. Early December's retirements ("Taager no longer lists it", "off-audience") had
+  become out of date for some products; `brain_revise_page_core` with a new page, then a picture migration, brings them back.
