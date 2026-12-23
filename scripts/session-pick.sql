@@ -36,7 +36,14 @@ select c.product_id, left(c.name, 70) as name, l.prefilter_score, coalesce(l.rea
                                                          -- Opened by fill-week rule 3 (20 Dec 2026); the build re-checks consoles.
                                                          'not_for_audience:power_tools', 'not_for_audience:gaming'])
             and not (l.reasons ?| array['not_for_audience:off_brand', 'not_for_audience:vehicle_parts', 'not_for_audience:game_console',
-                                        'not_for_audience:hunting_fishing', 'out_of_stock'])))
+                                        'not_for_audience:hunting_fishing', 'out_of_stock']))
+        -- Session 20 (23 Dec 2026): chosen in a build that was cancelled or left unpublished, with no verdict against it. These
+        -- were skipped by every later pick, although their pages were often written.
+        or (l.stage = 'selected' and not exists (
+              select 1 from public.brain_product_analysis x where x.store_code = c.market and x.product_id = c.product_id
+                 and (x.decision ? 'rejected_by_claude' or x.content ? 'refused'))))
+   -- Taager's profit 0 at its minimum stays out (fill-week rule 4, 20 Dec 2026).
+   and (c.financials->>'profit')::numeric > 0
    -- Profit floor (owner, 13 Dec 2026): $5 in Saudi, $3 elsewhere, but a product under the floor at Taager's minimum is
    -- NOT left out: the build prices it higher until it earns the floor, up to Taager's maximum where Taager sets one
    -- (financials.pricingRange.max or maxPrice; absent = no maximum). Only a product whose maximum cannot earn the floor
