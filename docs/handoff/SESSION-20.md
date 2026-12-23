@@ -314,3 +314,53 @@ Still dearer than 1.30x: ae 8786 10039 11858 12305 12396 21904 22832; iq 21129; 
   23 December that is sa 3,167, ae 262, om 281, eg 928 and iq 601, not 3,217, 273, 320, 1,028 and 790. `session-pick.sql` and `ceiling-report.sql`
   now filter on it. This is why Taager showed 946 products in Egypt where the first report said 1,028.
 - `brain_revise_page_core` answers "updated 0" with no error for a retired listing. Clear the retirement in the same transaction first, and check the answer.
+- **The Saudi nightly loop outgrew its 150 seconds** (cut off at 10:03 UTC; 132 s and 144 s before). Three checks now run side by side and the health record
+  keeps each step's real time ([PR 717](https://github.com/rashidhamzy-hue/yawmiyati/pull/717)). Proven live at 10:36: 116 s. Next to shorten, if it grows
+  again: `standing_offers` (32 s), `store_check` (27 s), `daily_offers` (19 s). Its picture look checks about 650 of 1,176 pictures in its 20 seconds.
+- **A price under the profit floor is now raised by the rules**, within 40% of the minimum; it used to wait "for review". Raised: eg 18219, iq 19454 20672, sa 18163.
+- `brain_revise_page_core` drops `extras.bundle_picture_ok` of a set: write it again after the call.
+
+### Final state, 23 December 10:57 UTC (replaces the tables of sections 10 and 11)
+
+| | sa | ae | om | eg | iq |
+|---|---|---|---|---|---|
+| **Orderable at Taager (latest sync)** | 3,167 | 262 | 281 | 928 | 601 |
+| **Shown to shoppers now** | 1,176 | 82 | 89 | 154 | 213 |
+| **Published, waiting for "add all"** | 84 | 14 | 3 | 63 | 14 |
+| Colour of a shown product, on its page | 6 | 0 | 1 | 0 | 1 |
+| Needs more than 40% over the minimum to earn the floor (Duet) | 7 | 0 | 0 | 114 | 0 |
+| Tier-price guard | 16 | 1 | 9 | 58 | 0 |
+| Margin over 50% at the minimum itself | 1 | 0 | 0 | 22 | 0 |
+| Dearer than 1.30x the market | 162 | 27 | 1 | 83 | 8 |
+| No passing picture (hidden ones included) | 299 | 25 | 18 | 127 | 23 |
+| No honest data (hidden ones included) | 280 | 26 | 21 | 65 | 56 |
+| Never-sold list | 641 | 63 | 67 | 173 | 93 |
+| Duplicate of another product | 353 | 10 | 17 | 44 | 27 |
+| Multipack of a decided product | 103 | 1 | 35 | 19 | 60 |
+| Profit 0 at Taager | 10 | 7 | 18 | 1 | 103 |
+| Taken off earlier | 28 | 6 | 2 | 5 | 3 |
+| Not decided | 1 | 0 | 0 | 0 | 0 |
+
+Hidden for now though published: out of stock sa 31, ae 4, om 1; no longer listed by Taager sa 11, ae 4, om 14, eg 21, iq 61 (they come back by themselves).
+Reasons kept per product: `ceiling/` on the `brain-session` branch.
+
+What a change of rule could open, at most (each still needs its picture and page): the tier-price guard eg 33, sa 13, om 5, ae 1; margin over 50% at the
+minimum itself eg 22, sa 1; a Duet pass for prices over 40% eg 114, sa 7.
+
+Returned products: on sale ae 16887, om 21330, sa 17163 17316; hidden until Taager lists them again eg 19590, iq 15582 18369, om 22713. Retired: sa 14621 (the same
+lamp as 22398). Twelve Saudi products taken off between 29 November and 3 December stay off: 13169 14257 16249 17373 17578 18286 18570 21107 21359 21860 22217 22507.
+
+Checks: price audit 0 price faults (Saudi's 40 flags are `stale_evidence`), 0 unapproved pictures, integrity 0, no twins. Live sample (run 51309005925):
+125 checks, 0 with problems. Database 319 MB of 500.
+
+"Taager add all" (these replace every earlier block):
+
+```
+ym:eg:7997,9070,9165,9685,9991,11049,11243,11608,11610,11951,12001,12670,12866,12935,13165,13411,13479,13605,14003,14009,14056,14090,14135,14141,14142,14231,14661,14906,15101,15696,15962,16032,16054,16232,16276,16653,17192,17304,17347,17495,17567,17569,17726,17840,17851,18483,18574,18577,18628,19078
+ym:eg:19663,20055,20066,20471,20710,20714,20844,20845,20869,20961,21160,21476,22974
+ym:sa:4176,4703,4710,4923,7059,7693,9857,10170,11911,12506,12576,12912,13003,13284,13352,13420,13528,13558,13559,13675,14047,14858,15154,15273,15608,15627,15638,15789,15817,15855,15977,16250,16717,17369,17461,17564,17848,18397,18565,18813,18845,18922,18946,19030,19031,19400,19586,19779,19830,20175
+ym:sa:20219,20300,20389,20493,20598,20858,21082,21403,21404,21432,21547,21617,21643,21649,21673,21922,21938,21952,21953,22024,22187,22243,22339,22361,22397,22432,22520,22739,23164,23172,23173,23181,23272,23275
+ym:ae:6407,7477,8328,8442,10920,12215,12361,14258,15243,18157,21590,22764,22830,22845
+ym:iq:10145,10713,10806,11470,12424,13859,14216,14409,14556,15469,17618,18799,22378,23149
+ym:om:11581,11970,15738
+```
