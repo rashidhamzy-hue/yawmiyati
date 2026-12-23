@@ -4,7 +4,7 @@ import {MARKETS} from "../../supabase/functions/_shared/brain/markets.ts";
 import {applyRepriceRules,changedOffers,offerChunks,proposeStandingOffers,runDaily} from "../../supabase/functions/_shared/learn/daily.ts";
 import {FIXTURE_WOO_ORDERS} from "../../supabase/functions/_shared/learn/fixtures/woo-orders.ts";
 import {EMPTY_COUNTS} from "../../supabase/functions/_shared/learn/scorecard.ts";
-import {loadMarketStrict} from "../../supabase/functions/_shared/brain/taager-facts.ts";
+import {loadMarket} from "../../supabase/functions/_shared/brain/taager-facts.ts";
 import {buildBrief} from "../../supabase/functions/_shared/learn/brief.ts";
 import {SEASONS,seasonalPlans,seasonCalendar} from "../../supabase/functions/_shared/learn/seasonal.ts";
 import {fixturesAllowed} from "../../supabase/functions/_shared/learn/fixtures/flag.ts";
@@ -105,7 +105,7 @@ describe("the brain's daily loop",()=>{
   await runDaily(deps(db));
   const props=(calls.filter(c=>c.fn==="brain_offers_save_core").flatMap(c=>c.args.p_proposals as {kind:string;listing_id?:string;quantity?:number;price_minor:number}[]));
   // Worked out at the live price, and therefore not sent again (23 Dec 2026).
-  const {m}=await loadMarketStrict(db as never,"sa");
+  const {m}=await loadMarket(db as never,"sa");
   const worked=(await proposeStandingOffers(db as never,"sa",m,NOW,false)).rows;
   expect(worked.find(p=>p["kind"]==="quantity"&&p["listing_id"]==="id-rack"&&p["quantity"]===2)?.["price_minor"]).toBe(18400);
   expect(props.some(p=>p.kind==="quantity"&&p.listing_id==="id-rack"&&p.quantity===2)).toBe(false);
