@@ -221,6 +221,19 @@ market evidence older than two weeks, known since session 19). Database 246 MB.
 helper had passed them: 12294 (the wrench runs off the photo), 17145 (photo and data give two sizes), 16060 (four lenses promised, the fourth camera is
 missing from the listed contents). Most refusals are data that contradict the photos, warranty badges on every photo, and copies of tool brands.
 
+Published: all 34 (six held as look-alikes were compared picture by picture and are different products; the verdicts are in
+`store_duplicate_reviews`). 20641 (an older page) stays out: its only photo has a warranty badge and a logo that looks like LG's. After the store
+check: 0 unapproved pictures, integrity 0, no twins, price audit 1,104 products with the same 37 `stale_evidence` flags and no price fault. All 34 wait
+for the order site: Saudi Arabia shows 1,104 and has **73 waiting for "add all"**.
+
+### UAE and Oman, the last undecided picks
+
+- **UAE** (run `e3acee77`): of 10, one is published (21077, a Type-C charge cut-off adapter). Nine were not selected because shops sell the same or a
+  similar product for less (the build's rule: more than 15% above the typical shop price before that shop's delivery). With delivery added, 6461, 7477,
+  13593 and 13655 are inside the owner's 30% and 22830 is at the limit: **for Duet in January**. 21904 would have to go under Taager's minimum.
+- **Oman** (run `ba75fca4`): of 5, none. 18991 (Quran fridge magnet) is refused: four different devices on the photos, surah and reciter random. 16041,
+  21454 and 21784 are dearer than shops. 11970 is blocked only by Souq Waffar, which is not a market check: **for Duet in January**.
+
 ### Picks of 6 December that were never built
 
 17 in the UAE, 6 in Oman and 18 in Iraq had been picked and then lost. Their photos were looked at today. Worth building: UAE 6407 6461 7477 13593
