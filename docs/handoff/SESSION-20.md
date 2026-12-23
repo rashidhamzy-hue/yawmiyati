@@ -387,6 +387,9 @@ ym:om:11581,11970,15738
   Priced out by the market rule, 4: eg 1429 11221; sa 14114 15275 (the shops are cheaper than Taager's minimum allows).
 - Pictures approved and 11 look-alike pairs recorded as different: migration `20261223250000`, which also starts the rerun in all five stores.
 - Order-site check after the seven blocks: 7 products not found on their order site: eg 14090 17567 17851, om 21289, sa 16250 23173 23181.
+- **Checks after the rerun** (19:41 UTC): shown sa 1,255, ae 96, om 92, eg 214, iq 227; no quantity offer on any single-pieces product; integrity 0. Migration
+  `20261223260000`: 54 Saudi look-alike pairs compared (53 different; 22131 is the same jar as 21953 and is retired), the picture of the Saudi serum set 19030
+  approved again, and Iraq 23149 (brush, "two pieces") hidden: Taager's texts say both one and two pieces and no photo shows two.
 - The owner's second Taager sync of 23 Dec did not reach the database (newest catalogue 07:05 UTC).
 
 "Taager add all" (new products and the 7 leftovers; they replace every earlier block):
