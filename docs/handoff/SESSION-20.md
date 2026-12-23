@@ -194,3 +194,24 @@ Second build `31bf1e4f`: 15 products worth a second look; 7 fell out on known sh
 10856 (spinning gear blocks), 22293 (heater with a wearable blanket). 10601 (solar light with a power bank) needs 51% over the minimum and waits for Duet.
 Refused: 10479 (the only photo cuts the lid), 14348 (the title says olive, the photo leads with black and white), 16478 (two versions in the photos), 17176
 (Taager gives a two-word name and nothing else).
+
+**Egypt pass, closed.** Both picture migrations (`20261223060000`, `20261223070000`) are applied: 43 new products, all with a looked-at main
+picture; `store_picture_check`, `store_integrity_check` and `store_twin_candidates` read 0 for Egypt. For Duet in January: 3720, 18485, 19699, 10601.
+
+### Saudi Arabia, first pass (run `05866723`)
+
+134 undecided products of the best-selling sections went in, 78 came out of the price research and were looked at by four helpers, every main
+picture then by the session: **35 pass, 43 refused**. Refused by the session after the helpers had passed them: 14106 (same product as 21778),
+5416 (same as 19329), 5006 (MicroTouch name, nothing proves the maker), 19001 (the perfume's label is blank in every photo), 11837 (five brush heads
+arrive, the photos show one).
+
+19 more came back with a page from an earlier build that had never been published (the picture rule of early December was stricter). Seven pass today's
+rule: 15543, 15789, 19911, 20000, 20706, 21434, 22627. **Six fail only because every Taager photo carries a warranty badge or line**: 15797, 19412, 22711,
+22714, 22720, 22743 (23135 too, which also shows one of its two pieces). 18946 is dearer than Noon even at 1.30x; 21309, 22216 and 22947 are packs no
+usable photo shows whole; 6854 has no photo at all.
+
+### Picks of 6 December that were never built
+
+17 in the UAE, 6 in Oman and 18 in Iraq had been picked and then lost. Their photos were looked at today. Worth building: UAE 6407 6461 7477 13593
+13655 21077 21904 22830 22832 22841; Oman 11970 16041 18991 21454 21784; Iraq 15692 18089 18569. The rest are packs with a gift no photo shows,
+the same shelf or spray the store already sells, or look-alikes.
