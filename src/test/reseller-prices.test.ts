@@ -19,16 +19,12 @@ describe("Taager resellers' prices by SKU",()=>{
   expect(rows[0]).toMatchObject({match:"exact",credible:true,delivery_minor:sa.shippingMinor,source:"taager_reseller",url:"https://shop.example/p/a",retailer:"Souq Waffar"});
   expect(parseResellerProducts({error:1},new Set(["SKU-A"]),shop,sa,"x")).toEqual([]);
  });
- it("a product with no other shop is no longer priced at Taager's minimum when a reseller sells it for much more",()=>{
+ it("a Taager reseller's price never sets ours (owner, 14 and 23 Dec 2026)",()=>{
   const inputs={cost_minor:10500,floor_minor:13500,suggested_minor:null};
   const alone=decidePrice({inputs,competitors:[],m:sa});
   const row=parseResellerProducts(api,new Set(["SKU-A"]),shop,sa,"x")[0]!;
   const withShop=decidePrice({inputs,competitors:[row],m:sa});
-  expect(alone.price_minor).toBeLessThan(15000);
-  expect(withShop.competitor_basis).toBe("exact");
-  expect(withShop.price_minor!).toBeGreaterThan(alone.price_minor!);
-  expect(withShop.customer_total_minor!).toBeLessThan(20900+sa.shippingMinor);
-  expect(withShop.margin_on_price_pct!).toBeLessThanOrEqual(50);
+  expect(withShop.competitor_basis).toBe("none");expect(withShop.price_minor).toBe(alone.price_minor);
  });
  it("asks no shop any more, in any store",async()=>{
   const calls:string[]=[];

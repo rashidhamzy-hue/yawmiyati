@@ -204,3 +204,14 @@ words. The picture side is a session step: after every wave (and in the daily ta
 Taager photo id of the main picture; for a studio picture its `studio_pictures.source_photo`). It compares silhouettes and
 colour-blind edge structure of the cut-out product, and the whole photo's blurred edge structure; look at every pair it
 lists, then retire one or record "different" in `store_duplicate_reviews`.
+
+## After each Taager sync (weekly routine until launch, owner, 23 Dec 2026)
+
+1. `taager_sync_batches`: all five stores imported, `is_full`, no errors.
+2. Order-site check: `select public.brain_daily_rerun_all(now() + interval '2 minutes');` in a migration (one store every 4 minutes; not 03:15-04:05 UTC).
+   Rows still on `paused.kind = 'order_site'` afterwards did not arrive on the connector site: give their ids to the owner again.
+3. New products per store: `taager_catalog` where `first_seen_at` is after the previous sync, orderable, primary variant, not in `brain_listings`.
+   Read every name; write down why each one left out is left out (never-sold list, profit 0, duplicate, multipack, floor over 40%).
+4. One store at a time: start file with the picks, `skip_research`, photos first, then pages, `publish` / `publish_for_studio` with `price_check_pct` 40,
+   look-alikes compared picture by picture, picture migration, checks (pictures, integrity, twins, price audit), sample QA of at most 30 pages per store.
+5. Give the owner the "add all" blocks and the ceiling table.

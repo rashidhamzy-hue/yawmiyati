@@ -210,9 +210,27 @@ describe("margin band (owner rule, 28 Nov 2026)",()=>{
   // Taager: cost 60, minimum 90. The same chair sells for 90 elsewhere; the price step marks 79 "below_minimum".
   const ev=[{retailer:"raqamei",url:"https://r.sa/1",price_minor:9000,match:"exact" as const,confidence:0.7,credible:true}];
   const args={inputs:{cost_minor:6000,floor_minor:9000,suggested_minor:null},competitors:ev,m:sa};
-  expect(decidePrice(args).taager_position).toBe("below_minimum");
+  // Sellable at the minimum (118 delivered against 118 there), but no reason to move a price that is already live.
+  expect(decidePrice(args)).toMatchObject({taager_position:"within",lifted_above_market:true,price_blocks_sales:false});
   const r=reprice({...args,current_price_minor:9900});
   expect(r.action).toBe("keep");expect(r.new_price_minor).toBeUndefined();
+ });
+ it("the market rule: out only above 1.30 x the cheapest identical item, both delivered (owner, 23 Dec 2026)",()=>{
+  // Saudi, our fee 28. Cost 100, Taager's minimum 130: the first price point is 139, so 167 at the door.
+  const inputs={cost_minor:10000,floor_minor:13000,suggested_minor:null};
+  const at=(price:number,over:Record<string,unknown>={})=>decidePrice({inputs,m:sa,competitors:[{retailer:"noon",url:"https://noon.com/x",price_minor:price,match:"exact" as const,confidence:0.9,...over}]});
+  const door=(d:ReturnType<typeof decidePrice>)=>d.customer_total_minor!;
+  // 102 + 28 (delivery not stated: the country's fee) = 130; x 1.30 = 169. Inside.
+  const inside=at(10200);expect(inside.price_blocks_sales).toBe(false);expect(inside.taager_position).toBe("within");
+  expect(door(inside)).toBeLessThanOrEqual(Math.floor(13000*1.3));expect(door(inside)).toBeGreaterThan(13000*1.15);
+  // The same shop with delivery stated as free: 102 x 1.30 = 132.6. Out.
+  const free=at(10200,{delivery_minor:0});expect(free.price_blocks_sales===true||free.taager_position==="below_minimum").toBe(true);
+  // 90 + 28 = 118; x 1.30 = 153.4. Out.
+  const out=at(9000);expect(out.price_blocks_sales===true||out.taager_position==="below_minimum").toBe(true);
+  // A similar item never blocks, and Souq Waffar is not a shop to compare with, under any name.
+  const similar=at(5000,{match:"similar"});expect(similar.price_blocks_sales).toBe(false);expect(similar.taager_position).toBe("within");
+  const waffar=at(5000,{retailer:"Souq Waffar",url:"https://www.souqwaffar.com/ksa/product/x/"});
+  expect(waffar).toMatchObject({competitor_basis:"none",price_blocks_sales:false,taager_position:"within"});
  });
  it("spends room above the band on delivery included, not on a lower headline price",()=>{
   const d=decidePrice({inputs:{cost_minor:2000,floor_minor:4000,suggested_minor:null},m:sa,competitors:shops(14900,15900)});

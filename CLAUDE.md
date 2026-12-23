@@ -104,6 +104,10 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   A section without its own photograph (`SECTION_OWN_PHOTO`) is pictured by its best-ranked product, never by another
   section's photograph.
 
+- **Weekly routine until launch (owner, 23 Dec 2026)**: after each "Taager sync" the owner runs, look for new Taager products in all five stores
+  (`taager_catalog.first_seen_at`), pick, price, picture, page and publish them under the current rules, give the "Taager add all" blocks (at most 50 ids
+  each), and give the ceiling table (`scripts/ceiling-report.sql`). Steps: `docs/handoff/SESSION-MODE.md`, "After each Taager sync". A warranty badge on
+  every Taager photo keeps a product out (owner, 22 and 23 Dec).
 - **Until launch (owner, 23 Dec 2026)**: no launch before 15 January 2027. The Meta Pixel, the Conversions API, order-status
   tracking and the ad candidates wait for the week before launch (`market-check-ads-2026-12-22.md` stays as it is). The products on
   sale more than 40% over Taager's minimum stay on sale; Duet checks them in early January. The goal until then is to fill
@@ -120,6 +124,9 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   delivered price is at most 15% above (**for now 30%, 1.30x: owner, 20 Dec 2026**) the cheapest identical item at a real shop plus delivery (28 SAR in Saudi Arabia,
   else that country's delivery fee). If the only cheaper identical Noon listing is "Sourced Globally" (shipped from
   abroad), compare with the cheapest listing that ships from inside the country instead (owner, 15 Dec 2026).
+  **The build follows the same rule (owner, 23 Dec 2026, replacing its 29 November setting)**: a product stays out only when our price +
+  delivery is more than 1.30x the cheapest identical item + its delivery (`MARKET_BLOCK_ABOVE_CHEAPEST` in `economics.ts`; a shop that does not state
+  its delivery counts with the country's fee; similar items never block; Souq Waffar is never read).
   Otherwise lower the price if the floor allows, else retire it ("dearer than market"). Every new pick in sa, ae and eg gets a Noon check (and Jumia in Egypt) before it is published; a session
   that cannot read Noon writes its picks to `docs/handoff/market-check-queue.md` (a session cannot write project docs) and tells the owner.
 - **Market verdicts before pages (owner, 15 Dec 2026; suspended for the fill week by rule 1 above)**: before pages are written for any wave, in any store, the
