@@ -39,7 +39,10 @@ begin
     (18843, 'clean', false, '[{"id": "ad6f545a-0068-403f-b707-fc7c74726bc8.jpg", "alt": "محول كهرباء أسود للسيارة موصول بكابلات فوق حقيبة داخل السيارة"}]'::jsonb),
     (20021, 'overlay', true, '[{"id": "9a82cf1f-2128-409b-ba46-8819029c3937.jpg", "alt": "ساعة رقمية سوداء من الأمام والخلف مع جهاز تحكم وعلبة"}]'::jsonb),
     (22938, 'overlay', true, '[{"id": "c013f0d1-e039-435c-93f6-19fb6f058f0e.jpg", "alt": "جهاز تدليك وردي صغير مع أربعة رؤوس وكابل ودليل"}]'::jsonb),
-    (15789, 'clean', false, '[{"id": "d7d20000-dce1-4214-a0ee-f6799c73ea7f.jpg", "alt": "ماكينة قص شعر سوداء مع أمشاط وكابل وزيت وعلبتها"}]'::jsonb)
+    (15789, 'clean', false, '[{"id": "d7d20000-dce1-4214-a0ee-f6799c73ea7f.jpg", "alt": "ماكينة قص شعر سوداء مع أمشاط وكابل وزيت وعلبتها"}]'::jsonb),
+    (15817, 'clean', false, '[{"id": "a2926cb7-13bf-4c3a-b597-7e9d77576180.jpg", "alt": "مكيف صحراوي أبيض ورمادي بجانب نبتة"}, {"id": "c4a81be7-e2af-424a-bba9-8cc1da42bd1f.jpg", "alt": "المكيف من الجانب ويظهر فلتره الخلفي"}, {"id": "418095bb-c186-46b9-a304-ce2f2090387d.jpg", "alt": "الجهة الخلفية للمكيف وفلتر الهواء"}]'::jsonb),
+    (18946, 'clean', false, '[{"id": "f3fa4173-bb5d-4806-8a62-39386abed29f.jpg", "alt": "جهاز إير ووكر الفضي على خلفية بيضاء"}, {"id": "2da54e13-1eca-416f-baf8-d68c68b46a85.jpg", "alt": "امرأة تتمرن على جهاز إير ووكر في غرفة"}, {"id": "f2587d4b-9f58-4af4-8e1d-b8433217a115.jpg", "alt": "الجهاز مطويًا من زاويتين"}]'::jsonb),
+    (15638, 'overlay', false, '[{"id": "e09e678d-6a0a-49b4-9bb9-866d9bf3189a.jpg", "alt": "باور بانك أسود بزر ومؤشرات ضوئية على خلفية بيضاء"}]'::jsonb)
   ) as t(pid, kind, counted, pics) loop
     update public.brain_listings b
        set media = r.pics,
@@ -125,7 +128,10 @@ begin
     (13497, 'clean', true, '[{"id": "7c0241a5-703b-4d10-9e6e-dd7ea3f5be71.jpg", "alt": "فرشاة شعر بالهواء الساخن مع مشبكين وأداة تدليك وكيس قماشي"}]'::jsonb),
     (19278, 'overlay', false, '[{"id": "281246c0-7d8b-4b77-9f0b-e7cceb777314.jpg", "alt": "حقيبة زجاجة مياه سوداء مغناطيسية بجوار عمود معدني في ناد رياضي"}]'::jsonb),
     (19920, 'overlay', false, '[{"id": "175b82e9-0dce-429d-bb53-e123eff20a12.png", "alt": "مسدس ماء كهربائي أبيض وأصفر أمام علبته على سطح مبلل"}]'::jsonb),
-    (21374, 'overlay', false, '[{"id": "09ded5ae-d9d8-4ccd-b203-af3d9358d28a.png", "alt": "طفل يرسم على طاولة سفر سوداء مثبتة على مقعد السيارة"}]'::jsonb)
+    (21374, 'overlay', false, '[{"id": "09ded5ae-d9d8-4ccd-b203-af3d9358d28a.png", "alt": "طفل يرسم على طاولة سفر سوداء مثبتة على مقعد السيارة"}]'::jsonb),
+    (14056, 'clean', false, '[{"id": "536fd802-1e96-45f6-bdf4-0f65ce34c7f0.jpg", "alt": "ماكينة آيس كريم فضية وسوداء"}, {"id": "757d23f0-c245-4230-bd25-63e05e166b0a.jpg", "alt": "أجزاء ماكينة الآيس كريم مفككة"}]'::jsonb),
+    (17347, 'clean', false, '[{"id": "88c94cca-bba5-4752-a05b-a8bcc61ea4fa.jpg", "alt": "زرادية حمراء وسوداء وحولها الرؤوس على خلفية داكنة"}, {"id": "b2bd25f8-68f3-4648-8ddc-3a366bce8641.png", "alt": "زرادية تقص سلكًا معدنيًا سميكًا"}, {"id": "b8d99662-c5c9-4722-a571-92bf5a54d523.png", "alt": "تركيب رأس قابل للتبديل في مقبض الزرادية"}]'::jsonb),
+    (19663, 'overlay', false, '[{"id": "a8bc986c-ccad-4ded-9e0e-0e4f19215388.jpg", "alt": "قناع النوم الأسود وامرأة نائمة ترتديه"}, {"id": "f1fa1aa5-4a9e-4af7-af07-87e8cbe50fb1.jpg", "alt": "أزرار التحكم في القناع عن قرب"}]'::jsonb)
   ) as t(pid, kind, counted, pics) loop
     update public.brain_listings b
        set media = r.pics,
@@ -187,7 +193,7 @@ select p.s, least(a.listing_id, b.listing_id), greatest(a.listing_id, b.listing_
   from (values ('sa',20175,20877), ('sa',22187,21699), ('sa',19830,19812), ('sa',21643,18372), ('sa',22397,16222), ('sa',21892,22269),
                ('sa',23164,12747), ('sa',20598,20599), ('sa',21953,22893), ('sa',12506,19612), ('sa',20219,21630), ('sa',22024,18843),
                ('sa',21617,21188), ('sa',21082,22015), ('sa',15855,23150), ('sa',21952,22652), ('iq',12424,16327), ('iq',22378,22379),
-               ('iq',10806,10696), ('eg',20710,20961)) as p(s, x, y)
+               ('iq',10806,10696), ('eg',20710,20961), ('eg',17347,21163), ('sa',15817,20332)) as p(s, x, y)
   join public.brain_listings a on a.store_code = p.s and a.taager_product_id = p.x
   join public.brain_listings b on b.store_code = p.s and b.taager_product_id = p.y
 on conflict do nothing;
