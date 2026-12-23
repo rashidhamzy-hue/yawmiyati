@@ -1,0 +1,342 @@
+[
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_8937_12545",
+"answer": {
+"content": [
+{
+"type": "text",
+"text": "{\"title\": \"آلة لحام كهربائية محمولة باليد بشاشة رقمية\", \"benefit_line\": \"تنجز أعمال اللحام الصغيرة بآلة خفيفة تحملها بيد واحدة.\", \"subtitle\": \"آلة لحام يدوية وزنها 1.5 كجم\", \"bullets\": [\"وزنها 1.5 كجم، فيسهل نقلها من مكان إلى آخر\", \"شاشة رقمية تساعدك على متابعة الضبط\", \"تناسب أقطاب لحام بقطر 2.5 و3.2 ملم\", \"فتحات تهوية تساعد على تبريد الآلة أثناء العمل\", \"تعمل على كهرباء 220 فولت\"], \"specs\": [{\"label\": \"الوزن\", \"value\": \"1.5 كجم\"}, {\"label\": \"الأبعاد\", \"value\": \"24×23×8 سم\"}, {\"label\": \"الجهد\", \"value\": \"220 فولت\"}, {\"label\": \"قطر الأقطاب\", \"value\": \"2.5 و3.2 ملم\"}, {\"label\": \"أنواع الأقطاب\", \"value\": \"الفولاذ الكربوني والستانلس ستيل\"}], \"in_box\": [\"آلة لحام\", \"سلك أرضي مع مشبكه\", \"مشبك من النحاس\"], \"how_to_use\": [\"ثبّت مشبك السلك الأرضي على القطعة المعدنية.\", \"ركّب قطب اللحام المناسب في مقدمة الآلة، ثم اضبط التيار.\", \"ارتدِ قفازات وواقيًا للوجه والعينين قبل بدء اللحام.\", \"لا تتركه يعمل دون مراقبة، وأبعده عن متناول الأطفال.\"], \"description\": \"آلة لحام كهربائية بمقبض يدوي، تناسب أعمال الصيانة المنزلية والورش الصغيرة. تعمل مع أقطاب الفولاذ الكربوني وأقطاب الستانلس ستيل.\\n\\nحجمها صغير وفيها فتحات تهوية وشاشة رقمية، ويأتي معها سلك أرضي بمشبكه ومشبك من النحاس.\", \"faq\": [{\"q\": \"ما أقطاب اللحام المناسبة لهذه الآلة؟\", \"a\": \"تناسب الآلة أقطابًا بقطر 2.5 و3.2 ملم، من الفولاذ الكربوني أو الستانلس ستيل.\"}, {\"q\": \"كم وزن آلة اللحام؟\", \"a\": \"وزنها 1.5 كجم، فيمكن حملها باليد أثناء العمل ونقلها بسهولة.\"}, {\"q\": \"ماذا يأتي مع الآلة؟\", \"a\": \"يأتي معها سلك أرضي مع مشبكه ومشبك من النحاس. أقطاب اللحام وأدوات الوقاية ليست ضمن المحتويات.\"}, {\"q\": \"على أي كهرباء تعمل؟\", \"a\": \"تعمل الآلة على كهرباء 220 فولت، وتُوصل بالمقبس بسلكها.\"}], \"seo\": {\"title\": \"آلة لحام كهربائية محمولة باليد بشاشة رقمية\", \"meta_description\": \"آلة لحام كهربائية يدوية وزنها 1.5 كجم بشاشة رقمية، تعمل على 220 فولت وتناسب أقطاب 2.5 و3.2 ملم، مع سلك أرضي ومشبك.\", \"keywords\": [\"آلة لحام\", \"ماكينة لحام\", \"ماكينة لحام صغيرة\", \"ماكينة لحام محمولة\", \"لحام كهربائي\", \"ماكينة لحام يدوية\", \"عدة لحام\", \"portable welding machine\", \"handheld welder\"], \"slug\": \"handheld-electric-welder\"}, \"image_alt\": [], \"category\": \"tools\", \"tags\": [\"لحام\", \"أدوات كهربائية\", \"ورشة\", \"صيانة منزلية\"], \"upsell_angle\": \"أدوات القطع والقياس وقفازات العمل\", \"unverified_or_removed_claims\": [\"العمل طوال اليوم\", \"القدرة 4000 واط\", \"نطاق التيار وسمك اللحام مكتوبان دون فاصل واضح\", \"توفير الطاقة\", \"نظارات وقفازات وحقيبة وأقطاب تظهر في صورة وليست في المحتويات\"]}"
+}
+]
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_8937_12545",
+"answer": {
+"content": [
+{
+"type": "text",
+"text": "{\"pictures\": [{\"id\": \"35b7bdb5-03ca-4be5-963b-ee4a0a1f3d93.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"يد تمسك آلة لحام سوداء مع نظارة وقفازات وحقيبة حمراء\"}, {\"id\": \"d20f27a0-9328-4072-b15b-dc66c8e62ca9.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"آلة لحام سوداء من الجانب مع خطوط القياس\"}, {\"id\": \"dc9c1b61-9943-4f65-906e-cc85e607f6d7.jpeg\", \"kind\": \"clean\", \"main\": true, \"best\": true, \"alt\": \"يد تمسك آلة لحام سوداء بزر أحمر\"}, {\"id\": \"6c32840e-4fde-4664-8e43-bcbd238cf6a9.jpg\", \"kind\": \"promo\", \"main\": false, \"best\": false, \"alt\": \"آلة لحام سوداء تلحم قطعة معدنية ويتطاير منها الشرر\"}]}"
+}
+]
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_23197_27536",
+"answer": {
+"content": [
+{
+"type": "text",
+"text": "{\"title\": \"بودرة وجه مضغوطة بطبقتين مع مرآة وإسفنجة من TLM\", \"benefit_line\": \"تمنح الوجه مظهرًا مطفيًا ناعمًا، ويسهل حملها لتجديد المكياج.\", \"subtitle\": \"علبة واحدة فيها طبقتان ومرآة وإسفنجة\", \"bullets\": [\"طبقتان من البودرة بدرجتين متناسقتين يمكن دمجهما\", \"لمسة نهائية مطفية تخفف لمعان البشرة\", \"مرآة داخل العلبة لتجديد المكياج خارج البيت\", \"إسفنجة توزيع في حجرة سفلية خاصة بها\", \"تناسب البشرة العادية والمختلطة والدهنية\"], \"specs\": [{\"label\": \"العلامة\", \"value\": \"TLM\"}, {\"label\": \"أبعاد العلبة\", \"value\": \"7.8×7.8×2.8 سم\"}, {\"label\": \"عدد الطبقات\", \"value\": \"طبقتان\"}, {\"label\": \"اللمسة النهائية\", \"value\": \"مطفية\"}, {\"label\": \"أنواع البشرة\", \"value\": \"العادية والمختلطة والدهنية\"}], \"in_box\": [\"علبة بودرة مضغوطة بطبقتين ومرآة مدمجة\", \"إسفنجة توزيع\"], \"how_to_use\": [\"خذ كمية خفيفة من البودرة بالإسفنجة الجافة.\", \"وزّعها على الوجه والرقبة بضربات خفيفة.\", \"لتغطية أعلى، رطّب الإسفنجة قليلًا بالماء ثم وزّع البودرة فوق كريم الأساس.\"], \"description\": \"بودرة مضغوطة تحتوي على الكولاجين في تركيبتها، توحّد مظهر البشرة وتثبّت المكياج بلمسة مطفية.\\n\\nالعلبة مربعة بإطار ذهبي زهري، وفيها مرآة وطبقتان من البودرة وحجرة للإسفنجة، وحجمها مناسب للحقيبة.\", \"faq\": [{\"q\": \"ماذا يوجد داخل العلبة؟\", \"a\": \"في العلبة طبقتان من البودرة المضغوطة ومرآة مدمجة وإسفنجة توزيع.\"}, {\"q\": \"ما أنواع البشرة التي تناسبها البودرة؟\", \"a\": \"تناسب البودرة البشرة العادية والمختلطة والدهنية.\"}, {\"q\": \"هل تعطي البودرة مظهرًا لامعًا؟\", \"a\": \"لا، لمستها النهائية مطفية وتخفف لمعان البشرة.\"}, {\"q\": \"كيف أحصل على تغطية أعلى؟\", \"a\": \"رطّب الإسفنجة قليلًا بالماء، ثم وزّع البودرة فوق كريم الأساس أو خافي العيوب.\"}, {\"q\": \"ما حجم العلبة؟\", \"a\": \"أبعاد العلبة 7.8×7.8×2.8 سم، فيسهل حملها في الحقيبة.\"}], \"seo\": {\"title\": \"بودرة وجه مضغوطة بطبقتين مع مرآة وإسفنجة\", \"meta_description\": \"بودرة وجه مضغوطة من TLM بطبقتين ولمسة مطفية، مع مرآة مدمجة وإسفنجة توزيع. تناسب البشرة العادية والمختلطة والدهنية.\", \"keywords\": [\"بودرة وجه\", \"بودرة مضغوطة\", \"بودرة وجه مطفية\", \"بودرة مع مرآة وإسفنجة\", \"بودرة للبشرة الدهنية\", \"بودرة كولاجين\", \"بودرة TLM\", \"compact powder\", \"face powder\", \"TLM powder\"], \"slug\": \"tlm-compact-face-powder-two-layers\"}, \"image_alt\": [], \"category\": \"beauty\", \"tags\": [\"بودرة وجه\", \"مكياج\", \"لمسة مطفية\", \"مرآة مدمجة\"], \"upsell_angle\": \"فرش المكياج وكريم الأساس\", \"unverified_or_removed_claims\": [\"الوزن 24 أو 36 جرامًا: رقمان مختلفان للطبقتين\", \"تفتيح البشرة\", \"الحفاظ على مرونة البشرة\", \"تغطية كاملة وثبات لساعات طويلة\", \"إخفاء البقع والاحمرار\"]}"
+}
+]
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_23197_27536",
+"answer": {
+"content": [
+{
+"type": "text",
+"text": "{\"pictures\": [{\"id\": \"ba1f5c56-4f01-4a74-8130-aba10cbcaaf8.png\", \"kind\": \"promo\", \"main\": false, \"best\": false, \"alt\": \"سيدة تضع البودرة وأمامها علبة مفتوحة وعلبة كرتونية ذهبية\"}, {\"id\": \"fe3d586f-3f95-4b7c-bdbc-367e0be6cad2.png\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"سيدة تضع البودرة مع صور لخطوات الاستخدام\"}, {\"id\": \"77721d71-26fd-4c5f-bb09-6d833cc4f3d5.jpg\", \"kind\": \"clean\", \"main\": true, \"best\": true, \"alt\": \"علبة بودرة مفتوحة بطبقتين ومرآة وإسفنجة بجانب علبتها الذهبية\"}, {\"id\": \"eda0f0ce-9ba3-4f5f-840e-1ae17917a4ab.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"علبة بودرة مغلقة وعلبتها الذهبية مع خطوط القياس\"}, {\"id\": \"b0de9538-9971-47e9-8feb-d248a98e8078.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"علبة بودرة مغلقة بإطار ذهبي زهري أمام علبتها الذهبية\"}]}"
+}
+]
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_21956_26295",
+"answer": {
+"refused": "NEVER-SOLD: a handheld game console with thousands of built-in games."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_21956_26295",
+"answer": {
+"refused": "NEVER-SOLD: a handheld game console with thousands of built-in games."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_21054_25391",
+"answer": {
+"refused": "DATA: the real pack photo is a LANBENA product, while the text says the brand is generic and the other photos have the brand removed; those also show one jar as two."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_21054_25391",
+"answer": {
+"refused": "DATA: the real pack photo is a LANBENA product, while the text says the brand is generic and the other photos have the brand removed; those also show one jar as two."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_20946_25282",
+"answer": {
+"refused": "DATA: the contents list a battery that this drill attachment does not take and no photo shows; the only photo without added text or a drill cuts off the support handle."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_20946_25282",
+"answer": {
+"refused": "DATA: the contents list a battery that this drill attachment does not take and no photo shows; the only photo without added text or a drill cuts off the support handle."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_19294_23630",
+"answer": {
+"refused": "DATA: the photos show the branded H2O X5 steam mop by Thane with an 11-piece kit, while the data names no maker or model and lists 8 attachments."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_19294_23630",
+"answer": {
+"refused": "DATA: the photos show the branded H2O X5 steam mop by Thane with an 11-piece kit, while the data names no maker or model and lists 8 attachments."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_19287_23623",
+"answer": {
+"refused": "DATA: the photos show two brands (HD Happy Days and Nitro Canada Cinema) and two shades (natural brown and dark brown), and the text promises that it stops hair loss."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_19287_23623",
+"answer": {
+"refused": "DATA: the photos show two brands (HD Happy Days and Nitro Canada Cinema) and two shades (natural brown and dark brown), and the text promises that it stops hair loss."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_19194_23530",
+"answer": {
+"content": [
+{
+"type": "text",
+"text": "{\"title\": \"كاميرا سيارة بأربع عدسات ودقة 1080P مع WiFi\", \"benefit_line\": \"يسجّل الطريق أمام السيارة وخلفها وعلى جانبيها أثناء القيادة.\", \"subtitle\": \"كاميرات أمامية وخلفية وجانبيتان بشاشة 3 بوصة\", \"bullets\": [\"أربع كاميرات: أمامية وخلفية ويمنى ويسرى\", \"تصوير أمامي بدقة 1920×1080 وعدسة بزاوية 170 درجة\", \"تسجيل متواصل يستبدل المقاطع الأقدم عند امتلاء الذاكرة\", \"حساس صدمات يحفظ مقطع الحادث من الحذف\", \"مشاهدة التسجيلات على الهاتف عبر WiFi\"], \"specs\": [{\"label\": \"الشاشة\", \"value\": \"IPS مقاس 3 بوصة\"}, {\"label\": \"دقة التصوير الأمامي\", \"value\": \"1920×1080\"}, {\"label\": \"زاوية العدسة\", \"value\": \"170 درجة\"}, {\"label\": \"بطاقة الذاكرة\", \"value\": \"TF حتى 32GB، غير مرفقة\"}, {\"label\": \"الطاقة\", \"value\": \"12–24 فولت، 2 أمبير\"}, {\"label\": \"صيغة الفيديو\", \"value\": \"MOV بترميز H.264\"}, {\"label\": \"البطارية الداخلية\", \"value\": \"150 مللي أمبير\"}], \"in_box\": [\"جهاز تسجيل بكاميرا أمامية وكاميرتين جانبيتين\", \"كاميرا خلفية\"], \"how_to_use\": [\"أدخل بطاقة ذاكرة TF بسعة لا تزيد على 32GB.\", \"ثبّت الجهاز في موضع لا يحجب الرؤية، ووصّله بكهرباء السيارة.\", \"اضبط اتجاه الكاميرات، ثم تأكّد من عمل التسجيل.\", \"لا تضبط الجهاز ولا تشاهد التسجيلات أثناء القيادة.\"], \"description\": \"جهاز تسجيل للسيارة بأربع كاميرات يوثّق ما يحدث من الأمام والخلف والجانبين، وفيه ميكروفون مدمج ورؤية ليلية.\\n\\nيعمل على كهرباء السيارة، وعند حدوث صدمة يحفظ حساس الحركة المقطع المهم كي لا يُحذف مع التسجيل المتواصل.\", \"faq\": [{\"q\": \"كم كاميرا في الجهاز؟\", \"a\": \"في الجهاز أربع كاميرات: أمامية وخلفية ويمنى ويسرى.\"}, {\"q\": \"هل بطاقة الذاكرة مرفقة؟\", \"a\": \"لا، بطاقة الذاكرة غير مرفقة. يدعم الجهاز بطاقات TF حتى 32GB.\"}, {\"q\": \"هل يعمل الجهاز دون كهرباء السيارة؟\", \"a\": \"يعتمد الجهاز على كهرباء السيارة. أما بطاريته الداخلية بسعة 150 مللي أمبير فهي للحماية فقط.\"}, {\"q\": \"كيف أشاهد التسجيلات؟\", \"a\": \"يمكنك مشاهدة التسجيلات على هاتفك عبر WiFi، أو على شاشة الجهاز بمقاس 3 بوصة.\"}, {\"q\": \"ماذا يحدث عند امتلاء الذاكرة؟\", \"a\": \"يحذف الجهاز المقاطع الأقدم ويواصل التسجيل. أما مقاطع الصدمات فيحفظها من الحذف.\"}], \"seo\": {\"title\": \"كاميرا سيارة بأربع عدسات 1080P مع WiFi\", \"meta_description\": \"كاميرا سيارة أمامية وخلفية وجانبية، بدقة 1080P وشاشة 3 بوصة وحساس صدمات، مع مشاهدة التسجيلات على الهاتف عبر WiFi.\", \"keywords\": [\"كاميرا سيارة 4 كاميرات\", \"كاميرا داخلية للسيارة\", \"كاميرا سيارة\", \"كاميرا سيارة أمامية وخلفية\", \"كاميرا تسجيل للسيارة\", \"كاميرا سيارة WiFi\", \"كاميرا سيارة 1080P\", \"dash cam\", \"4 channel dash cam\", \"car camera\"], \"slug\": \"four-camera-dash-cam-1080p-wifi\"}, \"image_alt\": [], \"category\": \"car\", \"tags\": [\"كاميرا مراقبة الطريق\", \"كاميرا سيارة\", \"ملحقات السيارة\", \"تسجيل فيديو\"], \"upsell_angle\": \"بطاقات الذاكرة وحوامل الهاتف للسيارة\", \"unverified_or_removed_claims\": [\"تسجيل مستمر 24/7\", \"تغطية كاملة 360 درجة\", \"يحمي من الحوادث والاحتيال\", \"أقوى نظام تسجيل\", \"تحمّل الحرارة من 20 تحت الصفر إلى 70\"]}"
+}
+]
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_19194_23530",
+"answer": {
+"content": [
+{
+"type": "text",
+"text": "{\"pictures\": [{\"id\": \"752a8508-3558-4c45-9dfa-f0933b3fa9f9.jpg\", \"kind\": \"promo\", \"main\": false, \"best\": false, \"alt\": \"جهاز تسجيل أسود للسيارة بعدة كاميرات داخل دائرة مضيئة\"}, {\"id\": \"1e097f7e-6c76-493f-9be7-b40e55225765.png\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"جهاز تسجيل أسود للسيارة من الأمام والخلف مع كاميرا خلفية\"}, {\"id\": \"ed3284e7-a37c-43a2-8f4e-9925dc0cc1df.png\", \"kind\": \"text\", \"main\": false, \"best\": true, \"alt\": \"جهاز تسجيل أسود للسيارة بثلاث كاميرات وبجانبه كاميرا خلفية\"}, {\"id\": \"18b9c101-6669-4024-a150-267aa917c801.png\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"لقطات من الكاميرات الأمامية والداخلية والخلفية\"}, {\"id\": \"0b7e8dbf-da46-4695-949f-26832ae16379.png\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"جهاز تسجيل أسود للسيارة مع لقطات للطريق ومقصورة السيارة\"}, {\"id\": \"e077b26a-d1fc-4b74-8ce8-5512fb855fd0.png\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"يد تمسك هاتفًا يعرض صورة الطريق وبجانبه جهاز تسجيل للسيارة\"}, {\"id\": \"966b9ce3-35d6-445c-b41f-caa2d4d40a62.png\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"جهاز تسجيل يعرض سيارة على شاشته ليلًا\"}, {\"id\": \"ad1b869a-5a23-4973-ac02-e933c7084ad4.png\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"جهاز تسجيل أسود للسيارة مع شاحن سيارة وكاميرا خلفية\"}]}"
+}
+]
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_18243_22579",
+"answer": {
+"content": [
+{
+"type": "text",
+"text": "{\"title\": \"شاحن لاسلكي مغناطيسي 3 في 1 بقدرة 15 واط\", \"benefit_line\": \"يشحن الهاتف والساعة والسماعات معًا من قاعدة واحدة مرتبة.\", \"subtitle\": \"قاعدة شحن لأجهزة آيفون وApple Watch وAirPods\", \"bullets\": [\"يشحن 3 أجهزة في الوقت نفسه\", \"شحن لاسلكي للهاتف بقدرة 15 واط وتقنية Qi2\", \"مغناطيس قوي يثبّت الهاتف أثناء الشحن\", \"فتحات تهوية تساعد على تبريد الأجهزة\", \"تصميم صغير يناسب المكتب أو غرفة النوم\"], \"specs\": [{\"label\": \"القدرة\", \"value\": \"15 واط\"}, {\"label\": \"التقنية\", \"value\": \"Qi2\"}, {\"label\": \"الأجهزة المتوافقة\", \"value\": \"iPhone وApple Watch وAirPods\"}, {\"label\": \"تحمّل المغناطيس\", \"value\": \"حتى 1.2 كجم\"}], \"in_box\": [\"شاحن لاسلكي 3 في 1\"], \"how_to_use\": [\"ضع القاعدة على سطح مستوٍ ووصّلها بالكهرباء.\", \"ثبّت الهاتف على القرص المغناطيسي، وضع الساعة والسماعات في موضعيهما.\", \"لا تلفّ القرص بيدك، ففيه حساس لمس وقد يتلف.\", \"أبعد الشاحن عن الماء وعن متناول الأطفال.\"], \"description\": \"قاعدة شحن واحدة تغنيك عن عدة أسلاك على المكتب، وتشحن الهاتف والساعة والسماعات في الوقت نفسه.\\n\\nيثبّت المغناطيس الهاتف في مكانه أثناء الشحن، وتساعد فتحات التهوية على تبريد الساعة والسماعات.\", \"faq\": [{\"q\": \"ما الأجهزة التي يشحنها؟\", \"a\": \"يشحن أجهزة iPhone وApple Watch وAirPods. ويعمل مع iPhone 16 Pro Max والموديلات الأقدم.\"}, {\"q\": \"هل يشحن الأجهزة الثلاثة معًا؟\", \"a\": \"نعم، يشحن الهاتف والساعة والسماعات في الوقت نفسه.\"}, {\"q\": \"كم قدرة الشحن اللاسلكي؟\", \"a\": \"قدرة الشحن 15 واط بتقنية Qi2.\"}, {\"q\": \"هل يمكن تدوير القرص باليد؟\", \"a\": \"لا، في الشاحن حساس لمس، وقد يسبب لفّ القرص باليد تلفه.\"}], \"seo\": {\"title\": \"شاحن لاسلكي مغناطيسي 3 في 1 بقدرة 15 واط\", \"meta_description\": \"شاحن لاسلكي مغناطيسي يشحن iPhone وApple Watch وAirPods معًا بقدرة 15 واط وتقنية Qi2، بتصميم صغير وفتحات تهوية.\", \"keywords\": [\"شاحن لاسلكي\", \"شاحن لاسلكي 3 في 1\", \"شاحن مغناطيسي\", \"شاحن آيفون لاسلكي\", \"شاحن ساعة وسماعات\", \"قاعدة شحن لاسلكية\", \"شاحن 15 واط\", \"magnetic wireless charger\", \"3 in 1 wireless charger\", \"Qi2 charger\"], \"slug\": \"magnetic-3-in-1-wireless-charger-15w\"}, \"image_alt\": [], \"category\": \"home\", \"tags\": [\"شاحن لاسلكي\", \"ملحقات الهاتف\", \"مكتب\", \"3 في 1\"], \"upsell_angle\": \"حوامل الهاتف ومنظمات الأسلاك للمكتب\", \"unverified_or_removed_claims\": [\"متوافق 100% مع أجهزة Apple\", \"يطيل عمر الأجهزة\", \"أفضل أداء للشحن\", \"اسم Megsafe\"]}"
+}
+]
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_18243_22579",
+"answer": {
+"content": [
+{
+"type": "text",
+"text": "{\"pictures\": [{\"id\": \"c3896830-b403-41fd-89bb-30f93dc46541.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"هاتف على شاحن لاسلكي رمادي فوق مكتب\"}, {\"id\": \"d72b013b-dfc4-4b99-a64e-3345fb4a6048.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"شاحن رمادي مغلق وآخر مفتوح عليه هاتف وسماعات\"}, {\"id\": \"93fa5f3a-fc8c-417f-82a6-a56e9342a646.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"رسم يوضح مواضع الشحن الثلاثة في الشاحن\"}, {\"id\": \"7475d068-2d62-4e46-9c24-fac0bdcaa321.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"رسم يوضح الأجزاء المتحركة داخل الشاحن\"}, {\"id\": \"2243691f-7cc2-4673-8591-8dc3492227a2.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"شاحن رمادي عليه هاتف وساعة وسماعات\"}, {\"id\": \"a9b01a91-9aca-426e-b04d-2e969d80154a.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"مقارنة بين مكتب بأسلاك كثيرة ومكتب عليه شاحن واحد\"}, {\"id\": \"7a94b73d-e2e6-45b6-a414-a3538fc347dd.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"صور متعددة للشاحن الرمادي مع نصوص عن مزاياه\"}, {\"id\": \"0a15895b-f02c-488d-ba62-c87a6fbb9f7f.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"شاحن رمادي بقرص أسود ودرج جانبي مفتوح\"}, {\"id\": \"db876910-e149-4b8d-9ee7-3bc17b97c42e.jpg\", \"kind\": \"clean\", \"main\": true, \"best\": true, \"alt\": \"شاحن لاسلكي رمادي بقرص أسود وموضعين جانبيين للشحن\"}, {\"id\": \"a2ac5c31-7345-4c95-9e5f-b17ac3d36bf9.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"شاحن رمادي عليه هاتف وساعة فوق طاولة خشبية\"}]}"
+}
+]
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_18054_22390",
+"answer": {
+"refused": "NEVER-SOLD: smart audio glasses with a sunglasses lens are worn eyewear."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_18054_22390",
+"answer": {
+"refused": "NEVER-SOLD: smart audio glasses with a sunglasses lens are worn eyewear."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_17241_21577",
+"answer": {
+"refused": "DATA: the text describes a navy blue Bestway Pavillo 67002 bed 22 cm high, all photos show a high beige bed with a built-in pump, one with another brand's name (Enjoy Space)."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_17241_21577",
+"answer": {
+"refused": "DATA: the text describes a navy blue Bestway Pavillo 67002 bed 22 cm high, all photos show a high beige bed with a built-in pump, one with another brand's name (Enjoy Space)."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_16569_20892",
+"answer": {
+"refused": "DATA: the description is empty, so what arrives cannot be said (one photo also shows milk bags and a box)."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_16569_20892",
+"answer": {
+"refused": "DATA: the description is empty, so what arrives cannot be said (one photo also shows milk bags and a box)."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_15469_19792",
+"answer": {
+"content": [
+{
+"type": "text",
+"text": "{\"title\": \"عكاز مشي قابل للطي بكشاف LED وارتفاع قابل للتعديل\", \"benefit_line\": \"يسندك أثناء المشي وينير طريقك في الأماكن المظلمة.\", \"subtitle\": \"عكاز من الألمنيوم وزنه 435 غرامًا\", \"bullets\": [\"كشاف LED مدمج يمكن تغيير اتجاه ضوئه\", \"يُطوى إلى 11 بوصة فيسهل حمله في الحقيبة أو السيارة\", \"ارتفاع قابل للتعديل من 71 إلى 86 سم\", \"قاعدة مضادة للانزلاق تتحرك 360 درجة\", \"مقبض مريح مع رباط لليد\"], \"specs\": [{\"label\": \"الخامة\", \"value\": \"ألمنيوم\"}, {\"label\": \"اللون\", \"value\": \"أسود\"}, {\"label\": \"الوزن\", \"value\": \"435 غرامًا\"}, {\"label\": \"الارتفاع\", \"value\": \"من 71 إلى 86 سم\"}, {\"label\": \"أقصى حمولة\", \"value\": \"90 كجم\"}, {\"label\": \"بطاريات الكشاف\", \"value\": \"2 AA، غير مرفقة\"}], \"in_box\": [\"عكاز قابل للطي بكشاف\"], \"how_to_use\": [\"افتح أجزاء العكاز وتأكّد من ثبات كل وصلة.\", \"اضبط الارتفاع المناسب لطولك بين 71 و86 سم.\", \"ركّب بطاريتين من نوع AA لتشغيل الكشاف.\", \"تأكّد من ثبات القاعدة على الأرض قبل الاستناد إلى العكاز.\"], \"description\": \"عكاز خفيف من الألمنيوم يجمع بين السند أثناء المشي والإضاءة. يناسب كبار السن وكل من يحتاج إلى سند داخل البيت أو خارجه.\\n\\nيُطوى بحجم صغير للسفر، وقاعدته المتحركة مضادة للانزلاق، ورباط اليد يساعد على منع سقوطه.\", \"faq\": [{\"q\": \"ما الطول المناسب لاستخدام العكاز؟\", \"a\": \"يناسب العكاز من يتراوح طوله بين 140 و180 سم. ويمكن تعديل ارتفاعه من 71 إلى 86 سم.\"}, {\"q\": \"كم يتحمل العكاز؟\", \"a\": \"يتحمل العكاز حتى 90 كجم. وهو مصنوع من الألمنيوم.\"}, {\"q\": \"هل البطاريات مرفقة؟\", \"a\": \"لا، يحتاج الكشاف إلى بطاريتين من نوع AA غير مرفقتين.\"}, {\"q\": \"هل يمكن حمل العكاز في السفر؟\", \"a\": \"نعم، يُطوى العكاز إلى 11 بوصة، فيمكن وضعه في الحقيبة أو السيارة.\"}, {\"q\": \"هل ينزلق العكاز على البلاط؟\", \"a\": \"قاعدة العكاز مضادة للانزلاق وتتحرك 360 درجة لتلائم أنواع الأرضيات، ومنها البلاط.\"}], \"seo\": {\"title\": \"عكاز مشي قابل للطي بكشاف LED\", \"meta_description\": \"عكاز مشي من الألمنيوم قابل للطي، بكشاف LED وقاعدة مضادة للانزلاق وارتفاع قابل للتعديل من 71 إلى 86 سم. وزنه 435 غرامًا.\", \"keywords\": [\"عكاز\", \"عكاز مشي\", \"عكاز قابل للطي\", \"عكاز بكشاف\", \"عصا مشي\", \"عكاز لكبار السن\", \"عكاز ألمنيوم\", \"عصا مشي قابلة للطي\", \"folding walking cane\", \"walking stick with light\"], \"slug\": \"folding-walking-cane-led-light\"}, \"image_alt\": [], \"category\": \"wellness\", \"tags\": [\"عكاز\", \"كبار السن\", \"قابل للطي\", \"كشاف LED\"], \"upsell_angle\": \"كشافات صغيرة ووسائد مريحة للجلوس\", \"unverified_or_removed_claims\": [\"يقف وحده دون أن يسقط\", \"يثبت على أي أرضية دون خوف من الانزلاق\", \"مثالي للطوارئ\"]}"
+}
+]
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_15469_19792",
+"answer": {
+"content": [
+{
+"type": "text",
+"text": "{\"pictures\": [{\"id\": \"90f4fd60-a081-48c7-8d33-b911ae53df98.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"أشخاص يمشون في حديقة مع رسم لعكاز أسود وأجزائه\"}, {\"id\": \"8278707e-9bf9-4518-82bc-e0ae316c71e9.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"خطوات طي عكاز أسود في أربع صور\"}, {\"id\": \"fb279e74-0ab5-4c39-a51d-b0155cfdc3fb.jpg\", \"kind\": \"text\", \"main\": false, \"best\": true, \"alt\": \"يد تمسك عكازًا أسود مطويًا وبجانبه ضوء كشاف\"}, {\"id\": \"4f4df7e3-a133-4fbb-bcea-e208e9aac75b.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"يد تمسك عكازًا أسود مطويًا وبجانبه عكاز مفتوح\"}, {\"id\": \"b643ac30-fab5-4ec8-ba6d-e14c479264ac.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"أجزاء عكاز أسود مفكوكة على خلفية بيضاء\"}]}"
+}
+]
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_15398_19721",
+"answer": {
+"refused": "DATA: the text sells a robot with suction, laser navigation and sterilising, the photos show a one-button mop with two rotating pads; white and black are both shown and no colour is given."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_15398_19721",
+"answer": {
+"refused": "DATA: the text sells a robot with suction, laser navigation and sterilising, the photos show a one-button mop with two rotating pads; white and black are both shown and no colour is given."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_12561_16762",
+"answer": {
+"refused": "DATA: the photos show two different accessory kits and case layouts, and the metal case in the text is a plastic one on the photos; what arrives in the 28 pieces cannot be said."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_12561_16762",
+"answer": {
+"refused": "DATA: the photos show two different accessory kits and case layouts, and the metal case in the text is a plastic one on the photos; what arrives in the 28 pieces cannot be said."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_12546_16747",
+"answer": {
+"refused": "DATA: the photos show two different welding machines (ARC160 and MIG131), and the panel figure of 160 contradicts the 400 A in the name."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_12546_16747",
+"answer": {
+"refused": "DATA: the photos show two different welding machines (ARC160 and MIG131), and the panel figure of 160 contradicts the 400 A in the name."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_11470_15365",
+"answer": {
+"content": [
+{
+"type": "text",
+"text": "{\"title\": \"مقص كهربائي لتقليم الأشجار يعمل بالبطارية\", \"benefit_line\": \"يقص الأغصان بجهد أقل من المقص اليدوي أثناء العناية بالحديقة.\", \"subtitle\": \"مقص لاسلكي للأغصان حتى 30 ملم\", \"bullets\": [\"يقص الأغصان حتى قطر 30 ملم\", \"يعمل بالبطارية، فلا يقيّدك سلك أثناء التنقل بين الأشجار\", \"يخفف جهد اليد مقارنة بالمقص اليدوي\", \"شفرات حادة لقص مرتب للأغصان\", \"مقبض مريح ووزن خفيف\"], \"specs\": [{\"label\": \"قطر القص\", \"value\": \"30 ملم\"}, {\"label\": \"الجهد\", \"value\": \"16.8 فولت\"}, {\"label\": \"سعة البطارية\", \"value\": \"2000 مللي أمبير\"}, {\"label\": \"وقت الشحن\", \"value\": \"1.5 ساعة\"}], \"in_box\": [\"مقص كهربائي ببطاريته\"], \"how_to_use\": [\"اشحن البطارية بالكامل ثم ركّبها في المقص.\", \"ضع الغصن بين الشفرتين، ثم اضغط الزر.\", \"أبعد أصابعك عن الشفرات، واحفظ المقص بعيدًا عن متناول الأطفال.\"], \"description\": \"مقص كهربائي لاسلكي لتقليم أشجار الحديقة وتشكيلها. يقص الأغصان حتى قطر 30 ملم دون ضغط متكرر باليد.\\n\\nبطاريته قابلة للشحن بسعة 2000 مللي أمبير، ويستغرق شحنها 1.5 ساعة.\", \"faq\": [{\"q\": \"ما أكبر قطر يقصه المقص؟\", \"a\": \"يقص المقص أغصانًا يصل قطرها إلى 30 ملم.\"}, {\"q\": \"كم يستغرق شحن البطارية؟\", \"a\": \"يستغرق شحن البطارية 1.5 ساعة. وسعتها 2000 مللي أمبير.\"}, {\"q\": \"هل يحتاج المقص إلى سلك أثناء العمل؟\", \"a\": \"لا، يعمل المقص بالبطارية دون سلك، فيسهل التنقل به بين الأشجار.\"}, {\"q\": \"هل يناسب تقليم أشجار الحديقة المنزلية؟\", \"a\": \"نعم، صُمم المقص لتقليم أغصان الأشجار وتشكيلها، ومقبضه مريح ووزنه خفيف.\"}], \"seo\": {\"title\": \"مقص كهربائي لتقليم الأشجار يعمل بالبطارية\", \"meta_description\": \"مقص أشجار كهربائي لاسلكي يقص الأغصان حتى 30 ملم، ببطارية 2000 مللي أمبير تُشحن في 1.5 ساعة، ومقبض مريح للعمل في الحديقة.\", \"keywords\": [\"مقص أشجار كهربائي\", \"مقص تقليم الأشجار\", \"مقص أغصان كهربائي\", \"مقص زراعي بالبطارية\", \"مقص حديقة لاسلكي\", \"أدوات الحديقة\", \"تقليم الأشجار\", \"electric pruning shears\", \"cordless pruner\"], \"slug\": \"cordless-electric-pruning-shears\"}, \"image_alt\": [], \"category\": \"tools\", \"tags\": [\"تقليم الأشجار\", \"أدوات الحديقة\", \"مقص كهربائي\", \"يعمل بالبطارية\"], \"upsell_angle\": \"أدوات الحديقة وخراطيم الري\", \"unverified_or_removed_claims\": [\"القدرة 500 واط\", \"مدة العمل من 3 إلى 6 ساعات\", \"خطر إصابة أقل من المقص اليدوي\", \"قص في وقت قياسي\"]}"
+}
+]
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_11470_15365",
+"answer": {
+"content": [
+{
+"type": "text",
+"text": "{\"pictures\": [{\"id\": \"c48722e8-7683-43ec-893e-b69674349a0e.png\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"صور متعددة لمقص أشجار أصفر أثناء الاستخدام في الحديقة\"}, {\"id\": \"f22e0b89-bf36-4acf-81f6-b0a62464f959.png\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"مقص أشجار أصفر وأسود أمام شجرة ليمون\"}, {\"id\": \"2c959c7d-5fa3-458c-9dd3-8a2b8b8fc77f.jpg\", \"kind\": \"promo\", \"main\": false, \"best\": true, \"alt\": \"مقص كهربائي أصفر وأسود يقص غصن شجرة\"}]}"
+}
+]
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_10431_14260",
+"answer": {
+"refused": "DATA: the photos show a four-button remote on a key ring while the description sells a wifi wall switch, and the frequency is 315 MHz in the text and 433.92 MHz on the photo."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_10431_14260",
+"answer": {
+"refused": "DATA: the photos show a four-button remote on a key ring while the description sells a wifi wall switch, and the frequency is 315 MHz in the text and 433.92 MHz on the photo."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_10347_14170",
+"answer": {
+"refused": "PICTURE: the only photo with the whole toy (overlay) shows 5 of the 9 ducks, and the photo with all 9 cuts the toy and the ducks at the edges and shows 12."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_10347_14170",
+"answer": {
+"refused": "PICTURE: the only photo with the whole toy (overlay) shows 5 of the 9 ducks, and the photo with all 9 cuts the toy and the ducks at the edges and shows 12."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "c_10157_13962",
+"answer": {
+"refused": "NEVER-SOLD: an exhaust tip bolted onto the car's exhaust pipe is a car part; the photos also cut the product or add a holiday banner."
+}
+},
+{
+"batch_id": "session_08421c0d-06bb-4e9e-99d5-da819ec4237e",
+"custom_id": "x_10157_13962",
+"answer": {
+"refused": "NEVER-SOLD: an exhaust tip bolted onto the car's exhaust pipe is a car part; the photos also cut the product or add a holiday banner."
+}
+}
+]
