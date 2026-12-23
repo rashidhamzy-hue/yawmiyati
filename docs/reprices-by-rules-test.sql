@@ -77,6 +77,16 @@ begin
       'pricing', '{"delivery_included":true}'::jsonb))) <> 0 then raise exception 'same flag proposed'; end if;
  if public.brain_reprice_save('ae', jsonb_build_array(jsonb_build_object('listing_id', single, 'action', 'change', 'new_price_minor', now_price, 'reason', 'flag',
       'pricing', '{"delivery_included":false}'::jsonb))) <> 1 then raise exception 'flag change dropped'; end if;
+ -- 23 Dec 2026: a price under the profit floor ('pause' with a priced way out) is raised by the rules; past 40% it is left.
+ update public.brain_reprice_proposals set status = 'superseded' where store_code = 'ae' and status = 'proposed';
+ update public.brain_listings set price_minor = 3100 where store_code = 'ae' and listing_id = single;
+ insert into public.brain_reprice_proposals(store_code, listing_id, action, old_price_minor, new_price_minor, reason, pricing)
+   values ('ae', single, 'pause', 3100, 4300, 'under the floor', '{"state":"priced","competitor_basis":"none","taager_minimum_minor":3000}');
+ res := public.brain_reprice_apply_rules('ae');
+ if res->>'left' <> '1' or res->>'applied' <> '0' then raise exception 'floor price past 40 percent %', res; end if;
+ update public.brain_reprice_proposals set new_price_minor = 4000 where store_code = 'ae' and status = 'proposed' and listing_id = single;
+ res := public.brain_reprice_apply_rules('ae');
+ if res->>'applied' <> '1' or (select price_minor from public.brain_listings where store_code = 'ae' and listing_id = single) <> 4000 then raise exception 'floor price not applied %', res; end if;
  if has_function_privilege('authenticated', 'public.brain_reprice_apply_rules(text)', 'execute') then raise exception 'privileges'; end if;
 end $$;
 rollback;
