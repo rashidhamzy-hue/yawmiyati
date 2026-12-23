@@ -15,12 +15,23 @@ export const SANITY = {
 export type SanityIssue = "minimum_under_cost" | "tier_dearer_than_singles" | "cost_far_from_similar";
 export type SanityInput = { cost_minor: number | null; floor_minor: number | null; tiers?: { quantity: number; cost_minor: number }[] | null };
 
+/** Taager charges more per piece for several pieces than for one (a few packs carry their delivery in the cost). */
+export const dearerTier = (unitCost: number | null, tiers: readonly { quantity: number; cost_minor: number }[] | null | undefined): boolean =>
+  unitCost !== null && unitCost > 0 && (tiers ?? []).some((t) => t.quantity >= 2 && t.cost_minor * 10000 > t.quantity * unitCost * (10000 + SANITY.tierOverBps));
+/**
+ * Owner, 23 Dec 2026: a product with a dearer quantity price may be sold as single pieces, with no quantity offers.
+ * It is safe when several pieces bought at our lowest price still earn the profit floor at Taager's own cost for that
+ * many (Taager charges that cost whether or not we show a deal). Otherwise the product stays out of the build.
+ */
+export const singlesOnlySafe = (o: SanityInput, profitFloorMinor: number): boolean =>
+  o.floor_minor !== null && (o.tiers ?? []).every((t) => t.quantity < 2 || t.quantity * o.floor_minor! - t.cost_minor >= profitFloorMinor);
+
 export function supplierSanity(o: SanityInput, peerMedianCostMinor: number | null = null, peers = 0): SanityIssue[] {
   const out: SanityIssue[] = [];
   const { cost_minor: cost, floor_minor: floor } = o;
   if (cost === null || cost <= 0) return out;
   if (floor !== null && floor < cost) out.push("minimum_under_cost");
-  if ((o.tiers ?? []).some((t) => t.quantity >= 2 && t.cost_minor * 10000 > t.quantity * cost * (10000 + SANITY.tierOverBps))) out.push("tier_dearer_than_singles");
+  if (dearerTier(cost, o.tiers)) out.push("tier_dearer_than_singles");
   if (peerMedianCostMinor !== null && peerMedianCostMinor > 0 && peers >= SANITY.farMinPeers && cost > SANITY.farTimes * peerMedianCostMinor) out.push("cost_far_from_similar");
   return out;
 }

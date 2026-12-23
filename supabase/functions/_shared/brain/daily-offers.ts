@@ -12,6 +12,7 @@ import { pricePoints } from "./economics.ts";
 import { offerMinimum } from "./taager-economics.ts";
 import { usdToMinor, type MarketFacts } from "./markets.ts";
 import { QUANTITY_MAX_SINGLE_USD, QUANTITY_SECTIONS } from "./offers.ts";
+import { dearerTier } from "./supplier-sanity.ts";
 
 /** delivery_fee_minor: what she pays for delivery on a normal day (store_commerce_facts); a free-delivery day saves her that. */
 export type DailyFacts = { vat_added_profit_bps: number; taager_discounts_proven: boolean; margin_floor_minor: number; margin_min_bps: number; undelivered_cost_minor: number; delivery_fee_minor?: number | null };
@@ -93,6 +94,7 @@ function candidateFor(l: DailyListing, i: DailyInputs, m: MarketFacts, dayStart:
   const quantity = (): Candidate | null => {
     // Same rule as standing quantity deals (offers.ts): only where she buys several. 2 Dec 2026 the daily step still
     // proposed "2 kids' motorbikes", "2 slow juicers", "2 vegetable choppers".
+    if (!l.standing_quantity?.length && dearerTier(l.cost_minor, l.tiers)) return null; // single pieces only (owner, 23 Dec 2026)
     if (l.is_bundle || l.price_minor > usdToMinor(QUANTITY_MAX_SINGLE_USD, m) || !QUANTITY_SECTIONS.includes(l.category ?? "")) return null;
     const single = dailyProfit(unitNow, l.cost_minor, l.floor_minor, f);
     for (const [q, share] of [[2, 0.8], [3, 0.75]] as const) {

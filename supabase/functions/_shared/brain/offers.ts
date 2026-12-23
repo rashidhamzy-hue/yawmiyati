@@ -9,7 +9,7 @@ import { floorMinor, floorUsd, MARGIN_BAND, pricePoints, profitDelivered } from 
 import { minorToUsd, usdToMinor, type MarketFacts } from "./markets.ts";
 import { themedBundles, type ThemedBundle } from "./bundles.ts";
 import { offerMinimum, quantityOffersDual, salePlan, setProfitDual, type TaagerSale } from "./taager-economics.ts";
-import { worstQuantityCost } from "./supplier-sanity.ts";
+import { dearerTier, worstQuantityCost } from "./supplier-sanity.ts";
 
 export type OfferListing = {
   listing_id: string; slug: string; title: string; category: string | null;
@@ -139,6 +139,9 @@ export function quantityProposals(listings: OfferListing[], m: MarketFacts, prov
   const out: QuantityProposal[] = [];
   for (const l of listings) {
     if (![2, 3, 4, 5].some((q) => quantityAllowed(l, q, m))) continue;
+    // Taager charges more per piece for several than for one: single pieces only, no new deal (owner, 23 Dec 2026).
+    // A deal already on sale stays: it was priced on the dearer cost.
+    if (!l.live_quantity?.length && dearerTier(l.cost_minor, l.tiers)) continue;
     const single = profitDelivered(l.price_minor, l, m);
     const tiers = l.tiers ?? [];
     const fresh = l.tiers ? quantityOffersDual(l.price_minor, l, { tiers }, m, proven) : [];
