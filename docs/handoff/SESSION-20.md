@@ -210,6 +210,11 @@ rule: 15543, 15789, 19911, 20000, 20706, 21434, 22627. **Six fail only because e
 22714, 22720, 22743 (23135 too, which also shows one of its two pieces). 18946 is dearer than Noon even at 1.30x; 21309, 22216 and 22947 are packs no
 usable photo shows whole; 6854 has no photo at all.
 
+Published 40, pinned by `20261223080000_s20_sa_pictures.sql`; all wait only for the order site. Held as look-alikes and compared picture by picture: 17
+were different products and went out. Left out: 11051 (DENX tower fan, the same fan as Ruay 20370) and 15789 (Kemei clipper: the cheapest shop is
+under Taager's minimum, for Duet). Checks after it: pictures 0 unapproved, integrity 0, twins none; the price audit has 0 price flags (its 37 lines are
+market evidence older than two weeks, known since session 19). Database 246 MB.
+
 ### Picks of 6 December that were never built
 
 17 in the UAE, 6 in Oman and 18 in Iraq had been picked and then lost. Their photos were looked at today. Worth building: UAE 6407 6461 7477 13593
