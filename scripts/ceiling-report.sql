@@ -9,7 +9,9 @@
 with f(market, floor, vat) as (values ('sa', 20.6, 0.15), ('ae', 12.1, 0), ('om', 1.27, 0), ('eg', 158, 0), ('iq', 4323, 0)),
 c as (select t.market, t.product_id, t.item_type, (t.financials->>'price')::numeric mn, (t.financials->>'profit')::numeric pr, f.floor, f.vat
         from public.taager_catalog t join f using (market)
-       where t.orderable and coalesce((t.listing->>'isPrimary')::boolean, true)),
+       -- Listed in Taager's latest full sync: a dropped product keeps "orderable" in our table (session 20: 100 of Egypt's 1,028).
+       where t.orderable and coalesce((t.listing->>'isPrimary')::boolean, true)
+         and t.seen_in_full_batch = (select fb.id from public.taager_sync_batches fb where fb.market = t.market and fb.is_full and fb.completed_at is not null order by fb.completed_at desc limit 1)),
 b as (select distinct on (store_code, taager_product_id) store_code, taager_product_id::bigint pid, paused
         from public.brain_listings order by store_code, taager_product_id, (paused is null) desc, published_at desc),
 h as (select store_code, product_id pid,
