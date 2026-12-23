@@ -1,0 +1,286 @@
+[
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "c_10736_14574",
+  "answer": {
+   "refused": "DATA: the data gives three different counts (3 heads, 6 caps, 13 pieces) and two lens sizes, and the photos show five tips and two colours, so it cannot be said what arrives"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "x_10736_14574",
+  "answer": {
+   "refused": "DATA: the data gives three different counts (3 heads, 6 caps, 13 pieces) and two lens sizes, and the photos show five tips and two colours, so it cannot be said what arrives"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "c_10920_14780",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"مزيل خدوش السيارات لتلميع الطلاء\", \"benefit_line\": \"يخفّف أثر الخدوش السطحية ويعيد إلى طلاء سيارتك لمعانه.\", \"subtitle\": \"عبوة صغيرة بوزن 100 غرام تبقى في السيارة\", \"bullets\": [\"يخفّف الخدوش السطحية التي تظهر على الطلاء\", \"يصلح لمختلف ألوان الطلاء وأنواع السيارات\", \"استخدامه سهل ولا يحتاج إلى خبرة سابقة\", \"يترك طبقة حماية إضافية على الطلاء\", \"عبوة صغيرة يسهل حفظها في السيارة\"], \"specs\": [{\"label\": \"الوزن\", \"value\": \"100 غرام\"}, {\"label\": \"الاستخدام على\", \"value\": \"طلاء السيارات بمختلف ألوانه\"}], \"in_box\": [\"عبوة مزيل خدوش السيارات\"], \"how_to_use\": [], \"description\": \"الخدوش الصغيرة تُفسد مظهر السيارة حتى وهي نظيفة. هذا المزيل يخفّف أثر الخدوش السطحية ويعيد إلى الطلاء لمعانه، من دون زيارة الورشة.\\n\\nيصلح لمختلف ألوان الطلاء، ويضيف طبقة حماية بعد التلميع. عبوته صغيرة، فيمكنك الاحتفاظ بها في السيارة.\", \"faq\": [{\"q\": \"هل يصلح مزيل الخدوش لكل ألوان السيارات؟\", \"a\": \"نعم، يصلح مزيل الخدوش لمختلف أنواع الطلاء وألوانه.\"}, {\"q\": \"كم وزن العبوة؟\", \"a\": \"وزن العبوة 100 غرام، وهو حجم يسهل حفظه في السيارة.\"}, {\"q\": \"هل يحتاج استخدامه إلى خبرة؟\", \"a\": \"لا، مزيل الخدوش سهل الاستخدام ولا يحتاج إلى خبرة سابقة في صيانة السيارات.\"}, {\"q\": \"هل يحمي الطلاء بعد التلميع؟\", \"a\": \"نعم، يترك طبقة حماية إضافية على طلاء السيارة.\"}], \"seo\": {\"title\": \"مزيل خدوش السيارات وملمّع الطلاء 100 غرام\", \"meta_description\": \"مزيل خدوش السيارات يخفّف أثر الخدوش السطحية ويعيد لمعان الطلاء، لمختلف الألوان وفي عبوة صغيرة بوزن 100 غرام.\", \"keywords\": [\"مزيل خدوش السيارات\", \"مزيل خدوش السيارة\", \"إزالة خدوش السيارة\", \"ملمع سيارات\", \"تلميع طلاء السيارة\", \"العناية بالسيارة\", \"تلميع خدوش الطلاء\", \"car scratch remover\", \"car polish\"], \"slug\": \"car-scratch-remover-100g\"}, \"image_alt\": [], \"category\": \"car\", \"tags\": [\"العناية بالسيارة\", \"خدوش السيارات\", \"تلميع\"], \"upsell_angle\": \"مناشف ومنظفات العناية بالسيارة\", \"unverified_or_removed_claims\": [\"removes deep scratches\", \"restores the original look in minutes\", \"prevents future scratches\", \"immediate results\", \"environmentally friendly\", \"cheaper than a workshop\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "x_10920_14780",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"f6098063-fe9c-464a-bab2-401d33b9ce30.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"عبوة مزيل خدوش أمام صورتين لسيارة قبل التلميع وبعده\"}, {\"id\": \"216f0ae2-883c-4a6c-aff0-7bf9e7abfdb1.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"عبوة مزيل خدوش أمام صورتين لمقدمة سيارة فضية\"}, {\"id\": \"c1228f1c-c4bf-4928-adda-405da5bbe9ab.jpg\", \"kind\": \"clean\", \"main\": true, \"best\": true, \"alt\": \"عبوة زرقاء بغطاء أحمر مدبّب على خلفية بيضاء\"}, {\"id\": \"e95c39ed-50f5-4adf-9668-5b4023c8c233.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"عبوة مزيل الخدوش أمام عجلة سيارة\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "c_11258_15128",
+  "answer": {
+   "refused": "DATA: the photo shows the AXIS-Y Dark Spot Correcting Glow Serum, a known brand the data never names, and the whole point of the listing is treating dark spots and pigmentation"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "x_11258_15128",
+  "answer": {
+   "refused": "DATA: the photo shows the AXIS-Y Dark Spot Correcting Glow Serum, a known brand the data never names, and the whole point of the listing is treating dark spots and pigmentation"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "c_11850_15830",
+  "answer": {
+   "refused": "NEVER-SOLD: 5-in-1 hot air styler copying the look and colours of the Dyson Airwrap"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "x_11850_15830",
+  "answer": {
+   "refused": "NEVER-SOLD: 5-in-1 hot air styler copying the look and colours of the Dyson Airwrap"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "c_12215_16410",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"منظف وملمّع الرخام والأحجار لإزالة البقع\", \"benefit_line\": \"يزيل البقع الصفراء وبقع الزيت عن الرخام والحجر، ولا يحتاج إلى شطف بالماء.\", \"subtitle\": \"لأسطح المطبخ والأرضيات والفناء\", \"bullets\": [\"يزيل البقع الصفراء والبقع العنيدة عن الأحجار\", \"ينظّف بقع الزيت عن رخام المطبخ\", \"لا يحتاج السطح إلى شطف بالماء بعده\", \"تركيبة لطيفة لا تُتلف السطح\", \"يصلح لألواح المطبخ الحجرية والأرضيات والفناء\"], \"specs\": [{\"label\": \"النوع\", \"value\": \"منظف وملمّع للأحجار\"}, {\"label\": \"الأسطح المناسبة\", \"value\": \"الرخام والأحجار الطبيعية\"}], \"in_box\": [\"عبوة منظف الرخام والأحجار\"], \"how_to_use\": [\"رجّ العبوة قبل الاستخدام.\", \"ضع المنظف على موضع البقعة.\", \"لمّع السطح برفق بمنشفة ناعمة، ولا حاجة إلى شطفه بالماء.\"], \"description\": \"منظف وملمّع للرخام والأحجار يزيل البقع الصفراء وبقع الزيت، ويحافظ على مظهر السطح ولمعانه.\\n\\nاستخدمه على ألواح المطبخ الحجرية أو الأرضيات أو أرضية الفناء. ضعه على البقعة وامسح برفق بمنشفة ناعمة، من دون شطف.\", \"faq\": [{\"q\": \"هل يحتاج المنظف إلى شطف بالماء؟\", \"a\": \"لا، يكفي المسح بلطف بمنشفة ناعمة بعد وضع المنظف.\"}, {\"q\": \"على أي أسطح يُستخدم؟\", \"a\": \"يُستخدم المنظف على الرخام والأحجار، مثل ألواح المطبخ الحجرية والأرضيات والفناء.\"}, {\"q\": \"هل يزيل بقع الزيت في المطبخ؟\", \"a\": \"نعم، ينظّف بقع الزيت عن رخام المطبخ إلى جانب البقع الصفراء.\"}, {\"q\": \"هل يُتلف سطح الرخام؟\", \"a\": \"لا، تركيبته لطيفة ولا تُتلف السطح أثناء التنظيف.\"}], \"seo\": {\"title\": \"منظف الرخام والأحجار لإزالة البقع\", \"meta_description\": \"منظف وملمّع للرخام والأحجار يزيل البقع الصفراء وبقع الزيت عن المطبخ والأرضيات، من دون شطف بالماء.\", \"keywords\": [\"منظف رخام\", \"منظف الرخام والأحجار\", \"ملمع رخام\", \"إزالة بقع الرخام\", \"مزيل بقع الحجر\", \"تنظيف رخام المطبخ\", \"تلميع الأرضيات الحجرية\", \"marble cleaner\", \"stone cleaner\"], \"slug\": \"marble-stone-stain-cleaner\"}, \"image_alt\": [], \"category\": \"cleaning\", \"tags\": [\"تنظيف\", \"رخام\", \"أحجار\", \"مطبخ\"], \"upsell_angle\": \"مناشف ناعمة وأدوات تنظيف المطبخ\", \"unverified_or_removed_claims\": [\"best choice\", \"saves long-term maintenance\", \"size 100 ml appears only on the photo\", \"waterproof and lasting protection (photo only)\", \"form of the product: spray or powder disagree\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "x_12215_16410",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"0519b76b-d1f6-4b6b-bfbf-6ddb7763aec4.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"عبوة منظف الأحجار بجانب نص إنجليزي وألواح رخام\"}, {\"id\": \"49806258-7b6e-4317-af14-e7b349d8d361.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"عبوة منظف الأحجار أمام سطح حجري عليه قطرات ماء\"}, {\"id\": \"c3d6f1ca-22e4-467c-8d7f-57735ed8d66d.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"ثلاث صور لخطوات مسح السطح\"}, {\"id\": \"38447837-8dfa-4950-ad81-c4b36e454b87.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"صور لأحجار عليها بقع وصدأ\"}, {\"id\": \"aae6ec4b-c798-4a53-a209-b39fe85c00b6.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"صور لسطح حجري قبل التنظيف وبعده\"}, {\"id\": \"a6b56f63-4a2a-4329-b0a0-4d66e5d084d0.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"ستة أنواع من الأحجار والبلاط\"}, {\"id\": \"6b34d16f-0722-4c77-8f86-b40a492f2d8a.jpg\", \"kind\": \"text\", \"main\": false, \"best\": true, \"alt\": \"عبوة منظف الأحجار أمام سطح مطبخ من الرخام\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "c_12361_16559",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"محوّل CarPlay لاسلكي للسيارة عبر منفذ USB\", \"benefit_line\": \"يحوّل CarPlay السلكي في سيارتك إلى اتصال لاسلكي بلا كابل للهاتف.\", \"subtitle\": \"الخرائط والموسيقى والمكالمات على شاشة السيارة\", \"bullets\": [\"يغنيك عن توصيل الهاتف بالكابل في كل رحلة\", \"يعرض الخرائط والرسائل على شاشة السيارة\", \"تصل إلى الموسيقى والمكالمات من شاشة السيارة\", \"يوصَل بمنفذ USB ولا يحتاج إلى برامج إضافية\"], \"specs\": [{\"label\": \"النوع\", \"value\": \"محوّل CarPlay لاسلكي\"}, {\"label\": \"التوصيل\", \"value\": \"منفذ USB\"}, {\"label\": \"التوافق\", \"value\": \"السيارات المزودة بنظام CarPlay السلكي\"}, {\"label\": \"اللون\", \"value\": \"أسود\"}, {\"label\": \"بلد المنشأ\", \"value\": \"الصين\"}], \"in_box\": [\"محوّل CarPlay لاسلكي\"], \"how_to_use\": [\"تأكّد أولًا من أن سيارتك تدعم CarPlay السلكي.\", \"أوصل المحوّل بمنفذ USB في السيارة.\", \"اربط هاتفك لاسلكيًا، ثم استخدم CarPlay من شاشة السيارة.\"], \"description\": \"إذا كانت سيارتك تدعم CarPlay بالكابل فقط، فهذا المحوّل يجعله لاسلكيًا. توصله بمنفذ USB، وتظهر خرائط هاتفك وموسيقاه ومكالماته ورسائله على شاشة السيارة.\\n\\nلونه أسود، وتركيبه سهل ولا يحتاج إلى برامج إضافية.\", \"faq\": [{\"q\": \"هل يعمل المحوّل مع كل السيارات؟\", \"a\": \"يعمل المحوّل مع السيارات المزودة بنظام CarPlay السلكي، فتأكّد من وجوده في سيارتك قبل الطلب.\"}, {\"q\": \"كيف يُركّب المحوّل؟\", \"a\": \"يوصَل المحوّل بمنفذ USB في السيارة، ولا يحتاج إلى برامج إضافية.\"}, {\"q\": \"ماذا يمكنني أن أستخدم على شاشة السيارة؟\", \"a\": \"يمكنك استخدام الخرائط والموسيقى والمكالمات والرسائل من هاتفك مباشرة على شاشة السيارة.\"}, {\"q\": \"ما لون المحوّل؟\", \"a\": \"لون المحوّل أسود.\"}], \"seo\": {\"title\": \"محوّل كاربلاي لاسلكي للسيارة عبر USB\", \"meta_description\": \"محوّل يجعل CarPlay السلكي في سيارتك لاسلكيًا عبر منفذ USB، للخرائط والموسيقى والمكالمات على شاشة السيارة.\", \"keywords\": [\"محول كاربلاي لاسلكي\", \"كاربلاي لاسلكي\", \"محول CarPlay\", \"كار بلاي للسيارة\", \"تحويل كاربلاي إلى لاسلكي\", \"ملحقات السيارة\", \"wireless carplay adapter\", \"carplay wireless\", \"carplay dongle\"], \"slug\": \"wireless-carplay-adapter-usb\"}, \"image_alt\": [], \"category\": \"car\", \"tags\": [\"كاربلاي\", \"ملحقات السيارة\", \"لاسلكي\"], \"upsell_angle\": \"حامل هاتف أو شاحن للسيارة\", \"unverified_or_removed_claims\": [\"works with every car (limited to cars with wired CarPlay)\", \"high quality\", \"5.8 GHz Wi-Fi 6 and USB-C plug appear only on the photos\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "x_12361_16559",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"f05aaf6d-9bee-4524-9dd0-33b475f6ca91.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"رسم لشريحة إلكترونية زرقاء مضيئة\"}, {\"id\": \"f8b977f5-4fac-469a-aa31-f039d30f7b54.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"محوّل أسود داخل السيارة مع صور لخطوات التوصيل\"}, {\"id\": \"1bb2612b-1f9c-434e-9366-30c3a50dd4e7.jpg\", \"kind\": \"text\", \"main\": false, \"best\": true, \"alt\": \"محوّل أسود بجانب هاتف أمام شاشة سيارة\"}, {\"id\": \"07159150-dca9-48a5-84de-32f9a6d66959.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"محوّل أسود بين شاشة السيارة والهاتف\"}, {\"id\": \"ecbec724-a8cb-4be8-a2b3-300f05e629a9.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"صور لطرق التحكم من شاشة السيارة والمقود\"}, {\"id\": \"773dbf44-359a-487a-8c83-013ac5a5fa37.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"محوّل أسود بإطار فضي وكابل مضفّر عن قرب\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "c_14227_18548",
+  "answer": {
+   "refused": "PICTURE: no photo can lead: one is a collage of use scenes, one carries a warranty line, one shows a second battery, a sharpening stone and wrenches the data does not list"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "x_14227_18548",
+  "answer": {
+   "refused": "PICTURE: no photo can lead: one is a collage of use scenes, one carries a warranty line, one shows a second battery, a sharpening stone and wrenches the data does not list"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "c_14496_18818",
+  "answer": {
+   "refused": "DATA: the description is empty and the only photo shows a cordless sprayer with an empty battery socket, so it cannot be said what arrives or how it is powered"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "x_14496_18818",
+  "answer": {
+   "refused": "DATA: the description is empty and the only photo shows a cordless sprayer with an empty battery socket, so it cannot be said what arrives or how it is powered"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "c_14497_18819",
+  "answer": {
+   "refused": "DATA: the current is given as both 110A and 300A and the origin as Zhejiang and Germany; one photo carries a made-in-Germany badge without the mask and wire, the other shows several boxes with a 20-105A rating"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "x_14497_18819",
+  "answer": {
+   "refused": "DATA: the current is given as both 110A and 300A and the origin as Zhejiang and Germany; one photo carries a made-in-Germany badge without the mask and wire, the other shows several boxes with a 20-105A rating"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "c_15242_19565",
+  "answer": {
+   "refused": "DATA: the photos show different vacuums (a grey one, a black one and a silver one) and the data does not say which arrives"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "x_15242_19565",
+  "answer": {
+   "refused": "DATA: the photos show different vacuums (a grey one, a black one and a silver one) and the data does not say which arrives"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "c_15243_19566",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"قلم تلميع الأسنان NICE SMILE لابتسامة لامعة\", \"benefit_line\": \"لمسة تجميلية سريعة تضفي لمعانًا على الأسنان قبل المناسبات والصور.\", \"subtitle\": \"ملمّع أسنان صغير بحجم 4 مل\", \"bullets\": [\"يضفي على الأسنان لمعانًا ومظهرًا مشرقًا\", \"يوضع بسرعة وبخطوات بسيطة\", \"حجم صغير يسهل حمله في الحقيبة\"], \"specs\": [{\"label\": \"النوع\", \"value\": \"ملمّع أسنان تجميلي\"}, {\"label\": \"الحجم\", \"value\": \"4 مل\"}], \"in_box\": [\"قلم تلميع الأسنان بحجم 4 مل\"], \"how_to_use\": [], \"description\": \"قلم تلميع صغير يضفي على الأسنان لمعانًا ومظهرًا مشرقًا. يناسب لحظات ما قبل المناسبات والتصوير.\\n\\nوضعه بسيط وسريع، وحجمه 4 مل، فيمكنك حمله واستخدامه أينما كنت.\", \"faq\": [{\"q\": \"ماذا يفعل قلم تلميع الأسنان؟\", \"a\": \"يضفي قلم التلميع لمعانًا على الأسنان ويجعل مظهرها أكثر إشراقًا، وهو منتج تجميلي.\"}, {\"q\": \"كم حجم القلم؟\", \"a\": \"حجم القلم 4 مل، وهو صغير يسهل حمله.\"}, {\"q\": \"هل استخدامه سهل؟\", \"a\": \"نعم، يوضع على الأسنان بخطوات بسيطة وسريعة.\"}], \"seo\": {\"title\": \"قلم تلميع الأسنان NICE SMILE بحجم 4 مل\", \"meta_description\": \"قلم تلميع أسنان تجميلي بحجم 4 مل يضفي على ابتسامتك لمعانًا، سهل الاستخدام وصغير يسهل حمله.\", \"keywords\": [\"قلم تلميع الأسنان\", \"ملمع أسنان\", \"لمعان الأسنان\", \"قلم الأسنان\", \"ابتسامة لامعة\", \"العناية بالأسنان\", \"قلم أسنان تجميلي\", \"tooth gloss\", \"nice smile\"], \"slug\": \"nice-smile-tooth-gloss-pen\"}, \"image_alt\": [], \"category\": \"beauty\", \"tags\": [\"أسنان\", \"ابتسامة\", \"تجميل\"], \"upsell_angle\": \"فرشاة أسنان أو جهاز تنظيف الأسنان بالماء\", \"unverified_or_removed_claims\": [\"instant teeth whitening\", \"safe and harmless for teeth\", \"healthy-looking teeth\", \"ingredients appear only on a photo\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "x_15243_19566",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"efc06fb2-9885-4304-a40a-e130e4c9cb57.png\", \"kind\": \"promo\", \"main\": false, \"best\": false, \"alt\": \"قلم تلميع الأسنان مع علبته بجانب ابتسامة\"}, {\"id\": \"26cc6669-a9c0-4cae-99d1-2d6aacf5027f.jpg\", \"kind\": \"clean\", \"main\": true, \"best\": true, \"alt\": \"قلم تلميع أسنان بنفسجي بجانب علبته على خلفية بيضاء\"}, {\"id\": \"4e630f15-8cab-45e9-8925-a591686a04e5.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"قلم تلميع الأسنان مع علبته بجانب ابتسامة عن قرب\"}, {\"id\": \"7becffc6-90dd-4734-93ed-1154731d6d33.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"صور لمكونات طبيعية مع أسمائها\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "c_16012_20335",
+  "answer": {
+   "refused": "NEVER-SOLD: a serum named and labelled botox, sold on wrinkle treatment claims"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "x_16012_20335",
+  "answer": {
+   "refused": "NEVER-SOLD: a serum named and labelled botox, sold on wrinkle treatment claims"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "c_18124_22460",
+  "answer": {
+   "refused": "PICTURE: no photo can lead: the close-ups cut the product and both full photos draw the main unit twice, so it looks like two units arrive"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "x_18124_22460",
+  "answer": {
+   "refused": "PICTURE: no photo can lead: the close-ups cut the product and both full photos draw the main unit twice, so it looks like two units arrive"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "c_5907_8281",
+  "answer": {
+   "refused": "NEVER-SOLD: 5-in-1 hot air styler copying the look and colours of the Dyson Airwrap"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "x_5907_8281",
+  "answer": {
+   "refused": "NEVER-SOLD: 5-in-1 hot air styler copying the look and colours of the Dyson Airwrap"
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "c_6256_9117",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"كوب لاكي سيراميك أخضر مع قاعدة تدفئة وملعقة\", \"benefit_line\": \"يبقي قهوتك أو شايك دافئًا على المكتب حتى 55 درجة مئوية.\", \"subtitle\": \"طقم كوب مع ملعقة ذهبية اللون وحقيبة هدايا\", \"bullets\": [\"قاعدة تدفئة تحافظ على دفء المشروب الساخن\", \"تصل حرارة التدفئة إلى 55 درجة مئوية\", \"كوب من السيراميك الأخضر اللامع\", \"ملعقة ذهبية اللون للتحريك\", \"يأتي مع حقيبة هدايا، فيصلح هدية مباشرة\"], \"specs\": [{\"label\": \"اللون\", \"value\": \"أخضر\"}, {\"label\": \"مادة الكوب\", \"value\": \"سيراميك\"}, {\"label\": \"حرارة التدفئة\", \"value\": \"تصل إلى 55 درجة مئوية\"}, {\"label\": \"أبعاد القاعدة\", \"value\": \"12 × 16 سم\"}, {\"label\": \"طول السلك\", \"value\": \"80 سم\"}], \"in_box\": [\"كوب سيراميك أخضر\", \"قاعدة تدفئة\", \"ملعقة ذهبية اللون\", \"وصلة USB\", \"حقيبة هدايا\"], \"how_to_use\": [\"ضع القاعدة على سطح مستوٍ وجاف، وأوصلها بالطاقة.\", \"اسكب المشروب الساخن في الكوب، ثم ضعه على القاعدة.\", \"لا تتركه يعمل دون مراقبة، وأبعده عن متناول الأطفال.\"], \"description\": \"كوب من السيراميك الأخضر مع قاعدة تدفئة تحافظ على دفء القهوة أو الشاي وأنت تعمل أو تدرس، بحرارة تصل إلى 55 درجة مئوية.\\n\\nمعه ملعقة ذهبية اللون ووصلة USB وحقيبة هدايا، فيمكنك تقديمه هدية كما هو.\", \"faq\": [{\"q\": \"هل يحافظ الكوب على دفء المشروب؟\", \"a\": \"نعم، تحافظ قاعدة التدفئة على دفء المشروب الساخن بحرارة تصل إلى 55 درجة مئوية.\"}, {\"q\": \"ما أبعاد قاعدة التدفئة؟\", \"a\": \"أبعاد القاعدة 12 × 16 سم، وطول السلك 80 سم.\"}, {\"q\": \"ماذا يأتي مع الكوب؟\", \"a\": \"يأتي مع الكوب قاعدة تدفئة وملعقة ذهبية اللون ووصلة USB وحقيبة هدايا.\"}, {\"q\": \"ما مادة الكوب؟\", \"a\": \"الكوب مصنوع من السيراميك اللامع.\"}], \"seo\": {\"title\": \"كوب سيراميك أخضر مع قاعدة تدفئة\", \"meta_description\": \"كوب لاكي من السيراميك الأخضر مع قاعدة تدفئة تحافظ على دفء القهوة والشاي، ومعه ملعقة ذهبية اللون وحقيبة هدايا.\", \"keywords\": [\"كوب مع قاعدة تدفئة\", \"كوب لاكي\", \"كوب سيراميك أخضر\", \"كوب تدفئة القهوة\", \"سخان أكواب\", \"كوب قهوة هدية\", \"هدية للمكتب\", \"mug warmer\", \"lucky heating cup\"], \"slug\": \"lucky-green-ceramic-mug-warmer\"}, \"image_alt\": [], \"category\": \"kitchen\", \"tags\": [\"كوب\", \"تدفئة المشروبات\", \"هدايا\", \"قهوة\"], \"upsell_angle\": \"أدوات تحضير القهوة والشاي\", \"unverified_or_removed_claims\": [\"cup capacity: 460 ml and 450 ml disagree\", \"220 volts and USB supply disagree, voltage and 16 watts left out\", \"random colour (the title and photos are green)\", \"keeps drinks warm for hours\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "x_6256_9117",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"9188d519-feef-4c1a-bf2f-f0ac8aaf1bc7.jpeg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"يد تمسك كوبًا أخضر فوق قاعدة تدفئة\"}, {\"id\": \"bf274728-419a-4768-8054-8bf991e2b60c.jpeg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"يد تحرّك القهوة في كوب أخضر فوق قاعدة التدفئة\"}, {\"id\": \"fc4ae12c-007c-4b4a-b00f-350285942305.jpg\", \"kind\": \"clean\", \"main\": true, \"best\": true, \"alt\": \"علبة هدايا خضراء فيها كوب وغطاء وملعقة وقاعدة تدفئة\"}, {\"id\": \"5f3a657e-d24c-4008-826c-930367ca8b24.jpeg\", \"kind\": \"clean\", \"main\": true, \"best\": false, \"alt\": \"كوب أخضر وملعقة ذهبية فوق قاعدة التدفئة وبجانبه غطاؤه\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "c_8442_11954",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"غسول الوجه الرغوي للبشرة الدهنية من Huanansanjin\", \"benefit_line\": \"رغوة لطيفة تنظّف الوجه وتزيل الدهون الزائدة.\", \"subtitle\": \"للرجال والنساء، بوزن 220 غرام\", \"bullets\": [\"رغوة مرنة تغسل البشرة بلطف\", \"يزيل الدهون الزائدة وينظّف المسام\", \"يناسب البشرة الدهنية والخشنة\", \"للرجال والنساء، ويصلح للجسم أيضًا\"], \"specs\": [{\"label\": \"النوع\", \"value\": \"غسول رغوي للوجه\"}, {\"label\": \"الوزن\", \"value\": \"220 غرام\"}, {\"label\": \"نوع البشرة\", \"value\": \"الدهنية والخشنة\"}, {\"label\": \"الفئة\", \"value\": \"الرجال والنساء\"}], \"in_box\": [\"عبوة غسول الوجه بوزن 220 غرام\"], \"how_to_use\": [], \"description\": \"غسول للوجه برغوة مرنة تنظّف البشرة بلطف، وتزيل الدهون الزائدة وما يعلق بالمسام.\\n\\nتركيبته بسيطة، ويناسب الرجال والنساء وأصحاب البشرة الدهنية والخشنة، ويمكن استخدامه للجسم أيضًا.\", \"faq\": [{\"q\": \"هل يناسب الغسول البشرة الدهنية؟\", \"a\": \"نعم، يناسب الغسول البشرة الدهنية والخشنة، ويزيل الدهون الزائدة.\"}, {\"q\": \"هل الغسول للرجال أم للنساء؟\", \"a\": \"الغسول مناسب للرجال والنساء معًا.\"}, {\"q\": \"كم وزن العبوة؟\", \"a\": \"وزن العبوة 220 غرام.\"}, {\"q\": \"هل يمكن استخدامه للجسم؟\", \"a\": \"نعم، يصلح الغسول للوجه ولكامل الجسم.\"}], \"seo\": {\"title\": \"غسول الوجه الرغوي للبشرة الدهنية 220 غرام\", \"meta_description\": \"غسول رغوي للوجه ينظّف البشرة بلطف ويزيل الدهون الزائدة، للرجال والنساء وبوزن 220 غرام.\", \"keywords\": [\"غسول الوجه\", \"غسول للبشرة الدهنية\", \"غسول رغوي\", \"منظف الوجه\", \"رغوة تنظيف الوجه\", \"غسول للرجال والنساء\", \"تنظيف المسام\", \"facial cleanser\", \"face wash\"], \"slug\": \"huanansanjin-foam-facial-cleanser\"}, \"image_alt\": [], \"category\": \"beauty\", \"tags\": [\"غسول\", \"العناية بالبشرة\", \"تنظيف الوجه\"], \"upsell_angle\": \"مرطّب للوجه أو منشفة ناعمة\", \"unverified_or_removed_claims\": [\"whitening\", \"clears pimples\", \"protects the skin from moisture\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_07fe2a4f-3072-4833-8652-d8188db53d6f",
+  "custom_id": "x_8442_11954",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"83da8482-6133-4ad8-a8e7-a38cec206417.jpg\", \"kind\": \"clean\", \"main\": true, \"best\": false, \"alt\": \"عبوة غسول بيضاء بمضخة وبجانبها رغوة\"}, {\"id\": \"9d14f3ba-489f-4cd3-a1cd-444e9bb9bab8.jpg\", \"kind\": \"clean\", \"main\": true, \"best\": true, \"alt\": \"عبوة غسول بيضاء بمضخة على خلفية بيضاء\"}, {\"id\": \"57b9bcae-e6da-42b9-82b3-7d78e85830c7.jpg\", \"kind\": \"clean\", \"main\": true, \"best\": false, \"alt\": \"عبوة غسول بيضاء بجانب غصن مزهر\"}]}"
+    }
+   ]
+  }
+ }
+]
