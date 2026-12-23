@@ -1,0 +1,162 @@
+[
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "c_13910_18226",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"ماكينة حلاقة كيمي KM-1910 للوجه والجسم، مقاومة للماء\", \"benefit_line\": \"تحلق شعر الوجه والجسم وتشذّبه بماكينة واحدة قابلة للشحن.\", \"subtitle\": \"ماكينة حلاقة وتشذيب من كيمي (Kemei)\", \"bullets\": [\"ماكينة واحدة لحلاقة الوجه وأجزاء الجسم المختلفة\", \"تصميم مقاوم للماء\", \"بطارية قابلة للشحن بكابل USB، فيسهل أخذها في السفر\", \"سرعة واحدة تجعل تشغيلها بسيطًا\"], \"specs\": [{\"label\": \"العلامة التجارية\", \"value\": \"كيمي (Kemei)\"}, {\"label\": \"الموديل\", \"value\": \"KM-1910\"}, {\"label\": \"مصدر الطاقة\", \"value\": \"بطارية قابلة للشحن\"}, {\"label\": \"الشحن\", \"value\": \"USB\"}, {\"label\": \"عدد السرعات\", \"value\": \"1\"}], \"in_box\": [\"ماكينة حلاقة كيمي KM-1910\", \"أمشاط لتحديد الطول\", \"كابل شحن USB\"], \"how_to_use\": [\"اشحن الماكينة بكابل USB قبل أول استخدام.\", \"شغّلها ومرّرها بلطف على الموضع المراد حلاقته أو تشذيبه.\", \"لا تستخدمه على جلد مجروح أو متهيّج، وأبعده عن متناول الأطفال.\"], \"description\": \"ماكينة كيمي KM-1910 تجمع الحلاقة والتشذيب في جهاز واحد، وتصلح للوجه ولأجزاء الجسم المختلفة.\\n\\nتعمل ببطارية تُشحن بكابل USB، وتصميمها المقاوم للماء يناسب العناية اليومية في البيت وأثناء السفر.\", \"faq\": [{\"q\": \"هل تصلح الماكينة للوجه والجسم معًا؟\", \"a\": \"نعم، تصلح ماكينة كيمي KM-1910 لحلاقة الوجه وأجزاء الجسم المختلفة وتشذيبها.\"}, {\"q\": \"كيف تُشحن ماكينة كيمي KM-1910؟\", \"a\": \"تُشحن الماكينة بكابل USB يأتي معها. وهي تعمل ببطارية قابلة للشحن.\"}, {\"q\": \"هل الماكينة مقاومة للماء؟\", \"a\": \"نعم، تصميم ماكينة كيمي KM-1910 مقاوم للماء.\"}, {\"q\": \"كم سرعة في الماكينة؟\", \"a\": \"في الماكينة سرعة واحدة، فلا تحتاج إلى ضبط قبل الاستخدام.\"}], \"seo\": {\"title\": \"ماكينة حلاقة كيمي KM-1910 للوجه والجسم\", \"meta_description\": \"ماكينة حلاقة كيمي KM-1910 للوجه والجسم، مقاومة للماء وتعمل ببطارية قابلة للشحن بكابل USB، للحلاقة والتشذيب في البيت والسفر.\", \"keywords\": [\"ماكينة حلاقة كيمي\", \"كيمي 1910\", \"ماكينة حلاقة رجالية\", \"ماكينة تشذيب اللحية\", \"ماكينة حلاقة الجسم\", \"ماكينة حلاقة قابلة للشحن\", \"ماكينة حلاقة مقاومة للماء\", \"Kemei KM-1910\", \"kemei trimmer\"], \"slug\": \"kemei-km-1910-shaver\"}, \"image_alt\": [], \"category\": \"grooming\", \"tags\": [\"حلاقة\", \"العناية بالرجل\", \"تشذيب اللحية\", \"كيمي\"], \"upsell_angle\": \"منتجات العناية باللحية وأدوات الحلاقة\", \"unverified_or_removed_claims\": [\"أصلية 100% وجودة مضمونة\", \"عدد الرؤوس 3: لا يطابق الصور\", \"فولتية عالمية\", \"خصومات\", \"لون الماكينة غير محدد في البيانات\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "x_13910_18226",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"bdf433b8-5d5c-4989-9d50-188aafc4feb2.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"ماكينة برتقالية في علبتها مع أمشاط وفرشاة ودليل\"}, {\"id\": \"11bc62bc-c5c5-4458-bdd1-30892d425ca6.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"ماكينة برتقالية مع رأس وأمشاط وفرشاة وكابل\"}, {\"id\": \"29e2faea-4863-4af7-934e-2f2677abbd0b.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"ماكينة برتقالية وأمشاط وصورة لحية مشذّبة\"}, {\"id\": \"737165b3-d989-4326-bf96-fb5669397b91.png\", \"kind\": \"clean\", \"main\": true, \"best\": true, \"alt\": \"ماكينة حلاقة برتقالية مع أمشاط سوداء وكابل USB\"}, {\"id\": \"5036bc81-e401-414b-b6eb-e80df331014f.png\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"جدول مواصفات مع صور لماكينات برتقالية وزرقاء\"}, {\"id\": \"7fa2c6b0-9cfc-43c1-8eaf-6f916f8ea7a6.png\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"ماكينة برتقالية مع صور مقرّبة لأجزائها\"}, {\"id\": \"e0a05128-3380-40d2-961c-ee3cc6ad5217.png\", \"kind\": \"promo\", \"main\": false, \"best\": false, \"alt\": \"يد تحمل ماكينة برتقالية بجانب ذقن رجل\"}, {\"id\": \"13bb2086-6c2f-46e5-9d6b-6333b9c99259.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"صورة مقرّبة لماكينة برتقالية عليها قطرات ماء\"}, {\"id\": \"c96c0fe3-be68-4b46-9148-eb47cc230acb.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"ماكينة برتقالية مائلة أمام علبتها الزرقاء\"}, {\"id\": \"2ae210aa-421e-44dd-a656-25cd193f21c6.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"جزء من ماكينة برتقالية بجانب أمشاط سوداء\"}, {\"id\": \"7d9f9eb3-3fef-4afb-95fe-1de64bd55a45.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"ماكينة زرقاء بجانب العلبة والأمشاط\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "c_17618_21954",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"مكبّر الشفاه السيليكون لمظهر أكثر امتلاءً مؤقتًا\", \"benefit_line\": \"يمنح الشفاه مظهرًا أكثر امتلاءً لفترة مؤقتة قبل المناسبات والصور.\", \"subtitle\": \"أداة تجميل يدوية من السيليكون المرن\", \"bullets\": [\"مظهر أكثر امتلاءً للشفاه بشكل مؤقت\", \"سيليكون مرن وناعم الملمس\", \"استخدام يدوي بسيط لا يستغرق سوى 15 إلى 30 ثانية\", \"حجم صغير وخفيف يسهل حمله في الحقيبة\", \"يمكن وضع أحمر الشفاه أو الملمّع بعده\"], \"specs\": [{\"label\": \"الخامة\", \"value\": \"سيليكون\"}, {\"label\": \"اللون\", \"value\": \"أحمر\"}, {\"label\": \"بلد المنشأ\", \"value\": \"الصين\"}], \"in_box\": [\"مكبّر شفاه من السيليكون\", \"كتيّب تعليمات الاستخدام\"], \"how_to_use\": [\"نظّف الشفاه وجفّفها بلطف.\", \"ضع الأداة على الشفاه واضغطها برفق حتى تشعر بسحب خفيف.\", \"ثبّتها من 15 إلى 30 ثانية ثم أبعدها بلطف.\", \"توقّف عن الاستخدام إذا شعرت بألم أو دوار، واستشر طبيبك قبل الاستخدام في حالة الحمل أو وجود مشكلة صحية.\"], \"description\": \"أداة صغيرة من السيليكون المرن تعمل بسحب خفيف حول الشفاه، فتبدو أكثر امتلاءً لفترة مؤقتة.\\n\\nيسهل حملها في الحقيبة واستخدامها قبل الخروج أو التصوير، ثم يمكن وضع أحمر الشفاه أو الملمّع بعدها.\", \"faq\": [{\"q\": \"هل نتيجة مكبّر الشفاه دائمة؟\", \"a\": \"لا، النتيجة مؤقتة. تبدو الشفاه أكثر امتلاءً لفترة ثم تعود إلى شكلها المعتاد.\"}, {\"q\": \"كم مدة استخدام مكبّر الشفاه؟\", \"a\": \"تُثبَّت الأداة على الشفاه من 15 إلى 30 ثانية، ثم تُبعد بلطف.\"}, {\"q\": \"مم صُنع مكبّر الشفاه؟\", \"a\": \"مكبّر الشفاه مصنوع من سيليكون مرن وناعم، ولونه أحمر.\"}, {\"q\": \"هل يمكن وضع أحمر الشفاه بعده؟\", \"a\": \"نعم، يمكنك وضع أحمر الشفاه أو الملمّع بعد استخدام الأداة.\"}], \"seo\": {\"title\": \"مكبّر الشفاه السيليكون لمظهر ممتلئ مؤقت\", \"meta_description\": \"مكبّر شفاه يدوي من السيليكون المرن يمنح الشفاه مظهرًا أكثر امتلاءً بشكل مؤقت، صغير الحجم وسهل الحمل في الحقيبة.\", \"keywords\": [\"مكبر الشفاه\", \"مكبر الشفاه السيليكون\", \"جهاز تكبير الشفاه\", \"أداة نفخ الشفاه\", \"أدوات تجميل الشفاه\", \"أداة سيليكون للشفاه\", \"lip plumper\", \"silicone lip pump\"], \"slug\": \"silicone-lip-plumper\"}, \"image_alt\": [], \"category\": \"beauty\", \"tags\": [\"العناية بالشفاه\", \"أدوات تجميل\", \"سيليكون\", \"مكياج\"], \"upsell_angle\": \"أحمر الشفاه وملمّع الشفاه\", \"unverified_or_removed_claims\": [\"بديل للبوتكس أو الحشوات\", \"آمن ولا يسبب ألمًا أو جروحًا\", \"نتيجة ملحوظة\", \"سيليكون عالي الجودة\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "x_17618_21954",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"3952678a-a839-4be3-8989-f49f2617fd6d.jpg\", \"kind\": \"promo\", \"main\": false, \"best\": false, \"alt\": \"أداتان من السيليكون الأحمر بجانب وجه امرأة\"}, {\"id\": \"db0ea32e-2f74-484f-8786-919135233b7f.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": true, \"alt\": \"أداة سيليكون حمراء على شكل سمكة مع صورة شفاه\"}, {\"id\": \"b19bc4dd-8078-43b0-a6c1-585c87014c06.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"أداة سيليكون حمراء داخل علبتها وخارجها\"}, {\"id\": \"fe8df3d2-22f0-4d4b-ac9c-bd64b8fd9f92.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"خطوات الاستخدام وصورتان للشفاه\"}, {\"id\": \"72c0c62c-4513-47d0-b241-bf25ea684b25.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"يد تقرّب أداة سيليكون حمراء من الشفاه\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "c_10383_14206",
+  "answer": {
+   "refused": "DATA: the data says suction cup, no glue, while the photo shows adhesive pads; the photo shows three mirrors (two loose, one mounted) and the data does not say how many arrive."
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "x_10383_14206",
+  "answer": {
+   "refused": "DATA: the data says suction cup, no glue, while the photo shows adhesive pads; the photo shows three mirrors (two loose, one mounted) and the data does not say how many arrive."
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "c_10694_14532",
+  "answer": {
+   "refused": "NEVER-SOLD: tobacco aid, a smoke-absorbing cigarette ashtray sold for healthier smoking."
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "x_10694_14532",
+  "answer": {
+   "refused": "NEVER-SOLD: tobacco aid, a smoke-absorbing cigarette ashtray sold for healthier smoking."
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "c_12953_17206",
+  "answer": {
+   "refused": "DATA: the photos show two green skull-shaped valve lights, while the data gives no count, no shape and says several colours; it cannot say what arrives."
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "x_12953_17206",
+  "answer": {
+   "refused": "DATA: the photos show two green skull-shaped valve lights, while the data gives no count, no shape and says several colours; it cannot say what arrives."
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "c_14085_18406",
+  "answer": {
+   "refused": "NEVER-SOLD: weapon, a spring-opening metal staff sold mainly for self-defence."
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "x_14085_18406",
+  "answer": {
+   "refused": "NEVER-SOLD: weapon, a spring-opening metal staff sold mainly for self-defence."
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "c_17623_21959",
+  "answer": {
+   "refused": "PICTURE: the only photo without claims cuts the bottle off at the top and bottom; every other photo carries a claim (treating wrinkles, melasma, clinical tests) or does not show the product."
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "x_17623_21959",
+  "answer": {
+   "refused": "PICTURE: the only photo without claims cuts the bottle off at the top and bottom; every other photo carries a claim (treating wrinkles, melasma, clinical tests) or does not show the product."
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "c_21015_25351",
+  "answer": {
+   "refused": "NEVER-SOLD: worn fashion item (belt substitute) with a letter H resembling a known brand's logo; the data also has no description."
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "x_21015_25351",
+  "answer": {
+   "refused": "NEVER-SOLD: worn fashion item (belt substitute) with a letter H resembling a known brand's logo; the data also has no description."
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "c_8983_12591",
+  "answer": {
+   "refused": "NEVER-SOLD: CCTV, a 360-degree Wi-Fi surveillance camera."
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "x_8983_12591",
+  "answer": {
+   "refused": "NEVER-SOLD: CCTV, a 360-degree Wi-Fi surveillance camera."
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "c_9949_13745",
+  "answer": {
+   "refused": "PICTURE: the only photo draws one palette book three times, open at different pages, so it reads as three palettes, and the brush named in the data is not shown."
+  }
+ },
+ {
+  "batch_id": "session_88992ba8-7645-4c1f-a5b9-1d0fceb37de1",
+  "custom_id": "x_9949_13745",
+  "answer": {
+   "refused": "PICTURE: the only photo draws one palette book three times, open at different pages, so it reads as three palettes, and the brush named in the data is not shown."
+  }
+ }
+]
