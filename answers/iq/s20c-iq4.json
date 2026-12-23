@@ -1,0 +1,106 @@
+[
+ {
+  "batch_id": "session_5723c328-2e93-47ab-a998-45caee5a33c6",
+  "custom_id": "c_13450_17748",
+  "answer": {
+   "refused": "NEVER-SOLD: the listing title and the supplier's photos sell the juicer as Silver Crest, a copied brand name; warranty is also in the title"
+  }
+ },
+ {
+  "batch_id": "session_5723c328-2e93-47ab-a998-45caee5a33c6",
+  "custom_id": "x_13450_17748",
+  "answer": {
+   "refused": "NEVER-SOLD: the listing title and the supplier's photos sell the juicer as Silver Crest, a copied brand name; warranty is also in the title"
+  }
+ },
+ {
+  "batch_id": "session_5723c328-2e93-47ab-a998-45caee5a33c6",
+  "custom_id": "c_14215_18536",
+  "answer": {
+   "refused": "NEVER-SOLD: the heater carries the printed name CYBER SILVER CREST, a copied brand name"
+  }
+ },
+ {
+  "batch_id": "session_5723c328-2e93-47ab-a998-45caee5a33c6",
+  "custom_id": "x_14215_18536",
+  "answer": {
+   "refused": "NEVER-SOLD: the heater carries the printed name CYBER SILVER CREST, a copied brand name"
+  }
+ },
+ {
+  "batch_id": "session_5723c328-2e93-47ab-a998-45caee5a33c6",
+  "custom_id": "c_12424_16622",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"مكنسة يدوية لاسلكية لتنظيف الأسرّة والأرائك\", \"benefit_line\": \"تسحب الغبار من المراتب والأرائك والستائر دون سلك يقيّد حركتك.\", \"subtitle\": \"مكنسة مفروشات صغيرة تُشحن بكابل USB\", \"bullets\": [\"تعمل لاسلكيًا، فتصل بها إلى زوايا البيت والسيارة\", \"فتحة شفط عريضة تنظّف مساحة أكبر في كل مرة\", \"وعاء شفاف يبيّن لك متى يحتاج إلى التفريغ\", \"ثلاث مراحل لتنقية الهواء الخارج من المكنسة\", \"فلتر يُغسل بالماء ويُعاد استخدامه بعد أن يجف\"], \"specs\": [{\"label\": \"الموديل\", \"value\": \"23-169\"}, {\"label\": \"سعة وعاء الغبار\", \"value\": \"180 مل\"}, {\"label\": \"الوزن\", \"value\": \"0.9 كجم\"}, {\"label\": \"مادة الهيكل\", \"value\": \"بلاستيك ABS\"}, {\"label\": \"اللون\", \"value\": \"أسود مع لمسات أرجوانية\"}, {\"label\": \"الشحن\", \"value\": \"USB، بجهد 5 فولت وتيار 2 أمبير\"}], \"in_box\": [\"مكنسة يدوية لاسلكية\", \"كابل شحن USB\", \"دليل التعليمات\"], \"how_to_use\": [\"اشحن المكنسة شحنًا كاملًا قبل أول استخدام.\", \"اضغط زر التشغيل ومرّر المكنسة ببطء على السطح.\", \"فرّغ وعاء الغبار بانتظام حتى يبقى الشفط قويًا.\", \"لا تغسل جسم المكنسة بالماء، واحفظها في مكان جاف بعيدًا عن متناول الأطفال.\"], \"description\": \"مكنسة يدوية صغيرة مخصّصة للمفروشات: الأسرّة والأرائك والستائر والسجاد وألعاب الأطفال القماشية. تعمل ببطارية قابلة للشحن، فلا تحتاج إلى مقبس قريب أثناء التنظيف.\\n\\nيتجمّع الغبار في وعاء شفاف سهل المتابعة، وفي المكنسة مصباح للأشعة فوق البنفسجية (UV).\", \"faq\": [{\"q\": \"هل تصلح المكنسة للمراتب والأرائك؟\", \"a\": \"نعم، صُمّمت المكنسة للمفروشات مثل الأسرّة والأرائك والستائر والسجاد.\"}, {\"q\": \"هل يمكن غسل الفلتر؟\", \"a\": \"نعم، يُغسل الفلتر بالماء النظيف عند الحاجة، ويجب أن يجف تمامًا قبل إعادة تركيبه.\"}, {\"q\": \"كيف تُشحن المكنسة؟\", \"a\": \"تُشحن المكنسة بكابل USB المرفق معها، بجهد 5 فولت وتيار 2 أمبير.\"}, {\"q\": \"ماذا يوجد في العلبة؟\", \"a\": \"تحتوي العلبة على المكنسة وكابل شحن USB ودليل التعليمات.\"}, {\"q\": \"كم يتّسع وعاء الغبار؟\", \"a\": \"يتّسع وعاء الغبار لـ180 مل، وهو شفاف فترى مستوى امتلائه.\"}], \"seo\": {\"title\": \"مكنسة يدوية لاسلكية للأسرّة والأرائك\", \"meta_description\": \"مكنسة مفروشات لاسلكية تُشحن بكابل USB، بوعاء غبار شفاف سعته 180 مل وفلتر قابل للغسل، للأسرّة والأرائك والستائر.\", \"keywords\": [\"مكنسة لاسلكية\", \"مكنسة يدوية\", \"مكنسة مفروشات\", \"مكنسة تنظيف الأسرة\", \"مكنسة مراتب\", \"مكنسة أرائك\", \"مكنسة تنظيف منزلي\", \"مكنسة صغيرة قابلة للشحن\", \"mattress vacuum\", \"acarid remover\"], \"slug\": \"cordless-mattress-sofa-vacuum\"}, \"image_alt\": [], \"category\": \"appliances\", \"tags\": [\"مكنسة\", \"لاسلكي\", \"تنظيف المفروشات\"], \"upsell_angle\": \"أدوات تنظيف السجاد أو منظّم للخزانة\", \"unverified_or_removed_claims\": [\"killing mites, bacteria and germs with UV\", \"suitability for dust allergy\", \"100 watt power (not plausible at 7.4 volt)\", \"10000 Pa suction and 99.9% rates shown only on photos\", \"box dimensions differ slightly from the size on the photo\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_5723c328-2e93-47ab-a998-45caee5a33c6",
+  "custom_id": "x_12424_16622",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"f5333451-bf19-443f-ae02-a3ea0c46d7ac.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"قاعدة مكنسة يدوية بإضاءة زرقاء على خلفية داكنة\"}, {\"id\": \"c995a37a-7e31-4f6d-9ecd-e3841a9b9fcf.png\", \"kind\": \"text\", \"main\": false, \"best\": true, \"alt\": \"مكنسة يدوية سوداء بمقبض أرجواني مع خطوط القياس\"}, {\"id\": \"bc82e758-1564-4fa9-a8ec-0d865c811fa9.png\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"مكنسة يدوية بلمسات وردية ووعاء شفاف أمام نباتات خضراء\"}, {\"id\": \"db2088d4-3daf-4f37-9340-dccab7d1c7e4.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"رسم للأجزاء الداخلية للمكنسة مع ضوء بنفسجي\"}, {\"id\": \"41f33377-604d-486c-82f2-ab4f85b7ad36.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"وعاء الغبار والمصفاة والفلتر مفصولة عن المكنسة\"}, {\"id\": \"9dcd6795-95f9-4124-bc20-22435b72c9d4.png\", \"kind\": \"promo\", \"main\": false, \"best\": false, \"alt\": \"مكنسة يدوية بمقبض أرجواني على طاولة خشبية أمام سرير\"}, {\"id\": \"9691c83f-bb16-409b-bbf3-3cadbfd418c2.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"فلتر أسود أسطواني على خلفية بيضاء\"}, {\"id\": \"d32faf3f-be16-4f9f-a600-87aa4e631ea0.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"أسفل المكنسة وضوء بنفسجي مع كتابة إنجليزية\"}, {\"id\": \"e8e24e35-59e7-4b2c-91e3-e3fb9bb1480f.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"أسفل المكنسة بحافة وردية فوق نسيج أبيض\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_5723c328-2e93-47ab-a998-45caee5a33c6",
+  "custom_id": "c_20545_24881",
+  "answer": {
+   "refused": "NEVER-SOLD: the listing title sells the cooler as Sliver Crest, a copied brand name; one photo shows a different cooler branded Frontech"
+  }
+ },
+ {
+  "batch_id": "session_5723c328-2e93-47ab-a998-45caee5a33c6",
+  "custom_id": "x_20545_24881",
+  "answer": {
+   "refused": "NEVER-SOLD: the listing title sells the cooler as Sliver Crest, a copied brand name; one photo shows a different cooler branded Frontech"
+  }
+ },
+ {
+  "batch_id": "session_5723c328-2e93-47ab-a998-45caee5a33c6",
+  "custom_id": "c_14556_18878",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"قدر كهربائي متعدد الوظائف للقلي والشوي والسلق، 2.8 لتر\", \"benefit_line\": \"يغنيك عن أكثر من أداة طهي: القلي والشوي والسلق والخبز في قدر واحد.\", \"subtitle\": \"قدر كهربائي من لايتشي (LAICHY)\", \"bullets\": [\"يقلي ويشوي ويحمّص ويسلق ويخبز ويطهو بالبخار\", \"سعة 2.8 لتر في وعاء طهي عميق\", \"قدرة 1800 واط لتسخين سريع\", \"غطاء زجاجي شفاف تتابع الطعام من خلاله\"], \"specs\": [{\"label\": \"العلامة التجارية\", \"value\": \"لايتشي (LAICHY)\"}, {\"label\": \"الموديل\", \"value\": \"L-7701\"}, {\"label\": \"السعة\", \"value\": \"2.8 لتر\"}, {\"label\": \"القدرة\", \"value\": \"1800 واط\"}, {\"label\": \"الجهد\", \"value\": \"220 فولت\"}], \"in_box\": [\"قدر كهربائي بوعاء طهي عميق\", \"شبكة شواء\", \"غطاء زجاجي شفاف\"], \"how_to_use\": [\"ضع القدر على سطح ثابت ومستوٍ، ثم أوصله بالكهرباء.\", \"ضع الطعام في الوعاء، واضبط الحرارة المناسبة.\", \"افصل القدر عن الكهرباء ودعه يبرد قبل تنظيفه.\", \"لا تتركه يعمل دون مراقبة، وأبعده عن متناول الأطفال.\"], \"description\": \"قدر كهربائي يجمع طرق الطهي اليومية في جهاز واحد: القلي والشوي والتحميص والسلق والطهي بالبخار والخبز. وعاؤه العميق سعته 2.8 لتر.\\n\\nتأتي معه شبكة للشوي وغطاء زجاجي شفاف يتيح لك متابعة الطعام دون رفعه.\", \"faq\": [{\"q\": \"ما سعة القدر الكهربائي؟\", \"a\": \"سعة القدر 2.8 لتر، ووعاء الطهي فيه عميق.\"}, {\"q\": \"ما طرق الطهي التي يدعمها القدر؟\", \"a\": \"يدعم القدر القلي والشوي والتحميص والسلق والطهي بالبخار والخبز.\"}, {\"q\": \"كم واط يستهلك القدر؟\", \"a\": \"قدرة القدر 1800 واط، ويعمل على جهد 220 فولت.\"}, {\"q\": \"ماذا يأتي مع القدر؟\", \"a\": \"تأتي مع القدر شبكة شواء وغطاء زجاجي شفاف.\"}], \"seo\": {\"title\": \"قدر كهربائي متعدد الوظائف 2.8 لتر\", \"meta_description\": \"قدر كهربائي من لايتشي بسعة 2.8 لتر وقدرة 1800 واط، للقلي والشوي والسلق والخبز، مع شبكة شواء وغطاء زجاجي.\", \"keywords\": [\"قدر كهربائي\", \"قدر كهربائي متعدد الوظائف\", \"طباخ كهربائي\", \"قدر بديل الطباخ\", \"شواية كهربائية\", \"قدر للقلي والشوي\", \"قدر كهربائي 1800 واط\", \"LAICHY L-7701\", \"electric pot\"], \"slug\": \"laichy-multi-function-electric-pot\"}, \"image_alt\": [], \"category\": \"kitchen\", \"tags\": [\"قدر كهربائي\", \"شواية\", \"أجهزة المطبخ\"], \"upsell_angle\": \"أدوات تقديم أو ملاعق طهي من السيليكون\", \"unverified_or_removed_claims\": [\"6-month warranty\", \"10 functions: only six are named\", \"7 cm depth appears only on a photo\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_5723c328-2e93-47ab-a998-45caee5a33c6",
+  "custom_id": "x_14556_18878",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"5dd26aab-1067-4aa4-9134-4d9a0ed79e75.png\", \"kind\": \"promo\", \"main\": false, \"best\": false, \"alt\": \"قدر كهربائي مفتوح فيه بيتزا مع شارات مكتوبة\"}, {\"id\": \"2ab66958-1049-408d-a983-a34578b21b38.jpg\", \"kind\": \"clean\", \"main\": true, \"best\": true, \"alt\": \"قدر كهربائي أبيض مفتوح فيه مأكولات بحرية وخضار\"}, {\"id\": \"5b53cecf-a4bd-4077-90b4-b5f72ff0f3cd.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"يد تدير مفتاح القدر الكهربائي وفيه بيتزا\"}, {\"id\": \"9622b85c-d11a-40d9-8516-895f9e2f372f.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"قدر كهربائي مفتوح مع غطاء زجاجي وقياس العمق\"}, {\"id\": \"9a23cdd3-839a-4128-8ba3-16ebeab8725e.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"يد تمسح الوعاء الداخلي للقدر بقطعة قماش\"}, {\"id\": \"7924a5f8-6827-4bda-807f-f58ee1fe9506.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"الوعاء الداخلي للقدر والغطاء المضلّع من قرب\"}, {\"id\": \"f10b9e61-75c8-4f0d-b7dd-596d891dc611.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"قدر كهربائي مفتوح بالكامل فيه معكرونة ولحم مشوي\"}, {\"id\": \"ee6ea99e-188f-4c2d-80f0-93fa3b48141d.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"علبة القدر الكهربائي وعليها صورته واسم LAICHY\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_5723c328-2e93-47ab-a998-45caee5a33c6",
+  "custom_id": "c_19929_24265",
+  "answer": {
+   "refused": "NEVER-SOLD: the listing sells the fan as Silver Crest and the name is printed on it in the supplier's photo; the data describes two dials with a 120-minute timer while the photos show a single speed dial"
+  }
+ },
+ {
+  "batch_id": "session_5723c328-2e93-47ab-a998-45caee5a33c6",
+  "custom_id": "x_19929_24265",
+  "answer": {
+   "refused": "NEVER-SOLD: the listing sells the fan as Silver Crest and the name is printed on it in the supplier's photo; the data describes two dials with a 120-minute timer while the photos show a single speed dial"
+  }
+ }
+]
