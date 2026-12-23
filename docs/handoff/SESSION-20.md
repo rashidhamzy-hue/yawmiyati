@@ -390,6 +390,10 @@ ym:om:11581,11970,15738
 - **Checks after the rerun** (19:41 UTC): shown sa 1,255, ae 96, om 92, eg 214, iq 227; no quantity offer on any single-pieces product; integrity 0. Migration
   `20261223260000`: 54 Saudi look-alike pairs compared (53 different; 22131 is the same jar as 21953 and is retired), the picture of the Saudi serum set 19030
   approved again, and Iraq 23149 (brush, "two pieces") hidden: Taager's texts say both one and two pieces and no photo shows two.
+- **After the last rerun** (20:06 UTC): shown sa 1,254, ae 96, om 92, eg 214, iq 226; no look-alikes, 0 unapproved pictures, integrity 0; the price audit has 0 price
+  faults (its 99 lines are all `stale_evidence`); database 329 MB. No live sample was run (egress 4.09 of 5 GB).
+- **Saudi's nightly store check timed out** at 30 s twice today (1,254 products). Its same-name step is rewritten (4.4 s to 0.3 s, same answer in all five
+  stores): migration `20261223270000`, with a Saudi rerun as proof.
 - The owner's second Taager sync of 23 Dec did not reach the database (newest catalogue 07:05 UTC).
 
 "Taager add all" (new products and the 7 leftovers; they replace every earlier block):
