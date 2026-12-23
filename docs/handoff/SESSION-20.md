@@ -364,3 +364,15 @@ ym:ae:6407,7477,8328,8442,10920,12215,12361,14258,15243,18157,21590,22764,22830,
 ym:iq:10145,10713,10806,11470,12424,13859,14216,14409,14556,15469,17618,18799,22378,23149
 ym:om:11581,11970,15738
 ```
+
+## 23 Dec, evening: order-site rerun, Duet's lists, quantity-price products
+
+- **Rerun of the order-site check** in all five stores after the owner ran the seven blocks (migration `20261223230000`, applied 18:31 UTC).
+- **Duet's lists**: `market-check-eg-2026-12-23.md`: 114 Egypt products that need a raised price (99 to check; 15 stay out by the standing rules), 22 Egypt
+  high-margin products, the 50 already on sale (plus Iraq 19069, over 40% since the last sync).
+- **Quantity-price products** (owner: single pieces only, no quantity offers on those pages): the build no longer refuses a dearer quantity price when
+  single pieces stay safe; the page, the standing deals and the daily deals then carry no quantity offer. The eight products on sale with such a tier
+  (ae 21770; om 19016 21687 22170; sa 14502 15015 17175 18904) keep the deals they have: those were priced on the dearer cost.
+- Looked at by name and photo, 54 in all. Left out: eg 13978 15620 (hidden-type and surveillance cameras), 18631 (photos show different mats), 19240 (flies like a
+  drone), 19661 (medical mouthguard), 20750 (film look-alike swords); om 22315 (no honest photo of the pair); sa 13267 (treatment claim on the bottle),
+  14199 (the pink version of 14203), 15541 (photo shows another product), 19467 (warranty badge on every photo), 21863 (socks).

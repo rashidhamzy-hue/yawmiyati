@@ -3,9 +3,9 @@ import { familyKey, normalizeTitle, offerKind, economicsInputs, type FieldMappin
 import { SECTION_AFFINITY } from "./affinity.ts";
 import { minorToUsd, type MarketFacts } from "./markets.ts";
 import type { OfferRow } from "./woo-normalize.ts";
-import type { PriceDecision } from "./economics.ts";
+import { floorMinor, type PriceDecision } from "./economics.ts";
 import { demandFactor, demandSignals, nearDuplicates, taagerFacts, titleOverlap, type StockPoint, type TaagerRank } from "./taager-economics.ts";
-import { medianCost, supplierSanity } from "./supplier-sanity.ts";
+import { medianCost, singlesOnlySafe, supplierSanity } from "./supplier-sanity.ts";
 
 // Store sections (10 Dec 2026, owner: "Yawmiyati is for everyone" and "no fashion"). Fashion is gone for good (see
 // FASHION below); cleaning, home appliances, men's grooming, household tools and car accessories are sections of their
@@ -181,7 +181,11 @@ export function prefilterScan(offers: OfferRow[], mapping: FieldMapping, m: Mark
     else if (econ.floor_minor < econ.cost_minor) reasons.push("minimum_price_below_cost");
     else if (econ.floor_minor === econ.cost_minor && mapping.confidence !== "owner") reasons.push("no_margin_at_minimum_price");
     // Supplier figures that cannot be right (placeholder costs, a quantity price dearer per piece than singles): out before any paid step.
-    if (!reasons.length) for (const issue of supplierSanity({ cost_minor: econ.cost_minor, floor_minor: econ.floor_minor, tiers: taagerFacts(o.meta).tiers })) reasons.push("supplier_data:" + issue);
+    // A dearer quantity price alone does not keep it out when single pieces stay safe: it is sold without quantity offers (owner, 23 Dec 2026).
+    if (!reasons.length) {
+      const figures = { cost_minor: econ.cost_minor, floor_minor: econ.floor_minor, tiers: taagerFacts(o.meta).tiers };
+      for (const issue of supplierSanity(figures)) if (issue !== "tier_dearer_than_singles" || !singlesOnlySafe(figures, floorMinor(m))) reasons.push("supplier_data:" + issue);
+    }
     if (reasons.length) { rows.push({ ...base, stage: "excluded", prefilter_score: 0, reasons }); continue; }
     // Supplier-stated zero minimum profit (Taager): all profit comes from our markup, so rank on a
     // cautious 15% markup at 60% weight; the decide step prices it properly after research.

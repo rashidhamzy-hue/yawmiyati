@@ -134,6 +134,11 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   `docs/handoff/market-check-verdicts-<store>-<date>.md`). Pages are written only for products that pass, which
   includes "no identical item found". A fail is left out as "dearer than market"; a candidate Duet could not check is
   held. No build is started with an unchecked candidate (`SESSION-MODE.md`, "One wave, step by step").
+- **Dearer quantity prices (owner, 23 Dec 2026)**: a product for which Taager charges more per piece for several than for one is sold as **single pieces only**:
+  no quantity offer on its page, no standing and no daily quantity deal (`dearerTier` in `supplier-sanity.ts`; a deal already on sale stays). It still stays out
+  of the build when several pieces at our lowest price would earn less than the profit floor at Taager's own cost for that many (`singlesOnlySafe`).
+- **Over 50% margin at Taager's minimum (owner, 23 Dec 2026)**: the 22 Egypt products of list 2 in `docs/handoff/market-check-eg-2026-12-23.md` are allowed, but
+  only after each passes Duet's 1.30x market check. Without that pass the 50% limit holds.
 - The price audit is the judge (`bun scripts/price-audit.ts`, nightly step): after any price work it must show 0 flags.
 - Offers, re-prices and daily offers go live by the rules every night; never ask the owner to approve them.
 - Honest wording only: no invented urgency, savings, ratings or reviews; a crossed-out price only if really charged.

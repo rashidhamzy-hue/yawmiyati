@@ -10,6 +10,7 @@ import { capabilityReport, offerKind, type FieldMapping } from "./catalog-analys
 import { audiencePrompt, parseAudience, prefilterRank, prefilterScan, finalScore, selectFinal, merchandise, type PrefilterRow, type StoreCategory } from "./selection.ts";
 import { decidePrice, freeDeliveryThreshold, isTaagerSeller, marketReference, type PriceDecision } from "./economics.ts";
 import { quantityOffersDual, salePlan, taagerFacts, titleOverlap, type StockPoint, type TaagerRank } from "./taager-economics.ts";
+import { dearerTier } from "./supplier-sanity.ts";
 import { orderPictures, parsePictureVerdicts, picturePrompt } from "./bundles.ts";
 import { isSessionBatch, isSessionRun, SESSION_GIVE_UP_MS, sessionBatchEnded, sessionBatchResults, sessionCreateBatch } from "./session.ts";
 import { batchId, batchResults, callClaude, createBatch, estimateMax, extractJson, getBatch, jsonAnswer, messageParams, parseBatchId, readMessage, type BatchLine, type BatchRequest, type CallResult, type Metered } from "./anthropic.ts";
@@ -460,7 +461,8 @@ async function stageDecide(d: Deps, run: Run, m: MarketFacts, settings: Settings
       const econ = a.economics as { cost_minor: number; floor_minor: number | null };
       const facts = taagerFacts(offers.get(key(a))?.meta);
       const dual = quantityOffersDual(decision.price_minor, { cost_minor: econ.cost_minor, floor_minor: econ.floor_minor }, facts, m, proven);
-      if (dual.length) decision.quantity_offers = dual;
+      if (dearerTier(econ.cost_minor, facts.tiers)) decision.quantity_offers = []; // single pieces only (owner, 23 Dec 2026)
+      else if (dual.length) decision.quantity_offers = dual;
       const sale = salePlan({ price_minor: decision.price_minor, inputs: { cost_minor: econ.cost_minor, floor_minor: econ.floor_minor }, sale: facts.sale, positioning: decision.positioning, m, now, proven });
       if (sale) { (decision as PriceDecision & { taager_sale?: unknown }).taager_sale = sale; decision.notes.push("Taager sale running: " + sale.reason); }
     }

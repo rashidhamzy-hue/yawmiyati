@@ -2,7 +2,7 @@ import {describe,expect,it} from "vitest";
 import {auditPrices,auditTable,exactSellers,freeDeliveryCandidates,type AuditInput,type AuditListing} from "../../supabase/functions/_shared/brain/price-audit";
 import {decidePrice,marketReference,pricePoints,reprice,storeOf,usableEvidence,isTaagerSeller,type DatedEvidence} from "../../supabase/functions/_shared/brain/economics";
 import {cheapestWithout,dealCeiling,quantityProposals,type OfferListing} from "../../supabase/functions/_shared/brain/offers";
-import {supplierSanity,worstQuantityCost,medianCost} from "../../supabase/functions/_shared/brain/supplier-sanity";
+import {dearerTier,singlesOnlySafe,supplierSanity,worstQuantityCost,medianCost} from "../../supabase/functions/_shared/brain/supplier-sanity";
 import {prefilter} from "../../supabase/functions/_shared/brain/selection";
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets";
 import {normalizeTaager,TAAGER_MAPPING} from "../../supabase/functions/_shared/brain/taager-normalize";
@@ -167,6 +167,22 @@ describe("rules the audit found broken (3 Dec 2026)",()=>{
   // And a live price with delivery inside that the rule would not give is a re-price (the fee goes back on top).
   const r=reprice({inputs:{cost_minor:10000,floor_minor:13000,suggested_minor:null},competitors:[E("X",20400,{delivery_minor:0})],m:sa,current_price_minor:16900,current_delivery_included:true});
   expect(r).toMatchObject({action:"change",new_price_minor:16900,new_delivery_included:false});
+ });
+ it("sells a product with a dearer quantity price as single pieces only (owner, 23 Dec 2026)",()=>{
+  // One piece 50 + 30, two pieces cost 120 (dearer than 2 x 50), three 140.
+  const mat={cost_minor:5000,floor_minor:8000,tiers:[{quantity:2,cost_minor:12000,price_minor:15000},{quantity:3,cost_minor:14000,price_minor:17000}]};
+  expect(dearerTier(5000,mat.tiers)).toBe(true);expect(dearerTier(5000,[{quantity:2,cost_minor:10100}])).toBe(false);
+  expect(singlesOnlySafe(mat,1900)).toBe(true);                                                            // two at 80 bring 160 against 120
+  expect(singlesOnlySafe({...mat,tiers:[{quantity:2,cost_minor:15000}]},1900)).toBe(false);                // two at 80 would earn 10: under the floor
+  expect(singlesOnlySafe({...mat,floor_minor:null},1900)).toBe(false);
+  const listing={listing_id:"m",title:"بساط خبز",price_minor:9900,cost_minor:5000,floor_minor:8000,category:"kitchen",is_bundle:false} as never as Parameters<typeof quantityProposals>[0][number];
+  expect(quantityProposals([{...listing,tiers:[{quantity:2,cost_minor:9000,price_minor:15000}]}],sa).length).toBeGreaterThan(0);
+  expect(quantityProposals([{...listing,tiers:mat.tiers}],sa)).toEqual([]);
+  const row=(id:number,two:number)=>normalizeTaager("sa",sa,{market:"sa",sku:"T"+id,product_id:id,variant_id:0,item_type:"product",name:"منظم أدراج "+id,alternatives:null,listing:{financials:{price:80,originalPrice:50,profit:30}},
+   detail:{name:"منظم أدراج "+id,active:true,categoryId:"900",variant:{sku:"T"+id,images:["https://media.taager.com/t"+id+".jpg"],description:"x",financials:{price:80,originalPrice:50,profit:30,tieredPricing:[{quantity:1,price:80,profit:30},{quantity:2,price:two+30,profit:30}]},availability:"available"}}} as never,NOW);
+  const rows=prefilter([row(1,120),row(2,150)],TAAGER_MAPPING,sa,50,{now:NOW});
+  expect(rows.find(r=>r.product_id===1)?.stage).not.toBe("excluded");
+  expect(rows.find(r=>r.product_id===2)).toMatchObject({stage:"excluded",reasons:["supplier_data:tier_dearer_than_singles"]});
  });
  it("keeps supplier data that cannot be right out of builds",()=>{
   expect(supplierSanity({cost_minor:98000,floor_minor:100000})).toEqual([]);expect(supplierSanity({cost_minor:7500,floor_minor:7600})).toEqual([]);   // "cost + 1": Taager leaves the price to us
