@@ -22,6 +22,8 @@ select c.product_id, left(c.name, 70) as name, l.prefilter_score, coalesce(l.rea
   from public.taager_catalog c
   left join last l on l.product_id = c.product_id
  where c.market = 'sa' and c.orderable
+   -- Only what Taager lists now: a product missing from the latest full sync stays "orderable" in our table (session 20).
+   and c.seen_in_full_batch = (select f.id from public.taager_sync_batches f where f.market = c.market and f.is_full and f.completed_at is not null order by f.completed_at desc limit 1)
    and coalesce((c.listing->>'isPrimary')::boolean, true)
    and not exists (select 1 from public.brain_listings b
                     where b.store_code = c.market and b.taager_product_id::text = c.product_id::text)

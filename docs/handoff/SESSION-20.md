@@ -307,4 +307,10 @@ Still dearer than 1.30x: ae 8786 10039 11858 12305 12396 21904 22832; iq 21129; 
 - `publish` and `publish_for_studio` leave out silently: the other picture kind, prices more than 40% over the minimum, and photos whose extension is in
   capitals (`.PNG`, `.JPG`). Compare the published count with the expected one.
 - A build skips a product that already has a listing, even a retired one. Early December's retirements ("Taager no longer lists it", "off-audience") had
-  become out of date for some products; `brain_revise_page_core` with a new page, then a picture migration, brings them back.
+  become out of date for some products; un-retire, `brain_revise_page_core` with a new page, then the pictures, in one migration, brings them back.
+- **`paused is null` is not "shown".** Count with `brain_listing_state(store)` (`hidden_reason is null`). Every shown count in sections 10 and 11 used
+  `paused is null`, so it included products hidden for stock, or no longer listed by Taager.
+- **`orderable` stays true after Taager drops a product.** Only `seen_in_full_batch` = the latest full sync's id says that Taager lists it now. On
+  23 December that is sa 3,167, ae 262, om 281, eg 928 and iq 601, not 3,217, 273, 320, 1,028 and 790. `session-pick.sql` and `ceiling-report.sql`
+  now filter on it. This is why Taager showed 946 products in Egypt where the first report said 1,028.
+- `brain_revise_page_core` answers "updated 0" with no error for a retired listing. Clear the retirement in the same transaction first, and check the answer.
