@@ -1,4 +1,4 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 22 Dec 2026, session 20)
+# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 23 Dec 2026, session 20)
 
 Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
 `yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
@@ -103,6 +103,12 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   listed only when the store holds 3+ products in it.
   A section without its own photograph (`SECTION_OWN_PHOTO`) is pictured by its best-ranked product, never by another
   section's photograph.
+
+- **Until launch (owner, 23 Dec 2026)**: no launch before 15 January 2027. The Meta Pixel, the Conversions API, order-status
+  tracking and the ad candidates wait for the week before launch (`market-check-ads-2026-12-22.md` stays as it is). The products on
+  sale more than 40% over Taager's minimum stay on sale; Duet checks them in early January. The goal until then is to fill
+  the stores under the current rules: Egypt first, then Saudi Arabia, best-selling sections first. Database under 400 MB, no
+  full live checks (30 pages per store at most). `scripts/ceiling-report.sql` counts what each store can still get.
 
 **Money**
 - Profit floor per delivered order: US$5 in Saudi, US$3 elsewhere; no 0–5% and no 70–100% margins. Never a loss on
