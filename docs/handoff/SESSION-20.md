@@ -241,3 +241,34 @@ for the order site: Saudi Arabia shows 1,104 and has **73 waiting for "add all"*
 17 in the UAE, 6 in Oman and 18 in Iraq had been picked and then lost. Their photos were looked at today. Worth building: UAE 6407 6461 7477 13593
 13655 21077 21904 22830 22832 22841; Oman 11970 16041 18991 21454 21784; Iraq 15692 18089 18569. The rest are packs with a gift no photo shows,
 the same shelf or spray the store already sells, or look-alikes.
+
+## 11. End of 23 December
+
+| | sa | ae | om | eg | iq |
+|---|---|---|---|---|---|
+| Shown | 1,104 | 76 | 88 | 111 | 218 |
+| Waiting for "add all" | 73 | 1 | 1 | 38 | 1 |
+
+Every store: 0 unapproved pictures, 0 unapproved set pictures, integrity 0, no twins. Price audits: 0 flags in ae, om, eg and iq; the 37 Saudi flags are
+all `stale_evidence`. Database 259 MB of 500 MB. Egress was not measured today: the session cannot read it, the owner sees it under Supabase, Usage.
+
+"Taager add all" blocks (these replace the ones given earlier today; Oman's 21289 waits for its SKU at Taager):
+
+```
+ym:eg:194,584,3891,3983,6677,8713,9436,9723,10462,10515,10603,10856,11236,11750,12744,13166,15211,15358,15705,15707,15909,16027,16685,17187,17223,17552,17754,17959,18278,18401,19681,19847,21601,22180,22723,22724,23070,23118
+ym:sa:4526,4927,6684,8448,9190,9320,9591,9915,10493,10888,12292,12704,12748,12818,13078,13216,13233,13430,13491,13493,13648,13684,14017,14172,14211,14239,14477,15311,15543,16162,17120,17625,18110,18287,18305,18890,19173,19612,19771,19911,20000,20385,20430,20581,20706,20834,20877,21044,21061,21083
+ym:sa:21284,21434,21660,21677,21833,21896,22006,22103,22115,22183,22240,22324,22342,22610,22627,23067,23085,23208,23210,23237,23256,23257,23261
+ym:ae:21077
+ym:iq:18089
+```
+
+For Duet in January, besides the 50 already listed: Egypt 3720 18485 19699 10601; Saudi Arabia 15789; UAE 6461 7477 13593 13655 22830; Oman 11970;
+Iraq 18569. The build does not select a product when shops look more than 15% cheaper before their own delivery, and it still counts Souq Waffar
+as a shop, so it is stricter than the owner's 30% rule for these.
+
+Live sample after everything (run 51263605366, 12 product pages per store): 125 checks, 0 with problems; the sitemaps list every product (the UAE lists 75,
+because 22761 is the white colour of 22826 and sits on its page).
+
+Next session: the owner runs the blocks above; then check that the `order_site` rows are on sale. Every undecided name in the five stores has now been
+read, so new products come only from a fresh "Taager sync", from Duet's January verdicts, or from a change of rule (the warranty badge alone holds back
+15797 19412 22711 22714 22720 22743 in Saudi Arabia).
