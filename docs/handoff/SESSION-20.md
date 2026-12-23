@@ -394,6 +394,8 @@ ym:om:11581,11970,15738
   faults (its 99 lines are all `stale_evidence`); database 329 MB. No live sample was run (egress 4.09 of 5 GB).
 - **Saudi's nightly store check timed out** at 30 s twice today (1,254 products). Its same-name step is rewritten (4.4 s to 0.3 s, same answer in all five
   stores): migration `20261223270000`, with a Saudi rerun as proof.
+- **The whole Saudi loop ran past the function's 150 s** twice today (19:20 and 20:11, no health record). The standing-offers step sent all ~2,500 unchanged live
+  deals back in nine batches, and each batch re-checks every offer of the store (about 40 s). Only new or changed deals are sent now (`changedOffers` in `daily.ts`).
 - The owner's second Taager sync of 23 Dec did not reach the database (newest catalogue 07:05 UTC).
 
 "Taager add all" (new products and the 7 leftovers; they replace every earlier block):

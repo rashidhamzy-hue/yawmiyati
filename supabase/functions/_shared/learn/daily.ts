@@ -464,7 +464,7 @@ export async function proposeStandingOffers(db: Db, market: Market, m: MarketFac
   const off = (Array.isArray(live) ? live : []).filter((x) => setFitsTheme(x.theme ?? x.title, Array.isArray(x.pieces) ? x.pieces : []) === false);
   const retired = off.length ? Number(await db.rpc<number>("brain_offers_retire", { p_store: market, p_ids: off.map((x) => x.id), p_why: "a piece does not belong to the set's theme" })) || 0 : 0;
   let saved = 0;
-  for (const chunk of offerChunks(rows)) saved += Number((await db.rpc<{ saved?: number }>("brain_offers_save_core", { p_store: market, p_proposals: chunk }))?.saved) || 0;
+  for (const chunk of offerChunks(changedOffers(rows, Array.isArray(state) ? state : []))) saved += Number((await db.rpc<{ saved?: number }>("brain_offers_save_core", { p_store: market, p_proposals: chunk }))?.saved) || 0;
   // Every proposal that is safe and earns the floor at full cost goes live by the rules (owner switch, on by default).
   // An unsafe one is refused by them; one waiting on its product's state (not shown, no cost yet) stays until that clears.
   // A live offer its own numbers no longer support (e.g. a price changed under it) is taken off by the same step.
@@ -491,6 +491,16 @@ export async function applyRepriceRules(db: Pick<DailyDeps["db"], "rpc">, market
     if (!total.more) break;
   }
   return total;
+}
+
+/**
+ * The proposals worth saving: a quantity deal already live at the same price is left out, because saving it changes
+ * nothing, neither itself nor a bigger deal of the same product. Each batch re-checks every offer of the store
+ * (23 Dec 2026: Saudi's eight batches of unchanged deals took 40 s and the loop ran past the function's 150 s).
+ */
+export function changedOffers<T extends Record<string, unknown>>(rows: T[], state: { kind?: string; status?: string; listing_id?: string | null; quantity?: number | null; price_minor?: number }[]): T[] {
+  const live = new Set(state.filter((o) => o.kind === "quantity" && o.status === "approved").map((o) => `${o.listing_id}|${o.quantity}|${o.price_minor}`));
+  return rows.filter((r) => r.kind !== "quantity" || !live.has(`${r.listing_id}|${r.quantity}|${r.price_minor}`));
 }
 
 /**

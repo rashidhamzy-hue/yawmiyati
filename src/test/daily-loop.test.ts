@@ -1,9 +1,10 @@
 import {describe,expect,it} from "vitest";
 import type {Db} from "../../supabase/functions/_shared/brain/db.ts";
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets.ts";
-import {applyRepriceRules,offerChunks,runDaily} from "../../supabase/functions/_shared/learn/daily.ts";
+import {applyRepriceRules,changedOffers,offerChunks,proposeStandingOffers,runDaily} from "../../supabase/functions/_shared/learn/daily.ts";
 import {FIXTURE_WOO_ORDERS} from "../../supabase/functions/_shared/learn/fixtures/woo-orders.ts";
 import {EMPTY_COUNTS} from "../../supabase/functions/_shared/learn/scorecard.ts";
+import {loadMarket} from "../../supabase/functions/_shared/brain/taager-facts.ts";
 import {buildBrief} from "../../supabase/functions/_shared/learn/brief.ts";
 import {SEASONS,seasonalPlans,seasonCalendar} from "../../supabase/functions/_shared/learn/seasonal.ts";
 import {fixturesAllowed} from "../../supabase/functions/_shared/learn/fixtures/flag.ts";
@@ -103,8 +104,11 @@ describe("the brain's daily loop",()=>{
   const {db,calls}=fakeDb({listings:[A],windows:[win(A)],offerInputs,offerState} as never);
   await runDaily(deps(db));
   const props=(calls.filter(c=>c.fn==="brain_offers_save_core").flatMap(c=>c.args.p_proposals as {kind:string;listing_id?:string;quantity?:number;price_minor:number}[]));
-  const two=props.find(p=>p.kind==="quantity"&&p.listing_id==="id-rack"&&p.quantity===2);
-  expect(two?.price_minor).toBe(18400);
+  // Worked out at the live price, and therefore not sent again (23 Dec 2026).
+  const {m}=await loadMarket(db as never,"sa");
+  const worked=(await proposeStandingOffers(db as never,"sa",m,NOW,false)).rows;
+  expect(worked.find(p=>p["kind"]==="quantity"&&p["listing_id"]==="id-rack"&&p["quantity"]===2)?.["price_minor"]).toBe(18400);
+  expect(props.some(p=>p.kind==="quantity"&&p.listing_id==="id-rack"&&p.quantity===2)).toBe(false);
   const four=props.find(p=>p.kind==="quantity"&&p.listing_id==="id-rack"&&p.quantity===4);
   if(four) expect(four.price_minor).toBeLessThanOrEqual(Math.floor(2*18400*0.97));
  });
@@ -326,5 +330,12 @@ describe("nightly steps at 1,000 products (10 Dec 2026)",()=>{
   const where=new Map<string,number>();
   chunks.forEach((c,i)=>c.filter(r=>r.kind==="quantity").forEach(r=>{const k=String(r.listing_id);if(where.has(k))expect(where.get(k)).toBe(i);where.set(k,i);}));
   expect(offerChunks([])).toEqual([]);
+ });
+ // 23 Dec 2026: Saudi's 2,455 live deals were sent back unchanged every night, nine batches of about 4 s each.
+ it("sends only new or changed quantity deals; every other kind always",()=>{
+  const q=(listing_id:string,quantity:number,price_minor:number)=>({kind:"quantity",listing_id,quantity,price_minor});
+  const state=[{...q("a",2,100),status:"approved"},{...q("a",3,140),status:"approved"},{...q("b",2,100),status:"rejected"},{kind:"sale",listing_id:"c",quantity:null,price_minor:50,status:"approved"}];
+  const sale={kind:"sale",listing_id:"c",price_minor:50},set={kind:"bundle",slug:"s",price_minor:300};
+  expect(changedOffers([q("a",2,100),q("a",3,135),q("b",2,100),q("d",2,90),sale,set],state)).toEqual([q("a",3,135),q("b",2,100),q("d",2,90),sale,set]);
  });
 });
