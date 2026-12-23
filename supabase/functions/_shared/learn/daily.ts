@@ -54,9 +54,16 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   const steps: Record<string, string> = {}, notes: string[] = [];
   notes.push(...m.factsNotes);
   if (m.factsNotes.some((n) => n.startsWith(MARKET_FACTS_UNREADABLE))) steps.market_figures = "failed: " + m.factsNotes.find((n) => n.startsWith(MARKET_FACTS_UNREADABLE))!.slice(0, 200);
+  // What each step took, kept in the health record: the Saudi loop grew to 144 s unseen and ran past the function's 150 s
+  // on 23 Dec 2026 (session 20).
+  const took: Record<string, number> = {};
   const attempt = async <T>(name: string, fn: () => Promise<T>, fallback: T): Promise<T> => {
+    const from = Date.now();
     try { const v = await fn(); steps[name] ??= "ok"; return v; } catch (e) { steps[name] = "failed: " + String(e).slice(0, 160); notes.push(`${name} failed (${String(e).slice(0, 120)}); the rest of the brief is unaffected.`); return fallback; }
+    finally { took[name] = Date.now() - from; }
   };
+  /** A read that starts now and is awaited later, side by side with other steps; its error waits for whoever awaits it. */
+  const ahead = <T>(p: Promise<T>): (() => Promise<T>) => { const done = p.then((v) => ({ v }), (e: unknown) => ({ e })); return async () => { const x = await done; if ("e" in x) throw x.e; return x.v; }; };
   const settings = (await d.db.select<{ daily_budget_microusd: number; delivery_rate_bps: number | null; stock_max_age_hours: number; autopilot_enabled?: boolean; research_model?: string; max_searches_per_product?: number; content_model?: string; propose_new_products?: boolean }>("brain_settings", `select=daily_budget_microusd,delivery_rate_bps,stock_max_age_hours,autopilot_enabled,research_model,content_model,max_searches_per_product,propose_new_products&store_code=eq.${d.market}`))[0]
     ?? { daily_budget_microusd: 0, delivery_rate_bps: null, stock_max_age_hours: 72 };
   // The owner's AI pause (7 Dec 2026). One switch: the scheduled smoke test's job switched off (brain_ai_paused()).
@@ -190,6 +197,13 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     }
   }, undefined);
 
+  // Read ahead for step 7g: loading every main picture takes about 20 seconds, nearly all of it waiting for the network,
+  // so it runs beside the offers and the audits.
+  const pageIntegrity = ahead((async () => {
+    const rows = await d.db.rpc<IntegrityRow[]>("store_page_integrity_rows", { p_store: d.market });
+    return await checkPages(Array.isArray(rows) ? rows : [], f, (d.now ?? Date.now)() + 20_000, d.now ?? Date.now);
+  })());
+
   // 7b. Daily offers: measure yesterday's, propose tomorrow's (8-12 from real economics; fewer when fewer are real, never padded).
   //     They go live at midnight in the market's own time zone: those passing every check by the rules, the rest after "Approve all".
   let dailyOffers: DailyOffersBrief | null = null;
@@ -275,6 +289,9 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     if (failed) notes.push(`${failed} background call(s) failed in the last 24 hours (${Object.entries(r?.by_status ?? {}).map(([k, n]) => `${n} x ${k}`).join(", ")}); latest: ${String(r?.latest?.detail ?? "").slice(0, 140)}`);
   }, undefined);
 
+  // Read ahead for step 7e: the two slowest reads of a large store run side by side.
+  const twins = ahead(d.db.rpc<TwinCandidate[]>("store_twin_candidates", { p_store: d.market }));
+
   // 7d. The store check (the rules, over every product on the store): its summary goes into the brief's notes.
   await attempt("store_check", async () => {
     const c = await d.db.rpc<{ products?: { problems?: string[] }[]; products_on_store?: number; counts?: Record<string, number>; sections?: { category: string; visible: number; thin: boolean }[] }>("store_check_core", { p_store: d.market });
@@ -292,7 +309,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   // 7e. Duplicates (session 13): pairs of shown products that look like one product and that no session has judged
   // to be different. One card per product: a session looks at each pair and retires one or records the verdict.
   await attempt("duplicates", async () => {
-    const rows = await d.db.rpc<TwinCandidate[]>("store_twin_candidates", { p_store: d.market });
+    const rows = await twins();
     const pairs = Array.isArray(rows) ? rows : [];
     steps.duplicates = `${pairs.length} pairs`;
     const note = duplicateNote(pairs);
@@ -313,7 +330,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   await attempt("integrity", async () => {
     const sql = (await d.db.rpc<SqlIntegrity>("store_integrity_check", { p_store: d.market })) ?? {};
     let pages: PageIntegrity | null = null;
-    try { const rows = await d.db.rpc<IntegrityRow[]>("store_page_integrity_rows", { p_store: d.market }); pages = await checkPages(Array.isArray(rows) ? rows : [], f, (d.now ?? Date.now)() + 20_000, d.now ?? Date.now); } catch { pages = null; }
+    try { pages = await pageIntegrity(); } catch { pages = null; }
     steps.integrity = `${Number(sql.galleries_unreviewed) || 0} galleries, ${Number(sql.sections_unreviewed) || 0} sections, ${Number(sql.gallery_repeats) || 0} repeats, `
       + (pages ? `${pages.invented_figures} figures, ${pages.feminine} feminine, ${pages.broken_pictures} broken of ${pages.pictures_checked} pictures` : "pages not read");
     const note = integrityNote(sql, pages);
@@ -368,7 +385,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   // A step that fails here used to be one sentence inside the brief (the analytics read timed out every night in all
   // five stores and nobody saw it). Every run now leaves a health record for its store: one line per step, red when a
   // step failed, shown at the top of /admin (session 9).
-  const stepLines = Object.entries(steps).map(([name, v]) => ({ name: "nightly " + name, ok: !String(v).startsWith("failed"), detail: String(v).slice(0, 300), cost_microusd: 0, ms: 0 }));
+  const stepLines = Object.entries(steps).map(([name, v]) => ({ name: "nightly " + name, ok: !String(v).startsWith("failed"), detail: String(v).slice(0, 300), cost_microusd: 0, ms: took[name] ?? 0 }));
   await d.db.insert("brain_health", { trigger: "schedule", store_code: d.market, ok: stepLines.every((x) => x.ok), results: stepLines, cost_microusd: 0 }).catch(() => {});
   return { day: today, brief, proposals: proposals.length, steps };
 }
