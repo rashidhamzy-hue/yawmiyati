@@ -233,6 +233,8 @@ for the order site: Saudi Arabia shows 1,104 and has **73 waiting for "add all"*
   13593 and 13655 are inside the owner's 30% and 22830 is at the limit: **for Duet in January**. 21904 would have to go under Taager's minimum.
 - **Oman** (run `ba75fca4`): of 5, none. 18991 (Quran fridge magnet) is refused: four different devices on the photos, surah and reciter random. 16041,
   21454 and 21784 are dearer than shops. 11970 is blocked only by Souq Waffar, which is not a market check: **for Duet in January**.
+- **Iraq** (run `705b89ce`): of 3, one is published (18089, a petrol earth auger; Taager writes its fuel ratio the wrong way round, so the page leaves it
+  out). 15692 is dearer than a shop. 18569 is blocked only by Souq Waffar: **for Duet in January**.
 
 ### Picks of 6 December that were never built
 
