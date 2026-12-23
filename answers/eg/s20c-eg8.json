@@ -1,0 +1,58 @@
+[
+ {
+  "batch_id": "session_9d1db4e5-a746-483d-9b1d-6ece0abf8ad8",
+  "custom_id": "c_10813_14654",
+  "answer": {
+   "refused": "PICTURE: the two off-white pillowcases appear only on photos with an offer text (عرض 2); the other photos show one grey or black pillowcase"
+  }
+ },
+ {
+  "batch_id": "session_9d1db4e5-a746-483d-9b1d-6ece0abf8ad8",
+  "custom_id": "x_10813_14654",
+  "answer": {
+   "refused": "PICTURE: the two off-white pillowcases appear only on photos with an offer text (عرض 2); the other photos show one grey or black pillowcase"
+  }
+ },
+ {
+  "batch_id": "session_9d1db4e5-a746-483d-9b1d-6ece0abf8ad8",
+  "custom_id": "c_13602_17905",
+  "answer": {
+   "refused": "PICTURE: both photos showing two printers carry an offer badge (عرض قطعتين, عرض 2x); the others show one printer"
+  }
+ },
+ {
+  "batch_id": "session_9d1db4e5-a746-483d-9b1d-6ece0abf8ad8",
+  "custom_id": "x_13602_17905",
+  "answer": {
+   "refused": "PICTURE: both photos showing two printers carry an offer badge (عرض قطعتين, عرض 2x); the others show one printer"
+  }
+ },
+ {
+  "batch_id": "session_9d1db4e5-a746-483d-9b1d-6ece0abf8ad8",
+  "custom_id": "c_19777_24113",
+  "answer": {
+   "refused": "PICTURE: two sofa covers arrive but the photos show one covered sofa and a fabric close-up"
+  }
+ },
+ {
+  "batch_id": "session_9d1db4e5-a746-483d-9b1d-6ece0abf8ad8",
+  "custom_id": "x_19777_24113",
+  "answer": {
+   "refused": "PICTURE: two sofa covers arrive but the photos show one covered sofa and a fabric close-up"
+  }
+ },
+ {
+  "batch_id": "session_9d1db4e5-a746-483d-9b1d-6ece0abf8ad8",
+  "custom_id": "c_21629_25966",
+  "answer": {
+   "refused": "PICTURE: the only photo carries gift and limited-time offer text (هدية, عرض لفترة محدودة) and draws two brushes while one arrives"
+  }
+ },
+ {
+  "batch_id": "session_9d1db4e5-a746-483d-9b1d-6ece0abf8ad8",
+  "custom_id": "x_21629_25966",
+  "answer": {
+   "refused": "PICTURE: the only photo carries gift and limited-time offer text (هدية, عرض لفترة محدودة) and draws two brushes while one arrives"
+  }
+ }
+]
