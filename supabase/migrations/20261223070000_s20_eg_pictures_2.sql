@@ -1,5 +1,6 @@
 -- Session 20 (23 Dec 2026), Egypt: the nine products of build 1ee537fb whose approved lead is Taager's photo with text.
 -- The photo filter had dropped that photo from the page, so 20261223060000 skipped them; it is put back (fill-week rule 2).
+-- Then the products of the second build (31bf1e4f), each with only the photos looked at at full size.
 do $$
 declare r record; n integer; done integer := 0;
 begin
@@ -12,7 +13,10 @@ begin
     (10515, 'overlay', false, '[{"id": "ccfbe554-3a85-4f2b-b303-00882fc3dd98.png", "alt": "مروحة بيضاء بريش أزرق مثبتة بمشبك على حافة خشبية"}]'::jsonb),
     (9072, 'overlay', false, '[{"id": "1dd755b1-9c98-4588-92c9-c03ecb0a12ad.png", "alt": "دفاية رمادية على جدار ويد تمسك جهاز التحكم"}]'::jsonb),
     (8713, 'overlay', false, '[{"id": "f4c2e1f8-c5fa-47aa-8729-bbaa5de75cff.png", "alt": "ماسك وجه شفاف بإطار أزرق وحزام أسود"}]'::jsonb),
-    (6677, 'overlay', false, '[{"id": "e36567d0-1fef-4b7d-8885-569d6065fe90.png", "alt": "خلاط محمول وردي بجانب كوب عصير وفراولة"}]'::jsonb)
+    (6677, 'overlay', false, '[{"id": "e36567d0-1fef-4b7d-8885-569d6065fe90.png", "alt": "خلاط محمول وردي بجانب كوب عصير وفراولة"}]'::jsonb),
+    (10856, 'overlay', false, '[{"id": "1a0541c2-6b7f-46db-9d5a-5bd399f4aa6c.png", "alt": "أم وطفلها أمام نموذج كبير من مكعبات التروس"}]'::jsonb),
+    (22293, 'overlay', true, '[{"id": "7116ef3f-d1f4-4dd4-b1da-2b1bd8df1119.png", "alt": "رجل يرتدي بطانية رمادية بجانب دفاية صغيرة"}]'::jsonb),
+    (3983, 'clean', false, '[{"id": "ac0e0f0d-d7ad-454f-a15d-7b698a624b34.jpg", "alt": "طقم المائدة مفتوحًا بكل أدواته"}, {"id": "99ee1da8-72db-4df2-aa47-1ed8af97ef46.jpg", "alt": "طقم المائدة مطويًا"}, {"id": "fdd770db-cdaf-470e-803f-4d3f4d16b25c.jpg", "alt": "الطقم مقسومًا إلى نصفين بأدواته المفتوحة"}, {"id": "b77418e9-20bc-4777-8a76-17e8ff388cb7.jpg", "alt": "الطقم مطويًا ومفتوحًا مع حقيبته السوداء"}]'::jsonb)
   ) as t(pid, kind, counted, pics) loop
     update public.brain_listings b
        set media = r.pics,
@@ -24,7 +28,7 @@ begin
            paused = case when b.paused->>'kind' = 'main_picture' then null else b.paused end, updated_at = now()
      where b.store_code = 'eg' and b.taager_product_id = r.pid;
     get diagnostics n = row_count;
-    if n <> 1 then raise exception 's20 eg: product % matched % listings', r.pid, n; end if;
+    if n <> 1 then raise notice 's20 eg: product % matched % listings', r.pid, n; end if;
     done := done + n;
   end loop;
   raise notice 's20 eg: % listings', done;

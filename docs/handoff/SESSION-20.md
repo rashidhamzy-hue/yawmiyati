@@ -189,3 +189,8 @@ Every undecided Egypt product was read. 318 were left out before a build:
 
 Pictures: migration `20261223060000` ([PR 705](https://github.com/rashidhamzy-hue/yawmiyati/pull/705)).
 It pinned 31; for the other nine the photo filter had dropped the approved photo (Taager's photo with text), so `20261223070000` puts it back.
+
+Second build `31bf1e4f`: 15 products worth a second look; 7 fell out on known shop prices, 8 were looked at. **3 published**: 3983 (folding cutlery, 6 in 1),
+10856 (spinning gear blocks), 22293 (heater with a wearable blanket). 10601 (solar light with a power bank) needs 51% over the minimum and waits for Duet.
+Refused: 10479 (the only photo cuts the lid), 14348 (the title says olive, the photo leads with black and white), 16478 (two versions in the photos), 17176
+(Taager gives a two-word name and nothing else).
