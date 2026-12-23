@@ -1,0 +1,342 @@
+[
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_12746_16974",
+  "answer": {
+   "refused": "PICTURE: three light units arrive, but the photos show four, nine, ten or one unit, or only the closed box; none shows the three units with the remote"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_12746_16974",
+  "answer": {
+   "refused": "PICTURE: three light units arrive, but the photos show four, nine, ten or one unit, or only the closed box; none shows the three units with the remote"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_13206_17494",
+  "answer": {
+   "refused": "PICTURE: the data lists one lock, while every photo shows two locks or is a collage of the same lock or of details"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_13206_17494",
+  "answer": {
+   "refused": "PICTURE: the data lists one lock, while every photo shows two locks or is a collage of the same lock or of details"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_13223_17511",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"كريم الشفاه بخلاصة الرمان لترطيب ومظهر أكثر امتلاءً\", \"benefit_line\": \"يرطّب الشفاه الجافة ويمنحها مظهرًا ناعمًا وأكثر امتلاءً.\", \"subtitle\": \"كريم خفيف للشفاه بخلاصة الرمان في أنبوب 50 غرام.\", \"bullets\": [\"خلاصة الرمان ترطّب الشفاه الجافة\", \"قوام خفيف لا يترك إحساسًا دهنيًا\", \"يُستخدم قبل أحمر الشفاه أو بعده\", \"أنبوب عملي بغطاء يسهل حمله في الحقيبة\"], \"specs\": [{\"label\": \"الحجم\", \"value\": \"50 غرام\"}, {\"label\": \"المكوّن الأساسي\", \"value\": \"خلاصة الرمان\"}], \"in_box\": [\"أنبوب كريم الشفاه بخلاصة الرمان\"], \"how_to_use\": [\"نظّف الشفاه وجفّفها.\", \"وزّع طبقة رقيقة من الكريم على الشفاه.\", \"انتظر عدة دقائق حتى يُمتص، ثم ضع أحمر الشفاه إن رغبت.\", \"أوقف الاستخدام إذا ظهر تهيّج، وأبعد الكريم عن متناول الأطفال.\"], \"description\": \"كريم للشفاه بخلاصة الرمان يرطّب الشفاه الجافة ويجعل مظهرها أنعم وأكثر امتلاءً. قوامه خفيف ولا يترك طبقة دهنية.\\n\\nتوزّع منه طبقة رقيقة على شفاه نظيفة، ويمكن استخدامه وحده أو مع أحمر الشفاه.\", \"faq\": [{\"q\": \"هل يمكن استخدام الكريم مع أحمر الشفاه؟\", \"a\": \"نعم، يمكن وضع الكريم قبل أحمر الشفاه أو بعده.\"}, {\"q\": \"ما المكوّن الأساسي في كريم الشفاه؟\", \"a\": \"المكوّن الأساسي هو خلاصة الرمان، وهي ترطّب الشفاه.\"}, {\"q\": \"ما حجم الأنبوب؟\", \"a\": \"حجم أنبوب كريم الشفاه 50 غرام.\"}, {\"q\": \"كيف يُستخدم كريم الشفاه؟\", \"a\": \"توزّع طبقة رقيقة منه على شفاه نظيفة وجافة، ثم تُترك عدة دقائق حتى تُمتص.\"}], \"seo\": {\"title\": \"كريم الشفاه بخلاصة الرمان 50 غرام\", \"meta_description\": \"كريم خفيف للشفاه بخلاصة الرمان يرطّب الشفاه الجافة ويمنحها مظهرًا أنعم وأكثر امتلاءً، في أنبوب 50 غرام.\", \"keywords\": [\"كريم الشفاه\", \"مرطب شفاه بالرمان\", \"مكبر الشفاه\", \"ترطيب الشفاه\", \"كريم شفاه للجفاف\", \"العناية بالشفاه\", \"lip booster\", \"lip plumper\", \"مرطب الشفاه الجافة\"], \"slug\": \"pomegranate-lip-booster-cream\"}, \"image_alt\": [], \"category\": \"beauty\", \"tags\": [\"كريم الشفاه\", \"ترطيب\", \"خلاصة الرمان\"], \"upsell_angle\": \"أحمر شفاه أو منتجات العناية بالوجه\", \"unverified_or_removed_claims\": [\"instant filler and Botox alternative\", \"permanently enlarges the lips\", \"fills lines around the lips\", \"sun protection\", \"hypoallergenic\", \"free of parabens and preservatives\", \"lasts up to 8 hours\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_13223_17511",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"d4cb7aeb-f30f-471f-b507-398ae118a8a9.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"أنبوب كريم للشفاه وعلبته وفوقهما صور شفاه\"}, {\"id\": \"f0414d0a-e4ba-43c3-8988-5af2d820a074.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"أنبوب كريم للشفاه وعلبته وصورتان للشفاه\"}, {\"id\": \"1d3f38ca-a6a3-408b-8ca2-06317c465500.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"أنبوب كريم للشفاه بجانب علبتين حمراوين\"}, {\"id\": \"7ed00376-cf8a-467b-ad22-52a7b506249a.jpg\", \"kind\": \"text\", \"main\": false, \"best\": true, \"alt\": \"أنبوب كريم للشفاه أحمر وأصفر على خلفية وردية\"}, {\"id\": \"9018214a-db40-49ac-9660-58d269fb7147.jpg\", \"kind\": \"promo\", \"main\": false, \"best\": false, \"alt\": \"امرأة أمام مرآة تمسك أنبوب كريم للشفاه\"}, {\"id\": \"e4a3d1fe-2483-4b00-a16c-41f909465f47.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"وجه امرأة في مرآة مع أنبوب كريم للشفاه\"}, {\"id\": \"f4a93a63-b049-49bb-845f-2d7025c16298.jpg\", \"kind\": \"clean\", \"main\": false, \"best\": false, \"alt\": \"امرأة تقرّب أنبوب كريم من شفتيها\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_13396_17685",
+  "answer": {
+   "refused": "PICTURE: one photo shows only the USB receiver and the other a close-up of part of the mouse; no photo shows the whole mouse"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_13396_17685",
+  "answer": {
+   "refused": "PICTURE: one photo shows only the USB receiver and the other a close-up of part of the mouse; no photo shows the whole mouse"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_13558_17859",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"مفرمة وعجانة DLC كهربائية بوعاء 6 لترات و3 سرعات\", \"benefit_line\": \"تفرم اللحم وتعجن العجين في وعاء واحد كبير.\", \"subtitle\": \"جهاز كهربائي للفرم والعجن بوعاء من الستانلس ستيل.\", \"bullets\": [\"وعاء سعته 6 لترات يكفي لتحضير كميات كبيرة\", \"3 سرعات تختار منها ما يناسب المكونات\", \"شفرات من الستانلس ستيل المقاوم للصدأ\", \"قاعدة مانعة للانزلاق تثبّت الجهاز أثناء العمل\", \"أجزاء سهلة الفك للتنظيف بعد الاستخدام\"], \"specs\": [{\"label\": \"الموديل\", \"value\": \"DLC-39408\"}, {\"label\": \"السعة\", \"value\": \"6 لترات\"}, {\"label\": \"عدد السرعات\", \"value\": \"3\"}, {\"label\": \"الخامات\", \"value\": \"ستانلس ستيل وزجاج وبلاستيك\"}, {\"label\": \"الأبعاد\", \"value\": \"25.5 × 25.5 × 38 سم\"}, {\"label\": \"الوزن\", \"value\": \"4 كجم\"}, {\"label\": \"الجهد\", \"value\": \"220 فولت\"}], \"in_box\": [\"مفرمة DLC\", \"وعاء ستانلس ستيل بسعة 6 لترات\", \"غطاء بلاستيكي شفاف\", \"شفرات فرم من الستانلس ستيل\", \"قاعدة مانعة للانزلاق\", \"كابل كهربائي\", \"دليل الاستخدام\"], \"how_to_use\": [\"ثبّت الوعاء على القاعدة، ثم ركّب الشفرات بحذر.\", \"ضع المكونات وأغلق الغطاء، ثم أوصل الجهاز بالكهرباء.\", \"اختر السرعة المناسبة حتى تصل إلى القوام المطلوب.\", \"افصل الكهرباء قبل فتح الغطاء أو لمس الشفرات، وأبعد الجهاز عن متناول الأطفال.\"], \"description\": \"مفرمة وعجانة كهربائية من DLC تساعدك على فرم اللحم وتحضير العجين في جهاز واحد. وعاؤها من الستانلس ستيل وسعته 6 لترات، فيناسب الأسرة والعزائم.\\n\\nتختار بين 3 سرعات حسب المكونات، وتبقى المفرمة ثابتة على قاعدتها المانعة للانزلاق. وبعد العمل تُفك أجزاؤها بسهولة للتنظيف.\", \"faq\": [{\"q\": \"كم تبلغ سعة وعاء المفرمة؟\", \"a\": \"سعة الوعاء 6 لترات، وهي تكفي لتحضير كميات كبيرة.\"}, {\"q\": \"هل تصلح المفرمة للعجن أيضًا؟\", \"a\": \"نعم، الجهاز مفرمة وعجانة معًا، فيمكنك استخدامه للحم وللعجين.\"}, {\"q\": \"مم صُنعت الشفرات؟\", \"a\": \"الشفرات مصنوعة من الستانلس ستيل المقاوم للصدأ.\"}, {\"q\": \"كيف أنظّف المفرمة؟\", \"a\": \"افصلها عن الكهرباء أولًا، ثم فك أجزاءها ونظّف الوعاء والشفرات بحذر.\"}], \"seo\": {\"title\": \"مفرمة وعجانة DLC كهربائية 6 لترات\", \"meta_description\": \"مفرمة وعجانة كهربائية من DLC بوعاء ستانلس ستيل سعته 6 لترات و3 سرعات، لفرم اللحم وتحضير العجين.\", \"keywords\": [\"مفرمة لحم كهربائية\", \"مفرمة وعجانة\", \"مفرمة DLC\", \"عجانة كهربائية\", \"مفرمة 6 لتر\", \"كبة كهربائية\", \"مفرمة ستانلس ستيل\", \"meat mincer\", \"DLC-39408\"], \"slug\": \"dlc-39408-mincer-mixer-6l\"}, \"image_alt\": [], \"category\": \"kitchen\", \"tags\": [\"مفرمة\", \"عجانة\", \"أجهزة المطبخ\"], \"upsell_angle\": \"علب لحفظ الطعام أو أدوات العجن والخبز\", \"unverified_or_removed_claims\": [\"two-year warranty\", \"motor power (the sources state 1000 and 600 watts)\", \"suitable for restaurants and hotels\", \"continuous use without problems\", \"overheating protection\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_13558_17859",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"5073fee0-305a-4e99-b691-a0cf6de54e62.jpg\", \"kind\": \"promo\", \"main\": false, \"best\": false, \"alt\": \"علبة مفرمة وعجانة DLC عليها صورة الجهاز\"}, {\"id\": \"5a0b80c3-43d3-4148-9900-3e7e251cf6de.jpg\", \"kind\": \"promo\", \"main\": false, \"best\": false, \"alt\": \"مفرمة DLC خضراء فاتحة حولها صور ومواصفات\"}, {\"id\": \"05bf21fd-bfe2-460d-870a-994bc605e903.jpg\", \"kind\": \"promo\", \"main\": false, \"best\": false, \"alt\": \"مفرمة DLC خضراء فاتحة مع شارة ضمان\"}, {\"id\": \"750c24ab-62c9-43a4-8f5a-3c9e15fd3812.jpg\", \"kind\": \"text\", \"main\": false, \"best\": true, \"alt\": \"مفرمة DLC خضراء فاتحة بمقبض وغطاء شفاف\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_17471_21807",
+  "answer": {
+   "refused": "PICTURE: every photo carries a one-year warranty badge or line"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_17471_21807",
+  "answer": {
+   "refused": "PICTURE: every photo carries a one-year warranty badge or line"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_18908_23244",
+  "answer": {
+   "refused": "PICTURE: the only photo is a collage of the same small shaver in four scenes, not one view of what arrives"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_18908_23244",
+  "answer": {
+   "refused": "PICTURE: the only photo is a collage of the same small shaver in four scenes, not one view of what arrives"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_20310_24646",
+  "answer": {
+   "refused": "PICTURE: the only photo with both pieces carries offer, free gift, warranty and medical wording; the others cut the machine or show one piece"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_20310_24646",
+  "answer": {
+   "refused": "PICTURE: the only photo with both pieces carries offer, free gift, warranty and medical wording; the others cut the machine or show one piece"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_20453_24789",
+  "answer": {
+   "refused": "DATA: the title sells a power bank battery, the description is one bare 21700 cell; the photos show a case that is not listed and the only other view carries garbled generated text"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_20453_24789",
+  "answer": {
+   "refused": "DATA: the title sells a power bank battery, the description is one bare 21700 cell; the photos show a case that is not listed and the only other view carries garbled generated text"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_21063_25400",
+  "answer": {
+   "refused": "PICTURE: both photos carry offer and free gift wording"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_21063_25400",
+  "answer": {
+   "refused": "PICTURE: both photos carry offer and free gift wording"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_21544_25881",
+  "answer": {
+   "refused": "NEVER-SOLD: the speaker copies the look of a known luxury car, with its grille and winged bonnet emblem"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_21544_25881",
+  "answer": {
+   "refused": "NEVER-SOLD: the speaker copies the look of a known luxury car, with its grille and winged bonnet emblem"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_21617_25954",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"ماكينة حلاقة HAOHAN لاسلكية للشعر واللحية مقاومة للماء\", \"benefit_line\": \"تحلق الشعر وتهذّب اللحية والشارب من دون سلك يقيّد حركتك.\", \"subtitle\": \"ماكينة سوداء قابلة للشحن بشفرة من السيراميك والستانلس ستيل.\", \"bullets\": [\"شفرة من السيراميك والستانلس ستيل لقص دقيق\", \"تعمل حتى 90 دقيقة بعد الشحن\", \"مقاومة للماء بمعيار IPX7 لتنظيف أسهل\", \"إضاءة أمامية تُظهر تفاصيل الحلاقة\", \"تُشحن بكابل USB-C المرفق\"], \"specs\": [{\"label\": \"نوع الشفرة\", \"value\": \"سيراميك وستانلس ستيل\"}, {\"label\": \"مدة التشغيل\", \"value\": \"90 دقيقة\"}, {\"label\": \"سعة البطارية\", \"value\": \"600 مللي أمبير\"}, {\"label\": \"مقاومة الماء\", \"value\": \"IPX7\"}, {\"label\": \"منفذ الشحن\", \"value\": \"USB-C\"}, {\"label\": \"اللون\", \"value\": \"أسود\"}, {\"label\": \"الأبعاد\", \"value\": \"20 × 9.8 × 6.8 سم\"}], \"in_box\": [\"ماكينة الحلاقة\", \"كابل شحن USB-C\", \"فرشاة تنظيف\", \"أمشاط تحديد طول الشعر\", \"دليل الاستخدام\"], \"how_to_use\": [\"اشحن الماكينة بكابل USB-C قبل أول استخدام.\", \"ركّب المشط المناسب للطول المطلوب، ثم شغّل الماكينة.\", \"بعد الحلاقة نظّف الشفرة بالفرشاة، ثم اشطفها بالماء.\", \"لا تستخدمه على جلد مجروح أو متهيّج، وأبعده عن متناول الأطفال.\"], \"description\": \"ماكينة حلاقة لاسلكية من HAOHAN لقص الشعر وتهذيب اللحية والشارب. شفرتها من السيراميك والستانلس ستيل، وفي مقدمتها إضاءة تساعدك على رؤية التفاصيل.\\n\\nتعمل البطارية حتى 90 دقيقة، وتُشحن خلال ساعة ونصف. ومقاومتها للماء تجعل تنظيفها سهلًا بعد كل حلاقة.\", \"faq\": [{\"q\": \"كم تعمل ماكينة الحلاقة بعد الشحن؟\", \"a\": \"تعمل الماكينة حتى 90 دقيقة، ويستغرق شحنها ساعة ونصف.\"}, {\"q\": \"هل يمكن غسل الماكينة بالماء؟\", \"a\": \"نعم، الماكينة مقاومة للماء بمعيار IPX7، ويمكن شطفها لتنظيفها بعد الاستخدام.\"}, {\"q\": \"هل تصلح الماكينة للحية والشارب؟\", \"a\": \"نعم، تصلح لقص الشعر ولتهذيب اللحية والشارب.\"}, {\"q\": \"كيف تُشحن ماكينة الحلاقة؟\", \"a\": \"تُشحن بكابل USB-C المرفق معها.\"}], \"seo\": {\"title\": \"ماكينة حلاقة HAOHAN لاسلكية مقاومة للماء\", \"meta_description\": \"ماكينة حلاقة لاسلكية من HAOHAN للشعر واللحية، بشفرة من السيراميك والستانلس ستيل وتشغيل حتى 90 دقيقة.\", \"keywords\": [\"ماكينة حلاقة\", \"ماكينة حلاقة رجالية\", \"ماكينة حلاقة لاسلكية\", \"ماكينة تهذيب اللحية\", \"ماكينة حلاقة مقاومة للماء\", \"ماكينة قص الشعر\", \"hair clipper\", \"beard trimmer\", \"HAOHAN\"], \"slug\": \"haohan-cordless-hair-beard-clipper\"}, \"image_alt\": [], \"category\": \"grooming\", \"tags\": [\"ماكينة حلاقة\", \"لحية\", \"عناية الرجل\"], \"upsell_angle\": \"مرآة حلاقة أو زيت للحية\", \"unverified_or_removed_claims\": [\"two-year warranty\", \"LCD screen (the photos show only an indicator light)\", \"number of combs (three in one line, one shown)\", \"foil shaving head and oil bottle appear in photos but not in the listed contents\", \"cuts without heating\", \"salon results\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_21617_25954",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"7689017a-4940-4d49-b018-cf54d26b556e.jpg\", \"kind\": \"text\", \"main\": false, \"best\": true, \"alt\": \"ماكينة حلاقة سوداء مائلة وأمامها كابل شحن\"}, {\"id\": \"dcc44cdd-29fe-4a4d-8530-2fac97b5f83d.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"رأس ماكينة حلاقة سوداء بشفرة معدنية\"}, {\"id\": \"c7e48e49-e7dd-4c86-884e-53318aa1be89.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"رأس حلاقة شبكي مركّب على ماكينة سوداء\"}, {\"id\": \"86f2902c-18f8-49fc-bb3b-fd6378ac5c4b.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"ماكينة حلاقة سوداء برأسين مختلفين جنبًا إلى جنب\"}, {\"id\": \"b4bb4c82-c337-49a0-9ab1-729ea6b31830.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"ماكينة حلاقة سوداء مع رأس إضافي ومشط وفرشاة وكابل\"}, {\"id\": \"813bea90-b90a-49a3-b67c-2bbd562fd133.png\", \"kind\": \"promo\", \"main\": false, \"best\": false, \"alt\": \"ماكينة حلاقة سوداء مع محتوياتها وشارة ضمان\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_22325_26664",
+  "answer": {
+   "refused": "NEVER-SOLD: the photos carry the Motorola name and logo while the data says a generic brand"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_22325_26664",
+  "answer": {
+   "refused": "NEVER-SOLD: the photos carry the Motorola name and logo while the data says a generic brand"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_22431_26770",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"كرات النفثالين المعطرة لحماية الملابس المخزنة من العث\", \"benefit_line\": \"تساعد على حماية ملابسك من العث طوال فترة التخزين.\", \"subtitle\": \"كيس 100 جرام من كرات النفثالين للخزائن وحقائب السفر.\", \"bullets\": [\"تساعد على إبعاد العث عن الملابس والأقمشة\", \"رائحة معطرة تخفّف روائح الأماكن المغلقة\", \"كرات صغيرة يسهل توزيعها في الخزائن\", \"تناسب حقائب السفر وصناديق الملابس الموسمية\"], \"specs\": [{\"label\": \"العلامة التجارية\", \"value\": \"HAPPY DEER\"}, {\"label\": \"النوع\", \"value\": \"كرات نفثالين معطرة\"}, {\"label\": \"الوزن الصافي\", \"value\": \"100 جرام\"}, {\"label\": \"بلد الصنع\", \"value\": \"الصين\"}], \"in_box\": [\"كيس كرات نفثالين بوزن 100 جرام\"], \"how_to_use\": [\"افتح طرف الغلاف الخارجي، أو اثقبه ثقوبًا صغيرة وفق تعليمات العبوة.\", \"وزّع الكرات داخل الخزانة أو حقيبة السفر.\", \"اغسل يديك جيدًا بعد لمس الكرات، ولا تخلطها بمبيدات حشرية أخرى.\", \"احفظها في مكان بارد، بعيدًا عن متناول الأطفال وعن الطعام والأواني والألعاب.\"], \"description\": \"كرات نفثالين معطرة من HAPPY DEER تساعد على حماية الملابس الشتوية والأقمشة من العث أثناء تخزينها، وتخفّف روائح الخزائن المغلقة.\\n\\nتوزّع الكرات في الخزانة أو حقيبة السفر بسهولة. وهي مادة طاردة للحشرات، لذلك تُحفظ دائمًا بعيدًا عن الأطفال والطعام.\", \"faq\": [{\"q\": \"مم تتكوّن الكرات؟\", \"a\": \"هي كرات نفثالين معطرة تُستخدم لإبعاد العث عن الملابس.\"}, {\"q\": \"أين توضع كرات النفثالين؟\", \"a\": \"توضع داخل الخزائن أو حقائب السفر أو صناديق الملابس المخزنة.\"}, {\"q\": \"هل هي آمنة قرب الأطفال؟\", \"a\": \"لا، يجب حفظ كرات النفثالين بعيدًا عن متناول الأطفال وعن ألعابهم.\"}, {\"q\": \"كم يزن الكيس؟\", \"a\": \"الوزن الصافي للكيس 100 جرام.\"}], \"seo\": {\"title\": \"كرات النفثالين لحماية الملابس من العث\", \"meta_description\": \"كرات نفثالين معطرة في كيس 100 جرام تساعد على حماية الملابس المخزنة من العث داخل الخزائن وحقائب السفر.\", \"keywords\": [\"كرات النفثالين\", \"كرات الكافور للملابس\", \"نفثالين للملابس\", \"طارد العث\", \"حماية الملابس من العث\", \"تخزين الملابس الشتوية\", \"معطر خزانة الملابس\", \"mothballs\", \"naphthalene balls\"], \"slug\": \"naphthalene-moth-balls-100g\"}, \"image_alt\": [], \"category\": \"organize\", \"tags\": [\"نفثالين\", \"تخزين الملابس\", \"طارد العث\"], \"upsell_angle\": \"صناديق تخزين الملابس أو أكياس حفظ الأغطية\", \"unverified_or_removed_claims\": [\"the supplier title says camphor; the pack and the specifications say naphthalene\", \"repels all insects\", \"use in bathrooms\", \"certain protection\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_22431_26770",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"b7984f18-8b28-419b-a7df-7aebd4dd4db8.png\", \"kind\": \"text\", \"main\": false, \"best\": true, \"alt\": \"كيس كرات نفثالين HAPPY DEER على سطح رخامي\"}, {\"id\": \"685b6279-ee1d-4170-9e6a-e4711cc9b4d9.png\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"كيس كرات نفثالين بجانب ملابس مطوية وصندوق\"}, {\"id\": \"bf66e311-ea87-444b-b158-e6f12fa035de.png\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"كيس كرات نفثالين أمام صندوق تخزين ملابس\"}, {\"id\": \"4571fda2-d333-4035-baff-596fd3d3ccf3.png\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"يد بقفاز تضع كرات بين ملابس في صندوق\"}, {\"id\": \"438c9f88-12df-4e2c-ac31-59af86a37778.png\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"يد بقفاز توزّع كرات فوق ملابس في صندوق شفاف\"}, {\"id\": \"4d8f1759-6339-45be-98f7-4393fea6fe68.png\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"كرات نفثالين فوق قماش رمادي داخل صندوق\"}, {\"id\": \"da45ae4f-696c-4d45-8dcc-686ecdcff19b.png\", \"kind\": \"promo\", \"main\": false, \"best\": false, \"alt\": \"امرأة تضع كرات النفثالين بين الملابس مع نصوص دعائية\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_22493_26832",
+  "answer": {
+   "refused": "PICTURE: every photo carries a two-year warranty badge or warranty wording"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_22493_26832",
+  "answer": {
+   "refused": "PICTURE: every photo carries a two-year warranty badge or warranty wording"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_22633_26972",
+  "answer": {
+   "refused": "PICTURE: every photo carries a one-year warranty badge"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_22633_26972",
+  "answer": {
+   "refused": "PICTURE: every photo carries a one-year warranty badge"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_23164_27503",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"سلسلة إضاءة خارجية JAWAY بطول 10 أمتار و10 لمبات LED\", \"benefit_line\": \"إضاءة دافئة تزيّن الحديقة والشرفة وجلسات المساء.\", \"subtitle\": \"سلك أسود بحلقات تعليق ولمبات مقاومة للماء.\", \"bullets\": [\"10 لمبات LED بضوء دافئ على سلك واحد\", \"مقاومة للماء والغبار بمعيار IP65\", \"حلقات علوية تسهّل التعليق على السقف أو الجدار\", \"يمكن وصل أكثر من سلسلة لتغطية مساحة أكبر\"], \"specs\": [{\"label\": \"طول السلك\", \"value\": \"10 أمتار\"}, {\"label\": \"عدد اللمبات\", \"value\": \"10\"}, {\"label\": \"القدرة\", \"value\": \"6 واط\"}, {\"label\": \"الجهد\", \"value\": \"220–240 فولت\"}, {\"label\": \"مقاومة الماء والغبار\", \"value\": \"IP65\"}, {\"label\": \"القابس\", \"value\": \"ثلاثي بريطاني\"}, {\"label\": \"لون السلك\", \"value\": \"أسود\"}], \"in_box\": [\"سلسلة إضاءة JAWAY بطول 10 أمتار\"], \"how_to_use\": [\"افرد السلك وتأكّد من تثبيت جميع اللمبات بإحكام.\", \"علّق السلسلة من حلقاتها العلوية.\", \"أدخل القابس الثلاثي في مقبس الكهرباء لتشغيل الإضاءة.\", \"افصل الكهرباء بعد الاستخدام، وأبعد القابس والمقبس عن الماء وعن متناول الأطفال.\"], \"description\": \"سلسلة إضاءة من JAWAY تمنح الحديقة أو الشرفة ضوءًا دافئًا في المساء. تتوزّع 10 لمبات LED على سلك أسود طوله 10 أمتار.\\n\\nتتحمّل اللمبات المطر والغبار، وتُعلّق السلسلة بسهولة من حلقاتها العلوية. وللمساحات الأكبر يمكن وصل أكثر من سلسلة معًا.\", \"faq\": [{\"q\": \"كم لمبة في سلسلة الإضاءة؟\", \"a\": \"في السلسلة 10 لمبات LED على سلك طوله 10 أمتار.\"}, {\"q\": \"هل تتحمّل السلسلة المطر؟\", \"a\": \"نعم، هي مقاومة للماء والغبار بمعيار IP65، مع إبقاء القابس والمقبس بعيدًا عن الماء.\"}, {\"q\": \"كيف تعمل سلسلة الإضاءة؟\", \"a\": \"تعمل بالكهرباء مباشرة عبر قابس ثلاثي بريطاني.\"}, {\"q\": \"هل يمكن وصل أكثر من سلسلة؟\", \"a\": \"نعم، يمكن وصل أكثر من سلسلة معًا لتغطية مساحة أكبر.\"}], \"seo\": {\"title\": \"سلسلة إضاءة خارجية 10 أمتار بلمبات LED\", \"meta_description\": \"سلسلة إضاءة خارجية من JAWAY بطول 10 أمتار و10 لمبات LED بضوء دافئ، مقاومة للماء، للحديقة والشرفة.\", \"keywords\": [\"سلسلة إضاءة خارجية\", \"لمبات زينة للحديقة\", \"إضاءة جلسات خارجية\", \"حبل إضاءة\", \"زينة البلكونة\", \"إضاءة حدائق مقاومة للماء\", \"string lights\", \"outdoor LED lights\", \"JAWAY\"], \"slug\": \"jaway-outdoor-string-lights-10m\"}, \"image_alt\": [], \"category\": \"home\", \"tags\": [\"إضاءة خارجية\", \"حديقة\", \"زينة\"], \"upsell_angle\": \"مفارش وأدوات الجلسات الخارجية\", \"unverified_or_removed_claims\": [\"saves up to 80% of electricity\", \"unbreakable bulbs\", \"long life\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_23164_27503",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"43d0f4ea-19c1-4833-b7ab-9c783d77c491.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"سلسلة لمبات دافئة معلقة فوق جلسة خارجية\"}, {\"id\": \"71e0537f-348c-406f-ac67-9c592a77c5c5.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"سلاسل لمبات مضيئة فوق حديقة وجلسة\"}, {\"id\": \"db32d1a4-290a-42a7-be89-1a5429db828c.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"لمبات دافئة معلقة في شرفة مع كرسي ونباتات\"}, {\"id\": \"b0d619d0-a24c-4c1b-b0df-8c1fcfba39cf.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"لمبات زجاجية مضيئة معلقة على سلك أسود\"}, {\"id\": \"3e0c5d94-199f-42b1-9543-9ab1551bbcea.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"لمبات مضيئة على سلك أسود أمام خلفية داكنة\"}, {\"id\": \"20b68fdc-db31-4486-a98f-bd1bf307edb0.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"لمبات عليها قطرات ماء معلقة تحت المطر\"}, {\"id\": \"5a039f20-d810-4cfa-81ee-8db73850135a.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"لمبات دافئة معلقة من حلقات على سلك أسود\"}, {\"id\": \"02d5e8aa-f932-4116-bfce-8629eda01f0f.jpg\", \"kind\": \"text\", \"main\": false, \"best\": true, \"alt\": \"سلسلة لمبات مضيئة تحت مظلة خشبية في حديقة\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_23172_27511",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"title\": \"إضاءة لاسلكية Ruay بمستشعر حركة للخزائن بطول 50 سم\", \"benefit_line\": \"تضيء الخزانة أو الممر تلقائيًا عند الحركة في الظلام.\", \"subtitle\": \"شريط أبيض قابل للشحن يُثبّت بالمغناطيس من دون حفر.\", \"bullets\": [\"مستشعر يشغّل الضوء عند الحركة في الظلام\", \"3 أوضاع للإضاءة تختار منها ما يناسبك\", \"تثبيت مغناطيسي من دون حفر الجدران\", \"بطارية تُشحن بكابل USB Type-C المرفق\", \"يُفك بسهولة عند الشحن ثم يعود إلى مكانه\"], \"specs\": [{\"label\": \"الموديل\", \"value\": \"R0289\"}, {\"label\": \"الطول\", \"value\": \"50 سم\"}, {\"label\": \"اللون\", \"value\": \"أبيض\"}, {\"label\": \"أوضاع الإضاءة\", \"value\": \"3\"}, {\"label\": \"منفذ الشحن\", \"value\": \"USB Type-C\"}, {\"label\": \"درجة الحماية\", \"value\": \"IP20\"}], \"in_box\": [\"شريط إضاءة أبيض بمستشعر حركة بطول 50 سم\", \"قطعتا تثبيت مغناطيسيتان\", \"كابل شحن USB Type-C\"], \"how_to_use\": [\"اشحن الشريط بالكامل بالكابل المرفق.\", \"ثبّت القطعتين المغناطيسيتين داخل الخزانة أو تحتها.\", \"ضع الشريط على المغناطيس وتأكّد من ثباته.\", \"اضغط الزر الجانبي واختر وضع الإضاءة المناسب.\"], \"description\": \"شريط إضاءة لاسلكي من Ruay طوله 50 سم، يضيء عند الحركة في الظلام وينطفئ بعد مغادرة المكان. يناسب خزائن الملابس والمطبخ والممرات والسلالم.\\n\\nيُثبّت بقطعتين مغناطيسيتين من دون حفر، ويُفك بسهولة لشحنه. ويمكنك اختيار وضع من 3 أوضاع للإضاءة.\", \"faq\": [{\"q\": \"هل يحتاج شريط الإضاءة إلى سلك كهرباء؟\", \"a\": \"لا، يعمل الشريط لاسلكيًا ببطارية تُشحن بكابل USB Type-C.\"}, {\"q\": \"كيف يُثبّت الشريط؟\", \"a\": \"يُثبّت بقطعتين مغناطيسيتين مرفقتين من دون حفر الجدران.\"}, {\"q\": \"أين يمكن استخدام الإضاءة؟\", \"a\": \"يمكن استخدامها داخل الخزائن وتحت خزائن المطبخ وفي الممرات والسلالم.\"}, {\"q\": \"كم وضعًا للإضاءة فيه؟\", \"a\": \"في الشريط 3 أوضاع للإضاءة مع مستشعر للحركة.\"}], \"seo\": {\"title\": \"إضاءة خزائن لاسلكية بمستشعر حركة 50 سم\", \"meta_description\": \"إضاءة لاسلكية من Ruay بطول 50 سم تعمل بمستشعر حركة، وتُثبّت بالمغناطيس من دون حفر، للخزائن والمطبخ.\", \"keywords\": [\"إضاءة خزائن لاسلكية\", \"إضاءة بمستشعر حركة\", \"إضاءة خزانة الملابس\", \"إضاءة تحت خزائن المطبخ\", \"ليد قابل للشحن\", \"إضاءة مغناطيسية\", \"motion sensor light\", \"cabinet light\", \"Ruay R0289\"], \"slug\": \"ruay-motion-sensor-cabinet-light-50cm\"}, \"image_alt\": [], \"category\": \"home\", \"tags\": [\"إضاءة\", \"مستشعر حركة\", \"خزائن\"], \"upsell_angle\": \"منظمات الخزائن أو صناديق التخزين\", \"unverified_or_removed_claims\": [\"one-year warranty\", \"free of harmful rays, easy on the eyes\", \"fast charging\"]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_23172_27511",
+  "answer": {
+   "content": [
+    {
+     "type": "text",
+     "text": "{\"pictures\": [{\"id\": \"c1c3eb3d-9dcd-498d-988a-852c56f3ee7a.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"شريط إضاءة أبيض مضيء تحت خزانة داكنة\"}, {\"id\": \"6043417d-7ddc-4a26-bbd0-415701b34ac3.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"شريط إضاءة تحت خزانة مطبخ فوق أدوات خشبية\"}, {\"id\": \"7e61c144-0554-4f95-b8db-9831b344e612.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"شريط إضاءة أبيض يضيء سطح مطبخ\"}, {\"id\": \"18bec17c-588a-485e-b042-1d46fca0aad1.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"شريط إضاءة داخل خزانة ملابس معلقة\"}, {\"id\": \"86ae5bf4-dbe5-4776-aee8-72965ccee623.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"ثلاث صور لشريط الإضاءة في المطبخ والخزانة\"}, {\"id\": \"a5a39e77-b989-4fcf-be87-a952317715bd.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"يدان تثبّتان شريط إضاءة أبيض تحت خزانة\"}, {\"id\": \"dfd2354d-0079-45ef-a49a-6b32b2edbc13.jpg\", \"kind\": \"text\", \"main\": false, \"best\": false, \"alt\": \"شريط إضاءة أبيض وكابل شحن على طاولة خشبية\"}, {\"id\": \"6710d750-404d-47de-881a-d9bd16db49ee.jpg\", \"kind\": \"text\", \"main\": false, \"best\": true, \"alt\": \"شريط إضاءة أبيض مع قطعتي تثبيت وكابل شحن\"}]}"
+    }
+   ]
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_5427_6998",
+  "answer": {
+   "refused": "NEVER-SOLD: a spring-release metal staff that the supplier offers for self-defence, which is a weapon"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_5427_6998",
+  "answer": {
+   "refused": "NEVER-SOLD: a spring-release metal staff that the supplier offers for self-defence, which is a weapon"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "c_8267_11697",
+  "answer": {
+   "refused": "DATA: two versions are shown, white paint and blue paint, and the data does not say which colour arrives"
+  }
+ },
+ {
+  "batch_id": "session_d792416e-1616-4a2f-b05c-c3542ab1081c",
+  "custom_id": "x_8267_11697",
+  "answer": {
+   "refused": "DATA: two versions are shown, white paint and blue paint, and the data does not say which colour arrives"
+  }
+ }
+]
