@@ -215,6 +215,12 @@ were different products and went out. Left out: 11051 (DENX tower fan, the same 
 under Taager's minimum, for Duet). Checks after it: pictures 0 unapproved, integrity 0, twins none; the price audit has 0 price flags (its 37 lines are
 market evidence older than two weeks, known since session 19). Database 246 MB.
 
+### Saudi Arabia, second pass: tools and car (run `3c7be132`)
+
+89 products went in, 75 needed a page and were looked at by four helpers, then by the session: **34 pass, 41 refused**. Refused by the session after a
+helper had passed them: 12294 (the wrench runs off the photo), 17145 (photo and data give two sizes), 16060 (four lenses promised, the fourth camera is
+missing from the listed contents). Most refusals are data that contradict the photos, warranty badges on every photo, and copies of tool brands.
+
 ### Picks of 6 December that were never built
 
 17 in the UAE, 6 in Oman and 18 in Iraq had been picked and then lost. Their photos were looked at today. Worth building: UAE 6407 6461 7477 13593
