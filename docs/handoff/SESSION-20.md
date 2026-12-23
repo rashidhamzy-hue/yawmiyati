@@ -396,6 +396,9 @@ ym:om:11581,11970,15738
   stores): migration `20261223270000`, with a Saudi rerun as proof.
 - **The whole Saudi loop ran past the function's 150 s** twice today (19:20 and 20:11, no health record). The standing-offers step sent all ~2,500 unchanged live
   deals back in nine batches, and each batch re-checks every offer of the store (about 40 s). Only new or changed deals are sent now (`changedOffers` in `daily.ts`).
+- The offer rules (`brain_offers_apply_rules`) checked every offer three times a night; the second and third pass now run only when something waits or changed
+  (migration `20261223290000`). **Proof run in Saudi, 20:50 UTC: 100 s in all (137 s before), store check 15 s and passing.** Watch Saudi's total as the
+  store grows: the function stops at 150 s.
 - The owner's second Taager sync of 23 Dec did not reach the database (newest catalogue 07:05 UTC).
 
 "Taager add all" (new products and the 7 leftovers; they replace every earlier block):
