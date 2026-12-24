@@ -1,0 +1,38 @@
+# Market check, 23 Dec handoff file, part 4: rows 91 to 120 (checked 24 Dec 2026)
+
+Rule (owner, 23 Dec): fail if our door price (lists 1 and 2: the price in the handoff file; list 3: our shown store price) + our delivery is more than 1.30 x (cheapest identical item + that shop's delivery). Compared in SQL; no Taager cost or minimum price is in this file. No identical item = "no match", a pass. Sourced Globally / shipped-from-abroad listings are not used. Where a shop showed no delivery fee, the handoff file's fee is counted (Egypt EGP 100, Saudi SAR 28, UAE AED 19, Iraq IQD 7,000). Shops: Egypt Noon and Jumia; Saudi Noon; UAE Noon; Iraq Miswag. Prices read in the browser on 24 Dec 2026. The same model in another colour counts as identical.
+
+**30 products: 2 pass, 20 fail, 8 no match.**
+
+| Row | Taager id | Store | Name | Verdict | Shop price with delivery | Shop | Link |
+|---|---|---|---|---|---|---|---|
+| 91 | 23095 | Egypt | Silicone cupcake mould, 6 cups | fail | EGP 184.9 (84.9 + 100 counted delivery) | Jumia | [Jumia](https://www.jumia.com.eg/ar/generic-fostudork-baking-pans-6-flower-3d-silicone-soap-mold-muffin-cup-cake-baking-tray-cake-pan-clay-craft-art-soap-diy-mould-cake-chocolate-candle-diy-mold-random-colour-134765884.html) |
+| 92 | 23096 | Egypt | Silicone waffle mould, 4 cups | fail | EGP 188 (88 + 100 counted delivery) | Jumia | [Jumia](https://www.jumia.com.eg/ar/waffle-silicone-mold-generic-mpg3820828.html) |
+| 93 | 23097 | Egypt | Silicone doughnut mould | fail | EGP 197.75 (97.75 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/food-grade-flexible-non-stick-silicone-donut-baking-mold-with-8-cavities/ZE64CFFB3214CC552842BZ/p/?o=eadbf840548ec3dd) |
+| 94 | 23099 | Egypt | Silicone ice mould, long cavities | no match | — | — | — |
+| 95 | 23100 | Egypt | Silicone pot-holder grips, "duck" shape | fail | EGP 202 (102 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/silicone-pinch-grips-for-hot-pots-and-pans-1-pair-mini-heat-resistant-oven-mitts-with-anti-slip-interior-soft-flexible-design-stain-resistant-and-dishwasher-safe-kitchen-accessories-for-home-cooks/Z6B6C6CB58807F61E6627Z/p/?o=e6aef7df58b2594e) |
+| 96 | 23103 | Egypt | Silicone spatula and brush, set of 2 | fail | EGP 260 (160 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/multifunctional-kitchen-silicone-brush-and-spatula-set-set-of-2-cooking-oil-seasoning-brush-scraper-heat-resistant-household-bbq-butter-brush-kitchen-dessert-pastry-making-baking-brushes/Z28AB727D82127754A0A5Z/p/?o=c2f07fa36174e38f) |
+| 97 | 23104 | Egypt | Carbon abrasive sponge | fail | EGP 131.85 (31.85 + 100 counted delivery) | Jumia | [Jumia](https://www.jumia.com.eg/ar/generic-taha-offer-11-carbon-sponge-for-cleaning-dish-133838430.html) |
+| 98 | 23105 | Egypt | El Cheef magic sponge | no match | — | — | — |
+| 99 | 23106 | Egypt | Children's silicone spoon and fork | fail | EGP 205.4 (105.4 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/2-pcs-baby-silicone-feeding-spoon-and-fork-set-toddler-training-cutlery-with-easy-grip-wooden-handles-soft-silicone-kids-eating-utensils-for-independent-feeding-and-daily-meals-multicolor/ZA441DEFCCD38D060F1FBZ/p/?o=b21ab59addcafe7a) |
+| 100 | 364 | Egypt | Star Master rotating night-light projector | fail | EGP 255 (155 + 100 counted delivery) | Jumia | [Jumia](https://www.jumia.com.eg/ar/generic-led-star-master-night-light-projector-rotating-starry-sky-lamp-with-galaxy-projection-romantic-sleep-light-for-kids-and-adults-bedroom-decoration-purple-134322180.html) |
+| 101 | 371 | Egypt | Magnetic mosquito door curtain | fail | EGP 259 (159 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/screen-door-curtain-magic-mesh-hands-net-magnetic-anti-mosquito-bug-divider-curtain-black-284grams/N52350012A/p/?o=a191eeb660ae8a6f) |
+| 102 | 1006 | Egypt | USB laser star light for the car interior | fail | EGP 194 (94 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/star-decoration-lamp-car-roof-flexible-usb-led-light/N33942045A/p/?o=e097e712d979c80f) |
+| 103 | 2178 | Egypt | Bubble gun | fail | EGP 169 (69 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/8-hole-electric-bubble-maker-machine-gun-toy-multicolour/N48448519A/p/?o=af0e5c225d137b9f) |
+| 104 | 3046 | Egypt | Robot that follows a drawn line | no match | — | — | — |
+| 105 | 3728 | Egypt | Travel make-up brush set in a mirror case | fail | EGP 176.18 (76.18 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/portable-makeup-brush-set-with-mirror-5-piece-travel-kit-for-face-eyes-multicolor/Z0B0BEA7D165E927A71BEZ/p/?o=c799ab95228cf78e) |
+| 106 | 7558 | Egypt | Portable air cooler | no match | — | — | — |
+| 107 | 8640 | Egypt | Engraving pen for metal, glass and wood | fail | EGP 189.1 (89.1 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/Z7BD720A5FC5AA39452F3Z/p/?o=z7bd720a5fc5aa39452f3z-1) |
+| 108 | 8679 | Egypt | Art set, 86 pieces, boys (blue case) | fail | EGP 257.5 (157.5 + 100 counted delivery) | Jumia | [Jumia](https://www.jumia.com.eg/ar/86-piece-drawing-and-coloring-art-set-with-portable-carrying-case-generic-mpg3968316.html) |
+| 109 | 8846 | Egypt | High-pressure shower head, black | fail | EGP 189 (89 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/high-pressure-5-bathing-modes-turbo-home-bath-shower-nozzle-water-heater-filter-shower-one-water-stop-function-shower-head-handheld-shower-head/Z40C252A4E65115EC4961Z/p/?o=z40c252a4e65115ec4961z-1) |
+| 110 | 9691 | Egypt | Walking camel toy with rider | pass | EGP 1,130 (1,030 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/walking-camel-with-figure-lights-and-music-song-animal-toys-for-kids/Z6BD0506E3C348851715CZ/p/?o=z6bd0506e3c348851715cz-1) |
+| 111 | 10576 | Egypt | Long Light rechargeable work light | fail | EGP 325 (225 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/emergency-solar-work-light-cob-led-long-range-light-jy-819a/Z09F4A08AA80AC5C440B8Z/p/?o=z09f4a08aa80ac5c440b8z-1) |
+| 112 | 11045 | Egypt | Magnetic gas-level indicator for gas bottles | fail | EGP 154 (54 + 100 counted delivery) | Jumia | [Jumia](https://www.jumia.com.eg/ar/magnetic-gas-level-indicator-generic-mpg732028.html) |
+| 113 | 12133 | Egypt | Key-ring power bank (Type-C and iPhone) | pass | EGP 484 (384 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/portable-charger-keychain-for-iphone-mini-emergency-power-bank-fast-charging-mobile-phone-charger-for-phone-1500mah/ZFA8B9A52B9E4CA31CA4AZ/p/?o=zfa8b9a52b9e4ca31ca4az-1) |
+| 114 | 14002 | Egypt | Baby 360-degree gyro bowl | fail | EGP 240 (140 + 100 counted delivery) | Jumia | [Jumia](https://www.jumia.com.eg/ar/generic-universal-gyro-bowl-133609905.html) |
+| 115 | 14371 | Egypt | Clear face shield mask, 2 pcs | no match | — | — | — |
+| 116 | 15964 | Egypt | Disposable bed sheet set, 3 pcs | no match | — | — | — |
+| 117 | 16064 | Egypt | Crawling crab toy | fail | EGP 299 (199 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/ZF471B4327DCEDF1A3F99Z/p/?o=ca9b12809ae29c7a) |
+| 118 | 16146 | Egypt | Spray floor mop, green | no match | — | — | — |
+| 119 | 18214 | Egypt | Self-closing door hinge | fail | EGP 219.99 (119.99 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/automatic-spring-door-closer-adjustable-tension-self-closing-mechanism-with-metal-arm-surface-mount-hardware-kit-with-screws-and-allen-key-for-home-and-office-interior-or-exterior-doors-silver/ZA9BECE3F905109B13D6EZ/p/?o=b04e726b869aa85e) |
+| 120 | 19623 | Egypt | Meat stuffer with 3 sausage tubes | no match | — | — | — |
