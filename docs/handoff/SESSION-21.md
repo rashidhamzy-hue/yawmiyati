@@ -49,3 +49,14 @@ One store at a time, at most 4 helpers; samples of at most 30 pages per store (e
 8. **UAE build** `30825dc0-110c-41b1-af4c-739a18dae213`: 23292 (hair dye set, AED 109) published. **Oman build** `7e1fad71-33d9-4d02-84ad-ad1135677d2d`: 18830 (vacuum, 20 L, OMR 28.5) published; the DENX vacuums 16183 and 21469 are other models.
 9. **Pictures**: migration `20261224070000_s21_pictures.sql` records the approved main picture and gallery of the 12 products of items 5 to 8. Eg 23101 is in
    `market-check-queue.md` for Duet.
+
+10. **Picture migration applied** (PR 731, `20261224070000`). The products published today pass the picture, gallery and section checks. Duet part 1's
+    fails are kept per product in `ceiling/eg-duet-2026-12-23.json` on `brain-session`.
+11. **Open checks on products that came back from the order site** (`20261224080000`):
+    - sa 22510 chrome spray: Taager's new photos show SAFI WAX, 450 ml; its text says GETSUN, 330 ml. Hidden until they agree.
+    - eg 18278 and 18401: set pictures looked at, every piece is shown; recorded.
+    - Seven look-alike pairs (5 Saudi, 2 Egypt) compared: different products.
+    - Products on sale whose first photo Taager has replaced: 5 looked at. eg 16027, eg 19278 and sa 15921 are the same product. **sa 18862
+      (salad spinner) and sa 12476 (mop) are now another version** (colour, size, text): page rewritten from the new data, new photos.
+    - Hidden products with new Taager photos (4 Saudi, 1 Egypt, 2 Iraq): looked at, none passes; they stay hidden.
+12. **Price audits** (05:16 to 05:31 UTC): 0 price faults in all five stores; the 99 flags are `stale_evidence` (old market reads).
