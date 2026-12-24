@@ -29,3 +29,23 @@ One store at a time, at most 4 helpers; samples of at most 30 pages per store (e
    | eg | 19382 | Four-tier kitchen stand | no details yet (the sync broke off there) |
 
    Also looked at, because their price fell since yesterday: sa 19422 (pocket camera, a copy of a DJI design), 19480 (no usable photo), 22192 (medical claim): all stay out.
+4. **Order site rerun, 05:15 to 05:27 UTC** (migration `20261224052000`). Back on sale: Egypt all 16, Saudi Arabia 7 of 9, UAE 1 of 1, Oman 0 of 4.
+   Still missing from the order site although "add all" ran: sa 23173, 23181; om 20922, 21289, 21481, 22231. The same check found three products that had
+   dropped off their order site, now hidden: ae 19486; eg 19590, 21119. All nine go back to the owner in the next "add all" blocks.
+5. **Saudi build** `274b19d6-6ada-46ef-9e9e-47aa30c51e95`: 23293 (tent, SAR 239) and 23278 (solar clip light, SAR 99) published. The look-alike hold named
+   18717 (a larger tent, 210 x 210 cm) and 15313 (a garden stake light); compared side by side, both are different products.
+6. **Duet verdicts, Egypt list part 1 (rows 1 to 30)** applied. Duet's arithmetic was checked again against 1.30x and holds.
+   - **16 fail, recorded as "dearer than market"**; none was ever on sale, so nothing came off: 93, 239, 259, 333, 467, 557, 1171, 1420, 1498, 1561, 1911,
+     2311, 2779, 2814, 2935, 4870. They are not to be built at these prices.
+   - **14 may be sold** (3 pass, 11 no identical item). **Published, 7** at the price in the file: 1200, 1748, 3720, 4279, 4372, 4811, 5028.
+   - **Not built, 6**, each for a reason of our own rules, seen on the photos or in Taager's text:
+     462 (baby jumper: two different age limits, and the hook in the photos is not included), 836 (copies a known brand's hair remover), 956 (earbuds
+     with a copied brand logo), 1986 and 1998 (lamps for vehicles; one has no usable photo, the other two different lengths), 2328 (copies a
+     Japanese brand's ear cleaner, with ear-suction claims).
+   - **Page ready but held, 1**: 1091 (magnetic neckband earphones). Taager's photo file names contain a space, which the store's picture path does not
+     accept, so the publish skipped it (`no_pictures`). 11 orderable Egypt products have such file names.
+7. **Egypt build** `08a790b6-6b15-449c-834e-fcd3ade326de`: the products of item 6 plus the new START speaker 20583 (EGP 799), published. The hold on 1748 named
+   9070 (a floodlight with a separate panel and a remote): different product. 3720 came from its finished page in run `1ee537fb-eeb8-4ba7-9634-9cf41cb7b096`.
+8. **UAE build** `30825dc0-110c-41b1-af4c-739a18dae213`: 23292 (hair dye set, AED 109) published. **Oman build** `7e1fad71-33d9-4d02-84ad-ad1135677d2d`: 18830 (vacuum, 20 L, OMR 28.5) published; the DENX vacuums 16183 and 21469 are other models.
+9. **Pictures**: migration `20261224070000_s21_pictures.sql` records the approved main picture and gallery of the 12 products of items 5 to 8. Eg 23101 is in
+   `market-check-queue.md` for Duet.

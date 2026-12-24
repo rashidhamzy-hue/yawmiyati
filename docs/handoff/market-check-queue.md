@@ -73,3 +73,11 @@ Fill in the last column: `pass`, `fail <shop> <price> <link>` (in-Saudi listing)
 # Egypt: the rest of the catalogue (15 Dec 2026)
 
 241 Egypt products wait for Duet (Noon Egypt and Jumia; 15 more with no usable picture are in `PICTURES-FOR-TAAGER-2026-12-15.md`) in `market-check-eg-queue-2026-12-15.md`.
+
+## Session 21 (24 Dec 2026), Egypt
+
+One new product needs more than 40% over Taager's minimum to earn the profit floor, so it waits for a verdict (rule: 1.30x, delivered totals).
+
+| Taager id | Product | Our price + delivery (EGP) | Duet verdict |
+|---|---|---|---|
+| 23101 | حامل مشاوي (silicone grill mat / skewer holder board) | 379 + 100 | |
