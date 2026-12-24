@@ -78,3 +78,12 @@ sa 23173, 23181 and om 20922, 21289, 21481, 22231 were in earlier blocks and sti
 
 **Next**: Egypt and Iraq need a new Taager sync (Taager signed the session out during Egypt, after about 300 of 1,117 products; Iraq never ran). Then: their new
 products, eg 19382, and sa 23285 (its price table says SAR 1,000 for one piece). Duet: parts 2 and later; the pages of 10601, 18485 and 19699 are ready; eg 23101 is in the queue.
+
+### Second sync, order-site rerun and the photo-name fix (24 Dec, 06:20 UTC)
+
+- The owner's second sync is complete: Egypt 1,135 of 1,135, Iraq 615 of 615, Saudi Arabia 4,392, UAE 338, Oman 306.
+- The order-site checks run again for all stores (`20261224085000_s21_rerun_after_second_sync.sql`).
+- **Photo names.** The storefront, the functions and the publish accepted only `<uuid>.jpg` in small letters. They now also take capital
+  endings (`.PNG`, `.JPG`), old names with an encoded space (`01MSSS99%201.png`) and photos under Taager's old storage address
+  (the media host serves them). About 87 products have such a photo (Saudi Arabia 32, UAE 11, Oman 4, Egypt 36, Iraq 4).
+  Code: `media-url.ts` (one rule for all). Database: `20261224090000_s21_picture_names.sql`, applied only after the code is live.

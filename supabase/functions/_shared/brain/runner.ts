@@ -17,7 +17,7 @@ import { batchId, batchResults, callClaude, createBatch, estimateMax, extractJso
 import { pageFacts, settleReview, type ReviewProblem } from "./page-review.ts";
 import { WRITER_RULES_VERSION, contentPrompt, contentSourceText, evidenceRows, mappingPrompt, parseContent, parseMapping, parseResearch, researchPrompt, type SetPiece } from "./prompts.ts";
 import type { Db } from "./db.ts";
-import { mediaUrl } from "./media-url.ts";
+import { mediaUrl, supplierPictureId } from "./media-url.ts";
 
 export type WooCreds = { origin: string; key: string; secret: string };
 export type Deps = {
@@ -567,7 +567,7 @@ function contentInputs(run: Run, settings: Settings, m: MarketFacts, a: Analysis
   return { ctx, facts, sourceText: contentSourceText(o, ctx) + (pieceText ? " " + pieceText : ""), setPieces };
 }
 /** Taager picture ids of an offer (at most 12), for the picture rule. */
-const pictureIds = (o: OfferRow) => o.images.map((i) => /^https:\/\/media\.taager\.com\/([0-9a-f-]{36}\.(?:jpe?g|png|webp))$/.exec(i.src)?.[1]).filter((x): x is string => !!x).slice(0, 12);
+const pictureIds = (o: OfferRow) => o.images.map((i) => supplierPictureId(i.src)).filter((x): x is string => !!x).slice(0, 12);
 
 // ---------------- batched research and page writing (half the token price; nobody waits for these) ----------------
 type Pending = { id: string; keys: string[]; est: number; at: number };
