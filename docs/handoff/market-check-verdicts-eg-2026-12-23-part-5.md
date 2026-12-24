@@ -1,0 +1,38 @@
+# Market check, 23 Dec handoff file, part 5: rows 121 to 150 (checked 24 Dec 2026)
+
+Rule (owner, 23 Dec): fail if our door price (lists 1 and 2: the price in the handoff file; list 3: our shown store price) + our delivery is more than 1.30 x (cheapest identical item + that shop's delivery). Compared in SQL; no Taager cost or minimum price is in this file. No identical item = "no match", a pass. Sourced Globally / shipped-from-abroad listings are not used. Where a shop showed no delivery fee, the handoff file's fee is counted (Egypt EGP 100, Saudi SAR 28, UAE AED 19, Iraq IQD 7,000). Shops: Egypt Noon and Jumia; Saudi Noon; UAE Noon; Iraq Miswag. Prices read in the browser on 24 Dec 2026. The same model in another colour counts as identical.
+
+**30 products: 6 pass, 9 fail, 15 no match.**
+
+| Row | Taager id | Store | Name | Verdict | Shop price with delivery | Shop | Link |
+|---|---|---|---|---|---|---|---|
+| 121 | 19660 | Egypt | Heated foot wrap (USB) | fail | EGP 370 (270 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/electric-heated-ankle-support-usb-port-with-3-temperature-settings-for-ankle-sprains-and-pain-relief/ZD400596F50A5F3C67608Z/p/?o=b09c7c783f80afbd) |
+| 122 | 5896 | Saudi Arabia | Prayer mat, floral, white fringe | no match | — | — | — |
+| 123 | 10076 | Saudi Arabia | Traditional brass kohl holder | no match | — | — | — |
+| 124 | 12979 | Saudi Arabia | Adjustable pan and lid organiser, 7 dividers | no match | — | — | — |
+| 125 | 14257 | Saudi Arabia | Folding relaxation chair, grey, padded | no match | — | — | — |
+| 126 | 15010 | Saudi Arabia | DENX dry iron, 1000 W | fail | SAR 97 (69 + 28 counted delivery) | Noon | [Noon](https://www.noon.com/saudi-en/denx-automatic-iron-with-advanced-safety-system-and-different-temperature-settings-for-ironing-dx2043/Z2E59588EF7C8F26D943AZ/p/?o=f79304887194939f) |
+| 127 | 15028 | Saudi Arabia | Foldable mini washing machine, 11 L | fail | SAR 132.5 (104.5 + 28 counted delivery) | Noon | [Noon](https://www.noon.com/saudi-en/dx3423-mini-foldable-washing-machine-11l-portable-electric-washing-machine-for-baby-clothes-underwear-and-delicate-fabrics-compact-lightweight-and-travel-ready-laundry-solution-for-small-spaces-bedrooms-apartments-and-on-the-go-use/Z0243B68A35D54056293EZ/p/?o=ae5b7974daaf8d6d) |
+| 128 | 15347 | Saudi Arabia | Automatic folding umbrella | fail | SAR 68 (40 + 28 counted delivery) | Noon | [Noon](https://www.noon.com/saudi-ar/fully-automatic-foldable-uv-protection-umbrella-upf50-blocks-99-9-uva-uvb-rays-windproof-fiberglass-ribs-sun-shade-parasol-portable-rain-sun-umbrella-for-outdoor-travel-dubai-saudi-hot-summer/Z7827170121BA7CFACB7DZ/p/?o=z7827170121ba7cfacb7dz-1) |
+| 129 | 15944 | Saudi Arabia | Foot massager with heat and air pressure (Medcursor MD-FM400) | pass | SAR 357 (329 + 28 counted delivery) | Noon | [Noon](https://www.noon.com/saudi-en/medcursor-foot-massager-machine-with-heat-function-deep-kneading-massager-multi-level-settings-adjustable-intensity-for-home-or-office-use-black/Z36DA86F36FEE4AF3C137Z/p/?o=d7c4552be204f16d) |
+| 130 | 16110 | Saudi Arabia | Insulated steel tumbler, 1200 ml, handle and straw | fail | SAR 76.44 (48.44 + 28 counted delivery) | Noon | [Noon](https://www.noon.com/saudi-en/40-oz-tumbler-with-handle-insulated-thermal-cup-with-lid-and-straw-stainless-steel-for-iced-tea-coffee-cold-beverages/Z8B303B64E128AA2A1844Z/p/?o=ce166004f5ba783d) |
+| 131 | 17370 | Saudi Arabia | Sliding wooden pizza peel | pass | SAR 319.15 (291.15 + 28 counted delivery) | Noon | [Noon](https://www.noon.com/saudi-en/sliding-pizza-peel-innovative-slide-mechanism-wood-pizza-spatula-paddle-utility-at-its-finest-satisfy-cooking-needs-kitchen-companion-for-baking-and-grilling/ZB4606FB5AEF50F886019Z/p/?o=b082f6fdbc8d953d) |
+| 132 | 17793 | Saudi Arabia | Snail hair oil with aloe, 250 ml | no match | — | — | — |
+| 133 | 18582 | Saudi Arabia | EMS heated neck massager, 4 modes, 9 levels | pass | SAR 167.95 (139.95 + 28 counted delivery) | Noon | [Noon](https://www.noon.com/saudi-en/neck-massager-portable-neck-and-shoulder-massager-with-heat-for-pain-relief-4-modes-9-levels-ems-tens-pulse-rechargeable-hanging-neck-acupoints-lymphvity-massager/ZF95D366752F2460E2F79Z/p/?o=zf95d366752f2460e2f79z-1) |
+| 134 | 18884 | Saudi Arabia | 3-in-1 neck massage pillow, heat and vibration | no match | — | — | — |
+| 135 | 19072 | Saudi Arabia | Capybara rechargeable hand warmer | no match | — | — | — |
+| 136 | 19595 | Saudi Arabia | Kitchen cleaning wipes, 40 | no match | — | — | — |
+| 137 | 19774 | Saudi Arabia | Double cold-drink dispenser, clear | no match | — | — | — |
+| 138 | 19820 | Saudi Arabia | Seoul 1988 snail and rice face cream, 100 ml | fail | SAR 71.5 (43.5 + 28 counted delivery) | Noon | [Noon](https://www.noon.com/saudi-en/k-secret-seoul-face-cream-snail-rice-for-skin-repair-brightening-100ml/Z2F744B3872645430E628Z/p/?o=bf764522b9dc0aeb) |
+| 139 | 19912 | Saudi Arabia | Suction corner shelf with 4 hooks | no match | — | — | — |
+| 140 | 20235 | Saudi Arabia | Body massager, 8 heads, 9 speeds, touch screen | fail | SAR 140 (112 + 28 counted delivery) | Noon | [Noon](https://www.noon.com/saudi-en/8-head-full-body-fascia-massager-rechargeable-handheld-deep-tissue-massage-device-with-9-modes-9-intensity-levels-and-red-light-24w-multi-point-muscle-massager-for-neck-shoulders-back-waist-thighs-calves-and-feet-black/ZAD6703A0C9F2CB316CDAZ/p/?o=a1283551c931376e) |
+| 141 | 20245 | Saudi Arabia | Entry shelf, 6 hooks, motion-sensor light | no match | — | — | — |
+| 142 | 21418 | Saudi Arabia | Microfibre cloths, 20 in a pull-out bag | no match | — | — | — |
+| 143 | 21423 | Saudi Arabia | Sky Fix decor panel adhesive, 450 g | no match | — | — | — |
+| 144 | 21686 | Saudi Arabia | Anti-vibration washing-machine feet | fail | SAR 64 (36 + 28 counted delivery) | Noon | [Noon](https://www.noon.com/saudi-en/washing-machine-support-adjustable-height-anti-vibration-pad-high-load-bearing-noise-cancelling-for-flip-washing-machine-refrigerator-4-pcs/ZDE66BA264BB60F4A3285Z/p/?o=b0c5a7df6e08f54d) |
+| 145 | 21696 | Saudi Arabia | Foldable aluminium oil splatter guard | fail | SAR 70.32 (42.32 + 28 counted delivery) | Noon | [Noon](https://www.noon.com/saudi-en/protective-oil-splashing-guard-plate-silver-84x32-5cm/N19791690A/p/?o=b40a0472163e980f) |
+| 146 | 21699 | Saudi Arabia | Drain unblocker granules, 220 g | pass | SAR 327.99 (299.99 + 28 counted delivery) | Noon | [Noon](https://www.noon.com/saudi-en/advanced-power-gel-drain-clog-remover-professional-strength-clears-blocked-pipes-dissolves-hair-oil-grease-works-fast-safe-on-pvc-metal-kitchen-bathroom-drains-easy-pour-bottle-220g-formula-reliable/ZE5C341839262B1BE73F6Z/p/?o=e85ad07d47de2d1e) |
+| 147 | 21732 | Saudi Arabia | Food bag clips with pour spout, 2 pcs | no match | — | — | — |
+| 148 | 21860 | Saudi Arabia | Clara 2-in-1 dual hair straightening brush | pass | SAR 428 (400 + 28 counted delivery) | Noon | [Noon](https://www.noon.com/saudi-en/clara-2-in-1-hair-straightener-brush-straightener-with-slim-brush-for-fast-hair-styling-3-temperature-360-swivel-cord-suitable-for-all-hair-types-black-c30-black/N70337641V/p/?o=cc2d42821091c48d) |
+| 149 | 21994 | Saudi Arabia | Rolling side table with shelf and pocket | no match | — | — | — |
+| 150 | 2457 | Egypt | Silver waterproof repair tape, 10 m | pass | EGP 325 (225 + 100 counted delivery) | Noon | [Noon](https://www.noon.com/egypt-en/aluminum-foil-butyl-adhesive-tape-super-waterproof-sealing-tape-glossy-tape-for-repairing-roofs-pipes-walls-chimneys-and-vessels-5cm-x-10m/Z67D3E870C9BE1053268FZ/p/?o=dd8c5be04565bd2d) |
