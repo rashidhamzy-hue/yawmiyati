@@ -60,3 +60,21 @@ One store at a time, at most 4 helpers; samples of at most 30 pages per store (e
       (salad spinner) and sa 12476 (mop) are now another version** (colour, size, text): page rewritten from the new data, new photos.
     - Hidden products with new Taager photos (4 Saudi, 1 Egypt, 2 Iraq): looked at, none passes; they stay hidden.
 12. **Price audits** (05:16 to 05:31 UTC): 0 price faults in all five stores; the 99 flags are `stale_evidence` (old market reads).
+13. **Both migrations applied** (PRs 731 and 732). Afterwards, in all five stores: 0 unapproved pictures, integrity 0, look-alikes 0. Database 329 MB.
+    No live page sample was run (the storefront code did not change; egress is tight).
+14. **Shown**: sa 1,262, ae 95, om 95, eg 231, iq 226. sa 23278 and 23293, ae 23292, om 18830 and eg 5028 count as shown but are not on their order site yet:
+    without "add all" the next nightly check hides them. Iraq's order site is complete (05:31 UTC).
+
+**"Taager add all" blocks, 24 Dec** (21 products):
+
+```
+ym:eg:1200,1748,3720,4279,4372,4811,5028,19590,20583,21119
+ym:sa:23173,23181,23278,23293
+ym:om:18830,20922,21289,21481,22231
+ym:ae:19486,23292
+```
+
+sa 23173, 23181 and om 20922, 21289, 21481, 22231 were in earlier blocks and still did not arrive.
+
+**Next**: Egypt and Iraq need a new Taager sync (Taager signed the session out during Egypt, after about 300 of 1,117 products; Iraq never ran). Then: their new
+products, eg 19382, and sa 23285 (its price table says SAR 1,000 for one piece). Duet: parts 2 and later; the pages of 10601, 18485 and 19699 are ready; eg 23101 is in the queue.
