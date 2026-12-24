@@ -195,3 +195,12 @@ Rows 151 to 171: 1 pass, 3 fail, 17 no match. All are list 3 (they already have 
 ```
 ym:eg:547,1301,2053,2896,7017
 ```
+
+### "Add all" blocks run again, each with Taager open on its country (24 Dec, 18:43 to 18:54 UTC)
+
+- **62 of 65 products arrived.** Missing: Oman 21289 and Saudi Arabia 23173 (no longer in Taager's catalogue: last seen 10 and 23 Dec; leave them out of the next
+  blocks) and Egypt 19530 (a bundle, still listed at the sync of 24 Dec 06:20; hidden; the owner may try `ym:eg:19530` once more).
+- Order-site checks 18:59 to 19:15 UTC: back on sale sa 3, om 4, eg 33, iq 2. The UAE and Iraqi sites are complete. Every site has one active Taager order hook.
+- **Lesson**: a second `publish` from the same build saves its already published products again from the build: chosen photos and `bundle_picture_ok` are lost.
+  After it, run the picture pins of that build again. Seen today with 7017 (build 8f607251): 7239 and 18857 were hidden by the picture guard; put back in
+  `20261224220000`, with five more of that build.
