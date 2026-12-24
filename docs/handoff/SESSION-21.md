@@ -129,3 +129,35 @@ products, eg 19382, and sa 23285 (its price table says SAR 1,000 for one piece).
   under a 50% margin); a lower price passes the same market check. The owner decides whether to raise them to the file's price.
 - Look-alikes compared picture by picture, all different: 18485 and 18486 / 18483, 20821 / 8069, 18499 / 18401, 13634 / 12434, 19530 / 22272.
 - Photos pinned by `20261224120000_s21_parts34_pictures.sql`.
+- Hismile 11393 (part 2) looked at again under the owner's brand rule: still out. The photo is the brand's own advertising picture; Taager's text
+  misspells the name and calls the toothpaste a whitening gel, so nothing shows it is genuine.
+- PR 736 merged; `20261224110000` (Iraq 14979, Egypt 5028) and `20261224120000` applied. After it: Egypt 243 shown, Iraq 222; in both 0 unapproved
+  pictures, integrity 0, no look-alikes. All 16 new prices are at or over Taager's minimum and earn the profit floor (read in the database; the price audit
+  itself runs tonight at 03:20 UTC).
+- **Saudi 6854 refused**: its only photo is a screenshot of another shop (a "favourite" heart in the corner) with the crank cut off. Build `0f4589ec` ended without a publish.
+- **Saudi 23285** still waits: Taager's table still says SAR 1,000 for one piece (its price is 90).
+- **Waiting for Duet** (Egypt, `market-check-queue.md`): 547 672 1301 2053 2896 3191 6487 7017 23101.
+
+### "Add all" blocks still open (24 Dec, end of the day)
+
+The products of the first blocks never reached the order sites. These replace all earlier blocks; the Egypt one also holds today's new products.
+
+```
+ym:eg:1091,1200,1748,3046,3720,4279,4372,4811,5028,5184,5272,7040,7239,7330,7702,8151,8776,9030,9616,9691,9904,10224,10514,10517,10601,10676,12233,12829,12942,13634,16976,17297,18485,18486,18499,18790,18857,18956,19382,19530,19582,19590,19623,20583,20821,21119,21528,23099,23105
+ym:sa:23173,23181,23278,23293
+ym:om:18830,20922,21289,21481,22231
+ym:ae:19486,23292
+ym:iq:14979,22683
+```
+
+State: shown sa 1,260, ae 94, om 94, eg 243, iq 222 (1,913); hidden until they are on the order site: sa 4, ae 2, om 5, eg 33, iq 2; database 330 MB.
+
+**Live check rerun** (run 51534484989, nothing else running): 9 products per store in all five stores, 0 problems; the sitemaps list every product shown.
+
+### Duet part 5 (24 Dec, 07:35 UTC)
+
+Rows 121 to 150: 6 pass, 9 fail, 15 no match. All but one row (19660) are list 3, already on sale.
+- **Off sale, "dearer than market"**, 8 in Saudi Arabia: 15010 15028 15347 16110 19820 20235 21686 21696 (`20261224130000`).
+- **Dearer than market, never on sale**: Egypt 19660.
+- **Stay on sale at today's price**, 21: Saudi 5896 10076 12979 14257 15944 17370 17793 18582 18884 19072 19595 19774 19912 20245 21418 21423 21699 21732 21860
+  21994, Egypt 2457. Every price was read again today and is the one Duet checked.
