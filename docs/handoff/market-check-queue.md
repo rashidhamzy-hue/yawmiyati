@@ -80,12 +80,12 @@ These products need more than 40% over Taager's minimum to earn the profit floor
 
 | Taager id | Product | Our price + delivery (EGP) | Duet verdict |
 |---|---|---|---|
-| 23101 | حامل مشاوي (silicone grill mat / skewer holder board) | 379 + 100 | |
-| 7017 | Kids' giraffe drawing projector table (24 patterns, 12 pens) | 449 + 100 | |
-| 547 | Solar camping light with power bank and USB charging | 399 + 100 | |
-| 672 | Flexible drain snake with claw, 160 cm | 289 + 100 | |
-| 1301 | USB mosquito killer lamp, set of 3 | 499 + 100 | |
-| 2053 | Motorcycle handlebar lock | 299 + 100 | |
-| 2896 | USB rechargeable chopper, 500 ml | 349 + 100 | |
-| 3191 | Twist mop | 349 + 100 | |
-| 6487 | Foot care device | 349 + 100 | |
+| 23101 | حامل مشاوي (silicone grill mat / skewer holder board) | 379 + 100 | fail (EGP 214.87 at Jumia) |
+| 7017 | Kids' giraffe drawing projector table (24 patterns, 12 pens) | 449 + 100 | fail at 449 (EGP 415.84 at Noon); lower price with the owner |
+| 547 | Solar camping light with power bank and USB charging | 399 + 100 | pass |
+| 672 | Flexible drain snake with claw, 160 cm | 289 + 100 | fail (EGP 160 at Noon) |
+| 1301 | USB mosquito killer lamp, set of 3 | 499 + 100 | no match |
+| 2053 | Motorcycle handlebar lock | 299 + 100 | pass |
+| 2896 | USB rechargeable chopper, 500 ml | 349 + 100 | no match |
+| 3191 | Twist mop | 349 + 100 | fail (EGP 290 at Jumia) |
+| 6487 | Foot care device | 349 + 100 | fail (EGP 256 at Noon) |
