@@ -184,3 +184,14 @@ Rows 151 to 171: 1 pass, 3 fail, 17 no match. All are list 3 (they already have 
 - Built from the queue file: 547, 1301, 2896, 2053. The build refused 2053 as a vehicle part; an anti-theft lock is now an accessory (`selection.ts`).
 - "Dearer than market": 23101, 672, 3191, 6487. 7017 is not built yet: the owner decides its price.
 - Iraq 19069: no match, stays on sale.
+- **Second look at 12:43 UTC**: the UAE order site holds all 101 products it needs, and 19486 and 23292 are back on sale. Still missing on their sites: Egypt 33,
+  Oman 5, Saudi Arabia 4, Iraq 2 (Iraq from the 12:35 look). Newest product created: Egypt 04:24 UTC, Saudi Arabia 04:26, Oman and Iraq 23 Dec 18:21 and 18:20. So
+  Taager created nothing there after that, although the box had said "Added". The link works (the UAE test), so the next step is to run the other blocks again, one
+  store at a time, and look at the site after each. Why the earlier clicks created nothing is not proven.
+- Egypt now shows 245 products: integrity 0, pictures 0 unapproved, one look-alike pair (547 and 8110) compared by photo and recorded as different.
+
+"Add all" blocks still to run (the Saudi, Omani, Iraqi and first Egyptian blocks above are unchanged), plus the new products:
+
+```
+ym:eg:547,1301,2053,2896
+```
