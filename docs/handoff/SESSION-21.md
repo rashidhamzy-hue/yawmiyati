@@ -100,5 +100,32 @@ products, eg 19382, and sa 23285 (its price table says SAR 1,000 for one piece).
 - **New Egypt products left out**: 460 (licensed character), 3417 (self-defence blade), 10492 (impossible power), 10633 (unclear offer), 8924 (car part),
   17568 (ring), 15766 (wrinkle claims), 11006 (cannot be ordered). **New Iraq products**: 23305 to 23325 earn nothing at the minimum; 12497 removes moles.
 - **Photos** approved in `20261224100000_s21_part2_pictures.sql` (PR 735). 14135 (black musical boxing pad) retired: 14009 in another colour.
-- **For Duet**: 7017 (page ready), 2053, 2896, 3191, 6487 need more than 40% over the minimum; in `market-check-queue.md`.
+- **For Duet**: 7017, 547, 672 and 1301 (pages ready), and 2053, 2896, 3191, 6487: more than 40% over the minimum; in `market-check-queue.md`.
 
+
+### Small builds, and the store slowed down (24 Dec, 06:35 to 07:00 UTC)
+
+- Iraq 14979 (flashlight) published. Refused: Iraq 10316 (no clean photo of the kit), Egypt 285 (contents not stated).
+- **The store's catalogue answered 503 for part of the time around 06:51 to 06:53 UTC**, on both addresses. Three builds (Egypt, Saudi Arabia, Iraq)
+  were open at once, on top of the order-site checks: that breaks the rule "one store at a time". The live page check stopped on it before opening a page, and
+  the Saudi build `8f851756` failed ("Signal timed out"). After four quiet minutes all five stores answered 15 of 15, at most 1.3 s.
+  From here one build at a time. Saudi 6854 (fruit peeler, page ready) is to be started again.
+- **Order-site check** (06:35 to 06:51): none of the products in the owner's four "add all" blocks was on the sites. Counts unchanged:
+  sa 1,558, ae 131, om 120, eg 269, iq 299.
+
+### Duet parts 3 and 4 (24 Dec, from 07:00 UTC)
+
+- **Dearer than market**, 26 (none was on sale): 14128 17111 17177 18519 19699 20818 23095 23096 23097 23100 23103 23104 23106 364 371 1006 2178 3728
+  8640 8679 8846 10576 11045 14002 16064 18214.
+- **Build** `efe3f928-efaa-4316-bf9d-96af27b65f20`, 16 products, all published: 13634 16976 17297 18485 18486 18499 18956 19530 19582 20821 21528 23099 23105 3046 9691 19623.
+- **Brands** (owner, 24 Dec: only when photos and data show the genuine brand). El Cheef 23105 in: name and logo on the pack match Taager's text.
+  Out: The Pink Stuff 18113 (data names no maker, size or origin), Anker 20867 (three different lengths, signs of a copy), DSP 20168 (no DSP mark on the
+  knives), 7558 (Taager says Generic, the box says Arctic Air).
+- **Photo does not show what is sent**: 18062, 18502, 19223, 19224. The set holds the clear "Bubble Cleaner" trigger bottle (3278, as 21845 describes it), the photos an
+  orange AIBO can.
+- **Already on sale**: 14614 (= 10224), 14715 (two of 14713), 14371 (two of 8713).
+- **No passing photo or unclear contents**: 13515, 14028, 15064 (named "half a kilo of charcoal", the photo shows a grill), 16146 (another shop's photo), 18858, 12133, 15964.
+- Prices: 13 as in the file. 3046, 9691 and 19623 came out EGP 100 under it (399, 349, 349: the builder keeps a product without a shop price
+  under a 50% margin); a lower price passes the same market check. The owner decides whether to raise them to the file's price.
+- Look-alikes compared picture by picture, all different: 18485 and 18486 / 18483, 20821 / 8069, 18499 / 18401, 13634 / 12434, 19530 / 22272.
+- Photos pinned by `20261224120000_s21_parts34_pictures.sql`.
