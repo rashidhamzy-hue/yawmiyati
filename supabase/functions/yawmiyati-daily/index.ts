@@ -12,6 +12,7 @@
 //   advance   one step of one running build (scheduler every minute, or right after a build is started). The build runs on
 //             the server; /admin only shows progress. A step that moved the build forward calls the next one at once.
 //   model_trial  writes the latest build's pages again with another model, stores them, publishes nothing.
+//   site_probe  a read-only look at the store's order site: newest products, bin, webhooks, health (scheduler secret only).
 //   audit     the price audit of every live product (scheduler secret only; see scripts/price-audit.ts).
 //   smoke     the live smoke test: one cheap real AI call per kind of answer (deploy workflow, scheduler, owner button).
 // It never publishes or switches a flag. It spends AI money only to refresh stale shop prices, inside the daily cap.
@@ -26,6 +27,7 @@ import { proposeReprices, proposeStandingOffers, runDaily, runPriceAudit, topUpD
 import { auditTable, floorUsd, freeDeliveryCandidates } from "../_shared/brain/price-audit.ts";
 import { refreshResellerPrices } from "../_shared/learn/reseller-prices.ts";
 import { contentTrial, reviseFromReviews, step, waitingForBatches } from "../_shared/brain/runner.ts";
+import { probeOrderSite } from "../_shared/learn/woo-site.ts";
 import { knownModel } from "../_shared/brain/anthropic.ts";
 import { runSmoke } from "../_shared/brain/smoke.ts";
 import { recheckLivePictures } from "../_shared/brain/picture-recheck.ts";
@@ -94,6 +96,14 @@ Deno.serve(async (req) => {
         (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime?.waitUntil?.(next);
       }
       return json({ run: { id: run.id, stage: run.stage, status: run.status, progress: run.progress }, moved }, 200);
+    }
+    if (body.action === "site_probe") {
+      // Scheduler secret only, read-only: what the order site holds and when it last got a product (learn/woo-site.ts).
+      if (!byCron) return json({ error: "unauthorized" }, 401);
+      if (!wooUrl || !wooKey || !wooSecret) return json({ error: "order_site_not_linked" }, 200);
+      const skus = (body as { skus?: unknown }).skus;
+      const wanted = Array.isArray(skus) ? skus.filter((x): x is string => typeof x === "string" && /^[\w-]{3,60}$/.test(x)).slice(0, 100) : [];
+      return json({ store, at: new Date().toISOString(), ...(await probeOrderSite({ origin: wooUrl, key: wooKey, secret: wooSecret }, wanted)) }, 200);
     }
     if (body.action === "model_trial") {
       // Same real products, one model, nothing published: for reading two models' pages side by side (docs/AI-COSTS.md).

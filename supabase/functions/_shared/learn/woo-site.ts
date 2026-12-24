@@ -103,3 +103,34 @@ export async function pickListMissing(creds: WooOrderCreds | null, rows: PickRow
     return { ids: all, total: all.length, missing: all.length, site_read: false, error: String(e).slice(0, 120) };
   }
 }
+
+/** Read-only look at an order site (24 Dec 2026): why does a product Taager says it added not arrive? Taager has no plugin
+ *  on the site; it creates products from its own servers with a WooCommerce key. So the site's own record tells the story:
+ *  the newest products by creation date, the wanted SKUs in any state (bin included), the webhooks, and the site's health.
+ *  Only GET requests; no key, customer or order is ever in the answer. Each part fails on its own. */
+export async function probeOrderSite(creds: WooOrderCreds, skus: string[], f: typeof fetch = fetch): Promise<Rec> {
+  const part = async (run: () => Promise<unknown>): Promise<unknown> => { try { return await run(); } catch (e) { return { error: String(e).slice(0, 160) }; } };
+  const fields = "id,sku,status,type,date_created_gmt,date_modified_gmt,catalog_visibility,stock_status";
+  const get = (path: string, q: Record<string, string>) => getJson(creds, path, q, f);
+  const object = async (path: string): Promise<Rec> => {
+    const res = await f(new URL("/wp-json/wc/v3/" + path, base(creds)), { headers: { authorization: auth(creds), accept: "application/json" }, redirect: "error", signal: AbortSignal.timeout(30000) });
+    if (!res.ok) throw Error(`woo_${path}_http_${res.status}`);
+    return await res.json() as Rec;
+  };
+  const [newest, modified, bin, wanted, hooks, health] = await Promise.all([
+    part(async () => (await get("products", { per_page: "15", orderby: "date", order: "desc", status: "any", _fields: fields })).rows),
+    part(async () => (await get("products", { per_page: "10", orderby: "modified", order: "desc", status: "any", _fields: fields })).rows),
+    part(async () => { const r = await get("products", { per_page: "50", orderby: "modified", order: "desc", status: "trash", _fields: fields }); return { pages: r.pages, rows: r.rows }; }),
+    part(async () => skus.length ? { any: (await get("products", { per_page: "100", sku: skus.join(","), status: "any", _fields: fields })).rows,
+      trash: (await get("products", { per_page: "100", sku: skus.join(","), status: "trash", _fields: fields })).rows } : null),
+    part(async () => ((await get("webhooks", { per_page: "100", status: "all" })).rows as Rec[]).map((h) => ({ id: h.id, topic: h.topic, status: h.status,
+      host: typeof h.delivery_url === "string" ? safeHost(h.delivery_url) : "", created: h.date_created_gmt, modified: h.date_modified_gmt }))),
+    part(async () => {
+      const s = await object("system_status"), env = (s.environment ?? {}) as Rec, pick = (o: Rec, k: string[]) => Object.fromEntries(k.map((x) => [x, o[x]]));
+      return { environment: pick(env, ["version", "wp_version", "wp_memory_limit", "wp_cron", "php_version", "php_post_max_size", "php_max_execution_time", "max_upload_size", "remote_post_successful", "remote_get_successful", "log_directory_writable"]),
+        plugins: (Array.isArray(s.active_plugins) ? s.active_plugins as Rec[] : []).map((p) => pick(p, ["plugin", "version", "version_latest"])),
+        product_counts: (Array.isArray(s.post_type_counts) ? s.post_type_counts as Rec[] : []).filter((x) => /product|attachment/.test(String(x.type))) };
+    }),
+  ]);
+  return { newest, modified, bin, wanted, hooks, health };
+}
