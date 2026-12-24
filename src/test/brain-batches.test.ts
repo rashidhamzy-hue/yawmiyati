@@ -339,6 +339,9 @@ describe("audience screen",()=>{
     "ماطور هواء لكفرات السيارة بقوة 288 واط وضمان عام", "•  ماتور هواء لكفرات السيارة"]) {
     expect(audienceCheck({title})).toEqual([]);
   }
+  // An anti-theft lock is an accessory (owner, 24 Dec 2026); a motorcycle or its parts are not.
+  expect(audienceCheck({title:"قفل ضد السرقه لجادون الموتوسيكل"})).toEqual([]);
+  expect(audienceCheck({title:"مرايات موتوسيكل"})).toContain("vehicle_parts");
   expect(audienceCheck({title:"كمبروسر هواء 50 لتر"})).toContain("off_brand");
   expect(audienceCheck({title:"زيت محرك 4 لتر"})).toContain("vehicle_parts");
   const kills=(title:string)=>riskCheck({title,categories:[],description:""}).kills;
