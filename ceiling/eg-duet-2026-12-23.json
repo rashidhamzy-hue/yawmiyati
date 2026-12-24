@@ -1,0 +1,34 @@
+{
+ "date": "2026-12-24",
+ "store": "eg",
+ "source": "docs/handoff/market-check-verdicts-eg-2026-12-23-part-1.md",
+ "dearer_than_market": [
+  93,
+  239,
+  259,
+  333,
+  467,
+  557,
+  1171,
+  1420,
+  1498,
+  1561,
+  1911,
+  2311,
+  2779,
+  2814,
+  2935,
+  4870
+ ],
+ "left_out_by_session": {
+  "462": "two different age limits; hook shown is not included",
+  "836": "copies a known brand",
+  "956": "copied brand logo",
+  "1986": "vehicle lamp, no usable photo",
+  "1998": "vehicle light, two different lengths",
+  "2328": "brand look-alike, ear-suction claims"
+ },
+ "held": {
+  "1091": "photo file names contain a space"
+ }
+}
