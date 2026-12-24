@@ -4,6 +4,7 @@
 // reads the lists, this file turns them into cards and says which decision call each card needs.
 import { MARKETS, minorToDecimal, minorToUsd } from "../../../supabase/functions/_shared/brain/markets";
 import type { BrainItem, DailyBrief, RepriceProposal } from "./brain-client";
+import { isProductMediaId, productMediaPath } from "./product-media";
 import { DAILY_OFFER_PROBLEMS, OFFER_PROBLEMS, type OwnerDailyOffer, type OwnerOffer } from "./offers-client";
 import type { StoredRule } from "./taager-pages";
 import type { MarketCode } from "./markets";
@@ -53,7 +54,7 @@ export function pagePreview(item: BrainItem): PagePreview | null {
   if (!c || !str(c.title)) return null;
   const list = <T,>(x: unknown, pick: (v: Pair) => T | null): T[] => (Array.isArray(x) ? x.map((v) => (v && typeof v === "object" ? pick(v as Pair) : null)).filter((v): v is T => v !== null) : []);
   const first = c.pictures?.order;
-  const pic = Array.isArray(first) && typeof first[0] === "string" && /^[0-9a-f-]{36}\.(?:jpe?g|png|webp)$/.test(first[0]) ? "/media/p/360/" + first[0] : null;
+  const pic = Array.isArray(first) && isProductMediaId(first[0]) ? productMediaPath(first[0], 360) : null;
   return { title: str(c.title)!, line: str(c.benefit_line) ?? str(c.subtitle), description: str(c.description),
     bullets: Array.isArray(c.bullets) ? c.bullets.filter((b): b is string => typeof b === "string").slice(0, 8) : [],
     specs: list(c.specs, (v) => (str(v.label) && str(v.value) ? { label: str(v.label)!, value: str(v.value)! } : null)).slice(0, 12),

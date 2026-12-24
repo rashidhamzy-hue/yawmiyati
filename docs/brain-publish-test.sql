@@ -18,7 +18,7 @@ begin
  insert into public.taager_catalog(market,sku,product_id,variant_id,item_type,name,listing,detail,financials) values
   ('sa','FIXSKU0001',900000001,11,'product','f1',jsonb_build_object('financials',fin),jsonb_build_object('active',true,'variant',jsonb_build_object('images',jsonb_build_array(img,'https://media.taager.com/aaaaaaaa-2222-3333-4444-555555555555.mp4','https://example.com/x.jpg'),'merchantInfo',jsonb_build_object('orderable',true),'availability','available')),fin),
   ('sa','FIXSKU0002',900000002,12,'product','f2',jsonb_build_object('financials',fin),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img))),fin),
-  ('sa','FIXSKU0003',900000003,13,'product','f3',jsonb_build_object('financials',fin),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img))),fin),
+  ('sa','FIXSKU0003',900000003,13,'product','f3',jsonb_build_object('financials',fin),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array('https://media.taager.com/01MSSS99%201.png','https://media.taager.com/22222222-2222-3333-4444-555555555555.PNG','https://tager-uploads.s3.eu-central-1.amazonaws.com/33333333-2222-3333-4444-555555555555.jpg','https://media.taager.com/a/b.jpg','https://media.taager.com/studio-11111111-2222-3333-4444-555555555555.jpg','https://example.com/abcdef.jpg'))),fin),
   ('sa','FIXSKU0004',900000004,14,'product','f4',jsonb_build_object('financials',fin),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img))),fin),
   ('sa','FIXSKU0006',900000006,16,'product','f6',jsonb_build_object('financials',fin),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img))),fin);
  insert into public.brain_product_analysis(run_id,store_code,product_id,variation_id,title,offer_kind,stage,score,decision,content,owner_decision) values
@@ -38,6 +38,9 @@ begin
  res:=public.brain_publish_approved('sa',r);
  if (res->>'published')::int<>2 or (res->>'updated')::int<>0 or jsonb_array_length(res->'skipped')<>3 then raise exception 'publish result %',res; end if;
  if not (res->'skipped') @> '[{"product_id":900000002,"reason":"below_supplier_cost"},{"product_id":900000004,"reason":"page_content_needs_fix"},{"product_id":900000005,"reason":"not_in_taager_catalogue"}]' then raise exception 'skip reasons %',res; end if;
+ -- Taager's older picture names (capital ending, encoded space, old storage address) are kept; anything else is not (24 Dec 2026).
+ if (select jsonb_agg(m->>'id') from public.brain_listings l, jsonb_array_elements(l.media) m where l.store_code='sa' and l.sku='FIXSKU0003')
+    <> '["01MSSS99%201.png","22222222-2222-3333-4444-555555555555.PNG","33333333-2222-3333-4444-555555555555.jpg"]' then raise exception 'older picture names'; end if;
  -- Running it again refreshes, never duplicates.
  res:=public.brain_publish_approved('sa',r);
  if (res->>'published')::int<>0 or (res->>'updated')::int<>2 or (select count(*) from public.brain_listings where store_code='sa')<>2 then raise exception 'republish %',res; end if;

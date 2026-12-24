@@ -1,16 +1,16 @@
 /**
  * Same-origin delivery for released product pictures.
  *
- * The public catalogue only ever exposes a picture id (`<uuid>.<ext>`). Browsers load
+ * The public catalogue only ever exposes a picture id (`<uuid>.<ext>`, or one of the supplier's older names: see media-url.ts). Browsers load
  * `/media/p/<id>` (full size) or `/media/p/360/<id>` (card size) from our own domain; the Worker
  * fetches the picture from the supplier's media host and Cloudflare keeps it at the edge.
  * Shoppers never see the supplier's host name, and the database serves no picture bytes.
  *
- * Strict shape: one fixed upstream host, uuid file names, picture extensions, two sizes.
+ * Strict shape: one fixed upstream host, plain file names (no path, no dots), picture extensions, two sizes.
  * Anything else is 404 — this is not an open proxy.
  */
 import {MAX_STORED_VIDEO_BYTES,readThrough,type MediaBucket,type MediaContext} from "./media-store";
-export const PRODUCT_MEDIA_ID=/^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(?:jpe?g|png|webp)|studio-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg)$/;
+import {SUPPLIER_PICTURE_ID} from "../../../supabase/functions/_shared/brain/media-url";
 /**
  * Studio pictures (session 16, 13 Dec 2026): a clean main picture made from the supplier's own photo by
  * `scripts/picture-studio.py` (cut out locally, centred on white). Id `studio-<uuid>.jpg`; the files live in our own
@@ -30,7 +30,7 @@ export function productVideoPath(id:string){
 export type ProductMediaSize=typeof PRODUCT_MEDIA_SIZES[number];
 const UPSTREAM="https://media.taager.com/";
 
-export const isProductMediaId=(value:unknown):value is string=>typeof value==="string"&&PRODUCT_MEDIA_ID.test(value);
+export const isProductMediaId=(value:unknown):value is string=>typeof value==="string"&&(SUPPLIER_PICTURE_ID.test(value)||STUDIO_MEDIA_ID.test(value));
 export function productMediaPath(id:string,size?:ProductMediaSize){
  if(!isProductMediaId(id))throw Error("Invalid picture id");
  return size?`/media/p/${size}/${id}`:`/media/p/${id}`;

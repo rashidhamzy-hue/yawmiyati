@@ -7,9 +7,8 @@
 import { callClaude, extractJson } from "./anthropic.ts";
 import { orderPictures, parsePictureVerdicts, picturePrompt } from "./bundles.ts";
 import type { Db } from "./db.ts";
-import { mediaUrl } from "./media-url.ts";
+import { mediaUrl, supplierPictureId } from "./media-url.ts";
 
-const TAAGER_PICTURE = /^https:\/\/media\.taager\.com\/([0-9a-f-]{36}\.(?:jpe?g|png|webp))$/;
 type Listing = { listing_id: string; sku: string; run_id: string; taager_product_id: number; taager_variant_id: number; media: { id: string; alt?: string }[]; title?: string | null; pinned?: boolean | null };
 export type RecheckResult = { checked: number; reordered: number; dropped: number; added: number; needs_look: string[]; failed: number; cost_microusd: number; stopped?: string };
 
@@ -26,7 +25,7 @@ export async function recheckLivePictures(d: { db: Db; market: string; anthropic
   for (let i = 0; i < few.length; i += 50) {
     const part = few.slice(i, i + 50);
     for (const t of await d.db.select<{ sku: string; images: unknown }>("taager_catalog", `select=sku,images:detail->variant->images&market=eq.${d.market}&sku=in.(${part.join(",")})`))
-      taager.set(t.sku, (Array.isArray(t.images) ? t.images : []).map((u) => typeof u === "string" ? TAAGER_PICTURE.exec(u)?.[1] : undefined).filter((x): x is string => !!x));
+      taager.set(t.sku, (Array.isArray(t.images) ? t.images : []).map(supplierPictureId).filter((x): x is string => !!x));
   }
   for (const l of rows) {
     const budget = await d.db.rpc<{ remaining_microusd?: number } | null>("brain_budget_state_core", {}).catch(() => null);

@@ -1,20 +1,33 @@
 import {describe,expect,it,vi} from "vitest";
 import {handleProductMedia,productMediaPath,productUpstream,isProductMediaId} from "@/lib/store/product-media";
+import {supplierPictureId} from "../../supabase/functions/_shared/brain/media-url";
 
 const id="11111111-2222-3333-4444-555555555555.jpg";
 describe("product pictures",()=>{
  it("builds same-origin paths only for picture ids",()=>{
   expect(productMediaPath(id)).toBe("/media/p/"+id);
   expect(productMediaPath(id,360)).toBe("/media/p/360/"+id);
-  for(const bad of ["x.jpg","../"+id,id+"?w=1","11111111-2222-3333-4444-555555555555.mp4","11111111-2222-3333-4444-555555555555.svg",id.toUpperCase()])
+  for(const bad of ["x.jpg","../"+id,id+"?w=1","11111111-2222-3333-4444-555555555555.mp4","11111111-2222-3333-4444-555555555555.svg"," a.jpg","a b c d.jpg","CA21%2F27.jpg","CA21%2e%2e.jpg","CA2127.x.jpg","%20CA2127.jpg","-CA2127.jpg"])
    {expect(isProductMediaId(bad)).toBe(false);expect(()=>productMediaPath(bad)).toThrow();}
  });
  it("maps only the fixed host, two sizes and no query",()=>{
   const u=(p:string)=>productUpstream(new URL("https://shop.example"+p));
   expect(u("/media/p/"+id)).toBe("https://media.taager.com/"+id);
   expect(u("/media/p/360/"+id)).toBe("https://media.taager.com/360x360/"+id);
-  for(const bad of ["/media/p/100/"+id,"/media/p/0360/"+id,"/media/p/360/360/"+id,"/media/p/"+id+"/x","/media/p/"+id+"?u=https://evil.example","/media/p/%2e%2e/"+id,"/media/p/x.jpg","/media/photo-1-a"])
+  for(const bad of ["/media/p/100/"+id,"/media/p/0360/"+id,"/media/p/360/360/"+id,"/media/p/"+id+"/x","/media/p/"+id+"?u=https://evil.example","/media/p/%2e%2e/"+id,"/media/p/nope.jpg","/media/photo-1-a"])
    expect(u(bad)).toBeNull();
+ });
+ it("accepts the supplier's older names: capital endings and encoded spaces",()=>{
+  const u=(p:string)=>productUpstream(new URL("https://shop.example"+p));
+  for(const ok of ["eb1bc6de-1dee-4a5a-ac5c-e672ef309f2f.PNG","8f85784d-da40-487d-b668-db2e4c9f2dab.JPG","01MSSS99%201.png","N16549373A_1.jpg","Bundle%20Aero%20knife.jpg"]){
+   expect(isProductMediaId(ok)).toBe(true);
+   expect(u(productMediaPath(ok))).toBe("https://media.taager.com/"+ok);
+   expect(u(productMediaPath(ok,360))).toBe("https://media.taager.com/360x360/"+ok);
+   expect(supplierPictureId("https://media.taager.com/"+ok)).toBe(ok);
+  }
+  expect(supplierPictureId("https://tager-uploads.s3.eu-central-1.amazonaws.com/"+id)).toBe(id);
+  for(const bad of ["https://evil.example/"+id,"https://media.taager.com/360x360/"+id,"https://media.taager.com/"+id+"?x=1","https://media.taager.com/11111111-2222-3333-4444-555555555555.MP4",null])
+   expect(supplierPictureId(bad)).toBeNull();
  });
  it("serves studio pictures from our own bucket, at both sizes, and nothing else under that name",()=>{
   const u=(p:string)=>productUpstream(new URL("https://shop.example"+p));
