@@ -87,3 +87,18 @@ products, eg 19382, and sa 23285 (its price table says SAR 1,000 for one piece).
   endings (`.PNG`, `.JPG`), old names with an encoded space (`01MSSS99%201.png`) and photos under Taager's old storage address
   (the media host serves them). About 87 products have such a photo (Saudi Arabia 32, UAE 11, Oman 4, Egypt 36, Iraq 4).
   Code: `media-url.ts` (one rule for all). Database: `20261224090000_s21_picture_names.sql`, applied only after the code is live.
+
+### Duet part 2 and the new Egypt products (24 Dec, from 06:20 UTC)
+
+- **Fix live** (PR 734): storefront and functions deployed, then `20261224090000`. 1091 is published; Oman 11665 now leads with a clean photo.
+- **Egypt build** `8f607251-150e-4305-8dec-19a02df914b6`, 22 products published at the file's price:
+  - Duet passes and no-matches, 15: 5184 5272 7040 7239 7330 7702 8151 8776 9904 10224 10514 10517 10601 10676 12942.
+  - New at Taager, 7: 9030 9616 12233 12829 18790 18857 19382.
+- **Dearer than market**, 10 (none was on sale): 7877 8060 8672 9309 9659 9726 10126 10340 10572 10853.
+- **Left out of part 2**, 5: 10509 (realistic gun look), 11393 (brand), 9568 (9904 in another colour), 11646 (same chopper as 7166),
+  9835 (the only full picture claims a saving).
+- **New Egypt products left out**: 460 (licensed character), 3417 (self-defence blade), 10492 (impossible power), 10633 (unclear offer), 8924 (car part),
+  17568 (ring), 15766 (wrinkle claims), 11006 (cannot be ordered). **New Iraq products**: 23305 to 23325 earn nothing at the minimum; 12497 removes moles.
+- **Photos** approved in `20261224100000_s21_part2_pictures.sql` (PR 735). 14135 (black musical boxing pad) retired: 14009 in another colour.
+- **For Duet**: 7017 (page ready), 2053, 2896, 3191, 6487 need more than 40% over the minimum; in `market-check-queue.md`.
+
