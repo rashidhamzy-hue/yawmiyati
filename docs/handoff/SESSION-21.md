@@ -173,3 +173,5 @@ Rows 151 to 171: 1 pass, 3 fail, 17 no match. All are list 3 (they already have 
 - **Passed, but hidden because of Taager's catalogue**, 5: Egypt 5071 8458 9695 and UAE 22957 (missing from it), UAE 10120 (out of stock). They return by
   themselves when Taager has them again.
 - **Not answered by Duet**: Iraq 19069, asked for as an extra row in the handoff file, stays on sale; and the nine Egypt products in `market-check-queue.md`.
+- Applied (PR 738, run 51575486286): 3 retired, no live offer left on them, their pages answer 404. UAE and Egypt: integrity 0, 0 unapproved pictures, no
+  look-alikes. **State now**: ae 93, eg 241; sa, om and iq not touched (1,252, 94, 222). Database 333 MB.

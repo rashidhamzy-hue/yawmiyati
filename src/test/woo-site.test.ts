@@ -1,5 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {checkTaagerHooks,fetchSiteSkus,readOrderSite} from "../../supabase/functions/_shared/learn/woo-site.ts";
+import {checkTaagerHooks,fetchSiteSkus,probeOrderSite,readOrderSite} from "../../supabase/functions/_shared/learn/woo-site.ts";
 
 const creds={origin:"https://ops-sa.yawmiyati.shop",key:"ck_test",secret:"cs_test"};
 type Route=(url:URL,init?:RequestInit)=>Response|undefined;
@@ -88,5 +88,21 @@ describe("Taager add all: only the missing products",()=>{
   expect(pickListMessage("sa",{ids:[],total:274,missing:0,site_read:true})).toMatch(/^0 missing.*Nothing to do/);
   expect(pickListMessage("sa",{ids:[1,2],total:274,missing:2,site_read:true})).toMatch(/^2 missing \(of 274/);
   expect(pickListMessage("sa",{ids:[1,2,3],total:3,missing:3,site_read:false})).toMatch(/could not be read.*full list: 3/);
+ });
+});
+
+describe("order site: read-only probe",()=>{
+ it("only reads, keeps secrets out, and one failed part does not lose the others",async()=>{
+  const {f,calls}=fakeFetch((u)=>{
+   if(u.pathname==="/wp-json/wc/v3/products")return json(u.searchParams.get("status")==="trash"?[{id:9,sku:"GONE",status:"trash"}]:[{id:1,sku:"A",status:"publish"}]);
+   if(u.pathname==="/wp-json/wc/v3/webhooks")return json([{...hook(4,"active"),secret:"hidden-value"}]);
+   return new Response("no",{status:500});
+  });
+  const r=await probeOrderSite(creds,["A","GONE"],f);
+  expect(calls.every(c=>c.method==="GET")).toBe(true);
+  expect(r.wanted).toMatchObject({any:[{sku:"A"}],trash:[{sku:"GONE"}]});
+  expect(r.hooks).toMatchObject([{id:4,host:"stores.api.taager.com"}]);
+  expect(r.health).toMatchObject({error:expect.stringContaining("500")});
+  expect(JSON.stringify(r)).not.toMatch(/hidden-value|ck_test|cs_test/);
  });
 });
