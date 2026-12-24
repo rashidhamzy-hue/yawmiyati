@@ -182,7 +182,7 @@ Rows 151 to 171: 1 pass, 3 fail, 17 no match. All are list 3 (they already have 
 - **The owner's UAE test worked**: "Added 2/2", and 19486 and 23292 are both on the UAE order site, created within seconds of the click.
 - New read-only probe: `order_site_probe(store, skus)` (action `site_probe` of the daily function). Its answer stays a few hours in the database.
 - Built from the queue file: 547, 1301, 2896, 2053. The build refused 2053 as a vehicle part; an anti-theft lock is now an accessory (`selection.ts`).
-- "Dearer than market": 23101, 672, 3191, 6487. 7017 is not built yet: the owner decides its price.
+- "Dearer than market": 23101, 672, 3191, 6487. 7017: the owner approved EGP 439 (24 Dec), the lowest price that earns the floor and passes 1.30x; published from its waiting build.
 - Iraq 19069: no match, stays on sale.
 - **Second look at 12:43 UTC**: the UAE order site holds all 101 products it needs, and 19486 and 23292 are back on sale. Still missing on their sites: Egypt 33,
   Oman 5, Saudi Arabia 4, Iraq 2 (Iraq from the 12:35 look). Newest product created: Egypt 04:24 UTC, Saudi Arabia 04:26, Oman and Iraq 23 Dec 18:21 and 18:20. So
@@ -193,5 +193,5 @@ Rows 151 to 171: 1 pass, 3 fail, 17 no match. All are list 3 (they already have 
 "Add all" blocks still to run (the Saudi, Omani, Iraqi and first Egyptian blocks above are unchanged), plus the new products:
 
 ```
-ym:eg:547,1301,2053,2896
+ym:eg:547,1301,2053,2896,7017
 ```
