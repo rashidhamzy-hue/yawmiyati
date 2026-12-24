@@ -161,3 +161,15 @@ Rows 121 to 150: 6 pass, 9 fail, 15 no match. All but one row (19660) are list 3
 - **Dearer than market, never on sale**: Egypt 19660.
 - **Stay on sale at today's price**, 21: Saudi 5896 10076 12979 14257 15944 17370 17793 18582 18884 19072 19595 19774 19912 20245 21418 21423 21699 21732 21860
   21994, Egypt 2457. Every price was read again today and is the one Duet checked.
+- Applied (PR 737, run 51536243046): 8 retired, no live offer left on them, two of their pages opened and answer 404. Saudi Arabia: 1,252 shown, integrity 0,
+  0 unapproved pictures, no look-alikes. **State now**: sa 1,252, ae 94, om 94, eg 243, iq 222 (1,905 shown); database 330 MB.
+- **Owner, 24 Dec**: 3046, 9691 and 19623 keep their lower prices (EGP 399, 349, 349).
+
+### Duet part 6, the last part (24 Dec)
+
+Rows 151 to 171: 1 pass, 3 fail, 17 no match. All are list 3 (they already have a page), so **nothing to build**. Today's prices are the ones Duet checked.
+- **Off sale, "dearer than market"**, 3: UAE 7653, Egypt 8399 and 8680 (`20261224140000`).
+- **Stay on sale**, 13: Egypt 4963 6827 7837 8110 11511 12984 14713, Iraq 11029 11945 12493 12494 13194, UAE 5840.
+- **Passed, but hidden because of Taager's catalogue**, 5: Egypt 5071 8458 9695 and UAE 22957 (missing from it), UAE 10120 (out of stock). They return by
+  themselves when Taager has them again.
+- **Not answered by Duet**: Iraq 19069, asked for as an extra row in the handoff file, stays on sale; and the nine Egypt products in `market-check-queue.md`.
