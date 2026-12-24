@@ -153,3 +153,11 @@ ym:iq:14979,22683
 State: shown sa 1,260, ae 94, om 94, eg 243, iq 222 (1,913); hidden until they are on the order site: sa 4, ae 2, om 5, eg 33, iq 2; database 330 MB.
 
 **Live check rerun** (run 51534484989, nothing else running): 9 products per store in all five stores, 0 problems; the sitemaps list every product shown.
+
+### Duet part 5 (24 Dec, 07:35 UTC)
+
+Rows 121 to 150: 6 pass, 9 fail, 15 no match. All but one row (19660) are list 3, already on sale.
+- **Off sale, "dearer than market"**, 8 in Saudi Arabia: 15010 15028 15347 16110 19820 20235 21686 21696 (`20261224130000`).
+- **Dearer than market, never on sale**: Egypt 19660.
+- **Stay on sale at today's price**, 21: Saudi 5896 10076 12979 14257 15944 17370 17793 18582 18884 19072 19595 19774 19912 20245 21418 21423 21699 21732 21860
+  21994, Egypt 2457. Every price was read again today and is the one Duet checked.
