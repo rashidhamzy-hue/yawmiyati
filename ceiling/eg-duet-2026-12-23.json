@@ -1,7 +1,10 @@
 {
  "date": "2026-12-24",
  "store": "eg",
- "source": "docs/handoff/market-check-verdicts-eg-2026-12-23-part-1.md",
+ "source": [
+  "docs/handoff/market-check-verdicts-eg-2026-12-23-part-1.md",
+  "docs/handoff/market-check-verdicts-eg-2026-12-23-part-2.md"
+ ],
  "dearer_than_market": [
   93,
   239,
@@ -18,7 +21,17 @@
   2779,
   2814,
   2935,
-  4870
+  4870,
+  7877,
+  8060,
+  8672,
+  9309,
+  9659,
+  9726,
+  10126,
+  10340,
+  10572,
+  10853
  ],
  "left_out_by_session": {
   "462": "two different age limits; hook shown is not included",
@@ -26,7 +39,13 @@
   "956": "copied brand logo",
   "1986": "vehicle lamp, no usable photo",
   "1998": "vehicle light, two different lengths",
-  "2328": "brand look-alike, ear-suction claims"
+  "2328": "brand look-alike, ear-suction claims",
+  "10509": "realistic gun look",
+  "11393": "brand (Hismile)",
+  "9568": "same knee support as 9904 in another colour",
+  "11646": "same chopper as 7166",
+  "9835": "no passing picture: the only full picture claims a saving",
+  "285": "Taager does not say whether the wax and sticks are included"
  },
  "held": {
   "1091": "photo file names contain a space"
