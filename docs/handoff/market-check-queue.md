@@ -76,8 +76,16 @@ Fill in the last column: `pass`, `fail <shop> <price> <link>` (in-Saudi listing)
 
 ## Session 21 (24 Dec 2026), Egypt
 
-One new product needs more than 40% over Taager's minimum to earn the profit floor, so it waits for a verdict (rule: 1.30x, delivered totals).
+These products need more than 40% over Taager's minimum to earn the profit floor, so they wait for a verdict; the pages of the first five are ready; the last four show the lowest price that earns the floor (rule: 1.30x, delivered totals).
 
 | Taager id | Product | Our price + delivery (EGP) | Duet verdict |
 |---|---|---|---|
 | 23101 | حامل مشاوي (silicone grill mat / skewer holder board) | 379 + 100 | |
+| 7017 | Kids' giraffe drawing projector table (24 patterns, 12 pens) | 449 + 100 | |
+| 547 | Solar camping light with power bank and USB charging | 399 + 100 | |
+| 672 | Flexible drain snake with claw, 160 cm | 289 + 100 | |
+| 1301 | USB mosquito killer lamp, set of 3 | 499 + 100 | |
+| 2053 | Motorcycle handlebar lock | 299 + 100 | |
+| 2896 | USB rechargeable chopper, 500 ml | 349 + 100 | |
+| 3191 | Twist mop | 349 + 100 | |
+| 6487 | Foot care device | 349 + 100 | |
