@@ -161,3 +161,5 @@ Rows 121 to 150: 6 pass, 9 fail, 15 no match. All but one row (19660) are list 3
 - **Dearer than market, never on sale**: Egypt 19660.
 - **Stay on sale at today's price**, 21: Saudi 5896 10076 12979 14257 15944 17370 17793 18582 18884 19072 19595 19774 19912 20245 21418 21423 21699 21732 21860
   21994, Egypt 2457. Every price was read again today and is the one Duet checked.
+- Applied (PR 737, run 51536243046): 8 retired, no live offer left on them, two of their pages opened and answer 404. Saudi Arabia: 1,252 shown, integrity 0,
+  0 unapproved pictures, no look-alikes. **State now**: sa 1,252, ae 94, om 94, eg 243, iq 222 (1,905 shown); database 330 MB.
