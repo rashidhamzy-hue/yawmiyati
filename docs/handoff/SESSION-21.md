@@ -175,3 +175,12 @@ Rows 151 to 171: 1 pass, 3 fail, 17 no match. All are list 3 (they already have 
 - **Not answered by Duet**: Iraq 19069, asked for as an extra row in the handoff file, stays on sale; and the nine Egypt products in `market-check-queue.md`.
 - Applied (PR 738, run 51575486286): 3 retired, no live offer left on them, their pages answer 404. UAE and Egypt: integrity 0, 0 unapproved pictures, no
   look-alikes. **State now**: ae 93, eg 241; sa, om and iq not touched (1,252, 94, 222). Database 333 MB.
+- **Owner, 24 Dec**: 3046, 9691 and 19623 keep their lower prices.
+
+### "Add all" test and Duet's queue file (24 Dec, 12:27 to 12:45 UTC)
+
+- **The owner's UAE test worked**: "Added 2/2", and 19486 and 23292 are both on the UAE order site, created within seconds of the click.
+- New read-only probe: `order_site_probe(store, skus)` (action `site_probe` of the daily function). Its answer stays a few hours in the database.
+- Built from the queue file: 547, 1301, 2896, 2053. The build refused 2053 as a vehicle part; an anti-theft lock is now an accessory (`selection.ts`).
+- "Dearer than market": 23101, 672, 3191, 6487. 7017 is not built yet: the owner decides its price.
+- Iraq 19069: no match, stays on sale.
