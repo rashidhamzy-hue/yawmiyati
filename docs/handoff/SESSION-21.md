@@ -151,3 +151,5 @@ ym:iq:14979,22683
 ```
 
 State: shown sa 1,260, ae 94, om 94, eg 243, iq 222 (1,913); hidden until they are on the order site: sa 4, ae 2, om 5, eg 33, iq 2; database 330 MB.
+
+**Live check rerun** (run 51534484989, nothing else running): 9 products per store in all five stores, 0 problems; the sitemaps list every product shown.
