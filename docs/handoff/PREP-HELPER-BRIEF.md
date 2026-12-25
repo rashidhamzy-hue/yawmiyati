@@ -73,3 +73,4 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - Medicube shown only in brand advertising or creator footage (14911) = brand_copy.
 - A cost many times that of similar goods together with photos of different machines (14900 auger) = unknown_contents until Taager confirms.
 - An LED torch in the shape of a baseball bat, sold for self-defence (15169) = weapon. A Derila pillow shown only in the brand's advertising (15270) = brand_copy.
+- AirTab A19 (15016, and 21853 with a power bank) = brand_copy: a Galaxy Ultra back and a case in a Louis Vuitton-style pattern. A tablet whose supplied case is shown in a luxury monogram (Louis Vuitton, Gucci) is out in the same way. AXIS-Y shown only in advertising and creators' clips (15119) = brand_copy.
