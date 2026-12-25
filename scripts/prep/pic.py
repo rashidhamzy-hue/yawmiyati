@@ -63,14 +63,25 @@ def make(pic):
         if max(im.size) > st.MAX_SIDE: k = st.MAX_SIDE / max(im.size)
         res = scale(im, k) if k != 1 else im
         return res, {"parts": info, "up": round(k, 2), "side": max(res.size)}
-    n = len(got); cols = n if n <= 3 else 2 if n == 4 else 3; rows = -(-n // cols)
-    cell = int(TARGET * st.FILL / max(cols, rows)); canvas = Image.new("RGB", (TARGET, TARGET), "white"); ups = []
-    pitch = TARGET * 0.9 / max(cols, rows)
-    for i, (rgb, al, _) in enumerate(got):
-        k = cell / max(rgb.size); ups.append(round(k, 2)); r = scale(rgb, k); a = scale(al, k) if al else None
-        row, inrow = i // cols, min(cols, n - (i // cols) * cols)
-        cx = TARGET / 2 + (i % cols - (inrow - 1) / 2) * pitch; cy = TARGET / 2 + (row - (rows - 1) / 2) * pitch
-        canvas.paste(r, (round(cx - r.width / 2), round(cy - r.height / 2)), a)
+    canvas = Image.new("RGB", (TARGET, TARGET), "white"); ups = []; gap = 36; room = TARGET * .92; best = None
+    if len(got) == 1: rows = [[0]]; hs = [TARGET * st.FILL / max(1, got[0][0].width / got[0][0].height)]
+    else:   # the pieces of a set: rows of equal height, as large as the square allows; the split that shows the pieces largest wins
+        asp = [g[0].width / g[0].height for g in got]; n = len(got)
+        for k in range(1, min(n, 4) + 1):
+            q, r = divmod(n, k); cut = [q + (i < r) for i in range(k)]; rs = []; i = 0
+            for c in cut: rs.append(list(range(i, i + c))); i += c
+            h = [min((room - gap * (len(x) - 1)) / sum(asp[j] for j in x), (room - gap * (k - 1)) / k, TARGET * st.FILL) for x in rs]
+            area = sum(np.log(asp[j] * h[y] ** 2) for y, x in enumerate(rs) for j in x)
+            if best is None or area > best[0]: best = (area, rs, h)
+        _, rows, hs = best
+    y = (TARGET - sum(hs) - gap * (len(rows) - 1)) / 2
+    for row, h in zip(rows, hs):
+        x = (TARGET - sum(got[j][0].width / got[j][0].height * h for j in row) - gap * (len(row) - 1)) / 2
+        for j in row:
+            rgb, al, _ = got[j]; w = rgb.width / rgb.height * h; k = h / rgb.height; u = min(k, MAX_UP) if len(got) > 1 else k   # a small piece is never blown up past 2.5x
+            ups.append(round(u, 2)); r = scale(rgb, u); a = scale(al, u) if al else None
+            canvas.paste(r, (round(x + (w - r.width) / 2), round(y + (h - r.height) / 2)), a); x += w + gap
+        y += h + gap
     return canvas, {"parts": info, "up": max(ups), "side": TARGET, "note": "over 2.5x enlarged: soft" if max(ups) > MAX_UP else ""}
 
 def look(pic, out):
