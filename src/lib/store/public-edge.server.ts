@@ -18,6 +18,10 @@
  */
 import {CATALOG_MAX} from "./public-read";
 import {publicBrowserConfig} from "./staging-public-config";
+import {fetchPublicCatalog,parsePublicListings,type PublicListing} from "./public-catalog";
+import {readStoreOffers} from "./store-offers";
+import {computeView,isViewKind,parseViewParams,rawListing,rawView,type SearchView,type ViewKind,type ViewQuery} from "./catalog-views";
+import type {MarketCode} from "./markets";
 
 // EGRESS SAVER (25 Dec 2026, until the Supabase quota resets on 29 Dec): a copy is fresh for 30 minutes and may answer
 // for 2 hours when the database fails, and a fresh copy in the bucket answers for every isolate (see readPublic).
@@ -60,7 +64,7 @@ const memory=new Map<string,{at:number;body:string}>();
 const kept=new Map<string,number>();
 const reported=new Map<string,number>();
 /** Tests start from an empty isolate. */
-export function resetEdgeMemory(){memory.clear();kept.clear();reported.clear();quickFlights.clear();}
+export function resetEdgeMemory(){memory.clear();kept.clear();reported.clear();quickFlights.clear();catalogMemo.clear();catalogFlights.clear();}
 /**
  * Tell the database a visitor's read failed (it counts by store and hour for the owner page: public_read_report).
  * At most one report per store every 30 seconds from this isolate; a failed report is dropped.
@@ -184,11 +188,106 @@ export async function readPublicQuick(plan:Plan,d:EdgeDeps,budgetMs:number):Prom
  return (await mine).clone();
 }
 
+/**
+ * The store's whole catalogue, read and checked once and then kept for CATALOG_MEMO_MS (25 Dec 2026). The server render and
+ * the views below all work from it; before, every page render read and checked every row again (33 answers and 11 ms at
+ * 3,200 products). It is made of the same copies as everything else here (`request` is this Worker's own reader), so it
+ * is at most CATALOG_MEMO_MS older than they are. A failed read is not kept.
+ */
+export const CATALOG_MEMO_MS=20_000;
+const catalogMemo=new Map<string,{at:number;rows:PublicListing[]}>();
+const catalogFlights=new Map<string,Promise<PublicListing[]>>();
+export async function edgeCatalog(market:MarketCode,request:typeof fetch,now:()=>number=Date.now):Promise<PublicListing[]>{
+ const hit=catalogMemo.get(market);
+ if(hit&&now()-hit.at<CATALOG_MEMO_MS)return hit.rows;
+ const flying=catalogFlights.get(market);
+ if(flying)return flying;
+ const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
+ const started=(async()=>{
+  if(!origin||!key)throw Error("Catalog unavailable");
+  const rows=await fetchPublicCatalog(origin,key,market,request);
+  catalogMemo.set(market,{at:now(),rows});
+  return rows;
+ })();
+ catalogFlights.set(market,started);
+ try{return await started;}finally{if(catalogFlights.get(market)===started)catalogFlights.delete(market);}
+}
+
+const json=(body:unknown,status=200,extra:Record<string,string>={})=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...extra}});
+const SEARCH_RPC_MS=2500;
+/**
+ * The database's own search (`public_catalog_search`: the title or the description holds the words). It finds what the
+ * titles alone cannot (a word that stands only in a description) and answers even when this Worker holds no catalogue.
+ * It has no pictures, no offer prices, no paging and no spelling tolerance, so it adds to the store's ranking; it does not
+ * replace it. Never kept: every call asks the database. A failure is "nothing more", never an error.
+ */
+async function databaseSearch(market:MarketCode,q:string,limit:number,request:typeof fetch,origin:string,key:string):Promise<PublicListing[]|null>{
+ if(q.trim().length<2||q.length>120)return [];
+ try{
+  const response=await request(new URL("/rest/v1/rpc/public_catalog_search",origin),{method:"POST",headers:{apikey:key,"content-type":"application/json"},
+   body:JSON.stringify({p_store:market,p_query:q.trim(),p_limit:Math.max(1,Math.min(60,limit))}),signal:AbortSignal.timeout(SEARCH_RPC_MS)});
+  if(!response.ok)return null;
+  const body=await response.json();
+  return Array.isArray(body)&&body.length<=60?parsePublicListings(body,market):null;
+ }catch{return null;}
+}
+/**
+ * `/api/public/view/<kind>?store=sa&…`: one page of the catalogue, worked out here from this Worker's copy of it
+ * (catalog-views.ts), so no page's browser has to read the whole catalogue. The products travel as the database's own
+ * rows and the browser checks them with the store's one parser.
+ *   400: the address asks for something that is not allowed. 503: the catalogue could not be read (the page then reads it
+ *   itself, as before). Never an empty 200 for a failed read.
+ */
+export async function handlePublicView(kindName:string,q:URLSearchParams,d:{request:typeof fetch;plain:typeof fetch;origin:string;key:string;now?:()=>number}):Promise<Response>{
+ const store=q.get("store")??"";
+ const kind:ViewKind|null=isViewKind(kindName)?kindName:null,query=kind?parseViewParams(kind,q):null;
+ if(!kind||!query||!(MARKETS as readonly string[]).includes(store))return json({error:"invalid"},400);
+ const market=store as MarketCode;
+ const search=kind==="search"?query as ViewQuery["search"]:null;
+ // The search sheet's list: the store's ranking and the database's search are asked at the same moment.
+ const extra=search?.quick&&(search.q??"").trim().length>=2?databaseSearch(market,search.q??"",40,d.plain,d.origin,d.key):null;
+ let rows:PublicListing[]|null=null;
+ try{rows=await edgeCatalog(market,d.request,d.now);}catch{rows=null;}
+ if(!rows){
+  // No catalogue here: the database's search can still answer the sheet. Anything else is a failed read.
+  const found=extra?await extra:null;
+  if(!found||!found.length)return json({error:"unavailable"},503,{"retry-after":"5"});
+  const size=Math.min(search?.size??10,48),products=found.slice(0,size);
+  return json(rawView("search",{total:products.length,pages:1,page:1,products,categories:[],mayLike:[]}),200,{"x-yawmiyati-search":"database"});
+ }
+ let pieceIds:string[]=[];
+ if(kind==="offers"){
+  // The store's own sets: their pieces must be among the rows. Unknown offers mean no sets, as on the page itself.
+  try{pieceIds=(await readStoreOffers(market,d.request)).bundles.flatMap(b=>b.items.map(i=>i.listing_id));}catch{pieceIds=[];}
+ }
+ const view=computeView(kind,rows,market,query,pieceIds);
+ if(extra){
+  // Ranked by the store first; then what only the database found, with this Worker's own row for it when it has one
+  // (its picture and its price today). Same order and same length as the sheet built before.
+  const v=view as SearchView,found=await extra,size=Math.min((search?.size??10)+2,48);
+  if(found&&found.length){
+   const have=new Set(v.products.map(p=>p.listing_id)),byId=new Map(rows.map(r=>[r.listing_id,r]));
+   const more=found.filter(p=>!have.has(p.listing_id)).map(p=>byId.get(p.listing_id)??p);
+   const products=[...v.products,...more].slice(0,size);
+   return json({...rawView("search",{...v,products,total:products.length}),database:found.length},200,{"x-yawmiyati-search":"ranked+database"});
+  }
+  return json({...rawView("search",v),database:found?0:null},200,{"x-yawmiyati-search":found?"ranked":"ranked-only"});
+ }
+ return json(rawView(kind,view));
+}
+export {rawListing};
+
 /** `/api/public/<name>`: null when the request is for something else. */
 export async function handlePublicRead(request:Request,env:unknown,ctx:unknown):Promise<Response|null>{
  const url=new URL(request.url);
  if(!url.pathname.startsWith("/api/public/"))return null;
  if(request.method!=="GET")return new Response(null,{status:405});
+ if(url.pathname.startsWith("/api/public/view/")){
+  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
+  if(!origin||!key)return json({error:"unavailable"},503);
+  const plain:typeof fetch=(input,init)=>{const {cache:_c,redirect:_r,...rest}=init??{};return fetch(input,rest);};
+  return handlePublicView(url.pathname.slice("/api/public/view/".length),url.searchParams,{request:edgePublicRequest(env,{ctx}),plain,origin,key});
+ }
  const plan=planFor(url.pathname.slice("/api/public/".length),url.searchParams);
  if(!plan)return new Response(JSON.stringify({error:"invalid"}),{status:400,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);

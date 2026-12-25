@@ -7,7 +7,8 @@ import {SITE_ORIGIN} from "@/lib/seo/site";
 import type {MarketCode} from "@/lib/store/markets";
 import {fetchPublicProductPage,formatPrice,type PublicListing,type PublicProductPage} from "@/lib/store/public-catalog";
 import {productMediaPath,productMediaSrcSet} from "@/lib/store/product-media";
-import {catalogConfig,useStoreCatalog} from "@/lib/store/store-catalog";
+import {catalogConfig} from "@/lib/store/store-catalog";
+import {useCatalogRows} from "@/lib/store/catalog-view-client";
 import {usePageSeed} from "@/lib/store/page-seed";
 import {fetchCheckoutState} from "@/lib/store/order-client";
 import {fetchOwnerTestMode} from "@/lib/store/owner-session";
@@ -68,7 +69,8 @@ function SetCard({market,set}:{market:MarketCode;set:Resolved}){
 }
 /** Landing page for everything that raises order value: free delivery, our sets, ready-made sets, quantity deals. */
 export function StoreOffersPage({market}:{market:MarketCode}){
- const copy=shopCopy(market),catalog=useStoreCatalog(market),offers=useStoreOffers(market);
+ // The page reads the products it shows (the sets' pieces, the first ready-made sets, the first deals), not the catalogue.
+ const copy=shopCopy(market),catalog=useCatalogRows(market,"offers",{}),offers=useStoreOffers(market);
  const rows=catalog.state==="ready"?catalog.rows:[];
  // A product marked "not featured" is not promoted here either: no deal card, no ready set, no set built around it.
  const promoted=featuredOnly(rows);
@@ -158,7 +160,7 @@ function SetPiece({market,part,page,index}:{market:MarketCode;part:{row:PublicLi
 }
 /** Page of one of our own sets, laid out like a product page: the pieces' photos, the price and how the saving adds up, the buttons, delivery and returns, then each piece in detail. */
 export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
- const copy=shopCopy(market),service=customerServiceCopy[market],catalog=useStoreCatalog(market),offers=useStoreOffers(market);
+ const copy=shopCopy(market),service=customerServiceCopy[market],catalog=useCatalogRows(market,"offers",{}),offers=useStoreOffers(market);
  const rows=catalog.state==="ready"?catalog.rows:[];
  const all=resolveSets(offers.bundles,rows),set=all.find(s=>s.bundle.slug===slug);
  const pages=useSetPieces(market,set?set.parts:null);

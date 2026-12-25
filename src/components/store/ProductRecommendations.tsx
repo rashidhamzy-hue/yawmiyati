@@ -5,6 +5,7 @@ import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
 import {completeTheSet,relatedProducts} from "@/lib/store/recommendations";
 import {subSectionOf} from "@/lib/store/sub-sections";
 import {rememberViewed,useViewed} from "@/lib/store/recently-viewed";
+import {useCatalogRows} from "@/lib/store/catalog-view-client";
 import {addToCart,useShopCart} from "@/lib/store/shop-cart";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {track} from "@/lib/analytics/analytics";
@@ -23,7 +24,13 @@ export function AddOnRow({item,market,source,note}:{item:PublicListing;market:Ma
 }
 export function ViewedRail({market,rows,exclude}:{market:MarketCode;rows:readonly PublicListing[];exclude?:string}){
  const slugs=useViewed(market,exclude);
- const items=slugs.map(s=>rows.find(r=>r.slug===s)).filter((r):r is PublicListing=>!!r).slice(0,8);
+ // The page holds only the products it shows (25 Dec 2026), so a product viewed before that is not among them is asked
+ // for by name: one small request, and only when she has viewed something. The rail waits for it, so it never grows.
+ const missing=slugs.filter(s=>!rows.some(r=>r.slug===s)).slice(0,12);
+ const named=useCatalogRows(market,"rows",{slugs:missing},missing.length>0);
+ if(missing.length>0&&named.state==="loading")return null;
+ const pool=named.state==="ready"&&named.rows.length?[...rows,...named.rows]:rows;
+ const items=slugs.map(s=>pool.find(r=>r.slug===s)).filter((r):r is PublicListing=>!!r).slice(0,8);
  if(items.length<2)return null;
  return <div className="-mx-4 sm:-mx-6 lg:-mx-8" data-viewed-rail=""><ProductRail title={shopCopy(market).viewedTitle}>{items.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail></div>;
 }

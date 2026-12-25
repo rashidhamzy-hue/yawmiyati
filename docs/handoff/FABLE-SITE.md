@@ -538,6 +538,50 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
     - **Owner questions**: desktop footer links at 44 px (a taller footer)? The tab bar's «الأقسام»: a link or a button?
       Mirror the delivery-truck icon for right-to-left?
 
+    Step 23 merged (PR 771, `verify`, `database`, `responsive` green).
+24. **Scale, measured: 3,200 products per store** (a helper; tools and numbers only, no storefront change). Document:
+    `docs/handoff/SPEED-2026-12-25.md`. Tools: `scripts/local-shop/make-big-fixtures.mjs` (output git-ignored),
+    `speed.mjs` (Lighthouse, three runs, medians; then a 390 px browser with the CPU slowed 4x), `catalog-cost.ts`; the
+    stand-in takes `FIXTURES=<folder>` and pages for real.
+    - Local, phone preset, placeholder pictures, median of 3, today's fixtures to 3,200 products: home Saudi 84 to 86
+      (LCP 4.36 to 3.95 s), home Egypt 87 to 90; largest section Saudi 90 to 91, Egypt 91 to 88; product Saudi 98 to 99,
+      Egypt 99 to 99; **search Saudi 89 to 69 (HTML 209 to 1,272 KB), Egypt 96 to 68**. Accessibility 100 and no sideways
+      scroll on every page measured. Home, sections and product pages hold; search and offers do not.
+    - Findings: (1) every page's browser reads the whole catalogue (3 to 33 requests, 107 KB to 1.74 MB); (2) search and
+      offers HTML carry the whole catalogue (offers 1,371 KB); (3) search runs unmemoised on the main thread (a typed word
+      166 to about 500 ms); (4) product tiles take the full-size picture on phones (`srcset` has only 360w and 1200w);
+      (5) a cart with items shifts (CLS 0.375 to 0.405: the footer is pushed after the cart loads). The sub-section chip
+      takes about 650 ms in a 730-product section.
+    - **Disclosure**: the first run made about 500 picture requests to `images.unsplash.com`, because the Worker fetches
+      the lifestyle photographs there when the local bucket is empty. Not one of the forbidden hosts (nothing went to
+      yawmiyati.shop, Supabase or Taager), but not local either; every later run blocks them.
+    - Not measured: anything live, real photographs, real database time, the database search function (the stand-in did
+      not answer it), UAE, Oman and Iraq at 3,200.
+    - Fixes started in two helpers: catalogue reads, search and offers (findings 1 to 3); picture widths, the cart shift,
+      the chip cost, and Lighthouse per page type in five stores (findings 4 and 5).
+
+25. **Scale fix 1: a page asks only for what it shows** (a helper, reviewed and probed here). `SPEED-2026-12-25.md` section 7.
+    - `src/lib/store/catalog-views.ts`: one pure function per thing a page shows (home shelves, a section page, search,
+      related, offers, sections). The Worker answers them at `/api/public/view/<kind>?store=..` from its own copy of the
+      catalogue (400 for a wrong address, 503 no-store for a failed read, never an empty 200); the server render uses the
+      same functions, so search and offers HTML carry only what they show (search has `?q=&page=N` links). The browser
+      asks for one view per action and falls back to reading the catalogue as before when that fails.
+    - Search: typing waits about 0.2 s and the ranking runs in the Worker with the same measured ranking (relevance tests
+      unchanged). The database's `public_catalog_search` adds to the quick list and is the source only when the Worker has
+      no catalogue (it returns 60 rows without paging or pictures, so it cannot be the search page's source). No migration.
+    - 3,200 products, Saudi Arabia (Egypt matches), local: store data per page 33 requests / 1,737 KB to 0 to 2 requests /
+      0 to 23 KB; search HTML 1,282 to 155 KB, performance 63 to 89, LCP 5.28 to 3.65 s, TBT 500 to 95 ms; offers HTML 1,335
+      to 212 KB, performance 73 to 95; typing letter by letter 2,466 to 975 ms (long tasks 1,948 to 122 ms). Section sort
+      86 to 160 ms and "more" 115 to 90 ms: each is now one small request. The "after" runs shared the machine with other
+      work.
+    - Checked here: the view address answers search and section, refuses an unknown kind, store or section with 400;
+      local browser QA 25 of 25; 210 files, 1,667 tests; seven guards.
+    - Effect on Supabase egress once deployed: a visitor's browser no longer downloads the catalogue from Supabase; the
+      Worker's cached copy serves it.
+    - Left: the cart page and the opened assistant still read the whole catalogue; the Worker itself still reads the
+      catalogue in 33 pages per store at 3,200 (cached). Search ranking now costs Worker CPU: to watch on Cloudflare after
+      29 Dec.
+
 - **Wave 2 (started 25 Dec)**: Snap Pixel and Conversions API; brand configuration; product page template with in-app speed;
   the 3,200-product fixture and speed numbers (still running from wave 1).
 
