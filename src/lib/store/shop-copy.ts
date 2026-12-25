@@ -56,7 +56,7 @@ const build=(market:MarketCode)=>{
  ownerTestMode:"وضع الاختبار لصاحب المتجر: الطلب من هذه الصفحة تجريبي ولا يُرسَل للتنفيذ.",
  ownerTestPlaced:"طلب تجريبي: لم يُرسَل للتنفيذ ولا يدخل في الإحصاءات، ويُحذف بعد 7 أيام.",
  addOnsTitle:"أضف إلى طلبك",continueToOrder:"أكمل الطلب",backToCart:"تعديل السلة",orderSummary:"ملخّص الطلب",
- destination:region,chooseDestination:"اختر "+region,confirmOrder:"إرسال الطلب",itemsCount:(n:number)=>counted(n,NOUNS.piece),
+ destination:region,chooseDestination:"اختر "+region,confirmOrder:"إرسال الطلب",orderFixFields:"أكمل البيانات المشار إليها لإرسال الطلب.",itemsCount:(n:number)=>counted(n,NOUNS.piece),
  // Set page (6 Dec 2026): how the saving adds up, the cover slide, other sets, and the one question every set raises.
  setSavingTitle:"حساب التوفير",setPiecesSeparately:"القطع منفردة",setPriceLabel:"سعر الطقم",setYourSaving:"توفيرك",
  setCoverLabel:"كل قطع الطقم",otherSetsTitle:"أطقم أخرى",

@@ -313,3 +313,6 @@ summary::-webkit-details-marker { display: none; }
 [data-cart-ssr-empty] { display: none; }
 html[data-cart-empty] [data-cart-ssr-empty] { display: block; }
 html[data-cart-empty] [data-cart-pending] { display: none; }
+
+/* The search box has its own «مسح» button: the browser's second clear cross is not drawn beside it. */
+.ym-search-input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; display: none; }

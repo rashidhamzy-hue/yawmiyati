@@ -1,4 +1,4 @@
-import {useRef,useState} from "react";
+import {useEffect,useRef,useState,type ReactNode} from "react";
 import {Banknote,Lock,PhoneCall,ShieldCheck} from "lucide-react";
 import {marketExperience} from "@/lib/store/market-experience";
 import type {MarketCode} from "@/lib/store/markets";
@@ -14,7 +14,11 @@ const empty:CodForm={name:"",phone:"",city:"",address:"",notes:""};
  * clear Arabic errors. Values live in memory only (never stored in the browser) and are sent
  * once, when she confirms the order and order submission is switched on for the market.
  */
-export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors,basket}:{market:MarketCode;onValidityChange?:(valid:boolean)=>void;
+export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors,basket,region,reveal=0}:{market:MarketCode;onValidityChange?:(valid:boolean)=>void;
+ /** The region choice (a fixed list the order page owns): drawn between the mobile number and the city, where an address is read. */
+ region?:ReactNode;
+ /** Raised by the order page when she presses "send" with something missing: every error is named and the first one gets the focus. */
+ reveal?:number;
  /** The order page keeps the typed values in memory to send them once, on "confirm order". */
  onChange?:(form:CodForm)=>void;
  /** A field the server asked her to fix (shown until she edits that field). */
@@ -31,6 +35,12 @@ export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors,b
   if(!started.current){started.current=true;track("checkout_started",basket??{});}
   const next={...form,[f]:v};setForm(next);onChange?.(next);onValidityChange?.(Object.keys(validateCod(market,next)).length===0);
  };
+ useEffect(()=>{
+  if(!reveal)return;
+  setTouched({name:true,phone:true,city:true,address:true,notes:true});
+  const first=(["name","phone","city","address","notes"] as const).find(f=>validateCod(market,form)[f]);
+  if(first)document.getElementById("cod-"+(first==="phone"?"phone":first))?.focus();
+ },[reveal]); // eslint-disable-line react-hooks/exhaustive-deps
  const blur=(f:CodField)=>{setTouched(t=>({...t,[f]:true}));const err=validateCod(market,form)[f];if(err)track("checkout_field_error",{field:f});};
  const field="field mt-1.5 block min-h-12 w-full text-base";
  const err=(f:CodField)=>show(f)&&<p id={"cod-"+f+"-error"} role="alert" className="mt-1 text-xs font-bold text-destructive">{show(f)}</p>;
@@ -49,16 +59,17 @@ export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors,b
    {customerServiceCopy[market].orderNote&&<p className="mt-1.5 text-xs font-bold leading-5 text-foreground" data-order-note="">{customerServiceCopy[market].orderNote}</p>}
   </div>
   <div><label htmlFor="cod-name" className="block text-sm font-extrabold">{copy.formName}</label>
-   <input id="cod-name" className={field} name="name" autoComplete="name" value={form.name} onChange={e=>update("name",e.target.value)} onBlur={()=>blur("name")} {...described("name")}/>{err("name")}</div>
+   <input id="cod-name" className={field} name="name" autoComplete="name" required aria-required="true" value={form.name} onChange={e=>update("name",e.target.value)} onBlur={()=>blur("name")} {...described("name")}/>{err("name")}</div>
   <div><label htmlFor="cod-phone" className="block text-sm font-extrabold">{copy.formPhone}</label>
    <div className="mt-1.5 flex items-stretch gap-2" dir="ltr">
     <span className="grid min-w-16 place-items-center rounded-xl border border-border bg-muted px-3 text-sm font-bold" aria-hidden="true">{dialCode[market]}</span>
-    <input id="cod-phone" className="field block min-h-12 w-full text-base" name="tel" type="tel" inputMode="tel" autoComplete="tel-national" placeholder={phoneExample(market)} value={form.phone} onChange={e=>update("phone",e.target.value)} onBlur={()=>blur("phone")} {...described("phone")}/>
+    <input id="cod-phone" className="field block min-h-12 w-full text-base" name="tel" type="tel" inputMode="tel" autoComplete="tel-national" required aria-required="true" placeholder={phoneExample(market)} value={form.phone} onChange={e=>update("phone",e.target.value)} onBlur={()=>blur("phone")} {...described("phone")}/>
    </div>{err("phone")}</div>
+  {region}
   <div><label htmlFor="cod-city" className="block text-sm font-extrabold">{cityLabel[market]}</label>
-   <input id="cod-city" className={field} name="city" autoComplete="address-level2" value={form.city} onChange={e=>update("city",e.target.value)} onBlur={()=>blur("city")} {...described("city")}/>{err("city")}</div>
+   <input id="cod-city" className={field} name="city" autoComplete="address-level2" required aria-required="true" value={form.city} onChange={e=>update("city",e.target.value)} onBlur={()=>blur("city")} {...described("city")}/>{err("city")}</div>
   <div><label htmlFor="cod-address" className="block text-sm font-extrabold">{copy.formAddress}</label>
-   <textarea id="cod-address" className={field+" min-h-20 py-3"} name="address" autoComplete="street-address" rows={2} placeholder={copy.formAddressHint} value={form.address} onChange={e=>update("address",e.target.value)} onBlur={()=>blur("address")} {...described("address")}/>{err("address")}</div>
+   <textarea id="cod-address" className={field+" min-h-20 py-3"} name="address" autoComplete="street-address" required aria-required="true" rows={2} placeholder={copy.formAddressHint} value={form.address} onChange={e=>update("address",e.target.value)} onBlur={()=>blur("address")} {...described("address")}/>{err("address")}</div>
   <div><label htmlFor="cod-notes" className="block text-sm font-bold text-muted-foreground">{copy.formNote}</label>
    <input id="cod-notes" className={field} name="notes" value={form.notes} maxLength={200} onChange={e=>update("notes",e.target.value)} onBlur={()=>blur("notes")} {...described("notes")}/>{err("notes")}</div>
  </form>;

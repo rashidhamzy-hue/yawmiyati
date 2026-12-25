@@ -76,6 +76,8 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const [sending,setSending]=useState(false),[notice,setNotice]=useState<string|null>(null),[serverErrors,setServerErrors]=useState<CodErrors>({});
  // One id per order attempt: a double tap or a retry is the same order, and the same id names the analytics event.
  const [attempt,setAttempt]=useState<string>("");
+ // "Send" is never a dead grey button: pressed with something missing, it names every missing field (25 Dec 2026).
+ const [reveal,setReveal]=useState(0);
  // When the server's total differs from the one on screen she is shown the new total and confirms THAT one.
  const [newTotal,setNewTotal]=useState<number|null>(null);
  useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){setOwnerTest(owner);setCheckoutOn(on);}});return()=>{live=false;};},[market]);
@@ -85,6 +87,9 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const regions=orderRegions(market);
  useEffect(()=>{if(orderRegions(market).length)try{setDestination(window.sessionStorage.getItem(destKey(market))??"");}catch{/* no session storage */}},[market]);
  const chooseDestination=(v:string)=>{setDestination(v);try{window.sessionStorage.setItem(destKey(market),v);}catch{/* ignore */}};
+ // The "complete your details" line goes away by itself once nothing is missing.
+ const nothingMissing=formValid&&(!regions.length||regions.some(r=>r.value===destination));
+ useEffect(()=>{if(nothingMissing)setNotice(n=>n===copy.orderFixFields?null:n);},[nothingMissing]); // eslint-disable-line react-hooks/exhaustive-deps
  const rows=catalog.state==="ready"?catalog.rows:[];
  const priced=useMemo(()=>priceCart(cart.lines,rows,offers.bundles,lineOffers),[cart.lines,rows,offers.bundles,lineOffers]);
  // One floating thing at a time: while the order bar is shown it replaces the tab bar; with ordering off the tab bar stays.
@@ -104,8 +109,14 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const inCartRows=priced.lines.flatMap(p=>p.row?[p.row]:[]);
  const addOns=cartAddOns(inCartRows,rows,3,fd.offered&&!fd.free?fd.left:0n);
  const regionChosen=!regions.length||regions.some(r=>r.value===destination);
+ const canSend=canOrder&&!priced.blocked&&!sending;
  const canSubmit=canOrder&&formValid&&!!form&&!priced.blocked&&total!==null&&regionChosen&&!sending;
  const confirmOrder=async()=>{
+  if(canSend&&(!formValid||!form||!regionChosen||total===null)){
+   setReveal(n=>n+1);setNotice(copy.orderFixFields);track("checkout_incomplete",{market,form_valid:formValid,region:regionChosen});
+   if(formValid&&!regionChosen)document.querySelector<HTMLSelectElement>("[data-order-region]")?.focus();
+   return;
+  }
   if(!canSubmit||!form||total===null)return;
   const eventId=attempt||crypto.randomUUID();
   setAttempt(eventId);setSending(true);setNotice(null);setServerErrors({});
@@ -140,7 +151,8 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  // The region from a fixed list: Egypt's governorate sets the delivery fee (so the cart asks too); the supplier needs the
  // Saudi region. On the order page it sits with the address fields.
  const regionField=<label className="block text-sm font-semibold">{copy.destination}
-   <select value={destination} onChange={e=>chooseDestination(e.target.value)} className="field mt-1.5 text-base" data-order-region="" aria-invalid={form!==null&&formValid&&!regionChosen}><option value="">{copy.chooseDestination}</option>{regions.map(r=><option key={r.value} value={r.value}>{r.label}</option>)}</select>
+   <select value={destination} onChange={e=>chooseDestination(e.target.value)} className="field mt-1.5 text-base" data-order-region="" required aria-required="true" aria-invalid={reveal>0&&!regionChosen} {...(reveal>0&&!regionChosen?{"aria-describedby":"order-region-error"}:{})}><option value="">{copy.chooseDestination}</option>{regions.map(r=><option key={r.value} value={r.value}>{r.label}</option>)}</select>
+   {reveal>0&&!regionChosen&&<span id="order-region-error" role="alert" className="mt-1 block text-xs font-bold text-destructive" data-region-error="">{copy.chooseDestination}</span>}
   </label>;
  const summary=<div className="ym-card space-y-3 p-4 sm:p-5" data-cart-summary="">
   <SafePart name="free_delivery"><FreeDeliveryBar market={market} state={fd} where="cart"/></SafePart>
@@ -207,10 +219,9 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   <a href={path+"/cart"} className="mb-3 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{copy.backToCart}</a>
   {ownerLine}
   <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
-   <div className="ym-card p-4 sm:p-6"><CodCheckoutForm market={market} onValidityChange={setFormValid} onChange={f=>{setForm(f);setServerErrors({});}} serverErrors={serverErrors}
+   <div className="ym-card p-4 sm:p-6"><CodCheckoutForm market={market} onValidityChange={setFormValid} onChange={f=>{setForm(f);setServerErrors({});}} serverErrors={serverErrors} reveal={reveal} region={type==="checkout"&&regions.length>0?regionField:undefined}
      basket={{market,slugs:cart.lines.map(l=>l.slug),value_minor:String(total??priced.subtotal),quantity:cartCount(cart)}}/>
-    {regions.length>0&&<div className="mt-4">{regionField}</div>}
-    <button type="button" disabled={!canSubmit} aria-disabled={!canSubmit} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="" data-checkout={checkoutOn?"on":ownerTest?"owner-test":"off"} data-form-valid={formValid} className="btn-primary mt-5 hidden w-full disabled:opacity-60 md:flex">{sending?copy.orderSending:copy.confirmOrder}</button>
+    <button type="button" disabled={!canSend} aria-disabled={!canSend} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="" data-checkout={checkoutOn?"on":ownerTest?"owner-test":"off"} data-form-valid={formValid} className="btn-primary mt-5 hidden w-full disabled:opacity-60 md:flex">{sending?copy.orderSending:copy.confirmOrder}</button>
     {notice&&<p role="alert" className="mt-3 rounded-xl bg-blush px-4 py-3 text-sm font-medium leading-7 text-foreground" data-order-notice="">{notice}</p>}
    </div>
    <div className="space-y-3 lg:sticky lg:top-28"><h2 className="ym-h3">{copy.orderSummary}</h2>{list}{summary}{priced.blocked&&<p role="alert" className="text-sm font-medium text-destructive">{copy.removeUnavailable}</p>}</div>
@@ -218,7 +229,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   {/* Phones: the one floating thing on this page is the send bar (total + the button). */}
   <div className="ym-order-bar md:hidden" data-order-bar="checkout">
    <div className="mx-auto flex max-w-xl items-center gap-3"><div className="min-w-0 flex-1"><p className="text-[11px] text-muted-foreground">{total===null?copy.totalBeforeDelivery:copy.totalAtDoor}</p><p className="ym-price text-lg leading-6">{formatPrice(newTotal!==null?BigInt(newTotal):total??priced.subtotal,market)}</p></div>
-    <button type="button" disabled={!canSubmit} aria-disabled={!canSubmit} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="mobile" className="btn-primary min-w-[9.5rem] flex-none disabled:opacity-60">{sending?copy.orderSending:copy.confirmOrder}</button></div>
+    <button type="button" disabled={!canSend} aria-disabled={!canSend} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="mobile" className="btn-primary min-w-[9.5rem] flex-none disabled:opacity-60">{sending?copy.orderSending:copy.confirmOrder}</button></div>
   </div>
  </section>;
 }

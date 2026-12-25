@@ -163,6 +163,22 @@ Each step: local build, tests, screenshots at 390 and 1280 px from the local bui
    - Checked in a local browser at 390 px: bar visible on the first screen, hidden with the buttons on screen, back at the page end; no
      sideways scroll; 3 pieces gives 277 with the fee and the free-delivery bar says 51 left. Tests: 187 files, 1,299 pass
      (`src/test/door-total.test.tsx` is new). Dictionary guard passes (769 strings per store).
+   - Finding 7's first decision (the button would say "add to cart") was dropped: both buttons stay, so nothing moves when the
+     switch is read, and the note sits under them.
+   Merged 25 Dec (`verify`, `database`, `responsive` green). No migration.
+5. **Search overlay and order form** (PR 750, build-order steps 4 and 5).
+   - Finding 4 was partly out of date: the search page already uses the one card (`ProductTile`), and the section sort has no dead
+     choice. What was wrong was the overlay: results showed a box icon, the rows ran off the left edge at 390 px (titles cut by the
+     screen), the search box drew two clear controls, and prices read «109.00» where cards say «109». Now: the product photo, a
+     two-line title, one «مسح» button, the same price format as the cards, no sideways overflow.
+   - Order form: the region choice sits between the mobile number and the city (it came after the notes); required fields are
+     marked for screen readers; **the send button is never a dead grey button**: pressed with something missing it names every
+     missing field under that field, moves to the first one, and says «أكمل البيانات المشار إليها لإرسال الطلب.»; the line goes
+     away once nothing is missing. Nothing about pricing or sending changed, and ordering stays off.
+   - `scripts/local-shop/mock-supabase.mjs`: `CHECKOUT_ON=1` draws the order form locally (there is no order function in the
+     stand-in, so nothing can be sent).
+   - Checked in a local browser at 390 and 1280 px: 6 of 6 overlay results carry a photo; an empty form names 5 fields and focuses
+     the name; with only the region missing the focus goes to it; page width equals the screen. Tests: 188 files, 1,302 pass.
 
 ## Daily reports
 

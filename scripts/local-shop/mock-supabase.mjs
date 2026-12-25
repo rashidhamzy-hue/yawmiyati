@@ -29,7 +29,8 @@ const answers={
  },
  public_product_page:b=>read(`public_product_page.${b.p_store}.${b.p_slug}.json`)??null,
  public_catalog_detail:b=>read(`public_catalog_detail.${b.p_store}.${b.p_slug}.json`)??null,
- order_checkout_state:()=>({enabled:false}),
+ // CHECKOUT_ON=1 draws the order form locally (nothing is ever sent: there is no order function here).
+ order_checkout_state:b=>process.env.CHECKOUT_ON==="1"?{market:b.p_store,checkout:true}:{market:b.p_store,checkout:false},
 };
 // The storefront only accepts an https database address: TLS_KEY and TLS_CERT (a local self-signed pair, see README) turn it on.
 const tls=process.env.TLS_KEY&&process.env.TLS_CERT?{key:readFileSync(process.env.TLS_KEY),cert:readFileSync(process.env.TLS_CERT)}:null;
