@@ -1,5 +1,5 @@
 /**
- * S5 — search-engine and AI-search foundations for yawmiyati.shop.
+ * S5 — search-engine and AI-search foundations for the store's domain.
  *
  * Indexing is OFF. The one switch is `indexing-switch.ts`; every rule that reads it is in `indexing.ts`
  * (page robots tags, robots.txt, the X-Robots-Tag header). Turning it on needs the owner's explicit approval.
@@ -8,8 +8,10 @@
  * production origin, so staging copies point search engines at the real store.
  */
 import {markets,type MarketCode} from "@/lib/store/markets";
+import {BRAND_ORIGIN} from "@/lib/brand";
 
-export const SITE_ORIGIN="https://yawmiyati.shop";
+/** The production origin, from the brand configuration (src/lib/brand.ts: `domain`). */
+export const SITE_ORIGIN=BRAND_ORIGIN;
 /** The switch and its rules live in indexing-switch.ts and indexing.ts; re-exported for the modules that read them here. */
 export {INDEXING_LIVE} from "./indexing-switch";
 export {PRODUCTION_HOSTS,hostMayBeIndexed} from "./indexing";

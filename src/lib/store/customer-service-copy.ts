@@ -2,6 +2,7 @@ import {paymentAnswer, paymentLabel} from "../../../supabase/functions/_shared/p
 import type {MarketCode} from "./markets";
 import {marketLocal} from "./market-local";
 import {marketIdentity} from "./market-identity";
+import {brandStore} from "../brand";
 
 /**
  * Customer-facing service facts for the five storefronts (M9): payment, delivery fee, delivery time, returns.
@@ -95,7 +96,7 @@ const build=(market:MarketCode):CustomerServiceCopy=>({
  tracking:"بعد إرسال الطلب نتصل بك لتأكيده قبل الشحن. احتفظ برقم الطلب الذي يظهر لك بعد إرساله لأي سؤال عنه.",
  confirmation:"راجع المنتج والكمية والعنوان ورقم "+marketLocal[market].phone+" قبل إرسال الطلب.",
  paymentHeading:paymentLabel,shippingHeading:"رسوم التوصيل",returnsHeading:"الاسترجاع",
- shippingIntro:"تفاصيل واضحة عن الدفع والتوصيل والاسترجاع في يومياتي "+marketLocal[market].name+".",
+ shippingIntro:`تفاصيل واضحة عن الدفع والتوصيل والاسترجاع في ${brandStore(marketLocal[market].name)}.`,
  preCheckoutNotice:"الطلب عبر الموقع غير متاح الآن. يمكنك تصفّح المنتجات والأقسام.",
 });
 export const customerServiceCopy:Readonly<Record<MarketCode,CustomerServiceCopy>>={sa:build("sa"),ae:build("ae"),om:build("om"),eg:build("eg"),iq:build("iq")};

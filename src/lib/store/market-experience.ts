@@ -2,6 +2,8 @@ import type {MarketCode} from "./markets";
 import type {ImgKey} from "./images";
 import {customerServiceCopy} from "./customer-service-copy";
 import {marketLocal} from "./market-local";
+import {BRAND_ASSISTANT as ASSISTANT,brandStore} from "../brand";
+/** `${ASSISTANT}` is the assistant's name and brandStore(country) the store's (src/lib/brand.ts). */
 
 /**
  * Home page words and visual direction. One text in one standard Arabic for all five markets
@@ -51,7 +53,7 @@ const build=(market:MarketCode):MarketExperience=>{
  const local=marketLocal[market],service=customerServiceCopy[market];
  return {
   regionName:local.name,
-  eyebrow:"يومياتي "+local.name,
+  eyebrow:brandStore(local.name),
   heroStart:"كل ما يحتاج إليه بيتك",heroAccent:"والدفع عند الاستلام",
   heroDescription:"للمطبخ والبيت والتنظيف والعناية ومستلزمات الأطفال، في متجر واحد.",
   ...visual[market],
@@ -62,12 +64,12 @@ const build=(market:MarketCode):MarketExperience=>{
   collectionTitle:"اختيارات تناسب يومك",
   storyTitle:"أجمل الأشياء تبدأ من التفاصيل",
   storyDescription:"قد تكون في فنجان قهوة هادئ، أو زاوية مرتّبة في البيت، أو أداة صغيرة تسهّل يومك.",
-  faqTitle:"أسئلة شائعة",faqDescription:"ما يهمّك معرفته عن الطلب والدفع والتوصيل في يومياتي "+local.name+".",
+  faqTitle:"أسئلة شائعة",faqDescription:`ما يهمّك معرفته عن الطلب والدفع والتوصيل في ${brandStore(local.name)}.`,
   beautyTitle:"لحظة عناية تستحقها",homeTitle:"تفاصيل تمنح البيت دفئًا",
   footerDescription:"للبيت والمطبخ والعناية والعائلة… اختيارات تسهّل يومك، والدفع نقدًا عند الاستلام.",
   categoryCaptions:{home:"لمسات تمنح البيت دفئًا",kitchen:"للقهوة والتحضير والتقديم",beauty:"عناية يومية للجميع",wellness:"راحة ولياقة في البيت",organize:"فوضى أقل وراحة أكثر",kids:"لراحة الصغار ولعبهم",cleaning:"بيت نظيف بجهد أقل",appliances:"أجهزة تسهّل أعمال البيت",grooming:"حلاقة وعناية للرجل",tools:"لإصلاحات البيت الصغيرة",car:"إضافات صغيرة لسيارتك"},
   questions:[
-   {question:"كيف أجد ما يناسبني؟",answer:"استخدم البحث، أو تصفّح الأقسام، أو اسأل مساعدة يومياتي من الزر أسفل الشاشة لتقترح عليك من المنتجات المتاحة."},
+   {question:"كيف أجد ما يناسبني؟",answer:`استخدم البحث، أو تصفّح الأقسام، أو اسأل ${ASSISTANT} من الزر أسفل الشاشة لتقترح عليك من المنتجات المتاحة.`},
    {question:"كيف أدفع؟",answer:service.payment},
    {question:"هل الأسعار ب"+local.currencyDefinite+"؟",answer:"نعم، جميع الأسعار في متجر "+local.name+" ب"+local.currencyDefinite+"."},
    {question:"كم رسوم التوصيل ومتى يصل الطلب؟",answer:service.shipping+" "+service.delivery},

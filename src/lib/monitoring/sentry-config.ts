@@ -4,9 +4,11 @@
  * Errors only: no performance tracing, no session replay (PostHog owns replay), no PII.
  */
 
+import {BRAND_HOSTS} from "../brand";
+
 export const SENTRY_DSN="https://05185148ed5075246f9b68323a435728@o4512498534645760.ingest.de.sentry.io/4512498538840144";
 
-const PRODUCTION_HOSTS:readonly string[]=["yawmiyati.shop","www.yawmiyati.shop"];
+const PRODUCTION_HOSTS:readonly string[]=BRAND_HOSTS;
 const LOCAL=/^(localhost|127\.0\.0\.1|\[::1\]|0\.0\.0\.0)$/;
 
 export function sentryEnvironment(host:string):"production"|"staging"|"local"{

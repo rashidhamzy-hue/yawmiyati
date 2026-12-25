@@ -3,6 +3,7 @@
  * All merchandise, stock, images and specifications below are synthetic.
  * There is intentionally no checkout or customer-facing purchase action.
  */
+import {BRAND} from "../../brand";
 import {useMemo,useState} from "react";
 import {ArrowLeft,ArrowRight,CheckCircle2,ImageOff,Package,Search,SlidersHorizontal} from "lucide-react";
 import {markets,type MarketCode} from "../markets";
@@ -40,7 +41,7 @@ export function SyntheticProductExperience({initialMarket="sa",lockedMarket=fals
  return <section dir="rtl" aria-label="تجربة المنتجات الاصطناعية" data-simulation-only="true" className="mx-auto max-w-7xl space-y-7 px-4 py-7 text-foreground sm:px-6 lg:px-8">
   <div className="rounded-media border-2 border-dashed border-gold bg-gold-soft p-5 text-gold-foreground sm:p-6">
    <div className="flex flex-wrap items-center gap-3"><span className="rounded-full bg-gold px-3 py-1 text-xs font-extrabold text-gold-foreground">DEMO · SIMULATION ONLY</span><span className="text-xs font-bold">بيانات اختبار فقط — ليست منتجات للبيع</span></div>
-   <h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">مختبر تجربة منتجات يومياتي</h1>
+   <h1 className="mt-3 font-display text-2xl font-extrabold sm:text-3xl">مختبر تجربة منتجات {BRAND.nameAr}</h1>
    <p className="mt-2 max-w-2xl text-sm leading-7">تجربة داخلية لتطوير البحث والتصفية والخيارات والعرض. جميع الأسعار والمخزون والمواصفات والرسومات اصطناعية؛ لا توجد عمليات شراء أو تواصل مع مورّد.</p>
   </div>
   <div className="grid gap-4 rounded-card border bg-card p-4 sm:p-6 lg:grid-cols-[1fr_1fr_1fr]">

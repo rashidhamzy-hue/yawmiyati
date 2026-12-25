@@ -1,3 +1,4 @@
+import {BRAND} from "../../lib/brand";
 import { useState } from "react";
 import { markets, type MarketCode } from "../../lib/store/markets";
 import { selectOffers, type Offer } from "../../lib/store/offer-selection";
@@ -25,7 +26,7 @@ function ProductPagePreview({offer}: {offer: Offer}) {
       <dt>الشحن</dt><dd>{offer.shopperShipping === 0 ? "مجاني" : format(offer.shopperShipping)}</dd>
       <dt>الإجمالي مع الشحن</dt><dd>{format(price + offer.shopperShipping)}</dd></dl>
     <details><summary>ماذا تتضمن العبوة؟</summary><ul>{contents.map(line => <li key={line}>{line}</li>)}</ul></details>
-    <details><summary>معاينة نتيجة البحث</summary><strong>{offer.title} | يومياتي</strong><p>{description}</p></details>
+    <details><summary>معاينة نتيجة البحث</summary><strong>{offer.title} | {BRAND.nameAr}</strong><p>{description}</p></details>
   </section>;
 }
 

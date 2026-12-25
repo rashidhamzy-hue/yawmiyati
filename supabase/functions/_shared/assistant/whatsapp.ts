@@ -4,6 +4,7 @@
 // filter asks for, and hands real exceptions to the owner. It never invents a fact, never quotes a price that is not
 // the product's current price, and never uses paid AI: every answer here is rule-based and free.
 // Pure functions; the endpoint (yawmiyati-whatsapp) does the I/O. Behind a flag, with no number configured.
+import { BRAND } from "../brand.ts";
 import { detectIntent, formatMoney, latinDigits, normalize, searchProducts, type AssistantMarket, type AssistantProduct, type Intent } from "./core.ts";
 
 export type WaMessage = { id: string; from: string; phone_number_id: string; type: string; text: string; name_ignored?: true };
@@ -132,4 +133,4 @@ export async function sendText(env: WaEnv, to: string, text: string, f: typeof f
 }
 /** The note the owner receives for a handover: the question and a tap-to-chat link, nothing stored. */
 export const ownerNote = (market: AssistantMarket | null, from: string, text: string, reason: string) =>
-  `Yawmiyati ${market ? market.toUpperCase() : "?"} · customer needs you (${reason.replace(/_/g, " ")})\n"${text.slice(0, 500)}"\nReply to her: https://wa.me/${from}`;
+  `${BRAND.nameLatin} ${market ? market.toUpperCase() : "?"} · customer needs you (${reason.replace(/_/g, " ")})\n"${text.slice(0, 500)}"\nReply to her: https://wa.me/${from}`;

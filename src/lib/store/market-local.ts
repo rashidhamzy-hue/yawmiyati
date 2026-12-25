@@ -5,8 +5,7 @@ import type {MarketCode} from "./markets";
  * local words it needs from here. Nothing in this file is a dialect word: each entry names the same thing the
  * way that country names it officially or on its own shop sites.
  */
-/** The store's name: written once, read by every dictionary (words audit, 25 Dec 2026: it was a literal in three of them). */
-export const BRAND="يومياتي";
+/** The store's name is not here: it is in the brand configuration (src/lib/brand.ts), which every dictionary reads. */
 export type MarketLocal={
  /** Country, short: "السعودية". */ name:string;
  /** Currency with the article, after "بـ": "الريال السعودي". */ currencyDefinite:string;

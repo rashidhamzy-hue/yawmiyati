@@ -31,6 +31,7 @@ import {
 } from "./site";
 import {hostMayBeIndexed,robotsDisallowPaths} from "./indexing";
 import {verifiedBrand} from "./verified-brand";
+import {BRAND,BRAND_BOTH,brandStore} from "@/lib/brand";
 export {robotsHeaderFor} from "./indexing";
 
 export type CatalogReader=(market:MarketCode)=>Promise<PublicListing[]>;
@@ -65,11 +66,11 @@ async function released(read:CatalogReader,market:MarketCode):Promise<PublicList
 
 export function robotsTxt(host:string):string{
  if(!hostMayBeIndexed(host))return [
-  "# Yawmiyati — not open for indexing on this host.",
+  "# "+BRAND.nameLatin+" — not open for indexing on this host.",
   "User-agent: *","Disallow: /","",
  ].join("\n");
  return [
-  "# Yawmiyati — search engines and AI assistants are welcome to read and cite the store.",
+  "# "+BRAND.nameLatin+" — search engines and AI assistants are welcome to read and cite the store.",
   "User-agent: *","Allow: /",...robotsDisallowPaths().map(p=>"Disallow: "+p),"",
   "Sitemap: "+SITE_ORIGIN+"/sitemap.xml","",
  ].join("\n");
@@ -139,8 +140,8 @@ function displayPrice(row:PublicListing,market:MarketCode){
 /** llms.txt (llmstxt.org): a plain summary AI assistants can read and cite. */
 export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>{
  const lines:string[]=[
-  "# Yawmiyati (يومياتي)","",
-  "> Yawmiyati is an Arabic online lifestyle store for home, kitchen and coffee, cleaning, home appliances, beauty and personal care for women and men, mother and kids, wellness and smart organizing. It sells no fashion. It runs one store per country — Saudi Arabia, United Arab Emirates, Oman, Egypt and Iraq — with local prices, local delivery fees and cash on delivery.","",
+  "# "+BRAND_BOTH,"",
+  "> "+BRAND.descriptionEn(BRAND.nameLatin),"",
   "- Language: Arabic. Every store is written in the same clear standard Arabic; only local facts differ (currency, delivery fee and time, country).",
   "- Payment: cash on delivery only. No card is needed to order.",
   "- Every order is confirmed with the customer by phone before it ships.",
@@ -149,7 +150,7 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
  for(const market of MARKET_CODES){
   const id=marketIdentity[market],copy=customerServiceCopy[market],facts=commerceFacts[market];
   lines.push(`## ${id.name} store (${markets[market].locale}, ${markets[market].currency})`,"",
-   `- [Store home](${marketUrl(market)}): يومياتي ${id.name}`,
+   `- [Store home](${marketUrl(market)}): ${brandStore(id.name)}`,
    `- [Payment, delivery and returns](${marketUrl(market,"/info/shipping-returns")}): ${copy.shippingIntro}`,
    `- Delivery fee: ${copy.shipping}`,
    `- Delivery time: ${copy.delivery}`,
@@ -202,7 +203,7 @@ async function feedXml(market:MarketCode,read:CatalogReader,idOf:(slug:string)=>
  const id=marketIdentity[market];
  const items=(await released(read,market)).map(row=>feedItem(market,row,idOf)).filter(Boolean);
  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>`+
-  `<title>${xmlEscape("يومياتي "+id.name)}</title><link>${marketUrl(market)}</link>`+
+  `<title>${xmlEscape(brandStore(id.name))}</title><link>${marketUrl(market)}</link>`+
   `<description>${xmlEscape(metaCopy(market).feedDescription)}</description>`+items.join("")+`</channel></rss>\n`;
 }
 /**

@@ -4,6 +4,7 @@ import * as Sentry from "@sentry/cloudflare";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { SENTRY_DSN, IGNORE_ERRORS, scrubEvent, sentryEnvironment } from "./lib/monitoring/sentry-config";
 import { renderErrorPage } from "./lib/error-page";
+import { BRAND, BRAND_WWW_HOST } from "./lib/brand";
 import { posthogProxyTarget, proxyPosthog } from "./lib/analytics/posthog-proxy";
 import { handleSeoRequest } from "./lib/seo/endpoints";
 import { robotsHeaderFor } from "./lib/seo/indexing";
@@ -96,16 +97,16 @@ async function edgeCached(request: Request, ctx: MediaContext, load: () => Promi
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
-/** 301 from www.yawmiyati.shop to the same path on yawmiyati.shop; null for every other host. */
+/** 301 from the www host to the same path on the bare domain (src/lib/brand.ts); null for every other host. */
 export function wwwRedirect(url: string): Response | null {
   const u = new URL(url);
-  if (u.hostname !== "www.yawmiyati.shop") return null;
-  u.hostname = "yawmiyati.shop";
+  if (u.hostname !== BRAND_WWW_HOST) return null;
+  u.hostname = BRAND.domain;
   return new Response(null, { status: 301, headers: { location: u.toString(), "cache-control": "public, max-age=86400" } });
 }
 const handler = {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    // One address: www.yawmiyati.shop sends visitors (and their path) to yawmiyati.shop.
+    // One address: the www host sends visitors (and their path) to the bare domain.
     const www = wwwRedirect(request.url);
     if (www) return www;
     const proxyTarget = posthogProxyTarget(new URL(request.url));

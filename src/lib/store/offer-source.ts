@@ -14,6 +14,7 @@ import { useEffect, useState } from "react";
 import type { MarketCode } from "./markets";
 import { ownerAccessToken } from "./owner-session";
 import { PRODUCTION_HOSTS } from "../seo/indexing";
+import { brandHost } from "../brand";
 import { parseOfferVersion, type ApprovedOfferVersion } from "./offer-version";
 
 export type OfferSourceState =
@@ -30,7 +31,7 @@ export function previewCatalogHostAllowed(hostname:string):boolean {
 /** The store's public addresses: the production hosts of the indexing rules, and any other name under the store's domains. */
 export function productionHost(hostname:string):boolean {
  const host=hostname.toLowerCase().replace(/\.$/,"");
- return PRODUCTION_HOSTS.includes(host)||/(^|\.)yawmiyati\.(shop|com)$/.test(host);
+ return PRODUCTION_HOSTS.includes(host)||brandHost(host);
 }
 /**
  * Who may open the sample catalogue (owner, 25 Dec 2026: "allow it only on staging and for the signed-in owner"):

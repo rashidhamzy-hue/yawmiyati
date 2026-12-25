@@ -9,6 +9,7 @@
 //   - nothing about the visitor is stored; a conversation lives in the browser tab only.
 // Pure functions, no I/O. The language rule itself lives in brain/language-rules.ts; the edge function hands it in
 // (voice text for the prompt, a checker for the reply) so the browser bundle does not carry the rule tables.
+import { BRAND } from "../brand.ts";
 
 export type AssistantMarket = "sa" | "ae" | "om" | "eg" | "iq";
 export type AssistantProduct = {
@@ -222,7 +223,7 @@ export function buildPrompt(facts: StoreFacts, shortlist: readonly AssistantProd
     ...(p.sale_until ? { offer_price_until: p.sale_until.slice(0, 10) } : {}), ...(p.offer ? { cheaper_when_buying_2_or_more: true } : {}),
     ...(p.is_bundle ? { is_a_set: true } : {}), ...(p.delivery_included ? { delivery_is_free_with_it: true } : {}), ...(p.free_delivery ? { counts_toward_free_delivery: true } : {}), ...(p.is_new ? { new_arrival: true } : {}) }));
   const system = [
-    `You are the shopping assistant of Yawmiyati, an online household store for everyone (men, women and families) in ${facts.country}. Payment is cash on delivery only.`,
+    `You are the shopping assistant of ${BRAND.nameLatin}, an online household store for everyone (men, women and families) in ${facts.country}. Payment is cash on delivery only.`,
     voice,
     "Be warm and brief: at most 4 short sentences. No emoji, no markdown.",
     "You may use ONLY the facts inside <store_facts> and <products>. Never state a price, discount, saving, stock level, delivery time, fee, rating or policy that is not written there. If something is not there, say you do not have that information and suggest the product page or the store's help page.",

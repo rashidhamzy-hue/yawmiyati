@@ -1,3 +1,4 @@
+import {BRAND} from "../brand";
 import {featuredOnly} from "./featured";
 import {asksAboutThisProduct,pageAnswer,type AssistantPageFacts} from "./assistant-page";
 import {egyptScreenshotShippingEvidence} from "./egypt-shipping-evidence";
@@ -66,7 +67,7 @@ export type AssistantLink={href:string;label:string;external?:boolean};
 export type AssistantAnswer={text:string;products:PublicListing[];links:AssistantLink[];intent:Intent|"page"};
 export type AssistantMessage={role:"visitor"|"assistant";text:string;products?:PublicListing[];links?:AssistantLink[];addSlug?:string|null};
 /** WhatsApp numbers where a person answers, per market (digits only, with country code). None configured yet: owner decision. */
-export const SUPPORT_WHATSAPP:Readonly<Record<MarketCode,string|null>>={sa:null,ae:null,om:null,eg:null,iq:null};
+export const SUPPORT_WHATSAPP:Readonly<Record<MarketCode,string|null>>=BRAND.supportWhatsapp;
 export const humanLink=(market:MarketCode):string|null=>{const n=SUPPORT_WHATSAPP[market];return n&&/^\d{8,15}$/.test(n)?"https://wa.me/"+n:null;};
 export function toAssistantProducts(rows:readonly PublicListing[]):AssistantProduct[]{
  return rows.map(r=>({slug:r.slug,title:r.title,price_minor:Number(r.price_minor),category:r.approved_category_slugs?.[0]??null,offer:r.offer===true,is_bundle:r.kind==="bundle",

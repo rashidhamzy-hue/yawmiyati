@@ -3,6 +3,7 @@
 // A started build is advanced on the server (yawmiyati-daily "advance", called by the scheduler every minute): /admin only shows progress.
 // Secrets (Supabase Edge Function secrets, never in the browser):
 //   ANTHROPIC_API_KEY. The market's WooCommerce key comes from Vault (one-click link, yawmiyati-woo-connect).
+import { BRAND_OWNER_ORIGINS } from "../_shared/brand.ts";
 import { vaultWoo } from "../_shared/woo-credentials.ts";
 import { createDb } from "../_shared/brain/db.ts";
 import { isMarket, MARKETS, type Market } from "../_shared/brain/markets.ts";
@@ -12,7 +13,7 @@ import { callClaude, cancelBatch } from "../_shared/brain/anthropic.ts";
 
 const ALLOWED_ORIGINS = new Set([
   "https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev",
-  "https://yawmiyati.shop", "https://www.yawmiyati.shop", "https://staging.yawmiyati.shop",
+  ...BRAND_OWNER_ORIGINS,
   ...(Deno.env.get("BRAIN_ALLOWED_ORIGINS") ?? "").split(",").map((x) => x.trim()).filter(Boolean),
 ]);
 

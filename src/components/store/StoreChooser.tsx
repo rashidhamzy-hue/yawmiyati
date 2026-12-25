@@ -8,6 +8,7 @@ import {marketExperience} from "@/lib/store/market-experience";
 import {marketIdentity} from "@/lib/store/market-identity";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import {track} from "@/lib/analytics/analytics";
+import {BRAND} from "@/lib/brand";
 import { Flag } from "./Flag";
 
 export const CHOOSER_ORDER:readonly MarketCode[]=["sa","ae","om","eg","iq"];
@@ -27,7 +28,7 @@ export function StoreChooser(){
  const choose=(m:MarketCode)=>{rememberStore(m);track("store_chosen",{market:m,remembered:last===m});};
  return <div dir="rtl" lang="ar" className="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:grid-rows-[auto_1fr]" data-store-chooser="">
   <header className="mx-auto w-full max-w-xl px-5 pt-5 sm:px-8 lg:max-w-[38rem] lg:pt-10">
-   <p className="font-display text-3xl font-extrabold leading-none tracking-tight lg:text-4xl">{copy.brand}<span aria-hidden="true">.</span></p>
+   <p className="font-display text-3xl font-extrabold leading-none tracking-tight lg:text-4xl">{copy.brand}<span aria-hidden="true">{BRAND.wordmarkMark}</span></p>
   </header>
   <figure className="mx-4 mt-4 aspect-[16/9] overflow-hidden rounded-media bg-surface sm:mx-8 sm:aspect-[2/1] lg:sticky lg:top-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:m-0 lg:aspect-auto lg:h-screen lg:rounded-none lg:p-4">
    <img src={CHOOSER_PHOTO} srcSet={editorialSrcSet(CHOOSER_PHOTO)} sizes={CHOOSER_PHOTO_SIZES} alt={copy.chooserPhotoAlt} width={1280} height={1920}

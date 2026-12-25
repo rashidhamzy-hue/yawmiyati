@@ -1,4 +1,5 @@
 import { chromeCopy } from "./store/chrome-copy";
+import { BRAND } from "./brand";
 import { marketIdentity } from "./store/market-identity";
 
 const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -42,7 +43,7 @@ export function renderErrorPage(): string {
   </head>
   <body>
     <main class="card">
-      <div class="brand">${escapeHtml(copy.brand)}<span aria-hidden="true">.</span></div>
+      <div class="brand">${escapeHtml(copy.brand)}<span aria-hidden="true">${escapeHtml(BRAND.wordmarkMark)}</span></div>
       <h1>${title}</h1>
       <p>${body}</p>
       <div class="actions">

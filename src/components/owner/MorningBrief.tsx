@@ -1,3 +1,4 @@
+import {BRAND} from "@/lib/brand";
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from "react";
 import { CalendarDays, CheckCircle2, Megaphone, PauseCircle, RefreshCw, Sunrise } from "lucide-react";
 import type { MarketCode } from "@/lib/store/markets";
@@ -42,7 +43,7 @@ export function MorningBrief({ market, origin, publicKey, token, request }: Prop
       for (const dayOf of [...new Set((dl?.offers ?? []).filter((o) => o.status === "proposed" && !o.problem && o.day >= dl!.today).map((o) => o.day))]) dailyApproved += (await offers.dailyDecide(market, dayOf, "approved")).changed; }
     let built = "";
     const ids = (day.add_product_ids ?? []).filter((x) => x > 0);
-    if (ids.length) { try { await client.buildProducts(market, ids); built = ` A build has started for the ${ids.length} new products: review and publish them in Yawmiyati Brain below.`; } catch (e) { built = ` The build for the new products could not start (${String((e as Error).message ?? e)}): press Build store below.`; } }
+    if (ids.length) { try { await client.buildProducts(market, ids); built = ` A build has started for the ${ids.length} new products: review and publish them in ${BRAND.nameLatin} Brain below.`; } catch (e) { built = ` The build for the new products could not start (${String((e as Error).message ?? e)}): press Build store below.`; } }
     window.dispatchEvent(new CustomEvent("yawmiyati:offers-updated", { detail: { market } }));
     setNote(`Approved: ${prices.decided} price changes${prices.skipped_unsafe ? ` (${prices.skipped_unsafe} left out as unsafe)` : ""}, ${day.retired} products retired, ${ids.length} products to add, ${approvedOffers} offers, ${dailyApproved} daily offers.` + built);
   });

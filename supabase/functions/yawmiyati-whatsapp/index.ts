@@ -10,8 +10,9 @@
 //   WHATSAPP_PHONE_NUMBER_ID  the number's id in the Cloud API
 //   OWNER_WHATSAPP            the owner's own WhatsApp number, digits with country code (handover notes)
 //   BLACKLIST_HASH_KEY        the same phone-hash key as the daily loop (order lookups)
-//   STOREFRONT_ORIGIN         e.g. https://yawmiyati.shop (store facts and product links)
+//   STOREFRONT_ORIGIN         the store's origin (store facts and product links); default: the brand's domain (_shared/brand.ts)
 // Free and rule-based: no paid AI is called from here. It keeps no phone number and no message text.
+import { BRAND_ORIGIN } from "../_shared/brand.ts";
 import { createDb } from "../_shared/brain/db.ts";
 import { rateLimiter, type AssistantMarket, type AssistantProduct } from "../_shared/assistant/core.ts";
 import { marketInText, marketOfPhone, ownerNote, parseFacts, parseIncoming, planMessage, planOrderReply, sendText, validSignature, verifyChallenge, type OrderLookup, type WaFacts } from "../_shared/assistant/whatsapp.ts";
@@ -39,7 +40,7 @@ Deno.serve(async (req) => {
   const enabled = Deno.env.get("WHATSAPP_ENABLED") === "true";
   const token = Deno.env.get("WHATSAPP_TOKEN"), phoneNumberId = Deno.env.get("WHATSAPP_PHONE_NUMBER_ID"), appSecret = Deno.env.get("WHATSAPP_APP_SECRET");
   const supabaseUrl = Deno.env.get("SUPABASE_URL"), service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), anon = Deno.env.get("SUPABASE_ANON_KEY");
-  const origin = (Deno.env.get("STOREFRONT_ORIGIN") ?? "https://yawmiyati.shop").replace(/\/$/, "");
+  const origin = (Deno.env.get("STOREFRONT_ORIGIN") ?? BRAND_ORIGIN).replace(/\/$/, "");
   if (!enabled || !token || !phoneNumberId || !appSecret || !supabaseUrl || !service || !anon) return ok({ received: true, ignored: "assistant is switched off or not configured" });
   if (!(await validSignature(raw, req.headers.get("x-hub-signature-256"), appSecret))) return new Response("bad signature", { status: 401 });
   let payload: unknown;

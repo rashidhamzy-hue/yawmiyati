@@ -11,8 +11,10 @@
  */
 import {markets} from "@/lib/store/markets";
 import {INDEXING_LIVE} from "./indexing-switch";
+import {BRAND_HOSTS} from "@/lib/brand";
 
-export const PRODUCTION_HOSTS:readonly string[]=["yawmiyati.shop","www.yawmiyati.shop"];
+/** The real store's hosts: the brand's domain and its www (src/lib/brand.ts). */
+export const PRODUCTION_HOSTS:readonly string[]=BRAND_HOSTS;
 /** The tag of a page that must not be indexed, and the default of any page that does not say otherwise (__root.tsx). */
 export const NOINDEX="noindex,nofollow";
 export const INDEX="index,follow";

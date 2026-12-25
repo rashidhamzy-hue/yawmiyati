@@ -2,6 +2,7 @@
  * Milestone 2C: TEST/OWNER DEMO ONLY. Never mount on a public or production route.
  * Every displayed product/address/quote is synthetic. This is NOT real checkout.
  */
+import {BRAND} from "../../brand";
 import { useReducer, useState } from "react";
 import type { MarketCode } from "../markets";
 import { markets } from "../markets";
@@ -63,7 +64,7 @@ export function OfflineCodCheckoutDemo({ initialMarket = "sa", lockedMarket = fa
   >
     <header className="rounded-media border-2 border-dashed border-gold bg-gold-soft p-5 text-gold-foreground">
       <p className="inline-block rounded-full bg-gold px-3 py-1 text-xs font-extrabold text-gold-foreground">DEMO · SIMULATION ONLY</p>
-      <h1 className="mt-3 text-2xl font-extrabold">مختبر السلة والدفع عند الاستلام — يومياتي</h1>
+      <h1 className="mt-3 text-2xl font-extrabold">مختبر السلة والدفع عند الاستلام — {BRAND.nameAr}</h1>
       <p className="mt-2 text-sm leading-7">تجربة داخلية غير متاحة للعملاء. منتجات وأسعار وشحن ومخزون وعناوين افتراضية. لا شراء حقيقي ولا دفع ولا اتصال بمورّد أو شركة توصيل.</p>
       <p className="mt-2 text-xs font-bold">مهم: أرقام الشحن ليست أسعار توصيل فعلية، خصوصاً قيمة مصر الموضوعة للاختبارات الحسابية فقط.</p>
     </header>
