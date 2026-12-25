@@ -97,3 +97,4 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - The same product in another colour is a duplicate (17842 and 17653 = 17566 on sale, 18469 = 18470). Kids' quads: 17119 = 20035, 16458 and 16907 = 18285. Body scale 13512 = 15966.
 - Leg oedema cream (18846), psoriasis ointment (18847), diabetic foot cream (18875), pain creams (18881, 18882), hair-follicle cream (18889) = medicine. EQQUAL BERRY adverts only (18851) = brand_copy.
 - DeWALT-printed drill 'Doctor Walt' (18597), Sharper Image neck wrap in adverts (18624) = brand_copy. Hair growth oil (18758) = medicine. Flash drive with two capacities (18590), tent with two sizes (18643, same tent 18893), phone holder with two heads (18818) = unknown_contents.
+- Lattafa perfume in adverts only (19001, 19002; sets with them, 19315) = brand_copy. Car screens with no power source or a missing camera (18927, 18952), corded foot massager with no voltage (18999) = unknown_contents.
