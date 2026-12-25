@@ -19,7 +19,7 @@ describe("country-specific editorial experience",()=>{
   }
  });
  it("preserves established Saudi hero and localized other-market CTAs",()=>{
-  expect(marketExperience.sa.heroStart).toBe("كل يوم يستحق");
+  expect(marketExperience.sa.heroStart).toBe("كل ما يحتاج إليه بيتك");
   expect(marketExperience.sa.searchCta).toBe("ابحث عمّا تريد");
   for(const m of ["ae","om","eg","iq"] as const){
    expect(marketExperience[m].searchCta).toBe(marketExperience.sa.searchCta);

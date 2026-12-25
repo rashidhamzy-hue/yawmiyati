@@ -15,6 +15,7 @@ import {marketIdentity} from "@/lib/store/market-identity";
 import {marketExperience} from "@/lib/store/market-experience";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import { Flag } from "./Flag";
+import {useListedSections} from "@/lib/store/listed-sections";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {ShoppingAssistant} from "./ShoppingAssistantDeferred";
 
@@ -44,6 +45,9 @@ export function StoreHeader({market}:{market:MarketCode}){
  const [menu,setMenu]=useState(false);
  const [searchOpen,setSearchOpen]=useState(false);
  const countrySelector=useRef<HTMLDetailsElement>(null);
+ // The tab bar's «الأقسام» opens this menu (with the section list) on whatever page she is: it used to jump to the home page.
+ useEffect(()=>{const handler=()=>setMenu(true);document.addEventListener("yawmiyati:open-menu",handler);return()=>document.removeEventListener("yawmiyati:open-menu",handler);},[]);
+ const sections=useListedSections(market);
  useEffect(()=>{const handler=()=>setSearchOpen(true);document.addEventListener("yawmiyati:open-search",handler);return()=>document.removeEventListener("yawmiyati:open-search",handler);},[]);
  useEffect(()=>{
   const closeOutside=(event:PointerEvent)=>{
@@ -94,7 +98,11 @@ export function StoreHeader({market}:{market:MarketCode}){
     <button type="button" className="tap grid place-items-center rounded-full border border-border bg-card transition-colors hover:border-primary/40 lg:hidden" onClick={()=>setMenu(v=>!v)} aria-label={menu?copy.closeMenu:copy.openMenu} aria-expanded={menu} aria-controls="mobile-yawmiyati-menu">{menu?<X className="h-5 w-5"/>:<Menu className="h-5 w-5"/>}</button>
    </div>
   </div>
-  {menu&&<nav id="mobile-yawmiyati-menu" aria-label={copy.mobileMenu} className="grid gap-0 border-t bg-card px-5 py-2 text-sm font-bold lg:hidden">{navLinks(copy).map(([title,hash])=><a key={hash} href={path+(hash.startsWith("/")?hash:hash)} onClick={()=>setMenu(false)} className="min-h-12 border-b border-border/50 py-3 last:border-0">{title}</a>)}</nav>}
+  {menu&&<nav id="mobile-yawmiyati-menu" aria-label={copy.mobileMenu} className="max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain border-t bg-card px-5 py-3 text-sm font-bold lg:hidden">
+   {sections.length>0&&<div data-menu-sections=""><p className="pb-2 text-xs font-bold text-muted-foreground">{copy.navSections}</p>
+    <ul className="grid grid-cols-2 gap-2">{sections.map(c=><li key={c.slug}><a href={path+"/c/"+c.slug} onClick={()=>setMenu(false)} className="flex min-h-12 items-center rounded-xl border border-border/70 bg-background px-3 py-2 leading-5 hover:border-primary/40">{c.name}</a></li>)}</ul></div>}
+   <div className="mt-2 grid gap-0">{[[copy.navAll,"/search"],[copy.navOffers,"/offers"],[copy.footerShipping,"/info/shipping-returns"],[copy.footerHelp,"/info/help"],[copy.navStory,"/story"]].map(([title,to])=><a key={to} href={path+to} onClick={()=>setMenu(false)} className="flex min-h-12 items-center border-b border-border/50 py-3 last:border-0">{title}</a>)}</div>
+  </nav>}
  </header><StoreSearchOverlay market={market} open={searchOpen} onClose={()=>setSearchOpen(false)}/></>;
 }
 /** `here`: which tab of the phone tab bar is the page she is on (7 Dec 2026: «الرئيسية» was lit on every page). */
@@ -110,7 +118,7 @@ export function StoreFooter({market,here=null}:{market:MarketCode;here?:StoreTab
   <div className="border-t border-foreground/10 px-4 py-5 text-center text-xs text-muted-foreground">{copy.rights}</div>
  </footer><nav aria-label={copy.quickNav} data-tab-bar="" className="store-mobile-nav fixed inset-x-0 bottom-0 z-[55] grid grid-cols-5 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_18px_rgba(60,30,40,.08)] md:hidden">
   <a href={path} aria-current={here==="home"?"page":undefined} className={tab+(here==="home"?" text-primary":" text-muted-foreground hover:text-primary")}><Home className="h-5 w-5" aria-hidden="true"/>{copy.tabHome}</a>
-  <a href={path+"/#discover"} aria-current={here==="sections"?"page":undefined} className={tab+(here==="sections"?" text-primary":" text-muted-foreground hover:text-primary")}><LayoutGrid className="h-5 w-5" aria-hidden="true"/>{copy.tabSections}</a>
+  <a href={path+"/#discover"} onClick={e=>{e.preventDefault();document.dispatchEvent(new CustomEvent("yawmiyati:open-menu"));}} data-tab-sections="" aria-current={here==="sections"?"page":undefined} className={tab+(here==="sections"?" text-primary":" text-muted-foreground hover:text-primary")}><LayoutGrid className="h-5 w-5" aria-hidden="true"/>{copy.tabSections}</a>
   <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className={tab+" text-muted-foreground hover:text-primary"}><Search className="h-5 w-5" aria-hidden="true"/>{copy.tabSearch}</button>
   {/* On phones the assistant has no floating bubble: it opens from here as a full-screen sheet. */}
   <button type="button" onClick={()=>openAssistant()} className={tab+" text-muted-foreground hover:text-primary"} data-tab-ask=""><MessageCircle className="h-5 w-5" aria-hidden="true"/>{copy.tabAsk}</button>
