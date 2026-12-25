@@ -24,7 +24,7 @@ The aim is to sell a product whenever it can be sold honestly. `earlier_decision
   Milwaukee's red with that brand's shape, an Apple, Dyson or Bosch look-alike: `brand_copy`, also without a name on it. A known brand (Beauty of Joseon, EQQUAL BERRY, INTEX, Nokia…) shown only in the brand's own advertising
   pictures, with nothing of Taager's own that proves it genuine: `brand_copy` too; say in the reason what would prove it. A nail gun that fires explosive charges, a staff or spray sold for
   self-defence: `weapon` or `licence`. Blood-pressure, glucose and oxygen meters, dentures, hair-growth or hair-loss sprays and serums whose label promises it: `medicine` (a set with one: `component_out`). An appliance for another mains voltage than the country's (110 V only) and reading glasses with
-  no strength stated, and a plug-in "electricity saver" (its only selling point is false): `unknown_contents`.
+  no strength stated, and a plug-in "electricity saver" (its only selling point is false): `unknown_contents`. A child car seat, harness or booster: `licence` (needs safety approval). Clothing whose only difference is the size stays one product per size, the size in the title; a photo of another size of the same garment may be used.
 
 ## Pictures (Taager's own photos and frames only)
 `P=/home/user/yawmiyati/scripts/prep/pic.py` (a cut-out service is already running; never start another).
@@ -54,3 +54,4 @@ The aim is to sell a product whenever it can be sold honestly. `earlier_decision
 Write it with a Python script (json.dump, ensure_ascii=False). Then, from /home/user/yawmiyati:
 `bun scripts/prep/prep.ts check <results.json> <dossier.json> <store>` and fix until nothing says FIX or MISSING.
 Reply with: how many in and out, one line per `out` (id, code), anything the main session must know, and the path. Nothing else.
+- A product sold as one piece in a random colour is pictured by ONE piece, never by all its colours side by side (it would look like several arrive). The page says the colour may differ.
