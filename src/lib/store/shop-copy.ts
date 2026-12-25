@@ -36,7 +36,9 @@ const build=(market:MarketCode)=>{
  cartTitle:"سلتك",cartEmptyTitle:"سلتك فارغة",cartEmptyBody:"تصفّح الأقسام واختر ما يناسبك.",startShopping:"تسوّق الآن",
  remove:"حذف",increase:"زيادة الكمية",decrease:"تقليل الكمية",unavailable:"غير متاح الآن",removeUnavailable:"احذف المنتجات غير المتاحة للمتابعة",
  addSecond:(amount:string)=>"أضف قطعة ثانية ووفّر "+amount,youSave:"وفّرت",subtotal:"المنتجات",delivery:"التوصيل",deliveryFree:"مجاني",
- deliveryByDestination:"حسب "+region,totalAtDoor:"المجموع عند الاستلام",totalBeforeDelivery:"المجموع قبل التوصيل",
+ deliveryByDestination:"حسب "+region,deliveryFromAmount:(amount:string)=>"من "+amount+" حسب "+region,plusDelivery:(amount:string)=>"التوصيل "+amount,
+ // Product page, while ordering is not open: one calm line under the buttons (the cart says the same in full).
+ orderingSoonShort:"الطلب يُفتح قريبًا، واختياراتك تبقى في سلتك.",totalAtDoor:"المجموع عند الاستلام",totalBeforeDelivery:"المجموع قبل التوصيل",
  freeDeliveryLeft:(amount:string)=>"بقي "+amount+" لتحصل على توصيل مجاني",freeDeliveryReached:"حصل طلبك على توصيل مجاني",
  freeDeliveryWithChoice:"مع هذا الاختيار يصبح توصيل طلبك مجانيًا",freeDeliveryLeftWithChoice:(amount:string)=>"مع هذا الاختيار يبقى "+amount+" لتحصل على توصيل مجاني",
  addToCartNamed:(title:string)=>"أضف "+title+" إلى سلتك",reachesFreeDelivery:"يكمل التوصيل المجاني",

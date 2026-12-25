@@ -148,6 +148,21 @@ Each step: local build, tests, screenshots at 390 and 1280 px from the local bui
 3. **Not featured + daily offers from one offer** (PR 748): see the two sections above. `DAILY_HOME_MIN` 4 to 1; under 4 offers the home
    section draws wide cards (full width on a phone; beside the heading from 1024 px). Checked locally with 1 (UAE), 2 and 3 offers at 390 and
    1280 px. Tests: 186 files, 1,293 pass.
+   Merged 25 Dec (`verify`, `database`, `responsive` green; squash `3877f15`). No migration.
+4. **Product page for cash on delivery** (PR 749, build-order step 3). Changed:
+   - Under the quantity choice the buy box states the delivery fee and **the total at the door** for the chosen quantity («التوصيل 28 ر.س»,
+     «المجموع عند الاستلام 137 ر.س»). The fee is the store's own (`delivery-fees.ts`, the amounts the service pages already state).
+     Egypt states «من 95 ج.م حسب المحافظة» and no total, because the fee is known only once a governorate is chosen. A product whose
+     price includes delivery keeps its own note and shows no fee box. When the cart with this choice earns free delivery the box says
+     «مجاني» and the total drops, so it never disagrees with the free-delivery bar (`doorTotal` in `BuyBox.tsx`).
+   - The buy bar is on screen **from the first screen** on phones (it was shown only after the main buttons had scrolled away); it steps
+     aside while the main buttons are visible. It also names the delivery fee. The page keeps 76 px free at its end so the bar never
+     covers the footer.
+   - While ordering is off the buy box says so under the buttons: «الطلب يُفتح قريبًا، واختياراتك تبقى في سلتك.» (it used to say it only
+     in the cart). The line uses the slot of the "added to cart" line, so nothing moves.
+   - Checked in a local browser at 390 px: bar visible on the first screen, hidden with the buttons on screen, back at the page end; no
+     sideways scroll; 3 pieces gives 277 with the fee and the free-delivery bar says 51 left. Tests: 187 files, 1,299 pass
+     (`src/test/door-total.test.tsx` is new). Dictionary guard passes (769 strings per store).
 
 ## Daily reports
 

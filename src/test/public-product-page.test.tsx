@@ -78,7 +78,7 @@ describe("released listings with pictures",()=>{
   fireEvent.click(screen.getAllByRole("button",{name:"شاهد الفيديو"})[0]!);
   expect(container.querySelector("video source")).toHaveAttribute("src","/media/v/"+vid);
   expect(screen.getByAltText("خفاقة حليب كهربائية")).toHaveAttribute("src","/media/p/"+img2);
-  expect(screen.getByRole("button",{name:"اطلب الآن"})).toBeInTheDocument();
+  expect(screen.getAllByRole("button",{name:"اطلب الآن"})[0]).toBeInTheDocument();
   await waitFor(()=>expect(document.title).toBe("خفاقة حليب | يومياتي"));
   unmount();
   vi.stubGlobal("fetch",vi.fn(async()=>Response.json(null)));

@@ -30,7 +30,7 @@ export function galleryImages(page:Pick<PublicProductPage,"images"|"bundle">,tit
 }
 export function ProductPageView({page,detail,market}:{page:PublicProductPage;detail:PublicDetail;market:MarketCode}){
  const service=customerServiceCopy[market],copy=shopCopy(market);
- const [more,setMore]=useState(false),[quantity,setQuantity]=useState(1);
+ const [more,setMore]=useState(false),[quantity,setQuantity]=useState(1),[cartFree,setCartFree]=useState(false);
  const long=page.description.length>420;
  const pieces=bundlePieces(page.bundle),isSet=bundleKinds(page.bundle)>=2,perUnit=isSet?1:Math.max(1,pieces);
  // An approved time-limited price that is still running replaces the normal price everywhere on the page.
@@ -67,9 +67,9 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
      {sale&&<SafePart name="offer_until"><OfferUntil market={market} endsAt={sale.ends_at} priceOnly={!sale.was_price_minor}/></SafePart>}
      {page.delivery_included&&<p className="flex items-center gap-2 text-sm font-semibold text-success" data-delivery-included=""><Truck className="h-4 w-4" aria-hidden="true"/>{copy.deliveryIncludedNote}</p>}
     </div>
-    <SafePart name="buy_box"><BuyBox market={market} target={{listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit}/></SafePart>
+    <SafePart name="buy_box"><BuyBox market={market} target={{listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit} deliveryIncluded={page.delivery_included} deliveryFree={cartFree}/></SafePart>
     {/* Room is kept for the bar so the page does not jump when the cart has been read. */}
-    {page.free_delivery&&!page.delivery_included&&<div className="min-h-[3.75rem]"><SafePart name="free_delivery"><Suspense fallback={null}><ProductFreeDelivery market={market} choice={{listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null,quantity}}/></Suspense></SafePart></div>}
+    {page.free_delivery&&!page.delivery_included&&<div className="min-h-[3.75rem]"><SafePart name="free_delivery"><Suspense fallback={null}><ProductFreeDelivery market={market} choice={{listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null,quantity}} onFree={setCartFree}/></Suspense></SafePart></div>}
     <button type="button" className="btn-quiet w-full justify-center text-sm" onClick={()=>openAssistant(assistantCopy(market).productQuestion(page.title))} data-ask-assistant=""><MessageCircle className="h-4 w-4" aria-hidden="true"/>{assistantCopy(market).askAboutProduct}</button>
     {page.bullets.length>0&&<ul className="space-y-2.5 text-[15px] leading-7">
      {page.bullets.map((b,i)=><li key={i} className="flex items-start gap-3"><Check className="mt-1.5 h-4 w-4 shrink-0" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}
