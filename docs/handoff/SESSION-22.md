@@ -56,6 +56,9 @@ The working copy is outside the repository (it holds supplier costs) and is neve
    it is first asked for. Extended here: it also takes a list of recipes from `main` (`docs/handoff/session-22/pictures/<name>.json`, written by
    `scripts/prep/wave.py manifest`), and checks a stored file by the MD5 and size in its headers. It used to download every picture again, which counts as egress.
    Uploading does not. Room: 11 MB of 1 GB used; about 100 to 200 KB per new picture.
-6. **Iraq, batches 01, 02, 03 and 16 of 21** (`docs/handoff/session-22/iq-*.json`: decisions, pages, recipes, selling prices; no supplier cost): 68 products decided, 50 ready
-   (21 of them not featured), 18 out. 35 made pictures in `pictures/iq-1.json`. For the owner: 10149 and 10198 are nail guns that fire explosive charges; held as "may need a licence".
+6. **First upload done, 25 Dec 07:29 UTC**: run 51747159083, `pictures/iq-1.json`, 35 of 35 stored and checked by checksum, 0 failed, nothing downloaded.
+7. **Iraq, batches 01 to 07 and 16 of 21** (`docs/handoff/session-22/iq-*.json`: decisions, pages, recipes, selling prices; no supplier cost): 136 products decided, 95 ready
+   (38 of them not featured), 41 out. For the owner to overrule if wished: 10149 and 10198 (nail guns that fire explosive charges, "may need a licence"), 14085 (metal staff Taager sells
+   for self-defence), 12548 and 10900 (unbranded tools in Makita's look), 12954 (phone in the Nokia 3310's shape), 13670 and 13671 (Nokia phones with no proof they are genuine),
+   13623 and 14153 (heaters given as 110 V). Taager does not deliver some products to Erbil, Sulaymaniyah, Duhok and Diyala: their pages say so.
    Egress so far: about 25 MB of 250.
