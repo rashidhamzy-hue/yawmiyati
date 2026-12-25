@@ -9,6 +9,8 @@ export type SectionSort=typeof SECTION_SORTS[number];
 export const isSectionSort=(v:string):v is SectionSort=>(SECTION_SORTS as readonly string[]).includes(v);
 /** How many cards a section shows first, and how many each «عرض المزيد» adds. */
 export const SECTION_PAGE=16;
+/** `?page=N` on a section address: a whole number from 2 up names a later page; anything else is the first page. */
+export const sectionPageNumber=(value:unknown):number=>{const n=typeof value==="number"?value:typeof value==="string"&&/^\d{1,4}$/.test(value)?Number(value):1;return Number.isInteger(n)&&n>=2&&n<=9999?n:1;};
 /**
  * "On offer" on a card means something the shopper gets today without doing anything: a lower price that is running now,
  * or delivery inside the price. A quantity deal (296 of 343 Saudi products have one) is not counted here: nearly every

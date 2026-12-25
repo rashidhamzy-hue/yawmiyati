@@ -12,7 +12,7 @@ const build=(market:MarketCode)=>{
  return {
  brand:"يومياتي",loadingProducts:"جارٍ تحميل المنتجات",productDetails:"تفاصيل المنتج",breadcrumb:"مسار الصفحة",
  listSeparator:"، ",cartWith:(n:number)=>"السلة، "+counted(n,NOUNS.product),
- seeAll:"عرض الكل",allProducts:"كل المنتجات",loadMore:"عرض المزيد",retry:"إعادة المحاولة",
+ seeAll:"عرض الكل",allProducts:"كل المنتجات",loadMore:"عرض المزيد",previousPage:"الصفحة السابقة",sectionPages:"صفحات القسم",retry:"إعادة المحاولة",
  bundleChip:"طقم",offerChip:"وفّر أكثر",videoChip:"فيديو",
  loadError:"تعذّر تحميل المنتجات الآن.",loadErrorHint:"أعد المحاولة بعد لحظات، أو تصفّح أحد الأقسام.",noResults:"لا توجد نتائج مطابقة.",
  sectionEmptyTitle:"لا توجد منتجات في هذا القسم الآن",sectionEmptyBody:"تصفّح بقية الأقسام أو كل المنتجات.",
