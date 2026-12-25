@@ -129,11 +129,12 @@ describe("a rename is one change: the configuration",()=>{
   (globalThis as {__path?:string}).__path="/sa/no-such-page";
   const inStore=render(<NotFound/>);
   expectRenamed(inStore.container.innerHTML,["نوارة",chromeCopy("sa").notFoundTitle]);
-  expect(inStore.container.querySelector("main a")!.textContent).toBe("نوارة.");
   inStore.unmount();
   (globalThis as {__path?:string}).__path="/kw";
   const outside=render(<NotFound/>);
   expectRenamed(outside.container.innerHTML,["نوارة"]);
+  // Outside the stores the page carries its own wordmark (inside a store the store's frame draws it).
+  expect(outside.container.querySelector("main a")!.textContent).toBe("نوارة.");
  });
  it("the standalone 500 page (the server's own, when the app could not render)",()=>{
   const html=renderErrorPage();

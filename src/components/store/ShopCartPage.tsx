@@ -1,6 +1,6 @@
 import {CatalogUnavailable} from "./CatalogUnavailable";
 import {useEffect,useMemo,useState} from "react";
-import {ArrowLeft,Check,Minus,Plus,ShieldCheck,Tag,Trash2,Truck} from "lucide-react";
+import {ArrowLeft,ChevronDown,Minus,Plus,RotateCcw,ShieldCheck,Tag,Trash2} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {fetchPublicProductPage,formatPrice,type PublicListing} from "@/lib/store/public-catalog";
 import {productMediaPath} from "@/lib/store/product-media";
@@ -24,6 +24,8 @@ import {holdPurchaseContact,track} from "@/lib/analytics/analytics";
 import {AddOnRow} from "./ProductRecommendations";
 import {CodCheckoutForm} from "./CodCheckoutForm";
 import {productHref} from "./ProductTile";
+import {EmptyState,Notice} from "./PageParts";
+import {pageCopy} from "@/lib/store/page-copy";
 
 export type PricedLine={line:CartLine;available:boolean;total:bigint;saving:bigint;unit:bigint;row:PublicListing|null;bundle:StoreBundle|null;nextSaving:bigint};
 /** Prices every cart line from the released catalogue and the approved offers. Pure, so it is unit-tested. */
@@ -152,7 +154,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  // The region from a fixed list: Egypt's governorate sets the delivery fee (so the cart asks too); the supplier needs the
  // Saudi region. On the order page it sits with the address fields.
  const regionField=<label className="block text-sm font-semibold">{copy.destination}
-   <select value={destination} onChange={e=>chooseDestination(e.target.value)} className="field mt-1.5 text-base" data-order-region="" required aria-required="true" aria-invalid={reveal>0&&!regionChosen} {...(reveal>0&&!regionChosen?{"aria-describedby":"order-region-error"}:{})}><option value="">{copy.chooseDestination}</option>{regions.map(r=><option key={r.value} value={r.value}>{r.label}</option>)}</select>
+   <select value={destination} onChange={e=>chooseDestination(e.target.value)} autoComplete="address-level1" className="field mt-1.5 text-base" data-order-region="" required aria-required="true" aria-invalid={reveal>0&&!regionChosen} {...(reveal>0&&!regionChosen?{"aria-describedby":"order-region-error"}:{})}><option value="">{copy.chooseDestination}</option>{regions.map(r=><option key={r.value} value={r.value}>{r.label}</option>)}</select>
    {reveal>0&&!regionChosen&&<span id="order-region-error" role="alert" className="mt-1 block text-xs font-bold text-destructive" data-region-error="">{copy.chooseDestination}</span>}
   </label>;
  const summary=<div className="ym-card space-y-3 p-4 sm:p-5" data-cart-summary="">
@@ -165,12 +167,15 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3"><dt className="font-semibold">{total===null?copy.totalBeforeDelivery:copy.totalAtDoor}</dt><dd className="ym-price text-xl" data-cart-total="">{formatPrice(total??priced.subtotal,market)}</dd></div>
   </dl>
   {/* Said once per page: here on the cart; on the order page the form's own first line says it. */}
-  {type==="cart"&&<p className="flex items-start gap-2 text-xs leading-6 text-muted-foreground" data-cod-line=""><ShieldCheck className="mt-1 h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true"/>{service.paymentHeading} · {copy.reassureCall}</p>}
+  {type==="cart"&&<ul className="space-y-1 border-t border-border pt-3 text-xs leading-6 text-muted-foreground" data-cart-facts="">
+   <li className="flex items-start gap-2" data-cod-line=""><ShieldCheck className="mt-1 h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true"/>{service.paymentHeading} · {copy.reassureCall}</li>
+   <li className="flex items-start gap-2" data-returns-line=""><RotateCcw className="mt-1 h-4 w-4 shrink-0" strokeWidth={1.6} aria-hidden="true"/>{service.returnsHeading}: {service.returnsShort}</li>
+  </ul>}
+  {type==="cart"&&<a href={path+"/info/shipping-returns"} className="-mb-2 inline-flex min-h-11 items-center text-xs font-semibold text-primary underline underline-offset-4">{pageCopy(market).policiesLink}</a>}
  </div>;
 
- if(!cart.lines.length)return <section className="mx-auto max-w-xl px-4 py-16 text-center" data-cart-empty="">
-  <h1 className="ym-h2">{copy.cartEmptyTitle}</h1><p className="ym-body mt-3">{copy.cartEmptyBody}</p>
-  <a href={path+"#discover"} className="btn-primary mt-7">{copy.startShopping}</a>
+ if(!cart.lines.length)return <section className="mx-auto max-w-xl px-4 py-12" data-cart-empty="">
+  <EmptyState level="h1" status={false} title={copy.cartEmptyTitle} body={copy.cartEmptyBody}><a href={path+"#discover"} className="btn-primary">{copy.startShopping}</a><a href={path+"/offers"} className="btn-outline">{copy.offersTitle}</a></EmptyState>
  </section>;
 
  const list=<ul className="space-y-3" data-cart-lines="">{priced.lines.map(p=>{const id=lineId(p.line),img=picture(p);return <li key={id} className={"ym-card flex gap-3 p-3 "+(p.available?"":"opacity-70")} data-cart-line="">
@@ -191,21 +196,24 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    </div>
   </li>;})}</ul>;
 
- const ownerLine=ownerTest&&<p role="note" className="mb-4 rounded-card border border-gold/60 bg-gold-soft px-4 py-2.5 text-sm font-medium leading-7 text-gold-foreground" data-owner-test="">{copy.ownerTestMode}</p>;
+ const ownerLine=ownerTest&&<Notice tone="owner" className="mb-4" data-owner-test="">{copy.ownerTestMode}</Notice>;
  if(type==="cart")return <section className={"mx-auto max-w-5xl px-4 pt-6 sm:px-6 md:pb-12 lg:px-8 "+(hasOrderBar?"pb-28":"pb-10")} data-shop-cart="" data-ordering={checkoutOn===null?"unknown":canOrder?"on":"off"}>
-  <h1 className="ym-h2 mb-5">{copy.cartTitle} <span className="font-sans text-sm font-normal text-muted-foreground">· {copy.itemsCount(cartCount(cart))}</span></h1>
-  {orderingOff&&<p role="note" className="mb-5 rounded-card bg-blush px-4 py-3 text-sm leading-7 text-foreground" data-ordering-soon="">{copy.orderingSoon}</p>}
+  <h1 className="ym-h2 mb-4">{copy.cartTitle} <span className="font-sans text-sm font-normal text-muted-foreground">· {copy.itemsCount(cartCount(cart))}</span></h1>
+  {orderingOff&&<Notice className="mb-5" data-ordering-soon="">{copy.orderingSoon}</Notice>}
   {ownerLine}
+  {/* Phones: her products, then the total at the door, then what she might add (25 Dec 2026: the total used to come
+      after the suggestions, three screens down). From 1024 px the summary stands beside both. */}
   <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
-   <div className="space-y-6">{list}
+   <div className="min-w-0 lg:col-start-1">{list}</div>
+   <div className="space-y-3 lg:sticky lg:top-28 lg:col-start-2 lg:row-span-2 lg:row-start-1" data-cart-side="">{summary}
+    {priced.blocked&&<p role="alert" className="text-sm font-medium text-destructive">{copy.removeUnavailable}</p>}
+    {canOrder&&<a href={priced.blocked?undefined:path+"/checkout"} aria-disabled={priced.blocked} className={"btn-primary hidden w-full md:flex "+(priced.blocked?"pointer-events-none opacity-50":"")} data-continue="">{copy.continueToOrder}<ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>}
+   </div>
+   <div className="min-w-0 lg:col-start-1 lg:row-start-2">
     {addOns.length>0&&<section aria-label={copy.addOnsTitle}><h2 className="ym-h3 mb-3">{copy.addOnsTitle}</h2><ul className="grid gap-2">{(()=>{let noted=false;return addOns.map(item=>{const closes=fd.offered&&!fd.free&&fd.left>0n&&item.free_delivery===true&&BigInt(item.price_minor)>=fd.left;
      // One "completes free delivery" note, on the first suggestion that does it: the same line on every row read as noise (6 Dec 2026, four new stores).
      const note=closes&&!noted;if(note)noted=true;
      return <AddOnRow key={item.listing_id} item={item} market={market} source={closes?"cart_free_delivery":"cart_add_on"} {...(note?{note:copy.reachesFreeDelivery}:{})}/>;});})()}</ul></section>}
-   </div>
-   <div className="space-y-3 lg:sticky lg:top-28">{summary}
-    {priced.blocked&&<p role="alert" className="text-sm font-medium text-destructive">{copy.removeUnavailable}</p>}
-    {canOrder&&<a href={priced.blocked?undefined:path+"/checkout"} aria-disabled={priced.blocked} className={"btn-primary hidden w-full md:flex "+(priced.blocked?"pointer-events-none opacity-50":"")} data-continue="">{copy.continueToOrder}<ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>}
    </div>
   </div>
   {hasOrderBar&&<div className="ym-order-bar md:hidden" data-order-bar="cart">
@@ -217,15 +225,20 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  // Until we know ordering is possible nothing of the form is drawn (and with ordering off she is already on her way to the cart).
  if(!canOrder)return <section className="mx-auto max-w-3xl px-4 py-8" aria-busy="true" data-shop-checkout="waiting"><div className="ym-skeleton h-8 w-32"/><div className="ym-skeleton mt-6 h-40"/></section>;
  return <section className="mx-auto max-w-5xl px-4 pb-32 pt-6 sm:px-6 md:pb-16 lg:px-8" data-shop-checkout="">
-  <a href={path+"/cart"} className="mb-3 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{copy.backToCart}</a>
+  <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4"><h1 className="ym-h2">{pageCopy(market).checkoutEyebrow}</h1><a href={path+"/cart"} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{copy.backToCart}</a></div>
   {ownerLine}
+  {/* Phones: what she is ordering and what she pays at the door, before the first field; the full summary is below the form. */}
+  <a href="#order-summary" className="ym-card mb-4 flex min-h-14 items-center justify-between gap-3 px-4 py-2.5 lg:hidden" data-order-glance="">
+   <span className="min-w-0 text-sm"><span className="font-semibold">{copy.orderSummary}</span><span className="text-muted-foreground"> · {copy.itemsCount(cartCount(cart))}</span></span>
+   <span className="flex shrink-0 items-center gap-2"><span className="text-end"><span className="block text-2xs text-muted-foreground">{total===null?copy.totalBeforeDelivery:copy.totalAtDoor}</span><span className="ym-price block leading-6">{formatPrice(newTotal!==null?BigInt(newTotal):total??priced.subtotal,market)}</span></span><ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true"/></span>
+  </a>
   <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
    <div className="ym-card p-4 sm:p-6"><CodCheckoutForm market={market} onValidityChange={setFormValid} onChange={f=>{setForm(f);setServerErrors({});}} serverErrors={serverErrors} reveal={reveal} region={type==="checkout"&&regions.length>0?regionField:undefined}
      basket={{market,slugs:cart.lines.map(l=>l.slug),value_minor:String(total??priced.subtotal),quantity:cartCount(cart)}}/>
     <button type="button" disabled={!canSend} aria-disabled={!canSend} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="" data-checkout={checkoutOn?"on":ownerTest?"owner-test":"off"} data-form-valid={formValid} className="btn-primary mt-5 hidden w-full disabled:opacity-60 md:flex">{sending?copy.orderSending:copy.sendOrder}</button>
-    {notice&&<p role="alert" className="mt-3 rounded-card bg-blush px-4 py-3 text-sm font-medium leading-7 text-foreground" data-order-notice="">{notice}</p>}
+    {notice&&<Notice alert className="mt-3 font-medium" data-order-notice="">{notice}</Notice>}
    </div>
-   <div className="space-y-3 lg:sticky lg:top-28"><h2 className="ym-h3">{copy.orderSummary}</h2>{list}{summary}{priced.blocked&&<p role="alert" className="text-sm font-medium text-destructive">{copy.removeUnavailable}</p>}</div>
+   <div id="order-summary" className="scroll-mt-28 space-y-3 lg:sticky lg:top-28"><h2 className="ym-h3">{copy.orderSummary}</h2>{list}{summary}{priced.blocked&&<p role="alert" className="text-sm font-medium text-destructive">{copy.removeUnavailable}</p>}</div>
   </div>
   {/* Phones: the one floating thing on this page is the send bar (total + the button). */}
   <div className="ym-order-bar md:hidden" data-order-bar="checkout">

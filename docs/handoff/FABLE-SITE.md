@@ -493,6 +493,32 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
     - To switch on later, in order: apply the migration (Staging SQL); deploy happens on merge; fill the mapping after G1;
       schedule the reader only with the owner's yes when ordering goes on.
 
+    Step 20 merged (PR 766) and step 21 merged (PR 767), each with `verify`, `database`, `responsive` green. The session
+    stopped on the usage limit after PR 767's checks; two helpers were cut off mid-work and resumed after the reset.
+22. **Every other page, polished** (a helper, reviewed here; pictures looked at 390 px). Findings list:
+    `/tmp/.../scratchpad/pages-polish/FINDINGS.md` (session scratch, not kept).
+    - Shared parts (`src/components/store/PageParts.tsx`): PageHeader, ServiceFacts, EmptyState, Notice,
+      AskAssistantButton, SectionLinks; used by the pages below.
+    - Store chooser: no photograph below 1024 px; the five stores fit a phone's first screen (1,219 to 844 px); each row
+      shows the currency and that store's payment and delivery-fee line.
+    - Help: a text header and a confirmed-facts box (payment, delivery fee, the confirmation call, returns window), three
+      groups of questions with anchor chips, an assistant button (2,819 to 2,416 px). Delivery, privacy and terms: open text
+      with contents chips; Egypt's fees are one table. Decorative photographs removed from info pages.
+    - Cart: on phones the total comes before suggestions; the short returns line and a policies link sit under the total;
+      a shorter empty cart. Order form (seen with checkout on in a local stand-in only): one h1, a one-line summary above
+      the form on phones, one facts box, the right keyboard hints. What is collected and how it is sent is unchanged.
+    - Search: one count, the shared product tile, a no-result state that offers all products, the assistant, sections and a
+      few products. 404: an unknown address inside a store keeps the store's header, search and tab bar; the root 404 and
+      the app error are plain cards. Offers, today's offers and the story share the header and the empty state (story:
+      layout only, no text changed: 4,871 to 4,082 px).
+    - Combined with the brand configuration and the status timeline (three small conflicts resolved here; one brand test
+      moved its wordmark check to the root 404).
+    - Tests: 208 files, 1,614 pass; all six guards pass; local browser QA 25 of 25; no sideways scroll at 320 to 1280 px and
+      one h1 on all 53 captures.
+    - **Owner questions**: chooser rows state the delivery fee instead of "delivery inside X": keep? Info pages have no
+      photographs: keep? The cart summary shows the short returns line: keep?
+    - Left: unused dictionary strings (`infoAlt*`, `chooserCod`, `deliversIn`, `searchTitle`) for the consistency review.
+
 - **Wave 2 (started 25 Dec)**: Snap Pixel and Conversions API; brand configuration; product page template with in-app speed;
   the 3,200-product fixture and speed numbers (still running from wave 1).
 

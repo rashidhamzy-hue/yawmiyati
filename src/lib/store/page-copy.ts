@@ -64,6 +64,11 @@ const shared={
  helpFind:["كيف أجد منتجًا يناسبني؟",`اضغط على علامة البحث أعلى الصفحة واكتب ما تبحث عنه، أو تصفّح الأقسام، أو اسأل ${ASSISTANT} من الزر أسفل الشاشة لتقترح عليك من المنتجات المتاحة.`] as Pair,
  helpFamily:["هل يمكنني الطلب لأهلي في بلد آخر؟","نعم. كل متجر يوصّل داخل بلده فقط: اختر متجر البلد الذي يقيم فيه أهلك، واكتب اسم مَن سيستلم الطلب ورقمه هناك. مَن يستلم الطلب هو مَن يدفع عند الاستلام."] as Pair,
  helpTrack:"كيف أتابع طلبي؟",
+ // Pages outside the product and section pages (25 Dec 2026): the facts box, a long page's contents list, the help centre's groups.
+ factsTitle:"باختصار",factsCallLabel:"تأكيد الطلب",contentsTitle:"في هذه الصفحة",
+ helpGroupDelivery:"الدفع والتوصيل",helpGroupOrder:"الطلب والاسترجاع",helpGroupShopping:"التسوّق",
+ feesByDestination:"رسوم التوصيل حسب الوجهة",feeColumn:"الرسوم",destinationsColumn:"الوجهات",
+ moreInfo:"صفحات أخرى",searchTitle:"ابحث عن منتج",
  // Privacy and terms
  privacyTitle:"الخصوصية والبيانات",privacyIntro:"ما الذي نعرفه عنك، ولماذا، وما الذي لا نجمعه أبدًا.",privacyEyebrow:"خصوصيتك تهمّنا",
  privacyNote:`لا تكتب أي معلومات حسّاسة في البحث أو في محادثة ${ASSISTANT}.`,
@@ -89,9 +94,13 @@ const shared={
 export type PageCopy=typeof shared&{
  /** Buyer questions shown on section pages and the help page, answered from the store's published facts. */
  buyerQuestions:readonly Pair[];helpGroups:readonly Pair[];terms:readonly Pair[];
+ /** The help centre's questions in three groups (the same pairs as helpGroups). */
+ helpSections:readonly {id:string;title:string;items:readonly Pair[]}[];
 };
 export function pageCopy(market:MarketCode):PageCopy{
  const service=customerServiceCopy[market],q=shared.questionTitles;
  const buyerQuestions:Pair[]=[[q.pay,service.payment],[q.fee,service.shipping],[q.time,service.delivery],[q.call,assistantCopy(market).callAnswer],[q.returns,service.returns]];
- return {...shared,buyerQuestions,helpGroups:[...buyerQuestions,shared.helpFind,shared.helpFamily,[shared.helpTrack,service.tracking]],terms:shared.termsGroups(market)};
+ const track:Pair=[shared.helpTrack,service.tracking],[pay,fee,time,call,returns]=buyerQuestions as [Pair,Pair,Pair,Pair,Pair];
+ return {...shared,buyerQuestions,helpGroups:[...buyerQuestions,shared.helpFind,shared.helpFamily,track],terms:shared.termsGroups(market),
+  helpSections:[{id:"delivery",title:shared.helpGroupDelivery,items:[pay,fee,time]},{id:"order",title:shared.helpGroupOrder,items:[call,track,returns]},{id:"shopping",title:shared.helpGroupShopping,items:[shared.helpFind,shared.helpFamily]}]};
 }

@@ -69,7 +69,8 @@ describe("session 8: pages arrive with the products the server already read",()=
   const imgs=html.match(/<img[^>]+>/g)!;
   expect(imgs).toHaveLength(6);
   expect(imgs.slice(0,4).every(i=>i.includes('loading="eager"')&&i.includes("srcSet")||i.includes('loading="eager"')&&i.includes("srcset"))).toBe(true);
-  expect(imgs[0]).toMatch(/fetchpriority="high"/i);expect(imgs[1]).not.toMatch(/fetchpriority/i);
+  // 25 Dec 2026: the search grid draws the store's one card (ProductTile), which marks the first row eager and no single picture "high".
+  expect(html.match(/data-product-tile/g)).toHaveLength(6);
   expect(imgs.slice(4).every(i=>i.includes('loading="lazy"'))).toBe(true);
  });
  it("a section's banner photo is announced in the head with the picture's own sizes",()=>{

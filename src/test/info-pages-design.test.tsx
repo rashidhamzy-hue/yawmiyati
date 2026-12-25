@@ -3,10 +3,13 @@ import {expect,it,vi} from "vitest";
 vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({origin:"",key:""})}));
 import {StoreInfoPage} from "../components/store/StoreInfoPage";
 import {customerServiceCopy} from "../lib/store/customer-service-copy";
-it("displays a photographic help page with a working search action",()=>{
+// 25 Dec 2026: the information pages lost their decorative photographs (they pushed the first answer off a phone's
+// first screen); the header is text, and the store's confirmed facts open the help and delivery pages.
+it("displays a help page that opens with the facts, without decorative photographs, and with a working search action",()=>{
  const {container}=render(<StoreInfoPage market="sa" topic="help"/>);
- expect(screen.getByRole("heading",{name:"كيف يمكننا مساعدتك؟"})).toBeTruthy();
- expect(container.querySelectorAll("img").length).toBeGreaterThanOrEqual(3);
+ expect(screen.getByRole("heading",{level:1,name:"كيف يمكننا مساعدتك؟"})).toBeTruthy();
+ expect(container.querySelectorAll("main img")).toHaveLength(0);
+ expect(container.querySelector("[data-service-facts]")).not.toBeNull();
  const eventSpy=vi.fn();
  document.addEventListener("yawmiyati:open-search",eventSpy,{once:true});
  fireEvent.click(screen.getByRole("button",{name:"البحث في يومياتي"}));
@@ -14,7 +17,7 @@ it("displays a photographic help page with a working search action",()=>{
 });
 it("shows verified-safe Saudi service details and protected navigation",()=>{
  const {container}=render(<StoreInfoPage market="sa" topic="shipping-returns"/>);
- expect(container.querySelectorAll("img").length).toBeGreaterThanOrEqual(3);
+ expect(container.querySelectorAll("main img")).toHaveLength(0);
  expect(screen.getByRole("link",{name:"الخصوصية"}).getAttribute("href")).toBe("/sa/info/privacy");
  expect(container.textContent).toContain(customerServiceCopy.sa.shipping);
  expect(container.textContent).toContain(customerServiceCopy.sa.payment);
