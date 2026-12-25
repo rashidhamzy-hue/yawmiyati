@@ -65,3 +65,5 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - Tools printed "Mukinta" (13378, 13460) = brand_copy: a near-copy of the name Makita, in any colour.
 - A phone beside a product that works with an app may stay in the picture when it cannot be removed honestly; the page then says the phone is not included (13512).
 - GOLD CREST / New Gold Crest blenders and other appliances (14107) = brand_copy: a near-copy of the Silver Crest name and body.
+- S-Color SU16 (12726), Note16 Pro (13557) and Tab15 Pro Max (13652) = brand_copy: iPhone Pro camera plate together with an iPhone-style model name. A lens block alone, under the maker's own model name, is not enough (14573, 8817).
+- A dental scaler with a sharp metal tip for removing tartar (13691) = medicine.
