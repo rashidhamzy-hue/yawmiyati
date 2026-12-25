@@ -24,3 +24,59 @@ node scripts/local-shop/shots.cjs <name> /ae "/ae@[data-daily-offers]"   # 390 a
   touches the database. Dates in them (an offer's end) are moved to "six hours from now" by the mock.
 - `DAILY_COUNT='{"ae":1}'` trims the day's offers per store; `NOT_FEATURED='slug,slug'` marks products "not featured".
 - Product pictures are fetched from the supplier's media host through the local `/media/p/` route, not from the database.
+
+## A big catalogue (scale work)
+
+```bash
+node scripts/local-shop/make-big-fixtures.mjs          # 3,200 products per store into fixtures-big/ (git-ignored); another size: add a number
+FIXTURES=fixtures-big LOCAL_PICTURES=1 TLS_KEY=$D/key.pem TLS_CERT=$D/cert.pem node scripts/local-shop/mock-supabase.mjs &
+```
+
+- `make-big-fixtures.mjs` reads nothing but `fixtures/`: the real products stay (their pages and offers keep working) and
+  the rest are generated, each with its own id, slug and Arabic title (the product type of a real title of the same
+  section plus a use, material, size, colour or piece count), a price in the store's currency and steps, a rank, and the
+  flags the storefront reads (`is_new`, `trending`, `offer`, a running lower price, free delivery, delivery in the price,
+  `not_featured`, bundle). Three sections pass 500 products, `grooming` stays below 3 (not listed), `tools` and `car` are
+  present. The same arguments always give the same files. `big.<store>.json` lists the counts and a few handy slugs.
+  Commit the generator, never its output. Titles are for scale and layout, not for reading: some combinations are odd.
+- `FIXTURES=<folder>` (a name beside the script, or a path) makes the stand-in answer from that folder. A folder that
+  holds `public_catalog.<store>.json` (the whole catalogue in one file) is paged as the real `public_catalog` pages it:
+  ordered by slug, `p_limit` 1 to 100 (50 when absent), `p_offset` 0 to 10,000. A product without a page file gets a page
+  and a detail derived from one of the store's real pages (its own id, title, section, price flags and three placeholder
+  pictures; the text under the title is the real page's). `public_catalog_search` is not answered (as before): the
+  storefront then searches in the browser only. Without `FIXTURES` nothing changes.
+- `LOCAL_PICTURES=1`: every product picture in every answer becomes a placeholder the stand-in makes itself (eight tints,
+  about 22 KB at 360 px and 90 KB full size, PNG), so a speed run asks neither the supplier's media host nor the real
+  bucket for anything. `SLOW_MS=40` delays each answer; `QUIET=1` stops the per-request log lines;
+  `GET /__counts` (add `?reset=1`) says how often each function was asked and the bytes sent.
+
+## Speed runs
+
+```bash
+VITE_YAWMIYATI_SUPABASE_URL=https://127.0.0.1:54399 bun run build
+(cd .output && NODE_EXTRA_CA_CERTS=$D/cert.pem NO_PROXY=127.0.0.1 no_proxy=127.0.0.1 npx -y wrangler@4 dev --ip 127.0.0.1 --port 8700) &
+node scripts/local-shop/speed.mjs http://127.0.0.1:8700 --plan small --mock https://127.0.0.1:54399
+node scripts/local-shop/speed.mjs http://127.0.0.1:8700 --plan big --fixtures scripts/local-shop/fixtures-big --mock https://127.0.0.1:54399
+bun scripts/local-shop/catalog-cost.ts scripts/local-shop/fixtures-big sa     # what the store's own catalogue code costs at that size
+```
+
+- `speed.mjs` runs Lighthouse three times per page (`--runs`) and prints one table with the MEDIAN of performance,
+  accessibility, best practices, LCP, CLS, TBT, DOM nodes, total bytes and the HTML document's bytes, plus the catalogue
+  requests the page made. Then a browser at 390 px records the page height, sideways scroll at 320/360/390/430, the
+  pictures requested before any scroll, memory, and the time of a typed search, a sort change, a sub-section filter and
+  "more" (CPU slowed 4x, `--cpu`). Every number is kept in `speed-out/<label>.json` (git-ignored).
+  `--plan small` is every page type on today's fixtures; `--plan big` is the scale set (home, the largest section's page
+  1, 2 and a deep page, a small section, a product, four searches) in Saudi Arabia and Egypt; `--pages '[{"name":…,"path":…}]'`
+  is your own list. `--match text`, `--only lighthouse|browser`, `--resume 1`.
+- It refuses any address that is not local. When you change the fixtures folder, stop the stand-in AND the storefront,
+  delete `.wrangler/state/v3/cache` at the repository root (wrangler keeps its state there, not under `.output`), then
+  start both: the Worker keeps its copy of an answer for 30 minutes, in memory and in that cache.
+- Do nothing else on the machine while it runs: one busy core moved a phone score from 90 to 74 (25 Dec 2026). Before each
+  Lighthouse run it waits until the machine is calm (`--calm 0.4` = under 40% busy, at most 3 minutes) and prints how busy
+  it was; the table gives the best run beside the median.
+- The Worker fetches the lifestyle photographs (`/media/photo-*`: heroes, section pictures) from a public photo host on
+  every local request, because the local bucket is empty. To stay fully local add `--block '*/media/photo-*'`: the
+  browser then never asks for them, and where such a photograph was the page's largest picture a product picture is measured instead.
+- A page that answers 404 on purpose has `expect404: true` in the plan (Lighthouse refuses a 404 otherwise).
+- These are local numbers: no network distance, a database that answers in a millisecond, placeholder pictures.
+  They show what the page weighs and how the code behaves as the catalogue grows, not what a shopper in Riyadh sees.

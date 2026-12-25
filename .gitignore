@@ -40,3 +40,6 @@ __pycache__/
 scripts/local-shop/shots/
 scripts/local-shop/.pictures/
 .claude/worktrees/
+# A generated big catalogue (scripts/local-shop/make-big-fixtures.mjs) and speed-run output: made locally, never committed.
+scripts/local-shop/fixtures-big/
+scripts/local-shop/speed-out/
