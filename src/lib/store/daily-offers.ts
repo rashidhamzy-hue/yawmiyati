@@ -35,6 +35,8 @@ export function parseDailyOffers(data:unknown,market:MarketCode,now=Date.now()):
   const kind=o["kind"],quantity=o["quantity"],price=o["price_minor"],regular=o["regular_minor"],was=o["was_price_minor"];
   if((kind!=="price"&&kind!=="quantity"&&kind!=="delivery")||!Number.isInteger(quantity)||!money(price)||!money(regular)||price>=regular||seen.has(o["listing_id"]))continue;
   if(kind==="quantity"?(quantity as number)<2||(quantity as number)>5:quantity!==1)continue;
+  // A product marked "not featured" carries no daily offer on the storefront (src/lib/store/featured.ts).
+  if(o["not_featured"]===true)continue;
   seen.add(o["listing_id"]);
   offers.push({id:o["id"],kind,listing_id:o["listing_id"],slug:o["slug"],title:o["title"].trim(),image:typeof o["image"]==="string"&&o["image"]?o["image"]:null,
    category:typeof o["category"]==="string"&&o["category"]?o["category"]:null,quantity:quantity as number,price_minor:price,regular_minor:regular,

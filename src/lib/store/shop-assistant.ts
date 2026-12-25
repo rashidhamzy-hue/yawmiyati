@@ -1,3 +1,4 @@
+import {featuredOnly} from "./featured";
 import {asksAboutThisProduct,pageAnswer,type AssistantPageFacts} from "./assistant-page";
 import {egyptScreenshotShippingEvidence} from "./egypt-shipping-evidence";
 import {asksAboutPayment} from "../../../supabase/functions/_shared/payment-policy";
@@ -99,7 +100,7 @@ export function assistantAnswer(question:string,market:MarketCode,rows:readonly 
  const budget=parseBudget(q,facts.minor_digits).max_minor;
  if(found.length)return done("products",budget?copy.foundInBudget(formatMoney(budget,facts)):copy.found(found.length),found);
  if(/عرض|عروض|خصم|تخفيض|offer|discount|sale/i.test(q)){
-  const offers=rows.filter(r=>r.offer||r.sale||r.kind==="bundle").slice(0,4);
+  const offers=featuredOnly(rows).filter(r=>r.offer||r.sale||r.kind==="bundle").slice(0,4);
   return done("products",copy.offersLead,offers,[{href:path+"/offers",label:copy.offersLink}]);
  }
  if(intent==="products")return done(intent,budget?copy.nothingInBudget(formatMoney(budget,facts)):rows.length?copy.nothingFits+" "+copy.askMore:copy.nothingFits,[],[{href:path+"/search",label:chromeCopy(market).navAll}]);

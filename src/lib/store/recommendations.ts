@@ -1,3 +1,4 @@
+import {isFeatured} from "./featured";
 import {SECTION_AFFINITY} from "../../../supabase/functions/_shared/brain/affinity";
 import {BUNDLE_THEMES,themeRole} from "../../../supabase/functions/_shared/brain/bundles";
 import type {PublicListing} from "./public-catalog";
@@ -69,7 +70,7 @@ export function completeTheSet(current:PublicListing,rows:readonly PublicListing
  const inTheme=(t:{sections:string[]},r:PublicListing)=>t.sections.includes(section(r)??"");
  const themes=BUNDLE_THEMES.flatMap(t=>{const role=inTheme(t,current)?themeRole(t.id,current.title):null;return role?[{id:t.id,role,t}]:[];});
  if(!themes.length)return [];
- const pool=rows.filter(r=>sameMarket(current,r)&&sameness(current.title,r.title)<0.5&&BigInt(r.price_minor)<=price)
+ const pool=rows.filter(r=>isFeatured(r)&&sameMarket(current,r)&&sameness(current.title,r.title)<0.5&&BigInt(r.price_minor)<=price)
   .sort((a,b)=>order(a)-order(b)||a.slug.localeCompare(b.slug));
  const out:PublicListing[]=[],roles=new Set<string>();
  // One piece per role first (a brush and an oil beat two brushes), then any other piece of the same routines.
@@ -93,7 +94,7 @@ export function cartAddOns(inCart:readonly PublicListing[],rows:readonly PublicL
  const own=new Set<string>(inCart.flatMap(r=>{const c=section(r);return c?[c]:[];}));
  const near=(r:PublicListing)=>{const c=section(r)??"";return own.has(c)?2:cats.has(c)?1:0;};
  const dearest=inCart.reduce((m,r)=>BigInt(r.price_minor)>m?BigInt(r.price_minor):m,0n);
- const fresh=rows.filter(r=>!ids.has(r.listing_id)&&r.currency===inCart[0]!.currency&&!inCart.some(c=>sameness(c.title,r.title)>=0.5));
+ const fresh=rows.filter(r=>isFeatured(r)&&!ids.has(r.listing_id)&&r.currency===inCart[0]!.currency&&!inCart.some(c=>sameness(c.title,r.title)>=0.5));
  const usual=fresh.filter(r=>cats.has(section(r)??"")&&BigInt(r.price_minor)<=dearest).sort((a,b)=>near(b)-near(a)||order(a)-order(b)||a.slug.localeCompare(b.slug));
  if(gapMinor<=0n)return usual.slice(0,limit);
  // She is short of free delivery: first the cheapest pieces that count toward it AND close the gap on their own

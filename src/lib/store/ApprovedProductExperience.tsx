@@ -1,3 +1,4 @@
+import {featuredOnly} from "./featured";
 import {paymentLabel} from "../../../supabase/functions/_shared/payment-policy";
 import { useEffect, useState } from "react";
 import { ImageOff } from "lucide-react";
@@ -68,7 +69,7 @@ export function ApprovedCatalogBrowser({market,products,onOpen,images={},initial
   useEffect(()=>{try{const url=new URL(window.location.href);if((url.searchParams.get("q")??"")===q)return;if(q)url.searchParams.set("q",q);else url.searchParams.delete("q");window.history.replaceState(window.history.state,"",url.pathname+url.search+url.hash);}catch{/* no history */}},[q]);
   const suggestions=q?suggestEditorialCategories(q).map(g=>g.slug as string).filter(slug=>availableCategories.includes(slug)):[];
   const suggestedSections=(suggestions.length?suggestions:availableCategories).slice(0,4);
-  const popular=q?[...products].sort((a,b)=>(a.popularity_rank??Number.MAX_SAFE_INTEGER)-(b.popularity_rank??Number.MAX_SAFE_INTEGER)).slice(0,4):[];
+  const popular=q?featuredOnly(products).sort((a,b)=>(a.popularity_rank??Number.MAX_SAFE_INTEGER)-(b.popularity_rank??Number.MAX_SAFE_INTEGER)).slice(0,4):[];
   return <section dir="rtl" aria-label={pc.browseAllLabel} className="space-y-5">
     <div className="flex items-center justify-between gap-3"><div className="min-w-0"><h1 className="font-display text-xl font-extrabold leading-tight sm:text-2xl">{q?pc.resultsFor(q):pc.allProducts}</h1></div><span className="shrink-0 rounded-full bg-primary-soft px-3 py-2 text-xs font-bold text-primary">{pc.productCount(q&&result?result.total:categoryProducts.length)}</span></div>
     {availableCategories.length>0&&<nav aria-label={pc.filterBySection} className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{["all",...availableCategories].map(slug=><button key={slug} type="button" aria-pressed={category===slug} onClick={()=>{setCategory(slug);setPage(1);}} className={"min-h-10 shrink-0 rounded-full border px-4 text-xs font-bold "+(category===slug?"border-primary bg-primary text-primary-foreground":"bg-card text-foreground")}>{slug==="all"?pc.allSections:categoryNames[slug]}</button>)}</nav>}
