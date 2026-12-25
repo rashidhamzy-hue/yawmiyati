@@ -60,10 +60,23 @@ describe("fresh for a minute",()=>{
   const w=world();
   await readPublic(page,w.deps);
   const firstAt=w.stored.get("public-copy/product/sa/glass-jar.json")!.at;
-  w.tick(FRESH_MS+1);await readPublic(page,w.deps);
+  w.tick(FRESH_MS-1);await readPublic(page,w.deps);
   expect(w.stored.get("public-copy/product/sa/glass-jar.json")!.at).toBe(firstAt);
   w.tick(300_000);await readPublic(page,w.deps);
   expect(w.stored.get("public-copy/product/sa/glass-jar.json")!.at).toBeGreaterThan(firstAt);
+ });
+ it("a fresh copy in the bucket answers an isolate that has never asked: the database is not asked again (egress, 25 Dec 2026)",async()=>{
+  const w=world();
+  await readPublic(catalog,w.deps);
+  resetEdgeMemory();
+  w.tick(FRESH_MS-1000);
+  const r=await readPublic(catalog,w.deps);
+  expect(r.headers.get("x-yawmiyati-copy")).toBe("fresh");
+  expect(w.calls).toHaveLength(1);
+  resetEdgeMemory();
+  w.tick(1001);
+  expect((await readPublic(catalog,w.deps)).headers.get("x-yawmiyati-copy")).toBe("database");
+  expect(w.calls).toHaveLength(2);
  });
 });
 
@@ -72,18 +85,18 @@ describe("the database fails",()=>{
   it("serves the last good answer after "+failure+", and says so",async()=>{
    const w=world();
    await readPublic(catalog,w.deps);
-   w.tick(5*60_000);w.set(failure);
+   w.tick(FRESH_MS+5*60_000);w.set(failure);
    const r=await readPublic(catalog,w.deps);
    expect(r.status).toBe(200);
    expect(r.headers.get("x-yawmiyati-copy")).toBe("last-good");
-   expect(r.headers.get("x-yawmiyati-age")).toBe("300");
+   expect(r.headers.get("x-yawmiyati-age")).toBe(String(FRESH_MS/1000+300));
    expect(await r.json()).toEqual([{slug:"a",price_minor:"9900"}]);
   });
  it("serves it from the bucket when this isolate has never seen the answer",async()=>{
   const w=world();
   await readPublic(catalog,w.deps);
   resetEdgeMemory();
-  w.tick(29*60_000);w.set("error");
+  w.tick(STALE_MS-60_000);w.set("error");
   const r=await readPublic(catalog,w.deps);
   expect(r.headers.get("x-yawmiyati-copy")).toBe("last-good");
  });
@@ -170,7 +183,7 @@ describe("session 8: the first HTML never waits long for the catalogue",()=>{
  });
  it("a slow database: the stored copy is served within the budget and the database read still finishes and refreshes the copies",async()=>{
   const w=slowWorld(120);
-  w.stored.set("public-copy/"+catalog.id+".json",{body:JSON.stringify([{slug:"stored",price_minor:"9900"}]),at:w.deps.now()-5*60_000});
+  w.stored.set("public-copy/"+catalog.id+".json",{body:JSON.stringify([{slug:"stored",price_minor:"9900"}]),at:w.deps.now()-FRESH_MS-5*60_000});
   w.set("ok",[{slug:"live",price_minor:"8900"}]);
   const started=Date.now(),r=await readPublicQuick(catalog,w.deps,20);
   expect(Date.now()-started).toBeLessThan(110);
@@ -183,7 +196,7 @@ describe("session 8: the first HTML never waits long for the catalogue",()=>{
  it("a copy this Worker holds (under 30 minutes) answers at once while the database refreshes it; the next page is asked ahead",async()=>{
   const w=slowWorld(80);
   await readPublic(catalog,w.deps);                      // the Worker now holds a copy
-  w.tick(5*60_000);w.set("ok",[{slug:"newer",price_minor:"7900"}]);
+  w.tick(FRESH_MS+5*60_000);w.set("ok",[{slug:"newer",price_minor:"7900"}]);
   const started=Date.now(),r=await readPublicQuick(catalog,w.deps,200);
   expect(Date.now()-started).toBeLessThan(60);          // no wait for the 80 ms database, no wait for the budget
   expect(r.headers.get("x-yawmiyati-copy")).toBe("last-good");expect(await r.json()).toEqual([{slug:"a",price_minor:"9900"}]);
@@ -193,7 +206,7 @@ describe("session 8: the first HTML never waits long for the catalogue",()=>{
   const next=await readPublicQuick(catalog,w.deps,200);
   expect(next.headers.get("x-yawmiyati-copy")).toBe("fresh");expect(await next.json()).toEqual([{slug:"newer",price_minor:"7900"}]);
   // Two readers at once share one read.
-  resetEdgeMemory();const before=w.calls.length;
+  resetEdgeMemory();w.tick(FRESH_MS+1);const before=w.calls.length; // past the bucket's fresh copy too
   const [x,y]=await Promise.all([readPublicQuick(catalog,w.deps,200),readPublicQuick(catalog,w.deps,200)]);
   expect(await x.json()).toEqual(await y.json());
   await Promise.all(w.background);

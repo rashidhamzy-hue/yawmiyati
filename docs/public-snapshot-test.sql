@@ -71,7 +71,7 @@ begin
  if not exists (select 1 from public.public_catalog('sa',100,0) c where c.listing_id=la) then raise exception 'product did not come back'; end if;
 
  -- 5. Past the planned rebuild: still the prepared answer (a late rebuild never sends visitors to the live computation).
- --    More than 3 minutes past the clock moment, or older than 30 minutes: held (checked against what is released now).
+ --    More than 3 minutes past the clock moment, or older than 70 minutes (30 before 25 Dec 2026, and again after the egress revert: then 31 here): held (checked against what is released now).
  update public.public_snapshot set valid_until=now()-interval '1 second' where store_code='sa';
  if not public.public_snapshot_ok('sa') then raise exception 'a late rebuild pushed visitors off the prepared answer'; end if;
  update public.public_snapshot set hard_until=now()-interval '1 minute' where store_code='sa';
@@ -84,7 +84,7 @@ begin
  if public.public_store_offers('sa')->'free_delivery'<>'null'::jsonb then raise exception 'an ended free delivery still offered'; end if;
  update public.public_snapshot set store_offers=store_offers||jsonb_build_object('free_delivery',jsonb_build_object('threshold_minor',50000,'ends_at',null)) where store_code='sa';
  if public.public_store_offers('sa')->'free_delivery'->>'threshold_minor'<>'50000' then raise exception 'a running free delivery dropped'; end if;
- update public.public_snapshot set valid_until=now()+interval '5 minutes', hard_until=now()+interval '5 hours', built_at=now()-interval '31 minutes' where store_code='sa';
+ update public.public_snapshot set valid_until=now()+interval '5 minutes', hard_until=now()+interval '5 hours', built_at=now()-interval '71 minutes' where store_code='sa';
  if public.public_snapshot_ok('sa') or not public.public_snapshot_held('sa') then raise exception 'served as prepared when too old'; end if;
  perform public.public_snapshot_refresh_due();
  if not public.public_snapshot_ok('sa') then raise exception 'an old snapshot was not rebuilt'; end if;
