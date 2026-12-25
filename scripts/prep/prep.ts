@@ -91,6 +91,7 @@ if (mode === "system") {
     const flags = [min <= cost && "profit_0_at_minimum", dearer && "dearer_than_market", low > min * 1.4 && "over_40_percent"].filter(Boolean);
     const p = flags.length || build.state !== "priced" || build.taager_position !== "within" ? low : build.price_minor!;
     const over40 = p > min * 1.4;
+    if (marginBps(net(p), p) > 7000) { console.log(JSON.stringify({ id, out: "margin_over_70" })); continue; }
     console.log(JSON.stringify({ id, price_minor: p, price: p / unit, profit_usd: Math.round(net(p) / unit / m.perUsd * 100) / 100, margin_pct: marginBps(net(p), p) / 100, over_minimum_pct: Math.round((p / min - 1) * 100),
       not_featured: flags.length > 0 || over40, why: over40 && !flags.includes("over_40_percent") ? [...flags, "over_40_percent"] : flags, singles_only: dearerTier(cost, (o.meta["taager_tiers"] as Any[]).map((t) => ({ quantity: t.quantity, cost_minor: t.price_minor - (t.profit_minor ?? 0) }))) || undefined }));
   }

@@ -37,7 +37,7 @@ for l in json.load(open(f"{W}/wc/lst.json")):
 out = []
 for r in rows:
     p = pr.get(r["id"]); r = dict(r)
-    if p and p.get("out"): r = {"id": r["id"], "decision": "out", "code": "max_below_floor", "reason": f"Even Taager's maximum price ({p['max']}) cannot earn the profit floor.", "page": r["page"], "picture": r["picture"], "gallery": r.get("gallery")}
+    if p and p.get("out"): r = {"id": r["id"], "decision": "out", "code": p["out"], "reason": f"Even Taager's maximum price ({p['max']}) cannot earn the profit floor." if "max" in p else "So cheap that the lowest price that earns the profit floor carries a margin over the 70% limit.", "page": r["page"], "picture": r["picture"], "gallery": r.get("gallery")}
     elif p: r.update({k: p[k] for k in ("price_minor", "not_featured", "why", "singles_only") if k in p})
     if r["decision"] == "in":
         q = r["picture"]["parts"]
