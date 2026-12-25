@@ -20,7 +20,11 @@ it("provides mobile-menu navigation with real section links",()=>{
  render(<StoreHeader market="sa"/>);
  fireEvent.click(screen.getByRole("button",{name:"فتح القائمة"}));
  expect(screen.getByRole("navigation",{name:"القائمة"})).toBeTruthy();
- expect(within(screen.getByRole("navigation",{name:"القائمة"})).getByRole("link",{name:"الأقسام"}).getAttribute("href")).toBe("/sa#discover");
+ const menu=within(screen.getByRole("navigation",{name:"القائمة"}));
+ // 25 Dec 2026: the menu lists the sections themselves (each a real section address) and the delivery and help pages.
+ expect(menu.getByRole("link",{name:"المطبخ والقهوة"}).getAttribute("href")).toBe("/sa/c/kitchen");
+ expect(menu.getByRole("link",{name:"الدفع والتوصيل والاسترجاع"}).getAttribute("href")).toBe("/sa/info/shipping-returns");
+ expect(menu.getByRole("link",{name:"مركز المساعدة"}).getAttribute("href")).toBe("/sa/info/help");
 });
 it("keeps all five flags and local currencies independent",()=>{
  expect(Object.keys(marketIdentity)).toEqual(["sa","ae","om","eg","iq"]);

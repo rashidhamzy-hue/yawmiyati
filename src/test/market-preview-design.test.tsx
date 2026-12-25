@@ -5,7 +5,7 @@ import {MarketPreview} from "../components/store/MarketPreview";
 describe("Yawmiyati premium storefront",()=>{
  it("shows original brand identity, clear prelaunch states and real-country selector",async()=>{
   render(<MarketPreview market="sa"/>);
-  expect(screen.getByRole("heading",{level:1,name:/كل يوم يستحق/})).toBeTruthy();
+  expect(screen.getByRole("heading",{level:1,name:/كل ما يحتاج إليه بيتك/})).toBeTruthy();
   expect(screen.getByRole("navigation",{name:"التنقل الرئيسي"})).toBeTruthy();
   expect(screen.getByText("البلد والعملة: المملكة العربية السعودية، ريال سعودي").closest("summary")!).toBeTruthy();
   expect(screen.getByRole("link",{name:/الانتقال إلى المحتوى/})).toBeTruthy();
@@ -28,7 +28,7 @@ describe("Yawmiyati premium storefront",()=>{
  it("renders a focused search page without homepage hero clutter",()=>{
   render(<MarketPreview market="sa" searchOnly initialSearch="قهوة"/>);
   expect(screen.getByRole("heading",{level:1,name:"كل المنتجات"})).toBeTruthy();
-  expect(screen.queryByRole("heading",{level:1,name:/كل يوم يستحق/})).toBeNull();
+  expect(screen.queryByRole("heading",{level:1,name:/كل ما يحتاج إليه بيتك/})).toBeNull();
   expect(screen.getByRole("searchbox",{name:"البحث في المنتجات"})).toBeTruthy();
  });
  it("keeps a protected product detail unavailable without a configured catalog",()=>{

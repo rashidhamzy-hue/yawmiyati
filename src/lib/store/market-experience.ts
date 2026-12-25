@@ -55,7 +55,7 @@ const build=(market:MarketCode):MarketExperience=>{
   regionName:local.name,
   announcement:"تفاصيل صغيرة تجمّل يومك",
   eyebrow:"يومياتي "+local.name,
-  heroStart:"كل يوم يستحق",heroAccent:"لمسة أجمل",
+  heroStart:"كل ما يحتاج إليه بيتك",heroAccent:"والدفع عند الاستلام",
   heroDescription:"للمطبخ والبيت والتنظيف والعناية ومستلزمات الأطفال… كل ما تحتاج إليه العائلة في متجر واحد.",
   ...visual[market],
   discoverCta:"تصفّح الأقسام",discoveryNote:"للبيت والمطبخ والعناية والعائلة",beautyLinkLabel:"اكتشف منتجات العناية",homeLinkLabel:"اكتشف لمسات البيت",

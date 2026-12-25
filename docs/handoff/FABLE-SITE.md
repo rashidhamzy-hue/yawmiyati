@@ -5,10 +5,9 @@ Approvals (owner, 25 Dec, question card): merge own PRs once `verify`, `database
 Staging SQL runs those PRs need. Still needs the owner's yes: ordering, spending, new paid services, contacting Taager, launch switches, deleting data.
 Until 29 Dec: local builds and fixtures only. No live page checks, no Lighthouse on the live site, no load tests.
 
-## Open question for the owner
+## Answered by the owner
 
-- **Address form.** CLAUDE.md (owner, 10 Dec) says the general address («اطلب الآن», «يمكنك») and the guards fail a feminine form. The 25 Dec brief
-  says "standard Arabic with the feminine forms". Until the owner says which, the general address stays (nothing is rewritten to the feminine).
+- **Address form (25 Dec 2026): keep the general address** («اطلب الآن», «يمكنك»), as CLAUDE.md says. No feminine forms; the guards stay as they are.
 
 ## "Not featured" flag (for the products session, from 29 Dec)
 
@@ -111,9 +110,9 @@ pictures sit in fixed boxes, money formatting, contrast checks in CI.
   today's costs". With about 94 products and the profit floor, few can. More products (the fill) is what raises this; I do not touch the rules.
 - Egypt has shown since its fill (7 live today).
 
-## 4. Brand, in one place (proposal; the words go to the dictionaries when the owner has answered the address question)
+## 4. Brand, in one place
 
-- **Who it is for:** the person who runs a home: mostly women, buying for the kitchen, the house, the children and themselves, on a phone,
+- **Who it is for:** everyone who runs a home (men, women, families), buying for the kitchen, the house, the children and themselves, on a phone,
   paying cash at the door. Not a marketplace: a small, chosen range where every product has been looked at.
 - **Promise:** useful things for every day, at a clear price, paid for when they arrive.
 - **Slogan (kept):** «تفاصيل صغيرة تجمّل يومك». **Hero line (new, says what the store does):** «كل ما يحتاج إليه بيتك، والدفع عند الاستلام».
@@ -196,7 +195,37 @@ Each step: local build, tests, screenshots at 390 and 1280 px from the local bui
 7. **Top strip** (same PR): the strip above the header said the slogan on every page; it now says how to pay and what delivery
    costs, from the confirmed facts («الدفع عند الاستلام · التوصيل 28 ريالًا للطلب كله»; Egypt «من 95 جنيهًا»). The slogan stays in the
    hero and the footer. Dictionary guard: `service.topStrip` is a per-country fact line (771 strings per store, guard passes).
+   Merged 25 Dec (`verify`, `database`, `responsive` green; the `responsive` job ran on the stand-in). No migration.
+8. **Menu, sections tab, hero line** (PR 752, part of build-order step 6).
+   - The phone menu lists the store's sections (the ones with 3+ products, from the page's own data, no extra read), then all
+     products, offers, «الدفع والتوصيل والاسترجاع», the help centre and the story. It had five links and no section.
+   - The tab bar's «الأقسام» opens that menu on whatever page she is; it used to jump to an anchor on the home page.
+   - Hero line: «كل ما يحتاج إليه بيتك» / «والدفع عند الاستلام» (was «كل يوم يستحق لمسة أجمل»). The slogan stays in the footer and story.
+   - Checked locally at 390 px on the Saudi home page and an Egypt section page: 10 sections and 5 links, page width equals the
+     screen. Tests: 188 files, 1,304 pass.
+   - Still open in step 6: a shorter home page (two large banners, story and FAQ after the shelves).
 
 ## Daily reports
 
 (end of each day: what changed, screenshots, local Lighthouse numbers, egress, what is next)
+
+### 25 December (report written 05:30 UTC; the day's work so far)
+
+- **Merged and deployed from `main`**: PR 747 (egress saver + migration applied), 748 (not-featured filter, daily offers from one
+  offer, local shop), 749 (product page: delivery fee, door total, buy bar from the first screen, ordering-soon line), 750 (search
+  overlay photos, order form names what is missing), 751 (CI and local runs off the real project, top strip). Every PR had
+  `verify`, `database` and `responsive` green. No live page check, Lighthouse or probe was run, as instructed. Not verified: that
+  Cloudflare's own build deployed each merge (it cannot be read from here).
+- **PR 751 confirmed in the gateway log**: with the `responsive` job running on the stand-in (05:20 to 05:30 UTC) the project saw
+  4 picture requests and 16 public reads in ten minutes, against 355 and 114 in the ten minutes before.
+- **Egress today**: the log shows no product build, no order-site rerun and no export since the nightly loop. Before PR 751, this
+  session's five CI runs and its local pictures cost roughly 20 to 40 MB (estimate from request counts and file sizes; the log
+  holds no response totals for the function reads). From now the expected rate is the 0.03 to 0.04 GB a day of section 1. The
+  exact figure is on the Supabase usage page, which a session cannot read.
+- **Local Lighthouse numbers**: none yet (build-order step 9).
+- **Screenshots**: sent in the chat (product page before/after at 390 px, buy box, 1280 px, daily offers with one offer).
+- **Next**: build-order step 6 (menu and sections sheet, shorter home, hero words), step 7 (section pages with real pages,
+  sitemaps, structured data, one indexing switch that stays off), step 8 (words), step 9 (local speed numbers).
+- **Waiting for the owner**: the address-form question at the top of this file (general address, as CLAUDE.md says, or the
+  feminine forms the brief asked for). Until answered every new word uses the general address.
+
