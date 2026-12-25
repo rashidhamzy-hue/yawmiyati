@@ -7,6 +7,7 @@ import {shopCopy} from "@/lib/store/shop-copy";
 import {track} from "@/lib/analytics/analytics";
 import {fetchCheckoutState} from "@/lib/store/order-client";
 import {fetchOwnerTestMode} from "@/lib/store/owner-session";
+import {deliveryFee,orderRegions} from "@/lib/store/delivery-fees";
 
 /** Price per piece of a deal, rounded UP to 100 minor units (1 riyal, 0.1 rial): never a cheaper figure than the truth, never 59.66. */
 export const unitEach=(total:bigint,quantity:number)=>{const q=BigInt(Math.max(1,quantity)),each=(total+q-1n)/q;return (each+99n)/100n*100n;};
@@ -18,20 +19,33 @@ export type BuyTarget={listing_id:string;slug:string;title:string;image:string|n
  * Quantity choice (single price and the approved "N for X" offers), the order buttons, and the bar that
  * keeps the order button under her thumb on phones once the main button scrolls away.
  */
-export function BuyBox({market,target,offers,onQuantity,perUnit=1}:{market:MarketCode;target:BuyTarget;offers:readonly QuantityOffer[];onQuantity?:(quantity:number)=>void;perUnit?:number}){
+/**
+ * What she pays at the door for this choice, stated before she orders (25 Dec 2026): the store's own delivery fee
+ * (delivery-fees.ts, the amounts the service pages state) and the total. Egypt's fee depends on the governorate, so
+ * it states the lowest fee and no total. `free`: the product includes delivery, or her cart with this choice earns it.
+ */
+export function doorTotal(market:MarketCode,total:bigint,free:boolean):{fee:bigint|null;from:bigint|null;total:bigint|null}{
+ if(free)return {fee:0n,from:null,total};
+ const fee=deliveryFee(market);
+ if(fee!==null)return {fee:BigInt(fee),from:null,total:total+BigInt(fee)};
+ const fees=orderRegions(market).map(r=>r.fee_minor).filter((f):f is number=>typeof f==="number");
+ return {fee:null,from:fees.length?BigInt(Math.min(...fees)):null,total:null};
+}
+export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryIncluded=false,deliveryFree=false}:{market:MarketCode;target:BuyTarget;offers:readonly QuantityOffer[];onQuantity?:(quantity:number)=>void;perUnit?:number;deliveryIncluded?:boolean;deliveryFree?:boolean}){
  const copy=shopCopy(market),unit=BigInt(target.price_minor);
  const real=offers.filter(o=>BigInt(o.price_minor)<unit*BigInt(o.quantity));
  const options=[1,...real.map(o=>o.quantity)].filter((q,i,a)=>a.indexOf(q)===i).sort((a,b)=>a-b).map(q=>({quantity:q,...priceForQuantity(unit,offers,q)})).filter(o=>o.quantity===1||o.saving>0n);
- const [quantity,setQuantity]=useState(1),[added,setAdded]=useState(false),[pinned,setPinned]=useState(false);
+ // The bar is in the first HTML on phones: the order button is under the thumb from the first screen, and steps aside only while the main buttons are on screen.
+ const [quantity,setQuantity]=useState(1),[added,setAdded]=useState(false),[pinned,setPinned]=useState(true),[closed,setClosed]=useState(false);
  const anchor=useRef<HTMLDivElement>(null),canOrder=useRef(false);
- useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live)canOrder.current=on||owner;});return()=>{live=false;};},[market]);
+ useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){canOrder.current=on||owner;setClosed(!(on||owner));}});return()=>{live=false;};},[market]);
  const chosen=options.find(o=>o.quantity===quantity)??options[0]!;
  // "Best value" is the choice with the lowest price per piece (cross-multiplied, no rounding); a tie goes to the smaller pack.
  const best=options.reduce((m,o)=>o.total*BigInt(m.quantity)<m.total*BigInt(o.quantity)?o:m,options[0]!);
  useEffect(()=>{onQuantity?.(chosen.quantity);},[chosen.quantity]); // eslint-disable-line react-hooks/exhaustive-deps
  useEffect(()=>{
   const el=anchor.current;if(!el||typeof IntersectionObserver==="undefined")return;
-  const io=new IntersectionObserver(([e])=>setPinned(!!e&&!e.isIntersecting&&e.boundingClientRect.top<0),{threshold:0});
+  const io=new IntersectionObserver(([e])=>setPinned(!!e&&!e.isIntersecting),{threshold:0});
   io.observe(el);return()=>io.disconnect();
  },[]);
  useEffect(()=>{document.body.classList.add("yawmiyati-product-page");return()=>document.body.classList.remove("yawmiyati-product-page");},[]);
@@ -43,6 +57,7 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1}:{market:Marke
   // With ordering not open yet the cart is where she lands (it says so calmly); the order page only when it can be sent.
   if(go)window.location.assign("/"+market+(canOrder.current?"/checkout":"/cart"));else{setAdded(true);window.setTimeout(()=>setAdded(false),4000);}
  };
+ const door=doorTotal(market,chosen.total,deliveryIncluded||deliveryFree);
  return <div className="space-y-4" data-buy-box="">
   {options.length>1&&<fieldset className="min-w-0">
    <legend className="mb-2 text-sm font-semibold">{copy.chooseQuantity}</legend>
@@ -52,14 +67,18 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1}:{market:Marke
      <span className="ym-price flex-none text-base">{formatPrice(o.total,market)}</span>
     </label>;})}</div>
   </fieldset>}
+  {!deliveryIncluded&&(door.fee!==null||door.from!==null)&&<dl className="space-y-1 rounded-2xl bg-muted px-4 py-3 text-sm" data-door-total="">
+   <div className="flex items-baseline justify-between gap-3"><dt className="text-muted-foreground">{copy.delivery}</dt><dd className={door.fee===0n?"font-semibold text-success":""} data-door-fee="">{door.fee===0n?copy.deliveryFree:door.fee!==null?formatPrice(door.fee,market):copy.deliveryFromAmount(formatPrice(door.from!,market))}</dd></div>
+   {door.total!==null&&<div className="flex items-baseline justify-between gap-3 font-semibold"><dt>{copy.totalAtDoor}</dt><dd className="ym-price text-base" data-door-sum="">{formatPrice(door.total,market)}</dd></div>}
+  </dl>}
   <div ref={anchor} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
    <button type="button" className="btn-primary w-full" onClick={()=>add(true)} data-order-now="">{copy.orderNow}</button>
    <button type="button" className="btn-outline w-full whitespace-nowrap" onClick={()=>add(false)} data-add-to-cart=""><ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true"/>{copy.addToCart}</button>
   </div>
-  <p role="status" aria-live="polite" className={"flex min-h-6 items-center gap-2 text-sm font-medium text-success "+(added?"":"invisible")}><Check className="h-4 w-4" aria-hidden="true"/>{copy.addedToCart} · <a href={"/"+market+"/cart"} className="underline underline-offset-4">{copy.viewCart}</a></p>
+  <p role="status" aria-live="polite" className={"flex min-h-6 items-center gap-2 text-sm "+(added?"font-medium text-success":closed?"text-muted-foreground":"invisible")} data-ordering-soon={!added&&closed?"":undefined}>{!added&&closed?copy.orderingSoonShort:<><Check className="h-4 w-4" aria-hidden="true"/>{copy.addedToCart} · <a href={"/"+market+"/cart"} className="underline underline-offset-4">{copy.viewCart}</a></>}</p>
   <div data-buy-bar="" aria-hidden={!pinned} className={"ym-order-bar transition-transform duration-200 md:hidden "+(pinned?"translate-y-0":"translate-y-full")}>
    <div className="mx-auto flex max-w-xl items-center gap-3">
-    <div className="min-w-0 flex-1"><p className="truncate text-[11px] text-muted-foreground">{label(chosen.quantity)}</p><p className="ym-price text-lg leading-6">{formatPrice(chosen.total,market)}</p></div>
+    <div className="min-w-0 flex-1"><p className="truncate text-[11px] text-muted-foreground">{label(chosen.quantity)}{!deliveryIncluded&&door.fee!==null&&<> · {door.fee===0n?copy.deliveryIncludedChip:copy.plusDelivery(formatPrice(door.fee,market))}</>}</p><p className="ym-price text-lg leading-6">{formatPrice(chosen.total,market)}</p></div>
     <button type="button" tabIndex={pinned?0:-1} className="btn-primary min-w-[9.5rem] flex-none" onClick={()=>add(true)}>{copy.orderNow}</button>
    </div>
   </div>

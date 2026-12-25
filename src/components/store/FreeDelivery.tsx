@@ -25,7 +25,7 @@ export function cartWithChoice(lines:readonly CartLine[],choice:Choice):CartLine
  * product at the chosen quantity). Nothing is shown until the catalogue and her stored cart are read, so the
  * bar never states a figure that ignores what she already has (session 8: it said "300 left" with a full cart).
  */
-export default function ProductFreeDelivery({market,choice}:{market:MarketCode;choice:Choice}){
+export default function ProductFreeDelivery({market,choice,onFree}:{market:MarketCode;choice:Choice;onFree?:(free:boolean)=>void}){
  const catalog=useStoreCatalog(market),cart=useShopCart(market),offers=useStoreOffers(market);
  const [hydrated,setHydrated]=useState(false);
  useEffect(()=>{setHydrated(true);},[]);
@@ -33,6 +33,9 @@ export default function ProductFreeDelivery({market,choice}:{market:MarketCode;c
  const lineOffers=useLineOffers(market,lines),rows=catalog.state==="ready"?catalog.rows:NO_ROWS;
  const state=useMemo(()=>{const priced=priceCart(lines,rows,offers.bundles,lineOffers);return freeDeliveryState(priced.lines,offers,lineOffers,priced.blocked);},[lines,rows,offers,lineOffers]);
  // The chosen product's own offers must be read before its line can be priced: wait for them.
+ const ready=hydrated&&catalog.state==="ready"&&lineOffers.has(choice.listing_id);
+ // The buy box states the delivery fee and the door total: it must agree with this bar.
+ useEffect(()=>{onFree?.(ready&&state.free);},[ready,state.free]); // eslint-disable-line react-hooks/exhaustive-deps
  if(!hydrated||catalog.state!=="ready"||!lineOffers.has(choice.listing_id))return null;
  return <FreeDeliveryBar market={market} state={state} where="product" preview/>;
 }

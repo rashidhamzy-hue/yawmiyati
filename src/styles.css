@@ -287,6 +287,8 @@ summary::-webkit-details-marker { display: none; }
 @media (max-width: 767px) {
   body.yawmiyati-product-page nav.store-mobile-nav, body.yawmiyati-order-bar nav.store-mobile-nav { display: none; }
   body.yawmiyati-product-page, body.yawmiyati-order-bar { --mobile-nav-height: 0px; }
+  /* The buy bar is on screen from the first screen: the page keeps its height free so it never covers the footer's end. */
+  body.yawmiyati-product-page { padding-bottom: calc(4.75rem + env(safe-area-inset-bottom)); }
 }
 /* The buy bar and the order bar: solid, above the home indicator, never see-through. */
 .ym-order-bar {
