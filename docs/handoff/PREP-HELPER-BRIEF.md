@@ -67,3 +67,19 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - GOLD CREST / New Gold Crest blenders and other appliances (14107) = brand_copy: a near-copy of the Silver Crest name and body.
 - S-Color SU16 (12726), Note16 Pro (13557) and Tab15 Pro Max (13652) = brand_copy: iPhone Pro camera plate together with an iPhone-style model name. A lens block alone, under the maker's own model name, is not enough (14573, 8817).
 - A dental scaler with a sharp metal tip for removing tartar (13691) = medicine.
+- Yesido, like Joyroom and Anker, shown only in the brand's own renders (14485) = brand_copy. S-Color Note 15 Pro (14587) = brand_copy, as 13557.
+- The LED car hand whose remote has a raised middle finger (sa 14981, iq 10228) = unknown_contents: the page cannot honestly hide that sign.
+- A red and white (or red and blue) spider-web print over a toy or scooter (14768) = character, also without a name.
+- Medicube shown only in brand advertising or creator footage (14911) = brand_copy.
+- A cost many times that of similar goods together with photos of different machines (14900 auger) = unknown_contents until Taager confirms.
+- An LED torch in the shape of a baseball bat, sold for self-defence (15169) = weapon. A Derila pillow shown only in the brand's advertising (15270) = brand_copy.
+- AirTab A19 (15016, and 21853 with a power bank) = brand_copy: a Galaxy Ultra back and a case in a Louis Vuitton-style pattern. A tablet whose supplied case is shown in a luxury monogram (Louis Vuitton, Gucci) is out in the same way. AXIS-Y shown only in advertising and creators' clips (15119) = brand_copy.
+- White wired earphones in the shape of Apple's EarPods (15474) = brand_copy. A nail gun fired by explosive charges (15554) = weapon. A 40% urea or salicylic acid cream without directions (15541), a lice or scabies spray (15453) = medicine.
+- When a product's photos show different backs or versions, the picture is the photo of the real unit with its box and contents, not the odd advert (15825).
+- Teal Makita-shaped tools printed BOSS, Makisel or Comblite (15814, 15882, 15980) = brand_copy. A ZTE router shown only in ZTE renders (15833) = brand_copy.
+- A pillow or plush with arms laid over a sleeping baby (15748) = unknown_contents: suffocation risk. DeWALT yellow and black garden tools (15640), Tesla Cybertruck cars (15639), Sweet Sweat belts (15621) and Golden Crest (15803) = brand_copy.
+- When a product's own photos show one version and its text or a set's photos another (16468, short brace or long sleeve), it is unknown_contents; do not choose one.
+- NOXON earbuds in the AirPods shape (16381), AirTab T808 (16452) = brand_copy. A heated insect-bite pen (16360) = medicine.
+- BLAWLESS hair removers (16517) = brand_copy (copy of Flawless). S-COLOR Note 24 Pro and Tab17 Air (16702, 16736) = brand_copy.
+- A car cover or car part with no size and no fit stated (16801) = unknown_contents. A powered hand-rehabilitation glove (16851) = medicine.
+- Before writing a page, look in the store's sa-*.json for the same photo or text: 16907 was a dearer copy of 16458.
