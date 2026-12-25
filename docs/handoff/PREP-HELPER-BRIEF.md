@@ -62,3 +62,5 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - A mains heating device whose text says 110 V, with no photo of a rating label that says otherwise, = unknown_contents, whatever its box claims (11244).
 - A cosmetic whose printed expiry date in Taager's own photo or video has passed (12863) = unknown_contents.
 - A cosmetic whose own label promises to enlarge or plump a part of the body ("Lip Booster, مكبر الشفاه", 13223) = medicine, like a growth claim.
+- Tools printed "Mukinta" (13378, 13460) = brand_copy: a near-copy of the name Makita, in any colour.
+- A phone beside a product that works with an app may stay in the picture when it cannot be removed honestly; the page then says the phone is not included (13512).
