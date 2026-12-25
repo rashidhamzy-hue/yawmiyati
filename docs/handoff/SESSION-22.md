@@ -69,7 +69,7 @@ The working copy is outside the repository (it holds supplier costs) and is neve
    15780 and 15895 (hair and beard growth), 17031 (INTEX bed, no proof it is genuine), 13696 (Breo scalp massager, the same).
    Egress so far: about 25 MB of 250 (nothing more was read from Supabase; photos come from Taager's addresses).
    20674 (solar box, no text at all) is out because set 21051 is the same box plus a separate panel; 21051 is ready.
-9. **Egypt**: batches 01 to 28 of 36 done: 476 products decided, 343 ready. Sizes of one garment with their own SKU are kept as separate products with the size in the title (986 to 990);
+9. **Egypt**: batches 01 to 29 of 36 done: 493 products decided, 352 ready. Sizes of one garment with their own SKU are kept as separate products with the size in the title (986 to 990);
    the look-alike hold will stop them on publishing and needs a "different size" verdict in `store_duplicate_reviews`.
    **For the owner**: 2123 (kitchen scissors) and 7746 (watermelon cutter) are out only because the lowest price that earns the profit floor carries a margin over the 70% limit
    (code `margin_over_70`; the pages and pictures are ready if the owner lifts the limit for such cheap products).
@@ -89,3 +89,4 @@ The working copy is outside the repository (it holds supplier costs) and is neve
     It is also the Revlon One-Step shape that new products are now left out for.
 17. `twins.py` also lists equal Taager names: it found 11054 (= 16064) and 10865 (= 11178, on sale), whose photos differ too much in size for the prints. 14903 (= 15766) was seen by eye.
 18. **Egypt pictures stored**: `eg-1` 17 of 17, `eg-2` 38 of 38, `eg-3` 38 of 38, 0 failed (one run hung on installing ffmpeg and was cancelled and started again). Nothing is read from Supabase for this; egress estimate unchanged.
+19. **The Pink Stuff in Egypt stays out** (2487's paste in 18113, 21422, 21467, 21524, 21529, 21531, 22235, 22236): only internet and advertising pictures, as sessions 18 and 21 decided; Iraq keeps it because Taager's video there shows real tubs. A photo of the delivered tub would bring all eight back. The cleaning spray in 18062, 18064, 18502, 19223 and 19224 is pictured from its own SKU photo (Bubble Cleaner, not the orange can): confirm with Taager.
