@@ -64,9 +64,71 @@ off, and the order endpoint always prices from the live database, so nothing can
 - For the products session: the lasting fix is to do the catalogue ingest inside the database (one SQL function instead of reading 4,463 rows
   out and writing them back), and to ask only for the columns a step uses. That would cut a build from about 100 MB to a few MB.
 
-## 2. Audit and plan
+## 2. Audit (25 Dec, from the code and the database; nothing live was opened)
 
-Follows the egress job (next step).
+Two read-only helpers went through the storefront code (pages, tokens, where products are promoted) and the SEO and words. Ranked by
+what it costs in delivered orders.
+
+| # | Finding | Evidence | Decision |
+|---|---|---|---|
+| 1 | **The product page can open on a phone with no way to buy on screen.** The buy bar appears only after the main button has scrolled off the top, the tab bar is hidden there, and the button sits under a full-width picture, title and price | `BuyBox.tsx:34`, `styles.css:287` | The buy bar is there from the first screen on phones: price, delivery fee, button |
+| 2 | **The delivery fee is not next to the price.** It is in a card after the bullets; tiles and the buy bar never show it. For cash on delivery the total at the door is the price | `ReleasedProductPage.tsx:79` | One line under the price: fee (or "free delivery"), total at the door, "pay on delivery", delivery time: from `customer-service-copy` facts only |
+| 3 | **Daily offers show on the home page only with 4 or more offers.** Today: Saudi Arabia 11, Egypt 7, UAE 1, Oman 1, Iraq 0. The nightly note even says "the section shows just those" for 2 | `DailyOffers.tsx:21` (`DAILY_HOME_MIN=4`), `brain_briefs` | See section 3 |
+| 4 | **Search has weak cards**: the overlay shows a box icon instead of the photo; the search page has its own card (cropped photo, no offer price, no add button); its "Yawmiyati's picks" sort sorts by a field nothing fills | `StoreSearchOverlay.tsx:74`, `ApprovedProductExperience.tsx:98` | One card everywhere (`ProductTile`), photos in the overlay, drop the dead sort |
+| 5 | **It will not scale to 3,000 products.** The browser reads the whole catalogue 100 at a time on almost every page, and search, offers and set pages put all of it in the HTML. Section HTML holds 16 products; the rest sit behind a button with no address | `public-catalog.ts:99`, `page-seed-loader.ts:42` | Section pages get real pages (`?page=2`, linked, in the HTML); the full catalogue is read only by search; later a search answered by the database |
+| 6 | **The order form**: region comes after notes, the send button is greyed out without saying what is missing, fields are not marked required | `ShopCartPage.tsx:212` | Order: name, mobile, region, city, address, notes; errors named under each field; a summary with the total at the door above the button |
+| 7 | **"Order now" gives no sign that ordering is not open**; she learns it in the cart | `BuyBox.tsx:44` | While the switch is off the button says "add to cart" and the note sits beside it |
+| 8 | **Headlines say nothing a shopper needs**: no cash on delivery, delivery or returns in the hero or the top strip; the hero text is hidden on phones | `market-experience.ts:45-60`, `MarketPreview.tsx` | Section 4 |
+| 9 | **Menu and tab bar are thin**: five links, no section list, "sections" only jumps to an anchor on the home page, no delivery or returns link | `StoreChrome.tsx:22` | A sections sheet with photos; help, delivery, returns in the menu |
+| 10 | **Structured data is wrong or missing in places**: a product with delivery included still says 28 SAR shipping; Oman, Egypt and Iraq have no return policy though the facts are confirmed; Egypt has no shipping; a handling time nobody confirmed | `structured-data.ts:35-77` | Fix from the same facts file the pages use; remove the handling time |
+| 11 | **Indexing has two switches**: `INDEXING_LIVE` drives robots.txt, but `noindex` is written by hand in 45 route files | `site.ts:17`, routes | One switch: every page's robots comes from `shareMeta` reading `INDEXING_LIVE`. It stays off |
+| 12 | Home page is long: two large banners, the story and the FAQ after the shelves; the country notice is missing on home, product and search | `MarketPreview.tsx:156-222` | Shorter home: hero, trust strip, sections, daily offers, shelves, one banner, FAQ link |
+| 13 | The 500 error page is English and left to right | `lib/error-page.ts` | Arabic, RTL, with a way back to the store |
+| 14 | Style drift: raw black, white and `#f5dab1` in the information and story pages; one-off radii (1.35, 1.5, 1.7, 2 rem); two button systems | `StoreInfoPage.tsx:42`, `styles.css` | Tokens only; one radius scale; one button set |
+| 15 | Sitemaps have no `lastmod`; a failed catalogue read gives an empty sitemap cached for an hour; empty sections are listed; offers pages have no hreflang; no `ItemList` on sections | `endpoints.ts:45-62` | Fix all five |
+| 16 | "In demand these days" and "limited quantity" come from supplier-wide signals, not our sales | `shop-copy.ts:50,79` | Reworded to what is true ("new", "low stock at the supplier" is not said), or removed |
+| 17 | No human contact (no WhatsApp number) | owner's list | Waits for the owner's number; the page design leaves the place for it |
+
+Already right: real 404s, merged products answer 301, sort and filter stay out of the address, the customer pages hold no hard-coded Arabic,
+pictures sit in fixed boxes, money formatting, contrast checks in CI.
+
+## 3. Daily offers: why only Saudi Arabia (and now Egypt)
+
+- The database makes daily offers for every store every night (`brain_daily_offers_*`); they are real (a markdown really charged, a quantity
+  price, free delivery on one product). Live today: Saudi Arabia 11, Egypt 7, UAE 1, Oman 1, Iraq 0 (Iraq had 5 yesterday, has 2 tomorrow).
+- **Cause 1 (website, mine):** the home page hides the day's offers under 4 (`DAILY_HOME_MIN`). The small stores (93 to 222 products) rarely reach 4.
+  Fix: the section shows from 1 offer, with a layout made for 1, 2 or 3 (wide cards, not a scroller with one lonely card); the offers
+  page and `/offers/today` already list whatever exists; when there is none, the section is absent and `/offers/today` says so honestly.
+- **Cause 2 (offer rules, the products session's):** the nightly note for the UAE and Oman is "no product can carry a real daily offer at
+  today's costs". With about 94 products and the profit floor, few can. More products (the fill) is what raises this; I do not touch the rules.
+- Egypt has shown since its fill (7 live today).
+
+## 4. Brand, in one place (proposal; the words go to the dictionaries when the owner has answered the address question)
+
+- **Who it is for:** the person who runs a home: mostly women, buying for the kitchen, the house, the children and themselves, on a phone,
+  paying cash at the door. Not a marketplace: a small, chosen range where every product has been looked at.
+- **Promise:** useful things for every day, at a clear price, paid for when they arrive.
+- **Slogan (kept):** «تفاصيل صغيرة تجمّل يومك». **Hero line (new, says what the store does):** «كل ما يحتاج إليه بيتك، والدفع عند الاستلام».
+- **Three hooks, all true today:** cash on delivery only; the delivery fee is shown before you order; we call to confirm before we ship.
+  Returns are said per country from the confirmed windows (7 days Saudi Arabia and UAE; 15 Oman, 14 Egypt and Iraq for a defective or different product).
+- **Tone:** warm, plain, exact. No urgency that is not a real end time, no "best seller" without our own sales, no medical words.
+- **Palette and fonts:** kept. Berry rose on ivory with saffron for offers passes AA everywhere, is already distinct from the blue and yellow
+  marketplaces, and El Messiri and Readex Pro are self-hosted and preloaded. Changing them would cost speed and recognisability for no gain.
+  What changes is discipline: one radius scale (12, 16, 24 px and the pill), one button set, tokens only.
+
+## 5. Build order
+
+1. **Egress saver** (PR 747). Done when merged and the migration is applied.
+2. **"Not featured" choke point** (`src/lib/store/featured.ts`, one helper used by every promotion surface) + **daily offers from 1 offer**.
+3. **Product page for cash on delivery**: fee and total under the price, buy bar from the first screen, honest "ordering opens soon" state.
+4. **One product card** in search, overlay and shelves; dead sort removed.
+5. **Order form** (while switched off): field order, named errors, total at the door.
+6. **Home, menu, tab bar, sections sheet, shorter home**; hero and trust strip words.
+7. **Section pages with real pages** (scale), `ItemList`, sitemaps, structured data from the facts file, one indexing switch.
+8. **Words pass** over every dictionary; Arabic 500 page; style drift.
+9. **Local speed pass**: Lighthouse on the local build for each page type, fixes, numbers here.
+
+Each step: local build, tests, screenshots at 390 and 1280 px from the local build with fixtures, PR, merge, deploy. No live checks before 29 Dec.
 
 ## Daily reports
 
