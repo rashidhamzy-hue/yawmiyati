@@ -36,3 +36,11 @@ describe("section page: sort and the on-offer filter",()=>{
   expect(slugs(rows)).toEqual(before);
  });
 });
+
+import {sectionPageNumber} from "@/lib/store/section-browse";
+describe("section page addresses (?page=N)",()=>{
+ it("a whole number from 2 up names a later page; anything else is the first page",()=>{
+  expect(sectionPageNumber("2")).toBe(2);expect(sectionPageNumber(3)).toBe(3);
+  for(const bad of [undefined,null,"","1","0","-2","2.5","abc","99999",{},1.5])expect(sectionPageNumber(bad)).toBe(1);
+ });
+});

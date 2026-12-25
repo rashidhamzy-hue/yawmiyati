@@ -32,17 +32,24 @@ export function breadcrumbNode(market:MarketCode,trail:readonly {name:string;suf
  ]};
 }
 
-function shippingDetails(market:MarketCode){
+/**
+ * What delivery costs, from the confirmed facts only (25 Dec 2026): a product whose price includes delivery states 0 (it
+ * used to state the store's fee, contradicting its own page); Egypt states its governorate range; no handling time is
+ * stated, because nobody has confirmed one.
+ */
+function shippingDetails(market:MarketCode,included=false){
  const f=commerceFacts[market],currency=markets[market].currency;
- if(!f.flatShipping)return undefined; // Egypt varies by governorate: no single rate to state.
+ const rate=included?{value:"0"}:f.flatShipping?{value:f.flatShipping}:f.shippingRange?{minValue:f.shippingRange.min,maxValue:f.shippingRange.max}:null;
+ if(!rate)return undefined;
  return {"@type":"OfferShippingDetails",
-  shippingRate:{"@type":"MonetaryAmount",value:f.flatShipping,currency},
+  shippingRate:{"@type":"MonetaryAmount",...rate,currency},
   shippingDestination:{"@type":"DefinedRegion",addressCountry:f.countryCode},
   ...(f.deliveryDays?{deliveryTime:{"@type":"ShippingDeliveryTime",
-   handlingTime:{"@type":"QuantitativeValue",minValue:0,maxValue:1,unitCode:"DAY"},
    transitTime:{"@type":"QuantitativeValue",minValue:f.deliveryDays.min,maxValue:f.deliveryDays.max,unitCode:"DAY"}}}:{})};
 }
 
+// A window for a defective or different product only (Oman, Egypt, Iraq) is not stated here: the schema's finite return
+// window means "returns accepted", which would promise more than the store does. The pages say it in words.
 function returnPolicy(market:MarketCode){
  const f=commerceFacts[market];
  if(f.returnDays===null)return undefined;
@@ -61,7 +68,7 @@ export function productNode(market:MarketCode,listing:PublicListing|PublicDetail
  if(!suffix||listing.currency!==markets[market].currency)return null;
  const url=marketUrl(market,suffix);
  const description="description" in listing&&listing.description.trim()?listing.description.replace(/\s+/g," ").trim().slice(0,5000):undefined;
- const shipping=shippingDetails(market),returns=returnPolicy(market);
+ const shipping=shippingDetails(market,"delivery_included" in listing&&listing.delivery_included===true),returns=returnPolicy(market);
  return {"@type":"Product","@id":url+"#product",name:listing.title.trim(),url,sku:listing.slug,
   ...(description?{description}:{}),
   ...(gallery.length?{image:gallery}:{}),

@@ -16,7 +16,7 @@ function showCurrentSection(nav:HTMLElement|null){
 }
 /** Sections that have a page: slug and photo. Names and short lines come from the market dictionary. */
 export const EDITORIAL_CATEGORIES=PUBLIC_CATEGORY_SLUGS.map(slug=>({slug,image:SECTION_PHOTOS[slug]}));
-export function StoreCategoryPage({market,slug}:{market:MarketCode;slug:string}){
+export function StoreCategoryPage({market,slug,page=1}:{market:MarketCode;slug:string;page?:number}){
  const listed=useListedSections(market,slug);
  const pc=pageCopy(market),section=storeSection(market,slug),category=section&&{slug:section.slug,title:section.name,image:section.photo};
  if(!category)return <StoreFrame market={market}><section className="mx-auto max-w-5xl px-4 py-16"><h1 className="font-display text-3xl font-bold">{pageCopy(market).sectionNotFound}</h1><a className="btn-outline mt-6" href={"/"+market}>{pageCopy(market).backToStore}</a></section></StoreFrame>;
@@ -40,7 +40,7 @@ export function StoreCategoryPage({market,slug}:{market:MarketCode;slug:string})
     {listed.map(c=><a key={c.slug} href={"/"+market+"/c/"+c.slug} aria-current={c.slug===slug?"page":undefined} className={"inline-flex min-h-11 shrink-0 items-center rounded-full border px-4 text-xs font-bold "+(c.slug===slug?"border-primary bg-primary text-primary-foreground":"bg-card text-foreground")}>{c.name}</a>)}
    </nav>
    <p className="ym-body mt-3 max-w-2xl" data-section-intro="">{pc.sectionIntro[category.slug as keyof typeof pc.sectionIntro]}</p>
-   <ApprovedCategoryProductGrid market={market} slug={category.slug} categoryTitle={category.title}/>
+   <ApprovedCategoryProductGrid market={market} slug={category.slug} categoryTitle={category.title} page={page}/>
    {/* What shoppers ask before ordering, answered from the store's published facts, with links onward. */}
    <section aria-label={pc.questionsTitle} className="mt-12 max-w-3xl" data-section-questions="">
     <h2 className="ym-h3 mb-3">{pc.questionsTitle}</h2>

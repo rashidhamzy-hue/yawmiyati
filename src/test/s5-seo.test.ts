@@ -55,8 +55,14 @@ describe("Product JSON-LD from released data only",()=>{
   expect(node.offers.hasMerchantReturnPolicy!.merchantReturnDays).toBe(7);
   expect(JSON.stringify(node)).not.toMatch(/aggregateRating|review|brand/);
  });
- it("omits facts that are not published (Egypt rate varies, Iraq returns unknown)",()=>{
-  expect(productNode("eg",listing({currency:"EGP"}))!.offers.shippingDetails).toBeUndefined();
+ it("states delivery from the confirmed facts: Egypt's governorate range, 0 when the price includes delivery, no handling time",()=>{
+  const eg=productNode("eg",listing({currency:"EGP"}))!.offers.shippingDetails as unknown as {shippingRate:Record<string,string>};
+  expect(eg.shippingRate).toMatchObject({minValue:"95",maxValue:"105",currency:"EGP"});
+  const included=productNode("sa",{...listing(),delivery_included:true})!.offers.shippingDetails as unknown as {shippingRate:Record<string,string>};
+  expect(included.shippingRate["value"]).toBe("0");
+  expect(JSON.stringify(productNode("sa",listing()))).not.toContain("handlingTime");
+ });
+ it("omits facts that are not published (a defective-only return window is not a return policy)",()=>{
   expect(productNode("iq",listing({currency:"IQD",price_minor:"25000000"}))!.offers.hasMerchantReturnPolicy).toBeUndefined();
  });
  it("rejects currency mismatch and unpublishable slugs",()=>{

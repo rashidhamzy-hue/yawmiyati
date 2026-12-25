@@ -24,7 +24,9 @@ const {origin,key}=publicBrowserConfig(import.meta.env.VITE_YAWMIYATI_SUPABASE_U
  * owner-approved category assignments on released, stock-verified listings.
  * Until that backend contract exists, the editorial category page stays intact.
  */
-export function ApprovedCategoryProductGrid({market,slug,categoryTitle}:{market:MarketCode;slug:PublicCategorySlug;categoryTitle:string}){
+export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:pageNumber=1}:{market:MarketCode;slug:PublicCategorySlug;categoryTitle:string;
+ /** `?page=N` (25 Dec 2026): every product of a long section has an address a visitor or a search engine can open, in the first HTML. */
+ page?:number}){
  // Rows the server already read (page seed) are in the first HTML: no skeleton, and the first pictures load at once.
  const page=usePageSeed(market),seed=page?.sectionRows??page?.rows??null;
  const [catalog,setCatalog]=useState<PublicListing[]|null>(()=>seed?byRank(seed):null);
@@ -70,6 +72,9 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle}:{market:
  const offerCount=approved.filter(onOffer).length,onlyOffers=offersOnly&&offerCount>0;
  const shown=useMemo(()=>{const normalized=normalizeSearch(query);const result=approved.filter(x=>{const price=Number(x.price_minor);return (!activeSub||subOf.get(x.listing_id)===activeSub)&&(!onlyOffers||onOffer(x))&&(!normalized||normalizeSearch(x.title).includes(normalized))&&(minMinor===undefined||price>=minMinor)&&(maxMinor===undefined||price<=maxMinor);});return sortSection(result,sort);},[approved,query,sort,minPrice,maxPrice,market,activeSub,subOf,onlyOffers]);
  const filtered=!!(activeSub||onlyOffers||query||minPrice||maxPrice);
+ // Pages exist for the section as it is listed (no filter, the store's own order). A page past the end shows the first.
+ const paged=!filtered&&sort==="featured"&&!invalidPrice,from=paged&&(pageNumber-1)*SECTION_PAGE<shown.length?(pageNumber-1)*SECTION_PAGE:0;
+ const upTo=Math.min(from+visibleCount,shown.length),nextPage=upTo/SECTION_PAGE+1,sectionPath="/"+market+"/c/"+slug;
  const clearAll=()=>{chooseSub("");setOffersOnly(false);setQuery("");setMinPrice("");setMaxPrice("");};
  if(offers.state==="loading"||(offers.state==="off"&&catalog===null))return <section data-section-products="" aria-label={pc.sectionProducts} className="mt-6 min-h-[33rem] sm:min-h-[24rem]" aria-busy="true"><GridSkeleton count={4}/></section>;
  if(failed)return <section data-section-products="" aria-label={pc.sectionProducts}><CatalogUnavailable market={market} onRetry={()=>setAttempt(n=>n+1)}/></section>;
@@ -93,9 +98,16 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle}:{market:
   <div className={gridClass}>
    {/* Tiles load lazily: the section banner above them is the largest thing on the page, and since the products come
        with the first HTML (session 8) eager tiles competed with it (lab LCP 4.0 -> 5.1 s). On-screen tiles still load. */}
-   {(invalidPrice?[]:shown).slice(0,visibleCount).map(item=><ProductTile key={item.listing_id} item={item} market={market} image={imageByListing.get(item.listing_id)??listingImage(item)}/>)}
+   {(invalidPrice?[]:shown).slice(from,from+visibleCount).map(item=><ProductTile key={item.listing_id} item={item} market={market} image={imageByListing.get(item.listing_id)??listingImage(item)}/>)}
   </div>
   {/* A long section stays light: 16 cards first, 16 more with each tap, and the count says how far she is. */}
-  {!invalidPrice&&shown.length>visibleCount&&<div className="pt-2 text-center"><p className="mb-3 text-xs text-muted-foreground" data-shown-of="">{Math.min(visibleCount,shown.length)} / {shown.length}</p><button type="button" data-load-more="" className="btn-outline" onClick={()=>setVisibleCount(n=>n+SECTION_PAGE)}>{copy.loadMore}</button></div>}
+  {!invalidPrice&&(shown.length>upTo||from>0)&&<nav aria-label={copy.sectionPages} className="pt-2 text-center" data-section-pages=""><p className="mb-3 text-xs text-muted-foreground" data-shown-of="">{from>0?(from+1)+" - ":""}{upTo} / {shown.length}</p>
+   <div className="flex flex-wrap items-center justify-center gap-2">
+    {from>0&&<a href={pageNumber>2?sectionPath+"?page="+(pageNumber-1):sectionPath} rel="prev" className="btn-quiet" data-prev-page="">{copy.previousPage}</a>}
+    {shown.length>upTo&&(paged
+     // A real address for the next page; with the page running, a tap adds the next 16 below instead of leaving.
+     ?<a href={sectionPath+"?page="+nextPage} rel="next" data-load-more="" className="btn-outline" onClick={e=>{e.preventDefault();setVisibleCount(n=>n+SECTION_PAGE);}}>{copy.loadMore}</a>
+     :<button type="button" data-load-more="" className="btn-outline" onClick={()=>setVisibleCount(n=>n+SECTION_PAGE)}>{copy.loadMore}</button>)}
+   </div></nav>}
  </section>;
 }

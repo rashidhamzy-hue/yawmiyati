@@ -204,6 +204,21 @@ Each step: local build, tests, screenshots at 390 and 1280 px from the local bui
    - Checked locally at 390 px on the Saudi home page and an Egypt section page: 10 sections and 5 links, page width equals the
      screen. Tests: 188 files, 1,304 pass.
    - Still open in step 6: a shorter home page (two large banners, story and FAQ after the shelves).
+   Merged 25 Dec (`verify`, `database`, `responsive` green). No migration.
+9. **Section pages with real addresses; structured data from the facts** (PR 753, part of build-order step 7).
+   - `/<store>/c/<section>?page=N`: page N's 16 products are in the first HTML, with a real link to the next page and to the
+     previous one. With the page running, «عرض المزيد» still adds the next 16 below without leaving. Pages exist for the section
+     as listed; with a sort or a filter the button works as before. A page past the end shows the first page. Checked locally:
+     page 2 of the Saudi home section shows «17 - 32 / 42», no hydration error, the next link is `?page=3`.
+     Not done yet: the page still carries the whole section's rows in its data, and the address in `canonical` is page 1's.
+     Both matter only when sections pass a few hundred products; trimming the data to one page is the follow-up.
+   - Product structured data: a product whose price includes delivery states a delivery rate of 0 (it stated the store's fee);
+     Egypt states its governorate range (95 to 105); the handling time nobody confirmed is gone. Finding 10's "no return policy
+     for Oman, Egypt, Iraq" stays as it is on purpose: their window is for a defective or different product only, and the
+     schema's return window would promise more than that.
+   - Tests: 188 files, 1,306 pass.
+   - Still open in step 7: sitemaps (`lastmod`, a failed read cached as an empty file, empty sections listed), `ItemList` on
+     section pages, hreflang on offers pages, one indexing switch (it stays off).
 
 ## Daily reports
 
