@@ -9,6 +9,7 @@ import { posthogProxyTarget, proxyPosthog } from "./lib/analytics/posthog-proxy"
 import { handleSeoRequest } from "./lib/seo/endpoints";
 import { robotsHeaderFor } from "./lib/seo/indexing";
 import { capiSettings, handleMetaEvents } from "./lib/analytics/meta-capi.server";
+import { handleSnapEvents, snapCapiSettings } from "./lib/analytics/snap-capi.server";
 import { handleEditorialMedia } from "./lib/store/editorial-media";
 import { handleProductMedia } from "./lib/store/product-media";
 import { countrySlotCss, handleVisitorCountry, rootRedirect } from "./lib/store/visitor-country";
@@ -132,8 +133,10 @@ const handler = {
     const geo = handleVisitorCountry(request) ?? rootRedirect(request);
     if (geo) return withRobotsHeader(geo, robotsHeader);
     try {
-      // Server half of the Meta events (same event id as the browser Pixel). Off with the ads switch (ads-switch.ts);
-      // on, it still sends nothing without the store's Pixel ID and the secret META_CAPI_TOKEN.
+      // Server halves of the ad events (same event id as the browser Pixels). Off with the ads switch (ads-switch.ts);
+      // on, a channel still sends nothing without the store's Pixel ID and its secret (SNAP_CAPI_TOKEN, META_CAPI_TOKEN).
+      const snap = await handleSnapEvents(request, snapCapiSettings(env));
+      if (snap) return snap;
       const meta = await handleMetaEvents(request, capiSettings(env));
       if (meta) return meta;
       // Server-rendered pages and the crawler files (sitemaps, llms.txt, feeds) read the public catalogue through this
