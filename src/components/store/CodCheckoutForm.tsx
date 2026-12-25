@@ -48,12 +48,12 @@ export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors,b
  return <form noValidate onSubmit={e=>e.preventDefault()} aria-labelledby="cod-form-title" className="space-y-4" data-private>
   <h2 id="cod-form-title" className="font-display text-lg font-extrabold">{copy.formTitle}</h2>
   <ul className="grid gap-2 text-xs font-bold text-muted-foreground sm:grid-cols-3">
-   <li className="flex items-center gap-2 rounded-xl bg-primary-soft px-3 py-2 text-primary"><Banknote className="h-4 w-4" aria-hidden="true"/>{copy.formCod}</li>
-   <li className="flex items-center gap-2 rounded-xl bg-primary-soft px-3 py-2 text-primary"><PhoneCall className="h-4 w-4" aria-hidden="true"/>{copy.formCall}</li>
-   <li className="flex items-center gap-2 rounded-xl bg-primary-soft px-3 py-2 text-primary"><ShieldCheck className="h-4 w-4" aria-hidden="true"/>{copy.formNoCard}</li>
+   <li className="flex items-center gap-2 rounded-card bg-primary-soft px-3 py-2 text-primary"><Banknote className="h-4 w-4" aria-hidden="true"/>{copy.formCod}</li>
+   <li className="flex items-center gap-2 rounded-card bg-primary-soft px-3 py-2 text-primary"><PhoneCall className="h-4 w-4" aria-hidden="true"/>{copy.formCall}</li>
+   <li className="flex items-center gap-2 rounded-card bg-primary-soft px-3 py-2 text-primary"><ShieldCheck className="h-4 w-4" aria-hidden="true"/>{copy.formNoCard}</li>
   </ul>
   {/* The delivery country is the store's country and cannot be changed: orders for another country go to that country's store. */}
-  <div className="rounded-xl border border-border bg-muted/50 px-3.5 py-3" data-delivery-country={market}>
+  <div className="rounded-card border border-border bg-muted/50 px-3.5 py-3" data-delivery-country={market}>
    <p className="flex items-center justify-between gap-3 text-sm"><span className="font-extrabold">{copy.formCountry}</span><span className="inline-flex items-center gap-1.5 font-bold"><Lock className="h-3.5 w-3.5 text-muted-foreground" aria-hidden="true"/>{marketExperience[market].regionName}</span></p>
    <p className="mt-1 text-xs leading-5 text-muted-foreground">{copy.formCountryFixed(marketExperience[market].regionName)} · {copy.formGiftNote}</p>
    {customerServiceCopy[market].orderNote&&<p className="mt-1.5 text-xs font-bold leading-5 text-foreground" data-order-note="">{customerServiceCopy[market].orderNote}</p>}
@@ -62,7 +62,7 @@ export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors,b
    <input id="cod-name" className={field} name="name" autoComplete="name" required aria-required="true" value={form.name} onChange={e=>update("name",e.target.value)} onBlur={()=>blur("name")} {...described("name")}/>{err("name")}</div>
   <div><label htmlFor="cod-phone" className="block text-sm font-extrabold">{copy.formPhone}</label>
    <div className="mt-1.5 flex items-stretch gap-2" dir="ltr">
-    <span className="grid min-w-16 place-items-center rounded-xl border border-border bg-muted px-3 text-sm font-bold" aria-hidden="true">{dialCode[market]}</span>
+    <span className="grid min-w-16 place-items-center rounded-card border border-border bg-muted px-3 text-sm font-bold" aria-hidden="true">{dialCode[market]}</span>
     <input id="cod-phone" className="field block min-h-12 w-full text-base" name="tel" type="tel" inputMode="tel" autoComplete="tel-national" required aria-required="true" placeholder={phoneExample(market)} value={form.phone} onChange={e=>update("phone",e.target.value)} onBlur={()=>blur("phone")} {...described("phone")}/>
    </div>{err("phone")}</div>
   {region}

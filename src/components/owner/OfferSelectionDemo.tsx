@@ -18,7 +18,7 @@ function ProductPagePreview({offer}: {offer: Offer}) {
   const contents = offer.components.map(p => componentNames[p.id] + " × " + p.quantity.toLocaleString(locale));
   if (offer.components.some(p => !componentNames[p.id])) return null;
   const description = "تحتوي العبوة على " + contents.join("، ") + ".";
-  return <section aria-label="Demo product page" dir="rtl" lang={locale} className="my-3 space-y-3 rounded-xl border p-4">
+  return <section aria-label="Demo product page" dir="rtl" lang={locale} className="my-3 space-y-3 rounded-card border p-4">
     <h4 className="text-xl font-semibold">{offer.title}</h4>
     <p>{description}</p>
     <dl><dt>سعر المنتج</dt><dd>{format(price)}</dd>
@@ -56,7 +56,7 @@ export function OfferSelectionDemo({market}: {market: MarketCode}) {
     } catch { setStorageError(true); }
     setApproved(previous => undo ? previous.filter(id => id !== offer.sku) : [...previous, offer.sku]);
   }
-  return <section className="space-y-3 rounded-xl border p-4">
+  return <section className="space-y-3 rounded-card border p-4">
     <button onClick={togglePreview} aria-expanded={open}>{open ? "Hide" : "Open"} product selection demo</button>
     {open && import.meta.env.DEV && typeof window !== "undefined" && ["localhost","127.0.0.1"].includes(window.location.hostname) &&
       <p>With the local offer studio running, <a className="underline" href={"http://127.0.0.1:4175/#"+market} target="_blank" rel="noreferrer">test the {markets[market].currency} shopper journey and delivery ledger</a>.</p>}

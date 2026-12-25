@@ -84,7 +84,7 @@ const build=(market:MarketCode)=>{
  orderRefused:"نعتذر، لا نستطيع استقبال طلب جديد على هذا الرقم الآن.",
  orderUnderReview:"استلمنا طلبك، وسنراجعه ونتواصل معك قريبًا.",
  // Order submission (G3): what the form says while sending, after an order is placed, and when something changed.
- orderSending:"جارٍ إرسال طلبك…",orderThanksTitle:"استلمنا طلبك",orderThanksBody:"سنتصل بك لتأكيد الطلب قبل الشحن، وتدفع عند الاستلام.",orderNumberLabel:"رقم الطلب",
+ orderSending:"جارٍ إرسال طلبك…",orderThanksTitle:"استلمنا طلبك",orderThanksBody:"سنتصل بك لتأكيد الطلب قبل الشحن، وتدفع نقدًا عند الاستلام.",orderNumberLabel:"رقم الطلب",
  orderKeepNumber:"احتفظ برقم الطلب لتذكره عند أي سؤال عن طلبك.",
  orderPriceChanged:"تغيّر مجموع الطلب. راجع المجموع الجديد ثم أرسل الطلب.",orderTryAgain:"لم نتمكن من إرسال الطلب الآن. حاول مرة أخرى بعد قليل.",
  orderItemUnavailable:"أحد منتجات طلبك لم يعد متاحًا. عدّل السلة ثم أكمل الطلب.",

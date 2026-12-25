@@ -3,6 +3,7 @@
  * commerce facts and release-gated public catalog listings. No ratings,
  * reviews, brands, "was" prices or stock counts are ever invented.
  */
+import {verifiedBrand} from "./verified-brand";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import {marketIdentity} from "@/lib/store/market-identity";
 import type {PublicDetail,PublicListing} from "@/lib/store/public-catalog";
@@ -69,7 +70,10 @@ export function productNode(market:MarketCode,listing:PublicListing|PublicDetail
  const url=marketUrl(market,suffix);
  const description="description" in listing&&listing.description.trim()?listing.description.replace(/\s+/g," ").trim().slice(0,5000):undefined;
  const shipping=shippingDetails(market,"delivery_included" in listing&&listing.delivery_included===true),returns=returnPolicy(market);
+ // A brand only when the product page confirmed the maker (verified-brand.ts); never the store's own name.
+ const brand=verifiedBrand(listing);
  return {"@type":"Product","@id":url+"#product",name:listing.title.trim(),url,sku:listing.slug,
+  ...(brand?{brand:{"@type":"Brand",name:brand}}:{}),
   ...(description?{description}:{}),
   ...(gallery.length?{image:gallery}:{}),
   offers:{"@type":"Offer",url,priceCurrency:listing.currency,

@@ -9,5 +9,5 @@ export function Flag({ code, size = 20, className = "" }: { code: MarketCode; si
   // The colours are the flags' own; the quiet size and edge are what make them sit in a monochrome design.
   const height = Math.round(size * 0.75);
   return <img src={`/flags/${code}.svg`} alt="" width={size} height={height} loading="lazy" decoding="async" data-flag={code}
-    className={"inline-block shrink-0 rounded-[2px] object-cover align-middle shadow-[0_0_0_1px_rgb(0_0_0/0.14)] " + className} style={{ width: size, height }} />;
+    className={"inline-block shrink-0 rounded-mark object-cover align-middle ring-1 ring-foreground/15 " + className} style={{ width: size, height }} />;
 }

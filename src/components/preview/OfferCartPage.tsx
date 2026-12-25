@@ -38,9 +38,9 @@ export function OfferCartPage({ market, type, versions }: { market: MarketCode; 
         {priced.zones.map(z => <option key={z.zone_id} value={z.zone_id}>{z.label} · {money(market, BigInt(z.delivery_minor))}</option>)}
       </select></label>}
 
-    {priced.lines.length===0&&<div role="status" className="mt-6 rounded-2xl border border-border bg-card px-6 py-8 text-center"><h2 className="font-display text-xl font-extrabold">{copy.emptyTitle}</h2><p className="mt-2 text-sm leading-7 text-muted-foreground">{copy.emptyBody}</p><a href={path+"#discover"} className="btn-outline mt-5 inline-flex min-h-11 items-center">{copy.browseSections} <ArrowLeft className="h-4 w-4" aria-hidden="true"/></a></div>}
-    <ul className="mt-6 space-y-3" aria-label={copy.cartItems}>{priced.lines.map((row, i) => <li key={i} className="flex gap-4 rounded-2xl border bg-card p-4" data-cart-line={row.line.slug + ":" + row.line.pack_id}>
-      {row.version?.image && <img src={row.version.image.url} alt="" className="h-20 w-20 shrink-0 rounded-xl bg-surface object-contain" />}
+    {priced.lines.length===0&&<div role="status" className="mt-6 rounded-card border border-border bg-card px-6 py-8 text-center"><h2 className="font-display text-xl font-extrabold">{copy.emptyTitle}</h2><p className="mt-2 text-sm leading-7 text-muted-foreground">{copy.emptyBody}</p><a href={path+"#discover"} className="btn-outline mt-5 inline-flex min-h-11 items-center">{copy.browseSections} <ArrowLeft className="h-4 w-4" aria-hidden="true"/></a></div>}
+    <ul className="mt-6 space-y-3" aria-label={copy.cartItems}>{priced.lines.map((row, i) => <li key={i} className="flex gap-4 rounded-card border bg-card p-4" data-cart-line={row.line.slug + ":" + row.line.pack_id}>
+      {row.version?.image && <img src={row.version.image.url} alt="" className="h-20 w-20 shrink-0 rounded-card bg-surface object-contain" />}
       <div className="min-w-0 flex-1 space-y-1 text-sm">
         <a href={path + "/p/" + encodeURIComponent(row.line.slug)} className="block font-extrabold hover:text-primary">{row.version?.title ?? row.line.slug}</a>
         <p className="text-muted-foreground">{row.pack?.label ?? copy.packGone}</p>
@@ -51,21 +51,21 @@ export function OfferCartPage({ market, type, versions }: { market: MarketCode; 
           <dt className="font-extrabold">{copy.atDoor}</dt><dd className="font-extrabold text-primary">{money(market, row.door_minor)}</dd>
         </dl> : <p role="alert" className="flex items-start gap-2 text-xs font-bold text-destructive"><AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />{problem(copy)[row.status]}</p>}
       </div>
-      {!review && <button type="button" onClick={() => removeOfferLine(market, i)} aria-label={copy.removeFromCart(row.version?.title ?? copy.product)} className="tap grid h-11 w-11 shrink-0 place-items-center rounded-full border hover:text-destructive"><Trash2 className="h-4 w-4" /></button>}
+      {!review && <button type="button" onClick={() => removeOfferLine(market, i)} aria-label={copy.removeFromCart(row.version?.title ?? copy.product)} className="btn-icon border hover:text-destructive"><Trash2 className="h-4 w-4" /></button>}
     </li>)}</ul>
 
     {priced.lines.filter(l => l.status === "ok").length > 1 && <p className="mt-3 text-xs text-muted-foreground">{copy.separateFeesNote}</p>}
 
-    <section aria-label={copy.doorTotal} className="mt-6 rounded-2xl border bg-card p-5">
+    <section aria-label={copy.doorTotal} className="mt-6 rounded-card border bg-card p-5">
       <div className="flex items-center justify-between text-lg"><span className="font-extrabold">{copy.doorTotal}</span>
         <span className="font-extrabold text-primary" data-cart-door-total>{priced.lines.length===0?copy.noProducts:priced.zone ? money(market, priced.total_door_minor) : copy.chooseZone}</span></div>
       <p className="mt-1 text-xs text-muted-foreground">{copy.payment}{priced.zone ? " · " + priced.zone.label : ""}</p>
       {!priced.checkoutReady && priced.lines.length > 0 && <p className="mt-3 text-xs font-bold text-destructive">{copy.reviewMarked}</p>}
       {review ? <div className="mt-5 space-y-3">
-        {priced.checkoutReady&&<div className="rounded-xl border bg-background p-4"><CodCheckoutForm market={market} onValidityChange={setFormValid}/></div>}
+        {priced.checkoutReady&&<div className="rounded-card border bg-background p-4"><CodCheckoutForm market={market} onValidityChange={setFormValid}/></div>}
         <button type="button" disabled className="btn-primary inline-flex min-h-12 w-full items-center justify-center gap-2 opacity-60 sm:w-auto" aria-describedby="orders-off-note"><Lock className="h-4 w-4" aria-hidden="true" />{copy.sendOrder}</button>
         <p id="orders-off-note" className="text-xs leading-6 text-muted-foreground">{copy.ordersOffNote}</p>
-        {sample&&priced.checkoutReady&&<div className="rounded-xl border bg-background p-4"><h2 className="font-bold">{copy.trialTitle}</h2><p className="mt-2 text-xs leading-6 text-muted-foreground">{copy.trialBody}</p><button type="button" onClick={()=>setCompleted(true)} disabled={completed||!formValid} className="btn-primary mt-4 min-h-12 w-full disabled:opacity-60">{completed?copy.trialDone:copy.trialButton}</button>{!formValid&&!completed&&<p className="mt-2 text-xs text-muted-foreground">{copy.completeFormFirst}</p>}{completed&&<p role="status" className="mt-3 text-sm font-bold text-primary">{copy.trialSuccess}</p>}</div>}
+        {sample&&priced.checkoutReady&&<div className="rounded-card border bg-background p-4"><h2 className="font-bold">{copy.trialTitle}</h2><p className="mt-2 text-xs leading-6 text-muted-foreground">{copy.trialBody}</p><button type="button" onClick={()=>setCompleted(true)} disabled={completed||!formValid} className="btn-primary mt-4 min-h-12 w-full disabled:opacity-60">{completed?copy.trialDone:copy.trialButton}</button>{!formValid&&!completed&&<p className="mt-2 text-xs text-muted-foreground">{copy.completeFormFirst}</p>}{completed&&<p role="status" className="mt-3 text-sm font-bold text-primary">{copy.trialSuccess}</p>}</div>}
         <a href={path + "/cart"} className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-primary">{copy.editCart} <ArrowLeft className="h-4 w-4" aria-hidden="true" /></a>
       </div> : <div className="mt-5 flex flex-wrap gap-3">
         {priced.checkoutReady ? <a href={path + "/checkout"} className="btn-primary inline-flex min-h-12 w-full items-center justify-center gap-2 sm:w-auto">{copy.reviewOrder} <ArrowLeft className="h-4 w-4" aria-hidden="true" /></a>
@@ -74,6 +74,6 @@ export function OfferCartPage({ market, type, versions }: { market: MarketCode; 
         {priced.checkoutReady&&<p className="w-full text-xs font-bold text-muted-foreground">{copy.reassure}</p>}
       </div>}
     </section>
-    {suggestions.length>0&&<section aria-label={copy.suggestionsLabel} className="mt-6 space-y-3"><h2 className="font-display text-lg font-extrabold">{copy.suggestionsTitle}</h2>{suggestions.map(({version,pack,zone,total})=><article key={version.listing_id} className="flex items-center gap-3 rounded-xl border bg-card p-3">{version.image&&<img src={version.image.url} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-lg object-contain"/>}<div className="min-w-0 flex-1"><a href={path+"/p/"+encodeURIComponent(version.slug)} className="line-clamp-2 text-sm font-bold">{version.title}</a><p className="mt-1 text-xs text-muted-foreground">{copy.addsToTotal(formatMinor(market,total))}</p></div><button type="button" className="btn-outline min-h-11 shrink-0 text-xs" onClick={()=>addOfferLine(market,{listing_id:version.listing_id,slug:version.slug,version_id:version.version_id,revision:version.revision,pack_id:pack.pack_id,add_on_id:null},zone.zone_id)}>{copy.addOne}</button></article>)}</section>}
+    {suggestions.length>0&&<section aria-label={copy.suggestionsLabel} className="mt-6 space-y-3"><h2 className="font-display text-lg font-extrabold">{copy.suggestionsTitle}</h2>{suggestions.map(({version,pack,zone,total})=><article key={version.listing_id} className="flex items-center gap-3 rounded-card border bg-card p-3">{version.image&&<img src={version.image.url} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-control object-contain"/>}<div className="min-w-0 flex-1"><a href={path+"/p/"+encodeURIComponent(version.slug)} className="line-clamp-2 text-sm font-bold">{version.title}</a><p className="mt-1 text-xs text-muted-foreground">{copy.addsToTotal(formatMinor(market,total))}</p></div><button type="button" className="btn-outline min-h-11 shrink-0 text-xs" onClick={()=>addOfferLine(market,{listing_id:version.listing_id,slug:version.slug,version_id:version.version_id,revision:version.revision,pack_id:pack.pack_id,add_on_id:null},zone.zone_id)}>{copy.addOne}</button></article>)}</section>}
   </section>;
 }

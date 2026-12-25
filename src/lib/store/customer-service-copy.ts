@@ -37,6 +37,21 @@ export type CustomerServiceCopy={
  * states it. Egypt: the owner chose the same wording on 11 Dec 2026 (Taager's own sentence for Egypt speaks of a
  * defect), so Egypt no longer promises a return of any product. A later confirmed change reaches the assistant's facts through policy-facts.ts; the pages read this file.
  */
+/**
+ * Owner, 25 Dec 2026: a returns sentence says only what the confirmed record says (CLAUDE.md, "The windows the stores
+ * state today"): Saudi Arabia and UAE 7 days; Oman 15 days and Egypt and Iraq 14 days, for a defective or different
+ * product. No replacement and no invoice: neither is in that record. «احتفظ برقم الطلب» is advice, not a promise.
+ *
+ * Delivery time (owner, 25 Dec 2026: "show only times in the confirmed per-country facts; where none is confirmed, don't
+ * show a time"). The written record is docs/archive/SUPPLIER-POLICIES-2026-11-20.md (the supplier's own country
+ * policies, supplied by the owner on 20 Nov 2026):
+ *   sa: "2–3 days for Riyadh, Jeddah, Dammam; 4–5 days for other areas" (its "Saudi Arabia" section), kept;
+ *   ae: "delivery 24–48 hours" (its "UAE" section), kept;
+ *   eg: "Cairo/Giza/Alexandria 2 working days, Lower Egypt/Qalyubia 3 working days, Upper Egypt/Sinai/Matrouh/Red Sea
+ *       2–5 working days" (its "Egypt" section), kept, all three in working days as the record says;
+ *   om: "No clearly established Oman delivery SLA", so no time; iq: "No verifiable nationwide delivery ETA", so no time.
+ * A time is never added here without such a record; commerce-facts.ts `deliveryDays` (structured data) follows this.
+ */
 /** Local facts only: what delivery costs, how long it takes, and how returns work in each country. */
 /** The fee's figure for the strip, as in `shipping` above; Egypt's is its lowest fee, so it says «من». */
 const stripFee:Record<MarketCode,string>={sa:"28",ae:"19",om:"3",eg:"من 95",iq:"7,000"};
@@ -61,14 +76,14 @@ const facts:Record<MarketCode,{shipping:string;delivery:string;returns:string;sh
  },
  eg:{
   shipping:"رسوم التوصيل 95 جنيهًا للقاهرة والجيزة والإسكندرية، و100 أو 105 جنيهات لبقية الوجهات، وتجد قائمتها في صفحة «الدفع والتوصيل والاسترجاع». تُحسب الرسوم مرة واحدة للطلب كله.",
-  delivery:"بعد تأكيد الطلب، يصل عادةً خلال يومَي عمل في القاهرة والجيزة والإسكندرية، وخلال 3 أيام عمل في الوجه البحري والقليوبية، وخلال يومين إلى 5 أيام في بقية الوجهات.",
-  returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه أو استبداله خلال 14 يومًا من استلام الطلب. احتفظ بالفاتورة. لا يمكن فتح الطرد قبل الدفع.",
+  delivery:"بعد تأكيد الطلب، يصل عادةً خلال يومَي عمل في القاهرة والجيزة والإسكندرية، وخلال 3 أيام عمل في الوجه البحري والقليوبية، وخلال يومين إلى 5 أيام عمل في بقية الوجهات.",
+  returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 14 يومًا من استلام الطلب. احتفظ برقم الطلب. لا يمكن فتح الطرد قبل الدفع.",
   shippingShort:"من 95 جنيهًا للطلب كله",returnsShort:"للمعيب أو المختلف خلال 14 يومًا",orderNote:"لا يمكن فتح الطرد قبل الدفع.",
  },
  iq:{
   shipping:"رسوم التوصيل داخل العراق 7,000 دينار عراقي للطلب كله.",
   delivery:"تختلف مدة التوصيل من محافظة إلى أخرى.",
-  returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه أو استبداله خلال 14 يومًا من استلام الطلب. احتفظ بالفاتورة وبرقم الطلب، واذكر العيب في طلبك.",
+  returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 14 يومًا من استلام الطلب. احتفظ برقم الطلب.",
   shippingShort:"7,000 دينار عراقي للطلب كله",returnsShort:"للمعيب أو المختلف خلال 14 يومًا",orderNote:"",
  },
 };

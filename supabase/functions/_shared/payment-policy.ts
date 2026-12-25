@@ -1,5 +1,6 @@
 export const paymentLabel = "الدفع عند الاستلام";
-export const paymentAnswer = "الدفع عند الاستلام فقط. لا يتوفّر الدفع الإلكتروني عبر الموقع.";
+// Owner, 25 Dec 2026: "it's cash on delivery": every sentence that explains payment says «نقدًا». The label above stays short.
+export const paymentAnswer = "الدفع نقدًا عند الاستلام فقط. الدفع الإلكتروني غير متاح عبر الموقع.";
 
 export function asksAboutPayment(message: string): boolean {
   const text = message.toLowerCase().replace(/[\u064b-\u065f\u0640]/g, "").replace(/[أإآ]/g, "ا");

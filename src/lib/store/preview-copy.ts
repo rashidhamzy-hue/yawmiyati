@@ -3,7 +3,8 @@ import {paymentLabel} from "../../../supabase/functions/_shared/payment-policy";
 import {chromeCopy} from "./chrome-copy";
 /**
  * Words of the offline preview pages (src/components/preview: the sample product panel and the sample cart, opened
- * with `?catalog=preview` or on the fixture hosts). Anyone who knows the address can open them, so they are part of the
+ * with `?catalog=preview` or on the fixture hosts; since 25 Dec 2026 only off the public address, or for the signed-in
+ * owner: offer-source.ts `previewCatalogAllowed`). They are shown to people, so they are part of the
  * market dictionary (dictionary.ts) and the language guard reads every line: one standard Arabic in the general
  * address, the same in all five markets (words audit, 25 Dec 2026: these pages were written in the feminine address,
  * outside the dictionary). Nothing here states a fee or a promise; the pages never send an order.

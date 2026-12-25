@@ -9,6 +9,14 @@ Warm and feminine. Product photographs stay the most colourful thing on the page
 `src/styles.css` (`:root`), and reach components through the Tailwind theme (`bg-primary`, `text-sale`, `bg-blush` …).
 A component never writes a colour value.
 
+**Tokens only (25 Dec 2026).** Outside `src/styles.css` there is no hex, `rgb()`, `hsl()` or `oklch()` value, no arbitrary
+colour utility (`text-[#f5dab1]`) and no colour from Tailwind's own palette (`text-white`, `bg-amber-50`, `from-black/80`).
+A photograph's overlay uses `photo-foreground`, `photo-accent` and `photo-scrim`; a status box on the owner's pages uses a
+token with an opacity (`bg-success/10`, `border-destructive/30`, `bg-gold-soft`). The same holds for corners, font sizes
+and shadows (below). `node scripts/style-census.mjs --check` fails anything else; it runs in CI (`verify`), and
+`node scripts/style-census.mjs` prints the count. The one file left out is `src/lib/error-page.ts`: the 500 page is served
+when the app and its stylesheet have failed, so it carries its own CSS.
+
 | Token | Value | Use | Never |
 |---|---|---|---|
 | `--background` | ivory `oklch(0.982 0.005 80)` | the page, the header, the tab bar, the order bars | |
@@ -38,7 +46,46 @@ pair to the script.
 
 ## Type
 Headings `font-display` = El Messiri Variable; text = Readex Pro Variable (both self-hosted, one file per family).
-Utilities: `ym-h1`, `ym-h2`, `ym-h3`, `ym-body`, `ym-eyebrow`, `ym-price`. Arabic body line height is 1.75–1.9.
+Utilities: `ym-h1`, `ym-h2`, `ym-h3`, `ym-body`, `ym-eyebrow`, `ym-price`, `ym-price-lg` (the price that leads a product
+or offer page, 28 px), `ym-display` (the headline over the home photograph), `ym-wordmark` (the wordmark in the header).
+Arabic body line height is 1.75–1.9. Sizes come from the scale: Tailwind's steps (`text-xs` 12 px … `text-6xl`) plus three
+of ours, `text-2xs` (11 px: tab labels, badges, the consent bar), `text-note` (13 px) and `text-body` (15 px, the size of
+`ym-body`). A size in brackets (`text-[13px]`, `text-[1.9rem]`) fails the style check.
+
+## Radius (25 Dec 2026)
+One scale, set in `src/styles.css` (`--r-*`). Tailwind's own steps are switched off (`--radius-*: initial`), so
+`rounded-xl`, `rounded-2xl` or a bare `rounded` draw nothing and fail the style check.
+
+| Class | Value | For |
+|---|---|---|
+| `rounded-full` | pill | every button, chip and round icon |
+| `rounded-control` | 12 px | fields (`field`), selects, a search box, a menu row, a skeleton line, a chat bubble's tail |
+| `rounded-card` | 20 px | cards (`ym-card`), product tiles, thumbnails, notes, option rows, menus |
+| `rounded-media` | 28 px | the hero, a banner, a page-level panel, the search and assistant sheets from 640 px, the owner's panels |
+| `rounded-mark` | 2 px | a flag |
+| `rounded-none` | 0 | where a larger breakpoint squares a corner |
+
+## Buttons (25 Dec 2026)
+One set, as classes in `src/styles.css`; the shadcn `Button` component is not used by the store. Every button and every
+link dressed as a button takes one of these. All are pills; the focus ring is the one global ring (berry, 2 px, 3 px away,
+following the element's own corners; over a photograph it is the photograph's light colour).
+
+| Class | Height on phones | For |
+|---|---|---|
+| `btn-primary` | 52 px | the main action: berry fill |
+| `btn-outline` | 48 px | the second action: berry frame |
+| `btn-quiet` | 44 px | a soft action: blush fill |
+| `btn-link` | 44 px | a text action: no fill, no frame |
+| `btn-icon` | 44 × 44 px | an icon alone (close, menu, plus and minus, add to cart on a tile) |
+
+Modifiers: `btn-compact` (44 px and 14 px text, for a dense row, a toolbar, the buttons over the hero photograph, the
+consent bar and the owner's pages), `btn-photo` and `btn-photo-outline` (over a photograph), `btn-danger` (removes or
+switches off). A choice the shopper taps (a filter, a sort chip, a section chip, a suggested question) is `ym-option`, and
+the chosen one adds `ym-option-on`: the chip at tap size. A button that paints its own fill or frame fails the style check.
+
+## Shadows
+`shadow-soft` (cards, the header once the page has scrolled), `shadow-lift` (a sheet, a menu, a floating button, a hover),
+`shadow-bar` (a bar fixed to the bottom edge: it falls upwards). No other shadow.
 
 ## Money
 `src/lib/store/money.ts` writes every price: Western digits, a no-break space, the market's abbreviation from the
@@ -46,10 +93,12 @@ dictionary (ر.س · د.إ · ر.ع · ج.م · د.ع). Never the device's own c
 its new sign (U+20C1), which many phone fonts lack (an empty box). `src/test/money.test.ts` and `design-qa.cjs` guard it.
 
 ## Components (utilities in `src/styles.css`)
-`btn-primary` (52 px, berry pill), `btn-outline` (berry outline), `btn-quiet` (blush), `field`, `ym-card`,
-`ym-chip` (+ `ym-chip-ink` = filled berry, `ym-chip-sand` = quiet highlight, `ym-chip-gold` = offers only),
+The button set above, `field` (the one field style: 48 px, control radius), `ym-card` (the one card: card radius, a
+border, white), `ym-chip` (a 28 px label; + `ym-chip-ink` = filled berry, `ym-chip-sand` = quiet highlight,
+`ym-chip-gold` = offers only), `ym-option` (a chip the shopper taps, 44 px), `ym-menu-row` (a row of the country menu),
 `ym-skeleton`, `ym-scroller`, `ym-section`, `ym-order-bar` (the buy bar and the order bar on phones),
-`ym-assistant-sheet` (the assistant's full-screen sheet on phones).
+`ym-assistant-sheet` (the assistant's full-screen sheet on phones). Page sections share one rhythm: `ym-section` (the page
+margin and half of `--section-gap` above and below).
 
 ## Phones: one floating thing at a time
 | Page | What floats at the bottom |

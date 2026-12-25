@@ -47,7 +47,7 @@ export default function CountryNotice({market}:{market:MarketCode}){
         <button type="button" className="text-muted-foreground underline underline-offset-4" onClick={()=>close("stay")}>{copy.placeStay}</button></>
       :<a href="/?choose=1" className="font-bold underline underline-offset-4">{copy.placeAllStores}</a>}
     </span></p>
-   <button type="button" onClick={()=>close("dismiss")} aria-label={copy.placeClose} className="-me-2 grid h-11 w-11 flex-none place-items-center rounded-full hover:bg-background/60"><X className="h-4 w-4" aria-hidden="true"/></button>
+   <button type="button" onClick={()=>close("dismiss")} aria-label={copy.placeClose} className="btn-icon -me-2 hover:bg-background/60"><X className="h-4 w-4" aria-hidden="true"/></button>
   </div>
  </aside></div>;
 }

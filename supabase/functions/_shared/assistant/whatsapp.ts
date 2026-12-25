@@ -59,7 +59,9 @@ export function orderNumberIn(text: string): string | null {
 export type WaFacts = { market: AssistantMarket; currency: string; minor_digits: number; payment: string; shipping: string; delivery: string; returns: string; confirmation_call: string; tracking: string;
   help: string; sections: { slug: string; name: string }[];
   assistant: { greeting: string; which_country: string; order_ask: string; order_not_found: string; status: Record<"placed" | "confirmed" | "shipped" | "delivered" | "closed", string>;
-    confirm_done: string; confirm_unknown: string; handover: string; human_word: string; confirm_word: string; text_only: string; dont_know: string; nothing_fits: string; found: string; sections_lead: string } };
+    confirm_done: string; confirm_unknown: string; handover: string; human_word: string; confirm_word: string; text_only: string; dont_know: string; nothing_fits: string; found: string; sections_lead: string;
+    /** The one answer to a health question (25 Dec 2026). Optional: a storefront older than this function sends none, and `dont_know` answers. */
+    health?: string } };
 /** The store facts JSON the storefront serves, checked before use. Null when a required sentence is missing. */
 export function parseFacts(raw: unknown, market: AssistantMarket): WaFacts | null {
   if (!isRec(raw) || raw.market !== market || !isRec(raw.assistant) || !isRec(raw.assistant.status)) return null;
@@ -71,7 +73,7 @@ export function parseFacts(raw: unknown, market: AssistantMarket): WaFacts | nul
   const status = { placed: s(st.placed), confirmed: s(st.confirmed), shipped: s(st.shipped), delivered: s(st.delivered), closed: s(st.closed) };
   if ([...Object.values(need), ...Object.values(words), ...Object.values(status)].some((v) => v === null) || typeof raw.minor_digits !== "number") return null;
   return { market, minor_digits: raw.minor_digits, ...(need as Record<keyof typeof need, string>), sections: (Array.isArray(raw.sections) ? raw.sections : []).filter(isRec).map((x) => ({ slug: String(x.slug), name: String(x.name) })).slice(0, 10),
-    assistant: { ...(words as Record<keyof typeof words, string>), status: status as WaFacts["assistant"]["status"] } };
+    assistant: { ...(words as Record<keyof typeof words, string>), status: status as WaFacts["assistant"]["status"], ...(s(a["health"]) ? { health: s(a["health"])! } : {}) } };
 }
 
 export type OrderLookup = { status: "placed" | "confirmed" | "shipped" | "delivered" | "refused" | "returned" | "unreachable" | "cancelled" | "unknown" } | null;
@@ -93,6 +95,8 @@ export function planMessage(msg: Pick<WaMessage, "text" | "type">, facts: WaFact
   if (confirm) return number ? { kind: "lookup_order", number, confirm: true } : { kind: "reply", text: a.order_ask, intent: "confirm" };
   const intent = detectIntent(text);
   if (intent === "order_status" || (number && t.replace(/[\s#\d-]|ym/gi, "").length <= 12)) return number ? { kind: "lookup_order", number, confirm: false } : { kind: "reply", text: a.order_ask, intent: "order" };
+  // A health question: the fixed sentence, never a product and never a handover that looks like advice is coming.
+  if (intent === "health") return { kind: "reply", text: a.health ?? a.dont_know, intent };
   if (intent === "human") return { kind: "handover", text: a.handover, reason: "asked_for_a_person" };
   if (intent === "greeting") return { kind: "reply", text: a.greeting, intent };
   if (intent === "payment") return { kind: "reply", text: facts.payment, intent };

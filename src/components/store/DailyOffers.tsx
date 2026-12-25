@@ -23,7 +23,7 @@ import {GridSkeleton,gridClass,productHref} from "./ProductTile";
 export const DAILY_HOME_MIN=1;
 export const DAILY_ROW_MIN=4;
 function Countdown({market,left}:{market:MarketCode;left:{hours:number;minutes:number}}){
- return <p className="ym-chip ym-chip-gold min-h-8 px-3 text-xs sm:text-[13px]" data-daily-countdown="" aria-live="off" suppressHydrationWarning><Clock className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden="true"/>{shopCopy(market).dailyEndsIn(left.hours,left.minutes)}</p>;
+ return <p className="ym-chip ym-chip-gold min-h-8 px-3 text-xs sm:text-note" data-daily-countdown="" aria-live="off" suppressHydrationWarning><Clock className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden="true"/>{shopCopy(market).dailyEndsIn(left.hours,left.minutes)}</p>;
 }
 /** One offer. It carries the same data attributes as a product tile, so list impressions and clicks are counted with the placement "daily_offers". */
 function OfferCard({market,offer,eager=false,lead=false,wide=false}:{market:MarketCode;offer:DailyOffer;eager?:boolean;lead?:boolean;wide?:boolean}){
@@ -34,31 +34,31 @@ function OfferCard({market,offer,eager=false,lead=false,wide=false}:{market:Mark
  const usual=offer.kind==="price"?offer.was_price_minor:offer.regular_minor;
  const saved=usual!==null&&usual>offer.price_minor?usual-offer.price_minor:null;
  const pct=saved!==null&&usual?Math.floor(saved*100/usual):null;
- const savedLine=saved!==null&&<p className="mt-0.5 text-[11px] font-semibold text-sale" data-daily-saving={saved}>{copy.save(formatPrice(saved,market))}</p>;
+ const savedLine=saved!==null&&<p className="mt-0.5 text-2xs font-semibold text-sale" data-daily-saving={saved}>{copy.save(formatPrice(saved,market))}</p>;
  // The offer's chip: over the picture on a tall card; above the title on a wide card (its picture is too small to carry it).
  const chip=offer.kind==="quantity"?<span className="ym-chip ym-chip-gold"><Layers className="h-3 w-3" aria-hidden="true"/>{copy.pieces(offer.quantity)}</span>
   :offer.kind==="delivery"?<span className="ym-chip ym-chip-gold"><Truck className="h-3 w-3" aria-hidden="true"/>{copy.deliveryIncludedChip}</span>
   :pct!==null&&pct>=5?<span className="ym-chip ym-chip-gold" dir="ltr" data-daily-percent={pct}>{copy.dailyOff(pct)}</span>:null;
  return <article className="group relative min-w-0" data-product-tile="" data-slug={offer.slug} data-daily-offer={offer.kind}>
-  <a href={productHref(market,offer.slug)} className={wide?"flex h-full min-h-32 flex-row items-center gap-3 rounded-2xl bg-card p-3":"flex h-full flex-col rounded-2xl"} data-daily-wide={wide?"":undefined}>
-   <div className={"relative aspect-square overflow-hidden rounded-2xl bg-card "+(wide?"w-28 shrink-0 sm:w-32":"")}>
+  <a href={productHref(market,offer.slug)} className={wide?"flex h-full min-h-32 flex-row items-center gap-3 rounded-card bg-card p-3":"flex h-full flex-col rounded-card"} data-daily-wide={wide?"":undefined}>
+   <div className={"relative aspect-square overflow-hidden rounded-card bg-card "+(wide?"w-28 shrink-0 sm:w-32":"")}>
     {offer.image?<img src={productMediaPath(offer.image,360)} srcSet={productMediaSrcSet(offer.image)} sizes={PRODUCT_TILE_SIZES} alt={offer.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding={lead?undefined:"async"} fetchPriority={lead?"high":undefined} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
     {!wide&&chip&&<span className="pointer-events-none absolute start-2 top-2">{chip}</span>}
    </div>
    <div className={"flex min-w-0 flex-1 flex-col "+(wide?"":"px-0.5 pt-2.5")}>
     {wide&&chip&&<span className="mb-1.5 self-start">{chip}</span>}
-    <h3 className="line-clamp-2 font-sans text-[13px] font-medium leading-[1.375rem] text-foreground group-hover:underline sm:text-sm">{offer.title}</h3>
+    <h3 className="line-clamp-2 font-sans text-note font-medium leading-[1.375rem] text-foreground group-hover:underline sm:text-sm">{offer.title}</h3>
     {offer.kind==="quantity"
-     ?<><p className="mt-1 ym-price text-[15px] text-sale sm:text-base">{copy.dailyQuantity(offer.quantity,price)}</p>
-       <p className="mt-0.5 text-[11px] text-muted-foreground">{copy.insteadOf(formatPrice(offer.regular_minor,market))}</p>{savedLine}</>
+     ?<><p className="mt-1 ym-price text-body text-sale sm:text-base">{copy.dailyQuantity(offer.quantity,price)}</p>
+       <p className="mt-0.5 text-2xs text-muted-foreground">{copy.insteadOf(formatPrice(offer.regular_minor,market))}</p>{savedLine}</>
      :offer.kind==="delivery"
      // Free delivery today: the usual price, and what she would pay with delivery on any other day.
-     ?<><p className="mt-1 ym-price text-[15px] text-foreground sm:text-base">{price}</p>
-       <p className="mt-0.5 text-[11px] font-medium text-sale" data-free-delivery-today="">{copy.dailyFreeDelivery}</p>{savedLine}</>
-     :<><p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-[15px] text-sale sm:text-base">{price}</span>
+     ?<><p className="mt-1 ym-price text-body text-foreground sm:text-base">{price}</p>
+       <p className="mt-0.5 text-2xs font-medium text-sale" data-free-delivery-today="">{copy.dailyFreeDelivery}</p>{savedLine}</>
+     :<><p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-body text-sale sm:text-base">{price}</span>
         {offer.was_price_minor!==null&&<s className="text-xs text-muted-foreground">{formatPrice(offer.was_price_minor,market)}</s>}</p>
-       {savedLine||<p className="mt-0.5 text-[11px] font-medium text-sale" data-price-today="">{copy.priceToday}</p>}</>}
+       {savedLine||<p className="mt-0.5 text-2xs font-medium text-sale" data-price-today="">{copy.priceToday}</p>}</>}
    </div>
   </a>
  </article>;
@@ -75,7 +75,7 @@ export function DailyOffersSection({market,lead=false}:{market:MarketCode;lead?:
  if(lead&&state==="loading")return <div className="my-2 bg-gold-soft/70" aria-hidden="true" data-daily-offers-loading=""><div className="ym-section">
   <div className="mb-4 space-y-1"><div className="ym-skeleton h-8 w-40"/><div className="ym-skeleton h-8 w-48 rounded-full"/></div>
   <div className="ym-scroller -mx-4 px-4 sm:mx-0 sm:px-0 [&>*]:w-[42%] [&>*]:shrink-0 sm:[&>*]:w-[30%] md:[&>*]:w-[23%] lg:[&>*]:w-[calc((100%-3.75rem)/6)]">
-   {Array.from({length:6},(_,i)=><div key={i}><div className="ym-skeleton aspect-square rounded-2xl"/><div className="h-[6.25rem]"/></div>)}
+   {Array.from({length:6},(_,i)=><div key={i}><div className="ym-skeleton aspect-square rounded-card"/><div className="h-[6.25rem]"/></div>)}
   </div>
  </div></div>;
  // On the home page (not lead) power tools, car accessories, dash cams and gaming gear are left out (fill-week rule 3,

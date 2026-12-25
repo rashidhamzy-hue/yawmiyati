@@ -24,7 +24,7 @@ export function EditorialImport({client,token,market,catalog}:{catalog:{listing_
     for(const part of chunks){const result:{listing:string;sku:string}[]=await client.importEditorial(token,market,part);
       setSaved(previous=>[...previous.filter(x=>!result.some(y=>y.listing===x.listing)),...result]);}
     setItems([]);message("Saved to private catalog drafts.");}catch{message("Import interrupted. Saved pages are listed below. Check freshness, approvals and image sizes, then retry.");}finally{working(false);}}
- return <details className="rounded-xl border p-4"><summary>Batch product pages</summary>
+ return <details className="rounded-card border p-4"><summary>Batch product pages</summary>
  <input type="file" accept=".json" aria-label="Editorial batch" disabled={busy} onChange={e=>void choose(e.target.files?.[0])}/>
  {items.length>0&&<><select value={index} onChange={e=>select(Number(e.target.value))}>{items.map((x,i)=><option key={x.sku} value={i}>{x.page.title}</option>)}</select>
  <EditorialPage page={items[index]!.page} market={market}/><button disabled={busy} onClick={()=>void approve()}>Approve {items.length} private product pages</button></>}

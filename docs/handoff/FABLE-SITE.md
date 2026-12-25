@@ -341,7 +341,7 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
 - **Wave 2 (next)**: product page template; scale fixes from wave 1's findings; order-status tracking; every page polished.
 - **Wave 3**: accessibility and RTL; ad landing quality; final consistency review.
 
-15. **Ads readiness, built and switched OFF** (PR 758; a helper, reviewed and tested here). Owner's document:
+15. **Ads readiness, built and switched OFF** (PR 761; a helper, reviewed and tested here). Owner's document:
     `docs/handoff/ADS-READINESS.md`.
     - What existed (PR 700): a Pixel and `/api/meta-events` with a shared event id, switched only by a Pixel ID being present.
     - Now: one switch, `ADS_LIVE=false` in `src/lib/analytics/ads-switch.ts`, gates the browser Pixel and the Worker's
@@ -361,6 +361,55 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
     - Notes: Iraqi dinar amounts follow `markets.ts` (3 minor digits). With ads on and no PostHog key the consent prompt will
       appear. Purchase relies on `sendBeacon` just before the page changes. Graph API version pinned at v21.0.
     - Tests: 196 files, 1,381 pass; tsc errors 2,089 (2,153 before).
+16. **The owner's decisions of 25 December, applied** (a helper, corrected once and reviewed here; record in section 10 of
+    `WORDS-AUDIT-2026-12-25.md`).
+    - Returns, Egypt and Iraq: only the confirmed 14 days for a defective or different product; replacement and "keep the
+      invoice" removed; README in step. Left for the owner: Saudi Arabia's «وحقوقك النظامية محفوظة».
+    - Payment: «الدفع نقدًا عند الاستلام فقط. الدفع الإلكتروني غير متاح عبر الموقع.»; the order thanks line and the footer
+      description say «نقدًا» too.
+    - Assistant (site, WhatsApp, edge function): a question that asks for health advice, treatment, suitability or safety, or
+      names only a condition, gets «لا أستطيع تقديم نصيحة صحية، والأفضل أن تسأل الطبيب…» and no products. A request for a
+      product type that names a body part or condition («مدلّك لآلام الظهر», «وسادة للحامل») gets products with the ordinary
+      line and no health word (the helper's first version refused these; corrected to the owner's rule). 25 and 22 test questions.
+    - Shopping feeds: `g:brand` removed; `brand_verified` and `verifiedBrand()` are the hook for a confirmed brand (it refuses
+      the store's name). **For the products session**: supply `brand_verified` only for a product confirmed genuine.
+    - Delivery times: the only written record is `docs/archive/SUPPLIER-POLICIES-2026-11-20.md` (supplier policies the owner
+      supplied, "not independently revalidated"). On it Saudi Arabia, UAE and Egypt keep their times; Oman and Iraq show none.
+      **Owner asked whether that record counts as confirmed.**
+    - Preview catalogue: `previewCatalogAllowed(host, ownerSignedIn)`: ignored on the production address for a visitor.
+    - Standalone 500 page: brand colours, the five stores, noindex, no outside request.
+17. **Style drift removed** (a helper, reviewed here; `docs/DESIGN-SYSTEM.md` updated; `node scripts/style-census.mjs --check`
+    now runs in CI after the contrast check).
+
+    | | Before | After |
+    |---|---|---|
+    | Radius uses off the scale | 372 of 511 | 0 |
+    | Buttons on a shared class | 25 of 173 | 149 of 175 |
+    | Buttons styled by hand | 127 (71 styles) | 0 |
+    | Tailwind palette colours in components | 224 | 0 |
+    | Font sizes off the scale | 19 (78 uses) | 0 |
+    | Shadows that are not a token | 18 | 0 |
+
+    - Radius scale: `rounded-mark` 2 px, `rounded-control` 12 px, `rounded-card` 20 px, `rounded-media` 28 px, `rounded-full`.
+      Tailwind's own steps are switched off.
+    - Button set (`btn-*`): primary 52 px, outline 48, quiet 44, link 44, icon 44x44; modifiers compact (44), photo, danger;
+      `ym-option` is the tappable chip. One focus ring.
+    - No page's height moved more than 2% (largest: offers at 1280 px, +0.33%); no sideways scroll at 320 to 430 px.
+    - Visible changes: the current-section chip is blush like the other chips; the story and info hero accent is pink instead
+      of sand; the desktop chooser headline is 36 px (was 44); owner pages use the gold, success and destructive tokens.
+    - Left: 60 one-off spacing values (reported, not checked); `components/ui/button.tsx` is unused; the consent bar's
+      restyled buttons were not seen in a local picture.
+    - Pictures: `/tmp/claude-0/s/292792230009/scratchpad/style-shots/` (not kept after the session).
+
+### Two additions from the owner (25 Dec 2026)
+
+1. The brand name may change before launch (keep Yawmiyati for now): brand name, logo, domain, slogan and social links in one
+   configuration place; a rename is one change plus new logo files; list what cannot be made configurable.
+2. Snapchat ads will be the main channel: Snap Pixel and Snap Conversions API with deduplication behind the same ads switch
+   (off); product pages fast for in-app traffic from Snapchat, Instagram and Facebook.
+
+- **Wave 2 (started 25 Dec)**: Snap Pixel and Conversions API; brand configuration; product page template with in-app speed;
+  the 3,200-product fixture and speed numbers (still running from wave 1).
 
 ## Daily reports
 

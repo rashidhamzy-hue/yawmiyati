@@ -8,6 +8,12 @@ export type PublicCategorySlug=typeof PUBLIC_CATEGORY_SLUGS[number];
 export type PublicListing={listing_id:string;slug:string;title:string;price_minor:string;currency:string;
  /** Present only after category membership is owner-approved in a release-gated RPC. */
  approved_category_slugs?:readonly PublicCategorySlug[];
+ /**
+  * The maker's name, only for a product whose page confirms it is that maker's genuine item (owner, 25 Dec 2026).
+  * Nothing sets it today: the catalogue has no such field yet and the reader below does not pass one through.
+  * Read by the shopping feed and the Product structured data through `verifiedBrand` (src/lib/seo/verified-brand.ts).
+  */
+ brand_verified?:string;
  /** Optional owner-approved ranking derived from verified market activity; never inferred from views. */
  popularity_rank?:number;
  /** Picture id of the first released picture; served from /media/p/. */
