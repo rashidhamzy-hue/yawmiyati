@@ -17,14 +17,14 @@ A component never writes a colour value.
 | `--heading` | deep berry `oklch(0.41 0.135 5)` | `ym-h1/h2/h3` headings | body text |
 | `--wordmark` | black `oklch(0.16 0.004 60)` | **the wordmark only** (`text-wordmark`) | anything else |
 | prices | `ym-price` uses `--primary` (berry rose); an offer price uses `--sale` | | |
-| `--primary` | **berry rose** `oklch(0.5 0.15 5)` | every main button (أضيفي إلى السلة, اطلبي الآن, إرسال الطلب), links, the active tab, focus rings, the selected chip, the announcement bar | |
+| `--primary` | **berry rose** `oklch(0.5 0.15 5)` | every main button (أضف إلى السلة, اطلب الآن, إرسال الطلب), links, the active tab, focus rings, the selected chip, the announcement bar | |
 | `--primary-hover` | `oklch(0.44 0.15 5)` | a main button under the pointer | |
 | `--primary-foreground` | `oklch(0.99 0.004 10)` | text on berry | |
 | `--blush` (= `--primary-soft`) | `oklch(0.95 0.025 10)` | section bands, the footer, the assistant's header, the "ordering opens soon" note, the selected quantity option | |
-| `--accent` / `--accent-foreground` | `oklch(0.93 0.035 10)` / `oklch(0.36 0.11 5)` | a quiet highlight chip (low stock) | offers |
+| `--accent` / `--accent-foreground` | `oklch(0.93 0.035 10)` / `oklch(0.36 0.11 5)` | a quiet highlight chip (the store chooser's «آخر زيارة») | offers |
 | `--gold` / `--gold-foreground` | saffron `oklch(0.78 0.12 75)` / `oklch(0.25 0.03 70)` | **offers only**: the daily-offers countdown, sale and "عرض" badges, "N pieces" offer chips, free-delivery labels | anything that is not an offer |
 | `--gold-soft` | `oklch(0.955 0.04 85)` | the daily-offers band, the free-delivery progress box, the "add a second piece" nudge | |
-| `--sale` | dark saffron `oklch(0.45 0.1 60)` | offer text on a light background: an offer price, "وفّري", "سعر اليوم" (gold itself is too light for text) | |
+| `--sale` | dark saffron `oklch(0.45 0.1 60)` | offer text on a light background: an offer price, "وفّر", "سعر اليوم" (gold itself is too light for text) | |
 | `--muted`, `--surface`, `--secondary` | warm greys | skeletons, picture placeholders, quiet boxes | |
 | `--muted-foreground` | mauve grey `oklch(0.46 0.035 355)` | secondary text | |
 | `--success` | deep green `oklch(0.43 0.085 155)` | "added to cart", free delivery reached | |

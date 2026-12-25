@@ -32,6 +32,7 @@ export const NOUNS = {
   day: { one: "يوم واحد", two: "يومان", twoOblique: "يومين", few: "أيام", many: "يومًا", hundred: "يوم" },
   hour: { one: "ساعة واحدة", two: "ساعتان", twoOblique: "ساعتين", few: "ساعات", many: "ساعة", hundred: "ساعة" },
   minute: { one: "دقيقة واحدة", two: "دقيقتان", twoOblique: "دقيقتين", few: "دقائق", many: "دقيقة", hundred: "دقيقة" },
+  pound: { one: "جنيه واحد", two: "جنيهان", twoOblique: "جنيهين", few: "جنيهات", many: "جنيهًا", hundred: "جنيه" },
   offer: { one: "عرض واحد", two: "عرضان", twoOblique: "عرضين", few: "عروض", many: "عرضًا", hundred: "عرض" },
 } satisfies Record<string, CountForms>;
 

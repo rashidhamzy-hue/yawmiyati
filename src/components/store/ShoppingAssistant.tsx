@@ -12,6 +12,7 @@ import {productMediaPath} from "@/lib/store/product-media";
 import {addToCart} from "@/lib/store/shop-cart";
 import {useStoreCatalog} from "@/lib/store/store-catalog";
 import {useStoreOffers} from "@/lib/store/store-offers";
+import {useListedSections} from "@/lib/store/listed-sections";
 import {track} from "@/lib/analytics/analytics";
 
 // Paid answers need three switches: this public flag, the server secret and the market's budget row. All off until launch.
@@ -62,6 +63,8 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  const live=open&&!previewCatalogActive();
  const catalog=useStoreCatalog(market,live&&!products.length),offers=useStoreOffers(market,live);
  const rows=products.length?products:catalog.state==="ready"?catalog.rows:[];
+ // The sections the assistant names are the ones the store lists (the header and the home strip show the same ones).
+ const listed=useListedSections(market);
  useEffect(()=>{const el=scrollRef.current;if(el&&typeof el.scrollTo==="function")el.scrollTo({top:el.scrollHeight,behavior:"smooth"});},[messages,busy]);
  // Focus goes into the sheet when it opens and back to where it was (the tab-bar button, the product link) when it closes.
  const opener=useRef<HTMLElement|null>(null),sheetRef=useRef<HTMLElement>(null);
@@ -95,7 +98,7 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
   // The free, exact answer first; the paid model only improves product advice and is never needed for policies.
   // The open product page's facts count only while that page is on screen.
   const page=assistantPage(),onPage=page&&decodeURIComponent(window.location.pathname).endsWith("/p/"+page.slug)?page:null;
-  const local=assistantAnswer(question,market,rows,offers.free_delivery?.threshold_minor??null,onPage);
+  const local=assistantAnswer(question,market,rows,offers.free_delivery?.threshold_minor??null,onPage,listed.map(s=>s.name));
   let answer:AssistantMessage={role:"assistant",text:local.text,products:local.products,links:local.links},paid=false;
   if(apiEnabled&&!previewCatalogActive()&&(local.intent==="products"||local.intent==="other")){
    try{

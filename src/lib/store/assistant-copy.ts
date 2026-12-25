@@ -6,7 +6,7 @@ import type {MarketCode} from "./markets";
  */
 const base={
  title:"مساعدة يومياتي",subtitle:(country:string)=>"أساعدك في الاختيار من منتجات يومياتي "+country,
- openLabel:"اسأل مساعدة يومياتي",closeLabel:"إخفاء المحادثة",closeDialog:"إغلاق المساعدة",inputLabel:"اكتب سؤالك لمساعدة يومياتي",placeholder:"بماذا أساعدك؟",sendLabel:"إرسال السؤال",
+ openLabel:"اسأل مساعدة يومياتي",closeLabel:"إخفاء المحادثة",closeDialog:"إغلاق مساعدة يومياتي",inputLabel:"اكتب سؤالك لمساعدة يومياتي",placeholder:"بماذا أساعدك؟",sendLabel:"إرسال السؤال",
  privacy:"الإجابات من معلومات المتجر المنشورة فقط. لا تكتب بيانات شخصية أو بيانات دفع.",thinking:"أبحث لك…",
  suggestions:["هدية لأمي بسعر مناسب","كيف أدفع ومتى يصل الطلب؟","ما العروض الحالية؟","كيف أسترجع منتجًا؟"] as readonly string[],
  found:(n:number)=>n===1?"وجدتُ لك هذا المنتج:":"وجدتُ لك هذه الاختيارات:",
@@ -17,12 +17,15 @@ const base={
  offerHint:"سعر أقل عند شراء أكثر من قطعة",setHint:"طقم",deliveryFreeHint:"التوصيل مجاني مع هذا المنتج",newHint:"جديد",
  sectionsLead:"أقسام يومياتي:",offersLead:"تجد العروض والأطقم الحالية في صفحة العروض.",offersLink:"صفحة العروض",
  freeDeliveryYes:(amount:string)=>"التوصيل مجاني عندما يبلغ مجموع المنتجات المؤهّلة للتوصيل المجاني في سلتك "+amount+".",freeDeliveryNo:"لا يوجد عرض توصيل مجاني الآن.",
- callAnswer:"بعد إرسال الطلب نتصل بك على رقمك لتأكيده قبل الشحن. إذا لم تردّ نعاود الاتصال، ولا يُشحن الطلب قبل التأكيد.",
+ callAnswer:"بعد إرسال الطلب نتصل بك على رقمك لتأكيده، ولا يُشحن الطلب قبل التأكيد.",
+ // Egypt: the fee to one named destination (the amount arrives as a counted noun: «95 جنيهًا»).
+ feeTo:(place:string,amount:string)=>"رسوم التوصيل إلى "+place+" "+amount+".",
+ priceWhere:"يظهر سعر كل منتج في صفحته بعملة المتجر. لا أذكر سعرًا أو خصمًا غير المعروض هناك.",
  dontKnow:"لا أعرف إجابة مؤكّدة عن هذا. يمكنني مساعدتك في المنتجات والدفع والتوصيل والاسترجاع.",
  tooLong:"سؤالك طويل. اختصره من فضلك.",
  humanYes:"في هذا الموضوع تواصل مع فريقنا على واتساب.",humanLink:"تواصل معنا على واتساب",humanNo:"تجد تفاصيل أكثر في مركز المساعدة.",helpLink:"مركز المساعدة",
- addToCart:"أضف إلى السلة",added:"تمت الإضافة إلى السلة",viewProduct:"التفاصيل",
- askAboutProduct:"هل لديك سؤال عن هذا المنتج؟ اسأل مساعدة يومياتي",searchEmptyAsk:"لم تجد ما تبحث عنه؟ اسأل مساعدة يومياتي",
+ addToCart:"أضف إلى السلة",added:"تمت الإضافة إلى السلة",
+ askAboutProduct:"اسأل مساعدة يومياتي عن هذا المنتج",searchEmptyAsk:"لم تجد ما تبحث عنه؟ اسأل مساعدة يومياتي",
  productQuestion:(title:string)=>"أخبرني أكثر عن: "+title,
  // The answer to that question (asked from a product page's own button): her product as a card, and where its facts are.
  // Answers from the open product page's own facts (assistant-page.ts).
@@ -35,11 +38,11 @@ const base={
  waGreeting:"أهلًا بك في يومياتي. اسألني عن منتج أو عن الدفع والتوصيل، أو اكتب رقم طلبك لمعرفة حالته.",
  waWhichCountry:"إلى أي بلد تريد التوصيل؟ اكتب: السعودية، الإمارات، عُمان، مصر أو العراق.",
  waOrderAsk:"اكتب رقم الطلب كما وصلك بعد إرساله.",
- waOrderNotFound:"لم أجد طلبًا بهذا الرقم مرتبطًا برقمك على واتساب. تأكّد من رقم الطلب، أو اكتب «موظّفة» لنساعدك.",
+ waOrderNotFound:"لم أجد طلبًا بهذا الرقم مرتبطًا برقمك على واتساب. تأكّد من رقم الطلب، أو اكتب «موظف» لنساعدك.",
  waStatusPlaced:"طلبك مسجّل، وسنتصل بك لتأكيده قبل الشحن.",waStatusConfirmed:"تم تأكيد طلبك، وهو قيد التجهيز.",waStatusShipped:"خرج طلبك للتوصيل.",waStatusDelivered:"تم توصيل طلبك.",
- waStatusClosed:"هذا الطلب مغلق الآن. اكتب «موظّفة» إذا أردت المساعدة.",
+ waStatusClosed:"هذا الطلب مغلق الآن. اكتب «موظف» إذا أردت المساعدة.",
  waConfirmDone:"تم تأكيد طلبك، شكرًا لك. نجهّزه الآن.",waConfirmUnknown:"لم أجد طلبًا ينتظر التأكيد مرتبطًا برقمك على واتساب.",
- waHandover:"حوّلتُ رسالتك إلى فريقنا، وسنردّ عليك هنا.",waHumanWord:"موظّفة",waConfirmWord:"تأكيد",waTextOnly:"أستطيع قراءة الرسائل المكتوبة فقط. اكتب سؤالك من فضلك.",
+ waHandover:"حوّلتُ رسالتك إلى فريقنا، وسنردّ عليك هنا.",waHumanWord:"موظف",waConfirmWord:"تأكيد",waTextOnly:"أستطيع قراءة الرسائل المكتوبة فقط. اكتب سؤالك من فضلك.",
 };
 export type AssistantCopy=typeof base;
 export const assistantCopy=(_market:MarketCode):AssistantCopy=>base;

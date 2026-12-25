@@ -2,7 +2,7 @@ import {useEffect,useRef,useState,type ReactNode} from "react";
 import {Banknote,Lock,PhoneCall,ShieldCheck} from "lucide-react";
 import {marketExperience} from "@/lib/store/market-experience";
 import type {MarketCode} from "@/lib/store/markets";
-import {cityLabel,dialCode,phoneExample,validateCod,type CodErrors,type CodField,type CodForm} from "@/lib/store/cod-checkout";
+import {dialCode,phoneExample,validateCod,type CodErrors,type CodField,type CodForm} from "@/lib/store/cod-checkout";
 import {track} from "@/lib/analytics/analytics";
 import {chromeCopy} from "@/lib/store/chrome-copy";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
@@ -66,7 +66,7 @@ export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors,b
     <input id="cod-phone" className="field block min-h-12 w-full text-base" name="tel" type="tel" inputMode="tel" autoComplete="tel-national" required aria-required="true" placeholder={phoneExample(market)} value={form.phone} onChange={e=>update("phone",e.target.value)} onBlur={()=>blur("phone")} {...described("phone")}/>
    </div>{err("phone")}</div>
   {region}
-  <div><label htmlFor="cod-city" className="block text-sm font-extrabold">{cityLabel[market]}</label>
+  <div><label htmlFor="cod-city" className="block text-sm font-extrabold">{chromeCopy(market).formCity}</label>
    <input id="cod-city" className={field} name="city" autoComplete="address-level2" required aria-required="true" value={form.city} onChange={e=>update("city",e.target.value)} onBlur={()=>blur("city")} {...described("city")}/>{err("city")}</div>
   <div><label htmlFor="cod-address" className="block text-sm font-extrabold">{copy.formAddress}</label>
    <textarea id="cod-address" className={field+" min-h-20 py-3"} name="address" autoComplete="street-address" required aria-required="true" rows={2} placeholder={copy.formAddressHint} value={form.address} onChange={e=>update("address",e.target.value)} onBlur={()=>blur("address")} {...described("address")}/>{err("address")}</div>

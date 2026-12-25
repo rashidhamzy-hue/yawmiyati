@@ -6,6 +6,8 @@
  */
 import {marketExperience} from "./market-experience";
 import {marketIdentity} from "./market-identity";
+import {BRAND} from "./market-local";
+import {metaCopy} from "./meta-copy";
 import {saudiHomeQuestions} from "./saudi-commerce-content";
 import {SEO_EDITORIAL_SLUGS,planCategorySeo} from "./seo-planning";
 import type {MarketCode} from "./markets";
@@ -25,9 +27,9 @@ export function editorialSeoDraft(proposedOrigin:string,market:MarketCode,catego
  const home=origin+"/"+market;
  const title=category?planCategorySeo(market,category)!.title.split(" | ")[0]:marketIdentity[market].fullName;
  const questions=market==="sa"?saudiHomeQuestions:marketExperience[market].questions;
- const organization={"@type":"Organization","@id":origin+"/#organization",name:"يومياتي",url:origin,areaServed:markets.map(m=>({"@type":"Country",name:marketIdentity[m].fullName}))};
- const website={"@type":"WebSite","@id":origin+"/#website",name:"يومياتي",url:origin,publisher:{"@id":organization["@id"]},inLanguage:"ar"};
- const schema=category?[{"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:"يومياتي "+marketIdentity[market].name,item:home},{"@type":"ListItem",position:2,name:title,item:canonical}]}]:[organization,website,{"@type":"FAQPage",inLanguage:languages[market],mainEntity:questions.map(q=>({"@type":"Question",name:q.question,acceptedAnswer:{"@type":"Answer",text:q.answer}}))}];
+ const organization={"@type":"Organization","@id":origin+"/#organization",name:BRAND,url:origin,areaServed:markets.map(m=>({"@type":"Country",name:marketIdentity[m].fullName}))};
+ const website={"@type":"WebSite","@id":origin+"/#website",name:BRAND,url:origin,publisher:{"@id":organization["@id"]},inLanguage:"ar"};
+ const schema=category?[{"@type":"BreadcrumbList",itemListElement:[{"@type":"ListItem",position:1,name:metaCopy(market).store,item:home},{"@type":"ListItem",position:2,name:title,item:canonical}]}]:[organization,website,{"@type":"FAQPage",inLanguage:languages[market],mainEntity:questions.map(q=>({"@type":"Question",name:q.question,acceptedAnswer:{"@type":"Answer",text:q.answer}}))}];
  return {mode:"OFFLINE_DRAFT" as const,releaseAuthorized:false as const,proposedCanonical:canonical,proposedAlternates:markets.map(m=>({hreflang:languages[m],href:origin+"/"+m+suffix})),proposedSchema:{"@context":"https://schema.org","@graph":schema}};
 }
 export function editorialSitemapDraft(proposedOrigin:string){

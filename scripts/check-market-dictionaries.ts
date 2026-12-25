@@ -7,7 +7,10 @@
  *   2. Latin letters leak into customer-facing Arabic text (a short allow-list covers real needs);
  *   3. banned wording appears: M9 placeholders, supplier identity, invented urgency or savings;
  *   4. a dialect or slang word appears, in ANY market (the list in language-rules.ts says what to write instead);
- *   5. the spelling standard is broken (tanween, hamza, ة/ه, ى/ي, punctuation, digits), or the shopper is addressed in the feminine;
+ *   5. the spelling standard is broken (tanween, hamza, ة/ه, ى/ي, punctuation, digits), or the shopper is addressed in the feminine
+ *      (verbs and pronouns: feminineAddress; nouns such as «العميلات», «مستهلكة», «موظّفة»: HOUSE_ADDRESS), or a house word is
+ *      broken (a bare «المساعدة», «حكاية», «الإجمالي», a tatweel, a demand or scarcity signal that is not ours); the set names
+ *      the brain builds with (bundles.ts) are read by the same rules;
  *   6. a string differs between two markets by more than a local fact (country, currency, phone word, region word);
  *   7. new hard-coded Arabic sentences are added to storefront components instead of the dictionary
  *      (a per-file ceiling that may only go down).
@@ -19,9 +22,11 @@ import { join } from "node:path";
 import { marketDictionary } from "../src/lib/store/dictionary";
 import { markets, type MarketCode } from "../src/lib/store/markets";
 // One rule set for the dictionaries and for the pages the brain writes.
-import { BANNED_WORDING, BANNED_DIALECT, SPELLING, HOUSE_SPELLING, feminineAddress } from "../supabase/functions/_shared/brain/language-rules";
+import { BANNED_WORDING, BANNED_DIALECT, SPELLING, HOUSE_SPELLING, HOUSE_ADDRESS, feminineAddress } from "../supabase/functions/_shared/brain/language-rules";
 import { marketLocal } from "../src/lib/store/market-local";
 import { marketIdentity } from "../src/lib/store/market-identity";
+// The names and lines of the sets the brain builds are customer words too (set titles on the offers and set pages).
+import { BUNDLE_THEMES } from "../supabase/functions/_shared/brain/bundles";
 
 const MARKETS = Object.keys(markets) as MarketCode[];
 const report = process.argv.includes("--report");
@@ -88,13 +93,28 @@ for (const m of MARKETS) for (const e of dict[m]) {
     const hit = e.text.match(d.re);
     if (hit) fail(`[spelling] ${m}.${e.key}: ${d.name} "${hit[0]}" in "${e.text.slice(0, 70)}" → ${d.say}`);
   }
+  for (const d of HOUSE_ADDRESS) {
+    const hit = e.text.match(d.re);
+    if (hit) fail(`[address] ${m}.${e.key}: ${d.name} "${hit[0]}" in "${e.text.slice(0, 70)}" → ${d.say}`);
+  }
   for (const w of feminineAddress(e.text)) fail(`[address] ${m}.${e.key}: "${w}" addresses the shopper as a woman → the general form (يمكنك، اختر، تضعه); a noun that only looks like such a verb goes into TAFEEL_NOUNS`);
+}
+
+// ---- 5b. The set names and lines the brain builds with (bundles.ts): the same rules as a dictionary string ----
+for (const t of BUNDLE_THEMES) for (const [field, text] of [["name", t.name], ["tagline", t.tagline]] as const) {
+  const key = `bundles.${t.id}.${field}`;
+  for (const [re, why] of BANNED) if (re.test(text)) fail(`[banned] ${key}: ${why}: "${text}"`);
+  for (const d of [...BANNED_DIALECT, ...SPELLING, ...HOUSE_SPELLING, ...HOUSE_ADDRESS]) {
+    const hit = text.match(d.re);
+    if (hit) fail(`[set words] ${key}: ${d.name} "${hit[0]}" in "${text}" → ${d.say}`);
+  }
+  for (const w of feminineAddress(text)) fail(`[address] ${key}: "${w}" addresses the shopper as a woman`);
 }
 
 // ---- 6. Only local facts differ between markets ----
 // Each market's local words are replaced by placeholders; what is left must be identical in all five markets.
 // The keys below hold a market's own FACTS (fees, delivery times, return rules, which photograph leads), not wording.
-const FACT_KEY = /^(service\.(shipping|delivery|returns|shippingShort|returnsShort|orderNote|topStrip)|experience\.(heroAlt|questions\[\d+\]\.answer)|pages\.(buyerQuestions|helpGroups|terms)\[\d+\]\[1\]|policyPage\.groups\[\d+\]\[[01]\])$/;
+const FACT_KEY = /^(service\.(shipping|delivery|returns|shippingShort|returnsShort|orderNote|shippingStrip|topStrip)|experience\.(heroAlt|questions\[\d+\]\.answer)|pages\.(buyerQuestions|helpGroups|terms)\[\d+\]\[1\]|policyPage\.groups\[\d+\]\[[01]\])$/;
 const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function neutral(m: MarketCode, text: string): string {
   const l = marketLocal[m], id = marketIdentity[m];
@@ -126,7 +146,8 @@ function hardcoded(file: string): number {
 }
 /** No customer-facing sentence lives in a storefront component (ceiling file is empty since session 4). Preview-only and owner components sit in src/components/preview and src/components/owner. */
 const CEILING: Record<string, number> = JSON.parse(readFileSync(join(import.meta.dir, "market-dictionary-ceiling.json"), "utf8"));
-const dirs = ["src/components/store", "src/components/analytics", "src/routes"];
+// src/components/preview: the sample product and cart pages open with `?catalog=preview`, so their words live in preview-copy.ts.
+const dirs = ["src/components/store", "src/components/analytics", "src/routes", "src/components/preview"];
 const counts: Record<string, number> = {};
 for (const dir of dirs) for (const f of readdirSync(dir).filter((x) => x.endsWith(".tsx"))) {
   const n = hardcoded(join(dir, f));

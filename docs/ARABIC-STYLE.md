@@ -21,7 +21,8 @@ every page the brain writes, and the paid assistant's replies are discarded when
   «اطلبي / ضعي / لا تتركيه». The pronoun carries no vowel mark (يمكنك, never يمكنكِ or يمكنكَ). A sentence never
   assumes the reader is a woman or a mother («طفلك», «البيت», «الأسرة»). The guard and the page checker fail a
   feminine form (`feminineAddress` in `language-rules.ts`); a noun that only looks like such a verb (تخزين، تسخين،
-  تمارين) is listed in `TAFEEL_NOUNS`.
+  تمارين) is listed in `TAFEEL_NOUNS`. Nouns follow the same rule (25 Dec 2026): «العملاء», «بصفتك مستهلكًا», «موظف», never
+  «العميلات», «مستهلكة», «موظّفة»; the dictionary guard fails them (`HOUSE_ADDRESS`).
 - **No dialect and no slang, from any country, in any market.** A dialect word can mean something else across a
   border. The case that started this rule: «نوصّل بعد داخل…» — in the Gulf «بعد» means "also", most other readers
   read "not yet". The full banned list, with what to write instead, is `BANNED_DIALECT` in `language-rules.ts`
@@ -33,7 +34,7 @@ every page the brain writes, and the paid assistant's replies are discarded when
   brand is never used for a generic product (سماعات لاسلكية, never ايربودز). «ك» never sits on a word with «ال».
 - One word per thing, in every market: التوصيل (never الشحن for the service or its fee; «قبل الشحن» is the moment
   the parcel leaves), الاسترجاع (never الإرجاع), السلة, الطقم / الأطقم, القسم / الأقسام, الطلب, العروض,
-  مساعدة يومياتي (the assistant is "المساعدة"), واتساب.
+  مساعدة يومياتي (the assistant is "المساعدة"), واتساب, المجموع (never الإجمالي), قصتنا / قصة يومياتي (never حكاية).
 - More single names, fixed by the proofreading pass and checked by the guard (`HOUSE_SPELLING`): بلد / بلدان (never دولة),
   متاح (never متوفر), مركز المساعدة (the page) and مساعدة يومياتي (the assistant), never a bare «المساعدة»;
   مسار الصفحة; الحد الأقصى; بلد التوصيل.
@@ -53,8 +54,8 @@ Everything else is the same sentence in all five stores. The guard fails when tw
 | Currency (after «بـ») | `market-local.ts` | الريال السعودي | الدرهم الإماراتي | الريال العُماني | الجنيه المصري | الدينار العراقي |
 | Price label | `market-identity.ts` | ر.س | د.إ | ر.ع | ج.م | د.ع |
 | Mobile number | `market-local.ts` | الجوال | الجوال | الجوال | الموبايل | الموبايل |
-| Delivery area | `market-local.ts` | المنطقة | الإمارة | المحافظة | المحافظة | المحافظة |
-| City field | `cod-checkout.ts` | المدينة | الإمارة / المدينة | الولاية / المدينة | المحافظة / المدينة | المحافظة / المدينة |
+| Delivery area | `market-local.ts` | المنطقة | الإمارة | الولاية | المحافظة | المحافظة |
+| City field | `chrome-copy.ts` (`formCity`) | المدينة | المدينة | المدينة | المدينة | المدينة |
 | Phone format | `cod-checkout.ts` | 05xxxxxxxx | 05xxxxxxxx | 9xxxxxxx | 01xxxxxxxxx | 07xxxxxxxxx |
 | Delivery fee, delivery time, returns | `customer-service-copy.ts` (`facts`) | per market | | | | |
 | Time zone (day names, offer ends) | `market-local.ts` | Asia/Riyadh | Asia/Dubai | Asia/Muscat | Africa/Cairo | Asia/Baghdad |
@@ -120,7 +121,7 @@ the only countdown is the one built from an approved offer's real end. The suppl
 ## 8. How to change a word
 
 1. Edit the sentence once, in its dictionary file (`chrome-copy`, `shop-copy`, `page-copy`, `assistant-copy`,
-   `market-experience`, `brand-story`, `meta-copy`, `customer-service-copy`, `market-policy-pages`).
+   `market-experience`, `brand-story`, `meta-copy`, `customer-service-copy`, `market-policy-pages`, `preview-copy`).
 2. `bun scripts/check-market-dictionaries.ts` must pass. `--report` lists every finding; `--dump file.json` writes
    every string of every market for a proofreading pass.
 3. Browser checks read their labels from the dictionary (`scripts/qa-labels.ts`); no script repeats an Arabic label.

@@ -11,6 +11,7 @@
  */
 import {markets,type MarketCode} from "./markets";
 import {metaCopy} from "./meta-copy";
+import {shopCopy} from "./shop-copy";
 import {marketIdentity} from "./market-identity";
 import {marketExperience} from "./market-experience";
 import type {PublicListing} from "./public-catalog";
@@ -28,12 +29,6 @@ export type SeoDraft={
  readonly canonicalUrl:null;readonly hreflang:readonly never[];
  readonly sitemapEligible:false;readonly structuredData:null;
  readonly ownerReleaseAuthorized:false;
-};
-const categoryNames:Record<SeoCategory,string>={
- kids:"الأم والطفل",
- home:"المنزل والديكور",kitchen:"المطبخ والقهوة",beauty:"الجمال والعناية",
- wellness:"الراحة والاسترخاء",organize:"التنظيم الذكي",
- cleaning:"التنظيف والغسيل",appliances:"الأجهزة المنزلية",grooming:"عناية الرجل",tools:"أدوات المنزل",car:"إكسسوارات السيارة",
 };
 const safeText=(value:string,max=320)=>value.replace(/\s+/g," ").trim().slice(0,max);
 const validSlug=(slug:unknown):slug is string=>typeof slug==="string"&&
@@ -56,7 +51,7 @@ export function planCategorySeo(market:MarketCode,category:unknown):SeoDraft|nul
  if(!Object.hasOwn(markets,market))throw Error("invalid_seo_market");
  if(typeof category!=="string"||!SEO_EDITORIAL_SLUGS.some(x=>x===category))return null;
  const slug=category as SeoCategory;
- const name=categoryNames[slug],id=marketIdentity[market],exp=marketExperience[market];
+ const name=shopCopy(market).sectionNames[slug]??slug,id=marketIdentity[market],exp=marketExperience[market];
  return draft(market,"category","/"+market+"/c/"+slug,
   metaCopy(market).sectionTitle(name),metaCopy(market).sectionDescription(name,exp.categoryCaptions[slug]??""));
 }

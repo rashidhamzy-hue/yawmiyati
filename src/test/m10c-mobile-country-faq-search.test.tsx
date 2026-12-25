@@ -74,7 +74,7 @@ describe("M10C mobile storefront details",()=>{
   fireEvent.click(button);
   await waitFor(()=>expect(document.body.classList.contains("yawmiyati-assistant-open")).toBe(true));
   expect(screen.getByRole("dialog",{name:"مساعدة يومياتي"})).toBeTruthy();
-  fireEvent.click(screen.getByRole("button",{name:"إغلاق المساعدة"}));
+  fireEvent.click(screen.getByRole("button",{name:"إغلاق مساعدة يومياتي"}));
   await waitFor(()=>expect(document.body.classList.contains("yawmiyati-assistant-open")).toBe(false));
   unmount();
   expect(document.body.classList.contains("yawmiyati-assistant-open")).toBe(false);

@@ -29,7 +29,7 @@ describe("M12 storefront offer wiring", () => {
     const single = total();
     fireEvent.click(screen.getByRole("checkbox"));
     expect(total()).not.toBe(single);
-    fireEvent.click(screen.getByRole("button", { name: "أضيفي إلى السلة" }));
+    fireEvent.click(screen.getByRole("button", { name: "أضف إلى السلة" }));
     expect(screen.getByRole("status").textContent).toContain("أُضيف إلى السلة");
     const cart = readOfferCart("sa");
     expect(cart.lines).toEqual([{ listing_id: rack.listing_id, slug: "spice-rack", version_id: rack.version_id, revision: 1, pack_id: "rack-hook-kit", add_on_id: "hook" }]);
@@ -38,7 +38,7 @@ describe("M12 storefront offer wiring", () => {
 
   it("requires an Egyptian delivery zone and withdraws the clip add-on where ineligible", () => {
     render(<OfferProductPanel market="eg" version={brush} versions={eg} />);
-    expect(screen.getByRole("button", { name: "أضيفي إلى السلة" })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "أضف إلى السلة" })).toHaveProperty("disabled", true);
     fireEvent.click(screen.getByRole("radio", { name: /منطقة التوصيل الأولى/ }));
     expect(screen.queryByRole("checkbox")).not.toBeNull();
     fireEvent.click(screen.getByRole("radio", { name: /منطقة التوصيل الثالثة/ }));
@@ -50,7 +50,7 @@ describe("M12 storefront offer wiring", () => {
     localStorage.setItem(offerCartKey("sa"), JSON.stringify({ market: "sa", zone_id: "z1", lines: [{ listing_id: rack.listing_id, slug: "spice-rack", version_id: rack.version_id, revision: 1, pack_id: "single", add_on_id: null }] }));
     render(<OfferCartPage market="sa" type="checkout" versions={sa} />);
     expect(document.querySelector("[data-cart-door-total]")?.textContent).toMatch(/85/);
-    expect(screen.getByRole("button", { name: "تأكيد الطلب" })).toHaveProperty("disabled", true);
+    expect(screen.getByRole("button", { name: "إرسال الطلب" })).toHaveProperty("disabled", true);
     const form=document.querySelector("form")!;
     expect(form.getAttribute("action")).toBeNull();
     expect(form.hasAttribute("data-private")).toBe(true);

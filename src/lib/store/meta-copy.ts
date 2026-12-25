@@ -15,7 +15,7 @@ const build=(market:MarketCode)=>{
   cartTitle:page("سلتك"),checkoutTitle:page("إتمام الطلب"),orderTitle:page("متابعة الطلب"),
   offersTitle:page("العروض والأطقم"),offersDescription:"أطقم جاهزة وأسعار أقل عند شراء أكثر من قطعة من "+store+".",
   // The page title does not name the day: a cached page must never show yesterday's name. The page itself does.
-  todayOffersTitle:page("عروض اليوم"),todayOffersDescription:"عروض اليوم في "+store+": أسعار خاصة بهذا اليوم تنتهي عند منتصف الليل، والدفع نقدًا عند الاستلام.",
+  todayOffersTitle:page("عروض اليوم"),todayOffersDescription:"عروض اليوم في "+store+"، وتنتهي عند منتصف الليل. الدفع نقدًا عند الاستلام.",
   setTitle:page("طقم يومياتي"),
   // A set's page is titled by the set's own name (data, not dictionary text) once the server has read it.
   setNamed:(name:string)=>page(name),

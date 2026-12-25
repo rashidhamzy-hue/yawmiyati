@@ -255,7 +255,7 @@ describe("mother & kids section",()=>{
    const all=storeSections(m),kids=storeSection(m,"kids")!;
    expect(all).toHaveLength(11);
    expect(all.map(s=>s.slug)).toContain("kids");
-   expect(kids.name).toBe("الأم والطفل");
+   expect(kids.name).toBe("الأطفال والرضّع");
    expect(kids.caption.length).toBeGreaterThan(3);
    expect(kids.photo).toContain("photo-1764665818844-7cb4f51935d5");
    expect(await marketSitemapXml(m,reader({[m]:inSection("kids",3,markets[m].currency)}),async()=>[])).toContain(`<loc>https://yawmiyati.shop/${m}/c/kids</loc>`);

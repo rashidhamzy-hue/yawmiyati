@@ -141,10 +141,30 @@ export const SPELLING: { re: RegExp; name: string; say: string }[] = [
  * Checked on the dictionaries only: a product page is not sent back for a missing shadda on these.
  */
 export const HOUSE_SPELLING: { re: RegExp; name: string; say: string }[] = [
-  { re: bare("[وف]?(?:لل|بال|ال|ل|ب)?(?:محدد|محددة|مؤكد|مؤكدة|تؤكد|نؤكد|مجفف|ملخص|مؤخرًا|موظفة|مقدمة|مرتب|مرتبة|منظم|منظمة|منظمات|مسجل|مشفر|مفعل|يتوفر|تتوفر|توفرها|توفره|التسوق|التصفح)"), name: "house spelling: shadda on form II and V words", say: "محدّد، مؤكّدة، تؤكّد، مجفّف، ملخّص، مؤخّرًا، موظّفة، مقدّمة، مرتّبة، منظّم، مسجّل، يتوفّر، التسوّق، التصفّح" },
+  { re: bare("[وف]?(?:لل|بال|ال|ل|ب)?(?:محدد|محددة|مؤكد|مؤكدة|تؤكد|نؤكد|مجفف|ملخص|مؤخرًا|مقدمة|مرتب|مرتبة|منظم|منظمة|منظمات|مسجل|مشفر|مفعل|يتوفر|تتوفر|توفرها|توفره|التسوق|التصفح)"), name: "house spelling: shadda on form II and V words", say: "محدّد، مؤكّدة، تؤكّد، مجفّف، ملخّص، مؤخّرًا، مقدّمة، مرتّبة، منظّم، مسجّل، يتوفّر، التسوّق، التصفّح" },
   { re: bare("[وف]?(?:لل|بال|ال|ل|ب)?(?:متوفر|متوفرة|متوفرًا|المتوفرة|متوفّر|متوفّرة|متوفّرًا)"), name: "one word for 'available'", say: "متاح / متاحة" },
   { re: bare("دولة|دول|الدول|دولنا"), name: "one word for 'country'", say: "بلد / بلدان" },
   { re: bare("صفحة المساعدة|مسار التنقل|بلد التسوّق|الحد الأعلى|الاسترجاع والاستبدال|تقديم الطلب|تسجيل الطلب"), name: "one name per thing", say: "مركز المساعدة · مسار الصفحة · بلد التوصيل · الحد الأقصى · الاسترجاع · إرسال الطلب" },
+  // Words audit, 25 Dec 2026: what the rules above let through.
+  { re: bare("إغلاق المساعدة|فتح المساعدة|محادثة المساعدة|البحث والمساعدة|اسأل المساعدة|زر المساعدة"), name: "a bare «المساعدة» for the assistant", say: "مساعدة يومياتي (the page is مركز المساعدة)" },
+  { re: bare("حكاية يومياتي|حكايتنا"), name: "one word for the story", say: "قصة يومياتي / قصتنا" },
+  { re: bare("[وفبل]?(?:ال|لل)?إجمالي"), name: "one word for the total", say: "المجموع (المجموع عند الاستلام)" },
+  { re: bare("الأم والطفل"), name: "a section named for mothers", say: "الأطفال والرضّع (the store is for everyone)" },
+  { re: /ـ/, name: "tatweel, also between a preposition and a quotation mark or a name («لـ«…»»)", say: "rewrite without it: «تطابق «…»»" },
+  { re: bare("مطلوبة هذه الأيام|مطلوب هذه الأيام|الأكثر طلبًا|الأكثر طلبا|الأكثر رواجًا|رائج الآن|الكمية محدودة|كمية محدودة|وصل حديثًا"), name: "a demand, scarcity or arrival signal that does not rest on our own sales or stock", say: "من اختيارات يومياتي · أُضيف حديثًا · no scarcity line" },
+  { re: bare("هذا اليوم فقط|اليوم فقط"), name: "«فقط» on a day's offers", say: "عروض هذا اليوم، وتنتهي عند منتصف الليل" },
+  { re: bare("نعاود الاتصال|فسنذكره لك"), name: "an unconfirmed promise about the confirmation call", say: "نتصل بك على رقمك لتأكيده، ولا يُشحن الطلب قبل التأكيد" },
+];
+
+/**
+ * General address, the part the verb rules below do not see (words audit, 25 Dec 2026): a feminine NOUN for the shopper
+ * or for the person who answers («لجميع العميلات», «بصفتك مستهلكة», «اكتب «موظّفة»»), and two feminine commands whose
+ * general form is written differently («اشترِ», «استكشف»). Checked on the dictionaries only, like HOUSE_SPELLING: a
+ * product page may speak of «الطفلة» or «الأم», and its checker (feminineAddress) is unchanged.
+ */
+export const HOUSE_ADDRESS: { re: RegExp; name: string; say: string }[] = [
+  { re: bare("[وفبلك]?(?:ال|لل)?(?:عميلة|عميلات|عميلتنا|عميلاتنا|مستهلكة|مستهلكات|متسوّقة|متسوقة|متسوّقات|متسوقات|زبونة|زبونات|موظّفة|موظفة|موظّفات|موظفات|سيدتي|عزيزتي)"), name: "a feminine noun for the shopper or the staff", say: "العملاء، مستهلكًا، موظف" },
+  { re: bare("[وف]?(?:اشتري|استكشفي)(?:ه|ها)?"), name: "a feminine command", say: "اطلب الآن، تصفّح" },
 ];
 
 /**

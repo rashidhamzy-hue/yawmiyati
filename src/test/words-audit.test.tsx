@@ -1,0 +1,69 @@
+import {describe,expect,it} from "vitest";
+import {readFileSync,readdirSync} from "node:fs";
+import {marketDictionary} from "../lib/store/dictionary";
+import {HOUSE_ADDRESS,HOUSE_SPELLING,feminineAddress} from "../../supabase/functions/_shared/brain/language-rules";
+
+/** Words audit, 25 Dec 2026 (docs/handoff/WORDS-AUDIT-2026-12-25.md): the decisions that must not come back. */
+const MARKETS=["sa","ae","om","eg","iq"] as const;
+const house=(text:string)=>[...HOUSE_SPELLING,...HOUSE_ADDRESS].filter(d=>d.re.test(text)).map(d=>d.name);
+describe("signals rest on our own prices and offers, or are not said",()=>{
+ it("no demand or scarcity word that comes from the supplier's stock",()=>{
+  for(const m of MARKETS){
+   const shop=marketDictionary(m).shop as Record<string,unknown>,pages=marketDictionary(m).pages as Record<string,unknown>;
+   expect(shop["trendingShelfTitle"]).toBe("من اختيارات يومياتي");expect(shop["newShelfTitle"]).toBe("أُضيف حديثًا");
+   expect(shop["lowStock"]).toBeUndefined();expect(pages["mostPopular"]).toBeUndefined();expect(pages["popularNow"]).toBeUndefined();expect(pages["youMayLike"]).toBe("قد يعجبك");
+   expect(shop["offerChip"]).toBe("عرض الكمية");expect(shop["bestValue"]).toBe("أقل سعر للقطعة");
+   expect(String(shop["dailyIntro"])).not.toContain("فقط");expect(marketDictionary(m).meta.todayOffersDescription).not.toMatch(/فقط|أسعار خاصة/);
+   // Free delivery is never said as if every order had it, and the progress bar is not labelled "reached".
+   expect(marketDictionary(m).shop.freeDeliveryFrom("200")).toBe("توصيل مجاني من 200 للمنتجات المؤهّلة");
+   expect(marketDictionary(m).shop.freeDeliveryProgress).not.toBe(marketDictionary(m).shop.freeDeliveryReached);
+  }
+ });
+ it("the product page shows no low-stock chip, and the free-delivery bar is labelled as progress",()=>{
+  const page=readFileSync("src/components/store/ReleasedProductPage.tsx","utf8"),bar=readFileSync("src/components/store/FreeDeliveryBar.tsx","utf8");
+  expect(page).not.toMatch(/data-stock-signal|copy\.lowStock/);expect(page).toContain("low_stock:"); // the analytics field stays
+  expect(bar).toContain("aria-label={copy.freeDeliveryProgress}");expect(bar).not.toContain("aria-label={copy.freeDeliveryReached}");
+ });
+});
+describe("the general address, in nouns too",()=>{
+ it("the dictionaries hold no feminine noun, no bare «المساعدة», no «حكاية», no tatweel",()=>{
+  for(const m of MARKETS){
+   const d=marketDictionary(m);
+   expect(d.pages.termsNote).toContain("بصفتك مستهلكًا");expect(d.pages.privacyGroups[2]![1]).toContain("لجميع العملاء");
+   expect(d.assistant.waHumanWord).toBe("موظف");expect(d.assistant.closeDialog).toBe("إغلاق مساعدة يومياتي");
+   expect(d.story.kicker).toBe("قصة يومياتي");expect(d.pages.noMatchFor("كوب")).toBe("لم نجد منتجات تطابق «كوب»");
+   expect(d.shop.sectionNames["kids"]).toBe("الأطفال والرضّع");
+  }
+ });
+ it("the guard now fails the forms it used to let through",()=>{
+  for(const wrong of ["الأسعار واحدة لجميع العميلات.","حقوقك بصفتك مستهلكة محفوظة.","اكتب «موظّفة» لنساعدك.","إغلاق المساعدة","البحث والمساعدة","من حكايتنا","لم نجد منتجات لـ«كوب»",
+   "الإجمالي عند الاستلام","الأم والطفل","مطلوبة هذه الأيام","الكمية محدودة","وصل حديثًا","أسعار خاصة بهذا اليوم فقط","إذا لم تردّ نعاود الاتصال","اشتري الآن","استكشفي الأقسام"])
+   expect(house(wrong),wrong).not.toEqual([]);
+  for(const right of ["الأسعار واحدة لجميع العملاء.","حقوقك بصفتك مستهلكًا محفوظة.","اكتب «موظف» إذا أردت المساعدة.","مركز المساعدة","إغلاق مساعدة يومياتي","من قصتنا","المجموع عند الاستلام","اطلب الآن","تدفع سعره فقط عند الاستلام."])
+   expect(house(right),right).toEqual([]);
+  // The page checker's own rule is unchanged: a product page may speak of a girl or a mother.
+  expect(feminineAddress("هدية للأم، وتضغط الطفلة على الدواسة")).toEqual([]);
+ });
+ it("the preview pages hold no Arabic of their own: their words are in the dictionary, in the general address",()=>{
+  for(const f of readdirSync("src/components/preview").filter(x=>x.endsWith(".tsx")))expect(readFileSync("src/components/preview/"+f,"utf8"),f).not.toMatch(/[\u0600-\u06ff]/);
+  for(const m of MARKETS){
+   const p=marketDictionary(m).preview;
+   expect(p.orderNow).toBe("اطلب الآن");expect(p.addToCart).toBe("أضف إلى السلة");expect(p.sendOrder).toBe("إرسال الطلب");expect(p.doorTotal).toBe("المجموع عند الاستلام");expect(p.free).toBe("مجاني");
+  }
+ });
+});
+describe("promises the store can keep today",()=>{
+ it("says nothing about a second call, a caller who knows the order number, or a WhatsApp confirmation",()=>{
+  for(const m of MARKETS){
+   const d=marketDictionary(m);
+   expect(d.assistant.callAnswer).toBe("بعد إرسال الطلب نتصل بك على رقمك لتأكيده، ولا يُشحن الطلب قبل التأكيد.");
+   expect(d.shop.orderKeepNumber).not.toContain("فسنذكره");expect(d.shop.privacyOrdersText).not.toContain("واتساب");
+   expect(d.pages.privacyGroups[0]![1]).toContain("شريك تجهيز الطلبات وشركة التوصيل");
+   expect(d.experience.heroDescription).not.toContain("كل ما تحتاج إليه العائلة");
+  }
+ });
+ it("the top strip is the short fee with the price tags' own currency label",()=>{
+  const want={sa:"التوصيل 28 ر.س",ae:"التوصيل 19 د.إ",om:"التوصيل 3 ر.ع",eg:"التوصيل من 95 ج.م",iq:"التوصيل 7,000 د.ع"};
+  for(const m of MARKETS){const s=marketDictionary(m).service;expect(s.shippingStrip).toBe(want[m]);expect(s.topStrip).toBe(s.paymentHeading+" · "+want[m]);expect(s.topStrip.length).toBeLessThanOrEqual(38);}
+ });
+});

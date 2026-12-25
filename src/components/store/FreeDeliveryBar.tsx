@@ -22,7 +22,7 @@ export function FreeDeliveryBar({market,state,where,preview=false}:{market:Marke
  if(!state.free&&state.left<=0n)return null;
  return <div className="rounded-xl bg-gold-soft px-3.5 py-3 text-gold-foreground" data-free-delivery={state.free?"reached":"progress"} data-left-minor={state.left.toString()}>
   <p className={"flex items-center gap-2 text-sm font-semibold "+(state.free?"text-success":"")}>{state.free?<Check className="h-4 w-4 flex-none" aria-hidden="true"/>:<Truck className="h-4 w-4 flex-none" aria-hidden="true"/>}{state.free?(preview?copy.freeDeliveryWithChoice:copy.freeDeliveryReached):(preview?copy.freeDeliveryLeftWithChoice:copy.freeDeliveryLeft)(formatPrice(state.left,market))}</p>
-  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-card" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.progress} aria-label={copy.freeDeliveryReached}><div className={"h-full rounded-full transition-all duration-500 "+(state.free?"bg-success":"bg-gold")} style={{width:state.progress+"%"}}/></div>
+  <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-card" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.progress} aria-label={copy.freeDeliveryProgress}><div className={"h-full rounded-full transition-all duration-500 "+(state.free?"bg-success":"bg-gold")} style={{width:state.progress+"%"}}/></div>
   {state.partial&&!state.free&&<p className="mt-2 text-xs text-muted-foreground">{copy.freeDeliveryPartial}</p>}
  </div>;
 }
@@ -42,9 +42,4 @@ export function OfferUntil({market,endsAt,compact=false,priceOnly=false}:{market
 export function HomeFreeDelivery({market,align="center"}:{market:MarketCode;align?:"center"|"start"}){
  const copy=shopCopy(market),offers=useStoreOffers(market);
  return <p className={"min-h-6 text-xs font-semibold leading-6 "+(align==="start"?"text-start":"text-center")} data-home-free-delivery="">{offers.free_delivery&&<a href={"/"+market+"/offers"} className="inline-flex items-center gap-1.5 text-primary underline-offset-4 hover:underline"><Truck className="h-3.5 w-3.5" aria-hidden="true"/>{copy.freeDeliveryFrom(formatPrice(offers.free_delivery.threshold_minor,market))}</a>}</p>;
-}
-/** The free-delivery line inside the home page's delivery card: its line is kept while the offers load, so the cards do not grow. */
-export function FreeDeliveryShort({market}:{market:MarketCode}){
- const copy=shopCopy(market),offers=useStoreOffers(market);
- return <span className="block min-h-4 text-[11px] font-semibold leading-4 text-primary sm:text-xs" data-home-free-delivery="">{offers.free_delivery?copy.freeFromShort(formatPrice(offers.free_delivery.threshold_minor,market)):"\u00a0"}</span>;
 }
