@@ -1,12 +1,15 @@
 import {featuredOnly} from "./featured";
 import {paymentLabel} from "../../../supabase/functions/_shared/payment-policy";
 import { useEffect, useState } from "react";
-import { ImageOff } from "lucide-react";
+import { ImageOff, MessageCircle } from "lucide-react";
+import { EmptyState } from "@/components/store/PageParts";
+import { ProductTile, gridClass } from "@/components/store/ProductTile";
+import { assistantCopy } from "./assistant-copy";
+import { openAssistant } from "./assistant-open";
 import { parseMinorUnits, type MarketCode } from "./markets";
 import { formatListingPrice, formatPrice, type PublicDetail, type PublicListing } from "./public-catalog";
 import { shopCopy } from "./shop-copy";
 import { pageCopy } from "./page-copy";
-import { PRODUCT_TILE_SIZES } from "./product-media";
 import { filterApprovedListings, presentApprovedDetail, type ApprovedExtra, type ApprovedSort } from "./approved-product-experience";
 import { suggestEditorialCategories } from "./smart-search";
 
@@ -45,7 +48,7 @@ export function ApprovedProductGallery({detail,market,extras}:{detail:PublicDeta
   </article>;
 }
 
-export function ApprovedCatalogBrowser({market,products,onOpen,images={},initialQuery=""}:{market:MarketCode;products:readonly PublicListing[];onOpen?:(slug:string)=>void;images?:Record<string,{url:string;alt:string;srcSet?:string}|null|undefined>;initialQuery?:string}) {
+export function ApprovedCatalogBrowser({market,products,images={},initialQuery=""}:{market:MarketCode;products:readonly PublicListing[];images?:Record<string,{url:string;alt:string;srcSet?:string}|null|undefined>;initialQuery?:string}) {
   const [query,setQuery]=useState(initialQuery);
   const [filtersOpen,setFiltersOpen]=useState(false);
   const [sort,setSort]=useState<ApprovedSort>("default");
@@ -71,41 +74,43 @@ export function ApprovedCatalogBrowser({market,products,onOpen,images={},initial
   const suggestedSections=(suggestions.length?suggestions:availableCategories).slice(0,4);
   // «قد يعجبك» when a search finds nothing: the store's own ranking (rank), best first.
   const mayLike=q?featuredOnly(products).sort((a,b)=>Number(a.rank??Number.MAX_SAFE_INTEGER)-Number(b.rank??Number.MAX_SAFE_INTEGER)).slice(0,4):[];
-  return <section dir="rtl" aria-label={pc.browseAllLabel} className="space-y-5">
-    <div className="flex items-center justify-between gap-3"><div className="min-w-0"><h1 className="font-display text-xl font-extrabold leading-tight sm:text-2xl">{q?pc.resultsFor(q):pc.allProducts}</h1></div><span className="shrink-0 rounded-full bg-primary-soft px-3 py-2 text-xs font-bold text-primary">{pc.productCount(q&&result?result.total:categoryProducts.length)}</span></div>
-    {availableCategories.length>0&&<nav aria-label={pc.filterBySection} className="flex gap-2 overflow-x-auto pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">{["all",...availableCategories].map(slug=><button key={slug} type="button" aria-pressed={category===slug} onClick={()=>{setCategory(slug);setPage(1);}} className={"ym-option text-xs font-bold "+(category===slug?"ym-option-on":"")}>{slug==="all"?pc.allSections:categoryNames[slug]}</button>)}</nav>}
+  const total=result?.total??0;
+  return <section dir="rtl" aria-label={pc.browseAllLabel} className="space-y-4" data-catalog-browser="">
+    <h1 className="ym-h2">{q?pc.resultsFor(q):pc.allProducts}</h1>
     <div className="space-y-2">
-      <input type="search" aria-label={pc.searchBox} maxLength={120} value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}} placeholder={shopCopy(market).searchInSection} className="field min-h-12 w-full"/>
-      <div className="flex items-center gap-2">
+      <input type="search" aria-label={pc.searchBox} maxLength={120} value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}} placeholder={pc.searchByName} enterKeyHint="search" className="field min-h-12 w-full"/>
+      {availableCategories.length>0&&<nav aria-label={pc.filterBySection} className="ym-scroller -mx-4 px-4 pb-1 sm:mx-0 sm:px-0">{["all",...availableCategories].map(slug=><button key={slug} type="button" aria-pressed={category===slug} onClick={()=>{setCategory(slug);setPage(1);}} className={"ym-option shrink-0 text-xs font-bold "+(category===slug?"ym-option-on":"")}>{slug==="all"?pc.allSections:categoryNames[slug]}</button>)}</nav>}
+      <div className="flex flex-wrap items-center gap-2">
         <select aria-label={pc.sortLabel} value={sort} onChange={e=>{setSort(e.target.value as ApprovedSort);setPage(1);}} className="field min-h-11 min-w-0 flex-1 text-sm sm:max-w-xs">
           <option value="default">{pc.sortRelevance}</option><option value="price_asc">{pc.sortLow}</option><option value="price_desc">{pc.sortHigh}</option><option value="title">{pc.sortName}</option>
         </select>
-        <button type="button" aria-expanded={filtersOpen} aria-controls="catalog-price-filter" onClick={()=>setFiltersOpen(v=>!v)} className="btn-quiet shrink-0">{shopCopy(market).filter}{(min||max)?" •":""}</button>
-        {hasFilters&&<button type="button" onClick={reset} className="min-h-10 shrink-0 px-2 text-xs font-bold underline underline-offset-4">{pc.clearFilters}</button>}
+        <button type="button" aria-expanded={filtersOpen||Boolean(min||max)} aria-controls="catalog-price-filter" onClick={()=>setFiltersOpen(v=>!v)} className="btn-quiet shrink-0">{shopCopy(market).filter}{(min||max)?" •":""}</button>
+        {hasFilters&&<button type="button" onClick={reset} className="btn-link shrink-0 px-2 text-xs">{pc.clearFilters}</button>}
       </div>
       <div id="catalog-price-filter" className={(filtersOpen||min||max?"grid":"hidden")+" max-w-sm grid-cols-2 gap-2"}>
         <input inputMode="decimal" aria-label={shopCopy(market).priceFrom} placeholder={shopCopy(market).priceFrom} value={min} onChange={e=>{setMin(e.target.value);setPage(1);}} className="field min-w-0 text-sm"/>
         <input inputMode="decimal" aria-label={shopCopy(market).priceTo} placeholder={shopCopy(market).priceTo} value={max} onChange={e=>{setMax(e.target.value);setPage(1);}} className="field min-w-0 text-sm"/>
       </div>
-      {/* The results' heading (the product cards below are h3): headings go h1 → h2 → h3 for screen readers. A role on
-          the h2 itself would replace its heading role (5 Dec: still "heading-order"), so the live count is a span inside. */}
-      <h2 className="text-xs font-normal text-muted-foreground"><span role="status">{invalidRange?pc.priceRangeCheck:pc.resultCount(result!.total)}</span></h2>
+      {/* The one count on the page, and the results' heading (the product cards below are h3): headings go h1 → h2 → h3
+          for screen readers. A role on the h2 itself would replace its heading role (5 Dec: still "heading-order"), so
+          the live count is a span inside. A search counts results; the whole catalogue counts products. */}
+      <h2 className="pt-1 text-sm font-semibold text-muted-foreground" data-result-count=""><span role="status">{invalidRange?pc.priceRangeCheck:q?pc.resultCount(total):pc.productCount(total)}</span></h2>
     </div>
-    {invalidRange?<p role="alert" className="rounded-card border border-destructive/30 p-4 text-sm">{pc.priceRangeError}</p>:result!.total===0?
-      <div className="rounded-card border bg-card px-5 py-12 text-center"><PackageSearchFallback/><h2 className="mt-3 text-base font-bold">{q?pc.noMatchFor(q):pc.noMatchTitle}</h2><p className="mt-2 text-sm text-muted-foreground">{pc.tryOtherWord}</p>
-        {q&&suggestedSections.length>0&&<div className="mt-4"><p className="text-sm font-bold">{pc.tryTheseSections}</p><div className="mt-2 flex flex-wrap justify-center gap-2">{suggestedSections.map(slug=><a key={slug} href={`/${market}/c/${slug}`} className="ym-option text-xs font-bold text-primary hover:bg-primary-soft">{categoryNames[slug]}</a>)}</div></div>}
-        <button type="button" onClick={reset} className="btn-outline mt-4 min-h-11">{pc.showAll}</button>
-        {mayLike.length>0&&<div className="mt-6 text-start"><p className="text-sm font-bold">{pc.youMayLike}</p><ul className="mt-2 grid grid-cols-2 gap-3 sm:grid-cols-4">{mayLike.map(row=>{const image=images[row.listing_id];return <li key={row.listing_id}><a href={`/${market}/p/${encodeURIComponent(row.slug)}`} className="block">{image?<img src={image.url} alt={image.alt||row.title} loading="lazy" decoding="async" width={180} height={180} className="aspect-square w-full rounded-card bg-surface object-cover"/>:<span className="block aspect-square w-full rounded-card bg-surface"/>}<span className="mt-1.5 line-clamp-2 block text-xs font-medium">{row.title}</span><span className="ym-price block text-sm">{formatPrice(row.price_minor,market)}</span></a></li>;})}</ul></div>}</div>:
-      <div className="grid grid-cols-2 gap-x-3 gap-y-6 sm:grid-cols-3 sm:gap-x-4 lg:grid-cols-4 lg:gap-x-5 lg:gap-y-8">
-        {result!.products.map((row,index)=>{const image=images[row.listing_id],first=index<4;return <article key={row.listing_id} className="group min-w-0">
-          <a href={`/${market}/p/${encodeURIComponent(row.slug)}`} onClick={onOpen?e=>{e.preventDefault();onOpen(row.slug);}:undefined} aria-label={pc.detailsOf(row.title)} className="block aspect-square overflow-hidden rounded-card bg-surface">
-            {/* The first row is on screen when the page opens: those pictures load at once, the first one first. */}
-            {image?<img src={image.url} {...(image.srcSet?{srcSet:image.srcSet,sizes:PRODUCT_TILE_SIZES}:{})} alt={image.alt||row.title} loading={first?"eager":"lazy"} {...(index===0?{fetchPriority:"high" as const}:{decoding:"async" as const})} width={360} height={360} className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"/>:<div className="flex h-full flex-col items-center justify-center gap-2 text-center text-xs text-muted-foreground"><ImageOff aria-hidden="true" className="h-8 w-8"/><span>{pc.noPicture}</span></div>}
-          </a>
-          <div className="px-0.5 pt-2.5"><h3 className="line-clamp-2 font-sans text-note font-medium leading-[1.375rem] sm:text-sm"><a href={`/${market}/p/${encodeURIComponent(row.slug)}`} onClick={onOpen?e=>{e.preventDefault();onOpen(row.slug);}:undefined} className="hover:underline">{row.title}</a></h3><p className="ym-price mt-1 text-body sm:text-base">{formatPrice(row.price_minor,market)}</p></div>
-        </article>;})}
+    {invalidRange?<p role="alert" className="rounded-card border border-destructive/30 p-4 text-sm">{pc.priceRangeError}</p>:total===0?
+      <div data-search-none="">
+        <EmptyState status={false} title={q?pc.noMatchFor(q):pc.noMatchTitle} body={pc.tryOtherWord}>
+          <button type="button" onClick={reset} className="btn-primary">{pc.showAll}</button>
+          <button type="button" className="btn-outline" onClick={()=>openAssistant(q)} data-ask-assistant=""><MessageCircle className="h-4 w-4" aria-hidden="true"/>{assistantCopy(market).openLabel}</button>
+        </EmptyState>
+        {q&&suggestedSections.length>0&&<div className="mt-6 text-center"><h2 className="text-sm font-bold">{pc.tryTheseSections}</h2><div className="mt-2 flex flex-wrap justify-center gap-2">{suggestedSections.map(slug=><a key={slug} href={`/${market}/c/${slug}`} className="ym-option text-xs font-bold text-primary">{categoryNames[slug]}</a>)}</div></div>}
+        {mayLike.length>0&&<section className="mt-8" aria-labelledby="search-may-like"><h2 id="search-may-like" className="ym-h3 mb-3">{pc.youMayLike}</h2><div className={gridClass}>{mayLike.map(row=><ProductTile key={row.listing_id} item={row} market={market} {...(images[row.listing_id]?{image:images[row.listing_id]!}:{})}/>)}</div></section>}
+      </div>:
+      <div className={gridClass} data-search-results="">
+        {/* The store's one card (ProductTile): the whole picture, the offer price, the add button. The first row is on
+            screen when the page opens, so those pictures load at once. */}
+        {result!.products.map((row,index)=><ProductTile key={row.listing_id} item={row} market={market} eager={index<4} showOffer {...(images[row.listing_id]?{image:images[row.listing_id]!}:{})}/>)}
       </div>}
-    {!invalidRange&&result!.pages>1&&<nav className="flex items-center justify-center gap-3" aria-label={pc.pagesLabel}><button type="button" className="btn-outline btn-compact" disabled={page===1} onClick={()=>setPage(x=>x-1)}>{pc.previousPage}</button><span className="text-sm">{pc.pageOf(page,result!.pages)}</span><button type="button" className="btn-outline btn-compact" disabled={page>=result!.pages} onClick={()=>setPage(x=>x+1)}>{pc.nextPage}</button></nav>}
+    {!invalidRange&&result!.pages>1&&<nav className="flex items-center justify-center gap-3 pt-2" aria-label={pc.pagesLabel}><button type="button" className="btn-outline btn-compact" disabled={page===1} onClick={()=>setPage(x=>x-1)}>{pc.previousPage}</button><span className="text-sm">{pc.pageOf(page,result!.pages)}</span><button type="button" className="btn-outline btn-compact" disabled={page>=result!.pages} onClick={()=>setPage(x=>x+1)}>{pc.nextPage}</button></nav>}
   </section>;
 }
-function PackageSearchFallback(){return <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-primary-soft text-primary"><ImageOff className="h-7 w-7" aria-hidden="true"/></span>}
+

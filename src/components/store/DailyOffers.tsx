@@ -1,3 +1,4 @@
+import {EmptyState,PageHeader} from "./PageParts";
 import {Clock,Layers,Truck} from "lucide-react";
 import {DAY_NAMES} from "../../../supabase/functions/_shared/arabic";
 import type {MarketCode} from "@/lib/store/markets";
@@ -105,11 +106,10 @@ export function DailyOffersSection({market,lead=false}:{market:MarketCode;lead?:
 export function DailyOffersPage({market}:{market:MarketCode}){
  const copy=shopCopy(market),{state,data,left}=useDailyOffers(market);
  return <StoreFrame market={market}>
-  <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8" data-daily-offers-page="">
-   <nav aria-label={copy.breadcrumb} className="mb-3 text-sm text-muted-foreground"><a href={"/"+market} className="hover:underline">{copy.breadcrumbHome}</a> / <a href={"/"+market+"/offers"} className="hover:underline">{copy.offersNav}</a> / {copy.dailyNav}</nav>
-   <header className="max-w-2xl space-y-2"><h1 className="ym-h1">{data?titleOf(market,data):copy.dailyNav}</h1><p className="ym-body">{copy.dailyIntro}</p>{data&&left&&<Countdown market={market} left={left}/>}</header>
+  <div className="mx-auto max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-daily-offers-page="">
+   <PageHeader market={market} crumbs={[{label:copy.offersNav,href:"/"+market+"/offers"},{label:copy.dailyNav}]} title={data?titleOf(market,data):copy.dailyNav} lead={copy.dailyIntro}>{data&&left&&<div className="mt-3"><Countdown market={market} left={left}/></div>}</PageHeader>
    {state==="loading"?<div className="mt-8"><GridSkeleton count={8} market={market}/></div>
-   :!data?<div className="ym-card mt-8 px-5 py-12 text-center" role="status"><h2 className="ym-h3">{copy.dailyEmptyTitle}</h2><p className="ym-body mt-2">{copy.dailyEmptyBody}</p><a href={"/"+market+"/offers"} className="btn-outline mt-5">{copy.offersTitle}</a></div>
+   :!data?<EmptyState className="mt-8" title={copy.dailyEmptyTitle} body={copy.dailyEmptyBody} data-daily-empty=""><a href={"/"+market+"/offers"} className="btn-primary">{copy.offersTitle}</a><a href={"/"+market+"/search"} className="btn-outline">{copy.allProducts}</a></EmptyState>
    :<section aria-labelledby="daily-all"><h2 id="daily-all" className="sr-only">{copy.dailySeeAll}</h2><div className={"mt-8 "+gridClass} data-placement="daily_offers">{data.offers.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<4} lead={i<2}/>)}</div></section>}
   </div>
  </StoreFrame>;

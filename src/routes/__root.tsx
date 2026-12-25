@@ -17,7 +17,6 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { captureError } from "@/lib/monitoring/sentry-client";
 import { CONSENT_PRECHECK_SCRIPT } from "@/lib/analytics/analytics";
 import { COUNTRY_SLOT_PRECHECK_SCRIPT } from "@/lib/store/visitor-country";
-import {img} from "@/lib/store/images";
 import {chromeCopy,marketFromPath} from "@/lib/store/chrome-copy";
 import {pageCopy} from "@/lib/store/page-copy";
 import {MARKET_CODES} from "@/lib/seo/site";
@@ -25,7 +24,8 @@ import {NOINDEX} from "@/lib/seo/indexing";
 import {BRAND} from "@/lib/brand";
 import {marketIdentity} from "@/lib/store/market-identity";
 import {Flag} from "@/components/store/Flag";
-import {ArrowRight,RefreshCw,Search} from "lucide-react";
+import {RefreshCw} from "lucide-react";
+import {StoreNotFound} from "@/components/store/StoreNotFound";
 
 function useChrome(){
  const pathname=useRouterState({select:state=>state.location.pathname});
@@ -35,19 +35,18 @@ function useChrome(){
 function NotFoundComponent() {
  const pathname=useRouterState({select:state=>state.location.pathname});
  const {market,copy}=useChrome();
+ // An unknown address inside a store keeps the store around it: header, search, the tab bar and the ways onward.
+ if(/^\/(?:sa|ae|om|eg|iq)(?:\/|$)/.test(pathname))return <StoreNotFound market={market} kind="page"/>;
  // An address outside every store (/kw, /qa, /bh…) is not a Saudi page: it offers the five stores (13 Dec 2026).
- const inStore=/^\/(?:sa|ae|om|eg|iq)(?:\/|$)/.test(pathname),home=inStore?"/"+market:"/?choose=1";
- return <main dir="rtl" data-not-found={inStore?"store":"site"} className="min-h-screen bg-background px-4 py-8 text-foreground sm:py-20">
-   <div className="mx-auto max-w-5xl overflow-hidden rounded-media border bg-card shadow-soft lg:grid lg:grid-cols-2">
-    <img src={img["cat-home"]} alt={copy.notFoundAlt} width={1200} height={800} className="h-40 w-full object-cover sm:h-56 lg:h-full" loading="lazy"/>
-    <div className="flex flex-col justify-center px-7 py-9 sm:px-12 sm:py-12">
-     <a href={home} className="font-display text-2xl font-extrabold text-primary">{copy.brand}<span className="text-gold">{BRAND.wordmarkMark}</span></a>
-     <p className="mt-6 text-sm font-bold text-muted-foreground">{copy.notFoundBadge}</p>
-     <h1 className="ym-h2 mt-3">{copy.notFoundTitle}</h1>
-     <p className="ym-body mt-4">{inStore?copy.notFoundBody:copy.notFoundBodySite}</p>
-     {inStore?<div className="mt-8 flex flex-wrap gap-3"><a href={home} className="btn-primary"><ArrowRight className="h-4 w-4" aria-hidden="true"/>{copy.notFoundHome}</a><a href={home+"#discover"} className="btn-outline"><Search className="h-4 w-4" aria-hidden="true"/>{copy.notFoundBrowse}</a></div>
-     :<nav aria-label={copy.chooserStoresLabel} className="mt-6 flex flex-wrap gap-2">{MARKET_CODES.map(m=><a key={m} href={"/"+m} className="ym-option gap-2 font-bold"><Flag code={m}/>{marketIdentity[m].name}</a>)}</nav>}
+ return <main dir="rtl" data-not-found="site" className="min-h-screen bg-background px-4 py-10 text-foreground sm:py-20">
+   <div className="mx-auto max-w-xl text-center">
+    <a href="/?choose=1" className="ym-wordmark inline-flex min-h-11 items-center">{copy.brand}<span aria-hidden="true">{BRAND.wordmarkMark}</span></a>
+    <div className="ym-card mt-6 px-5 py-9 sm:px-10 sm:py-12">
+     <h1 className="ym-h2">{copy.notFoundTitle}</h1>
+     <p className="ym-body mt-3">{copy.notFoundBodySite}</p>
+     <nav aria-label={copy.chooserStoresLabel} className="mt-6 grid gap-2 sm:grid-cols-2">{MARKET_CODES.map(m=><a key={m} href={"/"+m} className="ym-option justify-start gap-2.5 font-bold" data-store-link={m}><Flag code={m}/>{marketIdentity[m].name}</a>)}</nav>
     </div>
+    <p className="mt-4 text-xs text-muted-foreground">{copy.notFoundBadge}</p>
    </div>
  </main>;
 }
@@ -55,12 +54,14 @@ function ErrorComponent({error,reset}:ErrorComponentProps){
  const router=useRouter();
  const {market,copy}=useChrome(),home="/"+market;
  useEffect(()=>{reportLovableError(error,{boundary:"tanstack_root_error_component"});captureError(error,{boundary:"tanstack_root_error_component"});},[error]);
- return <main dir="rtl" className="min-h-screen bg-background px-4 py-12 text-foreground sm:py-20">
-  <div className="mx-auto max-w-3xl rounded-media border bg-card p-7 text-center shadow-soft sm:p-14">
-   <a href={home} className="font-display text-2xl font-extrabold text-primary">{copy.brand}<span className="text-gold">{BRAND.wordmarkMark}</span></a>
-   <h1 className="ym-h2 mt-8">{copy.errorTitle}</h1>
-   <p className="ym-body mt-4">{copy.errorBody}</p>
-   <div className="mt-7 flex flex-wrap justify-center gap-3"><button type="button" onClick={()=>{router.invalidate();reset();}} className="btn-primary"><RefreshCw className="h-4 w-4" aria-hidden="true"/>{copy.errorRetry}</button><a href={home} className="btn-outline">{copy.errorHome}</a></div>
+ return <main dir="rtl" data-app-error="" className="min-h-screen bg-background px-4 py-10 text-foreground sm:py-20">
+  <div className="mx-auto max-w-xl text-center">
+   <a href={home} className="ym-wordmark inline-flex min-h-11 items-center">{copy.brand}<span aria-hidden="true">{BRAND.wordmarkMark}</span></a>
+   <div className="ym-card mt-6 px-5 py-9 sm:px-10 sm:py-12" role="alert">
+    <h1 className="ym-h2">{copy.errorTitle}</h1>
+    <p className="ym-body mt-3">{copy.errorBody}</p>
+    <div className="mt-7 flex flex-wrap justify-center gap-3"><button type="button" onClick={()=>{router.invalidate();reset();}} className="btn-primary"><RefreshCw className="h-4 w-4" aria-hidden="true"/>{copy.errorRetry}</button><a href={home} className="btn-outline">{copy.errorHome}</a></div>
+   </div>
   </div>
  </main>;
 }

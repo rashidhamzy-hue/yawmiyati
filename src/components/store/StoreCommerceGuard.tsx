@@ -55,14 +55,14 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  const entry=content[type],Icon=entry.icon,path="/"+market,pc=pageCopy(market);
  const words={cart:{eyebrow:pc.cartEyebrow,title:pc.cartTitle,alt:pc.cartAlt},checkout:{eyebrow:pc.checkoutEyebrow,title:pc.checkoutTitle,alt:pc.checkoutAlt},order:{eyebrow:pc.orderEyebrow,title:pc.orderTitle,alt:pc.orderAlt}}[type];
  const copy=customerServiceCopy[market],shop=shopCopy(market);
- const page=<section className="mx-auto max-w-6xl px-4 pb-20 pt-7 sm:px-6 sm:pt-12 lg:px-8">
-   <nav aria-label={pc.crumbs} className="mb-6 text-sm text-muted-foreground"><a href={path} className="hover:text-primary">{pc.brand}</a> / {words.eyebrow}</nav>
+ const page=<section className="mx-auto max-w-6xl px-4 pb-14 pt-3 sm:px-6 sm:pb-20 sm:pt-10 lg:px-8">
+   <nav aria-label={pc.crumbs} className="mb-3 text-sm text-muted-foreground sm:mb-6"><a href={path} className="hover:text-primary">{pc.brand}</a> / {words.eyebrow}</nav>
    <div className="grid overflow-hidden rounded-media border bg-card shadow-soft md:grid-cols-2">
-    <img src={entry.image} srcSet={editorialSrcSet(entry.image)} sizes={CART_PHOTO_SIZES} alt={words.alt} width={1200} height={800} fetchPriority="high" className="h-64 w-full object-cover md:h-full md:min-h-[480px]"/>
-    <div className="flex flex-col justify-center p-7 sm:p-12">
-     <span className="mb-5 grid h-14 w-14 place-items-center rounded-card bg-primary-soft text-primary"><Icon className="h-7 w-7"/></span>
+    <img src={entry.image} srcSet={editorialSrcSet(entry.image)} sizes={CART_PHOTO_SIZES} alt={words.alt} width={1200} height={800} fetchPriority="high" className="h-36 w-full object-cover sm:h-64 md:h-full md:min-h-[480px]"/>
+    <div className="flex flex-col justify-center p-5 sm:p-12">
+     <span className="mb-5 hidden h-14 w-14 place-items-center rounded-card bg-primary-soft text-primary sm:grid" aria-hidden="true"><Icon className="h-7 w-7"/></span>
      <p className="text-sm font-extrabold text-primary">{words.eyebrow}</p>
-     <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">{placed?shop.orderThanksTitle:words.title}</h1>
+     <h1 className="mt-2 font-display text-3xl font-extrabold leading-tight sm:mt-3 sm:text-4xl">{placed?shop.orderThanksTitle:words.title}</h1>
      {placed&&<div className="mt-5 rounded-card border border-border bg-surface p-4" data-order-placed="">
       <p className="text-sm text-muted-foreground">{shop.orderNumberLabel}</p><p className="mt-1 font-display text-2xl font-extrabold tracking-wide" dir="ltr">{placed.order_number}</p>
       <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-border pt-3 text-sm"><span>{shop.totalAtDoor}</span><span className="ym-price text-lg">{formatPrice(BigInt(placed.total_minor),market)}</span></p>
@@ -74,13 +74,13 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
      {/* The steps the order site reported. Right after ordering, the thank-you above already says "placed". */}
      {type==="order"&&tracked&&!(placed&&tracked.status==="placed")&&<OrderStatusTimeline market={market} order={tracked} numbered={!placed}/>}
      {/* The "not open yet" line is for a market whose order submission is still switched off. */}
-     {!placed&&!tracked&&(type==="order"||!checkoutOn)&&<p className="mt-5 text-sm leading-8 text-muted-foreground sm:text-base">{type==="order"?copy.tracking:copy.preCheckoutNotice}</p>}
+     {!placed&&!tracked&&(type==="order"||!checkoutOn)&&<p className="mt-3 text-sm leading-7 text-muted-foreground sm:mt-5 sm:text-base sm:leading-8">{type==="order"?copy.tracking:copy.preCheckoutNotice}</p>}
      {type!=="order"&&<p className="mt-2 text-sm">{copy.payment}</p>}
-     <div className="mt-8 flex flex-wrap gap-3">
+     <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
       <a href={path+"#discover"} className="btn-primary inline-flex min-h-12 items-center gap-2">{pc.browseSections} <ArrowLeft className="h-4 w-4"/></a>
       <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className="btn-outline inline-flex min-h-12 items-center gap-2"><Search className="h-4 w-4"/> {pc.searchStore}</button>
      </div>
-     <p className="mt-6 text-xs leading-6 text-muted-foreground">{pc.browseHint} <a href={path+"/info/shipping-returns"} className="font-bold text-primary underline underline-offset-2">{pc.policiesLink}</a></p>
+     <p className="mt-4 text-xs leading-6 text-muted-foreground sm:mt-6">{pc.browseHint} <a href={path+"/info/shipping-returns"} className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-2">{pc.policiesLink}</a></p>
     </div>
    </div>
   </section>;
