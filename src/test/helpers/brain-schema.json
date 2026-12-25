@@ -103,7 +103,8 @@
             "price_since",
             "pricing",
             "paused",
-            "page_changed_at"
+            "page_changed_at",
+            "not_featured"
         ],
         "not_null": [
             "store_code",
@@ -119,7 +120,8 @@
             "updated_at",
             "extras",
             "price_since",
-            "page_changed_at"
+            "page_changed_at",
+            "not_featured"
         ],
         "required": [
             "store_code",
