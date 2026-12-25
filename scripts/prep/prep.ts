@@ -5,7 +5,7 @@
 //   bun scripts/prep/prep.ts system <store>                                 the page writer's instructions
 //   bun scripts/prep/prep.ts check <results.json> <dossier.json> <store>    the build's own page checker, plus this session's result shape
 //   bun scripts/prep/prep.ts price <wc> <store> <id,id,...>                 one JSON line per product: price, not_featured and why
-import { readFileSync, writeFileSync } from "node:fs";
+import { readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { contentPrompt, parseContent, productFacts, type SetPiece } from "../../supabase/functions/_shared/brain/prompts.ts";
 import { MARKETS, type Market } from "../../supabase/functions/_shared/brain/markets.ts";
 import { normalizeTaager, cleanTaagerText } from "../../supabase/functions/_shared/brain/taager-normalize.ts";
@@ -52,6 +52,10 @@ if (mode === "system") {
   const [res, dos, store] = a;
   const D = new Map((JSON.parse(readFileSync(dos, "utf8")) as Any[]).map((d) => [d.id, d]));
   const rows = JSON.parse(readFileSync(res, "utf8")) as Any[];
+  // The picture already approved for a product may also show it as a piece of a set.
+  const dir = new URL("../../docs/handoff/session-22/", import.meta.url).pathname, approved = new Map<number, string[]>();
+  for (const f of readdirSync(dir)) if (new RegExp(`^${store}-\\d+\\.json$`).test(f))
+    for (const r of JSON.parse(readFileSync(dir + f, "utf8")) as Any[]) if (r.decision === "in") approved.set(r.id, r.picture.parts.map((q: Any) => String(q.photo).replace(/#f\d+$/, "")));
   let bad = 0;
   for (const id of D.keys()) if (!rows.some((r) => r.id === id)) { bad++; console.log(`MISSING ${id}`); }
   for (const r of rows) {
@@ -70,7 +74,7 @@ if (mode === "system") {
     if (/طبي(?:ة)?(?![\u0621-\u064A])|تخسيس|تنحيف|آلام|علاج|يعالج|شفاء|سيلوليت|حرق الدهون/.test(all.replace(/استشر طبيبك|إذا شعرت بألم/g, ""))) e.push("health claim word (rule 2)");
     const m = r.picture;
     if (!m || !Array.isArray(m.parts) || !m.parts.length || !m.alt) e.push("picture.parts and picture.alt are needed");
-    const known = new Set([...d.photos, ...(d.photos_in_sets ?? []), ...d.videos, ...(d.bundle_contents ?? []).flatMap((b: Any) => b.photos)]);
+    const known = new Set([...d.photos, ...(d.photos_in_sets ?? []), ...d.videos, ...(d.bundle_contents ?? []).flatMap((b: Any) => [...b.photos, ...(approved.get(b.product_id) ?? [])])]);
     for (const p of m?.parts ?? []) if (!known.has(String(p.photo).replace(/#f\d+$/, ""))) e.push("picture from a photo that is not Taager's own for this product: " + p.photo);
     for (const g of r.gallery ?? []) if (!known.has(g)) e.push("gallery photo not in the data: " + g);
     if (e.length) { bad++; console.log(`FIX ${r.id}: ${e.join(", ")}\n  ${[...page.language_notes, ...page.removed_claims].join("\n  ")}`); } else console.log(`ok  ${r.id} ${page.title}`);
