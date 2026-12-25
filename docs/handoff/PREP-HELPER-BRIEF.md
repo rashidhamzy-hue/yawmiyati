@@ -55,3 +55,4 @@ Write it with a Python script (json.dump, ensure_ascii=False). Then, from /home/
 `bun scripts/prep/prep.ts check <results.json> <dossier.json> <store>` and fix until nothing says FIX or MISSING.
 Reply with: how many in and out, one line per `out` (id, code), anything the main session must know, and the path. Nothing else.
 - A product sold as one piece in a random colour is pictured by ONE piece, never by all its colours side by side (it would look like several arrive). The page says the colour may differ.
+- Phones and tablets: a memory, camera or 5G figure that is not credible for the price (a cheap tablet with 1 TB and 16 GB) is left out of the page, title, search words and picture, and put in `note` for Taager. Say the screen size, Android, battery and SIM support where the data gives them.
