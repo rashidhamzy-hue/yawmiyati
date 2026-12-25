@@ -69,7 +69,7 @@ The working copy is outside the repository (it holds supplier costs) and is neve
    15780 and 15895 (hair and beard growth), 17031 (INTEX bed, no proof it is genuine), 13696 (Breo scalp massager, the same).
    Egress so far: about 25 MB of 250 (nothing more was read from Supabase; photos come from Taager's addresses).
    20674 (solar box, no text at all) is out because set 21051 is the same box plus a separate panel; 21051 is ready.
-9. **Egypt**: batches 01 to 23 of 36 done: 391 products decided, 284 ready. Sizes of one garment with their own SKU are kept as separate products with the size in the title (986 to 990);
+9. **Egypt**: batches 01 to 24 of 36 done: 408 products decided, 296 ready. Sizes of one garment with their own SKU are kept as separate products with the size in the title (986 to 990);
    the look-alike hold will stop them on publishing and needs a "different size" verdict in `store_duplicate_reviews`.
    **For the owner**: 2123 (kitchen scissors) and 7746 (watermelon cutter) are out only because the lowest price that earns the profit floor carries a margin over the 70% limit
    (code `margin_over_70`; the pages and pictures are ready if the owner lifts the limit for such cheap products).
@@ -83,8 +83,8 @@ The working copy is outside the repository (it holds supplier costs) and is neve
 13. **For the owner**: Egypt already sells five tools under known brand names, published before 25 December: TOTAL 9383, 12744, 14005, 14006 and INGCO 9436. New TOTAL and DWT tools are left out
     (`brand_copy`: only the brand's advertising pictures, nothing that shows they are genuine). Either the five need the same proof, or the owner accepts these brands and the new ones can come in.
     One TOTAL drill is in: 11828, whose photo shows the real open box, charger, battery and manual. That is the proof the others lack.
-14. **Confirm with Taager before advertising** (their data does not settle it): 9402 (with or without the jump starter), 12133 (key-shaped power bank: iPhone plug in all four photos, title also says Type-C), 12023 (size of the AC cover), 12459 (which astronaut pose), and 13840 (left out: which of the two steamers ships), 14279 (charger: 65 W or 120 W), 16068 (left out: hair dryer, 220 V or not), 16411 (left out: car fan, 12 V or USB), 18517 (bubble lights, mains or battery), 18792 (vegetable slicer, electric or manual).
-15. **To redo**: Egypt 14614 (mosquito trap) was left out as a Dyson copy; Dyson makes no such product, only the colours are close. It needs its page and picture, then it is in.
+14. **Confirm with Taager before advertising** (their data does not settle it): 9402 (with or without the jump starter), 12133 (key-shaped power bank: iPhone plug in all four photos, title also says Type-C), 12023 (size of the AC cover), 12459 (which astronaut pose), and 13840 (left out: which of the two steamers ships), 14279 (charger: 65 W or 120 W), 16068 (left out: hair dryer, 220 V or not), 16411 (left out: car fan, 12 V or USB), 18517 (bubble lights, mains or battery), 18792 (vegetable slicer, electric or manual), 19661 (how many mouth guards), 19700 (corner stand: light with 2 shelves in the photos, black with 3 in the text).
+15. **To redo**: Egypt 14614 (mosquito trap) was left out as a Dyson copy; Dyson makes no such product, only the colours are close. Done with batch 24: it is in.
 16. **On sale already, for the owner**: Egypt 13497 is sold as a hot-air hair brush (Taager's text and photos), but Taager's Arabic name for it is now "camping stove": ask Taager which one ships before any order.
     It is also the Revlon One-Step shape that new products are now left out for.
 17. `twins.py` also lists equal Taager names: it found 11054 (= 16064) and 10865 (= 11178, on sale), whose photos differ too much in size for the prints. 14903 (= 15766) was seen by eye.
