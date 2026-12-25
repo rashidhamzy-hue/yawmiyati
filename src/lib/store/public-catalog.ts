@@ -33,8 +33,15 @@ export type PublicListing={listing_id:string;slug:string;title:string;price_mino
  /** Stock at the supplier is moving fast these days (supplier-wide signal, not a sales claim about this store). */
  trending?:boolean;
  /** Sold normally but never promoted (src/lib/store/featured.ts). */
- not_featured?:boolean};
+ not_featured?:boolean;
+ /**
+  * When the product's page, price or pictures last changed, if the database says so (the sitemap's lastmod).
+  * 25 Dec 2026: `public_catalog` does not send it yet, so no sitemap entry carries a lastmod; nothing is ever guessed.
+  */
+ updated_at?:string};
 const futureIso=(v:unknown,now:number):v is string=>typeof v==="string"&&v.length<=40&&Number.isFinite(Date.parse(v))&&Date.parse(v)>now;
+/** A real moment that has already happened (a date ahead of now is not a "last changed"). */
+const pastIso=(v:unknown,now:number):v is string=>typeof v==="string"&&v.length<=40&&/^\d{4}-\d\d-\d\d/.test(v)&&Number.isFinite(Date.parse(v))&&Date.parse(v)<=now;
 const minorNumber=(v:unknown):v is number=>Number.isSafeInteger(v)&&(v as number)>0;
 export function parsePublicListings(data:unknown,market:MarketCode,now:number=Date.now()):PublicListing[]{
  if(!Array.isArray(data)||data.length>100)throw Error("Invalid catalog response");
@@ -62,7 +69,7 @@ export function parsePublicListings(data:unknown,market:MarketCode,now:number=Da
   return {listing_id:r.listing_id,slug:r.slug,title:r.title,price_minor:onSale?String(r.sale_price_minor):r.price_minor,currency:r.currency,
     ...(onSale?{sale:{ends_at:r.sale_ends_at as string,list_price_minor:r.price_minor,...(was?{was_price_minor:was}:{})}}:{}),
     ...(r.free_delivery===true?{free_delivery:true}:{}),...(r.delivery_included===true?{delivery_included:true}:{}),
-    ...(r.is_new===true?{is_new:true}:{}),...(r.trending===true?{trending:true}:{}),...(r.not_featured===true?{not_featured:true}:{}),
+    ...(r.is_new===true?{is_new:true}:{}),...(r.trending===true?{trending:true}:{}),...(r.not_featured===true?{not_featured:true}:{}),...(pastIso(r["updated_at"],now)?{updated_at:new Date(Date.parse(r["updated_at"])).toISOString()}:{}),
     ...(declared?{approved_category_slugs:[...(categories as PublicCategorySlug[])]}:{}),
     ...(r.popularity_rank!==undefined?{popularity_rank:r.popularity_rank as number}:{}),
     ...(typeof r.image==="string"?{image:r.image}:{}),

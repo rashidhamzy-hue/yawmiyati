@@ -21,6 +21,7 @@ import {img} from "@/lib/store/images";
 import {chromeCopy,marketFromPath} from "@/lib/store/chrome-copy";
 import {pageCopy} from "@/lib/store/page-copy";
 import {MARKET_CODES} from "@/lib/seo/site";
+import {NOINDEX} from "@/lib/seo/indexing";
 import {marketIdentity} from "@/lib/store/market-identity";
 import {Flag} from "@/components/store/Flag";
 import {ArrowRight,RefreshCw,Search} from "lucide-react";
@@ -73,7 +74,9 @@ export const Route = createRootRoute({
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: chromeCopy("sa").brand },
       { name: "description", content: pageCopy("sa").metaDescription },
-      { name: "robots", content: "noindex,nofollow" }, // M4A: fail closed until launch authorization
+      // The default of any page that does not state its own (an unknown address, an error): never indexed. A page that
+      // may be indexed says so itself through pageRobots (src/lib/seo/indexing.ts), which reads the one switch.
+      { name: "robots", content: NOINDEX },
       
       { property: "og:title", content: chromeCopy("sa").brand },
       { property: "og:description", content: pageCopy("sa").metaDescription },

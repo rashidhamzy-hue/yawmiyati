@@ -1,10 +1,8 @@
 /**
  * S5 — search-engine and AI-search foundations for yawmiyati.shop.
  *
- * Indexing is OFF. Every page keeps `noindex,nofollow`, robots.txt blocks all
- * crawlers, and every non-production host also sends `X-Robots-Tag: noindex`.
- * Turning indexing on is a launch decision that needs explicit owner approval:
- * flip INDEXING_LIVE and update the noindex guards in scripts/ in the same PR.
+ * Indexing is OFF. The one switch is `indexing-switch.ts`; every rule that reads it is in `indexing.ts`
+ * (page robots tags, robots.txt, the X-Robots-Tag header). Turning it on needs the owner's explicit approval.
  *
  * Canonical, hreflang, sitemaps, llms.txt and the product feed always use the
  * production origin, so staging copies point search engines at the real store.
@@ -12,18 +10,13 @@
 import {markets,type MarketCode} from "@/lib/store/markets";
 
 export const SITE_ORIGIN="https://yawmiyati.shop";
-export const PRODUCTION_HOSTS:readonly string[]=["yawmiyati.shop","www.yawmiyati.shop"];
-/** Owner launch switch. Never set true without explicit owner approval. */
-export const INDEXING_LIVE=false as boolean;
+/** The switch and its rules live in indexing-switch.ts and indexing.ts; re-exported for the modules that read them here. */
+export {INDEXING_LIVE} from "./indexing-switch";
+export {PRODUCTION_HOSTS,hostMayBeIndexed} from "./indexing";
 
 export const MARKET_CODES=Object.keys(markets) as MarketCode[];
 /** Default market for visitors whose country has no dedicated store. */
 export const DEFAULT_MARKET:MarketCode="sa";
-
-/** Hosts that may ever be indexed (production + launch switch). */
-export function hostMayBeIndexed(host:string):boolean{
- return INDEXING_LIVE&&PRODUCTION_HOSTS.includes(host.toLowerCase());
-}
 
 /** Absolute URL for a market path suffix ("" for the market home). */
 export function marketUrl(market:MarketCode,suffix=""):string{

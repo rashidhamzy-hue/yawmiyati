@@ -1,15 +1,17 @@
 import {describe,expect,it} from "vitest";
 import {INDEXING_LIVE,marketUrl,minorToDecimal,productSuffix,sharedPageLinks,hostMayBeIndexed} from "@/lib/seo/site";
-import {handleSeoRequest,llmsTxt,marketSitemapXml,merchantFeedXml,metaFeedXml,robotsTxt,robotsHeaderFor,sitemapIndexXml} from "@/lib/seo/endpoints";
+import {CatalogUnavailable,handleSeoRequest,llmsTxt,marketSitemapXml,merchantFeedXml,metaFeedXml,robotsTxt,robotsHeaderFor,sitemapIndexXml} from "@/lib/seo/endpoints";
 import {metaEventFor} from "@/lib/analytics/meta-events";
 import {faqNode,productNode} from "@/lib/seo/structured-data";
 import {productHead} from "@/lib/seo/route-head";
 import {commerceFacts} from "@/lib/seo/commerce-facts";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
-import {parsePublicProductPage,type PublicListing} from "@/lib/store/public-catalog";
+import {parsePublicListings,parsePublicProductPage,type PublicCategorySlug,type PublicListing} from "@/lib/store/public-catalog";
+import {markets} from "@/lib/store/markets";
 import type {MarketCode} from "@/lib/store/markets";
 
 const listing=(over:Partial<PublicListing>={}):PublicListing=>({listing_id:"L1",slug:"milk-frother",title:"خفّاقة حليب",price_minor:"8900",currency:"SAR",...over});
+const inSection=(section:PublicCategorySlug,n:number,currency="SAR")=>Array.from({length:n},(_,i)=>listing({slug:section+"-"+(i+1),listing_id:section+i,currency,approved_category_slugs:[section]}));
 const reader=(rows:Partial<Record<MarketCode,PublicListing[]>>)=>async(m:MarketCode)=>rows[m]??[];
 
 describe("S5 indexing stays off until owner launch approval",()=>{
@@ -114,11 +116,11 @@ describe("crawler files",()=>{
   for(const m of ["sa","ae","om","eg","iq"])expect(xml).toContain(`https://yawmiyati.shop/sitemaps/${m}.xml`);
  });
  it("market sitemap has shared pages with alternates and released products only",async()=>{
-  const xml=await marketSitemapXml("sa",reader({sa:[listing(),listing({slug:"demo-x",listing_id:"L2"})]}));
+  const xml=await marketSitemapXml("sa",reader({sa:[...inSection("kitchen",3),listing({slug:"demo-x",listing_id:"L2"})]}),async()=>[]);
   expect(xml).toContain("<loc>https://yawmiyati.shop/sa</loc>");
   expect(xml).toContain("<loc>https://yawmiyati.shop/sa/c/kitchen</loc>");
   expect(xml).toContain('hreflang="ar-IQ" href="https://yawmiyati.shop/iq/info/shipping-returns"');
-  expect(xml).toContain("<loc>https://yawmiyati.shop/sa/p/milk-frother</loc>");
+  expect(xml).toContain("<loc>https://yawmiyati.shop/sa/p/kitchen-1</loc>");
   expect(xml).not.toContain("demo-x");
   expect(xml).not.toMatch(/\/cart|\/checkout|\/search/);
  });
@@ -129,11 +131,40 @@ describe("crawler files",()=>{
   expect(xml).toContain("<loc>https://yawmiyati.shop/eg/offers</loc>");
   expect(xml.match(/<loc>https:\/\/yawmiyati\.shop\/eg\/set\//g)).toHaveLength(1);
   expect(xml).toContain("<loc>https://yawmiyati.shop/eg/set/coffee-corner</loc>");
-  const down=await marketSitemapXml("eg",reader({}),async()=>{throw Error("down");});
-  expect(down).toContain("<loc>https://yawmiyati.shop/eg/story</loc>");
+  // The offers page exists in every store: its sitemap entry names the five stores, exactly as its page head does.
+  expect(xml).toContain('<loc>https://yawmiyati.shop/eg/offers</loc><xhtml:link rel="alternate" hreflang="ar-SA" href="https://yawmiyati.shop/sa/offers"/>');
+  expect(xml).toContain('hreflang="x-default" href="https://yawmiyati.shop/sa/offers"/>');
+  // A set is one store's own: no alternates.
+  expect(xml).toContain("<url><loc>https://yawmiyati.shop/eg/set/coffee-corner</loc></url>");
+  // A sets read that FAILED is not "no sets": the file is refused, not served without its offers pages.
+  await expect(marketSitemapXml("eg",reader({}),async()=>{throw Error("down");})).rejects.toBeInstanceOf(CatalogUnavailable);
+ });
+ it("a section is in the sitemap only when the store lists it: 3 or more products",async()=>{
+  const xml=await marketSitemapXml("ae",reader({ae:[...inSection("kitchen",3,"AED"),...inSection("car",2,"AED"),listing({slug:"loose",listing_id:"X",currency:"AED"})]}),async()=>[]);
+  expect(xml).toContain("<loc>https://yawmiyati.shop/ae/c/kitchen</loc>");
+  expect(xml).not.toContain("/ae/c/car</loc>");
+  expect(xml.match(/<loc>https:\/\/yawmiyati\.shop\/ae\/c\//g)).toHaveLength(1);
+  // A store with no product lists no section, and still its home, story and information pages.
+  const empty=await marketSitemapXml("om",reader({}),async()=>[]);
+  expect(empty).not.toContain("/om/c/");
+  for(const suffix of ["","/story","/info/help","/info/privacy","/info/terms","/info/shipping-returns"])expect(empty).toContain(`<loc>https://yawmiyati.shop/om${suffix}</loc>`);
+  // llms.txt follows the same rule.
+  const llms=await llmsTxt(reader({ae:[...inSection("kitchen",3,"AED"),...inSection("car",2,"AED")]}));
+  expect(llms).toContain("(https://yawmiyati.shop/ae/c/kitchen)");expect(llms).not.toContain("/ae/c/car)");expect(llms).not.toContain("/sa/c/");
+ });
+ it("lastmod: only a date the database gave, on that product; never the time of the request",async()=>{
+  const xml=await marketSitemapXml("sa",reader({sa:[listing({updated_at:"2026-12-20T08:30:00.000Z"}),listing({slug:"no-date",listing_id:"L2"})]}),async()=>["coffee-corner"]);
+  expect(xml).toContain("<url><loc>https://yawmiyati.shop/sa/p/milk-frother</loc><lastmod>2026-12-20T08:30:00.000Z</lastmod></url>");
+  expect(xml).toContain("<url><loc>https://yawmiyati.shop/sa/p/no-date</loc></url>");
+  expect(xml.match(/<lastmod>/g)).toHaveLength(1);
+  // The catalogue parser keeps a real past date and drops anything else (a date ahead of now, a word, a number).
+  const row={listing_id:"L1",slug:"a",title:"منتج",price_minor:"100",currency:"SAR"},now=Date.parse("2026-12-25T00:00:00Z");
+  const parsed=(updated_at:unknown)=>parsePublicListings([{...row,updated_at}],"sa",now)[0]!.updated_at;
+  expect(parsed("2026-12-20T08:30:00+00:00")).toBe("2026-12-20T08:30:00.000Z");
+  for(const bad of ["2027-01-01T00:00:00Z","yesterday",1766650000,null,undefined,""])expect(parsed(bad)).toBeUndefined();
  });
  it("store chooser is x-default for home pages and is listed once, in the default market's sitemap",async()=>{
-  const sa=await marketSitemapXml("sa",reader({})),ae=await marketSitemapXml("ae",reader({}));
+  const sa=await marketSitemapXml("sa",reader({}),async()=>[]),ae=await marketSitemapXml("ae",reader({}),async()=>[]);
   expect(sa).toContain("<loc>https://yawmiyati.shop/</loc>");
   expect(ae).not.toContain("<loc>https://yawmiyati.shop/</loc>");
   expect(ae).toContain('<loc>https://yawmiyati.shop/ae</loc><xhtml:link rel="alternate" hreflang="ar-SA" href="https://yawmiyati.shop/sa"/>');
@@ -145,14 +176,29 @@ describe("crawler files",()=>{
   for(const m of ["sa","ae","om","eg","iq"]){
    const set=readFileSync(`src/routes/${m}.set.$slug.tsx`,"utf8"),offers=readFileSync(`src/routes/${m}.offers.tsx`,"utf8");
    expect(set).toContain(`canonicalLink("${m}","/set/"+params.slug)`);
-   expect(offers).toContain(`canonicalLink("${m}","/offers")`);
-   expect(set).toContain('{name:"robots",content:"noindex,nofollow"}');
-   expect(offers).toContain('robots:"noindex,nofollow"},"/offers")');
+   expect(offers).toContain(`sharedPageLinks("${m}","/offers")`);
+   expect(offers).not.toContain("canonicalLink");
+   // No route writes its own robots tag: the one indexing switch answers (src/test/indexing-switch.test.ts).
+   expect(set).toContain(`{name:"robots",content:pageRobots("/${m}/set/"+params.slug)}`);
+   expect(set+offers).not.toMatch(/noindex|index,follow/);
   }
  });
- it("an unreachable catalog still yields a valid sitemap",async()=>{
-  const xml=await marketSitemapXml("ae",async()=>{throw Error("down");});
-  expect(xml).toContain("<loc>https://yawmiyati.shop/ae/story</loc>");
+ it("a catalogue that cannot be read is a 503 nothing may store, never a file without products; an empty store is a good file",async()=>{
+  const down=async()=>{throw Error("down");};
+  await expect(marketSitemapXml("ae",down,async()=>[])).rejects.toBeInstanceOf(CatalogUnavailable);
+  for(const path of ["/sitemaps/ae.xml","/feeds/google-ae.xml","/feeds/meta-ae.xml","/llms.txt"]){
+   const res=(await handleSeoRequest(new Request("https://yawmiyati.shop"+path),down))!;
+   expect(res.status,path).toBe(503);
+   expect(res.headers.get("cache-control"),path).toBe("no-store");
+   expect(Number(res.headers.get("retry-after")),path).toBeGreaterThan(0);
+   expect(await res.text(),path).not.toMatch(/<urlset|<rss|# Yawmiyati/);
+  }
+  // Files that need no catalogue are untouched by the failure.
+  for(const path of ["/robots.txt","/sitemap.xml"])expect((await handleSeoRequest(new Request("https://yawmiyati.shop"+path),down))!.status).toBe(200);
+  // A store that truly has no products: a good, cacheable file.
+  const empty=(await handleSeoRequest(new Request("https://yawmiyati.shop/feeds/google-ae.xml"),reader({})))!;
+  expect(empty.status).toBe(200);expect(empty.headers.get("cache-control")).toBe("public, max-age=3600");
+  expect(await marketSitemapXml("ae",reader({}),async()=>[])).toContain("<loc>https://yawmiyati.shop/ae/story</loc>");
  });
  it("llms.txt summarises all five stores with their published policies",async()=>{
   const body=await llmsTxt(reader({sa:[listing()]}));
@@ -191,7 +237,7 @@ describe("crawler files",()=>{
  it("routes only the crawler paths",async()=>{
   const r=reader({});
   for(const path of ["/robots.txt","/sitemap.xml","/sitemaps/om.xml","/llms.txt","/feeds/google-eg.xml"]){
-   const res=await handleSeoRequest(new Request("https://yawmiyati.shop"+path),r);
+   const res=await handleSeoRequest(new Request("https://yawmiyati.shop"+path),r,async()=>[]);
    expect(res?.status).toBe(200);
   }
   expect(await handleSeoRequest(new Request("https://yawmiyati.shop/sa"),r)).toBeNull();
@@ -212,7 +258,7 @@ describe("mother & kids section",()=>{
    expect(kids.name).toBe("الأم والطفل");
    expect(kids.caption.length).toBeGreaterThan(3);
    expect(kids.photo).toContain("photo-1764665818844-7cb4f51935d5");
-   expect(await marketSitemapXml(m,reader({}))).toContain(`<loc>https://yawmiyati.shop/${m}/c/kids</loc>`);
+   expect(await marketSitemapXml(m,reader({[m]:inSection("kids",3,markets[m].currency)}),async()=>[])).toContain(`<loc>https://yawmiyati.shop/${m}/c/kids</loc>`);
   }
   expect(storeSection("sa","garden")).toBeNull();
   expect(editorialUpstream(new URL("https://yawmiyati.shop/media/photo-1764665818844-7cb4f51935d5?w=960&q=70"))).toContain("images.unsplash.com/photo-1764665818844-7cb4f51935d5");

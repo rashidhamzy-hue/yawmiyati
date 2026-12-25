@@ -37,6 +37,17 @@ export function parseStoreOffers(data:unknown,market:MarketCode):StoreOffers{
  }
  return {free_delivery:free,bundles,delivery_included:included};
 }
+/**
+ * The same read, but a database that does not answer is an ERROR here, not "no offers": the sitemap must tell a store
+ * without sets from a failed read (a failed read cached as a good file would drop the offers pages for an hour).
+ */
+export async function readStoreOffers(market:MarketCode,request:typeof fetch=fetch):Promise<StoreOffers>{
+ const {origin,key}=catalogConfig;
+ if(!origin||!key||previewCatalogActive())return NO_OFFERS;
+ const response=await publicRead(request,origin,key,"offers",{p_store:market},8000);
+ if(!response.ok)throw Error("Offers unavailable");
+ return parseStoreOffers(await response.json(),market);
+}
 const memory=new Map<MarketCode,{at:number;offers:StoreOffers}>();
 export async function fetchStoreOffers(market:MarketCode,request:typeof fetch=fetch):Promise<StoreOffers>{
  const {origin,key}=catalogConfig;

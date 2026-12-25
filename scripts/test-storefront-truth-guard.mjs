@@ -34,11 +34,13 @@ const run=()=>spawnSync(process.execPath,[script],{cwd:root,encoding:"utf8",time
 const check=(expected,stage)=>{const result=run();if((result.status===0)!==expected)throw Error(stage+": "+result.stderr+" "+result.stdout);return result;};
 try{
  for(const path of paths)write(path,"export const safe = true;\n");
- write("src/routes/__root.tsx",'export const meta = { name: "robots", content: "noindex,nofollow" };\n');
- write("src/routes/sa.index.tsx",'export const seo = {name:"robots",content:"noindex,nofollow"};\n');
- // The search route hands its robots value to shareMeta, which writes the tag (10 Dec 2026).
- write("src/routes/sa.search.tsx",'export const meta = shareMeta("sa",{title:"t",description:"d",robots:"noindex,nofollow"},"/search");\n');
- write("src/lib/seo/share-meta.ts",'export const shareMeta=(market,m)=>[{name:"robots",content:m.robots}];\n');
+ // One indexing switch (25 Dec 2026): off, the root's default is NOINDEX, routes ask pageRobots / shareMeta.
+ const switchOff='export const INDEXING_LIVE=false as boolean;\n',rootOk='export const meta = { name: "robots", content: NOINDEX };\n';
+ write("src/lib/seo/indexing-switch.ts",switchOff);
+ write("src/routes/__root.tsx",rootOk);
+ write("src/routes/sa.index.tsx",'export const seo = {name:"robots",content:pageRobots("/sa")};\n');
+ write("src/routes/sa.search.tsx",'export const meta = shareMeta("sa",{title:"t",description:"d"},"/search");\n');
+ write("src/lib/seo/share-meta.ts",'export const shareMeta=(market,m,suffix)=>[{name:"robots",content:pageRobots("/"+market+suffix)}];\n');
  check(true,"baseline");
  // Deliberately split the quote onto the next line to catch an incorrect
  // literal "\\n" splitter and a doubly escaped regex.
@@ -66,6 +68,16 @@ try{
  write(paths[1],"export const safe = true;\n");
  write("src/routes/__root.tsx",'export const meta = { name: "robots", content: "index,follow" };\n');
  check(false,"noindex_removed");
+ write("src/routes/__root.tsx",rootOk);
+ check(true,"root_restored");
+ // A route that writes its own robots tag (either way) is refused: the switch decides.
+ write("src/routes/sa.cart.tsx",'export const seo = {name:"robots",content:"noindex,nofollow"};\n');
+ check(false,"route_literal_robots");
+ write("src/routes/sa.cart.tsx",'export const seo = {name:"robots",content:pageRobots("/sa/cart")};\n');
+ check(true,"route_asks_the_switch");
+ // The switch itself: on without the owner's launch PR is refused.
+ write("src/lib/seo/indexing-switch.ts",'export const INDEXING_LIVE=true as boolean;\n');
+ check(false,"indexing_switched_on");
  console.log("M4G storefront truth guard adversarial fixtures passed.");
 }finally{
  rmSync(root,{recursive:true,force:true});

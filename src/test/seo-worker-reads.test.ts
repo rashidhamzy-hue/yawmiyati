@@ -11,7 +11,8 @@ const offers={free_delivery:null,bundles:[],delivery_included:[]};
 const workersFetch=(seen:string[],strict=true)=>(async(input:unknown,init?:RequestInit)=>{
  if(strict&&init&&("cache" in init||"redirect" in init))throw new TypeError("The 'cache' field on 'RequestInitializerDict' is not implemented.");
  const fn=String(input).split("/rpc/")[1]??"";seen.push(fn);
- if(fn==="public_catalog")return Response.json(rows);
+ // Only Saudi Arabia holds the product; the other four stores answer an empty catalogue (a wrong-currency row is refused).
+ if(fn==="public_catalog")return Response.json(String(init?.body??"").includes('"p_store":"sa"')?rows:[]);
  if(fn==="public_store_offers")return Response.json(offers);
  return Response.json(null);
 }) as typeof fetch;
@@ -37,9 +38,18 @@ describe("crawler files read the catalogue inside the Worker",()=>{
   // A feed never carries a product without its own picture: this one has none, so the feed is well-formed and empty.
   expect(await (await get("/feeds/google-sa.xml"))!.text()).toContain("<channel>");
  });
- it("a database that does not answer leaves the shared pages in the sitemap, never an error",async()=>{
+ it("a database that does not answer is a 503 that nothing may store, never a sitemap without the store's products",async()=>{
+  // 25 Dec 2026: this answered 200 with the shared pages only, cached for an hour (max-age=3600).
   setSsrPublicRequest((async()=>new Response(null,{status:503})) as typeof fetch);vi.stubGlobal("window",undefined);
-  const res=(await get("/sitemaps/eg.xml"))!;
-  expect(res.status).toBe(200);expect(await res.text()).toContain("<loc>https://yawmiyati.shop/eg/story</loc>");
+  for(const path of ["/sitemaps/eg.xml","/feeds/google-eg.xml","/llms.txt"]){
+   const res=(await get(path))!;
+   expect(res.status,path).toBe(503);expect(res.headers.get("cache-control"),path).toBe("no-store");expect(res.headers.get("retry-after"),path).toBe("300");
+  }
+ });
+ it("the catalogue answers but the sets do not: still a 503, not a sitemap without the offers pages",async()=>{
+  setSsrPublicRequest((async(input:unknown)=>String(input).includes("public_catalog")?Response.json(rows):new Response(null,{status:500})) as typeof fetch);vi.stubGlobal("window",undefined);
+  expect((await get("/sitemaps/sa.xml"))!.status).toBe(503);
+  // The feed needs the catalogue only.
+  expect((await get("/feeds/google-sa.xml"))!.status).toBe(200);
  });
 });

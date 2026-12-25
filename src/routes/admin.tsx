@@ -1,3 +1,4 @@
+import {pageRobots} from "@/lib/seo/indexing";
 import {keepOwnerAccess} from "@/lib/store/owner-session";
 import {EditorialImport} from "../components/store/EditorialImport";
 import { AccountOfferReview } from "../components/store/AccountOfferReview";
@@ -24,7 +25,7 @@ import {summarizeOwnerMarket,formatRecordedMinor} from "@/lib/store/owner-dashbo
 import {marketIdentity} from "@/lib/store/market-identity";
 const OWNER_REFRESH_KEY="yawmiyati-owner-refresh";
 export const Route = createFileRoute("/admin")({
- head:()=>({meta:[{title:"Yawmiyati OS | Owner"},{name:"robots",content:"noindex,nofollow"}]}),
+ head:()=>({meta:[{title:"Yawmiyati OS | Owner"},{name:"robots",content:pageRobots("/admin")}]}),
  component:OwnerDashboard,
 });
 function OwnerDashboard(){

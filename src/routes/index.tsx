@@ -1,3 +1,4 @@
+import { pageRobots } from "@/lib/seo/indexing";
 import { createFileRoute } from "@tanstack/react-router";
 import { CHOOSER_PHOTO, CHOOSER_PHOTO_SIZES, StoreChooser } from "@/components/store/StoreChooser";
 import { editorialPreload } from "@/lib/store/editorial-srcset";
@@ -20,7 +21,7 @@ export const Route = createFileRoute("/")({
       { property: "og:image", content: editorialRemote.hero },
       { name: "twitter:card", content: "summary_large_image" },
       { name: "twitter:image", content: editorialRemote.hero },
-      { name: "robots", content: "noindex,nofollow" },
+      { name: "robots", content: pageRobots("/") },
     ],
     links: [
       // The photograph is the largest element on phones: start it while the head is parsed.

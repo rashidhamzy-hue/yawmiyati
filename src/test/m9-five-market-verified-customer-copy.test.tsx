@@ -61,7 +61,8 @@ describe("M9 consistent five-market customer language",()=>{
  it.each(markets)("%s homepage metadata has no source-specific coming-soon narration",market=>{
   const route=readFileSync("src/routes/"+market+".index.tsx","utf8");
   expect(route).not.toMatch(/التصفح متاح والشراء لم يُفعّل بعد|المتوقعة|المتوقع|سيتم نشر|سيكون متاحاً/);
-  expect(route).toContain("noindex,nofollow");
+  // The robots tag comes from the one indexing switch (src/test/indexing-switch.test.ts proves what it answers).
+  expect(route).toContain('{name:"robots",content:pageRobots("/'+market+'")}');
  });
  it("retains internal shipping evidence and refuses to market it as confirmed customer price",()=>{
   const t=historicSupplierTerms;

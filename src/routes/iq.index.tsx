@@ -1,3 +1,4 @@
+import {pageRobots} from "@/lib/seo/indexing";
 import {sharedPageLinks} from "@/lib/seo/site";
 import {editorialSchema,serializeEditorialSchema} from "@/lib/store/editorial-schema";
 import {createFileRoute} from "@tanstack/react-router";
@@ -15,7 +16,7 @@ export const Route=createFileRoute("/iq/")({
  head:()=>({links:[editorialPreload(img[marketExperience.iq.heroImage]),...sharedPageLinks("iq")],scripts:[{type:"application/ld+json",children:serializeEditorialSchema(editorialSchema("iq")!)}],meta:[
   {title:meta.homeTitle},
   {name:"description",content:meta.homeDescription},
-  {name:"robots",content:"noindex,nofollow"},
+  {name:"robots",content:pageRobots("/iq")},
   {property:"og:title",content:meta.homeTitle},
   {property:"og:description",content:meta.homeShareDescription},
   {property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"},
