@@ -582,6 +582,30 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
       catalogue in 33 pages per store at 3,200 (cached). Search ranking now costs Worker CPU: to watch on Cloudflare after
       29 Dec.
 
+    Steps 24 and 25 merged (PR 773, `verify`, `database`, `responsive` green). The session stopped a second time on the
+    usage limit; the picture helper was cut off and resumed after the reset.
+26. **Scale fix 2: honest picture sizes, a cart that keeps its place, Lighthouse in five stores** (a helper, combined here
+    with step 25; the chip filter itself is now a server page, so only its first-row priority was kept in the grid).
+    - Pictures are not resized on request: each has two ready files (Taager's `/360x360/` or the studio's `studio/360/`,
+      and the full picture), so no middle width was added. The fault was `sizes="50vw"`: a 1.75x phone asked for just over
+      360 px and got the full file. Each placement now states its measured width, so phones up to 2x take the 360 file;
+      the first row is eager on search and on sections without their own photograph. Local: search LCP 3.78 to 2.47 s,
+      section 3.50 to 2.18 s, offers 2.89 to 2.15 s; home picture bytes 2,360 to 646 KB (Saudi Arabia).
+      **A 3x phone still takes the full picture**: that needs a 480 or 640 px file from both sources (owner question).
+    - Cart: its place is one screen tall in every state and the waiting block draws the stored number of lines: CLS 0.373
+      to 0.004 (desktop with 8 lines 0.84 to 0.001). The lines wait at most 1.5 s for the "is ordering open" answer; a
+      later answer still shifts once (0.067).
+    - **Local Lighthouse, phone preset, median of 3, placeholder pictures, 41 pages in five stores** (table in
+      `SPEED-2026-12-25.md`): performance 94 to 100 on every page (worst: a Saudi section 94; home 95 to 97); accessibility
+      100 and best practices 100 everywhere; CLS at most 0.013; slowest LCP home Saudi 2.91 s (noisy). SEO reads 66 to 69
+      only because every page is noindex. No desktop Lighthouse.
+    - **Disclosure**: in the helpers' first browser runs a few analytics requests (`/i/…`, passed on by the Worker to the
+      analytics host) and 16 lifestyle-photo requests left the machine; both are blocked in every run since and the
+      README says how. Nothing went to yawmiyati.shop, Supabase or Taager.
+    - Tests: 213 files, 1,703 pass; seven guards; local browser QA 25 of 25.
+    - Left: the offers page's set-collage `sizes`; `section-filter.ts`'s index is no longer used by the grid (kept with its
+      test; for the consistency review to remove or reuse).
+
 - **Wave 2 (started 25 Dec)**: Snap Pixel and Conversions API; brand configuration; product page template with in-app speed;
   the 3,200-product fixture and speed numbers (still running from wave 1).
 
