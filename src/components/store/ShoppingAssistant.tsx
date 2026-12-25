@@ -8,6 +8,7 @@ import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
 import {assistantAnswer,countryName,humanLink,marketGreeting,type AssistantLink,type AssistantMessage} from "@/lib/store/shop-assistant";
 import {assistantCopy} from "@/lib/store/assistant-copy";
 import {ASSISTANT_EVENT} from "@/lib/store/assistant-open";
+import {scrollBehavior,trapTab} from "@/lib/store/a11y";
 import {productMediaPath} from "@/lib/store/product-media";
 import {addToCart} from "@/lib/store/shop-cart";
 import {useStoreCatalog} from "@/lib/store/store-catalog";
@@ -45,7 +46,7 @@ function ProductCard({item,market,primary}:{item:PublicListing;market:MarketCode
  const hint=item.delivery_included?copy.deliveryFreeHint:item.offer?copy.offerHint:item.kind==="bundle"?copy.setHint:item.is_new?copy.newHint:"";
  return <li className="flex items-center gap-3 rounded-card border border-border bg-card p-2" data-assistant-product={item.slug}>
   <a href={`/${market}/p/${encodeURIComponent(item.slug)}`} className="h-14 w-14 flex-none overflow-hidden rounded-card bg-surface" tabIndex={-1} aria-hidden="true">{item.image&&<img src={productMediaPath(item.image,360)} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>}</a>
-  <div className="min-w-0 flex-1"><a href={`/${market}/p/${encodeURIComponent(item.slug)}`} className="line-clamp-2 text-note font-medium leading-5 hover:underline">{item.title}</a>
+  <div className="min-w-0 flex-1"><a href={`/${market}/p/${encodeURIComponent(item.slug)}`} className="flex min-h-11 items-center text-note font-medium leading-5 hover:underline"><span className="line-clamp-2">{item.title}</span></a>
    <p className="mt-0.5 text-xs"><span className="ym-price text-sm">{formatPrice(item.price_minor,market)}</span>{hint&&<span className="ms-2 text-muted-foreground">{hint}</span>}</p></div>
   <button type="button" onClick={add} disabled={added} aria-label={(added?copy.added:copy.addToCart)+": "+item.title} className={"btn-icon disabled:opacity-100 "+(added?"bg-success/10 text-success hover:bg-success/10":primary?"bg-primary text-primary-foreground hover:bg-primary-hover":"border border-border")}>{added?<Check className="h-4 w-4" aria-hidden="true"/>:<ShoppingBag className="h-4 w-4" aria-hidden="true"/>}</button>
  </li>;
@@ -65,7 +66,7 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  const rows=products.length?products:catalog.state==="ready"?catalog.rows:[];
  // The sections the assistant names are the ones the store lists (the header and the home strip show the same ones).
  const listed=useListedSections(market);
- useEffect(()=>{const el=scrollRef.current;if(el&&typeof el.scrollTo==="function")el.scrollTo({top:el.scrollHeight,behavior:"smooth"});},[messages,busy]);
+ useEffect(()=>{const el=scrollRef.current;if(el&&typeof el.scrollTo==="function")el.scrollTo({top:el.scrollHeight,behavior:scrollBehavior()});},[messages,busy]);
  // Focus goes into the sheet when it opens and back to where it was (the tab-bar button, the product link) when it closes.
  const opener=useRef<HTMLElement|null>(null),sheetRef=useRef<HTMLElement>(null);
  useEffect(()=>{
@@ -126,20 +127,20 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  const toggle=()=>{setOpen(v=>{if(!v)track("assistant_opened",{market,source:"button"});return !v;});};
  // Phones: no floating bubble (it opens from the tab bar's «اسأل» and from the product page) and a full-screen sheet.
  // From 640 px up: the bubble in the corner and a panel above it, as before.
- return <div dir="rtl" data-shopping-assistant="" data-open={open?"":undefined} className="left-3 z-[70] sm:fixed sm:bottom-6 sm:left-6">
-  {open&&<section ref={sheetRef} role="dialog" aria-label={copy.title} aria-modal="true" onKeyDown={e=>{if(e.key==="Escape")setOpen(false)}} className="ym-assistant-sheet flex flex-col overflow-hidden bg-card sm:mb-3 sm:h-[min(74dvh,580px)] sm:max-h-[calc(100dvh-5rem)] sm:w-[min(calc(100vw-24px),390px)] sm:rounded-media sm:border sm:border-border sm:shadow-lift">
+ return <div dir="rtl" data-shopping-assistant="" data-open={open?"":undefined} className="z-[70] sm:fixed sm:bottom-6 sm:end-6" onKeyDown={e=>{if(!open)return;if(e.key==="Escape")setOpen(false);else trapTab(e,e.currentTarget);}}>
+  {open&&<section ref={sheetRef} role="dialog" aria-label={copy.title} aria-modal="true" className="ym-assistant-sheet flex flex-col overflow-hidden bg-card sm:mb-3 sm:h-[min(74dvh,580px)] sm:max-h-[calc(100dvh-5rem)] sm:w-[min(calc(100vw-24px),390px)] sm:rounded-media sm:border sm:border-border sm:shadow-lift">
    <header className="flex shrink-0 items-center gap-3 bg-blush px-4 py-3 text-foreground"><span className="grid h-11 w-11 place-items-center rounded-card bg-card text-primary"><Bot className="h-6 w-6" aria-hidden="true"/></span><div className="min-w-0 flex-1"><h2 className="text-base font-extrabold">{copy.title}</h2><p className="mt-0.5 text-xs text-muted-foreground">{copy.subtitle(countryName(market))}</p></div><button type="button" onClick={()=>setOpen(false)} className="btn-icon bg-card hover:text-primary" aria-label={copy.closeDialog} data-assistant-close=""><X className="h-5 w-5" aria-hidden="true"/></button></header>
    <div className="flex items-center gap-2 border-b px-4 py-3 text-2xs leading-5 text-muted-foreground"><ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true"/>{copy.privacy}</div>
-   <div ref={scrollRef} aria-live="polite" aria-relevant="additions" className="flex-1 space-y-4 overflow-y-auto px-4 py-5">
-    {messages.map((m,i)=><div key={i} className={"flex "+(m.role==="visitor"?"justify-start":"justify-end")}><div className={"max-w-[92%] rounded-card px-4 py-3 text-sm leading-7 "+(m.role==="visitor"?"rounded-tr-control bg-primary text-primary-foreground":"rounded-tl-control bg-muted text-foreground")}>
+   <div ref={scrollRef} tabIndex={-1} aria-live="polite" aria-relevant="additions" className="flex-1 space-y-4 overflow-y-auto px-4 py-5">
+    {messages.map((m,i)=><div key={i} className={"flex "+(m.role==="visitor"?"justify-start":"justify-end")}><div className={"max-w-[92%] rounded-card px-4 py-3 text-sm leading-7 "+(m.role==="visitor"?"rounded-ss-control bg-primary text-primary-foreground":"rounded-se-control bg-muted text-foreground")}>
      <p className="whitespace-pre-wrap">{m.text}</p>
      {m.products&&m.products.length>0&&<ul className="mt-3 space-y-2">{m.products.map(p=><ProductCard key={p.listing_id} item={p} market={market} primary={m.addSlug===p.slug||m.products!.length===1}/>)}</ul>}
      {m.links&&m.links.length>0&&<Links links={m.links}/>}
     </div></div>)}
-    {messages.length===1&&<div className="grid gap-2">{copy.suggestions.map(s=><button key={s} type="button" disabled={busy} onClick={()=>void send(s,"suggestion")} className="ym-option ym-option-on h-auto w-fit justify-start whitespace-normal border-primary/20 py-2 text-right text-note font-bold hover:border-primary">{s}</button>)}</div>}
+    {messages.length===1&&<div className="grid gap-2">{copy.suggestions.map(s=><button key={s} type="button" disabled={busy} onClick={()=>{scrollRef.current?.focus({preventScroll:true});void send(s,"suggestion");}} className="ym-option ym-option-on h-auto w-fit justify-start whitespace-normal border-primary/20 py-2 text-start text-note font-bold hover:border-primary">{s}</button>)}</div>}
     {busy&&<p role="status" className="text-xs text-muted-foreground">{copy.thinking}</p>}
    </div>
-   <form onSubmit={submit} className="flex shrink-0 items-center gap-2 border-t bg-card p-3"><input ref={inputRef} aria-label={copy.inputLabel} value={draft} onChange={e=>setDraft(e.target.value)} maxLength={500} placeholder={copy.placeholder} enterKeyHint="send" className="field min-w-0 flex-1 text-base sm:text-sm" disabled={busy}/><button type="submit" aria-label={copy.sendLabel} disabled={busy||!draft.trim()} className="btn-icon bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-40"><Send className="h-5 w-5 -scale-x-100" aria-hidden="true"/></button></form>
+   <form onSubmit={submit} className="flex shrink-0 items-center gap-2 border-t bg-card p-3"><input ref={inputRef} aria-label={copy.inputLabel} value={draft} onChange={e=>setDraft(e.target.value)} maxLength={500} placeholder={copy.placeholder} enterKeyHint="send" className="field min-w-0 flex-1 text-base sm:text-sm" readOnly={busy} aria-busy={busy||undefined}/><button type="submit" aria-label={copy.sendLabel} disabled={busy||!draft.trim()} className="btn-icon bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-40"><Send className="h-5 w-5 -scale-x-100" aria-hidden="true"/></button></form>
   </section>}
   <button type="button" onClick={toggle} aria-expanded={open} aria-label={open?copy.closeLabel:copy.openLabel} data-assistant-bubble="" className={"btn-primary group hidden shadow-lift hover:-translate-y-1 sm:flex "+(open?"btn-compact":"h-14 px-5")}>
    {open?<X className="h-6 w-6" aria-hidden="true"/>:<MessageCircle className="h-6 w-6" aria-hidden="true"/>}<span className="text-sm">{open?copy.closeLabel:copy.openLabel}</span>

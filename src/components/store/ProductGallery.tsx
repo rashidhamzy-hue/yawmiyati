@@ -3,6 +3,7 @@ import {Play,Layers,X,ZoomIn} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {productMediaPath,productMediaSrcSet,productVideoPath} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
+import {scrollBehavior} from "@/lib/store/a11y";
 
 type Slide={type:"image";id:string;alt:string}|{type:"video";id:string}|{type:"lead";id:string};
 /**
@@ -26,8 +27,13 @@ export function ProductGallery({market,images,videos,count=1,lead,compact=false}
  // No timed swap from the small file to the full one (3 Dec: the swap became the largest paint, LCP 5.8 s, and the full
  // picture's address was not in the first HTML): the browser picks the size from srcset straight from the HTML.
  const [index,setIndex]=useState(0),[playing,setPlaying]=useState<string|null>(null),[zoom,setZoom]=useState<{id:string;alt:string}|null>(null);
+ // What had the focus when the enlarged picture opened: it gets the focus back when the picture closes, by Escape or by
+ // the close button (React takes the dialog out of the page before the browser's own "give the focus back" can run).
+ const zoomOpener=useRef<HTMLElement|null>(null);
+ const openZoom=(photo:{id:string;alt:string})=>{zoomOpener.current=document.activeElement instanceof HTMLElement&&document.activeElement!==document.body?document.activeElement:null;setZoom(photo);};
+ const closeZoom=()=>{setZoom(null);const back=zoomOpener.current;zoomOpener.current=null;if(back&&document.contains(back))window.setTimeout(()=>back.focus({preventScroll:true}),0);};
  const strip=useRef<HTMLDivElement>(null);
- const go=(i:number)=>{if(i<0||i>=slides.length)return;const el=strip.current?.children[i] as HTMLElement|undefined;if(el&&strip.current)strip.current.scrollTo?.({left:el.offsetLeft-strip.current.offsetLeft,behavior:"smooth"});setIndex(i);};
+ const go=(i:number)=>{if(i<0||i>=slides.length)return;const el=strip.current?.children[i] as HTMLElement|undefined;if(el&&strip.current)strip.current.scrollTo?.({left:el.offsetLeft-strip.current.offsetLeft,behavior:scrollBehavior()});setIndex(i);};
  const onScroll=()=>{const el=strip.current;if(!el)return;const i=Math.round(Math.abs(el.scrollLeft)/Math.max(1,el.clientWidth));if(i!==index&&i<slides.length)setIndex(i);};
  // The strip takes the keyboard: in a right-to-left page the next picture is to the left.
  const onKey=(e:KeyboardEvent)=>{const step=e.key==="ArrowLeft"?1:e.key==="ArrowRight"?-1:e.key==="Home"?-index:e.key==="End"?slides.length-1-index:0;if(step){e.preventDefault();go(index+step);}};
@@ -40,8 +46,8 @@ export function ProductGallery({market,images,videos,count=1,lead,compact=false}
      {s.type==="lead"?lead!.node:s.type==="image"
       ?<>
         {/* A tap on the picture enlarges it; the button in the corner does the same for the keyboard and a screen reader. */}
-        <img src={productMediaPath(s.id)} srcSet={productMediaSrcSet(s.id)} sizes="(min-width: 1024px) 560px, 100vw" alt={s.alt} width={800} height={800} {...(i===0?{fetchPriority:"high" as const}:{loading:"lazy" as const,decoding:"async" as const})} onClick={()=>setZoom({id:s.id,alt:s.alt})} className="h-full w-full cursor-zoom-in object-contain"/>
-        <button type="button" onClick={()=>setZoom({id:s.id,alt:s.alt})} aria-label={copy.enlargePhoto} data-gallery-zoom="" className="btn-icon absolute end-2 top-2 bg-card/85 shadow-soft"><ZoomIn className="h-5 w-5" aria-hidden="true"/></button>
+        <img src={productMediaPath(s.id)} srcSet={productMediaSrcSet(s.id)} sizes="(min-width: 1024px) 560px, 100vw" alt={s.alt} width={800} height={800} {...(i===0?{fetchPriority:"high" as const}:{loading:"lazy" as const,decoding:"async" as const})} onClick={()=>openZoom({id:s.id,alt:s.alt})} className="h-full w-full cursor-zoom-in object-contain"/>
+        <button type="button" onClick={()=>openZoom({id:s.id,alt:s.alt})} aria-label={copy.enlargePhoto} data-gallery-zoom="" className="btn-icon absolute end-2 top-2 bg-card/85 shadow-soft"><ZoomIn className="h-5 w-5" aria-hidden="true"/></button>
        </>
       :playing===s.id
        // Only after her tap: nothing of the video is requested before, and it never starts by itself.
@@ -65,7 +71,7 @@ export function ProductGallery({market,images,videos,count=1,lead,compact=false}
      {s.type==="video"&&<span className="absolute inset-0 grid place-items-center bg-photo-scrim/35 text-photo-foreground"><Play className="h-5 w-5" fill="currentColor" aria-hidden="true"/></span>}
     </button>)}
   </div>}
-  {zoom&&<EnlargedPhoto photo={zoom} label={copy.enlargePhoto} close={copy.closePhoto} onClose={()=>setZoom(null)}/>}
+  {zoom&&<EnlargedPhoto photo={zoom} label={copy.enlargePhoto} close={copy.closePhoto} onClose={closeZoom}/>}
  </div>;
 }
 /** The enlarged picture: drawn only once she asks for it, so the page carries nothing of it before. */

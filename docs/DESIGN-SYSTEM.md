@@ -118,6 +118,20 @@ pictures always carry width/height or an aspect box; savings, stock notes and ra
 them is real (`scripts/check-storefront-truth.mjs`); a service line (how she pays, that we call her) is said once per page.
 `scripts/design-qa.cjs` checks all of this in a real browser at 390 and 1280 px.
 
+Accessibility and right to left (26 Dec 2026, `docs/handoff/ACCESSIBILITY-RTL-2026-12-26.md`):
+- `node scripts/check-rtl.mjs --check` (CI) fails a physical-direction class (`ml-`, `left-`, `text-right`, `rounded-tl-`,
+  `space-x-`), a physical side in `src/styles.css` and a right-pointing arrow icon in the storefront. A line that must stay
+  physical says why with `rtl-ok` in a comment.
+- A small text link inside a line (a breadcrumb, "all stores") keeps its look and gets a 44 px touch area with `tap-area`.
+- A sheet that opens (search, the assistant, the phone menu, the enlarged picture) takes the focus, keeps Tab inside
+  (`trapTab`, `src/lib/store/a11y.ts`), closes on Escape and gives the focus back to what opened it.
+- A scroll started from code uses `scrollBehavior()`, which follows "reduce motion"; the stylesheet rule does not reach it.
+- A count on a badge is `aria-hidden` and said once in words inside the control's name; an icon in a named control is `aria-hidden`.
+- A field on a phone screen is 16 px (`text-base`, smaller only from `sm:`): iPhone Safari zooms into anything smaller.
+- An order number or phone number inside Arabic is `<bdi dir="ltr">`; a price is one isolated unit (`ym-price`); "how far in
+  the list" is words (`shownOf`), never a bare «17 - 32 / 40».
+`src/test/accessibility-rtl.test.tsx` locks these.
+
 ## Main picture (11 Dec 2026, session 13)
 
 The main picture is the first picture of a product: the one on every grid tile, in search, in the cart and on a shared

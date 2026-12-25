@@ -59,7 +59,7 @@ function SetCard({market,set}:{market:MarketCode;set:Resolved}){
   <div className="flex flex-1 flex-col gap-2 px-1 pb-1">
    {/* The number of pieces tells apart sets that share a name (10 Dec 2026: three «ترتيب الخزانة» of 2, 3 and 4 pieces looked like one set repeated). */}
    <span className="ym-chip ym-chip-ink self-start" data-set-pieces={set.parts.length}><Layers className="h-3 w-3" aria-hidden="true"/>{copy.setChip} · {copy.pieces(set.parts.length)}</span>
-   <h3 className="line-clamp-2 font-sans text-sm font-medium leading-6"><a href={setHref(market,set.bundle.slug)} className="hover:underline">{set.bundle.title}</a></h3>
+   <h3 className="font-sans text-sm font-medium leading-6"><a href={setHref(market,set.bundle.slug)} className="flex min-h-11 items-center hover:underline"><span className="line-clamp-2">{set.bundle.title}</span></a></h3>
    <p className="flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-base sm:text-lg">{formatPrice(set.bundle.price_minor,market)}</span><span className="text-xs text-muted-foreground">{copy.insteadOf(formatPrice(set.separate,market))}</span></p>
    <p className="text-xs font-semibold text-sale">{copy.save(formatPrice(set.saving,market))}</p>
    <div className="mt-auto pt-1"><AddSet market={market} set={set} wide compact/></div>
@@ -150,7 +150,7 @@ function SetPiece({market,part,page,index}:{market:MarketCode;part:{row:PublicLi
    {page?line&&<p className="text-sm leading-6 text-muted-foreground md:line-clamp-2">{line}</p>:<span className="ym-skeleton h-4 w-3/4" aria-hidden="true"/>}
    {page&&page.bullets.length>0&&<ul className="mt-1 space-y-1 text-note leading-6">{page.bullets.slice(0,3).map((b,i)=><li key={i} className="flex items-start gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}</ul>}
    <p className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-2 text-sm md:mt-auto md:border-t md:border-border md:pt-3">
-    <span><span className="ym-price font-semibold tabular-nums md:text-base">{formatPrice(part.row.price_minor,market)}</span>{part.quantity>1&&<span className="ms-1.5 font-bold tabular-nums">× {part.quantity}</span>}</span>
+    <span><span className="ym-price font-semibold tabular-nums md:text-base">{formatPrice(part.row.price_minor,market)}</span>{part.quantity>1&&<bdi className="ms-1.5 font-bold tabular-nums">× {part.quantity}</bdi>}</span>
     <a href={href} className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary underline underline-offset-4">{copy.productDetails}<ChevronLeft className="h-4 w-4" aria-hidden="true"/></a>
    </p>
   </div>
@@ -175,7 +175,7 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
  const fd=offers.free_delivery&&set?.bundle.free_delivery?offers.free_delivery:null;
  return <StoreFrame market={market}>
   <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8" data-set-page="">
-   <nav aria-label={copy.breadcrumb} className="mb-4 text-sm text-muted-foreground"><a href={"/"+market} className="hover:underline">{copy.breadcrumbHome}</a> / <a href={"/"+market+"/offers"} className="hover:underline">{copy.offersNav}</a>{set&&<> / <span aria-current="page">{set.bundle.title}</span></>}</nav>
+   <nav aria-label={copy.breadcrumb} className="mb-4 text-sm text-muted-foreground"><a href={"/"+market} className="tap-area hover:underline">{copy.breadcrumbHome}</a> <span aria-hidden="true">/</span> <a href={"/"+market+"/offers"} className="tap-area hover:underline">{copy.offersNav}</a>{set&&<> <span aria-hidden="true">/</span> <span aria-current="page">{set.bundle.title}</span></>}</nav>
    {catalog.state==="loading"?<div className="grid gap-6 lg:grid-cols-2" aria-busy="true"><div className="ym-skeleton aspect-square"/><div className="space-y-3"><div className="ym-skeleton h-8 w-3/4"/><div className="ym-skeleton h-6 w-1/3"/><div className="ym-skeleton h-14"/></div></div>
    :!set?<div className="ym-card px-5 py-12 text-center" role="status"><h1 className="ym-h3">{copy.setNotFoundTitle}</h1><a href={"/"+market+"/offers"} className="btn-outline mt-5">{copy.offersNav}</a></div>
    :<article dir="rtl" className="space-y-12">
@@ -197,7 +197,7 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
        <SetBuy market={market} set={set}/>
        <section aria-label={copy.setSavingTitle} className="ym-card px-4 py-3 text-sm" data-set-sum="">
         <h2 className="mb-1 font-semibold">{copy.setSavingTitle}</h2>
-        <ul className="divide-y divide-border">{set.parts.map(p=><li key={p.row.listing_id} className="flex items-baseline justify-between gap-3 py-2"><span className="min-w-0 truncate text-muted-foreground">{p.quantity>1?p.quantity+" × ":""}{pages[p.row.listing_id]?.title||p.row.title}</span><span className="shrink-0 tabular-nums">{formatPrice(BigInt(p.row.price_minor)*BigInt(p.quantity),market)}</span></li>)}</ul>
+        <ul className="divide-y divide-border">{set.parts.map(p=><li key={p.row.listing_id} className="flex items-baseline justify-between gap-3 py-2"><span className="min-w-0 truncate text-muted-foreground">{p.quantity>1?p.quantity+" × ":""}<bdi>{pages[p.row.listing_id]?.title||p.row.title}</bdi></span><span className="shrink-0 tabular-nums">{formatPrice(BigInt(p.row.price_minor)*BigInt(p.quantity),market)}</span></li>)}</ul>
         <dl className="mt-1 space-y-1 border-t border-border pt-2">
          <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.setPiecesSeparately}</dt><dd className="tabular-nums text-muted-foreground">{formatPrice(set.separate,market)}</dd></div>
          <div className="flex justify-between gap-3 font-semibold"><dt>{copy.setPriceLabel}</dt><dd className="tabular-nums">{formatPrice(set.bundle.price_minor,market)}</dd></div>

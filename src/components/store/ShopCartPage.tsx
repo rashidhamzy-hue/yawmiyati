@@ -104,7 +104,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  useEffect(()=>{if(ready&&cart.lines.length)track(type==="checkout"?"checkout_viewed":"cart_viewed",{market,lines:cart.lines.length,value_minor:subtotalText,slugs:cart.lines.map(l=>l.slug),quantity:cartCount(cart),
   free_delivery:fd.free,free_delivery_why:fd.why??"",free_delivery_offered:fd.offered,quantity_offer:usesOffer,set:hasSet});},[type,market,cart.lines.length,ready,subtotalText,fd.free,fd.why,fd.offered,usesOffer,hasSet]);
  if(catalog.state==="loading")return <section className="mx-auto max-w-3xl px-4 py-8" aria-busy="true"><div className="ym-skeleton h-8 w-32"/><div className="mt-6 space-y-3">{[0,1].map(i=><div key={i} className="ym-skeleton h-24"/>)}</div></section>;
- if(catalog.state==="error")return <section className="mx-auto max-w-3xl px-4 py-10"><CatalogUnavailable market={market} onRetry={catalog.retry}/></section>;
+ if(catalog.state==="error")return <section className="mx-auto max-w-3xl px-4 py-10"><CatalogUnavailable market={market} level="h1" onRetry={catalog.retry}/></section>;
  const fee=deliveryFee(market,destination);
  // Free delivery comes only from owner-approved rules: a product with delivery in its price, or enough ELIGIBLE products.
  const free=fd.free;
@@ -186,7 +186,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
     {!p.available?<p className="mt-1 text-xs font-semibold text-destructive">{copy.unavailable}</p>:<p className="mt-0.5 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-body">{formatPrice(p.total,market)}</span>{p.saving>0n&&<span className="text-xs font-medium text-sale">{copy.save(formatPrice(p.saving,market))}</span>}</p>}
     <div className="mt-2 flex items-center justify-between gap-2">
      {type==="cart"&&p.available?<div className="inline-flex items-center rounded-full border border-border" role="group" aria-label={copy.chooseQuantity}>
-      <button type="button" className="btn-icon" aria-label={copy.decrease} onClick={()=>setLineQuantity(market,id,p.line.quantity-1)}>{p.line.quantity===1?<Trash2 className="h-4 w-4" aria-hidden="true"/>:<Minus className="h-4 w-4" aria-hidden="true"/>}</button>
+      <button type="button" className="btn-icon" aria-label={p.line.quantity===1?copy.remove:copy.decrease} onClick={()=>setLineQuantity(market,id,p.line.quantity-1)}>{p.line.quantity===1?<Trash2 className="h-4 w-4" aria-hidden="true"/>:<Minus className="h-4 w-4" aria-hidden="true"/>}</button>
       <span className="min-w-6 text-center text-sm font-semibold tabular-nums" aria-live="polite">{p.line.quantity}</span>
       <button type="button" className="btn-icon disabled:opacity-30" aria-label={copy.increase} disabled={p.line.quantity>=MAX_LINE_QUANTITY} onClick={()=>setLineQuantity(market,id,p.line.quantity+1)}><Plus className="h-4 w-4" aria-hidden="true"/></button>
      </div>:<span className="text-xs text-muted-foreground">{copy.itemsCount(p.line.quantity)}</span>}

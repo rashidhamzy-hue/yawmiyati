@@ -1,5 +1,5 @@
 import {pageCopy} from "@/lib/store/page-copy";
-import {ArrowLeft,ArrowRight,ShoppingBag,PackageSearch,ShieldCheck,Search} from "lucide-react";
+import {ArrowLeft,ShoppingBag,PackageSearch,ShieldCheck,Search} from "lucide-react";
 import {StoreFrame} from "./StoreChrome";
 import {img} from "@/lib/store/images";
 import {CART_PHOTO,CART_PHOTO_SIZES} from "@/lib/store/cart-photo";
@@ -56,7 +56,7 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  const words={cart:{eyebrow:pc.cartEyebrow,title:pc.cartTitle,alt:pc.cartAlt},checkout:{eyebrow:pc.checkoutEyebrow,title:pc.checkoutTitle,alt:pc.checkoutAlt},order:{eyebrow:pc.orderEyebrow,title:pc.orderTitle,alt:pc.orderAlt}}[type];
  const copy=customerServiceCopy[market],shop=shopCopy(market);
  const page=<section className="mx-auto max-w-6xl px-4 pb-14 pt-3 sm:px-6 sm:pb-20 sm:pt-10 lg:px-8">
-   <nav aria-label={pc.crumbs} className="mb-3 text-sm text-muted-foreground sm:mb-6"><a href={path} className="hover:text-primary">{pc.brand}</a> / {words.eyebrow}</nav>
+   <nav aria-label={pc.crumbs} className="mb-3 text-sm text-muted-foreground sm:mb-6"><a href={path} className="tap-area hover:text-primary">{pc.brand}</a> <span aria-hidden="true">/</span> <span aria-current="page">{words.eyebrow}</span></nav>
    <div className="grid overflow-hidden rounded-media border bg-card shadow-soft md:grid-cols-2">
     <img src={entry.image} srcSet={editorialSrcSet(entry.image)} sizes={CART_PHOTO_SIZES} alt={words.alt} width={1200} height={800} fetchPriority="high" className="h-36 w-full object-cover sm:h-64 md:h-full md:min-h-[480px]"/>
     <div className="flex flex-col justify-center p-5 sm:p-12">
@@ -64,7 +64,7 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
      <p className="text-sm font-extrabold text-primary">{words.eyebrow}</p>
      <h1 className="mt-2 font-display text-3xl font-extrabold leading-tight sm:mt-3 sm:text-4xl">{placed?shop.orderThanksTitle:words.title}</h1>
      {placed&&<div className="mt-5 rounded-card border border-border bg-surface p-4" data-order-placed="">
-      <p className="text-sm text-muted-foreground">{shop.orderNumberLabel}</p><p className="mt-1 font-display text-2xl font-extrabold tracking-wide" dir="ltr">{placed.order_number}</p>
+      <p className="text-sm text-muted-foreground">{shop.orderNumberLabel}</p><p className="mt-1 font-display text-2xl font-extrabold tracking-wide"><bdi dir="ltr">{placed.order_number}</bdi></p>
       <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-border pt-3 text-sm"><span>{shop.totalAtDoor}</span><span className="ym-price text-lg">{formatPrice(BigInt(placed.total_minor),market)}</span></p>
       <p className="mt-3 text-sm leading-7">{placed.next==="whatsapp"?shop.orderNeedsConfirm:placed.next==="review"?shop.orderUnderReview:shop.orderThanksBody}</p>
       <p className="mt-1 text-xs leading-6 text-muted-foreground">{shop.orderKeepNumber}</p>

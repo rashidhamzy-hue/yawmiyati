@@ -43,9 +43,8 @@ export function ServiceFacts({market,className="",link=true}:{market:MarketCode;
   {icon:RotateCcw,label:service.returnsHeading,value:service.returnsShort,id:"returns"},
  ] as const;
  return <section aria-label={pc.factsTitle} className={"ym-card p-4 sm:p-5 "+className} data-service-facts={market}>
-  <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">{facts.map(({icon:Icon,label,value,id})=><div key={id} className="flex items-start gap-3" data-fact={id}>
-   <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-primary-soft text-primary" aria-hidden="true"><Icon className="h-4 w-4" strokeWidth={1.8}/></span>
-   <div className="min-w-0"><dt className="text-xs text-muted-foreground">{label}</dt><dd className="text-sm font-semibold leading-6">{value}</dd></div>
+  <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">{facts.map(({icon:Icon,label,value,id})=><div key={id} className="relative min-h-9 min-w-0 ps-12" data-fact={id}>
+   <dt className="text-xs text-muted-foreground"><span className="absolute start-0 top-0 grid h-9 w-9 place-items-center rounded-full bg-primary-soft text-primary" aria-hidden="true"><Icon className="h-4 w-4" strokeWidth={1.8}/></span>{label}</dt><dd className="text-sm font-semibold leading-6">{value}</dd>
   </div>)}</dl>
   {link&&<a href={"/"+market+"/info/shipping-returns"} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">{pc.policiesLink}</a>}
  </section>;
