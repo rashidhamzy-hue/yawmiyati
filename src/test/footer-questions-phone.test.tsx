@@ -58,6 +58,6 @@ describe("home questions on phones",()=>{
   expect(items.every(d=>/min-h-1[12]/.test(d.querySelector("summary")!.className))).toBe(true);
   expect(block.textContent).toContain(customerServiceCopy[market].payment);
   expect(block.textContent).toContain(marketExperience[market].faqDescription);
-  expect(block.querySelector('a[href="/'+market+'/info/shipping-returns"]')?.className).toContain("min-h-11");
+  expect(block.querySelector('a[href="/'+market+'/info/shipping-returns"]')?.className).toContain("ym-link");
  });
 });

@@ -13,7 +13,7 @@ const B=BRAND.nameAr;
 const build=(market:MarketCode)=>{
  const region=marketLocal[market].region;
  return {
- brand:B,loadingProducts:"جارٍ تحميل المنتجات",productDetails:"تفاصيل المنتج",breadcrumb:"مسار الصفحة",
+ brand:B,loadingProducts:"جارٍ تحميل المنتجات",productDetails:"تفاصيل المنتج",
  listSeparator:"، ",cartWith:(n:number)=>"السلة، "+counted(n,NOUNS.product),
  seeAll:"عرض الكل",allProducts:"كل المنتجات",loadMore:"عرض المزيد",previousPage:"الصفحة السابقة",sectionPages:"صفحات القسم",
  // How far the shopper is in a list, in words: bare numbers («17 - 32 / 40») are drawn in the opposite order in a right-to-left line.
@@ -108,7 +108,6 @@ const build=(market:MarketCode)=>{
  aboutProduct:"عن المنتج",readMore:"اقرأ المزيد",readLess:"عرض أقل",specs:"المواصفات",productFaq:"أسئلة شائعة",
  bundleContents:"محتويات الطقم",inThisSet:(n:number)=>counted(n,NOUNS.piece)+" في طقم واحد",
  reassureCall:"نتصل بك لتأكيد الطلب قبل الشحن",unitEach:(amount:string)=>amount+" للقطعة",unitEachAbout:(amount:string)=>"نحو "+amount+" للقطعة",
- breadcrumbHome:"الرئيسية",
  };
 };
 export type ShopCopy=ReturnType<typeof build>;

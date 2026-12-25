@@ -3,14 +3,13 @@ import {shopCopy} from "@/lib/store/shop-copy";
 import {StoreFrame} from "./StoreChrome";
 import {HomeFreeDelivery} from "./FreeDeliveryBar";
 import type {MarketCode} from "@/lib/store/markets";
-import {ArrowLeft,ChevronDown,Search,ShieldCheck} from "lucide-react";
+import {ArrowLeft,Search,ShieldCheck} from "lucide-react";
 import {saudiShippingPage} from "@/lib/store/saudi-commerce-content";
 import {marketPolicyPages} from "@/lib/store/market-policy-pages";
 import {egyptScreenshotShippingEvidence} from "@/lib/store/egypt-shipping-evidence";
 import {counted,NOUNS} from "../../../supabase/functions/_shared/arabic";
-import {AskAssistantButton,PageHeader,ServiceFacts} from "./PageParts";
+import {AskAssistantButton,PageHeader,QuestionList,ServiceFacts} from "./PageParts";
 export type InfoTopic="help"|"privacy"|"terms"|"shipping-returns";
-type Pair=readonly [string,string];
 /** Help, privacy and terms come from the market dictionary (page-copy.ts); the shipping page keeps its own market file. */
 function infoPage(market:MarketCode,topic:InfoTopic){
  const pc=pageCopy(market);
@@ -21,13 +20,6 @@ function infoPage(market:MarketCode,topic:InfoTopic){
 }
 /** Egypt's fee per destination, as the shipping page's own groups state it («95 جنيهًا» → its destinations). */
 const egyptFeeTitles=new Set(egyptScreenshotShippingEvidence.bands.map(b=>counted(Number(b.amountEgp),NOUNS.pound)));
-/** Closed rows a shopper opens: the help centre's questions. One card per group, every row at tap size. */
-function Questions({items}:{items:readonly Pair[]}){
- return <div className="ym-card divide-y divide-border overflow-hidden" data-question-list="">{items.map(([q,a])=><details key={q} className="group">
-  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold leading-7 marker:hidden sm:px-5 sm:text-body [&::-webkit-details-marker]:hidden">{q}<ChevronDown className="h-5 w-5 shrink-0 text-primary transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
-  <p className="ym-body px-4 pb-4 sm:px-5">{a}</p>
- </details>)}</div>;
-}
 /**
  * The information pages (25 Dec 2026): one text header, the store's confirmed facts in a box at the top of the help and
  * delivery pages, then the page's own sections at reading width. The help centre groups its questions and opens the
@@ -58,7 +50,7 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
       ?<>
         <nav aria-label={pc.contentsTitle} className="mb-2 flex flex-wrap gap-2" data-info-contents="">{pc.helpSections.map(s=><a key={s.id} href={"#help-"+s.id} className="ym-option text-xs font-bold">{s.title}</a>)}</nav>
         {pc.helpSections.map(s=><section key={s.id} id={"help-"+s.id} aria-labelledby={"help-"+s.id+"-title"} className="scroll-mt-28 pt-6" data-help-group={s.id}>
-         <h2 id={"help-"+s.id+"-title"} className="ym-h3 mb-3">{s.title}</h2><Questions items={s.items}/>
+         <h2 id={"help-"+s.id+"-title"} className="ym-h3 mb-3">{s.title}</h2><QuestionList items={s.items}/>
         </section>)}
        </>
       :<>

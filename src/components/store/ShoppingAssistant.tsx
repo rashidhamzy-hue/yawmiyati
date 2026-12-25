@@ -2,7 +2,7 @@ import {assistantPage} from "@/lib/store/assistant-page";
 import {offerFixturesRequested,previewCatalogActive} from "@/lib/store/offer-source";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
 import {useEffect,useRef,useState,type FormEvent} from "react";
-import {Bot,Check,MessageCircle,Send,ShieldCheck,ShoppingBag,X} from "lucide-react";
+import {Check,MessageCircle,Plus,Send,ShieldCheck,X} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
 import {assistantAnswer,countryName,humanLink,marketGreeting,type AssistantLink,type AssistantMessage} from "@/lib/store/shop-assistant";
@@ -48,10 +48,10 @@ function ProductCard({item,market,primary}:{item:PublicListing;market:MarketCode
   <a href={`/${market}/p/${encodeURIComponent(item.slug)}`} className="h-14 w-14 flex-none overflow-hidden rounded-card bg-surface" tabIndex={-1} aria-hidden="true">{item.image&&<img src={productMediaPath(item.image,360)} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>}</a>
   <div className="min-w-0 flex-1"><a href={`/${market}/p/${encodeURIComponent(item.slug)}`} className="flex min-h-11 items-center text-note font-medium leading-5 hover:underline"><span className="line-clamp-2">{item.title}</span></a>
    <p className="mt-0.5 text-xs"><span className="ym-price text-sm">{formatPrice(item.price_minor,market)}</span>{hint&&<span className="ms-2 text-muted-foreground">{hint}</span>}</p></div>
-  <button type="button" onClick={add} disabled={added} aria-label={(added?copy.added:copy.addToCart)+": "+item.title} className={"btn-icon disabled:opacity-100 "+(added?"bg-success/10 text-success hover:bg-success/10":primary?"bg-primary text-primary-foreground hover:bg-primary-hover":"border border-border")}>{added?<Check className="h-4 w-4" aria-hidden="true"/>:<ShoppingBag className="h-4 w-4" aria-hidden="true"/>}</button>
+  <button type="button" onClick={add} disabled={added} aria-label={(added?copy.added:copy.addToCart)+": "+item.title} className={"btn-icon disabled:opacity-100 "+(added?"bg-success/10 text-success hover:bg-success/10":primary?"bg-primary text-primary-foreground hover:bg-primary-hover":"border border-border")}>{added?<Check className="h-5 w-5" aria-hidden="true"/>:<Plus className="h-5 w-5" strokeWidth={2.2} aria-hidden="true"/>}</button>
  </li>;
 }
-const Links=({links}:{links:readonly AssistantLink[]})=><p className="mt-2 flex flex-wrap gap-x-4 text-note">{links.map(l=><a key={l.href} href={l.href} {...(l.external?{target:"_blank",rel:"noopener noreferrer"}:{})} className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4">{l.label}</a>)}</p>;
+const Links=({links}:{links:readonly AssistantLink[]})=><p className="mt-2 flex flex-wrap gap-x-4 text-note">{links.map(l=><a key={l.href} href={l.href} {...(l.external?{target:"_blank",rel:"noopener noreferrer"}:{})} className="ym-link text-note">{l.label}</a>)}</p>;
 
 export function ShoppingAssistant({market,products,productPage}:{market:MarketCode;products:readonly PublicListing[];productPage?:boolean}){
  const copy=assistantCopy(market);
@@ -129,7 +129,7 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  // From 640 px up: the bubble in the corner and a panel above it, as before.
  return <div dir="rtl" data-shopping-assistant="" data-open={open?"":undefined} className="z-[70] sm:fixed sm:bottom-6 sm:end-6" onKeyDown={e=>{if(!open)return;if(e.key==="Escape")setOpen(false);else trapTab(e,e.currentTarget);}}>
   {open&&<section ref={sheetRef} role="dialog" aria-label={copy.title} aria-modal="true" className="ym-assistant-sheet flex flex-col overflow-hidden bg-card sm:mb-3 sm:h-[min(74dvh,580px)] sm:max-h-[calc(100dvh-5rem)] sm:w-[min(calc(100vw-24px),390px)] sm:rounded-media sm:border sm:border-border sm:shadow-lift">
-   <header className="flex shrink-0 items-center gap-3 bg-blush px-4 py-3 text-foreground"><span className="grid h-11 w-11 place-items-center rounded-card bg-card text-primary"><Bot className="h-6 w-6" aria-hidden="true"/></span><div className="min-w-0 flex-1"><h2 className="text-base font-extrabold">{copy.title}</h2><p className="mt-0.5 text-xs text-muted-foreground">{copy.subtitle(countryName(market))}</p></div><button type="button" onClick={()=>setOpen(false)} className="btn-icon bg-card hover:text-primary" aria-label={copy.closeDialog} data-assistant-close=""><X className="h-5 w-5" aria-hidden="true"/></button></header>
+   <header className="flex shrink-0 items-center gap-3 bg-blush px-4 py-3 text-foreground"><span className="grid h-11 w-11 place-items-center rounded-card bg-card text-primary"><MessageCircle className="h-6 w-6" aria-hidden="true"/></span><div className="min-w-0 flex-1"><h2 className="text-base font-extrabold">{copy.title}</h2><p className="mt-0.5 text-xs text-muted-foreground">{copy.subtitle(countryName(market))}</p></div><button type="button" onClick={()=>setOpen(false)} className="btn-icon bg-card hover:text-primary" aria-label={copy.closeDialog} data-assistant-close=""><X className="h-5 w-5" aria-hidden="true"/></button></header>
    <div className="flex items-center gap-2 border-b px-4 py-3 text-2xs leading-5 text-muted-foreground"><ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true"/>{copy.privacy}</div>
    <div ref={scrollRef} tabIndex={-1} aria-live="polite" aria-relevant="additions" className="flex-1 space-y-4 overflow-y-auto px-4 py-5">
     {messages.map((m,i)=><div key={i} className={"flex "+(m.role==="visitor"?"justify-start":"justify-end")}><div className={"max-w-[92%] rounded-card px-4 py-3 text-sm leading-7 "+(m.role==="visitor"?"rounded-ss-control bg-primary text-primary-foreground":"rounded-se-control bg-muted text-foreground")}>

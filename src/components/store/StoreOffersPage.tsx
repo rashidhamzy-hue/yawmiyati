@@ -1,7 +1,7 @@
 import {featuredOnly} from "@/lib/store/featured";
 import {CatalogUnavailable} from "./CatalogUnavailable";
 import {useEffect,useRef,useState} from "react";
-import {Check,ChevronDown,ChevronLeft,HandCoins,Layers,Package,RotateCcw,ShoppingBag,Truck} from "lucide-react";
+import {Check,ChevronLeft,Layers,Package,ShoppingBag,Truck} from "lucide-react";
 import {bundleNode,graph,serializeJsonLd} from "@/lib/seo/structured-data";
 import {SITE_ORIGIN} from "@/lib/seo/site";
 import type {MarketCode} from "@/lib/store/markets";
@@ -15,13 +15,12 @@ import {fetchOwnerTestMode} from "@/lib/store/owner-session";
 import {ProductGallery} from "./ProductGallery";
 import {useStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
 import {addToCart,useShopCart} from "@/lib/store/shop-cart";
-import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {track} from "@/lib/analytics/analytics";
 import {StoreFrame} from "./StoreChrome";
 import {GridSkeleton,ProductTile,gridClass,productHref} from "./ProductTile";
 import {DailyOffersSection} from "./DailyOffers";
-import {EmptyState,PageHeader} from "./PageParts";
+import {Crumbs,DoorFacts,EmptyState,PageHeader,QuestionList} from "./PageParts";
 import {pageCopy} from "@/lib/store/page-copy";
 
 type Resolved={bundle:StoreBundle;parts:{row:PublicListing;quantity:number}[];separate:bigint;saving:bigint};
@@ -153,14 +152,14 @@ function SetPiece({market,part,page,index}:{market:MarketCode;part:{row:PublicLi
    {page&&page.bullets.length>0&&<ul className="mt-1 space-y-1 text-note leading-6">{page.bullets.slice(0,3).map((b,i)=><li key={i} className="flex items-start gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}</ul>}
    <p className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-2 text-sm md:mt-auto md:border-t md:border-border md:pt-3">
     <span><span className="ym-price font-semibold tabular-nums md:text-base">{formatPrice(part.row.price_minor,market)}</span>{part.quantity>1&&<bdi className="ms-1.5 font-bold tabular-nums">× {part.quantity}</bdi>}</span>
-    <a href={href} className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary underline underline-offset-4">{copy.productDetails}<ChevronLeft className="h-4 w-4" aria-hidden="true"/></a>
+    <a href={href} className="ym-link gap-1">{copy.productDetails}<ChevronLeft className="h-4 w-4" aria-hidden="true"/></a>
    </p>
   </div>
  </li>;
 }
 /** Page of one of our own sets, laid out like a product page: the pieces' photos, the price and how the saving adds up, the buttons, delivery and returns, then each piece in detail. */
 export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
- const copy=shopCopy(market),service=customerServiceCopy[market],catalog=useCatalogRows(market,"offers",{}),offers=useStoreOffers(market);
+ const copy=shopCopy(market),catalog=useCatalogRows(market,"offers",{}),offers=useStoreOffers(market);
  const rows=catalog.state==="ready"?catalog.rows:[];
  const all=resolveSets(offers.bundles,rows),set=all.find(s=>s.bundle.slug===slug);
  const pages=useSetPieces(market,set?set.parts:null);
@@ -176,10 +175,10 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
  const others=set?all.filter(s=>s.bundle.id!==set.bundle.id).slice(0,3):[];
  const fd=offers.free_delivery&&set?.bundle.free_delivery?offers.free_delivery:null;
  return <StoreFrame market={market}>
-  <div className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6 lg:px-8" data-set-page="">
-   <nav aria-label={copy.breadcrumb} className="mb-4 text-sm text-muted-foreground"><a href={"/"+market} className="tap-area hover:underline">{copy.breadcrumbHome}</a> <span aria-hidden="true">/</span> <a href={"/"+market+"/offers"} className="tap-area hover:underline">{copy.offersNav}</a>{set&&<> <span aria-hidden="true">/</span> <span aria-current="page">{set.bundle.title}</span></>}</nav>
+  <div className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-set-page="">
+   <Crumbs market={market} crumbs={set?[{label:copy.offersNav,href:"/"+market+"/offers"},{label:set.bundle.title}]:[{label:copy.offersNav,href:"/"+market+"/offers"}]}/>
    {catalog.state==="loading"?<div className="grid gap-6 lg:grid-cols-2" aria-busy="true"><div className="ym-skeleton aspect-square"/><div className="space-y-3"><div className="ym-skeleton h-8 w-3/4"/><div className="ym-skeleton h-6 w-1/3"/><div className="ym-skeleton h-14"/></div></div>
-   :!set?<div className="ym-card px-5 py-12 text-center" role="status"><h1 className="ym-h3">{copy.setNotFoundTitle}</h1><a href={"/"+market+"/offers"} className="btn-outline mt-5">{copy.offersNav}</a></div>
+   :!set?<EmptyState level="h1" title={copy.setNotFoundTitle} data-set-not-found=""><a href={"/"+market+"/offers"} className="btn-outline">{copy.offersNav}</a></EmptyState>
    :<article dir="rtl" className="space-y-12">
      {ld&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(graph(ld))}}/>}
      <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
@@ -206,11 +205,7 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
          <div className="flex justify-between gap-3 font-semibold text-sale"><dt>{copy.setYourSaving}</dt><dd className="tabular-nums">{formatPrice(set.saving,market)}</dd></div>
         </dl>
        </section>
-       <ul className="ym-card divide-y divide-border px-4 text-sm leading-7">
-        <li className="flex items-start gap-3 py-3"><HandCoins className="mt-1 h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden="true"/><span><span className="font-semibold">{service.paymentHeading}</span><span className="block text-muted-foreground">{copy.reassureCall}</span></span></li>
-        <li className="flex items-start gap-3 py-3"><Truck className="mt-1 h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden="true"/><span className="text-muted-foreground">{service.shipping} {service.delivery}</span></li>
-        <li className="flex items-start gap-3 py-3"><RotateCcw className="mt-1 h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden="true"/><span className="text-muted-foreground">{service.returns}</span></li>
-       </ul>
+       <DoorFacts market={market}/>
       </div>
      </div>
      <section aria-label={copy.setContains}>
@@ -219,9 +214,7 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
      </section>
      {faq.length>0&&<section aria-label={copy.productFaq} className="max-w-3xl">
       <h2 className="ym-h3 mb-3">{copy.productFaq}</h2>
-      <div className="space-y-2">{faq.map((f,i)=><details key={i} className="group ym-card px-5 py-3">
-       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-body font-semibold marker:hidden">{f.q}<ChevronDown className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
-       <p className="pb-2 pt-2 text-sm leading-8 text-muted-foreground">{f.a}</p></details>)}</div>
+      <QuestionList items={faq.map(f=>[f.q,f.a] as const)}/>
      </section>}
      {others.length>0&&<section aria-label={copy.otherSetsTitle}>
       <h2 className="ym-h3 mb-4">{copy.otherSetsTitle}</h2>

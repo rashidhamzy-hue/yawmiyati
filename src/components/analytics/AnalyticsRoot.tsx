@@ -45,7 +45,7 @@ export function AnalyticsRoot(){
    <p className="font-bold">{copy.consentLabel}</p>
    <p>{copy.consentAlways}</p>
    <p>{copy.consentOptional}</p>
-   <p><a href={"/"+market+"/info/privacy"} className="inline-flex min-h-11 items-center font-semibold text-primary underline underline-offset-4">{copy.footerPrivacy}</a></p>
+   <p><a href={"/"+market+"/info/privacy"} className="ym-link text-xs sm:text-note">{copy.footerPrivacy}</a></p>
   </div>}
   <div className="flex items-center gap-2 sm:gap-3">
    <p className="min-w-0 flex-1 leading-4 text-foreground sm:leading-5">{copy.consentQuestion}</p>

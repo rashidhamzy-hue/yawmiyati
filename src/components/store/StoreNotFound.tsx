@@ -23,7 +23,7 @@ export function StoreNotFound({market,kind}:{market:MarketCode;kind:"product"|"s
    <EmptyState level="h1" status={false} title={kind==="product"?pc.notInStoreTitle:kind==="section"?pc.sectionNotFound:cc.notFoundTitle} body={kind==="product"?pc.notInStoreText:cc.notFoundBody}>
     <a href={path} className="btn-primary">{kind==="page"?cc.notFoundHome:pc.backToStore}<ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>
     <a href={path+"/search"} className="btn-outline"><Search className="h-4 w-4" aria-hidden="true"/>{pc.allProducts}</a>
-    <a href={path+"/info/help"} className="btn-link">{pc.linkHelp}</a>
+    <a href={path+"/info/help"} className="ym-link">{pc.linkHelp}</a>
    </EmptyState>
    <p className="mt-4 text-center text-xs text-muted-foreground">{cc.notFoundBadge}</p>
    <SectionLinks market={market} sections={sections} label={pc.shopBySection} className="mt-6"/>

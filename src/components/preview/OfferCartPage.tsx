@@ -6,6 +6,7 @@ import { cartSuggestions } from "@/lib/store/offer-recommendations";
 import { addOfferLine, removeOfferLine, setOfferZone, updateOfferLine, useOfferCart } from "@/lib/store/offer-cart";
 import { FixtureNotice } from "./OfferProductPanel";
 import { CodCheckoutForm } from "@/components/store/CodCheckoutForm";
+import { Crumbs } from "@/components/store/PageParts";
 import { previewCopy, type PreviewCopy } from "@/lib/store/preview-copy";
 
 const money = (market: MarketCode, minor: bigint) => minor > 0n ? formatMinor(market, minor) : previewCopy(market).free;
@@ -28,8 +29,8 @@ export function OfferCartPage({ market, type, versions }: { market: MarketCode; 
   const sample=versions.length>0&&versions.every(v=>v.slug.startsWith("preview-"+market+"-"));
   const suggestions=!review&&priced.checkoutReady?cartSuggestions(cart,versions):[];
   return <section className="mx-auto max-w-4xl px-4 pb-20 pt-7 sm:px-6 sm:pt-10 lg:px-8" aria-labelledby="offer-cart-title">
-    <nav aria-label={copy.crumbs} className="mb-4 text-sm text-muted-foreground"><a href={path} className="hover:text-primary">{copy.brand}</a> / {review ? copy.reviewOrder : copy.cart}</nav>
-    <h1 id="offer-cart-title" className="font-display text-3xl font-extrabold">{review ? copy.reviewOrder : copy.cartTitle}</h1>
+    <Crumbs market={market} crumbs={[{label:review ? copy.reviewOrder : copy.cart}]}/>
+    <h1 id="offer-cart-title" className="ym-h1">{review ? copy.reviewOrder : copy.cartTitle}</h1>
     <div className="mt-4"><FixtureNotice market={market} /></div>
 
     {priced.zones.length > 1 && <label className="mt-6 block text-sm font-extrabold">{copy.zone}
@@ -38,7 +39,7 @@ export function OfferCartPage({ market, type, versions }: { market: MarketCode; 
         {priced.zones.map(z => <option key={z.zone_id} value={z.zone_id}>{z.label} · {money(market, BigInt(z.delivery_minor))}</option>)}
       </select></label>}
 
-    {priced.lines.length===0&&<div role="status" className="mt-6 rounded-card border border-border bg-card px-6 py-8 text-center"><h2 className="font-display text-xl font-extrabold">{copy.emptyTitle}</h2><p className="mt-2 text-sm leading-7 text-muted-foreground">{copy.emptyBody}</p><a href={path+"#discover"} className="btn-outline mt-5 inline-flex min-h-11 items-center">{copy.browseSections} <ArrowLeft className="h-4 w-4" aria-hidden="true"/></a></div>}
+    {priced.lines.length===0&&<div role="status" className="mt-6 rounded-card border border-border bg-card px-6 py-8 text-center"><h2 className="ym-h3">{copy.emptyTitle}</h2><p className="mt-2 text-sm leading-7 text-muted-foreground">{copy.emptyBody}</p><a href={path+"#discover"} className="btn-outline mt-5 inline-flex min-h-11 items-center">{copy.browseSections} <ArrowLeft className="h-4 w-4" aria-hidden="true"/></a></div>}
     <ul className="mt-6 space-y-3" aria-label={copy.cartItems}>{priced.lines.map((row, i) => <li key={i} className="flex gap-4 rounded-card border bg-card p-4" data-cart-line={row.line.slug + ":" + row.line.pack_id}>
       {row.version?.image && <img src={row.version.image.url} alt="" className="h-20 w-20 shrink-0 rounded-card bg-surface object-contain" />}
       <div className="min-w-0 flex-1 space-y-1 text-sm">
@@ -74,6 +75,6 @@ export function OfferCartPage({ market, type, versions }: { market: MarketCode; 
         {priced.checkoutReady&&<p className="w-full text-xs font-bold text-muted-foreground">{copy.reassure}</p>}
       </div>}
     </section>
-    {suggestions.length>0&&<section aria-label={copy.suggestionsLabel} className="mt-6 space-y-3"><h2 className="font-display text-lg font-extrabold">{copy.suggestionsTitle}</h2>{suggestions.map(({version,pack,zone,total})=><article key={version.listing_id} className="flex items-center gap-3 rounded-card border bg-card p-3">{version.image&&<img src={version.image.url} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-control object-contain"/>}<div className="min-w-0 flex-1"><a href={path+"/p/"+encodeURIComponent(version.slug)} className="line-clamp-2 text-sm font-bold">{version.title}</a><p className="mt-1 text-xs text-muted-foreground">{copy.addsToTotal(formatMinor(market,total))}</p></div><button type="button" className="btn-outline min-h-11 shrink-0 text-xs" onClick={()=>addOfferLine(market,{listing_id:version.listing_id,slug:version.slug,version_id:version.version_id,revision:version.revision,pack_id:pack.pack_id,add_on_id:null},zone.zone_id)}>{copy.addOne}</button></article>)}</section>}
+    {suggestions.length>0&&<section aria-label={copy.suggestionsLabel} className="mt-6 space-y-3"><h2 className="ym-h3">{copy.suggestionsTitle}</h2>{suggestions.map(({version,pack,zone,total})=><article key={version.listing_id} className="flex items-center gap-3 rounded-card border bg-card p-3">{version.image&&<img src={version.image.url} alt="" loading="lazy" className="h-16 w-16 shrink-0 rounded-control object-contain"/>}<div className="min-w-0 flex-1"><a href={path+"/p/"+encodeURIComponent(version.slug)} className="line-clamp-2 text-sm font-bold">{version.title}</a><p className="mt-1 text-xs text-muted-foreground">{copy.addsToTotal(formatMinor(market,total))}</p></div><button type="button" className="btn-outline min-h-11 shrink-0 text-xs" onClick={()=>addOfferLine(market,{listing_id:version.listing_id,slug:version.slug,version_id:version.version_id,revision:version.revision,pack_id:pack.pack_id,add_on_id:null},zone.zone_id)}>{copy.addOne}</button></article>)}</section>}
   </section>;
 }

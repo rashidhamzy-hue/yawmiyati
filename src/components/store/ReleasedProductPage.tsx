@@ -1,20 +1,19 @@
 import {setAssistantPage} from "@/lib/store/assistant-page";
 import {lazy,Suspense,useEffect,useState,type ReactNode} from "react";
 import {bundleKinds,bundlePieces,isPackaging} from "@/lib/store/bundle-pieces";
-import {Check,ChevronDown,HandCoins,MessageCircle,Package,RotateCcw,Truck} from "lucide-react";
+import {Check,ChevronDown,MessageCircle,Package,Truck} from "lucide-react";
 import {assistantCopy} from "@/lib/store/assistant-copy";
 import {openAssistant} from "@/lib/store/assistant-open";
 import {type MarketCode} from "@/lib/store/markets";
-import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {fetchPublicProductPage,formatPrice,type PublicDetail,type PublicProductPage} from "@/lib/store/public-catalog";
 import {isProductMediaId,productMediaPath} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
-import {pageCopy} from "@/lib/store/page-copy";
 import {ProductGallery} from "./ProductGallery";
 import {BuyBox} from "./BuyBox";
 import {track} from "@/lib/analytics/analytics";
 import {OfferUntil} from "./FreeDeliveryBar";
 import {SafePart} from "./SafePart";
+import {DoorFacts,QuestionList} from "./PageParts";
 // The cart-progress bar reads the cart and its offers: loaded after the page, only for products that count.
 const ProductFreeDelivery=lazy(()=>import("./FreeDelivery"));
 
@@ -59,7 +58,7 @@ function Fold({id,title,open,wide,onToggle,children}:{id:string;title:string;ope
  * when the page has it: with a title, a price and one picture alone the page is still whole.
  */
 export function ProductPageView({page,detail,market}:{page:PublicProductPage;detail:PublicDetail;market:MarketCode}){
- const service=customerServiceCopy[market],copy=shopCopy(market);
+ const copy=shopCopy(market);
  const [more,setMore]=useState(false),[quantity,setQuantity]=useState(1),[cartFree,setCartFree]=useState(false);
  const long=page.description.length>420;
  const pieces=bundlePieces(page.bundle),isSet=bundleKinds(page.bundle)>=2,perUnit=isSet?1:Math.max(1,pieces);
@@ -110,21 +109,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
     {page.free_delivery&&!page.delivery_included&&<div className="min-h-15"><SafePart name="free_delivery">{idle&&<Suspense fallback={null}><ProductFreeDelivery market={market} choice={{...choice,quantity}} offers={page.quantity_offers} onFree={setCartFree}/></Suspense>}</SafePart></div>}
     {/* What happens at the door, from the confirmed facts of this country only (customer-service-copy.ts): how she pays, what
         delivery costs and how long it takes where a time is confirmed, and the returns window. The full sentences are one tap away. */}
-    <section aria-label={copy.serviceFacts} data-service-facts="">
-     <ul className="ym-card divide-y divide-border px-4 text-sm leading-6">
-      <li className="flex items-start gap-3 py-2.5" data-fact="payment"><HandCoins className="mt-0.5 h-5 w-5 shrink-0 text-primary" strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{service.paymentHeading}</span><span className="block text-muted-foreground">{copy.reassureCall}</span>{service.orderNote&&<span className="block text-muted-foreground" data-order-note="">{service.orderNote}</span>}</span></li>
-      <li className="flex items-start gap-3 py-2.5" data-fact="delivery"><Truck className="mt-0.5 h-5 w-5 shrink-0 text-primary" strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{/* Delivery included: a fee here would contradict the note above (2 Dec 2026). */}{page.delivery_included?copy.deliveryIncludedChip:service.shippingStrip}</span><span className="block text-muted-foreground">{service.delivery}</span></span></li>
-      <li className="flex items-start gap-3 py-2.5" data-fact="returns"><RotateCcw className="mt-0.5 h-5 w-5 shrink-0 text-primary" strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{service.returnsHeading}</span><span className="block text-muted-foreground">{service.returnsShort}</span></span></li>
-     </ul>
-     <details className="group px-1" data-service-more="">
-      <summary className="flex min-h-11 cursor-pointer list-none items-center gap-1.5 text-sm font-semibold text-primary marker:hidden">{copy.serviceMore}<ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
-      <div className="space-y-2 pb-2 text-sm leading-7 text-muted-foreground">
-       {!page.delivery_included&&<p>{service.shipping}</p>}
-       <p>{service.returns}</p>
-       <p><a href={"/"+market+"/info/shipping-returns"} className="btn-link" data-policy-link="">{pageCopy(market).policiesLink}</a></p>
-      </div>
-     </details>
-    </section>
+    <DoorFacts market={market} deliveryIncluded={page.delivery_included}/>
     {page.bullets.length>0&&<section aria-labelledby="pp-benefits" data-page-part="benefits">
      <h2 id="pp-benefits" className="ym-h3 mb-3">{copy.benefitsTitle}</h2>
      <ul className="space-y-2.5 text-body leading-7">
@@ -146,7 +131,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
   {parts.length>0&&<div className="border-t border-border md:space-y-10 md:border-0 lg:columns-2 lg:gap-12 lg:space-y-0 [&>*]:break-inside-avoid lg:[&>*]:mb-10" data-page-parts="">
   {about&&<Fold {...fold("about")} title={copy.aboutProduct}>
    <p id="product-description" className={"whitespace-pre-wrap break-words text-body leading-8 text-muted-foreground "+(long&&!more?"line-clamp-6":"")}>{about}</p>
-   {long&&<button type="button" aria-expanded={more} aria-controls="product-description" onClick={()=>setMore(v=>!v)} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{more?copy.readLess:copy.readMore}</button>}
+   {long&&<button type="button" aria-expanded={more} aria-controls="product-description" onClick={()=>setMore(v=>!v)} className="btn-link mt-1 px-0">{more?copy.readLess:copy.readMore}</button>}
   </Fold>}
   {page.in_box.length>0&&<Fold {...fold("box")} title={copy.inBox}>
    <ul className="ym-card divide-y divide-border px-4 text-sm">{page.in_box.map((b,i)=><li key={i} className="flex items-start gap-3 py-3"><Package className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}</ul>
@@ -159,15 +144,13 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
   </Fold>}
   {/* Only the questions the page itself carries (written from the supplier's verified facts): none are added here. */}
   {page.faq.length>0&&<Fold {...fold("faq")} title={copy.productFaq}>
-   <div className="space-y-2">{page.faq.map((f,i)=><details key={i} className="group ym-card px-5 py-3">
-    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-body font-semibold marker:hidden">{f.q}<ChevronDown className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
-    <p className="pb-2 pt-2 text-sm leading-8 text-muted-foreground">{f.a}</p></details>)}</div>
+   <QuestionList items={page.faq.map(f=>[f.q,f.a] as const)}/>
   </Fold>}
   </div>}
   {/* After the page's own answers: the assistant (it answers from the same facts), then the way on to the section. */}
   <div className="max-w-3xl space-y-2">
    <button type="button" className="btn-quiet w-full justify-center text-sm" onClick={()=>openAssistant(assistantCopy(market).productQuestion(page.title))} data-ask-assistant=""><MessageCircle className="h-4 w-4" aria-hidden="true"/>{assistantCopy(market).askAboutProduct}</button>
-   {page.category&&copy.sectionNames[page.category]&&<p><a href={`/${market}/c/${page.category}`} data-section-link="" className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{copy.moreFromSection(copy.sectionNames[page.category])}</a></p>}
+   {page.category&&copy.sectionNames[page.category]&&<p><a href={`/${market}/c/${page.category}`} data-section-link="" className="ym-link">{copy.moreFromSection(copy.sectionNames[page.category])}</a></p>}
   </div>
  </article>;
 }

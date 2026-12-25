@@ -23,7 +23,7 @@ describe("country-specific editorial experience",()=>{
   expect(marketExperience.sa.searchCta).toBe("ابحث عمّا تريد");
   for(const m of ["ae","om","eg","iq"] as const){
    expect(marketExperience[m].searchCta).toBe(marketExperience.sa.searchCta);
-   expect(marketExperience[m].discoverDescription).toBe(marketExperience.sa.discoverDescription);
+   expect(marketExperience[m].discoverTitle).toBe(marketExperience.sa.discoverTitle);
    expect(JSON.stringify(marketExperience[m])).not.toMatch(/[چگ]|اللي|شنو|إيه|ودّج/);
   }
   expect(marketExperience.eg.questions[2]!.question).toBe("هل الأسعار بالجنيه المصري؟");
