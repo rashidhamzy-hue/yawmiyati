@@ -40,8 +40,8 @@ export function AnalyticsRoot(){
  // page twice, a short and a long copy with one hidden). «خيارات» opens the same prompt with the whole explanation and the
  // privacy page. Nothing about consent itself changes: memory-only measuring before an answer, both answers one tap,
  // equal in size, and the answer is stored exactly as before.
- return <div data-consent-banner="" data-consent-flow={flow} data-consent-open={details?"":undefined} role="region" aria-label={copy.consentLabel} className="fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+var(--mobile-nav-height,0px)+0.5rem)] z-[80] mx-auto max-w-xl rounded-2xl border border-border bg-card px-2.5 py-2 text-[11.5px] shadow-lift sm:inset-x-3 sm:bottom-5 sm:px-4 sm:py-2.5 sm:text-[13px]">
-  {details&&<div id="consent-details" data-consent-details="" className="mb-2 space-y-1.5 border-b border-border px-1 pb-2.5 pt-1 text-[12.5px] leading-6 text-foreground sm:text-[13px]">
+ return <div data-consent-banner="" data-consent-flow={flow} data-consent-open={details?"":undefined} role="region" aria-label={copy.consentLabel} className="fixed inset-x-2 bottom-[calc(env(safe-area-inset-bottom)+var(--mobile-nav-height,0px)+0.5rem)] z-[80] mx-auto max-w-xl rounded-card border border-border bg-card px-2.5 py-2 text-2xs shadow-lift sm:inset-x-3 sm:bottom-5 sm:px-4 sm:py-2.5 sm:text-note">
+  {details&&<div id="consent-details" data-consent-details="" className="mb-2 space-y-1.5 border-b border-border px-1 pb-2.5 pt-1 text-xs leading-6 text-foreground sm:text-note">
    <p className="font-bold">{copy.consentLabel}</p>
    <p>{copy.consentAlways}</p>
    <p>{copy.consentOptional}</p>
@@ -50,9 +50,9 @@ export function AnalyticsRoot(){
   <div className="flex items-center gap-2 sm:gap-3">
    <p className="min-w-0 flex-1 leading-4 text-foreground sm:leading-5">{copy.consentQuestion}</p>
    <div className="flex shrink-0 items-center gap-1.5">
-    <button type="button" data-consent-accept="" onClick={()=>decide("granted")} className="min-h-11 min-w-[3.6rem] rounded-full bg-primary px-3 font-bold text-primary-foreground sm:px-5">{copy.consentAccept}</button>
-    <button type="button" data-consent-decline="" onClick={()=>decide("denied")} className="min-h-11 min-w-[3.6rem] rounded-full border border-border px-3 font-bold text-foreground sm:px-5">{copy.consentDecline}</button>
-    <button type="button" data-consent-preferences="" aria-expanded={details} aria-controls="consent-details" onClick={()=>setDetails(v=>!v)} className="min-h-11 rounded-full px-2 font-semibold text-foreground underline underline-offset-4 sm:px-3">{details?copy.consentLess:copy.consentMore}</button>
+    <button type="button" data-consent-accept="" onClick={()=>decide("granted")} className="btn-primary btn-compact min-w-[3.6rem] px-3 text-xs sm:px-5">{copy.consentAccept}</button>
+    <button type="button" data-consent-decline="" onClick={()=>decide("denied")} className="btn-outline btn-compact min-w-[3.6rem] px-3 text-xs sm:px-5">{copy.consentDecline}</button>
+    <button type="button" data-consent-preferences="" aria-expanded={details} aria-controls="consent-details" onClick={()=>setDetails(v=>!v)} className="btn-link px-2 text-2xs font-semibold text-foreground underline underline-offset-4 sm:px-3">{details?copy.consentLess:copy.consentMore}</button>
    </div>
   </div>
  </div>;

@@ -61,13 +61,13 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryInclud
  return <div className="space-y-4" data-buy-box="">
   {options.length>1&&<fieldset className="min-w-0">
    <legend className="mb-2 text-sm font-semibold">{copy.chooseQuantity}</legend>
-   <div className="grid grid-cols-1 gap-2">{options.map(o=>{const on=o.quantity===chosen.quantity;return <label key={o.quantity} data-quantity-option={o.quantity} className={"flex min-h-14 cursor-pointer items-center gap-3 rounded-2xl border px-4 py-2.5 transition-colors "+(on?"border-primary bg-blush ring-1 ring-primary":"border-border bg-card hover:border-primary/40")}>
+   <div className="grid grid-cols-1 gap-2">{options.map(o=>{const on=o.quantity===chosen.quantity;return <label key={o.quantity} data-quantity-option={o.quantity} className={"flex min-h-14 cursor-pointer items-center gap-3 rounded-card border px-4 py-2.5 transition-colors "+(on?"border-primary bg-blush ring-1 ring-primary":"border-border bg-card hover:border-primary/40")}>
      <input type="radio" name="quantity" value={o.quantity} checked={on} onChange={()=>{setQuantity(o.quantity);if(o.quantity>1)track("offer_selected",{market,slug:target.slug,quantity:o.quantity,value_minor:o.total.toString(),saving_minor:o.saving.toString()});}} className="h-4 w-4 accent-[var(--primary)]"/>
      <span className="min-w-0 flex-1"><span className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm font-semibold">{label(o.quantity)}{o.saving>0n&&o.quantity===best.quantity&&options.length>2&&<span className="ym-chip ym-chip-gold" data-best-value="">{copy.bestValue}</span>}</span>{o.saving>0n&&<span className="block text-xs font-medium text-sale"><span className="whitespace-nowrap">{copy.save(formatPrice(o.saving,market))} ·</span> <span className="inline-block font-normal text-muted-foreground" data-unit-each="">{(unitEachExact(o.total,o.quantity)?copy.unitEach:copy.unitEachAbout)(formatPrice(unitEach(o.total,o.quantity),market))}</span></span>}</span>
      <span className="ym-price flex-none text-base">{formatPrice(o.total,market)}</span>
     </label>;})}</div>
   </fieldset>}
-  {!deliveryIncluded&&(door.fee!==null||door.from!==null)&&<dl className="space-y-1 rounded-2xl bg-muted px-4 py-3 text-sm" data-door-total="">
+  {!deliveryIncluded&&(door.fee!==null||door.from!==null)&&<dl className="space-y-1 rounded-card bg-muted px-4 py-3 text-sm" data-door-total="">
    <div className="flex items-baseline justify-between gap-3"><dt className="text-muted-foreground">{copy.delivery}</dt><dd className={door.fee===0n?"font-semibold text-success":""} data-door-fee="">{door.fee===0n?copy.deliveryFree:door.fee!==null?formatPrice(door.fee,market):copy.deliveryFromAmount(formatPrice(door.from!,market))}</dd></div>
    {door.total!==null&&<div className="flex items-baseline justify-between gap-3 font-semibold"><dt>{copy.totalAtDoor}</dt><dd className="ym-price text-base" data-door-sum="">{formatPrice(door.total,market)}</dd></div>}
   </dl>}
@@ -78,7 +78,7 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryInclud
   <p role="status" aria-live="polite" className={"flex min-h-6 items-center gap-2 text-sm "+(added?"font-medium text-success":closed?"text-muted-foreground":"invisible")} data-ordering-soon={!added&&closed?"":undefined}>{!added&&closed?copy.orderingSoonShort:<><Check className="h-4 w-4" aria-hidden="true"/>{copy.addedToCart} · <a href={"/"+market+"/cart"} className="underline underline-offset-4">{copy.viewCart}</a></>}</p>
   <div data-buy-bar="" aria-hidden={!pinned} className={"ym-order-bar transition-transform duration-200 md:hidden "+(pinned?"translate-y-0":"translate-y-full")}>
    <div className="mx-auto flex max-w-xl items-center gap-3">
-    <div className="min-w-0 flex-1"><p className="truncate text-[11px] text-muted-foreground">{label(chosen.quantity)}{!deliveryIncluded&&door.fee!==null&&<> · {door.fee===0n?copy.deliveryIncludedChip:copy.plusDelivery(formatPrice(door.fee,market))}</>}</p><p className="ym-price text-lg leading-6">{formatPrice(chosen.total,market)}</p></div>
+    <div className="min-w-0 flex-1"><p className="truncate text-2xs text-muted-foreground">{label(chosen.quantity)}{!deliveryIncluded&&door.fee!==null&&<> · {door.fee===0n?copy.deliveryIncludedChip:copy.plusDelivery(formatPrice(door.fee,market))}</>}</p><p className="ym-price text-lg leading-6">{formatPrice(chosen.total,market)}</p></div>
     <button type="button" tabIndex={pinned?0:-1} className="btn-primary min-w-[9.5rem] flex-none" onClick={()=>add(true)}>{copy.orderNow}</button>
    </div>
   </div>

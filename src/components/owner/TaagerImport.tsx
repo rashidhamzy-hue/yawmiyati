@@ -240,7 +240,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false 
   const last = summary?.last_sync;
   const mine = blocks.find((b) => b.market === market);
   return (
-    <section id={simple ? undefined : "taager-import"} aria-label="Taager catalogue import" className={simple ? "space-y-3" : "scroll-mt-32 space-y-4 rounded-3xl border bg-card p-5 shadow-soft sm:p-6"}>
+    <section id={simple ? undefined : "taager-import"} aria-label="Taager catalogue import" className={simple ? "space-y-3" : "scroll-mt-32 space-y-4 rounded-media border bg-card p-5 shadow-soft sm:p-6"}>
       {!simple && <div>
         <h2 className="inline-flex items-center gap-2 text-lg font-extrabold">
           <PackageOpen className="h-5 w-5 text-primary" aria-hidden="true" />
@@ -259,7 +259,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false 
             ["Price changed (7 days)", summary?.price_changed_7d],
           ] as const
         ).map(([label, value]) => (
-          <div key={label} className="rounded-xl bg-background p-3">
+          <div key={label} className="rounded-card bg-background p-3">
             <dt className="text-xs text-muted-foreground">{label}</dt>
             <dd className="mt-1 font-bold">{value ?? "—"}</dd>
           </div>
@@ -285,7 +285,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false 
         </label>
       </div>
       {live && (
-        <div className="rounded-2xl border border-dashed p-3 text-xs text-muted-foreground" role="status">
+        <div className="rounded-card border border-dashed p-3 text-xs text-muted-foreground" role="status">
           {liveLog.length ? (
             <ul className="space-y-1">
               {liveLog.map((l) => (
@@ -299,7 +299,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false 
       )}
 
       {blocks.length > 0 && (
-        <div className="space-y-3 rounded-2xl border bg-background p-4 text-sm">
+        <div className="space-y-3 rounded-card border bg-background p-4 text-sm">
           <p className="break-all font-semibold">{fileName}</p>
           <ul className="space-y-1">
             {blocks.map((p) => (
@@ -323,13 +323,13 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false 
           </label>
           <div className="flex flex-wrap gap-2">
             {mine && (
-              <button type="button" onClick={() => void run([mine])} disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-full bg-primary px-5 font-semibold text-primary-foreground disabled:opacity-60">
+              <button type="button" onClick={() => void run([mine])} disabled={busy} className="btn-primary btn-compact gap-2">
                 {busy ? <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" /> : <FileUp className="h-4 w-4" aria-hidden="true" />}
                 {`Import ${mine.stats.products} products`}
               </button>
             )}
             {blocks.length > 1 && (
-              <button type="button" onClick={() => void run(blocks)} disabled={busy} className="inline-flex min-h-11 items-center gap-2 rounded-full border px-5 font-semibold disabled:opacity-60">
+              <button type="button" onClick={() => void run(blocks)} disabled={busy} className="btn-outline btn-compact gap-2">
                 {`Import all ${blocks.length} countries`}
               </button>
             )}
@@ -345,7 +345,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false 
         </div>
       )}
       {done && (
-        <p role="status" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-700">
+        <p role="status" className="inline-flex items-center gap-2 text-sm font-semibold text-success">
           <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
           Imported ({done}). The brain will use these numbers on its next run.
         </p>

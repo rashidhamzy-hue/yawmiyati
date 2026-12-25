@@ -30,6 +30,8 @@ import {
  marketUrl,minorToDecimal,productSuffix,xmlEscape,
 } from "./site";
 import {hostMayBeIndexed,robotsDisallowPaths} from "./indexing";
+import {verifiedBrand} from "./verified-brand";
+import {BRAND,BRAND_BOTH,brandStore} from "@/lib/brand";
 export {robotsHeaderFor} from "./indexing";
 
 export type CatalogReader=(market:MarketCode)=>Promise<PublicListing[]>;
@@ -64,11 +66,11 @@ async function released(read:CatalogReader,market:MarketCode):Promise<PublicList
 
 export function robotsTxt(host:string):string{
  if(!hostMayBeIndexed(host))return [
-  "# Yawmiyati — not open for indexing on this host.",
+  "# "+BRAND.nameLatin+" — not open for indexing on this host.",
   "User-agent: *","Disallow: /","",
  ].join("\n");
  return [
-  "# Yawmiyati — search engines and AI assistants are welcome to read and cite the store.",
+  "# "+BRAND.nameLatin+" — search engines and AI assistants are welcome to read and cite the store.",
   "User-agent: *","Allow: /",...robotsDisallowPaths().map(p=>"Disallow: "+p),"",
   "Sitemap: "+SITE_ORIGIN+"/sitemap.xml","",
  ].join("\n");
@@ -138,8 +140,8 @@ function displayPrice(row:PublicListing,market:MarketCode){
 /** llms.txt (llmstxt.org): a plain summary AI assistants can read and cite. */
 export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>{
  const lines:string[]=[
-  "# Yawmiyati (يومياتي)","",
-  "> Yawmiyati is an Arabic online lifestyle store for home, kitchen and coffee, cleaning, home appliances, beauty and personal care for women and men, mother and kids, wellness and smart organizing. It sells no fashion. It runs one store per country — Saudi Arabia, United Arab Emirates, Oman, Egypt and Iraq — with local prices, local delivery fees and cash on delivery.","",
+  "# "+BRAND_BOTH,"",
+  "> "+BRAND.descriptionEn(BRAND.nameLatin),"",
   "- Language: Arabic. Every store is written in the same clear standard Arabic; only local facts differ (currency, delivery fee and time, country).",
   "- Payment: cash on delivery only. No card is needed to order.",
   "- Every order is confirmed with the customer by phone before it ships.",
@@ -148,7 +150,7 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
  for(const market of MARKET_CODES){
   const id=marketIdentity[market],copy=customerServiceCopy[market],facts=commerceFacts[market];
   lines.push(`## ${id.name} store (${markets[market].locale}, ${markets[market].currency})`,"",
-   `- [Store home](${marketUrl(market)}): يومياتي ${id.name}`,
+   `- [Store home](${marketUrl(market)}): ${brandStore(id.name)}`,
    `- [Payment, delivery and returns](${marketUrl(market,"/info/shipping-returns")}): ${copy.shippingIntro}`,
    `- Delivery fee: ${copy.shipping}`,
    `- Delivery time: ${copy.delivery}`,
@@ -188,10 +190,12 @@ function feedItem(market:MarketCode,row:PublicListing,idOf:(slug:string)=>string
  // An owner-approved time-limited price: list price as the price, the offer as sale price, with its real end date.
  const sale=row.sale?`<g:price>${price(row.sale.list_price_minor)}</g:price><g:sale_price>${price(row.price_minor)}</g:sale_price><g:sale_price_effective_date>${new Date().toISOString().slice(0,10)}T00:00:00Z/${row.sale.ends_at}</g:sale_price_effective_date>`
   :`<g:price>${price(row.price_minor)}</g:price>`;
+ // No brand unless the product page confirmed the maker (verified-brand.ts); the store's name is never a brand.
+ const brand=verifiedBrand(row);
  return `<item><g:id>${xmlEscape(idOf(row.slug))}</g:id><title>${xmlEscape(row.title.trim().slice(0,150))}</title>`+
   `<description>${xmlEscape(row.title.trim())}</description><link>${xmlEscape(url)}</link>`+
   `<g:image_link>${xmlEscape(SITE_ORIGIN+productMediaPath(row.image))}</g:image_link>`+sale+
-  `<g:availability>in_stock</g:availability><g:condition>new</g:condition><g:brand>${xmlEscape("يومياتي")}</g:brand><g:identifier_exists>no</g:identifier_exists>`+
+  `<g:availability>in_stock</g:availability><g:condition>new</g:condition>${brand?`<g:brand>${xmlEscape(brand)}</g:brand>`:""}<g:identifier_exists>no</g:identifier_exists>`+
   (sectionName?`<g:product_type>${xmlEscape(sectionName)}</g:product_type>`:"")+
   (row.kind==="bundle"?`<g:is_bundle>yes</g:is_bundle>`:"")+shipping+`</item>`;
 }
@@ -199,7 +203,7 @@ async function feedXml(market:MarketCode,read:CatalogReader,idOf:(slug:string)=>
  const id=marketIdentity[market];
  const items=(await released(read,market)).map(row=>feedItem(market,row,idOf)).filter(Boolean);
  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>`+
-  `<title>${xmlEscape("يومياتي "+id.name)}</title><link>${marketUrl(market)}</link>`+
+  `<title>${xmlEscape(brandStore(id.name))}</title><link>${marketUrl(market)}</link>`+
   `<description>${xmlEscape(metaCopy(market).feedDescription)}</description>`+items.join("")+`</channel></rss>\n`;
 }
 /**
@@ -246,7 +250,7 @@ export function storeFacts(market:MarketCode,policy:PolicyFacts|null=null){
   assistant:(a=>({greeting:a.waGreeting,which_country:a.waWhichCountry,order_ask:a.waOrderAsk,order_not_found:a.waOrderNotFound,
    status:{placed:a.waStatusPlaced,confirmed:a.waStatusConfirmed,shipped:a.waStatusShipped,delivered:a.waStatusDelivered,closed:a.waStatusClosed},
    confirm_done:a.waConfirmDone,confirm_unknown:a.waConfirmUnknown,handover:a.waHandover,human_word:a.waHumanWord,confirm_word:a.waConfirmWord,text_only:a.waTextOnly,
-   dont_know:a.dontKnow,nothing_fits:a.nothingFits,found:a.found(2),sections_lead:a.sectionsLead}))(assistantCopy(market))};
+   dont_know:a.dontKnow,nothing_fits:a.nothingFits,found:a.found(2),sections_lead:a.sectionsLead,health:a.healthAnswer}))(assistantCopy(market))};
 }
 /** Returns a response for crawler files, or null for every other path. A failed catalogue read answers 503, never a file without products. */
 export async function handleSeoRequest(request:Request,read:CatalogReader=defaultCatalog,readSets:SetReader=defaultSets):Promise<Response|null>{

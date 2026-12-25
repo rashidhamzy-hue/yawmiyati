@@ -12,7 +12,11 @@ export type MarketCommerceFacts={
  readonly flatShipping:string|null;
  /** Range when the fee varies by area (Egypt). */
  readonly shippingRange:{readonly min:string;readonly max:string}|null;
- /** Business days from confirmation to delivery, or null when not published. */
+ /**
+  * Days from confirmation to delivery, or null when no time is confirmed (owner, 25 Dec 2026: no time is shown without a
+  * record). The record for sa, ae and eg is docs/archive/SUPPLIER-POLICIES-2026-11-20.md; it gives none for om and iq.
+  * The sentences and the citation are in customer-service-copy.ts.
+  */
  readonly deliveryDays:{readonly min:number;readonly max:number}|null;
  /** Return window in days for any reason, or null when not offered/published. */
  readonly returnDays:number|null;

@@ -1,24 +1,27 @@
 import type {MarketCode} from "./markets";
-import {marketLocal,BRAND} from "./market-local";
+import {marketLocal} from "./market-local";
+import {BRAND,brandStore} from "../brand";
+/** The brand word, written into each phrase below: `${B}` is the name (src/lib/brand.ts). */
+const B=BRAND.nameAr;
 /**
  * Words of the store frame: navigation, footer, consent prompt, order form, not-found and error pages.
  * One text for all five markets (docs/ARABIC-STYLE.md); a market changes only the local words taken from
  * market-local.ts (here: what a mobile number is called). Part of the market dictionary (dictionary.ts).
  */
 /** The footer's rights line for a year. */
-export const rightsLine=(year:number)=>"© "+year+" يومياتي. جميع الحقوق محفوظة.";
+export const rightsLine=(year:number)=>"© "+year+` ${B}. جميع الحقوق محفوظة.`;
 const build=(market:MarketCode)=>{
  const phone=marketLocal[market].phone,bare=phone.replace(/^ال/,"");
  return {
  skip:"الانتقال إلى المحتوى",mainNav:"التنقل الرئيسي",mobileMenu:"القائمة",openMenu:"فتح القائمة",closeMenu:"إغلاق القائمة",
- openSearch:"فتح البحث في يومياتي",quickNav:"التنقل السريع",
+ openSearch:`فتح البحث في ${B}`,quickNav:"التنقل السريع",
  navSections:"الأقسام",navAll:"كل المنتجات",navOffers:"العروض",navStory:"قصتنا",navFaq:"الأسئلة الشائعة",
  tabHome:"الرئيسية",tabSections:"الأقسام",tabSearch:"البحث",tabAsk:"اسأل",
- homeOf:(name:string)=>"يومياتي "+name+"، الصفحة الرئيسية",countryCurrency:(country:string,currency:string)=>"البلد والعملة: "+country+"، "+currency,
- brand:BRAND,chooserTitle:"اختر بلد التوصيل",chooserHeadline:"تفاصيل صغيرة تجمّل يومك",
+ homeOf:(name:string)=>brandStore(name)+"، الصفحة الرئيسية",countryCurrency:(country:string,currency:string)=>"البلد والعملة: "+country+"، "+currency,
+ brand:B,chooserTitle:"اختر بلد التوصيل",chooserHeadline:BRAND.slogan,
  chooserLead:"متجر للبيت والمطبخ والعناية وكل ما تحتاج إليه العائلة. لكل بلد متجره وعملته، والدفع نقدًا عند الاستلام.",
  chooserHint:"هل تقيم خارج هذه البلدان؟ يمكنك التصفّح والطلب لأهلك داخل أي بلد منها.",
- chooserPhotoAlt:"ركن منزلي هادئ بألوان دافئة ومزهرية ورد مجفّف",chooserLast:"آخر زيارة",chooserStoresLabel:"متاجر يومياتي",
+ chooserPhotoAlt:"ركن منزلي هادئ بألوان دافئة ومزهرية ورد مجفّف",chooserLast:"آخر زيارة",chooserStoresLabel:`متاجر ${B}`,
  chooserCod:"الدفع عند الاستلام",
  deliversIn:(name:string)=>"التوصيل داخل "+name,
  placeOtherStore:(here:string,there:string)=>"أنت في "+there+"، وهذا المتجر يوصّل داخل "+here+" فقط.",placeGoToStore:(there:string)=>"انتقل إلى متجر "+there,
@@ -28,7 +31,7 @@ const build=(market:MarketCode)=>{
  formGiftNote:"مَن يستلم الطلب هو مَن يدفع عند الاستلام، فتأكّد من أنه يعلم بالطلب، واكتب رقم "+bare+"ه.",
  errPhoneOtherCountry:(here:string,there:string)=>"هذا الرقم من "+there+"، وهذا المتجر يوصّل داخل "+here+" فقط. اكتب رقم مَن سيستلم الطلب داخل "+here+"، أو انتقل إلى متجر "+there+".",
  chooseCountry:"اختر بلد التوصيل",countryNote:"يعرض كل متجر منتجات بلده وأسعاره.",storeOf:(name:string)=>"متجر "+name,
- footerLinks:"روابط المتجر",footerDiscover:"اكتشف يومياتي",footerBySection:"تسوّق حسب القسم",footerOffers:"العروض والأطقم",footerHelp:"مركز المساعدة",
+ footerLinks:"روابط المتجر",footerSocial:"تابعنا",footerDiscover:`اكتشف ${B}`,footerBySection:"تسوّق حسب القسم",footerOffers:"العروض والأطقم",footerHelp:"مركز المساعدة",
  footerPolicies:"السياسات والبلدان",footerInfo:"معلومات تهمّك",footerShipping:"الدفع والتوصيل والاسترجاع",footerPrivacy:"سياسة الخصوصية",footerTerms:"شروط الاستخدام",
  // The year is never typed in (words audit, 25 Dec 2026): it is the year of the moment the page is made.
  rights:rightsLine(new Date().getUTCFullYear()),
@@ -40,7 +43,7 @@ const build=(market:MarketCode)=>{
  consentAccept:"أوافق",consentDecline:"أرفض",consentMore:"خيارات",consentLess:"إخفاء",
  notFoundBadge:"404 · الصفحة غير موجودة",notFoundTitle:"هذه الصفحة غير موجودة",notFoundBody:"ربما تغيّر الرابط أو لم تعد الصفحة متاحة. عد إلى الرئيسية أو تصفّح الأقسام.",notFoundBodySite:"ربما تغيّر الرابط أو لم تعد الصفحة متاحة. اختر متجر بلدك لتبدأ التسوّق.",
  notFoundHome:"العودة إلى الرئيسية",notFoundBrowse:"تصفّح الأقسام",notFoundAlt:"تفاصيل منزلية دافئة",
- errorTitle:"حدث خطأ غير متوقع",errorBody:"تعذّر عرض الصفحة الآن. حاول مرة أخرى أو عد إلى الرئيسية.",errorRetry:"إعادة المحاولة",errorHome:"العودة إلى يومياتي",
+ errorTitle:"حدث خطأ غير متوقع",errorBody:"تعذّر عرض الصفحة الآن. حاول مرة أخرى أو عد إلى الرئيسية.",errorRetry:"إعادة المحاولة",errorHome:`العودة إلى ${B}`,
  formTitle:"بيانات التوصيل",formCod:"الدفع نقدًا عند الاستلام",formCall:"نتصل بك لتأكيد الطلب قبل الشحن",formNoCard:"لا حاجة إلى بطاقة أو حساب",
  formName:"الاسم الكامل",formPhone:"رقم "+phone,formCity:"المدينة",formAddress:"العنوان بالتفصيل",formAddressHint:"الحي، الشارع، رقم المبنى أو أقرب معلم",formNote:"ملاحظة لمندوب التوصيل (اختيارية)",
  errName:"اكتب الاسم الكامل",errNameDigits:"اكتب الاسم بالحروف فقط، دون أرقام",errPhoneRequired:"نحتاج إلى رقم "+phone+" لتأكيد الطلب",errPhone:(example:string)=>"رقم "+phone+" غير صحيح. مثال: "+example,

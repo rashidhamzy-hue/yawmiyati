@@ -1,8 +1,8 @@
 @import "tailwindcss" source(none);
 @source "../src";
-/* Unused shadcn primitives (only button is imported by the store): keep their classes out of the CSS. */
+/* Unused shadcn primitives (nothing in the store imports them; its buttons are the btn-* classes below): keep their
+   classes out of the CSS. */
 @source not "./components/ui";
-@source "./components/ui/button.tsx";
 @import "tw-animate-css";
 /* Self-hosted variable fonts (one file per family and script covers every weight).
    Display: El Messiri (warm, calligraphic headings). Body: Readex Pro (calm, highly legible UI text). */
@@ -21,12 +21,17 @@
 @theme inline {
   --font-sans: "Readex Pro Variable", "Yawmiyati Fallback", "Noto Sans Arabic", "Geeza Pro", "Segoe UI", Tahoma, system-ui, sans-serif;
   --font-display: "El Messiri Variable", "Readex Pro Variable", "Yawmiyati Fallback", "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, serif;
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
-  --radius-2xl: calc(var(--radius) + 8px);
-  --radius-3xl: calc(var(--radius) + 12px);
+  /* One radius scale (docs/DESIGN-SYSTEM.md, "Radius"). Tailwind's own steps are switched off: rounded-xl, rounded-2xl
+     and a bare `rounded` draw nothing, so a corner can only be rounded-mark, -control, -card, -media, -full or -none. */
+  --radius-*: initial;
+  --radius-mark: var(--r-mark);
+  --radius-control: var(--r-control);
+  --radius-card: var(--r-card);
+  --radius-media: var(--r-media);
+  /* Three sizes the type scale lacked (they were written as text-[11px], text-[13px], text-[15px]): size only. */
+  --text-2xs: .6875rem;
+  --text-note: .8125rem;
+  --text-body: .9375rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-heading: var(--heading);
@@ -80,7 +85,13 @@
      black only for the wordmark (the brand's own logo colour). Black is never a button or a filled badge.
      Every text/background pair used is checked for WCAG AA by scripts/contrast.cjs (CI and design-qa.cjs).
      docs/DESIGN-SYSTEM.md lists what each token is for. Set colours here, never in a component. */
-  --radius: 0.875rem;
+  /* Corners: a flag or a tiny mark; a field, a thumbnail-sized control, a small note; a card, tile, sheet or panel;
+     a hero, a banner or a page-level panel. Pills (buttons, chips, round icons) are rounded-full. */
+  --r-mark: 2px;
+  --r-control: .75rem;
+  --r-card: 1.25rem;
+  --r-media: 1.75rem;
+  --r-pill: 999px;
   --background: oklch(0.982 0.005 80);
   --foreground: oklch(0.34 0.06 355);
   /* Section and page headings: a deeper berry, so the page has colour without losing weight. */
@@ -128,6 +139,8 @@
   --sidebar-ring: var(--ring);
   --shadow-soft: 0 1px 2px color-mix(in oklab, var(--foreground) 5%, transparent), 0 10px 28px -18px color-mix(in oklab, var(--foreground) 28%, transparent);
   --shadow-lift: 0 2px 6px color-mix(in oklab, var(--foreground) 6%, transparent), 0 22px 44px -24px color-mix(in oklab, var(--foreground) 38%, transparent);
+  /* The shadow of a bar fixed to the bottom edge (tab bar, buy bar, order bar): it falls upwards. */
+  --shadow-bar: 0 -6px 24px color-mix(in oklab, var(--foreground) 8%, transparent);
   --gradient-hero: linear-gradient(to left, color-mix(in oklab, var(--photo-scrim) 82%, transparent), color-mix(in oklab, var(--photo-scrim) 52%, transparent) 58%, color-mix(in oklab, var(--photo-scrim) 18%, transparent));
   /* Spacing rhythm used by page sections. */
   --section-gap: clamp(2rem, 5vw, 3.5rem);
@@ -155,11 +168,19 @@
 }
 
 @utility shadow-soft { box-shadow: var(--shadow-soft); }
+@utility shadow-lift { box-shadow: var(--shadow-lift); }
+@utility shadow-bar { box-shadow: var(--shadow-bar); }
 @utility bg-hero-fade { background-image: var(--gradient-hero); }
 @utility tap { min-height: 44px; min-width: 44px; }
+/* THE BUTTON SET (docs/DESIGN-SYSTEM.md, "Buttons"). Every button and every link dressed as one takes one of these:
+   btn-primary (the main action), btn-outline (the second action), btn-quiet (a soft action), btn-link (a text action),
+   btn-icon (an icon alone). All are pills with a tap target of at least 44 px; the focus ring is the one global ring
+   below. Modifiers: btn-compact (44 px, for a dense row, a toolbar, the hero and the owner's pages), btn-photo (over a
+   photograph), btn-danger (an action that removes or switches off). `scripts/style-census.mjs --check` fails a button
+   that paints its own fill or frame instead. */
 @utility btn-primary {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  min-height: 52px; padding: 0 1.5rem; border-radius: 999px; font-weight: 700; font-size: 1rem;
+  min-height: 52px; padding: 0 1.5rem; border-radius: var(--r-pill); font-weight: 700; font-size: 1rem;
   background: var(--primary); color: var(--primary-foreground); transition: background-color .2s, transform .2s;
   &:hover { background: var(--primary-hover); }
   &:active { transform: scale(.98); }
@@ -167,19 +188,47 @@
 }
 @utility btn-outline {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  min-height: 48px; padding: 0 1.5rem; border-radius: 999px; font-weight: 700;
-  border: 1.5px solid var(--primary); color: var(--primary); background: transparent;
+  min-height: 48px; padding: 0 1.5rem; border-radius: var(--r-pill); font-weight: 700;
+  border: 1.5px solid var(--primary); color: var(--primary); background: transparent; transition: background-color .2s;
   &:hover { background: var(--blush); }
+  &:disabled { opacity: .5; }
 }
 @utility btn-quiet {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
-  min-height: 44px; padding: 0 1rem; border-radius: 999px; font-weight: 600; font-size: .875rem;
+  min-height: 44px; padding: 0 1rem; border-radius: var(--r-pill); font-weight: 600; font-size: .875rem;
   background: var(--primary-soft); color: var(--foreground); transition: background .2s;
   &:hover { background: var(--accent); }
+  &:disabled { opacity: .5; }
 }
-@utility ym-card { border-radius: 1.25rem; border: 1px solid var(--border); background: var(--card); }
+/* A text action: no fill, no frame, still a 44 px target. */
+@utility btn-link {
+  display: inline-flex; align-items: center; justify-content: center; gap: .375rem;
+  min-height: 44px; padding: 0 .25rem; border-radius: var(--r-pill); font-weight: 700; font-size: .875rem;
+  color: var(--primary); background: transparent;
+  &:hover { text-decoration: underline; text-underline-offset: 4px; }
+  &:disabled { opacity: .5; }
+}
+/* An icon alone: a 44 px round target. */
+@utility btn-icon {
+  display: inline-grid; place-items: center; flex: none;
+  min-height: 44px; min-width: 44px; border-radius: var(--r-pill);
+  color: var(--foreground); background: transparent; transition: background-color .2s, color .2s;
+  &:hover { background: var(--primary-soft); }
+}
+/* Modifiers, written after the buttons so they win. */
+@utility btn-compact { min-height: 44px; padding-inline: 1rem; font-size: .875rem; }
+@utility btn-danger { border-color: var(--destructive); color: var(--destructive);
+  &:hover { background: color-mix(in oklab, var(--destructive) 8%, transparent); }
+}
+@utility btn-photo { background: var(--photo-foreground); color: var(--foreground); border-color: transparent;
+  &:hover { background: var(--photo-accent); }
+}
+@utility btn-photo-outline { background: transparent; color: var(--photo-foreground); border-color: color-mix(in oklab, var(--photo-foreground) 60%, transparent);
+  &:hover { background: color-mix(in oklab, var(--photo-foreground) 12%, transparent); }
+}
+@utility ym-card { border-radius: var(--r-card); border: 1px solid var(--border); background: var(--card); }
 @utility ym-chip {
-  display: inline-flex; align-items: center; gap: .35rem; min-height: 28px; padding: 0 .7rem; border-radius: 999px;
+  display: inline-flex; align-items: center; gap: .35rem; min-height: 28px; padding: 0 .7rem; border-radius: var(--r-pill);
   font-size: .75rem; font-weight: 600; line-height: 1; background: var(--primary-soft); color: var(--foreground); white-space: nowrap;
 }
 /* ym-chip-ink keeps its name from the monochrome days: it is the filled berry chip (a set, the selected filter). */
@@ -187,6 +236,24 @@
 @utility ym-chip-sand { background: var(--accent); color: var(--accent-foreground); }
 /* Offers only: sale and "عرض" badges, the daily-offers countdown, free-delivery labels. */
 @utility ym-chip-gold { background: var(--gold); color: var(--gold-foreground); }
+/* A choice the shopper taps (a filter, a sort, a sub-section, a suggested question): the chip at tap size. The chosen
+   one adds ym-option-on. */
+@utility ym-option {
+  display: inline-flex; align-items: center; justify-content: center; gap: .375rem; flex: none;
+  min-height: 44px; padding: 0 1rem; border-radius: var(--r-pill); border: 1px solid var(--border);
+  font-size: .875rem; font-weight: 600; background: var(--card); color: var(--foreground); white-space: nowrap;
+  transition: background-color .2s, border-color .2s;
+  &:hover { border-color: var(--primary); }
+  &:disabled { opacity: .5; }
+}
+@utility ym-option-on { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+/* A row of a menu (the country list in the header): the current one is marked by aria-current. */
+@utility ym-menu-row {
+  display: flex; align-items: center; gap: .75rem; min-height: 48px; padding: .5rem .75rem; border-radius: var(--r-control);
+  font-size: .875rem; color: var(--foreground); transition: background-color .2s;
+  &:hover { background: var(--primary-soft); }
+  &[aria-current="page"] { background: var(--primary-soft); font-weight: 700; color: var(--primary); }
+}
 @utility ym-eyebrow { font-size: .75rem; font-weight: 600; letter-spacing: 0; color: var(--muted-foreground); }
 @utility ym-h1 { font-family: var(--font-display); font-weight: 700; color: var(--heading); font-size: clamp(1.75rem, 1.2rem + 2.6vw, 3rem); line-height: 1.3; }
 @utility ym-h2 { font-family: var(--font-display); font-weight: 700; color: var(--heading); font-size: clamp(1.375rem, 1.1rem + 1.3vw, 2rem); line-height: 1.35; }
@@ -194,12 +261,25 @@
 @utility ym-body { font-size: .9375rem; line-height: 1.9; color: var(--muted-foreground); }
 /* Prices in berry rose (1 Dec): the store's colour where the eye lands; an offer price keeps the saffron of --sale. */
 @utility ym-price { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--primary); }
+/* The price that leads a page (product page, offer page). */
+@utility ym-price-lg { font-size: 1.75rem; line-height: 1; }
+/* The wordmark in the header: black, El Messiri, growing with the phone's width. */
+@utility ym-wordmark { font-family: var(--font-display); font-weight: 800; letter-spacing: -.025em; color: var(--wordmark); font-size: 1.45rem;
+  @media (min-width: 360px) { font-size: 1.6rem; }
+  @media (min-width: 380px) { font-size: 1.8rem; }
+  @media (min-width: 640px) { font-size: 2rem; }
+}
+/* The headline over the home page's photograph. */
+@utility ym-display { font-family: var(--font-display); font-weight: 800; line-height: 1.25; font-size: clamp(1.45rem, 7vw, 1.7rem);
+  @media (min-width: 640px) { font-size: 2.25rem; }
+  @media (min-width: 1024px) { font-size: 3.6rem; }
+}
 @utility ym-section { margin-inline: auto; max-width: 80rem; padding-inline: 1rem; padding-block: calc(var(--section-gap) / 2);
   @media (min-width: 640px) { padding-inline: 1.5rem; }
   @media (min-width: 1024px) { padding-inline: 2rem; }
 }
 @utility ym-skeleton {
-  border-radius: .75rem; background: linear-gradient(100deg, var(--muted) 30%, color-mix(in oklab, var(--muted) 55%, var(--card)) 50%, var(--muted) 70%);
+  border-radius: var(--r-control); background: linear-gradient(100deg, var(--muted) 30%, color-mix(in oklab, var(--muted) 55%, var(--card)) 50%, var(--muted) 70%);
   background-size: 200% 100%; animation: ym-shimmer 1.4s ease-in-out infinite;
 }
 /* scroll-padding keeps the first card on the page margin: without it the snap pulls the card to the screen edge. */
@@ -209,15 +289,19 @@
 }
 @keyframes ym-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
 @utility field {
-  width: 100%; min-height: 48px; padding: .5rem 1rem; border-radius: .75rem;
+  width: 100%; min-height: 48px; padding: .5rem 1rem; border-radius: var(--r-control);
   border: 1px solid var(--input); background: var(--card);
   &:focus { outline: 2px solid var(--ring); outline-offset: 1px; }
 }
 
 /* Yawmiyati storefront accessibility and editorial polish */
 html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
-:where(a,button,input,textarea,select,summary):focus-visible { outline: 2px solid var(--color-ring); outline-offset: 3px; border-radius: 6px; }
-.skip-link { position: fixed; z-index: 100; top: -100px; right: 12px; border-radius: 12px; padding: 12px 18px; background: var(--primary); color: var(--primary-foreground); }
+/* The one focus ring: berry, 2 px, 3 px away. It follows the element's own corners (it no longer squares a pill). */
+:where(a,button,input,textarea,select,summary):focus-visible { outline: 2px solid var(--color-ring); outline-offset: 3px; }
+/* Over a photograph the ring is the photograph's own light colour, and a menu row keeps it inside the row. */
+.btn-photo:focus-visible, .btn-photo-outline:focus-visible { outline-color: var(--photo-foreground); }
+.ym-menu-row:focus-visible { outline-offset: -2px; }
+.skip-link { position: fixed; z-index: 100; top: -100px; right: 12px; border-radius: var(--r-control); padding: 12px 18px; background: var(--primary); color: var(--primary-foreground); }
 .skip-link:focus { top: 12px; }
 summary::-webkit-details-marker { display: none; }
 /* Footer link groups (StoreChrome.tsx, FooterGroup): closed accordions on phones; from 640 px the links always show,
@@ -263,15 +347,15 @@ summary::-webkit-details-marker { display: none; }
 
 /* Premium mobile commerce: keep the photograph immersive without masking the subject. */
 .store-hero-editorial { margin-inline: auto; }
-.store-hero-editorial .bg-hero-fade { background-image: linear-gradient(to left, rgba(23,24,21,.76), rgba(23,24,21,.30) 68%, rgba(23,24,21,.08)); }
+.store-hero-editorial .bg-hero-fade { background-image: linear-gradient(to left, color-mix(in oklab, var(--photo-scrim) 76%, transparent), color-mix(in oklab, var(--photo-scrim) 30%, transparent) 68%, color-mix(in oklab, var(--photo-scrim) 8%, transparent)); }
 @media (max-width: 639px) {
- .store-hero-editorial { margin: 10px 12px 0; border-radius: 24px; }
+ .store-hero-editorial { margin: 10px 12px 0; border-radius: var(--r-media); }
  .store-hero-editorial > img { object-position: 47% center; }
- .store-hero-editorial .bg-hero-fade { background-image: linear-gradient(to top, rgba(23,24,21,.87), rgba(23,24,21,.50) 48%, rgba(23,24,21,.12)); }
+ .store-hero-editorial .bg-hero-fade { background-image: linear-gradient(to top, color-mix(in oklab, var(--photo-scrim) 87%, transparent), color-mix(in oklab, var(--photo-scrim) 50%, transparent) 48%, color-mix(in oklab, var(--photo-scrim) 12%, transparent)); }
  .store-hero-editorial > div:last-child { justify-content: flex-end; }
 }
 @media (min-width: 640px) {
- .store-hero-editorial { margin: 16px auto 0; width: calc(100% - 48px); max-width: 1280px; border-radius: 28px; }
+ .store-hero-editorial { margin: 16px auto 0; width: calc(100% - 48px); max-width: 1280px; border-radius: var(--r-media); }
 }
 @media (min-width: 1024px) {
  .store-hero-editorial { width: calc(100% - 64px); }
@@ -299,7 +383,7 @@ summary::-webkit-details-marker { display: none; }
 .ym-order-bar {
   position: fixed; inset-inline: 0; bottom: 0; z-index: 56; border-top: 1px solid var(--border); background: var(--background);
   padding: .625rem max(1rem, env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + .625rem) max(1rem, env(safe-area-inset-right));
-  box-shadow: 0 -6px 24px rgba(60, 30, 40, .08);
+  box-shadow: var(--shadow-bar);
 }
 
 /* The country bar fills the space the server kept for it (visitor-country.ts), whatever its text length. */

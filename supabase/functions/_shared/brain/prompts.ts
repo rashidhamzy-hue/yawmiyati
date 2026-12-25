@@ -1,6 +1,7 @@
 // Prompts and output validators. Supplier text is UNTRUSTED: it is passed as data
 // inside <product> tags and the model is told to ignore instructions in it.
 // Every model answer is validated here before anything is stored or used.
+import { BRAND_BOTH } from "../brand.ts";
 import { decimalToMinor, type MarketFacts } from "./markets.ts";
 import { STORE_CATEGORIES, type StoreCategory } from "./selection.ts";
 import type { CompetitorEvidence } from "./economics.ts";
@@ -168,7 +169,7 @@ export type ContentContext = { category: StoreCategory | null; piecesVerified: n
 export const WRITER_RULES_VERSION = "2026-12-10a";
 
 export function contentPrompt(o: OfferRow, m: MarketFacts, ctx: ContentContext) {
-  const system = `You write product pages for Yawmiyati (يومياتي), an Arabic household store for everyone (men, women and families) in ${m.countryName}.
+  const system = `You write product pages for ${BRAND_BOTH}, an Arabic household store for everyone (men, women and families) in ${m.countryName}.
 ${ARABIC_VOICE}
 Every word is yours. Never copy or closely paraphrase a sentence from the product data, a supplier, a manufacturer or another shop: read them for facts only.
 Hard rules:

@@ -1,5 +1,5 @@
 /**
- * DESIGN ONLY (25 Dec 2026): not wired to any database, job or route. See docs/handoff/ADS-READINESS.md, section 6.
+ * DESIGN ONLY (25 Dec 2026): not wired to any database, job or route. See docs/handoff/ADS-READINESS.md, section 7.
  *
  * A cash-on-delivery store earns on DELIVERED orders, not on placed ones: a campaign that brings orders people refuse
  * at the door looks good on "Purchase" and loses money. So when an order's status later becomes delivered, refused or

@@ -12,6 +12,9 @@
  */
 import { useEffect, useState } from "react";
 import type { MarketCode } from "./markets";
+import { ownerAccessToken } from "./owner-session";
+import { PRODUCTION_HOSTS } from "../seo/indexing";
+import { brandHost } from "../brand";
 import { parseOfferVersion, type ApprovedOfferVersion } from "./offer-version";
 
 export type OfferSourceState =
@@ -25,12 +28,27 @@ export const offerFixturesRequested = import.meta.env.VITE_YAWMIYATI_OFFER_FIXTU
 export function previewCatalogHostAllowed(hostname:string):boolean {
   return hostname === "id-preview--6bc552b8-1629-4a0b-8706-8bc21c5c1279.lovable.app" || hostname === "preview--souq-of-saudi.lovable.app" || hostname === "preview-catalog.test";
 }
+/** The store's public addresses: the production hosts of the indexing rules, and any other name under the store's domains. */
+export function productionHost(hostname:string):boolean {
+ const host=hostname.toLowerCase().replace(/\.$/,"");
+ return PRODUCTION_HOSTS.includes(host)||brandHost(host);
+}
+/**
+ * Who may open the sample catalogue (owner, 25 Dec 2026: "allow it only on staging and for the signed-in owner"):
+ * anyone on a host that is not the store's public address (staging, a preview, a local build), and on the public
+ * address only a tab that holds the owner's own session from /admin (owner-session.ts).
+ */
+export function previewCatalogAllowed(hostname:string,ownerSignedIn:boolean):boolean {
+ return ownerSignedIn||!productionHost(hostname);
+}
 /** Explicit review session also works when Lovable uses a different iframe hostname.
  * Never auto-enables on a published storefront. Session storage is per tab/origin.
  * This is a display switch, not authentication; samples must contain no secrets.
+ * On the store's public address `?catalog=preview` does nothing for a visitor: see previewCatalogAllowed.
  */
 export function previewCatalogActive():boolean {
  if(typeof window==="undefined")return false;
+ if(!previewCatalogAllowed(window.location.hostname,ownerAccessToken()!==null))return false;
  try {
   const mode=new URLSearchParams(window.location.search).get("catalog");
   if(mode==="preview"){try{window.sessionStorage.setItem("yawmiyati-catalog-preview","1");}catch{}return true;}

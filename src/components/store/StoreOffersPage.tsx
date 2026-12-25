@@ -46,7 +46,7 @@ function AddSet({market,set,wide=false,compact=false}:{market:MarketCode;set:Res
  */
 function Pieces({set,size}:{set:Resolved;size:"card"|"page"}){
  const n=set.parts.length;
- return <div className={"grid gap-1.5 overflow-hidden rounded-2xl bg-surface "+(n===3?"grid-cols-[2fr_1fr] grid-rows-2 aspect-[3/2]":n>=4?"grid-cols-2 grid-rows-2 aspect-square":"grid-cols-2 aspect-[2/1]")} data-set-cover={n}>
+ return <div className={"grid gap-1.5 overflow-hidden rounded-card bg-surface "+(n===3?"grid-cols-[2fr_1fr] grid-rows-2 aspect-[3/2]":n>=4?"grid-cols-2 grid-rows-2 aspect-square":"grid-cols-2 aspect-[2/1]")} data-set-cover={n}>
   {set.parts.slice(0,4).map((p,i)=><div key={p.row.listing_id} className={"min-h-0 overflow-hidden bg-card p-2 sm:p-3 "+(n===3&&i===0?"row-span-2":"")}>{p.row.image&&<img src={productMediaPath(p.row.image,360)} srcSet={productMediaSrcSet(p.row.image)} sizes={size==="page"?"(min-width: 1024px) 560px, 100vw":"(min-width: 1024px) 280px, 50vw"} alt={p.row.title} width={360} height={360} loading={size==="page"?"eager":"lazy"} decoding="async" className="h-full w-full object-contain"/>}</div>)}
  </div>;
 }
@@ -76,7 +76,7 @@ export function StoreOffersPage({market}:{market:MarketCode}){
   <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8" data-offers-page="">
    <nav aria-label={copy.breadcrumb} className="mb-3 text-sm text-muted-foreground"><a href={"/"+market} className="hover:underline">{copy.breadcrumbHome}</a> / {copy.offersNav}</nav>
    <header className="max-w-2xl"><h1 className="ym-h1">{copy.offersTitle}</h1><p className="ym-body mt-2">{copy.offersIntro}</p></header>
-   {offers.free_delivery&&rows.length>0&&<p className="mt-5 flex items-center gap-3 rounded-2xl bg-primary px-4 py-3.5 text-sm font-semibold text-primary-foreground" data-free-delivery-banner=""><Truck className="h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden="true"/>{copy.freeDeliveryFrom(formatPrice(offers.free_delivery.threshold_minor,market))}</p>}
+   {offers.free_delivery&&rows.length>0&&<p className="mt-5 flex items-center gap-3 rounded-card bg-primary px-4 py-3.5 text-sm font-semibold text-primary-foreground" data-free-delivery-banner=""><Truck className="h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden="true"/>{copy.freeDeliveryFrom(formatPrice(offers.free_delivery.threshold_minor,market))}</p>}
    <div className="-mx-4 sm:-mx-6 lg:-mx-8"><DailyOffersSection market={market} lead/></div>
    {catalog.state==="loading"&&<div className="mt-8"><GridSkeleton count={8}/></div>}
    {catalog.state==="error"&&<CatalogUnavailable market={market} onRetry={catalog.retry}/>}
@@ -127,7 +127,7 @@ function SetBuy({market,set}:{market:MarketCode;set:Resolved}){
   <p role="status" aria-live="polite" className={"flex min-h-6 items-center gap-2 text-sm font-medium text-success "+(added?"":"invisible")}><Check className="h-4 w-4" aria-hidden="true"/>{copy.addedToCart} · <a href={"/"+market+"/cart"} className="underline underline-offset-4">{copy.viewCart}</a></p>
   <div data-buy-bar="" aria-hidden={!pinned} className={"ym-order-bar transition-transform duration-200 md:hidden "+(pinned?"translate-y-0":"translate-y-full")}>
    <div className="mx-auto flex max-w-xl items-center gap-3">
-    <div className="min-w-0 flex-1"><p className="truncate text-[11px] text-muted-foreground">{copy.setPieces(set.parts.length)}</p><p className="ym-price text-lg leading-6">{formatPrice(set.bundle.price_minor,market)}</p></div>
+    <div className="min-w-0 flex-1"><p className="truncate text-2xs text-muted-foreground">{copy.setPieces(set.parts.length)}</p><p className="ym-price text-lg leading-6">{formatPrice(set.bundle.price_minor,market)}</p></div>
     <button type="button" tabIndex={pinned?0:-1} className="btn-primary min-w-[9.5rem] flex-none" onClick={()=>add(true)}>{copy.orderNow}</button>
    </div>
   </div>
@@ -140,14 +140,14 @@ function SetPiece({market,part,page,index}:{market:MarketCode;part:{row:PublicLi
  const copy=shopCopy(market),href=productHref(market,part.row.slug),line=page?(page.benefit_line||page.subtitle):"";
  const image=page?.images[0]?.id??part.row.image;
  return <li className="ym-card flex min-w-0 gap-4 p-3 sm:p-4 md:flex-col md:gap-0 md:overflow-hidden md:p-0" data-set-piece="">
-  <a href={href} className="relative block h-28 w-28 shrink-0 overflow-hidden rounded-2xl bg-card sm:h-32 sm:w-32 md:h-56 md:w-full md:rounded-none md:border-b md:border-border md:bg-photo-foreground md:p-5" tabIndex={-1} aria-hidden="true">
+  <a href={href} className="relative block h-28 w-28 shrink-0 overflow-hidden rounded-card bg-card sm:h-32 sm:w-32 md:h-56 md:w-full md:rounded-none md:border-b md:border-border md:bg-photo-foreground md:p-5" tabIndex={-1} aria-hidden="true">
    {image&&<img src={productMediaPath(image,360)} srcSet={productMediaSrcSet(image)} sizes="(min-width: 1024px) 340px, (min-width: 768px) 45vw, 128px" alt="" width={320} height={224} loading="lazy" decoding="async" className="h-full w-full object-contain"/>}
    <span className="absolute start-3 top-3 hidden h-7 min-w-7 items-center justify-center rounded-full bg-blush px-2 text-xs font-bold tabular-nums text-primary md:inline-flex">{index+1}</span>
   </a>
   <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:gap-2 md:p-5">
-   <h3 className="text-[15px] font-semibold leading-6 md:line-clamp-2 md:min-h-12 md:text-base"><a href={href} className="hover:underline">{page?.title||part.row.title}</a></h3>
+   <h3 className="text-body font-semibold leading-6 md:line-clamp-2 md:min-h-12 md:text-base"><a href={href} className="hover:underline">{page?.title||part.row.title}</a></h3>
    {page?line&&<p className="text-sm leading-6 text-muted-foreground md:line-clamp-2">{line}</p>:<span className="ym-skeleton h-4 w-3/4" aria-hidden="true"/>}
-   {page&&page.bullets.length>0&&<ul className="mt-1 space-y-1 text-[13px] leading-6">{page.bullets.slice(0,3).map((b,i)=><li key={i} className="flex items-start gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}</ul>}
+   {page&&page.bullets.length>0&&<ul className="mt-1 space-y-1 text-note leading-6">{page.bullets.slice(0,3).map((b,i)=><li key={i} className="flex items-start gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}</ul>}
    <p className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-2 text-sm md:mt-auto md:border-t md:border-border md:pt-3">
     <span><span className="ym-price font-semibold tabular-nums md:text-base">{formatPrice(part.row.price_minor,market)}</span>{part.quantity>1&&<span className="ms-1.5 font-bold tabular-nums">× {part.quantity}</span>}</span>
     <a href={href} className="inline-flex min-h-11 items-center gap-1 font-semibold text-primary underline underline-offset-4">{copy.productDetails}<ChevronLeft className="h-4 w-4" aria-hidden="true"/></a>
@@ -189,7 +189,7 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
         {set.bundle.tagline&&<p className="ym-body">{set.bundle.tagline}</p>}
        </div>
        <div className="space-y-2">
-        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="ym-price text-[1.75rem] leading-none" data-price="">{formatPrice(set.bundle.price_minor,market)}</span><span className="text-sm text-muted-foreground">{copy.insteadOf(formatPrice(set.separate,market))}</span></p>
+        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="ym-price ym-price-lg" data-price="">{formatPrice(set.bundle.price_minor,market)}</span><span className="text-sm text-muted-foreground">{copy.insteadOf(formatPrice(set.separate,market))}</span></p>
         <p><span className="ym-chip ym-chip-gold" data-set-saving="">{copy.save(formatPrice(set.saving,market))}</span></p>
         {fd&&<p className="flex items-center gap-2 text-sm font-semibold text-success"><Truck className="h-4 w-4" aria-hidden="true"/>{copy.freeDeliveryFrom(formatPrice(fd.threshold_minor,market))}</p>}
        </div>
@@ -217,7 +217,7 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
      {faq.length>0&&<section aria-label={copy.productFaq} className="max-w-3xl">
       <h2 className="ym-h3 mb-3">{copy.productFaq}</h2>
       <div className="space-y-2">{faq.map((f,i)=><details key={i} className="group ym-card px-5 py-3">
-       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold marker:hidden">{f.q}<ChevronDown className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
+       <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-body font-semibold marker:hidden">{f.q}<ChevronDown className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
        <p className="pb-2 pt-2 text-sm leading-8 text-muted-foreground">{f.a}</p></details>)}</div>
      </section>}
      {others.length>0&&<section aria-label={copy.otherSetsTitle}>

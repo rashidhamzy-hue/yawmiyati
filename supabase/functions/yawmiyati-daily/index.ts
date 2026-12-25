@@ -17,6 +17,7 @@
 //   smoke     the live smoke test: one cheap real AI call per kind of answer (deploy workflow, scheduler, owner button).
 // It never publishes or switches a flag. It spends AI money only to refresh stale shop prices, inside the daily cap.
 // It approves by itself only when the owner switched autopilot on for the market (database function brain_autopilot_apply).
+import { BRAND_OWNER_ORIGINS } from "../_shared/brand.ts";
 import { vaultWoo } from "../_shared/woo-credentials.ts";
 import { createDb } from "../_shared/brain/db.ts";
 import { isMarket, type Market } from "../_shared/brain/markets.ts";
@@ -38,7 +39,7 @@ import { fixturesAllowed } from "../_shared/learn/fixtures/flag.ts";
 const DIAL: Record<Market, string> = { sa: "+966", ae: "+971", om: "+968", eg: "+20", iq: "+964" };
 const ALLOWED_ORIGINS = new Set([
   "https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev",
-  "https://yawmiyati.shop", "https://www.yawmiyati.shop", "https://staging.yawmiyati.shop",
+  ...BRAND_OWNER_ORIGINS,
   ...(Deno.env.get("BRAIN_ALLOWED_ORIGINS") ?? "").split(",").map((x) => x.trim()).filter(Boolean),
 ]);
 const cors = (origin: string | null): Record<string, string> => (origin && ALLOWED_ORIGINS.has(origin)

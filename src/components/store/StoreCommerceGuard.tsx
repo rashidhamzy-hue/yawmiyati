@@ -51,19 +51,19 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  const copy=customerServiceCopy[market],shop=shopCopy(market);
  const page=<section className="mx-auto max-w-6xl px-4 pb-20 pt-7 sm:px-6 sm:pt-12 lg:px-8">
    <nav aria-label={pc.crumbs} className="mb-6 text-sm text-muted-foreground"><a href={path} className="hover:text-primary">{pc.brand}</a> / {words.eyebrow}</nav>
-   <div className="grid overflow-hidden rounded-[2rem] border bg-card shadow-soft md:grid-cols-2">
+   <div className="grid overflow-hidden rounded-media border bg-card shadow-soft md:grid-cols-2">
     <img src={entry.image} srcSet={editorialSrcSet(entry.image)} sizes={CART_PHOTO_SIZES} alt={words.alt} width={1200} height={800} fetchPriority="high" className="h-64 w-full object-cover md:h-full md:min-h-[480px]"/>
     <div className="flex flex-col justify-center p-7 sm:p-12">
-     <span className="mb-5 grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-primary"><Icon className="h-7 w-7"/></span>
+     <span className="mb-5 grid h-14 w-14 place-items-center rounded-card bg-primary-soft text-primary"><Icon className="h-7 w-7"/></span>
      <p className="text-sm font-extrabold text-primary">{words.eyebrow}</p>
      <h1 className="mt-3 font-display text-3xl font-extrabold leading-tight sm:text-4xl">{placed?shop.orderThanksTitle:words.title}</h1>
-     {placed&&<div className="mt-5 rounded-2xl border border-border bg-surface p-4" data-order-placed="">
+     {placed&&<div className="mt-5 rounded-card border border-border bg-surface p-4" data-order-placed="">
       <p className="text-sm text-muted-foreground">{shop.orderNumberLabel}</p><p className="mt-1 font-display text-2xl font-extrabold tracking-wide" dir="ltr">{placed.order_number}</p>
       <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-border pt-3 text-sm"><span>{shop.totalAtDoor}</span><span className="ym-price text-lg">{formatPrice(BigInt(placed.total_minor),market)}</span></p>
       <p className="mt-3 text-sm leading-7">{placed.next==="whatsapp"?shop.orderNeedsConfirm:placed.next==="review"?shop.orderUnderReview:shop.orderThanksBody}</p>
       <p className="mt-1 text-xs leading-6 text-muted-foreground">{shop.orderKeepNumber}</p>
       {/* Owner only: this tab placed an owner test order. A shopper never sees this line. */}
-      {placed.test&&<p role="note" className="mt-3 rounded-xl border border-gold/60 bg-gold-soft px-3 py-2 text-xs font-medium leading-6 text-gold-foreground" data-owner-test-order="">{shop.ownerTestPlaced}</p>}
+      {placed.test&&<p role="note" className="mt-3 rounded-card border border-gold/60 bg-gold-soft px-3 py-2 text-xs font-medium leading-6 text-gold-foreground" data-owner-test-order="">{shop.ownerTestPlaced}</p>}
      </div>}
      {/* The "not open yet" line is for a market whose order submission is still switched off. */}
      {!placed&&(type==="order"||!checkoutOn)&&<p className="mt-5 text-sm leading-8 text-muted-foreground sm:text-base">{type==="order"?copy.tracking:copy.preCheckoutNotice}</p>}

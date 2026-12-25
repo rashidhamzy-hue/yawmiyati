@@ -341,7 +341,7 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
 - **Wave 2 (next)**: product page template; scale fixes from wave 1's findings; order-status tracking; every page polished.
 - **Wave 3**: accessibility and RTL; ad landing quality; final consistency review.
 
-15. **Ads readiness, built and switched OFF** (PR 758; a helper, reviewed and tested here). Owner's document:
+15. **Ads readiness, built and switched OFF** (PR 761; a helper, reviewed and tested here). Owner's document:
     `docs/handoff/ADS-READINESS.md`.
     - What existed (PR 700): a Pixel and `/api/meta-events` with a shared event id, switched only by a Pixel ID being present.
     - Now: one switch, `ADS_LIVE=false` in `src/lib/analytics/ads-switch.ts`, gates the browser Pixel and the Worker's
@@ -361,6 +361,92 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
     - Notes: Iraqi dinar amounts follow `markets.ts` (3 minor digits). With ads on and no PostHog key the consent prompt will
       appear. Purchase relies on `sendBeacon` just before the page changes. Graph API version pinned at v21.0.
     - Tests: 196 files, 1,381 pass; tsc errors 2,089 (2,153 before).
+16. **The owner's decisions of 25 December, applied** (a helper, corrected once and reviewed here; record in section 10 of
+    `WORDS-AUDIT-2026-12-25.md`).
+    - Returns, Egypt and Iraq: only the confirmed 14 days for a defective or different product; replacement and "keep the
+      invoice" removed; README in step. Left for the owner: Saudi Arabia's «وحقوقك النظامية محفوظة».
+    - Payment: «الدفع نقدًا عند الاستلام فقط. الدفع الإلكتروني غير متاح عبر الموقع.»; the order thanks line and the footer
+      description say «نقدًا» too.
+    - Assistant (site, WhatsApp, edge function): a question that asks for health advice, treatment, suitability or safety, or
+      names only a condition, gets «لا أستطيع تقديم نصيحة صحية، والأفضل أن تسأل الطبيب…» and no products. A request for a
+      product type that names a body part or condition («مدلّك لآلام الظهر», «وسادة للحامل») gets products with the ordinary
+      line and no health word (the helper's first version refused these; corrected to the owner's rule). 25 and 22 test questions.
+    - Shopping feeds: `g:brand` removed; `brand_verified` and `verifiedBrand()` are the hook for a confirmed brand (it refuses
+      the store's name). **For the products session**: supply `brand_verified` only for a product confirmed genuine.
+    - Delivery times: the only written record is `docs/archive/SUPPLIER-POLICIES-2026-11-20.md` (supplier policies the owner
+      supplied, "not independently revalidated"). On it Saudi Arabia, UAE and Egypt keep their times; Oman and Iraq show none.
+      **Owner asked whether that record counts as confirmed.**
+    - Preview catalogue: `previewCatalogAllowed(host, ownerSignedIn)`: ignored on the production address for a visitor.
+    - Standalone 500 page: brand colours, the five stores, noindex, no outside request.
+17. **Style drift removed** (a helper, reviewed here; `docs/DESIGN-SYSTEM.md` updated; `node scripts/style-census.mjs --check`
+    now runs in CI after the contrast check).
+
+    | | Before | After |
+    |---|---|---|
+    | Radius uses off the scale | 372 of 511 | 0 |
+    | Buttons on a shared class | 25 of 173 | 149 of 175 |
+    | Buttons styled by hand | 127 (71 styles) | 0 |
+    | Tailwind palette colours in components | 224 | 0 |
+    | Font sizes off the scale | 19 (78 uses) | 0 |
+    | Shadows that are not a token | 18 | 0 |
+
+    - Radius scale: `rounded-mark` 2 px, `rounded-control` 12 px, `rounded-card` 20 px, `rounded-media` 28 px, `rounded-full`.
+      Tailwind's own steps are switched off.
+    - Button set (`btn-*`): primary 52 px, outline 48, quiet 44, link 44, icon 44x44; modifiers compact (44), photo, danger;
+      `ym-option` is the tappable chip. One focus ring.
+    - No page's height moved more than 2% (largest: offers at 1280 px, +0.33%); no sideways scroll at 320 to 430 px.
+    - Visible changes: the current-section chip is blush like the other chips; the story and info hero accent is pink instead
+      of sand; the desktop chooser headline is 36 px (was 44); owner pages use the gold, success and destructive tokens.
+    - Left: 60 one-off spacing values (reported, not checked); `components/ui/button.tsx` is unused; the consent bar's
+      restyled buttons were not seen in a local picture.
+    - Pictures: `/tmp/claude-0/s/292792230009/scratchpad/style-shots/` (not kept after the session).
+
+### Two additions from the owner (25 Dec 2026)
+
+1. The brand name may change before launch (keep Yawmiyati for now): brand name, logo, domain, slogan and social links in one
+   configuration place; a rename is one change plus new logo files; list what cannot be made configurable.
+2. Snapchat ads will be the main channel: Snap Pixel and Snap Conversions API with deduplication behind the same ads switch
+   (off); product pages fast for in-app traffic from Snapchat, Instagram and Facebook.
+
+18. **The brand in one configuration place** (a helper, reviewed here). Owner's document: `docs/handoff/BRAND-RENAME.md`.
+    - `supabase/functions/_shared/brand.ts` is the one source (the storefront re-exports it from `src/lib/brand.ts`; edge
+      functions import it directly): Arabic and Latin name, the wordmark's mark, domain and other domains, the connector
+      domain, slogan, descriptions, six logo and icon paths, theme colours, social links (empty), support WhatsApp (empty).
+      About 110 brand literals in 47 files now read it. The dictionary output, robots, sitemaps, llms.txt, feeds, structured
+      data and the 500 page are identical before and after: the store still reads Yawmiyati everywhere.
+    - Proof: 23 tests render the store as «نوارة» / Nawara / nawara.example and find no «يومياتي»;
+      `bun scripts/check-brand.ts --check` (in CI) fails on a brand literal written outside the config.
+    - New, unseen today: a footer social row and Organization `sameAs`, drawn only when `social` is filled; one new word
+      «تابعنا» (`chrome.footerSocial`).
+    - **A rename is**: edit that file; replace the six logo files; a human look at the phrases the document lists (95 phrases
+      per store carry the name; the story's feminine verbs, the pun «والبقية من يومياتك», the slogan's «يومك» echo, chip labels
+      and the wordmark's width at 320 px); search-and-replace in 46 test files.
+    - **Not configurable** (reasons and cost in the document): DNS and the Worker's routes; the connector sites and Taager
+      store names; product pages already written in the database (a rewrite pass); Supabase function names, database objects,
+      environment variable names; browser storage keys (renaming loses saved carts, consent and chosen store); event names,
+      the `ym-` class prefix, the Worker, bucket, repository and workflow names; ad accounts and pixels; the bookmarklets and
+      the connector plugin. There is no generated share card (photos only).
+    - Not checked here: `deno check` (CI's `verify` runs it); CLAUDE.md section 4 needs a row for the brand config.
+19. **Snap Pixel and Snap Conversions API, behind the same switch (OFF)** (a helper, reviewed here). `ADS-READINESS.md` now
+    puts Snap first.
+    - One spine: `track()` → `ads-dispatch.ts` makes one event id and hands it to each active channel; a channel is active only
+      when `ADS_LIVE` is on and its own settings exist, so Snap can run alone. Routes `/api/snap-events` and `/api/meta-events`
+      share one server helper; each refuses the other's event names.
+    - Snap events: PAGE_VIEW, VIEW_CONTENT, ADD_CART, START_CHECKOUT, PURCHASE with `client_dedup_id` equal to the server's
+      event id; the click id `ScCid` is kept like `fbclid`; `_scid` only after consent. Settings for later:
+      `VITE_SNAP_PIXEL_ID` (optional per store), Worker secret `SNAP_CAPI_TOKEN`, optional `SNAP_TEST_EVENT_CODE`.
+    - In-app browsers: pixels load after the page is idle, never in the head; events use `sendBeacon` with a fetch-keepalive
+      fallback and flush when the page hides; `inAppBrowser()` recognises Snapchat, Instagram and Facebook (an analytics
+      property only).
+    - **To verify before switching on** (14 rows in the document): the Pixel snippet and parameter names (Snap's Pixel
+      documentation page did not load; the server side follows the Conversions API documentation as read on 25 Dec);
+      `num_items` as text; the `_scid` cookie's format; a 200 answer with `INVALID` is still counted as sent.
+    - Gaps: one Snap Pixel per page load (with per-store ids, a shopper who changes store without a reload gets server events
+      only); no Snap delivered / refused events yet; hashed phone stays locked with Meta's.
+    - Tests together with step 18: 202 files, 1,521 pass.
+
+- **Wave 2 (started 25 Dec)**: Snap Pixel and Conversions API; brand configuration; product page template with in-app speed;
+  the 3,200-product fixture and speed numbers (still running from wave 1).
 
 ## Daily reports
 

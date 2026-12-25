@@ -9,7 +9,8 @@
 import type {PostHog} from "posthog-js";
 import {pageContext} from "./page-context";
 import {attributionProps,persistAttributionAfterConsent} from "./attribution";
-import {adsConfigured} from "./meta-settings";
+import {anyAdsConfigured as adsConfigured} from "./ads-channels";
+import {inAppBrowser} from "./in-app-browser";
 import {ADS_HASHED_CONTACT,ADS_LIVE} from "./ads-switch";
 
 export type Consent="granted"|"denied"|"unknown";
@@ -21,7 +22,8 @@ let client:PostHog|null=null;
 let loading:Promise<PostHog|null>|null=null;
 const queue:[string,Record<string,unknown>][]=[];
 
-// Measuring has two readers: PostHog (its key) and, only while the ads switch is on and a Pixel ID is set, Meta.
+// Measuring has two readers: PostHog (its key) and, only while the ads switch is on and a channel's Pixel ID is set, the
+// ad channels (Snapchat, Meta: ads-channels.ts).
 // Either one is enough for the consent prompt to be asked; with neither, nothing here runs.
 export function analyticsEnabled(){return typeof window!=="undefined"&&(!!key||adsConfigured());}
 /** Same answer on the server and in the browser (build-time settings), so SSR and hydration agree. */
@@ -38,7 +40,8 @@ export function readConsent():Consent{
 
 function baseProps(){
  const ctx=pageContext(window.location.pathname);
- return {...ctx,...attributionProps(),app:"storefront",staging:window.location.hostname.endsWith("workers.dev")};
+ // in_app_browser: the visit is inside the Snapchat, Instagram or Facebook app's own browser (where ad traffic lands). A label only.
+ return {...ctx,...attributionProps(),app:"storefront",staging:window.location.hostname.endsWith("workers.dev"),in_app_browser:inAppBrowser(window.navigator.userAgent)};
 }
 
 export function initAnalytics():Promise<PostHog|null>{
@@ -76,9 +79,9 @@ export function track(event:string,props:Record<string,unknown>={}){
  // Before the library has started, events wait in a small queue; AnalyticsRoot starts it on the first
  // interaction or a few seconds after load, so analytics never competes with the page's first paint.
  if(client)client.capture(event,payload);else if(key&&queue.length<60)queue.push([event,payload]);
- // Meta twin (Pixel + Conversions API, one shared event id): only while the ads switch is on (ads-switch.ts), a Pixel ID
- // is set, and the visitor accepted the consent prompt.
- if(adsConfigured())toMeta(event,payload);
+ // Ad twins (Snapchat and Meta: Pixel + Conversions API, one shared event id for all of them, made by ads-dispatch.ts):
+ // only while the ads switch is on (ads-switch.ts), a channel's Pixel ID is set, and the visitor accepted the consent prompt.
+ if(adsConfigured())toAds(event,payload);
 }
 
 // What happened on the page she is reading before she answered the consent prompt. An ad's visitor lands on a product
@@ -86,24 +89,25 @@ export function track(event:string,props:Record<string,unknown>={}){
 // it is dropped when she leaves the page or refuses, and nothing is sent before she accepts.
 let beforeConsent:{path:string;event:string;payload:Record<string,unknown>}[]=[];
 // The phone and the name typed in the order form, kept in memory for the moment between "confirm" and the Purchase,
-// and only while the ads switch AND the contact lock are on (ads-switch.ts). It is handed to the Meta sender alone, which
-// posts it to OUR server for hashing: never to the Pixel, never to PostHog, never to storage.
+// and only while the ads switch AND the contact lock are on (ads-switch.ts). It is handed to the ad senders alone, which
+// post it to OUR server for hashing: never to a Pixel, never to PostHog, never to storage.
 let purchaseContact:{phone:string;name:string}|null=null;
 export function holdPurchaseContact(c:{phone:string;name:string}|null){purchaseContact=ADS_LIVE&&ADS_HASHED_CONTACT&&adsConfigured()?c:null;}
-const sendMeta=(event:string,payload:Record<string,unknown>)=>{
+const sendAds=(event:string,payload:Record<string,unknown>)=>{
  const contact=event==="order_submitted"?purchaseContact:null;
  if(event==="order_submitted")purchaseContact=null;
- void import("./meta-events").then(m=>{m.forwardToMeta(event,payload,"granted",{contact});}).catch(()=>undefined);
+ // After the page has loaded and is idle, so a Pixel never competes with the first paint (ads-dispatch.ts).
+ void import("./ads-dispatch").then(m=>{m.dispatchAdsWhenIdle(event,payload,"granted",{contact});}).catch(()=>undefined);
 };
-function toMeta(event:string,payload:Record<string,unknown>){
+function toAds(event:string,payload:Record<string,unknown>){
  const consent=readConsent();
- if(consent==="granted")return sendMeta(event,payload);
+ if(consent==="granted")return sendAds(event,payload);
  if(consent==="denied"){beforeConsent=[];purchaseContact=null;return;}
  const path=window.location.pathname;
  beforeConsent=[...beforeConsent.filter(e=>e.path===path),{path,event,payload}].slice(-20);
 }
 /** After she accepts: this page's events, once, in order. */
-function releaseToMeta(){const path=window.location.pathname,held=beforeConsent.filter(e=>e.path===path);beforeConsent=[];for(const e of held)sendMeta(e.event,e.payload);}
+function releaseToAds(){const path=window.location.pathname,held=beforeConsent.filter(e=>e.path===path);beforeConsent=[];for(const e of held)sendAds(e.event,e.payload);}
 
 export function trackPageview(){
  if(!analyticsEnabled())return;
@@ -114,7 +118,7 @@ export function trackPageview(){
 export function setConsent(value:"granted"|"denied"){
  try{window.localStorage.setItem(CONSENT_KEY,value);}catch{/* private mode: keep memory-only */}
  if(value==="granted")persistAttributionAfterConsent();
- if(value==="granted")releaseToMeta();else{beforeConsent=[];purchaseContact=null;}
+ if(value==="granted")releaseToAds();else{beforeConsent=[];purchaseContact=null;}
  track("consent_decided",{consent:value});
  if(!client)return;
  if(value==="granted"){client.set_config({persistence:"localStorage+cookie"});client.startSessionRecording();}

@@ -18,32 +18,32 @@ export function StoreStoryPage({market}:{market:MarketCode}){
   <div id="story-page" className="pb-20">
    <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
     <nav aria-label={pc.crumbs} className="mb-5 text-sm text-muted-foreground"><a href={path} className="hover:text-primary">{pc.brand}</a><span aria-hidden="true"> / </span>{pc.storyCrumb}</nav>
-    <section className="relative isolate overflow-hidden rounded-[2rem] bg-foreground text-white">
+    <section className="relative isolate overflow-hidden rounded-media bg-foreground text-photo-foreground">
      <img src={img[experience.heroImage]} srcSet={editorialSrcSet(img[experience.heroImage])} sizes="100vw" alt={experience.heroAlt} className="absolute inset-0 h-full w-full object-cover" fetchPriority="high"/>
-     <div className="absolute inset-0 bg-gradient-to-l from-black/85 via-black/60 to-black/25"/>
+     <div className="absolute inset-0 bg-gradient-to-l from-photo-scrim/85 via-photo-scrim/60 to-photo-scrim/25"/>
      <div className="relative flex min-h-[480px] flex-col items-start justify-center px-6 py-16 sm:px-14 lg:min-h-[565px] lg:px-20">
-      <span className="inline-flex items-center gap-2 rounded-full border border-white/35 bg-white/10 px-4 py-2 text-xs font-bold text-white"><Sparkles className="h-4 w-4" aria-hidden="true"/>{story.kicker}</span>
-      <h1 className="mt-7 max-w-3xl font-display text-4xl font-extrabold leading-[1.4] sm:text-5xl lg:text-6xl">{story.headline}<span className="mt-1 block text-[#f5dab1]">{story.highlight}</span></h1>
-      <p className="mt-7 max-w-2xl text-base leading-9 text-white/90 sm:text-lg">{story.lead}</p>
-      <a href={path+"#discover"} className="mt-8 inline-flex min-h-12 items-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-extrabold text-foreground transition-transform hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white">{story.shopCta}<ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>
+      <span className="inline-flex items-center gap-2 rounded-full border border-photo-foreground/35 bg-photo-foreground/10 px-4 py-2 text-xs font-bold text-photo-foreground"><Sparkles className="h-4 w-4" aria-hidden="true"/>{story.kicker}</span>
+      <h1 className="mt-7 max-w-3xl font-display text-4xl font-extrabold leading-[1.4] sm:text-5xl lg:text-6xl">{story.headline}<span className="mt-1 block text-photo-accent">{story.highlight}</span></h1>
+      <p className="mt-7 max-w-2xl text-base leading-9 text-photo-foreground/90 sm:text-lg">{story.lead}</p>
+      <a href={path+"#discover"} className="btn-primary btn-photo mt-8">{story.shopCta}<ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>
      </div>
     </section>
    </div>
    <section aria-label={pc.journeyLabel} className="mx-auto max-w-7xl px-4 py-16 sm:px-6 lg:px-8">
     <div className="mx-auto max-w-2xl text-center"><p className="text-xs font-extrabold tracking-wider text-primary">{pc.journey}</p><h2 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">{pc.storyTitle}</h2><p className="mt-4 text-sm leading-8 text-muted-foreground">{pc.storyIntro}</p></div>
     <div className="mt-10 grid gap-5 lg:grid-cols-3">
-     {highlights.map(({icon:Icon,number,title,body,image,alt})=><article key={number} className="overflow-hidden rounded-[1.7rem] border border-border/80 bg-card shadow-soft"><div className="relative h-52 overflow-hidden bg-primary-soft"><img loading="lazy" src={image} srcSet={editorialSrcSet(image)} sizes="(max-width: 1024px) 100vw, 33vw" alt={alt} className="h-full w-full object-cover"/><div className="absolute bottom-3 right-4 rounded-full bg-background/95 px-4 py-1.5 text-sm font-extrabold text-primary">{number}</div></div><div className="p-6 sm:p-7"><div className="grid h-12 w-12 place-items-center rounded-2xl bg-primary-soft text-primary"><Icon className="h-6 w-6" aria-hidden="true"/></div><h3 className="mt-5 font-display text-xl font-extrabold leading-8">{title}</h3><p className="mt-3 text-sm leading-8 text-muted-foreground">{body}</p></div></article>)}
+     {highlights.map(({icon:Icon,number,title,body,image,alt})=><article key={number} className="overflow-hidden rounded-media border border-border/80 bg-card shadow-soft"><div className="relative h-52 overflow-hidden bg-primary-soft"><img loading="lazy" src={image} srcSet={editorialSrcSet(image)} sizes="(max-width: 1024px) 100vw, 33vw" alt={alt} className="h-full w-full object-cover"/><div className="absolute bottom-3 right-4 rounded-full bg-background/95 px-4 py-1.5 text-sm font-extrabold text-primary">{number}</div></div><div className="p-6 sm:p-7"><div className="grid h-12 w-12 place-items-center rounded-card bg-primary-soft text-primary"><Icon className="h-6 w-6" aria-hidden="true"/></div><h3 className="mt-5 font-display text-xl font-extrabold leading-8">{title}</h3><p className="mt-3 text-sm leading-8 text-muted-foreground">{body}</p></div></article>)}
     </div>
    </section>
    <section className="bg-primary-soft py-16 sm:py-20"><div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
     <div className="mx-auto max-w-2xl text-center"><p className="text-xs font-extrabold text-primary">{pc.difference}</p><h2 className="mt-3 font-display text-3xl font-extrabold sm:text-4xl">{story.sectionTitle}</h2><p className="mt-4 text-sm leading-8 text-muted-foreground">{story.sectionLead}</p></div>
-    <div className="mt-10 grid gap-4 md:grid-cols-3">{story.pillars.map((p,i)=>{const Icon=[Lightbulb,PackageCheck,Store][i];return <article key={p.label} className="rounded-[1.5rem] bg-card p-6 shadow-sm sm:p-8"><div className="flex items-center justify-between"><div className="grid h-12 w-12 place-items-center rounded-2xl bg-primary-soft text-primary"><Icon className="h-6 w-6" aria-hidden="true"/></div><span className="text-xl font-extrabold text-primary/80">{p.label}</span></div><h3 className="mt-5 text-lg font-extrabold">{p.title}</h3><p className="mt-3 text-sm leading-8 text-muted-foreground">{p.description}</p></article>})}</div>
+    <div className="mt-10 grid gap-4 md:grid-cols-3">{story.pillars.map((p,i)=>{const Icon=[Lightbulb,PackageCheck,Store][i];return <article key={p.label} className="rounded-card bg-card p-6 shadow-soft sm:p-8"><div className="flex items-center justify-between"><div className="grid h-12 w-12 place-items-center rounded-card bg-primary-soft text-primary"><Icon className="h-6 w-6" aria-hidden="true"/></div><span className="text-xl font-extrabold text-primary/80">{p.label}</span></div><h3 className="mt-5 text-lg font-extrabold">{p.title}</h3><p className="mt-3 text-sm leading-8 text-muted-foreground">{p.description}</p></article>})}</div>
    </div></section>
-   <section className="mx-auto max-w-5xl px-4 pt-16 text-center sm:px-6"><div className="rounded-[2rem] border border-border/80 bg-card px-6 py-12 shadow-soft sm:px-12">
-     <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-primary-soft text-primary"><Heart className="h-7 w-7" aria-hidden="true"/></span>
+   <section className="mx-auto max-w-5xl px-4 pt-16 text-center sm:px-6"><div className="rounded-media border border-border/80 bg-card px-6 py-12 shadow-soft sm:px-12">
+     <span className="mx-auto grid h-14 w-14 place-items-center rounded-card bg-primary-soft text-primary"><Heart className="h-7 w-7" aria-hidden="true"/></span>
      <h2 className="mt-6 font-display text-3xl font-extrabold leading-tight">{story.endingTitle}</h2>
      <p className="mx-auto mt-5 max-w-2xl text-sm leading-9 text-muted-foreground">{story.ending}</p>
-     <div className="mt-8 flex flex-wrap justify-center gap-3"><a href={path+"#discover"} className="inline-flex min-h-12 items-center gap-2 rounded-full bg-primary px-6 py-3 text-sm font-extrabold text-primary-foreground">{story.shopCta}<ArrowLeft className="h-4 w-4" aria-hidden="true"/></a><a href={path+"/info/help"} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-primary/30 px-6 py-3 text-sm font-bold text-primary">{pc.question} <ArrowUpLeft className="h-4 w-4" aria-hidden="true"/></a></div>
+     <div className="mt-8 flex flex-wrap justify-center gap-3"><a href={path+"#discover"} className="btn-primary">{story.shopCta}<ArrowLeft className="h-4 w-4" aria-hidden="true"/></a><a href={path+"/info/help"} className="btn-outline">{pc.question} <ArrowUpLeft className="h-4 w-4" aria-hidden="true"/></a></div>
     </div></section>
   </div>
  </StoreFrame>;

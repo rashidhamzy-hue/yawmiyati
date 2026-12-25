@@ -1,3 +1,4 @@
+import {BRAND} from "../../lib/brand";
 import { useState } from "react";
 import { markets, type MarketCode } from "../../lib/store/markets";
 import { selectOffers, type Offer } from "../../lib/store/offer-selection";
@@ -18,14 +19,14 @@ function ProductPagePreview({offer}: {offer: Offer}) {
   const contents = offer.components.map(p => componentNames[p.id] + " × " + p.quantity.toLocaleString(locale));
   if (offer.components.some(p => !componentNames[p.id])) return null;
   const description = "تحتوي العبوة على " + contents.join("، ") + ".";
-  return <section aria-label="Demo product page" dir="rtl" lang={locale} className="my-3 space-y-3 rounded-xl border p-4">
+  return <section aria-label="Demo product page" dir="rtl" lang={locale} className="my-3 space-y-3 rounded-card border p-4">
     <h4 className="text-xl font-semibold">{offer.title}</h4>
     <p>{description}</p>
     <dl><dt>سعر المنتج</dt><dd>{format(price)}</dd>
       <dt>الشحن</dt><dd>{offer.shopperShipping === 0 ? "مجاني" : format(offer.shopperShipping)}</dd>
       <dt>الإجمالي مع الشحن</dt><dd>{format(price + offer.shopperShipping)}</dd></dl>
     <details><summary>ماذا تتضمن العبوة؟</summary><ul>{contents.map(line => <li key={line}>{line}</li>)}</ul></details>
-    <details><summary>معاينة نتيجة البحث</summary><strong>{offer.title} | يومياتي</strong><p>{description}</p></details>
+    <details><summary>معاينة نتيجة البحث</summary><strong>{offer.title} | {BRAND.nameAr}</strong><p>{description}</p></details>
   </section>;
 }
 
@@ -56,7 +57,7 @@ export function OfferSelectionDemo({market}: {market: MarketCode}) {
     } catch { setStorageError(true); }
     setApproved(previous => undo ? previous.filter(id => id !== offer.sku) : [...previous, offer.sku]);
   }
-  return <section className="space-y-3 rounded-xl border p-4">
+  return <section className="space-y-3 rounded-card border p-4">
     <button onClick={togglePreview} aria-expanded={open}>{open ? "Hide" : "Open"} product selection demo</button>
     {open && import.meta.env.DEV && typeof window !== "undefined" && ["localhost","127.0.0.1"].includes(window.location.hostname) &&
       <p>With the local offer studio running, <a className="underline" href={"http://127.0.0.1:4175/#"+market} target="_blank" rel="noreferrer">test the {markets[market].currency} shopper journey and delivery ledger</a>.</p>}
