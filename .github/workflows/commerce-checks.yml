@@ -35,6 +35,8 @@ jobs:
       - run: node scripts/contrast.cjs
       # Tokens only: no colour written in a component, one radius scale, one button set (docs/DESIGN-SYSTEM.md).
       - run: node scripts/style-census.mjs --check
+      # Right to left: logical classes only (ms-/me-, start-/end-), no physical CSS side, no right-pointing "forward" arrow.
+      - run: node scripts/check-rtl.mjs --check
       - run: bun run build
       # The default build must ship no storefront offer fixtures.
       - run: node scripts/check-offer-fixture-isolation.mjs --build .output

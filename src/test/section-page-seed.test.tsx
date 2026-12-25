@@ -155,12 +155,12 @@ describe("the grid with one page of products",()=>{
   const first=renderToString(grid(seedOf(rows,1)));
   expect(tiles(first)).toEqual(all.slice(0,16).map(r=>r.slug));
   expect(first).toMatch(/data-section-count=""[^>]*>40 /);
-  expect(first).toMatch(/data-shown-of="">(<!-- -->)?16(<!-- -->)? \/ (<!-- -->)?40</);
+  expect(first).toContain('data-shown-of="">16 من 40<');
   expect(first).toContain('href="/sa/c/home?page=2" rel="next"');expect(first).not.toContain("data-prev-page");
   expect(first).toMatch(/data-filter-offer=""[^>]*>.*?<span[^>]*>14<\/span>/);
   const second=renderToString(grid(seedOf(rows,2),2));
   expect(tiles(second)).toEqual(all.slice(16,32).map(r=>r.slug));
-  expect(second.replace(/<!-- -->/g,"")).toContain('data-shown-of="">17 - 32 / 40<');
+  expect(second.replace(/<!-- -->/g,"")).toContain('data-shown-of="">17 إلى 32 من 40<');
   expect(second).toContain('href="/sa/c/home" rel="prev"');expect(second).toContain('href="/sa/c/home?page=3" rel="next"');
   const last=renderToString(grid(seedOf(rows,3),3));
   expect(tiles(last)).toHaveLength(8);expect(last).not.toContain("data-load-more");expect(last).toContain('href="/sa/c/home?page=2" rel="prev"');
@@ -192,10 +192,10 @@ describe("the grid with one page of products",()=>{
   await waitFor(()=>expect(q("[data-load-more]")).not.toBeNull());
   await act(async()=>{await Promise.resolve();});
   expect(tiles(container.innerHTML)).toEqual(before);
-  expect(q("[data-shown-of]")!.textContent).toBe("17 - 32 / 40");
+  expect(q("[data-shown-of]")!.textContent).toBe("17 إلى 32 من 40");
   fireEvent.click(q("[data-load-more]")!);
   await waitFor(()=>expect(tiles(container.innerHTML)).toEqual(all.slice(16,40).map(r=>r.slug)));
-  expect(q("[data-shown-of]")!.textContent).toBe("17 - 40 / 40");
+  expect(q("[data-shown-of]")!.textContent).toBe("17 إلى 40 من 40");
   fireEvent.change(q("[data-sort]")!,{target:{value:"low"}});
   await waitFor(()=>expect(q("[data-section-waiting]")).toBeNull());
   const cheapest=[...all].sort((a,b)=>Number(a.price_minor)-Number(b.price_minor))[0]!;

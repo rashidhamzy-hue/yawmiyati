@@ -81,15 +81,15 @@ export function ApprovedCatalogBrowser({market,products,images={},initialQuery="
       <input type="search" aria-label={pc.searchBox} maxLength={120} value={query} onChange={e=>{setQuery(e.target.value);setPage(1);}} placeholder={pc.searchByName} enterKeyHint="search" className="field min-h-12 w-full"/>
       {availableCategories.length>0&&<nav aria-label={pc.filterBySection} className="ym-scroller -mx-4 px-4 pb-1 sm:mx-0 sm:px-0">{["all",...availableCategories].map(slug=><button key={slug} type="button" aria-pressed={category===slug} onClick={()=>{setCategory(slug);setPage(1);}} className={"ym-option shrink-0 text-xs font-bold "+(category===slug?"ym-option-on":"")}>{slug==="all"?pc.allSections:categoryNames[slug]}</button>)}</nav>}
       <div className="flex flex-wrap items-center gap-2">
-        <select aria-label={pc.sortLabel} value={sort} onChange={e=>{setSort(e.target.value as ApprovedSort);setPage(1);}} className="field min-h-11 min-w-0 flex-1 text-sm sm:max-w-xs">
+        <select aria-label={pc.sortLabel} value={sort} onChange={e=>{setSort(e.target.value as ApprovedSort);setPage(1);}} className="field min-h-11 min-w-0 flex-1 text-base sm:max-w-xs sm:text-sm">
           <option value="default">{pc.sortRelevance}</option><option value="price_asc">{pc.sortLow}</option><option value="price_desc">{pc.sortHigh}</option><option value="title">{pc.sortName}</option>
         </select>
         <button type="button" aria-expanded={filtersOpen||Boolean(min||max)} aria-controls="catalog-price-filter" onClick={()=>setFiltersOpen(v=>!v)} className="btn-quiet shrink-0">{shopCopy(market).filter}{(min||max)?" •":""}</button>
         {hasFilters&&<button type="button" onClick={reset} className="btn-link shrink-0 px-2 text-xs">{pc.clearFilters}</button>}
       </div>
       <div id="catalog-price-filter" className={(filtersOpen||min||max?"grid":"hidden")+" max-w-sm grid-cols-2 gap-2"}>
-        <input inputMode="decimal" aria-label={shopCopy(market).priceFrom} placeholder={shopCopy(market).priceFrom} value={min} onChange={e=>{setMin(e.target.value);setPage(1);}} className="field min-w-0 text-sm"/>
-        <input inputMode="decimal" aria-label={shopCopy(market).priceTo} placeholder={shopCopy(market).priceTo} value={max} onChange={e=>{setMax(e.target.value);setPage(1);}} className="field min-w-0 text-sm"/>
+        <input inputMode="decimal" aria-label={shopCopy(market).priceFrom} placeholder={shopCopy(market).priceFrom} value={min} onChange={e=>{setMin(e.target.value);setPage(1);}} className="field min-w-0 text-base sm:text-sm"/>
+        <input inputMode="decimal" aria-label={shopCopy(market).priceTo} placeholder={shopCopy(market).priceTo} value={max} onChange={e=>{setMax(e.target.value);setPage(1);}} className="field min-w-0 text-base sm:text-sm"/>
       </div>
       {/* The one count on the page, and the results' heading (the product cards below are h3): headings go h1 → h2 → h3
           for screen readers. A role on the h2 itself would replace its heading role (5 Dec: still "heading-order"), so

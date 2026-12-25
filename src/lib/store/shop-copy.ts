@@ -15,7 +15,9 @@ const build=(market:MarketCode)=>{
  return {
  brand:B,loadingProducts:"جارٍ تحميل المنتجات",productDetails:"تفاصيل المنتج",breadcrumb:"مسار الصفحة",
  listSeparator:"، ",cartWith:(n:number)=>"السلة، "+counted(n,NOUNS.product),
- seeAll:"عرض الكل",allProducts:"كل المنتجات",loadMore:"عرض المزيد",previousPage:"الصفحة السابقة",sectionPages:"صفحات القسم",retry:"إعادة المحاولة",
+ seeAll:"عرض الكل",allProducts:"كل المنتجات",loadMore:"عرض المزيد",previousPage:"الصفحة السابقة",sectionPages:"صفحات القسم",
+ // How far the shopper is in a list, in words: bare numbers («17 - 32 / 40») are drawn in the opposite order in a right-to-left line.
+ shownOf:(to:number,total:number,from=1)=>from>1?`${from} إلى ${to} من ${total}`:`${to} من ${total}`,retry:"إعادة المحاولة",
  bundleChip:"طقم",offerChip:"عرض الكمية",
  loadError:"تعذّر تحميل المنتجات الآن.",loadErrorHint:"أعد المحاولة بعد لحظات، أو تصفّح أحد الأقسام.",noResults:"لا توجد نتائج مطابقة.",
  sectionEmptyTitle:"لا توجد منتجات في هذا القسم الآن",sectionEmptyBody:"تصفّح بقية الأقسام أو كل المنتجات.",

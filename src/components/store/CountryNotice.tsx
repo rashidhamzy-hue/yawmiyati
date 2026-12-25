@@ -43,9 +43,9 @@ export default function CountryNotice({market}:{market:MarketCode}){
    <p className="min-w-0 flex-1 leading-6">{place.kind==="other_store"?copy.placeOtherStore(here,there):copy.placeElsewhere(here)}
     <span className="mt-1.5 flex flex-wrap gap-x-4 gap-y-1 sm:ms-3 sm:mt-0 sm:inline-flex">
      {place.kind==="other_store"
-      ?<><a href={href} className="font-bold underline underline-offset-4" onClick={()=>track("country_notice_click",{market,to:place.market})}>{copy.placeGoToStore(there)}</a>
-        <button type="button" className="text-muted-foreground underline underline-offset-4" onClick={()=>close("stay")}>{copy.placeStay}</button></>
-      :<a href="/?choose=1" className="font-bold underline underline-offset-4">{copy.placeAllStores}</a>}
+      ?<><a href={href} className="tap-area font-bold underline underline-offset-4" onClick={()=>track("country_notice_click",{market,to:place.market})}>{copy.placeGoToStore(there)}</a>
+        <button type="button" className="tap-area text-muted-foreground underline underline-offset-4" onClick={()=>close("stay")}>{copy.placeStay}</button></>
+      :<a href="/?choose=1" className="tap-area font-bold underline underline-offset-4">{copy.placeAllStores}</a>}
     </span></p>
    <button type="button" onClick={()=>close("dismiss")} aria-label={copy.placeClose} className="btn-icon -me-2 hover:bg-background/60"><X className="h-4 w-4" aria-hidden="true"/></button>
   </div>

@@ -25,7 +25,7 @@ export function StoreCategoryPage({market,slug,page=1}:{market:MarketCode;slug:s
  const banner=editorialBanner(category.image),heroSrc=banner?.src??category.image,heroSrcSet=banner?.srcSet??editorialSrcSet(category.image);
  return <StoreFrame market={market} here="sections">
   <div className="mx-auto max-w-7xl px-4 pb-20 pt-6 sm:px-6 lg:px-8">
-   <nav aria-label={pc.crumbs} className="mb-3 text-sm text-muted-foreground"><a href={"/"+market} className="hover:text-primary">{pc.brand}</a> / {category.title}</nav>
+   <nav aria-label={pc.crumbs} className="mb-3 text-sm text-muted-foreground"><a href={"/"+market} className="tap-area hover:text-primary">{pc.brand}</a> <span aria-hidden="true">/</span> <span aria-current="page">{category.title}</span></nav>
    <section className="relative isolate flex min-h-[170px] items-center overflow-hidden rounded-card bg-foreground sm:min-h-[230px]">
     {ownPhoto?<><img src={heroSrc} srcSet={heroSrcSet} sizes={SECTION_HERO_SIZES} alt={category.title} className="absolute inset-0 h-full w-full object-cover" fetchPriority="high"/>
     <div className="absolute inset-0 bg-gradient-to-l from-photo-scrim/80 via-photo-scrim/45 to-photo-scrim/10"/></>
