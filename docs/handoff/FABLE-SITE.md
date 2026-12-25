@@ -660,3 +660,44 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
 - **Next**: three-run Lighthouse on the home page and its blocking time; shorter home page; trim section-page data to one page;
   sitemaps and the single indexing switch; words pass; Arabic 500 page; style drift.
 
+### 25 December, end of day (report written 20:30 UTC)
+
+- **Merged to `main` today, each with `verify`, `database`, `responsive` green**: PR 752 to 757 (menu, section page
+  addresses, shorter home, footer and questions, indexing switch and sitemaps, words pass), 761 (Meta ads readiness, off),
+  762 (owner decisions; style drift), 764 (brand in one place; Snap ads, off), 766 (product page as a landing page), 767
+  (order-status tracking, dark), 768 (pages polish), 771 (accessibility and right-to-left), 773 (catalogue views; scale
+  tools), 775 (picture sizes; cart shift). PR 777 (consistency review) merged the same way. Not verified:
+  that Cloudflare's own build deployed each merge; nothing live was opened, as instructed.
+- **The owner's work order**: 1 product page: done (step 20). 2 scale: measured at 3,200 products and fixed for home,
+  sections, search, offers, filters and sorting (steps 24 to 26); the cart page and the opened assistant still read the
+  whole catalogue. 3 every page polished: done (step 22). 4 ads readiness with Meta and Snap, one switch, off: done (steps
+  15 and 19). 5 order-status tracking and the owner report: built and tested on a local database; **its migration is not
+  applied** (step 21). 6 accessibility and right-to-left: done (step 23). 7 consistency review: done (step 27). Additions:
+  brand in one configuration place (step 18); Snap (step 19).
+- **Local Lighthouse** (phone preset, production build on fixtures, placeholder pictures, median of 3; 41 pages in five
+  stores, `SPEED-2026-12-25.md`): performance 94 to 100, accessibility 100, best practices 100, CLS at most 0.013; home
+  95 to 97, product 97 to 98, search 96 to 97, cart 97 to 100, help 100. At 3,200 products per store: search 63 to 89,
+  offers 73 to 95, store data per page 1,737 KB to at most 23 KB. These say what the code does, not what a shopper sees.
+- **Tests**: 188 files / 1,306 tests at the start of the day; 214 files / 1,726 now. Guards in CI: dictionaries, brand,
+  style, right-to-left, contrast, storefront truth, release boundary.
+- **Egress today**: this session opened no live page and ran no live check; CI runs on the stand-in since PR 751. Local
+  measuring runs sent about 500 lifestyle-photo requests to the outside photo host and a few analytics requests before
+  both were blocked (steps 24 and 26); none of that is Supabase egress. The exact Supabase figure is on its usage page,
+  which a session cannot read. Once deployed, step 25 stops visitors' browsers downloading the catalogue from Supabase.
+- **Screenshots**: sent in the chat (home before and after, product page first screen and full page, chooser, help,
+  cart, order form, search, 404, six page types after the consistency review).
+- **To do on or after 29 December** (needs the egress limit lifted): revert the egress saver
+  (`revert-egress-2026-12-29.sql`); apply `20261229070000_order_status_tracking.sql` with Staging SQL; live QA sample,
+  shopping probe and Lighthouse on the live site; watch the Worker's CPU for search and the 503 behaviour of feeds; check
+  whether any `public_editorial_page` exists and remove that read if none.
+- **Open with the owner**: (1) brand story: true, or remove it; (2) do the delivery times of
+  `SUPPLIER-POLICIES-2026-11-20.md` count as confirmed for Saudi Arabia, UAE and Egypt; (3) keep «وحقوقك النظامية محفوظة»
+  in the Saudi returns sentence; (4) hashed phone at purchase for ads, with the longer consent sentence; (5) order status
+  by phone and order number on any device; (6) does Taager's picture host serve a 640 px size, and may the studio write
+  one (3x phones); (7) the small questions of steps 22, 23 and 27.
+- **For the products session**: expose `updated_at` in `public_catalog` (sitemap lastmod); supply `brand_verified` only
+  for confirmed genuine products; CLAUDE.md section 4 needs rows for the brand config, catalogue views, `PageParts.tsx`
+  and the new guards.
+- **Next for the site**: the cart page and assistant off the whole-catalogue read; the three PENDING items of the
+  consistency test; desktop Lighthouse; then the live checks of 29 December.
+
