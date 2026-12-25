@@ -16,8 +16,8 @@ import { countrySlotCss, handleVisitorCountry, rootRedirect } from "./lib/store/
 import { deferHydration } from "./lib/defer-hydration";
 import { mediaBucket, type MediaContext } from "./lib/store/media-store";
 import { inlineStylesheet } from "./lib/inline-css";
-import { edgePublicRequest, handlePublicRead } from "./lib/store/public-edge.server";
-import { setSsrPublicRequest, setSsrSeedRequest } from "./lib/store/ssr-public-request";
+import { edgeCatalog, edgePublicRequest, handlePublicRead } from "./lib/store/public-edge.server";
+import { setSsrCatalogReader, setSsrPublicRequest, setSsrSeedRequest } from "./lib/store/ssr-public-request";
 // The built stylesheet as text, for the server only (it never reaches the browser bundle).
 import storefrontCss from "./styles.css?inline";
 
@@ -146,7 +146,10 @@ const handler = {
       const seo = await handleSeoRequest(request);
       if (seo) return withRobotsHeader(seo, robotsHeader);
       // Lists of products for the first HTML wait at most 200 ms for the database, then use the stored copy.
-      setSsrSeedRequest(edgePublicRequest(env, { ctx, quickMs: 200 }));
+      const seedRequest = edgePublicRequest(env, { ctx, quickMs: 200 });
+      setSsrSeedRequest(seedRequest);
+      // The catalogue behind those lists is read and checked once and kept for a few seconds, not once per page.
+      setSsrCatalogReader((market) => edgeCatalog(market, seedRequest));
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       // Page code starts after the first paint (defer-hydration.ts); the stylesheet is written in after that step.

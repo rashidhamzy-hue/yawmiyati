@@ -5,6 +5,7 @@ import type {StoreOffers} from "./store-offers";
 import type {DailyOffers} from "./daily-offers";
 import type {SectionCounts,SectionPictures} from "./sections";
 import type {SectionPageSeed} from "./section-browse";
+import type {SearchView} from "./catalog-views";
 
 /**
  * What the server already read for this page (session 8). A route's loader reads the public catalogue (and, for the
@@ -14,8 +15,10 @@ import type {SectionPageSeed} from "./section-browse";
  */
 /** `sectionPage`: the ONE page of a section that the first HTML shows (16 products) and the section's counts (section-browse.ts); neither the whole catalogue nor the whole section is in the HTML. */
 /** `pieces`: on a set page, each piece's approved product page (by listing id), so the set's details are in the first HTML. */
+/** `rows` (25 Dec 2026): never the whole catalogue. On the offers page and a set's page: the sets' pieces, the first ready-made sets and the first deals (catalog-views.ts, `offersView`). */
+/** `search`: the search page's first answer (the one page of results for the address's `?q=` and `?page=`), with the word and page it answers. */
 /** `sectionCounts`: how many products each section holds, so the first HTML lists only sections worth opening (no jump later). */
-export type PageSeed={market:MarketCode;sectionCounts?:SectionCounts|null;sectionPictures?:SectionPictures|null;rows?:PublicListing[]|null;homePicks?:PublicListing[]|null;sectionPage?:SectionPageSeed|null;offers?:StoreOffers|null;daily?:DailyOffers|null;pieces?:Record<string,PublicProductPage>|null};
+export type PageSeed={market:MarketCode;sectionCounts?:SectionCounts|null;sectionPictures?:SectionPictures|null;rows?:PublicListing[]|null;homePicks?:PublicListing[]|null;sectionPage?:SectionPageSeed|null;search?:{q:string;page:number;view:SearchView}|null;offers?:StoreOffers|null;daily?:DailyOffers|null;pieces?:Record<string,PublicProductPage>|null};
 const Seed=createContext<PageSeed|null>(null);
 export function PageSeedProvider({seed,children}:{seed:PageSeed|null|undefined;children:ReactNode}){return <Seed.Provider value={seed??null}>{children}</Seed.Provider>;}
 export function usePageSeed(market:MarketCode):PageSeed|null{const s=useContext(Seed);return s&&s.market===market?s:null;}
