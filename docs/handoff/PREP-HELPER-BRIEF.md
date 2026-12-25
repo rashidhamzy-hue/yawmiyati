@@ -87,3 +87,5 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - Photos of one model and an unboxing video of another (17034) = unknown_contents.
 - A warranty badge on every photo no longer keeps a product out (rule 4 of 25 December): remove it from the picture and state no warranty (17465).
 - "Alaxe ECHO Dof" (17433), JBL in advertising pictures (17471), EQQUAL BERRY in adverts only (17352) = brand_copy. Lash and hair serums whose label promises growth (17539, 17542) = medicine.
+- A power station or mains appliance whose voltage is unknown or "110 or 220 V depending on version" (17168, 17045, 17220) = unknown_contents.
+- "Futt" Raptor (17314), Porsche (17312) and Lamborghini (17626) ride-ons, a "Magic Cream" jar copying Egyptian Magic (17700), Celimax in adverts only (17162) = brand_copy.
