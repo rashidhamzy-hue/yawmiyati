@@ -39,6 +39,7 @@ The aim is to sell a product whenever it can be sold honestly. `earlier_decision
 - The sentence in system.txt that the store sells no fashion is out of date. For clothing, bags, watches and accessories set `category` to the nearest one the list has (beauty, or grooming for men) and `section_wanted":"fashion"`; for phones, tablets, cameras, audio and computer gear use home and `"section_wanted":"electronics"`.
 - No brand in a title unless it is printed on the product. Never "original", never a rating.
 - Clothing: the sizes from the data in specs.
+- When the data (or a supplier photo) says a product is not delivered to some provinces, one FAQ answer says so, naming them.
 - A figure you READ ON THE PRODUCT, its box or a supplier photo and use on the page goes into `photo_facts` as a short sentence ("الصورة 3: 1600 واط").
 
 ## Results file: a JSON array, one object per dossier product

@@ -44,6 +44,8 @@ for r in rows:
         if len(q) == 1 and q[0].get("n", 1) == 1 and q[0]["photo"] in seen: print("SAME PHOTO as", seen[q[0]["photo"]], r["id"])
     out.append(r)
 json.dump(out, open(f"{R}/docs/handoff/session-22/{m}-{n}.json", "w"), ensure_ascii=False, separators=(",", ":"))
+for r in out:
+    if r["decision"] == "in" and re.search(r"التوصيل[^\n]{0,40}غير متوفر", json.dumps(D[r["id"]], ensure_ascii=False)) and "أربيل" not in json.dumps(r["page"]["faq"], ensure_ascii=False): print("DELIVERY LIMIT not on the page", r["id"])
 from collections import Counter
 print(m, n, "in", sum(r["decision"] == "in" for r in out), "not featured", sum(bool(r.get("not_featured")) for r in out), "out", dict(Counter(r["code"] for r in out if r["decision"] == "out")))
 for r in out: print(r["id"], r["decision"], (r["page"]["title"] if r["decision"] == "in" else r["code"] + ": " + r["reason"])[:110], "" if r["decision"] == "out" else f"| {pr[r['id']]['price']} | {pr[r['id']]['margin_pct']}% | +{pr[r['id']]['over_minimum_pct']}%", ",".join(r.get("why") or []), r.get("section_wanted") or r.get("page", {}).get("category", ""))
