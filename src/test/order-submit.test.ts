@@ -84,11 +84,11 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   const read=await normalizeWooOrder({id:5001,number:"5001",status:"processing",date_created_gmt:"2026-12-01T10:00:00",date_modified_gmt:"2026-12-01T10:00:00",total:"228.00",shipping_total:"28.00",billing:sent.billing,line_items:sent.line_items,meta_data:sent.meta_data},MARKETS.sa,"+966",KEY);
   expect(read).toMatchObject({source:{source:"facebook",medium:"paid",campaign:"winter-kitchen",paid_click:"fbclid"},phone_hash:await phoneHash("966512345678",KEY)});
  });
- it("order_submitted and its Meta twin Purchase carry the server's event id and the order value",async()=>{
+ it("order_submitted's Meta twin Purchase is named by the order number and carries the order value",async()=>{
   const r=await submitOrder(body(),world().deps),ok=parseOrderAnswer(r.body);
   if(ok.status!=="ok")throw Error("not ok");
-  const e=metaEventFor("order_submitted",{market:"sa",event_id:ok.event_id,value_minor:String(ok.total_minor),slugs:ok.slugs,quantity:ok.pieces},ok.event_id);
-  expect(e).toMatchObject({name:"Purchase",event_id:"aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa",params:{value:228,currency:"SAR",content_ids:["glass-jar-set","hair-towel"],num_items:3}});
+  const e=metaEventFor("order_submitted",{market:"sa",event_id:ok.event_id,order_number:ok.order_number,value_minor:String(ok.total_minor),slugs:ok.slugs,quantity:ok.pieces},ok.event_id);
+  expect(e).toMatchObject({name:"Purchase",event_id:"purchase.SA-1000001",params:{value:228,currency:"SAR",content_ids:["glass-jar-set","hair-towel"],num_items:3,order_id:"SA-1000001"}});
  });
  it("a double tap or a retry with the same event id is one order, sent once",async()=>{
   const w=world();
