@@ -20,6 +20,11 @@ The aim is to sell a product whenever it can be sold honestly. `earlier_decision
   `picture` (every photo and video frame tried; no honest picture of what arrives can be made); `unknown_contents` (the buyer could not know what arrives);
   `not_a_product` (a warranty, a service); `clothing_no_size`; `component_out` (a set with a piece that is itself out: name it).
 
+- **Verdicts already fixed, the same in every store**: anything with the Silver Crest name, a phone in the shape of a Nokia 3310, a tool in Makita's teal, DeWALT's yellow and black or
+  Milwaukee's red with that brand's shape, an Apple, Dyson or Bosch look-alike: `brand_copy`, also without a name on it. A nail gun that fires explosive charges, a staff or spray sold for
+  self-defence: `weapon` or `licence`. Blood-pressure, glucose and oxygen meters, dentures: `medicine`. An appliance for another mains voltage than the country's (110 V only) and reading glasses with
+  no strength stated: `unknown_contents`.
+
 ## Pictures (Taager's own photos and frames only)
 `P=/home/user/yawmiyati/scripts/prep/pic.py` (a cut-out service is already running; never start another).
 1. `python3 $P raw raw-<id>.jpg <photo ids…>` then Read it. For a set also the photos of its pieces (`bundle_contents[].photos`; put `on_store.main_picture` first when there is one).
