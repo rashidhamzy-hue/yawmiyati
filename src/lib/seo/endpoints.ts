@@ -2,7 +2,10 @@
  * Crawler-facing files served by the Worker: robots.txt, sitemaps, llms.txt
  * and Google product feeds. Content uses the production origin; robots.txt
  * blocks everything unless the request is on the production host AND the
- * owner launch switch (INDEXING_LIVE) is on.
+ * one indexing switch is on (indexing-switch.ts, read through indexing.ts).
+ *
+ * A file that needs the catalogue and could not read it answers 503 (never cached), not a file without products:
+ * a search engine or Merchant Center that reads "this store has no products" drops them.
  */
 import {MARKETS as BRAIN_MARKETS} from "../../../supabase/functions/_shared/brain/markets";
 import {metaCopy} from "@/lib/store/meta-copy";
@@ -13,7 +16,8 @@ import {marketIdentity} from "@/lib/store/market-identity";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {SEO_EDITORIAL_SLUGS,planCategorySeo} from "@/lib/store/seo-planning";
 import {fetchPublicCatalog,type PublicListing} from "@/lib/store/public-catalog";
-import {fetchStoreOffers} from "@/lib/store/store-offers";
+import {readStoreOffers} from "@/lib/store/store-offers";
+import {listedSections,sectionCounts} from "@/lib/store/sections";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
 import {productMediaPath} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
@@ -22,9 +26,11 @@ import {ssrPublicRequest} from "@/lib/store/ssr-public-request";
 import {workerSafeFetch} from "./route-head";
 import {fetchPolicyFacts,policySentences,type PolicyFacts} from "@/lib/store/policy-facts";
 import {
- DEFAULT_MARKET,MARKET_CODES,SHARED_INFO_TOPICS,SITE_ORIGIN,hostMayBeIndexed,
+ DEFAULT_MARKET,MARKET_CODES,SHARED_INFO_TOPICS,SITE_ORIGIN,
  marketUrl,minorToDecimal,productSuffix,xmlEscape,
 } from "./site";
+import {hostMayBeIndexed,robotsDisallowPaths} from "./indexing";
+export {robotsHeaderFor} from "./indexing";
 
 export type CatalogReader=(market:MarketCode)=>Promise<PublicListing[]>;
 
@@ -41,13 +47,20 @@ const defaultCatalog:CatalogReader=market=>{
  return fetchPublicCatalog(origin,key,market,seoRequest());
 };
 
-/** Released products only; an unreachable catalog yields an empty list, never an error page. */
-async function released(read:CatalogReader,market:MarketCode):Promise<PublicListing[]>{
- try{return (await read(market)).filter(row=>productSuffix(row.slug)!==null);}
- catch{return [];}
+/**
+ * The catalogue (or the store's sets) could not be read. 25 Dec 2026: until now a failed read was caught and read as
+ * "no products", so a sitemap or a feed without a single product was served as a good file and cached for an hour.
+ * A store that really has no products still answers with an empty list; only a FAILED read throws this.
+ */
+export class CatalogUnavailable extends Error{
+ constructor(readonly market:MarketCode,what:"catalogue"|"sets"="catalogue"){super(what+"_unavailable_"+market);this.name="CatalogUnavailable";}
 }
-
-const PRIVATE_PATHS=["/admin","/i/",...MARKET_CODES.flatMap(m=>["/"+m+"/cart","/"+m+"/checkout","/"+m+"/order/","/"+m+"/search"])];
+/** Released products only. Throws CatalogUnavailable when the read fails. */
+async function released(read:CatalogReader,market:MarketCode):Promise<PublicListing[]>{
+ let rows:PublicListing[];
+ try{rows=await read(market);}catch{throw new CatalogUnavailable(market);}
+ return rows.filter(row=>productSuffix(row.slug)!==null);
+}
 
 export function robotsTxt(host:string):string{
  if(!hostMayBeIndexed(host))return [
@@ -56,14 +69,22 @@ export function robotsTxt(host:string):string{
  ].join("\n");
  return [
   "# Yawmiyati — search engines and AI assistants are welcome to read and cite the store.",
-  "User-agent: *","Allow: /",...PRIVATE_PATHS.map(p=>"Disallow: "+p),"",
+  "User-agent: *","Allow: /",...robotsDisallowPaths().map(p=>"Disallow: "+p),"",
   "Sitemap: "+SITE_ORIGIN+"/sitemap.xml","",
  ].join("\n");
 }
 
-/** Pages that exist in every market, as path suffixes. */
-export function sharedSuffixes():string[]{
- return ["",...SEO_EDITORIAL_SLUGS.map(s=>"/c/"+s),"/story",...SHARED_INFO_TOPICS.map(t=>"/info/"+t)];
+/**
+ * Sections this store lists, by the store's own rule (sections.ts: 3 or more products). A section the store does not
+ * show in its menu is not sent to a search engine either; it comes back by itself when the catalogue fills it.
+ */
+export function listedSectionSlugs(market:MarketCode,rows:readonly PublicListing[]):string[]{
+ const listed=new Set<string>(listedSections(market,sectionCounts(rows)).map(s=>s.slug));
+ return SEO_EDITORIAL_SLUGS.filter(slug=>listed.has(slug));
+}
+/** Pages of one store that every market also has, as path suffixes: home, its listed sections, story, information. */
+export function sharedSuffixes(sections:readonly string[]):string[]{
+ return ["",...sections.map(s=>"/c/"+s),"/story",...SHARED_INFO_TOPICS.map(t=>"/info/"+t)];
 }
 
 /** Same rule as the page head (sharedPageLinks): the store chooser at "/" is x-default for home pages, the default market otherwise. */
@@ -75,10 +96,12 @@ function alternates(suffix:string):string{
 /** Slugs of the owner-approved sets on sale in a market (the offers page lists them). */
 export type SetReader=(market:MarketCode)=>Promise<string[]>;
 const SET_SLUG=/^[a-z0-9][a-z0-9_-]{0,139}$/;
-const defaultSets:SetReader=async market=>(await fetchStoreOffers(market,seoRequest())).bundles.map(b=>b.slug);
+const defaultSets:SetReader=async market=>(await readStoreOffers(market,seoRequest())).bundles.map(b=>b.slug);
+/** Throws CatalogUnavailable when the read fails (a store without sets answers an empty list). */
 async function releasedSets(read:SetReader,market:MarketCode):Promise<string[]>{
- try{return [...new Set(await read(market))].filter(slug=>SET_SLUG.test(slug)&&!slug.startsWith("sim-")&&!slug.includes("demo"));}
- catch{return [];}
+ let slugs:string[];
+ try{slugs=await read(market);}catch{throw new CatalogUnavailable(market,"sets");}
+ return [...new Set(slugs)].filter(slug=>SET_SLUG.test(slug)&&!slug.startsWith("sim-")&&!slug.includes("demo"));
 }
 
 export function sitemapIndexXml():string{
@@ -87,17 +110,23 @@ export function sitemapIndexXml():string{
 }
 
 /**
- * One sitemap per market: the pages every store has (with hreflang alternates), then what only this store sells —
- * its products, its offers page and its sets. Sets and the offers page are listed only while the store has a set on
- * sale, so a search engine is never sent to an empty page. The store chooser at "/" rides in the default market's file.
+ * One sitemap per market: the pages every store has (with hreflang alternates: home, the sections this store lists,
+ * story, information, and the offers page), then what only this store sells: its products and its sets. Sets and the
+ * offers page are listed only while the store has a set on sale, so a search engine is never sent to an empty page.
+ * The store chooser at "/" rides in the default market's file.
+ *
+ * lastmod: only a date the database gave (a product's `updated_at`), never the time of the request. A page without
+ * such a date carries no lastmod (Google ignores a lastmod it cannot trust, and then distrusts the rest).
+ * Throws CatalogUnavailable when the catalogue or the sets cannot be read (the route answers 503).
  */
 export async function marketSitemapXml(market:MarketCode,read:CatalogReader=defaultCatalog,readSets:SetReader=defaultSets):Promise<string>{
  const url=(loc:string,extra="")=>`<url><loc>${xmlEscape(loc)}</loc>${extra}</url>`;
  const root=market===DEFAULT_MARKET?[url(SITE_ORIGIN+"/",alternates(""))]:[];
- const shared=sharedSuffixes().map(suffix=>url(marketUrl(market,suffix),alternates(suffix)));
  const [rows,sets]=await Promise.all([released(read,market),releasedSets(readSets,market)]);
- const products=rows.map(row=>url(marketUrl(market,productSuffix(row.slug)!)));
- const offers=sets.length?[url(marketUrl(market,"/offers")),...sets.map(slug=>url(marketUrl(market,"/set/"+slug)))]:[];
+ const shared=sharedSuffixes(listedSectionSlugs(market,rows)).map(suffix=>url(marketUrl(market,suffix),alternates(suffix)));
+ const products=rows.map(row=>url(marketUrl(market,productSuffix(row.slug)!),row.updated_at?`<lastmod>${xmlEscape(row.updated_at)}</lastmod>`:""));
+ // The offers page exists in every store (its head carries the same alternates: sharedPageLinks); a set is this store's own.
+ const offers=sets.length?[url(marketUrl(market,"/offers"),alternates("/offers")),...sets.map(slug=>url(marketUrl(market,"/set/"+slug)))]:[];
  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">`+
   root.join("")+shared.join("")+products.join("")+offers.join("")+`</urlset>\n`;
 }
@@ -128,11 +157,11 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
    `- [Store facts (JSON)](${SITE_ORIGIN}/api/store-facts/${market}.json): the same published policies, machine-readable`,
    `- [Offers and sets](${marketUrl(market,"/offers")})`);
   if(facts.flatShipping)lines.push(`- Delivery fee (machine-readable): ${facts.flatShipping} ${markets[market].currency} per order`);
-  for(const slug of SEO_EDITORIAL_SLUGS){
+  const products=await released(read,market);
+  for(const slug of listedSectionSlugs(market,products)){
    const page=planCategorySeo(market,slug);
    if(page)lines.push(`- [${page.title.split(" | ")[0]}](${marketUrl(market,"/c/"+slug)})`);
   }
-  const products=await released(read,market);
   if(products.length){
    lines.push("","### Products ("+id.name+")","");
    for(const row of products.slice(0,200))lines.push(`- [${row.title.replace(/[[\]]/g,"")}](${marketUrl(market,productSuffix(row.slug)!)}): ${displayPrice(row,market)}`);
@@ -192,7 +221,15 @@ const text=(body:string,type:string,maxAge=3600)=>new Response(body,{headers:{
  "content-type":type+"; charset=utf-8","cache-control":`public, max-age=${maxAge}`,
 }});
 
-/** Returns a response for crawler files, or null for every other path. */
+/** How long a crawler should wait before asking again for a file whose catalogue read failed (the Worker's copy is retried by then). */
+const RETRY_AFTER_SECONDS=300;
+/** The answer for a crawler file whose catalogue could not be read: a temporary failure that nothing may store. */
+function unavailable():Response{
+ return new Response("temporarily unavailable\n",{status:503,headers:{
+  "content-type":"text/plain; charset=utf-8","cache-control":"no-store","retry-after":String(RETRY_AFTER_SECONDS),
+ }});
+}
+
 /**
  * Machine-readable store facts for one market: the same published sentences shoppers read (customer-service-copy.ts),
  * nothing more. Read by the shopping assistant's server side and by AI search; never a place for unpublished terms.
@@ -211,7 +248,12 @@ export function storeFacts(market:MarketCode,policy:PolicyFacts|null=null){
    confirm_done:a.waConfirmDone,confirm_unknown:a.waConfirmUnknown,handover:a.waHandover,human_word:a.waHumanWord,confirm_word:a.waConfirmWord,text_only:a.waTextOnly,
    dont_know:a.dontKnow,nothing_fits:a.nothingFits,found:a.found(2),sections_lead:a.sectionsLead}))(assistantCopy(market))};
 }
-export async function handleSeoRequest(request:Request,read:CatalogReader=defaultCatalog):Promise<Response|null>{
+/** Returns a response for crawler files, or null for every other path. A failed catalogue read answers 503, never a file without products. */
+export async function handleSeoRequest(request:Request,read:CatalogReader=defaultCatalog,readSets:SetReader=defaultSets):Promise<Response|null>{
+ try{return await seoResponse(request,read,readSets);}
+ catch(error){if(error instanceof CatalogUnavailable)return unavailable();throw error;}
+}
+async function seoResponse(request:Request,read:CatalogReader,readSets:SetReader):Promise<Response|null>{
  if(request.method!=="GET"&&request.method!=="HEAD")return null;
  const url=new URL(request.url),path=url.pathname;
  if(path==="/robots.txt")return text(robotsTxt(url.hostname),"text/plain");
@@ -225,15 +267,10 @@ export async function handleSeoRequest(request:Request,read:CatalogReader=defaul
   return text(JSON.stringify(storeFacts(m,policy)),"application/json");
  }
  const sitemap=/^\/sitemaps\/(sa|ae|om|eg|iq)\.xml$/.exec(path);
- if(sitemap)return text(await marketSitemapXml(sitemap[1] as MarketCode,read),"application/xml");
+ if(sitemap)return text(await marketSitemapXml(sitemap[1] as MarketCode,read,readSets),"application/xml");
  const feed=/^\/feeds\/google-(sa|ae|om|eg|iq)\.xml$/.exec(path);
  if(feed)return text(await merchantFeedXml(feed[1] as MarketCode,read),"application/xml");
  const meta=/^\/feeds\/meta-(sa|ae|om|eg|iq)\.xml$/.exec(path);
  if(meta)return text(await metaFeedXml(meta[1] as MarketCode,read),"application/xml");
  return null;
-}
-
-/** Header added to every response on hosts that must not be indexed. */
-export function robotsHeaderFor(host:string):string|null{
- return hostMayBeIndexed(host)?null:"noindex, nofollow";
 }

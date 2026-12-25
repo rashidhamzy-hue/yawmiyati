@@ -7,6 +7,7 @@ import {productMediaPath,productVideoPath} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
 import {productPageMetadata} from "@/lib/store/store-page-metadata";
+import {NOINDEX} from "./indexing";
 import {SHARED_INFO_TOPICS,SITE_ORIGIN,canonicalLink,marketUrl,productSuffix,sharedPageLinks} from "./site";
 import {breadcrumbNode,faqNode,graph,productNode,serializeJsonLd,videoNode} from "./structured-data";
 
@@ -86,7 +87,7 @@ export function productHead(market:MarketCode,loaded:ProductSeo|PublicDetail|nul
  return {
   links:suffix?canonicalLink(market,suffix):[],
   scripts:product&&suffix?[{type:"application/ld+json",children:serializeJsonLd(graph(product,breadcrumbNode(market,trail),faq,video))}]:[],
-  meta:[{title:m.title},{name:"description",content:m.description},{name:"robots",content:m.robots},
+  meta:[{title:m.title},{name:"description",content:m.description},{name:"robots",content:detail&&suffix?m.robots:NOINDEX},
    ...(page?[{property:"og:type",content:"product"},{property:"og:title",content:m.title},{property:"og:description",content:m.description},
     ...(url?[{property:"og:url",content:url}]:[]),{name:"twitter:card",content:"summary_large_image"},{name:"twitter:title",content:m.title},{name:"twitter:description",content:m.description}]:[]),
    ...(image?[{property:"og:image",content:image.url},{property:"og:image:alt",content:image.alt},{name:"twitter:image",content:image.url}]:[])],

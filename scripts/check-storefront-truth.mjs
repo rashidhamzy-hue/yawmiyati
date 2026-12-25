@@ -57,14 +57,24 @@ for(const file of readdirSync(routesDir)){
   /(?:from\s*|import\s*\()\s*["'][^"']*(?:\/|\.)cart["']/.test(source)||
   /ProductCard|CartProvider/.test(source))bad.push("src/routes/"+file+": legacy cart/catalog import");
 }
+// One indexing switch (25 Dec 2026): src/lib/seo/indexing-switch.ts, read only through src/lib/seo/indexing.ts.
+// It stays off until the owner's launch approval; a launch PR changes that line and this guard together.
+if(!/^export const INDEXING_LIVE=false as boolean;$/m.test(readFileSync("src/lib/seo/indexing-switch.ts","utf8")))
+ bad.push("the indexing switch must stay off (src/lib/seo/indexing-switch.ts)");
+// The root's default (a page that states nothing: an unknown address, an error) is never indexed, whatever the switch says.
 const rootSource=readFileSync(join(routesDir,"__root.tsx"),"utf8");
-if(!rootSource.includes('{ name: "robots", content: "noindex,nofollow" }')||
+if(!rootSource.includes('{ name: "robots", content: NOINDEX }')||
  rootSource.includes("VITE_YAWMIYATI_PUBLIC_INDEXING_ENABLED"))
  bad.push("root robots directive must remain unconditional noindex");
+// No route decides for itself: its robots tag comes from pageRobots / shareMeta, never from a literal.
+for(const file of readdirSync(routesDir)){
+ if(!/\.[jt]sx?$/.test(file)||file==="routeTree.gen.ts")continue;
+ if(/["'`]\s*(?:noindex|index\s*,\s*follow)/i.test(readFileSync(join(routesDir,file),"utf8")))bad.push("src/routes/"+file+": robots must come from src/lib/seo/indexing.ts, not a literal");
+}
 const index=readFileSync(join(routesDir,"sa.index.tsx"),"utf8");
 const search=readFileSync(join(routesDir,"sa.search.tsx"),"utf8");
-if(!index.includes('name:"robots",content:"noindex,nofollow"')||
- // The search route's head is written by shareMeta (share-meta.ts), which is given the robots value by the route.
- !search.includes('robots:"noindex,nofollow"},"/search")')||!readFileSync("src/lib/seo/share-meta.ts","utf8").includes('{name:"robots",content:m.robots}'))bad.push("Saudi home/search must remain noindex");
+if(!index.includes('name:"robots",content:pageRobots("/sa")')||
+ // The search route's head is written by shareMeta (share-meta.ts), which asks the switch by the page's address.
+ !search.includes('shareMeta("sa",')||!readFileSync("src/lib/seo/share-meta.ts","utf8").includes('pageRobots("/"+market+suffix)'))bad.push("Saudi home/search must take their robots tag from the indexing switch");
 if(bad.length){console.error(bad.join("\n"));process.exit(1);}
 console.log("Storefront truth and prelaunch noindex boundary passed.");

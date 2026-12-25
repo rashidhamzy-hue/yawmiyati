@@ -28,6 +28,9 @@ const build=(market:MarketCode)=>{
   storyTitle:page("قصتنا"),
   sectionTitle:(section:string)=>page(section),
   sectionDescription:(section:string,caption:string)=>"تسوّق من قسم "+section+" في "+store+": "+caption+". الدفع نقدًا عند الاستلام.",
+  // A later page of a section (?page=N) says which page it is, so its title and description do not repeat the first page's.
+  listPageTitle:(title:string,n:number)=>"الصفحة "+n+" | "+title,
+  listPageDescription:(description:string,n:number)=>"الصفحة "+n+". "+description,
   sectionNotFoundTitle:page("القسم غير موجود"),sectionNotFoundDescription:"تصفّح أقسام "+store+".",
   productTitle:(title:string)=>page(title),
   productDescription:(title:string)=>title+" من "+store+". الدفع نقدًا عند الاستلام، ونتصل بك لتأكيد الطلب قبل الشحن.",

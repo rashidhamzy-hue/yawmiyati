@@ -5,7 +5,7 @@ import {metaCopy} from "@/lib/store/meta-copy";
 import {loadPageSeed} from "@/lib/store/page-seed-loader";
 export const Route=createFileRoute("/iq/search")({
  validateSearch:(s:Record<string,unknown>)=>({q:typeof s.q==="string"?s.q.slice(0,120):""}),
- head:()=>({meta:shareMeta("iq",{title:metaCopy("iq").searchTitle,description:metaCopy("iq").searchDescription,robots:"noindex,nofollow"},"/search")}),
+ head:()=>({meta:shareMeta("iq",{title:metaCopy("iq").searchTitle,description:metaCopy("iq").searchDescription},"/search")}),
  loader:()=>loadPageSeed("iq",{rows:true}),
  component:SearchPage
 });

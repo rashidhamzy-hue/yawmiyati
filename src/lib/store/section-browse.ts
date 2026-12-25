@@ -1,4 +1,5 @@
 import type {PublicListing} from "./public-catalog";
+import {subSectionOf} from "./sub-sections";
 /**
  * Sorting and the "on offer" filter of a section page (session 15, 13 Dec 2026). Pure, so it is measured by
  * src/test/section-browse.test.ts on the real catalogue. Every order is stable: products that tie keep the store's own
@@ -33,4 +34,21 @@ export function sortSection(rows:readonly PublicListing[],sort:SectionSort):Publ
   case "offers":return by((a,b)=>offerTier(a)-offerTier(b));
   default:return keyed.map(x=>x.row);
  }
+}
+/** The address of a section's page N: the first page is the section's own address, without the parameter. */
+export const sectionPagePath=(market:string,slug:string,page=1):string=>"/"+market+"/c/"+slug+(page>1?"?page="+page:"");
+/** Page N exists when the section holds a product for it; the first page always exists (an empty section says so itself). */
+export const sectionPageExists=(total:number,page:number):boolean=>page<=1||(page-1)*SECTION_PAGE<total;
+/**
+ * What a section page carries in its first HTML (25 Dec 2026): the products of the ONE page shown, and the few numbers the
+ * first paint needs so nothing moves when the whole catalogue arrives in the browser: how many products the section holds,
+ * how many are on offer, and how many each sub-section holds. The page used to carry every product of the section.
+ */
+export type SectionPageSeed={slug:string;page:number;total:number;offerCount:number;subs:Record<string,number>;rows:PublicListing[]};
+/** `ranked`: the store's catalogue in the store's own order (byRank). A page past the end has no rows (the loader redirects it). */
+export function sectionPageSeed(ranked:readonly PublicListing[],slug:string,page=1):SectionPageSeed{
+ const all=ranked.filter(row=>row.approved_category_slugs?.some(s=>s===slug)),subs:Record<string,number>={};
+ for(const row of all){const id=subSectionOf(row.title,slug);if(id)subs[id]=(subs[id]??0)+1;}
+ const from=(page-1)*SECTION_PAGE;
+ return {slug,page,total:all.length,offerCount:all.filter(onOffer).length,subs,rows:all.slice(from,from+SECTION_PAGE)};
 }

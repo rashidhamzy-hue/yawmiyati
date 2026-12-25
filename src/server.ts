@@ -5,7 +5,8 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { SENTRY_DSN, IGNORE_ERRORS, scrubEvent, sentryEnvironment } from "./lib/monitoring/sentry-config";
 import { renderErrorPage } from "./lib/error-page";
 import { posthogProxyTarget, proxyPosthog } from "./lib/analytics/posthog-proxy";
-import { handleSeoRequest, robotsHeaderFor } from "./lib/seo/endpoints";
+import { handleSeoRequest } from "./lib/seo/endpoints";
+import { robotsHeaderFor } from "./lib/seo/indexing";
 import { handleMetaEvents, type CapiEnv } from "./lib/analytics/meta-capi.server";
 import { handleEditorialMedia } from "./lib/store/editorial-media";
 import { handleProductMedia } from "./lib/store/product-media";
@@ -61,7 +62,7 @@ function isH3SwallowedErrorBody(body: string): boolean {
   }
 }
 
-// Staging and preview hosts must never be indexed, even after launch.
+// Staging and preview hosts must never be indexed, even after launch; nor a private page on any host (indexing.ts).
 function withRobotsHeader(response: Response, value: string | null): Response {
   if (!value) return response;
   const headers = new Headers(response.headers);
@@ -124,7 +125,7 @@ const handler = {
     // The public catalogue answers, with the last good copy kept for 30 minutes (see public-edge.server.ts).
     const publicRead = await handlePublicRead(request, env, ctx).catch(() => new Response(null, { status: 503 }));
     if (publicRead) return publicRead;
-    const robotsHeader = robotsHeaderFor(new URL(request.url).hostname);
+    const robotsHeader = robotsHeaderFor(new URL(request.url).hostname, new URL(request.url).pathname);
     // Country handling from Cloudflare's header only (nothing stored): the root sends visitors from our five
     // countries to their store; store pages are never redirected.
     const geo = handleVisitorCountry(request) ?? rootRedirect(request);

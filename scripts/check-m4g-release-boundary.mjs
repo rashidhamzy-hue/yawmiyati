@@ -21,7 +21,8 @@ for(const marker of ['amount:"28",currency:"SAR"','amount:"19",currency:"AED"','
 }
 requireCheck(historical.includes("customerPriceAuthorized:false")&&historical.includes("checkoutEnabled:false"),"historical_not_authorized");
 const index=file("src/routes/__root.tsx");
-requireCheck(index.includes('{ name: "robots", content: "noindex,nofollow" }'),"global_noindex");
+requireCheck(index.includes('{ name: "robots", content: NOINDEX }'),"global_noindex");
+requireCheck(/^export const INDEXING_LIVE=false as boolean;$/m.test(file("src/lib/seo/indexing-switch.ts")),"indexing_switch_off");
 const files=["src/lib/store/seo-planning.ts","src/lib/store/offline-seo-release.ts","src/lib/store/offline-ai-workflows.ts","src/lib/store/offline-product-proof.ts"];
 for(const path of files){
  const source=file(path);

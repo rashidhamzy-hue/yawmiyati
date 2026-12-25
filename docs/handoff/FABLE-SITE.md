@@ -265,6 +265,30 @@ Each step: local build, tests, screenshots at 390 and 1280 px from the local bui
     - Known limits: browsers older than about Chrome 131, Safari 18.4 or Firefox 143 show the wide footer's groups closed for a
       moment until the script opens them; on phones a screen reader may announce the group titles as buttons.
     - Tests: 189 files, 1,319 pass.
+    Merged 25 Dec (PR 755, `verify`, `database`, `responsive` green).
+13. **Sitemaps, one indexing switch, section pages that carry one page** (PR 756; two helpers, combined and tested together here).
+    - **One indexing switch, still OFF**: `src/lib/seo/indexing-switch.ts` holds `INDEXING_LIVE=false`; `indexing.ts` holds every
+      rule that reads it (each page's robots tag through `shareMeta`, robots.txt, the `X-Robots-Tag` header). No route writes its
+      own robots tag any more. Cart, checkout, order, search, admin and pages that found nothing stay noindex whatever the switch
+      says. Tests call every route's real head with the switch off, and with it mocked on. The guards
+      `check-storefront-truth.mjs` and `check-m4g-release-boundary.mjs` fail unless it is `false`: launch means changing that
+      line and those two guards, with the owner's yes.
+    - **Sitemaps**: a failed catalogue read answers 503 with `no-store` and `Retry-After: 300` (store sitemaps, both feeds,
+      llms.txt) instead of an empty file that could be cached; a store with no products still answers 200. A section is listed
+      only when the store holds 3+ products in it. `/offers` has hreflang in the sitemap and in its head. `lastmod`: none is
+      written, because the public catalogue carries no date; the code writes one when a row carries a past `updated_at`
+      (**for the products session**: expose `updated_at` in `public_catalog` if a trustworthy date exists).
+      Sitemaps are still served while indexing is off (the QA reads them).
+    - **Section pages**: the page's data holds only the 16 products shown, plus the counts the first paint needs (total, on-offer,
+      sub-sections); it was every product of the section. A test shows the size is the same for 3,000 products as for 120.
+      Sort, filters and "more" answer when the quiet catalogue read lands; if it fails, "more" follows the real `?page=N+1`.
+      `?page=N` past the end redirects (302) to the section. Page N has its own canonical, `prev`/`next`, and a title
+      «الصفحة 2 | …»; it carries no hreflang (another store may not have that page). `ItemList` structured data lists the page's products.
+      Measured on the local dev server: `/sa/c/home` 114,406 to 110,141 bytes with about 4 KB of new ItemList (the fixture
+      section has only 42 products, so the gain shows at scale, not here); 0 hydration errors; no sideways scroll.
+    - Tests: 192 files, 1,355 pass; tsc errors 2,154 (2,159 before).
+    - Risk to watch after 29 Dec: llms.txt answers 503 if any one store's read fails; a malformed catalogue row now gives 503
+      on feeds and sitemaps instead of an empty file.
 
 ## Daily reports
 

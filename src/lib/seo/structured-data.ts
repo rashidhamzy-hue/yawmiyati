@@ -118,3 +118,16 @@ export function graph(...nodes:(object|null|undefined)[]){
 export function serializeJsonLd(value:unknown):string{
  return JSON.stringify(value).replace(/</g,"\\u003c").replace(/>/g,"\\u003e").replace(/&/g,"\\u0026");
 }
+
+/**
+ * ItemList for a page that lists products (a section page): the products of the page shown, in the order shown, each
+ * with its position in the whole list, its own address and its name. `first` is the position of the first one (17 on
+ * page 2). No price, picture or stock is repeated here: the product's own page states them. Null when nothing is listed.
+ */
+export function itemListNode(market:MarketCode,suffix:string,rows:readonly Pick<PublicListing,"slug"|"title">[],first=1){
+ const url=marketUrl(market,suffix);
+ const items=rows.flatMap((row,i)=>{const s=productSuffix(row.slug),name=row.title.trim();
+  return s&&name?[{"@type":"ListItem",position:first+i,url:marketUrl(market,s),name}]:[];});
+ if(!items.length)return null;
+ return {"@type":"ItemList","@id":url+"#products",url,numberOfItems:items.length,itemListElement:items};
+}

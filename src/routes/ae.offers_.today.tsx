@@ -6,7 +6,7 @@ import {canonicalLink} from "@/lib/seo/site";
 import {loadPageSeed} from "@/lib/store/page-seed-loader";
 import {PageSeedProvider} from "@/lib/store/page-seed";
 export const Route=createFileRoute("/ae/offers_/today")({
- head:()=>({links:canonicalLink("ae","/offers/today"),meta:shareMeta("ae",{title:metaCopy("ae").todayOffersTitle,description:metaCopy("ae").todayOffersDescription,robots:"noindex,nofollow"},"/offers/today")}),
+ head:()=>({links:canonicalLink("ae","/offers/today"),meta:shareMeta("ae",{title:metaCopy("ae").todayOffersTitle,description:metaCopy("ae").todayOffersDescription},"/offers/today")}),
  loader:()=>loadPageSeed("ae",{daily:true}),
  component:()=>{const seed=Route.useLoaderData();return <PageSeedProvider seed={seed}><DailyOffersPage market="ae"/></PageSeedProvider>;}
 });

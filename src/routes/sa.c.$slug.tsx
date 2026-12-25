@@ -1,18 +1,19 @@
 import {shareMeta} from "@/lib/seo/share-meta";
-import {sharedPageLinks} from "@/lib/seo/site";
-import {editorialSchema,serializeEditorialSchema} from "@/lib/store/editorial-schema";
 import {createFileRoute,notFound} from "@tanstack/react-router";
 import {StoreCategoryPage} from "@/components/store/StoreCategoryPage";
 import {categoryPageMetadata} from "@/lib/store/store-page-metadata";
-import {loadPageSeed} from "@/lib/store/page-seed-loader";
+import {loadPageSeed,sectionSeedOrRedirect} from "@/lib/store/page-seed-loader";
 import {PageSeedProvider} from "@/lib/store/page-seed";
-import {sectionHeroPreload,storeSection} from "@/lib/store/sections";
+import {storeSection} from "@/lib/store/sections";
+import {sectionHead} from "@/lib/seo/section-head";
 import {sectionPageNumber} from "@/lib/store/section-browse";
 import {StoreNotFound} from "@/components/store/StoreNotFound";
 export const Route=createFileRoute("/sa/c/$slug")({
  // An address that names no section of the store is a real 404 (it answered 200 with an empty page until 13 Dec 2026).
- loader:({params})=>{if(!storeSection("sa",params.slug))throw notFound();return loadPageSeed("sa",{rows:true,section:params.slug});},
+ // `?page=N` is part of what the server reads: it sends that page's products only, and a page past the last one is redirected to the section.
+ loaderDeps:({search})=>({page:sectionPageNumber((search as {page?:unknown}).page)}),
+ loader:async({params,deps})=>{if(!storeSection("sa",params.slug))throw notFound();return sectionSeedOrRedirect("sa",params.slug,deps.page,await loadPageSeed("sa",{rows:true,section:params.slug,page:deps.page}));},
  notFoundComponent:()=><StoreNotFound market="sa" kind="section"/>,
- head:({params})=>{const m=categoryPageMetadata("sa",params.slug);const schema=editorialSchema("sa",params.slug);return {links:[...sectionHeroPreload("sa",params.slug),...(schema?sharedPageLinks("sa","/c/"+params.slug):[])],scripts:schema?[{type:"application/ld+json",children:serializeEditorialSchema(schema)}]:[],meta:shareMeta("sa",m,"/c/"+params.slug,params.slug)};},
+ head:({params,loaderData,match})=>{const h=sectionHead("sa",params.slug,(match.search as {page?:unknown}).page,loaderData);const m=categoryPageMetadata("sa",params.slug,h.page);return {links:h.links,scripts:h.scripts,meta:shareMeta("sa",m,h.suffix,params.slug)};},
  component:()=>{const {slug}=Route.useParams(),seed=Route.useLoaderData(),search=Route.useSearch() as {page?:unknown};return <PageSeedProvider seed={seed}><StoreCategoryPage market="sa" slug={slug} page={sectionPageNumber(search.page)}/></PageSeedProvider>;}
 });

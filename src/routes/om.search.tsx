@@ -5,7 +5,7 @@ import {metaCopy} from "@/lib/store/meta-copy";
 import {loadPageSeed} from "@/lib/store/page-seed-loader";
 export const Route=createFileRoute("/om/search")({
  validateSearch:(s:Record<string,unknown>)=>({q:typeof s.q==="string"?s.q.slice(0,120):""}),
- head:()=>({meta:shareMeta("om",{title:metaCopy("om").searchTitle,description:metaCopy("om").searchDescription,robots:"noindex,nofollow"},"/search")}),
+ head:()=>({meta:shareMeta("om",{title:metaCopy("om").searchTitle,description:metaCopy("om").searchDescription},"/search")}),
  loader:()=>loadPageSeed("om",{rows:true}),
  component:SearchPage
 });

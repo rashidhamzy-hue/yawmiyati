@@ -1,3 +1,4 @@
+import {pageRobots} from "@/lib/seo/indexing";
 import {sharedPageLinks} from "@/lib/seo/site";
 import {editorialSchema,serializeEditorialSchema} from "@/lib/store/editorial-schema";
 import {createFileRoute} from "@tanstack/react-router";
@@ -15,7 +16,7 @@ export const Route=createFileRoute("/om/")({
  head:()=>({links:[editorialPreload(img[marketExperience.om.heroImage]),...sharedPageLinks("om")],scripts:[{type:"application/ld+json",children:serializeEditorialSchema(editorialSchema("om")!)}],meta:[
   {title:meta.homeTitle},
   {name:"description",content:meta.homeDescription},
-  {name:"robots",content:"noindex,nofollow"},
+  {name:"robots",content:pageRobots("/om")},
   {property:"og:title",content:meta.homeTitle},
   {property:"og:description",content:meta.homeShareDescription},
   {property:"og:type",content:"website"},{name:"twitter:card",content:"summary_large_image"},
