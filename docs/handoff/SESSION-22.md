@@ -51,3 +51,11 @@ The working copy is outside the repository (it holds supplier costs) and is neve
    `brain_publish_prepared(store, items)` publishes prepared pages inside the database through the store's own publish and look-alike hold: no build,
    no AI, almost no egress. It refuses a price under the floor or outside Taager's limits, more than 40% over the minimum while featured, and any
    picture that is neither Taager's for that product nor ours. Test: `docs/s22-prepared-publish-test.sql`. **Apply it on 29 December, before the first wave.**
+5. **Pictures use the existing upload path (owner, 25 Dec: no new secret).** The workflow "Studio pictures upload" re-makes each approved picture from
+   Taager's photo on GitHub and stores it in our bucket `product-media` with the secret GitHub already holds (`SUPABASE_ACCESS_TOKEN`); the storefront copies it to R2 when
+   it is first asked for. Extended here: it also takes a list of recipes from `main` (`docs/handoff/session-22/pictures/<name>.json`, written by
+   `scripts/prep/wave.py manifest`), and checks a stored file by the MD5 and size in its headers. It used to download every picture again, which counts as egress.
+   Uploading does not. Room: 11 MB of 1 GB used; about 100 to 200 KB per new picture.
+6. **Iraq, batches 01, 02, 03 and 16 of 21** (`docs/handoff/session-22/iq-*.json`: decisions, pages, recipes, selling prices; no supplier cost): 68 products decided, 50 ready
+   (21 of them not featured), 18 out. 35 made pictures in `pictures/iq-1.json`. For the owner: 10149 and 10198 are nail guns that fire explosive charges; held as "may need a licence".
+   Egress so far: about 25 MB of 250.

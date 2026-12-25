@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """From the prepared lists to a wave (session 22).
   wave.py sql <work> <store> <from> <count> <migration name>   writes supabase/migrations/<name>.sql calling brain_publish_prepared; best first
-  wave.py pictures <out dir> <store> [<from> <count>]          makes the final pictures (<uuid>.jpg up to 1200 px and <uuid>.360.jpg) and manifest.jsonl
+  wave.py manifest <store> <NN>[,<NN>...] <name>               makes the final pictures of these batches here (~/.cache, never committed) and writes
+                                                               docs/handoff/session-22/pictures/<name>.json: id, recipe, size and a 16x16 grey print of each
+  wave.py reproduce <manifest.json> <out dir>                  used by the workflow "Studio pictures upload": makes each picture again from Taager's photo and
+                                                               keeps it only when it is the approved one; prints one JSON line per picture with the checksums
 A picture that is Taager's own photo unchanged (one photo, no crop, cut or erase, 500 px or more) keeps Taager's id; every other one gets a
 studio id worked out from the store, the product and the recipe, so the same recipe always has the same address."""
-import glob, hashlib, importlib.util, io, json, os, re, sys, uuid
+import glob, hashlib, importlib.util, json, os, re, sys, uuid
+import numpy as np
+from PIL import Image
 R = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", "..")); SCORE = {"sa": .69, "ae": 1.04, "om": .52, "eg": .32, "iq": .34}
 RAW = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.(jpe?g|png|webp)")
 def ready(store):
@@ -22,6 +27,16 @@ def item(store, r, vid):
     return {"product_id": r["id"], "variation_id": vid, "price_minor": r["price_minor"], "not_featured": bool(r.get("not_featured")), "why": r.get("why") or [], "category": r["page"]["category"], "section_wanted": r.get("section_wanted"),
             "score": round(SCORE[store] * (.5 if r.get("not_featured") else 1), 2), "content": {k: v for k, v in r["page"].items() if k not in ("category", "image_alt")},
             "pictures": [{"id": first, "alt": r["picture"]["alt"]}] + [{"id": x, "alt": r["page"]["title"]} for x in g], "figures_ok": nums or None}
+def grey(im): return im.convert("L").resize((16, 16), Image.BOX)
+_pic = None
+def write(e, out):
+    global _pic
+    if _pic is None:
+        spec = importlib.util.spec_from_file_location("pic", os.path.join(os.path.dirname(os.path.realpath(__file__)), "pic.py")); _pic = importlib.util.module_from_spec(spec); spec.loader.exec_module(_pic)
+    im = _pic.make({"parts": e["parts"]})[0].convert("RGB"); u = e["id"][7:-4]
+    im.thumbnail((1200, 1200), Image.LANCZOS); im.save(f"{out}/{u}.jpg", "JPEG", quality=86, optimize=True, progressive=True)
+    x = im.copy(); x.thumbnail((360, 360), Image.LANCZOS); x.save(f"{out}/{u}.360.jpg", "JPEG", quality=84, optimize=True, progressive=True)
+    return im
 def main():
     c, *a = sys.argv[1:]
     if c == "sql":
@@ -30,18 +45,21 @@ def main():
         its = [item(store, r, vid[r["id"]]) for r in ready(store)[a0:a0 + n]]; body = json.dumps([{k: v for k, v in i.items() if v is not None} for i in its], ensure_ascii=False)
         assert "$wave$" not in body
         open(f"{R}/supabase/migrations/{name}.sql", "w").write(f"-- Session 22: prepared products for {store}, {len(its)} items. Pages and selling prices only.\nselect public.brain_publish_prepared('{store}', $wave${body}$wave$::jsonb, '{name}');\n"); print(len(its), "items")
-    elif c == "pictures":
-        spec = importlib.util.spec_from_file_location("pic", os.path.join(os.path.dirname(os.path.realpath(__file__)), "pic.py")); pic = importlib.util.module_from_spec(spec); spec.loader.exec_module(pic)
-        out, store = a[:2]; rows = ready(store); rows = rows[int(a[2]):int(a[2]) + int(a[3])] if len(a) > 2 else rows; os.makedirs(out, exist_ok=True)
-        with open(f"{out}/manifest.jsonl", "a") as mf:
-            for r in rows:
-                q = pid(store, r)
-                if not q.startswith("studio-"): continue
-                u = q[7:-4]
-                if os.path.exists(f"{out}/{u}.360.jpg"): continue
-                im, _ = pic.make(r["picture"]); im = im.convert("RGB"); line = {"id": q, "product_id": r["id"], "ok": True}
-                for suffix, side in (("", 1200), (".360", 360)):
-                    x = im.copy(); x.thumbnail((side, side), pic.Image.LANCZOS); b = io.BytesIO(); x.save(b, "JPEG", quality=86 if side > 400 else 82, optimize=True, progressive=True)
-                    open(f"{out}/{u}{suffix}.jpg", "wb").write(b.getvalue()); line["sha256" + ("_360" if suffix else "")] = hashlib.sha256(b.getvalue()).hexdigest()
-                mf.write(json.dumps(line) + "\n")
+    elif c == "manifest":
+        store, nn, name = a; out = os.path.expanduser(f"~/.cache/yawmiyati-final/{name}"); os.makedirs(out, exist_ok=True); man = []
+        for n in nn.split(","):
+            for r in json.load(open(f"{R}/docs/handoff/session-22/{store}-{n}.json")):
+                if r["decision"] == "in" and pid(store, r).startswith("studio-"):
+                    e = {"id": pid(store, r), "product_id": r["id"], "parts": r["picture"]["parts"]}; im = write(e, out); man.append({**e, "size": list(im.size), "print": grey(im).tobytes().hex()})
+        os.makedirs(f"{R}/docs/handoff/session-22/pictures", exist_ok=True); json.dump(man, open(f"{R}/docs/handoff/session-22/pictures/{name}.json", "w"), separators=(",", ":")); print(len(man), "pictures", out)
+    elif c == "reproduce":
+        os.makedirs(a[1], exist_ok=True); bad = 0
+        for e in json.load(open(a[0])):
+            try:
+                im = write(e, a[1]); g = np.abs(np.asarray(grey(im)).astype(int) - np.frombuffer(bytes.fromhex(e["print"]), np.uint8).reshape(16, 16).astype(int))
+                if max(abs(x - y) for x, y in zip(im.size, e["size"])) > 3 or g.mean() > 1.5 or g.max() > 24: raise ValueError(f"not the approved picture: size {im.size} vs {e['size']}, print mean {g.mean():.2f} max {g.max()}")
+                u = e["id"][7:-4]; sha = lambda f: hashlib.sha256(open(f"{a[1]}/{f}", "rb").read()).hexdigest()
+                print(json.dumps({"id": e["id"], "ok": True, "check": f"print mean {g.mean():.2f} max {g.max()}", "sha256": sha(u + ".jpg"), "sha256_360": sha(u + ".360.jpg")}), flush=True)
+            except Exception as x: bad += 1; print(json.dumps({"id": e.get("id"), "ok": False, "why": str(x)[:200]}), flush=True)
+        sys.exit(1 if bad else 0)
 main()

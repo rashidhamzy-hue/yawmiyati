@@ -7,9 +7,10 @@ from PIL import Image, ImageDraw
 W, m, n = sys.argv[1:4]; R = os.path.realpath(os.path.join(os.path.dirname(__file__), "..", "..")); P = f"{W}/prep/{m}"
 res, dos = f"{P}/b{n}.results.json", f"{P}/b{n}.dossier.json"
 rows = json.load(open(res)); D = {d["id"]: d for d in json.load(open(dos))}; ins = [r for r in rows if r["decision"] == "in"]
-S = 300; made = [(r, f"{P}/w{n}/made-{r['id']}.jpg") for r in ins]
+S = 300; made = [(r, f"{P}/w{n}/final-{r['id']}.jpg") for r in ins]   # always drawn from the saved recipe, never a helper's earlier try
 for r, p in made:
-    if not os.path.exists(p): subprocess.run(["python3", f"{R}/scripts/prep/pic.py", "make", p, json.dumps(r["picture"])], check=True, capture_output=True)
+    q = subprocess.run(["python3", f"{R}/scripts/prep/pic.py", "make", p, json.dumps(r["picture"])], capture_output=True, text=True)
+    if q.returncode or '"error"' in q.stdout: print("PICTURE", r["id"], (q.stdout + q.stderr)[-200:])
 sh = Image.new("RGB", (5 * (S + 6), -(-len(made) // 5) * (S + 22) or 1), "white"); d = ImageDraw.Draw(sh)
 for i, (r, p) in enumerate(made):
     x, y = i % 5 * (S + 6), i // 5 * (S + 22)
