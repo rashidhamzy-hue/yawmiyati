@@ -61,6 +61,18 @@ export type OrderQuality = { queue: { id: string; order_ref: string; reasons: st
 /** What brain_order_report returns: every product with an order in the window, as Taager reports each step. */
 export type OrderReport = { days: number; orders: number; unknown_status: string[]; last_read: string | null; last_error: string | null;
   products: { sku: string; title: string; orders: number; confirmed: number; shipped: number; delivered: number; returned: number; refused: number; not_confirmed: number; profit_per_delivered_usd: number | null }[] };
+/** One line of brain_order_status_report: counts per step, the rates between them (0-1, null when nothing to divide by) and money in USD. */
+export type OrderStatusCounts = { placed: number; confirmed: number; shipped: number; delivered: number; refused: number; cancelled: number; no_answer: number; returned: number; open: number;
+  confirmation_rate: number | null; delivery_rate: number | null; refusal_rate: number | null; return_rate: number | null;
+  delivered_revenue_usd: number | null; delivered_profit_usd: number | null; delivered_without_cost: number; refused_cost_usd: number | null };
+export const ORDER_STATUSES = ["placed", "confirmed", "shipped", "delivered", "refused", "returned", "unreachable", "cancelled"] as const;
+export type OrderStatusName = typeof ORDER_STATUSES[number];
+/** What brain_order_status_report returns (owner only: it holds profit). */
+export type OrderStatusReport = { store: string; days: number; min_orders: number; refused_parcel_cost_usd: number | null; totals: OrderStatusCounts;
+  products: (OrderStatusCounts & { sku: string; title: string; enough: boolean })[];
+  status_names: { raw_status: string; orders: number; status: OrderStatusName | null; guess: string | null; basis: string | null; note: string | null }[];
+  conflicts: { order: string; stands: string; reported: string; raw_status: string; at: string }[];
+  last_read: string | null; last_error: string | null };
 /** What brain_brief returns: the latest morning brief and everything waiting for a decision. */
 export type DailyBrief = { day: string | null; brief: any | null; created_at: string | null; days: string[];
   proposals: { id: string; kind: "add_product" | "retire_product"; ref: string; title: string; why: string; data: Record<string, any>; status: string; day: string }[];
@@ -189,6 +201,12 @@ export function brainClient(origin: string, publicKey: string, token: string, re
       if (enabled && dailyBudgetUsd <= 0) throw Error("Set a daily cap above $0 before switching the assistant on"); return rpc<AssistantStatus>("assistant_owner_set", { p_store: m, p_enabled: enabled, p_daily_budget_usd: Math.round(dailyBudgetUsd * 100) / 100 }); },
     orderQuality: (m: MarketCode) => { assertMarket(m); return rpc<OrderQuality>("brain_order_quality", { p_store: m }); },
     orderReport: (m: MarketCode, days = 30) => { assertMarket(m); return rpc<OrderReport>("brain_order_report", { p_store: m, p_days: days }); },
+    orderStatusReport: (m: MarketCode, days = 30, minOrders = 5) => { assertMarket(m); return rpc<OrderStatusReport>("brain_order_status_report", { p_store: m, p_days: days, p_min_orders: minOrders }); },
+    /** Correct one order's status by hand. `order` is our order number, the order site's number or its id; a reason is required. */
+    orderStatusCorrect: (m: MarketCode, order: string, status: OrderStatusName, reason: string) => { assertMarket(m); if (!order.trim()) throw Error("Enter the order number");
+      if (reason.trim().length < 5) throw Error("Say why, in a few words"); return rpc<{ order: string; from: string; status: string; changed: boolean }>("brain_order_status_correct", { p_store: m, p_order: order.trim(), p_status: status, p_reason: reason.trim() }); },
+    /** Say what a status name of the order site means (after the G1 test order). */
+    orderStatusMapSet: (raw: string, status: OrderStatusName, note: string | null = null) => rpc<{ raw_status: string; status: string; orders_changed: number }>("brain_order_status_map_set", { p_raw_status: raw, p_status: status, p_note: note }),
     customerUnblock: (m: MarketCode, key: string, note: string | null = null) => { assertMarket(m); if (!/^[0-9a-f]{64}$/.test(key)) throw Error("Invalid customer"); return rpc<boolean>("brain_customer_unblock", { p_store: m, p_phone_hash: key, p_note: note }); },
     orderQueueDecide: (m: MarketCode, id: string, decision: "released" | "cancelled") => { assertMarket(m); return rpc<{ order_ref: string; status: string }>("brain_order_queue_decide", { p_store: m, p_id: id, p_decision: decision }); },
     brief: (m: MarketCode, day: string | null = null) => { assertMarket(m); return rpc<DailyBrief>("brain_brief", { p_store: m, p_day: day }); },

@@ -8,6 +8,7 @@ import {track} from "@/lib/analytics/analytics";
 import {fetchCheckoutState} from "@/lib/store/order-client";
 import {fetchOwnerTestMode} from "@/lib/store/owner-session";
 import {deliveryFee,orderRegions} from "@/lib/store/delivery-fees";
+import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 
 /** Price per piece of a deal, rounded UP to 100 minor units (1 riyal, 0.1 rial): never a cheaper figure than the truth, never 59.66. */
 export const unitEach=(total:bigint,quantity:number)=>{const q=BigInt(Math.max(1,quantity)),each=(total+q-1n)/q;return (each+99n)/100n*100n;};
@@ -45,7 +46,9 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryInclud
  useEffect(()=>{onQuantity?.(chosen.quantity);},[chosen.quantity]); // eslint-disable-line react-hooks/exhaustive-deps
  useEffect(()=>{
   const el=anchor.current;if(!el||typeof IntersectionObserver==="undefined")return;
-  const io=new IntersectionObserver(([e])=>setPinned(!!e&&!e.isIntersecting),{threshold:0});
+  // The bar steps aside only once the main order button is really on screen (half of the two stacked buttons is the whole
+  // first one): a sliver of it at the bottom edge of a small screen is not a button she can press.
+  const io=new IntersectionObserver(([e])=>setPinned(!!e&&e.intersectionRatio<0.5),{threshold:[0,0.5,1]});
   io.observe(el);return()=>io.disconnect();
  },[]);
  useEffect(()=>{document.body.classList.add("yawmiyati-product-page");return()=>document.body.classList.remove("yawmiyati-product-page");},[]);
@@ -76,10 +79,10 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryInclud
    <button type="button" className="btn-outline w-full whitespace-nowrap" onClick={()=>add(false)} data-add-to-cart=""><ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true"/>{copy.addToCart}</button>
   </div>
   <p role="status" aria-live="polite" className={"flex min-h-6 items-center gap-2 text-sm "+(added?"font-medium text-success":closed?"text-muted-foreground":"invisible")} data-ordering-soon={!added&&closed?"":undefined}>{!added&&closed?copy.orderingSoonShort:<><Check className="h-4 w-4" aria-hidden="true"/>{copy.addedToCart} · <a href={"/"+market+"/cart"} className="underline underline-offset-4">{copy.viewCart}</a></>}</p>
-  <div data-buy-bar="" aria-hidden={!pinned} className={"ym-order-bar transition-transform duration-200 md:hidden "+(pinned?"translate-y-0":"translate-y-full")}>
+  <div data-buy-bar="" aria-hidden={!pinned} inert={!pinned} className={"ym-order-bar transition-transform duration-200 md:hidden "+(pinned?"translate-y-0":"translate-y-full")}>
    <div className="mx-auto flex max-w-xl items-center gap-3">
-    <div className="min-w-0 flex-1"><p className="truncate text-2xs text-muted-foreground">{label(chosen.quantity)}{!deliveryIncluded&&door.fee!==null&&<> · {door.fee===0n?copy.deliveryIncludedChip:copy.plusDelivery(formatPrice(door.fee,market))}</>}</p><p className="ym-price text-lg leading-6">{formatPrice(chosen.total,market)}</p></div>
-    <button type="button" tabIndex={pinned?0:-1} className="btn-primary min-w-[9.5rem] flex-none" onClick={()=>add(true)}>{copy.orderNow}</button>
+    <div className="min-w-0 flex-1"><p className="text-2xs leading-4 text-muted-foreground">{label(chosen.quantity)}{!deliveryIncluded&&door.fee!==null&&<> · {door.fee===0n?copy.deliveryIncludedChip:copy.plusDelivery(formatPrice(door.fee,market))}</>}{/* Egypt: the fee depends on the governorate, so the bar states the lowest one, as the strip above the header does. */}{!deliveryIncluded&&door.fee===null&&door.from!==null&&<> · {customerServiceCopy[market].shippingStrip}</>}</p><p className="ym-price text-lg leading-6">{formatPrice(chosen.total,market)}</p></div>
+    <button type="button" tabIndex={pinned?0:-1} className="btn-primary min-w-32 flex-none min-[360px]:min-w-38" onClick={()=>add(true)}>{copy.orderNow}</button>
    </div>
   </div>
  </div>;

@@ -81,6 +81,7 @@ const build=(market:MarketCode)=>{
  orderNow:"اطلب الآن",addToCart:"أضف إلى السلة",addedToCart:"تمت الإضافة إلى السلة",viewCart:"عرض السلة",cart:"السلة",
  chooseQuantity:"اختر الكمية",onePiece:"قطعة واحدة",twoPieces:"قطعتان",pieces:(n:number)=>counted(n,NOUNS.piece),
  save:(amount:string)=>"وفّر "+amount,bestValue:"أقل سعر للقطعة",
+ enlargePhoto:"تكبير الصورة",closePhoto:"إغلاق الصورة",benefitsTitle:"أبرز المزايا",serviceFacts:"الدفع والتوصيل والاسترجاع",serviceMore:"تفاصيل التوصيل والاسترجاع",
  gallery:"صور المنتج",photo:(i:number,n:number)=>"الصورة "+i+" من "+n,video:"فيديو المنتج",watchVideo:"شاهد الفيديو",
  // Order form answers from the order-quality filter (the same rule for every customer; never names a reason or a person).
  orderNeedsConfirm:"نحتاج إلى تأكيدك على واتساب قبل تجهيز الطلب.",orderConfirmButton:"تأكيد الطلب على واتساب",
@@ -89,6 +90,13 @@ const build=(market:MarketCode)=>{
  // Order submission (G3): what the form says while sending, after an order is placed, and when something changed.
  orderSending:"جارٍ إرسال طلبك…",orderThanksTitle:"استلمنا طلبك",orderThanksBody:"سنتصل بك لتأكيد الطلب قبل الشحن، وتدفع نقدًا عند الاستلام.",orderNumberLabel:"رقم الطلب",
  orderKeepNumber:"احتفظ برقم الطلب لتذكره عند أي سؤال عن طلبك.",
+ // Order status on the order page (order-status.ts): what the order site reported, step by step. Facts only: no delivery
+ // time, no courier. The sentence for "placed" is orderThanksBody; the one for "delivered" is the store's returns sentence.
+ orderStatusTitle:"حالة الطلب",orderStatusNow:"الحالة الآن",
+ orderSteps:{placed:"استلمنا طلبك",confirmed:"تم تأكيد الطلب",shipped:"تم شحن الطلب",delivered:"تم تسليم الطلب",cancelled:"أُلغي الطلب",refused:"لم يُستلم الطلب عند التوصيل",returned:"أُرجع الطلب",unreachable:"تعذّر الاتصال بك لتأكيد الطلب"},
+ orderNext:{confirmed:"تم تأكيد طلبك. تظهر هنا حالة الشحن عند تحديثها، وتدفع نقدًا عند الاستلام.",shipped:"شُحن طلبك، وتدفع نقدًا عند الاستلام.",
+  cancelled:"أُلغي هذا الطلب ولن يُشحن.",refused:"سُجّل أن هذا الطلب لم يُستلم عند التوصيل.",returned:"سُجّل إرجاع هذا الطلب.",
+  unreachable:"حاولنا الاتصال بك لتأكيد الطلب ولم نصل إليك. لا يُشحن الطلب قبل تأكيده."},
  orderPriceChanged:"تغيّر مجموع الطلب. راجع المجموع الجديد ثم أرسل الطلب.",orderTryAgain:"لم نتمكن من إرسال الطلب الآن. حاول مرة أخرى بعد قليل.",
  orderItemUnavailable:"أحد منتجات طلبك لم يعد متاحًا. عدّل السلة ثم أكمل الطلب.",
  privacyOrdersTitle:"أرقام الهاتف وتأكيد الطلبات",
