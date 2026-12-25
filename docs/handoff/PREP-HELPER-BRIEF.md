@@ -78,3 +78,5 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - When a product's photos show different backs or versions, the picture is the photo of the real unit with its box and contents, not the odd advert (15825).
 - Teal Makita-shaped tools printed BOSS, Makisel or Comblite (15814, 15882, 15980) = brand_copy. A ZTE router shown only in ZTE renders (15833) = brand_copy.
 - A pillow or plush with arms laid over a sleeping baby (15748) = unknown_contents: suffocation risk. DeWALT yellow and black garden tools (15640), Tesla Cybertruck cars (15639), Sweet Sweat belts (15621) and Golden Crest (15803) = brand_copy.
+- When a product's own photos show one version and its text or a set's photos another (16468, short brace or long sleeve), it is unknown_contents; do not choose one.
+- NOXON earbuds in the AirPods shape (16381), AirTab T808 (16452) = brand_copy. A heated insect-bite pen (16360) = medicine.
