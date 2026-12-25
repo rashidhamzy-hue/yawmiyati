@@ -85,3 +85,5 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - Before writing a page, look in the store's sa-*.json for the same photo or text: 16907 was a dearer copy of 16458.
 - Anti-snoring and breathing devices, nose strips and dilators (12197, 17003), growth drops (17157) = medicine. A vibrating wand whose box sells it as an adult product (16988) = unknown_contents.
 - Photos of one model and an unboxing video of another (17034) = unknown_contents.
+- A warranty badge on every photo no longer keeps a product out (rule 4 of 25 December): remove it from the picture and state no warranty (17465).
+- "Alaxe ECHO Dof" (17433), JBL in advertising pictures (17471), EQQUAL BERRY in adverts only (17352) = brand_copy. Lash and hair serums whose label promises growth (17539, 17542) = medicine.
