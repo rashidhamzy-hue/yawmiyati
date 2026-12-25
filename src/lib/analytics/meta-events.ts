@@ -7,47 +7,28 @@
  *   dynamic and retargeting ads can show the exact product.
  * - value is the price the shopper was shown, in the store's currency. Never a supplier cost or a profit.
  * - A Purchase's id comes from the order number, so a reload or a second tab cannot count an order twice.
+ * The event itself (ids, value, order number) is the shared one of `ads-event.ts`; the event id is made once by the
+ * dispatcher (`ads-dispatch.ts`) when another channel is active too, so every channel and the server carry the same id.
  * The brain never spends: this only measures. Campaigns and budgets stay with the owner in Ads Manager.
  */
-import {markets,type MarketCode} from "@/lib/store/markets";
+import type {MarketCode} from "@/lib/store/markets";
 import {ADS_HASHED_CONTACT,ADS_LIVE} from "./ads-switch";
+import {adsEventFor,adsValue,newEventId,ORDER_NUMBER,postEvent,purchaseEventId,sentOnce,type AdsKind,type AdsParams} from "./ads-event";
 import {pixelIdFor,pixelIdsFromBuild,validPixelId,type PixelIds} from "./meta-settings";
 
 export type MetaEventName="PageView"|"ViewContent"|"AddToCart"|"InitiateCheckout"|"Purchase";
-export type MetaEvent={name:MetaEventName;event_id:string;market:MarketCode;params:{content_ids?:string[];content_type?:"product";value?:number;currency?:string;num_items?:number;order_id?:string}};
-/** InitiateCheckout is the order screen opened with products in it (`checkout_viewed`), not the first keystroke in its form. */
-const MAP:Record<string,MetaEventName>={"$pageview":"PageView",product_viewed:"ViewContent",add_to_cart:"AddToCart",checkout_viewed:"InitiateCheckout",order_submitted:"Purchase"};
-const SLUG=/^[a-z0-9][a-z0-9-]{1,159}$/;
-export const ORDER_NUMBER=/^(?:SA|AE|OM|EG|IQ)-\d{7}$/;
-const isMarket=(v:unknown):v is MarketCode=>typeof v==="string"&&Object.hasOwn(markets,v);
-
-/** The one id of an order's Purchase, wherever it is sent from: browser, server, and the later delivery events' order id. */
-export const purchaseEventId=(orderNumber:string)=>"purchase."+orderNumber;
+export type MetaEvent={name:MetaEventName;event_id:string;market:MarketCode;params:AdsParams};
+/** The shared event (`ads-event.ts`) under Meta's standard names. InitiateCheckout is the order screen opened with products in it. */
+const NAME:Record<AdsKind,MetaEventName>={page_view:"PageView",view_content:"ViewContent",add_cart:"AddToCart",start_checkout:"InitiateCheckout",purchase:"Purchase"};
+const KIND=Object.fromEntries(Object.entries(NAME).map(([k,n])=>[n,k])) as Record<MetaEventName,AdsKind>;
+export {ORDER_NUMBER,purchaseEventId};
 /** Minor units → the amount Meta expects (major units), exact for every store's currency (2 or 3 minor digits). */
-export function metaValue(market:MarketCode,minor:number):number{
- const digits=markets[market].minorDigits;
- return Number((minor/10**digits).toFixed(digits));
-}
+export const metaValue=adsValue;
 
 /** Our analytics event → the Meta standard event, or null when it has no Meta equivalent or lacks what Meta needs. */
-type EventProps={market?:unknown;slug?:unknown;slugs?:unknown;value_minor?:unknown;quantity?:unknown;order_number?:unknown};
 export function metaEventFor(event:string,input:Record<string,unknown>,eventId:string):MetaEvent|null{
- const props:EventProps=input,name=MAP[event],market=props.market;
- if(!name||!isMarket(market))return null;
- const slugs=(Array.isArray(props.slugs)?props.slugs:[props.slug]).filter((s):s is string=>typeof s==="string"&&SLUG.test(s)).slice(0,20);
- const minor=typeof props.value_minor==="string"&&/^\d{1,15}$/.test(props.value_minor)?Number(props.value_minor):typeof props.value_minor==="number"&&Number.isSafeInteger(props.value_minor)&&props.value_minor>=0?props.value_minor:null;
- const params:MetaEvent["params"]={};
- if(slugs.length){params.content_ids=slugs;params.content_type="product";}
- if(minor!==null&&name!=="PageView"){params.value=metaValue(market,minor);params.currency=markets[market].currency;}
- if(typeof props.quantity==="number"&&Number.isInteger(props.quantity)&&props.quantity>0&&name!=="PageView")params.num_items=props.quantity;
- if(name!=="PageView"&&!params.content_ids)return null; // a product event without a product id is useless to the catalogue
- if(name==="Purchase"){
-  // No order number, or one of another store: not a purchase we can name, so it is not sent.
-  if(typeof props.order_number!=="string"||!ORDER_NUMBER.test(props.order_number)||!props.order_number.startsWith(market.toUpperCase()+"-")||params.value===undefined)return null;
-  params.order_id=props.order_number;
-  return {name,event_id:purchaseEventId(props.order_number),market,params};
- }
- return {name,event_id:eventId,market,params};
+ const e=adsEventFor(event,input,eventId);
+ return e?{name:NAME[e.kind],event_id:e.event_id,market:e.market,params:e.params}:null;
 }
 
 /** Kept for callers and tests: is this a well-formed Pixel ID? */
@@ -67,26 +48,9 @@ function pixel(id:string):Fbq{
  return w.fbq!;
 }
 
-// One InitiateCheckout per opening of the order screen (the page reports itself again when a total changes), and one
-// Purchase per order in this browser: Meta also drops a repeated id, this keeps the repeat from leaving at all.
-const once=new Set<string>();
-const SENT_KEY="yawmiyati.meta.sent";
-function alreadySent(e:MetaEvent):boolean{
- if(e.name==="InitiateCheckout"){const k="checkout "+window.location.pathname;if(once.has(k))return true;once.add(k);return false;}
- if(e.name!=="Purchase")return false;
- if(once.has(e.event_id))return true;
- once.add(e.event_id);
- try{
-  const list:unknown=JSON.parse(window.localStorage.getItem(SENT_KEY)??"[]"),ids=Array.isArray(list)?list.filter((s):s is string=>typeof s==="string"):[];
-  if(ids.includes(e.event_id))return true;
-  window.localStorage.setItem(SENT_KEY,JSON.stringify([...ids,e.event_id].slice(-20)));
- }catch{/* private mode: the in-memory set and Meta's own de-duplication still hold */}
- return false;
-}
-/** Another page was opened: the next opening of the order screen counts again. */
-function leftCheckout(){const here="checkout "+window.location.pathname;for(const k of once)if(k.startsWith("checkout ")&&k!==here)once.delete(k);}
-
-const beacon=(b:string)=>{try{navigator.sendBeacon?.("/api/meta-events",new Blob([b],{type:"application/json"}))||void fetch("/api/meta-events",{method:"POST",body:b,headers:{"content-type":"application/json"},keepalive:true}).catch(()=>undefined);}catch{/* measuring never breaks the page */}};
+// One InitiateCheckout per opening of the order screen and one Purchase per order in this browser (`sentOnce`).
+const sent=sentOnce("yawmiyati.meta.sent");
+const beacon=(b:string)=>{postEvent("/api/meta-events",b);};
 /**
  * Called for every analytics event. Sends the Meta twin to the Pixel and to our server with the same event id.
  * `consent` must be "granted": Meta's Pixel sets cookies, so it never runs for a visitor who has not accepted.
@@ -96,11 +60,11 @@ export function forwardToMeta(event:string,props:Record<string,unknown>,consent:
  contact?:{phone:string;name:string}|null}={}):MetaEvent|null{
  try{
   if(!ADS_LIVE||consent!=="granted"||typeof window==="undefined")return null;
-  const e=metaEventFor(event,props,(opts.newId??(()=>crypto.randomUUID()))());
+  const e=metaEventFor(event,props,(opts.newId??newEventId)());
   if(!e)return null;
   const id=pixelIdFor(e.market,opts.pixelIds??pixelIdsFromBuild());
-  if(e.name==="PageView")leftCheckout();
-  if(!id||alreadySent(e))return null;
+  if(e.name==="PageView")sent.leftCheckout();
+  if(!id||sent.already(KIND[e.name],e.event_id))return null;
   // trackSingle: the event goes to this store's Pixel only, also when another store's Pixel was started in this tab.
   pixel(id)("trackSingle",id,e.name,e.params,{eventID:e.event_id});
   const held=e.name==="Purchase"&&ADS_HASHED_CONTACT?opts.contact??null:null;

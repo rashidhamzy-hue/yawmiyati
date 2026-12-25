@@ -7,12 +7,13 @@
 //   The market's WooCommerce key comes from Vault (one-click link); absent = orders are not accepted
 //   YAWMIYATI_ALLOWED_ORIGINS                  comma-separated storefront origins allowed to call (defaults below)
 // Deployed with JWT verification on: the storefront calls it with the project's publishable key, like the catalogue.
+import { BRAND_ORIGIN, BRAND_WWW_HOST } from "../_shared/brand.ts";
 import { vaultWoo } from "../_shared/woo-credentials.ts";
 import type { Market } from "../_shared/brain/markets.ts";
 import { submitOrder } from "../_shared/order/submit.ts";
 import { wooConnector } from "../_shared/order/woo-order.ts";
 
-const DEFAULT_ORIGINS = ["https://yawmiyati.shop", "https://www.yawmiyati.shop", "https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev"];
+const DEFAULT_ORIGINS = [BRAND_ORIGIN, "https://" + BRAND_WWW_HOST, "https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev"];
 const MAX_BODY = 8000;
 const hits = new Map<string, number[]>();
 /** At most 6 attempts a minute per caller, counted in memory only. */

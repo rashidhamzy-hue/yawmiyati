@@ -17,6 +17,7 @@ import {markets,type MarketCode} from "@/lib/store/markets";
 import { Flag } from "./Flag";
 import {useListedSections} from "@/lib/store/listed-sections";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
+import {BRAND} from "@/lib/brand";
 import {ShoppingAssistant} from "./ShoppingAssistantDeferred";
 
 const countryCodes:MarketCode[]=["sa","ae","om","eg","iq"];
@@ -72,7 +73,7 @@ export function StoreHeader({market}:{market:MarketCode}){
  const identity=marketIdentity[market],copy=chromeCopy(market);
  return <><header data-store-header="" data-scrolled={scrolled?"":undefined} className={"sticky top-0 z-50 border-b bg-background transition-shadow duration-200 "+(scrolled?"border-transparent shadow-soft":"border-border/70")}>
   <div className="mx-auto flex min-h-[60px] max-w-7xl items-center gap-2 px-4 max-[359px]:gap-1 max-[359px]:px-3 sm:min-h-[76px] sm:gap-5 sm:px-6 lg:px-8">
-   <a href={path} className="ym-wordmark shrink-0" aria-label={copy.homeOf(identity.name)} data-wordmark="">{copy.brand}<span>.</span></a>
+   <a href={path} className="ym-wordmark shrink-0" aria-label={copy.homeOf(identity.name)} data-wordmark="">{copy.brand}<span>{BRAND.wordmarkMark}</span></a>
    <nav aria-label={copy.mainNav} className="mr-5 hidden items-center gap-7 text-sm font-bold lg:flex">{navLinks(copy).map(([title,hash])=><a href={path+(hash.startsWith("/")?hash:hash)} key={hash} className="transition-colors hover:text-primary">{title}</a>)}</nav>
    <div className="mr-auto flex min-w-0 items-center gap-1.5 max-[359px]:gap-1 sm:gap-2">
     <details ref={countrySelector} className="group relative">
@@ -131,10 +132,12 @@ export function StoreFooter({market,here=null}:{market:MarketCode;here?:StoreTab
   {/* Phones (25 Dec 2026: the footer was 705 px of a 844 px screen): the name and the country on one row, the two link
       groups as closed accordions, the five stores on one row. From 640 px the columns are as before. */}
   <div className="mx-auto grid max-w-7xl px-4 pb-1 pt-5 sm:grid-cols-2 sm:gap-6 sm:px-6 sm:py-9 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
-   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-3 sm:block sm:pb-0"><a href={path} className="inline-flex min-h-11 items-center font-display text-2xl font-extrabold sm:inline sm:text-3xl">{copy.brand}<span>.</span></a><p className="order-last basis-full text-sm leading-6 text-muted-foreground sm:mt-4 sm:max-w-xs sm:leading-8">{marketExperience[market].footerDescription}</p><p className="inline-flex items-center gap-2 rounded-full border border-foreground/15 px-3 py-2 text-xs text-muted-foreground sm:mt-4">{identity.fullName} <span className="text-border">|</span> {identity.currencyLabel}</p></div>
+   <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-3 sm:block sm:pb-0"><a href={path} className="inline-flex min-h-11 items-center font-display text-2xl font-extrabold sm:inline sm:text-3xl">{copy.brand}<span>{BRAND.wordmarkMark}</span></a><p className="order-last basis-full text-sm leading-6 text-muted-foreground sm:mt-4 sm:max-w-xs sm:leading-8">{marketExperience[market].footerDescription}</p><p className="inline-flex items-center gap-2 rounded-full border border-foreground/15 px-3 py-2 text-xs text-muted-foreground sm:mt-4">{identity.fullName} <span className="text-border">|</span> {identity.currencyLabel}</p></div>
    <nav aria-label={copy.footerLinks}><FooterGroup title={copy.footerDiscover}><a href={path+"#discover"} className="hover:text-primary">{copy.footerBySection}</a><a href={path+"/search"} className="hover:text-primary">{copy.navAll}</a><a href={path+"/offers"} className="hover:text-primary">{copy.footerOffers}</a><a href={path+"/story"} className="hover:text-primary">{copy.navStory}</a><a href={path+"/info/help"} className="hover:text-primary">{copy.footerHelp}</a></FooterGroup></nav>
    <nav aria-label={copy.footerPolicies}><FooterGroup title={copy.footerInfo}><a href={path+"/info/shipping-returns"} className="hover:text-primary">{copy.footerShipping}</a><a href={path+"/info/privacy"} className="hover:text-primary">{copy.footerPrivacy}</a><a href={path+"/info/terms"} className="hover:text-primary">{copy.footerTerms}</a></FooterGroup><div data-footer-stores="" className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0 border-t border-foreground/10 min-[400px]:justify-start min-[400px]:gap-x-4 sm:mt-5 sm:border-0">{countryCodes.map(code=><a key={code} href={"/"+code} aria-label={copy.storeOf(marketIdentity[code].fullName)} aria-current={market===code?"page":undefined} className={"inline-flex min-h-11 items-center text-sm transition-colors hover:text-primary focus-visible:outline-offset-2 "+(market===code?"font-bold text-primary underline underline-offset-8":"text-muted-foreground")}>{marketIdentity[code].name}</a>)}</div></nav>
   </div>
+  {/* Social accounts: nothing is drawn while the brand configuration lists none (src/lib/brand.ts: `social`). */}
+  {BRAND.social.length>0&&<nav aria-label={copy.footerSocial} data-footer-social="" className="flex flex-wrap justify-center gap-x-4 border-t border-foreground/10 px-4 text-sm">{BRAND.social.map(s=><a key={s.url} href={s.url} target="_blank" rel="me noopener noreferrer" data-social={s.network} className="inline-flex min-h-11 items-center transition-colors hover:text-primary">{s.label}</a>)}</nav>}
   <div className="border-t border-foreground/10 px-4 py-3 text-center text-xs text-muted-foreground sm:py-5">{copy.rights}</div>
  </footer><nav aria-label={copy.quickNav} data-tab-bar="" className="store-mobile-nav fixed inset-x-0 bottom-0 z-[55] grid grid-cols-5 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] shadow-bar md:hidden">
   <a href={path} aria-current={here==="home"?"page":undefined} className={tab+(here==="home"?" text-primary":" text-muted-foreground hover:text-primary")}><Home className="h-5 w-5" aria-hidden="true"/>{copy.tabHome}</a>

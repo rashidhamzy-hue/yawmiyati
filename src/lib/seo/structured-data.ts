@@ -9,17 +9,19 @@ import {marketIdentity} from "@/lib/store/market-identity";
 import type {PublicDetail,PublicListing} from "@/lib/store/public-catalog";
 import {commerceFacts} from "./commerce-facts";
 import {SITE_ORIGIN,marketUrl,minorToDecimal,productSuffix} from "./site";
+import {BRAND,brandSameAs,brandStore} from "@/lib/brand";
 
 export const ORG_ID=SITE_ORIGIN+"/#organization";
 const websiteId=(market:MarketCode)=>marketUrl(market)+"#website";
 
 export function organizationNode(){
- return {"@type":"Organization","@id":ORG_ID,name:"يومياتي",alternateName:"Yawmiyati",url:SITE_ORIGIN+"/"};
+ const sameAs=brandSameAs();
+ return {"@type":"Organization","@id":ORG_ID,name:BRAND.nameAr,alternateName:BRAND.nameLatin,url:SITE_ORIGIN+"/",...(sameAs.length?{sameAs}:{})};
 }
 
 export function websiteNode(market:MarketCode){
  return {"@type":"WebSite","@id":websiteId(market),url:marketUrl(market),
-  name:"يومياتي "+marketIdentity[market].name,inLanguage:markets[market].locale,
+  name:brandStore(marketIdentity[market].name),inLanguage:markets[market].locale,
   publisher:{"@id":ORG_ID},
   potentialAction:{"@type":"SearchAction",
    target:{"@type":"EntryPoint",urlTemplate:marketUrl(market,"/search")+"?q={search_term_string}"},
@@ -28,7 +30,7 @@ export function websiteNode(market:MarketCode){
 
 export function breadcrumbNode(market:MarketCode,trail:readonly {name:string;suffix:string}[]){
  return {"@type":"BreadcrumbList",itemListElement:[
-  {"@type":"ListItem",position:1,name:"يومياتي "+marketIdentity[market].name,item:marketUrl(market)},
+  {"@type":"ListItem",position:1,name:brandStore(marketIdentity[market].name),item:marketUrl(market)},
   ...trail.map((step,i)=>({"@type":"ListItem",position:i+2,name:step.name,item:marketUrl(market,step.suffix)})),
  ]};
 }

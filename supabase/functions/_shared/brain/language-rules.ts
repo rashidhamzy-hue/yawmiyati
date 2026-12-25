@@ -6,12 +6,15 @@
 // the feminine address («يمكنكِ»، «اطلبي») is now a finding. Dialect is banned in every market, because a
 // dialect word can mean something else across a border ("بعد" = "also" in the Gulf, "not yet" elsewhere).
 // Pure data and functions, no I/O, runs in Bun, Node and Deno.
+import { BRAND, BRAND_ASSISTANT } from "../brand.ts";
 export type RuleMarket = "sa" | "ae" | "om" | "eg" | "iq";
+/** The store's Arabic name, safe inside a regular expression (the rules that name it follow the brand configuration). */
+const NAME = BRAND.nameAr.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
 /** Wording that never reaches a shopper: M9 placeholders, supplier identity, invented urgency or savings. */
 export const BANNED_WORDING: [RegExp, string][] = [
   [/المتوقعة|المتوقّعة/, "M9: 'expected' placeholder"],
-  [/سيكون متاحاً|سيكون متاحًا|سيكون متاحا|قريباً في يومياتي|قريبًا في يومياتي|قبل بدء استقبال الطلبات|عند بدء استقبال الطلبات/, "M9: future-launch placeholder"],
+  [new RegExp("سيكون متاحاً|سيكون متاحًا|سيكون متاحا|قريباً في " + NAME + "|قريبًا في " + NAME + "|قبل بدء استقبال الطلبات|عند بدء استقبال الطلبات"), "M9: future-launch placeholder"],
   [/تاجر\b|Taager|المورّد|المورد|المورِّد|الموزّع المعتمد/i, "supplier identity"],
   [/آخر قطعة|آخر القطع|ينتهي العرض|ينتهي خلال|لفترة محدودة|الكمية تنفد|سارعي|لا تفوّتي|لا تفوتي|عرض اليوم فقط/, "invented urgency"],
   [/خصم \d+ ?[٪%]|خصم [٪%]|تخفيضات حتى|الأكثر مبيعاً|الأكثر مبيعًا|الأكثر مبيعا|الأعلى تقييماً|الأعلى تقييمًا|\d+ ?تقييم|عميلة سعيدة|ضمان استرجاع المال/, "unproven claim (discount, best seller, ratings, guarantee)"],
@@ -146,12 +149,12 @@ export const HOUSE_SPELLING: { re: RegExp; name: string; say: string }[] = [
   { re: bare("دولة|دول|الدول|دولنا"), name: "one word for 'country'", say: "بلد / بلدان" },
   { re: bare("صفحة المساعدة|مسار التنقل|بلد التسوّق|الحد الأعلى|الاسترجاع والاستبدال|تقديم الطلب|تسجيل الطلب"), name: "one name per thing", say: "مركز المساعدة · مسار الصفحة · بلد التوصيل · الحد الأقصى · الاسترجاع · إرسال الطلب" },
   // Words audit, 25 Dec 2026: what the rules above let through.
-  { re: bare("إغلاق المساعدة|فتح المساعدة|محادثة المساعدة|البحث والمساعدة|اسأل المساعدة|زر المساعدة"), name: "a bare «المساعدة» for the assistant", say: "مساعدة يومياتي (the page is مركز المساعدة)" },
-  { re: bare("حكاية يومياتي|حكايتنا"), name: "one word for the story", say: "قصة يومياتي / قصتنا" },
+  { re: bare("إغلاق المساعدة|فتح المساعدة|محادثة المساعدة|البحث والمساعدة|اسأل المساعدة|زر المساعدة"), name: "a bare «المساعدة» for the assistant", say: BRAND_ASSISTANT + " (the page is مركز المساعدة)" },
+  { re: bare("حكاية " + NAME + "|حكايتنا"), name: "one word for the story", say: "قصة " + BRAND.nameAr + " / قصتنا" },
   { re: bare("[وفبل]?(?:ال|لل)?إجمالي"), name: "one word for the total", say: "المجموع (المجموع عند الاستلام)" },
   { re: bare("الأم والطفل"), name: "a section named for mothers", say: "الأطفال والرضّع (the store is for everyone)" },
   { re: /ـ/, name: "tatweel, also between a preposition and a quotation mark or a name («لـ«…»»)", say: "rewrite without it: «تطابق «…»»" },
-  { re: bare("مطلوبة هذه الأيام|مطلوب هذه الأيام|الأكثر طلبًا|الأكثر طلبا|الأكثر رواجًا|رائج الآن|الكمية محدودة|كمية محدودة|وصل حديثًا"), name: "a demand, scarcity or arrival signal that does not rest on our own sales or stock", say: "من اختيارات يومياتي · أُضيف حديثًا · no scarcity line" },
+  { re: bare("مطلوبة هذه الأيام|مطلوب هذه الأيام|الأكثر طلبًا|الأكثر طلبا|الأكثر رواجًا|رائج الآن|الكمية محدودة|كمية محدودة|وصل حديثًا"), name: "a demand, scarcity or arrival signal that does not rest on our own sales or stock", say: "من اختيارات " + BRAND.nameAr + " · أُضيف حديثًا · no scarcity line" },
   { re: bare("هذا اليوم فقط|اليوم فقط"), name: "«فقط» on a day's offers", say: "عروض هذا اليوم، وتنتهي عند منتصف الليل" },
   { re: bare("نعاود الاتصال|فسنذكره لك"), name: "an unconfirmed promise about the confirmation call", say: "نتصل بك على رقمك لتأكيده، ولا يُشحن الطلب قبل التأكيد" },
 ];
@@ -246,7 +249,7 @@ export function languageFindings(text: string, _market: RuleMarket, opts: { allo
  * (product pages, the assistant's paid answers). The same text for all five stores.
  */
 export const ARABIC_VOICE = [
-  "Language (one rule for all five Yawmiyati stores): clear, warm, simple Modern Standard Arabic that a Saudi, Emirati, Omani, Egyptian and Iraqi reader each read the same way.",
+  "Language (one rule for all five " + BRAND.nameLatin + " stores): clear, warm, simple Modern Standard Arabic that a Saudi, Emirati, Omani, Egyptian and Iraqi reader each read the same way.",
   "Correct grammar and spelling. Short sentences. Everyday words, never stiff, bureaucratic or poetic ones.",
   "The store is for everyone (men, women, families). Address the shopper in the GENERAL form, as Gulf stores do: the masculine singular used for any reader (يمكنك، لك، طلبك، بيتك، اختر، وفّر، ضعه، تحتاج), or neutral wording with no address at all. NEVER the feminine address: no «كِ», no «ـتِ», no «تختارين / تضعينه», no «اطلبي / ضعي / لا تتركيه». Do not write the pronoun's vowel (يمكنك, never يمكنكَ). Do not assume the reader is a woman or a mother: write «طفلك», «البيت», «الأسرة».",
   "No dialect and no slang at all, from any country. Never write, for example: بس، عشان، اللي، شو، شنو، وش، إيش، وين، ليش، شلون، إزاي، الحين، هسه، دلوقتي، كده، مش، مو، مب، تقدرين، أبغى، عايزة، كتير، وايد، كمان، لسه، حلو، شنطة، دولاب، or «بعد» meaning \"also\". Write: فقط، لكي، الذي/التي، ما، أين، لماذا، كيف، الآن، هكذا، ليس، يمكنك، أريد، كثيرًا، أيضًا، جميل، حقيبة، خزانة.",

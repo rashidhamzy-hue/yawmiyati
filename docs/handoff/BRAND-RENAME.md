@@ -1,0 +1,108 @@
+# Renaming the brand (25 Dec 2026)
+
+The brand is **Yawmiyati (يومياتي)** today and stays so until the owner picks another name. Since 25 Dec 2026 the name,
+the Latin name, the domain, the slogan, the description, the logo file paths, the social links and the support
+numbers are written **once**, in one file:
+
+**`supabase/functions/_shared/brand.ts`** (block `CONFIG` at the top)
+
+The storefront reads it through `src/lib/brand.ts`; the Supabase edge functions read the same file directly (they
+run on Deno and cannot import from `src/`; this is the pattern `payment-policy.ts` already uses). There is no second copy.
+
+A rename is four steps. Steps 1 and 2 are the whole code change.
+
+## 1. Edit the configuration (one file)
+
+| Field | Today | What reads it |
+|---|---|---|
+| `nameAr` | يومياتي | the wordmark (header, footer, store chooser, 404, both error pages), every dictionary phrase that names the store, page titles («… \| يومياتي السعودية»), `og:site_name`, Organization and WebSite structured data, breadcrumbs, the feeds' titles, the manifest, the assistant's name, the language rules that name the store |
+| `nameLatin` | Yawmiyati | Organization `alternateName`, `llms.txt`, `robots.txt`, the owner pages (`/admin`), the WooCommerce consent screen's app name, the owner's WhatsApp alert, the prompts of the page writer, the product screener and the paid assistant |
+| `wordmarkMark` | `.` | the full stop after the name in the wordmark. The wordmark is **text**, not a picture. `""` removes the mark |
+| `domain` | yawmiyati.shop | `SITE_ORIGIN` (canonical addresses, hreflang, sitemaps, feeds, structured data, share cards), the hosts that may be indexed, the www redirect, Sentry's "production", the origins the owner endpoints and the order endpoint accept, product links sent on WhatsApp |
+| `otherDomains` | yawmiyati.com | hosts that count as the real store (the sample catalogue never opens there) |
+| `connectorDomain` | yawmiyati.shop | the five hidden order sites `ops-<cc>.<this>`. **Leave it** on a rename until the sites themselves move (section 4) |
+| `slogan` | تفاصيل صغيرة تجمّل يومك | the store chooser's headline, the root page's title, each store's home title |
+| `description(name)` | يومياتي: متجر للبيت والمطبخ… | description and share text of pages without their own |
+| `descriptionEn(name)` | Yawmiyati is an Arabic online lifestyle store… | the first paragraph of `llms.txt` |
+| `assets` | `/favicon.svg` … | the icon links in every page's head and the manifest (step 2) |
+| `themeColor`, `backgroundColor` | `#a53458`, `#fbf9f5` | the manifest only. They repeat `--primary` and `--background` of `src/styles.css`; a rename does not change them |
+| `social` | empty | when filled: a row of links in the footer (their Arabic labels come from here) and `sameAs` in the Organization structured data. Empty: nothing is drawn, nothing is sent |
+| `supportWhatsapp` | none in any store | the "talk to a person" link of the assistant (`SUPPORT_WHATSAPP`). No number exists yet |
+
+After editing: `bun scripts/check-brand.ts --write` (rewrites `public/site.webmanifest` from the configuration), then
+`bun scripts/check-brand.ts --check`, `bun scripts/check-market-dictionaries.ts`, `bun run build`, `bun run test`.
+Tests and fixtures say «يومياتي» on purpose (46 test files assert today's words): they are updated in the same
+change by search and replace; `src/test/brand-config.test.tsx` already proves the storefront under another name.
+
+## 2. Replace the logo files (6 files in `public/`, same names)
+
+The mark is the name's first letter, drawn in the heading font on the brand colour. There is no logo picture
+elsewhere: the wordmark in the header is text set in El Messiri.
+
+| File | Format and size | Used for |
+|---|---|---|
+| `public/favicon.svg` | SVG, square, viewBox 512×512, the letter as a path (no font reference) | browser tab |
+| `public/favicon.ico` | ICO holding 16×16, 32×32 and 48×48 | old browsers |
+| `public/apple-touch-icon.png` | PNG 180×180, no transparency | iPhone home screen |
+| `public/icon-192.png` | PNG 192×192 | Android home screen (manifest) |
+| `public/icon-512.png` | PNG 512×512 | Android splash (manifest) |
+| `public/site.webmanifest` | written by `bun scripts/check-brand.ts --write`, never by hand | name and icons for "add to home screen" |
+
+There is **no generated share card**: a page's share picture is a photograph (the section's own, or the store's home
+picture; `src/lib/seo/share-meta.ts`). The name on a share card is the title text and `og:site_name`, both from the configuration.
+
+## 3. Phrases a person must read again (Arabic grammar and wordplay)
+
+`bun scripts/check-brand.ts --phrases` prints every customer phrase that carries the name: **95 per store today**
+(82 different sentences; the other four stores differ only in country words). Each phrase is a whole sentence in its
+dictionary with the name set in (`${B}`), so it can be reworded where a new name needs it. Most are a noun followed
+by the name («سلة يومياتي», «أقسام يومياتي», «البحث في يومياتي») and work with any proper name. These need a look:
+
+| # | Phrase | Where | Why |
+|---|---|---|---|
+| 1 | «بدأت يومياتي مساحةً للمحتوى والأفكار اليومية…» and «لم تكن يومياتي مجرد صور جميلة…» | `brand-story.ts` (`lead`, `origin`) | the verb is feminine because «يومياتي» is; a masculine name needs «بدأ», «لم يكن» |
+| 2 | «هذه قصتنا… والبقية من يومياتك» | `brand-story.ts` (`endingTitle`) | a play on the name; it is not the name itself, so the configuration does not change it |
+| 3 | The whole story (`brand-story.ts`) | story page | it tells how *this* brand began (a content space that became a store). A new name may need a new story; it must stay true (owner decision 4 of 25 Dec is still open) |
+| 4 | «تفاصيل صغيرة تجمّل يومك» (the slogan), «اكتشف ما يناسب يومك», «بدأنا نحكي عن تفاصيل يومك» | `brand.ts` `slogan`; `page-copy.ts`, `brand-story.ts` | they echo «يوم» in the name |
+| 5 | «مساعدة يومياتي» (16 phrases) | `brand.ts` (`BRAND_ASSISTANT`) | the assistant's name, built once. It stays feminine («تقدّم مساعدة …»); change the one line if the assistant is renamed |
+| 6 | «قصة يومياتي», «كيف بدأت قصة يومياتي؟», «روح يومياتي», «عالم يومياتي», «رحلة يومياتي» | `brand-story.ts`, `page-copy.ts` | fine for any name, but read them aloud with the new one; a name that begins with «ال» reads differently after «في» and «من» |
+| 7 | «طقم يومياتي», «أطقم يومياتي», «اختيارات يومياتي», «من اختيارات يومياتي» | `shop-copy.ts`, `meta-copy.ts` | labels on products; a long name may not fit a chip (check at 320 px) |
+| 8 | «يومياتي السعودية» (`brandStore`) | titles, header label, structured data | name + country; a name that already contains a place reads badly |
+| 9 | The wordmark «يومياتي.» | header, footer | the size steps of the header were tuned for seven letters (`StoreChrome.tsx`, 1.45 to 2 rem); check a longer name at 320 px beside the country button |
+| 10 | The language rules that name the store | `language-rules.ts` | they follow the configuration («قريبًا في …», «حكاية …» → «قصة …»); nothing to do, listed for completeness |
+
+## 4. What the configuration does NOT cover, and what each costs
+
+| Thing | Why not | What a rename costs |
+|---|---|---|
+| **The domain itself**: registration, DNS, Cloudflare custom domains | outside the code. `wrangler.jsonc` `routes` name `yawmiyati.shop` and `www.yawmiyati.shop` (Cloudflare reads that file; it cannot import) | buy the domain, add it to Cloudflare, edit the two `routes` lines, deploy; keep the old domain and redirect it (301) for as long as any link exists. Needs the owner's yes (DNS) |
+| **The five connector sites** `ops-<cc>.yawmiyati.shop` (Hostinger) | separate WordPress sites with Taager's plugin; their address is stored in the database and in Taager | nothing, if they stay: they are hidden and keep working on the old domain (`connectorDomain` stays). Moving them means five new sites or five domain changes at Hostinger, new WooCommerce keys, the Taager plugin re-linked, and a new G1 test per store |
+| **Taager store names** | set in Taager's own dashboard | the owner renames them there (or asks Taager). Contacting Taager needs the owner's yes |
+| **Product pages already written** (database: `content`, `seo.title` such as «… \| يومياتي») | data, not code; the name is inside stored text | a page rewrite pass through `brain_revise_page_core` (count first with read-only SQL: pages whose content contains the old name). New pages use the new name at once: the writer's prompt reads the configuration |
+| **Supabase function names** `yawmiyati-brain`, `-daily`, `-order`, `-shopping-assistant`, `-whatsapp`, `-woo-connect` | identifiers: the cron jobs, the storefront, the connector callback and the WhatsApp webhook call them by address | not shown to customers. Renaming = new functions, every caller and cron job changed, secrets set again. Not worth it |
+| **Database objects** (`yawmiyati_daily_url`, `yawmiyati_cron_secret`, cron job names, settings like `yawmiyati.snapshot_build`) | identifiers inside migrations | never shown. Leave |
+| **Environment variables** `VITE_YAWMIYATI_SUPABASE_URL`, `VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY`, `YAWMIYATI_ALLOWED_ORIGINS`, `YAWMIYATI_ASSISTANT_*`, `YAWMIYATI_FIXTURES` | set in Cloudflare, GitHub and Supabase | never shown. Renaming means setting each again in three places; a miss breaks the store. Leave |
+| **Keys in visitors' browsers** `yawmiyati.cart.v1.<cc>`, `yawmiyati.consent.v1`, `yawmiyati.store`, `yawmiyati.viewed.v1.<cc>`, `yawmiyati.place.*`, `yawmiyati.destination.*`, `yawmiyati.order.placed`, `yawmiyati.offer_version.v1`, `yawmiyati.meta.sent`, `yawmiyati-offer-cart:v1`, `yawmiyati-owner-access`, `yawmiyati-owner-refresh`, `yawmiyati-catalog-preview` | existing visitors hold them | never shown. Renamed, every visitor would lose the cart, the consent answer, the chosen country and the recently viewed list, and the owner would be signed out. Leave |
+| **Event names, DOM ids, body classes, CSS prefix** (`yawmiyati:open-search`, `yawmiyati-market-options`, `body.yawmiyati-product-page`, `ym-…`, the font name "Yawmiyati Fallback") | internal wiring; the QA scripts and tests select by them | never shown. Leave |
+| **Cloudflare Worker name** `yawmiyati-storefront-staging`, its `workers.dev` address, the R2 bucket `yawmiyati` | Cloudflare resources | a new Worker and bucket (all pictures copied), the workers.dev address in the edge functions' allowed origins. Leave |
+| **Repository and workflow names**, the Sentry organisation and project, the PostHog project | accounts | cosmetic; renaming the repository changes every clone address and badge. Leave, or rename later |
+| **Ad accounts, Meta Pixel, Snap Pixel, catalogues, Merchant Center** | created under the brand and the domain | none exist yet for the store's customers (ads are off). Create them under the final name and domain; a pixel is bound to a verified domain, so decide the name before verifying |
+| **WhatsApp Business number and display name** | Meta approves the display name against the business | none yet. Register it with the final name |
+| **Search engines** | indexing is off (`INDEXING_LIVE`) | no loss before launch. After launch a domain change needs 301s and a change of address in Search Console |
+| **Legal and policy texts** (privacy, terms, returns) | they name the store through the configuration, but who the seller *is* (a legal entity, a commercial registration) is not in the code | if a registration number or company name is ever shown, it is added by hand |
+| **Owner tools outside the app**: Taager bookmarklets (`tools/taager/*.js`: "Yawmiyati sync"), the connector plugin (`tools/connector/yawmiyati-hidden.php`), QA scripts and workflows whose default address is `https://yawmiyati.shop` (9 scripts, 2 workflows), README, CLAUDE.md, handoff docs | plain JavaScript, PHP and YAML that cannot import the configuration; documents | search and replace when the name is final (the bookmarklets must then be rebuilt and saved again in the owner's Chrome) |
+| **Colours and fonts** | a rename is not a redesign | none. A new look is `src/styles.css` tokens (and the hex copies in `brand.ts` and `src/lib/error-page.ts`) |
+
+## How it is guarded
+
+- `bun scripts/check-brand.ts --check` (CI, job `verify`): reads every string, template, JSX text and regular
+  expression of `src/` and `supabase/functions/` through the TypeScript parser and fails when the Arabic name, the
+  Latin name or the domain is written outside the configuration (it looks for today's configuration **and** for
+  «يومياتي» / Yawmiyati / yawmiyati.shop, so both a forgotten old literal and a newly typed one are caught). A lowercase
+  `yawmiyati` passes only inside an identifier class listed in `scripts/brand-scan.ts`. It also checks that the
+  manifest says what the configuration says and that each logo file exists. Comments, tests and fixtures are not read.
+- `src/test/brand-config.test.tsx`: swaps the configuration for «نوارة» / Nawara / nawara.example and checks that the
+  home page, header, footer, store chooser, both 404s, the server's 500 page, page titles and share tags, a product
+  page's head and structured data, Organization / WebSite / breadcrumbs, robots.txt, the sitemaps, llms.txt, both
+  feeds, the store facts, the manifest, the www redirect, the order-site check and the page writer's rules carry the
+  new name and none of the old (technical names excluded by a list in the test).

@@ -13,29 +13,21 @@
  */
 import {markets,type MarketCode} from "@/lib/store/markets";
 import {ADS_HASHED_CONTACT,ADS_LIVE} from "./ads-switch";
+import {answer as emptyAnswer,checkedEvent,gatedBody,limiter,MAX_BODY_BYTES,MAX_EVENTS_PER_MINUTE,rec,str,visitor,type ChannelNames} from "./ads-route.server";
 import {hashedContact} from "./meta-hash";
-import {ORDER_NUMBER,purchaseEventId} from "./meta-events";
 import {pixelIdFor,pixelIdsFromBuild,type PixelIds} from "./meta-settings";
 
 export const META_EVENTS_PATH="/api/meta-events";
-export const MAX_BODY_BYTES=4096;
-/** Per visitor address, per minute, per Worker instance: far above a real shopper, far below a flood. */
-export const MAX_EVENTS_PER_MINUTE=90;
+export {MAX_BODY_BYTES,MAX_EVENTS_PER_MINUTE};
 const GRAPH_VERSION="v21.0";
-const NAMES=new Set(["PageView","ViewContent","AddToCart","InitiateCheckout","Purchase"]);
-const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i,SLUG=/^[a-z0-9][a-z0-9-]{1,159}$/;
-type Rec=Record<string,unknown>;
-/** What the browser may send. Every field is untrusted until checked below. */
-type Incoming={name?:unknown;event_id?:unknown;market?:unknown;consent?:unknown;url?:unknown;params?:unknown;customer?:unknown};
-type IncomingParams={content_ids?:unknown;value?:unknown;num_items?:unknown;order_id?:unknown};
-const rec=(v:unknown):v is Rec=>!!v&&typeof v==="object"&&!Array.isArray(v);
+const NAMES:ChannelNames={all:new Set(["PageView","ViewContent","AddToCart","InitiateCheckout","Purchase"]),pageView:"PageView",purchase:"Purchase"};
 const cookie=(header:string|null,name:string)=>{const m=new RegExp("(?:^|;\\s*)"+name+"=(fb\\.[\\w.-]{1,200})(?:;|$)").exec(header??"");return m?m[1]:undefined;};
 
 /** What the Worker holds: the secret token and the optional Test Events code. Read from `env`, never from the build. */
 export type CapiEnv={META_CAPI_TOKEN?:string;META_TEST_EVENT_CODE?:string};
 export type CapiSettings={pixelIds:PixelIds;token?:string|undefined;testEventCode?:string|undefined};
 export function capiSettings(env:unknown,pixelIds:PixelIds=pixelIdsFromBuild()):CapiSettings{
- const e=(rec(env)?env:{}) as CapiEnv,str=(v:unknown)=>typeof v==="string"&&v.trim()?v.trim():undefined;
+ const e=(rec(env)?env:{}) as CapiEnv;
  const code=str(e.META_TEST_EVENT_CODE);
  return {pixelIds,token:str(e.META_CAPI_TOKEN),testEventCode:code&&/^[A-Za-z0-9_-]{3,40}$/.test(code)?code:undefined};
 }
@@ -45,91 +37,42 @@ type CustomData={content_ids?:string[];content_type?:"product";value?:number;cur
 export type CapiEvent={event_name:string;event_time:number;event_id:string;action_source:"website";event_source_url:string;user_data:UserData;custom_data:CustomData};
 /** The Conversions API event for one validated browser event, or null when the event is not acceptable. Pure. */
 export function capiPayload(body:unknown,request:Request,now=Date.now()):(CapiEvent&{market:MarketCode})|null{
- if(!rec(body))return null;
- const b:Incoming=body,p:IncomingParams=rec(b.params)?b.params:{};
- if(b.consent!=="granted")return null; // the browser sends only after "I agree"; the server asks to be told so
- if(typeof b.name!=="string"||!NAMES.has(b.name)||typeof b.event_id!=="string")return null;
- if(typeof b.market!=="string"||!Object.hasOwn(markets,b.market))return null;
- const market=b.market as MarketCode,host=new URL(request.url).host;
- let url:URL;
- try{url=new URL(String(b.url));}catch{return null;}
- if(url.host!==host||!(url.pathname==="/"+market||url.pathname.startsWith("/"+market+"/")))return null; // only our own pages of that market
- const ids=(Array.isArray(p.content_ids)?p.content_ids:[]).filter((s):s is string=>typeof s==="string"&&SLUG.test(s)).slice(0,20);
- const value=typeof p.value==="number"&&Number.isFinite(p.value)&&p.value>=0&&p.value<1e9?p.value:undefined;
- const custom:CustomData={};
- if(b.name!=="PageView"){
-  if(!ids.length)return null;
-  custom.content_ids=ids;custom.content_type="product";
-  if(value!==undefined){custom.value=value;custom.currency=markets[market].currency;}
-  if(typeof p.num_items==="number"&&Number.isInteger(p.num_items)&&p.num_items>0&&p.num_items<1000)custom.num_items=p.num_items;
+ const e=checkedEvent(body,request,NAMES); // the checks every channel shares: ads-route.server.ts
+ if(!e)return null;
+ const {market,url}=e,custom:CustomData={};
+ if(!e.page){
+  custom.content_ids=e.ids;custom.content_type="product";
+  if(e.value!==undefined){custom.value=e.value;custom.currency=markets[market].currency;}
+  if(e.num_items!==undefined)custom.num_items=e.num_items;
  }
- if(b.name==="Purchase"){
-  // A purchase is named by its order number, and its id is derived from it: the same order can be counted once only.
-  const order=p.order_id;
-  if(typeof order!=="string"||!ORDER_NUMBER.test(order)||!order.startsWith(market.toUpperCase()+"-")||b.event_id!==purchaseEventId(order)||value===undefined)return null;
-  custom.order_id=order;
- }else if(!UUID.test(b.event_id))return null;
- const user:UserData={client_user_agent:(request.headers.get("user-agent")??"").slice(0,400)};
- const ip=request.headers.get("cf-connecting-ip");if(ip&&ip.length<=45)user.client_ip_address=ip;
+ if(e.order_id)custom.order_id=e.order_id;
+ const who=visitor(request),user:UserData={client_user_agent:who.userAgent};
+ if(who.ip)user.client_ip_address=who.ip;
  // The first event of an ad's visitor is sent before the Pixel has written its click cookie: build it from the address.
  const click=/^[\w-]{10,400}$/.exec(url.searchParams.get("fbclid")??"")?.[0];
  const fbp=cookie(request.headers.get("cookie"),"_fbp"),fbc=cookie(request.headers.get("cookie"),"_fbc")??(click?"fb.1."+now+"."+click:undefined);
  if(fbp)user.fbp=fbp;if(fbc)user.fbc=fbc;
- return {market,event_name:b.name,event_time:Math.floor(now/1000),event_id:b.event_id,action_source:"website",event_source_url:url.origin+url.pathname,user_data:user,custom_data:custom};
+ return {market,event_name:e.name,event_time:Math.floor(now/1000),event_id:e.event_id,action_source:"website",event_source_url:url.origin+url.pathname,user_data:user,custom_data:custom};
 }
 
-// A small in-memory count per visitor address. It is per Worker instance, so it is a brake, not a wall.
-const hits=new Map<string,{start:number;n:number}>();
-export function overLimit(key:string,now=Date.now()):boolean{
- if(hits.size>5000)hits.clear();
- const h=hits.get(key);
- if(!h||now-h.start>=60_000){hits.set(key,{start:now,n:1});return false;}
- h.n+=1;return h.n>MAX_EVENTS_PER_MINUTE;
-}
-export function resetLimits(){hits.clear();}
-
-/** Reads at most `max` bytes; null when the body is longer (it is not read to the end). */
-async function limitedText(request:Request,max:number):Promise<string|null>{
- if(Number(request.headers.get("content-length")??"0")>max)return null;
- const reader=request.body?.getReader();
- if(!reader)return "";
- const parts:Uint8Array[]=[];let size=0;
- for(;;){
-  const {done,value}=await reader.read();
-  if(done)break;
-  size+=value.byteLength;
-  if(size>max){await reader.cancel().catch(()=>undefined);return null;}
-  parts.push(value);
- }
- const all=new Uint8Array(size);let at=0;
- for(const part of parts){all.set(part,at);at+=part.byteLength;}
- return new TextDecoder().decode(all);
-}
-function sameOrigin(request:Request):boolean{
- const origin=request.headers.get("origin");
- if(origin){try{return new URL(origin).host===new URL(request.url).host;}catch{return false;}}
- // Browsers send Origin with every POST; a few say only this. Anything else (a script, another site) is refused.
- return request.headers.get("sec-fetch-site")==="same-origin";
-}
-const answer=(status:number,note?:string)=>new Response(null,{status,headers:note?{"x-meta-capi":note,"cache-control":"no-store"}:{"cache-control":"no-store"}});
+// The Meta route's own count per visitor address (the Snap route has its own: one shopper's event goes to both).
+const limit=limiter();
+export const overLimit=limit.over;
+export function resetLimits(){limit.reset();}
+const HEADER="x-meta-capi",answer=(status:number,note?:string)=>emptyAnswer(status,HEADER,note);
 
 export async function handleMetaEvents(request:Request,settings:CapiSettings,send:typeof fetch=fetch):Promise<Response|null>{
  if(new URL(request.url).pathname!==META_EVENTS_PATH)return null;
  // The switch is off: nothing is read, nothing is sent, nothing is kept.
  if(!ADS_LIVE)return answer(204,"off");
- if(request.method!=="POST")return answer(405);
- if(!sameOrigin(request))return answer(403);
  try{
-  if(overLimit(request.headers.get("cf-connecting-ip")??"unknown"))return answer(204,"limited");
-  const text=await limitedText(request,MAX_BODY_BYTES);
-  if(text===null)return answer(413);
-  let body:unknown;
-  try{body=JSON.parse(text);}catch{return answer(400);}
-  const built=capiPayload(body,request);
+  const gate=await gatedBody(request,HEADER,limit);
+  if("response" in gate)return gate.response;
+  const body=gate.body,built=capiPayload(body,request);
   if(!built)return answer(400);
   const {market,...event}=built,pixelId=pixelIdFor(market,settings.pixelIds);
   if(!pixelId||!settings.token)return answer(204,"not-configured");
-  const customer:unknown=(body as Incoming).customer;
+  const customer:unknown=rec(body)?body["customer"]:undefined;
   if(event.event_name==="Purchase"&&ADS_HASHED_CONTACT&&rec(customer))
    event.user_data={...event.user_data,...await hashedContact(market,{phone:customer["phone"],name:customer["name"]})};
   let ok=false;

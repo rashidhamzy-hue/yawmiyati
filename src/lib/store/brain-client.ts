@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- brain JSON payloads are rendered defensively */
 /** Owner-dashboard client for the Yawmiyati Brain (RPCs + the yawmiyati-brain edge function). */
+import {BRAND,brandConnectorOrigin} from "../brand";
 import { markets, type MarketCode } from "./markets";
 
 export type BrainRun = {
@@ -125,8 +126,8 @@ export type WooStatus = { connected: boolean; site_url: string; connected_at?: s
 /** WooCommerce's standard app-authorisation address (the same screen Taager uses). */
 export function wooAuthorizeUrl(site: string, token: string, returnUrl: string, callbackUrl: string) {
   const u = new URL("/wc-auth/v1/authorize", site);
-  if (u.protocol !== "https:" || !/^https:\/\/ops-(sa|ae|om|eg|iq)\.yawmiyati\.shop$/.test(new URL(site).origin)) throw Error("Invalid connector site");
-  u.search = new URLSearchParams({ app_name: "Yawmiyati", scope: "read_write", user_id: token, return_url: returnUrl, callback_url: callbackUrl }).toString();
+  if (u.protocol !== "https:" || !brandConnectorOrigin(new URL(site).origin)) throw Error("Invalid connector site");
+  u.search = new URLSearchParams({ app_name: BRAND.nameLatin, scope: "read_write", user_id: token, return_url: returnUrl, callback_url: callbackUrl }).toString();
   return u.toString();
 }
 export function brainClient(origin: string, publicKey: string, token: string, request: typeof fetch = fetch) {

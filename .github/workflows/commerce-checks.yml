@@ -30,6 +30,8 @@ jobs:
       - run: node scripts/check-offer-fixture-isolation.mjs
       # One dictionary per market: missing keys, Latin leaks, banned wording, mixed dialect, new hard-coded Arabic.
       - run: bun scripts/check-market-dictionaries.ts
+      # The brand is written once (supabase/functions/_shared/brand.ts): no name or domain literal anywhere else, manifest in step.
+      - run: bun scripts/check-brand.ts --check
       - run: node scripts/contrast.cjs
       # Tokens only: no colour written in a component, one radius scale, one button set (docs/DESIGN-SYSTEM.md).
       - run: node scripts/style-census.mjs --check

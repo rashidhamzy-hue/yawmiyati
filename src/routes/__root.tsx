@@ -22,6 +22,7 @@ import {chromeCopy,marketFromPath} from "@/lib/store/chrome-copy";
 import {pageCopy} from "@/lib/store/page-copy";
 import {MARKET_CODES} from "@/lib/seo/site";
 import {NOINDEX} from "@/lib/seo/indexing";
+import {BRAND} from "@/lib/brand";
 import {marketIdentity} from "@/lib/store/market-identity";
 import {Flag} from "@/components/store/Flag";
 import {ArrowRight,RefreshCw,Search} from "lucide-react";
@@ -40,7 +41,7 @@ function NotFoundComponent() {
    <div className="mx-auto max-w-5xl overflow-hidden rounded-media border bg-card shadow-soft lg:grid lg:grid-cols-2">
     <img src={img["cat-home"]} alt={copy.notFoundAlt} width={1200} height={800} className="h-40 w-full object-cover sm:h-56 lg:h-full" loading="lazy"/>
     <div className="flex flex-col justify-center px-7 py-9 sm:px-12 sm:py-12">
-     <a href={home} className="font-display text-2xl font-extrabold text-primary">{copy.brand}<span className="text-gold">.</span></a>
+     <a href={home} className="font-display text-2xl font-extrabold text-primary">{copy.brand}<span className="text-gold">{BRAND.wordmarkMark}</span></a>
      <p className="mt-6 text-sm font-bold text-muted-foreground">{copy.notFoundBadge}</p>
      <h1 className="ym-h2 mt-3">{copy.notFoundTitle}</h1>
      <p className="ym-body mt-4">{inStore?copy.notFoundBody:copy.notFoundBodySite}</p>
@@ -56,7 +57,7 @@ function ErrorComponent({error,reset}:ErrorComponentProps){
  useEffect(()=>{reportLovableError(error,{boundary:"tanstack_root_error_component"});captureError(error,{boundary:"tanstack_root_error_component"});},[error]);
  return <main dir="rtl" className="min-h-screen bg-background px-4 py-12 text-foreground sm:py-20">
   <div className="mx-auto max-w-3xl rounded-media border bg-card p-7 text-center shadow-soft sm:p-14">
-   <a href={home} className="font-display text-2xl font-extrabold text-primary">{copy.brand}<span className="text-gold">.</span></a>
+   <a href={home} className="font-display text-2xl font-extrabold text-primary">{copy.brand}<span className="text-gold">{BRAND.wordmarkMark}</span></a>
    <h1 className="ym-h2 mt-8">{copy.errorTitle}</h1>
    <p className="ym-body mt-4">{copy.errorBody}</p>
    <div className="mt-7 flex flex-wrap justify-center gap-3"><button type="button" onClick={()=>{router.invalidate();reset();}} className="btn-primary"><RefreshCw className="h-4 w-4" aria-hidden="true"/>{copy.errorRetry}</button><a href={home} className="btn-outline">{copy.errorHome}</a></div>
@@ -92,11 +93,11 @@ export const Route = createRootRoute({
       // Both Arabic fonts start with the page instead of after the stylesheet is read.
       { rel: "preload", as: "font", type: "font/woff2", href: headingFont, crossOrigin: "anonymous" as const },
       { rel: "preload", as: "font", type: "font/woff2", href: textFont, crossOrigin: "anonymous" as const },
-      // Yawmiyati's own mark (6 Dec 2026: the tab showed the old builder's icon): the drawn icon first, the .ico for old browsers.
-      { rel: "icon", href: "/favicon.svg", type: "image/svg+xml" },
-      { rel: "icon", href: "/favicon.ico", sizes: "48x48" },
-      { rel: "apple-touch-icon", href: "/apple-touch-icon.png" },
-      { rel: "manifest", href: "/site.webmanifest" },
+      // The store's own mark, from the brand configuration (6 Dec 2026: the tab showed the old builder's icon): the drawn icon first, the .ico for old browsers.
+      { rel: "icon", href: BRAND.assets.faviconSvg, type: "image/svg+xml" },
+      { rel: "icon", href: BRAND.assets.faviconIco, sizes: "48x48" },
+      { rel: "apple-touch-icon", href: BRAND.assets.appleTouchIcon },
+      { rel: "manifest", href: BRAND.assets.manifest },
     ],
   }),
   shellComponent: RootShell,

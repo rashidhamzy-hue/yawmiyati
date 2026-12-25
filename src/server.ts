@@ -4,10 +4,12 @@ import * as Sentry from "@sentry/cloudflare";
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { SENTRY_DSN, IGNORE_ERRORS, scrubEvent, sentryEnvironment } from "./lib/monitoring/sentry-config";
 import { renderErrorPage } from "./lib/error-page";
+import { BRAND, BRAND_WWW_HOST } from "./lib/brand";
 import { posthogProxyTarget, proxyPosthog } from "./lib/analytics/posthog-proxy";
 import { handleSeoRequest } from "./lib/seo/endpoints";
 import { robotsHeaderFor } from "./lib/seo/indexing";
 import { capiSettings, handleMetaEvents } from "./lib/analytics/meta-capi.server";
+import { handleSnapEvents, snapCapiSettings } from "./lib/analytics/snap-capi.server";
 import { handleEditorialMedia } from "./lib/store/editorial-media";
 import { handleProductMedia } from "./lib/store/product-media";
 import { countrySlotCss, handleVisitorCountry, rootRedirect } from "./lib/store/visitor-country";
@@ -96,16 +98,16 @@ async function edgeCached(request: Request, ctx: MediaContext, load: () => Promi
 // Hosting compresses every response at the edge. Never compress a body (gzip, brotli,
 // CompressionStream) or set content-encoding here or in a server route: the body gets encoded
 // twice and renders garbled.
-/** 301 from www.yawmiyati.shop to the same path on yawmiyati.shop; null for every other host. */
+/** 301 from the www host to the same path on the bare domain (src/lib/brand.ts); null for every other host. */
 export function wwwRedirect(url: string): Response | null {
   const u = new URL(url);
-  if (u.hostname !== "www.yawmiyati.shop") return null;
-  u.hostname = "yawmiyati.shop";
+  if (u.hostname !== BRAND_WWW_HOST) return null;
+  u.hostname = BRAND.domain;
   return new Response(null, { status: 301, headers: { location: u.toString(), "cache-control": "public, max-age=86400" } });
 }
 const handler = {
   async fetch(request: Request, env: unknown, ctx: unknown) {
-    // One address: www.yawmiyati.shop sends visitors (and their path) to yawmiyati.shop.
+    // One address: the www host sends visitors (and their path) to the bare domain.
     const www = wwwRedirect(request.url);
     if (www) return www;
     const proxyTarget = posthogProxyTarget(new URL(request.url));
@@ -131,8 +133,10 @@ const handler = {
     const geo = handleVisitorCountry(request) ?? rootRedirect(request);
     if (geo) return withRobotsHeader(geo, robotsHeader);
     try {
-      // Server half of the Meta events (same event id as the browser Pixel). Off with the ads switch (ads-switch.ts);
-      // on, it still sends nothing without the store's Pixel ID and the secret META_CAPI_TOKEN.
+      // Server halves of the ad events (same event id as the browser Pixels). Off with the ads switch (ads-switch.ts);
+      // on, a channel still sends nothing without the store's Pixel ID and its secret (SNAP_CAPI_TOKEN, META_CAPI_TOKEN).
+      const snap = await handleSnapEvents(request, snapCapiSettings(env));
+      if (snap) return snap;
       const meta = await handleMetaEvents(request, capiSettings(env));
       if (meta) return meta;
       // Server-rendered pages and the crawler files (sitemaps, llms.txt, feeds) read the public catalogue through this

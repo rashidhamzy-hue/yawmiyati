@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- brain JSON payloads are rendered defensively */
+import {BRAND} from "@/lib/brand";
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { BrainCircuit, CheckCircle2, ChevronDown, CircleAlert, ExternalLink, Loader2, Play, PauseCircle, PlugZap, RotateCw, Sparkles, XCircle } from "lucide-react";
 import { offersClient } from "@/lib/store/offers-client";
@@ -57,10 +58,10 @@ export function BrainPanel({ market, origin, publicKey, token }: Props) {
   const active = run && (run.status === "running" || run.status === "paused_budget");
   const stageIndex = run ? BRAIN_STAGES.findIndex(([s]) => s === run.stage) : -1;
 
-  return <section id="brain" aria-label="Yawmiyati Brain" className="scroll-mt-32 space-y-4 rounded-media border bg-card p-5 shadow-soft sm:p-6">
+  return <section id="brain" aria-label={BRAND.nameLatin+" Brain"} className="scroll-mt-32 space-y-4 rounded-media border bg-card p-5 shadow-soft sm:p-6">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
-        <h2 className="inline-flex items-center gap-2 text-lg font-extrabold"><BrainCircuit className="h-5 w-5 text-primary" aria-hidden="true" />Yawmiyati Brain</h2>
+        <h2 className="inline-flex items-center gap-2 text-lg font-extrabold"><BrainCircuit className="h-5 w-5 text-primary" aria-hidden="true" />{BRAND.nameLatin} Brain</h2>
         <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Reads the whole Taager catalogue, researches the market, prices each product for profit, writes the Arabic pages and proposes the store. Nothing goes live without your approval.</p>
       </div>
       <div className="min-w-48 text-right text-xs">
