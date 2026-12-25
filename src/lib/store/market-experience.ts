@@ -53,7 +53,7 @@ const build=(market:MarketCode):MarketExperience=>{
   regionName:local.name,
   eyebrow:"يومياتي "+local.name,
   heroStart:"كل ما يحتاج إليه بيتك",heroAccent:"والدفع عند الاستلام",
-  heroDescription:"للمطبخ والبيت والتنظيف والعناية ومستلزمات الأطفال، باختيارات نراجعها واحدًا واحدًا.",
+  heroDescription:"للمطبخ والبيت والتنظيف والعناية ومستلزمات الأطفال، في متجر واحد.",
   ...visual[market],
   discoverCta:"تصفّح الأقسام",discoveryNote:"للبيت والمطبخ والعناية والعائلة",beautyLinkLabel:"اكتشف منتجات العناية",homeLinkLabel:"اكتشف لمسات البيت",
   faqEyebrow:"إجابات تهمّك",storyLinkLabel:"اقرأ قصتنا كاملة",storyBrowseLabel:"اختر ما يعجبك",searchCta:"ابحث عمّا تريد",

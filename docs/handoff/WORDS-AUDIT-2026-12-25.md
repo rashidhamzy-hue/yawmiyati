@@ -423,7 +423,7 @@ in the dictionary), the TypeScript error count did not rise.
 - 3.5 `shop.privacyOrdersText` → «… بعد طلب لم يُستلم قد نطلب تأكيدًا إضافيًّا للطلب التالي …»
 - 3.13 `chrome.rights` is built from the current year (`rightsLine(year)` in `chrome-copy.ts`). It stays a string in the dictionary,
   made from the year at the moment the page is made, so `StoreChrome.tsx` is not touched.
-- 3.15 `experience.heroDescription` → «للمطبخ والبيت والتنظيف والعناية ومستلزمات الأطفال، باختيارات نراجعها واحدًا واحدًا.» The row's own
+- 3.15 `experience.heroDescription` → «للمطبخ والبيت والتنظيف والعناية ومستلزمات الأطفال، في متجر واحد.» (the claim "everything the family needs" is said once, in the hero line; no new claim added).
   condition stands for the owner: the sentence says every product is looked at one by one.
 
 **Section 4 (address form, dialect, spelling)**

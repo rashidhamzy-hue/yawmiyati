@@ -76,7 +76,8 @@ describe("no indexing decision is written outside the switch",()=>{
   *  - visitor-country.ts: the header on a private JSON answer (/api/geo), never a page.
   *  - seo-planning.ts, offline-seo-release.ts: offline planning records that are noindex by type; no page reads their robots field.
   */
- const kept=["src/lib/seo/indexing.ts","src/server.ts","src/lib/store/visitor-country.ts","src/lib/store/seo-planning.ts","src/lib/store/offline-seo-release.ts"];
+ // The error page is a standalone HTML answer served when the app itself failed: always noindex, and it imports nothing.
+ const kept=["src/lib/error-page.ts","src/lib/seo/indexing.ts","src/server.ts","src/lib/store/visitor-country.ts","src/lib/store/seo-planning.ts","src/lib/store/offline-seo-release.ts"];
  it("only the listed files hold a robots literal; no route and no component does",()=>{
   const holding=sources("src").filter(f=>!f.startsWith("src/test/")&&f!=="src/routeTree.gen.ts"&&literal.test(readFileSync(f,"utf8")));
   expect(holding.sort()).toEqual([...kept].sort());

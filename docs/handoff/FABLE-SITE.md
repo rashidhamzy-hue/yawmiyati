@@ -289,6 +289,31 @@ Each step: local build, tests, screenshots at 390 and 1280 px from the local bui
     - Tests: 192 files, 1,355 pass; tsc errors 2,154 (2,159 before).
     - Risk to watch after 29 Dec: llms.txt answers 503 if any one store's read fails; a malformed catalogue row now gives 503
       on feeds and sitemaps instead of an empty file.
+    Merged 25 Dec (PR 756, `verify`, `database`, `responsive` green).
+14. **Words pass, first application** (PR 757, build-order step 8). Owner: "apply the words audit once it is ready". The audit
+    and what was done with each row are in `docs/handoff/WORDS-AUDIT-2026-12-25.md` (section 9 lists applied, waiting, skipped).
+    - **Signals not based on our own sales**: the shelf «مطلوبة هذه الأيام» (the supplier's stock movement) is now «من اختيارات
+      يومياتي»; the «الكمية محدودة» chip (the supplier's low-stock flag) is gone from the product page; «وصل حديثًا» is «أُضيف
+      حديثًا»; the search page's "popular" sort, which sorted by nothing, is removed; «وفّر أكثر» is «عرض الكمية»; «الأكثر
+      توفيرًا» is «أقل سعر للقطعة»; the free-delivery line no longer reads as every order; «اليوم فقط» pressure removed from the
+      daily offers intro. The free-delivery bar's wrong screen-reader label is fixed.
+    - **Promises made smaller or accurate** (audit 3.2 to 3.5, 3.13, 3.15): no promise of a second call, the order number line,
+      the privacy page names the fulfilment partner and no WhatsApp step that does not exist, the footer year follows the
+      calendar, the hero description says the "everything" claim once.
+    - **Address form**: six feminine forms in the dictionaries and fifteen in the preview pages fixed; the guard now fails
+      feminine nouns, «اشتري», «استكشفي», demand and scarcity words, «اليوم فقط» and the two call promises.
+    - **One word per thing**, and about 95 hard-coded Arabic strings moved into the dictionaries (new `preview-copy.ts`); the
+      assistant's section list is built from the store's listed sections (it named a fashion section); 16 unused keys and two
+      dead files (`catalog.ts`, `cart.tsx`) deleted. The top strip uses a short fee («التوصيل 28 ر.س», Egypt «من 95 ج.م»).
+    - **Changed here after the helper**: its hero description added «باختيارات نراجعها واحدًا واحدًا» (a new claim); replaced
+      with «... في متجر واحد.».
+    - **Untouched on purpose**: the returns, delivery and payment sentences.
+    - **Waiting for the owner** (not applied): «الطلب يُفتح قريبًا» has no date; Egypt and Iraq returns sentences mention
+      replacement and keeping the invoice; the payment sentence does not say "cash"; the brand story's origin as a content
+      space; the assistant answering pain questions with wellness products; `g:brand` «يومياتي» in the shopping feed; the
+      Saudi, UAE and Egypt delivery times; set headings. Also open: `?catalog=preview` opens on any host.
+    - Tests: 194 files, 1,365 pass; dictionary guard 829 strings per store; tsc errors 2,153. Home page at 390 px is now
+      5,622 px (Saudi) with the shorter footer and questions block.
 
 ## Daily reports
 
