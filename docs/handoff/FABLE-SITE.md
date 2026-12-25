@@ -219,6 +219,21 @@ Each step: local build, tests, screenshots at 390 and 1280 px from the local bui
    - Tests: 188 files, 1,306 pass.
    - Still open in step 7: sitemaps (`lastmod`, a failed read cached as an empty file, empty sections listed), `ItemList` on
      section pages, hreflang on offers pages, one indexing switch (it stays off).
+   Merged 25 Dec (`verify`, `database`, `responsive` green). No migration.
+10. **First local Lighthouse numbers** (build-order step 9, first pass; no change made). How: `VITE_YAWMIYATI_SUPABASE_URL=https://127.0.0.1:54399
+    bun run build`, then `wrangler dev` inside `.output` (with `NODE_EXTRA_CA_CERTS` set to the stand-in's certificate), then
+    `lighthouse@12` with the phone preset and `--ignore-certificate-errors`. One run per page, main as of PR 752 plus PR 753.
+
+    | Page | Performance | Accessibility | Best practices | LCP | CLS | TBT |
+    |---|---|---|---|---|---|---|
+    | Saudi home | 89 | 100 | 100 | 1.9 s | 0 | 410 ms |
+    | Egypt home | 98 | 100 | 100 | 2.4 s | 0 | 60 ms |
+    | Saudi kitchen section | 99 | 100 | 100 | 2.0 s | 0 | 50 ms |
+    | Saudi product page | 99 | 100 | 100 | 1.8 s | 0 | 10 ms |
+
+    What these do not prove: the machine is local (no network distance), studio pictures were grey squares, and each page was run
+    once (the Saudi home page was the first, cold run: its 410 ms blocking time needs three runs before it is called a finding).
+    The SEO score is 69 on every page only because indexing is off (`noindex`), as intended. The live numbers come after 29 Dec.
 
 ## Daily reports
 
@@ -241,6 +256,9 @@ Each step: local build, tests, screenshots at 390 and 1280 px from the local bui
 - **Screenshots**: sent in the chat (product page before/after at 390 px, buy box, 1280 px, daily offers with one offer).
 - **Next**: build-order step 6 (menu and sections sheet, shorter home, hero words), step 7 (section pages with real pages,
   sitemaps, structured data, one indexing switch that stays off), step 8 (words), step 9 (local speed numbers).
-- **Waiting for the owner**: the address-form question at the top of this file (general address, as CLAUDE.md says, or the
-  feminine forms the brief asked for). Until answered every new word uses the general address.
+- **Answered by the owner**: keep the general address.
+- **Later the same day**: PR 752 (phone menu with sections and help, sections tab, hero line) and PR 753 (section pages with real
+  page addresses, structured data from the facts) merged, all checks green; first local Lighthouse numbers in log step 10.
+- **Next**: three-run Lighthouse on the home page and its blocking time; shorter home page; trim section-page data to one page;
+  sitemaps and the single indexing switch; words pass; Arabic 500 page; style drift.
 
