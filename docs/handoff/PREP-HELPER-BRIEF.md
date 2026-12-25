@@ -90,3 +90,4 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - A power station or mains appliance whose voltage is unknown or "110 or 220 V depending on version" (17168, 17045, 17220) = unknown_contents.
 - "Futt" Raptor (17314), Porsche (17312) and Lamborghini (17626) ride-ons, a "Magic Cream" jar copying Egyptian Magic (17700), Celimax in adverts only (17162) = brand_copy.
 - Bee venom wart cream (17816), nail fungus spray (17831), nebulizer (17835), magnesium sleep patches (17748) = medicine. Peter Thomas Roth copies (17767), Slivers Criest (17847) = brand_copy.
+- A baby sleeping product with no age, weight limit or size (18109) = unknown_contents. An anti-dandruff treatment shampoo (selenium disulfide, 17917) = medicine; its sets 18609, 18625, 19344, 20994 and 21540 = component_out. MERCUSYS router in renders only (18137) = brand_copy.
