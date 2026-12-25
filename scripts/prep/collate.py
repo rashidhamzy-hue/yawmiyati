@@ -31,6 +31,8 @@ for f in sorted(os.listdir(f"{R}/docs/handoff/session-22")):
     if re.fullmatch(m + r"-\d+\.json", f) and f != f"{m}-{n}.json":
         for r in json.load(open(f"{R}/docs/handoff/session-22/{f}")):
             if r["decision"] == "in" and len(r["picture"]["parts"]) == 1: seen[r["picture"]["parts"][0]["photo"]] = (f, r["id"])
+for l in json.load(open(f"{W}/wc/lst.json")):
+    if l[0] == m and not l[7] and l[10]: seen[l[10]["id"]] = ("on store", l[1])
 out = []
 for r in rows:
     p = pr.get(r["id"]); r = dict(r)
@@ -38,7 +40,7 @@ for r in rows:
     elif p: r.update({k: p[k] for k in ("price_minor", "not_featured", "why", "singles_only") if k in p})
     if r["decision"] == "in":
         q = r["picture"]["parts"]
-        if len(q) == 1 and q[0]["photo"] in seen: print("SAME PHOTO as", seen[q[0]["photo"]], r["id"])
+        if len(q) == 1 and q[0].get("n", 1) == 1 and q[0]["photo"] in seen: print("SAME PHOTO as", seen[q[0]["photo"]], r["id"])
     out.append(r)
 json.dump(out, open(f"{R}/docs/handoff/session-22/{m}-{n}.json", "w"), ensure_ascii=False, separators=(",", ":"))
 from collections import Counter
