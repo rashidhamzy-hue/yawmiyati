@@ -69,5 +69,9 @@ The working copy is outside the repository (it holds supplier costs) and is neve
    15780 and 15895 (hair and beard growth), 17031 (INTEX bed, no proof it is genuine), 13696 (Breo scalp massager, the same).
    Egress so far: about 25 MB of 250 (nothing more was read from Supabase; photos come from Taager's addresses).
    20674 (solar box, no text at all) is out because set 21051 is the same box plus a separate panel; 21051 is ready.
-9. **Egypt started**: batches 01 and 02 of 36 done, 30 ready. Sizes of one garment with their own SKU are kept as separate products with the size in the title (986 to 990); the look-alike hold
-   will stop them on publishing and needs a "different size" verdict in `store_duplicate_reviews`.
+9. **Egypt**: batches 01 to 07 of 36 done: 119 products decided, 106 ready. Sizes of one garment with their own SKU are kept as separate products with the size in the title (986 to 990);
+   the look-alike hold will stop them on publishing and needs a "different size" verdict in `store_duplicate_reviews`.
+   **For the owner**: 2123 (kitchen scissors) and 7746 (watermelon cutter) are out only because the lowest price that earns the profit floor carries a margin over the 70% limit
+   (code `margin_over_70`; the pages and pictures are ready if the owner lifts the limit for such cheap products).
+   Fixed verdicts added: child car seats and harnesses (`licence`); a product in a random colour is pictured by one piece.
+10. **Iraq's pictures are all stored**: `iq-1` to `iq-5`, 190 files, 0 failed (the 12 set pictures of batch 16 are there twice, the old small ones are unused). Egress: nothing downloaded; still about 25 MB of 250.
