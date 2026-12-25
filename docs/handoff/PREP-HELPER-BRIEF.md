@@ -72,3 +72,4 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - A red and white (or red and blue) spider-web print over a toy or scooter (14768) = character, also without a name.
 - Medicube shown only in brand advertising or creator footage (14911) = brand_copy.
 - A cost many times that of similar goods together with photos of different machines (14900 auger) = unknown_contents until Taager confirms.
+- An LED torch in the shape of a baseball bat, sold for self-defence (15169) = weapon. A Derila pillow shown only in the brand's advertising (15270) = brand_copy.
