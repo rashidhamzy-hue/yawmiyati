@@ -12,9 +12,17 @@ Until 29 Dec: local builds and fixtures only. No live page checks, no Lighthouse
 
 ## "Not featured" flag (for the products session, from 29 Dec)
 
-Field name: **to be written here by the products session.** The storefront side is built against one function, `isFeatured(product)` in
-`src/lib/store/featured.ts` (step planned below): the home page, daily offers, curated shelves and every "best" list ask it; section pages,
-search and the product's own page do not.
+**The storefront's side is built (PR 748).** The contract:
+
+- A catalogue row from `public_catalog` and a daily-offer row from `public_daily_offers` carry **`not_featured: true`** for such a product.
+  Absent, `false` or `null` means featured. Whatever the column is called in the products session's tables, the public functions emit this key
+  (the catalogue parser drops every key it does not know, so another name would be ignored silently).
+- One file decides: `src/lib/store/featured.ts` (`isFeatured`, `featuredOnly`). Test: `src/test/featured.test.ts`, one case per surface.
+- **Never shown** for a not-featured product: the home page's first shelf and rails, a section's picture on the home page, daily offers (home,
+  offers page and `/offers/today`), the offers page's deals, ready sets and sets built around it, "complete the set", the cart's suggestions,
+  the picks under an empty search, the assistant's offers answer.
+- **Still shown**: its section page, search, its own page, "similar products", "viewed". It can be ordered like any product.
+- To try it locally: `NOT_FEATURED='slug,slug'` on the mock (`scripts/local-shop/README.md`).
 
 ## 1. Supabase egress (25 Dec, 04:10 to 04:50 UTC)
 
@@ -129,6 +137,17 @@ pictures sit in fixed boxes, money formatting, contrast checks in CI.
 9. **Local speed pass**: Lighthouse on the local build for each page type, fixes, numbers here.
 
 Each step: local build, tests, screenshots at 390 and 1280 px from the local build with fixtures, PR, merge, deploy. No live checks before 29 Dec.
+
+## Log of steps
+
+1. **Egress saver**: PR 747 merged 25 Dec 04:5x UTC (`verify`, `database`, `responsive` green); migration `20261225050000` applied with Staging SQL
+   (run 51727026133, success). The storefront deploys from `main` by Cloudflare's own build. No live check was run.
+2. **Local shop** (`scripts/local-shop/`): the real storefront on fixtures, with a stand-in for the database's public functions, a screenshot
+   script (390 and 1280 px) and a README. The fixtures are one small read (0.5 MB) of each store's public answers. Every picture and every
+   Lighthouse run until 29 Dec comes from here.
+3. **Not featured + daily offers from one offer** (PR 748): see the two sections above. `DAILY_HOME_MIN` 4 to 1; under 4 offers the home
+   section draws wide cards (full width on a phone; beside the heading from 1024 px). Checked locally with 1 (UAE), 2 and 3 offers at 390 and
+   1280 px. Tests: 186 files, 1,293 pass.
 
 ## Daily reports
 

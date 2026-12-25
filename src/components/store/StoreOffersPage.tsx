@@ -1,3 +1,4 @@
+import {featuredOnly} from "@/lib/store/featured";
 import {CatalogUnavailable} from "./CatalogUnavailable";
 import {useEffect,useRef,useState} from "react";
 import {Check,ChevronDown,ChevronLeft,HandCoins,Layers,Package,RotateCcw,ShoppingBag,Truck} from "lucide-react";
@@ -67,7 +68,9 @@ function SetCard({market,set}:{market:MarketCode;set:Resolved}){
 export function StoreOffersPage({market}:{market:MarketCode}){
  const copy=shopCopy(market),catalog=useStoreCatalog(market),offers=useStoreOffers(market);
  const rows=catalog.state==="ready"?catalog.rows:[];
- const sets=resolveSets(offers.bundles,rows),ready=rows.filter(r=>r.kind==="bundle"),deals=rows.filter(r=>r.offer&&r.kind!=="bundle");
+ // A product marked "not featured" is not promoted here either: no deal card, no ready set, no set built around it.
+ const promoted=featuredOnly(rows);
+ const sets=resolveSets(offers.bundles,promoted),ready=promoted.filter(r=>r.kind==="bundle"),deals=promoted.filter(r=>r.offer&&r.kind!=="bundle");
  const nothing=catalog.state==="ready"&&!sets.length&&!ready.length&&!deals.length&&!offers.free_delivery;
  return <StoreFrame market={market}>
   <div className="mx-auto max-w-7xl px-4 pb-16 pt-6 sm:px-6 lg:px-8" data-offers-page="">

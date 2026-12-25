@@ -186,8 +186,17 @@ describe("daily offers: the section",()=>{
    {id:"1",kind:"price",listing_id:"a",slug:"blender",title:"خلاط",image:null,category:null,quantity:1,price_minor:12900,regular_minor:14900,was_price_minor:14900},
    {id:"2",kind:"price",listing_id:"b",slug:"rack",title:"رف",image:null,category:null,quantity:1,price_minor:9400,regular_minor:9900,was_price_minor:null},
    {id:"3",kind:"quantity",listing_id:"c",slug:"basket",title:"سلة",image:null,category:null,quantity:2,price_minor:24900,regular_minor:25800,was_price_minor:null}]};
-  // Three offers: a thin day, the home section stays hidden (4 Dec 2026: one lonely card looked broken).
-  expect(renderToStaticMarkup(<DailyOffersSection market="sa"/>)).toBe("");
+  // Three offers: a thin day. The section shows them as wide cards (25 Dec 2026; before, it hid under four, and the
+  // UAE, Oman and Iraq never showed a daily offer). Four or more: the row of tall cards.
+  const thin=renderToStaticMarkup(<DailyOffersSection market="sa"/>);
+  expect(thin).toContain('data-daily-thin="3"');expect(thin.match(/data-daily-wide/g)).toHaveLength(3);expect(thin.match(/data-product-tile/g)).toHaveLength(3);
+  state.data={...(state.data as object),offers:(state.data as {offers:unknown[]}).offers.slice(0,1)};
+  const one=renderToStaticMarkup(<DailyOffersSection market="sa"/>);
+  expect(one).toContain('data-daily-thin="1"');expect(one).toContain("عروض الثلاثاء");expect(one.match(/data-product-tile/g)).toHaveLength(1);
+  state.data={...(state.data as object),offers:[
+   {id:"1",kind:"price",listing_id:"a",slug:"blender",title:"خلاط",image:null,category:null,quantity:1,price_minor:12900,regular_minor:14900,was_price_minor:14900},
+   {id:"2",kind:"price",listing_id:"b",slug:"rack",title:"رف",image:null,category:null,quantity:1,price_minor:9400,regular_minor:9900,was_price_minor:null},
+   {id:"3",kind:"quantity",listing_id:"c",slug:"basket",title:"سلة",image:null,category:null,quantity:2,price_minor:24900,regular_minor:25800,was_price_minor:null}]};
   const d=state.data as {offers:unknown[]};
   state.data={...d,offers:[...d.offers,{id:"4",kind:"price",listing_id:"d",slug:"lamp",title:"مصباح",image:null,category:null,quantity:1,price_minor:7900,regular_minor:8900,was_price_minor:null}]};
   const html=renderToStaticMarkup(<DailyOffersSection market="sa"/>);
@@ -201,6 +210,7 @@ describe("daily offers: the section",()=>{
   expect(html.match(/data-daily-percent/g)).toHaveLength(1);
   expect(html).toContain("قطعتان بسعر");expect(html).toContain("بدلًا من");expect(html).toContain('data-daily-saving="900"');
   expect(html.match(/data-product-tile/g)).toHaveLength(4);
+  expect(html).not.toContain("data-daily-thin");expect(html).not.toContain("data-daily-wide");
   // A free-delivery day: the usual price, «توصيل مجاني اليوم», and what it costs with delivery; no crossed-out price.
   state.data={...d,offers:[...d.offers,{id:"5",kind:"delivery",listing_id:"e",slug:"mug",title:"كوب",image:null,category:null,quantity:1,price_minor:12900,regular_minor:15700,was_price_minor:null}]};
   const fd=renderToStaticMarkup(<DailyOffersSection market="sa"/>);
