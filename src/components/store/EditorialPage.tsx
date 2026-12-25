@@ -14,9 +14,9 @@ export function EditorialPage({page,market,metadata=false}:{page:EditorialPageDa
     return ()=>{if(document.title===page.seoTitle)document.title=previous;if(meta&&desc!==undefined&&meta.content===page.seoDescription)meta.content=desc;};
   },[page,metadata]);
   const m=markets[market],amount=(n:number)=>formatMoney(BigInt(Math.round(n)),market,"exact");
-  return <article dir="rtl" lang={m.locale} className="mx-auto max-w-4xl space-y-5 rounded-2xl border bg-card p-5">
+  return <article dir="rtl" lang={m.locale} className="mx-auto max-w-4xl space-y-5 rounded-card border bg-card p-5">
     <p>{page.category}</p><h2 className="font-display text-3xl font-bold">{page.title}</h2>
-    <div className="grid gap-3 sm:grid-cols-2">{page.images.map((img,i)=><img key={i} src={img.src} alt={img.alt} loading="lazy" className="w-full rounded-xl"/>)}</div>
+    <div className="grid gap-3 sm:grid-cols-2">{page.images.map((img,i)=><img key={i} src={img.src} alt={img.alt} loading="lazy" className="w-full rounded-card"/>)}</div>
     <p>{page.description}</p><ul>{page.components.map(c=><li key={c.id}>{c.quantity.toLocaleString(m.numberLocale)} × {c.id}</li>)}</ul>
     <dl><dt>{pageCopy(market).productPrice}</dt><dd>{amount(page.priceMinor)}</dd><dt>{pageCopy(market).shippingFee}</dt><dd>{amount(page.shippingMinor)}</dd><dt>{pageCopy(market).totalWithShipping}</dt><dd>{amount(page.priceMinor+page.shippingMinor)}</dd></dl>
     <p className="text-sm">{paymentLabel}</p>

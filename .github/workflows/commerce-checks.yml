@@ -31,6 +31,8 @@ jobs:
       # One dictionary per market: missing keys, Latin leaks, banned wording, mixed dialect, new hard-coded Arabic.
       - run: bun scripts/check-market-dictionaries.ts
       - run: node scripts/contrast.cjs
+      # Tokens only: no colour written in a component, one radius scale, one button set (docs/DESIGN-SYSTEM.md).
+      - run: node scripts/style-census.mjs --check
       - run: bun run build
       # The default build must ship no storefront offer fixtures.
       - run: node scripts/check-offer-fixture-isolation.mjs --build .output

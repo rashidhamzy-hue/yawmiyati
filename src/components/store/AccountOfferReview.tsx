@@ -36,10 +36,10 @@ export function AccountOfferReview({client,token,market}:{client:ReturnType<type
   const amount=(value:number|string)=>{const digits=markets[market].minorDigits;const units=BigInt(value),scale=10n**BigInt(digits);
     return (units/scale)+"."+(units%scale).toString().padStart(digits,"0")+" "+markets[market].currency;};
   const same=saved?.proposal.revision===preview?.revision;
-  return <details className="rounded-xl border p-4"><summary>Account offer decisions</summary>
-    <div className="mt-3 grid gap-3"><label>Find a saved SKU<input className="block w-full rounded border p-2" value={sku} disabled={busy} onChange={e=>setSku(e.target.value)}/></label>
+  return <details className="rounded-card border p-4"><summary>Account offer decisions</summary>
+    <div className="mt-3 grid gap-3"><label>Find a saved SKU<input className="block w-full rounded-control border p-2" value={sku} disabled={busy} onChange={e=>setSku(e.target.value)}/></label>
     <button disabled={!sku.trim()||busy} onClick={()=>void load(false)}>Find decision</button>
-    <label>Paste an account proposal from catalog review<textarea className="block w-full rounded border p-2" maxLength={30000} value={text} disabled={busy} onChange={e=>setText(e.target.value)}/></label>
+    <label>Paste an account proposal from catalog review<textarea className="block w-full rounded-control border p-2" maxLength={30000} value={text} disabled={busy} onChange={e=>setText(e.target.value)}/></label>
     <button disabled={!text.trim()||busy} onClick={()=>void load(true)}>Review offer</button>
     {preview&&<article><h3 dir="auto">{preview.title}</h3><p>{preview.sku} · {preview.components.map(p=>p.quantity+" × "+p.id).join(" + ")}</p>
     <p>Price {amount(preview.priceMinor)} · Expected contribution {amount(preview.expectedContributionMinor)}</p>

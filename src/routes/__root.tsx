@@ -37,7 +37,7 @@ function NotFoundComponent() {
  // An address outside every store (/kw, /qa, /bh…) is not a Saudi page: it offers the five stores (13 Dec 2026).
  const inStore=/^\/(?:sa|ae|om|eg|iq)(?:\/|$)/.test(pathname),home=inStore?"/"+market:"/?choose=1";
  return <main dir="rtl" data-not-found={inStore?"store":"site"} className="min-h-screen bg-background px-4 py-8 text-foreground sm:py-20">
-   <div className="mx-auto max-w-5xl overflow-hidden rounded-[2rem] border bg-card shadow-soft lg:grid lg:grid-cols-2">
+   <div className="mx-auto max-w-5xl overflow-hidden rounded-media border bg-card shadow-soft lg:grid lg:grid-cols-2">
     <img src={img["cat-home"]} alt={copy.notFoundAlt} width={1200} height={800} className="h-40 w-full object-cover sm:h-56 lg:h-full" loading="lazy"/>
     <div className="flex flex-col justify-center px-7 py-9 sm:px-12 sm:py-12">
      <a href={home} className="font-display text-2xl font-extrabold text-primary">{copy.brand}<span className="text-gold">.</span></a>
@@ -45,7 +45,7 @@ function NotFoundComponent() {
      <h1 className="ym-h2 mt-3">{copy.notFoundTitle}</h1>
      <p className="ym-body mt-4">{inStore?copy.notFoundBody:copy.notFoundBodySite}</p>
      {inStore?<div className="mt-8 flex flex-wrap gap-3"><a href={home} className="btn-primary"><ArrowRight className="h-4 w-4" aria-hidden="true"/>{copy.notFoundHome}</a><a href={home+"#discover"} className="btn-outline"><Search className="h-4 w-4" aria-hidden="true"/>{copy.notFoundBrowse}</a></div>
-     :<nav aria-label={copy.chooserStoresLabel} className="mt-6 flex flex-wrap gap-2">{MARKET_CODES.map(m=><a key={m} href={"/"+m} className="inline-flex min-h-11 items-center gap-2 rounded-full border bg-background px-4 text-sm font-bold"><Flag code={m}/>{marketIdentity[m].name}</a>)}</nav>}
+     :<nav aria-label={copy.chooserStoresLabel} className="mt-6 flex flex-wrap gap-2">{MARKET_CODES.map(m=><a key={m} href={"/"+m} className="ym-option gap-2 font-bold"><Flag code={m}/>{marketIdentity[m].name}</a>)}</nav>}
     </div>
    </div>
  </main>;
@@ -55,7 +55,7 @@ function ErrorComponent({error,reset}:ErrorComponentProps){
  const {market,copy}=useChrome(),home="/"+market;
  useEffect(()=>{reportLovableError(error,{boundary:"tanstack_root_error_component"});captureError(error,{boundary:"tanstack_root_error_component"});},[error]);
  return <main dir="rtl" className="min-h-screen bg-background px-4 py-12 text-foreground sm:py-20">
-  <div className="mx-auto max-w-3xl rounded-[2rem] border bg-card p-7 text-center shadow-soft sm:p-14">
+  <div className="mx-auto max-w-3xl rounded-media border bg-card p-7 text-center shadow-soft sm:p-14">
    <a href={home} className="font-display text-2xl font-extrabold text-primary">{copy.brand}<span className="text-gold">.</span></a>
    <h1 className="ym-h2 mt-8">{copy.errorTitle}</h1>
    <p className="ym-body mt-4">{copy.errorBody}</p>

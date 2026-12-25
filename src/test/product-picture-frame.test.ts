@@ -7,7 +7,7 @@ const read = (f: string) => readFileSync(new URL("../components/store/" + f, imp
 describe("product picture frame", () => {
   it("the grid tile is a square white frame that contains the whole picture with padding", () => {
     const tile = read("ProductTile.tsx");
-    expect(tile).toContain("relative aspect-square overflow-hidden rounded-2xl bg-card");
+    expect(tile).toContain("relative aspect-square overflow-hidden rounded-card bg-card");
     expect(tile).toMatch(/<img[^>]*className="h-full w-full object-contain p-2 /);
     expect(tile).not.toContain("object-cover");
   });

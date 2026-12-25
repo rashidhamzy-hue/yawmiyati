@@ -20,7 +20,7 @@ export function StoreNotFound({market,kind}:{market:MarketCode;kind:"product"|"s
     <a href={path} className="btn-primary">{pc.backToStore}<ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>
     <a href={path+"/search"} className="btn-outline"><Search className="h-4 w-4" aria-hidden="true"/>{pc.allProducts}</a>
    </div>
-   {sections.length>0&&<nav aria-label={pc.shopBySection} className="mt-8 flex flex-wrap justify-center gap-2">{sections.map(c=><a key={c.slug} href={path+"/c/"+c.slug} className="inline-flex min-h-11 items-center rounded-full border bg-card px-4 text-xs font-bold">{c.name}</a>)}</nav>}
+   {sections.length>0&&<nav aria-label={pc.shopBySection} className="mt-8 flex flex-wrap justify-center gap-2">{sections.map(c=><a key={c.slug} href={path+"/c/"+c.slug} className="ym-option text-xs font-bold">{c.name}</a>)}</nav>}
   </section>
  </StoreFrame>;
 }

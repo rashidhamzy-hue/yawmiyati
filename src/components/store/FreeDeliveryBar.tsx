@@ -20,7 +20,7 @@ export function FreeDeliveryBar({market,state,where,preview=false}:{market:Marke
  if(!state.offered&&!state.free)return null;
  // Not free and nothing left to add: an unavailable line blocks the order (the cart says so). No figure to state.
  if(!state.free&&state.left<=0n)return null;
- return <div className="rounded-xl bg-gold-soft px-3.5 py-3 text-gold-foreground" data-free-delivery={state.free?"reached":"progress"} data-left-minor={state.left.toString()}>
+ return <div className="rounded-card bg-gold-soft px-3.5 py-3 text-gold-foreground" data-free-delivery={state.free?"reached":"progress"} data-left-minor={state.left.toString()}>
   <p className={"flex items-center gap-2 text-sm font-semibold "+(state.free?"text-success":"")}>{state.free?<Check className="h-4 w-4 flex-none" aria-hidden="true"/>:<Truck className="h-4 w-4 flex-none" aria-hidden="true"/>}{state.free?(preview?copy.freeDeliveryWithChoice:copy.freeDeliveryReached):(preview?copy.freeDeliveryLeftWithChoice:copy.freeDeliveryLeft)(formatPrice(state.left,market))}</p>
   <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-card" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={state.progress} aria-label={copy.freeDeliveryProgress}><div className={"h-full rounded-full transition-all duration-500 "+(state.free?"bg-success":"bg-gold")} style={{width:state.progress+"%"}}/></div>
   {state.partial&&!state.free&&<p className="mt-2 text-xs text-muted-foreground">{copy.freeDeliveryPartial}</p>}
@@ -34,7 +34,7 @@ export function OfferUntil({market,endsAt,compact=false,priceOnly=false}:{market
  if(!left)return null;
  // priceOnly: the saving cannot be shown (no usual price may be quoted yet), so the line names the price, not an offer.
  const label=priceOnly?(left.days<1?copy.priceToday:copy.priceUntil(dateLabel(endsAt,market))):copy.offerUntil(dateLabel(endsAt,market));
- if(compact)return <span className="ym-chip ym-chip-gold shadow-sm" data-offer-until="">{label}</span>;
+ if(compact)return <span className="ym-chip ym-chip-gold shadow-soft" data-offer-until="">{label}</span>;
  return <p className="text-sm font-semibold text-sale" data-offer-until="" data-price-only={priceOnly?"":undefined}>{label}{!priceOnly&&left.days<7&&<span className="ms-2 font-normal text-muted-foreground" suppressHydrationWarning>{copy.offerEndsIn(left.days,left.hours)}</span>}</p>;
 }
 

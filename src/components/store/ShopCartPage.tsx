@@ -173,27 +173,27 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  </section>;
 
  const list=<ul className="space-y-3" data-cart-lines="">{priced.lines.map(p=>{const id=lineId(p.line),img=picture(p);return <li key={id} className={"ym-card flex gap-3 p-3 "+(p.available?"":"opacity-70")} data-cart-line="">
-   <a href={p.line.kind==="item"?productHref(market,p.line.slug):path+"/set/"+encodeURIComponent(p.line.slug)} className="h-20 w-20 shrink-0 overflow-hidden rounded-xl bg-surface" tabIndex={-1} aria-hidden="true">{img&&<img src={productMediaPath(img,360)} alt="" width={80} height={80} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>}</a>
+   <a href={p.line.kind==="item"?productHref(market,p.line.slug):path+"/set/"+encodeURIComponent(p.line.slug)} className="h-20 w-20 shrink-0 overflow-hidden rounded-card bg-surface" tabIndex={-1} aria-hidden="true">{img&&<img src={productMediaPath(img,360)} alt="" width={80} height={80} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>}</a>
    <div className="min-w-0 flex-1">
     {p.line.kind==="bundle"&&<span className="ym-chip ym-chip-ink mb-1">{copy.setChip}</span>}
     <p className="line-clamp-2 text-sm font-medium leading-6">{title(p)}</p>
-    {!p.available?<p className="mt-1 text-xs font-semibold text-destructive">{copy.unavailable}</p>:<p className="mt-0.5 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-[15px]">{formatPrice(p.total,market)}</span>{p.saving>0n&&<span className="text-xs font-medium text-sale">{copy.save(formatPrice(p.saving,market))}</span>}</p>}
+    {!p.available?<p className="mt-1 text-xs font-semibold text-destructive">{copy.unavailable}</p>:<p className="mt-0.5 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-body">{formatPrice(p.total,market)}</span>{p.saving>0n&&<span className="text-xs font-medium text-sale">{copy.save(formatPrice(p.saving,market))}</span>}</p>}
     <div className="mt-2 flex items-center justify-between gap-2">
      {type==="cart"&&p.available?<div className="inline-flex items-center rounded-full border border-border" role="group" aria-label={copy.chooseQuantity}>
-      <button type="button" className="tap grid place-items-center rounded-full" aria-label={copy.decrease} onClick={()=>setLineQuantity(market,id,p.line.quantity-1)}>{p.line.quantity===1?<Trash2 className="h-4 w-4" aria-hidden="true"/>:<Minus className="h-4 w-4" aria-hidden="true"/>}</button>
+      <button type="button" className="btn-icon" aria-label={copy.decrease} onClick={()=>setLineQuantity(market,id,p.line.quantity-1)}>{p.line.quantity===1?<Trash2 className="h-4 w-4" aria-hidden="true"/>:<Minus className="h-4 w-4" aria-hidden="true"/>}</button>
       <span className="min-w-6 text-center text-sm font-semibold tabular-nums" aria-live="polite">{p.line.quantity}</span>
-      <button type="button" className="tap grid place-items-center rounded-full disabled:opacity-30" aria-label={copy.increase} disabled={p.line.quantity>=MAX_LINE_QUANTITY} onClick={()=>setLineQuantity(market,id,p.line.quantity+1)}><Plus className="h-4 w-4" aria-hidden="true"/></button>
+      <button type="button" className="btn-icon disabled:opacity-30" aria-label={copy.increase} disabled={p.line.quantity>=MAX_LINE_QUANTITY} onClick={()=>setLineQuantity(market,id,p.line.quantity+1)}><Plus className="h-4 w-4" aria-hidden="true"/></button>
      </div>:<span className="text-xs text-muted-foreground">{copy.itemsCount(p.line.quantity)}</span>}
      {(type==="cart"&&!p.available)&&<button type="button" className="btn-quiet" onClick={()=>setLineQuantity(market,id,0)}>{copy.remove}</button>}
     </div>
-    {type==="cart"&&p.available&&p.nextSaving>0n&&<button type="button" onClick={()=>setLineQuantity(market,id,p.line.quantity+1)} className="mt-2 inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-gold-soft px-3 text-xs font-semibold text-gold-foreground" data-quantity-nudge=""><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.addSecond(formatPrice(p.nextSaving,market))}</button>}
+    {type==="cart"&&p.available&&p.nextSaving>0n&&<button type="button" onClick={()=>setLineQuantity(market,id,p.line.quantity+1)} className="btn-quiet mt-2 gap-1.5 bg-gold-soft px-3 text-xs text-gold-foreground hover:bg-gold/40" data-quantity-nudge=""><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.addSecond(formatPrice(p.nextSaving,market))}</button>}
    </div>
   </li>;})}</ul>;
 
- const ownerLine=ownerTest&&<p role="note" className="mb-4 rounded-xl border border-gold/60 bg-gold-soft px-4 py-2.5 text-sm font-medium leading-7 text-gold-foreground" data-owner-test="">{copy.ownerTestMode}</p>;
+ const ownerLine=ownerTest&&<p role="note" className="mb-4 rounded-card border border-gold/60 bg-gold-soft px-4 py-2.5 text-sm font-medium leading-7 text-gold-foreground" data-owner-test="">{copy.ownerTestMode}</p>;
  if(type==="cart")return <section className={"mx-auto max-w-5xl px-4 pt-6 sm:px-6 md:pb-12 lg:px-8 "+(hasOrderBar?"pb-28":"pb-10")} data-shop-cart="" data-ordering={checkoutOn===null?"unknown":canOrder?"on":"off"}>
   <h1 className="ym-h2 mb-5">{copy.cartTitle} <span className="font-sans text-sm font-normal text-muted-foreground">· {copy.itemsCount(cartCount(cart))}</span></h1>
-  {orderingOff&&<p role="note" className="mb-5 rounded-2xl bg-blush px-4 py-3 text-sm leading-7 text-foreground" data-ordering-soon="">{copy.orderingSoon}</p>}
+  {orderingOff&&<p role="note" className="mb-5 rounded-card bg-blush px-4 py-3 text-sm leading-7 text-foreground" data-ordering-soon="">{copy.orderingSoon}</p>}
   {ownerLine}
   <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
    <div className="space-y-6">{list}
@@ -208,7 +208,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    </div>
   </div>
   {hasOrderBar&&<div className="ym-order-bar md:hidden" data-order-bar="cart">
-   <div className="mx-auto flex max-w-xl items-center gap-3"><div className="min-w-0 flex-1"><p className="text-[11px] text-muted-foreground">{total===null?copy.totalBeforeDelivery:copy.totalAtDoor}</p><p className="ym-price text-lg leading-6">{formatPrice(total??priced.subtotal,market)}</p></div>
+   <div className="mx-auto flex max-w-xl items-center gap-3"><div className="min-w-0 flex-1"><p className="text-2xs text-muted-foreground">{total===null?copy.totalBeforeDelivery:copy.totalAtDoor}</p><p className="ym-price text-lg leading-6">{formatPrice(total??priced.subtotal,market)}</p></div>
     <a href={priced.blocked?undefined:path+"/checkout"} aria-disabled={priced.blocked} className={"btn-primary min-w-[9.5rem] flex-none "+(priced.blocked?"pointer-events-none opacity-50":"")}>{copy.continueToOrder}</a></div>
   </div>}
  </section>;
@@ -222,13 +222,13 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    <div className="ym-card p-4 sm:p-6"><CodCheckoutForm market={market} onValidityChange={setFormValid} onChange={f=>{setForm(f);setServerErrors({});}} serverErrors={serverErrors} reveal={reveal} region={type==="checkout"&&regions.length>0?regionField:undefined}
      basket={{market,slugs:cart.lines.map(l=>l.slug),value_minor:String(total??priced.subtotal),quantity:cartCount(cart)}}/>
     <button type="button" disabled={!canSend} aria-disabled={!canSend} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="" data-checkout={checkoutOn?"on":ownerTest?"owner-test":"off"} data-form-valid={formValid} className="btn-primary mt-5 hidden w-full disabled:opacity-60 md:flex">{sending?copy.orderSending:copy.sendOrder}</button>
-    {notice&&<p role="alert" className="mt-3 rounded-xl bg-blush px-4 py-3 text-sm font-medium leading-7 text-foreground" data-order-notice="">{notice}</p>}
+    {notice&&<p role="alert" className="mt-3 rounded-card bg-blush px-4 py-3 text-sm font-medium leading-7 text-foreground" data-order-notice="">{notice}</p>}
    </div>
    <div className="space-y-3 lg:sticky lg:top-28"><h2 className="ym-h3">{copy.orderSummary}</h2>{list}{summary}{priced.blocked&&<p role="alert" className="text-sm font-medium text-destructive">{copy.removeUnavailable}</p>}</div>
   </div>
   {/* Phones: the one floating thing on this page is the send bar (total + the button). */}
   <div className="ym-order-bar md:hidden" data-order-bar="checkout">
-   <div className="mx-auto flex max-w-xl items-center gap-3"><div className="min-w-0 flex-1"><p className="text-[11px] text-muted-foreground">{total===null?copy.totalBeforeDelivery:copy.totalAtDoor}</p><p className="ym-price text-lg leading-6">{formatPrice(newTotal!==null?BigInt(newTotal):total??priced.subtotal,market)}</p></div>
+   <div className="mx-auto flex max-w-xl items-center gap-3"><div className="min-w-0 flex-1"><p className="text-2xs text-muted-foreground">{total===null?copy.totalBeforeDelivery:copy.totalAtDoor}</p><p className="ym-price text-lg leading-6">{formatPrice(newTotal!==null?BigInt(newTotal):total??priced.subtotal,market)}</p></div>
     <button type="button" disabled={!canSend} aria-disabled={!canSend} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="mobile" className="btn-primary min-w-[9.5rem] flex-none disabled:opacity-60">{sending?copy.orderSending:copy.sendOrder}</button></div>
   </div>
  </section>;

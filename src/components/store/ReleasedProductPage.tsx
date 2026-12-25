@@ -59,7 +59,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
       :<a href={"/"+market+"/p/"+encodeURIComponent(c.slug)} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm hover:border-foreground">{copy.colourNames[c.colour]}</a>}</li>)}</ul>
     </nav>}
     <div className="space-y-1.5">
-     <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className={"ym-price text-[1.75rem] leading-none "+(sale?"text-sale":"")} data-price="">{formatPrice(price,market)}</span>
+     <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className={"ym-price ym-price-lg "+(sale?"text-sale":"")} data-price="">{formatPrice(price,market)}</span>
       {/* Crossed out only when the database confirms the product was sold at that price before the offer. */}
       {sale?.was_price_minor&&<s className="text-base text-muted-foreground" data-was-price="">{formatPrice(String(sale.was_price_minor),market)}</s>}</p>
      {sale&&<SafePart name="offer_until"><OfferUntil market={market} endsAt={sale.ends_at} priceOnly={!sale.was_price_minor}/></SafePart>}
@@ -69,7 +69,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
     {/* Room is kept for the bar so the page does not jump when the cart has been read. */}
     {page.free_delivery&&!page.delivery_included&&<div className="min-h-[3.75rem]"><SafePart name="free_delivery"><Suspense fallback={null}><ProductFreeDelivery market={market} choice={{listing_id:detail.listing_id,slug:detail.slug,title:page.title,image:page.images[0]?.id??null,quantity}} onFree={setCartFree}/></Suspense></SafePart></div>}
     <button type="button" className="btn-quiet w-full justify-center text-sm" onClick={()=>openAssistant(assistantCopy(market).productQuestion(page.title))} data-ask-assistant=""><MessageCircle className="h-4 w-4" aria-hidden="true"/>{assistantCopy(market).askAboutProduct}</button>
-    {page.bullets.length>0&&<ul className="space-y-2.5 text-[15px] leading-7">
+    {page.bullets.length>0&&<ul className="space-y-2.5 text-body leading-7">
      {page.bullets.map((b,i)=><li key={i} className="flex items-start gap-3"><Check className="mt-1.5 h-4 w-4 shrink-0" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}
     </ul>}
     <ul className="ym-card divide-y divide-border px-4 text-sm leading-7">
@@ -83,7 +83,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
    <h2 className="ym-h3 mb-3">{copy.bundleContents}</h2>
    {/* Each piece with its own picture and one line saying what it is (2 Dec 2026: a set's second piece was a mystery). */}
    <ul className="grid gap-2 sm:grid-cols-2">{page.bundle.map((b,i)=><li key={i} className="ym-card flex items-start gap-3 p-3 text-sm" data-set-piece="">
-    {b.image?<img src={productMediaPath(b.image,360)} alt={b.name??""} width={80} height={80} loading="lazy" decoding="async" className="h-20 w-20 shrink-0 rounded-xl bg-card object-contain"/>:<span className="h-20 w-20 shrink-0 rounded-xl bg-surface" aria-hidden="true"/>}
+    {b.image?<img src={productMediaPath(b.image,360)} alt={b.name??""} width={80} height={80} loading="lazy" decoding="async" className="h-20 w-20 shrink-0 rounded-card bg-card object-contain"/>:<span className="h-20 w-20 shrink-0 rounded-card bg-surface" aria-hidden="true"/>}
     <span className="min-w-0 flex-1 break-words leading-6"><span className="block font-semibold">{b.name??""}</span>{b.what&&<span className="mt-0.5 block text-muted-foreground">{b.what}</span>}</span>
     <span className="shrink-0 font-bold tabular-nums">× {b.quantity}</span>
    </li>)}</ul>
@@ -92,7 +92,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
   <div className="space-y-10 lg:columns-2 lg:gap-12 lg:space-y-0 [&>*]:break-inside-avoid lg:[&>*]:mb-10">
   <section aria-label={copy.aboutProduct} className="max-w-3xl lg:max-w-none">
    <h2 className="ym-h3 mb-3">{copy.aboutProduct}</h2>
-   <p id="product-description" className={"whitespace-pre-wrap break-words text-[15px] leading-8 text-muted-foreground "+(long&&!more?"line-clamp-6":"")}>{page.description}</p>
+   <p id="product-description" className={"whitespace-pre-wrap break-words text-body leading-8 text-muted-foreground "+(long&&!more?"line-clamp-6":"")}>{page.description}</p>
    {long&&<button type="button" aria-expanded={more} aria-controls="product-description" onClick={()=>setMore(v=>!v)} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{more?copy.readLess:copy.readMore}</button>}
   </section>
   {page.in_box.length>0&&<section aria-label={copy.inBox} className="max-w-3xl lg:max-w-none">
@@ -101,7 +101,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
   </section>}
   {page.how_to_use.length>0&&<section aria-label={copy.howToUse} className="max-w-3xl lg:max-w-none">
    <h2 className="ym-h3 mb-3">{copy.howToUse}</h2>
-   <ol className="space-y-2.5 text-[15px] leading-7">{page.how_to_use.map((b,i)=><li key={i} className="flex items-start gap-3"><span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold tabular-nums" aria-hidden="true">{i+1}</span><span className="min-w-0 break-words">{b}</span></li>)}</ol>
+   <ol className="space-y-2.5 text-body leading-7">{page.how_to_use.map((b,i)=><li key={i} className="flex items-start gap-3"><span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full border text-xs font-bold tabular-nums" aria-hidden="true">{i+1}</span><span className="min-w-0 break-words">{b}</span></li>)}</ol>
   </section>}
   {page.specs.length>0&&<section aria-label={copy.specs} className="max-w-3xl lg:max-w-none">
    <h2 className="ym-h3 mb-3">{copy.specs}</h2>
@@ -110,7 +110,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
   {page.faq.length>0&&<section aria-label={copy.productFaq} className="max-w-3xl lg:max-w-none">
    <h2 className="ym-h3 mb-3">{copy.productFaq}</h2>
    <div className="space-y-2">{page.faq.map((f,i)=><details key={i} className="group ym-card px-5 py-3">
-    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-[15px] font-semibold marker:hidden">{f.q}<ChevronDown className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
+    <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 text-body font-semibold marker:hidden">{f.q}<ChevronDown className="h-5 w-5 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
     <p className="pb-2 pt-2 text-sm leading-8 text-muted-foreground">{f.a}</p></details>)}</div>
   </section>}
   </div>

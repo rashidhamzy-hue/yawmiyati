@@ -127,36 +127,36 @@ function OwnerDashboard(){
  return <main dir="ltr" className="min-h-screen bg-background pb-20 text-foreground">
   <header className="border-b border-border bg-card/95">
    <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-4 md:px-8">
-    <a href="/sa" className="text-xl font-extrabold tracking-tight text-primary">yawmiyati<span className="text-gold">.</span><span className="ml-2 rounded-full bg-primary-soft px-2.5 py-1 align-middle text-[10px] font-bold uppercase tracking-wider text-primary">Owner</span></a>
-    {signedIn?<button type="button" onClick={signOut} className="inline-flex min-h-10 items-center gap-2 rounded-full border px-4 text-sm font-semibold hover:bg-muted"><LogOut className="h-4 w-4" aria-hidden="true"/>Sign out</button>
+    <a href="/sa" className="text-xl font-extrabold tracking-tight text-primary">yawmiyati<span className="text-gold">.</span><span className="ml-2 rounded-full bg-primary-soft px-2.5 py-1 align-middle text-2xs font-bold uppercase tracking-wider text-primary">Owner</span></a>
+    {signedIn?<button type="button" onClick={signOut} className="btn-outline btn-compact gap-2"><LogOut className="h-4 w-4" aria-hidden="true"/>Sign out</button>
      :<span className="inline-flex items-center gap-2 text-xs font-semibold text-muted-foreground"><LockKeyhole className="h-4 w-4 text-primary" aria-hidden="true"/>Private</span>}
    </div>
   </header>
   <div className="mx-auto max-w-6xl space-y-6 px-4 pt-6 md:px-8">
   {!origin||!key?<ConnectionMissing/>:!signedIn?
-   <form onSubmit={signIn} className="mx-auto mt-6 max-w-sm space-y-5 rounded-3xl border bg-card p-7 shadow-soft">
-    <div className="grid h-12 w-12 place-items-center rounded-2xl bg-primary-soft text-primary"><LockKeyhole className="h-6 w-6" aria-hidden="true"/></div>
+   <form onSubmit={signIn} className="mx-auto mt-6 max-w-sm space-y-5 rounded-media border bg-card p-7 shadow-soft">
+    <div className="grid h-12 w-12 place-items-center rounded-card bg-primary-soft text-primary"><LockKeyhole className="h-6 w-6" aria-hidden="true"/></div>
     <div><h1 className="text-2xl font-extrabold">Owner sign in</h1><p className="mt-1 text-sm text-muted-foreground">Yawmiyati control center · all five stores</p></div>
     <Field label="Email"><input className={inputClass} type="email" inputMode="email" autoComplete="username" required value={email} onChange={e=>setEmail(e.target.value)}/></Field>
     <Field label="Password"><input className={inputClass} type="password" autoComplete="current-password" required value={password} onChange={e=>setPassword(e.target.value)}/></Field>
-    {error&&<p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{error}</p>}
-    <button disabled={busy} className="min-h-12 w-full rounded-xl bg-primary font-bold text-primary-foreground transition-opacity disabled:opacity-60">{busy?"Signing in…":"Sign in"}</button>
+    {error&&<p role="alert" className="rounded-card border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{error}</p>}
+    <button disabled={busy} className="btn-primary btn-compact w-full">{busy?"Signing in…":"Sign in"}</button>
    </form>:<>
    <div className="sticky top-0 z-20 -mx-4 space-y-2 border-b border-border bg-background/95 px-4 py-3 backdrop-blur md:-mx-8 md:px-8">
     <div role="radiogroup" aria-label="Owner market selector" className="flex gap-2 overflow-x-auto pb-1">
      {(Object.keys(markets) as MarketCode[]).map(m=>{const active=m===market;return <button key={m} type="button" role="radio" aria-checked={active} disabled={busy&&!active}
       onClick={()=>{if(active)return;setMarket(m);void load(m,token);}}
-      className={"inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-bold transition-colors "+(active?"border-primary bg-primary text-primary-foreground":"bg-card hover:border-primary/40")}>
-      <span aria-hidden="true">{marketIdentity[m].flag}</span>{names[m]}<span className={"text-[11px] font-semibold "+(active?"text-primary-foreground/75":"text-muted-foreground")}>{markets[m].currency}</span></button>;})}
+      className={"ym-option gap-2 font-bold "+(active?"ym-option-on":"")}>
+      <span aria-hidden="true">{marketIdentity[m].flag}</span>{names[m]}<span className={"text-2xs font-semibold "+(active?"text-primary-foreground/75":"text-muted-foreground")}>{markets[m].currency}</span></button>;})}
     </div>
    </div>
    {origin&&key&&<PanelBoundary key={"home-b-"+market} name="This store's page"><StoreHome key={"home-"+market} market={market} name={names[market]} origin={origin} publicKey={key} token={token}/></PanelBoundary>}
    {origin&&key&&<PanelBoundary key={"orders-b-"+market} name="Orders by product"><OrderReportPanel key={"orders-"+market} market={market} origin={origin} publicKey={key} token={token}/></PanelBoundary>}
    {/* Everything else: research details, logs, settings and the older tools. Closed unless the owner opens it. */}
-   <details className="group rounded-3xl border bg-card/60 p-5" onToggle={e=>setDetailsOpen((e.currentTarget as HTMLDetailsElement).open)}>
+   <details className="group rounded-media border bg-card/60 p-5" onToggle={e=>setDetailsOpen((e.currentTarget as HTMLDetailsElement).open)}>
     <summary className="flex cursor-pointer list-none items-center gap-2 text-sm font-bold text-muted-foreground"><Settings2 className="h-4 w-4" aria-hidden="true"/>Details for {names[market]}<span className="font-normal">: research, logs, Taager's rules, offers, order checks, assistant, autopilot</span><span className="ml-auto text-xs group-open:hidden">Open</span><span className="ml-auto hidden text-xs group-open:inline">Close</span></summary>
     {detailsOpen&&<div className="mt-5 space-y-6">
-   {error&&<div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"><span>{error}</span><button type="button" onClick={()=>void load(market,token)} className="inline-flex min-h-10 items-center gap-2 rounded-full border border-destructive/40 px-4 font-semibold"><RefreshCw className="h-4 w-4" aria-hidden="true"/>Retry</button></div>}
+   {error&&<div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive"><span>{error}</span><button type="button" onClick={()=>void load(market,token)} className="btn-outline btn-compact btn-danger gap-2"><RefreshCw className="h-4 w-4" aria-hidden="true"/>Retry</button></div>}
    <section id="overview" aria-label="Market overview" aria-busy={loading} className="scroll-mt-32 space-y-4">
     <div className="flex flex-wrap items-end justify-between gap-2"><h1 className="text-2xl font-extrabold">{marketIdentity[market].flag} {names[market]}</h1><span className="rounded-full border px-3 py-1 text-xs font-bold text-muted-foreground">Recorded figures</span></div>
     <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
@@ -167,8 +167,8 @@ function OwnerDashboard(){
      <Stat icon={ClipboardCheck} label="Pending approvals" value={overview.pendingRecommendations===null?null:String(overview.pendingRecommendations)} loading={loading} highlight={(overview.pendingRecommendations??0)>0}/>
      <Stat icon={ShieldCheck} label="AI automation" value={policy?(policy.enabled?"On":"Off"):null} loading={loading}/>
     </div>
-    {overview.alerts.length>0&&<details className="group rounded-2xl border border-amber-300/70 bg-amber-50 px-4 py-3 text-sm text-amber-950" aria-label="Needs attention">
-     <summary className="flex cursor-pointer list-none items-center gap-2 font-bold"><AlertTriangle className="h-4 w-4 shrink-0 text-amber-600" aria-hidden="true"/>{overview.alerts.length} note{overview.alerts.length===1?"":"s"} on this data<span className="ml-auto text-xs font-semibold text-amber-800 group-open:hidden">Show</span></summary>
+    {overview.alerts.length>0&&<details className="group rounded-card border border-gold/60 bg-gold-soft px-4 py-3 text-sm text-gold-foreground" aria-label="Needs attention">
+     <summary className="flex cursor-pointer list-none items-center gap-2 font-bold"><AlertTriangle className="h-4 w-4 shrink-0 text-sale" aria-hidden="true"/>{overview.alerts.length} note{overview.alerts.length===1?"":"s"} on this data<span className="ml-auto text-xs font-semibold text-gold-foreground group-open:hidden">Show</span></summary>
      <ul className="mt-3 space-y-2">{overview.alerts.map((alert,i)=><li role="status" key={alert.code+":"+i}><p className="font-bold">{alert.title}</p><p className="opacity-80">{alert.detail}</p></li>)}</ul>
     </details>}
    </section>
@@ -183,7 +183,7 @@ function OwnerDashboard(){
    {data&&<OwnerActionQueue market={market} catalog={catalog} recommendations={recommendations} policy={policy}/>}
    {performance&&<Card id="performance" title={"Performance · last "+performance.window_days+" days"} icon={ChartNoAxesCombined}>
     <OrderOutcomes p={performance}/>
-    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">{([["Ledger entries",String(performance.ledger.entries)],["Recorded net",formatRecordedMinor(market,performance.ledger.recorded_net_minor)],["Ad spend observed",formatRecordedMinor(market,performance.marketing_observations.spend_minor)],["Impressions",performance.marketing_observations.impressions],["Clicks",performance.marketing_observations.clicks],["Marketing records",String(performance.marketing_observations.records)]] as const).map(([label,value])=><div key={label} className="rounded-xl bg-background p-3"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 break-all font-bold">{value}</p></div>)}</div>
+    <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">{([["Ledger entries",String(performance.ledger.entries)],["Recorded net",formatRecordedMinor(market,performance.ledger.recorded_net_minor)],["Ad spend observed",formatRecordedMinor(market,performance.marketing_observations.spend_minor)],["Impressions",performance.marketing_observations.impressions],["Clicks",performance.marketing_observations.clicks],["Marketing records",String(performance.marketing_observations.records)]] as const).map(([label,value])=><div key={label} className="rounded-card bg-background p-3"><p className="text-xs text-muted-foreground">{label}</p><p className="mt-1 break-all font-bold">{value}</p></div>)}</div>
     {performance.warnings.length>0&&<ul className="mt-3 space-y-1 text-xs text-muted-foreground">{performance.warnings.map(w=><li key={w}>• {w}</li>)}</ul>}
    </Card>}
    {data&&Object.keys(data.order_statuses).length>0&&<Card title="Order status (all time)" icon={BarChart3}><StatusBars statuses={data.order_statuses}/></Card>}
@@ -193,15 +193,15 @@ function OwnerDashboard(){
      <div className="hidden overflow-x-auto md:block"><table className="w-full text-left text-sm"><thead className="text-xs uppercase tracking-wide text-muted-foreground"><tr><th className="py-2 font-semibold">Product</th><th className="font-semibold">Status</th><th className="font-semibold">Variants</th><th className="font-semibold">Recently available</th></tr></thead><tbody>{catalog.map(row=><tr key={row.listing_id} className="border-t"><td dir="auto" className="py-3 pr-4 text-start">{row.title}</td><td><StatusBadge status={row.listing_status}/></td><td>{row.variant_count}</td><td>{row.available_count}</td></tr>)}</tbody></table></div>
     </>}
     {catalogPageError&&<p role="alert" className="mt-3 text-sm text-destructive">{catalogPageError}</p>}
-    {catalogHasMore&&<button type="button" onClick={()=>void loadMoreCatalog()} disabled={busy||catalogLoading} className="mt-4 min-h-11 w-full rounded-xl border px-4 text-sm font-bold text-primary hover:bg-primary-soft disabled:opacity-50 sm:w-auto">{catalogLoading?"Loading catalog…":"Load 50 more listings"}</button>}
+    {catalogHasMore&&<button type="button" onClick={()=>void loadMoreCatalog()} disabled={busy||catalogLoading} className="btn-outline btn-compact mt-4 w-full sm:w-auto">{catalogLoading?"Loading catalog…":"Load 50 more listings"}</button>}
     {!catalogHasMore&&catalog.length>0&&<p className="mt-3 text-xs text-muted-foreground">End of catalog records for this market.</p>}
    </Card>}
    {data&&<Card id="approvals" title="Owner approvals" icon={ClipboardCheck} aside={<span className="text-xs text-muted-foreground">Decisions are recorded; nothing publishes automatically</span>}>
-    {recommendations.length===0?<Empty text="No recommendations waiting for this market."/>:<div className="space-y-3">{recommendations.map(r=><article key={r.id} className="rounded-2xl border bg-background p-4">
+    {recommendations.length===0?<Empty text="No recommendations waiting for this market."/>:<div className="space-y-3">{recommendations.map(r=><article key={r.id} className="rounded-card border bg-background p-4">
      <div className="flex flex-wrap items-center gap-2"><h3 className="font-bold capitalize">{r.kind.replace(/_/g," ")}</h3><StatusBadge status={r.state}/></div>
      <p className="mt-2 text-sm leading-6">{r.rationale}</p>
-     <details className="mt-2 text-xs"><summary className="cursor-pointer font-semibold text-primary">Proposal details</summary><pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all rounded-lg bg-muted p-3">{JSON.stringify(r.proposal,null,2)}</pre></details>
-     {r.state==="pending"&&<div className="mt-3 grid grid-cols-2 gap-2 sm:flex"><button disabled={busy} className="min-h-11 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50" onClick={()=>void review(r.id,"approved")}>Approve proposal</button><button disabled={busy} className="min-h-11 rounded-xl border px-4 text-sm font-bold disabled:opacity-50" onClick={()=>void review(r.id,"rejected")}>Reject</button></div>}
+     <details className="mt-2 text-xs"><summary className="cursor-pointer font-semibold text-primary">Proposal details</summary><pre className="mt-2 max-h-64 overflow-auto whitespace-pre-wrap break-all rounded-control bg-muted p-3">{JSON.stringify(r.proposal,null,2)}</pre></details>
+     {r.state==="pending"&&<div className="mt-3 grid grid-cols-2 gap-2 sm:flex"><button disabled={busy} className="btn-primary btn-compact" onClick={()=>void review(r.id,"approved")}>Approve proposal</button><button disabled={busy} className="btn-outline btn-compact" onClick={()=>void review(r.id,"rejected")}>Reject</button></div>}
     </article>)}</div>}
    </Card>}
    {data&&reviewClient&&<section id="reviews" aria-label="Review workspaces" className="scroll-mt-32 space-y-6">
@@ -211,9 +211,9 @@ function OwnerDashboard(){
    </section>}
    {policy&&<Card id="safety" title="Automation safety" icon={ShieldCheck}>
     <div className="flex flex-wrap gap-2 text-sm"><Pill on={policy.enabled} label="AI"/><Pill on={policy.auto_pricing_enabled} label="Auto pricing"/><Pill on={policy.auto_publish_enabled} label="Auto publishing"/><span className="rounded-full border px-3 py-1.5">Daily AI limit ${(policy.daily_budget_microusd/1000000).toFixed(2)}</span></div>
-    <button disabled={busy} onClick={()=>void pauseAi()} className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl border border-destructive/40 px-4 text-sm font-bold text-destructive hover:bg-destructive/5 disabled:opacity-50"><PauseCircle className="h-4 w-4" aria-hidden="true"/>Pause {names[market]} automation</button>
+    <button disabled={busy} onClick={()=>void pauseAi()} className="btn-outline btn-compact btn-danger mt-4 gap-2"><PauseCircle className="h-4 w-4" aria-hidden="true"/>Pause {names[market]} automation</button>
    </Card>}
-   {data&&<details className="rounded-3xl border bg-card p-5 shadow-soft"><summary className="cursor-pointer text-sm font-bold">Offer storefront preview (test fixtures)</summary><div className="mt-4"><OfferSelectionDemo key={market} market={market}/></div></details>}
+   {data&&<details className="rounded-media border bg-card p-5 shadow-soft"><summary className="cursor-pointer text-sm font-bold">Offer storefront preview (test fixtures)</summary><div className="mt-4"><OfferSelectionDemo key={market} market={market}/></div></details>}
     </div>}
    </details>
   </>}
@@ -222,31 +222,31 @@ function OwnerDashboard(){
 }
 
 const names:Record<MarketCode,string>={sa:"Saudi Arabia",ae:"UAE",om:"Oman",eg:"Egypt",iq:"Iraq"};
-const inputClass="block h-12 w-full rounded-xl border bg-background px-4 text-base outline-none transition-shadow focus:border-primary focus:ring-2 focus:ring-primary/20";
+const inputClass="block h-12 w-full rounded-card border bg-background px-4 text-base outline-none transition-shadow focus:border-primary focus:ring-2 focus:ring-primary/20";
 /** One section failing to draw must never blank the whole owner page: it says so in its own place. */
 class PanelBoundary extends Component<{name:string;children:ReactNode},{failed:boolean}>{
  state={failed:false};
  static getDerivedStateFromError(){return {failed:true};}
- render(){return this.state.failed?<p role="alert" className="rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{this.props.name} could not be shown. The rest of the page still works; reload to try again, and tell Claude if it stays.</p>:this.props.children;}
+ render(){return this.state.failed?<p role="alert" className="rounded-card border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">{this.props.name} could not be shown. The rest of the page still works; reload to try again, and tell Claude if it stays.</p>:this.props.children;}
 }
 function Field({label,children}:{label:string;children:ReactNode}){
  return <label className="block space-y-1.5 text-sm font-semibold"><span>{label}</span>{children}</label>;
 }
 function Card({id,title,icon:Icon,aside,children}:{id?:string;title:string;icon:LucideIcon;aside?:ReactNode;children:ReactNode}){
- return <section id={id} aria-label={title} className="scroll-mt-32 rounded-3xl border bg-card p-5 shadow-soft sm:p-6">
+ return <section id={id} aria-label={title} className="scroll-mt-32 rounded-media border bg-card p-5 shadow-soft sm:p-6">
   <div className="mb-4 flex flex-wrap items-center justify-between gap-2"><h2 className="inline-flex items-center gap-2 text-lg font-extrabold"><Icon className="h-5 w-5 text-primary" aria-hidden="true"/>{title}</h2>{aside}</div>
   {children}
  </section>;
 }
 function Stat({icon:Icon,label,value,loading,highlight=false}:{icon:LucideIcon;label:string;value:string|null;loading:boolean;highlight?:boolean}){
- return <div className={"rounded-2xl border p-4 "+(highlight?"border-primary/40 bg-primary-soft":"bg-card")}>
+ return <div className={"rounded-card border p-4 "+(highlight?"border-primary/40 bg-primary-soft":"bg-card")}>
   <p className="flex items-center gap-1.5 text-xs font-semibold text-muted-foreground"><Icon className="h-3.5 w-3.5" aria-hidden="true"/>{label}</p>
-  {loading?<div className="mt-2 h-7 w-16 animate-pulse rounded-md bg-muted" aria-hidden="true"/>:<p className="mt-1.5 break-all text-xl font-extrabold sm:text-2xl">{value??"—"}</p>}
+  {loading?<div className="mt-2 h-7 w-16 animate-pulse rounded-control bg-muted" aria-hidden="true"/>:<p className="mt-1.5 break-all text-xl font-extrabold sm:text-2xl">{value??"—"}</p>}
  </div>;
 }
 function OrderOutcomes({p}:{p:MarketPerformance}){
  const o=p.orders;
- const parts=[["Delivered",o.delivered,"bg-emerald-500"],["Returned",o.returned,"bg-amber-500"],["Failed",o.failed,"bg-rose-500"],["Cancelled",o.cancelled,"bg-slate-400"],["Other",o.unknown,"bg-slate-200"]] as const;
+ const parts=[["Delivered",o.delivered,"bg-success"],["Returned",o.returned,"bg-gold"],["Failed",o.failed,"bg-destructive"],["Cancelled",o.cancelled,"bg-input"],["Other",o.unknown,"bg-muted"]] as const;
  const total=Math.max(o.recorded,parts.reduce((n,[,v])=>n+v,0));
  return <div>
   <p className="text-sm"><span className="text-2xl font-extrabold">{o.recorded}</span> <span className="text-muted-foreground">orders recorded</span></p>
@@ -259,18 +259,18 @@ function StatusBars({statuses}:{statuses:Record<string,number>}){
  return <ul className="space-y-2">{rows.map(([status,count])=><li key={status} className="grid grid-cols-[minmax(6rem,10rem)_1fr_2.5rem] items-center gap-3 text-sm"><span className="truncate capitalize text-muted-foreground" title={status.replace(/_/g," ")}>{status.replace(/_/g," ")}</span><span className="h-2.5 rounded-full bg-muted"><span className="block h-full rounded-full bg-primary" style={{width:(count/max*100)+"%"}}/></span><b className="text-right">{count}</b></li>)}</ul>;
 }
 function StatusBadge({status}:{status:string}){
- const tone=/approved|active|live|delivered|published/.test(status)?"bg-emerald-50 text-emerald-800 border-emerald-200":/pending|draft|review/.test(status)?"bg-amber-50 text-amber-900 border-amber-200":/reject|fail|retired|archived|paused/.test(status)?"bg-rose-50 text-rose-800 border-rose-200":"bg-muted text-foreground border-border";
- return <span className={"inline-flex rounded-full border px-2 py-0.5 text-[11px] font-bold capitalize "+tone}>{status.replace(/_/g," ")}</span>;
+ const tone=/approved|active|live|delivered|published/.test(status)?"bg-success/10 text-success border-success/30":/pending|draft|review/.test(status)?"bg-gold-soft text-gold-foreground border-gold/60":/reject|fail|retired|archived|paused/.test(status)?"bg-destructive/10 text-destructive border-destructive/30":"bg-muted text-foreground border-border";
+ return <span className={"inline-flex rounded-full border px-2 py-0.5 text-2xs font-bold capitalize "+tone}>{status.replace(/_/g," ")}</span>;
 }
 function Pill({on,label}:{on:boolean;label:string}){
- return <span className={"inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-semibold "+(on?"border-amber-300 bg-amber-50 text-amber-900":"bg-background")}><span className={"h-2 w-2 rounded-full "+(on?"bg-amber-500":"bg-slate-300")} aria-hidden="true"/>{label} {on?"on":"off"}</span>;
+ return <span className={"inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 font-semibold "+(on?"border-gold/60 bg-gold-soft text-gold-foreground":"bg-background")}><span className={"h-2 w-2 rounded-full "+(on?"bg-gold":"bg-border")} aria-hidden="true"/>{label} {on?"on":"off"}</span>;
 }
 function Empty({text}:{text:string}){
- return <p className="rounded-2xl border border-dashed bg-background px-4 py-6 text-center text-sm text-muted-foreground">{text}</p>;
+ return <p className="rounded-card border border-dashed bg-background px-4 py-6 text-center text-sm text-muted-foreground">{text}</p>;
 }
 function ConnectionMissing(){
- return <section role="status" className="space-y-4 rounded-3xl border bg-card p-6 shadow-soft sm:p-8">
-  <div className="flex items-start gap-4"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary"><Settings2 className="h-6 w-6" aria-hidden="true"/></span><div><h1 className="text-xl font-extrabold">Dashboard not connected</h1><p className="mt-1 text-sm leading-7 text-muted-foreground">This build has no public Supabase URL and publishable key, so no private records can load. Set <code className="rounded bg-muted px-1">VITE_YAWMIYATI_SUPABASE_URL</code> and <code className="rounded bg-muted px-1">VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY</code> (never a service-role key).</p></div></div>
-  <a href="https://supabase.com/dashboard/project/skhtunkknshvolturqlm/settings/api-keys" target="_blank" rel="noreferrer" className="inline-flex min-h-11 items-center gap-2 rounded-full border border-primary px-5 text-sm font-semibold text-primary hover:bg-primary-soft">Open public API settings <ExternalLink className="h-4 w-4" aria-hidden="true"/></a>
+ return <section role="status" className="space-y-4 rounded-media border bg-card p-6 shadow-soft sm:p-8">
+  <div className="flex items-start gap-4"><span className="grid h-12 w-12 shrink-0 place-items-center rounded-card bg-primary-soft text-primary"><Settings2 className="h-6 w-6" aria-hidden="true"/></span><div><h1 className="text-xl font-extrabold">Dashboard not connected</h1><p className="mt-1 text-sm leading-7 text-muted-foreground">This build has no public Supabase URL and publishable key, so no private records can load. Set <code className="rounded-control bg-muted px-1">VITE_YAWMIYATI_SUPABASE_URL</code> and <code className="rounded-control bg-muted px-1">VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY</code> (never a service-role key).</p></div></div>
+  <a href="https://supabase.com/dashboard/project/skhtunkknshvolturqlm/settings/api-keys" target="_blank" rel="noreferrer" className="btn-outline btn-compact gap-2">Open public API settings <ExternalLink className="h-4 w-4" aria-hidden="true"/></a>
  </section>;
 }

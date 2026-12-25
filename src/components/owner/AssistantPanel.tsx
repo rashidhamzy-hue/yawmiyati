@@ -30,28 +30,28 @@ export function AssistantPanel({ market, origin, publicKey, token, request }: { 
   const days = data?.days ?? [], today = new Date().toISOString().slice(0, 10);
   const spentToday = days.find((d) => d.day === today)?.cost_usd ?? 0, weekAgo = new Date(Date.now() - 6 * 86400000).toISOString().slice(0, 10), spent7 = days.filter((d) => d.day >= weekAgo).reduce((n, d) => n + d.cost_usd, 0), spent30 = days.reduce((n, d) => n + d.cost_usd, 0);
   const calls30 = days.reduce((n, d) => n + d.calls, 0), dropped30 = days.reduce((n, d) => n + d.discarded, 0);
-  return <section id="assistant" aria-label="Shopper assistant" className="scroll-mt-32 space-y-4 rounded-3xl border bg-card p-5 shadow-soft sm:p-6">
+  return <section id="assistant" aria-label="Shopper assistant" className="scroll-mt-32 space-y-4 rounded-media border bg-card p-5 shadow-soft sm:p-6">
     <div>
       <h3 className="inline-flex items-center gap-2 text-lg font-extrabold"><MessageCircle className="h-5 w-5 text-primary" aria-hidden="true" />Shopper assistant
-        {data && <span className={"rounded-full px-2 py-0.5 text-[11px] font-bold " + (data.enabled ? "bg-emerald-50 text-emerald-800" : "bg-muted text-muted-foreground")}>{data.enabled ? "AI on for visitors" : "AI off"}</span>}</h3>
+        {data && <span className={"rounded-full px-2 py-0.5 text-2xs font-bold " + (data.enabled ? "bg-success/10 text-success" : "bg-muted text-muted-foreground")}>{data.enabled ? "AI on for visitors" : "AI off"}</span>}</h3>
       <p className="mt-1 max-w-3xl text-sm text-muted-foreground">The chat helper on the store. Off, it answers from the store's published facts (delivery, payment, returns) and costs nothing. On, it also uses paid AI for product questions, up to the daily cap; when the cap is reached it falls back to the free answers until the next day.</p>
     </div>
-    {error && <p role="alert" className="rounded-xl border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{error}</p>}
-    {saved && <p role="status" className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-900">{saved}</p>}
+    {error && <p role="alert" className="rounded-card border border-destructive/30 bg-destructive/5 px-3 py-2 text-sm text-destructive">{error}</p>}
+    {saved && <p role="status" className="rounded-card border border-success/30 bg-success/10 px-3 py-2 text-sm text-success">{saved}</p>}
     {!data ? !error && <p className="text-sm text-muted-foreground">Loading…</p> : <div className="grid gap-3 lg:grid-cols-2">
-      <div className="space-y-3 rounded-2xl border bg-background p-4">
+      <div className="space-y-3 rounded-card border bg-background p-4">
         <label className="block text-sm font-bold" htmlFor={"assistant-cap-" + market}>Daily cap for this store (US dollars, $0 to $20)</label>
-        <input id={"assistant-cap-" + market} type="number" inputMode="decimal" min={0} max={20} step={0.5} value={cap} onChange={(e) => setCap(e.target.value)} className="min-h-11 w-32 rounded-xl border bg-background px-3 text-sm" />
+        <input id={"assistant-cap-" + market} type="number" inputMode="decimal" min={0} max={20} step={0.5} value={cap} onChange={(e) => setCap(e.target.value)} className="min-h-11 w-32 rounded-control border bg-background px-3 text-sm" />
         <p className="text-xs text-muted-foreground">At this cap: at most {data.daily_request_cap.toLocaleString("en-US")} questions a day and {data.minute_request_cap} a minute{data.model ? ", model " + data.model : ""}.</p>
         <div className="flex flex-wrap gap-2">
           {data.enabled
-            ? <><button type="button" disabled={busy} onClick={() => save(true)} className="min-h-11 rounded-xl border px-4 text-sm font-bold disabled:opacity-50">Save cap</button>
-                <button type="button" disabled={busy} onClick={() => save(false)} className="min-h-11 rounded-xl bg-foreground px-4 text-sm font-bold text-background disabled:opacity-50">Switch AI off</button></>
-            : <><button type="button" disabled={busy} onClick={() => save(false)} className="min-h-11 rounded-xl border px-4 text-sm font-bold disabled:opacity-50">Save cap, keep off</button>
-                <button type="button" disabled={busy || !(Number(cap) > 0)} onClick={() => save(true)} className="min-h-11 rounded-xl bg-primary px-4 text-sm font-bold text-primary-foreground disabled:opacity-50">Switch AI on for visitors</button></>}
+            ? <><button type="button" disabled={busy} onClick={() => save(true)} className="btn-outline btn-compact">Save cap</button>
+                <button type="button" disabled={busy} onClick={() => save(false)} className="btn-primary btn-compact">Switch AI off</button></>
+            : <><button type="button" disabled={busy} onClick={() => save(false)} className="btn-outline btn-compact">Save cap, keep off</button>
+                <button type="button" disabled={busy || !(Number(cap) > 0)} onClick={() => save(true)} className="btn-primary btn-compact">Switch AI on for visitors</button></>}
         </div>
       </div>
-      <div className="rounded-2xl border bg-background p-4">
+      <div className="rounded-card border bg-background p-4">
         <h4 className="mb-2 text-sm font-extrabold">Spend</h4>
         <dl className="grid grid-cols-3 gap-2 text-sm">
           <div><dt className="text-xs text-muted-foreground">Today</dt><dd className="font-extrabold">{usd(spentToday)}<span className="font-normal text-muted-foreground"> of {usd(data.daily_budget_usd)}</span></dd></div>
