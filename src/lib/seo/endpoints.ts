@@ -30,6 +30,7 @@ import {
  marketUrl,minorToDecimal,productSuffix,xmlEscape,
 } from "./site";
 import {hostMayBeIndexed,robotsDisallowPaths} from "./indexing";
+import {verifiedBrand} from "./verified-brand";
 export {robotsHeaderFor} from "./indexing";
 
 export type CatalogReader=(market:MarketCode)=>Promise<PublicListing[]>;
@@ -188,10 +189,12 @@ function feedItem(market:MarketCode,row:PublicListing,idOf:(slug:string)=>string
  // An owner-approved time-limited price: list price as the price, the offer as sale price, with its real end date.
  const sale=row.sale?`<g:price>${price(row.sale.list_price_minor)}</g:price><g:sale_price>${price(row.price_minor)}</g:sale_price><g:sale_price_effective_date>${new Date().toISOString().slice(0,10)}T00:00:00Z/${row.sale.ends_at}</g:sale_price_effective_date>`
   :`<g:price>${price(row.price_minor)}</g:price>`;
+ // No brand unless the product page confirmed the maker (verified-brand.ts); the store's name is never a brand.
+ const brand=verifiedBrand(row);
  return `<item><g:id>${xmlEscape(idOf(row.slug))}</g:id><title>${xmlEscape(row.title.trim().slice(0,150))}</title>`+
   `<description>${xmlEscape(row.title.trim())}</description><link>${xmlEscape(url)}</link>`+
   `<g:image_link>${xmlEscape(SITE_ORIGIN+productMediaPath(row.image))}</g:image_link>`+sale+
-  `<g:availability>in_stock</g:availability><g:condition>new</g:condition><g:brand>${xmlEscape("يومياتي")}</g:brand><g:identifier_exists>no</g:identifier_exists>`+
+  `<g:availability>in_stock</g:availability><g:condition>new</g:condition>${brand?`<g:brand>${xmlEscape(brand)}</g:brand>`:""}<g:identifier_exists>no</g:identifier_exists>`+
   (sectionName?`<g:product_type>${xmlEscape(sectionName)}</g:product_type>`:"")+
   (row.kind==="bundle"?`<g:is_bundle>yes</g:is_bundle>`:"")+shipping+`</item>`;
 }
@@ -246,7 +249,7 @@ export function storeFacts(market:MarketCode,policy:PolicyFacts|null=null){
   assistant:(a=>({greeting:a.waGreeting,which_country:a.waWhichCountry,order_ask:a.waOrderAsk,order_not_found:a.waOrderNotFound,
    status:{placed:a.waStatusPlaced,confirmed:a.waStatusConfirmed,shipped:a.waStatusShipped,delivered:a.waStatusDelivered,closed:a.waStatusClosed},
    confirm_done:a.waConfirmDone,confirm_unknown:a.waConfirmUnknown,handover:a.waHandover,human_word:a.waHumanWord,confirm_word:a.waConfirmWord,text_only:a.waTextOnly,
-   dont_know:a.dontKnow,nothing_fits:a.nothingFits,found:a.found(2),sections_lead:a.sectionsLead}))(assistantCopy(market))};
+   dont_know:a.dontKnow,nothing_fits:a.nothingFits,found:a.found(2),sections_lead:a.sectionsLead,health:a.healthAnswer}))(assistantCopy(market))};
 }
 /** Returns a response for crawler files, or null for every other path. A failed catalogue read answers 503, never a file without products. */
 export async function handleSeoRequest(request:Request,read:CatalogReader=defaultCatalog,readSets:SetReader=defaultSets):Promise<Response|null>{

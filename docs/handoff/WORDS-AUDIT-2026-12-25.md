@@ -516,3 +516,96 @@ strip: new `service.shippingStrip` per market («التوصيل 28 ر.س», «ا
   `shop.sortHigh`): skipped as decided.
 - Nothing was measured in a browser: the top strip, the product page's assistant button and the home delivery card (now without
   its free-delivery line) should be looked at on a 320 px phone at the next local screenshots.
+
+---
+
+## 10. Owner decisions of 25 Dec 2026, applied
+
+Applied on a local build only (no live page, no database). Decision 4 (the brand story, row 3.12) is not decided yet:
+`brand-story.ts` is untouched. Tests for every decision below: `src/test/owner-decisions-2026-12-25.test.ts`.
+
+**1. «الطلب يُفتح قريبًا»: keep it until launch (row 3.1).** No change. `shop.orderingSoonShort` and `shop.orderingSoon` stay as they
+are; the proposal of row 3.1 is closed.
+
+**2. Egypt and Iraq returns: only what the confirmed record says (row 3.7).** The record is CLAUDE.md, "The windows the stores state
+today": Saudi Arabia and UAE 7 days; Oman 15 days, Egypt and Iraq 14 days, for a defective or different product.
+- `service.eg.returns`: «… يمكنك طلب استرجاعه أو استبداله خلال 14 يومًا من استلام الطلب. احتفظ بالفاتورة. لا يمكن فتح الطرد قبل الدفع.» →
+  «إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 14 يومًا من استلام الطلب. احتفظ برقم الطلب. لا يمكن فتح الطرد قبل الدفع.»
+- `service.iq.returns`: «… يمكنك طلب استرجاعه أو استبداله خلال 14 يومًا من استلام الطلب. احتفظ بالفاتورة وبرقم الطلب، واذكر العيب في طلبك.» →
+  «إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 14 يومًا من استلام الطلب. احتفظ برقم الطلب.»
+- Oman, Saudi Arabia and UAE were checked against the same record and say nothing beyond it (window, condition, «احتفظ برقم الطلب»).
+  One sentence is left for the owner: Saudi Arabia ends with «وحقوقك النظامية محفوظة». It is not a promise of ours or of the
+  supplier (it says the law still applies), so it was kept; say so if it should go.
+- In step: `README.md` (both tables; "return or exchange" is now "return"), the policy page (`market-policy-pages.ts` reads the
+  dictionary), the assistant and `/api/store-facts` (they quote the dictionary), `policy-facts.ts` (its templates never named a
+  replacement or an invoice), structured data (`returnPolicy`: a window only for sa and ae, unchanged).
+- Files: `src/lib/store/customer-service-copy.ts`, `README.md`.
+
+**3. Payment is cash on delivery (row 3.11).**
+- `paymentAnswer` (`service.payment`, the policy page, the help page, the assistant, `/api/store-facts`, llms.txt):
+  «الدفع عند الاستلام فقط. لا يتوفّر الدفع الإلكتروني عبر الموقع.» → «الدفع نقدًا عند الاستلام فقط. الدفع الإلكتروني غير متاح عبر الموقع.»
+- `shop.orderThanksBody`: «… وتدفع عند الاستلام.» → «… وتدفع نقدًا عند الاستلام.»
+- `experience.footerDescription`: «… والدفع عند الاستلام.» → «… والدفع نقدًا عند الاستلام.»
+- Labels stay short: `paymentLabel` «الدفع عند الاستلام» (top strip, headings, the store chooser's `chooserCod`) and the hero's
+  accent «والدفع عند الاستلام» (the owner's own line). `shop.deliveryIncludedNote` («وتدفع سعره فقط عند الاستلام») is about what is
+  paid, not how, and is unchanged.
+- Files: `supabase/functions/_shared/payment-policy.ts`, `src/lib/store/shop-copy.ts`, `src/lib/store/market-experience.ts`.
+
+**5. The assistant never answers a health question with products (row 3.17).**
+- Old rule: the words «ألم», «ظهر», «رقبة» pointed to the wellness section and the answer was «وجدتُ لك هذه الاختيارات:» with products.
+- New rule (`asksForHealthAdvice` in `supabase/functions/_shared/assistant/core.ts`, intent `health`, checked before everything
+  else): a question about pain, an illness, symptoms, a treatment, a medicine, pregnancy, losing weight, or a benefit asked of a
+  part of the body («هل هو مفيد للركبة؟») gets one fixed sentence, no product, no page fact and no link, and is never sent to the
+  paid model. New key `assistant.healthAnswer`:
+  «لا أستطيع تقديم نصيحة صحية، والأفضل أن تسأل الطبيب. إذا كنت تبحث عن منتج، فاكتب اسمه وسأعرض عليك المتاح منه.»
+- A plain product request («أريد وسادة للرقبة», «مدلّك», «حزام دعم الظهر») is answered with products as before. The pain word and the
+  parts of the body are gone from the "need → section" table, so they open no section.
+- Same rule on the site (`assistantAnswer`, `localShopAnswer`), on WhatsApp (`planMessage`; the sentence reaches it through
+  `/api/store-facts` as `assistant.health`) and in the paid model's instructions (`buildPrompt`).
+- Known limits, chosen on the safe side: a product request that names a condition («مدلّك لآلام الظهر», «وسادة للحامل»,
+  «علبة تنظيم الأدوية») gets the health sentence; «حامل» alone (a stand) and «الأم» (the mother) do not.
+- Also: «متى يصل الطلب؟» (the policy page's own question) was not read as a delivery question by the assistant; it is now.
+- Files: `supabase/functions/_shared/assistant/core.ts`, `whatsapp.ts`, `src/lib/store/assistant-copy.ts`, `shop-assistant.ts`,
+  `src/lib/seo/endpoints.ts`.
+
+**6. Shopping feed: no brand unless the product page confirms it is genuine (row 3.18).**
+- `<g:brand>يومياتي</g:brand>` is removed from both feeds (Google Merchant and Meta); `identifier_exists: no` stays. Product
+  structured data never carried a brand.
+- The hook for a later products session: `brand_verified?: string` on `PublicListing` and `verifiedBrand(row)` in
+  `src/lib/seo/verified-brand.ts`. When a catalogue row carries a confirmed maker's name, the feed writes `g:brand` and the
+  Product node writes `brand`; the store's own name is refused whatever the row says. Nothing sets the field today.
+- Files: `src/lib/seo/endpoints.ts`, `structured-data.ts`, `verified-brand.ts`, `src/lib/store/public-catalog.ts`.
+
+**7. Delivery times: only where a record confirms one (rows 3.8, 3.9).** The only written record of delivery times in the
+repository is `docs/archive/SUPPLIER-POLICIES-2026-11-20.md` (the supplier's own country policies, supplied by the owner on
+20 Nov 2026; the file says they were not revalidated since). CLAUDE.md and README record no delivery time.
+
+| Store | Time | Record |
+|---|---|---|
+| Saudi Arabia | kept: 2 to 3 days in Riyadh, Jeddah and Dammam, 4 to 5 days elsewhere | `SUPPLIER-POLICIES-2026-11-20.md` line 9 |
+| UAE | kept: 24 to 48 hours | same file, line 16 |
+| Egypt | kept: 2 working days (Cairo, Giza, Alexandria), 3 (Lower Egypt, Qalyubia), 2 to 5 elsewhere; the last now says «أيام عمل» as the record does | same file, line 28 |
+| Oman | none shown («تختلف مدة التوصيل من ولاية إلى أخرى.»; no `deliveryTime` in structured data) | same file, line 24: "No clearly established Oman delivery SLA" |
+| Iraq | none shown («تختلف مدة التوصيل من محافظة إلى أخرى.»; no `deliveryTime`) | same file, line 39: "No verifiable nationwide delivery ETA" |
+
+- `service.eg.delivery`: «… وخلال يومين إلى 5 أيام في بقية الوجهات.» → «… وخلال يومين إلى 5 أيام عمل في بقية الوجهات.»
+- The record is cited in a comment in `customer-service-copy.ts` and `commerce-facts.ts`. For the owner: if the supplier's
+  20 November policies are not what "confirmed" means, say so and the three times come out in one line each
+  (`delivery` in `customer-service-copy.ts`, `deliveryDays: null` in `commerce-facts.ts`).
+- Files: `src/lib/store/customer-service-copy.ts`, `src/lib/seo/commerce-facts.ts`.
+
+**8. The sample catalogue only on staging and for the signed-in owner (row 6.2, first choice).**
+- `previewCatalogActive()` (`src/lib/store/offer-source.ts`) now asks `previewCatalogAllowed(host, ownerSignedIn)` first. On the
+  store's public address (`yawmiyati.shop`, `www`, and any other name under the store's domains) `?catalog=preview` and a flag
+  left in the tab do nothing for a visitor. They work for a tab that holds the owner's session from /admin (`owner-session.ts`,
+  the same session the owner's test order uses), and for anyone on a host that is not the public address (staging, a preview, a
+  local build).
+- It is still a display switch, not a lock: the samples hold no secret.
+
+**Also: the 404 and 500 pages.**
+- 404 (`__root.tsx`): Arabic, right to left, general address, never indexed (the root's default), a way back (inside a store:
+  its home and its sections; outside the stores: the five stores by name). Nothing to fix.
+- 500 inside the app (`ErrorComponent`): the same, with "try again" and the store's home. Nothing to fix.
+- The standalone 500 (`src/lib/error-page.ts`): it was black on grey with one link. Now the brand's colours (the tokens of
+  `styles.css` as hex with their oklch values), the brand line, "try again", home, and the five stores by name; 44 px targets;
+  `noindex,nofollow`; no request to any address (no stylesheet, font, picture or script file).

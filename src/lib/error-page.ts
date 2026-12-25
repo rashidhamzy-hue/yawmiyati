@@ -1,42 +1,56 @@
 import { chromeCopy } from "./store/chrome-copy";
+import { marketIdentity } from "./store/market-identity";
 
 const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const STORES = ["sa", "ae", "om", "eg", "iq"] as const;
 
 /**
  * The server's own 500 page (server.ts, start.ts), shown when the app itself could not render.
  * Arabic and right to left, from the dictionary's error words (chrome.error*): the page knows no market and the four
  * texts are the same in all five, so it reads the Saudi dictionary (words audit, 25 Dec 2026: it was English).
+ * It stands alone: no stylesheet, font, picture or script of the app (the app is what failed), and no request to any
+ * other address. The colours are the brand's own tokens (src/styles.css: background, foreground, primary, gold,
+ * border), written as hex with the token's oklch value after it. It offers the way back: try again, the
+ * home (the visitor's own store, or the chooser), and each of the five stores by name. Never indexed.
  */
 export function renderErrorPage(): string {
   const copy = chromeCopy("sa");
   const title = escapeHtml(copy.errorTitle), body = escapeHtml(copy.errorBody), retry = escapeHtml(copy.errorRetry), home = escapeHtml(copy.errorHome);
+  const stores = STORES.map((m) => `<a href="/${m}">${escapeHtml(marketIdentity[m].name)}</a>`).join("");
   return `<!doctype html>
 <html lang="ar" dir="rtl">
   <head>
     <meta charset="utf-8" />
     <title>${title}</title>
-    <meta name="robots" content="noindex" />
+    <meta name="robots" content="noindex,nofollow" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
-      body { font: 15px/1.7 system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background: #fafafa; color: #111; display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; }
-      .card { max-width: 28rem; width: 100%; text-align: center; padding: 2rem; }
-      h1 { font-size: 1.25rem; margin: 0 0 0.5rem; }
-      p { color: #4b5563; margin: 0 0 1.5rem; }
-      .actions { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
-      a, button { padding: 0.5rem 1rem; border-radius: 0.375rem; font: inherit; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
-      .primary { background: #111; color: #fff; }
-      .secondary { background: #fff; color: #111; border-color: #d1d5db; }
+      body { font: 16px/1.8 system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background: #fbf9f5; background: oklch(0.982 0.005 80); color: #502a39; color: oklch(0.34 0.06 355); display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; box-sizing: border-box; }
+      .card { max-width: 30rem; width: 100%; box-sizing: border-box; text-align: center; padding: 2rem 1.5rem; background: #fffefd; border: 1px solid #e3dfda; border-radius: 1.5rem; }
+      .brand { font-size: 1.5rem; font-weight: 800; color: #a53458; color: oklch(0.5 0.15 5); margin: 0 0 1.25rem; }
+      .brand span { color: #e4ac59; color: oklch(0.78 0.12 75); }
+      h1 { font-size: 1.25rem; line-height: 1.5; margin: 0 0 0.5rem; }
+      p { color: #685059; color: oklch(0.46 0.035 355); margin: 0 0 1.5rem; }
+      .actions, nav { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
+      nav { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #e3dfda; }
+      a, button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; padding: 0 1.1rem; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
+      .primary { background: #a53458; background: oklch(0.5 0.15 5); color: #fefbfb; }
+      .secondary, nav a { background: #fffefd; color: #502a39; border-color: #e3dfda; }
+      nav a { font-size: 0.875rem; }
+      a:focus-visible, button:focus-visible { outline: 2px solid #a53458; outline-offset: 2px; }
     </style>
   </head>
   <body>
-    <div class="card">
+    <main class="card">
+      <div class="brand">${escapeHtml(copy.brand)}<span aria-hidden="true">.</span></div>
       <h1>${title}</h1>
       <p>${body}</p>
       <div class="actions">
-        <button class="primary" onclick="location.reload()">${retry}</button>
+        <button type="button" class="primary" onclick="location.reload()">${retry}</button>
         <a class="secondary" href="/">${home}</a>
       </div>
-    </div>
+      <nav aria-label="${escapeHtml(copy.chooserStoresLabel)}">${stores}</nav>
+    </main>
   </body>
 </html>`;
 }

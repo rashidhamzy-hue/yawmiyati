@@ -2,6 +2,7 @@ import {featuredOnly} from "./featured";
 import {asksAboutThisProduct,pageAnswer,type AssistantPageFacts} from "./assistant-page";
 import {egyptScreenshotShippingEvidence} from "./egypt-shipping-evidence";
 import {asksAboutPayment} from "../../../supabase/functions/_shared/payment-policy";
+import {asksForHealthAdvice} from "../../../supabase/functions/_shared/assistant/core";
 import type {MarketCode} from "./markets";
 import type {PublicListing} from "./public-catalog";
 import {customerServiceCopy} from "./customer-service-copy";
@@ -38,6 +39,7 @@ export function localShopAnswer(question:string,market:MarketCode,products:reado
  const query=question.trim().toLowerCase(),copy=assistantCopy(market);
  if(!query)return copy.emptyQuestion;
  if(query.length>500)return copy.tooLong;
+ if(asksForHealthAdvice(question))return copy.healthAnswer;
  if(asksAboutPayment(query))return customerServiceCopy[market].payment;
  const policy=serviceAnswer(query,market);
  if(policy)return policy;
@@ -82,6 +84,9 @@ export function assistantAnswer(question:string,market:MarketCode,rows:readonly 
  if(q.length>MAX_QUESTION)return done("other",copy.tooLong);
  // Asked from a product page's own button: that product as a card (when the catalogue is loaded) and where its facts are,
  // never "I do not know" (design walk, 7 Dec 2026: the question was sometimes sent before the catalogue arrived).
+ // A health question (pain, illness, treatment, pregnancy, weight): one fixed sentence, no product, no page fact, and the
+ // paid model is never asked (owner, 25 Dec 2026). It comes before everything, also before the product page's own button.
+ if(asksForHealthAdvice(q))return done("health",copy.healthAnswer);
  const leads={box:copy.pageBoxLead,use:copy.pageUseLead,spec:copy.pageSpec,unknown:copy.pageUnknown};
  if(q.startsWith(copy.productQuestionLead)){const title=q.slice(copy.productQuestionLead.length).trim(),own=rows.find(r=>r.title.trim()===title);
   // On the product's own page the answer is what the page says about it (10 Dec 2026), not only where to look.

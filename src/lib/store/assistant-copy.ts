@@ -22,6 +22,8 @@ const base={
  feeTo:(place:string,amount:string)=>"رسوم التوصيل إلى "+place+" "+amount+".",
  priceWhere:"يظهر سعر كل منتج في صفحته بعملة المتجر. لا أذكر سعرًا أو خصمًا غير المعروض هناك.",
  dontKnow:"لا أعرف إجابة مؤكّدة عن هذا. يمكنني مساعدتك في المنتجات والدفع والتوصيل والاسترجاع.",
+ // Owner, 25 Dec 2026: the one answer to a question about pain, illness, treatment, medicine, pregnancy or weight. No product follows it.
+ healthAnswer:"لا أستطيع تقديم نصيحة صحية، والأفضل أن تسأل الطبيب. إذا كنت تبحث عن منتج، فاكتب اسمه وسأعرض عليك المتاح منه.",
  tooLong:"سؤالك طويل. اختصره من فضلك.",
  humanYes:"في هذا الموضوع تواصل مع فريقنا على واتساب.",humanLink:"تواصل معنا على واتساب",humanNo:"تجد تفاصيل أكثر في مركز المساعدة.",helpLink:"مركز المساعدة",
  addToCart:"أضف إلى السلة",added:"تمت الإضافة إلى السلة",
