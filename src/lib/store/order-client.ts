@@ -4,6 +4,7 @@ import type {CartLine} from "./shop-cart";
 import type {CodForm} from "./cod-checkout";
 import {getAttribution} from "@/lib/analytics/attribution";
 import {offerFixturesRequested,previewCatalogActive} from "./offer-source";
+import {rememberOrderKey} from "./order-status";
 
 /**
  * The browser's side of order submission (G3). It sends what she chose and what she typed, never a price: the
@@ -67,7 +68,10 @@ export async function submitCodOrder(r:OrderRequest,request:typeof fetch=fetch):
  if(!origin||!key)return {status:"checkout_off"};
  try{
   const response=await request(new URL("/functions/v1/yawmiyati-order",origin),{method:"POST",headers:{apikey:key,authorization:"Bearer "+(r.ownerToken||key),"Content-Type":"application/json"},body:orderBody(r),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(30000)});
-  return parseOrderAnswer(await response.json());
+  const answer=parseOrderAnswer(await response.json());
+  // The order page later shows this order's status only to the browser that holds its event id (order-status.ts). Not for an owner test order.
+  if(answer.status==="ok"&&!answer.test&&typeof window!=="undefined")rememberOrderKey(r.market,answer.order_number,answer.event_id);
+  return answer;
  }catch{return {status:"try_again"};}
 }
 

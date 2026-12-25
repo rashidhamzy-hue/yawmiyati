@@ -13,6 +13,8 @@
 //             the server; /admin only shows progress. A step that moved the build forward calls the next one at once.
 //   model_trial  writes the latest build's pages again with another model, stores them, publishes nothing.
 //   site_probe  a read-only look at the store's order site: newest products, bin, webhooks, health (scheduler secret only).
+//   order_status  reads the statuses of orders that changed on the store's order site (scheduler secret only). DARK:
+//             nothing schedules it, and it answers "checkout_off" while order submission is off (docs/handoff/ORDER-STATUS.md).
 //   audit     the price audit of every live product (scheduler secret only; see scripts/price-audit.ts).
 //   smoke     the live smoke test: one cheap real AI call per kind of answer (deploy workflow, scheduler, owner button).
 // It never publishes or switches a flag. It spends AI money only to refresh stale shop prices, inside the daily cap.
@@ -29,6 +31,7 @@ import { auditTable, floorUsd, freeDeliveryCandidates } from "../_shared/brain/p
 import { refreshResellerPrices } from "../_shared/learn/reseller-prices.ts";
 import { contentTrial, reviseFromReviews, step, waitingForBatches } from "../_shared/brain/runner.ts";
 import { probeOrderSite } from "../_shared/learn/woo-site.ts";
+import { syncOrderStatuses } from "../_shared/order/order-status.ts";
 import { knownModel } from "../_shared/brain/anthropic.ts";
 import { runSmoke } from "../_shared/brain/smoke.ts";
 import { recheckLivePictures } from "../_shared/brain/picture-recheck.ts";
@@ -105,6 +108,17 @@ Deno.serve(async (req) => {
       const skus = (body as { skus?: unknown }).skus;
       const wanted = Array.isArray(skus) ? skus.filter((x): x is string => typeof x === "string" && /^[\w-]{3,60}$/.test(x)).slice(0, 100) : [];
       return json({ store, at: new Date().toISOString(), ...(await probeOrderSite({ origin: wooUrl, key: wooKey, secret: wooSecret }, wanted)) }, 200);
+    }
+    if (body.action === "order_status") {
+      // Scheduler secret only. Reports each changed order's status to the database, which decides what it does.
+      if (!byCron) return json({ error: "unauthorized" }, 401);
+      const result = await syncOrderStatuses({ market: store, rpc: (fn, args) => db.rpc(fn, args),
+        woo: wooUrl && wooKey && wooSecret ? { origin: wooUrl, key: wooKey, secret: wooSecret } : null,
+        cursor: {
+          read: async () => (await db.select<{ status_synced_through: string | null }>("order_sync_state", `select=status_synced_through&store_code=eq.${store}`))[0]?.status_synced_through ?? null,
+          write: async (through) => { await db.patch("order_sync_state", `store_code=eq.${store}`, { status_synced_through: through }); },
+        } });
+      return json({ store, at: new Date().toISOString(), ...result }, 200);
     }
     if (body.action === "model_trial") {
       // Same real products, one model, nothing published: for reading two models' pages side by side (docs/AI-COSTS.md).

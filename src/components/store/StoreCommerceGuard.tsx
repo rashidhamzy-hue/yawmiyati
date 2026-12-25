@@ -13,6 +13,8 @@ import {lazy,Suspense,useEffect,useState} from "react";
 import {fetchCheckoutState,placedOrder,type PlacedOrder} from "@/lib/store/order-client";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {formatPrice} from "@/lib/store/public-catalog";
+import {fetchOrderStatus,orderKey,orderNumberOf,type OrderStatusAnswer} from "@/lib/store/order-status";
+import {OrderStatusTimeline} from "./OrderStatusTimeline";
 const OfferCartPage=lazy(()=>import("@/components/preview/OfferCartPage").then(m=>({default:m.OfferCartPage})));
 const ShopCartPage=lazy(()=>import("./ShopCartPage").then(m=>({default:m.ShopCartPage})));
 // As tall as the screen (3 Dec: a short skeleton put the footer on screen; when the cart arrived the footer jumped down,
@@ -28,8 +30,12 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  const shopCart=useShopCart(market);
  // An order just placed in this tab: the order page thanks her and shows the number (nothing personal is kept).
  const [placed,setPlaced]=useState<PlacedOrder|null>(null),[checkoutOn,setCheckoutOn]=useState(false);
+ // The order's status, for the browser that placed it (it holds the order's event id). Nothing to show: today's page.
+ const [tracked,setTracked]=useState<OrderStatusAnswer|null>(null);
  useEffect(()=>{
-  if(type==="order"){const id=decodeURIComponent(window.location.pathname.split("/").filter(Boolean).pop()??"");setPlaced(placedOrder(market,id));return;}
+  if(type==="order"){const id=decodeURIComponent(window.location.pathname.split("/").filter(Boolean).pop()??"");setPlaced(placedOrder(market,id));
+   const number=orderNumberOf(market,id),key=number?orderKey(market,number):null;if(!number||!key)return;
+   let live=true;void fetchOrderStatus(market,number,key).then(a=>{if(live)setTracked(a);});return()=>{live=false;};}
   // Preview and fixture pages never contact the database.
   if(offers.state!=="off")return;
   let live=true;void fetchCheckoutState(market).then(on=>{if(live)setCheckoutOn(on);});return()=>{live=false;};
@@ -65,8 +71,10 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
       {/* Owner only: this tab placed an owner test order. A shopper never sees this line. */}
       {placed.test&&<p role="note" className="mt-3 rounded-card border border-gold/60 bg-gold-soft px-3 py-2 text-xs font-medium leading-6 text-gold-foreground" data-owner-test-order="">{shop.ownerTestPlaced}</p>}
      </div>}
+     {/* The steps the order site reported. Right after ordering, the thank-you above already says "placed". */}
+     {type==="order"&&tracked&&!(placed&&tracked.status==="placed")&&<OrderStatusTimeline market={market} order={tracked} numbered={!placed}/>}
      {/* The "not open yet" line is for a market whose order submission is still switched off. */}
-     {!placed&&(type==="order"||!checkoutOn)&&<p className="mt-5 text-sm leading-8 text-muted-foreground sm:text-base">{type==="order"?copy.tracking:copy.preCheckoutNotice}</p>}
+     {!placed&&!tracked&&(type==="order"||!checkoutOn)&&<p className="mt-5 text-sm leading-8 text-muted-foreground sm:text-base">{type==="order"?copy.tracking:copy.preCheckoutNotice}</p>}
      {type!=="order"&&<p className="mt-2 text-sm">{copy.payment}</p>}
      <div className="mt-8 flex flex-wrap gap-3">
       <a href={path+"#discover"} className="btn-primary inline-flex min-h-12 items-center gap-2">{pc.browseSections} <ArrowLeft className="h-4 w-4"/></a>
