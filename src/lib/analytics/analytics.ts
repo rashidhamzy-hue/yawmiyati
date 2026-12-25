@@ -9,6 +9,8 @@
 import type {PostHog} from "posthog-js";
 import {pageContext} from "./page-context";
 import {attributionProps,persistAttributionAfterConsent} from "./attribution";
+import {adsConfigured} from "./meta-settings";
+import {ADS_HASHED_CONTACT,ADS_LIVE} from "./ads-switch";
 
 export type Consent="granted"|"denied"|"unknown";
 const CONSENT_KEY="yawmiyati.consent.v1";
@@ -19,9 +21,11 @@ let client:PostHog|null=null;
 let loading:Promise<PostHog|null>|null=null;
 const queue:[string,Record<string,unknown>][]=[];
 
-export function analyticsEnabled(){return typeof window!=="undefined"&&!!key;}
-/** Same answer on the server and in the browser (build-time key), so SSR and hydration agree. */
-export function analyticsConfigured(){return !!key;}
+// Measuring has two readers: PostHog (its key) and, only while the ads switch is on and a Pixel ID is set, Meta.
+// Either one is enough for the consent prompt to be asked; with neither, nothing here runs.
+export function analyticsEnabled(){return typeof window!=="undefined"&&(!!key||adsConfigured());}
+/** Same answer on the server and in the browser (build-time settings), so SSR and hydration agree. */
+export function analyticsConfigured(){return !!key||adsConfigured();}
 /**
  * Inline <head> script: hides the server-rendered consent prompt before first paint
  * when this visitor already answered, so it never flashes and never becomes a late LCP.
@@ -38,7 +42,7 @@ function baseProps(){
 }
 
 export function initAnalytics():Promise<PostHog|null>{
- if(!analyticsEnabled())return Promise.resolve(null);
+ if(typeof window==="undefined"||!key)return Promise.resolve(null);
  if(loading)return loading;
  const consent=readConsent();
  loading=import("posthog-js").then(({default:posthog})=>{
@@ -71,20 +75,30 @@ export function track(event:string,props:Record<string,unknown>={}){
  const payload={...baseProps(),...props};
  // Before the library has started, events wait in a small queue; AnalyticsRoot starts it on the first
  // interaction or a few seconds after load, so analytics never competes with the page's first paint.
- if(client)client.capture(event,payload);else if(queue.length<60)queue.push([event,payload]);
- // Meta twin (Pixel + Conversions API, one shared event id): only when a Pixel id is configured and she accepted analytics.
- if(import.meta.env["VITE_META_PIXEL_ID"])toMeta(event,payload);
+ if(client)client.capture(event,payload);else if(key&&queue.length<60)queue.push([event,payload]);
+ // Meta twin (Pixel + Conversions API, one shared event id): only while the ads switch is on (ads-switch.ts), a Pixel ID
+ // is set, and the visitor accepted the consent prompt.
+ if(adsConfigured())toMeta(event,payload);
 }
 
 // What happened on the page she is reading before she answered the consent prompt. An ad's visitor lands on a product
 // page and accepts a moment later: without this the ad's own ViewContent would never be counted. It stays in memory,
 // it is dropped when she leaves the page or refuses, and nothing is sent before she accepts.
 let beforeConsent:{path:string;event:string;payload:Record<string,unknown>}[]=[];
-const sendMeta=(event:string,payload:Record<string,unknown>)=>void import("./meta-events").then(m=>{m.forwardToMeta(event,payload,"granted");}).catch(()=>undefined);
+// The phone and the name typed in the order form, kept in memory for the moment between "confirm" and the Purchase,
+// and only while the ads switch AND the contact lock are on (ads-switch.ts). It is handed to the Meta sender alone, which
+// posts it to OUR server for hashing: never to the Pixel, never to PostHog, never to storage.
+let purchaseContact:{phone:string;name:string}|null=null;
+export function holdPurchaseContact(c:{phone:string;name:string}|null){purchaseContact=ADS_LIVE&&ADS_HASHED_CONTACT&&adsConfigured()?c:null;}
+const sendMeta=(event:string,payload:Record<string,unknown>)=>{
+ const contact=event==="order_submitted"?purchaseContact:null;
+ if(event==="order_submitted")purchaseContact=null;
+ void import("./meta-events").then(m=>{m.forwardToMeta(event,payload,"granted",{contact});}).catch(()=>undefined);
+};
 function toMeta(event:string,payload:Record<string,unknown>){
  const consent=readConsent();
  if(consent==="granted")return sendMeta(event,payload);
- if(consent==="denied"){beforeConsent=[];return;}
+ if(consent==="denied"){beforeConsent=[];purchaseContact=null;return;}
  const path=window.location.pathname;
  beforeConsent=[...beforeConsent.filter(e=>e.path===path),{path,event,payload}].slice(-20);
 }
@@ -100,7 +114,7 @@ export function trackPageview(){
 export function setConsent(value:"granted"|"denied"){
  try{window.localStorage.setItem(CONSENT_KEY,value);}catch{/* private mode: keep memory-only */}
  if(value==="granted")persistAttributionAfterConsent();
- if(value==="granted")releaseToMeta();else beforeConsent=[];
+ if(value==="granted")releaseToMeta();else{beforeConsent=[];purchaseContact=null;}
  track("consent_decided",{consent:value});
  if(!client)return;
  if(value==="granted"){client.set_config({persistence:"localStorage+cookie"});client.startSessionRecording();}

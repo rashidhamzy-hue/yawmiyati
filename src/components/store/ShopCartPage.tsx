@@ -20,7 +20,7 @@ import {SafePart} from "./SafePart";
 import {cartAddOns} from "@/lib/store/recommendations";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
-import {track} from "@/lib/analytics/analytics";
+import {holdPurchaseContact,track} from "@/lib/analytics/analytics";
 import {AddOnRow} from "./ProductRecommendations";
 import {CodCheckoutForm} from "./CodCheckoutForm";
 import {productHref} from "./ProductTile";
@@ -98,7 +98,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const fd=useMemo(()=>freeDeliveryState(priced.lines,offers,lineOffers,priced.blocked),[priced,offers,lineOffers]);
  // Funnel + order value with and without free delivery (the brain uses it to tune the threshold later). No personal data.
  const ready=catalog.state==="ready",subtotalText=priced.subtotal.toString(),usesOffer=priced.saving>0n,hasSet=cart.lines.some(l=>l.kind==="bundle");
- useEffect(()=>{if(ready&&cart.lines.length)track(type==="checkout"?"checkout_viewed":"cart_viewed",{market,lines:cart.lines.length,value_minor:subtotalText,
+ useEffect(()=>{if(ready&&cart.lines.length)track(type==="checkout"?"checkout_viewed":"cart_viewed",{market,lines:cart.lines.length,value_minor:subtotalText,slugs:cart.lines.map(l=>l.slug),quantity:cartCount(cart),
   free_delivery:fd.free,free_delivery_why:fd.why??"",free_delivery_offered:fd.offered,quantity_offer:usesOffer,set:hasSet});},[type,market,cart.lines.length,ready,subtotalText,fd.free,fd.why,fd.offered,usesOffer,hasSet]);
  if(catalog.state==="loading")return <section className="mx-auto max-w-3xl px-4 py-8" aria-busy="true"><div className="ym-skeleton h-8 w-32"/><div className="mt-6 space-y-3">{[0,1].map(i=><div key={i} className="ym-skeleton h-24"/>)}</div></section>;
  if(catalog.state==="error")return <section className="mx-auto max-w-3xl px-4 py-10"><CatalogUnavailable market={market} onRetry={catalog.retry}/></section>;
@@ -125,8 +125,8 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   if(answer.status==="ok"){
    // The shared event id: order_submitted here, and its Meta twin "Purchase" (Pixel + server) carry the same one.
    // An owner test order is not a sale: no order_submitted, so no Purchase reaches PostHog, the Pixel or the server event.
-   if(!answer.test)track(COMMERCE_EVENTS.orderSubmitted,{market,event_id:answer.event_id,order_number:answer.order_number,value_minor:String(answer.total_minor),slugs:answer.slugs,quantity:answer.pieces,
-    free_delivery:answer.delivery_minor===0,quantity_offer:usesOffer,set:hasSet,next:answer.next});
+   if(!answer.test){holdPurchaseContact({phone:form.phone,name:form.name});track(COMMERCE_EVENTS.orderSubmitted,{market,event_id:answer.event_id,order_number:answer.order_number,value_minor:String(answer.total_minor),slugs:answer.slugs,quantity:answer.pieces,
+    free_delivery:answer.delivery_minor===0,quantity_offer:usesOffer,set:hasSet,next:answer.next});}
    rememberPlacedOrder({market,order_number:answer.order_number,total_minor:answer.total_minor,delivery_minor:answer.delivery_minor,next:answer.next,...(answer.test?{test:true}:{})});
    clearCart(market);
    window.location.assign(path+"/order/"+answer.order_number);
