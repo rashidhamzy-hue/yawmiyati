@@ -81,3 +81,5 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - When a product's own photos show one version and its text or a set's photos another (16468, short brace or long sleeve), it is unknown_contents; do not choose one.
 - NOXON earbuds in the AirPods shape (16381), AirTab T808 (16452) = brand_copy. A heated insect-bite pen (16360) = medicine.
 - BLAWLESS hair removers (16517) = brand_copy (copy of Flawless). S-COLOR Note 24 Pro and Tab17 Air (16702, 16736) = brand_copy.
+- A car cover or car part with no size and no fit stated (16801) = unknown_contents. A powered hand-rehabilitation glove (16851) = medicine.
+- Before writing a page, look in the store's sa-*.json for the same photo or text: 16907 was a dearer copy of 16458.
