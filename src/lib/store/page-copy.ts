@@ -2,7 +2,7 @@ import type {MarketCode} from "./markets";
 import {customerServiceCopy} from "./customer-service-copy";
 import {assistantCopy} from "./assistant-copy";
 import {chromeCopy} from "./chrome-copy";
-import {marketLocal} from "./market-local";
+import {marketLocal,BRAND} from "./market-local";
 import {counted,NOUNS} from "../../../supabase/functions/_shared/arabic";
 /**
  * Words of the store's pages: section pages, the story page, the empty cart and order pages, the search panel,
@@ -13,8 +13,8 @@ import {counted,NOUNS} from "../../../supabase/functions/_shared/arabic";
 type Section="home"|"kitchen"|"kids"|"beauty"|"wellness"|"organize"|"cleaning"|"appliances"|"grooming"|"tools"|"car";
 type Pair=readonly [string,string];
 const shared={
- crumbs:"مسار الصفحة",skip:"الانتقال إلى المحتوى",brand:"يومياتي",storyCrumb:"قصتنا",allProducts:"كل المنتجات",switchSections:"تغيير القسم",otherSections:"أقسام أخرى",sectionProducts:"منتجات القسم",
- productsOf:(name:string)=>"منتجات قسم "+name,mostPopular:"اختيارات يومياتي",searchInThisSection:"البحث في هذا القسم",lowestPrice:"الأقل سعرًا",highestPrice:"الأعلى سعرًا",
+ crumbs:"مسار الصفحة",skip:"الانتقال إلى المحتوى",brand:BRAND,storyCrumb:"قصتنا",allProducts:"كل المنتجات",switchSections:"تغيير القسم",otherSections:"أقسام أخرى",sectionProducts:"منتجات القسم",
+ productsOf:(name:string)=>"منتجات قسم "+name,searchInThisSection:"البحث في هذا القسم",lowestPrice:"الأقل سعرًا",highestPrice:"الأعلى سعرًا",
  previewOnly:"هذه المنتجات للمعاينة فقط، ولا يمكن إرسال طلب فعلي.",sectionNotFound:"القسم غير موجود",backToStore:"العودة إلى يومياتي",
  journeyLabel:"رحلة يومياتي",altCoffee:"ركن قهوة بتفاصيل من الحياة اليومية",altHome:"تفاصيل منزلية تلهم اختياراتنا",altBeauty:"أدوات للجمال والعناية",
  cartEyebrow:"سلة يومياتي",cartAlt:"أفكار منزلية دافئة",checkoutEyebrow:"إتمام الطلب",checkoutAlt:"تفاصيل ركن القهوة",orderEyebrow:"متابعة الطلب",orderAlt:"مساحة منزلية مرتّبة",
@@ -31,7 +31,7 @@ const shared={
  browseAllLabel:"تصفّح جميع المنتجات",filterBySection:"تصفية حسب القسم",searchBox:"البحث في المنتجات",sortLabel:"ترتيب المنتجات",sortRelevance:"الأقرب إلى بحثك",sortLow:"السعر: من الأقل إلى الأعلى",sortHigh:"السعر: من الأعلى إلى الأقل",sortName:"الاسم",
  clearFilters:"مسح التصفية",priceRangeCheck:"تحقّق من نطاق السعر.",priceRangeError:"أدخل سعرًا صحيحًا، وتأكّد من أن الحد الأدنى لا يتجاوز الحد الأقصى.",showAll:"عرض كل المنتجات",noPicture:"الصورة غير متاحة",
  pagesLabel:"صفحات المنتجات",previousPage:"السابقة",nextPage:"التالية",pageOf:(page:number,pages:number)=>"الصفحة "+page+" من "+pages,productCount:(n:number)=>counted(n,NOUNS.product),resultCount:(n:number)=>n===0?"لا توجد نتائج":counted(n,NOUNS.result),detailsOf:(title:string)=>"تفاصيل "+title,
- productPrice:"سعر المنتج",shippingFee:"رسوم التوصيل",totalWithShipping:"المجموع مع التوصيل",
+ productPrice:"سعر المنتج",shippingFee:"رسوم التوصيل",totalWithShipping:"المجموع عند الاستلام",
  galleryLabel:"صور المنتج",showPhoto:(i:number)=>"عرض الصورة "+i,optionsTitle:"الخيارات",optionsNote:"الاختيار هنا للعرض فقط.",specsTitle:"المواصفات",previewNote:"هذه معاينة للمنتج، وليست صفحة لإتمام الطلب.",
  // Section pages
  sectionEyebrow:"اكتشف عالم يومياتي",sectionSearch:"ابحث بين المنتجات",moreEyebrow:"تفاصيل تلهمك",moreTitle:"اكتشف ما يناسب يومك",
@@ -43,17 +43,17 @@ const shared={
  questionTitles:{pay:"كيف أدفع؟",fee:"كم رسوم التوصيل؟",time:"متى يصل الطلب؟",call:"هل تتصلون بي قبل الشحن؟",returns:"هل يمكنني استرجاع المنتج؟"},
  seeOffers:"تصفّح العروض والأطقم",seePolicies:"كل تفاصيل الدفع والتوصيل والاسترجاع",
  // Story page
- journey:"من حكايتنا",storyTitle:"كيف بدأت حكاية يومياتي؟",storyIntro:"من أفكار تلهم يومك إلى تفاصيل تختارها بنفسك.",difference:"ما الذي يميّز يومياتي؟",question:"هل لديك سؤال؟",
+ journey:"من قصتنا",storyTitle:"كيف بدأت قصة يومياتي؟",storyIntro:"من أفكار تلهم يومك إلى تفاصيل تختارها بنفسك.",difference:"ما الذي يميّز يومياتي؟",question:"هل لديك سؤال؟",
  // Empty cart, checkout and order pages
- cartTitle:"سلتك في انتظار اختياراتك",checkoutTitle:"لا توجد منتجات جاهزة لإتمام الطلب",orderTitle:"لم نجد بيانات هذا الطلب",browseSections:"تصفّح الأقسام",searchStore:"ابحث في يومياتي",browseHint:"تصفّح الأقسام واختر ما يناسب ذوقك.",
+ cartTitle:"سلتك فارغة",checkoutTitle:"لا توجد منتجات جاهزة لإتمام الطلب",orderTitle:"لم نجد بيانات هذا الطلب",browseSections:"تصفّح الأقسام",searchStore:"ابحث في يومياتي",browseHint:"تصفّح الأقسام واختر ما يناسبك.",
  // Search panel
  searchPlaceholder:"جرّب: قهوة، مكنسة، عناية…",searchHint:"يفهم البحث اختلاف كتابة الكلمات، ويقترح عليك أقسامًا تناسب ما تبحث عنه.",
  searchUnreachable:"تعذّر الوصول إلى المنتجات الآن. تصفّح الأقسام أدناه.",searchFailed:"تعذّر تحميل المنتجات الآن. حاول مرة أخرى بعد قليل.",searching:"نبحث لك في المنتجات…",
  searchNone:"لم نجد منتجًا يطابق بحثك. جرّب كلمة أخرى أو تصفّح الأقسام أدناه.",sectionsMayLike:"أقسام قد تعجبك",sectionsByInterest:"اكتشف حسب اهتماماتك",noSections:"لا يوجد قسم يطابق بحثك. جرّب كلمة أبسط أو اختر من الأقسام.",
  // Home page
  searchByName:"ابحث باسم المنتج أو القسم",refreshFailed:"تعذّر تحديث المنتجات الآن. يمكنك تصفّح الأقسام أو المحاولة مرة أخرى.",emptyTitle:"اكتشف أقسام يومياتي",emptyText:"لا توجد منتجات معروضة هنا الآن. اكتشف أقسام البيت والجمال والعناية.",
- loadFailed:"تعذّر تحميل المنتجات الآن",moreChoices:"اختيارات أخرى من يومياتي",notInStoreTitle:"هذا المنتج لم يعد متاحًا",notInStoreText:"ربما نفدت كميته أو أُزيل من المتجر. تصفّح اختيارات أخرى قد تعجبك.",loadMore:"عرض المزيد من المنتجات",
- noMatchTitle:"لم نجد منتجات مطابقة",resultsFor:(q:string)=>"نتائج البحث عن «"+q+"»",noMatchFor:(q:string)=>"لم نجد منتجات لـ«"+q+"»",tryTheseSections:"جرّب أحد الأقسام:",popularNow:"قد يعجبك",startTitle:"من هنا تبدأ اختياراتك",tryOtherWord:"جرّب البحث بكلمة أخرى.",browseIdea:"تصفّح الأقسام واكتشف الأفكار التي تعجبك.",beautyEyebrow:"العناية تبدأ من التفاصيل",homeEyebrow:"بيت يعكس ذوقك",
+ moreChoices:"اختيارات أخرى من يومياتي",notInStoreTitle:"هذا المنتج لم يعد متاحًا",notInStoreText:"ربما نفدت كميته أو أُزيل من المتجر. تصفّح اختيارات أخرى قد تعجبك.",loadMore:"عرض المزيد من المنتجات",
+ noMatchTitle:"لم نجد منتجات مطابقة",resultsFor:(q:string)=>"نتائج البحث عن «"+q+"»",noMatchFor:(q:string)=>"لم نجد منتجات تطابق «"+q+"»",tryTheseSections:"جرّب أحد الأقسام:",youMayLike:"قد يعجبك",startTitle:"من هنا تبدأ اختياراتك",tryOtherWord:"جرّب البحث بكلمة أخرى.",browseIdea:"تصفّح الأقسام واكتشف الأفكار التي تعجبك.",beautyEyebrow:"العناية تبدأ من التفاصيل",homeEyebrow:"بيت يعكس ذوقك",
  // Help page
  helpTitle:"كيف يمكننا مساعدتك؟",helpIntro:"إجابات واضحة عن الدفع والتوصيل والاسترجاع وطريقة الطلب.",helpEyebrow:"مركز مساعدة يومياتي",shippingEyebrow:"معلومات قبل الطلب",answersEyebrow:"إجابات واضحة",answersTitle:"كل ما تحتاج إلى معرفته",
  asideTitle:"نسهّل عليك الاختيار",asideText:"ابدأ بتصفّح الأقسام، أو استخدم البحث للوصول إلى المنتج الذي يناسبك.",assistantTitle:"مساعدة تناسب سؤالك",
@@ -63,23 +63,23 @@ const shared={
  helpTrack:"كيف أتابع طلبي؟",
  // Privacy and terms
  privacyTitle:"الخصوصية والبيانات",privacyIntro:"ما الذي نعرفه عنك، ولماذا، وما الذي لا نجمعه أبدًا.",privacyEyebrow:"خصوصيتك تهمّنا",
- privacyNote:"لا تكتب أي معلومات حسّاسة في البحث أو في محادثة المساعدة.",
+ privacyNote:"لا تكتب أي معلومات حسّاسة في البحث أو في محادثة مساعدة يومياتي.",
  privacyGroups:[
-  ["بيانات الطلب","عند إرسال الطلب نحتاج إلى اسم مَن يستلمه ورقمه وعنوانه. نستخدم هذه البيانات لتأكيد الطلب وتوصيله ومتابعته فقط، وتصل إلى شركة التوصيل لهذا الغرض وحده."],
+  ["بيانات الطلب","عند إرسال الطلب نحتاج إلى اسم مَن يستلمه ورقمه وعنوانه. نستخدم هذه البيانات لتأكيد الطلب وتوصيله ومتابعته فقط، وتصل إلى شريك تجهيز الطلبات وشركة التوصيل لهذا الغرض وحده."],
   ["لا حساب ولا بريد إلكتروني","لا نطلب إنشاء حساب، ولا بريدًا إلكترونيًّا، ولا بيانات بطاقة. الدفع نقدًا عند الاستلام."],
-  ["لا ملف شخصي ولا أسعار خاصة","لا ننشئ ملفًّا شخصيًّا عنك، والأسعار والعروض واحدة لجميع العميلات."],
+  ["لا ملف شخصي ولا أسعار خاصة","لا ننشئ ملفًّا شخصيًّا عنك، والأسعار والعروض واحدة لجميع العملاء."],
   ["قياس التصفّح","نستخدم أدوات قياس لا تكشف هويتك لتحسين المتجر. أما تسجيل الجلسة ومشاركة أحداث التسوّق مع منصات الإعلان فلا يعملان إلا بعد موافقتك، ويمكنك الرفض."],
-  ["البحث والمساعدة","نستخدم أسئلتك للرد عليها، وقد يعالجها مزوّد خدمة ذكاء اصطناعي. لا تكتب فيها كلمات مرور أو أرقام هوية أو بيانات بطاقات."],
+  ["البحث ومساعدة يومياتي","نستخدم أسئلتك للرد عليها، وقد يعالجها مزوّد خدمة ذكاء اصطناعي. لا تكتب فيها كلمات مرور أو أرقام هوية أو بيانات بطاقات."],
   ["روابط خارجية","تنقلك بعض الروابط إلى خدمات خارجية لها سياسات خصوصية مستقلة."],
  ] as readonly Pair[],
  termsTitle:"شروط استخدام الموقع",termsIntro:"ما تحتاج إلى معرفته عن المنتجات والأسعار والطلبات في يومياتي.",termsEyebrow:"تفاصيل الاستخدام",
- termsNote:"راجع وصف كل منتج ومعلوماته قبل إرسال الطلب. حقوقك بصفتك مستهلكة محفوظة.",
+ termsNote:"راجع وصف كل منتج ومعلوماته قبل إرسال الطلب. حقوقك بصفتك مستهلكًا محفوظة.",
  termsGroups:(market:MarketCode):readonly Pair[]=>[
   ["المنتجات","صور الأقسام للتعريف بها فقط. المرجع لكل منتج هو صوره ومواصفاته وسعره في صفحته، وقد يتغيّر توفّره."],
   ["الأسعار والدفع",customerServiceCopy[market].payment+" الأسعار بعملة المتجر، ويظهر مجموع الطلب مع رسوم التوصيل قبل التأكيد. "+customerServiceCopy[market].shipping],
   ["تأكيد الطلب",assistantCopy(market).callAnswer],
   ["التوصيل",chromeCopy(market).formCountryFixed(marketLocal[market].name)+". "+customerServiceCopy[market].delivery],
-  ["الاسترجاع",customerServiceCopy[market].returns+" لا تنتقص هذه الشروط من حقوقك المقرّرة بصفتك مستهلكة."],
+  ["الاسترجاع",customerServiceCopy[market].returns+" لا تنتقص هذه الشروط من حقوقك المقرّرة بصفتك مستهلكًا."],
   ["مساعدة يومياتي","تقدّم مساعدة يومياتي معلومات عن الأقسام والمنتجات، ولا تؤكّد طلبًا ولا تذكر سعرًا غير المعروض في المتجر."],
  ],
 };

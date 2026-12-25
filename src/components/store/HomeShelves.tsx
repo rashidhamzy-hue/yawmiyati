@@ -29,8 +29,9 @@ export function HomeShelves({market,rows:all,categories,shownAbove=0}:{market:Ma
  // drawn again here; they still count as shown, and no shelf below repeats them.
  const picks=rows.slice(0,shownAbove||8),picked=new Set(picks.map(r=>r.listing_id));
  const rails=categories.map(c=>({c,items:rows.filter(r=>r.approved_category_slugs?.includes(c.slug as never))})).filter(x=>x.items.length>=SHELF_MIN);
- // "New" = introduced by the supplier within 30 days; "in demand" = its stock is moving fast there. Both come from the
- // database; a shelf appears only with at least four such products.
+ // "New" = introduced by the supplier within 30 days («أُضيف حديثًا»). `trending` = its stock is moving fast AT THE SUPPLIER,
+ // across every seller it serves: not our sales, so its shelf is titled as a choice («من اختيارات يومياتي»), never as demand
+ // (words audit, 25 Dec 2026). Both come from the database; a shelf appears only with at least four such products.
  // No product appears twice on the home page (7 Dec 2026: with 36 products the UAE home showed the same lamp on three
  // shelves). A shelf takes only what no shelf above it has shown, and appears only if enough is left to fill it; the
  // section itself stays one tap away in the strip above.

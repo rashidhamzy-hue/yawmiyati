@@ -11,7 +11,6 @@ import {marketLocal} from "./market-local";
  */
 export type MarketExperience={
   regionName:string;
-  announcement:string;
   eyebrow:string;
   heroStart:string;
   heroAccent:string;
@@ -29,7 +28,6 @@ export type MarketExperience={
   discoverTitle:string;
   discoverDescription:string;
   collectionTitle:string;
-  storyEyebrow:string;
   storyTitle:string;
   storyDescription:string;
   faqTitle:string;
@@ -53,17 +51,16 @@ const build=(market:MarketCode):MarketExperience=>{
  const local=marketLocal[market],service=customerServiceCopy[market];
  return {
   regionName:local.name,
-  announcement:"تفاصيل صغيرة تجمّل يومك",
   eyebrow:"يومياتي "+local.name,
   heroStart:"كل ما يحتاج إليه بيتك",heroAccent:"والدفع عند الاستلام",
-  heroDescription:"للمطبخ والبيت والتنظيف والعناية ومستلزمات الأطفال… كل ما تحتاج إليه العائلة في متجر واحد.",
+  heroDescription:"للمطبخ والبيت والتنظيف والعناية ومستلزمات الأطفال، في متجر واحد.",
   ...visual[market],
   discoverCta:"تصفّح الأقسام",discoveryNote:"للبيت والمطبخ والعناية والعائلة",beautyLinkLabel:"اكتشف منتجات العناية",homeLinkLabel:"اكتشف لمسات البيت",
   faqEyebrow:"إجابات تهمّك",storyLinkLabel:"اقرأ قصتنا كاملة",storyBrowseLabel:"اختر ما يعجبك",searchCta:"ابحث عمّا تريد",
   discoverTitle:"تسوّق بسهولة وعلى ذوقك",
   discoverDescription:"من المطبخ والتنظيف والأجهزة إلى العناية ومستلزمات الأطفال، تصفّح أقسامًا تجمع ما يحتاج إليه البيت.",
   collectionTitle:"اختيارات تناسب يومك",
-  storyEyebrow:"من حكايتنا",storyTitle:"أجمل الأشياء تبدأ من التفاصيل",
+  storyTitle:"أجمل الأشياء تبدأ من التفاصيل",
   storyDescription:"قد تكون في فنجان قهوة هادئ، أو زاوية مرتّبة في البيت، أو أداة صغيرة تسهّل يومك.",
   faqTitle:"أسئلة شائعة",faqDescription:"ما يهمّك معرفته عن الطلب والدفع والتوصيل في يومياتي "+local.name+".",
   beautyTitle:"لحظة عناية تستحقها",homeTitle:"تفاصيل تمنح البيت دفئًا",

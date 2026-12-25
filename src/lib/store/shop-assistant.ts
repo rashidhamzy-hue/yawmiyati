@@ -5,15 +5,20 @@ import {asksAboutPayment} from "../../../supabase/functions/_shared/payment-poli
 import type {MarketCode} from "./markets";
 import type {PublicListing} from "./public-catalog";
 import {customerServiceCopy} from "./customer-service-copy";
-import {counted} from "../../../supabase/functions/_shared/arabic";
+import {counted,NOUNS} from "../../../supabase/functions/_shared/arabic";
+import {listedSections} from "./sections";
 import {marketLocal} from "./market-local";
-export const SHOP_ASSISTANT_SUGGESTIONS=["كيف أختار القسم المناسب؟","ما المنتجات المتاحة؟","كيف أعرف السعر؟","كم رسوم التوصيل؟"] as const;
 export type ShopMessage={role:"visitor"|"assistant";text:string};
 /** The assistant's first line, the same sentence in every market with the country's name. */
 export function marketGreeting(market:MarketCode){return assistantCopy(market).greeting(marketLocal[market].name);}
 export const greeting=marketGreeting("sa");
-const POUND={one:"جنيه واحد",two:"جنيهان",few:"جنيهات",many:"جنيهًا",hundred:"جنيه"};
-const groups=["المنزل والديكور","المطبخ والقهوة","الأم والطفل","الجمال والعناية","الأزياء والإكسسوارات","الراحة والاسترخاء","التنظيم الذكي"];
+/**
+ * The sections the assistant names: the store's listed sections (3 or more products, counted by the server: the caller
+ * passes them from useListedSections), with their names from the dictionary. No list is written here (words audit,
+ * 25 Dec 2026: a fixed list named a fashion section the store never had). Without the store's list: every section.
+ */
+const sectionsLine=(market:MarketCode,listed?:readonly string[]|null)=>
+ assistantCopy(market).sectionsLead+" "+(listed?.length?listed:listedSections(market,null).map(s=>s.name)).join("، ")+".";
 export function serviceAnswer(query:string,market:MarketCode){
  const service=customerServiceCopy[market];
  if(/(ترجيع|أرجع|ارجع|استرجاع|إرجاع|استبدال|مرتجع|return|refund)/i.test(query))return service.returns;
@@ -21,7 +26,7 @@ export function serviceAnswer(query:string,market:MarketCode){
   if(market==="eg"){
    for(const band of egyptScreenshotShippingEvidence.bands){
     const destination=band.destinations.find(name=>query.trim().replace(/[؟?.!]+$/, "").trim().endsWith(name));
-    if(destination)return "رسوم التوصيل إلى "+destination+" "+counted(Number(band.amountEgp),POUND)+". "+service.delivery;
+    if(destination)return assistantCopy(market).feeTo(destination,counted(Number(band.amountEgp),NOUNS.pound))+" "+service.delivery;
    }
   }
   return service.shipping+" "+service.delivery;
@@ -37,13 +42,13 @@ export function localShopAnswer(question:string,market:MarketCode,products:reado
  const policy=serviceAnswer(query,market);
  if(policy)return policy;
  if(/(قسم|أقسام|تصنيف|فئات|اختار|اختيار|category|categories)/i.test(query))
-  return copy.sectionsLead+" "+groups.join("، ")+".";
+  return sectionsLine(market);
  if(/(منتج|منتجات|متاح|موجود|عرض|products|stock|available)/i.test(query)){
   if(!products.length)return copy.nothingFits;
   return copy.found(products.length)+" "+products.slice(0,4).map(p=>p.title).join("، ")+".";
  }
  if(/(متابعة|تتبع|track|tracking|طلبي)/i.test(query))return customerServiceCopy[market].tracking;
- if(/(سعر|أسعار|ثمن|كم|خصم|price|discount)/i.test(query))return "يظهر سعر كل منتج في صفحته بعملة المتجر. لا أذكر سعرًا أو خصمًا غير المعروض هناك.";
+ if(/(سعر|أسعار|ثمن|كم|خصم|price|discount)/i.test(query))return copy.priceWhere;
  if(/(مرحبا|مرحب|أهلا|أهلًا|السلام|hello|hi)/i.test(query))return marketGreeting(market);
  return copy.dontKnow;
 }
@@ -70,7 +75,7 @@ export function toAssistantProducts(rows:readonly PublicListing[]):AssistantProd
  * Policy questions are answered with the store's own published sentences, word for word. Product questions return
  * real published products (as cards) or an honest "nothing fits". It never states an amount of its own.
  */
-export function assistantAnswer(question:string,market:MarketCode,rows:readonly PublicListing[],freeDeliveryMinor:number|null=null,page:AssistantPageFacts|null=null):AssistantAnswer{
+export function assistantAnswer(question:string,market:MarketCode,rows:readonly PublicListing[],freeDeliveryMinor:number|null=null,page:AssistantPageFacts|null=null,listed:readonly string[]|null=null):AssistantAnswer{
  const copy=assistantCopy(market),service=customerServiceCopy[market],path="/"+market,q=question.trim();
  const done=(intent:Intent|"page",text:string,products:PublicListing[]=[],links:AssistantLink[]=[]):AssistantAnswer=>({intent,text,products,links});
  const help={href:path+"/info/help",label:copy.helpLink},human=humanLink(market);
@@ -90,7 +95,7 @@ export function assistantAnswer(question:string,market:MarketCode,rows:readonly 
  if(intent==="human")return done(intent,human?copy.humanYes:copy.humanNo,[],human?[{href:human,label:copy.humanLink,external:true}]:[help]);
  if(intent==="free_delivery")return done(intent,freeDeliveryMinor?copy.freeDeliveryYes(formatMoney(freeDeliveryMinor,facts)):copy.freeDeliveryNo+" "+service.shipping);
  if(intent==="delivery")return done(intent,serviceAnswer(q,market)??service.shipping+" "+service.delivery);
- if(intent==="sections")return done(intent,copy.sectionsLead+" "+groups.join("، ")+".",[],[{href:path+"/search",label:chromeCopy(market).navAll}]);
+ if(intent==="sections")return done(intent,sectionsLine(market,listed),[],[{href:path+"/search",label:chromeCopy(market).navAll}]);
  if(intent==="greeting")return done(intent,marketGreeting(market));
  // A question about the product on screen: from the page's verified facts, or "the page does not say". Payment, delivery
  // and returns were answered above from the market's facts. A "page" answer is final: the paid model is not asked.

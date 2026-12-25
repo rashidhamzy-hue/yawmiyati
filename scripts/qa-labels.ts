@@ -10,6 +10,6 @@ const markets: MarketCode[] = ["sa", "ae", "om", "eg", "iq"];
 const out = Object.fromEntries(markets.map((m) => {
   const d = marketDictionary(m);
   return [m, { heroSearch: d.experience.searchCta, searchDialog: d.pages.searchDialog, searchClose: d.pages.searchClose, searchInput: d.pages.searchInput,
-    quickNav: d.chrome.quickNav, tabSearch: d.chrome.tabSearch, assistantOpen: d.assistant.openLabel, increase: d.shop.increase, confirmOrder: d.shop.confirmOrder }];
+    quickNav: d.chrome.quickNav, tabSearch: d.chrome.tabSearch, assistantOpen: d.assistant.openLabel, increase: d.shop.increase, confirmOrder: d.shop.sendOrder }];
 }));
 process.stdout.write(JSON.stringify(out));

@@ -49,14 +49,14 @@ async function main(){
     assert.equal(await page.locator("[data-assistant-bubble]").evaluateAll(els=>els.filter(el=>getComputedStyle(el).display!=="none").length),0,label+": a chat bubble floats over the mobile product page");
    }
    const door=await page.locator("[data-door-total]").innerText();
-   await page.getByRole("button",{name:"أضيفي إلى السلة"}).click();
+   await page.getByRole("button",{name:"أضف إلى السلة"}).click();
    await page.getByRole("status").filter({hasText:"أُضيف إلى السلة"}).waitFor();
    await page.goto(base+"/"+market+"/cart",{waitUntil:"domcontentloaded"});
    await page.locator("[data-cart-door-total]").waitFor();
    assert.equal(await page.locator("[data-cart-door-total]").innerText(),door,label+": cart total differs from product door total");
    await page.getByRole("link",{name:/مراجعة الطلب/}).click();
    await page.waitForURL(new RegExp("/"+market+"/checkout"));
-   assert.ok(await page.getByRole("button",{name:"تأكيد الطلب"}).isDisabled(),label+": checkout must not submit");
+   assert.ok(await page.getByRole("button",{name:"إرسال الطلب"}).isDisabled(),label+": checkout must not submit");
    const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
    assert.ok(overflow<=2,label+": horizontal overflow "+overflow);
    await page.screenshot({path:path.join(output,label+"-checkout.png"),fullPage:true});

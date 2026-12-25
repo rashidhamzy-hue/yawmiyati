@@ -1,6 +1,7 @@
 import {paymentAnswer, paymentLabel} from "../../../supabase/functions/_shared/payment-policy";
 import type {MarketCode} from "./markets";
 import {marketLocal} from "./market-local";
+import {marketIdentity} from "./market-identity";
 
 /**
  * Customer-facing service facts for the five storefronts (M9): payment, delivery fee, delivery time, returns.
@@ -17,13 +18,14 @@ export type CustomerServiceCopy={
  readonly returnsShort:string;
  /** A local rule she must know before she sends the order (shown on the order form), or "" (8 Dec 2026: Egypt's parcels cannot be opened before payment). */
  readonly orderNote:string;
- /** The strip above the header on every page (25 Dec 2026): how she pays and what delivery costs, from the two facts above. */
+ /** The delivery fee in its shortest form, with the currency label of the price tags («التوصيل 28 ر.س»): the same fee as `shipping`. */
+ readonly shippingStrip:string;
+ /** The strip above the header on every page (25 Dec 2026): how the shopper pays and what delivery costs. One 11 px line, so it uses the short fee. */
  readonly topStrip:string;
  readonly tracking:string;
  readonly confirmation:string;
  readonly paymentHeading:string;
  readonly shippingHeading:string;
- readonly deliveryHeading:string;
  readonly returnsHeading:string;
  readonly shippingIntro:string;
  readonly preCheckoutNotice:string;
@@ -36,6 +38,8 @@ export type CustomerServiceCopy={
  * defect), so Egypt no longer promises a return of any product. A later confirmed change reaches the assistant's facts through policy-facts.ts; the pages read this file.
  */
 /** Local facts only: what delivery costs, how long it takes, and how returns work in each country. */
+/** The fee's figure for the strip, as in `shipping` above; Egypt's is its lowest fee, so it says «من». */
+const stripFee:Record<MarketCode,string>={sa:"28",ae:"19",om:"3",eg:"من 95",iq:"7,000"};
 const facts:Record<MarketCode,{shipping:string;delivery:string;returns:string;shippingShort:string;returnsShort:string;orderNote:string}>={
  sa:{
   shipping:"رسوم التوصيل داخل السعودية 28 ريالًا للطلب كله.",
@@ -70,11 +74,12 @@ const facts:Record<MarketCode,{shipping:string;delivery:string;returns:string;sh
 };
 const build=(market:MarketCode):CustomerServiceCopy=>({
  payment:paymentAnswer,...facts[market],
- topStrip:paymentLabel+" · التوصيل "+facts[market].shippingShort,
+ shippingStrip:"التوصيل "+stripFee[market]+" "+marketIdentity[market].currencyLabel,
+ topStrip:paymentLabel+" · التوصيل "+stripFee[market]+" "+marketIdentity[market].currencyLabel,
  // No order-tracking page exists yet (8 Dec 2026): never promise one. What is true: the confirmation call, and the order number she sees.
  tracking:"بعد إرسال الطلب نتصل بك لتأكيده قبل الشحن. احتفظ برقم الطلب الذي يظهر لك بعد إرساله لأي سؤال عنه.",
  confirmation:"راجع المنتج والكمية والعنوان ورقم "+marketLocal[market].phone+" قبل إرسال الطلب.",
- paymentHeading:paymentLabel,shippingHeading:"رسوم التوصيل",deliveryHeading:"مدة التوصيل",returnsHeading:"الاسترجاع",
+ paymentHeading:paymentLabel,shippingHeading:"رسوم التوصيل",returnsHeading:"الاسترجاع",
  shippingIntro:"تفاصيل واضحة عن الدفع والتوصيل والاسترجاع في يومياتي "+marketLocal[market].name+".",
  preCheckoutNotice:"الطلب عبر الموقع غير متاح الآن. يمكنك تصفّح المنتجات والأقسام.",
 });

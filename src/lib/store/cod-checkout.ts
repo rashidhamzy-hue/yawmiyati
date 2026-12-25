@@ -21,8 +21,8 @@ const mobile:Record<MarketCode,{re:RegExp;example:string}>={
  iq:{re:/^7[3-9]\d{8}$/,example:"07xxxxxxxxx"},
 };
 export const phoneExample=(m:MarketCode)=>mobile[m].example;
-/** The region (emirate, wilayat, governorate…) is chosen from the supplier's list above the form; this field is the town and district. */
-export const cityLabel:Record<MarketCode,string>={sa:"المدينة / الحي",ae:"المدينة / الحي",om:"المدينة / الحي",eg:"المدينة / الحي",iq:"المدينة / الحي"};
+// The region (emirate, wilayat, governorate…) is chosen from the supplier's list above the form; the city field's label
+// is chrome.formCity («المدينة»), and the district is asked once, in the address field's hint.
 
 const arabicDigits="٠١٢٣٤٥٦٧٨٩",persianDigits="۰۱۲۳۴۵۶۷۸۹";
 export function toLatinDigits(s:string){return s.replace(/[٠-٩۰-۹]/g,d=>String(Math.max(arabicDigits.indexOf(d),persianDigits.indexOf(d))));}
@@ -49,7 +49,7 @@ export function validateCod(market:MarketCode,f:CodForm):CodErrors{
   const other=phoneFromOtherMarket(market,f.phone);
   e.phone=other?c.errPhoneOtherCountry(marketExperience[market].regionName,marketExperience[other].regionName):c.errPhone(phoneExample(market));
  }
- if(f.city.trim().length<2)e.city=c.errCity(cityLabel[market]);
+ if(f.city.trim().length<2)e.city=c.errCity(c.formCity);
  if(f.address.trim().length<8)e.address=c.errAddress;
  if(f.notes.length>200)e.notes=c.errNote;
  return e;

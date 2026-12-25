@@ -46,10 +46,8 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
    <div className="min-w-0 lg:sticky lg:top-28 lg:self-start"><SafePart name="gallery"><ProductGallery market={market} images={galleryImages(page,detail.title)} videos={page.videos} count={quantity*perUnit}/></SafePart></div>
    <div className="min-w-0 space-y-5">
     <div className="space-y-2">
-     {(isSet||page.stock_signal==="low")&&<p className="flex flex-wrap gap-2">
-      {isSet&&<span className="ym-chip ym-chip-ink"><Package className="h-3 w-3" aria-hidden="true"/>{copy.inThisSet(pieces)}</span>}
-      {page.stock_signal==="low"&&<span className="ym-chip ym-chip-sand" data-stock-signal="">{copy.lowStock}</span>}
-     </p>}
+     {/* No scarcity chip: stock_signal is the supplier's own low-stock flag, shared by all its sellers (words audit, 25 Dec 2026). */}
+     {isSet&&<p className="flex flex-wrap gap-2"><span className="ym-chip ym-chip-ink"><Package className="h-3 w-3" aria-hidden="true"/>{copy.inThisSet(pieces)}</span></p>}
      <h1 className="ym-h2 break-words">{page.title}</h1>
      {(page.benefit_line||page.subtitle)&&<p className="ym-body" data-benefit-line="">{page.benefit_line||page.subtitle}</p>}
     </div>

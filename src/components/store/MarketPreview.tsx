@@ -30,7 +30,6 @@ import {ProductRail,ProductTile,GridSkeleton,gridClass,productTileImage} from ".
 import {HomeShelves,HOME_FIRST_SHELF,HOME_FIRST_SHELF_MIN} from "./HomeShelves";
 import {usePageSeed} from "@/lib/store/page-seed";
 import {DailyOffersSection} from "./DailyOffers";
-import {FreeDeliveryShort} from "./FreeDeliveryBar";
 const ProductRecommendations=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ProductRecommendations})));
 import {byRank} from "@/lib/store/store-catalog";
 import {shopCopy} from "@/lib/store/shop-copy";
@@ -145,7 +144,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
      {/* Three equal cards, each a title and one short line (6 Dec 2026: a bar with one stray divider and two loose lines under it). */}
      <ul className="grid grid-cols-3 gap-2 sm:gap-3">
       {([{Icon:HandCoins,title:customerServiceCopy[market].paymentHeading,line:sc.payCallShort,extra:null},
-        {Icon:Truck,title:customerServiceCopy[market].shippingHeading,line:customerServiceCopy[market].shippingShort,extra:<FreeDeliveryShort market={market}/>},
+        {Icon:Truck,title:customerServiceCopy[market].shippingHeading,line:customerServiceCopy[market].shippingShort,extra:null},
         {Icon:RotateCcw,title:customerServiceCopy[market].returnsHeading,line:customerServiceCopy[market].returnsShort,extra:null}]).map(({Icon,title,line,extra})=><li key={title} className="min-w-0">
        <a href={path+"/info/shipping-returns"} className="flex h-full flex-col items-center gap-1 rounded-2xl bg-card px-1.5 py-2.5 text-center ring-1 ring-border transition-shadow hover:shadow-soft sm:flex-row sm:items-center sm:gap-3 sm:px-4 sm:py-3.5 sm:text-start">
         <span className="hidden h-11 w-11 shrink-0 place-items-center rounded-full bg-blush text-primary sm:grid" aria-hidden="true"><Icon className="h-5 w-5" strokeWidth={1.7}/></span>

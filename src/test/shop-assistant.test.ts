@@ -1,10 +1,24 @@
 import {expect,it} from "vitest";
-import {localShopAnswer,SHOP_ASSISTANT_SUGGESTIONS} from "../lib/store/shop-assistant";
+import {localShopAnswer,assistantAnswer} from "../lib/store/shop-assistant";
+import {assistantCopy} from "../lib/store/assistant-copy";
+import {shopCopy} from "../lib/store/shop-copy";
 import {customerServiceCopy} from "../lib/store/customer-service-copy";
 it("explains categories without inventing products",()=>{
- expect(SHOP_ASSISTANT_SUGGESTIONS).toHaveLength(4);
+ expect(assistantCopy("sa").suggestions).toHaveLength(4);
  expect(localShopAnswer("كيف أختار القسم المناسب؟","sa",[])).toContain("المطبخ والقهوة");
  expect(localShopAnswer("هل توجد منتجات؟","sa",[])).toContain("لم أجد بين منتجاتنا");
+});
+it("names only sections the store has, from the dictionary, and never a fashion section",()=>{
+ for(const market of ["sa","ae","om","eg","iq"] as const){
+  const names=shopCopy(market).sectionNames,all=assistantAnswer("ما هي الأقسام عندكم؟",market,[]);
+  expect(all.intent).toBe("sections");
+  for(const name of Object.values(names))expect(all.text).toContain(name);
+  expect(all.text).not.toMatch(/أزياء|إكسسوارات ?\.|ملابس/);
+  // With the store's own list (3 or more products in each), only those are named.
+  const two=assistantAnswer("ما هي الأقسام عندكم؟",market,[],null,null,[names["kitchen"]!,names["cleaning"]!]).text;
+  expect(two).toBe(assistantCopy(market).sectionsLead+" "+names["kitchen"]+"، "+names["cleaning"]+".");
+  expect(two).not.toContain(names["home"]!);
+ }
 });
 it("responds only with really displayed approved product titles",()=>{
  const rows=[{listing_id:"verified",slug:"approved",title:"منتج معتمد",price_minor:"1500",currency:"SAR"}];

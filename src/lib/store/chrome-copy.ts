@@ -1,19 +1,21 @@
 import type {MarketCode} from "./markets";
-import {marketLocal} from "./market-local";
+import {marketLocal,BRAND} from "./market-local";
 /**
  * Words of the store frame: navigation, footer, consent prompt, order form, not-found and error pages.
  * One text for all five markets (docs/ARABIC-STYLE.md); a market changes only the local words taken from
  * market-local.ts (here: what a mobile number is called). Part of the market dictionary (dictionary.ts).
  */
+/** The footer's rights line for a year. */
+export const rightsLine=(year:number)=>"© "+year+" يومياتي. جميع الحقوق محفوظة.";
 const build=(market:MarketCode)=>{
  const phone=marketLocal[market].phone,bare=phone.replace(/^ال/,"");
  return {
  skip:"الانتقال إلى المحتوى",mainNav:"التنقل الرئيسي",mobileMenu:"القائمة",openMenu:"فتح القائمة",closeMenu:"إغلاق القائمة",
  openSearch:"فتح البحث في يومياتي",quickNav:"التنقل السريع",
  navSections:"الأقسام",navAll:"كل المنتجات",navOffers:"العروض",navStory:"قصتنا",navFaq:"الأسئلة الشائعة",
- tabHome:"الرئيسية",tabSections:"الأقسام",tabSearch:"البحث",tabAsk:"اسأل",tabHelp:"مركز المساعدة",
+ tabHome:"الرئيسية",tabSections:"الأقسام",tabSearch:"البحث",tabAsk:"اسأل",
  homeOf:(name:string)=>"يومياتي "+name+"، الصفحة الرئيسية",countryCurrency:(country:string,currency:string)=>"البلد والعملة: "+country+"، "+currency,
- brand:"يومياتي",chooserTitle:"اختر بلد التوصيل",chooserHeadline:"تفاصيل صغيرة تجمّل يومك",
+ brand:BRAND,chooserTitle:"اختر بلد التوصيل",chooserHeadline:"تفاصيل صغيرة تجمّل يومك",
  chooserLead:"متجر للبيت والمطبخ والعناية وكل ما تحتاج إليه العائلة. لكل بلد متجره وعملته، والدفع نقدًا عند الاستلام.",
  chooserHint:"هل تقيم خارج هذه البلدان؟ يمكنك التصفّح والطلب لأهلك داخل أي بلد منها.",
  chooserPhotoAlt:"ركن منزلي هادئ بألوان دافئة ومزهرية ورد مجفّف",chooserLast:"آخر زيارة",chooserStoresLabel:"متاجر يومياتي",
@@ -25,11 +27,11 @@ const build=(market:MarketCode)=>{
  formCountry:"بلد التوصيل",formCountryFixed:(name:string)=>"التوصيل داخل "+name+" فقط",
  formGiftNote:"مَن يستلم الطلب هو مَن يدفع عند الاستلام، فتأكّد من أنه يعلم بالطلب، واكتب رقم "+bare+"ه.",
  errPhoneOtherCountry:(here:string,there:string)=>"هذا الرقم من "+there+"، وهذا المتجر يوصّل داخل "+here+" فقط. اكتب رقم مَن سيستلم الطلب داخل "+here+"، أو انتقل إلى متجر "+there+".",
- chooseCountry:"اختر بلد التوصيل",countryNote:"يعرض كل متجر منتجات بلده وأسعاره.",flagOf:(name:string)=>"علم "+name,storeOf:(name:string)=>"متجر "+name,
+ chooseCountry:"اختر بلد التوصيل",countryNote:"يعرض كل متجر منتجات بلده وأسعاره.",storeOf:(name:string)=>"متجر "+name,
  footerLinks:"روابط المتجر",footerDiscover:"اكتشف يومياتي",footerBySection:"تسوّق حسب القسم",footerOffers:"العروض والأطقم",footerHelp:"مركز المساعدة",
  footerPolicies:"السياسات والبلدان",footerInfo:"معلومات تهمّك",footerShipping:"الدفع والتوصيل والاسترجاع",footerPrivacy:"سياسة الخصوصية",footerTerms:"شروط الاستخدام",
- rights:"© 2026 يومياتي. جميع الحقوق محفوظة.",
- focusedNote:"الدفع نقدًا عند الاستلام · نتصل بك لتأكيد الطلب قبل الشحن",
+ // The year is never typed in (words audit, 25 Dec 2026): it is the year of the moment the page is made.
+ rights:rightsLine(new Date().getUTCFullYear()),
  consentLabel:"خصوصية التصفّح",
  // One sentence in the bar; «خيارات» shows the two explanations below (AnalyticsRoot.tsx). The rules are in analytics.ts.
  consentQuestion:"هل توافق على تسجيل جلسة التصفّح ومشاركة أحداث التسوّق مع منصات الإعلان؟",
@@ -40,7 +42,7 @@ const build=(market:MarketCode)=>{
  notFoundHome:"العودة إلى الرئيسية",notFoundBrowse:"تصفّح الأقسام",notFoundAlt:"تفاصيل منزلية دافئة",
  errorTitle:"حدث خطأ غير متوقع",errorBody:"تعذّر عرض الصفحة الآن. حاول مرة أخرى أو عد إلى الرئيسية.",errorRetry:"إعادة المحاولة",errorHome:"العودة إلى يومياتي",
  formTitle:"بيانات التوصيل",formCod:"الدفع نقدًا عند الاستلام",formCall:"نتصل بك لتأكيد الطلب قبل الشحن",formNoCard:"لا حاجة إلى بطاقة أو حساب",
- formName:"الاسم الكامل",formPhone:"رقم "+phone,formAddress:"العنوان بالتفصيل",formAddressHint:"الحي، الشارع، رقم المبنى أو أقرب معلم",formNote:"ملاحظة لمندوب التوصيل (اختيارية)",
+ formName:"الاسم الكامل",formPhone:"رقم "+phone,formCity:"المدينة",formAddress:"العنوان بالتفصيل",formAddressHint:"الحي، الشارع، رقم المبنى أو أقرب معلم",formNote:"ملاحظة لمندوب التوصيل (اختيارية)",
  errName:"اكتب الاسم الكامل",errNameDigits:"اكتب الاسم بالحروف فقط، دون أرقام",errPhoneRequired:"نحتاج إلى رقم "+phone+" لتأكيد الطلب",errPhone:(example:string)=>"رقم "+phone+" غير صحيح. مثال: "+example,
  errCity:(label:string)=>"اختر أو اكتب "+label,errAddress:"اكتب الحي والشارع ورقم المبنى أو أقرب معلم",errNote:"الملاحظة طويلة. الحد الأقصى 200 حرف.",
  };
