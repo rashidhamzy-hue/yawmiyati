@@ -24,9 +24,11 @@ export function infoPageMetadata(market:MarketCode,topic:string):PageMetadata{
  };
  return Object.prototype.hasOwnProperty.call(pages,topic)?pages[topic as InfoTopic]:page(m.infoFallbackTitle,m.infoFallbackDescription,false);
 }
-export function categoryPageMetadata(market:MarketCode,slug:string):PageMetadata{
+/** `pageNumber`: a later page of the section (`?page=N`, from 2 up) is titled and described as that page. */
+export function categoryPageMetadata(market:MarketCode,slug:string,pageNumber=1):PageMetadata{
  const planned=planCategorySeo(market,slug),m=metaCopy(market);
  if(!planned)return page(m.sectionNotFoundTitle,m.sectionNotFoundDescription,false);
+ if(pageNumber>1)return page(m.listPageTitle(planned.title,pageNumber),m.listPageDescription(planned.description,pageNumber));
  return page(planned.title,planned.description);
 }
 export function storyPageMetadata(market:MarketCode):PageMetadata{

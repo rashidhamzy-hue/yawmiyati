@@ -1,18 +1,19 @@
 import {shareMeta} from "@/lib/seo/share-meta";
-import {sharedPageLinks} from "@/lib/seo/site";
-import {editorialSchema,serializeEditorialSchema} from "@/lib/store/editorial-schema";
 import {createFileRoute,notFound} from "@tanstack/react-router";
 import {StoreCategoryPage} from "@/components/store/StoreCategoryPage";
 import {categoryPageMetadata} from "@/lib/store/store-page-metadata";
-import {loadPageSeed} from "@/lib/store/page-seed-loader";
+import {loadPageSeed,sectionSeedOrRedirect} from "@/lib/store/page-seed-loader";
 import {PageSeedProvider} from "@/lib/store/page-seed";
-import {sectionHeroPreload,storeSection} from "@/lib/store/sections";
+import {storeSection} from "@/lib/store/sections";
+import {sectionHead} from "@/lib/seo/section-head";
 import {sectionPageNumber} from "@/lib/store/section-browse";
 import {StoreNotFound} from "@/components/store/StoreNotFound";
 export const Route=createFileRoute("/iq/c/$slug")({
  // An address that names no section of the store is a real 404 (it answered 200 with an empty page until 13 Dec 2026).
- loader:({params})=>{if(!storeSection("iq",params.slug))throw notFound();return loadPageSeed("iq",{rows:true,section:params.slug});},
+ // `?page=N` is part of what the server reads: it sends that page's products only, and a page past the last one is redirected to the section.
+ loaderDeps:({search})=>({page:sectionPageNumber((search as {page?:unknown}).page)}),
+ loader:async({params,deps})=>{if(!storeSection("iq",params.slug))throw notFound();return sectionSeedOrRedirect("iq",params.slug,deps.page,await loadPageSeed("iq",{rows:true,section:params.slug,page:deps.page}));},
  notFoundComponent:()=><StoreNotFound market="iq" kind="section"/>,
- head:({params})=>{const m=categoryPageMetadata("iq",params.slug);const schema=editorialSchema("iq",params.slug);return {links:[...sectionHeroPreload("iq",params.slug),...(schema?sharedPageLinks("iq","/c/"+params.slug):[])],scripts:schema?[{type:"application/ld+json",children:serializeEditorialSchema(schema)}]:[],meta:shareMeta("iq",m,"/c/"+params.slug,params.slug)};},
+ head:({params,loaderData,match})=>{const h=sectionHead("iq",params.slug,(match.search as {page?:unknown}).page,loaderData);const m=categoryPageMetadata("iq",params.slug,h.page);return {links:h.links,scripts:h.scripts,meta:shareMeta("iq",m,h.suffix,params.slug)};},
  component:()=>{const {slug}=Route.useParams(),seed=Route.useLoaderData(),search=Route.useSearch() as {page?:unknown};return <PageSeedProvider seed={seed}><StoreCategoryPage market="iq" slug={slug} page={sectionPageNumber(search.page)}/></PageSeedProvider>;}
 });
