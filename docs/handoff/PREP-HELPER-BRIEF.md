@@ -77,3 +77,4 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - White wired earphones in the shape of Apple's EarPods (15474) = brand_copy. A nail gun fired by explosive charges (15554) = weapon. A 40% urea or salicylic acid cream without directions (15541), a lice or scabies spray (15453) = medicine.
 - When a product's photos show different backs or versions, the picture is the photo of the real unit with its box and contents, not the odd advert (15825).
 - Teal Makita-shaped tools printed BOSS, Makisel or Comblite (15814, 15882, 15980) = brand_copy. A ZTE router shown only in ZTE renders (15833) = brand_copy.
+- A pillow or plush with arms laid over a sleeping baby (15748) = unknown_contents: suffocation risk. DeWALT yellow and black garden tools (15640), Tesla Cybertruck cars (15639), Sweet Sweat belts (15621) and Golden Crest (15803) = brand_copy.
