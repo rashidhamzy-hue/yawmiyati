@@ -200,3 +200,24 @@ Each step: local build, tests, screenshots at 390 and 1280 px from the local bui
 ## Daily reports
 
 (end of each day: what changed, screenshots, local Lighthouse numbers, egress, what is next)
+
+### 25 December (report written 05:30 UTC; the day's work so far)
+
+- **Merged and deployed from `main`**: PR 747 (egress saver + migration applied), 748 (not-featured filter, daily offers from one
+  offer, local shop), 749 (product page: delivery fee, door total, buy bar from the first screen, ordering-soon line), 750 (search
+  overlay photos, order form names what is missing), 751 (CI and local runs off the real project, top strip). Every PR had
+  `verify`, `database` and `responsive` green. No live page check, Lighthouse or probe was run, as instructed. Not verified: that
+  Cloudflare's own build deployed each merge (it cannot be read from here).
+- **PR 751 confirmed in the gateway log**: with the `responsive` job running on the stand-in (05:20 to 05:30 UTC) the project saw
+  4 picture requests and 16 public reads in ten minutes, against 355 and 114 in the ten minutes before.
+- **Egress today**: the log shows no product build, no order-site rerun and no export since the nightly loop. Before PR 751, this
+  session's five CI runs and its local pictures cost roughly 20 to 40 MB (estimate from request counts and file sizes; the log
+  holds no response totals for the function reads). From now the expected rate is the 0.03 to 0.04 GB a day of section 1. The
+  exact figure is on the Supabase usage page, which a session cannot read.
+- **Local Lighthouse numbers**: none yet (build-order step 9).
+- **Screenshots**: sent in the chat (product page before/after at 390 px, buy box, 1280 px, daily offers with one offer).
+- **Next**: build-order step 6 (menu and sections sheet, shorter home, hero words), step 7 (section pages with real pages,
+  sitemaps, structured data, one indexing switch that stays off), step 8 (words), step 9 (local speed numbers).
+- **Waiting for the owner**: the address-form question at the top of this file (general address, as CLAUDE.md says, or the
+  feminine forms the brief asked for). Until answered every new word uses the general address.
+
