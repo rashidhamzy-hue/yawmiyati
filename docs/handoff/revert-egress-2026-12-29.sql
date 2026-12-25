@@ -1,5 +1,5 @@
 -- Revert of supabase/migrations/20261225050000_egress_snapshot_every_60_minutes.sql.
--- Also put docs/public-snapshot-test.sql line 87 back to '31 minutes'.
+-- Also put docs/public-snapshot-test.sql line 87 back to '31 minutes' (docs/snapshot-holds-test.sql line 67 may stay at 2 hours).
 -- On or after 29 Dec 2026: copy this file into supabase/migrations/ with a new timestamp and apply it with Staging SQL.
 do $patch$
 declare d text; n text;
