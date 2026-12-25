@@ -468,6 +468,31 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
       it answers. To check after 29 Dec whether any such page exists; if none, remove the read (one request less per view).
       Recommendations now come in rank order.
 
+21. **Order-status tracking, ready and dark** (a helper, reviewed here). Owner's document: `docs/handoff/ORDER-STATUS.md`.
+    - What existed: `order_tracking` filled by the nightly poll of each connector site's WooCommerce orders; no history, no
+      guard on transitions (the newest reading overwrote), no manual correction, no status for the customer, no rates.
+    - Migration `20261229070000_order_status_tracking.sql` (additive; **NOT applied**: to apply with Staging SQL on or after
+      29 Dec, see below): statuses placed, confirmed, shipped, delivered, plus cancelled (before shipping), refused (at the
+      door) and returned (after delivery); an append-only history; a guard that allows only real transitions, ignores a
+      repeated report and never moves an order backwards; a mapping table from the order site's status names to ours;
+      an owner-only correction with a reason; `public_order_status` (order number plus the order's own event id, no personal
+      data, no cost); `brain_order_status_report` (owner only); a queue of delivered / refused / returned outcomes for the
+      ads code to send later.
+    - Reader, dark: action `order_status` in `yawmiyati-daily` (scheduler secret only, **not scheduled**, answers
+      `checkout_off` while ordering is off). The nightly run's own steps are untouched.
+    - Customer: the order page shows a plain timeline with the date of each step that happened; without a status it is
+      today's page. Owner: `/admin` → "Order status by product" (7, 30, 90 days; placed, confirmed, shipped, delivered,
+      refused, cancelled, returned; confirmation, delivery, refusal and return rates; delivered revenue and profit; CSV; the
+      mapping; correction). Until the migration is applied that panel says it could not be loaded.
+    - **Unknown until the G1 test**: Taager's own status names (only WooCommerce's core names are mapped; no Taager name is
+      written anywhere in the repository); how a shipped parcel that never arrives is reported (stored as refused today).
+      The cost of a refused parcel is not in the data: the report shows the count until the owner records the cost.
+    - **Owner question**: the status shows only on the device that placed the order (the second factor lives in that browser).
+      A lookup by phone and order number on any device is possible but weaker, and needs an edge function.
+    - Tests: 207 files, 1,568 pass; 73 SQL tests pass locally, with the new `order-status-tracking` on 381 seeded orders.
+    - To switch on later, in order: apply the migration (Staging SQL); deploy happens on merge; fill the mapping after G1;
+      schedule the reader only with the owner's yes when ordering goes on.
+
 - **Wave 2 (started 25 Dec)**: Snap Pixel and Conversions API; brand configuration; product page template with in-app speed;
   the 3,200-product fixture and speed numbers (still running from wave 1).
 
