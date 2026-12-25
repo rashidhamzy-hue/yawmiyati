@@ -45,3 +45,9 @@ The working copy is outside the repository (it holds supplier costs) and is neve
    the price), `scripts/prep/pic.py` (crop, cut out, erase, upscale, one picture of all the pieces of a set; only Taager's own photos), helpers with
    `docs/handoff/PREP-HELPER-BRIEF.md`.
    Price: with no flag, the build's own price; with a flag, the lowest price point that earns the floor, within Taager's minimum and maximum and the 5% to 70% margin limits.
+4. **How a wave is published from 29 December** (built and tested here, not applied yet): migration `20261229060000` adds `brain_listings.not_featured`; the
+   public catalogue emits `not_featured: true`; daily offers, standing deals and ready sets are not proposed for such a product; the nightly re-price and the
+   price audit keep its price while it earns the floor inside Taager's limits (`reprice` with `not_featured`, `lowestEarning`).
+   `brain_publish_prepared(store, items)` publishes prepared pages inside the database through the store's own publish and look-alike hold: no build,
+   no AI, almost no egress. It refuses a price under the floor or outside Taager's limits, more than 40% over the minimum while featured, and any
+   picture that is neither Taager's for that product nor ours. Test: `docs/s22-prepared-publish-test.sql`. **Apply it on 29 December, before the first wave.**

@@ -35,7 +35,7 @@ export type DailyDeps = {
 };
 export type DailyResult = { day: string; brief: Brief; proposals: number; steps: Record<string, string> };
 type Listing = { listing_id: string; sku: string; slug: string; title: string; category: string | null; image: string | null; price_minor: number; hidden_reason: string | null;
-  cost_minor: number | null; floor_minor: number | null; pricing: Record<string, unknown>; has_video: boolean; synced_at: string | null };
+  cost_minor: number | null; floor_minor: number | null; pricing: Record<string, unknown>; has_video: boolean; synced_at: string | null; not_featured?: boolean };
 type Window = { listing_id: string; slug: string; title: string; visible: boolean; hidden_reason: string | null; price_minor: number; cost_minor: number | null; floor_minor: number | null; cheapest_minor: number | null; median_minor: number | null; counts: ProductCounts };
 const NEW_PER_DAY = 5, WINDOW_DAYS = 14;
 /** Store-check findings that clear by themselves (nothing for the owner or Claude to do). Same list as /admin's StoreCheck. */
@@ -549,7 +549,7 @@ export async function proposeReprices(db: DailyDeps["db"], market: string, m: Ma
   }
   for (const l of live) {
     const r = reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null, max_minor: maxPrice.get(l.sku) ?? null }, competitors: evidence.get(l.sku) ?? [], m, deliveryRateBps: planning,
-      current_price_minor: l.price_minor, current_delivery_included: l.pricing?.delivery_included === true, exception_approved: !!l.pricing?.band_exception });
+      current_price_minor: l.price_minor, current_delivery_included: l.pricing?.delivery_included === true, exception_approved: !!l.pricing?.band_exception, not_featured: l.not_featured === true });
     // No shop evidence for this product: keep a price that still earns the floor rather than drift to Taager's default.
     // A price that breaks a hard rule (Taager's limits, the 15-50% band) moves all the same (session 13b: two Egypt
     // products published without a shop price sat above the 50% ceiling every night).
