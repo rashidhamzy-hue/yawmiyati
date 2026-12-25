@@ -39,6 +39,8 @@ for r in rows:
     p = pr.get(r["id"]); r = dict(r)
     if p and p.get("out"): r = {"id": r["id"], "decision": "out", "code": p["out"], "reason": f"Even Taager's maximum price ({p['max']}) cannot earn the profit floor." if "max" in p else "So cheap that the lowest price that earns the profit floor carries a margin over the 70% limit.", "page": r["page"], "picture": r["picture"], "gallery": r.get("gallery")}
     elif p: r.update({k: p[k] for k in ("price_minor", "not_featured", "why", "singles_only") if k in p})
+    if r["decision"] == "in" and r.pop("off_shelves", None):  # set by hand in the results: a product that may be sold but not shown on shelves
+        r["not_featured"] = True; r["why"] = [*(r.get("why") or []), "off_shelves"]
     if r["decision"] == "in":
         q = r["picture"]["parts"]
         if len(q) == 1 and q[0].get("n", 1) == 1 and q[0]["photo"] in seen: print("SAME PHOTO as", seen[q[0]["photo"]], r["id"])
