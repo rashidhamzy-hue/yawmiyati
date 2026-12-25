@@ -57,3 +57,4 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - A product sold as one piece in a random colour is pictured by ONE piece, never by all its colours side by side (it would look like several arrive). The page says the colour may differ.
 - Phones and tablets: a memory, camera or 5G figure that is not credible for the price (a cheap tablet with 1 TB and 16 GB) is left out of the page, title, search words and picture, and put in `note` for Taager. Say the screen size, Android, battery and SIM support where the data gives them.
 - A tablet or phone sold under a Samsung or Apple model name ("S23", "Note 23", "Ultra 23") with that model's camera layout on its back is a brand copy (9882, 9952). An S-Color tablet under its own model name (GT40, A13) is not.
+- A red and blue flashing light bar for a car (the look of a police or emergency vehicle, 10303) = licence.
