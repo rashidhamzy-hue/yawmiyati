@@ -80,3 +80,4 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - A pillow or plush with arms laid over a sleeping baby (15748) = unknown_contents: suffocation risk. DeWALT yellow and black garden tools (15640), Tesla Cybertruck cars (15639), Sweet Sweat belts (15621) and Golden Crest (15803) = brand_copy.
 - When a product's own photos show one version and its text or a set's photos another (16468, short brace or long sleeve), it is unknown_contents; do not choose one.
 - NOXON earbuds in the AirPods shape (16381), AirTab T808 (16452) = brand_copy. A heated insect-bite pen (16360) = medicine.
+- BLAWLESS hair removers (16517) = brand_copy (copy of Flawless). S-COLOR Note 24 Pro and Tab17 Air (16702, 16736) = brand_copy.
