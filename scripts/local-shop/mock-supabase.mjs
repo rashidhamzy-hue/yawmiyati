@@ -6,7 +6,7 @@
 //   NOT_FEATURED='slug-a,slug-b'                         marks those products "not featured" in every answer
 import {createServer as createHttp} from "node:http";
 import {createServer as createHttps} from "node:https";
-import {existsSync,readFileSync} from "node:fs";
+import {existsSync,mkdirSync,readFileSync,writeFileSync} from "node:fs";
 import {dirname,join} from "node:path";
 import {fileURLToPath} from "node:url";
 const dir=join(dirname(fileURLToPath(import.meta.url)),"fixtures");
@@ -34,7 +34,27 @@ const answers={
 };
 // The storefront only accepts an https database address: TLS_KEY and TLS_CERT (a local self-signed pair, see README) turn it on.
 const tls=process.env.TLS_KEY&&process.env.TLS_CERT?{key:readFileSync(process.env.TLS_KEY),cert:readFileSync(process.env.TLS_CERT)}:null;
+// Studio pictures (our own bucket): each file is read from the real bucket ONCE and kept in scripts/local-shop/.pictures
+// (never committed), so repeated local pictures cost no egress. PICTURES=off (CI) reads nothing and answers a grey square.
+const pictures=join(dirname(fileURLToPath(import.meta.url)),".pictures"),STUDIO="/storage/v1/object/public/product-media/studio/";
+const GREY=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8/+z5fwAIPQM3q1dZ3wAAAABJRU5ErkJggg==","base64");
+async function picture(path,res){
+ const name=path.slice(STUDIO.length);
+ if(!/^(360\/)?[0-9a-f-]{36}\.jpg$/.test(name)){res.writeHead(404);res.end();return;}
+ const file=join(pictures,name.replace("/","_"));
+ if(existsSync(file)){res.writeHead(200,{"content-type":"image/jpeg","cache-control":"max-age=86400"});res.end(readFileSync(file));return;}
+ if(process.env.PICTURES==="off"){res.writeHead(200,{"content-type":"image/png"});res.end(GREY);return;}
+ try{
+  const real=await fetch("https://skhtunkknshvolturqlm.supabase.co"+path);
+  if(!real.ok)throw Error(String(real.status));
+  const bytes=Buffer.from(await real.arrayBuffer());mkdirSync(pictures,{recursive:true});writeFileSync(file,bytes);
+  console.log("[mock] picture kept (read once):",name,bytes.length);
+  res.writeHead(200,{"content-type":"image/jpeg","cache-control":"max-age=86400"});res.end(bytes);
+ }catch(e){console.log("[mock] picture not read:",name,String(e));res.writeHead(200,{"content-type":"image/png"});res.end(GREY);}
+}
 const handler=(req,res)=>{
+ const pathname=new URL(req.url,"http://x").pathname;
+ if(pathname.startsWith(STUDIO)){void picture(pathname,res);return;}
  const cors={"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"POST,GET,OPTIONS"};
  if(req.method==="OPTIONS"){res.writeHead(204,cors);res.end();return;}
  let body="";req.on("data",c=>body+=c);req.on("end",()=>{

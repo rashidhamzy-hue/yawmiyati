@@ -137,3 +137,14 @@ describe("sharp pictures and sets", () => {
     expect(out.map((i) => i.id)).toEqual([own, id]);
   });
 });
+
+import {studioUpstream,STUDIO_UPSTREAM} from "@/lib/store/product-media";
+describe("studio pictures follow the configured database address (25 Dec 2026)",()=>{
+ it("the deployed store and an unset address read our own bucket",()=>{
+  expect(studioUpstream(undefined)).toBe(STUDIO_UPSTREAM);
+  expect(studioUpstream("https://skhtunkknshvolturqlm.supabase.co")).toBe(STUDIO_UPSTREAM);
+ });
+ it("a local or CI run pointed at a stand-in reads pictures from the stand-in, never the real bucket",()=>{
+  expect(studioUpstream("https://127.0.0.1:54399/")).toBe("https://127.0.0.1:54399/storage/v1/object/public/product-media/studio/");
+ });
+});

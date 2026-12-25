@@ -17,6 +17,8 @@ export type CustomerServiceCopy={
  readonly returnsShort:string;
  /** A local rule she must know before she sends the order (shown on the order form), or "" (8 Dec 2026: Egypt's parcels cannot be opened before payment). */
  readonly orderNote:string;
+ /** The strip above the header on every page (25 Dec 2026): how she pays and what delivery costs, from the two facts above. */
+ readonly topStrip:string;
  readonly tracking:string;
  readonly confirmation:string;
  readonly paymentHeading:string;
@@ -68,6 +70,7 @@ const facts:Record<MarketCode,{shipping:string;delivery:string;returns:string;sh
 };
 const build=(market:MarketCode):CustomerServiceCopy=>({
  payment:paymentAnswer,...facts[market],
+ topStrip:paymentLabel+" · التوصيل "+facts[market].shippingShort,
  // No order-tracking page exists yet (8 Dec 2026): never promise one. What is true: the confirmation call, and the order number she sees.
  tracking:"بعد إرسال الطلب نتصل بك لتأكيده قبل الشحن. احتفظ برقم الطلب الذي يظهر لك بعد إرساله لأي سؤال عنه.",
  confirmation:"راجع المنتج والكمية والعنوان ورقم "+marketLocal[market].phone+" قبل إرسال الطلب.",

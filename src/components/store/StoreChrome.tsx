@@ -15,6 +15,7 @@ import {marketIdentity} from "@/lib/store/market-identity";
 import {marketExperience} from "@/lib/store/market-experience";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import { Flag } from "./Flag";
+import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {ShoppingAssistant} from "./ShoppingAssistantDeferred";
 
 const countryCodes:MarketCode[]=["sa","ae","om","eg","iq"];
@@ -122,7 +123,7 @@ export function StoreFooter({market,here=null}:{market:MarketCode;here?:StoreTab
 export function StoreFrame({market,children,focused=false,here=null}:{market:MarketCode;children:ReactNode;focused?:boolean;here?:StoreTab|null}){
  return <div dir="rtl" data-yawmiyati-market={market} className="min-h-screen overflow-x-clip bg-background text-foreground">
   <a href="#main-content" className="skip-link">{chromeCopy(market).skip}</a>
-  <div className="bg-primary px-4 py-2 text-center text-[11px] font-semibold tracking-wide text-primary-foreground sm:text-xs">{marketExperience[market].announcement}</div>
+  <div className="bg-primary px-4 py-2 text-center text-[11px] font-semibold tracking-wide text-primary-foreground sm:text-xs" data-top-strip="">{customerServiceCopy[market].topStrip}</div>
   <StoreHeader market={market}/>{/* Space is kept by the server for a visitor outside this country (visitor-country.ts), so the notice does not push the page. */}<div className={COUNTRY_SLOT_CLASS}><Suspense fallback={null}><CountryNotice market={market}/></Suspense></div><main id="main-content">{children}</main>
   {/* The order page ends quietly: the form itself already says how she pays and that we call her (said once). */}
   {focused?<p className="border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">{chromeCopy(market).rights}</p>:<StoreFooter market={market} here={here}/>}

@@ -16,7 +16,7 @@ async function main(){
  try{
   for(const market of markets){
    for(const width of viewports){
-    const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1});
+    const page=await browser.newPage({viewport:{width,height:900},deviceScaleFactor:1,ignoreHTTPSErrors:true});
     const label=market+"-"+width;
     page.setDefaultTimeout(7000);
     page.setDefaultNavigationTimeout(15000);

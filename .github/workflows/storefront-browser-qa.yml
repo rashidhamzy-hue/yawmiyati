@@ -31,7 +31,14 @@ jobs:
         run: npx playwright install --with-deps chromium
       - name: Run local storefront
         run: |
-          __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=preview-catalog.test bun run dev --host 127.0.0.1 --port 4173 > /tmp/yawmiyati-vite.log 2>&1 &
+          # The storefront under test reads a stand-in for the database (committed fixtures), never the real project:
+          # every run used to download the catalogue and the studio pictures (Supabase egress, 25 Dec 2026).
+          mkdir -p /tmp/local-shop-tls
+          openssl req -x509 -newkey rsa:2048 -nodes -keyout /tmp/local-shop-tls/key.pem -out /tmp/local-shop-tls/cert.pem -days 2 -subj "/CN=127.0.0.1" -addext "subjectAltName=IP:127.0.0.1" 2>/dev/null
+          PICTURES=off TLS_KEY=/tmp/local-shop-tls/key.pem TLS_CERT=/tmp/local-shop-tls/cert.pem node scripts/local-shop/mock-supabase.mjs > /tmp/yawmiyati-mock.log 2>&1 &
+          echo "NODE_EXTRA_CA_CERTS=/tmp/local-shop-tls/cert.pem" >> "$GITHUB_ENV"
+          echo "VITE_YAWMIYATI_SUPABASE_URL=https://127.0.0.1:54399" >> "$GITHUB_ENV"
+          NODE_EXTRA_CA_CERTS=/tmp/local-shop-tls/cert.pem VITE_YAWMIYATI_SUPABASE_URL=https://127.0.0.1:54399 __VITE_ADDITIONAL_SERVER_ALLOWED_HOSTS=preview-catalog.test bun run dev --host 127.0.0.1 --port 4173 > /tmp/yawmiyati-vite.log 2>&1 &
           echo $! > /tmp/yawmiyati-vite.pid
           for n in $(seq 1 60); do
             if curl --fail --silent http://127.0.0.1:4173/sa/ >/dev/null; then exit 0; fi

@@ -19,6 +19,15 @@ import {SUPPLIER_PICTURE_ID} from "../../../supabase/functions/_shared/brain/med
  */
 export const STUDIO_MEDIA_ID=/^studio-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.jpg$/;
 export const STUDIO_UPSTREAM="https://skhtunkknshvolturqlm.supabase.co/storage/v1/object/public/product-media/studio/";
+/**
+ * A local or CI run that points the storefront at a stand-in database (scripts/local-shop) reads studio pictures from that
+ * same stand-in, never from the real bucket (25 Dec 2026: every CI run was downloading them). Without the setting, and on
+ * the deployed store, this is STUDIO_UPSTREAM unchanged.
+ */
+export function studioUpstream(origin:string|undefined=(import.meta as {env?:Record<string,string|undefined>}).env?.["VITE_YAWMIYATI_SUPABASE_URL"]):string{
+ const o=origin?.trim().replace(/\/+$/,"");
+ return o&&o!==new URL(STUDIO_UPSTREAM).origin?o+new URL(STUDIO_UPSTREAM).pathname:STUDIO_UPSTREAM;
+}
 export const PRODUCT_MEDIA_SIZES=[360] as const;
 /** Product videos: `/media/v/<uuid>.mp4`, same rules (fixed host, uuid names, no query). Range requests pass through. */
 export const PRODUCT_VIDEO_ID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.mp4$/;
@@ -49,7 +58,7 @@ export const PRODUCT_TILE_SIZES="(min-width: 1024px) 280px, (min-width: 640px) 3
 /** Where one allowed picture comes from: a studio picture from our bucket, anything else from the supplier's host. */
 function source(id:string,size?:number):string{
  const studio=STUDIO_MEDIA_ID.exec(id);
- if(studio)return size?`${STUDIO_UPSTREAM}${size}/${studio[1]}.jpg`:`${STUDIO_UPSTREAM}${studio[1]}.jpg`;
+ if(studio)return size?`${studioUpstream()}${size}/${studio[1]}.jpg`:`${studioUpstream()}${studio[1]}.jpg`;
  return size?`${UPSTREAM}${size}x${size}/${id}`:UPSTREAM+id;
 }
 /** Upstream URL for an allowed request, or null. */
