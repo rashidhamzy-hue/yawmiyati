@@ -378,6 +378,38 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
       **Owner asked whether that record counts as confirmed.**
     - Preview catalogue: `previewCatalogAllowed(host, ownerSignedIn)`: ignored on the production address for a visitor.
     - Standalone 500 page: brand colours, the five stores, noindex, no outside request.
+17. **Style drift removed** (a helper, reviewed here; `docs/DESIGN-SYSTEM.md` updated; `node scripts/style-census.mjs --check`
+    now runs in CI after the contrast check).
+
+    | | Before | After |
+    |---|---|---|
+    | Radius uses off the scale | 372 of 511 | 0 |
+    | Buttons on a shared class | 25 of 173 | 149 of 175 |
+    | Buttons styled by hand | 127 (71 styles) | 0 |
+    | Tailwind palette colours in components | 224 | 0 |
+    | Font sizes off the scale | 19 (78 uses) | 0 |
+    | Shadows that are not a token | 18 | 0 |
+
+    - Radius scale: `rounded-mark` 2 px, `rounded-control` 12 px, `rounded-card` 20 px, `rounded-media` 28 px, `rounded-full`.
+      Tailwind's own steps are switched off.
+    - Button set (`btn-*`): primary 52 px, outline 48, quiet 44, link 44, icon 44x44; modifiers compact (44), photo, danger;
+      `ym-option` is the tappable chip. One focus ring.
+    - No page's height moved more than 2% (largest: offers at 1280 px, +0.33%); no sideways scroll at 320 to 430 px.
+    - Visible changes: the current-section chip is blush like the other chips; the story and info hero accent is pink instead
+      of sand; the desktop chooser headline is 36 px (was 44); owner pages use the gold, success and destructive tokens.
+    - Left: 60 one-off spacing values (reported, not checked); `components/ui/button.tsx` is unused; the consent bar's
+      restyled buttons were not seen in a local picture.
+    - Pictures: `/tmp/claude-0/s/292792230009/scratchpad/style-shots/` (not kept after the session).
+
+### Two additions from the owner (25 Dec 2026)
+
+1. The brand name may change before launch (keep Yawmiyati for now): brand name, logo, domain, slogan and social links in one
+   configuration place; a rename is one change plus new logo files; list what cannot be made configurable.
+2. Snapchat ads will be the main channel: Snap Pixel and Snap Conversions API with deduplication behind the same ads switch
+   (off); product pages fast for in-app traffic from Snapchat, Instagram and Facebook.
+
+- **Wave 2 (started 25 Dec)**: Snap Pixel and Conversions API; brand configuration; product page template with in-app speed;
+  the 3,200-product fixture and speed numbers (still running from wave 1).
 
 ## Daily reports
 
