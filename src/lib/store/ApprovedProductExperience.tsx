@@ -149,7 +149,7 @@ export function ApprovedCatalogBrowser({market,products,images={},initialQuery="
       <div className={gridClass+(waiting?" opacity-60":"")} data-search-results="" aria-busy={waiting||undefined}>
         {/* The store's one card (ProductTile): the whole picture, the offer price, the add button. The first row is on
             screen when the page opens, so those pictures load at once. */}
-        {view!.products.map((row,index)=><ProductTile key={row.listing_id} item={row} market={market} eager={index<4} showOffer {...(images[row.listing_id]?{image:images[row.listing_id]!}:{})}/>)}
+        {view!.products.map((row,index)=><ProductTile key={row.listing_id} item={row} market={market} eager={index<4} lead={index<2} showOffer {...(images[row.listing_id]?{image:images[row.listing_id]!}:{})}/>)}
       </div>}
     {/* Each page of a search has its own address (it opens without the page's script); with the page running, a tap changes the page in place. */}
     {!invalidRange&&pages>1&&<nav className="flex items-center justify-center gap-3 pt-2" aria-label={pc.pagesLabel} data-search-pages="">

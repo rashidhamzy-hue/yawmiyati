@@ -132,6 +132,17 @@ Accessibility and right to left (26 Dec 2026, `docs/handoff/ACCESSIBILITY-RTL-20
   the list" is words (`shownOf`), never a bare «17 - 32 / 40».
 `src/test/accessibility-rtl.test.tsx` locks these.
 
+## Picture sizes and loading (25 Dec 2026)
+Every product picture has two files: the card file (360 px) and the full picture; `productMediaSrcSet` offers exactly
+those. Each place states the width the picture really has on screen (`src/lib/store/product-media.ts`:
+`PRODUCT_TILE_SIZES` for a grid tile, `PRODUCT_RAIL_SIZES` for a rail card, `PRODUCT_GALLERY_SIZES`,
+`PRODUCT_THUMB_SIZES`), so a phone at up to 2x takes the card file; a new placement gets its own measured value, never a
+round "50vw". The first row of a page that opens on products (search, the day's offers, a section without its own
+photograph) is `eager`, its first two pictures `lead` (fetched first); every other tile is lazy. Where a photograph
+opens the page (home, a section with its own photograph) the tiles wait for it. The cart's place is one screen tall in
+every state (`CART_AREA`), so the footer never moves while it loads. `src/test/picture-placements.test.tsx`,
+`cart-reserved-space.test.tsx`.
+
 ## Main picture (11 Dec 2026, session 13)
 
 The main picture is the first picture of a product: the one on every grid tile, in search, in the cart and on a shared

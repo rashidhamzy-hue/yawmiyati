@@ -53,9 +53,13 @@ export function setLineQuantity(market:MarketCode,id:string,quantity:number):Sho
 export function clearCart(market:MarketCode){writeCart({market,lines:[]});}
 export const cartCount=(cart:ShopCart)=>cart.lines.reduce((n,l)=>n+l.quantity,0);
 
-/** Server render and first paint show an empty cart; the stored cart appears after hydration (no mismatch). */
-export function useShopCart(market:MarketCode):ShopCart{
- const [cart,setCart]=useState<ShopCart>({market,lines:[]});
+/**
+ * Server render and first paint show an empty cart; the stored cart appears after hydration (no mismatch).
+ * `stored`: for a part that is only ever drawn in the browser, after the page's code runs (the cart page itself): it
+ * holds the stored cart from its first render, so it can draw the right number of lines at once and never the empty cart.
+ */
+export function useShopCart(market:MarketCode,stored=false):ShopCart{
+ const [cart,setCart]=useState<ShopCart>(()=>stored?readCart(market):{market,lines:[]});
  useEffect(()=>{
   setCart(readCart(market));
   const sync=()=>setCart(readCart(market));

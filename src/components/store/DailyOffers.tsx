@@ -3,7 +3,7 @@ import {Clock,Layers,Truck} from "lucide-react";
 import {DAY_NAMES} from "../../../supabase/functions/_shared/arabic";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice} from "@/lib/store/public-catalog";
-import {PRODUCT_TILE_SIZES,productMediaPath,productMediaSrcSet} from "@/lib/store/product-media";
+import {PRODUCT_RAIL_SIZES,PRODUCT_THUMB_SIZES,PRODUCT_TILE_SIZES,productMediaPath,productMediaSrcSet} from "@/lib/store/product-media";
 import {useDailyOffers,type DailyOffer,type DailyOffers} from "@/lib/store/daily-offers";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {isOpenedCategory} from "@/lib/store/opened-categories";
@@ -27,7 +27,7 @@ function Countdown({market,left}:{market:MarketCode;left:{hours:number;minutes:n
  return <p className="ym-chip ym-chip-gold min-h-8 px-3 text-xs sm:text-note" data-daily-countdown="" aria-live="off" suppressHydrationWarning><Clock className="h-4 w-4 shrink-0" strokeWidth={1.8} aria-hidden="true"/>{shopCopy(market).dailyEndsIn(left.hours,left.minutes)}</p>;
 }
 /** One offer. It carries the same data attributes as a product tile, so list impressions and clicks are counted with the placement "daily_offers". */
-function OfferCard({market,offer,eager=false,lead=false,wide=false}:{market:MarketCode;offer:DailyOffer;eager?:boolean;lead?:boolean;wide?:boolean}){
+function OfferCard({market,offer,eager=false,lead=false,wide=false,rail=false}:{market:MarketCode;offer:DailyOffer;eager?:boolean;lead?:boolean;wide?:boolean;rail?:boolean}){
  const copy=shopCopy(market),price=formatPrice(offer.price_minor,market);
  // What she saves, stated plainly (owner, 5 Dec 2026: "it only gives the price"). A price cut shows its usual price
  // crossed out and the discount only when the database confirms it (was_price); a deal or a free-delivery day says how
@@ -43,7 +43,7 @@ function OfferCard({market,offer,eager=false,lead=false,wide=false}:{market:Mark
  return <article className="group relative min-w-0" data-product-tile="" data-slug={offer.slug} data-daily-offer={offer.kind}>
   <a href={productHref(market,offer.slug)} className={wide?"flex h-full min-h-32 flex-row items-center gap-3 rounded-card bg-card p-3":"flex h-full flex-col rounded-card"} data-daily-wide={wide?"":undefined}>
    <div className={"relative aspect-square overflow-hidden rounded-card bg-card "+(wide?"w-28 shrink-0 sm:w-32":"")}>
-    {offer.image?<img src={productMediaPath(offer.image,360)} srcSet={productMediaSrcSet(offer.image)} sizes={PRODUCT_TILE_SIZES} alt={offer.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding={lead?undefined:"async"} fetchPriority={lead?"high":undefined} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"/>
+    {offer.image?<img src={productMediaPath(offer.image,360)} srcSet={productMediaSrcSet(offer.image)} sizes={wide?PRODUCT_THUMB_SIZES:rail?PRODUCT_RAIL_SIZES:PRODUCT_TILE_SIZES} alt={offer.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding={lead?undefined:"async"} fetchPriority={lead?"high":undefined} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
     {!wide&&chip&&<span className="pointer-events-none absolute start-2 top-2">{chip}</span>}
    </div>
@@ -97,7 +97,7 @@ export function DailyOffersSection({market,lead=false}:{market:MarketCode;lead?:
    {shown.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<2} lead={lead&&i<2} wide/>)}
   </div>
   :<div className="ym-scroller -mx-4 px-4 sm:mx-0 sm:px-0 [&>*]:w-[42%] [&>*]:shrink-0 sm:[&>*]:w-[30%] md:[&>*]:w-[23%] lg:[&>*]:w-[calc((100%-3.75rem)/6)]">
-   {shown.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<2} lead={lead&&i<2}/>)}
+   {shown.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<2} lead={lead&&i<2} rail/>)}
   </div>}
   </div>
  </div></section>;

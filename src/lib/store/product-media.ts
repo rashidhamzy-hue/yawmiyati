@@ -48,12 +48,30 @@ export function productMediaPath(id:string,size?:ProductMediaSize){
 /**
  * Sharp tiles: the 360 px card file only where the tile really is that small on screen; anywhere larger (desktop
  * grids, phones with dense screens) the browser takes the full picture. The 360 file upscaled looked pixelated.
+ *
+ * Built from PRODUCT_MEDIA_SIZES, so the list of files, the addresses the Worker accepts and what the browser is offered
+ * cannot drift apart. There are only two files per picture today (25 Dec 2026): the 360 px one and the full one. A
+ * middle width (480 or 640) would stop dense phones (3x screens) taking the full file for a 150-185 px tile, but a width
+ * may be added to PRODUCT_MEDIA_SIZES only when BOTH sources can serve it: the supplier's media host at
+ * `/<n>x<n>/<id>` (only 360 and 100 are known to answer) and our studio folder at `studio/<n>/<uuid>.jpg` (the picture
+ * studio writes 360 only). Not checked here: no request leaves a local run. docs/handoff/SPEED-2026-12-25.md.
  */
 export function productMediaSrcSet(id:string){
- return `${productMediaPath(id,360)} 360w, ${productMediaPath(id)} 1200w`;
+ return [...PRODUCT_MEDIA_SIZES.map(size=>`${productMediaPath(id,size)} ${size}w`),`${productMediaPath(id)} 1200w`].join(", ");
 }
-/** Grid tiles: 2 columns on phones, 3 on tablets, 4 on desktop (max page width about 1152 px). */
-export const PRODUCT_TILE_SIZES="(min-width: 1024px) 280px, (min-width: 640px) 33vw, 50vw";
+/**
+ * `sizes` for each place a product picture is drawn: the width the picture really has on screen (measured at 390, 412,
+ * 768 and 1350 px, 25 Dec 2026), so the browser asks for the card file wherever it is enough. The old "50vw" said 206 px
+ * for a 184 px tile: at 1.75x that is 361 px, one more than the card file, and the phone took the full picture.
+ */
+/** Grid tiles: 2 columns on phones (16 px page margin, 12 px gap), 3 from 640 px, 4 from 1024 px (page at most 1216 px wide). */
+export const PRODUCT_TILE_SIZES="(min-width: 1280px) 289px, (min-width: 1024px) calc(25vw - 31px), (min-width: 640px) calc(33.4vw - 27px), calc(50vw - 22px)";
+/** Rail cards (ProductRail and the day's offers row): 42% of the row on phones, then 30%, 23% and six across. */
+export const PRODUCT_RAIL_SIZES="(min-width: 1280px) 193px, (min-width: 1024px) calc(16.7vw - 21px), (min-width: 768px) calc(23vw - 11px), (min-width: 640px) calc(30vw - 15px), calc(42vw - 14px)";
+/** The product page's gallery: the page width less its margins on phones, one column of two from 1024 px. */
+export const PRODUCT_GALLERY_SIZES="(min-width: 1280px) 584px, (min-width: 1024px) calc(50vw - 56px), calc(100vw - 32px)";
+/** A small fixed thumbnail (a wide offer card: 112 px, 128 px from 640 px). */
+export const PRODUCT_THUMB_SIZES="(min-width: 640px) 128px, 112px";
 
 /** Where one allowed picture comes from: a studio picture from our bucket, anything else from the supplier's host. */
 function source(id:string,size?:number):string{

@@ -17,6 +17,8 @@ import {publicBrowserConfig} from "@/lib/store/staging-public-config";
 import {parseMinorUnits,type MarketCode} from "@/lib/store/markets";
 import {type PublicCategorySlug} from "@/lib/store/public-catalog";
 import {SUB_SECTIONS} from "@/lib/store/sub-sections";
+import {FIRST_ROW_TILES} from "@/lib/store/section-filter";
+import {SECTION_OWN_PHOTO} from "@/lib/store/sections";
 /** A sub-section is offered as a filter only when the store holds this many of its products. */
 export const SUB_SECTION_MIN=3;
 const {origin,key}=publicBrowserConfig(import.meta.env.VITE_YAWMIYATI_SUPABASE_URL,import.meta.env.VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY);
@@ -49,6 +51,7 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:page
  const [maxPrice,setMaxPrice]=useState("");
  // The chosen sub-section follows ?sub= (shareable, and "see all" under a product lands on it); read after the first paint so the server HTML stays the same.
  const [sub,setSub]=useState("");
+ const ownPhoto=SECTION_OWN_PHOTO.has(slug);
  // `?page=N` past the section's last page, on a page the server could not check: the first page is shown.
  const [pastEnd,setPastEnd]=useState(false);
  useEffect(()=>{setSub(new URLSearchParams(window.location.search).get("sub")??"");},[market,slug]);
@@ -151,7 +154,9 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:page
   <div className={gridClass+(waiting?" opacity-60":"")} aria-busy={waiting||undefined} data-section-waiting={waiting?"":undefined}>
    {/* Tiles load lazily: the section banner above them is the largest thing on the page, and since the products come
        with the first HTML (session 8) eager tiles competed with it (lab LCP 4.0 -> 5.1 s). On-screen tiles still load. */}
-   {tiles.map(item=><ProductTile key={item.listing_id} item={item} market={market} image={imageByListing.get(item.listing_id)??listingImage(item)}/>)}
+   {/* FIRST ROW (25 Dec 2026, F4): a section without its own photograph opens with a plain banner, so its first tiles
+       ARE the largest thing on screen: they load at once, the first two ahead of everything else. */}
+   {tiles.map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} image={imageByListing.get(item.listing_id)??listingImage(item)} {...(ownPhoto?{}:{eager:i<FIRST_ROW_TILES,lead:i<2})}/>)}
   </div>
   {/* A long section stays light: 16 cards first, 16 more with each tap (one page asked of the server), and the count says how far she is. */}
   {!invalidPrice&&(listed>upTo||from>0)&&<nav aria-label={copy.sectionPages} className="pt-2 text-center" data-section-pages=""><p className="mb-3 text-xs text-muted-foreground" data-shown-of="">{copy.shownOf(upTo,listed,from+1)}</p>

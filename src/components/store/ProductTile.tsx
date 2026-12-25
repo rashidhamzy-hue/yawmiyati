@@ -1,8 +1,8 @@
 import {Check,Layers,Plus,Tag,Truck} from "lucide-react";
-import {useState,type ReactNode} from "react";
+import {createContext,useContext,useState,type ReactNode} from "react";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
-import {PRODUCT_TILE_SIZES,productMediaPath,productMediaSrcSet} from "@/lib/store/product-media";
+import {PRODUCT_RAIL_SIZES,PRODUCT_TILE_SIZES,productMediaPath,productMediaSrcSet} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {addToCart} from "@/lib/store/shop-cart";
 import {track} from "@/lib/analytics/analytics";
@@ -15,9 +15,17 @@ const shortDate=(iso:string,market:MarketCode)=>{try{return new Intl.DateTimeFor
 const endsToday=(iso:string)=>{const left=Date.parse(iso)-Date.now();return Number.isFinite(left)&&left>0&&left<=25*3_600_000;};
 export const productHref=(market:MarketCode,slug:string)=>`/${market}/p/${encodeURIComponent(slug)}`;
 
-/** One product card for every grid and rail. Shows only what the released listing carries. */
-export function ProductTile({item,market,image,eager=false,showOffer=false,className=""}:{item:PublicListing;market:MarketCode;image?:TileImage;eager?:boolean;showOffer?:boolean;className?:string}){
+/** Where a tile stands: a rail card is narrower than a grid tile, so its picture is asked for at its own width. */
+const TilePlace=createContext<"grid"|"rail">("grid");
+/**
+ * One product card for every grid and rail. Shows only what the released listing carries.
+ * `eager`: on screen when the page opens (the first row), so the picture is not held back; `lead`: the first one or two
+ * of those, fetched ahead of everything else (the page's largest picture). Every other tile loads as she reaches it.
+ * The frame is square whatever the file, so no picture moves the page when it arrives.
+ */
+export function ProductTile({item,market,image,eager=false,lead=false,showOffer=false,className=""}:{item:PublicListing;market:MarketCode;image?:TileImage;eager?:boolean;lead?:boolean;showOffer?:boolean;className?:string}){
  const copy=shopCopy(market),picture=image===undefined?listingImage(item):image,href=productHref(market,item.slug);
+ const sizes=useContext(TilePlace)==="rail"?PRODUCT_RAIL_SIZES:PRODUCT_TILE_SIZES;
  const [added,setAdded]=useState(false);
  const badge=item.kind==="bundle"?"bundle":item.delivery_included?"delivery":showOffer&&item.offer?"offer":item.is_new?"new":null;
  const saving=item.sale?.was_price_minor&&BigInt(item.sale.was_price_minor)>BigInt(item.price_minor)?String(BigInt(item.sale.was_price_minor)-BigInt(item.price_minor)):null;
@@ -26,7 +34,7 @@ export function ProductTile({item,market,image,eager=false,showOffer=false,class
  return <article className={"group relative min-w-0 "+className} data-product-tile="" data-slug={item.slug}>
   <a href={href} className="flex h-full flex-col rounded-card">
    <div className="relative aspect-square overflow-hidden rounded-card bg-card" data-tile-frame="">
-    {picture?<img src={picture.url} {...(picture.srcSet?{srcSet:picture.srcSet,sizes:PRODUCT_TILE_SIZES}:{})} alt={picture.alt||item.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding="async" className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.03]"/>
+    {picture?<img src={picture.url} {...(picture.srcSet?{srcSet:picture.srcSet,sizes}:{})} alt={picture.alt||item.title} width={360} height={360} loading={eager||lead?"eager":"lazy"} {...(lead?{fetchPriority:"high" as const}:{decoding:"async" as const})} data-tile-picture={lead?"lead":eager?"eager":"lazy"} className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
     {/* One badge at most (10 Dec 2026: up to three were stacked on the picture). What the product IS comes first
         (a set), then what the price includes (delivery), then an offer, then "new". */}
@@ -65,6 +73,6 @@ export function GridSkeleton({count=8,market="sa"}:{count?:number;market?:Market
 export function ProductRail({title,href,linkLabel,children,id}:{title:string;href?:string;linkLabel?:string;children:ReactNode;id?:string}){
  return <section aria-label={title} id={id} className="ym-section">
   <div className="mb-4 flex items-end justify-between gap-3"><h2 className="ym-h2">{title}</h2>{href&&<a href={href} className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold underline underline-offset-4">{linkLabel}</a>}</div>
-  <div className="ym-scroller -mx-4 px-4 sm:mx-0 sm:px-0 [&>*]:w-[42%] sm:[&>*]:w-[30%] md:[&>*]:w-[23%] lg:[&>*]:w-[calc((100%-3.75rem)/6)]">{children}</div>
+  <div className="ym-scroller -mx-4 px-4 sm:mx-0 sm:px-0 [&>*]:w-[42%] sm:[&>*]:w-[30%] md:[&>*]:w-[23%] lg:[&>*]:w-[calc((100%-3.75rem)/6)]"><TilePlace.Provider value="rail">{children}</TilePlace.Provider></div>
  </section>;
 }
