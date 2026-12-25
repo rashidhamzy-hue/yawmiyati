@@ -253,6 +253,18 @@ Each step: local build, tests, screenshots at 390 and 1280 px from the local bui
     - Tests: 188 files, 1,307 pass (one new: six shelves of at most six, four more picks, no repeat).
     - Not changed: the footer (705 px on a phone) and the questions block (700 px); the "in demand" shelf's title waits for
       the words pass (step 8), where signals not based on our own sales are reworded or removed.
+    Merged 25 Dec (PR 754, `verify`, `database`, `responsive` green).
+12. **Shorter footer and questions block on phones** (PR 755; a helper built it in its own copy, reviewed here).
+    - Footer at 390 px: 793 px before (the 705 of step 11 was the placeholder height, not the real one), 373 px now. The name
+      and the country pill share a row; the two link groups are closed `<details>` on phones (609 px with both open); the five
+      stores stay on one row. All 14 links are still in the HTML, each 44 px high. From 640 px up it is the same open columns
+      as before (322 px at 1280), with JavaScript off too. The footer's placeholder height went from 640 to 320 px.
+    - Questions at 390 px: 700 px before, 436 px now: a tighter intro and one card of closed rows. Every question stays (the
+      tests require them). Desktop unchanged (535 px).
+    - No words changed. No sideways scroll at 320, 360, 390, 430 on home, product and cart. Local browser QA 25 of 25.
+    - Known limits: browsers older than about Chrome 131, Safari 18.4 or Firefox 143 show the wide footer's groups closed for a
+      moment until the script opens them; on phones a screen reader may announce the group titles as buttons.
+    - Tests: 189 files, 1,319 pass.
 
 ## Daily reports
 

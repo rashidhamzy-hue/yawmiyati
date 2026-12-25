@@ -39,3 +39,4 @@ session-work/
 __pycache__/
 scripts/local-shop/shots/
 scripts/local-shop/.pictures/
+.claude/worktrees/
