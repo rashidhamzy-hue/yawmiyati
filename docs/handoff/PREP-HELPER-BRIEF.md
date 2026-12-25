@@ -54,3 +54,4 @@ The aim is to sell a product whenever it can be sold honestly. `earlier_decision
 Write it with a Python script (json.dump, ensure_ascii=False). Then, from /home/user/yawmiyati:
 `bun scripts/prep/prep.ts check <results.json> <dossier.json> <store>` and fix until nothing says FIX or MISSING.
 Reply with: how many in and out, one line per `out` (id, code), anything the main session must know, and the path. Nothing else.
+- A product sold as one piece in a random colour is pictured by ONE piece, never by all its colours side by side (it would look like several arrive). The page says the colour may differ.
