@@ -68,3 +68,7 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - S-Color SU16 (12726), Note16 Pro (13557) and Tab15 Pro Max (13652) = brand_copy: iPhone Pro camera plate together with an iPhone-style model name. A lens block alone, under the maker's own model name, is not enough (14573, 8817).
 - A dental scaler with a sharp metal tip for removing tartar (13691) = medicine.
 - Yesido, like Joyroom and Anker, shown only in the brand's own renders (14485) = brand_copy. S-Color Note 15 Pro (14587) = brand_copy, as 13557.
+- The LED car hand whose remote has a raised middle finger (sa 14981, iq 10228) = unknown_contents: the page cannot honestly hide that sign.
+- A red and white (or red and blue) spider-web print over a toy or scooter (14768) = character, also without a name.
+- Medicube shown only in brand advertising or creator footage (14911) = brand_copy.
+- A cost many times that of similar goods together with photos of different machines (14900 auger) = unknown_contents until Taager confirms.
