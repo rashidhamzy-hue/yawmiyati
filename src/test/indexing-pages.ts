@@ -18,7 +18,7 @@ export async function routeRobots(file:string,ctx:Record<string,unknown>={}):Pro
  const load=routes["../routes/"+file+".tsx"];
  if(!load)throw Error("no route file "+file);
  const head=(await load()).Route.options.head;
- const tags=(head?.({params:{},loaderData:undefined,...ctx})?.meta??[]).filter(m=>m["name"]==="robots");
+ const tags=(head?.({params:{},loaderData:undefined,match:{search:{}},...ctx})?.meta??[]).filter(m=>m["name"]==="robots");
  if(tags.length>1)throw Error(file+" writes more than one robots tag");
  return tags[0]?.["content"] as string|undefined;
 }
