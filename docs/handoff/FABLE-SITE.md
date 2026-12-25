@@ -606,6 +606,30 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
     - Left: the offers page's set-collage `sizes`; `section-filter.ts`'s index is no longer used by the grid (kept with its
       test; for the consistency review to remove or reuse).
 
+    Step 26 merged (PR 775, `verify`, `database`, `responsive` green).
+27. **Final consistency review** (a helper; combined here with step 26; six page types looked at 390 px after combining).
+    Document: `docs/handoff/CONSISTENCY-REVIEW-2026-12-26.md` (inventory, glossary, the fact sentences per country);
+    component inventory added to `docs/DESIGN-SYSTEM.md`.
+    - One set of parts: 13 duplicates merged (three top strips into `TopStrip`; six breadcrumbs into `Crumbs`, always
+      starting at «الرئيسية»; one facts box `DoorFacts` on product and set pages; three question lists into
+      `QuestionList`; one icon per fact `FACT_ICON`; one stand-alone link style `ym-link`). About 20 hand-sized headings
+      now use `ym-h1/2/3`.
+    - One voice: 18 strings nothing read were removed per store (886 to 868), none reworded; the dictionary guard gained
+      `ONE_WORD` (forbidden synonyms for one thing).
+    - Dead code removed: `src/components/ui/` (46 unused files), `hooks/use-mobile.tsx`, `lib/utils.ts`, two CSS rules.
+      85 files, +513 / -4,585 lines.
+    - Visible: paths start «الرئيسية» instead of the brand name; headings share sizes and the berry colour; the set page
+      gets the product page's facts rows; questions are one joined card; stand-alone links are berry and underlined;
+      daily-offer cards match product card sizes.
+    - Tests: 214 files, 1,726 pass (new `consistency.test.tsx`, 23 tests); seven guards; local browser QA 25 of 25.
+    - Left, marked PENDING in the consistency test: the cart page (no `Crumbs`, its h1 size, its payment and returns
+      icons, two hand-styled links) and two hand-underlined buttons in the section grid. 22 labels repeated across
+      dictionaries are held equal by a test, not merged. The five-store structure comparison covered server-rendered
+      HTML only.
+    - **Owner questions**: show the "delivers only inside <country>" notice on the home and product pages too? Should the
+      cart's path say «السلة» instead of «سلة يومياتي»? Keep or remove the unread `shop.orderConfirmButton`? The top strip
+      says «الدفع عند الاستلام» (short form) while sentences say «الدفع نقدًا عند الاستلام»: add «نقدًا» to the strip?
+
 - **Wave 2 (started 25 Dec)**: Snap Pixel and Conversions API; brand configuration; product page template with in-app speed;
   the 3,200-product fixture and speed numbers (still running from wave 1).
 
