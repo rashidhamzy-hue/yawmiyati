@@ -1,7 +1,7 @@
 import {CatalogUnavailable} from "./CatalogUnavailable";
 import {pageCopy} from "@/lib/store/page-copy";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
-import {lazy,Suspense,useEffect,useState} from "react";
+import {lazy,Suspense,useEffect,useMemo,useState} from "react";
 import {ArrowLeft,ArrowUpLeft,ChevronDown,Heart,Package,Search,Sparkles,Truck,HandCoins,RotateCcw} from "lucide-react";
 import {img} from "@/lib/store/images";
 import {editorialSrcSet} from "@/lib/store/editorial-srcset";
@@ -19,7 +19,8 @@ import {SafePart} from "./SafePart";
 import {ApprovedCatalogBrowser,ApprovedProductGallery} from "@/lib/store/ApprovedProductExperience";
 import {smartCatalogSearch} from "@/lib/store/smart-search";
 import {type MarketCode} from "@/lib/store/markets";
-import {fetchPublicCatalog,fetchPublicDetail,fetchPublicSearch,formatListingPrice,type PublicListing,type PublicDetail} from "@/lib/store/public-catalog";
+import {fetchPublicDetail,fetchPublicSearch,type PublicListing,type PublicDetail} from "@/lib/store/public-catalog";
+import {readCatalogView} from "@/lib/store/catalog-view-client";
 import type {ProductSeo} from "@/lib/seo/route-head";
 const withoutPage=(x:ProductSeo):PublicDetail=>{const {page:_page,...rest}=x;return rest;};
 import {previewCatalogActive,useOfferVersions} from "@/lib/store/offer-source";
@@ -61,7 +62,7 @@ function BrowseProducts({market}:{market:MarketCode}){
 function ShopCard({item,market,image}:{item:PublicListing;market:MarketCode;image?:{url:string;alt:string}|null}){
  return <ProductTile item={item} market={market} image={image}/>;
 }
-export function MarketPreview({market,slug,searchOnly=false,initialSearch="",initial=null,initialRows=null}:{market:MarketCode;slug?:string;searchOnly?:boolean;initialSearch?:string;initial?:ProductSeo|null;initialRows?:PublicListing[]|null}){
+export function MarketPreview({market,slug,searchOnly=false,initialSearch="",initialPage=1,initial=null}:{market:MarketCode;slug?:string;searchOnly?:boolean;initialSearch?:string;/** The search page: `?page=N` of the results. */initialPage?:number;initial?:ProductSeo|null}){
  // The product the server already read for the page's SEO (route loader): the first HTML is the finished product page,
  // with no loading step and no layout jump (3 Dec: product page Lighthouse 59, layout shift 0.328).
  const [seededFor]=useState<string|null>(()=>slug&&initial?slug:null);
@@ -69,13 +70,15 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
  // hydration, so the server's HTML and the first client render agree (Sentry YAWMIYATI-STOREFRONT-4, 10 Dec 2026).
  const [previewMode,setPreviewMode]=useState(false);
  useEffect(()=>{setPreviewMode(previewCatalogActive());},[]);
- const [rows,setRows]=useState<PublicListing[]|null>(initialRows),[detail,setDetail]=useState<PublicDetail|null>(()=>slug&&initial?withoutPage(initial):null);
+ const [rows,setRows]=useState<PublicListing[]|null>(null),[detail,setDetail]=useState<PublicDetail|null>(()=>slug&&initial?withoutPage(initial):null);
  // A pack folded into one product card: its old link moves to the card (the server answers 301 on a fresh load).
  useEffect(()=>{if(detail?.movedFrom&&detail.movedFrom===slug)window.location.replace(`/${market}/p/${encodeURIComponent(detail.slug)}`);},[detail,slug,market]);
  const [detailDone,setDetailDone]=useState(()=>!!(slug&&initial));
  const [visibleCount,setVisibleCount]=useState(16);
  const [term,setTerm]=useState(initialSearch),[error,setError]=useState(false),[attempt,setAttempt]=useState(0);
  const [remoteSearch,setRemoteSearch]=useState<{query:string;rows:PublicListing[]}|null>(null);
+ // The home page's products arrive already in the home page's order (the shelves' products only: catalog-views.ts, `homeView`).
+ const [curated,setCurated]=useState(false);
  
  const path="/"+market;
  const experience=marketExperience[market];
@@ -99,40 +102,43 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
    setError(false);
    const listings=offers.versions.map(offerListing);
    const version=slug?offers.versions.find(v=>v.slug===slug):undefined;
-   setRows(listings);
+   setCurated(false);setRows(listings);
    setDetail(version?{...offerListing(version),description:version.description}:null);
    return;
   }
   if(previewCatalogActive()||!origin||!key)return;
-  // The search page arrives with its products (read by the server).
+  // The search page asks for its own results, one page at a time (ApprovedCatalogBrowser): nothing is read here.
+  if(searchOnly&&!slug)return;
   let active=true;
-  if(initialRows&&!slug&&attempt===0){
-   // One quiet read brings the seeded products up to date; the grid is never blanked for it.
-   fetchPublicCatalog(origin,key,market).then(data=>{if(active)setRows(now=>now&&now.length===data.length&&JSON.stringify(now)===JSON.stringify(data)?now:data);}).catch(()=>undefined);
-   return()=>{active=false};
-  }
   setError(false);setRows(null);
   const seeded=!!slug&&seededFor===slug&&attempt===0;
   if(!seeded){setDetail(null);setDetailDone(false);}
-  const task=slug?Promise.all([seeded?Promise.resolve():fetchPublicDetail(origin,key,market,slug).then(d=>{if(active){setDetail(d);setDetailDone(true);}}),fetchPublicCatalog(origin,key,market).then(items=>{if(active)setRows(items);}).catch(()=>{if(active)setRows([]);})]).then(()=>{})
-   :fetchPublicCatalog(origin,key,market).then(data=>{if(active)setRows(data);});
+  // No page reads the whole catalogue (25 Dec 2026): a product page asks for what stands under the product, the home
+  // page for its shelves' products. One request each; the Worker works them out from its copy of the catalogue.
+  const task=slug?Promise.all([seeded?Promise.resolve():fetchPublicDetail(origin,key,market,slug).then(d=>{if(active){setDetail(d);setDetailDone(true);}}),readCatalogView(market,"related",{slug}).then(view=>{if(active){setCurated(false);setRows(view.rows);}}).catch(()=>{if(active)setRows([]);})]).then(()=>{})
+   :readCatalogView(market,"home",{}).then(view=>{if(active){setCurated(true);setRows(view.rows);}});
   task.catch(()=>{if(active)setError(true);});
   return()=>{active=false};
- },[market,slug,attempt,offers,seededFor]);
+ },[market,slug,attempt,offers,seededFor,searchOnly]);
  useEffect(()=>{
   if(previewCatalogActive()||offers.state!=="off"||!origin||!key||!rows||slug||term.trim().length<2)return;
   let alive=true;
   const timer=setTimeout(()=>{void fetchPublicSearch(origin,key,market,term).then(result=>{if(alive)setRemoteSearch({query:term,rows:result});}).catch(()=>{if(alive)setRemoteSearch(null);});},280);
   return()=>{alive=false;clearTimeout(timer);};
  },[market,rows,slug,term,offers.state]);
- const localMatches=rows?(term.trim()?smartCatalogSearch(term,rows,100):!searchOnly&&!slug?curateCatalog(byRank(rows),experience.categoryOrder):rows):[];
+ // Worked out when the products or the word change, not on every render (25 Dec 2026: 11 ms a render at 3,200 products).
+ const localMatches=useMemo(()=>rows?(term.trim()?smartCatalogSearch(term,rows,100):!searchOnly&&!slug&&!curated?curateCatalog(byRank(rows),experience.categoryOrder):rows):[],[rows,term,searchOnly,slug,curated,experience]);
  useEffect(()=>setVisibleCount(16),[market,term]);
  const remoteMatches=remoteSearch?.query===term?remoteSearch.rows:[];
  const matchedIds=new Set(localMatches.map(x=>x.listing_id));
  const matching=[...localMatches,...remoteMatches.filter(x=>!matchedIds.has(x.listing_id))];
  const homePage=!searchOnly&&!slug;
  // The first shelf arrives with the page (read by the server); the rest of the home page follows once the catalogue is read.
- const homePicks=usePageSeed(market)?.homePicks;
+ const pageSeed=usePageSeed(market),homePicks=pageSeed?.homePicks;
+ // The search page (the live store): its results come one page at a time; the first page came with the HTML when the server read it.
+ const liveSearch=searchOnly&&!slug&&offers.state==="off"&&!!origin&&!!key;
+ const searchSeed=pageSeed?.search&&pageSeed.search.q===initialSearch?pageSeed.search:null;
+ const shelfSections=useMemo(()=>orderedCategories.map(c=>({slug:c.slug,name:c.name})),[orderedCategories]);
  // Home merchandising needs the real catalogue: the picks the server read (first HTML), then the whole ranked list.
  const homeRows=homePage&&offers.state==="off"&&!error&&!term.trim()?(rows?localMatches:homePicks??null):null;
  const firstShelf=homeRows&&homeRows.length>=HOME_FIRST_SHELF_MIN?homeRows.slice(0,HOME_FIRST_SHELF):null;
@@ -190,8 +196,9 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
     {slug&&<nav aria-label={pc.crumbPath} className="mb-4 flex flex-wrap items-center gap-2 text-xs font-bold text-muted-foreground sm:text-sm"><a href={path} className="inline-flex min-h-11 items-center text-primary hover:underline">{pc.crumbHome}</a><span aria-hidden="true">/</span>{(()=>{const categorySlug=offerVersion?.category_slug??detail?.approved_category_slugs?.[0]??null;const category=categorySlug?storeSection(market,categorySlug):null;return category?<><a href={path+"/c/"+category.slug} className="inline-flex min-h-11 items-center text-primary hover:underline">{category.name}</a><span aria-hidden="true">/</span></>:<><a href={path+"/search"} className="inline-flex min-h-11 items-center text-primary hover:underline">{pc.allProducts}</a><span aria-hidden="true">/</span></>;})()}<span aria-current="page" className="line-clamp-1 max-w-[55vw] text-foreground">{detail?.title??offerVersion?.title??pc.productDetails}</span></nav>}
     {/* The shelf's name stands here only while it has no shelf under the opening picture (no catalogue yet, or none at all). */}
     {homePage&&!firstShelf&&<div className="flex flex-wrap items-end justify-between gap-5"><h2 className="ym-h2">{experience.collectionTitle}</h2></div>}
-    {searchOnly&&(!rows||error||!origin||!key)&&<div className="mb-5 space-y-3"><p className="text-2xs font-extrabold text-primary">{shopName}</p><h1 className="font-display text-2xl font-extrabold sm:text-3xl">{pc.allProducts}</h1><label className="block text-sm font-bold">{pc.searchProducts}<input type="search" aria-label={pc.searchProductsLabel} maxLength={120} value={term} onChange={e=>setTerm(e.target.value)} placeholder={pc.searchByName} className="field mt-2 min-h-12 w-full"/></label></div>}
-    {searchOnly&&rows!==null&&!error?<ApprovedCatalogBrowser market={market} products={rows} initialQuery={initialSearch} images={Object.fromEntries(rows.map(row=>[row.listing_id,imageFor(row)]))}/>:browseEmpty?<BrowseProducts market={market}/>:homePage&&error?<><BrowseProducts market={market}/><div role="alert" className="mx-auto max-w-7xl px-4 pb-6 text-center text-sm text-muted-foreground"><p>{pc.refreshFailed}</p><button type="button" className="btn-outline btn-compact mt-3" onClick={()=>setAttempt(v=>v+1)}>{pc.retry}</button></div></>:offers.state==="off"&&(!origin||!key)?<EmptyProducts title={pc.emptyTitle} message={pc.emptyText}/>
+    {searchOnly&&!liveSearch&&(!rows||error||!origin||!key)&&<div className="mb-5 space-y-3"><p className="text-2xs font-extrabold text-primary">{shopName}</p><h1 className="font-display text-2xl font-extrabold sm:text-3xl">{pc.allProducts}</h1><label className="block text-sm font-bold">{pc.searchProducts}<input type="search" aria-label={pc.searchProductsLabel} maxLength={120} value={term} onChange={e=>setTerm(e.target.value)} placeholder={pc.searchByName} className="field mt-2 min-h-12 w-full"/></label></div>}
+    {liveSearch?<ApprovedCatalogBrowser market={market} initialQuery={initialSearch} initialPage={searchSeed?searchSeed.page:initialPage} first={searchSeed?.view??null}/>
+    :searchOnly&&rows!==null&&!error?<ApprovedCatalogBrowser market={market} products={rows} initialQuery={initialSearch} images={Object.fromEntries(rows.map(row=>[row.listing_id,imageFor(row)]))}/>:browseEmpty?<BrowseProducts market={market}/>:homePage&&error?<><BrowseProducts market={market}/><div role="alert" className="mx-auto max-w-7xl px-4 pb-6 text-center text-sm text-muted-foreground"><p>{pc.refreshFailed}</p><button type="button" className="btn-outline btn-compact mt-3" onClick={()=>setAttempt(v=>v+1)}>{pc.retry}</button></div></>:offers.state==="off"&&(!origin||!key)?<EmptyProducts title={pc.emptyTitle} message={pc.emptyText}/>
     :error?<div className="min-h-[20rem]"><CatalogUnavailable market={market} level={slug?"h1":"h2"} onRetry={()=>setAttempt(v=>v+1)}/></div>
     :rows===null&&homePage&&homePicks?.length&&offers.state==="off"?null
     :rows===null&&!(slug&&detail&&offers.state==="off")?<div className="mt-6 min-h-[33rem] sm:min-h-[24rem]"><GridSkeleton count={4}/></div>
@@ -202,8 +209,8 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
       {rows&&<SafePart name="recommendations"><Suspense fallback={null}><ProductRecommendations market={market} current={detail} rows={rows}/></Suspense></SafePart>}</div>
     :!detailDone?<div className="mt-6 min-h-[33rem] sm:min-h-[24rem]"><GridSkeleton count={4}/></div>
     :<EmptyProducts title={pc.notInStoreTitle} message={pc.notInStoreText}/>
-    :matching.length?<>{offerVersions&&<div className="mt-5"><FixtureNotice/></div>}{homePage&&!term.trim()&&!offerVersions?<HomeShelves market={market} rows={matching} categories={orderedCategories.map(c=>({slug:c.slug,name:c.name}))} shownAbove={firstShelf?firstShelf.length:0}/>:<><div className={"mt-6 "+gridClass}>{matching.slice(0,visibleCount).map((item,i)=><ShopCard key={item.listing_id} item={item} market={market} image={imageFor(item)}/>)}</div>{matching.length>visibleCount&&<div className="mt-8 text-center"><p className="mb-3 text-xs text-muted-foreground">{sc.shownOf(Math.min(visibleCount,matching.length),matching.length)}</p><button type="button" data-load-more="" className="btn-outline" onClick={()=>setVisibleCount(n=>n+16)}>{pc.loadMore}</button></div>}</>}</>
-    :<EmptyProducts title={rows.length?pc.noMatchTitle:pc.startTitle} message={rows.length?pc.tryOtherWord:pc.browseIdea}/>}
+    :matching.length?<>{offerVersions&&<div className="mt-5"><FixtureNotice/></div>}{homePage&&!term.trim()&&!offerVersions?<HomeShelves market={market} rows={matching} categories={shelfSections} shownAbove={firstShelf?firstShelf.length:0}/>:<><div className={"mt-6 "+gridClass}>{matching.slice(0,visibleCount).map((item,i)=><ShopCard key={item.listing_id} item={item} market={market} image={imageFor(item)}/>)}</div>{matching.length>visibleCount&&<div className="mt-8 text-center"><p className="mb-3 text-xs text-muted-foreground">{sc.shownOf(Math.min(visibleCount,matching.length),matching.length)}</p><button type="button" data-load-more="" className="btn-outline" onClick={()=>setVisibleCount(n=>n+16)}>{pc.loadMore}</button></div>}</>}</>
+    :<EmptyProducts title={rows?.length?pc.noMatchTitle:pc.startTitle} message={rows?.length?pc.tryOtherWord:pc.browseIdea}/>}
    </section>
    {!slug&&!searchOnly&&<>
     <section data-home-banners="" className="mx-auto grid max-w-7xl grid-cols-2 gap-3 px-4 pt-3 sm:gap-5 sm:px-6 lg:px-8">

@@ -93,6 +93,20 @@ const answers={
  },
  public_product_page:b=>pagePictures(read(`public_product_page.${b.p_store}.${b.p_slug}.json`)??derivedPage(b.p_store,b.p_slug)),
  public_catalog_detail:b=>read(`public_catalog_detail.${b.p_store}.${b.p_slug}.json`)??derivedDetail(b.p_store,b.p_slug),
+ // The database's own search (migration 20261204090000), in its shape: listing_id, slug, title, price_minor, currency,
+ // relevance (100 the title itself, 75 the title starts with it, 55 the title holds it, 25 only the page's text holds it),
+ // best first, then slug; p_limit 1 to 60 (24 when absent); a word under 2 or over 120 characters is refused.
+ // SEARCH_FAIL=1 makes it fail, to try the storefront's fallback.
+ public_catalog_search:b=>{
+  const q=String(b.p_query??"").trim().toLowerCase();
+  if(process.env.SEARCH_FAIL==="1"||q.length<2||q.length>120)return {__status:400,code:"22023",message:"invalid_public_catalog_search"};
+  const rows=wholeCatalog(b.p_store)?.rows??[0,50,100,150,200,250].flatMap(o=>read(`public_catalog.${b.p_store}.${o}.json`)??[]);
+  const text=r=>{const d=read(`public_catalog_detail.${b.p_store}.${r.slug}.json`);return String(d?.[0]?.description??"").toLowerCase();};
+  const small=rows.length<=400;
+  return rows.map(r=>{const t=String(r.title).toLowerCase();return {r,score:t===q?100:t.startsWith(q)?75:t.includes(q)?55:small&&text(r).includes(q)?25:0};})
+   .filter(x=>x.score>0).sort((a,b2)=>b2.score-a.score||(a.r.slug<b2.r.slug?-1:a.r.slug>b2.r.slug?1:a.r.listing_id<b2.r.listing_id?-1:1))
+   .slice(0,clamp(b.p_limit,1,60,24)).map(({r,score})=>({listing_id:r.listing_id,slug:r.slug,title:r.title,price_minor:r.price_minor,currency:r.currency,relevance:score}));
+ },
  // CHECKOUT_ON=1 draws the order form locally (nothing is ever sent: there is no order function here).
  order_checkout_state:b=>process.env.CHECKOUT_ON==="1"?{market:b.p_store,checkout:true}:{market:b.p_store,checkout:false},
 };
@@ -164,9 +178,10 @@ const handler=(req,res)=>{
   if(process.env.QUIET!=="1")console.log(make?"[mock]":"[mock] not answered:",fn??req.url,JSON.stringify(args).slice(0,90));
   counts[fn??"other"]=(counts[fn??"other"]??0)+1;
   const send=()=>{
-   const text=JSON.stringify(make?make(args):null);
+   const answer=make?make(args):null,status=answer&&answer.__status?answer.__status:200;
+   const text=JSON.stringify(status===200?answer:{code:answer.code,message:answer.message});
    bytes[fn??"other"]=(bytes[fn??"other"]??0)+Buffer.byteLength(text);
-   res.writeHead(200,{...cors,"content-type":"application/json; charset=utf-8"});res.end(text);
+   res.writeHead(status,{...cors,"content-type":"application/json; charset=utf-8"});res.end(text);
   };
   if(slowMs>0)setTimeout(send,slowMs);else send();
  });

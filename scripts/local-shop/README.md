@@ -43,8 +43,12 @@ FIXTURES=fixtures-big LOCAL_PICTURES=1 TLS_KEY=$D/key.pem TLS_CERT=$D/cert.pem n
   holds `public_catalog.<store>.json` (the whole catalogue in one file) is paged as the real `public_catalog` pages it:
   ordered by slug, `p_limit` 1 to 100 (50 when absent), `p_offset` 0 to 10,000. A product without a page file gets a page
   and a detail derived from one of the store's real pages (its own id, title, section, price flags and three placeholder
-  pictures; the text under the title is the real page's). `public_catalog_search` is not answered (as before): the
-  storefront then searches in the browser only. Without `FIXTURES` nothing changes.
+  pictures; the text under the title is the real page's). `public_catalog_search` is answered from the same files, in the
+  migration's shape (listing_id, slug, title, price_minor, currency, relevance: 100 the title itself, 75 it starts with the
+  words, 55 it holds them, 25 only the page's text holds them; best first, then slug; `p_limit` 1 to 60; a word under 2
+  characters is refused). `SEARCH_FAIL=1` makes it fail, to try the storefront's fallback. The Worker's own views
+  (`/api/public/view/<kind>`: home, section, search, related, rows, offers, sections) are worked out by the storefront
+  from the catalogue the stand-in sends; the stand-in knows nothing about them. Without `FIXTURES` nothing changes.
 - `LOCAL_PICTURES=1`: every product picture in every answer becomes a placeholder the stand-in makes itself (eight tints,
   about 22 KB at 360 px and 90 KB full size, PNG), so a speed run asks neither the supplier's media host nor the real
   bucket for anything. `SLOW_MS=40` delays each answer; `QUIET=1` stops the per-request log lines;

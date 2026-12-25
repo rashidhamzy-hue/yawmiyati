@@ -143,13 +143,22 @@ function typoScore(raw:string,words:readonly string[]){
  * several words may be answered by products holding at least half of them in the title when no title holds them all. A one-letter typo is forgiven
  * only when nothing else answers. Never a semantic/LLM backend; never manufactures missing products.
  */
+// A title is folded and split into words once per product, not once per search (25 Dec 2026: at 3,200 products every
+// keystroke folded every title again, 46 to 56 ms a word on a desktop core). Kept by the product row itself, so a new
+// catalogue read starts clean and nothing outlives its rows; the words are the very same the search computed before.
+const titleIndex=new WeakMap<PublicListing,{raw:string;title:string;words:string[]}>();
+function indexedTitle(listing:PublicListing){
+ let hit=titleIndex.get(listing);
+ if(!hit||hit.raw!==listing.title){const title=searchText(listing.title);hit={raw:listing.title,title,words:title.split(" ")};titleIndex.set(listing,hit);}
+ return hit;
+}
 export function smartCatalogSearch(query:string,listings:readonly PublicListing[],limit=40){
  if(!Number.isSafeInteger(limit)||limit<1||limit>100)throw Error("Invalid search limit");
  const qs=tokens(query);
  if(!qs.length)return [...listings].slice(0,limit);
  const phrase=qs.join(" ");
  const rows=listings.map(listing=>{
-  const title=searchText(listing.title),words=title.split(" ");
+  const {title,words}=indexedTitle(listing);
   const inTitle=qs.map(q=>titleScore(q,words));
   const inSection=qs.map((q,i)=>inTitle[i]?0:sectionScore(q,listing.approved_category_slugs));
   return {listing,title,words,inTitle,inSection,titled:inTitle.filter(Boolean).length,covered:qs.filter((_,i)=>inTitle[i]||inSection[i]).length};

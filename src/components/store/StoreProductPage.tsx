@@ -7,7 +7,8 @@ import type {PublicDetail} from "@/lib/store/public-catalog";
 import type {ProductSeo} from "@/lib/seo/route-head";
 import {useOfferVersions} from "@/lib/store/offer-source";
 import {storeSection} from "@/lib/store/sections";
-import {catalogConfig,useStoreCatalog} from "@/lib/store/store-catalog";
+import {catalogConfig} from "@/lib/store/store-catalog";
+import {useCatalogRows} from "@/lib/store/catalog-view-client";
 import {ReleasedEditorial} from "./EditorialPage";
 import {ReleasedProductPage} from "./ReleasedProductPage";
 import {SafePart} from "./SafePart";
@@ -17,7 +18,7 @@ import {SafePart} from "./SafePart";
  * (`MarketPreview`: the home page, its shelves, today's offers, search, the preview catalogue), so a visitor arriving
  * from an advertisement downloaded all of that before she could press the buy button. This frame carries only what a
  * product page shows: the strip, the header, the page, the footer. Everything that is not on the first screen comes later:
- *  - similar products and "complete the set" (and the catalogue they are picked from) load when she scrolls near them;
+ *  - similar products and "complete the set" load when she scrolls near them (one request for those products only);
  *  - the plain page for a product without an approved page, and the whole storefront component for the rare cases it
  *    still handles (the server could not read the product, the preview catalogue, offer fixtures), load only then.
  * What she sees is the same page for every visitor, however she arrived.
@@ -36,7 +37,8 @@ function LaterRecommendations({market,detail}:{market:MarketCode;detail:PublicDe
   const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setNear(true);io.disconnect();}},{rootMargin:"900px 0px"});
   io.observe(el);return()=>io.disconnect();
  },[near]);
- const catalog=useStoreCatalog(market,near);
+ // What stands under the product (its own row, what completes it, its similar products): one request, not the catalogue.
+ const catalog=useCatalogRows(market,"related",{slug:detail.slug},near);
  const rows=near&&catalog.state==="ready"?catalog.rows:null;
  return <div ref={mark} data-recommendations-slot="">{rows&&rows.length>0&&<SafePart name="recommendations"><Suspense fallback={null}><ProductRecommendations market={market} current={detail} rows={rows}/></Suspense></SafePart>}</div>;
 }
