@@ -361,6 +361,23 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
     - Notes: Iraqi dinar amounts follow `markets.ts` (3 minor digits). With ads on and no PostHog key the consent prompt will
       appear. Purchase relies on `sendBeacon` just before the page changes. Graph API version pinned at v21.0.
     - Tests: 196 files, 1,381 pass; tsc errors 2,089 (2,153 before).
+16. **The owner's decisions of 25 December, applied** (a helper, corrected once and reviewed here; record in section 10 of
+    `WORDS-AUDIT-2026-12-25.md`).
+    - Returns, Egypt and Iraq: only the confirmed 14 days for a defective or different product; replacement and "keep the
+      invoice" removed; README in step. Left for the owner: Saudi Arabia's «وحقوقك النظامية محفوظة».
+    - Payment: «الدفع نقدًا عند الاستلام فقط. الدفع الإلكتروني غير متاح عبر الموقع.»; the order thanks line and the footer
+      description say «نقدًا» too.
+    - Assistant (site, WhatsApp, edge function): a question that asks for health advice, treatment, suitability or safety, or
+      names only a condition, gets «لا أستطيع تقديم نصيحة صحية، والأفضل أن تسأل الطبيب…» and no products. A request for a
+      product type that names a body part or condition («مدلّك لآلام الظهر», «وسادة للحامل») gets products with the ordinary
+      line and no health word (the helper's first version refused these; corrected to the owner's rule). 25 and 22 test questions.
+    - Shopping feeds: `g:brand` removed; `brand_verified` and `verifiedBrand()` are the hook for a confirmed brand (it refuses
+      the store's name). **For the products session**: supply `brand_verified` only for a product confirmed genuine.
+    - Delivery times: the only written record is `docs/archive/SUPPLIER-POLICIES-2026-11-20.md` (supplier policies the owner
+      supplied, "not independently revalidated"). On it Saudi Arabia, UAE and Egypt keep their times; Oman and Iraq show none.
+      **Owner asked whether that record counts as confirmed.**
+    - Preview catalogue: `previewCatalogAllowed(host, ownerSignedIn)`: ignored on the production address for a visitor.
+    - Standalone 500 page: brand colours, the five stores, noindex, no outside request.
 
 ## Daily reports
 
