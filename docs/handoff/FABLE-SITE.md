@@ -519,6 +519,25 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
       photographs: keep? The cart summary shows the short returns line: keep?
     - Left: unused dictionary strings (`infoAlt*`, `chooserCod`, `deliversIn`, `searchTitle`) for the consistency review.
 
+    Step 22 merged (PR 768, `verify`, `database`, `responsive` green).
+23. **Accessibility and right-to-left pass** (a helper, reviewed here). Document: `docs/handoff/ACCESSIBILITY-RTL-2026-12-26.md`
+    (method, counts per rule and page type, what is left, an 8-step VoiceOver / TalkBack checklist for the owner).
+    - Measured on 97 pages (19 page types in five stores, the chooser, the root 404) at 320, 360, 390, 430, 1280 (and 1440
+      after), local build on fixtures. axe (WCAG 2.1 A and AA): 533 serious to 0 (cart link names; the facts list); contrast
+      0 throughout. Tap targets under 44 px on phones: 1,595 to 0 (desktop 1,785 to 1,115: footer and menu links stay
+      pointer-sized). Fields under 16 px on phones: 80 to 0. Captures with no h1: 25 to 0. Physical left/right classes: 16
+      to 0. Seven bidi fixes (prices, phone numbers, ranges inside Arabic sentences).
+    - Fixed: the phone menu, the assistant, search and the enlarged picture hold Tab, close on Escape and give focus back;
+      the order bar's safe-area sides were swapped (a real fault on notched phones); cart links say the count once; the
+      load-error page has an h1; scrolls started by code follow "reduce motion".
+    - Visible: sort and price fields are 16 px on phones; «16 من 40» replaces «16 / 40»; some one-line links are 4 to 8 px
+      taller; the cart's "decrease" at quantity 1 is named «حذف».
+    - New guard in CI: `node scripts/check-rtl.mjs --check` (no physical-direction classes in the storefront).
+    - Tests: 209 files, 1,652 pass; seven guards pass; local browser QA 25 of 25.
+    - Not checked: a real screen reader, real phones, real pictures' alt text, the live site.
+    - **Owner questions**: desktop footer links at 44 px (a taller footer)? The tab bar's «الأقسام»: a link or a button?
+      Mirror the delivery-truck icon for right-to-left?
+
 - **Wave 2 (started 25 Dec)**: Snap Pixel and Conversions API; brand configuration; product page template with in-app speed;
   the 3,200-product fixture and speed numbers (still running from wave 1).
 

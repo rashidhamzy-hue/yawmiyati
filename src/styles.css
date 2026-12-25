@@ -226,6 +226,11 @@
 @utility btn-photo-outline { background: transparent; color: var(--photo-foreground); border-color: color-mix(in oklab, var(--photo-foreground) 60%, transparent);
   &:hover { background: color-mix(in oklab, var(--photo-foreground) 12%, transparent); }
 }
+/* A short text link that keeps its line (a breadcrumb, a link inside a notice) and is still pressed over 44 px: the
+   target is centred on the text, the text does not move. */
+@utility tap-area { position: relative;
+  &::after { content: ""; position: absolute; top: 50%; left: 50%; width: max(100%, 44px); height: 44px; transform: translate(-50%, -50%); } /* rtl-ok: centred on the text, the same in both directions */
+}
 @utility ym-card { border-radius: var(--r-card); border: 1px solid var(--border); background: var(--card); }
 @utility ym-chip {
   display: inline-flex; align-items: center; gap: .35rem; min-height: 28px; padding: 0 .7rem; border-radius: var(--r-pill);
@@ -260,7 +265,8 @@
 @utility ym-h3 { font-family: var(--font-display); font-weight: 700; color: var(--heading); font-size: clamp(1.125rem, 1rem + .5vw, 1.375rem); line-height: 1.45; }
 @utility ym-body { font-size: .9375rem; line-height: 1.9; color: var(--muted-foreground); }
 /* Prices in berry rose (1 Dec): the store's colour where the eye lands; an offer price keeps the saffron of --sale. */
-@utility ym-price { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--primary); }
+/* A price is one unit («109 ر.س»): isolated, so a number or a Latin word beside it can never reorder it. */
+@utility ym-price { font-weight: 700; font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--primary); unicode-bidi: isolate; }
 /* The price that leads a page (product page, offer page). */
 @utility ym-price-lg { font-size: 1.75rem; line-height: 1; }
 /* The wordmark in the header: black, El Messiri, growing with the phone's width. */
@@ -301,7 +307,8 @@ html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 /* Over a photograph the ring is the photograph's own light colour, and a menu row keeps it inside the row. */
 .btn-photo:focus-visible, .btn-photo-outline:focus-visible { outline-color: var(--photo-foreground); }
 .ym-menu-row:focus-visible { outline-offset: -2px; }
-.skip-link { position: fixed; z-index: 100; top: -100px; right: 12px; border-radius: var(--r-control); padding: 12px 18px; background: var(--primary); color: var(--primary-foreground); }
+/* On the start side (the right in this right-to-left store), where reading begins. */
+.skip-link { position: fixed; z-index: 100; top: -100px; inset-inline-start: 12px; border-radius: var(--r-control); padding: 12px 18px; background: var(--primary); color: var(--primary-foreground); }
 .skip-link:focus { top: 12px; }
 summary::-webkit-details-marker { display: none; }
 /* Footer link groups (StoreChrome.tsx, FooterGroup): closed accordions on phones; from 640 px the links always show,
@@ -382,7 +389,8 @@ summary::-webkit-details-marker { display: none; }
 /* The buy bar and the order bar: solid, above the home indicator, never see-through. */
 .ym-order-bar {
   position: fixed; inset-inline: 0; bottom: 0; z-index: 56; border-top: 1px solid var(--border); background: var(--background);
-  padding: .625rem max(1rem, env(safe-area-inset-left)) calc(env(safe-area-inset-bottom) + .625rem) max(1rem, env(safe-area-inset-right));
+  /* top, right, bottom, left: a notch is a physical side of the phone, so these two stay physical (they were swapped). */
+  padding: .625rem max(1rem, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + .625rem) max(1rem, env(safe-area-inset-left));
   box-shadow: var(--shadow-bar);
 }
 
