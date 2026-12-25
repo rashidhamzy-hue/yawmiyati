@@ -386,6 +386,17 @@ summary::-webkit-details-marker { display: none; }
   box-shadow: var(--shadow-bar);
 }
 
+/* The product gallery (ProductGallery.tsx). The frame's shape is fixed here, so the page never moves when a picture
+   arrives: a square; on the product page, on a short phone screen (an in-app browser, a small phone), 4:3, so the title,
+   the price and the buy bar share the first screen with the picture. The picture itself is always drawn whole. */
+.ym-gallery-frame { aspect-ratio: 1 / 1; }
+@media (max-width: 767px) and (max-height: 740px) { .ym-gallery-short { aspect-ratio: 4 / 3; } }
+/* Phones swipe the pictures and read the dots; the row of small pictures starts at 768 px. */
+@media (max-width: 767px) { [data-gallery-thumbs] { display: none; } }
+/* The enlarged picture: the whole screen, above every bar (a native modal dialog sits in the top layer). */
+.ym-photo-dialog { position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: var(--background); color: var(--foreground); }
+.ym-photo-dialog::backdrop { background: var(--photo-scrim); }
+
 /* The country bar fills the space the server kept for it (visitor-country.ts), whatever its text length. */
 .ym-country-slot { display: flex; flex-direction: column; }
 .ym-country-slot > * { flex: 1 0 auto; display: flex; flex-direction: column; }
