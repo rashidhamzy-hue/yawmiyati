@@ -59,7 +59,7 @@ if (mode === "system") {
     if (!d) { bad++; console.log(`?? ${r.id} is not in the dossier`); continue; }
     if (r.decision === "out") { if (!r.code || !r.reason) { bad++; console.log(`FIX ${r.id}: an "out" needs code and reason`); } else console.log(`out ${r.id} ${r.code}`); continue; }
     if (r.decision !== "in") { bad++; console.log(`FIX ${r.id}: decision must be in or out`); continue; }
-    const { photos: _p, videos: _v, earlier_decision: _e, ...facts } = d;
+    const { photos: _p, photos_in_sets: _s, videos: _v, earlier_decision: _e, ...facts } = d;
     const set: SetPiece[] = (d.bundle_contents ?? []).map((b: Any) => ({ sku: b.sku, quantity: Number(b.quantity ?? 1), name: b.name, about: b.about }));
     const cat = r.page?.category;
     const page = parseContent(r.page, { market: store as never, sourceText: JSON.stringify(facts) + " " + (r.photo_facts ?? []).join(" ") + " " + set.map((p) => p.quantity).join(" ") + " " + set.reduce((n, p) => n + p.quantity, 0), setPieces: set });
@@ -70,7 +70,7 @@ if (mode === "system") {
     if (/طبي(?:ة)?(?![\u0621-\u064A])|تخسيس|تنحيف|آلام|علاج|يعالج|شفاء|سيلوليت|حرق الدهون/.test(all.replace(/استشر طبيبك|إذا شعرت بألم/g, ""))) e.push("health claim word (rule 2)");
     const m = r.picture;
     if (!m || !Array.isArray(m.parts) || !m.parts.length || !m.alt) e.push("picture.parts and picture.alt are needed");
-    const known = new Set([...d.photos, ...d.videos, ...(d.bundle_contents ?? []).flatMap((b: Any) => b.photos)]);
+    const known = new Set([...d.photos, ...(d.photos_in_sets ?? []), ...d.videos, ...(d.bundle_contents ?? []).flatMap((b: Any) => b.photos)]);
     for (const p of m?.parts ?? []) if (!known.has(String(p.photo).replace(/#f\d+$/, ""))) e.push("picture from a photo that is not Taager's own for this product: " + p.photo);
     for (const g of r.gallery ?? []) if (!known.has(g)) e.push("gallery photo not in the data: " + g);
     if (e.length) { bad++; console.log(`FIX ${r.id}: ${e.join(", ")}\n  ${[...page.language_notes, ...page.removed_claims].join("\n  ")}`); } else console.log(`ok  ${r.id} ${page.title}`);

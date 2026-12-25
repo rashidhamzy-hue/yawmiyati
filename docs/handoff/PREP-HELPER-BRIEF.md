@@ -28,7 +28,7 @@ The aim is to sell a product whenever it can be sold honestly. `earlier_decision
 
 ## Pictures (Taager's own photos and frames only)
 `P=/home/user/yawmiyati/scripts/prep/pic.py` (a cut-out service is already running; never start another).
-1. `python3 $P raw raw-<id>.jpg <photo ids…>` then Read it. For a set also the photos of its pieces (`bundle_contents[].photos`; put `on_store.main_picture` first when there is one).
+1. `python3 $P raw raw-<id>.jpg <photo ids…>` then Read it. `photos_in_sets` are Taager's photos of sets that contain this very SKU: use one (cropped to this product) only when its own fail. For a set also the photos of its pieces (`bundle_contents[].photos`; put `on_store.main_picture` first when there is one).
 2. Best is a clean supplier photo as it is: whole product, no added text, price, badge or other logo, one picture, nothing shown that is not included: `"cut":"none"`.
    Otherwise clean one: `make` with `cut` main or all (product on white), `crop` (one view out of a collage, or the frame without its text band), `erase` (a badge beside the product, or on a plain background).
    Read boxes from `python3 $P big big.jpg <photo>` (10% grid) when you need them. `python3 $P frames f.jpg <video.mp4>` when no photo works.
