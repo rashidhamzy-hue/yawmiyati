@@ -20,9 +20,15 @@ The aim is to sell a product whenever it can be sold honestly. `earlier_decision
   `picture` (every photo and video frame tried; no honest picture of what arrives can be made); `unknown_contents` (the buyer could not know what arrives);
   `not_a_product` (a warranty, a service); `clothing_no_size`; `component_out` (a set with a piece that is itself out: name it).
 
+- **Verdicts already fixed, the same in every store**: anything with the Silver Crest name, a phone in the shape of a Nokia 3310, a tool in Makita's teal, DeWALT's yellow and black or
+  Milwaukee's red with that brand's shape, an Apple, Dyson or Bosch look-alike: `brand_copy`, also without a name on it. A known brand (Beauty of Joseon, EQQUAL BERRY, INTEX, Nokia…) shown only in the brand's own advertising
+  pictures, with nothing of Taager's own that proves it genuine: `brand_copy` too; say in the reason what would prove it. A nail gun that fires explosive charges, a staff or spray sold for
+  self-defence: `weapon` or `licence`. Blood-pressure, glucose and oxygen meters, dentures, hair-growth or hair-loss sprays and serums whose label promises it: `medicine` (a set with one: `component_out`). An appliance for another mains voltage than the country's (110 V only) and reading glasses with
+  no strength stated, and a plug-in "electricity saver" (its only selling point is false): `unknown_contents`.
+
 ## Pictures (Taager's own photos and frames only)
 `P=/home/user/yawmiyati/scripts/prep/pic.py` (a cut-out service is already running; never start another).
-1. `python3 $P raw raw-<id>.jpg <photo ids…>` then Read it. For a set also the photos of its pieces (`bundle_contents[].photos`; put `on_store.main_picture` first when there is one).
+1. `python3 $P raw raw-<id>.jpg <photo ids…>` then Read it. `photos_in_sets` are Taager's photos of sets that contain this very SKU: use one (cropped to this product) only when its own fail. For a set also the photos of its pieces (`bundle_contents[].photos`; put `on_store.main_picture` first when there is one).
 2. Best is a clean supplier photo as it is: whole product, no added text, price, badge or other logo, one picture, nothing shown that is not included: `"cut":"none"`.
    Otherwise clean one: `make` with `cut` main or all (product on white), `crop` (one view out of a collage, or the frame without its text band), `erase` (a badge beside the product, or on a plain background).
    Read boxes from `python3 $P big big.jpg <photo>` (10% grid) when you need them. `python3 $P frames f.jpg <video.mp4>` when no photo works.
@@ -39,6 +45,7 @@ The aim is to sell a product whenever it can be sold honestly. `earlier_decision
 - The sentence in system.txt that the store sells no fashion is out of date. For clothing, bags, watches and accessories set `category` to the nearest one the list has (beauty, or grooming for men) and `section_wanted":"fashion"`; for phones, tablets, cameras, audio and computer gear use home and `"section_wanted":"electronics"`.
 - No brand in a title unless it is printed on the product. Never "original", never a rating.
 - Clothing: the sizes from the data in specs.
+- When the data (or a supplier photo) says a product is not delivered to some provinces, one FAQ answer says so, naming them.
 - A figure you READ ON THE PRODUCT, its box or a supplier photo and use on the page goes into `photo_facts` as a short sentence ("الصورة 3: 1600 واط").
 
 ## Results file: a JSON array, one object per dossier product

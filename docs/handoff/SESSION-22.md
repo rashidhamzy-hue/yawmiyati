@@ -56,6 +56,18 @@ The working copy is outside the repository (it holds supplier costs) and is neve
    it is first asked for. Extended here: it also takes a list of recipes from `main` (`docs/handoff/session-22/pictures/<name>.json`, written by
    `scripts/prep/wave.py manifest`), and checks a stored file by the MD5 and size in its headers. It used to download every picture again, which counts as egress.
    Uploading does not. Room: 11 MB of 1 GB used; about 100 to 200 KB per new picture.
-6. **Iraq, batches 01, 02, 03 and 16 of 21** (`docs/handoff/session-22/iq-*.json`: decisions, pages, recipes, selling prices; no supplier cost): 68 products decided, 50 ready
-   (21 of them not featured), 18 out. 35 made pictures in `pictures/iq-1.json`. For the owner: 10149 and 10198 are nail guns that fire explosive charges; held as "may need a licence".
+6. **First upload done, 25 Dec 07:29 UTC**: run 51747159083, `pictures/iq-1.json`, 35 of 35 stored and checked by checksum, 0 failed, nothing downloaded.
+7. **Iraq, batches 01 to 07 and 16 of 21** (`docs/handoff/session-22/iq-*.json`: decisions, pages, recipes, selling prices; no supplier cost): 136 products decided, 95 ready
+   (38 of them not featured), 41 out. For the owner to overrule if wished: 10149 and 10198 (nail guns that fire explosive charges, "may need a licence"), 14085 (metal staff Taager sells
+   for self-defence), 12548 and 10900 (unbranded tools in Makita's look), 12954 (phone in the Nokia 3310's shape), 13670 and 13671 (Nokia phones with no proof they are genuine),
+   13623 and 14153 (heaters given as 110 V). Taager does not deliver some products to Erbil, Sulaymaniyah, Duhok and Diyala: their pages say so.
    Egress so far: about 25 MB of 250.
+8. **Iraq is finished (21 of 21 batches)**: 343 products decided, 247 ready (81 of them not featured), 96 out. Picture lists `pictures/iq-2.json` to `iq-5.json`. Changes on the way: the pieces of a set now fill the picture (rows of equal height, the largest
+   split wins), so batch 16's pictures are uploaded again; a set with exactly the contents of another one, or of one on sale, is found by `collate.py`; a single product
+   whose own photos fail may use Taager's photo of a set that contains the same SKU (`photos_in_sets`; the 360 degree camera 8983 and its pack came back this way).
+   More for the owner to overrule if wished: 20528 (cooler for insulin pens with no stated temperature), 20699 (plug-in "electricity saver"), 19364 (inverter with contradictory voltages),
+   15780 and 15895 (hair and beard growth), 17031 (INTEX bed, no proof it is genuine), 13696 (Breo scalp massager, the same).
+   Egress so far: about 25 MB of 250 (nothing more was read from Supabase; photos come from Taager's addresses).
+   20674 (solar box, no text at all) is out because set 21051 is the same box plus a separate panel; 21051 is ready.
+9. **Egypt started**: batches 01 and 02 of 36 done, 30 ready. Sizes of one garment with their own SKU are kept as separate products with the size in the title (986 to 990); the look-alike hold
+   will stop them on publishing and needs a "different size" verdict in `store_duplicate_reviews`.

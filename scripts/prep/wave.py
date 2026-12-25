@@ -20,7 +20,7 @@ def plain(r):
     return len(p) == 1 and p[0].get("cut", "main") == "none" and not p[0].get("crop") and not p[0].get("erase") and p[0].get("n", 1) == 1 and RAW.fullmatch(p[0]["photo"]) and not r["picture"].get("small")
 def pid(store, r):
     if plain(r): return r["picture"]["parts"][0]["photo"]
-    return "studio-" + str(uuid.uuid5(uuid.NAMESPACE_URL, f"yawmiyati/{store}/{r['id']}/" + json.dumps(r["picture"]["parts"], sort_keys=True))) + ".jpg"
+    return "studio-" + str(uuid.uuid5(uuid.NAMESPACE_URL, f"yawmiyati/{store}/{r['id']}/" + json.dumps(r["picture"]["parts"], sort_keys=True) + ("/rows" if sum(p.get("n", 1) for p in r["picture"]["parts"]) > 1 else ""))) + ".jpg"
 def item(store, r, vid):
     first = pid(store, r); g = [x for x in dict.fromkeys(r.get("gallery") or []) if x != first and RAW.fullmatch(x)][:6]
     nums = sorted({float(x) if "." in x else int(x) for x in re.findall(r"\d+(?:\.\d+)?", " ".join(re.sub(r"الصور(?:ة|تان|تين)?\s*[\d و،,-]+:", " ", f) for f in r.get("photo_facts") or []))})
