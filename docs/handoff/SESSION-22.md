@@ -88,3 +88,4 @@ The working copy is outside the repository (it holds supplier costs) and is neve
 16. **On sale already, for the owner**: Egypt 13497 is sold as a hot-air hair brush (Taager's text and photos), but Taager's Arabic name for it is now "camping stove": ask Taager which one ships before any order.
     It is also the Revlon One-Step shape that new products are now left out for.
 17. `twins.py` also lists equal Taager names: it found 11054 (= 16064) and 10865 (= 11178, on sale), whose photos differ too much in size for the prints. 14903 (= 15766) was seen by eye.
+18. **Egypt pictures stored**: `eg-1` 17 of 17, `eg-2` 38 of 38, `eg-3` 38 of 38, 0 failed (one run hung on installing ffmpeg and was cancelled and started again). Nothing is read from Supabase for this; egress estimate unchanged.
