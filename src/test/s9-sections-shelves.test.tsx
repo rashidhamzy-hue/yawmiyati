@@ -29,3 +29,18 @@ describe("home shelves",()=>{
   expect(new Set(links).size).toBe(links.length);
  });
 });
+
+describe("a shorter home page (25 Dec 2026)",()=>{
+ it("holds at most six shelves of six products, then four more picks",async()=>{
+  const {HOME_SHELVES,HOME_SHELF_ITEMS,HOME_MORE}=await import("../components/store/HomeShelves");
+  const slugs=["home","kitchen","beauty","kids","cleaning","organize","appliances","wellness"];
+  const rows=[...Array.from({length:8},(_,i)=>row(i,"home")),...slugs.flatMap((s,k)=>Array.from({length:12},(_,i)=>row(100+k*20+i,s)))];
+  const {container}=render(<HomeShelves market="ae" rows={rows} categories={slugs.map(s=>({slug:s,name:s}))} shownAbove={8}/>);
+  const rails=[...container.querySelectorAll(".ym-section")];
+  expect(rails.length).toBe(HOME_SHELVES);
+  for(const rail of rails)expect(rail.querySelectorAll("[data-product-tile]").length).toBeLessThanOrEqual(HOME_SHELF_ITEMS);
+  expect(container.querySelectorAll("[data-home-more] [data-product-tile]").length).toBe(HOME_MORE);
+  const ids=[...container.querySelectorAll("[data-product-tile]")].map(e=>e.getAttribute("data-slug"));
+  expect(new Set(ids).size).toBe(ids.length);
+ });
+});
