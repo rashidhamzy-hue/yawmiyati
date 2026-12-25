@@ -82,3 +82,5 @@ The working copy is outside the repository (it holds supplier costs) and is neve
 12. **For the owner**: 9941 (girls' prayer gift box, Egypt) earns 62% at Taager's own minimum; by the rule of 23 December it waits for a passed market check (code `margin_over_50`, page and picture ready).
 13. **For the owner**: Egypt already sells five tools under known brand names, published before 25 December: TOTAL 9383, 12744, 14005, 14006 and INGCO 9436. New TOTAL and DWT tools are left out
     (`brand_copy`: only the brand's advertising pictures, nothing that shows they are genuine). Either the five need the same proof, or the owner accepts these brands and the new ones can come in.
+    One TOTAL drill is in: 11828, whose photo shows the real open box, charger, battery and manual. That is the proof the others lack.
+14. **Confirm with Taager before advertising** (their data does not settle it): 9402 (with or without the jump starter), 12133 (key-shaped power bank: iPhone plug in all four photos, title also says Type-C), 12023 (size of the AC cover).
