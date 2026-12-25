@@ -1,6 +1,6 @@
 import { pageRobots } from "@/lib/seo/indexing";
 import { createFileRoute } from "@tanstack/react-router";
-import { CHOOSER_PHOTO, CHOOSER_PHOTO_SIZES, StoreChooser } from "@/components/store/StoreChooser";
+import { CHOOSER_PHOTO, CHOOSER_PHOTO_MEDIA, CHOOSER_PHOTO_SIZES, StoreChooser } from "@/components/store/StoreChooser";
 import { editorialPreload } from "@/lib/store/editorial-srcset";
 import { MARKET_CODES, SITE_ORIGIN, marketUrl } from "@/lib/seo/site";
 import { markets } from "@/lib/store/markets";
@@ -24,8 +24,8 @@ export const Route = createFileRoute("/")({
       { name: "robots", content: pageRobots("/") },
     ],
     links: [
-      // The photograph is the largest element on phones: start it while the head is parsed.
-      editorialPreload(CHOOSER_PHOTO, CHOOSER_PHOTO_SIZES),
+      // The photograph is drawn from 1024 px only; a phone neither draws nor downloads it.
+      { ...editorialPreload(CHOOSER_PHOTO, CHOOSER_PHOTO_SIZES), media: CHOOSER_PHOTO_MEDIA },
       { rel: "canonical", href: SITE_ORIGIN + "/" },
       ...MARKET_CODES.map((m) => ({ rel: "alternate", hrefLang: markets[m].locale, href: marketUrl(m) })),
       { rel: "alternate", hrefLang: "x-default", href: SITE_ORIGIN + "/" },
