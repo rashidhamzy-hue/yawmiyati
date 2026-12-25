@@ -65,7 +65,7 @@ bun scripts/local-shop/catalog-cost.ts scripts/local-shop/fixtures-big sa     # 
 ```
 
 - `speed.mjs` runs Lighthouse three times per page (`--runs`) and prints one table with the MEDIAN of performance,
-  accessibility, best practices, LCP, CLS, TBT, DOM nodes, total bytes and the HTML document's bytes, plus the catalogue
+  accessibility, best practices, SEO (the stores are `noindex` until launch, so "is-crawlable" fails on purpose), LCP, CLS, TBT, DOM nodes, total bytes and the HTML document's bytes, plus the catalogue
   requests the page made. Then a browser at 390 px records the page height, sideways scroll at 320/360/390/430, the
   pictures requested before any scroll, memory, and the time of a typed search, a sort change, a sub-section filter and
   "more" (CPU slowed 4x, `--cpu`). Every number is kept in `speed-out/<label>.json` (git-ignored).
@@ -81,6 +81,9 @@ bun scripts/local-shop/catalog-cost.ts scripts/local-shop/fixtures-big sa     # 
 - The Worker fetches the lifestyle photographs (`/media/photo-*`: heroes, section pictures) from a public photo host on
   every local request, because the local bucket is empty. To stay fully local add `--block '*/media/photo-*'`: the
   browser then never asks for them, and where such a photograph was the page's largest picture a product picture is measured instead.
+- The page's analytics also leaves the machine: the build carries the public analytics key (`.env.production`), and the
+  browser asks the Worker's own `/i/…` address, which passes the request on to the analytics host (seen in wrangler's log,
+  25 Dec 2026: `/i/array/…/config`, `/i/static/…`). Block it too: `--block '*/media/photo-*,*/i/**'`.
 - A page that answers 404 on purpose has `expect404: true` in the plan (Lighthouse refuses a 404 otherwise).
 - These are local numbers: no network distance, a database that answers in a millisecond, placeholder pictures.
   They show what the page weighs and how the code behaves as the catalogue grows, not what a shopper in Riyadh sees.

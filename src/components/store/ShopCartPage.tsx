@@ -6,7 +6,7 @@ import {fetchPublicProductPage,formatPrice,type PublicListing} from "@/lib/store
 import {productMediaPath} from "@/lib/store/product-media";
 import {catalogConfig,useStoreCatalog} from "@/lib/store/store-catalog";
 import {useStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
-import {MAX_LINE_QUANTITY,cartCount,clearCart,lineId,priceForQuantity,setLineQuantity,useShopCart,type CartLine,type QuantityOffer} from "@/lib/store/shop-cart";
+import {MAX_LINES,MAX_LINE_QUANTITY,cartCount,clearCart,lineId,priceForQuantity,setLineQuantity,useShopCart,type CartLine,type QuantityOffer} from "@/lib/store/shop-cart";
 import {fetchCheckoutState,rememberPlacedOrder,submitCodOrder} from "@/lib/store/order-client";
 import {fetchOwnerTestMode,ownerAccessToken} from "@/lib/store/owner-session";
 import type {CodErrors,CodForm} from "@/lib/store/cod-checkout";
@@ -64,10 +64,37 @@ export function useLineOffers(market:MarketCode,lines:readonly CartLine[],known?
  return useMemo(()=>known?new Map([...map,[known.listing_id,[...known.offers]]]):map,[map,known?.listing_id,known?.offers]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 const destKey=(market:MarketCode)=>"yawmiyati.destination."+market;
+/**
+ * The cart's place on the page is at least one screen tall in every state (waiting, lines, one line or eight), so the
+ * footer starts below the fold and stays there: nothing on screen moves when the lines and the total arrive
+ * (25 Dec 2026: layout shift 0.36-0.84 with products in the cart; the short waiting block pulled the footer up, then
+ * the lines pushed it down). Same height as the page's first waiting block (StoreCommerceGuard `cartFallback`).
+ */
+export const CART_AREA="min-h-[calc(100svh-4rem)]";
+/** The cart page's frame, shared by the waiting block and the cart itself: the same box, so the swap moves nothing. */
+export const CART_FRAME="mx-auto max-w-5xl px-4 pt-6 sm:px-6 md:pb-12 lg:px-8 "+CART_AREA;
+/** How long the cart's lines wait for the "is ordering open" answer once the prices are in. */
+export const CART_WAIT_MS=1500;
+/** A cart cannot hold more lines than this (MAX_LINES); the waiting block draws one bar per stored line. */
+export const cartSkeletonLines=(stored:number)=>Math.min(MAX_LINES,Math.max(1,Math.floor(stored)||1));
+/**
+ * Shown while prices are read: the stored number of lines at a line's height and the summary's block, in the cart's own
+ * two-column frame. Its own `key`, so the browser draws the cart as new elements instead of stretching these.
+ */
+export function CartSkeleton({lines,type}:{lines:number;type:"cart"|"checkout"}){
+ return <section key="cart-waiting" className={CART_FRAME+" pb-10"} aria-busy="true" data-cart-waiting={type} data-cart-waiting-lines={cartSkeletonLines(lines)}>
+  <div className="ym-skeleton mb-4 h-9 w-40"/>
+  <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
+   <div className="min-w-0 space-y-3 lg:col-start-1">{Array.from({length:cartSkeletonLines(lines)},(_,i)=><div key={i} className="ym-skeleton h-36 rounded-card"/>)}</div>
+   <div className="ym-skeleton h-72 rounded-card lg:col-start-2"/>
+  </div>
+ </section>;
+}
 
 export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"checkout"}){
  const copy=shopCopy(market),service=customerServiceCopy[market],path="/"+market;
- const cart=useShopCart(market),catalog=useStoreCatalog(market),offers=useStoreOffers(market),lineOffers=useLineOffers(market,cart.lines);
+ // The stored cart from the first render (this part is drawn only in the browser): the waiting block shows its lines.
+ const cart=useShopCart(market,true),catalog=useStoreCatalog(market),offers=useStoreOffers(market),lineOffers=useLineOffers(market,cart.lines);
  const [destination,setDestination]=useState<string>("");
  const [formValid,setFormValid]=useState(false);
  // Order submission (G3): the button works only while the owner has it switched on for this market.
@@ -85,6 +112,10 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const [newTotal,setNewTotal]=useState<number|null>(null);
  useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){setOwnerTest(owner);setCheckoutOn(on);}});return()=>{live=false;};},[market]);
  const canOrder=checkoutOn===true||ownerTest,orderingOff=checkoutOn===false&&!ownerTest;
+ // The lines also wait for that answer, because it decides the line above them ("ordering opens soon"): arriving after
+ // the lines it pushed them down (layout shift 0.06 on a phone). Never for long: CART_WAIT_MS after the prices are in.
+ const [waited,setWaited]=useState(false);
+ useEffect(()=>{if(catalog.state==="loading"||checkoutOn!==null)return;const t=window.setTimeout(()=>setWaited(true),CART_WAIT_MS);return()=>window.clearTimeout(t);},[catalog.state,checkoutOn]);
  // Nobody reaches a dead button: with ordering off the order page sends her back to the cart, which says so calmly.
  useEffect(()=>{if(type==="checkout"&&orderingOff)window.location.replace(path+"/cart");},[type,orderingOff,path]);
  const regions=orderRegions(market);
@@ -103,7 +134,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const ready=catalog.state==="ready",subtotalText=priced.subtotal.toString(),usesOffer=priced.saving>0n,hasSet=cart.lines.some(l=>l.kind==="bundle");
  useEffect(()=>{if(ready&&cart.lines.length)track(type==="checkout"?"checkout_viewed":"cart_viewed",{market,lines:cart.lines.length,value_minor:subtotalText,slugs:cart.lines.map(l=>l.slug),quantity:cartCount(cart),
   free_delivery:fd.free,free_delivery_why:fd.why??"",free_delivery_offered:fd.offered,quantity_offer:usesOffer,set:hasSet});},[type,market,cart.lines.length,ready,subtotalText,fd.free,fd.why,fd.offered,usesOffer,hasSet]);
- if(catalog.state==="loading")return <section className="mx-auto max-w-3xl px-4 py-8" aria-busy="true"><div className="ym-skeleton h-8 w-32"/><div className="mt-6 space-y-3">{[0,1].map(i=><div key={i} className="ym-skeleton h-24"/>)}</div></section>;
+ if(catalog.state==="loading"||(checkoutOn===null&&!waited))return <CartSkeleton lines={cart.lines.length} type={type}/>;
  if(catalog.state==="error")return <section className="mx-auto max-w-3xl px-4 py-10"><CatalogUnavailable market={market} level="h1" onRetry={catalog.retry}/></section>;
  const fee=deliveryFee(market,destination);
  // Free delivery comes only from owner-approved rules: a product with delivery in its price, or enough ELIGIBLE products.
@@ -197,7 +228,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   </li>;})}</ul>;
 
  const ownerLine=ownerTest&&<Notice tone="owner" className="mb-4" data-owner-test="">{copy.ownerTestMode}</Notice>;
- if(type==="cart")return <section className={"mx-auto max-w-5xl px-4 pt-6 sm:px-6 md:pb-12 lg:px-8 "+(hasOrderBar?"pb-28":"pb-10")} data-shop-cart="" data-ordering={checkoutOn===null?"unknown":canOrder?"on":"off"}>
+ if(type==="cart")return <section key="cart" className={CART_FRAME+" "+(hasOrderBar?"pb-28":"pb-10")} data-shop-cart="" data-ordering={checkoutOn===null?"unknown":canOrder?"on":"off"}>
   <h1 className="ym-h2 mb-4">{copy.cartTitle} <span className="font-sans text-sm font-normal text-muted-foreground">· {copy.itemsCount(cartCount(cart))}</span></h1>
   {orderingOff&&<Notice className="mb-5" data-ordering-soon="">{copy.orderingSoon}</Notice>}
   {ownerLine}
