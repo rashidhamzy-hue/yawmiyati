@@ -22,7 +22,7 @@ The aim is to sell a product whenever it can be sold honestly. `earlier_decision
 
 - **Verdicts already fixed, the same in every store**: anything with the Silver Crest name, a phone in the shape of a Nokia 3310, a tool in Makita's teal, DeWALT's yellow and black or
   Milwaukee's red with that brand's shape, an Apple, Dyson or Bosch look-alike: `brand_copy`, also without a name on it. A nail gun that fires explosive charges, a staff or spray sold for
-  self-defence: `weapon` or `licence`. Blood-pressure, glucose and oxygen meters, dentures: `medicine`. An appliance for another mains voltage than the country's (110 V only) and reading glasses with
+  self-defence: `weapon` or `licence`. Blood-pressure, glucose and oxygen meters, dentures, hair-growth or hair-loss sprays and serums whose label promises it: `medicine` (a set with one: `component_out`). An appliance for another mains voltage than the country's (110 V only) and reading glasses with
   no strength stated: `unknown_contents`.
 
 ## Pictures (Taager's own photos and frames only)
