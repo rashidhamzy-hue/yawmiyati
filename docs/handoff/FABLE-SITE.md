@@ -538,6 +538,28 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
     - **Owner questions**: desktop footer links at 44 px (a taller footer)? The tab bar's «الأقسام»: a link or a button?
       Mirror the delivery-truck icon for right-to-left?
 
+    Step 23 merged (PR 771, `verify`, `database`, `responsive` green).
+24. **Scale, measured: 3,200 products per store** (a helper; tools and numbers only, no storefront change). Document:
+    `docs/handoff/SPEED-2026-12-25.md`. Tools: `scripts/local-shop/make-big-fixtures.mjs` (output git-ignored),
+    `speed.mjs` (Lighthouse, three runs, medians; then a 390 px browser with the CPU slowed 4x), `catalog-cost.ts`; the
+    stand-in takes `FIXTURES=<folder>` and pages for real.
+    - Local, phone preset, placeholder pictures, median of 3, today's fixtures to 3,200 products: home Saudi 84 to 86
+      (LCP 4.36 to 3.95 s), home Egypt 87 to 90; largest section Saudi 90 to 91, Egypt 91 to 88; product Saudi 98 to 99,
+      Egypt 99 to 99; **search Saudi 89 to 69 (HTML 209 to 1,272 KB), Egypt 96 to 68**. Accessibility 100 and no sideways
+      scroll on every page measured. Home, sections and product pages hold; search and offers do not.
+    - Findings: (1) every page's browser reads the whole catalogue (3 to 33 requests, 107 KB to 1.74 MB); (2) search and
+      offers HTML carry the whole catalogue (offers 1,371 KB); (3) search runs unmemoised on the main thread (a typed word
+      166 to about 500 ms); (4) product tiles take the full-size picture on phones (`srcset` has only 360w and 1200w);
+      (5) a cart with items shifts (CLS 0.375 to 0.405: the footer is pushed after the cart loads). The sub-section chip
+      takes about 650 ms in a 730-product section.
+    - **Disclosure**: the first run made about 500 picture requests to `images.unsplash.com`, because the Worker fetches
+      the lifestyle photographs there when the local bucket is empty. Not one of the forbidden hosts (nothing went to
+      yawmiyati.shop, Supabase or Taager), but not local either; every later run blocks them.
+    - Not measured: anything live, real photographs, real database time, the database search function (the stand-in did
+      not answer it), UAE, Oman and Iraq at 3,200.
+    - Fixes started in two helpers: catalogue reads, search and offers (findings 1 to 3); picture widths, the cart shift,
+      the chip cost, and Lighthouse per page type in five stores (findings 4 and 5).
+
 - **Wave 2 (started 25 Dec)**: Snap Pixel and Conversions API; brand configuration; product page template with in-app speed;
   the 3,200-product fixture and speed numbers (still running from wave 1).
 
