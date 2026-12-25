@@ -1,7 +1,7 @@
 import {useEffect,useRef,useState,type KeyboardEvent,type ReactNode} from "react";
 import {Play,Layers,X,ZoomIn} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
-import {productMediaPath,productMediaSrcSet,productVideoPath} from "@/lib/store/product-media";
+import {PRODUCT_GALLERY_SIZES,productMediaPath,productMediaSrcSet,productVideoPath} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {scrollBehavior} from "@/lib/store/a11y";
 
@@ -46,7 +46,7 @@ export function ProductGallery({market,images,videos,count=1,lead,compact=false}
      {s.type==="lead"?lead!.node:s.type==="image"
       ?<>
         {/* A tap on the picture enlarges it; the button in the corner does the same for the keyboard and a screen reader. */}
-        <img src={productMediaPath(s.id)} srcSet={productMediaSrcSet(s.id)} sizes="(min-width: 1024px) 560px, 100vw" alt={s.alt} width={800} height={800} {...(i===0?{fetchPriority:"high" as const}:{loading:"lazy" as const,decoding:"async" as const})} onClick={()=>openZoom({id:s.id,alt:s.alt})} className="h-full w-full cursor-zoom-in object-contain"/>
+        <img src={productMediaPath(s.id)} srcSet={productMediaSrcSet(s.id)} sizes={PRODUCT_GALLERY_SIZES} alt={s.alt} width={800} height={800} {...(i===0?{fetchPriority:"high" as const}:{loading:"lazy" as const,decoding:"async" as const})} onClick={()=>openZoom({id:s.id,alt:s.alt})} className="h-full w-full cursor-zoom-in object-contain"/>
         <button type="button" onClick={()=>openZoom({id:s.id,alt:s.alt})} aria-label={copy.enlargePhoto} data-gallery-zoom="" className="btn-icon absolute end-2 top-2 bg-card/85 shadow-soft"><ZoomIn className="h-5 w-5" aria-hidden="true"/></button>
        </>
       :playing===s.id

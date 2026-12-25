@@ -36,8 +36,10 @@ describe("cart and order page while ordering is off",()=>{
   expect(container.querySelectorAll("[data-cod-line]")).toHaveLength(1);
  });
  it("nothing is drawn before the answer is known, so no button appears and then disappears",()=>{
+  // 25 Dec 2026: not even the lines (the "opens soon" line sits above them and pushed them down when it came late).
   const {container}=render(<ShopCartPage market="sa" type="cart"/>);
-  expect(container.querySelector("[data-shop-cart]")?.getAttribute("data-ordering")).toBe("unknown");
+  expect(container.querySelector("[data-cart-waiting]")).not.toBeNull();
+  expect(container.querySelector("[data-shop-cart]")).toBeNull();
   expect(container.querySelector("[data-continue]")).toBeNull();
   expect(container.querySelector("[data-ordering-soon]")).toBeNull();
  });

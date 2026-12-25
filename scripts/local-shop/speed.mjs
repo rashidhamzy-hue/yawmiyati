@@ -125,7 +125,7 @@ async function calm(){
 function lighthouseOnce(page,profile){
  const dir=mkdtempSync(join(tmpdir(),"speed-lh-")),file=join(dir,"r.json");
  const flags=["--headless=new","--no-sandbox","--ignore-certificate-errors",...(profile?["--user-data-dir="+profile]:[])].join(" ");
- const args=[base+page.path,"--quiet","--chrome-flags="+flags,"--only-categories=performance,accessibility,best-practices","--output=json","--output-path="+file,
+ const args=[base+page.path,"--quiet","--chrome-flags="+flags,"--only-categories=performance,accessibility,best-practices,seo","--output=json","--output-path="+file,
   ...(page.desktop?["--preset=desktop"]:[]),...(profile?["--disable-storage-reset"]:[]),
   // A page that is meant to answer 404 is still measured (Lighthouse refuses an error status without this).
   ...(page.expect404?["--ignore-status-code"]:[]),...BLOCK.map(b=>"--blocked-url-patterns="+b)];
@@ -142,7 +142,7 @@ function lighthouseOnce(page,profile){
  const img=items.filter(i=>i.resourceType==="Image");
  const failing=cat=>Object.values(r.categories[cat]?.auditRefs??{}).filter(x=>x.weight>0&&a[x.id]?.score!==null&&a[x.id]?.score<1).map(x=>x.id);
  return {
-  performance:Math.round(r.categories.performance.score*100),accessibility:Math.round(r.categories.accessibility.score*100),bestPractices:Math.round(r.categories["best-practices"].score*100),
+  performance:Math.round(r.categories.performance.score*100),accessibility:Math.round(r.categories.accessibility.score*100),bestPractices:Math.round(r.categories["best-practices"].score*100),seo:r.categories.seo?Math.round(r.categories.seo.score*100):null,
   lcp:a["largest-contentful-paint"].numericValue,fcp:a["first-contentful-paint"].numericValue,cls:a["cumulative-layout-shift"].numericValue,tbt:a["total-blocking-time"].numericValue,si:a["speed-index"].numericValue,
   dom:a["dom-size"]?.numericValue??a["dom-size-insight"]?.numericValue??null,
   bytes:a["total-byte-weight"].numericValue,htmlTransfer:doc?.transferSize??null,html:doc?.resourceSize??null,status:doc?.statusCode??null,
@@ -151,7 +151,7 @@ function lighthouseOnce(page,profile){
   scriptBytes:items.filter(i=>i.resourceType==="Script").reduce((n,i)=>n+(i.transferSize??0),0),
   mainThread:a["mainthread-work-breakdown"]?.numericValue??null,bootup:a["bootup-time"]?.numericValue??null,
   lcpElement:(a["largest-contentful-paint-element"]?.details?.items?.[0]?.items?.[0]?.node?.snippet??a["lcp-breakdown-insight"]?.details?.items?.find(i=>i.type==="node")?.snippet??"").slice(0,160),
-  a11yFailing:failing("accessibility"),bestPracticesFailing:failing("best-practices")};
+  a11yFailing:failing("accessibility"),bestPracticesFailing:failing("best-practices"),seoFailing:failing("seo")};
 }
 async function seedProfile(cart){
  // A Chrome profile that already holds the cart (the cart lives in the browser's localStorage, one key per store).
@@ -164,7 +164,7 @@ async function seedProfile(cart){
  await ctx.close();
  return profile;
 }
-const LH_KEYS=["performance","accessibility","bestPractices","lcp","fcp","cls","tbt","si","dom","bytes","html","htmlTransfer","requests","catalogRequests","catalogBytes","apiRequests","apiBytes","images","imageBytes","scriptBytes","mainThread","bootup"];
+const LH_KEYS=["performance","accessibility","bestPractices","seo","lcp","fcp","cls","tbt","si","dom","bytes","html","htmlTransfer","requests","catalogRequests","catalogBytes","apiRequests","apiBytes","images","imageBytes","scriptBytes","mainThread","bootup"];
 async function lighthousePart(){
  for(const page of pages){
   if(result.lighthouse[page.name]?.median&&opt("resume","")==="1")continue;
@@ -179,7 +179,7 @@ async function lighthousePart(){
    // The calmest run's own numbers, beside the median: on a shared machine the best run is the nearest to the page itself.
    best:good.length?{performance:Math.max(...good.map(r=>r.performance)),lcp:Math.min(...good.map(r=>r.lcp)),tbt:Math.min(...good.map(r=>r.tbt))}:null,
    median:good.length?{...Object.fromEntries(LH_KEYS.map(k=>[k,median(good.map(r=>r[k]))])),status:good[0].status,lcpElement:good[0].lcpElement,
-    a11yFailing:[...new Set(good.flatMap(r=>r.a11yFailing))],bestPracticesFailing:[...new Set(good.flatMap(r=>r.bestPracticesFailing))]}:null};
+    a11yFailing:[...new Set(good.flatMap(r=>r.a11yFailing))],seoFailing:[...new Set(good.flatMap(r=>r.seoFailing??[]))],bestPracticesFailing:[...new Set(good.flatMap(r=>r.bestPracticesFailing))]}:null};
   save();
  }
 }
@@ -344,9 +344,9 @@ function tables(){
  const lines=[];
  const lh=pages.filter(p=>result.lighthouse[p.name]?.median);
  if(lh.length){
-  lines.push(`Lighthouse, median of ${RUNS} runs`,"","| Page | Preset | Perf (best) | A11y | Best | LCP (best) | CLS | TBT (best) | DOM nodes | Total bytes | HTML bytes | Catalogue requests / bytes |","|---|---|---|---|---|---|---|---|---|---|---|---|");
+  lines.push(`Lighthouse, median of ${RUNS} runs`,"","| Page | Preset | Perf (best) | A11y | Best | SEO | LCP (best) | CLS | TBT (best) | DOM nodes | Total bytes | HTML bytes | Catalogue requests / bytes |","|---|---|---|---|---|---|---|---|---|---|---|---|---|");
   for(const p of lh){const m=result.lighthouse[p.name].median,b=result.lighthouse[p.name].best??{};
-   lines.push(`| ${p.name} | ${p.desktop?"desktop":"phone"} | ${m.performance} (${b.performance??""}) | ${m.accessibility} | ${m.bestPractices} | ${ms(m.lcp)} (${ms(b.lcp)}) | ${m.cls===null?"":m.cls.toFixed(3)} | ${ms(m.tbt)} (${ms(b.tbt)}) | ${m.dom??""} | ${kb(m.bytes)} | ${kb(m.html)} | ${m.catalogRequests} / ${kb(m.catalogBytes)} |`);}
+   lines.push(`| ${p.name} | ${p.desktop?"desktop":"phone"} | ${m.performance} (${b.performance??""}) | ${m.accessibility} | ${m.bestPractices} | ${m.seo??""} | ${ms(m.lcp)} (${ms(b.lcp)}) | ${m.cls===null?"":m.cls.toFixed(3)} | ${ms(m.tbt)} (${ms(b.tbt)}) | ${m.dom??""} | ${kb(m.bytes)} | ${kb(m.html)} | ${m.catalogRequests} / ${kb(m.catalogBytes)} |`);}
   lines.push("");
  }
  const br=pages.filter(p=>result.browser[p.name]&&!result.browser[p.name].error);
