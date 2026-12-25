@@ -29,3 +29,8 @@ for k, (i, u) in enumerate(own):
             if own[j][0] != i: pairs[tuple(sorted((i, own[j][0])))] += 1
 print(len(P), "products", len(own), "prints", left, "photos still to read", sum(pr.get(u, 0) is None for _, x in P.items() for u in x), "unreadable")
 for (a, b), n in sorted(pairs.items(), key=lambda x: -x[1]): print(n, *[f"{i}{'*' if i in sale else ''} {(cat[i].get('ar') or '')[:45]}" for i in (a, b)], sep=" | ")
+norm = lambda t: " ".join(w for w in re.sub(r"[^\w ]", " ", t or "").split() if w not in ("الحديثة", "الحديث", "الجديد", "الجديدة"))
+names = defaultdict(list)
+for i in P: names[norm(cat[i].get("ar"))].append(i)
+for k, v in names.items():
+    if len(v) > 1 and any(i in ready for i in v): print("SAME NAME", *[f"{i}{'*' if i in sale else ''}" for i in v], k, sep=" | ")
