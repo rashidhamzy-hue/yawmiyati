@@ -3,7 +3,8 @@
  *
  * The browser no longer asks the database directly for the catalogue, a product page, the offers or the delivery
  * facts: it asks this Worker (`GET /api/public/<name>?store=sa&…`), which
- *   1. answers from its own copy while that copy is younger than FRESH_MS (60 s);
+ *   1. answers from its own copy while that copy is younger than FRESH_MS (60 s; 30 minutes while the egress saver below is on),
+ *      or while the bucket holds a copy that young (shared by every isolate);
  *   2. otherwise asks the database (the same public functions, the same publishable key, the visitors' 3 s limit);
  *   3. if the database errors or does not answer in time, serves the last good copy, but only while that copy is
  *      younger than STALE_MS (30 minutes). Never longer: a product hidden since then cannot stay visible past that.
@@ -18,8 +19,12 @@
 import {CATALOG_MAX} from "./public-read";
 import {publicBrowserConfig} from "./staging-public-config";
 
-export const FRESH_MS=60_000;
-export const STALE_MS=30*60_000;
+// EGRESS SAVER (25 Dec 2026, until the Supabase quota resets on 29 Dec): a copy is fresh for 30 minutes and may answer
+// for 2 hours when the database fails, and a fresh copy in the bucket answers for every isolate (see readPublic).
+// The values before were 60 s and 30 minutes. To go back: FRESH_MS=60_000, STALE_MS=30*60_000 (docs/handoff/FABLE-SITE.md).
+// Safe while ordering is off: the order endpoint prices from the live database whatever a copy says.
+export const FRESH_MS=30*60_000;
+export const STALE_MS=120*60_000;
 const TIMEOUT_MS=3500;
 // Requests to the database carry no `redirect` and no `cache` option: the Workers runtime throws on `redirect:"error"` and on
 // `cache`, which made every read fail on the deployed Worker while it worked on the local Node server (30 Nov 2026, the first
@@ -84,6 +89,15 @@ export async function readPublic(plan:Plan,d:EdgeDeps):Promise<Response>{
   const at=Number(cached?.headers.get("x-saved-at")??0);
   if(cached&&at&&now-at<FRESH_MS){const body=await cached.text();remember(plan.id,at,body);return answer(body,"fresh",now-at);}
  }
+ // The bucket's copy is shared by every isolate and every Cloudflare location: while it is fresh, nobody asks the database.
+ // (Before 25 Dec 2026 each isolate and each location asked for itself once a minute.)
+ if(d.bucket){
+  try{
+   const object=await d.bucket.get("public-copy/"+plan.id+".json");
+   const at=object?.uploaded instanceof Date?object.uploaded.getTime():0;
+   if(object&&at&&now-at<FRESH_MS){const text=await object.text();JSON.parse(text);remember(plan.id,at,text);return answer(text,"fresh",now-at);}
+  }catch{/* no usable copy: ask the database */}
+ }
  let body:string|null=null;
  try{
   const response=await d.request(new URL("/rest/v1/rpc/"+plan.fn,d.origin),{method:"POST",headers:{apikey:d.key,"content-type":"application/json"},body:JSON.stringify(plan.body),signal:AbortSignal.timeout(TIMEOUT_MS)});
@@ -91,7 +105,7 @@ export async function readPublic(plan:Plan,d:EdgeDeps):Promise<Response>{
  }catch{body=null;}
  if(body!==null){
   remember(plan.id,now,body);
-  if(d.cache)d.waitUntil(d.cache.put(cacheKey,new Response(body,{headers:{"content-type":"application/json","cache-control":"max-age=60","x-saved-at":String(now)}})).catch(()=>undefined));
+  if(d.cache)d.waitUntil(d.cache.put(cacheKey,new Response(body,{headers:{"content-type":"application/json","cache-control":"max-age="+Math.round(FRESH_MS/1000),"x-saved-at":String(now)}})).catch(()=>undefined));
   // The last good copy is rewritten at most once a minute (catalogue, offers) or once in five minutes (a product page).
   if(d.bucket&&now-(kept.get(plan.id)??0)>=plan.keepEvery){
    if(kept.size>2000)kept.clear();
