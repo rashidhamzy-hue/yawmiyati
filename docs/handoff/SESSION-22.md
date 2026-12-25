@@ -62,3 +62,12 @@ The working copy is outside the repository (it holds supplier costs) and is neve
    for self-defence), 12548 and 10900 (unbranded tools in Makita's look), 12954 (phone in the Nokia 3310's shape), 13670 and 13671 (Nokia phones with no proof they are genuine),
    13623 and 14153 (heaters given as 110 V). Taager does not deliver some products to Erbil, Sulaymaniyah, Duhok and Diyala: their pages say so.
    Egress so far: about 25 MB of 250.
+8. **Iraq is finished (21 of 21 batches)**: 343 products decided, 247 ready (81 of them not featured), 96 out. Picture lists `pictures/iq-2.json` to `iq-5.json`. Changes on the way: the pieces of a set now fill the picture (rows of equal height, the largest
+   split wins), so batch 16's pictures are uploaded again; a set with exactly the contents of another one, or of one on sale, is found by `collate.py`; a single product
+   whose own photos fail may use Taager's photo of a set that contains the same SKU (`photos_in_sets`; the 360 degree camera 8983 and its pack came back this way).
+   More for the owner to overrule if wished: 20528 (cooler for insulin pens with no stated temperature), 20699 (plug-in "electricity saver"), 19364 (inverter with contradictory voltages),
+   15780 and 15895 (hair and beard growth), 17031 (INTEX bed, no proof it is genuine), 13696 (Breo scalp massager, the same).
+   Egress so far: about 25 MB of 250 (nothing more was read from Supabase; photos come from Taager's addresses).
+   20674 (solar box, no text at all) is out because set 21051 is the same box plus a separate panel; 21051 is ready.
+9. **Egypt started**: batches 01 and 02 of 36 done, 30 ready. Sizes of one garment with their own SKU are kept as separate products with the size in the title (986 to 990); the look-alike hold
+   will stop them on publishing and needs a "different size" verdict in `store_duplicate_reviews`.
