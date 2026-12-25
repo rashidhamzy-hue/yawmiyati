@@ -2,14 +2,15 @@
 # Storage and never commits a photo. Its manifest (numbers only: source photo, variant, side, box, outline) is on the
 # branch brain-session under studio/. This workflow re-makes each picture from the supplier's photo with the same pinned
 # tools and model, keeps it only when it matches the approved outline, uploads it to the public Storage bucket
-# "product-media" (studio/<uuid>.jpg, studio/360/<uuid>.jpg), reads it back, and writes the checksums next to the
-# manifest (<name>.result.jsonl). Writes nothing to the database: a reviewed migration registers and uses the pictures.
+# "product-media" (studio/<uuid>.jpg, studio/360/<uuid>.jpg), checks the stored checksum, and writes the checksums next to the
+# manifest (<name>.result.jsonl). Session 22: a manifest under docs/handoff/session-22/pictures/ is read from main and its
+# recipes (crop, erase, several pieces) are made by scripts/prep/wave.py; its results stay in the log. Writes nothing to the database: a reviewed migration registers and uses the pictures.
 name: Studio pictures upload
 on:
   workflow_dispatch:
     inputs:
       manifest:
-        description: "Manifest path on the branch brain-session, e.g. studio/ae-1.json"
+        description: "Manifest path on the branch brain-session, e.g. studio/ae-1.json; or docs/handoff/session-22/pictures/<name>.json on main"
         required: true
 permissions:
   contents: write
@@ -27,7 +28,7 @@ jobs:
     steps:
       - name: Check the path
         run: |
-          case "$MANIFEST" in studio/*.json) ;; *) echo "manifest must be studio/<name>.json"; exit 2;; esac
+          case "$MANIFEST" in studio/*.json|docs/handoff/session-22/pictures/*.json) ;; *) echo "manifest must be studio/<name>.json or docs/handoff/session-22/pictures/<name>.json"; exit 2;; esac
           case "$MANIFEST" in *..*|*" "*) echo "bad path"; exit 2;; esac
       - uses: actions/checkout@v4
         with: { ref: main, path: tool }
@@ -41,11 +42,15 @@ jobs:
       - name: Re-make the approved pictures
         run: |
           mkdir -p out
-          OMP_NUM_THREADS=2 python tool/scripts/picture-studio.py reproduce "data/$MANIFEST" out | tee out/results.jsonl || true
-      - name: Upload and read back
+          export OMP_NUM_THREADS=2
+          case "$MANIFEST" in
+            docs/*) python tool/scripts/prep/wave.py reproduce "tool/$MANIFEST" out | tee out/results.jsonl || true;;
+            *) python tool/scripts/picture-studio.py reproduce "data/$MANIFEST" out | tee out/results.jsonl || true;;
+          esac
+      - name: Upload and check the stored checksum
         run: node tool/scripts/studio-upload.mjs out/results.jsonl out
       - name: Put the checksums on the branch (numbers only)
-        if: always()
+        if: always() && startsWith(inputs.manifest, 'studio/')
         working-directory: data
         run: |
           res="${MANIFEST%.json}.result.jsonl"

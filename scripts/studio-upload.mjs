@@ -7,7 +7,8 @@
 //   2. refuses any file whose sha256 differs from its result line,
 //   3. creates the bucket if it is missing (public, JPEG only, 5 MB a file),
 //   4. uploads studio/<uuid>.jpg and studio/360/<uuid>.jpg (never overwrites a different file),
-//   5. reads each back from the public address and compares the sha256 again.
+//   5. asks for the stored file's headers and compares its MD5 (the ETag) and size with ours. Nothing is downloaded: reading every
+//      picture back counted as egress (session 22).
 // Writes nothing to the database: the session's migration registers the pictures and uses them (studio_restore).
 // Usage: node studio-upload.mjs <results.jsonl> <dir>
 import { createHash } from "node:crypto";
@@ -17,6 +18,14 @@ import { join } from "node:path";
 const PROJECT = "skhtunkknshvolturqlm", ORIGIN = `https://${PROJECT}.supabase.co`, BUCKET = "product-media";
 const MGMT = process.env.SUPABASE_ACCESS_TOKEN;
 const ID = /^studio-([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})\.jpg$/;
+const md5 = (buf) => createHash("md5").update(Buffer.from(buf)).digest("hex");
+/** True when the public file is ours: same MD5 (ETag of a single-part upload) and same size, read from the headers only. */
+export async function sameStored(url, body, fetcher = fetch) {
+  const r = await fetcher(url, { method: "HEAD", headers: { "cache-control": "no-cache" } });
+  if (!r.ok) return false;
+  const size = r.headers.get("content-length");
+  return (r.headers.get("etag") ?? "").replace(/^W\//, "").replace(/"/g, "") === md5(body) && (size === null || Number(size) === body.length);
+}
 const sha = (buf) => createHash("sha256").update(Buffer.from(buf)).digest("hex");
 
 async function serviceKey() {
@@ -53,16 +62,15 @@ async function main() {
       for (const [file, path, want] of [[`${uuid}.jpg`, `studio/${uuid}.jpg`, it.sha256], [`${uuid}.360.jpg`, `studio/360/${uuid}.jpg`, it.sha256_360]]) {
         const body = readFileSync(join(dir, file));
         if (sha(body) !== want) throw Error("file differs from its result line: " + file);
-        const pub = await fetch(`${ORIGIN}/storage/v1/object/public/${BUCKET}/${path}`);
-        if (pub.ok && sha(await pub.arrayBuffer()) === want) continue;   // already there, the same file
+        const url = `${ORIGIN}/storage/v1/object/public/${BUCKET}/${path}`;
+        if (await sameStored(url, body)) continue;   // already there, the same file
         const up = await fetch(`${ORIGIN}/storage/v1/object/${BUCKET}/${path}`, { method: "POST",
           headers: { ...auth, "content-type": "image/jpeg", "cache-control": "max-age=31536000", "x-upsert": "false" }, body });
         if (!up.ok) throw Error(`upload ${path}: ${up.status} ${(await up.text()).slice(0, 200)}`);
-        const back = await fetch(`${ORIGIN}/storage/v1/object/public/${BUCKET}/${path}`);
-        if (!back.ok || sha(await back.arrayBuffer()) !== want) throw Error("read back differs: " + path);
+        if (!(await sameStored(url, body))) throw Error("the stored file differs: " + path);
       }
       done++;
-      console.log(`${it.id}: uploaded and read back`);
+      console.log(`${it.id}: uploaded and checked`);
     } catch (e) { failed++; console.log(`${it.id}: FAILED ${e.message}`); }
   }
   console.log(`${done} written of ${items.length}, ${failed} failed`);
