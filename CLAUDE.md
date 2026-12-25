@@ -1,4 +1,4 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 23 Dec 2026, session 20)
+# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 25 Dec 2026, session 22)
 
 Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
 `yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
@@ -54,12 +54,32 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - Never commit secrets, a supplier cost, or downloaded pictures. Never force-push or rewrite history.
 
 **The store (owner decisions, 10 Dec 2026)**
+- **Product rules of 25 December (owner, 25 Dec 2026, `docs/handoff/SESSION-22.md`). They override every bullet below, and the fill-week rules, where
+  they differ.** The build's word lists (`selection.ts`) follow them only once session 22 has changed them: check there first.
+  1. *Open categories.* Phones, tablets, smartwatches; fashion (clothing only where Taager gives the sizes; bags and accessories); car parts (universal, or
+     with the fit stated); home and security cameras. Generic products, or a brand only when photos and data show it is genuine. Brand copies stay out.
+  2. *Health-type products* (massagers, posture belts, knee supports, foot devices and the like) are allowed with every medical, slimming or cure claim
+     removed, described only for what they physically do. Medicines, supplements with claims, anything that needs a licence, and weapons stay out.
+  3. *Multipacks* with their own Taager SKU and price are their own product. Exact duplicates stay out.
+  4. *Pictures.* The picture studio works on Taager's own photos and video frames: remove overlaid text, prices, badges, other shops' logos and busy
+     backgrounds; crop a collage to the product; upscale. Never change or invent the product; never a photo from another website.
+  5. *No honest data.* Where Taager's text and photos disagree, follow the photos and leave out any figure that cannot be confirmed. A product stays out
+     only if the buyer could not know what they would receive.
+  6. *`not_featured: true`* products never appear on the home page, in daily offers, curated shelves, "best" lists or ad candidates. That exact key
+     (`src/lib/store/featured.ts`) is what the storefront reads; they stay in their section, in search and on their own page.
+  7. *Dearer than the market*: listed anyway with `not_featured`, at the lowest price that earns the profit floor. A later market check that passes removes the flag.
+  8. *Profit 0 at Taager's minimum*: priced at the lowest price that earns the floor, up to Taager's maximum, with `not_featured`. Only a product whose
+     Taager maximum cannot earn the floor stays out, listed with that reason.
+  9. *The 40% limit* over Taager's minimum applies only to featured products.
+  10. Unchanged: the profit floor and never-a-loss, honest wording, no fake prices or claims.
+- **Egress until 29 December (owner, 25 Dec)**: Supabase stops everything at 5 GB. Until the reset: no product builds, order-site reruns, live checks or bulk
+  publishing; photos come from Taager's own addresses; cleaned pictures go to Cloudflare R2.
 - **For everyone**: men, women, families. Customer Arabic is the one standard Arabic of `docs/ARABIC-STYLE.md` in the
   **general address** (masculine generic or neutral: «اطلب الآن», «يمكنك»), never the feminine one. Every customer
   word lives in the dictionaries (`src/lib/store/*-copy.ts`); the guard `scripts/check-market-dictionaries.ts` and the
   page checker (`parseContent`, `language-rules.ts`) fail dialect, spelling faults and a feminine form.
-- **No fashion**, ever: nothing worn or carried as fashion or sold by clothing, shoe or ring size
-  (`fashionCheck` in `selection.ts` kills it in every build).
+- **Fashion** was closed from 10 to 25 Dec 2026 and is open again under rule 1 of 25 December (clothing only with Taager's sizes). `fashionCheck` in
+  `selection.ts` still kills it in a build until it is changed.
 - **One card per product** (11 Dec): the same moulded product under another SKU, brand print or colour, or a bundle whose
   main picture is the single product's, is a duplicate. `store_twin_candidates(store)` must return no rows; a publish
   holds look-alike picks (`brain_run_twin_hold`); verdicts live in `store_duplicate_reviews`.
@@ -97,8 +117,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   nobody looked at, no repeated photo, no page figure outside Taager's data, no feminine form, no broken main picture.
   A product more than 15% dearer at the door than an identical item, with no lower allowed price, is hidden
   (`paused.kind = "market_price"`). **For now (owner, 20 Dec 2026) the limit is 30% (1.30x), as in fill-week rule 1.**
-- Never sold (fill-week rule 3 opens power tools, car accessories, dash cams and gaming gear): phones, tablets, drones, weapons, tobacco, medicine or slimming claims, licensed characters, brand
-  look-alikes, power tools, vehicle parts, CCTV kits, gaming gear.
+- Never sold (as of 25 Dec 2026): weapons, tobacco, drones, medicines, supplements with claims, anything that needs a licence, licensed characters, brand
+  look-alikes. Everything else on the older closed lists is open under rule 1 of 25 December.
 - Sections: kids, home, kitchen, beauty, wellness, organize, cleaning, appliances, grooming, tools, car. A section is
   listed only when the store holds 3+ products in it.
   A section without its own photograph (`SECTION_OWN_PHOTO`) is pictured by its best-ranked product, never by another
