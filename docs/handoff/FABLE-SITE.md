@@ -341,7 +341,7 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
 - **Wave 2 (next)**: product page template; scale fixes from wave 1's findings; order-status tracking; every page polished.
 - **Wave 3**: accessibility and RTL; ad landing quality; final consistency review.
 
-15. **Ads readiness, built and switched OFF** (PR 758; a helper, reviewed and tested here). Owner's document:
+15. **Ads readiness, built and switched OFF** (PR 761; a helper, reviewed and tested here). Owner's document:
     `docs/handoff/ADS-READINESS.md`.
     - What existed (PR 700): a Pixel and `/api/meta-events` with a shared event id, switched only by a Pixel ID being present.
     - Now: one switch, `ADS_LIVE=false` in `src/lib/analytics/ads-switch.ts`, gates the browser Pixel and the Worker's
