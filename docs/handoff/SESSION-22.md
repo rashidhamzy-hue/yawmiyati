@@ -62,17 +62,21 @@ The working copy is outside the repository (it holds supplier costs) and is neve
    for self-defence), 12548 and 10900 (unbranded tools in Makita's look), 12954 (phone in the Nokia 3310's shape), 13670 and 13671 (Nokia phones with no proof they are genuine),
    13623 and 14153 (heaters given as 110 V). Taager does not deliver some products to Erbil, Sulaymaniyah, Duhok and Diyala: their pages say so.
    Egress so far: about 25 MB of 250.
-8. **Iraq is finished (21 of 21 batches)**: 343 products decided, 247 ready (81 of them not featured), 96 out. Picture lists `pictures/iq-2.json` to `iq-5.json`. Changes on the way: the pieces of a set now fill the picture (rows of equal height, the largest
+8. **Iraq is finished (21 of 21 batches)**: 343 products decided, 246 ready, 97 out. Picture lists `pictures/iq-2.json` to `iq-5.json`. Changes on the way: the pieces of a set now fill the picture (rows of equal height, the largest
    split wins), so batch 16's pictures are uploaded again; a set with exactly the contents of another one, or of one on sale, is found by `collate.py`; a single product
    whose own photos fail may use Taager's photo of a set that contains the same SKU (`photos_in_sets`; the 360 degree camera 8983 and its pack came back this way).
    More for the owner to overrule if wished: 20528 (cooler for insulin pens with no stated temperature), 20699 (plug-in "electricity saver"), 19364 (inverter with contradictory voltages),
    15780 and 15895 (hair and beard growth), 17031 (INTEX bed, no proof it is genuine), 13696 (Breo scalp massager, the same).
    Egress so far: about 25 MB of 250 (nothing more was read from Supabase; photos come from Taager's addresses).
    20674 (solar box, no text at all) is out because set 21051 is the same box plus a separate panel; 21051 is ready.
-9. **Egypt**: batches 01 to 07 of 36 done: 119 products decided, 106 ready. Sizes of one garment with their own SKU are kept as separate products with the size in the title (986 to 990);
+9. **Egypt**: batches 01 to 11 of 36 done: 187 products decided, 156 ready. Sizes of one garment with their own SKU are kept as separate products with the size in the title (986 to 990);
    the look-alike hold will stop them on publishing and needs a "different size" verdict in `store_duplicate_reviews`.
    **For the owner**: 2123 (kitchen scissors) and 7746 (watermelon cutter) are out only because the lowest price that earns the profit floor carries a margin over the 70% limit
    (code `margin_over_70`; the pages and pictures are ready if the owner lifts the limit for such cheap products).
    Confirm with Taager before it is advertised: 9402 (jump starter with tyre inflator; one of its five photos carries the line "without car jump starter", everything else shows and names it).
    Fixed verdicts added: child car seats and harnesses (`licence`); a product in a random colour is pictured by one piece.
 10. **Iraq's pictures are all stored**: `iq-1` to `iq-5`, 190 files, 0 failed (the 12 set pictures of batch 16 are there twice, the old small ones are unused). Egress: nothing downloaded; still about 25 MB of 250.
+11. **Duplicates across batches**: `scripts/prep/twins.py <work> <store>` compares prints of Taager's own photos between ready products and everything on sale (photos from Taager's address,
+    no Supabase egress). Run it after every few batches and before each wave. It took out Egypt 9427 (= 2815), 10978 (= 11179), Iraq 13123 (= 14728), all already on sale; and, seen by eye,
+    467 and 7501 (= 10126, the cheapest) and 9568 (= 9576).
+12. **For the owner**: 9941 (girls' prayer gift box, Egypt) earns 62% at Taager's own minimum; by the rule of 23 December it waits for a passed market check (code `margin_over_50`, page and picture ready).
