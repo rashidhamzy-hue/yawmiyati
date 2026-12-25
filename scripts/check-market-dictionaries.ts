@@ -86,9 +86,25 @@ for (const m of MARKETS) for (const e of dict[m]) {
   }
 }
 
-// ---- 5. Spelling standard, and the general address ----
+// ---- 5. Spelling standard, the general address, and one word per thing ----
+// The store's glossary (26 Dec 2026, docs/handoff/CONSISTENCY-REVIEW-2026-12-26.md): each thing has one name, so a
+// second name for it is a fault. «الشحن» stays the act of sending the parcel («قبل الشحن», «تم شحن الطلب»); what the
+// shopper pays for and waits for is «التوصيل».
+const ONE_WORD: readonly { re: RegExp; say: string }[] = [
+  { re: /عرب(?:ة|ت[كهي])(?: التسو[ّ]?ق)?(?![\u0621-\u064A])/u, say: "السلة" },
+  { re: /(?<![\u0621-\u064A])(?:ال)?طلبي(?:ة|ت[كهي]|ات)(?![\u0621-\u064A])/u, say: "الطلب" },
+  { re: /(?<![\u0621-\u064A])(?:ال)?(?:فئة|فئات|تصنيف|تصنيفات)(?![\u0621-\u064A])/u, say: "القسم / الأقسام" },
+  { re: /(?<![\u0621-\u064A])(?:ال)?(?:زبون|زبائن)(?![\u0621-\u064A])/u, say: "العملاء" },
+  { re: /(?:رسوم|مصاريف|تكلفة|سعر) الشحن|(?:ال)?شحن (?:ال)?مجاني/u, say: "رسوم التوصيل / توصيل مجاني" },
+  { re: /(?<![\u0621-\u064A])(?:ال)?كاش(?![\u0621-\u064A])|الدفع عند التسليم|الدفع عند الباب/u, say: "الدفع عند الاستلام (label) / الدفع نقدًا عند الاستلام (sentence)" },
+  { re: /(?<![\u0621-\u064A])(?:ال)?(?:مرتجعات|استرداد المنتج|سياسة الإرجاع)(?![\u0621-\u064A])/u, say: "الاسترجاع" },
+];
 for (const m of MARKETS) for (const e of dict[m]) {
   if (DATA_KEY.test(e.key)) continue;
+  for (const d of ONE_WORD) {
+    const hit = e.text.match(d.re);
+    if (hit) fail(`[one word] ${m}.${e.key}: "${hit[0]}" in "${e.text.slice(0, 70)}" → the store says: ${d.say}`);
+  }
   for (const d of [...SPELLING, ...HOUSE_SPELLING]) {
     const hit = e.text.match(d.re);
     if (hit) fail(`[spelling] ${m}.${e.key}: ${d.name} "${hit[0]}" in "${e.text.slice(0, 70)}" → ${d.say}`);

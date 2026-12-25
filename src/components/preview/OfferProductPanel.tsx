@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Banknote, Check, ImageOff, PhoneCall, ReceiptText, ShoppingBag, Truck } from "lucide-react";
+import { Check, ImageOff, ReceiptText, ShoppingBag, Truck } from "lucide-react";
+import { FACT_ICON } from "@/components/store/PageParts";
 import type { MarketCode } from "@/lib/store/markets";
 import { doorMinor, exactUnitPrice, formatMinor, marketZones, type ApprovedOfferVersion, type PublicPack } from "@/lib/store/offer-version";
 import { addOfferLine, selectPreviewQuantity, setOfferZone, useOfferCart } from "@/lib/store/offer-cart";
@@ -39,7 +40,7 @@ export function OfferProductPanel({ market, version, versions }: { market: Marke
   };
   return <article dir="rtl" className="grid gap-6 lg:grid-cols-2" aria-label={copy.productDetails} data-offer-version={version.version_id}>
     <div className="col-span-full lg:hidden">
-      <h1 className="font-display text-2xl font-extrabold leading-relaxed sm:text-3xl">{version.title}</h1>
+      <h1 className="ym-h2">{version.title}</h1>
       {pack&&<p className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="text-2xl font-extrabold text-primary">{formatMinor(market,pack.price_minor)}</span>{effective&&zone&&<span className="text-xs font-bold text-muted-foreground">{copy.doorTotal} {formatMinor(market,doorMinor(effective,zone))}</span>}</p>}
     </div>
     <div className="flex aspect-square items-center justify-center overflow-hidden rounded-card border bg-surface">
@@ -48,7 +49,7 @@ export function OfferProductPanel({ market, version, versions }: { market: Marke
     </div>
     <div className="space-y-5">
       <FixtureNotice market={market} />
-      <h1 className="hidden font-display text-2xl font-extrabold leading-relaxed sm:text-3xl lg:block">{version.title}</h1>
+      <h1 className="ym-h2 hidden lg:block">{version.title}</h1>
       {pack&&<p className="hidden text-2xl font-extrabold text-primary lg:block">{formatMinor(market,pack.price_minor)}</p>}
       {version.description.trim() && <p className="whitespace-pre-wrap text-sm leading-7 text-muted-foreground">{version.description}</p>}
 
@@ -99,8 +100,8 @@ export function OfferProductPanel({ market, version, versions }: { market: Marke
         <button type="button" onClick={()=>add(true)} disabled={!effective||!zone} className="btn-primary min-h-12 whitespace-nowrap px-3 disabled:opacity-50">{copy.orderNow}</button>
         <button type="button" onClick={()=>add()} disabled={!effective || !zone} className="btn-outline inline-flex min-h-12 w-full items-center justify-center gap-1.5 whitespace-nowrap px-3 text-sm disabled:opacity-50"><ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />{copy.addToCart}</button>
         <ul aria-label={copy.whySafe} className="col-span-2 grid grid-cols-3 gap-2 text-center text-2xs font-bold leading-5 text-muted-foreground">
-          <li className="flex flex-col items-center gap-1 rounded-card bg-muted/60 px-2 py-2"><Banknote className="h-4 w-4 text-primary" aria-hidden="true"/>{copy.payment}</li>
-          <li className="flex flex-col items-center gap-1 rounded-card bg-muted/60 px-2 py-2"><PhoneCall className="h-4 w-4 text-primary" aria-hidden="true"/>{copy.callToConfirm}</li>
+          <li className="flex flex-col items-center gap-1 rounded-card bg-muted/60 px-2 py-2"><FACT_ICON.payment className="h-4 w-4 text-primary" aria-hidden="true"/>{copy.payment}</li>
+          <li className="flex flex-col items-center gap-1 rounded-card bg-muted/60 px-2 py-2"><FACT_ICON.call className="h-4 w-4 text-primary" aria-hidden="true"/>{copy.callToConfirm}</li>
           <li className="flex flex-col items-center gap-1 rounded-card bg-muted/60 px-2 py-2"><ReceiptText className="h-4 w-4 text-primary" aria-hidden="true"/>{copy.totalClear}</li>
         </ul>
         {status && <a href={"/" + market + "/checkout"} className="btn-outline col-span-2 inline-flex min-h-12 w-full items-center justify-center gap-2">{copy.reviewNow}</a>}

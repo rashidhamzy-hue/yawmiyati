@@ -29,7 +29,6 @@ export const ALLOW = [
   ["src/components/owner/", "the owner's pages are English and left to right"],
   ["src/routes/admin.tsx", "the owner's dashboard is English and left to right"],
   ["src/lib/store/simulation/", "offline demonstrations, not imported by any store page"],
-  ["src/components/ui/", "unused shadcn primitives: their classes are not in the stylesheet"],
   ["src/lib/error-page.ts", "the 500 page carries its own CSS"],
   ["src/routeTree.gen.ts", "generated"],
   ["src/test/", "tests"],

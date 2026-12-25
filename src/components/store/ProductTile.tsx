@@ -72,7 +72,7 @@ export function GridSkeleton({count=8,market="sa"}:{count?:number;market?:Market
 /** Horizontal rail: thumb-scrollable on phones, a 4–6 column row on wide screens. */
 export function ProductRail({title,href,linkLabel,children,id}:{title:string;href?:string;linkLabel?:string;children:ReactNode;id?:string}){
  return <section aria-label={title} id={id} className="ym-section">
-  <div className="mb-4 flex items-end justify-between gap-3"><h2 className="ym-h2">{title}</h2>{href&&<a href={href} className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold underline underline-offset-4">{linkLabel}</a>}</div>
+  <div className="mb-4 flex items-end justify-between gap-3"><h2 className="ym-h2">{title}</h2>{href&&<a href={href} className="ym-link shrink-0">{linkLabel}</a>}</div>
   <div className="ym-scroller -mx-4 px-4 sm:mx-0 sm:px-0 [&>*]:w-[42%] sm:[&>*]:w-[30%] md:[&>*]:w-[23%] lg:[&>*]:w-[calc((100%-3.75rem)/6)]"><TilePlace.Provider value="rail">{children}</TilePlace.Provider></div>
  </section>;
 }

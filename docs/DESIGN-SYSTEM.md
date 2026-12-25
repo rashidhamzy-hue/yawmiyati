@@ -100,6 +100,30 @@ border, white), `ym-chip` (a 28 px label; + `ym-chip-ink` = filled berry, `ym-ch
 `ym-assistant-sheet` (the assistant's full-screen sheet on phones). Page sections share one rhythm: `ym-section` (the page
 margin and half of `--section-gap` above and below).
 
+### Component inventory (26 Dec 2026, consistency review)
+One part per job. A page that needs one of these imports it; it does not draw its own. `src/test/consistency.test.tsx`
+fails a second breadcrumb, a second top strip, a second list of closed questions, a second icon for a fact, a text link
+or a heading styled by hand, and a dictionary string no page reads.
+
+| Part | File | Used on | Variants | Do / do not |
+|---|---|---|---|---|
+| `TopStrip` | `StoreChrome.tsx` | all three frames (`StoreFrame`, `MarketPreview`, `StoreProductPage`) | none | The country's `topStrip` sentence only. Do not write the strip's markup in a frame. |
+| `StoreHeader`, `StoreFooter` | `StoreChrome.tsx` | all three frames | `focused` (checkout: no footer links, no tab bar) | A new page uses `StoreFrame`; only the home/search page and the product page own a frame (they carry the catalogue and the buy bar). |
+| `Crumbs` | `PageParts.tsx` | every page with a path: section, product, set, offers, today, story, information pages, cart and order (off), preview cart | `className` for the product page's phone order (path after the page) | Starts at «الرئيسية», steps are links, the page itself is text with `aria-current`. Never starts with the brand name. |
+| `PageHeader` | `PageParts.tsx` | offers, today, information pages | eyebrow, lead, children | `Crumbs` + one `ym-h1`. A page with a photo hero (home, story, section banner) uses `Crumbs` alone. |
+| `ServiceFacts` | `PageParts.tsx` | help, delivery page | `link={false}` | The four confirmed facts as a grid: a page that does not sell. |
+| `DoorFacts` | `PageParts.tsx` | product page, set page | `deliveryIncluded` | The same facts as rows with the full sentences one tap away: a page that sells. Never both boxes on one page. |
+| `FACT_ICON` | `PageParts.tsx` | every place a fact has an icon | payment = banknote, delivery = truck, call = phone, returns = turning arrow | Import the icon from here. `ShieldCheck` means privacy/"no card", `Lock` means a fixed value; neither means payment. |
+| `QuestionList` | `PageParts.tsx` | help, section page, product page, set page | none | One card, divided rows, closed. The home page's questions are the one other form: the same card on phones, two columns of cards from 640 px. |
+| `EmptyState` | `PageParts.tsx` | not-found pages, empty search, empty home, section/set not found | `level` h1/h2, `status` | One calm card: heading, sentence, ways onward. `CatalogUnavailable` is the same card for a failed read (it has the retry). |
+| `Notice` | `PageParts.tsx` | cart, order page, preview note, price-range error | `tone`, `alert` | A sentence in a soft box. Not for facts (use the facts boxes). |
+| `SectionLinks` | `PageParts.tsx` | not-found, empty search | none | Section chips (`ym-option`). A section link inside a sentence is `ym-link`. |
+| `AskAssistantButton` | `PageParts.tsx` | help (the product page and the empty search open the assistant with the same icon and label) | none | The assistant's icon is the speech bubble (`MessageCircle`) everywhere: tab bar, button, sheet header. |
+| `ProductTile`, `ProductRail`, `GridSkeleton` | `ProductTile.tsx` | every grid and rail | `showOffer`, `eager` | The one product card. `DailyOffers`' card is its offer form (saving line, crossed price) and keeps the tile's picture padding, title size and price size. `AddOnRow` (cart/product add-ons) is the one row form. |
+| `BuyBox`, `QuantityStepper`, order bar | `BuyBox.tsx`, `ym-order-bar` | product, set, cart, checkout | none | One sticky bar on phones; the tab bar hides under it. |
+| `ym-link` | `styles.css` | every link that stands alone ("see all", "policy details", "more from the section") | add `text-xs` for a note-size link | 44 px tall, berry, underlined. `btn-link` is a button that looks like a link (clear filters, read more). A link inside a sentence keeps the sentence's colour and gets `tap-area`. |
+| `ym-h1/h2/h3`, `ym-eyebrow`, `ym-body` | `styles.css` | every heading and lead | `ym-display` for an h1 over a hero photograph; `text-photo-foreground!` on a heading over a photo | No `font-display text-…` by hand. A product card's title is body text, not a heading size. |
+
 ## Phones: one floating thing at a time
 | Page | What floats at the bottom |
 |---|---|

@@ -15,6 +15,7 @@ import {shopCopy} from "@/lib/store/shop-copy";
 import {formatPrice} from "@/lib/store/public-catalog";
 import {fetchOrderStatus,orderKey,orderNumberOf,type OrderStatusAnswer} from "@/lib/store/order-status";
 import {OrderStatusTimeline} from "./OrderStatusTimeline";
+import {Crumbs,Notice} from "./PageParts";
 const OfferCartPage=lazy(()=>import("@/components/preview/OfferCartPage").then(m=>({default:m.OfferCartPage})));
 const ShopCartPage=lazy(()=>import("./ShopCartPage").then(m=>({default:m.ShopCartPage})));
 // As tall as the screen (3 Dec: a short skeleton put the footer on screen; when the cart arrived the footer jumped down,
@@ -55,21 +56,21 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  const entry=content[type],Icon=entry.icon,path="/"+market,pc=pageCopy(market);
  const words={cart:{eyebrow:pc.cartEyebrow,title:pc.cartTitle,alt:pc.cartAlt},checkout:{eyebrow:pc.checkoutEyebrow,title:pc.checkoutTitle,alt:pc.checkoutAlt},order:{eyebrow:pc.orderEyebrow,title:pc.orderTitle,alt:pc.orderAlt}}[type];
  const copy=customerServiceCopy[market],shop=shopCopy(market);
- const page=<section className="mx-auto max-w-6xl px-4 pb-14 pt-3 sm:px-6 sm:pb-20 sm:pt-10 lg:px-8">
-   <nav aria-label={pc.crumbs} className="mb-3 text-sm text-muted-foreground sm:mb-6"><a href={path} className="tap-area hover:text-primary">{pc.brand}</a> <span aria-hidden="true">/</span> <span aria-current="page">{words.eyebrow}</span></nav>
+ const page=<section className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 lg:px-8">
+   <Crumbs market={market} crumbs={[{label:words.eyebrow}]} className="mb-2 sm:mb-4"/>
    <div className="grid overflow-hidden rounded-media border bg-card shadow-soft md:grid-cols-2">
     <img src={entry.image} srcSet={editorialSrcSet(entry.image)} sizes={CART_PHOTO_SIZES} alt={words.alt} width={1200} height={800} fetchPriority="high" className="h-36 w-full object-cover sm:h-64 md:h-full md:min-h-[480px]"/>
     <div className="flex flex-col justify-center p-5 sm:p-12">
      <span className="mb-5 hidden h-14 w-14 place-items-center rounded-card bg-primary-soft text-primary sm:grid" aria-hidden="true"><Icon className="h-7 w-7"/></span>
-     <p className="text-sm font-extrabold text-primary">{words.eyebrow}</p>
-     <h1 className="mt-2 font-display text-3xl font-extrabold leading-tight sm:mt-3 sm:text-4xl">{placed?shop.orderThanksTitle:words.title}</h1>
+     <p className="ym-eyebrow">{words.eyebrow}</p>
+     <h1 className="ym-h1 mt-1.5">{placed?shop.orderThanksTitle:words.title}</h1>
      {placed&&<div className="mt-5 rounded-card border border-border bg-surface p-4" data-order-placed="">
       <p className="text-sm text-muted-foreground">{shop.orderNumberLabel}</p><p className="mt-1 font-display text-2xl font-extrabold tracking-wide"><bdi dir="ltr">{placed.order_number}</bdi></p>
       <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-border pt-3 text-sm"><span>{shop.totalAtDoor}</span><span className="ym-price text-lg">{formatPrice(BigInt(placed.total_minor),market)}</span></p>
       <p className="mt-3 text-sm leading-7">{placed.next==="whatsapp"?shop.orderNeedsConfirm:placed.next==="review"?shop.orderUnderReview:shop.orderThanksBody}</p>
       <p className="mt-1 text-xs leading-6 text-muted-foreground">{shop.orderKeepNumber}</p>
       {/* Owner only: this tab placed an owner test order. A shopper never sees this line. */}
-      {placed.test&&<p role="note" className="mt-3 rounded-card border border-gold/60 bg-gold-soft px-3 py-2 text-xs font-medium leading-6 text-gold-foreground" data-owner-test-order="">{shop.ownerTestPlaced}</p>}
+      {placed.test&&<Notice tone="owner" className="mt-3" data-owner-test-order="">{shop.ownerTestPlaced}</Notice>}
      </div>}
      {/* The steps the order site reported. Right after ordering, the thank-you above already says "placed". */}
      {type==="order"&&tracked&&!(placed&&tracked.status==="placed")&&<OrderStatusTimeline market={market} order={tracked} numbered={!placed}/>}
@@ -77,10 +78,10 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
      {!placed&&!tracked&&(type==="order"||!checkoutOn)&&<p className="mt-3 text-sm leading-7 text-muted-foreground sm:mt-5 sm:text-base sm:leading-8">{type==="order"?copy.tracking:copy.preCheckoutNotice}</p>}
      {type!=="order"&&<p className="mt-2 text-sm">{copy.payment}</p>}
      <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
-      <a href={path+"#discover"} className="btn-primary inline-flex min-h-12 items-center gap-2">{pc.browseSections} <ArrowLeft className="h-4 w-4"/></a>
-      <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className="btn-outline inline-flex min-h-12 items-center gap-2"><Search className="h-4 w-4"/> {pc.searchStore}</button>
+      <a href={path+"#discover"} className="btn-primary">{pc.browseSections} <ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>
+      <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className="btn-outline"><Search className="h-4 w-4" aria-hidden="true"/> {pc.searchStore}</button>
      </div>
-     <p className="mt-4 text-xs leading-6 text-muted-foreground sm:mt-6">{pc.browseHint} <a href={path+"/info/shipping-returns"} className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-2">{pc.policiesLink}</a></p>
+     <p className="mt-4 text-xs leading-6 text-muted-foreground sm:mt-6">{pc.browseHint} <a href={path+"/info/shipping-returns"} className="ym-link text-xs">{pc.policiesLink}</a></p>
     </div>
    </div>
   </section>;

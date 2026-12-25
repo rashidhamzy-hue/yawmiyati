@@ -1,8 +1,5 @@
 @import "tailwindcss" source(none);
 @source "../src";
-/* Unused shadcn primitives (nothing in the store imports them; its buttons are the btn-* classes below): keep their
-   classes out of the CSS. */
-@source not "./components/ui";
 @import "tw-animate-css";
 /* Self-hosted variable fonts (one file per family and script covers every weight).
    Display: El Messiri (warm, calligraphic headings). Body: Readex Pro (calm, highly legible UI text). */
@@ -208,6 +205,13 @@
   &:hover { text-decoration: underline; text-underline-offset: 4px; }
   &:disabled { opacity: .5; }
 }
+/* A link that stands on its own (see all, the policies page, more from this section): berry, underlined, a 44 px
+   target. An <a> takes this; a <button> that reads as text takes btn-link. */
+@utility ym-link {
+  display: inline-flex; align-items: center; gap: .375rem; min-height: 44px;
+  font-size: .875rem; font-weight: 600; color: var(--primary); text-decoration: underline; text-underline-offset: 4px;
+  &:hover { color: var(--primary-hover); }
+}
 /* An icon alone: a 44 px round target. */
 @utility btn-icon {
   display: inline-grid; place-items: center; flex: none;
@@ -316,20 +320,12 @@ summary::-webkit-details-marker { display: none; }
 @media (min-width: 640px) {
   .ym-foot-group::details-content { content-visibility: visible; display: block; }
 }
-.storefront-hero { display: flex; min-height: 340px; }
-.storefront-hero-title { font-size: 32px; letter-spacing: 0; }
 .storefront-category-strip { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 30px) / 3.35); gap: 10px; overflow-x: auto; padding: 4px 2px 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
 .storefront-category-strip::-webkit-scrollbar { display: none; }
 .storefront-category-strip > a { scroll-snap-align: start; }
 @media (min-width: 640px) {
-  .storefront-hero { min-height: 380px; }
-  .storefront-hero-title { font-size: 44px; }
   /* Every section in one row, however many there are (seven since mother & kids opened). */
   .storefront-category-strip { grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; overflow: visible; }
-}
-@media (min-width: 1024px) {
-  .storefront-hero { min-height: 410px; }
-  .storefront-hero-title { font-size: 56px; }
 }
 @media (prefers-reduced-motion: reduce) {
  html { scroll-behavior: auto; }

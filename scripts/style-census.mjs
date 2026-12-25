@@ -8,17 +8,16 @@
    node scripts/style-census.mjs --list    the table, then every finding with its file and line
    node scripts/style-census.mjs --check   exit 1 on a colour written in a component, a radius or font size off the
                                            scale, a shadow that is not a token, or a button styled by hand (CI: verify)
-   node scripts/style-census.mjs --all     also read the unused shadcn primitives in src/components/ui
 
-   What is read is what the stylesheet reads (src/styles.css: `@source`): src/components/ui is left out, because the
-   store imports nothing from it and its classes are not in the CSS. Comments are not read. */
+   What is read is what the stylesheet reads (src/styles.css: `@source`). The unused shadcn primitives of
+   src/components/ui were deleted on 26 Dec 2026 (nothing imported them). Comments are not read. */
 import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
 const args = new Set(process.argv.slice(2));
-const ALL = args.has("--all"), CHECK = args.has("--check"), LIST = args.has("--list");
+const CHECK = args.has("--check"), LIST = args.has("--list");
 
 // The scale (docs/DESIGN-SYSTEM.md, "Radius", "Type", "Shadows"). Keep in step with src/styles.css.
 export const RADIUS_SCALE = ["none", "mark", "control", "card", "media", "full", "[inherit]"];
@@ -37,7 +36,7 @@ function files(dir, out = []) {
 }
 // Stands alone on purpose: the 500 page is served when the app (and its stylesheet) has failed, so it carries its own CSS.
 const STANDALONE = [path.join("src", "lib", "error-page.ts")];
-const shipped = (file) => !STANDALONE.some((name) => file.endsWith(name)) && (ALL || !file.includes(path.join("src", "components", "ui") + path.sep));
+const shipped = (file) => !STANDALONE.some((name) => file.endsWith(name));
 // Comments blanked out, character for character, so line numbers hold. `//` counts only after a space or punctuation
 // (never the one in https://).
 const blank = (m) => m.replace(/[^\n]/g, " ");
@@ -123,7 +122,7 @@ function table(r) {
   const top = (map, n = 8) => [...map.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([k, v]) => `${k}×${v}`).join(", ");
   const signatures = new Set(r.handButtons.map((line) => line.split("> ")[1]));
   const lines = [
-    ["Files read", r.files, ALL ? "src, with the unused primitives in src/components/ui" : "src, as the stylesheet reads it (without src/components/ui)"],
+    ["Files read", r.files, "src, as the stylesheet reads it"],
     ["Radius utilities, distinct", r.radius.size, top(r.radius, 12)],
     ["Radius uses off the scale", r.offRadius.length, `of ${sum(r.radius)} uses`],
     ["Buttons (<button>)", r.buttons, `${r.sharedButtons} on a shared class`],

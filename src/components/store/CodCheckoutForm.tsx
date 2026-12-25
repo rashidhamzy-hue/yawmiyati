@@ -1,5 +1,6 @@
 import {useEffect,useRef,useState,type ReactNode} from "react";
-import {Banknote,Lock,PhoneCall,ShieldCheck} from "lucide-react";
+import {Lock,ShieldCheck} from "lucide-react";
+import {FACT_ICON} from "./PageParts";
 import {marketExperience} from "@/lib/store/market-experience";
 import type {MarketCode} from "@/lib/store/markets";
 import {dialCode,phoneExample,validateCod,type CodErrors,type CodField,type CodForm} from "@/lib/store/cod-checkout";
@@ -46,11 +47,11 @@ export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors,b
  const err=(f:CodField)=>show(f)&&<p id={"cod-"+f+"-error"} role="alert" className="mt-1 text-xs font-bold text-destructive">{show(f)}</p>;
  const described=(f:CodField)=>show(f)?{"aria-invalid":true,"aria-describedby":"cod-"+f+"-error"}:{};
  return <form noValidate onSubmit={e=>e.preventDefault()} aria-labelledby="cod-form-title" className="space-y-4" data-private>
-  <h2 id="cod-form-title" className="font-display text-lg font-extrabold">{copy.formTitle}</h2>
+  <h2 id="cod-form-title" className="ym-h3">{copy.formTitle}</h2>
   {/* How she pays and what happens next, said once on this page: one quiet box of three lines (it was three stacked pills). */}
   <ul className="space-y-1.5 rounded-card bg-primary-soft px-3.5 py-3 text-xs font-semibold leading-5 text-primary sm:flex sm:flex-wrap sm:gap-x-5 sm:gap-y-1.5 sm:space-y-0" data-form-facts="">
-   <li className="flex items-center gap-2"><Banknote className="h-4 w-4 shrink-0" aria-hidden="true"/>{copy.formCod}</li>
-   <li className="flex items-center gap-2"><PhoneCall className="h-4 w-4 shrink-0" aria-hidden="true"/>{copy.formCall}</li>
+   <li className="flex items-center gap-2"><FACT_ICON.payment className="h-4 w-4 shrink-0" aria-hidden="true"/>{copy.formCod}</li>
+   <li className="flex items-center gap-2"><FACT_ICON.call className="h-4 w-4 shrink-0" aria-hidden="true"/>{copy.formCall}</li>
    <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true"/>{copy.formNoCard}</li>
   </ul>
   {/* The delivery country is the store's country and cannot be changed: orders for another country go to that country's store. */}

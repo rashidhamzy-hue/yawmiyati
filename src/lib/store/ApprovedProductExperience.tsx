@@ -1,7 +1,7 @@
 import {paymentLabel} from "../../../supabase/functions/_shared/payment-policy";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ImageOff, MessageCircle } from "lucide-react";
-import { EmptyState } from "@/components/store/PageParts";
+import { EmptyState, Notice, SectionLinks } from "@/components/store/PageParts";
 import { CatalogUnavailable } from "@/components/store/CatalogUnavailable";
 import { ProductTile, GridSkeleton, gridClass } from "@/components/store/ProductTile";
 import { assistantCopy } from "./assistant-copy";
@@ -42,13 +42,13 @@ export function ApprovedProductGallery({detail,market,extras}:{detail:PublicDeta
       </div>}
     </div>
     <div className="space-y-5">
-      <h1 className="text-2xl font-extrabold leading-relaxed">{product.title}</h1>
+      <h1 className="ym-h2 break-words">{product.title}</h1>
       <p className="text-sm">{paymentLabel}</p>
-      <p className="text-xl font-bold">{product.price}</p>
+      <p className="ym-price ym-price-lg" data-price="">{product.price}</p>
       {product.description.trim()&&<p className="whitespace-pre-wrap break-words text-sm leading-7 text-muted-foreground">{product.description}</p>}
       {product.variants.length>0&&<fieldset className="space-y-2"><legend className="text-sm font-bold">{pc.optionsTitle}</legend><div className="flex flex-wrap gap-2">{product.variants.map(v=><button key={v.id} type="button" aria-pressed={chosenVariant?.id===v.id} onClick={()=>setVariantId(v.id)} className={`ym-option ${chosenVariant?.id===v.id?"ym-option-on":""}`}>{v.label}</button>)}</div><p className="text-xs text-muted-foreground">{pc.optionsNote}</p></fieldset>}
-      {product.specifications.length>0&&<section aria-label={pc.specsTitle}><h2 className="mb-3 text-base font-bold">{pc.specsTitle}</h2><dl className="divide-y rounded-card border px-4">{product.specifications.map((s,index)=><div key={index} className="grid grid-cols-2 gap-3 py-3 text-sm"><dt className="font-semibold">{s.label}</dt><dd className="break-words text-muted-foreground">{s.value}</dd></div>)}</dl></section>}
-      <p className="rounded-card bg-muted px-4 py-3 text-sm text-muted-foreground">{pc.previewNote}</p>
+      {product.specifications.length>0&&<section aria-label={pc.specsTitle}><h2 className="ym-h3 mb-3">{pc.specsTitle}</h2><dl className="ym-card divide-y divide-border px-4">{product.specifications.map((s,index)=><div key={index} className="grid grid-cols-2 gap-3 py-3 text-sm"><dt className="font-semibold">{s.label}</dt><dd className="break-words text-muted-foreground">{s.value}</dd></div>)}</dl></section>}
+      <Notice>{pc.previewNote}</Notice>
     </div>
   </article>;
 }
@@ -137,13 +137,13 @@ export function ApprovedCatalogBrowser({market,products,images={},initialQuery="
     </div>
     {/* A read that failed after the page had results: said, with the results still on screen. */}
     {failed&&waiting&&<div role="alert" className="rounded-card border p-4 text-sm"><p>{pc.refreshFailed}</p><button type="button" className="btn-outline btn-compact mt-3" onClick={()=>setAttempt(n=>n+1)}>{pc.retry}</button></div>}
-    {invalidRange?<p role="alert" className="rounded-card border border-destructive/30 p-4 text-sm">{pc.priceRangeError}</p>:total===0?
+    {invalidRange?<Notice alert>{pc.priceRangeError}</Notice>:total===0?
       <div data-search-none="" aria-busy={waiting||undefined}>
         <EmptyState status={false} title={counted?pc.noMatchFor(counted):pc.noMatchTitle} body={pc.tryOtherWord}>
           <button type="button" onClick={reset} className="btn-primary">{pc.showAll}</button>
           <button type="button" className="btn-outline" onClick={()=>openAssistant(q)} data-ask-assistant=""><MessageCircle className="h-4 w-4" aria-hidden="true"/>{assistantCopy(market).openLabel}</button>
         </EmptyState>
-        {q&&suggestedSections.length>0&&<div className="mt-6 text-center"><h2 className="text-sm font-bold">{pc.tryTheseSections}</h2><div className="mt-2 flex flex-wrap justify-center gap-2">{suggestedSections.map(slug=><a key={slug} href={`/${market}/c/${slug}`} className="ym-option text-xs font-bold text-primary">{categoryNames[slug]}</a>)}</div></div>}
+        {q&&suggestedSections.length>0&&<div className="mt-6 text-center"><h2 className="text-sm font-bold">{pc.tryTheseSections}</h2><SectionLinks market={market} label={pc.tryTheseSections} className="mt-2" sections={suggestedSections.map(slug=>({slug,name:categoryNames[slug]??slug}))}/></div>}
         {mayLike.length>0&&<section className="mt-8" aria-labelledby="search-may-like"><h2 id="search-may-like" className="ym-h3 mb-3">{pc.youMayLike}</h2><div className={gridClass}>{mayLike.map(row=><ProductTile key={row.listing_id} item={row} market={market} {...(images[row.listing_id]?{image:images[row.listing_id]!}:{})}/>)}</div></section>}
       </div>:
       <div className={gridClass+(waiting?" opacity-60":"")} data-search-results="" aria-busy={waiting||undefined}>
