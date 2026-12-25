@@ -46,6 +46,18 @@ for r in rows:
 json.dump(out, open(f"{R}/docs/handoff/session-22/{m}-{n}.json", "w"), ensure_ascii=False, separators=(",", ":"))
 for r in out:
     if r["decision"] == "in" and re.search(r"التوصيل[^\n]{0,40}غير متوفر", json.dumps(D[r["id"]], ensure_ascii=False)) and "أربيل" not in json.dumps(r["page"]["faq"], ensure_ascii=False): print("DELIVERY LIMIT not on the page", r["id"])
+key = lambda c: tuple(sorted((i["sku"], i.get("quantity") or 1) for i in c.get("items") or []))
+cat = {c["id"]: c for c in json.load(open(f"{W}/wc/cat.json"))[m]}; sets = {}
+for l in json.load(open(f"{W}/wc/lst.json")):
+    if l[0] == m and not l[7] and l[1] in cat and key(cat[l[1]]): sets[key(cat[l[1]])] = ("on store", l[1])
+for f in sorted(os.listdir(f"{R}/docs/handoff/session-22")):
+    if re.fullmatch(m + r"-\d+\.json", f) and f != f"{m}-{n}.json":
+        for r in json.load(open(f"{R}/docs/handoff/session-22/{f}")):
+            if r["decision"] == "in" and key(cat[r["id"]]): sets.setdefault(key(cat[r["id"]]), (f, r["id"]))
+for r in out:
+    if r["decision"] == "in" and key(cat[r["id"]]):
+        if key(cat[r["id"]]) in sets: print("SAME CONTENTS as", sets[key(cat[r["id"]])], r["id"])
+        sets.setdefault(key(cat[r["id"]]), ("this batch", r["id"]))
 from collections import Counter
 print(m, n, "in", sum(r["decision"] == "in" for r in out), "not featured", sum(bool(r.get("not_featured")) for r in out), "out", dict(Counter(r["code"] for r in out if r["decision"] == "out")))
 for r in out: print(r["id"], r["decision"], (r["page"]["title"] if r["decision"] == "in" else r["code"] + ": " + r["reason"])[:110], "" if r["decision"] == "out" else f"| {pr[r['id']]['price']} | {pr[r['id']]['margin_pct']}% | +{pr[r['id']]['over_minimum_pct']}%", ",".join(r.get("why") or []), r.get("section_wanted") or r.get("page", {}).get("category", ""))
