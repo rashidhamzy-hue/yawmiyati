@@ -155,7 +155,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
     </div>;
  return <div dir="rtl" data-yawmiyati-market={market} className="min-h-screen overflow-x-clip bg-background text-foreground">
   <a href="#main-content" className="skip-link">{pc.skip}</a>
-  <div className="bg-primary px-4 py-1.5 text-center text-[11px] font-bold tracking-wide text-primary-foreground sm:py-2.5 sm:text-xs">{experience.announcement}</div>
+  <div className="bg-primary px-4 py-1.5 text-center text-[11px] font-bold tracking-wide text-primary-foreground sm:py-2.5 sm:text-xs" data-top-strip="">{customerServiceCopy[market].topStrip}</div>
   <StoreHeader market={market}/>
 
   <main id="main-content">

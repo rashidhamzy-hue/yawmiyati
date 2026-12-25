@@ -179,6 +179,23 @@ Each step: local build, tests, screenshots at 390 and 1280 px from the local bui
      stand-in, so nothing can be sent).
    - Checked in a local browser at 390 and 1280 px: 6 of 6 overlay results carry a photo; an empty form names 5 fields and focuses
      the name; with only the region missing the focus goes to it; page width equals the screen. Tests: 188 files, 1,302 pass.
+   Merged 25 Dec (`verify`, `database`, `responsive` green). No migration.
+6. **Egress, second finding: CI and the local shop were reading the real project** (PR 751). The gateway log for 25 Dec 04:00 to
+   06:00 UTC showed 934 requests for studio pictures (`/storage/v1/object/public/product-media/studio/...`, user agent `node`,
+   from GitHub's and this session's machines) and about 250 `public_catalog` reads. Cause: the "Storefront browser QA"
+   job (`responsive`, on every pull request) starts the storefront with no database address, so it read the live catalogue and
+   downloaded every studio picture it drew; the local shop did the same for pictures. Mostly small files (7 to 70 KB, served by
+   Supabase's CDN), so roughly 20 to 40 MB today, but it grew with every pull request. Fixed:
+   - `studioUpstream()` in `product-media.ts`: studio pictures follow the configured database address. On the deployed store the
+     address is unchanged (test added), so nothing changes there.
+   - The stand-in answers studio pictures: locally each file is read once and kept in `scripts/local-shop/.pictures/` (ignored by
+     git); with `PICTURES=off` (CI) it reads nothing and answers a grey square.
+   - The `responsive` job now runs the storefront against the stand-in and the committed fixtures. `scripts/browser-qa.cjs` passes on
+     it locally (25 of 25 store and width combinations). **This one stays after 29 Dec** (it also makes the job independent of the
+     live catalogue).
+7. **Top strip** (same PR): the strip above the header said the slogan on every page; it now says how to pay and what delivery
+   costs, from the confirmed facts («الدفع عند الاستلام · التوصيل 28 ريالًا للطلب كله»; Egypt «من 95 جنيهًا»). The slogan stays in the
+   hero and the footer. Dictionary guard: `service.topStrip` is a per-country fact line (771 strings per store, guard passes).
 
 ## Daily reports
 
