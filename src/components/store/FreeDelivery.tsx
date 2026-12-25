@@ -1,6 +1,7 @@
 import {useEffect,useMemo,useState} from "react";
 import type {MarketCode} from "@/lib/store/markets";
 import type {PublicListing} from "@/lib/store/public-catalog";
+import type {QuantityOffer} from "@/lib/store/shop-cart";
 import {freeDeliveryState} from "@/lib/store/free-delivery";
 import {lineId,MAX_LINE_QUANTITY,useShopCart,type CartLine} from "@/lib/store/shop-cart";
 import {useStoreOffers} from "@/lib/store/store-offers";
@@ -25,12 +26,13 @@ export function cartWithChoice(lines:readonly CartLine[],choice:Choice):CartLine
  * product at the chosen quantity). Nothing is shown until the catalogue and her stored cart are read, so the
  * bar never states a figure that ignores what she already has (session 8: it said "300 left" with a full cart).
  */
-export default function ProductFreeDelivery({market,choice,onFree}:{market:MarketCode;choice:Choice;onFree?:(free:boolean)=>void}){
+export default function ProductFreeDelivery({market,choice,onFree,offers:pageOffers}:{market:MarketCode;choice:Choice;onFree?:(free:boolean)=>void;/** The open page's own approved offers: not read again. */offers?:readonly QuantityOffer[]}){
  const catalog=useStoreCatalog(market),cart=useShopCart(market),offers=useStoreOffers(market);
  const [hydrated,setHydrated]=useState(false);
  useEffect(()=>{setHydrated(true);},[]);
  const lines=useMemo(()=>cartWithChoice(cart.lines,choice),[cart.lines,choice.listing_id,choice.quantity]); // eslint-disable-line react-hooks/exhaustive-deps
- const lineOffers=useLineOffers(market,lines),rows=catalog.state==="ready"?catalog.rows:NO_ROWS;
+ const known=useMemo(()=>pageOffers?{listing_id:choice.listing_id,offers:pageOffers}:undefined,[choice.listing_id,pageOffers]);
+ const lineOffers=useLineOffers(market,lines,known),rows=catalog.state==="ready"?catalog.rows:NO_ROWS;
  const state=useMemo(()=>{const priced=priceCart(lines,rows,offers.bundles,lineOffers);return freeDeliveryState(priced.lines,offers,lineOffers,priced.blocked);},[lines,rows,offers,lineOffers]);
  // The chosen product's own offers must be read before its line can be priced: wait for them.
  const ready=hydrated&&catalog.state==="ready"&&lineOffers.has(choice.listing_id);

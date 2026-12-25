@@ -199,7 +199,9 @@ export function parsePublicProductPage(data:unknown,market:MarketCode,listingId:
  if(!record(data)||data.release!=="public_approved"||data.market!==market||data.listing_id!==listingId||!record(data.page))return null;
  const p=data.page,seo=record(p.seo)?p.seo:{};
  const title=text(p.title,500),description=text(p.description,10000);
- if(!title||!description)return null;
+ // A page without a description is still a page (25 Dec 2026): with a title, a price and a picture the product page stands
+ // whole and can be ordered; the plain page it used to fall back to has no buy box at all.
+ if(!title)return null;
  const seen=new Set<string>();
  const images=list(data.images,12).filter(record).filter(i=>isProductMediaId(i.id)&&!seen.has(i.id as string)&&!!seen.add(i.id as string))
   .map(i=>({id:i.id as string,alt:text(i.alt,180)||title}));

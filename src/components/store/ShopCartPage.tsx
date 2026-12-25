@@ -48,9 +48,10 @@ export function priceCart(lines:readonly CartLine[],rows:readonly PublicListing[
  const ok=priced.filter(p=>p.available);
  return {lines:priced,subtotal:ok.reduce((s,p)=>s+p.total,0n),saving:ok.reduce((s,p)=>s+p.saving,0n),blocked:priced.some(p=>!p.available)};
 }
-export function useLineOffers(market:MarketCode,lines:readonly CartLine[]){
+/** `known`: a product whose page is already open (the product page): its approved offers are not read a second time. */
+export function useLineOffers(market:MarketCode,lines:readonly CartLine[],known?:{listing_id:string;offers:readonly QuantityOffer[]}){
  const [map,setMap]=useState<Map<string,QuantityOffer[]>>(new Map());
- const wanted=lines.filter(l=>l.kind==="item").map(l=>(l as {listing_id:string}).listing_id+"|"+l.slug).sort().join(",");
+ const wanted=lines.filter(l=>l.kind==="item"&&(l as {listing_id:string}).listing_id!==known?.listing_id).map(l=>(l as {listing_id:string}).listing_id+"|"+l.slug).sort().join(",");
  useEffect(()=>{
   let live=true;const {origin,key}=catalogConfig;
   if(!wanted||!origin||!key)return;
@@ -58,7 +59,7 @@ export function useLineOffers(market:MarketCode,lines:readonly CartLine[]){
    .then(entries=>{if(live)setMap(new Map(entries.map(([id,o])=>[id,[...o]])));});
   return()=>{live=false;};
  },[market,wanted]);
- return map;
+ return useMemo(()=>known?new Map([...map,[known.listing_id,[...known.offers]]]):map,[map,known?.listing_id,known?.offers]); // eslint-disable-line react-hooks/exhaustive-deps
 }
 const destKey=(market:MarketCode)=>"yawmiyati.destination."+market;
 
