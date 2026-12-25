@@ -234,6 +234,25 @@ Each step: local build, tests, screenshots at 390 and 1280 px from the local bui
     What these do not prove: the machine is local (no network distance), studio pictures were grey squares, and each page was run
     once (the Saudi home page was the first, cold run: its 410 ms blocking time needs three runs before it is called a finding).
     The SEO score is 69 on every page only because indexing is off (`noindex`), as intended. The live numbers come after 29 Dec.
+11. **Shorter home page** (PR 754, the rest of build-order step 6). Owner: "go ahead with the home page".
+    - Each shelf shows 6 products and "see all" (it was 10); the page holds 6 shelves in all, counting the "in demand" and "new"
+      shelves (it was one per section, 8 in Saudi Arabia); the closing grid is 4 more picks (it was 8). No product repeats.
+      Every section is still one tap away in the strip under the opening picture and in the menu.
+    - The two large banners stand side by side on a phone (190 px high instead of two stacked 260 px ones); the story block
+      loses its photo on a phone. Story and questions were already after the shelves.
+    - Measured on the local shop at 390 px: Saudi home 9,273 px before (start of the session), 7,542 px before this step,
+      6,234 px now; Egypt 6,487 to 6,234; Iraq 5,746. No sideways scroll.
+    - Lighthouse, phone, three runs each on the Saudi home page (local production build, grey studio pictures):
+
+      | | Performance (runs) | LCP | Blocking time | CLS | DOM nodes | Page weight |
+      |---|---|---|---|---|---|---|
+      | Before | 96, 99, 98 | 1.85 s | 135 ms | 0 | 2,132 | 1,360 KB |
+      | After | 99, 99, 100 | 1.84 s | 54 ms | 0 | 1,185 | 1,164 KB |
+
+      The 89 of log step 10 was a cold first run, not a finding.
+    - Tests: 188 files, 1,307 pass (one new: six shelves of at most six, four more picks, no repeat).
+    - Not changed: the footer (705 px on a phone) and the questions block (700 px); the "in demand" shelf's title waits for
+      the words pass (step 8), where signals not based on our own sales are reworded or removed.
 
 ## Daily reports
 

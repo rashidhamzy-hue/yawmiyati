@@ -12,6 +12,9 @@ const SHELF_MIN=3;
 export const HOME_FIRST_SHELF_MIN=2;
 /** How many picks that shelf holds: the number the server reads for the first HTML (HOME_PICKS in page-seed-loader.ts). */
 export const HOME_FIRST_SHELF=8;
+/** A shorter home page (25 Dec 2026): each shelf shows 6 products and "see all", and the page holds six shelves in all (the "in demand" and "new" shelves count), then four more picks.
+ * Every section stays one tap away in the strip under the opening picture and in the menu. It was 10 per shelf, every section. */
+export const HOME_SHELF_ITEMS=6,HOME_SHELVES=6,HOME_MORE=4;
 const ViewedRail=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ViewedRail})));
 
 /**
@@ -32,11 +35,12 @@ export function HomeShelves({market,rows:all,categories,shownAbove=0}:{market:Ma
  // shelves). A shelf takes only what no shelf above it has shown, and appears only if enough is left to fill it; the
  // section itself stays one tap away in the strip above.
  const seen=new Set(picked);
- const take=(items:readonly PublicListing[],min:number)=>{const left=items.filter(i=>!seen.has(i.listing_id)).slice(0,10);if(left.length<min)return [];left.forEach(i=>seen.add(i.listing_id));return left;};
+ const take=(items:readonly PublicListing[],min:number)=>{const left=items.filter(i=>!seen.has(i.listing_id)).slice(0,HOME_SHELF_ITEMS);if(left.length<min)return [];left.forEach(i=>seen.add(i.listing_id));return left;};
  const moving=take(rows.filter(r=>r.trending&&!r.is_new),4);
  const fresh=take(rows.filter(r=>r.is_new),4);
- const sectionShelves=rails.map(({c,items})=>({c,items:take(items,SHELF_MIN)})).filter(x=>x.items.length);
- const more=shownAbove?rows.filter(r=>!seen.has(r.listing_id)).slice(0,8):[],moreTitle=pageCopy(market).moreChoices;
+ const special=(moving.length>=4?1:0)+(fresh.length>=4?1:0),sectionShelves:{c:{slug:string;name:string};items:PublicListing[]}[]=[];
+ for(const {c,items} of rails){if(sectionShelves.length>=HOME_SHELVES-special)break;const left=take(items,SHELF_MIN);if(left.length)sectionShelves.push({c,items:left});}
+ const more=shownAbove?rows.filter(r=>!seen.has(r.listing_id)).slice(0,HOME_MORE):[],moreTitle=pageCopy(market).moreChoices;
  return <>
   {!shownAbove&&<div className={"mt-5 "+gridClass}>{/* The first shelf is in the first HTML and sits under the opening picture: its photos load as she reaches them, so they never compete with that picture. */}{picks.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</div>}
   {!shownAbove&&rows.length>picks.length&&<div className="mt-8 text-center"><a href={path+"/search"} className="btn-outline">{copy.allProducts}</a></div>}
