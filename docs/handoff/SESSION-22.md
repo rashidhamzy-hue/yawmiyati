@@ -73,5 +73,6 @@ The working copy is outside the repository (it holds supplier costs) and is neve
    the look-alike hold will stop them on publishing and needs a "different size" verdict in `store_duplicate_reviews`.
    **For the owner**: 2123 (kitchen scissors) and 7746 (watermelon cutter) are out only because the lowest price that earns the profit floor carries a margin over the 70% limit
    (code `margin_over_70`; the pages and pictures are ready if the owner lifts the limit for such cheap products).
+   Confirm with Taager before it is advertised: 9402 (jump starter with tyre inflator; one of its five photos carries the line "without car jump starter", everything else shows and names it).
    Fixed verdicts added: child car seats and harnesses (`licence`); a product in a random colour is pictured by one piece.
 10. **Iraq's pictures are all stored**: `iq-1` to `iq-5`, 190 files, 0 failed (the 12 set pictures of batch 16 are there twice, the old small ones are unused). Egress: nothing downloaded; still about 25 MB of 250.
