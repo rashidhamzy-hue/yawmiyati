@@ -220,6 +220,11 @@ html { scroll-behavior: smooth; scroll-padding-top: 7rem; }
 .skip-link { position: fixed; z-index: 100; top: -100px; right: 12px; border-radius: 12px; padding: 12px 18px; background: var(--primary); color: var(--primary-foreground); }
 .skip-link:focus { top: 12px; }
 summary::-webkit-details-marker { display: none; }
+/* Footer link groups (StoreChrome.tsx, FooterGroup): closed accordions on phones; from 640 px the links always show,
+   whatever the open state, so the wide footer is the plain columns it always was. */
+@media (min-width: 640px) {
+  .ym-foot-group::details-content { content-visibility: visible; display: block; }
+}
 .storefront-hero { display: flex; min-height: 340px; }
 .storefront-hero-title { font-size: 32px; letter-spacing: 0; }
 .storefront-category-strip { display: grid; grid-auto-flow: column; grid-auto-columns: calc((100% - 30px) / 3.35); gap: 10px; overflow-x: auto; padding: 4px 2px 8px; scroll-snap-type: x proximity; scrollbar-width: none; }
@@ -307,6 +312,8 @@ summary::-webkit-details-marker { display: none; }
 
 /* Far-below-the-fold blocks are laid out when the shopper gets near them, not before the first paint. */
 #main-content > section:nth-of-type(n+4), #main-content ~ footer { content-visibility: auto; contain-intrinsic-size: auto 640px; }
+/* The footer is about 320 px at every width since its link groups fold on phones (25 Dec 2026). */
+#main-content ~ footer { contain-intrinsic-size: auto 320px; }
 
 /* Cart before its code runs (StoreCommerceGuard): the empty cart is in the page but hidden, the skeleton shows.
    The head script marks <html data-cart-empty> for an empty cart, which swaps them before the first paint. */
