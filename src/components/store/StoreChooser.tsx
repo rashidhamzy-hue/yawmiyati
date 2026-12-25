@@ -32,7 +32,7 @@ export function StoreChooser(){
  const choose=(m:MarketCode)=>{rememberStore(m);track("store_chosen",{market:m,remembered:last===m});};
  return <div dir="rtl" lang="ar" className="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:grid-rows-[auto_1fr]" data-store-chooser="">
   <header className="mx-auto w-full max-w-xl px-4 pt-5 sm:px-8 lg:max-w-[38rem] lg:pt-10">
-   <p className="font-display text-3xl font-extrabold leading-none tracking-tight lg:text-4xl">{copy.brand}<span aria-hidden="true">{BRAND.wordmarkMark}</span></p>
+   <p className="ym-wordmark leading-none" data-wordmark="">{copy.brand}<span aria-hidden="true">{BRAND.wordmarkMark}</span></p>
   </header>
   {/* Lazy and hidden below 1024 px: a phone never downloads it; on desktop the head's preload (same media) starts it early. */}
   <figure className="hidden overflow-hidden bg-surface lg:sticky lg:top-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block lg:h-screen lg:p-4" data-chooser-photo="">
@@ -40,7 +40,7 @@ export function StoreChooser(){
     loading="lazy" decoding="async" className="h-full w-full rounded-media object-cover object-center"/>
   </figure>
   <main id="main-content" className="mx-auto flex w-full max-w-xl flex-col px-4 pb-12 pt-6 sm:px-8 lg:max-w-[38rem] lg:justify-center lg:pb-28 lg:pt-8">
-   <h1 className="font-display text-3xl font-bold leading-[1.3] sm:text-4xl lg:leading-[1.25]">{copy.chooserHeadline}</h1>
+   <h1 className="ym-h1">{copy.chooserHeadline}</h1>
    <p className="ym-body mt-2 max-w-[34rem] lg:mt-4 lg:text-base">{copy.chooserLead}</p>
    <h2 className="mt-6 text-sm font-bold lg:mt-10">{copy.chooserTitle}</h2>
    <ul className="mt-3 grid gap-2.5" aria-label={copy.chooserStoresLabel}>{storesInOrder(CHOOSER_ORDER,last).map(m=>{

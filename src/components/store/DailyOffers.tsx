@@ -43,21 +43,21 @@ function OfferCard({market,offer,eager=false,lead=false,wide=false,rail=false}:{
  return <article className="group relative min-w-0" data-product-tile="" data-slug={offer.slug} data-daily-offer={offer.kind}>
   <a href={productHref(market,offer.slug)} className={wide?"flex h-full min-h-32 flex-row items-center gap-3 rounded-card bg-card p-3":"flex h-full flex-col rounded-card"} data-daily-wide={wide?"":undefined}>
    <div className={"relative aspect-square overflow-hidden rounded-card bg-card "+(wide?"w-28 shrink-0 sm:w-32":"")}>
-    {offer.image?<img src={productMediaPath(offer.image,360)} srcSet={productMediaSrcSet(offer.image)} sizes={wide?PRODUCT_THUMB_SIZES:rail?PRODUCT_RAIL_SIZES:PRODUCT_TILE_SIZES} alt={offer.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding={lead?undefined:"async"} fetchPriority={lead?"high":undefined} className="h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03]"/>
+    {offer.image?<img src={productMediaPath(offer.image,360)} srcSet={productMediaSrcSet(offer.image)} sizes={wide?PRODUCT_THUMB_SIZES:rail?PRODUCT_RAIL_SIZES:PRODUCT_TILE_SIZES} alt={offer.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding={lead?undefined:"async"} fetchPriority={lead?"high":undefined} className={"h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03] "+(wide?"":"p-2")}/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
     {!wide&&chip&&<span className="pointer-events-none absolute start-2 top-2">{chip}</span>}
    </div>
    <div className={"flex min-w-0 flex-1 flex-col "+(wide?"":"px-0.5 pt-2.5")}>
     {wide&&chip&&<span className="mb-1.5 self-start">{chip}</span>}
-    <h3 className="line-clamp-2 font-sans text-note font-medium leading-[1.375rem] text-foreground group-hover:underline sm:text-sm">{offer.title}</h3>
+    <h3 className="line-clamp-2 font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline">{offer.title}</h3>
     {offer.kind==="quantity"
-     ?<><p className="mt-1 ym-price text-body text-sale sm:text-base">{copy.dailyQuantity(offer.quantity,price)}</p>
+     ?<><p className="mt-1 ym-price text-base text-sale sm:text-lg">{copy.dailyQuantity(offer.quantity,price)}</p>
        <p className="mt-0.5 text-2xs text-muted-foreground">{copy.insteadOf(formatPrice(offer.regular_minor,market))}</p>{savedLine}</>
      :offer.kind==="delivery"
      // Free delivery today: the usual price, and what she would pay with delivery on any other day.
-     ?<><p className="mt-1 ym-price text-body text-foreground sm:text-base">{price}</p>
+     ?<><p className="mt-1 ym-price text-base text-foreground sm:text-lg">{price}</p>
        <p className="mt-0.5 text-2xs font-medium text-sale" data-free-delivery-today="">{copy.dailyFreeDelivery}</p>{savedLine}</>
-     :<><p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-body text-sale sm:text-base">{price}</span>
+     :<><p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-base text-sale sm:text-lg">{price}</span>
         {offer.was_price_minor!==null&&<s className="text-xs text-muted-foreground">{formatPrice(offer.was_price_minor,market)}</s>}</p>
        {savedLine||<p className="mt-0.5 text-2xs font-medium text-sale" data-price-today="">{copy.priceToday}</p>}</>}
    </div>
@@ -91,7 +91,7 @@ export function DailyOffersSection({market,lead=false}:{market:MarketCode;lead?:
   <div className={thin?"lg:flex lg:items-center lg:gap-10":undefined}>
   <div className={"mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5 "+(thin?"lg:mb-0 lg:w-72 lg:shrink-0 lg:flex-col lg:items-start lg:gap-y-3":"")}>
    <div className="min-w-0 space-y-1"><h2 className="ym-h2">{title}</h2><Countdown market={market} left={left}/></div>
-   <a href={"/"+market+"/offers/today"} className="inline-flex min-h-11 shrink-0 items-center text-sm font-semibold underline underline-offset-4">{copy.dailySeeAll}</a>
+   <a href={"/"+market+"/offers/today"} className="ym-link shrink-0">{copy.dailySeeAll}</a>
   </div>
   {thin?<div className={"grid min-w-0 flex-1 gap-3 "+(shown.length===1?"lg:max-w-xl":shown.length===2?"sm:grid-cols-2":"sm:grid-cols-2 lg:grid-cols-3")} data-daily-thin={shown.length}>
    {shown.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<2} lead={lead&&i<2} wide/>)}

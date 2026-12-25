@@ -26,7 +26,7 @@ const build=(market:MarketCode)=>{
  lineMissing:"هذا المنتج لم يعد معروضًا. احذفه من السلة.",
  lineChanged:"تغيّرت تفاصيل هذا العرض بعد إضافته. احذفه وأعد اختياره من صفحة المنتج.",
  lineNotInZone:"هذه العبوة غير متاحة لمنطقة التوصيل المختارة.",
- crumbs:"مسار الصفحة",brand:chrome.brand,reviewOrder:"مراجعة الطلب",cart:"السلة",cartTitle:"سلتك",
+ reviewOrder:"مراجعة الطلب",cart:"السلة",cartTitle:"سلتك",
  emptyTitle:"سلتك فارغة",emptyBody:"تصفّح الأقسام لاختيار المنتجات، ولن يُرسل أي طلب من بيئة الاختبار.",browseSections:"تصفّح الأقسام",
  cartItems:"منتجات السلة",packGone:"عبوة غير متاحة",quantityOrPack:"الكمية / العبوة",product:"المنتج",
  editPackOf:(title:string)=>"تعديل الكمية أو العبوة: "+title,removeFromCart:(title:string)=>"حذف "+title+" من السلة",

@@ -1,5 +1,5 @@
 import type {ReactNode} from "react";
-import {Banknote,MessageCircle,PhoneCall,RotateCcw,Truck} from "lucide-react";
+import {Banknote,ChevronDown,MessageCircle,PhoneCall,RotateCcw,Truck} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {assistantCopy} from "@/lib/store/assistant-copy";
 import {openAssistant} from "@/lib/store/assistant-open";
@@ -15,14 +15,22 @@ import {shopCopy} from "@/lib/store/shop-copy";
  */
 
 export type Crumb={label:string;href?:string};
+/**
+ * The one breadcrumb (26 Dec 2026). Every page's path starts at «الرئيسية», lists its steps as links and ends with the
+ * page itself, which is not a link. Before this seven pages each drew their own: three began with the brand's name, two
+ * with «الرئيسية», two were bold berry links and five were quiet grey ones.
+ */
+export function Crumbs({market,crumbs,className="mb-2",...rest}:{market:MarketCode;crumbs:readonly Crumb[];className?:string}&Record<`data-${string}`,string>){
+ const pc=pageCopy(market);
+ return <nav aria-label={pc.crumbs} className={"text-sm text-muted-foreground "+className} {...rest}><ol className="flex flex-wrap items-center gap-x-1.5">
+  <li><a href={"/"+market} className="inline-flex min-h-11 items-center hover:text-primary hover:underline">{pc.crumbHome}</a></li>
+  {crumbs.map((c,i)=><li key={c.label} className="flex min-w-0 items-center gap-x-1.5"><span aria-hidden="true">/</span>{c.href?<a href={c.href} className="inline-flex min-h-11 items-center hover:text-primary hover:underline">{c.label}</a>:<span className="line-clamp-1 max-w-[60vw] sm:max-w-md" {...(i===crumbs.length-1?{"aria-current":"page" as const}:{})}>{c.label}</span>}</li>)}
+ </ol></nav>;
+}
 /** Breadcrumb, an optional small line, the page's one h1 and an optional lead. The last crumb is the page itself. */
 export function PageHeader({market,crumbs,eyebrow,title,lead,children,className=""}:{market:MarketCode;crumbs:readonly Crumb[];eyebrow?:string;title:ReactNode;lead?:ReactNode;children?:ReactNode;className?:string}){
- const pc=pageCopy(market);
  return <header className={"max-w-3xl "+className} data-page-header="">
-  <nav aria-label={pc.crumbs} className="mb-2 text-sm text-muted-foreground"><ol className="flex flex-wrap items-center gap-x-1.5">
-   <li><a href={"/"+market} className="inline-flex min-h-11 items-center hover:text-primary hover:underline">{pc.crumbHome}</a></li>
-   {crumbs.map((c,i)=><li key={c.label} className="flex min-w-0 items-center gap-x-1.5" {...(i===crumbs.length-1?{"aria-current":"page" as const}:{})}><span aria-hidden="true">/</span>{c.href?<a href={c.href} className="inline-flex min-h-11 items-center hover:text-primary hover:underline">{c.label}</a>:<span className="truncate">{c.label}</span>}</li>)}
-  </ol></nav>
+  <Crumbs market={market} crumbs={crumbs}/>
   {eyebrow&&<p className="ym-eyebrow mb-1.5">{eyebrow}</p>}
   <h1 className="ym-h1">{title}</h1>
   {lead&&<p className="ym-body mt-2">{lead}</p>}
@@ -31,22 +39,57 @@ export function PageHeader({market,crumbs,eyebrow,title,lead,children,className=
 }
 
 /**
+ * One icon per fact, wherever the fact is drawn (the facts box, the product and set pages, the home page's three
+ * promises, the order form): cash for payment, a truck for delivery, a handset for the confirmation call, a turning
+ * arrow for returns. Payment was a banknote in three places and a hand with coins in three others.
+ */
+export const FACT_ICON={payment:Banknote,delivery:Truck,call:PhoneCall,returns:RotateCcw} as const;
+
+/**
  * The store's confirmed facts in one box: how the shopper pays, what delivery costs, the confirmation call and the
  * returns window. Every line is the dictionary's own (customer-service-copy.ts): nothing is written here.
  */
 export function ServiceFacts({market,className="",link=true}:{market:MarketCode;className?:string;link?:boolean}){
  const service=customerServiceCopy[market],chrome=chromeCopy(market),shop=shopCopy(market),pc=pageCopy(market);
  const facts=[
-  {icon:Banknote,label:service.paymentHeading,value:chrome.formCod,id:"payment"},
-  {icon:Truck,label:service.shippingHeading,value:service.shippingShort,id:"shipping"},
-  {icon:PhoneCall,label:pc.factsCallLabel,value:shop.payCallShort,id:"call"},
-  {icon:RotateCcw,label:service.returnsHeading,value:service.returnsShort,id:"returns"},
+  {icon:FACT_ICON.payment,label:service.paymentHeading,value:chrome.formCod,id:"payment"},
+  {icon:FACT_ICON.delivery,label:service.shippingHeading,value:service.shippingShort,id:"shipping"},
+  {icon:FACT_ICON.call,label:pc.factsCallLabel,value:shop.payCallShort,id:"call"},
+  {icon:FACT_ICON.returns,label:service.returnsHeading,value:service.returnsShort,id:"returns"},
  ] as const;
  return <section aria-label={pc.factsTitle} className={"ym-card p-4 sm:p-5 "+className} data-service-facts={market}>
   <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">{facts.map(({icon:Icon,label,value,id})=><div key={id} className="relative min-h-9 min-w-0 ps-12" data-fact={id}>
    <dt className="text-xs text-muted-foreground"><span className="absolute start-0 top-0 grid h-9 w-9 place-items-center rounded-full bg-primary-soft text-primary" aria-hidden="true"><Icon className="h-4 w-4" strokeWidth={1.8}/></span>{label}</dt><dd className="text-sm font-semibold leading-6">{value}</dd>
   </div>)}</dl>
-  {link&&<a href={"/"+market+"/info/shipping-returns"} className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">{pc.policiesLink}</a>}
+  {link&&<a href={"/"+market+"/info/shipping-returns"} className="ym-link mt-2">{pc.policiesLink}</a>}
+ </section>;
+}
+
+/**
+ * The facts box of a page that sells (a product, a set): what happens at the door, in rows. How the shopper pays and the
+ * confirmation call (with the country's own note where it has one: Egypt's parcel cannot be opened before payment), the
+ * delivery fee and the delivery time where one is confirmed, the returns window; the full sentences and the policies page
+ * are one tap away. `deliveryIncluded`: this product's price includes delivery, so no fee is stated here.
+ * Every line is the dictionary's own (customer-service-copy.ts). ServiceFacts above is the same facts for a page that
+ * does not sell (help, delivery page, cart): a grid of four short values.
+ */
+export function DoorFacts({market,deliveryIncluded=false}:{market:MarketCode;deliveryIncluded?:boolean}){
+ const service=customerServiceCopy[market],shop=shopCopy(market),pc=pageCopy(market);
+ const row="flex items-start gap-3 py-2.5",icon="mt-0.5 h-5 w-5 shrink-0 text-primary";
+ return <section aria-label={shop.serviceFacts} data-service-facts="">
+  <ul className="ym-card divide-y divide-border px-4 text-sm leading-6">
+   <li className={row} data-fact="payment"><FACT_ICON.payment className={icon} strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{service.paymentHeading}</span><span className="block text-muted-foreground">{shop.reassureCall}</span>{service.orderNote&&<span className="block text-muted-foreground" data-order-note="">{service.orderNote}</span>}</span></li>
+   <li className={row} data-fact="delivery"><FACT_ICON.delivery className={icon} strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{/* Delivery included: a fee here would contradict the note beside the price (2 Dec 2026). */}{deliveryIncluded?shop.deliveryIncludedChip:service.shippingStrip}</span><span className="block text-muted-foreground">{service.delivery}</span></span></li>
+   <li className={row} data-fact="returns"><FACT_ICON.returns className={icon} strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{service.returnsHeading}</span><span className="block text-muted-foreground">{service.returnsShort}</span></span></li>
+  </ul>
+  <details className="group px-1" data-service-more="">
+   <summary className="ym-link cursor-pointer list-none marker:hidden">{shop.serviceMore}<ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
+   <div className="space-y-2 pb-2 text-sm leading-7 text-muted-foreground">
+    {!deliveryIncluded&&<p>{service.shipping}</p>}
+    <p>{service.returns}</p>
+    <p><a href={"/"+market+"/info/shipping-returns"} className="ym-link" data-policy-link="">{pc.policiesLink}</a></p>
+   </div>
+  </details>
  </section>;
 }
 
@@ -74,4 +117,15 @@ export function AskAssistantButton({market,className="btn-outline"}:{market:Mark
 export function SectionLinks({market,sections,label,className=""}:{market:MarketCode;sections:readonly {slug:string;name:string}[];label:string;className?:string}){
  if(!sections.length)return null;
  return <nav aria-label={label} className={"flex flex-wrap justify-center gap-2 "+className} data-section-links="">{sections.map(s=><a key={s.slug} href={"/"+market+"/c/"+s.slug} className="ym-option text-xs font-bold">{s.name}</a>)}</nav>;
+}
+
+/**
+ * Questions and answers as closed rows the shopper opens: one card, a line between rows, every row at tap size. The one
+ * disclosure of the store (the help centre, a section page, a product page, a set page). Every answer is in the HTML.
+ */
+export function QuestionList({items,className=""}:{items:readonly (readonly [string,string])[];className?:string}){
+ return <div className={"ym-card divide-y divide-border overflow-hidden "+className} data-question-list="">{items.map(([q,a])=><details key={q} className="group">
+  <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold leading-7 marker:hidden sm:px-5 sm:text-body [&::-webkit-details-marker]:hidden">{q}<ChevronDown className="h-5 w-5 shrink-0 text-primary transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
+  <p className="ym-body px-4 pb-4 sm:px-5">{a}</p>
+ </details>)}</div>;
 }

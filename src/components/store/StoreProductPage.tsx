@@ -1,6 +1,6 @@
 import {lazy,Suspense,useEffect,useRef,useState} from "react";
-import {StoreHeader,StoreFooter} from "@/components/store/StoreChrome";
-import {customerServiceCopy} from "@/lib/store/customer-service-copy";
+import {StoreHeader,StoreFooter,TopStrip} from "@/components/store/StoreChrome";
+import {Crumbs} from "./PageParts";
 import {pageCopy} from "@/lib/store/page-copy";
 import {type MarketCode} from "@/lib/store/markets";
 import type {PublicDetail} from "@/lib/store/public-catalog";
@@ -54,14 +54,12 @@ export function StoreProductPage({market,slug,initial}:{market:MarketCode;slug:s
  const section=detail.approved_category_slugs?.[0]?storeSection(market,detail.approved_category_slugs[0]):null;
  return <div dir="rtl" data-yawmiyati-market={market} className="min-h-screen overflow-x-clip bg-background text-foreground">
   <a href="#main-content" className="skip-link">{pc.skip}</a>
-  <div className="bg-primary px-4 py-1.5 text-center text-2xs font-bold tracking-wide text-primary-foreground sm:py-2.5 sm:text-xs" data-top-strip="">{customerServiceCopy[market].topStrip}</div>
+  <TopStrip market={market}/>
   <StoreHeader market={market}/>
   <main id="main-content">
    {/* Phones: nothing stands between the header and the picture, so the path sits at the end of the page (same links, same order in the HTML). */}
    <section id="collection" className="mx-auto flex max-w-7xl scroll-mt-24 flex-col px-4 pb-8 pt-3 sm:px-6 md:pt-6 lg:px-8">
-    <nav aria-label={pc.crumbPath} data-crumbs="" className="order-last mt-6 flex flex-wrap items-center gap-2 text-xs font-bold text-muted-foreground md:order-none md:mb-4 md:mt-0 md:text-sm"><a href={path} className="inline-flex min-h-11 items-center text-primary hover:underline">{pc.crumbHome}</a><span aria-hidden="true">/</span>{section
-      ?<><a href={path+"/c/"+section.slug} className="inline-flex min-h-11 items-center text-primary hover:underline">{section.name}</a><span aria-hidden="true">/</span></>
-      :<><a href={path+"/search"} className="inline-flex min-h-11 items-center text-primary hover:underline">{pc.allProducts}</a><span aria-hidden="true">/</span></>}<span aria-current="page" className="line-clamp-1 max-w-[55vw] text-foreground">{detail.title}</span></nav>
+    <Crumbs market={market} data-crumbs="" className="order-last mt-6 md:order-none md:mb-2 md:mt-0" crumbs={[section?{label:section.name,href:path+"/c/"+section.slug}:{label:pc.allProducts,href:path+"/search"},{label:detail.title}]}/>
     <div className="min-w-0 md:mt-2">
      <ReleasedEditorial key={market+slug} origin={origin} apiKey={key} market={market} slug={slug} fallback={<ReleasedProductPage key={detail.listing_id} origin={origin} apiKey={key} market={market} detail={detail} initialPage={initial?.page??null} fallback={<Suspense fallback={<div className="min-h-[33rem]"/>}><PlainProduct market={market} detail={detail}/></Suspense>}/>}/>
      <LaterRecommendations market={market} detail={detail}/>
