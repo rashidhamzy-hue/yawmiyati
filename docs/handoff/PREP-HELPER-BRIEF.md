@@ -83,3 +83,16 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - BLAWLESS hair removers (16517) = brand_copy (copy of Flawless). S-COLOR Note 24 Pro and Tab17 Air (16702, 16736) = brand_copy.
 - A car cover or car part with no size and no fit stated (16801) = unknown_contents. A powered hand-rehabilitation glove (16851) = medicine.
 - Before writing a page, look in the store's sa-*.json for the same photo or text: 16907 was a dearer copy of 16458.
+- Anti-snoring and breathing devices, nose strips and dilators (12197, 17003), growth drops (17157) = medicine. A vibrating wand whose box sells it as an adult product (16988) = unknown_contents.
+- Photos of one model and an unboxing video of another (17034) = unknown_contents.
+- A warranty badge on every photo no longer keeps a product out (rule 4 of 25 December): remove it from the picture and state no warranty (17465).
+- "Alaxe ECHO Dof" (17433), JBL in advertising pictures (17471), EQQUAL BERRY in adverts only (17352) = brand_copy. Lash and hair serums whose label promises growth (17539, 17542) = medicine.
+- A power station or mains appliance whose voltage is unknown or "110 or 220 V depending on version" (17168, 17045, 17220) = unknown_contents.
+- "Futt" Raptor (17314), Porsche (17312) and Lamborghini (17626) ride-ons, a "Magic Cream" jar copying Egyptian Magic (17700), Celimax in adverts only (17162) = brand_copy.
+- Bee venom wart cream (17816), nail fungus spray (17831), nebulizer (17835), magnesium sleep patches (17748) = medicine. Peter Thomas Roth copies (17767), Slivers Criest (17847) = brand_copy.
+- A baby sleeping product with no age, weight limit or size (18109) = unknown_contents. An anti-dandruff treatment shampoo (selenium disulfide, 17917) = medicine; its sets 18609, 18625, 19344, 20994 and 21540 = component_out. MERCUSYS router in renders only (18137) = brand_copy.
+- Camel-fat ointment with joint claims on its jar (18202; sets 21587, 19309, 19908, 18554), lung-cleanse inhaler (18273), collagen and L-carnitine slimming coffee (18392), South Moon knee gel (18433), acne or mole light pen (18441) = medicine. HEALMUSZ horse balm (18198) is in as a cosmetic warming massage gel.
+- S-Color '17 Pro Max' (18185), go-kart with the Formula 1 logo (18187), TOTAL sprayer in adverts (18290) = brand_copy. 18315 = 17830. 110 V vibration plate (18360), roof laser with no class (18371), 'stove stand' strips (18269) = unknown_contents.
+- Porsche (18466) and Maserati (18468) ride-ons = brand_copy. Ear-ringing drops (18497), back pain oil (18553), knee pain patch (18558) = medicine. 110 V machine with no 220 V label (18535) and the katana sold as a light sword (18546) = unknown_contents.
+- The same product in another colour is a duplicate (17842 and 17653 = 17566 on sale, 18469 = 18470). Kids' quads: 17119 = 20035, 16458 and 16907 = 18285. Body scale 13512 = 15966.
+- Leg oedema cream (18846), psoriasis ointment (18847), diabetic foot cream (18875), pain creams (18881, 18882), hair-follicle cream (18889) = medicine. EQQUAL BERRY adverts only (18851) = brand_copy.
