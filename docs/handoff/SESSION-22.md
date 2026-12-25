@@ -80,3 +80,5 @@ The working copy is outside the repository (it holds supplier costs) and is neve
     no Supabase egress). Run it after every few batches and before each wave. It took out Egypt 9427 (= 2815), 10978 (= 11179), Iraq 13123 (= 14728), all already on sale; and, seen by eye,
     467 and 7501 (= 10126, the cheapest) and 9568 (= 9576).
 12. **For the owner**: 9941 (girls' prayer gift box, Egypt) earns 62% at Taager's own minimum; by the rule of 23 December it waits for a passed market check (code `margin_over_50`, page and picture ready).
+13. **For the owner**: Egypt already sells five tools under known brand names, published before 25 December: TOTAL 9383, 12744, 14005, 14006 and INGCO 9436. New TOTAL and DWT tools are left out
+    (`brand_copy`: only the brand's advertising pictures, nothing that shows they are genuine). Either the five need the same proof, or the owner accepts these brands and the new ones can come in.
