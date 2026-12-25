@@ -55,3 +55,15 @@ Write it with a Python script (json.dump, ensure_ascii=False). Then, from /home/
 `bun scripts/prep/prep.ts check <results.json> <dossier.json> <store>` and fix until nothing says FIX or MISSING.
 Reply with: how many in and out, one line per `out` (id, code), anything the main session must know, and the path. Nothing else.
 - A product sold as one piece in a random colour is pictured by ONE piece, never by all its colours side by side (it would look like several arrive). The page says the colour may differ.
+- Phones and tablets: a memory, camera or 5G figure that is not credible for the price (a cheap tablet with 1 TB and 16 GB) is left out of the page, title, search words and picture, and put in `note` for Taager. Say the screen size, Android, battery and SIM support where the data gives them.
+- A tablet or phone sold under a Samsung or Apple model name ("S23", "Note 23", "Ultra 23") with that model's camera layout on its back is a brand copy (9882, 9952). So are SU24, SU25, AirTab U24 and AirTab U07 Ultra (13011), whose backs copy the Galaxy Ultra. A tablet under its own model name (S-Color GT40, A13; AirTab A08, A09) is not.
+- A red and blue flashing light bar for a car (the look of a police or emergency vehicle, 10303) = licence.
+- Imitation Kojie San soap (10895), and any set containing it = brand_copy / component_out. Short forms of a Samsung or Apple model name ("ZF5", "Z Fold") are left off the page.
+- A mains heating device whose text says 110 V, with no photo of a rating label that says otherwise, = unknown_contents, whatever its box claims (11244).
+- A cosmetic whose printed expiry date in Taager's own photo or video has passed (12863) = unknown_contents.
+- A cosmetic whose own label promises to enlarge or plump a part of the body ("Lip Booster, مكبر الشفاه", 13223) = medicine, like a growth claim.
+- Tools printed "Mukinta" (13378, 13460) = brand_copy: a near-copy of the name Makita, in any colour.
+- A phone beside a product that works with an app may stay in the picture when it cannot be removed honestly; the page then says the phone is not included (13512).
+- GOLD CREST / New Gold Crest blenders and other appliances (14107) = brand_copy: a near-copy of the Silver Crest name and body.
+- S-Color SU16 (12726), Note16 Pro (13557) and Tab15 Pro Max (13652) = brand_copy: iPhone Pro camera plate together with an iPhone-style model name. A lens block alone, under the maker's own model name, is not enough (14573, 8817).
+- A dental scaler with a sharp metal tip for removing tartar (13691) = medicine.
