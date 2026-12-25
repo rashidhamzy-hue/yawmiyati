@@ -562,8 +562,11 @@ today": Saudi Arabia and UAE 7 days; Oman 15 days, Egypt and Iraq 14 days, for a
   parts of the body are gone from the "need → section" table, so they open no section.
 - Same rule on the site (`assistantAnswer`, `localShopAnswer`), on WhatsApp (`planMessage`; the sentence reaches it through
   `/api/store-facts` as `assistant.health`) and in the paid model's instructions (`buildPrompt`).
-- Known limits, chosen on the safe side: a product request that names a condition («مدلّك لآلام الظهر», «وسادة للحامل»,
-  «علبة تنظيم الأدوية») gets the health sentence; «حامل» alone (a stand) and «الأم» (the mother) do not.
+- The line: a request that names a product type is a product request even when it names a condition or a part of the body
+  («مدلّك لآلام الظهر», «وسادة للحامل», «حزام للظهر»): it gets the ordinary list («وجدتُ لك هذه الاختيارات:»), which makes no health
+  claim. The health sentence is for a question that asks for advice or whether something treats, suits or is safe («ظهري يؤلمني
+  ماذا أفعل», «ما علاج ألم الرقبة», «هل ينفع للحامل», «هل يناسب مرضى السكري»), and for one that names only the condition or
+  "something" («شيء لآلام الظهر», «دواء للسعال»). «حامل» alone (a stand) and «الأم» (the mother) are not health words.
 - Also: «متى يصل الطلب؟» (the policy page's own question) was not read as a delivery question by the assistant; it is now.
 - Files: `supabase/functions/_shared/assistant/core.ts`, `whatsapp.ts`, `src/lib/store/assistant-copy.ts`, `shop-assistant.ts`,
   `src/lib/seo/endpoints.ts`.
