@@ -386,12 +386,28 @@ export function nearestInBand(args: { cost_minor: number; floor_minor: number | 
   if (!ok.length) return null;
   return ok.reduce((best, p) => (Math.abs(p - args.current_price_minor) < Math.abs(best - args.current_price_minor) ? p : best), ok[0]);
 }
+/** The widest margins any product may have (CLAUDE.md, Money). Featured products keep the narrower MARGIN_BAND. */
+export const MARGIN_LIMITS = { minBps: 500, maxBps: 7000 } as const;
+/**
+ * The lowest price point that earns the profit floor inside Taager's minimum and maximum (owner, 25 Dec 2026, rules 7 and 8):
+ * the price of a product that is dearer than the market or has no profit at Taager's minimum. Null when even Taager's maximum
+ * cannot earn the floor.
+ */
+export function lowestEarning(args: { cost_minor: number; floor_minor: number | null; max_minor?: number | null; delivery_included?: boolean; m: MarketFacts; deliveryRateBps?: number }): number | null {
+  const { m } = args, floor = floorMinor(m), max = args.max_minor && args.max_minor > 0 ? args.max_minor : null, min = Math.max(args.floor_minor ?? 0, args.cost_minor + 1);
+  const points = [...pricePoints(min, max ?? min * 3 + floor * 4, m), ...(max ? [max] : [])].filter((p) => p >= min && (max === null || p <= max)).sort((a, b) => a - b);
+  for (const p of points) {
+    const net = netPerDelivered(p, { cost_minor: args.cost_minor, floor_minor: args.floor_minor }, m, args.deliveryRateBps ?? m.defaultDeliveryRateBps, !!args.delivery_included);
+    if (net >= floor && marginBps(net, p) >= MARGIN_LIMITS.minBps) return p;
+  }
+  return null;
+}
 /**
  * A listing after a new Taager sync or new shop prices. Pause (hidden at once, the database does the same on every
  * read) when the current price earns under the floor; propose a change when the margin left the band without an
  * approved reason or the right price moved by 4% or more; otherwise keep, so prices do not flicker.
  */
-export function reprice(args: Parameters<typeof decidePrice>[0] & { current_price_minor: number; current_delivery_included?: boolean; exception_approved?: boolean }): Reprice {
+export function reprice(args: Parameters<typeof decidePrice>[0] & { current_price_minor: number; current_delivery_included?: boolean; exception_approved?: boolean; not_featured?: boolean }): Reprice {
   const { m } = args;
   const decision = decidePrice(args);
   const cost = args.inputs.cost_minor;
@@ -400,6 +416,17 @@ export function reprice(args: Parameters<typeof decidePrice>[0] & { current_pric
   const net = netPerDelivered(args.current_price_minor, { cost_minor: cost, floor_minor: args.inputs.floor_minor }, m, rate, !!args.current_delivery_included);
   const usd = (v: number) => "US$" + (Math.round(minorToUsd(v, m) * 100) / 100).toFixed(2);
   const next = decision.state === "priced" ? { new_price_minor: decision.price_minor, new_delivery_included: !!decision.delivery_included } : {};
+  // A product that is not featured (owner, 25 Dec 2026) is sold at the lowest price that earns the floor, whatever shops
+  // charge: it moves only when its price breaks the floor or one of Taager's own limits, never towards a shop's price.
+  if (args.not_featured) {
+    const lo = args.inputs.floor_minor, hi = args.inputs.max_minor && args.inputs.max_minor > 0 ? args.inputs.max_minor : null, now = args.current_price_minor;
+    if (net >= floorMinor(m) && (lo === null || now >= lo) && (hi === null || now <= hi))
+      return { action: "keep", reason: `Not featured: ${usd(net)} per delivered order at the price set for it.`, decision };
+    const low = lowestEarning({ cost_minor: cost, floor_minor: lo, max_minor: hi, delivery_included: !!args.current_delivery_included, m, deliveryRateBps: rate });
+    if (low === null) return { action: "pause", reason: "Even Taager's maximum price no longer earns the profit floor.", decision };
+    return { action: "change", reason: "Not featured: moved to the lowest price that earns the profit floor inside Taager's limits.", new_price_minor: low, new_delivery_included: !!args.current_delivery_included, forced: true,
+      decision: { ...decision, state: "priced", price_minor: low, delivery_included: !!args.current_delivery_included, customer_total_minor: low + (args.current_delivery_included ? 0 : m.shippingMinor) } };
+  }
   if (net < floorMinor(m)) return { action: "pause", reason: `This price now earns ${usd(net)} per delivered order, under the US$${floorUsd(m)} floor.`, ...next, decision };
   if (decision.state !== "priced") return { action: "keep", reason: "No better price could be worked out (" + decision.blocked_reason + "); the current one still earns " + usd(net) + ".", decision };
   // Never propose a price under Taager's minimum (owner rule until G1 proves Taager accepts it). 2 Dec 2026: five

@@ -9,7 +9,7 @@ import { readFileSync, writeFileSync } from "node:fs";
 import { contentPrompt, parseContent, productFacts, type SetPiece } from "../../supabase/functions/_shared/brain/prompts.ts";
 import { MARKETS, type Market } from "../../supabase/functions/_shared/brain/markets.ts";
 import { normalizeTaager, cleanTaagerText } from "../../supabase/functions/_shared/brain/taager-normalize.ts";
-import { decidePrice, floorMinor, marginBps, netPerDelivered, pricePoints } from "../../supabase/functions/_shared/brain/economics.ts";
+import { decidePrice, marginBps, netPerDelivered, lowestEarning } from "../../supabase/functions/_shared/brain/economics.ts";
 import { dearerTier } from "../../supabase/functions/_shared/brain/supplier-sanity.ts";
 import { STORE_CATEGORIES } from "../../supabase/functions/_shared/brain/selection.ts";
 
@@ -77,16 +77,15 @@ if (mode === "system") {
   }
   process.exit(bad ? 1 : 0);
 } else if (mode === "price") {
-  const [wc, store, ids] = a, [, byId] = load(wc, store), m = MARKETS[store as Market], floor = floorMinor(m), unit = 10 ** m.minorDigits;
+  const [wc, store, ids] = a, [, byId] = load(wc, store), m = MARKETS[store as Market], unit = 10 ** m.minorDigits;
   const why = JSON.parse(readFileSync(wc + "/why.json", "utf8")) as Record<string, string>;
   for (const id of ids.split(",").map(Number)) {
     const c = byId.get(id)!, o = offer(c, store), min = o.price_minor!, cost = Math.round(Number(o.meta["taager_cost"]) * unit), max = o.meta["taager_max_price_minor"] as number | null;
     const net = (p: number) => netPerDelivered(p, { cost_minor: cost, floor_minor: min }, m, m.defaultDeliveryRateBps);
     const dearer = /dearer than|market_price|over 1\.30x/i.test(why[store + ":" + id] ?? "");
-    const points = [...pricePoints(min, Math.max(max ?? 0, min * 3 + floor * 4), m), ...(max ? [max] : [])].filter((p) => p >= min && (!max || p <= max)).sort((x, y) => x - y);
     // The lowest price that earns the floor (rules 7 and 8), and the price the build itself would choose with no shop found.
     // The 5% and 70% margin limits (CLAUDE.md, Money) hold as well.
-    const low = points.find((p) => net(p) >= floor && marginBps(net(p), p) >= 500);
+    const low = lowestEarning({ cost_minor: cost, floor_minor: min, max_minor: max, m }) ?? undefined;
     const build = decidePrice({ inputs: { cost_minor: cost, floor_minor: min, suggested_minor: null, max_minor: max }, competitors: [], m });
     if (low === undefined) { console.log(JSON.stringify({ id, out: "max_below_floor", max: max! / unit })); continue; }
     const flags = [min <= cost && "profit_0_at_minimum", dearer && "dearer_than_market", low > min * 1.4 && "over_40_percent"].filter(Boolean);

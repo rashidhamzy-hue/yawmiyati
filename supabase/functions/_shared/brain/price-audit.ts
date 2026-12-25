@@ -5,7 +5,7 @@
 // It uses the pricing rules themselves (reprice, marketReference, comboProfit, dealCeiling): a flag means "the rule
 // says something else than what is live", never a second opinion with different arithmetic.
 // Pure: integer minor units, no I/O.
-import { marginBps, MARGIN_BAND, floorMinor, floorUsd, netPerDelivered, profitDelivered, reprice, usableEvidence, RESEARCH_STALE_DAYS,
+import { marginBps, MARGIN_BAND, MARGIN_LIMITS, floorMinor, floorUsd, netPerDelivered, profitDelivered, reprice, usableEvidence, RESEARCH_STALE_DAYS,
   type CompetitorEvidence, type DatedEvidence } from "./economics.ts";
 import { comboProfit, dealCeiling } from "./offers.ts";
 import { worstQuantityCost } from "./supplier-sanity.ts";
@@ -22,6 +22,8 @@ export type AuditListing = {
   /** The price was worked out as a door price (delivery inside it). */
   priced_with_delivery: boolean;
   band_exception: boolean; price_since: string | null; synced_at: string | null;
+  /** Sold but never promoted (owner, 25 Dec 2026): judged on the floor, Taager's limits and the outer margin limits, not on shop prices. */
+  not_featured?: boolean;
 };
 export type AuditOffer = {
   id: string; kind: "quantity" | "bundle" | "sale" | "delivery_included" | "free_delivery"; listing_id: string | null; quantity: number | null;
@@ -109,8 +111,9 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
     const profit = l.cost_minor === null || l.cost_minor <= 0 ? null : netPerDelivered(l.price_minor, inputs, m, rate, l.delivery_included);
     const bps = profit === null ? null : marginBps(profit, l.price_minor);
     if (profit === null) flags.add("no_supplier_cost");
-    if (bps !== null && bps < MARGIN_BAND.minBps) flags.add("margin_below_band");
-    if (bps !== null && bps > MARGIN_BAND.maxBps) { if (l.band_exception) notes.push("margin above 50% with an approved reason (low-cost item)"); else flags.add("margin_above_band"); }
+    const band = l.not_featured ? MARGIN_LIMITS : MARGIN_BAND;
+    if (bps !== null && bps < band.minBps) flags.add("margin_below_band");
+    if (bps !== null && bps > band.maxBps) { if (l.band_exception) notes.push("margin above 50% with an approved reason (low-cost item)"); else flags.add("margin_above_band"); }
     if (profit !== null && profit < floor) flags.add("profit_under_floor");
     if (l.floor_minor !== null && l.price_minor < l.floor_minor) flags.add("under_taager_minimum");
     if (l.max_minor !== null && l.max_minor > 0 && l.price_minor > l.max_minor) flags.add("above_taager_maximum");
@@ -121,7 +124,7 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
     let dearerBecause: string | null = null;
     if (profit !== null) {
       const r = reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null, max_minor: l.max_minor }, competitors: evidence as CompetitorEvidence[], m, deliveryRateBps: rate,
-        current_price_minor: l.price_minor, current_delivery_included: l.delivery_included, exception_approved: l.band_exception });
+        current_price_minor: l.price_minor, current_delivery_included: l.delivery_included, exception_approved: l.band_exception, not_featured: l.not_featured === true });
       const dearer = cheapest !== null && door > cheapest.door_minor;
       // No shop evidence: the daily loop keeps a price that still earns the floor (it never drifts to Taager's default).
       const acts = r.action !== "keep" && (evidence.length > 0 || r.action === "pause" || r.forced === true);
@@ -134,7 +137,7 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
       else if (acts) { flags.add("rule_wants_another_price"); notes.push(r.reason); }
       if (dearer && !flags.has("dearer_than_cheapest")) {
         const d = r.decision;
-        dearerBecause = l.floor_minor !== null && cheapest!.price_minor <= l.floor_minor ? "the seller is at or under Taager's minimum price, which we may not go under"
+        dearerBecause = l.not_featured ? "not featured: listed at the lowest price that earns the floor, although a shop is cheaper" : l.floor_minor !== null && cheapest!.price_minor <= l.floor_minor ? "the seller is at or under Taager's minimum price, which we may not go under"
           : d.state === "priced" && d.notes.some((n) => n.includes("held just under")) ? "the cheapest seller cannot be beaten inside the band, so the price holds just under what shops usually charge"
           : d.state === "priced" && d.price_minor! >= l.price_minor ? "already the lowest price that keeps the 15% margin, the floor and Taager's minimum"
           : "within 4% of the rule's price (prices are not moved for less)";
