@@ -314,6 +314,53 @@ Each step: local build, tests, screenshots at 390 and 1280 px from the local bui
       Saudi, UAE and Egypt delivery times; set headings. Also open: `?catalog=preview` opens on any host.
     - Tests: 194 files, 1,365 pass; dictionary guard 829 strings per store; tsc errors 2,153. Home page at 390 px is now
       5,622 px (Saudi) with the shorter footer and questions block.
+    Merged 25 Dec (PR 757, `verify`, `database`, `responsive` green).
+
+### Owner decisions on the audit's open items (25 Dec 2026)
+
+1. «الطلب يُفتح قريبًا»: keep until launch.
+2. Egypt and Iraq returns: only what the confirmed record says (no replacement, no "keep the invoice").
+3. Payment: cash on delivery; say «الدفع نقدًا عند الاستلام».
+4. Brand story's origin as a content space: **not answered yet** (the message carried an unfilled placeholder). Untouched until he says "true" or "remove it".
+5. Assistant: never answers pain or health questions with products; says it cannot give health advice and suggests a doctor.
+6. Shopping feed: a real brand only when the product page confirms it is genuine; otherwise no brand field; never «يومياتي».
+7. Delivery times: only times in the confirmed per-country facts; none confirmed, none shown.
+8. Preview catalogue: only on staging and for the signed-in owner.
+
+### Work order from the owner (25 Dec 2026, weekly allowance until Saturday 11 pm)
+
+Up to 4 helpers in parallel, local builds and fixtures only, no live checks before 29 Dec. After the current plan (500 page,
+style drift, Lighthouse per page type in five stores): (1) product page template perfected; (2) 3,000+ products per store:
+fixture, then home, sections, search, filters, sorting fast and clear, sub-sections; (3) every page in five stores polished;
+(4) ads readiness built and off (Pixel + Conversions API with deduplication), plus landing quality for ad traffic;
+(5) order-status tracking ready on fixtures, plus a per-product owner report; (6) accessibility and RTL pass, 320 to 430 px
+and desktop; (7) final consistency review. The day's report at the end; if the allowance runs low, write where it stopped.
+
+- **Wave 1 (started 25 Dec)**: owner decisions 2, 3, 5, 6, 7, 8 with the 404 and 500 pages; style drift (one radius scale,
+  one button set, tokens only); a 3,200-product fixture with a speed harness and numbers for every page type; ads readiness.
+- **Wave 2 (next)**: product page template; scale fixes from wave 1's findings; order-status tracking; every page polished.
+- **Wave 3**: accessibility and RTL; ad landing quality; final consistency review.
+
+15. **Ads readiness, built and switched OFF** (PR 758; a helper, reviewed and tested here). Owner's document:
+    `docs/handoff/ADS-READINESS.md`.
+    - What existed (PR 700): a Pixel and `/api/meta-events` with a shared event id, switched only by a Pixel ID being present.
+    - Now: one switch, `ADS_LIVE=false` in `src/lib/analytics/ads-switch.ts`, gates the browser Pixel and the Worker's
+      Conversions API. Off: no Meta script, no request to Meta, no `_fbp`/`_fbc` cookie; the route answers 204 without reading
+      the body. A guard test fails unless it is `false`.
+    - Settings the owner adds later: `VITE_META_PIXEL_ID` (optional per store `VITE_META_PIXEL_ID_SA|AE|OM|EG|IQ`), the Worker
+      secret `META_CAPI_TOKEN`, optional `META_TEST_EVENT_CODE`. Missing settings stay silent.
+    - Events: PageView, ViewContent, AddToCart, InitiateCheckout (order screen opened with items), Purchase (id
+      `purchase.<order number>`, once). The same event id goes to the Pixel and the server. Only after consent.
+      Value and currency are the price shown; never a cost or profit. The endpoint requires same origin, an allow-list, 4 KB,
+      90 events a minute per address; failures never break a page or an order.
+    - Built, not wired: sending delivered / refused / returned later as server events with the same order id
+      (`meta-order-status.ts`), so ads can be tuned for delivered orders.
+    - **Owner decisions open**: (a) hashed phone and name at Purchase are built but locked by a second constant
+      (`ADS_HASHED_CONTACT=false`), because the consent text today promises only shopping events and an anonymous id; unlocking
+      needs a changed consent sentence (proposed in ADS-READINESS.md). (b) nothing else.
+    - Notes: Iraqi dinar amounts follow `markets.ts` (3 minor digits). With ads on and no PostHog key the consent prompt will
+      appear. Purchase relies on `sendBeacon` just before the page changes. Graph API version pinned at v21.0.
+    - Tests: 196 files, 1,381 pass; tsc errors 2,089 (2,153 before).
 
 ## Daily reports
 

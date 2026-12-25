@@ -7,7 +7,7 @@ import { renderErrorPage } from "./lib/error-page";
 import { posthogProxyTarget, proxyPosthog } from "./lib/analytics/posthog-proxy";
 import { handleSeoRequest } from "./lib/seo/endpoints";
 import { robotsHeaderFor } from "./lib/seo/indexing";
-import { handleMetaEvents, type CapiEnv } from "./lib/analytics/meta-capi.server";
+import { capiSettings, handleMetaEvents } from "./lib/analytics/meta-capi.server";
 import { handleEditorialMedia } from "./lib/store/editorial-media";
 import { handleProductMedia } from "./lib/store/product-media";
 import { countrySlotCss, handleVisitorCountry, rootRedirect } from "./lib/store/visitor-country";
@@ -131,8 +131,9 @@ const handler = {
     const geo = handleVisitorCountry(request) ?? rootRedirect(request);
     if (geo) return withRobotsHeader(geo, robotsHeader);
     try {
-      // Server half of the Meta events (same event id as the browser Pixel). Sends nothing without its two secrets.
-      const meta = await handleMetaEvents(request, { META_PIXEL_ID: import.meta.env["VITE_META_PIXEL_ID"], ...(env as CapiEnv) });
+      // Server half of the Meta events (same event id as the browser Pixel). Off with the ads switch (ads-switch.ts);
+      // on, it still sends nothing without the store's Pixel ID and the secret META_CAPI_TOKEN.
+      const meta = await handleMetaEvents(request, capiSettings(env));
       if (meta) return meta;
       // Server-rendered pages and the crawler files (sitemaps, llms.txt, feeds) read the public catalogue through this
       // Worker's own copy (see ssr-public-request.ts). Registered BEFORE the crawler files are answered: until
