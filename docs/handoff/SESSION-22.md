@@ -69,7 +69,7 @@ The working copy is outside the repository (it holds supplier costs) and is neve
    15780 and 15895 (hair and beard growth), 17031 (INTEX bed, no proof it is genuine), 13696 (Breo scalp massager, the same).
    Egress so far: about 25 MB of 250 (nothing more was read from Supabase; photos come from Taager's addresses).
    20674 (solar box, no text at all) is out because set 21051 is the same box plus a separate panel; 21051 is ready.
-9. **Egypt**: batches 01 to 11 of 36 done: 187 products decided, 156 ready. Sizes of one garment with their own SKU are kept as separate products with the size in the title (986 to 990);
+9. **Egypt**: batches 01 to 16 of 36 done: 272 products decided, 212 ready. Sizes of one garment with their own SKU are kept as separate products with the size in the title (986 to 990);
    the look-alike hold will stop them on publishing and needs a "different size" verdict in `store_duplicate_reviews`.
    **For the owner**: 2123 (kitchen scissors) and 7746 (watermelon cutter) are out only because the lowest price that earns the profit floor carries a margin over the 70% limit
    (code `margin_over_70`; the pages and pictures are ready if the owner lifts the limit for such cheap products).
@@ -83,4 +83,4 @@ The working copy is outside the repository (it holds supplier costs) and is neve
 13. **For the owner**: Egypt already sells five tools under known brand names, published before 25 December: TOTAL 9383, 12744, 14005, 14006 and INGCO 9436. New TOTAL and DWT tools are left out
     (`brand_copy`: only the brand's advertising pictures, nothing that shows they are genuine). Either the five need the same proof, or the owner accepts these brands and the new ones can come in.
     One TOTAL drill is in: 11828, whose photo shows the real open box, charger, battery and manual. That is the proof the others lack.
-14. **Confirm with Taager before advertising** (their data does not settle it): 9402 (with or without the jump starter), 12133 (key-shaped power bank: iPhone plug in all four photos, title also says Type-C), 12023 (size of the AC cover).
+14. **Confirm with Taager before advertising** (their data does not settle it): 9402 (with or without the jump starter), 12133 (key-shaped power bank: iPhone plug in all four photos, title also says Type-C), 12023 (size of the AC cover), 12459 (which astronaut pose), and 13840 (left out: which of the two steamers ships).
