@@ -68,43 +68,43 @@ and Oman.
 
 | Store | Wave | Run | Pages written | Verdicts needed from | Held whatever Duet says |
 |---|---|---|---|---|---|
-| Egypt | eg-s17-1 | 7a95ca3a-c44b-42fa-bdf0-c6e1bc50d879 | 32 | `market-check-eg-queue-2026-12-15.md` | 21783 (medicinal, never), 13787 (picture: cushions not included). Studio: 20552, 20168, 21353, 10667, 22117, 21805, 23099, 5272 (`studio/eg-s17-1.json`) |
-| Egypt | eg-s17-lo1 | 5685d643-8332-4a0e-985a-c2f184f97129 | 26 | `market-check-eg-queue-2026-12-17-leftout.md` | 1 page without price research (check shop price). Studio mains: 12065, 2815, 15961 |
-| Saudi | sa-s17-1 | e93ca8c3-a6d1-4157-ba9d-3479556b4eea | 75 | `market-check-sa-queue-2026-12-15.md` | Picture: 21432, 21922, 18005 |
+| Egypt | eg-s17-1 | 7a95ca3a-c44b-42fa-bdf0-c6e1bc50d879 | 32 | `docs/archive/market-check-eg-queue-2026-12-15.md` | 21783 (medicinal, never), 13787 (picture: cushions not included). Studio: 20552, 20168, 21353, 10667, 22117, 21805, 23099, 5272 (`studio/eg-s17-1.json`) |
+| Egypt | eg-s17-lo1 | 5685d643-8332-4a0e-985a-c2f184f97129 | 26 | `docs/archive/market-check-eg-queue-2026-12-17-leftout.md` | 1 page without price research (check shop price). Studio mains: 12065, 2815, 15961 |
+| Saudi | sa-s17-1 | e93ca8c3-a6d1-4157-ba9d-3479556b4eea | 75 | `docs/archive/market-check-sa-queue-2026-12-15.md` | Picture: 21432, 21922, 18005 |
 | Saudi | sa-s17-2 | 3a66072c-d33c-4108-a001-34a385b99c71 | 84 | same | none by picture; main changed from the queue for 12448, 21642, 17463, 20489. Ask Duet to confirm genuine: 9885 Cosrx, 17206 UGREEN, 19571 Porodo, 18807 Turtle Wax |
 | Saudi | sa-s17-3 | dea3912c-3de7-48d1-9263-68ebb441a5a2 | 86 | same | Picture: 10170 |
 | Saudi | sa-s17-4 | c95aecaa-dd83-4782-b56a-dbd5465b7636 | 74 | same | Picture: 22397, 20272 |
 | Saudi | sa-s17-5 | 1e546a6f-8091-4e59-8486-21682d2df6c6 | 76 | same | Picture: 21649. Studio uploads `studio/sa-s17-5.json` (18) |
 | Saudi | sa-s17-6 | 45fe6d4a-0d8f-467e-bcfa-8872bcaeeca3 | 36 | same | Picture: 13352. Studio uploads `studio/sa-s17-6.json` (25) |
-| Saudi | sa-s17-lo1 | 3d88f3df-29d3-46cf-a1a5-3d5abaff0523 | 6 | `market-check-sa-queue-2026-12-17-leftout.md` | Studio mains: 21704, 22715, 22065, 22416 (upload before the picture migration) |
-| UAE | ae-s17-lo1 | a98ed111-96df-4ba0-a0c9-644411068209 | 14 | `market-check-ae-queue-2026-12-17-leftout.md` | none |
-| Oman | om-s17-lo1 | 45a84445-07be-48f8-b94e-52c7f2da7c9a | 12 | `market-check-om-queue-2026-12-17-leftout.md` | Studio main: 18988 |
-| Iraq | iq-s17-lo1 | fdf7930a-4aea-4e27-9068-a84423b66b05 | 37 | `market-check-iq-queue-2026-12-17-leftout.md` | 2 pages without price research (check shop price). Studio mains: 9815, 11295, 14216, 15936, 10713 |
+| Saudi | sa-s17-lo1 | 3d88f3df-29d3-46cf-a1a5-3d5abaff0523 | 6 | `docs/archive/market-check-sa-queue-2026-12-17-leftout.md` | Studio mains: 21704, 22715, 22065, 22416 (upload before the picture migration) |
+| UAE | ae-s17-lo1 | a98ed111-96df-4ba0-a0c9-644411068209 | 14 | `docs/archive/market-check-ae-queue-2026-12-17-leftout.md` | none |
+| Oman | om-s17-lo1 | 45a84445-07be-48f8-b94e-52c7f2da7c9a | 12 | `docs/archive/market-check-om-queue-2026-12-17-leftout.md` | Studio main: 18988 |
+| Iraq | iq-s17-lo1 | fdf7930a-4aea-4e27-9068-a84423b66b05 | 37 | `docs/archive/market-check-iq-queue-2026-12-17-leftout.md` | 2 pages without price research (check shop price). Studio mains: 9815, 11295, 14216, 15936, 10713 |
 | **All** | | 12 runs | **558** (Saudi 437, Egypt 58, Iraq 37, UAE 14, Oman 12) | | |
 
-The approved main picture per product of the left-out runs (lo1) is listed in `SESSION-17.md` per wave; a reused page
+The approved main picture per product of the left-out runs (lo1) is listed in `docs/archive/SESSION-17.md` per wave; a reused page
 keeps its old picture verdict (`main_ok` false), so after publish the picture migration `swap`s the approved photo first.
-Refusals and left-outs listed per wave in `SESSION-17.md` stand whatever Duet says.
+Refusals and left-outs listed per wave in `docs/archive/SESSION-17.md` stand whatever Duet says.
 
 ## B. Queue files waiting for Duet (no verdict file yet)
 
 | Store | Queue file | Rows | What a pass leads to |
 |---|---|---|---|
-| Saudi | `market-check-sa-queue-2026-12-15.md` | 1,190 (610 picture pass; 431 pages held in the six sa-s17 runs) | publish held pages; other picture passes need pages (step 4) |
-| Saudi | `market-check-sa-queue-2026-12-16-hidden.md` rows 61-205 (rows 1-60 done in A1) | 145 (37 new picture passes, listed in SESSION-17.md; 16463 gym bag needs the no-fashion check) | restore hidden products (step 2), no new page |
-| Saudi | `market-check-sa-queue-2026-12-17-leftout.md` | 9 (6 pages held) | publish run 3d88f3df |
-| Egypt | `market-check-eg-queue-2026-12-15.md` | 241 (73 picture pass; 32 pages held) | publish run 7a95ca3a |
-| Egypt | `market-check-eg-queue-2026-12-17-leftout.md` | 33 (26 pages held) | publish run 5685d643 |
-| Iraq | `market-check-iq-queue-2026-12-17-leftout.md` | 53 (37 pages held) | publish run fdf7930a |
-| UAE | `market-check-ae-queue-2026-12-16-hidden.md` | 27 (10 picture pass) | restore hidden products (step 2) |
-| UAE | `market-check-ae-queue-2026-12-17-leftout.md` | 17 (14 pages held) | publish run a98ed111 |
-| Oman | `market-check-om-queue-2026-12-16-hidden.md` | 29 (6 picture pass; 21289 DLC cooker added) | restore hidden products (step 2) |
-| Oman | `market-check-om-queue-2026-12-17-leftout.md` | 14 (12 pages held) | publish run 45a84445 |
+| Saudi | `docs/archive/market-check-sa-queue-2026-12-15.md` | 1,190 (610 picture pass; 431 pages held in the six sa-s17 runs) | publish held pages; other picture passes need pages (step 4) |
+| Saudi | `docs/archive/market-check-sa-queue-2026-12-16-hidden.md` rows 61-205 (rows 1-60 done in A1) | 145 (37 new picture passes, listed in docs/archive/SESSION-17.md; 16463 gym bag needs the no-fashion check) | restore hidden products (step 2), no new page |
+| Saudi | `docs/archive/market-check-sa-queue-2026-12-17-leftout.md` | 9 (6 pages held) | publish run 3d88f3df |
+| Egypt | `docs/archive/market-check-eg-queue-2026-12-15.md` | 241 (73 picture pass; 32 pages held) | publish run 7a95ca3a |
+| Egypt | `docs/archive/market-check-eg-queue-2026-12-17-leftout.md` | 33 (26 pages held) | publish run 5685d643 |
+| Iraq | `docs/archive/market-check-iq-queue-2026-12-17-leftout.md` | 53 (37 pages held) | publish run fdf7930a |
+| UAE | `docs/archive/market-check-ae-queue-2026-12-16-hidden.md` | 27 (10 picture pass) | restore hidden products (step 2) |
+| UAE | `docs/archive/market-check-ae-queue-2026-12-17-leftout.md` | 17 (14 pages held) | publish run a98ed111 |
+| Oman | `docs/archive/market-check-om-queue-2026-12-16-hidden.md` | 29 (6 picture pass; 21289 DLC cooker added) | restore hidden products (step 2) |
+| Oman | `docs/archive/market-check-om-queue-2026-12-17-leftout.md` | 14 (12 pages held) | publish run 45a84445 |
 
-Already answered (nothing waiting): `market-check-queue.md` (Egypt wave 2 → `market-check-verdicts-eg-2026-12-14.md`;
-Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egypt hidden and Iraq hidden
+Already answered (nothing waiting): `market-check-queue.md` (Egypt wave 2 → `docs/archive/market-check-verdicts-eg-2026-12-14.md`;
+Saudi audit items → `docs/archive/market-check-sa-candidates-2026-12-15.md` section 1), Egypt hidden and Iraq hidden
 (`market-check-verdicts-{eg,iq}-2026-12-16-hidden.md`, applied in session 17), Saudi hidden rows 1-60
-(`market-check-verdicts-sa-2026-12-16-hidden-A1.md`, applied).
+(`docs/archive/market-check-verdicts-sa-2026-12-16-hidden-A1.md`, applied).
 
 ## C. Log (updated after every step)
 
@@ -117,13 +117,13 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   enforces that; no guard change. PR #612 (rules) merged.
 - 20 Dec, **UAE step 1** (run a98ed111, 14 pages): 13 published (`control/ae-s18-1-publish.json` 2 shown;
   `ae-s18-1-publish-hidden.json` 11 published hidden: their reused pages carried `main_ok` false). 7653 (1.44x the
-  minimum) priced up: to Duet. **UAE step 2**: 9 hidden picture passes of `market-check-ae-queue-2026-12-16-hidden.md`
+  minimum) priced up: to Duet. **UAE step 2**: 9 hidden picture passes of `docs/archive/market-check-ae-queue-2026-12-16-hidden.md`
   (5578, 6413, 6907, 8443, 10436, 11156, 18615, 21723, 22826) back on sale; 11868 (2.48x) priced up: to Duet.
   Migration `20261220120800_s18_ae_pictures.sql` (PR #613, applied 04:58 UTC) put session 17's approved photo first on
   all 22 and recorded it; UAE rerun. Result: 10 shown at once; **12 hidden by the order-site check** (not on the UAE
   connector site yet: 5574, 5852, 6345, 10381, 11885, 12110, 14016, 18417, 22791, 22836, 22840, 22842). They come back
   after the owner's **"Taager add all" for UAE**. UAE shown: 56.
-- Duet file for priced-up products: `docs/handoff/market-check-priced-up-2026-12-20.md` (UAE: 7653, 11868).
+- Duet file for priced-up products: `docs/archive/market-check-priced-up-2026-12-20.md` (UAE: 7653, 11868).
 - 20 Dec, **UAE step 3** (re-judge under rule 2): 61 products once left out or hidden for their picture; 11 fail
   for reasons rule 2 does not change (items not included, count or title mismatch, not a household product). The other
   50 were judged at full size by 4 helpers (`JUDGE-BRIEF-S18.md` in the session scratchpad) and checked by me: **29 pass**,
@@ -144,7 +144,7 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   **refused** 9350 (photo crops the bottle and box; data says nothing) and 14459 (set pieces unknown, photos disagree).
   Published hidden (`control/ae-s18-3-publish-hidden.json`), then migration `20261220055500_s18_ae_step3_pictures.sql`
   shows 11: 6512, 6987, 10723, 12217, 14495, 15069, 19486, 19491, 20068, 22064, 22762.
-  - **Priced up, to Duet** (not published): 5840 (1.63x), 12216 (1.51x); added to `market-check-priced-up-2026-12-20.md`.
+  - **Priced up, to Duet** (not published): 5840 (1.63x), 12216 (1.51x); added to `docs/archive/market-check-priced-up-2026-12-20.md`.
   - **Held as possible duplicates**: 11266 (single Karseell collagen hair mask; the two-pack 11268 is hidden for its
     picture) and 14732 (28 L desert cooler vs 14974, 20 L): need a verdict in `store_duplicate_reviews`.
   - **15245** (solar camping lantern): the judged photo is not in its listing's media (Taager's photos changed): stays
@@ -181,7 +181,7 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
 
 ### UAE still open (for the owner or a later pass)
 - Waiting for Duet (priced up, more than 40% over Taager's minimum): 7653, 11868, 5840, 12216
-  (`market-check-priced-up-2026-12-20.md`).
+  (`docs/archive/market-check-priced-up-2026-12-20.md`).
 - 11266 (Karseell collagen hair mask, single) held as a possible duplicate of 11268 (two-pack, hidden for its picture):
   publish 11266 with `not_duplicates` only if 11268 is retired, else keep one card.
 - 15245 (solar camping lantern): its listing's photos changed since judging; judge the current photos.
@@ -205,7 +205,7 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   never hides anything; it is left at 1.15 (it keeps prices lower).
 - Owner: stop for today; **Oman starts tomorrow morning** (steps 1-5, same order).
 - 20 Dec, later: owner continues today; Oman starts today. Duet's two UAE verdict files reached main
-  (`market-check-verdicts-ae-2026-12-20-published-since-19-dec.md`, `...-priced-up.md`). Owner's correction: the
+  (`docs/archive/market-check-verdicts-ae-2026-12-20-published-since-19-dec.md`, `...-priced-up.md`). Owner's correction: the
   published-since file used Taager's minimum, so its passes were recomputed in SQL with our shown price + AED 19 at 1.30x.
   - Fails retired "dearer than market": 18417, 19449, 22836, 14495, 20068, 22064, 7183.
   - Passes that fail at our shown price, retired: 5574 (138 vs 120.58), 5852 (78 vs 69.23), 11885 (78 vs 70.98),
@@ -225,7 +225,7 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   - Migration `20261220094500_s18_ae_duet_verdicts.sql` does all of the above and reruns UAE.
 - 20 Dec, **Oman step 1**: run 45a84445, 12 pages published hidden (`control/om-s18-1-publish.json`, `main_ok` false on
   reused pages); 19548 stays out (refused at the page step). All 12 priced 1.05-1.13x the minimum: none priced up.
-  **Oman step 2**: the 6 picture passes of `market-check-om-queue-2026-12-16-hidden.md` (11593, 11678, 14022, 17027,
+  **Oman step 2**: the 6 picture passes of `docs/archive/market-check-om-queue-2026-12-16-hidden.md` (11593, 11678, 14022, 17027,
   19170, 21254). 21289 (DLC cooker) is hidden by the order-site check, not its picture. Migration
   `20261220101500_s18_om_pictures.sql` puts session 17's approved photo first on all 18 and reruns Oman.
 - 20 Dec, **Oman step 3** (re-judge under rule 2): 48 products (22 hidden for their picture, 26 left out in session 16)
@@ -254,7 +254,7 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   - Migration `20261220111500_s18_om_steps34_pictures.sql` puts the judged photo first on all 20 (5 photos the build had
     dropped are added back with Arabic alt text) and reruns Oman.
   - Priced up: none in Oman (every pick and restore 1.03-1.16x the minimum).
-    `market-check-priced-up-oman-2026-12-20.md` says so and lists the 49 products published or restored today for
+    `docs/archive/market-check-priced-up-oman-2026-12-20.md` says so and lists the 49 products published or restored today for
     Duet's background 1.30x check.
 - 20 Dec, **Oman step 5** (checks after the 10:02 rerun): picture check shown 74, unapproved 0; integrity 0; price
   proof 0 for every shown product. Look-alike check: 7 pairs on title words, all different products (photos looked at),
@@ -322,7 +322,7 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   picture check 0 unapproved, integrity 0, twins 0; live QA every product (run 50627997071) 375 checks, 0 problems,
   sitemap 187 of 187. Price proof: 6 Iraq quantity offers whose 3-piece price equals the 2-piece per-piece price (nightly
   offer builder; follow-up). Shown / unpaused: sa 366/393, ae 65/72, om 84/92, eg 47/56, iq 187/225. Duet list
-  `market-check-priced-up-iraq-2026-12-20.md` (20523 held; 119 for the background check). Owner: "Taager add all"
+  `docs/archive/market-check-priced-up-iraq-2026-12-20.md` (20523 held; 119 for the background check). Owner: "Taager add all"
   Iraq (79 new + 28 waiting), then an Iraq sync (36 stale stock readings). **Next: Egypt** (steps 1-5), then Saudi.
 - 20 Dec 17:40, owner ran **"Taager add all" for Iraq**; Iraq rerun `20261220160000_s18_iq_rerun_after_add_all.sql`
   (PR #642) applied.
@@ -363,13 +363,13 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   Still hidden: 1070 (dent collages only), 11168 (extra battery shown), 11828 (one battery of two), 13464 (no photo
   with the polish bottles), 16814 (no photo with the headlight restorer). Look-alike verdicts for 3 pairs
   (`20261220193000_s18_eg_twins2.sql`). Egypt after the rerun: shown 87, picture check 0 unapproved, integrity 0.
-  Duet list `market-check-priced-up-egypt-2026-12-20.md`: 48 priced up (27 from session 17's builds + 21), 69 on sale
+  Duet list `docs/archive/market-check-priced-up-egypt-2026-12-20.md`: 48 priced up (27 from session 17's builds + 21), 69 on sale
   for the background check. The rerun's order-site check: 55 products the store needs are missing on the Egypt
   connector site, so the owner's "Taager add all" for Egypt is needed.
 - 20 Dec 19:15, **Egypt done** (steps 1-5). Twins 0 after `20261220193000_s18_eg_twins2.sql` (PR #648). Live QA every
   product (run 50664381114): 175 checks, 0 problems, sitemap 87 of 87. Shown / unpaused: sa 366/393, ae 65/72, om 84/92,
   eg 87/102, iq 196/235. Owner: "Taager add all" for Egypt (55 missing on the connector site); Duet list
-  `market-check-priced-up-egypt-2026-12-20.md`. **Next: Saudi** (steps 1-5) tomorrow morning.
+  `docs/archive/market-check-priced-up-egypt-2026-12-20.md`. **Next: Saudi** (steps 1-5) tomorrow morning.
 - 20 Dec 20:55, owner ran **"Taager add all" for Egypt**; rerun `20261220194500_s18_eg_rerun_after_add_all.sql` (PR #650).
   The site read now works: 6 products came back, but **33 published today are not on the Egypt connector site and are
   hidden until they are** (4944, 9742, 10018, 10667, 12535, 14719, 15599, 15643, 15693, 15826, 15961, 16055, 16056,
@@ -407,15 +407,15 @@ Saudi audit items → `market-check-sa-candidates-2026-12-15.md` section 1), Egy
   picture, the clean gallery and the section of 328 and hides 19409 (3 bottles; no clean photo shows all three).
   Picture check 0 unapproved, integrity 0. Look-alike check: 120 pairs, each looked at; 5013 (= 13017 windscreen
   umbrella) and 20026 (near-copy of the 20027 cutter bundle) retired, 118 recorded as different
-  (`20261221133000_s18_sa_twins.sql`). Duet list `market-check-priced-up-sa-2026-12-21.md`: 4 priced up (7059, 7356,
+  (`20261221133000_s18_sa_twins.sql`). Duet list `docs/archive/market-check-priced-up-sa-2026-12-21.md`: 4 priced up (7059, 7356,
   12439, 12756; 5780 was refused by its helper), 407 on sale for the background check.
 - 21 Dec 05:05-06:05, Saudi day closed. Price audit "33 flagged of 763": all `stale_evidence` (seller readings 17-20
-  days old), no price rule broken; listed as List 3 in `market-check-priced-up-sa-2026-12-21.md` for Duet. Live QA
+  days old), no price rule broken; listed as List 3 in `docs/archive/market-check-priced-up-sa-2026-12-21.md` for Duet. Live QA
   every product (run 50733240111): sitemap 761 of 761; 390 px 761 pages, 0 problems; desktop pass cut by the 50-minute
   workflow limit (raised to 110). Shown: sa 761 / 799, ae 67 / 74, om 84 / 92, eg 102 / 117, iq 196 / 235.
   Deferred to the next days (pace): Saudi steps 2-4 (37 hidden with a picture pass, ~580 picture fails, the tyre-care
   build incl. 16966) and studio pictures for 21704, 22065, 22416, 22715. Owner: **"Taager add all" for Saudi** (405
-  missing on ops-sa), then I rerun Saudi. Day note: `update-2026-12-21-session-18.md`.
+  missing on ops-sa), then I rerun Saudi. Day note: `docs/archive/update-2026-12-21-session-18.md`.
 - 21 Dec 06:30, owner: "Taager add all" for Saudi crashed Chrome four times (out of memory, 405 picks). (1) The 403 still
   needed (5013 and 20026 retired since) given to the owner as 9 `ym:sa:` lists of up to 50, from `woo_site_checks.missing`.
   (2) `tools/taager/add-all.js` v8: at most 50 a run; a pick list opens product pages one by one without scrolling the

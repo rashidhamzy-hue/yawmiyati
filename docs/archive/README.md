@@ -67,3 +67,55 @@ the handoff manifests `M4H-STATUS.json` and `ENGINEERING-MANIFEST.json` with the
 | `SESSION-6.md` | Session 6 handoff — 30 Nov 2026 ("review and simplify": owner page, AI cost, learning from failures) |
 | `SESSION-7.md` | Session 7 handoff — 30 Nov 2026 (storefront: colour, phone layout, ordering, a store that does not show "could |
 | `SESSION-8.md` | Session 8 handoff — 3 Dec 2026 (audit: prices, the shopper's path, the brain's loops) |
+| `PICTURES-FOR-TAAGER-2026-12-15.md` | Products still blocked by their pictures (15 Dec 2026) |
+| `SESSION-10.md` | Session 10 (10 Dec 2026): for everyone, no fashion, clean repository, external review |
+| `SESSION-11.md` | Session 11 (10 Dec 2026): queues cleaned, Saudi waves 10–11, grooming and car sections, daily product session |
+| `SESSION-12.md` | Session 12 (10 Dec 2026): storefront audit, section pictures, set piece counts, four rule-breakers retired |
+| `SESSION-13.md` | Session 13 (11 Dec 2026): catalogue integrity: duplicates, main pictures, prices |
+| `SESSION-14.md` | Session 14 (13 Dec 2026): independent check of session 13, the product-page crash, and the gate |
+| `SESSION-15.md` | Session 15 (13 Dec 2026): the shopping experience, from the two outside reviews |
+| `SESSION-17.md` | Session 17 (16 Dec 2026): pictures re-judged under the owner's rule of 15 Dec, store by store |
+| `SESSION-21.md` | Session 21 (24 Dec 2026) |
+| `SESSION-9.md` | Session 9 (7 Dec 2026): final review and retouch before launch |
+| `audit-duet-2026-12-14-part2.md` | Yawmiyati Saudi store: customer-side audit, part 2 (14 Dec 2026) |
+| `audit-duet-2026-12-14.md` | Yawmiyati Saudi store: independent customer-side audit (14 Dec 2026) |
+| `market-check-ae-queue-2026-12-16-hidden.md` | UAE market-check queue: products hidden for their picture (16 Dec 2026) |
+| `market-check-ae-queue-2026-12-17-leftout.md` | UAE market-check queue: products left out for their picture, re-judged (17 Dec 2026) |
+| `market-check-eg-queue-2026-12-15.md` | Egypt market-check queue: the rest of the catalogue (15 Dec 2026) |
+| `market-check-eg-queue-2026-12-16-hidden.md` | Egypt market-check queue: products hidden for their picture (16 Dec 2026) |
+| `market-check-eg-queue-2026-12-17-leftout.md` | Egypt market-check queue: products left out for their picture, re-judged (17 Dec 2026) |
+| `market-check-iq-queue-2026-12-16-hidden.md` | Iraq market-check queue: products hidden for their picture (16 Dec 2026) |
+| `market-check-iq-queue-2026-12-17-leftout.md` | Iraq market-check queue: products left out for their picture, re-judged (17 Dec 2026) |
+| `market-check-om-queue-2026-12-16-hidden.md` | Oman market-check queue: products hidden for their picture (16 Dec 2026) |
+| `market-check-om-queue-2026-12-17-leftout.md` | Oman market-check queue: products left out for their picture, re-judged (17 Dec 2026) |
+| `market-check-priced-up-2026-12-20.md` | Priced-up products waiting for Duet (fill week, from 20 Dec 2026) |
+| `market-check-priced-up-egypt-2026-12-20.md` | Market check, Egypt: priced-up products and the products put on sale on 20 Dec 2026 (session 18) |
+| `market-check-priced-up-iraq-2026-12-20.md` | Market check, Iraq: the priced-up product and the products put on sale on 20 Dec 2026 (session 18) |
+| `market-check-priced-up-oman-2026-12-20.md` | Market check, Oman: priced-up products and the products published on 20 Dec 2026 (session 18) |
+| `market-check-priced-up-sa-2026-12-21.md` | Market check, Saudi Arabia: priced-up products and the products put on sale on 21 Dec 2026 (session 18) |
+| `market-check-sa-candidates-2026-12-15.md` | Saudi market check against Noon SA (15 Dec 2026) |
+| `market-check-sa-queue-2026-12-15.md` | Saudi market-check queue: the rest of the catalogue (15 Dec 2026) |
+| `market-check-sa-queue-2026-12-16-hidden.md` | Saudi market-check queue: products hidden for their picture (16 Dec 2026) |
+| `market-check-sa-queue-2026-12-17-leftout.md` | Saudi Arabia market-check queue: products left out for their picture, re-judged (17 Dec 2026) |
+| `market-check-verdicts-ae-2026-12-20-priced-up.md` | Market check, UAE, priced-up products (20 Dec 2026) |
+| `market-check-verdicts-ae-2026-12-20-published-since-19-dec.md` | Market check, UAE, products published since 19 Dec 2026 (checked 20 Dec 2026) |
+| `market-check-verdicts-eg-2026-12-14.md` | Egypt wave 2: market check verdicts for the 26 picks (14 Dec 2026) |
+| `market-check-verdicts-eg-2026-12-16-hidden.md` | Egypt hidden queue: picture and market verdicts (16 Dec 2026) |
+| `market-check-verdicts-eg-2026-12-23-part-1.md` | Market check, 23 Dec handoff file, part 1: rows 1 to 30 (checked 24 Dec 2026) |
+| `market-check-verdicts-eg-2026-12-23-part-2.md` | Market check, 23 Dec handoff file, part 2: rows 31 to 60 (checked 24 Dec 2026) |
+| `market-check-verdicts-eg-2026-12-23-part-3.md` | Market check, 23 Dec handoff file, part 3: rows 61 to 90 (checked 24 Dec 2026) |
+| `market-check-verdicts-eg-2026-12-23-part-4.md` | Market check, 23 Dec handoff file, part 4: rows 91 to 120 (checked 24 Dec 2026) |
+| `market-check-verdicts-eg-2026-12-23-part-5.md` | Market check, 23 Dec handoff file, part 5: rows 121 to 150 (checked 24 Dec 2026) |
+| `market-check-verdicts-eg-2026-12-23-part-6.md` | Market check, 23 Dec handoff file, part 6: rows 151 to 171 (checked 24 Dec 2026) |
+| `market-check-verdicts-eg-2026-12-24-queue.md` | Market check, session 21 queue (docs/handoff/market-check-queue.md, "Session 21 (24 Dec 2026), Egypt") + Iraq 19069 (che |
+| `market-check-verdicts-iq-2026-12-16-hidden.md` | Iraq hidden queue: picture and market verdicts (16 Dec 2026) |
+| `market-check-verdicts-sa-2026-12-16-hidden-A1.md` | Saudi market check against Noon SA: hidden queue, batch A, rows 1 to 60 (16 Dec 2026) |
+| `update-2026-12-16-session-17.md` | Update 16 Dec 2026: session 17, pictures re-judged under the rule of 15 Dec |
+| `update-2026-12-20-session-18.md` | Update 20 Dec 2026, session 18 (fill week, day 1 and the owner's continued day) |
+| `update-2026-12-21-session-18.md` | Update 21 Dec 2026, session 18 (fill week, day 2: Saudi) |
+| `update-2026-12-22-session-19.md` | Update, 22 December 2026 (session 19) |
+| `update-2026-12-22-session-20.md` | Update, 22 Dec 2026 (session 20, day 1) |
+| `deleted-branches-2026-12-26.tsv` | The merged branches deleted on 26 Dec 2026, each with its last commit |
+
+The session logs 9 to 15, 17 and 21, the market checks of 14 to 24 December, the audits and the update notes moved here on 26 December 2026. Applied
+migrations still name some of them under `docs/handoff/`: an applied migration is never edited, so look for that name here.

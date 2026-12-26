@@ -1,0 +1,154 @@
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+
+// The owner's short page with made-up owner data: every database call is answered here.
+const STORES = ["sa", "ae", "om", "eg", "iq"] as const;
+const COUNTRY: Record<string, string> = { sa: "SAU", ae: "ARE", om: "OMN", eg: "EGY", iq: "IRQ" };
+const NAME: Record<string, string> = { sa: "Saudi Arabia", ae: "UAE", om: "Oman", eg: "Egypt", iq: "Iraq" };
+type Call = { fn: string; body: Record<string, any> };
+const home = (m: string, x: Record<string, unknown> = {}) => ({ store: m, visible: true, checkout: false, sync: { last_sync_at: new Date(Date.now() - 12 * 3600e3).toISOString(), max_age_hours: 72, hours_left: 60, products: 4000 },
+  on_store: { products: 300, visible: 290 }, builds: [], budget: {}, health: null, order_site: { checked_at: "", ok: true, missing: [], hidden: 0, refused: false, detail: null, hooks: { ok: true, active: 1 } }, ...x });
+function stub(homes: (m: string) => unknown | null, extra: Record<string, (b: Record<string, any>) => unknown> = {}) {
+  const calls: Call[] = [];
+  vi.stubGlobal("fetch", vi.fn(async (url: URL | string, init?: RequestInit) => {
+    const path = new URL(String(url)).pathname, fn = path.split("/").pop()!;
+    const body = JSON.parse(String(init?.body ?? "{}"));
+    if (path.startsWith("/auth/v1/token")) return Response.json({ access_token: "tok", refresh_token: null, expires_in: 3600 });
+    calls.push({ fn, body });
+    if (fn === "owner_home") { const h = homes(body.p_store); return h ? Response.json(h) : Response.json({ message: "statement timeout" }, { status: 500 }); }
+    if (fn in extra) return Response.json(extra[fn]!(body));
+    if (fn === "taager_import_begin") return Response.json("b-" + body.p_store);
+    if (fn === "taager_import_rows") return Response.json(body.p_rows.length);
+    if (fn === "taager_import_finish") return Response.json({ skus: 2, with_detail: 0, bundles: 0, price_changed_7d: 0, missing_from_last_full_sync: null, last_sync: null });
+    return Response.json(null);
+  }));
+  return calls;
+}
+async function open() {
+  const { Route } = await import("../routes/admin");
+  const Page = Route.options.component as () => JSX.Element;
+  render(<Page />);
+  fireEvent.change(screen.getByLabelText("Email"), { target: { value: "owner@example.com" } });
+  fireEvent.change(screen.getByLabelText("Password"), { target: { value: "pw" } });
+  fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
+  await screen.findByRole("heading", { name: "Do this now" });
+  await waitFor(() => expect(screen.getByRole("button", { name: "Refresh" })).toBeEnabled(), { timeout: 4000 });
+}
+const syncFile = (id: string) => ({ source: "taager-merchant-sync", version: 6, created_at: id, countries: STORES.map((m, i) => ({ market: m, country: COUNTRY[m], complete: true,
+  listing: [1, 2].map((n) => ({ productId: 100 * (i + 1) + n, variantId: 1000 * (i + 1) + n, sku: "QA" + m.toUpperCase() + n, name: "منتج " + n, type: "product", financials: {} })), details: {}, errors: [] })) });
+
+afterEach(() => { cleanup(); vi.unstubAllGlobals(); window.sessionStorage.clear(); });
+
+describe("the owner's short page (/admin)", () => {
+  it("shows the five parts and nothing from the old page when nothing is wrong", async () => {
+    const calls = stub((m) => home(m));
+    await open();
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent!.replace(/ ·.*/, ""))).toEqual(["Do this now", "Your stores", "Taager sync", "Orders"]);
+    expect(screen.getByText("Nothing to do today.")).toBeInTheDocument();
+    expect(screen.getByText("Ordering is off.")).toBeInTheDocument();
+    expect(screen.queryByText(/Claude has something to fix/)).toBeNull();
+    const table = screen.getByRole("table");
+    expect(within(table).getAllByRole("row")).toHaveLength(6);
+    expect(within(table).getAllByText("290")).toHaveLength(5);
+    // Before launch only the store's status is read: one call per store, one store after another.
+    expect(calls.map((c) => c.fn + ":" + c.body.p_store)).toEqual(STORES.map((m) => "owner_home:" + m));
+    expect(document.body.textContent).not.toMatch(/Approve|Reject|budget|Retire|Store check|brain/i);
+    expect(document.querySelector("details")!.open).toBe(false);
+    expect(document.querySelector('a[href*="/admin/details"]')).toBeNull();
+  });
+
+  it("the Live link is on from the start and imports a mocked Taager tab's sync for all five countries, with the acknowledgement", async () => {
+    const calls = stub((m) => home(m));
+    await open();
+    const box = screen.getByRole("checkbox", { name: "Live link with the Taager tab" }) as HTMLInputElement;
+    expect(box.checked).toBe(true);
+    const list = screen.getByRole("list", { name: "Received per country" });
+    expect(within(list).getAllByText("Waiting")).toHaveLength(5);
+    // Another website is ignored: nothing is imported and it gets no answer.
+    const stranger = { postMessage: vi.fn() };
+    window.dispatchEvent(new MessageEvent("message", { origin: "https://taager.com.evil.example", data: { type: "ym-taager-sync", file: syncFile("x") }, source: stranger as unknown as Window }));
+    for (const [n, origin] of [["run-1", "https://taager.com"], ["run-2", "https://www.taager.com"]] as const) {
+      const tab = { postMessage: vi.fn() };
+      const before = calls.length;
+      window.dispatchEvent(new MessageEvent("message", { origin, data: { type: "ym-taager-sync", file: syncFile(n) }, source: tab as unknown as Window }));
+      await waitFor(() => expect(tab.postMessage).toHaveBeenCalled(), { timeout: 4000 });
+      const [ack, target] = tab.postMessage.mock.calls[0]!;
+      expect(target).toBe(origin);
+      expect(ack).toMatchObject({ type: "ym-taager-ack", ok: true });
+      for (const m of STORES) expect(String(ack.message)).toContain(`${NAME[m]}: 2 products`);
+      const mine = calls.slice(before);
+      expect(mine.filter((c) => c.fn === "taager_import_begin").map((c) => [c.body.p_store, c.body.p_meta.is_full])).toEqual(STORES.map((m) => [m, true]));
+      expect(mine.filter((c) => c.fn === "taager_import_finish").map((c) => c.body.p_store)).toEqual([...STORES]);
+    }
+    expect(stranger.postMessage).not.toHaveBeenCalled();
+    await waitFor(() => expect(within(list).getAllByText(/^Received \d\d:\d\d/)).toHaveLength(5));
+    // The same run sent twice is answered without importing again.
+    const again = { postMessage: vi.fn() }, n = calls.length;
+    window.dispatchEvent(new MessageEvent("message", { origin: "https://taager.com", data: { type: "ym-taager-sync", file: syncFile("run-2") }, source: again as unknown as Window }));
+    await waitFor(() => expect(again.postMessage).toHaveBeenCalledWith({ type: "ym-taager-ack", ok: true, message: "already imported" }, "https://taager.com"));
+    expect(calls.slice(n).some((c) => c.fn.startsWith("taager_import"))).toBe(false);
+    // Unticked, nothing is received.
+    fireEvent.click(box);
+    const off = { postMessage: vi.fn() }, k = calls.length;
+    window.dispatchEvent(new MessageEvent("message", { origin: "https://taager.com", data: { type: "ym-taager-sync", file: syncFile("run-3") }, source: off as unknown as Window }));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(off.postMessage).not.toHaveBeenCalled(); expect(calls.slice(k).some((c) => c.fn.startsWith("taager_import"))).toBe(false);
+    expect(screen.getByText(/^Off: nothing the Taager tab sends is received/)).toBeInTheDocument();
+  });
+
+  it("says the Taager tab why a sync was not stored", async () => {
+    stub((m) => home(m), { taager_import_begin: () => { throw Error("boom"); } });
+    await open();
+    const tab = { postMessage: vi.fn() };
+    window.dispatchEvent(new MessageEvent("message", { origin: "https://taager.com", data: { type: "ym-taager-sync", file: syncFile("bad") }, source: tab as unknown as Window }));
+    await waitFor(() => expect(tab.postMessage).toHaveBeenCalled(), { timeout: 4000 });
+    expect(tab.postMessage.mock.calls[0]![0]).toMatchObject({ type: "ym-taager-ack", ok: false });
+    expect(await screen.findByText(/The sync was not stored/)).toBeInTheDocument();
+  });
+
+  it("copies missing products as blocks of at most 50, and keeps technical trouble to one line for Claude", async () => {
+    const writeText = vi.fn(async () => undefined);
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText } });
+    const calls = stub((m) => (m === "om" ? null : home(m, m === "eg" ? { order_site: { checked_at: "", ok: false, missing: Array.from({ length: 70 }, (_, i) => "S" + i), hidden: 70, refused: false, detail: null, hooks: { ok: true, active: 1 } } } : {})),
+      { "yawmiyati-brain": (b) => (b.action === "pick_list" ? { ids: Array.from({ length: 70 }, (_, i) => 500 + i), total: 290, missing: 70, site_read: true } : {}) });
+    await open();
+    expect(screen.getByText(/Egypt: 70 products are missing from the order site/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "taager.com/eg" })).toHaveAttribute("href", "https://taager.com/eg");
+    fireEvent.click(screen.getByRole("button", { name: "Copy block" }));
+    await screen.findByText(/Egypt: block 1 of 2 copied/);
+    expect(String(writeText.mock.calls[0]![0])).toMatch(/^ym:eg:500(,\d+){49}$/);
+    fireEvent.click(screen.getByRole("button", { name: "Copy block 2 of 2" }));
+    await screen.findByText(/Egypt: block 2 of 2 copied.*That was the last block/);
+    expect(String(writeText.mock.calls[1]![0]).split(",")).toHaveLength(20);
+    expect(calls.filter((c) => c.fn === "yawmiyati-brain")).toHaveLength(1);
+    // Oman could not be read: "not available", one line for Claude, no technical text on the page.
+    expect(within(screen.getByRole("table")).getAllByText("not available").length).toBeGreaterThanOrEqual(2);
+    expect(document.body.textContent).not.toMatch(/statement timeout/);
+    fireEvent.click(screen.getByRole("button", { name: "Copy for Claude" }));
+    await waitFor(() => expect(writeText).toHaveBeenCalledTimes(3));
+    expect(String(writeText.mock.calls[2]![0])).toMatch(/Oman: the store's status could not be read/);
+  });
+
+  it("after launch shows the week's orders and a held order; Settings asks before it changes anything", async () => {
+    const report = { store: "eg", days: 7, min_orders: 5, refused_parcel_cost_usd: null, products: [], status_names: [], conflicts: [], last_read: null, last_error: null,
+      totals: { placed: 41, confirmed: 33, shipped: 27, delivered: 18, refused: 4, cancelled: 0, no_answer: 0, returned: 1, open: 18, delivered_profit_usd: 58.4, delivered_without_cost: 0 } };
+    const calls = stub((m) => home(m, { checkout: m === "eg" }), { brain_order_status_report: () => report,
+      brain_order_quality: () => ({ queue: [{ id: "q1", order_ref: "EG-1", reasons: ["duplicate_order"], summary: {}, created_at: "", customer: "c1", undelivered_90d: 0 }], blacklist: [], rule: { window_days: 90, confirm_at: 1, refuse_at: 2 } }), brain_set_release: () => true });
+    await open();
+    expect(screen.getByText(/Egypt: 1 order is held and needs your decision/)).toBeInTheDocument();
+    expect(screen.getByText(/41 placed, 33 confirmed, 27 shipped, 18 delivered, 4 refused, 1 returned/)).toBeInTheDocument();
+    expect(within(screen.getByRole("table")).getByText("$58.40")).toBeInTheDocument();
+    expect(calls.find((c) => c.fn === "brain_order_status_report")!.body).toMatchObject({ p_store: "eg", p_days: 7 });
+    expect(calls.filter((c) => c.fn === "brain_order_status_report")).toHaveLength(1);
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    fireEvent.click(screen.getByRole("button", { name: "Send to Taager" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Hide store" })[0]!);
+    expect(confirm).toHaveBeenCalledTimes(2);
+    expect(String(confirm.mock.calls[1]![0])).toMatch(/^Hide the Saudi Arabia store\?/);
+    expect(calls.some((c) => /set_release|queue_decide/.test(c.fn))).toBe(false);
+    confirm.mockReturnValue(true);
+    fireEvent.click(screen.getAllByRole("button", { name: "Hide store" })[0]!);
+    await waitFor(() => expect(calls.find((c) => c.fn === "brain_set_release")?.body).toEqual({ p_store: "sa", p_enabled: false }));
+    confirm.mockRestore();
+  });
+});

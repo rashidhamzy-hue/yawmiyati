@@ -66,4 +66,4 @@ def main():
                 print(json.dumps({"id": e["id"], "ok": True, "check": f"print mean {g.mean():.2f} max {g.max()}", "sha256": sha(u + ".jpg"), "sha256_360": sha(u + ".360.jpg")}), flush=True)
             except Exception as x: bad += 1; print(json.dumps({"id": e.get("id"), "ok": False, "why": str(x)[:200]}), flush=True)
         sys.exit(1 if bad else 0)
-main()
+if __name__ == "__main__": main()

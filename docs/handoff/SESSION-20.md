@@ -101,7 +101,7 @@ Every undecided product that earns something at Taager's minimum was read by nam
 | Impossible supplier data | 3 |
 | Near duplicates of a pick | 3 |
 | Out of stock at Taager | 8 |
-| Rejected by earlier sessions on their merits (`SESSION-17.md`, `SESSION-18.md`) | about 100 |
+| Rejected by earlier sessions on their merits (`docs/archive/SESSION-17.md`, `SESSION-18.md`) | about 100 |
 | Published, then retired / hidden for its picture / hidden for its page | 19 / 8 / 2 |
 
 - **Refused after the build**: 11654 paint sprayer (photos show two different guns), 14130 car LED display (photos contradict the size and show parts the

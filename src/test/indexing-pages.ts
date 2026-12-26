@@ -39,7 +39,7 @@ export function publicPages():PageCase[]{
 }
 /** Pages that are never indexed, whatever the switch says. */
 export function privatePages():PageCase[]{
- return [{page:"/admin",file:"admin"},...MARKET_CODES.flatMap((m):PageCase[]=>[
+ return [{page:"/admin",file:"admin"},{page:"/admin/details",file:"admin_.details"},...MARKET_CODES.flatMap((m):PageCase[]=>[
   {page:`/${m}/cart`,file:`${m}.cart`},
   {page:`/${m}/checkout`,file:`${m}.checkout`},
   {page:`/${m}/order/abc`,file:`${m}.order.$id`,ctx:{params:{id:"abc"}}},
