@@ -80,10 +80,8 @@ begin
  if public.public_snapshot_ok('sa') or not public.public_snapshot_held('sa') then raise exception 'not held past the clock moment'; end if;
  if exists (select 1 from public.public_snapshot_overlay('sa') o where o.same_price) then raise exception 'offer claims kept past the clock moment'; end if;
  if not exists (select 1 from public.public_catalog('sa',100,0) c where c.listing_id=la) then raise exception 'no answer past the limit'; end if;
- update public.public_snapshot set store_offers=store_offers||jsonb_build_object('free_delivery',jsonb_build_object('threshold_minor',50000,'ends_at',now()-interval '1 minute')) where store_code='sa';
- if public.public_store_offers('sa')->'free_delivery'<>'null'::jsonb then raise exception 'an ended free delivery still offered'; end if;
- update public.public_snapshot set store_offers=store_offers||jsonb_build_object('free_delivery',jsonb_build_object('threshold_minor',50000,'ends_at',null)) where store_code='sa';
- if public.public_store_offers('sa')->'free_delivery'->>'threshold_minor'<>'50000' then raise exception 'a running free delivery dropped'; end if;
+ update public.public_snapshot set store_offers=store_offers||jsonb_build_object('free_delivery',jsonb_build_object('threshold_minor',50000)) where store_code='sa';
+ if public.public_store_offers('sa')->'free_delivery'->>'threshold_minor'<>'50000' then raise exception 'the free-delivery amount dropped'; end if;
  update public.public_snapshot set valid_until=now()+interval '5 minutes', hard_until=now()+interval '5 hours', built_at=now()-interval '71 minutes' where store_code='sa';
  if public.public_snapshot_ok('sa') or not public.public_snapshot_held('sa') then raise exception 'served as prepared when too old'; end if;
  perform public.public_snapshot_refresh_due();

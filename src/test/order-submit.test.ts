@@ -1,12 +1,12 @@
 import {describe,expect,it} from "vitest";
 import {submitOrder,type SubmitDeps} from "../../supabase/functions/_shared/order/submit";
-import {quoteOrder,deliveryFeeFor,splitSetPrice,type CatalogRow,type OrderOffers} from "../../supabase/functions/_shared/order/price-order";
+import {quoteOrder,requiredRegions,splitSetPrice,type CatalogRow,type OrderOffers} from "../../supabase/functions/_shared/order/price-order";
 import {fixtureConnector} from "../../supabase/functions/_shared/order/fixtures/connector";
 import {gateOrder} from "../../supabase/functions/_shared/learn/order-quality";
 import {phoneHash} from "../../supabase/functions/_shared/learn/woo-orders";
 import {priceCart} from "@/components/store/ShopCartPage";
 import {freeDeliveryState} from "@/lib/store/free-delivery";
-import {deliveryFee,egyptDestinations} from "@/lib/store/delivery-fees";
+import {deliveryFee} from "@/lib/store/delivery-fees";
 import type {CartLine} from "@/lib/store/shop-cart";
 import type {PublicListing} from "@/lib/store/public-catalog";
 import {metaEventFor} from "@/lib/analytics/meta-events";
@@ -19,14 +19,14 @@ import {MARKETS} from "../../supabase/functions/_shared/brain/markets";
 const A="11111111-1111-4111-8111-111111111111",B="22222222-2222-4222-8222-222222222222",C="33333333-3333-4333-8333-333333333333",SET="44444444-4444-4444-8444-444444444444";
 const KEY="k".repeat(40);
 const rows:CatalogRow[]=[
- {listing_id:A,slug:"glass-jar-set",sku:"TG-A",list_price_minor:9000,sale_price_minor:null,free_delivery:true,delivery_included:false,quantity_offers:[{quantity:2,price_minor:16000,free_delivery:true}]},
- {listing_id:B,slug:"kids-lunch-box",sku:"TG-B",list_price_minor:6000,sale_price_minor:5000,free_delivery:true,delivery_included:false,quantity_offers:[]},
- {listing_id:C,slug:"hair-towel",sku:"TG-C",list_price_minor:4000,sale_price_minor:null,free_delivery:false,delivery_included:false,quantity_offers:[]},
+ {listing_id:A,slug:"glass-jar-set",sku:"TG-A",list_price_minor:9000,sale_price_minor:null,quantity_offers:[{quantity:2,price_minor:16000}]},
+ {listing_id:B,slug:"kids-lunch-box",sku:"TG-B",list_price_minor:6000,sale_price_minor:5000,quantity_offers:[]},
+ {listing_id:C,slug:"hair-towel",sku:"TG-C",list_price_minor:4000,sale_price_minor:null,quantity_offers:[]},
 ];
-const offers={market:"sa",release:"owner_approved",free_delivery:{threshold_minor:20000},delivery_included:[],
- bundles:[{id:SET,slug:"kitchen-duo",title:"طقم",price_minor:12000,free_delivery:true,items:[{listing_id:A,quantity:1},{listing_id:C,quantity:1}]}]};
+const offers={market:"sa",release:"owner_approved",free_delivery:{threshold_minor:22000},
+ bundles:[{id:SET,slug:"kitchen-duo",title:"طقم",price_minor:12000,items:[{listing_id:A,quantity:1},{listing_id:C,quantity:1}]}]};
 
-function world(opts:{checkout?:boolean;undelivered?:number;failTimes?:number;fees?:unknown}={}){
+function world(opts:{checkout?:boolean;undelivered?:number;failTimes?:number}={}){
  const orders=new Map<string,any>(),attempts:{phone:string;basket:string;decision:string}[]=[];
  const connector=fixtureConnector(["TG-A","TG-B","TG-C"],{failTimes:opts.failTimes??0});
  const calls:string[]=[];
@@ -35,7 +35,6 @@ function world(opts:{checkout?:boolean;undelivered?:number;failTimes?:number;fee
   if(fn==="order_checkout_state")return {market:a.p_store,checkout:opts.checkout!==false};
   if(fn==="public_store_offers_live")return {...offers,market:a.p_store};
   if(fn==="order_catalog")return rows.filter(r=>a.p_listing_ids.includes(r.listing_id));
-  if(fn==="public_market_facts")return opts.fees??{};
   if(fn==="order_begin"){
    if(opts.checkout===false)throw Error("checkout_off");
    const old=orders.get(a.p_event_id);
@@ -102,13 +101,7 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   expect(r).toEqual({http:409,body:{status:"price_changed",quote:{subtotal_minor:20000,saving_minor:2000,delivery_minor:2800,total_minor:22800,free_delivery:""}}});
   expect(w.calls).not.toContain("order_begin");expect(w.connector.calls).toBe(0);
  });
- it("charges a delivery fee the owner confirmed from the supplier's pages when it is dearer than ours (never a loss)",async()=>{
-  const w=world({fees:{delivery_fee:{flat_minor:3500,zones:[]}}});
-  expect((await submitOrder(body(),w.deps)).body).toMatchObject({status:"price_changed",quote:{delivery_minor:3500,total_minor:23500}});
-  expect((await submitOrder(body({expected_total_minor:23500}),w.deps)).body).toMatchObject({status:"ok",delivery_minor:3500});
-  expect(deliveryFeeFor("sa",null,{flat_minor:2000,zones:[]})).toBe(2800); // a cheaper confirmed fee does not lower what the pages state
- });
- it("applies free delivery only from approved rules, and sends our set as its real pieces with the set price shared between them",async()=>{
+ it("ships free from the store's approved amount, whatever is in the basket, and sends our set as its real pieces with the set price shared between them",async()=>{
   const w=world();
   const lines=[{kind:"bundle",bundle_id:SET,quantity:1},{kind:"item",listing_id:B,quantity:2}];
   const r=await submitOrder(body({lines,expected_total_minor:12000+10000}),w.deps);
@@ -157,15 +150,15 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   expect(sent.order.shipping).toMatchObject({state:"منطقة الرياض",country:"SA"});
   expect(sent.order.billing.state).toBe("منطقة الرياض");
  });
- it("asks for the governorate in Egypt before pricing delivery",async()=>{
+ it("asks for the governorate in Egypt before taking the order",async()=>{
   const r=await submitOrder(body({market:"eg",form:{...form,phone:"01012345678"},expected_total_minor:0}),world().deps);
   expect(r.body).toEqual({status:"fix_form",field:"destination",reason:"required"});
  });
 });
 
 describe("the server prices a basket exactly as the cart shows it",()=>{
- const listing=(r:CatalogRow):PublicListing=>({listing_id:r.listing_id,slug:r.slug,title:r.slug,price_minor:String(r.sale_price_minor??r.list_price_minor),currency:"SAR",free_delivery:r.free_delivery,delivery_included:r.delivery_included} as PublicListing);
- const so:OrderOffers={free_delivery:{threshold_minor:20000},delivery_included:[],bundles:offers.bundles};
+ const listing=(r:CatalogRow):PublicListing=>({listing_id:r.listing_id,slug:r.slug,title:r.slug,price_minor:String(r.sale_price_minor??r.list_price_minor),currency:"SAR"} as PublicListing);
+ const so:OrderOffers={free_delivery:{threshold_minor:22000},bundles:offers.bundles};
  const baskets:CartLine[][]=[
   [{kind:"item",listing_id:A,slug:"a",title:"a",image:null,quantity:1}],
   [{kind:"item",listing_id:A,slug:"a",title:"a",image:null,quantity:3},{kind:"item",listing_id:B,slug:"b",title:"b",image:null,quantity:1}],
@@ -177,16 +170,16 @@ describe("the server prices a basket exactly as the cart shows it",()=>{
  it.each(baskets.map((b,i)=>[i,b] as const))("basket %i: same subtotal, saving, free delivery and total at the door",(_i,lines)=>{
   const lineOffers=new Map(rows.map(r=>[r.listing_id,r.quantity_offers]));
   const cart=priceCart(lines,rows.map(listing),offers.bundles as never,lineOffers);
-  const fd=freeDeliveryState(cart.lines,{free_delivery:so.free_delivery,bundles:offers.bundles as never,delivery_included:[]},lineOffers,cart.blocked);
+  const fd=freeDeliveryState(cart.lines,so,cart.blocked);
   const shown=cart.subtotal+(fd.free?0n:BigInt(deliveryFee("sa")!));
-  const server=quoteOrder("sa",lines.map(l=>l.kind==="item"?{kind:"item",listing_id:l.listing_id,quantity:l.quantity}:{kind:"bundle",bundle_id:l.bundle_id,quantity:l.quantity}),rows,so,null);
+  const server=quoteOrder("sa",lines.map(l=>l.kind==="item"?{kind:"item",listing_id:l.listing_id,quantity:l.quantity}:{kind:"bundle",bundle_id:l.bundle_id,quantity:l.quantity}),rows,so,"منطقة الرياض");
   if(!server.ok)throw Error(server.problem);
   expect({subtotal:BigInt(server.quote.subtotal_minor),saving:BigInt(server.quote.saving_minor),free:server.quote.free_delivery!=="",total:BigInt(server.quote.total_minor)}).toEqual({subtotal:cart.subtotal,saving:cart.saving,free:fd.free,total:shown});
   expect(server.quote.items.reduce((s,i)=>s+i.total_minor,0)).toBe(server.quote.subtotal_minor);
  });
- it("charges the same delivery fee as the cart in every market and every Egyptian destination",()=>{
-  for(const m of ["sa","ae","om","iq"] as const)expect(deliveryFeeFor(m,null)).toBe(deliveryFee(m));
-  for(const d of egyptDestinations)expect(deliveryFeeFor("eg",d)).toBe(deliveryFee("eg",d));
-  expect(deliveryFeeFor("eg","")).toBeNull();expect(deliveryFee("eg","")).toBeNull();
+ it("charges the cart's one fee in every market, whatever the region",()=>{
+  for(const m of ["sa","ae","om","eg","iq"] as const)for(const d of requiredRegions(m)){
+   const q=quoteOrder(m,[{kind:"item",listing_id:A,quantity:1}],rows,{free_delivery:null,bundles:[]},d);
+   expect(q.ok&&q.quote.delivery_minor).toBe(deliveryFee(m));}
  });
 });

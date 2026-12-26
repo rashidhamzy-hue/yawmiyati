@@ -227,10 +227,11 @@ export function effectiveMarket(base: MarketFacts, stored: StoredFact[]): Market
   for (const f of stored) { if (f.decision === "confirmed" || f.decision === "agrees") use.set(f.key, f.value); else if (f.decision === "pending") cautious.set(f.key, f.value); }
   const money$ = (x: number) => `${minorToDecimal(x, base.minorDigits)} ${base.currency}`;
   const fees = feesOf(use.get("delivery_fee") ?? {});
-  if (fees.length) { out.shippingZonesMinor = fees; out.shippingMinor = fees[Math.floor((fees.length - 1) / 2)]; }
+  // The shopper pays one fee per store (pricing/offer-rules.ts); the bands on Taager's pages only say what WE could have to pay.
+  if (fees.length) out.shippingZonesMinor = fees;
   const waitingFees = feesOf(cautious.get("delivery_fee") ?? {});
   if (waitingFees.length && Math.max(...waitingFees) > worstDeliveryFee(out)) { out.shippingZonesMinor = [...(out.shippingZonesMinor ?? [out.shippingMinor]), Math.max(...waitingFees)].sort((a, b) => a - b);
-    out.factsNotes.push(`Taager's page shows a delivery fee up to ${money$(Math.max(...waitingFees))}, above what we plan with. Until you confirm or reject it, free delivery and delivery-included prices are worked out with the higher fee.`); }
+    out.factsNotes.push(`Taager's page shows a delivery fee up to ${money$(Math.max(...waitingFees))}, above what we plan with. Until you confirm or reject it, free delivery is worked out with the higher fee.`); }
   if (use.has("refusal_fee") || use.has("return_fee")) out.refusalChargeMinor = refusalOf(use);
   const waitingRefusal = refusalOf(cautious);
   if (waitingRefusal > out.refusalChargeMinor) { out.refusalChargeMinor = waitingRefusal; out.factsNotes.push(`Taager's page shows ${money$(waitingRefusal)} charged for an order that is not received, above what we plan with. Until you decide, prices are checked against the higher charge.`); }

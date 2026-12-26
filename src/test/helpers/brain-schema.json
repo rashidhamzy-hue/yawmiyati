@@ -367,7 +367,6 @@
             "vat_added_profit_bps",
             "per_usd",
             "taager_discounts_proven",
-            "free_delivery_keep_minor",
             "margin_floor_minor",
             "margin_min_bps",
             "margin_max_bps",
@@ -378,7 +377,8 @@
             "refusal_charge_minor",
             "base_refusal_charge_minor",
             "time_zone",
-            "refused_parcel_cost_minor"
+            "refused_parcel_cost_minor",
+            "delivery_in_prices"
         ],
         "not_null": [
             "store_code",
@@ -386,7 +386,6 @@
             "vat_added_profit_bps",
             "per_usd",
             "taager_discounts_proven",
-            "free_delivery_keep_minor",
             "margin_floor_minor",
             "margin_min_bps",
             "margin_max_bps",
@@ -396,7 +395,8 @@
             "base_undelivered_cost_minor",
             "refusal_charge_minor",
             "base_refusal_charge_minor",
-            "time_zone"
+            "time_zone",
+            "delivery_in_prices"
         ],
         "required": [
             "store_code",

@@ -259,7 +259,7 @@ export function rawListing(row:PublicListing):Record<string,unknown>{
  const sale=row.sale;
  return {listing_id:row.listing_id,slug:row.slug,title:row.title,price_minor:sale?sale.list_price_minor:row.price_minor,currency:row.currency,
   ...(sale?{sale_price_minor:Number(row.price_minor),sale_ends_at:sale.ends_at,...(sale.was_price_minor?{was_price_minor:Number(sale.was_price_minor)}:{})}:{}),
-  ...(row.free_delivery?{free_delivery:true}:{}),...(row.delivery_included?{delivery_included:true}:{}),...(row.is_new?{is_new:true}:{}),...(row.trending?{trending:true}:{}),
+  ...(row.is_new?{is_new:true}:{}),...(row.trending?{trending:true}:{}),
   ...(row.not_featured?{not_featured:true}:{}),...(row.updated_at?{updated_at:row.updated_at}:{}),
   ...(row.approved_category_slugs?{approved_category_slugs:[...row.approved_category_slugs],category_release:"owner_approved"}:{}),
   ...(row.popularity_rank!==undefined?{popularity_rank:row.popularity_rank}:{}),...(row.image?{image:row.image}:{}),...(row.rank!==undefined?{rank:row.rank}:{}),

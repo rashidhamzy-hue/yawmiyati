@@ -20,7 +20,7 @@ rules are in [`CLAUDE.md`](CLAUDE.md). Last rewritten: 10 Dec 2026; policies and
 | On | Off |
 |---|---|
 | All five stores are shown (not indexed) | Ordering and checkout, in every store |
-| Nightly loop without AI: prices, re-prices, offers, daily offers, free-delivery days, price audit, store check, order-site check, out-of-stock hiding | Search-engine indexing |
+| Nightly loop without AI: prices, re-prices, offers, daily offers, price audit, store check, order-site check, out-of-stock hiding | Search-engine indexing |
 | Product growth in session mode (owner's Claude Max plan, no API cost) | Paid Anthropic API (paused until the owner recharges) |
 | Assistant answering from the store's published facts | Assistant's paid answers, WhatsApp |
 | Owner dashboard `/admin` | Order tracking, reviews (not built) |
@@ -43,7 +43,7 @@ for word, and `src/test/readme-policies.test.ts` fails when the two differ.
 | `/sa` | رسوم التوصيل داخل السعودية 28 ريالًا للطلب كله. | يمكنك طلب الاسترجاع خلال 7 أيام من استلام الطلب. احتفظ برقم الطلب، وحقوقك النظامية محفوظة. |
 | `/ae` | رسوم التوصيل داخل الإمارات 19 درهمًا للطلب كله. | يمكنك طلب الاسترجاع خلال 7 أيام من استلام الطلب. احتفظ برقم الطلب. |
 | `/om` | رسوم التوصيل داخل عُمان 3 ريالات عُمانية للطلب كله. | إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 15 يومًا من استلام الطلب. احتفظ برقم الطلب. |
-| `/eg` | رسوم التوصيل 95 جنيهًا للقاهرة والجيزة والإسكندرية، و100 أو 105 جنيهات لبقية الوجهات، وتجد قائمتها في صفحة «الدفع والتوصيل والاسترجاع». تُحسب الرسوم مرة واحدة للطلب كله. | إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 14 يومًا من استلام الطلب. احتفظ برقم الطلب. لا يمكن فتح الطرد قبل الدفع. |
+| `/eg` | رسوم التوصيل إلى جميع محافظات مصر 105 جنيهات للطلب كله. | إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 14 يومًا من استلام الطلب. احتفظ برقم الطلب. لا يمكن فتح الطرد قبل الدفع. |
 | `/iq` | رسوم التوصيل داخل العراق 7,000 دينار عراقي للطلب كله. | إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 14 يومًا من استلام الطلب. احتفظ برقم الطلب. |
 
 Payment is cash on delivery in every store, and Taager confirms every order by phone before it ships. There is no

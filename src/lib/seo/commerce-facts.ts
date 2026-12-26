@@ -8,10 +8,8 @@ import type {MarketCode} from "@/lib/store/markets";
 
 export type MarketCommerceFacts={
  readonly countryCode:string;
- /** Flat delivery fee per order, as a decimal string, or null when it varies by area. */
- readonly flatShipping:string|null;
- /** Range when the fee varies by area (Egypt). */
- readonly shippingRange:{readonly min:string;readonly max:string}|null;
+ /** The delivery fee per order, as a decimal string: the figure the cart and the order charge (offer-rules.ts DELIVERY_FEE). */
+ readonly flatShipping:string;
  /**
   * Days from confirmation to delivery, or null when no time is confirmed (owner, 25 Dec 2026: no time is shown without a
   * record). The record for sa, ae and eg is docs/archive/SUPPLIER-POLICIES-2026-11-20.md; it gives none for om and iq.
@@ -25,11 +23,11 @@ export type MarketCommerceFacts={
 };
 
 export const commerceFacts:Readonly<Record<MarketCode,MarketCommerceFacts>>={
- sa:{countryCode:"SA",flatShipping:"28",shippingRange:null,deliveryDays:{min:2,max:5},returnDays:7,defectiveOnlyReturnDays:null},
- ae:{countryCode:"AE",flatShipping:"19",shippingRange:null,deliveryDays:{min:1,max:2},returnDays:7,defectiveOnlyReturnDays:null},
- om:{countryCode:"OM",flatShipping:"3",shippingRange:null,deliveryDays:null,returnDays:null,defectiveOnlyReturnDays:15},
- eg:{countryCode:"EG",flatShipping:null,shippingRange:{min:"95",max:"105"},deliveryDays:{min:2,max:5},returnDays:null,defectiveOnlyReturnDays:14},
- iq:{countryCode:"IQ",flatShipping:"7000",shippingRange:null,deliveryDays:null,returnDays:null,defectiveOnlyReturnDays:14},
+ sa:{countryCode:"SA",flatShipping:"28",deliveryDays:{min:2,max:5},returnDays:7,defectiveOnlyReturnDays:null},
+ ae:{countryCode:"AE",flatShipping:"19",deliveryDays:{min:1,max:2},returnDays:7,defectiveOnlyReturnDays:null},
+ om:{countryCode:"OM",flatShipping:"3",deliveryDays:null,returnDays:null,defectiveOnlyReturnDays:15},
+ eg:{countryCode:"EG",flatShipping:"105",deliveryDays:{min:2,max:5},returnDays:null,defectiveOnlyReturnDays:14},
+ iq:{countryCode:"IQ",flatShipping:"7000",deliveryDays:null,returnDays:null,defectiveOnlyReturnDays:14},
 };
 
 /** Payment is cash on delivery only, in every market. */

@@ -51,7 +51,7 @@ describe("the server render reads through the Worker's own copy",()=>{
   vi.stubGlobal("window",undefined); // as on the server
   try{
    const loaded=await loadProductSeo("sa","milk-frother-22929");
-   expect(loaded?.title).toBe("خفاقة حليب");expect(seen.sort()).toEqual(["public_catalog_detail","public_product_page"]);
+   expect(loaded?.title).toBe("خفاقة حليب");expect(seen.sort()).toEqual(["public_catalog_detail","public_product_page","public_store_offers"]);
   }finally{vi.unstubAllGlobals();setSsrPublicRequest(null);}
  });
  it("the old link of a pack folded into a product card moves there with a 301",async()=>{

@@ -1,7 +1,5 @@
-import {egyptScreenshotShippingEvidence} from "./egypt-shipping-evidence";
 import type {MarketCode} from "./markets";
 import {customerServiceCopy} from "./customer-service-copy";
-import {counted,NOUNS} from "../../../supabase/functions/_shared/arabic";
 
 /**
  * Public country service pages share approved wording, not unverified supplier
@@ -16,7 +14,6 @@ export const policyPage=(market:MarketCode):MarketPolicyPage=>{
  return {
   title:"الدفع والتوصيل والاسترجاع",intro:c.shippingIntro,
   groups:[["كيف أدفع؟",c.payment],["كم رسوم التوصيل؟",c.shipping],
-   ...(market==="eg"?egyptScreenshotShippingEvidence.bands.map(band=>[counted(Number(band.amountEgp),NOUNS.pound),band.destinations.join("، ")] as const):[]),
    ["متى يصل الطلب؟",c.delivery],
    ["كيف أراجع بيانات الطلب؟",c.confirmation],["كيف أسترجع المنتج؟",c.returns],["كيف أتابع طلبي؟",c.tracking]]
  };

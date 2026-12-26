@@ -119,12 +119,12 @@ export function BrainPanel({ market, origin, publicKey, token }: Props) {
       decide={(decision, list) => act(() => client.decide(market, run.id, decision, list))} />}
     <StorePublication client={client} market={market} runId={run?.id ?? null} approved={items.filter((i) => i.owner_decision === "approved").length}
       afterPublish={async () => {
-        // One queue: as soon as products are on the store, the brain works out quantity offers, sets, delivery-included
+        // One queue: as soon as products are on the store, the brain works out the quantity ladder, sets
         // and the free-delivery rule and files them as proposals. Nothing shows to shoppers until each is approved.
         const p = await offersClient(origin, publicKey, token).propose(market);
         window.dispatchEvent(new CustomEvent("yawmiyati:offers-updated", { detail: { market } }));
-        const n = p.quantity.length + p.bundles.length + p.sales.length + p.delivery_included.length + (p.free_delivery ? 1 : 0);
-        return n ? `${n} offers worked out for these products (${p.quantity.length} quantity, ${p.bundles.length} sets, ${p.delivery_included.length} delivery included${p.free_delivery ? ", a free-delivery rule" : ""}).` : "No safe offer could be built from these products yet.";
+        const n = p.quantity.length + p.bundles.length + (p.free_delivery ? 1 : 0);
+        return n ? `${n} offers worked out for these products (${p.quantity.length} quantity, ${p.bundles.length} sets${p.free_delivery ? ", the free-delivery amount" : ""}).` : "No safe offer could be built from these products yet.";
       }} />
   </section>;
 }
@@ -174,9 +174,7 @@ function DecisionSummary({ run, market }: { run: BrainRun; market: MarketCode })
       <Stat label="Avg expected profit / order" value={d.avg_expected_profit_usd !== null && d.avg_expected_profit_usd !== undefined ? "$" + Number(d.avg_expected_profit_usd).toFixed(2) : "—"} />
       <Stat label="Killed (banned items)" value={p.killed} />
       <Stat label="Cheaper / matched / dearer" value={`${d.positioning?.cheaper ?? 0} / ${d.positioning?.matched ?? 0} / ${d.positioning?.dearer ?? 0}`} />
-      <Stat label="Free delivery from" value={d.free_delivery ? d.free_delivery.threshold : "not enough data"} />
     </div>
-    {d.free_delivery && <p className="mt-2 text-xs text-muted-foreground">{d.free_delivery.reasoning}</p>}
     {m && <p className="mt-2 text-xs"><b>Homepage hero:</b> {m.hero ?? "—"} · <b>Featured:</b> {(m.featured ?? []).join(" · ")} · <b>Category order:</b> {(m.category_order ?? []).join(" → ")}</p>}
     {(p.top_exclusion_reasons ?? []).length > 0 && <p className="mt-2 text-xs text-muted-foreground">Main reasons products were left out: {p.top_exclusion_reasons.map(([r, n]: [string, number]) => `${r.replace(/_/g, " ")} (${n})`).join(", ")}</p>}
     <p className="mt-1 text-xs text-muted-foreground">Prices are product prices; the customer also pays the {market.toUpperCase()} delivery fee at checkout.</p>
@@ -240,7 +238,6 @@ function ProductCard({ it, market, busy, decide }: { it: BrainItem; market: Mark
           <span className="rounded-full bg-muted px-2 py-0.5">{it.offer_kind.replace(/_/g, " ")}</span>
           {d.needs_owner_review && <span className="rounded-full border border-gold/60 bg-gold-soft px-2 py-0.5 font-semibold text-gold-foreground">needs your look</span>}
           {d.band_exception && <span className="rounded-full border border-gold/60 bg-gold-soft px-2 py-0.5 font-semibold text-gold-foreground">outside the 15–50% band</span>}
-          {d.delivery_included && <span className="rounded-full bg-success/10 px-2 py-0.5 font-semibold text-success">delivery included in price</span>}
           {d.price_blocks_sales && <span className="rounded-full border border-destructive/30 bg-destructive/10 px-2 py-0.5 font-semibold text-destructive">price blocks sales</span>}
           {it.flags.map((f) => <span key={f} className="rounded-full border border-gold/60 bg-gold-soft px-2 py-0.5 text-gold-foreground">{f.replace(/_/g, " ")}</span>)}
           {it.owner_decision && <span className={"rounded-full px-2 py-0.5 font-bold " + (it.owner_decision === "approved" ? "bg-success/10 text-success" : "bg-destructive/10 text-destructive")}>{it.owner_decision}</span>}
@@ -248,7 +245,7 @@ function ProductCard({ it, market, busy, decide }: { it: BrainItem; market: Mark
       </div>
       <div className="text-right text-sm">
         <p className="text-lg font-extrabold">{money(d.price_minor, market)}</p>
-        <p className="text-xs text-muted-foreground">customer pays {money(d.customer_total_minor, market)} {d.delivery_included ? "delivered (we pay the fee)" : "with delivery"}</p>
+        <p className="text-xs text-muted-foreground">customer pays {money(d.customer_total_minor, market)} with delivery</p>
       </div>
     </div>
     <div className="mt-3 grid grid-cols-2 gap-2 text-xs sm:grid-cols-5">

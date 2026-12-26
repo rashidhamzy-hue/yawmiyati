@@ -8,8 +8,8 @@ import { normalizeWoo, type OfferRow } from "./woo-normalize.ts";
 import { normalizeTaager, TAAGER_MAPPING, type TaagerCatalogRow } from "./taager-normalize.ts";
 import { capabilityReport, offerKind, type FieldMapping } from "./catalog-analysis.ts";
 import { audiencePrompt, parseAudience, prefilterRank, prefilterScan, finalScore, selectFinal, merchandise, type PrefilterRow, type StoreCategory } from "./selection.ts";
-import { decidePrice, freeDeliveryThreshold, isTaagerSeller, marketReference, type PriceDecision } from "./economics.ts";
-import { quantityOffersDual, salePlan, taagerFacts, titleOverlap, type StockPoint, type TaagerRank } from "./taager-economics.ts";
+import { decidePrice, isTaagerSeller, marketReference, type PriceDecision } from "./economics.ts";
+import { taagerFacts, titleOverlap, type StockPoint, type TaagerRank } from "./taager-economics.ts";
 import { dearerTier } from "./supplier-sanity.ts";
 import { orderPictures, parsePictureVerdicts, picturePrompt } from "./bundles.ts";
 import { isSessionBatch, isSessionRun, SESSION_GIVE_UP_MS, sessionBatchEnded, sessionBatchResults, sessionCreateBatch } from "./session.ts";
@@ -456,16 +456,6 @@ async function stageDecide(d: Deps, run: Run, m: MarketFacts, settings: Settings
     const listings = (research.listings ?? []).filter((l) => !isTaagerSeller(l));
     const decision = decidePrice({ inputs: a.economics as { cost_minor: number | null; floor_minor: number | null; suggested_minor: number | null; max_minor?: number | null }, competitors: listings, m,
       deliveryRateBps: plannedSuccessBps(offers.get(key(a)), planningBaseBps(settings, run.summary, m)) });
-    // Taager's own quantity prices and sale: both figures on every offer; full cost rules until the market is proven.
-    if (decision.state === "priced" && decision.price_minor) {
-      const econ = a.economics as { cost_minor: number; floor_minor: number | null };
-      const facts = taagerFacts(offers.get(key(a))?.meta);
-      const dual = quantityOffersDual(decision.price_minor, { cost_minor: econ.cost_minor, floor_minor: econ.floor_minor }, facts, m, proven);
-      if (dearerTier(econ.cost_minor, facts.tiers)) decision.quantity_offers = []; // single pieces only (owner, 23 Dec 2026)
-      else if (dual.length) decision.quantity_offers = dual;
-      const sale = salePlan({ price_minor: decision.price_minor, inputs: { cost_minor: econ.cost_minor, floor_minor: econ.floor_minor }, sale: facts.sale, positioning: decision.positioning, m, now, proven });
-      if (sale) { (decision as PriceDecision & { taager_sale?: unknown }).taager_sale = sale; decision.notes.push("Taager sale running: " + sale.reason); }
-    }
     const retailers = new Set(listings.filter((l) => l.confidence >= 0.5).map((l) => l.retailer)).size;
     const demand = (a.economics as { demand?: { factor?: number } }).demand?.factor;
     const score = finalScore(decision, { retailers_found: retailers, exact_matches: listings.filter((l) => l.match === "exact").length, demand_signals: (research.demand_signals ?? []).length, risks: research.risks ?? [] }, offers.get(key(a))?.images.length ?? 0, typeof demand === "number" ? demand : 1);
@@ -497,16 +487,13 @@ async function stageDecide(d: Deps, run: Run, m: MarketFacts, settings: Settings
     reasons: [...x.a.reasons, ...(x.decision.state === "blocked" ? ["blocked:" + x.decision.blocked_reason] : []), ...(why.has(key(x.a)) ? [why.get(key(x.a))!] : []), ...(x.decision.notes ?? [])], updated_at: new Date().toISOString() }));
   for (let i = 0; i < updates.length; i += 500) await d.db.upsert("brain_product_analysis", updates.slice(i, i + 500), "run_id,product_id,variation_id");
   const sel = scored.filter((x) => chosenKeys.has(key(x.a)) && x.decision.state === "priced");
-  const threshold = freeDeliveryThreshold(sel.map((x) => ({ price_minor: x.decision.price_minor!, profit_delivered_minor: x.decision.profit_delivered_minor! })), m);
   run.summary.decision = {
     researched: rows.length, selected: chosen.length, blocked: scored.filter((x) => x.decision.state === "blocked").length,
     needs_owner_review: sel.filter((x) => x.decision.needs_owner_review).length,
     band_exceptions: sel.filter((x) => x.decision.band_exception).length,
-    delivery_included: sel.filter((x) => x.decision.delivery_included).length,
     price_blocks_sales: sel.filter((x) => x.decision.price_blocks_sales).length,
     avg_margin_pct: sel.length ? Math.round((sel.reduce((s, x) => s + (x.decision.margin_on_price_pct ?? 0), 0) / sel.length) * 10) / 10 : null,
     positioning: sel.reduce((acc, x) => ((acc[x.decision.positioning ?? "unknown"] = (acc[x.decision.positioning ?? "unknown"] ?? 0) + 1), acc), {} as Record<string, number>),
-    free_delivery: threshold ? { ...threshold, threshold: minorToDecimal(threshold.threshold_minor, m.minorDigits) + " " + m.currency } : null,
     avg_expected_profit_usd: sel.length ? Math.round((sel.reduce((s, x) => s + (x.decision.expected_profit_usd ?? 0), 0) / sel.length) * 100) / 100 : null,
   };
   // Short of the build's target with candidates still unresearched: buy one more (smaller) wave of research, at most four.

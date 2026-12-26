@@ -12,8 +12,6 @@ begin
   if public.bundle_kinds('[{"name":"مشط","quantity":1},{"name":"شامبو","quantity":2}]') <> 2 then raise exception 'two kinds'; end if;
   if public.bundle_kinds('[{"name":"فرشاة","quantity":1},{"name":"صندوق هدية","quantity":1}]') <> 1 then raise exception 'gift box is not a kind'; end if;
   if public.bundle_kinds(null) <> 0 then raise exception 'empty input'; end if;
-  if position('bundle_kinds' in pg_get_functiondef('public.public_catalog_live(text)'::regprocedure)) = 0
-     or position('bundle_kinds' in pg_get_functiondef('public.public_catalog_live_page(text,integer,integer)'::regprocedure)) = 0
-  then raise exception 'catalogue kind does not use bundle_kinds'; end if;
+  if position('bundle_kinds' in pg_get_functiondef('public.public_catalog_live(text)'::regprocedure)) = 0 then raise exception 'catalogue kind does not use bundle_kinds'; end if;
 end $$;
 rollback;

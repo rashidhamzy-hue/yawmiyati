@@ -1,7 +1,7 @@
 import {describe,expect,it} from "vitest";
 import {priceCart} from "../components/store/ShopCartPage";
 import {parseStoreOffers,NO_OFFERS} from "../lib/store/store-offers";
-import {deliveryFee,egyptDestinations} from "../lib/store/delivery-fees";
+import {deliveryFee} from "../lib/store/delivery-fees";
 import {formatPrice,type PublicListing} from "../lib/store/public-catalog";
 import type {CartLine} from "../lib/store/shop-cart";
 
@@ -42,10 +42,9 @@ describe("store offers contract fails closed",()=>{
  });
 });
 describe("delivery fee shown in the cart matches the service pages",()=>{
- it("is flat outside Egypt and by destination in Egypt",()=>{
+ it("is one fee per store, Egypt's the dearest of its three",()=>{
   expect(deliveryFee("sa")).toBe(2800);expect(deliveryFee("ae")).toBe(1900);expect(deliveryFee("om")).toBe(3000);expect(deliveryFee("iq")).toBe(7000000);
-  expect(deliveryFee("eg")).toBeNull();expect(deliveryFee("eg","القاهرة")).toBe(9500);expect(deliveryFee("eg","الغربية")).toBe(10000);expect(deliveryFee("eg","الأسكندرية")).toBe(9500);expect(deliveryFee("eg","أسوان")).toBe(10500);
-  expect(deliveryFee("eg","مكان غير مدرج")).toBeNull();expect(new Set(egyptDestinations).size).toBe(egyptDestinations.length);
+  expect(deliveryFee("eg")).toBe(10500);
  });
  it("formats whole prices without an empty fraction and keeps real fractions",()=>{
   expect(formatPrice("22500","sa")).toMatch(/225/);expect(formatPrice("22500","sa")).not.toMatch(/\./.source+"\\d");

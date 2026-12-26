@@ -48,7 +48,7 @@ function wholeCatalog(store){
 // The real function's own limits: p_limit 1 to 100 (50 when absent), p_offset 0 to 10,000.
 const clamp=(v,lo,hi,d)=>Math.min(Math.max(Number.isFinite(Number(v??d))?Math.trunc(Number(v??d)):d,lo),hi);
 // A generated product has no page file: its page is one of the store's real pages with this product's own facts
-// (id, title, section, price flags, three placeholder pictures). The text under the title is the real page's.
+// (id, title, section, price, three placeholder pictures). The text under the title is the real page's.
 const templates=new Map();
 function template(store,kind){
  const id=store+kind;
@@ -63,11 +63,10 @@ function derivedPage(store,slug){
  if(!r||!t)return null;
  const price=Number(r.price_minor),step=price>=1e6?500_000:price>=5_000?1000:500;
  const round=v=>Math.max(step,Math.round(v/step)*step);
- return {...t,listing_id:r.listing_id,category:r.approved_category_slugs?.[0]??null,videos:[],colours:null,bundle:[],daily:null,stock_signal:null,
+ return {...t,listing_id:r.listing_id,category:r.approved_category_slugs?.[0]??null,videos:[],colours:null,bundle:[],
   images:[0,1,2].map(i=>({id:localId(r.slug+":"+i),alt:r.title})),
   sale:r.sale_price_minor?{price_minor:r.sale_price_minor,ends_at:soon(),was_price_minor:r.was_price_minor??null}:null,
-  free_delivery:r.free_delivery===true,delivery_included:r.delivery_included===true,
-  quantity_offers:r.offer?[{quantity:2,price_minor:round(price*1.8),free_delivery:true},{quantity:3,price_minor:round(price*2.5),free_delivery:true}]:[],
+  quantity_offers:r.offer?[{quantity:2,price_minor:round(price*1.8)},{quantity:3,price_minor:round(price*2.5)}]:[],
   page:{...t.page,title:r.title,seo:{...t.page.seo,title:r.title.slice(0,60)}}};
 }
 function derivedDetail(store,slug){

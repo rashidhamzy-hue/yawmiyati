@@ -27,7 +27,7 @@ import { planningBaseBps } from "../_shared/brain/runner.ts";
 import { proposeDailyOffers, type DailyInputs } from "../_shared/brain/daily-offers.ts";
 import { reviewLivePages } from "../_shared/brain/page-review.ts";
 import { proposeReprices, proposeStandingOffers, runDaily, runPriceAudit, topUpDailyToday } from "../_shared/learn/daily.ts";
-import { auditTable, floorUsd, freeDeliveryCandidates } from "../_shared/brain/price-audit.ts";
+import { auditTable } from "../_shared/brain/price-audit.ts";
 import { refreshResellerPrices } from "../_shared/learn/reseller-prices.ts";
 import { contentTrial, reviseFromReviews, step, waitingForBatches } from "../_shared/brain/runner.ts";
 import { probeOrderSite } from "../_shared/learn/woo-site.ts";
@@ -140,7 +140,7 @@ Deno.serve(async (req) => {
       // Scheduler secret only: the daily loop's standing-offer step on its own (proposals for the owner, nothing approved).
       if (!byCron) return json({ error: "unauthorized" }, 401);
       const dry = (body as { dry?: unknown }).dry === true;
-      const r = await proposeStandingOffers(db, store, (await loadMarketStrict(db, store)).m, Date.now(), !dry);
+      const r = await proposeStandingOffers(db, store, (await loadMarketStrict(db, store)).m, !dry);
       return json({ summary: r.summary, saved: r.saved, kinds: r.rows.reduce((k: Record<string, number>, x) => ({ ...k, [String(x.kind)]: (k[String(x.kind)] ?? 0) + 1 }), {}), ...(dry ? { rows: r.rows } : {}) }, 200);
     }
     if (body.action === "review") {
@@ -210,17 +210,15 @@ Deno.serve(async (req) => {
     }
     if (body.action === "audit") {
       // Scheduler secret only: the price audit on its own (brain/price-audit.ts). Saved unless dry; the answer carries the
-      // counts, the flagged rows and, on request, every row and the free-delivery thresholds side by side.
+      // counts, the flagged rows and, on request, every row.
       if (!byCron) return json({ error: "unauthorized" }, 401);
-      const b = body as { dry?: unknown; rows?: unknown; thresholds?: unknown };
+      const b = body as { dry?: unknown; rows?: unknown };
       const { m } = await loadMarketStrict(db, store);
       const r = await runPriceAudit(db, store, m, Date.now(), b.dry !== true);
-      const thresholds = Array.isArray(b.thresholds) ? (b.thresholds.filter((x) => Number.isSafeInteger(x) && (x as number) > 0) as number[]).slice(0, 8) : [];
-      const listings = thresholds.length ? ((await db.rpc<{ listings?: { price_minor: number; cost_minor: number | null; floor_minor: number | null }[] }>("price_audit_input_core", { p_store: store }))?.listings ?? []) : [];
       return json({ audited_at: r.audited_at, products: r.products, flagged: r.flagged, counts: r.counts, dearer_at_lowest_allowed: r.dearer_at_lowest_allowed, no_exact_seller: r.no_exact_seller, saved: b.dry !== true,
         sets: r.sets, rows: b.rows === "all" ? r.rows : b.rows === "none" ? [] : r.rows.filter((x) => x.flags.length),
         ...(b.rows === "table" ? { table: auditTable(r, m) } : {}),
-        ...(thresholds.length ? { free_delivery: freeDeliveryCandidates(listings, m, thresholds, floorUsd(m)) } : {}) }, 200);
+      }, 200);
     }
     if (body.action === "smoke") {
       const trigger = byCron ? (body.trigger === "deploy" ? "deploy" : "schedule") : "owner";

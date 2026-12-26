@@ -1,14 +1,12 @@
-import {deliveredOn,listingShown} from "./delivered-prices";
+import {listingShown} from "./delivered-prices";
 import {BRAND} from "../brand";
 import {featuredOnly} from "./featured";
 import {asksAboutThisProduct,pageAnswer,type AssistantPageFacts} from "./assistant-page";
-import {egyptScreenshotShippingEvidence} from "./egypt-shipping-evidence";
 import {asksAboutPayment} from "../../../supabase/functions/_shared/payment-policy";
 import {asksForHealthAdvice} from "../../../supabase/functions/_shared/assistant/core";
 import type {MarketCode} from "./markets";
 import type {PublicListing} from "./public-catalog";
 import {customerServiceCopy} from "./customer-service-copy";
-import {counted,NOUNS} from "../../../supabase/functions/_shared/arabic";
 import {listedSections} from "./sections";
 import {marketLocal} from "./market-local";
 export type ShopMessage={role:"visitor"|"assistant";text:string};
@@ -26,13 +24,6 @@ export function serviceAnswer(query:string,market:MarketCode){
  const service=customerServiceCopy[market];
  if(/(ترجيع|أرجع|ارجع|استرجاع|إرجاع|استبدال|مرتجع|return|refund)/i.test(query))return service.returns;
  if(/(شحن|توصيل|يوصل|يصل|بيوصل|shipping|delivery)/i.test(query)){
-  // With delivery inside the prices there is no fee to name per governorate: the sentence says how it works.
-  if(market==="eg"&&!deliveredOn(market)){
-   for(const band of egyptScreenshotShippingEvidence.bands){
-    const destination=band.destinations.find(name=>query.trim().replace(/[؟?.!]+$/, "").trim().endsWith(name));
-    if(destination)return assistantCopy(market).feeTo(destination,counted(Number(band.amountEgp),NOUNS.pound))+" "+service.delivery;
-   }
-  }
   return service.shipping+" "+service.delivery;
  }
  return null;
@@ -73,7 +64,7 @@ export const SUPPORT_WHATSAPP:Readonly<Record<MarketCode,string|null>>=BRAND.sup
 export const humanLink=(market:MarketCode):string|null=>{const n=SUPPORT_WHATSAPP[market];return n&&/^\d{8,15}$/.test(n)?"https://wa.me/"+n:null;};
 export function toAssistantProducts(rows:readonly PublicListing[]):AssistantProduct[]{
  return rows.map(r=>({slug:r.slug,title:r.title,price_minor:Number(listingShown(r)),category:r.approved_category_slugs?.[0]??null,offer:r.offer===true,is_bundle:r.kind==="bundle",
-  is_new:r.is_new===true,free_delivery:r.free_delivery===true,delivery_included:r.delivery_included===true,sale_until:r.sale?.ends_at??null}));
+  is_new:r.is_new===true}));
 }
 /**
  * The free answer, computed in the browser from the released catalogue and the published policies only.

@@ -28,11 +28,13 @@ const base_products=[
  ["baby-bottle-warmer","جهاز تدفئة رضّاعات الأطفال","kids",129],["car-phone-holder","حامل هاتف مغناطيسي للسيارة","car",35],
  ["air-fryer-liners","أوراق قلّاية هوائية، 100 ورقة","kitchen",29],["makeup-organizer","منظّم مستحضرات التجميل الدوّار","organize",99],
 ];
+// The stores' free-delivery amounts (supabase/functions/_shared/pricing/offer-rules.ts; src/test/offer-system.test.ts keeps them equal).
+const FREE_FROM={sa:31900,ae:20900,om:27900,eg:167900,iq:73000000};
 function priceOf(m,sar){const p=sar*M[m].scale;const whole=m==="om"?Math.round(p*10)/10:m==="iq"?Math.round(p/500)*500:m==="eg"?Math.round(p/10)*10-1:Math.round(p);return Math.round(whole*M[m].unit);}
 function catalog(m,dayEnd){
  return base_products.map(([slug,title,category,sar,kind],n)=>{
   const price=priceOf(m,sar),row={listing_id:id(n+1),slug,title,price_minor:String(price),currency:M[m].currency,approved_category_slugs:[category],category_release:"owner_approved",image:pic(n),rank:n+1,kind:kind??null,offer:n===0||n===7,
-   sale_price_minor:null,sale_ends_at:null,was_price_minor:null,free_delivery:n%3===0,delivery_included:n===5,is_new:n===8||n===10,trending:n===2||n===3};
+   sale_price_minor:null,sale_ends_at:null,was_price_minor:null,is_new:n===8||n===10,trending:n===2||n===3};
   // Today's one-day prices (the first with an honest crossed-out price, the second without).
   if(n===2)Object.assign(row,{sale_price_minor:priceOf(m,sar*0.87),sale_ends_at:dayEnd,was_price_minor:price});
   if(n===8)Object.assign(row,{sale_price_minor:priceOf(m,sar*0.88),sale_ends_at:dayEnd});
@@ -58,24 +60,23 @@ function answer(fn,body,m){
     specs:[{label:"اللون",value:"أبيض"},{label:"الوزن",value:"350 غرامًا"},{label:"المقاس",value:"20 × 12 سم"}],
     faq:[{q:"هل يحتاج إلى بطاريات؟",a:"لا، يعمل بالشحن عبر كابل USB المرفق."},{q:"كيف أنظّفه؟",a:"بقطعة قماش مبلّلة، ويُترك حتى يجفّ تمامًا."}],seo:{title:r.title,description:r.title}},
    images:[0,1,2].map(i=>({id:pic((Number(r.rank)+i)%14),alt:r.title})),videos:[],bundle:r.kind==="bundle"?[{name:"برطمان زجاجي",quantity:12,image:null},{name:"ملصقات أسماء التوابل",quantity:1,image:null}]:[],
-   quantity_offers:r.offer?[{quantity:2,price_minor:Math.round(price*1.8/M[m].unit)*M[m].unit,free_delivery:false},{quantity:3,price_minor:Math.round(price*2.55/M[m].unit)*M[m].unit,free_delivery:false}]:[],
-   sale:r.sale_price_minor?{price_minor:r.sale_price_minor,ends_at:r.sale_ends_at,was_price_minor:r.was_price_minor}:null,free_delivery:r.free_delivery,delivery_included:r.delivery_included,stock_signal:r.rank===4?"low":null,
-   daily:r.rank===3||r.rank===9?{kind:"price",quantity:1,ends_at:dayEnd.toISOString()}:null};}
- if(fn==="public_store_offers")return {market:m,release:"owner_approved",free_delivery:{threshold_minor:priceOf(m,299)},delivery_included:[id(6)],
-  bundles:[{id:id(501),slug:"set-hair-care",title:"طقم العناية بالشعر",price_minor:priceOf(m,175),tagline:"كل ما يحتاج إليه شعرك في طقم واحد",theme:"hair-care",free_delivery:true,items:[{listing_id:id(3),quantity:1},{listing_id:id(9),quantity:1}]},
+   quantity_offers:r.offer?[{quantity:2,price_minor:Math.round(price*1.8/M[m].unit)*M[m].unit},{quantity:3,price_minor:Math.round(price*2.55/M[m].unit)*M[m].unit}]:[],
+   sale:r.sale_price_minor?{price_minor:r.sale_price_minor,ends_at:r.sale_ends_at,was_price_minor:r.was_price_minor}:null};}
+ if(fn==="public_store_offers")return {market:m,release:"owner_approved",free_delivery:{threshold_minor:FREE_FROM[m]},
+  bundles:[{id:id(501),slug:"set-hair-care",title:"طقم العناية بالشعر",price_minor:priceOf(m,175),tagline:"كل ما يحتاج إليه شعرك في طقم واحد",theme:"hair-care",items:[{listing_id:id(3),quantity:1},{listing_id:id(9),quantity:1}]},
    {id:id(502),slug:"set-kitchen-start",title:"طقم بداية المطبخ",price_minor:priceOf(m,139),items:[{listing_id:id(1),quantity:1},{listing_id:id(8),quantity:1},{listing_id:id(13),quantity:1}]}]};
  if(fn==="public_daily_offers"){
   const price=(n,share)=>priceOf(m,base_products[n][3]*share),card=(n,o)=>({id:id(700+n),listing_id:rows[n].listing_id,slug:rows[n].slug,title:rows[n].title,image:rows[n].image,category:rows[n].approved_category_slugs[0],...o});
   const local=new Date(Date.now()+(m==="ae"||m==="om"?4:m==="eg"?2:3)*3600000);
   return {market:m,release:"owner_approved",day:local.toISOString().slice(0,10),weekday:local.getUTCDay(),starts_at:new Date(dayEnd.getTime()-86400000).toISOString(),ends_at:dayEnd.toISOString(),offers:[
-   card(2,{kind:"price",quantity:1,price_minor:price(2,0.87),regular_minor:Number(rows[2].price_minor),was_price_minor:Number(rows[2].price_minor)}),
-   card(8,{kind:"price",quantity:1,price_minor:price(8,0.88),regular_minor:Number(rows[8].price_minor),was_price_minor:null}),
-   card(4,{kind:"quantity",quantity:2,price_minor:price(4,1.8),regular_minor:2*Number(rows[4].price_minor),was_price_minor:null}),
-   card(11,{kind:"quantity",quantity:3,price_minor:price(11,2.6),regular_minor:3*Number(rows[11].price_minor),was_price_minor:null}),
-   card(6,{kind:"price",quantity:1,price_minor:price(6,0.9),regular_minor:Number(rows[6].price_minor),was_price_minor:Number(rows[6].price_minor)}),
-   card(12,{kind:"quantity",quantity:2,price_minor:price(12,1.75),regular_minor:2*Number(rows[12].price_minor),was_price_minor:null}),
-   card(3,{kind:"price",quantity:1,price_minor:price(3,0.89),regular_minor:Number(rows[3].price_minor),was_price_minor:null}),
-   card(13,{kind:"price",quantity:1,price_minor:price(13,0.9),regular_minor:Number(rows[13].price_minor),was_price_minor:Number(rows[13].price_minor)})]};}
+   card(2,{price_minor:price(2,0.87),was_price_minor:Number(rows[2].price_minor)}),
+   card(8,{price_minor:price(8,0.88),was_price_minor:null}),
+   card(4,{price_minor:price(4,0.88),was_price_minor:null}),
+   card(11,{price_minor:price(11,0.88),was_price_minor:null}),
+   card(6,{price_minor:price(6,0.9),was_price_minor:Number(rows[6].price_minor)}),
+   card(12,{price_minor:price(12,0.88),was_price_minor:null}),
+   card(3,{price_minor:price(3,0.89),was_price_minor:null}),
+   card(13,{price_minor:price(13,0.9),was_price_minor:Number(rows[13].price_minor)})]};}
  if(fn==="order_checkout_state")return {market:m,checkout:process.env.QA_CHECKOUT==="on"||current.checkoutOn===true};
  return null; // public_editorial_page, public_market_facts and anything else: nothing stored
 }

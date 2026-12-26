@@ -24,10 +24,10 @@ it("shows verified-safe Saudi service details and protected navigation",()=>{
  expect(container.textContent).toContain(customerServiceCopy.sa.returns);
  expect(container.textContent).not.toMatch(/المتوقعة|سيكون متاحاً|سيتم نشر|٢٨ ريالاً|Taager/);
 });
-it("shows all three Egyptian shipping prices",()=>{
+it("states the one Egyptian fee",()=>{
  const {container}=render(<StoreInfoPage market="eg" topic="shipping-returns"/>);
  expect(container.textContent).toContain(customerServiceCopy.eg.shipping);
- for(const fee of ["95 جنيهًا","100 جنيه","105 جنيهات"])expect(container.textContent).toContain(fee);
+ expect(container.textContent).toContain("105");expect(container.textContent).not.toMatch(/95 جنيه|100 جنيه/);
 });
 
 it("removes the repeated Saudi payment question and adapts help microcopy per country",()=>{

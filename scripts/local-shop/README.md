@@ -14,6 +14,8 @@ NODE_EXTRA_CA_CERTS=$D/cert.pem NO_PROXY=127.0.0.1 no_proxy=127.0.0.1 \
 node scripts/local-shop/shots.cjs <name> /ae "/ae@[data-daily-offers]"   # 390 and 1280 px pictures into shots/<name>/
 ```
 
+`node scripts/local-shop/offers-shots.cjs <name>` pictures the offer system: product, set, cart and top strip in all five stores (`BASE`, `STORES`).
+
 `path@selector` pictures one element; `FULL=1` pictures the whole page. The storefront keeps its copy of an answer for
 30 minutes: restart it after changing the mock's settings.
 

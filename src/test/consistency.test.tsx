@@ -6,7 +6,8 @@ vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({ori
 import {Crumbs,DoorFacts,FACT_ICON,PageHeader,QuestionList,ServiceFacts} from "../components/store/PageParts";
 import {TopStrip} from "../components/store/StoreChrome";
 import {marketDictionary} from "../lib/store/dictionary";
-import {customerServiceCopy} from "../lib/store/customer-service-copy";
+import {customerServiceCopy,topStrip} from "../lib/store/customer-service-copy";
+import {FREE_DELIVERY_FROM} from "../../supabase/functions/_shared/pricing/offer-rules";
 import {pageCopy} from "../lib/store/page-copy";
 import {shopCopy} from "../lib/store/shop-copy";
 
@@ -80,11 +81,12 @@ describe("one voice",()=>{
  it.each(MARKETS)("%s: the top strip, the short facts and the long facts are the country's own confirmed sentences",market=>{
   const service=customerServiceCopy[market];
   const strip=render(<TopStrip market={market}/>);
-  expect(strip.container.querySelector("[data-top-strip]")!.textContent).toBe(service.topStrip);
+  expect(strip.container.querySelector("[data-top-strip]")!.textContent).toBe(topStrip(market,null));
   // The label is short everywhere else; a sentence says "نقدًا" (words audit, section 10), and so does the top strip
   // (owner, 26 Dec 2026: "Top strip: yes, «الدفع نقدًا عند الاستلام»").
   expect(service.paymentHeading).toBe("الدفع عند الاستلام");
-  expect(service.topStrip.startsWith("الدفع نقدًا عند الاستلام · ")).toBe(true);
+  expect(topStrip(market,null)).toMatch(/^التوصيل .+ لكل طلب · الدفع نقدًا عند الاستلام$/);
+  expect(topStrip(market,FREE_DELIVERY_FROM[market])).toMatch(/^التوصيل .+ لكل طلب · مجاني للطلبات من .+ · الدفع نقدًا عند الاستلام$/);
   expect(service.payment).toContain("نقدًا");
   cleanup();
   const door=render(<DoorFacts market={market}/>).container;

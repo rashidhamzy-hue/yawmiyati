@@ -16,7 +16,7 @@ const detail:PublicDetail={listing_id:"l1",slug:"milk-frother-22929",title:"خف
 const full:PublicProductPage={listing_id:"l1",category:"kitchen",title:"خفاقة حليب كهربائية",subtitle:"رغوة في ثوانٍ",description:"خفاقة يدوية تعمل بالبطارية.",
  bullets:["سهلة التنظيف","خفيفة في اليد"],benefit_line:"رغوة ناعمة لقهوتك في ثوانٍ.",in_box:["خفاقة حليب","قاعدة"],how_to_use:["اغمس الرأس في الحليب.","شغّلها 20 ثانية."],
  specs:[{label:"اللون",value:"أسود"},{label:"الطاقة",value:"بطاريتان"}],faq:[{q:"هل تعمل بالبطارية؟",a:"نعم، ببطاريتين."}],seo:{title:"",description:""},
- images:[{id:img,alt:"خفاقة على الطاولة"},{id:img2,alt:"الخفاقة مع قاعدتها"}],videos:[vid],quantity_offers:[],bundle:[],stock_signal:null,colours:[],sale:null,free_delivery:false,delivery_included:false};
+ images:[{id:img,alt:"خفاقة على الطاولة"},{id:img2,alt:"الخفاقة مع قاعدتها"}],videos:[vid],quantity_offers:[],bundle:[],colours:[],sale:null};
 const bare:PublicProductPage={...full,subtitle:"",description:"",bullets:[],benefit_line:"",in_box:[],how_to_use:[],specs:[],faq:[],images:[{id:img,alt:"خفاقة"}],videos:[],category:null};
 const show=(page:PublicProductPage,market:MarketCode="sa",d:PublicDetail=detail)=>render(<ProductPageView page={page} detail={d} market={market}/>).container;
 /** What must hold for every shape of page. */
@@ -119,14 +119,6 @@ describe("product page template",()=>{
   const c=show(full);
   expect(c.querySelector("[data-quantity-option]")).toBeNull();expect(c.querySelector("fieldset")).toBeNull();
  });
- it("delivery included: the note, no fee anywhere, and the facts box says free delivery",()=>{
-  const c=show({...full,delivery_included:true,free_delivery:true});sound(c);
-  expect(c.querySelector("[data-delivery-included]")).not.toBeNull();
-  expect(c.querySelector("[data-door-total]")).toBeNull();
-  expect(c.textContent).not.toMatch(/رسوم التوصيل|التوصيل 28/);
-  expect(c.querySelector("[data-fact=delivery]")!.textContent).toContain(shopCopy("sa").deliveryIncludedChip);
-  expect(c.querySelector("[data-buy-bar]")!.textContent).not.toContain("28");
- });
  it("a real earlier price is crossed out; an offer without one shows no crossed-out price",()=>{
   const ends=new Date(Date.now()+6*3600_000).toISOString();
   const withWas=show({...full,sale:{price_minor:8900,ends_at:ends,was_price_minor:10900}});sound(withWas);
@@ -160,11 +152,12 @@ describe("product page template",()=>{
   for(const market of ["om","iq"] as const){const c=show(full,market);expect(c.querySelector("[data-fact=delivery] span span:last-child")!.textContent).not.toMatch(time);cleanup();}
   for(const market of ["sa","ae","eg"] as const){const c=show(full,market);expect(c.querySelector("[data-fact=delivery] span span:last-child")!.textContent).toMatch(time);cleanup();}
  });
- it("Egypt: the fee depends on the governorate, so no total is stated; the parcel rule is said before she orders",()=>{
+ it("Egypt: one fee for every governorate, so the total is stated; the parcel rule is said before she orders",()=>{
   const c=show(full,"eg",{...detail,price_minor:"54900",currency:"EGP"});sound(c);
-  expect(c.querySelector("[data-door-fee]")!.textContent).toMatch(/من 95/);
-  expect(c.querySelector("[data-door-sum]")).toBeNull();
-  expect(c.querySelector("[data-buy-bar]")!.textContent).toContain(customerServiceCopy.eg.shippingStrip);
+  expect(c.querySelector("[data-door-fee]")!.textContent).toMatch(/105/);
+  expect(c.querySelector("[data-door-sum]")!.textContent).toContain("654");
+  expect(c.querySelector("[data-buy-bar]")!.textContent).toContain("+ التوصيل 105 ج.م");
+  expect(c.querySelector("[data-price-delivery]")!.textContent).toBe("+ التوصيل 105 ج.م لكل طلب");
   expect(c.querySelector("[data-order-note]")!.textContent).toBe(customerServiceCopy.eg.orderNote);
   cleanup();
   expect(show(full,"sa").querySelector("[data-order-note]")).toBeNull();
@@ -204,7 +197,7 @@ describe("product page template",()=>{
   expect(video.hasAttribute("muted")).toBe(false);expect(video.querySelector("source")!.getAttribute("src")).toBe("/media/v/"+vid);
  });
  it("claims nothing it cannot know: no rating, sold count, stock pressure, timer or warranty",()=>{
-  const c=show({...full,stock_signal:"low",quantity_offers:[{quantity:2,price_minor:18900}]});
+  const c=show({...full,quantity_offers:[{quantity:2,price_minor:18900}]});
   expect(c.textContent).not.toMatch(/تقييم|نجوم|بيع منه|قطعة مباعة|الكمية محدودة|آخر قطعة|ينتهي العرض|ضمان|الأكثر مبيعًا|الأكثر طلبًا/);
  });
 });

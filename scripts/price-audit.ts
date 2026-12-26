@@ -8,10 +8,9 @@
 //   bun scripts/price-audit.ts --result result.json      result = the saved audit (select public.price_audit_latest('sa')->'result')
 //   SUPABASE_URL=… SUPABASE_SERVICE_ROLE_KEY=… bun scripts/price-audit.ts            reads the input itself
 // Options: --market sa|ae|om|eg|iq (default sa)   --flagged (only rows that break a rule)   --json (the result as JSON)
-//          --thresholds 200,250,300,350 (free-delivery thresholds side by side, in whole currency units)
 // Exit code 1 when any row is flagged, so it can gate a release. Never prints or stores a secret.
 import { readFileSync } from "node:fs";
-import { auditPrices, auditTable, floorUsd, freeDeliveryCandidates, type AuditInput, type AuditResult } from "../supabase/functions/_shared/brain/price-audit.ts";
+import { auditPrices, auditTable, type AuditInput, type AuditResult } from "../supabase/functions/_shared/brain/price-audit.ts";
 import { isMarket, MARKETS, minorToDecimal } from "../supabase/functions/_shared/brain/markets.ts";
 
 const arg = (name: string) => { const i = process.argv.indexOf("--" + name); return i < 0 ? null : process.argv[i + 1] ?? ""; };
@@ -40,12 +39,4 @@ const { input, result } = await load();
 const shown = has("flagged") ? { ...result, rows: result.rows.filter((r) => r.flags.length) } : result;
 if (has("json")) console.log(JSON.stringify(shown, null, 1));
 else console.log(auditTable(shown, m));
-const thresholds = (arg("thresholds") ?? "").split(",").map((x) => Number(x)).filter((x) => x > 0).map((x) => Math.round(x * 10 ** m.minorDigits));
-if (thresholds.length && input) {
-  console.log(`\nFree delivery from … (${m.currency}; a product counts only at the margin shown; worst case = a basket of the thinnest counted product exactly at the threshold, after we pay the fee; keeps at least US$${floorUsd(m)})`);
-  console.log(["threshold", "min margin %", "count", "left out", "worst case", "usd", "typical", "usd", "reach alone", "reach with 2"].join("\t"));
-  for (const c of freeDeliveryCandidates(input.listings, m, thresholds, floorUsd(m)))
-    console.log([minorToDecimal(c.threshold_minor, m.minorDigits), (c.min_margin_bps / 100).toFixed(2), c.eligible, c.excluded, minorToDecimal(c.worst_case_profit_minor, m.minorDigits), c.worst_case_profit_usd.toFixed(2),
-      minorToDecimal(c.typical_profit_minor, m.minorDigits), c.typical_profit_usd.toFixed(2), c.reached_by_one, c.reached_by_two].join("\t"));
-}
 process.exit(result.flagged ? 1 : 0);

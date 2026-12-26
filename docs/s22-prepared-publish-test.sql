@@ -40,7 +40,7 @@ begin
  if (select (l->>'not_featured')::boolean from jsonb_array_elements(public.brain_daily_listings('ae')) l where (l->>'listing_id')::uuid = b) is not true
    or (select (l->>'not_featured')::boolean from jsonb_array_elements(public.price_audit_input_core('ae')->'listings') l where (l->>'listing_id')::uuid = b) is not true then raise exception 'flag not passed on'; end if;
  if exists (select 1 from jsonb_array_elements(public.store_check_core('ae')->'products') p where (p->>'listing_id')::uuid = b and p->'problems' ?| array['margin_below_band', 'margin_above_band']) then raise exception 'store check'; end if;
- insert into public.store_daily_offers(store_code, offer_day, kind, listing_id, quantity, price_minor, position, status, meta) values ('ae', public.store_day('ae'), 'free_delivery', b, 1, 9500, 1, 'approved', '{}');
+ insert into public.store_daily_offers(store_code, offer_day, kind, listing_id, quantity, price_minor, position, status, meta) values ('ae', public.store_day('ae'), 'markdown', b, 1, 9500, 1, 'approved', '{}');
  if exists (select 1 from jsonb_array_elements(coalesce(public.public_daily_offers_live('ae')->'offers', '[]'::jsonb)) o where (o->>'listing_id')::uuid = b) then raise exception 'daily offer shown'; end if;
 
  -- Only the service may call it, and a second time refuses what is already shown.

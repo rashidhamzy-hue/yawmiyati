@@ -5,30 +5,28 @@
 // It uses the pricing rules themselves (reprice, marketReference, comboProfit, dealCeiling): a flag means "the rule
 // says something else than what is live", never a second opinion with different arithmetic.
 // Pure: integer minor units, no I/O.
-import { marginBps, MARGIN_BAND, MARGIN_LIMITS, floorMinor, floorUsd, netPerDelivered, profitDelivered, reprice, usableEvidence, RESEARCH_STALE_DAYS,
+import { marginBps, MARGIN_BAND, MARGIN_LIMITS, floorMinor, netPerDelivered, profitDelivered, reprice, undeliveredCostPerDelivered, usableEvidence, RESEARCH_STALE_DAYS,
   type CompetitorEvidence, type DatedEvidence } from "./economics.ts";
+import { DELIVERY_FEE, FREE_DELIVERY_FROM, WAS_PRICE_DAYS, hasFreeDelivery } from "../pricing/offer-rules.ts";
 import { comboProfit, dealCeiling } from "./offers.ts";
 import { worstQuantityCost } from "./supplier-sanity.ts";
 import { setFitsTheme } from "./bundles.ts";
-import { minorToDecimal, minorToUsd, usdToMinor, worstDeliveryFee, type MarketFacts } from "./markets.ts";
+import { minorToDecimal, minorToUsd, type MarketFacts } from "./markets.ts";
 
 export type AuditTier = { quantity: number; price_minor: number; cost_minor: number };
 export type AuditListing = {
   listing_id: string; sku: string; slug: string; title: string; category: string | null;
   price_minor: number; cost_minor: number | null; floor_minor: number | null; max_minor: number | null;
   tiers: AuditTier[]; is_bundle: boolean;
-  /** An approved, still-safe "delivery included" offer is live for this product (the shopper pays no delivery fee). */
-  delivery_included: boolean;
-  /** The price was worked out as a door price (delivery inside it). */
-  priced_with_delivery: boolean;
+  /** The owner approved this price: the nightly rules keep it, so it is never "due for a change". */
+  owner_price?: boolean;
   band_exception: boolean; price_since: string | null; synced_at: string | null;
   /** Sold but never promoted (owner, 25 Dec 2026): judged on the floor, Taager's limits and the outer margin limits, not on shop prices. */
   not_featured?: boolean;
 };
 export type AuditOffer = {
-  id: string; kind: "quantity" | "bundle" | "sale" | "delivery_included" | "free_delivery"; listing_id: string | null; quantity: number | null;
+  id: string; kind: "quantity" | "bundle" | "free_delivery"; listing_id: string | null; quantity: number | null;
   price_minor: number; title: string | null; problem: string | null; separate_minor: number | null; profit_full_minor: number | null;
-  was_price_minor: number | null; ends_at: string | null;
   /** Sets only: the pieces. */
   items?: { listing_id: string; quantity: number }[] | null;
 };
@@ -42,7 +40,7 @@ export type AuditInput = {
 
 export type AuditFlag =
   | "margin_below_band" | "margin_above_band" | "profit_under_floor" | "dearer_than_cheapest" | "rule_wants_another_price"
-  | "under_taager_minimum" | "above_taager_maximum" | "delivery_flag_mismatch"
+  | "under_taager_minimum" | "above_taager_maximum" | "free_delivery_loses"
   | "deal_not_cheaper" | "deal_under_taager_price" | "deal_earns_less_than_single" | "offer_problem"
   | "was_price_not_real" | "stale_evidence" | "no_supplier_cost" | "set_piece_off_theme";
 export const AUDIT_FLAGS: Record<AuditFlag, string> = {
@@ -53,7 +51,7 @@ export const AUDIT_FLAGS: Record<AuditFlag, string> = {
   rule_wants_another_price: "the pricing rule now gives a different price (a re-price is due)",
   under_taager_minimum: "priced under Taager's minimum",
   above_taager_maximum: "priced above Taager's maximum",
-  delivery_flag_mismatch: "priced as delivery-included but the shopper is charged delivery (or the reverse)",
+  free_delivery_loses: "an order of only this product, at the store's free-delivery amount, would earn under the floor once we pay the delivery",
   deal_not_cheaper: "a multi-piece deal that does not beat singles and smaller deals",
   deal_under_taager_price: "a multi-piece deal under Taager's price for that many pieces",
   deal_earns_less_than_single: "a multi-piece deal that earns less than one single sale at full cost",
@@ -69,7 +67,7 @@ export type AuditOfferRow = { kind: string; quantity: number | null; price_minor
 export type AuditRow = {
   listing_id: string; sku: string; title: string; category: string | null;
   cost_minor: number | null; taager_min_minor: number | null; taager_max_minor: number | null; tiers: AuditTier[];
-  price_minor: number; delivery_included: boolean; door_minor: number;
+  price_minor: number; door_minor: number;
   profit_minor: number | null; profit_usd: number | null; margin_pct: number | null;
   cheapest: AuditSeller | null; exact_sellers: number;
   /** Dearer at the door than the cheapest exact seller while already at the lowest price the rules allow: why. */
@@ -99,7 +97,12 @@ export function exactSellers(evidence: DatedEvidence[], costMinor: number | null
 export function auditPrices(input: AuditInput, m: MarketFacts, now: number): AuditResult {
   const usd = (v: number | null) => (v === null ? null : Math.round(minorToUsd(v, m) * 100) / 100);
   const rate = input.delivery_rate_bps ?? m.defaultDeliveryRateBps;
-  const fee = m.shippingMinor, floor = floorMinor(m);
+  const fee = DELIVERY_FEE[m.code], floor = floorMinor(m);
+  // The amount orders ship free from today: the live offer, or the planned one while none is live.
+  const freeFrom = hasFreeDelivery(m.code) ? input.offers.find((o) => o.kind === "free_delivery")?.price_minor ?? FREE_DELIVERY_FROM[m.code] : null;
+  // An order at that amount made only of things sold at this margin: what is left after we pay the delivery.
+  const freeLoses = (net: number, price: number) => freeFrom !== null && Math.floor((Math.max(price, freeFrom) * net) / price) - fee < floor;
+  const undelivered = undeliveredCostPerDelivered(rate, m);
   const evidenceBySku = new Map<string, DatedEvidence[]>();
   for (const e of input.evidence) evidenceBySku.set(e.sku, [...(evidenceBySku.get(e.sku) ?? []), { ...e, confidence: Number(e.confidence) }]);
   const rows: AuditRow[] = [];
@@ -107,8 +110,8 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
     const flags = new Set<AuditFlag>(), notes: string[] = [];
     const evidence = usableEvidence(evidenceBySku.get(l.sku) ?? [], now);
     const inputs = { cost_minor: l.cost_minor ?? 0, floor_minor: l.floor_minor };
-    const door = l.price_minor + (l.delivery_included ? 0 : fee);
-    const profit = l.cost_minor === null || l.cost_minor <= 0 ? null : netPerDelivered(l.price_minor, inputs, m, rate, l.delivery_included);
+    const door = l.price_minor + fee;
+    const profit = l.cost_minor === null || l.cost_minor <= 0 ? null : netPerDelivered(l.price_minor, inputs, m, rate);
     const bps = profit === null ? null : marginBps(profit, l.price_minor);
     if (profit === null) flags.add("no_supplier_cost");
     const band = l.not_featured ? MARGIN_LIMITS : MARGIN_BAND;
@@ -117,14 +120,14 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
     if (profit !== null && profit < floor) flags.add("profit_under_floor");
     if (l.floor_minor !== null && l.price_minor < l.floor_minor) flags.add("under_taager_minimum");
     if (l.max_minor !== null && l.max_minor > 0 && l.price_minor > l.max_minor) flags.add("above_taager_maximum");
-    if (l.priced_with_delivery !== l.delivery_included) flags.add("delivery_flag_mismatch");
+    if (profit !== null && freeLoses(profit, l.price_minor)) flags.add("free_delivery_loses");
 
     // Against the cheapest exact seller, with the rule's own answer for today's inputs.
     const sellers = exactSellers(evidence, l.cost_minor, now), cheapest = sellers[0] ?? null;
     let dearerBecause: string | null = null;
     if (profit !== null) {
       const r = reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null, max_minor: l.max_minor }, competitors: evidence as CompetitorEvidence[], m, deliveryRateBps: rate,
-        current_price_minor: l.price_minor, current_delivery_included: l.delivery_included, exception_approved: l.band_exception, not_featured: l.not_featured === true });
+        current_price_minor: l.price_minor, exception_approved: l.band_exception, not_featured: l.not_featured === true, owner_price: l.owner_price === true });
       const dearer = cheapest !== null && door > cheapest.door_minor;
       // No shop evidence: the daily loop keeps a price that still earns the floor (it never drifts to Taager's default).
       const acts = r.action !== "keep" && (evidence.length > 0 || r.action === "pause" || r.forced === true);
@@ -162,48 +165,29 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
       const tier = l.tiers.find((t) => t.quantity === q);
       const qMin = tier ? tier.price_minor : l.floor_minor === null ? null : q * l.floor_minor;
       if (qMin !== null && o.price_minor < qMin) flags.add("deal_under_taager_price");
+      if (![2, 3].includes(q)) flags.add("offer_problem");
+      const netFull = full === null ? null : full - undelivered;
+      if (netFull !== null && netFull < floor) flags.add("profit_under_floor");
+      if (netFull !== null && freeLoses(netFull, o.price_minor)) flags.add("free_delivery_loses");
       if (full !== null && single !== null && (full <= 0 || full < single)) flags.add("deal_earns_less_than_single");
       kept.set(q, o.price_minor);
     }
-    for (const o of mine.filter((x) => x.kind === "sale")) {
-      const p = l.cost_minor === null ? null : netPerDelivered(o.price_minor, inputs, m, rate, l.delivery_included);
-      offerRows.push({ kind: "sale", quantity: 1, price_minor: o.price_minor, profit_minor: p, profit_usd: usd(p), ...(o.problem ? { problem: o.problem } : {}) });
-      if (o.problem) flags.add("offer_problem");
-      if (o.was_price_minor !== null && o.was_price_minor !== l.price_minor) flags.add("was_price_not_real");
-      if (p !== null && p < floor) flags.add("profit_under_floor");
-    }
-    for (const o of mine.filter((x) => x.kind === "delivery_included")) {
-      offerRows.push({ kind: "delivery included", quantity: 1, price_minor: o.price_minor, profit_minor: profit, profit_usd: usd(profit), ...(o.problem ? { problem: o.problem } : {}) });
-      if (o.problem) flags.add("offer_problem");
-    }
     for (const d of input.daily_offers.filter((x) => x.listing_id === l.listing_id)) {
       const q = Math.max(1, d.quantity);
-      // A free-delivery day (5 Dec): her usual price, and we pay the delivery (the dearest fee the market can charge us).
-      if (d.kind === "free_delivery") {
-        const fee = worstDeliveryFee(m), pf = l.cost_minor === null ? null : profitDelivered(d.price_minor, inputs, m, l.delivery_included) - fee;
-        offerRows.push({ kind: `daily ${d.offer_day} (free delivery)`, quantity: 1, price_minor: d.price_minor, profit_minor: pf, profit_usd: usd(pf) });
-        if (d.price_minor !== l.price_minor) flags.add("offer_problem");
-        if (d.regular_minor !== null && (d.regular_minor <= l.price_minor || d.regular_minor > l.price_minor + fee)) flags.add("was_price_not_real");
-        if (pf !== null && pf < floor) flags.add("profit_under_floor");
-        continue;
-      }
-      const p = l.cost_minor === null ? null : q === 1 ? profitDelivered(d.price_minor, inputs, m, l.delivery_included) : comboProfit([{ cost_minor: l.cost_minor, quantity: q }], d.price_minor, m);
-      offerRows.push({ kind: `daily ${d.offer_day}` + (q > 1 ? ` (${q} for)` : ""), quantity: q, price_minor: d.price_minor, profit_minor: p, profit_usd: usd(p) });
-      // A crossed-out price, where the store shows one, is today's own price, and the product sold at it for a day before.
-      // Judged on what the shopper sees: with no crossed-out price the card says "today's price" (4 Dec: 12 offers on
-      // products re-priced that morning showed none, and were all flagged).
-      const dayStart = d.starts_at ? Date.parse(d.starts_at) : Date.parse(d.offer_day + "T00:00:00Z");
-      const shownWas = d.was_price_minor ?? null;
-      // The usual price of q pieces is the cheaper of q singles and the product's own everyday deal for q (the database's
-      // rule, store_daily_offer_state). 5 Dec: "3 for 269" against an everyday "3 for 319" was flagged for not being 3 x 129.
-      const everyday = offerRows.find((o) => o.quantity === q && /^\d+ for$/.test(o.kind))?.price_minor;
-      const usual = Math.min(q * l.price_minor, everyday ?? q * l.price_minor);
-      if (d.regular_minor !== null && d.regular_minor !== usual && d.regular_minor !== q * l.price_minor) flags.add("was_price_not_real");
-      else if (shownWas !== null && (shownWas !== q * l.price_minor || (l.price_since && Number.isFinite(dayStart) && Date.parse(l.price_since) > dayStart - 86_400_000))) flags.add("was_price_not_real");
-      if (p !== null && p <= 0) flags.add("deal_earns_less_than_single");
+      const p = l.cost_minor === null ? null : netPerDelivered(d.price_minor, inputs, m, rate);
+      offerRows.push({ kind: `daily ${d.offer_day}`, quantity: q, price_minor: d.price_minor, profit_minor: p, profit_usd: usd(p) });
+      // Only one-piece price cuts exist, under the product's own price.
+      if (d.kind !== "markdown" || q !== 1 || d.price_minor >= l.price_minor) flags.add("offer_problem");
+      if (l.floor_minor !== null && d.price_minor < l.floor_minor) flags.add("under_taager_minimum");
+      if (p !== null && p < floor) flags.add("profit_under_floor");
+      if (p !== null && freeLoses(p, d.price_minor)) flags.add("free_delivery_loses");
+      // A crossed-out price is the product's own price, really charged for the past 30 days (owner, 26 Dec 2026).
+      const dayStart = d.starts_at ? Date.parse(d.starts_at) : Date.parse(d.offer_day + "T00:00:00Z"), was = d.was_price_minor ?? null;
+      if (d.regular_minor !== null && d.regular_minor !== l.price_minor) flags.add("was_price_not_real");
+      else if (was !== null && (was !== l.price_minor || !l.price_since || Date.parse(l.price_since) > dayStart - WAS_PRICE_DAYS * 86_400_000)) flags.add("was_price_not_real");
     }
     rows.push({ listing_id: l.listing_id, sku: l.sku, title: l.title, category: l.category, cost_minor: l.cost_minor, taager_min_minor: l.floor_minor, taager_max_minor: l.max_minor, tiers: l.tiers,
-      price_minor: l.price_minor, delivery_included: l.delivery_included, door_minor: door, profit_minor: profit, profit_usd: usd(profit), margin_pct: bps === null ? null : Math.round(bps / 10) / 10,
+      price_minor: l.price_minor, door_minor: door, profit_minor: profit, profit_usd: usd(profit), margin_pct: bps === null ? null : Math.round(bps / 10) / 10,
       cheapest, exact_sellers: sellers.length, dearer_because: dearerBecause, offers: offerRows,
       import_age_hours: l.synced_at ? Math.round((now - Date.parse(l.synced_at)) / 3_600_000) : null, flags: [...flags], notes });
   }
@@ -219,6 +203,8 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
     if (o.problem) flags.add("offer_problem");
     if (separate !== null && o.price_minor >= separate) flags.add("deal_not_cheaper");
     if (known && o.price_minor < pieces.reduce((t, p) => t + (p.l!.floor_minor ?? 0) * p.i.quantity, 0)) flags.add("deal_under_taager_price");
+    if (full !== null && full - undelivered < floor) flags.add("profit_under_floor");
+    if (full !== null && freeLoses(full - undelivered, o.price_minor)) flags.add("free_delivery_loses");
     if (full !== null && (full <= 0 || (bestSingle !== null && full < bestSingle))) flags.add("deal_earns_less_than_single");
     // 4 Dec 2026: a wall clock sat in "time to relax" and a sleep-sound machine in "skin care".
     if (pieces.every((p) => p.l) && setFitsTheme(o.title, pieces.map((p) => p.l!.title)) === false) flags.add("set_piece_off_theme");
@@ -230,42 +216,13 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
     dearer_at_lowest_allowed: rows.filter((r) => r.dearer_because !== null).length, no_exact_seller: rows.filter((r) => !r.cheapest).length, rows, sets };
 }
 
-export type FreeDeliveryCandidate = {
-  threshold_minor: number;
-  /** A product counts toward the threshold only at this margin or more: what a basket of the thinnest product needs to keep `keep_usd` after the fee. */
-  min_margin_bps: number; eligible: number; excluded: number;
-  worst_case_profit_minor: number; worst_case_profit_usd: number;
-  typical_profit_minor: number; typical_profit_usd: number;
-  /** Products that reach the threshold alone / with two pieces: how reachable it is. */
-  reached_by_one: number; reached_by_two: number;
-};
-/**
- * Free-delivery thresholds side by side, from the live products. For each candidate: the margin a product needs to
- * count (so a basket of ONLY the thinnest counted product, exactly at the threshold, still keeps `keepUsd` after we pay
- * the fee), how many products that leaves out, the worst-case and the typical basket's profit, and how reachable it is.
- */
-export function freeDeliveryCandidates(listings: Pick<AuditListing, "price_minor" | "cost_minor" | "floor_minor">[], m: MarketFacts, thresholdsMinor: number[], keepUsd: number): FreeDeliveryCandidate[] {
-  const fee = worstDeliveryFee(m), keep = usdToMinor(keepUsd, m);
-  const rows = listings.filter((l) => l.cost_minor !== null && l.cost_minor > 0 && l.price_minor > 0)
-    .map((l) => ({ price: l.price_minor, margin: profitDelivered(l.price_minor, { cost_minor: l.cost_minor!, floor_minor: l.floor_minor }, m) / l.price_minor }));
-  return thresholdsMinor.map((t) => {
-    const minBps = Math.ceil(((fee + keep) * 10000) / t);
-    const eligible = rows.filter((r) => Math.floor(r.margin * 10000) >= minBps).sort((a, b) => a.margin - b.margin);
-    const worst = Math.floor((t * minBps) / 10000) - fee;
-    const typical = eligible.length ? Math.floor(t * eligible[Math.floor(eligible.length / 2)].margin) - fee : 0;
-    return { threshold_minor: t, min_margin_bps: minBps, eligible: eligible.length, excluded: rows.length - eligible.length,
-      worst_case_profit_minor: worst, worst_case_profit_usd: Math.round(minorToUsd(worst, m) * 100) / 100, typical_profit_minor: typical, typical_profit_usd: Math.round(minorToUsd(typical, m) * 100) / 100,
-      reached_by_one: eligible.filter((r) => r.price >= t).length, reached_by_two: eligible.filter((r) => r.price * 2 >= t).length };
-  });
-}
-
 /** The table scripts/price-audit.ts prints: one line per product, flagged rows first. Money in the market's currency, profit also in US dollars. */
 export function auditTable(result: AuditResult, m: MarketFacts): string {
   const n = (v: number | null) => (v === null ? "-" : minorToDecimal(v, m.minorDigits));
   const head = ["sku", "cost", "min", "max", "tiers(q:price/cost)", "price", "deliv", "door", "profit", "usd", "margin%", "cheapest exact seller", "their door", "age d", "offers (price → profit usd)", "flags"];
   const lines = [...result.rows].sort((a, b) => b.flags.length - a.flags.length || a.sku.localeCompare(b.sku)).map((r) => [
     r.sku, n(r.cost_minor), n(r.taager_min_minor), n(r.taager_max_minor), r.tiers.map((t) => `${t.quantity}:${n(t.price_minor)}/${n(t.cost_minor)}`).join(" ") || "-",
-    n(r.price_minor), r.delivery_included ? "incl" : "+" + n(m.shippingMinor), n(r.door_minor), n(r.profit_minor), r.profit_usd === null ? "-" : r.profit_usd.toFixed(2), r.margin_pct === null ? "-" : String(r.margin_pct),
+    n(r.price_minor), "+" + n(DELIVERY_FEE[m.code]), n(r.door_minor), n(r.profit_minor), r.profit_usd === null ? "-" : r.profit_usd.toFixed(2), r.margin_pct === null ? "-" : String(r.margin_pct),
     r.cheapest ? `${r.cheapest.retailer.slice(0, 24)} ${n(r.cheapest.price_minor)}${r.cheapest.delivery_minor === null ? "+?" : ""}` : "-", r.cheapest ? n(r.cheapest.door_minor) : "-", r.cheapest?.age_days ?? "-",
     r.offers.map((o) => `${o.kind} ${n(o.price_minor)}→${o.profit_usd === null ? "?" : o.profit_usd.toFixed(2)}${o.problem ? " !" + o.problem : ""}`).join("; ") || "-",
     [...r.flags, ...(r.dearer_because ? ["(dearer: " + r.dearer_because + ")"] : [])].join(", ") || "ok"].join("\t"));
@@ -274,4 +231,3 @@ export function auditTable(result: AuditResult, m: MarketFacts): string {
   const setLines = result.sets.map((x) => `set\t${x.title}\t${n(x.price_minor)} (pieces singly ${n(x.separate_minor)})\tprofit ${n(x.profit_minor)} = US$${x.profit_usd ?? "?"}\tbest single ${n(x.best_single_profit_minor)}\t${x.flags.join(", ") || "ok"}`);
   return [summary, head.join("\t"), ...lines, ...setLines].join("\n");
 }
-export { floorUsd };

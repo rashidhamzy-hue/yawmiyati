@@ -24,17 +24,13 @@ l as (
          nullif(coalesce(t.financials->'pricingRange'->>'max', t.financials->>'maxPrice'), '')::numeric as tmax,
          t.financials->'tieredPricing' as tiers, b.extras->'quantity_offers' as deals, b.pricing->>'band_exception' as band_exception,
          m.digits, m.per_usd, m.floor_usd * m.per_usd as floor_local, m.vat_bps, m.worst_delivery,
-         case when m.refusal > 0 then m.refusal * (10000 - m.rate_bps)::numeric / m.rate_bps else 0 end as undelivered,
-         -- a product priced as a door price (an approved "delivery included" offer): the delivery fee comes out of the profit
-         exists (select 1 from public.store_offers o where o.store_code = b.store_code and o.listing_id = b.listing_id
-                  and o.kind = 'delivery_included' and o.status = 'approved' and (o.ends_at is null or o.ends_at > now())) as door_price
+         case when m.refusal > 0 then m.refusal * (10000 - m.rate_bps)::numeric / m.rate_bps else 0 end as undelivered
     from public.brain_listings b
     join m on m.store = b.store_code
     join public.public_snapshot_pages p on (p.store_code, p.listing_id) = (b.store_code, b.listing_id)
     left join public.taager_catalog t on (t.market, t.sku) = (b.store_code, b.sku)
    where b.paused is null),
-x as (select l.*, price - cost - greatest(0, price - coalesce(tmin, cost)) * vat_bps / 10000.0 - undelivered
-                 - case when door_price then worst_delivery else 0 end as profit from l),
+x as (select l.*, price - cost - greatest(0, price - coalesce(tmin, cost)) * vat_bps / 10000.0 - undelivered as profit from l),
 single as (
   select store, listing_id, title, u.problem, round(price, 3) as price, round(profit / per_usd, 2) as profit_usd,
          round(100 * profit / nullif(price, 0), 1) as margin_pct, tmin, tmax
@@ -80,26 +76,20 @@ sets as (
       (case when s.missing = 0 and s.set_price - s.cost_sum - s.undelivered < s.floor_local then 'set profit at full cost under the floor' end)
     ) u(problem)
    where o.kind = 'bundle' and o.status = 'approved' and (o.ends_at is null or o.ends_at > now()) and u.problem is not null),
-free as (
-  select x.store, x.listing_id, x.title, 'free delivery leaves profit under the floor (' || f.src || ')' as problem, round(f.p, 3) as price,
-         round((f.p - x.cost - greatest(0, f.p - coalesce(x.tmin, x.cost)) * x.vat_bps / 10000.0 - x.undelivered - x.worst_delivery) / x.per_usd, 2) as profit_usd,
+free as (  -- the store's one free-delivery amount: an order of this product alone that reaches it must still earn the floor after the fee
+  select x.store, x.listing_id, x.title, 'free delivery leaves profit under the floor (order of ' || g.n || ')' as problem, round(g.n * x.price, 3) as price,
+         round((g.n * (x.price - x.cost) - greatest(0, g.n * (x.price - coalesce(x.tmin, x.cost))) * x.vat_bps / 10000.0 - x.undelivered - x.worst_delivery) / x.per_usd, 2) as profit_usd,
          null::numeric as margin_pct, x.tmin, null::numeric as tmax
-    from x join lateral (
-      select 'standing offer ' || o.kind as src, coalesce(nullif(o.price_minor, 0) / power(10, x.digits)::numeric, x.price) as p
-        from public.store_offers o where o.store_code = x.store and o.listing_id = x.listing_id and o.kind in ('free_delivery', 'delivery_included')
-         and o.status = 'approved' and (o.ends_at is null or o.ends_at > now())
-      union all
-      select 'offer of ' || d.offer_day, d.price_minor / power(10, x.digits)::numeric
-        from public.store_daily_offers d where d.store_code = x.store and d.listing_id = x.listing_id and d.kind = 'free_delivery'
-         and d.status = 'approved' and d.offer_day >= current_date) f on true
-   where f.p - x.cost - greatest(0, f.p - coalesce(x.tmin, x.cost)) * x.vat_bps / 10000.0 - x.undelivered - x.worst_delivery < x.floor_local),
+    from x join public.store_offers o on o.store_code = x.store and o.kind = 'free_delivery' and o.status = 'approved'
+    cross join lateral (select ceil((o.price_minor / power(10, x.digits)::numeric) / nullif(x.price, 0)) as n) g
+   where g.n * (x.price - x.cost) - greatest(0, g.n * (x.price - coalesce(x.tmin, x.cost))) * x.vat_bps / 10000.0 - x.undelivered - x.worst_delivery < x.floor_local),
 was as (
   select x.store, x.listing_id, x.title, 'crossed-out price is not the price really charged (' || d.kind || ' of ' || d.offer_day || ')' as problem,
          round(x.price, 3) as price, null::numeric as profit_usd, null::numeric as margin_pct,
          (d.meta->>'regular_minor')::numeric / power(10, x.digits)::numeric as tmin, null::numeric as tmax
     from x join public.store_daily_offers d on d.store_code = x.store and d.listing_id = x.listing_id
    where d.status = 'approved' and d.offer_day >= current_date and d.quantity = 1 and d.meta ? 'regular_minor'
-     and d.kind in ('markdown', 'taager_sale')  -- a free-delivery day compares door totals (price + delivery), checked above
+     and d.kind = 'markdown'
      and (d.meta->>'regular_minor')::numeric / power(10, x.digits)::numeric <> x.price)
 select * from single union all select * from deals union all select * from sets union all select * from free union all select * from was
 order by 1, 4, 3;

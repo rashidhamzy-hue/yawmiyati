@@ -149,12 +149,12 @@ describe("a stale price is never charged",()=>{
  it("the server prices the order from the live database and shows her the new total before anything is sent",async()=>{
   const A="11111111-1111-4111-8111-111111111111";
   // The copy she browsed (up to 30 minutes old) said 90.00; the live price is now 99.00.
-  const live=[{listing_id:A,slug:"glass-jar",sku:"TG-A",list_price_minor:9900,sale_price_minor:null,free_delivery:false,delivery_included:false,quantity_offers:[]}];
+  const live=[{listing_id:A,slug:"glass-jar",sku:"TG-A",list_price_minor:9900,sale_price_minor:null,quantity_offers:[]}];
   const connector=fixtureConnector(["TG-A"]),calls:string[]=[];
   const rpc:SubmitDeps["rpc"]=async(fn,a:any)=>{
    calls.push(fn);
    if(fn==="order_checkout_state")return {market:a.p_store,checkout:true};
-   if(fn==="public_store_offers_live")return {market:a.p_store,release:"owner_approved",free_delivery:null,delivery_included:[],bundles:[]};
+   if(fn==="public_store_offers_live")return {market:a.p_store,release:"owner_approved",free_delivery:null,bundles:[]};
    if(fn==="order_catalog")return live;
    if(fn==="public_market_facts")return {};
    throw Error("unexpected "+fn);

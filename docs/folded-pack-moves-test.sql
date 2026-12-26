@@ -61,8 +61,8 @@ begin
  -- Visitors never read the table itself.
  if has_table_privilege('anon', 'public.public_snapshot_moves', 'select') then raise exception 'anon can read moves'; end if;
 
- -- A pack priced with delivery inside is its own product again: no move.
- insert into public.store_offers(store_code, kind, listing_id, price_minor, status) values ('ae', 'delivery_included', pack, 9900, 'approved');
+ -- A pack of 4 pieces or more is its own product (owner, 25 Dec 2026): no move.
+ update public.taager_catalog set detail = jsonb_set(detail, '{variant,bundleItems,0,quantity}', '4') where market = 'ae' and sku = 'FAM3';
  perform public.public_snapshot_refresh_due();
  if exists (select 1 from public.public_snapshot_moves where store_code = 'ae') then raise exception 'move kept for an unfolded pack'; end if;
  select d.slug into got from public.public_catalog_detail('ae', s_pack) d;

@@ -39,10 +39,10 @@ begin
  if public.public_snapshot_ok('sa') then raise exception 'snapshot still clean after a price change'; end if;
  if not public.public_snapshot_held('sa') then raise exception 'snapshot not held'; end if;
  select * into c from public.public_catalog('sa',100,0) x where x.listing_id=la;
- if c.price_minor<>'15900' or c.offer or c.sale_price_minor is not null or c.free_delivery or c.delivery_included then raise exception 'held card: %',to_jsonb(c); end if;
+ if c.price_minor<>'15900' or c.offer or c.sale_price_minor is not null then raise exception 'held card: %',to_jsonb(c); end if;
  if (select x.price_minor from public.public_catalog('sa',100,0) x where x.listing_id=lb)<>'9900' then raise exception 'unchanged product lost its card'; end if;
  v := public.public_product_page('sa',sa);
- if v is null or v->'quantity_offers'<>'[]'::jsonb or v->'sale'<>'null'::jsonb or (v->>'free_delivery')::boolean then raise exception 'held page: %',v; end if;
+ if v is null or v->'quantity_offers'<>'[]'::jsonb or v->'sale'<>'null'::jsonb then raise exception 'held page: %',v; end if;
  if v->'page'->>'title'<>'خلاط' then raise exception 'held page lost its text'; end if;
  if public.public_product_page('sa',sb)->'page'->>'title'<>'رف مطبخ' then raise exception 'unchanged page'; end if;
  if (select price_minor from public.public_catalog_detail('sa',sa))<>'15900' then raise exception 'detail price not live'; end if;
@@ -59,8 +59,6 @@ begin
  if public.public_product_page('sa',sb) is not null then raise exception 'paused page still shown'; end if;
  v := public.public_daily_offers('sa');
  if v is not null and exists (select 1 from jsonb_array_elements(coalesce(v->'offers','[]'::jsonb)) x where (x->>'listing_id')::uuid in (la,lb)) then raise exception 'daily offer of a changed product: %',v; end if;
- v := public.public_store_offers('sa');
- if v is not null and exists (select 1 from jsonb_array_elements(coalesce(v->'delivery_included','[]'::jsonb)) d where (d#>>'{}')::uuid in (la,lb)) then raise exception 'delivery-included of a changed product'; end if;
 
  -- 3. A change waiting for an hour on an old copy (a failing rebuild): still held, never the live computation.
  update public.public_snapshot_changes set at = now() - interval '1 hour';

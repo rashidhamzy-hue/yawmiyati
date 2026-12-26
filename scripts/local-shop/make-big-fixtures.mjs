@@ -138,13 +138,12 @@ function build(store,allHeads){
    const factor=0.55+rand()*1.25,base=from.price;
    const price=Math.max(step,Math.round(base*factor/step)*step+(base%step===0?0:base%step-step));
    const offer=rand()<0.3,sale=!offer&&rand()<0.04,priceFinal=price>0?price:step;
-   const included=rand()<0.02;
    rows.push({listing_id:uuid("listing:"+store+":"+slug),slug,title,price_minor:String(priceFinal),currency,
     approved_category_slugs:[section],category_release:"owner_approved",image:`studio-${uuid("picture:"+store+":"+slug)}.jpg`,
     rank:null,kind:rand()<0.02?"bundle":null,offer,
     sale_price_minor:sale?Math.max(step/2,Math.round(priceFinal*0.85/(step/2))*(step/2)):null,sale_ends_at:sale?"2099-01-01T00:00:00Z":null,
     was_price_minor:sale&&rand()<0.5?priceFinal:null,
-    free_delivery:rand()<0.35,delivery_included:included,is_new:rand()<0.06,trending:rand()<0.05,
+    is_new:rand()<0.06,trending:rand()<0.05,
     ...(rand()<0.04?{not_featured:true}:{})});
    need--;
   }
@@ -177,7 +176,7 @@ for(const store of STORES){
  const summary={store,size:rows.length,sections:Object.fromEntries(sections),largest:sections[0][0],
   small:sections.filter(([,n])=>n>=3).at(-1)[0],belowThree:sections.filter(([,n])=>n<3).map(([s])=>s),
   generatedProduct:inSection(sections[0][0])[0].slug,generatedOfferProduct:(rows.find(r=>r.offer&&r.image.startsWith("studio-"))??rows[0]).slug,
-  flags:Object.fromEntries(["is_new","trending","offer","free_delivery","delivery_included","not_featured"].map(k=>[k,rows.filter(r=>r[k]===true).length]).concat([["sale",rows.filter(r=>r.sale_price_minor).length],["bundle",rows.filter(r=>r.kind==="bundle").length],["no_rank",rows.filter(r=>r.rank===null).length]])),
+  flags:Object.fromEntries(["is_new","trending","offer","not_featured"].map(k=>[k,rows.filter(r=>r[k]===true).length]).concat([["sale",rows.filter(r=>r.sale_price_minor).length],["bundle",rows.filter(r=>r.kind==="bundle").length],["no_rank",rows.filter(r=>r.rank===null).length]])),
   bytes:Buffer.byteLength(JSON.stringify(rows))};
  writeFileSync(join(out,`big.${store}.json`),JSON.stringify(summary,null,1));
  console.log(`[big] ${store}: ${rows.length} products, ${(summary.bytes/1e6).toFixed(2)} MB, sections ${sections.map(([s,n])=>s+" "+n).join(", ")}`);

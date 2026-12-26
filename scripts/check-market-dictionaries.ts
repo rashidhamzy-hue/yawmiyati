@@ -72,10 +72,8 @@ for (const m of MARKETS) for (const e of dict[m]) {
 
 // ---- 3. Banned wording (M9, supplier identity, invented urgency or savings) ----
 const BANNED = BANNED_WORDING;
-// The one place an end-of-offer line is allowed: the countdown rendered ONLY from an owner-approved offer's real end date
-// (public_product_page.sale.ends_at, itself tied to the supplier sale's end). Any other urgency wording stays banned.
-const REAL_END_DATE_KEY = /^shop\.offerEndsIn\(\)$/;
-for (const m of MARKETS) for (const e of dict[m]) for (const [re, why] of BANNED) if (re.test(e.text) && !(why === "invented urgency" && REAL_END_DATE_KEY.test(e.key))) fail(`[banned] ${m}.${e.key}: ${why}: "${e.text.slice(0, 70)}"`);
+// No exception (owner, 26 Dec 2026): no countdown and no end-of-offer line anywhere.
+for (const m of MARKETS) for (const e of dict[m]) for (const [re, why] of BANNED) if (re.test(e.text)) fail(`[banned] ${m}.${e.key}: ${why}: "${e.text.slice(0, 70)}"`);
 
 // ---- 4. Dialect and slang: banned in every market ----
 for (const m of MARKETS) for (const e of dict[m]) {
@@ -107,6 +105,8 @@ for (const m of MARKETS) for (const e of dict[m]) {
   }
   for (const d of [...SPELLING, ...HOUSE_SPELLING]) {
     const hit = e.text.match(d.re);
+    // The owner's own words for a step of the quantity ladder, «2 بـ X بدل Y» (26 Dec 2026): the price stands in its own element right after them.
+    if (hit && e.key === "shop.ladderFor()" && e.text === "3 بـ ") continue;
     if (hit) fail(`[spelling] ${m}.${e.key}: ${d.name} "${hit[0]}" in "${e.text.slice(0, 70)}" → ${d.say}`);
   }
   for (const d of HOUSE_ADDRESS) {
@@ -130,7 +130,7 @@ for (const t of BUNDLE_THEMES) for (const [field, text] of [["name", t.name], ["
 // ---- 6. Only local facts differ between markets ----
 // Each market's local words are replaced by placeholders; what is left must be identical in all five markets.
 // The keys below hold a market's own FACTS (fees, delivery times, return rules, which photograph leads), not wording.
-const FACT_KEY = /^(service\.(shipping|delivery|deliveryShort|returns|shippingShort|returnsShort|orderNote|shippingStrip|topStrip)|experience\.(heroAlt|questions\[\d+\]\.answer)|pages\.(buyerQuestions|helpGroups|terms)\[\d+\]\[1\]|pages\.helpSections\[\d+\]\.items\[\d+\]\[1\]|policyPage\.groups\[\d+\]\[[01]\])$/;
+const FACT_KEY = /^(service\.(shipping|delivery|deliveryShort|returns|shippingShort|returnsShort|orderNote|shippingStrip|topStripShort)|experience\.(heroAlt|questions\[\d+\]\.answer)|pages\.(buyerQuestions|helpGroups|terms)\[\d+\]\[1\]|pages\.helpSections\[\d+\]\.items\[\d+\]\[1\]|policyPage\.groups\[\d+\]\[[01]\])$/;
 const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function neutral(m: MarketCode, text: string): string {
   const l = marketLocal[m], id = marketIdentity[m];

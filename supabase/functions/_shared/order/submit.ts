@@ -14,7 +14,7 @@
 import type { Market } from "../brain/markets.ts";
 import { basketHash, marketMobile, nameProblem, otherMarketOf } from "../learn/order-quality.ts";
 import { phoneHash } from "../learn/woo-orders.ts";
-import { quoteOrder, requiredRegions, type CatalogRow, type ConfirmedFees, type OfferBundle, type OrderLineIn, type OrderOffers, type Quote } from "./price-order.ts";
+import { quoteOrder, requiredRegions, type CatalogRow, type OfferBundle, type OrderLineIn, type OrderOffers, type Quote } from "./price-order.ts";
 import { connectorOrder, type Connector, type OrderSource } from "./woo-order.ts";
 
 const MARKET_CODES = ["sa", "ae", "om", "eg", "iq"] as const;
@@ -54,35 +54,27 @@ export function parseCatalog(v: unknown): CatalogRow[] {
   return (Array.isArray(v) ? v : []).flatMap((r): CatalogRow[] => {
     if (!rec(r) || typeof r.listing_id !== "string" || typeof r.slug !== "string" || typeof r.sku !== "string" || !r.sku || money(r.list_price_minor) === null) return [];
     return [{ listing_id: r.listing_id.toLowerCase(), slug: r.slug, sku: r.sku, list_price_minor: r.list_price_minor as number, sale_price_minor: money(r.sale_price_minor),
-      free_delivery: r.free_delivery === true, delivery_included: r.delivery_included === true,
       quantity_offers: (Array.isArray(r.quantity_offers) ? r.quantity_offers : []).filter(rec).filter((o) => Number.isInteger(o.quantity) && money(o.price_minor) !== null)
-        .map((o) => ({ quantity: o.quantity as number, price_minor: o.price_minor as number, free_delivery: o.free_delivery === true,
+        .map((o) => ({ quantity: o.quantity as number, price_minor: o.price_minor as number,
           ...(typeof o.sku === "string" && o.sku ? { sku: o.sku } : {}) })) }];
   });
 }
 export function parseOffers(v: unknown, market: Market, now = Date.now()): OrderOffers {
-  const none: OrderOffers = { free_delivery: null, delivery_included: [], bundles: [] };
+  const none: OrderOffers = { free_delivery: null, bundles: [] };
   if (!rec(v) || v.release !== "owner_approved" || v.market !== market) return none;
-  const fd = v.free_delivery, ended = rec(fd) && typeof fd.ends_at === "string" && Date.parse(fd.ends_at) <= now;
+  const fd = v.free_delivery;
   const bundles = (Array.isArray(v.bundles) ? v.bundles : []).filter(rec).flatMap((b): OfferBundle[] => {
     if (typeof b.id !== "string" || typeof b.slug !== "string" || !Number.isSafeInteger(b.price_minor) || (b.price_minor as number) <= 0 || !Array.isArray(b.items)) return [];
     if (typeof b.ends_at === "string" && Date.parse(b.ends_at) <= now) return [];
     const items = b.items.filter(rec).filter((i) => typeof i.listing_id === "string" && Number.isInteger(i.quantity) && (i.quantity as number) >= 1 && (i.quantity as number) <= 5)
       .map((i) => ({ listing_id: (i.listing_id as string).toLowerCase(), quantity: i.quantity as number }));
     if (items.length < 2 || items.length !== b.items.length || items.length > 5) return [];
-    return [{ id: b.id.toLowerCase(), slug: b.slug, price_minor: b.price_minor as number, free_delivery: b.free_delivery === true, items }];
+    return [{ id: b.id.toLowerCase(), slug: b.slug, price_minor: b.price_minor as number, items }];
   });
   return {
-    free_delivery: rec(fd) && Number.isSafeInteger(fd.threshold_minor) && (fd.threshold_minor as number) > 0 && !ended ? { threshold_minor: fd.threshold_minor as number } : null,
-    delivery_included: (Array.isArray(v.delivery_included) ? v.delivery_included : []).filter((x): x is string => typeof x === "string").map((x) => x.toLowerCase()), bundles,
+    free_delivery: rec(fd) && Number.isSafeInteger(fd.threshold_minor) && (fd.threshold_minor as number) > 0 ? { threshold_minor: fd.threshold_minor as number } : null,
+    bundles,
   };
-}
-export function parseConfirmedFees(v: unknown): ConfirmedFees {
-  const d = rec(v) && rec(v.delivery_fee) ? v.delivery_fee : null;
-  if (!d) return null;
-  const fee = (x: unknown) => (typeof x === "number" && Number.isSafeInteger(x) && x > 0 && x < 1e12 ? x : null);
-  return { flat_minor: fee(d.flat_minor), zones: (Array.isArray(d.zones) ? d.zones : []).filter(rec).flatMap((z) => (fee(z.fee_minor) !== null && Array.isArray(z.places)
-    ? [{ places: z.places.filter((p): p is string => typeof p === "string"), fee_minor: z.fee_minor as number }] : [])) };
 }
 export function parseSource(v: unknown): OrderSource {
   const a = rec(v) ? v : {}, last = rec(a.last) ? a.last : {}, first = rec(a.first) ? a.first : {}, clicks = rec(last.click_ids) ? last.click_ids : {};
@@ -111,9 +103,9 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   if (!phone) { const other = otherMarketOf(String(form.phone ?? "").slice(0, 40), market); return out(422, { status: "fix_form", field: "phone", reason: other ? "wrong_country_phone" : "invalid_phone", other_market: other }); }
   if (city.length < 2) return out(422, { status: "fix_form", field: "city", reason: "required" });
   if (address.length < 8) return out(422, { status: "fix_form", field: "address", reason: "required" });
-  // The supplier needs the region from its own list in every store (regions.ts); Egypt's governorate also sets the fee.
+  // The supplier needs the region from its own list in every store (regions.ts).
   const regions = requiredRegions(market);
-  if (regions && !regions.includes(destination ?? "")) return out(422, { status: "fix_form", field: "destination", reason: "required" });
+  if (!regions.includes(destination ?? "")) return out(422, { status: "fix_form", field: "destination", reason: "required" });
   if (!d.hashKey) return out(503, { status: "try_again", reason: "not_configured" });
 
   // The switch itself: nothing is read, priced or kept while order submission is off for this market.
@@ -123,7 +115,7 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   const owner = d.ownerOf ? await d.ownerOf(market).catch(() => null) : null;
   if (!owner && (!rec(state) || state.checkout !== true)) return out(403, { status: "checkout_off" });
 
-  let rows: CatalogRow[], offers: OrderOffers, fees: ConfirmedFees;
+  let rows: CatalogRow[], offers: OrderOffers;
   try {
     // Always the live computation, never the storefront's prepared copy: this is what she is charged.
     const rawOffers = await d.rpc("public_store_offers_live", { p_store: market });
@@ -131,10 +123,9 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
     const ids = new Set<string>();
     for (const l of lines) if (l.kind === "item") ids.add(l.listing_id); else for (const i of offers.bundles.find((b) => b.id === l.bundle_id)?.items ?? []) ids.add(i.listing_id);
     rows = parseCatalog(await d.rpc("order_catalog", { p_store: market, p_listing_ids: [...ids] }));
-    fees = parseConfirmedFees(await d.rpc("public_market_facts", { p_store: market }).catch(() => null));
   } catch { return out(503, { status: "try_again", reason: "unavailable" }); }
 
-  const priced = quoteOrder(market, lines, rows, offers, destination, fees);
+  const priced = quoteOrder(market, lines, rows, offers, destination);
   if (!priced.ok) return priced.problem === "destination_required" ? out(422, { status: "fix_form", field: "destination", reason: "required" })
     : priced.problem === "unavailable_item" ? out(409, { status: "unavailable" }) : out(400, { status: "invalid" });
   const quote = priced.quote;

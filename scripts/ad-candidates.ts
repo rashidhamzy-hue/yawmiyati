@@ -7,26 +7,30 @@
  */
 import { readFileSync } from "node:fs";
 import { adProduct, type AdReason } from "../supabase/functions/_shared/pricing/ad-rule";
-import { FEE_IN_PRICE, deliveredPrice } from "../supabase/functions/_shared/pricing/delivered";
+import { deliveredPrice } from "../supabase/functions/_shared/pricing/delivered";
+import { DELIVERY_FEE, deliveryCharge } from "../supabase/functions/_shared/pricing/offer-rules";
 import { deliveredOn } from "../supabase/functions/_shared/pricing/switch";
 import { MARKETS, decimalToMinor, isMarket, minorToDecimal, minorToUsd, worstDeliveryFee } from "../supabase/functions/_shared/brain/markets";
 import { isTaagerSeller, netPerDelivered } from "../supabase/functions/_shared/brain/economics";
 
-export type ExportRow = { store: string; sku: string; title: string; price_minor: number; on_sale: boolean; not_featured: boolean; included: boolean;
+export type ExportRow = { store: string; sku: string; title: string; price_minor: number; on_sale: boolean; not_featured: boolean;
+  /** The store's live free-delivery amount (minor units), or null. */
+  free_from: number | null;
   cost: string | number | null; minimum: string | number | null; competitors: { price_minor: number; delivery_minor: number | null; url: string | null; source: string | null }[] };
 export type Verdict = { store: string; sku: string; title: string; delivered: string; cheapest: string | null; ok: boolean; reasons: (AdReason | "no_supplier_data")[] };
 export function verdicts(rows: readonly ExportRow[], checkedNone: ReadonlySet<string> = new Set()): Verdict[] {
   return rows.flatMap((r): Verdict[] => {
     if (!isMarket(r.store)) return [];
-    const store = r.store, m = MARKETS[store], fee = r.included ? 0 : FEE_IN_PRICE[store];
-    const delivered = deliveredOn(store) ? deliveredPrice(store, r.price_minor, r.included) : r.price_minor + fee;
+    const store = r.store, m = MARKETS[store], on = deliveredOn(store);
+    // What an order of one piece costs at the door: the cart's own rule (one fee, nothing from the store's free-delivery amount up).
+    const charge = deliveryCharge(store, r.price_minor, r.free_from), delivered = on ? deliveredPrice(store, r.price_minor) : r.price_minor + charge.fee_minor;
     // A shop that does not state its delivery counts with the country's own fee, as in the market rule.
-    const shops = r.competitors.filter((c) => c.price_minor > 0 && !isTaagerSeller(c)).map((c) => c.price_minor + (c.delivery_minor ?? FEE_IN_PRICE[store]));
+    const shops = r.competitors.filter((c) => c.price_minor > 0 && !isTaagerSeller(c)).map((c) => c.price_minor + (c.delivery_minor ?? DELIVERY_FEE[store]));
     const cheapest = shops.length ? Math.min(...shops) : null, cost = decimalToMinor(r.cost, m.minorDigits);
     const out = { store, sku: r.sku, title: r.title, delivered: minorToDecimal(delivered, m.minorDigits), cheapest: cheapest === null ? null : minorToDecimal(cheapest, m.minorDigits) };
     if (!cost) return [{ ...out, ok: false, reasons: ["no_supplier_data"] }];
-    // Profit on what the order charges for the product; a price that carries delivery pays the dearest fee out of it.
-    const net = netPerDelivered(delivered - fee, { cost_minor: cost, floor_minor: decimalToMinor(r.minimum, m.minorDigits) }, m, m.defaultDeliveryRateBps, r.included);
+    // Profit on what the order charges for the product; with free delivery we pay the fee out of it.
+    const net = netPerDelivered(on ? delivered - DELIVERY_FEE[store] : r.price_minor, { cost_minor: cost, floor_minor: decimalToMinor(r.minimum, m.minorDigits) }, m, m.defaultDeliveryRateBps, !on && charge.free);
     return [{ ...out, ...adProduct({ market: store, delivered_minor: delivered, competitor_delivered_minor: cheapest, checked_none_found: checkedNone.has(r.sku), profit_usd: minorToUsd(net, m), not_featured: r.not_featured, on_sale: r.on_sale }) }];
   });
 }

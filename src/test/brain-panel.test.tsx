@@ -4,7 +4,7 @@ import {BrainPanel} from "@/components/owner/BrainPanel";
 
 const run={id:"r1",stage:"review",status:"awaiting_review",progress:{ingested:320,woo_total_products:300,researched:80,content_written:50},error:null,created_at:"",finished_at:null,
  summary:{prefilter:{evaluated:300,shortlisted:80,killed:4,top_exclusion_reasons:[["out_of_stock",40]]},
-  decision:{selected:1,needs_owner_review:0,positioning:{cheaper:1},avg_expected_profit_usd:7.2,free_delivery:{threshold:"250 SAR",reasoning:"Basket math."}},
+  decision:{selected:1,needs_owner_review:0,positioning:{cheaper:1},avg_expected_profit_usd:7.2},
   merchandising:{hero:"خفاقة حليب",featured:["خفاقة حليب"],category_order:["kitchen"]},
   cost:{total_usd:3.1,research_usd:2.4,content_usd:0.7,web_searches:230,per_researched_product_usd:0.03,per_content_product_usd:0.014,projection:{one_store_cycle_usd:3.1,five_stores_cycle_usd:15.5,research_entire_catalog_this_store_usd:9,daily_autopilot_5_new_products_per_store_usd:1.9,note:"Estimates."}}}};
 const overview={settings:{autopilot_enabled:false,daily_budget_microusd:10_000_000},spent_today_microusd:3_100_000,runs:[run],latest_run_id:"r1",
@@ -33,7 +33,6 @@ describe("Brain panel",()=>{
   expect(await screen.findByText("خفاقة حليب كهربائية")).toBeInTheDocument();
   expect(screen.getByText("What Taager gives us")).toBeInTheDocument();
   expect(screen.getByText("taager_price",{selector:"li code"})).toBeInTheDocument();
-  expect(screen.getByText("250 SAR")).toBeInTheDocument();
   expect(screen.getByText("$15.5")).toBeInTheDocument();
   expect(screen.getByText("129 SAR")).toBeInTheDocument();
   expect(screen.getByText(/AI spend today \$3\.10 \/ \$10\.00/)).toBeInTheDocument();

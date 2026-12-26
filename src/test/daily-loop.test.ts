@@ -26,6 +26,7 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
    if(table==="store_daily_offers")return (state as {todayApproved?:number}).todayApproved===undefined?[{id:"d1"},{id:"d2"},{id:"d3"},{id:"d4"}]:Array.from({length:(state as {todayApproved:number}).todayApproved},(_,i)=>({id:"d"+i}));
    if(table==="source_scorecard_daily")return [{source:"facebook",medium:"paid",campaign:"launch",visits:300,product_views:200,add_to_cart:20,checkout_starts:6,orders:6,delivered:2,profit_delivered_minor:6000},{source:"facebook",medium:"paid",campaign:"launch",visits:200,product_views:100,add_to_cart:8,checkout_starts:3,orders:2,delivered:1,profit_delivered_minor:3000}];
    if(table==="order_tracking")return saved.orders.map(o=>({status:o.status,profit_minor:o.status==="delivered"?11400:null}));
+   if(table==="brain_listings")return []; // no owner-approved price
    throw Error("unexpected table "+table);},
   patch:async(table:string,_q:string,body:unknown)=>{if(table==="order_sync_state")saved.syncState=body;return [];},
   insert:async()=>[],upsert:async()=>null,
@@ -49,6 +50,7 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
    if(fn==="store_offer_state")return (state as {offerState?:unknown}).offerState??[];
    if(fn==="brain_offers_save_core")return {saved:args.p_proposals.length};
    if(fn==="brain_live_sets")return (state as {liveSets?:unknown}).liveSets??[];
+   if(fn==="brain_ladder_night")return args.p_ids.length;
    if(fn==="brain_offers_retire"){(saved as {retired?:string[]}).retired=args.p_ids;return args.p_ids.length;}
    if(fn==="brain_offers_apply_rules")return {enabled:true,via:"rules",approved:2,refused:1,waiting_on_product:0,taken_off:1};
    if(fn==="store_check_core")return {products_on_store:3,products:[{sku:"x",problems:["weak_main_picture"]}],counts:{weak_main_picture:1},sections:[{category:"home",visible:2,thin:true}]};
@@ -77,7 +79,7 @@ describe("the brain's daily loop",()=>{
   // The database decides what goes live by the rules (brain_settings.daily_offers_by_rules); the loop always asks it.
   expect(calls.find(c=>c.fn==="brain_daily_offers_autopilot")!.args).toEqual({p_store:"sa",p_day:"2026-11-29"});
   expect(saved.brief.daily_offers).toMatchObject({for_day:"2026-11-29",proposed:1,waiting:1,autopilot_approved:1});
-  expect(saved.brief.daily_offers.by_kind).toHaveProperty("free_delivery");
+  expect(save.args.p_proposals.every((p:{kind:string;quantity:number})=>p.kind==="markdown"&&p.quantity===1)).toBe(true);
   expect(saved.brief.daily_offers.note).toMatch(/Only 1 real offers/);
   expect(saved.brief.daily_offers.stats[0]).toMatchObject({views:40,orders:1});
  });
@@ -96,21 +98,21 @@ describe("the brain's daily loop",()=>{
   await runDaily(deps(full.db));
   expect(full.calls.some(c=>c.fn==="brain_daily_offers_topup"||c.fn==="brain_daily_offer_inputs_day")).toBe(false);
  });
- it("proposes a live quantity deal the database keeps at its live price (14 Dec 2026)",async()=>{
+ it("leaves a live step of the ladder alone and takes the old 4-piece deal off (26 Dec 2026)",async()=>{
   const A=listing("a","SKU-A");
   const offerInputs={facts:{taager_discounts_proven:false},listings:[{listing_id:"id-rack",slug:"rack",title:"رف",category:"organize",price_minor:9900,cost_minor:5000,floor_minor:6500,rank:1}]};
-  const offerState=[{kind:"quantity",status:"approved",problem:null,listing_id:"id-rack",quantity:2,price_minor:18400},
-   {kind:"quantity",status:"approved",problem:"saving_too_small_beside_smaller_deal",listing_id:"id-rack",quantity:4,price_minor:39900}];
+  const offerState=[{kind:"quantity",status:"approved",problem:null,listing_id:"id-rack",id:"two",quantity:2,price_minor:17900},
+   {kind:"quantity",status:"approved",problem:"saving_too_small_beside_smaller_deal",listing_id:"id-rack",id:"four",quantity:4,price_minor:39900}];
   const {db,calls}=fakeDb({listings:[A],windows:[win(A)],offerInputs,offerState} as never);
   await runDaily(deps(db));
   const props=(calls.filter(c=>c.fn==="brain_offers_save_core").flatMap(c=>c.args.p_proposals as {kind:string;listing_id?:string;quantity?:number;price_minor:number}[]));
   // Worked out at the live price, and therefore not sent again (23 Dec 2026).
+  expect(calls.find(c=>c.fn==="brain_ladder_night")!.args).toEqual({p_store:"sa",p_on:false,p_ids:["four"]});
   const {m}=await loadMarket(db as never,"sa");
-  const worked=(await proposeStandingOffers(db as never,"sa",m,NOW,false)).rows;
-  expect(worked.find(p=>p["kind"]==="quantity"&&p["listing_id"]==="id-rack"&&p["quantity"]===2)?.["price_minor"]).toBe(18400);
+  const worked=(await proposeStandingOffers(db as never,"sa",m,false)).rows;
+  expect(worked.find(p=>p["kind"]==="quantity"&&p["listing_id"]==="id-rack"&&p["quantity"]===2)?.["price_minor"]).toBe(17900);
   expect(props.some(p=>p.kind==="quantity"&&p.listing_id==="id-rack"&&p.quantity===2)).toBe(false);
-  const four=props.find(p=>p.kind==="quantity"&&p.listing_id==="id-rack"&&p.quantity===4);
-  if(four) expect(four.price_minor).toBeLessThanOrEqual(Math.floor(2*18400*0.97));
+  expect(props.filter(p=>p.kind==="quantity").map(p=>p.quantity)).toEqual([3]);
  });
  it("files standing offers every morning, takes off sets with pieces off their theme, and approves the safe ones by the rules",async()=>{
   const A=listing("a","SKU-A");
@@ -129,7 +131,7 @@ describe("the brain's daily loop",()=>{
   expect(save).toBeTruthy();
   expect(save!.args.p_store).toBe("sa");
   expect(save!.args.p_proposals.length).toBeGreaterThan(0);
-  for(const p of save!.args.p_proposals)expect(["quantity","bundle","sale","delivery_included","free_delivery"]).toContain(p.kind);
+  for(const p of save!.args.p_proposals)expect(["quantity","bundle","free_delivery"]).toContain(p.kind);
   expect(r.steps["standing_offers"]).toMatch(/worked out/);
   expect(calls.some(c=>c.fn==="brain_offers_save"||c.fn==="brain_offer_decide")).toBe(false); // never the owner's functions (approval only through the database's rules)
  });

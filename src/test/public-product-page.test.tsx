@@ -60,7 +60,7 @@ describe("released listings with pictures",()=>{
   expect(screen.getAllByText(/الدفع نقدًا عند الاستلام/).length).toBeGreaterThan(0);
   expect(container.innerHTML).not.toMatch(/taager/i);
   // 2 for 229 SAR saves 29 SAR on 2 × 129; 3 for 400 is dearer than 3 × 129 and is not offered.
-  const two=screen.getByRole("radio",{name:/قطعتان/});
+  const two=screen.getByRole("radio",{name:/^2 بـ/});
   expect(two.closest("label")).toHaveTextContent("229");
   expect(two.closest("label")).toHaveTextContent(/وفّر.*29/);
   expect(screen.queryByRole("radio",{name:/3 قطع/})).toBeNull();
@@ -85,13 +85,6 @@ describe("released listings with pictures",()=>{
   render(<ReleasedProductPage origin="https://x.supabase.co" apiKey="pk" market="sa" detail={detail} fallback={<p>plain only</p>}/>);
   await waitFor(()=>expect(fetch).toHaveBeenCalled());
   expect(screen.getByText("plain only")).toBeInTheDocument();
- });
- it("with delivery included, never also states a delivery fee (live Lamborghini, 2 Dec 2026)",async()=>{
-  vi.stubGlobal("fetch",vi.fn(async()=>Response.json({...payload,delivery_included:true})));
-  const {container}=render(<ReleasedProductPage origin="https://x.supabase.co" apiKey="pk" market="sa" detail={detail} fallback={<p>plain</p>}/>);
-  await screen.findByRole("heading",{level:1,name:"خفاقة حليب كهربائية"});
-  expect(container.querySelector("[data-delivery-included]")).not.toBeNull();
-  expect(container.textContent).not.toMatch(/رسوم التوصيل/);
  });
  it("one product in several colours: the page lists every colour, marks this one and links the others (5 Dec 2026)",async()=>{
   const colours=[{slug:"abaya-white-2",colour:"white",current:false},{slug:"abaya-black-1",colour:"black",current:true}];

@@ -2,12 +2,13 @@ import {readFileSync,readdirSync} from "node:fs";
 import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
 import {cleanup,render} from "@testing-library/react";
 import {DELIVERED_PRICING,TAAGER_DELIVERY,deliveredOn,type PriceMarket} from "../../supabase/functions/_shared/pricing/switch";
-import {FEE_IN_PRICE,basePrice,deliveredPrice,deliveredTotals,roundUp,styleAbove,styleBelow} from "../../supabase/functions/_shared/pricing/delivered";
+import {basePrice,deliveredPrice,deliveredTotals,roundUp,styleAbove,styleBelow} from "../../supabase/functions/_shared/pricing/delivered";
+import {DELIVERY_FEE} from "../../supabase/functions/_shared/pricing/offer-rules";
 import {quantityLadder,type LadderInput} from "../../supabase/functions/_shared/pricing/ladder";
 import {adProduct} from "../../supabase/functions/_shared/pricing/ad-rule";
 import {taagerOrder} from "../../supabase/functions/_shared/pricing/taager-order";
-import {EGYPT_BANDS,FLAT_DELIVERY,quoteOrder,priceForQuantity as plainPrice,type CatalogRow,type OrderLineIn,type OrderOffers} from "../../supabase/functions/_shared/order/price-order";
-import {deliveryFee,egyptDestinations,flatDeliveryFee} from "@/lib/store/delivery-fees";
+import {quoteOrder,requiredRegions,priceForQuantity as plainPrice,type CatalogRow,type OrderLineIn,type OrderOffers} from "../../supabase/functions/_shared/order/price-order";
+import {deliveryFee} from "@/lib/store/delivery-fees";
 import {formatPrice,parsePublicListings,parsePublicProductPage} from "@/lib/store/public-catalog";
 import {parseStoreOffers} from "@/lib/store/store-offers";
 import {parseDailyOffers} from "@/lib/store/daily-offers";
@@ -58,22 +59,18 @@ describe("rounding, always up to the market's style",()=>{
  it.each(cases)("%s %d becomes %d",(m,from,to)=>{expect(roundUp(m,Math.round(from*major[m]))).toBe(Math.round(to*major[m]));});
  it("never rises by more than 3%, is never lower, never skips a price of the style, and is stable when read twice",()=>{
   for(const m of MARKETS)for(let i=1;i<4000;i+=7){
-   const p=i*(m==="iq"?50_000:m==="om"?10:25),shown=deliveredPrice(m,p),base=basePrice(m,p,false,true);
-   expect(shown).toBeGreaterThanOrEqual(p+FEE_IN_PRICE[m]);expect(base+FEE_IN_PRICE[m]).toBe(shown);
-   expect(basePrice(m,base,false,true)).toBe(base);
-   expect((shown-p-FEE_IN_PRICE[m])*100).toBeLessThanOrEqual(3*(p+FEE_IN_PRICE[m]));
-   const below=styleBelow(m,shown);if(below!==null){expect(below).toBeLessThan(p+FEE_IN_PRICE[m]);if(shown!==p+FEE_IN_PRICE[m])expect(styleAbove(m,below)).toBe(shown);}
+   const p=i*(m==="iq"?50_000:m==="om"?10:25),shown=deliveredPrice(m,p),base=basePrice(m,p,true);
+   expect(shown).toBeGreaterThanOrEqual(p+DELIVERY_FEE[m]);expect(base+DELIVERY_FEE[m]).toBe(shown);
+   expect(basePrice(m,base,true)).toBe(base);
+   expect((shown-p-DELIVERY_FEE[m])*100).toBeLessThanOrEqual(3*(p+DELIVERY_FEE[m]));
+   const below=styleBelow(m,shown);if(below!==null){expect(below).toBeLessThan(p+DELIVERY_FEE[m]);if(shown!==p+DELIVERY_FEE[m])expect(styleAbove(m,below)).toBe(shown);}
   }
- });
- it("holds the same fees as the cart and the order server (Egypt: the dearest governorate)",()=>{
-  for(const m of ["sa","ae","om","iq"] as const){expect(FEE_IN_PRICE[m]).toBe(FLAT_DELIVERY[m]);expect(FEE_IN_PRICE[m]).toBe(flatDeliveryFee[m]);}
-  expect(FEE_IN_PRICE.eg).toBe(Math.max(...EGYPT_BANDS.map(b=>b.fee_minor)));
  });
 });
 
 describe("the real catalogue",()=>{
  it("no price of the five stores rises by more than 3%",()=>{
-  let n=0;for(const m of MARKETS)for(const r of catalogue(m)){const p=Number(r.price_minor),sum=p+FEE_IN_PRICE[m];n++;expect(deliveredPrice(m,p)*100).toBeLessThanOrEqual(sum*103);}
+  let n=0;for(const m of MARKETS)for(const r of catalogue(m)){const p=Number(r.price_minor),sum=p+DELIVERY_FEE[m];n++;expect(deliveredPrice(m,p)*100).toBeLessThanOrEqual(sum*103);}
   expect(n).toBeGreaterThan(400);
  });
 });
@@ -86,9 +83,9 @@ describe("delivery once per order: the total is today's model, exactly",()=>{
  const world=(m:PriceMarket)=>{
   const u=unit[m],prices=[79,121,56,188].map(x=>x*u),deals=[[{quantity:2,price_minor:141*u},{quantity:3,price_minor:197*u}],[],[{quantity:3,price_minor:140*u}],[]];
   const base=(p:number)=>basePrice(m,p);
-  const server:CatalogRow[]=prices.map((p,i)=>({listing_id:id(i),slug:"p"+i,sku:"S"+i,list_price_minor:base(p),sale_price_minor:null,free_delivery:false,delivery_included:false,quantity_offers:deals[i]!.map(d=>({...d,price_minor:base(d.price_minor)}))}));
+  const server:CatalogRow[]=prices.map((p,i)=>({listing_id:id(i),slug:"p"+i,sku:"S"+i,list_price_minor:base(p),sale_price_minor:null,quantity_offers:deals[i]!.map(d=>({...d,price_minor:base(d.price_minor)}))}));
   const rows=parsePublicListings(prices.map((p,i)=>({listing_id:id(i),slug:"p"+i,title:"منتج",price_minor:String(p),currency:cur[m],category_release:"owner_approved",approved_category_slugs:["home"]})),m);
-  const offers=parseStoreOffers({release:"owner_approved",market:m,free_delivery:{threshold_minor:1},delivery_included:[],bundles:[{id:id(9),slug:"set",title:"طقم",price_minor:150*u,items:[{listing_id:id(0),quantity:1},{listing_id:id(1),quantity:1}]}]},m);
+  const offers=parseStoreOffers({release:"owner_approved",market:m,free_delivery:{threshold_minor:1},bundles:[{id:id(9),slug:"set",title:"طقم",price_minor:150*u,items:[{listing_id:id(0),quantity:1},{listing_id:id(1),quantity:1}]}]},m);
   return {rows,server,offers,line:new Map(server.map(r=>[r.listing_id,r.quantity_offers]))};
  };
  const item=(n:number,quantity=1):CartLine=>({kind:"item",listing_id:id(n),slug:"p"+n,title:"p",image:null,quantity});
@@ -99,28 +96,23 @@ describe("delivery once per order: the total is today's model, exactly",()=>{
  for(const m of MARKETS)for(const [name,cart] of baskets)it(`${m}: ${name}`,()=>{
   const w=world(m);expect(w.rows).toHaveLength(4);expect(w.offers.free_delivery).toBeNull();
   const priced=priceCart(cart,w.rows,w.offers.bundles,w.line);expect(priced.blocked).toBe(false);
-  expect(freeDeliveryState(priced.lines,w.offers,w.line,priced.blocked).free).toBe(false);
-  for(const place of m==="eg"?EGYPT_BANDS.map(b=>b.destinations[0]!):[null]){
-   const fee=deliveryFee(m,place)!,sums=deliveredTotals(m,priced.lines.map(p=>({base_minor:Number(p.total),included:false})),fee,false);
+  expect(freeDeliveryState(priced.lines,w.offers,priced.blocked).free).toBe(false);
+  for(const place of requiredRegions(m)){
+   const fee=deliveryFee(m),sums=deliveredTotals(m,priced.lines.map(p=>Number(p.total)));
    // Today's model: the products, their offers and sets, plus one delivery fee.
    const today=cart.reduce((s,l)=>s+(l.kind==="bundle"?w.offers.bundles[0]!.price_minor*l.quantity:plainPrice(w.server.find(r=>r.listing_id===l.listing_id)!.list_price_minor,w.line.get(l.listing_id)!,l.quantity).total),0)+fee;
    expect(sums.total_minor).toBe(today);
-   expect(sums.once_minor).toBe((cart.length-1)*FEE_IN_PRICE[m]);
-   expect(sums.region_minor).toBe(FEE_IN_PRICE[m]-fee);
-   expect(sums.shown_minor-sums.once_minor-sums.region_minor).toBe(today);
+   expect(sums.once_minor).toBe((cart.length-1)*DELIVERY_FEE[m]);
+   expect(sums.shown_minor-sums.once_minor).toBe(today);
    // The order server, given the same base prices, asks for the same total; so what we earn is today's too: same products, same fee.
-   const offers:OrderOffers={free_delivery:w.offers.free_delivery,delivery_included:[],bundles:w.offers.bundles};
+   const offers:OrderOffers={free_delivery:w.offers.free_delivery,bundles:w.offers.bundles};
    const q=quoteOrder(m,cart.map((l):OrderLineIn=>l.kind==="item"?{kind:"item",listing_id:l.listing_id,quantity:l.quantity}:{kind:"bundle",bundle_id:l.bundle_id,quantity:l.quantity}),w.server,offers,place);
    expect(q.ok&&[q.quote.total_minor,q.quote.subtotal_minor,q.quote.delivery_minor]).toEqual([today,today-fee,fee]);
   }
  });
- it("an order with a product whose own price holds delivery pays no fee at all, as today",()=>{
-  const s=deliveredTotals("sa",[{base_minor:12900,included:true},{base_minor:7100,included:false}],2800,true);
-  expect(s).toEqual({shown_minor:22800,once_minor:2800,region_minor:0,total_minor:20000});
- });
- it("Egypt before the governorate is chosen counts the dearest fee, never less than the final total",()=>{
-  expect(egyptDestinations.every(d=>deliveryFee("eg",d)!<=FEE_IN_PRICE.eg)).toBe(true);
-  expect(deliveredTotals("eg",[{base_minor:10000,included:false}],null,false).total_minor).toBe(20500);
+ it("two products: both show the fee, the cart takes one off",()=>{
+  expect(deliveredTotals("sa",[12900,7100])).toEqual({shown_minor:25600,once_minor:2800,total_minor:22800});
+  expect(deliveredTotals("eg",[10000])).toEqual({shown_minor:20500,once_minor:0,total_minor:20500});
  });
 });
 
@@ -129,14 +121,14 @@ describe("one number everywhere",()=>{
  it("card, search, section, feeds and structured data show the product page's price",async()=>{
   for(const m of MARKETS){
    const rows=catalogue(m);expect(rows.length).toBeGreaterThan(20);
-   const digits=m==="om"||m==="iq"?1000:100,google=await merchantFeedXml(m,async()=>rows),meta=await metaFeedXml(m,async()=>rows);
+   const digits=m==="om"||m==="iq"?1000:100,google=await merchantFeedXml(m,async()=>rows,async()=>1),meta=await metaFeedXml(m,async()=>rows,async()=>1);
    for(const row of rows.slice(0,25)){
     const shown=listingShown(row);
     expect(roundUp(m,Number(shown))).toBe(Number(shown));
     expect(row.was_price_minor??row.sale?.was_price_minor).toBeUndefined();
     const {container}=render(<ProductTile item={row} market={m}/>);
     expect(container.textContent).toContain(formatPrice(shown,m));cleanup();
-    const node=JSON.stringify(productNode(m,row));
+    const node=JSON.stringify(productNode(m,row,null,1));
     expect(Number(/"price":"([\d.]+)"/.exec(node)![1])).toBeCloseTo(Number(shown)/digits,3);
     for(const xml of [google,meta]){
      const entry=xml.split("<item>").find(x=>x.includes("/"+m+"/p/"+row.slug+"<"));if(!entry)continue;
@@ -163,15 +155,15 @@ describe("one number everywhere",()=>{
   for(const m of MARKETS){
    const raw=fixture(`public_daily_offers.${m}.json`) as Record<string,unknown>,now=Date.now();
    const d=parseDailyOffers({...raw,ends_at:new Date(now+6*3600_000).toISOString()},m,now);
-   for(const o of d?.offers??[]){expect(o.price_minor).toBeLessThan(o.regular_minor);expect(o.was_price_minor??null).toBeNull();
-    const shown=o.price_minor+(o.kind==="delivery"?0:FEE_IN_PRICE[m]);expect(roundUp(m,shown)).toBe(shown);}
+   for(const o of d?.offers??[]){expect(o.was_price_minor).toBeNull();
+    const shown=o.price_minor+DELIVERY_FEE[m];expect(roundUp(m,shown)).toBe(shown);}
   }
  });
  it("the product page's box compares several pieces with singles bought together, and the door pays the price shown",()=>{
   const base=basePrice("sa",7100);
   const {container}=render(<BuyBox market="sa" target={{listing_id:"00000000-0000-4000-8000-000000000001",slug:"a",title:"منتج",image:null,price_minor:String(base)} as never} offers={[{quantity:2,price_minor:basePrice("sa",12000)}] as never}/>);
   const text=container.textContent!;
-  expect(text).toContain(formatShown(base,"sa"));expect(text).toContain("بدلًا من");
+  expect(text).toContain(formatShown(base,"sa"));expect(text).toContain("بدل ");
   expect(container.querySelector("[data-singles]")!.textContent).toContain(formatPrice(2*base+2800,"sa"));
   expect(container.querySelector("[data-door-fee]")!.textContent).toBe("ضمن السعر");
  });
@@ -188,7 +180,7 @@ describe("the words",()=>{
   for(const m of MARKETS){
    const c=customerServiceCopy[m],s=shopCopy(m);
    expect(before[m].shipping).not.toContain("شاملة التوصيل");expect(c.shipping).toContain("شاملة التوصيل");
-   for(const t of [c.shipping,c.shippingShort,c.shippingStrip,c.topStrip,s.withDelivery,s.deliveryInPrice,s.deliveryOnce,s.deliveryRegionOff,s.deliveryFreeOff]){
+   for(const t of [c.shipping,c.shippingShort,c.shippingStrip,c.topStripShort,s.withDelivery,s.deliveryInPrice,s.deliveryOnce]){
     expect(t).toBeTruthy();expect(feminineAddress(t)).toEqual([]);
     for(const list of [BANNED_WORDING,BANNED_DIALECT,SPELLING,HOUSE_SPELLING,HOUSE_ADDRESS] as unknown as unknown[][])for(const rule of list){
      const re=rule instanceof RegExp?rule:Array.isArray(rule)?rule.find(x=>x instanceof RegExp):(rule as {re?:RegExp;pattern?:RegExp}).re??(rule as {pattern?:RegExp}).pattern;
@@ -201,20 +193,20 @@ describe("the words",()=>{
 });
 
 describe("the quantity ladder",()=>{
- const make=(m:PriceMarket,price:number,cost:number,over:Partial<LadderInput>={}):LadderInput=>({market:m,price_minor:price,featured:true,floor_minor:Math.round(price*0.1),
+ const make=(m:PriceMarket,price:number,cost:number,over:Partial<LadderInput>={}):LadderInput=>({market:m,price_minor:price,delivered:true,featured:true,floor_minor:Math.round(price*0.1),
   minimum:q=>Math.round(q*cost*1.1),profit:(q,p)=>p-q*cost,...over});
  it("gives 2 and 3 pieces, each cheaper per piece, in the market's style, earning the floor and at least a single sale",()=>{
   for(const [m,p] of [["sa",10100],["ae",8000],["om",4900],["eg",48400],["iq",25_000_000]] as const){
    const a=make(m,p,Math.round(p*0.55)),l=quantityLadder(a);
    expect(l.steps.map(s=>s.quantity),m).toEqual([2,3]);
-   let last={q:1,p:basePrice(m,p,false,true)};
+   let last={q:1,p:basePrice(m,p,true)};
    for(const s of l.steps){
     expect(s.price_minor/s.quantity).toBeLessThan(last.p/last.q);expect(s.price_minor).toBeGreaterThan(last.p);
     expect(roundUp(m,s.shown_minor)).toBe(s.shown_minor);
     expect(a.profit(s.quantity,s.price_minor)).toBeGreaterThanOrEqual(a.floor_minor);
     expect(a.profit(s.quantity,s.price_minor)).toBeGreaterThanOrEqual(a.profit(1,p));
     // «بدلًا من»: the singles in one order, delivery counted once.
-    expect(s.singles_shown_minor).toBe(s.quantity*basePrice(m,p,false,true)+FEE_IN_PRICE[m]);
+    expect(s.singles_shown_minor).toBe(s.quantity*basePrice(m,p,true)+DELIVERY_FEE[m]);
     expect(s.saving_minor).toBe(s.singles_shown_minor-s.shown_minor);
     last={q:s.quantity,p:s.price_minor};
    }
@@ -234,7 +226,7 @@ describe("the quantity ladder",()=>{
   const a=make("sa",10100,5000);
   expect(quantityLadder({...a,featured:false}).missing[0]!.reason).toBe("not_featured");
   expect(quantityLadder({...a,singles_only:true}).steps).toEqual([]);
-  expect(quantityLadder({...a,packs:[2]}).missing).toContainEqual({quantity:2,reason:"own_pack"});
+  expect(quantityLadder({...a,packs:[{quantity:2,price_minor:15000}]}).missing).toContainEqual({quantity:2,reason:"own_pack"});
   expect(quantityLadder({...a,profit:()=>0}).missing[0]!.reason).toBe("single_under_floor");
  });
 });
@@ -253,7 +245,7 @@ describe("the ad-product rule",()=>{
   expect(adProduct({...f,not_featured:true}).reasons).toEqual(["not_featured"]);
  });
  it("the tool compares delivered totals, ignores other Taager sellers and prints no supplier figure",()=>{
-  const row={store:"sa",sku:"X",title:"t",price_minor:20000,on_sale:true,not_featured:false,included:false,cost:"77.77",minimum:"99.55",
+  const row={store:"sa",sku:"X",title:"t",price_minor:20000,on_sale:true,not_featured:false,free_from:null,cost:"77.77",minimum:"99.55",
    competitors:[{price_minor:19000,delivery_minor:null,url:"https://www.noon.com/x",source:null},{price_minor:5000,delivery_minor:0,url:"https://souqwaffar.com/x",source:null}]};
   const [v]=verdicts([row]);
   expect(v).toMatchObject({ok:true,delivered:"228",cheapest:"218"});

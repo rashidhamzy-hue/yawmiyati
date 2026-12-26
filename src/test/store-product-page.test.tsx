@@ -11,7 +11,7 @@ vi.mock("../lib/store/public-catalog",async importOriginal=>{
  return {...original,fetchPublicCatalog:(...a:unknown[])=>catalogue(...(a as [])),fetchPublicDetail:vi.fn(async()=>null),fetchPublicSearch:vi.fn(async()=>[])};
 });
 const page:PublicProductPage={listing_id:"l1",category:"kitchen",title:"خفاقة حليب كهربائية",subtitle:"",description:"خفاقة يدوية.",bullets:["سهلة التنظيف"],benefit_line:"",in_box:["خفاقة"],how_to_use:[],specs:[],faq:[],
- seo:{title:"",description:""},images:[{id:"11111111-2222-3333-4444-555555555555.jpg",alt:"خفاقة"}],videos:[],quantity_offers:[],bundle:[],stock_signal:null,colours:[],sale:null,free_delivery:false,delivery_included:false};
+ seo:{title:"",description:""},images:[{id:"11111111-2222-3333-4444-555555555555.jpg",alt:"خفاقة"}],videos:[],quantity_offers:[],bundle:[],colours:[],sale:null};
 const seo:ProductSeo={listing_id:"l1",slug:"milk-frother-22929",title:"خفاقة حليب كهربائية",description:"وصف",price_minor:"10900",currency:"SAR",approved_category_slugs:["kitchen"],page};
 afterEach(()=>{cleanup();vi.unstubAllGlobals();catalogue.mockClear();});
 

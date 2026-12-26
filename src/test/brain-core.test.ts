@@ -4,7 +4,7 @@ import {describe,expect,it} from "vitest";
 import {MARKETS,decimalToMinor,minorToDecimal,usdToMinor} from "../../supabase/functions/_shared/brain/markets.ts";
 import {normalizeWoo,findVideos,flattenMeta} from "../../supabase/functions/_shared/brain/woo-normalize.ts";
 import {capabilityReport,economicsInputs,familyKey,heuristicMapping,offerKind,titleClaimedPieces} from "../../supabase/functions/_shared/brain/catalog-analysis.ts";
-import {decidePrice,expectedPerOrder,floorMinor,freeDeliveryThreshold,marginBps,marketReference,netPerDelivered,pricePoints,profitDelivered,quantityOffers,reprice,undeliveredCostPerDelivered} from "../../supabase/functions/_shared/brain/economics.ts";
+import {decidePrice,expectedPerOrder,floorMinor,marginBps,marketReference,netPerDelivered,pricePoints,profitDelivered,reprice,undeliveredCostPerDelivered} from "../../supabase/functions/_shared/brain/economics.ts";
 import {audienceCheck,mapCategory,prefilter,riskCheck,selectFinal,merchandise} from "../../supabase/functions/_shared/brain/selection.ts";
 import {costOf,extractJson,estimateMax} from "../../supabase/functions/_shared/brain/anthropic.ts";
 import {contentPrompt,evidenceRows,parseContent,parseResearch,isListingPage,parseMapping,researchPrompt} from "../../supabase/functions/_shared/brain/prompts.ts";
@@ -106,7 +106,7 @@ describe("Taager economics",()=>{
    {retailer:"noon",url:"https://noon.com/x",price_minor:13900,match:"exact",confidence:0.8}]});
   expect(d.state).toBe("priced");
   expect(d.price_minor!).toBeGreaterThan(4500);
-  expect(d.customer_total_minor).toBe(d.price_minor!+(d.delivery_included?0:2800));
+  expect(d.customer_total_minor).toBe(d.price_minor!+2800);
   expect(d.competitor_basis).toBe("exact");
   expect(d.profit_delivered_minor!).toBeGreaterThan(0);
   expect(decidePrice({inputs:{cost_minor:null,floor_minor:7900,suggested_minor:null},m:sa,competitors:[]}).state).toBe("blocked");
@@ -175,36 +175,26 @@ describe("margin band (owner rule, 28 Nov 2026)",()=>{
   expect(marketReference(ev,38000)).toMatchObject({basis:"exact",count:2,cheapest_minor:51900,cheapest_retailer:"souqwaffar"});
   const d=decidePrice({inputs:{cost_minor:38000,floor_minor:41000,suggested_minor:null},m:sa,competitors:ev});
   expect(d.state).toBe("priced");expect(d.competitor_basis).toBe("exact");
-  // Beating 519 at the door with the fee on top needs 449 (14% margin, under the band). Session 8: the price stays at
-  // the lowest in-band price, 499, and delivery goes INSIDE it: 499 at the door beats 519 and still keeps the band.
+  // Beating 519 at the door needs 449 (14% margin, under the band): the price stays at the lowest in-band price, 499
+  // (527 at the door), and the cheaper one is written down as an option.
   expect(d.price_minor).toBe(49900);expect(d.price_minor!).toBeGreaterThanOrEqual(41000);
-  expect(d.delivery_included).toBe(true);expect(d.customer_total_minor).toBe(49900);expect(d.positioning).toBe("cheaper");
-  expect(d.margin_on_price_pct!).toBeGreaterThanOrEqual(15);expect(d.below_band_option).toBeNull();
+  expect(d.customer_total_minor).toBe(49900+2800);expect(d.positioning).toBe("matched");
+  expect(d.margin_on_price_pct!).toBeGreaterThanOrEqual(15);expect(d.below_band_option).toMatchObject({price_minor:44900});
   // A shop selling it under our own cost is a different item or bait: it never sets the price.
   const bait=[...ev,{retailer:"cheap",url:"https://c.sa/1",price_minor:19900,match:"exact" as const,confidence:0.7,credible:false}];
   expect(marketReference(bait,38000).cheapest_minor).toBe(51900);
   // Without our cost to compare with (research cache), untrusted sellers stay out as before.
   expect(marketReference(ev).basis).toBe("similar");
  });
- it("at Taager's minimum and still dearer at the door: delivery goes inside the price when the floor and band survive (session 8)",()=>{
-  // Invented figures. Cost 150, Taager's minimum 229; a reseller lists it at 254 delivered (its listed price is its door total).
+ it("the shopper always pays the store's one fee on top: no price ever hides delivery (owner, 26 Dec 2026)",()=>{
+  // Invented figures. Cost 150, Taager's minimum 229; a reseller lists it at 254 delivered.
   const seller=(price:number)=>[{retailer:"reseller",url:"https://r.sa/ksa/product/x",price_minor:price,delivery_minor:0,match:"exact" as const,confidence:0.9,credible:true}];
-  const d=decidePrice({inputs:{cost_minor:15000,floor_minor:22900,suggested_minor:null},m:sa,competitors:seller(25400)});
-  // Fee on top: 229 + 28 = 257 > 254 and 219 is under Taager's minimum. Delivered: 239 (the dearest price point under 254 x 0.98).
-  expect(d).toMatchObject({state:"priced",price_minor:23900,delivery_included:true,customer_total_minor:23900,positioning:"cheaper",taager_position:"within"});
-  expect(d.profit_delivered_minor!).toBeGreaterThanOrEqual(1875);expect(d.margin_on_price_pct!).toBeGreaterThanOrEqual(15);
-  // The fee comes out of our profit: it earns less than 229 with the fee on top would, by less than the fee.
-  const onTop=netPerDelivered(22900,{cost_minor:15000,floor_minor:22900},sa,sa.defaultDeliveryRateBps);
-  expect(onTop-d.profit_delivered_minor!).toBeGreaterThan(0);expect(onTop-d.profit_delivered_minor!).toBeLessThan(2800);
-  // A thin product cannot afford it (cost 205: 229 delivered would earn under the floor): the fee stays on top, dearer and said so.
-  const thin=decidePrice({inputs:{cost_minor:20500,floor_minor:22900,suggested_minor:null},m:sa,competitors:seller(25400)});
-  expect(thin.delivery_included).toBe(false);expect(thin.positioning).toBe("dearer");expect(thin.price_minor!).toBeGreaterThanOrEqual(22900);
-  // A seller we already beat with the fee on top changes nothing.
-  const easy=decidePrice({inputs:{cost_minor:15000,floor_minor:22900,suggested_minor:null},m:sa,competitors:seller(29900)});
-  expect(easy.delivery_included).toBe(false);expect(easy.price_minor!+2800).toBeLessThanOrEqual(29900);
-  // reprice proposes the switch for a product now sold at 229 with the fee on top.
-  const r=reprice({inputs:{cost_minor:15000,floor_minor:22900,suggested_minor:null},m:sa,competitors:seller(25400),current_price_minor:22900,current_delivery_included:false});
-  expect(r).toMatchObject({action:"change",new_price_minor:23900,new_delivery_included:true});
+  for(const [cost,price] of [[15000,25400],[20500,25400],[15000,29900]] as const){
+   const d=decidePrice({inputs:{cost_minor:cost,floor_minor:22900,suggested_minor:null},m:sa,competitors:seller(price)});
+   expect(d.customer_total_minor).toBe(d.price_minor!+sa.shippingMinor);expect(d.price_minor!).toBeGreaterThanOrEqual(22900);
+   expect(d.profit_delivered_minor).toBe(netPerDelivered(d.price_minor!,{cost_minor:cost,floor_minor:22900},sa,sa.defaultDeliveryRateBps));
+   expect(d).not.toHaveProperty("delivery_included");
+  }
  });
  it("never proposes a new price under Taager's minimum (live camping chair, 2 Dec 2026)",()=>{
   // Taager: cost 60, minimum 90. The same chair sells for 90 elsewhere; the price step marks 79 "below_minimum".
@@ -232,14 +222,9 @@ describe("margin band (owner rule, 28 Nov 2026)",()=>{
   const waffar=at(5000,{retailer:"Souq Waffar",url:"https://www.souqwaffar.com/ksa/product/x/"});
   expect(waffar).toMatchObject({competitor_basis:"none",price_blocks_sales:false,taager_position:"within"});
  });
- it("spends room above the band on delivery included, not on a lower headline price",()=>{
+ it("room above the band is left for a quantity offer or a set",()=>{
   const d=decidePrice({inputs:{cost_minor:2000,floor_minor:4000,suggested_minor:null},m:sa,competitors:shops(14900,15900)});
-  expect(d.delivery_included).toBe(true);expect(inBand(d)).toBe(true);
-  expect(d.customer_total_minor).toBe(d.price_minor);expect(d.price_minor!).toBeLessThanOrEqual(Math.floor(14900*0.98));
-  expect(d.headroom_minor!).toBeGreaterThan(0);expect(d.notes.join(" ")).toMatch(/delivery included/);
-  // It earns more than the band's top price without delivery would.
-  const plain=netPerDelivered(4900,{cost_minor:2000,floor_minor:4000},sa,7500);
-  expect(d.profit_delivered_minor!).toBeGreaterThan(plain);
+  expect(inBand(d)).toBe(true);expect(d.headroom_minor!).toBeGreaterThan(0);expect(d.notes.join(" ")).toMatch(/quantity offer or a set/);
  });
  it("keeps the floor (Saudi US$5, elsewhere US$3) on every listing and writes the reason when that breaks the band",()=>{
   const cheap=decidePrice({inputs:{cost_minor:300,floor_minor:900,suggested_minor:null},m:sa,competitors:shops(3900,4900)});
@@ -268,15 +253,6 @@ describe("margin band (owner rule, 28 Nov 2026)",()=>{
   const wide=reprice({...base,current_price_minor:19900,inputs:{cost_minor:4500,floor_minor:7900,suggested_minor:null}});
   expect(wide.action).toBe("change");expect(wide.reason).toMatch(/outside the 15-50% band/);
   expect(reprice({...base,current_price_minor:7900,inputs:{cost_minor:null,floor_minor:null,suggested_minor:null}}).action).toBe("pause");
- });
-});
-
-describe("free delivery threshold",()=>{
- const sa=MARKETS.sa;
- it("proposes a free-delivery threshold only with enough products",()=>{
-  expect(freeDeliveryThreshold([{price_minor:9900,profit_delivered_minor:3000}],sa)).toBeNull();
-  const t=freeDeliveryThreshold(Array.from({length:10},(_,i)=>({price_minor:8900+i*1000,profit_delivered_minor:3000+i*200})),sa)!;
-  expect(t.threshold_minor%5000).toBe(0);expect(t.threshold_minor).toBeGreaterThan(8900);
  });
 });
 
@@ -535,27 +511,6 @@ describe("risk rules on real supplier wording",()=>{
   expect(rc("تابلت مزود بكيبورد شبيه الايفون i15 Pro").kills).toContain("counterfeit_brands");
   expect(rc("ساعة ذكية سامسونج").kills).toContain("counterfeit_brands");
   expect(rc("سرير قابل للطي").kills).toEqual([]);
- });
-});
-
-describe("quantity offers",()=>{
- it("offers 2 and 3 pieces cheaper than singles, never earning less than one single sale at full unit cost",()=>{
-  const offers=quantityOffers(19900,{cost_minor:7700,floor_minor:14000},MARKETS.sa);
-  expect(offers.map(o=>o.quantity)).toEqual([2,3]);
-  for(const o of offers){
-   expect(o.price_minor).toBeLessThan(o.quantity*19900);
-   expect(String(o.price_minor/100)).toMatch(/9$/);
-   expect(o.profit_delivered_minor).toBeGreaterThanOrEqual(profitDelivered(19900,{cost_minor:7700,floor_minor:14000},MARKETS.sa));
-   expect(o.price_minor).toBeGreaterThan(o.quantity*7700);
-  }
- });
- it("skips offers when the margin is too thin",()=>{
-  expect(quantityOffers(5900,{cost_minor:5200,floor_minor:5900},MARKETS.sa)).toEqual([]);
-  expect(quantityOffers(4000,{cost_minor:5000,floor_minor:null},MARKETS.sa)).toEqual([]);
- });
- it("is part of every priced decision",()=>{
-  const d=decidePrice({inputs:{cost_minor:4500,floor_minor:9900,suggested_minor:null},m:MARKETS.sa,competitors:[]});
-  expect(Array.isArray(d.quantity_offers)).toBe(true);
  });
 });
 

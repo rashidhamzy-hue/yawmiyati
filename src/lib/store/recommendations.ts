@@ -104,9 +104,9 @@ export function cartAddOns(inCart:readonly PublicListing[],rows:readonly PublicL
  const take=(sorted:readonly PublicListing[],n:number)=>{const out:PublicListing[]=[];for(const r of sorted){if(out.length>=n)break;if(!alike(r))out.push(r);}return out;};
  const usual=rows.filter(r=>fresh(r)&&cats.has(section(r)??"")&&BigInt(r.price_minor)<=dearest).sort((a,b)=>near(b)-near(a)||order(a)-order(b)||a.slug.localeCompare(b.slug));
  if(gapMinor<=0n)return take(usual,limit);
- // She is short of free delivery: first the cheapest pieces that count toward it AND close the gap on their own
+ // She is short of free delivery: first the cheapest pieces that close the gap on their own
  // (from her sections when there are any), then the usual suggestions. Never a piece that costs more than twice the gap.
- const closes=take(rows.filter(r=>fresh(r)&&r.free_delivery===true&&BigInt(r.price_minor)>=gapMinor&&BigInt(r.price_minor)<=gapMinor*2n)
+ const closes=take(rows.filter(r=>fresh(r)&&BigInt(r.price_minor)>=gapMinor&&BigInt(r.price_minor)<=gapMinor*2n)
   .sort((a,b)=>near(b)-near(a)||Number(BigInt(a.price_minor)-BigInt(b.price_minor))||a.slug.localeCompare(b.slug)),Math.min(2,limit));
  const taken=new Set(closes.map(r=>r.listing_id));
  return [...closes,...take(usual,limit+closes.length).filter(r=>!taken.has(r.listing_id))].slice(0,limit);

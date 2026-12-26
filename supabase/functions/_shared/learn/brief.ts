@@ -8,7 +8,7 @@ import type { SeasonPlan } from "./seasonal.ts";
 import type { RulesBrief } from "../brain/taager-facts.ts";
 
 export type BriefProduct = { listing_id: string; slug: string; title: string; visible: boolean; hidden_reason: string | null; price_minor: number; cost_minor: number | null; floor_minor: number | null;
-  cheapest_minor: number | null; median_minor: number | null; counts: ProductCounts; delivery_included?: boolean; has_video?: boolean; image?: string | null };
+  cheapest_minor: number | null; median_minor: number | null; counts: ProductCounts; has_video?: boolean; image?: string | null };
 export type BriefInput = {
   market: Market; m: MarketFacts; day: string; window_days: number; planningDeliveryBps: number;
   products: BriefProduct[]; yesterday: BriefProduct[];
@@ -25,7 +25,7 @@ export type BriefInput = {
   taager_rules?: RulesBrief | null;
 };
 export type DailyOffersBrief = {
-  for_day: string; proposed: number; by_kind: { taager_sale: number; quantity: number; markdown: number; free_delivery?: number }; waiting: number; approved_tomorrow: number; live_today: number;
+  for_day: string; proposed: number; waiting: number; approved_tomorrow: number; live_today: number;
   autopilot_approved: number | null; note: string | null;
   stats: { day: string; offers: number; views: number; clicks: number; add_to_cart: number; orders: number; revenue_usd: number }[];
 };
@@ -53,7 +53,6 @@ const HIDDEN: Record<string, string> = { out_of_stock: "out of stock at Taager",
 /** The angle an ad should take for a product, from what shoppers did with it. */
 function angle(p: BriefProduct, m: MarketFacts): string {
   const r = productRates(p.counts, m);
-  if (p.delivery_included) return "Delivery included: the price she sees is what she pays at the door.";
   if (p.cheapest_minor !== null && p.price_minor + m.shippingMinor < p.cheapest_minor) return "Value: cheaper at the door than other shops, cash on delivery.";
   if ((r.add_to_cart_pct ?? 0) >= 8) return "Desire: shoppers who see it want it; show it in use, one clear benefit.";
   return "Problem and solution: show the everyday problem it solves in the first second.";
@@ -63,15 +62,15 @@ export function buildBrief(i: BriefInput): Brief {
   const { m } = i;
   const judged = i.products.filter((p) => p.visible).map((p) => {
     // The owner's margin figure: per delivered order after cost, Saudi VAT, undelivered orders (and the fee when delivery is included).
-    const net = p.cost_minor === null ? null : netPerDelivered(p.price_minor, { cost_minor: p.cost_minor, floor_minor: p.floor_minor }, m, i.planningDeliveryBps, !!p.delivery_included);
+    const net = p.cost_minor === null ? null : netPerDelivered(p.price_minor, { cost_minor: p.cost_minor, floor_minor: p.floor_minor }, m, i.planningDeliveryBps);
     const marginPct = net === null ? null : Math.round(marginBps(net, p.price_minor) / 10) / 10;
-    const v = productVerdict(p.counts, m, { planningDeliveryBps: i.planningDeliveryBps, marginPct, doorTotalMinor: p.price_minor + (p.delivery_included ? 0 : m.shippingMinor), cheapestMinor: p.cheapest_minor, medianMinor: p.median_minor });
+    const v = productVerdict(p.counts, m, { planningDeliveryBps: i.planningDeliveryBps, marginPct, doorTotalMinor: p.price_minor + m.shippingMinor, cheapestMinor: p.cheapest_minor, medianMinor: p.median_minor });
     return { p, v, marginPct, rates: productRates(p.counts, m) };
   });
   const by = (verdict: Verdict) => judged.filter((x) => x.v.verdict === verdict);
   const push: AdBrief[] = by("push_in_ads").sort((a, b) => (b.rates.add_to_cart_pct ?? 0) * (b.marginPct ?? 0) - (a.rates.add_to_cart_pct ?? 0) * (a.marginPct ?? 0)).slice(0, 5).map(({ p, v }) => ({
     listing_id: p.listing_id, slug: p.slug, title: p.title, angle: angle(p, m), creative: p.has_video ? "Use the product video (first 3 seconds must show the product in use)." : "Use the first clean product picture; a short video would do better if you can film one.",
-    show_price_usd: usd(p.price_minor, m), show_offer: p.delivery_included ? "Delivery included" : "Price + cash on delivery", target_country: m.countryName, why: v.why }));
+    show_price_usd: usd(p.price_minor, m), show_offer: "Price + cash on delivery", target_country: m.countryName, why: v.why }));
   const top = [...i.yesterday].filter((p) => p.counts.orders > 0).sort((a, b) => b.counts.orders - a.counts.orders).slice(0, 5)
     .map((p) => ({ title: p.title, orders: p.counts.orders, delivered: p.counts.delivered, profit_usd: usd(p.counts.profit_delivered_minor, m) }));
   const reasons: Record<string, number> = {};

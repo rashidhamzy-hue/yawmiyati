@@ -17,12 +17,10 @@ const base={
  nothingFits:"لم أجد بين منتجاتنا ما يطابق طلبك الآن. جرّب كلمة أخرى أو تصفّح الأقسام.",
  nothingInBudget:(amount:string)=>"لم أجد منتجًا يطابق طلبك في حدود "+amount+". تصفّح الأقسام أو غيّر السعر.",
  askMore:"أخبرني لمن الهدية أو ما الذي تحتاج إليه، وسأقترح عليك من المنتجات المتاحة.",
- offerHint:"سعر أقل عند شراء أكثر من قطعة",setHint:"طقم",deliveryFreeHint:"التوصيل مجاني مع هذا المنتج",newHint:"جديد",
+ offerHint:"سعر أقل عند شراء أكثر من قطعة",setHint:"طقم",newHint:"جديد",
  sectionsLead:`أقسام ${B}:`,offersLead:"تجد العروض والأطقم الحالية في صفحة العروض.",offersLink:"صفحة العروض",
- freeDeliveryYes:(amount:string)=>"التوصيل مجاني عندما يبلغ مجموع المنتجات المؤهّلة للتوصيل المجاني في سلتك "+amount+".",freeDeliveryNo:"لا يوجد عرض توصيل مجاني الآن.",
+ freeDeliveryYes:(amount:string)=>"التوصيل مجاني للطلبات من "+amount+"، وكل المنتجات تدخل في الحساب.",freeDeliveryNo:"لا يوجد عرض توصيل مجاني الآن.",
  callAnswer:"بعد إرسال الطلب نتصل بك على رقمك لتأكيده، ولا يُشحن الطلب قبل التأكيد.",
- // Egypt: the fee to one named destination (the amount arrives as a counted noun: «95 جنيهًا»).
- feeTo:(place:string,amount:string)=>"رسوم التوصيل إلى "+place+" "+amount+".",
  priceWhere:"يظهر سعر كل منتج في صفحته بعملة المتجر. لا أذكر سعرًا أو خصمًا غير المعروض هناك.",
  dontKnow:"لا أعرف إجابة مؤكّدة عن هذا. يمكنني مساعدتك في المنتجات والدفع والتوصيل والاسترجاع.",
  // Owner, 25 Dec 2026: the one answer to a question about pain, illness, treatment, medicine, pregnancy or weight. No product follows it.

@@ -49,7 +49,7 @@ begin
     join (select *, row_number() over (order by sku) rn from public.brain_listings where store_code = m and sku like 'SCALE%') b on b.rn = a.rn + 100
     where a.rn between 50 and 55;
     insert into public.store_offers(store_code, kind, price_minor, status, decided_at, meta)
-    select m, 'free_delivery', f.delivery_fee_minor * 12, 'approved', now(), '{"min_margin_bps":2500}' from public.store_commerce_facts f where f.store_code = m
+    select m, 'free_delivery', f.delivery_fee_minor * 12, 'approved', now(), '{}' from public.store_commerce_facts f where f.store_code = m
     on conflict do nothing;
     today := public.store_day(m);
     insert into public.store_daily_offers(store_code, offer_day, kind, listing_id, price_minor, position, status, decided_at, decided_via)

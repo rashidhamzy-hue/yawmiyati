@@ -14,16 +14,15 @@ export const SECTION_PAGE=16;
 /** `?page=N` on a section address: a whole number from 2 up names a later page; anything else is the first page. */
 export const sectionPageNumber=(value:unknown):number=>{const n=typeof value==="number"?value:typeof value==="string"&&/^\d{1,4}$/.test(value)?Number(value):1;return Number.isInteger(n)&&n>=2&&n<=9999?n:1;};
 /**
- * "On offer" on a card means something the shopper gets today without doing anything: a lower price that is running now,
- * or delivery inside the price. A quantity deal (296 of 343 Saudi products have one) is not counted here: nearly every
- * product would be "on offer" and the filter would say nothing.
+ * "On offer" on a card means something the shopper gets today without doing anything: a lower price that is running now.
+ * A quantity deal (296 of 343 Saudi products have one) is not counted here: nearly every product would be "on offer" and the filter would say nothing.
  */
-export const onOffer=(row:PublicListing):boolean=>!!row.sale||row.delivery_included===true;
+export const onOffer=(row:PublicListing):boolean=>!!row.sale;
 /** The supplier's product number at the end of a slug: a higher number was introduced later. 0 when the slug has none. */
 export const supplierNumber=(slug:string):number=>{const m=/-(\d{1,9})$/.exec(slug);return m?Number(m[1]):0;};
 const price=listingShown;
-/** Offers first: a running lower price, then delivery inside the price, then a quantity deal, then everything else. */
-const offerTier=(row:PublicListing)=>row.sale?0:row.delivery_included?1:row.offer?2:3;
+/** Offers first: a running lower price, then a quantity deal, then everything else. */
+const offerTier=(row:PublicListing)=>row.sale?0:row.offer?1:2;
 export function sortSection(rows:readonly PublicListing[],sort:SectionSort):PublicListing[]{
  const keyed=rows.map((row,i)=>({row,i}));
  const by=(cmp:(a:PublicListing,b:PublicListing)=>number)=>keyed.sort((a,b)=>cmp(a.row,b.row)||a.i-b.i).map(x=>x.row);

@@ -1,7 +1,8 @@
 import {paymentAnswer, paymentLabel, paymentStrip} from "../../../supabase/functions/_shared/payment-policy";
 import type {MarketCode} from "./markets";
 import {marketLocal} from "./market-local";
-import {marketIdentity} from "./market-identity";
+import {formatMoney} from "./money";
+import {DELIVERY_FEE,hasFreeDelivery} from "../../../supabase/functions/_shared/pricing/offer-rules";
 import {brandStore} from "../brand";
 import {deliveredOn} from "../../../supabase/functions/_shared/pricing/switch";
 
@@ -22,10 +23,10 @@ export type CustomerServiceCopy={
  readonly returnsShort:string;
  /** A local rule she must know before she sends the order (shown on the order form), or "" (8 Dec 2026: Egypt's parcels cannot be opened before payment). */
  readonly orderNote:string;
- /** The delivery fee in its shortest form, with the currency label of the price tags («التوصيل 28 ر.س»): the same fee as `shipping`. */
+ /** The delivery fee in its shortest form, with the currency label of the price tags («التوصيل 28 ر.س لكل طلب»): the same fee as `shipping`. */
  readonly shippingStrip:string;
- /** The strip above the header on every page (25 Dec 2026): how the shopper pays and what delivery costs. One 11 px line, so it uses the short fee. Owner, 26 Dec 2026: it says «الدفع نقدًا عند الاستلام». */
- readonly topStrip:string;
+ /** What delivery costs and how the shopper pays, without the free-delivery amount: the store chooser's line, and the strip while no amount is known. Every page's strip is `topStrip()` below. */
+ readonly topStripShort:string;
  readonly tracking:string;
  readonly confirmation:string;
  readonly paymentHeading:string;
@@ -65,8 +66,6 @@ export type CustomerServiceCopy={
  * a usual time, never a promise and never "guaranteed". Oman and Iraq: the record gives no time, so none is shown.
  */
 /** Local facts only: what delivery costs, how long it takes, and how returns work in each country. */
-/** The fee's figure for the strip, as in `shipping` above; Egypt's is its lowest fee, so it says «من». */
-const stripFee:Record<MarketCode,string>={sa:"28",ae:"19",om:"3",eg:"من 95",iq:"7,000"};
 const facts:Record<MarketCode,{shipping:string;delivery:string;deliveryShort:string;returns:string;shippingShort:string;returnsShort:string;orderNote:string}>={
  sa:{
   shipping:"رسوم التوصيل داخل السعودية 28 ريالًا للطلب كله.",
@@ -90,11 +89,11 @@ const facts:Record<MarketCode,{shipping:string;delivery:string;deliveryShort:str
   shippingShort:"3 ريالات عُمانية للطلب كله",returnsShort:"للمعيب أو المختلف خلال 15 يومًا",orderNote:"",
  },
  eg:{
-  shipping:"رسوم التوصيل 95 جنيهًا للقاهرة والجيزة والإسكندرية، و100 أو 105 جنيهات لبقية الوجهات، وتجد قائمتها في صفحة «الدفع والتوصيل والاسترجاع». تُحسب الرسوم مرة واحدة للطلب كله.",
+  shipping:"رسوم التوصيل إلى جميع محافظات مصر 105 جنيهات للطلب كله.",
   delivery:"بعد تأكيد الطلب، يصل عادةً خلال يومَي عمل في القاهرة والجيزة والإسكندرية، وخلال 3 أيام عمل في الوجه البحري والقليوبية، وخلال يومين إلى 5 أيام عمل في بقية الوجهات.",
   deliveryShort:"يصل الطلب عادةً خلال يومين إلى 5 أيام عمل",
   returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 14 يومًا من استلام الطلب. احتفظ برقم الطلب. لا يمكن فتح الطرد قبل الدفع.",
-  shippingShort:"من 95 جنيهًا للطلب كله",returnsShort:"للمعيب أو المختلف خلال 14 يومًا",orderNote:"لا يمكن فتح الطرد قبل الدفع.",
+  shippingShort:"105 جنيهات للطلب كله",returnsShort:"للمعيب أو المختلف خلال 14 يومًا",orderNote:"لا يمكن فتح الطرد قبل الدفع.",
  },
  iq:{
   shipping:"رسوم التوصيل داخل العراق 7,000 دينار عراقي للطلب كله.",
@@ -106,21 +105,23 @@ const facts:Record<MarketCode,{shipping:string;delivery:string;deliveryShort:str
 };
 /**
  * A store whose prices include delivery (pricing/switch.ts, off; owner, 26 Dec 2026): the same fee, said the way it is
- * charged there. The amounts are the ones the cart takes off (delivered.ts FEE_IN_PRICE), as in the fee sentences above.
+ * charged there. The amounts are the ones the cart takes off (offer-rules.ts DELIVERY_FEE), as in the fee sentences above.
  */
 const once=(each:string)=>" وإذا طلبت أكثر من منتج نحسب التوصيل مرة واحدة: نخصم "+each+" عن كل منتج بعد الأول.";
 const deliveredFacts:Record<MarketCode,{shipping:string}>={
  sa:{shipping:"أسعارنا شاملة التوصيل داخل السعودية."+once("28 ريالًا")},
  ae:{shipping:"أسعارنا شاملة التوصيل داخل الإمارات."+once("19 درهمًا")},
  om:{shipping:"أسعارنا شاملة التوصيل داخل عُمان."+once("3 ريالات عُمانية")},
- eg:{shipping:"أسعارنا شاملة التوصيل إلى جميع المحافظات."+once("105 جنيهات")+" وإذا كان التوصيل إلى محافظتك أقل نخصم الفرق أيضًا."},
+ eg:{shipping:"أسعارنا شاملة التوصيل إلى جميع المحافظات."+once("105 جنيهات")},
  iq:{shipping:"أسعارنا شاملة التوصيل داخل العراق."+once("7,000 دينار عراقي")},
 };
-const deliveredWords=(market:MarketCode)=>deliveredOn(market)?{...deliveredFacts[market],shippingShort:"ضمن سعر المنتج",shippingStrip:"السعر شامل التوصيل",topStrip:paymentStrip+" · الأسعار شاملة التوصيل",shippingHeading:"التوصيل"}:{};
+const deliveredWords=(market:MarketCode)=>deliveredOn(market)?{...deliveredFacts[market],shippingShort:"ضمن سعر المنتج",shippingStrip:"السعر شامل التوصيل",topStripShort:"الأسعار شاملة التوصيل · "+paymentStrip,shippingHeading:"التوصيل"}:{};
+/** The figure is the fee the cart and the order charge (pricing/offer-rules.ts), written like every price. */
+const perOrder=(market:MarketCode)=>"التوصيل "+formatMoney(BigInt(DELIVERY_FEE[market]),market)+" لكل طلب";
 const build=(market:MarketCode):CustomerServiceCopy=>({
  payment:paymentAnswer,...facts[market],
- shippingStrip:"التوصيل "+stripFee[market]+" "+marketIdentity[market].currencyLabel,
- topStrip:paymentStrip+" · التوصيل "+stripFee[market]+" "+marketIdentity[market].currencyLabel,
+ shippingStrip:perOrder(market),
+ topStripShort:perOrder(market)+" · "+paymentStrip,
  // No order-tracking page exists yet (8 Dec 2026): never promise one. What is true: the confirmation call, and the order number she sees.
  tracking:"بعد إرسال الطلب نتصل بك لتأكيده قبل الشحن. احتفظ برقم الطلب الذي يظهر لك بعد إرساله لأي سؤال عنه.",
  confirmation:"راجع المنتج والكمية والعنوان ورقم "+marketLocal[market].phone+" قبل إرسال الطلب.",
@@ -130,3 +131,13 @@ const build=(market:MarketCode):CustomerServiceCopy=>({
  ...deliveredWords(market),
 });
 export const customerServiceCopy:Readonly<Record<MarketCode,CustomerServiceCopy>>={sa:build("sa"),ae:build("ae"),om:build("om"),eg:build("eg"),iq:build("iq")};
+/** «مجاني للطلبات من 319 ر.س»: the store's live amount (minor units), or "" while the store has none. */
+export const freeFromWords=(market:MarketCode,threshold:number|null):string=>threshold!==null&&hasFreeDelivery(market)?"مجاني للطلبات من "+formatMoney(BigInt(threshold),market):"";
+/**
+ * The strip above the header on every page (owner, 26 Dec 2026): «التوصيل X لكل طلب · مجاني للطلبات من Y · الدفع نقدًا عند
+ * الاستلام»; where prices include delivery, «الأسعار شاملة التوصيل · الدفع نقدًا عند الاستلام». `threshold`: the live amount.
+ */
+export function topStrip(market:MarketCode,threshold:number|null):string{
+ const free=freeFromWords(market,threshold);
+ return free?[perOrder(market),free,paymentStrip].join(" · "):customerServiceCopy[market].topStripShort;
+}

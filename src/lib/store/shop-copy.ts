@@ -40,21 +40,15 @@ const build=(market:MarketCode)=>{
  cartTitle:"سلتك",cartEmptyTitle:"سلتك فارغة",cartEmptyBody:"تصفّح الأقسام واختر ما يناسبك.",startShopping:"تسوّق الآن",
  remove:"حذف",increase:"زيادة الكمية",decrease:"تقليل الكمية",unavailable:"غير متاح الآن",removeUnavailable:"احذف المنتجات غير المتاحة للمتابعة",
  addSecond:(amount:string)=>"أضف قطعة ثانية ووفّر "+amount,youSave:"وفّرت",subtotal:"المنتجات",delivery:"التوصيل",deliveryFree:"مجاني",
- deliveryByDestination:"حسب "+region,deliveryFromAmount:(amount:string)=>"من "+amount+" حسب "+region,plusDelivery:(amount:string)=>"التوصيل "+amount,
+ // Under a price (owner, 26 Dec 2026): what delivery adds, or that this order already ships free.
+ plusDelivery:(amount:string)=>"+ التوصيل "+amount+" لكل طلب",plusDeliveryShort:(amount:string)=>"+ التوصيل "+amount,deliveryFreeNow:"التوصيل مجاني لهذا الطلب",
  // Product page, while ordering is not open: one calm line under the buttons (the cart says the same in full).
- orderingSoonShort:"الطلب يُفتح قريبًا، واختياراتك تبقى في سلتك.",totalAtDoor:"المجموع عند الاستلام",totalBeforeDelivery:"المجموع قبل التوصيل",
- freeDeliveryLeft:(amount:string)=>"بقي "+amount+" لتحصل على توصيل مجاني",freeDeliveryReached:"حصل طلبك على توصيل مجاني",freeDeliveryProgress:"التقدّم نحو التوصيل المجاني",
- freeDeliveryWithChoice:"مع هذا الاختيار يصبح توصيل طلبك مجانيًا",freeDeliveryLeftWithChoice:(amount:string)=>"مع هذا الاختيار يبقى "+amount+" لتحصل على توصيل مجاني",
+ orderingSoonShort:"الطلب يُفتح قريبًا، واختياراتك تبقى في سلتك.",totalAtDoor:"المجموع عند الاستلام",
+ freeDeliveryLeft:(amount:string)=>"باقي "+amount+" للتوصيل المجاني",freeDeliveryReached:"طلبك مؤهّل للتوصيل المجاني",freeDeliveryProgress:"التقدّم نحو التوصيل المجاني",
+ freeDeliveryWithChoice:"مع هذا الاختيار يصبح طلبك مؤهّلًا للتوصيل المجاني",freeDeliveryLeftWithChoice:(amount:string)=>"مع هذا الاختيار باقي "+amount+" للتوصيل المجاني",
  addToCartNamed:(title:string)=>"أضف "+title+" إلى سلتك",reachesFreeDelivery:"يكمل التوصيل المجاني",
- freeDeliveryPartial:"بعض ما في سلتك لا يدخل في حساب التوصيل المجاني.",
  // Stores whose prices include delivery (pricing/switch.ts; owner, 26 Dec 2026). «مرة واحدة»: the fee of every product after the first comes off.
- withDelivery:"شامل التوصيل",deliveryInPrice:"ضمن السعر",deliveryOnce:"التوصيل مرة واحدة",deliveryRegionOff:"فرق التوصيل لهذه المحافظة",deliveryFreeOff:"توصيل مجاني لهذا الطلب",
- deliveryIncludedChip:"توصيل مجاني",deliveryIncludedNote:"التوصيل مجاني مع هذا المنتج، وتدفع سعره فقط عند الاستلام.",
- offerUntil:(date:string)=>"العرض حتى "+date,
- // A lower price whose usual price is not shown (it has not been charged long enough to be quoted) is never called an "offer".
- priceUntil:(date:string)=>"بهذا السعر حتى "+date,
- // The one countdown line: built ONLY from an approved offer's real end date (language guard: REAL_END_DATE_KEY).
- offerEndsIn:(days:number,hours:number)=>days>=2?"ينتهي العرض بعد "+counted(days,NOUNS.day,true):days===1?(hours>=1?"ينتهي العرض بعد يوم و"+counted(hours,NOUNS.hour,true):"ينتهي العرض بعد يوم واحد"):hours>=1?"ينتهي العرض بعد "+counted(hours,NOUNS.hour,true):"ينتهي العرض بعد أقل من ساعة",
+ withDelivery:"شامل التوصيل",deliveryInPrice:"ضمن السعر",deliveryOnce:"التوصيل مرة واحدة",
  newChip:"جديد",newShelfTitle:"أُضيف حديثًا",trendingShelfTitle:`من اختيارات ${B}`,setPieces:(n:number)=>counted(n,NOUNS.piece)+" معًا",
  // While the owner has not opened ordering in this store: one calm line at the top of the cart, and no order button.
  orderingSoon:"الطلب من هذا المتجر يُفتح قريبًا. اختياراتك تبقى في سلتك على هذا المتصفّح.",
@@ -70,21 +64,21 @@ const build=(market:MarketCode)=>{
  // The home page's three promise cards (6 Dec 2026): one short line under each title.
  payCallShort:"نتصل بك قبل الشحن",
  setChip:`طقم ${B}`,setContains:"يحتوي الطقم على",addSet:"أضف الطقم",
- // Daily offers: the section is named after the day; the countdown is to the real end (midnight in the market).
- dailyTitle:(day:string)=>"عروض "+day,dailyNav:"عروض اليوم",dailyIntro:"عروض هذا اليوم، وتنتهي عند منتصف الليل.",
- dailySeeAll:"كل عروض اليوم",priceToday:"سعر اليوم",dailyFreeDelivery:"توصيل مجاني اليوم",dailyOff:(pct:number)=>"-"+pct+"%",
+ // Daily offers: the section is named after the day. No countdown and no end time (owner, 26 Dec 2026).
+ dailyTitle:(day:string)=>"عروض "+day,dailyNav:"عروض اليوم",dailyIntro:"أسعار أقل اليوم على منتجات مختارة.",
+ dailySeeAll:"كل عروض اليوم",priceToday:"سعر اليوم",dailyOff:(pct:number)=>"-"+pct+"%",
  colourLabel:"اللون",
  colourNames:{black:"أسود",white:"أبيض",red:"أحمر",blue:"أزرق",pink:"زهري",grey:"رمادي",beige:"بيج",brown:"بني",green:"أخضر",gold:"ذهبي",silver:"فضي",purple:"بنفسجي",navy:"كحلي"} as Record<ColourKey,string>,
- dailyEndsIn:(hours:number,minutes:number)=>hours>=1?"تنتهي العروض بعد "+counted(hours,NOUNS.hour,true)+(minutes>=1?" و"+counted(minutes,NOUNS.minute,true):""):minutes>=1?"تنتهي العروض بعد "+counted(minutes,NOUNS.minute,true):"تنتهي العروض بعد أقل من دقيقة",
- dailyQuantity:(n:number,amount:string)=>counted(n,NOUNS.piece)+" بسعر "+amount,
  dailyEmptyTitle:"لا توجد عروض لهذا اليوم",dailyEmptyBody:"تتجدّد عروض اليوم عند منتصف الليل. تصفّح الأطقم وبقية العروض.",
  offersNav:"العروض",offersTitle:"العروض والأطقم",offersIntro:"أطقم جاهزة وأسعار أقل عند شراء أكثر من قطعة.",
  ourSetsTitle:`أطقم ${B}`,readySetsTitle:"أطقم جاهزة",quantityDealsTitle:"وفّر عند شراء أكثر من قطعة",
  offersEmptyTitle:"لا توجد عروض الآن",offersEmptyBody:"تصفّح كل المنتجات، وستظهر العروض هنا عند توفّرها.",
- freeDeliveryFrom:(amount:string)=>"توصيل مجاني من "+amount+" للمنتجات المؤهّلة",setNotFoundTitle:"هذا الطقم غير متاح الآن",insteadOf:(amount:string)=>"بدلًا من "+amount,
+ freeDeliveryFrom:(amount:string)=>"التوصيل مجاني للطلبات من "+amount,setNotFoundTitle:"هذا الطقم غير متاح الآن",insteadOf:(amount:string)=>"بدل "+amount,
  orderNow:"اطلب الآن",addToCart:"أضف إلى السلة",addedToCart:"تمت الإضافة إلى السلة",viewCart:"عرض السلة",cart:"السلة",
  chooseQuantity:"اختر الكمية",onePiece:"قطعة واحدة",twoPieces:"قطعتان",pieces:(n:number)=>counted(n,NOUNS.piece),
- save:(amount:string)=>"وفّر "+amount,bestValue:"أقل سعر للقطعة",
+ save:(amount:string)=>"وفّر "+amount,setSave:(amount:string)=>"وفّر "+amount+" مقارنة بشراء القطع منفردة",
+ // The quantity ladder: «2 بـ 199 ر.س بدل 218 ر.س», against the same pieces bought one by one in one order.
+ ladderFor:(n:number)=>n+" بـ ",bestValue:"أقل سعر للقطعة",
  enlargePhoto:"تكبير الصورة",closePhoto:"إغلاق الصورة",benefitsTitle:"أبرز المزايا",serviceFacts:"الدفع والتوصيل والاسترجاع",serviceMore:"تفاصيل التوصيل والاسترجاع",
  gallery:"صور المنتج",photo:(i:number,n:number)=>"الصورة "+i+" من "+n,video:"فيديو المنتج",watchVideo:"شاهد الفيديو",
  // Order form answers from the order-quality filter (the same rule for every customer; never names a reason or a person).
