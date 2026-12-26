@@ -37,7 +37,7 @@ for l in json.load(open(f"{W}/wc/lst.json")):
 out = []
 for r in rows:
     p = pr.get(r["id"]); r = dict(r)
-    if p and p.get("out"): r = {"id": r["id"], "decision": "out", "code": p["out"], "reason": f"Even Taager's maximum price ({p['max']}) cannot earn the profit floor." if "max" in p else "So cheap that the lowest price that earns the profit floor carries a margin over the 70% limit.", "page": r["page"], "picture": r["picture"], "gallery": r.get("gallery")}
+    if p and p.get("out"): r = {"id": r["id"], "decision": "out", "code": p["out"], "reason": f"Even Taager's maximum price cannot earn the profit floor." if "max" in p else "So cheap that the lowest price that earns the profit floor carries a margin over the 70% limit.", "page": r["page"], "picture": r["picture"], "gallery": r.get("gallery")}
     elif p: r.update({k: p[k] for k in ("price_minor", "not_featured", "why", "singles_only") if k in p})
     if r["decision"] == "in" and r.pop("off_shelves", None):  # set by hand in the results: a product that may be sold but not shown on shelves
         r["not_featured"] = True; r["why"] = [*(r.get("why") or []), "off_shelves"]
@@ -45,6 +45,8 @@ for r in rows:
         q = r["picture"]["parts"]
         if len(q) == 1 and q[0].get("n", 1) == 1 and q[0]["photo"] in seen: print("SAME PHOTO as", seen[q[0]["photo"]], r["id"])
     out.append(r)
+sys.path.insert(0, f"{R}/scripts/prep"); from scrub import clean
+out = [clean(r) for r in out]  # the repository is public: no Taager figure leaves the working copy
 json.dump(out, open(f"{R}/docs/handoff/session-22/{m}-{n}.json", "w"), ensure_ascii=False, separators=(",", ":"))
 for r in out:
     if r["decision"] == "in" and re.search(r"التوصيل[^\n]{0,40}غير متوفر", json.dumps(D[r["id"]], ensure_ascii=False)) and "أربيل" not in json.dumps(r["page"]["faq"], ensure_ascii=False): print("DELIVERY LIMIT not on the page", r["id"])
