@@ -58,19 +58,34 @@ function template(store,kind){
  }
  return templates.get(id);
 }
+// The small folder (catalogue in pages): any product of those pages gets a derived page too, with its own picture, so a
+// walk can open the cheapest or the dearest product of a store and not only the two that have a page file.
+const paged=new Map();
+function pagedRow(store,slug){
+ if(!/^[a-z]{2}$/.test(String(store)))return undefined;
+ if(!paged.has(store))paged.set(store,new Map(readdirSync(dir).filter(f=>new RegExp(`^public_catalog\\.${store}\\.\\d+\\.json$`).test(f)).flatMap(f=>JSON.parse(readFileSync(join(dir,f),"utf8"))).map(r=>[r.slug,r])));
+ return paged.get(store).get(slug);
+}
+// A product of the day's offers that is on none of the catalogue pages: its row is made from the offer itself (today's price as a running lower price).
+function dailyRow(store,slug){
+ const o=(read(`public_daily_offers.${store}.json`)?.offers??[]).find(x=>x.slug===slug),any=paged.get(store)?.values().next().value;
+ return o?{listing_id:o.listing_id,slug:o.slug,title:o.title,image:o.image??null,currency:any?.currency,approved_category_slugs:o.category?[o.category]:[],offer:false,
+  price_minor:String(o.was_price_minor??o.price_minor),sale_price_minor:o.was_price_minor?o.price_minor:null,was_price_minor:o.was_price_minor??null}:undefined;
+}
+const anyRow=(store,slug)=>wholeCatalog(store)?.bySlug.get(slug)??pagedRow(store,slug)??dailyRow(store,slug);
 function derivedPage(store,slug){
- const r=wholeCatalog(store)?.bySlug.get(slug),t=template(store,"public_product_page");
+ const r=anyRow(store,slug),t=template(store,"public_product_page");
  if(!r||!t)return null;
  const price=Number(r.price_minor),step=price>=1e6?500_000:price>=5_000?1000:500;
  const round=v=>Math.max(step,Math.round(v/step)*step);
  return {...t,listing_id:r.listing_id,category:r.approved_category_slugs?.[0]??null,videos:[],colours:null,bundle:[],
-  images:[0,1,2].map(i=>({id:localId(r.slug+":"+i),alt:r.title})),
+  images:!wholeCatalog(store)&&r.image?[{id:r.image,alt:r.title}]:[0,1,2].map(i=>({id:localId(r.slug+":"+i),alt:r.title})),
   sale:r.sale_price_minor?{price_minor:r.sale_price_minor,ends_at:soon(),was_price_minor:r.was_price_minor??null}:null,
   quantity_offers:r.offer?[{quantity:2,price_minor:round(price*1.8)},{quantity:3,price_minor:round(price*2.5)}]:[],
   page:{...t.page,title:r.title,seo:{...t.page.seo,title:r.title.slice(0,60)}}};
 }
 function derivedDetail(store,slug){
- const r=wholeCatalog(store)?.bySlug.get(slug),t=template(store,"public_catalog_detail");
+ const r=anyRow(store,slug),t=template(store,"public_catalog_detail");
  if(!r)return null;
  return [{listing_id:r.listing_id,slug:r.slug,title:r.title,description:t?.[0]?.description??r.title,price_minor:r.price_minor,currency:r.currency}];
 }

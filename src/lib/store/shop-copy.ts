@@ -35,13 +35,13 @@ const build=(market:MarketCode)=>{
  sortNewest:"الأحدث",sortOffers:"العروض أولًا",filterOffers:"عليه عرض",
  filter:"تصفية",searchInSection:"ابحث في هذا القسم",priceFrom:"السعر من",priceTo:"السعر إلى",priceRangeError:"تحقّق من نطاق السعر.",
  productsCount:(n:number)=>counted(n,NOUNS.product),
- completeSet:"أكمل الطقم",completeSetHint:"قطع تناسب اختيارك",addOne:"أضف",addedOne:"تمت الإضافة",
+ completeSet:"أكمل الطقم",goesWith:"يناسب هذا المنتج",completeSetHint:"قطع تناسب اختيارك",addOne:"أضف",addedOne:"تمت الإضافة",
  relatedTitle:"قد يعجبك أيضًا",viewedTitle:"شاهدتها مؤخّرًا",
  cartTitle:"سلتك",cartEmptyTitle:"سلتك فارغة",cartEmptyBody:"تصفّح الأقسام واختر ما يناسبك.",startShopping:"تسوّق الآن",
  remove:"حذف",increase:"زيادة الكمية",decrease:"تقليل الكمية",unavailable:"غير متاح الآن",removeUnavailable:"احذف المنتجات غير المتاحة للمتابعة",
  addSecond:(amount:string)=>"أضف قطعة ثانية ووفّر "+amount,youSave:"وفّرت",subtotal:"المنتجات",delivery:"التوصيل",deliveryFree:"مجاني",
  // Under a price (owner, 26 Dec 2026): what delivery adds, or that this order already ships free.
- plusDelivery:(amount:string)=>"+ التوصيل "+amount+" لكل طلب",plusDeliveryShort:(amount:string)=>"+ التوصيل "+amount,deliveryFreeNow:"التوصيل مجاني لهذا الطلب",
+ deliveryLine:(fee:string,from:string|null)=>"التوصيل "+fee+(from?" · مجاني للطلبات من "+from:""),plusDeliveryShort:(amount:string)=>"+ التوصيل "+amount,deliveryFreeNow:"التوصيل مجاني لهذا الطلب",
  // Product page, while ordering is not open: one calm line under the buttons (the cart says the same in full).
  orderingSoonShort:"الطلب يُفتح قريبًا، واختياراتك تبقى في سلتك.",totalAtDoor:"المجموع عند الاستلام",
  freeDeliveryLeft:(amount:string)=>"باقي "+amount+" للتوصيل المجاني",freeDeliveryReached:"طلبك مؤهّل للتوصيل المجاني",freeDeliveryProgress:"التقدّم نحو التوصيل المجاني",
@@ -66,7 +66,7 @@ const build=(market:MarketCode)=>{
  setChip:`طقم ${B}`,setContains:"يحتوي الطقم على",addSet:"أضف الطقم",
  // Daily offers: the section is named after the day. No countdown and no end time (owner, 26 Dec 2026).
  dailyTitle:(day:string)=>"عروض "+day,dailyNav:"عروض اليوم",dailyIntro:"أسعار أقل اليوم على منتجات مختارة.",
- dailySeeAll:"كل عروض اليوم",priceToday:"سعر اليوم",dailyOff:(pct:number)=>"-"+pct+"%",
+ dailySeeAll:"كل عروض اليوم",priceToday:"سعر اليوم",
  colourLabel:"اللون",
  colourNames:{black:"أسود",white:"أبيض",red:"أحمر",blue:"أزرق",pink:"زهري",grey:"رمادي",beige:"بيج",brown:"بني",green:"أخضر",gold:"ذهبي",silver:"فضي",purple:"بنفسجي",navy:"كحلي"} as Record<ColourKey,string>,
  dailyEmptyTitle:"لا توجد عروض لهذا اليوم",dailyEmptyBody:"تتجدّد عروض اليوم عند منتصف الليل. تصفّح الأطقم وبقية العروض.",
@@ -78,7 +78,7 @@ const build=(market:MarketCode)=>{
  chooseQuantity:"اختر الكمية",onePiece:"قطعة واحدة",twoPieces:"قطعتان",pieces:(n:number)=>counted(n,NOUNS.piece),
  save:(amount:string)=>"وفّر "+amount,setSave:(amount:string)=>"وفّر "+amount+" مقارنة بشراء القطع منفردة",
  // The quantity ladder: «2 بـ 199 ر.س بدل 218 ر.س», against the same pieces bought one by one in one order.
- ladderFor:(n:number)=>n+" بـ ",bestValue:"أقل سعر للقطعة",
+ bestValue:"أقل سعر للقطعة",
  enlargePhoto:"تكبير الصورة",closePhoto:"إغلاق الصورة",benefitsTitle:"أبرز المزايا",serviceFacts:"الدفع والتوصيل والاسترجاع",serviceMore:"تفاصيل التوصيل والاسترجاع",
  gallery:"صور المنتج",photo:(i:number,n:number)=>"الصورة "+i+" من "+n,video:"فيديو المنتج",watchVideo:"شاهد الفيديو",
  // Order form answers from the order-quality filter (the same rule for every customer; never names a reason or a person).
@@ -113,7 +113,7 @@ const build=(market:MarketCode)=>{
  sectionNames:{kids:"الأطفال والرضّع",home:"المنزل والديكور",kitchen:"المطبخ والقهوة",beauty:"الجمال والعناية",wellness:"الراحة والاسترخاء",organize:"التنظيم الذكي",cleaning:"التنظيف والغسيل",appliances:"الأجهزة المنزلية",grooming:"عناية الرجل",tools:"أدوات المنزل",car:"إكسسوارات السيارة"} as Record<string,string>,
  aboutProduct:"عن المنتج",readMore:"اقرأ المزيد",readLess:"عرض أقل",specs:"المواصفات",productFaq:"أسئلة شائعة",
  bundleContents:"محتويات الطقم",inThisSet:(n:number)=>counted(n,NOUNS.piece)+" في طقم واحد",
- reassureCall:"نتصل بك لتأكيد الطلب قبل الشحن",unitEach:(amount:string)=>amount+" للقطعة",unitEachAbout:(amount:string)=>"نحو "+amount+" للقطعة",
+ reassureCall:"نتصل بك لتأكيد الطلب قبل الشحن",unitEach:(amount:string)=>amount+" للقطعة",
  };
 };
 export type ShopCopy=ReturnType<typeof build>;

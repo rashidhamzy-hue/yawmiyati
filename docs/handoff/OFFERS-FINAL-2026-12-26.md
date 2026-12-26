@@ -37,8 +37,58 @@ orders, so an order that reaches the amount pays its own delivery from the small
 
 ## Part B and C: the shopper's screens
 
-See "Hesitation moments" below and the pictures in `docs/handoff/offers-final-shots/` (`before/`, `after/`).
+Walked on the local shop (the real storefront on fixtures, `scripts/local-shop/walk-shots.cjs`), all five stores at 360,
+390 and 1280 px: one cheap product; one product at or above the free amount; two products just under it, then a
+suggestion; three pieces of a product with quantity prices; a set plus a product; a daily offer and the offers page;
+Egypt with three delivery areas. 255 pictures per run; the repository keeps the 360 px product page, cart, order form
+and quantity choice of each store, and Egypt's areas, in `docs/handoff/offers-final-shots/before/` and `after/`.
+`after/walk.txt` is what each screen said. In every store the words and totals are the same at the three widths, and
+the total at the door is the same on the product page, the cart and the order form.
 
-## Tests
+### Hesitation moments, and what was done
 
-See "Checks run" at the end of this file.
+| Where | What made a shopper stop | Now |
+|---|---|---|
+| Top strip | Three facts on two lines at 360 px, the fee among them | One line, two facts: «الدفع نقدًا عند الاستلام · توصيل مجاني من X». Measured at 360 px in all five stores: one line |
+| Product page, under the price | «+ التوصيل 28 ر.س لكل طلب», the free amount only in the strip | One short line: the fee and «مجاني للطلبات من X»; a product that reaches the amount alone says «التوصيل مجاني لهذا الطلب» in a green label |
+| Product page, quantity | «2 بـ X بدل Y» rows with a price per piece: four figures a row | «قطعة واحدة / قطعتان / 3 قطع», the price, «وفّر N» and the crossed total; one label «أقل سعر للقطعة»; the box under it states delivery and the total at the door for the choice |
+| Product page, facts box | The delivery fee a third time | The fee is said under the price and in the total only |
+| Product page, one-per-home product | Nothing to add to the order | One or two matching products (`MatchingProducts.tsx`) in place of quantity prices |
+| Cart | Suggestions not tied to the missing amount | Amount left with a bar; up to 3 suggestions, the cart's own sections first, no dearer than twice the gap or the dearest product in the cart; the one that closes the gap is marked; «طلبك مؤهّل للتوصيل المجاني» once when reached |
+| Order form | Is this the same total as in the cart? | A folded summary with the total at the top, the form, then products, delivery and the total at the door: the cart's figures, checked by the walk |
+| Daily offers, offers page, sets | A percentage chip on some cards and «وفّر» on others | One way everywhere: the crossed-out real price and «وفّر N» |
+| Egypt | Would the total change with the area? | One fee for the whole country: the total does not move between Cairo, Alexandria and Minya |
+
+### Still weak
+
+- Just under the amount the total with delivery is already above it (Oman: products 22.400 plus delivery 3 is 25.400, and
+  free delivery starts at 24.900). The bar says how much is missing and the first suggestion closes it; nothing more is said.
+- The suggestions in the fixtures are often dearer than the gap (79 SAR for a gap of 31) because few cheap products
+  match the cart. The rule prefers the closest price; the live catalogue has more to choose from.
+- The order bar says «التوصيل مجاني», the line under the price «التوصيل مجاني لهذا الطلب»: same meaning, two lengths.
+- `ProductRecommendations.tsx` hides "complete the set" when matching products are drawn by looking at the page; it
+  works and is tested, but it depends on the order the parts are drawn in.
+- No table rule stops another free-delivery amount being saved by hand; the code saves only the fixed five and
+  `docs/offer-system-test.sql` compares the saved rows.
+- A heated mug with a USB base counts as one-per-home (the word "USB" decides), so it gets no quantity price.
+- The simulation's sets are pairs from one section, not the themed sets of `bundles.ts`; they are a harder case, not the real list.
+
+## Checks run (26 December, on this branch, nothing live)
+
+- `bun run build`: passes. `bunx vitest run`: 216 files, 2,021 tests, all pass.
+- Guards: market dictionaries (830 strings per market), supplier figures, brand, contrast, style census, RTL, storefront
+  truth, simulation boundary, offer fixture isolation: all pass.
+- Database: a new local database built from all 389 migrations; the 77 rollback-only SQL tests of the `database` check
+  pass, `offer-system` among them. Three other test files that are not in that check fail on the local copy
+  (`assistant-budget` and `commercial-review-concurrency` stop at «Unauthorized» / «Access denied»; `order-site-check`
+  stops in its own third step); none of them reads a function this branch changes, and they were not compared with `main`.
+- `src/test/helpers/brain-schema.json` regenerated (the new column).
+- Price audit rules: covered by `src/test/price-audit.test.ts`; the audit against the real database runs on 29 December
+  after the migrations (it needs the service role, which a session does not have).
+- Basket simulation on the products on sale: no basket loses.
+
+## 29 December, in this order
+
+The steps are in `OFFERS-SYSTEM.md`, "On 29 December, in this order" (updated): the migrations already on `main` first,
+then `20261230090000`, then `20261230100000`, then merge pull request 818 in place of 801, then the night's run or a
+snapshot refresh, then the price audit, the live QA sample and the shopping probe.

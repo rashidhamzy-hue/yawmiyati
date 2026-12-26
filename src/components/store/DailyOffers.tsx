@@ -27,22 +27,17 @@ export const DAILY_ROW_MIN=4;
 function OfferCard({market,offer,eager=false,lead=false,wide=false,rail=false}:{market:MarketCode;offer:DailyOffer;eager?:boolean;lead?:boolean;wide?:boolean;rail?:boolean}){
  const copy=shopCopy(market),price=formatShown(offer.price_minor,market);
  // What she saves, stated plainly (owner, 5 Dec 2026: "it only gives the price"): the usual price crossed out and the
- // discount only when the database confirms it (was_price). The percent is rounded down, never up.
+ // discount only when the database confirms it (was_price). One way to show it: the crossed-out price and «وفّر».
  const usual=offer.was_price_minor;
  const saved=usual!==null&&usual>offer.price_minor?usual-offer.price_minor:null;
- const pct=saved!==null&&usual?Math.floor(saved*100/usual):null;
  const savedLine=saved!==null&&<p className="mt-0.5 text-2xs font-semibold text-sale" data-daily-saving={saved}>{copy.save(formatPrice(saved,market))}</p>;
- // The offer's chip: over the picture on a tall card; above the title on a wide card (its picture is too small to carry it).
- const chip=pct!==null&&pct>=5?<span className="ym-chip ym-chip-gold" dir="ltr" data-daily-percent={pct}>{copy.dailyOff(pct)}</span>:null;
  return <article className="group relative min-w-0" data-product-tile="" data-slug={offer.slug} data-daily-offer="">
   <a href={productHref(market,offer.slug)} className={wide?"flex h-full min-h-32 flex-row items-center gap-3 rounded-card bg-card p-3":"flex h-full flex-col rounded-card"} data-daily-wide={wide?"":undefined}>
    <div className={"relative aspect-square overflow-hidden rounded-card bg-card "+(wide?"w-28 shrink-0 sm:w-32":"")}>
     {offer.image?<img src={productMediaPath(offer.image,360)} srcSet={productMediaSrcSet(offer.image)} sizes={wide?PRODUCT_THUMB_SIZES:rail?PRODUCT_RAIL_SIZES:PRODUCT_TILE_SIZES} alt={offer.title} width={360} height={360} loading={eager?"eager":"lazy"} decoding={lead?undefined:"async"} fetchPriority={lead?"high":undefined} className={"h-full w-full object-contain transition-transform duration-500 group-hover:scale-[1.03] "+(wide?"":"p-2")}/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
-    {!wide&&chip&&<span className="pointer-events-none absolute start-2 top-2">{chip}</span>}
    </div>
    <div className={"flex min-w-0 flex-1 flex-col "+(wide?"":"px-0.5 pt-2.5")}>
-    {wide&&chip&&<span className="mb-1.5 self-start">{chip}</span>}
     <h3 className="line-clamp-2 font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline">{offer.title}</h3>
     <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-base text-sale sm:text-lg">{price}</span>
      {offer.was_price_minor!==null&&<s className="text-xs text-muted-foreground">{formatPrice(offer.was_price_minor,market)}</s>}</p>

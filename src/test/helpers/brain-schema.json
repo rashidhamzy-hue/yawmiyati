@@ -378,7 +378,8 @@
             "base_refusal_charge_minor",
             "time_zone",
             "refused_parcel_cost_minor",
-            "delivery_in_prices"
+            "delivery_in_prices",
+            "margin_floor_flexible_minor"
         ],
         "not_null": [
             "store_code",

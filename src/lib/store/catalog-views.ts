@@ -23,7 +23,7 @@ import {SECTION_PAGE,isSectionSort,onOffer,sortSection,type SectionSort} from ".
 import {subSectionOf} from "./sub-sections";
 import {normalizeSearch,smartCatalogSearch} from "./smart-search";
 import {filterApprovedListings,type ApprovedSort} from "./approved-product-experience";
-import {cartAddOns,completeTheSet,relatedProducts} from "./recommendations";
+import {cartAddOns,completeTheSet,matchingProducts,relatedProducts} from "./recommendations";
 import {assistantRows} from "./shop-assistant";
 
 export const VIEW_KINDS=["home","section","search","related","rows","offers","sections","cart","assistant"] as const;
@@ -130,7 +130,7 @@ export function relatedView(rows:readonly PublicListing[],slug:string):RowsView{
  const current=rows.find(r=>r.slug===slug);
  if(!current)return {rows:[]};
  const ranked=rankedOf(rows),keep=new Map<string,PublicListing>([[current.listing_id,current]]);
- for(const r of [...completeTheSet(current,ranked),...relatedProducts(current,ranked,10)])keep.set(r.listing_id,r);
+ for(const r of [...completeTheSet(current,ranked),...matchingProducts(current,ranked),...relatedProducts(current,ranked,10)])keep.set(r.listing_id,r);
  return {rows:ranked.filter(r=>keep.has(r.listing_id))};
 }
 

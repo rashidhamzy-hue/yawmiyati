@@ -86,7 +86,7 @@ describe("one voice",()=>{
   // (owner, 26 Dec 2026: "Top strip: yes, «الدفع نقدًا عند الاستلام»").
   expect(service.paymentHeading).toBe("الدفع عند الاستلام");
   expect(topStrip(market,null)).toMatch(/^التوصيل .+ لكل طلب · الدفع نقدًا عند الاستلام$/);
-  expect(topStrip(market,FREE_DELIVERY_FROM[market])).toMatch(/^التوصيل .+ لكل طلب · مجاني للطلبات من .+ · الدفع نقدًا عند الاستلام$/);
+  expect(topStrip(market,FREE_DELIVERY_FROM[market])).toMatch(/^الدفع نقدًا عند الاستلام · توصيل مجاني من [^·]+$/);
   expect(service.payment).toContain("نقدًا");
   cleanup();
   const door=render(<DoorFacts market={market}/>).container;

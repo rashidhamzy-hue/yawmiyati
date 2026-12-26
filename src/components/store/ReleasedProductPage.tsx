@@ -17,6 +17,7 @@ import {SafePart} from "./SafePart";
 import {DoorFacts,QuestionList} from "./PageParts";
 // The cart-progress bar reads the cart and its offers: loaded after the page.
 const ProductFreeDelivery=lazy(()=>import("./FreeDelivery"));
+const MatchingProducts=lazy(()=>import("./MatchingProducts"));
 
 /**
  * Product page for a released listing whose owner-approved page comes from `public_product_page`.
@@ -104,8 +105,10 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
       :<a href={"/"+market+"/p/"+encodeURIComponent(c.slug)} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm hover:border-foreground">{copy.colourNames[c.colour]}</a>}</li>)}</ul>
     </nav>}
     <SafePart name="buy_box"><BuyBox market={market} target={{...choice,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit} deliveryFree={cartFree}/></SafePart>
-    {/* Room is kept for the bar so the page does not jump when the cart has been read; its code and the cart's prices load once the page is idle. */}
-    {!deliveredOn(market)&&<div className="min-h-15"><SafePart name="free_delivery">{idle&&<Suspense fallback={null}><ProductFreeDelivery market={market} choice={{...choice,quantity}} offers={page.quantity_offers} onFree={setCartFree}/></Suspense>}</SafePart></div>}
+    {/* No quantity price (a product bought once per home): one or two products that go with it stand here instead. */}
+    {idle&&!page.quantity_offers.some(o=>BigInt(o.price_minor)<BigInt(price)*BigInt(o.quantity))&&<SafePart name="matching"><Suspense fallback={null}><MatchingProducts market={market} detail={detail}/></Suspense></SafePart>}
+    {/* Drawn only when the cart already holds something else (FreeDelivery.tsx); its code and the cart's prices load once the page is idle. */}
+    {!deliveredOn(market)&&<div className="empty:hidden"><SafePart name="free_delivery">{idle&&<Suspense fallback={null}><ProductFreeDelivery market={market} choice={{...choice,quantity}} offers={page.quantity_offers} onFree={setCartFree}/></Suspense>}</SafePart></div>}
     {/* What happens at the door, from the confirmed facts of this country only (customer-service-copy.ts): how she pays, what
         delivery costs and how long it takes where a time is confirmed, and the returns window. The full sentences are one tap away. */}
     <DoorFacts market={market}/>

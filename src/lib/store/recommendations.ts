@@ -104,10 +104,27 @@ export function cartAddOns(inCart:readonly PublicListing[],rows:readonly PublicL
  const take=(sorted:readonly PublicListing[],n:number)=>{const out:PublicListing[]=[];for(const r of sorted){if(out.length>=n)break;if(!alike(r))out.push(r);}return out;};
  const usual=rows.filter(r=>fresh(r)&&cats.has(section(r)??"")&&BigInt(r.price_minor)<=dearest).sort((a,b)=>near(b)-near(a)||order(a)-order(b)||a.slug.localeCompare(b.slug));
  if(gapMinor<=0n)return take(usual,limit);
- // She is short of free delivery: first the cheapest pieces that close the gap on their own
- // (from her sections when there are any), then the usual suggestions. Never a piece that costs more than twice the gap.
- const closes=take(rows.filter(r=>fresh(r)&&BigInt(r.price_minor)>=gapMinor&&BigInt(r.price_minor)<=gapMinor*2n)
-  .sort((a,b)=>near(b)-near(a)||Number(BigInt(a.price_minor)-BigInt(b.price_minor))||a.slug.localeCompare(b.slug)),Math.min(2,limit));
+ // The cart is short of free delivery (owner, 26 Dec 2026): every suggestion closes the gap on its own when the store has
+ // such products. What matches the cart comes first (its own sections, then the paired ones), and within each the price
+ // nearest to what is missing. Never dearer than twice the gap, unless the dearest product already in the cart costs more
+ // than that (a small gap in a store with no small product: 31 left, cheapest product 69).
+ const cap=gapMinor*2n>dearest?gapMinor*2n:dearest;
+ const closes=take(rows.filter(r=>fresh(r)&&BigInt(r.price_minor)>=gapMinor&&BigInt(r.price_minor)<=cap)
+  .sort((a,b)=>near(b)-near(a)||Number(BigInt(a.price_minor)-BigInt(b.price_minor))||a.slug.localeCompare(b.slug)),limit);
  const taken=new Set(closes.map(r=>r.listing_id));
  return [...closes,...take(usual,limit+closes.length).filter(r=>!taken.has(r.listing_id))].slice(0,limit);
+}
+
+/** How many products "go with" a product on its own page: one or two, never a list (owner, 26 Dec 2026). */
+export const MATCHING_LIMIT=2;
+/**
+ * What goes with a product nobody buys two of (owner, 26 Dec 2026): pieces of the same routine first (a brush for a hair
+ * oil), else from its own or a paired section. Never dearer than the product, never another version of it, never a
+ * "not featured" product (the rules of completeTheSet and cartAddOns above).
+ */
+export function matchingProducts(current:PublicListing,rows:readonly PublicListing[]):PublicListing[]{
+ const set=completeTheSet(current,rows,MATCHING_LIMIT);
+ if(set.length>=MATCHING_LIMIT)return set;
+ const taken=new Set(set.map(r=>r.listing_id));
+ return [...set,...cartAddOns([current],rows,MATCHING_LIMIT+set.length).filter(r=>!taken.has(r.listing_id))].slice(0,MATCHING_LIMIT);
 }

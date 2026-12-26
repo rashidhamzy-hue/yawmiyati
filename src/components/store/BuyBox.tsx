@@ -67,11 +67,12 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
    <legend className="mb-2 text-sm font-semibold">{copy.chooseQuantity}</legend>
    <div className="grid grid-cols-1 gap-2">{options.map(o=>{const on=o.quantity===chosen.quantity;return <label key={o.quantity} data-quantity-option={o.quantity} className={"flex min-h-14 cursor-pointer items-center gap-3 rounded-card border px-4 py-2.5 transition-colors "+(on?"border-primary bg-blush ring-1 ring-primary":"border-border bg-card hover:border-primary/40")}>
      <input type="radio" name="quantity" value={o.quantity} checked={on} onChange={()=>{setQuantity(o.quantity);if(o.quantity>1)track("offer_selected",{market,slug:target.slug,quantity:o.quantity,value_minor:shown(o.total).toString(),saving_minor:o.saving.toString()});}} className="h-4 w-4 accent-[var(--primary)]"/>
-     {/* «2 بـ 199 ر.س بدل 218 ر.س» (owner, 26 Dec 2026): against the same pieces bought one by one in one order. */}
-     <span className="min-w-0 flex-1 text-sm">{o.saving>0n
-      ?<><span className="block font-semibold" data-ladder-step="">{copy.ladderFor(o.quantity*Math.max(1,perUnit))}<span className="ym-price text-base" data-step-price="">{formatPrice(shown(o.total),market)}</span> <span className="font-normal text-muted-foreground" data-singles="">{copy.insteadOf(formatPrice(shown(o.total+o.saving),market))}</span></span>
-       <span className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"><span className="font-medium text-sale" data-step-saving="">{copy.save(formatPrice(o.saving,market))}</span><span className="text-muted-foreground" data-unit-each="">{(unitEachExact(shown(o.total),o.quantity)?copy.unitEach:copy.unitEachAbout)(formatPrice(unitEach(shown(o.total),o.quantity),market))}</span>{o.quantity===best.quantity&&options.length>2&&<span className="ym-chip ym-chip-gold" data-best-value="">{copy.bestValue}</span>}</span></>
-      :<span className="flex items-baseline justify-between gap-3 font-semibold">{label(o.quantity)}<span className="ym-price text-base" data-step-price="">{formatPrice(shown(o.total),market)}</span></span>}</span>
+     {/* Every row reads the same way (offers session, 26 Dec 2026): how many on one side, what they cost on the other; under a
+         deal, what it saves against the same pieces bought one by one in one order («بدل»). One saving, said one way. */}
+     <span className="min-w-0 flex-1 text-sm">
+      <span className="flex items-baseline justify-between gap-3 font-semibold" {...(o.saving>0n?{"data-ladder-step":""}:{})}>{label(o.quantity)}<span className="ym-price text-base" data-step-price="">{formatPrice(shown(o.total),market)}</span></span>
+      {o.saving>0n&&<span className="mt-0.5 flex items-center justify-between gap-3 text-xs"><span className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="font-semibold text-sale" data-step-saving="">{copy.save(formatPrice(o.saving,market))}</span>{o.quantity===best.quantity&&options.length>2&&<span className="ym-chip ym-chip-gold" data-best-value="">{copy.bestValue}</span>}</span><span className="text-muted-foreground" data-singles="">{copy.insteadOf(formatPrice(shown(o.total+o.saving),market))}</span></span>}
+     </span>
     </label>;})}</div>
   </fieldset>}
   <dl className="space-y-1 rounded-card bg-muted px-4 py-3 text-sm" data-door-total="">
@@ -85,7 +86,7 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
   <p role="status" aria-live="polite" className={"flex min-h-6 items-center gap-2 text-sm "+(added?"font-medium text-success":closed?"text-muted-foreground":"invisible")} data-ordering-soon={!added&&closed?"":undefined}>{!added&&closed?copy.orderingSoonShort:<><Check className="h-4 w-4" aria-hidden="true"/>{copy.addedToCart} · <a href={"/"+market+"/cart"} className="underline underline-offset-4">{copy.viewCart}</a></>}</p>
   <div data-buy-bar="" aria-hidden={!pinned} inert={!pinned} className={"ym-order-bar transition-transform duration-200 md:hidden "+(pinned?"translate-y-0":"translate-y-full")}>
    <div className="mx-auto flex max-w-xl items-center gap-3">
-    <div className="min-w-0 flex-1"><p className="text-2xs leading-4 text-muted-foreground">{label(chosen.quantity)} {door.fee===null?"· "+copy.withDelivery:door.fee===0n?"· "+copy.deliveryFreeNow:copy.plusDeliveryShort(formatPrice(door.fee,market))}</p><p className="ym-price text-lg leading-6">{formatPrice(shown(chosen.total),market)}</p></div>
+    <div className="min-w-0 flex-1"><p className="text-2xs leading-4 text-muted-foreground">{label(chosen.quantity)} {door.fee===null?"· "+copy.withDelivery:door.fee===0n?"· "+copy.delivery+" "+copy.deliveryFree:copy.plusDeliveryShort(formatPrice(door.fee,market))}</p><p className="ym-price text-lg leading-6">{formatPrice(shown(chosen.total),market)}</p></div>
     <button type="button" tabIndex={pinned?0:-1} className="btn-primary min-w-32 flex-none min-[360px]:min-w-38" onClick={()=>add(true)}>{copy.orderNow}</button>
    </div>
   </div>

@@ -180,7 +180,7 @@ describe("the words",()=>{
   for(const m of MARKETS){
    const c=customerServiceCopy[m],s=shopCopy(m);
    expect(before[m].shipping).not.toContain("شاملة التوصيل");expect(c.shipping).toContain("شاملة التوصيل");
-   for(const t of [c.shipping,c.shippingShort,c.shippingStrip,c.topStripShort,s.withDelivery,s.deliveryInPrice,s.deliveryOnce]){
+   for(const t of [c.shipping,c.shippingShort,c.topStripShort,s.withDelivery,s.deliveryInPrice,s.deliveryOnce]){
     expect(t).toBeTruthy();expect(feminineAddress(t)).toEqual([]);
     for(const list of [BANNED_WORDING,BANNED_DIALECT,SPELLING,HOUSE_SPELLING,HOUSE_ADDRESS] as unknown as unknown[][])for(const rule of list){
      const re=rule instanceof RegExp?rule:Array.isArray(rule)?rule.find(x=>x instanceof RegExp):(rule as {re?:RegExp;pattern?:RegExp}).re??(rule as {pattern?:RegExp}).pattern;

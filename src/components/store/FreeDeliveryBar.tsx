@@ -29,17 +29,17 @@ export function FreeDeliveryBar({market,state,where,preview=false}:{market:Marke
 }
 
 /**
- * What delivery adds to this price, right under it (owner, 26 Dec 2026): «+ التوصيل 28 ر.س لكل طلب», or that an order of
- * this alone already ships free. `minor`: what the shopper would pay for the products. Where prices include delivery the
- * price itself says «شامل التوصيل», and this line is not drawn.
+ * Delivery, right under the price, in one short line (owner, 26 Dec 2026, offers session): «التوصيل 28 ر.س · مجاني للطلبات
+ * من 239 ر.س». When this alone (or the cart with it: `cartFree`) reaches the amount, a clear green «توصيل مجاني» mark instead.
+ * `minor`: what the shopper would pay for the products. Where prices include delivery the price itself says «شامل
+ * التوصيل», and this line is not drawn.
  */
-/** `cartFree`: the cart with this product already reaches the free amount, so this line agrees with the order bar. */
 export function PriceDelivery({market,minor,cartFree=false}:{market:MarketCode;minor:bigint|number|string;cartFree?:boolean}){
  const copy=shopCopy(market),offers=useStoreOffers(market);
  if(deliveredOn(market))return null;
- const charge=deliveryCharge(market,Number(minor),offers.free_delivery?.threshold_minor??null);
- const free=cartFree||charge.free;
- return <p className={"text-sm "+(free?"font-semibold text-success":"text-muted-foreground")} data-price-delivery={free?0:charge.fee_minor}>{free?copy.deliveryFreeNow:copy.plusDelivery(formatPrice(charge.fee_minor,market))}</p>;
+ const threshold=offers.free_delivery?.threshold_minor??null,charge=deliveryCharge(market,Number(minor),threshold);
+ if(cartFree||charge.free)return <p data-price-delivery={0}><span className="inline-flex items-center gap-1.5 rounded-full bg-success/10 px-3 py-1 text-sm font-bold text-success"><Truck className="h-4 w-4" aria-hidden="true"/>{copy.deliveryFreeNow}</span></p>;
+ return <p className="text-sm text-muted-foreground" data-price-delivery={charge.fee_minor}>{copy.deliveryLine(formatPrice(charge.fee_minor,market),threshold===null?null:formatPrice(threshold,market))}</p>;
 }
 
 /** The store's free-delivery amount, said once under the service facts. The line's height is kept so nothing moves when it arrives. */

@@ -105,7 +105,7 @@ describe("product page template",()=>{
   // 4 for 999 is dearer than 4 × 109: never offered.
   expect(options.map(o=>o.getAttribute("data-quantity-option"))).toEqual(["1","2","3"]);
   expect(options[1]!.textContent).toMatch(/وفّر.*29/);expect(options[1]!.textContent).toContain("189");
-  expect(options[2]!.textContent).toMatch(/وفّر.*78/);expect(options[2]!.textContent).toContain("83");
+  expect(options[2]!.textContent).toMatch(/وفّر.*78/);expect(options[2]!.textContent).toContain("249");expect(options[2]!.textContent).toContain("327");
   const bar=c.querySelector("[data-buy-bar]")!;
   expect(bar.textContent).toContain("قطعة واحدة");expect(bar.textContent).toContain("109");expect(bar.textContent).toContain("التوصيل 28");
   expect(bar.querySelectorAll("button")).toHaveLength(1);
@@ -135,7 +135,8 @@ describe("product page template",()=>{
    const c=show({...full},market,{...detail,currency:"X"});sound(c);
    const box=c.querySelector("[data-service-facts]")!;
    expect(box.querySelector("[data-fact=payment]")!.textContent).toContain(service.paymentHeadingCash);
-   expect(box.querySelector("[data-fact=delivery]")!.textContent).toContain(service.shippingStrip);
+   // The fee stands under the price and in the total: the facts box says only how long delivery takes (no third time).
+   expect(box.querySelector("[data-fact=delivery]")!.textContent).not.toContain(service.topStripShort.split(" · ")[0]!);
    expect(box.querySelector("[data-fact=delivery]")!.textContent).toContain(service.deliveryShort||service.delivery);
    expect(box.querySelector("[data-fact=returns]")!.textContent).toContain(service.returnsShort);
    // The full sentences, word for word, and the policy page are one tap away.
@@ -143,7 +144,7 @@ describe("product page template",()=>{
    expect(box.querySelector("[data-service-more]")!.textContent).toContain(service.returns);
    expect(box.querySelector("[data-policy-link]")!.getAttribute("href")).toBe("/"+market+"/info/shipping-returns");
    // Another country's fee never appears.
-   for(const other of ["sa","ae","om","eg","iq"] as const)if(other!==market)expect(box.textContent).not.toContain(customerServiceCopy[other].shippingStrip);
+   for(const other of ["sa","ae","om","eg","iq"] as const)if(other!==market)expect(c.textContent).not.toContain(customerServiceCopy[other].topStripShort.split(" · ")[0]!);
    cleanup();
   }
  });
@@ -157,7 +158,7 @@ describe("product page template",()=>{
   expect(c.querySelector("[data-door-fee]")!.textContent).toMatch(/105/);
   expect(c.querySelector("[data-door-sum]")!.textContent).toContain("654");
   expect(c.querySelector("[data-buy-bar]")!.textContent).toContain("+ التوصيل 105 ج.م");
-  expect(c.querySelector("[data-price-delivery]")!.textContent).toBe("+ التوصيل 105 ج.م لكل طلب");
+  expect(c.querySelector("[data-price-delivery]")!.textContent).toBe("التوصيل 105 ج.م");
   expect(c.querySelector("[data-order-note]")!.textContent).toBe(customerServiceCopy.eg.orderNote);
   cleanup();
   expect(show(full,"sa").querySelector("[data-order-note]")).toBeNull();

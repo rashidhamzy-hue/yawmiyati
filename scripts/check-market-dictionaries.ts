@@ -105,8 +105,6 @@ for (const m of MARKETS) for (const e of dict[m]) {
   }
   for (const d of [...SPELLING, ...HOUSE_SPELLING]) {
     const hit = e.text.match(d.re);
-    // The owner's own words for a step of the quantity ladder, «2 بـ X بدل Y» (26 Dec 2026): the price stands in its own element right after them.
-    if (hit && e.key === "shop.ladderFor()" && e.text === "3 بـ ") continue;
     if (hit) fail(`[spelling] ${m}.${e.key}: ${d.name} "${hit[0]}" in "${e.text.slice(0, 70)}" → ${d.say}`);
   }
   for (const d of HOUSE_ADDRESS) {

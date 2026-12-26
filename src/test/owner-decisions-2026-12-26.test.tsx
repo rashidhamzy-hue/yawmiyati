@@ -168,11 +168,11 @@ describe("D. the hashed phone, at purchase, and the privacy page says so",()=>{
  });
 });
 
-describe("E. the top strip says what delivery costs, from what amount it is free, and that payment is cash",()=>{
- const want={sa:["التوصيل 28 ر.س لكل طلب","319 ر.س"],ae:["التوصيل 19 د.إ لكل طلب","209 د.إ"],om:["التوصيل 3 ر.ع لكل طلب","27.900 ر.ع"],eg:["التوصيل 105 ج.م لكل طلب","1,679 ج.م"],iq:["التوصيل 7,000 د.ع لكل طلب","73,000 د.ع"]} as const;
+describe("E. the top strip is one line with two facts: cash at the door, and the amount delivery is free from",()=>{
+ const want={sa:["التوصيل 28 ر.س لكل طلب","239 ر.س"],ae:["التوصيل 19 د.إ لكل طلب","159 د.إ"],om:["التوصيل 3 ر.ع لكل طلب","24.900 ر.ع"],eg:["التوصيل 105 ج.م لكل طلب","999 ج.م"],iq:["التوصيل 7,000 د.ع لكل طلب","59,000 د.ع"]} as const;
  it.each(MARKETS)("%s: the owner's words (26 Dec 2026, evening); without a known amount it says only what is certain",market=>{
   const [fee,free]=want[market],cash="الدفع نقدًا عند الاستلام";
-  expect(topStrip(market,FREE_DELIVERY_FROM[market])).toBe([fee,"مجاني للطلبات من "+free,cash].join(" · "));
+  expect(topStrip(market,FREE_DELIVERY_FROM[market])).toBe(cash+" · توصيل مجاني من "+free);
   expect(render(<TopStrip market={market}/>).container.querySelector("[data-top-strip]")!.textContent).toBe([fee,cash].join(" · "));
   expect(customerServiceCopy[market].paymentHeading).toBe("الدفع عند الاستلام");
  });

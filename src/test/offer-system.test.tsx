@@ -5,10 +5,11 @@ import {DELIVERED_PRICING} from "../../supabase/functions/_shared/pricing/switch
 import {DELIVERY_FEE,FREE_DELIVERY_FROM,ORDER_MIN_MARGIN_BPS,deliveryCharge} from "../../supabase/functions/_shared/pricing/offer-rules";
 import {basePrice,deliveredPrice} from "../../supabase/functions/_shared/pricing/delivered";
 import {MARKETS as BRAIN} from "../../supabase/functions/_shared/brain/markets";
-import {freeDeliveryFrom,freeDeliveryNeed} from "../../supabase/functions/_shared/brain/offers";
+import {freeDeliveryNeed,freeDeliveryPlan} from "../../supabase/functions/_shared/brain/offers";
 import {quoteOrder,requiredRegions,type CatalogRow,type OrderLineIn} from "../../supabase/functions/_shared/order/price-order";
 import {connectorOrder} from "../../supabase/functions/_shared/order/woo-order";
 import {formatPrice,parsePublicListings,type PublicListing} from "@/lib/store/public-catalog";
+import {shopCopy} from "@/lib/store/shop-copy";
 import {parseStoreOffers} from "@/lib/store/store-offers";
 import {bundleNode,productNode} from "@/lib/seo/structured-data";
 import {merchantFeedXml,metaFeedXml} from "@/lib/seo/endpoints";
@@ -27,8 +28,8 @@ const CURRENCY={sa:"SAR",ae:"AED",om:"OMR",eg:"EGP",iq:"IQD"} as const,DIGITS={s
 const A="11111111-1111-4111-8111-111111111111",B="22222222-2222-4222-8222-222222222222",SET="33333333-3333-4333-8333-333333333333",PIC="44444444-4444-4444-8444-444444444444.jpg";
 // Two products and their set, at round shares of the store's free-delivery amount.
 const PRICE:Record<M,{a:number;b:number;set:number;two:number}>={
- sa:{a:14900,b:9900,set:22900,two:26900},ae:{a:9900,b:6900,set:15900,two:17900},om:{a:12900,b:8900,set:19900,two:23500},
- eg:{a:79900,b:49900,set:119900,two:143900},iq:{a:35000000,b:20000000,set:50000000,two:63000000}};
+ sa:{a:12900,b:8900,set:19900,two:22900},ae:{a:7900,b:5900,set:12900,two:13900},om:{a:12900,b:8900,set:19900,two:23500},
+ eg:{a:49900,b:39900,set:84900,two:89900},iq:{a:35000000,b:20000000,set:50000000,two:63000000}};
 const state=vi.hoisted(()=>({offers:{} as Record<string,unknown>,rows:[] as unknown[],deals:[] as {quantity:number;price_minor:number}[],calls:[] as [string,Record<string,unknown>][]}));
 vi.mock("@/lib/store/store-catalog",async(orig)=>({...(await orig<object>()),catalogConfig:{origin:"https://x.supabase.co",key:"pk"},useStoreCatalog:()=>({state:"ready",rows:state.rows}),loadStoreCatalog:async()=>state.rows}));
 vi.mock("@/lib/store/catalog-view-client",async(orig)=>({...(await orig<object>()),useCartRows:()=>({state:"ready",rows:state.rows,gap:0}),useViewRows:()=>({state:"ready",rows:state.rows})}));
@@ -75,10 +76,14 @@ describe("each store's figures are written once",()=>{
   const inQa=Object.fromEntries([.../const FREE_FROM=\{([^}]*)\}/.exec(qa)![1]!.matchAll(/(\w\w):(\d+)/g)].map(x=>[x[1],Number(x[2])]));
   expect(inSql).toEqual(FREE_DELIVERY_FROM);expect(inQa).toEqual(FREE_DELIVERY_FROM);
  });
- it("the amount is the lowest one that keeps the profit floor with delivery paid by us, rounded the market's way",()=>{
-  for(const m of MARKETS){const need=freeDeliveryNeed(BRAIN[m]),exact=need*10000/ORDER_MIN_MARGIN_BPS;
-   expect(freeDeliveryFrom(BRAIN[m],ORDER_MIN_MARGIN_BPS)).toBe(FREE_DELIVERY_FROM[m]);
-   expect(FREE_DELIVERY_FROM[m]).toBeGreaterThanOrEqual(exact);expect(FREE_DELIVERY_FROM[m]).toBeLessThan(exact*1.05);}
+ it("the five amounts are the owner's (26 Dec 2026), fixed, and no order that ships free can lose money",()=>{
+  expect(FREE_DELIVERY_FROM).toEqual({sa:23900,ae:15900,om:24900,eg:99900,iq:59000000});expect(ORDER_MIN_MARGIN_BPS).toBe(1250);
+  for(const m of MARKETS){
+   // Everything sold keeps 12.5% of its price, so an order at the amount keeps at least this; it pays the delivery and refused orders.
+   expect(Math.floor(FREE_DELIVERY_FROM[m]*ORDER_MIN_MARGIN_BPS/10000)).toBeGreaterThanOrEqual(freeDeliveryNeed(BRAIN[m]));
+   expect(freeDeliveryNeed(BRAIN[m])).toBeGreaterThanOrEqual(DELIVERY_FEE[m]);
+   // The nightly plan never moves it, however thin the thinnest product is: that product is named instead.
+   for(const bps of [1,900,1249,1250,4000])expect(freeDeliveryPlan(BRAIN[m],{margin_bps:bps,title:"منتج"})).toMatchObject({threshold_minor:FREE_DELIVERY_FROM[m],under_share:bps<1250});}
  });
 });
 
@@ -86,7 +91,7 @@ describe.each(BOTH)("the same numbers everywhere: %s, delivery in the prices: %s
  it("the strip and the product's box state the fee and the amount the order server uses",()=>{
   const {p,base,rows,offers,quote,money}=setUp(m,on);
   // Switch on: the strip's words are chosen when the shop starts; "the words" below reads them that way.
-  if(!on)expect(text(render(<TopStrip market={m}/>).container,"[data-top-strip]")).toBe(["التوصيل "+formatMoney(BigInt(DELIVERY_FEE[m]),m)+" لكل طلب","مجاني للطلبات من "+formatMoney(BigInt(FREE_DELIVERY_FROM[m]),m),"الدفع نقدًا عند الاستلام"].join(" · "));
+  if(!on)expect(text(render(<TopStrip market={m}/>).container,"[data-top-strip]")).toBe("الدفع نقدًا عند الاستلام · توصيل مجاني من "+formatMoney(BigInt(FREE_DELIVERY_FROM[m]),m));
   cleanup();
   const one=quote([{kind:"item",listing_id:A,quantity:1}]),two=quote([{kind:"item",listing_id:A,quantity:2}]);
   expect(one.delivery_minor).toBe(DELIVERY_FEE[m]);expect(two.subtotal_minor).toBe(base(p.two));
@@ -179,7 +184,7 @@ describe("the line under the price and the order bar",()=>{
    const line=render(<PriceDelivery market={m} minor={PRICE[m].a} cartFree={free}/>).container;
    const box=render(<BuyBox market={m} target={{listing_id:A,slug:"item-a",title:"منتج",image:null,price_minor:String(PRICE[m].a)}} offers={[]} deliveryFree={free}/>).container;
    const fee=formatPrice(DELIVERY_FEE[m],m);
-   if(free){expect(text(line,"[data-price-delivery]")).not.toContain(fee);expect(text(box,"[data-buy-bar]")).toContain(text(line,"[data-price-delivery]"));}
+   if(free){const words=shopCopy(m).delivery+" "+shopCopy(m).deliveryFree;expect(text(line,"[data-price-delivery]")).not.toContain(fee);expect(text(line,"[data-price-delivery]")).toContain(words);expect(text(box,"[data-buy-bar]")).toContain(words);expect(text(box,"[data-buy-bar]")).not.toContain(fee);}
    else{expect(text(line,"[data-price-delivery]")).toContain(fee);expect(text(box,"[data-buy-bar]")).toContain(fee);}
    cleanup();
   }

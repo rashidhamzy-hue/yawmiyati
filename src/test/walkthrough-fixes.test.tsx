@@ -40,7 +40,7 @@ describe("a pack card counts its pieces (5 Dec 2026: «قطعة واحدة» und
   const target={listing_id:"00000000-0000-4000-8000-000000000001",slug:"shampoo-3",title:"3 عبوات شامبو",image:null,price_minor:"13900"};
   const offers=[{quantity:2,price_minor:25900}];
   const pack=render(<BuyBox market="sa" target={target} offers={offers} perUnit={3}/>).container.textContent??"";
-  expect(pack).toContain("3 قطع");expect(pack).toContain("6 بـ");expect(pack).not.toContain("قطعة واحدة");
+  expect(pack).toContain("3 قطع");expect(pack).toContain("6 قطع");expect(pack).not.toContain("قطعة واحدة");
   const one=render(<BuyBox market="sa" target={target} offers={offers}/>).container.textContent??"";
   expect(one).toContain("قطعة واحدة");
  });

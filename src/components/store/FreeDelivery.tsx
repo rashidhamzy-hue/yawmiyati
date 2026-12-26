@@ -43,5 +43,8 @@ export default function ProductFreeDelivery({market,choice,onFree,offers:pageOff
  // The buy box states the delivery fee and the door total: it must agree with this bar.
  useEffect(()=>{onFree?.(ready&&state.free);},[ready,state.free]); // eslint-disable-line react-hooks/exhaustive-deps
  if(!hydrated||catalog.state!=="ready"||!lineOffers.has(choice.listing_id))return null;
+ // With nothing else in the cart the line under the price has already said the fee and the amount: no second message.
+ // The bar is news only when the cart holds something else, because then the distance is not the one the price shows.
+ if(!cart.lines.some(l=>lineId(l)!=="i:"+choice.listing_id))return null;
  return <FreeDeliveryBar market={market} state={state} where="product" preview/>;
 }

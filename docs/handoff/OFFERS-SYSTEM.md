@@ -39,23 +39,26 @@ anything that deploys to Supabase or applies a migration before 29 December.
 
 ## Free-delivery amounts
 
-The lowest order where the profit floor still holds when we pay the delivery: **(delivery fee + profit floor + the cost of undelivered orders) ÷ 15%**, rounded up to the
-store's price style. 15% is the least an order is planned to earn.
+**Replaced on 26 December 2026 (evening) by the owner's fixed amounts; the full log is `OFFERS-FINAL-2026-12-26.md`.**
+The amounts are no longer worked out and no step raises them. Every price, quantity price, set and daily offer keeps at
+least **12.5%** of what the shopper pays; 12.5% of each amount is more than the delivery fee plus the cost of undelivered
+orders, so an order that reaches the amount pays its own delivery.
 
-| Store | Delivery fee | Exact amount | Free delivery from |
-|---|---|---|---|
-| Saudi Arabia | 28 SAR | 311.7 | **319 SAR** (US$85) |
-| UAE | 19 AED | 200.1 | **209 AED** (US$57) |
-| Oman | 3 OMR | 27.69 | **27.900 OMR** (US$73) |
-| Egypt | 105 EGP | 1,678 | **1,679 EGP** (US$35) |
-| Iraq | 7,000 IQD | 72,867 | **73,000 IQD** (US$56) |
+| Store | Delivery fee | Free delivery from |
+|---|---|---|
+| Saudi Arabia | 28 SAR | **239 SAR** (US$64) |
+| UAE | 19 AED | **159 AED** (US$43) |
+| Oman | 3 OMR | **24.900 OMR** (US$65) |
+| Egypt | 105 EGP | **999 EGP** (US$21) |
+| Iraq | 7,000 IQD | **59,000 IQD** (US$45) |
 
-The migration and the nightly step check this against the real products and **raise** a store's amount when a thin product on sale would break the floor; they name that product.
-So a store's live amount may be higher on 29 December than in this table. Every page reads the live amount.
+A product on sale that keeps less than 12.5% is re-priced or hidden by the nightly price step; the migration and the
+night only name it.
 
 ## On 29 December, in this order
 
+0. First make sure every migration already on `main` is applied. On 26 December `brain_listings.not_featured` was not in the database yet, so `20261229060000_s22_not_featured_and_prepared_publish.sql` and the three migrations after it come first, in file order.
 1. `20261230090000_pricing_ladder.sql` (pull request 799) with Staging SQL.
-2. `20261230100000_one_offer_system.sql` with Staging SQL. Read its notices: they give each store's amount and the product that set it.
-3. Merge this pull request (it contains 799; use a merge commit, then GitHub marks 799 merged too). It deploys the storefront and the functions.
+2. `20261230100000_one_offer_system.sql` with Staging SQL. Read its notices: they give each store's fixed amount and name any product on sale that keeps under 12.5%.
+3. Merge pull request 818 in place of 801 (it contains 799 and 801; use a merge commit, then GitHub marks 799 merged too). It deploys the storefront and the functions.
 4. Refresh the prepared snapshots, or wait for the night's run; then the live QA sample.

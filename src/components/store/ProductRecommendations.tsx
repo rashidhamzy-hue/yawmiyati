@@ -44,7 +44,9 @@ export function ProductRecommendations({market,current:shown,rows}:{market:Marke
  const [ready,setReady]=useState(false);
  // Remember this view after the page has settled; rememberViewed itself does nothing without consent.
  useEffect(()=>{const t=window.setTimeout(()=>{rememberViewed(market,current.slug);setReady(true);},800);return()=>window.clearTimeout(t);},[market,current.slug]);
- const set=completeTheSet(current,rows),setIds=new Set(set.map(r=>r.listing_id));
+ // A product without a quantity price already shows what goes with it under its order buttons (MatchingProducts): not twice.
+ const above=typeof document!=="undefined"&&!!document.querySelector("[data-matching-products]");
+ const set=above?[]:completeTheSet(current,rows),setIds=new Set(set.map(r=>r.listing_id));
  const related=relatedProducts(current,rows,10).filter(r=>!setIds.has(r.listing_id)).slice(0,8);
  // "See all" opens the product's own section, on its sub-section when it has one.
  const cat=current.approved_category_slugs?.[0],sub=cat?subSectionOf(current.title,cat):null;

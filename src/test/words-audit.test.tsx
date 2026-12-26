@@ -64,6 +64,6 @@ describe("promises the store can keep today",()=>{
  });
  it("the top strip is the short fee with the price tags' own currency label",()=>{
   const want={sa:"التوصيل 28 ر.س لكل طلب",ae:"التوصيل 19 د.إ لكل طلب",om:"التوصيل 3 ر.ع لكل طلب",eg:"التوصيل 105 ج.م لكل طلب",iq:"التوصيل 7,000 د.ع لكل طلب"};
-  for(const m of MARKETS){const s=marketDictionary(m).service;expect(s.shippingStrip).toBe(want[m]);expect(s.topStripShort).toBe(want[m]+" · الدفع نقدًا عند الاستلام");}
+  for(const m of MARKETS){const s=marketDictionary(m).service;expect(s.topStripShort).toBe(want[m]+" · الدفع نقدًا عند الاستلام");}
  });
 });

@@ -60,7 +60,7 @@ describe("released listings with pictures",()=>{
   expect(screen.getAllByText(/الدفع نقدًا عند الاستلام/).length).toBeGreaterThan(0);
   expect(container.innerHTML).not.toMatch(/taager/i);
   // 2 for 229 SAR saves 29 SAR on 2 × 129; 3 for 400 is dearer than 3 × 129 and is not offered.
-  const two=screen.getByRole("radio",{name:/^2 بـ/});
+  const two=screen.getByRole("radio",{name:/^قطعتان/});
   expect(two.closest("label")).toHaveTextContent("229");
   expect(two.closest("label")).toHaveTextContent(/وفّر.*29/);
   expect(screen.queryByRole("radio",{name:/3 قطع/})).toBeNull();

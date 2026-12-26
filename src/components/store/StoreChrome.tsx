@@ -168,9 +168,9 @@ export function StoreFooter({market,here=null}:{market:MarketCode;here?:StoreTab
 }
 /** The strip above the header: what delivery costs, from what amount it is free, how the shopper pays. One for every frame; the amount is in the first HTML (__root.tsx). */
 export function TopStrip({market}:{market:MarketCode}){
- // On a phone the line breaks between two facts, never inside one.
- const strip=topStrip(market,useStoreOffers(market).free_delivery?.threshold_minor??null).split(" · ");
- return <div className="bg-primary px-4 py-1.5 text-center text-2xs font-bold leading-4 tracking-wide text-primary-foreground sm:py-2 sm:text-xs" data-top-strip="">{strip.map((part,i)=><Fragment key={part}>{i>0&&" · "}<span className="whitespace-nowrap">{part}</span></Fragment>)}</div>;
+ // One line, two facts, at every width (measured at 320 px: the longest, Iraq, leaves room).
+ const strip=topStrip(market,useStoreOffers(market).free_delivery?.threshold_minor??null);
+ return <div className="overflow-hidden whitespace-nowrap bg-primary px-2 py-1.5 text-center text-2xs font-bold leading-4 text-primary-foreground sm:py-2 sm:text-xs sm:tracking-wide" data-top-strip="">{strip}</div>;
 }
 /** `focused` drops the footer and mobile bottom nav so checkout has one job: finishing the order. */
 export function StoreFrame({market,children,focused=false,here=null}:{market:MarketCode;children:ReactNode;focused?:boolean;here?:StoreTab|null}){

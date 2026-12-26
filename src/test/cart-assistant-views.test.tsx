@@ -79,8 +79,11 @@ function cartAddOnsBefore(inCart:readonly PublicListing[],rows:readonly PublicLi
  const fresh=rows.filter(r=>isFeatured(r)&&!ids.has(r.listing_id)&&r.currency===inCart[0]!.currency&&!inCart.some(c=>sameness(c.title,r.title)>=0.5));
  const usual=fresh.filter(r=>cats.has(section(r)??"")&&BigInt(r.price_minor)<=dearest).sort((a,b)=>near(b)-near(a)||order(a)-order(b)||a.slug.localeCompare(b.slug));
  if(gapMinor<=0n)return usual.slice(0,limit);
- const closes=fresh.filter(r=>BigInt(r.price_minor)>=gapMinor&&BigInt(r.price_minor)<=gapMinor*2n)
-  .sort((a,b)=>near(b)-near(a)||Number(BigInt(a.price_minor)-BigInt(b.price_minor))||a.slug.localeCompare(b.slug)).slice(0,Math.min(2,limit));
+ // Offers session, 26 Dec 2026: every suggestion closes the gap when the store has such products (it was two at most), and
+ // the price limit is twice the gap or the dearest product already in the cart, whichever is higher.
+ const cap=gapMinor*2n>dearest?gapMinor*2n:dearest;
+ const closes=fresh.filter(r=>BigInt(r.price_minor)>=gapMinor&&BigInt(r.price_minor)<=cap)
+  .sort((a,b)=>near(b)-near(a)||Number(BigInt(a.price_minor)-BigInt(b.price_minor))||a.slug.localeCompare(b.slug)).slice(0,limit);
  const taken=new Set(closes.map(r=>r.listing_id));
  return [...closes,...usual.filter(r=>!taken.has(r.listing_id))].slice(0,limit);
 }
@@ -105,7 +108,7 @@ beforeEach(()=>{resetEdgeMemory();vi.stubEnv("VITE_YAWMIYATI_SUPABASE_URL",ORIGI
 afterEach(()=>{cleanup();browser.on=false;pages.wait=null;offers.now={free_delivery:null,bundles:[]};vi.unstubAllGlobals();vi.unstubAllEnvs();window.localStorage.clear();window.sessionStorage.clear();document.body.className="";});
 
 describe("the cart's view is what the cart page worked out from the whole catalogue",()=>{
- it("the suggestions are the ones the store chose before, for every cart, limit and distance (the function only got cheaper)",()=>{
+ it("the suggestions follow the written rule, for every cart, limit and distance (the function only got cheaper)",()=>{
   let compared=0,shown=0;
   for(const [n,from] of [[1,7],[1,301],[2,55],[3,7],[5,120],[8,7]] as const){
    const inCart=cartOf(n,from);

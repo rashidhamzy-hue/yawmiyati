@@ -5,7 +5,7 @@ import type {MarketCode} from "@/lib/store/markets";
 import {assistantCopy} from "@/lib/store/assistant-copy";
 import {openAssistant} from "@/lib/store/assistant-open";
 import {chromeCopy} from "@/lib/store/chrome-copy";
-import {customerServiceCopy,freeFromWords} from "@/lib/store/customer-service-copy";
+import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {pageCopy} from "@/lib/store/page-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
 
@@ -75,12 +75,13 @@ export function ServiceFacts({market,className="",link=true}:{market:MarketCode;
  * does not sell (help, delivery page, cart): a grid of four short values.
  */
 export function DoorFacts({market}:{market:MarketCode}){
- const freeFrom=freeFromWords(market,useStoreOffers(market).free_delivery?.threshold_minor??null),service=customerServiceCopy[market],shop=shopCopy(market),pc=pageCopy(market);
+ const service=customerServiceCopy[market],shop=shopCopy(market),pc=pageCopy(market);
  const row="flex items-start gap-3 py-2.5",icon="mt-0.5 h-5 w-5 shrink-0 text-primary";
  return <section aria-label={shop.serviceFacts} data-service-facts="">
   <ul className="ym-card divide-y divide-border px-4 text-sm leading-6">
    <li className={row} data-fact="payment"><FACT_ICON.payment className={icon} strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{service.paymentHeadingCash}</span><span className="block text-muted-foreground">{shop.reassureCall}</span>{service.orderNote&&<span className="block text-muted-foreground" data-order-note="">{service.orderNote}</span>}</span></li>
-   <li className={row} data-fact="delivery"><FACT_ICON.delivery className={icon} strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{service.shippingStrip}</span>{freeFrom&&<span className="block text-muted-foreground" data-free-from="">{freeFrom}</span>}<span className="block text-muted-foreground" data-delivery-time="">{service.deliveryShort||service.delivery}</span></span></li>
+   {/* The fee and the free-delivery amount stand under the price (PriceDelivery): here only how long it takes. */}
+   <li className={row} data-fact="delivery"><FACT_ICON.delivery className={icon} strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{shop.delivery}</span><span className="block text-muted-foreground" data-delivery-time="">{service.deliveryShort||service.delivery}</span></span></li>
    <li className={row} data-fact="returns"><FACT_ICON.returns className={icon} strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{service.returnsHeading}</span><span className="block text-muted-foreground">{service.returnsShort}</span></span></li>
   </ul>
   <details className="group px-1" data-service-more="">

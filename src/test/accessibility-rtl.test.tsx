@@ -264,7 +264,8 @@ describe("numbers inside Arabic lines",()=>{
  it("the phone field is left to right with its country code before it; a percentage badge and the picture counter too",()=>{
   const {container}=render(<CodCheckoutForm market="eg"/>);
   expect(container.querySelector("#cod-phone")!.parentElement!.getAttribute("dir")).toBe("ltr");
-  expect(readFileSync("src/components/store/DailyOffers.tsx","utf8")).toMatch(/dir="ltr" data-daily-percent=/);
+  // The daily offers show no percentage any more (one way to show a saving: the crossed-out price and «وفّر»).
+  expect(readFileSync("src/components/store/DailyOffers.tsx","utf8")).not.toMatch(/data-daily-percent/);
   expect(readFileSync("src/components/store/ProductGallery.tsx","utf8")).toMatch(/dir="ltr" aria-hidden="true">\{index\+1\} \/ \{slides\.length\}/);
  });
  it("«how far in the list» is said in words, so no bare range can be drawn backwards",()=>{

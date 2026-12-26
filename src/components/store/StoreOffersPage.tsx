@@ -64,7 +64,7 @@ function SetCard({market,set}:{market:MarketCode;set:Resolved}){
    <span className="ym-chip ym-chip-ink self-start" data-set-pieces={set.parts.length}><Layers className="h-3 w-3" aria-hidden="true"/>{copy.setChip} · {copy.pieces(set.parts.length)}</span>
    <h3 className="font-sans text-sm font-medium leading-6"><a href={setHref(market,set.bundle.slug)} className="flex min-h-11 items-center hover:underline"><span className="line-clamp-2">{set.bundle.title}</span></a></h3>
    <p className="flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-base sm:text-lg">{formatShown(set.bundle.price_minor,market)}</span><span className="text-xs text-muted-foreground">{copy.insteadOf(formatShown(set.separate,market))}</span></p>
-   <p className="text-xs font-semibold text-sale" data-set-saving="">{copy.setSave(formatPrice(set.saving,market))}</p>
+   <p className="text-xs font-semibold text-sale" data-set-saving="">{copy.save(formatPrice(set.saving,market))}</p>
    <div className="mt-auto pt-1"><AddSet market={market} set={set} wide compact/></div>
   </div>
  </article>;
@@ -81,7 +81,7 @@ export function StoreOffersPage({market}:{market:MarketCode}){
  return <StoreFrame market={market}>
   <div className="mx-auto max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-offers-page="">
    <PageHeader market={market} crumbs={[{label:copy.offersNav}]} title={copy.offersTitle} lead={copy.offersIntro}/>
-   {offers.free_delivery&&rows.length>0&&<p className="mt-5 flex items-center gap-3 rounded-card bg-primary px-4 py-3.5 text-sm font-semibold text-primary-foreground" data-free-delivery-banner=""><Truck className="h-5 w-5 shrink-0" strokeWidth={1.6} aria-hidden="true"/>{copy.freeDeliveryFrom(formatPrice(offers.free_delivery.threshold_minor,market))}</p>}
+   {/* The free-delivery amount is in the strip right above: not said again here. */}
    <div className="-mx-4 sm:-mx-6 lg:-mx-8"><DailyOffersSection market={market} lead/></div>
    {catalog.state==="loading"&&<div className="mt-8"><GridSkeleton count={8}/></div>}
    {catalog.state==="error"&&<CatalogUnavailable market={market} onRetry={catalog.retry}/>}

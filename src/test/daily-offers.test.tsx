@@ -129,7 +129,7 @@ describe("daily offers: wording",()=>{
   for(const m of marketCodes){
    const c=shopCopy(m);
    expect(c.dailyTitle(DAY_NAMES[2])).toBe("عروض الثلاثاء");
-   for(const t of [c.dailyTitle(DAY_NAMES[5]),c.dailyIntro,c.dailySeeAll,c.priceToday,c.dailyOff(17),c.save("20 ر.س"),c.dailyEmptyTitle,c.dailyEmptyBody,c.dailyNav])expect(languageFindings(t,m)).toEqual([]);
+   for(const t of [c.dailyTitle(DAY_NAMES[5]),c.dailyIntro,c.dailySeeAll,c.priceToday,c.save("20 ر.س"),c.dailyEmptyTitle,c.dailyEmptyBody,c.dailyNav])expect(languageFindings(t,m)).toEqual([]);
   }
  });
 });
@@ -156,7 +156,8 @@ describe("daily offers: the section",()=>{
   expect(html).toContain('data-placement="daily_offers"');expect(html).toContain('href="/sa/offers/today"');
   // One confirmed former price: crossed out, with its discount and the amount. The others say only «سعر اليوم».
   expect(html.match(/<s /g)).toHaveLength(1);expect(html.match(/data-price-today/g)).toHaveLength(3);
-  expect(html).toContain('data-daily-percent="13"');expect(html).toContain("-13%");expect(html.match(/data-daily-percent/g)).toHaveLength(1);
+  // One way to show a saving (offers session, 26 Dec 2026): the crossed-out price and «وفّر», no percentage chip beside them.
+  expect(html.match(/data-daily-saving=/g)).toHaveLength(1);expect(html).toContain("وفّر");expect(html).not.toContain("data-daily-percent");expect(html).not.toMatch(/-\d+%/);
   expect(html.match(/data-product-tile/g)).toHaveLength(4);
   expect(html).not.toContain("data-daily-thin");expect(html).not.toContain("data-daily-wide");
   // No countdown, no free-delivery day, no quantity deal (owner, 26 Dec 2026).
