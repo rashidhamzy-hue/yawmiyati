@@ -52,6 +52,9 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   Supabase Pro upgrade, live QA is a sample only (input `sample`, at most 30 pages per store). Never run
   the every-product QA while a nightly run works (both load the database; pages time out).
 - Never commit secrets, a supplier cost, or downloaded pictures. Never force-push or rewrite history.
+- **The repository stays public until after launch (owner, 26 Dec 2026)**: no new commit may hold a Taager cost, minimum or maximum price, or
+  profit. Run `python3 scripts/check-supplier-figures.py --staged` before every commit; the check `verify` runs it on every pull request. Commit
+  messages, pull request texts and issues are public too.
 
 **The store (owner decisions, 10 Dec 2026)**
 - **Product rules of 25 December (owner, 25 Dec 2026, `docs/handoff/SESSION-22.md`). They override every bullet below, and the fill-week rules, where

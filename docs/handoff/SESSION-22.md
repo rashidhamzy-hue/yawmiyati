@@ -117,3 +117,18 @@ The working copy is outside the repository (it holds supplier costs) and is neve
     3. Egypt 436 (9 waves), Saudi Arabia 1,044 (21), Iraq 243 (5), Oman 92 (2), UAE 72 (2). Nothing between 03:15 and 04:05 UTC. Read the database size after every few waves and stop before 400 MB; watch egress.
     4. After each wave the owner runs "Taager add all" with its block of ids.
     5. Products marked `singles_only` go into `store_singles_only` before their store's first nightly run. Then the word lists in `selection.ts`, the live-page corrections, and the owner's answers on products already on sale.
+
+## The owner's decisions (26 December 2026)
+
+36. **Off sale on 29 December**: Saudi 9869, 11017, 12837, 13077, 15944, 16132, 16697, 17112, 17772, 17889, 21036, 21415 and Oman 16633. Ready as migration
+    `20261229080000_s22_owner_takes_13_off_sale.sql`; not applied before the owner's message to start.
+37. **Stay out**: the exhaust whistle (UAE 6663, set 17443), new TOTAL, INGCO and DWT tools until proven genuine (the five on sale stay; Egypt 11828, which was ready
+    on the strength of Taager's own photo and video, is held back), car-opening tools 19204, card copier 20638, baby sleep pillow 15748.
+38. **The repository stays public until after launch** (a private one has only 2,000 free CI minutes a month). No new commit may hold a Taager cost, minimum or
+    maximum price, or profit: `scripts/check-supplier-figures.py` runs before every commit and in the check `verify`.
+39. **Questions for Taager wait until after the UAE test order.** Products held back for an answer stay in `hold.json` until then.
+40. **29 December, after publishing starts**: match the 60 winners of `docs/handoff/duet-winning-products-2026-12-25.md` (the owner uploads it) against the Taager
+    catalogue per country and report which we can sell, without Taager's figures in the repository.
+41. **Publishing starts only on the owner's message on 29 December.**
+42. **Totals now (they replace line 34)**: 3,093 decided, 1,903 ready, 1,190 out; 17 held back (Saudi Arabia 9, UAE 7, Egypt 1), so 1,886 can be published: Egypt 435,
+    Saudi Arabia 1,044, Iraq 243, Oman 92, UAE 72.

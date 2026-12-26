@@ -11,8 +11,6 @@
   "22949": "does rack 22202 still ship"
  },
  "ae": {
-  "6663": "exhaust whistle: the owner decides",
-  "17443": "set with whistle 6663",
   "12216": "pest repeller: plug and voltage",
   "12380": "pack of 12216",
   "15941": "bulb camera: voltage",
@@ -20,5 +18,8 @@
   "16353": "cane with seat: largest user weight",
   "22829": "lipstick or eye shadow",
   "22841": "hand water flosser: price, and Taager calls it electric"
+ },
+ "eg": {
+  "11828": "TOTAL drill: the owner wants proof that new TOTAL, INGCO and DWT tools are genuine"
  }
 }
