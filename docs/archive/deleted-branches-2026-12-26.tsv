@@ -1,0 +1,625 @@
+branch	last commit	why it was safe to delete
+a11y-search-heading	647dfa906e1c5efc3568b1f4d2b6ded5a46be051	PR 388 merged
+audit-daily-regular	1979aa74ec4ce54e300cf2d5553173e1477dfb4c	PR 365 merged
+audit-daily-was-price	6e948a4b2055bd12442df32367e1ce7bacf8f0a7	PR 343 merged
+audit/blueprint-acceptance-gaps	a86612bb86c31587d3962ea32a9720f81a5c849b	PR 59 merged
+best-photo-fallback	2fe8a2853c844764697467edb334983e69a65236	PR 291 merged
+bigger-deal-follows-smaller	3f495b5ff2e5bec0dde64cd87d25ca23042d19be	PR 345 merged
+brain-licensed-characters	059462b9521608bc9d51b117b8e3e4d112bd65ef	PR 402 merged
+brain-page-facts	0047a0c48d0e582de5aeb2cee04708e23c1f5ed1	PR 396 merged
+brain-review-converges	f1c68ad3dbb2b5ab0f015191c528a4cd44a4b62c	PR 299 merged
+brain-search-country	efbcdda040843a0133215bc362e6df0bd9c0c8e4	PR 401 merged
+brain-similar-never-lifts	546d12f671936b187606b37413590e9122515058	PR 403 merged
+brain-unpause-sql	f1f09f3258717b8182817f893a51ba51ce97fcb8	PR 294 merged
+brain/checker-false-flags	2352fb2b6a436428df480a749f933b35611b5e58	last commit is in main
+brain/claude-decisions	1a544ff311106d8e502bd231bd092c4561a8f27b	PR 281 merged
+brain/daily-offers-real-deals	49bba5f670749c225b88a13af478756f8742c8dd	PR 285 merged
+brain/fit-and-photos	5eb05f642c6a7c0503771a58da2608ddce92dab0	last commit is in main
+brain/gone-from-taager	a830a920dee341b5632a96c95841f2f6a800f679	last commit is in main
+brain/honest-sets-v2	6d48ec5ed966c0c24e273c1a62e7810a12653037	last commit is in main
+brain/main-picture-rule	52ae1be02ab1c7624e0e9a3f7f2ac4cbedc480e7	last commit is in main
+brain/never-under-taager-minimum	3a0aad0426544d1a65e3745b19df1b087504eef0	PR 282 merged
+brain/no-supplier-sku-on-pages	72eb9ace566044cf5c419d5dfc2a05d438cdf747	PR 284 merged
+brain/offers-daily	0e25254aaaf784b5fa38ea96e873e5012370ce76	last commit is in main
+brain/offers-now	32122a6dbfe727d0b0f886f244c67398fff05d47	last commit is in main
+brain/offers-that-sell	e962751aa732879d883d09b04045178408a812ca	PR 276 merged
+brain/price-against-exact-matches	f4ce287f6e2bf6649a384ff29e803bddd306a4dd	PR 280 merged
+brain/price-check-pct	ff2146a5ef8abad372480bc7a5e8669c012e64e7	PR 447 merged
+brain/quantity-rule-on-store	b652d67260eef01309aa932a08de0d522812b7ce	PR 278 merged
+brain/review-cost-step	a918b9c6017796e689e8660db713758cefe5207d	PR 288 merged
+brain/review-precision	858585a560fa28f60619a33413d1933bf4cba836	PR 289 merged
+brain/reviews-four	38bf5f58038c1ffe17858f14acbaa24eb2ce24bc	PR 445 merged
+brain/reviews-sa	94d753e7accbee3928eea9f35e25eaa40779f729	PR 444 merged
+brain/right-sections-real-deals	140236faaed607e3b98b75bafe8087fc9cd99b3a	PR 277 merged
+brain/session-blank-research	7035daae79ae165751950d57c7ed2ad1cd66b700	PR 443 merged
+brain/session-mode	8c273871e25504dfdd1d583a3b5af92717e83f7e	PR 439 merged
+brain/session-price-check	01fa31acc08771cb7ac6894e2117a6f291ad232a	PR 441 merged
+brain/session-refusals	dd8bbe6854abe6a265da19df557a3738b09b43d5	PR 440 merged
+brain/session-tools	b7a61f9a59910d00e1e7a260827303b3142d4243	PR 442 merged
+brain/set-pieces-described	a8dd78e9a92b556dc1b3016c7f947d0369916248	PR 286 merged
+brain/shopper-review	d775c58763ff3a076e6dddb1ab89960af068265e	PR 287 merged
+brain/store-check	b549620f0633cf0c61fc3f855d585441059f88a5	last commit is in main
+brain/store-check-deal-room	a211939692a88e9480357eabb9a9a084b9bacce3	PR 279 merged
+brain/text-lead-photo	75e571d9d2686ad8703d9642cdf18468e9f2b5ba	PR 446 merged
+build/catalog-refresh-preflight	93b10a4806eac6c4492934f662789dc141b6b5f0	last commit is in main
+build/complete-batch-assortment	86cfd7986d7916110cda1cc7465c0d6ae0e92ea2	last commit is in main
+build/m10a-five-market-page-metadata	305f01327b1d090bdcfead7fb1e31e85b5d2daf2	PR 120 merged
+build/m10b-approved-product-detail-ui	c06d159b3df44b9c3b37db0379125c0879ac3ecb	PR 121 merged
+build/m10c-mobile-navigation-faq-localization	6c3bd77141f607d1f15524505ef4cb703260c0e7	PR 122 merged
+build/m10d-approved-category-browse	5e3233074a16ea0a3bcfe904309420a241c6a98f	PR 123 merged
+build/m10e-exact-customer-price-format	5e847bccceac380aa642be2aa7a87fef4b936dfe	PR 124 merged
+build/m5a-offline-catalog-shortlist	fe40036fae9786643de7c6dedfa08372cdadcb97	PR 103 merged
+build/m5b-localized-content-contract	91dd45ef94d15c002f9d1077fd73e567d2e5bc41	PR 104 merged
+build/m5c-offline-ai-orchestration	a1349f7ef2d158ff3336cfabaf32ee26aa5420cd	PR 105 merged
+build/m5d-catalog-release-gates	46042dea23ba6997838481fbc6ea32b4de1bda79	PR 106 merged
+build/m5e-unified-offline-pipeline	6008ce3af99d03f137a7fdc7734fbf605a7a700a	PR 107 merged
+build/m5f-offline-job-lifecycle	d6eb9f3892c39110a1f5a2c8b38f5097adbfbd08	PR 108 merged
+build/m5g-owner-action-queue	fe4608a25f02dbfdabb7b323ce8d8f8c78115ed9	PR 109 merged
+build/m5h-five-market-catalog-plan	05b40647afec840f51af307ebe15005d38e5b28f	PR 110 merged
+build/m5i-cross-system-simulation-checks	a96036f91e6a045ee5686a0b5688556efb76debd	PR 111 merged
+build/m6a-owner-catalog-pagination	d14d4b01ae6acdf8b49008964b8f5ddc7c8c98c0	PR 113 merged
+build/m6b-precise-owner-price-display	fe670a7775631f401fda931cb1574a2c5f16b81d	PR 114 merged
+build/m6c-candidate-review-pagination	605cd8a9e84cd1c7e1359b2620161a02167a2a36	PR 115 merged
+build/m8-five-market-guarded-commerce-route-parity	a7dac41a0b4fd344f07f00788d6d5d2dc61b9160	PR 118 merged
+build/m9-customer-copy-five-market-final	1c5c12a63c9bf7979135e64adc7cd30ee0d8ca57	PR 119 merged
+build/offline-offer-selection	93b10a4806eac6c4492934f662789dc141b6b5f0	last commit is in main
+build/prehost-catalog-workspace	03e57bec8d18288dac6c4f8f9c2a1035efe61d3e	last commit is in main
+cart-free-delivery-note-once	2c78f06a60ccd3e1969b29c991570eed243108c9	PR 407 merged
+cart-photo-early	8ca6155c006957143596e0c13a60ff040e21d08b	PR 360 merged
+chore/cloudflare-hosting	89724b1a24097fa279f91f4ab92ba78555de7925	last commit is in main
+chore/handover-reality	3b908eebd2e8023d808e47396b4f0e86498dd56c	last commit is in main
+chore/security-audit-parity	9d63c3de69af0e638ae71d442ceba7329988ce96	last commit is in main
+ci/staging-sql	77319c31998834233c6f2ecb540867267cc75293	last commit is in main
+claim-check-whole-word	91b4bf925cb5ffd15f603ad78e13b1e20101c19d	PR 359 merged
+claude-md-3-dec	d8c3d8a7f63a07998523b3358767c91bd00fdfdb	PR 305 merged
+claude-md-4-dec	a3fff1c0cbbca4f0c91e4a759f036f66a8252bc8	PR 338 merged
+claude-publishes-clean-pages	9328c5e33f25e63945a253fc8b354f0c1e7a67af	work in main (its SQL and test match main; only an old CI test list differs; PR 301 was replaced)
+claude-publishes-clean-pages-2	a7dbd7a33f9df80d2ca3efa1706daf084d21831b	PR 302 merged
+claude/blissful-hypatia-0zwbw5	4f798d0fc6bdd5f52626bd9fa299e7ea007dda6b	PR 729 merged
+claude/cool-thompson-hlqeaj	f60c9937457501a918c38106fecb7d2dc4f8cb23	PR 670 merged
+claude/dreamy-meitner-576abs	4437b3ba26fdf916c913d8dd1deb556bc8c9b5f4	PR 609 merged
+claude/fill-week-rules-1797738752	ac9f3a66b874ea380be987b1422928e4c3ddd9af	PR 612 merged
+claude/inspiring-wright-7eqjt1	4c104822f00abfcde0635c511a99d3094cd13d20	PR 698 merged
+claude/pause-smoke-while-ai-paused	6199ad8ce07eb00db408e54e3e489fe7b8f4dc03	PR 413 merged
+claude/picture-rule-1215	471c04a5a129d373c3235ab5161482b1fdd07795	PR 564 merged
+claude/queue-media-export	6b11acfe820a70540d0a2e724d68ff6aa77e14e8	PR 562 merged
+claude/queue-pictures	92163e81469ebc1098b6c5f9a34f898bfe0bd772	PR 563 merged
+claude/s16-audit-1797262722	19c66e0637428f9def0786ab7f322b603b1929fc	PR 535 merged
+claude/s16-audit-1797264453	de461f093ebd9a9256e41e5bbfaa36752c6b910a	PR 536 merged
+claude/s16-audit-notes-1797266416	9125daa9739ca6d5d0572fab413776822dd6de99	PR 538 merged
+claude/s16-audit-pictures-1797265712	63b8e61aa54942be336c630ae77a6c69a1c818d5	PR 537 merged
+claude/s16-audit-rate-1797278575	d2b489b239beec4caddf1dc7fb85078a64174f33	PR 541 merged
+claude/s16-deal-step-1797258808	abc8282a3ad49a938674fba4077695c18721e96e	PR 533 merged
+claude/s16-docs-1797258149	87b818c3c223bb9c83711528fd4648f56a672193	PR 532 merged
+claude/s16-docs-close	84820aad2b8d14414b7b6431662850cc5afe9d57	PR 557 merged
+claude/s16-eg-duet-queue	b4e8aaca5fd568b022a85cb88698ae0829651bb4	PR 561 merged
+claude/s16-eg-fixes-17972554787600	7b5b519d62092a307109bb03e0673082e356ec8a	PR 528 merged
+claude/s16-eg-verdicts-1797277669	dda7b8c8c70bf082a017553a997432e2b15620bf	PR 540 merged
+claude/s16-fem-laff	217bd06c2d95462567f5adef1eeb13609ad61c65	PR 554 merged
+claude/s16-fem-laff-fix	a0a774a22a8034778bec44ef39f6570eba34cb6a	PR 555 merged
+claude/s16-g1-uae-sheet	633e010af64f9af69fee343f3a06c87eeb5d1bda	PR 542 merged
+claude/s16-gym-set-address	06e8ecd654488c0101bd2822fe9891328bfe8ff3	PR 558 merged
+claude/s16-market-rule-1797255745	7758afc02fb4dc1658bb6adaad1f9202f8d0b334	PR 529 merged
+claude/s16-notes-1797259794	d4f79cbbf985eab36863f7611f4a53b4de98b27d	PR 534 merged
+claude/s16-pictures-ae	4b7a611ff71e3c8374f2e5683225f47a3407b61c	PR 545 merged
+claude/s16-pictures-om-iq	3b799f1815f4f8f18f4ffeddf828d1a512ec3f25	PR 544 merged
+claude/s16-pictures-report	918320ec8a1e89a41f0b5d7129b771a27add826f	PR 547 merged
+claude/s16-pictures-sa	cf4ad6db6b19df47cf86753d8c370de9d5987510	PR 546 merged
+claude/s16-pictures-sa-2	bcef5806b8c94b49e1db4411ecde4405e5350e2d	PR 549 merged
+claude/s16-sa-duet-queue	248b5b570d6c5236bd260f69dc25ba809395b391	PR 560 merged
+claude/s16-sa-integrity	09bd7b0ce6c8da77d22c2c3ae20dd5937fa9a71f	PR 550 merged
+claude/s16-sa-integrity-fix	b08f99f23e98cf2f5c54ea3f7f3080b149153c98	PR 551 merged
+claude/s16-sa-pictures-doc	86d322bc4bd2577f1b68cca539989d6e64fa08e6	PR 553 merged
+claude/s16-sa-qa-pool	e2e71bb8fe78844b7e1f38ac3bdd8284354639ad	PR 559 merged
+claude/s16-sa-rerun-1797256835	40e92c109945f7cba9b1863c65e4393f69cb694c	PR 530 merged
+claude/s16-sa-rerun-sync-1797276200	704104e18b176fd44a5cce67187d57f0ee03dfe6	PR 539 merged
+claude/s16-sa-wave2-close	be863839380d3a91950bc500ac70ad8b411dc435	PR 552 merged
+claude/s16-sa-wave3-close	02d15d5ffbfd731e86b87fb11b3197fc22c3a9a6	PR 556 merged
+claude/s16-studio-not-duplicates	89af307efdca0856328c71c7e1bb3840d62c94b0	PR 548 merged
+claude/s16-studio-video-frames	8545b7d893ff21610faf7f867b0819dcb7ae524a	PR 543 merged
+claude/s16-sync-guard-1797257566	46c9de93394a4967069a53758cf6337f499c0bde	PR 531 merged
+claude/s18-ae-cooler-1797744724	0ff3e86bb105de5a1db8fe7a34dbd20ef06233de	PR 617 merged
+claude/s18-ae-coolers-1797750834	d52f35251ad48017103734128fc921bcb21c4c22	PR 624 merged
+claude/s18-ae-coolers-fix-1797751054	d17a51128acd684bd8ab29e40d8b843434b4ce47	PR 625 merged
+claude/s18-ae-duet-verdicts-1797759348	138f9dbf38ab98047ee164fa06b2f220d8124f1e	PR 627 merged
+claude/s18-ae-pictures-1797742430	6bc0301e5f4da4da1d1c17ce339f41fb2a14ae8e	PR 613 merged
+claude/s18-ae-rerun-1797747035	1951ec77b4f21f49fcc5b84256d320af552c2e5b	PR 620 merged
+claude/s18-ae-rerun2-1797750482	fb4785bc024b3008412bc40653531e415899e5ce	PR 623 merged
+claude/s18-ae-step3-1797744186	be95764c04fef8fd1cb5252ef3d8f9f5df174c4e	PR 616 merged
+claude/s18-ae-step4-1797745969	8843db7ef6aa7750058383654546eb0ec9dd491d	PR 618 merged
+claude/s18-day1-1797746603	cb1cc6be9ddb20290c3af0e42101fc1708d47c5d	PR 619 merged
+claude/s18-eg-after-addall	40293dd8ad13fc1727c69e90b27378a0a65326f4	PR 651 merged
+claude/s18-eg-after-addall2	bfff4ca51f29b9ccf8e6e528df2ad573c273db63	PR 653 merged
+claude/s18-eg-day-end	a1643d47422eae54cea66fad8eb2f8ef77437706	PR 649 merged
+claude/s18-eg-rerun	682b15e9f985f96f084a6369ab2b9cc4e1189bf7	PR 650 merged
+claude/s18-eg-rerun2	28a8ffbc7067be471b624c47807437caccf670e2	PR 652 merged
+claude/s18-eg-step3-pins	6d587808bf49832a860ef1fabe249d0ca28a4e68	PR 647 merged
+claude/s18-eg-twins2	4cca6861d753c6fca75d29229c396687706e6f55	PR 648 merged
+claude/s18-iq-day-1797771399	3a9fc1cdde4e1c0d6abc274b4fd09ad074628882	PR 641 merged
+claude/s18-iq-duet-1797770966	60ac86a271a9608420082f699caddf84590c34aa	PR 639 merged
+claude/s18-iq-log-1797769367	6fff191fba76536b0ecd72fc7b7d642212c401b5	PR 636 merged
+claude/s18-iq-rerun-1797788790	1892cdc8dfb00c4e8b593f2f08a5eb09ecb02c50	PR 642 merged
+claude/s18-iq-step1-1797768235	8b30f113c756c380cbf7edeaed044e848b47b7be	PR 634 merged
+claude/s18-iq-step23-1797768597	d0c7b2e2e5f61f54cf458f23115585bfba88ae1b	PR 635 merged
+claude/s18-iq-step3-pictures-1797769871	8e051357ab2e7e9fcd88cf6302464c953c9c87e3	PR 637 merged
+claude/s18-iq-step4-1797770885	973e7c915989797b66b7ff40a53a31489ab6d824	PR 638 merged
+claude/s18-iq-twins-1797771199	41e98b82f11debc8234cc94b21c52be9b1431fd5	PR 640 merged
+claude/s18-log-1797742723	d4b1fd863a44c4a187dc09a294ccf33c544730f6	PR 614 merged
+claude/s18-log-addall-1797747374	06228e82649c805c8113533926fac8b48356a7ba	PR 621 merged
+claude/s18-market-130-1797754162	bebdf661d420b3daedfb1d5e988f6fbc298af16c	PR 626 merged
+claude/s18-om-11665-1797762292	93a7deef86f6a6bd4c4a8b4816d6e00e98cd4c29	PR 631 merged
+claude/s18-om-checks-1797761800	5dccd5ddb5b66ef4b8a0c81daf6650665f29cb52	PR 630 merged
+claude/s18-om-day-1797762476	263b01e80a19a0bbb9f18469bc90e339f7a3e0ef	PR 632 merged
+claude/s18-om-rerun-1797767888	476b37c66091a1a530d605b2a3b3b44067ee0b37	PR 633 merged
+claude/s18-om-steps12-1797759489	55daa80b7d891bf1b6ac4749cf4161a1a49852c7	PR 628 merged
+claude/s18-om-steps34-1797760695	d6dadd3226cb06cdca860f63f55555272a2024e5	PR 629 merged
+claude/s18-opened-categories-1797743997	a8e4e3235f7205b51f1248cf1710309c128887cd	PR 615 merged
+claude/s18-tyre-accessories	1c976f42818e9ee8996c7aac2dc312acd46b2357	PR 654 merged
+claude/s18-tyre-repair	7f8723db3fefd90f588a07226b17fd24b5abf674	PR 655 merged
+claude/s9-ai-pause-daily-loop	3bd0aa61fcfa9e758b9914a89b1189f440a0fdc3	PR 422 merged
+claude/s9-arabic-guard	687b60ce2366d6c0f2299f128596403c5e4053a4	PR 416 merged
+claude/s9-arabic-page-fixes	08dd832149ddabe64dfb1c418b63709e9a510c9d	PR 417 merged
+claude/s9-consent-no-shift	0caf5468934288f1913301d9cc6508e45d4298d2	PR 419 merged
+claude/s9-deploy-no-ai-while-paused	726b2c5c01eaf53777ae3f4c6d2a28732f6d50dd	PR 415 merged
+claude/s9-handoff	7fcdb8e0f261fca05c0bacc5264db5ba7b1863ec	PR 420 merged
+claude/s9-hidden-pages	158b6903f25e64933333af2415b6a700aa5c5205	PR 424 merged
+claude/s9-retouch-sections-shelves	50adb36923a8c1de9891471c4bf2892539299323	PR 414 merged
+claude/s9-rules-floor-offers	0d85a7db8606c88134185f5530248af4a038e8de	PR 421 merged
+claude/s9-run-nightly-now	97219fee37cbe7d54556ae3871b4d214d244cccc	PR 423 merged
+claude/s9-snapshot-per-store	fe3cb0e19f302f5ec4c36dc6e80500d93fd5f663	PR 418 merged
+claude/session-16-close	de787698895f6cf274503ed371b362152b2e8c61	PR 565 merged
+claude/session-22-egypt-1798185924	d4ed72a7b89517762e9096f3c78fc514ea474950	last commit is in main
+claude/session-22-egypt-1798210277	2ca4d6191d8805bb5786bd3f253f14d28e83f78e	last commit is in main
+claude/session-22-egypt-1798211743	e9f8dd27942e5c71a427009483c6d118d5788316	last commit is in main
+claude/session-22-iraq-1798182902	7ffa5a0d2799d06c8353d6180831436bfb535a27	PR 763 merged
+claude/session-22-iraq-1798183530	c6f3edd0789fdcefeaf2d80a679213cc0c419765	last commit is in main
+claude/session-22-prep-179818212821628	c20b6d8f632f735faf7a1b2f8b9a8e1c89dfa64a	PR 759 merged
+claude/session-22-prep-179818212821628-b	1e3fb709e831b569ec9b8b5d4683ae8c6e0292a7	PR 760 merged
+claude/tender-thompson-91a0vf	8ab360a84ceb74ab1ccddd18af5d5389ce533b07	PR 758 merged
+claude/vigilant-cori-8r3amc	e0af2ffade6e43d119a2f42ce2c9dbf5af304c2d	PR 527 merged
+cleanup/retire-tastewp-integration	afb25cc1b2e2b597a4331f82044d3c440a10cec8	PR 48 merged
+colour-choice	530e4fdf4b3f72c2775d2a896cd933d3c1491fbb	PR 369 merged
+colour-in-title	ae0a466594b27878785e684045f7661db49d29f1	PR 374 merged
+connector/hard-hide	8a6d5035366f26db09ec08c7b0610892701f2301	last commit is in main
+connector/hide-files	92b271860407fdad40d2a55614358dfcbc527836	last commit is in main
+daily-free-delivery	21481848dbf68ec68f78331a3f52747fbc6b8edc	PR 367 merged
+daily-free-delivery-store	9641b313decac8276fa9df65b587860cb9717028	PR 366 merged
+daily-offer-savings	b0cb516f8e524a497c28b12df8e844c9f71ad670	PR 378 merged
+daily-offers-action	1bc5d204389dc6f0860ae9c9d122a9ecb46afe5b	PR 373 merged
+daily-topup-today	446dab1d6356fb4daa5a3a2f791e4be8f6e83bf1	PR 349 merged
+deal-price-that-pays	1d3a205fee24e6eae964c742728ed101b81ef9d3	PR 344 merged
+deep-deal-replaceable	f9773e9ab6f534a85aa7a4885156a71e5237e23b	PR 346 merged
+design/brand-qa-contract	eb2565e6c0d0fc2eb476cd4c2f95ccfbff299c71	PR 53 merged
+design/final-store-polish	4934da6db21212bca936458b23e9b6ea7f8e5026	PR 54 merged
+design/home-sections	512e41a55ef9227cf5c356be12c50ff141c7fc8f	last commit is in main
+design/less-black	476324ae9eef073d0e18cbf9cf0af763d9b6fbc6	last commit is in main
+design/page-pass	e67c0633b8e4b7265895b915c0ce4a283d28f39c	last commit is in main
+design/product-page	e73d74f07d315a952af61f2cdce5919b07cf56f8	last commit is in main
+design/saudi-editorial-storefront	dcbccc0e8a5c0a531c776f1472ec8641d31eb36e	PR 51 merged
+design/saudi-premium-localization	ef5f2896f2eade4712f11f93083f10cade26a55d	PR 60 merged
+design/saudi-search-polish	cada6a263103a65e5c20b57fccec44e864d3f4dd	PR 52 merged
+design/store-chooser	709db933c284dc9c801e145edf93b4342b5fddb5	last commit is in main
+design/system-and-fonts	640512ebd779d2df31515746aec7c63ac8c30940	last commit is in main
+docs-2026-12-04-evening	bf2d1eff3d33f4eddf395eaabc5cb279911e8c2e	PR 363 merged
+docs-2026-12-04-pm	24c1c3d6601b2a0a960875e0ce593be8307c2cec	PR 356 merged
+docs-5dec-3	b5fdbb988680257b07bbb025c09043c54d1fb629	PR 391 merged
+docs-5dec-4	34d9b9bd0feb000dd789585baf8e1102508b3cff	PR 395 merged
+docs-6dec	8c3f5394de947d1e85051c3feb5522b7a292317f	PR 398 merged
+docs-6dec-four-stores	59397677fb49aba8fe08224cc136cca6354a2bf8	PR 405 merged
+docs-6dec-set-page	f0dbc17dd12b6df8968e8b32284f7c26c55fd4e0	PR 400 merged
+docs-6dec-stores-shown	567ccd99d75a978e0eaa80bd07029908017e3a34	PR 408 merged
+docs/ai-spend-pause	088f926cce6f4cb93f4aa85f2bb3cc37ae7ce4ac	PR 409 merged
+docs/connector-sites-4	9a3be0b64988dc686c648690ed22fcea3bd31b0c	PR 410 merged
+docs/five-connected	b1357e6b210dc9484eacb21407f5359f30534c84	PR 412 merged
+docs/m10-final-claude-handoff	3898e042e643a0f1ac221f88bc08070727859ac1	PR 125 merged
+docs/m11-taager-bundle-intelligence-plan	41cb99fcaa18056769fc9bd5ada8b7dce91d8a3c	PR 126 merged
+docs/m5j-continuation-handoff	a0750d3bbbceb9ea78972555eb3ade855135fd0c	PR 112 merged
+docs/m6-owner-workflow-handoff	ed78128d753e251e2fc0b47599956a40925d39b3	PR 116 merged
+docs/m7-safe-ownership-transfer	b9c052d2e4ba7374fded6eff438940aa427c6f42	PR 117 merged
+docs/session-3-handoff	d7a31b675f363688f926ff9c5b9c23719635d206	last commit is in main
+docs/session-4	4873376a2c7d91abd8208af36fb758db0024ccd2	last commit is in main
+docs/taager-browser-sync	59c554d1decbf9751c3b7c12dfefa2d081f21b81	last commit is in main
+docs/yawmiyati-launch-gates-20261120	645c2e8a4cc0ee97b3855810a3fa9626b5383b2c	PR 74 merged
+engineering/ai-draft-execution	3ae41e50af8e8ce139f4ec31c9b6ae8c3f2f1f80	PR 35 merged
+engineering/ai-job-persistence	f7241ac07dec4164903e2831225c3783c60d9f19	PR 38 merged
+engineering/ai-policy	185c00940d620af4a08ee9d421af9ef9bacbf338	PR 10 merged
+engineering/anthropic-provider-adapter	03f2d78f090a375e98376b9651674f192feee698	PR 40 merged
+engineering/auth-session-fix	c6c5b53350ea0b5ee3b121176bd810aec23237da	PR 16 merged
+engineering/backend-runtime-fix	3d45b189169a5e1fdb244fda00552924da50b366	PR 18 merged
+engineering/cas-fixture-fix	70cedc7c6b1ade632f0608d796f55f7fd1c961f2	PR 44 merged
+engineering/catalog-approval-gates	a2f7af694dcb512077541dadff98bb46c2fa9696	PR 25 merged
+engineering/catalog-dashboard	38a541eeda1374664e721b6909a655d479e71968	PR 8 merged
+engineering/catalog-draft-transaction	09c2a1920cb6726d141c3c78e17c119f7372bcf3	PR 31 merged
+engineering/catalog-intelligence	693a3e338e2fb57086d9b16569c4d12048c81d5c	PR 9 merged
+engineering/catalog-readiness-report	d1ddc9385d55422378bfa564a0ca497fa68ce82c	PR 37 merged
+engineering/catalog-release	e94120fad87d738177cd44992751790d4ea51aa0	PR 34 merged
+engineering/catalog-review-workspace	d8db812efb8810cd51904d4226584528d6eacae8	PR 21 merged
+engineering/claude-handoff-refresh	85c035357f189d62fc39339deae3a02e076af751	PR 41 merged
+engineering/cod-economics	9dd4b877d0a9e4d1027b07bbb802f7319f87b3d0	PR 23 merged
+engineering/customer-ledger-dashboard	014a00a9f5ad2bcb08fa78eb4dbaeee72fd54075	PR 5 merged
+engineering/direct-dashboard-data	7affb689833f3ba0eab9c0590ea7b206a8ac7747	PR 19 merged
+engineering/direct-owner-auth	ca441d88368488846ebf110abc2c065d258e9f13	PR 17 merged
+engineering/draft-console	eb85de34892ee53962c958dbb46ae42264c5274b	PR 32 merged
+engineering/evidence-intelligence	51f82f1261d32f8de8146d516978b552fb62796d	PR 24 merged
+engineering/five-market-readonly-shells	473f19571b65c40a3c029f750e20b06c6208e902	PR 43 merged
+engineering/fulfillment-state-machine	4f0ef15e20c11839918a87fa9dadc8cc7ad02ce8	PR 29 merged
+engineering/handoff-readiness	cc3d945a931d8b00f069f13475cc23d15efe4bd6	PR 22 merged
+engineering/integration-ownership	7b015a4f41db98e1e5ffbc9a1ac051d2fcd2579a	PR 30 merged
+engineering/market-import-planner	fd13fa374ff1c0d9fd1055ca6c90c421f2ebf19a	PR 28 merged
+engineering/owner-commercial-console	12de2524b7b02ee231f1bcbe7c3eda3a647ca19c	PR 27 merged
+engineering/owner-dashboard	3bdf2b85f98cbeeab9850aa024ef1b5c63a6bf6f	PR 7 merged
+engineering/owner-preview	af41b5a549d55ead38e19336f15d933bbe7afec2	PR 14 merged
+engineering/owner-publication-action	e3ca4229ac22407d57e3dd3412b8ac756639c37c	PR 45 merged
+engineering/phase-0-foundation	8e4a6836222543151336d5c6c6ec3f9b2d74bd7e	PR 1 merged
+engineering/preview-hardening	1853f2f1a26728cba0260589624b3a41ab46b69a	PR 33 merged
+engineering/public-detail-wiring	66f03e895a86fc44a8122abeb65cc01cc3bd7e5c	PR 36 merged
+engineering/public-product-detail	371b0e9cfa3753fcdcd642c322160d1cedc57ca1	last commit is in main
+engineering/reconciliation-security	08eab1c21e320e491bc4c8bcb6ce373ff8128e24	PR 6 merged
+engineering/review-concurrency	a491daa9441d21e8833a2224d6e87eae7eda6647	PR 42 merged
+engineering/runtime-safety	c9cb74adc60d8dddd300720410e9abb91188a063	PR 11 merged
+engineering/sa-live-bridge	d9a3eb804b233e032186060590f8418d4ad1c877	PR 13 merged
+engineering/secure-checkout	784489456b312dce7cae7a56f1d97888b1fe5936	PR 3 merged
+engineering/staging-catalog	36859beacef5faf72d494c1878044d2befa92fe6	PR 12 merged
+engineering/staging-schema	141d739169ec3aa294ed2e36140797e437bac06e	PR 2 merged
+engineering/staging-security-evidence	e361e524ef23c258a857911fcfce1d32eb39c696	PR 46 merged
+engineering/standard-owner-auth	191198220c67f398009fff1ce858bb53ee1fec31	PR 15 merged
+engineering/storefront-real-catalog	f48a8c68c7acd770c60620ff6aa9c9786e0a4f0d	PR 26 merged
+engineering/supabase-supplier-sync	b04d9fd5a40c16e44b19f85d4965d4b4d145ca7e	PR 20 merged
+engineering/supplier-events	704ae5edc80061cf30bf98b9e1ae272f8b377e2d	PR 4 merged
+engineering/verified-market-reporting	7089c73472b99c5e121d57e2c863b52ab5533604	PR 39 merged
+families-fixes	689ffe6260e4bab0dbb8346855449500b6cb0661	PR 342 merged
+feat/ad-feeds	d341ff712826264562d479bdd28c230aa545f1ef	last commit is in main
+feat/assistant-admin-kids	49cda2ab0422e0a3ee92620d990395e2c82b898e	last commit is in main
+feat/blacklist-order-quality	4423745acfd53a773239670527f07c432b383f0a	last commit is in main
+feat/brain-kids-category	0b8eaa9ed212bf2cb8b8cc99391c07cced4927bf	last commit is in main
+feat/brain-pricing-audience	68b74f8616dda485f9ca3d14ba47c912d33c8916	last commit is in main
+feat/brain-publish	1a2696a60d0b60a2c501c5a70a78562c96032223	last commit is in main
+feat/brain-reads-taager	9cf1bd0d9de0ed338162e643ecc0bea5607ec9e6	last commit is in main
+feat/brain-taager-delivery-rates	aa1dd7236b5480a3b774195fe88a188dc10d3ce5	last commit is in main
+feat/build-store	efe4ca164bbd378e83732b7a6914fae15e01795a	last commit is in main
+feat/catalog-promotion-review	59bf6bc9bee4dc949e17c759f847a9fe37bba446	PR 131 merged
+feat/cod-order-submission	8311360d55427e69ed3a66cad81a9aefc200c314	last commit is in main
+feat/country-handling	5b3d4bc433874cf183da2be295ba8972011e1071	last commit is in main
+feat/daily-loop	24342ae46f2f2e6e9695ed4769d32411758a8467	last commit is in main
+feat/daily-refresh-autopilot	6254b81de6f69d6c32dabec34da60432704775cd	last commit is in main
+feat/editorial-discovery-metadata-20261120	cb2e11a0e6b5ed969abe2de9565a660005320d0a	PR 71 merged
+feat/egypt-woo-field-report	7ae68dd239c7d87b03c7360e746a94eb5d55f27d	last commit is in main
+feat/final-five-market-commerce-polish	2fbb4dbfb9d53798c3b3da19693686499c59f4bb	PR 145 merged
+feat/five-market-offer-journey	3600a7481e8c32355548bb75dbf8877336ec1b1b	last commit is in main
+feat/five-market-product-discovery	617f11e11d89702da91c4458732e6284b6f15d84	PR 146 merged
+feat/flags-and-elsewhere-copy	e42132f3526eed6eba5a1663a51e00202beb38ab	last commit is in main
+feat/free-delivery-storefront	f377f3fc7cf86216beb18e09fe47f74b55f142ac	last commit is in main
+feat/full-brand-story-pages-20261120	1496f44f5acd032cdfbe87d3b44adcf1afd7260c	PR 82 merged
+feat/isolated-catalog-preview	bc94be346e9acd911371406f401daa3d705fc057	last commit is in main
+feat/language-seo-measurement	d9efedcddf739acb0453a25747a9ce7fb855205c	last commit is in main
+feat/m1-adapter-outbox-safety-20261120	2e618eacd8592515ae011667249cd02d63da6a9a	PR 85 merged
+feat/m1-offline-five-market-simulator-20261120	47c865a177aca183b0c39c7486e5eba87e57804c	PR 84 merged
+feat/m12-offer-storefront	aa7869b8ae9098a034eb85c16578405f84ae7347	last commit is in main
+feat/m2-isolated-product-experience-20261120	ff73cbcbbfe431c52540287fbac498850c5e4dd8	PR 86 merged
+feat/mobile-commerce-premium-v2	52721aa2ceefc272adee06dd0c896fcd3b70369c	last commit is in main
+feat/owner-dashboard-polish	74ceaf96053f7e1a5542fbf47e7393f29e227548	last commit is in main
+feat/phase2-localization-dedup-20261120	b2c1bd0dff0dfa70f870b6cfacf488df3cbaa50a	PR 81 merged
+feat/phase3-portable-editorial-photography-20261120	4f83e0362e8f867e1dfc971084faa2ccb97a0cfb	PR 83 merged
+feat/pricing-margin-band	0e11cbd6d3eb9402e1b082db68107929b995ad92	last commit is in main
+feat/product-content	39860a3e7ecc8fbc82ed6d4f2a02343d654903b5	last commit is in main
+feat/product-merchandising-intelligence	34d4ec0a04469cc03a5b25fb4a8840fb768c1f33	PR 151 merged
+feat/product-page-offers	c6eb1ca8964d0aae90a93f1738fb21127d0cb800	last commit is in main
+feat/r2-media-performance	1edcd353765308af48c60ec992d13152dcb18cc8	last commit is in main
+feat/research-evidence	8a9ec08f0a9b2f11d8d8fa00faaa619c6c2a0ae3	last commit is in main
+feat/s2-analytics	63bff73a4e54a0177eb20907313b9df49c4b2ef6	last commit is in main
+feat/s2-part2	5b40f33e858d401aa4f7a98a8b84934315731bc2	last commit is in main
+feat/s3-product-page	0bf099061c54f80238cad6f4f18cb062393cc991	last commit is in main
+feat/s4-cod-checkout	e8033302a32140a635c7db820338e3fada26e5de	last commit is in main
+feat/s5-seo-aeo	3749db006a82fb754a2cd184143793be87a70488	last commit is in main
+feat/sa-cod-shipping-policy-20261120	845ea14b98e99ae31ab080458e4027c7d1fd14d3	PR 78 merged
+feat/sa-customer-ready-copy-20261120	fbc47cec5fcbf48028d9dc4e4a01431c634be699	PR 80 merged
+feat/sentry	f1483bfd50ed2b13ff7ed1ccc1de38111fc0c15a	last commit is in main
+feat/seo-domain-setup	1a25b8b47caf0cd53fbde36972715b0eba7b8e2f	last commit is in main
+feat/shopping-assistant	a2708ec2b0b52541fb880a86d11c3cf019b6af42	last commit is in main
+feat/shopping-first-connected-catalog	0570a33166660f3f89beddb12cf3ff668c79865a	last commit is in main
+feat/supplier-evidence-contract-20261120	bc9c3376d7fe42b6b04e55d325bd45ecf4b0f8fd	PR 73 merged
+feat/taager-catalog-store	0744f88b3aea31fa7c9217aa8ddd435ae4950483	last commit is in main
+feat/taager-economics-brain	144e02a225e22c1129f09423e0bbaa50d94c1969	last commit is in main
+feat/taager-info-pages	7ccf2f931a088e5c08e0daa4ff87c4dcb09477b7	last commit is in main
+feat/taager-offline-preview	cc6cd0fc7550587450a95972c8e28b6b3f004bfa	last commit is in main
+feat/taager-sync-v4	3deff75ee197373bca6fdb3dfcf946b7219d88f1	last commit is in main
+feat/tracking-lifecycle	c39008931dda5a454198ef667091766bb0ef67a0	last commit is in main
+feat/whatsapp-adapter	b38b864aefc3aaf98a37070de9e4e2c716ae22b2	last commit is in main
+feat/yawmiyati-brain-a	d37b0f8f25dc50863888840297cbd2ef887cc956	last commit is in main
+feature/approved-catalog-description-search	b36beeb2477a3199a92a666d7a779078ac458607	PR 64 merged
+feature/bundles-offers	4f62386cd4c1435cde373b3c8de6eeb1f9fabd15	last commit is in main
+feature/cart-order-form	ca989706754908f6d552c79c9f4db72090a48cf9	last commit is in main
+feature/recommendations	fa825aa29fe352050bb1cfb35e9d5be9a0430cd0	last commit is in main
+fix/arabic-search-synonym-reliability	807862a5fc2d2e1621506a738771459fa88eb4d2	PR 63 merged
+fix/brain-cpu-limit	fd52e99d15bfb04d8abf2bb615e9fae35d887827	last commit is in main
+fix/brain-ingest-keyset	0fa7be0493d862db0385b456b1aa601835d8af0e	last commit is in main
+fix/brain-no-temperature-and-admin-session	316b78fcf1d9f552c0f26c7e1f96588c84a61bdd	last commit is in main
+fix/brain-prefilter-in-batches	4296df4be8129684f0fb71a70f6940657cbd37a1	last commit is in main
+fix/brain-selection-money-rules	363b4f6909318528e06751c3c0ed78795f4d779d	last commit is in main
+fix/brain-thinking-budget	575874d7a6a9ef6b0619d0cf38d4f04ad0bff924	last commit is in main
+fix/consent-lcp-a11y-sentry-smoke	78bfdc5ad83ffac630e0325a3e26d0db0d7779e9	last commit is in main
+fix/curated-shopping-navigation	f32022bf7cfaed8788d94ebf7f1286407065efe4	last commit is in main
+fix/deploy-brain-yes	8db648620c7494eb208aaaca0297e25047a90686	last commit is in main
+fix/editorial-schema-rendering	2649ed5a88c813c1c47ba3808ece5f6295a5bc8b	last commit is in main
+fix/fast-preview-purchase	61e06c9a8d5c4030ad1d757f5b2e70bfda84a2df	PR 144 merged
+fix/final-five-store-ux-polish-20261125	1c220a65ada3e2a3ab2dfe00d047d6eee28c6cea	last commit is in main
+fix/final-product-merchandising	567845d658be051cedd8c61771da5b1de6564256	last commit is in main
+fix/five-market-search-routes	56aaa5ea2e0e80a9667be7cf902b25867c783b16	PR 62 merged
+fix/inline-search-category-info-20261120	329634d1ab1be917485d497900eafcbaf4b31d13	PR 70 merged
+fix/kaf-check-verbs	2bdc8b8173298f22e6bcc881c0561a7d33b9e767	last commit is in main
+fix/keep-workers-dev	dd3a31a49fa754beb6deb90178577a88b6ab782f	last commit is in main
+fix/mobile-market-switcher-final	339087c72423d87a87e120e5a4b7b7c2a5968d88	PR 150 merged
+fix/offers-never-under-taager-minimum	5b2c4e9bfc2fe428aec02bd08118c78d394ca4ab	last commit is in main
+fix/pay-on-delivery-all-stores	c37d9bb6ca14ee78c0cd645a43eb45fc4b25af7a	last commit is in main
+fix/prefilter-rank-full-rows	1ebad44861a39c6cdfc8e76267fa682f0d7598c6	last commit is in main
+fix/preview-catalog-discovery	d0fecd30d0dc236c5899c932304b9cd9748df147	last commit is in main
+fix/product-extras-test	10a8040114bba0d6a750bee93f904e5e798ea140	last commit is in main
+fix/product-media-redirect	b81f15cbe1cece86a5d138cfbf7f15844aa1d2a6	last commit is in main
+fix/product-page-wayfinding-five-markets	102b84b4acb72e75de2db441ee282b793c524df3	PR 148 merged
+fix/restore-country-store-heroes	4f8e2582fae28d4bcbadaf1d5f97d4ce57204d19	last commit is in main
+fix/restore-lovable-storefront-design	4ba21e5ed582e9061640e176ee8758673ca773ef	PR 47 merged
+fix/retire-sticks	4474badb7a5136d47c840dce7ac55c8c484e86f3	last commit is in main
+fix/search-layout-shift	30b063d154a6b202b998887450e023b9b1ca4143	last commit is in main
+fix/search-navigation-popularity-five-markets	85e549731783453e43c9cf1862b6cdf90da4a67a	PR 147 merged
+fix/sentry-smoke-runner	458a49a0e2e630aa9e941cff728a938e2cdb45e8	last commit is in main
+fix/sharp-images-bundle-gallery	71468d1aeb9a78d676763006dd452dcfb8a713ea	last commit is in main
+fix/shipping-rates-country-footer	82fbaa06e6d5d0a9d660f580f85617e2505d23be	PR 130 merged
+fix/smart-search-and-editorial-info	1b248f0187bf50138482c329185a7a9345a2a451	PR 61 merged
+fix/taager-sync-v5	e60a3481ce0dc0686db49f73ea408fd31c873ead	last commit is in main
+fix/taager-sync-v5-1	b56382e2d5355147dcfff8c3cfac2df44e18fb09	last commit is in main
+fix/taager-sync-v5-2	67a0cb1e8d7eb10414195b9251768a541779261a	last commit is in main
+fix/woo-connect-repeat	278ec881e8d3fd5f41aa5bea9e12bc17d1dbf167	PR 411 merged
+folded-pack-redirect	c2ab530db8a3940c445f6d98d92ccb1a85941646	PR 351 merged
+free-delivery-ten	d1f7550629693d237a8a01030f74ec3ebd672e4b	PR 371 merged
+handoff/main-account-ownership	9e0bf7232ed0dbaa018f38140467766663590c04	PR 50 merged
+hold-price-when-unbeatable	efb9fa36a59f6326909cf8fce5e80e6a18787280	PR 337 merged
+home-no-repeats	447453811ef74444659617423805afddd62c721a	PR 383 merged
+i18n/dictionary-zero	e6fadb7c031b10d4dda026c62e97611b0019af71	last commit is in main
+i18n/market-dictionaries	5b0400b75573aac99d8941f82edd2efb0540c23a	last commit is in main
+infra/real-domain	2d91340f480be542e8fca6cd476e8ad8978f4bd1	last commit is in main
+inline-css-keeps-utf8	565f233b0ef256fb29689fd542e303bf4b20ba43	PR 307 merged
+integration/lovable-staging-public-connection	a58cc1a84497ddce71059c6092f74eeb5f1da85e	PR 58 merged
+iq-deal-wrap	d548e5172a2aca8606ca4f7f4c8f2fbf77b6a268	PR 435 merged
+lh-detail	b5d4eb562c13b6e901822980a9a19e6b32705f99	PR 384 merged
+lighthouse-all-stores	390998fee81f01bb63aa4be188d12e26f86c4e41	PR 406 merged
+lighthouse-network-order	06991b9752131e890b7d01a601eb22d9050c5b60	PR 358 merged
+lighthouse-real-domain	6447dbd070e3ae86dd4ad8d71ee37acd35e7158b	PR 354 merged
+milestone/2b-approved-product-experience	69de86ea183cb5b6c43bf99fb9a8818be9a70b42	PR 87 merged
+milestone/2c-offline-cod-checkout	65918201893d8d4ca9819ede97302a4895a18114	PR 88 merged
+milestone/2d-local-owner-review-qa	c1f76e38fcda4eef1698527e43e0827562751b67	PR 89 merged
+milestone/3a-offline-launch-readiness	1453887dda7c4eaeac15f1f594caed66fd994426	PR 90 merged
+milestone/3b-offline-failure-recovery	4dc10ee946cdec036db4c2521ed6879896556c42	PR 91 merged
+milestone/3c-claude-engineering-handoff	ced5f2d729f8b3de799779894b70ab3c2d7d86d5	PR 92 merged
+milestone/4a-storefront-truth-seo	6528a84ca65f78164f3f249741eb9f01b2d59d5a	PR 93 merged
+milestone/4b-product-proof-contracts	973e3fa2706cd170520adba90fa00d5df161ca12	PR 94 merged
+milestone/4c-owner-dashboard-clarity	5b22ed27974190ce1952676b6587b3071179464e	PR 95 merged
+milestone/4d-security-and-policy-accuracy	53d785e56cef9f2ec1f261a328aaea47ca25513b	PR 96 merged
+milestone/4e-offline-seo-release-planning	327874200c41a6483ec71aeac194d3f17a788854	PR 97 merged
+milestone/4f-offline-ai-workflows	bc460ae267ca545393eaf0d82884d4f4c224d1fa	PR 98 merged
+milestone/4g-cross-country-qa	49e479d55dafeee041e400329ac30b9a4dcdcadd	PR 99 merged
+milestone/4h-customer-policy-and-claude-handoff	30bccc0e3a6fb1ec593cb734d799d143897c0e04	PR 100 merged
+milestone/4i-egypt-shipping-evidence	6ff7307ed02d799fbfe6452f23c6c2f20c0036b8	PR 101 merged
+milestone/4j-five-country-customer-copy-audit	53a5bb88004e9766146eb698bc6f3f44dd3d15da	PR 102 merged
+nightly-scale-sa	7568a7a9d425aec5ad9de99fd0407888952d45ee	PR 452 merged
+no-whatsapp-yet	4bb81fb14718a6b882dd93c5abcfcaeb7aff6f94	PR 436 merged
+notes-2026-12-05	e9ab9a095c008696fa78d961eee068e86859445a	PR 375 merged
+notes-no-new-saudi	789cdf071213240563ef3d5ea96842090e6dc77b	PR 381 merged
+notes-rebuild	7bf3177fbf21dbbadc3b28e7657dfcf23dfda68e	PR 377 merged
+offers-lcp	ee5ecd63ccfc5652bde006a9f2aaf5b27a57403f	PR 386 merged
+offers-save-fast	83fc721527a9c40194b49477f32cd6aea1a265b1	PR 311 merged
+order-regions	a81ef1d4d2ab561841b02c49c5f3864347d5e543	PR 433 merged
+order-site-check	41824790406386bde839a333065d0d6ef30ed47e	PR 430 merged
+order/saudi-region	b7154afaba15f5993f5c1d08902371b30edb96e4	last commit is in main
+orders/taager-pick-list	2180421fef0ba2dec558242c36af4dcfa1010676	last commit is in main
+orders/woo-one-click	7d5e54fe49b12997e269d1f86b034564f498ea41	last commit is in main
+owner/daily-offer-feedback	ca71201b2a576d98a48e48fcadb2aadde72eadd6	last commit is in main
+owner/publish-guard	fee1185f101ef59c45580cb58781184fe3cd97f6	work in main (replaced by the stacked PR; only an old CI test list differs; PR 266)
+owner/publish-guard-v2	088649e607cd97ca55a35bead9fece018920a4f5	last commit is in main
+owner/sync-line-reload	9bbf4c1d8f089b19478b03e05b215e0171470334	last commit is in main
+pack-photo-badge	656f8f69797c1ba6265e09ad1b49eca44d75cc4c	PR 379 merged
+perf/a11y-pass	e345257575ee8cb3ead430fc2030b1d447bdf8c3	last commit is in main
+perf/after-load	002b55f1f066895888f8194e125fd96347537322	PR 387 merged
+perf/defer-hydration	277c86e3acfe89b91a360c579e672093d872a9e4	PR 385 merged
+perf/inline-css	2ea2d8722bcd2f6ade83c2483d7bada917e3dd9f	last commit is in main
+perf/mobile-90	793e916bea9f4b14619d6b12600df5c7c120320c	last commit is in main
+perf/s1-cdn-photos	e72e194099d710c69cabe74e4bb1897d7e391cd7	last commit is in main
+perf/s1-round2	e84b33034ba412c66ce78795c5f7f9f65dc32582	last commit is in main
+perf/s1-round3	3e79250de4ca59193e68fa6a10cd66512d2143df	last commit is in main
+perf/s1-round4	1866a34084175cf85c6efd1b05bda2d6f5ee0d2d	last commit is in main
+perf/s1-speed	b2e0a4ee3428d9d99dbf4402389a1a5c0033f941	last commit is in main
+plan/five-hosted-stores	dfacbfd8c0a8e3991b1ccf1a427c8d47808c41ef	PR 49 merged
+polish/product-detail-mobile-hierarchy	db8606b63f83c77df38fb4b1b236010776465d34	PR 149 merged
+product-families-packs	521db7a4ad5504abb0c7604f8b48179d28d7ac1b	PR 341 merged
+product-image-and-cart-shift	7c021559bb9f929b301213ab3bfa38c1e8d19482	PR 303 merged
+product-page-server-rendered	7cdb821184e009a6bb5359aa0f1cfdeef0f42002	PR 300 merged
+publish-keeps-hand-extras	0465e228f44a27b9cbf1869d1659e92bae4e9508	PR 397 merged
+qa-chip-scope	e4bbbe122377e559a4dd2278166db61c80fcd3e3	PR 394 merged
+qa-every-product	03310050dba6a10829ec5bbf2d850a800758aaba	PR 392 merged
+qa/assistant-launch-gates	2f3d14064403519fac4f1bec51eb847d74e3debb	PR 55 merged
+qa/lighthouse-staging	b2d810266447d13bb90b3f57c1dc6ddcd6abcb09	last commit is in main
+qa/live-set-page	38d39d4b63040a72f2d9c9c11a0de62e8befedc8	PR 438 merged
+qa/playwright-five-market-responsive-20261120	f8f89c954961f9bed5c67719e9a4d412ac4a0baf	PR 72 merged
+qa/probe-session-15	e1af72bd1450f3244be2c88f95cccaba4dc55890	every file is in main's history
+qa/report-editorial-asset-portability-20261120	1a0495ac958c4b203bc44c4bdef483d045da58d4	PR 76 merged
+quantity-deals-follow-price	0294c99aaeb8ee67aa5a0b66d50d6b43e6ece601	PR 314 merged
+quantity-deals-from-taager-tiers	0e2a94fc1f1c42cebde6252ba2d7a5467984a29a	PR 306 merged
+quantity-deals-that-pay	ab9bb0825ffc211df28ecb4f9f99276ca2dc4c61	PR 315 merged
+reprice-clears-daily-offers	398fbde8c0288e4b1cb60db7ce546a9537698402	PR 404 merged
+reprices-by-rules	622ecc6cfefe6f04ebec83bdc7d89cb751c44c48	PR 364 merged
+reseller-evidence-source	7a9a84888179ef446f6116893f702ca61b05be33	PR 310 merged
+reseller-prices-by-sku	da1da5614d97b9afa56b3f3e5b3e622d569ac748	PR 308 merged
+reseller-prices-parallel	715453799aeffdcb87b5bb06fae5e539e7d2354a	PR 309 merged
+retire-for-good	75ed3b2a4c76d9e40644a4dcc77324a9a202d52c	PR 362 merged
+revert-smoke-covered	1d4185a019e6fc1c7af24856e423f3bc1ab0a1a7	PR 340 merged
+review-converges	12c1440b115699e6baf221aa32b55d2717dd1166	PR 350 merged
+review-from-snapshot	7ee8100f6f8104cc25cb3d70eadcf1a494e075e6	PR 293 merged
+review-full-sources	e60699c9304f5b30646f64de0bda8bcd769aa9c5	PR 290 merged
+review-photo-conflicts	192579ae173a7d7e323d5579dd09c564f8fdf3c3	PR 295 merged
+review-severity	14225753fe761895105c262c1e8397468ef09ca3	PR 297 merged
+revise-page-sql	ede5ac45d4295b127626da916a7b099bd6974cf5	PR 292 merged
+revise-paused	11345ff782a836c980114cdfd68c7da5d3021b69	PR 296 merged
+rules-take-off-broken-offers	6ec589588b3e5fe16e4fb450c1cf5186f59e0a79	PR 353 merged
+s10-assistant-returns	02179f8bda8e1ee4a8a7b89e4da2a9baf6a254a1	PR 462 merged
+s10-everyone-no-fashion	4bd8e2f213e4b4c1a07b12c82f0eedf3b63ca60c	PR 456 merged
+s10-fashion-retire	53e2a79f4a407762be0fc6179233e568a105a6a4	PR 455 merged
+s10-handoff	7c3925a11b66e6ded40fcc59473e2d3022704a4f	PR 463 merged
+s10-page-voice-tooling	f6da3c3afd0b21e3f0e38881e3f2deb1028a27ff	PR 458 merged
+s10-repo-cleanup	7dcae69ee759a26bd8749cd3a413b42df49a95f5	PR 457 merged
+s10-search-related	103428efc0dac8824cedc4441e4968b0ca31ab14	PR 460 merged
+s10-seo-ui	79cfeacb87b189f79310793ce93e91041daa59e8	PR 461 merged
+s10-voice-converter-fixes	4e406e1b5e277d79e1ce8a2f0df8296d57366a30	PR 459 merged
+s11/after-wave11	4806db2ea53b1ea6a58334da58559dd0b90c4d06	PR 468 merged
+s11/gone-products	9e8d491d4f634c5016594ffed53072acea9af644	PR 466 merged
+s11/grooming-car-sections	a0a92c71f384e6e1928446b5b33da4413025de53	PR 467 merged
+s11/handoff	e3a7859839d63ecf9af23528a70afcf24ffc7ed7	PR 472 merged
+s11/nightly-again	ccb59e89d3ff10a2017a2f28bf4ff4c1e76f9714	PR 469 merged
+s11/nightly-alone	7626d53e84e3606c3d55a4197ccc163d4f31fc95	PR 470 merged
+s11/sa-nightly-now	d50c128344f8e56e08438ee8f6188fffa0b6c04d	PR 464 merged
+s11/service-role-timeout	9422876465b5c9a49af693fca3a4dc7c11df58fe	PR 471 merged
+s11/session-queue-actions	c25df76f82229cd5d9189df02ebbd5eb71ba8a16	PR 465 merged
+s12-handoff-part2	46883539435d7b4d3223011c355598e038a05474	PR 477 merged
+s12-handoff-part3	07d1bf72912c8130ef4c63f6096bfa524c77d79c	PR 480 merged
+s12/handoff	c9f4f2329f64abbd9b6440e641e1c5b192e6325a	PR 474 merged
+s12/section-pictures	4fd7a9bd398d25006fda65c195853c9f96531a83	PR 473 merged
+s12b-first-html-and-shift	6a0e6af39d7961e0541db4ccafc600e0061bbe5d	PR 475 merged
+s12c-home-speed	d4a9d141808bea80561675da49528472643a8d94	PR 476 merged
+s12d-fix-guard	acc075d7b8f8a72b2e40134eab65816fcc263a5e	PR 479 merged
+s12d-owner-answers	10a691664537480295872869e7f60e364fc2f3ed	PR 478 merged
+s13/duplicates	ebe5e10b45f5c61f1b9025291a145f119106dcee	PR 482 merged
+s13/handoff-final	69545b8fed9a43fc8e2e9b2b4b1bc42ce30859a6	PR 486 merged
+s13/integrity-export	fc34a507d0018227c5d56cab1c39e123a8604a08	PR 481 merged
+s13/main-pictures	09077dba7553aa5936aee258f0aedbdc48682d29	PR 483 merged
+s13/sa-pictures	0f0374abde78cd0885cca23bb2b15bc013fe1b4b	PR 484 merged
+s13/wrap-up	045b6d4e41ccb8875c1eb35f802c1d9e486e3e79	PR 485 merged
+s13b/export-full	a575087f28d6f61706f3d735d14ed8ded5224fbe	PR 487 merged
+s13b/galleries-pages	4ad79e9bcaf197e7e295473e901095a14d0d6363	PR 489 merged
+s13b/handoff	d85a1843f59f3a2c7c4924236c9f185f985ea0b6	PR 496 merged
+s13b/handoff-final	6fc5dff5c14af5459e3fd6a64aeafbf9c8a987cf	PR 497 merged
+s13b/market-table	4900f01657ffdcd383f556c8cff451379c9fb484	PR 492 merged
+s13b/offers-second-pass	a63583132749cf4914179f9b73be98cbe7251ad5	PR 494 merged
+s13b/price-audit-zero	ae48ab11815c7a368f76de75ae0fd246b61626ac	PR 490 merged
+s13b/recover-hidden	8922791d4c59096741cd977ad447548e319e8709	PR 488 merged
+s13b/rerun-1	eb45f0109051903912198dcccdf706127b8770ab	PR 491 merged
+s13b/rerun-2	c69326bb7db68996fcc16d4e279d5a0c702f6eb1	PR 495 merged
+s13b/sale-vs-delivery	6595f5a2e6effe694d54e08ce7d5954ec391969d	PR 493 merged
+s14-audit-zero	03f8ab5a6a1c7d4e234d2fe97abb74b4ca02c088	PR 502 merged
+s14-catalogue	8fccdcea6614d5437b7258878f121b6b5fa36b61	PR 499 merged
+s14-crash-fix	0fb384d03a244093e7254b4c5c7dbb103a151ff5	PR 498 merged
+s14-handoff	feba2b425ee9490d0bf7e26d2797ab7debd395f9	PR 505 merged
+s14-market	41dedbfa2a1e51e0cce0799c9dfc74145700c968	PR 501 merged
+s14-reprice-flag	54cbf9d2a06443dcdd51235306bee28a788e065d	PR 504 merged
+s14-rerun-sa2	995cc016d308f06da9a3e1ba7bdfd6d0202c9ef9	PR 503 merged
+s14-reseller-fee	f122cdeec48ffa6e580752c6e297c59c70051324	PR 500 merged
+s15-handoff	e618d6e8250e1685029a8e71ea9bc463274e3527	PR 507 merged
+s15-handoff-2	16f88e791c61b0cf4eba015e67280c623fc8e712	PR 508 merged
+s15-shopping	e45b50a0ccdadfc1e8898bbb131950437154c170	PR 506 merged
+s16-ae-w1-studio	630f71b54179db780ca39fe244aa3f7525ce6732	PR 515 merged
+s16-ae-w2	4dd37e27c061baee785ca7a5acf07d26124a65cc	PR 516 merged
+s16-colour-twins	1d166eb3f53c1dbd076a3f233ef23dd2bfb35779	PR 525 merged
+s16-control-studio	e50ac20c8623e4db7b4c8573562aebef12521e93	PR 513 merged
+s16-handoff-c	ff581db030fd7c6fec931cbb6e959ef20547b9f5	PR 517 merged
+s16-handoff-iq1	0042c0bf756fbec9a0c6afdb7baa4a8af9874176	PR 524 merged
+s16-handoff-om	8e690d7b914075b7d2ae357a10c63adf77e9958a	PR 520 merged
+s16-iq-board-fix	7a187a7d2e30f53a0b57b6acf398edf18a29b116	PR 523 merged
+s16-iq-fixes	03639b0e9d2e3f26509332494f4af18d530d0607	PR 522 merged
+s16-iq-wave1	4f5941c02f775ece930395b68dac3b68ea9fc55f	PR 521 merged
+s16-iq-wave2	efdb7e54ec16fb99b7a39030dca277896de09373	PR 526 merged
+s16-om-wave1	f31d792d4dab36d9c67c767c9a1cd5bb9f3ece26	PR 518 merged
+s16-om-wave2	5cbac2602d7ca19ae81db826b3428152c65605e9	PR 519 merged
+s16-picture-studio	39211b0042df39041ed52dcfab0d12acb0e6270d	PR 509 merged
+s16-price-up	ed7754eac73d483a5e077220a9d388149e48272d	PR 511 merged
+s16-restore-sa	334de53594a474943bccc3fe9e568b88a57c8740	PR 514 merged
+s16-restore-small	2a861ae75a57ba9b1322d5f87225d21775091b7f	PR 512 merged
+s16-studio-pin	e696b4c8ca2326d6b76214caf10fffdf4091d72a	PR 510 merged
+s18-eg	79d70ded1094e0fa838de710784c0c4edaaa051e	PR 643 merged
+s18-eg-twin	5cb22823def3e0eff7e6980996f121db0ca4702c	PR 645 merged
+s18-eg2	dc6f1164dbde80ea903d70e7c52fc63f7c44b460	PR 644 merged
+s18-eg3	6da21606ea848c9da0e270c9d507d703c9f40bdd	PR 646 merged
+s18-sa-pins	b09ee63886051d1a207b44828feeaaa1db3077f8	PR 656 merged
+s18-sa-record	8ba0648e90b72081a8c315ff07fe3eee641a5c12	PR 657 merged
+s18-sa-twins	cb6930ad12afeb2c4614ea89ebdb4f9ec6c1752e	PR 658 merged
+s5/daily-offers	76a0b8f33acbae32fbdc594773fd79aac8b42033	last commit is in main
+s5/design-pass	782a29ea4c94a1a25c07174fbb674c1d16636df1	last commit is in main
+s5/handoff	4995b651c7b7f1e644e6e9540d94a2bc0d7f7f33	last commit is in main
+s5/language-standard	0ed606c108698d7295ebb3e5348c6e9becbc1f80	last commit is in main
+s8/candidates-fast	d247e30676c71fb0fabc48af152bd71ba4ee8bf4	PR 331 merged
+s8/candidates-stored	f64e6bd5e96f9b771d32c0fcb13aaf97b05689be	PR 334 merged
+s8/delivery-included	f2128aefb06739a37bbb046c616b89459b43c73b	PR 324 merged
+s8/handoff	98a0c88afd00170a3bd56b872672ecab5297a7e4	PR 336 merged
+s8/job-failures	c390cd369bd866ad8fcf18bce296ecf9101aed0e	PR 329 merged
+s8/job-failures-sql	3d5df9ccce2cd4605e872354a607589c9095ec5c	PR 328 merged
+s8/page-changed-sql	f91b8e438f65d11ba1b583391e4c4c2a8a281286	PR 325 merged
+s8/perf	9d3f69d9ab2626a1f81936e6176a0614da8f60fd	PR 323 merged
+s8/perf-2	54ff88e8e3c8659a58b5dd3858920cd88b72d4ae	PR 327 merged
+s8/perf-3	7f02c1a2ab92ec81d2df5aa0c91b8e728b0b4056	PR 330 merged
+s8/perf-4	07ec3285ee77347dcc51b44f7ffa180cec72aee5	PR 332 merged
+s8/photo-first	f1975e55804f94bad324c23eaec59f56d99b6af0	PR 319 merged
+s8/price-audit	8780d5cdbab9bac2f5c5cee935e07b39f46b2d2c	work in main as PR 317, which corrected one to a few lines in 3 files
+s8/price-audit-code	ad504c3a5f0e05a0d0d264dca8b26aa3ed4282df	PR 317 merged
+s8/price-audit-sql	9bdc958b4ca400365488a7455f72b18fcba09f06	PR 316 merged
+s8/pricing-rules-2	f595bd6cab2574e3ad5beb84dfe97e50b1009252	PR 321 merged
+s8/pricing-rules-2-sql	d9522a4f6eaf61e38998564ec82a9c4d28c03bba	PR 320 merged
+s8/review-converge	8464219b410fceeee19b0fa270632455438014a1	PR 326 merged
+s8/revise-slots	c2e1a4569f488a51b87eba3e5d7cd156bfee545c	PR 333 merged
+s8/section-lazy	37c7e3c494b0c7df300860f646b631bf663b04fc	PR 335 merged
+s8/storefront	6a43fe2c0c18bfb6a3cd962f01ee31b6d00aed5d	PR 322 merged
+s8/supplier-guard-sql	38f1a4e97309191ca6ecef5973ffc20eec3967b0	PR 318 merged
+s9-first-pictures	c0ee0fab45341f62ed60c6c5af0bc26c3e266552	PR 428 merged
+s9-handoff	f00a3851b63ff826379e265ee2cacac39d6c5723	PR 429 merged
+s9-qa-shots	dee46433eb315a53965edd2d64d8ee9aa2d14053	PR 425 merged
+s9-qa-whole	9bd2ebed39b108008687f0e6f4bd6db942b77037	PR 426 merged
+s9-retouch-2	f9cfae4eaff14e90004816b9460a228eb420ddde	PR 427 merged
+sa-twins-10dec	5560a24eb069b1b61515ebbb3493c94b180637e8	PR 453 merged
+safety-lines	cbe47e5d15445fff3dc2af4cef1b93f67f470736	PR 298 merged
+same-product-twice	4f5157bfd0964d8b4026fdee5c2867c6e0d1623c	PR 368 merged
+saudi-dupes-pictures	5ac2a94036f9c6ec10b498b19f72d6e04cf43df5	PR 389 merged
+saudi-pack-labels	957fb439ac9faffa3abf65152ea0de9c6a80f38b	PR 393 merged
+saudi-set-contents	0c017ed7494a4e6480627da3b544271065e84e0f	PR 390 merged
+saudi-set-page	b4d28a2944167ab5579c29206f7604a9deb0d5df	PR 399 merged
+search-and-copy	8df7a2abe93c6378f63be16c8382b0e2c67d6933	PR 434 merged
+session-chosen-no-cap	74090cd7f057eecce612c4c16cf81dfcbc0e0f41	PR 451 merged
+session-notes-10dec-b	58de4de2980cf56ab27ee8ea1336d1e9b43495f7	PR 454 merged
+session-pick-filters	dd68c7dd0e3f579f49aa811aa21919c6a6181010	PR 450 merged
+session/fresh-start	9802d680f890e4ff3474f61992fb607357f768bd	PR 448 merged
+session6/approved-waiting	99a8b2894c997c2d30fee9d819da249ae6eb064d	last commit is in main
+session6/batches-runner-code	33390bbda074fdc5f22090e6136609398eeaec3b	last commit is in main
+session6/deploy-without-rate-limit	5e7e9961f41b2bf4b1c87df9c1d55b14321cff6f	last commit is in main
+session6/enable-http-scheduler	c4a617c66bc50227ff00d8e44be2df696b593649	last commit is in main
+session6/owner-home	1d8578b63cae9459dd16bda7af84eb58616f4e2c	last commit is in main
+session6/server-runner-migration	d3898fcef5cda31af25839b004f0079b94f55afa	last commit is in main
+session6/standing-offers-minimum	f225cb233dcfed0f45311892227524f1d7841cfb	last commit is in main
+session7/docs	ff53422eb40b879a4395e485146ac78160383c9d	last commit is in main
+session7/handoff	392caefe33d187a9544f90a24962b235f6574564	last commit is in main
+session7/public-snapshot	50bfe9d239b28e72af5ce13f818a2a3feb3595dc	last commit is in main
+session7/storefront	56c5c1e1b93f26805b5a4a49e391231f7d473b1d	last commit is in main
+session7/test-orders-db	5b929f7e9fcbfd5b18fab65ada1306c701551063	last commit is in main
+set-page-seed	c9d853180b009fb6f0beedfb355c6b13267dbb62	PR 352 merged
+set-piece-cards	6c0f3c0ffc542ec234d6abc54e4921c1f023b9db	PR 437 merged
+set-piece-packs	d2efdaa581ad0af3d773e9842fbfe28363592c9f	PR 361 merged
+sets-fit-theme-offers-by-rules	2c44a5c150d2379cd58452f542b6b062d1525392	PR 347 merged
+sets-follow-up	4499223e2e9d7be2f6fc034f8bfe364c6e98b277	PR 348 merged
+smoke-covered-reads-warn	49314a20f5bb0f57ce1d1080d5581575531b8765	PR 339 merged
+snapshot-build-once	51e233bdff14ee4f28db9f4920e890c5c7b253ad	PR 376 merged
+snapshot-holds	868202ce3301f621c8e24912c1dbd0fc0a212b59	PR 370 merged
+snapshot-soft-page-changes	5377438192c8e598a646e71465fac2d241d2b0af	PR 355 merged
+ssr-loader-workers-fetch	d1ab1f42fd37b57caafc7f1f00c34b29b266c30f	PR 304 merged
+ssr-reads-edge-copy	577ff651ae2fe2a6680fcf8fb5e7a7f198d3669f	PR 312 merged
+stagger-nightly	fd97eb3feeaebdc1da43946931d04eb945a2aa59	PR 432 merged
+store-check-deal-must-pay	bf9893f2376add7abd39910e1e6c95e27a8d2b3a	PR 313 merged
+store/no-fee-line-when-delivery-included	85ff795277a9a3ae7b58bb8dd23dd43df09f6e49	PR 283 merged
+store/weak-photos-last	8ecdf60381b1620549575e2779ed741f6c6b9759	last commit is in main
+sync-v6-label	3d73540a128224622cd6dbdcf8ba1afc647d083c	PR 382 merged
+taager-add-missing	ccc0c87e8aaeb96b5f92abe428fb7c64ecc41259	PR 449 merged
+taager-pictures	7524dd951d1ede04161c42d09c5b8d155894e00e	PR 372 merged
+taager-sections	f6cb373200135a1489a0cef681655ebf22e1c4f6	PR 380 merged
+taager/add-by-id	6422ca24a0360c4501860ac0f44e3d6113b924c7	last commit is in main
+taager/add-diag	47734ce3586637ccfa37cca0fedde9561d7adff5	last commit is in main
+taager/add-v6	7d168592584baefee0ed03cde8f24129d682c126	last commit is in main
+ux/arabic-error-and-seo-release-safety	0fd37540d2b5cf104a92edcbb1f4aaff089cd0a4	PR 67 merged
+ux/commerce-guard-design	d1e5be7320684ffa89d7ab548dab7ae1fd80ff6b	PR 69 merged
+ux/inline-search-cta-refresh	a61081f8298b6054459e7365ecca858e96930118	PR 65 merged
+ux/search-modal-accessibility	05fb18dee902b3271e450582a833dd532c6beb22	PR 66 merged
+ux/search-overlay-description-matching	76151193a94dcbbd1529afd8f9e389e7739c8b83	PR 68 merged
+ux/unify-store-pages-and-assistant	320355c43572b6a68b3630523760d7ac5d972daf	PR 56 merged
+ux/verified-recommendations	c4d386f3e93d371ddbc0ee87ec0026c71e287154	PR 57 merged
+writer-safety-lines	aabb57b0877f182d9082c40d02d2caa54185080d	PR 357 merged
