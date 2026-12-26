@@ -1,0 +1,109 @@
+import { describe, expect, it } from "vitest";
+import { readFileSync } from "node:fs";
+import { addAllBlocks, ago, buildTasks, claudeMessage, claudeProblems, dollars, linkBroken, missingCount, NOT_AVAILABLE, ordersSummary, storeRow, STORE_ORDER, type StoreRead } from "@/lib/store/owner-simple";
+import { TAAGER_ORIGINS } from "@/components/owner/TaagerImport";
+import type { OrderStatusReport, OwnerHome } from "@/lib/store/brain-client";
+import type { MarketCode } from "@/lib/store/markets";
+
+const NOW = Date.parse("2026-12-28T06:00:00Z"), H = 3600e3;
+// Made-up owner data: no real product, order or supplier figure.
+const home = (m: MarketCode, x: Partial<OwnerHome> = {}): OwnerHome => ({ store: m, visible: true, checkout: false, sync: { last_sync_at: new Date(NOW - 12 * H).toISOString(), max_age_hours: 72, hours_left: 60, products: 4000 },
+  on_store: { products: 300, visible: 290 }, builds: [], budget: {} as OwnerHome["budget"], store_today_microusd: 0, store_daily_cap_microusd: null, health: null,
+  order_site: { checked_at: "", ok: true, missing: [], hidden: 0, refused: false, detail: null, hooks: { ok: true, active: 1 } }, ...x });
+const read = (m: MarketCode, x: Partial<OwnerHome> = {}, more: Partial<StoreRead> = {}): StoreRead => ({ market: m, home: home(m, x), orders: null, held: null, failed: [], ...more });
+const all = (over: Partial<Record<MarketCode, StoreRead>> = {}) => STORE_ORDER.map((m) => over[m] ?? read(m));
+const report = (t: Partial<OrderStatusReport["totals"]>): OrderStatusReport => ({ store: "eg", days: 7, min_orders: 5, refused_parcel_cost_usd: null, products: [], status_names: [], conflicts: [], last_read: null, last_error: null,
+  totals: { placed: 0, confirmed: 0, shipped: 0, delivered: 0, refused: 0, cancelled: 0, no_answer: 0, returned: 0, open: 0, confirmation_rate: null, delivery_rate: null, refusal_rate: null, return_rate: null, delivered_revenue_usd: null, delivered_profit_usd: null, delivered_without_cost: 0, refused_cost_usd: null, ...t } });
+
+describe("the owner's short page: tasks", () => {
+  it("has nothing to do when every store is synced, linked and complete", () => {
+    expect(buildTasks(all())).toEqual({ tasks: [], more: 0 });
+    expect(claudeProblems(all())).toEqual([]);
+  });
+  it("asks for one Taager sync with the fewest hours left, naming the stores", () => {
+    const due = (h: number) => ({ sync: { last_sync_at: "2026-12-26T00:00:00Z", max_age_hours: 72, hours_left: h, products: 1 } });
+    const { tasks } = buildTasks(all({ sa: read("sa", due(20.7)), eg: read("eg", due(9.2)), om: read("om", due(31)) }));
+    expect(tasks).toHaveLength(1);
+    expect(tasks[0]).toMatchObject({ kind: "sync", button: "Open Taager", text: "Taager sync due: 9 hours left before products hide (Saudi Arabia and Egypt)." });
+    expect(buildTasks(all({ ae: read("ae", due(-3)) })).tasks[0]!.text).toMatch(/^Taager sync is overdue: products are hidden/);
+    expect(buildTasks(all({ iq: read("iq", { sync: { last_sync_at: null, max_age_hours: 72, hours_left: null, products: 0 } }) })).tasks[0]!.text).toBe("Taager sync needed: Iraq has never been synced.");
+  });
+  it("lists missing products per country with a link to taager.com/<country>, at most three tasks, most urgent first", () => {
+    const missing = (n: number) => ({ order_site: { checked_at: "", ok: false, missing: Array.from({ length: n }, (_, i) => "S" + i), hidden: n, refused: false, detail: null, hooks: { ok: true, active: 1 } } });
+    const stores = all({ sa: read("sa", missing(3)), ae: read("ae", missing(1)), om: read("om", missing(7)), iq: read("iq", missing(2)),
+      eg: read("eg", { checkout: true, sync: { last_sync_at: "2026-12-26T00:00:00Z", max_age_hours: 72, hours_left: 5, products: 1 } }, { held: 2 }) });
+    const { tasks, more } = buildTasks(stores);
+    expect(tasks.map((t) => t.kind)).toEqual(["order", "sync", "missing"]);
+    expect(more).toBe(3);
+    expect(tasks[2]).toMatchObject({ market: "sa", href: "https://taager.com/sa", count: 3, button: "Copy block" });
+    expect(tasks[0]!.text).toBe("Egypt: 2 orders are held and need your decision before they go to Taager.");
+  });
+  it("a broken Taager link is the owner's; a doubtful or unreadable order-site check is Claude's", () => {
+    const broken = home("ae", { order_site: { checked_at: "", ok: false, missing: [], hidden: 0, refused: false, detail: null, hooks: { ok: false, active: 0, inactive: 1, detail: "no ACTIVE Taager order hook (1 switched off): link the store in Taager again" } } });
+    const unread = home("om", { order_site: { checked_at: "", ok: false, missing: [], hidden: 0, refused: false, detail: null, hooks: { ok: false, active: 0, detail: "webhooks could not be read: timeout" } } });
+    const refused = home("iq", { order_site: { checked_at: "", ok: false, missing: ["A", "B"], hidden: 0, refused: true, detail: "refused: the site read lists 2 products", hooks: { ok: true, active: 1 } } });
+    expect(linkBroken(broken)).toBe(true); expect(linkBroken(unread)).toBe(false); expect(missingCount(refused)).toBe(0);
+    const stores = all({ ae: { ...read("ae"), home: broken }, om: { ...read("om"), home: unread }, iq: { ...read("iq"), home: refused } });
+    expect(buildTasks(stores).tasks.map((t) => t.key)).toEqual(["link:ae"]);
+    expect(claudeProblems(stores)).toEqual(["Oman: order site hooks: webhooks could not be read: timeout", "Iraq: the order-site check was refused: refused: the site read lists 2 products"]);
+  });
+  it("splits the add-all list into ym:<country>: blocks of at most 50 ids, the form the bookmark accepts", () => {
+    const blocks = addAllBlocks("eg", Array.from({ length: 120 }, (_, i) => 1000 + i));
+    expect(blocks.map((b) => b.split(",").length)).toEqual([50, 50, 20]);
+    for (const b of blocks) expect(b).toMatch(/^ym:([a-z]{2}):([0-9,]+)$/); // the pattern tools/taager/add-all.js reads
+    expect(readFileSync("tools/taager/add-all.js", "utf8")).toContain("ym:([a-z]{2}):([0-9,]+)$");
+    expect(addAllBlocks("sa", [5, 5, 0, -1, 2.5, 7])).toEqual(["ym:sa:5,7"]);
+    expect(addAllBlocks("sa", [])).toEqual([]);
+  });
+});
+
+describe("the owner's short page: figures", () => {
+  it("never shows a number it could not read", () => {
+    const row = storeRow({ market: "om", home: null, orders: null, held: null, failed: ["x"] }, NOW);
+    expect([row.products, row.lastSync, row.orders, row.delivered, row.profit]).toEqual(Array(5).fill(NOT_AVAILABLE));
+    expect(row.ordering).toBeNull();
+    expect(dollars(null)).toBe(NOT_AVAILABLE); expect(dollars(Number.NaN)).toBe(NOT_AVAILABLE);
+    // Ordering on, but the week's report failed: the three order cells are "not available", not 0.
+    const on = storeRow(read("eg", { checkout: true }), NOW);
+    expect([on.orders, on.delivered, on.profit]).toEqual(Array(3).fill(NOT_AVAILABLE));
+    // A delivered order without its cost: the sum would be too low, so profit is not shown and Claude is told.
+    const partial = read("eg", { checkout: true }, { orders: report({ placed: 9, delivered: 4, delivered_profit_usd: 12, delivered_without_cost: 1 }) });
+    expect(storeRow(partial, NOW)).toMatchObject({ orders: "9", delivered: "4", profit: NOT_AVAILABLE });
+    expect(claudeProblems([partial])[0]).toMatch(/1 delivered order\(s\) have no cost/);
+  });
+  it("shows one row per store in dollars and plain words", () => {
+    const r = storeRow(read("eg", { checkout: true }, { orders: report({ placed: 41, delivered: 18, delivered_profit_usd: 58.4 }) }), NOW);
+    expect(r).toMatchObject({ name: "Egypt", products: "290", lastSync: "12 hours ago", ordering: true, orders: "41", delivered: "18", profit: "$58.40", syncWarn: false });
+    expect(storeRow(read("sa", { visible: false }), NOW)).toMatchObject({ products: "Hidden", hidden: true, ordering: false });
+    expect(dollars(1234.5)).toBe("$1,235"); expect(dollars(-3)).toBe("-$3.00");
+    expect(ago(null, NOW)).toBe("never"); expect(ago(new Date(NOW - 3 * 24 * H).toISOString(), NOW)).toBe("3 days ago"); expect(ago(new Date(NOW - 60e3).toISOString(), NOW)).toBe("less than an hour ago");
+  });
+  it("says only that ordering is off before launch, and lists the week per store after", () => {
+    expect(ordersSummary(all())).toMatchObject({ launched: false, lines: [] });
+    const after = ordersSummary(all({ eg: read("eg", { checkout: true }, { orders: report({ placed: 41, confirmed: 33, shipped: 27, delivered: 18, refused: 4, returned: 1 }) }) }));
+    expect(after.launched).toBe(true);
+    expect(after.lines).toEqual([{ market: "eg", name: "Egypt", text: "41 placed, 33 confirmed, 27 shipped, 18 delivered, 4 refused, 1 returned" }]);
+    expect(after.off).toEqual(["Saudi Arabia", "UAE", "Oman", "Iraq"]);
+  });
+  it("turns technical problems into one message for Claude", () => {
+    const stores = all({ om: { market: "om", home: null, orders: null, held: null, failed: ["the store's status could not be read (timeout)"] },
+      ae: read("ae", { health: { checked_at: "", trigger: "nightly", ok: false, results: [{ name: "nightly price_audit", ok: false, detail: "2 flags" }] } as OwnerHome["health"] }) });
+    const p = claudeProblems(stores);
+    expect(p).toEqual(['UAE: check "nightly price_audit" failed: 2 flags', "Oman: the store's status could not be read (timeout)"]);
+    expect(claudeMessage(p, NOW)).toBe('Yawmiyati owner page, 2026-12-28 06:00 UTC. Please fix:\n- UAE: check "nightly price_audit" failed: 2 flags\n- Oman: the store\'s status could not be read (timeout)');
+    expect(buildTasks(stores).tasks).toEqual([]);
+  });
+});
+
+describe("the Live link with the Taager bookmarklet is unchanged", () => {
+  const sync = readFileSync("tools/taager/sync.js", "utf8"), page = readFileSync("src/components/owner/TaagerImport.tsx", "utf8");
+  it("accepts Taager's two origins and no other", () => { expect([...TAAGER_ORIGINS].sort()).toEqual(["https://taager.com", "https://www.taager.com"]); });
+  it("speaks the bookmarklet's two messages", () => {
+    expect(sync).toContain("admin.postMessage({type:'ym-taager-sync',file}"); expect(sync).toContain("e.data.type==='ym-taager-ack'");
+    expect(page).toContain('data.type !== "ym-taager-sync"'); expect(page).toContain('postMessage({ type: "ym-taager-ack", ...msg }, e.origin)');
+  });
+  it("is opened by the bookmarklet at /admin, where the short page keeps the link on", () => {
+    expect(sync).toMatch(/ADMIN='https:\/\/[a-z0-9.-]+\/admin#taager-link'/);
+    expect(readFileSync("src/components/owner/OwnerSimple.tsx", "utf8")).toContain('<TaagerImport variant="link"');
+  });
+});

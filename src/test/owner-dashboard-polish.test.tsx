@@ -18,7 +18,7 @@ vi.mock("../lib/store/dashboard-client",()=>({dashboardClient:()=>({
  review:async()=>undefined,pauseAi:async()=>undefined,
 })}));
 
-const {Route}=await import("../routes/admin");
+const {Route}=await import("../routes/admin_.details");
 const Dashboard=Route.options.component as () => JSX.Element;
 
 describe("polished owner dashboard",()=>{
