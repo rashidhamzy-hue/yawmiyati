@@ -144,3 +144,6 @@ The working copy is outside the repository (it holds supplier costs) and is neve
     Not built: the nightly price step does not yet keep an approved price or the delivery setting, and counts no delivery fee in a pair. Needed before the new prices go live.
 48. **The 30 new Saudi winners** (`duet-winning-products-saudi-2026-12-26.md`) are in the ads plan: 12 on sale, 4 ready, 8 only a different product, 6 not sellable. The ten candidates stay; 21178 is a new reserve.
 49. No Supabase read today for this. **Session 22 stops here until the owner's message on 29 December.**
+50. **26 December, owner's corrections**: ads run on Snapchat from the free credit at US$50 to 60 a day in Saudi Arabia and Iraq; Meta at most US$15 a day of own money, only for Snapchat winners. Launch plan rewritten; Egypt's
+    ads, samples and videos wait. Ad cost targets agreed in chat, not in the repository.
+51. **Pricing belongs to a separate session** (`PRICING-V2.md`): session 22 changes no pricing code. The Iraqi delivered-price file is on hold until it follows that design; the nightly-price fix in line 47 goes to that session.

@@ -10,7 +10,8 @@ For the 16 marked **new price**, check the new price, not the one on the page: i
 **Before each check:** open our page again. If its price is not the "Page today" price below, write the price you saw.
 
 Prices are from the saved copy of 25 December. "Ready" products have no page until they are published (from 29 December).
-Check the ten products of the first videos first: they are marked **first**.
+Check the seven products of the first ads first: they are marked **first**. Egypt comes last.
+A separate pricing session is changing how prices are built and rounded (`PRICING-V2.md`). If a price here differs from its result on the day of the check, check the newer price.
 
 ## Iraq
 
@@ -52,9 +53,9 @@ Delivery that our shopper pays: about 100 (95 to 105) EGP per order.
 
 | Taager id | Product | State | Page today (EGP) | Price to check | Our total to the door | Cheapest identical (shop, price + delivery, link) | Verdict |
 |---|---|---|---|---|---|---|---|
-| 19927 | Expandable travel backpack with vacuum pump (**first**) | ready | 2,699 | **new price** 2,749 | 2,849 | | |
-| 19847 | SOKANY 5-in-1 hot air brush (**first**) | on sale | 1,749 | **new price** 1,899 | 1,999 | | |
-| 17016 | Portable espresso maker (**first**) | on sale | 3,399 | 3,399 | 3,499 | | |
+| 19927 | Expandable travel backpack with vacuum pump | ready | 2,699 | **new price** 2,749 | 2,849 | | |
+| 19847 | SOKANY 5-in-1 hot air brush | on sale | 1,749 | **new price** 1,899 | 1,999 | | |
+| 17016 | Portable espresso maker | on sale | 3,399 | 3,399 | 3,499 | | |
 | 23070 | DSP two-head hair trimmer | on sale | 949 | **new price** 1,199 | 1,299 | | |
 | 16418 | CHIROGUN massage gun | on sale | 3,499 | 3,499 | 3,599 | | |
 | 12158 | Portable hot water dispenser | on sale | 1,799 | **new price** 1,999 | 2,099 | | |
