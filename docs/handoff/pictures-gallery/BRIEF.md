@@ -20,7 +20,8 @@ You do NOT use Supabase, commit, push, run workflows, search the web or start ot
 - No medical, slimming or cure picture (before/after, anatomy, fat, pain spots). No revealing picture of a person. No brand logo of another maker, no licensed character.
 - Compare every choice with NOW part by part (handle, buttons, plate, plug, colour). A photo of another version is never chosen, even when you note the mismatch; nor a stock close-up of a part this product does not have.
 - One clean picture is better than two doubtful ones. One is fine when only one passes. Never fill up.
-- Different from NOW and from each other: another angle, in use, a detail, the size in a hand, the pieces. The same shot with another background or crop is a repeat, also the clean twin of NOW.
+- Different from NOW and from each other: another angle, in use, a detail, the size in a hand, the pieces. The same shot with another background or crop is a repeat.
+  One exception: when NOW is a poster (sales text, badges, a collage), choose ONE clean picture of the whole product first, also when it is the same view as NOW (add `"ok_near":true` if the check asks).
 - A product sold in a random colour: a picture of all colours together looks like several pieces; do not choose it.
 
 ## Cleaning a photo (only when it gives an honest result)
