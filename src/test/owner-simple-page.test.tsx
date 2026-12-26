@@ -129,6 +129,19 @@ describe("the owner's short page (/admin)", () => {
     expect(String(writeText.mock.calls[2]![0])).toMatch(/Oman: the store's status could not be read/);
   });
 
+  it("the night of 26 December: three stores with missing products are three tasks and no line for Claude", async () => {
+    const missing: Partial<Record<string, string[]>> = { sa: ["QA-1", "QA-2"], om: ["QA-3"], eg: ["QA-4"] };
+    stub((m) => { const list = missing[m]; if (!list) return home(m);
+      const detail = `${list.length} product(s) not on the order site, hidden until they are (${list.join(", ")}): run Taager add all`;
+      return home(m, { order_site: { checked_at: "", ok: false, missing: list, hidden: list.length, refused: false, detail, hooks: { ok: true, active: 1, detail: "1 active Taager order hook" } },
+        health: { checked_at: "", trigger: "schedule", ok: false, results: [{ name: "nightly order_site", ok: false, detail: `failed: ${detail}; 1 active Taager order hook`, cost_microusd: 0, ms: 0 }] } }); });
+    await open();
+    expect(document.querySelectorAll("[data-task=missing]")).toHaveLength(3);
+    expect(screen.getAllByText(/Hidden from shoppers until added\./)).toHaveLength(3);
+    expect(document.querySelector("[data-task=missing]")!.textContent).toMatch(/on taager\.com\/sa\. Hidden from shoppers until added\./);
+    expect(document.querySelector("[data-for-claude]")).toBeNull();
+  });
+
   it("after launch shows the week's orders and a held order; Settings asks before it changes anything", async () => {
     const report = { store: "eg", days: 7, min_orders: 5, refused_parcel_cost_usd: null, products: [], status_names: [], conflicts: [], last_read: null, last_error: null,
       totals: { placed: 41, confirmed: 33, shipped: 27, delivered: 18, refused: 4, cancelled: 0, no_answer: 0, returned: 1, open: 18, delivered_profit_usd: 58.4, delivered_without_cost: 0 } };
