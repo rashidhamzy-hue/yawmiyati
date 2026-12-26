@@ -22,10 +22,10 @@ hidden only until the owner runs "Taager add all" for Saudi.
 
 **Queued for Duet's market check** (nothing in these files is built before Duet's verdicts, owner's rule of 15 Dec):
 
-- `market-check-sa-queue-2026-12-15.md`: **1,190 Saudi products**, batches A-H of up to 150 (A-G 150, H 140),
+- `docs/archive/market-check-sa-queue-2026-12-15.md`: **1,190 Saudi products**, batches A-H of up to 150 (A-G 150, H 140),
   picture-ready first (836 Taager photo as it is, 348 studio, 6 video frame). 535 left out by name (section 3).
   Answers go to `market-check-verdicts-sa-<date>.md`.
-- `market-check-eg-queue-2026-12-15.md`: **241 Egypt products**, batches A-B (150, 91): 191 photo, 50 studio. 113 left
+- `docs/archive/market-check-eg-queue-2026-12-15.md`: **241 Egypt products**, batches A-B (150, 91): 191 photo, 50 studio. 113 left
   out by name (section 2). Answers go to `market-check-verdicts-eg-<date>.md`.
 - `market-check-queue.md`: the older Egypt picks and the Saudi audit items still waiting for Duet.
 - The picture result in the queues is automatic only (`scripts/picture-check.py` `rule()`): every picture still gets
@@ -37,12 +37,12 @@ included; at least 500 px (upscale if smaller). Scenes, lifestyle shots and hand
 rule; Taager's own photos and video frames only. Written into CLAUDE.md, `docs/DESIGN-SYSTEM.md`,
 `SESSION-HELPER-BRIEF.md`, `SESSION-MODE.md`; `picture-check.py selftest` covers it (it needs
 `pip install rapidocr-onnxruntime`, a local text detector). The rule run moved 48 Saudi and 15 Egypt queue products to
-`PICTURES-FOR-TAAGER-2026-12-15.md` (the stricter first run had moved 308).
+`docs/archive/PICTURES-FOR-TAAGER-2026-12-15.md` (the stricter first run had moved 308).
 
 **Still open, in order:**
 
 1. **Re-judge the picture-blocked products under the new rule** (owner's task 3, from Saturday 19 Dec, 11 pm Beirut,
-   when the owner's plan resets): everything in `PICTURES-FOR-TAAGER-2026-12-15.md` (hidden and left out per store),
+   when the owner's plan resets): everything in `docs/archive/PICTURES-FOR-TAAGER-2026-12-15.md` (hidden and left out per store),
    one store at a time. Hidden ones that pass go back on sale (full-size look, a migration recording the approval,
    nightly rerun with 0 flags); left-out ones go to Duet first. **Start with Saudi products that already passed Noon.**
    The script: `scripts/picture-check.py check <photo ids>`; the queue run's driver is described in the queue files.
@@ -58,7 +58,7 @@ rule; Taager's own photos and video frames only. Written into CLAUDE.md, `docs/D
 
 - Run "Taager add all" for Saudi (about 45 hidden until then), Oman, Iraq and Egypt (11 from Egypt wave 2).
 - Replace the Taager sync bookmark with v7.
-- Ask Taager for the photos in `PICTURES-FOR-TAAGER-2026-12-15.md` (after the re-judge under the new rule it will shrink).
+- Ask Taager for the photos in `docs/archive/PICTURES-FOR-TAAGER-2026-12-15.md` (after the re-judge under the new rule it will shrink).
 - Decide on the 110 V hair comb 11244 (listing 34fb8479), shown, whose page says to use a converter.
 - Say yes (or not yet) to the UAE test order with Hussein.
 
@@ -76,7 +76,7 @@ cancelled; the new session starts the work above.
 
 ## 00000000. Ninth session 16 (15 Dec, 11:30-13:45 UTC): Saudi fully built from Duet's verdicts (read first)
 
-- **Saudi candidates** (`docs/handoff/market-check-sa-candidates-2026-12-15.md`, 259 verdicts, on main). 132 passes kept
+- **Saudi candidates** (`docs/archive/market-check-sa-candidates-2026-12-15.md`, 259 verdicts, on main). 132 passes kept
   and 71 left out:
 
   | Reason | Count |
@@ -101,7 +101,7 @@ cancelled; the new session starts the work above.
   studio. 2 were rejected because their main item is already in the store: 21945, three of brush 21855, and 17271,
   massager 15866 plus a cushion.
 - **Studio** on the 43 hidden: 11 approved at full size and restored (PRs #549, #552, #556). 32 still fail, listed in
-  `PICTURES-FOR-TAAGER-2026-12-15.md`.
+  `docs/archive/PICTURES-FOR-TAAGER-2026-12-15.md`.
 - **Fixes**:
   - `publish_for_studio` honours `not_duplicates` (#548).
   - Massager and lamp pairs recorded as different (#551, #552).
@@ -123,14 +123,14 @@ cancelled; the new session starts the work above.
   `ceiling/` on brain-session). Egypt's pool has not been read.
 - **Names read (15 Dec, 14:45-15:00 UTC, after the connector came back):**
   - Saudi: 1,773 never-judged products, 535 left out by the store's rules, **1,238 queued for Duet** in five batches of
-    250 (`market-check-sa-queue-2026-12-15.md`, #560).
-  - Egypt: 369 never-judged products, 113 left out, **256 queued for Duet** (`market-check-eg-queue-2026-12-15.md`).
+    250 (`docs/archive/market-check-sa-queue-2026-12-15.md`, #560).
+  - Egypt: 369 never-judged products, 113 left out, **256 queued for Duet** (`docs/archive/market-check-eg-queue-2026-12-15.md`).
   - **Picture check before Duet (15 Dec, 15:30-16:55 UTC, script only).** Every queued product went through
     `picture-check.py`, the studio on up to 8 of Taager's gallery photos, then 6 frames of Taager's video (Taager's media ids
     come from the read-only workflow "Queue media export", #562). Saudi: 1,003 picture-ready (578 Taager photo as it is,
     376 studio, 49 video frame), 235 with no usable picture. Egypt: 183 ready (76 photo, 101 studio, 6 video), 73 with
     none (23 of them have only Taager's catalogue thumbnail). The 308 without a picture moved to
-    `PICTURES-FOR-TAAGER-2026-12-15.md`; both queues now hold only picture-ready products, photo first, then studio, then
+    `docs/archive/PICTURES-FOR-TAAGER-2026-12-15.md`; both queues now hold only picture-ready products, photo first, then studio, then
     video, in batches of 150 (Saudi A-G, Egypt A-B). Automatic only: every picture still gets the full-size look at build.
   - Session decisions on top of the helpers' reading: blood pressure and glucose meters are left out as medical devices;
     foam guns on tool batteries and a car polisher count as power tools; a card replicator and a door-opening kit are
@@ -152,12 +152,12 @@ cancelled; the new session starts the work above.
   Saudi Arabia 41 (PR #546), Iraq 11, Oman 1 (PR #544), UAE 1 (PR #545), Egypt 0. Three Saudi pictures are video frames.
   - After the reruns: all five stores have 0 unapproved pictures and clean integrity. Saudi price audit 0 flagged of 305,
     UAE 0 of 39, Oman 0 of 47, Iraq 0 of 112.
-  - Still blocked, listed by SKU for the owner to ask Taager: `docs/handoff/PICTURES-FOR-TAAGER-2026-12-15.md`.
+  - Still blocked, listed by SKU for the owner to ask Taager: `docs/archive/PICTURES-FOR-TAAGER-2026-12-15.md`.
     Hidden: sa 210, ae 27, om 28, eg 25, iq 22. Left out for a picture: sa 78, ae 61, om 42, eg 116, iq 165.
   - Egypt EG040104WSSX99 (13497): the photos show a hot-air brush, but Taager names it a camping stove. Hidden.
 - **Not on the order site (owner: "Taager add all"):** Saudi SA04030300WMP00, Oman OM030401KN0000BH, Iraq IQ030401DEXF99
   and IQ040108RABA99, plus Egypt's 11 from wave 2.
-- **Saudi waves from Duet's 259 verdicts:** blocked. `docs/handoff/market-check-sa-candidates-2026-12-15.md` is on no
+- **Saudi waves from Duet's 259 verdicts:** blocked. `docs/archive/market-check-sa-candidates-2026-12-15.md` is on no
   branch (checked main and all branches three times). Waiting for the owner to push it again.
 - Plan limit (owner): at most 3 page-writing helpers, one wave at a time, stop cleanly before Thursday morning, resume
   Saturday 11 pm Beirut. The daily task stays off.
@@ -167,7 +167,7 @@ cancelled; the new session starts the work above.
 - **Saudi Taager read:** the owner's second read (18:56 UTC) is full: 4,352 rows, no errors. Saudi rerun (PR #539,
   `20261218116500`): 264 shown, price audit 0, none shown on data older than today. All five stores: twins 0,
   unapproved pictures 0, integrity 0.
-- **Egypt wave 2 closed with Duet's verdicts** (`market-check-verdicts-eg-2026-12-14.md`, build c1c5c234):
+- **Egypt wave 2 closed with Duet's verdicts** (`docs/archive/market-check-verdicts-eg-2026-12-14.md`, build c1c5c234):
   - Published 11: the 3 passes (9990 Rocky grill, 15142 RAF waffle, 17395 DSP KC3018 crepe maker) and the 8 with no identical
     item (4963, 7837, 8110, 8399 from supplier photos; 9695, 11511, 13412, 14713 through the studio).
   - 17395 was held as a look-alike of 17394, the DSP KC3016 crepe and qatayef maker (20 cm). It is a different model and
@@ -188,7 +188,7 @@ cancelled; the new session starts the work above.
 
 ## 00000. Seventh session 16 (14 Dec, 15:00-17:00 UTC): the two Saudi audits done (read first)
 
-The owner's decisions of 14 Dec and 15 Dec applied to both Duet audits (`docs/handoff/audit-duet-2026-12-14.md` and
+The owner's decisions of 14 Dec and 15 Dec applied to both Duet audits (`docs/archive/audit-duet-2026-12-14.md` and
 `-part2.md`), matched to live listings by name and link (all 97 "yes" products matched). No helpers and no new waves
 (owner: not before Saturday 11 pm Beirut). PRs #536 and #537 are DATABASE-TESTED and applied. The Saudi reruns ran at
 16:22 and 16:36 UTC.
@@ -318,7 +318,7 @@ amounts 0.
 **Not done, blocked:** the independent Saudi audit (owner's project doc `claude/audit-duet-2026-12-14.md`) cannot be
 read from a session. Its items 2 (51 "yes" products), 3 (17 pictures, r23/r26/r55/r59/r138/r106/r372 titles,
 r16/r25/r44/r76/r109 upscales) and 4 (r67, r54/r106, r65/r205) wait until the audit is in the repository
-(`docs/handoff/audit-duet-2026-12-14.md`). No Saudi wave before then.
+(`docs/archive/audit-duet-2026-12-14.md`). No Saudi wave before then.
 
 ## 00. Fifth session 16 (14 Dec): Iraq fully decided, colour twins 
 

@@ -29,7 +29,7 @@ Saudi 393 · UAE 69 (+23 after "Taager add all") · Oman 50 · Egypt 56 · Iraq 
 
 ## What the owner must do
 1. Run **"Taager add all" for UAE**. 23 new products wait for it on the order-site check.
-2. Duet: the priced-up file `docs/handoff/market-check-priced-up-2026-12-20.md` (UAE: 7653, 11868, 5840, 12216).
+2. Duet: the priced-up file `docs/archive/market-check-priced-up-2026-12-20.md` (UAE: 7653, 11868, 5840, 12216).
 3. Decide whether the nightly "dearer than market" hide (15% over the cheapest shop) should follow the fill week's
    1.30x. Today it still hides at 15%.
 
@@ -59,7 +59,7 @@ Saudi 393 · UAE 69 (+23 after "Taager add all") · Oman 50 · Egypt 56 · Iraq 
   - The build's own rules left out 6 tyre or wheel products (`not_for_audience:vehicle_parts`) or brand products
     (`off_brand`).
 - **Priced up:** none in Oman (every price is 1.03-1.16x Taager's minimum).
-  - `docs/handoff/market-check-priced-up-oman-2026-12-20.md` says so.
+  - `docs/archive/market-check-priced-up-oman-2026-12-20.md` says so.
   - It also lists the 49 products published or restored today, for Duet's background 1.30x check.
 - **Step 5:**
   - Picture check: 0 unapproved. Integrity: 0. Price proof: 0.
@@ -85,7 +85,7 @@ Saudi 366 / 393 · UAE 65 / 72 · Oman 74 / 88 · Egypt 47 / 56 · Iraq 114 / 13
 2. Then **a Taager "sync" for Oman**: 10 products are held back only because their stock reading is over 72 hours old.
 3. **"Taager add all" for UAE** once more: 22842, 22840, 22791, 7653, 19491 and 5840 are still missing from the UAE
    order site.
-4. Duet: `docs/handoff/market-check-priced-up-oman-2026-12-20.md` (49 Oman products, background 1.30x check).
+4. Duet: `docs/archive/market-check-priced-up-oman-2026-12-20.md` (49 Oman products, background 1.30x check).
 
 ### Follow-ups found
 - Photo names with an uppercase extension (`.PNG`) cannot be served: the storefront (`product-media.ts`) and the
@@ -140,7 +140,7 @@ Iraq: 36 unpaused products are not shown only because their Taager stock reading
 2. Then **a Taager "sync" for Iraq** (36 stale stock readings).
 3. Oman: 8 still on the order-site check (19016, 21289, 21288, 15984, 16573, 19391, 22566, 21106) and UAE 6 (22842,
    22840, 22791, 7653, 19491, 5840): left to the nightly run as you said, or one more "add all" if you like.
-4. Duet: `docs/handoff/market-check-priced-up-iraq-2026-12-20.md` (20523 priced up; 119 products for the 1.30x check).
+4. Duet: `docs/archive/market-check-priced-up-iraq-2026-12-20.md` (20523 priced up; 119 products for the 1.30x check).
 5. Your call: are the teal "Japanese" drill 12548 and grinder 13859 Makita look-alikes? I left them out.
 
 ### Next
@@ -167,7 +167,7 @@ Saudi 366 / 393 · UAE 65 / 72 · Oman 84 / 92 · **Egypt 87 / 102** (was 47 / 5
 ### What the owner must do now (Egypt)
 1. **"Taager add all" for Egypt**: the order-site check lists 55 products the store needs that the Egypt connector
    site does not have. Egypt products not yet on the site stay on the store but cannot be ordered until then.
-2. Duet: `docs/handoff/market-check-priced-up-egypt-2026-12-20.md`: 48 priced up (not on sale until they pass) and 69
+2. Duet: `docs/archive/market-check-priced-up-egypt-2026-12-20.md`: 48 priced up (not on sale until they pass) and 69
    on sale for the 1.30x background check.
 3. Your call: 20711, gel insoles for shoes, is it fashion? It is held as priced up either way.
 

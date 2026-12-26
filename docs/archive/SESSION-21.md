@@ -204,3 +204,5 @@ ym:eg:547,1301,2053,2896,7017
 - **Lesson**: a second `publish` from the same build saves its already published products again from the build: chosen photos and `bundle_picture_ok` are lost.
   After it, run the picture pins of that build again. Seen today with 7017 (build 8f607251): 7239 and 18857 were hidden by the picture guard; put back in
   `20261224220000`, with five more of that build.
+- **Egypt 19530, second try (19:27 UTC)**: still not on the order site; nothing was created there after 18:54 UTC. Taager lists it as orderable and other bundles did
+  arrive, so the cause is not known. Hidden; leave it out of the next blocks.
