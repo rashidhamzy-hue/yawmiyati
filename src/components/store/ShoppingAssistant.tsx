@@ -1,3 +1,4 @@
+import {formatShown} from "@/lib/store/delivered-prices";
 import {assistantPage} from "@/lib/store/assistant-page";
 import {offerFixturesRequested,previewCatalogActive} from "@/lib/store/offer-source";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
@@ -47,7 +48,7 @@ function ProductCard({item,market,primary}:{item:PublicListing;market:MarketCode
  return <li className="flex items-center gap-3 rounded-card border border-border bg-card p-2" data-assistant-product={item.slug}>
   <a href={`/${market}/p/${encodeURIComponent(item.slug)}`} className="h-14 w-14 flex-none overflow-hidden rounded-card bg-surface" tabIndex={-1} aria-hidden="true">{item.image&&<img src={productMediaPath(item.image,360)} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>}</a>
   <div className="min-w-0 flex-1"><a href={`/${market}/p/${encodeURIComponent(item.slug)}`} className="flex min-h-11 items-center text-note font-medium leading-5 hover:underline"><span className="line-clamp-2">{item.title}</span></a>
-   <p className="mt-0.5 text-xs"><span className="ym-price text-sm">{formatPrice(item.price_minor,market)}</span>{hint&&<span className="ms-2 text-muted-foreground">{hint}</span>}</p></div>
+   <p className="mt-0.5 text-xs"><span className="ym-price text-sm">{formatShown(item.price_minor,market,item.delivery_included===true)}</span>{hint&&<span className="ms-2 text-muted-foreground">{hint}</span>}</p></div>
   <button type="button" onClick={add} disabled={added} aria-label={(added?copy.added:copy.addToCart)+": "+item.title} className={"btn-icon disabled:opacity-100 "+(added?"bg-success/10 text-success hover:bg-success/10":primary?"bg-primary text-primary-foreground hover:bg-primary-hover":"border border-border")}>{added?<Check className="h-5 w-5" aria-hidden="true"/>:<Plus className="h-5 w-5" strokeWidth={2.2} aria-hidden="true"/>}</button>
  </li>;
 }

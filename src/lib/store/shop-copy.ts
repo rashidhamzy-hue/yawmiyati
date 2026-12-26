@@ -47,6 +47,8 @@ const build=(market:MarketCode)=>{
  freeDeliveryWithChoice:"مع هذا الاختيار يصبح توصيل طلبك مجانيًا",freeDeliveryLeftWithChoice:(amount:string)=>"مع هذا الاختيار يبقى "+amount+" لتحصل على توصيل مجاني",
  addToCartNamed:(title:string)=>"أضف "+title+" إلى سلتك",reachesFreeDelivery:"يكمل التوصيل المجاني",
  freeDeliveryPartial:"بعض ما في سلتك لا يدخل في حساب التوصيل المجاني.",
+ // Stores whose prices include delivery (pricing/switch.ts; owner, 26 Dec 2026). «مرة واحدة»: the fee of every product after the first comes off.
+ withDelivery:"شامل التوصيل",deliveryInPrice:"ضمن السعر",deliveryOnce:"التوصيل مرة واحدة",deliveryRegionOff:"فرق التوصيل لهذه المحافظة",deliveryFreeOff:"توصيل مجاني لهذا الطلب",
  deliveryIncludedChip:"توصيل مجاني",deliveryIncludedNote:"التوصيل مجاني مع هذا المنتج، وتدفع سعره فقط عند الاستلام.",
  offerUntil:(date:string)=>"العرض حتى "+date,
  // A lower price whose usual price is not shown (it has not been charged long enough to be quoted) is never called an "offer".

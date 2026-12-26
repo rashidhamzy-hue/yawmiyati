@@ -7,6 +7,7 @@
  * A file that needs the catalogue and could not read it answers 503 (never cached), not a file without products:
  * a search engine or Merchant Center that reads "this store has no products" drops them.
  */
+import {deliveredOn,listingShown,shownMinor} from "@/lib/store/delivered-prices";
 import {MARKETS as BRAIN_MARKETS} from "../../../supabase/functions/_shared/brain/markets";
 import {metaCopy} from "@/lib/store/meta-copy";
 import {assistantCopy} from "@/lib/store/assistant-copy";
@@ -134,7 +135,7 @@ export async function marketSitemapXml(market:MarketCode,read:CatalogReader=defa
 }
 
 function displayPrice(row:PublicListing,market:MarketCode){
- return minorToDecimal(row.price_minor,markets[market].minorDigits)+" "+row.currency;
+ return minorToDecimal(String(listingShown(row)),markets[market].minorDigits)+" "+row.currency;
 }
 
 /** llms.txt (llmstxt.org): a plain summary AI assistants can read and cite. */
@@ -145,7 +146,7 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
   "- Language: Arabic. Every store is written in the same clear standard Arabic; only local facts differ (currency, delivery fee and time, country).",
   "- Payment: cash on delivery only. No card is needed to order.",
   "- Every order is confirmed with the customer by phone before it ships.",
-  "- Prices shown are the product price; the delivery fee is added once per order and the full total is shown before ordering.","",
+  "- Prices shown are the product price; the delivery fee is added once per order and the full total is shown before ordering."+(MARKET_CODES.some(deliveredOn)?" In a store whose section says so, every price already includes delivery.":""),"",
  ];
  for(const market of MARKET_CODES){
   const id=marketIdentity[market],copy=customerServiceCopy[market],facts=commerceFacts[market];
@@ -158,7 +159,7 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
    `- Payment: ${copy.payment}`,
    `- [Store facts (JSON)](${SITE_ORIGIN}/api/store-facts/${market}.json): the same published policies, machine-readable`,
    `- [Offers and sets](${marketUrl(market,"/offers")})`);
-  if(facts.flatShipping)lines.push(`- Delivery fee (machine-readable): ${facts.flatShipping} ${markets[market].currency} per order`);
+  if(facts.flatShipping&&!deliveredOn(market))lines.push(`- Delivery fee (machine-readable): ${facts.flatShipping} ${markets[market].currency} per order`);
   const products=await released(read,market);
   for(const slug of listedSectionSlugs(market,products)){
    const page=planCategorySeo(market,slug);
@@ -181,13 +182,14 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
 function feedItem(market:MarketCode,row:PublicListing,idOf:(slug:string)=>string):string|null{
  if(!row.image)return null;
  const facts=commerceFacts[market],currency=markets[market].currency,digits=markets[market].minorDigits;
- const url=marketUrl(market,productSuffix(row.slug)!),price=(minor:string)=>`${minorToDecimal(minor,digits)} ${currency}`;
+ const url=marketUrl(market,productSuffix(row.slug)!),on=deliveredOn(market),price=(minor:string)=>`${minorToDecimal(String(shownMinor(market,minor,row.delivery_included===true)),digits)} ${currency}`;
  const section=row.approved_category_slugs?.[0],sectionName=section?shopCopy(market).sectionNames[section]:undefined;
  // Delivery included: the shopper pays the product price only, so the feed says delivery costs nothing for this item.
- const shipping=row.delivery_included?`<g:shipping><g:country>${facts.countryCode}</g:country><g:price>0 ${currency}</g:price></g:shipping>`
+ const shipping=row.delivery_included||on?`<g:shipping><g:country>${facts.countryCode}</g:country><g:price>0 ${currency}</g:price></g:shipping>`
   :facts.flatShipping?`<g:shipping><g:country>${facts.countryCode}</g:country><g:price>${facts.flatShipping} ${currency}</g:price></g:shipping>`:"";
+ // The feed carries the very figure the product page shows (delivery inside it while the store's switch is on; then no usual price beside it).
  // An owner-approved time-limited price: list price as the price, the offer as sale price, with its real end date.
- const sale=row.sale?`<g:price>${price(row.sale.list_price_minor)}</g:price><g:sale_price>${price(row.price_minor)}</g:sale_price><g:sale_price_effective_date>${new Date().toISOString().slice(0,10)}T00:00:00Z/${row.sale.ends_at}</g:sale_price_effective_date>`
+ const sale=row.sale&&!on?`<g:price>${price(row.sale.list_price_minor)}</g:price><g:sale_price>${price(row.price_minor)}</g:sale_price><g:sale_price_effective_date>${new Date().toISOString().slice(0,10)}T00:00:00Z/${row.sale.ends_at}</g:sale_price_effective_date>`
   :`<g:price>${price(row.price_minor)}</g:price>`;
  // No brand unless the product page confirmed the maker (verified-brand.ts); the store's name is never a brand.
  const brand=verifiedBrand(row);

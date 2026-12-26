@@ -37,6 +37,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Product growth | Session mode on the owner's Max plan (`docs/handoff/SESSION-MODE.md`). Scheduled task "Yawmiyati daily product wave" (13:47 Beirut) is **OFF during the session 16 fill** (`docs/handoff/SESSION-16.md`); the fill switches it back on when every store is decided. It switches itself off when a nightly check fails |
 | Assistant's paid answers | OFF (it answers from the store's published facts) |
 | WhatsApp | No number yet (`SUPPORT_WHATSAPP` empty, `WHATSAPP_CONFIRMATIONS = false`) |
+| Prices with delivery inside («شامل التوصيل») | OFF in every store: `supabase/functions/_shared/pricing/switch.ts`, rules and checklist in `docs/handoff/PRICING-V2.md` (owner, 26 Dec 2026) |
 | Taager discounts ("proven" switch) | OFF until a real order proves Taager applies them |
 
 To resume the paid API when the owner says so: jobs 4, 8, 9 on; `brain_settings.daily_budget_microusd` back to $10 per

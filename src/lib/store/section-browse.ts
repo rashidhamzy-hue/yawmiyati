@@ -1,5 +1,6 @@
 import type {PublicListing} from "./public-catalog";
 import {subSectionOf} from "./sub-sections";
+import {listingShown} from "./delivered-prices";
 /**
  * Sorting and the "on offer" filter of a section page (session 15, 13 Dec 2026). Pure, so it is measured by
  * src/test/section-browse.test.ts on the real catalogue. Every order is stable: products that tie keep the store's own
@@ -20,7 +21,7 @@ export const sectionPageNumber=(value:unknown):number=>{const n=typeof value==="
 export const onOffer=(row:PublicListing):boolean=>!!row.sale||row.delivery_included===true;
 /** The supplier's product number at the end of a slug: a higher number was introduced later. 0 when the slug has none. */
 export const supplierNumber=(slug:string):number=>{const m=/-(\d{1,9})$/.exec(slug);return m?Number(m[1]):0;};
-const price=(row:PublicListing)=>BigInt(row.price_minor);
+const price=listingShown;
 /** Offers first: a running lower price, then delivery inside the price, then a quantity deal, then everything else. */
 const offerTier=(row:PublicListing)=>row.sale?0:row.delivery_included?1:row.offer?2:3;
 export function sortSection(rows:readonly PublicListing[],sort:SectionSort):PublicListing[]{

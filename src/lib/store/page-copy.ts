@@ -4,6 +4,7 @@ import {assistantCopy} from "./assistant-copy";
 import {chromeCopy} from "./chrome-copy";
 import {marketLocal} from "./market-local";
 import {counted,NOUNS} from "../../../supabase/functions/_shared/arabic";
+import {deliveredOn} from "../../../supabase/functions/_shared/pricing/switch";
 import {BRAND,BRAND_ASSISTANT as ASSISTANT,brandStore} from "../brand";
 /** The brand word, written into each phrase below: `${B}` is the name, `${ASSISTANT}` the assistant's name (src/lib/brand.ts). */
 const B=BRAND.nameAr;
@@ -84,7 +85,7 @@ const shared={
  termsNote:"راجع وصف كل منتج ومعلوماته قبل إرسال الطلب. حقوقك بصفتك مستهلكًا محفوظة.",
  termsGroups:(market:MarketCode):readonly Pair[]=>[
   ["المنتجات","صور الأقسام للتعريف بها فقط. المرجع لكل منتج هو صوره ومواصفاته وسعره في صفحته، وقد يتغيّر توفّره."],
-  ["الأسعار والدفع",customerServiceCopy[market].payment+" الأسعار بعملة المتجر، ويظهر مجموع الطلب مع رسوم التوصيل قبل التأكيد. "+customerServiceCopy[market].shipping],
+  ["الأسعار والدفع",customerServiceCopy[market].payment+(deliveredOn(market)?" الأسعار بعملة المتجر، ويظهر مجموع الطلب قبل التأكيد. ":" الأسعار بعملة المتجر، ويظهر مجموع الطلب مع رسوم التوصيل قبل التأكيد. ")+customerServiceCopy[market].shipping],
   ["تأكيد الطلب",assistantCopy(market).callAnswer],
   ["التوصيل",chromeCopy(market).formCountryFixed(marketLocal[market].name)+". "+customerServiceCopy[market].delivery],
   ["الاسترجاع",customerServiceCopy[market].returns+" لا تنتقص هذه الشروط من حقوقك المقرّرة بصفتك مستهلكًا."],
