@@ -124,11 +124,11 @@ const ORDINALS:readonly [RegExp,number][]=[[/(?:^| )(?:و?ال)(?:اول|اول�
 const ASK_PRICE=/سعر|بكم|بكام|بيش|شكد|ابيش|بجم|(?:^| )(?:كم|جم|ثمن|ثمنه|يكلف|تكلف)(?: |$)/u;
 const ASK_ADD=/اضف|اضيف|ضيف|احط|حطه|سله|اطلب|اشتري|اخذه|اخده|ابيه|ابغاه|اريده|عايزه|اباه|اخذها|ابيها|اريدها|اشتريه|اطلبه/u;
 const THIS_ONE=/سعره|سعرها|(?:بكم|بكام|كم|بيش|شكد) (?:هذا|هذي|هذه|هو|هي|ده|دي|هاي|هذاك)(?: |$)|^(?:و?طيب )?(?:بكم|بكام|بيش|شكد|كم سعره|جم سعره)$/u;
-const CHEAPER=/(?:^| )(?:و?ال)?(?:ارخص|اوفر|غالي|غاليه|غالين)(?: |$)|اقل سعر|سعر اقل|اقل من كذا|ارخص من كده/u;
+const CHEAPER=/(?:^| )(?:و?ال)?(?:ارخص|اوفر|غالي|غاليه|غالين)(?: |$)|اقل سعر|سعر اقل|اقل من كذا|ارخص من كده|اقل عنه|اقل منه|اقل من كده|اقل من هذا|اقل من هيج/u;
 const COLOUR=/(?:^| )(?:و?ب?ال)?(?:لون|الوان|لونه|لونها|الوانه|الوانها)(?: |$)/u,COLOURS=/(?:^| )(?:ال)?(اسود|ابيض|احمر|ازرق|اخضر|وردي|زهري|رمادي|بني|ذهبي|فضي|بيج|اصفر|بنفسجي)(?: |$)/u;
 const MORE=/غيرها|غيرهم|غيرهن|غيره|غير (?:هذي|هذه|دول|هذول|هاي)|(?:شي|حاجه|خيارات|اختيارات|منتجات|انواع) (?:ثاني|ثانيه|تاني|تانيه|اخرى|غير)|المزيد|كمان|زياده|بعد(?: |$)|مثلها|زيها|(?:اكو|في|فيه|عندكم|عندكوا) (?:غير|بعد|شي ثاني|حاجه تانيه)|خيارات|انواع ثانيه/u;
-const REFINE_WORDS=/(?:^|\s)(?:لا|لأ|ابيها|ابيه|ابغاه|ابغاها|اباه|اباها|اريدها|اريده|عايزه|عايزها|عاوزه|واحد|واحده|وحده|واحدة|وحدة|انا|مو|مش|بس)(?=\s|$)/gu;
-const REFINE=/(?:^| )(?:ابيها|ابيه|ابغاه|ابغاها|اباه|اباها|اريدها|اريده|عايزه|عايزها|عاوزه|واحد|واحده|وحده)(?: |$)/u;
+const REFINE_WORDS=/(?:^|\s)(?:لا|لأ|ابيها|ابيه|ابغاه|ابغاها|اباه|اباها|ابا|ابي|ابغى|اريد|اللي|الي|حق|مال|بتاع|بتاعه|حاجه|شي|اريدها|اريده|عايزه|عايزها|عاوزه|واحد|واحده|وحده|واحدة|وحدة|انا|مو|مش|بس)(?=\s|$)/gu;
+const REFINE=/(?:^| )(?:ابيها|ابيه|ابغاه|ابغاها|اباه|اباها|اريدها|اريده|عايزه|عايزها|عاوزه|واحد|واحده|وحده)(?: |$)|^لا (?:ابا|ابي|ابغى|اريد|عايز|عاوز) |(?:^| )(?:اللي|الي) (?:حق|مال|بتاع)|^(?:حاجه|شي|شيء) (?:ما|لا|مت)/u;
 const COMPARE_SHOWN=/قارن|الفرق|مقارنه|ايهم|ايهما|انهي|ياهو|اي واحد/u;
 type Follow={kind:"pick";index:number}|{kind:"prices"}|{kind:"cheaper"}|{kind:"colour";colour:string|null}|{kind:"more"}|{kind:"compare"}|null;
 function followUp(question:string,ctx:AssistantContext):Follow{
@@ -265,7 +265,7 @@ function answer(question:string,market:MarketCode,rows:readonly PublicListing[],
   if(follow.kind==="compare"){const pair=ctx.shown.slice(0,2);return done("products",copy.compareLead+"\n"+copy.compareNote,pair,[],{compare:pair});}
   if(follow.kind==="colour"){const again=follow.colour&&ctx.query?find(effectiveQuestion(q,market,ctx),market,rows,picks).products:[];
    return done("products",copy.colourAnswer,again.length?again:[...ctx.shown],[],{searched:!!follow.colour&&!!ctx.query});}
-  if(follow.kind==="cheaper"){const found=find(effectiveQuestion(q,market,ctx),market,rows,picks);
+  if(follow.kind==="cheaper"){const found=find(effectiveQuestion(q,market,ctx),market,rows,picks);found.products=[...found.products].sort((x,y)=>Number(listingShown(x))-Number(listingShown(y)));
    return found.products.length?done("products",copy.cheaperLead,found.products,[],{searched:true}):done("products",copy.noCheaper+"\n"+copy.leastShown,[[...ctx.shown].sort((x,y)=>Number(listingShown(x))-Number(listingShown(y)))[0]!],[all],{searched:true});}
   if(follow.kind==="more"){
    // From the store's own rows the list is whole; a browser holds only what the store sent for this follow-up.

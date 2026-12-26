@@ -10,6 +10,8 @@
 //     "not featured"; when the person or a child's age is missing the caller is told what to ask;
 //   - nothing suitable is an empty list. A wrong product is never better than none.
 
+import { SITUATIONS_HOME } from "./situations-home.ts";
+import { SITUATIONS_MORE } from "./situations-more.ts";
 export type FinderProduct = {
   slug: string; title: string; price_minor: number; category: string | null;
   offer?: boolean; is_bundle?: boolean; is_new?: boolean;
@@ -79,7 +81,7 @@ const SYNONYMS: readonly (readonly string[])[] = [
   ["لمبه", "مصباح", "لمبه"], ["لمبات", "مصباح", "لمبه"], ["اباجوره", "مصباح", "اباجوره"], ["ابجوره", "مصباح", "اباجوره"], ["تريا", "مصباح"],
   ["دفايه", "مدفاه", "دفايه"], ["صوبه", "مدفاه", "دفايه"], ["دفايات", "مدفاه", "دفايه"], ["مدفاه", "مدفاه", "دفايه"],
   ["سبيكر", "مكبر صوت", "سماعه"], ["سماعات", "سماعه", "سماعات"], ["هيدفون", "سماعه"], ["ايربودز", "سماعات", "سماعه"],
-  ["مروحه", "مروحه"], ["مراوح", "مروحه"], ["بنكه", "مروحه"], ["مهفه", "مروحه"],
+  ["مروحه", "مروحه"], ["مراوح", "مروحه"], ["بنكه", "مروحه"], ["فرشه", "فرشاه"], ["ربوت", "روبوت"], ["روبت", "روبوت"], ["ستارتر", "تشغيل"], ["جمب", "تشغيل"], ["جامب", "تشغيل"], ["مهفه", "مروحه"],
   ["مكيف", "مكيف", "مبرد"], ["كولر", "مبرد", "مكيف"], ["مبرده", "مبرد", "مبرده"],
   ["خلاطه", "خلاط"], ["خلاطات", "خلاط"], ["ماطور", "مضخه", "ماطور"], ["دينمو", "مضخه"],
   ["سيكل", "دراجه"], ["بسكليت", "دراجه"], ["عجله", "دراجه"], ["بايسكل", "دراجه"], ["دباب", "دراجه"],
@@ -124,7 +126,8 @@ export function terms(question: string): string[] {
   }
   return out.slice(0, 8);
 }
-const same = (a: string, b: string) => a === b || (a.length >= 4 && b.length >= 4 && Math.abs(a.length - b.length) <= 2 && (a.startsWith(b) || b.startsWith(a)));
+const stem = (w: string) => (w.length >= 5 ? w.replace(/(?:يه|ي)$/, "") : w);
+const same = (a: string, b: string) => a === b || (stem(a) === stem(b) && stem(a).length >= 3) || (a.length >= 4 && b.length >= 4 && Math.abs(a.length - b.length) <= 2 && (a.startsWith(b) || b.startsWith(a)));
 
 type Indexed = { folded: string; words: string[]; lead: number };
 // Words before the product's own name: a count, "set of", "pack of".
@@ -180,7 +183,7 @@ const NEEDS: readonly (readonly [ask: string, want: string, avoid?: string, pref
   [both(W("نشر|انشر|ينشر|تنشيف|تجفيف|اجفف|ينشف|انشف"), W("غسيل|ملابس|هدوم")) + "|" + W("منشر"), "منشر|حبل غسيل|مجفف ملابس"],
   // Teeth, scent, light, water play, leaks, stuffed vine leaves: needs that name no product.
   [W("سنان|اسنان|سناني|اسناني|سنوني"), "اسنان|خيط مايي", "اطفال|لعبه"],
-  [W("ريحه|ريحته|روايح|رايحه|يعطر|تعطير|اعطر|معطر|فواحه|بخور|ابخر"), "^فواحه|^مبخره|موزع زيوت عطريه|معطر (?:جو|هواء|غرف)|ناشر عطر|^معطر", "سياره(?!.*بيت)"],
+  ["^(?!.*(?:تكييف|مكيف|تلاجه|ثلاجه|غساله|مجاري|بالوعه|جزم|احذيه)).*" + W("ريحه|ريحته|روايح|رايحه|يعطر|تعطير|اعطر|معطر|فواحه|بخور|ابخر"), "^فواحه|^مبخره|موزع زيوت عطريه|معطر (?:جو|هواء|غرف)|ناشر عطر|^معطر", "سياره(?!.*بيت)"],
   [W("اضاءه|اناره|نور|انوار|ضوء|لمبه|لمبات|ابجوره|اباجوره"), "^مصباح|^اباجوره|^لمبه|^شريط (?:اضاءه|led)|^اضاءه|^كشاف|^فانوس|بروجكتور (?:نجوم|مجره)|^ضوء", "حشرات|ناموس|مروحه|مراه", undefined, true],
   [W("يسبح|يسبحون|يسبحوا|سباحه|مسبح|بركه|يتسبحون"), "^مسبح|حوض سباحه|عوامه|^بركه|العاب ماييه|رشاش ماء للاطفال", "رضيع|استحمام", undefined, true],
   [W("ينضح|تسريب|تسرب|يسرب|يسرّب|ينقط|تنقط|ناضح|نش|رشح"), "تسرب|تسريب|عازل|شريط الومنيوم|مانع (?:تسرب|للتسرب)|سد الفجوات|لاصق مقاوم", "قهوه|مطر$"],
@@ -220,7 +223,7 @@ const NEEDS: readonly (readonly [ask: string, want: string, avoid?: string, pref
   [W("كفرات|اطار|اطارات|تاير|تواير|كاوتش|بنشر|بنشرت|نفخ|انفخ|ينفخ") + "|عجل السياره|كفر السياره", "منفاخ اطارات|ضاغط هواء|ماطور هواء|دريل اطارات|لاصق اصلاح|منفاخ .*(?:اطار|عجل|سياره)|مضخه هواء .*سياره", "كره|مرتبه|سباحه|عوامه|تنظيف|غبار"],
   [W("بطاريه|اشتراك|تشغيل") + ".*" + CAR + "|" + CAR + ".*(?:ما تشتغل|مش بتدور|ما تدور|بطاريه)", "جامب|تشغيل السياره|شاحن طوارئ|كابل تشغيل|جهاز (?:تشغيل|طوارئ)"],
   [both(W("حر|حراره|شمس|تبريد|يبرد|نار|صيف|تحمى"), CAR), "مظله|واقي شمس|ستاير شمس|مروحه سياره|وساده تهويه|ثلاجه سياره|مقعد تبريد|غطاء الزجاج"],
-  [W("اغراض|اكسسوار|اكسسوارات|حاجات|شي|حاجه|مستلزمات|كماليات|لوازم|زينه|اشياء|شنو|ايش|وش|ايه|شو|ماذا|منتجات") + ".*" + CAR, "", "لعبه|اطفال|تحكم"],
+  [W("اغراض|اكسسوار|اكسسوارات|حاجات|شي|حاجه|مستلزمات|كماليات|لوازم|زينه|اشياء|شنو|ايش|وش|ايه|شو|ماذا|منتجات") + "(?: \\S+){0,2}" + CAR, "", "لعبه|اطفال|تحكم"],
   // children
   [both(W("يلعب|يتسلى|يتسلي|تسليه|تسلي|يسلي|اسلي|يلهي|يشغل|الهي|اشغل|لعب|العاب|ينبسط|يتسلون|يتونس|يلعبون"), KIDS), "@toys"],
   [both(W("يتعلم|تعليم|تعليمي|يعلم|حروف|ارقام|يرسم|رسم|تلوين|يذاكر"), KIDS), "تعليم|رسم|سبوره|كتاب|مكعبات|بناء|بيانو|لوحه", "قفل|حاجز"],
@@ -234,6 +237,7 @@ const NEEDS: readonly (readonly [ask: string, want: string, avoid?: string, pref
   [both(W("شيب|صبغ|صبغه|اصبغ"), HAIR) + "|" + W("شيب"), "صبغه|صبغ|ملون|تلوين", "اسنان"],
   [both(W("تطويل|يطول|تكثيف|يكثف|ترطيب|جاف|تقصف|هيشان|متقصف|ناشف|عنايه|يغذي|تغذيه"), HAIR), "(?:زيت|شامبو|بلسم|ماسك|سيروم|حمام كريم) .*(?:شعر|مشاط|ارجان|اكليل|كيراتين)|زيت (?:الارجان|المشاط|كيشافار|شعر|الشعر)|ماسك (?:المشاط|شعر)|^بلسم", "صبغه|ازاله"],
   [W("احلق|يحلق|ذقن|دقن|لحيه|لحيتي|تشذيب|اشذب"), "ماكينه (?:حلاقه|تهذيب|تشذيب|تنعيم)|قلم تحديد|مشط قص", "ازاله الشعر"],
+  ["(?:^| )(?:برد|بردان|البرد|الشتا|الشتاء|شتاء|تدفيه|ادفى|يدفي|تدفي|دفا|دفء)(?: |$)", "^مدفاه|^دفايه|تدفيه|بطانيه (?:حراريه|تدفيه)|^لحاف|مدفاه يد", "مرتبه|حصيره|سياره", undefined, true],
   // travel and trips
   [W("رحله|رحلات|كشته|كشتات|بر|تخييم|مخيم|طلعه|طلعات|خرجه|سفاري|نزهه|شاليه|استراحه|كامب|مصيف|شاطي|بحر"), "رحلات|تخييم|^خيمه|كرسي (?:رحلات|تخييم|استرخاء)|طاوله (?:رحلات|تخييم)|^فانوس|موقد (?:غاز|ودفايه)|^شوايه|ثلاجه (?:سياره|صغيره)|ترمس|كيس نوم|اريكه هواييه|مرتبه هواييه|ارجوحه تخييم|مغسله متحركه|للرحلات|والرحلات|والتخييم", "لعب|اطفال", "رحلات|تخييم|خيمه", true],
   ["^(?!.*(?:جنط|شنط|حقيب|حقايب)).*" + W("سفر|مسافر|اسافر|مسافرين|نسافر|طياره|طيران|عمره|حج"), "سفر|للسفر|وساده رقبه|ميزان (?:حقايب|امتعه)|باور ?(?:بنك|بانك)|بنك طاقه|قناع نوم|منظم حقايب", "سفره|مفرش", "سفر", true],
@@ -243,8 +247,7 @@ const NEEDS: readonly (readonly [ask: string, want: string, avoid?: string, pref
   [W("حشرات|حشره|ناموس|بعوض|باعوض|ذباب|دبان|ذبان|بق|برغش|هاموش|حرمس|قارص"), "حشرات|ناموس|بعوض|ذباب|صاعق|ناموسيه|مصيده حشرات|قاتل حشرات|مانعه للبعوض", "فيران فقط|مبيد|سرير اطفال|كرسي هزاز|ارجوحه", undefined, true],
   // comfort at home
   [both(W("انقطاع|تنقطع|ينقطع|يقطع|تطفي|يطفي|طفت|قطع|مقطوعه|تقطع|انطفت|تروح|يروح"), W("كهرباء|كهربا|كهرب")), "^كشاف|^فانوس|محطه طاقه|^باور|لمبه (?:تخييم|رحلات)|طاقه شمسيه|شمسي|قابل للشحن", "حشرات|مروحه"],
-  ["(?:^| )(?:برد|بردان|البرد|الشتا|الشتاء|شتاء|تدفيه|ادفى|يدفي|تدفي|دفا|دفء)(?: |$)", "^مدفاه|^دفايه|تدفيه|بطانيه (?:حراريه|تدفيه)|^لحاف|مدفاه يد", "مرتبه|حصيره|سياره", undefined, true],
-  ["(?:^| )(?:حر|الحر|حران|صيف|الصيف|تبريد|يبرد|تهويه|ابرد)(?: |$)", "^مروحه|^مبرد|^مكيف|^مبرده", "سياره|سقف.*لعبه", undefined, true],
+  ["^(?!.*(?:زرع|نبات|شاي|جاي|قهوه|اكل)).*(?:^| )(?:حر|الحر|حران|صيف|الصيف|تبريد|تهويه|ابرد)(?: |$)", "^مروحه|^مبرد|^مكيف|^مبرده", "سياره|سقف.*لعبه", undefined, true],
   [W("رياضه|تمارين|تمرين|اتمرن|لياقه|جيم|رشاقه"), "تمارين|تمرين|مقاومه|ملاكمه|بيلات|عجله البطن|دواسه|بدال|ترامبولين لياقه|عقله|لوح اهتزاز", "اطفال", undefined, true],
   [both(W("شاحن|شحن|اشحن|يشحن"), W("جوال|موبايل|تلفون|هاتف")), "^شاحن|^باور|بنك طاقه|كابل شحن|محطه طاقه", "لابتوب|سياره.*لعبه"],
 ];
@@ -252,19 +255,35 @@ const TOYS = "^لعبه|لعبه|سياره (?:تحكم|كهرباييه|سبا�
 const BABY = "مضخه حليب|عربه اطفال|سرير (?:اطفال|طفل)|حماله|حوض استحمام|كرسي (?:طعام|هزاز)|حقيبه ام|لفافه|مفرش تبديل|شفاط مخاط|قصافه|حافظ حراره|سجاده (?:لعب|العاب)|مقعد سياره";
 // Things for looking after a child: useful, but not a present for the child.
 const CHILD_CARE = "كرسي طعام|حوض|مضخه|شفاط|^قفل|قفلان|بوابه|حاجز|قصافه|فرشاه اسنان|مقعد تدريب|سلم تدريب|مفرش تبديل|وساده حمايه|حافظ حراره|مقعد سياره|حقيبه ام|حماله|لفافه|عربه اطفال|سرير";
+// Situations: a trouble or a wish that names no product, written from the stores' own titles (situations-*.ts).
+// Every group of words must be in the question; the entry with the most groups wins, then the earlier one.
+const situations = [...SITUATIONS_HOME, ...SITUATIONS_MORE].map(([when, want, avoid], order) => ({ order, groups: when.length, when: when.map((g) => new RegExp(W(g), "u")), want: new RegExp(want, "u"), avoid: avoid ? new RegExp(avoid, "u") : null }));
 const compiled = NEEDS.map(([ask, want, avoid, prefer, yields]) => ({ yields: yields === true, ask: new RegExp(ask, "u"), want: want === "@toys" ? new RegExp(TOYS, "u") : want === "@baby" ? new RegExp(BABY, "u") : want ? new RegExp(want, "u") : null,
   avoid: avoid ? new RegExp(avoid, "u") : want === "@toys" ? new RegExp(CHILD_CARE, "u") : null, prefer: prefer ? new RegExp(prefer, "u") : null,
   section: want === "@toys" || want === "@baby" ? "kids" : want === "" ? "car" : null }));
 
 // ---- gifts ------------------------------------------------------------------------------------------------------------
-const GIFT = /(?:^| )(?:و?هديه|هدايا|هديتي|اهدي|اهديه|اهديها|gift|present)(?: |$)/u;
+const GIFT = /(?:^| )(?:و?هديه|هدايا|هديتي|اهدي|اهديه|اهديها|اهاديه|اهاديها|اجيبله|اجيبلها|اشتريله|اشتريلها|gift|present)(?: |$)/u;
 const PERSON: readonly (readonly [who: "child" | "man" | "woman" | "home", re: RegExp])[] = [
   ["child", new RegExp("(?:^| )(?:ل|لل|ال)?(?:" + KIDS_WORDS + "|حفيدي|حفيدتي|ابن اختي|ابن اخوي|بنت اختي|بنت اخوي|مولود|رضيع|مواليد|نونو)(?: |$)", "u")],
-  ["man", /(?:^| )(?:ل|لل|ال)?(?:اب|ابوك|والد|يدي|ربيعي|رفيجي|رفيقي|الحجي|زوجي|جوزي|رجلي|ريلي|بعلي|ابوي|ابويا|والدي|بابا|الوالد|ابي الغالي|اخوي|اخويا|اخي|صديقي|صاحبي|خطيبي|رجل|رجال|رجالي|شاب|مديري|خالي|عمي|جدي|حبيبي|زميلي|ولد عمي)(?: |$)/u],
-  ["woman", /(?:^| )(?:ل|لل|ال)?(?:ام|امي|امك|يدتي|جدتي|ستي|تيتا|بيبي الحجيه|الحجيه|ماما|والدتي|الوالده|امها|زوجتي|مرتي|مراتي|حرمتي|مدامتي|اختي|صديقتي|صاحبتي|خطيبتي|حماتي|خالتي|عمتي|جدتي|عروس|عروسه|مره|حرمه|امراه|مراه|سيده|ست|بنت كبيره|حبيبتي|زميلتي|ربه بيت|ربه منزل|مدام)(?: |$)/u],
-  ["home", /(?:^| )(?:للبيت|بيت جديد|عرسان|عروسين|زواج|عرس|عايله|عاءله|عاءليه|اهلي|جيران|جاري|منزل جديد|شقه جديده)(?: |$)/u],
+  ["home", /(?:^| )(?:للبيت|بيت يديد|سكن جديد|بيت جديد|عرسان|عروسين|زواج|عرس|عايله|عاءله|عاءليه|اهلي|جيران|جاري|منزل جديد|شقه جديده)(?: |$)/u],
+  ["man", /(?:^| )(?:ل|لل|ال)?(?:خويي|خوي|ابويه|ربعي|جدو|اب|ابوك|والد|يدي|ربيعي|رفيجي|رفيقي|الحجي|زوجي|جوزي|رجلي|ريلي|بعلي|ابوي|ابويا|والدي|بابا|الوالد|ابي الغالي|اخوي|اخويا|اخي|صديقي|صاحبي|خطيبي|رجل|رجال|رجالي|شاب|مديري|خالي|عمي|جدي|حبيبي|زميلي|ولد عمي)(?: |$)/u],
+  ["woman", /(?:^| )(?:ل|لل|ال)?(?:ربيعتي|رفيجتي|رفيقتي|حبوبتي|امايه|اميه|ام|امي|امك|يدتي|جدتي|ستي|تيتا|بيبي الحجيه|الحجيه|ماما|والدتي|الوالده|امها|زوجتي|مرتي|مراتي|حرمتي|مدامتي|اختي|صديقتي|صاحبتي|خطيبتي|حماتي|خالتي|عمتي|جدتي|عروس|عروسه|مره|حرمه|امراه|مراه|سيده|ست|بنت كبيره|حبيبتي|زميلتي|ربه بيت|ربه منزل|مدام)(?: |$)/u],
 ];
 // Kinds that suit each person, in groups: the list takes the best-ranked of each group in turn, so it is varied.
+// An older person: comfort and warmth first, never a styling tool or a gadget.
+const ELDER = /(?:^| )(?:ل|لل|ال)?(?:جدتي|جدي|جده|جد|يدتي|يدي|يدوه|ستي|تيتا|جدو|حبوبتي|العود|العوده|شايب|شيبه|عجوز|مسن|مسنه|الحجي|الحجيه)(?: |$)|كبير(?:ه)? (?:بالسن|في السن|بالعمر)|ست كبيره|راجل كبير|رجال كبير/u;
+const ELDER_GIFTS = ["^(?:جهاز|مدلك|وساده) (?:مساج|تدليك)|^مدلك", "^(?:بطانيه|لحاف|مدفاه|دفايه)", "^(?:فواحه|مبخره)", "^(?:سجاده صلاه|مسبحه|حامل مصحف)|قران", "^(?:ترمس|حافظه|غلايه)", "^(?:مصباح|اباجوره)"];
+// What the person loves («يموت في سيارته», «غاوي تصليح», «تحب المكياج»): presents from that side of the store.
+const INTERESTS: readonly (readonly [re: RegExp, section: string | null, want: string | null, avoid: string | null])[] = [
+  [/(?:^| )[بلفو]?(?:ال|لل)?(?:سيارته|سيارتها|سيارات|عربيته|عربيتها|عربيات|موتره|سياره|عربيه)(?: |$)/u, "car", null, "لعبه|اطفال|تحكم|مزيل|لاصق"],
+  [/(?:^| )[بلفو]?(?:ال|لل)?(?:تصليح|عدد|عده|نجاره|ورشه|يصلح|سباكه)(?: |$)/u, "tools", null, "لعبه|اطفال"],
+  [/(?:^| )[بلفو]?(?:ال|لل)?(?:مكياج|ميكب|ميك اب|تجميل|عنايه|بشرتها|بشره)(?: |$)/u, "beauty", null, "ازاله|رجالي"],
+  [/(?:^| )[بلفو]?(?:ال|لل)?(?:قهوه|كهوه)(?: |$)/u, null, "^(?:ماكينه|صانعه|محضر|مطحنه|دله|ترمس) .*(?:قهوه|اسبريسو)", null],
+  [/(?:^| )[بلفو]?(?:ال|لل)?(?:طبخ|مطبخ|تطبخ|يطبخ)(?: |$)/u, "kitchen", null, null],
+  [/(?:^| )[بلفو]?(?:ال|لل)?(?:رحلات|كشتات|تخييم|البر|صيد|سفر)(?: |$)/u, null, "رحلات|تخييم|^خيمه|^ترمس|كشاف|^فانوس", "لعبه|اطفال"],
+  [/(?:^| )[بلفو]?(?:ال|لل)?(?:رياضه|جيم|تمارين|يتمرن|تتمرن)(?: |$)/u, null, "تمارين|تمرين|مقاومه|ملاكمه|مساج|تدليك", "اطفال"],
+];
 const GIFTS: Record<"man" | "woman" | "home", readonly string[]> = {
   man: ["^ماكينه حلاقه", "^(?:جهاز|مسدس|وساده) (?:مساج|تدليك)|^مدلك", "^(?:ماكينه|صانعه|محضر) (?:قهوه|اسبريسو)|^مطحنه قهوه", "^حامل (?:هاتف|جوال) .*سياره|^ثلاجه سياره|^مكنسه سياره|^منفاخ اطارات", "^(?:مثقاب|دريل|حقيبه عده|مفك كهربايي|مفكات)", "^(?:سماعه|سماعات|باور|منظار|مكبر صوت)", "^ساعه (?!حايط|منبه|مكتب|اذان)"],
   woman: ["^(?:مجفف شعر|مصفف|مكواه شعر|جهاز تجعيد)|^فرشاه (?:تصفيف|حراريه|هواء|فرد|تجفيف|هواييه)", "^(?:جهاز|وساده|مسدس) (?:مساج|تدليك)|^مدلك", "^(?:فواحه|مبخره)", "^(?:ماكينه|صانعه|محضر) (?:قهوه|اسبريسو)|^قلايه هواييه|^(?:محضره|خلاط|عصاره)", "^حقيبه مكياج|^مراه (?!كاميرا|.*سيار)|^جهاز (?:تنظيف البشره|عنايه)", "^(?:مصباح ديكور|اباجوره|بطانيه|ساعه حايط)|^صانعه (?:الكيك|ايسكريم|ايس)"],
@@ -272,7 +291,7 @@ const GIFTS: Record<"man" | "woman" | "home", readonly string[]> = {
 };
 /** The child's age in years, when the question gives one («عمره 5 سنوات», «3 سنين», «8 شهور», «سنتين»). */
 export function childAge(q: string): number | null {
-  if (/(?:^| )(?:رضيع|مولود|مواليد|نونو|حديث الولاده)(?: |$)/u.test(q) || /\d+\s*(?:شهر|شهور|اشهر)/.test(q)) return 0;
+  if (/(?:^| )(?:لل|ل|ال)?(?:رضيع|مولود|مواليد|نونو|بيبي|حديث الولاده)(?: |$)|(?:^| )(?:ولدت|خلفت|جابت)(?: |$)/u.test(q) || /\d+\s*(?:شهر|شهور|اشهر)/.test(q)) return 0;
   if (/سنتين|عامين/.test(q)) return 2;
   if (/(?:عمره|عمرها|عمر)\s*(?:سنه|عام)(?: |$)|(?:^| )سنه (?:واحده|وحده)/.test(q)) return 1;
   const m = /(?:عمره|عمرها|عمر|بعمر|ابو|ام)\s*(\d{1,2})|(\d{1,2})\s*(?:سنوات|سنين|سنه|سنة|عام|اعوام)/.exec(q);
@@ -315,8 +334,16 @@ export function findProducts<P extends FinderProduct>(question: string, products
   if (GIFT.test(q)) {
     const who = giftPerson(question), named = want.filter((w) => !PERSON.some(([, re]) => re.test(w)) && !/^(?:سنوات|سنين|سنه|عمره|عمرها|عمر|شهور|عيد|ميلاد|مناسبه|نجاح|تخرج|زواج|بسيطه|حلوه|مميزه)$/.test(w));
     if (!who && !named.length) return { products: [], how: "none", ask: "gift_person" };
+    const featured = rows.filter((x) => x.p.not_featured !== true);
+    // What the person loves comes before who they are; a child is still answered by age.
+    if (who !== "child") for (const [re, section, wanted, avoid] of INTERESTS) {
+      if (!re.test(q)) continue;
+      const w = wanted ? new RegExp(wanted, "u") : null, a = avoid ? new RegExp(avoid, "u") : null;
+      const pool = featured.filter((x) => (!section || x.p.category === section) && (!w || w.test(x.t.folded)) && !(a && a.test(x.t.folded)));
+      if (pool.length) return done("gift", pool);
+    }
+    if (who && who !== "child" && who !== "home" && ELDER.test(q)) { const old = pickGroups(featured, ELDER_GIFTS, limit); if (old.length) return done("gift", old, true); }
     if (who) {
-      const featured = rows.filter((x) => x.p.not_featured !== true);
       if (who === "child") {
         const age = childAge(q);
         if (age === null) return { products: [], how: "none", ask: "gift_age" };
@@ -356,6 +383,20 @@ export function findProducts<P extends FinderProduct>(question: string, products
     return done("named", best.sort((a, b) => a.i - b.i), true);
   };
 
+  // A situation («الحنفية تطرطش», «قطتي تبقى وحدها»): the kind of product made for it, or nothing.
+  const situation = (minGroups: number, maxGroups: number): Found<P> | null => {
+    // The entry that answers the most of her words is the most exact one («الزرع يموت من الحر» is about the plants, not the heat).
+    const said = q.split(" "), weight = (s: (typeof situations)[number]) => said.filter((w) => s.when.some((re) => re.test(w))).length;
+    const hit = situations.filter((s) => s.groups >= minGroups && s.groups <= maxGroups && s.when.every((re) => re.test(q))).map((s) => ({ s, w: weight(s) })).sort((a, b) => b.s.groups - a.s.groups || b.w - a.w || a.s.order - b.s.order);
+    for (const { s, w } of hit) {
+      const pool = rows.filter((x) => s.want.test(x.t.folded) && !(s.avoid && s.avoid.test(x.t.folded)));
+      if (pool.length) return { ...done("need", pool), weight: w } as Found<P> & { weight: number };
+    }
+    return null;
+  };
+  // Two words or fewer are a product's name («مكنسة روبوت»), not a situation.
+  const met = q.split(" ").length > 2 ? (situation(2, 9) as (Found<P> & { weight?: number }) | null) : null;
+
   // 2. A need in her own words: the kinds of product that meet it. A need marked "yields" gives way to a product she named.
   for (const need of compiled) {
     if (!need.ask.test(q)) continue;
@@ -369,19 +410,23 @@ export function findProducts<P extends FinderProduct>(question: string, products
     // A brand she named: only products that name it; none means nothing fits («كفر سامسونج» is not an iPhone cover).
     const brands = q.split(" ").map((w) => w.replace(/^(?:لل|ال|ل)/, "")).filter((w) => PHONE_BRAND.test(w));
     if (brands.length) { const own = pool.filter((x) => brands.some((b) => x.t.folded.includes(b))); return done("need", own); }
+    // A situation that points at another kind of product than this broad need is the more exact reading («سكاكيني ما تقطع»).
+    if (met && (!need.yields || (met.weight ?? 0) >= 3) && !met.products.some((p) => pool.some((x) => x.p === p))) return met;
     const first = need.prefer ? [...pool.filter((x) => need.prefer!.test(x.t.folded)), ...pool.filter((x) => !need.prefer!.test(x.t.folded))] : pool;
     return done("need", first, !!need.prefer);
   }
 
+  if (met) return met;
   // 3. A product by name.
   if (want.length) {
     const named = byName();
     if (named) return named;
+    const late = situation(want.length > 2 ? 1 : 2, want.length > 2 ? 1 : 9); if (late) return late;
     const scored = rows.map((x) => { const at = want.map((w) => place(w, x.t)); return { ...x, at, hits: at.filter(Boolean).length }; }).filter((x) => x.hits > 0);
     const mains: unknown[] = [];
     // No main product. «شي للجوال», «اكسسوارات السيارة»: things for it are what she asked for; otherwise nothing.
     const forIt = /(?:^| )(?:شي|شيء|حاجه|حاجات|اغراض|اكسسوار|اكسسوارات|مستلزمات|لوازم|ملحقات)(?: |$)/u.test(q);
-    if (forIt && !mains.length) { const top = Math.max(0, ...scored.map((x) => x.hits)); if (top) return done("named", scored.filter((x) => x.hits === top)); }
+    if (forIt && !mains.length && want.length <= 3) { const top = Math.max(0, ...scored.map((x) => x.hits)); if (top) return done("named", scored.filter((x) => x.hits === top)); }
     // The section itself, when her only words name it («ماذا عندكم للمطبخ؟»).
     const sections = Object.entries(SECTION_WORDS).filter(([, ws]) => want.every((w) => ws.some((s) => same(s, w)))).map(([slug]) => slug);
     if (sections.length && !mains.length) return done("section", rows.filter((x) => x.p.category !== null && sections.includes(x.p.category) && x.p.not_featured !== true));

@@ -3,6 +3,8 @@
 import {describe,expect,it} from "vitest";
 import {HELPER_CASES,HELPER_MARKETS,helperCatalogue,scoreStore} from "./helper-eval";
 import {HOLDOUT} from "./fixtures/helper-holdout";
+import {UNSEEN_1} from "./fixtures/helper-unseen-1";
+import {UNSEEN_2} from "./fixtures/helper-unseen-2";
 import {assistantAnswer,assistantRows,effectiveQuestion,nextContext,startingQuestions,type AssistantContext} from "@/lib/store/shop-assistant";
 import {assistantCopy} from "@/lib/store/assistant-copy";
 import {findProducts} from "../../supabase/functions/_shared/assistant/finder";
@@ -19,6 +21,16 @@ describe("the free helper answers real questions in all five stores",()=>{
   const s=scoreStore(m,HOLDOUT[m]);
   expect(s.verdicts.filter(x=>x.v.absurd).map(x=>x.c.q)).toEqual([]);
   expect(s.good/s.total).toBeGreaterThanOrEqual(0.75);
+ });
+ // Two sets written by helpers that had not seen the rules. Set 1 (100 questions) scored 37 good and 15 absurd before the
+ // second pass and 75 good and 4 absurd after it. Set 2 (50 questions) was scored once, after the fixes: 45 good, 1 absurd.
+ // Floors over all five stores, so neither falls back; the known absurd answers are counted, not hidden.
+ it("the unseen questions keep their scores",()=>{
+  const sum=(set:typeof UNSEEN_1)=>HELPER_MARKETS.map(m=>scoreStore(m,set[m])).reduce((a,s)=>({good:a.good+s.good,total:a.total+s.total,absurd:a.absurd+s.absurd}),{good:0,total:0,absurd:0});
+  const one=sum(UNSEEN_1),two=sum(UNSEEN_2);
+  expect(one.total).toBe(100);expect(two.total).toBe(50);
+  expect(one.good).toBeGreaterThanOrEqual(72);expect(one.absurd).toBeLessThanOrEqual(4);
+  expect(two.good).toBeGreaterThanOrEqual(43);expect(two.absurd).toBeLessThanOrEqual(1);
  });
  it.each(HELPER_MARKETS)("%s: every starting question gets an answer with a product, a fact or a tap question",m=>{
   const rows=helperCatalogue(m),sections=[...new Set(rows.map(r=>r.approved_category_slugs?.[0]).filter((s):s is string=>!!s))];
