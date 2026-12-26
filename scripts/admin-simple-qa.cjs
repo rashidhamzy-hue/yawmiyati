@@ -1,8 +1,8 @@
 /* The owner's short page (/admin) in a real browser at 1280 px and 390 px, signed in with MADE-UP OWNER DATA ONLY.
    Every request to the database is answered here from invented figures (no supplier cost, no real product, no real
    order); nothing is written anywhere and no live service is contacted: taager.com itself is a stand-in page served by
-   this script. It checks and pictures five states: nothing to do, sync due, products missing, a failed load, after
-   launch; then a mocked Taager tab sends a sync for all five countries through the Live link and waits for the
+   this script. It checks and pictures these states: nothing to do, sync due, products missing (also as a failed
+   nightly check), a failed load, after launch; then a mocked Taager tab sends a sync for all five countries through the Live link and waits for the
    acknowledgement. Run: bun run dev --host 127.0.0.1 --port 4173, then node scripts/admin-simple-qa.cjs
    Pictures: artifacts/admin-simple/<state>-<width>.png (not committed). */
 const {chromium}=require("playwright");
@@ -29,6 +29,9 @@ const STATES={
  "sync-due":{home:m=>home(m,{sync:{last_sync_at:iso(-52*H),max_age_hours:72,hours_left:m==="om"?31:20,products:4000}})},
  "products-missing":{home:m=>home(m,m==="eg"?{order_site:{...home(m).order_site,ok:false,missing:skus(120),hidden:120}}:m==="sa"?{order_site:{...home(m).order_site,ok:false,missing:skus(3),hidden:3}}:{}),
   pick:{eg:Array.from({length:120},(_,i)=>20000+i),sa:[101,102,103]}},
+ // The night of 26 Dec 2026: products missing in three stores, so the nightly check failed there; each has its one Taager hook.
+ "missing-last-night":{home:m=>{const n={sa:2,om:1,eg:1}[m];if(!n)return home(m);const detail=`${n} product(s) not on the order site, hidden until they are (${skus(n).join(", ")}): run Taager add all`;
+  return home(m,{order_site:{...home(m).order_site,ok:false,missing:skus(n),hidden:n,detail},health:{checked_at:iso(-3*H),trigger:"schedule",ok:false,results:[{name:"nightly order_site",ok:false,detail:`failed: ${detail}; 1 active Taager order hook`}]}});}},
  "failed-load":{home:m=>(m==="om"||m==="iq"?null:home(m,m==="ae"?{health:{checked_at:iso(-3*H),trigger:"nightly",ok:false,results:[{name:"nightly price_audit",ok:false,detail:"2 flags"}]}}:{}))},
  "all-failed":{home:()=>null},
  "after-launch":{home:m=>home(m,{checkout:m==="eg"||m==="sa",...(m==="ae"?{order_site:{...home(m).order_site,ok:false,hooks:{ok:false,active:0,inactive:1,paused_now:[],detail:"no ACTIVE Taager order hook (1 switched off): link the store in Taager again"}}}:{})}),
@@ -111,6 +114,11 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     const clip=await page.evaluate(()=>navigator.clipboard.readText()).catch(()=>"");
     if(!/^ym:eg:\d+(,\d+){49}$/.test(clip))bad(w,name,"the copied block is not ym:eg: with 50 ids: "+clip.slice(0,60));
     if((await page.locator("[data-copy-block=eg]").innerText())!=="Copy block 2 of 3")bad(w,name,"the button does not offer block 2 of 3");
+   }
+   if(name==="missing-last-night"){
+    if(await page.locator("[data-task=missing]").count()!==3)bad(w,name,"expected 3 tasks, got "+tasks);
+    if(await page.locator("[data-for-claude]").count())bad(w,name,"the missing products are shown a second time, as a line for Claude");
+    if((text.match(/Hidden from shoppers until added\./g)||[]).length!==3)bad(w,name,'a task does not say "Hidden from shoppers until added."');
    }
    if(name==="failed-load"){
     if((text.match(/not available/g)||[]).length<2)bad(w,name,'unread stores do not say "not available"');

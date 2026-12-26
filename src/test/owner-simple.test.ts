@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { addAllBlocks, ago, buildTasks, claudeMessage, claudeProblems, dollars, linkBroken, missingCount, NOT_AVAILABLE, ordersSummary, storeRow, STORE_ORDER, type StoreRead } from "@/lib/store/owner-simple";
+import { addAllBlocks, ago, buildTasks, claudeMessage, claudeProblems, dollars, linkBroken, missingCount, NOT_AVAILABLE, orderSiteForClaude, ordersSummary, storeRow, STORE_ORDER, type StoreRead } from "@/lib/store/owner-simple";
 import { TAAGER_ORIGINS } from "@/components/owner/TaagerImport";
-import type { OrderStatusReport, OwnerHome } from "@/lib/store/brain-client";
+import type { OrderSiteCheck, OrderStatusReport, OwnerHome } from "@/lib/store/brain-client";
 import type { MarketCode } from "@/lib/store/markets";
 
 const NOW = Date.parse("2026-12-28T06:00:00Z"), H = 3600e3;
@@ -46,6 +46,50 @@ describe("the owner's short page: tasks", () => {
     const stores = all({ ae: { ...read("ae"), home: broken }, om: { ...read("om"), home: unread }, iq: { ...read("iq"), home: refused } });
     expect(buildTasks(stores).tasks.map((t) => t.key)).toEqual(["link:ae"]);
     expect(claudeProblems(stores)).toEqual(["Oman: order site hooks: webhooks could not be read: timeout", "Iraq: the order-site check was refused: refused: the site read lists 2 products"]);
+  });
+  // The nightly check's own words (woo_site_apply, checkTaagerHooks, daily.ts), with invented product codes.
+  const HOOK = "1 active Taager order hook", NO_HOOK = "no ACTIVE Taager order hook (1 switched off, WooCommerce stops a hook after repeated failures): link the store in Taager again";
+  const night = (o: { missing?: string[]; refused?: string; hook?: OrderSiteCheck["hooks"]; step?: string; back?: number; others?: { name: string; detail: string }[] }): Partial<OwnerHome> => {
+    const missing = o.missing ?? [], hooks = o.hook ?? { ok: true, active: 1, detail: HOOK };
+    const detail = o.refused ?? (missing.length ? `${missing.length} product(s) not on the order site, hidden until they are (${missing.slice(0, 8).join(", ")}): run Taager add all` : "all 290 products are on the order site");
+    const step = o.step ?? ("failed: " + [detail, hooks.detail, o.back ? `${o.back} back on the store` : ""].filter(Boolean).join("; ")).slice(0, 300);
+    const results = [{ name: "nightly order_site", ok: false, detail: step }, ...(o.others ?? []).map((x) => ({ ...x, ok: false })), { name: "nightly integrity", ok: true, detail: "0" }];
+    return { order_site: { checked_at: "", ok: false, missing, hidden: missing.length, refused: !!o.refused, detail, hooks }, health: { checked_at: "", trigger: "schedule", ok: false, results: results.map((x) => ({ ...x, cost_microusd: 0, ms: 0 })) } };
+  };
+  it("shows missing products once: Saudi Arabia 2, Oman 1, Egypt 1 are three tasks and no line for Claude", () => {
+    const stores = all({ sa: read("sa", night({ missing: ["QA-SA-1", "QA-SA-2"] })), om: read("om", night({ missing: ["QA-OM-1"] })), eg: read("eg", night({ missing: ["QA-EG-1"], back: 3 })) });
+    const { tasks, more } = buildTasks(stores);
+    expect(tasks.map((t) => [t.key, t.count, t.next])).toEqual([["missing:sa", 2, "Hidden from shoppers until added."], ["missing:om", 1, "Hidden from shoppers until added."], ["missing:eg", 1, "Hidden from shoppers until added."]]);
+    expect(more).toBe(0);
+    expect(claudeProblems(stores)).toEqual([]);
+  });
+  it("a broken Taager link stays the owner's task and is not repeated under Claude, also when the text was cut at 300", () => {
+    const hook = { ok: false, active: 0, inactive: 1, detail: NO_HOOK };
+    const both = night({ missing: Array.from({ length: 8 }, (_, i) => "QA-LONG-CODE-000" + i), hook });
+    expect(both.health!.results[0]!.detail).toHaveLength(300);
+    for (const x of [night({ hook }), both]) expect(claudeProblems([read("ae", x)])).toEqual([]);
+    expect(buildTasks([read("ae", both)]).tasks.map((t) => t.kind)).toEqual(["link", "missing"]);
+  });
+  it("keeps a real order-site fault for Claude, once, and gives each part of a mixed check its own place", () => {
+    // Products missing and the hooks unreadable: the owner adds the products, Claude gets the hooks only.
+    const mixed = read("om", night({ missing: ["QA-1"], hook: { ok: false, active: 0, detail: "webhooks could not be read: Error: woo_webhooks_http_500" } }));
+    expect(buildTasks([mixed]).tasks.map((t) => t.key)).toEqual(["missing:om"]);
+    expect(claudeProblems([mixed])).toEqual(["Oman: order site hooks: webhooks could not be read: Error: woo_webhooks_http_500"]);
+    // Two active hooks (each order twice) are Claude's too.
+    const two = read("eg", night({ missing: ["QA-1"], hook: { ok: false, active: 2, detail: "2 active Taager order hooks (each order would reach Taager 2 times): tell Claude" } }));
+    expect(claudeProblems([two])).toEqual(["Egypt: order site hooks: 2 active Taager order hooks (each order would reach Taager 2 times): tell Claude"]);
+    // A refused read: nothing was hidden, so no task; one line for Claude.
+    const refused = read("sa", night({ missing: ["QA-1"], refused: "refused: the site read lists 2 products and 90 the store needs are missing; nothing was hidden (check the site)" }));
+    expect(buildTasks([refused]).tasks).toEqual([]);
+    expect(claudeProblems([refused]).filter((x) => /order-site check was refused/.test(x))).toHaveLength(1);
+    // The site could not be read last night: the record is an older night's, the failure is Claude's.
+    const down = read("iq", night({ missing: ["QA-1"], step: "failed: Error: woo_products_http_503" }));
+    expect(claudeProblems([down])).toEqual(['Iraq: check "nightly order_site" failed: Error: woo_products_http_503']);
+    // Any other failed check beside the missing products stays Claude's.
+    const other = read("ae", night({ missing: ["QA-1"], others: [{ name: "nightly price_audit", detail: "failed: 2 flags" }] }));
+    expect(claudeProblems([other])).toEqual(['UAE: check "nightly price_audit" failed: failed: 2 flags']);
+    // No record of the check at all: no task can be shown, so Claude gets the whole text.
+    expect(orderSiteForClaude("failed: 1 product(s) not on the order site", home("sa", { order_site: null }))).toBe("failed: 1 product(s) not on the order site");
   });
   it("splits the add-all list into ym:<country>: blocks of at most 50 ids, the form the bookmark accepts", () => {
     const blocks = addAllBlocks("eg", Array.from({ length: 120 }, (_, i) => 1000 + i));
