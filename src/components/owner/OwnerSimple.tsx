@@ -113,7 +113,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
         : loading && !tasks.length ? <p role="status" className="mt-1 text-sm text-muted-foreground">Checking your five stores…</p>
         : tasks.length === 0 ? (unread.length ? <p className="mt-1 text-sm" data-unread="">Nothing to do in the stores that could be read. {unread.join(" and ")} could not be read: press Refresh in a minute.</p> : <p className="mt-1 text-sm" data-nothing-to-do="">Nothing to do today.</p>)
         : <ol className="mt-1 divide-y divide-gold/40">{tasks.map((t, i) => <li key={t.key} data-task={t.kind} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 text-sm">
-            <p className="min-w-0 flex-1 basis-60"><span className="mr-2 font-extrabold">{i + 1}.</span>{t.text}{t.kind === "missing" && t.market ? <> <a href={taagerUrl(t.market)} target="_blank" rel="noreferrer" className="font-semibold underline">taager.com/{t.market}</a>.</> : null}</p>
+            <p className="min-w-0 flex-1 basis-60"><span className="mr-2 font-extrabold">{i + 1}.</span>{t.text}{t.kind === "missing" && t.market ? <> <a href={taagerUrl(t.market)} target="_blank" rel="noreferrer" className="font-semibold underline">taager.com/{t.market}</a>.</> : null}{t.next ? " " + t.next : null}</p>
             {taskButton(t)}
           </li>)}</ol>}
       {more > 0 && <p className="text-xs text-gold-foreground">{more} more after these.</p>}
