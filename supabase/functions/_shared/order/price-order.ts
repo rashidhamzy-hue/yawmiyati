@@ -5,8 +5,6 @@
 // Pure and unit-tested; src/test/order-pricing-parity.test.ts proves it agrees with the cart for the same basket.
 import type { Market } from "../brain/markets.ts";
 import { ORDER_REGIONS, regionFor } from "./regions.ts";
-import { basePrice } from "../pricing/delivered.ts";
-import { deliveredOn } from "../pricing/switch.ts";
 
 export const MAX_LINE_QUANTITY = 6, MAX_LINES = 12;
 export type OrderLineIn = { kind: "item"; listing_id: string; quantity: number } | { kind: "bundle"; bundle_id: string; quantity: number };
@@ -84,26 +82,8 @@ export function splitSetPrice(total: number, parts: { weight: number }[]): numbe
   return out;
 }
 
-/**
- * A store whose prices include delivery (pricing/switch.ts, off): the catalogue on the BASE prices the storefront's readers
- * work with (delivered.ts), so the cart and the order agree to the last minor unit. The free-delivery basket rests there.
- * Switched off, the rows and offers come back as they are.
- */
-export function basedCatalogue(market: Market, rows: readonly CatalogRow[], offers: OrderOffers): { rows: readonly CatalogRow[]; offers: OrderOffers } {
-  if (!deliveredOn(market)) return { rows, offers };
-  return {
-    rows: rows.map((r) => {
-      const base = (v: number) => basePrice(market, v, r.delivery_included || offers.delivery_included.includes(r.listing_id));
-      return { ...r, list_price_minor: base(r.list_price_minor), sale_price_minor: r.sale_price_minor !== null && r.sale_price_minor > 0 ? base(r.sale_price_minor) : null,
-        quantity_offers: r.quantity_offers.map((o) => ({ ...o, price_minor: base(o.price_minor) })) };
-    }),
-    offers: { ...offers, free_delivery: null, bundles: offers.bundles.map((b) => ({ ...b, price_minor: basePrice(market, b.price_minor) })) },
-  };
-}
-
-export function quoteOrder(market: Market, lines: readonly OrderLineIn[], releasedRows: readonly CatalogRow[], releasedOffers: OrderOffers, destination: string | null, confirmed: ConfirmedFees = null): { ok: true; quote: Quote } | { ok: false; problem: QuoteProblem } {
+export function quoteOrder(market: Market, lines: readonly OrderLineIn[], rows: readonly CatalogRow[], offers: OrderOffers, destination: string | null, confirmed: ConfirmedFees = null): { ok: true; quote: Quote } | { ok: false; problem: QuoteProblem } {
   if (!lines.length) return { ok: false, problem: "empty" };
-  const { rows, offers } = basedCatalogue(market, releasedRows, releasedOffers);
   const seen = new Set<string>();
   if (lines.length > MAX_LINES || lines.some((l) => !Number.isInteger(l.quantity) || l.quantity < 1 || l.quantity > MAX_LINE_QUANTITY)) return { ok: false, problem: "invalid_line" };
   const items: OrderItem[] = [], slugs: string[] = [];

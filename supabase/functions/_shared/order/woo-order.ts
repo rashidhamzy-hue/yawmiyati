@@ -3,8 +3,6 @@
 // form and where the visit came from, as order meta the daily loop already reads (ym_last_source, ym_paid_click...).
 import { MARKETS, type Market } from "../brain/markets.ts";
 import type { Quote } from "./price-order.ts";
-import { taagerOrder } from "../pricing/taager-order.ts";
-import { TAAGER_DELIVERY } from "../pricing/switch.ts";
 
 import { WOO_COUNTRY } from "./regions.ts";
 export type OrderCustomer = { name: string; phone: string; city: string; address: string; notes: string; destination: string | null };
@@ -22,21 +20,17 @@ export const major = (minor: number, digits: number) => (minor / 10 ** digits).t
 export function connectorOrder(market: Market, orderNumber: string, eventId: string, quote: Quote, c: OrderCustomer, s: OrderSource, gate: "allow" | "confirm_whatsapp" | "hold"): ConnectorOrder {
   const m = MARKETS[market], money = (v: number) => major(v, m.minorDigits);
   const address = { first_name: c.name, last_name: "", address_1: c.address, city: c.city, state: c.destination ?? "", country: WOO_COUNTRY[market], phone: "+" + c.phone };
-  // Who charges the shopper for delivery (pricing/taager-order.ts): today Taager collects our total, delivery line included.
-  const mode = TAAGER_DELIVERY[market], sent = taagerOrder(mode, quote.items, quote.delivery_minor);
   const meta: [string, string | null][] = [
     ["ym_order_number", orderNumber], ["ym_phone", "+" + c.phone], ["ym_event_id", eventId], ["ym_gate", gate],
     ["ym_last_source", s.source], ["ym_last_medium", s.medium], ["ym_last_campaign", s.campaign], ["ym_paid_click", s.paid_click], ["ym_first_source", s.first_source],
     ["ym_free_delivery", quote.free_delivery || null], ["ym_sets", [...new Set(quote.items.flatMap((i) => (i.set ? [i.set] : [])))].join(",") || null],
-    // Only when delivery is not our own line: what the shopper was told they pay at the door, to compare with what is collected.
-    ["ym_door_total", mode === "order_total" ? null : money(quote.total_minor)],
   ];
   return {
     // An order the quality filter wants looked at first, or one that needs her WhatsApp tap, waits on hold.
     status: gate === "allow" ? "processing" : "on-hold", currency: m.currency, payment_method: "cod", payment_method_title: "Cash on delivery", set_paid: false,
     billing: address, shipping: address, customer_note: c.notes,
-    line_items: sent.items.map((i) => ({ sku: i.sku, quantity: i.quantity, subtotal: money(i.total_minor), total: money(i.total_minor) })),
-    shipping_lines: [{ method_id: "flat_rate", method_title: quote.delivery_minor ? "Delivery" : "Free delivery", total: money(sent.delivery_minor) }],
+    line_items: quote.items.map((i) => ({ sku: i.sku, quantity: i.quantity, subtotal: money(i.total_minor), total: money(i.total_minor) })),
+    shipping_lines: [{ method_id: "flat_rate", method_title: quote.delivery_minor ? "Delivery" : "Free delivery", total: money(quote.delivery_minor) }],
     meta_data: meta.filter((x): x is [string, string] => !!x[1]).map(([key, value]) => ({ key, value: value.slice(0, 200) })),
   };
 }

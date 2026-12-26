@@ -378,8 +378,7 @@
             "refusal_charge_minor",
             "base_refusal_charge_minor",
             "time_zone",
-            "refused_parcel_cost_minor",
-            "quantity_ladder"
+            "refused_parcel_cost_minor"
         ],
         "not_null": [
             "store_code",
@@ -397,8 +396,7 @@
             "base_undelivered_cost_minor",
             "refusal_charge_minor",
             "base_refusal_charge_minor",
-            "time_zone",
-            "quantity_ladder"
+            "time_zone"
         ],
         "required": [
             "store_code",

@@ -5,9 +5,7 @@
 // piece, Saudi VAT, and the delivery fee whenever we are the ones paying it.
 // Pure functions, integer minor units, no I/O. Shared by /admin (proposals) and tests.
 import { SECTION_AFFINITY } from "./affinity.ts";
-import { floorMinor, floorUsd, MARGIN_BAND, netPerDelivered, pricePoints, profitDelivered } from "./economics.ts";
-import { quantityLadder } from "../pricing/ladder.ts";
-import { deliveredOn } from "../pricing/switch.ts";
+import { floorMinor, floorUsd, MARGIN_BAND, pricePoints, profitDelivered } from "./economics.ts";
 import { minorToUsd, usdToMinor, type MarketFacts } from "./markets.ts";
 import { themedBundles, type ThemedBundle } from "./bundles.ts";
 import { offerMinimum, quantityOffersDual, salePlan, setProfitDual, type TaagerSale } from "./taager-economics.ts";
@@ -137,27 +135,6 @@ export function dealCeiling(quantity: number, unit: number, kept: ReadonlyMap<nu
   for (const [q, p] of kept) if (q < quantity) top = Math.min(top, Math.floor((p * quantity) / q));
   return top;
 }
-/**
- * The quantity ladder of a store whose prices include delivery (pricing/ladder.ts; owner, 26 Dec 2026): 2 and 3 pieces on
- * every product given (the database gives featured products only), whatever its section or price. An owner-approved price
- * keeps its live pair (`keep`). A price that carries delivery itself pays the fee ONCE for the whole order.
- */
-export function ladderProposals(listings: OfferListing[], m: MarketFacts, proven = false, keep: ReadonlySet<string> = new Set()): QuantityProposal[] {
-  return listings.flatMap((l): QuantityProposal[] => {
-    if (keep.has(l.listing_id) || l.is_bundle) return [];
-    const included = l.priced_with_delivery === true, tiers = l.tiers ?? [];
-    const profit = (quantity: number, price: number) => netPerDelivered(price, { cost_minor: worstQuantityCost(l.cost_minor, quantity, tiers), floor_minor: quantity === 1 ? l.floor_minor : null }, m, m.defaultDeliveryRateBps, included);
-    const { steps } = quantityLadder({ market: m.code, price_minor: l.price_minor, included, featured: true, singles_only: dearerTier(l.cost_minor, tiers), packs: (l.packs ?? []).map((p) => p.quantity),
-      minimum: (quantity) => offerMinimum({ floor_minor: l.floor_minor, quantity, tier_price_minor: tiers.find((t) => t.quantity === quantity)?.price_minor ?? null, proven }), profit, floor_minor: floorMinor(m) });
-    const single = profit(1, l.price_minor);
-    return steps.map((s) => {
-      const full = profit(s.quantity, s.price_minor), tier = tiers.find((t) => t.quantity === s.quantity && t.cost_minor < s.quantity * l.cost_minor);
-      const taager = tier ? netPerDelivered(s.price_minor, { cost_minor: tier.cost_minor, floor_minor: tier.price_minor }, m, m.defaultDeliveryRateBps, included) : full;
-      return { kind: "quantity", listing_id: l.listing_id, title: l.title, quantity: s.quantity, price_minor: s.price_minor, saving_minor: s.quantity * l.price_minor - s.price_minor,
-        profit_minor: full, profit_usd: usd(full, m), single_profit_minor: single, profit_full_minor: full, profit_full_usd: usd(full, m), profit_if_taager_minor: taager, profit_if_taager_usd: usd(taager, m), basis: "full_cost" };
-    });
-  });
-}
 export function quantityProposals(listings: OfferListing[], m: MarketFacts, proven = false): QuantityProposal[] {
   const out: QuantityProposal[] = [];
   for (const l of listings) {
@@ -165,8 +142,7 @@ export function quantityProposals(listings: OfferListing[], m: MarketFacts, prov
     // Taager charges more per piece for several than for one: single pieces only, no new deal (owner, 23 Dec 2026).
     // A deal already on sale stays: it was priced on the dearer cost.
     if (!l.live_quantity?.length && dearerTier(l.cost_minor, l.tiers)) continue;
-    // A price that carries delivery pays the fee once per order, for one piece or several (26 Dec 2026).
-    const included = l.priced_with_delivery === true, single = profitDelivered(l.price_minor, l, m, included);
+    const single = profitDelivered(l.price_minor, l, m);
     const tiers = l.tiers ?? [];
     const fresh = l.tiers ? quantityOffersDual(l.price_minor, l, { tiers }, m, proven) : [];
     const byQty = new Map<number, number>();
@@ -174,7 +150,7 @@ export function quantityProposals(listings: OfferListing[], m: MarketFacts, prov
     // Checked before a deal is kept, so one that fails leaves room for a price that passes (3 Dec: the page's own
     // 2 for 279 on a 159 cooker failed the test, blocked the search for a deal that pays, and the product got none).
     // "Full cost" of N pieces = N x the unit cost, or Taager's own cost for N where that is HIGHER (worstQuantityCost).
-    const fullProfit = (quantity: number, price: number) => profitDelivered(price, { cost_minor: worstQuantityCost(l.cost_minor, quantity, tiers), floor_minor: null }, m, included);
+    const fullProfit = (quantity: number, price: number) => profitDelivered(price, { cost_minor: worstQuantityCost(l.cost_minor, quantity, tiers), floor_minor: null }, m);
     const pays = (quantity: number, price: number) => { const full = fullProfit(quantity, price); return proven || (full > 0 && full >= single); };
     // The page's own deals were worked out at the price it was published with. After a re-price they no longer fit:
     // 2 for 349 once one piece costs 169 saves nothing and was dropped (3 Dec: the deals vanished from 16 products),
@@ -222,7 +198,7 @@ export function quantityProposals(listings: OfferListing[], m: MarketFacts, prov
       if ([...packs].some(([q, p]) => q > quantity && p <= price)) continue;
       const full = fullProfit(quantity, price);
       const tier = tiers.find((t) => t.quantity === quantity && t.cost_minor < quantity * l.cost_minor);
-      const taager = tier ? profitDelivered(price, { cost_minor: tier.cost_minor, floor_minor: tier.price_minor }, m, included) : full;
+      const taager = tier ? profitDelivered(price, { cost_minor: tier.cost_minor, floor_minor: tier.price_minor }, m) : full;
       const profit = proven && tier ? taager : full;
       if (profit <= 0 || profit < single) continue;
       kept.set(quantity, price);
@@ -372,10 +348,10 @@ export function deliveryIncludedProposals(listings: OfferListing[], m: MarketFac
 const withUsd = (b: ThemedBundle, m: MarketFacts): BundleProposal => ({ ...b, items: b.items.map((i) => ({ listing_id: i.listing_id, title: i.title, quantity: i.quantity })),
   profit_full_usd: usd(b.profit_full_minor, m), profit_if_taager_usd: usd(b.profit_if_taager_minor, m) });
 
-export function proposeOffers(args: { market: MarketFacts; listings: OfferListing[]; proven?: boolean; now?: number; keepPairs?: ReadonlySet<string> }): OfferProposals {
+export function proposeOffers(args: { market: MarketFacts; listings: OfferListing[]; proven?: boolean; now?: number }): OfferProposals {
   const { market: m, listings } = args;
   const proven = args.proven === true;
-  const quantity = deliveredOn(m.code) ? ladderProposals(listings, m, proven, args.keepPairs) : quantityProposals(listings, m, proven);
+  const quantity = quantityProposals(listings, m, proven);
   const safe = listings.map((l) => ({ ...l, quantity_offers: quantity.filter((p) => p.listing_id === l.listing_id).map((p) => ({ quantity: p.quantity, price_minor: p.price_minor })) }));
   // Our own sets: themed routines only (a name and a reason to buy them together). The plain pair generator matched
   // products by section and price alone ("ride-on car + tricycle", "hair straightener + handbag") and is not used.
