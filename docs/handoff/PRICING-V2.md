@@ -3,13 +3,39 @@
 Everything here is built behind **one switch per store, off in all five**. Until a store is switched on, no shopper sees
 any difference.
 
+## Final report (26 December 2026)
+
+**Built, and off in every store.**
+1. «شامل التوصيل» prices on cards, product pages, search, offers and feeds, one number everywhere, rounded up by at most 3%.
+2. «التوصيل مرة واحدة: −X» in the cart and the order. The total is always the product prices plus one delivery fee.
+3. The 1, 2 and 3 piece ladder, saved by the nightly step. Some featured products get only 1 or 2 steps, where a further step would break a rule.
+4. The ad rule in `scripts/ad-candidates.ts`: at most 1.10× the cheapest shop, and the least earning per order that the owner set.
+5. Both versions of the order sent to Taager (table below). Version (b) without Taager's free-shipping setting cannot show delivery-included prices; the code refuses it.
+6. The nightly step keeps approved prices and their delivery setting. Pair prices count the delivery fee once and follow when delivery goes inside a price.
+7. The G1 run sheet for the UAE: two different products, and what to check at the door and in Taager.
+
+**Where it stands.** The storefront part is on `main`. The server part is a separate pull request, open and unmerged until 29 December, and its migration is not
+applied. Nothing has been looked at live, because that reads Supabase.
+
+**Tests.** 1,986 unit tests and 75 database tests pass on the complete work, server part included, and the five functions pass the type check. GitHub's checks passed on pull requests 796 and 797.
+
+**The switch after the test order.** In `supabase/functions/_shared/pricing/switch.ts`, for the UAE:
+`TAAGER_DELIVERY.ae` = the answer of the test order (`"order_total"` for (a), `"taager_free_shipping"` for (b) with free shipping), then
+`DELIVERED_PRICING.ae` = `true`, and merge. If the answer is `"taager_adds"`, leave it off. First do steps 1 to 6 of "Switching a store on".
+
+**From 29 December, in this order:** merge the server pull request; apply `20261230090000_pricing_ladder.sql` with Staging SQL; mark the approved
+prices with `brain_owner_prices`; run the live QA sample.
+
+**For the owner to decide:** a yes for the second test order, which is what separates (a) from (b), because Taager's UAE fee equals ours; and, before ads,
+whether the Pixel should send the shown price instead of the price without delivery.
+
 ## Status
 
 | Part | State on 26 Dec 2026 |
 |---|---|
 | 1. Delivery-included prices «شامل التوصيل» | built in the storefront, off |
 | 2. Delivery once per order «التوصيل مرة واحدة: −X» | built in the cart and order page, off |
-| 3. Quantity ladder 1 / 2 / 3 | rules built and tested; the nightly step that saves them is in the server pull request |
+| 3. Quantity ladder 1 / 2 / 3 | built; the nightly step and its migration are in the server pull request |
 | 4. Market rounding, always up | built, off |
 | 5. Ad-product rule | built: `scripts/ad-candidates.ts` with `scripts/ad-candidates.sql` (first run from 29 December) |
 | 6. The order sent to Taager, versions (a) and (b) | both built; the order function uses them after the server pull request |
@@ -29,7 +55,8 @@ the order: nothing wrong would be charged, but nobody could order.
 - **Order total = base prices + one delivery fee.** This is today's model at the base price, to the last minor unit.
 - Fee inside the price: 28 SAR, 19 AED, 3 OMR, 7,000 IQD, and in Egypt 105 EGP (the dearest governorate). In Egypt the cart takes
   the 5 or 10 EGP difference off once the governorate is chosen: «فرق التوصيل لهذه المحافظة».
-- Price styles: Saudi 29/49/79/99 in every hundred; UAE 49/69/99; Egypt ends in 9; Oman ends in .900; Iraq whole thousands.
+- Price styles: Saudi Arabia, the UAE and Egypt end in 9 at every 10 (99, 109, 119 …); Oman ends in .500 or .900; Iraq in 500s and 1,000s.
+- **Rounding never raises a price by more than 3%** (owner, 26 Dec 2026). When the next step is further away, the exact amount is shown.
 - While a store is on: no crossed-out price anywhere, feeds carry one price with shipping 0, and the free-delivery basket
   rests (a basket that removes the fee would break "one fee in every order").
 - A product approved as "delivery included" keeps its own price (rounded up); an order that holds one pays no fee, as today.
@@ -69,29 +96,47 @@ more per piece for several of, or on the singles-only list.
 
 Measured on the public prices in the test fixtures (product + delivery, before and after rounding):
 
-| Store | Products read | Average rise | Largest rise | Rise over 10% |
-|---|---|---|---|---|
-| Saudi Arabia | 200 | US$2.63 (6.6%) | 21% | 61 products |
-| UAE | 94 | US$3.20 (12.2%) | 38% | 47 products |
-| Oman | 98 | US$0.70 (1.8%) | 5% | none |
-| Egypt | 100 | US$0.10 (0.7%) | 2% | none |
-| Iraq | 100 | US$0.16 (0.5%) | 2% | none |
+| Store | Products read | Average rise | Largest rise |
+|---|---|---|---|
+| Saudi Arabia | 200 | US$0.53 (1.3%) | 2.1% |
+| UAE | 94 | US$0.27 (1.0%) | 1.7% |
+| Oman | 98 | none | none |
+| Egypt | 100 | US$0.10 (0.7%) | 1.5% |
+| Iraq | 100 | none | none |
 
-The UAE style has no price between 99 and 149, so a product at 100 AED delivered becomes 149. **The owner should decide** whether
-to add 79, 89, 119 and 129 there before the UAE is switched on (one line, `STYLE` in `delivered.ts`).
+Every one of these prices reached the store's style inside the 3%; none had to stay at an odd amount.
 Rounding up can also lift a product over the 1.30× market limit or over Taager's highest allowed price: see the checklist.
+
+## Prices the owner approved, and the nightly step
+
+- `brain_owner_prices(store, rows)` sets a price and its mark (`pricing.owner_price`) together. It refuses a price outside Taager's limits or under the
+  profit floor. A price approved by hand in /admin gets the mark too. `{"sku": "...", "release": true}` takes it off.
+- The nightly price step never moves a marked price, nor its delivery setting, while it earns the floor inside Taager's limits. If
+  Taager's own figures change so that it no longer does, the normal rules apply again.
+- **A price approved before this existed has no mark.** Session 22 marks them with this function once the migration is applied.
+- Pairs: a product whose own price holds delivery pays that one fee out of a pair's profit too, in the nightly step, the
+  database's check and the price audit, whether or not the store is switched on. An ordinary product's fee is the order's one delivery line, so nothing is taken off.
+- When delivery goes inside a product's own price, or comes out again, its pair prices move by the same one fee (a database trigger, whoever
+  makes the change), so we never end up paying the delivery on an old pair price.
+- In a store that is on, the nightly step never changes a product's own delivery setting.
+- An approved pair stays. A marked price without a pair gets the ladder like any other featured product.
+- When a store is on, the nightly step stores prices whose shown price is in the market's style, never above Taager's maximum.
+- The ten Iraqi prices need no file of their own: approve them **without** delivery (58,000, not 65,000) with this function; the switch shows the 7,000 inside.
+  `session-22/iq-delivery-included.sql` is then not needed.
 
 ## Switching a store on
 
 1. The two-product test order (G1 run sheet, section 4b) has answered (a) or (b) **for that store**.
-2. The server pull request is merged and deployed.
-3. The delivery fee Taager charges is still the one in `FEE_IN_PRICE` (`delivered.ts`), `FLAT_DELIVERY` (`price-order.ts`) and
+2. The server pull request is merged and deployed (from 29 December), **and** migration `20261230090000_pricing_ladder.sql` is applied with Staging SQL.
+3. The approved prices of the store are marked (section above).
+4. The delivery fee Taager charges is still the one in `FEE_IN_PRICE` (`delivered.ts`), `FLAT_DELIVERY` (`price-order.ts`) and
    `flatDeliveryFee` (`delivery-fees.ts`).
-4. No product of the store rises over Taager's highest allowed price or the market limit when rounded.
-5. In Iraq: `session-22/iq-delivery-included.sql` is **not** applied as well, or delivery would be priced in twice for its ten products.
-6. **The switch**: in `supabase/functions/_shared/pricing/switch.ts` set `TAAGER_DELIVERY.<store>` to the answer and
-   `DELIVERED_PRICING.<store>` to `true`; merge. The storefront and the order function both deploy from that merge.
-7. Read one product page, the cart with two products and the feed; run the live QA. To go back, set it to `false` and merge.
+5. No product of the store rises over Taager's highest allowed price or the market limit when rounded.
+6. In Iraq: `session-22/iq-delivery-included.sql` is **not** applied as well, or delivery would be priced in twice for its ten products.
+7. **The switch**: in `supabase/functions/_shared/pricing/switch.ts` set `TAAGER_DELIVERY.<store>` to the answer and
+   `DELIVERED_PRICING.<store>` to `true`; merge. The storefront and the functions both deploy from that merge.
+8. Read one product page, the cart with two products and the feed; run the live QA. The quantity ladder appears after the next nightly
+   run. To go back, set it to `false` and merge.
 
 Analytics events still carry base prices. Before ads start, decide whether the Pixel should send the shown price (it is what the feed carries).
 
@@ -108,8 +153,15 @@ Analytics events still carry base prices. Before ads start, decide whether the P
   ours; the sheet now says how to tell them apart.
 - **26 Dec, 8.** The storefront part is merged (pull request 796, `9b152e7`) after `verify`, `database` and `responsive` passed; the
   storefront built from it, every switch off. 1,921 tests. Not looked at live: that reads Supabase (from 29 December).
-- **26 Dec, 9.** Owner's note from the products session. None of the 30 ad prices was changed, but the rounding changes 26 of the 30
-  totals once a store is on (Iraq and Egypt at most 1%; Saudi Arabia 1 to 14%, for example 157 becomes 179). `market-check-ads-2026-12-26.md` now
-  gives Duet that total to check.
+- **26 Dec, 9.** Owner's note from the products session: Duet's list (`market-check-ads-2026-12-26.md`) got a "Total to check" (pull request 797). Its
+  first figures used the old, coarse steps and were replaced in step 12.
+- **26 Dec, 10.** The server half, in its own pull request, open until 29 December: the order function, the two order versions, the
+  nightly ladder and price style, the assistant's prices, approved prices, the fee in a pair's profit. The local database showed that its own rules
+  would have refused most ladder steps (five sections and a price limit only); the migration opens them where the ladder is on.
+- **26 Dec, 11.** Second note from the products session: the approved-price rule moved into `reprice()` itself, so the price audit agrees with
+  the night; a pair price follows when delivery goes inside a product's price; a store that is on never flips a product's own setting. Tests: 1,974 unit
+  tests and 75 database tests passed locally. SOURCE-ONLY until merged, deployed and the migration applied (from 29 December).
+- **26 Dec, 12.** Owner's correction: never more than 3% up, with finer steps. `delivered.ts` changed, the 30 ad totals worked out again: none
+  changed in Iraq, Saudi Arabia rises 0.8 to 1.5% (2 SAR each), Egypt at most 0.8%.
 - **For session 22 or the owner:** two migrations share the version `20261229080000` (`order_status_lookup` and
   `s22_owner_takes_13_off_sale`). Not made by this session and not touched.

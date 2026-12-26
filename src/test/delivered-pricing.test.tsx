@@ -49,21 +49,32 @@ describe("the switch",()=>{
 describe("rounding, always up to the market's style",()=>{
  const major={sa:100,ae:100,om:1000,eg:100,iq:1000};
  const cases:[PriceMarket,number,number][]=[
-  ["sa",77,79],["sa",79,79],["sa",80,99],["sa",100,129],["sa",130,149],["sa",150,179],["sa",187,199],
-  ["ae",20,49],["ae",50,69],["ae",70,99],["ae",99,99],["ae",108,149],["ae",150,169],["ae",170,199],
-  ["om",5.2,5.9],["om",5.9,5.9],["om",5.95,6.9],["eg",281,289],["eg",289,289],["eg",290,299],["iq",31500,32000],["iq",32000,32000]];
+  // The owner's steps (26 Dec 2026): ending in 9 at every 10, Iraq in 500s, Oman in .5 or .9, and never more than 3% up.
+  ["sa",99,99],["sa",107,109],["sa",117,119],["sa",127,129],["sa",137,139],["sa",147,149],["sa",187,189],["sa",207,209],["sa",237,239],["sa",300,309],
+  ["ae",68,69],["ae",98,99],["ae",108,109],["ae",128,129],["ae",168,169],["om",5.8,5.9],["om",5.9,5.9],["om",18.95,19.5],["om",16.4,16.5],
+  ["eg",284,289],["eg",289,289],["eg",2854,2859],["iq",31400,31500],["iq",31500,31500],["iq",62500,62500],
+  // The next step is more than 3% away: the exact amount stays.
+  ["sa",80,80],["sa",100,100],["ae",50,50],["ae",150,150],["om",5.2,5.2],["om",5.95,5.95],["eg",290,290],["iq",14050,14050]];
  it.each(cases)("%s %d becomes %d",(m,from,to)=>{expect(roundUp(m,Math.round(from*major[m]))).toBe(Math.round(to*major[m]));});
- it("is never lower, never skips a price of the style, and is stable when read twice",()=>{
+ it("never rises by more than 3%, is never lower, never skips a price of the style, and is stable when read twice",()=>{
   for(const m of MARKETS)for(let i=1;i<4000;i+=7){
    const p=i*(m==="iq"?50_000:m==="om"?10:25),shown=deliveredPrice(m,p),base=basePrice(m,p,false,true);
    expect(shown).toBeGreaterThanOrEqual(p+FEE_IN_PRICE[m]);expect(base+FEE_IN_PRICE[m]).toBe(shown);
    expect(basePrice(m,base,false,true)).toBe(base);
-   const below=styleBelow(m,shown);if(below!==null){expect(below).toBeLessThan(p+FEE_IN_PRICE[m]);expect(styleAbove(m,below)).toBe(shown);}
+   expect((shown-p-FEE_IN_PRICE[m])*100).toBeLessThanOrEqual(3*(p+FEE_IN_PRICE[m]));
+   const below=styleBelow(m,shown);if(below!==null){expect(below).toBeLessThan(p+FEE_IN_PRICE[m]);if(shown!==p+FEE_IN_PRICE[m])expect(styleAbove(m,below)).toBe(shown);}
   }
  });
  it("holds the same fees as the cart and the order server (Egypt: the dearest governorate)",()=>{
   for(const m of ["sa","ae","om","iq"] as const){expect(FEE_IN_PRICE[m]).toBe(FLAT_DELIVERY[m]);expect(FEE_IN_PRICE[m]).toBe(flatDeliveryFee[m]);}
   expect(FEE_IN_PRICE.eg).toBe(Math.max(...EGYPT_BANDS.map(b=>b.fee_minor)));
+ });
+});
+
+describe("the real catalogue",()=>{
+ it("no price of the five stores rises by more than 3%",()=>{
+  let n=0;for(const m of MARKETS)for(const r of catalogue(m)){const p=Number(r.price_minor),sum=p+FEE_IN_PRICE[m];n++;expect(deliveredPrice(m,p)*100).toBeLessThanOrEqual(sum*103);}
+  expect(n).toBeGreaterThan(400);
  });
 });
 

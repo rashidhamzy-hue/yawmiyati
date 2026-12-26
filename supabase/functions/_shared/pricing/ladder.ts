@@ -4,7 +4,7 @@
 // A step's price is a SHOWN price in the market's style (delivery inside), so all three steps read alike; what is stored
 // is its base price. «بدلًا من» compares with buying the same pieces singly in ONE order (delivery counted once), never
 // with a former price. A step that cannot keep every rule is left out, with its reason.
-import { FEE_IN_PRICE, basePrice, roundUp, styleBelow } from "./delivered.ts";
+import { FEE_IN_PRICE, basePrice, styleAbove, styleBelow } from "./delivered.ts";
 import type { PriceMarket } from "./switch.ts";
 
 export const LADDER = [{ quantity: 2, off: 0.10 }, { quantity: 3, off: 0.15 }] as const;
@@ -45,12 +45,14 @@ export function quantityLadder(a: LadderInput): Ladder {
     // Savings are measured on today's own price too, so a rounded-up single price never makes a saving look bigger than it is.
     const singles = quantity * single, top = Math.floor((quantity * a.price_minor * (10000 - LADDER_MIN_SAVING_BPS)) / 10000);
     const bottom = Math.max(min, Math.ceil((singles * (10000 - LADDER_MAX_SAVING_BPS)) / 10000), last.price + 1);
-    const fits = (p: number) => p <= top && p >= bottom && p * last.quantity < last.price * quantity
+    // The database's rule beside a smaller deal: 3 pieces are at least 3% under "the pair and one more single".
+    const beside = last.quantity === 1 ? Infinity : Math.floor((Math.floor(quantity / last.quantity) * last.price + (quantity % last.quantity) * a.price_minor) * 0.97);
+    const fits = (p: number) => p <= top && p <= beside && p >= bottom && p * last.quantity < last.price * quantity
       && a.profit(quantity, p) >= Math.max(a.floor_minor, one);
     // Every price of the style inside the limits; the one nearest to the usual 10% / 15% off wins, the dearer on a tie.
     const target = singles * (1 - off);
     let best: number | null = null;
-    for (let shown: number | null = roundUp(a.market, singles + fee); shown !== null && shown - fee >= bottom; shown = styleBelow(a.market, shown)) {
+    for (let shown: number | null = styleAbove(a.market, singles + fee); shown !== null && shown - fee >= bottom; shown = styleBelow(a.market, shown)) {
       const p = shown - fee;
       if (fits(p) && (best === null || Math.abs(p - target) < Math.abs(best - target))) best = p;
     }
