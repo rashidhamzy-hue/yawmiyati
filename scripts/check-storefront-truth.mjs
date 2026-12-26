@@ -14,7 +14,6 @@ const storefront=[
  "src/components/store/StoreInfoPage.tsx",
  "src/components/store/StoreCommerceGuard.tsx",
  "src/components/store/StoreChrome.tsx",
- "src/components/store/StoreStoryPage.tsx",
  "src/components/store/StoreCategoryPage.tsx",
  "src/components/store/StoreSearchOverlay.tsx",
  "src/components/store/ShoppingAssistant.tsx",
@@ -23,7 +22,6 @@ const storefront=[
  "src/lib/store/saudi-commerce-content.ts",
  "src/lib/store/market-policy-pages.ts",
  "src/lib/store/market-experience.ts",
- "src/lib/store/brand-story.ts",
  "src/lib/store/customer-service-copy.ts",
  "src/lib/store/shop-assistant.ts",
 ];

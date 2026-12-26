@@ -45,3 +45,11 @@ test (`ORDER-STATUS.md`); Snap's Pixel parameter names need checking with Snap's
 - Helpers' worktrees live under `.claude/worktrees/` (git-ignored).
 - CLAUDE.md was not edited by this session; section 4 needs rows for the brand config, catalogue views, `PageParts.tsx`,
   the order-status document and the new guards.
+
+## Added 26 December
+
+The owner answered the open questions; FABLE-SITE step 28 has what was applied (story removed, delivery "usually"
+short form, hashed phone allowed with ads still OFF, top strip says cash, order status by number and phone). Two
+migrations now wait for 29 December, in this order: `20261229070000_order_status_tracking.sql`,
+`20261229080000_order_status_lookup.sql`. The owner said to stop until he gives the word on 29 December.
+

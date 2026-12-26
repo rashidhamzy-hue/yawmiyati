@@ -42,7 +42,7 @@ describe("root: visitors from our countries go to their store, everyone else and
   expect(screen.getByRole("heading",{level:2}).textContent).toBe("اختر بلد التوصيل");
   // Each store says what it offers in its own words, with the currency by name and no flag emoji.
   expect(container.querySelector('[data-store-link="eg"]')!.textContent).toContain("جنيه مصري");
-  expect(container.querySelector('[data-store-link="eg"]')!.textContent).toContain("الدفع عند الاستلام · التوصيل من 95 ج.م");
+  expect(container.querySelector('[data-store-link="eg"]')!.textContent).toContain("الدفع نقدًا عند الاستلام · التوصيل من 95 ج.م");
   expect(container.textContent).not.toMatch(/[\u{1F1E6}-\u{1F1FF}]/u);
   expect(container.querySelector("img")!.getAttribute("src")).toMatch(/^\/media\/photo-/);
   expect(sharedPageLinks("eg").find(l=>l.hrefLang==="x-default")!.href).toBe("https://yawmiyati.shop/");

@@ -70,7 +70,7 @@ function plan(name){
     {name:`search ${s} «كرسي»`,path:`/${s}/search?q=${q("كرسي")}`,kind:"search",word:"كرسي"},
     {name:`offers ${s}`,path:`/${s}/offers`},{name:`offers today ${s}`,path:`/${s}/offers/today`},
     {name:`cart empty ${s}`,path:`/${s}/cart`},{name:`cart 2 items ${s}`,path:`/${s}/cart`,cart:{store:s,lines:f.cartLines}},
-    {name:`info help ${s}`,path:`/${s}/info/help`},{name:`story ${s}`,path:`/${s}/story`});
+    {name:`info help ${s}`,path:`/${s}/info/help`});
   }
   pages.push({name:"store chooser",path:"/"},{name:"404 in a store",path:"/sa/no-such-page",expect404:true},{name:"404 outside the stores",path:"/no-such-page",expect404:true});
   const f=facts("sa");

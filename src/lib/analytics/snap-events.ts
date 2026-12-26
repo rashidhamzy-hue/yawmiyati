@@ -84,8 +84,8 @@ export function snapClickId(now=Date.now()):string|undefined{
  * `consent` must be "granted": the Snap Pixel sets a cookie (_scid), so it never runs for a visitor who has not accepted.
  */
 export function forwardToSnap(event:string,props:Record<string,unknown>,consent:string,opts:{pixelIds?:SnapPixelIds;send?:(body:string)=>void;newId?:()=>string;
- /** The phone and name of the order form, for a PURCHASE only. Goes to OUR server (which hashes it), never to the Pixel. Ignored while the contact lock is off. */
- contact?:{phone:string;name:string}|null}={}):SnapEvent|null{
+ /** The phone of the order form, for a PURCHASE only. Goes to OUR server (which hashes it), never to the Pixel; a name handed in is dropped here. Ignored while the contact lock is off. */
+ contact?:{phone:string;name?:string}|null}={}):SnapEvent|null{
  try{
   if(!ADS_LIVE||consent!=="granted"||typeof window==="undefined")return null;
   const e=snapEventFor(event,props,(opts.newId??newEventId)());
@@ -95,7 +95,7 @@ export function forwardToSnap(event:string,props:Record<string,unknown>,consent:
   if(!id||sent.already(KIND[e.name],e.event_id))return null;
   pixel(id)?.("track",e.name,snapPixelParams(e));
   const held=e.name==="PURCHASE"&&ADS_HASHED_CONTACT?opts.contact??null:null,click=snapClickId();
-  (opts.send??beacon)(JSON.stringify({...e,consent:"granted",url:window.location.href.slice(0,500),...(click?{click_id:click}:{}),...(held?{customer:{phone:held.phone.slice(0,40),name:held.name.slice(0,120)}}:{})}));
+  (opts.send??beacon)(JSON.stringify({...e,consent:"granted",url:window.location.href.slice(0,500),...(click?{click_id:click}:{}),...(held?{customer:{phone:held.phone.slice(0,40)}}:{})}));
   return e;
  }catch{return null;} // an ad event must never break a page or an order
 }

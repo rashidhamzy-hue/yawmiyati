@@ -17,7 +17,7 @@ import type {PixelIds} from "./meta-settings";
 import type {SnapPixelIds} from "./snap-settings";
 
 export type Dispatched={event_id:string;snap:SnapEvent|null;meta:MetaEvent|null};
-export type DispatchOptions={newId?:()=>string;contact?:{phone:string;name:string}|null;
+export type DispatchOptions={newId?:()=>string;contact?:{phone:string;name?:string}|null;
  /** For tests: the settings and the senders of each channel. */
  snap?:{pixelIds?:SnapPixelIds;send?:(body:string)=>void};meta?:{pixelIds?:PixelIds;send?:(body:string)=>void}};
 /** Sends one shop event to every active channel with one id. Null when nothing may be sent or no channel took it. */

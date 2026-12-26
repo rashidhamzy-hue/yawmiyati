@@ -91,9 +91,9 @@ const pages=[
  // The assistant on a phone: a full-screen sheet opened from the tab bar; then with the keyboard up (the visible area shrinks).
  ["assistant",m=>"/"+m,{assistant:true}],
  ["search",m=>"/"+m+"/search?q="+encodeURIComponent("طقم"),{}],["search-empty",m=>"/"+m+"/search?q="+encodeURIComponent("دراجة"),{}],
- ["story",m=>"/"+m+"/story",{}],["shipping",m=>"/"+m+"/info/shipping-returns",{}],["privacy",m=>"/"+m+"/info/privacy",{}],["terms",m=>"/"+m+"/info/terms",{}],["help",m=>"/"+m+"/help",{}],
+ ["shipping",m=>"/"+m+"/info/shipping-returns",{}],["privacy",m=>"/"+m+"/info/privacy",{}],["terms",m=>"/"+m+"/info/terms",{}],["help",m=>"/"+m+"/help",{}],
  ["order",m=>"/"+m+"/order/YM-12345",{}],["load-error",m=>"/"+m+"/c/home",{fail:true}],
-].filter(p=>!onlyPages.length||onlyPages.includes(p[0])).filter(p=>!LIVE||["chooser","home","section","offers","offers-today","cart-empty","search-empty","story","shipping","privacy","terms","help","order"].includes(p[0]));
+].filter(p=>!onlyPages.length||onlyPages.includes(p[0])).filter(p=>!LIVE||["chooser","home","section","offers","offers-today","cart-empty","search-empty","shipping","privacy","terms","help","order"].includes(p[0]));
 
 // Runs inside the page: returns the problems a shopper would see.
 function inspect(){

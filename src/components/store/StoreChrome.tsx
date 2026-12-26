@@ -22,7 +22,7 @@ import {ShoppingAssistant} from "./ShoppingAssistantDeferred";
 
 const countryCodes:MarketCode[]=["sa","ae","om","eg","iq"];
 const tab="flex min-h-[60px] min-w-0 flex-col items-center justify-center gap-1 px-0.5 text-2xs font-bold leading-4";
-const navLinks=(c:ChromeCopy)=>[[c.navSections,"#discover"],[c.navAll,"/search"],[c.navOffers,"/offers"],[c.navStory,"/story"],[c.navFaq,"#questions"]] as const;
+const navLinks=(c:ChromeCopy)=>[[c.navSections,"#discover"],[c.navAll,"/search"],[c.navOffers,"/offers"],[c.navFaq,"#questions"]] as const;
 
 /** Cart shortcut appears only while approved offers are active and this market's cart has selections. */
 function OfferCartLink({market}:{market:MarketCode}){
@@ -115,7 +115,7 @@ export function StoreHeader({market}:{market:MarketCode}){
   {menu&&<nav ref={menuNav} id="mobile-yawmiyati-menu" aria-label={copy.mobileMenu} className="max-h-[calc(100dvh-9rem)] overflow-y-auto overscroll-contain border-t bg-card px-5 py-3 text-sm font-bold lg:hidden">
    {sections.length>0&&<div data-menu-sections=""><p className="pb-2 text-xs font-bold text-muted-foreground">{copy.navSections}</p>
     <ul className="grid grid-cols-2 gap-2">{sections.map(c=><li key={c.slug}><a href={path+"/c/"+c.slug} onClick={()=>setMenu(false)} className="flex min-h-12 items-center rounded-card border border-border/70 bg-background px-3 py-2 leading-5 hover:border-primary/40">{c.name}</a></li>)}</ul></div>}
-   <div className="mt-2 grid gap-0">{[[copy.navAll,"/search"],[copy.navOffers,"/offers"],[copy.footerShipping,"/info/shipping-returns"],[copy.footerHelp,"/info/help"],[copy.navStory,"/story"]].map(([title,to])=><a key={to} href={path+to} onClick={()=>setMenu(false)} className="flex min-h-12 items-center border-b border-border/50 py-3 last:border-0">{title}</a>)}</div>
+   <div className="mt-2 grid gap-0">{[[copy.navAll,"/search"],[copy.navOffers,"/offers"],[copy.footerShipping,"/info/shipping-returns"],[copy.footerHelp,"/info/help"]].map(([title,to])=><a key={to} href={path+to} onClick={()=>setMenu(false)} className="flex min-h-12 items-center border-b border-border/50 py-3 last:border-0">{title}</a>)}</div>
   </nav>}
  </header><StoreSearchOverlay market={market} open={searchOpen} onClose={()=>setSearchOpen(false)}/></>;
 }
@@ -148,7 +148,7 @@ export function StoreFooter({market,here=null}:{market:MarketCode;here?:StoreTab
       groups as closed accordions, the five stores on one row. From 640 px the columns are as before. */}
   <div className="mx-auto grid max-w-7xl px-4 pb-1 pt-5 sm:grid-cols-2 sm:gap-6 sm:px-6 sm:py-9 lg:grid-cols-[1.4fr_1fr_1fr] lg:px-8">
    <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pb-3 sm:block sm:pb-0"><a href={path} className="ym-wordmark inline-flex min-h-11 items-center sm:inline">{copy.brand}<span>{BRAND.wordmarkMark}</span></a><p className="order-last basis-full text-sm leading-6 text-muted-foreground sm:mt-4 sm:max-w-xs sm:leading-8">{marketExperience[market].footerDescription}</p><p className="inline-flex items-center gap-2 rounded-full border border-foreground/15 px-3 py-2 text-xs text-muted-foreground sm:mt-4">{identity.fullName} <span className="text-border" aria-hidden="true">|</span> {identity.currencyLabel}</p></div>
-   <nav aria-label={copy.footerLinks}><FooterGroup title={copy.footerDiscover}><a href={path+"#discover"} className="hover:text-primary">{copy.footerBySection}</a><a href={path+"/search"} className="hover:text-primary">{copy.navAll}</a><a href={path+"/offers"} className="hover:text-primary">{copy.footerOffers}</a><a href={path+"/story"} className="hover:text-primary">{copy.navStory}</a><a href={path+"/info/help"} className="hover:text-primary">{copy.footerHelp}</a></FooterGroup></nav>
+   <nav aria-label={copy.footerLinks}><FooterGroup title={copy.footerDiscover}><a href={path+"#discover"} className="hover:text-primary">{copy.footerBySection}</a><a href={path+"/search"} className="hover:text-primary">{copy.navAll}</a><a href={path+"/offers"} className="hover:text-primary">{copy.footerOffers}</a><a href={path+"/info/help"} className="hover:text-primary">{copy.footerHelp}</a></FooterGroup></nav>
    <nav aria-label={copy.footerPolicies}><FooterGroup title={copy.footerInfo}><a href={path+"/info/shipping-returns"} className="hover:text-primary">{copy.footerShipping}</a><a href={path+"/info/privacy"} className="hover:text-primary">{copy.footerPrivacy}</a><a href={path+"/info/terms"} className="hover:text-primary">{copy.footerTerms}</a></FooterGroup><div data-footer-stores="" className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0 border-t border-foreground/10 min-[400px]:justify-start min-[400px]:gap-x-4 sm:mt-5 sm:border-0">{countryCodes.map(code=><a key={code} href={"/"+code} aria-label={copy.storeOf(marketIdentity[code].fullName)} aria-current={market===code?"page":undefined} className={"inline-flex min-h-11 min-w-11 items-center justify-center text-sm transition-colors hover:text-primary focus-visible:outline-offset-2 sm:min-w-0 "+(market===code?"font-bold text-primary underline underline-offset-8":"text-muted-foreground")}>{marketIdentity[code].name}</a>)}</div></nav>
   </div>
   {/* Social accounts: nothing is drawn while the brand configuration lists none (src/lib/brand.ts: `social`). */}

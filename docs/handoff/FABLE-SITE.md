@@ -630,6 +630,39 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
       cart's path say «السلة» instead of «سلة يومياتي»? Keep or remove the unread `shop.orderConfirmButton`? The top strip
       says «الدفع عند الاستلام» (short form) while sentences say «الدفع نقدًا عند الاستلام»: add «نقدًا» to the strip?
 
+    Step 27 merged (PR 777); the end-of-day report and `SESSION-23.md` merged (PR 778).
+28. **Owner's answers of 26 December, applied** (two helpers, combined and reviewed here).
+    - *Remove the story*: the five story routes, `StoreStoryPage`, `brand-story.ts`, every link (header and phone menu,
+      footer, the home block and its photo), the sitemap and llms.txt entries and the title strings are gone; `/sa/story`
+      answers 404. On the home page the two photo banners are followed by the questions block; nothing new was added. A
+      test holds that no page, feed or assistant answer tells an origin story.
+    - *Delivery times of the 20 November file are confirmed, shown as "usually"*: the full sentences already had that form
+      and the file's numbers. New short form in the product and set facts row: Saudi Arabia «يصل الطلب عادةً خلال يومين إلى
+      5 أيام», UAE «…خلال 24 إلى 48 ساعة», Egypt «…خلال يومين إلى 5 أيام عمل»; Oman and Iraq show no time.
+    - *Keep «وحقوقك النظامية محفوظة»*: unchanged, held by a test.
+    - *Hashed phone for ads*: `ADS_HASHED_CONTACT=true`; `ADS_LIVE` stays false, so nothing is sent. With ads on: at
+      purchase only and only after consent, the Worker sends the SHA-256 of the phone to Snap and Meta; the code that
+      could hash a name, country or e-mail was removed. The privacy page has a paragraph «رقم الهاتف وقياس الإعلانات»
+      worded to be true before and after ads are switched on. **Before ads go on**: the consent prompt still says
+      "anonymous id" and does not mention the phone; it needs one more sentence (owner's wording decision).
+    - *Top strip*: «الدفع نقدًا عند الاستلام · التوصيل …» in five stores, one line at 320 px (widest 222 of 288 px). In the
+      chooser's rows the same text takes two lines at 320 px. The product facts row's label still reads «الدفع عند
+      الاستلام» (a label, not the strip).
+    - *Order status by order number and phone, both required*: `order_status_by_phone` (service role only), reached only
+      through `yawmiyati-order` action `status`. Phones are never stored raw (orders keep an HMAC of the normalised
+      number; the lookup hashes what is typed). One identical "not found" for an unknown order, a wrong phone and bad
+      input; per hour 5 failed tries per order number, 10 per phone, 20 tries per caller. The answer is the order number,
+      the status and the step dates only. Migration `20261229080000_order_status_lookup.sql`, **not applied** (after
+      `…070000`). With ordering off no form is shown anywhere. At switch-on: add the footer and help links to
+      `/<cc>/order/track`, the privacy sentence in `ORDER-STATUS.md`, and reword the page's h1 above the form.
+      Known trade-off: wrong tries can lock one order's lookup for an hour.
+    - *640 px pictures*: one request to Taager's picture host after 29 Dec; the studio may write a 640 px file (owner).
+    - Strings per store 868 to 830 (+ the lookup block). Tests: 216 files, 1,772 pass; seven guards. `browser-qa.cjs` gained
+      `QA_LOCAL_ONLY=1` (answers photo addresses locally).
+    - **The owner then said: stop for now.** On 29 December, on his word: revert the egress saver; apply
+      `20261229070000_order_status_tracking.sql` then `20261229080000_order_status_lookup.sql` (Staging SQL); the one
+      picture-size request; the live checks.
+
 - **Wave 2 (started 25 Dec)**: Snap Pixel and Conversions API; brand configuration; product page template with in-app speed;
   the 3,200-product fixture and speed numbers (still running from wave 1).
 

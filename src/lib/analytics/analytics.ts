@@ -88,11 +88,12 @@ export function track(event:string,props:Record<string,unknown>={}){
 // page and accepts a moment later: without this the ad's own ViewContent would never be counted. It stays in memory,
 // it is dropped when she leaves the page or refuses, and nothing is sent before she accepts.
 let beforeConsent:{path:string;event:string;payload:Record<string,unknown>}[]=[];
-// The phone and the name typed in the order form, kept in memory for the moment between "confirm" and the Purchase,
-// and only while the ads switch AND the contact lock are on (ads-switch.ts). It is handed to the ad senders alone, which
-// post it to OUR server for hashing: never to a Pixel, never to PostHog, never to storage.
-let purchaseContact:{phone:string;name:string}|null=null;
-export function holdPurchaseContact(c:{phone:string;name:string}|null){purchaseContact=ADS_LIVE&&ADS_HASHED_CONTACT&&adsConfigured()?c:null;}
+// The phone typed in the order form, kept in memory for the moment between "confirm" and the Purchase, and only while
+// the ads switch AND the contact lock are on (ads-switch.ts). It is handed to the ad senders alone, which post it to
+// OUR server for hashing: never to a Pixel, never to PostHog, never to storage. The name the order form also hands over
+// is dropped here (owner, 26 Dec 2026: the hashed phone only).
+let purchaseContact:{phone:string}|null=null;
+export function holdPurchaseContact(c:{phone:string;name?:string}|null){purchaseContact=c&&ADS_LIVE&&ADS_HASHED_CONTACT&&adsConfigured()?{phone:c.phone}:null;}
 const sendAds=(event:string,payload:Record<string,unknown>)=>{
  const contact=event==="order_submitted"?purchaseContact:null;
  if(event==="order_submitted")purchaseContact=null;

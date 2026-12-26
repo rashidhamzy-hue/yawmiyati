@@ -1,5 +1,7 @@
 export const paymentLabel = "الدفع عند الاستلام";
 // Owner, 25 Dec 2026: "it's cash on delivery": every sentence that explains payment says «نقدًا». The label above stays short.
+// Owner, 26 Dec 2026: "Top strip: yes, «الدفع نقدًا عند الاستلام»." The strip above the header says cash; every other label keeps the short form.
+export const paymentStrip = "الدفع نقدًا عند الاستلام";
 export const paymentAnswer = "الدفع نقدًا عند الاستلام فقط. الدفع الإلكتروني غير متاح عبر الموقع.";
 
 export function asksAboutPayment(message: string): boolean {

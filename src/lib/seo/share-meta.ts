@@ -7,7 +7,7 @@ import {BRAND} from "@/lib/brand";
 import {NOINDEX,pageRobots} from "./indexing";
 /**
  * Title, description, robots and the page's OWN Open Graph / Twitter card (10 Dec 2026: section, search, offers,
- * story and information pages shared with the home page's preview or with none). The picture is the section's own
+ * and information pages shared with the home page's preview or with none). The picture is the section's own
  * photo on a section page and the market's home picture elsewhere; always an absolute https address.
  *
  * Robots: decided here from the page's address by the one indexing switch (`pageRobots`, indexing.ts). A page hands in

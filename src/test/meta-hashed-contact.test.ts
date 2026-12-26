@@ -1,8 +1,8 @@
 import {createHash} from "node:crypto";
 import {describe,expect,it,vi} from "vitest";
-// Both constants put ON for this file only: the switch, and the contact lock under it (the real ones are false).
+// The switch put ON for this file only (the real one is false); the contact lock under it is on, as in the real file.
 vi.mock("@/lib/analytics/ads-switch",()=>({ADS_LIVE:true,ADS_HASHED_CONTACT:true}));
-import {hashedContact,metaName,metaPhone,sha256Hex} from "@/lib/analytics/meta-hash";
+import {hashedContact,metaPhone,sha256Hex} from "@/lib/analytics/meta-hash";
 import {forwardToMeta} from "@/lib/analytics/meta-events";
 import {handleMetaEvents} from "@/lib/analytics/meta-capi.server";
 import {orderStatusEvent,statusEventId,type OrderStatusChange} from "@/lib/analytics/meta-order-status";
@@ -23,21 +23,20 @@ describe("customer data is normalised and hashed before it leaves",()=>{
   expect(metaPhone("eg","01012345678")).toBe("201012345678");expect(metaPhone("iq","07701234567")).toBe("9647701234567");
   for(const bad of ["","123","abc","0512345678x","+15551234567",null,undefined,512345678,"5".repeat(60)])expect(metaPhone("sa",bad)).toBeNull();
  });
- it("names are lower-cased, trimmed and cleaned; first and last word are hashed apart",async()=>{
-  expect(metaName("  Sara  Al-Ahmad ")).toEqual({first:"sara",last:"ahmad"});expect(metaName("سارة أحمد العلي")).toEqual({first:"سارة",last:"العلي"});
-  expect(metaName("MONA")).toEqual({first:"mona",last:null});expect(metaName("  ")).toBeNull();expect(metaName("123 !!")).toBeNull();expect(metaName(7)).toBeNull();expect(metaName("a".repeat(200))).toBeNull();
-  const h=await hashedContact("sa",{phone:"05 1234 5678",name:" Sara Ahmad "});
-  expect(h).toEqual({ph:[sha("966512345678")],fn:[sha("sara")],ln:[sha("ahmad")],country:[sha("sa")]});
-  expect(JSON.stringify(h)).not.toMatch(/512345678|sara|ahmad/i);
-  expect(await hashedContact("sa",{phone:"nonsense",name:""})).toEqual({});expect(await hashedContact("eg",{phone:"01012345678"})).toEqual({ph:[sha("201012345678")],country:[sha("eg")]});
+ it("only the phone is hashed: a name, an address or an e-mail handed in is never part of what leaves",async()=>{
+  const h=await hashedContact("sa",{phone:"05 1234 5678",name:" Sara Ahmad ",address:"Riyadh",email:"sara@example.com"} as {phone:string});
+  expect(h).toEqual({ph:[sha("966512345678")]});
+  expect(JSON.stringify(h)).not.toMatch(/512345678|sara|ahmad|riyadh|example/i);
+  expect(await hashedContact("sa",{phone:"nonsense"})).toEqual({});expect(await hashedContact("eg",{phone:"01012345678"})).toEqual({ph:[sha("201012345678")]});
  });
- it("with the lock on, a purchase's phone and name go to our server only, and reach Meta hashed",async()=>{
+ it("with ads on, a purchase's phone goes to our server only and reaches Meta as its SHA-256 hash; no name, address or e-mail in any form",async()=>{
   const sent:string[]=[],w=window as unknown as {fbq?:{queue:unknown[][]}};
   window.localStorage.clear();delete w.fbq;
   forwardToMeta("order_submitted",{market:"sa",order_number:"SA-1000007",value_minor:"22800",slugs:["glass-jar-set"],quantity:2},"granted",{pixelIds:{default:PIXEL},send:b=>{sent.push(b);},contact:{phone:"05 1234 5678",name:"Sara Ahmad"}});
   forwardToMeta("add_to_cart",{market:"sa",slug:"glass-jar-set",value_minor:"11400"},"granted",{pixelIds:{default:PIXEL},send:b=>{sent.push(b);},contact:{phone:"05 1234 5678",name:"Sara Ahmad"}});
   expect(JSON.stringify(w.fbq!.queue)).not.toMatch(/1234 5678|512345678|Sara|Ahmad/); // never to the Pixel
-  expect(JSON.parse(sent[0]!).customer).toEqual({phone:"05 1234 5678",name:"Sara Ahmad"});expect(JSON.parse(sent[1]!).customer).toBeUndefined(); // a purchase only
+  expect(JSON.parse(sent[0]!).customer).toEqual({phone:"05 1234 5678"});expect(JSON.parse(sent[1]!).customer).toBeUndefined(); // the phone alone, and with a purchase only
+  expect(sent.join("")).not.toMatch(/Sara|Ahmad/); // the name does not even reach our own route
   const out:string[]=[],log=vi.spyOn(console,"error").mockImplementation(()=>{}),info=vi.spyOn(console,"log").mockImplementation(()=>{});
   const send=(async(_u:unknown,init?:RequestInit)=>{out.push(String(init?.body));return new Response("{}",{status:400});}) as unknown as typeof fetch;
   // (jsdom's page is localhost: the body is given the store's own address, as a real page would send.)
@@ -45,7 +44,8 @@ describe("customer data is normalised and hashed before it leaves",()=>{
   expect((await handleMetaEvents(req(sent[0]!),{pixelIds:{default:PIXEL},token:TOKEN},send))!.status).toBe(204);
   const event=JSON.parse(out[0]!).data[0];
   expect(event).toMatchObject({event_name:"Purchase",event_id:"purchase.SA-1000007",custom_data:{order_id:"SA-1000007",value:228,currency:"SAR",num_items:2}});
-  expect(event.user_data).toMatchObject({ph:[sha("966512345678")],fn:[sha("sara")],ln:[sha("ahmad")],country:[sha("sa")],client_user_agent:"UA"});
+  expect(event.user_data).toEqual({ph:[sha("966512345678")],client_user_agent:"UA"});
+  for(const key of ["fn","ln","em","country","ct","st","zp","external_id"])expect(event.user_data,key).not.toHaveProperty(key);
   expect(out[0]).not.toMatch(/512345678|1234 5678|Sara|Ahmad|customer/);
   // Never logged, even when Meta refuses.
   expect(JSON.stringify([log.mock.calls,info.mock.calls])).not.toMatch(/512345678|1234 5678|Sara|Ahmad|[0-9a-f]{64}/);log.mockRestore();info.mockRestore();
@@ -53,6 +53,15 @@ describe("customer data is normalised and hashed before it leaves",()=>{
   const cart={...JSON.parse(sent[1]!),customer:{phone:"0512345678",name:"Sara"}};
   await handleMetaEvents(req(JSON.stringify(cart)),{pixelIds:{default:PIXEL},token:TOKEN},send);
   expect(JSON.parse(out[1]!).data[0].user_data).toEqual({client_user_agent:"UA"});
+  // A name, an address or an e-mail pushed onto a purchase by a crafted request is not read, hashed or sent.
+  const crafted={...JSON.parse(sent[0]!),customer:{phone:"05 1234 5678",name:"Sara Ahmad",address:"Riyadh, Olaya",email:"sara@example.com"}};
+  await handleMetaEvents(req(JSON.stringify(crafted)),{pixelIds:{default:PIXEL},token:TOKEN},send);
+  expect(JSON.parse(out[2]!).data[0].user_data).toEqual({ph:[sha("966512345678")],client_user_agent:"UA"});
+  expect(out[2]).not.toMatch(/Sara|Ahmad|Riyadh|Olaya|example\.com/);expect(out[2]).not.toContain(sha("sara"));
+  // Without consent stated, the route sends nothing at all.
+  const {consent:_c,...silent}=JSON.parse(sent[0]!);
+  await handleMetaEvents(req(JSON.stringify(silent)),{pixelIds:{default:PIXEL},token:TOKEN},send);
+  expect(out).toHaveLength(3);
  });
 });
 
@@ -61,7 +70,7 @@ describe("design, not wired: a later order status as a server-only event with th
  it("delivered, refused and returned become events named after the order; steps on the way send nothing",async()=>{
   const e=(await orderStatusEvent(change,now))!;
   expect(e).toEqual({event_name:"OrderDelivered",event_time:Math.floor((now-3600_000)/1000),event_id:"delivered.SA-1000001",action_source:"system_generated",
-   user_data:{ph:[sha("966512345678")],fn:[sha("sara")],ln:[sha("ahmad")],country:[sha("sa")]},
+   user_data:{ph:[sha("966512345678")]},
    custom_data:{order_id:"SA-1000001",value:228,currency:"SAR",content_ids:["glass-jar-set","hair-towel"],content_type:"product",num_items:3}});
   expect(JSON.stringify(e)).not.toMatch(/512345678|Sara|client_ip|user_agent|fbp|fbc|cost|profit/i);
   expect((await orderStatusEvent({...change,status:"refused"},now))!).toMatchObject({event_name:"OrderRefused",event_id:"refused.SA-1000001",custom_data:{order_id:"SA-1000001"}});

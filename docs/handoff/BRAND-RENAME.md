@@ -58,6 +58,8 @@ picture; `src/lib/seo/share-meta.ts`). The name on a share card is the title tex
 dictionary with the name set in (`${B}`), so it can be reworded where a new name needs it. Most are a noun followed
 by the name («سلة يومياتي», «أقسام يومياتي», «البحث في يومياتي») and work with any proper name. These need a look:
 
+> **26 Dec 2026:** the owner removed the brand story ("Remove the story"). `brand-story.ts`, the story page and every line of it named in rows 1, 2, 3 and 6 below, and the story line of row 4, no longer exist; those rows are history.
+
 | # | Phrase | Where | Why |
 |---|---|---|---|
 | 1 | «بدأت يومياتي مساحةً للمحتوى والأفكار اليومية…» and «لم تكن يومياتي مجرد صور جميلة…» | `brand-story.ts` (`lead`, `origin`) | the verb is feminine because «يومياتي» is; a masculine name needs «بدأ», «لم يكن» |

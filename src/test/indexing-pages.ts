@@ -32,7 +32,6 @@ export function publicPages():PageCase[]{
   {page:`/${m}/p/milk-frother`,file:`${m}.p.$slug`,ctx:{params:{slug:"milk-frother"},loaderData:{...listingFor(m),description:"وصف"}}},
   {page:`/${m}/info/help`,file:`${m}.info.$topic`,ctx:{params:{topic:"help"}}},
   {page:`/${m}/info/shipping-returns`,file:`${m}.info.$topic`,ctx:{params:{topic:"shipping-returns"}}},
-  {page:`/${m}/story`,file:`${m}.story`},
   {page:`/${m}/offers`,file:`${m}.offers`},
   {page:`/${m}/offers/today`,file:`${m}.offers_.today`},
   {page:`/${m}/set/coffee-corner`,file:`${m}.set.$slug`,ctx:{params:{slug:"coffee-corner"}}},

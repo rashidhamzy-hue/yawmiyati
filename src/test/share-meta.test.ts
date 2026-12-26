@@ -3,17 +3,17 @@ import {shareMeta,sharePicture} from "@/lib/seo/share-meta";
 import {productNode} from "@/lib/seo/structured-data";
 import {MARKET_CODES} from "@/lib/seo/site";
 import {markets} from "@/lib/store/markets";
-import {categoryPageMetadata,infoPageMetadata,storyPageMetadata} from "@/lib/store/store-page-metadata";
+import {categoryPageMetadata,infoPageMetadata} from "@/lib/store/store-page-metadata";
 import {PUBLIC_CATEGORY_SLUGS,type PublicListing} from "@/lib/store/public-catalog";
 
 const get=(meta:readonly Record<string,string>[],key:string)=>meta.find(m=>m.property===key||m.name===key)?.content;
 describe("every page has its own share card",()=>{
- it("section, story and information pages carry their own title, description, address and picture in all five markets",()=>{
+ it("section and information pages carry their own title, description, address and picture in all five markets",()=>{
   for(const market of MARKET_CODES){
    const seen=new Set<string>();
    const pages:[string,{title:string;description:string;robots:string},string?][]=[
     ...PUBLIC_CATEGORY_SLUGS.map(s=>["/c/"+s,categoryPageMetadata(market,s),s] as [string,{title:string;description:string;robots:string},string]),
-    ["/story",storyPageMetadata(market)],["/info/shipping-returns",infoPageMetadata(market,"shipping-returns")],["/info/help",infoPageMetadata(market,"help")]];
+    ["/info/shipping-returns",infoPageMetadata(market,"shipping-returns")],["/info/help",infoPageMetadata(market,"help")]];
    for(const [suffix,m,section] of pages){
     const meta=shareMeta(market,m,suffix,section) as Record<string,string>[];
     expect(get(meta,"og:title")).toBe(m.title);expect(get(meta,"og:description")).toBe(m.description);

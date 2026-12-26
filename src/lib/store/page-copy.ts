@@ -8,7 +8,7 @@ import {BRAND,BRAND_ASSISTANT as ASSISTANT,brandStore} from "../brand";
 /** The brand word, written into each phrase below: `${B}` is the name, `${ASSISTANT}` the assistant's name (src/lib/brand.ts). */
 const B=BRAND.nameAr;
 /**
- * Words of the store's pages: section pages, the story page, the empty cart and order pages, the search panel,
+ * Words of the store's pages: section pages, the empty cart and order pages, the search panel,
  * the home page's own lines, and the help, privacy and terms pages. Part of the market dictionary (dictionary.ts).
  * One text in one standard Arabic for all five markets (docs/ARABIC-STYLE.md). Facts (payment, delivery, returns,
  * the confirmation call) are never written here: they come from customer-service-copy.ts and assistant-copy.ts.
@@ -16,10 +16,9 @@ const B=BRAND.nameAr;
 type Section="home"|"kitchen"|"kids"|"beauty"|"wellness"|"organize"|"cleaning"|"appliances"|"grooming"|"tools"|"car";
 type Pair=readonly [string,string];
 const shared={
- crumbs:"مسار الصفحة",skip:"الانتقال إلى المحتوى",brand:B,storyCrumb:"قصتنا",allProducts:"كل المنتجات",switchSections:"تغيير القسم",otherSections:"أقسام أخرى",sectionProducts:"منتجات القسم",
+ crumbs:"مسار الصفحة",skip:"الانتقال إلى المحتوى",brand:B,allProducts:"كل المنتجات",switchSections:"تغيير القسم",otherSections:"أقسام أخرى",sectionProducts:"منتجات القسم",
  productsOf:(name:string)=>"منتجات قسم "+name,searchInThisSection:"البحث في هذا القسم",lowestPrice:"الأقل سعرًا",highestPrice:"الأعلى سعرًا",
  previewOnly:"هذه المنتجات للمعاينة فقط، ولا يمكن إرسال طلب فعلي.",sectionNotFound:"القسم غير موجود",backToStore:`العودة إلى ${B}`,
- journeyLabel:`رحلة ${B}`,altCoffee:"ركن قهوة بتفاصيل من الحياة اليومية",altHome:"تفاصيل منزلية تلهم اختياراتنا",altBeauty:"أدوات للجمال والعناية",
  cartEyebrow:`سلة ${B}`,cartAlt:"أفكار منزلية دافئة",checkoutEyebrow:"إتمام الطلب",checkoutAlt:"تفاصيل ركن القهوة",orderEyebrow:"متابعة الطلب",orderAlt:"مساحة منزلية مرتّبة",
  policiesLink:"تفاصيل الدفع والتوصيل والاسترجاع",
  searchDialog:`البحث في ${B}`,searchClose:"إغلاق البحث",searchInput:`ابحث في منتجات ${B}`,searchClear:"مسح البحث",searchClearShort:"مسح",searchResultsLabel:"نتائج البحث عن المنتجات",
@@ -27,7 +26,7 @@ const shared={
  homeIntro:`مقدّمة ${B}`,homePolicies:"الدفع والتوصيل والاسترجاع",shopBySection:"تسوّق حسب القسم",crumbHome:"الرئيسية",productDetails:"تفاصيل المنتج",
  searchProducts:"ابحث في المنتجات",searchProductsLabel:"البحث في المنتجات",retry:"إعادة المحاولة",browseByType:"تصفّح حسب نوع المنتج",
  browseFrothers:"خفّاقات الحليب",browseHair:"أدوات تصفيف الشعر",browseSpices:"علب التوابل",browseBath:"أطقم الحمّام",
- beautyAlt:"مجموعة من أدوات الجمال والعناية",homeAlt:"تفاصيل منزلية دافئة",worldAlt:`تفاصيل من عالم ${B}`,
+ beautyAlt:"مجموعة من أدوات الجمال والعناية",homeAlt:"تفاصيل منزلية دافئة",
  linkHelp:"مركز المساعدة",linkShipping:"الدفع والتوصيل",linkPrivacy:"الخصوصية",linkTerms:"الشروط",
  metaDescription:BRAND.description(B),
  browseAllLabel:"تصفّح جميع المنتجات",filterBySection:"تصفية حسب القسم",searchBox:"البحث في المنتجات",sortLabel:"ترتيب المنتجات",sortRelevance:"الأقرب إلى بحثك",sortLow:"السعر: من الأقل إلى الأعلى",sortHigh:"السعر: من الأعلى إلى الأقل",sortName:"الاسم",
@@ -44,8 +43,6 @@ const shared={
  /** Questions shoppers ask before ordering; the answers are the store's published facts. */
  questionTitles:{pay:"كيف أدفع؟",fee:"كم رسوم التوصيل؟",time:"متى يصل الطلب؟",call:"هل تتصلون بي قبل الشحن؟",returns:"هل يمكنني استرجاع المنتج؟"},
  seeOffers:"تصفّح العروض والأطقم",seePolicies:"كل تفاصيل الدفع والتوصيل والاسترجاع",
- // Story page
- journey:"من قصتنا",storyTitle:`كيف بدأت قصة ${B}؟`,storyIntro:"من أفكار تلهم يومك إلى تفاصيل تختارها بنفسك.",difference:`ما الذي يميّز ${B}؟`,question:"هل لديك سؤال؟",
  // Empty cart, checkout and order pages
  cartTitle:"سلتك فارغة",checkoutTitle:"لا توجد منتجات جاهزة لإتمام الطلب",orderTitle:"لم نجد بيانات هذا الطلب",browseSections:"تصفّح الأقسام",searchStore:`ابحث في ${B}`,browseHint:"تصفّح الأقسام واختر ما يناسبك.",
  // Search panel
@@ -76,6 +73,10 @@ const shared={
   ["لا حساب ولا بريد إلكتروني","لا نطلب إنشاء حساب، ولا بريدًا إلكترونيًّا، ولا بيانات بطاقة. الدفع نقدًا عند الاستلام."],
   ["لا ملف شخصي ولا أسعار خاصة","لا ننشئ ملفًّا شخصيًّا عنك، والأسعار والعروض واحدة لجميع العملاء."],
   ["قياس التصفّح","نستخدم أدوات قياس لا تكشف هويتك لتحسين المتجر. أما تسجيل الجلسة ومشاركة أحداث التسوّق مع منصات الإعلان فلا يعملان إلا بعد موافقتك، ويمكنك الرفض."],
+  // Owner, 26 Dec 2026: "Hashed phone to ad platforms at purchase: yes, hashed only, and say so on the privacy page."
+  // It states exactly what the code does (src/lib/analytics/ads-switch.ts): only with a sent order, only after «أوافق»,
+  // only the one-way hash of the phone, to Snapchat and Meta. «عندما نعلن»: true today (ads are off) and after switch-on.
+  ["رقم الهاتف وقياس الإعلانات","عندما نعلن عن المتجر على سناب شات أو ميتا (فيسبوك وإنستغرام)، نشارك مع المنصة عند إرسال طلبك رمزًا مشفّرًا لرقم هاتفك لا يمكن معرفة الرقم منه، لقياس نتائج الإعلان. لا نشارك الرقم نفسه ولا الاسم ولا العنوان. ولا يحدث ذلك إلا بعد موافقتك على مشاركة أحداث التسوّق مع منصات الإعلان، ويمكنك الرفض."],
   [`البحث و${ASSISTANT}`,"نستخدم أسئلتك للرد عليها، وقد يعالجها مزوّد خدمة ذكاء اصطناعي. لا تكتب فيها كلمات مرور أو أرقام هوية أو بيانات بطاقات."],
   ["روابط خارجية","تنقلك بعض الروابط إلى خدمات خارجية لها سياسات خصوصية مستقلة."],
  ] as readonly Pair[],

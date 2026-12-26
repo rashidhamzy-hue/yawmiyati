@@ -27,7 +27,7 @@ import {MarketPreview} from "../components/store/MarketPreview";
 import {marketDictionary} from "../lib/store/dictionary";
 import {metaCopy} from "../lib/store/meta-copy";
 import {chromeCopy} from "../lib/store/chrome-copy";
-import {infoPageMetadata,categoryPageMetadata,storyPageMetadata,productPageMetadata} from "../lib/store/store-page-metadata";
+import {infoPageMetadata,categoryPageMetadata,productPageMetadata} from "../lib/store/store-page-metadata";
 import {productHead} from "../lib/seo/route-head";
 import {shareMeta} from "../lib/seo/share-meta";
 import {SITE_ORIGIN,marketUrl,sharedPageLinks} from "../lib/seo/site";
@@ -86,7 +86,7 @@ describe("a rename is one change: the configuration",()=>{
   };
   walk(marketDictionary(market));
   expect(texts.length).toBeGreaterThan(700);
-  expectRenamed(texts.join("\n"),[FAKE.nameAr,"مساعدة نوارة","قصة نوارة","طقم نوارة","نوارة. جميع الحقوق محفوظة."]);
+  expectRenamed(texts.join("\n"),[FAKE.nameAr,"مساعدة نوارة","طقم نوارة","نوارة. جميع الحقوق محفوظة."]);
  });
  it.each(stores)("%s: the home page, header, footer and meta titles",market=>{
   (globalThis as {__path?:string}).__path="/"+market;
@@ -101,9 +101,9 @@ describe("a rename is one change: the configuration",()=>{
   expectRenamed(footer.container.innerHTML,["نوارة.","نوارة. جميع الحقوق محفوظة."]);
   const meta=metaCopy(market);
   expectRenamed(JSON.stringify(meta,(_,v)=>typeof v==="function"?v("س"):v),[meta.homeTitle,"| نوارة "]);
-  for(const m of [infoPageMetadata(market,"help"),categoryPageMetadata(market,"home"),storyPageMetadata(market),productPageMetadata(market,listing),productPageMetadata(market,null)])
+  for(const m of [infoPageMetadata(market,"help"),categoryPageMetadata(market,"home"),productPageMetadata(market,listing),productPageMetadata(market,null)])
    expectRenamed(m.title+"\n"+m.description,["نوارة"]);
-  expectRenamed(headText({meta:shareMeta(market,{title:meta.homeTitle,description:meta.homeDescription},"/story"),links:sharedPageLinks(market,"/story")}),['"og:site_name","content":"نوارة"',"https://nawara.example/"+market+"/story"]);
+  expectRenamed(headText({meta:shareMeta(market,{title:meta.homeTitle,description:meta.homeDescription},"/info/help"),links:sharedPageLinks(market,"/info/help")}),['"og:site_name","content":"نوارة"',"https://nawara.example/"+market+"/info/help"]);
  });
  it("the Saudi home route's head, the root head and the store chooser",()=>{
   expectRenamed(headText(HomeRoute.options.head!({} as never) as object),["نوارة السعودية","https://nawara.example/sa"]);
@@ -158,7 +158,7 @@ describe("a rename is one change: the configuration",()=>{
  it("structured data: Organization (with the social accounts), WebSite, breadcrumbs",()=>{
   const org=organizationNode() as Record<string,unknown>;
   expect(org).toMatchObject({name:"نوارة",alternateName:"Nawara",url:"https://nawara.example/","@id":"https://nawara.example/#organization",sameAs:SOCIAL.map(s=>s.url)});
-  expectRenamed(JSON.stringify([org,websiteNode("eg"),breadcrumbNode("eg",[{name:"قصتنا",suffix:"/story"}])]),["نوارة مصر",marketUrl("eg","/story")]);
+  expectRenamed(JSON.stringify([org,websiteNode("eg"),breadcrumbNode("eg",[{name:"مركز المساعدة",suffix:"/info/help"}])]),["نوارة مصر",marketUrl("eg","/info/help")]);
  });
  it("the footer shows the social accounts the configuration lists",()=>{
   const {container}=render(<StoreFooter market="ae"/>);

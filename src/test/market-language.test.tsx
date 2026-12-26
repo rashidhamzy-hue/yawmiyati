@@ -49,8 +49,9 @@ describe("page words come from the market dictionary (session 4)",()=>{
  it("privacy says what is true: order data for delivery only, no account, no profile, consent before tracking",()=>{
   const {container}=renderPage(<InfoPage market="ae" topic="privacy"/>);
   for(const t of ["بيانات الطلب","لا حساب ولا بريد إلكتروني","لا ملف شخصي ولا أسعار خاصة","قياس التصفّح"])expect(container.textContent).toContain(t);
-  // Six groups and the phone-number note, as open sections since 25 Dec 2026 (nothing to read is behind a tap).
-  expect(container.querySelectorAll("main [data-info-section]")).toHaveLength(7);expect(container.querySelectorAll("main details")).toHaveLength(0);
+  // Seven groups (the hashed phone and ad measurement since 26 Dec 2026) and the phone-number note, as open sections since 25 Dec 2026 (nothing to read is behind a tap).
+  expect(container.textContent).toContain("رقم الهاتف وقياس الإعلانات");
+  expect(container.querySelectorAll("main [data-info-section]")).toHaveLength(8);expect(container.querySelectorAll("main details")).toHaveLength(0);
   cleanPage();
  });
  it("a section page opens with what the section holds and ends with the buyer's questions and links onward",()=>{

@@ -17,32 +17,27 @@ import { Route as AeCartRouteImport } from './routes/ae.cart'
 import { Route as AeCheckoutRouteImport } from './routes/ae.checkout'
 import { Route as AeOffersRouteImport } from './routes/ae.offers'
 import { Route as AeSearchRouteImport } from './routes/ae.search'
-import { Route as AeStoryRouteImport } from './routes/ae.story'
 import { Route as EgIndexRouteImport } from './routes/eg.index'
 import { Route as EgCartRouteImport } from './routes/eg.cart'
 import { Route as EgCheckoutRouteImport } from './routes/eg.checkout'
 import { Route as EgOffersRouteImport } from './routes/eg.offers'
 import { Route as EgSearchRouteImport } from './routes/eg.search'
-import { Route as EgStoryRouteImport } from './routes/eg.story'
 import { Route as IqIndexRouteImport } from './routes/iq.index'
 import { Route as IqCartRouteImport } from './routes/iq.cart'
 import { Route as IqCheckoutRouteImport } from './routes/iq.checkout'
 import { Route as IqOffersRouteImport } from './routes/iq.offers'
 import { Route as IqSearchRouteImport } from './routes/iq.search'
-import { Route as IqStoryRouteImport } from './routes/iq.story'
 import { Route as OmIndexRouteImport } from './routes/om.index'
 import { Route as OmCartRouteImport } from './routes/om.cart'
 import { Route as OmCheckoutRouteImport } from './routes/om.checkout'
 import { Route as OmOffersRouteImport } from './routes/om.offers'
 import { Route as OmSearchRouteImport } from './routes/om.search'
-import { Route as OmStoryRouteImport } from './routes/om.story'
 import { Route as SaIndexRouteImport } from './routes/sa.index'
 import { Route as SaCartRouteImport } from './routes/sa.cart'
 import { Route as SaCheckoutRouteImport } from './routes/sa.checkout'
 import { Route as SaHelpRouteImport } from './routes/sa.help'
 import { Route as SaOffersRouteImport } from './routes/sa.offers'
 import { Route as SaSearchRouteImport } from './routes/sa.search'
-import { Route as SaStoryRouteImport } from './routes/sa.story'
 import { Route as AeCSlugRouteImport } from './routes/ae.c.$slug'
 import { Route as AeInfoTopicRouteImport } from './routes/ae.info.$topic'
 import { Route as AeOffersTodayRouteImport } from './routes/ae.offers_.today'
@@ -114,11 +109,6 @@ const AeSearchRoute = AeSearchRouteImport.update({
   path: '/ae/search',
   getParentRoute: () => rootRouteImport,
 } as any)
-const AeStoryRoute = AeStoryRouteImport.update({
-  id: '/ae/story',
-  path: '/ae/story',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const EgIndexRoute = EgIndexRouteImport.update({
   id: '/eg/',
   path: '/eg/',
@@ -142,11 +132,6 @@ const EgOffersRoute = EgOffersRouteImport.update({
 const EgSearchRoute = EgSearchRouteImport.update({
   id: '/eg/search',
   path: '/eg/search',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const EgStoryRoute = EgStoryRouteImport.update({
-  id: '/eg/story',
-  path: '/eg/story',
   getParentRoute: () => rootRouteImport,
 } as any)
 const IqIndexRoute = IqIndexRouteImport.update({
@@ -174,11 +159,6 @@ const IqSearchRoute = IqSearchRouteImport.update({
   path: '/iq/search',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IqStoryRoute = IqStoryRouteImport.update({
-  id: '/iq/story',
-  path: '/iq/story',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const OmIndexRoute = OmIndexRouteImport.update({
   id: '/om/',
   path: '/om/',
@@ -202,11 +182,6 @@ const OmOffersRoute = OmOffersRouteImport.update({
 const OmSearchRoute = OmSearchRouteImport.update({
   id: '/om/search',
   path: '/om/search',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const OmStoryRoute = OmStoryRouteImport.update({
-  id: '/om/story',
-  path: '/om/story',
   getParentRoute: () => rootRouteImport,
 } as any)
 const SaIndexRoute = SaIndexRouteImport.update({
@@ -237,11 +212,6 @@ const SaOffersRoute = SaOffersRouteImport.update({
 const SaSearchRoute = SaSearchRouteImport.update({
   id: '/search',
   path: '/search',
-  getParentRoute: () => SaRoute,
-} as any)
-const SaStoryRoute = SaStoryRouteImport.update({
-  id: '/story',
-  path: '/story',
   getParentRoute: () => SaRoute,
 } as any)
 const AeCSlugRoute = AeCSlugRouteImport.update({
@@ -403,28 +373,23 @@ export interface FileRoutesByFullPath {
   '/ae/checkout': typeof AeCheckoutRoute
   '/ae/offers': typeof AeOffersRoute
   '/ae/search': typeof AeSearchRoute
-  '/ae/story': typeof AeStoryRoute
   '/eg/cart': typeof EgCartRoute
   '/eg/checkout': typeof EgCheckoutRoute
   '/eg/offers': typeof EgOffersRoute
   '/eg/search': typeof EgSearchRoute
-  '/eg/story': typeof EgStoryRoute
   '/iq/cart': typeof IqCartRoute
   '/iq/checkout': typeof IqCheckoutRoute
   '/iq/offers': typeof IqOffersRoute
   '/iq/search': typeof IqSearchRoute
-  '/iq/story': typeof IqStoryRoute
   '/om/cart': typeof OmCartRoute
   '/om/checkout': typeof OmCheckoutRoute
   '/om/offers': typeof OmOffersRoute
   '/om/search': typeof OmSearchRoute
-  '/om/story': typeof OmStoryRoute
   '/sa/cart': typeof SaCartRoute
   '/sa/checkout': typeof SaCheckoutRoute
   '/sa/help': typeof SaHelpRoute
   '/sa/offers': typeof SaOffersRoute
   '/sa/search': typeof SaSearchRoute
-  '/sa/story': typeof SaStoryRoute
   '/ae/': typeof AeIndexRoute
   '/eg/': typeof EgIndexRoute
   '/iq/': typeof IqIndexRoute
@@ -468,28 +433,23 @@ export interface FileRoutesByTo {
   '/ae/checkout': typeof AeCheckoutRoute
   '/ae/offers': typeof AeOffersRoute
   '/ae/search': typeof AeSearchRoute
-  '/ae/story': typeof AeStoryRoute
   '/eg/cart': typeof EgCartRoute
   '/eg/checkout': typeof EgCheckoutRoute
   '/eg/offers': typeof EgOffersRoute
   '/eg/search': typeof EgSearchRoute
-  '/eg/story': typeof EgStoryRoute
   '/iq/cart': typeof IqCartRoute
   '/iq/checkout': typeof IqCheckoutRoute
   '/iq/offers': typeof IqOffersRoute
   '/iq/search': typeof IqSearchRoute
-  '/iq/story': typeof IqStoryRoute
   '/om/cart': typeof OmCartRoute
   '/om/checkout': typeof OmCheckoutRoute
   '/om/offers': typeof OmOffersRoute
   '/om/search': typeof OmSearchRoute
-  '/om/story': typeof OmStoryRoute
   '/sa/cart': typeof SaCartRoute
   '/sa/checkout': typeof SaCheckoutRoute
   '/sa/help': typeof SaHelpRoute
   '/sa/offers': typeof SaOffersRoute
   '/sa/search': typeof SaSearchRoute
-  '/sa/story': typeof SaStoryRoute
   '/ae': typeof AeIndexRoute
   '/eg': typeof EgIndexRoute
   '/iq': typeof IqIndexRoute
@@ -535,28 +495,23 @@ export interface FileRoutesById {
   '/ae/checkout': typeof AeCheckoutRoute
   '/ae/offers': typeof AeOffersRoute
   '/ae/search': typeof AeSearchRoute
-  '/ae/story': typeof AeStoryRoute
   '/eg/cart': typeof EgCartRoute
   '/eg/checkout': typeof EgCheckoutRoute
   '/eg/offers': typeof EgOffersRoute
   '/eg/search': typeof EgSearchRoute
-  '/eg/story': typeof EgStoryRoute
   '/iq/cart': typeof IqCartRoute
   '/iq/checkout': typeof IqCheckoutRoute
   '/iq/offers': typeof IqOffersRoute
   '/iq/search': typeof IqSearchRoute
-  '/iq/story': typeof IqStoryRoute
   '/om/cart': typeof OmCartRoute
   '/om/checkout': typeof OmCheckoutRoute
   '/om/offers': typeof OmOffersRoute
   '/om/search': typeof OmSearchRoute
-  '/om/story': typeof OmStoryRoute
   '/sa/cart': typeof SaCartRoute
   '/sa/checkout': typeof SaCheckoutRoute
   '/sa/help': typeof SaHelpRoute
   '/sa/offers': typeof SaOffersRoute
   '/sa/search': typeof SaSearchRoute
-  '/sa/story': typeof SaStoryRoute
   '/ae/': typeof AeIndexRoute
   '/eg/': typeof EgIndexRoute
   '/iq/': typeof IqIndexRoute
@@ -603,28 +558,23 @@ export interface FileRouteTypes {
     | '/ae/checkout'
     | '/ae/offers'
     | '/ae/search'
-    | '/ae/story'
     | '/eg/cart'
     | '/eg/checkout'
     | '/eg/offers'
     | '/eg/search'
-    | '/eg/story'
     | '/iq/cart'
     | '/iq/checkout'
     | '/iq/offers'
     | '/iq/search'
-    | '/iq/story'
     | '/om/cart'
     | '/om/checkout'
     | '/om/offers'
     | '/om/search'
-    | '/om/story'
     | '/sa/cart'
     | '/sa/checkout'
     | '/sa/help'
     | '/sa/offers'
     | '/sa/search'
-    | '/sa/story'
     | '/ae/'
     | '/eg/'
     | '/iq/'
@@ -668,28 +618,23 @@ export interface FileRouteTypes {
     | '/ae/checkout'
     | '/ae/offers'
     | '/ae/search'
-    | '/ae/story'
     | '/eg/cart'
     | '/eg/checkout'
     | '/eg/offers'
     | '/eg/search'
-    | '/eg/story'
     | '/iq/cart'
     | '/iq/checkout'
     | '/iq/offers'
     | '/iq/search'
-    | '/iq/story'
     | '/om/cart'
     | '/om/checkout'
     | '/om/offers'
     | '/om/search'
-    | '/om/story'
     | '/sa/cart'
     | '/sa/checkout'
     | '/sa/help'
     | '/sa/offers'
     | '/sa/search'
-    | '/sa/story'
     | '/ae'
     | '/eg'
     | '/iq'
@@ -734,28 +679,23 @@ export interface FileRouteTypes {
     | '/ae/checkout'
     | '/ae/offers'
     | '/ae/search'
-    | '/ae/story'
     | '/eg/cart'
     | '/eg/checkout'
     | '/eg/offers'
     | '/eg/search'
-    | '/eg/story'
     | '/iq/cart'
     | '/iq/checkout'
     | '/iq/offers'
     | '/iq/search'
-    | '/iq/story'
     | '/om/cart'
     | '/om/checkout'
     | '/om/offers'
     | '/om/search'
-    | '/om/story'
     | '/sa/cart'
     | '/sa/checkout'
     | '/sa/help'
     | '/sa/offers'
     | '/sa/search'
-    | '/sa/story'
     | '/ae/'
     | '/eg/'
     | '/iq/'
@@ -801,22 +741,18 @@ export interface RootRouteChildren {
   AeCheckoutRoute: typeof AeCheckoutRoute
   AeOffersRoute: typeof AeOffersRoute
   AeSearchRoute: typeof AeSearchRoute
-  AeStoryRoute: typeof AeStoryRoute
   EgCartRoute: typeof EgCartRoute
   EgCheckoutRoute: typeof EgCheckoutRoute
   EgOffersRoute: typeof EgOffersRoute
   EgSearchRoute: typeof EgSearchRoute
-  EgStoryRoute: typeof EgStoryRoute
   IqCartRoute: typeof IqCartRoute
   IqCheckoutRoute: typeof IqCheckoutRoute
   IqOffersRoute: typeof IqOffersRoute
   IqSearchRoute: typeof IqSearchRoute
-  IqStoryRoute: typeof IqStoryRoute
   OmCartRoute: typeof OmCartRoute
   OmCheckoutRoute: typeof OmCheckoutRoute
   OmOffersRoute: typeof OmOffersRoute
   OmSearchRoute: typeof OmSearchRoute
-  OmStoryRoute: typeof OmStoryRoute
   AeIndexRoute: typeof AeIndexRoute
   EgIndexRoute: typeof EgIndexRoute
   IqIndexRoute: typeof IqIndexRoute
@@ -905,13 +841,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AeSearchRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/ae/story': {
-      id: '/ae/story'
-      path: '/ae/story'
-      fullPath: '/ae/story'
-      preLoaderRoute: typeof AeStoryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/eg/': {
       id: '/eg/'
       path: '/eg'
@@ -945,13 +874,6 @@ declare module '@tanstack/react-router' {
       path: '/eg/search'
       fullPath: '/eg/search'
       preLoaderRoute: typeof EgSearchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/eg/story': {
-      id: '/eg/story'
-      path: '/eg/story'
-      fullPath: '/eg/story'
-      preLoaderRoute: typeof EgStoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/iq/': {
@@ -989,13 +911,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IqSearchRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/iq/story': {
-      id: '/iq/story'
-      path: '/iq/story'
-      fullPath: '/iq/story'
-      preLoaderRoute: typeof IqStoryRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/om/': {
       id: '/om/'
       path: '/om'
@@ -1029,13 +944,6 @@ declare module '@tanstack/react-router' {
       path: '/om/search'
       fullPath: '/om/search'
       preLoaderRoute: typeof OmSearchRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/om/story': {
-      id: '/om/story'
-      path: '/om/story'
-      fullPath: '/om/story'
-      preLoaderRoute: typeof OmStoryRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/sa/': {
@@ -1078,13 +986,6 @@ declare module '@tanstack/react-router' {
       path: '/search'
       fullPath: '/sa/search'
       preLoaderRoute: typeof SaSearchRouteImport
-      parentRoute: typeof SaRoute
-    }
-    '/sa/story': {
-      id: '/sa/story'
-      path: '/story'
-      fullPath: '/sa/story'
-      preLoaderRoute: typeof SaStoryRouteImport
       parentRoute: typeof SaRoute
     }
     '/ae/c/$slug': {
@@ -1306,7 +1207,6 @@ interface SaRouteChildren {
   SaHelpRoute: typeof SaHelpRoute
   SaOffersRoute: typeof SaOffersRoute
   SaSearchRoute: typeof SaSearchRoute
-  SaStoryRoute: typeof SaStoryRoute
   SaIndexRoute: typeof SaIndexRoute
   SaCSlugRoute: typeof SaCSlugRoute
   SaInfoTopicRoute: typeof SaInfoTopicRoute
@@ -1322,7 +1222,6 @@ const SaRouteChildren: SaRouteChildren = {
   SaHelpRoute: SaHelpRoute,
   SaOffersRoute: SaOffersRoute,
   SaSearchRoute: SaSearchRoute,
-  SaStoryRoute: SaStoryRoute,
   SaIndexRoute: SaIndexRoute,
   SaCSlugRoute: SaCSlugRoute,
   SaInfoTopicRoute: SaInfoTopicRoute,
@@ -1342,22 +1241,18 @@ const rootRouteChildren: RootRouteChildren = {
   AeCheckoutRoute: AeCheckoutRoute,
   AeOffersRoute: AeOffersRoute,
   AeSearchRoute: AeSearchRoute,
-  AeStoryRoute: AeStoryRoute,
   EgCartRoute: EgCartRoute,
   EgCheckoutRoute: EgCheckoutRoute,
   EgOffersRoute: EgOffersRoute,
   EgSearchRoute: EgSearchRoute,
-  EgStoryRoute: EgStoryRoute,
   IqCartRoute: IqCartRoute,
   IqCheckoutRoute: IqCheckoutRoute,
   IqOffersRoute: IqOffersRoute,
   IqSearchRoute: IqSearchRoute,
-  IqStoryRoute: IqStoryRoute,
   OmCartRoute: OmCartRoute,
   OmCheckoutRoute: OmCheckoutRoute,
   OmOffersRoute: OmOffersRoute,
   OmSearchRoute: OmSearchRoute,
-  OmStoryRoute: OmStoryRoute,
   AeIndexRoute: AeIndexRoute,
   EgIndexRoute: EgIndexRoute,
   IqIndexRoute: IqIndexRoute,

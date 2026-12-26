@@ -11,7 +11,7 @@ const {chromium}=require("playwright");
    if(/ingest\.de\.sentry\.io\/api\/\d+\/envelope/.test(res.url())){clearTimeout(timer);resolve(res.status());}
   });
  });
- await page.goto(base+"/sa/story",{waitUntil:"load",timeout:60000});
+ await page.goto(base+"/sa/info/help",{waitUntil:"load",timeout:60000});
  await page.waitForFunction(()=>performance.getEntriesByType("resource").some(r=>r.name.includes("sentry-browser-sdk")),null,{timeout:20000});
  await page.waitForTimeout(1500);
  const label="Yawmiyati Sentry smoke test "+new Date().toISOString();

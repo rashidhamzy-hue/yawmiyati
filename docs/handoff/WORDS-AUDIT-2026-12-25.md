@@ -612,3 +612,66 @@ repository is `docs/archive/SUPPLIER-POLICIES-2026-11-20.md` (the supplier's own
 - The standalone 500 (`src/lib/error-page.ts`): it was black on grey with one link. Now the brand's colours (the tokens of
   `styles.css` as hex with their oklch values), the brand line, "try again", home, and the five stores by name; 44 px targets;
   `noindex,nofollow`; no request to any address (no stylesheet, font, picture or script file).
+
+## 11. Owner decisions of 26 December
+
+The owner's words, and what changed. Everything was done and checked locally (the stand-in, no live site, no database).
+Status: **CI-PASSED locally**, not deployed.
+
+**A. "Remove the story"** (the claim that the store began as a content space is not confirmed; rows 3.12 and decision 4 of 25 Dec).
+- Removed: the five `/<cc>/story` routes, `StoreStoryPage`, `brand-story.ts` (24 strings per store), the home page's story block
+  and its photograph, the links in the header menu, the phone menu and the footer, the sitemap entries, the llms.txt line, the
+  page's title and description (`meta.storyTitle`, `storyPageMetadata`), the analytics page type, and the "same page in your
+  store" rule for that address. The assistant, the store facts, the help page, the chooser, the 404 page and the Organization
+  structured data never told the story; a test now holds that.
+- Strings removed per store, besides the 24: `experience.storyLinkLabel`, `storyBrowseLabel`, `storyTitle`, `storyDescription`;
+  `chrome.navStory`; `meta.storyTitle`; `pages.storyCrumb`, `journeyLabel`, `altCoffee`, `altHome`, `altBeauty`, `worldAlt`,
+  `journey`, `storyTitle`, `storyIntro`, `difference`, `question`.
+- `/sa/story` (and the other four) answers **404** with the store's own "page not found" (no pattern for retired addresses
+  exists in the repository, so no redirect).
+- Home page: the two photo banners are now followed directly by the questions block. Nothing was put in the story block's place.
+- Kept: the neutral description of the store (what it sells, cash on delivery, one store per country) and the writer's
+  spelling rule «حكاية» → «قصة» in `language-rules.ts` (a rule for product pages, not a story).
+
+**B. "Delivery times from the 20 November supplier-policy file: yes, treat them as confirmed, shown as 'usually X–Y days'."**
+Source of every time: `docs/archive/SUPPLIER-POLICIES-2026-11-20.md`, confirmed by the owner on 26 Dec 2026 (rows 3.8, 3.9 and
+decision 7 are closed). One full sentence and one short form per country:
+
+| Store | Full sentence (`service.delivery`, unchanged) | Short form (`service.deliveryShort`, new) |
+|---|---|---|
+| sa | «بعد تأكيد الطلب، يصل عادةً خلال يومين إلى 3 أيام في الرياض وجدة والدمام، وخلال 4 إلى 5 أيام في بقية المناطق.» | «يصل الطلب عادةً خلال يومين إلى 5 أيام» |
+| ae | «بعد تأكيد الطلب، يصل عادةً خلال 24 إلى 48 ساعة.» | «يصل الطلب عادةً خلال 24 إلى 48 ساعة» |
+| eg | «بعد تأكيد الطلب، يصل عادةً خلال يومَي عمل في القاهرة والجيزة والإسكندرية، وخلال 3 أيام عمل في الوجه البحري والقليوبية، وخلال يومين إلى 5 أيام عمل في بقية الوجهات.» | «يصل الطلب عادةً خلال يومين إلى 5 أيام عمل» |
+| om | no time: «تختلف مدة التوصيل من ولاية إلى أخرى.» | none (empty) |
+| iq | no time: «تختلف مدة التوصيل من محافظة إلى أخرى.» | none (empty) |
+
+- The full sentences already said «عادةً» and the file's numbers; they are unchanged. The short form is the whole range of the
+  full sentence. It is shown in the delivery row of the facts box on product and set pages (`DoorFacts`); the full sentence,
+  with the city split, is in that box's fold, and stays everywhere else (home questions, policy page, help, assistant,
+  WhatsApp facts, llms.txt, store facts). Structured data keeps the same ranges (`deliveryDays`).
+
+**C. "Keep «وحقوقك النظامية محفوظة» in the Saudi returns sentence."** No change; a test holds the sentence word for word.
+
+**D. "Hashed phone to ad platforms at purchase: yes, hashed only, and say so on the privacy page."**
+- `ADS_HASHED_CONTACT=true`; `ADS_LIVE` stays `false` (nothing is sent today). The code now hashes the phone only: the hashed
+  name and country (Meta) and e-mail (Snap) were removed. Details: `docs/handoff/ADS-READINESS.md`, section 4.
+- New privacy group in all five stores (`pages.privacyGroups`), title «رقم الهاتف وقياس الإعلانات»:
+  «عندما نعلن عن المتجر على سناب شات أو ميتا (فيسبوك وإنستغرام)، نشارك مع المنصة عند إرسال طلبك رمزًا مشفّرًا لرقم هاتفك لا يمكن
+  معرفة الرقم منه، لقياس نتائج الإعلان. لا نشارك الرقم نفسه ولا الاسم ولا العنوان. ولا يحدث ذلك إلا بعد موافقتك على مشاركة أحداث
+  التسوّق مع منصات الإعلان، ويمكنك الرفض.»
+- Open: the consent prompt's line (`chrome.consentOptional`) does not mention the phone; unchanged, for the owner to decide.
+
+**E. "Top strip: yes, «الدفع نقدًا عند الاستلام»."** (`service.topStrip`; the label «الدفع عند الاستلام» stays everywhere else.)
+
+| Store | Strip | Width of the text at 320 px (288 px free) |
+|---|---|---|
+| sa | الدفع نقدًا عند الاستلام · التوصيل 28 ر.س | 208 px, one line |
+| ae | الدفع نقدًا عند الاستلام · التوصيل 19 د.إ | 198 px, one line |
+| om | الدفع نقدًا عند الاستلام · التوصيل 3 ر.ع | 194 px, one line |
+| eg | الدفع نقدًا عند الاستلام · التوصيل من 95 ج.م | 222 px, one line |
+| iq | الدفع نقدًا عند الاستلام · التوصيل 7,000 د.ع | 220 px, one line |
+
+The store chooser shows the same line under each store's name.
+
+**Counts.** 868 → 830 strings per store: 41 removed (A), 3 added (`service.deliveryShort`, the privacy group's title and text).
+Tests: `src/test/owner-decisions-2026-12-26.test.tsx`.

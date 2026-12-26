@@ -24,13 +24,9 @@ export type MarketExperience={
   beautyLinkLabel:string;
   homeLinkLabel:string;
   faqEyebrow:string;
-  storyLinkLabel:string;
-  storyBrowseLabel:string;
   searchCta:string;
   discoverTitle:string;
   collectionTitle:string;
-  storyTitle:string;
-  storyDescription:string;
   faqTitle:string;
   faqDescription:string;
   beautyTitle:string;
@@ -57,11 +53,9 @@ const build=(market:MarketCode):MarketExperience=>{
   heroDescription:"للمطبخ والبيت والتنظيف والعناية ومستلزمات الأطفال، في متجر واحد.",
   ...visual[market],
   discoverCta:"تصفّح الأقسام",discoveryNote:"للبيت والمطبخ والعناية والعائلة",beautyLinkLabel:"اكتشف منتجات العناية",homeLinkLabel:"اكتشف لمسات البيت",
-  faqEyebrow:"إجابات تهمّك",storyLinkLabel:"اقرأ قصتنا كاملة",storyBrowseLabel:"اختر ما يعجبك",searchCta:"ابحث عمّا تريد",
+  faqEyebrow:"إجابات تهمّك",searchCta:"ابحث عمّا تريد",
   discoverTitle:"تسوّق بسهولة وعلى ذوقك",
   collectionTitle:"اختيارات تناسب يومك",
-  storyTitle:"أجمل الأشياء تبدأ من التفاصيل",
-  storyDescription:"قد تكون في فنجان قهوة هادئ، أو زاوية مرتّبة في البيت، أو أداة صغيرة تسهّل يومك.",
   faqTitle:"أسئلة شائعة",faqDescription:`ما يهمّك معرفته عن الطلب والدفع والتوصيل في ${brandStore(local.name)}.`,
   beautyTitle:"لحظة عناية تستحقها",homeTitle:"تفاصيل تمنح البيت دفئًا",
   footerDescription:"للبيت والمطبخ والعناية والعائلة… اختيارات تسهّل يومك، والدفع نقدًا عند الاستلام.",

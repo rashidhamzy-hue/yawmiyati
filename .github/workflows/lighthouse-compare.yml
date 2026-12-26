@@ -32,7 +32,7 @@ jobs:
       - name: Lighthouse
         run: |
           mkdir -p lh
-          pages="sa ae eg iq sa/c/kitchen sa/story"
+          pages="sa ae eg iq sa/c/kitchen"
           for run in 1 2 3; do
             for p in $pages; do
               for v in base:8701 branch:8702; do

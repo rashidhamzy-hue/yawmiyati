@@ -68,7 +68,7 @@ export function ServiceFacts({market,className="",link=true}:{market:MarketCode;
 /**
  * The facts box of a page that sells (a product, a set): what happens at the door, in rows. How the shopper pays and the
  * confirmation call (with the country's own note where it has one: Egypt's parcel cannot be opened before payment), the
- * delivery fee and the delivery time where one is confirmed, the returns window; the full sentences and the policies page
+ * delivery fee and the usual delivery time where one is confirmed (its short form; the full sentence is in the fold), the returns window; the full sentences and the policies page
  * are one tap away. `deliveryIncluded`: this product's price includes delivery, so no fee is stated here.
  * Every line is the dictionary's own (customer-service-copy.ts). ServiceFacts above is the same facts for a page that
  * does not sell (help, delivery page, cart): a grid of four short values.
@@ -79,13 +79,15 @@ export function DoorFacts({market,deliveryIncluded=false}:{market:MarketCode;del
  return <section aria-label={shop.serviceFacts} data-service-facts="">
   <ul className="ym-card divide-y divide-border px-4 text-sm leading-6">
    <li className={row} data-fact="payment"><FACT_ICON.payment className={icon} strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{service.paymentHeading}</span><span className="block text-muted-foreground">{shop.reassureCall}</span>{service.orderNote&&<span className="block text-muted-foreground" data-order-note="">{service.orderNote}</span>}</span></li>
-   <li className={row} data-fact="delivery"><FACT_ICON.delivery className={icon} strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{/* Delivery included: a fee here would contradict the note beside the price (2 Dec 2026). */}{deliveryIncluded?shop.deliveryIncludedChip:service.shippingStrip}</span><span className="block text-muted-foreground">{service.delivery}</span></span></li>
+   <li className={row} data-fact="delivery"><FACT_ICON.delivery className={icon} strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{/* Delivery included: a fee here would contradict the note beside the price (2 Dec 2026). */}{deliveryIncluded?shop.deliveryIncludedChip:service.shippingStrip}</span><span className="block text-muted-foreground" data-delivery-time="">{service.deliveryShort||service.delivery}</span></span></li>
    <li className={row} data-fact="returns"><FACT_ICON.returns className={icon} strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{service.returnsHeading}</span><span className="block text-muted-foreground">{service.returnsShort}</span></span></li>
   </ul>
   <details className="group px-1" data-service-more="">
    <summary className="ym-link cursor-pointer list-none marker:hidden">{shop.serviceMore}<ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
    <div className="space-y-2 pb-2 text-sm leading-7 text-muted-foreground">
     {!deliveryIncluded&&<p>{service.shipping}</p>}
+    {/* The full sentence with the city split, where the row above shows the short form (owner, 26 Dec 2026). */}
+    {service.deliveryShort&&<p data-delivery-full="">{service.delivery}</p>}
     <p>{service.returns}</p>
     <p><a href={"/"+market+"/info/shipping-returns"} className="ym-link" data-policy-link="">{pc.policiesLink}</a></p>
    </div>

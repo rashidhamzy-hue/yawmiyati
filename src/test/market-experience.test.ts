@@ -15,7 +15,7 @@ describe("country-specific editorial experience",()=>{
    expect(new Set(cfg.categoryOrder).size).toBe(11);
    expect(cfg.categoryOrder.every(slug=>Object.hasOwn(cfg.categoryCaptions,slug))).toBe(true);
    expect(cfg.questions.every(q=>Boolean(q.question.trim())&&Boolean(q.answer.trim()))).toBe(true);
-   for(const field of ["discoveryNote","beautyLinkLabel","homeLinkLabel","faqEyebrow","storyLinkLabel","storyBrowseLabel"] as const){expect(cfg[field].trim().length).toBeGreaterThan(3);}
+   for(const field of ["discoveryNote","beautyLinkLabel","homeLinkLabel","faqEyebrow"] as const){expect(cfg[field].trim().length).toBeGreaterThan(3);}
   }
  });
  it("preserves established Saudi hero and localized other-market CTAs",()=>{

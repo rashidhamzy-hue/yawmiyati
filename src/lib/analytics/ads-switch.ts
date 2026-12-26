@@ -14,9 +14,12 @@
  */
 export const ADS_LIVE=false as boolean;
 /**
- * Not a second launch switch: a privacy lock under the first. The consent prompt promises "shopping events" and an
- * "anonymous id" (chrome-copy `consentOptional`); it does not mention a phone number. So the shopper's phone and name,
- * even hashed, are not sent with a Purchase until the prompt's sentence says so and this is set to `true` with it.
- * The hashing itself is built and tested (`meta-hash.ts`, `snap-hash.ts`).
+ * Not a second launch switch: a privacy lock under the first. ON since the owner's yes of 26 Dec 2026 ("Hashed phone to
+ * ad platforms at purchase: yes, hashed only, and say so on the privacy page"). What it allows, and nothing more: with a
+ * Purchase, and only for a shopper who accepted the consent prompt, the phone typed in the order form goes to OUR server,
+ * which sends its SHA-256 hash (digits with the country code) to the Conversions API of each active channel. The number
+ * itself never leaves our server, never reaches a Pixel, PostHog or a log. No name, address or e-mail is sent in any
+ * form. The privacy page says so (`pages.privacyGroups`, «رقم الهاتف وقياس الإعلانات»). While `ADS_LIVE` above is false this changes nothing:
+ * nothing is sent at all.
  */
-export const ADS_HASHED_CONTACT=false as boolean;
+export const ADS_HASHED_CONTACT=true as boolean;

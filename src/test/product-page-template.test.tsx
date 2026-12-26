@@ -144,7 +144,7 @@ describe("product page template",()=>{
    const box=c.querySelector("[data-service-facts]")!;
    expect(box.querySelector("[data-fact=payment]")!.textContent).toContain(service.paymentHeading);
    expect(box.querySelector("[data-fact=delivery]")!.textContent).toContain(service.shippingStrip);
-   expect(box.querySelector("[data-fact=delivery]")!.textContent).toContain(service.delivery);
+   expect(box.querySelector("[data-fact=delivery]")!.textContent).toContain(service.deliveryShort||service.delivery);
    expect(box.querySelector("[data-fact=returns]")!.textContent).toContain(service.returnsShort);
    // The full sentences, word for word, and the policy page are one tap away.
    expect(box.querySelector("[data-service-more]")!.textContent).toContain(service.shipping);

@@ -11,7 +11,7 @@ const B=BRAND.nameAr;
  * Service facts (payment, delivery, returns) stay in customer-service-copy.ts (M9); nothing here states a fee or a promise.
  */
 const build=(market:MarketCode)=>{
- const region=marketLocal[market].region;
+ const region=marketLocal[market].region,phone=marketLocal[market].phone;
  return {
  brand:B,loadingProducts:"جارٍ تحميل المنتجات",productDetails:"تفاصيل المنتج",
  listSeparator:"، ",cartWith:(n:number)=>"السلة، "+counted(n,NOUNS.product),
@@ -99,6 +99,16 @@ const build=(market:MarketCode)=>{
  orderNext:{confirmed:"تم تأكيد طلبك. تظهر هنا حالة الشحن عند تحديثها، وتدفع نقدًا عند الاستلام.",shipped:"شُحن طلبك، وتدفع نقدًا عند الاستلام.",
   cancelled:"أُلغي هذا الطلب ولن يُشحن.",refused:"سُجّل أن هذا الطلب لم يُستلم عند التوصيل.",returned:"سُجّل إرجاع هذا الطلب.",
   unreachable:"حاولنا الاتصال بك لتأكيد الطلب ولم نصل إليك. لا يُشحن الطلب قبل تأكيده."},
+ // Order look-up from any device (order-lookup.ts; owner, 26 Dec 2026): the order number AND the phone the order was
+ // placed with, both required. One sentence for "no such order" and "the phone is not this order's" (lookupNotFound):
+ // the page never says which of the two was wrong. No delivery time and no promise anywhere in these lines.
+ lookupTitle:"تابع طلبك",lookupIntro:"اكتب رقم الطلب ورقم "+phone+" الذي طلبت به لعرض حالة الطلب.",
+ lookupPhoneLabel:"رقم "+phone+" الذي طلبت به",lookupExample:"مثال:",
+ lookupButton:"عرض حالة الطلب",lookupLoading:"جارٍ البحث عن الطلب…",lookupAgain:"البحث عن طلب آخر",
+ lookupErrNumberRequired:"اكتب رقم الطلب",lookupErrNumber:(example:string)=>"رقم الطلب غير صحيح. مثال: "+example,lookupErrPhoneRequired:"اكتب رقم "+phone+" الذي طلبت به",
+ lookupNotFound:"لم نجد طلبًا بهذا الرقم ورقم "+phone+". تأكّد من الرقمين وحاول مرة أخرى.",
+ lookupLimited:"محاولات كثيرة في وقت قصير. حاول مرة أخرى بعد ساعة تقريبًا.",
+ lookupUnavailable:"تعذّر عرض حالة الطلب الآن. حاول مرة أخرى بعد قليل.",
  orderPriceChanged:"تغيّر مجموع الطلب. راجع المجموع الجديد ثم أرسل الطلب.",orderTryAgain:"لم نتمكن من إرسال الطلب الآن. حاول مرة أخرى بعد قليل.",
  orderItemUnavailable:"أحد منتجات طلبك لم يعد متاحًا. عدّل السلة ثم أكمل الطلب.",
  privacyOrdersTitle:"أرقام الهاتف وتأكيد الطلبات",
