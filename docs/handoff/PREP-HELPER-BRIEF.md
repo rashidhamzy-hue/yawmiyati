@@ -156,3 +156,4 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - Oman: bee venom gel 16042, lung spray 16577, BOTOX cream 16579, rehabilitation glove 16248 and compressor kit 16575 are out (sets = component_out). Knee brace 16237 is in, 11734 = its duplicate. Solar lamp 16184 = 11674, both watermarked.
 - Oman: GPS listening tracker 11379 and nail gun 11699 = licence, their sets = component_out. Foam can 11595 is in. A zipped waist shaper without a size (11742, 11744) = clothing_no_size.
 - A product whose `earlier_decision` says dearer than the market (or cannot beat it) gets `off_shelves: true` when it comes in.
+- Oman: hair oil 16929, FEG spray 17028, AirTab 07 17383, scooter 17385 and impact wrench 17506 are out (sets = component_out). In: 16726 (camera, no solar panel promised, also in its packs), 16728, 16928 (a peeler, not a chopper), 16958, 17309.
