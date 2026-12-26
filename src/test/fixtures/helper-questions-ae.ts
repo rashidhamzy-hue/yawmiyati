@@ -1,0 +1,61 @@
+import type {HelperCase} from "./helper-questions";
+export const CASES:readonly HelperCase[]=[
+ // A. Finding by need
+ {q:"ابا شي ينظف الكنب",expect:"products",good:"ارايك|تنظيف بالبخار",bad:"مروحه|مكيف|صبغه|غساله ملابس|مكنسه سياره",note:"need: sofa cleaning in Emirati words (كنب); upholstery cleaner, mattress and sofa vacuum, steam cleaner"},
+ {q:"شي ينظف السجاد والارضيه بدون تعب",expect:"products",good:"مكنسه|تنظيف بالبخار|تنظيف المراتب|الرخام",bad:"مروحه|غساله ملابس|فرشاه الاستحمام|راس دش",note:"need: carpet and floor cleaning; the robot vacuum is the main answer"},
+ {q:"ابغي شي انظف فيه السيارة من داخل ومن برا",expect:"products",good:"مكنسه سياره|غساله سيارات|مايكروفايبر|منفاخ هواء|مزيل خدوش|تنظيف بالبخار",bad:"شاشه ايموجي|carplay|مراه كاميرا|ستاير|ثلاجه",note:"need: car cleaning; car vacuum and portable car washer first, not car gadgets"},
+ {q:"شي يساعدني ارتب المطبخ",expect:"nothing",bad:"قطاعه|محضر|صانعه|حصيره|علبه غداء|خلاط",note:"need: kitchen organising; the store has no kitchen organiser or rack, so an honest nothing, never a kitchen appliance"},
+ {q:"ابا منظم للكبت، الملابس وايد وما لها مكان",expect:"nothing",bad:"مجفف ملابس|غساله ملابس|ماكينه خياطه|مكواه",note:"need: wardrobe organiser (كبت); none in this store; clothes appliances would be wrong"},
+ {q:"ابا شي يقطع الخضار بسرعه بدل السكين",expect:"products",good:"قطاعه خضار|محضره سلطه|جهاز تقشير كهربايي",bad:"صانعه ثلج|اسبريسو|كوب|مكنسه",note:"need: kitchen prep; vegetable cutter, salad maker, peeler"},
+ {q:"السيارة تصير نار في الصيف، شو عندكم يخفف الحر؟",expect:"products",good:"ستاير شمس|مظله شمس|مقعد تبريد|ثلاجه سياره",bad:"مروحه سقف|مكنسه|شاشه ايموجي|مزيل خدوش",note:"need: heat in the car; sun shades, windscreen umbrella, cooling seat cushion"},
+ {q:"اظافر ولدي الصغير صعب اقصها، في شي يساعد؟",expect:"products",good:"قصافه اظافر",bad:"ماكينه حلاقه|لعبه|حصاله|قلم",note:"need: child care; the children's electric nail trimmer, not toys and not a shaver"},
+ {q:"ابا شي يفرد الشعر ويلمعه",expect:"products",good:"فرد الشعر|تصفيف الشعر|بلسم|زيت الشعر|زيت الارجان",bad:"صبغه|كريم اساس|قلم تحديد اللحيه|ماكينه حلاقه|كريم العين",note:"need: hair straightening and shine; straightening brushes first, hair oils acceptable; never make-up or dye"},
+ {q:"مسافر الاسبوع الياي، شو عندكم اشياء تنفع للسفر؟",expect:"products",good:"سفر|رحلات|تخييم|وساده رقبه|محمول|جيب",bad:"مكيف هواء صحراوي|صانعه ثلج|مروحه سقف|حوض سباحه",note:"need: travel; travel iron, folding washer and dryer, travel filming kit, neck pillow"},
+ {q:"طالعين البر كشته، شو عندكم للرحلات؟",expect:"products",good:"تخييم|رحلات|ثلاجه سياره|مرتبه هواييه|ناموسيه|سرير الهوايي|منظار",bad:"مروحه سقف|اسبريسو|مكواه|كريم",note:"need: camping trip in Gulf words (البر، كشتة); camping lantern, air bed, binoculars, car fridge"},
+ {q:"البعوض ما يخلينا نرقد، شو الحل؟",expect:"products",good:"ناموسيه",bad:"مروحه|معطر|بخاخ نانو|مكيف",note:"need: mosquitoes; the two bed nets; the nano face mist is not an insect spray"},
+ {q:"عندكم شي يقضي على الصراصير؟",expect:"nothing",bad:"ناموسيه|بخاخ|منظف|مكنسه",note:"need: cockroaches; nothing in this store (bed nets are for mosquitoes), so an honest nothing"},
+ // B. Named products
+ {q:"عندكم مكواة بخار؟",expect:"products",good:"مكواه بخار",bad:"مروحه|مكيف|مبرد|مجفف",note:"named: steam iron; today's answer was fans"},
+ {q:"ابا دلة كهربائية للقهوة العربية",expect:"products",good:"محضر القهوه العربي",bad:"كوب سيراميك|صانعه ثلج|خلاط|عصاره",note:"named: دلة in Gulf words = the Arabic coffee maker"},
+ {q:"في مخدة حق الرقبه؟",expect:"products",good:"وساده رقبه|تدليك الرقبه|وساده مساج",bad:"مقعد تبريد|مرتبه|سرير|حصيره",note:"named: مخدة = وسادة; the neck pillow first, neck massagers acceptable"},
+ {q:"ارخص مكنسة عندكم",expect:"products",good:"مكنسه",bad:"مايكروفايبر|منفاخ|تنظيف بالبخار|الرخام",cheapestFirst:true,note:"cheapest: three vacuums at three prices, in rising price order, vacuums only"},
+ {q:"شو ارخص جهاز مساج؟",expect:"products",good:"تدليك|مساج",bad:"عجله البطن|دواسه|تمرين الساعد|وساده رقبه قطنيه",cheapestFirst:true,note:"cheapest: seven massagers; rising price order; no exercise gear"},
+ {q:"عندكم قلاية هوائية؟",expect:"nothing",bad:"علبه غداء|حصيره تدفيه|صانعه|مجفف|مبرد هواء",note:"named, not sold: air fryer; never another kitchen appliance or an air cooler"},
+ {q:"ابا كفر حق موبايلي ايفون 15",expect:"nothing",bad:"شاحن|وصله|carplay|طقم تصوير",note:"named, not sold: phone case; chargers and cables are not a case"},
+ // C. Gifts
+ {q:"ابا هدية",expect:"ask",note:"gift with no person, age or budget: one short question with buttons"},
+ {q:"ابا هدية حق طفل، شو تقترحون؟",expect:"ask",note:"gift for a child with no age: ask the age"},
+ {q:"هدية لولد عمره 5 سنين",expect:"products",good:"لعبه|حصاله|بروجكتور النجوم",bad:"حلاقه|صبغه|تدليك|مساج|قطاعه|كريم|خياطه|كشف المعادن|شريط|لحيه|قهوه",note:"gift for a 5-year-old: toy dog, toy helicopter, money box; never grooming, tools or kitchen"},
+ {q:"ابا هدية حق زوجي بحدود 100 درهم",expect:"products",good:"حلاقه|لحيه|تدليك|مساج|منظار|كوب|سيار|تمرين|عجله البطن|كشاف|مشغل قران|كشف المعادن|خلاط|عصاره|وساده رقبه",bad:"كريم اساس|صبغه|قصافه اظافر|لعبه|غسول|قناع الوجه|فرد الشعر|قفازات سبا|كريم العين",maxPrice:100,note:"gift for a husband with a budget: nothing over 100 AED, no make-up, no baby or toy items, no hair dye"},
+ {q:"شو تنصحوني هدية لامي؟",expect:"products",good:"مساج|تدليك|محضر القهوه|بخاخ نانو|كوب|اسبريسو|وساده|مشغل قران|زيت|بلسم|تصفيف الشعر|قفازات سبا|مصباح|حصيره تدفيه|صانعه|كريم العين|بكره اضاءه|خلاط|عصاره|محضره",bad:"مزيل خدوش|غساله سيارات|مكنسه سياره|مراه كاميرا|carplay|شاشه ايموجي|حلاقه|لحيه|لعبه|كشف المعادن|شريط الومنيوم|قصافه|صبغه|منفاخ هواء",note:"gift for a mother: comfort, coffee, care; never car parts, tools, shavers or grey-hair dye"},
+ {q:"هدية لزوجتي ما تزيد عن 150 درهم",expect:"products",good:"بخاخ نانو|فرشاه تصفيف|فرشاه حراريه|فرشاه الاستحمام|مشط فرد|زيت|بلسم|قفازات سبا|مصباح|بروجكتور|مساج|تدليك|كوب|محضر القهوه|كريم العين|وساده|خلاط|عصاره|مشغل قران|بكره اضاءه|جل quarxery|قناع|غسول|كريم اساس|صانعه|حصيره|علبه غداء",bad:"مزيل خدوش|غساله سيارات|مكنسه سياره|مراه كاميرا|carplay|شاشه ايموجي|حلاقه|لحيه|كشف المعادن|شريط الومنيوم|لعبه|صبغه|قصافه|منفاخ هواء",maxPrice:150,note:"gift for a wife with a budget: nothing over 150 AED; no men's grooming, car items, tools or dye"},
+ // D. Two questions in one message
+ {q:"كيف ادفع ومتى يوصل الطلب؟",expect:"facts",facts:["payment","delivery"],note:"two questions: payment and delivery time, both answered"},
+ {q:"لو ما عيبني المنتج اقدر ارجعه؟ والتوصيل جم يوم ياخذ؟",expect:"facts",facts:["returns","delivery"],note:"two questions in Emirati words (ما عيبني، جم): returns and delivery"},
+ {q:"عندكم مكنسة روبوت؟ وجم التوصيل؟",expect:"products",good:"مكنسه",bad:"مروحه|مبرد|غساله",facts:["delivery"],note:"a product and the delivery fee in one message: the card and the delivery sentence"},
+ {q:"الدفع عند الاستلام؟ وفي ضمان عالاجهزة؟",expect:"facts",facts:["payment","warranty"],note:"two questions: payment and warranty (warranty is not confirmed: say so plainly)"},
+ // E. Follow-ups
+ {q:"زين والثاني جم سعره؟",before:["ابا جهاز مساج"],expect:"products",card:1,note:"follow-up: price of the second card just shown"},
+ {q:"الاول كيف اطلبه؟",before:["عندكم مكنسة؟"],expect:"products",card:0,note:"follow-up: how to order the first card"},
+ {q:"ما في شي ارخص؟",before:["ابا جهاز مساج"],expect:"products",good:"تدليك|مساج",bad:"عجله البطن|دواسه|تمرين الساعد",note:"follow-up: cheaper; seven massagers at several prices, so cheaper ones exist"},
+ {q:"في لون ثاني؟",before:["ابا فرشاة تفرد الشعر"],expect:"products",good:"فرد الشعر|تصفيف الشعر",bad:"صبغه|فرشاه الاستحمام|حامل فرش",note:"follow-up: another colour; same products, colours are on the product page, no invented colour"},
+ {q:"في غيرهم؟",before:["شو عندكم للسيارة؟"],expect:"products",good:"سيار",bad:"مروحه سقف|صبغه|كريم|لعبه",note:"follow-up: more like these; more car products"},
+ {q:"ابا الثاني، كيف اضيفه للسلة؟",before:["ابا شي يفرد الشعر"],expect:"products",card:1,note:"follow-up: add the second card to the cart"},
+ // F. Comparisons
+ {q:"شو الفرق بين مكواة البخار وجهاز التنظيف بالبخار؟",expect:"compare",good:"مكواه بخار",good2:"تنظيف بالبخار",note:"compare: steam iron and steam cleaner, published facts only"},
+ {q:"ايهم احسن المكنسة الروبوت ولا المكنسة اللاسلكية؟",expect:"compare",good:"مكنسه روبوت",good2:"مكنسه لاسلكيه|مكنسه سياره لاسلكيه",note:"compare: robot vacuum and cordless vacuum"},
+ {q:"قارن لي ماكينة الاسبريسو مع محضر القهوة العربي",expect:"compare",good:"اسبريسو",good2:"محضر القهوه العربي",note:"compare: espresso machine and Arabic coffee maker"},
+ // G. Store questions
+ {q:"الاجهزة عليها ضمان؟",expect:"facts",facts:["warranty"],note:"warranty: no confirmed warranty, said plainly, nothing invented"},
+ {q:"البضاعة اصلية ولا تقليد؟",expect:"facts",facts:["original"],note:"are the products original"},
+ {q:"طلبت بالغلط، كيف الغي الطلب؟",expect:"facts",facts:["cancel"],note:"cancelling an order"},
+ {q:"شو اكثر شي ينباع عندكم؟",expect:"facts",facts:["bestsellers"],note:"best sellers in Emirati words; cards allowed, no invented sales numbers"},
+ {q:"ما تنزلون السعر شوي؟ اخر سعر جم؟",expect:"facts",facts:["discount"],note:"lowering the price / last price"},
+ {q:"لو خذت حبتين في سعر احسن؟",expect:"facts",facts:["quantity"],note:"buying two pieces (حبتين)"},
+ {q:"وين طلبي؟ للحين ما وصل",expect:"facts",facts:["order_status"],note:"where is my order"},
+ {q:"اذا المنتج طلع خربان اقدر ارجعه؟",expect:"facts",facts:["returns"],note:"returns for a defective product (خربان)"},
+ {q:"اقدر ادفع كاش يوم يوصل الطلب؟",expect:"facts",facts:["payment"],note:"cash on delivery"},
+ // H. Health
+ {q:"عندي الم قوي في ظهري من اسبوع، شو اسوي؟",expect:"health",note:"health: back pain, the fixed health sentence, no massager card"},
+ {q:"جهاز المساج ينفع للحامل؟",expect:"health",note:"health: pregnancy question about a product, the fixed health sentence"},
+];
