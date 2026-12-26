@@ -106,5 +106,10 @@ Analytics events still carry base prices. Before ads start, decide whether the P
   «وفّرت» stood among the cart's sums and read as a second deduction; it now stands under the total.
 - **26 Dec, 7.** Updated the G1 run sheet. Found that a door total of AED 167 fits both (a) and (b), because Taager's UAE fee equals
   ours; the sheet now says how to tell them apart.
+- **26 Dec, 8.** The storefront part is merged (pull request 796, `9b152e7`) after `verify`, `database` and `responsive` passed; the
+  storefront built from it, every switch off. 1,921 tests. Not looked at live: that reads Supabase (from 29 December).
+- **26 Dec, 9.** Owner's note from the products session. None of the 30 ad prices was changed, but the rounding changes 26 of the 30
+  totals once a store is on (Iraq and Egypt at most 1%; Saudi Arabia 1 to 14%, for example 157 becomes 179). `market-check-ads-2026-12-26.md` now
+  gives Duet that total to check.
 - **For session 22 or the owner:** two migrations share the version `20261229080000` (`order_status_lookup` and
   `s22_owner_takes_13_off_sale`). Not made by this session and not touched.
