@@ -132,3 +132,8 @@ The working copy is outside the repository (it holds supplier costs) and is neve
 41. **Publishing starts only on the owner's message on 29 December.**
 42. **Totals now (they replace line 34)**: 3,093 decided, 1,903 ready, 1,190 out; 17 held back (Saudi Arabia 9, UAE 7, Egypt 1), so 1,886 can be published: Egypt 435,
     Saudi Arabia 1,044, Iraq 243, Oman 92, UAE 72.
+43. **26 December, ads plan** (`docs/handoff/ADS-PLAN-2026-12-26.md`), made from the saved copy with no Supabase read. The 120 winners of both files matched per country: 41 on sale,
+    9 ready, 11 with a small fix, 15 only a different product, 44 not sellable. This replaces line 40: the match is done. Ten ad candidates each for Iraq, Saudi Arabia and
+    Egypt with the offer and three scripts each (90). All ten Saudi ones meet the ad floor at today's prices, two in Iraq and two in Egypt; the other 16 need a price the owner approves.
+44. **Iraq delivery** (same file, section 7): prices do not include the 7,000 IQD today. Recommended: one delivered price for the ten candidates only. Nothing applied; the owner decides.
+45. **To check before publishing**: Egypt 9402 (one Taager photo says "without car jump starter") and Iraq 21794 (Taager's text describes a pet brush).
