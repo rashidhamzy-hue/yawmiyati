@@ -267,12 +267,13 @@ describe("the Worker's answer (/api/public/view/<kind>)",()=>{
 describe("no page reads the whole catalogue",()=>{
  const root=process.cwd(),read=(p:string)=>readFileSync(join(root,p),"utf8");
  const files=(dir:string):string[]=>readdirSync(join(root,dir),{withFileTypes:true}).flatMap(e=>e.isDirectory()?files(dir+"/"+e.name):/\.tsx?$/.test(e.name)?[dir+"/"+e.name]:[]);
- it("only the cart and the assistant (when it is opened) still ask for it; every other page asks for a view",()=>{
+ it("nobody asks for it: every page, the cart and the opened assistant ask for a view (26 Dec 2026)",()=>{
   const pages=[...files("src/components"),...files("src/routes"),"src/lib/store/ApprovedProductExperience.tsx"];
   const whole=pages.filter(p=>/\b(useStoreCatalog|loadStoreCatalog|fetchPublicCatalog)\s*\(/.test(read(p))).sort();
-  // ShopCartPage: the cart's own lines (not changed here). ShoppingAssistant: only once the shopper opens it.
-  expect(whole).toEqual(["src/components/store/ShopCartPage.tsx","src/components/store/ShoppingAssistant.tsx"]);
-  for(const p of ["src/components/store/MarketPreview.tsx","src/components/store/ApprovedCategoryProductGrid.tsx","src/components/store/StoreSearchOverlay.tsx","src/components/store/StoreOffersPage.tsx","src/components/store/StoreProductPage.tsx","src/components/store/FreeDelivery.tsx","src/lib/store/ApprovedProductExperience.tsx"])
+  // The whole catalogue is read in the browser only inside the fallback (catalog-view-client.ts), when a view fails.
+  expect(whole).toEqual([]);
+  expect(read("src/components/store/ShopCartPage.tsx")).toMatch(/useCartRows\(/);expect(read("src/lib/store/catalog-view-client.ts")).toMatch(/readCatalogView\(market,"cart",query/);
+  for(const p of ["src/components/store/ShoppingAssistant.tsx","src/components/store/MarketPreview.tsx","src/components/store/ApprovedCategoryProductGrid.tsx","src/components/store/StoreSearchOverlay.tsx","src/components/store/StoreOffersPage.tsx","src/components/store/StoreProductPage.tsx","src/components/store/FreeDelivery.tsx","src/lib/store/ApprovedProductExperience.tsx"])
    expect(read(p),p).toMatch(/readCatalogView\(|useCatalogRows\(/);
  });
  it("the search and offers routes never seed the catalogue, and the search sheet waits for the typing to stop",()=>{

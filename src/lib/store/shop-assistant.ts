@@ -78,7 +78,42 @@ export function toAssistantProducts(rows:readonly PublicListing[]):AssistantProd
  * Policy questions are answered with the store's own published sentences, word for word. Product questions return
  * real published products (as cards) or an honest "nothing fits". It never states an amount of its own.
  */
-export function assistantAnswer(question:string,market:MarketCode,rows:readonly PublicListing[],freeDeliveryMinor:number|null=null,page:AssistantPageFacts|null=null,listed:readonly string[]|null=null):AssistantAnswer{
+const OFFER_WORDS=/عرض|عروض|خصم|تخفيض|offer|discount|sale/i,PICKS=4;
+/** The product a product page's own button asks about («أخبرني أكثر عن: …»): the catalogue row with exactly that title. */
+const askedProduct=(q:string,market:MarketCode,rows:readonly PublicListing[])=>{const title=q.slice(assistantCopy(market).productQuestionLead.length).trim();return rows.find(r=>r.title.trim()===title);};
+/** The products that answer a question by name, need or budget (the rules shared with the paid path), best first. */
+function foundProducts(q:string,market:MarketCode,rows:readonly PublicListing[]):PublicListing[]{
+ const bySlug=new Map(rows.map(r=>[r.slug,r]));
+ return searchProducts(q,toAssistantProducts(rows),markets[market].minorDigits,PICKS).map(p=>bySlug.get(p.slug)!).filter(Boolean);
+}
+/** The store's offers the assistant may show when asked for offers: never a "not featured" product. */
+const offerPicks=(rows:readonly PublicListing[])=>featuredOnly(rows).filter(r=>r.offer||r.sale||r.kind==="bundle").slice(0,PICKS);
+/**
+ * The only products an answer to this question can show (26 Dec 2026): the Worker sends these instead of the browser
+ * reading the whole catalogue (catalog-views.ts, "assistant"). In the catalogue's own order, so `assistantAnswer` gives
+ * the same answer from them as from the whole catalogue (src/test/assistant-view.test.ts). A health question gets none.
+ */
+export function assistantRows(question:string,market:MarketCode,rows:readonly PublicListing[]):PublicListing[]{
+ const q=question.trim();
+ if(!q||q.length>MAX_QUESTION||asksForHealthAdvice(q))return [];
+ if(q.startsWith(assistantCopy(market).productQuestionLead)){const own=askedProduct(q,market,rows);return own?[own]:[];}
+ const found=new Set(foundProducts(q,market,rows));
+ if(found.size)return rows.filter(r=>found.has(r));
+ return OFFER_WORDS.test(q)?offerPicks(rows):[];
+}
+/**
+ * Whether the answer may show products at all. Payment, delivery, returns, a health question and a question about the
+ * open page are answered from the published sentences alone: for those nothing about the catalogue is asked.
+ */
+export function assistantNeedsProducts(question:string,market:MarketCode,page:AssistantPageFacts|null=null):boolean{
+ const q=question.trim();
+ if(!q||q.length>MAX_QUESTION||asksForHealthAdvice(q))return false;
+ if(q.startsWith(assistantCopy(market).productQuestionLead))return true;
+ const dry=assistantAnswer(q,market,[],null,page).intent;
+ return dry==="products"||dry==="other";
+}
+/** `stocked`: the store holds products at all (known to the caller when `rows` is only the part an answer needs). */
+export function assistantAnswer(question:string,market:MarketCode,rows:readonly PublicListing[],freeDeliveryMinor:number|null=null,page:AssistantPageFacts|null=null,listed:readonly string[]|null=null,stocked:boolean=rows.length>0):AssistantAnswer{
  const copy=assistantCopy(market),service=customerServiceCopy[market],path="/"+market,q=question.trim();
  const done=(intent:Intent|"page",text:string,products:PublicListing[]=[],links:AssistantLink[]=[]):AssistantAnswer=>({intent,text,products,links});
  const help={href:path+"/info/help",label:copy.helpLink},human=humanLink(market);
@@ -89,7 +124,7 @@ export function assistantAnswer(question:string,market:MarketCode,rows:readonly 
  // paid model is never asked (owner, 25 Dec 2026). It comes before everything, also before the product page's own button.
  if(asksForHealthAdvice(q))return done("health",copy.healthAnswer);
  const leads={box:copy.pageBoxLead,use:copy.pageUseLead,spec:copy.pageSpec,unknown:copy.pageUnknown};
- if(q.startsWith(copy.productQuestionLead)){const title=q.slice(copy.productQuestionLead.length).trim(),own=rows.find(r=>r.title.trim()===title);
+ if(q.startsWith(copy.productQuestionLead)){const title=q.slice(copy.productQuestionLead.length).trim(),own=askedProduct(q,market,rows);
   // On the product's own page the answer is what the page says about it (10 Dec 2026), not only where to look.
   const about=page&&page.title.trim()===title?pageAnswer("ما هو "+title,page,leads):null;
   return done(about&&about.kind!=="unknown"?"page":"products",about&&about.kind!=="unknown"?about.text:copy.aboutThisProduct,own?[own]:[]);}
@@ -106,14 +141,12 @@ export function assistantAnswer(question:string,market:MarketCode,rows:readonly 
  // A question about the product on screen: from the page's verified facts, or "the page does not say". Payment, delivery
  // and returns were answered above from the market's facts. A "page" answer is final: the paid model is not asked.
  if(page&&asksAboutThisProduct(q)){const a=pageAnswer(q,page,leads);return done("page",a.text,[],a.kind==="unknown"?[{href:path+"/p/"+encodeURIComponent(page.slug),label:copy.pageLink},help]:[]);}
- const bySlug=new Map(rows.map(r=>[r.slug,r]));
- const found=searchProducts(q,toAssistantProducts(rows),facts.minor_digits,4).map(p=>bySlug.get(p.slug)!).filter(Boolean);
+ const found=foundProducts(q,market,rows);
  const budget=parseBudget(q,facts.minor_digits).max_minor;
  if(found.length)return done("products",budget?copy.foundInBudget(formatMoney(budget,facts)):copy.found(found.length),found);
- if(/عرض|عروض|خصم|تخفيض|offer|discount|sale/i.test(q)){
-  const offers=featuredOnly(rows).filter(r=>r.offer||r.sale||r.kind==="bundle").slice(0,4);
-  return done("products",copy.offersLead,offers,[{href:path+"/offers",label:copy.offersLink}]);
+ if(OFFER_WORDS.test(q)){
+  return done("products",copy.offersLead,offerPicks(rows),[{href:path+"/offers",label:copy.offersLink}]);
  }
- if(intent==="products")return done(intent,budget?copy.nothingInBudget(formatMoney(budget,facts)):rows.length?copy.nothingFits+" "+copy.askMore:copy.nothingFits,[],[{href:path+"/search",label:chromeCopy(market).navAll}]);
+ if(intent==="products")return done(intent,budget?copy.nothingInBudget(formatMoney(budget,facts)):stocked?copy.nothingFits+" "+copy.askMore:copy.nothingFits,[],[{href:path+"/search",label:chromeCopy(market).navAll}]);
  return done("other",copy.dontKnow,[],[help]);
 }

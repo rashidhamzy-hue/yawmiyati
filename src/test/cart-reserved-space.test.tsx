@@ -12,6 +12,7 @@ const id=(n:number)=>`11111111-1111-4111-8111-${String(n).padStart(12,"0")}`;
 const rows:PublicListing[]=Array.from({length:12},(_,i)=>({listing_id:id(i),slug:"item-"+i,title:"منتج "+i,price_minor:"9000",currency:"SAR",image:null} as unknown as PublicListing));
 const catalog=vi.hoisted(()=>({state:"loading" as "loading"|"ready",checkout:null as null|(()=>Promise<boolean>)}));
 vi.mock("@/lib/store/store-catalog",()=>({catalogConfig:{origin:"https://x.supabase.co",key:"pk"},useStoreCatalog:()=>catalog.state==="ready"?{state:"ready",rows}:{state:"loading"},byRank:(r:unknown)=>r,loadStoreCatalog:async()=>rows}));
+vi.mock("@/lib/store/catalog-view-client",async(orig)=>({...(await orig<typeof import("@/lib/store/catalog-view-client")>()),useCartRows:()=>catalog.state==="ready"?{state:"ready",rows,gap:0}:{state:"loading"}}));
 vi.mock("@/lib/store/store-offers",async(orig)=>({...(await orig<typeof import("@/lib/store/store-offers")>()),useStoreOffers:()=>({free_delivery:null,delivery_included:[],bundles:[]})}));
 vi.mock("@/lib/store/order-client",async(orig)=>({...(await orig<typeof import("@/lib/store/order-client")>()),fetchCheckoutState:()=>catalog.checkout?catalog.checkout():Promise.resolve(false)}));
 vi.mock("@/lib/store/owner-session",async(orig)=>({...(await orig<typeof import("@/lib/store/owner-session")>()),fetchOwnerTestMode:async()=>false}));

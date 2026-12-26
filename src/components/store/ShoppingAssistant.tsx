@@ -5,13 +5,13 @@ import {useEffect,useRef,useState,type FormEvent} from "react";
 import {Check,MessageCircle,Plus,Send,ShieldCheck,X} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
-import {assistantAnswer,countryName,humanLink,marketGreeting,type AssistantLink,type AssistantMessage} from "@/lib/store/shop-assistant";
+import {assistantAnswer,assistantNeedsProducts,countryName,humanLink,marketGreeting,type AssistantLink,type AssistantMessage} from "@/lib/store/shop-assistant";
 import {assistantCopy} from "@/lib/store/assistant-copy";
 import {ASSISTANT_EVENT} from "@/lib/store/assistant-open";
 import {scrollBehavior,trapTab} from "@/lib/store/a11y";
 import {productMediaPath} from "@/lib/store/product-media";
 import {addToCart} from "@/lib/store/shop-cart";
-import {useStoreCatalog} from "@/lib/store/store-catalog";
+import {readCatalogView} from "@/lib/store/catalog-view-client";
 import {useStoreOffers} from "@/lib/store/store-offers";
 import {useListedSections} from "@/lib/store/listed-sections";
 import {track} from "@/lib/analytics/analytics";
@@ -59,11 +59,12 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  const [messages,setMessages]=useState<AssistantMessage[]>([{role:"assistant",text:marketGreeting(market)}]);
  const [draft,setDraft]=useState(""),[busy,setBusy]=useState(false);
  const scrollRef=useRef<HTMLDivElement>(null),inputRef=useRef<HTMLInputElement>(null),abortRef=useRef<AbortController|null>(null),queued=useRef("");
- // The catalogue the assistant recommends from: this page's rows when it has them, else the market's released catalogue.
- // Nothing is fetched until she opens the assistant, and never in the local preview catalogue.
+ // What the assistant recommends from: this page's rows when it has them; else, for each question that may be answered
+ // with products, only the products that answer it, asked from the store ("assistant" view, 26 Dec 2026; before: the whole
+ // released catalogue, read when the assistant was opened). Nothing is fetched until the shopper opens the assistant, a
+ // question about payment, delivery, returns or health asks for no product at all, and never in the local preview catalogue.
  const live=open&&!previewCatalogActive();
- const catalog=useStoreCatalog(market,live&&!products.length),offers=useStoreOffers(market,live);
- const rows=products.length?products:catalog.state==="ready"?catalog.rows:[];
+ const offers=useStoreOffers(market,live);
  // The sections the assistant names are the ones the store lists (the header and the home strip show the same ones).
  const listed=useListedSections(market);
  useEffect(()=>{const el=scrollRef.current;if(el&&typeof el.scrollTo==="function")el.scrollTo({top:el.scrollHeight,behavior:scrollBehavior()});},[messages,busy]);
@@ -99,14 +100,23 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
   // The free, exact answer first; the paid model only improves product advice and is never needed for policies.
   // The open product page's facts count only while that page is on screen.
   const page=assistantPage(),onPage=page&&decodeURIComponent(window.location.pathname).endsWith("/p/"+page.slug)?page:null;
-  const local=assistantAnswer(question,market,rows,offers.free_delivery?.threshold_minor??null,onPage,listed.map(s=>s.name));
+  let rows:readonly PublicListing[]=products,stocked=products.length>0;
+  if(!products.length&&!previewCatalogActive()&&assistantNeedsProducts(question,market,onPage)){
+   // A failed read is "no products to show": the answer then says so honestly, as it did while the catalogue was unread.
+   try{const view=await readCatalogView(market,"assistant",{q:question},{kept:true});rows=view.rows;stocked=view.stocked;}catch{/* answered without products */}
+   if(controller.signal.aborted)return;
+  }
+  const local=assistantAnswer(question,market,rows,offers.free_delivery?.threshold_minor??null,onPage,listed.map(s=>s.name),stocked);
   let answer:AssistantMessage={role:"assistant",text:local.text,products:local.products,links:local.links},paid=false;
   if(apiEnabled&&!previewCatalogActive()&&(local.intent==="products"||local.intent==="other")){
    try{
     const pageTitle=(productPage??/\/(p|set)\/[^/]+\/?$/.test(window.location.pathname))?document.querySelector("main h1")?.textContent??null:null;
     const server=await requestAssistance(question,market,history,pageTitle,AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]));
     if(server){
-     const bySlug=new Map(rows.map(r=>[r.slug,r])),human=humanLink(market);
+     // The paid answer names products by slug: this page's rows, or exactly those products read from the store.
+     const named=[...new Set([...server.products,...(server.add_to_cart?[server.add_to_cart]:[])])];
+     const known=products.length||!named.length?products:(await readCatalogView(market,"rows",{slugs:named},{kept:true}).catch(()=>({rows:[] as PublicListing[]}))).rows;
+     const bySlug=new Map(known.map(r=>[r.slug,r])),human=humanLink(market);
      answer={role:"assistant",text:server.reply,products:server.products.map(s=>bySlug.get(s)).filter((r):r is PublicListing=>!!r),addSlug:server.add_to_cart,
       links:server.handover&&human?[{href:human,label:copy.humanLink,external:true}]:[]};paid=true;
     }

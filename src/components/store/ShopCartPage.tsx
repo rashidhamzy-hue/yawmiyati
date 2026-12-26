@@ -1,10 +1,12 @@
 import {CatalogUnavailable} from "./CatalogUnavailable";
-import {useEffect,useMemo,useState} from "react";
+import {useEffect,useMemo,useRef,useState} from "react";
 import {ArrowLeft,ChevronDown,Minus,Plus,RotateCcw,ShieldCheck,Tag,Trash2} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {fetchPublicProductPage,formatPrice,type PublicListing} from "@/lib/store/public-catalog";
 import {productMediaPath} from "@/lib/store/product-media";
-import {catalogConfig,useStoreCatalog} from "@/lib/store/store-catalog";
+import {catalogConfig} from "@/lib/store/store-catalog";
+import {useCartRows} from "@/lib/store/catalog-view-client";
+import {CART_ADD_ONS,type CartQuery} from "@/lib/store/catalog-views";
 import {useStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
 import {MAX_LINES,MAX_LINE_QUANTITY,cartCount,clearCart,lineId,priceForQuantity,setLineQuantity,useShopCart,type CartLine,type QuantityOffer} from "@/lib/store/shop-cart";
 import {fetchCheckoutState,rememberPlacedOrder,submitCodOrder} from "@/lib/store/order-client";
@@ -73,7 +75,7 @@ const destKey=(market:MarketCode)=>"yawmiyati.destination."+market;
 export const CART_AREA="min-h-[calc(100svh-4rem)]";
 /** The cart page's frame, shared by the waiting block and the cart itself: the same box, so the swap moves nothing. */
 export const CART_FRAME="mx-auto max-w-5xl px-4 pt-6 sm:px-6 md:pb-12 lg:px-8 "+CART_AREA;
-/** How long the cart's lines wait for the "is ordering open" answer once the prices are in. */
+/** How long the cart's lines wait for the "is ordering open" answer (and their own quantity offers) once the prices are in. */
 export const CART_WAIT_MS=1500;
 /** A cart cannot hold more lines than this (MAX_LINES); the waiting block draws one bar per stored line. */
 export const cartSkeletonLines=(stored:number)=>Math.min(MAX_LINES,Math.max(1,Math.floor(stored)||1));
@@ -91,10 +93,23 @@ export function CartSkeleton({lines,type}:{lines:number;type:"cart"|"checkout"})
  </section>;
 }
 
+const NO_ROWS:readonly PublicListing[]=[];
+/** What the cart asks the store for: its lines' products and its sets' pieces (never the whole catalogue). */
+export function cartQuery(lines:readonly CartLine[],bundles:readonly StoreBundle[],gap:bigint=0n):CartQuery{
+ const ids=[...new Set(lines.flatMap(l=>l.kind==="item"?[l.listing_id]:[]))].sort().slice(0,60);
+ const pieces=[...new Set(lines.flatMap(l=>l.kind==="bundle"?bundles.find(b=>b.id===l.bundle_id)?.items.map(i=>i.listing_id)??[]:[]))].filter(id=>!ids.includes(id)).sort().slice(0,60);
+ return {ids,pieces,gap:gap>0n&&gap<=BigInt(Number.MAX_SAFE_INTEGER)?Number(gap):0};
+}
 export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"checkout"}){
  const copy=shopCopy(market),service=customerServiceCopy[market],path="/"+market;
  // The stored cart from the first render (this part is drawn only in the browser): the waiting block shows its lines.
- const cart=useShopCart(market,true),catalog=useStoreCatalog(market),offers=useStoreOffers(market),lineOffers=useLineOffers(market,cart.lines);
+ const cart=useShopCart(market,true),offers=useStoreOffers(market),lineOffers=useLineOffers(market,cart.lines);
+ // Only the cart's own products are read, with its three suggestions (26 Dec 2026; before: the whole catalogue, 33
+ // requests at 3,200 products). `gap`: how far the cart is from free delivery, known once the lines are priced; the
+ // suggestions that close it are asked for then, and the ones on screen stay until they arrive.
+ const [gap,setGap]=useState(0n);
+ const query=useMemo(()=>cartQuery(cart.lines,offers.bundles,gap),[cart.lines,offers.bundles,gap]);
+ const catalog=useCartRows(market,query);
  const [destination,setDestination]=useState<string>("");
  const [formValid,setFormValid]=useState(false);
  // Order submission (G3): the button works only while the owner has it switched on for this market.
@@ -114,8 +129,12 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const canOrder=checkoutOn===true||ownerTest,orderingOff=checkoutOn===false&&!ownerTest;
  // The lines also wait for that answer, because it decides the line above them ("ordering opens soon"): arriving after
  // the lines it pushed them down (layout shift 0.06 on a phone). Never for long: CART_WAIT_MS after the prices are in.
- const [waited,setWaited]=useState(false);
- useEffect(()=>{if(catalog.state==="loading"||checkoutOn!==null)return;const t=window.setTimeout(()=>setWaited(true),CART_WAIT_MS);return()=>window.clearTimeout(t);},[catalog.state,checkoutOn]);
+ // They wait the same way for the lines' own quantity offers, which add a line under a product ("add a second and
+ // save"): the cart's rows now arrive before them (26 Dec 2026: one small request instead of the whole catalogue), and
+ // that line arriving late pushed the lines below it down (layout shift 0.045 on a phone with three lines).
+ const offersIn=cart.lines.every(l=>l.kind!=="item"||lineOffers.has(l.listing_id)),settled=checkoutOn!==null&&offersIn;
+ const [waited,setWaited]=useState(false),drawn=useRef(false);
+ useEffect(()=>{if(catalog.state==="loading"||settled)return;const t=window.setTimeout(()=>setWaited(true),CART_WAIT_MS);return()=>window.clearTimeout(t);},[catalog.state,settled]);
  // Nobody reaches a dead button: with ordering off the order page sends her back to the cart, which says so calmly.
  useEffect(()=>{if(type==="checkout"&&orderingOff)window.location.replace(path+"/cart");},[type,orderingOff,path]);
  const regions=orderRegions(market);
@@ -124,24 +143,35 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  // The "complete your details" line goes away by itself once nothing is missing.
  const nothingMissing=formValid&&(!regions.length||regions.some(r=>r.value===destination));
  useEffect(()=>{if(nothingMissing)setNotice(n=>n===copy.orderFixFields?null:n);},[nothingMissing]); // eslint-disable-line react-hooks/exhaustive-deps
- const rows=catalog.state==="ready"?catalog.rows:[];
+ const rows=catalog.state==="ready"?catalog.rows:NO_ROWS;
  const priced=useMemo(()=>priceCart(cart.lines,rows,offers.bundles,lineOffers),[cart.lines,rows,offers.bundles,lineOffers]);
  // One floating thing at a time: while the order bar is shown it replaces the tab bar; with ordering off the tab bar stays.
  const hasOrderBar=canOrder&&cart.lines.length>0;
  useEffect(()=>{if(!hasOrderBar)return;document.body.classList.add("yawmiyati-order-bar");return()=>document.body.classList.remove("yawmiyati-order-bar");},[hasOrderBar]);
  const fd=useMemo(()=>freeDeliveryState(priced.lines,offers,lineOffers,priced.blocked),[priced,offers,lineOffers]);
+ // (The order page shows no suggestions: it never asks a second time.)
+ const left=type==="cart"&&catalog.state==="ready"&&fd.offered&&!fd.free?fd.left:0n;
+ useEffect(()=>{if(catalog.state==="ready")setGap(left);},[catalog.state,left]);
+ // The first suggestions shown are the ones chosen for this cart's distance to free delivery; after that the ones on
+ // screen stay until the next answer is in (nothing is swapped under the shopper's eyes on the way in).
+ const suggested=useRef(false);
+ if(catalog.state==="ready"&&gap===left&&catalog.gap===query.gap)suggested.current=true;
  // Funnel + order value with and without free delivery (the brain uses it to tune the threshold later). No personal data.
  const ready=catalog.state==="ready",subtotalText=priced.subtotal.toString(),usesOffer=priced.saving>0n,hasSet=cart.lines.some(l=>l.kind==="bundle");
  useEffect(()=>{if(ready&&cart.lines.length)track(type==="checkout"?"checkout_viewed":"cart_viewed",{market,lines:cart.lines.length,value_minor:subtotalText,slugs:cart.lines.map(l=>l.slug),quantity:cartCount(cart),
   free_delivery:fd.free,free_delivery_why:fd.why??"",free_delivery_offered:fd.offered,quantity_offer:usesOffer,set:hasSet});},[type,market,cart.lines.length,ready,subtotalText,fd.free,fd.why,fd.offered,usesOffer,hasSet]);
- if(catalog.state==="loading"||(checkoutOn===null&&!waited))return <CartSkeleton lines={cart.lines.length} type={type}/>;
+ // Once the cart has been drawn it stays drawn: a product added from the suggestions is priced in place.
+ if(catalog.state==="loading"||(!drawn.current&&!settled&&!waited))return <CartSkeleton lines={cart.lines.length} type={type}/>;
  if(catalog.state==="error")return <section className="mx-auto max-w-3xl px-4 py-10"><CatalogUnavailable market={market} level="h1" onRetry={catalog.retry}/></section>;
+ drawn.current=true;
  const fee=deliveryFee(market,destination);
  // Free delivery comes only from owner-approved rules: a product with delivery in its price, or enough ELIGIBLE products.
  const free=fd.free;
  const total=free?priced.subtotal:fee===null?null:priced.subtotal+BigInt(fee);
  const inCartRows=priced.lines.flatMap(p=>p.row?[p.row]:[]);
- const addOns=cartAddOns(inCartRows,rows,3,fd.offered&&!fd.free?fd.left:0n);
+ // The suggestions are chosen for the distance to free delivery the rows were asked with (the same answer the Worker
+ // chose from the whole catalogue); a new distance asks again, and these stay until that answer is in.
+ const addOns=type==="cart"&&suggested.current?cartAddOns(inCartRows,rows,CART_ADD_ONS,BigInt(catalog.gap)):[];
  const regionChosen=!regions.length||regions.some(r=>r.value===destination);
  const canSend=canOrder&&!priced.blocked&&!sending;
  const canSubmit=canOrder&&formValid&&!!form&&!priced.blocked&&total!==null&&regionChosen&&!sending;
