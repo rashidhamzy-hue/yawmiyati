@@ -137,3 +137,10 @@ The working copy is outside the repository (it holds supplier costs) and is neve
     Egypt with the offer and three scripts each (90). All ten Saudi ones meet the ad floor at today's prices, two in Iraq and two in Egypt; the other 16 need a price the owner approves.
 44. **Iraq delivery** (same file, section 7): prices do not include the 7,000 IQD today. Recommended: one delivered price for the ten candidates only. Nothing applied; the owner decides.
 45. **To check before publishing**: Egypt 9402 (one Taager photo says "without car jump starter") and Iraq 21794 (Taager's text describes a pet brush).
+46. **26 December, owner's decisions**: market check approved for the 16 new ad prices (Duet, 3 to 8 January); the ten Iraqi delivered prices approved as a plan but switched off until a test order proves
+    that Taager does not charge the shopper delivery again; Saudi 21983, 18150, 4319 and 21799 lead with the single price.
+47. **Written**: `LAUNCH-PLAN.md`; `market-check-ads-2026-12-26.md` (30 rows for Duet); `session-22/iq-delivery-included.sql` (outside `supabase/migrations/`, refuses to run until switched on). The SQL was
+    tested on the local database with 2 made-up products, rolled back: it refuses while off, sets one price and one pair, skips a price that moved, changes nothing on a second run, and undoes itself.
+    Not built: the nightly price step does not yet keep an approved price or the delivery setting, and counts no delivery fee in a pair. Needed before the new prices go live.
+48. **The 30 new Saudi winners** (`duet-winning-products-saudi-2026-12-26.md`) are in the ads plan: 12 on sale, 4 ready, 8 only a different product, 6 not sellable. The ten candidates stay; 21178 is a new reserve.
+49. No Supabase read today for this. **Session 22 stops here until the owner's message on 29 December.**
