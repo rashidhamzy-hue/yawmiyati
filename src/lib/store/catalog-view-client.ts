@@ -16,7 +16,7 @@ import {throughWorker} from "./public-read";
 import {catalogConfig,loadStoreCatalog,byRank,type CatalogState} from "./store-catalog";
 import {previewCatalogActive} from "./offer-source";
 import {usePageSeed} from "./page-seed";
-import {computeView,viewParams,type RowsView,type SearchView,type SectionView,type SectionsView,type ViewAnswer,type ViewKind,type ViewQuery} from "./catalog-views";
+import {computeView,viewParams,type AssistantView,type CartQuery,type RowsView,type SearchView,type SectionView,type SectionsView,type ViewAnswer,type ViewKind,type ViewQuery} from "./catalog-views";
 
 const VIEW_TIMEOUT_MS=8000;
 const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
@@ -50,6 +50,10 @@ export function parseViewAnswer<K extends ViewKind>(kind:K,body:unknown,market:M
   if(typeof slug!=="string"||!count(page)||!count(total)||!count(offerCount)||!count(listed)||!record(body["subs"]))throw Error("Invalid view response");
   for(const [id,n] of Object.entries(body["subs"]))if(/^[a-z0-9_-]{1,40}$/.test(id)&&count(n))subs[id]=n;
   return done({slug,page,total,offerCount,listed,subs,rows:parseRows(body["rows"],market,48)} satisfies SectionView);
+ }
+ if(kind==="assistant"){
+  if(typeof body["stocked"]!=="boolean")throw Error("Invalid view response");
+  return done({rows:parseRows(body["rows"],market,8),stocked:body["stocked"]} satisfies AssistantView);
  }
  return done({rows:parseRows(body["rows"],market)} satisfies RowsView);
 }
@@ -145,3 +149,29 @@ export function useCatalogRows<K extends "home"|"related"|"rows"|"offers">(marke
  return held.id===id?held.state:{state:"loading"};
 }
 const sameList=(a:readonly PublicListing[],b:readonly PublicListing[])=>a.length===b.length&&JSON.stringify(a)===JSON.stringify(b);
+
+export type CartRowsState={state:"loading"}|{state:"error";retry:()=>void}|{state:"ready";rows:PublicListing[];
+ /** The distance to free delivery these rows were asked with: the suggestions among them were chosen for it. */
+ gap:number};
+/**
+ * The cart page's part of the catalogue ("cart": its lines' products, its sets' pieces, its three suggestions), instead
+ * of the whole catalogue (26 Dec 2026). Once an answer is on screen it stays there while the next one is read (a
+ * quantity changed, a suggestion added, free delivery came closer): the lines never go back to the waiting block, and
+ * a failed re-read changes nothing. Only the first read can end in "error".
+ */
+export function useCartRows(market:MarketCode,query:CartQuery):CartRowsState{
+ const [attempt,setAttempt]=useState(0);
+ const id=viewParams("cart",query).toString(),empty=!query.ids?.length&&!query.pieces?.length,gap=query.gap??0;
+ const [held,setHeld]=useState<{market:MarketCode;state:CartRowsState}>({market,state:{state:"loading"}});
+ const retry=useCallback(()=>setAttempt(n=>n+1),[]);
+ useEffect(()=>{
+  const {origin,key}=catalogConfig;
+  if(empty||!origin||!key){setHeld({market,state:{state:"ready",rows:[],gap}});return;}
+  let live=true;
+  setHeld(now=>now.market===market&&now.state.state==="ready"?now:{market,state:{state:"loading"}});
+  readCatalogView(market,"cart",query,{kept:true}).then(v=>{if(live)setHeld({market,state:{state:"ready",rows:v.rows,gap}});})
+   .catch(()=>{if(live)setHeld(now=>now.market===market&&now.state.state==="ready"?now:{market,state:{state:"error",retry}});});
+  return()=>{live=false;};
+ },[market,id,empty,attempt,retry]); // eslint-disable-line react-hooks/exhaustive-deps
+ return held.market===market?held.state:{state:"loading"};
+}

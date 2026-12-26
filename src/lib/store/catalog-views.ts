@@ -22,9 +22,10 @@ import {SECTION_PAGE,isSectionSort,onOffer,sortSection,type SectionSort} from ".
 import {subSectionOf} from "./sub-sections";
 import {normalizeSearch,smartCatalogSearch} from "./smart-search";
 import {filterApprovedListings,type ApprovedSort} from "./approved-product-experience";
-import {completeTheSet,relatedProducts} from "./recommendations";
+import {cartAddOns,completeTheSet,relatedProducts} from "./recommendations";
+import {assistantRows} from "./shop-assistant";
 
-export const VIEW_KINDS=["home","section","search","related","rows","offers","sections"] as const;
+export const VIEW_KINDS=["home","section","search","related","rows","offers","sections","cart","assistant"] as const;
 export type ViewKind=typeof VIEW_KINDS[number];
 export const isViewKind=(v:string):v is ViewKind=>(VIEW_KINDS as readonly string[]).includes(v);
 
@@ -140,6 +141,31 @@ export function rowsView(rows:readonly PublicListing[],query:RowsQuery):RowsView
  return {rows:rankedOf(rows).filter(r=>ids.has(r.listing_id)||slugs.has(r.slug)).slice(0,ROWS_MAX*2)};
 }
 
+// ---------------------------------------------------------------- the cart page
+export const CART_ADD_ONS=3;
+/** `ids`: the products of the cart's lines. `pieces`: the pieces of the sets in it. `gap`: how far the cart is from free delivery (minor units; 0: not offered or reached). */
+export type CartQuery={ids?:readonly string[];pieces?:readonly string[];gap?:number};
+/**
+ * All the cart page shows of the catalogue (26 Dec 2026): its lines' products and its sets' pieces as they are sold
+ * today (price, picture, whether they count toward free delivery), and the three suggestions under them
+ * («أضف إلى طلبك»: recommendations.ts `cartAddOns`, never a "not featured" product). The page works the suggestions out
+ * from these rows with the same function and gets the same three: a product that is not here could not have been one.
+ */
+export function cartView(rows:readonly PublicListing[],query:CartQuery):RowsView{
+ const ids=new Set((query.ids??[]).slice(0,ROWS_MAX)),keep=new Set([...ids,...(query.pieces??[]).slice(0,ROWS_MAX)]);
+ const ranked=rankedOf(rows),inCart=ranked.filter(r=>ids.has(r.listing_id));
+ for(const r of cartAddOns(inCart,ranked,CART_ADD_ONS,BigInt(query.gap??0)))keep.add(r.listing_id);
+ return {rows:ranked.filter(r=>keep.has(r.listing_id))};
+}
+
+// ---------------------------------------------------------------- the assistant's product answers
+export const ASSISTANT_QUESTION_MAX=500;
+/** `rows`: the only products an answer to the question can show (at most four). `stocked`: the store holds products at all. */
+export type AssistantView={rows:PublicListing[];stocked:boolean};
+export function assistantView(rows:readonly PublicListing[],market:MarketCode,q:string):AssistantView{
+ return {rows:assistantRows(q,market,rankedOf(rows)),stocked:rows.length>0};
+}
+
 // ---------------------------------------------------------------- the offers page and a set's page
 export const OFFERS_READY=8,OFFERS_DEALS=12;
 /**
@@ -162,8 +188,8 @@ export function sectionsView(rows:readonly PublicListing[]):SectionsView{return 
 // ---------------------------------------------------------------- the address of a view, and reading it back
 export type ViewQuery={home:Record<string,never>;section:SectionQuery;search:SearchQuery&{
   /** The search sheet: the best `size` answers as a plain list (no paging, no chips). */
-  quick?:boolean};related:{slug:string};rows:RowsQuery;offers:Record<string,never>;sections:Record<string,never>};
-export type ViewAnswer={home:RowsView;section:SectionView;search:SearchView;related:RowsView;rows:RowsView;offers:RowsView;sections:SectionsView};
+  quick?:boolean};related:{slug:string};rows:RowsQuery;offers:Record<string,never>;sections:Record<string,never>;cart:CartQuery;assistant:{q:string}};
+export type ViewAnswer={home:RowsView;section:SectionView;search:SearchView;related:RowsView;rows:RowsView;offers:RowsView;sections:SectionsView;cart:RowsView;assistant:AssistantView};
 const SLUG=/^[^/?#\\\s,]{1,200}$/u,ID=/^[A-Za-z0-9_-]{1,80}$/;
 const whole=(v:string|null,min:number,max:number):number|undefined|null=>{if(v===null||v==="")return undefined;if(!/^\d{1,15}$/.test(v))return null;const n=Number(v);return n>=min&&n<=max?n:null;};
 /** The query string of a view (`store` is added by the caller). Only what differs from the default is written. */
@@ -173,6 +199,8 @@ export function viewParams<K extends ViewKind>(kind:K,query:ViewQuery[K]):URLSea
  else if(kind==="search"){const q=query as ViewQuery["search"];set("q",q.q?.trim());set("category",q.category&&q.category!=="all"?q.category:undefined);set("sort",q.sort&&q.sort!=="default"?q.sort:undefined);set("min",q.min);set("max",q.max);set("page",q.page&&q.page>1?q.page:undefined);set("size",q.size&&q.size!==SEARCH_PAGE?q.size:undefined);set("quick",q.quick?1:undefined);}
  else if(kind==="related")set("slug",(query as ViewQuery["related"]).slug);
  else if(kind==="rows"){const q=query as RowsQuery;set("ids",q.ids?.join(","));set("slugs",q.slugs?.join(","));}
+ else if(kind==="cart"){const q=query as CartQuery;set("ids",q.ids?.join(","));set("pieces",q.pieces?.join(","));set("gap",q.gap&&q.gap>0?q.gap:undefined);}
+ else if(kind==="assistant")set("q",(query as ViewQuery["assistant"]).q.trim());
  return p;
 }
 /** What a view's address asks for, or null when it asks for something that is not allowed (the route answers 400). */
@@ -180,11 +208,16 @@ export function parseViewParams<K extends ViewKind>(kind:K,p:URLSearchParams):Vi
  const done=(v:ViewQuery[ViewKind])=>v as ViewQuery[K];
  if(kind==="home"||kind==="offers"||kind==="sections")return done({});
  if(kind==="related"){const slug=p.get("slug")??"";return SLUG.test(slug)?done({slug}):null;}
+ const list=(name:string,re:RegExp)=>{const v=p.get(name);if(v===null||v==="")return [] as string[];const xs=v.split(",");return xs.length<=ROWS_MAX&&xs.every(x=>re.test(x))?xs:null;};
  if(kind==="rows"){
-  const list=(name:string,re:RegExp)=>{const v=p.get(name);if(v===null||v==="")return [] as string[];const xs=v.split(",");return xs.length<=ROWS_MAX&&xs.every(x=>re.test(x))?xs:null;};
   const ids=list("ids",ID),slugs=list("slugs",SLUG);
   return ids&&slugs&&ids.length+slugs.length>0?done({ids,slugs}):null;
  }
+ if(kind==="cart"){
+  const ids=list("ids",ID),pieces=list("pieces",ID),gap=whole(p.get("gap"),0,Number.MAX_SAFE_INTEGER);
+  return ids&&pieces&&gap!==null&&ids.length+pieces.length>0?done({ids,pieces,gap:gap??0}):null;
+ }
+ if(kind==="assistant"){const q=(p.get("q")??"").trim();return q&&q.length<=ASSISTANT_QUESTION_MAX?done({q}):null;}
  const min=whole(p.get("min"),0,Number.MAX_SAFE_INTEGER),max=whole(p.get("max"),0,Number.MAX_SAFE_INTEGER),q=(p.get("q")??"").slice(0,121);
  if(min===null||max===null||q.length>120||(min!==undefined&&max!==undefined&&min>max))return null;
  const bounds={...(min!==undefined?{min}:{}),...(max!==undefined?{max}:{})};
@@ -209,6 +242,8 @@ export function computeView<K extends ViewKind>(kind:K,rows:readonly PublicListi
   case "related":return done(relatedView(rows,(query as ViewQuery["related"]).slug));
   case "rows":return done(rowsView(rows,query as RowsQuery));
   case "offers":return done(offersView(rows,pieceIds));
+  case "cart":return done(cartView(rows,query as CartQuery));
+  case "assistant":return done(assistantView(rows,market,(query as ViewQuery["assistant"]).q));
   default:return done(sectionsView(rows));
  }
 }
@@ -233,6 +268,6 @@ export function rawListing(row:PublicListing):Record<string,unknown>{
 export function rawView<K extends ViewKind>(kind:K,view:ViewAnswer[K]):Record<string,unknown>{
  if(kind==="sections")return view as SectionsView;
  if(kind==="search"){const v=view as SearchView;return {...v,products:v.products.map(rawListing),mayLike:v.mayLike.map(rawListing)};}
- const v=view as RowsView|SectionView;
+ const v=view as RowsView|SectionView|AssistantView;
  return {...v,rows:v.rows.map(rawListing)};
 }

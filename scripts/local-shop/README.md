@@ -47,7 +47,7 @@ FIXTURES=fixtures-big LOCAL_PICTURES=1 TLS_KEY=$D/key.pem TLS_CERT=$D/cert.pem n
   migration's shape (listing_id, slug, title, price_minor, currency, relevance: 100 the title itself, 75 it starts with the
   words, 55 it holds them, 25 only the page's text holds them; best first, then slug; `p_limit` 1 to 60; a word under 2
   characters is refused). `SEARCH_FAIL=1` makes it fail, to try the storefront's fallback. The Worker's own views
-  (`/api/public/view/<kind>`: home, section, search, related, rows, offers, sections) are worked out by the storefront
+  (`/api/public/view/<kind>`: home, section, search, related, rows, offers, sections, cart, assistant) are worked out by the storefront
   from the catalogue the stand-in sends; the stand-in knows nothing about them. Without `FIXTURES` nothing changes.
 - `LOCAL_PICTURES=1`: every product picture in every answer becomes a placeholder the stand-in makes itself (eight tints,
   about 22 KB at 360 px and 90 KB full size, PNG), so a speed run asks neither the supplier's media host nor the real

@@ -9,6 +9,7 @@ const A="11111111-1111-4111-8111-111111111111";
 const rows:PublicListing[]=[{listing_id:A,slug:"glass-jar",title:"برطمانات زجاجية",price_minor:"9000",currency:"SAR",image:null} as PublicListing];
 const state={checkout:false,owner:false};
 vi.mock("@/lib/store/store-catalog",()=>({catalogConfig:{origin:"https://x.supabase.co",key:"pk"},useStoreCatalog:()=>({state:"ready",rows}),byRank:(r:unknown)=>r,loadStoreCatalog:async()=>rows}));
+vi.mock("@/lib/store/catalog-view-client",async(orig)=>({...(await orig<typeof import("@/lib/store/catalog-view-client")>()),useCartRows:()=>({state:"ready",rows,gap:0})}));
 vi.mock("@/lib/store/store-offers",async(orig)=>({...(await orig<typeof import("@/lib/store/store-offers")>()),useStoreOffers:()=>({free_delivery:null,delivery_included:[],bundles:[]}),useLineOffers:()=>new Map()}));
 vi.mock("@/lib/store/order-client",async(orig)=>({...(await orig<typeof import("@/lib/store/order-client")>()),fetchCheckoutState:async()=>state.checkout}));
 vi.mock("@/lib/store/owner-session",async(orig)=>({...(await orig<typeof import("@/lib/store/owner-session")>()),fetchOwnerTestMode:async()=>state.owner}));

@@ -94,13 +94,20 @@ export function cartAddOns(inCart:readonly PublicListing[],rows:readonly PublicL
  const own=new Set<string>(inCart.flatMap(r=>{const c=section(r);return c?[c]:[];}));
  const near=(r:PublicListing)=>{const c=section(r)??"";return own.has(c)?2:cats.has(c)?1:0;};
  const dearest=inCart.reduce((m,r)=>BigInt(r.price_minor)>m?BigInt(r.price_minor):m,0n);
- const fresh=rows.filter(r=>isFeatured(r)&&!ids.has(r.listing_id)&&r.currency===inCart[0]!.currency&&!inCart.some(c=>sameness(c.title,r.title)>=0.5));
- const usual=fresh.filter(r=>cats.has(section(r)??"")&&BigInt(r.price_minor)<=dearest).sort((a,b)=>near(b)-near(a)||order(a)-order(b)||a.slug.localeCompare(b.slug));
- if(gapMinor<=0n)return usual.slice(0,limit);
+ // The same picks as before 26 Dec 2026, worked out in a cheaper order: the price, section and flag tests first, then
+ // the store's order, and the comparison of titles (the dear part: every title against every cart title) only for the
+ // few rows that would be shown. At 3,200 products a cart of 12 lines took 450 ms; the cart page ran it on every render.
+ const cartWords=inCart.map(c=>titleWords(c.title));
+ /** Another version of something already in the cart (`sameness` of 0.5 or more with a cart title). */
+ const alike=(r:PublicListing)=>{const y=titleWords(r.title);return cartWords.some(x=>{const m=Math.min(x.size,y.size);return m>0&&shared(x,y)/m>=0.5;});};
+ const fresh=(r:PublicListing)=>isFeatured(r)&&!ids.has(r.listing_id)&&r.currency===inCart[0]!.currency;
+ const take=(sorted:readonly PublicListing[],n:number)=>{const out:PublicListing[]=[];for(const r of sorted){if(out.length>=n)break;if(!alike(r))out.push(r);}return out;};
+ const usual=rows.filter(r=>fresh(r)&&cats.has(section(r)??"")&&BigInt(r.price_minor)<=dearest).sort((a,b)=>near(b)-near(a)||order(a)-order(b)||a.slug.localeCompare(b.slug));
+ if(gapMinor<=0n)return take(usual,limit);
  // She is short of free delivery: first the cheapest pieces that count toward it AND close the gap on their own
  // (from her sections when there are any), then the usual suggestions. Never a piece that costs more than twice the gap.
- const closes=fresh.filter(r=>r.free_delivery===true&&BigInt(r.price_minor)>=gapMinor&&BigInt(r.price_minor)<=gapMinor*2n)
-  .sort((a,b)=>near(b)-near(a)||Number(BigInt(a.price_minor)-BigInt(b.price_minor))||a.slug.localeCompare(b.slug)).slice(0,Math.min(2,limit));
+ const closes=take(rows.filter(r=>fresh(r)&&r.free_delivery===true&&BigInt(r.price_minor)>=gapMinor&&BigInt(r.price_minor)<=gapMinor*2n)
+  .sort((a,b)=>near(b)-near(a)||Number(BigInt(a.price_minor)-BigInt(b.price_minor))||a.slug.localeCompare(b.slug)),Math.min(2,limit));
  const taken=new Set(closes.map(r=>r.listing_id));
- return [...closes,...usual.filter(r=>!taken.has(r.listing_id))].slice(0,limit);
+ return [...closes,...take(usual,limit+closes.length).filter(r=>!taken.has(r.listing_id))].slice(0,limit);
 }
