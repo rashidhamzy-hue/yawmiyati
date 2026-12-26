@@ -144,10 +144,11 @@ describe("crawler files",()=>{
   expect(xml).toContain("<loc>https://yawmiyati.shop/ae/c/kitchen</loc>");
   expect(xml).not.toContain("/ae/c/car</loc>");
   expect(xml.match(/<loc>https:\/\/yawmiyati\.shop\/ae\/c\//g)).toHaveLength(1);
-  // A store with no product lists no section, and still its home, story and information pages.
+  // A store with no product lists no section, and still its home and information pages (the brand story was removed on 26 Dec 2026).
   const empty=await marketSitemapXml("om",reader({}),async()=>[]);
   expect(empty).not.toContain("/om/c/");
-  for(const suffix of ["","/story","/info/help","/info/privacy","/info/terms","/info/shipping-returns"])expect(empty).toContain(`<loc>https://yawmiyati.shop/om${suffix}</loc>`);
+  expect(empty).not.toContain("/story");
+  for(const suffix of ["","/info/help","/info/privacy","/info/terms","/info/shipping-returns"])expect(empty).toContain(`<loc>https://yawmiyati.shop/om${suffix}</loc>`);
   // llms.txt follows the same rule.
   const llms=await llmsTxt(reader({ae:[...inSection("kitchen",3,"AED"),...inSection("car",2,"AED")]}));
   expect(llms).toContain("(https://yawmiyati.shop/ae/c/kitchen)");expect(llms).not.toContain("/ae/c/car)");expect(llms).not.toContain("/sa/c/");
@@ -169,7 +170,7 @@ describe("crawler files",()=>{
   expect(ae).not.toContain("<loc>https://yawmiyati.shop/</loc>");
   expect(ae).toContain('<loc>https://yawmiyati.shop/ae</loc><xhtml:link rel="alternate" hreflang="ar-SA" href="https://yawmiyati.shop/sa"/>');
   expect(ae).toContain('hreflang="x-default" href="https://yawmiyati.shop/"/>');
-  expect(ae).toContain('hreflang="x-default" href="https://yawmiyati.shop/sa/story"/>');
+  expect(ae).toContain('hreflang="x-default" href="https://yawmiyati.shop/sa/info/help"/>');
  });
  it("every market's set and offers routes carry their own canonical and stay noindex",async()=>{
   const {readFileSync}=await import("node:fs");
@@ -198,7 +199,7 @@ describe("crawler files",()=>{
   // A store that truly has no products: a good, cacheable file.
   const empty=(await handleSeoRequest(new Request("https://yawmiyati.shop/feeds/google-ae.xml"),reader({})))!;
   expect(empty.status).toBe(200);expect(empty.headers.get("cache-control")).toBe("public, max-age=3600");
-  expect(await marketSitemapXml("ae",reader({}),async()=>[])).toContain("<loc>https://yawmiyati.shop/ae/story</loc>");
+  expect(await marketSitemapXml("ae",reader({}),async()=>[])).toContain("<loc>https://yawmiyati.shop/ae/info/help</loc>");
  });
  it("llms.txt summarises all five stores with their published policies",async()=>{
   const body=await llmsTxt(reader({sa:[listing()]}));

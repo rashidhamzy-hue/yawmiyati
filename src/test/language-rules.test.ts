@@ -71,7 +71,7 @@ describe("one language rule for all five stores (docs/ARABIC-STYLE.md)",()=>{
   expect(marketLocal.eg.phone).toBe("الموبايل");expect(marketLocal.iq.phone).toBe("الموبايل");expect(marketLocal.om.phone).toBe("الجوال");
   expect(all.map(m=>marketLocal[m].timeZone)).toEqual(["Asia/Riyadh","Asia/Dubai","Asia/Muscat","Africa/Cairo","Asia/Baghdad"]);
   const sa=marketDictionary("sa"),eg=marketDictionary("eg");
-  expect(eg.chrome.notFoundBody).toBe(sa.chrome.notFoundBody);expect(eg.assistant).toEqual(sa.assistant);expect(eg.story).toEqual(sa.story);
+  expect(eg.chrome.notFoundBody).toBe(sa.chrome.notFoundBody);expect(eg.assistant).toEqual(sa.assistant);
   expect(eg.service.shipping).not.toBe(sa.service.shipping); // a fact, not wording
  });
  it("gives every model that writes for shoppers the same rule",()=>{

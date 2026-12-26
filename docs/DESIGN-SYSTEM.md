@@ -109,8 +109,8 @@ or a heading styled by hand, and a dictionary string no page reads.
 |---|---|---|---|---|
 | `TopStrip` | `StoreChrome.tsx` | all three frames (`StoreFrame`, `MarketPreview`, `StoreProductPage`) | none | The country's `topStrip` sentence only. Do not write the strip's markup in a frame. |
 | `StoreHeader`, `StoreFooter` | `StoreChrome.tsx` | all three frames | `focused` (checkout: no footer links, no tab bar) | A new page uses `StoreFrame`; only the home/search page and the product page own a frame (they carry the catalogue and the buy bar). |
-| `Crumbs` | `PageParts.tsx` | every page with a path: section, product, set, offers, today, story, information pages, cart and order (off), preview cart | `className` for the product page's phone order (path after the page) | Starts at «الرئيسية», steps are links, the page itself is text with `aria-current`. Never starts with the brand name. |
-| `PageHeader` | `PageParts.tsx` | offers, today, information pages | eyebrow, lead, children | `Crumbs` + one `ym-h1`. A page with a photo hero (home, story, section banner) uses `Crumbs` alone. |
+| `Crumbs` | `PageParts.tsx` | every page with a path: section, product, set, offers, today, information pages, cart and order (off), preview cart | `className` for the product page's phone order (path after the page) | Starts at «الرئيسية», steps are links, the page itself is text with `aria-current`. Never starts with the brand name. |
+| `PageHeader` | `PageParts.tsx` | offers, today, information pages | eyebrow, lead, children | `Crumbs` + one `ym-h1`. A page with a photo hero (home, section banner) uses `Crumbs` alone. |
 | `ServiceFacts` | `PageParts.tsx` | help, delivery page | `link={false}` | The four confirmed facts as a grid: a page that does not sell. |
 | `DoorFacts` | `PageParts.tsx` | product page, set page | `deliveryIncluded` | The same facts as rows with the full sentences one tap away: a page that sells. Never both boxes on one page. |
 | `FACT_ICON` | `PageParts.tsx` | every place a fact has an icon | payment = banknote, delivery = truck, call = phone, returns = turning arrow | Import the icon from here. `ShieldCheck` means privacy/"no card", `Lock` means a fixed value; neither means payment. |
@@ -127,7 +127,7 @@ or a heading styled by hand, and a dictionary string no page reads.
 ## Phones: one floating thing at a time
 | Page | What floats at the bottom |
 |---|---|
-| Home, sections, search, offers, story, information | the tab bar (الرئيسية · الأقسام · البحث · اسألي · السلة) |
+| Home, sections, search, offers, information | the tab bar (الرئيسية · الأقسام · البحث · اسألي · السلة) |
 | Product | the buy bar (price + اطلبي الآن) once the main button has scrolled away; no tab bar |
 | Cart, order page | the order bar (total + أكملي الطلب / إرسال الطلب); with ordering off, the tab bar instead |
 

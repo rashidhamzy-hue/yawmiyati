@@ -6,7 +6,6 @@ import {MarketPreview} from "../components/store/MarketPreview";
 import {StoreInfoPage,type InfoTopic} from "../components/store/StoreInfoPage";
 import {StoreCommerceGuard} from "../components/store/StoreCommerceGuard";
 import {marketExperience} from "../lib/store/market-experience";
-import {brandStory} from "../lib/store/brand-story";
 import {customerServiceCopy} from "../lib/store/customer-service-copy";
 import {marketPolicyPages} from "../lib/store/market-policy-pages";
 import {saudiShippingPage} from "../lib/store/saudi-commerce-content";
@@ -52,7 +51,7 @@ describe("M9 consistent five-market customer language",()=>{
   for(const question of ["هل الدفع أونلاين متاح؟","هل تقبلون البطاقة عند الباب؟","Apple Pay available?"])
    expect(localShopAnswer(question,market,[])).toBe(c.payment);
   const page=market==="sa"?saudiShippingPage:marketPolicyPages[market];
-  expect(JSON.stringify([page,marketExperience[market],brandStory[market]])).not.toMatch(banned);
+  expect(JSON.stringify([page,marketExperience[market] ])).not.toMatch(banned);
   expect(localShopAnswer("كم رسوم الشحن؟",market,[])).toContain(c.shipping);
   expect(localShopAnswer("كيف الاسترجاع؟",market,[])).toContain(c.returns);
   expect(localShopAnswer("هل الدفع عند الاستلام؟",market,[])).toContain(c.payment);

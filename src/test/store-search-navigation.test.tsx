@@ -16,14 +16,6 @@ it("opens the same in-page search from mobile navigation, never changes routes",
  fireEvent.click(screen.getByRole("button",{name:"إغلاق البحث"}));
  expect(screen.queryByRole("dialog",{name:"البحث في يومياتي"})).toBeNull();
 });
-it("editorial CTA scrolls to real visible categories rather than empty catalog",()=>{
- render(<MarketPreview market="sa"/>);
- const section=document.getElementById("discover");
- expect(section).toBeTruthy();
- const scroll=vi.fn();if(section)section.scrollIntoView=scroll;
- fireEvent.click(screen.getByRole("link",{name:/اختر ما يعجبك/}));
- expect(scroll).toHaveBeenCalledWith({behavior:"smooth",block:"start"});
-});
 
 it("routes the mobile category shortcut back to the storefront discovery section from any route",()=>{
  render(<StoreFrame market="sa"><h1>تفاصيل المنتج</h1></StoreFrame>);

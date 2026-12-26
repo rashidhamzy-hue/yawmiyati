@@ -31,7 +31,7 @@ describe("the general address, in nouns too",()=>{
    const d=marketDictionary(m);
    expect(d.pages.termsNote).toContain("بصفتك مستهلكًا");expect(d.pages.privacyGroups[2]![1]).toContain("لجميع العملاء");
    expect(d.assistant.waHumanWord).toBe("موظف");expect(d.assistant.closeDialog).toBe("إغلاق مساعدة يومياتي");
-   expect(d.story.kicker).toBe("قصة يومياتي");expect(d.pages.noMatchFor("كوب")).toBe("لم نجد منتجات تطابق «كوب»");
+   expect(d.pages.noMatchFor("كوب")).toBe("لم نجد منتجات تطابق «كوب»");
    expect(d.shop.sectionNames["kids"]).toBe("الأطفال والرضّع");
   }
  });
@@ -64,6 +64,6 @@ describe("promises the store can keep today",()=>{
  });
  it("the top strip is the short fee with the price tags' own currency label",()=>{
   const want={sa:"التوصيل 28 ر.س",ae:"التوصيل 19 د.إ",om:"التوصيل 3 ر.ع",eg:"التوصيل من 95 ج.م",iq:"التوصيل 7,000 د.ع"};
-  for(const m of MARKETS){const s=marketDictionary(m).service;expect(s.shippingStrip).toBe(want[m]);expect(s.topStrip).toBe(s.paymentHeading+" · "+want[m]);expect(s.topStrip.length).toBeLessThanOrEqual(38);}
+  for(const m of MARKETS){const s=marketDictionary(m).service;expect(s.shippingStrip).toBe(want[m]);expect(s.topStrip).toBe("الدفع نقدًا عند الاستلام · "+want[m]);expect(s.topStrip.length).toBeLessThanOrEqual(44);}
  });
 });

@@ -21,7 +21,7 @@ describe("the indexing switch is off",()=>{
  });
  it("every page type's own head says noindex: public, private and not-found, in all five stores",async()=>{
   const pages=[...publicPages(),...privatePages(),...emptyPages()];
-  expect(pages.length).toBeGreaterThan(80);
+  expect(pages.length).toBeGreaterThan(75);
   for(const p of pages){
    expect(await routeRobots(p.file,p.ctx),p.page).toBe(NOINDEX);
    expect(pageRobots(p.page),p.page).toBe(NOINDEX);

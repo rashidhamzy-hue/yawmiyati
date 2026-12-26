@@ -21,6 +21,10 @@ async function main(){
     page.setDefaultTimeout(7000);
     page.setDefaultNavigationTimeout(15000);
     await page.route(/^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//,route=>route.abort());
+    // A local run (QA_LOCAL_ONLY=1) asks no outside host: the Worker passes product photos (/media/photo-*, /i/...) on to
+    // their own hosts even locally, so those two addresses are answered in the browser with a grey 256 px square.
+    if(process.env.QA_LOCAL_ONLY==="1"){const grey={status:200,contentType:"image/png",body:Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAQAAAAEACAIAAADTED8xAAAB+0lEQVR42u3TMQ0AAAzDsPLnWC69h2E2hEhJ4bFIgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAATAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMAAYAA4ABwABgADAAGAAMgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAYAAwABgADgAHAAGAAMAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADAAGAAOAAcAAYAAwABgADADXAFkRJtpuhZasAAAAAElFTkSuQmCC","base64")};
+     await page.route("**/media/photo-*",route=>route.fulfill(grey));await page.route("**/i/**",route=>route.fulfill(grey));}
     try{
      const response=await page.goto(base+"/"+market,{waitUntil:"domcontentloaded",timeout:30000});
      assert.equal(response?.status(),200,label+": HTTP error");
@@ -109,14 +113,9 @@ async function main(){
        assert.ok(/الدفع (نقدًا )?عند الاستلام/.test(text),label+": local COD guidance missing");
        assert.ok(!text.includes("تاجر"),label+": supplier name leaked into customer policy");
        await page.screenshot({path:path.join(output,label+"-shipping.png"),fullPage:true,animations:"disabled"});
+       // Owner, 26 Dec 2026: the brand story is removed. Its old address answers 404 like any unknown address in a store.
        const story=await page.goto(base+"/"+market+"/story",{waitUntil:"domcontentloaded",timeout:30000});
-       assert.equal(story?.status(),200,label+": story route HTTP error");
-       await page.locator('h1').first().waitFor({state:"visible"});
-       const storyCards=await page.locator("main article").count();
-       assert.ok(storyCards>=6,label+": story lacks full editorial sections");
-       const storyOverflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
-       assert.ok(storyOverflow<=2,label+": story page horizontal overflow "+storyOverflow);
-       await page.screenshot({path:path.join(output,label+"-story.png"),fullPage:true,animations:"disabled"});
+       assert.equal(story?.status(),404,label+": the removed story address must answer 404");
 
      }
      console.log("PASS "+label+" storefront, overflow, inline search, Escape");

@@ -52,12 +52,12 @@ const dict = Object.fromEntries(MARKETS.map((m) => [m, flatten(marketDictionary(
 const shape = (entries: Entry[]) => new Set(entries.map((e) => e.key.replace(/\[\d+\]/g, "[]")));
 const all = new Set(MARKETS.flatMap((m) => [...shape(dict[m])]));
 // Values that are data, not prose: slugs, picture keys and other identifiers.
-const OPTIONAL_LOCAL = /^service\.orderNote$/;
+const OPTIONAL_LOCAL = /^service\.(orderNote|deliveryShort)$/;
 const DATA_KEY = /(^|\.)(heroImage|categoryOrder\[\d+\]|slug|image|id|href|icon)$|categoryCaptions\.[a-z]+$|categoryOrder/;
 for (const m of MARKETS) {
   const have = shape(dict[m]);
   for (const k of all) if (!have.has(k)) fail(`[missing] ${m}: no "${k}" (another market has it)`);
-  // A local rule only some markets have (service.orderNote: Egypt's "parcels cannot be opened before payment") may be empty elsewhere.
+  // A local rule only some markets have (service.orderNote: Egypt's "parcels cannot be opened before payment") may be empty elsewhere. So may the short delivery time (service.deliveryShort): Oman and Iraq have no confirmed time (owner, 26 Dec 2026).
   for (const e of dict[m]) if (!e.text.trim() && !e.key.endsWith("()") && !OPTIONAL_LOCAL.test(e.key)) fail(`[empty] ${m}.${e.key}`);
 }
 
@@ -130,7 +130,7 @@ for (const t of BUNDLE_THEMES) for (const [field, text] of [["name", t.name], ["
 // ---- 6. Only local facts differ between markets ----
 // Each market's local words are replaced by placeholders; what is left must be identical in all five markets.
 // The keys below hold a market's own FACTS (fees, delivery times, return rules, which photograph leads), not wording.
-const FACT_KEY = /^(service\.(shipping|delivery|returns|shippingShort|returnsShort|orderNote|shippingStrip|topStrip)|experience\.(heroAlt|questions\[\d+\]\.answer)|pages\.(buyerQuestions|helpGroups|terms)\[\d+\]\[1\]|pages\.helpSections\[\d+\]\.items\[\d+\]\[1\]|policyPage\.groups\[\d+\]\[[01]\])$/;
+const FACT_KEY = /^(service\.(shipping|delivery|deliveryShort|returns|shippingShort|returnsShort|orderNote|shippingStrip|topStrip)|experience\.(heroAlt|questions\[\d+\]\.answer)|pages\.(buyerQuestions|helpGroups|terms)\[\d+\]\[1\]|pages\.helpSections\[\d+\]\.items\[\d+\]\[1\]|policyPage\.groups\[\d+\]\[[01]\])$/;
 const escape = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 function neutral(m: MarketCode, text: string): string {
   const l = marketLocal[m], id = marketIdentity[m];

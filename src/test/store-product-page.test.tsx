@@ -26,7 +26,7 @@ describe("the product page's own frame",()=>{
   expect(container.querySelectorAll("h1")).toHaveLength(1);
   expect(screen.getByRole("heading",{level:1,name:"خفاقة حليب كهربائية"})).toBeTruthy();
   expect(container.querySelector("[data-buy-box]")).not.toBeNull();
-  expect(container.querySelector("[data-top-strip]")!.textContent).toContain("الدفع عند الاستلام");
+  expect(container.querySelector("[data-top-strip]")!.textContent).toContain("الدفع نقدًا عند الاستلام");
   expect(container.querySelector("main#main-content")).not.toBeNull();
   const crumbs=container.querySelector("[data-crumbs]")!;
   expect(crumbs.className).toContain("order-last");expect(crumbs.className).toContain("md:order-none");

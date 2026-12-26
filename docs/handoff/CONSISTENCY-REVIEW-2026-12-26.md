@@ -44,6 +44,10 @@ inventory".
 The "never" column is now checked by `scripts/check-market-dictionaries.ts` (`ONE_WORD`, reported as `[one word]`).
 The top strip question is settled by the words audit, section 10: a label is short («الدفع عند الاستلام»), a sentence
 says «نقدًا». The strip is a label, so it stays; no owner decision is needed.
+**Changed by the owner on 26 Dec 2026** ("Top strip: yes, «الدفع نقدًا عند الاستلام»"): the top strip alone now says «نقدًا»
+(`paymentStrip` in `payment-policy.ts`); every other label keeps «الدفع عند الاستلام». The same day the brand story was removed
+(the story page and its breadcrumb named in sections 1 and 7 no longer exist), and the facts box of a selling page shows the
+short delivery time (`deliveryShort`) in its row with the full sentence in its fold.
 
 22 labels live in two dictionaries with the same words (for example `shop.sortLow` and `pages.sortLow`). They were
 left in place and are now held equal by a test, in all five stores.
@@ -52,11 +56,11 @@ left in place and are now held equal by a test, in all five stores.
 
 | Store | Top strip | Delivery, short | Returns, short | Order note |
 |---|---|---|---|---|
-| sa | الدفع عند الاستلام · التوصيل 28 ر.س | 28 ريالًا للطلب كله | خلال 7 أيام | none |
-| ae | الدفع عند الاستلام · التوصيل 19 د.إ | 19 درهمًا للطلب كله | خلال 7 أيام | none |
-| om | الدفع عند الاستلام · التوصيل 3 ر.ع | 3 ريالات عُمانية للطلب كله | للمعيب أو المختلف خلال 15 يومًا | none |
-| eg | الدفع عند الاستلام · التوصيل من 95 ج.م | من 95 جنيهًا للطلب كله | للمعيب أو المختلف خلال 14 يومًا | لا يمكن فتح الطرد قبل الدفع. |
-| iq | الدفع عند الاستلام · التوصيل 7,000 د.ع | 7,000 دينار عراقي للطلب كله | للمعيب أو المختلف خلال 14 يومًا | none |
+| sa | الدفع نقدًا عند الاستلام · التوصيل 28 ر.س | 28 ريالًا للطلب كله | خلال 7 أيام | none |
+| ae | الدفع نقدًا عند الاستلام · التوصيل 19 د.إ | 19 درهمًا للطلب كله | خلال 7 أيام | none |
+| om | الدفع نقدًا عند الاستلام · التوصيل 3 ر.ع | 3 ريالات عُمانية للطلب كله | للمعيب أو المختلف خلال 15 يومًا | none |
+| eg | الدفع نقدًا عند الاستلام · التوصيل من 95 ج.م | من 95 جنيهًا للطلب كله | للمعيب أو المختلف خلال 14 يومًا | لا يمكن فتح الطرد قبل الدفع. |
+| iq | الدفع نقدًا عند الاستلام · التوصيل 7,000 د.ع | 7,000 دينار عراقي للطلب كله | للمعيب أو المختلف خلال 14 يومًا | none |
 
 - Short forms: `TopStrip` (every page), `ServiceFacts` (help, delivery page), `DoorFacts` rows (product, set), the home
   page's three promise cards, the checkout form's three lines.

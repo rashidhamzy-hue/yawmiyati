@@ -28,7 +28,6 @@ const build=(market:MarketCode)=>{
   termsTitle:page("شروط الاستخدام"),termsDescription:"ما تحتاج إلى معرفته عن المنتجات والأسعار والطلبات في "+store+".",
   shippingTitle:page("الدفع والتوصيل والاسترجاع"),
   infoFallbackTitle:page("معلومات المتجر"),infoFallbackDescription:"معلومات عن "+store+".",
-  storyTitle:page("قصتنا"),
   sectionTitle:(section:string)=>page(section),
   sectionDescription:(section:string,caption:string)=>"تسوّق من قسم "+section+" في "+store+": "+caption+". الدفع نقدًا عند الاستلام.",
   // A later page of a section (?page=N) says which page it is, so its title and description do not repeat the first page's.

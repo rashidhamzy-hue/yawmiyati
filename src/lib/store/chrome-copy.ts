@@ -15,7 +15,7 @@ const build=(market:MarketCode)=>{
  return {
  skip:"الانتقال إلى المحتوى",mainNav:"التنقل الرئيسي",mobileMenu:"القائمة",openMenu:"فتح القائمة",closeMenu:"إغلاق القائمة",
  openSearch:`فتح البحث في ${B}`,quickNav:"التنقل السريع",
- navSections:"الأقسام",navAll:"كل المنتجات",navOffers:"العروض",navStory:"قصتنا",navFaq:"الأسئلة الشائعة",
+ navSections:"الأقسام",navAll:"كل المنتجات",navOffers:"العروض",navFaq:"الأسئلة الشائعة",
  tabHome:"الرئيسية",tabSections:"الأقسام",tabSearch:"البحث",tabAsk:"اسأل",
  homeOf:(name:string)=>brandStore(name)+"، الصفحة الرئيسية",countryCurrency:(country:string,currency:string)=>"البلد والعملة: "+country+"، "+currency,
  brand:B,chooserTitle:"اختر بلد التوصيل",chooserHeadline:BRAND.slogan,

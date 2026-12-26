@@ -121,7 +121,7 @@ the only countdown is the one built from an approved offer's real end. The suppl
 ## 8. How to change a word
 
 1. Edit the sentence once, in its dictionary file (`chrome-copy`, `shop-copy`, `page-copy`, `assistant-copy`,
-   `market-experience`, `brand-story`, `meta-copy`, `customer-service-copy`, `market-policy-pages`, `preview-copy`).
+   `market-experience`, `meta-copy`, `customer-service-copy`, `market-policy-pages`, `preview-copy`).
 2. `bun scripts/check-market-dictionaries.ts` must pass. `--report` lists every finding; `--dump file.json` writes
    every string of every market for a proofreading pass.
 3. Browser checks read their labels from the dictionary (`scripts/qa-labels.ts`); no script repeats an Arabic label.

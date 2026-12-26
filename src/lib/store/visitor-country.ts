@@ -53,7 +53,7 @@ export function visitorPlace(store:MarketCode,country:string|null):VisitorPlace{
  */
 export function sameSpotIn(target:MarketCode,pathname:string,productTitle?:string|null):string{
  const m=/^\/(sa|ae|om|eg|iq)(\/.*)?$/.exec(pathname),rest=m?.[2]??"";
- if(/^\/c\/[a-z-]+$/.test(rest)||rest==="/offers"||rest==="/search"||rest==="/story"||/^\/info\/[a-z-]+$/.test(rest))return "/"+target+rest;
+ if(/^\/c\/[a-z-]+$/.test(rest)||rest==="/offers"||rest==="/search"||/^\/info\/[a-z-]+$/.test(rest))return "/"+target+rest;
  if(/^\/(p|set)\//.test(rest)&&productTitle&&productTitle.trim())return "/"+target+"/search?q="+encodeURIComponent(productTitle.trim().slice(0,80));
  return "/"+target;
 }

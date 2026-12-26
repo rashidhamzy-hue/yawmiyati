@@ -56,8 +56,8 @@ const beacon=(b:string)=>{postEvent("/api/meta-events",b);};
  * `consent` must be "granted": Meta's Pixel sets cookies, so it never runs for a visitor who has not accepted.
  */
 export function forwardToMeta(event:string,props:Record<string,unknown>,consent:string,opts:{pixelIds?:PixelIds;send?:(body:string)=>void;newId?:()=>string;
- /** The phone and name of the order form, for a Purchase only. Goes to OUR server (which hashes it), never to the Pixel. Ignored while the contact lock is off. */
- contact?:{phone:string;name:string}|null}={}):MetaEvent|null{
+ /** The phone of the order form, for a Purchase only. Goes to OUR server (which hashes it), never to the Pixel; a name handed in is dropped here. Ignored while the contact lock is off. */
+ contact?:{phone:string;name?:string}|null}={}):MetaEvent|null{
  try{
   if(!ADS_LIVE||consent!=="granted"||typeof window==="undefined")return null;
   const e=metaEventFor(event,props,(opts.newId??newEventId)());
@@ -68,7 +68,7 @@ export function forwardToMeta(event:string,props:Record<string,unknown>,consent:
   // trackSingle: the event goes to this store's Pixel only, also when another store's Pixel was started in this tab.
   pixel(id)("trackSingle",id,e.name,e.params,{eventID:e.event_id});
   const held=e.name==="Purchase"&&ADS_HASHED_CONTACT?opts.contact??null:null;
-  (opts.send??beacon)(JSON.stringify({...e,consent:"granted",url:window.location.href.slice(0,500),...(held?{customer:{phone:held.phone.slice(0,40),name:held.name.slice(0,120)}}:{})}));
+  (opts.send??beacon)(JSON.stringify({...e,consent:"granted",url:window.location.href.slice(0,500),...(held?{customer:{phone:held.phone.slice(0,40)}}:{})}));
   return e;
  }catch{return null;} // an ad event must never break a page or an order
 }

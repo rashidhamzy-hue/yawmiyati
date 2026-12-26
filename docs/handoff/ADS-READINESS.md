@@ -132,13 +132,24 @@ A Pixel ID is public (every page that uses it shows it). The tokens are read onl
 - **Nothing stored, nothing personal logged.** The Worker keeps no event. A refusal by a platform logs the status number only.
   Snap takes its token inside the request address, so that address is never logged either.
 - **Nothing about a person goes to a Pixel.** The Snap Pixel is started with the Pixel ID alone (no e-mail, no phone).
-- **Phone: built, locked.** Platforms match orders to people better with a hashed phone. The hashing is built to each platform's
-  rules (SHA-256 of the phone as digits with the country code and no leading zero; for Meta also the lower-cased first and last
-  name and the country; for Snap the phone, and an e-mail if the order form ever has one). It would travel only with a purchase,
-  only to our own server, which hashes it before anything leaves; never to a Pixel, never to PostHog. **It is locked off** for
-  both channels by `ADS_HASHED_CONTACT=false` in the same file as the switch, because the consent prompt promises "shopping
-  events" and "an anonymous id" and does not mention a phone number. To use it: first change the prompt's sentence and the privacy
-  page, then set the lock to `true`. This is the owner's decision.
+- **Phone: hashed only, at purchase (owner's yes, 26 Dec 2026: "Hashed phone to ad platforms at purchase: yes, hashed only, and
+  say so on the privacy page").** `ADS_HASHED_CONTACT=true` in `ads-switch.ts`; `ADS_LIVE` is still `false`, so nothing is sent
+  today. With ads on, exactly this happens and nothing more:
+  1. only with a `PURCHASE` / `Purchase` (an order the order function accepted), and only for a shopper who answered «أوافق»
+     (the browser sends no ad event without consent, and each server route refuses an event that does not state it);
+  2. the browser posts the phone typed in the order form to our own route (`/api/snap-events`, `/api/meta-events`), never to a
+     Pixel, PostHog or storage. The name of the order form is dropped in the browser and never reaches the route;
+  3. the Worker normalises the phone (digits with the country code, no leading zero) and sends its SHA-256 hash as `ph` to the
+     Conversions API of each active channel. The number itself never leaves our server and is never logged;
+  4. no name, address, e-mail or country is hashed or sent: that code was removed (`fn`, `ln`, `country` for Meta, `em` for
+     Snap), and a crafted request that carries them is ignored (`meta-hashed-contact.test.ts`, `snap-hashed-contact.test.ts`).
+  The privacy page says so in all five stores (`pages.privacyGroups`, «رقم الهاتف وقياس الإعلانات»):
+  «عندما نعلن عن المتجر على سناب شات أو ميتا (فيسبوك وإنستغرام)، نشارك مع المنصة عند إرسال طلبك رمزًا مشفّرًا لرقم هاتفك لا يمكن
+  معرفة الرقم منه، لقياس نتائج الإعلان. لا نشارك الرقم نفسه ولا الاسم ولا العنوان. ولا يحدث ذلك إلا بعد موافقتك على مشاركة أحداث
+  التسوّق مع منصات الإعلان، ويمكنك الرفض.» It begins «عندما نعلن», so it is true today (no ads) and after switch-on.
+  **Still open for the owner:** the consent prompt's own line (`chrome.consentOptional`) says "shopping events" and "an
+  anonymous id" and does not mention the phone. The owner asked for the privacy page only, so the prompt is unchanged; adding
+  a few words there before ads are switched on would make the prompt itself complete.
 
 ## 5. How to test after launch approval
 
@@ -182,7 +193,7 @@ until the first test event confirms it:
 | 3 | Event names `PAGE_VIEW`, `VIEW_CONTENT`, `ADD_CART`, `START_CHECKOUT`, `PURCHASE` on both sides (documented) | `snap-events.ts`, `snap-capi.server.ts` | Test Events |
 | 4 | De-duplication: the server's top-level `event_id` equals the Pixel's `client_dedup_id`, same event name, same Pixel, within 48 hours; for a purchase also `order_id` = Pixel `transaction_id` (documented) | `ads-dispatch.ts` | Test Events shows one event, not two |
 | 5 | `action_source: "WEB"`, `event_time` in seconds, `event_source_url` with `https://` (documented; the examples use seconds) | `snapCapiPayload` | no warning in Test Events |
-| 6 | `user_data`: `client_ip_address`, `client_user_agent`, `sc_click_id` (the `ScCid` value), `sc_cookie1` (the `_scid` cookie), unhashed; `ph` and `em` as lists of SHA-256 hashes (documented) | same, `snap-hash.ts` | event match quality in Events Manager |
+| 6 | `user_data`: `client_ip_address`, `client_user_agent`, `sc_click_id` (the `ScCid` value), `sc_cookie1` (the `_scid` cookie), unhashed; `ph` as a list of SHA-256 hashes (documented; `em` is not sent since 26 Dec 2026) | same, `snap-hash.ts` | event match quality in Events Manager |
 | 7 | `custom_data`: `content_ids` (list), `content_type: "product"`, `value` as a number, `currency`, `num_items` **as text** (the parameter list says text; one example shows `value` as text too), `order_id` | same | no field warning; value and currency shown right for each store, IQD as whole dinars |
 | 8 | Test mode is `test_event_code` at the top of the request, next to `data` (documented) | same | events appear under Test Events only |
 | 9 | The Pixel script is `https://sc-static.net/scevent.min.js`, started with `snaptr("init", id)` and sent with `snaptr("track", name, {...})`; parameters `price`, `currency`, `item_ids` (list), `number_items`, `transaction_id`, `client_dedup_id`. **The Pixel page of Snap's documentation could not be opened (404); this is from the standard snippet and Snap's help pages.** | `snap-events.ts` | Pixel Helper shows the event and its parameters |
@@ -208,7 +219,7 @@ that turns a later status change into a **server-only** event that names the sam
 | placed, confirmed, shipped | nothing | |
 
 Each carries `order_id` (the order number), value, currency, products and pieces, `action_source: "system_generated"`, and the
-hashed phone as its only match key (no IP address, no cookie). The id is fixed per order and status, so the nightly read of the
+hashed phone as its only match key (since 26 Dec 2026 the function hashes nothing else) (no IP address, no cookie). The id is fixed per order and status, so the nightly read of the
 order sites can see the same order every night and Meta still counts it once. Meta accepts events up to 7 days old; older ones are
 not built. Ads Manager can then optimise for the custom conversion "OrderDelivered" instead of "Purchase".
 

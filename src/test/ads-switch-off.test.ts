@@ -22,10 +22,11 @@ afterEach(()=>{vi.unstubAllEnvs();vi.unstubAllGlobals();window.localStorage.clea
 describe("the ads switch is off",()=>{
  it("GUARD: ADS_LIVE is false. Switching ads on is the owner's launch decision: change the constant and this line together",()=>{
   expect(ADS_LIVE).toBe(false);
-  // The lock under it: no phone or name, even hashed, until the consent prompt's sentence says so.
-  expect(ADS_HASHED_CONTACT).toBe(false);
+  // The lock under it is ON (owner, 26 Dec 2026: the hashed phone, at purchase, and the privacy page says so). It
+  // changes nothing while the switch above is off: every test below runs with the real constants and sends nothing.
+  expect(ADS_HASHED_CONTACT).toBe(true);
   const source=readFileSync(path.join(root,"src/lib/analytics/ads-switch.ts"),"utf8");
-  expect(source).toMatch(/export const ADS_LIVE=false as boolean;/);expect(source).toMatch(/export const ADS_HASHED_CONTACT=false as boolean;/);
+  expect(source).toMatch(/export const ADS_LIVE=false as boolean;/);expect(source).toMatch(/export const ADS_HASHED_CONTACT=true as boolean;/);
   // ONE switch for every channel: no other module of the ad code declares an on/off constant of its own.
   const dir=path.join(root,"src/lib/analytics");
   for(const f of readdirSync(dir).filter(f=>f!=="ads-switch.ts"))expect(readFileSync(path.join(dir,f),"utf8"),f).not.toMatch(/export const [A-Z_]*(?:LIVE|ENABLED|SWITCH)[A-Z_]*\s*=/);

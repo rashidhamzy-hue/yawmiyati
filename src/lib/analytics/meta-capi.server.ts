@@ -7,7 +7,7 @@
  *   cookies when present (the Pixel writes them only after consent).
  * - The access token comes only from the Worker secret META_CAPI_TOKEN. Without it, or without a Pixel ID for the
  *   store, it answers 204 and sends nothing.
- * - A phone or a name arrives only with a Purchase, only while the contact lock is on, and is hashed (SHA-256)
+ * - A phone (never a name) arrives only with a Purchase, only while the contact lock is on, and is hashed (SHA-256)
  *   before it leaves. Nothing is stored and nothing personal is logged.
  * - Timeouts and failures are swallowed: an ad event never breaks a page or an order.
  */
@@ -32,7 +32,7 @@ export function capiSettings(env:unknown,pixelIds:PixelIds=pixelIdsFromBuild()):
  return {pixelIds,token:str(e.META_CAPI_TOKEN),testEventCode:code&&/^[A-Za-z0-9_-]{3,40}$/.test(code)?code:undefined};
 }
 
-type UserData={client_user_agent:string;client_ip_address?:string;fbp?:string;fbc?:string;ph?:string[];fn?:string[];ln?:string[];country?:string[]};
+type UserData={client_user_agent:string;client_ip_address?:string;fbp?:string;fbc?:string;ph?:string[]};
 type CustomData={content_ids?:string[];content_type?:"product";value?:number;currency?:string;num_items?:number;order_id?:string};
 export type CapiEvent={event_name:string;event_time:number;event_id:string;action_source:"website";event_source_url:string;user_data:UserData;custom_data:CustomData};
 /** The Conversions API event for one validated browser event, or null when the event is not acceptable. Pure. */
@@ -74,7 +74,7 @@ export async function handleMetaEvents(request:Request,settings:CapiSettings,sen
   if(!pixelId||!settings.token)return answer(204,"not-configured");
   const customer:unknown=rec(body)?body["customer"]:undefined;
   if(event.event_name==="Purchase"&&ADS_HASHED_CONTACT&&rec(customer))
-   event.user_data={...event.user_data,...await hashedContact(market,{phone:customer["phone"],name:customer["name"]})};
+   event.user_data={...event.user_data,...await hashedContact(market,{phone:customer["phone"]})};
   let ok=false;
   try{
    // Workers runtime: no `redirect`, no `cache` option here.

@@ -26,15 +26,4 @@ describe("shopping-first homepage interactions",()=>{
   await waitFor(()=>expect(screen.queryByRole("dialog",{name:"البحث في يومياتي"})).toBeNull());
   expect(document.body.style.overflow).not.toBe("hidden");
  });
- it("compact story discovery respects reduced motion",async()=>{
-  const media=vi.spyOn(window,"matchMedia").mockReturnValue({matches:true,media:"(prefers-reduced-motion: reduce)",onchange:null,addListener:vi.fn(),removeListener:vi.fn(),addEventListener:vi.fn(),removeEventListener:vi.fn(),dispatchEvent:vi.fn()});
-  render(<MarketPreview market="sa"/>);
-  const categorySection=document.getElementById("discover");
-  if(!categorySection)throw new Error("Category discovery is missing");
-  const scroll=vi.fn();categorySection.scrollIntoView=scroll;
-  fireEvent.click(screen.getByRole("link",{name:/اختر ما يعجبك/}));
-  expect(scroll).toHaveBeenCalledWith({behavior:"auto",block:"start"});
-  await waitFor(()=>expect(fetchPublicCatalog).toHaveBeenCalled());
-  media.mockRestore();
- });
 });

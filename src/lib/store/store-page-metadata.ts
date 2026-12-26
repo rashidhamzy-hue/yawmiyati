@@ -6,7 +6,6 @@
  */
 import type {MarketCode} from "./markets";
 import {metaCopy} from "./meta-copy";
-import {brandStory} from "./brand-story";
 import {customerServiceCopy} from "./customer-service-copy";
 import {planCategorySeo} from "./seo-planning";
 import type {InfoTopic} from "@/components/store/StoreInfoPage";
@@ -30,9 +29,6 @@ export function categoryPageMetadata(market:MarketCode,slug:string,pageNumber=1)
  if(!planned)return page(m.sectionNotFoundTitle,m.sectionNotFoundDescription,false);
  if(pageNumber>1)return page(m.listPageTitle(planned.title,pageNumber),m.listPageDescription(planned.description,pageNumber));
  return page(planned.title,planned.description);
-}
-export function storyPageMetadata(market:MarketCode):PageMetadata{
- return page(metaCopy(market).storyTitle,brandStory[market].lead);
 }
 /** Detail title only when matched to a verified public listing. */
 export function productPageMetadata(market:MarketCode,listing?:PublicListing|null):PageMetadata{

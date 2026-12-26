@@ -1,17 +1,17 @@
 import {describe,it,expect} from "vitest";
 import {readFileSync} from "node:fs";
 import {markets,type MarketCode} from "../lib/store/markets";
-import {infoPageMetadata,categoryPageMetadata,storyPageMetadata,productPageMetadata} from "../lib/store/store-page-metadata";
+import {infoPageMetadata,categoryPageMetadata,productPageMetadata} from "../lib/store/store-page-metadata";
 import {marketIdentity} from "../lib/store/market-identity";
 const all=Object.keys(markets) as MarketCode[];
 describe("M10A localized prelaunch route metadata",()=>{
- it.each(all)("%s produces local and noindex metadata for info, story, category and generic product",market=>{
+ it.each(all)("%s produces local and noindex metadata for info, category and generic product",market=>{
   const name=marketIdentity[market].name;
   const pages=[
    infoPageMetadata(market,"help"),infoPageMetadata(market,"privacy"),
    infoPageMetadata(market,"shipping-returns"),infoPageMetadata(market,"terms"),
    categoryPageMetadata(market,"kitchen"),categoryPageMetadata(market,"beauty"),
-   storyPageMetadata(market),productPageMetadata(market)
+   productPageMetadata(market)
   ];
   expect(pages.every(m=>m.title.includes("يومياتي "+name)&&m.robots==="noindex,nofollow"&&!!m.description)).toBe(true);
   expect(new Set(pages.map(p=>p.title)).size).toBe(pages.length);
@@ -29,7 +29,7 @@ describe("M10A localized prelaunch route metadata",()=>{
  });
  it("every five-market route is wired to metadata helpers and remains noindex",()=>{
   for(const market of all){
-   for(const [suffix,fn] of [["info.$topic","infoPageMetadata"],["c.$slug","categoryPageMetadata"],["story","storyPageMetadata"]] as const){
+   for(const [suffix,fn] of [["info.$topic","infoPageMetadata"],["c.$slug","categoryPageMetadata"]] as const){
     const file=readFileSync("src/routes/"+market+"."+suffix+".tsx","utf8");
     expect(file).toContain(fn);
     // The share-card helper writes title, description and the robots tag the indexing switch gives (share-meta.ts).

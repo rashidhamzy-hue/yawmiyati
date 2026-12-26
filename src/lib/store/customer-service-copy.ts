@@ -1,4 +1,4 @@
-import {paymentAnswer, paymentLabel} from "../../../supabase/functions/_shared/payment-policy";
+import {paymentAnswer, paymentLabel, paymentStrip} from "../../../supabase/functions/_shared/payment-policy";
 import type {MarketCode} from "./markets";
 import {marketLocal} from "./market-local";
 import {marketIdentity} from "./market-identity";
@@ -13,6 +13,8 @@ export type CustomerServiceCopy={
  readonly payment:string;
  readonly shipping:string;
  readonly delivery:string;
+ /** The delivery time in its shortest form, for a row of the facts box («يصل الطلب عادةً خلال …»): the whole range of `delivery`, without its city split. "" where no time is confirmed (Oman, Iraq). */
+ readonly deliveryShort:string;
  readonly returns:string;
  /** One short line each for the home page's three promise cards (6 Dec 2026): the fee, and the return window. */
  readonly shippingShort:string;
@@ -21,7 +23,7 @@ export type CustomerServiceCopy={
  readonly orderNote:string;
  /** The delivery fee in its shortest form, with the currency label of the price tags («التوصيل 28 ر.س»): the same fee as `shipping`. */
  readonly shippingStrip:string;
- /** The strip above the header on every page (25 Dec 2026): how the shopper pays and what delivery costs. One 11 px line, so it uses the short fee. */
+ /** The strip above the header on every page (25 Dec 2026): how the shopper pays and what delivery costs. One 11 px line, so it uses the short fee. Owner, 26 Dec 2026: it says «الدفع نقدًا عند الاستلام». */
  readonly topStrip:string;
  readonly tracking:string;
  readonly confirmation:string;
@@ -52,38 +54,49 @@ export type CustomerServiceCopy={
  *       2–5 working days" (its "Egypt" section), kept, all three in working days as the record says;
  *   om: "No clearly established Oman delivery SLA", so no time; iq: "No verifiable nationwide delivery ETA", so no time.
  * A time is never added here without such a record; commerce-facts.ts `deliveryDays` (structured data) follows this.
+ *
+ * Owner, 26 Dec 2026: "Delivery times from the 20 November supplier-policy file: yes, treat them as confirmed, shown as
+ * 'usually X–Y days'." So the source of every time below is docs/archive/SUPPLIER-POLICIES-2026-11-20.md, confirmed by
+ * the owner on 26 Dec 2026. Each country has ONE full sentence (`delivery`, with the record's city split) and ONE short
+ * form (`deliveryShort`, the whole range: sa 2 to 5 days, ae 24 to 48 hours, eg 2 to 5 working days). Both say «عادةً»:
+ * a usual time, never a promise and never "guaranteed". Oman and Iraq: the record gives no time, so none is shown.
  */
 /** Local facts only: what delivery costs, how long it takes, and how returns work in each country. */
 /** The fee's figure for the strip, as in `shipping` above; Egypt's is its lowest fee, so it says «من». */
 const stripFee:Record<MarketCode,string>={sa:"28",ae:"19",om:"3",eg:"من 95",iq:"7,000"};
-const facts:Record<MarketCode,{shipping:string;delivery:string;returns:string;shippingShort:string;returnsShort:string;orderNote:string}>={
+const facts:Record<MarketCode,{shipping:string;delivery:string;deliveryShort:string;returns:string;shippingShort:string;returnsShort:string;orderNote:string}>={
  sa:{
   shipping:"رسوم التوصيل داخل السعودية 28 ريالًا للطلب كله.",
   delivery:"بعد تأكيد الطلب، يصل عادةً خلال يومين إلى 3 أيام في الرياض وجدة والدمام، وخلال 4 إلى 5 أيام في بقية المناطق.",
+  deliveryShort:"يصل الطلب عادةً خلال يومين إلى 5 أيام",
   returns:"يمكنك طلب الاسترجاع خلال 7 أيام من استلام الطلب. احتفظ برقم الطلب، وحقوقك النظامية محفوظة.",
   shippingShort:"28 ريالًا للطلب كله",returnsShort:"خلال 7 أيام",orderNote:"",
  },
  ae:{
   shipping:"رسوم التوصيل داخل الإمارات 19 درهمًا للطلب كله.",
   delivery:"بعد تأكيد الطلب، يصل عادةً خلال 24 إلى 48 ساعة.",
+  deliveryShort:"يصل الطلب عادةً خلال 24 إلى 48 ساعة",
   returns:"يمكنك طلب الاسترجاع خلال 7 أيام من استلام الطلب. احتفظ برقم الطلب.",
   shippingShort:"19 درهمًا للطلب كله",returnsShort:"خلال 7 أيام",orderNote:"",
  },
  om:{
   shipping:"رسوم التوصيل داخل عُمان 3 ريالات عُمانية للطلب كله.",
   delivery:"تختلف مدة التوصيل من ولاية إلى أخرى.",
+  deliveryShort:"",
   returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 15 يومًا من استلام الطلب. احتفظ برقم الطلب.",
   shippingShort:"3 ريالات عُمانية للطلب كله",returnsShort:"للمعيب أو المختلف خلال 15 يومًا",orderNote:"",
  },
  eg:{
   shipping:"رسوم التوصيل 95 جنيهًا للقاهرة والجيزة والإسكندرية، و100 أو 105 جنيهات لبقية الوجهات، وتجد قائمتها في صفحة «الدفع والتوصيل والاسترجاع». تُحسب الرسوم مرة واحدة للطلب كله.",
   delivery:"بعد تأكيد الطلب، يصل عادةً خلال يومَي عمل في القاهرة والجيزة والإسكندرية، وخلال 3 أيام عمل في الوجه البحري والقليوبية، وخلال يومين إلى 5 أيام عمل في بقية الوجهات.",
+  deliveryShort:"يصل الطلب عادةً خلال يومين إلى 5 أيام عمل",
   returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 14 يومًا من استلام الطلب. احتفظ برقم الطلب. لا يمكن فتح الطرد قبل الدفع.",
   shippingShort:"من 95 جنيهًا للطلب كله",returnsShort:"للمعيب أو المختلف خلال 14 يومًا",orderNote:"لا يمكن فتح الطرد قبل الدفع.",
  },
  iq:{
   shipping:"رسوم التوصيل داخل العراق 7,000 دينار عراقي للطلب كله.",
   delivery:"تختلف مدة التوصيل من محافظة إلى أخرى.",
+  deliveryShort:"",
   returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 14 يومًا من استلام الطلب. احتفظ برقم الطلب.",
   shippingShort:"7,000 دينار عراقي للطلب كله",returnsShort:"للمعيب أو المختلف خلال 14 يومًا",orderNote:"",
  },
@@ -91,7 +104,7 @@ const facts:Record<MarketCode,{shipping:string;delivery:string;returns:string;sh
 const build=(market:MarketCode):CustomerServiceCopy=>({
  payment:paymentAnswer,...facts[market],
  shippingStrip:"التوصيل "+stripFee[market]+" "+marketIdentity[market].currencyLabel,
- topStrip:paymentLabel+" · التوصيل "+stripFee[market]+" "+marketIdentity[market].currencyLabel,
+ topStrip:paymentStrip+" · التوصيل "+stripFee[market]+" "+marketIdentity[market].currencyLabel,
  // No order-tracking page exists yet (8 Dec 2026): never promise one. What is true: the confirmation call, and the order number she sees.
  tracking:"بعد إرسال الطلب نتصل بك لتأكيده قبل الشحن. احتفظ برقم الطلب الذي يظهر لك بعد إرساله لأي سؤال عنه.",
  confirmation:"راجع المنتج والكمية والعنوان ورقم "+marketLocal[market].phone+" قبل إرسال الطلب.",

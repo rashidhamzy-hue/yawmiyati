@@ -4,7 +4,6 @@ vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({ori
 import {StoreInfoPage,type InfoTopic} from "../components/store/StoreInfoPage";
 import {StoreChooser,CHOOSER_PHOTO_MEDIA} from "../components/store/StoreChooser";
 import {StoreNotFound} from "../components/store/StoreNotFound";
-import {StoreStoryPage} from "../components/store/StoreStoryPage";
 import {EmptyState,PageHeader,ServiceFacts} from "../components/store/PageParts";
 import {ApprovedCatalogBrowser} from "../lib/store/ApprovedProductExperience";
 import {CodCheckoutForm} from "../components/store/CodCheckoutForm";
@@ -112,14 +111,6 @@ describe("not found",()=>{
   const main=container.querySelector("main")!;
   for(const href of ["/eg","/eg/search","/eg/info/help"])expect(main.querySelector('[data-store-not-found] a[href="'+href+'"]'),href).not.toBeNull();
   expect(main.textContent).toContain("404");
- });
-});
-
-describe("story page",()=>{
- it.each(MARKETS)("%s: one h1, ordered headings, every picture with a reserved size",market=>{
-  const {container}=render(<StoreStoryPage market={market}/>);
-  headingsOk(container);
-  for(const img of container.querySelectorAll("main img")){expect(img.getAttribute("width")).toBeTruthy();expect(img.getAttribute("height")).toBeTruthy();}
  });
 });
 

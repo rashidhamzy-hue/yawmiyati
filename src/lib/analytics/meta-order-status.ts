@@ -27,7 +27,7 @@ export type OrderStatusChange={market:MarketCode;order_number:string;status:Orde
  at:number;
  /** What the customer paid or was to pay at the door, in minor units, and what was in the order. Never a cost or a profit. */
  total_minor:number;slugs:readonly string[];pieces:number;
- /** From the order record, for hashing only. */
+ /** From the order record, for hashing only. `name` is accepted and never used: only the phone is hashed (owner, 26 Dec 2026). */
  phone?:string;name?:string};
 export type OrderStatusEvent={event_name:string;event_time:number;event_id:string;action_source:"system_generated";user_data:Record<string,unknown>;custom_data:Record<string,unknown>};
 
@@ -43,7 +43,7 @@ export async function orderStatusEvent(change:OrderStatusChange,now=Date.now()):
  if(!ORDER_NUMBER.test(change.order_number)||!change.order_number.startsWith(change.market.toUpperCase()+"-"))return null;
  if(!Number.isSafeInteger(change.total_minor)||change.total_minor<0)return null;
  if(!Number.isFinite(change.at)||change.at>now+60_000||now-change.at>WEEK)return null;
- const user=await hashedContact(change.market,{phone:change.phone,name:change.name});
+ const user=await hashedContact(change.market,{phone:change.phone});
  if(!user.ph)return null;
  const ids=change.slugs.filter(s=>SLUG.test(s)).slice(0,20);
  return {event_name:name,event_time:Math.floor(change.at/1000),event_id:statusEventId(change.order_number,change.status),action_source:"system_generated",user_data:{...user},

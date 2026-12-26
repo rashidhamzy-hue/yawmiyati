@@ -6,7 +6,7 @@ import {INDEX,NOINDEX,PRODUCTION_HOSTS,hostMayBeIndexed,indexingLive,pageRobots,
 import {handleSeoRequest,robotsTxt} from "@/lib/seo/endpoints";
 import {shareMeta} from "@/lib/seo/share-meta";
 import {productHead} from "@/lib/seo/route-head";
-import {categoryPageMetadata,infoPageMetadata,productPageMetadata,storyPageMetadata} from "@/lib/store/store-page-metadata";
+import {categoryPageMetadata,infoPageMetadata,productPageMetadata} from "@/lib/store/store-page-metadata";
 import {MARKET_CODES} from "@/lib/seo/site";
 import {STAGING_HOSTS,emptyPages,listingFor,privatePages,publicPages,routeRobots} from "./indexing-pages";
 
@@ -14,7 +14,7 @@ describe("what turning the indexing switch on would do (mocked on, in this file 
  it("the mock reaches every reader",()=>{expect(indexingLive()).toBe(true);});
  it("public pages of all five stores say index,follow from their own route head",async()=>{
   const pages=publicPages();
-  expect(pages.length).toBe(2+5*9);
+  expect(pages.length).toBe(2+5*8);
   for(const p of pages){
    expect(await routeRobots(p.file,p.ctx),p.page).toBe(INDEX);
    expect(pageRobots(p.page),p.page).toBe(INDEX);
@@ -35,7 +35,6 @@ describe("what turning the indexing switch on would do (mocked on, in this file 
   for(const m of MARKET_CODES){
    expect(categoryPageMetadata(m,"garden").robots).toBe(NOINDEX);expect(categoryPageMetadata(m,"kitchen").robots).toBe(INDEX);
    expect(infoPageMetadata(m,"nothing").robots).toBe(NOINDEX);expect(infoPageMetadata(m,"terms").robots).toBe(INDEX);
-   expect(storyPageMetadata(m).robots).toBe(INDEX);
    expect(productPageMetadata(m,null).robots).toBe(NOINDEX);expect(productPageMetadata(m,listingFor(m)).robots).toBe(INDEX);
    expect(productHead(m,null).meta).toContainEqual({name:"robots",content:NOINDEX});
    expect(productHead(m,{...listingFor(m),slug:"demo-cup",description:"وصف"}).meta).toContainEqual({name:"robots",content:NOINDEX});

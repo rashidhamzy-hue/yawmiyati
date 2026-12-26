@@ -36,7 +36,7 @@ export function snapCapiSettings(env:unknown,pixelIds:SnapPixelIds=snapPixelIdsF
  return {pixelIds,token:str(e.SNAP_CAPI_TOKEN),testEventCode:code&&/^[A-Za-z0-9_-]{3,40}$/.test(code)?code:undefined};
 }
 
-type UserData={client_user_agent:string;client_ip_address?:string;sc_click_id?:string;sc_cookie1?:string;ph?:string[];em?:string[]};
+type UserData={client_user_agent:string;client_ip_address?:string;sc_click_id?:string;sc_cookie1?:string;ph?:string[]};
 /** `num_items` is text in Snap's parameter list; `value` is a number in major units. */
 type CustomData={content_ids?:string[];content_type?:"product";value?:number;currency?:string;num_items?:string;order_id?:string};
 export type SnapCapiEvent={event_name:string;event_time:number;event_id:string;action_source:"WEB";event_source_url:string;user_data:UserData;custom_data?:CustomData};
@@ -81,7 +81,7 @@ export async function handleSnapEvents(request:Request,settings:SnapCapiSettings
   if(!pixelId||!settings.token)return answer(204,"not-configured");
   const customer:unknown=rec(body)?body["customer"]:undefined;
   if(event.event_name==="PURCHASE"&&ADS_HASHED_CONTACT&&rec(customer))
-   event.user_data={...event.user_data,...await snapHashedContact(market,{phone:customer["phone"],email:customer["email"]})};
+   event.user_data={...event.user_data,...await snapHashedContact(market,{phone:customer["phone"]})};
   let ok=false;
   try{
    // Workers runtime: `workerSafeFetch` drops `redirect` and `cache` and sets the timeout.

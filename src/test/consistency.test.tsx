@@ -19,7 +19,7 @@ const MARKETS=["sa","ae","om","eg","iq"] as const;
 const walk=(dir:string):string[]=>readdirSync(dir,{withFileTypes:true}).flatMap(e=>e.isDirectory()?walk(path.join(dir,e.name)):[path.join(dir,e.name)]);
 const all=walk("src").map(f=>f.split(path.sep).join("/")).filter(f=>/\.tsx?$/.test(f)&&f!=="src/routeTree.gen.ts");
 const isTest=(f:string)=>f.startsWith("src/test/")||/\.test\.tsx?$/.test(f);
-const isDictionary=(f:string)=>/-copy\.ts$|\/market-experience\.ts$|\/brand-story\.ts$|\/market-policy-pages\.ts$|\/payment-policy\.ts$/.test(f);
+const isDictionary=(f:string)=>/-copy\.ts$|\/market-experience\.ts$|\/market-policy-pages\.ts$|\/payment-policy\.ts$/.test(f);
 // What a shopper sees: not the owner's English pages, not the offline demonstrations no store page imports, not tests.
 const shopper=all.filter(f=>!isTest(f)&&!f.startsWith("src/components/owner/")&&f!=="src/routes/admin.tsx"&&!f.startsWith("src/lib/store/simulation/"));
 const source=Object.fromEntries(all.map(f=>[f,readFileSync(f,"utf8")]));
@@ -81,8 +81,10 @@ describe("one voice",()=>{
   const service=customerServiceCopy[market];
   const strip=render(<TopStrip market={market}/>);
   expect(strip.container.querySelector("[data-top-strip]")!.textContent).toBe(service.topStrip);
-  // The label is short everywhere; a sentence says "نقدًا" (words audit, section 10).
-  expect(service.topStrip.startsWith(service.paymentHeading+" · ")).toBe(true);
+  // The label is short everywhere else; a sentence says "نقدًا" (words audit, section 10), and so does the top strip
+  // (owner, 26 Dec 2026: "Top strip: yes, «الدفع نقدًا عند الاستلام»").
+  expect(service.paymentHeading).toBe("الدفع عند الاستلام");
+  expect(service.topStrip.startsWith("الدفع نقدًا عند الاستلام · ")).toBe(true);
   expect(service.payment).toContain("نقدًا");
   cleanup();
   const door=render(<DoorFacts market={market}/>).container;
@@ -107,7 +109,7 @@ describe("one thing, one name",()=>{
   ["shop.sortLabel","pages.sortLabel"],["shop.sortLow","pages.sortLow"],["shop.sortHigh","pages.sortHigh"],["shop.priceRangeError","pages.priceRangeCheck"],
   ["shop.cartEmptyTitle","pages.cartTitle"],["shop.totalAtDoor","pages.totalWithShipping","preview.doorTotal"],["shop.gallery","pages.galleryLabel"],["shop.specs","pages.specsTitle"],
   ["shop.reassureCall","chrome.formCall"],["chrome.skip","pages.skip"],["shop.serviceFacts","chrome.footerShipping","pages.homePolicies"],["chrome.footerHelp","pages.linkHelp"],
-  ["chrome.tabHome","pages.crumbHome"],["chrome.navStory","pages.storyCrumb"],["chrome.footerBySection","pages.shopBySection"],["shop.offersNav","chrome.navOffers"],
+  ["chrome.tabHome","pages.crumbHome"],["chrome.footerBySection","pages.shopBySection"],["shop.offersNav","chrome.navOffers"],
   ["shop.offersTitle","chrome.footerOffers"],["shop.addedToCart","assistant.added"],["shop.orderNow","preview.orderNow"],
  ];
  it.each(MARKETS)("%s: a label that lives in two dictionaries reads the same in both",market=>{
@@ -131,7 +133,8 @@ describe("five stores, one structure",()=>{
    const s=shape(container);cleanup();return s;
   });
   // The order note is a per-country fact (customer-service-copy.ts): a store without one draws no line for it.
-  const withoutNote=(s:string)=>s.replaceAll(" span[data-order-note]","");
+  // So is the delivery time (owner, 26 Dec 2026): a store with a confirmed time shows its full sentence in the fold.
+  const withoutNote=(s:string)=>s.replaceAll(" span[data-order-note]","").replaceAll(" p[data-delivery-full]","");
   for(const s of drawn)expect(withoutNote(s)).toBe(withoutNote(drawn[0]!));
  });
  it.each(MARKETS)("%s: the path starts at home, links its steps and ends with the page itself",market=>{

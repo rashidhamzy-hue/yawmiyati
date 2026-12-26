@@ -15,7 +15,7 @@ export type MarketCommerceFacts={
  /**
   * Days from confirmation to delivery, or null when no time is confirmed (owner, 25 Dec 2026: no time is shown without a
   * record). The record for sa, ae and eg is docs/archive/SUPPLIER-POLICIES-2026-11-20.md; it gives none for om and iq.
-  * The sentences and the citation are in customer-service-copy.ts.
+  * The sentences and the citation are in customer-service-copy.ts. The owner confirmed that file's times on 26 Dec 2026.
   */
  readonly deliveryDays:{readonly min:number;readonly max:number}|null;
  /** Return window in days for any reason, or null when not offered/published. */

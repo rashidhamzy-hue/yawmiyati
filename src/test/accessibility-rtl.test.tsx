@@ -5,7 +5,6 @@ import path from "node:path";
 vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({origin:"",key:""})}));
 import {StoreFrame} from "../components/store/StoreChrome";
 import {StoreInfoPage} from "../components/store/StoreInfoPage";
-import {StoreStoryPage} from "../components/store/StoreStoryPage";
 import {StoreNotFound} from "../components/store/StoreNotFound";
 import {StoreChooser} from "../components/store/StoreChooser";
 import {CatalogUnavailable} from "../components/store/CatalogUnavailable";
@@ -56,9 +55,8 @@ describe("skip link and landmarks",()=>{
 
 describe("one h1 on every kind of page",()=>{
  const one=()=>{expect(document.querySelectorAll("h1")).toHaveLength(1);expect(document.querySelector("h1")!.textContent!.trim()).not.toBe("");expect(document.querySelectorAll("main")).toHaveLength(1);};
- it.each(MARKETS)("%s: information pages, the story and the three in-store 404s",market=>{
+ it.each(MARKETS)("%s: information pages and the three in-store 404s",market=>{
   for(const topic of ["help","shipping-returns","privacy","terms"] as const){const v=render(<StoreInfoPage market={market} topic={topic}/>);one();v.unmount();}
-  {const v=render(<StoreStoryPage market={market}/>);one();v.unmount();}
   for(const kind of ["product","section","page"] as const){const v=render(<StoreNotFound market={market} kind={kind}/>);one();v.unmount();}
  });
  it("the store chooser",()=>{render(<StoreChooser/>);one();});
@@ -236,7 +234,7 @@ describe("right to left",()=>{
  });
  it("«more» and «next» arrows point left: the rendered pages draw no right-pointing icon",()=>{
   for(const market of MARKETS){
-   const views=[render(<StoreFrame market={market}><h1>المتجر</h1></StoreFrame>),render(<StoreInfoPage market={market} topic="help"/>),render(<StoreStoryPage market={market}/>),render(<StoreNotFound market={market} kind="page"/>)];
+   const views=[render(<StoreFrame market={market}><h1>المتجر</h1></StoreFrame>),render(<StoreInfoPage market={market} topic="help"/>),render(<StoreNotFound market={market} kind="page"/>)];
    expect(document.querySelector(".lucide-arrow-right,.lucide-chevron-right,.lucide-arrow-up-right,.lucide-move-right")).toBeNull();
    views.forEach(v=>v.unmount());
   }

@@ -84,9 +84,9 @@ export function listedSectionSlugs(market:MarketCode,rows:readonly PublicListing
  const listed=new Set<string>(listedSections(market,sectionCounts(rows)).map(s=>s.slug));
  return SEO_EDITORIAL_SLUGS.filter(slug=>listed.has(slug));
 }
-/** Pages of one store that every market also has, as path suffixes: home, its listed sections, story, information. */
+/** Pages of one store that every market also has, as path suffixes: home, its listed sections, information. */
 export function sharedSuffixes(sections:readonly string[]):string[]{
- return ["",...sections.map(s=>"/c/"+s),"/story",...SHARED_INFO_TOPICS.map(t=>"/info/"+t)];
+ return ["",...sections.map(s=>"/c/"+s),...SHARED_INFO_TOPICS.map(t=>"/info/"+t)];
 }
 
 /** Same rule as the page head (sharedPageLinks): the store chooser at "/" is x-default for home pages, the default market otherwise. */
@@ -113,7 +113,7 @@ export function sitemapIndexXml():string{
 
 /**
  * One sitemap per market: the pages every store has (with hreflang alternates: home, the sections this store lists,
- * story, information, and the offers page), then what only this store sells: its products and its sets. Sets and the
+ * information, and the offers page), then what only this store sells: its products and its sets. Sets and the
  * offers page are listed only while the store has a set on sale, so a search engine is never sent to an empty page.
  * The store chooser at "/" rides in the default market's file.
  *
@@ -171,7 +171,6 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
   lines.push("");
  }
  lines.push("## Optional","",
-  `- [Our story](${marketUrl(DEFAULT_MARKET,"/story")})`,
   `- [Privacy](${marketUrl(DEFAULT_MARKET,"/info/privacy")})`,
   `- [Terms](${marketUrl(DEFAULT_MARKET,"/info/terms")})`,
   `- [Sitemap](${SITE_ORIGIN}/sitemap.xml)`,"");
