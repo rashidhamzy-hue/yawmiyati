@@ -29,6 +29,8 @@ You do NOT use Supabase, commit, push, run workflows, search the web or start ot
 - `"cut":"main"` (the product alone on white) or `"all"`; `erase`: boxes beside the product, or on a plain background, never over the product.
 - Look at every cleaned picture before you keep it: `python3 scripts/prep/pic.py make ~/gal/made/b<NN>-<n>.jpg '{"parts":[{"photo":"<photo id>","crop":[…],"cut":"none"}]}'` then Read it (original left, result right). The photo id is in the file after `add`.
   No rest of a letter, no eaten edge, no smear, not soft. Text across the product cannot be removed: leave the photo. Clean only when a product has fewer than 2 good photos without it; at most two tries per product.
+- Size and pieces must be honest: no scene showing the product clearly larger than the size on the page (a 240 x 160 cm throw over a whole long sofa, a 120 cm mattress cover on a wide double bed), and no scene covering or using parts the box contents do not list. Take a close-up instead, and note it as a mistake.
+- Keep your own scripts in `~/gal/w<NN>/`; other helpers share `~/gal`.
 
 ## The Arabic description (`alt`)
 One short sentence or phrase, 3 to 12 words, of what is seen in that picture: «يد تمسك المفرمة فوق وعاء من الخضار». Simple Modern Standard Arabic, correct hamza and ة, general address
