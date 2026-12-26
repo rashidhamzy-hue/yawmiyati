@@ -8,6 +8,7 @@
 import { markets, type MarketCode } from "./markets";
 import { formatListingPrice, type PublicDetail, type PublicListing } from "./public-catalog";
 import { smartCatalogSearch } from "./smart-search";
+import { listingShown } from "./delivered-prices";
 
 export type ApprovedSort = "popular" | "default" | "price_asc" | "price_desc" | "title";
 export type ApprovedFilter = {
@@ -47,13 +48,13 @@ export function filterApprovedListings(rows: readonly PublicListing[], market: M
   // A query is matched like the search box (smart-search.ts: spelling, synonyms, English words, one typo), best first.
   const ranked = normalized ? smartCatalogSearch(query, valid, 100) : valid;
   const products = ranked.filter(row => {
-    const price = Number(row.price_minor);
+    const price = Number(listingShown(row));
     return (minPriceMinor === undefined || price >= minPriceMinor) &&
       (maxPriceMinor === undefined || price <= maxPriceMinor);
   });
   if (sort === "popular") products.sort((a,b) => (a.popularity_rank??Number.MAX_SAFE_INTEGER)-(b.popularity_rank??Number.MAX_SAFE_INTEGER));
-  if (sort === "price_asc") products.sort((a,b) => Number(a.price_minor)-Number(b.price_minor) || a.slug.localeCompare(b.slug));
-  if (sort === "price_desc") products.sort((a,b) => Number(b.price_minor)-Number(a.price_minor) || a.slug.localeCompare(b.slug));
+  if (sort === "price_asc") products.sort((a,b) => Number(listingShown(a)-listingShown(b)) || a.slug.localeCompare(b.slug));
+  if (sort === "price_desc") products.sort((a,b) => Number(listingShown(b)-listingShown(a)) || a.slug.localeCompare(b.slug));
   if (sort === "title") products.sort((a,b) => a.title.localeCompare(b.title, "ar") || a.slug.localeCompare(b.slug));
   return { total: products.length, pages: Math.ceil(products.length / pageSize), page, products: products.slice((page-1)*pageSize,page*pageSize) };
 }

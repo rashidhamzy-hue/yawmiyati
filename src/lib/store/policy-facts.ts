@@ -1,3 +1,4 @@
+import {deliveredOn} from "../../../supabase/functions/_shared/pricing/switch";
 import {publicRead} from "./public-read";
 import type {MarketCode} from "./markets";
 import {markets} from "./markets";
@@ -45,7 +46,8 @@ export function policySentences(market:MarketCode,facts:PolicyFacts|null):{shipp
  const copy=customerServiceCopy[market],known=commerceFacts[market],t=policyTemplates[market],out={shipping:copy.shipping,delivery:copy.delivery,returns:copy.returns,changed:[] as ("shipping"|"delivery"|"returns")[]};
  if(!facts)return out;
  const digits=markets[market].minorDigits;
- if(facts.deliveryFeeMinor!==null&&!facts.deliveryZones&&known.flatShipping!==null&&facts.deliveryFeeMinor!==Math.round(Number(known.flatShipping)*10**digits)){out.shipping=t.shippingFlat(amount(market,facts.deliveryFeeMinor));out.changed.push("shipping");}
+ // A store whose prices include delivery states no fee of its own; a dearer confirmed fee is put into the prices first (PRICING-V2.md).
+ if(!deliveredOn(market)&&facts.deliveryFeeMinor!==null&&!facts.deliveryZones&&known.flatShipping!==null&&facts.deliveryFeeMinor!==Math.round(Number(known.flatShipping)*10**digits)){out.shipping=t.shippingFlat(amount(market,facts.deliveryFeeMinor));out.changed.push("shipping");}
  if(facts.deliveryDays&&(!known.deliveryDays||known.deliveryDays.min!==facts.deliveryDays.min||known.deliveryDays.max!==facts.deliveryDays.max)){out.delivery=t.deliveryWithin(daysPhrase(market,facts.deliveryDays.min,facts.deliveryDays.max));out.changed.push("delivery");}
  const knownReturn=known.returnDays??known.defectiveOnlyReturnDays;
  if(facts.returnDays!==null&&facts.returnDays!==knownReturn){out.returns=(facts.returnDefectOnly?t.returnsDefectWithin:t.returnsWithin)(daysPhrase(market,facts.returnDays,facts.returnDays));out.changed.push("returns");}

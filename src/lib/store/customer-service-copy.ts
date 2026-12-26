@@ -3,6 +3,7 @@ import type {MarketCode} from "./markets";
 import {marketLocal} from "./market-local";
 import {marketIdentity} from "./market-identity";
 import {brandStore} from "../brand";
+import {deliveredOn} from "../../../supabase/functions/_shared/pricing/switch";
 
 /**
  * Customer-facing service facts for the five storefronts (M9): payment, delivery fee, delivery time, returns.
@@ -103,6 +104,19 @@ const facts:Record<MarketCode,{shipping:string;delivery:string;deliveryShort:str
   shippingShort:"7,000 دينار عراقي للطلب كله",returnsShort:"للمعيب أو المختلف خلال 14 يومًا",orderNote:"",
  },
 };
+/**
+ * A store whose prices include delivery (pricing/switch.ts, off; owner, 26 Dec 2026): the same fee, said the way it is
+ * charged there. The amounts are the ones the cart takes off (delivered.ts FEE_IN_PRICE), as in the fee sentences above.
+ */
+const once=(each:string)=>" وإذا طلبت أكثر من منتج نحسب التوصيل مرة واحدة: نخصم "+each+" عن كل منتج بعد الأول.";
+const deliveredFacts:Record<MarketCode,{shipping:string}>={
+ sa:{shipping:"أسعارنا شاملة التوصيل داخل السعودية."+once("28 ريالًا")},
+ ae:{shipping:"أسعارنا شاملة التوصيل داخل الإمارات."+once("19 درهمًا")},
+ om:{shipping:"أسعارنا شاملة التوصيل داخل عُمان."+once("3 ريالات عُمانية")},
+ eg:{shipping:"أسعارنا شاملة التوصيل إلى جميع المحافظات."+once("105 جنيهات")+" وإذا كان التوصيل إلى محافظتك أقل نخصم الفرق أيضًا."},
+ iq:{shipping:"أسعارنا شاملة التوصيل داخل العراق."+once("7,000 دينار عراقي")},
+};
+const deliveredWords=(market:MarketCode)=>deliveredOn(market)?{...deliveredFacts[market],shippingShort:"ضمن سعر المنتج",shippingStrip:"السعر شامل التوصيل",topStrip:paymentStrip+" · الأسعار شاملة التوصيل",shippingHeading:"التوصيل"}:{};
 const build=(market:MarketCode):CustomerServiceCopy=>({
  payment:paymentAnswer,...facts[market],
  shippingStrip:"التوصيل "+stripFee[market]+" "+marketIdentity[market].currencyLabel,
@@ -113,5 +127,6 @@ const build=(market:MarketCode):CustomerServiceCopy=>({
  paymentHeading:paymentLabel,paymentHeadingCash:paymentStrip,shippingHeading:"رسوم التوصيل",returnsHeading:"الاسترجاع",
  shippingIntro:`تفاصيل واضحة عن الدفع والتوصيل والاسترجاع في ${brandStore(marketLocal[market].name)}.`,
  preCheckoutNotice:"الطلب عبر الموقع غير متاح الآن. يمكنك تصفّح المنتجات والأقسام.",
+ ...deliveredWords(market),
 });
 export const customerServiceCopy:Readonly<Record<MarketCode,CustomerServiceCopy>>={sa:build("sa"),ae:build("ae"),om:build("om"),eg:build("eg"),iq:build("iq")};

@@ -1,3 +1,4 @@
+import {deliveredOn,formatShown} from "@/lib/store/delivered-prices";
 import {setAssistantPage} from "@/lib/store/assistant-page";
 import {lazy,Suspense,useEffect,useState,type ReactNode} from "react";
 import {bundleKinds,bundlePieces,isPackaging} from "@/lib/store/bundle-pieces";
@@ -90,7 +91,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
      <h1 className="ym-h2 break-words">{page.title}</h1>
      {lead&&<p className="ym-body order-last md:order-none" data-benefit-line="">{lead}</p>}
      <div className="space-y-1.5">
-      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className={"ym-price ym-price-lg "+(sale?"text-sale":"")} data-price="">{formatPrice(price,market)}</span>
+      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className={"ym-price ym-price-lg "+(sale?"text-sale":"")} data-price="">{formatShown(price,market,page.delivery_included)}</span>{deliveredOn(market)&&!page.delivery_included&&<span className="text-sm font-medium text-muted-foreground" data-with-delivery="">{copy.withDelivery}</span>}
        {/* Crossed out only when the database confirms the product was sold at that price before the offer. */}
        {sale?.was_price_minor&&<s className="text-base text-muted-foreground" data-was-price="">{formatPrice(String(sale.was_price_minor),market)}</s>}</p>
       {sale&&<SafePart name="offer_until"><OfferUntil market={market} endsAt={sale.ends_at} priceOnly={!sale.was_price_minor}/></SafePart>}
@@ -106,7 +107,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
     </nav>}
     <SafePart name="buy_box"><BuyBox market={market} target={{...choice,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit} deliveryIncluded={page.delivery_included} deliveryFree={cartFree}/></SafePart>
     {/* Room is kept for the bar so the page does not jump when the cart has been read; its code and the cart's prices load once the page is idle. */}
-    {page.free_delivery&&!page.delivery_included&&<div className="min-h-15"><SafePart name="free_delivery">{idle&&<Suspense fallback={null}><ProductFreeDelivery market={market} choice={{...choice,quantity}} offers={page.quantity_offers} onFree={setCartFree}/></Suspense>}</SafePart></div>}
+    {page.free_delivery&&!page.delivery_included&&!deliveredOn(market)&&<div className="min-h-15"><SafePart name="free_delivery">{idle&&<Suspense fallback={null}><ProductFreeDelivery market={market} choice={{...choice,quantity}} offers={page.quantity_offers} onFree={setCartFree}/></Suspense>}</SafePart></div>}
     {/* What happens at the door, from the confirmed facts of this country only (customer-service-copy.ts): how she pays, what
         delivery costs and how long it takes where a time is confirmed, and the returns window. The full sentences are one tap away. */}
     <DoorFacts market={market} deliveryIncluded={page.delivery_included}/>

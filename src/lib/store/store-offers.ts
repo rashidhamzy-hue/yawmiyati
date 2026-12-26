@@ -4,6 +4,8 @@ import {usePageSeed} from "./page-seed";
 import {useEffect,useState} from "react";
 import type {MarketCode} from "./markets";
 import {catalogConfig} from "./store-catalog";
+import {basePrice} from "../../../supabase/functions/_shared/pricing/delivered";
+import {deliveredOn} from "../../../supabase/functions/_shared/pricing/switch";
 
 /**
  * Owner-approved store offers from the release-gated `public_store_offers` RPC: a free-delivery threshold and
@@ -23,7 +25,8 @@ const slugOk=(v:unknown):v is string=>typeof v==="string"&&v.length>0&&v.length<
 export function parseStoreOffers(data:unknown,market:MarketCode):StoreOffers{
  if(!rec(data)||data["release"]!=="owner_approved"||data["market"]!==market)return NO_OFFERS;
  const fd=data["free_delivery"],ends=rec(fd)&&typeof fd["ends_at"]==="string"&&Number.isFinite(Date.parse(fd["ends_at"]))?fd["ends_at"]:null;
- const free=rec(fd)&&money(fd["threshold_minor"])&&(!ends||Date.parse(ends)>Date.now())?{threshold_minor:fd["threshold_minor"] as number,...(ends?{ends_at:ends}:{})}:null;
+ // Prices that include delivery: one fee per order, always, so the free-delivery basket rests (docs/handoff/PRICING-V2.md).
+ const free=!deliveredOn(market)&&rec(fd)&&money(fd["threshold_minor"])&&(!ends||Date.parse(ends)>Date.now())?{threshold_minor:fd["threshold_minor"] as number,...(ends?{ends_at:ends}:{})}:null;
  const included=(Array.isArray(data["delivery_included"])?data["delivery_included"].slice(0,200):[]).filter((v):v is string=>typeof v==="string"&&v.length>0&&v.length<=80);
  const seen=new Set<string>(),bundles:StoreBundle[]=[];
  for(const b of Array.isArray(data["bundles"])?data["bundles"].slice(0,40):[]){
@@ -31,7 +34,7 @@ export function parseStoreOffers(data:unknown,market:MarketCode):StoreOffers{
   const items=b["items"].filter(rec).filter(i=>typeof i["listing_id"]==="string"&&Number.isInteger(i["quantity"])&&(i["quantity"] as number)>=1&&(i["quantity"] as number)<=5)
    .map(i=>({listing_id:i["listing_id"] as string,quantity:i["quantity"] as number}));
   if(items.length<2||items.length!==b["items"].length||items.length>5)continue;
-  seen.add(b["slug"]);bundles.push({id:b["id"],slug:b["slug"],title:b["title"].trim(),price_minor:b["price_minor"] as number,items,
+  seen.add(b["slug"]);bundles.push({id:b["id"],slug:b["slug"],title:b["title"].trim(),price_minor:basePrice(market,b["price_minor"] as number),items,
    ...(typeof b["tagline"]==="string"&&b["tagline"].trim()&&b["tagline"].length<=200?{tagline:b["tagline"].trim()}:{}),
    ...(typeof b["theme"]==="string"&&/^[a-z][a-z-]{1,39}$/.test(b["theme"])?{theme:b["theme"]}:{}),...(b["free_delivery"]===true?{free_delivery:true}:{})});
  }

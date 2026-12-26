@@ -1,3 +1,4 @@
+import {deliveredOn,formatShown} from "@/lib/store/delivered-prices";
 import {EmptyState,PageHeader} from "./PageParts";
 import {Clock,Layers,Truck} from "lucide-react";
 import {DAY_NAMES} from "../../../supabase/functions/_shared/arabic";
@@ -28,7 +29,7 @@ function Countdown({market,left}:{market:MarketCode;left:{hours:number;minutes:n
 }
 /** One offer. It carries the same data attributes as a product tile, so list impressions and clicks are counted with the placement "daily_offers". */
 function OfferCard({market,offer,eager=false,lead=false,wide=false,rail=false}:{market:MarketCode;offer:DailyOffer;eager?:boolean;lead?:boolean;wide?:boolean;rail?:boolean}){
- const copy=shopCopy(market),price=formatPrice(offer.price_minor,market);
+ const copy=shopCopy(market),atDoor=offer.kind==="delivery",price=formatShown(offer.price_minor,market,atDoor);
  // What she saves, stated plainly (owner, 5 Dec 2026: "it only gives the price"). A price cut shows its usual price
  // crossed out and the discount only when the database confirms it (was_price); a deal or a free-delivery day says how
  // much she saves against her usual door total. The percent is rounded down, never up.
@@ -52,7 +53,7 @@ function OfferCard({market,offer,eager=false,lead=false,wide=false,rail=false}:{
     <h3 className="line-clamp-2 font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline">{offer.title}</h3>
     {offer.kind==="quantity"
      ?<><p className="mt-1 ym-price text-base text-sale sm:text-lg">{copy.dailyQuantity(offer.quantity,price)}</p>
-       <p className="mt-0.5 text-2xs text-muted-foreground">{copy.insteadOf(formatPrice(offer.regular_minor,market))}</p>{savedLine}</>
+       <p className="mt-0.5 text-2xs text-muted-foreground">{copy.insteadOf(formatShown(offer.regular_minor,market))}</p>{savedLine}</>
      :offer.kind==="delivery"
      // Free delivery today: the usual price, and what she would pay with delivery on any other day.
      ?<><p className="mt-1 ym-price text-base text-foreground sm:text-lg">{price}</p>
@@ -60,6 +61,7 @@ function OfferCard({market,offer,eager=false,lead=false,wide=false,rail=false}:{
      :<><p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-base text-sale sm:text-lg">{price}</span>
         {offer.was_price_minor!==null&&<s className="text-xs text-muted-foreground">{formatPrice(offer.was_price_minor,market)}</s>}</p>
        {savedLine||<p className="mt-0.5 text-2xs font-medium text-sale" data-price-today="">{copy.priceToday}</p>}</>}
+    {deliveredOn(market)&&!atDoor&&<p className="mt-0.5 text-2xs font-medium text-muted-foreground" data-with-delivery="">{copy.withDelivery}</p>}
    </div>
   </a>
  </article>;

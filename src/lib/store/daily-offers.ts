@@ -4,6 +4,8 @@ import {useEffect,useState} from "react";
 import type {MarketCode} from "./markets";
 import {catalogConfig} from "./store-catalog";
 import {previewCatalogActive} from "./offer-source";
+import {basePrice,roundUp} from "../../../supabase/functions/_shared/pricing/delivered";
+import {deliveredOn} from "../../../supabase/functions/_shared/pricing/switch";
 
 /**
  * Today's offers of one store from the release-gated `public_daily_offers` RPC. The database returns only offers the
@@ -37,10 +39,14 @@ export function parseDailyOffers(data:unknown,market:MarketCode,now=Date.now()):
   if(kind==="quantity"?(quantity as number)<2||(quantity as number)>5:quantity!==1)continue;
   // A product marked "not featured" carries no daily offer on the storefront (src/lib/store/featured.ts).
   if(o["not_featured"]===true)continue;
+  // Prices that include delivery (off): both figures as the store shows them. A free-delivery day's figures are what the
+  // shopper pays at the door already; the pieces bought singly keep their own figure, so a saving is never overstated.
+  const on=deliveredOn(market),now_=basePrice(market,price,kind==="delivery"),usual=!on||kind==="quantity"?regular:kind==="delivery"?roundUp(market,regular):basePrice(market,regular);
+  if(now_>=usual)continue;
   seen.add(o["listing_id"]);
   offers.push({id:o["id"],kind,listing_id:o["listing_id"],slug:o["slug"],title:o["title"].trim(),image:typeof o["image"]==="string"&&o["image"]?o["image"]:null,
-   category:typeof o["category"]==="string"&&o["category"]?o["category"]:null,quantity:quantity as number,price_minor:price,regular_minor:regular,
-   was_price_minor:kind==="price"&&money(was)&&was>price?was:null});
+   category:typeof o["category"]==="string"&&o["category"]?o["category"]:null,quantity:quantity as number,price_minor:now_,regular_minor:usual,
+   was_price_minor:!on&&kind==="price"&&money(was)&&was>price?was:null});
  }
  return offers.length?{day,weekday:weekday as number,ends_at:ends,offers}:null;
 }

@@ -1,3 +1,5 @@
+import {AmountOff} from "./AmountOff";
+import {deliveredOn,deliveredTotals,formatShown} from "@/lib/store/delivered-prices";
 import {CatalogUnavailable} from "./CatalogUnavailable";
 import {useEffect,useMemo,useRef,useState} from "react";
 import {ArrowLeft,ChevronDown,Minus,Plus,RotateCcw,ShieldCheck,Tag,Trash2} from "lucide-react";
@@ -167,7 +169,13 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const fee=deliveryFee(market,destination);
  // Free delivery comes only from owner-approved rules: a product with delivery in its price, or enough ELIGIBLE products.
  const free=fd.free;
- const total=free?priced.subtotal:fee===null?null:priced.subtotal+BigInt(fee);
+ // Prices with delivery inside (pricing/switch.ts, off): every line shows its own price; the fee of each product after the
+ // first comes off in one line, so the total is the products' base prices plus ONE delivery fee, as the server works it out.
+ const inside=deliveredOn(market),carriesDelivery=(p:PricedLine)=>p.row?.delivery_included===true;
+ const sums=inside?deliveredTotals(market,priced.lines.filter(p=>p.available).map(p=>({base_minor:Number(p.total),included:carriesDelivery(p)})),fee,free):null;
+ const total=sums?BigInt(sums.total_minor):free?priced.subtotal:fee===null?null:priced.subtotal+BigInt(fee);
+ // What the deals saved, already inside the line prices: under the total when the rows above are a sum to follow.
+ const saved=priced.saving>0n&&<div className="flex justify-between gap-3 text-sale"><dt className="flex items-center gap-1.5"><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.youSave}</dt><dd className="font-semibold tabular-nums">{formatPrice(priced.saving,market)}</dd></div>;
  const inCartRows=priced.lines.flatMap(p=>p.row?[p.row]:[]);
  // The suggestions are chosen for the distance to free delivery the rows were asked with (the same answer the Worker
  // chose from the whole catalogue); a new distance asks again, and these stay until that answer is in.
@@ -222,10 +230,13 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   <SafePart name="free_delivery"><FreeDeliveryBar market={market} state={fd} where="cart"/></SafePart>
   {type==="cart"&&market==="eg"&&regionField}
   <dl className="space-y-2 text-sm">
-   <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.subtotal} · {copy.itemsCount(cartCount(cart))}</dt><dd className="ym-price">{formatPrice(priced.subtotal,market)}</dd></div>
-   {priced.saving>0n&&<div className="flex justify-between gap-3 text-sale"><dt className="flex items-center gap-1.5"><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.youSave}</dt><dd className="font-semibold tabular-nums">{formatPrice(priced.saving,market)}</dd></div>}
-   <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.delivery}</dt><dd className={"font-semibold tabular-nums "+(free?"text-success":"")}>{free?copy.deliveryFree:fee===null?copy.deliveryByDestination:formatPrice(fee,market)}</dd></div>
+   <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.subtotal} · {copy.itemsCount(cartCount(cart))}</dt><dd className="ym-price" data-cart-products="">{formatPrice(sums?BigInt(sums.shown_minor):priced.subtotal,market)}</dd></div>
+   {!sums&&saved}
+   {!!sums&&sums.once_minor>0&&<div className="flex justify-between gap-3 text-success" data-delivery-once=""><dt>{free?copy.deliveryFreeOff:copy.deliveryOnce}</dt><dd className="font-semibold tabular-nums"><AmountOff minor={BigInt(sums.once_minor)} market={market}/></dd></div>}
+   {!!sums&&sums.region_minor>0&&<div className="flex justify-between gap-3 text-success" data-delivery-region=""><dt>{copy.deliveryRegionOff}</dt><dd className="font-semibold tabular-nums"><AmountOff minor={BigInt(sums.region_minor)} market={market}/></dd></div>}
+   <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.delivery}</dt><dd className={"font-semibold tabular-nums "+(free?"text-success":"")}>{sums&&!free?copy.deliveryInPrice:free?copy.deliveryFree:fee===null?copy.deliveryByDestination:formatPrice(fee,market)}</dd></div>
    <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3"><dt className="font-semibold">{total===null?copy.totalBeforeDelivery:copy.totalAtDoor}</dt><dd className="ym-price text-xl" data-cart-total="">{formatPrice(total??priced.subtotal,market)}</dd></div>
+   {!!sums&&saved}
   </dl>
   {/* Said once per page: here on the cart; on the order page the form's own first line says it. */}
   {type==="cart"&&<ul className="space-y-1 border-t border-border pt-3 text-xs leading-6 text-muted-foreground" data-cart-facts="">
@@ -244,7 +255,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    <div className="min-w-0 flex-1">
     {p.line.kind==="bundle"&&<span className="ym-chip ym-chip-ink mb-1">{copy.setChip}</span>}
     <p className="line-clamp-2 text-sm font-medium leading-6">{title(p)}</p>
-    {!p.available?<p className="mt-1 text-xs font-semibold text-destructive">{copy.unavailable}</p>:<p className="mt-0.5 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-body">{formatPrice(p.total,market)}</span>{p.saving>0n&&<span className="text-xs font-medium text-sale">{copy.save(formatPrice(p.saving,market))}</span>}</p>}
+    {!p.available?<p className="mt-1 text-xs font-semibold text-destructive">{copy.unavailable}</p>:<p className="mt-0.5 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-body" data-line-price="">{formatShown(p.total,market,carriesDelivery(p))}</span>{p.saving>0n&&<span className="text-xs font-medium text-sale">{copy.save(formatPrice(p.saving,market))}</span>}</p>}
     <div className="mt-2 flex items-center justify-between gap-2">
      {type==="cart"&&p.available?<div className="inline-flex items-center rounded-full border border-border" role="group" aria-label={copy.chooseQuantity}>
       <button type="button" className="btn-icon" aria-label={p.line.quantity===1?copy.remove:copy.decrease} onClick={()=>setLineQuantity(market,id,p.line.quantity-1)}>{p.line.quantity===1?<Trash2 className="h-4 w-4" aria-hidden="true"/>:<Minus className="h-4 w-4" aria-hidden="true"/>}</button>
