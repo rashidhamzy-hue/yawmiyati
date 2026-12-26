@@ -14,7 +14,7 @@
   19409 (a 3-bottle bundle with no clean photo of all three).
 - **Look-alike pairs**: `20261221133000_s18_sa_twins.sql` (PR #658): 5013 (= 13017 windscreen umbrella) and 20026
   (near-copy of the 20027 cutter bundle) retired; 118 pairs recorded as different.
-- **Duet**: `docs/handoff/market-check-priced-up-sa-2026-12-21.md`: List 1, the 4 priced up (off sale); List 2, the
+- **Duet**: `docs/archive/market-check-priced-up-sa-2026-12-21.md`: List 1, the 4 priced up (off sale); List 2, the
   407 put on sale today (1.30x background check); List 3, 33 on sale whose market reading is 17-20 days old.
 
 - **Afternoon, Saudi step 2** (after the owner's 9 add-all batches): the 205 products hidden for their picture were

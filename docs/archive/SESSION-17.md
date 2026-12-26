@@ -74,7 +74,7 @@ When a verdict file arrives: a pass with a passing photo is looked at full size 
 ## End of session 17 (16 Dec 2026)
 Shown: Saudi 354, Iraq 113, UAE 39, Oman 44, Egypt 45. Brought back: 41 (all Saudi). Retired: 4 (Saudi, dearer than
 market). Queued for Duet: Saudi 205, Iraq 22, UAE 27, Oman 29, Egypt 25 (files in the table above). Owner: "Taager add
-all" for Saudi Arabia, Iraq and Oman. Project doc text: `docs/handoff/update-2026-12-16-session-17.md` (copy to
+all" for Saudi Arabia, Iraq and Oman. Project doc text: `docs/archive/update-2026-12-16-session-17.md` (copy to
 `claude/update-2026-12-16-session-17.md`). Not done this session (on purpose): new candidates, the daily task (off),
 UAE ordering.
 

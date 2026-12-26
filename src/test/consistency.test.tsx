@@ -21,7 +21,7 @@ const all=walk("src").map(f=>f.split(path.sep).join("/")).filter(f=>/\.tsx?$/.te
 const isTest=(f:string)=>f.startsWith("src/test/")||/\.test\.tsx?$/.test(f);
 const isDictionary=(f:string)=>/-copy\.ts$|\/market-experience\.ts$|\/market-policy-pages\.ts$|\/payment-policy\.ts$/.test(f);
 // What a shopper sees: not the owner's English pages, not the offline demonstrations no store page imports, not tests.
-const shopper=all.filter(f=>!isTest(f)&&!f.startsWith("src/components/owner/")&&f!=="src/routes/admin.tsx"&&!f.startsWith("src/lib/store/simulation/"));
+const shopper=all.filter(f=>!isTest(f)&&!f.startsWith("src/components/owner/")&&f!=="src/routes/admin.tsx"&&f!=="src/routes/admin_.details.tsx"&&!f.startsWith("src/lib/store/simulation/"));
 const source=Object.fromEntries(all.map(f=>[f,readFileSync(f,"utf8")]));
 const filesWith=(pattern:RegExp,files=shopper)=>files.filter(f=>pattern.test(source[f]!));
 /**

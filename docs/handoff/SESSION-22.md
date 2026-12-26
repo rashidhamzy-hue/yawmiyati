@@ -121,7 +121,7 @@ The working copy is outside the repository (it holds supplier costs) and is neve
 ## The owner's decisions (26 December 2026)
 
 36. **Off sale on 29 December**: Saudi 9869, 11017, 12837, 13077, 15944, 16132, 16697, 17112, 17772, 17889, 21036, 21415 and Oman 16633. Ready as migration
-    `20261229080000_s22_owner_takes_13_off_sale.sql`; not applied before the owner's message to start.
+    `20261229090000_s22_owner_takes_13_off_sale.sql`; not applied before the owner's message to start.
 37. **Stay out**: the exhaust whistle (UAE 6663, set 17443), new TOTAL, INGCO and DWT tools until proven genuine (the five on sale stay; Egypt 11828, which was ready
     on the strength of Taager's own photo and video, is held back), car-opening tools 19204, card copier 20638, baby sleep pillow 15748.
 38. **The repository stays public until after launch** (a private one has only 2,000 free CI minutes a month). No new commit may hold a Taager cost, minimum or

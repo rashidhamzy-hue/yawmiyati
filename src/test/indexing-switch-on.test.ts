@@ -22,7 +22,7 @@ describe("what turning the indexing switch on would do (mocked on, in this file 
  });
  it("cart, checkout, order, search and admin still say noindex",async()=>{
   const pages=privatePages();
-  expect(pages.length).toBe(1+5*4);
+  expect(pages.length).toBe(2+5*4);
   for(const p of pages){
    expect(await routeRobots(p.file,p.ctx),p.page).toBe(NOINDEX);
    expect(pageRobots(p.page),p.page).toBe(NOINDEX);

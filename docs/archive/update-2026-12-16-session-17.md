@@ -30,11 +30,11 @@ Answer in `docs/handoff/market-check-verdicts-<store>-<date>.md`. Picture-ready 
 
 | File | Products | Photo passes the automatic check |
 |---|---|---|
-| `docs/handoff/market-check-sa-queue-2026-12-16-hidden.md` | 205 (A 129, B 73, C 3) | 129 |
-| `docs/handoff/market-check-iq-queue-2026-12-16-hidden.md` | 22 | 21 |
-| `docs/handoff/market-check-ae-queue-2026-12-16-hidden.md` | 27 | 21 |
-| `docs/handoff/market-check-om-queue-2026-12-16-hidden.md` | 29 | 23 |
-| `docs/handoff/market-check-eg-queue-2026-12-16-hidden.md` | 25 | 22 |
+| `docs/archive/market-check-sa-queue-2026-12-16-hidden.md` | 205 (A 129, B 73, C 3) | 129 |
+| `docs/archive/market-check-iq-queue-2026-12-16-hidden.md` | 22 | 21 |
+| `docs/archive/market-check-ae-queue-2026-12-16-hidden.md` | 27 | 21 |
+| `docs/archive/market-check-om-queue-2026-12-16-hidden.md` | 29 | 23 |
+| `docs/archive/market-check-eg-queue-2026-12-16-hidden.md` | 25 | 22 |
 
 ## Checks
 

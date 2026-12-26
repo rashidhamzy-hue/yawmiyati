@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as SaRouteImport } from './routes/sa'
+import { Route as AdminDetailsRouteImport } from './routes/admin_.details'
 import { Route as AeIndexRouteImport } from './routes/ae.index'
 import { Route as AeCartRouteImport } from './routes/ae.cart'
 import { Route as AeCheckoutRouteImport } from './routes/ae.checkout'
@@ -82,6 +83,11 @@ const AdminRoute = AdminRouteImport.update({
 const SaRoute = SaRouteImport.update({
   id: '/sa',
   path: '/sa',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminDetailsRoute = AdminDetailsRouteImport.update({
+  id: '/admin_/details',
+  path: '/admin/details',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AeIndexRoute = AeIndexRouteImport.update({
@@ -369,6 +375,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/sa': typeof SaRouteWithChildren
+  '/admin/details': typeof AdminDetailsRoute
   '/ae/cart': typeof AeCartRoute
   '/ae/checkout': typeof AeCheckoutRoute
   '/ae/offers': typeof AeOffersRoute
@@ -429,6 +436,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin/details': typeof AdminDetailsRoute
   '/ae/cart': typeof AeCartRoute
   '/ae/checkout': typeof AeCheckoutRoute
   '/ae/offers': typeof AeOffersRoute
@@ -491,6 +499,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/sa': typeof SaRouteWithChildren
+  '/admin_/details': typeof AdminDetailsRoute
   '/ae/cart': typeof AeCartRoute
   '/ae/checkout': typeof AeCheckoutRoute
   '/ae/offers': typeof AeOffersRoute
@@ -554,6 +563,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/sa'
+    | '/admin/details'
     | '/ae/cart'
     | '/ae/checkout'
     | '/ae/offers'
@@ -614,6 +624,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/admin/details'
     | '/ae/cart'
     | '/ae/checkout'
     | '/ae/offers'
@@ -675,6 +686,7 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/sa'
+    | '/admin_/details'
     | '/ae/cart'
     | '/ae/checkout'
     | '/ae/offers'
@@ -737,6 +749,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   SaRoute: typeof SaRouteWithChildren
+  AdminDetailsRoute: typeof AdminDetailsRoute
   AeCartRoute: typeof AeCartRoute
   AeCheckoutRoute: typeof AeCheckoutRoute
   AeOffersRoute: typeof AeOffersRoute
@@ -804,6 +817,13 @@ declare module '@tanstack/react-router' {
       path: '/sa'
       fullPath: '/sa'
       preLoaderRoute: typeof SaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/details': {
+      id: '/admin_/details'
+      path: '/admin/details'
+      fullPath: '/admin/details'
+      preLoaderRoute: typeof AdminDetailsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ae/': {
@@ -1237,6 +1257,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   SaRoute: SaRouteWithChildren,
+  AdminDetailsRoute: AdminDetailsRoute,
   AeCartRoute: AeCartRoute,
   AeCheckoutRoute: AeCheckoutRoute,
   AeOffersRoute: AeOffersRoute,

@@ -1,6 +1,6 @@
 # Market check, UAE, priced-up products (20 Dec 2026)
 
-Rule (owner, 20 Dec): fail if our door price is more than 1.30 x (cheapest identical item at the shop + AED 19 delivery). For these priced-up products our door price is the priced-up price plus delivery, from `docs/handoff/market-check-priced-up-2026-12-20.md`. Compared in SQL. Shop: Noon UAE, prices read from search results on 20 Dec 2026; "Sourced Globally" listings not used for price. Medium = matched by pictures, High = same brand and model.
+Rule (owner, 20 Dec): fail if our door price is more than 1.30 x (cheapest identical item at the shop + AED 19 delivery). For these priced-up products our door price is the priced-up price plus delivery, from `docs/archive/market-check-priced-up-2026-12-20.md`. Compared in SQL. Shop: Noon UAE, prices read from search results on 20 Dec 2026; "Sourced Globally" listings not used for price. Medium = matched by pictures, High = same brand and model.
 
 **4 products: 2 pass, 2 fail.**
 
