@@ -13,6 +13,7 @@
 //   STOREFRONT_ORIGIN         the store's origin (store facts and product links); default: the brand's domain (_shared/brand.ts)
 // Free and rule-based: no paid AI is called from here. It keeps no phone number and no message text.
 import { BRAND_ORIGIN } from "../_shared/brand.ts";
+import { shownPrice } from "../_shared/pricing/delivered.ts";
 import { createDb } from "../_shared/brain/db.ts";
 import { rateLimiter, type AssistantMarket, type AssistantProduct } from "../_shared/assistant/core.ts";
 import { marketInText, marketOfPhone, ownerNote, parseFacts, parseIncoming, planMessage, planOrderReply, sendText, validSignature, verifyChallenge, type OrderLookup, type WaFacts } from "../_shared/assistant/whatsapp.ts";
@@ -64,7 +65,7 @@ Deno.serve(async (req) => {
         const res = await fetch(supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/public_catalog", { method: "POST", headers: { apikey: anon, "content-type": "application/json" }, body: JSON.stringify({ p_store: market, p_limit: 100, p_offset: 0 }), signal: AbortSignal.timeout(8000) });
         const rows = res.ok ? await res.json() : [];
         return (Array.isArray(rows) ? rows : []).filter((r) => r && typeof r.slug === "string" && typeof r.title === "string")
-          .map((r) => ({ slug: r.slug, title: r.title, price_minor: Number(r.price_minor), category: Array.isArray(r.approved_category_slugs) ? r.approved_category_slugs[0] ?? null : null,
+          .map((r) => ({ slug: r.slug, title: r.title, price_minor: shownPrice(market, Number(r.price_minor), r.delivery_included === true), category: Array.isArray(r.approved_category_slugs) ? r.approved_category_slugs[0] ?? null : null,
             delivery_included: r.delivery_included === true, is_new: r.is_new === true })).filter((p) => Number.isSafeInteger(p.price_minor) && p.price_minor > 0);
       }).catch(() => [] as AssistantProduct[]);
       let plan = planMessage(msg, facts, products, origin);
