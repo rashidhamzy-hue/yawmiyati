@@ -170,6 +170,11 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   the 1/2/3-piece ladder on featured products, sets, and daily price cuts (crossed out only if it was the real price for 30 days). One delivery fee per store (Egypt: 105 EGP). Never again:
   free-delivery days, "eligible products", per-product free delivery, delivery inside one product's own price, timers, "limited quantity", coupons. `src/test/offer-system.test.tsx` fails if any two places
   show different figures.
+- **Fixed amounts and levels (owner, 26 Dec 2026 evening, `docs/handoff/OFFERS-FINAL-2026-12-26.md`)**: free delivery from 239 SAR, 159 AED, 24.900 OMR, 999 EGP, 59,000 IQD;
+  no step raises them. Every price, quantity price, set and daily offer keeps at least 12.5% of what the shopper pays; a product that cannot is re-priced or hidden.
+  A flexible level (US$3 Saudi, US$2 elsewhere) only to come closer to a known market price or to list a product that would stay out: at most 20% of a store's shown
+  products, chosen by the nightly step with the reason saved, never an ad candidate. Quantity prices only for products people buy several of (`pricing/quantity-type.ts`).
+  The one place for these figures is `supabase/functions/_shared/pricing/offer-rules.ts`.
 - Honest wording only: no invented urgency, savings, ratings or reviews; a crossed-out price only if really charged.
 
 **Engineering**
