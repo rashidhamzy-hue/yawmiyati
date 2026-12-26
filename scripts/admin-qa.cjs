@@ -1,4 +1,4 @@
-/* The owner page (/admin) in a real browser at 1280 px and 390 px, signed in with QA FIXTURES ONLY.
+/* The OLDER owner page (/admin/details, the fallback; the short page is checked by admin-simple-qa.cjs) in a real browser at 1280 px and 390 px, signed in with QA FIXTURES ONLY.
    Every request to the database is answered here from invented data (no supplier cost, no real product); nothing is
    written anywhere and no live service is contacted. It checks: the three steps are there in order, the queue shows
    every kind of card with its two buttons, nothing scrolls sideways, "Details" is closed, and saves screenshots under
@@ -79,7 +79,7 @@ if(process.env.QA_LIVE==="true"){live().catch(e=>{console.error(e);process.exit(
    if(m){if(/decide|approve|set_|publish|build/.test(m[1]))writes.push(m[1]);return route.fulfill({json:m[1] in fixtures?fixtures[m[1]]:null});}
    return route.fulfill({json:[]});
   });
-  await page.goto(base+"/admin",{waitUntil:"networkidle"});
+  await page.goto(base+"/admin/details",{waitUntil:"networkidle"});
   await page.getByRole("heading",{name:"Approve"}).waitFor({timeout:20000});
   await page.getByText("Approve all").first().waitFor({timeout:20000});
   const steps=await page.locator("section[aria-label^='Step']").evaluateAll(els=>els.map(e=>e.getAttribute("aria-label")));

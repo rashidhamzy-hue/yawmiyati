@@ -30,7 +30,9 @@ const fullRead = (p: ParsedTaagerSync) => p.complete !== false;
 type Props = { market: MarketCode; origin: string; publicKey: string; token: string };
 
 /** Owner imports Taager sync results: a downloaded file, or live from the Taager tab. Stored privately for the brain. */
-export function TaagerImport({ market, origin, publicKey, token, simple = false }: Props & { /** Step 1 of the owner page: only the upload and the Live link. */ simple?: boolean }) {
+export function TaagerImport({ market, origin, publicKey, token, simple = false, variant }: Props & { /** Step 1 of the older owner page: only the upload and the Live link. */ simple?: boolean;
+  /** "link": the short owner page (26 Dec 2026). The Live link is on from the start, every country shows "Waiting", its progress or "Received", and a chosen file is imported at once for every country in it. The messages exchanged with the Taager tab are the same. */ variant?: "link" }) {
+  const link = variant === "link";
   const client = useMemo(() => {
     try {
       return taagerImportClient(origin, publicKey, token);
@@ -55,27 +57,29 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false 
   const [progress, setProgress] = useState<{ label: string; done: number; total: number } | null>(null);
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
-  const [live, setLive] = useState(() => typeof window !== "undefined" && window.location.hash === "#taager-link");
+  const [live, setLive] = useState(() => link || (typeof window !== "undefined" && window.location.hash === "#taager-link"));
+  const [received, setReceived] = useState<Partial<Record<MarketCode, { at: number; products: number }>>>({});
   const [liveLog, setLiveLog] = useState<string[]>([]);
   const alive = useRef(true);
   const busyRef = useRef(false);
   const seen = useRef(new Set<string>());
-  useEffect(
-    () => () => {
+  useEffect(() => {
+    // Set again on every mount: a development build mounts twice, and the first unmount must not silence the page.
+    alive.current = true;
+    return () => {
       alive.current = false;
-    },
-    [],
-  );
+    };
+  }, []);
 
   const load = useCallback(async () => {
-    if (!client) return;
+    if (!client || link) return;
     try {
       const s = await client.summary(market);
       if (alive.current) setSummary(s);
     } catch (e) {
       if (alive.current) setError((e as Error).message);
     }
-  }, [client, market]);
+  }, [client, market, link]);
   // A market switch clears the panel; a renewed sign-in (new token) only reloads the counts.
   useEffect(() => {
     setSummary(null);
@@ -141,6 +145,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false 
             if (alive.current) setProgress({ label: NAMES[p.market], done: d, total: t });
           });
           lines.push(`${NAMES[p.market]}: ${p.rows.length} products (${s.skus} stored, ${s.price_changed_7d} price changes this week)`);
+          if (alive.current) setReceived((r) => ({ ...r, [p.market]: { at: Date.now(), products: p.rows.length } }));
         }
       } finally {
         busyRef.current = false;
@@ -210,6 +215,14 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false 
       setPagesReady(preparePages(text));
       setSectionsReady(prepareSections(text));
       if (!list.some((p) => p.rows.length)) throw Error("The file has no products in it.");
+      if (link) {
+        // The short page has no second step: the file is imported for every country in it, as the Live link does.
+        const lines = await importBlocks(list, fullRead);
+        await importPages(preparePages(text));
+        await importSections(prepareSections(text));
+        if (alive.current) setDone(lines.join(" · "));
+        return;
+      }
       if (list.length === 1 && list[0].market !== market)
         throw Error(`This file is for ${NAMES[list[0].market]}, not ${NAMES[market]}. Switch the market above or pick the right file.`);
       setBlocks(list);
@@ -239,6 +252,51 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false 
   const busy = progress !== null;
   const last = summary?.last_sync;
   const mine = blocks.find((b) => b.market === market);
+  if (link) {
+    const time = (at: number) => new Date(at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" });
+    return (
+      <div className="space-y-2" data-taager-link="">
+        <div className="flex flex-wrap items-center gap-x-4">
+          <label className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold sm:min-h-9">
+            <input type="checkbox" className="h-5 w-5" checked={live} onChange={(e) => setLive(e.target.checked)} />
+            Live link with the Taager tab
+          </label>
+          <span className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground" role="status">
+            {live ? "On. Keep this page open while Taager syncs." : "Off: nothing the Taager tab sends is received. Tick the box before you sync."}
+          </span>
+          <label className={"inline-flex min-h-11 cursor-pointer items-center text-sm font-semibold text-primary underline sm:min-h-9 " + (busy ? "pointer-events-none opacity-50" : "")}>
+            Upload a file instead
+            <input type="file" accept=".json,application/json" className="sr-only" onChange={(e) => void pick(e)} disabled={busy} />
+          </label>
+        </div>
+        <ul className="grid grid-cols-2 gap-2 sm:grid-cols-5" aria-label="Received per country">
+          {(Object.keys(NAMES) as MarketCode[]).map((m) => {
+            const got = received[m], now = busy && progress.label === NAMES[m];
+            return (
+              <li key={m} data-country={m} data-state={now ? "importing" : got ? "received" : "waiting"} className={"rounded-card border px-3 py-1.5 text-sm " + (got && !now ? "border-success/30 bg-success/10" : "bg-background")}>
+                <p className="font-bold">{NAMES[m]}</p>
+                {now ? (
+                  <>
+                    <p className="text-xs text-muted-foreground">Importing {progress.done.toLocaleString("en-US")} of {progress.total.toLocaleString("en-US")}</p>
+                    <progress className="mt-1 h-1.5 w-full" max={progress.total} value={progress.done} aria-label={"Import progress for " + NAMES[m]} />
+                  </>
+                ) : got ? (
+                  <p className="text-xs font-semibold text-success">Received {time(got.at)}<span className="block font-normal">{got.products.toLocaleString("en-US")} products</span></p>
+                ) : (
+                  <p className="text-xs text-muted-foreground">{live ? "Waiting" : "Live link is off"}</p>
+                )}
+              </li>
+            );
+          })}
+        </ul>
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            The sync was not stored: {error} Run the sync again; if it repeats, press "Copy for Claude" or tell Claude this message.
+          </p>
+        )}
+      </div>
+    );
+  }
   return (
     <section id={simple ? undefined : "taager-import"} aria-label="Taager catalogue import" className={simple ? "space-y-3" : "scroll-mt-32 space-y-4 rounded-media border bg-card p-5 shadow-soft sm:p-6"}>
       {!simple && <div>
