@@ -28,7 +28,7 @@ const base={
  moreLead:"اختيارات أخرى:",noMore:"لا توجد بين منتجاتنا اختيارات أخرى لهذا الطلب.",
  colourAnswer:"الألوان المتاحة لكل منتج مكتوبة في صفحته، ولا أعرف من هنا لونًا غير المذكور في اسم المنتج.",
  // Two products side by side: only what the store publishes about each.
- compareLead:"مقارنة من المعلومات المنشورة:",compareNote:"بقية المواصفات مكتوبة في صفحة كل منتج.",comparePrice:"السعر",
+ compareLead:"هذان المنتجان جنبًا إلى جنب، بالسعر المنشور لكل منهما.",compareNote:"بقية المواصفات مكتوبة في صفحة كل منتج.",comparePrice:"السعر",
  compareOne:"وجدتُ بين منتجاتنا واحدًا فقط من المنتجين اللذين سألت عنهما:",compareNone:"لم أجد بين منتجاتنا المنتجين اللذين سألت عنهما.",
  // Store questions (26 Dec 2026). Each says only what is confirmed; where nothing is confirmed, it says so.
  warrantyAnswer:"لا توجد لدينا معلومة مؤكّدة عن ضمان المنتجات، ولذلك لا أعدك بضمان. المؤكّد هو سياسة الاسترجاع:",

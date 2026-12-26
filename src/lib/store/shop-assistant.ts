@@ -262,7 +262,7 @@ function answer(question:string,market:MarketCode,rows:readonly PublicListing[],
    const adding=!parts.length&&ASK_ADD.test(fq);
    return done(topics[0]??"products",parts.length?parts.join("\n"):adding?copy.addLead:copy.pickedLead,[item],factLinks(topics),adding?{addSlug:item.slug}:{});}
   if(follow.kind==="prices")return done("products",ctx.shown.map(r=>copy.priceOf(r.title,money(r))).join("\n"),[...ctx.shown]);
-  if(follow.kind==="compare"){const pair=ctx.shown.slice(0,2);return done("products",copy.compareLead+"\n"+pair.map(r=>copy.priceOf(r.title,money(r))).join("\n")+"\n"+copy.compareNote,pair,[],{compare:pair});}
+  if(follow.kind==="compare"){const pair=ctx.shown.slice(0,2);return done("products",copy.compareLead+"\n"+copy.compareNote,pair,[],{compare:pair});}
   if(follow.kind==="colour"){const again=follow.colour&&ctx.query?find(effectiveQuestion(q,market,ctx),market,rows,picks).products:[];
    return done("products",copy.colourAnswer,again.length?again:[...ctx.shown],[],{searched:!!follow.colour&&!!ctx.query});}
   if(follow.kind==="cheaper"){const found=find(effectiveQuestion(q,market,ctx),market,rows,picks);
@@ -301,7 +301,7 @@ function answer(question:string,market:MarketCode,rows:readonly PublicListing[],
 
  // 3. Two products side by side, from what the catalogue publishes about each.
  const versus=comparison(pq,market,rows);
- if(versus?.pair.length===2)return done("products",copy.compareLead+"\n"+versus.pair.map(r=>copy.priceOf(r.title,money(r))).join("\n")+"\n"+copy.compareNote,versus.pair,[],{compare:versus.pair,searched:true,query:pq});
+ if(versus?.pair.length===2)return done("products",copy.compareLead+"\n"+copy.compareNote,versus.pair,[],{compare:versus.pair,searched:true,query:pq});
  if(versus)return versus.pair.length?done("products",copy.compareOne,versus.pair,[all],{searched:true}):done("products",stocked?copy.compareNone+" "+copy.askMore:copy.compareNone,[],[all],{searched:true});
 
  // 4. Products: by need, by name, as a gift for someone, within a budget.
