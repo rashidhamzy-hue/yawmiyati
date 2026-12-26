@@ -38,7 +38,7 @@ function store(n:number):PublicListing[]{
   const {sale:_s,...plain}=base;
   out.push({...plain,listing_id:base.listing_id.slice(0,24)+String(100000+i).padStart(12,"0"),slug:base.slug.replace(/-(\d+)$/,"")+"-v"+round+"-"+(100000+i),
    title:base.title+" باللون "+COLOURS[round%COLOURS.length],rank:1000+((i*7919)%9973),
-   ...(i%11===0?{not_featured:true as const}:{}),...(i%13===0?{delivery_included:true}:{}),...(i%17===0?{is_new:true}:{})});
+   ...(i%11===0?{not_featured:true as const}:{}),...(i%13===0?{price_minor:String(Number(base.price_minor)-1000),sale:{ends_at:"2026-12-31T21:00:00Z",list_price_minor:base.price_minor}}:{}),...(i%17===0?{is_new:true}:{})});
  }
  // The database's order: slug, then listing id.
  return out.sort((a,b)=>a.slug<b.slug?-1:a.slug>b.slug?1:a.listing_id<b.listing_id?-1:1);

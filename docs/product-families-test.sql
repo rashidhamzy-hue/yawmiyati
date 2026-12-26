@@ -59,13 +59,6 @@ begin
  select o.problem into p from public.store_offer_state('ae') o where o.listing_id = single and o.kind = 'quantity' and o.quantity = 2;
  if p = 'dearer_per_piece_than_pack' then raise exception '2 for 93 beside a 3-piece pack at 99 was refused'; end if;
 
- -- When the card's price includes delivery, the pack's option includes it too (pack price + the delivery fee).
- insert into public.store_offers(store_code, kind, listing_id, price_minor, status) values ('ae', 'delivery_included', single, 4900, 'approved');
- if not exists (select 1 from public.store_listing_families('ae') f where f.head_listing_id = single
-                 and f.price_minor = 9900 + (select delivery_fee_minor from public.store_commerce_facts where store_code = 'ae')) then
-   raise exception 'pack option should carry the delivery fee: %', (select jsonb_agg(f) from public.store_listing_families('ae') f); end if;
- delete from public.store_offers where store_code = 'ae' and kind = 'delivery_included' and listing_id = single;
-
  -- The store check counts the folded pack as the card's deal (no 'no_quantity_deal' while the pack is offered).
  if exists (select 1 from jsonb_array_elements(public.store_check_core('ae')->'products') x where x->>'sku' = 'FAM1' and x->'problems' ? 'no_quantity_deal') then
    raise exception 'the pack on the card should count as a deal'; end if;
@@ -75,13 +68,13 @@ begin
  if exists (select 1 from jsonb_array_elements(chk->'products') x where x->>'sku' in ('FAM1', 'FAM3') and (x->'problems' ? 'hidden_in_family' or x->'problems' ? 'duplicate_on_store')) then
    raise exception 'store check: %', chk->'products'; end if;
 
- -- A pack priced with delivery inside stays its own product, and the pair is reported.
- insert into public.store_offers(store_code, kind, listing_id, price_minor, status) values ('ae', 'delivery_included', pack, 9900, 'approved');
+ -- A pack of 4 pieces or more is its own product (owner, 25 Dec 2026): two cards, and that is not a duplicate.
+ update public.taager_catalog set detail = jsonb_set(detail, '{variant,bundleItems,0,quantity}', '4') where market = 'ae' and sku = 'FAM3';
  select hidden_reason into p from public.brain_listing_state('ae') where listing_id = pack;
- if p is not null then raise exception 'delivery-included pack should stay, got %', p; end if;
+ if p is not null then raise exception 'a 4-piece pack should be its own product, got %', p; end if;
  if exists (select 1 from public.store_quantity_offers('ae') o where o.listing_id = single and o.sku is not null) then raise exception 'unfolded pack still offered on the card'; end if;
  chk := public.store_check_core('ae');
- if (select count(*) from jsonb_array_elements(chk->'products') x where x->>'sku' in ('FAM1', 'FAM3') and x->'problems' ? 'duplicate_on_store') <> 2 then
-   raise exception 'duplicate not reported: %', chk->'products'; end if;
+ if exists (select 1 from jsonb_array_elements(chk->'products') x where x->>'sku' in ('FAM1', 'FAM3') and x->'problems' ? 'duplicate_on_store') then
+   raise exception 'a 4-piece pack is no duplicate: %', chk->'products'; end if;
 end $$;
 rollback;

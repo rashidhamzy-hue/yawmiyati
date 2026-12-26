@@ -15,13 +15,13 @@ describe("signals rest on our own prices and offers, or are not said",()=>{
    expect(shop["offerChip"]).toBe("عرض الكمية");expect(shop["bestValue"]).toBe("أقل سعر للقطعة");
    expect(String(shop["dailyIntro"])).not.toContain("فقط");expect(marketDictionary(m).meta.todayOffersDescription).not.toMatch(/فقط|أسعار خاصة/);
    // Free delivery is never said as if every order had it, and the progress bar is not labelled "reached".
-   expect(marketDictionary(m).shop.freeDeliveryFrom("200")).toBe("توصيل مجاني من 200 للمنتجات المؤهّلة");
+   expect(marketDictionary(m).shop.freeDeliveryFrom("200")).toBe("التوصيل مجاني للطلبات من 200");
    expect(marketDictionary(m).shop.freeDeliveryProgress).not.toBe(marketDictionary(m).shop.freeDeliveryReached);
   }
  });
  it("the product page shows no low-stock chip, and the free-delivery bar is labelled as progress",()=>{
   const page=readFileSync("src/components/store/ReleasedProductPage.tsx","utf8"),bar=readFileSync("src/components/store/FreeDeliveryBar.tsx","utf8");
-  expect(page).not.toMatch(/data-stock-signal|copy\.lowStock/);expect(page).toContain("low_stock:"); // the analytics field stays
+  expect(page).not.toMatch(/data-stock-signal|copy\.lowStock/);expect(page).not.toContain("low_stock:");
   expect(bar).toContain("aria-label={copy.freeDeliveryProgress}");expect(bar).not.toContain("aria-label={copy.freeDeliveryReached}");
  });
 });
@@ -63,7 +63,7 @@ describe("promises the store can keep today",()=>{
   }
  });
  it("the top strip is the short fee with the price tags' own currency label",()=>{
-  const want={sa:"التوصيل 28 ر.س",ae:"التوصيل 19 د.إ",om:"التوصيل 3 ر.ع",eg:"التوصيل من 95 ج.م",iq:"التوصيل 7,000 د.ع"};
-  for(const m of MARKETS){const s=marketDictionary(m).service;expect(s.shippingStrip).toBe(want[m]);expect(s.topStrip).toBe("الدفع نقدًا عند الاستلام · "+want[m]);expect(s.topStrip.length).toBeLessThanOrEqual(44);}
+  const want={sa:"التوصيل 28 ر.س لكل طلب",ae:"التوصيل 19 د.إ لكل طلب",om:"التوصيل 3 ر.ع لكل طلب",eg:"التوصيل 105 ج.م لكل طلب",iq:"التوصيل 7,000 د.ع لكل طلب"};
+  for(const m of MARKETS){const s=marketDictionary(m).service;expect(s.shippingStrip).toBe(want[m]);expect(s.topStripShort).toBe(want[m]+" · الدفع نقدًا عند الاستلام");}
  });
 });

@@ -1,4 +1,5 @@
-import {lazy,Suspense,useEffect,useRef,useState} from "react";
+import {useStoreOffers} from "@/lib/store/store-offers";
+import {Fragment,lazy,Suspense,useEffect,useRef,useState} from "react";
 import {COUNTRY_SLOT_CLASS} from "@/lib/store/visitor-country";
 // Shown only to visitors outside this store's country, after the page is interactive.
 const CountryNotice=lazy(()=>import("./CountryNotice"));
@@ -16,7 +17,7 @@ import {marketExperience} from "@/lib/store/market-experience";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import { Flag } from "./Flag";
 import {useListedSections} from "@/lib/store/listed-sections";
-import {customerServiceCopy} from "@/lib/store/customer-service-copy";
+import {customerServiceCopy,topStrip} from "@/lib/store/customer-service-copy";
 import {BRAND} from "@/lib/brand";
 import {ShoppingAssistant} from "./ShoppingAssistantDeferred";
 
@@ -165,9 +166,11 @@ export function StoreFooter({market,here=null}:{market:MarketCode;here?:StoreTab
  {/* One assistant per page, wherever the tab bar is (its «اسأل» opens it). The order page has neither. */}
  <ShoppingAssistant market={market} products={[]}/></>;
 }
-/** The strip above the header: how the shopper pays and what delivery costs, from the country's confirmed facts. One for every frame. */
+/** The strip above the header: what delivery costs, from what amount it is free, how the shopper pays. One for every frame; the amount is in the first HTML (__root.tsx). */
 export function TopStrip({market}:{market:MarketCode}){
- return <div className="bg-primary px-4 py-1.5 text-center text-2xs font-bold tracking-wide text-primary-foreground sm:py-2 sm:text-xs" data-top-strip="">{customerServiceCopy[market].topStrip}</div>;
+ // On a phone the line breaks between two facts, never inside one.
+ const strip=topStrip(market,useStoreOffers(market).free_delivery?.threshold_minor??null).split(" · ");
+ return <div className="bg-primary px-4 py-1.5 text-center text-2xs font-bold leading-4 tracking-wide text-primary-foreground sm:py-2 sm:text-xs" data-top-strip="">{strip.map((part,i)=><Fragment key={part}>{i>0&&" · "}<span className="whitespace-nowrap">{part}</span></Fragment>)}</div>;
 }
 /** `focused` drops the footer and mobile bottom nav so checkout has one job: finishing the order. */
 export function StoreFrame({market,children,focused=false,here=null}:{market:MarketCode;children:ReactNode;focused?:boolean;here?:StoreTab|null}){

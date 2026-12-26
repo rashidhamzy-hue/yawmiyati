@@ -39,17 +39,7 @@ describe("M4I Egypt screenshot shipping evidence is advisory only",()=>{
   expect(customer).not.toMatch(/المورّد|المورد|Taager|تاجر/);
   expect(customer).toContain("رسوم التوصيل");
   expect(customer).not.toContain("المتوقعة");
-  for(const price of ["95 جنيهًا","100 جنيه","105 جنيهات"])expect(customer).toContain(price);
- });
- it("displays all thirty named destinations under their recorded fees",()=>{
-  const destinations=egyptScreenshotShippingEvidence.bands.flatMap(x=>x.destinations);
-  for(const {destinations:group} of rows){
-   for(const city of group)expect(destinations).toContain(city);
-  }
-  const shipping=marketPolicyPages.eg.groups[1][1];
-  expect(shipping).toContain("للقاهرة");
-  for(const band of egyptScreenshotShippingEvidence.bands){
-   expect(marketPolicyPages.eg.groups.some(g=>g[0].startsWith(band.amountEgp+" جني")&&g[1]===band.destinations.join("، "))).toBe(true);
-  }
+  // One fee for all of Egypt, the dearest of the three (owner, 26 Dec 2026): the three bands are what WE pay, never a customer sentence.
+  expect(customer).toContain("105");expect(customer).not.toMatch(/95 جنيه|100 جنيه/);
  });
 });

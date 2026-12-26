@@ -2,6 +2,7 @@
 import {notFound,redirect} from "@tanstack/react-router";
 import type {MarketCode} from "@/lib/store/markets";
 import {fetchPublicDetail,parsePublicProductPage,readPublicProductPage,type PublicDetail,type PublicProductPage} from "@/lib/store/public-catalog";
+import {readStoreOffers} from "@/lib/store/store-offers";
 import {ssrPublicRequest} from "@/lib/store/ssr-public-request";
 import {productMediaPath,productVideoPath} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
@@ -35,7 +36,8 @@ export function workerSafeFetch(timeoutMs:number,base:typeof fetch=fetch):typeof
  * carries the real title, canonical URL and Product JSON-LD. Client-side
  * navigations skip it (the page component loads its own data).
  */
-export type ProductSeo=PublicDetail&{page?:PublicProductPage|null};
+/** `free_from`: the store's live free-delivery amount, so the page's structured data states the fee an order of it pays. */
+export type ProductSeo=PublicDetail&{page?:PublicProductPage|null;free_from?:number|null};
 export async function loadProductSeo(market:MarketCode,slug:string):Promise<ProductSeo|null>{
  if(typeof window!=="undefined")return null;
  // No product address looks like this (capitals, Arabic, symbols): a real 404, without asking the database.
@@ -49,7 +51,7 @@ export async function loadProductSeo(market:MarketCode,slug:string):Promise<Prod
  let moved:string|null=null,gone=false;
  try{
   // Both answers at once: the page is checked against the detail's listing once both are in.
-  const pageRead=readPublicProductPage(origin,key,market,slug,request).catch(()=>null);
+  const pageRead=readPublicProductPage(origin,key,market,slug,request).catch(()=>null),freeRead=readStoreOffers(market,request).then(o=>o.free_delivery?.threshold_minor??null).catch(()=>null);
   const detail=await fetchPublicDetail(origin,key,market,slug,request);
   // The database answered, and the store has no such product: a real 404 (13 Dec 2026: this was a 200 with an empty page).
   // A read that FAILED is different: it stays null below, and the page loads the product in the browser.
@@ -61,7 +63,7 @@ export async function loadProductSeo(market:MarketCode,slug:string):Promise<Prod
   // The detail read carries no sections; the approved page names its section, which the breadcrumb and the
   // "you may also like" picks need on the first paint.
   const sections=detail.approved_category_slugs??(page?.category?[page.category]:undefined);
-  return {...detail,...(sections?{approved_category_slugs:sections}:{}),page};
+  return {...detail,...(sections?{approved_category_slugs:sections}:{}),page,free_from:await freeRead};
  }
  catch{if(gone)throw notFound();if(moved===null)return null;}
  // One product, one card: the old link of a pack folded into a card moves there for good (search engines follow 301).
@@ -69,7 +71,7 @@ export async function loadProductSeo(market:MarketCode,slug:string):Promise<Prod
 }
 
 export function productHead(market:MarketCode,loaded:ProductSeo|PublicDetail|null|undefined){
- const {page,...rest}=(loaded??{}) as ProductSeo;
+ const {page,free_from,...rest}=(loaded??{}) as ProductSeo;
  const detail=loaded?rest as PublicDetail:null;
  const base=productPageMetadata(market,detail);
  const m=page?.seo.title?{...base,title:page.seo.title,description:page.seo.description||base.description}:base;
@@ -77,7 +79,7 @@ export function productHead(market:MarketCode,loaded:ProductSeo|PublicDetail|nul
  const suffix=detail?productSuffix(detail.slug):null;
  // Every verified gallery picture goes into the Product's `image` (10 Dec 2026: only the first was listed).
  const gallery=(page?.images??[]).map(i=>({url:SITE_ORIGIN+productMediaPath(i.id)}));
- const product=detail&&suffix?productNode(market,detail,gallery.length?gallery:image):null;
+ const product=detail&&suffix?productNode(market,detail,gallery.length?gallery:image,free_from??null):null;
  const url=suffix?marketUrl(market,suffix):"";
  // Home > section > product when the approved page names a section; plus the page's own FAQ and first video.
  const section=page?.category?shopCopy(market).sectionNames[page.category]:undefined;

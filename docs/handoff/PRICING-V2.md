@@ -3,6 +3,10 @@
 Everything here is built behind **one switch per store, off in all five**. Until a store is switched on, no shopper sees
 any difference.
 
+> **Changed the same day by the one offer system (`OFFERS-SYSTEM.md`), which wins where they differ:** Egypt has one delivery fee, 105 EGP, so there is no
+> "difference for this governorate"; no product carries delivery inside its own price; the ladder's packs, sets and daily price cuts are the only offers
+> besides the store's one free-delivery amount; the Pixel sends the price the shopper pays. Both migrations are applied before the code is merged.
+
 ## Final report (26 December 2026)
 
 **Built, and off in every store.**

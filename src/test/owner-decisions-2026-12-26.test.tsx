@@ -10,7 +10,8 @@ import {StoreNotFound} from "../components/store/StoreNotFound";
 import {StoreChooser} from "../components/store/StoreChooser";
 import {DoorFacts} from "../components/store/PageParts";
 import {marketDictionary} from "../lib/store/dictionary";
-import {customerServiceCopy} from "../lib/store/customer-service-copy";
+import {customerServiceCopy,topStrip} from "../lib/store/customer-service-copy";
+import {FREE_DELIVERY_FROM} from "../../supabase/functions/_shared/pricing/offer-rules";
 import {commerceFacts} from "../lib/seo/commerce-facts";
 import {llmsTxt,marketSitemapXml,storeFacts} from "../lib/seo/endpoints";
 import {organizationNode,websiteNode} from "../lib/seo/structured-data";
@@ -167,12 +168,12 @@ describe("D. the hashed phone, at purchase, and the privacy page says so",()=>{
  });
 });
 
-describe("E. the top strip says cash",()=>{
- const want={sa:"الدفع نقدًا عند الاستلام · التوصيل 28 ر.س",ae:"الدفع نقدًا عند الاستلام · التوصيل 19 د.إ",om:"الدفع نقدًا عند الاستلام · التوصيل 3 ر.ع",eg:"الدفع نقدًا عند الاستلام · التوصيل من 95 ج.م",iq:"الدفع نقدًا عند الاستلام · التوصيل 7,000 د.ع"};
- it.each(MARKETS)("%s: the strip is the owner's words and the store's fee; the label elsewhere stays short",market=>{
-  const s=customerServiceCopy[market];
-  expect(s.topStrip).toBe(want[market]);
-  expect(render(<TopStrip market={market}/>).container.querySelector("[data-top-strip]")!.textContent).toBe(want[market]);
-  expect(s.paymentHeading).toBe("الدفع عند الاستلام");
+describe("E. the top strip says what delivery costs, from what amount it is free, and that payment is cash",()=>{
+ const want={sa:["التوصيل 28 ر.س لكل طلب","319 ر.س"],ae:["التوصيل 19 د.إ لكل طلب","209 د.إ"],om:["التوصيل 3 ر.ع لكل طلب","27.900 ر.ع"],eg:["التوصيل 105 ج.م لكل طلب","1,679 ج.م"],iq:["التوصيل 7,000 د.ع لكل طلب","73,000 د.ع"]} as const;
+ it.each(MARKETS)("%s: the owner's words (26 Dec 2026, evening); without a known amount it says only what is certain",market=>{
+  const [fee,free]=want[market],cash="الدفع نقدًا عند الاستلام";
+  expect(topStrip(market,FREE_DELIVERY_FROM[market])).toBe([fee,"مجاني للطلبات من "+free,cash].join(" · "));
+  expect(render(<TopStrip market={market}/>).container.querySelector("[data-top-strip]")!.textContent).toBe([fee,cash].join(" · "));
+  expect(customerServiceCopy[market].paymentHeading).toBe("الدفع عند الاستلام");
  });
 });

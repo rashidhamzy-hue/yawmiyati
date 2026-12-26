@@ -6,7 +6,7 @@ vi.mock("@/lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({orig
 // A visitor's browser: the page asks the store's own Worker (`/api/public/…`), which the stand-in below answers.
 const browser=vi.hoisted(()=>({on:false}));
 vi.mock("@/lib/store/public-read",async(orig)=>{const real=await orig<typeof import("@/lib/store/public-read")>();return {...real,throughWorker:(request:typeof fetch)=>browser.on?request===globalThis.fetch:real.throughWorker(request)};});
-const offers=vi.hoisted(()=>({now:{free_delivery:null as null|{threshold_minor:number},delivery_included:[] as string[],bundles:[] as never[]}}));
+const offers=vi.hoisted(()=>({now:{free_delivery:null as null|{threshold_minor:number},bundles:[] as never[]}}));
 vi.mock("@/lib/store/store-offers",async(orig)=>({...(await orig<typeof import("@/lib/store/store-offers")>()),useStoreOffers:()=>offers.now}));
 const pages=vi.hoisted(()=>({wait:null as null|Promise<null>}));
 vi.mock("@/lib/store/public-catalog",async(orig)=>({...(await orig<typeof import("@/lib/store/public-catalog")>()),fetchPublicProductPage:()=>pages.wait??Promise.resolve(null)}));
@@ -51,7 +51,7 @@ function store(n:number):PublicListing[]{
   const {sale:_s,...plain}=base;
   out.push({...plain,listing_id:base.listing_id.slice(0,24)+String(100000+i).padStart(12,"0"),slug:base.slug.replace(/-(\d+)$/,"")+"-v"+round+"-"+(100000+i),
    title:base.title+" باللون "+COLOURS[round%COLOURS.length],rank:1000+((i*7919)%9973),
-   ...(i%11===0?{not_featured:true as const}:{}),...(i%13===0?{delivery_included:true}:{}),...(i%17===0?{is_new:true}:{}),...(i%5===0?{free_delivery:true}:{}),...(i%19===0?{offer:true}:{})});
+   ...(i%11===0?{not_featured:true as const}:{}),...(i%17===0?{is_new:true}:{}),...(i%19===0?{offer:true}:{})});
  }
  return out.sort((a,b)=>a.slug<b.slug?-1:a.slug>b.slug?1:a.listing_id<b.listing_id?-1:1);
 }
@@ -79,7 +79,7 @@ function cartAddOnsBefore(inCart:readonly PublicListing[],rows:readonly PublicLi
  const fresh=rows.filter(r=>isFeatured(r)&&!ids.has(r.listing_id)&&r.currency===inCart[0]!.currency&&!inCart.some(c=>sameness(c.title,r.title)>=0.5));
  const usual=fresh.filter(r=>cats.has(section(r)??"")&&BigInt(r.price_minor)<=dearest).sort((a,b)=>near(b)-near(a)||order(a)-order(b)||a.slug.localeCompare(b.slug));
  if(gapMinor<=0n)return usual.slice(0,limit);
- const closes=fresh.filter(r=>r.free_delivery===true&&BigInt(r.price_minor)>=gapMinor&&BigInt(r.price_minor)<=gapMinor*2n)
+ const closes=fresh.filter(r=>BigInt(r.price_minor)>=gapMinor&&BigInt(r.price_minor)<=gapMinor*2n)
   .sort((a,b)=>near(b)-near(a)||Number(BigInt(a.price_minor)-BigInt(b.price_minor))||a.slug.localeCompare(b.slug)).slice(0,Math.min(2,limit));
  const taken=new Set(closes.map(r=>r.listing_id));
  return [...closes,...usual.filter(r=>!taken.has(r.listing_id))].slice(0,limit);
@@ -102,7 +102,7 @@ function database(rows:PublicListing[],o:{catalogue?:boolean}={}){
 }
 const ask=(kind:string,query:string,db:ReturnType<typeof database>)=>handlePublicView(kind,new URLSearchParams(query),db.deps);
 beforeEach(()=>{resetEdgeMemory();vi.stubEnv("VITE_YAWMIYATI_SUPABASE_URL",ORIGIN);vi.stubEnv("VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY","sb_publishable_test");});
-afterEach(()=>{cleanup();browser.on=false;pages.wait=null;offers.now={free_delivery:null,delivery_included:[],bundles:[]};vi.unstubAllGlobals();vi.unstubAllEnvs();window.localStorage.clear();window.sessionStorage.clear();document.body.className="";});
+afterEach(()=>{cleanup();browser.on=false;pages.wait=null;offers.now={free_delivery:null,bundles:[]};vi.unstubAllGlobals();vi.unstubAllEnvs();window.localStorage.clear();window.sessionStorage.clear();document.body.className="";});
 
 describe("the cart's view is what the cart page worked out from the whole catalogue",()=>{
  it("the suggestions are the ones the store chose before, for every cart, limit and distance (the function only got cheaper)",()=>{
@@ -345,9 +345,9 @@ describe("the cart page in a visitor's browser",()=>{
  it("short of free delivery: one more small request brings the suggestions that close it; the lines never go back to waiting",async()=>{
   const inCart=cartOf(2),subtotal=inCart.reduce((s,r)=>s+Number(r.price_minor),0),gap=9000,net=shop(BIG);storeCart(inCart);
   // Every product of this cart counts toward free delivery, so the distance is the threshold less the subtotal.
-  const counted=inCart.map(r=>({...r,free_delivery:true as const})),all=BIG.map(r=>counted.find(c=>c.listing_id===r.listing_id)??r);
+  const counted=inCart,all=BIG;
   net.use(all);
-  offers.now={free_delivery:{threshold_minor:subtotal+gap},delivery_included:[],bundles:[]};
+  offers.now={free_delivery:{threshold_minor:subtotal+gap},bundles:[]};
   const want=slugs(cartAddOns(counted,byRank(all),CART_ADD_ONS,BigInt(gap)));
   expect(want).not.toEqual(slugs(cartAddOns(counted,byRank(all),CART_ADD_ONS)));
   const {container}=render(<ShopCartPage market="sa" type="cart"/>);

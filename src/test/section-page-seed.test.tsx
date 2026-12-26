@@ -23,7 +23,7 @@ import {shareMeta} from "../lib/seo/share-meta";
 
 /** A store of `n` products: every third one is in the home section; of those, half are lamps (decor), half pillows (comfort), some on offer. */
 const store=(n:number):PublicListing[]=>Array.from({length:n},(_,i)=>({listing_id:"id-"+i,slug:"item-"+i,title:(i%6===0?"مصباح مكتب ":i%6===3?"وسادة نوم ":"منتج ")+i,price_minor:String(1000+((i*37)%900)),currency:"SAR",
- approved_category_slugs:[i%3===0?"home":"kitchen"],category_release:"owner_approved",...(i%9===0?{delivery_included:true}:{})} as PublicListing));
+ approved_category_slugs:[i%3===0?"home":"kitchen"],category_release:"owner_approved",...(i%9===0?{sale:{ends_at:"2099-01-01T00:00:00Z",list_price_minor:"9999900"}}:{})} as PublicListing));
 const seedOf=(rows:PublicListing[],page=1):PageSeed=>({market:"sa",sectionPage:sectionPageSeed(rows,"home",page)});
 const grid=(seed:PageSeed|null,page=1)=><PageSeedProvider seed={seed}><ApprovedCategoryProductGrid market="sa" slug="home" categoryTitle="المنزل والديكور" page={page}/></PageSeedProvider>;
 const tiles=(html:string)=>[...html.matchAll(/href="\/sa\/p\/(item-\d+)"/g)].map(m=>m[1]).filter((s,i,a)=>a.indexOf(s)===i);
@@ -38,7 +38,7 @@ describe("a section page carries one page of products, not the section",()=>{
   expect(first.rows.map(r=>r.slug)).toEqual(all.slice(0,16).map(r=>r.slug));
   expect(second.rows.map(r=>r.slug)).toEqual(all.slice(16,32).map(r=>r.slug));
   expect(last.rows.map(r=>r.slug)).toEqual(all.slice(32).map(r=>r.slug));
-  for(const s of [first,second,last])expect(s).toMatchObject({slug:"home",total:40,offerCount:all.filter(r=>r.delivery_included).length,subs:{decor:20,comfort:20}});
+  for(const s of [first,second,last])expect(s).toMatchObject({slug:"home",total:40,offerCount:all.filter(r=>r.sale).length,subs:{decor:20,comfort:20}});
   expect(first.page).toBe(1);expect(second.page).toBe(2);
   // No product of another section, and nothing of the section beyond the page.
   expect(first.rows.every(r=>r.approved_category_slugs?.includes("home"))).toBe(true);
@@ -180,7 +180,7 @@ describe("the grid with one page of products",()=>{
   expect(count()).toMatch(/^40 /);expect(container.textContent).not.toContain("لا توجد");
   await act(async()=>{land(rows);});
   await waitFor(()=>expect(q("[data-section-waiting]")).toBeNull());
-  const offers=all.filter(r=>r.delivery_included);
+  const offers=all.filter(r=>r.sale);
   expect(count()).toMatch(new RegExp("^"+offers.length+" "));
   expect(tiles(container.innerHTML)).toEqual(offers.map(r=>r.slug));
  });

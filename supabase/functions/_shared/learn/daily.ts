@@ -4,7 +4,7 @@
 // finished orders are mostly refused (reversible in /admin) and file proposals for the owner.
 import { basePrice, feeShown, styleBelow } from "../pricing/delivered.ts";
 import { deliveredOn } from "../pricing/switch.ts";
-import { minorToUsd, type Market, type MarketFacts } from "../brain/markets.ts";
+import { minorToDecimal, minorToUsd, type Market, type MarketFacts } from "../brain/markets.ts";
 import type { Db } from "../brain/db.ts";
 import { decidePrice, floorMinor, netPerDelivered, reprice, usableEvidence, type CompetitorEvidence, type DatedEvidence } from "../brain/economics.ts";
 import { decimalToMinor } from "../brain/markets.ts";
@@ -226,18 +226,17 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     const top = inp.today ? await topUpDailyToday(d.db, d.market, m, inp.today).catch(() => null) : null;
     if (top && top.saved) notes.push(`Daily offers: today had ${top.had}; ${top.saved} added, ${top.approved ?? 0} live for the day by the rules.`);
     const b = (await d.db.rpc<{ stats?: DailyOffersBrief["stats"]; waiting?: number; approved_tomorrow?: number; live_today?: number }>("brain_daily_offers_brief", { p_store: d.market })) ?? {};
-    const kind = (k: string) => proposals.filter((p) => p.kind === k).length;
-    dailyOffers = { for_day: inp.target.day, proposed: proposals.length, by_kind: { taager_sale: kind("taager_sale"), quantity: kind("quantity"), markdown: kind("markdown"), free_delivery: kind("free_delivery") },
+    dailyOffers = { for_day: inp.target.day, proposed: proposals.length,
       waiting: Number(b.waiting) || 0, approved_tomorrow: Number(b.approved_tomorrow) || 0, live_today: Number(b.live_today) || 0,
       autopilot_approved: auto?.enabled === true ? Number(auto.approved) || 0 : null,
       note: proposals.length === 0 ? "No product can carry a real daily offer tomorrow at today's costs: the section stays hidden rather than padded." : proposals.length < 4 ? `Only ${proposals.length} real offers for tomorrow: the section shows just those.` : null,
       stats: Array.isArray(b.stats) ? b.stats.slice(0, 7) : [] };
   }, undefined);
 
-  // 7c. Standing offers (quantity deals, our own sets, delivery included, the free-delivery rule, sales), worked out
+  // 7c. Standing offers (the quantity ladder, our own sets, the store's free-delivery amount), worked out
   //     from today's products and costs with the same rules the owner page used. Those that pass every check go live by
   //     the rules (brain_settings.offers_by_rules); the rest wait for the owner. Every read re-checks them.
-  await attempt("standing_offers", async () => { steps.standing_offers = (await proposeStandingOffers(d.db, d.market, m, now)).summary; }, undefined);
+  await attempt("standing_offers", async () => { const r = await proposeStandingOffers(d.db, d.market, m); steps.standing_offers = r.summary; if (r.note) notes.push(r.note); }, undefined);
 
   // 7c2. The shopper's review: pages new or changed since their last review (at most 25 a day, about $0.02 each).
   //      A page that would mislead a shopper about what she receives is paused at once, with the reason for the owner.
@@ -359,7 +358,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     for (const key of ["visits", "product_views", "add_to_cart", "checkout_starts", "orders", "delivered", "profit_delivered_minor"] as const) a[key] += Number(s[key]) || 0; merged.set(k, a); }
   const orderRows = await attempt("orders_total", async () => await d.db.select<{ status: string; profit_minor: number | null }>("order_tracking", `select=status,profit_minor&store_code=eq.${d.market}&placed_at=gte.${new Date(now - WINDOW_DAYS * 86_400_000).toISOString()}&limit=5000`), []);
   const n = (s: string) => orderRows.filter((o) => o.status === s).length;
-  const toBrief = (w: Window): BriefProduct => { const l = byId.get(w.listing_id); return { ...w, delivery_included: l?.pricing.delivery_included === true, has_video: l?.has_video ?? false, image: l?.image ?? null }; };
+  const toBrief = (w: Window): BriefProduct => { const l = byId.get(w.listing_id); return { ...w, has_video: l?.has_video ?? false, image: l?.image ?? null }; };
   const onStore: Record<string, number> = {};
   for (const l of listings) if (l.hidden_reason === null && l.category) onStore[l.category] = (onStore[l.category] ?? 0) + 1;
   const brief = buildBrief({
@@ -417,7 +416,7 @@ export async function runPriceAudit(db: Db, market: Market, m: MarketFacts, now:
 }
 
 /**
- * Standing offers (quantity deals, our own sets, delivery included, the free-delivery rule, sales), worked out from
+ * Standing offers (the quantity ladder, our own sets, the store's free-delivery amount), worked out from
  * today's products and costs with the same never-a-loss rules as the owner page. Proposals only: each waits in the
  * owner's queue; a rejected one is not re-proposed at the same price. Used by the daily loop and the "offers" action.
  */
@@ -439,41 +438,35 @@ export async function topUpDailyToday(db: Db, market: Market, m: MarketFacts, to
   return { had, proposed: proposals.length, saved, approved: auto?.enabled === true ? Number(auto.approved) || 0 : null };
 }
 
-export async function proposeStandingOffers(db: Db, market: Market, m: MarketFacts, now: number, save = true): Promise<{ summary: string; rows: Record<string, unknown>[]; saved: number }> {
-  const inp = await db.rpc<{ listings?: unknown; facts?: { taager_discounts_proven?: unknown; quantity_ladder?: unknown } }>("brain_offer_inputs_core", { p_store: market });
+export async function proposeStandingOffers(db: Db, market: Market, m: MarketFacts, save = true): Promise<{ summary: string; rows: Record<string, unknown>[]; saved: number; note?: string }> {
+  const inp = await db.rpc<{ listings?: unknown; facts?: { taager_discounts_proven?: unknown }; thinnest?: { margin_bps?: unknown; title?: unknown } | null }>("brain_offer_inputs_core", { p_store: market });
   const offerListings = (Array.isArray(inp?.listings) ? inp.listings : []).filter((l): l is OfferListing => !!l && typeof l === "object"
     && typeof (l as OfferListing).listing_id === "string" && Number.isSafeInteger((l as OfferListing).price_minor) && Number.isSafeInteger((l as OfferListing).cost_minor));
-  // The live quantity deals the database keeps (approved, no problem): the proposal prices bigger deals against them.
+  // The live offers the database keeps (approved, no problem): an owner-approved price keeps its pair.
   const state = await db.rpc<{ id?: string; kind?: string; status?: string; problem?: string | null; listing_id?: string | null; quantity?: number | null; price_minor?: number }[]>("store_offer_state", { p_store: market });
-  const liveBy = new Map<string, { quantity: number; price_minor: number }[]>();
-  for (const o of Array.isArray(state) ? state : []) {
-    if (o.kind !== "quantity" || o.status !== "approved" || o.problem || !o.listing_id || !Number.isInteger(o.quantity) || !Number.isSafeInteger(o.price_minor)) continue;
-    liveBy.set(o.listing_id, [...(liveBy.get(o.listing_id) ?? []), { quantity: o.quantity!, price_minor: o.price_minor! }]);
-  }
-  for (const l of offerListings) l.live_quantity = liveBy.get(l.listing_id) ?? [];
-  // Prices with delivery inside (off): the ladder prices 2 and 3 pieces; an owner-approved price that has a live pair keeps it.
-  const inside = deliveredOn(market);
-  const keepPairs = new Set(inside ? (await db.select<{ listing_id: string }>("brain_listings", `select=listing_id&store_code=eq.${market}&pricing->>owner_price=eq.true&limit=1000`)).map((x) => x.listing_id).filter((x) => liveBy.has(x)) : []);
-  const p = proposeOffers({ market: m, listings: offerListings, proven: inp?.facts?.taager_discounts_proven === true, now, keepPairs });
+  const paired = new Set((Array.isArray(state) ? state : []).filter((o) => o.kind === "quantity" && o.status === "approved" && !o.problem && o.listing_id && (o.quantity === 2 || o.quantity === 3)).map((o) => o.listing_id!));
+  const keepPairs = new Set((await db.select<{ listing_id: string }>("brain_listings", `select=listing_id&store_code=eq.${market}&pricing->>owner_price=eq.true&limit=1000`)).map((x) => x.listing_id).filter((x) => paired.has(x)));
+  const thin = inp?.thinnest && Number.isFinite(Number(inp.thinnest.margin_bps)) ? { margin_bps: Number(inp.thinnest.margin_bps), title: typeof inp.thinnest.title === "string" ? inp.thinnest.title : null } : null;
+  const p = proposeOffers({ market: m, listings: offerListings, proven: inp?.facts?.taager_discounts_proven === true, keepPairs, thinnest: thin });
+  const free = p.free_delivery, amount = (v: number) => `${minorToDecimal(v, m.minorDigits)} ${m.currency}`;
+  const note = free && free.threshold_minor > free.planned_minor
+    ? `Free delivery starts at ${amount(free.threshold_minor)} instead of ${amount(free.planned_minor)}: «${free.thinnest_title ?? "one product"}» earns only ${(free.thinnest_margin_bps! / 100).toFixed(1)}% of its price. Retire or re-price it to bring the amount back.` : undefined;
   const rows: Record<string, unknown>[] = [
     ...p.quantity.map((q) => ({ kind: "quantity", listing_id: q.listing_id, quantity: q.quantity, price_minor: q.price_minor })),
     ...p.bundles.map((b) => ({ kind: "bundle", slug: b.slug, title: b.title, price_minor: b.price_minor, meta: { theme: b.theme, tagline: b.tagline }, items: b.items.map((i) => ({ listing_id: i.listing_id, quantity: i.quantity })) })),
-    ...p.sales.map((x) => ({ kind: "sale", listing_id: x.listing_id, price_minor: x.price_minor, ends_at: x.ends_at })),
-    ...p.delivery_included.map((x) => ({ kind: "delivery_included", listing_id: x.listing_id, price_minor: x.price_minor })),
-    ...(p.free_delivery ? [{ kind: "free_delivery", price_minor: p.free_delivery.threshold_minor, meta: { min_margin_bps: p.free_delivery.min_margin_bps } }] : []),
+    ...(p.free_delivery ? [{ kind: "free_delivery", price_minor: p.free_delivery.threshold_minor }] : []),
   ];
-  if (!save) return { summary: `${rows.length} worked out (dry run, nothing saved)`, rows, saved: 0 };
+  if (!save) return { summary: `${rows.length} worked out (dry run, nothing saved)`, rows, saved: 0, note };
   // Our sets whose pieces do not all belong to the set's theme come off first, so a corrected set can take their place
   // (4 Dec 2026: a wall clock in "time to relax", a sleep-sound machine in "skin care").
   const live = (await db.rpc<{ id: string; title: string | null; theme: string | null; pieces: string[] }[]>("brain_live_sets", { p_store: market })) ?? [];
   const off = (Array.isArray(live) ? live : []).filter((x) => setFitsTheme(x.theme ?? x.title, Array.isArray(x.pieces) ? x.pieces : []) === false);
   const retired = off.length ? Number(await db.rpc<number>("brain_offers_retire", { p_store: market, p_ids: off.map((x) => x.id), p_why: "a piece does not belong to the set's theme" })) || 0 : 0;
-  // The database follows the code switch, and a live quantity deal that is not a step of the ladder comes off first (it keeps live deals).
-  if (inside || inp?.facts?.quantity_ladder === true) {
-    const steps = new Set(p.quantity.map((q) => `${q.listing_id}|${q.quantity}|${q.price_minor}`)), known = new Set(offerListings.map((l) => l.listing_id));
-    const old = !inside ? [] : (Array.isArray(state) ? state : []).filter((o) => o.kind === "quantity" && o.status === "approved" && o.id && o.listing_id && known.has(o.listing_id) && !keepPairs.has(o.listing_id) && !steps.has(`${o.listing_id}|${o.quantity}|${o.price_minor}`));
-    await db.rpc<number>("brain_ladder_night", { p_store: market, p_on: inside, p_ids: old.map((o) => o.id) });
-  }
+  // The database follows the code switch, and a live quantity deal that is not a step of today's ladder comes off (4 and 5
+  // pieces, products that are not featured, prices from before the ladder). An owner-approved pair stays.
+  const steps = new Set(p.quantity.map((q) => `${q.listing_id}|${q.quantity}|${q.price_minor}`)), known = new Set(offerListings.map((l) => l.listing_id));
+  const old = (Array.isArray(state) ? state : []).filter((o) => o.kind === "quantity" && o.status === "approved" && o.id && o.listing_id && known.has(o.listing_id) && !keepPairs.has(o.listing_id) && !steps.has(`${o.listing_id}|${o.quantity}|${o.price_minor}`));
+  await db.rpc<number>("brain_ladder_night", { p_store: market, p_on: deliveredOn(market), p_ids: old.map((o) => o.id) });
   let saved = 0;
   for (const chunk of offerChunks(changedOffers(rows, Array.isArray(state) ? state : []))) saved += Number((await db.rpc<{ saved?: number }>("brain_offers_save_core", { p_store: market, p_proposals: chunk }))?.saved) || 0;
   // Every proposal that is safe and earns the floor at full cost goes live by the rules (owner switch, on by default).
@@ -482,7 +475,7 @@ export async function proposeStandingOffers(db: Db, market: Market, m: MarketFac
   const rules = await db.rpc<{ enabled?: boolean; approved?: number; refused?: number; waiting_on_product?: number; taken_off?: number }>("brain_offers_apply_rules", { p_store: market });
   const takenOff = Number(rules?.taken_off) || 0;
   const approved = rules?.enabled ? `, ${Number(rules.approved) || 0} approved by the rules, ${Number(rules.refused) || 0} refused, ${Number(rules.waiting_on_product) || 0} waiting on their product${takenOff ? `, ${takenOff} live offer(s) taken off (their numbers no longer hold)` : ""}` : "";
-  return { summary: `${rows.length} worked out, ${saved} new or changed${approved}${retired ? `, ${retired} set(s) off theme taken off` : ""}`, rows, saved };
+  return { summary: `${rows.length} worked out, ${saved} new or changed${approved}${retired ? `, ${retired} set(s) off theme taken off` : ""}`, rows, saved, note };
 }
 
 /**
@@ -559,11 +552,11 @@ export async function proposeReprices(db: DailyDeps["db"], market: string, m: Ma
     for (const t of fin) { const v = decimalToMinor(t.financials?.pricingRange?.max ?? t.financials?.maxPrice, m.minorDigits); if (v && v > 0) maxPrice.set(t.sku, v); }
   }
   for (const l of live) {
-    const included = l.pricing?.delivery_included === true, max = maxPrice.get(l.sku) ?? null, name = market as Market;
-    const earns = (price: number) => l.cost_minor !== null && netPerDelivered(price, { cost_minor: l.cost_minor, floor_minor: l.floor_minor }, m, planning, included) >= floorMinor(m)
+    const max = maxPrice.get(l.sku) ?? null, name = market as Market;
+    const earns = (price: number) => l.cost_minor !== null && netPerDelivered(price, { cost_minor: l.cost_minor, floor_minor: l.floor_minor }, m, planning) >= floorMinor(m)
       && price >= (l.floor_minor ?? 0) && (max === null || price <= max);
     const r = reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null, max_minor: maxPrice.get(l.sku) ?? null }, competitors: evidence.get(l.sku) ?? [], m, deliveryRateBps: planning,
-      current_price_minor: l.price_minor, current_delivery_included: l.pricing?.delivery_included === true, exception_approved: !!l.pricing?.band_exception, not_featured: l.not_featured === true, owner_price: l.pricing?.owner_price === true });
+      current_price_minor: l.price_minor, exception_approved: !!l.pricing?.band_exception, not_featured: l.not_featured === true, owner_price: l.pricing?.owner_price === true });
     // An owner-approved price that still earns is left exactly as it is, style included.
     if (l.pricing?.owner_price === true && r.action === "keep") continue;
     // No shop evidence for this product: keep a price that still earns the floor rather than drift to Taager's default.
@@ -576,16 +569,16 @@ export async function proposeReprices(db: DailyDeps["db"], market: string, m: Ma
     // Prices with delivery inside (off): the stored price is the base of a price in the market's style, so what Taager's limits
     // are checked against is what the shopper is charged. The style's price above; the one under it where Taager's maximum says so.
     if (deliveredOn(name) && r.action !== "pause") {
-      const want = r.action === "change" && r.new_price_minor ? r.new_price_minor : l.price_minor, incl = r.action === "change" ? !!r.new_delivery_included : included;
-      const up = basePrice(name, want, incl), under = styleBelow(name, up + feeShown(name, incl)), down = under === null ? null : under - feeShown(name, incl);
-      const aligned = incl !== included ? up : earns(up) ? up : down !== null && earns(down) ? down : want;
+      const want = r.action === "change" && r.new_price_minor ? r.new_price_minor : l.price_minor;
+      const up = basePrice(name, want), under = styleBelow(name, up + feeShown(name)), down = under === null ? null : under - feeShown(name);
+      const aligned = earns(up) ? up : down !== null && earns(down) ? down : want;
       const exact = r.decision.state === "priced" && r.decision.competitor_basis === "exact";
       // The owner's 40% limit is the database's: a rise it would refuse is not proposed again every night.
       const refused = aligned > l.price_minor && !exact && (l.floor_minor ?? 0) > 0 && aligned * 100 > l.floor_minor! * 140;
-      if (aligned === l.price_minor && incl === included || refused) continue;
+      if (aligned === l.price_minor || refused) continue;
       if (r.action === "keep") r.reason = "Moved to the market's price style, delivery included.";
-      r.action = "change"; r.new_price_minor = aligned; r.new_delivery_included = incl;
-      r.decision = { ...r.decision, state: "priced", price_minor: aligned, delivery_included: incl, customer_total_minor: aligned + feeShown(name, incl) };
+      r.action = "change"; r.new_price_minor = aligned;
+      r.decision = { ...r.decision, state: "priced", price_minor: aligned, customer_total_minor: aligned + feeShown(name) };
     }
     if (r.action === "keep") continue;
     out.push({ listing_id: l.listing_id, action: r.action, new_price_minor: r.new_price_minor ?? null, reason: r.reason, pricing: r.decision.state === "priced" ? r.decision : {} });

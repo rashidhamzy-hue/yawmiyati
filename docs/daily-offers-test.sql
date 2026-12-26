@@ -1,9 +1,9 @@
 -- Rollback-only fixture test for supabase/migrations/20261202090000_daily_offers.sql and 20261202100000_daily_offers_supplier_minimum.sql (staging only).
--- Proves: a daily offer is public only after approval, only on its own day in the market's time zone and only
--- while it is safe; "Approve all" never approves an unsafe offer; one piece is never under the supplier's minimum;
--- the supplier's sale must outlast the day by 3 days; an offer that would earn under the floor or under the 15% band
--- disappears on the next read; the "was" price appears only after a full day at that price; a product does not
--- return within 7 days; the product page and the server's order pricing read the same price; anon sees no cost.
+-- Rewritten 26 Dec 2026 for 20261230100000_one_offer_system.sql: a daily offer is a real price cut on one piece, nothing else.
+-- Proves: public only after approval, only on its own day in the market's time zone and only while it is safe; "Approve all"
+-- never approves an unsafe offer; never under the supplier's minimum; an offer that would earn under the floor or under the
+-- 15% share disappears on the next read; a price is crossed out only when it was the real price for the past 30 days; a
+-- product does not return within 7 days; the product page and the server's order pricing read the same price; anon sees no cost.
 begin;
 do $$
 declare u uuid; r uuid; res jsonb; pub jsonb; pg jsonb; lst jsonb; cat jsonb;
@@ -15,7 +15,7 @@ declare u uuid; r uuid; res jsonb; pub jsonb; pg jsonb; lst jsonb; cat jsonb;
   function_content text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
 begin
  -- These fixture figures were built on the general US$2 floor; Saudi's own floor is US$5 since 20261210090000 (asserted in pricing-band-test).
- update public.store_commerce_facts set margin_floor_minor=750, free_delivery_keep_minor=375 where store_code='sa';
+ update public.store_commerce_facts set margin_floor_minor=750 where store_code='sa';
  select user_id into u from public.dashboard_members where store_code='sa' limit 1;
  if u is null then raise exception 'No staging owner'; end if;
  insert into public.brain_runs(store_code,stage,status) values('sa','review','awaiting_review') returning id into r;
@@ -44,42 +44,39 @@ begin
     or public.store_day('iq','2026-12-01 21:00+00')<>date '2026-12-02' or public.store_day('om','2026-12-01 20:00+00')<>date '2026-12-02' then raise exception 'market clocks'; end if;
  if public.store_day_start('sa',date '2026-12-02')<>timestamptz '2026-12-01 21:00+00' then raise exception 'day start'; end if;
  today:=public.store_day('sa'); tomorrow:=today+1;
+ update public.brain_listings set price_since=now()-interval '3 days' where store_code='sa';
 
  -- 2. The brain proposes tomorrow only; today and the past cannot be written.
  begin perform public.brain_daily_offers_save('sa',today,'[]'::jsonb); ok:=false; exception when others then ok:=true; end;
  if not ok then raise exception 'today was writable'; end if;
  res:=public.brain_daily_offers_save('sa',tomorrow,jsonb_build_array(
-   jsonb_build_object('kind','taager_sale','listing_id',la,'price_minor',12900,'meta',jsonb_build_object('why','supplier sale')),
+   jsonb_build_object('kind','markdown','listing_id',la,'price_minor',14900),
    jsonb_build_object('kind','markdown','listing_id',lb,'price_minor',9400),
    jsonb_build_object('kind','markdown','listing_id',lc,'price_minor',11000)));
  if (res->>'saved')::int<>3 then raise exception 'save %',res; end if;
  if public.public_daily_offers('sa') is not null then raise exception 'proposals are public'; end if;
 
  -- Daily offers save at least 15% (owner, 2 Dec 2026): regular prices A 159, B 119, C 169 leave that room.
- -- 3. What the owner sees. A: no supplier sale. B 94 (was 119, minimum 90, cost 50): 4400 - VAT 15% of 400 = 4340.
+ -- 3. What the owner sees. A 149 (was 159): under 10% off is no cut. B 94 (was 119, minimum 90, cost 50): 4400 - VAT 15% of 400 = 4340.
  --    C at 110 is under the supplier's minimum of 120.
  lst:=public.brain_daily_offers_list('sa');
  select o into x from jsonb_array_elements(lst->'offers') o where o->>'listing_id'=la::text;
- if x->>'problem'<>'supplier_sale_over' then raise exception 'A %',x; end if;
+ if x->>'problem'<>'saving_too_small' then raise exception 'A %',x; end if;
  select o into x from jsonb_array_elements(lst->'offers') o where o->>'listing_id'=lb::text;
- if x->>'problem' is not null or x->>'profit_usd'<>'11.57' or x->>'regular_minor'<>'11900' or x->>'required_usd'<>'2.01' or (x->>'live')::boolean then raise exception 'B %',x; end if;
+ if x->>'problem' is not null or x->>'profit_usd'<>'11.57' or x->>'regular_minor'<>'11900' or x->>'required_usd'<>'3.76' or (x->>'live')::boolean then raise exception 'B %',x; end if;
  select o into x from jsonb_array_elements(lst->'offers') o where o->>'listing_id'=lc::text;
  if x->>'problem'<>'under_supplier_minimum' then raise exception 'C %',x; end if;
 
  -- 4. Approve all approves only what is safe.
  res:=public.brain_daily_offers_decide('sa',tomorrow,'approved');
  if (res->>'changed')::int<>1 or (res->>'not_safe')::int<>2 then raise exception 'approve all %',res; end if;
- --    The supplier's sale must still run 3 days after the offer's day. Its minimum is 120, its cost 70.
- update public.taager_catalog set detail=jsonb_set(detail,'{variant,financials}',jsonb_build_object('discounts',jsonb_build_array(jsonb_build_object(
-   'type','sale','price',120,'profit',50,'startsAt',to_char(now() at time zone 'utc' - interval '1 day','YYYY-MM-DD"T"HH24:MI:SS'),
-   'expiresAt',to_char(public.store_day_start('sa',tomorrow+1) at time zone 'utc' + interval '2 days','YYYY-MM-DD"T"HH24:MI:SS'))))) where market='sa' and sku='FIXA';
- if (select problem from public.store_daily_offer_state('sa',tomorrow,tomorrow) where listing_id=la)<>'supplier_sale_ends_sooner' then raise exception 'sale end not checked'; end if;
- update public.taager_catalog set detail=jsonb_set(detail,'{variant,financials,discounts,0,expiresAt}',to_jsonb(to_char(public.store_day_start('sa',tomorrow+1) at time zone 'utc' + interval '5 days','YYYY-MM-DD"T"HH24:MI:SS'))) where market='sa' and sku='FIXA';
- select * into res from (select to_jsonb(s) from public.store_daily_offer_state('sa',tomorrow,tomorrow) s where s.listing_id=la) q;
- -- Full cost while "Taager discounts proven" is off: 12900 - 7700 = 5200 (under the usual minimum, so no added VAT). With the sale's cost it would be 5900 - 135.
- if res->>'problem' is not null or (res->>'profit_minor')::bigint<>5200 or (res->>'profit_taager_minor')::bigint<>5765 then raise exception 'A after sale %',res; end if;
- res:=public.brain_daily_offers_decide('sa',tomorrow,'approved');
- if (res->>'changed')::int<>1 or (res->>'not_safe')::int<>1 then raise exception 'second approve all %',res; end if;
+ --    A at 139 would be under its minimum of 140; no other kind is accepted, nor several pieces.
+ update public.store_daily_offers set price_minor=13900 where store_code='sa' and offer_day=tomorrow and listing_id=la;
+ if (select problem from public.store_daily_offer_state('sa',tomorrow,tomorrow) where listing_id=la)<>'under_supplier_minimum' then raise exception 'A under the minimum'; end if;
+ begin perform public.brain_daily_offers_save('sa',tomorrow+1,jsonb_build_array(jsonb_build_object('kind','free_delivery','listing_id',lb,'price_minor',11900))); ok:=false; exception when others then ok:=true; end;
+ if not ok then raise exception 'a free-delivery day was saved'; end if;
+ begin insert into public.store_daily_offers(store_code,offer_day,kind,listing_id,quantity,price_minor,position) values('sa',tomorrow+1,'markdown',lb,2,19900,1); ok:=false; exception when others then ok:=true; end;
+ if not ok then raise exception 'a daily price for several pieces was saved'; end if;
 
  -- 5. Approved for tomorrow is still not public today, and today's prices are untouched.
  if public.public_daily_offers('sa') is not null then raise exception 'tomorrow is public today'; end if;
@@ -88,18 +85,22 @@ begin
  -- 6. Midnight in the market: the offers are live, named after the weekday, and end at the next local midnight.
  update public.store_daily_offers set offer_day=today where store_code='sa' and offer_day=tomorrow;
  pub:=public.public_daily_offers('sa');
- if jsonb_array_length(pub->'offers')<>2 or (pub->>'weekday')::int<>extract(dow from today)::int or (pub->>'ends_at')::timestamptz<>public.store_day_start('sa',today+1) then raise exception 'live %',pub; end if;
+ if jsonb_array_length(pub->'offers')<>1 or (pub->>'weekday')::int<>extract(dow from today)::int or (pub->>'ends_at')::timestamptz<>public.store_day_start('sa',today+1) then raise exception 'live %',pub; end if;
  if pub::text ilike '%cost%' or pub::text ilike '%profit%' or pub::text ilike '%taager%' or pub::text like '%FIX%' or pub::text ilike '%meta%' then raise exception 'leak %',pub; end if;
- --    No crossed-out price yet: the product has not been on the visible store at 119 for a full day.
+ --    No crossed-out price before the product was really sold at 119 for 30 days, nor when another daily price ran in between.
  if (select o->>'was_price_minor' from jsonb_array_elements(pub->'offers') o where o->>'listing_id'=lb::text) is not null then raise exception 'was price too early'; end if;
- update public.brain_listings set price_since=now()-interval '3 days' where store_code='sa' and listing_id=lb;
- update public.catalog_release_log set changed_at=now()-interval '3 days' where store_code='sa';
+ update public.brain_listings set price_since=now()-interval '32 days' where store_code='sa' and listing_id=lb;
+ if (select o->>'was_price_minor' from jsonb_array_elements(public.public_daily_offers('sa')->'offers') o where o->>'listing_id'=lb::text) is not null then raise exception 'was price before the store was open 30 days'; end if;
+ update public.catalog_release_log set changed_at=now()-interval '33 days' where store_code='sa';
  pub:=public.public_daily_offers('sa');
  if (select o->>'was_price_minor' from jsonb_array_elements(pub->'offers') o where o->>'listing_id'=lb::text)<>'11900' then raise exception 'was price %',pub; end if;
+ insert into public.store_daily_offers(store_code,offer_day,kind,listing_id,price_minor,status) values('sa',today-20,'markdown',lb,9900,'approved');
+ if (select o->>'was_price_minor' from jsonb_array_elements(public.public_daily_offers('sa')->'offers') o where o->>'listing_id'=lb::text) is not null then raise exception 'crossed out although 99 ran 20 days ago'; end if;
+ delete from public.store_daily_offers where store_code='sa' and offer_day=today-20;
 
  -- 7. One price everywhere: tile, product page and the server's order rows.
  pg:=public.public_product_page('sa',sb);
- if (pg->'sale'->>'price_minor')::bigint<>9400 or (pg->'sale'->>'ends_at')::timestamptz<>public.store_day_start('sa',today+1) or pg->'daily'->>'kind'<>'price' then raise exception 'page %',pg; end if;
+ if (pg->'sale'->>'price_minor')::bigint<>9400 or (pg->'sale'->>'ends_at')::timestamptz<>public.store_day_start('sa',today+1) or pg->'sale'->>'was_price_minor'<>'11900' or pg ? 'daily' then raise exception 'page %',pg; end if;
  if (select sale_price_minor from public.public_catalog('sa') where listing_id=lb)<>9400 then raise exception 'tile price'; end if;
  cat:=public.order_catalog('sa',array[lb]);
  if (cat->0->>'sale_price_minor')::bigint<>9400 then raise exception 'order price %',cat; end if;
@@ -111,19 +112,13 @@ begin
  if (public.order_catalog('sa',array[lb])->0->>'sale_price_minor') is not null then raise exception 'thin offer still sold'; end if;
  update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','50') where market='sa' and sku='FIXB';
 
- -- 9. Several pieces for one price (C: 169, minimum 120, cost 115). 2 for 249 saves 26% but earns 1900 - 135 = 1765,
- --    under 8% of 249 (1992) -> refused; 2 for 279 saves 17% and earns 4315 -> safe, and the page and the order rows carry it.
+ -- 9. C (169, minimum 120, cost 115) at 139: 2400 - 285 = 2115, 15.2% of 139 -> safe. At 137 it is 14.2% -> refused.
  delete from public.store_daily_offers where store_code='sa' and listing_id=lc;
- insert into public.store_daily_offers(store_code,offer_day,kind,listing_id,quantity,price_minor,position) values('sa',today,'quantity',lc,2,24900,9);
+ insert into public.store_daily_offers(store_code,offer_day,kind,listing_id,price_minor,position) values('sa',today,'markdown',lc,13700,9);
  if (select problem from public.store_daily_offer_state('sa',today,today) where listing_id=lc)<>'margin_under_the_band' then raise exception 'band not enforced'; end if;
- --    2 for 230 would be under the supplier's minimum for two pieces (2 x 120).
- update public.store_daily_offers set price_minor=23000 where store_code='sa' and offer_day=today and listing_id=lc;
- if (select problem from public.store_daily_offer_state('sa',today,today) where listing_id=lc)<>'under_supplier_minimum' then raise exception 'minimum for several pieces not enforced'; end if;
- update public.store_daily_offers set price_minor=27900 where store_code='sa' and offer_day=today and listing_id=lc;
+ update public.store_daily_offers set price_minor=13900 where store_code='sa' and offer_day=today and listing_id=lc;
  res:=public.brain_daily_offers_decide('sa',today,'approved');
- if (res->>'changed')::int<>1 then raise exception 'quantity approve %',res; end if;
- if public.public_product_page('sa',sc)->'quantity_offers'<>'[{"quantity":2,"price_minor":27900,"free_delivery":false}]'::jsonb then raise exception 'quantity on page'; end if;
- if public.order_catalog('sa',array[lc])->0->'quantity_offers'<>'[{"quantity":2,"price_minor":27900,"free_delivery":false}]'::jsonb then raise exception 'quantity at the cart'; end if;
+ if (res->>'changed')::int<>1 then raise exception 'C approve %',res; end if;
 
  -- 10. A product does not come back within 7 days.
  insert into public.store_daily_offers(store_code,offer_day,kind,listing_id,price_minor) values('sa',today+3,'markdown',lb,9400),('sa',today+8,'markdown',lc,13900);
@@ -138,9 +133,9 @@ begin
 
  -- 12. Measurement and the morning brief.
  res:=public.daily_offer_stats_write('sa',today,120,30,9);
- if (res->>'offers')::int<>3 or (res->>'orders')::int<>0 then raise exception 'stats %',res; end if;
+ if (res->>'offers')::int<>2 or (res->>'orders')::int<>0 then raise exception 'stats %',res; end if;
  res:=public.brain_daily_offers_brief('sa');
- if (res->>'live_today')::int<>3 or (res->'stats'->0->>'views')::int<>120 or (res->>'waiting')::int<>2 then raise exception 'brief %',res; end if;
+ if (res->>'live_today')::int<>2 or (res->'stats'->0->>'views')::int<>120 or (res->>'waiting')::int<>2 then raise exception 'brief %',res; end if;
 
  -- 13. Visitors cannot reach owner functions or tables; a hidden store shows nothing.
  perform set_config('request.jwt.claims','{"role":"anon"}',true); perform set_config('request.jwt.claim.sub','',true);

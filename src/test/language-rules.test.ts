@@ -60,10 +60,6 @@ describe("one language rule for all five stores (docs/ARABIC-STYLE.md)",()=>{
  it("writes numbers with their nouns correctly",()=>{
   expect([1,2,3,10,11,14,99,100,101,102,103,110,111,7000].map(n=>counted(n,NOUNS.product))).toEqual(["منتج واحد","منتجان","3 منتجات","10 منتجات","11 منتجًا","14 منتجًا","99 منتجًا","100 منتج","101 منتج","102 منتج","103 منتجات","110 منتجات","111 منتجًا","7,000 منتج"]);
   expect(counted(2,NOUNS.day,true)).toBe("يومين");expect(counted(2,NOUNS.day)).toBe("يومان");expect(counted(14,NOUNS.day)).toBe("14 يومًا");
-  const shop=marketDictionary("iq").shop;
-  expect(shop.offerEndsIn(3,0)).toBe("ينتهي العرض بعد 3 أيام");expect(shop.offerEndsIn(2,5)).toBe("ينتهي العرض بعد يومين");
-  expect(shop.offerEndsIn(1,5)).toBe("ينتهي العرض بعد يوم و5 ساعات");expect(shop.offerEndsIn(1,0)).toBe("ينتهي العرض بعد يوم واحد");
-  expect(shop.offerEndsIn(0,2)).toBe("ينتهي العرض بعد ساعتين");expect(shop.offerEndsIn(0,11)).toBe("ينتهي العرض بعد 11 ساعة");expect(shop.offerEndsIn(0,0)).toBe("ينتهي العرض بعد أقل من ساعة");
   expect(westernDigits("٠١٢٣ و۴۵")).toBe("0123 و45");expect(DAY_NAMES[2]).toBe("الثلاثاء");expect(DAY_NAMES).toHaveLength(7);
  });
  it("only local facts differ between markets",()=>{

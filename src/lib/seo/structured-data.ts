@@ -4,6 +4,7 @@
  * reviews, brands, "was" prices or stock counts are ever invented.
  */
 import {deliveredOn,listingShown,shownMinor} from "@/lib/store/delivered-prices";
+import {deliveryCharge} from "@/lib/store/delivery-fees";
 import {verifiedBrand} from "./verified-brand";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import {marketIdentity} from "@/lib/store/market-identity";
@@ -37,14 +38,13 @@ export function breadcrumbNode(market:MarketCode,trail:readonly {name:string;suf
 }
 
 /**
- * What delivery costs, from the confirmed facts only (25 Dec 2026): a product whose price includes delivery states 0 (it
- * used to state the store's fee, contradicting its own page); Egypt states its governorate range; no handling time is
- * stated, because nobody has confirmed one.
+ * What an order of this alone pays for delivery: the store's one fee, or 0 from the store's free-delivery amount up or
+ * where the price already includes it (the cart's own rule, pricing/offer-rules.ts). `threshold`: the live amount. No
+ * handling time is stated, because nobody has confirmed one.
  */
-function shippingDetails(market:MarketCode,included=false){
+function shippingDetails(market:MarketCode,minor:number,threshold:number|null){
  const f=commerceFacts[market],currency=markets[market].currency;
- const rate=included?{value:"0"}:f.flatShipping?{value:f.flatShipping}:f.shippingRange?{minValue:f.shippingRange.min,maxValue:f.shippingRange.max}:null;
- if(!rate)return undefined;
+ const rate={value:deliveredOn(market)?"0":minorToDecimal(String(deliveryCharge(market,minor,threshold).fee_minor),markets[market].minorDigits)};
  return {"@type":"OfferShippingDetails",
   shippingRate:{"@type":"MonetaryAmount",...rate,currency},
   shippingDestination:{"@type":"DefinedRegion",addressCountry:f.countryCode},
@@ -66,13 +66,13 @@ export type ProductImage={url:string};
 
 /** Product + Offer for one released listing, or null if it is not publishable. */
 /** `image`: the product's verified gallery, first picture first (one picture or a list); only https addresses are published. */
-export function productNode(market:MarketCode,listing:PublicListing|PublicDetail,image?:ProductImage|readonly ProductImage[]|null){
+export function productNode(market:MarketCode,listing:PublicListing|PublicDetail,image?:ProductImage|readonly ProductImage[]|null,threshold:number|null=null){
  const gallery=[...new Set((Array.isArray(image)?image:image?[image as ProductImage]:[]).map(i=>i.url).filter(u=>u?.startsWith("https://")))];
  const suffix=productSuffix(listing.slug);
  if(!suffix||listing.currency!==markets[market].currency)return null;
  const url=marketUrl(market,suffix);
  const description="description" in listing&&listing.description.trim()?listing.description.replace(/\s+/g," ").trim().slice(0,5000):undefined;
- const shipping=shippingDetails(market,deliveredOn(market)||"delivery_included" in listing&&listing.delivery_included===true),returns=returnPolicy(market);
+ const shipping=shippingDetails(market,Number(listing.price_minor),threshold),returns=returnPolicy(market);
  // A brand only when the product page confirmed the maker (verified-brand.ts); never the store's own name.
  const brand=verifiedBrand(listing);
  return {"@type":"Product","@id":url+"#product",name:listing.title.trim(),url,sku:listing.slug,
@@ -86,7 +86,7 @@ export function productNode(market:MarketCode,listing:PublicListing|PublicDetail
    availability:"https://schema.org/InStock",itemCondition:"https://schema.org/NewCondition",
    acceptedPaymentMethod:{"@type":"PaymentMethod",name:"Cash on delivery"},
    seller:{"@id":ORG_ID},
-   ...(shipping?{shippingDetails:shipping}:{}),
+   shippingDetails:shipping,
    ...(returns?{hasMerchantReturnPolicy:returns}:{})}};
 }
 
@@ -94,15 +94,15 @@ export function productNode(market:MarketCode,listing:PublicListing|PublicDetail
  * One of our own sets (2-4 published products sold together): a Product whose single Offer lists what it includes.
  * Built only from the approved set and the released listings of its pieces.
  */
-export function bundleNode(market:MarketCode,set:{slug:string;title:string;price_minor:number;tagline?:string},pieces:readonly {title:string;slug:string;quantity:number;image?:string|null}[]){
+export function bundleNode(market:MarketCode,set:{slug:string;title:string;price_minor:number;tagline?:string},pieces:readonly {title:string;slug:string;quantity:number;image?:string|null}[],threshold:number|null=null){
  if(!/^[a-z0-9][a-z0-9-]{2,119}$/.test(set.slug)||pieces.length<2)return null;
- const url=marketUrl(market,"/set/"+set.slug),shipping=shippingDetails(market,deliveredOn(market)),returns=returnPolicy(market);
+ const url=marketUrl(market,"/set/"+set.slug),shipping=shippingDetails(market,set.price_minor,threshold),returns=returnPolicy(market);
  const images=pieces.map(p=>p.image).filter((i):i is string=>typeof i==="string"&&i.startsWith("https://"));
  return {"@type":"Product","@id":url+"#set",name:set.title.trim(),url,sku:set.slug,...(set.tagline?{description:set.tagline}:{}),...(images.length?{image:images}:{}),
   offers:{"@type":"Offer",url,priceCurrency:markets[market].currency,price:minorToDecimal(String(shownMinor(market,set.price_minor)),markets[market].minorDigits),
    availability:"https://schema.org/InStock",itemCondition:"https://schema.org/NewCondition",acceptedPaymentMethod:{"@type":"PaymentMethod",name:"Cash on delivery"},seller:{"@id":ORG_ID},
    includesObject:pieces.map(p=>({"@type":"TypeAndQuantityNode",amountOfThisGood:p.quantity,typeOfGood:{"@type":"Product",name:p.title.trim(),...(productSuffix(p.slug)?{url:marketUrl(market,productSuffix(p.slug)!)}:{})}})),
-   ...(shipping?{shippingDetails:shipping}:{}),...(returns?{hasMerchantReturnPolicy:returns}:{})}};
+   shippingDetails:shipping,...(returns?{hasMerchantReturnPolicy:returns}:{})}};
 }
 /** FAQPage from the approved page's own questions: answer-style copy a search engine or an AI assistant can quote. */
 export function faqNode(url:string,faq:readonly {q:string;a:string}[]){

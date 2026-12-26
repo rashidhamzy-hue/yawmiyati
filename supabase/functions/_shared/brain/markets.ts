@@ -1,6 +1,7 @@
 // Market facts the brain plans with. Sources: Taager published policy pages
 // (project doc Taager_shipping_policy_TEXT.md) and the competitor report.
 // Values marked "assumption" are replaced by measured data once orders exist.
+import { DELIVERY_FEE } from "../pricing/offer-rules.ts";
 export type Market = "sa" | "ae" | "om" | "eg" | "iq";
 export type MarketFacts = {
   code: Market;
@@ -8,7 +9,7 @@ export type MarketFacts = {
   countryName: string;
   currency: string;
   minorDigits: number;       // matches src/lib/store/markets.ts
-  /** Delivery fee the CUSTOMER pays per order (Taager), in minor units. Egypt varies 95-105 EGP: mid value. */
+  /** Delivery fee the CUSTOMER pays per order (Taager), in minor units: one per store (pricing/offer-rules.ts; Egypt: its dearest). */
   shippingMinor: number;
   /** Every delivery fee band of the market, ascending, when Taager's information pages list them (Egypt's three zones). */
   shippingZonesMinor?: number[];
@@ -29,25 +30,25 @@ export type MarketFacts = {
 
 const STANDARD_ARABIC = "clear simple Modern Standard Arabic, feminine address, no dialect";
 export const MARKETS: Record<Market, MarketFacts> = {
-  sa: { code: "sa", country: "SA", countryName: "Saudi Arabia", currency: "SAR", minorDigits: 2, shippingMinor: 2800,
+  sa: { code: "sa", country: "SA", countryName: "Saudi Arabia", currency: "SAR", minorDigits: 2, shippingMinor: DELIVERY_FEE.sa,
     vatOnAddedProfitBps: 1500, refusalChargeMinor: 0, defaultDeliveryRateBps: 7500, perUsd: 3.75, marginFloorUsd: 5, dialect: STANDARD_ARABIC,
     retailerHints: ["amazon.sa", "noon.com/saudi-en", "jarir.com", "extra.com", "centrepointstores.com/sa", "namshi.com", "homecentre.com/sa", "ikea.com/sa", "alsaifgallery.com", "nahdionline.com"] },
-  ae: { code: "ae", country: "AE", countryName: "United Arab Emirates", currency: "AED", minorDigits: 2, shippingMinor: 1900,
+  ae: { code: "ae", country: "AE", countryName: "United Arab Emirates", currency: "AED", minorDigits: 2, shippingMinor: DELIVERY_FEE.ae,
     vatOnAddedProfitBps: 0, refusalChargeMinor: 0, defaultDeliveryRateBps: 7500, perUsd: 3.6725, dialect: STANDARD_ARABIC,
     retailerHints: ["amazon.ae", "noon.com/uae-en", "carrefouruae.com", "sharafdg.com", "namshi.com", "homecentre.com/ae", "ikea.com/ae"] },
-  om: { code: "om", country: "OM", countryName: "Oman", currency: "OMR", minorDigits: 3, shippingMinor: 3000,
+  om: { code: "om", country: "OM", countryName: "Oman", currency: "OMR", minorDigits: 3, shippingMinor: DELIVERY_FEE.om,
     vatOnAddedProfitBps: 0, refusalChargeMinor: 0, defaultDeliveryRateBps: 7000, perUsd: 0.3845, dialect: STANDARD_ARABIC,
     retailerHints: ["amazon.ae", "noon.com", "lulu", "carrefour oman", "talabat mart oman"] },
-  eg: { code: "eg", country: "EG", countryName: "Egypt", currency: "EGP", minorDigits: 2, shippingMinor: 10000,
+  eg: { code: "eg", country: "EG", countryName: "Egypt", currency: "EGP", minorDigits: 2, shippingMinor: DELIVERY_FEE.eg,
     vatOnAddedProfitBps: 0, refusalChargeMinor: 500, defaultDeliveryRateBps: 6500, perUsd: 48, dialect: STANDARD_ARABIC,
     retailerHints: ["amazon.eg", "noon.com/egypt-en", "jumia.com.eg", "btech.com", "2b.com.eg", "carrefouregypt.com"] },
-  iq: { code: "iq", country: "IQ", countryName: "Iraq", currency: "IQD", minorDigits: 3, shippingMinor: 7000000,
+  iq: { code: "iq", country: "IQ", countryName: "Iraq", currency: "IQD", minorDigits: 3, shippingMinor: DELIVERY_FEE.iq,
     vatOnAddedProfitBps: 0, refusalChargeMinor: 0, defaultDeliveryRateBps: 7000, perUsd: 1310, dialect: STANDARD_ARABIC,
     retailerHints: ["miswag.com", "elryan.com", "amazon (shipped to Iraq)", "noon (shipped to Iraq)"] },
 };
 
-/** The highest delivery fee we could have to pay in this market (Egypt's dearest band is 105 EGP unless the pages say otherwise). */
-export const worstDeliveryFee = (m: MarketFacts) => Math.max(m.shippingMinor, ...(m.shippingZonesMinor ?? (m.currency === "EGP" ? [10500] : [])));
+/** The highest delivery fee we could have to pay in this market (a fee Taager's own pages state counts when it is dearer than ours). */
+export const worstDeliveryFee = (m: MarketFacts) => Math.max(m.shippingMinor, ...(m.shippingZonesMinor ?? []));
 
 export function isMarket(value: unknown): value is Market {
   return typeof value === "string" && Object.prototype.hasOwnProperty.call(MARKETS, value);

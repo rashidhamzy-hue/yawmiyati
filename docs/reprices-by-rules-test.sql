@@ -50,7 +50,7 @@ begin
 
  -- Round 2: a safe rise goes live (and takes that product's day offers off); a pause is left for review.
  insert into public.store_daily_offers(store_code, offer_day, kind, listing_id, quantity, price_minor, position, status, meta)
-   values ('ae', public.store_day('ae') + 1, 'quantity', single, 2, now_price * 2 - 500, 1, 'approved', jsonb_build_object('regular_minor', now_price * 2));
+   values ('ae', public.store_day('ae') + 1, 'markdown', single, 1, now_price - 500, 1, 'approved', jsonb_build_object('regular_minor', now_price));
  insert into public.brain_reprice_proposals(store_code, listing_id, action, old_price_minor, new_price_minor, reason, pricing)
    values ('ae', single, 'change', now_price, now_price + 1000, 'shops rose', '{"state":"priced","competitor_basis":"exact"}') returning id into ok_id;
  insert into public.brain_reprice_proposals(store_code, listing_id, action, old_price_minor, new_price_minor, reason, pricing)
@@ -69,14 +69,6 @@ begin
  res := public.brain_reprice_apply_rules('ae');
  if res->>'capped' <> '1' or res->>'applied' <> '0' then raise exception '40 percent limit %', res; end if;
  if (select price_minor from public.brain_listings where store_code = 'ae' and listing_id = single) <> now_price + 1000 then raise exception 'price raised past the limit'; end if;
- -- 22 Dec 2026: "delivery included" is read from the analysis decision when the listing carries no pricing of its own.
- update public.brain_listings set pricing = null where store_code = 'ae' and listing_id = single;
- update public.brain_product_analysis set decision = decision || '{"delivery_included":true}' where run_id = r and product_id = 900000601;
- select price_minor into now_price from public.brain_listings where store_code = 'ae' and listing_id = single;
- if public.brain_reprice_save('ae', jsonb_build_array(jsonb_build_object('listing_id', single, 'action', 'change', 'new_price_minor', now_price, 'reason', 'same',
-      'pricing', '{"delivery_included":true}'::jsonb))) <> 0 then raise exception 'same flag proposed'; end if;
- if public.brain_reprice_save('ae', jsonb_build_array(jsonb_build_object('listing_id', single, 'action', 'change', 'new_price_minor', now_price, 'reason', 'flag',
-      'pricing', '{"delivery_included":false}'::jsonb))) <> 1 then raise exception 'flag change dropped'; end if;
  -- 23 Dec 2026: a price under the profit floor ('pause' with a priced way out) is raised by the rules; past 40% it is left.
  update public.brain_reprice_proposals set status = 'superseded' where store_code = 'ae' and status = 'proposed';
  update public.brain_listings set price_minor = 3100 where store_code = 'ae' and listing_id = single;

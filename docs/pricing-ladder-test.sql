@@ -1,8 +1,9 @@
--- Rollback-only test for 20261230090000_pricing_ladder.sql: off, the old section and price limits hold; on, a pair is allowed
--- everywhere; a product whose price holds delivery pays one fee in a pair; old deals come off; a refused step comes back.
+-- Rollback-only test for the quantity ladder and the owner's prices (20261230090000_pricing_ladder.sql as changed by
+-- 20261230100000_one_offer_system.sql): on in every store; a refused step comes back when it is proposed again; the nightly
+-- step can take steps off; the switch only says where the delivery stands; a price the owner approved keeps its mark.
 begin;
 do $$
-declare u uuid; r uuid; res jsonb; la uuid; lb uuid; oa uuid; ob uuid; p1 bigint; p2 bigint; pr text; v_fee bigint; n integer;
+declare u uuid; r uuid; res jsonb; la uuid; lb uuid; oa uuid; ob uuid; n integer;
   fin jsonb := '{"price":100,"originalPrice":60,"profit":40}';
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
   tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
@@ -21,52 +22,32 @@ begin
  if (res->>'published')::int <> 2 then raise exception 'publish %', res; end if;
  select listing_id into la from public.brain_listings where store_code = 'ae' and sku = 'LADA';
  select listing_id into lb from public.brain_listings where store_code = 'ae' and sku = 'LADB';
- if (select bool_or(quantity_ladder) from public.store_commerce_facts) then raise exception 'the ladder must be off in every store'; end if;
+ if (select bool_or(delivery_in_prices) from public.store_commerce_facts) then raise exception 'delivery must be shown separately in every store'; end if;
 
- -- Off: a kitchen product gets no pair.
+ -- A kitchen product gets its pair like any other, and the rules put it on.
  perform public.brain_offers_save_core('ae', jsonb_build_array(jsonb_build_object('kind','quantity','listing_id',la,'quantity',2,'price_minor',26800),
-   jsonb_build_object('kind','quantity','listing_id',lb,'quantity',2,'price_minor',26800)));
+   jsonb_build_object('kind','quantity','listing_id',lb,'quantity',2,'price_minor',29700)));
  select id into oa from public.store_offers where store_code='ae' and listing_id=la and kind='quantity';
  select id into ob from public.store_offers where store_code='ae' and listing_id=lb and kind='quantity';
- select problem into pr from public.store_offer_state('ae') where id = oa;
- if pr is distinct from 'not_bought_several' then raise exception 'off: %', pr; end if;
  update public.brain_settings set offers_by_rules = true where store_code = 'ae';
  perform public.brain_offers_apply_rules('ae');
- if (select status from public.store_offers where id = oa) <> 'rejected' then raise exception 'off: refused by the rules expected'; end if;
+ if (select status from public.store_offers where id = oa) <> 'approved' then raise exception 'pair not on: %', (select problem from public.store_offer_state('ae') where id = oa); end if;
+ if (select status from public.store_offers where id = ob) <> 'rejected' then raise exception 'a pair that saves nothing must be refused'; end if;
+ -- The refused step comes back at the price that passes, and at the same price too when it is proposed again.
+ perform public.brain_offers_save_core('ae', jsonb_build_array(jsonb_build_object('kind','quantity','listing_id',lb,'quantity',2,'price_minor',29700)));
+ if (select status from public.store_offers where id = ob) <> 'proposed' then raise exception 'refused step stays away'; end if;
 
- -- On: the same step at the same price comes back and passes.
- perform public.brain_ladder_night('ae', true, null);
- perform public.brain_offers_save_core('ae', jsonb_build_array(jsonb_build_object('kind','quantity','listing_id',la,'quantity',2,'price_minor',26800)));
- select problem into pr from public.store_offer_state('ae') where id = oa;
- if pr is not null then raise exception 'on: %', pr; end if;
- perform public.brain_offers_apply_rules('ae');
- if (select status from public.store_offers where id = oa) <> 'approved' then raise exception 'on: approved expected'; end if;
-
- -- Delivery inside the product's own price: the old pair moves up by exactly one fee, so it earns what it earned before.
- select delivery_fee_minor into v_fee from public.store_commerce_facts where store_code = 'ae';
- select profit_full_minor into p1 from public.store_offer_state('ae') where id = ob;
- update public.brain_listings set pricing = coalesce(pricing, '{}'::jsonb) || '{"state":"priced","delivery_included":true}' where store_code='ae' and listing_id = lb;
- select profit_full_minor into p2 from public.store_offer_state('ae') where id = ob;
- if v_fee <= 0 or p1 is distinct from p2 then raise exception 'same profit expected: % % %', p1, p2, v_fee; end if;
- if (select price_minor from public.store_offers where id = ob) <> 26800 + v_fee then raise exception 'the old pair price must follow'; end if;
- -- At the old pair price it would earn exactly one fee less, and the state says so.
- update public.store_offers set price_minor = 26800 where id = ob;
- select profit_full_minor into p2 from public.store_offer_state('ae') where id = ob;
- if p1 - p2 is distinct from v_fee then raise exception 'one fee expected: % % %', p1, p2, v_fee; end if;
- update public.store_offers set price_minor = 26800 + v_fee where id = ob;
- update public.brain_listings set pricing = pricing || '{"delivery_included":false}' where store_code='ae' and listing_id = lb;
- if (select price_minor from public.store_offers where id = ob) <> 26800 then raise exception 'and back'; end if;
-
- -- An old deal comes off; other stores and the switch back to off.
- n := public.brain_ladder_night('ae', true, array[oa]);
+ -- The nightly step takes a step off, whatever the switch says; the switch only writes where the delivery stands.
+ n := public.brain_ladder_night('ae', false, array[oa]);
  if n <> 1 or (select status from public.store_offers where id = oa) <> 'rejected' then raise exception 'retire %', n; end if;
+ perform public.brain_ladder_night('ae', true, null);
+ if (select array_agg(store_code) from public.store_commerce_facts where delivery_in_prices) <> array['ae'] then raise exception 'switch on, one store only'; end if;
  perform public.brain_ladder_night('ae', false, null);
- if (select bool_or(quantity_ladder) from public.store_commerce_facts) then raise exception 'off again'; end if;
  -- A price the owner approved: set with its mark, kept in the figures the nightly step reads, refused outside the limits, released.
- res := public.brain_owner_prices('ae', '[{"sku":"LADA","price_minor":15900,"delivery_included":true},{"sku":"LADB","price_minor":9000},{"sku":"NONE","price_minor":9000}]');
+ res := public.brain_owner_prices('ae', '[{"sku":"LADA","price_minor":15900},{"sku":"LADB","price_minor":9000},{"sku":"NONE","price_minor":9000}]');
  if (res->>'set')::int <> 1 or res->'refused'->0->>'why' <> 'under_supplier_minimum' or res->'refused'->1->>'why' <> 'not_in_store' then raise exception 'owner prices %', res; end if;
  select l into res from jsonb_array_elements(public.brain_daily_listings('ae')) l where l->>'sku' = 'LADA';
- if (res->>'price_minor')::bigint <> 15900 or res->'pricing'->>'owner_price' <> 'true' or res->'pricing'->>'delivery_included' <> 'true' then raise exception 'mark %', res; end if;
+ if (res->>'price_minor')::bigint <> 15900 or res->'pricing'->>'owner_price' <> 'true' or res->'pricing' ? 'delivery_included' then raise exception 'mark %', res; end if;
  if (select v.price_minor from public.listing_variants v join public.brain_listings b on (v.store_code, v.id) = (b.store_code, b.variant_id) where b.store_code='ae' and b.listing_id=la) <> 15900 then raise exception 'variant price'; end if;
  if (select (l->>'owner_price')::boolean from jsonb_array_elements(public.price_audit_input_core('ae')->'listings') l where l->>'listing_id' = la::text) is distinct from true then raise exception 'audit mark'; end if;
  res := public.brain_owner_prices('ae', '[{"sku":"LADA","release":true}]');

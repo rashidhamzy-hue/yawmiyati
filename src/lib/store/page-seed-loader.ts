@@ -7,7 +7,7 @@ import {ssrCatalogReader,ssrPublicRequest,ssrSeedRequest} from "./ssr-public-req
 import {curatedOf,offersView,searchView} from "./catalog-views";
 import {publicBrowserConfig} from "./staging-public-config";
 import {workerSafeFetch} from "@/lib/seo/route-head";
-import type {PageSeed} from "./page-seed";
+import type {FreeFrom,PageSeed} from "./page-seed";
 import {notFound,redirect} from "@tanstack/react-router";
 import {sectionPagePath,sectionPageSeed} from "./section-browse";
 import {sectionCounts,sectionPictures} from "./sections";
@@ -69,6 +69,17 @@ export async function loadPageSeed(market:MarketCode,parts:{
   if(Object.keys(pieces).length)seed.pieces=pieces;
  }
  return seed.rows||seed.sectionCounts||seed.offers||seed.daily!==undefined?seed:null;
+}
+/**
+ * The root route's loader: the store's free-delivery amount, for the strip above the header and the delivery line under
+ * every price (owner, 26 Dec 2026: the same words on every page). Read beside the page's own loader, through the Worker's
+ * copy. An address outside the five stores, a browser move or a read that failed: null, and the page asks itself.
+ */
+export async function loadFreeFrom(pathname:string):Promise<FreeFrom|null>{
+ const market=/^\/(sa|ae|om|eg|iq)(?:\/|$)/.exec(pathname)?.[1] as MarketCode|undefined;
+ if(!market||typeof window!=="undefined")return null;
+ const offers=await fetchStoreOffers(market,ssrSeedRequest()??ssrPublicRequest()??workerSafeFetch(SSR_SEED_TIMEOUT_MS)).catch(()=>NO_OFFERS);
+ return offers===NO_OFFERS?null:{market,threshold:offers.free_delivery?.threshold_minor??null};
 }
 /**
  * A set page's seed, or a real 404 (13 Dec 2026: an unknown set answered 200 with an empty page). Only when the server

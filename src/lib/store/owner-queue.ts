@@ -42,7 +42,7 @@ const ISSUES: Record<string, string> = {
   unsupported_claim: "a claim that is not in the product's facts", banned_wording_present: "banned wording", price_in_text: "a price written inside the text",
   missing_title: "no title", missing_description: "no description", generation_failed: "the page could not be written",
 };
-const KIND_LABEL: Record<OwnerOffer["kind"], string> = { quantity: "Quantity deal", bundle: "Set", sale: "Sale", free_delivery: "Free delivery", delivery_included: "Delivery included" };
+const KIND_LABEL: Record<OwnerOffer["kind"], string> = { quantity: "Quantity deal", bundle: "Set", free_delivery: "Free delivery" };
 const round2 = (n: number) => Math.round(n * 100) / 100;
 export const dollars = (n: number | null | undefined) => (n === null || n === undefined || !Number.isFinite(n) ? "—" : "$" + (Math.abs(n) >= 100 ? Math.round(n).toLocaleString("en-US") : n.toFixed(2)));
 
@@ -101,7 +101,7 @@ export function buildQueue(i: QueueInput): QueueCard[] {
   if (i.daily) for (const o of i.daily.offers) if (o.status === "proposed" && o.day >= i.daily.today) {
     const problem = o.problem ? (DAILY_OFFER_PROBLEMS[o.problem] ?? o.problem.replace(/_/g, " ")) : null;
     cards.push({ ...base, key: "daily:" + o.id, kind: "daily_offer", label: "Daily offer · " + o.day, title: o.title ?? "Product",
-      lines: [o.quantity > 1 ? `${o.quantity} pieces for ${dollars(o.price_usd)}.` : `${dollars(o.regular_usd)} → ${dollars(o.price_usd)} for one day${o.meta?.saving_pct ? ` (she saves ${o.meta.saving_pct}%)` : ""}.`, o.meta?.why ?? "",
+      lines: [`${dollars(o.regular_usd)} → ${dollars(o.price_usd)} for one day${o.meta?.saving_pct ? ` (saves ${o.meta.saving_pct}%)` : ""}.`, o.meta?.why ?? "",
         o.margin_pct !== null ? `Margin ${o.margin_pct}% at full Taager cost.` : ""].filter(Boolean),
       priceUsd: o.price_usd, profitUsd: o.profit_full_usd ?? o.profit_usd, profitLabel: "profit per delivered order at full Taager cost",
       warning: problem, canApprove: !problem, ref: { ids: [o.id], day: o.day } });

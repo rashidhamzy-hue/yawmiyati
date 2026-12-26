@@ -1,8 +1,8 @@
-import {deliveredOn,formatShown} from "@/lib/store/delivered-prices";
+import {deliveredOn,formatShown,shownMinor} from "@/lib/store/delivered-prices";
 import {setAssistantPage} from "@/lib/store/assistant-page";
 import {lazy,Suspense,useEffect,useState,type ReactNode} from "react";
 import {bundleKinds,bundlePieces,isPackaging} from "@/lib/store/bundle-pieces";
-import {Check,ChevronDown,MessageCircle,Package,Truck} from "lucide-react";
+import {Check,ChevronDown,MessageCircle,Package} from "lucide-react";
 import {assistantCopy} from "@/lib/store/assistant-copy";
 import {openAssistant} from "@/lib/store/assistant-open";
 import {type MarketCode} from "@/lib/store/markets";
@@ -12,10 +12,10 @@ import {shopCopy} from "@/lib/store/shop-copy";
 import {ProductGallery} from "./ProductGallery";
 import {BuyBox} from "./BuyBox";
 import {track} from "@/lib/analytics/analytics";
-import {OfferUntil} from "./FreeDeliveryBar";
+import {PriceDelivery} from "./FreeDeliveryBar";
 import {SafePart} from "./SafePart";
 import {DoorFacts,QuestionList} from "./PageParts";
-// The cart-progress bar reads the cart and its offers: loaded after the page, only for products that count.
+// The cart-progress bar reads the cart and its offers: loaded after the page.
 const ProductFreeDelivery=lazy(()=>import("./FreeDelivery"));
 
 /**
@@ -67,8 +67,7 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
  const sale=page.sale&&BigInt(page.sale.price_minor)<BigInt(detail.price_minor)?page.sale:null;
  const price=sale?String(sale.price_minor):detail.price_minor;
  // Funnel step 1 (view): what the shopper was shown, never who she is.
- useEffect(()=>{track("product_viewed",{market,slug:detail.slug,value_minor:price,on_offer:!!sale,quantity_offers:page.quantity_offers.length,is_set:isSet,
-  free_delivery:page.free_delivery,delivery_included:page.delivery_included,low_stock:page.stock_signal==="low"});},[market,detail.slug]); // eslint-disable-line react-hooks/exhaustive-deps
+ useEffect(()=>{track("product_viewed",{market,slug:detail.slug,value_minor:String(shownMinor(market,price)),on_offer:!!sale,quantity_offers:page.quantity_offers.length,is_set:isSet});},[market,detail.slug]); // eslint-disable-line react-hooks/exhaustive-deps
  // What the assistant may say about this product: the page's own verified facts, while the page is open.
  useEffect(()=>{setAssistantPage({slug:detail.slug,title:page.title,benefit_line:page.benefit_line,bullets:page.bullets,in_box:page.in_box,how_to_use:page.how_to_use,specs:page.specs,faq:page.faq});return()=>setAssistantPage(null);},[detail.slug,page]);
  // The parts this page really has, in reading order; the first one is open on a phone.
@@ -86,16 +85,15 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
    <div className="min-w-0 space-y-4 md:space-y-5">
     {/* Phones read title, price, then the one-line benefit (the price stays on the first screen); wider screens keep the benefit under the title. */}
     <div className="flex flex-col gap-2">
-     {/* No scarcity chip: stock_signal is the supplier's own low-stock flag, shared by all its sellers (words audit, 25 Dec 2026). */}
      {isSet&&<p className="flex flex-wrap gap-2"><span className="ym-chip ym-chip-ink"><Package className="h-3 w-3" aria-hidden="true"/>{copy.inThisSet(pieces)}</span></p>}
      <h1 className="ym-h2 break-words">{page.title}</h1>
      {lead&&<p className="ym-body order-last md:order-none" data-benefit-line="">{lead}</p>}
      <div className="space-y-1.5">
-      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className={"ym-price ym-price-lg "+(sale?"text-sale":"")} data-price="">{formatShown(price,market,page.delivery_included)}</span>{deliveredOn(market)&&!page.delivery_included&&<span className="text-sm font-medium text-muted-foreground" data-with-delivery="">{copy.withDelivery}</span>}
+      <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className={"ym-price ym-price-lg "+(sale?"text-sale":"")} data-price="">{formatShown(price,market)}</span>{deliveredOn(market)&&<span className="text-sm font-medium text-muted-foreground" data-with-delivery="">{copy.withDelivery}</span>}
        {/* Crossed out only when the database confirms the product was sold at that price before the offer. */}
        {sale?.was_price_minor&&<s className="text-base text-muted-foreground" data-was-price="">{formatPrice(String(sale.was_price_minor),market)}</s>}</p>
-      {sale&&<SafePart name="offer_until"><OfferUntil market={market} endsAt={sale.ends_at} priceOnly={!sale.was_price_minor}/></SafePart>}
-      {page.delivery_included&&<p className="flex items-center gap-2 text-sm font-semibold text-success" data-delivery-included=""><Truck className="h-4 w-4" aria-hidden="true"/>{copy.deliveryIncludedNote}</p>}
+      {sale&&<p className="text-sm font-semibold text-sale" data-price-today="">{copy.priceToday}{sale.was_price_minor?" · "+copy.save(formatPrice(sale.was_price_minor-sale.price_minor,market)):""}</p>}
+      <PriceDelivery market={market} minor={price} cartFree={cartFree}/>
      </div>
     </div>
     {/* The same product in other colours: one card on the lists, a choice here (each colour has its own page). */}
@@ -105,12 +103,12 @@ export function ProductPageView({page,detail,market}:{page:PublicProductPage;det
       ?<span aria-current="true" className="inline-flex min-h-11 items-center rounded-full border-2 border-foreground px-4 text-sm font-semibold">{copy.colourNames[c.colour]}</span>
       :<a href={"/"+market+"/p/"+encodeURIComponent(c.slug)} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm hover:border-foreground">{copy.colourNames[c.colour]}</a>}</li>)}</ul>
     </nav>}
-    <SafePart name="buy_box"><BuyBox market={market} target={{...choice,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit} deliveryIncluded={page.delivery_included} deliveryFree={cartFree}/></SafePart>
+    <SafePart name="buy_box"><BuyBox market={market} target={{...choice,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit} deliveryFree={cartFree}/></SafePart>
     {/* Room is kept for the bar so the page does not jump when the cart has been read; its code and the cart's prices load once the page is idle. */}
-    {page.free_delivery&&!page.delivery_included&&!deliveredOn(market)&&<div className="min-h-15"><SafePart name="free_delivery">{idle&&<Suspense fallback={null}><ProductFreeDelivery market={market} choice={{...choice,quantity}} offers={page.quantity_offers} onFree={setCartFree}/></Suspense>}</SafePart></div>}
+    {!deliveredOn(market)&&<div className="min-h-15"><SafePart name="free_delivery">{idle&&<Suspense fallback={null}><ProductFreeDelivery market={market} choice={{...choice,quantity}} offers={page.quantity_offers} onFree={setCartFree}/></Suspense>}</SafePart></div>}
     {/* What happens at the door, from the confirmed facts of this country only (customer-service-copy.ts): how she pays, what
         delivery costs and how long it takes where a time is confirmed, and the returns window. The full sentences are one tap away. */}
-    <DoorFacts market={market} deliveryIncluded={page.delivery_included}/>
+    <DoorFacts market={market}/>
     {page.bullets.length>0&&<section aria-labelledby="pp-benefits" data-page-part="benefits">
      <h2 id="pp-benefits" className="ym-h3 mb-3">{copy.benefitsTitle}</h2>
      <ul className="space-y-2.5 text-body leading-7">

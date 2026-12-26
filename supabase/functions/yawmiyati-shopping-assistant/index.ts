@@ -52,10 +52,9 @@ function parseProducts(rows: unknown, market: AssistantMarket): AssistantProduct
   return rows.filter(rec).filter((r) => str(r.slug, 200) && str(r.title, 500) && typeof r.price_minor === "string" && /^\d+$/.test(r.price_minor))
     .sort((a, b) => (Number(a.rank) || 9999) - (Number(b.rank) || 9999)).map((r) => {
       const sale = Number.isSafeInteger(r.sale_price_minor) && (r.sale_price_minor as number) > 0 && typeof r.sale_ends_at === "string" && Date.parse(r.sale_ends_at) > now;
-      return { slug: r.slug as string, title: r.title as string, price_minor: shownPrice(market, sale ? r.sale_price_minor as number : Number(r.price_minor), r.delivery_included === true),
+      return { slug: r.slug as string, title: r.title as string, price_minor: shownPrice(market, sale ? r.sale_price_minor as number : Number(r.price_minor)),
         category: Array.isArray(r.approved_category_slugs) && typeof r.approved_category_slugs[0] === "string" ? r.approved_category_slugs[0] : null,
-        offer: r.offer === true, is_bundle: r.kind === "bundle", is_new: r.is_new === true, free_delivery: r.free_delivery === true, delivery_included: r.delivery_included === true,
-        sale_until: sale ? r.sale_ends_at as string : null };
+        offer: r.offer === true, is_bundle: r.kind === "bundle", is_new: r.is_new === true };
     });
 }
 

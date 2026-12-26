@@ -76,14 +76,8 @@ describe("information pages",()=>{
    unmount();
   }
  });
- it("Egypt's fees are one table of three rows under the fee answer; no other store has a fee table",()=>{
-  const eg=render(<StoreInfoPage market="eg" topic="shipping-returns"/>);
-  const rows=[...eg.container.querySelectorAll("[data-fee-table] tbody tr")];
-  expect(rows.map(r=>r.querySelector("th")!.textContent)).toEqual(["95 جنيهًا","100 جنيه","105 جنيهات"]);
-  expect(rows[0]!.querySelector("td")!.textContent).toBe("القاهرة، الجيزة، الإسكندرية");
-  expect(eg.container.querySelectorAll("[data-info-section] h2")).toHaveLength(6);
-  eg.unmount();
-  for(const market of ["sa","ae","om","iq"] as const){const p=render(<StoreInfoPage market={market} topic="shipping-returns"/>);expect(p.container.querySelector("[data-fee-table]")).toBeNull();p.unmount();}
+ it("no store has a fee table: each has one fee per order (owner, 26 Dec 2026)",()=>{
+  for(const market of MARKETS){const p=render(<StoreInfoPage market={market} topic="shipping-returns"/>);expect(p.container.querySelector("[data-fee-table]")).toBeNull();expect(p.container.textContent).toContain(customerServiceCopy[market].shipping);p.unmount();}
  });
 });
 
@@ -94,7 +88,7 @@ describe("store chooser",()=>{
   for(const market of MARKETS){
    const row=container.querySelector('[data-store-link="'+market+'"]')!;
    expect(row.getAttribute("href")).toBe("/"+market);
-   expect(row.textContent).toContain(customerServiceCopy[market].topStrip);
+   expect(row.textContent).toContain(customerServiceCopy[market].topStripShort);
   }
   const photo=container.querySelector("[data-chooser-photo]")!;
   expect(photo.className).toMatch(/\bhidden\b/);expect(photo.className).toMatch(/\blg:block\b/);

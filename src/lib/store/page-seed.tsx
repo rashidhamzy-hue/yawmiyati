@@ -21,4 +21,9 @@ import type {SearchView} from "./catalog-views";
 export type PageSeed={market:MarketCode;sectionCounts?:SectionCounts|null;sectionPictures?:SectionPictures|null;rows?:PublicListing[]|null;homePicks?:PublicListing[]|null;sectionPage?:SectionPageSeed|null;search?:{q:string;page:number;view:SearchView}|null;offers?:StoreOffers|null;daily?:DailyOffers|null;pieces?:Record<string,PublicProductPage>|null};
 const Seed=createContext<PageSeed|null>(null);
 export function PageSeedProvider({seed,children}:{seed:PageSeed|null|undefined;children:ReactNode}){return <Seed.Provider value={seed??null}>{children}</Seed.Provider>;}
+/** The store's free-delivery amount as the server read it (`threshold`, minor units; null: none, or not read). One per page, from the root route. */
+export type FreeFrom={market:MarketCode;threshold:number|null};
+const FreeFromSeed=createContext<FreeFrom|null>(null);
+export function FreeFromProvider({value,children}:{value:FreeFrom|null|undefined;children:ReactNode}){return <FreeFromSeed.Provider value={value??null}>{children}</FreeFromSeed.Provider>;}
+export function useFreeFrom(market:MarketCode):number|null{const s=useContext(FreeFromSeed);return s&&s.market===market?s.threshold:null;}
 export function usePageSeed(market:MarketCode):PageSeed|null{const s=useContext(Seed);return s&&s.market===market?s:null;}

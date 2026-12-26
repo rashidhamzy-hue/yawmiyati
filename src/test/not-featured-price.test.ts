@@ -32,7 +32,7 @@ describe("the price of a product that is not featured", () => {
   });
   it("shows no flag in the price audit, while the floor still counts", () => {
     const L = (price: number): AuditListing => ({ listing_id: "x", sku: "X", slug: "x", title: "منتج", category: "home", price_minor: price, cost_minor: cost, floor_minor: min, max_minor: null, tiers: [], is_bundle: false,
-      delivery_included: false, priced_with_delivery: false, band_exception: false, price_since: null, synced_at: null, not_featured: true });
+      band_exception: false, price_since: null, synced_at: null, not_featured: true });
     const run = (price: number) => auditPrices({ listings: [L(price)], offers: [], daily_offers: [], delivery_rate_bps: null,
       evidence: [{ sku: "X", retailer: "Shop", url: "https://shop.example/1", price_minor: 52000, delivery_minor: 0, match: "exact", confidence: 0.95, credible: true, source: "research", seen_at: "2026-12-24T00:00:00Z" }] }, m, Date.parse("2026-12-25T00:00:00Z")).rows[0]!.flags;
     expect(run(low)).toEqual([]);

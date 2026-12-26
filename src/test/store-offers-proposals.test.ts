@@ -1,6 +1,6 @@
 import {describe,expect,it,vi} from "vitest";
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets";
-import {bundleProposals,comboProfit,freeDeliveryPlan,proposeOffers,quantityProposals,worstDeliveryFee,type OfferListing} from "../../supabase/functions/_shared/brain/offers";
+import {bundleProposals,comboProfit,ladderProposals,proposeOffers,worstDeliveryFee,type OfferListing} from "../../supabase/functions/_shared/brain/offers";
 import {profitDelivered} from "../../supabase/functions/_shared/brain/economics";
 import {offerMinimum} from "../../supabase/functions/_shared/brain/taager-economics";
 import {offersClient} from "../lib/store/offers-client";
@@ -18,41 +18,24 @@ describe("offer proposals never lose money",()=>{
   // 2 for 259 SAR: 25900 - 2*7700 = 10500; VAT 15% of 10500 = 1575 -> 8925 (the database test expects the same figure)
   expect(comboProfit([{cost_minor:7700,quantity:2}],25900,sa)).toBe(8925);
   expect(comboProfit([{cost_minor:7700,quantity:2}],25900,iq)).toBe(10500);
-  expect(comboProfit([{cost_minor:7700,quantity:2}],25900,sa,true)).toBe(8925-2800);
  });
  it("keeps only quantity offers that are cheaper than singles and earn at least one single sale",()=>{
-  // The same figures as a product in a section where she buys several (hair oil, an abaya…): a kitchen machine gets none.
-  expect(quantityProposals(shelf,sa).some(x=>x.listing_id==="id-blender")).toBe(false);
-  const q=quantityProposals(shelf.map(s=>s.slug==="blender"?{...s,category:"beauty"}:s),sa);
-  // 2 for 259 as the brain priced it; 3 for 200 loses money (cost 231) and sits under the minimum, so it moves to
-  // the usual 15% off on a fine price grid (3 for 379: one piece is never dearer than in the 2-piece deal, which
-  // "3 for 399" was). The supplier's ready-made set gets no quantity deal.
-  const blender=q.filter(x=>x.listing_id==="id-blender").map(x=>[x.quantity,x.price_minor]);
-  expect(blender).toEqual([[2,25900],[3,37900]]);
+  // Every section, dear or cheap; the page's old deals are ignored, and the supplier's ready-made set gets none.
+  const q=ladderProposals(shelf,sa);
+  expect(q.filter(x=>x.listing_id==="id-blender").map(x=>[x.quantity,x.price_minor])).toEqual([[2,26900],[3,37900]]);
   expect(q.some(x=>x.listing_id==="id-readyset")).toBe(false);
   for(const x of q){const l=shelf.find(s=>s.listing_id===x.listing_id)!;
    expect(x.price_minor).toBeLessThan(x.quantity*l.price_minor);
    expect(x.price_minor).toBeGreaterThanOrEqual(x.quantity*l.floor_minor);
    expect(x.profit_minor).toBeGreaterThanOrEqual(profitDelivered(l.price_minor,l,sa));
    expect(x.quantity*l.price_minor-x.price_minor).toBeGreaterThanOrEqual(Math.ceil(x.quantity*l.price_minor*0.05));}
-  expect(q[0]!.profit_usd).toBeCloseTo(23.8,1);
  });
  it("never goes under Taager's minimum (owner rule): n pieces >= n x minimum, a set >= the pieces' minimums, a sale >= the regular minimum until proven",()=>{
-  // 2 hair oils for 259 SAR would be under Taager's minimum of 2 x 140 = 280 SAR. The nearest nice price at or above it
-  // (289) saves her only 3%: not a deal, so none (never under the minimum, never a 3% "deal").
-  const tight=[L("oil","beauty",14900,7700,14000,1,{title:"زيت شعر",quantity_offers:[{quantity:2,price_minor:25900}]})];
-  expect(quantityProposals(tight,sa)).toEqual([]);
-  // With a minimum of 130 the deal moves up to the nearest nice price at or above 2 x 130, and she saves at least 5%.
-  const roomy=[L("oil","beauty",14900,7700,13000,1,{title:"زيت شعر",quantity_offers:[{quantity:2,price_minor:25900}]})];
-  const r=quantityProposals(roomy,sa);
+  // Two pieces at Taager's minimum of 140 leave no saving of 5% against 149: no deal at all.
+  expect(ladderProposals([L("oil","beauty",14900,7700,14000,1)],sa)).toEqual([]);
+  const r=ladderProposals([L("oil","beauty",14900,7700,13000,1)],sa);
   expect(r.length).toBeGreaterThan(0);
   for(const q of r){expect(q.price_minor).toBeGreaterThanOrEqual(q.quantity*13000);expect(q.quantity*14900-q.price_minor).toBeGreaterThanOrEqual(Math.ceil(q.quantity*14900*0.05));}
-  // Sections where one is enough: children's gear, fitness and massage devices, kitchen machines.
-  for(const cat of ["kids","wellness","kitchen"])
-   expect(quantityProposals([L("x",cat,14900,7700,10000,1,{title:"منتج"})],sa)).toEqual([]);
-  // Not where buying several is not natural: a dear product, or a product that is already a set.
-  expect(quantityProposals([L("car","kids",94900,38000,41000,1,{title:"سيارة كهربائية",quantity_offers:[{quantity:2,price_minor:169900}]})],sa)).toEqual([]);
-  expect(quantityProposals([L("pair","wellness",25900,15500,19500,1,{title:"جهازان",is_bundle:true,quantity_offers:[{quantity:2,price_minor:44900}]})],sa)).toEqual([]);
   // A set may not cost less than its two pieces' minimums.
   const sets=bundleProposals([L("blender","kitchen",14900,7700,14000,1,{title:"خلاط كهربائي"}),L("rack","organize",9900,5000,9000,2,{title:"رف تنظيم"})],sa);
   expect(sets).toEqual([]);
@@ -75,17 +58,8 @@ describe("offer proposals never lose money",()=>{
   expect(sets[0]!.items.map(i=>i.listing_id)).toEqual(["id-blender","id-rack"]);
   const used=sets.flatMap(s=>s.items.map(i=>i.listing_id));expect(new Set(used).size).toBe(used.length);
  });
- it("sizes free delivery on the thinnest ELIGIBLE product and refuses when margins are too thin",()=>{
-  const plan=proposeOffers({market:sa,listings:shelf}).free_delivery;
-  expect(plan).not.toBeNull();expect(plan!.worst_title).toBe("طقم جاهز من المورد");
-  expect(plan!.worst_case_profit_minor).toBeGreaterThan(0);expect(plan!.typical_profit_minor).toBeGreaterThan(plan!.worst_case_profit_minor);
-  expect(Math.floor(plan!.threshold_minor*plan!.min_margin_bps/10000)-2800).toBe(plan!.worst_case_profit_minor);
-  // Iraq-like shelf: 2,000 IQD profit on 16,000 IQD items cannot pay a 7,000 IQD delivery fee on any reachable basket.
-  const thin=[1,2,3,4,5].map(i=>L("iq"+i,"home",16000000,14000000,16000000,i));
-  const none=freeDeliveryPlan(thin,[],iq);
-  expect(none.plan).toBeNull();expect(none.reason).toMatch(/too thin/);
-  expect(bundleProposals(thin,iq)).toEqual([]);
-  expect(freeDeliveryPlan(shelf.slice(0,3),[],sa).plan).toBeNull();
+ it("a shelf too thin for a set gets none, and Egypt counts its dearest delivery fee",()=>{
+  expect(bundleProposals([1,2,3,4,5].map(i=>L("iq"+i,"home",16000000,14000000,16000000,i)),iq)).toEqual([]);
   expect(worstDeliveryFee(MARKETS.eg)).toBe(10500);
  });
  it("proposeOffers returns the three kinds together and is deterministic",()=>{

@@ -24,7 +24,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
   inside a margin band, writes pages, checks them, builds offers and sets. It works by rules; the model is used only
   for research, page writing and reviews, either through the paid API or, free, through **session mode**.
 - **The nightly loop** (cron, 03:20–03:56 UTC, one store every 4 minutes) needs no AI: re-prices, offers, daily offers,
-  free-delivery days, price audit, store check, order-site check, hiding out-of-stock products, health lines.
+  price audit, store check, order-site check, hiding out-of-stock products, health lines.
 
 ## 2. What is on and what is off (10 Dec 2026)
 
@@ -166,6 +166,10 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   only after each passes Duet's 1.30x market check. Without that pass the 50% limit holds.
 - The price audit is the judge (`bun scripts/price-audit.ts`, nightly step): after any price work it must show 0 flags.
 - Offers, re-prices and daily offers go live by the rules every night; never ask the owner to approve them.
+- **One offer system (owner, 26 Dec 2026, `docs/handoff/OFFERS-SYSTEM.md`)**: the only offers are one free-delivery amount per store that every product counts towards,
+  the 1/2/3-piece ladder on featured products, sets, and daily price cuts (crossed out only if it was the real price for 30 days). One delivery fee per store (Egypt: 105 EGP). Never again:
+  free-delivery days, "eligible products", per-product free delivery, delivery inside one product's own price, timers, "limited quantity", coupons. `src/test/offer-system.test.tsx` fails if any two places
+  show different figures.
 - Honest wording only: no invented urgency, savings, ratings or reviews; a crossed-out price only if really charged.
 
 **Engineering**

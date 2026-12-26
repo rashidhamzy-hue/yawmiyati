@@ -1,9 +1,10 @@
 import {describe,expect,it} from "vitest";
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets";
 import {profitDelivered} from "../../supabase/functions/_shared/brain/economics";
-import {demandFactor,demandSignals,nearDuplicates,quantityOffersDual,salePlan,setCostIfTaager,setProfitDual,stockLow,stockVelocity,taagerFacts,tierCost,titleOverlap,SALE_SAFETY_DAYS} from "../../supabase/functions/_shared/brain/taager-economics";
+import {demandFactor,demandSignals,nearDuplicates,setCostIfTaager,setProfitDual,stockLow,stockVelocity,taagerFacts,tierCost,titleOverlap} from "../../supabase/functions/_shared/brain/taager-economics";
 import {BUNDLE_THEMES,orderPictures,parsePictureVerdicts,picturePrompt,themedBundles,type BundleListing} from "../../supabase/functions/_shared/brain/bundles";
-import {deliveryIncludedProposals,freeDeliveryPlan,proposeOffers,quantityProposals,saleProposals,type OfferListing} from "../../supabase/functions/_shared/brain/offers";
+import {freeDeliveryFrom,freeDeliveryNeed,freeDeliveryPlan,ladderProposals,proposeOffers,type OfferListing} from "../../supabase/functions/_shared/brain/offers";
+import {FREE_DELIVERY_FROM} from "../../supabase/functions/_shared/pricing/offer-rules";
 import {normalizeTaager} from "../../supabase/functions/_shared/brain/taager-normalize";
 import {prefilter} from "../../supabase/functions/_shared/brain/selection";
 import {TAAGER_MAPPING} from "../../supabase/functions/_shared/brain/taager-normalize";
@@ -26,62 +27,11 @@ describe("Taager's own quantity, add-on and sale prices",()=>{
   expect(taagerFacts(null)).toEqual({tiers:[],addon:null,sale:null});
   expect(taagerFacts({taager_tiers:[{quantity:2,price_minor:100,profit_minor:200}],taager_sale:{price_minor:5,profit_minor:null}})).toEqual({tiers:[],addon:null,sale:null});
  });
- it("until the market is proven every quantity offer earns at least one single sale at FULL cost, and reports both figures",()=>{
-  const offers=quantityOffersDual(19900,inp,taagerFacts(meta),sa,false);
-  const single=profitDelivered(19900,inp,sa);
-  expect(offers.length).toBeGreaterThan(0);
-  for(const o of offers){
-   expect(o.basis).toBe("full_cost");expect(o.profit_delivered_minor).toBe(o.profit_full_minor);
-   expect(o.profit_full_minor).toBeGreaterThanOrEqual(single);
-   expect(o.profit_if_taager_minor).toBeGreaterThan(o.profit_full_minor);
-   expect(o.price_minor).toBeLessThan(o.quantity*19900);
-  }
- });
- it("once proven the shopper gets part of Taager's saving and the check uses Taager's quantity cost",()=>{
-  const safe=quantityOffersDual(19900,inp,taagerFacts(meta),sa,false),proven=quantityOffersDual(19900,inp,taagerFacts(meta),sa,true);
-  const two=(l:typeof safe)=>l.find(o=>o.quantity===2)!;
-  expect(two(proven).price_minor).toBeLessThan(two(safe).price_minor);
-  expect(two(proven).basis).toBe("taager_price");
-  expect(two(proven).profit_delivered_minor).toBe(two(proven).profit_if_taager_minor);
-  expect(two(proven).profit_if_taager_minor).toBeGreaterThanOrEqual(profitDelivered(19900,inp,sa));
-  // No tier for a quantity: nothing changes when proven; four pieces only where Taager prices four.
-  expect(quantityOffersDual(19900,inp,{tiers:[]},sa,true)).toEqual(quantityOffersDual(19900,inp,{tiers:[]},sa,false));
-  expect(quantityOffersDual(19900,inp,{tiers:[]},sa).some(o=>o.quantity===4)).toBe(false);
-  expect(quantityOffersDual(11000,inp,taagerFacts(meta),sa,true)).toEqual([]); // priced below cost: nothing
- });
  it("a mixed set keeps one piece at full cost and counts the others at their add-on cost",()=>{
   expect(setCostIfTaager([{cost_minor:7700,quantity:1,addon_cost_minor:7500},{cost_minor:5000,quantity:1},{cost_minor:10000,quantity:1}])).toBe(22500);
   // every piece has an add-on price: the smallest saving is not used (one piece is the first product)
   expect(setCostIfTaager([{cost_minor:10000,quantity:1,addon_cost_minor:6000},{cost_minor:5000,quantity:1,addon_cost_minor:4000}])).toBe(11000);
   expect(setProfitDual([{cost_minor:7700,quantity:1,addon_cost_minor:7500},{cost_minor:5000,quantity:1},{cost_minor:10000,quantity:1}],29900,sa)).toEqual({profit_full_minor:6120,profit_if_taager_minor:6290,basis:"full_cost"});
- });
-});
-
-describe("Taager sales: bank the margin or pass part of it on",()=>{
- const sale=taagerFacts(meta).sale!;
- it("passes half on when we are dearer, ending 3 days before Taager's sale, profitable at the regular cost",()=>{
-  const p=salePlan({price_minor:19900,inputs:inp,sale,positioning:"dearer",m:sa,now})!;
-  expect(p.action).toBe("time_limited_offer");
-  expect(Date.parse(p.offer!.ends_at)).toBe(Date.parse("2026-12-31T19:59:59.999Z")-SALE_SAFETY_DAYS*DAY);
-  expect(p.offer!.price_minor).toBeLessThanOrEqual(19900-1750);expect(p.offer!.price_minor).toBeLessThanOrEqual(Math.floor(19900*0.95));
-  expect(p.offer!.profit_full_minor).toBeGreaterThan(0);expect(p.offer!.profit_if_taager_minor).toBeGreaterThan(p.offer!.profit_full_minor);
-  expect(p.banked_profit_minor).toBeGreaterThan(p.normal_profit_minor);
- });
- it("keeps the price when already cheaper, when the sale has no end date, or when it ends too soon",()=>{
-  expect(salePlan({price_minor:19900,inputs:inp,sale,positioning:"cheaper",m:sa,now})!.action).toBe("keep_price");
-  expect(salePlan({price_minor:19900,inputs:inp,sale:{...sale,expires_at:null},positioning:"dearer",m:sa,now})!.reason).toMatch(/no end date/);
-  expect(salePlan({price_minor:19900,inputs:inp,sale:{...sale,expires_at:"2026-12-02T08:00:00"},positioning:"dearer",m:sa,now})!.reason).toMatch(/too soon/);
-  expect(salePlan({price_minor:19900,inputs:inp,sale:{...sale,expires_at:"2026-11-20T00:00:00"},m:sa,now})).toBeNull(); // over
-  expect(salePlan({price_minor:19900,inputs:inp,sale:{...sale,starts_at:"2026-12-05T00:00:00"},m:sa,now})).toBeNull(); // not started
-  expect(salePlan({price_minor:19900,inputs:inp,sale:{...sale,cost_minor:12000},m:sa,now})).toBeNull(); // not cheaper for us
-  expect(salePlan({price_minor:19900,inputs:inp,sale:null,m:sa,now})).toBeNull();
- });
- it("never proposes an offer that loses at the regular cost unless the market is proven",()=>{
-  // Our price barely above cost: a 5% cut would lose at the regular cost (11500) but earn at the sale cost (8000).
-  const thin=salePlan({price_minor:11900,inputs:inp,sale,positioning:"dearer",m:sa,now})!;
-  expect(thin.action).toBe("keep_price");
-  const proven=salePlan({price_minor:11900,inputs:inp,sale,positioning:"dearer",m:sa,now,proven:true})!;
-  expect(proven.action).toBe("time_limited_offer");expect(proven.offer!.profit_if_taager_minor).toBeGreaterThan(0);expect(proven.offer!.basis).toBe("taager_price");
  });
 });
 
@@ -200,100 +150,39 @@ describe("picture rule",()=>{
 });
 
 const L=(slug:string,price:number,cost:number,rank:number,extra:Partial<OfferListing>={}):OfferListing=>({listing_id:"id-"+slug,slug,title:"منتج "+slug,category:"home",price_minor:price,cost_minor:cost,floor_minor:price,rank,...extra});
-describe("offer proposals with both figures",()=>{
- it("quantity proposals carry what the offer earns with and without Taager's quantity price",()=>{
-  const l=L("x",19900,11500,1,{floor_minor:14500,tiers:taagerFacts(meta).tiers});
-  const q=quantityProposals([l],sa);
-  expect(q.length).toBeGreaterThan(0);
-  for(const p of q){expect(p.profit_minor).toBe(p.profit_full_minor);expect(p.profit_if_taager_usd).toBeGreaterThan(p.profit_full_usd);expect(p.basis).toBe("full_cost");}
-  const proven=quantityProposals([l],sa,true);
-  expect(proven.find(p=>p.quantity===2)!.price_minor).toBeLessThan(q.find(p=>p.quantity===2)!.price_minor);
-  expect(proven.every(p=>p.basis==="taager_price"&&p.profit_minor===p.profit_if_taager_minor)).toBe(true);
+describe("the quantity ladder's proposals carry both figures",()=>{
+ it("earn at least one single sale at full cost, and say what Taager's quantity price would make of it",()=>{
+  const q=ladderProposals([L("x",19900,11500,1,{floor_minor:14500,tiers:taagerFacts(meta).tiers})],sa);
+  expect(q.map(p=>p.quantity)).toEqual([2,3]); // Taager's price for 4 pieces makes no 4-piece offer
+  for(const p of q){expect(p.profit_minor).toBe(p.profit_full_minor);expect(p.profit_full_minor).toBeGreaterThanOrEqual(p.single_profit_minor);
+   expect(p.profit_if_taager_minor).toBeGreaterThan(p.profit_full_minor);expect(p.basis).toBe("full_cost");expect(p.price_minor).toBeLessThan(p.quantity*19900);}
  });
- it("a Taager multi-piece price opens quantity deals in any section and at any price",()=>{
-  // A 189 SAR massager (over $60, wellness): no deal before; with Taager's price for 2 pieces it gets one.
-  const tiers=[{quantity:2,price_minor:28500,cost_minor:23500}];
-  const massager=L("m",18900,14000,1,{category:"wellness",floor_minor:18000,tiers});
-  const q=quantityProposals([massager],sa);
-  expect(q.map(p=>p.quantity)).toEqual([2]);
-  expect(q[0]!.price_minor).toBeGreaterThanOrEqual(28500);
-  expect(q[0]!.profit_full_minor).toBeGreaterThanOrEqual(0);
-  expect(quantityProposals([L("n",18900,14000,1,{category:"wellness",floor_minor:18000})],sa)).toEqual([]);
-  expect(quantityProposals([L("b",18900,14000,1,{category:"wellness",floor_minor:18000,tiers,is_bundle:true})],sa)).toEqual([]);
- });
- it("sale proposals and notes come from the listing's running Taager sale",()=>{
-  const sale=taagerFacts(meta).sale!;
-  const {sales,notes}=saleProposals([L("dear",19900,11500,1,{floor_minor:14500,sale,positioning:"dearer"}),L("cheap",19900,11500,2,{floor_minor:14500,sale,positioning:"cheaper"}),L("none",9900,5000,3)],sa,now);
-  expect(sales.map(s=>s.listing_id)).toEqual(["id-dear"]);expect(sales[0]!.ends_at).toBe("2026-12-28T19:59:59.999Z");
-  expect(notes.map(n=>n.listing_id)).toEqual(["id-cheap"]);expect(notes[0]!.banked_profit_usd).toBeGreaterThan(notes[0]!.normal_profit_usd);
- });
- it("no sale is passed on for a price that carries the delivery fee and cannot carry the sale too (session 13b)",()=>{
-  const sale=taagerFacts(meta).sale!;
-  // the same product as "dear" above, but its price was set with delivery inside and is thin: the fee and a sale together go under the floor
-  const thin=saleProposals([L("door",12900,9500,1,{floor_minor:9500,sale:{...sale,price_minor:9000,cost_minor:8000},positioning:"dearer",priced_with_delivery:true})],sa,now);
-  expect(thin.sales).toEqual([]);
-  expect(thin.notes.map(n=>n.listing_id)).toEqual(["id-door"]);expect(thin.notes[0]!.reason).toContain("delivery is inside");
-  // with room for both, the sale still goes out
-  const roomy=saleProposals([L("door",39900,11500,1,{floor_minor:14500,sale,positioning:"dearer",priced_with_delivery:true})],sa,now);
-  expect(roomy.sales.length+roomy.notes.length).toBe(1);
+ it("follow today's price in any section, never the page's old deals; a supplier bundle gets none",()=>{
+  for(const category of ["wellness","kitchen","kids","tools"])expect(ladderProposals([L("p",16900,10000,1,{category,floor_minor:13000,quantity_offers:[{quantity:2,price_minor:34900},{quantity:4,price_minor:49900}]})],sa).map(p=>p.quantity)).toEqual([2,3]);
+  expect(ladderProposals([L("b",16900,10000,1,{floor_minor:13000,is_bundle:true})],sa)).toEqual([]);
  });
 });
 
-describe("free delivery: eligible products only",()=>{
- // Margins: 40% x4, 30%, 6% (thin).
- const shelf=[L("a",10000,6000,1),L("b",12000,7200,2),L("c",9000,5400,3),L("d",15000,9000,4),L("e",10000,7000,5),L("thin",10000,9400,6)];
- it("sizes the threshold on the thinnest ELIGIBLE product and leaves thin products out instead of giving up",()=>{
-  const {plan}=freeDeliveryPlan(shelf,[],MARKETS.ae);
-  expect(plan).not.toBeNull();
-  expect(plan!.excluded.map(x=>x.listing_id)).toEqual(["id-thin"]);expect(plan!.eligible).toBe(5);
-  expect(plan!.min_margin_bps).toBe(3000);
-  // every eligible basket at the threshold pays the 19 AED fee and keeps about $1
-  expect(Math.floor(plan!.threshold_minor*plan!.min_margin_bps/10000)-1900).toBe(plan!.worst_case_profit_minor);
-  expect(plan!.worst_case_profit_minor).toBeGreaterThanOrEqual(367);
-  expect(plan!.threshold_minor).toBeGreaterThanOrEqual(15000); // above a typical single purchase
-  expect(plan!.threshold_minor%5000).toBe(0);
+describe("one free-delivery amount per store, every product counts",()=>{
+ const none=null;
+ it("is the lowest order value, in the market's price style, that still pays the fee, the floor and refused orders at 15%",()=>{
+  for(const m of Object.values(MARKETS)){
+   expect(freeDeliveryFrom(m,1500)).toBe(FREE_DELIVERY_FROM[m.code]);
+   expect(freeDeliveryPlan(m,none)).toMatchObject({threshold_minor:FREE_DELIVERY_FROM[m.code],planned_minor:FREE_DELIVERY_FROM[m.code]});
+   expect(Math.floor(FREE_DELIVERY_FROM[m.code]*0.15)).toBeGreaterThanOrEqual(freeDeliveryNeed(m));
+  }
  });
- it("offers nothing when even the better products cannot pay the fee on a reachable basket, or with too few products",()=>{
-  const iq=MARKETS.iq,thin=[1,2,3,4,5,6].map(i=>L("iq"+i,16000000,14000000,i));
-  const none=freeDeliveryPlan(thin,[],iq);
-  expect(none.plan).toBeNull();expect(none.reason).toMatch(/too thin/);
-  expect(freeDeliveryPlan(shelf.slice(0,3),[],sa).plan).toBeNull();
+ it("rises, and names the product, while something on sale earns under 15%; it never falls under the planned amount",()=>{
+  for(const m of Object.values(MARKETS)){
+   const thin=freeDeliveryPlan(m,{margin_bps:900,title:"منتج رقيق"})!;
+   expect(thin.threshold_minor).toBeGreaterThan(FREE_DELIVERY_FROM[m.code]);expect(thin.thinnest_title).toBe("منتج رقيق");
+   expect(Math.floor(thin.threshold_minor*0.09)).toBeGreaterThanOrEqual(freeDeliveryNeed(m));
+   expect(freeDeliveryPlan(m,{margin_bps:4000})!.threshold_minor).toBe(FREE_DELIVERY_FROM[m.code]);
+   expect(freeDeliveryPlan(m,{margin_bps:0})).toBeNull(); // something earns nothing: no amount is safe
+  }
  });
- it("Egypt uses its dearest delivery band, and delivery-included needs real room in the price",()=>{
-  const eg=MARKETS.eg,egShelf=[1,2,3,4,5].map(i=>L("eg"+i,60000,36000,i));
-  const {plan}=freeDeliveryPlan(egShelf,[],eg);
-  expect(plan!.worst_case_profit_minor).toBe(Math.floor(plan!.threshold_minor*0.4)-10500);
-  // Delivery included follows the price decision: only a product whose price was set as a door price, and only while
-  // it still keeps the floor and the 15% band after the fee. A product that merely could carry the fee gets none.
-  const inc=deliveryIncludedProposals([L("room",20000,9000,1,{priced_with_delivery:true}),L("could",20000,9000,2),L("tight",9000,6500,3,{priced_with_delivery:true}),L("bundle",30000,9000,4,{is_bundle:true,priced_with_delivery:true})],MARKETS.ae);
-  // A ready-made set priced with delivery gets its offer too (session 8).
-  expect(inc.map(d=>d.listing_id)).toEqual(["id-room","id-bundle"]);expect(inc[0]!.profit_minor).toBe(11000-1900);
- });
- it("proposeOffers returns every kind and says whether Taager's prices were used",()=>{
-  const p=proposeOffers({market:MARKETS.ae,listings:shelf,now});
-  expect(p.taager_discounts_proven).toBe(false);expect(p.free_delivery).not.toBeNull();expect(p.sales).toEqual([]);expect(Array.isArray(p.delivery_included)).toBe(true);
-  expect(proposeOffers({market:MARKETS.ae,listings:shelf,now,proven:true}).taager_discounts_proven).toBe(true);
- });
-});
-describe("quantity deals after a re-price",()=>{
- it("drop the page's old deals that no longer fit today's price and work out new ones",()=>{
-  const tiers=[{quantity:2,price_minor:20700,cost_minor:16700},{quantity:3,price_minor:28200,cost_minor:23200}];
-  // Published at 209 with 2 for 349; re-priced to 169.
-  const l=L("p",16900,10000,1,{category:"wellness",floor_minor:13000,tiers,quantity_offers:[{quantity:2,price_minor:34900},{quantity:3,price_minor:49900}]});
-  const q=quantityProposals([l],sa);
-  expect(q.length).toBeGreaterThan(0);
-  for(const p of q){expect(p.price_minor).toBeLessThan(p.quantity*16900);expect(p.saving_minor/(p.quantity*16900)).toBeLessThanOrEqual(0.25);}
-  // A price that rose: 2 for 179 at a single price of 169 would give away 47%.
-  const up=quantityProposals([L("u",16900,6000,1,{category:"organize",floor_minor:9000,tiers:[{quantity:2,price_minor:12000,cost_minor:11000}],quantity_offers:[{quantity:2,price_minor:17900}]})],sa);
-  for(const p of up)expect(p.price_minor).toBeGreaterThan(17900);
- });
-});
-describe("a page deal that does not pay",()=>{
- it("is replaced by one that does instead of leaving the product without a deal",()=>{
-  const tiers=[{quantity:2,price_minor:19500,cost_minor:16500},{quantity:3,price_minor:25000,cost_minor:22000}];
-  const l=L("c",15900,12000,1,{category:"kitchen",floor_minor:15000,tiers,quantity_offers:[{quantity:2,price_minor:27900},{quantity:3,price_minor:39900}]});
-  const q=quantityProposals([l],sa);
-  expect(q.map(p=>p.quantity)).toContain(2);
-  for(const p of q){expect(p.profit_full_minor).toBeGreaterThanOrEqual(p.single_profit_minor);expect(p.price_minor).toBeLessThan(p.quantity*15900);}
+ it("proposeOffers returns the ladder, our sets and the amount, and nothing else",()=>{
+  const p=proposeOffers({market:MARKETS.ae,listings:[L("a",10000,6000,1,{floor_minor:7000})]});
+  expect(Object.keys(p).sort()).toEqual(["bundles","free_delivery","quantity","taager_discounts_proven"]);
  });
 });

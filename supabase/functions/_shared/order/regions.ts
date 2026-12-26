@@ -6,10 +6,10 @@
 // them. `value` is the supplier's name, sent unchanged as the order's state; `label` is what the shopper reads (correct
 // spelling, no tatweel, the governorate's usual name). Read from that address on 8 Dec 2026; the nightly check
 // compares it again (order_site step) so a change shows up in /admin.
-// Egypt's fees are the supplier's per governorate (95 / 100 / 105 EGP), the same three bands the service pages state.
+// The region never changes the fee: one per store (owner, 26 Dec 2026; pricing/offer-rules.ts).
 import type { Market } from "../brain/markets.ts";
 
-export type OrderRegion = { value: string; label: string; fee_minor?: number };
+export type OrderRegion = { value: string; label: string };
 const same = (names: string[]): OrderRegion[] => names.map((n) => ({ value: n, label: n }));
 const byLabel = (a: OrderRegion, b: OrderRegion) => a.label.localeCompare(b.label, "ar");
 
@@ -19,19 +19,19 @@ export const ORDER_REGIONS: Record<Market, readonly OrderRegion[]> = {
   // The supplier's UAE list also holds «الكويت» (another country): not offered here.
   ae: same(["أبو ظبي", "دبي", "الشارقة", "عجمان", "أم القيوين", "رأس الخيمة", "الفجيرة"]),
   eg: [
-    { value: "القاهرة", label: "القاهرة", fee_minor: 9500 }, { value: "الجيزة", label: "الجيزة", fee_minor: 9500 },
-    { value: "الأسكندرية", label: "الإسكندرية", fee_minor: 9500 },
-    { value: "القليوبية", label: "القليوبية", fee_minor: 10000 }, { value: "الدقهلية", label: "الدقهلية", fee_minor: 10000 },
-    { value: "الشرقية", label: "الشرقية", fee_minor: 10000 }, { value: "الغربية", label: "الغربية", fee_minor: 10000 },
-    { value: "المنوفية", label: "المنوفية", fee_minor: 10000 }, { value: "البحيرة", label: "البحيرة", fee_minor: 10000 },
-    { value: "كفر الشيخ", label: "كفر الشيخ", fee_minor: 10000 }, { value: "دمياط", label: "دمياط", fee_minor: 10000 },
-    { value: "بور سعيد", label: "بورسعيد", fee_minor: 10000 }, { value: "الاسماعيلية", label: "الإسماعيلية", fee_minor: 10000 },
-    { value: "سويس", label: "السويس", fee_minor: 10000 }, { value: "بني سويف", label: "بني سويف", fee_minor: 10000 },
-    { value: "الفيوم", label: "الفيوم", fee_minor: 10500 }, { value: "منيا", label: "المنيا", fee_minor: 10500 },
-    { value: "اسيوط", label: "أسيوط", fee_minor: 10500 }, { value: "سوهاج", label: "سوهاج", fee_minor: 10500 },
-    { value: "قنا", label: "قنا", fee_minor: 10500 }, { value: "الأقصر", label: "الأقصر", fee_minor: 10500 },
-    { value: "أسوان", label: "أسوان", fee_minor: 10500 }, { value: "البحر الأحمر / الغردقة", label: "البحر الأحمر (الغردقة)", fee_minor: 10500 },
-    { value: "مطروح", label: "مطروح", fee_minor: 10500 },
+    { value: "القاهرة", label: "القاهرة" }, { value: "الجيزة", label: "الجيزة" },
+    { value: "الأسكندرية", label: "الإسكندرية" },
+    { value: "القليوبية", label: "القليوبية" }, { value: "الدقهلية", label: "الدقهلية" },
+    { value: "الشرقية", label: "الشرقية" }, { value: "الغربية", label: "الغربية" },
+    { value: "المنوفية", label: "المنوفية" }, { value: "البحيرة", label: "البحيرة" },
+    { value: "كفر الشيخ", label: "كفر الشيخ" }, { value: "دمياط", label: "دمياط" },
+    { value: "بور سعيد", label: "بورسعيد" }, { value: "الاسماعيلية", label: "الإسماعيلية" },
+    { value: "سويس", label: "السويس" }, { value: "بني سويف", label: "بني سويف" },
+    { value: "الفيوم", label: "الفيوم" }, { value: "منيا", label: "المنيا" },
+    { value: "اسيوط", label: "أسيوط" }, { value: "سوهاج", label: "سوهاج" },
+    { value: "قنا", label: "قنا" }, { value: "الأقصر", label: "الأقصر" },
+    { value: "أسوان", label: "أسوان" }, { value: "البحر الأحمر / الغردقة", label: "البحر الأحمر (الغردقة)" },
+    { value: "مطروح", label: "مطروح" },
   ],
   iq: [
     { value: "بغداد", label: "بغداد" }, { value: "بصرة", label: "البصرة" }, { value: "موصل", label: "نينوى (الموصل)" },

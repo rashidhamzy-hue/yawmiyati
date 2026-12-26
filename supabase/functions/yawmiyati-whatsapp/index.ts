@@ -65,8 +65,8 @@ Deno.serve(async (req) => {
         const res = await fetch(supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/public_catalog", { method: "POST", headers: { apikey: anon, "content-type": "application/json" }, body: JSON.stringify({ p_store: market, p_limit: 100, p_offset: 0 }), signal: AbortSignal.timeout(8000) });
         const rows = res.ok ? await res.json() : [];
         return (Array.isArray(rows) ? rows : []).filter((r) => r && typeof r.slug === "string" && typeof r.title === "string")
-          .map((r) => ({ slug: r.slug, title: r.title, price_minor: shownPrice(market, Number(r.price_minor), r.delivery_included === true), category: Array.isArray(r.approved_category_slugs) ? r.approved_category_slugs[0] ?? null : null,
-            delivery_included: r.delivery_included === true, is_new: r.is_new === true })).filter((p) => Number.isSafeInteger(p.price_minor) && p.price_minor > 0);
+          .map((r) => ({ slug: r.slug, title: r.title, price_minor: shownPrice(market, Number(r.price_minor)), category: Array.isArray(r.approved_category_slugs) ? r.approved_category_slugs[0] ?? null : null,
+            is_new: r.is_new === true })).filter((p) => Number.isSafeInteger(p.price_minor) && p.price_minor > 0);
       }).catch(() => [] as AssistantProduct[]);
       let plan = planMessage(msg, facts, products, origin);
       if (plan.kind === "lookup_order") {

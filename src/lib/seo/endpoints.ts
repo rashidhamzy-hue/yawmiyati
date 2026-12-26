@@ -8,6 +8,7 @@
  * a search engine or Merchant Center that reads "this store has no products" drops them.
  */
 import {deliveredOn,listingShown,shownMinor} from "@/lib/store/delivered-prices";
+import {deliveryCharge} from "@/lib/store/delivery-fees";
 import {MARKETS as BRAIN_MARKETS} from "../../../supabase/functions/_shared/brain/markets";
 import {metaCopy} from "@/lib/store/meta-copy";
 import {assistantCopy} from "@/lib/store/assistant-copy";
@@ -56,7 +57,7 @@ const defaultCatalog:CatalogReader=market=>{
  * A store that really has no products still answers with an empty list; only a FAILED read throws this.
  */
 export class CatalogUnavailable extends Error{
- constructor(readonly market:MarketCode,what:"catalogue"|"sets"="catalogue"){super(what+"_unavailable_"+market);this.name="CatalogUnavailable";}
+ constructor(readonly market:MarketCode,what:"catalogue"|"sets"|"offers"="catalogue"){super(what+"_unavailable_"+market);this.name="CatalogUnavailable";}
 }
 /** Released products only. Throws CatalogUnavailable when the read fails. */
 async function released(read:CatalogReader,market:MarketCode):Promise<PublicListing[]>{
@@ -100,6 +101,9 @@ function alternates(suffix:string):string{
 export type SetReader=(market:MarketCode)=>Promise<string[]>;
 const SET_SLUG=/^[a-z0-9][a-z0-9_-]{0,139}$/;
 const defaultSets:SetReader=async market=>(await readStoreOffers(market,seoRequest())).bundles.map(b=>b.slug);
+/** The store's live free-delivery amount in minor units, or null while it has none. */
+export type FreeFromReader=(market:MarketCode)=>Promise<number|null>;
+const defaultFreeFrom:FreeFromReader=async market=>(await readStoreOffers(market,seoRequest())).free_delivery?.threshold_minor??null;
 /** Throws CatalogUnavailable when the read fails (a store without sets answers an empty list). */
 async function releasedSets(read:SetReader,market:MarketCode):Promise<string[]>{
  let slugs:string[];
@@ -159,7 +163,7 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
    `- Payment: ${copy.payment}`,
    `- [Store facts (JSON)](${SITE_ORIGIN}/api/store-facts/${market}.json): the same published policies, machine-readable`,
    `- [Offers and sets](${marketUrl(market,"/offers")})`);
-  if(facts.flatShipping&&!deliveredOn(market))lines.push(`- Delivery fee (machine-readable): ${facts.flatShipping} ${markets[market].currency} per order`);
+  if(!deliveredOn(market))lines.push(`- Delivery fee (machine-readable): ${facts.flatShipping} ${markets[market].currency} per order`);
   const products=await released(read,market);
   for(const slug of listedSectionSlugs(market,products)){
    const page=planCategorySeo(market,slug);
@@ -179,14 +183,14 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
 }
 
 /** One feed item, or null when the product has no picture of its own yet (a feed never carries a placeholder). */
-function feedItem(market:MarketCode,row:PublicListing,idOf:(slug:string)=>string):string|null{
+function feedItem(market:MarketCode,row:PublicListing,idOf:(slug:string)=>string,freeFrom:number|null):string|null{
  if(!row.image)return null;
  const facts=commerceFacts[market],currency=markets[market].currency,digits=markets[market].minorDigits;
- const url=marketUrl(market,productSuffix(row.slug)!),on=deliveredOn(market),price=(minor:string)=>`${minorToDecimal(String(shownMinor(market,minor,row.delivery_included===true)),digits)} ${currency}`;
+ const url=marketUrl(market,productSuffix(row.slug)!),on=deliveredOn(market),price=(minor:string)=>`${minorToDecimal(String(shownMinor(market,minor)),digits)} ${currency}`;
  const section=row.approved_category_slugs?.[0],sectionName=section?shopCopy(market).sectionNames[section]:undefined;
- // Delivery included: the shopper pays the product price only, so the feed says delivery costs nothing for this item.
- const shipping=row.delivery_included||on?`<g:shipping><g:country>${facts.countryCode}</g:country><g:price>0 ${currency}</g:price></g:shipping>`
-  :facts.flatShipping?`<g:shipping><g:country>${facts.countryCode}</g:country><g:price>${facts.flatShipping} ${currency}</g:price></g:shipping>`:"";
+ // What an order of this alone pays for delivery: the page's and the cart's own rule (0 with delivery inside the price).
+ const fee=on?0:deliveryCharge(market,Number(row.price_minor),freeFrom).fee_minor;
+ const shipping=`<g:shipping><g:country>${facts.countryCode}</g:country><g:price>${fee?minorToDecimal(String(fee),digits):"0"} ${currency}</g:price></g:shipping>`;
  // The feed carries the very figure the product page shows (delivery inside it while the store's switch is on; then no usual price beside it).
  // An owner-approved time-limited price: list price as the price, the offer as sale price, with its real end date.
  const sale=row.sale&&!on?`<g:price>${price(row.sale.list_price_minor)}</g:price><g:sale_price>${price(row.price_minor)}</g:sale_price><g:sale_price_effective_date>${new Date().toISOString().slice(0,10)}T00:00:00Z/${row.sale.ends_at}</g:sale_price_effective_date>`
@@ -200,9 +204,11 @@ function feedItem(market:MarketCode,row:PublicListing,idOf:(slug:string)=>string
   (sectionName?`<g:product_type>${xmlEscape(sectionName)}</g:product_type>`:"")+
   (row.kind==="bundle"?`<g:is_bundle>yes</g:is_bundle>`:"")+shipping+`</item>`;
 }
-async function feedXml(market:MarketCode,read:CatalogReader,idOf:(slug:string)=>string):Promise<string>{
+async function feedXml(market:MarketCode,read:CatalogReader,idOf:(slug:string)=>string,readFree:FreeFromReader):Promise<string>{
  const id=marketIdentity[market];
- const items=(await released(read,market)).map(row=>feedItem(market,row,idOf)).filter(Boolean);
+ // The store's live free-delivery amount. A failed read is a failed file (503): the feed never states a fee the cart does not charge.
+ const [rows,freeFrom]=await Promise.all([released(read,market),readFree(market).catch(()=>{throw new CatalogUnavailable(market,"offers");})]);
+ const items=rows.map(row=>feedItem(market,row,idOf,freeFrom)).filter(Boolean);
  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>`+
   `<title>${xmlEscape(brandStore(id.name))}</title><link>${marketUrl(market)}</link>`+
   `<description>${xmlEscape(metaCopy(market).feedDescription)}</description>`+items.join("")+`</channel></rss>\n`;
@@ -211,15 +217,15 @@ async function feedXml(market:MarketCode,read:CatalogReader,idOf:(slug:string)=>
  * Google Merchant Center feed for free shopping listings: published, in-stock products with their own picture, the
  * current price in the market's currency, and delivery as the shopper pays it.
  */
-export async function merchantFeedXml(market:MarketCode,read:CatalogReader=defaultCatalog):Promise<string>{
- return feedXml(market,read,slug=>market+"-"+slug);
+export async function merchantFeedXml(market:MarketCode,read:CatalogReader=defaultCatalog,readFree:FreeFromReader=defaultFreeFrom):Promise<string>{
+ return feedXml(market,read,slug=>market+"-"+slug,readFree);
 }
 /**
  * Meta catalogue feed (one catalogue per market) for dynamic and retargeting ads. The item id is the product slug:
  * exactly the content id the Pixel and the Conversions API send, so Meta can match an event to a catalogue item.
  */
-export async function metaFeedXml(market:MarketCode,read:CatalogReader=defaultCatalog):Promise<string>{
- return feedXml(market,read,slug=>slug);
+export async function metaFeedXml(market:MarketCode,read:CatalogReader=defaultCatalog,readFree:FreeFromReader=defaultFreeFrom):Promise<string>{
+ return feedXml(market,read,slug=>slug,readFree);
 }
 
 const text=(body:string,type:string,maxAge=3600)=>new Response(body,{headers:{
@@ -254,11 +260,11 @@ export function storeFacts(market:MarketCode,policy:PolicyFacts|null=null){
    dont_know:a.dontKnow,nothing_fits:a.nothingFits,found:a.found(2),sections_lead:a.sectionsLead,health:a.healthAnswer}))(assistantCopy(market))};
 }
 /** Returns a response for crawler files, or null for every other path. A failed catalogue read answers 503, never a file without products. */
-export async function handleSeoRequest(request:Request,read:CatalogReader=defaultCatalog,readSets:SetReader=defaultSets):Promise<Response|null>{
- try{return await seoResponse(request,read,readSets);}
+export async function handleSeoRequest(request:Request,read:CatalogReader=defaultCatalog,readSets:SetReader=defaultSets,readFree:FreeFromReader=defaultFreeFrom):Promise<Response|null>{
+ try{return await seoResponse(request,read,readSets,readFree);}
  catch(error){if(error instanceof CatalogUnavailable)return unavailable();throw error;}
 }
-async function seoResponse(request:Request,read:CatalogReader,readSets:SetReader):Promise<Response|null>{
+async function seoResponse(request:Request,read:CatalogReader,readSets:SetReader,readFree:FreeFromReader):Promise<Response|null>{
  if(request.method!=="GET"&&request.method!=="HEAD")return null;
  const url=new URL(request.url),path=url.pathname;
  if(path==="/robots.txt")return text(robotsTxt(url.hostname),"text/plain");
@@ -274,8 +280,8 @@ async function seoResponse(request:Request,read:CatalogReader,readSets:SetReader
  const sitemap=/^\/sitemaps\/(sa|ae|om|eg|iq)\.xml$/.exec(path);
  if(sitemap)return text(await marketSitemapXml(sitemap[1] as MarketCode,read,readSets),"application/xml");
  const feed=/^\/feeds\/google-(sa|ae|om|eg|iq)\.xml$/.exec(path);
- if(feed)return text(await merchantFeedXml(feed[1] as MarketCode,read),"application/xml");
+ if(feed)return text(await merchantFeedXml(feed[1] as MarketCode,read,readFree),"application/xml");
  const meta=/^\/feeds\/meta-(sa|ae|om|eg|iq)\.xml$/.exec(path);
- if(meta)return text(await metaFeedXml(meta[1] as MarketCode,read),"application/xml");
+ if(meta)return text(await metaFeedXml(meta[1] as MarketCode,read,readFree),"application/xml");
  return null;
 }

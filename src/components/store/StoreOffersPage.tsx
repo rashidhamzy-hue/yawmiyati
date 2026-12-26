@@ -21,6 +21,7 @@ import {shopCopy} from "@/lib/store/shop-copy";
 import {track} from "@/lib/analytics/analytics";
 import {StoreFrame} from "./StoreChrome";
 import {GridSkeleton,ProductTile,gridClass,productHref} from "./ProductTile";
+import {PriceDelivery} from "./FreeDeliveryBar";
 import {DailyOffersSection} from "./DailyOffers";
 import {Crumbs,DoorFacts,EmptyState,PageHeader,QuestionList} from "./PageParts";
 import {pageCopy} from "@/lib/store/page-copy";
@@ -39,7 +40,7 @@ export function resolveSets(bundles:readonly StoreBundle[],rows:readonly PublicL
 const setHref=(market:MarketCode,slug:string)=>`/${market}/set/${encodeURIComponent(slug)}`;
 function AddSet({market,set,wide=false,compact=false}:{market:MarketCode;set:Resolved;wide?:boolean;compact?:boolean}){
  const copy=shopCopy(market),cart=useShopCart(market),inCart=cart.lines.some(l=>l.kind==="bundle"&&l.bundle_id===set.bundle.id);
- const add=()=>{addToCart(market,{kind:"bundle",bundle_id:set.bundle.id,slug:set.bundle.slug,title:set.bundle.title,image:set.parts[0]!.row.image??null,quantity:1});track("add_to_cart",{market,slug:set.bundle.slug,quantity:1,value_minor:String(set.bundle.price_minor),source:"set"});};
+ const add=()=>{addToCart(market,{kind:"bundle",bundle_id:set.bundle.id,slug:set.bundle.slug,title:set.bundle.title,image:set.parts[0]!.row.image??null,quantity:1});track("add_to_cart",{market,slug:set.bundle.slug,quantity:1,value_minor:String(shownMinor(market,set.bundle.price_minor)),source:"set"});};
  return inCart?<a href={"/"+market+"/cart"} className={"btn-outline whitespace-nowrap "+(wide?"w-full":"")+(compact?" min-h-11 px-3 text-sm":"")}><Check className="h-4 w-4" aria-hidden="true"/>{copy.viewCart}</a>
   :<button type="button" onClick={add} className={"btn-primary whitespace-nowrap "+(wide?"w-full":"")+(compact?" min-h-11 px-3 text-sm":"")} data-add-set="">{copy.addSet}</button>;
 }
@@ -63,7 +64,7 @@ function SetCard({market,set}:{market:MarketCode;set:Resolved}){
    <span className="ym-chip ym-chip-ink self-start" data-set-pieces={set.parts.length}><Layers className="h-3 w-3" aria-hidden="true"/>{copy.setChip} · {copy.pieces(set.parts.length)}</span>
    <h3 className="font-sans text-sm font-medium leading-6"><a href={setHref(market,set.bundle.slug)} className="flex min-h-11 items-center hover:underline"><span className="line-clamp-2">{set.bundle.title}</span></a></h3>
    <p className="flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-base sm:text-lg">{formatShown(set.bundle.price_minor,market)}</span><span className="text-xs text-muted-foreground">{copy.insteadOf(formatShown(set.separate,market))}</span></p>
-   <p className="text-xs font-semibold text-sale">{copy.save(formatPrice(set.saving,market))}</p>
+   <p className="text-xs font-semibold text-sale" data-set-saving="">{copy.setSave(formatPrice(set.saving,market))}</p>
    <div className="mt-auto pt-1"><AddSet market={market} set={set} wide compact/></div>
   </div>
  </article>;
@@ -119,7 +120,7 @@ function SetBuy({market,set}:{market:MarketCode;set:Resolved}){
  useEffect(()=>{document.body.classList.add("yawmiyati-product-page");return()=>document.body.classList.remove("yawmiyati-product-page");},[]);
  const add=(go:boolean)=>{
   if(!inCart)addToCart(market,{kind:"bundle",bundle_id:set.bundle.id,slug:set.bundle.slug,title:set.bundle.title,image:set.parts[0]!.row.image??null,quantity:1});
-  track("add_to_cart",{market,slug:set.bundle.slug,quantity:1,value_minor:String(set.bundle.price_minor),source:go?"set_order_now":"set"});
+  track("add_to_cart",{market,slug:set.bundle.slug,quantity:1,value_minor:String(shownMinor(market,set.bundle.price_minor)),source:go?"set_order_now":"set"});
   if(go)window.location.assign("/"+market+(canOrder.current?"/checkout":"/cart"));else{setAdded(true);window.setTimeout(()=>setAdded(false),4000);}
  };
  return <div className="space-y-2" data-buy-box="">
@@ -153,7 +154,7 @@ function SetPiece({market,part,page,index}:{market:MarketCode;part:{row:PublicLi
    {page?line&&<p className="text-sm leading-6 text-muted-foreground md:line-clamp-2">{line}</p>:<span className="ym-skeleton h-4 w-3/4" aria-hidden="true"/>}
    {page&&page.bullets.length>0&&<ul className="mt-1 space-y-1 text-note leading-6">{page.bullets.slice(0,3).map((b,i)=><li key={i} className="flex items-start gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}</ul>}
    <p className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-2 text-sm md:mt-auto md:border-t md:border-border md:pt-3">
-    <span><span className="ym-price font-semibold tabular-nums md:text-base">{formatShown(part.row.price_minor,market,part.row.delivery_included===true)}</span>{part.quantity>1&&<bdi className="ms-1.5 font-bold tabular-nums">× {part.quantity}</bdi>}</span>
+    <span><span className="ym-price font-semibold tabular-nums md:text-base">{formatShown(part.row.price_minor,market)}</span>{part.quantity>1&&<bdi className="ms-1.5 font-bold tabular-nums">× {part.quantity}</bdi>}</span>
     <a href={href} className="ym-link gap-1">{copy.productDetails}<ChevronLeft className="h-4 w-4" aria-hidden="true"/></a>
    </p>
   </div>
@@ -166,8 +167,8 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
  const all=resolveSets(offers.bundles,rows),set=all.find(s=>s.bundle.slug===slug);
  const pages=useSetPieces(market,set?set.parts:null);
  const setSlug=set?.bundle.slug;
- useEffect(()=>{if(setSlug)track("set_viewed",{market,slug:setSlug,pieces:set!.parts.length,value_minor:String(set!.bundle.price_minor)});},[market,setSlug]); // eslint-disable-line react-hooks/exhaustive-deps
- const ld=set?bundleNode(market,set.bundle,set.parts.map(p=>({title:p.row.title,slug:p.row.slug,quantity:p.quantity,image:p.row.image?SITE_ORIGIN+productMediaPath(p.row.image):null}))):null;
+ useEffect(()=>{if(setSlug)track("set_viewed",{market,slug:setSlug,pieces:set!.parts.length,value_minor:String(shownMinor(market,set!.bundle.price_minor))});},[market,setSlug]); // eslint-disable-line react-hooks/exhaustive-deps
+ const ld=set?bundleNode(market,set.bundle,set.parts.map(p=>({title:p.row.title,slug:p.row.slug,quantity:p.quantity,image:p.row.image?SITE_ORIGIN+productMediaPath(p.row.image):null})),offers.free_delivery?.threshold_minor??null):null;
  // The gallery: the cover of all pieces first, then each piece's own photos in turn (two of each, then the rest).
  const photos=set?(()=>{const lists=set.parts.map(p=>{const pg=pages[p.row.listing_id];return (pg?pg.images:p.row.image?[{id:p.row.image,alt:p.row.title}]:[]).slice(0,4).map(i=>({id:i.id,alt:pg?.title||p.row.title}));});
   const out:{id:string;alt:string}[]=[],seen=new Set<string>();
@@ -175,7 +176,6 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
   return out.slice(0,12);})():[];
  const faq=set?[{q:copy.setSingleQ,a:copy.setSingleA},...set.parts.flatMap(p=>(pages[p.row.listing_id]?.faq??[]).slice(0,2))].filter((f,i,a)=>a.findIndex(x=>x.q===f.q)===i).slice(0,7):[];
  const others=set?all.filter(s=>s.bundle.id!==set.bundle.id).slice(0,3):[];
- const fd=offers.free_delivery&&set?.bundle.free_delivery?offers.free_delivery:null;
  return <StoreFrame market={market}>
   <div className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-set-page="">
    <Crumbs market={market} crumbs={set?[{label:copy.offersNav,href:"/"+market+"/offers"},{label:set.bundle.title}]:[{label:copy.offersNav,href:"/"+market+"/offers"}]}/>
@@ -194,8 +194,8 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
        </div>
        <div className="space-y-2">
         <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="ym-price ym-price-lg" data-price="">{formatShown(set.bundle.price_minor,market)}</span><span className="text-sm text-muted-foreground">{copy.insteadOf(formatShown(set.separate,market))}</span>{deliveredOn(market)&&<span className="text-sm font-medium text-muted-foreground" data-with-delivery="">{copy.withDelivery}</span>}</p>
-        <p><span className="ym-chip ym-chip-gold" data-set-saving="">{copy.save(formatPrice(set.saving,market))}</span></p>
-        {fd&&<p className="flex items-center gap-2 text-sm font-semibold text-success"><Truck className="h-4 w-4" aria-hidden="true"/>{copy.freeDeliveryFrom(formatPrice(fd.threshold_minor,market))}</p>}
+        <PriceDelivery market={market} minor={set.bundle.price_minor}/>
+        <p className="text-sm font-semibold text-sale" data-set-saving="">{copy.setSave(formatPrice(set.saving,market))}</p>
        </div>
        <SetBuy market={market} set={set}/>
        <section aria-label={copy.setSavingTitle} className="ym-card px-4 py-3 text-sm" data-set-sum="">

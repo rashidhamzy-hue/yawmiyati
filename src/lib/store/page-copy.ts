@@ -64,7 +64,6 @@ const shared={
  // Pages outside the product and section pages (25 Dec 2026): the facts box, a long page's contents list, the help centre's groups.
  factsTitle:"باختصار",factsCallLabel:"تأكيد الطلب",contentsTitle:"في هذه الصفحة",
  helpGroupDelivery:"الدفع والتوصيل",helpGroupOrder:"الطلب والاسترجاع",helpGroupShopping:"التسوّق",
- feesByDestination:"رسوم التوصيل حسب الوجهة",feeColumn:"الرسوم",destinationsColumn:"الوجهات",
  moreInfo:"صفحات أخرى",searchTitle:"ابحث عن منتج",
  // Privacy and terms
  privacyTitle:"الخصوصية والبيانات",privacyIntro:"ما الذي نعرفه عنك، ولماذا، وما الذي لا نجمعه أبدًا.",privacyEyebrow:"خصوصيتك تهمّنا",

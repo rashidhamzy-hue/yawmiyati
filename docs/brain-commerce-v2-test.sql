@@ -1,10 +1,8 @@
 -- Rollback-only fixture test for supabase/migrations/20261129090000_brain_commerce_v2.sql (staging only).
 -- Proves: both profit figures are reported; an offer that only earns at Taager's quantity price cannot be approved
--- until the market's "Taager discounts proven" switch is on, and disappears again when it is switched off; a sale
--- offer follows the supplier sale's real end date and shows a crossed-out price only when the product was on the
--- visible store at that price before; free delivery counts eligible products only, excludes thin ones by itself and
--- switches off when unsafe or outside its dates; delivery-included never loses; stock history and velocity; the
--- brain's picture order is applied at publish; anon reaches nothing private.
+-- until the market's "Taager discounts proven" switch is on, and disappears again when it is switched off; stock history
+-- and velocity; the brain's picture order is applied at publish; anon reaches nothing private. (Sales with an end date,
+-- eligible products and delivery-included products are gone: docs/offer-system-test.sql.)
 begin;
 do $$
 declare u uuid; r uuid; res jsonb; pub jsonb; pg jsonb; lst jsonb; inp jsonb; rep jsonb; st record;
@@ -20,7 +18,7 @@ declare u uuid; r uuid; res jsonb; pub jsonb; pg jsonb; lst jsonb; inp jsonb; re
   det_a jsonb;
 begin
  -- These fixture figures were built on the general US$2 floor; Saudi's own floor is US$5 since 20261210090000 (asserted in pricing-band-test).
- update public.store_commerce_facts set margin_floor_minor=750, free_delivery_keep_minor=375 where store_code='sa';
+ update public.store_commerce_facts set margin_floor_minor=750 where store_code='sa';
  select user_id into u from public.dashboard_members where store_code='sa' limit 1;
  if u is null then raise exception 'No staging owner'; end if;
  det_a := jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array(img1, img2), 'financials', jsonb_build_object('discounts', jsonb_build_array(
@@ -84,89 +82,7 @@ begin
  select * into st from public.store_offer_state('sa') o where o.listing_id=la and o.quantity=3;
  if st.profit_taager_minor<>st.profit_full_minor then raise exception 'noisy tier used %',to_jsonb(st); end if;
 
- -- 4. Sale offer 129 until 5 days from now (supplier sale ends in 10): shown with its end date, no crossed-out price yet.
- perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','sale','listing_id',la,'price_minor',12900,'ends_at',now()+interval '5 days')));
- -- 129 is under the regular minimum (140): not allowed until Taager's sale price is proven to apply to our orders.
- if (select o.problem from public.store_offer_state('sa') o where o.kind='sale' and o.listing_id=la) is distinct from 'under_supplier_minimum' then raise exception 'a sale under the regular minimum must wait for the switch'; end if;
- perform public.brain_set_discounts_proven('sa',true);
- select id into os from public.store_offers where store_code='sa' and kind='sale';
- select * into st from public.store_offer_state('sa') o where o.id=os;
- -- full: 12900-7700 = 5200 (below Taager's minimum: no VAT). Taager sale: 12900-6700=6200, VAT 15% of 1900 = 285 -> 5915.
- if st.profit_full_minor<>5200 or st.profit_taager_minor<>5915 or st.problem is not null then raise exception 'sale figures %',to_jsonb(st); end if;
- if public.public_product_page('sa',sa)->'sale'<>'null'::jsonb then raise exception 'unapproved sale is public'; end if;
- perform public.brain_offer_decide('sa',os,'approved');
- pg:=public.public_product_page('sa',sa);
- if pg->'sale'->>'price_minor'<>'12900' or pg->'sale'->>'ends_at' is null or pg->'sale'->'was_price_minor'<>'null'::jsonb then raise exception 'sale public %',pg->'sale'; end if;
- if (select sale_price_minor from public.public_catalog('sa') where listing_id=la)<>12900 then raise exception 'catalog sale price'; end if;
- --    Once the product has been on the visible store at 149 for over a day before the offer, 149 may be crossed out.
- update public.brain_listings set price_since=now()-interval '3 days' where listing_id=la;
- update public.catalog_release_log set changed_at=now()-interval '3 days' where store_code='sa' and changed_by=u and changed_at>now()-interval '1 minute';
- if public.public_product_page('sa',sa)->'sale'->>'was_price_minor'<>'14900' then raise exception 'was price %',public.public_product_page('sa',sa)->'sale'; end if;
- --    Supplier shortens its sale to 6 days: our offer (5 days + 3 safety) hides itself. Supplier ends it: hidden too.
- update public.taager_catalog set detail=jsonb_set(detail,'{variant,financials,discounts,0,expiresAt}',to_jsonb(to_char((now() at time zone 'utc')+interval '6 days','YYYY-MM-DD"T"HH24:MI:SS'))) where market='sa' and sku='FIXA';
- select * into st from public.store_offer_state('sa') o where o.id=os;
- if st.problem<>'supplier_sale_ends_sooner' or public.public_product_page('sa',sa)->'sale'<>'null'::jsonb then raise exception 'shortened sale %',st.problem; end if;
- update public.taager_catalog set detail=jsonb_set(detail,'{variant,financials,discounts,0,expiresAt}',to_jsonb('2026-11-02T00:00:00'::text)) where market='sa' and sku='FIXA';
- select * into st from public.store_offer_state('sa') o where o.id=os;
- if st.problem<>'supplier_sale_over' then raise exception 'ended sale %',st.problem; end if;
- perform public.brain_set_discounts_proven('sa',false);
- begin perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','sale','listing_id',lb,'price_minor',8900))); raise exception 'sale without an end date saved';
- exception when sqlstate '22023' then null; end;
-
- -- 5. Free delivery from 400 for products with a margin of at least 20%: thinnest eligible basket earns 8000-2800=5200.
- begin perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','free_delivery','price_minor',40000))); raise exception 'free delivery without a margin rule saved';
- exception when sqlstate '22023' then null; end;
- perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','free_delivery','price_minor',40000,'meta',jsonb_build_object('min_margin_bps',2000))));
- select id into ofd from public.store_offers where store_code='sa' and kind='free_delivery';
- select * into st from public.store_offer_state('sa') o where o.id=ofd;
- if st.profit_minor<>5200 or st.problem is not null then raise exception 'free delivery %',to_jsonb(st); end if;
- if (select bool_or(free_delivery) from public.public_catalog('sa')) then raise exception 'eligible before approval'; end if;
- perform public.brain_offer_decide('sa',ofd,'approved');
- pub:=public.public_store_offers('sa');
- if pub->'free_delivery'->>'threshold_minor'<>'40000' then raise exception 'threshold not public %',pub; end if;
- if not (select free_delivery from public.public_catalog('sa') where listing_id=la) or not (select free_delivery from public.public_catalog('sa') where listing_id=lc)
-    or (select free_delivery from public.public_catalog('sa') where listing_id=ld) then raise exception 'eligibility flags'; end if;
- rep:=public.brain_free_delivery_report('sa');
- if (rep->>'eligible')::int<>3 or jsonb_array_length(rep->'excluded')<>1 or rep->'excluded'->0->>'listing_id'<>ld::text then raise exception 'report %',rep; end if;
- --    Taager raises a cost: that product leaves the eligible set by itself, the rule stays safe.
- update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','115'), listing=jsonb_set(listing,'{financials,originalPrice}','115') where market='sa' and sku='FIXC';
- if (select free_delivery from public.public_catalog('sa') where listing_id=lc) then raise exception 'thin product still eligible'; end if;
- --    A live rule that is still safe stays live: a new proposal does not switch it off (3 Dec 2026).
- perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','free_delivery','price_minor',10000,'meta',jsonb_build_object('min_margin_bps',2000))));
- if (select status from public.store_offers where id=ofd)<>'approved' or (select price_minor from public.store_offers where id=ofd)<>40000 then raise exception 'live safe rule replaced'; end if;
- update public.store_offers set status='rejected' where id=ofd;
- --    A threshold too low to pay the fee cannot be approved; an ended rule is not public; a future one waits.
- perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','free_delivery','price_minor',10000,'meta',jsonb_build_object('min_margin_bps',2000))));
- select * into st from public.store_offer_state('sa') o where o.id=ofd;
- if st.status<>'proposed' or st.problem<>'loss_on_thinnest_basket' then raise exception 'low threshold %',to_jsonb(st); end if;
- begin perform public.brain_offer_decide('sa',ofd,'approved'); raise exception 'approved a losing threshold';
- exception when sqlstate '22023' then null; end;
- perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','free_delivery','price_minor',40000,'starts_at',now()+interval '2 days','ends_at',now()+interval '9 days','meta',jsonb_build_object('min_margin_bps',2000))));
- perform public.brain_offer_decide('sa',ofd,'approved');
- if public.public_store_offers('sa')->'free_delivery'<>'null'::jsonb then raise exception 'future rule is public'; end if;
- update public.store_offers set starts_at=now()-interval '9 days', ends_at=now()-interval '1 day' where id=ofd;
- select * into st from public.store_offer_state('sa') o where o.id=ofd;
- if st.problem<>'ended' or public.public_store_offers('sa')->'free_delivery'<>'null'::jsonb then raise exception 'ended rule %',st.problem; end if;
-
- -- 6. Delivery included: B earns 4765-2800=1965 (ok); D earns 885-2800 (never).
- perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','delivery_included','listing_id',lb,'price_minor',9900),jsonb_build_object('kind','delivery_included','listing_id',ld,'price_minor',10900)));
- select id into odi from public.store_offers where store_code='sa' and kind='delivery_included' and listing_id=lb;
- select id into obad from public.store_offers where store_code='sa' and kind='delivery_included' and listing_id=ld;
- -- (Since 20261210110000 the offer is live only while the product's own price was set as a door price.)
- select * into st from public.store_offer_state('sa') o where o.id=odi;
- if st.problem is distinct from 'price_not_set_with_delivery' then raise exception 'delivery included without a door price %',to_jsonb(st); end if;
- update public.brain_listings set pricing=coalesce(pricing,'{}'::jsonb)||'{"delivery_included":true}'::jsonb where store_code='sa' and listing_id in (lb,ld);
- select * into st from public.store_offer_state('sa') o where o.id=odi;
- if st.profit_minor<>1965 or st.problem is not null then raise exception 'delivery included %',to_jsonb(st); end if;
- begin perform public.brain_offer_decide('sa',obad,'approved'); raise exception 'approved a losing delivery-included product';
- exception when sqlstate '22023' then null; end;
- perform public.brain_offer_decide('sa',odi,'approved');
- if public.public_store_offers('sa')->'delivery_included'<>jsonb_build_array(lb) or not (select delivery_included from public.public_catalog('sa') where listing_id=lb) then raise exception 'delivery included not public'; end if;
- if not (public.public_product_page('sa',(select slug from public.country_listings where id=lb))->>'delivery_included')::boolean then raise exception 'page flag'; end if;
- update public.listing_variants v set price_minor=8900 from public.brain_listings b where b.listing_id=lb and v.id=b.variant_id;
- update public.brain_listings set price_minor=8900 where listing_id=lb;
- select * into st from public.store_offer_state('sa') o where o.id=odi;
- if st.problem<>'price_changed' then raise exception 'approval must not survive a price change %',st.problem; end if;
+ perform public.brain_set_discounts_proven('sa',true); perform public.brain_set_discounts_proven('sa',false);
 
  -- 7. Themed set of three with its theme and tagline; add-on figure reported beside the full-cost figure.
  perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','bundle','slug','routine-kitchen-prep-3','title','تجهيز المطبخ بسهولة','price_minor',33900,
