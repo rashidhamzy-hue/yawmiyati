@@ -45,7 +45,9 @@ export function quantityLadder(a: LadderInput): Ladder {
     // Savings are measured on today's own price too, so a rounded-up single price never makes a saving look bigger than it is.
     const singles = quantity * single, top = Math.floor((quantity * a.price_minor * (10000 - LADDER_MIN_SAVING_BPS)) / 10000);
     const bottom = Math.max(min, Math.ceil((singles * (10000 - LADDER_MAX_SAVING_BPS)) / 10000), last.price + 1);
-    const fits = (p: number) => p <= top && p >= bottom && p * last.quantity < last.price * quantity
+    // The database's rule beside a smaller deal: 3 pieces are at least 3% under "the pair and one more single".
+    const beside = last.quantity === 1 ? Infinity : Math.floor((Math.floor(quantity / last.quantity) * last.price + (quantity % last.quantity) * a.price_minor) * 0.97);
+    const fits = (p: number) => p <= top && p <= beside && p >= bottom && p * last.quantity < last.price * quantity
       && a.profit(quantity, p) >= Math.max(a.floor_minor, one);
     // Every price of the style inside the limits; the one nearest to the usual 10% / 15% off wins, the dearer on a tie.
     const target = singles * (1 - off);

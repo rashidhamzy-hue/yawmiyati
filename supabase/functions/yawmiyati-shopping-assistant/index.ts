@@ -9,6 +9,8 @@
 //   - Nothing about the visitor is stored. Rate limits live in memory only; logs carry no message text.
 import { ASSISTANT_MODELS, buildPrompt, costMicroUsd, detectIntent, estimateTurnMicroUsd, looksAbusive, MAX_HISTORY, MAX_OUTPUT_TOKENS, MAX_QUESTION,
   parseModelReply, rateLimiter, searchProducts, verifyReply, type AssistantProduct, type AssistantTurn, type StoreFacts } from "../_shared/assistant/core.ts";
+import { shownPrice } from "../_shared/pricing/delivered.ts";
+import { deliveredOn } from "../_shared/pricing/switch.ts";
 import { thinkingFor } from "../_shared/brain/anthropic.ts";
 import { ARABIC_VOICE, languageFindings } from "../_shared/brain/language-rules.ts";
 /** A paid reply with dialect, banned wording or a spelling fault is thrown away (the shopper gets the free answer). */
@@ -44,13 +46,13 @@ function parseFacts(raw: unknown, market: string): StoreFacts | null {
     free_delivery: null, human: str(raw.human, 200) && /^https:\/\/wa\.me\/\d{8,15}$/.test(raw.human as string) ? raw.human as string : null,
     sections: (raw.sections as unknown[]).filter(rec).filter((s) => str(s.slug, 40) && str(s.name, 80)).slice(0, 12).map((s) => ({ slug: s.slug as string, name: s.name as string })) };
 }
-function parseProducts(rows: unknown): AssistantProduct[] {
+function parseProducts(rows: unknown, market: AssistantMarket): AssistantProduct[] {
   if (!Array.isArray(rows)) return [];
   const now = Date.now();
   return rows.filter(rec).filter((r) => str(r.slug, 200) && str(r.title, 500) && typeof r.price_minor === "string" && /^\d+$/.test(r.price_minor))
     .sort((a, b) => (Number(a.rank) || 9999) - (Number(b.rank) || 9999)).map((r) => {
       const sale = Number.isSafeInteger(r.sale_price_minor) && (r.sale_price_minor as number) > 0 && typeof r.sale_ends_at === "string" && Date.parse(r.sale_ends_at) > now;
-      return { slug: r.slug as string, title: r.title as string, price_minor: sale ? r.sale_price_minor as number : Number(r.price_minor),
+      return { slug: r.slug as string, title: r.title as string, price_minor: shownPrice(market, sale ? r.sale_price_minor as number : Number(r.price_minor), r.delivery_included === true),
         category: Array.isArray(r.approved_category_slugs) && typeof r.approved_category_slugs[0] === "string" ? r.approved_category_slugs[0] : null,
         offer: r.offer === true, is_bundle: r.kind === "bundle", is_new: r.is_new === true, free_delivery: r.free_delivery === true, delivery_included: r.delivery_included === true,
         sale_until: sale ? r.sale_ends_at as string : null };
@@ -100,15 +102,15 @@ Deno.serve(async (req) => {
     facts = isEval && rec(data.eval_facts) ? parseFacts(data.eval_facts, market)
       : storefront ? await cached("facts:" + storefront + ":" + market, 300_000, async () => parseFacts(await (await fetch(storefront + "/api/store-facts/" + market + ".json", { redirect: "error", signal: AbortSignal.timeout(6000) })).json(), market)) : null;
     if (!facts) return output({ fallback: true, reason: "no_store_facts" }, 503, cors);
-    if (isEval && Array.isArray(data.eval_products)) products = parseProducts(data.eval_products);
+    if (isEval && Array.isArray(data.eval_products)) products = parseProducts(data.eval_products, market as AssistantMarket);
     else {
       products = await cached("catalog:" + market, 120_000, async () => {
         const all: unknown[] = [];
         for (let offset = 0; offset < 300; offset += 100) { const page = await rpc("public_catalog", { p_store: market, p_limit: 100, p_offset: offset }); if (!Array.isArray(page)) break; all.push(...page); if (page.length < 100) break; }
-        return parseProducts(all);
+        return parseProducts(all, market as AssistantMarket);
       });
       const offers = await cached("offers:" + market, 120_000, () => rpc("public_store_offers", { p_store: market }).catch(() => null));
-      if (rec(offers) && rec(offers.free_delivery) && Number.isSafeInteger(offers.free_delivery.threshold_minor)) facts = { ...facts, free_delivery: { threshold_minor: offers.free_delivery.threshold_minor as number } };
+      if (!deliveredOn(market as AssistantMarket) && rec(offers) && rec(offers.free_delivery) && Number.isSafeInteger(offers.free_delivery.threshold_minor)) facts = { ...facts, free_delivery: { threshold_minor: offers.free_delivery.threshold_minor as number } };
     }
     if (isEval && rec(data.eval_facts) && rec(data.eval_facts.free_delivery) && Number.isSafeInteger(data.eval_facts.free_delivery.threshold_minor)) facts = { ...facts, free_delivery: { threshold_minor: data.eval_facts.free_delivery.threshold_minor as number } };
   } catch { return output({ fallback: true, reason: "facts_unavailable" }, 503, cors); }

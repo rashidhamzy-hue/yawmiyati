@@ -9,7 +9,7 @@ any difference.
 |---|---|
 | 1. Delivery-included prices «شامل التوصيل» | built in the storefront, off |
 | 2. Delivery once per order «التوصيل مرة واحدة: −X» | built in the cart and order page, off |
-| 3. Quantity ladder 1 / 2 / 3 | rules built and tested; the nightly step that saves them is in the server pull request |
+| 3. Quantity ladder 1 / 2 / 3 | built; the nightly step and its migration are in the server pull request |
 | 4. Market rounding, always up | built, off |
 | 5. Ad-product rule | built: `scripts/ad-candidates.ts` with `scripts/ad-candidates.sql` (first run from 29 December) |
 | 6. The order sent to Taager, versions (a) and (b) | both built; the order function uses them after the server pull request |
@@ -81,17 +81,36 @@ The UAE style has no price between 99 and 149, so a product at 100 AED delivered
 to add 79, 89, 119 and 129 there before the UAE is switched on (one line, `STYLE` in `delivered.ts`).
 Rounding up can also lift a product over the 1.30× market limit or over Taager's highest allowed price: see the checklist.
 
+## Prices the owner approved, and the nightly step
+
+- `brain_owner_prices(store, rows)` sets a price and its mark (`pricing.owner_price`) together. It refuses a price outside Taager's limits or under the
+  profit floor. A price approved by hand in /admin gets the mark too. `{"sku": "...", "release": true}` takes it off.
+- The nightly price step never moves a marked price, nor its delivery setting, while it earns the floor inside Taager's limits. If
+  Taager's own figures change so that it no longer does, the normal rules apply again.
+- **A price approved before this existed has no mark.** Session 22 marks them with this function once the migration is applied.
+- Pairs: a product whose own price holds delivery pays that one fee out of a pair's profit too, in the nightly step, the
+  database's check and the price audit, whether or not the store is switched on. An ordinary product's fee is the order's one delivery line, so nothing is taken off.
+- When delivery goes inside a product's own price, or comes out again, its pair prices move by the same one fee (a database trigger, whoever
+  makes the change), so we never end up paying the delivery on an old pair price.
+- In a store that is on, the nightly step never changes a product's own delivery setting.
+- An approved pair stays. A marked price without a pair gets the ladder like any other featured product.
+- When a store is on, the nightly step stores prices whose shown price is in the market's style, never above Taager's maximum.
+- The ten Iraqi prices need no file of their own: approve them **without** delivery (58,000, not 65,000) with this function; the switch shows the 7,000 inside.
+  `session-22/iq-delivery-included.sql` is then not needed.
+
 ## Switching a store on
 
 1. The two-product test order (G1 run sheet, section 4b) has answered (a) or (b) **for that store**.
-2. The server pull request is merged and deployed.
-3. The delivery fee Taager charges is still the one in `FEE_IN_PRICE` (`delivered.ts`), `FLAT_DELIVERY` (`price-order.ts`) and
+2. The server pull request is merged and deployed (from 29 December), **and** migration `20261230090000_pricing_ladder.sql` is applied with Staging SQL.
+3. The approved prices of the store are marked (section above).
+4. The delivery fee Taager charges is still the one in `FEE_IN_PRICE` (`delivered.ts`), `FLAT_DELIVERY` (`price-order.ts`) and
    `flatDeliveryFee` (`delivery-fees.ts`).
-4. No product of the store rises over Taager's highest allowed price or the market limit when rounded.
-5. In Iraq: `session-22/iq-delivery-included.sql` is **not** applied as well, or delivery would be priced in twice for its ten products.
-6. **The switch**: in `supabase/functions/_shared/pricing/switch.ts` set `TAAGER_DELIVERY.<store>` to the answer and
-   `DELIVERED_PRICING.<store>` to `true`; merge. The storefront and the order function both deploy from that merge.
-7. Read one product page, the cart with two products and the feed; run the live QA. To go back, set it to `false` and merge.
+5. No product of the store rises over Taager's highest allowed price or the market limit when rounded.
+6. In Iraq: `session-22/iq-delivery-included.sql` is **not** applied as well, or delivery would be priced in twice for its ten products.
+7. **The switch**: in `supabase/functions/_shared/pricing/switch.ts` set `TAAGER_DELIVERY.<store>` to the answer and
+   `DELIVERED_PRICING.<store>` to `true`; merge. The storefront and the functions both deploy from that merge.
+8. Read one product page, the cart with two products and the feed; run the live QA. The quantity ladder appears after the next nightly
+   run. To go back, set it to `false` and merge.
 
 Analytics events still carry base prices. Before ads start, decide whether the Pixel should send the shown price (it is what the feed carries).
 
@@ -111,5 +130,11 @@ Analytics events still carry base prices. Before ads start, decide whether the P
 - **26 Dec, 9.** Owner's note from the products session. None of the 30 ad prices was changed, but the rounding changes 26 of the 30
   totals once a store is on (Iraq and Egypt at most 1%; Saudi Arabia 1 to 14%, for example 157 becomes 179). `market-check-ads-2026-12-26.md` now
   gives Duet that total to check.
+- **26 Dec, 10.** The server half, in its own pull request, open until 29 December: the order function, the two order versions, the
+  nightly ladder and price style, the assistant's prices, approved prices, the fee in a pair's profit. The local database showed that its own rules
+  would have refused most ladder steps (five sections and a price limit only); the migration opens them where the ladder is on.
+- **26 Dec, 11.** Second note from the products session: the approved-price rule moved into `reprice()` itself, so the price audit agrees with
+  the night; a pair price follows when delivery goes inside a product's price; a store that is on never flips a product's own setting. Tests: 1,974 unit
+  tests and 75 database tests passed locally. SOURCE-ONLY until merged, deployed and the migration applied (from 29 December).
 - **For session 22 or the owner:** two migrations share the version `20261229080000` (`order_status_lookup` and
   `s22_owner_takes_13_off_sale`). Not made by this session and not touched.

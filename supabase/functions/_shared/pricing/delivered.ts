@@ -43,6 +43,9 @@ export function deliveredPrice(market: PriceMarket, price: number, included = fa
 export function basePrice(market: PriceMarket, price: number, included = false, on = deliveredOn(market)): number {
   return on ? deliveredPrice(market, price, included) - (included ? 0 : FEE_IN_PRICE[market]) : price;
 }
+/** The price as the store shows it: the released price itself while the switch is off. */
+export const shownPrice = (market: PriceMarket, price: number, included = false): number =>
+  Number.isSafeInteger(price) && price > 0 && deliveredOn(market) ? deliveredPrice(market, price, included) : price;
 /** The delivery fee a shown price carries on top of its base: 0 with the switch off. */
 export const feeShown = (market: PriceMarket, included = false, on = deliveredOn(market)): number => (on && !included ? FEE_IN_PRICE[market] : 0);
 
