@@ -8,6 +8,7 @@
 // - Refused order: no profit; Egypt charges the merchant 5 EGP, others nothing published.
 // - Free delivery (our choice) means we absorb the delivery fee from profit.
 // All money is integer minor units. No price is proposed without Taager's cost.
+import { deliveredOn } from "../pricing/switch.ts";
 import { minorToUsd, usdToMinor, worstDeliveryFee, type MarketFacts } from "./markets.ts";
 
 export type ProfitInputs = { cost_minor: number; floor_minor: number | null };
@@ -402,12 +403,34 @@ export function lowestEarning(args: { cost_minor: number; floor_minor: number | 
   }
   return null;
 }
+/** A nightly re-price also knows whether the owner approved this price (`pricing.owner_price`, set by brain_owner_prices). */
+type RepriceArgs = Parameters<typeof decidePrice>[0] & { current_price_minor: number; current_delivery_included?: boolean; exception_approved?: boolean; not_featured?: boolean ; owner_price?: boolean };
+/**
+ * Two settings the rules never undo (owner, 26 Dec 2026):
+ *   - a price the owner approved stays, with its delivery setting, while it earns the floor inside Taager's limits, whatever
+ *     shops charge. Once it does not, the ordinary rules apply;
+ *   - in a store whose prices all include delivery (pricing/switch.ts) a product's own delivery setting stays as it is. The
+ *     rule's figure is turned into the same total at the door under the setting the product has.
+ */
+export function reprice(args: RepriceArgs): Reprice {
+  const { m } = args, { cost_minor: cost, floor_minor: min } = args.inputs, max = args.inputs.max_minor && args.inputs.max_minor > 0 ? args.inputs.max_minor : null;
+  const included = !!args.current_delivery_included, now = args.current_price_minor;
+  const earns = (price: number) => cost !== null && cost > 0 && price >= (min ?? 0) && (max === null || price <= max)
+    && netPerDelivered(price, { cost_minor: cost, floor_minor: min }, m, args.deliveryRateBps ?? m.defaultDeliveryRateBps, included) >= floorMinor(m);
+  if (args.owner_price && earns(now)) return { action: "keep", reason: "The owner approved this price.", decision: decidePrice(args) };
+  const r = repriceByRules(args);
+  if (!deliveredOn(m.code) || r.new_price_minor === undefined || !!r.new_delivery_included === included) return r;
+  const price = r.new_price_minor + (included ? m.shippingMinor : -m.shippingMinor);
+  if (r.action === "change" && (!earns(price) || (!r.forced && Math.abs(price - now) / now < 0.04)))
+    return { action: "keep", reason: "Still right under the store's delivery setting.", decision: r.decision };
+  return { ...r, new_price_minor: price, new_delivery_included: included, decision: { ...r.decision, price_minor: price, delivery_included: included } };
+}
 /**
  * A listing after a new Taager sync or new shop prices. Pause (hidden at once, the database does the same on every
  * read) when the current price earns under the floor; propose a change when the margin left the band without an
  * approved reason or the right price moved by 4% or more; otherwise keep, so prices do not flicker.
  */
-export function reprice(args: Parameters<typeof decidePrice>[0] & { current_price_minor: number; current_delivery_included?: boolean; exception_approved?: boolean; not_featured?: boolean }): Reprice {
+function repriceByRules(args: RepriceArgs): Reprice {
   const { m } = args;
   const decision = decidePrice(args);
   const cost = args.inputs.cost_minor;
@@ -471,10 +494,11 @@ export type QuantityOffer = { quantity: number; price_minor: number; saving_mino
  * "2 for X" / "3 for X" offers built from our own single price at FULL unit cost. Taager's own quantity prices are
  * real (taager-economics.ts reads them and reports both figures); this function is the full-cost baseline. Each offer is a rounded price about 10% (2 pieces) or 15% (3 pieces)
  * under buying singly, and must earn at least as much as one single sale while counting the FULL unit cost
- * for every piece, so it stays profitable whatever Taager charges for multi-piece orders. One delivery fee.
+ * for every piece, so it stays profitable whatever Taager charges for multi-piece orders. One delivery fee,
+ * which comes out of our profit when the price holds delivery (`deliveryIncluded`).
  */
-export function quantityOffers(price: number, inp: ProfitInputs, m: MarketFacts): QuantityOffer[] {
-  const single = profitDelivered(price, inp, m);
+export function quantityOffers(price: number, inp: ProfitInputs, m: MarketFacts, deliveryIncluded = false): QuantityOffer[] {
+  const single = profitDelivered(price, inp, m, deliveryIncluded);
   if (single <= 0) return [];
   const out: QuantityOffer[] = [];
   for (const [q, off] of [[2, 0.10], [3, 0.15]] as const) {
@@ -483,7 +507,7 @@ export function quantityOffers(price: number, inp: ProfitInputs, m: MarketFacts)
     const points = pricePoints(scaled.cost_minor + 1, target, m);
     if (!points.length) continue;
     const x = Math.max(...points);
-    const profit = profitDelivered(x, scaled, m);
+    const profit = profitDelivered(x, scaled, m, deliveryIncluded);
     if (x >= q * price || profit < single) continue;
     out.push({ quantity: q, price_minor: x, saving_minor: q * price - x, profit_delivered_minor: profit });
   }

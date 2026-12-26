@@ -21,6 +21,8 @@ export type AuditListing = {
   delivery_included: boolean;
   /** The price was worked out as a door price (delivery inside it). */
   priced_with_delivery: boolean;
+  /** The owner approved this price: the nightly rules keep it, so it is never "due for a change". */
+  owner_price?: boolean;
   band_exception: boolean; price_since: string | null; synced_at: string | null;
   /** Sold but never promoted (owner, 25 Dec 2026): judged on the floor, Taager's limits and the outer margin limits, not on shop prices. */
   not_featured?: boolean;
@@ -124,7 +126,7 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
     let dearerBecause: string | null = null;
     if (profit !== null) {
       const r = reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null, max_minor: l.max_minor }, competitors: evidence as CompetitorEvidence[], m, deliveryRateBps: rate,
-        current_price_minor: l.price_minor, current_delivery_included: l.delivery_included, exception_approved: l.band_exception, not_featured: l.not_featured === true });
+        current_price_minor: l.price_minor, current_delivery_included: l.delivery_included, exception_approved: l.band_exception, not_featured: l.not_featured === true, owner_price: l.owner_price === true });
       const dearer = cheapest !== null && door > cheapest.door_minor;
       // No shop evidence: the daily loop keeps a price that still earns the floor (it never drifts to Taager's default).
       const acts = r.action !== "keep" && (evidence.length > 0 || r.action === "pause" || r.forced === true);
@@ -151,11 +153,12 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
     const offerRows: AuditOfferRow[] = [];
     const mine = input.offers.filter((o) => o.listing_id === l.listing_id);
     const deals = mine.filter((o) => o.kind === "quantity" && o.quantity !== null).sort((a, b) => a.quantity! - b.quantity!);
-    const single = l.cost_minor === null ? null : profitDelivered(l.price_minor, inputs, m);
+    // A price that holds delivery pays the one fee out of a pair too (26 Dec 2026).
+    const single = l.cost_minor === null ? null : profitDelivered(l.price_minor, inputs, m, l.delivery_included);
     const kept = new Map<number, number>();
     for (const o of deals) {
       const q = o.quantity!;
-      const full = l.cost_minor === null ? null : profitDelivered(o.price_minor, { cost_minor: worstQuantityCost(l.cost_minor, q, l.tiers), floor_minor: null }, m);
+      const full = l.cost_minor === null ? null : profitDelivered(o.price_minor, { cost_minor: worstQuantityCost(l.cost_minor, q, l.tiers), floor_minor: null }, m, l.delivery_included);
       offerRows.push({ kind: `${q} for`, quantity: q, price_minor: o.price_minor, profit_minor: full, profit_usd: usd(full), ...(o.problem ? { problem: o.problem } : {}) });
       if (o.problem) flags.add("offer_problem");
       if (o.price_minor >= q * l.price_minor || o.price_minor > dealCeiling(q, l.price_minor, kept)) flags.add("deal_not_cheaper");
@@ -187,7 +190,7 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
         if (pf !== null && pf < floor) flags.add("profit_under_floor");
         continue;
       }
-      const p = l.cost_minor === null ? null : q === 1 ? profitDelivered(d.price_minor, inputs, m, l.delivery_included) : comboProfit([{ cost_minor: l.cost_minor, quantity: q }], d.price_minor, m);
+      const p = l.cost_minor === null ? null : q === 1 ? profitDelivered(d.price_minor, inputs, m, l.delivery_included) : comboProfit([{ cost_minor: l.cost_minor, quantity: q }], d.price_minor, m) - (l.delivery_included ? m.shippingMinor : 0);
       offerRows.push({ kind: `daily ${d.offer_day}` + (q > 1 ? ` (${q} for)` : ""), quantity: q, price_minor: d.price_minor, profit_minor: p, profit_usd: usd(p) });
       // A crossed-out price, where the store shows one, is today's own price, and the product sold at it for a day before.
       // Judged on what the shopper sees: with no crossed-out price the card says "today's price" (4 Dec: 12 offers on
