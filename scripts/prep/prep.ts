@@ -74,7 +74,7 @@ if (mode === "system") {
     if (/طبي(?:ة)?(?![\u0621-\u064A])|تخسيس|تنحيف|آلام|علاج|يعالج|شفاء|سيلوليت|حرق الدهون/.test(all.replace(/استشر طبيبك|إذا شعرت بألم/g, ""))) e.push("health claim word (rule 2)");
     const m = r.picture;
     if (!m || !Array.isArray(m.parts) || !m.parts.length || !m.alt) e.push("picture.parts and picture.alt are needed");
-    const known = new Set([...d.photos, ...(d.photos_in_sets ?? []), ...d.videos, ...(d.bundle_contents ?? []).flatMap((b: Any) => [...b.photos, ...(approved.get(b.product_id) ?? [])])]);
+    const known = new Set([...d.photos, ...(d.photos_in_sets ?? []), ...d.videos, ...(d.bundle_contents ?? []).flatMap((b: Any) => [...b.photos, ...(approved.get(b.product_id) ?? []), ...(b.on_store?.main_picture?.id ? [b.on_store.main_picture.id] : [])])]);
     for (const p of m?.parts ?? []) if (!known.has(String(p.photo).replace(/#f\d+$/, ""))) e.push("picture from a photo that is not Taager's own for this product: " + p.photo);
     for (const g of r.gallery ?? []) if (!known.has(g)) e.push("gallery photo not in the data: " + g);
     if (e.length) { bad++; console.log(`FIX ${r.id}: ${e.join(", ")}\n  ${[...page.language_notes, ...page.removed_claims].join("\n  ")}`); } else console.log(`ok  ${r.id} ${page.title}`);
