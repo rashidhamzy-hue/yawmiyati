@@ -663,6 +663,26 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
       `20261229070000_order_status_tracking.sql` then `20261229080000_order_status_lookup.sql` (Staging SQL); the one
       picture-size request; the live checks.
 
+    Step 28 merged (PR 791, `verify`, `database`, `responsive` green).
+29. **Four small jobs from the owner (26 Dec), local builds only.**
+    - *Consent sentence*: «بموافقتك فقط: نسجّل جلسة التصفّح مع إخفاء ما تكتبه، ونحفظ معرّفًا مجهولًا على جهازك، ونشارك أحداث
+      التسوّق مع منصات الإعلان، ومعها عند إتمام الطلب رمز مشفّر لرقم هاتفك لا يُعرف الرقم منه. الرفض لا يغيّر شيئًا في تسوّقك.»
+      It now matches the privacy paragraph of step 28; `ADS_LIVE` is still false.
+    - *Store chooser*: the payment and fee line has its own row across each card; one line at 320 px in five stores
+      (measured: 20 px tall, 254 px wide, no sideways scroll).
+    - *Product facts row*: the label reads «الدفع نقدًا عند الاستلام» on product and set pages (`paymentHeadingCash`); the
+      home facts card and the help box keep the short label (on the help page the value beside it already says cash).
+    - *Cart and assistant off the whole catalogue* (a helper, combined here): two new views, `cart` (its lines, set pieces
+      and the three suggestions in one request) and `assistant` (at most four rows for a product question; nothing on
+      open; payment, delivery, returns and health questions ask nothing). At 3,200 products, Saudi Arabia, local: cart
+      with 3 lines 38 requests / 1,795 KB to 6 / 20 KB; assistant opened with a product question 34 / 1,783 KB to 2 /
+      7.6 KB. The fallback to the old read works when a view answers 503. The cart's lines also wait for their quantity
+      offers inside the same 1.5 s (CLS 0.006 phone, 0.001 desktop). `cartAddOns` was reordered for speed with the same
+      picks (compared against the old copy in tests). The only whole-catalogue read left in the browser is the fallback.
+      Not run: the paid assistant path (off).
+    - Tests: 217 files, 1,826 pass; guards including `check-supplier-figures.py`; local browser QA 25 of 25.
+    - **The owner said: then stop.** Waiting for 29 December as listed in step 28.
+
 - **Wave 2 (started 25 Dec)**: Snap Pixel and Conversions API; brand configuration; product page template with in-app speed;
   the 3,200-product fixture and speed numbers (still running from wave 1).
 
