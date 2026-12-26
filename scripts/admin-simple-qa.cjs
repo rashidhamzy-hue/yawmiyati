@@ -1,0 +1,177 @@
+/* The owner's short page (/admin) in a real browser at 1280 px and 390 px, signed in with MADE-UP OWNER DATA ONLY.
+   Every request to the database is answered here from invented figures (no supplier cost, no real product, no real
+   order); nothing is written anywhere and no live service is contacted: taager.com itself is a stand-in page served by
+   this script. It checks and pictures five states: nothing to do, sync due, products missing, a failed load, after
+   launch; then a mocked Taager tab sends a sync for all five countries through the Live link and waits for the
+   acknowledgement. Run: bun run dev --host 127.0.0.1 --port 4173, then node scripts/admin-simple-qa.cjs
+   Pictures: artifacts/admin-simple/<state>-<width>.png (not committed). */
+const {chromium}=require("playwright");
+const fs=require("node:fs");
+const path=require("node:path");
+const base=process.env.QA_BASE_URL||"http://127.0.0.1:4173";
+const out=path.join(process.cwd(),"artifacts","admin-simple");
+// Whatever database address the local storefront was started with, its calls are answered here and never leave the machine.
+const isDatabase=u=>/^\/(rest|auth|functions)\/v1\//.test(u.pathname);
+const STORES=["sa","ae","om","eg","iq"],COUNTRY={sa:"SAU",ae:"ARE",om:"OMN",eg:"EGY",iq:"IRQ"};
+const now=Date.now(),iso=ms=>new Date(now+ms).toISOString(),H=3600e3;
+const shown={sa:412,ae:388,om:274,eg:531,iq:296};
+const home=(m,x={})=>({store:m,visible:true,checkout:false,sync:{last_sync_at:iso(-12*H),max_age_hours:72,hours_left:60,products:4000},on_store:{products:shown[m],visible:shown[m]},builds:[],
+ budget:{month:"2026-12",limit_microusd:0,spent_microusd:0,brain_microusd:0,assistant_microusd:0,reserved_microusd:0,today_microusd:0,remaining_microusd:0,reached:false},store_today_microusd:0,store_daily_cap_microusd:null,
+ health:{checked_at:iso(-3*H),trigger:"nightly",ok:true,results:[]},store_speed:{ok:true,visible:true,serving:"prepared",products:shown[m],build_ms:400,age_seconds:30,last_error:null,last_error_at:null,last_good_served_24h:0,failed_24h:0},
+ ai_paused:true,order_site:{checked_at:iso(-14*H),ok:true,missing:[],hidden:0,refused:false,detail:null,hooks:{ok:true,active:1,inactive:0,paused_now:[],detail:"1 active Taager order hook"}},test_orders:[],...x});
+const totals=(placed,confirmed,shipped,delivered,refused,returned,profit)=>({placed,confirmed,shipped,delivered,refused,cancelled:0,no_answer:0,returned,open:placed-delivered-refused-returned,confirmation_rate:null,delivery_rate:null,refusal_rate:null,return_rate:null,
+ delivered_revenue_usd:null,delivered_profit_usd:profit,delivered_without_cost:0,refused_cost_usd:null});
+const report=(m,t)=>({store:m,days:7,min_orders:5,refused_parcel_cost_usd:null,totals:t,products:[],status_names:[],conflicts:[],last_read:iso(-2*H),last_error:null});
+const skus=n=>Array.from({length:n},(_,i)=>"QA"+String(i).padStart(4,"0"));
+// One state = what each store's owner_home answers, plus the answers of the other functions the page may ask.
+const STATES={
+ "nothing-to-do":{home:m=>home(m)},
+ "sync-due":{home:m=>home(m,{sync:{last_sync_at:iso(-52*H),max_age_hours:72,hours_left:m==="om"?31:20,products:4000}})},
+ "products-missing":{home:m=>home(m,m==="eg"?{order_site:{...home(m).order_site,ok:false,missing:skus(120),hidden:120}}:m==="sa"?{order_site:{...home(m).order_site,ok:false,missing:skus(3),hidden:3}}:{}),
+  pick:{eg:Array.from({length:120},(_,i)=>20000+i),sa:[101,102,103]}},
+ "failed-load":{home:m=>(m==="om"||m==="iq"?null:home(m,m==="ae"?{health:{checked_at:iso(-3*H),trigger:"nightly",ok:false,results:[{name:"nightly price_audit",ok:false,detail:"2 flags"}]}}:{}))},
+ "all-failed":{home:()=>null},
+ "after-launch":{home:m=>home(m,{checkout:m==="eg"||m==="sa",...(m==="ae"?{order_site:{...home(m).order_site,ok:false,hooks:{ok:false,active:0,inactive:1,paused_now:[],detail:"no ACTIVE Taager order hook (1 switched off): link the store in Taager again"}}}:{})}),
+  orders:{eg:report("eg",totals(41,33,27,18,4,1,58.4)),sa:report("sa",totals(12,10,8,5,1,0,31))},
+  quality:{eg:{queue:[{id:"q1",order_ref:"EG-5520147",reasons:["duplicate_order"],summary:{},created_at:iso(-2*H),customer:"c41f",undelivered_90d:0}],blacklist:[],rule:{window_days:90,confirm_at:1,refuse_at:2}},sa:{queue:[],blacklist:[],rule:{window_days:90,confirm_at:1,refuse_at:2}}}},
+};
+function answer(state,writes){
+ return async route=>{
+  const req=route.request(),url=new URL(req.url());
+  if(url.pathname.startsWith("/auth/v1/token"))return route.fulfill({json:{access_token:"qa-access",refresh_token:"qa-refresh-token",expires_in:3600}});
+  let body={};try{body=JSON.parse(req.postData()||"{}");}catch{}
+  if(url.pathname==="/functions/v1/yawmiyati-brain"){
+   const ids=(state.pick||{})[body.store]||[];
+   return route.fulfill({json:body.action==="pick_list"?{ids,total:shown[body.store],missing:ids.length,site_read:true}:{}});
+  }
+  const fn=(/\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(url.pathname)||[])[1],m=body.p_store;
+  if(!fn)return route.fulfill({json:[]});
+  if(/set_|decide|approve|publish|build/.test(fn))writes.push(fn);
+  if(fn==="owner_home"){const h=state.home(m);return h?route.fulfill({json:h}):route.fulfill({status:500,json:{message:"canceling statement due to statement timeout"}});}
+  if(fn==="brain_order_status_report")return route.fulfill({json:(state.orders||{})[m]||report(m,totals(0,0,0,0,0,0,null))});
+  if(fn==="brain_order_quality")return route.fulfill({json:(state.quality||{})[m]||{queue:[],blacklist:[],rule:{window_days:90,confirm_at:1,refuse_at:2}}});
+  if(fn==="taager_import_begin")return route.fulfill({json:"batch-"+m});
+  if(fn==="taager_import_rows")return route.fulfill({json:(body.p_rows||[]).length});
+  if(fn==="taager_import_finish")return route.fulfill({json:{skus:(state.imported||{})[m]||3,with_detail:3,bundles:0,price_changed_7d:0,missing_from_last_full_sync:null,last_sync:null}});
+  return route.fulfill({json:null});
+ };
+}
+// The stand-in for the owner's Taager tab: what tools/taager/sync.js does at the end of a run (same message, same
+// wait for the acknowledgement), with an invented three-product catalogue per country.
+const syncFile=()=>({source:"taager-merchant-sync",version:6,created_at:new Date().toISOString(),countries:STORES.map((m,i)=>({market:m,country:COUNTRY[m],complete:true,started_at:iso(-H),finished_at:iso(0),
+ listing:[1,2,3].map(n=>({productId:9000+i*10+n,variantId:90000+i*10+n,sku:"QA"+m.toUpperCase()+n,name:"منتج تجريبي "+n,type:"product",financials:{}})),details:{},errors:[]}))});
+const taagerPage=(admin,file)=>`<!doctype html><title>Taager (stand-in)</title><button id="go">sync</button><pre id="log"></pre><script>
+let admin=null,lastAck=null;const file=${JSON.stringify(file)};
+window.addEventListener('message',e=>{if(admin&&e.source===admin&&e.data&&e.data.type==='ym-taager-ack'){lastAck=e.data;document.getElementById('log').textContent=JSON.stringify(e.data);window.__ack=e.data;window.__ackOrigin=e.origin;}});
+document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringify(admin)},'ym-admin');
+ for(let i=0;i<40&&!lastAck;i++){try{admin.postMessage({type:'ym-taager-sync',file},${JSON.stringify(new URL(admin).origin)});}catch(e){}await new Promise(r=>setTimeout(r,500));}};
+</script>`;
+
+(async()=>{
+ fs.mkdirSync(out,{recursive:true});
+ const browser=await chromium.launch({headless:true});
+ const problems=[],facts=[];
+ const bad=(w,state,msg)=>problems.push(`${state} @${w}: ${msg}`);
+ for(const [w,h] of [[1280,640],[390,844]]){
+  for(const [name,state] of Object.entries(STATES)){
+   const ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,permissions:["clipboard-read","clipboard-write"]});
+   await ctx.addInitScript(()=>{try{window.sessionStorage.setItem("yawmiyati-owner-refresh","qa-refresh-token");}catch{}});
+   const page=await ctx.newPage(),writes=[],errors=[];
+   page.on("pageerror",e=>errors.push(String(e).slice(0,160)));
+   await page.route(isDatabase,answer(state,writes));
+   await page.goto(base+"/admin",{waitUntil:"networkidle"});
+   await page.locator("[data-owner-simple]").waitFor({timeout:20000});
+   await page.getByText("Reading…").first().waitFor({state:"detached",timeout:20000}).catch(()=>{});
+   await page.getByRole("button",{name:"Refresh"}).or(page.getByRole("button",{name:"Try again"})).first().waitFor({timeout:20000});
+   const text=await page.locator("[data-owner-simple]").innerText();
+   const headings=await page.locator("[data-owner-simple] h2, [data-owner-simple] summary").allInnerTexts();
+   if(headings.map(x=>x.split("\n")[0].replace(/ ·.*/,"").trim()).join("|")!=="Do this now|Your stores|Taager sync|Orders|Settings")bad(w,name,"parts are "+headings.join("|"));
+   for(const gone of ["Approve","Reject","AI budget","build","Store check","brain","Retire"])if(new RegExp("\\b"+gone+"\\b").test(text))bad(w,name,'the page says "'+gone+'"');
+   if(await page.locator("details[open]").count())bad(w,name,"Settings is open by default");
+   if(!(await page.locator("[data-taager-link] input[type=checkbox]").isChecked()))bad(w,name,"the Live link box is not ticked");
+   if(await page.locator("[data-taager-link] li[data-state=waiting]").count()!==5)bad(w,name,"the five countries do not all say Waiting");
+   const tasks=await page.locator("[data-task]").count();
+   if(tasks>3)bad(w,name,tasks+" tasks (at most 3)");
+   const overflow=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);
+   if(overflow>1)bad(w,name,"scrolls sideways by "+overflow+"px");
+   const height=await page.evaluate(()=>document.documentElement.scrollHeight);
+   facts.push(`${name} @${w}: ${tasks} task(s), page height ${height}px`);
+   if(name==="nothing-to-do"){
+    if(!(await page.locator("[data-nothing-to-do]").count()))bad(w,name,'no "Nothing to do today."');
+    if(await page.locator("[data-for-claude]").count())bad(w,name,"a line for Claude although nothing is wrong");
+    if(w===1280&&height>h)bad(w,name,`does not fit one ${w}x${h} screen: ${height}px`);
+    if(!text.includes("Ordering is off."))bad(w,name,'Orders does not say "Ordering is off."');
+   }
+   if(name==="sync-due"){if(tasks!==1||!/Taager sync due: 20 hours left/.test(text))bad(w,name,"no sync task with the hours left");}
+   if(name==="products-missing"){
+    if(tasks!==2)bad(w,name,"expected 2 tasks, got "+tasks);
+    if(await page.locator('[data-task=missing] a[href="https://taager.com/eg"]').count()!==1)bad(w,name,"no link to taager.com/eg");
+    await page.locator("[data-copy-block=eg]").click();
+    await page.getByText(/Egypt: block 1 of 3 copied/).waitFor({timeout:10000}).catch(()=>bad(w,name,"block 1 of 3 was not copied"));
+    const clip=await page.evaluate(()=>navigator.clipboard.readText()).catch(()=>"");
+    if(!/^ym:eg:\d+(,\d+){49}$/.test(clip))bad(w,name,"the copied block is not ym:eg: with 50 ids: "+clip.slice(0,60));
+    if((await page.locator("[data-copy-block=eg]").innerText())!=="Copy block 2 of 3")bad(w,name,"the button does not offer block 2 of 3");
+   }
+   if(name==="failed-load"){
+    if((text.match(/not available/g)||[]).length<2)bad(w,name,'unread stores do not say "not available"');
+    if(await page.locator("[data-for-claude]").count()!==1)bad(w,name,'no "Claude has something to fix" line');
+    if(await page.locator("[data-nothing-to-do]").count())bad(w,name,'says "Nothing to do today." although two stores could not be read');
+    await page.getByRole("button",{name:"Copy for Claude"}).click();
+    const clip=await page.evaluate(()=>navigator.clipboard.readText()).catch(()=>"");
+    if(!/Oman: the store's status could not be read/.test(clip)||!/price_audit/.test(clip))bad(w,name,"Copy for Claude lacks the details: "+clip.slice(0,120));
+    if(/price_audit|statement timeout/.test(text))bad(w,name,"a technical error is shown to the owner");
+   }
+   if(name==="all-failed"){if(!(await page.getByRole("button",{name:"Try again"}).count()))bad(w,name,"no Try again");}
+   if(name==="after-launch"){
+    if(tasks!==2)bad(w,name,"expected 2 tasks (held order, broken link), got "+tasks);
+    if(!/Egypt: 41 placed, 33 confirmed, 27 shipped, 18 delivered/.test(text))bad(w,name,"the week's orders for Egypt are missing");
+    if(await page.locator("[data-held-order]").count()!==1)bad(w,name,"the held order is not listed");
+    if(!/\$58\.40/.test(text))bad(w,name,"Egypt's profit is not in dollars");
+   }
+   if(errors.length)bad(w,name,"page errors: "+errors.join(" | "));
+   if(writes.length)bad(w,name,"the page wrote without being asked: "+writes.join(","));
+   await page.screenshot({path:path.join(out,`${name}-${w}.png`),fullPage:true});
+   if(name==="nothing-to-do"){
+    // Settings: opening it shows the switches; pressing one asks first, and "Cancel" changes nothing.
+    await page.locator("[data-settings] summary").click();
+    let asked="";page.once("dialog",d=>{asked=d.message();void d.dismiss();});
+    await page.locator("[data-show-hide=sa]").click();
+    if(!/Hide the Saudi Arabia store\?/.test(asked))bad(w,name,"hiding a store does not ask first: "+asked);
+    await page.waitForTimeout(300);
+    if(writes.length)bad(w,name,"Cancel still wrote: "+writes.join(","));
+    await page.screenshot({path:path.join(out,`settings-open-${w}.png`),fullPage:true});
+   }
+   await ctx.close();
+  }
+  // The Live link, with a mocked Taager tab on https://taager.com, for all five countries.
+  const ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:2});
+  await ctx.addInitScript(()=>{try{if(location.hostname!=="taager.com")window.sessionStorage.setItem("yawmiyati-owner-refresh","qa-refresh-token");}catch{}});
+  const calls=[];
+  const state={home:m=>home(m)};
+  await ctx.route(isDatabase,async route=>{let b={};try{b=JSON.parse(route.request().postData()||"{}");}catch{}const fn=(/rpc\/([a-z0-9_]+)$/.exec(route.request().url())||[])[1];if(fn&&/^taager_/.test(fn))calls.push(fn+":"+b.p_store);return answer(state,[])(route);});
+  await ctx.route("https://taager.com/**",route=>route.fulfill({contentType:"text/html",body:taagerPage(base+"/admin#taager-link",syncFile())}));
+  const taager=await ctx.newPage();
+  await taager.goto("https://taager.com/sa");
+  const [admin]=await Promise.all([ctx.waitForEvent("page"),taager.locator("#go").click()]);
+  await taager.waitForFunction(()=>window.__ack,null,{timeout:60000}).catch(()=>problems.push(`live link @${w}: the Taager tab got no acknowledgement`));
+  const ack=await taager.evaluate(()=>({ack:window.__ack,origin:window.__ackOrigin}));
+  if(!ack.ack||ack.ack.type!=="ym-taager-ack"||ack.ack.ok!==true)problems.push(`live link @${w}: acknowledgement is ${JSON.stringify(ack.ack)}`);
+  if(ack.origin!==new URL(base).origin)problems.push(`live link @${w}: acknowledgement came from ${ack.origin}`);
+  for(const m of STORES){
+   if(!calls.includes("taager_import_begin:"+m)||!calls.includes("taager_import_rows:"+m)||!calls.includes("taager_import_finish:"+m))problems.push(`live link @${w}: ${m} was not imported (${calls.filter(c=>c.endsWith(":"+m)).join(",")})`);
+   if(await admin.locator(`[data-taager-link] li[data-country=${m}][data-state=received]`).count()!==1)problems.push(`live link @${w}: ${m} does not say Received`);
+  }
+  // A page that is not Taager must be ignored: the same message from the owner page's own origin imports nothing.
+  const before=calls.length;
+  await admin.evaluate(f=>window.postMessage({type:"ym-taager-sync",file:f},"*"),{...syncFile(),created_at:"other"});
+  await admin.waitForTimeout(800);
+  if(calls.length!==before)problems.push(`live link @${w}: a message from another origin was imported`);
+  facts.push(`live link @${w}: 5 countries imported, acknowledgement ${JSON.stringify(ack.ack).slice(0,90)}…`);
+  await admin.screenshot({path:path.join(out,`sync-received-${w}.png`),fullPage:true});
+  await ctx.close();
+ }
+ await browser.close();
+ console.log(facts.join("\n"));
+ if(problems.length){console.error("PROBLEMS\n"+problems.join("\n"));process.exit(1);}
+ console.log("owner short page: 0 problems at 1280 px and 390 px; pictures in artifacts/admin-simple/");
+})().catch(e=>{console.error(e);process.exit(1);});

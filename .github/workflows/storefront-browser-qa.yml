@@ -6,6 +6,7 @@ on:
       - "package.json"
       - "bun.lock"
       - "scripts/browser-qa.cjs"
+      - "scripts/admin-simple-qa.cjs"
       - "scripts/offer-journey-qa.cjs"
       - "scripts/preview-catalog-qa.cjs"
       - "scripts/check-storefront-truth.mjs"
@@ -48,6 +49,8 @@ jobs:
           exit 1
       - name: Exercise all 5 markets at 5 viewports
         run: node scripts/browser-qa.cjs
+      - name: Owner's short page and the Taager Live link (made-up owner data, stand-in Taager tab)
+        run: node scripts/admin-simple-qa.cjs
       - name: Exercise the 600-listing temporary catalog on a local preview host
         run: node scripts/preview-catalog-qa.cjs
       - name: Run local storefront with isolated offer fixtures
