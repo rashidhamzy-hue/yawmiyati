@@ -28,6 +28,8 @@ export type CustomerServiceCopy={
  readonly tracking:string;
  readonly confirmation:string;
  readonly paymentHeading:string;
+ /** The payment row on a product or set page (owner, 26 Dec 2026): it names cash, like the strip. */
+ readonly paymentHeadingCash:string;
  readonly shippingHeading:string;
  readonly returnsHeading:string;
  readonly shippingIntro:string;
@@ -108,7 +110,7 @@ const build=(market:MarketCode):CustomerServiceCopy=>({
  // No order-tracking page exists yet (8 Dec 2026): never promise one. What is true: the confirmation call, and the order number she sees.
  tracking:"بعد إرسال الطلب نتصل بك لتأكيده قبل الشحن. احتفظ برقم الطلب الذي يظهر لك بعد إرساله لأي سؤال عنه.",
  confirmation:"راجع المنتج والكمية والعنوان ورقم "+marketLocal[market].phone+" قبل إرسال الطلب.",
- paymentHeading:paymentLabel,shippingHeading:"رسوم التوصيل",returnsHeading:"الاسترجاع",
+ paymentHeading:paymentLabel,paymentHeadingCash:paymentStrip,shippingHeading:"رسوم التوصيل",returnsHeading:"الاسترجاع",
  shippingIntro:`تفاصيل واضحة عن الدفع والتوصيل والاسترجاع في ${brandStore(marketLocal[market].name)}.`,
  preCheckoutNotice:"الطلب عبر الموقع غير متاح الآن. يمكنك تصفّح المنتجات والأقسام.",
 });

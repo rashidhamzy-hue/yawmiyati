@@ -47,7 +47,7 @@ export function StoreChooser(){
     const name=marketExperience[m].regionName,remembered=last===m;
     return <li key={m}>
      <a href={"/"+m} hrefLang={markets[m].locale} lang={markets[m].locale} onClick={()=>choose(m)} data-store-link={m} data-remembered={remembered?"":undefined}
-      className={"group flex min-h-[4.5rem] items-center gap-3 rounded-card border bg-card px-4 py-3 transition-[border-color,box-shadow,transform] duration-200 hover:border-foreground hover:shadow-soft active:scale-[.99] "+(remembered?"border-foreground":"border-border")}>
+      className={"group flex min-h-[4.5rem] flex-wrap items-center gap-x-3 rounded-card border bg-card px-4 py-3 transition-[border-color,box-shadow,transform] duration-200 hover:border-foreground hover:shadow-soft active:scale-[.99] "+(remembered?"border-foreground":"border-border")}>
       <Flag code={m} size={30}/>
       <span className="min-w-0 flex-1">
        <span className="flex flex-wrap items-baseline gap-x-2.5">
@@ -55,9 +55,10 @@ export function StoreChooser(){
         <span className="text-xs text-muted-foreground">{marketIdentity[m].currencyLong}</span>
         {remembered&&<span className="ym-chip ym-chip-sand self-center">{copy.chooserLast}</span>}
        </span>
-       <span className="mt-0.5 block text-note leading-6 text-muted-foreground">{customerServiceCopy[m].topStrip}</span>
       </span>
       <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-primary-soft transition-colors group-hover:bg-primary group-hover:text-primary-foreground" aria-hidden="true"><ChevronLeft className="h-4 w-4"/></span>
+      {/* Its own row across the card (owner, 26 Dec 2026): the payment and fee line stays on one line at 320 px. */}
+      <span className="mt-1 basis-full whitespace-nowrap text-xs leading-5 text-muted-foreground" data-store-strip="">{customerServiceCopy[m].topStrip}</span>
      </a></li>;})}</ul>
    <p className="mt-6 text-xs leading-6 text-muted-foreground">{copy.chooserHint}</p>
   </main>

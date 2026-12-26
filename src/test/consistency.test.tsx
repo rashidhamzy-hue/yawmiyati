@@ -89,7 +89,7 @@ describe("one voice",()=>{
   cleanup();
   const door=render(<DoorFacts market={market}/>).container;
   expect([...door.querySelectorAll("[data-fact]")].map(e=>e.getAttribute("data-fact"))).toEqual(["payment","delivery","returns"]);
-  expect(door.querySelector("[data-fact=payment]")!.textContent).toContain(service.paymentHeading);
+  expect(door.querySelector("[data-fact=payment]")!.textContent).toContain(service.paymentHeadingCash);
   expect(door.querySelector("[data-fact=returns]")!.textContent).toContain(service.returnsShort);
   expect(door.querySelector("[data-service-more]")!.textContent).toContain(service.returns);
   expect(door.querySelector("a[data-policy-link]")!.getAttribute("href")).toBe("/"+market+"/info/shipping-returns");
