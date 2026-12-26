@@ -169,3 +169,4 @@ Reply with: how many in and out, one line per `out` (id, code), anything the mai
 - UAE: 5579 foot patches, 14602 varicose cream = medicine; 5907 styler, 14496 sprayer, 15200 AirTab U07, 15241 S-Color A20, 15429 INTEX pump = brand_copy; 6764 GPS, 6810 'Afghan hashish oil', 6937 burning laser = licence; 6512, 15092, 15333 = unknown_contents: their sets = component_out (14682, 9345). Exhaust whistle 6663 waits for the owner (set 17443 too). In, off_shelves: 5574, 5852, 5901, 14495.
 - UAE: 15938 false teeth, 16014, 16346, 17021, 20983, 21087 = medicine; 16012, 16071, 18387, 18617 = brand_copy; 16151, 17459, 18417 = unknown_contents; 19493, 19901 = picture; 21904 = duplicate of 6907: their sets = component_out. 16560 in (packs 19360, 23221), face belt 21328 in.
 - UAE: Kinoki pack 14682, tracker pack 9345 = component_out; drones = licence; MIELLE 22846 = brand_copy; 22786 = duplicate of 22815, 22787 of 22832.
+- UAE is complete: 15242 = duplicate of 19489.
