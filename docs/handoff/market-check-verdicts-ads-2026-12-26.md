@@ -1,0 +1,63 @@
+# Market check for the ads: verdicts (26 December 2026)
+
+**30 products: 2 pass, 12 fail, 14 no match, 2 not checked.** Saudi Arabia: 7 fail, 2 no match, 1 not checked. Iraq: 1 fail, 8 no match, 1 not checked. Egypt: 2 pass, 4 fail, 4 no match.
+
+**Rule:** pass when our door total is at most 1.10 times the cheapest identical door total; fail above it; no match when no identical item was found; not checked when our own product could not be seen. Prices were read in the browser on 26 December 2026, 08:30 to 10:05 Beirut time.
+
+**How to read the columns**
+- **Our door total:** the price in the candidates file plus our delivery (28 SAR, 7,000 IQD, 100 EGP). In brackets: the total after the new rounding, added to that file the same morning. Every verdict is the same at both, and with 105 EGP delivery.
+- **Shop's door total:** the item plus delivery. A star (*) means the shop shows no home delivery fee, so 28 SAR, 7,000 IQD or 100 EGP is counted. The Jumia fees are the ones it shows for its default address, in Giza.
+- **Times:** our total divided by theirs. 1.10 is the limit.
+- **Our highest passing price:** the most we could ask, before delivery, and still pass.
+- Most matches are the same factory item under another label, judged from pictures and specs. Listings shipped from abroad are not used.
+
+## Saudi Arabia (SAR)
+
+| Taager id | Country | Name | Our door total | Shop's door total | Verdict | Times | Cheapest identical price | Our highest passing price | Shop and link | Note |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 16772 | Saudi Arabia | RAF electric vegetable cutter (6 blades, 1.25 kg, USB-C, random colour) (**first**) | 187 (189) | 120.5 (92.5 + 28*) | **fail** | 1.55 | 92.5 | 104 | [Noon](https://www.noon.com/saudi-en/3-in-1-electric-slicer-chopper-rechargeable-electric-food-processor-with-3-interchangeable-cutting-blades-multi-functional-rotary-electric-vegetable-slicer-cheese-grater-meat-grinder-wide-feeding-opening-closed-household-electric-slicer/Z13328ABC82DFE36DEE5FZ/p/?o=c424cd26b3853cab) | Same machine under the DUNISO label (seller Duniso, 5 left); blade count is not stated on its page. Dearer copies: Denx 134.85 (we fail against it too) and Senbowe 159 (we would pass). |
+| 4989 | Saudi Arabia | Furniture lifter with 4 wheeled bases (**first**) | 137 (139) | — | **not checked** | — | — | — | Noon | We have no page for it on the store today and no picture I could open, so I couldn't match it. Most lifter sets with 4 wheeled bases on Noon cost 43 to 100. |
+| 21983 | Saudi Arabia | TAG hand steam cleaner, 1000 W (**first**) | 177 (179) | 82.6 (54.6 + 28*) | **fail** | 2.14 | 54.6 | 62 | [Noon](https://www.noon.com/saudi-en/handheld-high-pressure-steam-cleaner-with-9-piece-accessory-set-and-safety-lock-1050w-powerful-multi-surface-steamer-for-kitchen-bathroom-grout-and-car-detailing-yellow-and-black/ZC3C4AF194CC90810E2A3Z/p/?o=zc3c4af194cc90810e2a3z-1) | Same machine and the same accessories, no brand (seller tik shopping). An even cheaper copy at 50.00 states a 300 ml tank (ours 350 ml) and has 2 left. |
+| 22517 | Saudi Arabia | Cordless spinning spray mop (S5) (**first**) | 237 (239) | — | **no match** | — | — | — | Noon | No identical one ships from inside Saudi Arabia. The same mop from abroad is 226 on Noon; other cordless spin mops with a light cost 161 to 219 there. |
+| 20023 | Saudi Arabia | Rechargeable nose and ear trimmer | 147 (149) | 45.67 (17.67 + 28*) | **fail** | 3.22 | 17.67 | 22 | [Noon](https://www.noon.com/saudi-en/electric-nose-hair-trimmer-with-lcd-display-eyebrow-shaver-professional-painless-nose-hair-remover-for-men-and-women-washable-with-stainless-steel-head-mute-motor-black/Z55E072991EAEC840204DZ/p/?o=z55e072991eaec840204dz-1) | Same body, cap and brush (Bliszaar). It states 9,000 rpm, ours 6,000. Our page gives free delivery on this item, so a shopper pays 119, not 147: still a fail. |
+| 18150 | Saudi Arabia | Blackhead vacuum, 6 heads | 177 (179) | 103.33 (75.33 + 28*) | **fail** | 1.71 | 75.33 | 85 | [Noon](https://www.noon.com/saudi-en/pore-vacuum-blackhead-remover-with-hot-compress-water-circulation-6-suction-heads-3-gears-adjustable-newest-beauty-device-for-men-and-women/Z9FD272B0A965928C3EF1Z/p/?o=z9fd272b0a965928c3ef1z-1) | Same machine, 6 heads (seller MLIFE). |
+| 4319 | Saudi Arabia | Mini hand sewing machine | 167 (169) | 66.9 (38.9 + 28*) | **fail** | 2.50 | 38.9 | 45 | [Noon](https://www.noon.com/saudi-en/handheld-sewing-machine-white-21x7x3-5centimeter-153151-white/N24425769A/p/?o=aa1483859b9e7b7a) | Same machine and the same extras (seller Eternal dream, 1 left). Near-identical ones from 33.20. |
+| 19466 | Saudi Arabia | Cordless washer gun, 2 batteries, foam tank (520 W, 21 V) | 197 (199) | 84.73 (56.73 + 28*) | **fail** | 2.33 | 56.73 | 65 | [Noon](https://www.noon.com/saudi-en/high-pressure-washer-portable-car-wash-gun-multi-mode-spray-2-rechargeable-batteries-water-supply-hose-carry-case-for-car-washing-garden-outdoor-cleaning/ZF0663D123BCC435D1D52Z/p/?o=cb9ba3e00b306d9d) | Same Wakeel 520V set: 2 batteries, foam bottle, plus a hard case (seller Tech Vibe). |
+| 19705 | Saudi Arabia | Rechargeable desk range hood | 207 (209) | 109.8 (81.8 + 28*) | **fail** | 1.89 | 81.8 | 92 | [Noon](https://www.noon.com/saudi-en/desktop-range-hood-usb-desktop-exhaust-fan-2-adjustable-wind-speeds-detachable-oil-collection-cup-for-home-kitchen-hot-pot-rv-golden-black/ZF64F3BEECEA899682E56Z/p/?o=b1bb624b02365afd) | Same hood with a gold ring (EETU, seller Vistagen). Check with the supplier before any ad: our page says it runs on a battery, but buyers of the same hood under another label say it only works plugged in. |
+| 21799 | Saudi Arabia | Magnetic remote holder | 157 (159) | — | **no match** | — | — | — | Noon | Not one identical pack, but **don't advertise it**: Noon sells 3 sets of nearly the same holder for 48. |
+
+## Iraq (IQD)
+
+| Taager id | Country | Name | Our door total | Shop's door total | Verdict | Times | Cheapest identical price | Our highest passing price | Shop and link | Note |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 16701 | Iraq | Steam cleaner with 2 m hose (YF-803) (**first**) | 65,000 | 57,000 (50,000 + 7,000*) | **fail** | 1.14 | 50,000 | 55,700 | [Miswag](https://miswag.com/products/1756393896) | Same machine in yellow, DENX DX2915 (seller Class For Mobile). Next: Refai Home 55,130, RAF 58,430 with free delivery, hoco 58,900. Miswag's own delivery page says 4,000 for Baghdad and 8,000 for other governorates: a fail either way. |
+| 13631 | Iraq | Cordless window vacuum (**first**) | 62,500 | — | **not checked** | — | — | — | Miswag | Our page now says "no longer available" and I have no picture of it. The only hand-held window vacuum seen on Miswag is Sencor at 98,000. |
+| 18243 | Iraq | 3-in-1 magnetic wireless charger (**first**) | 68,500 | — | **no match** | — | — | — | Miswag | Similar towers from 35,000 (Proove), nearest design 59,000 (Phone Planet). |
+| 22442 | Iraq | TAG electric vegetable processor, 5 discs | 75,500 | — | **no match** | — | — | — | Miswag | Our page shows 55,000 today, not 68,500. Near twin: HALEY at 66,020 with free delivery, but its box shows 4 blades and ours has 5 discs. If you count it as the same, 75,500 fails (1.14) and 62,000 passes (0.94). |
+| 13509 | Iraq | Tyre inflator with power bank and torch (600 g) | 82,000 | — | **no match** | — | — | — | Miswag | Other cordless inflators from 34,500; the nearest design is 45,000 (Lenyes). |
+| 17622 | Iraq | Wall-mounted electric back scrubber | 76,000 | — | **no match** | — | — | — | Miswag | Only another brand's scrubber: Porodo at 145,000, a different machine. Our page shows 65,500 today. |
+| 20664 | Iraq | Dash cam with 4 lenses | 61,500 | — | **no match** | — | — | — | Miswag | A very similar 3-camera model is 31,590, so ours looks dear beside it. Our own photos show 3 cameras, not 4. |
+| 19012 | Iraq | 4-in-1 car emergency kit (jump starter, inflator, power bank) | 79,000 | — | **no match** | — | — | — | Miswag | Every similar 2-in-1 starter and inflator seen costs more: from 83,000 (DENX). Our page shows 69,000 today. |
+| 11963 | Iraq | Multi-head pliers | 49,500 | — | **no match** | — | — | — | Miswag | No pliers with changing heads found. Other multi-use pliers cost 19,200 to 25,900. |
+| 23050 | Iraq | 3 spray hair brushes (pink, cream, purple; 21.7 cm) | 58,500 | — | **no match** | — | — | — | Miswag | No set of 3 found. Single brushes that look like ours: 16,000 to 21,250 each. |
+
+## Egypt (EGP)
+
+| Taager id | Country | Name | Our door total | Shop's door total | Verdict | Times | Cheapest identical price | Our highest passing price | Shop and link | Note |
+|---|---|---|---|---|---|---|---|---|---|---|
+| 19927 | Egypt | Expandable travel backpack with vacuum pump (50x30x18 cm, black) | 2,849 (2,859) | — | **no match** | — | — | — | Noon, Jumia | Every backpack with a pump costs more: from 3,200 on Noon, 4,999 on Jumia. |
+| 19847 | Egypt | SOKANY 5-in-1 hot air brush | 1,999 (2,009) | 1,305 (1,280 + 25) | **fail** | 1.53 | 1,280 | 1,335 | [Jumia](https://www.jumia.com.eg/sokany-hair-straightener-brush-51-max-1400w-sk-15034n-134215912.html) | Same model, SK-15034N (few left). Noon has it at 1,549. |
+| 17016 | Egypt | Portable espresso maker | 3,499 (3,509) | — | **no match** | — | — | — | Noon, Jumia | Self-heating portable makers of other designs cost less: 2,888 to 2,998 on Noon. |
+| 23070 | Egypt | DSP 70538 two-head hair trimmer | 1,299 (1,309) | 710 (685 + 25) | **fail** | 1.83 | 685 | 681 | [Jumia](https://www.jumia.com.eg/dsp-professional-cordless-womens-face-body-shaver-and-trimmer-model-70538-135483395.html) | Same model, DSP 70538. The seller's quality score is "Very Poor". |
+| 16418 | Egypt | CHIROGUN massage gun | 3,599 (3,609) | 2,725 (2,700 + 25) | **fail** | 1.32 | 2,700 | 2,897 | [Jumia](https://www.jumia.com.eg/generic-top-percussion-massage-gun-with-digital-display-dual-ball-heads-rechargeable-battery-percussion-massage-gun-4-speeds-w17-heads-2-balls-2000mah-battery-134111939.html) | Same CHIROGUN gun and case, 2 left. After those, the next is Noon at 5,092.50, and then ours would pass. |
+| 12158 | Egypt | Portable hot water dispenser | 2,099 (2,109) | 2,300 (2,200 + 100*) | **pass** | 0.91 | 2,200 | 2,430 | [Noon](https://www.noon.com/egypt-en/hot-water-dispenser-heats-water-in-just-3-seconds-electric-device-with-plug-and-hose-suitable-for-an-office-children-s-room-or-bedroom-and-easy-to-move-instant-hot-water-dispenser-portable-home-kettle-compact-desktop-kettle-direct-boiling-water-dispe/ZF98E245A3EF274420F9AZ/p/?o=f95b5c4dafcac89d) | Same machine by its one photo (seller nour eldeen, 4 left). Other copies on Noon ask 6,300. Jumia has none. |
+| 13672 | Egypt | Music boxing board | 1,799 (1,809) | 970 (940 + 30) | **fail** | 1.85 | 940 | 967 | [Jumia](https://www.jumia.com.eg/ar/genetic-new-2024-gyhzka-smart-music-boxing-machine-with-9-led-training-modes-plays-music-bluetooth-connectivity-and-wall-projection-for-exercise...-135608586.html) | Same board by its photo (few left); the page states no size or weight. Noon has it at 1,450. |
+| 21804 | Egypt | Dash cam with 3 cameras | 1,649 (1,659) | 8,700 (8,600 + 100*) | **pass** | 0.19 | 8,600 | 9,470 | [Noon](https://www.noon.com/egypt-en/dash-cam-with-2-0-inch-ips-hd-screen-front-and-rear-inside-3-channel-1080p-adjustable-lens-dash-camera-intelligent-motion-detection-parking-monitoring/Z0058F8EA9C89D770612BZ/p/?o=z0058f8ea9c89d770612bz-1) | **Not real room.** The only identical listing asks a freak price (1 left). A different 3-camera model, YUAOHENG S1, is 1,599 on Noon. Judge by that one. |
+| 22286 | Egypt | Washer gun, tool case with light and tyre inflator (48 V, 1 battery) | 1,949 (1,959) | — | **no match** | — | — | — | Noon, Jumia | Nobody sells the three items as one set. The washer gun alone, with 2 batteries, is 880.75 on Noon. |
+| 15211 | Egypt | Cordless paint sprayer (1200 ml, 3 nozzles, light) | 2,299 (2,309) | — | **no match** | — | — | — | Noon, Jumia | Nearest is another model with a smaller tank, LD-1128, at 1,410.15 on Noon. |
+
+## Limits
+
+- I read the first results page of two or three searches per product and shop, so a cheaper copy further down is possible.
+- Searching our store and its sections on 26 December showed no page for 4989 (Saudi Arabia) and 13631, 18243, 20664 and 11963 (Iraq), although the candidates file lists them as on sale. Products marked "ready" have no page yet, as planned.
+- In Egypt our pages turn to free delivery on larger orders. 19847, 17016, 16418, 12158 and 15211 already show it, so a shopper there pays less than the total above. No verdict changes.
