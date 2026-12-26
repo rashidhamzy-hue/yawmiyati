@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """From the prepared lists to a wave (session 22).
-  wave.py sql <work> <store> <from> <count> <migration name>   writes supabase/migrations/<name>.sql calling brain_publish_prepared; best first
+  wave.py sql <work> <store> <from> <count> <migration name>   writes supabase/migrations/<name>.sql calling brain_publish_prepared; best first;
+                                                               products in docs/handoff/session-22/hold.json are left out and printed (delete a line there to release one)
   wave.py manifest <store> <NN>[,<NN>...] <name>               makes the final pictures of these batches here (~/.cache, never committed) and writes
                                                                docs/handoff/session-22/pictures/<name>.json: id, recipe, size and a 16x16 grey print of each
   wave.py reproduce <manifest.json> <out dir>                  used by the workflow "Studio pictures upload": makes each picture again from Taager's photo and
@@ -42,7 +43,10 @@ def main():
     if c == "sql":
         w, store, a0, n, name = a[0], a[1], int(a[2]), int(a[3]), a[4]
         vid = {x["id"]: x["vid"] or 0 for x in json.load(open(f"{w}/wc/cat.json"))[store] if x["primary"]}
-        its = [item(store, r, vid[r["id"]]) for r in ready(store)[a0:a0 + n]]; body = json.dumps([{k: v for k, v in i.items() if v is not None} for i in its], ensure_ascii=False)
+        hold = json.load(open(f"{R}/docs/handoff/session-22/hold.json")).get(store, {}); part = ready(store)[a0:a0 + n]
+        for r in part:
+            if str(r["id"]) in hold: print("held back:", r["id"], hold[str(r["id"])])
+        its = [item(store, r, vid[r["id"]]) for r in part if str(r["id"]) not in hold]; body = json.dumps([{k: v for k, v in i.items() if v is not None} for i in its], ensure_ascii=False)
         assert "$wave$" not in body
         open(f"{R}/supabase/migrations/{name}.sql", "w").write(f"-- Session 22: prepared products for {store}, {len(its)} items. Pages and selling prices only.\nselect public.brain_publish_prepared('{store}', $wave${body}$wave$::jsonb, '{name}');\n"); print(len(its), "items")
     elif c == "manifest":
