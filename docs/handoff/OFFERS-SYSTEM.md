@@ -35,6 +35,7 @@ anything that deploys to Supabase or applies a migration before 29 December.
   the price and the order bar now say the same when the cart already has free delivery. The local shop's data (`fixtures/`) is in the new shape; one set each in Saudi Arabia, Egypt and Iraq
   is an example made from products in the fixtures, so that the picture has a full set.
 - **26 Dec, 8.** Cloudflare: preview builds switched off for the Worker `yawmiyati-storefront-staging` (`previews_enabled: false`). Builds of `main` are unchanged.
+- **26 Dec, 9.** Pull request 801 opened as a draft: `verify`, `database` and `responsive` passed, and Cloudflare's failing preview check is gone. It waits for 29 December.
 
 ## Free-delivery amounts
 
