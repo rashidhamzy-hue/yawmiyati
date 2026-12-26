@@ -15,6 +15,7 @@ import {shopCopy} from "@/lib/store/shop-copy";
 import {formatPrice} from "@/lib/store/public-catalog";
 import {fetchOrderStatus,orderKey,orderNumberOf,type OrderStatusAnswer} from "@/lib/store/order-status";
 import {OrderStatusTimeline} from "./OrderStatusTimeline";
+import {OrderLookupForm} from "./OrderLookupForm";
 import {Crumbs,Notice} from "./PageParts";
 const OfferCartPage=lazy(()=>import("@/components/preview/OfferCartPage").then(m=>({default:m.OfferCartPage})));
 const ShopCartPage=lazy(()=>import("./ShopCartPage").then(m=>({default:m.ShopCartPage})));
@@ -33,10 +34,17 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  const [placed,setPlaced]=useState<PlacedOrder|null>(null),[checkoutOn,setCheckoutOn]=useState(false);
  // The order's status, for the browser that placed it (it holds the order's event id). Nothing to show: today's page.
  const [tracked,setTracked]=useState<OrderStatusAnswer|null>(null);
+ // The order number in the address, when it is one of this store's: the look-up form starts with it.
+ const [addressNumber,setAddressNumber]=useState("");
  useEffect(()=>{
   if(type==="order"){const id=decodeURIComponent(window.location.pathname.split("/").filter(Boolean).pop()??"");setPlaced(placedOrder(market,id));
-   const number=orderNumberOf(market,id),key=number?orderKey(market,number):null;if(!number||!key)return;
-   let live=true;void fetchOrderStatus(market,number,key).then(a=>{if(live)setTracked(a);});return()=>{live=false;};}
+   const number=orderNumberOf(market,id),key=number?orderKey(market,number):null;setAddressNumber(number??"");
+   let live=true;
+   // Any other device: the order number and the phone the order was placed with (OrderLookupForm). Offered only in a
+   // store whose order submission is on: while it is off no order exists, and a form that can find nothing is not shown.
+   if(offers.state==="off")void fetchCheckoutState(market).then(on=>{if(live)setCheckoutOn(on);});
+   if(number&&key)void fetchOrderStatus(market,number,key).then(a=>{if(live)setTracked(a);});
+   return()=>{live=false;};}
   // Preview and fixture pages never contact the database.
   if(offers.state!=="off")return;
   let live=true;void fetchCheckoutState(market).then(on=>{if(live)setCheckoutOn(on);});return()=>{live=false;};
@@ -76,6 +84,7 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
      {type==="order"&&tracked&&!(placed&&tracked.status==="placed")&&<OrderStatusTimeline market={market} order={tracked} numbered={!placed}/>}
      {/* The "not open yet" line is for a market whose order submission is still switched off. */}
      {!placed&&!tracked&&(type==="order"||!checkoutOn)&&<p className="mt-3 text-sm leading-7 text-muted-foreground sm:mt-5 sm:text-base sm:leading-8">{type==="order"?copy.tracking:copy.preCheckoutNotice}</p>}
+     {type==="order"&&checkoutOn&&!placed&&!tracked&&<OrderLookupForm market={market} initialNumber={addressNumber} key={addressNumber}/>}
      {type!=="order"&&<p className="mt-2 text-sm">{copy.payment}</p>}
      <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
       <a href={path+"#discover"} className="btn-primary">{pc.browseSections} <ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>

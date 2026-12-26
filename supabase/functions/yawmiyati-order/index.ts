@@ -6,11 +6,14 @@
 //   BLACKLIST_HASH_KEY                         key of the one-way phone hash (shared with the daily loop)
 //   The market's WooCommerce key comes from Vault (one-click link); absent = orders are not accepted
 //   YAWMIYATI_ALLOWED_ORIGINS                  comma-separated storefront origins allowed to call (defaults below)
+// A second kind of request, {"action":"status"}: one order's status for the customer on any device, by order number AND
+// the phone the order was placed with (_shared/order/status-lookup.ts). It reads; it never places or changes an order.
 // Deployed with JWT verification on: the storefront calls it with the project's publishable key, like the catalogue.
 import { BRAND_ORIGIN, BRAND_WWW_HOST } from "../_shared/brand.ts";
 import { vaultWoo } from "../_shared/woo-credentials.ts";
 import type { Market } from "../_shared/brain/markets.ts";
 import { submitOrder } from "../_shared/order/submit.ts";
+import { lookupOrderStatus } from "../_shared/order/status-lookup.ts";
 import { wooConnector } from "../_shared/order/woo-order.ts";
 
 const DEFAULT_ORIGINS = [BRAND_ORIGIN, "https://" + BRAND_WWW_HOST, "https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev"];
@@ -48,6 +51,12 @@ Deno.serve(async (req) => {
     if (!r.ok) throw Error(body.includes("checkout_off") ? "checkout_off" : "rpc_" + fn + "_" + r.status);
     return body ? JSON.parse(body) : null;
   };
+  if (input && typeof input === "object" && (input as { action?: unknown }).action === "status") {
+    try {
+      const found = await lookupOrderStatus(input, { rpc, hashKey: key.length >= 32 ? key : null, address });
+      return json(found.body, found.http);
+    } catch { return json({ status: "try_again", reason: "unavailable" }, 503); }
+  }
   const connector = wooConnector((m: Market) => vaultWoo(url, service, m));
   // Owner test orders: the request's own bearer token is put to the database as that user. Only a signed-in member of the
   // store's dashboard gets a user id back; the publishable key and any visitor get null.
