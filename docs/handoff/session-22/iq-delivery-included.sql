@@ -1,4 +1,6 @@
 -- NOT APPLIED. PREPARED AND SWITCHED OFF (owner, 26 Dec 2026).
+-- ON HOLD (owner, 26 Dec 2026): do not run this version. It must first be rewritten to follow docs/handoff/PRICING-V2.md
+-- (delivery-included prices, delivery once per order, quantity ladders, rounding), or be dropped if that covers it.
 -- Ten Iraqi ad candidates shown as one price with the 7,000 IQD delivery inside it. This file is deliberately outside
 -- supabase/migrations/, so nothing runs it, and it stops with an error unless the switch below is set.
 --

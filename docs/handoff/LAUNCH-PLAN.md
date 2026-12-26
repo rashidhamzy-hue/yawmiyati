@@ -1,6 +1,6 @@
 # Launch plan: 29 December 2026 to the first week of ads
 
-Written 26 December 2026. Nothing here is switched on by this file. No supplier cost, minimum price or profit figure is in it (public repository).
+Written 26 December 2026; ad budget and pricing steps corrected by the owner the same day. Nothing here is switched on by this file. No supplier cost, minimum price or profit figure is in it (public repository).
 **Launch: 15 January 2027 at the earliest.** That date holds only if the four dates in bold below hold. If one slips, the launch slips with it.
 
 Who: **Owner**, **Claude**, **Duet** (market checks), **Tester** (Hussein, UAE). **YES** = Claude does not start it without the owner's written yes on that day.
@@ -22,23 +22,24 @@ Who: **Owner**, **Claude**, **Duet** (market checks), **Tester** (Hussein, UAE).
 | Mon 4 Jan | Run Taager "sync" and "Taager add all" in the UAE account; agree a time with the tester | Owner | The UAE products are on the order site |
 | **Tue 5 Jan** | UAE test order: ordering on for at most 2 hours, order placed, ordering off again (`G1-RUN-SHEET-UAE.md`) | Owner **YES**, Claude, Tester | The order is in Taager with the right products and total |
 | 5 to 12 Jan | Confirmation call, delivery, cash paid, then a look at Taager's prices, delivery fee and wallet for that order | Tester, Owner | The amount paid at the door equals our page |
-| By 13 Jan | One small test order each in Saudi Arabia, Iraq and Egypt, because each store has its own order site; needs a person in each country | Owner **YES**, Claude | Three orders reach Taager correctly |
+| By 13 Jan | One small test order each in Saudi Arabia and Iraq, the two ad countries, because each store has its own order site; needs a person in each. Egypt: before its own ads start | Owner **YES**, Claude | Both orders reach Taager correctly |
 | Same Iraq order | It contains one delivery-included product: this is the proof the ten Iraqi prices wait for. The UAE order alone proves it only if it holds such a product too | Owner **YES**, Claude | The shopper pays one amount, with no second delivery fee |
 | After the UAE order | Connect order status to Taager's real status names; send the questions held for Taager | Claude; Owner **YES** for contacting Taager | Status of the test order is right in /admin |
 | | **4. Market checks (Duet)** | | |
-| **Sun 3 to Fri 8 Jan** | Check the 30 candidates, 16 of them at their new price; the ten for the first videos first (`market-check-ads-2026-12-26.md`) | Duet | 30 verdicts written |
-| By 7 Jan | Make the nightly price step keep prices the owner approved, and count a delivery-included fee once in a pair | Claude | A nightly run leaves them unchanged |
-| By 9 Jan | Put the passed new prices and their pairs live; replace failed products with a reserve | Claude | Price audit shows 0 flags |
-| After the Iraq proof | Switch on the delivered prices for the Iraqi candidates that passed (`session-22/iq-delivery-included.sql`) | Owner **YES**, Claude | Page, basket and order show one price |
+| **Sun 3 to Fri 8 Jan** | Check the 30 candidates, the seven for the first videos first (`market-check-ads-2026-12-26.md`); if the pricing session has changed a price by then, check the changed one | Duet | 30 verdicts written |
+| Before the prices below | Land the new pricing (delivery inside the price, delivery once per order, quantity ladders, market rounding), behind switches, with `PRICING-V2.md` | Pricing session | Merged, switches off; approved prices survive a nightly run |
+| By 9 Jan | Put the passed new prices live, in the form that `PRICING-V2.md` sets; replace failed products with a reserve | Claude | Price audit shows 0 flags |
+| After the Iraq proof | Switch on the delivered prices for Iraq, by the switch and the design of `PRICING-V2.md`. The prepared file `session-22/iq-delivery-included.sql` is rewritten to follow it first, or dropped | Owner **YES**, Claude | Page, basket and order show one price |
 | | **5. Name and ad accounts** | | |
 | **Sat 2 Jan** | Choose the final brand name and its domain; a new domain costs money and needs a DNS change | Owner **YES** | Name and domain written to Claude |
 | 3 to 8 Jan | Change the name in the store, logo files, stored pages and Taager buttons (`BRAND-RENAME.md`) | Claude | No old name left on a page |
-| Sat 9 Jan | Create the Snapchat and Meta business accounts, pages, ad accounts and Pixels under the new name; add the payment card | Owner | Two Pixel IDs given to Claude; access tokens saved only in Cloudflare |
+| Sat 9 Jan | Create the Snapchat and Meta business accounts, pages, ad accounts and Pixels under the new name | Owner | Two Pixel IDs given to Claude; access tokens saved only in Cloudflare |
+| Sat 9 Jan | Confirm the free Snapchat credit: that it works in the new account and for ads in Saudi Arabia and Iraq, its monthly limit and end date; set a spending limit so that nothing beyond it is charged | Owner | Credit visible in the account, limit set |
 | By 12 Jan | A WhatsApp number for customers, or a decision to launch without one (`WHATSAPP-CONNECT.md`) | Owner | Number connected, or "launch without" |
-| | **6. Videos for the first 10 products** | | |
-| Mon 4 Jan | Order one sample of each of the ten, in the order that Duet passes them (costs money) | Owner **YES** | Samples ordered |
-| 4 to 6 Jan | A native speaker reads the scripts for Saudi Arabia, Iraq and Egypt | Owner | Lines corrected in the ads plan |
-| 8 to 13 Jan | Film and cut 3 videos per product, 30 in all, from the scripts in `ADS-PLAN-2026-12-26.md`; the last card carries the new name | Owner; Claude checks words and prices | 30 videos that match their pages |
+| | **6. Videos for the first products** | | |
+| Mon 4 Jan | Order one sample of each of the seven, in the order that Duet passes them (costs money) | Owner **YES** | Samples ordered |
+| 4 to 6 Jan | A native speaker reads the scripts for Saudi Arabia and Iraq | Owner | Lines corrected in the ads plan |
+| 8 to 13 Jan | Film the seven products and cut the 9 s Snapchat video of each, from the scripts in `ADS-PLAN-2026-12-26.md`. Film the scenes of Meta videos A and B the same day, but cut them only for a winner | Owner; Claude checks words and prices | 7 Snapchat videos that match their pages |
 | | **7. Switches** | | |
 | Tue 12 Jan | Pixels on in test mode (`ADS-READINESS.md`, section 5) | Owner **YES**, Claude | Page, product and basket events arrive once each |
 | Wed 13 Jan | Checkout on in the ad countries whose test order passed | Owner **YES**, Claude | Order screen opens and an order reaches Taager |
@@ -51,15 +52,15 @@ Who: **Owner**, **Claude**, **Duet** (market checks), **Tester** (Hussein, UAE).
 | 15 to 21 Jan | The first 7 days, by the rules below; a short report each morning | Owner, Claude | A stop, keep or scale decision per product |
 | Fri 22 Jan | Look at confirmed and delivered orders, then plan week 2 | Owner, Claude | Week 2 budget decided |
 
-## The first 10 products
+## The first products
 
-| Country | Products |
-|---|---|
-| Saudi Arabia (4) | 16772 vegetable cutter, 4989 furniture lifter, 21983 hand steam cleaner, 22517 spray mop |
-| Iraq (3) | 16701 steam cleaner, 13631 window vacuum, 18243 wireless charger |
-| Egypt (3) | 19927 travel backpack, 17016 espresso maker, 19847 hot air brush |
+| Country | Start on 15 January | Next in line |
+|---|---|---|
+| Saudi Arabia | 16772 vegetable cutter, 4989 furniture lifter, 21983 hand steam cleaner | 22517 spray mop |
+| Iraq | 16701 steam cleaner, 13631 window vacuum, 18243 wireless charger | none filmed yet |
 
-A product that fails its market check is replaced before its sample is ordered. Saudi reserve: 21178 thermos. Otherwise the next candidate of the same country.
+Egypt's three (19927, 17016, 19847) wait: the budget covers Saudi Arabia and Iraq only, so their samples and videos are not bought now.
+A product that fails its market check is replaced before its sample is ordered: Saudi reserve 21178 thermos, otherwise the next candidate of the same country.
 
 ## Go or no-go, 14 January
 
@@ -75,14 +76,18 @@ If a country fails line 1, it waits and the others start. If line 2, 5 or 6 fail
 
 ## The first 7 days of ads
 
-**Budget (a proposal; the owner sets the final amounts).** Snapchat is the main channel. If a platform's own minimum is higher, start fewer products instead of spending more.
+**Budget (owner, 26 December).** Snapchat is the main channel, paid from the owner's free credit (up to US$2,000 a month), in Saudi Arabia and Iraq. Meta is the owner's own money: US$15 a day at most in total, and only for a product that has already won on Snapchat.
 
-| Days | Snapchat | Meta | Most per day |
-|---|---|---|---|
-| 1 and 2 (15, 16 Jan) | 10 products, US$10 a day each, the 9 s video | nothing yet | US$100 |
-| 3 to 7 (17 to 21 Jan) | the products still running, US$10 a day each | the same products, US$5 a day each, videos A and B | US$150 |
+| Days | Snapchat (free credit) | Meta (own money) |
+|---|---|---|
+| 1 and 2 (15, 16 Jan) | 6 products, 3 per country, US$10 a day each, the 9 s video: US$60 a day | nothing |
+| 3 to 7 (17 to 21 Jan) | US$50 to 60 a day in total: the products still running, the next in line in a free place, more for a winner | only winners, videos A and B: US$15 a day for one winner, or split between two |
 
-The most this plan can spend in the 7 days is US$950. Money moved to a winner comes from stopped products: the daily total never rises.
+- **Most in 7 days:** US$420 of Snapchat credit and US$75 of own money. No winner means no Meta spending.
+- **Winner:** a product that meets the *Scale* line below on Snapchat. If it later falls out of *Keep*, its Meta ads stop the same day.
+- **The daily total never rises.** A winner's extra budget comes from stopped products. If none stopped, the winner waits.
+- **Credit check every morning.** At US$60 a day a full month uses about US$1,800. If the credit ends or does not apply, the ads stop; they do not move to the card.
+- If Snapchat does not accept a budget as small as this per ad set, start fewer products instead of spending more.
 
 **The measure.** The *target* is the most we want to pay in ads for one order. The owner has the figure per country; it is not in this file. Count orders from our own `/admin`, not from the ad platforms. Decide once a day, in the morning, per product and country.
 
@@ -92,7 +97,7 @@ The most this plan can spend in the 7 days is US$950. Money moved to a winner co
 | **Stop** | Spent 3 times the target with no order; or 5 or more orders at more than 1.5 times the target each | Turn the product off for the week |
 | **Change the video** | Spent 1.5 times the target with no order, and few people watch past the first 2 seconds or open the page | New first scene; the total limit above still counts |
 | **Keep** | Anything between stop and scale | Leave budget and video alone |
-| **Scale** | 5 or more orders at or under the target, over at least 2 days, and at least half of the finished confirmation calls said yes | Raise its budget by 30% a day, at most to double by day 7 |
+| **Scale** | 5 or more orders at or under the target, over at least 2 days, and at least half of the finished confirmation calls said yes | Raise its budget by 30% a day, at most to double by day 7, inside the daily total; it may now also start on Meta |
 
 - **An order is not a sale yet.** With cash on delivery only a delivered order earns. No product goes above double its budget before its first deliveries are known, about 22 January or later.
 - **One change per product per day**, so that we can see what it did.
@@ -102,6 +107,8 @@ The most this plan can spend in the 7 days is US$950. Money moved to a winner co
 
 - **Name not chosen by 2 January:** accounts, video end cards and the domain all wait for it. Each day of delay moves the launch by a day.
 - **UAE order not delivered by 12 January:** the money part is not proven, so the launch waits.
-- **No tester in Saudi Arabia, Iraq or Egypt:** that country cannot start.
-- **Samples late:** start with the products already filmed, not with all ten.
+- **No tester in Saudi Arabia or Iraq:** that country cannot start.
+- **The Snapchat credit does not apply to the new account:** there is no other budget for Snapchat, so the launch waits.
+- **The new pricing lands late:** products already at an approved price can start; Iraqi pages then show the price plus delivery, so the video must say the total to the door.
+- **Samples late:** start with the products already filmed, not with all six.
 - **New ad accounts can be held for review by the platform:** creating them on 9 January leaves little room; earlier is better if the name is ready.
