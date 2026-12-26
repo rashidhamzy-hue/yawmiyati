@@ -1,7 +1,7 @@
 // Market facts the brain plans with. Sources: Taager published policy pages
 // (project doc Taager_shipping_policy_TEXT.md) and the competitor report.
 // Values marked "assumption" are replaced by measured data once orders exist.
-import { DELIVERY_FEE } from "../pricing/offer-rules.ts";
+import { DELIVERY_FEE, PROFIT_LEVEL_USD } from "../pricing/offer-rules.ts";
 export type Market = "sa" | "ae" | "om" | "eg" | "iq";
 export type MarketFacts = {
   code: Market;
@@ -31,7 +31,7 @@ export type MarketFacts = {
 const STANDARD_ARABIC = "clear simple Modern Standard Arabic, feminine address, no dialect";
 export const MARKETS: Record<Market, MarketFacts> = {
   sa: { code: "sa", country: "SA", countryName: "Saudi Arabia", currency: "SAR", minorDigits: 2, shippingMinor: DELIVERY_FEE.sa,
-    vatOnAddedProfitBps: 1500, refusalChargeMinor: 0, defaultDeliveryRateBps: 7500, perUsd: 3.75, marginFloorUsd: 5, dialect: STANDARD_ARABIC,
+    vatOnAddedProfitBps: 1500, refusalChargeMinor: 0, defaultDeliveryRateBps: 7500, perUsd: 3.75, marginFloorUsd: PROFIT_LEVEL_USD.normal.sa, dialect: STANDARD_ARABIC,
     retailerHints: ["amazon.sa", "noon.com/saudi-en", "jarir.com", "extra.com", "centrepointstores.com/sa", "namshi.com", "homecentre.com/sa", "ikea.com/sa", "alsaifgallery.com", "nahdionline.com"] },
   ae: { code: "ae", country: "AE", countryName: "United Arab Emirates", currency: "AED", minorDigits: 2, shippingMinor: DELIVERY_FEE.ae,
     vatOnAddedProfitBps: 0, refusalChargeMinor: 0, defaultDeliveryRateBps: 7500, perUsd: 3.6725, dialect: STANDARD_ARABIC,

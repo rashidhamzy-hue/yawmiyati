@@ -31,10 +31,10 @@ comment on column public.store_commerce_facts.delivery_in_prices is 'Set by the 
 alter table public.store_commerce_facts drop column free_delivery_keep_minor;
 
 -- The share of its price every offer keeps, so that ONE free-delivery amount is safe whatever is in the order
--- (offer-rules.ts ORDER_MIN_MARGIN_BPS). No free delivery, no such share.
+-- (offer-rules.ts ORDER_MIN_MARGIN_BPS: 12.5%). No free delivery, no such share.
 create or replace function public.store_offer_share_bps(p_store text) returns integer
 language sql stable security definer set search_path = '' as $$
-  select case when f.delivery_in_prices then 0 else 1500 end from public.store_commerce_facts f where f.store_code = p_store
+  select case when f.delivery_in_prices then 0 else 1250 end from public.store_commerce_facts f where f.store_code = p_store
 $$;
 revoke all on function public.store_offer_share_bps(text) from public, anon, authenticated;
 grant execute on function public.store_offer_share_bps(text) to service_role;
@@ -260,15 +260,16 @@ language sql stable security definer set search_path = '' as $function$
            b1.p_full, b1.p_taager, b1.starts_at, b1.ends_at, b1.meta
     from b1 join timing t on t.id = b1.id
   ),
-  -- ---- free delivery: one amount, every product counts. An order of that amount made only of the thinnest product must still
-  -- pay the delivery fee, the floor and the cost of refused orders.
+  -- ---- free delivery: one FIXED amount, every product counts (owner, 26 Dec 2026, final). An order of that amount made only of
+  -- the thinnest product must not lose money once we pay the delivery and the cost of refused orders. It may earn less than
+  -- the profit level. A product under the share is re-priced or hidden by the price step; the amount itself never moves.
   fd as (
     select o.id, o.kind, o.status, o.listing_id, o.quantity, o.price_minor, o.slug, o.title, o.items,
            (floor(o.price_minor::numeric * least(th.margin_bps, f.share) / 10000) - f.delivery_fee_minor - f.undelivered_cost_minor)::bigint as profit, null::bigint as split, null::bigint as separate,
            coalesce(t.problem,
              case when f.delivery_in_prices then 'delivery_is_in_the_prices'
                   when th.margin_bps is null then 'no_products_shown'
-                  when floor(o.price_minor::numeric * least(th.margin_bps, f.share) / 10000) - f.delivery_fee_minor - f.undelivered_cost_minor < f.margin_floor_minor then 'loss_on_thinnest_basket' end) as problem,
+                  when floor(o.price_minor::numeric * least(th.margin_bps, f.share) / 10000) - f.delivery_fee_minor - f.undelivered_cost_minor < 0 then 'loss_on_thinnest_basket' end) as problem,
            th.title as detail, o.starts_at, o.ends_at, o.meta
     from public.store_offers o cross join f join timing t on t.id = o.id left join public.store_thinnest_margin(p_store) th on true
     where o.store_code = p_store and o.kind = 'free_delivery'
@@ -769,28 +770,76 @@ begin
       'threshold_minor', (select o.price_minor from public.store_offer_state(p_store) o where o.kind = 'free_delivery' and o.status = 'approved' and o.problem is null limit 1),
       'delivery_fee_minor', f.delivery_fee_minor, 'products', (select count(*) from c),
       'under_share', coalesce((select jsonb_agg(jsonb_build_object('listing_id', c.listing_id, 'title', c.title, 'margin_bps', floor(c.profit * 10000.0 / c.price_minor)) order by c.profit::numeric / c.price_minor)
-                            from c where c.profit * 10000 < 1500::bigint * c.price_minor), '[]'::jsonb))
+                            from c where c.profit * 10000 < 1250::bigint * c.price_minor), '[]'::jsonb))
     from f);
 end $function$;
 
--- ------------------------------------------------------------------ the amount of each store
--- The planned amount (offer-rules.ts FREE_DELIVERY_FROM), or higher while a product on sale earns under 15% of its price: then
--- the lowest styled amount at which an order of only that product still pays the delivery and the floor.
-do $$
-declare p record; v_need bigint; v_bps integer; v_amount bigint;
+-- ------------------------------------------------------------------ the two profit levels (offer-rules.ts PROFIT_LEVEL_USD)
+-- Normal: US$5 in Saudi Arabia, US$3 elsewhere (margin_floor_minor, as before). Flexible: US$3 and US$2, only for the products
+-- the nightly price step chose (pricing/profit-level.ts): at most 20% of a store's shown products, with the reason saved in
+-- brain_listings.pricing.profit_level. Every price keeps 12.5% of itself, whatever its level and whether featured or not.
+alter table public.store_commerce_facts add column margin_floor_flexible_minor bigint;
+update public.store_commerce_facts f
+   set margin_floor_flexible_minor = round((case when f.store_code = 'sa' then 3 else 2 end) * f.per_usd * power(10::numeric, s.minor_digits))::bigint, margin_min_bps = 1250
+  from public.stores s where s.code = f.store_code;
+-- A store without its own flexible figure, or with one above its normal floor, uses the normal floor: least() skips a null.
+alter table public.store_commerce_facts add constraint store_commerce_facts_flexible_floor_check check (margin_floor_flexible_minor > 0);
+alter table public.store_commerce_facts alter column margin_min_bps set default 1250;
+comment on column public.store_commerce_facts.margin_floor_flexible_minor is 'Least profit per delivered order of a product at the flexible level (offer-rules.ts PROFIT_LEVEL_USD.flexible).';
+
+-- The floor of one product: its level decides.
+select pg_temp.swap('public.brain_listing_state_base(text)', $o$- f.undelivered_cost_minor < f.margin_floor_minor$o$,
+  $n$- f.undelivered_cost_minor < case when b.pricing->'profit_level'->>'level' = 'flexible' then least(f.margin_floor_flexible_minor, f.margin_floor_minor) else f.margin_floor_minor end$n$);
+select pg_temp.swap('public.brain_reprice_apply_rules(text)', $o$- f.undelivered_cost_minor < f.margin_floor_minor then$o$,
+  $n$- f.undelivered_cost_minor < (case when p.pricing->'profit_level'->>'level' = 'flexible' then least(f.margin_floor_flexible_minor, f.margin_floor_minor) else f.margin_floor_minor end) then$n$);
+select pg_temp.swap('public.store_check_core(text)', o, n) from (values
+  ($o$case when c.not_featured then 500 else f.margin_min_bps end as margin_min_bps$o$, $n$f.margin_min_bps as margin_min_bps$n$),
+  ($o$f.margin_floor_minor, (f.per_usd$o$, $n$case when c.pricing->'profit_level'->>'level' = 'flexible' then least(f.margin_floor_flexible_minor, f.margin_floor_minor) else f.margin_floor_minor end as margin_floor_minor, (f.per_usd$n$)) x(o, n);
+select pg_temp.swap('public.brain_publish_prepared(text, jsonb, text)', $o$when v_net * 10000 < 500 * v_price$o$, $n$when v_net * 10000 < 1250 * v_price$n$);
+
+-- The night's choice of flexible products, whole: a product not in it loses its mark. Refused over 20% of the shown products.
+create function public.brain_profit_levels_save(p_store text, p_rows jsonb) returns integer
+language plpgsql security definer set search_path = '' as $function$
+declare v_shown integer; n integer;
 begin
-  for p in select * from (values ('sa', 31900::bigint), ('ae', 20900), ('om', 27900), ('eg', 167900), ('iq', 73000000)) x(store, planned) loop
-    select f.delivery_fee_minor + f.margin_floor_minor + f.undelivered_cost_minor into v_need from public.store_commerce_facts f where f.store_code = p.store;
-    v_bps := least(coalesce((select t.margin_bps from public.store_thinnest_margin(p.store) t), 1500), 1500);
-    if v_need is null or v_bps <= 0 then
-      raise notice 'free delivery in %: none, a product on sale earns nothing', p.store;
-      update public.store_offers set status = 'rejected', decided_by = null, decided_at = now(), decided_via = 'rules' where store_code = p.store and kind = 'free_delivery';
-      continue;
-    end if;
-    v_amount := greatest(p.planned, public.store_price_style(p.store, ceil(v_need * 10000.0 / v_bps)::bigint));
-    raise notice 'free delivery in % from % (planned %, thinnest product %)', p.store, v_amount, p.planned, v_bps;
-    insert into public.store_offers(store_code, kind, price_minor, status, decided_at, decided_via) values (p.store, 'free_delivery', v_amount, 'approved', now(), 'rules')
+  if jsonb_typeof(p_rows) <> 'array' then raise exception 'invalid_rows' using errcode = '22023'; end if;
+  if exists (select 1 from jsonb_array_elements(p_rows) r where coalesce(r->>'reason', '') not in ('closer_to_market', 'listed_only_at_flexible')
+               or coalesce(r->>'listing_id', '') !~ '^[0-9a-f-]{36}$') then
+    raise exception 'invalid_reason' using errcode = '22023';
+  end if;
+  select count(*) into v_shown from public.brain_listings b where b.store_code = p_store and b.paused is null;
+  if jsonb_array_length(p_rows) * 5 > v_shown then raise exception 'flexible_over_20_percent' using errcode = '22023'; end if;
+  update public.brain_listings b set pricing = b.pricing - 'profit_level'
+   where b.store_code = p_store and b.pricing ? 'profit_level'
+     and not exists (select 1 from jsonb_array_elements(p_rows) r where (r->>'listing_id')::uuid = b.listing_id);
+  update public.brain_listings b
+     set pricing = jsonb_set(coalesce(b.pricing, '{}'::jsonb), '{profit_level}', jsonb_build_object('level', 'flexible', 'reason', r->>'reason',
+           'since', coalesce(b.pricing->'profit_level'->>'since', to_char(now() at time zone 'utc', 'YYYY-MM-DD'))))
+    from jsonb_array_elements(p_rows) r
+   where b.store_code = p_store and b.listing_id = (r->>'listing_id')::uuid and coalesce(b.pricing->>'owner_price', '') <> 'true'
+     and (b.pricing->'profit_level'->>'reason') is distinct from (r->>'reason');
+  get diagnostics n = row_count;
+  return n;
+end $function$;
+revoke all on function public.brain_profit_levels_save(text, jsonb) from public, anon, authenticated;
+grant execute on function public.brain_profit_levels_save(text, jsonb) to service_role;
+
+-- ------------------------------------------------------------------ the amount of each store
+-- FIXED by the owner (26 Dec 2026, final; offer-rules.ts FREE_DELIVERY_FROM). Nothing raises it. 12.5% of each amount is more
+-- than that store's delivery fee, and every price keeps 12.5%, so an order that ships free cannot lose money. What is on sale
+-- under that share today is named here; the nightly price step re-prices or hides it.
+do $$
+declare p record; v_fee bigint; t record;
+begin
+  for p in select * from (values ('sa', 23900::bigint), ('ae', 15900), ('om', 24900), ('eg', 99900), ('iq', 59000000)) x(store, planned) loop
+    select f.delivery_fee_minor + f.undelivered_cost_minor into v_fee from public.store_commerce_facts f where f.store_code = p.store;
+    if v_fee is null or floor(p.planned * 1250 / 10000.0) < v_fee then raise exception 'free delivery in %: 12.5%% of % does not pay the delivery', p.store, p.planned; end if;
+    select * into t from public.store_thinnest_margin(p.store);
+    raise notice 'free delivery in % from % (thinnest product on sale keeps % bps%)', p.store, p.planned, coalesce(t.margin_bps::text, 'none'),
+      case when t.margin_bps < 1250 then ': «' || left(t.title, 60) || '» is under 12.5% and waits for the price step' else '' end;
+    insert into public.store_offers(store_code, kind, price_minor, status, decided_at, decided_via) values (p.store, 'free_delivery', p.planned, 'approved', now(), 'rules')
     on conflict (store_code) where kind = 'free_delivery' do update set price_minor = excluded.price_minor, starts_at = null, ends_at = null, meta = '{}'::jsonb,
       status = 'approved', decided_by = null, decided_at = now(), decided_via = 'rules';
   end loop;
 end $$;
+-- The amounts are fixed in offer-rules.ts; the nightly step saves only these (docs/offer-system-test.sql compares the saved rows).

@@ -4,7 +4,7 @@ import {profitDelivered} from "../../supabase/functions/_shared/brain/economics"
 import {demandFactor,demandSignals,nearDuplicates,setCostIfTaager,setProfitDual,stockLow,stockVelocity,taagerFacts,tierCost,titleOverlap} from "../../supabase/functions/_shared/brain/taager-economics";
 import {BUNDLE_THEMES,orderPictures,parsePictureVerdicts,picturePrompt,themedBundles,type BundleListing} from "../../supabase/functions/_shared/brain/bundles";
 import {freeDeliveryFrom,freeDeliveryNeed,freeDeliveryPlan,ladderProposals,proposeOffers,type OfferListing} from "../../supabase/functions/_shared/brain/offers";
-import {FREE_DELIVERY_FROM} from "../../supabase/functions/_shared/pricing/offer-rules";
+import {FREE_DELIVERY_FROM,ORDER_MIN_MARGIN_BPS} from "../../supabase/functions/_shared/pricing/offer-rules";
 import {normalizeTaager} from "../../supabase/functions/_shared/brain/taager-normalize";
 import {prefilter} from "../../supabase/functions/_shared/brain/selection";
 import {TAAGER_MAPPING} from "../../supabase/functions/_shared/brain/taager-normalize";
@@ -152,33 +152,35 @@ describe("picture rule",()=>{
 const L=(slug:string,price:number,cost:number,rank:number,extra:Partial<OfferListing>={}):OfferListing=>({listing_id:"id-"+slug,slug,title:"منتج "+slug,category:"home",price_minor:price,cost_minor:cost,floor_minor:price,rank,...extra});
 describe("the quantity ladder's proposals carry both figures",()=>{
  it("earn at least one single sale at full cost, and say what Taager's quantity price would make of it",()=>{
-  const q=ladderProposals([L("x",19900,11500,1,{floor_minor:14500,tiers:taagerFacts(meta).tiers})],sa);
+  // A shampoo at 99: something people buy several of (pricing/quantity-type.ts), under the price limit for a ladder.
+  const q=ladderProposals([L("x",9900,7000,1,{title:"شامبو للشعر الجاف 400 مل",floor_minor:8000,tiers:taagerFacts(meta).tiers})],sa);
   expect(q.map(p=>p.quantity)).toEqual([2,3]); // Taager's price for 4 pieces makes no 4-piece offer
   for(const p of q){expect(p.profit_minor).toBe(p.profit_full_minor);expect(p.profit_full_minor).toBeGreaterThanOrEqual(p.single_profit_minor);
-   expect(p.profit_if_taager_minor).toBeGreaterThan(p.profit_full_minor);expect(p.basis).toBe("full_cost");expect(p.price_minor).toBeLessThan(p.quantity*19900);}
+   expect(p.profit_if_taager_minor).toBeGreaterThan(p.profit_full_minor);expect(p.basis).toBe("full_cost");expect(p.price_minor).toBeLessThan(p.quantity*9900);
+   expect(p.profit_full_minor*10000).toBeGreaterThanOrEqual(p.price_minor*ORDER_MIN_MARGIN_BPS);}
+  // The same figures on a one-per-home product: single pieces only.
+  expect(ladderProposals([L("v",9900,7000,1,{title:"مكنسة كهربائية محمولة",floor_minor:8000,tiers:taagerFacts(meta).tiers})],sa)).toEqual([]);
  });
  it("follow today's price in any section, never the page's old deals; a supplier bundle gets none",()=>{
-  for(const category of ["wellness","kitchen","kids","tools"])expect(ladderProposals([L("p",16900,10000,1,{category,floor_minor:13000,quantity_offers:[{quantity:2,price_minor:34900},{quantity:4,price_minor:49900}]})],sa).map(p=>p.quantity)).toEqual([2,3]);
-  expect(ladderProposals([L("b",16900,10000,1,{floor_minor:13000,is_bundle:true})],sa)).toEqual([]);
+  for(const category of ["wellness","kitchen","kids","tools"])expect(ladderProposals([L("p",8900,5000,1,{title:"شامبو للشعر",category,floor_minor:6500,quantity_offers:[{quantity:2,price_minor:34900},{quantity:4,price_minor:49900}]})],sa).map(p=>p.quantity)).toEqual([2,3]);
+  expect(ladderProposals([L("b",8900,5000,1,{title:"شامبو للشعر",floor_minor:6500,is_bundle:true})],sa)).toEqual([]);
  });
 });
 
 describe("one free-delivery amount per store, every product counts",()=>{
  const none=null;
- it("is the lowest order value, in the market's price style, that still pays the fee, the floor and refused orders at 15%",()=>{
+ it("is the owner's fixed amount, and 12.5% of it pays the delivery and refused orders",()=>{
   for(const m of Object.values(MARKETS)){
-   expect(freeDeliveryFrom(m,1500)).toBe(FREE_DELIVERY_FROM[m.code]);
    expect(freeDeliveryPlan(m,none)).toMatchObject({threshold_minor:FREE_DELIVERY_FROM[m.code],planned_minor:FREE_DELIVERY_FROM[m.code]});
-   expect(Math.floor(FREE_DELIVERY_FROM[m.code]*0.15)).toBeGreaterThanOrEqual(freeDeliveryNeed(m));
+   expect(Math.floor(FREE_DELIVERY_FROM[m.code]*ORDER_MIN_MARGIN_BPS/10000)).toBeGreaterThanOrEqual(freeDeliveryNeed(m));
   }
  });
- it("rises, and names the product, while something on sale earns under 15%; it never falls under the planned amount",()=>{
+ it("never moves: a product that keeps under 12.5% of its price is named, for the price step to re-price or hide",()=>{
   for(const m of Object.values(MARKETS)){
    const thin=freeDeliveryPlan(m,{margin_bps:900,title:"منتج رقيق"})!;
-   expect(thin.threshold_minor).toBeGreaterThan(FREE_DELIVERY_FROM[m.code]);expect(thin.thinnest_title).toBe("منتج رقيق");
-   expect(Math.floor(thin.threshold_minor*0.09)).toBeGreaterThanOrEqual(freeDeliveryNeed(m));
-   expect(freeDeliveryPlan(m,{margin_bps:4000})!.threshold_minor).toBe(FREE_DELIVERY_FROM[m.code]);
-   expect(freeDeliveryPlan(m,{margin_bps:0})).toBeNull(); // something earns nothing: no amount is safe
+   expect(thin.threshold_minor).toBe(FREE_DELIVERY_FROM[m.code]);expect(thin).toMatchObject({under_share:true,thinnest_title:"منتج رقيق",thinnest_margin_bps:900});
+   expect(freeDeliveryPlan(m,{margin_bps:4000,title:"منتج"})).toMatchObject({threshold_minor:FREE_DELIVERY_FROM[m.code],under_share:false,thinnest_title:null});
+   expect(freeDeliveryPlan(m,{margin_bps:0,title:"منتج"})).toMatchObject({threshold_minor:FREE_DELIVERY_FROM[m.code],under_share:true}); // the amount stays; the product is the problem
   }
  });
  it("proposeOffers returns the ladder, our sets and the amount, and nothing else",()=>{

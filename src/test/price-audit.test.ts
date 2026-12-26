@@ -35,7 +35,7 @@ describe("the price audit",()=>{
  it("flags every broken rule by name",()=>{
   const r=auditPrices(input({
    listings:[
-    L("THIN",11900,10000,11000),                                  // 19 - VAT 1.35 = 17.65: 14.8% and under US$5
+    L("THIN",11900,10500,11000),                                  // 14 - VAT 1.35 = 12.65: 10.6% and under US$5
     L("FAT",29900,5000,6000),                                     // margin far above 50%, no approved reason
     L("FATOK",4900,300,900,{band_exception:true}),                // above the band with the approved low-cost reason
     L("UNDER",12900,10000,13000),                                 // under Taager's minimum
@@ -105,9 +105,12 @@ describe("the price audit",()=>{
   expect(isTaagerSeller({url:"https://www.noon.com/saudi-ar/x/p/"})).toBe(false);
   expect(storeOf("https://souqwaffar.com/sa/2/product/x/")).toBe("souqwaffar.com/sa/2");expect(storeOf("https://www.amazon.sa/dp/B0")).toBe("amazon.sa");
  });
- it("names anything that would lose money on an order that ships free: under 15% of its price",()=>{
+ it("names anything that would lose money on an order that ships free; earning less than its level there is allowed",()=>{
   const free=(price:number,cost:number)=>flagsOf(auditPrices(input({listings:[L("F",price,cost,cost+500)]}),sa,NOW),"F").includes("free_delivery_loses");
-  expect(free(30900,24000)).toBe(false);expect(free(30900,27500)).toBe(true);
+  expect(free(30900,24000)).toBe(false);
+  expect(free(30900,27500)).toBe(false); // 29.65 after VAT, 1.65 after we pay the 28 delivery: under its level, not a loss
+  expect(free(30900,28500)).toBe(true);  // 21.15 after VAT: the delivery costs more than it earns
+  expect(free(9900,8800)).toBe(true);    // 10.2% of its price: an order of 239 made of it earns 24.38, under the 28 fee
  });
 });
 
@@ -116,22 +119,22 @@ describe("rules the audit found broken (3 Dec 2026)",()=>{
   expect(cheapestWithout(3,15900,new Map([[2,28900]]))).toBe(44800);
   expect(dealCeiling(3,15900,new Map([[2,28900]]))).toBe(43350);          // min(448 - 3%, 3 x 144.50)
   expect(pricePoints(40100,45000,sa).filter(p=>p%1000===900)).toEqual([44900]);expect(pricePoints(40100,45000,sa,true).filter(p=>p%1000===900)).toEqual([40900,41900,42900,43900,44900]);
-  const l:OfferListing={listing_id:"x",slug:"x",title:"منتج",category:"kitchen",price_minor:15900,cost_minor:10000,floor_minor:13000,rank:1,
-   tiers:[{quantity:2,price_minor:24000,cost_minor:19000},{quantity:3,price_minor:40000,cost_minor:26000},{quantity:4,price_minor:50000,cost_minor:34000}]};
+  // A cleaning spray at 79 (a product people buy several of; the ladder is for those only).
+  const l:OfferListing={listing_id:"x",slug:"x",title:"بخاخ تنظيف",category:"kitchen",price_minor:7900,cost_minor:5000,floor_minor:6500,rank:1,
+   tiers:[{quantity:2,price_minor:14500,cost_minor:9500},{quantity:3,price_minor:20000,cost_minor:13000},{quantity:4,price_minor:26000,cost_minor:17000}]};
   const q=ladderProposals([l],sa);
-  expect(q.map(x=>[x.quantity,x.price_minor])).toEqual([[2,28900],[3,40900]]);
-  // Where Taager's own minimum for 3 leaves no price worth choosing beside 2 for 289 (ceiling 433), there is no 3-piece deal.
-  expect(ladderProposals([{...l,tiers:l.tiers!.map(t=>t.quantity===3?{...t,price_minor:43400}:t)}],sa).map(x=>x.quantity)).toEqual([2]);
+  expect(q.map(x=>[x.quantity,x.price_minor])).toEqual([[2,14900],[3,20900]]);
+  // Where Taager's own minimum for 3 leaves no price worth choosing beside 2 for 149 (149 + 79, less 3%: 221), there is no 3-piece deal.
+  expect(ladderProposals([{...l,tiers:l.tiers!.map(t=>t.quantity===3?{...t,price_minor:22200}:t)}],sa).map(x=>x.quantity)).toEqual([2]);
   let prev=l.price_minor;
   for(const x of q){expect(x.price_minor/x.quantity).toBeLessThanOrEqual(prev);prev=x.price_minor/x.quantity;expect(x.profit_minor).toBeGreaterThanOrEqual(x.single_profit_minor);}
  });
  it("counts Taager's own cost for N pieces when it is higher than N x the unit cost",()=>{
   expect(worstQuantityCost(8500,2,[{quantity:2,cost_minor:19000}])).toBe(19000);expect(worstQuantityCost(8500,2,[{quantity:2,cost_minor:15000}])).toBe(17000);expect(worstQuantityCost(8500,3,null)).toBe(25500);
-  const base={listing_id:"x",slug:"x",title:"منتج",category:"home",price_minor:10900,cost_minor:8500,floor_minor:10000,rank:1};
-  // A deal is worked out at Taager's own cost for two when that is dearer than 2 x 85: no price earns enough then.
-  const roomy={...base,price_minor:14900};
-  const at=(cost:number)=>ladderProposals([{...roomy,tiers:[{quantity:2,price_minor:19000,cost_minor:cost}]}],sa).find(x=>x.quantity===2)?.profit_full_minor;
-  expect(at(16000)).toBeGreaterThan(0);expect(at(17100)!).toBeLessThan(at(17000)!);
+  // A deal is worked out at Taager's own cost for two when that is dearer than 2 x 56.50.
+  const roomy={listing_id:"x",slug:"x",title:"شامبو للشعر",category:"home",price_minor:9900,cost_minor:5650,floor_minor:6600,rank:1};
+  const at=(cost:number)=>ladderProposals([{...roomy,tiers:[{quantity:2,price_minor:12600,cost_minor:cost}]}],sa).find(x=>x.quantity===2)?.profit_full_minor;
+  expect(at(10600)).toBeGreaterThan(0);expect(at(10600)).toBe(at(11300));expect(at(11400)!).toBeLessThan(at(11300)!);
  });
  it("a re-price respects Taager's maximum and never stays above a seller it can beat",()=>{
   const shops=[E("X",23900)];
@@ -156,7 +159,7 @@ describe("rules the audit found broken (3 Dec 2026)",()=>{
   expect(singlesOnlySafe(mat,1900)).toBe(true);                                                            // two at 80 bring 160 against 120
   expect(singlesOnlySafe({...mat,tiers:[{quantity:2,cost_minor:15000}]},1900)).toBe(false);                // two at 80 would earn 10: under the floor
   expect(singlesOnlySafe({...mat,floor_minor:null},1900)).toBe(false);
-  const listing={listing_id:"m",title:"بساط خبز",price_minor:9900,cost_minor:5000,floor_minor:8000,category:"kitchen",is_bundle:false} as never as Parameters<typeof ladderProposals>[0][number];
+  const listing={listing_id:"m",title:"أكياس حفظ الطعام",price_minor:9900,cost_minor:5000,floor_minor:8000,category:"kitchen",is_bundle:false} as never as Parameters<typeof ladderProposals>[0][number];
   expect(ladderProposals([{...listing,tiers:[{quantity:2,cost_minor:9000,price_minor:15000}]}],sa).length).toBeGreaterThan(0);
   expect(ladderProposals([{...listing,tiers:mat.tiers}],sa)).toEqual([]);
   const row=(id:number,two:number)=>normalizeTaager("sa",sa,{market:"sa",sku:"T"+id,product_id:id,variant_id:0,item_type:"product",name:"منظم أدراج "+id,alternatives:null,listing:{financials:{price:80,originalPrice:50,profit:30}},

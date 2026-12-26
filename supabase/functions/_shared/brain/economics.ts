@@ -9,6 +9,7 @@
 // - Free delivery means we absorb the delivery fee from profit: only for an order that reaches the store's one amount (pricing/offer-rules.ts).
 // All money is integer minor units. No price is proposed without Taager's cost.
 import { minorToUsd, usdToMinor, worstDeliveryFee, type MarketFacts } from "./markets.ts";
+import { ORDER_MIN_MARGIN_BPS, PROFIT_LEVEL_USD, type ProfitLevel } from "../pricing/offer-rules.ts";
 
 export type ProfitInputs = { cost_minor: number; floor_minor: number | null };
 
@@ -105,9 +106,9 @@ function median(xs: number[]): number | null {
 
 // ---- Margin band (owner decision, 28 Nov 2026) --------------------------------------------------------------------
 // Margin = profit per DELIVERED order after Taager's cost, Saudi VAT and the expected cost of undelivered orders,
-// as a share of the selling price. Normal band 15-50%. Hard floor: US$2 per delivered order on every listing.
+// as a share of the selling price. Normal band 12.5-50% (the low end is offer-rules.ts ORDER_MIN_MARGIN_BPS). Hard floor: the product's profit level.
 // Outside the band only with a written reason the owner sees in /admin.
-export const MARGIN_BAND = { minBps: 1500, maxBps: 5000, floorUsd: 3 } as const; // owner, 7 Dec 2026: no product earns under US$3 per delivered order (Saudi: US$5)
+export const MARGIN_BAND = { minBps: ORDER_MIN_MARGIN_BPS, maxBps: 5000, floorUsd: 3 } as const; // owner, 7 Dec 2026: no product earns under US$3 per delivered order (Saudi: US$5)
 /** How far under the cheapest credible shop's door total ours should land ("just under"). */
 const UNDERCUT = 0.98;
 /** How high a price may be HELD above the cheapest identical item when it cannot be beaten (14 Dec 2026). A target, not a block. */
@@ -131,8 +132,8 @@ export function netPerDelivered(price: number, inp: ProfitInputs, m: MarketFacts
 }
 export const marginBps = (net: number, price: number): number => (price > 0 ? Math.floor((net * 10000) / price) : 0);
 /** The floor in US dollars for this market: its own figure when it has one (Saudi US$5), the general US$2 otherwise. */
-export const floorUsd = (m: MarketFacts): number => m.marginFloorUsd ?? MARGIN_BAND.floorUsd;
-export const floorMinor = (m: MarketFacts): number => usdToMinor(floorUsd(m), m);
+export const floorUsd = (m: MarketFacts, level: ProfitLevel = "normal"): number => PROFIT_LEVEL_USD[level][m.code];
+export const floorMinor = (m: MarketFacts, level: ProfitLevel = "normal"): number => usdToMinor(floorUsd(m, level), m);
 
 export type MarketReference = { basis: "exact" | "similar" | "none"; count: number; ignored: number; median_minor: number | null; cheapest_minor: number | null; cheapest_retailer: string | null;
   /** The cheapest row delivered, an unstated delivery counted as `unstatedDeliveryMinor`. */
@@ -172,6 +173,8 @@ export function marketReference(competitors: CompetitorEvidence[], minPlausibleM
 export type BandException = { kind: "above_band" | "below_band"; reason: string };
 export type PriceOption = { price_minor: number; profit_delivered_minor: number; margin_on_price_pct: number; reason: string };
 export type PriceDecision = {
+  /** Set by the nightly step when this price is at the flexible profit level (pricing/profit-level.ts), with the reason. */
+  profit_level?: { level: ProfitLevel; reason: "closer_to_market" | "listed_only_at_flexible" };
   state: "priced" | "blocked";
   blocked_reason?: string;
   price_minor?: number;
@@ -196,7 +199,7 @@ export type PriceDecision = {
   band_exception?: BandException | null;
   /** Room left above the band's top after landing under the cheapest shop: spent on quantity offers and sets. */
   headroom_minor?: number;
-  /** A cheaper price that would beat the cheapest shop but sits under the 15% band: the owner may choose it as a traffic product. */
+  /** A cheaper price that would beat the cheapest shop but sits under the 12.5% band: the owner may choose it as a traffic product. */
   below_band_option?: PriceOption | null;
   /** Over the market rule: more than 1.30 x the cheapest identical item, both delivered. */
   price_blocks_sales?: boolean;
@@ -224,6 +227,8 @@ export function decidePrice(args: {
   competitors: CompetitorEvidence[];
   m: MarketFacts;
   deliveryRateBps?: number | null;
+  /** The profit level this product is priced for (pricing/offer-rules.ts); normal when absent. */
+  level?: ProfitLevel;
 }): PriceDecision {
   const { m } = args;
   const notes: string[] = [];
@@ -232,7 +237,7 @@ export function decidePrice(args: {
   if (cost_minor === null || cost_minor <= 0) return { state: "blocked", blocked_reason: "missing_taager_cost", notes };
   const rate = args.deliveryRateBps ?? m.defaultDeliveryRateBps;
   const inputs = { cost_minor, floor_minor };
-  const floor = floorMinor(m);
+  const floor = floorMinor(m, args.level);
   const ref = marketReference(args.competitors, cost_minor, m.shippingMinor);
   // The most a shopper may pay us at the door; null when no identical item is on sale elsewhere.
   const marketLimit = ref.basis === "exact" ? Math.floor(ref.cheapest_delivered_minor! * MARKET_BLOCK_ABOVE_CHEAPEST) : null;
@@ -257,10 +262,10 @@ export function decidePrice(args: {
   if (!inBand.length) {
     // Margin rises with price, so an empty band means the floor itself needs more than 50%.
     pick = earning[0];
-    exception = { kind: "above_band", reason: `Low-cost item: earning the US$${floorUsd(m)} floor per delivered order needs a ${pct(pick.bps)}% margin, above the 50% band.` };
+    exception = { kind: "above_band", reason: `Low-cost item: earning the US$${floorUsd(m, args.level)} floor per delivered order needs a ${pct(pick.bps)}% margin, above the 50% band.` };
   } else if (targetTotal === null) {
     pick = [...inBand].reverse().find((r) => r.price <= anchor) ?? inBand[0];
-    notes.push(pick.price === anchor ? "No competing retailer found: priced at Taager's default selling price." : "No competing retailer found: Taager's default selling price moved into the 15-50% band.");
+    notes.push(pick.price === anchor ? "No competing retailer found: priced at Taager's default selling price." : "No competing retailer found: Taager's default selling price moved into the 12.5-50% band.");
   } else {
     const under = inBand.filter((r) => r.price + m.shippingMinor <= targetTotal);
     if (under.length) {
@@ -284,7 +289,7 @@ export function decidePrice(args: {
       const cheaper = earning.filter((r) => r.price + m.shippingMinor <= targetTotal);
       const alt = cheaper[cheaper.length - 1];
       if (alt) belowOption = { price_minor: alt.price, profit_delivered_minor: alt.net, margin_on_price_pct: pct(alt.bps),
-        reason: `Beating ${ref.cheapest_retailer ?? "the cheapest shop"} needs a ${pct(alt.bps)}% margin, under the 15% band. Choose it only as a deliberate traffic product.` };
+        reason: `Beating ${ref.cheapest_retailer ?? "the cheapest shop"} needs a ${pct(alt.bps)}% margin, under the 12.5% band. Choose it only as a deliberate traffic product.` };
     }
   }
   // Only similar items were found (not the product itself): they may warn that a price is too dear, never lift it above
@@ -349,8 +354,8 @@ export type Reprice = { action: "keep" | "change" | "pause"; reason: string; new
  * price point NEAREST to the current price that is inside the band, earns the floor and respects Taager's limits:
  * a small step back into the band, not a jump to Taager's default price. Null when no such point exists.
  */
-export function nearestInBand(args: { cost_minor: number; floor_minor: number | null; max_minor?: number | null; current_price_minor: number; m: MarketFacts; deliveryRateBps: number }): number | null {
-  const { m } = args, floor = floorMinor(m), max = args.max_minor ?? null;
+export function nearestInBand(args: { cost_minor: number; floor_minor: number | null; max_minor?: number | null; current_price_minor: number; m: MarketFacts; deliveryRateBps: number; level?: ProfitLevel }): number | null {
+  const { m } = args, floor = floorMinor(m, args.level), max = args.max_minor ?? null;
   const ok = pricePoints(args.cost_minor + 1, Math.max(args.current_price_minor * 2, args.cost_minor * 4), m).filter((p) => {
     if (args.floor_minor !== null && p < args.floor_minor) return false;
     if (max !== null && max > 0 && p > max) return false;
@@ -361,14 +366,14 @@ export function nearestInBand(args: { cost_minor: number; floor_minor: number | 
   return ok.reduce((best, p) => (Math.abs(p - args.current_price_minor) < Math.abs(best - args.current_price_minor) ? p : best), ok[0]);
 }
 /** The widest margins any product may have (CLAUDE.md, Money). Featured products keep the narrower MARGIN_BAND. */
-export const MARGIN_LIMITS = { minBps: 500, maxBps: 7000 } as const;
+export const MARGIN_LIMITS = { minBps: ORDER_MIN_MARGIN_BPS, maxBps: 7000 } as const;
 /**
  * The lowest price point that earns the profit floor inside Taager's minimum and maximum (owner, 25 Dec 2026, rules 7 and 8):
  * the price of a product that is dearer than the market or has no profit at Taager's minimum. Null when even Taager's maximum
  * cannot earn the floor.
  */
-export function lowestEarning(args: { cost_minor: number; floor_minor: number | null; max_minor?: number | null; m: MarketFacts; deliveryRateBps?: number }): number | null {
-  const { m } = args, floor = floorMinor(m), max = args.max_minor && args.max_minor > 0 ? args.max_minor : null, min = Math.max(args.floor_minor ?? 0, args.cost_minor + 1);
+export function lowestEarning(args: { cost_minor: number; floor_minor: number | null; max_minor?: number | null; m: MarketFacts; deliveryRateBps?: number; level?: ProfitLevel }): number | null {
+  const { m } = args, floor = floorMinor(m, args.level), max = args.max_minor && args.max_minor > 0 ? args.max_minor : null, min = Math.max(args.floor_minor ?? 0, args.cost_minor + 1);
   const points = [...pricePoints(min, max ?? min * 3 + floor * 4, m), ...(max ? [max] : [])].filter((p) => p >= min && (max === null || p <= max)).sort((a, b) => a - b);
   for (const p of points) {
     const net = netPerDelivered(p, { cost_minor: args.cost_minor, floor_minor: args.floor_minor }, m, args.deliveryRateBps ?? m.defaultDeliveryRateBps);
@@ -386,7 +391,7 @@ export function reprice(args: RepriceArgs): Reprice {
   const { m } = args, { cost_minor: cost, floor_minor: min } = args.inputs, max = args.inputs.max_minor && args.inputs.max_minor > 0 ? args.inputs.max_minor : null;
   const now = args.current_price_minor;
   if (args.owner_price && cost !== null && cost > 0 && now >= (min ?? 0) && (max === null || now <= max)
-    && netPerDelivered(now, { cost_minor: cost, floor_minor: min }, m, args.deliveryRateBps ?? m.defaultDeliveryRateBps) >= floorMinor(m))
+    && netPerDelivered(now, { cost_minor: cost, floor_minor: min }, m, args.deliveryRateBps ?? m.defaultDeliveryRateBps) >= floorMinor(m, args.level))
     return { action: "keep", reason: "The owner approved this price.", decision: decidePrice(args) };
   return repriceByRules(args);
 }
@@ -408,14 +413,14 @@ function repriceByRules(args: RepriceArgs): Reprice {
   // charge: it moves only when its price breaks the floor or one of Taager's own limits, never towards a shop's price.
   if (args.not_featured) {
     const lo = args.inputs.floor_minor, hi = args.inputs.max_minor && args.inputs.max_minor > 0 ? args.inputs.max_minor : null, now = args.current_price_minor;
-    if (net >= floorMinor(m) && (lo === null || now >= lo) && (hi === null || now <= hi))
+    if (net >= floorMinor(m, args.level) && marginBps(net, now) >= MARGIN_LIMITS.minBps && (lo === null || now >= lo) && (hi === null || now <= hi))
       return { action: "keep", reason: `Not featured: ${usd(net)} per delivered order at the price set for it.`, decision };
-    const low = lowestEarning({ cost_minor: cost, floor_minor: lo, max_minor: hi, m, deliveryRateBps: rate });
+    const low = lowestEarning({ cost_minor: cost, floor_minor: lo, max_minor: hi, m, deliveryRateBps: rate, level: args.level });
     if (low === null) return { action: "pause", reason: "Even Taager's maximum price no longer earns the profit floor.", decision };
     return { action: "change", reason: "Not featured: moved to the lowest price that earns the profit floor inside Taager's limits.", new_price_minor: low, forced: true,
       decision: { ...decision, state: "priced", price_minor: low, customer_total_minor: low + m.shippingMinor } };
   }
-  if (net < floorMinor(m)) return { action: "pause", reason: `This price now earns ${usd(net)} per delivered order, under the US$${floorUsd(m)} floor.`, ...next, decision };
+  if (net < floorMinor(m, args.level)) return { action: "pause", reason: `This price now earns ${usd(net)} per delivered order, under the US$${floorUsd(m, args.level)} floor.`, ...next, decision };
   if (decision.state !== "priced") return { action: "keep", reason: "No better price could be worked out (" + decision.blocked_reason + "); the current one still earns " + usd(net) + ".", decision };
   // Never propose a price under Taager's minimum (owner rule until G1 proves Taager accepts it). 2 Dec 2026: five
   // Saudi prices were proposed and approved under it because the decision only MARKED it "below_minimum".
@@ -432,15 +437,15 @@ function repriceByRules(args: RepriceArgs): Reprice {
   if (outside && !args.exception_approved && !decision.band_exception) {
     // No shop price is known: step to the nearest price inside the band instead of jumping to Taager's default.
     if (!args.competitors.length) {
-      const near = nearestInBand({ cost_minor: cost, floor_minor: args.inputs.floor_minor, max_minor: max, current_price_minor: args.current_price_minor, m, deliveryRateBps: rate });
+      const near = nearestInBand({ cost_minor: cost, floor_minor: args.inputs.floor_minor, max_minor: max, current_price_minor: args.current_price_minor, m, deliveryRateBps: rate, level: args.level });
       if (near !== null && near !== args.current_price_minor) {
         const total = near + m.shippingMinor;
-        return { action: "change", reason: `Margin is now ${pct(bps)}%, outside the 15-50% band; no shop price is known, so the price moves to the nearest one inside the band.`,
+        return { action: "change", reason: `Margin is now ${pct(bps)}%, outside the 12.5-50% band; no shop price is known, so the price moves to the nearest one inside the band.`,
           new_price_minor: near, forced: true,
-          decision: { ...decision, price_minor: near, customer_total_minor: total, notes: [...decision.notes, "No shop price known: nearest price inside the 15-50% band."] } };
+          decision: { ...decision, price_minor: near, customer_total_minor: total, notes: [...decision.notes, "No shop price known: nearest price inside the 12.5-50% band."] } };
       }
     }
-    return { action: "change", reason: `Margin is now ${pct(bps)}%, outside the 15-50% band.`, ...next, decision, forced: true };
+    return { action: "change", reason: `Margin is now ${pct(bps)}%, outside the 12.5-50% band.`, ...next, decision, forced: true };
   }
   // Dearer at the door than the cheapest exact seller while the rule has a price that is not: move, however small the
   // step (the 4% rule below is against flicker, not a licence to stay above a seller we can beat).

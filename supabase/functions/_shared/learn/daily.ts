@@ -4,6 +4,8 @@
 // finished orders are mostly refused (reversible in /admin) and file proposals for the owner.
 import { basePrice, feeShown, styleBelow } from "../pricing/delivered.ts";
 import { deliveredOn } from "../pricing/switch.ts";
+import { chooseFlexible, savedLevel, type LevelAnswer, type LevelCase } from "../pricing/profit-level.ts";
+import type { FlexibleReason, ProfitLevel } from "../pricing/offer-rules.ts";
 import { minorToDecimal, minorToUsd, type Market, type MarketFacts } from "../brain/markets.ts";
 import type { Db } from "../brain/db.ts";
 import { decidePrice, floorMinor, netPerDelivered, reprice, usableEvidence, type CompetitorEvidence, type DatedEvidence } from "../brain/economics.ts";
@@ -449,8 +451,9 @@ export async function proposeStandingOffers(db: Db, market: Market, m: MarketFac
   const thin = inp?.thinnest && Number.isFinite(Number(inp.thinnest.margin_bps)) ? { margin_bps: Number(inp.thinnest.margin_bps), title: typeof inp.thinnest.title === "string" ? inp.thinnest.title : null } : null;
   const p = proposeOffers({ market: m, listings: offerListings, proven: inp?.facts?.taager_discounts_proven === true, keepPairs, thinnest: thin });
   const free = p.free_delivery, amount = (v: number) => `${minorToDecimal(v, m.minorDigits)} ${m.currency}`;
-  const note = free && free.threshold_minor > free.planned_minor
-    ? `Free delivery starts at ${amount(free.threshold_minor)} instead of ${amount(free.planned_minor)}: «${free.thinnest_title ?? "one product"}» earns only ${(free.thinnest_margin_bps! / 100).toFixed(1)}% of its price. Retire or re-price it to bring the amount back.` : undefined;
+  // The amount is fixed (owner, 26 Dec 2026). What keeps too little of its price is named; the price step re-prices or hides it.
+  const note = free?.under_share
+    ? `Free delivery stays at ${amount(free.threshold_minor)}. «${free.thinnest_title ?? "one product"}» keeps only ${(free.thinnest_margin_bps! / 100).toFixed(1)}% of its price, under the 12.5% every order needs: the price step re-prices or hides it.` : undefined;
   const rows: Record<string, unknown>[] = [
     ...p.quantity.map((q) => ({ kind: "quantity", listing_id: q.listing_id, quantity: q.quantity, price_minor: q.price_minor })),
     ...p.bundles.map((b) => ({ kind: "bundle", slug: b.slug, title: b.title, price_minor: b.price_minor, meta: { theme: b.theme, tagline: b.tagline }, items: b.items.map((i) => ({ listing_id: i.listing_id, quantity: i.quantity })) })),
@@ -535,7 +538,7 @@ export function offerChunks<T extends Record<string, unknown>>(rows: T[], size =
 export async function proposeReprices(db: DailyDeps["db"], market: string, m: MarketFacts, planning: number, listingsIn?: Listing[], save = true) {
   const listings = listingsIn ?? ((await db.rpc<Listing[]>("brain_daily_listings", { p_store: market })) ?? []);
   const out: Record<string, unknown>[] = [];
-  const res = { changes: 0, pauses: 0, examples: [] as { title: string; reason: string }[], rows: [] as Record<string, unknown>[] };
+  const res = { changes: 0, pauses: 0, examples: [] as { title: string; reason: string }[], rows: [] as Record<string, unknown>[], flexible: [] as { listing_id: string; reason: FlexibleReason }[] };
   // A pack folded into its product's card (in_family) keeps being priced: its price is the card's "N for X".
   const live = listings.filter((l) => l.hidden_reason === null || l.hidden_reason === "in_family" || l.hidden_reason === "margin_below_floor" || l.hidden_reason === "below_supplier_cost");
   if (!live.length) return res;
@@ -551,12 +554,25 @@ export async function proposeReprices(db: DailyDeps["db"], market: string, m: Ma
     const fin = await db.select<{ sku: string; financials: { maxPrice?: unknown; pricingRange?: { max?: unknown } } | null }>("taager_catalog", `select=sku,financials&market=eq.${market}&sku=in.(${skus})&limit=200`);
     for (const t of fin) { const v = decimalToMinor(t.financials?.pricingRange?.max ?? t.financials?.maxPrice, m.minorDigits); if (v && v > 0) maxPrice.set(t.sku, v); }
   }
+  // The two profit levels (offer-rules.ts): the rule answers once per level, and at most 20% of the shown products get the
+  // flexible one, only to stay listed or to come closer to a known shop price. The choice and its reason are saved.
+  const ask = (l: Listing, level: ProfitLevel) => reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null, max_minor: maxPrice.get(l.sku) ?? null }, competitors: evidence.get(l.sku) ?? [], m, deliveryRateBps: planning,
+    current_price_minor: l.price_minor, exception_approved: !!l.pricing?.band_exception, not_featured: l.not_featured === true, owner_price: l.pricing?.owner_price === true, level });
+  const answer = (l: Listing, r: ReturnType<typeof reprice>): LevelAnswer => ({ action: r.action, price_minor: r.action === "pause" ? null : r.action === "change" && r.new_price_minor ? r.new_price_minor : l.price_minor });
+  const cases: LevelCase[] = live.map((l) => { const n = ask(l, "normal"), f = ask(l, "flexible"), d = n.decision;
+    return { id: l.listing_id, normal: answer(l, n), flexible: answer(l, f), delivery_fee_minor: m.shippingMinor, owner_price: l.pricing?.owner_price === true,
+      market_door_minor: d.state === "priced" && d.competitor_basis === "exact" && d.competitor_cheapest_minor != null ? d.competitor_cheapest_minor : null }; });
+  const flexible = new Map<string, FlexibleReason>(chooseFlexible(cases, live.filter((l) => l.hidden_reason === null || l.hidden_reason === "margin_below_floor").length).map((c) => [c.id, c.reason]));
+  res.flexible = [...flexible].map(([listing_id, reason]) => ({ listing_id, reason }));
+  // The mark follows the choice even when the price itself does not move (a product that left the level loses it).
+  if (save && (flexible.size || live.some((l) => savedLevel(l.pricing) === "flexible")))
+    await db.rpc("brain_profit_levels_save", { p_store: market, p_rows: res.flexible });
   for (const l of live) {
-    const max = maxPrice.get(l.sku) ?? null, name = market as Market;
-    const earns = (price: number) => l.cost_minor !== null && netPerDelivered(price, { cost_minor: l.cost_minor, floor_minor: l.floor_minor }, m, planning) >= floorMinor(m)
+    const max = maxPrice.get(l.sku) ?? null, name = market as Market, level: ProfitLevel = flexible.has(l.listing_id) ? "flexible" : "normal";
+    const earns = (price: number) => l.cost_minor !== null && netPerDelivered(price, { cost_minor: l.cost_minor, floor_minor: l.floor_minor }, m, planning) >= floorMinor(m, level)
       && price >= (l.floor_minor ?? 0) && (max === null || price <= max);
-    const r = reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null, max_minor: maxPrice.get(l.sku) ?? null }, competitors: evidence.get(l.sku) ?? [], m, deliveryRateBps: planning,
-      current_price_minor: l.price_minor, exception_approved: !!l.pricing?.band_exception, not_featured: l.not_featured === true, owner_price: l.pricing?.owner_price === true });
+    const r = ask(l, level);
+    if (level === "flexible" && r.decision.state === "priced") r.decision = { ...r.decision, profit_level: { level, reason: flexible.get(l.listing_id)! } };
     // An owner-approved price that still earns is left exactly as it is, style included.
     if (l.pricing?.owner_price === true && r.action === "keep") continue;
     // No shop evidence for this product: keep a price that still earns the floor rather than drift to Taager's default.

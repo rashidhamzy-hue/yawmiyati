@@ -2,26 +2,42 @@
 // amount and its discount limits from here: the strip, the product, the set, the cart, the order sent to Taager, the
 // feeds, the Pixel, the ad tool, the nightly step and the database (migration 20261230100000 holds the same figures;
 // src/test/offer-system.test.ts compares them). Offer types that exist: the quantity ladder (2 and 3 pieces), sets,
-// daily price cuts, and one free-delivery amount per store. Nothing else.
+// daily price cuts, and one free-delivery amount per store. Nothing else: no coupons, timers, urgency, ratings or invented savings.
+// Which products get a quantity price is decided by product type: pricing/quantity-type.ts.
 import { deliveredOn, type PriceMarket } from "./switch.ts";
 
 /** The store's delivery fee per order, in minor units: one per store (Egypt: its dearest, so no order is ever charged less than it costs). */
 export const DELIVERY_FEE: Record<PriceMarket, number> = { sa: 2800, ae: 1900, om: 3000, eg: 10500, iq: 7000000 };
 
 /**
- * Every price and every discount keeps at least this share of what the shopper pays, at the full cost of every piece.
- * It is what makes ONE free-delivery amount safe for every product: an order of X earns at least 15% of X.
+ * Free delivery from this order value; every product counts (owner, 26 Dec 2026, final). These five amounts are FIXED: no
+ * step, migration or report ever raises one. What keeps them safe is the share below: a product, deal, set or daily price
+ * that cannot keep it is re-priced or hidden, and the amount stays.
  */
-export const ORDER_MIN_MARGIN_BPS = 1500;
+export const FREE_DELIVERY_FROM: Record<PriceMarket, number> = { sa: 23900, ae: 15900, om: 24900, eg: 99900, iq: 59000000 };
 /**
- * Free delivery from this order value; every product counts. The lowest value where 15% of the order still pays the
- * delivery fee, the store's profit floor and Egypt's cost of refused orders, rounded up to the market's price style.
- *   sa (28 + 18.75) / 15% = 311.7 · ae (19 + 11.02) / 15% = 200.1 · om (3 + 1.154) / 15% = 27.7
- *   eg (105 + 144 + 2.7) / 15% = 1,678 · iq (7,000 + 3,930) / 15% = 72,867
- * The live amount is the store's approved offer. The nightly step raises it above this one while a product on sale earns
- * under 15%, and names that product to the owner.
+ * Every price, quantity deal, set and daily price keeps at least this share of what the shopper pays, after the full cost
+ * of every piece, Saudi VAT and the cost of refused orders. 12.5% of each store's free-delivery amount is more than its
+ * delivery fee (sa 29.87 > 28 · ae 19.87 > 19 · om 3.112 > 3 · eg 124.87 > 105 · iq 7,375 > 7,000), so no order that ships
+ * free can lose money, whatever is in it. src/test/offer-system.test.tsx proves it for the five stores.
  */
-export const FREE_DELIVERY_FROM: Record<PriceMarket, number> = { sa: 31900, ae: 20900, om: 27900, eg: 167900, iq: 73000000 };
+export const ORDER_MIN_MARGIN_BPS = 1250;
+
+/**
+ * The two profit levels per delivered order, in US dollars (owner, 26 Dec 2026).
+ *   normal    every product, unless the nightly step chose it for the flexible level.
+ *   flexible  only to come closer to a known market price, or to list a product that would otherwise stay out; at most
+ *             FLEXIBLE_MAX_SHARE_BPS of a store's shown products, chosen by the nightly step with the reason saved
+ *             (`pricing.profit_level`), and never an ad candidate.
+ * An order that ships free may earn less than its level (we pay the delivery), but the share above means it never loses.
+ */
+export type ProfitLevel = "normal" | "flexible";
+export const PROFIT_LEVEL_USD: Record<ProfitLevel, Record<PriceMarket, number>> = {
+  normal: { sa: 5, ae: 3, om: 3, eg: 3, iq: 3 },
+  flexible: { sa: 3, ae: 2, om: 2, eg: 2, iq: 2 },
+};
+export const FLEXIBLE_MAX_SHARE_BPS = 2000;
+export type FlexibleReason = "closer_to_market" | "listed_only_at_flexible";
 /** A store whose prices include delivery has no free-delivery amount: the fee is counted once per order there. */
 export const hasFreeDelivery = (market: PriceMarket, on = deliveredOn(market)): boolean => !on;
 

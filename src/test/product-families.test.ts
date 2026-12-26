@@ -42,7 +42,7 @@ describe("a Taager pack folded into its product's card",()=>{
  });
  it("the deal proposer proposes nothing for the pack's quantity and nothing dearer per piece above it",()=>{
   const sa=MARKETS.sa;
-  const cream:OfferListing={listing_id:"id-cream",slug:"cream",title:"كريم شعر",category:"beauty",price_minor:10900,cost_minor:3000,floor_minor:5000,rank:1};
+  const cream:OfferListing={listing_id:"id-cream",slug:"cream",title:"كريم شعر",category:"beauty",price_minor:9900,cost_minor:3000,floor_minor:5000,rank:1};
   const without=ladderProposals([cream],sa);
   expect(without.some(q=>q.quantity===3)).toBe(true);
   const withPack=ladderProposals([{...cream,packs:[{quantity:3,price_minor:17900}]}],sa);
@@ -54,10 +54,12 @@ describe("a Taager pack folded into its product's card",()=>{
   for(const q of cheapPack.filter(x=>x.quantity<3))expect(q.price_minor).toBeLessThan(15900);
  });
  it("a deal is priced at the first nice price that also earns one single sale (4 Dec: the curler got no deal at all)",()=>{
-  const curler:OfferListing={listing_id:"id-curl",slug:"curl",title:"مجعد شعر",category:"beauty",price_minor:15900,cost_minor:11900,floor_minor:15600,rank:1,tiers:[{quantity:2,cost_minor:20400,price_minor:25600}]};
+  // A curl cream now: a hair curler itself is one per home and gets no quantity price (26 Dec 2026).
+  const curler:OfferListing={listing_id:"id-curl",slug:"curl",title:"كريم تجعيد الشعر",category:"beauty",price_minor:8900,cost_minor:6600,floor_minor:8600,rank:1,tiers:[{quantity:2,cost_minor:11300,price_minor:14200}]};
+  expect(ladderProposals([{...curler,title:"مجعد شعر"}],MARKETS.sa)).toEqual([]);
   const r=ladderProposals([curler],MARKETS.sa);
   expect(r.map(q=>q.quantity)).toEqual([2]);
-  expect(r[0]!.price_minor).toBeGreaterThanOrEqual(25600);expect(r[0]!.price_minor).toBeLessThan(2*15900);
+  expect(r[0]!.price_minor).toBeGreaterThanOrEqual(14200);expect(r[0]!.price_minor).toBeLessThan(2*8900);
   expect(r[0]!.profit_minor).toBeGreaterThanOrEqual(r[0]!.single_profit_minor);
  });
 });

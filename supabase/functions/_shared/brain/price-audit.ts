@@ -51,7 +51,7 @@ export const AUDIT_FLAGS: Record<AuditFlag, string> = {
   rule_wants_another_price: "the pricing rule now gives a different price (a re-price is due)",
   under_taager_minimum: "priced under Taager's minimum",
   above_taager_maximum: "priced above Taager's maximum",
-  free_delivery_loses: "an order of only this product, at the store's free-delivery amount, would earn under the floor once we pay the delivery",
+  free_delivery_loses: "an order of only this product, at the store's free-delivery amount, would lose money once we pay the delivery",
   deal_not_cheaper: "a multi-piece deal that does not beat singles and smaller deals",
   deal_under_taager_price: "a multi-piece deal under Taager's price for that many pieces",
   deal_earns_less_than_single: "a multi-piece deal that earns less than one single sale at full cost",
@@ -100,8 +100,9 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
   const fee = DELIVERY_FEE[m.code], floor = floorMinor(m);
   // The amount orders ship free from today: the live offer, or the planned one while none is live.
   const freeFrom = hasFreeDelivery(m.code) ? input.offers.find((o) => o.kind === "free_delivery")?.price_minor ?? FREE_DELIVERY_FROM[m.code] : null;
-  // An order at that amount made only of things sold at this margin: what is left after we pay the delivery.
-  const freeLoses = (net: number, price: number) => freeFrom !== null && Math.floor((Math.max(price, freeFrom) * net) / price) - fee < floor;
+  // An order at that amount made only of things sold at this margin: what is left after we pay the delivery. It may earn
+  // less than the product's profit level, but never lose (owner, 26 Dec 2026).
+  const freeLoses = (net: number, price: number) => freeFrom !== null && Math.floor((Math.max(price, freeFrom) * net) / price) - fee < 0;
   const undelivered = undeliveredCostPerDelivered(rate, m);
   const evidenceBySku = new Map<string, DatedEvidence[]>();
   for (const e of input.evidence) evidenceBySku.set(e.sku, [...(evidenceBySku.get(e.sku) ?? []), { ...e, confidence: Number(e.confidence) }]);

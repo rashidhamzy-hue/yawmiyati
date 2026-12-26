@@ -21,7 +21,7 @@ describe("daily offers: the brain's proposals",()=>{
   // The SQL test expects the same figures: 94 SAR on a 90 minimum and 50 cost; 2 for 249 at full cost of 100 each.
   expect(dailyProfit(9400,5000,9000,facts)).toBe(4340);
   expect(dailyProfit(24900,20000,null,facts)).toBe(4165);
-  expect(dailyRequired(24900,facts,sa)).toBe(3735); // the store's floor, or the 15% that pays for free delivery
+  expect(dailyRequired(24900,facts,sa)).toBe(3113); // the store's floor, or the 12.5% that pays for free delivery
   expect(dailyRequired(2000,facts,sa)).toBe(750);
  });
  it("proposes price cuts on one piece only: no daily quantity deal, no free-delivery day (owner, 26 Dec 2026)",()=>{

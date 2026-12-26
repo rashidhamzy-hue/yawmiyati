@@ -65,22 +65,23 @@ describe("the order sent to Taager, versions (a) and (b)",()=>{
  it("(b) with free shipping: the first line carries delivery once",()=>{TAAGER_DELIVERY.ae="taager_free_shipping";expect(send()).toEqual({lines:["99.00","120.00"],delivery:["0.00"],door:"219.00"});});
 });
 
-const L=(over:Partial<OfferListing>={}):OfferListing=>({listing_id:"x",slug:"x",title:"خلاط",category:"kitchen",price_minor:13000,cost_minor:4000,floor_minor:7000,rank:1,...over});
+const L=(over:Partial<OfferListing>={}):OfferListing=>({listing_id:"x",slug:"x",title:"شامبو للشعر",category:"kitchen",price_minor:6900,cost_minor:2000,floor_minor:3500,rank:1,...over});
 describe("the nightly quantity ladder",()=>{
  const m=FACTS.ae;
  it("gives 2 and 3 pieces to a product outside the old sections, each cheaper per piece and above the floor",()=>{
   const p=ladderProposals([L()],m);expect(p.map(x=>x.quantity)).toEqual([2,3]);
-  let per=13000;for(const s of p){expect(s.price_minor/s.quantity).toBeLessThan(per);per=s.price_minor/s.quantity;expect(s.profit_full_minor).toBeGreaterThanOrEqual(floorMinor(m));}
+  let per=6900;for(const s of p){expect(s.price_minor/s.quantity).toBeLessThan(per);per=s.price_minor/s.quantity;expect(s.profit_full_minor).toBeGreaterThanOrEqual(floorMinor(m));}
   for(const s of ladderProposals([L()],m,false,new Set(),true))expect(deliveredPrice("ae",s.price_minor)-DELIVERY_FEE.ae).toBe(s.price_minor);
-  expect(p[1]!.price_minor).toBeLessThanOrEqual(Math.floor((p[0]!.price_minor+13000)*0.97));
+  expect(p[1]!.price_minor).toBeLessThanOrEqual(Math.floor((p[0]!.price_minor+6900)*0.97));
+  expect(ladderProposals([L({title:"خلاط كهربائي"})],m)).toEqual([]);expect(ladderProposals([L({price_minor:13000,floor_minor:7000,cost_minor:4000})],m)).toEqual([]); // one per home; dearer than the limit
  });
  it("is proposed in both states, and leaves an owner-approved product's pair alone",()=>{
   const args={market:m,listings:[L()]};
   expect(proposeOffers(args).quantity).toHaveLength(2);on("ae");
   expect(proposeOffers(args).quantity).toHaveLength(2);expect(proposeOffers({...args,keepPairs:new Set(["x"])}).quantity).toEqual([]);
  });
- it("counts a pair at the full cost of both pieces",()=>{const pair=ladderProposals([L()],m)[0]!;expect(pair.profit_full_minor).toBe(pair.price_minor-2*4000);});
- it("no ladder where Taager charges more per piece for several",()=>{expect(ladderProposals([L({tiers:[{quantity:2,price_minor:20000,cost_minor:9000}]})],m)).toEqual([]);});
+ it("counts a pair at the full cost of both pieces",()=>{const pair=ladderProposals([L()],m)[0]!;expect(pair.profit_full_minor).toBe(pair.price_minor-2*2000);});
+ it("no ladder where Taager charges more per piece for several",()=>{expect(ladderProposals([L({tiers:[{quantity:2,price_minor:10000,cost_minor:4500}]})],m)).toEqual([]);});
  const fake=(facts:object,owner=false,quantity=4)=>{const calls:{fn:string;args:any}[]=[];return {calls,db:{select:async(t:string)=>owner&&t==="brain_listings"?[{listing_id:"x"}]:[],rpc:async(fn:string,args:any)=>{calls.push({fn,args});
   return fn==="brain_offer_inputs_core"?{facts,listings:[L()]}:fn==="store_offer_state"?[{id:"old",kind:"quantity",status:"approved",problem:null,listing_id:"x",quantity,price_minor:quantity*10000}]:fn==="brain_offers_save_core"?{saved:1}:fn==="brain_offers_apply_rules"?{enabled:true}:[];}}};};
  it("tells the database once per night and takes an old deal off, in both states",async()=>{

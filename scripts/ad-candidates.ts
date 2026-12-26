@@ -13,7 +13,7 @@ import { deliveredOn } from "../supabase/functions/_shared/pricing/switch";
 import { MARKETS, decimalToMinor, isMarket, minorToDecimal, minorToUsd, worstDeliveryFee } from "../supabase/functions/_shared/brain/markets";
 import { isTaagerSeller, netPerDelivered } from "../supabase/functions/_shared/brain/economics";
 
-export type ExportRow = { store: string; sku: string; title: string; price_minor: number; on_sale: boolean; not_featured: boolean;
+export type ExportRow = { store: string; sku: string; title: string; price_minor: number; on_sale: boolean; not_featured: boolean; flexible?: boolean;
   /** The store's live free-delivery amount (minor units), or null. */
   free_from: number | null;
   cost: string | number | null; minimum: string | number | null; competitors: { price_minor: number; delivery_minor: number | null; url: string | null; source: string | null }[] };
@@ -31,7 +31,7 @@ export function verdicts(rows: readonly ExportRow[], checkedNone: ReadonlySet<st
     if (!cost) return [{ ...out, ok: false, reasons: ["no_supplier_data"] }];
     // Profit on what the order charges for the product; with free delivery we pay the fee out of it.
     const net = netPerDelivered(on ? delivered - DELIVERY_FEE[store] : r.price_minor, { cost_minor: cost, floor_minor: decimalToMinor(r.minimum, m.minorDigits) }, m, m.defaultDeliveryRateBps, !on && charge.free);
-    return [{ ...out, ...adProduct({ market: store, delivered_minor: delivered, competitor_delivered_minor: cheapest, checked_none_found: checkedNone.has(r.sku), profit_usd: minorToUsd(net, m), not_featured: r.not_featured, on_sale: r.on_sale }) }];
+    return [{ ...out, ...adProduct({ market: store, delivered_minor: delivered, competitor_delivered_minor: cheapest, checked_none_found: checkedNone.has(r.sku), profit_usd: minorToUsd(net, m), not_featured: r.not_featured, flexible: r.flexible === true, on_sale: r.on_sale }) }];
   });
 }
 if (import.meta.main) {

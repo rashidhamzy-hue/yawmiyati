@@ -16,13 +16,16 @@ export type AdFacts = {
   /** Profit of one delivered order, after what refused orders cost, in US dollars. */
   profit_usd: number;
   not_featured?: boolean;
+  /** Priced at the flexible profit level (offer-rules.ts): sold, never advertised. */
+  flexible?: boolean;
   on_sale: boolean;
 };
-export type AdReason = "not_on_sale" | "not_featured" | "market_not_checked" | "dearer_than_110" | "profit_too_low";
+export type AdReason = "not_on_sale" | "not_featured" | "flexible_profit_level" | "market_not_checked" | "dearer_than_110" | "profit_too_low";
 export function adProduct(f: AdFacts): { ok: boolean; reasons: AdReason[] } {
   const reasons: AdReason[] = [];
   if (!f.on_sale) reasons.push("not_on_sale");
   if (f.not_featured) reasons.push("not_featured");
+  if (f.flexible) reasons.push("flexible_profit_level");
   if (f.competitor_delivered_minor === null || !(f.competitor_delivered_minor > 0)) { if (!f.checked_none_found) reasons.push("market_not_checked"); }
   else if (f.delivered_minor * 10000 > f.competitor_delivered_minor * AD_MAX_ABOVE_CHEAPEST_BPS) reasons.push("dearer_than_110");
   if (!(f.profit_usd >= AD_MIN_PROFIT_USD[f.market])) reasons.push("profit_too_low");

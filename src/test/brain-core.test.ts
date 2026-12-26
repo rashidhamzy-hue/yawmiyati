@@ -175,11 +175,11 @@ describe("margin band (owner rule, 28 Nov 2026)",()=>{
   expect(marketReference(ev,38000)).toMatchObject({basis:"exact",count:2,cheapest_minor:51900,cheapest_retailer:"souqwaffar"});
   const d=decidePrice({inputs:{cost_minor:38000,floor_minor:41000,suggested_minor:null},m:sa,competitors:ev});
   expect(d.state).toBe("priced");expect(d.competitor_basis).toBe("exact");
-  // Beating 519 at the door needs 449 (14% margin, under the band): the price stays at the lowest in-band price, 499
-  // (527 at the door), and the cheaper one is written down as an option.
-  expect(d.price_minor).toBe(49900);expect(d.price_minor!).toBeGreaterThanOrEqual(41000);
-  expect(d.customer_total_minor).toBe(49900+2800);expect(d.positioning).toBe("matched");
-  expect(d.margin_on_price_pct!).toBeGreaterThanOrEqual(15);expect(d.below_band_option).toMatchObject({price_minor:44900});
+  // Beating 519 at the door needs 449 (14% margin): inside the band since its low end became 12.5% (26 Dec 2026), so
+  // the price is 449 (477 at the door), above Taager's minimum, and no cheaper option is left to write down.
+  expect(d.price_minor).toBe(44900);expect(d.price_minor!).toBeGreaterThanOrEqual(41000);
+  expect(d.customer_total_minor).toBe(44900+2800);
+  expect(d.margin_on_price_pct!).toBeGreaterThanOrEqual(12.5);
   // A shop selling it under our own cost is a different item or bait: it never sets the price.
   const bait=[...ev,{retailer:"cheap",url:"https://c.sa/1",price_minor:19900,match:"exact" as const,confidence:0.7,credible:false}];
   expect(marketReference(bait,38000).cheapest_minor).toBe(51900);
@@ -251,7 +251,7 @@ describe("margin band (owner rule, 28 Nov 2026)",()=>{
   const up=reprice({...base,current_price_minor:6900,inputs:{cost_minor:4500,floor_minor:7900,suggested_minor:null}});
   expect(up).toMatchObject({action:"change",new_price_minor:7900});
   const wide=reprice({...base,current_price_minor:19900,inputs:{cost_minor:4500,floor_minor:7900,suggested_minor:null}});
-  expect(wide.action).toBe("change");expect(wide.reason).toMatch(/outside the 15-50% band/);
+  expect(wide.action).toBe("change");expect(wide.reason).toMatch(/outside the 12\.5-50% band/);
   expect(reprice({...base,current_price_minor:7900,inputs:{cost_minor:null,floor_minor:null,suggested_minor:null}}).action).toBe("pause");
  });
 });

@@ -29,7 +29,7 @@ const base_products=[
  ["air-fryer-liners","أوراق قلّاية هوائية، 100 ورقة","kitchen",29],["makeup-organizer","منظّم مستحضرات التجميل الدوّار","organize",99],
 ];
 // The stores' free-delivery amounts (supabase/functions/_shared/pricing/offer-rules.ts; src/test/offer-system.test.ts keeps them equal).
-const FREE_FROM={sa:31900,ae:20900,om:27900,eg:167900,iq:73000000};
+const FREE_FROM={sa:23900,ae:15900,om:24900,eg:99900,iq:59000000};
 function priceOf(m,sar){const p=sar*M[m].scale;const whole=m==="om"?Math.round(p*10)/10:m==="iq"?Math.round(p/500)*500:m==="eg"?Math.round(p/10)*10-1:Math.round(p);return Math.round(whole*M[m].unit);}
 function catalog(m,dayEnd){
  return base_products.map(([slug,title,category,sar,kind],n)=>{

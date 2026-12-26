@@ -8,7 +8,7 @@
 import { SECTION_AFFINITY } from "./affinity.ts";
 import { floorMinor, netPerDelivered, pricePoints, profitDelivered, undeliveredCostPerDelivered } from "./economics.ts";
 import { quantityLadder } from "../pricing/ladder.ts";
-import { styleFrom } from "../pricing/delivered.ts";
+import { boughtInSeveral } from "../pricing/quantity-type.ts";
 import { FREE_DELIVERY_FROM, ORDER_MIN_MARGIN_BPS, hasFreeDelivery } from "../pricing/offer-rules.ts";
 import { minorToUsd, worstDeliveryFee, type MarketFacts } from "./markets.ts";
 import { themedBundles, type ThemedBundle } from "./bundles.ts";
@@ -41,9 +41,11 @@ export type BundleProposal = {
 } & Partial<TwoFigures>;
 export type FreeDeliveryProposal = {
   kind: "free_delivery"; threshold_minor: number;
-  /** The store's planned amount (offer-rules.ts); `threshold_minor` is above it only while something on sale earns too little. */
+  /** The store's fixed amount (offer-rules.ts); `threshold_minor` always equals it. */
   planned_minor: number;
-  thinnest_margin_bps: number | null; thinnest_title: string | null;
+  thinnest_margin_bps: number | null;
+  /** Named only when something on sale keeps under the order share: the price step re-prices or hides it. */
+  thinnest_title: string | null; under_share?: boolean;
 };
 export type OfferProposals = {
   quantity: QuantityProposal[]; bundles: BundleProposal[]; free_delivery: FreeDeliveryProposal | null;
@@ -93,12 +95,13 @@ export function dealCeiling(quantity: number, unit: number, kept: ReadonlyMap<nu
   return top;
 }
 /**
- * The quantity ladder (pricing/ladder.ts; owner, 26 Dec 2026): 2 and 3 pieces on every product given (the database gives
- * featured products only), whatever its section or price. An owner-approved price keeps its live pair (`keep`).
+ * The quantity ladder (pricing/ladder.ts; owner, 26 Dec 2026): 2 and 3 pieces on the products people buy several of (the
+ * database gives featured products only; the product type decides, never the section). An owner-approved price keeps its live pair (`keep`).
  */
 export function ladderProposals(listings: OfferListing[], m: MarketFacts, proven = false, keep: ReadonlySet<string> = new Set(), delivered?: boolean): QuantityProposal[] {
   return listings.flatMap((l): QuantityProposal[] => {
-    if (keep.has(l.listing_id) || l.is_bundle) return [];
+    // Only what people buy several of (pricing/quantity-type.ts); a one-per-home product is sold as single pieces.
+    if (keep.has(l.listing_id) || l.is_bundle || !boughtInSeveral(m.code, l.title, l.price_minor)) return [];
     const tiers = l.tiers ?? [];
     const profit = (quantity: number, price: number) => netPerDelivered(price, { cost_minor: worstQuantityCost(l.cost_minor, quantity, tiers), floor_minor: quantity === 1 ? l.floor_minor : null }, m, m.defaultDeliveryRateBps);
     const { steps } = quantityLadder({ market: m.code, price_minor: l.price_minor, delivered, featured: true, singles_only: dearerTier(l.cost_minor, tiers), packs: l.packs,
@@ -156,22 +159,20 @@ export function bundleProposals(listings: OfferListing[], m: MarketFacts, limit 
 }
 const shortTitle = (t: string) => { const w = t.split(/\s+/).slice(0, 5).join(" "); return w.length > 46 ? w.slice(0, 44).trim() + "…" : w; };
 
-/** What an order that ships free must earn on its products: the fee we pay, the floor and the cost of refused orders. */
-export const freeDeliveryNeed = (m: MarketFacts): number => worstDeliveryFee(m) + floorMinor(m) + undeliveredCostPerDelivered(m.defaultDeliveryRateBps, m);
-/** The lowest order value, in the market's price style, where `marginBps` of the order covers that need. */
-export const freeDeliveryFrom = (m: MarketFacts, marginBps: number): number => styleFrom(m.code, Math.ceil((freeDeliveryNeed(m) * 10000) / marginBps));
+/** What we pay when an order ships free: the dearest delivery fee of the market and its cost of refused orders. */
+export const freeDeliveryNeed = (m: MarketFacts): number => worstDeliveryFee(m) + undeliveredCostPerDelivered(m.defaultDeliveryRateBps, m);
 /**
- * One amount per store, every product counts (owner, 26 Dec 2026). The planned amount holds while everything on sale keeps
- * ORDER_MIN_MARGIN_BPS; while something earns less (a product that is not featured may), the amount rises to where an order
- * of only that product still earns the floor, and the product is named. `thinnest` comes from the database
- * (store_thinnest_margin), which counts products, deals, sets and the day's prices.
+ * One FIXED amount per store, every product counts (owner, 26 Dec 2026, final): offer-rules.ts FREE_DELIVERY_FROM. It is
+ * never raised. `thinnest` (the database's store_thinnest_margin: products, deals, sets and the day's prices) is only
+ * reported: something that keeps less than ORDER_MIN_MARGIN_BPS of its price is named as `under_share`, and the nightly
+ * price step re-prices or hides it. The amount itself answers null only where the share could not pay the delivery.
  */
 export function freeDeliveryPlan(m: MarketFacts, thinnest: { margin_bps: number; title?: string | null } | null): FreeDeliveryProposal | null {
   if (!hasFreeDelivery(m.code)) return null;
-  const planned = FREE_DELIVERY_FROM[m.code], bps = thinnest ? Math.floor(thinnest.margin_bps) : ORDER_MIN_MARGIN_BPS;
-  if (bps <= 0) return null;
-  const threshold = Math.max(planned, freeDeliveryFrom(m, Math.min(bps, ORDER_MIN_MARGIN_BPS)));
-  return { kind: "free_delivery", threshold_minor: threshold, planned_minor: planned, thinnest_margin_bps: thinnest ? bps : null, thinnest_title: thinnest?.title ?? null };
+  const planned = FREE_DELIVERY_FROM[m.code];
+  if (Math.floor((planned * ORDER_MIN_MARGIN_BPS) / 10000) < freeDeliveryNeed(m)) return null;
+  const bps = thinnest ? Math.floor(thinnest.margin_bps) : null, under = bps !== null && bps < ORDER_MIN_MARGIN_BPS;
+  return { kind: "free_delivery", threshold_minor: planned, planned_minor: planned, thinnest_margin_bps: bps, thinnest_title: under ? thinnest?.title ?? null : null, under_share: under };
 }
 
 const withUsd = (b: ThemedBundle, m: MarketFacts): BundleProposal => ({ ...b, items: b.items.map((i) => ({ listing_id: i.listing_id, title: i.title, quantity: i.quantity })),

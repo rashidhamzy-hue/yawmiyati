@@ -63,7 +63,7 @@ begin
  select o into x from jsonb_array_elements(lst->'offers') o where o->>'listing_id'=la::text;
  if x->>'problem'<>'saving_too_small' then raise exception 'A %',x; end if;
  select o into x from jsonb_array_elements(lst->'offers') o where o->>'listing_id'=lb::text;
- if x->>'problem' is not null or x->>'profit_usd'<>'11.57' or x->>'regular_minor'<>'11900' or x->>'required_usd'<>'3.76' or (x->>'live')::boolean then raise exception 'B %',x; end if;
+ if x->>'problem' is not null or x->>'profit_usd'<>'11.57' or x->>'regular_minor'<>'11900' or x->>'required_usd'<>'3.13' or (x->>'live')::boolean then raise exception 'B %',x; end if;
  select o into x from jsonb_array_elements(lst->'offers') o where o->>'listing_id'=lc::text;
  if x->>'problem'<>'under_supplier_minimum' then raise exception 'C %',x; end if;
 

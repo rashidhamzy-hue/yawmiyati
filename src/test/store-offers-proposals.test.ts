@@ -22,7 +22,9 @@ describe("offer proposals never lose money",()=>{
  it("keeps only quantity offers that are cheaper than singles and earn at least one single sale",()=>{
   // Every section, dear or cheap; the page's old deals are ignored, and the supplier's ready-made set gets none.
   const q=ladderProposals(shelf,sa);
-  expect(q.filter(x=>x.listing_id==="id-blender").map(x=>[x.quantity,x.price_minor])).toEqual([[2,26900],[3,37900]]);
+  // By product type (26 Dec 2026): a shelf organiser gets 2 and 3 pieces, a blender is one per home and gets none.
+  expect(q.filter(x=>x.listing_id==="id-rack").map(x=>[x.quantity,x.price_minor])).toEqual([[2,17900],[3,24900]]);
+  expect(q.some(x=>x.listing_id==="id-blender")).toBe(false);
   expect(q.some(x=>x.listing_id==="id-readyset")).toBe(false);
   for(const x of q){const l=shelf.find(s=>s.listing_id===x.listing_id)!;
    expect(x.price_minor).toBeLessThan(x.quantity*l.price_minor);
@@ -31,11 +33,11 @@ describe("offer proposals never lose money",()=>{
    expect(x.quantity*l.price_minor-x.price_minor).toBeGreaterThanOrEqual(Math.ceil(x.quantity*l.price_minor*0.05));}
  });
  it("never goes under Taager's minimum (owner rule): n pieces >= n x minimum, a set >= the pieces' minimums, a sale >= the regular minimum until proven",()=>{
-  // Two pieces at Taager's minimum of 140 leave no saving of 5% against 149: no deal at all.
-  expect(ladderProposals([L("oil","beauty",14900,7700,14000,1)],sa)).toEqual([]);
-  const r=ladderProposals([L("oil","beauty",14900,7700,13000,1)],sa);
+  // Two pieces at Taager's minimum of 94 leave no saving of 5% against 99: no deal at all.
+  expect(ladderProposals([L("oil","beauty",9900,5100,9400,1,{title:"زيت للشعر"})],sa)).toEqual([]);
+  const r=ladderProposals([L("oil","beauty",9900,5100,8600,1,{title:"زيت للشعر"})],sa);
   expect(r.length).toBeGreaterThan(0);
-  for(const q of r){expect(q.price_minor).toBeGreaterThanOrEqual(q.quantity*13000);expect(q.quantity*14900-q.price_minor).toBeGreaterThanOrEqual(Math.ceil(q.quantity*14900*0.05));}
+  for(const q of r){expect(q.price_minor).toBeGreaterThanOrEqual(q.quantity*8600);expect(q.quantity*9900-q.price_minor).toBeGreaterThanOrEqual(Math.ceil(q.quantity*9900*0.05));}
   // A set may not cost less than its two pieces' minimums.
   const sets=bundleProposals([L("blender","kitchen",14900,7700,14000,1,{title:"خلاط كهربائي"}),L("rack","organize",9900,5000,9000,2,{title:"رف تنظيم"})],sa);
   expect(sets).toEqual([]);
