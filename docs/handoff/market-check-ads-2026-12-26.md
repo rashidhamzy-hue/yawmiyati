@@ -11,7 +11,7 @@ For the 16 marked **new price**, check the new price, not the one on the page: i
 
 Prices are from the saved copy of 25 December. "Ready" products have no page until they are published (from 29 December).
 Check the seven products of the first ads first: they are marked **first**. Egypt comes last.
-**Updated 26 December by the pricing session.** The saved prices below did not change. When a store is switched to "delivery included" prices (`PRICING-V2.md`), the price with delivery is rounded up to the store's price style, so the shopper pays a little more. That total is in the new column.
+**Updated 26 December by the pricing session.** The saved prices below did not change. When a store is switched to "delivery included" prices (`PRICING-V2.md`), the price with delivery is rounded up to the store's price style, never by more than 3%. That total is in the new column.
 **Judge the verdict on "Total to check".** If a product passes only at the old total, write "passes only at" and that total: it can then not be advertised at the rounded price.
 In Egypt the new total counts the dearest delivery, 105 EGP; Cairo pays 10 EGP less.
 
@@ -22,15 +22,15 @@ Delivery that our shopper pays: 7,000 IQD per order.
 | Taager id | Product | State | Page today (IQD) | Price to check | Our total to the door | **Total to check** (new rounding) | Cheapest identical (shop, price + delivery, link) | Verdict |
 |---|---|---|---|---|---|---|---|---|
 | 16701 | Steam cleaner with 2 m hose (**first**) | on sale | 58,000 | 58,000 | 65,000 | **65,000** | | |
-| 13631 | Cordless window vacuum (**first**) | on sale | 49,500 | **new price** 55,500 | 62,500 | **63,000** | | |
-| 18243 | 3-in-1 magnetic wireless charger (**first**) | on sale | 56,500 | **new price** 61,500 | 68,500 | **69,000** | | |
-| 22442 | TAG electric vegetable processor, 5 discs | on sale | 68,500 | 68,500 | 75,500 | **76,000** | | |
+| 13631 | Cordless window vacuum (**first**) | on sale | 49,500 | **new price** 55,500 | 62,500 | **62,500** | | |
+| 18243 | 3-in-1 magnetic wireless charger (**first**) | on sale | 56,500 | **new price** 61,500 | 68,500 | **68,500** | | |
+| 22442 | TAG electric vegetable processor, 5 discs | on sale | 68,500 | 68,500 | 75,500 | **75,500** | | |
 | 13509 | Tyre inflator with power bank and torch | ready | 72,500 | **new price** 75,000 | 82,000 | **82,000** | | |
 | 17622 | Wall-mounted electric back scrubber | on sale | 65,500 | **new price** 69,000 | 76,000 | **76,000** | | |
-| 20664 | Dash cam with 4 lenses | on sale | 48,500 | **new price** 54,500 | 61,500 | **62,000** | | |
+| 20664 | Dash cam with 4 lenses | on sale | 48,500 | **new price** 54,500 | 61,500 | **61,500** | | |
 | 19012 | 4-in-1 car emergency kit | on sale | 69,000 | **new price** 72,000 | 79,000 | **79,000** | | |
-| 11963 | Multi-head pliers | on sale | 34,500 | **new price** 42,500 | 49,500 | **50,000** | | |
-| 23050 | 3 spray hair brushes | ready | 45,000 | **new price** 51,500 | 58,500 | **59,000** | | |
+| 11963 | Multi-head pliers | on sale | 34,500 | **new price** 42,500 | 49,500 | **49,500** | | |
+| 23050 | 3 spray hair brushes | ready | 45,000 | **new price** 51,500 | 58,500 | **58,500** | | |
 
 ## Saudi Arabia
 
@@ -38,16 +38,16 @@ Delivery that our shopper pays: 28 SAR per order.
 
 | Taager id | Product | State | Page today (SAR) | Price to check | Our total to the door | **Total to check** (new rounding) | Cheapest identical (shop, price + delivery, link) | Verdict |
 |---|---|---|---|---|---|---|---|---|
-| 16772 | RAF electric vegetable cutter (**first**) | on sale | 159 | 159 | 187 | **199** | | |
-| 4989 | Furniture lifter with 4 wheeled bases (**first**) | on sale | 109 | 109 | 137 | **149** | | |
+| 16772 | RAF electric vegetable cutter (**first**) | on sale | 159 | 159 | 187 | **189** | | |
+| 4989 | Furniture lifter with 4 wheeled bases (**first**) | on sale | 109 | 109 | 137 | **139** | | |
 | 21983 | TAG hand steam cleaner, 1000 W (**first**) | on sale | 149 | 149 | 177 | **179** | | |
-| 22517 | Cordless spinning spray mop (**first**) | on sale | 209 | 209 | 237 | **249** | | |
+| 22517 | Cordless spinning spray mop (**first**) | on sale | 209 | 209 | 237 | **239** | | |
 | 20023 | Rechargeable nose and ear trimmer | on sale | 119 | 119 | 147 | **149** | | |
 | 18150 | Blackhead vacuum, 6 heads | on sale | 149 | 149 | 177 | **179** | | |
-| 4319 | Mini hand sewing machine | on sale | 139 | 139 | 167 | **179** | | |
+| 4319 | Mini hand sewing machine | on sale | 139 | 139 | 167 | **169** | | |
 | 19466 | Cordless washer gun, 2 batteries, foam tank | ready | 169 | 169 | 197 | **199** | | |
-| 19705 | Rechargeable desk range hood | on sale | 179 | 179 | 207 | **229** | | |
-| 21799 | Magnetic remote holder | on sale | 129 | 129 | 157 | **179** | | |
+| 19705 | Rechargeable desk range hood | on sale | 179 | 179 | 207 | **209** | | |
+| 21799 | Magnetic remote holder | on sale | 129 | 129 | 157 | **159** | | |
 
 ## Egypt
 
@@ -68,4 +68,4 @@ Delivery that our shopper pays: about 100 (95 to 105) EGP per order.
 
 Write the answers in the two empty columns, or in `docs/handoff/market-check-verdicts-ads-2027-01.md`.
 
-After a pass: the new price goes live. After a fail: the price goes down if the profit floor allows it, else the product leaves the ads list and a reserve takes its place (Saudi Arabia: 21178, 179 SAR on the page, 207 to the door, 229 with the new rounding).
+After a pass: the new price goes live. After a fail: the price goes down if the profit floor allows it, else the product leaves the ads list and a reserve takes its place (Saudi Arabia: 21178, 179 SAR on the page, 207 to the door, 209 with the new rounding).

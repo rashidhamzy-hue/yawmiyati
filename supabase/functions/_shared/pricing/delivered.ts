@@ -1,6 +1,6 @@
 // Delivery-included prices (owner, 26 Dec 2026). Pure, integer minor units, shared by the storefront and the order server.
 //
-//   shown price  = the product price + the store's delivery fee, rounded UP to the market's price style
+//   shown price  = the product price + the store's delivery fee, rounded UP to the market's price style, by at most 3%
 //   base price   = shown price - that fee: what the order charges for the product itself
 //   order total  = base prices + ONE delivery fee = shown prices - the fee of every product after the first
 //
@@ -12,23 +12,33 @@ import { deliveredOn, type PriceMarket } from "./switch.ts";
 /** The fee inside a shown price. Egypt's depends on the governorate, so it is the dearest one; the cart takes the difference off. */
 export const FEE_IN_PRICE: Record<PriceMarket, number> = { sa: 2800, ae: 1900, om: 3000, eg: 10500, iq: 7000000 };
 
-/** A market's price style: the endings a price may have inside each `period`, in minor units, smallest first. */
+/** A market's price style (owner, 26 Dec 2026): the endings a price may have inside each `period`, in minor units, smallest first. */
 const STYLE: Record<PriceMarket, { period: number; endings: readonly number[] }> = {
-  sa: { period: 5_000, endings: [2_900, 4_900] }, //          79, 99, 129, 149, 179, 199 …
-  ae: { period: 10_000, endings: [4_900, 6_900, 9_900] }, //  49, 69, 99, 149, 169, 199 …
-  eg: { period: 1_000, endings: [900] }, //                   … 289, 299, 309
-  om: { period: 1_000, endings: [900] }, //                   5.900, 6.900
-  iq: { period: 1_000_000, endings: [0] }, //                 32,000, 33,000
+  sa: { period: 1_000, endings: [900] }, //        99, 109, 119, 129 …
+  ae: { period: 1_000, endings: [900] }, //        99, 109, 119, 129 …
+  eg: { period: 1_000, endings: [900] }, //        289, 299, 309 …
+  om: { period: 1_000, endings: [500, 900] }, //   5.500, 5.900, 6.500 …
+  iq: { period: 500_000, endings: [0] }, //        32,000, 32,500 …
 };
-/** The first price of the market's style that is not under `minor`. */
-export function roundUp(market: PriceMarket, minor: number): number {
-  if (!Number.isSafeInteger(minor) || minor <= 0) throw Error("invalid_minor_amount");
+/** Rounding never raises a price by more than this (owner, 26 Dec 2026). */
+export const MAX_RAISE_BPS = 300;
+/** The first price of the market's style that is not under `minor`, however far it is. */
+function styleFrom(market: PriceMarket, minor: number): number {
   const { period, endings } = STYLE[market], from = Math.floor(minor / period) * period;
   for (const start of [from, from + period]) for (const e of endings) if (start + e >= minor && start + e > 0) return start + e;
   throw Error("no_price_style");
 }
+/**
+ * Up to the market's style, by at most 3%. When the next price of the style is further away, the exact amount stays: never a
+ * step in between, so a rounded price that is read again is not raised again.
+ */
+export function roundUp(market: PriceMarket, minor: number): number {
+  if (!Number.isSafeInteger(minor) || minor <= 0) throw Error("invalid_minor_amount");
+  const styled = styleFrom(market, minor);
+  return (styled - minor) * 10000 <= minor * MAX_RAISE_BPS ? styled : minor;
+}
 /** The next price of the style above / the last one under `minor` (null when there is none). */
-export const styleAbove = (market: PriceMarket, minor: number): number => roundUp(market, minor + 1);
+export const styleAbove = (market: PriceMarket, minor: number): number => styleFrom(market, minor + 1);
 export function styleBelow(market: PriceMarket, minor: number): number | null {
   const { period, endings } = STYLE[market], from = Math.floor(minor / period) * period;
   for (const start of [from, from - period]) for (const e of [...endings].reverse()) if (start + e < minor && start + e > 0) return start + e;
