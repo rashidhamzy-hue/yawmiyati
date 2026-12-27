@@ -8,6 +8,7 @@ import type { CompetitorEvidence } from "./economics.ts";
 import type { OfferRow } from "./woo-normalize.ts";
 import type { FieldMapping } from "./catalog-analysis.ts";
 import { ARABIC_VOICE, languageFindings, type RuleMarket } from "./language-rules.ts";
+import { PHOTO_HONESTY_ISSUES, photoHonesty } from "./photo-honesty.ts";
 
 const plain = (html: string | null, max: number) => (html ?? "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/\s+/g, " ").trim().slice(0, max);
 const isRec = (v: unknown): v is Record<string, unknown> => !!v && typeof v === "object" && !Array.isArray(v);
@@ -262,7 +263,7 @@ const POLICY_QUESTION = /الدفع|التوصيل|الشحن|الاسترجاع
 /** Problems that keep a page off the store until it is rewritten (the publish step checks `needs_fix`). */
 export const BLOCKING_ISSUES = ["missing_title", "missing_description", "banned_wording_present", "price_in_text", "wrong_dialect", "spelling", "unsupported_number", "unsupported_claim",
   "mentions_sources", "warranty_claim", "title_promo_words", "title_keyword_stuffing", "layout_benefit_line", "layout_bullets", "layout_faq", "layout_wall_of_text",
-  "set_pieces_missing", "title_hides_set_piece", "set_piece_unclear"] as const;
+  "set_pieces_missing", "title_hides_set_piece", "set_piece_unclear", ...PHOTO_HONESTY_ISSUES] as const;
 
 /**
  * Validates a page draft. With `strict` (market + the source facts the writer was given) it also enforces the fixed
@@ -332,6 +333,8 @@ export function parseContent(raw: unknown, strict?: { market: RuleMarket; source
     const known = new Set(numbersIn(source));
     const invented = [...new Set(numbersIn(all))].filter((n) => !known.has(n) && !["1", "2", "3"].includes(n));
     if (invented.length) { out.issues.push("unsupported_number"); out.removed_claims.push("numbers not in the source: " + invented.slice(0, 6).join(", ")); }
+    // What looking at the photos of 445 live pages taught (27 Dec 2026).
+    for (const h of photoHonesty(latinDigits(all), latinDigits(strict.sourceText), { title: out.title, search: latinDigits([out.seo.title, out.seo.meta_description, ...out.seo.keywords].join(" ")) })) { out.issues.push(h.issue); out.language_notes.push(h.note); }
     const claim = norm(all).match(CLAIMS);
     if (claim && !source.includes(claim[0].toLowerCase())) { out.issues.push("unsupported_claim"); out.removed_claims.push("claim not in the source: " + claim[0]); }
     const t = norm(out.title), words = t.split(/\s+/).filter((w) => w.length >= 3);

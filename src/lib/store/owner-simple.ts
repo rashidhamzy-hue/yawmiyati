@@ -36,6 +36,8 @@ export type Task = {
   href: string | null;
   /** For "missing": how many products the last nightly check found missing. */
   count?: number;
+  /** What happens next, as its own short sentence after the task (and its link). */
+  next?: string;
 };
 
 export const taagerUrl = (m: MarketCode) => "https://taager.com/" + m;
@@ -63,7 +65,7 @@ export function buildTasks(stores: StoreRead[]): { tasks: Task[]; more: number }
   for (const s of stores) if (linkBroken(s.home)) all.push({ key: "link:" + s.market, kind: "link", market: s.market, href: taagerUrl(s.market), button: "Open Taager",
     text: `${STORE_NAME[s.market]}: Taager's link to the order site is broken, so orders would not reach Taager; link the store in Taager again.` });
   // 4. Products the order site does not hold yet.
-  for (const s of stores) { const n = missingCount(s.home); if (n > 0) all.push({ key: "missing:" + s.market, kind: "missing", market: s.market, href: taagerUrl(s.market), button: "Copy block", count: n,
+  for (const s of stores) { const n = missingCount(s.home); if (n > 0) all.push({ key: "missing:" + s.market, kind: "missing", market: s.market, href: taagerUrl(s.market), button: "Copy block", count: n, next: "Hidden from shoppers until added.",
     text: `${STORE_NAME[s.market]}: ${n} ${plural(n, "product is", "products are")} missing from the order site; copy the block, then paste it into "Taager add all" on` }); }
   return { tasks: all.slice(0, 3), more: Math.max(0, all.length - 3) };
 }
@@ -77,6 +79,28 @@ export function linkBroken(home: OwnerHome | null): boolean {
 export function missingCount(home: OwnerHome | null): number {
   const site = home?.order_site;
   return site && !site.refused ? (site.missing?.length ?? 0) : 0;
+}
+
+/**
+ * What is left for Claude of a failed "nightly order_site" check; null when nothing is. The nightly step writes its
+ * parts as one text, "failed: <products>; <Taager link>; <n> back on the store", cut at 300 characters
+ * (_shared/learn/daily.ts and woo-site.ts, woo_site_apply). A part the owner already has as a task, a part that is fine,
+ * and a part the same check reports to Claude by itself are taken out; any other text (the site could not be read) stays.
+ */
+export function orderSiteForClaude(detail: string, home: OwnerHome): string | null {
+  const site = home.order_site;
+  // Without the check's own record there is no task either, so the text is all anyone has: Claude gets it whole.
+  if (!site) return detail;
+  const cut = detail.length >= 300;
+  const parts = detail.replace(/^failed:\s*/, "").split("; ").map((x) => x.trim()).filter(Boolean);
+  const told = [site.detail, site.hooks?.detail].filter((x): x is string => !!x);
+  const covered = (part: string, last: boolean) =>
+    (!site.refused && /^\d+ product\(s\) not on the order site\b/.test(part)) // the "missing" task
+    || (linkBroken(home) && /^no (ACTIVE )?Taager order hook\b/.test(part)) // the "link" task
+    || /^all \d+ products are on the order site$/.test(part) || /^1 active Taager order hook\b/.test(part) || /^\d+ back on the store$/.test(part) // fine
+    || told.some((t) => t === part || (cut && last && t.startsWith(part))); // a task, or its own line below
+  const left = parts.filter((part, i) => !covered(part, i === parts.length - 1));
+  return left.length ? left.join("; ") : parts.length ? null : detail;
 }
 
 /** Split the ids into blocks the "Taager add all" bookmark accepts: "ym:<country>:<ids>", at most 50 ids each. */
@@ -129,7 +153,11 @@ export function claudeProblems(stores: StoreRead[]): string[] {
     const name = STORE_NAME[s.market], h = s.home;
     for (const f of s.failed) out.push(`${name}: ${f}`);
     if (!h) continue;
-    if (h.health && !h.health.ok) for (const r of h.health.results.filter((x) => !x.ok)) out.push(`${name}: check "${r.name}" failed: ${r.detail}`);
+    if (h.health && !h.health.ok) for (const r of h.health.results.filter((x) => !x.ok)) {
+      // Missing products and a broken Taager link are the owner's tasks: never repeated here.
+      const detail = r.name === "nightly order_site" ? orderSiteForClaude(r.detail, h) : r.detail;
+      if (detail !== null) out.push(`${name}: check "${r.name}" failed: ${detail}`);
+    }
     const sp = h.store_speed;
     if (sp && sp.visible !== false && !sp.ok) out.push(`${name}: store speed needs attention (${sp.failed_24h} page loads without products in 24 hours${sp.last_error ? "; last error: " + sp.last_error : ""})`);
     const site = h.order_site;
