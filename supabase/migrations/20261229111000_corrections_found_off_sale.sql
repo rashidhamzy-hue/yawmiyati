@@ -1,5 +1,5 @@
 -- Page corrections session, 27 December 2026: products this session found unsafe, not proven genuine, or impossible to show honestly
--- (docs/handoff/CORRECTIONS-2026-12-27.md). Apart from the eight decided by the owner's advisor (20261229100000).
+-- (docs/handoff/CORRECTIONS-2026-12-27.md). Apart from the eight decided by the owner's advisor (20261229110000).
 -- Apply on 29 December, after the owner's message to start. Running it twice changes nothing.
 do $$
 declare r record; v uuid[];

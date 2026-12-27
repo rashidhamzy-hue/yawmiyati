@@ -16,16 +16,16 @@ begin
     if (select count(*) from public.brain_listings where store_code = s and sku like 'OFFT%') <> 15 then raise exception 'test products %: %', s, res; end if;
   end loop;
 end $$;
-\ir ../supabase/migrations/20261229100000_corrections_8_off_sale.sql
-\ir ../supabase/migrations/20261229101000_corrections_found_off_sale.sql
+\ir ../supabase/migrations/20261229110000_corrections_8_off_sale.sql
+\ir ../supabase/migrations/20261229111000_corrections_found_off_sale.sql
 do $$
 begin
   if (select count(*) from public.brain_listings b join want w on (w.store, w.id) = (b.store_code, b.taager_product_id) where b.sku like 'OFFT%' and b.paused->>'kind' = 'retired') <> 14 then raise exception 'not all of them are off sale'; end if;
   if (select count(*) from public.brain_listings b where b.sku like 'OFFT%' and b.paused is not null) <> 14 then raise exception 'another product was touched'; end if;
   insert into seen select 'after', jsonb_agg(to_jsonb(b) order by b.store_code, b.sku) from public.brain_listings b where b.sku like 'OFFT%';
 end $$;
-\ir ../supabase/migrations/20261229100000_corrections_8_off_sale.sql
-\ir ../supabase/migrations/20261229101000_corrections_found_off_sale.sql
+\ir ../supabase/migrations/20261229110000_corrections_8_off_sale.sql
+\ir ../supabase/migrations/20261229111000_corrections_found_off_sale.sql
 do $$
 begin
   if (select v from seen) is distinct from (select jsonb_agg(to_jsonb(b) order by b.store_code, b.sku) from public.brain_listings b where b.sku like 'OFFT%') then raise exception 'a second run changed something'; end if;
