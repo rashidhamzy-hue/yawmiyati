@@ -47,7 +47,7 @@ A quick look at all 1,869 (contact sheets, small pictures), then about 60 doubtf
 
 **Tested on the local database only:** `docs/main-pictures-test.sql` (the function) and `scripts/prep/mainpics-localtest.py` (all published products with their real pictures: off sale, both correction lists, main pictures, extra pictures, everything twice). Right product, right picture, nothing else changed, no picture twice, none left out in the first run, the second run changed nothing. Products with one picture, before and after all steps: om 59 to 23, ae 52 to 23, eg 193 to 50, iq 147 to 50, sa 697 to 155. The test found one fault: sa 13525 went back and forth between a correction list and this one, because its picture shows one measuring cup and the correction said two. The sentence is now right in `corrections-2/6-sa-1.sql` and `corrections-2/c07.json`. The page texts in this test are made up; the real pages were tested by the corrections session. Not tested: the real database.
 
-**Pictures to upload:** `pictures-gallery/uploads/main-1.json` (607) and `session-22/pictures/main-1.json` (6), result at the end of this log.
+**Pictures to upload:** `pictures-gallery/uploads/main-1.json` (607) and `session-22/pictures/main-1.json` (6).
 
 ## Steps for 29 December: the one list
 This replaces the lists in `CORRECTIONS-2-2026-12-27.md`, `CORRECTIONS-2026-12-27.md` and `PICTURES-2026-12-26.md`. Only after the egress reset and the owner's message to start. Everything through "Staging SQL", one at a time, never between 03:15 and 04:05 UTC. Staging SQL does not show what a list answers, so count after each store.
@@ -94,3 +94,6 @@ This replaces the lists in `CORRECTIONS-2-2026-12-27.md`, `CORRECTIONS-2026-12-2
 ## Edits needed in files of other pull requests (not made)
 - `.github/workflows/commerce-checks.yml`: run `main-pictures` in the job `database`.
 - `CLAUDE.md`: the order "off sale, corrections, main pictures, extra pictures".
+
+## Merged and uploaded (27 December 2026)
+Pull request 828 is merged. "Studio pictures upload" stored `session-22/pictures/main-1.json` (6 of 6) and `pictures-gallery/uploads/main-1.json` (607 of 607), 0 failed. Step 0 is done for this session. No database write was made.
