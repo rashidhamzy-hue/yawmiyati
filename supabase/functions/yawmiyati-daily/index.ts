@@ -15,6 +15,7 @@
 //   site_probe  a read-only look at the store's order site: newest products, bin, webhooks, health (scheduler secret only).
 //   order_status  reads the statuses of orders that changed on the store's order site (scheduler secret only). DARK:
 //             nothing schedules it, and it answers "checkout_off" while order submission is off (docs/handoff/ORDER-STATUS.md).
+//   after_sync  the work after one store's Taager sync: prices, offers, deal list, daily offers (scheduler secret only).
 //   audit     the price audit of every live product (scheduler secret only; see scripts/price-audit.ts).
 //   smoke     the live smoke test: one cheap real AI call per kind of answer (deploy workflow, scheduler, owner button).
 // It never publishes or switches a flag. It spends AI money only to refresh stale shop prices, inside the daily cap.
@@ -35,6 +36,7 @@ import { syncOrderStatuses } from "../_shared/order/order-status.ts";
 import { knownModel } from "../_shared/brain/anthropic.ts";
 import { runSmoke } from "../_shared/brain/smoke.ts";
 import { recheckLivePictures } from "../_shared/brain/picture-recheck.ts";
+import { afterSync } from "../_shared/learn/after-sync.ts";
 import { loadMarket, loadMarketStrict } from "../_shared/brain/taager-facts.ts";
 import { FIXTURE_WOO_ORDERS } from "../_shared/learn/fixtures/woo-orders.ts";
 import { fixturesAllowed } from "../_shared/learn/fixtures/flag.ts";
@@ -195,6 +197,13 @@ Deno.serve(async (req) => {
       const inp = await db.rpc<DailyInputs>("brain_daily_offer_inputs", { p_store: store });
       if (!inp?.today) return json({ error: "not available" }, 200);
       return json(await topUpDailyToday(db, store, m, inp.today), 200);
+    }
+    if (body.action === "after_sync") {
+      // Scheduler only (taager_after_sync_tick): one store, one finished import.
+      if (!byCron) return json({ error: "unauthorized" }, 401);
+      const batch = (body as { batch?: unknown }).batch;
+      if (typeof batch !== "string" || !/^[0-9a-f-]{36}$/i.test(batch)) return json({ error: "batch_required" }, 400);
+      return json(await afterSync(db, store, (await loadMarketStrict(db, store)).m, batch), 200);
     }
     if (body.action === "reprice") {
       // Scheduler secret only: the daily loop's price step on its own (proposals for the owner; dry run saves nothing).

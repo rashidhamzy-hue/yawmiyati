@@ -27,6 +27,7 @@ import { loadMarket, MARKET_FACTS_UNREADABLE, rulesBrief } from "../brain/taager
 import { refreshStaleResearch } from "./research-refresh.ts";
 import { refreshResellerPrices } from "./reseller-prices.ts";
 import { checkPages, integrityNote, type IntegrityRow, type PageIntegrity, type SqlIntegrity } from "./page-integrity.ts";
+import { saveDealList } from "./after-sync.ts";
 import { auditPrices, type AuditInput, type AuditResult } from "../brain/price-audit.ts";
 
 export type DailyDeps = {
@@ -207,6 +208,9 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     const rows = await d.db.rpc<IntegrityRow[]>("store_page_integrity_rows", { p_store: d.market });
     return await checkPages(Array.isArray(rows) ? rows : [], f, (d.now ?? Date.now)() + 20_000, d.now ?? Date.now);
   })());
+
+  // 7a. The deal list (brain/deal-list.ts): what to push today, best first. The daily offers below read it.
+  await attempt("deal_list", async () => { const r = await saveDealList(d.db, d.market, m, now); steps.deal_list = `${r.listed} of ${r.of} products`; }, undefined);
 
   // 7b. Daily offers: measure yesterday's, propose tomorrow's (8-12 from real economics; fewer when fewer are real, never padded).
   //     They go live at midnight in the market's own time zone: those passing every check by the rules, the rest after "Approve all".
@@ -440,7 +444,7 @@ export async function topUpDailyToday(db: Db, market: Market, m: MarketFacts, to
   return { had, proposed: proposals.length, saved, approved: auto?.enabled === true ? Number(auto.approved) || 0 : null };
 }
 
-export async function proposeStandingOffers(db: Db, market: Market, m: MarketFacts, save = true): Promise<{ summary: string; rows: Record<string, unknown>[]; saved: number; note?: string }> {
+export async function proposeStandingOffers(db: Db, market: Market, m: MarketFacts, save = true): Promise<{ summary: string; rows: Record<string, unknown>[]; saved: number; taken_off?: number; note?: string }> {
   const inp = await db.rpc<{ listings?: unknown; facts?: { taager_discounts_proven?: unknown }; thinnest?: { margin_bps?: unknown; title?: unknown } | null }>("brain_offer_inputs_core", { p_store: market });
   const offerListings = (Array.isArray(inp?.listings) ? inp.listings : []).filter((l): l is OfferListing => !!l && typeof l === "object"
     && typeof (l as OfferListing).listing_id === "string" && Number.isSafeInteger((l as OfferListing).price_minor) && Number.isSafeInteger((l as OfferListing).cost_minor));
@@ -478,7 +482,7 @@ export async function proposeStandingOffers(db: Db, market: Market, m: MarketFac
   const rules = await db.rpc<{ enabled?: boolean; approved?: number; refused?: number; waiting_on_product?: number; taken_off?: number }>("brain_offers_apply_rules", { p_store: market });
   const takenOff = Number(rules?.taken_off) || 0;
   const approved = rules?.enabled ? `, ${Number(rules.approved) || 0} approved by the rules, ${Number(rules.refused) || 0} refused, ${Number(rules.waiting_on_product) || 0} waiting on their product${takenOff ? `, ${takenOff} live offer(s) taken off (their numbers no longer hold)` : ""}` : "";
-  return { summary: `${rows.length} worked out, ${saved} new or changed${approved}${retired ? `, ${retired} set(s) off theme taken off` : ""}`, rows, saved, note };
+  return { summary: `${rows.length} worked out, ${saved} new or changed${approved}${retired ? `, ${retired} set(s) off theme taken off` : ""}`, rows, saved, taken_off: takenOff + retired, note };
 }
 
 /**
@@ -531,6 +535,9 @@ export function offerChunks<T extends Record<string, unknown>>(rows: T[], size =
   return out;
 }
 
+/** Hidden only because of its price: another price can bring it back, so it keeps being priced. */
+export const PRICE_REASONS: ReadonlySet<string> = new Set(["margin_below_floor", "below_supplier_cost", "under_supplier_minimum", "over_supplier_maximum", "margin_below_share"]);
+
 /**
  * Price proposals for every live product from Taager's current cost and the saved shop prices (no AI, no search).
  * Used by the daily loop and by the scheduler-only action "reprice" (dry run returns the rows without saving).
@@ -540,7 +547,7 @@ export async function proposeReprices(db: DailyDeps["db"], market: string, m: Ma
   const out: Record<string, unknown>[] = [];
   const res = { changes: 0, pauses: 0, examples: [] as { title: string; reason: string }[], rows: [] as Record<string, unknown>[], flexible: [] as { listing_id: string; reason: FlexibleReason }[] };
   // A pack folded into its product's card (in_family) keeps being priced: its price is the card's "N for X".
-  const live = listings.filter((l) => l.hidden_reason === null || l.hidden_reason === "in_family" || l.hidden_reason === "margin_below_floor" || l.hidden_reason === "below_supplier_cost");
+  const live = listings.filter((l) => l.hidden_reason === null || l.hidden_reason === "in_family" || PRICE_REASONS.has(l.hidden_reason));
   if (!live.length) return res;
   const evidence = new Map<string, CompetitorEvidence[]>(), maxPrice = new Map<string, number>();
   for (let i = 0; i < live.length; i += 80) {
@@ -562,7 +569,7 @@ export async function proposeReprices(db: DailyDeps["db"], market: string, m: Ma
   const cases: LevelCase[] = live.map((l) => { const n = ask(l, "normal"), f = ask(l, "flexible"), d = n.decision;
     return { id: l.listing_id, normal: answer(l, n), flexible: answer(l, f), delivery_fee_minor: m.shippingMinor, owner_price: l.pricing?.owner_price === true,
       market_door_minor: d.state === "priced" && d.competitor_basis === "exact" && d.competitor_cheapest_minor != null ? d.competitor_cheapest_minor : null }; });
-  const flexible = new Map<string, FlexibleReason>(chooseFlexible(cases, live.filter((l) => l.hidden_reason === null || l.hidden_reason === "margin_below_floor").length).map((c) => [c.id, c.reason]));
+  const flexible = new Map<string, FlexibleReason>(chooseFlexible(cases, live.filter((l) => l.hidden_reason === null || (PRICE_REASONS.has(l.hidden_reason) && l.hidden_reason !== "below_supplier_cost")).length).map((c) => [c.id, c.reason]));
   res.flexible = [...flexible].map(([listing_id, reason]) => ({ listing_id, reason }));
   // The mark follows the choice even when the price itself does not move (a product that left the level loses it).
   if (save && (flexible.size || live.some((l) => savedLevel(l.pricing) === "flexible")))

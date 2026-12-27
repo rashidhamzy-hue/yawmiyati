@@ -22,7 +22,7 @@ begin
   ('sa','FIXREJ',900000310,0,'product','rejected before',jsonb_build_object('financials',fin),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img1))),fin);
  insert into public.brain_product_analysis(run_id,store_code,product_id,variation_id,title,offer_kind,stage,score,decision,content,owner_decision) values
   (r,'sa',900000301,0,'a','single','selected',9,'{"state":"priced","price_minor":14900,"delivery_included":true}',format(tpl,'خلاط','kitchen','blender')::jsonb,'approved'),
-  (r,'sa',900000302,0,'b','single','selected',7,'{"state":"priced","price_minor":12900}',format(tpl,'رف','organize','rack')::jsonb,'approved'),
+  (r,'sa',900000302,0,'b','single','selected',7,'{"state":"priced","price_minor":14500}',format(tpl,'رف','organize','rack')::jsonb,'approved'),
   (r,'sa',900000310,0,'rejected before','single','selected',1,'{"state":"priced","price_minor":12900}',format(tpl,'مرفوض','home','no')::jsonb,'rejected');
  perform set_config('request.jwt.claim.sub',u::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'role','authenticated')::text,true);

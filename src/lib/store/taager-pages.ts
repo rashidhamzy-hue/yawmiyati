@@ -32,7 +32,8 @@ export function preparePages(input: string | unknown): PreparedPages[] {
 
 /** Taager's best-seller and featured lists (sync v6, 5 Dec 2026): SKUs in Taager's order, per market. A demand signal for
  * choosing products; never shown to shoppers. Lists with no SKU are dropped here (the database also keeps the old list). */
-export type TaagerSectionKey = "best_seller" | "featured";
+/** The two known lists, and since sync v8 any other product list the button met ("list:<name>"). */
+export type TaagerSectionKey = "best_seller" | "featured" | `list:${string}`;
 export type PreparedSections = { market: MarketCode; sections: Partial<Record<TaagerSectionKey, { skus: string[]; read_at: string | null }>> };
 const SECTION_KEYS: TaagerSectionKey[] = ["best_seller", "featured"];
 export function prepareSections(input: string | unknown): PreparedSections[] {
@@ -45,12 +46,37 @@ export function prepareSections(input: string | unknown): PreparedSections[] {
     const per = (all as Record<string, unknown>)[market];
     if (!per || typeof per !== "object" || Array.isArray(per)) continue;
     const sections: PreparedSections["sections"] = {};
-    for (const key of SECTION_KEYS) {
+    const others = Object.keys(per).filter((k): k is `list:${string}` => /^list:[a-z0-9_-]{1,60}$/.test(k)).slice(0, 20);
+    for (const key of [...SECTION_KEYS, ...others]) {
       const s = (per as Record<string, unknown>)[key] as { skus?: unknown; read_at?: unknown } | undefined;
       const skus = Array.isArray(s?.skus) ? [...new Set(s!.skus.filter((x): x is string => typeof x === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(x)))].slice(0, 1000) : [];
       if (skus.length) sections[key] = { skus, read_at: typeof s?.read_at === "string" && !Number.isNaN(Date.parse(s.read_at)) ? s.read_at : null };
     }
     if (Object.keys(sections).length) out.push({ market, sections });
+  }
+  return out;
+}
+
+/** Names and addresses of the other lists, banners, offers and campaign pages the button met (sync v8). Addresses only: no
+ * query, no code, nothing about the account; the button and the database check the same. */
+export type TaagerPlace = { path: string; kind: "list" | "banner" | "offers" | "page"; name: string; products: number };
+export type PreparedPlaces = { market: MarketCode; places: TaagerPlace[] };
+const PRIVATE_WORD = /auth|token|login|logout|otp|password|wallet|payout|withdraw|payment|bank|transaction|kyc|profile|account|user|phone|email|notification|order/i;
+export function preparePlaces(input: string | unknown): PreparedPlaces[] {
+  let data: unknown = input;
+  if (typeof input === "string") { try { data = JSON.parse(input); } catch { return []; } }
+  const all = data && typeof data === "object" ? (data as { places?: unknown }).places : null;
+  if (!all || typeof all !== "object" || Array.isArray(all)) return [];
+  const out: PreparedPlaces[] = [];
+  for (const market of MARKETS) {
+    const rows = (all as Record<string, unknown>)[market], places: TaagerPlace[] = [];
+    for (const x of Array.isArray(rows) ? (rows as Record<string, unknown>[]) : []) {
+      const path = typeof x?.path === "string" ? x.path : "", kind = x?.kind;
+      if (!/^\/[A-Za-z0-9\u0600-\u06FF/_.~-]{1,200}$/.test(path) || PRIVATE_WORD.test(path) || /[A-Za-z0-9_-]{32,}/.test(path) || places.some((p) => p.path === path)) continue;
+      if (kind !== "list" && kind !== "banner" && kind !== "offers" && kind !== "page") continue;
+      places.push({ path, kind, name: typeof x.name === "string" ? x.name.slice(0, 160) : "", products: Number.isSafeInteger(x.products) ? (x.products as number) : 0 });
+    }
+    if (places.length) out.push({ market, places: places.slice(0, 200) });
   }
   return out;
 }
@@ -72,6 +98,7 @@ export function taagerPagesClient(origin: string, publicKey: string, token: stri
   return {
     importPages: (p: PreparedPages) => rpc<PagesImportResult>("taager_pages_import", { p_store: p.market, p_pages: p.pages, p_facts: p.facts }),
     importSections: (s: PreparedSections) => rpc<Record<string, number | string>>("taager_sections_import", { p_store: s.market, p_sections: s.sections }),
+    importPlaces: (p: PreparedPlaces) => rpc<number>("taager_places_import", { p_store: p.market, p_places: p.places }),
     overview: (m: MarketCode) => rpc<RulesOverview>("taager_facts_overview", { p_store: m }),
     decide: (m: MarketCode, id: string, decision: "confirmed" | "rejected") => rpc<Record<string, number>>("taager_fact_decide", { p_store: m, p_fact: id, p_decision: decision }),
     versions: (m: MarketCode, path: string) => rpc<{ version: number; title: string; read_at: string | null; imported_at: string; text: string }[]>("taager_page_versions", { p_store: m, p_path: path }),

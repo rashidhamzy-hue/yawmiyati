@@ -84,15 +84,16 @@ begin
 
  perform public.brain_set_discounts_proven('sa',true); perform public.brain_set_discounts_proven('sa',false);
 
+ update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','94') where market='sa' and sku='FIXD';
  -- 7. Themed set of three with its theme and tagline; add-on figure reported beside the full-cost figure.
  perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','bundle','slug','routine-kitchen-prep-3','title','تجهيز المطبخ بسهولة','price_minor',33900,
    'meta',jsonb_build_object('theme','kitchen-prep','tagline','تحضير أسرع وترتيب أسهل'),
    'items',jsonb_build_array(jsonb_build_object('listing_id',la,'quantity',1),jsonb_build_object('listing_id',lb,'quantity',1),jsonb_build_object('listing_id',ld,'quantity',1)))));
  select id into ob from public.store_offers where store_code='sa' and slug='routine-kitchen-prep-3';
  select * into st from public.store_offer_state('sa') o where o.id=ob;
- -- 339 is at or above the pieces' minimums (140+90+105 = 335) and under their prices (357).
- -- full: 33900-(7700+5000+10000)=11200, VAT 1680 -> 9520; add-on price on A (7500): 11400, VAT 1710 -> 9690; two parcels: 9520-2800.
- if st.profit_full_minor<>9520 or st.profit_taager_minor<>9690 or st.profit_if_split_minor<>6720 or st.problem is not null then raise exception 'themed set %',to_jsonb(st); end if;
+ -- 339 is at or above the pieces' minimums (140+90+105 = 335) and under their prices (357). D costs 94 since 27 Dec 2026: at 100 it kept under 12.5% and is not shown.
+ -- full: 33900-(7700+5000+9400)=11800, VAT 1770 -> 10030; add-on price on A (7500): 12000, VAT 1800 -> 10200; two parcels: 10030-2800.
+ if st.profit_full_minor<>10030 or st.profit_taager_minor<>10200 or st.profit_if_split_minor<>7230 or st.problem is not null then raise exception 'themed set %',to_jsonb(st); end if;
  perform public.brain_offer_decide('sa',ob,'approved');
  if public.public_store_offers('sa')->'bundles'->0->>'tagline'<>'تحضير أسرع وترتيب أسهل' then raise exception 'tagline %',public.public_store_offers('sa')->'bundles'; end if;
 

@@ -80,14 +80,16 @@ begin
  if pg->'quantity_offers'<>'[{"quantity":2,"price_minor":25900}]'::jsonb then raise exception 'approved quantity offer %',pg->'quantity_offers'; end if;
  if not (select offer from public.public_catalog('sa') where listing_id=la) then raise exception 'offer flag'; end if;
 
- -- 5. Supplier raises the cost of A to 135: 2 for 259 would lose money -> that offer vanishes; the product stays. The set
- --    (22900 - 18500 = 4400, VAT 660 -> 3740: 16% of 229; two parcels 940) stays too. A now earns 7% of its price, so an order of
- --    400 made of A alone would not pay the delivery: the amount is hidden until the nightly step moves it up.
- update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','135') where market='sa' and sku='FIXA';
+ -- 5. Supplier raises the cost of A to 124: 2 for 259 earns under the floor -> that offer vanishes; the product stays (16%).
+ --    The set (22900 - 17400 = 5500, VAT 825 -> 4675: 20% of 229) stays too, and so does free delivery.
+ update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','124') where market='sa' and sku='FIXA';
  pg:=public.public_product_page('sa',sa); pub:=public.public_store_offers('sa');
  if pg is null or pg->'quantity_offers'<>'[]'::jsonb then raise exception 'quantity offer not re-checked %',pg->'quantity_offers'; end if;
  if jsonb_array_length(pub->'bundles')<>1 then raise exception 'a safe set was dropped %',pub; end if;
- if pub->'free_delivery'<>'null'::jsonb then raise exception 'free delivery kept at an amount that loses %',pub; end if;
+ if (pub->'free_delivery'->>'threshold_minor')::bigint<>40000 then raise exception 'free delivery is safe here %',pub; end if;
+ --    At 135 A keeps 7% of its price: hidden at once (27 Dec 2026), so no order can hold it at that price.
+ update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','135') where market='sa' and sku='FIXA';
+ if (select hidden_reason from public.brain_listing_state('sa') where listing_id=la) is distinct from 'margin_below_share' then raise exception 'thin product still shown'; end if;
  --    Cost 147: the set would lose money if it shipped as two parcels (3200*0.85 = 2720 < 2800) and the thinnest
  --    basket (A alone: 200 - 135 VAT = 65 on 149) cannot pay for delivery at the threshold -> both vanish.
  update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','147') where market='sa' and sku='FIXA';

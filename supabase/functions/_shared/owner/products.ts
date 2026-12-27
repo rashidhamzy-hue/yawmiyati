@@ -48,6 +48,8 @@ const HIDDEN: Record<string, string> = {
   unpublished: "Taken off the store.", price_mismatch: "Its price is being updated.", missing_from_catalogue: "Taager no longer lists it.",
   stale_sync: "The last Taager sync is too old. It comes back after the next sync.", out_of_stock: "Out of stock at Taager.",
   no_supplier_cost: "Taager shows no cost for it, so the profit cannot be checked.", below_supplier_cost: "Our price would lose money.",
+  under_supplier_minimum: "Taager raised its lowest price over ours. A new price is being worked out.", over_supplier_maximum: "Taager lowered its highest price under ours. A new price is being worked out.",
+  margin_below_share: "At Taager's new cost it would keep less than 12.5% of its price.", bundle_contents_changed: "Taager changed what is in the box. Its page must be corrected first.",
   margin_below_floor: "It would earn less than our lowest allowed profit.", in_family: "Shown as a quantity choice on another product's page, not as its own card.",
 };
 const PAUSED: Record<string, string> = {

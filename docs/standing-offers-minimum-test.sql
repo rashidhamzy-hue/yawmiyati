@@ -50,13 +50,14 @@ begin
  if jsonb_array_length(pub->'bundles') <> 1 then raise exception 'the set should be public: %', pub; end if;
  if not exists (select 1 from public.store_quantity_offers('ae') q where q.listing_id = la and q.quantity = 2) then raise exception 'the quantity deal should be on'; end if;
 
- -- 3. Taager raises the blender's minimum to 150: 2 x 150 = 300 > 259 and 150 + 90 = 240 > 229. Both switch off by themselves.
+ -- 3. Taager raises the blender's minimum to 150: 2 x 150 = 300 > 259 and 150 + 90 = 240 > 229. Both switch off by themselves
+ -- (and since 27 Dec 2026 the blender itself, at 149 under a minimum of 150, is not shown until it is re-priced).
  update public.taager_catalog set financials = jsonb_set(financials, '{price}', '150'), listing = jsonb_set(listing, '{financials,price}', '150') where market = 'ae' and sku = 'MINA';
  lst := public.brain_offers_list('ae');
  execute problem_of into p using lst, oq;
- if p is distinct from 'under_supplier_minimum' then raise exception 'approved quantity deal must switch off, got %', p; end if;
+ if p is distinct from 'product_not_shown' then raise exception 'approved quantity deal must switch off, got %', p; end if;
  execute problem_of into p using lst, ob;
- if p is distinct from 'under_supplier_minimum' then raise exception 'approved set must switch off, got %', p; end if;
+ if p is distinct from 'piece_not_shown' then raise exception 'approved set must switch off, got %', p; end if;
  pub := public.public_store_offers('ae');
  if jsonb_array_length(coalesce(pub->'bundles', '[]')) <> 0 then raise exception 'a set under the pieces'' minimums is still public: %', pub; end if;
  if exists (select 1 from public.store_quantity_offers('ae') q where q.listing_id = la and q.quantity = 2) then raise exception 'a quantity deal under the minimum is still on'; end if;

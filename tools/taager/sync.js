@@ -1,7 +1,7 @@
 (async()=>{
 if(window.__ymSync){alert('Yawmiyati sync is already running in this tab.');return;}
 window.__ymSync=1;
-const VERSION=7;
+const VERSION=8;
 const ADMIN='https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev/admin#taager-link';
 const S=ms=>new Promise(r=>setTimeout(r,ms));
 const MK={sa:'SAU',ae:'ARE',om:'OMN',eg:'EGY',iq:'IRQ'};
@@ -12,7 +12,7 @@ const LIST='/'+here+'/explore/products';
 let H=null;
 const grab=h=>{try{h=h||{};const ks=Object.keys(h);const au=ks.find(k=>/^authorization$/i.test(k));const ti=ks.find(k=>/^taagerid$/i.test(k));if(au&&ti&&/^Bearer /.test(h[au])){H=Object.assign({},h,{done:1});}}catch(e){}};
 const SKIP=/auth|token|login|logout|otp|password|wallet|payout|withdraw|payment|bank|transaction|kyc|profile|account|user|phone|email|notification|order/i;
-const redact=t=>String(t).replace(/[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,'[email]').replace(/\+?[0-9][0-9 ]{8,}[0-9]/g,'[number]');
+const redact=t=>String(t).replace(/eyJ[A-Za-z0-9_.-]{10,}/g,'[code]').replace(/([?&][^=&"\s]*(?:token|auth|session|secret|key|code)[^=&"\s]*=)[^&"\s#]*/gi,'$1[code]').replace(/[A-Za-z0-9._+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}/g,'[email]').replace(/\+?[0-9][0-9 ]{8,}[0-9]/g,'[number]');
 const hookWin=w=>{try{if(!w||w.__ymHooked)return;const P=w.XMLHttpRequest&&w.XMLHttpRequest.prototype;if(!P)return;w.__ymHooked=1;w.__ymApi=w.__ymApi||[];const op=P.open,sr=P.setRequestHeader,sd=P.send;P.open=function(m,u){try{this.__u=String(u||'');}catch(e){}return op.apply(this,arguments);};P.setRequestHeader=function(k,v){try{(this.__hh=this.__hh||{})[k]=v;}catch(e){}return sr.apply(this,arguments);};P.send=function(){grab(this.__hh);try{const x=this;if(w.__ymRec&&/merchant\.api\.taager\.com/.test(x.__u)&&!SKIP.test(x.__u.split('?')[0])){x.addEventListener('load',()=>{try{const t=x.responseText||'';if(t.length<300000&&w.__ymApi.length<40){w.__ymApi.push({url:x.__u.replace(/^https:\/\/merchant\.api\.taager\.com/,''),status:x.status,json:JSON.parse(redact(t))});}}catch(e){}});}}catch(e){}return sd.apply(this,arguments);};}catch(e){}};
 const oo=XMLHttpRequest.prototype.setRequestHeader,os=XMLHttpRequest.prototype.send,oop=XMLHttpRequest.prototype.open;
 hookWin(window);
@@ -59,9 +59,21 @@ const fp=v=>JSON.stringify([v&&v.financials,v&&v.lockInfo,v&&v.isPrimary]);
 const cacheKey=mk=>'ym_taager_fp_'+mk;
 const readCache=mk=>{try{return JSON.parse(localStorage.getItem(cacheKey(mk))||'{}');}catch(e){return {};}};
 const writeCache=(mk,c)=>{try{localStorage.setItem(cacheKey(mk),JSON.stringify(c));}catch(e){}};
+/* v8 (27 Dec 2026): what the last detail said about a product and when it was read, in minutes: s = a sale was on, b = a bundle. The listing does not show a sale or the pieces of a bundle, so a quick run looks at these again: running sales every time, bundles every 3 days, and the 120 details read longest ago. */
+const lookKey=mk=>'ym_taager_look_'+mk;
+const readLook=mk=>{try{const o=JSON.parse(localStorage.getItem(lookKey(mk))||'{}');return o&&typeof o==='object'&&!Array.isArray(o)?o:{};}catch(e){return {};}};
+const writeLook=(mk,o)=>{try{localStorage.setItem(lookKey(mk),JSON.stringify(o));}catch(e){try{localStorage.removeItem(lookKey(mk));}catch(x){}}};
+const lookOf=d=>{let t='';try{t=JSON.stringify(d);}catch(e){}return [Math.floor(Date.now()/60000),/"type":"sale"/.test(t)?'s':/"bundleItems":\[\{/.test(t)?'b':''];};
+const readDetail=async(country,pid,out,look)=>{
+const d=await get(country,'/api/products/'+pid+'/merchant-info','ar');
+if(d&&d.__status){out.errors.push({productId:pid,status:d.__status});return false;}
+out.details[pid]=d;look[pid]=lookOf(d);
+const a=await get(country,'/api/products/'+pid+'/merchant-info/alternatives','en');
+if(!(a&&a.__status))out.alternatives[pid]=a;
+await S(400+Math.random()*400);return true;};
 const runCountry=async(mk,idx)=>{
 const country=MK[mk];
-const prev=readCache(mk);
+const prev=readCache(mk),look=readLook(mk);
 const firstQuick=quick&&!Object.keys(prev).length;
 const out={market:mk,country,mode:quick&&!firstQuick?'quick':'full',started_at:new Date().toISOString(),listing:[],details:{},alternatives:{},errors:[]};
 const next={};
@@ -82,16 +94,18 @@ const sku=v.sku;const f=fp(v);if(sku)next[sku]=f;
 const need=out.mode==='full'||!sku||prev[sku]!==f;
 const pid=v.productId;
 if(need&&pid&&!out.details[pid]){
-const d=await get(country,'/api/products/'+pid+'/merchant-info','ar');
-if(d&&d.__status){out.errors.push({productId:pid,status:d.__status});}else{out.details[pid]=d;det++;}
-const a=await get(country,'/api/products/'+pid+'/merchant-info/alternatives','en');
-if(!(a&&a.__status))out.alternatives[pid]=a;
-await S(400+Math.random()*400);
+if(await readDetail(country,pid,out,look))det++;
 }
 }
 show('Products listed: '+seen+'<br>Read in detail: '+det+'<br>Page: '+page+(out.errors.length?'<br>Errors: '+out.errors.length:''));
 page++;await S(500);
 }
+if(out.mode==='quick'&&!stopped){
+const now=Math.floor(Date.now()/60000),ids=[...new Set(out.listing.map(v=>v&&v.productId).filter(x=>x&&!out.details[x]))],at=x=>Array.isArray(look[x])?look[x][0]||0:0,is=(x,c)=>Array.isArray(look[x])&&look[x][1]===c;
+const again=ids.filter(x=>is(x,'s')||(is(x,'b')&&now-at(x)>4320)),rest=ids.filter(x=>again.indexOf(x)<0).sort((x,y)=>at(x)-at(y)).slice(0,120);
+let n=0;for(const pid of again.concat(rest)){if(stopped)break;show('Products listed: '+seen+'<br>Looking again at sales and bundles: '+(++n)+' of '+(again.length+rest.length));if(await readDetail(country,pid,out,look))det++;}
+const had=new Set(out.listing.map(v=>String(v&&v.productId)));if(!out.errors.some(e=>e.page))for(const k of Object.keys(look))if(!had.has(k))delete look[k];}
+writeLook(mk,look);
 out.finished_at=new Date().toISOString();
 out.complete=!stopped&&!out.errors.some(e=>e.page);
 if(out.complete){for(const k of Object.keys(prev))if(!(k in next))delete prev[k];for(const s of Object.keys(next)){const pid=(out.listing.find(x=>x.sku===s)||{}).productId;if(out.mode==='full'||out.details[pid])prev[s]=next[s];}writeCache(mk,prev);}
@@ -107,20 +121,41 @@ let w=await loadFrame(path,true,25000);if(!w){show('Retrying <b>'+path+'</b>...'
 let last=-1,same=0,text='';for(let i=0;i<50&&same<6;i++){await S(500);try{text=(w.document.body&&w.document.body.innerText)||'';}catch(e){text='';}if(text.length===last&&text.length>0)same++;else{same=0;last=text.length;}}
 let title='',links=[];try{title=w.document.title||'';const as=w.document.querySelectorAll('a[href]');for(const a of as){const u=new URL(a.getAttribute('href'),w.location.href);if(u.origin===location.origin&&u.pathname.indexOf('/'+mk+'/')===0&&INFO_RX.test(u.pathname)&&!SKIP.test(u.pathname)&&!/products/.test(u.pathname))links.push(u.pathname);}}catch(e){}
 links=[...new Set(links)];for(const l of links)if(!done.has(l)&&queue.indexOf(l)<0)queue.push(l);
-let fin='';try{fin=w.location.pathname;}catch(e){}out.push({path,final_path:fin,title,read_at:new Date().toISOString(),text:redact(text).slice(0,60000),links,api:(w.__ymApi||[]).slice(0,40)});}
+meet(mk,w);let fin='';try{fin=w.location.pathname;}catch(e){}out.push({path,final_path:fin,title,read_at:new Date().toISOString(),text:redact(text).slice(0,60000),links,api:(w.__ymApi||[]).slice(0,40)});}
 return out;};
-/* v6 (5 Dec 2026): Taager's best-seller and featured lists per country, in order, as a demand signal for choosing products. SKUs come from Taager's own API answers inside the page, or from its product links mapped through the listing. */
+/* v6 (5 Dec 2026): Taager's best-seller and featured lists per country, in order, as a demand signal for choosing products. SKUs come from Taager's own API answers inside the page, or from its product links mapped through the listing.
+v8 (27 Dec 2026): every other list, banner, offers or campaign page met on the way is written down by name and address only. An address is cut before its ? and #, and one with a word of SKIP or a long code in it is never kept, so no login token can be. Product lists among them are read like the two known ones; one that no longer exists sends the page elsewhere and is left out. */
 const SECTIONS={best_seller:'best-seller',featured:'featured'};
-const readSections=async(mk,listing)=>{const out={};const byId={};for(const v of listing||[])if(v&&v.productId&&v.sku&&!byId[v.productId])byId[v.productId]=v.sku;
-for(const key of Object.keys(SECTIONS)){if(stopped)break;const path='/'+mk+'/explore/products/'+SECTIONS[key];
+const OFFER_RX=/(offer|deal|sale|discount|campaign|promo|clearance|season|ramadan|eid|friday|flash|coupon|event|collection)/i;
+const cleanPath=(raw,mk)=>{try{const u=new URL(String(raw),location.origin);if(!/(^|\.)taager\.com$/.test(u.hostname)||u.protocol!=='https:')return '';const p=decodeURIComponent(u.pathname).replace(/\/+$/,'');if(p.length>200||p.indexOf('/'+mk+'/')!==0||SKIP.test(p)||!/^\/[A-Za-z0-9\u0600-\u06FF\/_.~-]+$/.test(p)||/[A-Za-z0-9_-]{32,}/.test(p)||/\/products?\/[0-9]+/.test(p))return '';return p;}catch(e){return '';}};
+const places={};
+const note=(mk,raw,name,img)=>{const path=cleanPath(raw,mk);if(!path||path==='/'+mk+'/explore/products')return;const m=places[mk]=places[mk]||{};if(!m[path]&&Object.keys(m).length>=150)return;const list=/\/explore\/products\/[^\/]+$/.test(path);const kind=OFFER_RX.test(path)?'offers':list?'list':img?'banner':'page';const nm=redact(String(name||'').replace(/\s+/g,' ').trim()).slice(0,80);const o=m[path];if(!o)m[path]={path,kind,name:nm};else{if(!o.name)o.name=nm;if(o.kind==='page'&&kind==='banner')o.kind=kind;}};
+const meet=(mk,w)=>{try{for(const a of w.document.querySelectorAll('a[href]')){const i=a.querySelector('img');note(mk,a.getAttribute('href'),a.textContent&&a.textContent.trim()||a.getAttribute('aria-label')||(i&&i.getAttribute('alt'))||'',!!i);}}catch(e){}
+try{const walk=(o,d)=>{if(!o||typeof o!=='object'||d>8)return;if(Array.isArray(o)){for(const x of o)walk(x,d+1);return;}const nm=[o.title,o.name,o.label].find(x=>typeof x==='string')||'';for(const k in o){const v=o[k];if(typeof v==='string'){if(v.length<400&&/^(https:\/\/([a-z0-9-]+\.)*taager\.com)?\/[A-Za-z]/.test(v)&&/(url|link|href|path|route|target|cta|action)/i.test(k)&&!/\.(jpe?g|png|webp|gif|svg|mp4|pdf|js|css)$/i.test(v.split('?')[0]))note(mk,/^(https:|\/[a-z]{2}\/)/.test(v)?v:'/'+mk+v,nm,true);}else walk(v,d+1);}};for(const a of (w.__ymApi||[]))walk(a.json,0);}catch(e){}};
+const readList=async(mk,path,byId,must)=>{
 show('Reading Taager list: <b>'+path+'</b>');
-let w=await loadFrame(path,true,25000);if(!w){await S(3000);w=await loadFrame(path,true,45000);}if(!w){out[key]={path,error:'could not open',skus:[]};continue;}
+let w=await loadFrame(path,true,25000);if(!w&&must){await S(3000);w=await loadFrame(path,true,45000);}if(!w)return {path,error:'could not open',skus:[]};
 for(let i=0;i<14&&!stopped;i++){await S(700);try{w.scrollTo(0,w.document.body.scrollHeight);}catch(e){}}
+meet(mk,w);
+let at=path;try{at=decodeURIComponent(w.location.pathname).replace(/\/+$/,'');}catch(e){}
+if(at!==path)return {path,error:'not there',skus:[]};
 const skus=[],seen=new Set(),add=x=>{if(typeof x==='string'&&/^[A-Za-z0-9_-]{1,80}$/.test(x)&&!seen.has(x)){seen.add(x);skus.push(x);}};
 const walk=o=>{if(Array.isArray(o))o.forEach(walk);else if(o&&typeof o==='object'){if(o.sku)add(o.sku);for(const k in o)if(k!=='sku'&&typeof o[k]==='object')walk(o[k]);}};
 for(const a of (w.__ymApi||[]))if(!/market-closure|analytics|engagement/.test(a.url||''))walk(a.json);
 if(!skus.length){try{for(const a of w.document.querySelectorAll('a[href*="/products/"]')){const m=/\/products\/(\d+)/.exec(a.getAttribute('href')||'');if(m&&byId[m[1]])add(byId[m[1]]);}}catch(e){}}
-out[key]={path,read_at:new Date().toISOString(),skus:skus.slice(0,1000)};}
+return {path,read_at:new Date().toISOString(),skus:skus.slice(0,1000)};};
+const slug=p=>(p.split('/').pop()||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
+const readSections=async(mk,block)=>{const out={},byId={},idOf={};for(const v of block.listing||[])if(v&&v.productId&&v.sku){idOf[v.sku]=v.productId;if(!byId[v.productId])byId[v.productId]=v.sku;}
+for(const p of ['/'+mk,'/'+mk+'/explore/products']){if(stopped)return out;show('Looking for offers pages and lists on <b>'+p+'</b>');const w=await loadFrame(p,true,20000);if(w){for(let i=0;i<8&&!stopped;i++){await S(700);try{w.scrollTo(0,w.document.body.scrollHeight);}catch(e){}}meet(mk,w);}}
+for(const key of Object.keys(SECTIONS)){if(stopped)break;out[key]=await readList(mk,'/'+mk+'/explore/products/'+SECTIONS[key],byId,true);}
+const known=new Set(Object.values(SECTIONS).map(x=>'/'+mk+'/explore/products/'+x)),done=new Set();
+for(let n=0;n<8&&!stopped;n++){const all=Object.values(places[mk]||{}).filter(x=>!known.has(x.path)&&!done.has(x.path)&&(x.kind==='list'||x.kind==='offers'));const next=all.find(x=>x.kind==='offers')||all[0];if(!next)break;done.add(next.path);
+const got=await readList(mk,next.path,byId,false);next.products=got.skus.length;
+if(got.skus.length){let k='list:'+(slug(next.path)||'x'+n);if(out[k])k=k.slice(0,60)+'-'+n;out[k]=got;}}
+/* A product met in an offers list may have a sale that its listing does not show: its detail is read now. */
+const look=readLook(mk),miss=[...new Set(Object.keys(out).filter(k=>k.indexOf('list:')===0&&OFFER_RX.test(k)).flatMap(k=>out[k].skus).map(x=>idOf[x]).filter(x=>x&&!block.details[x]))].slice(0,100);let n=0;
+for(const pid of miss){if(stopped)break;show('Looking at products in Taager offers: '+(++n)+' of '+miss.length);await readDetail(block.country,pid,block,look);}
+writeLook(mk,look);block.counts.details=Object.keys(block.details).length;
 return out;};
 let lastPagesAt=0;
 const deliver=async file=>{
@@ -138,14 +173,15 @@ return 'Imported into Yawmiyati: '+String(lastAck.message||'').slice(0,300);
 do{
 const file={source:'taager-merchant-sync',version:VERSION,created_at:new Date().toISOString(),countries:[]};
 for(let i=0;i<list.length&&!stopped;i++){file.countries.push(await runCountry(list[i],i));}
-file.sections={};for(const c of file.countries){if(stopped)break;head='Taager lists for <b>'+MK[c.market]+'</b><br>';file.sections[c.market]=await readSections(c.market,c.listing);}try{if(frame)await loadFrame(LIST,false,8000);}catch(e){}
+file.sections={};for(const c of file.countries){if(stopped)break;head='Taager lists for <b>'+MK[c.market]+'</b><br>';file.sections[c.market]=await readSections(c.market,c);}try{if(frame)await loadFrame(LIST,false,8000);}catch(e){}
 if(!stopped&&Date.now()-lastPagesAt>20*3600000){file.pages={};for(const mk of list){if(stopped)break;head='Information pages for <b>'+MK[mk]+'</b><br>';file.pages[mk]=await readPages(mk);}lastPagesAt=Date.now();try{if(frame)await loadFrame(LIST,false,8000);}catch(e){}}
+file.places={};for(const mk of list)file.places[mk]=Object.values(places[mk]||{});
 head='';
 const msg=await deliver(file);
 const tot=file.countries.reduce((s,c)=>s+c.counts.listing,0);
 const pg=file.pages?Object.values(file.pages).reduce((s,a)=>s+a.filter(x=>!x.error).length,0):0;
 const pgTxt=file.pages?'<br>Information pages read: '+pg+' (shipping, loyalty and others; kept in the file).':'';
-const secTxt=file.sections?'<br>Taager lists: '+Object.entries(file.sections).map(([mk,v])=>mk+' best sellers '+((v.best_seller&&v.best_seller.skus.length)||0)+', featured '+((v.featured&&v.featured.skus.length)||0)).join(' · '):'';
+const secTxt=file.sections?'<br>Taager lists: '+Object.entries(file.sections).map(([mk,v])=>mk+' best sellers '+((v.best_seller&&v.best_seller.skus.length)||0)+', featured '+((v.featured&&v.featured.skus.length)||0)+', other lists '+Object.keys(v).filter(k=>k.indexOf('list:')===0).length+', pages noted '+((file.places[mk]||[]).length)).join(' · '):'';
 if(stopped||!every){show((stopped?'Stopped. ':'Finished. ')+tot+' products listed in '+file.countries.length+' countries.'+pgTxt+secTxt+'<br>'+msg);break;}
 const nextAt=Date.now()+every*3600000;
 while(!stopped&&Date.now()<nextAt){show('Finished at '+new Date().toLocaleTimeString()+'. '+tot+' products.<br>'+msg+'<br><br>Automatic mode: next run at '+new Date(nextAt).toLocaleTimeString()+'. Keep this tab open.');await S(30000);}

@@ -206,7 +206,8 @@
             "price_changed_at",
             "seen_in_full_batch",
             "orderable",
-            "taager_created_at"
+            "taager_created_at",
+            "sale"
         ],
         "not_null": [
             "market",

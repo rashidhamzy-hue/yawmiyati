@@ -80,6 +80,8 @@ export type DailyBrief = { day: string | null; brief: any | null; created_at: st
 export const PUBLISH_REASONS: Record<string, string> = {
   paused: "paused (by the brain for refusals, or by you); resume it in the morning brief",
   margin_below_floor: "earns under the floor per delivered order (Saudi $5, elsewhere $2) at Taager's current cost (paused automatically)",
+  under_supplier_minimum: "priced under Taager's new minimum; a new price is worked out after the sync", over_supplier_maximum: "priced over Taager's new maximum; a new price is worked out after the sync",
+  margin_below_share: "keeps under 12.5% of its price at Taager's current cost", bundle_contents_changed: "Taager changed what the bundle holds; the page must be corrected first",
   not_in_taager_catalogue: "not in the latest Taager sync", missing_from_catalogue: "gone from the Taager sync",
   no_price: "the brain could not price it", no_page_content: "no Arabic page written", page_content_needs_fix: "the Arabic page has wording to fix",
   no_supplier_cost: "Taager shows no cost", below_supplier_cost: "our price is at or under Taager's cost (would be a loss)",
@@ -125,6 +127,8 @@ export const STORE_CHECK_RULES: Record<string, string> = {
   supplier_minimum_under_cost: "Taager's minimum price is under its own cost", 
   supplier_tier_dearer_than_singles: "Taager's price for several pieces costs more per piece than singles (deals count the dearer figure)",
   supplier_cost_far_from_similar: "Taager's cost is far above similar products (supplier data likely wrong)",
+  hidden_under_supplier_minimum: "hidden: under Taager's new minimum price", hidden_over_supplier_maximum: "hidden: over Taager's new maximum price",
+  hidden_margin_below_share: "hidden: keeps under 12.5% of its price", hidden_bundle_contents_changed: "hidden: Taager changed what the bundle holds; correct the page, then confirm it",
   hidden_out_of_stock: "hidden: out of stock at Taager", hidden_missing_from_catalogue: "hidden: Taager no longer lists it (retire it)",
   hidden_stale_sync: "hidden: the Taager sync is too old", hidden_paused: "hidden: paused", hidden_price_mismatch: "hidden: price changed outside the brain",
   hidden_no_supplier_cost: "hidden: Taager shows no cost", hidden_below_supplier_cost: "hidden: price at or under Taager's cost", hidden_margin_below_floor: "hidden: earns under the floor (Saudi $5, elsewhere $3)",

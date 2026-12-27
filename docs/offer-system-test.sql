@@ -57,20 +57,20 @@ begin
    if not ok then raise exception 'store_daily_offers took %', k; end if;
  end loop;
 
- -- 4. B's margin falls to 12%: under the 12.5% share, so the report names it, but an order of 239 made of B alone still does
- --    not lose, and free delivery stays. At 10% it could lose: free delivery is off until B is re-priced or hidden. The amount
- --    never moves: saving another one is refused. With B's cost back, free delivery is back at the same amount.
+ -- 4. B's margin falls to 12%: under the 12.5% share, so it is hidden at once until the price step moves it (27 Dec 2026), the same at 10%.
+ --    No order can hold it, so free delivery stays, and the amount never moves: saving another one is refused.
  update public.taager_catalog set financials = jsonb_set(financials, '{originalPrice}', '172') where market = 'sa' and sku = 'OSYB';
  select * into st from public.store_offer_state('sa') where kind = 'free_delivery';
  res := public.brain_free_delivery_report('sa');
- if st.problem is not null or (res->>'threshold_minor')::bigint <> 23900 or res->'under_share'->0->>'listing_id' <> lb::text or jsonb_array_length(res->'under_share') <> 1 then raise exception 'thin product, 12%%: % %', to_jsonb(st), res; end if;
+ if st.problem is not null or (res->>'threshold_minor')::bigint <> 23900 or res->'under_share' <> '[]'::jsonb or (select hidden_reason from public.brain_listing_state('sa') where listing_id = lb) is distinct from 'margin_below_share' then raise exception 'thin product, 12%%: % %', to_jsonb(st), res; end if;
  update public.taager_catalog set financials = jsonb_set(financials, '{originalPrice}', '176') where market = 'sa' and sku = 'OSYB';
  select * into st from public.store_offer_state('sa') where kind = 'free_delivery';
- if st.problem <> 'loss_on_thinnest_basket' or st.detail <> 'رف مطبخ' or public.public_store_offers('sa')->'free_delivery' <> 'null'::jsonb then raise exception 'thin product, 10%%: %', to_jsonb(st); end if;
+ if st.problem is not null or st.detail = 'رف مطبخ' or public.public_store_offers('sa')->'free_delivery' <> '{"threshold_minor": 23900}'::jsonb then raise exception 'thin product, 10%%: %', to_jsonb(st); end if;
 
- -- 4b. The flexible level. B at a cost that earns SAR 12: under the normal floor (18.75), over the flexible one (11.25). It is
+ -- 4b. The flexible level. B at 99 with a cost that earns SAR 13.65 (13.8%): under the normal floor (18.75), over the flexible one (11.25). It is
  --     hidden at the normal level and shown once the night chose it; the choice needs a known reason and at most 20% of the store.
- update public.taager_catalog set financials = jsonb_set(financials, '{originalPrice}', '184') where market = 'sa' and sku = 'OSYB';
+ update public.brain_listings set price_minor = 9900 where listing_id = lb; update public.listing_variants set price_minor = 9900 where listing_id = lb;
+ update public.taager_catalog set financials = '{"price":90,"originalPrice":84,"profit":6}' where market = 'sa' and sku = 'OSYB';
  if (select hidden_reason from public.brain_listing_state('sa') where listing_id = lb) is distinct from 'margin_below_floor' then raise exception 'normal level shows a product under its floor'; end if;
  begin perform public.brain_profit_levels_save('sa', jsonb_build_array(jsonb_build_object('listing_id', lb, 'reason', 'more_orders'))); ok := false;
  exception when others then ok := sqlerrm = 'invalid_reason'; end;
@@ -93,7 +93,8 @@ begin
  perform public.brain_profit_levels_save('sa', '[]'::jsonb);
  if (select pricing ? 'profit_level' from public.brain_listings where listing_id = lb)
     or (select hidden_reason from public.brain_listing_state('sa') where listing_id = lb) is distinct from 'margin_below_floor' then raise exception 'the mark stayed'; end if;
- update public.taager_catalog set financials = jsonb_set(financials, '{originalPrice}', '166') where market = 'sa' and sku = 'OSYB';
+ update public.brain_listings set price_minor = 19900 where listing_id = lb; update public.listing_variants set price_minor = 19900 where listing_id = lb;
+ update public.taager_catalog set financials = fin_b where market = 'sa' and sku = 'OSYB';
  if public.public_store_offers('sa')->'free_delivery' <> '{"threshold_minor": 23900}'::jsonb then raise exception 'free delivery did not come back: %', public.public_store_offers('sa'); end if;
 
  -- 5. The delivery in the prices: no free delivery at all, and none can come back while it is so.

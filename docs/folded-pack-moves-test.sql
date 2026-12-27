@@ -63,6 +63,7 @@ begin
 
  -- A pack of 4 pieces or more is its own product (owner, 25 Dec 2026): no move.
  update public.taager_catalog set detail = jsonb_set(detail, '{variant,bundleItems,0,quantity}', '4') where market = 'ae' and sku = 'FAM3';
+ update public.brain_bundle_pages set contents = public.taager_contents((select detail from public.taager_catalog where market = 'ae' and sku = 'FAM3')) where store_code = 'ae' and listing_id = pack; -- its page was confirmed
  perform public.public_snapshot_refresh_due();
  if exists (select 1 from public.public_snapshot_moves where store_code = 'ae') then raise exception 'move kept for an unfolded pack'; end if;
  select d.slug into got from public.public_catalog_detail('ae', s_pack) d;

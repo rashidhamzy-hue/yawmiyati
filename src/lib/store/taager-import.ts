@@ -272,6 +272,11 @@ export function taagerImportClient(
 }
 
 /** Send a parsed file: begin a batch, upload chunks (each retried twice), then close the batch. */
+/** A file the store already has, or one older than what it has: nothing to do, and no reason to stop the other countries. */
+export const syncNotNeeded = (e: unknown): "already_imported" | "older_than_last_sync" | null => {
+  const m = String((e as Error)?.message ?? "");
+  return m.includes("already_imported") ? "already_imported" : m.includes("older_than_last_sync") ? "older_than_last_sync" : null;
+};
 export async function importTaagerSync(
   client: ReturnType<typeof taagerImportClient>,
   parsed: ParsedTaagerSync,

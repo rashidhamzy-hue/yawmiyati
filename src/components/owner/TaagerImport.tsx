@@ -2,13 +2,14 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } f
 import { CheckCircle2, FileUp, Link2, Loader2, PackageOpen } from "lucide-react";
 import {
   importTaagerSync,
+  syncNotNeeded,
   parseTaagerFile,
   taagerImportClient,
   type ParsedTaagerSync,
   type TaagerCatalogSummary,
 } from "@/lib/store/taager-import";
 import type { MarketCode } from "@/lib/store/markets";
-import { preparePages, prepareSections, taagerPagesClient, type PreparedPages, type PreparedSections } from "@/lib/store/taager-pages";
+import { preparePages, preparePlaces, prepareSections, taagerPagesClient, type PreparedPages, type PreparedPlaces, type PreparedSections } from "@/lib/store/taager-pages";
 
 /** Blob.text with a FileReader fallback for older browsers. */
 function readText(file: File): Promise<string> {
@@ -49,6 +50,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
   }, [origin, publicKey, token]);
   const [pagesReady, setPagesReady] = useState<PreparedPages[]>([]);
   const [sectionsReady, setSectionsReady] = useState<PreparedSections[]>([]);
+  const [placesReady, setPlacesReady] = useState<PreparedPlaces[]>([]);
   const [pagesNote, setPagesNote] = useState("");
   const [summary, setSummary] = useState<TaagerCatalogSummary | null>(null);
   const [blocks, setBlocks] = useState<ParsedTaagerSync[]>([]);
@@ -62,6 +64,8 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
   const [liveLog, setLiveLog] = useState<string[]>([]);
   const alive = useRef(true);
   const busyRef = useRef(false);
+  /** Countries whose file brought nothing new: their lists are not touched either. */
+  const skipped = useRef(new Set<string>());
   const seen = useRef(new Set<string>());
   useEffect(() => {
     // Set again on every mount: a development build mounts twice, and the first unmount must not silence the page.
@@ -89,6 +93,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
     setDone("");
     setPagesReady([]);
     setSectionsReady([]);
+    setPlacesReady([]);
     setPagesNote("");
   }, [market]);
   useEffect(() => {
@@ -117,9 +122,10 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
   /** Store Taager's best-seller and featured lists (sync v6). Never fails the catalogue import: a problem becomes a note. */
   const importSections = useCallback(
     async (list: PreparedSections[]) => {
-      if (!pagesClient || !list.length) return "";
+      if (!pagesClient) return "";
       const lines: string[] = [];
       for (const s of list) {
+        if (skipped.current.has(s.market)) continue;
         try {
           const r = await pagesClient.importSections(s);
           lines.push(`${NAMES[s.market]}: ${Object.entries(r).map(([k, v]) => `${k === "best_seller" ? "best sellers" : k} ${v}`).join(", ")}`);
@@ -127,7 +133,18 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
           lines.push(`${NAMES[s.market]}: lists not stored (${(e as Error).message})`);
         }
       }
-      return "Taager lists: " + lines.join(" · ");
+      return lines.length ? "Taager lists: " + lines.join(" · ") : "";
+    },
+    [pagesClient],
+  );
+
+  /** Names and addresses of Taager's other lists, banners and offers pages (sync v8). A problem never fails the import. */
+  const importPlaces = useCallback(
+    async (list: PreparedPlaces[]) => {
+      if (!pagesClient) return "";
+      let n = 0;
+      for (const p of list) if (!skipped.current.has(p.market)) n += await pagesClient.importPlaces(p).catch(() => 0);
+      return n ? `Other Taager lists and offers pages noted: ${n}` : "";
     },
     [pagesClient],
   );
@@ -141,9 +158,19 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
       try {
         for (const p of list) {
           if (!p.rows.length) continue;
-          const s = await importTaagerSync(client, p, full(p), (d, t) => {
-            if (alive.current) setProgress({ label: NAMES[p.market], done: d, total: t });
-          });
+          let s;
+          try {
+            s = await importTaagerSync(client, p, full(p), (d, t) => {
+              if (alive.current) setProgress({ label: NAMES[p.market], done: d, total: t });
+            });
+          } catch (e) {
+            const not = syncNotNeeded(e);
+            if (!not) throw e;
+            skipped.current.add(p.market);
+            lines.push(`${NAMES[p.market]}: nothing changed (${not === "already_imported" ? "this file was imported before" : "a newer sync is already in"})`);
+            continue;
+          }
+          skipped.current.delete(p.market);
           lines.push(`${NAMES[p.market]}: ${p.rows.length} products (${s.skus} stored, ${s.price_changed_7d} price changes this week)`);
           if (alive.current) setReceived((r) => ({ ...r, [p.market]: { at: Date.now(), products: p.rows.length } }));
         }
@@ -183,6 +210,8 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
         if (pages) lines.push(pages);
         const lists = await importSections(prepareSections(data.file));
         if (lists) lines.push(lists);
+        const places = await importPlaces(preparePlaces(data.file));
+        if (places) lines.push(places);
         if (id) seen.current.add(id);
         const at = new Date().toLocaleTimeString("en-GB");
         if (alive.current) setLiveLog((l) => [`${at} · ${lines.join(" · ") || "no products"}`, ...l].slice(0, 20));
@@ -196,7 +225,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
     const handler = (e: MessageEvent) => void onMessage(e);
     window.addEventListener("message", handler);
     return () => window.removeEventListener("message", handler);
-  }, [live, client, importBlocks, importPages, importSections]);
+  }, [live, client, importBlocks, importPages, importSections, importPlaces]);
 
   async function pick(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -208,18 +237,21 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
     setFileName(file.name);
     setPagesReady([]);
     setSectionsReady([]);
+    setPlacesReady([]);
     setPagesNote("");
     try {
       const text = await readText(file);
       const list = parseTaagerFile(text);
       setPagesReady(preparePages(text));
       setSectionsReady(prepareSections(text));
+      setPlacesReady(preparePlaces(text));
       if (!list.some((p) => p.rows.length)) throw Error("The file has no products in it.");
       if (link) {
         // The short page has no second step: the file is imported for every country in it, as the Live link does.
         const lines = await importBlocks(list, fullRead);
         await importPages(preparePages(text));
         await importSections(prepareSections(text));
+        await importPlaces(preparePlaces(text));
         if (alive.current) setDone(lines.join(" · "));
         return;
       }
@@ -239,8 +271,9 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
       const lines = await importBlocks(list, () => isFull);
       const pages = await importPages(pagesReady.filter((p) => list.some((b) => b.market === p.market)));
       const lists = await importSections(sectionsReady.filter((s) => list.some((b) => b.market === s.market)));
+      const places = await importPlaces(placesReady.filter((s) => list.some((b) => b.market === s.market)));
       if (!alive.current) return;
-      setPagesNote([pages, lists].filter(Boolean).join(" · "));
+      setPagesNote([pages, lists, places].filter(Boolean).join(" · "));
       setDone(lines.join(" · "));
       setBlocks([]);
     } catch (err) {

@@ -13,7 +13,7 @@ export type CustomerMessage = { text: string; contact: string; order: string | n
 export type Item = { id: number; via: string; kind: string; store: string | null; payload: Record<string, unknown>; chat: number | null; buttons?: Buttons | null; message?: CustomerMessage | null };
 export type DayStore = { store: string; ordering: boolean; visible: boolean; orders: number; sales_usd: number; delivered: number; no_cost: number; profit_usd: number; refused: number; ad_usd: number | null };
 export type Day = { day: string; stores: DayStore[] };
-export type Todo = { held: number; messages: number; moves: number; problems: { kind: string; store: string | null }[]; add: { store: string; products: number }[]; sync: { store: string; hours_left: number | null }[] };
+export type Todo = { held: number; messages: number; moves: number; problems: { kind: string; store: string | null }[]; add: { store: string; products: number }[]; sync: { store: string; hours_left: number | null; hours_since?: number | null }[] };
 
 const ADMIN = BRAND_ORIGIN + "/admin";
 export const store = (s: unknown): string => (isMarket(s) ? STORE_TITLE[s] : String(s ?? "").toUpperCase());
@@ -36,7 +36,7 @@ const title = (head: string, c: Card): string => `<b>${head}</b>\n${store(c.stor
 
 const HIDDEN: Record<string, [string, string?]> = {
   out_of_stock: ["out of stock at Taager"], missing_from_catalogue: ["no longer in Taager's list"], stale_sync: ["not synced for 3 days", "Run the Taager sync for this store."],
-  paused: ["taken off sale by us"], margin_below_floor: ["Taager's price went up and the profit is too low"], below_supplier_cost: ["Taager's price went up over ours"], no_supplier_cost: ["Taager shows no cost"], price_mismatch: ["the price is being updated"], unpublished: ["not published"], removed: ["removed from the store"],
+  paused: ["taken off sale by us"], margin_below_floor: ["Taager's price went up and the profit is too low"], below_supplier_cost: ["Taager's price went up over ours"], no_supplier_cost: ["Taager shows no cost"], price_mismatch: ["the price is being updated"], unpublished: ["not published"], under_supplier_minimum: ["no price of ours fits Taager's new limits"], over_supplier_maximum: ["no price of ours fits Taager's new limits"], margin_below_share: ["Taager's price went up and the profit is too low"], bundle_contents_changed: ["Taager changed what is in the box", "Tell Claude: a page needs correcting."], removed: ["removed from the store"],
 };
 const hiddenWhy = (r: string) => HIDDEN[r]?.[0] ?? r.replace(/_/g, " ");
 type Problem = { store: string; why?: string; hours_left?: number; products?: number; steps?: string[] };
@@ -47,6 +47,7 @@ const perStore = (p: Record<string, unknown>, unit: (x: { store: string; orders:
 export function render(i: Item): Out {
   const p = i.payload, c = p as unknown as Card, stores = (p["stores"] ?? []) as Problem[], names = list(stores.map((s) => store(s.store)));
   switch (i.kind) {
+    case "taager_sync": return syncMessage(p as unknown as Parameters<typeof syncMessage>[0]);
     case "order_new": return { text: [title("New order", c), ...products(c)].join("\n") };
     case "orders_new": return { text: [`<b>${many(Number(p["orders"]), "new order")}</b>`, ...perStore(p, (x) => many(x.orders, "order") + (x.usd ? ", " + usd(x.usd) : ""))].join("\n") };
     case "order_held": return withButtons([title("Order waiting for you", c), ...products(c), ...(c.reasons?.length ? ["", ...c.reasons.map((r) => "Why: " + esc(reason(r)))] : [])].join("\n"), i.buttons);
@@ -76,6 +77,26 @@ export function render(i: Item): Out {
 export const TOPIC: Record<string, string> = { complaint: "complaint", damaged: "damaged or wrong product", return: "return", cancel: "wants to cancel", person: "wants a person", other: "question" };
 export const ERASED = "This customer message was deleted after 90 days.";
 
+// ---- after a Taager sync (owner, 27 Dec 2026): one short message for all stores; it asks nothing ---------------------------
+type Counts = Record<string, number>;
+export type SyncStore = { store: string; all?: Counts; ours?: Counts; cheaper?: number; repriced?: number; hidden?: Counts; offers_off?: number; daily?: number; waiting?: number; half?: boolean; failed?: boolean };
+export type SyncDeal = { store: string; title: string; usd: number; was_usd: number | null; why: string[] };
+export function syncMessage(p: { stores: SyncStore[]; deals: SyncDeal[] }): Out {
+  const all = p.stores, sum = (f: (s: SyncStore) => number | undefined) => all.reduce((n, s) => n + (f(s) ?? 0), 0), ours = (k: string) => sum((s) => s.ours?.[k]), any = (k: string) => sum((s) => s.all?.[k]);
+  const say = (n: number, text: string) => (n ? `${n.toLocaleString("en-US")} ${text}` : null), line = (head: string, parts: (string | null)[]) => { const x = parts.filter(Boolean); return x.length ? [`<b>${head}</b>: ${x.join(", ")}.`] : []; };
+  const hidden: Counts = {}; for (const s of all) for (const [k, n] of Object.entries(s.hidden ?? {})) { const why = hiddenWhy(k); hidden[why] = (hidden[why] ?? 0) + n; }
+  const top = Object.entries(hidden).sort((a, b) => b[1] - a[1]), hides = top.reduce((n, x) => n + x[1], 0);
+  const changed = line("Our products", [say(ours("cost_up"), "cost more at Taager"), say(ours("cost_down"), "cost less"), say(ours("sale_started"), "new on sale"), say(ours("sale_ended"), "off sale"), say(ours("contents_changed"), ours("contents_changed") === 1 ? "bundle changed" : "bundles changed"),
+    say(ours("back_in_stock"), "back in stock"), say(ours("nearly_out"), "nearly out"), say(ours("out_of_stock"), "out of stock"), say(ours("gone"), "gone from Taager")]);
+  const rest = line("New at Taager", [say(any("new_product"), any("new_product") === 1 ? "product" : "products"), say(sum((s) => s.waiting), "on sale that we do not sell yet: they go first in the queue")]);
+  const done = line("Done", [say(sum((s) => s.repriced), sum((s) => s.repriced) === 1 ? "price changed" : "prices changed"), hides ? `${hides.toLocaleString("en-US")} hidden (${top.slice(0, 2).map(([k, n]) => (top.length > 1 ? `${n}: ` : "") + k).join(", ")}${top.length > 2 ? ", and others" : ""})` : null, say(sum((s) => s.offers_off), sum((s) => s.offers_off) === 1 ? "offer ended" : "offers ended"), say(sum((s) => s.daily), "daily offers running today")]);
+  const half = all.filter((s) => s.half && !s.failed).map((s) => store(s.store)), failed = all.filter((s) => s.failed).map((s) => store(s.store));
+  return { text: [`<b>Taager sync done</b>`, all.length === 5 ? "All 5 stores" : list(all.map((s) => store(s.store))), "", ...(changed.length || rest.length ? [...changed, ...rest] : ["Nothing changed at Taager."]), ...done,
+    ...(half.length ? [`${half.length === all.length ? "" : list(half) + ": "}${half.length === all.length ? "Only" : "only"} part of the list arrived. What came is in use; nothing was taken off for being absent. Run the sync again.`] : []),
+    ...(failed.length ? [`Tell Claude: the work after the sync did not finish in ${list(failed)}. No product is shown at a losing price.`] : []),
+    ...(p.deals.length ? ["", "<b>Best deals today</b>", ...p.deals.map((d, i) => `${i + 1}. ${esc(d.title)}, ${store(d.store)}: ${usd(d.usd)}${d.was_usd ? ` instead of ${usd(d.was_usd)}` : ""}${d.why.length ? `\n${esc(d.why.slice(0, 2).join(", ").replace(/^./, (c) => c.toUpperCase()))}.` : ""}`)] : [])].join("\n") };
+}
+
 // ---- the day ------------------------------------------------------------------------------------------------------------
 export type Visitors = Partial<Record<Market, number>> | null;
 export function dayLine(s: DayStore, v: Visitors): string {
@@ -88,13 +109,13 @@ export function dayLine(s: DayStore, v: Visitors): string {
   return `<b>${store(s.store)}</b>: ${parts.filter(Boolean).join(", ")}`;
 }
 export function todoLines(t: Todo): string[] {
-  const out: string[] = [], sync = t.sync.filter((s) => s.hours_left !== null && s.hours_left <= 24).map((s) => store(s.store)), add = t.add.filter((a) => a.products > 0), has = (k: string) => [...new Set(t.problems.filter((p) => p.kind === k).map((p) => (p.store ? store(p.store) : "the site")))];
+  const out: string[] = [], sync = t.sync.filter((s) => (s.hours_left !== null && s.hours_left <= 24) || (typeof s.hours_since === "number" && s.hours_since >= 24)).map((s) => store(s.store)), add = t.add.filter((a) => a.products > 0), has = (k: string) => [...new Set(t.problems.filter((p) => p.kind === k).map((p) => (p.store ? store(p.store) : "the site")))];
   const down = [...has("store_down"), ...has("ordering_down")];
   if (down.length) out.push(`Tell Claude: ${list([...new Set(down)])} ${down.length === 1 ? "has" : "have"} a problem.`);
   if (t.held) out.push(`Decide ${many(t.held, "waiting order")}: type <b>orders</b>.`);
   if (t.messages) out.push(`Answer ${many(t.messages, "customer")}: type <b>messages</b>.`);
   if (t.moves) out.push(`Tell Claude: ${many(t.moves, "decision")} did not reach the order site.`);
-  if (sync.length) out.push(`Run the Taager sync: ${list(sync)}.`);
+  if (sync.length) out.push(`Run the Taager sync${sync.length < 5 ? `: ${list(sync)}` : ". None has arrived in the last 24 hours"}.`);
   if (add.length) out.push(`Run "Taager add all": ${list(add.map((a) => `${store(a.store)} (${a.products})`))}.`);
   const night = has("nightly"); if (night.length) out.push(`Tell Claude: the nightly run failed in ${list(night)}.`);
   return out.slice(0, 3);

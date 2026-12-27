@@ -5,25 +5,32 @@
 // Never under the supplier's minimum price, and always at the profit floor and the share of the price that pays for free
 // delivery (pricing/offer-rules.ts). The former price is crossed out only when the product was really sold at it for the
 // past 30 days; otherwise the card shows today's price alone.
+// With a deal list (deal-list.ts) only its products may carry a cut, best first. A product on sale at Taager goes first and
+// its offer ends with that sale. Taager's lower cost counts only once the owner's switch "Taager discounts proven" is on, only
+// when the sale runs three days longer than the offer, and only half of it: the other half stays ours.
 // The database re-checks every offer on every read with the supplier's current cost (store_daily_offer_state), with the
 // same arithmetic. Pure functions, integer minor units, no I/O.
 import { pricePoints } from "./economics.ts";
 import { DAILY_SAVING, ORDER_MIN_MARGIN_BPS, WAS_PRICE_DAYS, hasFreeDelivery } from "../pricing/offer-rules.ts";
 import type { MarketFacts } from "./markets.ts";
 
-export type DailyFacts = { vat_added_profit_bps: number; margin_floor_minor: number; undelivered_cost_minor: number };
+export type DailyFacts = { vat_added_profit_bps: number; margin_floor_minor: number; undelivered_cost_minor: number; proven?: boolean };
 export type DailyListing = {
   listing_id: string; slug: string; title: string; category: string | null; price_minor: number; cost_minor: number; floor_minor: number | null;
   score?: number | null; created_at?: string | null; stock_per_day?: number | null; family_key?: string | null;
   in_sets?: { price_minor: number; separate_minor: number; quantity: number }[]; last_offered?: string | null;
   /** When the usual price started. */
   price_since?: string | null;
+  /** Its place in the deal list; null when it is not on it. */
+  deal_score?: number | null;
+  /** Taager's sale, when it covers the whole day; `lasts` = it runs three days longer. */
+  sale?: { price_minor: number; cost_minor: number; lasts?: boolean } | null;
 };
-export type DailyInputs = { today: string; target: { day: string; starts_at: string; ends_at: string }; facts: DailyFacts; listings: DailyListing[] };
+export type DailyInputs = { today: string; target: { day: string; starts_at: string; ends_at: string }; facts: DailyFacts; deals?: boolean; listings: DailyListing[] };
 export type DailyProposal = {
   kind: "markdown"; listing_id: string; quantity: 1; price_minor: number;
   /** For the owner's eyes only: why this product, what it saves the shopper, what it earns. */
-  meta: { why: string; saving_pct: number; regular_minor: number; profit_minor: number; category: string | null };
+  meta: { why: string; saving_pct: number; regular_minor: number; profit_minor: number; category: string | null; taager_sale?: true };
 };
 /** Under this many offers a store's home section is hidden, so smaller real cuts may fill it. */
 export const DAILY_FEW = 4;
@@ -35,6 +42,20 @@ export function dailyProfit(price: number, cost: number, floor: number | null, f
 }
 /** What an offer at this price must earn: the store's floor per delivered order, and the share that pays for free delivery. */
 export const dailyRequired = (price: number, f: DailyFacts, m: MarketFacts) => Math.max(f.margin_floor_minor, hasFreeDelivery(m.code) ? Math.ceil((price * ORDER_MIN_MARGIN_BPS) / 10000) : 0);
+
+/** What the product costs for one day's offer, and the lowest price Taager accepts (the same sum as store_daily_offer_state). */
+export function dayCost(l: Pick<DailyListing, "cost_minor" | "floor_minor" | "sale">, f: DailyFacts): { cost: number; floor: number | null } {
+  if (!f.proven || !l.sale?.lasts) return { cost: l.cost_minor, floor: l.floor_minor };
+  return { cost: l.cost_minor - Math.floor(Math.max(l.cost_minor - l.sale.cost_minor, 0) / 2), floor: l.floor_minor === null ? l.sale.price_minor : Math.min(l.floor_minor, l.sale.price_minor) };
+}
+/** The lowest price the money rules allow for one piece, whatever its style; null when no price under today's does. */
+export function cutRange(l: Pick<DailyListing, "price_minor" | "cost_minor" | "floor_minor" | "sale">, m: MarketFacts, f: DailyFacts): number | null {
+  const { cost, floor } = dayCost(l, f), ok = (p: number) => dailyProfit(p, cost, floor, f) >= dailyRequired(p, f, m);
+  let lo = Math.max(floor ?? 1, cost + 1), hi = l.price_minor;
+  if (hi <= lo || !ok(hi)) return null;
+  while (lo < hi) { const mid = Math.floor((lo + hi) / 2); if (ok(mid)) hi = mid; else lo = mid + 1; }
+  return lo < l.price_minor ? lo : null;
+}
 
 const words = (t: string) => new Set(t.normalize("NFKC").replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3));
 function alike(a: DailyListing, b: DailyListing): boolean {
@@ -55,6 +76,7 @@ type Candidate = DailyProposal & { l: DailyListing; points: number };
 function candidateFor(l: DailyListing, i: DailyInputs, m: MarketFacts, dayStart: number, minSaving: number): Candidate | null {
   const f = i.facts, now = l.price_minor;
   if (!Number.isSafeInteger(now) || !Number.isSafeInteger(l.cost_minor) || now <= 0 || l.cost_minor <= 0) return null;
+  if (i.deals && typeof l.deal_score !== "number") return null;
   if (l.last_offered && Date.parse(i.target.day) - Date.parse(l.last_offered) <= REPEAT_DAYS * DAY) return null;
   // A cut is real only from a price that held at least a full day before the offer's day.
   const held = l.price_since ? dayStart - Date.parse(l.price_since) : NaN;
@@ -63,15 +85,15 @@ function candidateFor(l: DailyListing, i: DailyInputs, m: MarketFacts, dayStart:
   const crossed = held >= WAS_PRICE_DAYS * DAY && !(l.last_offered && Date.parse(i.target.day) - Date.parse(l.last_offered) <= WAS_PRICE_DAYS * DAY);
   // A set that holds this product must stay cheaper than its pieces at the day's price.
   const setsOk = (p: number) => (l.in_sets ?? []).every((s) => s.price_minor < s.separate_minor - Math.max(1, s.quantity) * (now - p));
-  const profit = (p: number) => dailyProfit(p, l.cost_minor, l.floor_minor, f);
-  const p = pick(Math.max(l.floor_minor ?? 1, l.cost_minor + 1), Math.floor(now * (1 - minSaving)), Math.round(now * (1 - DAILY_SAVING.target)), m, (v) => profit(v) >= dailyRequired(v, f, m) && setsOk(v));
+  const { cost, floor } = dayCost(l, f), profit = (p: number) => dailyProfit(p, cost, floor, f);
+  const p = pick(Math.max(floor ?? 1, cost + 1), Math.floor(now * (1 - minSaving)), Math.round(now * (1 - DAILY_SAVING.target)), m, (v) => profit(v) >= dailyRequired(v, f, m) && setsOk(v));
   if (p === null) return null;
   const fresh = !!l.created_at && dayStart - Date.parse(l.created_at) < 30 * DAY, moving = Number(l.stock_per_day ?? 0);
-  const why = ["a one-day lower price paid out of our margin", crossed ? "the usual price held 30 days, so it is crossed out" : null, fresh ? "new at the supplier this month" : null,
+  const why = [l.sale ? "on sale at Taager" : null, "a one-day lower price paid out of our margin", crossed ? "the usual price held 30 days, so it is crossed out" : null, fresh ? "new at the supplier this month" : null,
     moving >= 3 ? `about ${Math.round(moving)} pieces a day leaving the supplier's stock` : null].filter(Boolean).join("; ") + ".";
   return { kind: "markdown", listing_id: l.listing_id, quantity: 1, price_minor: p, l,
-    points: (crossed ? 3 : 0) + (fresh ? 3 : 0) + (moving >= 3 ? 2 : moving >= 1 ? 1 : 0) + Math.min(3, Math.max(0, Number(l.score ?? 0)) / 3) + Math.min(2, ((now - p) / now) * 10),
-    meta: { why, saving_pct: Math.round(((now - p) / now) * 1000) / 10, regular_minor: now, profit_minor: profit(p), category: l.category } };
+    points: (l.sale ? 4 : 0) + Math.min(10, Math.max(0, Number(l.deal_score ?? 0)) / 10) + (crossed ? 3 : 0) + (fresh ? 3 : 0) + (moving >= 3 ? 2 : moving >= 1 ? 1 : 0) + Math.min(3, Math.max(0, Number(l.score ?? 0)) / 3) + Math.min(2, ((now - p) / now) * 10),
+    meta: { why, saving_pct: Math.round(((now - p) / now) * 1000) / 10, regular_minor: now, profit_minor: profit(p), category: l.category, ...(l.sale ? { taager_sale: true as const } : {}) } };
 }
 
 /**

@@ -300,7 +300,7 @@ async function loadStockHistory(d: Deps, store: string, skus: string[]): Promise
 async function loadTaagerRanks(d: Deps, store: string): Promise<Map<string, TaagerRank>> {
   const out = new Map<string, TaagerRank>();
   try {
-    for (const r of await d.db.select<{ sku: string; section: string; rank: number }>("taager_sections", `select=sku,section,rank&market=eq.${store}&limit=2000`)) {
+    for (const r of await d.db.select<{ sku: string; section: string; rank: number }>("taager_sections", `select=sku,section,rank&market=eq.${store}&section=in.(best_seller,featured)&limit=2000`)) {
       const cur = out.get(r.sku) ?? { best_seller_rank: null, featured: false };
       if (r.section === "best_seller") cur.best_seller_rank = r.rank; else if (r.section === "featured") cur.featured = true;
       out.set(r.sku, cur);
