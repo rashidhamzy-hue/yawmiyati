@@ -1,0 +1,31 @@
+# Deploys the function behind the owner's Analytics and Products pages (docs/handoff/ADMIN-PAGES-2026-12-27.md). Started by
+# hand only: it must come after the migration 20261231090000 is applied. It touches no other function, calls no paid
+# service and switches nothing on.
+name: Deploy owner pages function
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-owner
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with: { deno-version: v2.x }
+      - run: deno check --no-lock supabase/functions/yawmiyati-owner/index.ts
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Supabase CLI
+        run: |
+          for i in 1 2 3; do npm install --global supabase@latest && break || sleep 20; done
+          supabase --version
+      # JWT verification is off because the database scheduler (the order alert) has no user; the function checks every request itself.
+      - name: Deploy
+        run: supabase functions deploy yawmiyati-owner --project-ref skhtunkknshvolturqlm --use-api --no-verify-jwt --yes

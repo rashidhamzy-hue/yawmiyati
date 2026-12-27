@@ -1,4 +1,4 @@
--- Rollback-only test for 20261230110000_product_page_status.sql.
+-- Rollback-only test for 20261231100000_product_page_status.sql.
 -- Proves what a product's address answers when it is not on sale: out of stock and missing from a sync keep the page (no
 -- price), 60 counted days or a trading retirement moves to a very close product or ends, safety and brand copies end at
 -- once without a word of the old text, a stale sync ends nothing, a returned product is back by itself, and none of them

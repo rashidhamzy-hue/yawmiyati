@@ -36,7 +36,7 @@ five stores, the stored real pages, the facts box, help and policies. Checked by
 
 ## C. Products that are not on sale
 
-Migration `supabase/migrations/20261230110000_product_page_status.sql` (after every waiting one), test `docs/product-page-status-test.sql`.
+Migration `supabase/migrations/20261231100000_product_page_status.sql` (after every waiting one), test `docs/product-page-status-test.sql`.
 
 | Situation | Answer |
 |---|---|
@@ -63,7 +63,7 @@ Migration `supabase/migrations/20261230110000_product_page_status.sql` (after ev
 
 - Speed on the local shop (Lighthouse 12, phone, median of 3, before → after): product page 99 → 99, largest paint 1.98 s → 1.98 s, no layout shift;
   section page 99 → 99, 1.98 s → 1.98 s. Accessibility 100 on both.
-- Unit tests: 2,064 passed in 219 files. Database tests: 76 of 76. Scale (500 products per store): every visitor read 5 ms or less.
+- Unit tests: 2,091 passed in 220 files. Database tests: 77 of 77. Scale (500 products per store): every visitor read 5 ms or less.
 - Guards passed: market dictionaries (one exception, exactly «غير متوفر حاليًا»), brand, contrast, style census, right-to-left, storefront truth, simulation and
   release boundaries, offer fixture isolation, supplier figures.
 - 270 pictures before and 270 after: 18 pages, five stores, 360, 390 and 1280 px (`scripts/local-shop/page-shots.cjs`). No tap target under 44 px, nothing wider
@@ -83,7 +83,7 @@ Migration `supabase/migrations/20261230110000_product_page_status.sql` (after ev
 ## 29 December, step by step
 
 1. Merge PR 818, then PR 812. Merge `main` into this branch with a normal merge commit, wait for green checks, merge this one.
-2. Apply the waiting migrations in number order with **Staging SQL** (`kind=migration`), and last `20261230110000_product_page_status.sql`.
+2. Apply the waiting migrations in number order with **Staging SQL** (`kind=migration`), and last `20261231100000_product_page_status.sql`.
 3. **Staging SQL**, `kind=test`, `product-page-status-test.sql` (it rolls back).
 4. Read-only check: `select b.store_code, public.listing_pause_class(b.paused), count(*) from brain_listings b where b.paused is not null group by 1,2 order by 1,2;`
    and read a few rows of each class before trusting them.

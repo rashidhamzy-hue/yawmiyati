@@ -1,0 +1,177 @@
+// The owner's Products page (/admin/products, docs/handoff/ADMIN-PAGES-2026-12-27.md). Pure: it turns the stored facts of
+// owner_product_facts (one row per product) into what the page shows, in US dollars and plain English, and filters, sorts
+// and pages them. Read-only. Every price rule comes from the shared pricing modules: profit from economics.ts, the ad
+// verdict from ad-rule.ts, delivery from markets.ts, "another Taager seller" from economics.ts. No rule is written here.
+import { adProduct } from "../pricing/ad-rule.ts";
+import { deliveredPrice } from "../pricing/delivered.ts";
+import { deliveredOn } from "../pricing/switch.ts";
+import { MARKETS, minorToDecimal, minorToUsd, worstDeliveryFee, type Market } from "../brain/markets.ts";
+import { floorUsd, isTaagerSeller, marginBps, marketReference, netPerDelivered, type DatedEvidence } from "../brain/economics.ts";
+import { mediaUrl } from "../brain/media-url.ts";
+import { BRAND_ORIGIN } from "../brand.ts";
+import { OFFER_WORDS, type OfferType } from "./labels.ts";
+export type { OfferType };
+
+export type ProductFact = {
+  id: string; slug: string; title: string; price_minor: number; category?: string; image?: string; sku: string;
+  hidden?: string; paused_kind?: string; paused_reason?: string; taager_id?: number; price_since?: string; not_featured?: boolean; flexible?: boolean;
+  cost_minor?: number; minimum_minor?: number; stock?: string; orderable?: boolean; synced_at?: string; gone?: boolean;
+  shops?: DatedEvidence[]; quantity?: { quantity: number; price_minor: number }[]; in_set?: boolean; delivery_included?: boolean;
+  daily_minor?: number; sale_minor?: number; views?: number; added?: number; orders?: number;
+};
+export type StoreFacts = { store: Market; full_sync_at: string | null; visible: boolean; free_from: number | null; rows: ProductFact[] };
+
+export type StockState = "in" | "out" | "gone" | "unknown";
+export type ShopPrice = { name: string; url: string; delivered_usd: number; seen_at: string | null; delivery_stated: boolean };
+export type ProductRow = {
+  id: string; store: Market; title: string; slug: string; sku: string; taager_id: number | null; section: string | null; /** The picture's id; the page shows the storefront's own small copy of it. */
+  image: string | null;
+  our_url: string; taager_url: string | null;
+  stock: string; stock_state: StockState; synced_at: string | null;
+  cost: number | null; minimum: number | null; price: number; price_local: string;
+  /** What the shopper pays for delivery on an order of one piece. */
+  delivery: number;
+  profit: number | null; profit_pct: number | null;
+  /** The cheapest identical item at a real shop, with its delivery. Never another Taager seller. */
+  shop: ShopPrice | null;
+  /** Ours at the door against that shop: +12 = we are 12% dearer. */
+  gap_pct: number | null;
+  /** Another Taager seller (Souq Waffar): shown apart, never "the cheapest shop". */
+  taager_seller: ShopPrice | null;
+  offers: OfferType[];
+  ad_ok: boolean; ad_why: string[];
+  views: number; orders: number;
+  shown: boolean; hidden_why: string | null;
+};
+
+const HIDDEN: Record<string, string> = {
+  unpublished: "Taken off the store.", price_mismatch: "Its price is being updated.", missing_from_catalogue: "Taager no longer lists it.",
+  stale_sync: "The last Taager sync is too old. It comes back after the next sync.", out_of_stock: "Out of stock at Taager.",
+  no_supplier_cost: "Taager shows no cost for it, so the profit cannot be checked.", below_supplier_cost: "Our price would lose money.",
+  margin_below_floor: "It would earn less than our lowest allowed profit.", in_family: "Shown as a quantity choice on another product's page, not as its own card.",
+};
+const PAUSED: Record<string, string> = {
+  main_picture: "No good photo that shows what the customer receives.", market_price: "Dearer than an identical item at a real shop.", order_site: "Not on the order site yet, so an order could not reach Taager.",
+  supplier_data: "Taager's figures for it do not make sense.", page: "Its page needs a correction.", retired: "Taken off the store for good.", earlier: "Taken off the store earlier.",
+};
+export function hiddenWhy(f: Pick<ProductFact, "hidden" | "paused_kind">): string | null {
+  if (!f.hidden) return null;
+  // A retired product is both "unpublished" and "paused": the reason it was taken off is the useful one.
+  if (f.paused_kind && (f.hidden === "paused" || f.hidden === "unpublished")) return PAUSED[f.paused_kind] ?? "Paused by a store check.";
+  return HIDDEN[f.hidden] ?? "Hidden by a store check.";
+}
+const AD_WHY: Record<string, string> = {
+  not_on_sale: "It is not on sale.", not_featured: "It is kept out of the home page, so it is not advertised.", flexible_profit_level: "It is sold at our lower profit level.",
+  market_not_checked: "No shop price to compare with yet.", dearer_than_110: "More than 10% dearer than the cheapest shop.", profit_too_low: "It earns too little per order to pay for ads.",
+};
+export function stockWords(bucket: string | undefined): string {
+  if (!bucket) return "Not stated";
+  let m = /^from_(\d+)_to_(\d+)$/.exec(bucket); if (m) return `${m[1]} to ${m[2]}`;
+  m = /^less_than_(\d+)$/.exec(bucket); if (m) return `Under ${m[1]}`;
+  m = /^(?:more_than|above)_(\d+)$/.exec(bucket); if (m) return `Over ${m[1]}`;
+  return bucket === "not_available" ? "None" : "Not stated";
+}
+const cents = (x: number) => Math.round(x * 100) / 100;
+/** https://taager.com/<country>/products/<Taager id>: the address the "Taager add all" bookmark opens (tools/taager/add-all.js). */
+export const taagerProductUrl = (store: Market, id: number | null | undefined): string | null => (id && Number.isSafeInteger(id) && id > 0 ? `https://taager.com/${store}/products/${id}` : null);
+
+export function productRow(store: Market, f: ProductFact, freeFrom: number | null): ProductRow {
+  const m = MARKETS[store], usd = (minor: number) => cents(minorToUsd(minor, m)), fee = worstDeliveryFee(m), on = deliveredOn(store);
+  const own = f.sale_minor ?? f.price_minor, included = f.delivery_included === true, free = !on && (included || (freeFrom !== null && own >= freeFrom));
+  const price = on && !included ? deliveredPrice(store, own) : own, delivery = on || free ? 0 : fee, door = price + delivery;
+  const cost = f.cost_minor ?? null, evidence = (f.shops ?? []).filter((s) => s.credible !== false), ref = marketReference(evidence, cost, fee);
+  const asShop = (r: DatedEvidence): ShopPrice => ({ name: r.retailer, url: r.url, delivered_usd: usd(r.price_minor + (r.delivery_minor ?? fee)), seen_at: r.seen_at ?? null, delivery_stated: r.delivery_minor !== null && r.delivery_minor !== undefined });
+  const cheapest = ref.basis === "exact" ? ref.cheapest_delivered_minor : null;
+  const shop = cheapest === null ? undefined : evidence.find((r) => !isTaagerSeller(r) && r.price_minor + Math.max(0, r.delivery_minor ?? fee) === cheapest);
+  const others = (f.shops ?? []).filter((r) => isTaagerSeller(r)).sort((a, b) => a.price_minor - b.price_minor);
+  // As in scripts/ad-candidates.ts: profit on what the order charges for the product; with free delivery we pay the fee out of it.
+  const net = cost === null ? null : netPerDelivered(on ? door - (included ? 0 : fee) : own, { cost_minor: cost, floor_minor: f.minimum_minor ?? null }, m, m.defaultDeliveryRateBps, on ? included : free);
+  const shown = !f.hidden, sellable = shown && f.orderable !== false && !f.gone;
+  const facts = { market: store, delivered_minor: door, competitor_delivered_minor: shop ? cheapest : null, profit_usd: net === null ? 0 : minorToUsd(net, m), not_featured: f.not_featured === true, flexible: f.flexible === true, on_sale: sellable };
+  const ad = adProduct(facts);
+  const offers: OfferType[] = [...(f.quantity?.length ? ["quantity" as const] : []), ...(f.in_set ? ["set" as const] : []), ...(f.daily_minor !== undefined || f.sale_minor !== undefined ? ["daily" as const] : []), ...(free ? ["free_delivery" as const] : [])];
+  return {
+    id: f.id, store, title: f.title, slug: f.slug, sku: f.sku, taager_id: f.taager_id ?? null, section: f.category ?? null, image: f.image ?? null,
+    our_url: `${BRAND_ORIGIN}/${store}/p/${encodeURIComponent(f.slug)}`, taager_url: taagerProductUrl(store, f.taager_id),
+    stock: f.gone ? "No longer at Taager" : f.orderable === false ? "None" : stockWords(f.stock), stock_state: f.gone ? "gone" : f.orderable === false || f.stock === "not_available" ? "out" : f.orderable === undefined ? "unknown" : "in", synced_at: f.synced_at ?? null,
+    cost: cost === null ? null : usd(cost), minimum: f.minimum_minor === undefined ? null : usd(f.minimum_minor), price: usd(price), price_local: `${minorToDecimal(price, m.minorDigits)} ${m.currency}`,
+    delivery: usd(delivery), profit: net === null ? null : usd(net), profit_pct: net === null ? null : Math.round(marginBps(net, own) / 100),
+    shop: shop ? asShop(shop) : null, gap_pct: shop && cheapest ? Math.round((door / cheapest - 1) * 100) : null, taager_seller: others[0] ? asShop(others[0]) : null,
+    offers, ad_ok: ad.ok, ad_why: ad.reasons.map((r) => AD_WHY[r] ?? "It does not meet the ad rule."), views: f.views ?? 0, orders: f.orders ?? 0, shown, hidden_why: hiddenWhy(f),
+  };
+}
+export const storeRows = (s: StoreFacts): ProductRow[] => s.rows.map((f) => productRow(s.store, f, s.free_from));
+
+// ---- filters, quick views, sorting, paging --------------------------------------------------------------------------
+export const PAGE_SIZE = 50;
+export const VIEWS = ["all", "ads", "dearer", "low_profit", "out_of_stock", "gone", "no_shop", "hidden"] as const;
+export type View = typeof VIEWS[number];
+export const SORTS = ["title", "store", "taager_id", "sku", "stock", "cost", "minimum", "price", "delivery", "profit", "profit_pct", "shop", "gap_pct", "offers", "ad", "views", "orders"] as const;
+export type Sort = typeof SORTS[number];
+export type ProductQuery = { section?: string; status?: "shown" | "hidden"; offer?: OfferType | "none"; q?: string; view?: View; sort?: Sort; dir?: "asc" | "desc"; page?: number };
+
+/** A product taken off for good is history: it is listed under "Hidden and why" only. */
+const retired = (r: ProductRow) => r.hidden_why === PAUSED["retired"] || r.hidden_why === PAUSED["earlier"];
+const inView: Record<View, (r: ProductRow) => boolean> = {
+  all: () => true, ads: (r) => r.ad_ok, dearer: (r) => r.shown && (r.gap_pct ?? 0) > 0, low_profit: (r) => r.shown && r.profit !== null,
+  out_of_stock: (r) => r.stock_state === "out" && !retired(r), gone: (r) => r.stock_state === "gone" && !retired(r), no_shop: (r) => r.shown && r.shop === null, hidden: (r) => !r.shown,
+};
+const VIEW_SORT: Partial<Record<View, [Sort, "asc" | "desc"]>> = { ads: ["profit", "desc"], dearer: ["gap_pct", "desc"], low_profit: ["profit", "asc"], no_shop: ["views", "desc"] };
+// Taager's stock is a range ("10 to 50"): ordered by its first figure, none first.
+const stockRank = (r: ProductRow) => (r.stock_state === "gone" ? -1 : r.stock_state === "out" ? 0 : r.stock.startsWith("Under") ? 1 : Number(/\d+/.exec(r.stock)?.[0] ?? NaN));
+const value: Record<Sort, (r: ProductRow) => number | string | null> = {
+  title: (r) => r.title, store: (r) => r.store, taager_id: (r) => r.taager_id, sku: (r) => r.sku, stock: (r) => { const n = stockRank(r); return Number.isNaN(n) ? null : n; }, cost: (r) => r.cost, minimum: (r) => r.minimum, price: (r) => r.price,
+  delivery: (r) => r.delivery, profit: (r) => r.profit, profit_pct: (r) => r.profit_pct, shop: (r) => r.shop?.delivered_usd ?? null, gap_pct: (r) => r.gap_pct, offers: (r) => r.offers.length, ad: (r) => (r.ad_ok ? 1 : 0), views: (r) => r.views, orders: (r) => r.orders,
+};
+const norm = (s: string) => s.toLowerCase().normalize("NFKC").replace(/[\u064B-\u0652\u0640]/g, "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660)).trim();
+
+export function selectRows(rows: ProductRow[], q: ProductQuery): ProductRow[] {
+  const words = norm(q.q ?? "").split(/\s+/).filter(Boolean), view = q.view ?? "all";
+  const out = rows.filter((r) => inView[view](r) && (!q.section || r.section === q.section) && (!q.status || r.shown === (q.status === "shown"))
+    && (!q.offer || (q.offer === "none" ? r.offers.length === 0 : r.offers.includes(q.offer)))
+    && (!words.length || (() => { const hay = norm(r.title) + " " + r.sku.toLowerCase() + " " + (r.taager_id ?? ""); return words.every((w) => hay.includes(w)); })()));
+  const [sort, dir] = q.sort ? [q.sort, q.dir ?? "asc"] as const : VIEW_SORT[view] ?? (["orders", "desc"] as const), get = value[sort], sign = dir === "desc" ? -1 : 1;
+  // An empty value is always last, whichever way the column is sorted; the SKU keeps equal rows in one steady order.
+  return out.sort((a, b) => {
+    const x = get(a), y = get(b);
+    if (x === null || y === null) return x === y ? a.sku.localeCompare(b.sku) : x === null ? 1 : -1;
+    const c = typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y), "ar");
+    return c * sign || (sort === "orders" ? b.views - a.views : 0) || a.store.localeCompare(b.store) || a.sku.localeCompare(b.sku);
+  });
+}
+export type ProductPage = { total: number; page: number; pages: number; rows: ProductRow[]; counts: Record<View, number>; sections: string[] };
+/** One page of the answer, plus how many products each quick view holds under the chosen store. */
+export function productPage(rows: ProductRow[], q: ProductQuery): ProductPage {
+  const all = selectRows(rows, q), pages = Math.max(1, Math.ceil(all.length / PAGE_SIZE)), page = Math.min(Math.max(1, Math.trunc(q.page ?? 1) || 1), pages);
+  return { total: all.length, page, pages, rows: all.slice((page - 1) * PAGE_SIZE, page * PAGE_SIZE),
+    counts: Object.fromEntries(VIEWS.map((v) => [v, rows.reduce((n, r) => n + (inView[v](r) ? 1 : 0), 0)])) as Record<View, number>,
+    sections: [...new Set(rows.map((r) => r.section).filter((s): s is string => !!s))].sort() };
+}
+
+// ---- the details panel ----------------------------------------------------------------------------------------------
+const money = (n: number) => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
+export type ProductDetails = { row: ProductRow; price_story: string[]; hidden_story: string | null; note: string | null; price_since: string | null; quantity: { quantity: number; price: number }[]; daily_price: number | null };
+/** How the price was decided, from the stored figures only. A figure we do not hold is said to be missing. */
+export function productDetails(store: Market, f: ProductFact, freeFrom: number | null): ProductDetails {
+  const r = productRow(store, f, freeFrom), m = MARKETS[store], story: string[] = [], floor = floorUsd(m), usd = (x: number) => cents(minorToUsd(x, m));
+  story.push(r.cost === null ? "Taager shows no cost for it now, so its profit is unknown." : r.minimum === null ? `Taager charges us ${money(r.cost)}.` : `Taager charges us ${money(r.cost)} and does not let us sell under ${money(r.minimum)}.`);
+  if (r.minimum) { const over = Math.round((r.price / r.minimum - 1) * 100); story.push(over <= 0 ? `Our price, ${money(r.price)}, is Taager's lowest allowed price.` : `Our price, ${money(r.price)}, is ${over}% over Taager's lowest allowed price.`); }
+  if (r.profit !== null) story.push(`A delivered order of one earns ${money(r.profit)}. ${f.flexible ? "It is sold at our lower profit level to come closer to the shops." : `The least we accept is ${money(floor)}.`}`);
+  if (r.offers.includes("free_delivery")) story.push(f.delivery_included ? "Delivery is inside the price; we pay it." : "It ships free because its price reaches the store's free-delivery amount; we pay the delivery.");
+  if (r.shop && r.gap_pct !== null) story.push(`With delivery the shopper pays ${money(r.price + r.delivery)}. The cheapest identical item is ${money(r.shop.delivered_usd)} at ${r.shop.name}${r.shop.delivery_stated ? "" : " (its delivery is not stated, so we counted the country's usual fee)"}: we are ${r.gap_pct === 0 ? "at the same price" : r.gap_pct > 0 ? `${r.gap_pct}% dearer` : `${-r.gap_pct}% cheaper`}.`);
+  else story.push("No shop price for the identical item is on file, so the price rests on the profit rule alone.");
+  if (f.not_featured) story.push("It is sold, but kept off the home page, the daily offers and ads.");
+  return { row: r, price_story: story, hidden_story: r.hidden_why, note: f.hidden && f.paused_reason ? f.paused_reason : null, price_since: f.price_since ?? null,
+    quantity: (f.quantity ?? []).map((x) => ({ quantity: x.quantity, price: usd(x.price_minor) })), daily_price: f.daily_minor !== undefined ? usd(f.daily_minor) : null };
+}
+
+// ---- the spreadsheet ------------------------------------------------------------------------------------------------
+const COLUMNS: [string, (r: ProductRow) => string | number | null][] = [
+  ["Name", (r) => r.title], ["Store", (r) => r.store.toUpperCase()], ["Section", (r) => r.section], ["Taager ID", (r) => r.taager_id], ["SKU", (r) => r.sku], ["Our page", (r) => r.our_url], ["Taager page", (r) => r.taager_url], ["Picture", (r) => (r.image ? mediaUrl(r.image) : null)],
+  ["Stock at last sync", (r) => r.stock], ["Last sync", (r) => r.synced_at?.slice(0, 10) ?? null], ["Taager cost, USD", (r) => r.cost], ["Taager minimum, USD", (r) => r.minimum], ["Our price, USD", (r) => r.price], ["Our price, local", (r) => r.price_local], ["Delivery, USD", (r) => r.delivery],
+  ["Profit, USD", (r) => r.profit], ["Profit, %", (r) => r.profit_pct], ["Cheapest shop with delivery, USD", (r) => r.shop?.delivered_usd ?? null], ["Shop", (r) => r.shop?.name ?? null], ["Shop link", (r) => r.shop?.url ?? null], ["Shop price seen", (r) => r.shop?.seen_at?.slice(0, 10) ?? null], ["We are dearer by, %", (r) => r.gap_pct],
+  ["Other Taager seller with delivery, USD", (r) => r.taager_seller?.delivered_usd ?? null], ["Offers", (r) => r.offers.map((o) => OFFER_WORDS[o]).join(" + ")], ["Ready for ads", (r) => (r.ad_ok ? "Yes" : "No")], ["Why not", (r) => r.ad_why.join(" ")], ["Views, 30 days", (r) => r.views], ["Orders, 30 days", (r) => r.orders], ["Shown", (r) => (r.shown ? "Yes" : "No")], ["Why hidden", (r) => r.hidden_why],
+];
+/** A cell never starts a formula in the spreadsheet: names and shop names come from outside. */
+const cell = (v: string | number | null) => { if (v === null || v === "") return ""; if (typeof v === "number") return String(v); const s = /^[=+\-@\t\r]/.test(v) ? "'" + v : v; return `"${s.replace(/"/g, '""')}"`; };
+export const productsCsv = (rows: ProductRow[]): string => "\uFEFF" + [COLUMNS.map(([h]) => cell(h)).join(","), ...rows.map((r) => COLUMNS.map(([, f]) => cell(f(r))).join(","))].join("\r\n") + "\r\n";
