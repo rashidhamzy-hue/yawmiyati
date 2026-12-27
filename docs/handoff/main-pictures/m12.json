@@ -29,7 +29,7 @@
 {"store": "iq", "id": 19454, "was": "4fe9f42b-8b91-4cde-af11-3225a6818097.jpg", "result": "pass"},
 {"store": "iq", "id": 20672, "was": "dd25ac9a-d283-4630-808c-f9ab4ffa3562.jpg", "result": "pass"},
 {"store": "iq", "id": 9173, "was": "studio-9746e193-6933-4bba-a735-4acb60893cdf.jpg", "result": "pass"},
-{"store": "sa", "id": 10292, "was": "cd573f9c-a1c7-489a-b62b-a461a25719d8.png", "result": "fix", "breaks": ["unclear"], "why": "the cover sat small in the upper corner of an empty picture", "new": {"parts": [{"photo": "cd573f9c-a1c7-489a-b62b-a461a25719d8.png", "crop": [0, 0.03, 0.88, 0.68], "cut": "none"}]}},
+{"store": "sa", "id": 10292, "was": "cd573f9c-a1c7-489a-b62b-a461a25719d8.png", "result": "fix", "breaks": ["unclear"], "why": "the cover sat small in the upper corner of an empty picture", "alt": "غطاء أزرق مثبت حول مكيف أبيض على خلفية بيضاء", "new": {"parts": [{"photo": "cd573f9c-a1c7-489a-b62b-a461a25719d8.png", "crop": [0, 0.03, 0.88, 0.68], "cut": "none"}]}},
 {"store": "sa", "id": 11233, "was": "7c053c52-ace6-4528-9601-c118cbc2b4e7.png", "result": "fix", "breaks": ["text", "collage"], "why": "advertising text, arrow and an inset picture", "alt": "جهاز تنظيف بالبخار أصفر وأسود أمام أريكة ووسائد", "new": {"parts": [{"photo": "7c053c52-ace6-4528-9601-c118cbc2b4e7.png", "crop": [0, 0.455, 1, 1], "cut": "none", "erase": [[0, 0.44, 0.115, 0.52], [0.085, 0.5, 0.53, 0.565]]}]}},
 {"store": "sa", "id": 11735, "was": "9805842b-3d07-443e-8587-7e14612ff88c.png", "result": "pass"},
 {"store": "sa", "id": 12297, "was": "95c7877f-4415-4617-ba97-4a628716a2e4.jpg", "result": "pass"},
