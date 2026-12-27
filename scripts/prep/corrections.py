@@ -20,6 +20,7 @@ def mod(n):
 G = mod("gallery"); RESULTS = ("fix", "picture", "varies", "off", "none")
 KEYS = ("title", "subtitle", "benefit_line", "bullets", "specs", "in_box", "how_to_use", "description", "faq", "seo", "tags", "set_pieces")
 _live = None
+def videos(r): return list(dict.fromkeys((r["vi"] or []) + [x for x in r["im"] or [] if x.lower().endswith((".mp4", ".mov", ".webm"))]))
 def live():
     global _live
     if _live is None: _live = {(r["s"], r["p"]): r for r in json.load(open(f"{WORK}/live.json"))}
@@ -77,7 +78,7 @@ def check(nn, quiet=False):
         if len(ids) > 5: bad.append(w + ": more than 4 extra pictures")
         if len(set(G.final_id(*k, x) for x in pics(e))) < len(ids): bad.append(w + ": a repeated picture")
         for x in pics(e):
-            if x["photo"] not in (r["im"] or []) and not any(x["photo"].startswith(v + "#f") for v in r["vi"] or []): bad.append(f"{w}: {x['photo']} is not a photo of this product")
+            if x["photo"] not in (r["im"] or []) and not any(x["photo"].startswith(v + "#f") for v in videos(r)): bad.append(f"{w}: {x['photo']} is not a photo of this product")
             if "#f" in x["photo"] and not G.parts(x): bad.append(w + ": a video frame has no address of its own, give it a crop")
             c = x.get("crop")
             if c and max((c[2] - c[0]) * 600, (c[3] - c[1]) * 600) < 290: bad.append(w + ": a crop too small to be sharp")
@@ -99,7 +100,7 @@ def main():
             if pick and n not in pick: continue
             p = page(r); e = notes[(r["s"], r["p"])]; ph = G.photos(shape(r)); s = p.pop("seo"); cut = lambda t, k: re.sub(r"\s*\n\s*", " / ", str(t or ""))[:k]
             print(f"=== #{n} {r['s']} {r['p']} [{r['cat']}]\nNOTE: {e['mismatch']}\nPAGE title: {p['title']}\n  subtitle: {p['subtitle']}\n  benefit_line: {p['benefit_line']}\n  bullets: " + " | ".join(p["bullets"]) + "\n  specs: " + "; ".join(f"{x['label']}: {x['value']}" for x in p["specs"]) + "\n  in_box: " + " + ".join(map(str, p["in_box"])) + "\n  how_to_use: " + " | ".join(p["how_to_use"]) + f"\n  description: {cut(p['description'], 900)}\n  faq: " + " || ".join(f"{x['q']} -> {x['a']}" for x in p["faq"]) + f"\n  seo.title: {s.get('title')}\n  seo.meta_description: {s.get('meta_description')}\n  seo.keywords: {', '.join(s.get('keywords') or [])}\n  tags: {', '.join(p['tags'])}" + (f"\n  set_pieces: {json.dumps(p['set_pieces'], ensure_ascii=False)}" if p.get("set_pieces") else ""))
-            print(f"NOW shows: {r['m'][0].get('alt')}" + ("" if G.ID.fullmatch(r["m"][0]["id"]) else " (a cleaned cut-out, NOT on the sheet)") + f" | other photos: {len(ph)}, videos: {len(r['vi'] or [])} {' '.join(r['vi'] or [])}")
+            print(f"NOW shows: {r['m'][0].get('alt')}" + ("" if G.ID.fullmatch(r["m"][0]["id"]) else " (a cleaned cut-out, NOT on the sheet)") + f" | other photos: {len(ph)}, videos: {len(videos(r))} {' '.join(videos(r))}")
             print(f"TAAGER name: {r['ar']} / {r['n']}\n  text: {cut(r['d'], 700)}\n  specs: {cut(r['sp'], 1200)}\n  how: {cut(r['how'], 300)}" + (f"\n  options: {json.dumps(r['at'], ensure_ascii=False)[:300]}" if r["at"] else "") + (f"\n  set of: {json.dumps(r['bi'], ensure_ascii=False)}" if r["bi"] else "") + (f"\n  figures confirmed earlier: {r['x']['figures_ok']}" if r["x"].get("figures_ok") else "") + "\n")
     elif c == "sheet":
         b = batch(a[0]); print("\n".join(f for n in a[1].split(",") for f in G.sheet(a[0], int(n), shape(b[int(n) - 1]))))
