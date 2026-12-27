@@ -46,3 +46,12 @@ A page may need more than the note says: while you have it open, correct every o
 
 Never write a price, cost or profit anywhere. Keep your own files under ~/corr/w<NN>*.
 Reply with only: the last `check` line; one line per `off` and per `picture` (store, id, why in ten words); any TYPE of mistake you saw several times; nothing else.
+
+## Learned in batches 1 to 5
+- When the photos disagree, look at Taager's own video (unboxing) first: it settles most doubts.
+- A corded mains HEATING device that shows a flat US plug with no voltage stated anywhere, or whose only stated voltage is 110 V, is `off`.
+- Never use as a picture an advert that contradicts the product (a battery sign on a mains device, another model) or one that shows a warranty badge or certificate. When today's picture shows such a badge, change it.
+- Compare the box list with the pieces seen in today's picture: charger, cable, stand, strap, blades, drawing cards, a second filter.
+- Count tiers, pieces and blades on the photo. 425 g is not 425 ml. One camera's resolution is not the resolution of all.
+- Cropping one item out of a row: leave the whole item, wheels and handles included, and no rest of an arrow or of the next item.
+- Write «اللون الوردي»: the checker takes «وردي» alone for dialect.
