@@ -94,3 +94,6 @@ Voltage on the label of the 15 heating devices above and of those in `hold.json`
 - `.github/workflows/commerce-checks.yml`: run `page-corrections` and `corrections-off-sale` in the job `database`.
 - `src/lib/store/owner-queue.ts`: words for `heater_voltage_unknown` and `search_text_adds_number`, with the three of the first session.
 - `CLAUDE.md`: the order "off sale, corrections, extra pictures"; the rule "a mains heating device without a stated 220 to 240 volts stays off sale".
+
+## Merged and uploaded (27 December 2026)
+Pull request 823 is merged; the brain functions are deployed with the two new rules of the page checker. "Studio pictures upload" stored `corrections-2.json`: 616 of 616, 0 failed. With the uploads of the first two sessions, step 0 of the list is done. No database write was made.
