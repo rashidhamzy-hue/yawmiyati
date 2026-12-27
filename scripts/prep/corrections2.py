@@ -8,7 +8,7 @@ which it uses; here a result may change several pictures of one product. Writes 
   corrections2.py amend <store> <id> '<json>' adds to a saved result ({"sub", "set", "photo_facts", "why", "compared", "result", "pictures"}) and keeps the rest
   corrections2.py show <NN> <n> | check <NN> | review <NN> | count
   corrections2.py manifest <name>            makes the cleaned pictures here (never committed) and writes the list for "Studio pictures upload"
-  corrections2.py sql <store> <name>         the prepared step: docs/handoff/corrections-2/<name>.sql
+  corrections2.py sql <store> <name> [parts]  the prepared step: docs/handoff/corrections-2/<name>.sql, or <name>-1.sql, -2 ...
 The live pages (one read of the database, kept outside the repository) are in ~/corr/read.json; the order of work is docs/handoff/corrections-2/order.json."""
 import collections, copy, glob, importlib.util, json, os, re, subprocess, sys
 from PIL import Image, ImageDraw
@@ -167,8 +167,10 @@ def main():
                 if G.parts(p): x = {"id": G.final_id(e["store"], e["id"], p), "product_id": e["id"], "parts": G.parts(p)}; im = w.write(x, out); man[x["id"]] = {**x, "size": list(im.size), "print": w.grey(im).tobytes().hex()}
         json.dump(list(man.values()), open(f"{R}/docs/handoff/pictures-gallery/uploads/{a[0]}.json", "w"), separators=(",", ":")); print(len(man), "pictures", out)
     elif c == "sql":
-        its = [item(e) for e in every() if e["store"] == a[0] and e["result"] not in ("off", "none")]; body = json.dumps(its, ensure_ascii=False); assert "$c$" not in body
-        open(f"{OUT}/{a[1]}.sql", "w").write(f"-- Page corrections, second session, for {a[0]}: {len(its)} products, {sum(1 for i in its if i.get('pictures'))} with changed pictures. Not applied; from 29 Dec 2026 only (docs/handoff/CORRECTIONS-2-2026-12-27.md).\nselect public.brain_apply_corrections('{a[0]}', $c${body}$c$::jsonb);\n"); print(a[0], len(its), "products")
+        all_ = [item(e) for e in every() if e["store"] == a[0] and e["result"] not in ("off", "none")]; k = int(a[2]) if len(a) > 2 else 1; size = -(-len(all_) // k)
+        for q in range(k):  # a large store goes in several steps, so that none runs long
+            its = all_[q * size:(q + 1) * size]; body = json.dumps(its, ensure_ascii=False); assert "$c$" not in body; part = f", part {q + 1} of {k}" if k > 1 else ""
+            open(f"{OUT}/{a[1]}{f'-{q + 1}' if k > 1 else ''}.sql", "w").write(f"-- Page corrections, second session, for {a[0]}{part}: {len(its)} products, {sum(1 for i in its if i.get('pictures'))} with changed pictures. Not applied; from 29 Dec 2026 only (docs/handoff/CORRECTIONS-2-2026-12-27.md).\nselect public.brain_apply_corrections('{a[0]}', $c${body}$c$::jsonb);\n"); print(a[0], q + 1, len(its), "products")
     elif c == "count":
         t = collections.defaultdict(collections.Counter)
         for e in every(): t[e["store"]][e["result"]] += 1; t[e["store"]]["pictures changed"] += bool(e.get("pictures")); t[e["store"]]["main changed"] += bool(e.get("pictures") and G.final_id(e["store"], e["id"], e["pictures"][0]) != e["was"]["pictures"][0]); t[e["store"]]["page changed"] += bool(e.get("page")); t[e["store"]]["all"] += 1
