@@ -10,6 +10,8 @@ The picture judged is the one a product will have AFTER the two correction lists
   mainpics.py add <NN> '<json>'              saves answers in docs/handoff/main-pictures/mNN.json
   mainpics.py check <NN> | review <NN> | count
   mainpics.py manifest <name>                makes the new pictures here (never committed) and writes the list for "Studio pictures upload"
+  mainpics.py apply                          puts the answers for prepared products into docs/handoff/session-22
+  mainpics.py passed <NN> <n>                n passed pictures, large, for the second look
   mainpics.py sql                            the prepared step: docs/handoff/main-pictures/<n>-<store>.sql
 NN is a number (live products) or pN (products of docs/handoff/session-22 waiting to be published).
 An answer: {"n", "result": pass|alt|fix|cannot, "why", "main": {"i"|"photo", "crop", "cut", "erase"} or {"parts": [...]}, "alt", "breaks": [...], "keep_old": true, "weak": true (honest but soft or marked: last in lists, not in ads), "drop": [numbers of the gallery]}."""
@@ -231,6 +233,63 @@ def make_order(d, size, f):
             if len(out[-1]) >= size + 6: out.append([])
             out[-1].append(k)
     json.dump(out, open(f"{OUT}/{f}", "w"), indent=0); print(f, len(out), "batches", [len(b) for b in out], "groups of several:", sum(len(k) > 1 for k in g.values()))
+def dump(x, f): open(f, "w").write("[\n" + ",\n".join(json.dumps(e, ensure_ascii=False) for e in x) + "\n]\n")
+def one_picture(e):
+    w = mod("wave"); d = os.path.expanduser("~/.cache/yawmiyati-final/main-pictures"); os.makedirs(d, exist_ok=True); im = w.write(e, d); return {**e, "size": list(im.size), "print": w.grey(im).tobytes().hex()}
+def manifest(name, kind):
+    """The new pictures of the live products (m) or of the prepared ones (p, after apply) that no upload list holds yet."""
+    f = f"{H}/pictures-gallery/uploads/{name}.json" if kind == "m" else f"{H}/session-22/pictures/{name}.json"; have = set(); w = mod("wave")
+    for x in glob.glob(f"{H}/pictures-gallery/uploads/*.json") + glob.glob(f"{H}/session-22/pictures/*.json"): have |= {e["id"] for e in json.load(open(x))} if x != f else set()
+    want = [{"id": main_id(e), "product_id": e["id"], "parts": e["new"]["parts"]} for e in every("m") if (e.get("new") or {}).get("parts")] if kind == "m" else \
+        [{"id": w.pid(e["store"], r), "product_id": e["id"], "parts": r["picture"]["parts"]} for e in every("p") if e["result"] == "fix" for r in [ready(e)] if not w.plain(r)]
+    old = {e["id"]: e for e in json.load(open(f))} if os.path.exists(f) else {}; want = [e for e in {e["id"]: e for e in want}.values() if e["id"] not in have]
+    from multiprocessing import get_context
+    todo = [e for e in want if e["id"] not in old]
+    with get_context("spawn").Pool(3) as p: new = {e["id"]: e for e in p.imap(one_picture, todo, 4)}
+    out = [old.get(e["id"]) or new[e["id"]] for e in want]; json.dump(out, open(f, "w"), separators=(",", ":")); print(len(out), "pictures in", f)
+_rec = {}
+def ready(e):
+    p = prepared()[f"{e['store']} {e['id']}"]; f = f"{H}/session-22/{p['file']}"
+    if f not in _rec: _rec[f] = json.load(open(f))
+    return next(r for r in _rec[f] if r["id"] == e["id"] and r["decision"] == "in")
+def apply():
+    """The answers for the prepared products go into their session-22 files (they are published from there)."""
+    n = collections.Counter()
+    for e in every("p"):
+        if e["result"] == "pass": continue
+        r = ready(e); q = r["picture"]
+        if e.get("new"):
+            new = e["new"].get("parts") or [{"photo": e["new"]["photo"], "cut": "none"}]
+            if q["parts"] != new:
+                old = q["parts"]; g = list(r.get("gallery") or [])
+                if e.get("keep_old") and len(old) == 1 and old[0].get("cut") == "none" and not old[0].get("crop") and not old[0].get("erase"): g = [old[0]["photo"]] + g
+                mine = {p["photo"] for p in new} if len(new) == 1 else set(); r["gallery"] = [x for x in dict.fromkeys(g) if x not in mine and x not in (e.get("dropped") or [])]; q["parts"] = new; n["new"] += 1
+        if e.get("alt") and q["alt"] != e["alt"]: q["alt"] = e["alt"]; n["alt"] += 1
+        if (e["result"] == "cannot" or e.get("weak")) and "weak_main_picture" not in (r.get("why") or []): r["not_featured"] = True; r["why"] = (r.get("why") or []) + ["weak_main_picture"]; n["last"] += 1
+    for f, x in _rec.items(): keep = open(f).read(); json.dump(x, open(f, "w"), ensure_ascii=False, indent=1 if keep.startswith("[\n ") else None, separators=None if keep.startswith("[\n ") or '", "' in keep[:3000] else (",", ":"))
+    print(dict(n), len(_rec), "files")
+def wanted(e, r):
+    """One item of the prepared step, or None when nothing changes."""
+    if e["result"] == "pass": return None
+    i = {"listing_id": r["l"], "product_id": r["p"], "was_title": r["t"], "was_pictures": [m["id"] for m in r["m"]]}
+    if r["h"]: i["was_page"] = r["h"]
+    if e.get("new"): i["pictures"] = gallery(e, r)
+    elif e.get("alt") and e["alt"] != r["m"][0].get("alt"): i["alt"] = e["alt"]
+    if e["result"] == "cannot" or e.get("weak"): i["last"] = True
+    return i if set(i) & {"pictures", "alt", "last"} else None
+def sql():
+    st = state(); by = collections.defaultdict(list)
+    for e in every("m"):
+        i = wanted(e, st[f"{e['store']} {e['id']}"])
+        if i: by[e["store"]].append(i)
+    for x in glob.glob(f"{OUT}/[2-6]-*.sql"): os.remove(x)
+    for k, s in enumerate(("om", "ae", "iq", "eg", "sa"), 2):
+        its = by[s]; size = 170; parts = [its[j:j + size] for j in range(0, len(its), size)] or [[]]
+        for j, p in enumerate(parts, 1):
+            body = json.dumps(p, ensure_ascii=False); assert "$m$" not in body
+            f = f"{k}-{s}" + (f"-{j}" if len(parts) > 1 else "") + ".sql"
+            open(f"{OUT}/{f}", "w").write(f"-- Main pictures, {s}, {len(p)} products (prepared 27 Dec 2026, docs/handoff/MAIN-PICTURES-2026-12-27.md). After both correction lists of this store and\n-- before its extra pictures. Not a migration yet. Pictures and their descriptions only.\nselect public.brain_set_main_pictures('{s}', $m${body}$m$::jsonb);\n")
+            print(f, len(p), dict(collections.Counter(q for i in p for q in ("pictures", "alt", "last") if q in i)))
 def main():
     c, *a = sys.argv[1:]; txt = lambda t, k: re.sub(r"\s+", " ", str(t or ""))[:k]
     if c == "state": make_state()
@@ -273,6 +332,13 @@ def main():
             e = got.get(f"{r['s']} {r['p']}")
             if e and e.get("new"): i = main_id(e); recipes().setdefault(i, {"parts": e["new"].get("parts")}); t.append((f"#{n} {r['s']} {r['p']} NEW" + (" cleaned" if e["new"].get("parts") else ""), safe(i))); print(f"#{n} {r['s']} {r['p']} | {r['t'][:70]} | {e['alt']} | {e.get('why')}")
         for k in range(0, len(t), 6): print(grid(t[k:k + 6], f"{WORK}/sheets/R{a[0]}-{k // 6 + 1}.jpg", 500, 3))
+    elif c == "passed":   # n passed pictures of a batch, large, for the second look
+        import random; ok = {f"{e['store']} {e['id']}" for e in saved(a[0]) if e["result"] in ("pass", "alt")}; rows = [(n, r) for n, r in enumerate(batch(a[0]), 1) if f"{r['s']} {r['p']}" in ok]; random.seed(int(a[0].lstrip("p")) * 7); rows = sorted(random.sample(rows, min(int(a[1]), len(rows))), key=lambda x: x[0]); al = {f"{e['store']} {e['id']}": e.get("alt") for e in saved(a[0])}
+        for n, r in rows: print(f"#{n} {r['s']} {r['p']} | {r['t'][:80]} | {al[r['s'] + ' ' + str(r['p'])] or r['m'][0].get('alt')} | box: {txt(' + '.join(map(str, r['b'])), 120)}")
+        print(grid([(f"#{n} {r['s']} {r['p']} PASSED", safe(r["m"][0]["id"])) for n, r in rows], f"{WORK}/sheets/K{a[0]}.jpg", 500, 3))
+    elif c == "manifest": manifest(a[0], a[1] if len(a) > 1 else "m")
+    elif c == "sql": sql()
+    elif c == "apply": apply()
     elif c == "count":
         for kind, name in (("m", "live"), ("p", "waiting to be published")):
             n = collections.defaultdict(collections.Counter)
