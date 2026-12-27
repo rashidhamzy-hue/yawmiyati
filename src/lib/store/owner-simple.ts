@@ -24,6 +24,8 @@ export type StoreRead = {
   held: number | null;
   /** What failed while reading, in plain words (for Claude). */
   failed: string[];
+  /** The missing products split by Taager's latest full sync; absent until the database update of 29 December 2026. */
+  missing?: { to_add: number; gone_ids: number[] } | null;
 };
 
 export type TaskKind = "order" | "sync" | "link" | "missing";
@@ -65,7 +67,7 @@ export function buildTasks(stores: StoreRead[]): { tasks: Task[]; more: number }
   for (const s of stores) if (linkBroken(s.home)) all.push({ key: "link:" + s.market, kind: "link", market: s.market, href: taagerUrl(s.market), button: "Open Taager",
     text: `${STORE_NAME[s.market]}: Taager's link to the order site is broken, so orders would not reach Taager; link the store in Taager again.` });
   // 4. Products the order site does not hold yet.
-  for (const s of stores) { const n = missingCount(s.home); if (n > 0) all.push({ key: "missing:" + s.market, kind: "missing", market: s.market, href: taagerUrl(s.market), button: "Copy block", count: n, next: "Hidden from shoppers until added.",
+  for (const s of stores) { const n = missingToAdd(s); if (n > 0) all.push({ key: "missing:" + s.market, kind: "missing", market: s.market, href: taagerUrl(s.market), button: "Copy block", count: n, next: "Hidden from shoppers until added.",
     text: `${STORE_NAME[s.market]}: ${n} ${plural(n, "product is", "products are")} missing from the order site; copy the block, then paste it into "Taager add all" on` }); }
   return { tasks: all.slice(0, 3), more: Math.max(0, all.length - 3) };
 }
@@ -80,6 +82,9 @@ export function missingCount(home: OwnerHome | null): number {
   const site = home?.order_site;
   return site && !site.refused ? (site.missing?.length ?? 0) : 0;
 }
+
+/** The missing products the owner can still add: a product that left Taager's latest full sync is no task. */
+export const missingToAdd = (s: StoreRead): number => (missingCount(s.home) === 0 ? 0 : s.missing ? s.missing.to_add : missingCount(s.home));
 
 /**
  * What is left for Claude of a failed "nightly order_site" check; null when nothing is. The nightly step writes its

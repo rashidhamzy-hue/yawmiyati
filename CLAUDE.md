@@ -212,6 +212,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Nightly loop, scorecards, order-site check | `supabase/functions/_shared/learn/` |
 | Orders (off) | `supabase/functions/_shared/order/`, `yawmiyati-order` |
 | Owner page `/admin` (one short screen, 26 Dec 2026) | `src/routes/admin.tsx`, `src/components/owner/OwnerSimple.tsx`, `src/lib/store/owner-simple.ts`, checked by `scripts/admin-simple-qa.cjs`; log `docs/handoff/ADMIN-2026-12-26.md` |
+| Owner pages `/admin/analytics` and `/admin/products` (27 Dec 2026) | `src/components/owner/Owner{Analytics,Products,Shell,Switches}.tsx`, server code `supabase/functions/_shared/owner/` and `yawmiyati-owner` (deployed by hand: workflow "Deploy owner pages function"), migration `20261231090000`, checked by `scripts/owner-pages-qa.cjs`; log `docs/handoff/ADMIN-PAGES-2026-12-27.md` |
 | Older owner page, unlinked fallback `/admin/details` | `src/routes/admin_.details.tsx`, the other files of `src/components/owner/` |
 | Taager bookmarklets | `tools/taager/`, `docs/handoff/TAAGER-BROWSER-SYNC.md` |
 | Connector sites | `tools/connector/`, `docs/handoff/CONNECTOR-SITES.md` |

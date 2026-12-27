@@ -12,7 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AdminRouteImport } from './routes/admin'
 import { Route as SaRouteImport } from './routes/sa'
+import { Route as AdminAnalyticsRouteImport } from './routes/admin_.analytics'
 import { Route as AdminDetailsRouteImport } from './routes/admin_.details'
+import { Route as AdminProductsRouteImport } from './routes/admin_.products'
 import { Route as AeIndexRouteImport } from './routes/ae.index'
 import { Route as AeCartRouteImport } from './routes/ae.cart'
 import { Route as AeCheckoutRouteImport } from './routes/ae.checkout'
@@ -85,9 +87,19 @@ const SaRoute = SaRouteImport.update({
   path: '/sa',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminAnalyticsRoute = AdminAnalyticsRouteImport.update({
+  id: '/admin_/analytics',
+  path: '/admin/analytics',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminDetailsRoute = AdminDetailsRouteImport.update({
   id: '/admin_/details',
   path: '/admin/details',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminProductsRoute = AdminProductsRouteImport.update({
+  id: '/admin_/products',
+  path: '/admin/products',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AeIndexRoute = AeIndexRouteImport.update({
@@ -375,7 +387,9 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/sa': typeof SaRouteWithChildren
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/details': typeof AdminDetailsRoute
+  '/admin/products': typeof AdminProductsRoute
   '/ae/cart': typeof AeCartRoute
   '/ae/checkout': typeof AeCheckoutRoute
   '/ae/offers': typeof AeOffersRoute
@@ -436,7 +450,9 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
+  '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/details': typeof AdminDetailsRoute
+  '/admin/products': typeof AdminProductsRoute
   '/ae/cart': typeof AeCartRoute
   '/ae/checkout': typeof AeCheckoutRoute
   '/ae/offers': typeof AeOffersRoute
@@ -499,7 +515,9 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/admin': typeof AdminRoute
   '/sa': typeof SaRouteWithChildren
+  '/admin_/analytics': typeof AdminAnalyticsRoute
   '/admin_/details': typeof AdminDetailsRoute
+  '/admin_/products': typeof AdminProductsRoute
   '/ae/cart': typeof AeCartRoute
   '/ae/checkout': typeof AeCheckoutRoute
   '/ae/offers': typeof AeOffersRoute
@@ -563,7 +581,9 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/sa'
+    | '/admin/analytics'
     | '/admin/details'
+    | '/admin/products'
     | '/ae/cart'
     | '/ae/checkout'
     | '/ae/offers'
@@ -624,7 +644,9 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/admin'
+    | '/admin/analytics'
     | '/admin/details'
+    | '/admin/products'
     | '/ae/cart'
     | '/ae/checkout'
     | '/ae/offers'
@@ -686,7 +708,9 @@ export interface FileRouteTypes {
     | '/'
     | '/admin'
     | '/sa'
+    | '/admin_/analytics'
     | '/admin_/details'
+    | '/admin_/products'
     | '/ae/cart'
     | '/ae/checkout'
     | '/ae/offers'
@@ -749,7 +773,9 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AdminRoute: typeof AdminRoute
   SaRoute: typeof SaRouteWithChildren
+  AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminDetailsRoute: typeof AdminDetailsRoute
+  AdminProductsRoute: typeof AdminProductsRoute
   AeCartRoute: typeof AeCartRoute
   AeCheckoutRoute: typeof AeCheckoutRoute
   AeOffersRoute: typeof AeOffersRoute
@@ -819,11 +845,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof SaRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/analytics': {
+      id: '/admin_/analytics'
+      path: '/admin/analytics'
+      fullPath: '/admin/analytics'
+      preLoaderRoute: typeof AdminAnalyticsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/details': {
       id: '/admin_/details'
       path: '/admin/details'
       fullPath: '/admin/details'
       preLoaderRoute: typeof AdminDetailsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/products': {
+      id: '/admin_/products'
+      path: '/admin/products'
+      fullPath: '/admin/products'
+      preLoaderRoute: typeof AdminProductsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ae/': {
@@ -1257,7 +1297,9 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AdminRoute: AdminRoute,
   SaRoute: SaRouteWithChildren,
+  AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminDetailsRoute: AdminDetailsRoute,
+  AdminProductsRoute: AdminProductsRoute,
   AeCartRoute: AeCartRoute,
   AeCheckoutRoute: AeCheckoutRoute,
   AeOffersRoute: AeOffersRoute,
