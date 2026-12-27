@@ -1,0 +1,3 @@
+[
+{"store": "iq", "id": 20950, "was": "studio-82afbb0b-5425-5d77-8164-824d5f950b3e.jpg", "result": "fix", "breaks": ["cut_off"], "why": "device cut at the right", "alt": "جهاز أسود بشاشة رقمية ومشبك أحمر موصول ببطارية سيارة", "new": {"parts": [{"photo": "0d1c9c1d-5549-4e43-8470-30ef530256dd.png", "crop": [0.25, 0.22, 1, 1], "cut": "none"}]}}
+]
