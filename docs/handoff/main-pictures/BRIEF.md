@@ -26,7 +26,7 @@ Video frames are the last resort: sharp, no subtitles, whole product.
 ## Answers
 - `{"n":1,"result":"pass"}`: picture and description are right.
 - `{"n":2,"result":"alt","alt":"…","why":"said white background, it is a kitchen"}`: the picture is right, its description is wrong or missing.
-- `{"n":3,"result":"fix","breaks":["text","health"],"why":"what was wrong","main":{…},"alt":"…"}`: `keep_old:true` keeps today's picture further back in the gallery, only when it breaks no rule except being cut off or less clear. `drop:[2]` takes a wrong picture out of the rest of the gallery (its number among the other pictures).
+- `{"n":3,"result":"fix","breaks":["text","health"],"why":"what was wrong","main":{…},"alt":"…"}`: `keep_old:true` keeps today's picture further back in the gallery, only when it breaks no rule except being cut off or less clear. `weak:true` when the best honest picture is still soft, small or marked by drawn effects: the product then goes last in lists and never into ads. `drop:[2]` takes a wrong picture out of the rest of the gallery (its number among the other pictures).
 - `{"n":4,"result":"cannot","breaks":["text"],"why":"all 5 photos carry text across the product; frames blurred"}`: only when every photo and the video were looked at and no honest picture is possible.
 
 ## The description (`alt`)

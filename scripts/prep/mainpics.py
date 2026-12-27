@@ -12,7 +12,7 @@ The picture judged is the one a product will have AFTER the two correction lists
   mainpics.py manifest <name>                makes the new pictures here (never committed) and writes the list for "Studio pictures upload"
   mainpics.py sql                            the prepared step: docs/handoff/main-pictures/<n>-<store>.sql
 NN is a number (live products) or pN (products of docs/handoff/session-22 waiting to be published).
-An answer: {"n", "result": pass|alt|fix|cannot, "why", "main": {"i"|"photo", "crop", "cut", "erase"} or {"parts": [...]}, "alt", "breaks": [...], "keep_old": true, "drop": [numbers of the gallery]}."""
+An answer: {"n", "result": pass|alt|fix|cannot, "why", "main": {"i"|"photo", "crop", "cut", "erase"} or {"parts": [...]}, "alt", "breaks": [...], "keep_old": true, "weak": true (honest but soft or marked: last in lists, not in ads), "drop": [numbers of the gallery]}."""
 import collections, glob, importlib.util, json, os, re, subprocess, sys, urllib.request, uuid
 import numpy as np
 from PIL import Image, ImageDraw
@@ -257,9 +257,9 @@ def main():
     elif c == "add":
         b = batch(a[0]); x = json.loads(a[1]); s = {f"{e['store']} {e['id']}": e for e in saved(a[0])}
         for e in x if isinstance(x, list) else [x]:
-            r = b[e["n"] - 1]; u = set(e) - {"n", "result", "why", "main", "alt", "breaks", "keep_old", "drop"}
+            r = b[e["n"] - 1]; u = set(e) - {"n", "result", "why", "main", "alt", "breaks", "keep_old", "drop", "weak"}
             if u: print(f"#{e['n']} UNKNOWN KEYS", u)
-            o = {"store": r["s"], "id": r["p"], "was": r["m"][0]["id"], "result": e["result"], "breaks": e.get("breaks"), "why": e.get("why"), "alt": e.get("alt"), "keep_old": e.get("keep_old")}
+            o = {"store": r["s"], "id": r["p"], "was": r["m"][0]["id"], "result": e["result"], "breaks": e.get("breaks"), "why": e.get("why"), "alt": e.get("alt"), "keep_old": e.get("keep_old"), "weak": e.get("weak")}
             if e.get("main"):
                 try: p, plain = recipe(r, e["main"]); o["new"] = {"photo": plain} if plain else {"parts": p}
                 except Exception as z: print(f"#{e['n']} NOT SAVED: {z}"); continue
