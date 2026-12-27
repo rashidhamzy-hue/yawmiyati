@@ -81,3 +81,6 @@ Only after the egress reset and the owner's message to start. Everything goes th
 
 ## Open, to ask Taager (nothing on the pages promises these)
 sa 13147 (voltage of a washer-vacuum), sa 9794 (USB or mains, remote), sa 18925 (xenon or LED), sa 22949 (does its dish rack still ship: confirm before publishing this set), sa 22173 (one or two pairs of socks; the page says one), sa 22873 (depth 16 or 35 cm), sa 15956 (its box prints Silver Crest).
+
+## Merged and uploaded (27 December 2026)
+Pull request 820 is merged and the brain functions deployed with the new rules of the page checker. "Studio pictures upload" stored `corrections-1.json` (90 of 90), `session-22/pictures/sa-22.json` (17 of 17) and `iq-6.json` (4 of 4), 0 failed. Start these uploads one after the other: a second one waiting in the queue is cancelled by a third. No database write was made.
