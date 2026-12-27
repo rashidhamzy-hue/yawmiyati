@@ -56,7 +56,9 @@ begin
       select status into v_status from public.country_listings where store_code = p_store and id = b.listing_id;
       select to_jsonb(v) into v_stock from public.listing_variants v where v.store_code = p_store and v.id = b.variant_id;
       if c is not null then
-        p := public.brain_revise_page_core(p_store, b.listing_id, v_build || c || '{"issues": [], "language_notes": []}'::jsonb);
+        -- The page shown today goes on top of the build's page, so a later edit of the live page is never lost.
+        p := public.brain_revise_page_core(p_store, b.listing_id, v_build || (b.page - 'seo') || jsonb_build_object('seo', coalesce(v_build->'seo', '{}'::jsonb)
+               || jsonb_strip_nulls(jsonb_build_object('title', b.page->'seo'->'title', 'meta_description', b.page->'seo'->'description'))) || c || '{"issues": [], "language_notes": []}'::jsonb);
         if coalesce((p->>'updated')::integer, 0) <> 1 then raise exception '%', coalesce(p->'skipped'->0->>'reason', 'not_republished'); end if;
         -- The republish marks the product as in stock and shown and rebuilds its extras; only the page may change.
         update public.country_listings set status = v_status where store_code = p_store and id = b.listing_id and status is distinct from v_status;
@@ -73,6 +75,7 @@ begin
         if v_extras ? 'bundle_picture_ok' then v_extras := v_extras || jsonb_build_object('bundle_picture_ok', v_media->0->'id'); end if;
       elsif i ? 'alt' then v_media := jsonb_set(b.media, '{0,alt}', i->'alt'); end if;
       update public.brain_listings l set media = v_media, extras = v_extras, published_by = b.published_by, updated_at = now() where l.store_code = p_store and l.listing_id = b.listing_id returning * into n;
+      if exists (select 1 from jsonb_each(b.page) x where not coalesce(c ? x.key, false) and n.page->x.key is distinct from x.value) then raise exception 'another_page_part_changed'; end if;
       if (to_jsonb(b) - k_free) is distinct from (to_jsonb(n) - k_free) or (v_stock - 'updated_at') is distinct from (select to_jsonb(v) - 'updated_at' from public.listing_variants v where v.store_code = p_store and v.id = b.variant_id) then
         raise exception 'something_else_changed'; end if;
       v_done := v_done + 1; v_pages := v_pages + (c is not null)::integer; v_pics := v_pics + (i ? 'pictures')::integer;

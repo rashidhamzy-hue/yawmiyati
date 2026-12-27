@@ -16,6 +16,8 @@ begin
   -- Since publication: another price, a hand-made offer, a confirmed figure, and out of stock.
   update public.brain_listings set price_minor = 8800, extras = extras || '{"figures_ok":[7],"quantity_offers":[{"quantity":2,"price_minor":15000}],"bundle_picture_ok":"x"}' where listing_id = a;
   update public.listing_variants set price_minor = 8800, stock_state = 'unavailable' where listing_id = a;
+  -- The live page was edited after the build: its own subtitle must stay.
+  update public.brain_listings l set page = l.page || '{"subtitle":"سطر كُتب بعد البناء"}' where l.listing_id = a;
   select to_jsonb(l) into before from public.brain_listings l where listing_id = a;
   select to_jsonb(l) into other from public.brain_listings l where listing_id = o;
   select status into status_ from public.country_listings where id = a; select to_jsonb(v) into stock from public.listing_variants v where listing_id = a;
