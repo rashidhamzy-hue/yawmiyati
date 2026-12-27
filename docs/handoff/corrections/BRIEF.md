@@ -54,4 +54,5 @@ Reply with only: the last `check` line; one line per `off` and per `picture` (st
 - Compare the box list with the pieces seen in today's picture: charger, cable, stand, strap, blades, drawing cards, a second filter.
 - Count tiers, pieces and blades on the photo. 425 g is not 425 ml. One camera's resolution is not the resolution of all.
 - Cropping one item out of a row: leave the whole item, wheels and handles included, and no rest of an arrow or of the next item.
+- Never erase a print on the product or its box to hide a contradiction (a figure, a name): choose another photo, crop, or leave the figure out of the text.
 - Write «اللون الوردي»: the checker takes «وردي» alone for dialect.
