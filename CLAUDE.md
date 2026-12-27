@@ -197,10 +197,15 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   and filters, card sizes, how unknown addresses answer and what the sitemaps list. Run it before and after a change to
   the home page, the header, the consent prompt or the cards. The home page's first shelf sits right under the hero; the
   consent prompt is one bar that covers no fixed control (an ordinary block at the top on product, set, cart and order
-  pages on phones, and on the store chooser).
+  pages at every width, and on the store chooser).
 - An address the store does not have answers 404, never 200 with an empty page: an unknown section
-  (`storeSection`), a product the database says it does not have (`loadProductSeo`; a failed read is not a 404), and
+  (`storeSection`), a product that was never on sale (`loadProductSeo`; a failed read is not a 404), and
   anything outside the five stores (the root 404 offers the five stores).
+- A product that is not on sale (owner, 27 Dec 2026, `public_product_status`, `src/lib/store/product-status.ts`): for now = 200, its own page with «غير متوفر حاليًا»,
+  no price, no button, four products in stock, OutOfStock; out for more than 60 days or ended for trade = 301 to a very close product, else 410; off sale for
+  safety, a brand copy or a wrong page = 410 at once, never the old text. A retire reason the database does not recognise counts as the last. The 60 days run only
+  while the store's Taager sync is fresh, so a late sync turns no page into 301, 404 or 410.
+- One fact and one link, once on a page (owner, 27 Dec 2026): `sayOnce` (`src/lib/store/say-once.ts`), `DoorFacts`, and `src/test/said-once.test.tsx`, which fails on a repeat.
 - A page's title, description, robots and share card come from `shareMeta` (`src/lib/seo/share-meta.ts`).
 - Returns, delivery and payment sentences state confirmed facts only (`customer-service-copy.ts`; a window confirmed
   in /admin → Taager's rules reaches the assistant's facts through `policy-facts.ts`; the pages read the dictionary, so

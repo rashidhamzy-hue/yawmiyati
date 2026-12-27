@@ -19,13 +19,14 @@ describe("what the order costs at the door is stated before ordering (25 Dec 202
  });
  it("the buy box shows the fee and the total, and the bar is in the first HTML",()=>{
   const {container}=render(<BuyBox market="sa" target={target} offers={[]}/>);
-  expect(container.querySelector("[data-door-fee]")?.textContent).toContain("28");
+  // The fee stands in the line under the price; the box carries it for the checks and says the total.
+  expect(container.querySelector("[data-door-fee]")?.getAttribute("data-door-fee")).toBe("2800");
   expect(container.querySelector("[data-door-sum]")?.textContent).toContain("137");
   expect(container.querySelector("[data-buy-bar]")?.getAttribute("aria-hidden")).toBe("false");
  });
  it("when the cart with this choice earns free delivery, the box agrees with the bar",()=>{
   const {container}=render(<BuyBox market="sa" target={target} offers={[]} deliveryFree/>);
-  expect(container.querySelector("[data-door-fee]")?.textContent).toBe("مجاني");
+  expect(container.querySelector("[data-door-fee]")?.getAttribute("data-door-fee")).toBe("0");
   expect(container.querySelector("[data-door-sum]")?.textContent).toContain("109");
  });
 });

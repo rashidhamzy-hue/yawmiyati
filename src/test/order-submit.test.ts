@@ -130,6 +130,16 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   expect((await submitOrder(body({lines:[{kind:"item",listing_id:A,quantity:7}]}),w.deps)).http).toBe(400);
   expect((await submitOrder(body({lines:[{kind:"item",listing_id:A,quantity:1,price_minor:1}],expected_total_minor:1+2800}),w.deps)).body).toMatchObject({status:"price_changed"}); // a price from the browser is ignored
  });
+ it("a direct request cannot order a product that is out of stock or off sale, alone, beside others or inside a set; nothing is written",async()=>{
+  // order_catalog answers only what can be sold now: the glass jar (A) is not in it any more.
+  const cases=[[{kind:"item",listing_id:A,quantity:1}],[{kind:"item",listing_id:C,quantity:1},{kind:"item",listing_id:A,quantity:1}],[{kind:"bundle",bundle_id:SET,quantity:1}]];
+  for(const lines of cases){
+   const w=world(),live=w.deps.rpc,deps:SubmitDeps={...w.deps,rpc:async(fn,a)=>{const r=await live(fn,a);return fn==="order_catalog"?(r as CatalogRow[]).filter(x=>x.listing_id!==A):r;}};
+   const r=await submitOrder(body({lines}),deps);
+   expect(r.http).toBe(409);expect(r.body).toMatchObject({status:"unavailable"});
+   expect(w.connector.orders).toHaveLength(0);expect(w.orders.size).toBe(0);expect(w.calls).not.toContain("order_begin");
+  }
+ });
  it("when the back office does not answer, the customer is asked to try again and the retry reuses the same order number",async()=>{
   const w=world({failTimes:1});
   expect(await submitOrder(body(),w.deps)).toEqual({http:503,body:{status:"try_again",reason:"connector"}});

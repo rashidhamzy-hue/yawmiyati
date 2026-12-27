@@ -2,6 +2,7 @@ import {afterEach,describe,expect,it,vi} from "vitest";
 import {cleanup,fireEvent,render} from "@testing-library/react";
 import {ProductPageView} from "@/components/store/ReleasedProductPage";
 import {parsePublicProductPage,type PublicDetail,type PublicProductPage} from "@/lib/store/public-catalog";
+import {sentencesOf} from "@/components/store/PageParts";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
 import type {MarketCode} from "@/lib/store/markets";
@@ -64,8 +65,8 @@ describe("product page template",()=>{
   const page=parsePublicProductPage({listing_id:"l1",market:"sa",release:"public_approved",images:[{id:img,alt:""}],page:{title:"خفاقة حليب كهربائية"}},"sa","l1");
   expect(page).not.toBeNull();
   const c=show(page!);sound(c);
-  // The parser states the one thing that is certain about the box: the product itself.
-  expect(partIds(c)).toEqual(["box"]);
+  // The parser says the box holds the product itself; under a title that says the same, that line is not drawn.
+  expect(partIds(c)).toEqual([]);
  });
  it("each optional part missing in turn leaves the others in order",()=>{
   const without:Record<string,Partial<PublicProductPage>>={benefits:{bullets:[]},about:{description:""},box:{in_box:[]},use:{how_to_use:[]},specs:{specs:[]},faq:{faq:[]}};
@@ -140,8 +141,9 @@ describe("product page template",()=>{
    expect(box.querySelector("[data-fact=delivery]")!.textContent).toContain(service.deliveryShort||service.delivery);
    expect(box.querySelector("[data-fact=returns]")!.textContent).toContain(service.returnsShort);
    // The full sentences, word for word, and the policy page are one tap away.
-   expect(box.querySelector("[data-service-more]")!.textContent).toContain(service.shipping);
-   expect(box.querySelector("[data-service-more]")!.textContent).toContain(service.returns);
+   expect(box.textContent).toContain(service.delivery);
+   for(const s of sentencesOf(service.returns))expect(box.textContent).toContain(s);
+   expect(box.querySelectorAll("a")).toHaveLength(1);
    expect(box.querySelector("[data-policy-link]")!.getAttribute("href")).toBe("/"+market+"/info/shipping-returns");
    // Another country's fee never appears.
    for(const other of ["sa","ae","om","eg","iq"] as const)if(other!==market)expect(c.textContent).not.toContain(customerServiceCopy[other].topStripShort.split(" · ")[0]!);
@@ -150,12 +152,12 @@ describe("product page template",()=>{
  });
  it("Oman and Iraq state no delivery time (none is confirmed); Saudi Arabia, the UAE and Egypt state theirs",()=>{
   const time=/\d|يوم|أيام|ساعة|أسبوع/;
-  for(const market of ["om","iq"] as const){const c=show(full,market);expect(c.querySelector("[data-fact=delivery] span span:last-child")!.textContent).not.toMatch(time);cleanup();}
-  for(const market of ["sa","ae","eg"] as const){const c=show(full,market);expect(c.querySelector("[data-fact=delivery] span span:last-child")!.textContent).toMatch(time);cleanup();}
+  for(const market of ["om","iq"] as const){const c=show(full,market);expect(c.querySelector("[data-fact=delivery] [data-fact-short]")!.textContent).not.toMatch(time);cleanup();}
+  for(const market of ["sa","ae","eg"] as const){const c=show(full,market);expect(c.querySelector("[data-fact=delivery] [data-fact-short]")!.textContent).toMatch(time);cleanup();}
  });
  it("Egypt: one fee for every governorate, so the total is stated; the parcel rule is said before she orders",()=>{
   const c=show(full,"eg",{...detail,price_minor:"54900",currency:"EGP"});sound(c);
-  expect(c.querySelector("[data-door-fee]")!.textContent).toMatch(/105/);
+  expect(c.querySelector("[data-door-fee]")!.getAttribute("data-door-fee")).toBe("10500");
   expect(c.querySelector("[data-door-sum]")!.textContent).toContain("654");
   expect(c.querySelector("[data-buy-bar]")!.textContent).toContain("+ التوصيل 105 ج.م");
   expect(c.querySelector("[data-price-delivery]")!.textContent).toBe("التوصيل 105 ج.م");

@@ -125,11 +125,9 @@ describe("B. delivery times: the 20 Nov 2026 supplier-policy file, confirmed by 
  });
  it.each(MARKETS)("%s: the facts box of a selling page shows the short form in its row and the full sentence in its fold",market=>{
   const s=customerServiceCopy[market],box=render(<DoorFacts market={market}/>).container;
-  const row=box.querySelector("[data-fact=delivery] [data-delivery-time]")!;
+  const row=box.querySelector("[data-fact=delivery] [data-fact-short]")!;
   expect(row.textContent).toBe(s.deliveryShort||s.delivery);
-  const fold=box.querySelector("[data-service-more]")!;
-  if(s.deliveryShort)expect(fold.querySelector("[data-delivery-full]")!.textContent).toBe(s.delivery);
-  else expect(fold.querySelector("[data-delivery-full]")).toBeNull();
+  expect(box.querySelector("[data-fact=delivery] [data-fact-full] p")!.textContent).toBe(s.delivery);
   // Every other place states the one full sentence: the questions, the policy page, the assistant, the machine-readable facts.
   const d=marketDictionary(market);
   expect(d.experience.questions.some(q=>q.answer.endsWith(s.delivery))).toBe(true);

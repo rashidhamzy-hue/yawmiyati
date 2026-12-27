@@ -165,7 +165,7 @@ describe("one number everywhere",()=>{
   const text=container.textContent!;
   expect(text).toContain(formatShown(base,"sa"));expect(text).toContain("بدل ");
   expect(container.querySelector("[data-singles]")!.textContent).toContain(formatPrice(2*base+2800,"sa"));
-  expect(container.querySelector("[data-door-fee]")!.textContent).toBe("ضمن السعر");
+  expect(container.querySelector("[data-door-fee]")!.getAttribute("data-door-fee")).toBe("included");
  });
  it("llms.txt no longer says a fee is added",async()=>{expect(await llmsTxt(async m=>catalogue(m))).not.toContain("Delivery fee (machine-readable)");});
 });

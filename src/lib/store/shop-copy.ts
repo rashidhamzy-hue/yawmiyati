@@ -36,6 +36,8 @@ const build=(market:MarketCode)=>{
  filter:"تصفية",searchInSection:"ابحث في هذا القسم",priceFrom:"السعر من",priceTo:"السعر إلى",priceRangeError:"تحقّق من نطاق السعر.",
  productsCount:(n:number)=>counted(n,NOUNS.product),
  completeSet:"أكمل الطقم",goesWith:"يناسب هذا المنتج",completeSetHint:"قطع تناسب اختيارك",addOne:"أضف",addedOne:"تمت الإضافة",
+ // A product that cannot be bought now. «غير متوفر حاليًا» are the owner's own words (27 Dec 2026): the one place the store says «متوفر».
+ notAvailableNow:"غير متوفر حاليًا",notAvailableChoose:"اختر من المنتجات المتاحة أدناه.",notAvailableAlone:"تصفّح قسمه لترى المنتجات المتاحة.",similarInStock:"منتجات مشابهة متاحة الآن",sectionInStock:"منتجات متاحة من القسم نفسه",
  relatedTitle:"قد يعجبك أيضًا",viewedTitle:"شاهدتها مؤخّرًا",
  cartTitle:"سلتك",cartEmptyTitle:"سلتك فارغة",cartEmptyBody:"تصفّح الأقسام واختر ما يناسبك.",startShopping:"تسوّق الآن",
  remove:"حذف",increase:"زيادة الكمية",decrease:"تقليل الكمية",unavailable:"غير متاح الآن",removeUnavailable:"احذف المنتجات غير المتاحة للمتابعة",
@@ -57,8 +59,7 @@ const build=(market:MarketCode)=>{
  ownerTestPlaced:"طلب تجريبي: لم يُرسَل للتنفيذ ولا يدخل في الإحصاءات، ويُحذف بعد 7 أيام.",
  addOnsTitle:"أضف إلى طلبك",continueToOrder:"أكمل الطلب",backToCart:"تعديل السلة",orderSummary:"ملخّص الطلب",
  destination:region,chooseDestination:"اختر "+region,sendOrder:"إرسال الطلب",orderFixFields:"أكمل البيانات المشار إليها لإرسال الطلب.",itemsCount:(n:number)=>counted(n,NOUNS.piece),
- // Set page (6 Dec 2026): how the saving adds up, the cover slide, other sets, and the one question every set raises.
- setSavingTitle:"حساب التوفير",setPiecesSeparately:"القطع منفردة",setPriceLabel:"سعر الطقم",setYourSaving:"توفيرك",
+ // Set page (6 Dec 2026): the cover slide, other sets, and the one question every set raises.
  setCoverLabel:"كل قطع الطقم",otherSetsTitle:"أطقم أخرى",
  setSingleQ:"هل يمكنني شراء قطعة واحدة فقط؟",setSingleA:"نعم، لكل قطعة صفحتها وسعرها. وسعر الطقم أقل من مجموع أسعار قطعه منفردة.",
  // The home page's three promise cards (6 Dec 2026): one short line under each title.
@@ -79,7 +80,9 @@ const build=(market:MarketCode)=>{
  save:(amount:string)=>"وفّر "+amount,setSave:(amount:string)=>"وفّر "+amount+" مقارنة بشراء القطع منفردة",
  // The quantity ladder: «2 بـ 199 ر.س بدل 218 ر.س», against the same pieces bought one by one in one order.
  bestValue:"أقل سعر للقطعة",
- enlargePhoto:"تكبير الصورة",closePhoto:"إغلاق الصورة",benefitsTitle:"أبرز المزايا",serviceFacts:"الدفع والتوصيل والاسترجاع",serviceMore:"تفاصيل التوصيل والاسترجاع",
+ enlargePhoto:"تكبير الصورة",closePhoto:"إغلاق الصورة",benefitsTitle:"أبرز المزايا",serviceFacts:"الدفع والتوصيل والاسترجاع",
+ // Facts box of a selling page: what opens under «التوصيل», after the time (the amount itself stands under the price).
+ deliveryOnceNote:"تُحسب رسوم التوصيل مرة واحدة للطلب كله، مهما كان عدد القطع.",
  gallery:"صور المنتج",photo:(i:number,n:number)=>"الصورة "+i+" من "+n,video:"فيديو المنتج",watchVideo:"شاهد الفيديو",
  // Order form answers from the order-quality filter (the same rule for every customer; never names a reason or a person).
  orderNeedsConfirm:"نحتاج إلى تأكيدك على واتساب قبل تجهيز الطلب.",orderConfirmButton:"تأكيد الطلب على واتساب",
@@ -109,7 +112,7 @@ const build=(market:MarketCode)=>{
  orderItemUnavailable:"أحد منتجات طلبك لم يعد متاحًا. عدّل السلة ثم أكمل الطلب.",
  privacyOrdersTitle:"أرقام الهاتف وتأكيد الطلبات",
  privacyOrdersText:"نحتفظ برمز مشفّر لرقم الهاتف لا يمكن معرفة الرقم منه، ومعه عدد الطلبات التي لم تُستلم فقط، دون الاسم أو العنوان. بعد طلب لم يُستلم قد نطلب تأكيدًا إضافيًّا للطلب التالي، وإذا تكرّر ذلك فقد نعتذر عن استقبال طلبات جديدة على الرقم نفسه. يمكنك التواصل معنا لمراجعة ذلك.",
- inBox:"محتويات العلبة",howToUse:"طريقة الاستخدام",moreFromSection:(name:string)=>"المزيد من قسم "+name,
+ inBox:"محتويات العلبة",howToUse:"طريقة الاستخدام",
  sectionNames:{kids:"الأطفال والرضّع",home:"المنزل والديكور",kitchen:"المطبخ والقهوة",beauty:"الجمال والعناية",wellness:"الراحة والاسترخاء",organize:"التنظيم الذكي",cleaning:"التنظيف والغسيل",appliances:"الأجهزة المنزلية",grooming:"عناية الرجل",tools:"أدوات المنزل",car:"إكسسوارات السيارة"} as Record<string,string>,
  aboutProduct:"عن المنتج",readMore:"اقرأ المزيد",readLess:"عرض أقل",specs:"المواصفات",productFaq:"أسئلة شائعة",
  bundleContents:"محتويات الطقم",inThisSet:(n:number)=>counted(n,NOUNS.piece)+" في طقم واحد",

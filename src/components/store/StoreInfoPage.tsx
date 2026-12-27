@@ -6,7 +6,7 @@ import type {MarketCode} from "@/lib/store/markets";
 import {ArrowLeft,Search,ShieldCheck} from "lucide-react";
 import {saudiShippingPage} from "@/lib/store/saudi-commerce-content";
 import {marketPolicyPages} from "@/lib/store/market-policy-pages";
-import {AskAssistantButton,PageHeader,QuestionList,ServiceFacts} from "./PageParts";
+import {AskAssistantButton,PageHeader,QuestionList} from "./PageParts";
 export type InfoTopic="help"|"privacy"|"terms"|"shipping-returns";
 /** Help, privacy and terms come from the market dictionary (page-copy.ts); the shipping page keeps its own market file. */
 function infoPage(market:MarketCode,topic:InfoTopic){
@@ -17,8 +17,8 @@ function infoPage(market:MarketCode,topic:InfoTopic){
  return {title:pc.termsTitle,intro:pc.termsIntro,groups:pc.terms};
 }
 /**
- * The information pages (25 Dec 2026): one text header, the store's confirmed facts in a box at the top of the help and
- * delivery pages, then the page's own sections at reading width. The help centre groups its questions and opens the
+ * The information pages (25 Dec 2026): one text header, then the page's own sections at reading width. The box of short
+ * facts at the top is gone (27 Dec 2026): each of its four lines was said again by the first answers right below it. The help centre groups its questions and opens the
  * assistant from a real button; the delivery, privacy and terms pages are open text with a contents list, so nothing
  * a shopper must read before ordering sits behind a tap. The decorative photographs are gone: they pushed the first
  * answer below the first screen on a phone and said nothing.
@@ -37,9 +37,8 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
    <PageHeader market={market} crumbs={[{label:page.title}]} eyebrow={eyebrow} title={page.title} lead={page.intro}/>
    <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12">
     <div className="min-w-0 max-w-2xl">
-     {(topic==="help"||topic==="shipping-returns")&&<ServiceFacts market={market} link={topic==="help"} className="mb-6"/>}
      {/* The store's free-delivery amount, live (none: no line). */}
-     {topic==="shipping-returns"&&<div className="-mt-2 mb-6"><HomeFreeDelivery market={market} align="start"/></div>}
+     {topic==="shipping-returns"&&<div className="mb-6"><HomeFreeDelivery market={market} align="start"/></div>}
      {topic==="help"
       ?<>
         <nav aria-label={pc.contentsTitle} className="mb-2 flex flex-wrap gap-2" data-info-contents="">{pc.helpSections.map(s=><a key={s.id} href={"#help-"+s.id} className="ym-option text-xs font-bold">{s.title}</a>)}</nav>

@@ -89,7 +89,8 @@ export async function loadFreeFrom(pathname:string):Promise<FreeFrom|null>{
 export function setSeedOr404(slug:string,seed:PageSeed|null):PageSeed|null{
  if(typeof window!=="undefined")return seed;
  if(!/^[a-z0-9][a-z0-9_-]{0,139}$/.test(slug))throw notFound();
- if(seed?.offers&&!seed.offers.bundles.some(b=>b.slug===slug))throw notFound();
+ // No set and no product at all is a store whose stock is too old to show (the Taager sync is late), not a set that never was.
+ if(seed?.offers&&(seed.offers.bundles.length||seed.sectionCounts)&&!seed.offers.bundles.some(b=>b.slug===slug))throw notFound();
  return seed;
 }
 /**

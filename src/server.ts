@@ -12,6 +12,7 @@ import { capiSettings, handleMetaEvents } from "./lib/analytics/meta-capi.server
 import { handleSnapEvents, snapCapiSettings } from "./lib/analytics/snap-capi.server";
 import { handleEditorialMedia } from "./lib/store/editorial-media";
 import { handleProductMedia } from "./lib/store/product-media";
+import { missingProduct } from "./lib/seo/route-head";
 import { countrySlotCss, handleVisitorCountry, rootRedirect } from "./lib/store/visitor-country";
 import { deferHydration } from "./lib/defer-hydration";
 import { mediaBucket, type MediaContext } from "./lib/store/media-store";
@@ -105,6 +106,18 @@ export function wwwRedirect(url: string): Response | null {
   u.hostname = BRAND.domain;
   return new Response(null, { status: 301, headers: { location: u.toString(), "cache-control": "public, max-age=86400" } });
 }
+/**
+ * A product taken off sale for good, with no close product to move to, answers 410 "gone" instead of 404 (27 Dec 2026).
+ * The page is the same; only the status differs. The answer was read by the page's own loader a moment ago, so this one comes
+ * from the Worker's memory.
+ */
+async function goneForGood(request: Request, response: Response): Promise<Response> {
+  if (response.status !== 404) return response;
+  const product = /^\/(sa|ae|om|eg|iq)\/p\/([a-z0-9][a-z0-9_-]{0,139})\/?$/.exec(new URL(request.url).pathname);
+  if (!product) return response;
+  const status = await missingProduct(product[1] as "sa", product[2]!).catch(() => null);
+  return status?.state === "gone" ? new Response(response.body, { status: 410, statusText: "Gone", headers: response.headers }) : response;
+}
 const handler = {
   async fetch(request: Request, env: unknown, ctx: unknown) {
     // One address: the www host sends visitors (and their path) to the bare domain.
@@ -153,7 +166,7 @@ const handler = {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       // Page code starts after the first paint (defer-hydration.ts); the stylesheet is written in after that step.
-      const page = await normalizeCatastrophicSsrResponse(response);
+      const page = await goneForGood(request, await normalizeCatastrophicSsrResponse(response));
       return withRobotsHeader(inlineStylesheet(import.meta.env.DEV ? page : deferHydration(page), import.meta.env.DEV ? "" : storefrontCss + countrySlotCss(request)), robotsHeader);
     } catch (error) {
       console.error(error);

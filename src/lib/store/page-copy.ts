@@ -21,7 +21,7 @@ const shared={
  productsOf:(name:string)=>"منتجات قسم "+name,searchInThisSection:"البحث في هذا القسم",lowestPrice:"الأقل سعرًا",highestPrice:"الأعلى سعرًا",
  previewOnly:"هذه المنتجات للمعاينة فقط، ولا يمكن إرسال طلب فعلي.",sectionNotFound:"القسم غير موجود",backToStore:`العودة إلى ${B}`,
  cartEyebrow:`سلة ${B}`,cartAlt:"أفكار منزلية دافئة",checkoutEyebrow:"إتمام الطلب",checkoutAlt:"تفاصيل ركن القهوة",orderEyebrow:"متابعة الطلب",orderAlt:"مساحة منزلية مرتّبة",
- policiesLink:"تفاصيل الدفع والتوصيل والاسترجاع",
+ policiesLink:"تفاصيل الدفع والتوصيل والاسترجاع",fullPolicyLink:"سياسة المتجر كاملة",
  searchDialog:`البحث في ${B}`,searchClose:"إغلاق البحث",searchInput:`ابحث في منتجات ${B}`,searchClear:"مسح البحث",searchClearShort:"مسح",searchResultsLabel:"نتائج البحث عن المنتجات",
  searchResultsTitle:"المنتجات",searchShown:(n:number)=>"عدد النتائج المعروضة: "+n,suggestedSections:"أقسام مقترحة",allSections:"كل الأقسام",storeOf:(name:string)=>brandStore(name),
  homeIntro:`مقدّمة ${B}`,homePolicies:"الدفع والتوصيل والاسترجاع",shopBySection:"تسوّق حسب القسم",crumbHome:"الرئيسية",productDetails:"تفاصيل المنتج",
@@ -36,7 +36,7 @@ const shared={
  productPrice:"سعر المنتج",shippingFee:"رسوم التوصيل",totalWithShipping:"المجموع عند الاستلام",
  galleryLabel:"صور المنتج",showPhoto:(i:number)=>"عرض الصورة "+i,optionsTitle:"الخيارات",optionsNote:"الاختيار هنا للعرض فقط.",specsTitle:"المواصفات",previewNote:"هذه معاينة للمنتج، وليست صفحة لإتمام الطلب.",
  // Section pages
- sectionEyebrow:`اكتشف عالم ${B}`,sectionSearch:"ابحث بين المنتجات",moreEyebrow:"تفاصيل تلهمك",moreTitle:"اكتشف ما يناسب يومك",
+ sectionSearch:"ابحث بين المنتجات",moreEyebrow:"تفاصيل تلهمك",moreTitle:"اكتشف ما يناسب يومك",
  moreText:`تصفّح بقية أقسام ${B}. وإذا كنت تبحث عن منتج محدّد، فاكتب اسمه في البحث لترى تفاصيله.`,
  /** One line under each section's products: what the shopper finds there. */
  sectionIntro:{home:"لمسات ديكور وإضاءة ومفارش تغيّر أجواء الغرفة بسهولة.",kitchen:"أدوات للقهوة والتحضير والتقديم تسهّل العمل في المطبخ.",kids:"مستلزمات للنوم والطعام واللعب والترتيب، للرضّع والأطفال.",beauty:"أدوات عناية بالشعر والبشرة لكل يوم.",wellness:"منتجات للاسترخاء والتدليك والتمارين في البيت.",organize:"منظّمات وحلول تخزين ترتّب الأدراج والخزائن والمطبخ.",cleaning:"منظّفات وأدوات تنظيف وعناية بالغسيل تختصر الوقت والجهد.",appliances:"مكانس وغسالات صغيرة ومراوح ومدافئ وأجهزة تسهّل أعمال البيت.",grooming:"أدوات حلاقة وعناية باللحية والشعر للرجل.",tools:"أدوات يدوية وحلول صغيرة للإصلاح والتركيب في البيت.",car:"حوامل ومنظّمات وأدوات تنظيف صغيرة للسيارة."} as Record<Section,string>,
@@ -61,8 +61,8 @@ const shared={
  helpFind:["كيف أجد منتجًا يناسبني؟",`اضغط على علامة البحث أعلى الصفحة واكتب ما تبحث عنه، أو تصفّح الأقسام، أو اسأل ${ASSISTANT} من الزر أسفل الشاشة لتقترح عليك من المنتجات المتاحة.`] as Pair,
  helpFamily:["هل يمكنني الطلب لأهلي في بلد آخر؟","نعم. كل متجر يوصّل داخل بلده فقط: اختر متجر البلد الذي يقيم فيه أهلك، واكتب اسم مَن سيستلم الطلب ورقمه هناك. مَن يستلم الطلب هو مَن يدفع عند الاستلام."] as Pair,
  helpTrack:"كيف أتابع طلبي؟",
- // Pages outside the product and section pages (25 Dec 2026): the facts box, a long page's contents list, the help centre's groups.
- factsTitle:"باختصار",factsCallLabel:"تأكيد الطلب",contentsTitle:"في هذه الصفحة",
+ // Pages outside the product and section pages (25 Dec 2026): a long page's contents list, the help centre's groups.
+ contentsTitle:"في هذه الصفحة",
  helpGroupDelivery:"الدفع والتوصيل",helpGroupOrder:"الطلب والاسترجاع",helpGroupShopping:"التسوّق",
  moreInfo:"صفحات أخرى",searchTitle:"ابحث عن منتج",
  // Privacy and terms

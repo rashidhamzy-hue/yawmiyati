@@ -3,7 +3,7 @@ import {afterEach,describe,expect,it,vi} from "vitest";
 import {readFileSync,readdirSync} from "node:fs";
 import path from "node:path";
 vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({origin:"",key:""})}));
-import {Crumbs,DoorFacts,FACT_ICON,PageHeader,QuestionList,ServiceFacts} from "../components/store/PageParts";
+import {sentencesOf,Crumbs,DoorFacts,FACT_ICON,PageHeader,QuestionList} from "../components/store/PageParts";
 import {TopStrip} from "../components/store/StoreChrome";
 import {marketDictionary} from "../lib/store/dictionary";
 import {customerServiceCopy,topStrip} from "../lib/store/customer-service-copy";
@@ -93,14 +93,9 @@ describe("one voice",()=>{
   expect([...door.querySelectorAll("[data-fact]")].map(e=>e.getAttribute("data-fact"))).toEqual(["payment","delivery","returns"]);
   expect(door.querySelector("[data-fact=payment]")!.textContent).toContain(service.paymentHeadingCash);
   expect(door.querySelector("[data-fact=returns]")!.textContent).toContain(service.returnsShort);
-  expect(door.querySelector("[data-service-more]")!.textContent).toContain(service.returns);
+  // Opened in place, the row says the full sentences (the order note has its own line, so it is not said again).
+  for(const s of sentencesOf(service.returns))expect(door.textContent).toContain(s);
   expect(door.querySelector("a[data-policy-link]")!.getAttribute("href")).toBe("/"+market+"/info/shipping-returns");
-  cleanup();
-  const facts=render(<ServiceFacts market={market}/>).container;
-  expect([...facts.querySelectorAll("[data-fact]")].map(e=>e.getAttribute("data-fact"))).toEqual(["payment","shipping","call","returns"]);
-  expect(facts.querySelector("[data-fact=shipping]")!.textContent).toContain(service.shippingShort);
-  // The same short returns line in both boxes.
-  expect(facts.querySelector("[data-fact=returns]")!.textContent).toContain(service.returnsShort);
  });
 });
 

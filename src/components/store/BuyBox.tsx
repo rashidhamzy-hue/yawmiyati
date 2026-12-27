@@ -75,15 +75,17 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
      </span>
     </label>;})}</div>
   </fieldset>}
-  <dl className="space-y-1 rounded-card bg-muted px-4 py-3 text-sm" data-door-total="">
-   <div className="flex items-baseline justify-between gap-3"><dt className="text-muted-foreground">{copy.delivery}</dt><dd className={door.fee===0n?"font-semibold text-success":""} data-door-fee="">{door.fee===null?copy.deliveryInPrice:door.fee===0n?copy.deliveryFree:formatPrice(door.fee,market)}</dd></div>
+  {/* The fee itself stands once, under the price (PriceDelivery follows the chosen quantity): here only what she pays in all. */}
+  <dl className="rounded-card bg-muted px-4 py-3 text-sm" data-door-total="" data-door-fee={door.fee===null?"included":door.fee.toString()}>
    <div className="flex items-baseline justify-between gap-3 font-semibold"><dt>{copy.totalAtDoor}</dt><dd className="ym-price text-base" data-door-sum="">{formatPrice(door.total,market)}</dd></div>
   </dl>
+  <div className="space-y-1">
   <div ref={anchor} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
    <button type="button" className="btn-primary w-full" onClick={()=>add(true)} data-order-now="">{copy.orderNow}</button>
    <button type="button" className="btn-outline w-full whitespace-nowrap" onClick={()=>add(false)} data-add-to-cart=""><ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true"/>{copy.addToCart}</button>
   </div>
   <p role="status" aria-live="polite" className={"flex min-h-6 items-center gap-2 text-sm "+(added?"font-medium text-success":closed?"text-muted-foreground":"invisible")} data-ordering-soon={!added&&closed?"":undefined}>{!added&&closed?copy.orderingSoonShort:<><Check className="h-4 w-4" aria-hidden="true"/>{copy.addedToCart} · <a href={"/"+market+"/cart"} className="underline underline-offset-4">{copy.viewCart}</a></>}</p>
+  </div>
   <div data-buy-bar="" aria-hidden={!pinned} inert={!pinned} className={"ym-order-bar transition-transform duration-200 md:hidden "+(pinned?"translate-y-0":"translate-y-full")}>
    <div className="mx-auto flex max-w-xl items-center gap-3">
     <div className="min-w-0 flex-1"><p className="text-2xs leading-4 text-muted-foreground">{label(chosen.quantity)} {door.fee===null?"· "+copy.withDelivery:door.fee===0n?"· "+copy.delivery+" "+copy.deliveryFree:copy.plusDeliveryShort(formatPrice(door.fee,market))}</p><p className="ym-price text-lg leading-6">{formatPrice(shown(chosen.total),market)}</p></div>

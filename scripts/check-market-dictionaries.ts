@@ -104,6 +104,8 @@ for (const m of MARKETS) for (const e of dict[m]) {
     if (hit) fail(`[one word] ${m}.${e.key}: "${hit[0]}" in "${e.text.slice(0, 70)}" → the store says: ${d.say}`);
   }
   for (const d of [...SPELLING, ...HOUSE_SPELLING]) {
+    // The owner's own words for a product that cannot be bought now (27 Dec 2026): this one sentence, in this one place.
+    if (e.key === "shop.notAvailableNow" && e.text === "غير متوفر حاليًا" && d.name === "one word for 'available'") continue;
     const hit = e.text.match(d.re);
     if (hit) fail(`[spelling] ${m}.${e.key}: ${d.name} "${hit[0]}" in "${e.text.slice(0, 70)}" → ${d.say}`);
   }

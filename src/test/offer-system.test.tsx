@@ -98,7 +98,7 @@ describe.each(BOTH)("the same numbers everywhere: %s, delivery in the prices: %s
   const box=render(<BuyBox market={m} target={{listing_id:A,slug:"item-a",title:"منتج",image:null,price_minor:rows[0]!.price_minor}} offers={state.deals}/>).container;
   expect(box.querySelector("[data-quantity-option='2']")!.textContent).toContain(money(on?deliveredPrice(m,p.two):p.two));
   expect(text(box,"[data-quantity-option='1']")+text(box,"[data-door-total]")).toContain(money(one.total_minor));
-  if(!on){expect(text(box,"[data-door-fee]")).toContain(money(DELIVERY_FEE[m]));expect(text(box,"[data-door-sum]")).toContain(money(one.total_minor));}
+  if(!on){expect(box.querySelector("[data-door-fee]")!.getAttribute("data-door-fee")).toBe(String(DELIVERY_FEE[m]));expect(text(box,"[data-buy-bar]")).toContain(money(DELIVERY_FEE[m]));expect(text(box,"[data-door-sum]")).toContain(money(one.total_minor));}
   expect(offers.free_delivery===null).toBe(on);
  });
  it("the set: page, structured data and order agree, and its saving is against the pieces bought singly",async()=>{

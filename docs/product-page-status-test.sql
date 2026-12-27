@@ -1,0 +1,114 @@
+-- Rollback-only test for 20261230110000_product_page_status.sql.
+-- Proves what a product's address answers when it is not on sale: out of stock and missing from a sync keep the page (no
+-- price), 60 counted days or a trading retirement moves to a very close product or ends, safety and brand copies end at
+-- once without a word of the old text, a stale sync ends nothing, a returned product is back by itself, and none of them
+-- can be read by the order function.
+begin;
+do $$
+declare u uuid; r uuid; res jsonb; i integer; ids uuid[] := '{}'; s text[] := '{}'; x uuid; j jsonb; n integer; before interval;
+  img text := 'https://media.taager.com/11111111-2222-3333-4444-5555555555%s.jpg';
+  titles text[] := array['مصباح مكتب قابل للطي بإضاءة LED وقاعدة شحن','مصباح مكتب قابل للطي بإضاءة LED وقاعدة ثابتة','سجادة حمام ماصة للماء سريعة الجفاف','حامل هاتف مغناطيسي للسيارة بذراع طويلة','مصباح مكتب قابل للطي بإضاءة LED وساعة'];
+  fin jsonb := '{"price":90,"originalPrice":50,"profit":40}';
+begin
+ select user_id into u from public.dashboard_members where store_code='sa' limit 1;
+ insert into public.brain_runs(store_code,stage,status) values('sa','review','awaiting_review') returning id into r;
+ for i in 1..5 loop
+  insert into public.taager_catalog(market,sku,product_id,variant_id,item_type,name,listing,detail,financials)
+   values('sa','PPS'||i,900000700+i,0,'product','p'||i,jsonb_build_object('financials',fin),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(format(img,10+i)))),fin);
+  insert into public.brain_product_analysis(run_id,store_code,product_id,variation_id,title,offer_kind,stage,score,decision,content,owner_decision)
+   values(r,'sa',900000700+i,0,'p'||i,'single','selected',8,'{"state":"priced","price_minor":14900}',
+    jsonb_build_object('title',titles[i],'description','وصف المنتج.','image_alt',jsonb_build_array('صورة'),'category','home','seo',jsonb_build_object('slug','pps-'||i),'issues','[]'::jsonb),'approved');
+ end loop;
+ perform set_config('request.jwt.claim.sub',u::text,true);
+ perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'role','authenticated')::text,true);
+ res:=public.brain_publish_approved('sa',r);
+ if (res->>'published')::int<>5 then raise exception 'publish %',res; end if;
+ perform public.brain_set_release('sa',true);
+ for i in 1..5 loop
+  select listing_id into x from public.brain_listings where store_code='sa' and sku='PPS'||i; ids:=ids||x;
+  s:=s||(select slug from public.country_listings where id=x);
+ end loop;
+ perform public.public_snapshot_refresh('sa');
+ delete from public.public_snapshot_changes;
+ if exists (select 1 from public.listing_absence where store_code='sa' and listing_id=any(ids)) then raise exception 'a product on sale is counted as missing'; end if;
+
+ -- 1. Addresses that never were.
+ if public.public_product_status('sa','no-such-product')<>'{"state":"unknown"}' then raise exception 'unknown address'; end if;
+ insert into public.country_listings(store_code,product_id,slug,title,status) select 'sa',product_id,'pps-draft','مسودة','draft' from public.country_listings where id=ids[1];
+ if public.public_product_status('sa','pps-draft')<>'{"state":"unknown"}' then raise exception 'a draft is public'; end if;
+
+ -- 2. Out of stock: the page stays, with no price anywhere, and the clock starts at zero.
+ update public.taager_catalog set detail=jsonb_set(detail,'{variant,availability}','"not_available"') where market='sa' and sku='PPS1';
+ delete from public.taager_catalog where market='sa' and sku='PPS3'; -- missing from a sync
+ perform public.public_snapshot_refresh('sa'); delete from public.public_snapshot_changes;
+ if exists (select 1 from public.public_catalog_detail('sa',s[1])) or exists (select 1 from public.public_catalog('sa',100,0) c where c.listing_id=ids[1]) then raise exception 'an out-of-stock product is in the lists'; end if;
+ foreach i in array array[1,3] loop
+  j:=public.public_product_status('sa',s[i]);
+  if j->>'state'<>'out_of_stock' or j#>>'{page,page,title}'<>titles[i] or jsonb_array_length(j#>'{page,images}')<1 then raise exception 'out of stock %: %',i,j; end if;
+  if j::text ~* 'price|minor"\s*:\s*[0-9]|14900|sku' then raise exception 'a price or a code in the answer: %',j; end if;
+ end loop;
+ if (select counted from public.listing_absence where listing_id=ids[1]) is distinct from interval '0' then raise exception 'the clock did not start at zero'; end if;
+ -- The order function does not know it, whatever a cart or a request says; the product on sale is there.
+ if (select jsonb_array_length(coalesce(to_jsonb(public.order_catalog('sa',array[ids[1],ids[3],ids[4]])),'[]'::jsonb)))<>1 then raise exception 'order_catalog sells a product that is out of stock'; end if;
+
+ -- 3. The clock: a rebuild adds the time since the last one, one day at most; a stale sync adds nothing.
+ update public.listing_absence set counted=interval '59 days 12 hours',counted_at=now()-interval '6 hours' where listing_id=ids[1];
+ perform public.listing_absence_count('sa');
+ if (select counted from public.listing_absence where listing_id=ids[1]) is distinct from interval '59 days 18 hours' then raise exception 'clock %',(select counted from public.listing_absence where listing_id=ids[1]); end if;
+ if public.public_product_status('sa',s[1])->>'state'<>'out_of_stock' then raise exception 'ended before 60 days'; end if;
+ update public.taager_catalog set synced_at=now()-interval '30 days' where market='sa';
+ update public.listing_absence set counted_at=now()-interval '30 days' where store_code='sa';
+ perform public.listing_absence_count('sa');
+ select counted into before from public.listing_absence where listing_id=ids[1];
+ if before is distinct from interval '59 days 18 hours' then raise exception 'a stale sync moved the clock: %',before; end if;
+ if exists (select 1 from public.listing_absence where listing_id=ids[4]) then raise exception 'a stale sync started a clock'; end if;
+ -- With the sync too old nothing is on sale, and every page stays open.
+ perform public.public_snapshot_refresh('sa'); delete from public.public_snapshot_changes;
+ if exists (select 1 from public.public_catalog('sa',100,0) c where c.listing_id=any(ids)) then raise exception 'a stale store still sells'; end if;
+ for i in 1..5 loop
+  if public.public_product_status('sa',s[i])->>'state'<>'out_of_stock' then raise exception 'stale sync: % answers %',i,public.public_product_status('sa',s[i]); end if;
+ end loop;
+ if exists (select 1 from public.listing_absence where listing_id=ids[4]) then raise exception 'the stale rebuild started a clock'; end if;
+ -- The sync is back: everything on sale returns by itself, and the clocks go on from where they stood.
+ update public.taager_catalog set synced_at=now() where market='sa';
+ perform public.public_snapshot_refresh('sa'); delete from public.public_snapshot_changes;
+ if not exists (select 1 from public.public_catalog_detail('sa',s[4])) then raise exception 'the store did not come back'; end if;
+
+ -- 4. More than 60 days: moves to the very close product (the lamp with another base), or ends when there is none.
+ update public.listing_absence set counted=interval '61 days' where listing_id in (ids[1],ids[3]);
+ j:=public.public_product_status('sa',s[1]);
+ if j->>'state'<>'moved' or j->>'to_slug' not in (s[2],s[5]) or j ? 'page' then raise exception 'moved: %',j; end if;
+ if public.public_product_status('sa',s[3])<>'{"state":"gone"}' then raise exception 'gone: %',public.public_product_status('sa',s[3]); end if;
+ -- Never to a pair a person called different, and never to a product that is itself missing.
+ insert into public.store_duplicate_reviews(store_code,listing_a,listing_b,reason) values('sa',least(ids[1],ids[2]),greatest(ids[1],ids[2]),'different base');
+ if public.public_product_status('sa',s[1])->>'to_slug' is distinct from s[5] then raise exception 'moved to a product called different'; end if;
+ insert into public.listing_absence(store_code,listing_id) values('sa',ids[5]);
+ if public.public_product_status('sa',s[1])<>'{"state":"gone"}' then raise exception 'moved to a product that is itself out'; end if;
+ delete from public.listing_absence where listing_id=ids[5];
+ -- Back in stock: the page is a product page again and the count is forgotten.
+ update public.taager_catalog set detail=jsonb_set(detail,'{variant,availability}','"available"') where market='sa' and sku='PPS1';
+ perform public.public_snapshot_refresh('sa'); delete from public.public_snapshot_changes;
+ if not exists (select 1 from public.public_catalog_detail('sa',s[1])) or exists (select 1 from public.listing_absence where listing_id=ids[1]) then raise exception 'the product did not come back'; end if;
+
+ -- 5. Taken off sale. A trading reason may move; safety, a brand copy, a wrong page and an unknown reason never show a word.
+ perform public.brain_retire_listing('sa',array[ids[1]],'dearer than market: the identical item is cheaper elsewhere');
+ if public.public_product_status('sa',s[1])->>'to_slug' is distinct from s[5] then raise exception 'a retired product does not move: %',public.public_product_status('sa',s[1]); end if;
+ perform public.brain_retire_listing('sa',array[ids[2]],'never sold: brand look-alike, a duplicate of a known lamp');
+ if public.public_product_status('sa',s[2])<>'{"state":"gone"}' then raise exception 'a brand copy: %',public.public_product_status('sa',s[2]); end if;
+ perform public.brain_retire_listing('sa',array[ids[4]],'some reason nobody has written before');
+ if public.public_product_status('sa',s[4])<>'{"state":"gone"}' then raise exception 'an unknown reason: %',public.public_product_status('sa',s[4]); end if;
+ update public.brain_listings set paused='{"by":"claude","kind":"page","reason":"the page describes another product"}' where listing_id=ids[5];
+ if public.public_product_status('sa',s[5])<>'{"state":"gone"}' then raise exception 'a wrong page is still shown'; end if;
+ update public.brain_listings set paused='{"by":"owner"}' where listing_id=ids[5];
+ if public.public_product_status('sa',s[5])<>'{"state":"gone"}' then raise exception 'an owner pause without a reason shows the page'; end if;
+ update public.brain_listings set paused='{"by":"brain","kind":"market_price","reason":"dearer"}' where listing_id=ids[5];
+ if public.public_product_status('sa',s[5])->>'state'<>'out_of_stock' then raise exception 'a price hold closes the page'; end if;
+
+ -- 6. A store that is switched off says nothing, and visitors reach only the one function.
+ perform public.brain_set_release('sa',false);
+ if public.public_product_status('sa',s[5])<>'{"state":"unknown"}' then raise exception 'a closed store answers'; end if;
+ if not has_function_privilege('anon','public.public_product_status(text,text)','execute') then raise exception 'visitors cannot ask'; end if;
+ if has_table_privilege('anon','public.listing_absence','select') or has_function_privilege('anon','public.listing_close_product(text,uuid)','execute')
+   or has_function_privilege('anon','public.listing_absence_count(text)','execute') then raise exception 'visitors reach the inside'; end if;
+end $$;
+rollback;

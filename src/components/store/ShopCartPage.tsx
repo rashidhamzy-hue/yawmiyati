@@ -298,7 +298,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   {/* Phones: what she is ordering and what she pays at the door, before the first field; the full summary is below the form. */}
   <a href="#order-summary" className="ym-card mb-4 flex min-h-14 items-center justify-between gap-3 px-4 py-2.5 lg:hidden" data-order-glance="">
    <span className="min-w-0 text-sm"><span className="font-semibold">{copy.orderSummary}</span><span className="text-muted-foreground"> · {copy.itemsCount(cartCount(cart))}</span></span>
-   <span className="flex shrink-0 items-center gap-2"><span className="text-end"><span className="block text-2xs text-muted-foreground">{copy.totalAtDoor}</span><span className="ym-price block leading-6">{formatPrice(newTotal!==null?BigInt(newTotal):total,market)}</span></span><ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true"/></span>
+   <span className="flex shrink-0 items-center gap-2">{/* On a phone the bar at the bottom of the screen already shows this total. */}<span className="hidden text-end md:block"><span className="block text-2xs text-muted-foreground">{copy.totalAtDoor}</span><span className="ym-price block leading-6">{formatPrice(newTotal!==null?BigInt(newTotal):total,market)}</span></span><ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true"/></span>
   </a>
   <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
    <div className="ym-card p-4 sm:p-6"><CodCheckoutForm market={market} onValidityChange={setFormValid} onChange={f=>{setForm(f);setServerErrors({});}} serverErrors={serverErrors} reveal={reveal} region={type==="checkout"&&regions.length>0?regionField:undefined}

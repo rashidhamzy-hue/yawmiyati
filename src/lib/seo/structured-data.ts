@@ -90,6 +90,14 @@ export function productNode(market:MarketCode,listing:PublicListing|PublicDetail
    ...(returns?{hasMerchantReturnPolicy:returns}:{})}};
 }
 
+/** A product that is not available now: the same Product under the same address, OutOfStock, and no price, delivery or returns promise. */
+export function outOfStockNode(market:MarketCode,slug:string,title:string,description:string,images:readonly string[]){
+ const suffix=productSuffix(slug);if(!suffix)return null;
+ const url=marketUrl(market,suffix),text=description.replace(/\s+/g," ").trim().slice(0,5000);
+ return {"@type":"Product","@id":url+"#product",name:title.trim(),url,sku:slug,...(text?{description:text}:{}),...(images.length?{image:images}:{}),
+  offers:{"@type":"Offer",url,availability:"https://schema.org/OutOfStock",itemCondition:"https://schema.org/NewCondition",seller:{"@id":ORG_ID}}};
+}
+
 /**
  * One of our own sets (2-4 published products sold together): a Product whose single Offer lists what it includes.
  * Built only from the approved set and the released listings of its pieces.

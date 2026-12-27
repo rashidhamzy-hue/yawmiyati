@@ -1,16 +1,18 @@
 /** Route head helpers shared by the five market storefronts. */
 import {notFound,redirect} from "@tanstack/react-router";
 import type {MarketCode} from "@/lib/store/markets";
-import {fetchPublicDetail,parsePublicProductPage,readPublicProductPage,type PublicDetail,type PublicProductPage} from "@/lib/store/public-catalog";
+import {fetchPublicCatalog,fetchPublicDetail,parsePublicProductPage,readPublicProductPage,type PublicDetail,type PublicProductPage} from "@/lib/store/public-catalog";
 import {readStoreOffers} from "@/lib/store/store-offers";
-import {ssrPublicRequest} from "@/lib/store/ssr-public-request";
 import {productMediaPath,productVideoPath} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
 import {productPageMetadata} from "@/lib/store/store-page-metadata";
-import {NOINDEX} from "./indexing";
+import {NOINDEX,publicRobots} from "./indexing";
+import {sayOnce} from "@/lib/store/say-once";
+import {ssrCatalogReader,ssrPublicRequest} from "@/lib/store/ssr-public-request";
+import {isUnavailable,readProductStatus,type ProductStatus,type UnavailableProduct} from "@/lib/store/product-status";
 import {SHARED_INFO_TOPICS,SITE_ORIGIN,canonicalLink,marketUrl,productSuffix,sharedPageLinks} from "./site";
-import {breadcrumbNode,faqNode,graph,productNode,serializeJsonLd,videoNode} from "./structured-data";
+import {breadcrumbNode,faqNode,graph,outOfStockNode,productNode,serializeJsonLd,videoNode} from "./structured-data";
 
 export function infoLinks(market:MarketCode,topic:string){
  return (SHARED_INFO_TOPICS as readonly string[]).includes(topic)?sharedPageLinks(market,"/info/"+topic):[];
@@ -38,7 +40,14 @@ export function workerSafeFetch(timeoutMs:number,base:typeof fetch=fetch):typeof
  */
 /** `free_from`: the store's live free-delivery amount, so the page's structured data states the fee an order of it pays. */
 export type ProductSeo=PublicDetail&{page?:PublicProductPage|null;free_from?:number|null};
-export async function loadProductSeo(market:MarketCode,slug:string):Promise<ProductSeo|null>{
+/** A product on sale, or one that is not available now and keeps its page (product-status.ts). */
+export type ProductLoaded=ProductSeo|UnavailableProduct;
+/** What the store knows about a product address the catalogue does not have: the Worker asks the same to answer 410 (server.ts). */
+export async function missingProduct(market:MarketCode,slug:string):Promise<ProductStatus>{
+ const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
+ return origin&&key?readProductStatus(origin,key,market,slug,ssrPublicRequest()??workerSafeFetch(SSR_CATALOG_TIMEOUT_MS)):{state:"unknown"};
+}
+export async function loadProductSeo(market:MarketCode,slug:string):Promise<ProductLoaded|null>{
  if(typeof window!=="undefined")return null;
  // No product address looks like this (capitals, Arabic, symbols): a real 404, without asking the database.
  if(!/^[a-z0-9][a-z0-9_-]{0,139}$/.test(slug))throw notFound();
@@ -65,12 +74,26 @@ export async function loadProductSeo(market:MarketCode,slug:string):Promise<Prod
   const sections=detail.approved_category_slugs??(page?.category?[page.category]:undefined);
   return {...detail,...(sections?{approved_category_slugs:sections}:{}),page,free_from:await freeRead};
  }
- catch{if(gone)throw notFound();if(moved===null)return null;}
+ catch{if(!gone&&moved===null)return null;}
+ if(gone){
+  // Not in the catalogue: for now, moved, gone for good, or never here (27 Dec 2026).
+  const status=await missingProduct(market,slug);
+  if(status.state==="unavailable"){
+   const rows=await (ssrCatalogReader()?.(market)??fetchPublicCatalog(origin,key,market,request)).catch(()=>[]);
+   // Loaded only here: the browser never picks these, and the product page's own code stays as small as it was.
+   const {similarInStock}=await import("@/lib/store/similar-in-stock");
+   return {unavailable:true,slug,page:status.page,...similarInStock(status.page,slug,rows,market)};
+  }
+  // Gone for good shows the same page as an address that never was; the Worker turns its 404 into 410 (server.ts).
+  if(status.state!=="moved")throw notFound();
+  moved=status.to;
+ }
  // One product, one card: the old link of a pack folded into a card moves there for good (search engines follow 301).
- throw redirect({to:`/${market}/p/$slug` as "/sa/p/$slug",params:{slug:moved},statusCode:301});
+ throw redirect({to:`/${market}/p/$slug` as "/sa/p/$slug",params:{slug:moved!},statusCode:301});
 }
 
-export function productHead(market:MarketCode,loaded:ProductSeo|PublicDetail|null|undefined){
+export function productHead(market:MarketCode,loaded:ProductLoaded|PublicDetail|null|undefined){
+ if(isUnavailable(loaded))return unavailableHead(market,loaded);
  const {page,free_from,...rest}=(loaded??{}) as ProductSeo;
  const detail=loaded?rest as PublicDetail:null;
  const base=productPageMetadata(market,detail);
@@ -84,7 +107,8 @@ export function productHead(market:MarketCode,loaded:ProductSeo|PublicDetail|nul
  // Home > section > product when the approved page names a section; plus the page's own FAQ and first video.
  const section=page?.category?shopCopy(market).sectionNames[page.category]:undefined;
  const trail=detail&&suffix?[...(section?[{name:section,suffix:"/c/"+page!.category}]:[]),{name:detail.title,suffix}]:[];
- const faq=page&&url?faqNode(url,page.faq):null;
+ // Only the questions the page shows (say-once.ts drops one whose answer the page already says).
+ const faq=page&&url?faqNode(url,sayOnce(page).faq):null;
  const video=page?.videos[0]&&image&&url?videoNode(url,m.title,m.description,SITE_ORIGIN+productVideoPath(page.videos[0]),image.url):null;
  return {
   links:suffix?canonicalLink(market,suffix):[],
@@ -93,5 +117,19 @@ export function productHead(market:MarketCode,loaded:ProductSeo|PublicDetail|nul
    ...(page?[{property:"og:type",content:"product"},{property:"og:title",content:m.title},{property:"og:description",content:m.description},
     ...(url?[{property:"og:url",content:url}]:[]),{name:"twitter:card",content:"summary_large_image"},{name:"twitter:title",content:m.title},{name:"twitter:description",content:m.description}]:[]),
    ...(image?[{property:"og:image",content:image.url},{property:"og:image:alt",content:image.alt},{name:"twitter:image",content:image.url}]:[])],
+ };
+}
+
+/** The head of a product that is not available now: its own address, title and pictures, OutOfStock, and no price anywhere. */
+function unavailableHead(market:MarketCode,{slug,page}:UnavailableProduct){
+ const suffix=productSuffix(slug)??"/p/"+slug,url=marketUrl(market,suffix),base=productPageMetadata(market,null);
+ const title=page.seo.title||page.title,description=page.seo.description||page.description.replace(/\s+/g," ").slice(0,200)||base.description;
+ const images=page.images.map(i=>({url:SITE_ORIGIN+productMediaPath(i.id),alt:i.alt})),section=page.category?shopCopy(market).sectionNames[page.category]:undefined;
+ const trail=[...(section?[{name:section,suffix:"/c/"+page.category}]:[]),{name:page.title,suffix}];
+ return {
+  links:canonicalLink(market,suffix),
+  scripts:[{type:"application/ld+json",children:serializeJsonLd(graph(outOfStockNode(market,slug,page.title,page.description,images.map(i=>i.url)),breadcrumbNode(market,trail),faqNode(url,sayOnce(page).faq)))}],
+  meta:[{title},{name:"description",content:description},{name:"robots",content:publicRobots()},{property:"og:type",content:"product"},{property:"og:title",content:title},{property:"og:description",content:description},{property:"og:url",content:url},
+   ...(images[0]?[{property:"og:image",content:images[0].url},{property:"og:image:alt",content:images[0].alt},{name:"twitter:card",content:"summary_large_image"},{name:"twitter:image",content:images[0].url}]:[])],
  };
 }

@@ -2,7 +2,8 @@ import {AmountOff} from "./AmountOff";
 import {deliveredOn,formatShown,shownMinor} from "@/lib/store/delivered-prices";
 import {featuredOnly} from "@/lib/store/featured";
 import {CatalogUnavailable} from "./CatalogUnavailable";
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useMemo,useRef,useState} from "react";
+import {sayOnce} from "@/lib/store/say-once";
 import {Check,ChevronLeft,Layers,Package,ShoppingBag,Truck} from "lucide-react";
 import {bundleNode,graph,serializeJsonLd} from "@/lib/seo/structured-data";
 import {SITE_ORIGIN} from "@/lib/seo/site";
@@ -123,7 +124,7 @@ function SetBuy({market,set}:{market:MarketCode;set:Resolved}){
   track("add_to_cart",{market,slug:set.bundle.slug,quantity:1,value_minor:String(shownMinor(market,set.bundle.price_minor)),source:go?"set_order_now":"set"});
   if(go)window.location.assign("/"+market+(canOrder.current?"/checkout":"/cart"));else{setAdded(true);window.setTimeout(()=>setAdded(false),4000);}
  };
- return <div className="space-y-2" data-buy-box="">
+ return <div className="space-y-1" data-buy-box="">
   <div ref={anchor} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
    <button type="button" className="btn-primary w-full" onClick={()=>add(true)} data-order-now="">{copy.orderNow}</button>
    {inCart?<a href={"/"+market+"/cart"} className="btn-outline w-full whitespace-nowrap"><Check className="h-4 w-4" aria-hidden="true"/>{copy.viewCart}</a>
@@ -141,7 +142,9 @@ function SetBuy({market,set}:{market:MarketCode;set:Resolved}){
 /** One piece of the set: its picture, name, what it does in one line, its main points, its price and a link to its own page.
  *  Phones: picture beside the text. From md (8 Dec 2026, owner: the desktop cards were cramped and uneven): a column card
  *  like a product tile, the picture on top on a white band, text below, price and link on one footer line, equal heights. */
-function SetPiece({market,part,page,index}:{market:MarketCode;part:{row:PublicListing;quantity:number};page:PublicProductPage|undefined;index:number}){
+function SetPiece({market,part,page:whole,index}:{market:MarketCode;part:{row:PublicListing;quantity:number};page:PublicProductPage|undefined;index:number}){
+ // A point the title or the line under it already says is not listed again (say-once.ts), as on the piece's own page.
+ const page=useMemo(()=>whole&&sayOnce(whole),[whole]);
  const copy=shopCopy(market),href=productHref(market,part.row.slug),line=page?(page.benefit_line||page.subtitle):"";
  const image=page?.images[0]?.id??part.row.image;
  return <li className="ym-card flex min-w-0 gap-4 p-3 sm:p-4 md:flex-col md:gap-0 md:overflow-hidden md:p-0" data-set-piece="">
@@ -150,12 +153,12 @@ function SetPiece({market,part,page,index}:{market:MarketCode;part:{row:PublicLi
    <span className="absolute start-3 top-3 hidden h-7 min-w-7 items-center justify-center rounded-full bg-blush px-2 text-xs font-bold tabular-nums text-primary md:inline-flex">{index+1}</span>
   </a>
   <div className="flex min-w-0 flex-1 flex-col gap-1.5 md:gap-2 md:p-5">
-   <h3 className="text-body font-semibold leading-6 md:line-clamp-2 md:min-h-12 md:text-base"><a href={href} className="hover:underline">{page?.title||part.row.title}</a></h3>
+   <h3 className="text-body font-semibold leading-6 md:line-clamp-2 md:min-h-12 md:text-base">{page?.title||part.row.title}</h3>
    {page?line&&<p className="text-sm leading-6 text-muted-foreground md:line-clamp-2">{line}</p>:<span className="ym-skeleton h-4 w-3/4" aria-hidden="true"/>}
    {page&&page.bullets.length>0&&<ul className="mt-1 space-y-1 text-note leading-6">{page.bullets.slice(0,3).map((b,i)=><li key={i} className="flex items-start gap-2"><Check className="mt-1 h-3.5 w-3.5 shrink-0 text-primary" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}</ul>}
    <p className="mt-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-1 pt-2 text-sm md:mt-auto md:border-t md:border-border md:pt-3">
     <span><span className="ym-price font-semibold tabular-nums md:text-base">{formatShown(part.row.price_minor,market)}</span>{part.quantity>1&&<bdi className="ms-1.5 font-bold tabular-nums">× {part.quantity}</bdi>}</span>
-    <a href={href} className="ym-link gap-1">{copy.productDetails}<ChevronLeft className="h-4 w-4" aria-hidden="true"/></a>
+    <a href={href} className="ym-link gap-1" aria-label={copy.productDetails+": "+(page?.title||part.row.title)}>{copy.productDetails}<ChevronLeft className="h-4 w-4" aria-hidden="true"/></a>
    </p>
   </div>
  </li>;
@@ -174,7 +177,7 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
   const out:{id:string;alt:string}[]=[],seen=new Set<string>();
   for(let round=0;round<4;round++)for(const l of lists){const i=l[round];if(i&&!seen.has(i.id)){seen.add(i.id);out.push(i);}}
   return out.slice(0,12);})():[];
- const faq=set?[{q:copy.setSingleQ,a:copy.setSingleA},...set.parts.flatMap(p=>(pages[p.row.listing_id]?.faq??[]).slice(0,2))].filter((f,i,a)=>a.findIndex(x=>x.q===f.q)===i).slice(0,7):[];
+ const faq=set?[{q:copy.setSingleQ,a:copy.setSingleA},...set.parts.flatMap(p=>{const pg=pages[p.row.listing_id];return pg?sayOnce(pg).faq.slice(0,2):[];})].filter((f,i,a)=>a.findIndex(x=>x.q===f.q)===i).slice(0,7):[];
  const others=set?all.filter(s=>s.bundle.id!==set.bundle.id).slice(0,3):[];
  return <StoreFrame market={market}>
   <div className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-set-page="">
@@ -198,17 +201,10 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
         <p className="text-sm font-semibold text-sale" data-set-saving="">{copy.setSave(formatPrice(set.saving,market))}</p>
        </div>
        <SetBuy market={market} set={set}/>
-       <section aria-label={copy.setSavingTitle} className="ym-card px-4 py-3 text-sm" data-set-sum="">
-        <h2 className="mb-1 font-semibold">{copy.setSavingTitle}</h2>
-        <ul className="divide-y divide-border">{set.parts.map(p=><li key={p.row.listing_id} className="flex items-baseline justify-between gap-3 py-2"><span className="min-w-0 truncate text-muted-foreground">{p.quantity>1?p.quantity+" × ":""}<bdi>{pages[p.row.listing_id]?.title||p.row.title}</bdi></span><span className="shrink-0 tabular-nums">{formatShown(BigInt(p.row.price_minor)*BigInt(p.quantity),market)}</span></li>)}</ul>
-        <dl className="mt-1 space-y-1 border-t border-border pt-2">
-         {/* Each line above holds delivery once; bought together they pay it once, so the pieces add up to the figure below. */}
-         {deliveredOn(market)&&<div className="flex justify-between gap-3 text-muted-foreground" data-delivery-once=""><dt>{copy.deliveryOnce}</dt><dd className="tabular-nums"><AmountOff minor={shownMinor(market,0)*BigInt(set.parts.length-1)} market={market}/></dd></div>}
-         <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.setPiecesSeparately}</dt><dd className="tabular-nums text-muted-foreground">{formatShown(set.separate,market)}</dd></div>
-         <div className="flex justify-between gap-3 font-semibold"><dt>{copy.setPriceLabel}</dt><dd className="tabular-nums">{formatShown(set.bundle.price_minor,market)}</dd></div>
-         <div className="flex justify-between gap-3 font-semibold text-sale"><dt>{copy.setYourSaving}</dt><dd className="tabular-nums">{formatPrice(set.saving,market)}</dd></div>
-        </dl>
-       </section>
+       {/* The set's price, the pieces' price and the saving are said once, beside the price above; each piece's own price is on its
+           card below. (A box here added the same figures up again.) With delivery inside the prices, one line is still needed:
+           each piece holds delivery once, and the set pays it once. */}
+       {deliveredOn(market)&&<p className="flex justify-between gap-3 text-sm text-muted-foreground" data-delivery-once=""><span>{copy.deliveryOnce}</span><AmountOff minor={shownMinor(market,0)*BigInt(set.parts.length-1)} market={market}/></p>}
        <DoorFacts market={market}/>
       </div>
      </div>

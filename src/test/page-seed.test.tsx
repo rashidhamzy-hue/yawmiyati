@@ -28,14 +28,16 @@ describe("session 8: pages arrive with the products the server already read",()=
   const html=renderToString(<PageSeedProvider seed={{market:"sa",rows,offers:{free_delivery:null,bundles:[bundle]}}}><StoreSetPage market="sa" slug="routine-relax-3"/></PageSeedProvider>);
   expect(html).toContain("وقت الاسترخاء");expect(html).toContain("منتج 1");expect(html).toContain("منتج 2");expect(html).not.toContain('aria-busy="true"');
  });
- it("a set page shows each piece in detail (from its own page), how the saving adds up, and the set's questions",async()=>{
+ it("a set page shows each piece in detail (from its own page), and the set's questions",async()=>{
   const {StoreSetPage}=await import("../components/store/StoreOffersPage");
   const bundle={id:"b1",slug:"closet-2",title:"ترتيب الخزانة",price_minor:20000,items:[{listing_id:"id-1",quantity:1},{listing_id:"id-2",quantity:1}]};
   const page=(id:string,line:string)=>({listing_id:id,category:null,title:"صفحة "+id,subtitle:"",description:"",bullets:["نقطة أولى "+id,"نقطة ثانية "+id],benefit_line:line,in_box:[],how_to_use:[],specs:[],
    faq:[{q:"سؤال "+id,a:"جواب "+id}],seo:{title:"",description:""},images:[{id:"00000000-0000-4000-8000-0000000000"+id.slice(-1)+"9.jpg",alt:""}],videos:[],quantity_offers:[],bundle:[],colours:[],sale:null});
   const html=renderToString(<PageSeedProvider seed={{market:"sa",rows,offers:{free_delivery:null,bundles:[bundle]},pieces:{"id-1":page("id-1","يرتّب الأحذية"),"id-2":page("id-2","يزيل التجاعيد")}}}><StoreSetPage market="sa" slug="closet-2"/></PageSeedProvider>);
-  for(const t of ["يرتّب الأحذية","يزيل التجاعيد","نقطة أولى id-1","سؤال id-2","حساب التوفير","سعر الطقم","هل يمكنني شراء قطعة واحدة فقط؟","data-product-gallery","data-set-sum"])expect(html,t).toContain(t);
-  // 100 + 101 riyals separately, the set 200: the saving is 1 riyal, and a page with pieces still has no skeleton line.
+  for(const t of ["يرتّب الأحذية","يزيل التجاعيد","نقطة أولى id-1","سؤال id-2","هل يمكنني شراء قطعة واحدة فقط؟","data-product-gallery"])expect(html,t).toContain(t);
+  // The saving stands beside the price and is not added up a second time lower down (27 Dec 2026).
+  expect(html).not.toContain("data-set-sum");
+  // A page with pieces still has no skeleton line.
   expect(html).toContain('data-set-piece');expect(html).not.toContain('ym-skeleton');
  });
  it("set and today's-offers pages in every store have a server loader",async()=>{
@@ -56,6 +58,9 @@ describe("session 8: pages arrive with the products the server already read",()=
    expect(setSeedOr404("coffee-corner",offers(["coffee-corner"]))).toBeTruthy();
    expect(isNotFound(thrown(()=>setSeedOr404("no-such-set",offers(["coffee-corner"]))))).toBe(true);
    expect(isNotFound(thrown(()=>setSeedOr404("Bad Slug",null)))).toBe(true);
+   // A late Taager sync empties the store: no set turns 404 for it. A store with products and no sets still answers 404.
+   expect(setSeedOr404("coffee-corner",offers([]))).toBeTruthy();
+   expect(isNotFound(thrown(()=>setSeedOr404("coffee-corner",{...(offers([]) as object),sectionCounts:{kitchen:9}} as never)))).toBe(true);
    // The read failed (no seed, or a seed without offers): no 404, the page loads the set itself.
    expect(setSeedOr404("coffee-corner",null)).toBeNull();
    expect(setSeedOr404("coffee-corner",{market:"sa"} as never)).toEqual({market:"sa"});

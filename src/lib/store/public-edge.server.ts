@@ -53,6 +53,8 @@ export function planFor(name:string,q:URLSearchParams):Plan|null{
   }
   case "product":return SLUG.test(slug)?{id:`product/${store}/${slug}`,fn:"public_product_page",body:{p_store:store,p_slug:slug},keepEvery:300_000}:null;
   case "detail":return SLUG.test(slug)?{id:`detail/${store}/${slug}`,fn:"public_catalog_detail",body:{p_store:store,p_slug:slug},keepEvery:300_000}:null;
+  // Asked only for a product the catalogue does not have (product-status.ts).
+  case "status":return SLUG.test(slug)?{id:`status/${store}/${slug}`,fn:"public_product_status",body:{p_store:store,p_slug:slug},keepEvery:300_000}:null;
   case "offers":return {id:`offers/${store}`,fn:"public_store_offers",body:{p_store:store},keepEvery:60_000};
   case "daily":return {id:`daily/${store}`,fn:"public_daily_offers",body:{p_store:store},keepEvery:60_000};
   case "facts":return {id:`facts/${store}`,fn:"public_market_facts",body:{p_store:store},keepEvery:300_000};
@@ -297,7 +299,7 @@ export async function handlePublicRead(request:Request,env:unknown,ctx:unknown):
  return readPublic(plan,{request:fetch,bucket,cache:(globalThis as {caches?:{default?:Cache}}).caches?.default??null,waitUntil,now:Date.now,origin,key});
 }
 
-const FN_NAMES:Record<string,string>={public_catalog:"catalog",public_product_page:"product",public_catalog_detail:"detail",public_store_offers:"offers",public_daily_offers:"daily",public_market_facts:"facts"};
+const FN_NAMES:Record<string,string>={public_catalog:"catalog",public_product_page:"product",public_catalog_detail:"detail",public_store_offers:"offers",public_daily_offers:"daily",public_market_facts:"facts",public_product_status:"status"};
 /**
  * A fetch for the server render: a public read of the database (POST <origin>/rest/v1/rpc/public_…) is answered from this
  * Worker's copy, exactly as `/api/public/<name>` answers a visitor. Anything else goes to the network without the

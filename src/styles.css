@@ -372,10 +372,9 @@ summary::-webkit-details-marker { display: none; }
    Browse pages: the tab bar. Product page: the buy bar replaces it. Cart and order page: the order bar replaces it.
    The assistant has no bubble on phones (it opens from the tab bar as a full-screen sheet). */
 /* The consent question as an ordinary block above the page, decided by the address in the first HTML (AnalyticsRoot):
-   everywhere on the store chooser (its list of countries reaches the bottom edge), and on phones wherever a buy bar or an
-   order bar owns the bottom edge (product, set, cart, order page). It pushes the page down and covers no control. */
+   on the store chooser (its list of countries reaches the bottom edge) and wherever a shopper orders (product, set, cart,
+   order page), on every width: on a computer it used to float over the buttons. It pushes the page down and covers no control. */
 [data-consent-banner][data-consent-flow="always"] { position: static; margin: .5rem auto; width: calc(100% - 1rem); }
-@media (max-width: 767px) { [data-consent-banner][data-consent-flow] { position: static; margin: .5rem; width: auto; } }
 @media (max-width: 767px) {
   body.yawmiyati-product-page nav.store-mobile-nav, body.yawmiyati-order-bar nav.store-mobile-nav { display: none; }
   body.yawmiyati-product-page, body.yawmiyati-order-bar { --mobile-nav-height: 0px; }
@@ -389,6 +388,10 @@ summary::-webkit-details-marker { display: none; }
   padding: .625rem max(1rem, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + .625rem) max(1rem, env(safe-area-inset-left));
   box-shadow: var(--shadow-bar);
 }
+
+/* The product page's first screen on a wide screen: pictures and benefits in one column, the buy box beside both. The second
+   row takes what is left, so the benefits start right under the pictures whatever the height of the buy box. */
+@media (min-width: 1024px) { .ym-product-grid { grid-template-rows: auto 1fr; } }
 
 /* The product gallery (ProductGallery.tsx). The frame's shape is fixed here, so the page never moves when a picture
    arrives: a square; on the product page, on a short phone screen (an in-app browser, a small phone), 4:3, so the title,

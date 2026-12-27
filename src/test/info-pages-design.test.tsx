@@ -5,11 +5,12 @@ import {StoreInfoPage} from "../components/store/StoreInfoPage";
 import {customerServiceCopy} from "../lib/store/customer-service-copy";
 // 25 Dec 2026: the information pages lost their decorative photographs (they pushed the first answer off a phone's
 // first screen); the header is text, and the store's confirmed facts open the help and delivery pages.
-it("displays a help page that opens with the facts, without decorative photographs, and with a working search action",()=>{
+it("displays a help page that states each fact once, without decorative photographs, and with a working search action",()=>{
  const {container}=render(<StoreInfoPage market="sa" topic="help"/>);
  expect(screen.getByRole("heading",{level:1,name:"كيف يمكننا مساعدتك؟"})).toBeTruthy();
  expect(container.querySelectorAll("main img")).toHaveLength(0);
- expect(container.querySelector("[data-service-facts]")).not.toBeNull();
+ // The answers below state the facts: no box says them a second time above (27 Dec 2026).
+ expect(container.querySelector("[data-service-facts]")).toBeNull();
  const eventSpy=vi.fn();
  document.addEventListener("yawmiyati:open-search",eventSpy,{once:true});
  fireEvent.click(screen.getByRole("button",{name:"البحث في يومياتي"}));

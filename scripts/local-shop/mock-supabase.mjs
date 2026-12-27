@@ -106,7 +106,9 @@ const answers={
   return offers.length?{...d,offers,day:now.toISOString().slice(0,10),weekday:now.getDay(),starts_at:new Date(Date.now()-18*3_600_000).toISOString(),ends_at:soon()}:null;
  },
  public_product_page:b=>pagePictures(read(`public_product_page.${b.p_store}.${b.p_slug}.json`)??derivedPage(b.p_store,b.p_slug)),
- public_catalog_detail:b=>read(`public_catalog_detail.${b.p_store}.${b.p_slug}.json`)??derivedDetail(b.p_store,b.p_slug),
+ public_catalog_detail:b=>read(`public_catalog_detail.${b.p_store}.${b.p_slug}.json`)??derivedDetail(b.p_store,b.p_slug)??[],
+ // Pages that are not on sale (product-status.ts): from a fixture, else what the database says of an address it never had.
+ public_product_status:b=>read(`public_product_status.${b.p_store}.${b.p_slug}.json`)??(anyRow(b.p_store,b.p_slug)?{state:"live"}:{state:"unknown"}),
  // The database's own search (migration 20261204090000), in its shape: listing_id, slug, title, price_minor, currency,
  // relevance (100 the title itself, 75 the title starts with it, 55 the title holds it, 25 only the page's text holds it),
  // best first, then slug; p_limit 1 to 60 (24 when absent); a word under 2 or over 120 characters is refused.

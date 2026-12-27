@@ -27,6 +27,17 @@ node scripts/local-shop/shots.cjs <name> /ae "/ae@[data-daily-offers]"   # 390 a
 - `DAILY_COUNT='{"ae":1}'` trims the day's offers per store; `NOT_FEATURED='slug,slug'` marks products "not featured".
 - Product pictures are fetched from the supplier's media host through the local `/media/p/` route, not from the database.
 
+## Every kind of product page, and pages said twice (27 Dec 2026)
+
+```bash
+node scripts/local-shop/make-case-fixtures.mjs         # fixtures-cases/ (git-ignored): one picture, video, set, colours, quantity price, long title, no specs, above free delivery, out of stock, moved, gone
+FIXTURES=fixtures-cases CHECKOUT_ON=1 TLS_KEY=$D/key.pem TLS_CERT=$D/cert.pem node scripts/local-shop/mock-supabase.mjs &
+BASE=http://127.0.0.1:4180 PARALLEL=6 node scripts/local-shop/page-shots.cjs <out-folder>   # STORES, WIDTHS, ONLY narrow it
+```
+
+Pictures of every page type at 360, 390 and 1280 px in the five stores, and `measures.json`: where the price and the order button start,
+page height, lines and links said twice, tap targets under 44 px.
+
 ## A big catalogue (scale work)
 
 ```bash
