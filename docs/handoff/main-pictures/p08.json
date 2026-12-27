@@ -1,0 +1,4 @@
+[
+{"store": "sa", "id": 10823, "was": "studio-109df7e0-3177-5b3a-aebd-7990217369fc.jpg", "result": "cannot", "breaks": ["background"], "why": "drawn air; every other photo has text"},
+{"store": "sa", "id": 11505, "was": "studio-511333a5-b7c7-51a1-9a2a-0a24d2e0da93.jpg", "result": "cannot", "breaks": ["blurred"], "why": "soft video frame with dirt; the others have text and drawn flies"}
+]
