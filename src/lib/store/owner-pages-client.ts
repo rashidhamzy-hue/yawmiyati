@@ -1,0 +1,60 @@
+// What the owner's pages Today, Analytics and Products ask the server for (docs/handoff/ADMIN-PAGES-2026-12-27.md), with the
+// signed-in owner's own token. Until the database update of 29 December 2026 some of these do not exist yet: that is the
+// answer "not_ready", never a failure. Types only are taken from the server's files, so no price rule reaches the browser.
+import type { Analytics } from "../../../supabase/functions/_shared/owner/analytics";
+import type { ProductDetails, ProductPage, ProductQuery } from "../../../supabase/functions/_shared/owner/products";
+import type { MarketCode } from "./markets";
+
+export type { Analytics, AdRow, CampaignRow, ChannelRow, Metric, ProductLine, Verdict } from "../../../supabase/functions/_shared/owner/analytics";
+export type { ProductDetails, ProductPage, ProductQuery, ProductRow, Sort, View } from "../../../supabase/functions/_shared/owner/products";
+
+export const NOT_READY = "Available after Tuesday's update";
+export class OwnerPageError extends Error { constructor(readonly kind: "not_ready" | "signed_out" | "failed", detail: string) { super(detail); } }
+export const isNotReady = (e: unknown): boolean => e instanceof OwnerPageError && e.kind === "not_ready";
+
+export type StoreChoice = MarketCode | "all";
+export type AnalyticsAnswer = Analytics & { saved_at: string };
+export type ProductsAnswer = ProductPage & { last_full_sync: string | null; never_synced: MarketCode[] };
+export type MissingProducts = { store: MarketCode; full_sync_at: string | null; to_add: number; gone: number; gone_ids: number[] };
+export type AlertStatus = { enabled: boolean; email: string | null; unsent: number };
+export type AdSpend = { channel: string; campaign: string; ad: string; day_from: string; day_to: string; amount_usd: number };
+
+export function ownerPagesClient(origin: string, publicKey: string, token: string, request: typeof fetch = fetch) {
+  const base = new URL(origin), headers = { apikey: publicKey, authorization: "Bearer " + token, "content-type": "application/json" };
+  const send = (path: string, body: unknown, ms: number) => request(new URL(path, base), { method: "POST", headers, body: JSON.stringify(body), cache: "no-store", redirect: "error", signal: AbortSignal.timeout(ms) });
+  async function fail(res: Response): Promise<never> {
+    if (res.status === 404) { const code = await res.clone().json().then((b: { error?: string }) => b?.error).catch(() => undefined); if (code !== "not_found") throw new OwnerPageError("not_ready", NOT_READY); }
+    if (res.status === 401 || res.status === 403) throw new OwnerPageError("signed_out", "Your session ended. Sign in again.");
+    const said = await res.json().then((b: { message?: string; error?: string }) => b?.message ?? b?.error).catch(() => undefined);
+    throw new OwnerPageError("failed", said ?? "failed");
+  }
+  async function rpc<T>(fn: string, body: Record<string, unknown>): Promise<T> { const res = await send("/rest/v1/rpc/" + fn, body, 20_000); return res.ok ? res.json() as Promise<T> : fail(res); }
+  async function owner(body: Record<string, unknown>): Promise<Response> {
+    let res: Response;
+    try { res = await send("/functions/v1/yawmiyati-owner", body, 60_000); }
+    catch (e) {
+      // A function that was never deployed answers without the header the browser needs, so the call just fails. The
+      // database tells the two cases apart: before the update it does not know this function either.
+      await rpc("owner_alert_status", {});
+      throw e;
+    }
+    return res.ok ? res : fail(res);
+  }
+  return {
+    analytics: (store: StoreChoice, days: 1 | 7 | 30, fresh = false) => owner({ action: "analytics", store, days, ...(fresh ? { fresh } : {}) }).then((r) => r.json() as Promise<AnalyticsAnswer>),
+    products: (store: StoreChoice, q: ProductQuery) => owner({ action: "products", store, ...q }).then((r) => r.json() as Promise<ProductsAnswer>),
+    product: (store: MarketCode, id: string) => owner({ action: "product", store, id }).then((r) => r.json() as Promise<ProductDetails>),
+    productsFile: (store: StoreChoice, q: ProductQuery) => owner({ action: "export", store, ...q }).then((r) => r.blob()),
+    missing: (store: MarketCode) => rpc<MissingProducts>("owner_missing_products", { p_store: store }),
+    setOrdering: (store: MarketCode, on: boolean) => rpc<boolean>("brain_set_checkout", { p_store: store, p_enabled: on }),
+    alertStatus: () => rpc<AlertStatus>("owner_alert_status", {}),
+    alertReady: () => owner({ action: "alert_ready" }).then((r) => r.json() as Promise<{ sender: boolean }>),
+    setAlert: (email: string, on: boolean) => rpc<boolean>("owner_alert_set", { p_email: email, p_enabled: on }),
+    addSpend: (store: MarketCode, row: AdSpend) => rpc<string>("owner_ad_spend_add", { p_store: store, p_row: row }),
+    removeSpend: (store: MarketCode, id: string) => rpc<boolean>("owner_ad_spend_remove", { p_store: store, p_id: id }),
+    setTarget: (store: MarketCode, usd: number) => rpc<number>("owner_ad_target_set", { p_store: store, p_usd: usd }),
+  };
+}
+export type OwnerPages = ReturnType<typeof ownerPagesClient>;
+/** One plain sentence for a page that could not be read. */
+export const pageProblem = (e: unknown): string => isNotReady(e) ? NOT_READY + "." : e instanceof OwnerPageError && e.kind === "signed_out" ? e.message : "This could not be read just now. Try again in a minute; if it stays, tell Claude.";

@@ -57,6 +57,36 @@ describe("the owner's short page (/admin)", () => {
     expect(document.querySelector('a[href*="/admin/details"]')).toBeNull();
   });
 
+  it("a missing product is a task only while Taager's latest full sync still has it, and only those ids are copied", async () => {
+    const site = { checked_at: "", ok: false, missing: ["A", "B", "C"], hidden: 3, refused: false, detail: null, hooks: { ok: true, active: 1 } };
+    const written: string[] = []; vi.stubGlobal("navigator", Object.assign(Object.create(window.navigator), { clipboard: { writeText: async (t: string) => { written.push(t); } } }));
+    const calls = stub((m) => home(m, m === "sa" || m === "eg" ? { order_site: site } : {}), { owner_missing_products: (b) => ({ store: b.p_store, to_add: b.p_store === "sa" ? 1 : 0, gone: 2, gone_ids: [102, 103] }), "yawmiyati-brain": () => ({ ids: [101, 102, 103], total: 9, missing: 3, site_read: true }) });
+    await open();
+    expect(calls.filter((c) => c.fn === "owner_missing_products").map((c) => c.body.p_store)).toEqual(["sa", "eg"]);
+    expect(document.querySelectorAll("[data-task=missing]")).toHaveLength(1);
+    expect(screen.getByText(/Saudi Arabia: 1 product is missing/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Copy block" }));
+    await waitFor(() => expect(written).toEqual(["ym:sa:101"]));
+  });
+
+  it("ordering: asks first, says why it was refused, and before the update says when it comes; the alert is off", async () => {
+    const confirm = vi.fn((_q?: string) => false); vi.stubGlobal("confirm", confirm);
+    let answer: () => Response = () => Response.json({ code: "PGRST202", message: "Could not find the function" }, { status: 404 });
+    const calls = stub((m) => home(m)), inner = globalThis.fetch;
+    vi.stubGlobal("fetch", vi.fn(async (u: URL | string, i?: RequestInit) => { const fn = String(u).split("/").pop()!; if (/^(brain_set_checkout|owner_alert_status|yawmiyati-owner)$/.test(fn)) { calls.push({ fn, body: JSON.parse(String(i?.body)) }); return answer(); } return inner(u as string, i); }));
+    await open();
+    const box = document.querySelector("details")!; box.open = true; fireEvent(box, new Event("toggle"));
+    await waitFor(() => expect(document.querySelector("[data-order-alert]")!.textContent).toContain("Available after Tuesday's update"));
+    const start = document.querySelector<HTMLButtonElement>("[data-ordering=eg]")!; expect(start.textContent).toBe("Start ordering");
+    fireEvent.click(start); expect(confirm.mock.calls[0]![0]).toMatch(/START ordering in Egypt\?[\s\S]*Real customers/); expect(calls.some((c) => c.fn === "brain_set_checkout")).toBe(false);
+    confirm.mockReturnValue(true); fireEvent.click(start);
+    await screen.findByText(/Nothing was changed\. Available after Tuesday's update\./);
+    answer = () => Response.json({ message: "taager_not_listening" }, { status: 400 });
+    await waitFor(() => expect(start).toBeEnabled()); fireEvent.click(start);
+    await screen.findByText(/Taager is not linked to this store's order site/);
+    expect(calls.filter((c) => c.fn === "brain_set_checkout").map((c) => c.body)).toEqual(Array(2).fill({ p_store: "eg", p_enabled: true }));
+  });
+
   it("the Live link is on from the start and imports a mocked Taager tab's sync for all five countries, with the acknowledgement", async () => {
     const calls = stub((m) => home(m));
     await open();

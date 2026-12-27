@@ -47,7 +47,9 @@ function answer(state,writes){
    const ids=(state.pick||{})[body.store]||[];
    return route.fulfill({json:body.action==="pick_list"?{ids,total:shown[body.store],missing:ids.length,site_read:true}:{}});
   }
+  if(url.pathname==="/functions/v1/yawmiyati-owner")return route.fulfill({json:{sender:false}});
   const fn=(/\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(url.pathname)||[])[1],m=body.p_store;
+  if(fn==="owner_alert_status")return route.fulfill({json:{enabled:false,email:null,unsent:0}});
   if(!fn)return route.fulfill({json:[]});
   if(/set_|decide|approve|publish|build/.test(fn))writes.push(fn);
   if(fn==="owner_home"){const h=state.home(m);return h?route.fulfill({json:h}):route.fulfill({status:500,json:{message:"canceling statement due to statement timeout"}});}
@@ -145,6 +147,11 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     let asked="";page.once("dialog",d=>{asked=d.message();void d.dismiss();});
     await page.locator("[data-show-hide=sa]").click();
     if(!/Hide the Saudi Arabia store\?/.test(asked))bad(w,name,"hiding a store does not ask first: "+asked);
+    // Ordering: every store is off, the question names the store and real customers, and "Cancel" changes nothing.
+    let order="";page.once("dialog",d=>{order=d.message();void d.dismiss();});
+    await page.locator("[data-ordering=eg]").click();
+    if(!/START ordering in Egypt\?/.test(order)||!/Real customers/.test(order))bad(w,name,"starting ordering does not ask clearly: "+order);
+    await page.getByText("The store has no e-mail sender yet").waitFor({timeout:5000}).catch(()=>bad(w,name,"the order alert does not say it is off"));
     await page.waitForTimeout(300);
     if(writes.length)bad(w,name,"Cancel still wrote: "+writes.join(","));
     await page.screenshot({path:path.join(out,`settings-open-${w}.png`),fullPage:true});

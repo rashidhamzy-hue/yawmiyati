@@ -5,8 +5,10 @@
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { brainClient, type OrderQuality } from "@/lib/store/brain-client";
 import type { MarketCode } from "@/lib/store/markets";
+import { ownerPagesClient } from "@/lib/store/owner-pages-client";
+import { OwnerAlert, orderingQuestion, orderingRefused } from "@/components/owner/OwnerSwitches";
 import { TaagerImport } from "@/components/owner/TaagerImport";
-import { addAllBlocks, buildTasks, claudeMessage, claudeProblems, NOT_AVAILABLE, ordersSummary, storeRow, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
+import { addAllBlocks, buildTasks, claudeMessage, claudeProblems, missingCount, NOT_AVAILABLE, ordersSummary, storeRow, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
 
 type Props = { origin: string; publicKey: string; token: string };
 type Reads = Partial<Record<MarketCode, StoreRead>>;
@@ -29,12 +31,14 @@ async function copyText(text: string): Promise<boolean> {
 
 export function OwnerSimple({ origin, publicKey, token }: Props) {
   const brain = useMemo(() => brainClient(origin, publicKey, token), [origin, publicKey, token]);
+  const pages = useMemo(() => ownerPagesClient(origin, publicKey, token), [origin, publicKey, token]);
   const [reads, setReads] = useState<Reads>({});
   const [queues, setQueues] = useState<Partial<Record<MarketCode, OrderQuality["queue"]>>>({});
   const [loading, setLoading] = useState(true);
   const [now, setNow] = useState(() => Date.now());
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState("");
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const alive = useRef(true), run = useRef(0);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
 
@@ -46,6 +50,8 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       const read: StoreRead = { market, home: null, orders: null, held: null, failed: [] };
       let queue: OrderQuality["queue"] | undefined;
       try { read.home = await brain.home(market); } catch (e) { read.failed.push("the store's status could not be read (" + String((e as Error).message ?? e).slice(0, 120) + ")"); }
+      // Only products Taager still has can be added; before the update of 29 December this is not known and nothing changes.
+      if (missingCount(read.home) > 0) read.missing = await pages.missing(market).then((m) => ({ to_add: m.to_add, gone_ids: m.gone_ids ?? [] })).catch(() => null);
       if (read.home?.checkout) {
         await Promise.all([
           brain.orderStatusReport(market, 7).then((r) => { read.orders = r; }).catch((e) => { read.failed.push("the week's orders could not be read (" + String((e as Error).message ?? e).slice(0, 120) + ")"); }),
@@ -57,7 +63,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       setQueues((q) => ({ ...q, [market]: queue }));
     }
     if (alive.current && mine === run.current) { setLoading(false); setNow(Date.now()); }
-  }, [brain]);
+  }, [brain, pages]);
   useEffect(() => { void load(); }, [load]);
   // A finished sync changes "last sync" and what is hidden: read again at once.
   useEffect(() => { const again = () => void load(); window.addEventListener("yawmiyati:taager-sync-imported", again); return () => window.removeEventListener("yawmiyati:taager-sync-imported", again); }, [load]);
@@ -79,7 +85,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       if (!b || b.next >= b.list.length) {
         const p = await brain.pickList(market);
         if (!p.site_read) { setNote(`${STORE_NAME[market]}: the order site could not be read just now. Try again in a few minutes.`); return; }
-        const list = addAllBlocks(market, p.ids);
+        const gone = new Set(reads[market]?.missing?.gone_ids ?? []), list = addAllBlocks(market, p.ids.filter((id) => !gone.has(id)));
         if (!list.length) { setNote(`${STORE_NAME[market]}: every product is on the order site now. Nothing to copy.`); void load(); return; }
         b = { list, next: 0 };
       }
@@ -96,7 +102,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
     if (busy || !window.confirm(question)) return;
     setBusy(key); setNote("");
     try { await fn(); if (alive.current) setNote(done); await load(); }
-    catch { if (alive.current) setNote("That did not work. Nothing was changed. Try again, or tell Claude."); }
+    catch (e) { if (alive.current) setNote(orderingRefused(e) ?? "That did not work. Nothing was changed. Try again, or tell Claude."); }
     finally { if (alive.current) setBusy(""); }
   }
 
@@ -165,7 +171,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       </>}
     </section></Part>
 
-    <Part><details className={card} data-settings="">
+    <Part><details className={card} data-settings="" onToggle={(e) => { if (e.currentTarget.open) setSettingsOpen(true); }}>
       <summary className="cursor-pointer text-base font-extrabold">Settings</summary>
       <ul className="mt-2 divide-y text-sm">{STORE_ORDER.map((m) => { const h = reads[m]?.home;
         return <li key={m} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
@@ -175,9 +181,11 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
             <button type="button" data-show-hide={m} disabled={!!busy} onClick={() => void act("show:" + m,
               h.visible ? `Hide the ${STORE_NAME[m]} store?\n\nVisitors will see no products there until you show it again.` : `Show the ${STORE_NAME[m]} store to visitors now?\n\nThey will see its published products. Ordering does not change.`,
               () => brain.setRelease(m, !h.visible), h.visible ? `${STORE_NAME[m]} is hidden from visitors.` : `${STORE_NAME[m]} is shown to visitors.`)} className="btn-outline btn-compact">{h.visible ? "Hide store" : "Show store"}</button>
+            <button type="button" data-ordering={m} disabled={!!busy} onClick={() => void act("ordering:" + m, orderingQuestion(STORE_NAME[m], h.checkout), () => pages.setOrdering(m, !h.checkout),
+              `Ordering is ${h.checkout ? "off" : "on"} in ${STORE_NAME[m]}.`)} className={"btn-outline btn-compact" + (h.checkout ? " btn-danger" : "")}>{h.checkout ? "Stop ordering" : "Start ordering"}</button>
           </>}
         </li>; })}</ul>
-      <p className="mt-1 text-xs text-muted-foreground">Ordering is switched on or off by Claude, and only after you say yes: tell Claude which store.</p>
+      {settingsOpen && <OwnerAlert pages={pages} />}
     </details></Part>
   </div>;
 }
