@@ -78,6 +78,7 @@ def check(nn, quiet=False):
         if len(set(G.final_id(*k, x) for x in pics(e))) < len(ids): bad.append(w + ": a repeated picture")
         for x in pics(e):
             if x["photo"] not in (r["im"] or []) and not any(x["photo"].startswith(v + "#f") for v in r["vi"] or []): bad.append(f"{w}: {x['photo']} is not a photo of this product")
+            if "#f" in x["photo"] and not G.parts(x): bad.append(w + ": a video frame has no address of its own, give it a crop")
             c = x.get("crop")
             if c and max((c[2] - c[0]) * 600, (c[3] - c[1]) * 600) < 290: bad.append(w + ": a crop too small to be sharp")
             if not 12 <= len(x.get("alt", "")) <= 110: bad.append(w + ": a picture description is empty, too short or too long")
@@ -113,7 +114,7 @@ def main():
                 if k not in KEYS: print(w, "UNKNOWN page part", k); continue
                 p[k] = {**p[k], **v} if k == "seo" else v
             def pic(z):
-                i = z.get("photo") or (r["m"][0]["id"] if z["i"] == "NOW" else ph[int(z["i"]) - 1]); return {"photo": i, **{k: z[k] for k in ("alt", "crop", "cut", "erase") if z.get(k)}}
+                i = z.get("photo") or (r["m"][0]["id"] if z["i"] == "NOW" else ph[int(z["i"]) - 1]); q = {"photo": i, **{k: z[k] for k in ("alt", "crop", "cut", "erase") if z.get(k)}}; return q if "#f" not in i or G.parts(q) else {**q, "crop": [0, 0, 1, 1]}  # a video frame is always stored as our own picture
             o = {"store": r["s"], "id": r["p"], "listing": r["l"], "was": {"page": r["h"], "build": r["hc"], "main": r["m"][0]["id"]}, "result": e["result"], "why": e.get("why", ""), "page": {k: v for k, v in p.items() if v != old.get(k)},
                  "main": pic(e["main"]) if e.get("main") else None, "gallery": [pic(z) for z in e["gallery"]] if e.get("gallery") is not None else None, "alt": e.get("alt"), "photo_facts": e.get("photo_facts")}
             s[(r["s"], r["p"])] = {k: v for k, v in o.items() if v not in (None, "", {}) and not (k == "photo_facts" and not v)}
