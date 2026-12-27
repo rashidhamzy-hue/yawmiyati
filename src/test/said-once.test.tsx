@@ -91,7 +91,12 @@ describe("the facts box and the information pages",()=>{
   expect(c.querySelectorAll("a")).toHaveLength(1);
   const link=c.querySelector("a")!.textContent!;
   for(const label of c.querySelectorAll("summary"))expect(saidBy(link,label.textContent!)).toBe(false);
-  for(const d of c.querySelectorAll("details"))expect(d.querySelector("[data-fact-short]")!.className).toContain("group-open:hidden");
+  for(const d of c.querySelectorAll("details")){
+   const short=d.querySelector("[data-fact-short]")!,full=[...d.querySelectorAll("[data-fact-full] p")].map(p=>p.textContent!);
+   // Opened, the short line gives way to the full sentence, or stays and is not said again below.
+   if(!short.className.includes("group-open:hidden"))expect(full).not.toContain(short.textContent);
+   expect(full.length).toBeGreaterThan(0);
+  }
  });
  it.each(MARKETS)("%s: help, delivery and returns, privacy and terms: no line and no link twice",market=>{
   for(const topic of ["help","shipping-returns","privacy","terms"] as const){

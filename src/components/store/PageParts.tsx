@@ -59,18 +59,19 @@ export function DoorFacts({market}:{market:MarketCode}){
  const service=customerServiceCopy[market],shop=shopCopy(market),pc=pageCopy(market);
  const rows=[
   {id:"payment",label:service.paymentHeadingCash,lines:[shop.reassureCall,service.orderNote].filter(Boolean),more:[] as string[]},
-  // The full sentence with its city split (owner, 26 Dec 2026), then that the fee is one for the order.
-  {id:"delivery",label:shop.delivery,lines:[service.deliveryShort||service.delivery],more:[service.delivery,shop.deliveryOnceNote]},
+  // The full sentence with its city split (owner, 26 Dec 2026), then that the fee is one for the order. A store without a
+  // confirmed time has one sentence only: it stays where it is, and the row opens what is new.
+  {id:"delivery",label:shop.delivery,lines:[service.deliveryShort||service.delivery],more:[service.deliveryShort?service.delivery:"",shop.deliveryOnceNote].filter(Boolean)},
   {id:"returns",label:service.returnsHeading,lines:[service.returnsShort],more:sentencesOf(service.returns).filter(s=>s!==service.orderNote)},
  ] as const;
  return <section aria-label={shop.serviceFacts} data-service-facts="">
   <ul className="ym-card divide-y divide-border px-4 text-sm leading-6">{rows.map(({id,label,lines,more})=>{
    const Icon=FACT_ICON[id],body=lines.map(line=><span key={line} className="block text-muted-foreground" {...(line===service.orderNote?{"data-order-note":""}:{})}>{line}</span>);
-   const head=(open:boolean)=><><Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0 flex-1"><span className="block font-semibold">{label}</span><span className={open?"block group-open:hidden":"block"} data-fact-short="">{body}</span></span></>;
+   const head=(open:boolean)=><><Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0 flex-1"><span className="block font-semibold">{label}</span><span className={open&&!(id==="delivery"&&!service.deliveryShort)?"block group-open:hidden":"block"} data-fact-short="">{body}</span></span></>;
    return <li key={id} data-fact={id}>{more.length
     ?<details className="group" data-fact-more="">
       <summary className="flex min-h-14 cursor-pointer list-none items-start gap-3 py-3 marker:hidden [&::-webkit-details-marker]:hidden">{head(true)}<ChevronDown className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
-      <div className="-mt-1 space-y-2 pb-4 ps-8 leading-7 text-muted-foreground" data-fact-full="">{more.map(line=><p key={line}>{line}</p>)}</div>
+      <div className="-mt-1 space-y-2 pb-4 ps-8 leading-7 text-muted-foreground" data-fact-full="">{more.map(line=><p key={line} {...(line===service.delivery?{"data-delivery-full":""}:{})}>{line}</p>)}</div>
      </details>
     :<div className="flex min-h-14 items-start gap-3 py-3">{head(false)}</div>}</li>;})}</ul>
   <a href={"/"+market+"/info/shipping-returns"} className="ym-link mt-1 px-1" data-policy-link="">{pc.fullPolicyLink}</a>
