@@ -55,7 +55,10 @@ def main():
                 if z.get("photo_facts"): r["photo_facts"] = list(dict.fromkeys((r.get("photo_facts") or []) + z["photo_facts"]))
                 idof = lambda q: ph[int(q) - 1] if str(q).isdigit() else q
                 if z.get("main"):
-                    m = z["main"]; r["picture"] = {"parts": [{"photo": m.get("photo") or idof(m["i"]), **{q: m[q] for q in ("crop", "cut", "erase") if m.get(q)}}], "alt": m["alt"]}; r["picture"]["parts"][0].setdefault("cut", "none")
+                    m = z["main"]   # one photo; "parts" for a set of several photos (each {"photo"|"i", crop, cut, erase, n}); or only a new "alt"
+                    if m.get("parts"): r["picture"] = {**r["picture"], "parts": [{"photo": q.get("photo") or idof(q["i"]), **{y: v for y, v in q.items() if y not in ("photo", "i")}} for q in m["parts"]], "alt": m.get("alt") or r["picture"]["alt"]}
+                    elif not (m.get("photo") or m.get("i")): r["picture"]["alt"] = m["alt"]
+                    else: r["picture"] = {"parts": [{"photo": m.get("photo") or idof(m["i"]), **{q: m[q] for q in ("crop", "cut", "erase") if m.get(q)}}], "alt": m["alt"]}; r["picture"]["parts"][0].setdefault("cut", "none")
                 if z.get("gallery") is not None: r["gallery"] = [idof(q) for q in z["gallery"]]
                 e["answer"] = "changed" if json.dumps(r, sort_keys=True) != was or e.get("answer") == "changed" else "right as it is"
             e["why"] = z["why"] if z.get("why") else z.get("reason", ""); json.dump(allr, open(f, "w"), ensure_ascii=False, separators=(",", ":"))
@@ -71,5 +74,5 @@ def main():
             q = subprocess.run(["bun", f"{HERE}/{script}.ts"], input=json.dumps(data), text=True, capture_output=True, cwd=R)
             if q.returncode: bad.append(f"{script} failed: " + q.stderr[:300])
             bad += [x for x in q.stdout.split("\n") if x]
-        print("\n".join(bad) or f"list {k}: all good, {len(d)} products, {sum(e['answer'] == 'changed' for e in d)} changed, {sum(e['answer'] == 'out' for e in d)} out"); sys.exit(bool(bad))
+        print("\n".join(bad) or f"list {k}: all good, {len(d)} products, {sum(e['answer'] == 'changed' for e in d)} changed, {sum(e['answer'] == 'out' for e in d)} out, {sum(e['answer'] == 'held' for e in d)} held"); sys.exit(bool(bad))
 if __name__ == "__main__": main()

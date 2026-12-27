@@ -49,7 +49,7 @@ test("each answer changes what it says it changes", () => {
     if (e.main && !e.gallery) bad.push(w + "extra pictures not chosen again");
     for (const p of pics) if (p.photo.includes("#f") && !p.crop) bad.push(w + "a whole video frame has no stored address");
     if (e.result === "varies" && !/يختلف|تختلف|يصل|تصل|عشوائي/.test(JSON.stringify([e.page?.specs, e.page?.faq]))) bad.push(w + "does not say what varies");
-    if (/ضمان(?!ات)|للطلب|السعر|التوصيل مجان/.test(JSON.stringify(e.page ?? {}))) bad.push(w + "warranty or price word");
+    if (/ضمان(?!ات)|للطلب|السعر(?!ات)|التوصيل مجان/.test(JSON.stringify(e.page ?? {}))) bad.push(w + "warranty or price word");
   }
   expect(bad).toEqual([]);
 });
