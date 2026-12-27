@@ -20,7 +20,7 @@ One read-only query, about 2.2 MB, kept outside the repository; a first try fail
 
 - 93 of the corrected pages now say what may differ (colour, plug, shape, print). 52 of the 65 with a new main picture also have a corrected text. Every new main picture comes with its own extra pictures where Taager has any that pass.
 - "No change" means the page and today's picture agree with most photos, the data or the unboxing video, and only one advert differs. The reason stands in each `cNN.json`.
-- **One correction cannot be applied**: sa 21359 (three massagers, the title says one). The database holds it as "rejected", and `brain_revise_page_core` refuses such a page. It is on sale with a wrong title. Its new text is ready in `c18.json` (`not_applied`): approve the product again or take it off sale.
+- **sa 21359** (three massagers, the title says one): the database holds it as "rejected", so its page cannot be edited. The owner said on 27 December: approve and correct it. `20261229112000_corrections_approve_21359.sql` approves it, only when it is really on sale that day; its new text is in `6-sa.sql`. `SESSION-20.md` lists it among the products that stay off, while the read of 27 December showed it not hidden, so look at its state before and after. When it is off sale, nothing happens and the Saudi list names it as left out.
 
 **Off sale (16)**
 - Decided by the owner's advisor (8): ae 22826; eg 10018, 21374; sa 10949, 11887, 11996, 14524, 10568. Migration `20261229110000_corrections_8_off_sale.sql`. ae 22826 and eg 10018 are also in `20261229100000_pictures_owner_hides_2.sql`; running both changes nothing twice.
@@ -59,16 +59,16 @@ Still a matter of looking: another model in the picture, a promised part that no
 The extras chosen for 273 of these products (main picture unchanged) were looked at beside the corrected page. Four were changed in the choices and the lists: sa 6856 (spray instead of dropper, one extra removed), sa 19946 (clear instead of milky bottle, its only extra removed), eg 10532 (blue instead of grey band, one extra removed), iq 15397 (description said cooler, it is a fan).
 
 ## Tested on the local database
-- All 445 real pages were loaded, then all five lists were run: 313 products, 300 pages and 65 pictures. Right product, right store; no product outside the lists changed; price, offers, stock, state and address stayed.
+- All 445 real pages were loaded, then all five lists were run: 314 products, 301 pages and 65 pictures. Right product, right store; no product outside the lists changed; price, offers, stock, state and address stayed.
 - Every changed page part and picture is as the list says, and no other part changed. A second run changed nothing. A page changed on purpose in the meantime was skipped and named.
 - `docs/page-corrections-test.sql`, `docs/corrections-off-sale-test.sql` and `docs/gallery-add-test.sql` pass.
 - Not tested: the real database.
 
 ## From 29 December (prepared, not run)
 Only after the egress reset and the owner's message to start. Everything goes through "Staging SQL", one at a time, never while the nightly run works (03:15 to 04:05 UTC).
-1. Off sale: `20261229060000`, `20261229090000`, `20261229100000`, `20261229110000`, `20261229111000` (`070000` and `080000` belong to order tracking and are not needed here).
+1. Off sale: `20261229060000`, `20261229090000`, `20261229100000`, `20261229110000`, `20261229111000`. Then the approval of sa 21359: `20261229112000` (`070000` and `080000` belong to order tracking and are not needed here).
 2. In one pull request, copy `docs/handoff/corrections/1-function.sql` into `supabase/migrations/` with a new timestamp and delete the `\ir` line of `docs/page-corrections-test.sql`. Merge, apply, run the test `page-corrections-test.sql`.
-3. The lists, each as its own migration, smallest store first: `5-om.sql` (16 products), `4-ae.sql` (17), `3-eg.sql` (58), `2-iq.sql` (61), `6-sa.sql` (161).
+3. The lists, each as its own migration, smallest store first: `5-om.sql` (16 products), `4-ae.sql` (17), `3-eg.sql` (58), `2-iq.sql` (61), `6-sa.sql` (162).
 4. After each: read what the list left out. "Staging SQL" does not show the answer, so compare with read-only SQL: `select count(*) from public.brain_listings where store_code = 'om' and updated_at > now() - interval '10 minutes'`. A product left out changed since 27 December: never force it, look at it again.
 5. **Then** the extra pictures of `PICTURES-2026-12-26.md`, not before. A product with a new main picture or off sale is skipped there by itself, so the count of products with one picture falls by less than that log says: ae 36, om 39, iq 101, eg 149, sa 144, 141, 142, 122. The corrections bring their own extras for 35 products.
 6. After each store `store_integrity_check(store)` and `store_picture_check(store)` must show 0; then the live QA with at most 30 pages.
