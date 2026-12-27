@@ -4,7 +4,7 @@ begin;
 do $$
 declare res jsonb; page jsonb := '{"title":"مغرفة ستيل","subtitle":"","description":"وصف المنتج.","benefit_line":"تغرف بسهولة.","bullets":["نقطة"],"specs":[{"label":"اللون","value":"أحمر"}],"in_box":["مغرفة"],"how_to_use":[],"tags":[],"faq":[],"seo":{"slug":"steel-ladle","title":"مغرفة","meta_description":"مغرفة ستيل"}}';
   m text := '11111111-2222-3333-4444-555555555555.jpg'; g1 text := '21111111-2222-3333-4444-555555555555.png'; g2 text := '31111111-2222-3333-4444-555555555555.jpg';
-  st text := 'studio-aaaaaaaa-2222-3333-4444-555555555555.jpg'; a uuid; o uuid; before jsonb; other jsonb; item jsonb; bad jsonb; r text; ok boolean; now_ jsonb; status_ text; stock jsonb;
+  st text := 'studio-aaaaaaaa-2222-3333-4444-555555555555.jpg'; gone text := '41111111-2222-3333-4444-555555555555.jpg'; a uuid; o uuid; before jsonb; other jsonb; item jsonb; bad jsonb; r text; ok boolean; now_ jsonb; status_ text; stock jsonb;
 begin
   insert into public.taager_catalog(market, sku, product_id, variant_id, item_type, name, listing, detail, financials)
   select 'ae', s, n, 0, 'product', 'steel ladle', '{}', jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array('https://media.taager.com/' || m, 'https://media.taager.com/' || g1, 'https://media.taager.com/' || g2))), '{"price":60,"originalPrice":40,"profit":20}'
@@ -16,6 +16,8 @@ begin
   -- Since publication: another price, a hand-made offer, a confirmed figure, and out of stock.
   update public.brain_listings set price_minor = 8800, extras = extras || '{"figures_ok":[7],"quantity_offers":[{"quantity":2,"price_minor":15000}],"bundle_picture_ok":"x"}' where listing_id = a;
   update public.listing_variants set price_minor = 8800, stock_state = 'unavailable' where listing_id = a;
+  -- The live page was edited after the build: its own subtitle must stay.
+  update public.brain_listings l set page = l.page || '{"subtitle":"سطر كُتب بعد البناء"}' where l.listing_id = a;
   select to_jsonb(l) into before from public.brain_listings l where listing_id = a;
   select to_jsonb(l) into other from public.brain_listings l where listing_id = o;
   select status into status_ from public.country_listings where id = a; select to_jsonb(v) into stock from public.listing_variants v where listing_id = a;
@@ -31,10 +33,10 @@ begin
   perform set_config('yawmiyati.corrections_test', 'on', true);
 
   -- Left out, and nothing changes.
-  foreach r in array array['cleaned_picture_not_stored', 'page_changed', 'build_changed', 'main_picture_changed', 'repeated_picture', 'no_description', 'one_to_five_pictures', 'invalid_content', 'not_on_the_store', 'wrong store'] loop
+  foreach r in array array['cleaned_picture_not_stored', 'page_changed', 'build_changed', 'main_picture_changed', 'pictures_changed', 'repeated_picture', 'no_description', 'one_to_twelve_pictures', 'invalid_content', 'not_on_the_store', 'wrong store'] loop
     bad := case r when 'cleaned_picture_not_stored' then item when 'page_changed' then jsonb_set(item, '{was_page}', '"x"') when 'build_changed' then jsonb_set(item, '{was_build}', '"x"')
-      when 'main_picture_changed' then jsonb_set(item, '{was_main}', to_jsonb(g2)) when 'repeated_picture' then jsonb_set(item, '{pictures,1,id}', to_jsonb(g1)) when 'no_description' then jsonb_set(item, '{pictures,0,alt}', '""')
-      when 'one_to_five_pictures' then jsonb_set(item, '{pictures}', '[]') when 'invalid_content' then jsonb_set(item, '{content}', '{"issues":["x"]}') when 'not_on_the_store' then jsonb_set(item, '{product_id}', '900000999') else item end;
+      when 'main_picture_changed' then jsonb_set(item, '{was_main}', to_jsonb(g2)) when 'pictures_changed' then item || jsonb_build_object('was_pictures', jsonb_build_array(m, g2)) when 'repeated_picture' then jsonb_set(item, '{pictures,1,id}', to_jsonb(g1)) when 'no_description' then jsonb_set(item, '{pictures,0,alt}', '""')
+      when 'one_to_twelve_pictures' then jsonb_set(item, '{pictures}', '[]') when 'invalid_content' then jsonb_set(item, '{content}', '{"issues":["x"]}') when 'not_on_the_store' then jsonb_set(item, '{product_id}', '900000999') else item end;
     res := public.brain_apply_corrections(case when r = 'wrong store' then 'sa' else 'ae' end, jsonb_build_array(bad));
     if res->'left_out'->0->>'reason' is distinct from (case when r = 'wrong store' then 'not_on_the_store' else r end) or (res->>'products')::int <> 0 then raise exception 'expected %, got %', r, res; end if;
   end loop;
@@ -68,6 +70,20 @@ begin
   perform public.brain_retire_listing('ae', array[o], 'test: taken off sale');
   res := public.brain_apply_corrections('ae', jsonb_build_array(jsonb_set(bad, '{alt}', '"مغرفة على لوح"')));
   if res->'left_out'->0->>'reason' <> 'off_sale' then raise exception 'off sale: %', res; end if;
+  -- Several pictures of one product (second session): one is dropped, one added, one gets another description; a kept picture needs no proof, even when
+  -- Taager no longer lists it; the text stays; a gallery that changed since is left alone.
+  update public.brain_listings set media = jsonb_build_array(jsonb_build_object('id', g1, 'alt', 'مغرفة زرقاء'), jsonb_build_object('id', gone, 'alt', 'مغرفة قديمة'), jsonb_build_object('id', m, 'alt', 'مغرفة')) where listing_id = a;
+  select to_jsonb(l) into before from public.brain_listings l where listing_id = a;
+  bad := jsonb_build_object('listing_id', a, 'product_id', 900000941, 'was_page', md5((before->'page')::text), 'was_main', g1, 'was_pictures', jsonb_build_array(g1, gone, m),
+    'pictures', jsonb_build_array(jsonb_build_object('id', gone, 'alt', 'مغرفة على لوح خشبي'), jsonb_build_object('id', g1, 'alt', 'مغرفة زرقاء'), jsonb_build_object('id', g2, 'alt', 'يد المغرفة من قريب')));
+  res := public.brain_apply_corrections('ae', jsonb_build_array(jsonb_set(bad, '{was_pictures}', jsonb_build_array(g1, m))));
+  if res->'left_out'->0->>'reason' <> 'pictures_changed' then raise exception 'changed gallery: %', res; end if;
+  res := public.brain_apply_corrections('ae', jsonb_build_array(bad));
+  select to_jsonb(l) into now_ from public.brain_listings l where listing_id = a;
+  if (res->>'products')::int <> 1 or now_->'media' <> bad->'pictures' or now_->'extras'->>'main_picture_ok' <> gone or now_->'extras'->'gallery_ok' <> jsonb_build_array(gone, g1, g2) or now_->'page' <> before->'page'
+    or (before - array['media', 'extras', 'updated_at', 'page_changed_at']) is distinct from (now_ - array['media', 'extras', 'updated_at', 'page_changed_at']) then raise exception 'several pictures: % %', res, now_; end if;
+  res := public.brain_apply_corrections('ae', jsonb_build_array(bad));
+  if (res->>'already_done')::int <> 1 or now_ is distinct from (select to_jsonb(l) from public.brain_listings l where listing_id = a) then raise exception 'several pictures twice: %', res; end if;
   if has_function_privilege('anon', 'public.brain_apply_corrections(text,jsonb)', 'execute') or has_function_privilege('authenticated', 'public.brain_apply_corrections(text,jsonb)', 'execute') then raise exception 'rights'; end if;
 end $$;
 rollback;
