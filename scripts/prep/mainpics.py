@@ -15,7 +15,7 @@ The picture judged is the one a product will have AFTER the two correction lists
   mainpics.py sql                            the prepared step: docs/handoff/main-pictures/<n>-<store>.sql
 NN is a number (live products) or pN (products of docs/handoff/session-22 waiting to be published).
 An answer: {"n", "result": pass|alt|fix|cannot, "why", "main": {"i"|"photo", "crop", "cut", "erase"} or {"parts": [...]}, "alt", "breaks": [...], "keep_old": true, "weak": true (honest but soft or marked: last in lists, not in ads), "drop": [numbers of the gallery]}."""
-import collections, glob, importlib.util, json, os, re, subprocess, sys, urllib.request, uuid
+import collections, glob, importlib.util, json, os, re, subprocess, sys, time, urllib.request, uuid
 import numpy as np
 from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.realpath(__file__)); R = os.path.realpath(os.path.join(HERE, "..", "..")); H = f"{R}/docs/handoff"; OUT = f"{H}/main-pictures"; WORK = os.path.expanduser("~/mp")
@@ -243,10 +243,13 @@ def manifest(name, kind):
     want = [{"id": main_id(e), "product_id": e["id"], "parts": e["new"]["parts"]} for e in every("m") if (e.get("new") or {}).get("parts")] if kind == "m" else \
         [{"id": w.pid(e["store"], r), "product_id": e["id"], "parts": r["picture"]["parts"]} for e in every("p") if e["result"] == "fix" for r in [ready(e)] if not w.plain(r)]
     old = {e["id"]: e for e in json.load(open(f))} if os.path.exists(f) else {}; want = [e for e in {e["id"]: e for e in want}.values() if e["id"] not in have]
-    from multiprocessing import get_context
-    todo = [e for e in want if e["id"] not in old]
-    with get_context("spawn").Pool(3) as p: new = {e["id"]: e for e in p.imap(one_picture, todo, 4)}
-    out = [old.get(e["id"]) or new[e["id"]] for e in want]; json.dump(out, open(f, "w"), separators=(",", ":")); print(len(out), "pictures in", f)
+    save = lambda: json.dump([old[e["id"]] for e in want if e["id"] in old], open(f, "w"), separators=(",", ":")); todo = [e for e in want if e["id"] not in old]; end = time.time() + 540
+    # one after the other: two cut-out models at once can use up the memory. Stops after nine minutes and goes on from there at the next call.
+    for n, e in enumerate(todo, 1):
+        old[e["id"]] = one_picture(e)
+        if n % 20 == 0: save()
+        if time.time() > end: break
+    save(); print(len([e for e in want if e["id"] in old]), "of", len(want), "pictures in", f)
 _rec = {}
 def ready(e):
     p = prepared()[f"{e['store']} {e['id']}"]; f = f"{H}/session-22/{p['file']}"
