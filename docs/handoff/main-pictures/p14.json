@@ -1,0 +1,4 @@
+[
+{"store": "sa", "id": 8267, "was": "studio-a1ef6480-af26-5063-90f1-d2ae93bdcfef.jpg", "result": "fix", "breaks": ["background"], "why": "white roller stroke badly cut, looks broken", "alt": "يد تحمل عبوة طلاء بيضاء بملصق زهري وفوقها رأس الرول", "new": {"parts": [{"photo": "92764ecd-0a78-4458-85ce-c635a1ab4534.jpg", "crop": [0, 0, 0.665, 1], "cut": "none"}]}},
+{"store": "sa", "id": 13252, "was": "studio-d3fd1b47-26ff-51b5-9771-d4488df4ff4e.jpg", "result": "cannot", "breaks": ["background"], "why": "blue circle behind the device; every other photo shows bones or illness names"}
+]

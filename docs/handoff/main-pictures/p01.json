@@ -1,0 +1,3 @@
+[
+{"store": "om", "id": 16185, "was": "studio-d6b8ddd1-e5ac-5272-ab5c-88389438b4ae.jpg", "result": "fix", "breaks": ["cut_off"], "why": "bottom of the machine cut", "alt": "غسالة خضراء فاتحة مفتوحة وأخرى مطوية وخلفهما سلة ملابس على الأرض", "new": {"parts": [{"photo": "9b207a2f-8bcb-4dfc-99db-1388fa59c200.png", "crop": [0.02, 0.2, 1, 0.905], "cut": "none"}]}}
+]

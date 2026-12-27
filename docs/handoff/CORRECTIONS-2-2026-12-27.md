@@ -61,7 +61,7 @@ Also: sa 16860 (invented remote control on a children's car), sa 20436 (needs a 
 No program can find: a part promised that no photo shows, another model in a picture, a maker's name that differs between photos.
 
 ## Steps for 29 December: both correction sessions and the extra pictures
-This list replaces the ones in `CORRECTIONS-2026-12-27.md` and `PICTURES-2026-12-26.md`. Only after the egress reset and the owner's message to start. Everything through "Staging SQL", one at a time, never between 03:15 and 04:05 UTC. Staging SQL does not show what a list answers.
+**Replaced by the list in `MAIN-PICTURES-2026-12-27.md` (27 December), which adds the main pictures between steps 4 and 5.** Kept here for the record. This list replaces the ones in `CORRECTIONS-2026-12-27.md` and `PICTURES-2026-12-26.md`. Only after the egress reset and the owner's message to start. Everything through "Staging SQL", one at a time, never between 03:15 and 04:05 UTC. Staging SQL does not show what a list answers.
 
 0. All uploads of cleaned pictures must say 0 failed (last section of this log).
 1. **Off sale**: `20261229060000`, `20261229090000`, `20261229100000`, `20261229110000`, `20261229111000`, `20261229113000`. **Leave out `20261229112000`**: it would approve sa 21359, which stays off the store. Its item in `corrections/6-sa.sql` must then be left out; check that sa 21359 is off sale afterwards and retire it if the store still shows it. (`070000` and `080000` belong to order tracking.)

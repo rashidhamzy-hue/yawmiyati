@@ -1,0 +1,5 @@
+[
+{"store": "sa", "id": 23232, "was": "studio-c84f5157-0119-5234-95e5-b6bb5207eb89.jpg", "result": "fix", "breaks": ["cut_off", "blurred"], "why": "blurred video frame, box cut", "alt": "صندوق صوتي أبيض مع كابل أبيض و9 أقراص دائرية داكنة", "new": {"parts": [{"photo": "2af34821-9630-45ce-9bc7-6ff10c4b846a.jpg", "crop": [0, 0.225, 1, 1], "erase": [[0.52, 0.25, 0.62, 0.38], [0.2, 0.35, 0.3, 0.45]], "cut": "none"}]}},
+{"store": "sa", "id": 9353, "was": "studio-c825d6fb-c400-5754-8ea8-2d5b77eb60df.jpg", "result": "fix", "breaks": ["background"], "why": "drawn water splash", "alt": "خرطوم ماء أخضر ملفوف مع مسدس رش أخضر وأسود على خلفية بيضاء", "new": {"parts": [{"photo": "3ac45daf-c519-4d71-893b-c5ec326606e2.webp", "crop": [0.12, 0, 0.88, 0.725], "cut": "main"}]}},
+{"store": "eg", "id": 10137, "was": "studio-1869fbc8-52e9-5608-b400-7fc4b0d3eb3d.jpg", "result": "fix", "breaks": ["blurred"], "why": "blurred video frame", "alt": "لعبة سلم ومسار أزرق مع 3 بطات صفراء ولوحة صفراء", "new": {"parts": [{"photo": "50282181-2f7e-4514-ad5b-8288478c5a2a.jpg", "erase": [[0.65, 0, 1, 0.53]], "cut": "none"}]}}
+]
