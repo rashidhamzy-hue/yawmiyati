@@ -27,7 +27,11 @@ export const buttons = (b?: Buttons | null): Button[][] | undefined => (b ? b.ch
 const withButtons = (text: string, b?: Buttons | null): Out => { const k = buttons(b); return k ? { text, buttons: k } : { text }; };
 
 const REASON: Record<string, string> = {
-  invalid_name: "The name does not look real.", duplicate_order: "The same number ordered the same basket within a day.", too_many_orders_phone: "More than 3 orders from this number in an hour.", too_many_orders_browser: "More than 4 orders from this browser in an hour.",
+  invalid_name: "The name does not look real.", unreal_name: "The name is a joke or an insult.", unreal_phone: "The phone number looks made up.", duplicate_order: "The same phone just ordered the same basket.",
+  too_many_orders_phone: "Too many orders from this phone in an hour.", too_many_orders_browser: "Many orders from the same kind of phone on one connection.", many_orders_connection: "Many orders from one internet connection.",
+  connection_flood: "A flood of orders from one internet connection.", trouble_connection: "Most orders from this internet connection ended badly this week.", refused_before: "This phone refused a parcel in the last 90 days.",
+  refused_twice: "This phone refused two parcels.", no_answer_before: "This phone did not answer Taager's calls before.", cancelled_before: "You cancelled a held order from this phone before.", large_order: "An unusually big order.", very_large_order: "The amount is very high.",
+  robot: "The robot check says this was a program.", robot_unproved: "The robot check got no proof of a person.",
 };
 export const reason = (r: string): string => REASON[r] ?? r.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) + ".";
 const products = (c: Card): string[] => [...(c.items ?? []).map((i) => `${i.quantity} × ${esc(i.title)}`), ...((c.lines ?? 0) > (c.items?.length ?? 0) ? [`and ${(c.lines ?? 0) - (c.items?.length ?? 0)} more`] : [])];
@@ -53,6 +57,12 @@ export function render(i: Item): Out {
     case "orders_held": return { text: [`<b>${many(Number(p["orders"]), "more order")} waiting for you</b>`, ...perStore(p, (x) => many(x.orders, "order")), "", "Type <b>orders</b> to decide five at a time."].join("\n") };
     case "order_failed": return { text: [title("Order did not reach Taager", c), ...products(c), "", "The customer thinks the order is placed. Tell Claude today."].join("\n") };
     case "orders_failed": return { text: [`<b>${many(Number(p["orders"]), "order")} did not reach Taager</b>`, ...perStore(p, (x) => many(x.orders, "order")), "", `Stop ordering in ${ADMIN} and tell Claude now.`].join("\n") };
+    case "held_reminder": return { text: [`<b>Reminder: ${many(Number(p["orders"]), "order")} still waiting for you</b>`, "Type <b>orders</b> to decide.", ...(p["hours"] ? ["", `If you do not, the waiting rule decides in about ${many(Number(p["hours"]), "hour")}.`] : [])].join("\n") };
+    case "held_decided": { const rows = (p["rows"] ?? []) as { store: string; order: string; done: string }[], rest = Number(p["all"]) - rows.length;
+      return { text: ["<b>The waiting rule decided for you</b>", ...rows.map((r) => `${store(r.store)}, ${esc(r.order)}: ${r.done === "released" ? "sent to Taager" : "cancelled"}`), ...(rest > 0 ? [`and ${rest} more`] : []), "", "Unusual orders go to Taager, who calls first. Orders that look false or repeated are cancelled."].join("\n") }; }
+    case "refusals": { const rows = (p["rows"] ?? []) as { store: string; kind: string; title: string; why: string; share: number; orders: number }[], rest = Number(p["all"]) - rows.length;
+      const what: Record<string, string> = { store: "the whole store", product: "product", city: "city", campaign: "campaign", ad: "ad" };
+      return { text: ["<b>Too many refused or false orders</b>", ...rows.map((r) => `${store(r.store)}, ${r.kind === "store" ? what["store"] : `${what[r.kind] ?? r.kind} ${esc(r.title)}`}: ${r.share}% of ${r.orders} ${r.why === "refused" ? "refused at the door" : "false or never answered"}`), ...(rest > 0 ? [`and ${rest} more`] : []), "", "Do not advertise these. The ads system is told to stop them. Details are in Analytics."].join("\n") }; }
     case "move_failed": return { text: [`<b>Order ${esc(c.order)} is not ${p["wanted"] === "cancelled" ? "cancelled" : "with Taager"} yet</b>`, `${store(c.store)}. Your decision is saved, but the order site did not take it.`, p["trying"] ? "I keep trying for two days. Tell Claude today." : "I stopped trying. Tell Claude."].join("\n") };
     case "customer_message": {
       const m = i.message; if (!m) return { text: "This customer message was deleted." };
@@ -129,7 +139,7 @@ export function productMessage(market: Market, fact: ProductFact, freeFrom: numb
 export type Pressed = { state: "stranger" | "unknown" | "open" | "ask" | "done" | "already" | "expired"; type?: string; store?: string; subject?: string; choices?: Choice[]; choice?: string; label?: string; ask?: string; at?: string; via?: string };
 export function outcome(p: Pressed): string {
   if (p.state === "expired" || p.state === "unknown" || p.state === "open") return `These buttons are too old. Nothing was changed.${p.type === "order_held" ? " Type orders for new ones." : p.type === "customer_message" ? " Type messages for new ones." : ""}`;
-  const who = p.via === "admin" ? "in the admin page" : "by you";
+  const who = p.via === "admin" ? "in the admin page" : p.via ? "by you" : "by the waiting rule";
   if (p.state === "already") return `Already decided: ${p.label}, ${who}${p.at ? ", " + when(p.at) : ""}.`;
   return `✓ ${p.label}, by you, ${when(p.at!)}.${p.choice === "later" ? " I will write again tomorrow at 9:00." : p.type === "hide_product" ? " You can show it again in the admin page." : ""}`;
 }

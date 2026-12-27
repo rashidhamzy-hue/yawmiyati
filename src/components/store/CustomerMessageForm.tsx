@@ -1,7 +1,8 @@
-import {useId,useRef,useState,type FormEvent} from "react";
+import {useEffect,useId,useRef,useState,type FormEvent} from "react";
 import {Check,Mail} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {messageCopy} from "@/lib/store/message-copy";
+import {prepareRobotCheck} from "@/lib/store/robot-check";
 import {phoneExample} from "@/lib/store/cod-checkout";
 import {orderNumberExample} from "@/lib/store/order-lookup";
 import {MESSAGE_MAX,sendMessage,wrongFields,type MessageAnswer,type MessageDraft,type MessageField,type MessageTopic} from "@/lib/store/customer-message";
@@ -15,6 +16,7 @@ const EMPTY:MessageDraft={message:"",contact:"",order:"",website:""};
 export function CustomerMessageForm({market,topic,folded=false,heading=false,send=sendMessage}:{market:MarketCode;topic:MessageTopic;folded?:boolean;heading?:boolean;send?:typeof sendMessage}){
  const copy=messageCopy(market),uid=useId(),draftId=useRef("");
  const [open,setOpen]=useState(!folded),[draft,setDraft]=useState(EMPTY),[wrong,setWrong]=useState<MessageField[]>([]),[state,setState]=useState<"idle"|"sending"|MessageAnswer["state"]>("idle");
+ useEffect(()=>open?prepareRobotCheck("message"):undefined,[open]);
  const refs={message:useRef<HTMLTextAreaElement>(null),contact:useRef<HTMLInputElement>(null),order:useRef<HTMLInputElement>(null)};
  const says:Record<MessageField,string>={message:copy.errMessage,contact:copy.errContact,order:copy.errOrder(orderNumberExample(market))};
  const set=(k:keyof MessageDraft)=>(e:{target:{value:string}})=>{setDraft(d=>({...d,[k]:e.target.value}));setWrong(w=>w.filter(f=>f!==k));};

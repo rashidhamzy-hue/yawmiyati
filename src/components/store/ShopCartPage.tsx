@@ -11,7 +11,8 @@ import {useCartRows} from "@/lib/store/catalog-view-client";
 import {CART_ADD_ONS,type CartQuery} from "@/lib/store/catalog-views";
 import {useStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
 import {MAX_LINES,MAX_LINE_QUANTITY,cartCount,clearCart,lineId,priceForQuantity,setLineQuantity,useShopCart,type CartLine,type QuantityOffer} from "@/lib/store/shop-cart";
-import {fetchCheckoutState,rememberPlacedOrder,submitCodOrder} from "@/lib/store/order-client";
+import {fetchCheckoutState,rememberPlacedOrder,submitCodOrder,attemptKey} from "@/lib/store/order-client";
+import {prepareRobotCheck,robotToken} from "@/lib/store/robot-check";
 import {fetchOwnerTestMode,ownerAccessToken} from "@/lib/store/owner-session";
 import type {CodErrors,CodForm} from "@/lib/store/cod-checkout";
 import {chromeCopy} from "@/lib/store/chrome-copy";
@@ -122,11 +123,13 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const [ownerTest,setOwnerTest]=useState(false);
  const [sending,setSending]=useState(false),[notice,setNotice]=useState<string|null>(null),[serverErrors,setServerErrors]=useState<CodErrors>({});
  // One id per order attempt: a double tap or a retry is the same order, and the same id names the analytics event.
- const [attempt,setAttempt]=useState<string>("");
+ // It stays the same after a lost answer or "try again", and changes with the basket, the phone or the total.
+ const attempt=useRef<{id:string;key:string}|null>(null);
  // "Send" is never a dead grey button: pressed with something missing, it names every missing field (25 Dec 2026).
  const [reveal,setReveal]=useState(0);
  // When the server's total differs from the one on screen she is shown the new total and confirms THAT one.
- const [newTotal,setNewTotal]=useState<number|null>(null);
+ // Only for the very basket it was worked out for: another quantity, or prices read again, drop it.
+ const [requote,setRequote]=useState<{basket:string;quote:{subtotal_minor:number;delivery_minor:number;total_minor:number}}|null>(null);
  useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){setOwnerTest(owner);setCheckoutOn(on);}});return()=>{live=false;};},[market]);
  const canOrder=checkoutOn===true||ownerTest,orderingOff=checkoutOn===false&&!ownerTest;
  // The lines also wait for that answer, because it decides the line above them ("ordering opens soon"): arriving after
@@ -137,6 +140,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const offersIn=cart.lines.every(l=>l.kind!=="item"||lineOffers.has(l.listing_id)),settled=checkoutOn!==null&&offersIn;
  const [waited,setWaited]=useState(false),drawn=useRef(false);
  useEffect(()=>{if(catalog.state==="loading"||settled)return;const t=window.setTimeout(()=>setWaited(true),CART_WAIT_MS);return()=>window.clearTimeout(t);},[catalog.state,settled]);
+ useEffect(()=>type==="checkout"&&canOrder?prepareRobotCheck("order"):undefined,[type,canOrder]);
  // Nobody reaches a dead button: with ordering off the order page sends her back to the cart, which says so calmly.
  useEffect(()=>{if(type==="checkout"&&orderingOff)window.location.replace(path+"/cart");},[type,orderingOff,path]);
  const regions=orderRegions(market);
@@ -172,6 +176,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  // first comes off in one line, so the total is the products' base prices plus ONE delivery fee, as the server works it out.
  const sums=deliveredOn(market)?deliveredTotals(market,priced.lines.filter(p=>p.available).map(p=>Number(p.total))):null;
  const total=sums?BigInt(sums.total_minor):priced.subtotal+BigInt(fee);
+ const basketNow=JSON.stringify([cart.lines.map(l=>[lineId(l),l.quantity]),String(total)]),server=requote?.basket===basketNow?requote.quote:null,newTotal=server?.total_minor??null,shownTotal=server?BigInt(server.total_minor):total;
  // What the deals saved, already inside the line prices: under the total when the rows above are a sum to follow.
  const saved=priced.saving>0n&&<div className="flex justify-between gap-3 text-sale"><dt className="flex items-center gap-1.5"><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.youSave}</dt><dd className="font-semibold tabular-nums">{formatPrice(priced.saving,market)}</dd></div>;
  const inCartRows=priced.lines.flatMap(p=>p.row?[p.row]:[]);
@@ -188,9 +193,12 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    return;
   }
   if(!canSubmit||!form)return;
-  const eventId=attempt||crypto.randomUUID();
-  setAttempt(eventId);setSending(true);setNotice(null);setServerErrors({});
-  const answer=await submitCodOrder({market,event_id:eventId,lines:cart.lines,form,destination:regions.length?destination||null:null,expected_total_minor:newTotal??Number(total),ownerToken:ownerTest?ownerAccessToken():null});
+  const expected=newTotal??Number(total),key=attemptKey(cart.lines,form.phone,expected);
+  if(attempt.current?.key!==key)attempt.current={id:crypto.randomUUID(),key};
+  const eventId=attempt.current.id;
+  setSending(true);setNotice(null);setServerErrors({});
+  const robot=await robotToken("order");
+  const answer=await submitCodOrder({robot,market,event_id:eventId,lines:cart.lines,form,destination:regions.length?destination||null:null,expected_total_minor:expected,ownerToken:ownerTest?ownerAccessToken():null});
   setSending(false);
   if(answer.status==="ok"){
    // The shared event id: order_submitted here, and its Meta twin "Purchase" (Pixel + server) carry the same one.
@@ -202,16 +210,17 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    window.location.assign(path+"/order/"+answer.order_number);
    return;
   }
-  setAttempt("");
+  if(answer.status!=="try_again")attempt.current=null;
   const c=chromeCopy(market);
   if(answer.status==="refused")setNotice(copy.orderRefused);
-  else if(answer.status==="price_changed"){track("order_price_changed",{market});setNewTotal(answer.quote.total_minor);setNotice(copy.orderPriceChanged+" "+copy.totalAtDoor+": "+formatPrice(BigInt(answer.quote.total_minor),market));}
+  else if(answer.status==="price_changed"){track("order_price_changed",{market});setRequote({basket:basketNow,quote:answer.quote});setNotice(copy.orderPriceChanged+" "+copy.totalAtDoor+": "+formatPrice(BigInt(answer.quote.total_minor),market));}
   else if(answer.status==="unavailable")setNotice(copy.orderItemUnavailable);
   else if(answer.status==="checkout_off"){setCheckoutOn(false);setNotice(service.preCheckoutNotice);}
   else if(answer.status==="fix_form"){
-   if(answer.field==="destination")setNotice(copy.chooseDestination);
+   if(answer.field==="name")setServerErrors({name:c.errNameReal});
+   else if(answer.field==="destination")setNotice(copy.chooseDestination);
    else if(answer.field==="phone")setServerErrors({phone:answer.other_market?c.errPhoneOtherCountry(marketExperience[market].regionName,marketExperience[answer.other_market].regionName):c.errPhoneRequired});
-   else if(answer.field==="city")setServerErrors({city:c.errCity("")});
+   else if(answer.field==="city")setServerErrors({city:c.errCity(c.formCity)});
    else setServerErrors({address:c.errAddress});
   }else setNotice(copy.orderTryAgain);
  };
@@ -227,11 +236,11 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const summary=<div className="ym-card space-y-3 p-4 sm:p-5" data-cart-summary="">
   <SafePart name="free_delivery"><FreeDeliveryBar market={market} state={fd} where="cart"/></SafePart>
   <dl className="space-y-2 text-sm">
-   <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.subtotal} · {copy.itemsCount(cartCount(cart))}</dt><dd className="ym-price" data-cart-products="">{formatPrice(sums?BigInt(sums.shown_minor):priced.subtotal,market)}</dd></div>
+   <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.subtotal} · {copy.itemsCount(cartCount(cart))}</dt><dd className="ym-price" data-cart-products="">{formatPrice(server&&!sums?BigInt(server.subtotal_minor):sums?BigInt(sums.shown_minor):priced.subtotal,market)}</dd></div>
    {!sums&&saved}
    {!!sums&&sums.once_minor>0&&<div className="flex justify-between gap-3 text-success" data-delivery-once=""><dt>{copy.deliveryOnce}</dt><dd className="font-semibold tabular-nums"><AmountOff minor={BigInt(sums.once_minor)} market={market}/></dd></div>}
-   <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.delivery}</dt><dd data-cart-delivery="" className={"font-semibold tabular-nums "+(free?"text-success":"")}>{sums?copy.deliveryInPrice:free?copy.deliveryFree:formatPrice(fee,market)}</dd></div>
-   <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3"><dt className="font-semibold">{copy.totalAtDoor}</dt><dd className="ym-price text-xl" data-cart-total="">{formatPrice(total,market)}</dd></div>
+   <div className="flex justify-between gap-3"><dt className="text-muted-foreground">{copy.delivery}</dt><dd data-cart-delivery="" className={"font-semibold tabular-nums "+((server?server.delivery_minor===0:free)?"text-success":"")}>{sums?copy.deliveryInPrice:(server?server.delivery_minor===0:free)?copy.deliveryFree:formatPrice(server?server.delivery_minor:fee,market)}</dd></div>
+   <div className="flex items-baseline justify-between gap-3 border-t border-border pt-3"><dt className="font-semibold">{copy.totalAtDoor}</dt><dd className="ym-price text-xl" data-cart-total="">{formatPrice(shownTotal,market)}</dd></div>
    {!!sums&&saved}
   </dl>
   {/* Said once per page: here on the cart; on the order page the form's own first line says it. */}
@@ -298,7 +307,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   {/* Phones: what she is ordering and what she pays at the door, before the first field; the full summary is below the form. */}
   <a href="#order-summary" className="ym-card mb-4 flex min-h-14 items-center justify-between gap-3 px-4 py-2.5 lg:hidden" data-order-glance="">
    <span className="min-w-0 text-sm"><span className="font-semibold">{copy.orderSummary}</span><span className="text-muted-foreground"> · {copy.itemsCount(cartCount(cart))}</span></span>
-   <span className="flex shrink-0 items-center gap-2">{/* On a phone the bar at the bottom of the screen already shows this total. */}<span className="hidden text-end md:block"><span className="block text-2xs text-muted-foreground">{copy.totalAtDoor}</span><span className="ym-price block leading-6">{formatPrice(newTotal!==null?BigInt(newTotal):total,market)}</span></span><ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true"/></span>
+   <span className="flex shrink-0 items-center gap-2">{/* On a phone the bar at the bottom of the screen already shows this total. */}<span className="hidden text-end md:block"><span className="block text-2xs text-muted-foreground">{copy.totalAtDoor}</span><span className="ym-price block leading-6">{formatPrice(shownTotal,market)}</span></span><ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true"/></span>
   </a>
   <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
    <div className="ym-card p-4 sm:p-6"><CodCheckoutForm market={market} onValidityChange={setFormValid} onChange={f=>{setForm(f);setServerErrors({});}} serverErrors={serverErrors} reveal={reveal} region={type==="checkout"&&regions.length>0?regionField:undefined}
@@ -310,7 +319,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   </div>
   {/* Phones: the one floating thing on this page is the send bar (total + the button). */}
   <div className="ym-order-bar md:hidden" data-order-bar="checkout">
-   <div className="mx-auto flex max-w-xl items-center gap-3"><div className="min-w-0 flex-1"><p className="text-2xs text-muted-foreground">{copy.totalAtDoor}</p><p className="ym-price text-lg leading-6">{formatPrice(newTotal!==null?BigInt(newTotal):total,market)}</p></div>
+   <div className="mx-auto flex max-w-xl items-center gap-3"><div className="min-w-0 flex-1"><p className="text-2xs text-muted-foreground">{copy.totalAtDoor}</p><p className="ym-price text-lg leading-6">{formatPrice(shownTotal,market)}</p></div>
     <button type="button" disabled={!canSend} aria-disabled={!canSend} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="mobile" className="btn-primary min-w-[9.5rem] flex-none disabled:opacity-60">{sending?copy.orderSending:copy.sendOrder}</button></div>
   </div>
  </section>;

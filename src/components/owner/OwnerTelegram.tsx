@@ -57,6 +57,6 @@ export function OwnerTelegram({ pages }: { pages: OwnerPages }) {
     </>}
     {note && <p role="status" className="mt-1 font-semibold">{note}</p>}
     {s && s.log.length > 0 && <details className="mt-2" data-channel-log=""><summary className="flex min-h-11 cursor-pointer items-center">Who decided what ({s.log.length})</summary>
-      <ul className="space-y-1">{s.log.map((l, i) => <li key={i}>{at(l.at)}: {l.what}{l.subject ? `, ${l.subject}` : ""}{l.store ? `, ${STORE_NAME[l.store]}` : ""} ({l.you ? "you" : "another owner"}, {l.via === "telegram" ? "Telegram" : "admin page"})</li>)}</ul></details>}
+      <ul className="space-y-1">{s.log.map((l, i) => <li key={i}>{at(l.at)}: {l.what}{l.subject ? `, ${l.subject}` : ""}{l.store ? `, ${STORE_NAME[l.store]}` : ""} ({l.via === "rule" ? "the waiting rule" : `${l.you ? "you" : "another owner"}, ${l.via === "telegram" ? "Telegram" : "admin page"}`})</li>)}</ul></details>}
   </div>;
 }

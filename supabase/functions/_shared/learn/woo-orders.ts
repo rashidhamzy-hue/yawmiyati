@@ -9,7 +9,7 @@ import { decimalToMinor, type Market, type MarketFacts } from "../brain/markets.
 
 export type Lifecycle = "placed" | "confirmed" | "shipped" | "delivered" | "refused" | "returned" | "unreachable" | "cancelled" | "unknown";
 export const CLOSED: readonly Lifecycle[] = ["delivered", "refused", "returned", "unreachable", "cancelled"];
-/** States that count against the customer for the blacklist: the parcel went out or the call failed, and no sale happened. */
+/** Orders that ended without a sale. Only "refused" counts towards a blocked number (customer_undelivered). */
 export const UNDELIVERED: readonly Lifecycle[] = ["refused", "returned", "unreachable"];
 
 type Rec = Record<string, unknown>;
@@ -61,7 +61,8 @@ export function normalizePhone(raw: string, dialingCode: string): string | null 
   let d = raw.replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660)).replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x06f0)).replace(/\D/g, "");
   if (!d) return null;
   if (d.startsWith("00")) d = d.slice(2);
-  if (d.startsWith(cc)) d = d.slice(cc.length);
+  // The country code only when a whole number is left after it: Oman's own 9681 2345 starts with its code 968.
+  if (d.startsWith(cc) && d.length > cc.length + 7) d = d.slice(cc.length);
   d = d.replace(/^0+/, "");
   return d.length >= 7 && d.length <= 11 ? cc + d : null;
 }

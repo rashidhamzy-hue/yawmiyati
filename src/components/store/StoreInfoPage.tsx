@@ -64,6 +64,7 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
         </section>)}</div>
        </>}
      {(topic==="privacy"||topic==="terms")&&<p className="mt-8 flex items-start gap-3 rounded-card bg-surface p-4 text-sm leading-7 text-muted-foreground" data-info-note=""><ShieldCheck className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true"/>{topic==="privacy"?pc.privacyNote:pc.termsNote}</p>}
+     {topic==="privacy"&&<a className="ym-link mt-4 inline-flex min-h-11 items-center text-xs" href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer" data-robot-privacy="">{pc.robotPrivacyLink}</a>}
     </div>
     <aside className="space-y-4 self-start lg:sticky lg:top-28" data-info-aside="">
      <section className="rounded-card bg-blush p-5" aria-labelledby="info-ask-title">

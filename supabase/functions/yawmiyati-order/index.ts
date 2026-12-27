@@ -4,6 +4,7 @@
 // Secrets (Supabase function secrets, never in the repository):
 //   SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY   provided by Supabase
 //   BLACKLIST_HASH_KEY                         key of the one-way phone hash (shared with the daily loop)
+//   TURNSTILE_SECRET_KEY                       Cloudflare's robot check (robot-check.ts); absent = the check says nothing
 //   The market's WooCommerce key comes from Vault (one-click link); absent = orders are not accepted
 //   YAWMIYATI_ALLOWED_ORIGINS                  comma-separated storefront origins allowed to call (defaults below)
 // A second kind of request, {"action":"status"}: one order's status for the customer on any device, by order number AND
@@ -12,6 +13,7 @@
 import { BRAND_ORIGIN, BRAND_WWW_HOST } from "../_shared/brand.ts";
 import { vaultWoo } from "../_shared/woo-credentials.ts";
 import type { Market } from "../_shared/brain/markets.ts";
+import { callerAddress } from "../_shared/order/caller.ts";
 import { submitOrder } from "../_shared/order/submit.ts";
 import { lookupOrderStatus } from "../_shared/order/status-lookup.ts";
 import { wooConnector } from "../_shared/order/woo-order.ts";
@@ -41,7 +43,7 @@ Deno.serve(async (req) => {
 
   const url = Deno.env.get("SUPABASE_URL"), service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), key = Deno.env.get("BLACKLIST_HASH_KEY") ?? "";
   if (!url || !service) return json({ status: "try_again", reason: "not_configured" }, 503);
-  const address = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
+  const address = callerAddress(req.headers);
   const caller = address + "|" + (req.headers.get("user-agent") ?? "").slice(0, 200);
   if (!allowed(caller)) return json({ status: "try_again", reason: "rate_limited" }, 429);
   const rpc = async (fn: string, args: Record<string, unknown>) => {
@@ -69,7 +71,8 @@ Deno.serve(async (req) => {
     return who && who.owner === true && who.market === m && typeof who.user_id === "string" && /^[0-9a-f-]{36}$/i.test(who.user_id) ? who.user_id : null;
   } : undefined;
   try {
-    const result = await submitOrder(input, { rpc, connector, hashKey: key.length >= 32 ? key : null, caller, ownerOf });
+    const result = await submitOrder(input, { rpc, connector, hashKey: key.length >= 32 ? key : null, caller, address, ownerOf,
+      robot: { secret: Deno.env.get("TURNSTILE_SECRET_KEY") || null, hosts: list.map((o) => new URL(o).hostname) } });
     return json(result.body, result.http);
   } catch { return json({ status: "try_again", reason: "unavailable" }, 503); }
 });

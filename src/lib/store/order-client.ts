@@ -1,7 +1,7 @@
 import type {MarketCode} from "./markets";
 import {catalogConfig} from "./store-catalog";
 import type {CartLine} from "./shop-cart";
-import type {CodForm} from "./cod-checkout";
+import {toLatinDigits,type CodForm} from "./cod-checkout";
 import {getAttribution} from "@/lib/analytics/attribution";
 import {offerFixturesRequested,previewCatalogActive} from "./offer-source";
 import {rememberOrderKey} from "./order-status";
@@ -16,8 +16,9 @@ export type OrderOk={status:"ok";test?:boolean;order_number:string;event_id:stri
 export type OrderAnswer=OrderOk
  |{status:"refused";test?:boolean}
  |{status:"price_changed";quote:{subtotal_minor:number;delivery_minor:number;total_minor:number}}
- |{status:"fix_form";field:"phone"|"city"|"address"|"destination";reason:string;other_market:MarketCode|null}
- |{status:"unavailable"}|{status:"checkout_off"}|{status:"try_again"};
+ |{status:"fix_form";field:"name"|"phone"|"city"|"address"|"destination";reason:string;other_market:MarketCode|null}
+ /** `new_attempt`: this attempt's id already belongs to another basket or phone; the next press takes a new one. */
+ |{status:"unavailable"}|{status:"checkout_off"}|{status:"try_again"}|{status:"new_attempt"};
 
 const int=(v:unknown):v is number=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0;
 const rec=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
@@ -25,14 +26,14 @@ const rec=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Ar
 export function parseOrderAnswer(data:unknown):OrderAnswer{
  if(!rec(data))return {status:"try_again"};
  if(data["status"]==="ok"&&typeof data["order_number"]==="string"&&/^[A-Z]{2}-\d{7}$/.test(data["order_number"])&&typeof data["event_id"]==="string"&&int(data["total_minor"])&&int(data["subtotal_minor"])&&int(data["delivery_minor"]))
-  return {status:"ok",...(data["test"]===true?{test:true}:{}),order_number:data["order_number"],event_id:data["event_id"],next:data["next"]==="review"||data["next"]==="whatsapp"?"review":"call",
+  return {status:"ok",...(data["test"]===true?{test:true}:{}),order_number:data["order_number"],event_id:data["event_id"],next:data["next"]==="review"?"review":"call",
    subtotal_minor:data["subtotal_minor"],delivery_minor:data["delivery_minor"],total_minor:data["total_minor"],
    slugs:(Array.isArray(data["slugs"])?data["slugs"]:[]).filter((s):s is string=>typeof s==="string").slice(0,20),pieces:int(data["pieces"])?data["pieces"]:1};
  if(data["status"]==="price_changed"&&rec(data["quote"])&&int(data["quote"]["total_minor"])&&int(data["quote"]["subtotal_minor"])&&int(data["quote"]["delivery_minor"]))
   return {status:"price_changed",quote:{subtotal_minor:data["quote"]["subtotal_minor"],delivery_minor:data["quote"]["delivery_minor"],total_minor:data["quote"]["total_minor"]}};
- if(data["status"]==="fix_form"&&(data["field"]==="phone"||data["field"]==="city"||data["field"]==="address"||data["field"]==="destination"))
+ if(data["status"]==="fix_form"&&(data["field"]==="name"||data["field"]==="phone"||data["field"]==="city"||data["field"]==="address"||data["field"]==="destination"))
   return {status:"fix_form",field:data["field"],reason:typeof data["reason"]==="string"?data["reason"]:"",other_market:typeof data["other_market"]==="string"&&["sa","ae","om","eg","iq"].includes(data["other_market"])?data["other_market"] as MarketCode:null};
- if(data["status"]==="refused"||data["status"]==="unavailable"||data["status"]==="checkout_off")return {status:data["status"]};
+ if(data["status"]==="refused"||data["status"]==="unavailable"||data["status"]==="checkout_off"||data["status"]==="new_attempt")return {status:data["status"]};
  return {status:"try_again"};
 }
 
@@ -56,18 +57,22 @@ export async function fetchCheckoutState(market:MarketCode,request:typeof fetch=
 
 export type OrderRequest={market:MarketCode;event_id:string;lines:readonly CartLine[];form:CodForm;destination:string|null;expected_total_minor:number;
  /** The signed-in owner's session token, when the page is in owner test mode. The server decides from it; see owner-session.ts. */
- ownerToken?:string|null};
+ ownerToken?:string|null;
+ /** The robot check's token (robot-check.ts), when the owner has it on. */
+ robot?:string|null};
+/** What makes an attempt the same attempt: its products, its total and the phone. */
+export const attemptKey=(lines:readonly CartLine[],phone:string,total:number)=>JSON.stringify([lines.map(l=>[l.kind==="item"?l.listing_id:l.bundle_id,l.quantity]),toLatinDigits(phone).replace(/\D/g,""),total]);
 export function orderBody(r:OrderRequest):string{
- const a=getAttribution(),touch=(t:typeof a.first)=>t?{source:t.source,medium:t.medium,campaign:t.campaign,click_ids:t.click_ids}:null;
+ const a=getAttribution(),touch=(t:typeof a.first)=>t?{source:t.source,medium:t.medium,campaign:t.campaign,content:t.content,click_ids:t.click_ids}:null;
  return JSON.stringify({market:r.market,event_id:r.event_id,destination:r.destination,expected_total_minor:r.expected_total_minor,
   lines:r.lines.map(l=>l.kind==="item"?{kind:"item",listing_id:l.listing_id,quantity:l.quantity}:{kind:"bundle",bundle_id:l.bundle_id,quantity:l.quantity}),
-  form:{name:r.form.name,phone:r.form.phone,city:r.form.city,address:r.form.address,notes:r.form.notes},attribution:{first:touch(a.first),last:touch(a.last)}});
+  form:{name:r.form.name,phone:r.form.phone,city:r.form.city,address:r.form.address,notes:r.form.notes},...(r.robot?{robot:r.robot}:{}),attribution:{first:touch(a.first),last:touch(a.last)}});
 }
 export async function submitCodOrder(r:OrderRequest,request:typeof fetch=fetch):Promise<OrderAnswer>{
  const {origin,key}=catalogConfig;
  if(!origin||!key)return {status:"checkout_off"};
  try{
-  const response=await request(new URL("/functions/v1/yawmiyati-order",origin),{method:"POST",headers:{apikey:key,authorization:"Bearer "+(r.ownerToken||key),"Content-Type":"application/json"},body:orderBody(r),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(30000)});
+  const response=await request(new URL("/functions/v1/yawmiyati-order",origin),{method:"POST",headers:{apikey:key,authorization:"Bearer "+(r.ownerToken||key),"Content-Type":"application/json"},body:orderBody(r),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(45000)});
   const answer=parseOrderAnswer(await response.json());
   // The order page later shows this order's status only to the browser that holds its event id (order-status.ts). Not for an owner test order.
   if(answer.status==="ok"&&!answer.test&&typeof window!=="undefined")rememberOrderKey(r.market,answer.order_number,answer.event_id);
