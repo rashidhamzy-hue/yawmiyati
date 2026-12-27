@@ -7,6 +7,7 @@ import { brainClient, type OrderQuality } from "@/lib/store/brain-client";
 import type { MarketCode } from "@/lib/store/markets";
 import { ownerPagesClient } from "@/lib/store/owner-pages-client";
 import { OwnerAlert, orderingQuestion, orderingRefused } from "@/components/owner/OwnerSwitches";
+import { OwnerTelegram } from "@/components/owner/OwnerTelegram";
 import { TaagerImport } from "@/components/owner/TaagerImport";
 import { addAllBlocks, buildTasks, claudeMessage, claudeProblems, missingCount, NOT_AVAILABLE, ordersSummary, storeRow, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
 
@@ -185,6 +186,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
               `Ordering is ${h.checkout ? "off" : "on"} in ${STORE_NAME[m]}.`)} className={"btn-outline btn-compact" + (h.checkout ? " btn-danger" : "")}>{h.checkout ? "Stop ordering" : "Start ordering"}</button>
           </>}
         </li>; })}</ul>
+      {settingsOpen && <OwnerTelegram pages={pages} />}
       {settingsOpen && <OwnerAlert pages={pages} />}
     </details></Part>
   </div>;

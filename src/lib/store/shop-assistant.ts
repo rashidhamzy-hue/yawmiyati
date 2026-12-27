@@ -1,10 +1,10 @@
 import {formatShown,listingShown} from "./delivered-prices";
-import {BRAND} from "../brand";
 import {featuredOnly} from "./featured";
 import {asksAboutThisProduct,pageAnswer,type AssistantPageFacts} from "./assistant-page";
 import {asksAboutPayment} from "../../../supabase/functions/_shared/payment-policy";
 import {asksForHealthAdvice} from "../../../supabase/functions/_shared/assistant/core";
 import type {MarketCode} from "./markets";
+import type {MessageTopic} from "./customer-message";
 import type {PublicListing} from "./public-catalog";
 import {customerServiceCopy} from "./customer-service-copy";
 import {listedSections} from "./sections";
@@ -71,9 +71,13 @@ export type AssistantAnswer={text:string;products:PublicListing[];links:Assistan
  query?:string;
  /** The question the helper asked back («لمن الهدية؟»): the next short reply completes it. */
  base?:string;
+ /** Set when a person may be needed: the caller offers the message form when it is on. */
+ person?:MessageTopic;
  /** The answer looked for products (the caller reads them from the store when it holds none). */
  searched?:boolean};
-export type AssistantMessage={role:"visitor"|"assistant";text:string;products?:PublicListing[];links?:AssistantLink[];addSlug?:string|null;options?:AssistantOption[];compare?:PublicListing[]};
+export type AssistantMessage={role:"visitor"|"assistant";text:string;products?:PublicListing[];links?:AssistantLink[];addSlug?:string|null;options?:AssistantOption[];compare?:PublicListing[];person?:MessageTopic;
+ /** The message form is open at once (asked for a person, or something arrived broken), not behind a button. */
+ formOpen?:boolean};
 /** What the conversation so far gives a follow-up: the cards last shown, the product question last asked. Kept in the tab only. */
 export type AssistantContext={shown:readonly PublicListing[];query?:string;base?:string}|null;
 export function nextContext(prev:AssistantContext,_question:string,answer:AssistantAnswer):AssistantContext{
@@ -90,9 +94,16 @@ export function startingQuestions(market:MarketCode,listedSlugs:readonly string[
  const [gift,pay,...rest]=copy.suggestions;
  return [...new Set([gift!,...needs,pay!,...rest])].slice(0,5);
 }
-/** WhatsApp numbers where a person answers, per market (digits only, with country code). None configured yet: owner decision. */
-export const SUPPORT_WHATSAPP:Readonly<Record<MarketCode,string|null>>=BRAND.supportWhatsapp;
-export const humanLink=(market:MarketCode):string|null=>{const n=SUPPORT_WHATSAPP[market];return n&&/^\d{8,15}$/.test(n)?"https://wa.me/"+n:null;};
+/** Received broken, wrong or incomplete: said about an order that arrived, never a search for «غراء للزجاج المكسور». */
+const ARRIVED=/وصل|استلم|جاني|جاءني|جتني|received|arrived/u,ORDERED=/المنتج|الطلب|طلبي|الاوردر|القطعه/u,BROKEN=/مكسور|مكسر|متكسر|تالف|معيب|خاطئ|غير الذي طلب|غير اللي طلب|(?:مو|مش) اللي طلب|broken|damaged|wrong/u;
+const BAD=/خربان|خرب(?: |$)|عطلان|ما يشتغل|لا يعمل|لا يشتغل|(?:مش|مو) شغال|ما يعمل|ناقص|غلط|خطا(?: |$)|مختلف عن|منتج اخر|منتج ثاني|missing/u;
+/** What a customer needs a person for, or null. The form that follows an answer is told which it is. */
+function personTopic(q:string,topics:readonly Topic[]):MessageTopic|null{
+ const f=fold(q);
+ if((ARRIVED.test(f)&&(BAD.test(f)||BROKEN.test(f)))||(ORDERED.test(f)&&BROKEN.test(f)))return "damaged";
+ if(topics.includes("human"))return /شكوى|شكوي|مشكله/.test(f)?"complaint":"person";
+ return topics.includes("cancel")?"cancel":topics.includes("returns")?"return":null;
+}
 export function toAssistantProducts(rows:readonly PublicListing[]):AssistantProduct[]{
  return rows.map(r=>({slug:r.slug,title:r.title,price_minor:Number(listingShown(r)),category:r.approved_category_slugs?.[0]??null,offer:r.offer===true,is_bundle:r.kind==="bundle",
   is_new:r.is_new===true,...(r.not_featured===true?{not_featured:true}:{})}));
@@ -226,7 +237,7 @@ export function assistantAnswer(question:string,market:MarketCode,rows:readonly 
 function answer(question:string,market:MarketCode,rows:readonly PublicListing[],freeDeliveryMinor:number|null,page:AssistantPageFacts|null,listed:readonly string[]|null,stocked:boolean,ctx:AssistantContext,picks:number):AssistantAnswer{
  const copy=assistantCopy(market),service=customerServiceCopy[market],path="/"+market,q=question.trim();
  const done=(intent:Intent|"page",text:string,products:PublicListing[]=[],links:AssistantLink[]=[],more:Partial<AssistantAnswer>={}):AssistantAnswer=>({intent,text,products,links,...more});
- const help={href:path+"/info/help",label:copy.helpLink},human=humanLink(market),policy={href:path+"/info/shipping-returns",label:chromeCopy(market).footerShipping},offersLink={href:path+"/offers",label:copy.offersLink},all={href:path+"/search",label:chromeCopy(market).navAll};
+ const help={href:path+"/info/help",label:copy.helpLink},policy={href:path+"/info/shipping-returns",label:chromeCopy(market).footerShipping},offersLink={href:path+"/offers",label:copy.offersLink},all={href:path+"/search",label:chromeCopy(market).navAll};
  if(q.length>MAX_QUESTION)return done("other",copy.tooLong);
  // A health question (pain, illness, treatment, pregnancy, weight): one fixed sentence, no product, no page fact, and the
  // paid model is never asked (owner, 25 Dec 2026). It comes before everything, also before the product page's own button.
@@ -245,13 +256,17 @@ function answer(question:string,market:MarketCode,rows:readonly PublicListing[],
   case "payment":return service.payment;case "returns":return service.returns;case "order_status":return service.tracking;
   case "delivery":return (service.shipping+" "+service.delivery).trim();case "confirmation_call":return copy.callAnswer;
   case "free_delivery":return freeDeliveryMinor?copy.freeDeliveryYes(formatMoney(freeDeliveryMinor,facts)):copy.freeDeliveryNo+" "+service.shipping;
-  case "human":return human?copy.humanYes:copy.humanNo;case "cancel":return copy.cancelAnswer;case "warranty":return copy.warrantyAnswer+" "+service.returns;
+  case "human":return copy.humanNo;case "cancel":return copy.cancelAnswer;case "warranty":return copy.warrantyAnswer+" "+service.returns;
   case "original":return copy.originalAnswer;case "discount":return copy.discountAnswer;case "bestsellers":return copy.bestsellersAnswer;
   case "quantity":return about?(about.offer?copy.quantityThisYes:copy.quantityThisNo):copy.quantityAnswer;}};
  const factLinks=(topics:readonly Topic[]):AssistantLink[]=>{const out:AssistantLink[]=[];const add=(l:AssistantLink)=>{if(!out.some(x=>x.href===l.href))out.push(l);};
-  for(const t of topics){if(t==="payment"||t==="returns"||t==="warranty")add(policy);else if(t==="order_status"||t==="human")add(human?{href:human,label:copy.humanLink,external:true}:help);else if(t==="discount"||t==="quantity")add(offersLink);else if(t==="cancel"||t==="original")add(help);}
+  for(const t of topics){if(t==="payment"||t==="returns"||t==="warranty")add(policy);else if(t==="order_status"||t==="human")add(help);else if(t==="discount"||t==="quantity")add(offersLink);else if(t==="cancel"||t==="original")add(help);}
   return out;};
  const topics=(asksAboutPayment(q)&&!topicsOf(q).includes("payment")?["payment" as Topic,...topicsOf(q)]:topicsOf(q)).slice(0,3);
+
+ // Something arrived broken, wrong or incomplete: the published returns rule and, when it is on, the message form.
+ const person=personTopic(q,topics);
+ if(person==="damaged")return done("returns",copy.damagedLead+" "+service.returns,[],[policy],{person});
 
  // 1. A follow-up about the cards just shown.
  const follow=followUp(q,ctx);
@@ -290,7 +305,7 @@ function answer(question:string,market:MarketCode,rows:readonly PublicListing[],
   const picked=topics.includes("bestsellers")?featuredOnly(rows).slice(0,picks):[];
   const named=!picked.length&&terms(pq).length?find(pq,market,rows,picks):null;
   const cards=picked.length?picked:named&&(named.how==="named"||named.how==="need")?named.products:[];
-  return done(topics[0]!,cards.length&&!picked.length?copy.found(cards.length)+"\n"+factText:factText,cards,factLinks(topics),{searched:topics.includes("bestsellers")||(!!named&&terms(pq).length>0),...(cards.length&&!picked.length?{query:pq}:{})});
+  return done(topics[0]!,cards.length&&!picked.length?copy.found(cards.length)+"\n"+factText:factText,cards,factLinks(topics),{...(person?{person}:{}),searched:topics.includes("bestsellers")||(!!named&&terms(pq).length>0),...(cards.length&&!picked.length?{query:pq}:{})});
  }
  const intent=detectIntent(q);
  if(intent==="sections"&&!terms(pq).filter(w=>!/^(?:قسم|اقسام|تصنيف|تصنيفات|فيات)$/.test(w)).length)return done(intent,sectionsLine(market,listed),[],[all]);
@@ -318,5 +333,5 @@ function answer(question:string,market:MarketCode,rows:readonly PublicListing[],
  if(OFFER_WORDS.test(q))return done("products",copy.offersLead,offerPicks(rows,picks),[offersLink],{searched:true});
  if(intent==="products"||asksForGift(pq)||budget!==undefined||(terms(pq).length>0&&terms(pq).length<=2&&!/^(?:ما|ماذا|من|كيف|لماذا|ليش|متى|اين|وين|هل) /u.test(fold(pq))))
   return done("products",budget!==undefined?copy.nothingInBudget(formatMoney(budget,facts)):asksForGift(pq)?copy.giftNothing:stocked?copy.nothingFits+" "+copy.askMore:copy.nothingFits,[],[all],{searched:true});
- return done("other",copy.dontKnow,[],[help],{searched:true});
+ return done("other",copy.dontKnow,[],[help],{searched:true,person:"other"});
 }

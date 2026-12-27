@@ -9,6 +9,7 @@ import {pageCopy} from "./page-copy";
 import {metaCopy} from "./meta-copy";
 import {policyPage} from "./market-policy-pages";
 import {previewCopy} from "./preview-copy";
+import {messageCopy} from "./message-copy";
 
 /**
  * ONE dictionary per market: every customer-facing word of the storefront. Since 29 Nov 2026 the words are the
@@ -23,12 +24,13 @@ import {previewCopy} from "./preview-copy";
  *   pages      — section, search, empty cart, help, privacy and terms pages (page-copy.ts)
  *   meta       — page titles and descriptions (meta-copy.ts)
  *   policyPage — the payment, delivery and returns page (market-policy-pages.ts)
+ *   message    — the customer's message form (message-copy.ts)
  *   preview    — the offline preview's sample product panel and cart (preview-copy.ts)
  * New shopper-facing text goes into one of these, never into a component. `scripts/check-market-dictionaries.ts`
  * fails CI on missing keys, Latin text, banned wording, dialect, spelling and any difference between markets that
  * is not a local fact.
  */
 export function marketDictionary(market:MarketCode){
- return {experience:marketExperience[market],service:customerServiceCopy[market],shop:shopCopy(market),chrome:chromeCopy(market),assistant:assistantCopy(market),policy:policyTemplates[market],pages:pageCopy(market),meta:metaCopy(market),policyPage:policyPage(market),preview:previewCopy(market)};
+ return {experience:marketExperience[market],service:customerServiceCopy[market],shop:shopCopy(market),chrome:chromeCopy(market),assistant:assistantCopy(market),policy:policyTemplates[market],pages:pageCopy(market),meta:metaCopy(market),policyPage:policyPage(market),preview:previewCopy(market),message:messageCopy(market)};
 }
 export type MarketDictionary=ReturnType<typeof marketDictionary>;

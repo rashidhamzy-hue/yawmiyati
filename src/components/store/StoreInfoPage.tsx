@@ -6,6 +6,9 @@ import type {MarketCode} from "@/lib/store/markets";
 import {ArrowLeft,Search,ShieldCheck} from "lucide-react";
 import {saudiShippingPage} from "@/lib/store/saudi-commerce-content";
 import {marketPolicyPages} from "@/lib/store/market-policy-pages";
+import {useCustomerForm} from "@/lib/store/customer-message";
+import {CustomerMessageForm} from "./CustomerMessageForm";
+import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {AskAssistantButton,PageHeader,QuestionList} from "./PageParts";
 export type InfoTopic="help"|"privacy"|"terms"|"shipping-returns";
 /** Help, privacy and terms come from the market dictionary (page-copy.ts); the shipping page keeps its own market file. */
@@ -31,6 +34,8 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
  const eyebrow={help:pc.helpEyebrow,privacy:pc.privacyEyebrow,terms:pc.termsEyebrow,"shipping-returns":pc.shippingEyebrow}[topic];
  const path="/"+market;
  const sections=page.groups;
+ // The message form: at the end of the help page and under the returns text, while the owner has it on.
+ const formOn=useCustomerForm(topic==="help"||topic==="shipping-returns"),returns=customerServiceCopy[market].returns;
  const others=([{label:pc.linkHelp,id:"help"},{label:pc.linkShipping,id:"shipping-returns"},{label:pc.linkPrivacy,id:"privacy"},{label:pc.linkTerms,id:"terms"}] as const).filter(x=>x.id!==topic);
  return <StoreFrame market={market}>
   <div className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-info-page={topic}>
@@ -45,6 +50,7 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
         {pc.helpSections.map(s=><section key={s.id} id={"help-"+s.id} aria-labelledby={"help-"+s.id+"-title"} className="scroll-mt-28 pt-6" data-help-group={s.id}>
          <h2 id={"help-"+s.id+"-title"} className="ym-h3 mb-3">{s.title}</h2><QuestionList items={s.items}/>
         </section>)}
+        {formOn&&<section id="message" className="scroll-mt-28 pt-8" data-info-message=""><CustomerMessageForm market={market} topic="other" heading/></section>}
        </>
       :<>
         {sections.length>=5&&<nav aria-label={pc.contentsTitle} className="mb-8" data-info-contents="">
@@ -54,6 +60,7 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
         <div className="space-y-8">{sections.map(([title,text],i)=><section key={title} id={"s-"+(i+1)} aria-labelledby={"s-"+(i+1)+"-title"} className="scroll-mt-28" data-info-section="">
          <h2 id={"s-"+(i+1)+"-title"} className="ym-h3">{title}</h2>
          <p className="ym-body mt-2 text-foreground">{text}</p>
+         {formOn&&topic==="shipping-returns"&&text===returns&&<div className="mt-3" data-info-message=""><CustomerMessageForm market={market} topic="return" folded/></div>}
         </section>)}</div>
        </>}
      {(topic==="privacy"||topic==="terms")&&<p className="mt-8 flex items-start gap-3 rounded-card bg-surface p-4 text-sm leading-7 text-muted-foreground" data-info-note=""><ShieldCheck className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true"/>{topic==="privacy"?pc.privacyNote:pc.termsNote}</p>}

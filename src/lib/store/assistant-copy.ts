@@ -10,7 +10,7 @@ const B=BRAND.nameAr;
 const base={
  title:ASSISTANT,subtitle:(country:string)=>`أساعدك في الاختيار من منتجات ${brandStore(country)}`,
  openLabel:`اسأل ${ASSISTANT}`,closeLabel:"إخفاء المحادثة",closeDialog:`إغلاق ${ASSISTANT}`,inputLabel:`اكتب سؤالك ل${ASSISTANT}`,placeholder:"بماذا أساعدك؟",sendLabel:"إرسال السؤال",
- privacy:"الإجابات من معلومات المتجر المنشورة فقط. لا تكتب بيانات شخصية أو بيانات دفع.",thinking:"أبحث لك…",
+ privacy:"الإجابات من معلومات المتجر المنشورة فقط. لا تكتب في أسئلتك بيانات شخصية أو بيانات دفع.",thinking:"أبحث لك…",
  // Starting questions (26 Dec 2026). The first ones follow the store's own sections, in the store's order: a question is
  // offered only where its section is listed, so each store starts with questions it can answer (`startingQuestions`).
  suggestions:["هدية لأمي","كيف أدفع ومتى يصل الطلب؟","ما العروض الحالية؟","هل يوجد ضمان؟"] as readonly string[],
@@ -52,7 +52,7 @@ const base={
  // Owner, 25 Dec 2026: the one answer to a question about pain, illness, treatment, medicine, pregnancy or weight. No product follows it.
  healthAnswer:"لا أستطيع تقديم نصيحة صحية، والأفضل أن تسأل الطبيب. إذا كنت تبحث عن منتج، فاكتب اسمه وسأعرض عليك المتاح منه.",
  tooLong:"سؤالك طويل. اختصره من فضلك.",
- humanYes:"في هذا الموضوع تواصل مع فريقنا على واتساب.",humanLink:"تواصل معنا على واتساب",humanNo:"تجد تفاصيل أكثر في مركز المساعدة.",helpLink:"مركز المساعدة",
+ personForm:"اكتب لنا رسالتك هنا، وسنتواصل معك.",damagedLead:"نعتذر عمّا حدث.",humanNo:"تجد تفاصيل أكثر في مركز المساعدة.",helpLink:"مركز المساعدة",
  addToCart:"أضف إلى السلة",added:"تمت الإضافة إلى السلة",
  askAboutProduct:`اسأل ${ASSISTANT} عن هذا المنتج`,searchEmptyAsk:`لم تجد ما تبحث عنه؟ اسأل ${ASSISTANT}`,
  productQuestion:(title:string)=>"أخبرني أكثر عن: "+title,
@@ -67,10 +67,10 @@ const base={
  waGreeting:`أهلًا بك في ${B}. اسألني عن منتج أو عن الدفع والتوصيل، أو اكتب رقم طلبك لمعرفة حالته.`,
  waWhichCountry:"إلى أي بلد تريد التوصيل؟ اكتب: السعودية، الإمارات، عُمان، مصر أو العراق.",
  waOrderAsk:"اكتب رقم الطلب كما وصلك بعد إرساله.",
- waOrderNotFound:"لم أجد طلبًا بهذا الرقم مرتبطًا برقمك على واتساب. تأكّد من رقم الطلب، أو اكتب «موظف» لنساعدك.",
+ waOrderNotFound:"لم أجد طلبًا بهذا الرقم مرتبطًا برقمك. تأكّد من رقم الطلب، أو اكتب «موظف» لنساعدك.",
  waStatusPlaced:"طلبك مسجّل، وسنتصل بك لتأكيده قبل الشحن.",waStatusConfirmed:"تم تأكيد طلبك، وهو قيد التجهيز.",waStatusShipped:"خرج طلبك للتوصيل.",waStatusDelivered:"تم توصيل طلبك.",
  waStatusClosed:"هذا الطلب مغلق الآن. اكتب «موظف» إذا أردت المساعدة.",
- waConfirmDone:"تم تأكيد طلبك، شكرًا لك. نجهّزه الآن.",waConfirmUnknown:"لم أجد طلبًا ينتظر التأكيد مرتبطًا برقمك على واتساب.",
+ waConfirmDone:"تم تأكيد طلبك، شكرًا لك. نجهّزه الآن.",waConfirmUnknown:"لم أجد طلبًا ينتظر التأكيد مرتبطًا برقمك.",
  waHandover:"حوّلتُ رسالتك إلى فريقنا، وسنردّ عليك هنا.",waHumanWord:"موظف",waConfirmWord:"تأكيد",waTextOnly:"أستطيع قراءة الرسائل المكتوبة فقط. اكتب سؤالك من فضلك.",
 };
 export type AssistantCopy=typeof base;

@@ -65,8 +65,6 @@ const CONFIG = {
   backgroundColor: "#fbf9f5",
   /** Social accounts. When filled: a row of links in the footer and `sameAs` in the Organization structured data. */
   social: [] as SocialLink[],
-  /** Support WhatsApp number per store (digits only, with country code), or null. None exists yet: do not invent one. */
-  supportWhatsapp: { sa: null, ae: null, om: null, eg: null, iq: null } as Record<StoreCode, string | null>,
 };
 
 export type Brand = typeof CONFIG;

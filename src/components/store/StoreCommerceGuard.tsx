@@ -75,7 +75,7 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
      {placed&&<div className="mt-5 rounded-card border border-border bg-surface p-4" data-order-placed="">
       <p className="text-sm text-muted-foreground">{shop.orderNumberLabel}</p><p className="mt-1 font-display text-2xl font-extrabold tracking-wide"><bdi dir="ltr">{placed.order_number}</bdi></p>
       <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-border pt-3 text-sm"><span>{shop.totalAtDoor}</span><span className="ym-price text-lg">{formatPrice(BigInt(placed.total_minor),market)}</span></p>
-      <p className="mt-3 text-sm leading-7">{placed.next==="whatsapp"?shop.orderNeedsConfirm:placed.next==="review"?shop.orderUnderReview:shop.orderThanksBody}</p>
+      <p className="mt-3 text-sm leading-7">{placed.next==="review"?shop.orderUnderReview:shop.orderThanksBody}</p>
       <p className="mt-1 text-xs leading-6 text-muted-foreground">{shop.orderKeepNumber}</p>
       {/* Owner only: this tab placed an owner test order. A shopper never sees this line. */}
       {placed.test&&<Notice tone="owner" className="mt-3" data-owner-test-order="">{shop.ownerTestPlaced}</Notice>}

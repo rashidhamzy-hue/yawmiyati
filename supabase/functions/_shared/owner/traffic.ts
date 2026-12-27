@@ -28,6 +28,8 @@ export const totalsQuery = (s: readonly Market[], p: Period) => `select if(times
  countIf(event = 'product_viewed') as product_views, countIf(event = 'add_to_cart') as added, countIf(event = 'checkout_started') as forms,
  uniqIf(properties.$session_id, event = 'product_viewed') as visits_product, uniqIf(properties.$session_id, event = 'add_to_cart') as visits_added, uniqIf(properties.$session_id, event = 'checkout_started') as visits_form
 from events where ((${at(p)}) or (${at(before(p))})) and ${where(s)} and event in ${STEPS} group by period`;
+/** Visitors of each store on one day, for the owner's morning message. */
+export const visitorsQuery = (s: readonly Market[], p: Period) => `select properties.market as market, uniq(distinct_id) as visitors from events where ${at(p)} and ${where(s)} and event in ${STEPS} group by market`;
 /** Visits and orders by where the visit came from, down to the ad's name. */
 export const sourcesQuery = (s: readonly Market[], p: Period) => `select properties.market as market, ifNull(toString(properties.ym_last_source), 'direct') as source, ifNull(toString(properties.ym_last_medium), '') as medium, ifNull(toString(properties.ym_last_campaign), '') as campaign,
  ifNull(toString(properties.ym_last_content), '') as ad, ifNull(toString(properties.ym_paid_click), '') as paid_click, uniq(properties.$session_id) as visits, countIf(event = 'order_submitted') as orders
@@ -48,7 +50,7 @@ export const searchesQuery = (s: readonly Market[], p: Period) => `select lower(
 from events where ${at(p)} and ${where(s)} and event in ('search_typed','search_submitted','search_no_results') group by query order by searches desc limit 200`;
 
 type Row = Record<string, unknown>;
-async function hogql(env: PosthogEnv, query: string, f: typeof fetch): Promise<Row[]> {
+export async function hogql(env: PosthogEnv, query: string, f: typeof fetch): Promise<Row[]> {
   const host = new URL(env.host);
   if (host.protocol !== "https:" || !/^\d+$/.test(env.projectId)) throw Error("posthog_not_configured");
   const res = await f(new URL(`/api/projects/${env.projectId}/query/`, host), { method: "POST", redirect: "error", signal: AbortSignal.timeout(30_000),

@@ -22,7 +22,7 @@ rules are in [`CLAUDE.md`](CLAUDE.md). Last rewritten: 10 Dec 2026; policies and
 | All five stores are shown (not indexed) | Ordering and checkout, in every store |
 | Nightly loop without AI: prices, re-prices, offers, daily offers, price audit, store check, order-site check, out-of-stock hiding | Search-engine indexing |
 | Product growth in session mode (owner's Claude Max plan, no API cost) | Paid Anthropic API (paused until the owner recharges) |
-| Assistant answering from the store's published facts | Assistant's paid answers, WhatsApp |
+| Assistant answering from the store's published facts | Assistant's paid answers, owner's Telegram bot, customer message form |
 | Owner dashboard `/admin` | Order tracking, reviews (not built) |
 
 ## The five markets
@@ -60,13 +60,13 @@ The store is for everyone (men, women, families) and sells no fashion (owner dec
 - **WooCommerce ↔ Taager**: linked once per store, one active `order.created` webhook each.
 - **Cloudflare** (Worker, R2, DNS), **Supabase** (database, cron, edge functions), **GitHub Actions** (CI, QA,
   Lighthouse, Staging SQL), **Sentry**, **PostHog** (consent-based), **Hostinger** (order sites).
-- Built but switched off: order submission, WhatsApp assistant, Meta Pixel/CAPI feeds.
+- Built but switched off: order submission, the owner's Telegram bot, the customer message form, Meta Pixel/CAPI feeds.
 
 ## What blocks launch
 
 1. **G1**: the owner's small real order through each store, to prove the order reaches Taager with the right
    product, region, price and delivery fee (and whether Taager's quantity prices apply).
-2. A WhatsApp support number.
+2. The owner's Telegram bot connected and the customer message form on (the stores have no WhatsApp number).
 3. The owner's switches: ordering on, indexing on.
 4. Paid AI back on (optional for launch; needed for research refresh and page reviews).
 

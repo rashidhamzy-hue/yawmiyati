@@ -63,8 +63,7 @@ describe("one set of components",()=>{
 
 describe("one voice",()=>{
  it("every dictionary string is read by a page (a string nobody reads drifts from the rest)",()=>{
-  // Kept on purpose: the button of the WhatsApp confirmation, which waits for the store's number (words audit, section 7).
-  const KEPT=new Set(["shop.orderConfirmButton"]);
+  const KEPT=new Set<string>();
   const dictionary=marketDictionary("sa") as unknown as Record<string,Record<string,unknown>>;
   const readers=all.filter(f=>!isTest(f));
   const unused:string[]=[];

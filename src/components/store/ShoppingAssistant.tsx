@@ -6,8 +6,10 @@ import {useEffect,useRef,useState,type FormEvent} from "react";
 import {Check,MessageCircle,Plus,Send,ShieldCheck,X} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
-import {assistantAnswer,assistantNeedsProducts,countryName,effectiveQuestion,humanLink,marketGreeting,nextContext,startingQuestions,type AssistantContext,type AssistantLink,type AssistantMessage} from "@/lib/store/shop-assistant";
+import {assistantAnswer,assistantNeedsProducts,countryName,effectiveQuestion,marketGreeting,nextContext,startingQuestions,type AssistantContext,type AssistantLink,type AssistantMessage} from "@/lib/store/shop-assistant";
 import {assistantCopy} from "@/lib/store/assistant-copy";
+import {customerFormOn} from "@/lib/store/customer-message";
+import {CustomerMessageForm} from "./CustomerMessageForm";
 import {ASSISTANT_EVENT} from "@/lib/store/assistant-open";
 import {scrollBehavior,trapTab} from "@/lib/store/a11y";
 import {productMediaPath} from "@/lib/store/product-media";
@@ -133,7 +135,9 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
    if(controller.signal.aborted)return;
   }
   const local=assistantAnswer(question,market,rows,offers.free_delivery?.threshold_minor??null,onPage,listed.map(s=>s.name),stocked,ctx);
-  let answer:AssistantMessage={role:"assistant",text:local.text,products:local.products,links:local.links,...(local.options?{options:local.options}:{}),...(local.compare?{compare:local.compare}:{}),...(local.addSlug?{addSlug:local.addSlug}:{})},paid=false;
+  // Where the helper cannot solve something, the customer writes to the store, while the owner has the form on; without it, the help page.
+  const toForm=!!local.person&&await customerFormOn(),direct=toForm&&local.intent==="human";
+  let answer:AssistantMessage={role:"assistant",text:direct?copy.personForm:local.text,products:local.products,links:direct?[]:local.links,...(toForm?{person:local.person!,formOpen:direct||local.person==="damaged"}:{}),...(local.options?{options:local.options}:{}),...(local.compare?{compare:local.compare}:{}),...(local.addSlug?{addSlug:local.addSlug}:{})},paid=false;
   if(apiEnabled&&!previewCatalogActive()&&(local.intent==="products"||local.intent==="other")&&!local.options&&!local.compare){
    try{
     const pageTitle=(productPage??/\/(p|set)\/[^/]+\/?$/.test(window.location.pathname))?document.querySelector("main h1")?.textContent??null:null;
@@ -142,9 +146,9 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
      // The paid answer names products by slug: this page's rows, or exactly those products read from the store.
      const named=[...new Set([...server.products,...(server.add_to_cart?[server.add_to_cart]:[])])];
      const known=products.length||!named.length?products:(await readCatalogView(market,"rows",{slugs:named},{kept:true}).catch(()=>({rows:[] as PublicListing[]}))).rows;
-     const bySlug=new Map(known.map(r=>[r.slug,r])),human=humanLink(market);
+     const bySlug=new Map(known.map(r=>[r.slug,r]));
      answer={role:"assistant",text:server.reply,products:server.products.map(s=>bySlug.get(s)).filter((r):r is PublicListing=>!!r),addSlug:server.add_to_cart,
-      links:server.handover&&human?[{href:human,label:copy.humanLink,external:true}]:[]};paid=true;
+      links:[],...(server.handover&&await customerFormOn()?{person:"other" as const}:{})};paid=true;
     }
    }catch{ /* fail closed to the verified local answer */ }
   }
@@ -174,6 +178,7 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
      {m.compare&&m.compare.length===2&&<Compare pair={m.compare} market={market}/>}
      {m.products&&m.products.length>0&&!(m.compare&&m.compare.length===2)&&<ul className="mt-3 space-y-2">{m.products.map(p=><ProductCard key={p.listing_id} item={p} market={market} primary={m.addSlug===p.slug||m.products!.length===1}/>)}</ul>}
      {m.links&&m.links.length>0&&<Links links={m.links}/>}
+     {m.person&&<div className="mt-3"><CustomerMessageForm market={market} topic={m.person} folded={!m.formOpen}/></div>}
      {m.options&&m.options.length>0&&i===messages.length-1&&<div className="mt-3 flex flex-wrap gap-2" data-assistant-options="">{m.options.map(o=><button key={o.label} type="button" disabled={busy} onClick={()=>{scrollRef.current?.focus({preventScroll:true});void send(o.question,"option",o.label);}} className="ym-option ym-option-on h-auto min-h-11 whitespace-normal border-primary/20 bg-card py-2 text-note font-bold hover:border-primary">{o.label}</button>)}</div>}
     </div></div>)}
     {messages.length===1&&<div className="grid gap-2">{startingQuestions(market,listed.map(s=>s.slug)).map(s=><button key={s} type="button" disabled={busy} onClick={()=>{scrollRef.current?.focus({preventScroll:true});void send(s,"suggestion");}} className="ym-option ym-option-on h-auto w-fit justify-start whitespace-normal border-primary/20 py-2 text-start text-note font-bold hover:border-primary">{s}</button>)}</div>}

@@ -17,6 +17,10 @@ export type AnalyticsAnswer = Analytics & { saved_at: string };
 export type ProductsAnswer = ProductPage & { last_full_sync: string | null; never_synced: MarketCode[] };
 export type MissingProducts = { store: MarketCode; full_sync_at: string | null; to_add: number; gone: number; gone_ids: number[] };
 export type AlertStatus = { enabled: boolean; email: string | null; unsent: number };
+export type ChannelLine = { at: string; you: boolean; via: "telegram" | "admin"; store: MarketCode | null; what: string; subject: string | null };
+export type ChannelStatus = { linked: boolean; name: string | null; bot: string | null; linked_at: string | null; form: boolean; questions: boolean; email: boolean; waiting: number; messages: number; log: ChannelLine[] };
+export type ChannelSwitch = "form" | "questions" | "email";
+export type ChannelCode = { code: string; until: string; bot: string; link: string };
 export type AdSpend = { channel: string; campaign: string; ad: string; day_from: string; day_to: string; amount_usd: number };
 
 export function ownerPagesClient(origin: string, publicKey: string, token: string, request: typeof fetch = fetch) {
@@ -29,17 +33,19 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     throw new OwnerPageError("failed", said ?? "failed");
   }
   async function rpc<T>(fn: string, body: Record<string, unknown>): Promise<T> { const res = await send("/rest/v1/rpc/" + fn, body, 20_000); return res.ok ? res.json() as Promise<T> : fail(res); }
-  async function owner(body: Record<string, unknown>): Promise<Response> {
+  /** `known` = a database function of the same update: it tells "not deployed yet" from "no connection". */
+  async function call(name: string, known: string, body: Record<string, unknown>): Promise<Response> {
     let res: Response;
-    try { res = await send("/functions/v1/yawmiyati-owner", body, 60_000); }
+    try { res = await send("/functions/v1/" + name, body, 60_000); }
     catch (e) {
       // A function that was never deployed answers without the header the browser needs, so the call just fails. The
       // database tells the two cases apart: before the update it does not know this function either.
-      await rpc("owner_alert_status", {});
+      await rpc(known, {});
       throw e;
     }
     return res.ok ? res : fail(res);
   }
+  const owner = (body: Record<string, unknown>) => call("yawmiyati-owner", "owner_alert_status", body), telegram = (body: Record<string, unknown>) => call("yawmiyati-telegram", "owner_channel_status", body);
   return {
     analytics: (store: StoreChoice, days: 1 | 7 | 30, fresh = false) => owner({ action: "analytics", store, days, ...(fresh ? { fresh } : {}) }).then((r) => r.json() as Promise<AnalyticsAnswer>),
     products: (store: StoreChoice, q: ProductQuery) => owner({ action: "products", store, ...q }).then((r) => r.json() as Promise<ProductsAnswer>),
@@ -50,6 +56,11 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     alertStatus: () => rpc<AlertStatus>("owner_alert_status", {}),
     alertReady: () => owner({ action: "alert_ready" }).then((r) => r.json() as Promise<{ sender: boolean }>),
     setAlert: (email: string, on: boolean) => rpc<boolean>("owner_alert_set", { p_email: email, p_enabled: on }),
+    channelStatus: () => rpc<ChannelStatus>("owner_channel_status", {}),
+    channelReady: () => telegram({ action: "ready" }).then((r) => r.json() as Promise<{ bot: boolean; email: boolean; questions: boolean }>),
+    channelConnect: () => telegram({ action: "connect" }).then((r) => r.json() as Promise<ChannelCode>),
+    channelDisconnect: () => rpc<boolean>("owner_channel_disconnect", {}),
+    channelSwitch: (what: ChannelSwitch, on: boolean) => rpc<boolean>("owner_channel_switch", { p_what: what, p_on: on }),
     addSpend: (store: MarketCode, row: AdSpend) => rpc<string>("owner_ad_spend_add", { p_store: store, p_row: row }),
     removeSpend: (store: MarketCode, id: string) => rpc<boolean>("owner_ad_spend_remove", { p_store: store, p_id: id }),
     setTarget: (store: MarketCode, usd: number) => rpc<number>("owner_ad_target_set", { p_store: store, p_usd: usd }),

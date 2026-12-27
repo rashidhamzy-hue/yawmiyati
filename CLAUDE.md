@@ -36,7 +36,8 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Paid Anthropic API | **PAUSED** until the owner says the credit is back (planned 16 Dec). The switch is cron job 4 (`yawmiyati-brain-smoke`) off ⇒ `public.brain_ai_paused()`; jobs 8 and 9 are off too |
 | Product growth | Session mode on the owner's Max plan (`docs/handoff/SESSION-MODE.md`). Scheduled task "Yawmiyati daily product wave" (13:47 Beirut) is **OFF during the session 16 fill** (`docs/handoff/SESSION-16.md`); the fill switches it back on when every store is decided. It switches itself off when a nightly check fails |
 | Assistant's paid answers | OFF (it answers from the store's published facts) |
-| WhatsApp | No number yet (`SUPPORT_WHATSAPP` empty, `WHATSAPP_CONFIRMATIONS = false`) |
+| WhatsApp | No number, and none will be added (owner, 27 Dec 2026): no customer text may promise one. The helper and the message form are the support |
+| Owner's Telegram bot, customer message form | Built, OFF until the steps in `docs/handoff/OWNER-CHANNEL-2026-12-27.md` are done; free questions and the e-mail copy stay OFF after that |
 | Prices with delivery inside («شامل التوصيل») | OFF in every store: `supabase/functions/_shared/pricing/switch.ts`, rules and checklist in `docs/handoff/PRICING-V2.md` (owner, 26 Dec 2026) |
 | Taager discounts ("proven" switch) | OFF until a real order proves Taager applies them |
 
@@ -227,6 +228,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Orders (off) | `supabase/functions/_shared/order/`, `yawmiyati-order` |
 | Owner page `/admin` (one short screen, 26 Dec 2026) | `src/routes/admin.tsx`, `src/components/owner/OwnerSimple.tsx`, `src/lib/store/owner-simple.ts`, checked by `scripts/admin-simple-qa.cjs`; log `docs/handoff/ADMIN-2026-12-26.md` |
 | Owner pages `/admin/analytics` and `/admin/products` (27 Dec 2026) | `src/components/owner/Owner{Analytics,Products,Shell,Switches}.tsx`, server code `supabase/functions/_shared/owner/` and `yawmiyati-owner` (deployed by hand: workflow "Deploy owner pages function"), migration `20261231090000`, checked by `scripts/owner-pages-qa.cjs`; log `docs/handoff/ADMIN-PAGES-2026-12-27.md` |
+| Owner's Telegram bot and customer messages (27 Dec 2026) | `supabase/functions/_shared/channel/`, `yawmiyati-telegram`, `yawmiyati-message` (deployed by hand: workflow "Deploy owner channel functions"), migration `20261231110000`, `OwnerTelegram.tsx`, `CustomerMessageForm.tsx`, `message-copy.ts`; tested by `scripts/owner-channel-sim.ts`, pictures by `scripts/owner-channel-shots.cjs`; a new approval = one row in `owner_action_types` |
 | Older owner page, unlinked fallback `/admin/details` | `src/routes/admin_.details.tsx`, the other files of `src/components/owner/` |
 | Taager bookmarklets | `tools/taager/`, `docs/handoff/TAAGER-BROWSER-SYNC.md` |
 | Connector sites | `tools/connector/`, `docs/handoff/CONNECTOR-SITES.md` |
@@ -266,5 +268,5 @@ own GitHub build.
 ## 6. What blocks launch
 
 The owner's G1 test (a real order through each store's connector site to Taager), proof that Taager applies its
-quantity prices and its own delivery fee to our orders, a WhatsApp number, then the owner's switches: ordering on,
+quantity prices and its own delivery fee to our orders, then the owner's switches: ordering on,
 indexing on. Not built on purpose until then: order tracking, verified reviews, live checkout analytics checks.

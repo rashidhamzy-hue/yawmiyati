@@ -333,7 +333,7 @@ function PickList({ market, brain }: { market: MarketCode; brain: ReturnType<typ
 }
 const WOULD: Record<TestOrder["would_do"], string> = {
   allow: "A real order would go to Taager, and Taager would call the customer to confirm.",
-  confirm_whatsapp: "A real order would wait for the customer's WhatsApp confirmation first (this phone had one undelivered order).",
+  confirm_whatsapp: "A real order would go on as normal: Taager's call confirms it (this phone had one undelivered order).",
   hold: "A real order would be held for you to look at before it goes to Taager.",
   refuse: "A real order would be politely refused (this phone has two undelivered orders).",
 };

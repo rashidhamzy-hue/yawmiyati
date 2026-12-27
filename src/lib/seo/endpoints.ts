@@ -12,7 +12,6 @@ import {deliveryCharge} from "@/lib/store/delivery-fees";
 import {MARKETS as BRAIN_MARKETS} from "../../../supabase/functions/_shared/brain/markets";
 import {metaCopy} from "@/lib/store/meta-copy";
 import {assistantCopy} from "@/lib/store/assistant-copy";
-import {humanLink} from "@/lib/store/shop-assistant";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import {marketIdentity} from "@/lib/store/market-identity";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
@@ -250,7 +249,7 @@ export function storeFacts(market:MarketCode,policy:PolicyFacts|null=null){
  const written=customerServiceCopy[market],id=marketIdentity[market],sentences=policySentences(market,policy),copy={...written,shipping:sentences.shipping,delivery:sentences.delivery,returns:sentences.returns};
  return {market,country:BRAIN_MARKETS[market].countryName,country_ar:id.name,currency:markets[market].currency,minor_digits:markets[market].minorDigits,locale:markets[market].locale,
   dialect:BRAIN_MARKETS[market].dialect,payment:copy.payment,shipping:copy.shipping,delivery:copy.delivery,returns:copy.returns,
-  confirmation_call:assistantCopy(market).callAnswer,tracking:copy.tracking,human:humanLink(market),
+  confirmation_call:assistantCopy(market).callAnswer,tracking:copy.tracking,human:null,
   sections:SEO_EDITORIAL_SLUGS.map(slug=>({slug,name:planCategorySeo(market,slug)?.title.split(" | ")[0]??slug})),
   help:marketUrl(market,"/info/help"),policies:marketUrl(market,"/info/shipping-returns"),
   // The assistant's own words for WhatsApp, from the same market dictionary (the WhatsApp adapter reads them here).

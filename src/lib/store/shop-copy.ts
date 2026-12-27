@@ -85,7 +85,7 @@ const build=(market:MarketCode)=>{
  deliveryOnceNote:"تُحسب رسوم التوصيل مرة واحدة للطلب كله، مهما كان عدد القطع.",
  gallery:"صور المنتج",photo:(i:number,n:number)=>"الصورة "+i+" من "+n,video:"فيديو المنتج",watchVideo:"شاهد الفيديو",
  // Order form answers from the order-quality filter (the same rule for every customer; never names a reason or a person).
- orderNeedsConfirm:"نحتاج إلى تأكيدك على واتساب قبل تجهيز الطلب.",orderConfirmButton:"تأكيد الطلب على واتساب",
+ 
  orderRefused:"نعتذر، لا نستطيع استقبال طلب جديد على هذا الرقم الآن.",
  orderUnderReview:"استلمنا طلبك، وسنراجعه ونتواصل معك قريبًا.",
  // Order submission (G3): what the form says while sending, after an order is placed, and when something changed.
