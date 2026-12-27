@@ -15,7 +15,7 @@
 {"store": "ae", "id": 7191, "was": "f7d1076d-4a54-44b0-82ae-7c2358071f53.jpg", "result": "alt", "why": "spelling fault in the old description", "alt": "مدلك أسود بجناحين وخطوط زرقاء وقرص دائري في الوسط"},
 {"store": "ae", "id": 7477, "was": "00c600fa-7870-45df-8140-55ab05518f82.jpg", "result": "pass"},
 {"store": "eg", "id": 12935, "was": "03ef3a8b-afeb-4ac3-aab0-3880cba05a06.jpg", "result": "pass"},
-{"store": "iq", "id": 13184, "was": "92973bdd-4563-4996-9676-15a7f08ff229.jpg", "result": "pass"},
+{"store": "iq", "id": 13184, "was": "92973bdd-4563-4996-9676-15a7f08ff229.jpg", "result": "fix", "breaks": ["unclear"], "why": "same picture as the same product in the other store", "alt": "جهاز مساج رقبة رمادي بحزامين متقاطعين", "keep_old": true, "new": {"photo": "2be3ec29-36ba-4fa6-ad30-b171a9d3e6b4.jpg"}},
 {"store": "eg", "id": 14009, "was": "8d1e7a2f-cbe8-4fd7-888a-16f0938647f2.png", "result": "fix", "breaks": ["text", "badge"], "why": "headline over the board and an order button on it", "alt": "لوحة ملاكمة باللون الوردي بأربع وسادات دائرية حمراء", "new": {"photo": "4538753b-1539-4d88-ab37-81da5e0a2cb3.jpg"}},
 {"store": "eg", "id": 15643, "was": "bcc622ea-8a64-470e-a81e-095122a711eb.jpeg", "result": "pass"},
 {"store": "eg", "id": 16276, "was": "e04a186f-ed9d-4e4a-a682-213581c03e39.jpg", "result": "pass"},
