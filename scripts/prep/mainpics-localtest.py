@@ -70,6 +70,17 @@ do $$ declare bad int; begin
 end $$;
 \\echo -- products with one picture, before and after
 select w.store_code, count(*) filter (where jsonb_array_length(w.media) = 1), count(*) filter (where jsonb_array_length(n.media) = 1), count(*) filter (where n.paused is not null) off_sale, count(*) filter (where n.not_featured) not_featured from was w join now1 n using (listing_id) group by 1 order by 1;
+do $$ begin if (select count(*) from now2 where store_code = 'sa' and paused->>'kind' = 'main_picture' and taager_product_id in (14562, 21508)) <> 0 then raise exception 'hidden before the test'; end if; end $$;
+-- one of the two is sold out: its stock hide is replaced
+update public.brain_listings set paused = '{"kind":"stock"}' where store_code = 'sa' and taager_product_id = 21508;
+\\ir """ + H + """/main-pictures/7-hide-two.sql
+create temp table hid on commit drop as select * from public.brain_listings;
+\\ir """ + H + """/main-pictures/7-hide-two.sql
+do $$ begin
+  if (select array_agg(taager_product_id order by taager_product_id) from hid where paused->>'by' = 'claude' and paused->>'kind' = 'main_picture') is distinct from array[14562, 21508]::bigint[] then raise exception 'not the two hidden'; end if;
+  if exists (select 1 from hid h join now2 n using (listing_id) where h.taager_product_id not in (14562, 21508) and (to_jsonb(h) - 'updated_at') <> (select to_jsonb(l) - 'updated_at' from public.brain_listings l where l.listing_id = n.listing_id) or h.taager_product_id not in (14562, 21508) and h.paused is distinct from n.paused) then raise exception 'another product changed'; end if;
+  if exists (select 1 from hid h join public.brain_listings l using (listing_id) where to_jsonb(h) <> to_jsonb(l)) then raise exception 'hiding twice changed something'; end if;
+end $$;
 \\echo -- all good
 rollback;""")
 f = f"{W}/localtest.sql"; open(f, "w").write("\n".join(o)); os.chmod(f, 0o644)

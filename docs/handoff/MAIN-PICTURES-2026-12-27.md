@@ -22,9 +22,9 @@ Most common faults: added text, badges, collages, a cut-off product.
 
 **Could not be fixed (kept, last in lists, not in ads):** om 16956 (ladder, handle and foot cut off); eg 1091 (cable drawn badly on Taager's photo); iq 18342 (massage mat with drawn glows and arrows); sa 16644 (arrow drawn over the brush); sa 14562 and sa 21508 (below).
 
-**Proposed for hiding (the owner decides; the step hides nothing):**
-- sa 14562: red arrows and the word "Chirp" on every photo.
-- sa 21508 (mixing cup and insulated cup): the only photo is a poster with icons over both cups. Hide until Taager has another photo.
+**To be hidden on 29 December (owner's decision, 27 December; step 7 of the list):**
+- sa 14562: red arrows and the word "Chirp" on its only photo.
+- sa 21508 (mixing cup and insulated cup): the only photo is a poster with icons over both cups.
 
 **Picture descriptions:** 90 descriptions corrected on their own, besides the new one written for every new picture. A description that said "white background" over another background was looked for in every published product and, by script, in every waiting product (0 wrong there).
 
@@ -43,7 +43,7 @@ A quick look at all 1,869 (contact sheets, small pictures), then about 60 doubtf
 - Cleaned pictures are only crops, erased text beside the product, or cut-outs of Taager's photos. Nothing was drawn or added.
 
 ## The step
-`main-pictures/1-function.sql` = `brain_set_main_pictures(store, items)`. It sets the new first picture and its description, keeps the rest of the gallery without showing a photo twice, and marks "last in lists". It skips and names a product whose page or pictures changed since the read, may run twice, and refuses before 29 December. Lists: `2-om.sql` 37, `3-ae.sql` 37, `5-eg.sql` 121, `4-iq.sql` 102, `6-sa-1.sql` 170, `6-sa-2.sql` 170, `6-sa-3.sql` 122: 759 products.
+`main-pictures/1-function.sql` = `brain_set_main_pictures(store, items)`. It sets the new first picture and its description, keeps the rest of the gallery without showing a photo twice, and marks "last in lists". It skips and names a product whose page or pictures changed since the read, may run twice, and refuses before 29 December. Lists: `2-om.sql` 37, `3-ae.sql` 37, `5-eg.sql` 121, `4-iq.sql` 102, `6-sa-1.sql` 170, `6-sa-2.sql` 170, `6-sa-3.sql` 122: 759 products. The hiding of the two products (`7-hide-two.sql`) is in the same test, also for a product that is sold out on the day, and twice.
 
 **Tested on the local database only:** `docs/main-pictures-test.sql` (the function) and `scripts/prep/mainpics-localtest.py` (all published products with their real pictures: off sale, both correction lists, main pictures, extra pictures, everything twice). Right product, right picture, nothing else changed, no picture twice, none left out in the first run, the second run changed nothing. Products with one picture, before and after all steps: om 59 to 23, ae 52 to 23, eg 193 to 50, iq 147 to 50, sa 697 to 155. The test found one fault: sa 13525 went back and forth between a correction list and this one, because its picture shows one measuring cup and the correction said two. The sentence is now right in `corrections-2/6-sa-1.sql` and `corrections-2/c07.json`. The page texts in this test are made up; the real pages were tested by the corrections session. Not tested: the real database.
 
@@ -68,7 +68,7 @@ This replaces the lists in `CORRECTIONS-2-2026-12-27.md`, `CORRECTIONS-2026-12-2
 4. **After each list**: `select count(*) from public.brain_listings where store_code = 'ae' and updated_at > now() - interval '10 minutes'`. Fewer than the list holds means some changed since 27 December and were left out: never force them, look at them again. After each store, `store_integrity_check(store)` and `store_picture_check(store)` must show 0.
 5. **The extra pictures**, only after all of step 3: copy `pictures-gallery/1-function.sql` the same way (delete the `\ir` line of `docs/gallery-add-test.sql`), merge, apply, test. Then `om.sql`, `ae.sql`, `iq.sql`, `eg.sql`, `sa-1.sql` to `sa-4.sql`. Products that still get pictures here: om 23, ae 21, iq 38, eg 65, sa 76, 52, 59, 66. The others are skipped as `main_picture_changed`: that is expected, their extra pictures came with step 3 or their gallery was corrected.
 6. **After each store** the two checks of step 4 again, then the live QA with at most 30 pages per store, and look at sa 22976 on the store.
-7. **The owner's decision** on hiding sa 14562 and sa 21508 (`brain_retire_listing`, or paused as `main_picture`).
+7. **Hide sa 14562 and sa 21508** until Taager has a clean photo (owner's decision, 27 December): `main-pictures/7-hide-two.sql`, its own migration. Both must then show `paused.kind = main_picture`. A session brings one back only with an approved first picture.
 8. **The prepared products** last, as `SESSION-22.md` says. The held ones stay out by themselves; the 8 new main pictures and 7 marks of this session are already in those files.
 
 ## Found on the way (not changed here)
