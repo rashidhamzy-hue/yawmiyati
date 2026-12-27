@@ -334,7 +334,7 @@ export function parseContent(raw: unknown, strict?: { market: RuleMarket; source
     const invented = [...new Set(numbersIn(all))].filter((n) => !known.has(n) && !["1", "2", "3"].includes(n));
     if (invented.length) { out.issues.push("unsupported_number"); out.removed_claims.push("numbers not in the source: " + invented.slice(0, 6).join(", ")); }
     // What looking at the photos of 445 live pages taught (27 Dec 2026).
-    for (const h of photoHonesty(latinDigits(all), latinDigits(strict.sourceText))) { out.issues.push(h.issue); out.language_notes.push(h.note); }
+    for (const h of photoHonesty(latinDigits(all), latinDigits(strict.sourceText), { title: out.title, search: latinDigits([out.seo.title, out.seo.meta_description, ...out.seo.keywords].join(" ")) })) { out.issues.push(h.issue); out.language_notes.push(h.note); }
     const claim = norm(all).match(CLAIMS);
     if (claim && !source.includes(claim[0].toLowerCase())) { out.issues.push("unsupported_claim"); out.removed_claims.push("claim not in the source: " + claim[0]); }
     const t = norm(out.title), words = t.split(/\s+/).filter((w) => w.length >= 3);

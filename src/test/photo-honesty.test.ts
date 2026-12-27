@@ -33,6 +33,23 @@ test("a heating device for 110 volts only never passes", () => {
   expect(issues("مكواة شعر كهربائية", "110 فولت أو 220 فولت")).toEqual([]);
   expect(issues("مصباح كهربائي", "110 فولت")).toEqual([]);
 });
+test("a device that heats from the wall needs 220 to 240 volts in the data, on its label or by its plug", () => {
+  const t = (title: string, source: string, page = title) => photoHonesty(page, source, { title }).map((x) => x.issue);
+  expect(t("مدفأة كهربائية 2000 واط بعجلات", "2000W, standard three socket")).toEqual(["heater_voltage_unknown"]);
+  expect(t("ممسحة بخارية بقوة 1250 واط", "RAF 1250 واط")).toEqual(["heater_voltage_unknown"]);
+  expect(t("مدفأة كهربائية 2000 واط", "الجهد: 220-240V")).toEqual([]);
+  expect(t("مدفأة كهربائية 2000 واط", "220 فولت")).toEqual([]);
+  expect(t("مدفأة كهربائية 2000 واط", "photo 3: British three-pin plug")).toEqual([]);
+  expect(t("مكواة شعر كهربائية", "110 فولت")).toEqual(["heater_for_110_volts"]);
+  expect(t("مكواة شعر لاسلكية ببطارية", "تعمل بالكهرباء")).toEqual([]);
+  expect(t("ورق القلاية الهوائية", "للقلاية الكهربائية")).toEqual([]);
+  expect(t("مصباح كهربائي 20 واط", "20 واط")).toEqual([]);
+});
+test("the search texts promise no number that the page and the data do not give", () => {
+  const n = (search: string) => photoHonesty("سيارة كهربائية للأطفال ببطارية 6 فولت", "6V", { search }).map((x) => x.issue);
+  expect(n("سيارة ببطارية 12 فولت")).toEqual(["search_text_adds_number"]);
+  expect(n("سيارة ببطارية 6 فولت بعجلتين 2")).toEqual([]);
+});
 
 test("every one of the 445 live pages has one answer, in its own store", () => {
   const want = order.flat().map(([s, p]) => `${s} ${p}`), have = saved.map((e) => `${e.store} ${e.id}`);
