@@ -1,8 +1,9 @@
 -- Corrections of live pages that do not match their photos (prepared 27 Dec 2026, docs/handoff/CORRECTIONS-2026-12-27.md). NOT a migration yet: from
 -- 29 December, after the egress reset, copy it into supabase/migrations/ with a new timestamp, merge, apply it with Staging SQL, then the lists the same way.
 -- Test: docs/page-corrections-test.sql (rolls back).
---   p_items [{listing_id, product_id, was_page, was_build, was_main, content?, pictures?: [{id, alt}, 1 to 5], alt?, figures?: [numbers]}]
--- content holds only the changed parts of the page; it goes through brain_revise_page_core. pictures is the whole new gallery, the new main picture first.
+--   p_items [{listing_id, product_id, was_page, was_build, was_main, was_pictures?: [ids], content?, pictures?: [{id, alt}, 1 to 12], alt?, figures?: [numbers]}]
+-- content holds only the changed parts of the page; it goes through brain_revise_page_core. pictures is the whole new gallery, the main picture first.
+-- was_pictures (second session, products with several pictures): every picture shown when the session read it, in order. A picture already shown may stay as it is.
 -- A product is left out, never forced: a page, a build or a main picture that changed since the session read it, a product off sale, a photo that is not
 -- Taager's for this product, a cleaned picture that is not in our bucket, a page the publish rules refuse. Price, offers, stock, state and address stay.
 -- Every product stands alone: one that fails is undone and named, the others go on. Running it again changes nothing.
@@ -33,13 +34,15 @@ begin
       when md5(b.page::text) is distinct from i->>'was_page' then 'page_changed'
       when c is not null and md5(v_build::text) is distinct from i->>'was_build' then 'build_changed'
       when b.media->0->>'id' is distinct from i->>'was_main' then 'main_picture_changed'
+      when i ? 'was_pictures' and i->'was_pictures' is distinct from (select jsonb_agg(m->>'id' order by o) from jsonb_array_elements(b.media) with ordinality x(m, o)) then 'pictures_changed'
       when c is not null and (jsonb_typeof(c) <> 'object' or c = '{}'::jsonb or c ?| array['issues', 'category']) then 'invalid_content'
-      when i ? 'pictures' and (jsonb_typeof(i->'pictures') <> 'array' or jsonb_array_length(i->'pictures') not between 1 and 5) then 'one_to_five_pictures'
+      when i ? 'pictures' and (jsonb_typeof(i->'pictures') <> 'array' or jsonb_array_length(i->'pictures') not between 1 and 12) then 'one_to_twelve_pictures'
       when i ? 'pictures' and (select count(distinct m->>'id') from jsonb_array_elements(i->'pictures') m) <> jsonb_array_length(i->'pictures') then 'repeated_picture'
       when i ? 'pictures' and exists (select 1 from jsonb_array_elements(i->'pictures') m where length(btrim(coalesce(m->>'alt', ''))) < 5) then 'no_description'
     end;
     if v_why is null and i ? 'pictures' then
       for p in select * from jsonb_array_elements(i->'pictures') loop
+        continue when exists (select 1 from jsonb_array_elements(b.media) m where m->>'id' = p->>'id');
         if p->>'id' ~ '^studio-[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg$' then
           execute 'select count(*) = 2 from storage.objects where bucket_id = ''product-media'' and name in ($1, $2)' into v_stored
             using 'studio/' || substr(p->>'id', 8), 'studio/360/' || substr(p->>'id', 8);
