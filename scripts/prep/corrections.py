@@ -4,6 +4,7 @@
   corrections.py info <NN> [n,n]            the products of batch NN: the page, Taager's data, the note
   corrections.py sheet <NN> <n>[,<n>...]    full-size sheets of all photos of these products (NOW = the picture of today); prints the files
   corrections.py add <NN> '<json>'          saves one product's (or a list of products') result in docs/handoff/corrections/cNN.json
+  corrections.py amend <store> <id> '<json>' adds to a saved result ({"sub", "set", "photo_facts", "why", "result", "main", "gallery", "alt"}) and keeps the rest
   corrections.py show <NN> <n>              the corrected page of one product, changed parts only
   corrections.py check <NN>                 what is missing or breaks a rule (the build's own page checker and the language rules)
   corrections.py review <NN>                every new picture of the batch as it will be shown
@@ -121,6 +122,16 @@ def main():
             s[(r["s"], r["p"])] = {k: v for k, v in o.items() if v not in (None, "", {}) and not (k == "photo_facts" and not v)}
         o = [s[(r["s"], r["p"])] for r in b if (r["s"], r["p"]) in s]
         open(path(a[0]), "w").write("[\n" + ",\n".join(json.dumps(e, ensure_ascii=False) for e in o) + "\n]\n"); print(len(o), "of", len(b), "saved")
+    elif c == "amend":
+        k = (a[0], int(a[1])); z = json.loads(a[2]); nn = next(i for i, b in enumerate(order(), 1) if [k[0], k[1]] in b); s = saved(nn); e = next(x for x in s if (x["store"], x["id"]) == k); r = live()[k]; p = full(e); old = page(r)
+        for q in put(p, z.get("sub") or []): print("NOT FOUND on the page:", q)
+        for kk, v in (z.get("set") or {}).items(): p[kk] = {**p[kk], **v} if kk == "seo" else v
+        e["page"] = {kk: v for kk, v in p.items() if v != old.get(kk)}
+        if not e["page"]: del e["page"]
+        if z.get("photo_facts"): e["photo_facts"] = list(dict.fromkeys((e.get("photo_facts") or []) + z["photo_facts"]))
+        for kk in ("why", "result", "main", "gallery", "alt"):
+            if kk in z: e[kk] = z[kk]
+        open(path(nn), "w").write("[\n" + ",\n".join(json.dumps(x, ensure_ascii=False) for x in s) + "\n]\n"); print("batch", nn)
     elif c == "show":
         r = batch(a[0])[int(a[1]) - 1]; e = next(x for x in saved(a[0]) if (x["store"], x["id"]) == (r["s"], r["p"])); old = page(r)
         for k, v in (e.get("page") or {}).items(): print(f"{k}\n  - {json.dumps(old.get(k), ensure_ascii=False)}\n  + {json.dumps(v, ensure_ascii=False)}")
@@ -146,7 +157,7 @@ def main():
     elif c == "sql":
         its = []
         for e in every():
-            if e["store"] != a[0] or e["result"] in ("off", "none"): continue
+            if e["store"] != a[0] or e["result"] in ("off", "none") or e.get("not_applied"): continue
             r = live()[(e["store"], e["id"])]; q = [{"id": G.final_id(e["store"], e["id"], p), "alt": p["alt"]} for p in pics(e)]
             i = {"product_id": e["id"], "listing_id": e["listing"], "was_page": e["was"]["page"], "was_build": e["was"]["build"], "was_main": e["was"]["main"], "content": e.get("page"), "pictures": q or None, "alt": e.get("alt"), "figures": nums(e.get("photo_facts") or []) or None}
             its.append({k: v for k, v in i.items() if v is not None})
