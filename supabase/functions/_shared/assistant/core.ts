@@ -10,12 +10,16 @@
 // Pure functions, no I/O. The language rule itself lives in brain/language-rules.ts; the edge function hands it in
 // (voice text for the prompt, a checker for the reply) so the browser bundle does not carry the rule tables.
 import { BRAND } from "../brand.ts";
+import { findProducts, fold, parseBudget } from "./finder.ts";
+export { parseBudget };
 
 export type AssistantMarket = "sa" | "ae" | "om" | "eg" | "iq";
 export type AssistantProduct = {
   slug: string; title: string; price_minor: number; category: string | null;
   /** An approved quantity offer exists ("2 for X"); the product page shows the exact price. */
   offer?: boolean; is_bundle?: boolean; is_new?: boolean;
+  /** Sold normally but never promoted: never suggested as a gift, an offer or a first pick (finder.ts). */
+  not_featured?: boolean;
 };
 export type StoreFacts = {
   market: AssistantMarket; country: string; currency: string; minor_digits: number; dialect: string;
@@ -27,7 +31,7 @@ export type StoreFacts = {
   human: string | null;
 };
 export type AssistantTurn = { role: "visitor" | "assistant"; text: string };
-export type Intent = "health" | "greeting" | "payment" | "delivery" | "returns" | "confirmation_call" | "order_status" | "human" | "free_delivery" | "sections" | "products" | "other";
+export type Intent = "health" | "cancel" | "warranty" | "original" | "discount" | "quantity" | "bestsellers" | "greeting" | "payment" | "delivery" | "returns" | "confirmation_call" | "order_status" | "human" | "free_delivery" | "sections" | "products" | "other";
 
 const AR_DIGITS = /[٠-٩۰-۹]/g;
 export const latinDigits = (s: string) => s.replace(AR_DIGITS, (d) => String("٠١٢٣٤٥٦٧٨٩".indexOf(d) >= 0 ? "٠١٢٣٤٥٦٧٨٩".indexOf(d) : "۰۱۲۳۴۵۶۷۸۹".indexOf(d)));
@@ -57,10 +61,10 @@ const INTENTS: [Intent, RegExp][] = [
 // Its own light normalisation: «آ» is kept, because normalize() turns both «آلام» (pains) and «الأم» (the mother) into «الام».
 const healthText = (text: string) => latinDigits(text).toLowerCase().replace(/[ً-ٰٟـ]/g, "").replace(/[أإ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي")
   .replace(/[^\p{L}\p{N}\s]/gu, " ").replace(/\s+/g, " ").trim();
-const BODY = "ظهر|ظهري|رقبه|رقبتي|ركبه|ركبتي|ركب|مفاصل|مفصل|عضلات|عضله|كتف|اكتاف|قدم|قدمين|اقدام|كاحل|كعب|عمود الفقري|فقرات|معده|بطن|راس|عين|عيون|اذن|اسنان|ضرس|صدر|قلب|كلي|كبد|اعصاب|عصب|دوره الدمويه|دوره الشهريه|تنفس";
+const BODY = "ظهر|ظهري|ضهر|ضهري|رقبه|رقبتي|ركبه|ركبتي|ركب|مفاصل|مفصل|عضلات|عضله|كتف|اكتاف|قدم|قدمين|اقدام|كاحل|كعب|عمود الفقري|فقرات|معده|بطن|راس|عين|عيون|اذن|اسنان|ضرس|صدر|قلب|كلي|كبد|اعصاب|عصب|دوره الدمويه|دوره الشهريه|تنفس";
 const HEALTH_WORDS = [
   // pain
-  "آلام", "وجع", "اوجاع", "يوجع", "توجع", "يؤلم", "تؤلم", "مؤلم",
+  "آلام", "وجع", "اوجاع", "يوجع", "توجع", "يؤلم", "تؤلم", "مؤلم", "واجع", "بيوجع", "بتوجع", "يعور", "تعور", "موجوع",
   // illness and symptoms
   "مرض", "امراض", "مريض", "مرضي", "اعراض", "التهاب", "التهابات", "عدوي", "حساسيه", "مرض السكر", "ضغط الدم", "ربو", "اكزيما", "صدفيه", "روماتيزم", "روماتويد",
   "غضروف", "انزلاق غضروفي", "عرق النسا", "خشونه", "تشنج", "شد عضلي", "صداع", "دوخه", "سعال", "كحه", "زكام", "انفلونزا", "امساك", "اسهال", "قولون", "حموضه",
@@ -96,7 +100,8 @@ const ENGLISH_HEALTH = HEALTH_RULES[HEALTH_RULES.length - 1]!;
 // A question that asks for advice, or whether something treats, suits or is safe: always a health question.
 const ADVICE = new RegExp([
   "(?:^|\\s)هل\\s(?:.*\\s)?[وف]?(?:يعالج|تعالج|ينفع|تنفع|يناسب|تناسب|مناسب|مفيد|آمن|امن|يضر|تضر|مضر|يخفف|تخفف|يساعد|تساعد|يشفي|يريح|تريح|يزيل|يقوي|يحسن|استطيع|يمكن|اقدر|صحي|يصلح|تصلح)\\p{L}{0,3}(?=\\s|$)",
-  "ماذا افعل|ما العمل|ما الحل|ما علاج|ما هو علاج|ما دواء|كيف (?:اعالج|اتخلص|اخفف|انزل|اخسر|انحف|اخس|اتعامل)",
+  "(?:يصلح|تصلح|ينفع|تنفع|يفيد|تفيد|يناسب|تناسب|مناسب|مناسبه|امن|آمن|يضر|زين|كويس|مليح)\\p{L}{0,3}\\s+(?:\\S+\\s+){0,2}(?:للحامل|للحوامل|لحامل|للمراه الحامل)",
+  "اعمل ايه|اسوي ايش|وش اسوي|ويش اسوي|شسوي|شنو اسوي|شو اسوي|ايش اسوي|شو اعمل|ماذا افعل|ما العمل|ما الحل|ما علاج|ما هو علاج|ما دواء|كيف (?:اعالج|اتخلص|اخفف|انزل|اخسر|انحف|اخس|اتعامل)",
   "(?:^|\\s)[وف]?(?:تنصح|انصح|نصيحه|نصاءح|اعراض|اسباب|سبب|لماذا|عندي|لدي|اعاني|اشعر|مصاب|مصابه|اشكو)\\p{L}{0,3}(?=\\s|$)",
   "(?:^|\\s)[وف]?(?:يوجع|توجع|يؤلم|تؤلم)\\p{L}{0,3}(?=\\s|$)",
   "(?:^|\\s)و?انا\\s+(?:ال)?(?:حامل|مريض|مريضه)(?=\\s|$)",
@@ -120,74 +125,56 @@ export function asksForHealthAdvice(question: string): boolean {
   return !head || healthToken(head);
 }
 
+// ---- Store questions the published facts answer (26 Dec 2026) ----------------------------------------------------------
+// Each is answered by the browser from the dictionary, free, and never reaches the paid model. A message may hold
+// several («كيف أدفع ومتى يصل الطلب؟»): topicsOf returns them all, in the order asked.
+export type Topic = Exclude<Intent, "health" | "greeting" | "sections" | "products" | "other">;
+const CHARGING = /شاحن|بطاريه|جوال|موبايل|هاتف|لاسلكي|usb|كهرب|قابل/;
+const TOPICS: [Topic, RegExp][] = [
+  ["order_status", /طلبي|طلبيتي|(?:ال)?اوردر|رقم الطلب|وين وصل|تتبع|متابعه الطلب|حاله الطلب|وين الطلب|فين الطلب|طلبيه|track/],
+  ["cancel", /مش عايز(?:ه|ها)? خلاص|ما ابيه خلاص|ما اريده بعد|قلتلهم (?:مش|ما|لا)|الغي|الغاء|الغيه|الغيت|كنسل|اكنسل|كنسله|تراجع|ابطل الطلب|اشيل الطلب|غيرت رايي|cancel/],
+  ["human", /موظف|خدمه العملاء|اكلم احد|اكلم حد|احجي ويه|بشري|انسان|واتساب|واتس|شكوى|شكوي|مشكله في طلب|whats ?app|agent|human/],
+  ["warranty", /ضمان|ضمانه|مضمون|مضمونه|كفاله|مكفول|warranty|guarantee/],
+  ["original", /(?:^| )(?:ال)?(?:اصلي|اصليه|اصليات|اورجينال|اوريجنال|اورجنال|تقليد|مقلد|مقلده|مضروب|مضروبه|كوبي|تجاري|تجاريه)(?: |$)|درجه اولى|original|fake|genuine/],
+  ["returns", /ترجيع|ارجع|ارجاع|استرجاع|استبدال|ابدل|مرتجع|رجع الفلوس|استرداد|رجعه|ارجعه|يرجع|ترجع|return|refund|exchange/],
+  ["confirmation_call", /تاكيد الطلب|مكالمه|يتصلون|تتصلون|هتكلموني|تتواصلون|اتصال التاكيد|يكلموني|confirm/],
+  ["free_delivery", /توصيل مجاني|شحن مجاني|التوصيل ببلاش|الشحن ببلاش|التوصيل مجان|توصيل ببلاش|free (delivery|shipping)/],
+  ["delivery", /توصيل(?!ه|ات)|توصلون|توصلو(?: |$)|يوصل|بيوصل|متى يصل|يصل الطلب|يوصلني|توصلني|يشحن|متى يوصل|متى توصل|متي توصل|كم يوم|مندوب|delivery|shipping/],
+  ["payment", /دفع|ادفع|كاش|نقد|بطاقه|فيزا|مدى|تحويل|تقسيط|تابي|تمارا|عند الاستلام|payment|pay|cash|card|cod/],
+  ["discount", /ممكن (?:خصم|تخفيض)|(?:تسوون|تسوي|تسولي|تعملوا|تعملولي|تعمل|اكو|في|فيه|يوجد|عندكم|ابي|ابغى|اريد|عايز) (?:خصم|تخفيض)|اخر سعر|اخر كلام|تنزل|ينزل السعر|تنزلون|مفاصله|فصال|يتفاصل|راعيني|راعونا|تراعيني|تراعونا|كود خصم|كوبون|سعر خاص|تخفضون|تخفض|يصير اقل|خصم لي|تخصم|نزل السعر|تنزيل السعر|مجال بالسعر|مجال في السعر/],
+  ["quantity", /ترخصون|ترخصوا|ترخصولي|(?:ثلاث|اربع|خمس|3|4|5) (?:حبات|قطع|حتت)|قطعتين|حبتين|اثنين|ثنتين|اتنين|ثنين|قطعتان|كميه|جمله|بالجمله|اكثر من (?:قطعه|حبه|واحد|واحده|وحده)|اكتر من (?:قطعه|حته|واحد|واحده)|حتتين|وحدتين|ثلاث قطع|3 قطع|2 قطع/],
+  ["bestsellers", /الناس (?:ايش |وش |شو |شنو |ايه )?(?:تطلب|بتطلب|تشتري|بتشتري|تاخذ|بتاخد)|شي مجرب|حاجه مجربه|اكثر (?:مبيع|مبيعا|طلب|طلبا)|الاكثر (?:مبيعا|طلبا|مبيع)|اكتر حاجه بتتباع|اكثر شي ينباع|اكثر شي يتباع|اكثر شي مطلوب|بست سيلر|best ?sell|الناس (?:تشتري|بتشتري|يشترون|تطلب|تاخذ|بتاخد)|اشهر (?:منتج|شي|حاجه|المنتجات)|رايج|ترند|trend|الاكثر شعبيه|ينباع هوايه|تنباع هوايه|مطلوبه اكثر|عليه طلب|عليها طلب/],
+];
+/** Every store question a message asks, in the order asked (at most 3). A health question has none. */
+export function topicsOf(question: string): Topic[] {
+  if (asksForHealthAdvice(question)) return [];
+  const q = fold(question), found: { topic: Topic; at: number }[] = [];
+  for (const [topic, re] of TOPICS) { const m = re.exec(q); if (m) found.push({ topic, at: m.index }); }
+  // «شحن» is delivery, unless the message is about charging a device.
+  if (!found.some((f) => f.topic === "delivery" || f.topic === "free_delivery") && /(?:^| )(?:ال)?شحن(?: |$)/.test(q) && !CHARGING.test(q) && (q.split(" ").length <= 2 || /كم|جم|كام|سعر|رسوم|تكلف|مجان|متى|مده|بكم|بكام|شكد|بيش|ايام|يوم|يوصل|يكلف|فلوس|مصاريف/.test(q))) found.push({ topic: "delivery", at: q.search(/شحن/) });
+  let topics = found.sort((a, b) => a.at - b.at).map((f) => f.topic);
+  if (topics.includes("free_delivery")) topics = topics.filter((t) => t !== "delivery");
+  // «ما وصل طلبي» is about the order, not about delivery times; «أرجع الطلب» is a return, not its status.
+  if (topics.includes("order_status") && topics.some((t) => t === "returns" || t === "cancel")) topics = topics.filter((t) => t !== "order_status");
+  return topics.slice(0, 3);
+}
+
 export function detectIntent(question: string): Intent {
   if (asksForHealthAdvice(question)) return "health";
+  const topics = topicsOf(question);
+  if (topics.length) return topics[0]!;
   const q = normalize(question);
   for (const [intent, re] of INTENTS) if (re.test(q)) return intent;
   return "other";
 }
 
-/** "أقل من 200" / "تحت ١٥٠ ريال" / "لحد 300" / "بين 100 و 200" -> price bounds in minor units. */
-export function parseBudget(question: string, minorDigits: number): { max_minor?: number; min_minor?: number } {
-  // Light normalisation only: decimals must survive ("4.5 ريال").
-  const q = latinDigits(question).toLowerCase().replace(/[ً-ٰٟـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/\s+/g, " "), unit = 10 ** minorDigits;
-  const num = "(\\d{1,7}(?:[.,]\\d{1,3})?)";
-  const toMinor = (s: string) => Math.round(Number(s.replace(",", ".")) * unit);
-  const range = new RegExp("(?:بين|من)\\s*" + num + "\\s*(?:و|الى|ل|-)\\s*" + num).exec(q);
-  if (range) { const a = toMinor(range[1]), b = toMinor(range[2]); return { min_minor: Math.min(a, b), max_minor: Math.max(a, b) }; }
-  const max = new RegExp("(?:اقل من|تحت|لحد|لغايه|ما يتجاوز|ما تتجاوز|مايزيد عن|ما يزيد عن|باقل من|بحدود|في حدود|ميزانيتي|ميزانيه|under|below|max)\\s*" + num).exec(q);
-  if (max) return { max_minor: toMinor(max[1]) };
-  const min = new RegExp("(?:اكثر من|فوق|اغلى من|over|above)\\s*" + num).exec(q);
-  return min ? { min_minor: toMinor(min[1]) } : {};
-}
-
-// What a shopper says -> the store sections worth looking in (a gift for a mother: beauty, home, wellness, kitchen).
-const NEED_SECTIONS: [RegExp, string[]][] = [
-  [/هديه|هدايا|gift/, ["beauty", "home", "wellness", "grooming", "kitchen"]],
-  [/امي|ماما|والدتي|حماتي|خالتي|جدتي/, ["home", "kitchen", "wellness", "beauty"]],
-  [/صديقتي|صاحبتي|اختي|بنتي|عروس|خطيبتي|زوجتي|مرتي/, ["beauty", "wellness", "home"]],
-  [/والدي|بابا|اخي|اخوي|زوجي|خطيبي|صديقي|رجل|رجال|للرجال|رجالي|لحيه|حلاقه|ذقن/, ["grooming", "wellness", "tools", "car"]],
-  [/سياره|سيارتي|للسياره|car/, ["car"]],
-  [/تنظيف|غسيل|بقع|ممسحه|منظف|clean/, ["cleaning", "appliances"]],
-  [/مكنسه|غساله|مروحه|مدفاه|دفايه|مكواه|مكيف|مرطب|جهاز منزلي|اجهزه منزليه/, ["appliances"]],
-  [/عده|مفك|تصليح|صيانه|ادوات/, ["tools"]],
-  [/طفل|اطفال|رضيع|رضع|مولود|بيبي|ولادي|عيالي|baby|kids/, ["kids"]],
-  [/مطبخ|طبخ|قهوه|شاي|اكل|kitchen|coffee/, ["kitchen"]],
-  [/شعر|بشره|مكياج|تجميل|عنايه|عطر|اظافر|beauty|hair|skin/, ["beauty"]],
-  [/ترتيب|تنظيم|تخزين|دولاب|خزانه|organi/, ["organize"]],
-  [/بيت|منزل|ديكور|غرفه|صاله|حمام|اناره|home|decor/, ["home"]],
-  // No pain word and no part of the body here (owner, 25 Dec 2026): a health question is never answered with a section's products.
-  [/استرخاء|مساج|تدليك|نوم|رياضه|relax|massage/, ["wellness"]],
-];
-const STOP = new Set(["في", "من", "على", "عن", "الى", "مع", "هل", "ما", "لو", "او", "اي", "شي", "شيء", "حاجه", "ابي", "ابغى", "ابغي", "ابا", "اريد", "عايزه", "عاوزه", "محتاجه", "عايز", "عاوز", "محتاج", "اقترح", "رشح", "انصحني", "سمحت", "عندكم", "عندكو", "منتج", "منتجات", "هديه", "سعر", "بكم", "كم", "اقل", "تحت", "لحد", "ريال", "درهم", "جنيه", "دينار", "ممكن", "لو", "سمحتي", "اقترحي", "رشحي", "انصحيني", "افضل", "احسن", "شنو", "ايش", "وش", "ايه", "شو", "هذا", "هذه", "ده", "دي", "لي", "لها", "the", "for", "and"]);
-const words = (text: string) => normalize(text).split(" ").filter((w) => w.length >= 2 && !STOP.has(w) && !/^\d+$/.test(w)).map((w) => w.replace(/^(?:ال|لل|بال|وال)(?=\p{L}{3,})/u, ""));
-
 /**
- * The published products that best match what the shopper asked for, within her budget. Order: words shared with the
- * title, then the sections her need points to, then the store's own ranking (the order the list arrives in).
- * An empty list means nothing published fits; the assistant must say so and never invent a product.
+ * The published products that best answer what the shopper asked for, within the budget: the shortlist the paid model
+ * chooses from, and the free answer's cards. The rules are in finder.ts (a need in her own words, the main product
+ * before its accessories, gifts by person, nothing rather than a wrong product). An empty list means nothing fits.
  */
-export function searchProducts(question: string, products: readonly AssistantProduct[], minorDigits: number, limit = 6): AssistantProduct[] {
-  const { max_minor, min_minor } = parseBudget(question, minorDigits);
-  const q = normalize(question), want = [...new Set(words(question))];
-  // A need word must be a whole word (optional "و" / "ال" / "لل" / "بال" before, at most two letters after):
-  // "الم" must not match inside "المطبخ".
-  const sections = new Set(NEED_SECTIONS.filter(([re]) => new RegExp("(?:^|\\s)و?(?:ال|لل|بال)?(?:" + re.source + ")(?=\\p{L}{0,2}(?:\\s|$))", "u").test(q)).flatMap(([, s]) => s));
-  const same = (a: string, b: string) => a === b || (a.length >= 4 && b.length >= 4 && Math.abs(a.length - b.length) <= 2 && (a.startsWith(b) || b.startsWith(a)));
-  const inBudget = products.map((p, i) => ({ p, i })).filter((x) => (max_minor === undefined || x.p.price_minor <= max_minor) && (min_minor === undefined || x.p.price_minor >= min_minor));
-  const scored = inBudget.map(({ p, i }) => {
-    const title = words(p.title);
-    const matched = want.map((w) => title.some((t) => same(t, w)));
-    const hits = matched.filter(Boolean).length;
-    // Precision first: the thing she named (her first meaningful word) must be in the title, or most of her words must be.
-    const named = hits > 0 && (matched[0] || hits / want.length >= 0.6);
-    return { p, i, hits: named ? hits : 0, inSection: p.category !== null && sections.has(p.category) };
-  });
-  const byName = scored.filter((x) => x.hits > 0);
-  // Products that match by name win. Only when nothing does, the sections her need points to are offered (a gift for
-  // a mother names no product), and a bare budget ("anything under 100") lists the store's own top picks in that range.
-  const pool = byName.length ? byName : scored.filter((x) => x.inSection || (!want.length && !sections.size && (max_minor !== undefined || min_minor !== undefined)));
-  return pool.sort((a, b) => b.hits - a.hits || Number(b.inSection) - Number(a.inSection) || a.i - b.i).slice(0, limit).map((x) => x.p);
+export function searchProducts<P extends AssistantProduct>(question: string, products: readonly P[], minorDigits: number, limit = 6): P[] {
+  return findProducts(question, products, minorDigits, limit).products;
 }
 
 /** How each store's currency is written for a shopper (the same labels the price tags use). */

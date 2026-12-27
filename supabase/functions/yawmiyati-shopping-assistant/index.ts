@@ -54,7 +54,7 @@ function parseProducts(rows: unknown, market: AssistantMarket): AssistantProduct
       const sale = Number.isSafeInteger(r.sale_price_minor) && (r.sale_price_minor as number) > 0 && typeof r.sale_ends_at === "string" && Date.parse(r.sale_ends_at) > now;
       return { slug: r.slug as string, title: r.title as string, price_minor: shownPrice(market, sale ? r.sale_price_minor as number : Number(r.price_minor)),
         category: Array.isArray(r.approved_category_slugs) && typeof r.approved_category_slugs[0] === "string" ? r.approved_category_slugs[0] : null,
-        offer: r.offer === true, is_bundle: r.kind === "bundle", is_new: r.is_new === true };
+        offer: r.offer === true, is_bundle: r.kind === "bundle", is_new: r.is_new === true, ...(r.not_featured === true ? { not_featured: true } : {}) };
     });
 }
 

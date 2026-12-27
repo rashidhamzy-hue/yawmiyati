@@ -6,7 +6,7 @@ import {useEffect,useRef,useState,type FormEvent} from "react";
 import {Check,MessageCircle,Plus,Send,ShieldCheck,X} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
-import {assistantAnswer,assistantNeedsProducts,countryName,humanLink,marketGreeting,type AssistantLink,type AssistantMessage} from "@/lib/store/shop-assistant";
+import {assistantAnswer,assistantNeedsProducts,countryName,effectiveQuestion,humanLink,marketGreeting,nextContext,startingQuestions,type AssistantContext,type AssistantLink,type AssistantMessage} from "@/lib/store/shop-assistant";
 import {assistantCopy} from "@/lib/store/assistant-copy";
 import {ASSISTANT_EVENT} from "@/lib/store/assistant-open";
 import {scrollBehavior,trapTab} from "@/lib/store/a11y";
@@ -48,8 +48,24 @@ function ProductCard({item,market,primary}:{item:PublicListing;market:MarketCode
  return <li className="flex items-center gap-3 rounded-card border border-border bg-card p-2" data-assistant-product={item.slug}>
   <a href={`/${market}/p/${encodeURIComponent(item.slug)}`} className="h-14 w-14 flex-none overflow-hidden rounded-card bg-surface" tabIndex={-1} aria-hidden="true">{item.image&&<img src={productMediaPath(item.image,360)} alt="" width={56} height={56} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>}</a>
   <div className="min-w-0 flex-1"><a href={`/${market}/p/${encodeURIComponent(item.slug)}`} className="flex min-h-11 items-center text-note font-medium leading-5 hover:underline"><span className="line-clamp-2">{item.title}</span></a>
-   <p className="mt-0.5 text-xs"><span className="ym-price text-sm">{formatShown(item.price_minor,market)}</span>{hint&&<span className="ms-2 text-muted-foreground">{hint}</span>}</p></div>
+   <p className="mt-0.5 text-xs"><span className="ym-price text-sm">{formatShown(item.price_minor,market)}</span></p>{hint&&<p className="text-2xs leading-4 text-muted-foreground">{hint}</p>}</div>
   <button type="button" onClick={add} disabled={added} aria-label={(added?copy.added:copy.addToCart)+": "+item.title} className={"btn-icon disabled:opacity-100 "+(added?"bg-success/10 text-success hover:bg-success/10":primary?"bg-primary text-primary-foreground hover:bg-primary-hover":"border border-border")}>{added?<Check className="h-5 w-5" aria-hidden="true"/>:<Plus className="h-5 w-5" strokeWidth={2.2} aria-hidden="true"/>}</button>
+ </li>;
+}
+/** Two products side by side: picture, name, price and "add to cart" for each. Published facts only. */
+function Compare({pair,market}:{pair:readonly PublicListing[];market:MarketCode}){
+ const copy=assistantCopy(market);
+ return <ul className="mt-3 grid grid-cols-2 gap-2" data-assistant-compare="">{pair.map(item=><CompareCard key={item.listing_id} item={item} market={market} priceLabel={copy.comparePrice}/>)}</ul>;
+}
+function CompareCard({item,market,priceLabel}:{item:PublicListing;market:MarketCode;priceLabel:string}){
+ const copy=assistantCopy(market),[added,setAdded]=useState(false),href=`/${market}/p/${encodeURIComponent(item.slug)}`;
+ const add=()=>{addToCart(market,{kind:"item",listing_id:item.listing_id,slug:item.slug,title:item.title,image:item.image??null,quantity:1});setAdded(true);
+  track("add_to_cart",{market,slug:item.slug,quantity:1,value_minor:String(listingShown(item)),source:"assistant"});};
+ return <li className="flex min-w-0 flex-col rounded-card border border-border bg-card p-2" data-assistant-product={item.slug}>
+  <a href={href} className="block aspect-square overflow-hidden rounded-card bg-surface" tabIndex={-1} aria-hidden="true">{item.image&&<img src={productMediaPath(item.image,360)} alt="" width={160} height={160} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>}</a>
+  <a href={href} className="mt-2 flex min-h-11 items-start text-note font-medium leading-5 hover:underline"><span className="line-clamp-3">{item.title}</span></a>
+  <p className="mb-2 mt-1 text-xs text-muted-foreground">{priceLabel}: <span className="ym-price text-sm text-foreground">{formatShown(item.price_minor,market)}</span></p>
+  <button type="button" onClick={add} disabled={added} className={"btn-compact mt-auto w-full gap-1 whitespace-nowrap px-1 text-xs disabled:opacity-100 "+(added?"btn-outline text-success":"btn-primary")}>{added?<Check className="h-4 w-4" aria-hidden="true"/>:<Plus className="h-4 w-4" aria-hidden="true"/>}{added?copy.added:copy.addToCart}</button>
  </li>;
 }
 const Links=({links}:{links:readonly AssistantLink[]})=><p className="mt-2 flex flex-wrap gap-x-4 text-note">{links.map(l=><a key={l.href} href={l.href} {...(l.external?{target:"_blank",rel:"noopener noreferrer"}:{})} className="ym-link text-note">{l.label}</a>)}</p>;
@@ -60,6 +76,9 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  const [messages,setMessages]=useState<AssistantMessage[]>([{role:"assistant",text:marketGreeting(market)}]);
  const [draft,setDraft]=useState(""),[busy,setBusy]=useState(false);
  const scrollRef=useRef<HTMLDivElement>(null),inputRef=useRef<HTMLInputElement>(null),abortRef=useRef<AbortController|null>(null),queued=useRef("");
+ // What a follow-up («والثاني كم سعره؟», «في أرخص؟») is about: the cards last shown and the product question last asked.
+ // Kept in this tab only, never sent anywhere and gone when the page is left.
+ const context=useRef<AssistantContext>(null);
  // What the assistant recommends from: this page's rows when it has them; else, for each question that may be answered
  // with products, only the products that answer it, asked from the store ("assistant" view, 26 Dec 2026; before: the whole
  // released catalogue, read when the assistant was opened). Nothing is fetched until the shopper opens the assistant, a
@@ -68,7 +87,12 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  const offers=useStoreOffers(market,live);
  // The sections the assistant names are the ones the store lists (the header and the home strip show the same ones).
  const listed=useListedSections(market);
- useEffect(()=>{const el=scrollRef.current;if(el&&typeof el.scrollTo==="function")el.scrollTo({top:el.scrollHeight,behavior:scrollBehavior()});},[messages,busy]);
+ // A new answer is brought into view from its start: the shopper's own question goes to the top of the box when the answer
+ // is taller than what is left (four cards, a comparison); a short answer simply ends at the bottom.
+ useEffect(()=>{const el=scrollRef.current;if(!el||typeof el.scrollTo!=="function")return;
+  const asked=el.querySelectorAll<HTMLElement>("[data-assistant-message=visitor]"),last=asked[asked.length-1];
+  const from=last?last.getBoundingClientRect().top-el.getBoundingClientRect().top+el.scrollTop-8:0;
+  el.scrollTo({top:last&&el.scrollHeight-from>el.clientHeight?from:el.scrollHeight,behavior:scrollBehavior()});},[messages,busy]);
  // Focus goes into the sheet when it opens and back to where it was (the tab-bar button, the product link) when it closes.
  const opener=useRef<HTMLElement|null>(null),sheetRef=useRef<HTMLElement>(null);
  useEffect(()=>{
@@ -90,26 +114,27 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  },[open]);
  useEffect(()=>()=>abortRef.current?.abort(),[]);
  useEffect(()=>{document.body.classList.toggle("yawmiyati-assistant-open",open);return()=>document.body.classList.remove("yawmiyati-assistant-open");},[open]);
- useEffect(()=>{setMessages([{role:"assistant",text:marketGreeting(market)}]);setDraft("")},[market]);
- async function send(value:string,source:"typed"|"suggestion"|"page"="typed"){
+ useEffect(()=>{setMessages([{role:"assistant",text:marketGreeting(market)}]);setDraft("");context.current=null;},[market]);
+ async function send(value:string,source:"typed"|"suggestion"|"page"|"option"="typed",shownAs?:string){
   const question=value.trim();
   if(!question||busy||question.length>500)return;
   const history=messages.slice(-6);
   const controller=new AbortController();abortRef.current?.abort();abortRef.current=controller;
   setBusy(true);setDraft("");
-  setMessages(prev=>[...prev.slice(-15),{role:"visitor",text:question}]);
+  setMessages(prev=>[...prev.slice(-15),{role:"visitor",text:shownAs??question}]);
+  const ctx=context.current;
   // The free, exact answer first; the paid model only improves product advice and is never needed for policies.
   // The open product page's facts count only while that page is on screen.
   const page=assistantPage(),onPage=page&&decodeURIComponent(window.location.pathname).endsWith("/p/"+page.slug)?page:null;
   let rows:readonly PublicListing[]=products,stocked=products.length>0;
-  if(!products.length&&!previewCatalogActive()&&assistantNeedsProducts(question,market,onPage)){
+  if(!products.length&&!previewCatalogActive()&&assistantNeedsProducts(question,market,onPage,ctx)){
    // A failed read is "no products to show": the answer then says so honestly, as it did while the catalogue was unread.
-   try{const view=await readCatalogView(market,"assistant",{q:question},{kept:true});rows=view.rows;stocked=view.stocked;}catch{/* answered without products */}
+   try{const view=await readCatalogView(market,"assistant",{q:effectiveQuestion(question,market,ctx)},{kept:true});rows=view.rows;stocked=view.stocked;}catch{/* answered without products */}
    if(controller.signal.aborted)return;
   }
-  const local=assistantAnswer(question,market,rows,offers.free_delivery?.threshold_minor??null,onPage,listed.map(s=>s.name),stocked);
-  let answer:AssistantMessage={role:"assistant",text:local.text,products:local.products,links:local.links},paid=false;
-  if(apiEnabled&&!previewCatalogActive()&&(local.intent==="products"||local.intent==="other")){
+  const local=assistantAnswer(question,market,rows,offers.free_delivery?.threshold_minor??null,onPage,listed.map(s=>s.name),stocked,ctx);
+  let answer:AssistantMessage={role:"assistant",text:local.text,products:local.products,links:local.links,...(local.options?{options:local.options}:{}),...(local.compare?{compare:local.compare}:{}),...(local.addSlug?{addSlug:local.addSlug}:{})},paid=false;
+  if(apiEnabled&&!previewCatalogActive()&&(local.intent==="products"||local.intent==="other")&&!local.options&&!local.compare){
    try{
     const pageTitle=(productPage??/\/(p|set)\/[^/]+\/?$/.test(window.location.pathname))?document.querySelector("main h1")?.textContent??null:null;
     const server=await requestAssistance(question,market,history,pageTitle,AbortSignal.any([controller.signal,AbortSignal.timeout(15000)]));
@@ -126,6 +151,7 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
   if(controller.signal.aborted)return;
   // What was asked is never sent to analytics: only the kind of question and whether products were found.
   track("assistant_answer",{market,intent:local.intent,products:answer.products?.length??0,paid,source});
+  context.current=nextContext(ctx,question,{...local,products:answer.products??[]});
   setMessages(prev=>[...prev.slice(-15),answer]);setBusy(false);
  }
  // Other parts of the page can open the assistant, optionally with a first question (product page, empty search).
@@ -141,14 +167,16 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  return <div dir="rtl" data-shopping-assistant="" data-open={open?"":undefined} className="z-[70] sm:fixed sm:bottom-6 sm:end-6" onKeyDown={e=>{if(!open)return;if(e.key==="Escape")setOpen(false);else trapTab(e,e.currentTarget);}}>
   {open&&<section ref={sheetRef} role="dialog" aria-label={copy.title} aria-modal="true" className="ym-assistant-sheet flex flex-col overflow-hidden bg-card sm:mb-3 sm:h-[min(74dvh,580px)] sm:max-h-[calc(100dvh-5rem)] sm:w-[min(calc(100vw-24px),390px)] sm:rounded-media sm:border sm:border-border sm:shadow-lift">
    <header className="flex shrink-0 items-center gap-3 bg-blush px-4 py-3 text-foreground"><span className="grid h-11 w-11 place-items-center rounded-card bg-card text-primary"><MessageCircle className="h-6 w-6" aria-hidden="true"/></span><div className="min-w-0 flex-1"><h2 className="text-base font-extrabold">{copy.title}</h2><p className="mt-0.5 text-xs text-muted-foreground">{copy.subtitle(countryName(market))}</p></div><button type="button" onClick={()=>setOpen(false)} className="btn-icon bg-card hover:text-primary" aria-label={copy.closeDialog} data-assistant-close=""><X className="h-5 w-5" aria-hidden="true"/></button></header>
-   <div className="flex items-center gap-2 border-b px-4 py-3 text-2xs leading-5 text-muted-foreground"><ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true"/>{copy.privacy}</div>
+   <div className="flex items-center gap-2 border-b px-4 py-3 text-2xs leading-5 text-muted-foreground [@media(max-height:560px)]:hidden"><ShieldCheck className="h-4 w-4 shrink-0 text-primary" aria-hidden="true"/>{copy.privacy}</div>
    <div ref={scrollRef} tabIndex={-1} aria-live="polite" aria-relevant="additions" className="flex-1 space-y-4 overflow-y-auto px-4 py-5">
-    {messages.map((m,i)=><div key={i} className={"flex "+(m.role==="visitor"?"justify-start":"justify-end")}><div className={"max-w-[92%] rounded-card px-4 py-3 text-sm leading-7 "+(m.role==="visitor"?"rounded-ss-control bg-primary text-primary-foreground":"rounded-se-control bg-muted text-foreground")}>
+    {messages.map((m,i)=><div key={i} data-assistant-message={m.role} className={"flex "+(m.role==="visitor"?"justify-start":"justify-end")}><div className={"max-w-[92%] rounded-card px-4 py-3 text-sm leading-7 "+(m.role==="visitor"?"rounded-ss-control bg-primary text-primary-foreground":"rounded-se-control bg-muted text-foreground")}>
      <p className="whitespace-pre-wrap">{m.text}</p>
-     {m.products&&m.products.length>0&&<ul className="mt-3 space-y-2">{m.products.map(p=><ProductCard key={p.listing_id} item={p} market={market} primary={m.addSlug===p.slug||m.products!.length===1}/>)}</ul>}
+     {m.compare&&m.compare.length===2&&<Compare pair={m.compare} market={market}/>}
+     {m.products&&m.products.length>0&&!(m.compare&&m.compare.length===2)&&<ul className="mt-3 space-y-2">{m.products.map(p=><ProductCard key={p.listing_id} item={p} market={market} primary={m.addSlug===p.slug||m.products!.length===1}/>)}</ul>}
      {m.links&&m.links.length>0&&<Links links={m.links}/>}
+     {m.options&&m.options.length>0&&i===messages.length-1&&<div className="mt-3 flex flex-wrap gap-2" data-assistant-options="">{m.options.map(o=><button key={o.label} type="button" disabled={busy} onClick={()=>{scrollRef.current?.focus({preventScroll:true});void send(o.question,"option",o.label);}} className="ym-option ym-option-on h-auto min-h-11 whitespace-normal border-primary/20 bg-card py-2 text-note font-bold hover:border-primary">{o.label}</button>)}</div>}
     </div></div>)}
-    {messages.length===1&&<div className="grid gap-2">{copy.suggestions.map(s=><button key={s} type="button" disabled={busy} onClick={()=>{scrollRef.current?.focus({preventScroll:true});void send(s,"suggestion");}} className="ym-option ym-option-on h-auto w-fit justify-start whitespace-normal border-primary/20 py-2 text-start text-note font-bold hover:border-primary">{s}</button>)}</div>}
+    {messages.length===1&&<div className="grid gap-2">{startingQuestions(market,listed.map(s=>s.slug)).map(s=><button key={s} type="button" disabled={busy} onClick={()=>{scrollRef.current?.focus({preventScroll:true});void send(s,"suggestion");}} className="ym-option ym-option-on h-auto w-fit justify-start whitespace-normal border-primary/20 py-2 text-start text-note font-bold hover:border-primary">{s}</button>)}</div>}
     {busy&&<p role="status" className="text-xs text-muted-foreground">{copy.thinking}</p>}
    </div>
    <form onSubmit={submit} className="flex shrink-0 items-center gap-2 border-t bg-card p-3"><input ref={inputRef} aria-label={copy.inputLabel} value={draft} onChange={e=>setDraft(e.target.value)} maxLength={500} placeholder={copy.placeholder} enterKeyHint="send" className="field min-w-0 flex-1 text-base sm:text-sm" readOnly={busy} aria-busy={busy||undefined}/><button type="submit" aria-label={copy.sendLabel} disabled={busy||!draft.trim()} className="btn-icon bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-40"><Send className="h-5 w-5 -scale-x-100" aria-hidden="true"/></button></form>
