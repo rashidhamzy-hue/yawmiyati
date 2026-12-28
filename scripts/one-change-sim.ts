@@ -340,7 +340,9 @@ await change("Product removed", "GONE", edit("GONE", null), { kinds: ["gone"], s
   await sql("update public.taager_sync_batches set completed_at = completed_at - interval '3 days', imported_at = imported_at - interval '3 days' where market = $1", [S]); await ok(Number((await why())["old_sync"]) >= 72, "an old sync is told"); await sql("update public.taager_sync_batches set completed_at = completed_at + interval '3 days', imported_at = imported_at + interval '3 days' where market = $1", [S]);
   await ok((await sql("select has_function_privilege('anon', 'public.taager_in_sync(text,timestamptz)', 'execute') or has_function_privilege('authenticated', 'public.taager_sync_check(text,timestamptz)', 'execute') or has_function_privilege('anon', 'public.owner_sync_state()', 'execute') or has_table_privilege('authenticated', 'public.taager_sync_checks', 'select') as open"))[0]!["open"] === false, "only the owner reads it");
   await ok((await call<Row[]>("owner_sync_state", {}, "00000000-0000-4000-8000-0000000000ff")).length === 0, "a stranger gets nothing");
-  await sql("update public.taager_sync_checks set checked_at = now() - interval '2 hours'"); await call("taager_after_sync_tick", { p_now: new Date(new Date().setUTCHours(12, 0, 0, 0)).toISOString() }); await ok((await sql("select 1 from public.taager_sync_checks where market = $1 and checked_at > now() - interval '119 minutes' or checked_at < now() - interval '3 hours'", [S])).length === 1 || new Date().getUTCHours() === 10, "looked at again every hour");
+  // Everything by one pretend noon: measured against the real clock this step failed after 13:00 UTC.
+  const noon = new Date(new Date().setUTCHours(12, 0, 0, 0)).toISOString(); await sql("update public.taager_sync_checks set checked_at = $1::timestamptz - interval '2 hours'", [noon]); await call("taager_after_sync_tick", { p_now: noon });
+  await ok((await sql("select 1 from public.taager_sync_checks where market = $1 and checked_at = $2::timestamptz", [S, noon])).length === 1, "looked at again every hour");
 }
 
 slow(); await close(); console.log(JSON.stringify({ store: S, checks, failures, table } satisfies Result)); process.exit(0);

@@ -15,8 +15,8 @@ UptimeRobot's [pricing page](https://uptimerobot.com/pricing/) and [help page on
 | Alert by e-mail | yes | yes |
 | **Alert on Telegram** | **no** | yes |
 
-**Suggestion:** begin with Free and e-mail alerts. Telegram needs Solo, which costs money: your decision. Our own bot already tells you on Telegram about a store that shows nothing; only an
-outage of Supabase or of the whole site needs UptimeRobot.
+**Decided by the owner on 28 December 2026: Free, with alerts by e-mail.** Our own bot tells you on Telegram about a store that shows nothing; an outage of Supabase or of
+the whole site comes by e-mail from UptimeRobot. So use an address whose mail your phone shows at once.
 
 ## The seven monitors
 
@@ -43,9 +43,7 @@ Labels can differ a little; UptimeRobot changes them.
 2. **Monitoring** → **New monitor** → type **HTTP / website monitoring**.
 3. Paste the address, type the name, interval **5 minutes**, tick **E-mail** under the alerts → **Create monitor**. Repeat for all seven.
 4. Open "Health": it must be green ("Up").
-5. Only with Solo: **Integrations** → **Telegram** → **Add** → follow the link → press **Start** in Telegram. Choose "Down" and "Up". Then open each monitor → **Edit** → tick Telegram.
-   This is UptimeRobot's own bot, not ours.
-6. Test it once: make an eighth monitor with the address `https://DOMAIN/api/health/test-alarm`. That page does not exist, so the alarm must come within about 10 minutes. Then delete it.
+5. Test it once: make an eighth monitor with the address `https://DOMAIN/api/health/test-alarm`. That page does not exist, so the alarm must come within about 10 minutes. Then delete it.
 
 ## Reading the health address
 

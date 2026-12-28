@@ -19,6 +19,8 @@ Never kept: card details (none are asked), the internet address. Claude can read
 
 ## The nightly clean-up, OFF
 
+**The owner decided on 28 December 2026: it stays off for now.**
+
 `supabase/migrations/20270107093000_customer_data.sql` and `supabase/functions/_shared/learn/forget-customers.ts`. It runs inside the nightly run of each store.
 
 1. It takes orders that were **delivered, refused, returned, never answered or cancelled more than 180 days ago**, at most 40 per store and night. An order that is still under way is never touched, however old.

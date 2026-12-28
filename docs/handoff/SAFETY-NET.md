@@ -63,6 +63,11 @@ Then open `/api/health` and `/api/health/orders` once. No new workflow is needed
 
 Three existing SQL tests expected the old rule (everything hidden late, ads stopped at 72 hours) and now expect the new one: `ads-stock`, `owner-channel`, `product-page-status`. No test was removed or skipped.
 
+Three simulation files (check `ads-month`):
+- `ads-month-sim.ts` jumped the clock two days without a sync, so the ads now paused, rightly. The pretend owner syncs after each jump.
+- `one-change-sim.ts` failed after 13:00 UTC on any branch: it mixed the real clock with a pretend noon. **833 has the same fault until this is merged**: a red `ads-month` there in the afternoon with "looked at again every hour" is only that.
+- `local-db/sim-db.ts` is the same file as in 836 (commit fcde5c1): Bun sometimes read a picture as program text.
+
 ## Not proven
 
 - Anything on the real database, the real order sites, real Telegram and real ad accounts.

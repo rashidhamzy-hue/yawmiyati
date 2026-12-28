@@ -1,8 +1,12 @@
 // What the made-up Taager tests share (taager-deals-sim.ts, one-change-sim.ts): a throw-away copy of the local test database
 // (scripts/local-db/run.sh up), called as the service role, as a visitor or as the signed-in owner. No network, no secret.
-import { SQL } from "bun";
+import { SQL, plugin } from "bun";
 import type { Db } from "../../supabase/functions/_shared/brain/db.ts";
 import type { Market } from "../../supabase/functions/_shared/brain/markets.ts";
+
+// A picture is only its path here. Left to itself Bun 1.3.14 sometimes (about one start in three) reads a .jpg that a storefront file imports as
+// program text and stops: "Expected ; but found" in src/assets/p1.jpg. Set before a test loads the storefront's code.
+plugin({ name: "pictures-are-paths", setup: (b) => { b.onLoad({ filter: /\.(?:jpe?g|png|webp|avif|gif)$/ }, (x) => ({ loader: "js", contents: `export default ${JSON.stringify(x.path)};` })); } });
 
 export type Row = Record<string, any>;
 export const STORES = ["sa", "ae", "om", "eg", "iq"] as const, COUNTRY = { sa: "SAU", ae: "ARE", om: "OMN", eg: "EGY", iq: "IRQ" } as const;
