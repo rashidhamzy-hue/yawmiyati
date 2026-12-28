@@ -138,7 +138,7 @@ describe.each(BOTH)("the same numbers everywhere: %s, delivery in the prices: %s
    const node=productNode(m,row,null,free)!,rate=Number((node.offers.shippingDetails as unknown as {shippingRate:{value:string}}).shippingRate.value);
    expect(Number(node.offers.price)+rate).toBeCloseTo(pay/unit,3);
    for(const feed of [merchantFeedXml,metaFeedXml]){
-    const xml=await feed(m,async()=>[row],async()=>free);
+    const xml=await feed(m,async()=>[row],async()=>free,async()=>[]);
     const n=(re:RegExp)=>Number(re.exec(xml)![1]);
     expect(n(/<g:price>([\d.]+) \w+<\/g:price>/)).toBeCloseTo(Number(node.offers.price),3);
     expect(n(/<g:shipping>.*?<g:price>([\d.]+) /)).toBeCloseTo(rate,3);

@@ -124,7 +124,7 @@ describe("one number everywhere",()=>{
  it("card, search, section, feeds and structured data show the product page's price",async()=>{
   for(const m of MARKETS){
    const rows=catalogue(m);expect(rows.length).toBeGreaterThan(20);
-   const digits=m==="om"||m==="iq"?1000:100,google=await merchantFeedXml(m,async()=>rows,async()=>1),meta=await metaFeedXml(m,async()=>rows,async()=>1);
+   const digits=m==="om"||m==="iq"?1000:100,google=await merchantFeedXml(m,async()=>rows,async()=>1,async()=>[]),meta=await metaFeedXml(m,async()=>rows,async()=>1,async()=>[]);
    for(const row of rows.slice(0,25)){
     const shown=listingShown(row);
     expect(roundUp(m,Number(shown))).toBe(Number(shown));

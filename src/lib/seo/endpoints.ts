@@ -17,7 +17,7 @@ import {marketIdentity} from "@/lib/store/market-identity";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {SEO_EDITORIAL_SLUGS,planCategorySeo} from "@/lib/store/seo-planning";
 import {fetchPublicCatalog,type PublicListing} from "@/lib/store/public-catalog";
-import {readStoreOffers} from "@/lib/store/store-offers";
+import {readStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
 import {listedSections,sectionCounts} from "@/lib/store/sections";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
 import {productMediaPath} from "@/lib/store/product-media";
@@ -103,6 +103,9 @@ const defaultSets:SetReader=async market=>(await readStoreOffers(market,seoReque
 /** The store's live free-delivery amount in minor units, or null while it has none. */
 export type FreeFromReader=(market:MarketCode)=>Promise<number|null>;
 const defaultFreeFrom:FreeFromReader=async market=>(await readStoreOffers(market,seoRequest())).free_delivery?.threshold_minor??null;
+/** The owner-approved sets with their prices, for the feeds: a set's events carry the set's own slug, so it needs its own item. */
+export type FeedSetReader=(market:MarketCode)=>Promise<StoreBundle[]>;
+const defaultFeedSets:FeedSetReader=async market=>(await readStoreOffers(market,seoRequest())).bundles;
 /** Throws CatalogUnavailable when the read fails (a store without sets answers an empty list). */
 async function releasedSets(read:SetReader,market:MarketCode):Promise<string[]>{
  let slugs:string[];
@@ -182,7 +185,7 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
 }
 
 /** One feed item, or null when the product has no picture of its own yet (a feed never carries a placeholder). */
-function feedItem(market:MarketCode,row:PublicListing,idOf:(slug:string)=>string,freeFrom:number|null):string|null{
+function feedItem(market:MarketCode,row:PublicListing,freeFrom:number|null):string|null{
  if(!row.image)return null;
  const facts=commerceFacts[market],currency=markets[market].currency,digits=markets[market].minorDigits;
  const url=marketUrl(market,productSuffix(row.slug)!),on=deliveredOn(market),price=(minor:string)=>`${minorToDecimal(String(shownMinor(market,minor)),digits)} ${currency}`;
@@ -196,36 +199,59 @@ function feedItem(market:MarketCode,row:PublicListing,idOf:(slug:string)=>string
   :`<g:price>${price(row.price_minor)}</g:price>`;
  // No brand unless the product page confirmed the maker (verified-brand.ts); the store's name is never a brand.
  const brand=verifiedBrand(row);
- return `<item><g:id>${xmlEscape(idOf(row.slug))}</g:id><title>${xmlEscape(row.title.trim().slice(0,150))}</title>`+
+ return `<item><g:id>${xmlEscape(row.slug)}</g:id><title>${xmlEscape(row.title.trim().slice(0,150))}</title>`+
   `<description>${xmlEscape(row.title.trim())}</description><link>${xmlEscape(url)}</link>`+
   `<g:image_link>${xmlEscape(SITE_ORIGIN+productMediaPath(row.image))}</g:image_link>`+sale+
   `<g:availability>in_stock</g:availability><g:condition>new</g:condition>${brand?`<g:brand>${xmlEscape(brand)}</g:brand>`:""}<g:identifier_exists>no</g:identifier_exists>`+
   (sectionName?`<g:product_type>${xmlEscape(sectionName)}</g:product_type>`:"")+
   (row.kind==="bundle"?`<g:is_bundle>yes</g:is_bundle>`:"")+shipping+`</item>`;
 }
-async function feedXml(market:MarketCode,read:CatalogReader,idOf:(slug:string)=>string,readFree:FreeFromReader):Promise<string>{
+/** A set as the offers page sells it: only while every product in it is on sale and it costs less than its parts (StoreOffersPage `resolveSets`). */
+function setItem(market:MarketCode,set:StoreBundle,rows:readonly PublicListing[],freeFrom:number|null):string|null{
+ const parts=set.items.flatMap(i=>{const row=rows.find(r=>r.listing_id===i.listing_id);return row?[{row,quantity:i.quantity}]:[];}),image=parts[0]?.row.image;
+ if(!image||parts.length!==set.items.length||!SET_SLUG.test(set.slug)||set.slug.startsWith("sim-")||set.slug.includes("demo")||parts.reduce((s,p)=>s+Number(p.row.price_minor)*p.quantity,0)<=set.price_minor)return null;
+ const digits=markets[market].minorDigits,currency=markets[market].currency,money=(minor:number)=>minorToDecimal(String(minor),digits)+" "+currency;
+ const fee=deliveredOn(market)?0:deliveryCharge(market,set.price_minor,freeFrom).fee_minor;
+ return `<item><g:id>${xmlEscape(set.slug)}</g:id><title>${xmlEscape(set.title.slice(0,150))}</title><description>${xmlEscape(set.tagline??set.title)}</description><link>${xmlEscape(marketUrl(market,"/set/"+set.slug))}</link>`+
+  `<g:image_link>${xmlEscape(SITE_ORIGIN+productMediaPath(image))}</g:image_link><g:price>${money(Number(shownMinor(market,set.price_minor)))}</g:price><g:availability>in_stock</g:availability><g:condition>new</g:condition>`+
+  `<g:identifier_exists>no</g:identifier_exists><g:is_bundle>yes</g:is_bundle><g:shipping><g:country>${commerceFacts[market].countryCode}</g:country><g:price>${fee?money(fee):"0 "+currency}</g:price></g:shipping></item>`;
+}
+/**
+ * One catalogue file per store, the same products and the same figures for every platform. The public catalogue holds only
+ * what is on sale and in stock (a product out of stock leaves it the same night), and an item's id is the product slug:
+ * exactly the content id every Pixel, server event and Google Analytics sends (`ads-event.ts`), so a platform can match an
+ * event to a product. src/test/tracking-feeds.test.ts compares the two.
+ */
+async function feedXml(market:MarketCode,read:CatalogReader,readFree:FreeFromReader,readFeedSets:FeedSetReader):Promise<string>{
  const id=marketIdentity[market];
  // The store's live free-delivery amount. A failed read is a failed file (503): the feed never states a fee the cart does not charge.
- const [rows,freeFrom]=await Promise.all([released(read,market),readFree(market).catch(()=>{throw new CatalogUnavailable(market,"offers");})]);
- const items=rows.map(row=>feedItem(market,row,idOf,freeFrom)).filter(Boolean);
+ const failed=()=>{throw new CatalogUnavailable(market,"offers");};
+ const [rows,freeFrom,sets]=await Promise.all([released(read,market),readFree(market).catch(failed),readFeedSets(market).catch(failed)]);
+ const items=[...rows.map(row=>feedItem(market,row,freeFrom)),...sets.map(set=>setItem(market,set,rows,freeFrom))].filter(Boolean);
  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>`+
   `<title>${xmlEscape(brandStore(id.name))}</title><link>${marketUrl(market)}</link>`+
   `<description>${xmlEscape(metaCopy(market).feedDescription)}</description>`+items.join("")+`</channel></rss>\n`;
 }
 /**
  * Google Merchant Center feed for free shopping listings: published, in-stock products with their own picture, the
- * current price in the market's currency, and delivery as the shopper pays it.
+ * current price in the market's currency, and delivery as the shopper pays it. The id is the slug since 28 Dec 2026 (it was
+ * "sa-" + slug): no product had been submitted to Google yet, and one id has to serve the feed and the events.
  */
-export async function merchantFeedXml(market:MarketCode,read:CatalogReader=defaultCatalog,readFree:FreeFromReader=defaultFreeFrom):Promise<string>{
- return feedXml(market,read,slug=>market+"-"+slug,readFree);
+export async function merchantFeedXml(market:MarketCode,read:CatalogReader=defaultCatalog,readFree:FreeFromReader=defaultFreeFrom,readFeedSets:FeedSetReader=defaultFeedSets):Promise<string>{
+ return feedXml(market,read,readFree,readFeedSets);
 }
 /**
  * Meta catalogue feed (one catalogue per market) for dynamic and retargeting ads. The item id is the product slug:
  * exactly the content id the Pixel and the Conversions API send, so Meta can match an event to a catalogue item.
  */
-export async function metaFeedXml(market:MarketCode,read:CatalogReader=defaultCatalog,readFree:FreeFromReader=defaultFreeFrom):Promise<string>{
- return feedXml(market,read,slug=>slug,readFree);
+export async function metaFeedXml(market:MarketCode,read:CatalogReader=defaultCatalog,readFree:FreeFromReader=defaultFreeFrom,readFeedSets:FeedSetReader=defaultFeedSets):Promise<string>{
+ return feedXml(market,read,readFree,readFeedSets);
 }
+/** Snapchat and TikTok read the same Google-style file (RSS 2.0 with the g: fields). Each has its own address and its own switch. */
+export const snapchatFeedXml=metaFeedXml,tiktokFeedXml=metaFeedXml;
+/** The owner's switches for the feeds (Settings → Measuring). server.ts passes them in; without them no feed is served. */
+export type FeedSwitches=()=>Promise<{feed_google:boolean;feed_snapchat:boolean;feed_tiktok:boolean}|null>;
+const FEED={google:"feed_google",snapchat:"feed_snapchat",tiktok:"feed_tiktok"} as const;
 
 const text=(body:string,type:string,maxAge=3600)=>new Response(body,{headers:{
  "content-type":type+"; charset=utf-8","cache-control":`public, max-age=${maxAge}`,
@@ -259,11 +285,11 @@ export function storeFacts(market:MarketCode,policy:PolicyFacts|null=null){
    dont_know:a.dontKnow,nothing_fits:a.nothingFits,found:a.found(2),sections_lead:a.sectionsLead,health:a.healthAnswer}))(assistantCopy(market))};
 }
 /** Returns a response for crawler files, or null for every other path. A failed catalogue read answers 503, never a file without products. */
-export async function handleSeoRequest(request:Request,read:CatalogReader=defaultCatalog,readSets:SetReader=defaultSets,readFree:FreeFromReader=defaultFreeFrom):Promise<Response|null>{
- try{return await seoResponse(request,read,readSets,readFree);}
+export async function handleSeoRequest(request:Request,read:CatalogReader=defaultCatalog,readSets:SetReader=defaultSets,readFree:FreeFromReader=defaultFreeFrom,readSwitches:FeedSwitches=async()=>null,readFeedSets:FeedSetReader=defaultFeedSets):Promise<Response|null>{
+ try{return await seoResponse(request,read,readSets,readFree,readSwitches,readFeedSets);}
  catch(error){if(error instanceof CatalogUnavailable)return unavailable();throw error;}
 }
-async function seoResponse(request:Request,read:CatalogReader,readSets:SetReader,readFree:FreeFromReader):Promise<Response|null>{
+async function seoResponse(request:Request,read:CatalogReader,readSets:SetReader,readFree:FreeFromReader,readSwitches:FeedSwitches,readFeedSets:FeedSetReader):Promise<Response|null>{
  if(request.method!=="GET"&&request.method!=="HEAD")return null;
  const url=new URL(request.url),path=url.pathname;
  if(path==="/robots.txt")return text(robotsTxt(url.hostname),"text/plain");
@@ -278,9 +304,15 @@ async function seoResponse(request:Request,read:CatalogReader,readSets:SetReader
  }
  const sitemap=/^\/sitemaps\/(sa|ae|om|eg|iq)\.xml$/.exec(path);
  if(sitemap)return text(await marketSitemapXml(sitemap[1] as MarketCode,read,readSets),"application/xml");
- const feed=/^\/feeds\/google-(sa|ae|om|eg|iq)\.xml$/.exec(path);
- if(feed)return text(await merchantFeedXml(feed[1] as MarketCode,read,readFree),"application/xml");
+ const feed=/^\/feeds\/(google|snapchat|tiktok)-(sa|ae|om|eg|iq)\.xml$/.exec(path);
+ if(feed){
+  const on=await readSwitches().catch(()=>null);
+  // Not known is "try again", never "this feed does not exist": a platform drops a catalogue whose feed is gone.
+  if(!on)return unavailable();
+  if(!on[FEED[feed[1] as keyof typeof FEED]])return new Response("this feed is switched off\n",{status:404,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
+  return text(await feedXml(feed[2] as MarketCode,read,readFree,readFeedSets),"application/xml");
+ }
  const meta=/^\/feeds\/meta-(sa|ae|om|eg|iq)\.xml$/.exec(path);
- if(meta)return text(await metaFeedXml(meta[1] as MarketCode,read,readFree),"application/xml");
+ if(meta)return text(await metaFeedXml(meta[1] as MarketCode,read,readFree,readFeedSets),"application/xml");
  return null;
 }

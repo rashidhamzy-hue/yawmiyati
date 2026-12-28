@@ -2,7 +2,7 @@ import type {MarketCode} from "./markets";
 import {catalogConfig} from "./store-catalog";
 import type {CartLine} from "./shop-cart";
 import {toLatinDigits,type CodForm} from "./cod-checkout";
-import {getAttribution} from "@/lib/analytics/attribution";
+import {consentAnswer,getAttribution,keptClickIds} from "@/lib/analytics/attribution";
 import {offerFixturesRequested,previewCatalogActive} from "./offer-source";
 import {rememberOrderKey} from "./order-status";
 
@@ -66,7 +66,7 @@ export function orderBody(r:OrderRequest):string{
  const a=getAttribution(),touch=(t:typeof a.first)=>t?{source:t.source,medium:t.medium,campaign:t.campaign,content:t.content,click_ids:t.click_ids}:null;
  return JSON.stringify({market:r.market,event_id:r.event_id,destination:r.destination,expected_total_minor:r.expected_total_minor,
   lines:r.lines.map(l=>l.kind==="item"?{kind:"item",listing_id:l.listing_id,quantity:l.quantity}:{kind:"bundle",bundle_id:l.bundle_id,quantity:l.quantity}),
-  form:{name:r.form.name,phone:r.form.phone,city:r.form.city,address:r.form.address,notes:r.form.notes},...(r.robot?{robot:r.robot}:{}),attribution:{first:touch(a.first),last:touch(a.last)}});
+  form:{name:r.form.name,phone:r.form.phone,city:r.form.city,address:r.form.address,notes:r.form.notes},...(r.robot?{robot:r.robot}:{}),attribution:{first:touch(a.first),last:touch(a.last),click_ids:keptClickIds(),consent:typeof window==="undefined"?"unknown":consentAnswer()}});
 }
 export async function submitCodOrder(r:OrderRequest,request:typeof fetch=fetch):Promise<OrderAnswer>{
  const {origin,key}=catalogConfig;
