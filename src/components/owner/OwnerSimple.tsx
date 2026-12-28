@@ -12,7 +12,8 @@ import { OwnerAds, OwnerRates } from "@/components/owner/OwnerAds";
 import { OwnerOrderSafety } from "@/components/owner/OwnerOrderSafety";
 import { heldWhy } from "@/lib/store/held-reasons";
 import { TaagerImport } from "@/components/owner/TaagerImport";
-import { addAllBlocks, buildTasks, claudeMessage, claudeProblems, missingCount, NOT_AVAILABLE, ordersSummary, storeRow, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
+import { type SyncCheck, syncWords } from "../../../supabase/functions/_shared/owner/in-sync";
+import { addAllBlocks, ago, buildTasks, claudeMessage, claudeProblems, missingCount, NOT_AVAILABLE, ordersSummary, storeRow, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
 
 type Props = { origin: string; publicKey: string; token: string };
 type Reads = Partial<Record<MarketCode, StoreRead>>;
@@ -38,6 +39,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
   const [queues, setQueues] = useState<Partial<Record<MarketCode, OrderQuality["queue"]>>>({});
   const [loading, setLoading] = useState(true);
   const [now, setNow] = useState(() => Date.now());
+  const [checks, setChecks] = useState<SyncCheck[] | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState("");
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -64,7 +66,8 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       setReads((r) => ({ ...r, [market]: read }));
       setQueues((q) => ({ ...q, [market]: queue }));
     }
-    if (alive.current && mine === run.current) { setLoading(false); setNow(Date.now()); }
+    const compared = await pages.inSync().then((c) => (Array.isArray(c) ? c : null)).catch(() => null);
+    if (alive.current && mine === run.current) { setChecks(compared); setLoading(false); setNow(Date.now()); }
   }, [brain, pages]);
   useEffect(() => { void load(); }, [load]);
   // A finished sync changes "last sync" and what is hidden: read again at once.
@@ -156,6 +159,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
 
     <Part><section aria-labelledby="taager-sync" className={card}>
       <h2 id="taager-sync" className={heading}>Taager sync</h2>
+      {checks && checks.length > 0 && <InSync checks={checks} now={now} />}
       <TaagerImport variant="link" market="sa" origin={origin} publicKey={publicKey} token={token} />
     </section></Part>
 
@@ -193,5 +197,15 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       {settingsOpen && <OwnerAds pages={pages} />}
       {settingsOpen && <OwnerRates pages={pages} />}
     </details></Part>
+  </div>;
+}
+
+/** Do the five stores show what Taager has? The last comparison, with the reason where they do not. */
+function InSync({ checks, now }: { checks: SyncCheck[]; now: number }) {
+  const said = syncWords(checks), oldest = checks.map((c) => c.at).sort()[0];
+  return <div data-in-sync={said.ok ? "yes" : "no"} className="mt-1 text-sm">
+    <p className={said.ok ? "" : "font-semibold text-destructive"}>{said.head} <span className="text-xs font-normal text-muted-foreground">· checked {ago(oldest, now)}</span></p>
+    {said.lines.length > 0 && <ul className="mt-1 space-y-1">{said.lines.map((l) => <li key={l}>{l}</li>)}</ul>}
+    {said.claude && <p className="mt-1 text-xs text-muted-foreground">Tell Claude.</p>}
   </div>;
 }

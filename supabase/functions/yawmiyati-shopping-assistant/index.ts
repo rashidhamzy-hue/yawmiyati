@@ -103,12 +103,14 @@ Deno.serve(async (req) => {
     if (!facts) return output({ fallback: true, reason: "no_store_facts" }, 503, cors);
     if (isEval && Array.isArray(data.eval_products)) products = parseProducts(data.eval_products, market as AssistantMarket);
     else {
-      products = await cached("catalog:" + market, 120_000, async () => {
+      // The store's version is part of the key: after a change the old products and offers are not looked at again.
+      const version = String(await rpc("public_store_version", { p_store: market }).catch(() => "") ?? "");
+      products = await cached("catalog:" + market + ":" + version, 120_000, async () => {
         const all: unknown[] = [];
         for (let offset = 0; offset < 300; offset += 100) { const page = await rpc("public_catalog", { p_store: market, p_limit: 100, p_offset: offset }); if (!Array.isArray(page)) break; all.push(...page); if (page.length < 100) break; }
         return parseProducts(all, market as AssistantMarket);
       });
-      const offers = await cached("offers:" + market, 120_000, () => rpc("public_store_offers", { p_store: market }).catch(() => null));
+      const offers = await cached("offers:" + market + ":" + version, 120_000, () => rpc("public_store_offers", { p_store: market }).catch(() => null));
       if (!deliveredOn(market as AssistantMarket) && rec(offers) && rec(offers.free_delivery) && Number.isSafeInteger(offers.free_delivery.threshold_minor)) facts = { ...facts, free_delivery: { threshold_minor: offers.free_delivery.threshold_minor as number } };
     }
     if (isEval && rec(data.eval_facts) && rec(data.eval_facts.free_delivery) && Number.isSafeInteger(data.eval_facts.free_delivery.threshold_minor)) facts = { ...facts, free_delivery: { threshold_minor: data.eval_facts.free_delivery.threshold_minor as number } };

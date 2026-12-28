@@ -42,16 +42,17 @@ export type AdFacts = {
   on_sale: boolean;
   /** Left out by a caller that does not know them; the ads system always passes them. */
   stock?: "safe" | "thin" | "unknown"; picture_ok?: boolean; stopped?: boolean;
+  /** A Taager bundle with a piece we do not have on file: sold, never advertised, in every store. */ pieces_unknown?: boolean;
   /** Fewer pieces left than 14 days of expected ad orders. */ stock_short?: boolean;
   /** When Taager was last read for this product; asked for only where AD_SYNC_HOURS says so. */ sync_hours?: number | null;
 };
-export type AdReason = "not_on_sale" | "not_featured" | "flexible_profit_level" | "market_not_checked" | "check_too_old" | "dearer_than_110" | "profit_too_low" | "stock_thin" | "stock_under_14_days" | "stock_unknown" | "sync_too_old" | "picture_not_approved" | "refused_orders";
+export type AdReason = "not_on_sale" | "not_featured" | "flexible_profit_level" | "market_not_checked" | "check_too_old" | "dearer_than_110" | "profit_too_low" | "stock_thin" | "stock_under_14_days" | "stock_unknown" | "pieces_unknown" | "sync_too_old" | "picture_not_approved" | "refused_orders";
 const dearer = (ours: number, theirs: number) => ours * 10000 > theirs * AD_MAX_ABOVE_CHEAPEST_BPS;
 export function adProduct(f: AdFacts): { ok: boolean; reasons: AdReason[] } {
   const reasons: AdReason[] = [], shop = f.competitor_delivered_minor, near = (f.similar_delivered_minor ?? []).filter((x) => x > 0);
   if (!f.on_sale) reasons.push("not_on_sale");
   const hours = AD_SYNC_HOURS[f.market];
-  if (f.stock === "thin") reasons.push("stock_thin"); else if (f.stock_short) reasons.push("stock_under_14_days"); else if (f.stock === "unknown" && hours === undefined) reasons.push("stock_unknown");
+  if (f.pieces_unknown) reasons.push("pieces_unknown"); else if (f.stock === "thin") reasons.push("stock_thin"); else if (f.stock_short) reasons.push("stock_under_14_days"); else if (f.stock === "unknown" && hours === undefined) reasons.push("stock_unknown");
   if (hours !== undefined && f.sync_hours !== undefined && !(f.sync_hours !== null && f.sync_hours <= hours)) reasons.push("sync_too_old");
   if (f.picture_ok === false) reasons.push("picture_not_approved");
   if (f.not_featured) reasons.push("not_featured");

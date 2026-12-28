@@ -36,7 +36,7 @@ const api=(u,country)=>{const c=C[country],q=u.searchParams,p=Number(q.get("page
   if(q.get("query"))ns=ns.filter(n=>sku(c,n)===q.get("query"));return{json:ns.slice((p-1)*size,p*size).map(n=>row(c,n))};}
  if((m=/^\/api\/products\/(\d+)\/merchant-info(\/alternatives)?$/.exec(u.pathname))){if(m[2])return{json:[]};pages.push(c+(m[1]-1000));return{json:detail(c,country,m[1]-1000)};}
  if(u.pathname==="/api/categories")return{json:{data:Object.entries(T.cats).filter(([k,x])=>!x.secret&&!Object.values(T.cats).some(y=>(y.kids||[]).includes(Number(k)))).map(([k,x])=>({id:Number(k),name:{en:x.name},children:(x.kids||[]).map(i=>({id:i,name:{en:T.cats[i].name}}))}))}};
- if(u.pathname==="/api/list"){const of=q.get("of"),from=(p-1)*10;const ns={"best-seller":range(1,T.best),offers:[4,7],"discount-on-quantities":range(1,35),"second-in-placement":[7,8],"new-arrivals":all(),featured:all()}[of]||[];return{json:{items:ns.slice(from,from+10).map(n=>row(c,n))}};}
+ if(u.pathname==="/api/list"){const of=q.get("of"),from=(p-1)*10;const ns={"best-seller":range(1,T.best),offers:T.offers||[4,7],"discount-on-quantities":range(1,35),"second-in-placement":[7,8],"new-arrivals":all(),featured:all()}[of]||[];return{json:{items:ns.slice(from,from+10).map(n=>row(c,n))}};}
  return{json:{}};};
 const html=p=>{const[,c,,,slug,id]=p.split("/"),lists=["best-seller","offers","discount-on-quantities","second-in-placement","new-arrivals","featured"],cat=slug==="category"?T.cats[id]:null;
  return `<!doctype html><meta charset="utf-8"><body><h1>${cat?cat.name:"Taager"}</h1><a href="/${c}/explore/products/category/4">White Friday</a><button onclick="get('/api/pressed')">Add to store</button><script>
@@ -120,6 +120,10 @@ const html=p=>{const[,c,,,slug,id]=p.split("/"),lists=["best-seller","offers","d
   // The best sellers show one product where there were 25.
   hook=()=>null;T.best=1;mode="full";const v=await start(p).then(()=>end(p));ok(v.sections.sa.best_seller.state==="unsure"&&v.sections.sa.best_seller.again&&v.sections.sa.best_seller.seen===1&&v.sections.sa.best_seller.last_time===25&&!v.sections.sa.best_seller.skus.length,"a list with less than half of last time is read again, then marked not sure",{...v.sections.sa.best_seller,prices:0});
   ok((await why(p)).some(x=>/best seller: not sure, 1 of 25/.test(x)),"and the table says so",await why(p));
+  // Two offers an hour ago and none now: read again, then not sure (owner, 28 Dec 2026: "featured" in the Emirates).
+  T.best=25;T.offers=[];const z=await start(p).then(()=>end(p)),zo=z.sections.sa["list:offers"];ok(zo.state==="unsure"&&zo.again&&zo.seen===0&&zo.last_time===2&&!zo.complete,"an empty list that had two products is not sure",zo);
+  await p.evaluate(()=>new Promise((yes,no)=>{const q=indexedDB.open("ym_taager",1);q.onsuccess=()=>{const s=q.result.transaction("kv","readwrite").objectStore("kv");s.put({n:2,at:Date.now()-8*864e5},"sa:list:list:offers").onsuccess=()=>yes();};q.onerror=no;}));
+  const y=(await start(p).then(()=>end(p))).sections.sa["list:offers"];ok(y.state==="empty","after eight days an empty list is an empty list",y);T.offers=null;
   // A list stopped by server errors says so.
   T.best=25;hook=u=>u.pathname==="/api/list"&&u.searchParams.get("of")==="discount-on-quantities"&&u.searchParams.get("page")==="3"?{status:503}:null;const w=await start(p).then(()=>end(p)),x=w.sections.sa["list:discount-on-quantities"];
   ok(!x.complete&&x.stop.status===503&&log.filter(y=>/of=discount-on-quantities&page=3/.test(y.path)).length>=6,"server errors are tried again, then the status code is kept",x.stop);

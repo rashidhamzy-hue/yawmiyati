@@ -22,6 +22,8 @@ describe("the server render reads through the Worker's own copy",()=>{
   const {publicBrowserConfig}=await import("@/lib/store/staging-public-config");
   const {origin}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
   resetEdgeMemory();
+  // The store's version is a small question of its own (28 Dec 2026); the product itself is read from the database once.
+  const reads=()=>net.mock.calls.filter(([u])=>!String(u).includes("public_store_version")).length;
   const net=vi.fn(async(_input:unknown,init?:RequestInit)=>{
    if(init&&("cache" in init||"redirect" in init))throw new TypeError("not implemented");
    return Response.json({ok:1});
@@ -34,9 +36,9 @@ describe("the server render reads through the Worker's own copy",()=>{
    expect(first.headers.get("x-yawmiyati-copy")).toBe("database");
    const second=await call();
    expect(second.headers.get("x-yawmiyati-copy")).toBe("fresh");
-   expect(net).toHaveBeenCalledTimes(1);
+   expect(reads()).toBe(1);
    const other=await r("https://example.com/a",{redirect:"error"});
-   expect(other.ok).toBe(true);expect(net).toHaveBeenCalledTimes(2);
+   expect(other.ok).toBe(true);expect(reads()).toBe(2);
   }finally{vi.unstubAllGlobals();resetEdgeMemory();}
  });
  it("the product loader uses the registered reader and reads the page beside the detail",async()=>{

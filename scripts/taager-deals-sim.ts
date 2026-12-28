@@ -3,50 +3,18 @@
 // It runs in a throw-away copy of the local test database (scripts/local-db/run.sh up). No network, no secret, made-up figures.
 //   bun scripts/taager-deals-sim.ts                runs the checks
 //   bun scripts/taager-deals-sim.ts --out <file>   also writes the messages (JSON) for scripts/taager-deals-shots.cjs
-import { SQL } from "bun";
 import { writeFileSync } from "node:fs";
 import { afterSync } from "../supabase/functions/_shared/learn/after-sync.ts";
 import { loadMarketStrict } from "../supabase/functions/_shared/brain/taager-facts.ts";
 import { dailyProfit, type DailyFacts } from "../supabase/functions/_shared/brain/daily-offers.ts";
-import type { Db } from "../supabase/functions/_shared/brain/db.ts";
 import type { Market } from "../supabase/functions/_shared/brain/markets.ts";
 import { render, dayMessage, type Item, type Todo } from "../supabase/functions/_shared/channel/messages.ts";
+import { COUNTRY, STORES, minor, money, openSim } from "./local-db/sim-db.ts";
 import { importTaagerSync, parseTaagerFile, syncNotNeeded, taagerImportClient } from "../src/lib/store/taager-import.ts";
 import { preparePlaces, prepareSections, taagerPagesClient } from "../src/lib/store/taager-pages.ts";
 
-const PORT = process.env.YAW_PGPORT ?? "54329", base = `postgres://postgres@127.0.0.1:${PORT}/`, DB = "taager_deals_sim";
-const admin = new SQL(base + "postgres", { max: 1 });
-await admin.unsafe(`drop database if exists ${DB} with (force)`); await admin.unsafe(`create database ${DB} template yawmiyati`);
-const db = new SQL(base + DB, { max: 4 }), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v) as Promise<Record<string, any>[]>;
+const { sql, call, select, service, owner, asOwner, close } = await openSim("taager_deals_sim");
 let checks = 0; const ok = (yes: unknown, what: string, seen?: unknown) => { checks++; if (!yes) { console.error("FAILED: " + what, seen === undefined ? "" : JSON.stringify(seen, null, 1).slice(0, 2500)); process.exit(1); } };
-const STORES = ["sa", "ae", "om", "eg", "iq"] as const, COUNTRY = { sa: "SAU", ae: "ARE", om: "OMN", eg: "EGY", iq: "IRQ" } as const, DIGITS = { sa: 2, ae: 2, om: 3, eg: 2, iq: 3 } as const, USD = { sa: 3.75, ae: 3.6725, om: 0.3845, eg: 48, iq: 1310 } as const;
-
-// ---- the database as the service role and as the signed-in owner
-const call = async <T>(fn: string, args: Record<string, unknown>, who?: string): Promise<T> => db.begin(async (tx) => {
-  if (who) { await tx.unsafe("select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true)", [who, JSON.stringify({ sub: who, role: "authenticated" })]); }
-  const keys = Object.keys(args), v = keys.map((k) => (args[k] !== null && typeof args[k] === "object" ? JSON.stringify(args[k]) : args[k]));
-  const types = await tx.unsafe("select unnest(proargnames[1:pronargs]) as n, unnest(proargtypes::oid[])::regtype::text as t from pg_proc where proname = $1 and pronamespace = 'public'::regnamespace", [fn]) as { n: string; t: string }[], of = new Map(types.map((x) => [x.n, x.t]));
-  const cast = (k: string, i: number) => { const t = of.get(k) ?? "text"; return t.endsWith("[]") ? `(select coalesce(array_agg(x), '{}') from jsonb_array_elements_text($${i + 1}::text::jsonb) x)::${t}` : `$${i + 1}::text::${t}`; };
-  const from = `public.${fn}(${keys.map((k, i) => `${k} => ${cast(k, i)}`).join(", ")})`;
-  const set = (await tx.unsafe("select proretset from pg_proc where proname = $1 and pronamespace = 'public'::regnamespace limit 1", [fn]) as { proretset: boolean }[])[0]?.proretset;
-  const r = await tx.unsafe(set ? `select coalesce(jsonb_agg(to_jsonb(x)), '[]')::text as v from ${from} x` : `select to_jsonb(${from})::text as v`, v.map((x) => (x === null || x === undefined ? null : String(x)))) as { v: string | null }[];
-  return (r[0]?.v ? JSON.parse(r[0].v) : null) as T;
-}) as Promise<T>;
-const select = async <T>(table: string, query: string): Promise<T[]> => {
-  const p = new URLSearchParams(query), where: string[] = [], v: unknown[] = []; let order = "", limit = "", cols = "*";
-  for (const [k, x] of p) {
-    if (k === "select") cols = x; else if (k === "limit") limit = ` limit ${Number(x)}`; else if (k === "order") order = " order by " + x.split(",").map((o) => o.split(".").join(" ")).join(", ");
-    else { const col = k.includes("->>") ? k.replace(/->>(\w+)/, "->>'$1'") : k, eq = /^eq\.(.*)$/s.exec(x), inn = /^in\.\((.*)\)$/s.exec(x);
-      if (eq) { v.push(eq[1]); where.push(`(${col})::text = $${v.length}`); } else if (inn) { v.push(JSON.stringify(inn[1]!.split(",").map((s) => s.replace(/^"|"$/g, "")))); where.push(`(${col})::text in (select jsonb_array_elements_text($${v.length}::text::jsonb))`); } else throw Error("filter not understood: " + k + "=" + x); }
-  }
-  const r = await sql(`select coalesce(jsonb_agg(to_jsonb(x)), '[]')::text as v from (select ${cols} from public.${table}${where.length ? " where " + where.join(" and ") : ""}${order}${limit}) x`, v);
-  return JSON.parse(r[0]!["v"]);
-};
-const service = { select, rpc: <T>(fn: string, args: Record<string, unknown>) => call<T>(fn, args ?? {}) } as unknown as Db;
-const owner = async (s: string) => (await sql("select user_id::text as u from public.dashboard_members where store_code = $1 limit 1", [s]))[0]!["u"] as string;
-const asOwner = (u: string) => (async (url: string | URL | Request, init?: RequestInit) => {
-  try { return Response.json(await call(String(url).split("/").pop()!, JSON.parse(String(init?.body)), u)); } catch (e) { return Response.json({ message: String((e as Error).message).replace(/^.*ERROR:\s*/, "") }, { status: 400 }); }
-}) as unknown as typeof fetch;
 
 // ---- made-up products, in US dollars: price, Taager's cost and lowest price
 type P = { key: string; price: number; cost: number; min: number; max?: number; name: string; cat: string; stock?: string; sale?: { price: number; cost: number; days: number }; tiers?: number[]; items?: number; ours: boolean; video?: boolean; rate?: number; made?: string };
@@ -65,9 +33,7 @@ const TWO = change(ONE, { ENDS: { sale: undefined }, SHORT: { sale: { price: 16,
 
 const NAMES: Record<string, string> = { sa: "مقلاة هواء صغيرة", ae: "مكواة بخار محمولة", om: "مبخرة كهربائية", eg: "شفاط يدوي للسيارة", iq: "مدفأة مكتب صغيرة" };
 const called = (s: string, x: P) => (x.key === "SALE" ? NAMES[s]! : x.name);
-const sku = (s: string, key: string) => `${s.toUpperCase()}SIM${key}`, u = (s: Market) => USD[s] * 10 ** DIGITS[s];
-const money = (s: Market, usd: number) => { const step = s === "iq" ? 250 : s === "om" ? 0.1 : 1; return Math.round((usd * USD[s]) / step) * step; };
-const minor = (s: Market, usd: number) => Math.round(money(s, usd) * 10 ** DIGITS[s]);
+const sku = (s: string, key: string) => `${s.toUpperCase()}SIM${key}`;
 const id = (s: string, key: string) => 910000000 + STORES.indexOf(s as Market) * 1000 + [...BASE.map((x) => x.key), "NEW"].indexOf(key);
 const T0 = Date.now(), at = (hours: number) => new Date(T0 + hours * 3600_000).toISOString(), local = (days: number) => at(days * 24).slice(0, 19);
 const picture = (n: number) => `https://media.taager.com/${String(n).padStart(8, "0")}-1111-4111-8111-111111111111.jpg`;
@@ -219,6 +185,6 @@ const day = { day: new Date(T0 - 86_400_000).toISOString().slice(0, 10), stores:
 texts.push(dayMessage(day, { sa: 412, ae: 188, om: 61, eg: 530, iq: 96 }, "Yesterday", todo).text);
 ok(texts.slice(0, 2).every((t) => t.length < 1300 && !/\?|minimum|maximum/.test(t) && /Best deals today/.test(t) && (t.match(/^\d\. /gm) ?? []).length === 3), "short, no question, three deals", texts); ok(texts[2]!.includes("Run the Taager sync"), "the morning reminder", texts[2]);
 const at0 = process.argv.indexOf("--out"); if (at0 > 0) writeFileSync(process.argv[at0 + 1]!, JSON.stringify(["After a full sync", "After a sync that broke off", "The morning after a day without a sync"].map((title, i) => ({ title, html: texts[i] }))));
-await db.end(); await admin.unsafe(`drop database if exists ${DB} with (force)`); await admin.end();
+await close();
 if (process.argv.includes("--print")) console.log(texts.join("\n\n-----\n\n"));
 console.log(`PASSED: ${checks} checks, ${baskets.toLocaleString("en-US")} baskets, none loses`);

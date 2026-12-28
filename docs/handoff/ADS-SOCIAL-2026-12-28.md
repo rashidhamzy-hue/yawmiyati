@@ -123,11 +123,11 @@ It replaces the step lists of `OFFERS-SYSTEM.md`, `PRODUCT-PAGE`, `ADMIN-PAGES`,
 5. Bring `main` into this pull request if it moved, wait for green checks, take it out of draft, merge it. Close 799, 801, 812, 818, 826, 827, 831 and 832 if GitHub has not marked them merged.
 6. Migrations in this order: `20261230090000`, `20261230100000` (read its notices: products under 12.5%), `20261231090000`, `20261231100000`, `20261231110000`, `20261231120000`, `20261231121000`.
 7. See that **Deploy Yawmiyati Brain** is green for the merge. Only then `20261231122000`: it switches the work after a sync on.
-8. `20261231140000`, `20261231141000`, `20261231150000`, `20261231151000`, `20261231152000`, `20261231153000`, `20261231154000`, `20261231155000`, `20261231156000`.
+8. `20261231140000`, `20261231141000`, `20261231150000`, `20261231151000`, `20261231152000`, `20261231153000`, `20261231154000`, `20261231155000`, `20261231156000`, `20261231157000` (stock of bundles; bundles that were hidden by mistake come back), `20261231158000` (one version per store), `20261231159000` (in sync with Taager). The order matters: 159000 reads what 157000 adds.
 9. Workflows, in this order: **Deploy owner pages function**, **Deploy owner channel functions**, **Deploy ads function**.
-10. `kind=test`: `product-page-status-test.sql`, `owner-channel-test.sql`, `taager-changes-test.sql`, `order-safety-test.sql`, `taager-sections-test.sql`, `ads-core-test.sql`, `taager-categories-test.sql`. All roll back.
+10. `kind=test`: `product-page-status-test.sql`, `owner-channel-test.sql`, `taager-changes-test.sql`, `order-safety-test.sql`, `taager-sections-test.sql`, `ads-core-test.sql`, `ads-stock-test.sql`, `taager-categories-test.sql`, `taager-bundle-stock-test.sql`. All roll back.
 11. Put the snapshot timing back: `revert-egress-2026-12-29.sql` as a new migration.
-12. Storefront QA with at most 30 pages per store, the shopping probe, Lighthouse. Open `/admin`, Analytics, Products: ordering off in five stores, ads and posts off, every amount empty.
+12. Storefront QA with at most 30 pages per store, the shopping probe, Lighthouse. Open `/admin`, Analytics, Products: ordering off in five stores, ads and posts off, every amount empty. The card "Taager sync" says "Not checked yet" until the first sync.
 
 **D. Owner's settings, about 30 minutes**
 
@@ -144,7 +144,7 @@ It replaces the step lists of `OFFERS-SYSTEM.md`, `PRODUCT-PAGE`, `ADMIN-PAGES`,
 
 **F. Taager**
 
-20. Owner: replace both Taager bookmarks (`TAAGER-SYNC-V11-2026-12-28.md`, after its test was read by Claude); the boxes must say **sync v11** and **add-all v9**.
+20. Owner: replace both Taager bookmarks (`TAAGER-SYNC-V11-2026-12-28.md`, after its test was read by Claude); the boxes must say **sync v12** and **add-all v9**.
 21. Owner: sync, stores `all`, mode `full`, Live link on. About 3 hours; it continues if it is interrupted. This fills the starting point; changes are told from the second sync on.
 22. Claude: compare the Telegram message with `/admin`; read the result table of each country: complete, or why not. Later syncs: `quick`, once a day.
 
@@ -202,3 +202,14 @@ Not proven until real accounts exist: the platforms' real answers, Creatify's re
 - **For Taager, later:** at which rate does Taager pay out Egyptian pounds and Iraqi dinars in dollars? Unknown; it changes what an order really earns.
 - How long does a Snapchat sign-in last without use? Not found in its documentation. If it ends, Telegram says that Snapchat does not answer.
 - Smallest visitor list for Meta and Snapchat ads: not confirmed.
+
+## 12. Bundles, one change everywhere, in sync (owner's eight points, 28 December, evening)
+
+All details, the table of places and the list of offers that are not Taager's: `ONE-CHANGE-2026-12-28.md`.
+
+1. **Bundles** (`20261231157000`): stock from Taager's flag and from the pieces, recalculated when a piece changes; "pieces unknown" is sold, never advertised.
+2. **Sync v12**: an empty list that had products in the last 7 days is "not sure" and keeps the old one.
+3. **Preorder** is `merchantInfo.preorderable`; it never means in stock.
+4. **One version per store** (`20261231158000`): no two places show different figures. Tested by `scripts/one-change-sim.ts`: 14 changes and 8 failing steps in 5 stores, 17 places.
+5. **In sync with Taager** (`20261231159000`): in `/admin` and in the Telegram message after a sync.
+6. **Offers that are not Taager's** are listed for the owner's decision; nothing was deleted.

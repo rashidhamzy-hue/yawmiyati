@@ -62,7 +62,7 @@ else (async()=>{
  if(PART==="empty"){empty=true;const c=await run();ok(Object.values(c.sections.sa).every((x)=>/best-seller|featured/.test(x.path)||!x.skus.length)&&!Object.keys(c.sections.sa).some((k)=>/weekend|recomm/.test(k))&&!c.places.sa.some(x=>/offer|deal|campaign/.test(x.path)),"nothing is invented where there is nothing",[Object.keys(c.sections.sa),c.places.sa]);
  }else if(PART==="store"){
  const a=await run(),paths=(a.places.sa||[]).map(x=>x.path).sort();
- ok(a.version===11&&a.countries[0].complete&&a.countries[0].counts.details===3,"run 1 reads everything",a.countries[0].counts);
+ ok(a.version===12&&a.countries[0].complete&&a.countries[0].counts.details===3,"run 1 reads everything",a.countries[0].counts);
  ok(JSON.stringify(paths)===JSON.stringify(["/sa/campaigns/ramadan","/sa/campaigns/white-friday","/sa/explore/products/best-seller","/sa/explore/products/old-deals","/sa/explore/products/weekend-offers","/sa/info","/sa/recommendations"].filter(x=>paths.includes(x)||!/best-seller/.test(x)).sort()),"the addresses, and no private one",paths);
  const w=a.places.sa.find(x=>/weekend/.test(x.path));ok(w&&w.kind==="offers"&&w.products===2&&w.name==="عروض نهاية الأسبوع","the offers list with its name",w);ok(a.places.sa.find(x=>/white-friday/.test(x.path)).name==="تخفيضات نهاية العام","a banner's name is its picture's text");
  const s=a.sections.sa;ok(JSON.stringify(s["list:weekend-offers"].skus)===JSON.stringify(["SAFLAT1","SASALE1"])&&!("list:old-deals" in s),"the offers list is read; one that is gone is not",Object.keys(s));ok(s.best_seller.skus[0]==="SASALE1"&&s.featured.skus[0]==="SABOX01","the two known lists still are",s);

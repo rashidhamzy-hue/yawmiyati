@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { MARKETS } from "../../supabase/functions/_shared/brain/markets";
 import { cutRange, dayCost, proposeDailyOffers, type DailyFacts, type DailyListing } from "../../supabase/functions/_shared/brain/daily-offers";
 import { rankDeals, type DealInput } from "../../supabase/functions/_shared/brain/deal-list";
+import { syncWords } from "../../supabase/functions/_shared/owner/in-sync";
 import { syncMessage, todoLines, type Todo } from "../../supabase/functions/_shared/channel/messages";
 import { prepareCategories, preparePlaces, prepareSections } from "../lib/store/taager-pages";
 import { parseTaagerFile, syncNotNeeded } from "../lib/store/taager-import";
@@ -120,6 +121,14 @@ describe("the message after a sync", () => {
   });
   it("names a store whose work did not finish", () => {
     expect(syncMessage({ stores: [{ store: "eg", failed: true }], deals: [] }).text).toContain("did not finish in Egypt");
+    // The five stores against Taager: said once, never claimed for a store nobody checked.
+    const all = ["sa", "ae", "om", "eg", "iq"].map((store) => ({ store, at: "2026-12-28T10:00:00Z", ok: true, open: true, shown: 5, why: {} as Record<string, number>, resting: {} }));
+    expect(syncMessage({ stores: [{ store: "eg" }], deals: [], in_sync: all }).text).toContain("<b>All in sync with Taager</b>");
+    const one = syncMessage({ stores: [{ store: "eg" }], deals: [], in_sync: all.map((c) => (c.store === "iq" ? { ...c, ok: false, why: { old_price: 2 } } : c)) }).text;
+    expect(one).toContain("<b>Not in sync with Taager</b>\nIraq: 2 products shown at an old price.\nTell Claude."); expect(one).not.toContain("All in sync");
+    expect(syncWords(all.slice(0, 4))).toMatchObject({ ok: false, head: "Not checked yet", lines: ["Not checked yet: Iraq."] });
+    expect(syncWords(all.map((c) => ({ ...c, ok: false, why: { part: 1 } }))).claude).toBe(false);
+    expect(syncWords(all.map((c) => ({ ...c, ok: false, why: { part: 1 } }))).lines).toEqual(["Each of the 5 stores: only part of the last sync arrived; run the sync again."]);
   });
   it("reminds in the morning after a day without a sync, and not before", () => {
     const todo = (hours_since: number | null): Todo => ({ held: 0, messages: 0, moves: 0, problems: [], add: [], sync: ["sa", "ae", "om", "eg", "iq"].map((store) => ({ store, hours_left: 40, hours_since })) });

@@ -3,6 +3,7 @@
 // answer "not_ready", never a failure. Types only are taken from the server's files, so no price rule reaches the browser.
 import type { Analytics } from "../../../supabase/functions/_shared/owner/analytics";
 import type { ProductDetails, ProductPage, ProductQuery } from "../../../supabase/functions/_shared/owner/products";
+import type { SyncCheck } from "../../../supabase/functions/_shared/owner/in-sync";
 import type { MarketCode } from "./markets";
 
 export type { Analytics, AdRow, CampaignRow, ChannelRow, Metric, ProductLine, Verdict } from "../../../supabase/functions/_shared/owner/analytics";
@@ -68,6 +69,8 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     products: (store: StoreChoice, q: ProductQuery) => owner({ action: "products", store, ...q }).then((r) => r.json() as Promise<ProductsAnswer>),
     product: (store: MarketCode, id: string) => owner({ action: "product", store, id }).then((r) => r.json() as Promise<ProductDetails>),
     productsFile: (store: StoreChoice, q: ProductQuery) => owner({ action: "export", store, ...q }).then((r) => r.blob()),
+    /** The last comparison of each store with Taager (in-sync.ts says it in words). */
+    inSync: () => rpc<SyncCheck[]>("owner_sync_state", {}),
     missing: (store: MarketCode) => rpc<MissingProducts>("owner_missing_products", { p_store: store }),
     setOrdering: (store: MarketCode, on: boolean) => rpc<boolean>("brain_set_checkout", { p_store: store, p_enabled: on }),
     alertStatus: () => rpc<AlertStatus>("owner_alert_status", {}),

@@ -1,5 +1,6 @@
 // Every message the owner gets in Telegram: plain English, US dollars, short. An order alert is built from the order card
 // of the database (store, number, products, amount): no name, phone or address is in it.
+import { type SyncCheck, syncWords } from "../owner/in-sync.ts";
 import { stopWhy } from "./stop-words.ts";
 import { BRAND_ORIGIN } from "../brand.ts";
 import { STORE_TITLE } from "../owner/analytics.ts";
@@ -100,7 +101,7 @@ export const ERASED = "This customer message was deleted after 90 days.";
 type Counts = Record<string, number>;
 export type SyncStore = { store: string; all?: Counts; ours?: Counts; cheaper?: number; repriced?: number; hidden?: Counts; offers_off?: number; daily?: number; waiting?: number; half?: boolean; failed?: boolean; lists?: { state?: Record<string, string>; products?: Counts; diff?: Counts } };
 export type SyncDeal = { store: string; title: string; usd: number; was_usd: number | null; why: string[] };
-export function syncMessage(p: { stores: SyncStore[]; deals: SyncDeal[] }): Out {
+export function syncMessage(p: { stores: SyncStore[]; deals: SyncDeal[]; in_sync?: SyncCheck[] }): Out {
   const all = p.stores, sum = (f: (s: SyncStore) => number | undefined) => all.reduce((n, s) => n + (f(s) ?? 0), 0), ours = (k: string) => sum((s) => s.ours?.[k]), any = (k: string) => sum((s) => s.all?.[k]);
   const say = (n: number, text: string) => (n ? `${n.toLocaleString("en-US")} ${text}` : null), line = (head: string, parts: (string | null)[]) => { const x = parts.filter(Boolean); return x.length ? [`<b>${head}</b>: ${x.join(", ")}.`] : []; };
   const hidden: Counts = {}; for (const s of all) for (const [k, n] of Object.entries(s.hidden ?? {})) { const why = hiddenWhy(k); hidden[why] = (hidden[why] ?? 0) + n; }
@@ -115,10 +116,13 @@ export function syncMessage(p: { stores: SyncStore[]; deals: SyncDeal[] }): Out 
     say(diff("offers:other_price") + diff("quantity:other_price") + diff("second:other_price") + diff("listing:other_price"), "with another price than ours"), say(diff("offers:not_in_list") + diff("quantity:not_in_list") + diff("second:not_in_list"), "with a deal here but not in its list"), say(diff("offers:not_in_catalogue") + diff("quantity:not_in_catalogue") + diff("second:not_in_catalogue"), "we have not read yet")]);
   const gone = [...named("list:offers", "offers"), ...named("list:discount-on-quantities", "quantity discounts"), ...named("list:second-in-placement", "cross-selling"), ...named("list:new-arrivals", "new arrivals"), ...named("best_seller", "best sellers")];
   if (gone.length) lists.push(`No such page at Taager: ${list(gone)}.`);
+  // The five stores against Taager, also one this sync did not bring (owner, 28 Dec 2026). An older database sends none.
+  const checked = p.in_sync?.length ? syncWords(p.in_sync, p.in_sync.map((c) => c.store)) : null;
   const half = all.filter((s) => s.half && !s.failed).map((s) => store(s.store)), failed = all.filter((s) => s.failed).map((s) => store(s.store));
   return { text: [`<b>Taager sync done</b>`, all.length === 5 ? "All 5 stores" : list(all.map((s) => store(s.store))), "", ...(changed.length || rest.length ? [...changed, ...rest] : ["Nothing changed at Taager."]), ...done, ...lists,
     ...(half.length ? [`${half.length === all.length ? "" : list(half) + ": "}${half.length === all.length ? "Only" : "only"} part of the list arrived. What came is in use; nothing was taken off for being absent. Run the sync again.`] : []),
     ...(failed.length ? [`Tell Claude: the work after the sync did not finish in ${list(failed)}. No product is shown at a losing price.`] : []),
+    ...(checked ? ["", `<b>${checked.head}</b>`, ...checked.lines.map(esc), ...(checked.claude ? ["Tell Claude."] : [])] : []),
     ...(p.deals.length ? ["", "<b>Best deals today</b>", ...p.deals.map((d, i) => `${i + 1}. ${esc(d.title)}, ${store(d.store)}: ${usd(d.usd)}${d.was_usd ? ` instead of ${usd(d.was_usd)}` : ""}${d.why.length ? `\n${esc(d.why.slice(0, 2).join(", ").replace(/^./, (c) => c.toUpperCase()))}.` : ""}`)] : [])].join("\n") };
 }
 

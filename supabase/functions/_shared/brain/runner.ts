@@ -95,7 +95,7 @@ async function stageIngestTaager(d: Deps, run: Run, m: MarketFacts, deadline: nu
   // OFFSET that grows with the catalogue. At most 6 pages (600 products) per request, then the cursor is saved.
   for (let pages = 0; pages < 6 && Date.now() < deadline; pages++) {
     const after = c.after ? `&sku=gt.${encodeURIComponent(c.after)}` : "";
-    const page = await d.db.select<TaagerCatalogRow>("taager_catalog", `select=market,sku,product_id,variant_id,item_type,name,listing,detail,alternatives,synced_at,price_changed_at&market=eq.${run.store_code}${after}&order=sku.asc&limit=100`);
+    const page = await d.db.select<TaagerCatalogRow>("taager_catalog", `select=market,sku,product_id,variant_id,item_type,name,listing,detail,alternatives,synced_at,price_changed_at,orderable&market=eq.${run.store_code}${after}&order=sku.asc&limit=100`);
     if (page.length) {
       const now = Date.now();
       const rows = page.map((r) => normalizeTaager(run.store_code, m, r, now));

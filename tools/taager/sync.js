@@ -2,7 +2,7 @@
 if(window.__ymSync){alert('Yawmiyati sync is already running in this tab.');return;}
 window.__ymSync=1;
 /* v11 (28 Dec 2026, after the first real run of v9). What changed: the login is renewed by itself, everything read is kept in this browser so a stopped run continues, every category of every country is read and compared with the main listing, and a list says why it stopped. Only reads Taager: it never presses a request, order or add button. */
-const VERSION=11;
+const VERSION=12;
 const ADMIN='https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev/admin#taager-link';
 /* A tab in the background gets slow timers; a worker's do not. Where Taager's page forbids one, the ordinary timer is used. */
 let clock=null;const waits={};let waitN=0;
@@ -197,11 +197,11 @@ if(!skus.length)return LOST_RX.test(text)?{path,state:'missing',skus:[],complete
 if(must&&!cap&&ctx.whole>=60&&skus.length>=ctx.whole*0.9)return {path,state:'missing',skus:[],complete:false,stop:{reason:'shows every product',status:200}};
 const kept=skus.slice(0,cap||5000),prices={},ids={};for(const x of kept){if(fig[x])prices[x]=fig[x];if(pids[x])ids[x]=pids[x];}
 return {path,state:'read',how,read_at:new Date().toISOString(),pages,complete:complete&&!stopped&&skus.length<=5000,skus:kept,ids,prices,stop:stopWhy};};
-/* Less than half of last time is read again; still short, the old list stays and this one is marked "not sure". */
-const readList=async(mk,key,path,ctx,o)=>{let r=await readOnce(mk,path,ctx,o);if(stopped||o.firstOnly)return r;const k=mk+':list:'+key,was=await read('kv',k)||0,short=x=>was>=4&&x.state!=='missing'&&x.skus.length*2<was;
-if(short(r)||(r.state==='failed'&&o.must)){await S(5000);const b=await readOnce(mk,path,ctx,o);if(b.skus.length>=r.skus.length)r=b;r.again=true;}
+/* Less than half of last time, or nothing where it had products in the last 7 days, is read again; still short, the old list stays and this one is marked "not sure". */
+const readList=async(mk,key,path,ctx,o)=>{let r=await readOnce(mk,path,ctx,o);if(stopped||o.firstOnly)return r;const k=mk+':list:'+key,old=await read('kv',k)||0,was=typeof old==='number'?old:Date.now()-old.at<7*864e5?old.n:0,short=x=>(was>=4||(was>0&&!x.skus.length))&&x.state!=='missing'&&x.skus.length*2<was;
+if(short(r)||((r.state==='failed'||r.state==='empty')&&o.must)){await S(5000);const b=await readOnce(mk,path,ctx,o);if(b.skus.length>=r.skus.length)r=b;r.again=true;}
 if(short(r)&&!stopped)return Object.assign(r,{state:'unsure',complete:false,seen:r.skus.length,last_time:was,skus:[],prices:{}});
-if(r.state==='read'&&r.complete)await put([['kv',k,r.skus.length]]);return r;};
+if(r.state==='read'&&r.complete)await put([['kv',k,{n:r.skus.length,at:Date.now()}]]);return r;};
 const slug=p=>(p.split('/').pop()||'').toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,60);
 const readSections=async(mk,ctx,firstOnly)=>{const out={};
 for(const key of Object.keys(SECTIONS)){if(stopped)break;out[key]=await readList(mk,key,'/'+mk+'/explore/products/'+SECTIONS[key],ctx,{must:true,cap:CAP[key],firstOnly});}

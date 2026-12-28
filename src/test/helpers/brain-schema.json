@@ -207,7 +207,9 @@
             "seen_in_full_batch",
             "orderable",
             "taager_created_at",
-            "sale"
+            "sale",
+            "stock_pieces",
+            "pieces_unknown"
         ],
         "not_null": [
             "market",
@@ -215,7 +217,9 @@
             "product_id",
             "listing",
             "first_seen_at",
-            "synced_at"
+            "synced_at",
+            "orderable",
+            "pieces_unknown"
         ],
         "required": [
             "market",

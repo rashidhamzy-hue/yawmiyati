@@ -1,4 +1,6 @@
-# Taager Sync v11 and Taager Add All v9 (28 December 2026)
+# Taager Sync v12 and Taager Add All v9 (28 December 2026)
+
+**v12 (28 December, evening)** differs from v11 in one point: a list or category that comes back empty although it had products in the last 7 days is "not sure", never "complete", and what we held of it stays. In the owner's v11 test the UAE list "featured" was empty although v9 had read products there an hour before. A v11 file is still read.
 
 Status: tested against a pretend Taager only (`scripts/taager-sync-run-qa.cjs`, `taager-sync-qa.cjs`, `taager-add-all-qa.cjs`) and the local database. Taager's real answers are proven by the owner's test (below).
 
@@ -38,8 +40,9 @@ Stored where: T = `taager_catalog` (one row per SKU: `listing` and `detail` hold
 | Stock range `stockBucket` | T, `taager_stock_history` | speed of sale, nearly out, ads |
 | Exact pieces `merchantInfo.remainingQuantity` | T | ads: 14 days of stock, lock suggestion |
 | Availability, `orderable`, `active` | T, column `orderable` | hiding what cannot be ordered |
+| A bundle's own `stockBucket` and `remainingQuantity` | T | nothing: they are always "not_available" and 0. A bundle's stock comes from Taager's `orderable` and from its pieces (columns `orderable`, `stock_pieces`, `pieces_unknown`) |
 | Lock flags `lockInfo` | T | only noticing a change; see below |
-| Preorder | T, if Taager sends a field for it | not used; its name is not known yet |
+| Preorder `merchantInfo.preorderable` | T | nothing, on purpose. **It never means in stock**: only `orderable` and `availability` decide |
 | Variants | one row per SKU | product families; Add All |
 | Bundle contents `bundleItems` | T | page text, contents check, changes |
 | Categories | `taager_categories`; `categoryId` in T | deal list, proof of completeness |
@@ -70,7 +73,7 @@ The full list of field names comes with the test file: `fields` counts every nam
 
 1. Open the **new Sync code** (branch link in the pull request), press **Copy raw file**.
 2. In Chrome: Cmd+Shift+B, right-click **Taager sync** → **Edit** → empty the URL box → paste → **Save**. Do the same with the Add All code and **Taager add all**.
-3. Sign in to Taager, open `taager.com/sa/explore/products`, click **Taager sync**. The title must say **v11**.
+3. Sign in to Taager, open `taager.com/sa/explore/products`, click **Taager sync**. The title must say **v12** (v11 while the Saudi test of 28 December still runs).
 4. Type `test`, press OK. Leave the tab open. The UAE is read completely, the others only their categories and first pages. Nothing is sent to the store.
 5. When it says "Finished", press **Download file** and give the file to Claude. If it asks to sign in, sign in in another tab and press **Continue**.
 6. To test continuing: close the tab during a `full` run of one country, open Taager again, click **Taager sync** and press OK.

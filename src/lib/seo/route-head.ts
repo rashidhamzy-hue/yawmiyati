@@ -102,7 +102,11 @@ export function productHead(market:MarketCode,loaded:ProductLoaded|PublicDetail|
  const suffix=detail?productSuffix(detail.slug):null;
  // Every verified gallery picture goes into the Product's `image` (10 Dec 2026: only the first was listed).
  const gallery=(page?.images??[]).map(i=>({url:SITE_ORIGIN+productMediaPath(i.id)}));
- const product=detail&&suffix?productNode(market,detail,gallery.length?gallery:image,free_from??null):null;
+ // Today's lower price is on the page itself, not in the detail read: the structured data says the price the page, the lists and
+ // the product feeds say (28 Dec 2026: it still said the normal price; found by scripts/one-change-sim.ts).
+ const cut=detail&&page?.sale&&page.sale.price_minor<Number(detail.price_minor)?page.sale:null;
+ const priced=detail&&cut?{...detail,price_minor:String(cut.price_minor),sale:{list_price_minor:detail.price_minor,ends_at:cut.ends_at}}:detail;
+ const product=priced&&suffix?productNode(market,priced,gallery.length?gallery:image,free_from??null):null;
  const url=suffix?marketUrl(market,suffix):"";
  // Home > section > product when the approved page names a section; plus the page's own FAQ and first video.
  const section=page?.category?shopCopy(market).sectionNames[page.category]:undefined;

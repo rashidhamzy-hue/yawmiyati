@@ -16,7 +16,7 @@ export type { OfferType };
 export type ProductFact = {
   id: string; slug: string; title: string; price_minor: number; category?: string; image?: string; sku: string;
   hidden?: string; paused_kind?: string; paused_reason?: string; taager_id?: number; price_since?: string; not_featured?: boolean; flexible?: boolean;
-  cost_minor?: number; minimum_minor?: number; stock?: string; orderable?: boolean; synced_at?: string; gone?: boolean;
+  cost_minor?: number; minimum_minor?: number; stock?: string; orderable?: boolean; /** A Taager bundle: its stock is what its pieces allow. */ bundle?: boolean; /** One of its pieces is not on file. */ pieces_unknown?: boolean; synced_at?: string; gone?: boolean;
   shops?: DatedEvidence[]; quantity?: { quantity: number; price_minor: number }[]; in_set?: boolean; delivery_included?: boolean;
   daily_minor?: number; sale_minor?: number; views?: number; added?: number; orders?: number;
   picture_ok?: boolean; stock_low?: number; /** The pieces left: Taager's own count where it gives one, else the lower end of its range. */ pieces?: number; /** Our own real sales, pieces a day. */ sales_day?: number; per_day?: number; nearly_out?: boolean; delivery_rate?: number; deal_score?: number; video?: boolean; ad_stop?: boolean;
@@ -70,7 +70,7 @@ export function hiddenWhy(f: Pick<ProductFact, "hidden" | "paused_kind">): strin
 const AD_WHY: Record<string, string> = {
   not_on_sale: "It is not on sale.", not_featured: "It is kept out of the home page, so it is not advertised.", flexible_profit_level: "It is sold at our lower profit level.",
   market_not_checked: "No shop price to compare with yet.", check_too_old: "Its last shop check is more than 14 days old.", stock_thin: "Taager has too few left to advertise it.", stock_unknown: "Quantity unknown: Taager does not say how many are left.",
-  stock_under_14_days: "The pieces left at Taager cover less than 14 days of the orders its ads should bring.", sync_too_old: "Quantity unknown: Taager gives none for Iraq, so an ad starts only after a sync of the last 24 hours.",
+  stock_under_14_days: "The pieces left at Taager cover less than 14 days of the orders its ads should bring.", pieces_unknown: "One of the bundle's pieces is not in our list, so its stock cannot be checked.", sync_too_old: "Quantity unknown: Taager gives none for Iraq, so an ad starts only after a sync of the last 24 hours.",
   picture_not_approved: "Its main picture is not approved.", refused_orders: "Too many of its orders were refused.", dearer_than_110: "More than 10% dearer than the cheapest shop.", profit_too_low: "It earns too little per order to pay for ads.",
 };
 export function stockWords(bucket: string | undefined): string {
@@ -80,6 +80,9 @@ export function stockWords(bucket: string | undefined): string {
   m = /^(?:more_than|above)_(\d+)$/.exec(bucket); if (m) return `Over ${m[1]}`;
   return bucket === "not_available" ? "None" : "Quantity unknown";
 }
+/** Unknown is never "None" and never a number. */
+export const stockOf = (f: Pick<ProductFact, "gone" | "orderable" | "bundle" | "pieces_unknown" | "pieces" | "stock">): string =>
+  f.gone ? "No longer at Taager" : f.orderable === false ? "None" : !f.bundle ? stockWords(f.stock) : f.pieces_unknown ? "Pieces unknown" : typeof f.pieces === "number" ? `About ${f.pieces}` : "Quantity unknown";
 const cents = (x: number) => Math.round(x * 100) / 100;
 /** https://taager.com/<country>/products/<Taager id>: the address the "Taager add all" bookmark opens (tools/taager/add-all.js). */
 export const taagerProductUrl = (store: Market, id: number | null | undefined): string | null => (id && Number.isSafeInteger(id) && id > 0 ? `https://taager.com/${store}/products/${id}` : null);
@@ -103,12 +106,12 @@ export function productRow(store: Market, f: ProductFact, freeFrom: number | nul
   const now = ctx.now ?? Date.now(), fresh = (r: DatedEvidence) => !!r.seen_at && now - Date.parse(r.seen_at) <= AD_CHECK_DAYS * 86_400_000, atDoor = (r: DatedEvidence) => r.price_minor + Math.max(0, r.delivery_minor ?? fee);
   const adRef = marketReference(evidence.filter(fresh), cost, fee), similar = credible.filter((r) => r.match === "similar" && r.confidence >= 0.6 && fresh(r) && !isTaagerSeller(r)).map(atDoor);
   const ad = adProduct({ market: store, delivered_minor: door, competitor_delivered_minor: adRef.basis === "exact" ? adRef.cheapest_delivered_minor : null, check_old: !!shop, similar_delivered_minor: similar, profit_usd: minorToUsd(adNet, shownIn), not_featured: f.not_featured === true, flexible: f.flexible === true, on_sale: sellable,
-    stock: adStock(f.pieces ?? f.stock_low, f.per_day, f.nearly_out), stock_short: !coversAds(f.pieces ?? f.stock_low, adPiecesPerDay(AD_FIRST_BUDGET_USD, ctx.ad_target ?? AD_MIN_PROFIT_USD[store], f.sales_day)), sync_hours: f.synced_at ? (now - Date.parse(f.synced_at)) / 3_600_000 : null, picture_ok: f.picture_ok === true, stopped: f.ad_stop === true || ctx.ad_stop === true });
+    stock: adStock(f.pieces ?? f.stock_low, f.per_day, f.nearly_out), stock_short: !coversAds(f.pieces ?? f.stock_low, adPiecesPerDay(AD_FIRST_BUDGET_USD, ctx.ad_target ?? AD_MIN_PROFIT_USD[store], f.sales_day)), pieces_unknown: f.pieces_unknown === true, sync_hours: f.synced_at ? (now - Date.parse(f.synced_at)) / 3_600_000 : null, picture_ok: f.picture_ok === true, stopped: f.ad_stop === true || ctx.ad_stop === true });
   const offers: OfferType[] = [...(f.quantity?.length ? ["quantity" as const] : []), ...(f.in_set ? ["set" as const] : []), ...(f.daily_minor !== undefined || f.sale_minor !== undefined ? ["daily" as const] : []), ...(free ? ["free_delivery" as const] : [])];
   return {
     id: f.id, store, title: f.title, slug: f.slug, sku: f.sku, taager_id: f.taager_id ?? null, section: f.category ?? null, image: f.image ?? null,
     our_url: `${BRAND_ORIGIN}/${store}/p/${encodeURIComponent(f.slug)}`, taager_url: taagerProductUrl(store, f.taager_id),
-    stock: f.gone ? "No longer at Taager" : f.orderable === false ? "None" : stockWords(f.stock), stock_state: f.gone ? "gone" : f.orderable === false || f.stock === "not_available" ? "out" : f.orderable === undefined ? "unknown" : "in", synced_at: f.synced_at ?? null,
+    stock: stockOf(f), stock_state: f.gone ? "gone" : f.orderable === false || f.stock === "not_available" ? "out" : f.orderable === undefined ? "unknown" : "in", synced_at: f.synced_at ?? null,
     cost: cost === null ? null : usd(cost), minimum: f.minimum_minor === undefined ? null : usd(f.minimum_minor), price: usd(price), price_local: `${minorToDecimal(price, m.minorDigits)} ${m.currency}`,
     delivery: usd(delivery), profit: net === null ? null : usd(net), profit_pct: net === null ? null : Math.round(marginBps(net, own) / 100),
     shop: shop ? asShop(shop) : null, gap_pct: shop && cheapest ? Math.round((door / cheapest - 1) * 100) : null, taager_seller: others[0] ? asShop(others[0]) : null,

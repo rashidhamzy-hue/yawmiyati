@@ -54,6 +54,9 @@ begin
  -- 5. The deal list refuses what it is told to hold when the product may not be on it (no approved picture), and takes it after.
  if public.brain_deals_save('sa', jsonb_build_array(jsonb_build_object('listing_id', l, 'score', 50))) <> 0 then raise exception 'weak picture listed'; end if;
  update public.brain_listings set extras = extras || jsonb_build_object('main_picture_ok', media->0->>'id') where listing_id = l;
+ -- Its piece is not on file: "pieces unknown" is never pushed (28 Dec 2026); it is once the piece is known.
+ if public.brain_deals_save('sa', jsonb_build_array(jsonb_build_object('listing_id', l, 'score', 50))) <> 0 then raise exception 'pieces unknown listed'; end if;
+ insert into public.taager_catalog(market, sku, product_id, variant_id, item_type, name, listing, detail, financials) values ('sa', 'P', 900000902, 0, 'product', 'p', jsonb_build_object('financials', fin, 'stockAvailability', '{"stockBucket":"100-500"}'::jsonb), '{"variant":{"merchantInfo":{"orderable":true},"availability":"available"}}', fin);
  if public.brain_deals_save('sa', jsonb_build_array(jsonb_build_object('listing_id', l, 'score', 50))) <> 1 then raise exception 'not saved'; end if;
  if jsonb_array_length(public.brain_deal_list('sa')) <> 1 then raise exception 'not listed'; end if;
  update public.brain_listings set not_featured = true where listing_id = l;

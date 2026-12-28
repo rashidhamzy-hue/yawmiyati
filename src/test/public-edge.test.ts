@@ -7,23 +7,24 @@ import {fixtureConnector} from "../../supabase/functions/_shared/order/fixtures/
 // The Worker's copy of the public catalogue answers: fresh for a minute, the last good answer for at most 30 minutes
 // when the database fails, and never a source of what is charged.
 function world(){
- let clock=1_800_000_000_000,mode:"ok"|"error"|"timeout"|"garbage"="ok",payload:unknown=[{slug:"a",price_minor:"9900"}];
- const calls:{fn:string;body:any}[]=[],reports:any[]=[],stored=new Map<string,{body:string;at:number}>();
+ let clock=1_800_000_000_000,version:string|null=null,mode:"ok"|"error"|"timeout"|"garbage"="ok",payload:unknown=[{slug:"a",price_minor:"9900"}];
+ const versionReads={n:0},calls:{fn:string;body:any}[]=[],reports:any[]=[],stored=new Map<string,{body:string;at:number;v?:string|undefined}>();
  const request=vi.fn(async(url:URL|string,init?:RequestInit)=>{
   // What the Workers runtime refuses (it throws): these options must never be sent from the Worker.
   if(init&&("redirect" in init||"cache" in init))throw new TypeError("Invalid redirect value, must be one of \"follow\" or \"manual\" (\"error\" won't be implemented since it would allow a worker to DoS itself)");
   const fn=String(url).split("/rpc/")[1]!;
   if(fn==="public_read_report"){reports.push(JSON.parse(String(init?.body)));return new Response("null",{status:200});}
+  if(fn==="public_store_version"){versionReads.n++;return version===null?new Response("{}",{status:404}):new Response(JSON.stringify(version),{status:200});}
   calls.push({fn,body:JSON.parse(String(init?.body))});
   if(mode==="timeout")throw new DOMException("timeout","TimeoutError");
   if(mode==="error")return new Response("{\"code\":\"57014\",\"message\":\"canceling statement due to statement timeout\"}",{status:500});
   if(mode==="garbage")return new Response("<html>",{status:200});
   return new Response(JSON.stringify(payload),{status:200});
  }) as unknown as typeof fetch;
- const bucket={get:async(k:string)=>{const o=stored.get(k);return o?{text:async()=>o.body,uploaded:new Date(o.at)}:null;},
-  put:async(k:string,v:string)=>{stored.set(k,{body:v,at:clock});}};
+ const bucket={get:async(k:string)=>{const o=stored.get(k);return o?{text:async()=>o.body,uploaded:new Date(o.at),...(o.v?{customMetadata:{v:o.v}}:{})}:null;},
+  put:async(k:string,v:string,o?:{customMetadata?:Record<string,string>})=>{stored.set(k,{body:v,at:clock,v:o?.customMetadata?.["v"]});}};
  const deps:EdgeDeps={request,bucket,cache:null,waitUntil:p=>{void p;},now:()=>clock,origin:"https://x.supabase.co",key:"pk"};
- return {deps,calls,reports,stored,tick:(ms:number)=>{clock+=ms;},set:(m:typeof mode,p?:unknown)=>{mode=m;if(p!==undefined)payload=p;}};
+ return {deps,calls,reports,stored,versionReads,version:(v:string|null)=>{version=v;},tick:(ms:number)=>{clock+=ms;},set:(m:typeof mode,p?:unknown)=>{mode=m;if(p!==undefined)payload=p;}};
 }
 const catalog=planFor("catalog",new URLSearchParams("store=sa"))!;
 const page=planFor("product",new URLSearchParams("store=sa&slug=glass-jar"))!;
@@ -220,5 +221,35 @@ describe("session 8: the first HTML never waits long for the catalogue",()=>{
   old.stored.set("public-copy/"+catalog.id+".json",{body:"[]",at:old.deps.now()-STALE_MS-1});
   const r=await readPublicQuick(catalog,old.deps,10);
   expect(r.headers.get("x-yawmiyati-copy")).toBe("database");
+ });
+});
+
+describe("one version for the whole store (28 Dec 2026)",()=>{
+ const V=60_001,json=async(r:Response)=>r.json();
+ it("a new version lets every copy go at the same moment; the same version keeps them",async()=>{
+  const w=world();w.version("v1");
+  await readPublic(catalog,w.deps);await readPublic(page,w.deps);expect(w.calls).toHaveLength(2);expect(w.versionReads.n).toBe(1);
+  w.tick(V);await readPublic(catalog,w.deps);await new Promise(r=>setTimeout(r,5));await readPublic(page,w.deps);expect(w.calls).toHaveLength(2); // asked again in the background, still v1
+  w.version("v2");w.set("ok",[{slug:"a",price_minor:"8900"}]);
+  w.tick(V);await readPublic(catalog,w.deps);await new Promise(r=>setTimeout(r,5));
+  for(const p of [catalog,page])expect(await json(await readPublic(p,w.deps))).toEqual([{slug:"a",price_minor:"8900"}]);
+  expect(w.calls).toHaveLength(4);
+  // An isolate that never asked does not take the bucket's old copy either.
+  expect([...w.stored.values()].every(o=>o.v==="v2")).toBe(true);
+ });
+ it("the bucket's copy of an older version never answers a cold isolate",async()=>{
+  const w=world();w.version("v1");await readPublic(page,w.deps);resetEdgeMemory();
+  w.version("v2");w.set("ok",[{slug:"a",price_minor:"8900"}]);
+  expect(await json(await readPublic(page,w.deps))).toEqual([{slug:"a",price_minor:"8900"}]);
+  resetEdgeMemory();expect((await readPublic(page,w.deps)).headers.get("x-yawmiyati-copy")).toBe("fresh");
+ });
+ it("the database fails after a change: the list may be the last correct one, a product page is unavailable and never at its old price",async()=>{
+  const w=world();w.version("v1");await readPublic(catalog,w.deps);await readPublic(page,w.deps);
+  w.version("v2");w.tick(6*60_000);w.set("error");
+  const list=await readPublic(catalog,w.deps),one=await readPublic(page,w.deps);
+  expect([list.status,list.headers.get("x-yawmiyati-copy"),one.status]).toEqual([200,"last-good",503]);
+  // Nothing changed and the database fails: the page's own copy still answers.
+  const u=world();resetEdgeMemory();u.version("v1");await readPublic(page,u.deps);u.tick(FRESH_MS+1);u.set("error");
+  expect((await readPublic(page,u.deps)).headers.get("x-yawmiyati-copy")).toBe("last-good");
  });
 });
