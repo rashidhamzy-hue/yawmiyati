@@ -28,6 +28,20 @@ def font(name, size):
     return ImageFont.truetype(str(MEDIA / "fonts" / f"{name}.ttf"), size, layout_engine=ImageFont.Layout.RAQM)
 
 
+def money(n, country):
+    """An amount as our store writes it: 24.900 in Oman, 59,000 in Iraq."""
+    return f"{n:.3f}" if country == "om" else f"{n:,.0f}"
+
+
+def delivery(country, sku):
+    """Free delivery when one piece alone reaches the store's amount, else the fee."""
+    c = CFG["countries"][country]
+    price = CFG["prices"].get(sku, {}).get(country)
+    if not price:
+        raise SystemExit(f"no price for {sku} in {country}: the delivery words depend on it")
+    return CFG["delivery_free"] if float(price.replace(",", "")) >= c["free_from"] else c["delivery"]
+
+
 def words(country, sku, texts):
     """The words of one text for one country; {price} and friends come from settings.json."""
     raw = texts.get(country) or texts.get("all")
@@ -39,7 +53,11 @@ def words(country, sku, texts):
         if not price:
             raise SystemExit(f"no price for {sku} in {country}: add it to settings.json")
         raw = raw.replace("{price}", f"{price} {c['currency']}")
-    for k in ("delivery", "cod", "cta"):
+    if "{delivery}" in raw:
+        raw = raw.replace("{delivery}", delivery(country, sku))
+    if "{free_from}" in raw:               # for videos with several products
+        raw = raw.replace("{free_from}", f"{CFG['delivery_free']} من {money(c['free_from'], country)} {c['currency']}")
+    for k in ("cod", "cta"):
         raw = raw.replace("{" + k + "}", c[k])
     return raw
 
@@ -109,6 +127,8 @@ def scene_frames(sc):
         vf.append(f"crop={w}:{round(w * 16 / 9)}:{x}:{y}")
     else:                                  # fill 9:16 from the middle
         vf.append("crop='min(iw,ih*9/16)':'min(ih,iw*16/9)'")
+    if sc.get("still"):                    # one frame, held; zoom gives the movement
+        vf.append("select=eq(n\\,0),loop=-1:1,setpts=N/30/TB")
     vf += [f"setpts=(PTS-STARTPTS)/{speed}", f"fps={FPS}", f"scale={W}:{H}:flags=lanczos"]
     if sc.get("light"):
         vf += ["eq=contrast=1.07:brightness=0.015:saturation=1.12", "unsharp=5:5:0.7"]
@@ -164,6 +184,14 @@ def overlays(v, country):
     return res
 
 
+def file_name(v, country):
+    """product-or-theme, country, ad or reel, opening, version: the key the ads system accepts (table ad_videos, pull request 833)."""
+    n = f"{v['name']}-{country}-{v['kind']}-{v['opening']}-{v['version']}"
+    if len(n) > 50 or not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*-(sa|ae|om|eg|iq)-(ad|reel)-[a-z]-v[0-9]{1,2}", n):
+        raise SystemExit(f"the ads system would refuse this name: {n}")
+    return n
+
+
 def build(v, country, out, with_card, voice, media):
     global MEDIA
     MEDIA = Path(media)
@@ -171,7 +199,7 @@ def build(v, country, out, with_card, voice, media):
     ov = overlays(v, country)
     total = sum(s["len"] for s in v["scenes"])
     dur = total + (1 if with_card else 0)
-    name = f"{v['name']}_{country}_{v['kind']}_{v['opening']}_{v['version']}" + ("-voice" if voice else "") + ("" if with_card or not v.get("card", True) else "-nocard")
+    name = file_name(v, country) + ("-voice" if voice else "") + ("" if with_card or not v.get("card", True) else "-nocard")
     dst = Path(out) / f"{name}.mp4"
     cmd = ["ffmpeg", "-v", "error", "-y", "-f", "rawvideo", "-pix_fmt", "bgr24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-"]
     fc, mix, n = [], [], 1
@@ -222,11 +250,15 @@ if __name__ == "__main__":
     if not features.check("raqm"):
         sys.exit("Pillow without raqm cannot join Arabic letters")
     MEDIA = Path(a.media)
-    vids = [v for v in json.loads((HERE / "videos.json").read_text()) if not a.only or a.only in f"{v['name']}_{v['kind']}_{v['opening']}"]
+    vids = [v for v in json.loads((HERE / "videos.json").read_text()) if not a.only or a.only in f"{v['name']}-{v['kind']}-{v['opening']}"]
     if a.check:
         for v in vids:
-            print(v["name"], v["kind"], len(overlays(v, a.country)), "texts fit"); 
+            ov = overlays(v, a.country)
+            print(file_name(v, a.country), "·", " / ".join(o[4].replace("|", " ") for o in ov))
         sys.exit()
+    for v in [v for v in vids if v.get("waits")]:
+        print(f"{file_name(v, a.country)}: not built, {v['waits']}")
+    vids = [v for v in vids if not v.get("waits")]
     Path(a.out).mkdir(parents=True, exist_ok=True)
     with ProcessPoolExecutor(4) as ex:
         for r in [ex.submit(build, v, a.country, a.out, not a.no_card, a.voice, a.media) for v in vids]:

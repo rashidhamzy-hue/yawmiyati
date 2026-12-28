@@ -1,6 +1,7 @@
 /* Screens of "how to order and pay at the door", from the local copy of the store (scripts/local-shop), never the live one.
    Made-up shopper; the order is answered here in the browser and is sent nowhere; the store's name is hidden.
-   node scripts/videos/howto-capture.cjs OUTDIR PRODUCT_PHOTO [country] [slug]     BASE defaults to http://127.0.0.1:4180 */
+   node scripts/videos/howto-capture.cjs OUTDIR PRODUCT_PHOTO [country] [slug]     BASE defaults to http://127.0.0.1:4180
+   DELIVERY_MINOR: the fee of this order in minor units (0, the default, when the product reaches the free-delivery amount). */
 const {chromium}=require("playwright"),fs=require("node:fs");
 const [out,photo,cc="sa",slug="108-herbs-indian-hair-oil-250ml-16132"]=process.argv.slice(2);
 const base=process.env.BASE||"http://127.0.0.1:4180";
@@ -14,7 +15,7 @@ const WHO={sa:["سارة أحمد","0500000000","الرياض","حي النرج�
  await p.route(/\/media\//,r=>r.fulfill({path:photo,contentType:"image/webp"}));
  await p.route(/functions\/v1\/yawmiyati-order/,async r=>{
   if(r.request().method()==="OPTIONS")return r.fulfill({status:204,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*"}});
-  const o=JSON.parse(r.request().postData()),total=o.expected_total_minor,delivery=+process.env.DELIVERY_MINOR||2800;
+  const o=JSON.parse(r.request().postData()),total=o.expected_total_minor,delivery=+(process.env.DELIVERY_MINOR??0);
   return r.fulfill({status:200,headers:{"access-control-allow-origin":"*"},contentType:"application/json",body:JSON.stringify({status:"ok",order_number:cc.toUpperCase()+"-1234567",event_id:o.event_id,next:"call",subtotal_minor:total-delivery,delivery_minor:delivery,total_minor:total,slugs:[],pieces:1})});});
  // No name, no helper bubble, no prompt, no notice of the local tools.
  const clean=()=>p.evaluate(()=>{
