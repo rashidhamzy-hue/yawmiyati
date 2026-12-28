@@ -96,10 +96,11 @@ const build=(market:MarketCode)=>{
  // Order status on the order page (order-status.ts): what the order site reported, step by step. Facts only: no delivery
  // time, no courier. The sentence for "placed" is orderThanksBody; the one for "delivered" is the store's returns sentence.
  orderStatusTitle:"حالة الطلب",orderStatusNow:"الحالة الآن",
- orderSteps:{placed:"استلمنا طلبك",confirmed:"تم تأكيد الطلب",shipped:"تم شحن الطلب",delivered:"تم تسليم الطلب",cancelled:"أُلغي الطلب",refused:"لم يُستلم الطلب عند التوصيل",returned:"أُرجع الطلب",unreachable:"تعذّر الاتصال بك لتأكيد الطلب"},
+ orderSteps:{placed:"استلمنا طلبك",confirmed:"تم تأكيد الطلب",shipped:"تم شحن الطلب",delivered:"تم تسليم الطلب",cancelled:"أُلغي الطلب",refused:"لم يُستلم الطلب عند التوصيل",returned:"أُرجع الطلب",unreachable:"تعذّر الاتصال بك لتأكيد الطلب",lost:"فُقد الطرد في الطريق"},
  orderNext:{confirmed:"تم تأكيد طلبك. تظهر هنا حالة الشحن عند تحديثها، وتدفع نقدًا عند الاستلام.",shipped:"شُحن طلبك، وتدفع نقدًا عند الاستلام.",
   cancelled:"أُلغي هذا الطلب ولن يُشحن.",refused:"سُجّل أن هذا الطلب لم يُستلم عند التوصيل.",returned:"سُجّل إرجاع هذا الطلب.",
-  unreachable:"حاولنا الاتصال بك لتأكيد الطلب ولم نصل إليك. لا يُشحن الطلب قبل تأكيده."},
+  unreachable:"حاولنا الاتصال بك لتأكيد الطلب ولم نصل إليك. لا يُشحن الطلب قبل تأكيده.",
+  lost:"سُجّل أن هذا الطرد فُقد في الطريق، ولا يُدفع عنه شيء."},
  // Order look-up from any device (order-lookup.ts; owner, 26 Dec 2026): the order number AND the phone the order was
  // placed with, both required. One sentence for "no such order" and "the phone is not this order's" (lookupNotFound):
  // the page never says which of the two was wrong. No delivery time and no promise anywhere in these lines.

@@ -12,7 +12,7 @@ import { marketMobile } from "../learn/order-quality.ts";
 import { phoneHash } from "../learn/woo-orders.ts";
 
 const MARKET_CODES = ["sa", "ae", "om", "eg", "iq"] as const;
-const STATUSES = ["placed", "confirmed", "shipped", "delivered", "cancelled", "refused", "returned", "unreachable"];
+const STATUSES = ["placed", "confirmed", "shipped", "delivered", "cancelled", "refused", "returned", "unreachable", "lost"];
 type Rec = Record<string, unknown>;
 const rec = (v: unknown): v is Rec => !!v && typeof v === "object" && !Array.isArray(v);
 const latinDigits = (s: string) => s.replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x0660)).replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x06f0));
