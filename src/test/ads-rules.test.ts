@@ -31,6 +31,16 @@ describe("a test: two openings, one difference", () => {
   it("without a limit, without the switch or without a pass of the ad rule nothing is asked", () => {
     for (const x of [{ used: F().used.map((u) => ({ ...u, day_limit: 0, month_limit: 0 })) }, { settings: { ...F().settings, live: false } }, { videos: pair.map((v) => ({ ...v, verdict: { ...v.verdict!, ok: false } })) }] as Partial<AdsFacts>[]) expect(decide(F({ videos: pair, ...x })).asks).toEqual([]);
   });
+  it("asks only when the pieces left cover 14 days of what all its ads should bring", () => {
+    const of = (pieces: number | null) => pair.map((v) => ({ ...v, verdict: { ...v.verdict!, pieces } }));
+    expect(starts(decide(F({ videos: of(200) })).asks)[0]!.lines).toContain("About 200 pieces left at Taager."); expect(starts(decide(F({ videos: of(null) })).asks)[0]!.lines.join()).toContain("quantity unknown");
+    // A raise from 5 to 6.5 dollars at 6 an order = 1.1 a day = 16 pieces.
+    const c = C("16772-sa-ad-a-v1", { ...sells, budget_usd: 5, first_usd: 5 }), raise = (n: number, ok = true) => decide(F({ campaigns: [c], videos: [{ ...of(n)[0]!, verdict: { ...of(n)[0]!.verdict!, ok } }] }));
+    expect(raise(16).asks).toMatchObject([{ kind: "raise", budget: 6.5 }]); expect(raise(15).asks).toEqual([]); expect(raise(15).advice).toContain("do not cover 14 days"); expect(raise(16, false).asks).toEqual([]);
+  });
+  it("an Iraqi ad that waits only for a sync says so", () => {
+    const iq = [V("16772-iq-ad-a-v1"), V("16772-iq-ad-b-v1")].map((v) => ({ ...v, verdict: { ...v.verdict!, ok: false, reasons: ["sync_too_old"] } })), d = decide(F({ videos: iq })); expect(d.asks).toEqual([]); expect(d.advice).toContain("Taager sync");
+  });
   it("too early until both have five orders or three times the target; then the loser stops and C takes its place", () => {
     const a = C("16772-sa-ad-a-v1", { orders: 5, spent: 15, confirmed: 5, answered: 5 }), early = C("16772-sa-ad-b-v1", { orders: 1, spent: 15, confirmed: 1, answered: 1 }), b = { ...early, orders: 2, spent: 18.5 };
     expect(testResult(a, early, 6)).toBeNull(); expect(testResult(a, b, null)).toBeNull(); expect(testResult(a, b, 6)).toMatchObject({ win: { opening: "a" }, lose: { opening: "b" } });
@@ -59,7 +69,7 @@ describe("what a result means", () => {
     expect(judge(C("1-sa-ad-a-v1", { orders: 14, delivered: 1, refused: 9, confirmed: 12, answered: 12, delivered_usd: 14, spent: 50 }), 6)).toMatchObject({ act: "stop" });
     const d = decide(F({ campaigns: [C("1-sa-ad-a-v1", { ...sells, budget_usd: 10, first_usd: 10 })], videos: [V("1-sa-ad-a-v1")] })); expect(d.asks).toMatchObject([{ kind: "raise", budget: 13 }]);
     // Not proven by deliveries: never above double.
-    expect(decide(F({ campaigns: [C("1-sa-ad-a-v1", { orders: 12, confirmed: 11, answered: 12, spent: 45, budget_usd: 19, first_usd: 10 })] })).asks).toMatchObject([{ kind: "raise", budget: 20 }]);
+    expect(decide(F({ campaigns: [C("1-sa-ad-a-v1", { orders: 12, confirmed: 11, answered: 12, spent: 45, budget_usd: 19, first_usd: 10 })], videos: [V("1-sa-ad-a-v1")] })).asks).toMatchObject([{ kind: "raise", budget: 20 }]);
   });
   it("needs five delivered, more delivered than refused, and money left", () => { expect(provenWinner(sells)).toBe(true); for (const x of [{ delivered: 4 }, { refused: 7 }, { after_usd: 0 }]) expect(provenWinner({ ...sells, ...x })).toBe(false); });
   it("everything stops after three days above one and a half times the target", () => {

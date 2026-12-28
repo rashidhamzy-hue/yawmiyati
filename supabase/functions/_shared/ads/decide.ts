@@ -4,6 +4,7 @@
 // a start or a raise is only a question, and ads_approve() in the database checks every limit again after the tap.
 import { campaignVerdict, STORE_TITLE, type CampaignRow } from "../owner/analytics.ts";
 import { MARKETS, minorToDecimal, type Market } from "../brain/markets.ts";
+import { AD_FIRST_BUDGET_USD, adPiecesPerDay, coversAds } from "../pricing/ad-rule.ts";
 import { campaignName, type AdChannel } from "./links.ts";
 
 export const CHANNELS: AdChannel[] = ["snapchat", "meta", "tiktok"];
@@ -16,12 +17,12 @@ export type CampaignFact = {
 };
 export type VideoFact = { id: string; key: string; opening: string; test_key: string; price_at_door?: boolean; offer?: string; seconds?: number | null; store_code: Market; listing_id: string | null; slug: string | null; title: string | null; taager_id: number | null; idea: string; hook: string; version: "reel" | "ad"; topic: string; music: string; state: string; price_minor: number | null; caption: string | null; file_url: string | null; created_at: string;
   /** Platforms the owner said no to for this video in the last 14 days. */ said_no?: AdChannel[];
-  verdict: { ok: boolean; reasons: string[]; score: number; profit_usd: number | null } | null };
+  verdict: { ok: boolean; reasons: string[]; score: number; profit_usd: number | null; /** Pieces left at Taager; absent = quantity unknown. */ pieces?: number | null } | null };
 export type AdsFacts = { day: string; settings: { live: boolean; posting: boolean; decided_on: string | null; calendar_from: string | null }; platforms: PlatformFact[]; used: { scope: string; day_usd: number; month_usd: number; day_limit: number; month_limit: number }[];
   /** Countries that start small. room: dollars left for today's worst day; null = open. */ gates?: Partial<Record<Market, { state: "checking" | "open" | "stopped"; room: number | null }>>;
   targets: Partial<Record<Market, number>>; campaigns: CampaignFact[]; videos: VideoFact[] };
 
-export const /** A day for one product: the two openings of a test share it. */ FIRST_BUDGET_USD = 10, PRODUCTS_PER_STORE = 3, ENOUGH = 5, /** Of all daily budgets, at most, for brand videos. */ BRAND_SHARE = 0.15;
+export const /** A day for one product: the two openings of a test share it. */ FIRST_BUDGET_USD = AD_FIRST_BUDGET_USD, PRODUCTS_PER_STORE = 3, ENOUGH = 5, /** Of all daily budgets, at most, for brand videos. */ BRAND_SHARE = 0.15;
 const usd = (n: number) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }), many = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 export const PLATFORM: Record<AdChannel, string> = { snapchat: "Snapchat", meta: "Meta", tiktok: "TikTok" };
 
@@ -79,6 +80,11 @@ export function roomFor(f: AdsFacts, channel: AdChannel, freed = 0): number {
   const day = Math.min(...rows.map((u) => u.day_limit - u.day_usd)) + freed, month = Math.min(...rows.map((u) => u.month_limit - u.month_usd)), life = p.money === "credit" ? Math.min(month, p.credit_left) : month;
   return life / 1.05 < p.cap_min ? 0 : Math.max(0, Math.floor((day / p.worst_day) * 100) / 100);
 }
+/** Do the pieces left still cover 14 days when this product's ads get so many dollars a day more? */
+export function stockFor(f: AdsFacts, store: Market, listing: string, more: number): boolean {
+  const pieces = f.videos.find((v) => v.store_code === store && v.listing_id === listing)?.verdict?.pieces, target = f.targets[store]; if (!target) return true;
+  return coversAds(pieces, adPiecesPerDay(more + f.campaigns.filter((c) => c.state === "on" && c.store_code === store && c.listing_id === listing).reduce((n, c) => n + c.budget_usd, 0), target));
+}
 const price = (v: VideoFact) => (v.price_minor === null ? null : `${minorToDecimal(v.price_minor, MARKETS[v.store_code].minorDigits)} ${MARKETS[v.store_code].currency}`);
 
 /** Ended by their result: that video is not shown again on that platform. Everything else (stock, a limit, the page) may be asked again. */
@@ -119,9 +125,10 @@ export function decide(f: AdsFacts): Decision {
     const use = (s: Market, ch: AdChannel, usdDay: number) => { taken[ch] += usdDay; takenWorst += usdDay * worst(ch); if (small.has(s)) small.set(s, small.get(s)! - usdDay * worst(ch)); };
     // While two openings run beside each other nothing grows: a test compares one thing.
     const beside = (c: CampaignFact) => f.campaigns.some((x) => x.id !== c.id && x.channel === c.channel && c.listing_id && x.listing_id === c.listing_id && x.state !== "stopped");
-    for (const { c, j } of judged) if (j.act === "raise" && c.listing_id && !c.changed_today && !stopped.has(c.id) && !beside(c) && !nextOpening(f, c) && !f.platforms.some((p) => p.channel === c.channel && (p.failing_since || p.mode === "off"))) {
+    for (const { c, j } of judged) if (j.act === "raise" && c.listing_id && !c.changed_today && !stopped.has(c.id) && !beside(c) && !nextOpening(f, c) && f.videos.find((v) => v.id === c.video_id)?.verdict?.ok && !f.platforms.some((p) => p.channel === c.channel && (p.failing_since || p.mode === "off"))) {
       const proven = provenWinner(c), want = Math.floor(Math.min(c.budget_usd * 1.3, proven ? Infinity : c.first_usd * 2) * 100) / 100, to = Math.floor(Math.min(want, c.budget_usd + room(c.channel)) * 100) / 100;
       if (want < c.budget_usd + 0.5 || inStore(c.store_code, c.channel) < to - c.budget_usd) continue; if (to < c.budget_usd + 0.5) { short = true; continue; }
+      if (!stockFor(f, c.store_code, c.listing_id, to - c.budget_usd)) { note ??= `${c.title} sells, but the pieces left at Taager do not cover 14 days of a higher budget.`; continue; }
       use(c.store_code, c.channel, to - c.budget_usd); aside[c.channel] += 1.05 * 7 * to; setAside += 1.05 * 7 * to; touched.add(c.listing_id);
       asks.push({ kind: "raise", campaign: c.id, store: c.store_code, budget: to, lines: [`${PLATFORM[c.channel]}: ${usd(c.budget_usd)} a day now, ${usd(to)} a day after your yes.`, `Why: ${j.reason}`] });
     }
@@ -130,7 +137,7 @@ export function decide(f: AdsFacts): Decision {
     for (const ch of CHANNELS) {
       const p = f.platforms.find((x) => x.channel === ch); if (!p || p.mode === "off" || p.failing_since || (p.money === "credit" && (p.credit_over || !p.credit_usd))) continue;
       const mine = f.campaigns.filter((c) => c.channel === ch), ended = new Set(mine.filter((c) => c.state !== "stopped" || LOST.has(c.why ?? "")).map((c) => c.video_id));
-      const ready = f.videos.filter((v) => v.version === "ad" && v.state === "ready" && v.listing_id && v.slug && v.verdict?.ok && !v.said_no?.includes(ch) && target(v.store_code) !== null && !ended.has(v.id) && !touched.has(v.listing_id) && (ch === "snapchat" || winners.has(v.id))
+      const ready = f.videos.filter((v) => v.version === "ad" && v.state === "ready" && v.listing_id && v.slug && v.verdict?.ok && !v.said_no?.includes(ch) && target(v.store_code) !== null && !ended.has(v.id) && !touched.has(v.listing_id) && (ch === "snapchat" || winners.has(v.id)) && stockFor(f, v.store_code, v.listing_id, ch === "snapchat" ? 0 : FIRST_BUDGET_USD)
         && !mine.some((c) => c.listing_id === v.listing_id && (c.why === "loses_money" || c.changed_today)))
         .sort((a, b) => b.verdict!.score - a.verdict!.score || a.key.localeCompare(b.key));
       const products = new Map<Market, Set<string>>(), have = (s: Market) => products.get(s) ?? products.set(s, new Set()).get(s)!; for (const c of mine) if (c.state !== "stopped" && c.listing_id) have(c.store_code).add(c.listing_id);
@@ -139,7 +146,7 @@ export function decide(f: AdsFacts): Decision {
         asks.push({ kind: "start", store: v.store_code, channel: ch, videos: vs.map((x) => x.id), names: vs.map((x) => campaignName(x.key, ch, f.day)), budget, lines: [why,
           `${PLATFORM[ch]}, ${vs.length > 1 ? `${usd(budget)} a day for each, ${usd(budget * 2)} together,` : `${usd(budget)} a day`} from ${money}. On one day the platform may take up to ${usd(Math.round(budget * vs.length * p.worst_day * 100) / 100)}.`,
           ...vs.map((x) => (vs.length > 1 ? `Opening ${x.opening.toUpperCase()}: ${x.hook}` : `Video: ${x.hook}`)), ...(price(v) ? [`It says ${price(v)}: true today.`] : []),
-          `One delivered order leaves ${usd(v.verdict!.profit_usd ?? 0)} before the ads.`, `${vs.length > 1 ? "An opening" : "It"} stops at ${usd(3 * target(v.store_code)!)} without an order.`, ...(small.has(v.store_code) ? [`${STORE_TITLE[v.store_code]} starts small until its first three orders are right in Taager.`] : [])] });
+          `One delivered order leaves ${usd(v.verdict!.profit_usd ?? 0)} before the ads.`, typeof v.verdict!.pieces === "number" ? `About ${v.verdict!.pieces.toLocaleString("en-US")} pieces left at Taager.` : "Stock: quantity unknown. Taager was read in the last 24 hours.", `${vs.length > 1 ? "An opening" : "It"} stops at ${usd(3 * target(v.store_code)!)} without an order.`, ...(small.has(v.store_code) ? [`${STORE_TITLE[v.store_code]} starts small until its first three orders are right in Taager.`] : [])] });
       };
       // The next opening takes the loser's place beside the one that stayed: the same budget, price and offer.
       if (ch === "snapchat") for (const { c } of judged) if (c.channel === ch && !stopped.has(c.id) && !c.changed_today && c.listing_id && !touched.has(c.listing_id) && !beside(c)) {
@@ -165,6 +172,8 @@ export function decide(f: AdsFacts): Decision {
       const brand = p.visitors && ch !== "tiktok" && budget >= p.budget_min && !f.campaigns.some((c) => !c.listing_id && c.state !== "stopped") ? f.videos.find((v) => v.topic === "brand" && v.state === "ready" && !v.said_no?.includes(ch) && !ended.has(v.id) && target(v.store_code) !== null && running.some((c) => c.store_code === v.store_code) && inStore(v.store_code, ch) >= budget) : undefined;
       if (brand && lasts(ch, budget, 1)) { use(brand.store_code, ch, budget); asks.push({ kind: "start", store: brand.store_code, channel: ch, videos: [brand.id], names: [campaignName(brand.key, ch, f.day)], budget, lines: ["A video about the shop itself, only for people who already visited it and accepted cookies.", `${PLATFORM[ch]}, ${usd(budget)} a day: inside the 15% that such videos may take.`, `Video: ${brand.hook}`] }); }
     }
+    const waits = f.videos.find((v) => v.version === "ad" && v.state === "ready" && v.verdict?.reasons.length === 1 && v.verdict.reasons[0] === "sync_too_old");
+    if (waits) note ??= `An ad for ${waits.title ?? waits.idea} waits: Taager gives no quantity for Iraq, so press "Taager sync" first. It must be less than 24 hours old.`;
     room_meta = lasts("meta", FIRST_BUDGET_USD, 1) ? room("meta") : 0;
     if (short && !stops.length) note = "There is no room left in your limits: a winner can only grow when another ad stops.";
   }

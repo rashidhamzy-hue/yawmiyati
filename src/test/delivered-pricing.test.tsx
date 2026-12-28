@@ -6,6 +6,9 @@ import {basePrice,deliveredPrice,deliveredTotals,roundUp,styleAbove,styleBelow} 
 import {DELIVERY_FEE} from "../../supabase/functions/_shared/pricing/offer-rules";
 import {quantityLadder,type LadderInput} from "../../supabase/functions/_shared/pricing/ladder";
 import {adProduct,adStock} from "../../supabase/functions/_shared/pricing/ad-rule";
+import {MARKETS as FACTS,minorToUsd,usdToMinor} from "../../supabase/functions/_shared/brain/markets";
+import {netPerDelivered} from "../../supabase/functions/_shared/brain/economics";
+import {productRow} from "../../supabase/functions/_shared/owner/products";
 import {taagerOrder} from "../../supabase/functions/_shared/pricing/taager-order";
 import {quoteOrder,requiredRegions,priceForQuantity as plainPrice,type CatalogRow,type OrderLineIn,type OrderOffers} from "../../supabase/functions/_shared/order/price-order";
 import {deliveryFee} from "@/lib/store/delivery-fees";
@@ -253,6 +256,32 @@ describe("the ad-product rule",()=>{
  it("asks for stock with a margin, an approved picture and no refused orders",()=>{
   expect(adStock(19,0)).toBe("thin");expect(adStock(20,0)).toBe("safe");expect(adStock(100,15)).toBe("thin");expect(adStock(500,2,true)).toBe("thin");expect(adStock(undefined,3)).toBe("unknown");
   expect(adProduct({...f,stock:"thin",picture_ok:false,stopped:true}).reasons).toEqual(["stock_thin","picture_not_approved","refused_orders"]);
+ });
+ // Owner, 28 Dec 2026. The prices of three real Saudi products; every cost here is made up: the highest one that still earns the level.
+ it("takes the delivery we pay out of the profit as soon as the piece alone reaches the free amount",()=>{
+  const m=FACTS.sa,seen_at=new Date().toISOString(),most=(price:number,wePay:boolean)=>{let c=price;while(minorToUsd(netPerDelivered(price,{cost_minor:c,floor_minor:null},m,m.defaultDeliveryRateBps,wePay),m)<12)c--;return c;};
+  const row=(price_minor:number,cost_minor:number,more:object={},free:number|null=23900)=>productRow("sa",{id:"1",slug:"x",sku:"X",title:"t",price_minor,cost_minor,orderable:true,stock:"from_200_to_300",stock_low:200,pieces:200,picture_ok:true,synced_at:seen_at,
+   shops:[{retailer:"Noon",url:"https://www.noon.com/x",price_minor:price_minor*2,delivery_minor:0,match:"exact",confidence:0.9,credible:true,seen_at}],...more},free);
+  for(const [sku,price,wePay] of [["21986",29900,true],["19998",27900,true],["21985",22900,false]] as const){
+   const edge=most(price,wePay);expect(row(price,edge).ad_reasons,sku).toEqual([]);expect(row(price,edge+1).ad_reasons,sku).toEqual(["profit_too_low"]);
+   // The same while the store's live amount is not known: the fixed one counts.
+   expect(row(price,edge+1,{},null).ad_reasons,sku).toEqual(["profit_too_low"]);
+   if(wePay){expect(most(price,false)-edge,sku).toBeGreaterThanOrEqual(2800);expect(row(price,most(price,false)).ad_ok,sku).toBe(false);expect(row(price,most(price,false),{},null).ad_ok,sku).toBe(false);}
+  }
+  // A one-piece daily price is today's price.
+  expect(row(22900,most(22900,false),{daily_minor:21900}).ad_reasons).toEqual(["profit_too_low"]);
+ });
+ it("asks for 14 days of expected ad orders in stock; Iraq states no quantity and needs a sync of the last 24 hours",()=>{
+  const now=Date.now(),row=(s:PriceMarket,more:object,ad_target:number|null=5)=>{const seen_at=new Date(now-3600000).toISOString();return productRow(s,{id:"1",slug:"x",sku:"X",title:"t",price_minor:usdToMinor(60,FACTS[s]),cost_minor:usdToMinor(10,FACTS[s]),orderable:true,picture_ok:true,synced_at:seen_at,
+   shops:[{retailer:"Shop",url:"https://shop.example/x",price_minor:usdToMinor(90,FACTS[s]),delivery_minor:0,match:"exact",confidence:0.9,credible:true,seen_at}],...more},null,{now,ad_target});};
+  // 10 dollars a day at 5 an order = 2 a day = 28 pieces.
+  expect(row("sa",{pieces:28}).ad_ok).toBe(true);expect(row("sa",{pieces:27}).ad_reasons).toEqual(["stock_under_14_days"]);expect(row("sa",{pieces:19}).ad_reasons).toEqual(["stock_thin"]);
+  // What really sells counts when it is more.
+  expect(row("sa",{pieces:60,sales_day:5}).ad_reasons).toEqual(["stock_under_14_days"]);expect(row("sa",{pieces:70,sales_day:5}).ad_ok).toBe(true);
+  expect(row("sa",{}).ad_reasons).toEqual(["stock_unknown"]);
+  const iq=row("iq",{});expect(iq.ad_ok).toBe(true);expect(iq.stock).toBe("Quantity unknown");
+  const old=row("iq",{synced_at:new Date(now-24.1*3600000).toISOString()});expect(old.ad_reasons).toEqual(["sync_too_old"]);expect(old.ad_why[0]).toContain("Quantity unknown");
+  expect(row("iq",{synced_at:undefined}).ad_reasons).toEqual(["sync_too_old"]);expect(row("sa",{pieces:100,synced_at:undefined}).ad_ok).toBe(true);
  });
  it("the tool compares delivered totals, ignores other Taager sellers and prints no supplier figure",()=>{
   const seen_at=new Date(Date.now()-86400000).toISOString(),shop={match:"exact" as const,confidence:0.9,credible:true,seen_at,delivery_minor:null};

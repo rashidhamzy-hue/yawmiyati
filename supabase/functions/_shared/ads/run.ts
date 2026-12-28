@@ -6,7 +6,7 @@ import { STORE_TITLE } from "../owner/analytics.ts";
 import { productRow, type StoreFacts } from "../owner/products.ts";
 import { clicks, type MoveKind } from "./clicks.ts";
 import { CREATIFY_RULES, creatifyStep } from "./creatify.ts";
-import { decide, goodReels, FIRST_BUDGET_USD, PLATFORM, type AdsFacts, type CampaignFact } from "./decide.ts";
+import { decide, goodReels, stockFor, FIRST_BUDGET_USD, PLATFORM, type AdsFacts, type CampaignFact } from "./decide.ts";
 import { lessons, type LessonFacts } from "./lessons.ts";
 import { adLink, campaignName, postLink, type AdChannel, type Network } from "./links.ts";
 import { PlatformError, settled, type AdPlatform, type Ids, type Plan } from "./platform.ts";
@@ -69,9 +69,9 @@ export async function saveVerdicts(d: AdsDeps): Promise<Record<string, number>> 
   const out: Record<string, number> = {};
   for (const s of STORES) {
     const f = await d.rpc<StoreFacts>("product_facts", { p_store: s });
-    const rows = f.rows.map((x) => ({ x, r: productRow(s, x, f.free_from, { per_usd: f.per_usd, now: d.now(), ad_stop: f.ad_stop }) })).filter(({ r }) => r.shown);
+    const rows = f.rows.map((x) => ({ x, r: productRow(s, x, f.free_from, { per_usd: f.per_usd, now: d.now(), ad_stop: f.ad_stop, ad_target: f.ad_target }) })).filter(({ r }) => r.shown);
     // The deal list's rank, weighted with how often Taager really delivers the product; unknown counts as the middle.
-    await d.rpc("ads_verdicts_save", { p_store: s, p_rows: rows.map(({ x, r }) => ({ id: x.id, ok: r.ad_ok, reasons: r.ad_reasons, score: Math.round((x.deal_score ?? 0) * (x.delivery_rate ?? 0.5) * 1000) / 1000, profit: r.profit })), p_now: new Date(d.now()).toISOString() });
+    await d.rpc("ads_verdicts_save", { p_store: s, p_rows: rows.map(({ x, r }) => ({ id: x.id, ok: r.ad_ok, reasons: r.ad_reasons, score: Math.round((x.deal_score ?? 0) * (x.delivery_rate ?? 0.5) * 1000) / 1000, profit: r.ad_profit, pieces: x.pieces ?? null })), p_now: new Date(d.now()).toISOString() });
     out[s] = rows.filter(({ r }) => r.ad_ok).length;
   }
   return out;
@@ -97,7 +97,7 @@ async function askGoodReel(d: AdsDeps, f: AdsFacts, room: number, taken: boolean
   const p = f.platforms.find((x) => x.channel === "meta"); if (!p || p.mode === "off" || p.failing_since || taken) return;
   const s = await d.rpc<SocialFacts>("social_facts", { p_now: new Date(d.now()).toISOString() }), budget = Math.min(FIRST_BUDGET_USD, room); if (budget < p.budget_min) return;
   for (const g of goodReels(s.sends)) {
-    const v = f.videos.find((x) => x.id === g.video); if (!v?.listing_id || v.said_no?.includes("meta") || !v.verdict?.ok || v.state !== "ready" || v.music === "app" || f.campaigns.some((c) => c.channel === "meta" && c.listing_id === v.listing_id)) continue;
+    const v = f.videos.find((x) => x.id === g.video); if (!v?.listing_id || v.said_no?.includes("meta") || !v.verdict?.ok || v.state !== "ready" || v.music === "app" || f.campaigns.some((c) => c.channel === "meta" && c.listing_id === v.listing_id) || !stockFor(f, v.store_code, v.listing_id, budget)) continue;
     await d.rpc("ads_propose", { p_store: v.store_code, p_channel: "meta", p_videos: [v.id], p_names: [campaignName(v.key, "meta", f.day)], p_budget: budget, p_post: `${g.network}:${g.ref}`, p_now: new Date(d.now()).toISOString(),
       p_lines: [`A free reel did well: ${g.views.toLocaleString("en-US")} views, the others have about ${g.usual.toLocaleString("en-US")}.`, `One extra test with that same post: $${budget} a day of your own money.`, `Video: ${v.hook}`] });
     return;

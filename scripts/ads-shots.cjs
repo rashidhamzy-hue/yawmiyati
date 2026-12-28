@@ -3,7 +3,7 @@
    The admin tables and Settings are pictured by scripts/owner-pages-qa.cjs. */
 const {chromium}=require("playwright"),fs=require("node:fs"),path=require("node:path");
 const out=path.resolve(process.argv[2]||"artifacts/ads"),shots=JSON.parse(fs.readFileSync(process.env.SIM,"utf8")).shots,esc=s=>s.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"),problems=[];
-const GROUPS=[["1-ask-and-test",["1-","2-","17-","8-","10-"]],["2-stops",["4-","5-","6-","7-","11-","14-"]],["3-mornings-and-lessons",["3-","9-","19-"]],["4-posts-and-deals",["12-","13-"]],["5-iraq-and-by-hand",["16-","15-"]]];
+const GROUPS=[["1-ask-and-test",["1-","2-","17-","8-","10-"]],["2-stops",["4-","5-","6-","7-","11-","14-","20-"]],["3-mornings-and-lessons",["3-","9-","19-"]],["4-posts-and-deals",["12-","13-"]],["5-iraq-and-by-hand",["16-","15-"]]];
 const bubble=s=>`<figure><figcaption>${esc(s.title)}</figcaption>${s.messages.map(m=>`<div class="m">${m.file?'<div class="f">video or picture</div>':""}${m.html.split("\n").map(l=>`<div dir="auto">${l||"&nbsp;"}</div>`).join("")}</div>${m.keys.length?`<div class="r">${m.keys.map(k=>`<span dir="auto">${esc(k)}</span>`).join("")}</div>`:""}`).join("")}</figure>`;
 (async()=>{
  fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch(),used=new Set();

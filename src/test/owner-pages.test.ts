@@ -54,7 +54,7 @@ describe("Products: one row", () => {
     expect(readFileSync("tools/taager/add-all.js", "utf8")).toMatch(/\/products\//);
   });
   it("says stock and hiding in plain words", () => {
-    expect([stockWords("from_10_to_50"), stockWords("less_than_10"), stockWords("more_than_50"), stockWords("not_available"), stockWords(undefined), stockWords("odd")]).toEqual(["10 to 50", "Under 10", "Over 50", "None", "Not stated", "Not stated"]);
+    expect([stockWords("from_10_to_50"), stockWords("less_than_10"), stockWords("more_than_50"), stockWords("not_available"), stockWords(undefined), stockWords("odd")]).toEqual(["10 to 50", "Under 10", "Over 50", "None", "Quantity unknown", "Quantity unknown"]);
     expect(productRow("sa", fact("sa", 1, { hidden: "paused", paused_kind: "main_picture" }), null).hidden_why).toBe("No good photo that shows what the customer receives.");
     expect(productRow("sa", fact("sa", 1, { hidden: "unpublished", paused_kind: "retired" }), null).hidden_why).toBe("Taken off the store for good.");
     expect(productRow("sa", fact("sa", 1, { hidden: "something_new" }), null).hidden_why).toBe("Hidden by a store check.");

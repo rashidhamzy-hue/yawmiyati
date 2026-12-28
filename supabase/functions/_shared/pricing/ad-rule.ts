@@ -13,6 +13,16 @@ export const AD_CHECK_DAYS = 14;
 export const AD_STOCK_PIECES = 20, AD_STOCK_DAYS = 7;
 export const adStock = (low: number | null | undefined, perDay: number | null | undefined, nearlyOut?: boolean): "safe" | "thin" | "unknown" =>
   nearlyOut ? "thin" : typeof low !== "number" ? "unknown" : low < AD_STOCK_PIECES || low < (perDay ?? 0) * AD_STOCK_DAYS ? "thin" : "safe";
+/** The pieces left must also cover this many days of the orders the ads should bring (owner, 28 Dec 2026). */
+export const AD_ORDER_DAYS = 14;
+/** A day for one product: the two openings of a test share it. */
+export const AD_FIRST_BUDGET_USD = 10;
+/** Pieces a day to expect: what really sells, or what the budget should bring at the most the owner pays for an order, whichever is more. */
+export const adPiecesPerDay = (budgetUsd: number, targetUsd: number, soldPerDay?: number | null): number => Math.max(soldPerDay ?? 0, targetUsd > 0 ? budgetUsd / targetUsd : 0);
+/** An unknown quantity is no answer: Iraq has its own rule, the fresh sync. */
+export const coversAds = (pieces: number | null | undefined, perDay: number): boolean => typeof pieces !== "number" || pieces >= perDay * AD_ORDER_DAYS;
+/** Taager states no quantity for these countries: an ad starts there only after a sync of the last hours. */
+export const AD_SYNC_HOURS: Partial<Record<PriceMarket, number>> = { iq: 24 };
 
 export type AdFacts = {
   market: PriceMarket;
@@ -32,13 +42,17 @@ export type AdFacts = {
   on_sale: boolean;
   /** Left out by a caller that does not know them; the ads system always passes them. */
   stock?: "safe" | "thin" | "unknown"; picture_ok?: boolean; stopped?: boolean;
+  /** Fewer pieces left than 14 days of expected ad orders. */ stock_short?: boolean;
+  /** When Taager was last read for this product; asked for only where AD_SYNC_HOURS says so. */ sync_hours?: number | null;
 };
-export type AdReason = "not_on_sale" | "not_featured" | "flexible_profit_level" | "market_not_checked" | "check_too_old" | "dearer_than_110" | "profit_too_low" | "stock_thin" | "stock_unknown" | "picture_not_approved" | "refused_orders";
+export type AdReason = "not_on_sale" | "not_featured" | "flexible_profit_level" | "market_not_checked" | "check_too_old" | "dearer_than_110" | "profit_too_low" | "stock_thin" | "stock_under_14_days" | "stock_unknown" | "sync_too_old" | "picture_not_approved" | "refused_orders";
 const dearer = (ours: number, theirs: number) => ours * 10000 > theirs * AD_MAX_ABOVE_CHEAPEST_BPS;
 export function adProduct(f: AdFacts): { ok: boolean; reasons: AdReason[] } {
   const reasons: AdReason[] = [], shop = f.competitor_delivered_minor, near = (f.similar_delivered_minor ?? []).filter((x) => x > 0);
   if (!f.on_sale) reasons.push("not_on_sale");
-  if (f.stock === "thin") reasons.push("stock_thin"); else if (f.stock === "unknown") reasons.push("stock_unknown");
+  const hours = AD_SYNC_HOURS[f.market];
+  if (f.stock === "thin") reasons.push("stock_thin"); else if (f.stock_short) reasons.push("stock_under_14_days"); else if (f.stock === "unknown" && hours === undefined) reasons.push("stock_unknown");
+  if (hours !== undefined && f.sync_hours !== undefined && !(f.sync_hours !== null && f.sync_hours <= hours)) reasons.push("sync_too_old");
   if (f.picture_ok === false) reasons.push("picture_not_approved");
   if (f.not_featured) reasons.push("not_featured");
   if (f.flexible) reasons.push("flexible_profit_level");

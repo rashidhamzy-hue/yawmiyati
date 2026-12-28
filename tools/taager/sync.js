@@ -1,7 +1,7 @@
 (async()=>{
 if(window.__ymSync){alert('Yawmiyati sync is already running in this tab.');return;}
 window.__ymSync=1;
-const VERSION=9;
+const VERSION=10;
 const ADMIN='https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev/admin#taager-link';
 const S=ms=>new Promise(r=>setTimeout(r,ms));
 const MK={sa:'SAU',ae:'ARE',om:'OMN',eg:'EGY',iq:'IRQ'};
@@ -126,6 +126,7 @@ return out;};
 /* v6 (5 Dec 2026): Taager's best-seller and featured lists per country, in order, as a demand signal for choosing products. SKUs come from Taager's own API answers inside the page, or from its product links mapped through the listing.
 v8 (27 Dec 2026): every other list, banner, offers or campaign page met on the way is written down by name and address only. An address is cut before its ? and #, and one with a word of SKIP or a long code in it is never kept, so no login token can be. Product lists among them are read like the two known ones; one that no longer exists sends the page elsewhere and is left out. */
 /* v9 (28 Dec 2026): six lists have a fixed address in every country and are read to their last page: best sellers, featured, limited time offers, quantity discounts, cross-selling prices, new arrivals. A page that a country does not have is noted, not an error. */
+/* v10 (28 Dec 2026): after the lists of v9, which are read exactly as before, the page "recommendations" is looked at too. It is an extra list when it shows products; empty is normal. It is only read: nothing on it is pressed. */
 const SECTIONS={best_seller:'best-seller',featured:'featured','list:offers':'offers','list:discount-on-quantities':'discount-on-quantities','list:second-in-placement':'second-in-placement','list:new-arrivals':'new-arrivals'};
 const OFFER_RX=/(offer|deal|sale|discount|campaign|promo|clearance|season|ramadan|eid|friday|flash|coupon|event|collection)/i;
 const cleanPath=(raw,mk)=>{try{const u=new URL(String(raw),location.origin);if(!/(^|\.)taager\.com$/.test(u.hostname)||u.protocol!=='https:')return '';const p=decodeURIComponent(u.pathname).replace(/\/+$/,'');if(p.length>200||p.indexOf('/'+mk+'/')!==0||SKIP.test(p)||!/^\/[A-Za-z0-9\u0600-\u06FF\/_.~-]+$/.test(p)||/[A-Za-z0-9_-]{32,}/.test(p)||/\/products?\/[0-9]+/.test(p))return '';return p;}catch(e){return '';}};
@@ -179,6 +180,7 @@ const known=new Set(Object.values(SECTIONS).map(x=>'/'+mk+'/explore/products/'+x
 for(let n=0;n<8&&!stopped;n++){const all=Object.values(places[mk]||{}).filter(x=>!known.has(x.path)&&!done.has(x.path)&&(x.kind==='list'||x.kind==='offers'));const next=all.find(x=>x.kind==='offers')||all[0];if(!next)break;done.add(next.path);
 const got=await readList(mk,next.path,byId,false);next.products=got.skus.length;
 if(got.skus.length){let k='list:'+(slug(next.path)||'x'+n);if(out[k])k=k.slice(0,60)+'-'+n;out[k]=got;}}
+if(!stopped){const rec='/'+mk+'/recommendations',got=await readList(mk,rec,byId,false);if(got.skus.length){note(mk,rec,'Recommendations');const o=(places[mk]||{})[rec];if(o)o.products=got.skus.length;out['list:recommendations']=got;}}
 /* A sale and a second-product price stand only on the product's own page: the products of those lists are looked at now, up to 500 of them, and 100 of the other offers lists. Quantity prices come with the listing. */
 const need=(ks,max)=>[...new Set(ks.flatMap(k=>(out[k]&&out[k].skus)||[]).map(x=>idOf[x]).filter(x=>x&&!block.details[x]))].slice(0,max),fixed=['list:offers','list:second-in-placement'];
 const look=readLook(mk),first=need(fixed,500),miss=[...new Set(first.concat(need(Object.keys(out).filter(k=>k.indexOf('list:')===0&&!SECTIONS[k]&&OFFER_RX.test(k)),100)))];let n=0;
