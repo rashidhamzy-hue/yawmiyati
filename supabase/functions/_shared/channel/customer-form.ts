@@ -3,6 +3,7 @@
 import type { Market } from "../brain/markets.ts";
 import { marketMobile } from "../learn/order-quality.ts";
 import { orderNumberTyped } from "../order/status-lookup.ts";
+import { robotState, type checkRobot } from "../order/robot-check.ts";
 import { hmac } from "./telegram.ts";
 
 export const FORM_TOPICS = ["complaint", "damaged", "return", "cancel", "person", "other"] as const;
@@ -20,7 +21,7 @@ export function contactOf(raw: string, market: Market): { value: string; kind: "
   const d = t.replace(/\D/g, ""); return d.length >= 8 && d.length <= 15 ? { value: (t.startsWith("+") ? "+" : "") + d, kind: "phone" } : null;
 }
 export type FormAnswer = { http: number; body: { status: "saved" | "limited" | "invalid" | "off" | "try_again"; field?: "message" | "contact" | "order" } };
-export type FormDeps = { rpc: (fn: string, args: Record<string, unknown>) => Promise<unknown>; hashKey: string | null; address: string };
+export type FormDeps = { rpc: (fn: string, args: Record<string, unknown>) => Promise<unknown>; hashKey: string | null; address: string; robot?: Pick<Parameters<typeof checkRobot>[1], "secret" | "hosts" | "fetch"> };
 
 export async function saveCustomerMessage(input: unknown, d: FormDeps): Promise<FormAnswer> {
   const no = (field?: "message" | "contact" | "order"): FormAnswer => ({ http: field ? 422 : 400, body: { status: "invalid", ...(field ? { field } : {}) } });
@@ -37,6 +38,9 @@ export async function saveCustomerMessage(input: unknown, d: FormDeps): Promise<
   const topic = (FORM_TOPICS as readonly string[]).includes(s("topic")) ? s("topic") : "other";
   if (!d.hashKey) return { http: 503, body: { status: "try_again" } };
   try {
+    // Off, or no answer from Cloudflare: the message passes. A proven robot is told to try later; without a proof a few pass each day.
+    const robot = d.robot ? await robotState(d.rpc, v["robot"], { ...d.robot, action: "message", address: d.address }) : null;
+    if (robot && robot !== "ok" && await d.rpc("robot_message_allowed", { p_state: robot }).catch(() => true) === false) return { http: 429, body: { status: "limited" } };
     const r = await d.rpc("customer_message_save", { p_store: market, p_id: s("id").toLowerCase(), p_message: message, p_contact: contact.value, p_contact_kind: contact.kind, p_order: order, p_topic: topic,
       p_caller_hash: await hmac(d.hashKey, "form|" + (d.address || "unknown")), p_contact_hash: await hmac(d.hashKey, "form-contact|" + contact.value) });
     if (r === "saved") return { http: 200, body: { status: "saved" } };

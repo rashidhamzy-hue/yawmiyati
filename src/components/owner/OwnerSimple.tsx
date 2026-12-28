@@ -8,13 +8,13 @@ import type { MarketCode } from "@/lib/store/markets";
 import { ownerPagesClient } from "@/lib/store/owner-pages-client";
 import { OwnerAlert, orderingQuestion, orderingRefused } from "@/components/owner/OwnerSwitches";
 import { OwnerTelegram } from "@/components/owner/OwnerTelegram";
+import { OwnerOrderSafety } from "@/components/owner/OwnerOrderSafety";
+import { heldWhy } from "@/lib/store/held-reasons";
 import { TaagerImport } from "@/components/owner/TaagerImport";
 import { addAllBlocks, buildTasks, claudeMessage, claudeProblems, missingCount, NOT_AVAILABLE, ordersSummary, storeRow, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
 
 type Props = { origin: string; publicKey: string; token: string };
 type Reads = Partial<Record<MarketCode, StoreRead>>;
-const HELD_WHY: Record<string, string> = { invalid_name: "the name does not look real", duplicate_order: "the same basket from the same phone within a day",
-  too_many_orders_phone: "more than 3 orders from this phone in an hour", too_many_orders_browser: "more than 4 orders from this browser in an hour" };
 const card = "rounded-card border bg-card px-4 py-2.5";
 const heading = "text-base font-extrabold";
 
@@ -165,7 +165,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
         <ul className="mt-1 space-y-1 text-sm">{orders.lines.map((l) => <li key={l.market} data-orders-line={l.market}><b>{l.name}:</b> {l.text}</li>)}</ul>
         {orders.off.length > 0 && <p className="mt-1 text-xs text-muted-foreground">Ordering is off in {orders.off.join(", ")}.</p>}
         {STORE_ORDER.map((m) => (queues[m] ?? []).map((q) => <div key={q.id} data-held-order="" className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-gold/60 bg-gold-soft px-3 py-2 text-sm">
-          <p className="min-w-0 flex-1 basis-60"><b>{STORE_NAME[m]}, order {q.order_ref}</b> is held because {q.reasons.map((r) => HELD_WHY[r] ?? r.replace(/_/g, " ")).join("; ")}.</p>
+          <p className="min-w-0 flex-1 basis-60"><b>{STORE_NAME[m]}, order {q.order_ref}</b> is held because {heldWhy(q.reasons)}.</p>
           <button type="button" disabled={!!busy} onClick={() => void act("order:" + q.id, `Send order ${q.order_ref} to Taager? Taager will call the customer and ship it.`, () => brain.orderQueueDecide(m, q.id, "released"), `Order ${q.order_ref} was sent on to Taager.`)} className="btn-primary btn-compact">Send to Taager</button>
           <button type="button" disabled={!!busy} onClick={() => void act("order:" + q.id, `Cancel order ${q.order_ref}? It will not be sent to Taager.`, () => brain.orderQueueDecide(m, q.id, "cancelled"), `Order ${q.order_ref} was cancelled.`)} className="btn-outline btn-compact">Cancel order</button>
         </div>))}
@@ -188,6 +188,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
         </li>; })}</ul>
       {settingsOpen && <OwnerTelegram pages={pages} />}
       {settingsOpen && <OwnerAlert pages={pages} />}
+      {settingsOpen && <OwnerOrderSafety pages={pages} />}
     </details></Part>
   </div>;
 }

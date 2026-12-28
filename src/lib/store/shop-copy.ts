@@ -90,6 +90,8 @@ const build=(market:MarketCode)=>{
  orderUnderReview:"استلمنا طلبك، وسنراجعه ونتواصل معك قريبًا.",
  // Order submission (G3): what the form says while sending, after an order is placed, and when something changed.
  orderSending:"جارٍ إرسال طلبك…",orderThanksTitle:"استلمنا طلبك",orderThanksBody:"سنتصل بك لتأكيد الطلب قبل الشحن، وتدفع نقدًا عند الاستلام.",orderNumberLabel:"رقم الطلب",
+ /** Under the amount on the thank-you page (owner, 27 Dec 2026): against people who call and pretend to be the store. */
+ orderSafePay:"المندوب يستلم هذا المبلغ فقط. لا نطلب أبدًا بيانات بطاقة ولا رمز تحقق ولا تحويل أموال.",
  orderKeepNumber:"احتفظ برقم الطلب لتذكره عند أي سؤال عن طلبك.",
  // Order status on the order page (order-status.ts): what the order site reported, step by step. Facts only: no delivery
  // time, no courier. The sentence for "placed" is orderThanksBody; the one for "delivered" is the store's returns sentence.
@@ -111,7 +113,8 @@ const build=(market:MarketCode)=>{
  orderPriceChanged:"تغيّر مجموع الطلب. راجع المجموع الجديد ثم أرسل الطلب.",orderTryAgain:"لم نتمكن من إرسال الطلب الآن. حاول مرة أخرى بعد قليل.",
  orderItemUnavailable:"أحد منتجات طلبك لم يعد متاحًا. عدّل السلة ثم أكمل الطلب.",
  privacyOrdersTitle:"أرقام الهاتف وتأكيد الطلبات",
- privacyOrdersText:"نحتفظ برمز مشفّر لرقم الهاتف لا يمكن معرفة الرقم منه، ومعه عدد الطلبات التي لم تُستلم فقط، دون الاسم أو العنوان. بعد طلب لم يُستلم قد نطلب تأكيدًا إضافيًّا للطلب التالي، وإذا تكرّر ذلك فقد نعتذر عن استقبال طلبات جديدة على الرقم نفسه. يمكنك التواصل معنا لمراجعة ذلك.",
+ // What the database keeps with an order (migration 20261231140000_order_safety): update both together.
+ privacyOrdersText:"يُحفظ اسم مَن يستلم الطلب ورقمه وعنوانه في نظام الطلبات وحده لتجهيز الطلب وتوصيله. أما قاعدة بيانات المتجر فتحفظ مع الطلب رمزًا مشفّرًا لرقم الهاتف لا يمكن معرفة الرقم منه، والمنتجات والمجموع والمنطقة المختارة ومصدر الزيارة وحالة الطلب. وتحفظ 7 أيام فقط رمزين مشفّرين للاتصال والمتصفّح لمنع الطلبات الوهمية. قد نراجع الطلب قبل إرساله إذا ظهر فيه ما هو غير معتاد، وإذا رُفض استلام طلبين فقد نعتذر عن استقبال طلبات جديدة على الرقم نفسه.",
  inBox:"محتويات العلبة",howToUse:"طريقة الاستخدام",
  sectionNames:{kids:"الأطفال والرضّع",home:"المنزل والديكور",kitchen:"المطبخ والقهوة",beauty:"الجمال والعناية",wellness:"الراحة والاسترخاء",organize:"التنظيم الذكي",cleaning:"التنظيف والغسيل",appliances:"الأجهزة المنزلية",grooming:"عناية الرجل",tools:"أدوات المنزل",car:"إكسسوارات السيارة"} as Record<string,string>,
  aboutProduct:"عن المنتج",readMore:"اقرأ المزيد",readLess:"عرض أقل",specs:"المواصفات",productFaq:"أسئلة شائعة",

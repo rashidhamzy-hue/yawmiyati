@@ -17,10 +17,16 @@ export type AnalyticsAnswer = Analytics & { saved_at: string };
 export type ProductsAnswer = ProductPage & { last_full_sync: string | null; never_synced: MarketCode[] };
 export type MissingProducts = { store: MarketCode; full_sync_at: string | null; to_add: number; gone: number; gone_ids: number[] };
 export type AlertStatus = { enabled: boolean; email: string | null; unsent: number };
-export type ChannelLine = { at: string; you: boolean; via: "telegram" | "admin"; store: MarketCode | null; what: string; subject: string | null };
+export type ChannelLine = { at: string; you: boolean; via: "telegram" | "admin" | "rule"; store: MarketCode | null; what: string; subject: string | null };
 export type ChannelStatus = { linked: boolean; name: string | null; bot: string | null; linked_at: string | null; form: boolean; questions: boolean; email: boolean; waiting: number; messages: number; log: ChannelLine[] };
 export type ChannelSwitch = "form" | "questions" | "email";
 export type ChannelCode = { code: string; until: string; bot: string; link: string };
+export type OrderSafety = { decide_unanswered: boolean; remind_hours: number; decide_hours: number; robot_orders: boolean; robot_messages: boolean; robot_site_key: string | null; judge_orders: number; refused_share: number; false_share: number;
+  rules: { key: string; what: string; value: number; low: number; high: number }[]; week: { orders: number; held: number; refused: number; robot_ok: number; robot_failed: number; robot_missing: number; robot_down: number } };
+export type RefusalRow = { kind: "store" | "product" | "city" | "campaign" | "ad"; key: string; title: string; placed: number; confirmed: number; delivered: number; refused: number; returned: number; no_answer: number; cancelled: number; false_orders: number;
+  /** Null until enough orders are finished: no share is shown before that. */
+  refused_share: number | null; false_share: number | null; stopped: boolean };
+export type Refusals = { store: MarketCode; days: number; judge_orders: number; refused_limit: number; false_limit: number; rows: RefusalRow[] };
 export type AdSpend = { channel: string; campaign: string; ad: string; day_from: string; day_to: string; amount_usd: number };
 
 export function ownerPagesClient(origin: string, publicKey: string, token: string, request: typeof fetch = fetch) {
@@ -61,6 +67,9 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     channelConnect: () => telegram({ action: "connect" }).then((r) => r.json() as Promise<ChannelCode>),
     channelDisconnect: () => rpc<boolean>("owner_channel_disconnect", {}),
     channelSwitch: (what: ChannelSwitch, on: boolean) => rpc<boolean>("owner_channel_switch", { p_what: what, p_on: on }),
+    orderSafety: () => rpc<OrderSafety>("owner_order_safety", {}),
+    setOrderSafety: (what: string, value: string) => rpc<boolean>("owner_order_safety_set", { p_what: what, p_value: value }),
+    refusals: (store: MarketCode, days: number) => rpc<Refusals>("owner_refusals", { p_store: store, p_days: days }),
     addSpend: (store: MarketCode, row: AdSpend) => rpc<string>("owner_ad_spend_add", { p_store: store, p_row: row }),
     removeSpend: (store: MarketCode, id: string) => rpc<boolean>("owner_ad_spend_remove", { p_store: store, p_id: id }),
     setTarget: (store: MarketCode, usd: number) => rpc<number>("owner_ad_target_set", { p_store: store, p_usd: usd }),

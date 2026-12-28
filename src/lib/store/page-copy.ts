@@ -60,6 +60,7 @@ const shared={
  assistantText:`اسأل ${ASSISTANT} عن الأقسام والمنتجات المعروضة. تأتي الإجابات من بيانات المتجر نفسها.`,searchLabel:`البحث في ${B}`,
  helpFind:["كيف أجد منتجًا يناسبني؟",`اضغط على علامة البحث أعلى الصفحة واكتب ما تبحث عنه، أو تصفّح الأقسام، أو اسأل ${ASSISTANT} من الزر أسفل الشاشة لتقترح عليك من المنتجات المتاحة.`] as Pair,
  helpFamily:["هل يمكنني الطلب لأهلي في بلد آخر؟","نعم. كل متجر يوصّل داخل بلده فقط: اختر متجر البلد الذي يقيم فيه أهلك، واكتب اسم مَن سيستلم الطلب ورقمه هناك. مَن يستلم الطلب هو مَن يدفع عند الاستلام."] as Pair,
+ helpSafe:["كيف أتأكد أن الاتصال من المتجر؟","نتصل لتأكيد المنتجات والعنوان والمبلغ فقط. لا نطلب أبدًا بيانات بطاقة ولا رمز تحقق ولا تحويل أموال، ولا يستلم المندوب غير المبلغ الظاهر في طلبك. إذا طلب منك أحد غير ذلك فلا تعطه شيئًا."] as Pair,
  helpTrack:"كيف أتابع طلبي؟",
  // Pages outside the product and section pages (25 Dec 2026): a long page's contents list, the help centre's groups.
  contentsTitle:"في هذه الصفحة",
@@ -80,8 +81,11 @@ const shared={
   // only the one-way hash of the phone, to Snapchat and Meta. «عندما نعلن»: true today (ads are off) and after switch-on.
   ["رقم الهاتف وقياس الإعلانات","عندما نعلن عن المتجر على سناب شات أو ميتا (فيسبوك وإنستغرام)، نشارك مع المنصة عند إرسال طلبك رمزًا مشفّرًا لرقم هاتفك لا يمكن معرفة الرقم منه، لقياس نتائج الإعلان. لا نشارك الرقم نفسه ولا الاسم ولا العنوان. ولا يحدث ذلك إلا بعد موافقتك على مشاركة أحداث التسوّق مع منصات الإعلان، ويمكنك الرفض."],
   [`البحث و${ASSISTANT}`,"نستخدم أسئلتك للرد عليها، وقد يعالجها مزوّد خدمة ذكاء اصطناعي. لا تكتب فيها كلمات مرور أو أرقام هوية أو بيانات بطاقات."],
+  // Shown whether the check is on or off, so the page is right on the day the owner switches it on (robot-check.ts).
+  ["الحماية من البرامج الآلية","قد يعمل عند إرسال الطلب أو الرسالة فحص خفيّ من شركة كلاودفلير، يفرّق بين الأشخاص والبرامج الآلية من بيانات الاتصال والمتصفّح. لا نرسل إليه الاسم أو الرقم أو العنوان."],
   ["روابط خارجية","تنقلك بعض الروابط إلى خدمات خارجية لها سياسات خصوصية مستقلة."],
  ] as readonly Pair[],
+ robotPrivacyLink:"خصوصية هذا الفحص لدى كلاودفلير",
  termsTitle:"شروط استخدام الموقع",termsIntro:`ما تحتاج إلى معرفته عن المنتجات والأسعار والطلبات في ${B}.`,termsEyebrow:"تفاصيل الاستخدام",
  termsNote:"راجع وصف كل منتج ومعلوماته قبل إرسال الطلب. حقوقك بصفتك مستهلكًا محفوظة.",
  termsGroups:(market:MarketCode):readonly Pair[]=>[
@@ -103,6 +107,6 @@ export function pageCopy(market:MarketCode):PageCopy{
  const service=customerServiceCopy[market],q=shared.questionTitles;
  const buyerQuestions:Pair[]=[[q.pay,service.payment],[q.fee,service.shipping],[q.time,service.delivery],[q.call,assistantCopy(market).callAnswer],[q.returns,service.returns]];
  const track:Pair=[shared.helpTrack,service.tracking],[pay,fee,time,call,returns]=buyerQuestions as [Pair,Pair,Pair,Pair,Pair];
- return {...shared,buyerQuestions,helpGroups:[...buyerQuestions,shared.helpFind,shared.helpFamily,track],terms:shared.termsGroups(market),
-  helpSections:[{id:"delivery",title:shared.helpGroupDelivery,items:[pay,fee,time]},{id:"order",title:shared.helpGroupOrder,items:[call,track,returns]},{id:"shopping",title:shared.helpGroupShopping,items:[shared.helpFind,shared.helpFamily]}]};
+ return {...shared,buyerQuestions,helpGroups:[...buyerQuestions,shared.helpSafe,shared.helpFind,shared.helpFamily,track],terms:shared.termsGroups(market),
+  helpSections:[{id:"delivery",title:shared.helpGroupDelivery,items:[pay,fee,time]},{id:"order",title:shared.helpGroupOrder,items:[call,shared.helpSafe,track,returns]},{id:"shopping",title:shared.helpGroupShopping,items:[shared.helpFind,shared.helpFamily]}]};
 }

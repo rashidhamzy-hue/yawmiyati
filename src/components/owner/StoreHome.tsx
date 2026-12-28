@@ -3,6 +3,7 @@
 //   2 Approve              ONE queue for everything that needs the owner; approving a product publishes it
 //   3 Results              visitors, orders, delivered, refused, profit, AI spend, what to push in ads
 // Builds run on the server: this page only shows their progress, so it can be closed at any time.
+import { heldWhy } from "@/lib/store/held-reasons";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { AlertTriangle, CheckCircle2, Clock3, Eye, EyeOff, Loader2, RefreshCw } from "lucide-react";
 import { brainClient, PUBLISH_REASONS, usd, type BrainItem, type DailyBrief, type OwnerBuild, type OwnerHome, type RepriceProposal, type StoreSpeed, type TaagerPickList, type TestOrder, type WooStatus } from "@/lib/store/brain-client";
@@ -333,11 +334,9 @@ function PickList({ market, brain }: { market: MarketCode; brain: ReturnType<typ
 }
 const WOULD: Record<TestOrder["would_do"], string> = {
   allow: "A real order would go to Taager, and Taager would call the customer to confirm.",
-  confirm_whatsapp: "A real order would go on as normal: Taager's call confirms it (this phone had one undelivered order).",
   hold: "A real order would be held for you to look at before it goes to Taager.",
-  refuse: "A real order would be politely refused (this phone has two undelivered orders).",
+  refuse: "A real order would be politely refused (this phone refused two parcels, or the order looks clearly false).",
 };
-const HOLD_WHY: Record<string, string> = { invalid_name: "the name looks like a test or is not a name", duplicate_order: "the same basket from the same phone in the last 24 hours", too_many_orders_phone: "three or more orders from this phone in an hour", too_many_orders_browser: "four or more orders from this browser in an hour" };
 /** The owner's own test orders: what was ordered, the total, and what a real order would have done next. Kept 7 days. */
 export function TestOrders({ market, orders, checkout, visible }: { market: MarketCode; orders: TestOrder[]; checkout: boolean; visible: boolean }) {
   return <div className="mt-4 rounded-card border bg-background p-4" data-test-orders="">
@@ -349,7 +348,7 @@ export function TestOrders({ market, orders, checkout, visible }: { market: Mark
     {orders.length > 0 ? <ul className="mt-3 divide-y text-sm">{orders.map((o) => <li key={o.order_number} className="py-2.5">
       <p className="flex flex-wrap items-baseline justify-between gap-x-3"><span className="font-bold" dir="ltr">{o.order_number}</span><span className="text-muted-foreground">{new Date(o.created_at).toLocaleString("en-GB", { dateStyle: "medium", timeStyle: "short" })}</span></p>
       <p dir="rtl" lang="ar" className="mt-0.5 text-right">{(o.products ?? []).map((p, i) => <span key={i}>{i > 0 ? "، " : ""}<bdi>{p.title}</bdi>{p.quantity > 1 ? <span dir="ltr"> ×{p.quantity}</span> : null}</span>)}</p>
-      <p className="mt-0.5"><span className="font-semibold">{dollars(Number(o.total_usd))}</span> at the door · {WOULD[o.would_do] ?? o.would_do}{o.would_do === "hold" && o.would_reasons.length ? ` Reason: ${o.would_reasons.map((r) => HOLD_WHY[r] ?? r).join("; ")}.` : ""}</p>
+      <p className="mt-0.5"><span className="font-semibold">{dollars(Number(o.total_usd))}</span> at the door · {WOULD[o.would_do] ?? o.would_do}{o.would_do === "hold" && o.would_reasons.length ? ` Reason: ${heldWhy(o.would_reasons)}.` : ""}</p>
       <p className="text-xs text-muted-foreground">Deleted automatically on {new Date(o.deleted_at).toLocaleDateString("en-GB", { dateStyle: "medium" })}.</p>
     </li>)}</ul> : visible ? <p className="mt-3 text-sm text-muted-foreground">No test order in the last 7 days.</p> : null}
   </div>;

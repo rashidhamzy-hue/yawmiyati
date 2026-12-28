@@ -8,7 +8,9 @@ import { TAAGER_DELIVERY } from "../pricing/switch.ts";
 
 import { WOO_COUNTRY } from "./regions.ts";
 export type OrderCustomer = { name: string; phone: string; city: string; address: string; notes: string; destination: string | null };
-export type OrderSource = { source: string | null; medium: string | null; campaign: string | null; paid_click: string | null; first_source: string | null };
+export type OrderSource = { source: string | null; medium: string | null; campaign: string | null; paid_click: string | null; first_source: string | null;
+  /** The ad inside the campaign (utm_content), for the refused-orders view. Kept with the order in our database only. */
+  content?: string | null };
 export type ConnectorOrder = {
   status: "processing" | "on-hold"; currency: string; payment_method: "cod"; payment_method_title: string; set_paid: false;
   billing: Record<string, string>; shipping: Record<string, string>; customer_note: string;
@@ -16,10 +18,16 @@ export type ConnectorOrder = {
   shipping_lines: { method_id: string; method_title: string; total: string }[];
   meta_data: { key: string; value: string }[];
 };
-export type Connector = { createOrder(market: Market, orderNumber: string, order: ConnectorOrder): Promise<{ id: number }> };
+export type Connector = {
+  createOrder(market: Market, orderNumber: string, order: ConnectorOrder): Promise<{ id: number }>;
+  /** The order this attempt already made there, or null when it surely made none. Throws when that cannot be known. */
+  findOrder(market: Market, orderNumber: string, eventId: string, placedAt: string): Promise<{ id: number } | null>;
+};
+/** The order site said no (4xx) or was never asked: nothing was made. Every other failure leaves that open. */
+export class NotMade extends Error {}
 
 export const major = (minor: number, digits: number) => (minor / 10 ** digits).toFixed(digits);
-export function connectorOrder(market: Market, orderNumber: string, eventId: string, quote: Quote, c: OrderCustomer, s: OrderSource, gate: "allow" | "confirm_whatsapp" | "hold"): ConnectorOrder {
+export function connectorOrder(market: Market, orderNumber: string, eventId: string, quote: Quote, c: OrderCustomer, s: OrderSource, gate: "allow" | "hold"): ConnectorOrder {
   const m = MARKETS[market], money = (v: number) => major(v, m.minorDigits);
   const address = { first_name: c.name, last_name: "", address_1: c.address, city: c.city, state: c.destination ?? "", country: WOO_COUNTRY[market], phone: "+" + c.phone };
   // Who charges the shopper for delivery (pricing/taager-order.ts): today Taager collects our total, delivery line included.
@@ -32,7 +40,7 @@ export function connectorOrder(market: Market, orderNumber: string, eventId: str
     ["ym_door_total", mode === "order_total" ? null : money(quote.total_minor)],
   ];
   return {
-    // An order the quality filter wants looked at first, or one that needs her WhatsApp tap, waits on hold.
+    // An order the check wants looked at first waits on hold.
     status: gate === "allow" ? "processing" : "on-hold", currency: m.currency, payment_method: "cod", payment_method_title: "Cash on delivery", set_paid: false,
     billing: address, shipping: address, customer_note: c.notes,
     line_items: sent.items.map((i) => ({ sku: i.sku, quantity: i.quantity, subtotal: money(i.total_minor), total: money(i.total_minor) })),
@@ -47,15 +55,33 @@ export function wooConnector(creds: (m: Market) => WooCreds | null | Promise<Woo
   return {
     async createOrder(market, _orderNumber, order) {
       const c = await creds(market);
-      if (!c) throw Error("connector_missing");
+      if (!c) throw new NotMade("connector_missing");
       const base = new URL(c.url);
-      if (base.protocol !== "https:") throw Error("connector_insecure");
+      if (base.protocol !== "https:") throw new NotMade("connector_insecure");
       const r = await f(new URL("/wp-json/wc/v3/orders", base), { method: "POST", redirect: "error", signal: AbortSignal.timeout(15000),
         headers: { "content-type": "application/json", authorization: "Basic " + btoa(c.key + ":" + c.secret) }, body: JSON.stringify(order) });
+      if (r.status >= 400 && r.status < 500 && r.status !== 408) throw new NotMade("connector_" + r.status);
       if (!r.ok) throw Error("connector_" + r.status);
       const body = await r.json() as { id?: unknown };
       if (typeof body.id !== "number" || !Number.isSafeInteger(body.id) || body.id <= 0) throw Error("connector_bad_answer");
       return { id: body.id };
+    },
+    async findOrder(market, orderNumber, eventId, placedAt) {
+      const c = await creds(market), since = new Date(Date.parse(placedAt) - 5 * 60_000).toISOString();
+      if (!c || new URL(c.url).protocol !== "https:") throw Error("connector_missing");
+      for (let page = 1; page <= 3; page++) {
+        const at = new URL("/wp-json/wc/v3/orders", c.url);
+        at.search = new URLSearchParams({ after: since, dates_are_gmt: "true", orderby: "date", order: "asc", status: "any", per_page: "100", page: String(page) }).toString();
+        const r = await f(at, { redirect: "error", signal: AbortSignal.timeout(12000), headers: { accept: "application/json", authorization: "Basic " + btoa(c.key + ":" + c.secret) } });
+        if (!r.ok) throw Error("connector_search_" + r.status);
+        const rows = await r.json() as { id?: unknown; meta_data?: { key?: string; value?: unknown }[] }[];
+        if (!Array.isArray(rows)) throw Error("connector_search_bad_answer");
+        const has = (o: typeof rows[number], k: string, v: string) => !!o.meta_data?.some((m) => m.key === k && m.value === v);
+        const found = rows.find((o) => has(o, "ym_event_id", eventId) && has(o, "ym_order_number", orderNumber));
+        if (found && typeof found.id === "number") return { id: found.id };
+        if (rows.length < 100) return null;
+      }
+      throw Error("connector_search_too_long");
     },
   };
 }

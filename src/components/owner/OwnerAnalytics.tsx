@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type
 import type { OwnerPageProps } from "@/components/owner/OwnerShell";
 import type { MarketCode } from "@/lib/store/markets";
 import { ownerPagesClient, pageProblem, type AnalyticsAnswer, type ChannelRow, type Metric, type OwnerPages, type ProductLine, type StoreChoice, type Verdict } from "@/lib/store/owner-pages-client";
+import { OwnerRefusals } from "@/components/owner/OwnerRefusals";
 import { STORE_NAME, STORE_ORDER } from "@/lib/store/owner-simple";
 import { CHANNEL_NAME, type Channel } from "../../../supabase/functions/_shared/owner/labels";
 
@@ -105,6 +106,8 @@ export function OwnerAnalytics({ origin, publicKey, token }: OwnerPageProps) {
       {lists.every(([, rows]) => rows.length === 0) ? <Empty>No product was opened in this period.</Empty> : <div className="grid gap-x-8 md:grid-cols-2">{lists.map(([name, rows, fact]) => rows.length > 0 && <div key={name} data-list={name} className="mt-2"><h3 className="text-sm font-extrabold">{name}</h3>
         <ol className="divide-y text-sm">{rows.slice(0, 5).map((l) => <li key={l.store + l.slug} className="flex justify-between gap-3 py-1 leading-7 max-sm:nth-[n+4]:hidden"><a href={`/${l.store}/p/${l.slug}`} target="_blank" rel="noreferrer" className="min-w-0 truncate hover:underline"><span dir="auto">{l.title}</span>{storeTag(all, l.store)}</a><span className="shrink-0 text-muted-foreground">{fact(l)}</span></li>)}</ol></div>)}</div>}
     </section>
+
+    <OwnerRefusals pages={pages} store={store} />
 
     <section aria-labelledby="an-search" className={card}><h2 id="an-search" className={heading}>Search</h2>
       {!a.searches.top.length && !a.searches.nothing.length ? <Empty>Nobody searched in this period.</Empty> : <div className="mt-1 grid gap-x-8 gap-y-3 md:grid-cols-2">

@@ -48,7 +48,7 @@ export type OwnerHome = {
   test_orders?: TestOrder[] | null;
 };
 export type StoreSpeed = { ok: boolean; visible?: boolean; serving: "prepared" | "held" | "live"; products: number; build_ms: number | null; age_seconds: number | null; last_error: string | null; last_error_at: string | null; last_good_served_24h: number; failed_24h: number };
-export type TestOrder = { order_number: string; created_at: string; deleted_at: string; would_do: "allow" | "confirm_whatsapp" | "hold" | "refuse"; would_reasons: string[]; total_minor: number; total_usd: number; products: { quantity: number; title: string }[] | null };
+export type TestOrder = { order_number: string; created_at: string; deleted_at: string; would_do: "allow" | "hold" | "refuse"; would_reasons: string[]; total_minor: number; total_usd: number; products: { quantity: number; title: string }[] | null };
 /** Plain-English reasons for the owner: why an approved product was not published, or why a published one is hidden. */
 /** A price change (or a pause) the brain proposes after a Taager sync or new shop prices. Money in minor units; per_usd for dollar display. */
 export type RepriceProposal = { id: string; listing_id: string; title: string | null; slug: string | null; action: "change" | "pause"; old_price_minor: number; new_price_minor: number | null;
@@ -57,7 +57,7 @@ export type RepriceProposal = { id: string; listing_id: string; title: string | 
 export type AssistantStatus = { enabled: boolean; daily_budget_usd: number; daily_request_cap: number; minute_request_cap: number; model: string | null;
   days: { day: string; calls: number; discarded: number; cost_usd: number; input_tokens: number; output_tokens: number }[] };
 export type OrderQuality = { queue: { id: string; order_ref: string; reasons: string[]; summary: Record<string, unknown>; created_at: string; customer: string; undelivered_90d: number }[];
-  blacklist: { customer: string; key: string; undelivered_90d: number; last_at: string; delivered_all_time: number }[]; rule: { window_days: number; confirm_at: number; refuse_at: number } };
+  blacklist: { customer: string; key: string; undelivered_90d: number; last_at: string; delivered_all_time: number }[]; rule: { window_days: number; refuse_at: number } };
 /** What brain_order_report returns: every product with an order in the window, as Taager reports each step. */
 export type OrderReport = { days: number; orders: number; unknown_status: string[]; last_read: string | null; last_error: string | null;
   products: { sku: string; title: string; orders: number; confirmed: number; shipped: number; delivered: number; returned: number; refused: number; not_confirmed: number; profit_per_delivered_usd: number | null }[] };

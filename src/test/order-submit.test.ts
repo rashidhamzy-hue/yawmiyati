@@ -2,7 +2,6 @@ import {describe,expect,it} from "vitest";
 import {submitOrder,type SubmitDeps} from "../../supabase/functions/_shared/order/submit";
 import {quoteOrder,requiredRegions,splitSetPrice,type CatalogRow,type OrderOffers} from "../../supabase/functions/_shared/order/price-order";
 import {fixtureConnector} from "../../supabase/functions/_shared/order/fixtures/connector";
-import {gateOrder} from "../../supabase/functions/_shared/learn/order-quality";
 import {phoneHash} from "../../supabase/functions/_shared/learn/woo-orders";
 import {priceCart} from "@/components/store/ShopCartPage";
 import {freeDeliveryState} from "@/lib/store/free-delivery";
@@ -15,7 +14,7 @@ import {normalizeWooOrder} from "../../supabase/functions/_shared/learn/woo-orde
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets";
 
 // FIXTURE-ONLY end-to-end: the order endpoint's whole path against an in-memory database double (the same decisions
-// as order_begin / order_gate, which docs/cod-orders-test.sql proves on Postgres) and the fixture back-office connector.
+// as order_begin / order_risk, which docs/cod-orders-test.sql and scripts/order-safety-sim.ts prove on Postgres) and the fixture back-office connector.
 const A="11111111-1111-4111-8111-111111111111",B="22222222-2222-4222-8222-222222222222",C="33333333-3333-4333-8333-333333333333",SET="44444444-4444-4444-8444-444444444444";
 const KEY="k".repeat(40);
 const rows:CatalogRow[]=[
@@ -38,14 +37,16 @@ function world(opts:{checkout?:boolean;undelivered?:number;failTimes?:number}={}
   if(fn==="order_begin"){
    if(opts.checkout===false)throw Error("checkout_off");
    const old=orders.get(a.p_event_id);
+   if(old&&(old.phone_hash!==a.p_phone_hash||old.basket_hash!==a.p_basket_hash||old.total_minor!==a.p_quote.total_minor))return {conflict:true};
    if(old)return {...old,existing:true};
-   const g=gateOrder({market:a.p_store,phone:"0512345678",name:a.p_name_problem?"aaaa":"سارة أحمد",undelivered90:opts.undelivered??0,
-    phoneLastHour:attempts.filter(x=>x.phone===a.p_phone_hash).length,browserLastHour:0,sameBasket24h:attempts.filter(x=>x.phone===a.p_phone_hash&&x.basket===a.p_basket_hash&&x.decision!=="refuse").length});
-   const action=g.action==="fix_form"?"hold":g.action;
+   const repeat=attempts.some(x=>x.phone===a.p_phone_hash&&x.basket===a.p_basket_hash&&x.decision!=="refuse");
+   const reasons=[...(repeat?["duplicate_order"]:[]),...(a.p_name_problem?["unreal_name"]:[])],action=(opts.undelivered??0)>=2?"refuse":reasons.length?"hold":"allow";
    attempts.push({phone:a.p_phone_hash,basket:a.p_basket_hash,decision:action});
-   const o={order_number:"SA-"+(1000001+orders.size),action,reasons:g.action==="hold"?g.reasons:[],status:action==="refuse"?"refused":"received",connector_order_id:null,total_minor:a.p_quote.total_minor,quote:a.p_quote,source:a.p_source,phone_hash:a.p_phone_hash};
+   const o={order_number:"SA-"+(1000001+orders.size),action,reasons,status:action==="refuse"?"refused":"received",connector_order_id:null,total_minor:a.p_quote.total_minor,quote:a.p_quote,source:a.p_source,phone_hash:a.p_phone_hash,basket_hash:a.p_basket_hash,tries:0};
    orders.set(a.p_event_id,o);return {...o,existing:false};
   }
+  if(fn==="public_robot_check"||fn==="order_attempt_state")return null;
+  if(fn==="order_send_claim"){const o=[...orders.values()].find(x=>x.order_number===a.p_order_number);return o.status==="sent"?{state:"sent"}:{state:"send",look:o.tries++>0,placed_at:new Date().toISOString()};}
   if(fn==="order_finish"){for(const o of orders.values())if(o.order_number===a.p_order_number){o.status=a.p_connector_order_id?"sent":"failed";o.connector_order_id=a.p_connector_order_id;}return true;}
   throw Error("unexpected rpc "+fn);
  };
@@ -113,7 +114,7 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   expect(Object.fromEntries(sent.meta_data.map(m=>[m.key,m.value]))).toMatchObject({ym_free_delivery:"threshold",ym_sets:"kitchen-duo"});
   expect(splitSetPrice(1000,[{weight:1},{weight:1},{weight:1}])).toEqual([333,333,334]);
  });
- it("refuses a blacklisted phone politely and sends nothing; one undelivered order goes on (no WhatsApp number yet: Taager's call confirms it)",async()=>{
+ it("refuses a blacklisted phone politely and sends nothing; one refused order alone goes on (Taager's call confirms it)",async()=>{
   const blocked=world({undelivered:2});
   expect(await submitOrder(body(),blocked.deps)).toEqual({http:200,body:{status:"refused"}});
   expect(blocked.connector.calls).toBe(0);
@@ -121,9 +122,10 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   expect((await submitOrder(body(),once.deps)).body).toMatchObject({status:"ok",next:"call"});
   expect(once.connector.orders[0]!.order.status).toBe("processing");
  });
- it("holds a test name for the owner (sent on hold), asks to fix a phone from another country, and rejects an item that is no longer released",async()=>{
+ it("puts a test name right in the form, holds a joke name (sent on hold), asks to fix a phone from another country, and rejects an item that is no longer released",async()=>{
   const w=world();
-  expect((await submitOrder(body({form:{...form,name:"test"}}),w.deps)).body).toMatchObject({status:"ok",next:"review"});
+  expect((await submitOrder(body({form:{...form,name:"test"}}),w.deps)).body).toEqual({status:"fix_form",field:"name",reason:"test_text"});expect(w.connector.calls).toBe(0);
+  expect((await submitOrder(body({form:{...form,name:"Mickey Mouse"}}),w.deps)).body).toMatchObject({status:"ok",next:"review"});
   expect(w.connector.orders[0]!.order.status).toBe("on-hold");
   expect((await submitOrder(body({form:{...form,phone:"+201012345678"}}),w.deps)).body).toEqual({status:"fix_form",field:"phone",reason:"wrong_country_phone",other_market:"eg"});
   expect((await submitOrder(body({lines:[{kind:"item",listing_id:"99999999-9999-4999-8999-999999999999",quantity:1}]}),w.deps)).body).toEqual({status:"unavailable"});
@@ -158,7 +160,7 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   expect((await submitOrder(body(),w.deps)).body).toMatchObject({status:"ok"});
   const sent=w.connector.orders[0]!;
   expect(sent.order.shipping).toMatchObject({state:"منطقة الرياض",country:"SA"});
-  expect(sent.order.billing.state).toBe("منطقة الرياض");
+  expect(sent.order.billing["state"]).toBe("منطقة الرياض");
  });
  it("asks for the governorate in Egypt before taking the order",async()=>{
   const r=await submitOrder(body({market:"eg",form:{...form,phone:"01012345678"},expected_total_minor:0}),world().deps);

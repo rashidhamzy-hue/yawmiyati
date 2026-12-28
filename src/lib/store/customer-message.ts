@@ -4,6 +4,7 @@ import {catalogConfig} from "./store-catalog";
 import {offerFixturesRequested,previewCatalogActive} from "./offer-source";
 import {toLatinDigits} from "./cod-checkout";
 import {typedOrderNumber} from "./order-lookup";
+import {robotToken} from "./robot-check";
 
 /**
  * The customer's message to the store (docs/handoff/OWNER-CHANNEL-2026-12-27.md, part B). The form is shown only while
@@ -33,7 +34,8 @@ const headers=()=>({apikey:catalogConfig.key!,authorization:"Bearer "+catalogCon
 export async function sendMessage(market:MarketCode,id:string,topic:MessageTopic,d:MessageDraft,request:typeof fetch=fetch):Promise<MessageAnswer>{
  if(request===fetch&&!live())return {state:"failed"};
  try{
-  const res=await request(new URL("/functions/v1/yawmiyati-message",catalogConfig.origin??"https://preview.invalid"),{method:"POST",headers:headers(),body:JSON.stringify({market,id,topic,...d}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(20000)});
+  const robot=await robotToken("message");
+  const res=await request(new URL("/functions/v1/yawmiyati-message",catalogConfig.origin??"https://preview.invalid"),{method:"POST",headers:headers(),body:JSON.stringify({market,id,topic,...d,...(robot?{robot}:{})}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(20000)});
   const data=await res.json().catch(()=>null) as {status?:unknown;field?:unknown}|null;
   if(res.status===200&&data?.status==="saved")return {state:"saved"};
   if(res.status===429)return {state:"limited"};
