@@ -98,7 +98,8 @@ jobs:
     timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
-      - run: npm install --no-save --no-package-lock playwright@1.58.2 && npx playwright install --with-deps chromium
+      # Only Playwright is needed, so it is installed outside the project: the store's own packages stay out of it.
+      - run: mkdir "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm install playwright@1.58.2 && npx playwright install --with-deps chromium && echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
       - run: node scripts/taager-sync-run-qa.cjs
       - run: node scripts/taager-sync-qa.cjs
       - run: node scripts/taager-add-all-qa.cjs
