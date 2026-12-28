@@ -42,7 +42,8 @@ describe("a Taager pack folded into its product's card",()=>{
  });
  it("the deal proposer proposes nothing for the pack's quantity and nothing dearer per piece above it",()=>{
   const sa=MARKETS.sa;
-  const cream:OfferListing={listing_id:"id-cream",slug:"cream",title:"كريم شعر",category:"beauty",price_minor:9900,cost_minor:3000,floor_minor:5000,rank:1};
+  const cream:OfferListing={listing_id:"id-cream",slug:"cream",title:"كريم شعر",category:"beauty",price_minor:9900,cost_minor:3000,floor_minor:5000,rank:1,
+   tiers:[{quantity:2,price_minor:9000,cost_minor:5500},{quantity:3,price_minor:13000,cost_minor:8000}]};
   const without=ladderProposals([cream],sa);
   expect(without.some(q=>q.quantity===3)).toBe(true);
   const withPack=ladderProposals([{...cream,packs:[{quantity:3,price_minor:17900}]}],sa);

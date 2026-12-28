@@ -17,9 +17,9 @@ begin
  if u is null then raise exception 'No staging owner'; end if;
  insert into public.brain_runs(store_code,stage,status) values('sa','review','awaiting_review') returning id into r;
  insert into public.taager_catalog(market,sku,product_id,variant_id,item_type,name,listing,detail,financials) values
-  ('sa','FIXA',900000301,0,'product','a',jsonb_build_object('financials',fin_a),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img))),fin_a),
-  ('sa','FIXB',900000302,0,'product','b',jsonb_build_object('financials',fin_b),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img))),fin_b),
-  ('sa','FIXC',900000303,0,'product','c',jsonb_build_object('financials',fin_c),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img))),fin_c);
+  ('sa','FIXA',900000301,0,'product','a',jsonb_build_object('financials',fin_a),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img),'financials',jsonb_build_object('discounts',jsonb_build_array(jsonb_build_object('type','sale','price',139,'profit',62))))),fin_a),
+  ('sa','FIXB',900000302,0,'product','b',jsonb_build_object('financials',fin_b),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img),'financials',jsonb_build_object('discounts',jsonb_build_array(jsonb_build_object('type','sale','price',89,'profit',39))))),fin_b),
+  ('sa','FIXC',900000303,0,'product','c',jsonb_build_object('financials',fin_c),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img),'financials',jsonb_build_object('discounts',jsonb_build_array(jsonb_build_object('type','sale','price',119,'profit',4))))),fin_c);
  insert into public.brain_product_analysis(run_id,store_code,product_id,variation_id,title,offer_kind,stage,score,decision,content,owner_decision) values
   (r,'sa',900000301,0,'a','single','selected',9,'{"state":"priced","price_minor":15900}',format(function_content,'خلاط','kitchen','blender')::jsonb,'approved'),
   (r,'sa',900000302,0,'b','single','selected',7,'{"state":"priced","price_minor":11900}',format(function_content,'رف مطبخ','organize','rack')::jsonb,'approved'),
@@ -38,8 +38,8 @@ begin
  update public.brain_listings set price_since=now()-interval '3 days' where store_code='sa'; -- a cut needs a price that held a full day
  today:=public.store_day('sa'); tomorrow:=today+1;
  res:=public.brain_daily_offers_save('sa',tomorrow,jsonb_build_array(
-   jsonb_build_object('kind','markdown','listing_id',lb,'price_minor',9400),
-   jsonb_build_object('kind','markdown','listing_id',lc,'price_minor',11000)));
+   jsonb_build_object('kind','markdown','listing_id',lb,'price_minor',9400,'meta',jsonb_build_object('taager_sale',true)),
+   jsonb_build_object('kind','markdown','listing_id',lc,'price_minor',11000,'meta',jsonb_build_object('taager_sale',true))));
  if (res->>'saved')::int<>2 then raise exception 'save %',res; end if;
  if not (public.brain_daily_offers_list('sa')->>'by_rules')::boolean then raise exception 'by_rules should be on by default'; end if;
 
@@ -60,11 +60,11 @@ begin
  -- A thin TODAY is topped up the same day (20261211180000): the inputs for today, a save that only adds to today, and
  -- the rules approve what passes. B already has tomorrow's offer, so today takes C at a price that clears the minimum.
  if (public.brain_daily_offer_inputs_day('sa', today)->'target'->>'day')::date <> today then raise exception 'inputs for today'; end if;
- res := public.brain_daily_offers_topup('sa', jsonb_build_array(jsonb_build_object('kind','markdown','listing_id',la,'price_minor',12900)));
+ res := public.brain_daily_offers_topup('sa', jsonb_build_array(jsonb_build_object('kind','markdown','listing_id',la,'price_minor',12900,'meta',jsonb_build_object('taager_sale',true))));
  if (res->>'saved')::int <> 1 or (res->>'day')::date <> today then raise exception 'top-up %', res; end if;
  if not exists (select 1 from public.store_daily_offers where store_code='sa' and offer_day=today and listing_id=la and status='proposed') then raise exception 'top-up not saved for today'; end if;
  -- Adding again changes nothing (one offer per product per day).
- if (public.brain_daily_offers_topup('sa', jsonb_build_array(jsonb_build_object('kind','markdown','listing_id',la,'price_minor',12000)))->>'saved')::int <> 0 then raise exception 'top-up duplicated'; end if;
+ if (public.brain_daily_offers_topup('sa', jsonb_build_array(jsonb_build_object('kind','markdown','listing_id',la,'price_minor',12000,'meta',jsonb_build_object('taager_sale',true))))->>'saved')::int <> 0 then raise exception 'top-up duplicated'; end if;
  if has_function_privilege('authenticated', 'public.brain_daily_offers_topup(text, jsonb)', 'execute') then raise exception 'top-up privileges'; end if;
 
  -- Only a member can flip the switch.

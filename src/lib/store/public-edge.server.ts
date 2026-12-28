@@ -298,12 +298,12 @@ export async function handlePublicView(kindName:string,q:URLSearchParams,d:{requ
   const size=Math.min(search?.size??10,48),products=found.slice(0,size);
   return json(rawView("search",{total:products.length,pages:1,page:1,products,categories:[],mayLike:[]}),200,{"x-yawmiyati-search":"database"});
  }
- let pieceIds:string[]=[];
- if(kind==="offers"){
+ let sets:readonly {items:readonly {listing_id:string}[]}[]=[];
+ if(kind==="offers"||kind==="related"){
   // The store's own sets: their pieces must be among the rows. Unknown offers mean no sets, as on the page itself.
-  try{pieceIds=(await readStoreOffers(market,d.request)).bundles.flatMap(b=>b.items.map(i=>i.listing_id));}catch{pieceIds=[];}
+  try{sets=(await readStoreOffers(market,d.request)).bundles;}catch{sets=[];}
  }
- const view=computeView(kind,rows,market,query,pieceIds);
+ const view=computeView(kind,rows,market,query,sets);
  if(extra){
   // Ranked by the store first; then what only the database found, with this Worker's own row for it when it has one
   // (its picture and its price today). Same order and same length as the sheet built before.

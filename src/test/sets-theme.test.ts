@@ -1,6 +1,5 @@
 import {describe,expect,it} from "vitest";
-import {MARKETS} from "../../supabase/functions/_shared/brain/markets";
-import {productHead,setFitsTheme,themeRole,themedBundles,type BundleListing} from "../../supabase/functions/_shared/brain/bundles";
+import {productHead,setFitsTheme,themeRole} from "../../supabase/functions/_shared/brain/bundles";
 
 /**
  * 4 Dec 2026 (owner): "what does a wall clock have to do with «وقت الاسترخاء»?" and "what does a sleep-sound machine
@@ -33,23 +32,8 @@ describe("our sets hold only products of their theme",()=>{
   expect(setFitsTheme("bathroom",["موزع صابون رغوة تلقائي يعمل دون لمس","مناشف رغوية لتنظيف المطبخ برائحة الليمون"])).toBe(false);
   expect(setFitsTheme("bathroom",["موزع صابون رغوة تلقائي يعمل دون لمس","مناشف قطنية للحمام"])).toBe(true);
  });
- it("never builds a set with a product that only names a theme word among its features",()=>{
-  const L=(slug:string,title:string,category:string,rank:number):BundleListing=>({listing_id:"id-"+slug,slug,title,category,price_minor:15900,cost_minor:6000,floor_minor:9000,rank});
-  const shelf=[L("foot","جهاز تدليك القدم بالتسخين والضغط الهوائي","wellness",1),L("clock",clock,"home",2),L("sounds",sleepSounds,"wellness",3),
-   L("wash","غسول الرماد البركاني للجسم والوجه، 250 مل","beauty",4),L("mask","قناع الوجه بضوء LED لاسلكي بـ 7 ألوان","beauty",5)];
-  const sets=themedBundles(shelf,MARKETS.sa,{splitFeeMinor:2800});
-  for(const s of sets)expect(setFitsTheme(s.theme,s.items.map(i=>i.title))).toBe(true);
-  expect(sets.flatMap(s=>s.items.map(i=>i.listing_id))).not.toContain("id-clock");
-  const skin=sets.find(s=>s.theme==="skin-care");
-  if(skin)expect(skin.items.map(i=>i.listing_id)).not.toContain("id-sounds");
- });
  it("a baby set takes a baby's toy, not a table-football game, and a kitchen dish drainer is a kitchen piece",()=>{
   expect(themeRole("mother-baby","لعبة كرة قدم طاولة للأطفال بملعب مصغر ولوحة أهداف")).toBeNull();
   expect(themeRole("kitchen-prep","رف مجفف ومنظم أطباق فوق الحوض بثلاث طبقات")).toBe("organise");
- });
- it("never prices a set under the sum of its pieces' Taager minimums",()=>{
-  const L=(slug:string,title:string,price:number,cost:number,floor:number,rank:number):BundleListing=>({listing_id:"id-"+slug,slug,title,category:"kitchen",price_minor:price,cost_minor:cost,floor_minor:floor,rank});
-  const sets=themedBundles([L("blend","خلاط ذكي بغطاء عازل للصوت",14900,6000,13900,1),L("spice","منظم التوابل الدوار بـ 18 علبة",13900,5000,13000,2)],MARKETS.sa,{splitFeeMinor:2800});
-  for(const x of sets)expect(x.price_minor).toBeGreaterThanOrEqual(13900+13000);
  });
 });

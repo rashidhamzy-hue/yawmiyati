@@ -1,7 +1,8 @@
 import {describe,expect,it} from "vitest";
 import {render} from "@testing-library/react";
 import {smartCatalogSearch} from "@/lib/store/smart-search";
-import {unitEach} from "@/components/store/BuyBox";
+import {perPiece} from "../../supabase/functions/_shared/pricing/per-piece";
+const unitEach=(total:bigint,quantity:number)=>perPiece(total,quantity,"sa").minor;
 import {setTitleFor} from "@/lib/store/meta-copy";
 import {cartAddOns} from "@/lib/store/recommendations";
 import type {PublicListing} from "@/lib/store/public-catalog";
@@ -24,7 +25,7 @@ describe("5 Dec walk-through fixes",()=>{
  });
  it("a set page is titled by the set's own name",()=>{
   expect(setTitleFor("sa","relax",{offers:{bundles:[{slug:"relax",title:"وقت الاسترخاء"}]}})).toBe("وقت الاسترخاء | يومياتي السعودية");
-  expect(setTitleFor("sa","gone",{offers:{bundles:[]}})).toBe("طقم يومياتي | يومياتي السعودية");
+  expect(setTitleFor("sa","gone",{offers:{bundles:[]}})).toBe("منتجان معًا بسعر أقل | يومياتي السعودية");
  });
  it("cart add-ons that complete free delivery come from her own section first",()=>{
   const cream=row("cream","الكريم الأفغاني","beauty",8700);

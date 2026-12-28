@@ -4,7 +4,7 @@
 begin;
 do $$
 declare u uuid; r uuid; res jsonb; la uuid; lb uuid; oa uuid; ob uuid; n integer;
-  fin jsonb := '{"price":100,"originalPrice":60,"profit":40}';
+  fin jsonb := '{"price":100,"originalPrice":60,"profit":40,"tieredPricing":[{"quantity":2,"price":190,"profit":75}]}';
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
   tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
 begin

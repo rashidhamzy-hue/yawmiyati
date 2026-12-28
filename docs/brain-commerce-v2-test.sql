@@ -1,6 +1,6 @@
 -- Rollback-only fixture test for supabase/migrations/20261129090000_brain_commerce_v2.sql (staging only).
--- Proves: both profit figures are reported; an offer that only earns at Taager's quantity price cannot be approved
--- until the market's "Taager discounts proven" switch is on, and disappears again when it is switched off; stock history
+-- Proves: both profit figures are reported; an offer counts at Taager's own quantity price, and
+-- disappears when that offer type is switched off in the store; only pairs, never our own sets; stock history
 -- and velocity; the brain's picture order is applied at publish; anon reaches nothing private. (Sales with an end date,
 -- eligible products and delivery-included products are gone: docs/offer-system-test.sql.)
 begin;
@@ -59,41 +59,48 @@ begin
  if (inp->'listings'->0->'tiers'->0->>'cost_minor')::bigint<>13400 or (inp->'listings'->0->>'addon_cost_minor')::bigint<>7500
     or (inp->'listings'->0->'sale'->>'cost_minor')::bigint<>6700 or inp->'listings'->0->>'positioning'<>'dearer' then raise exception 'inputs %',inp->'listings'->0; end if;
 
- -- 3. "2 for 219": full cost 21900-15400=6500, VAT 975 -> 5525 (less than one single: 14900-7700-135=7065).
- --    At Taager's quantity price: 21900-13400=8500, VAT on what is above 17400 = 675 -> 7825.
+ -- 3. "2 for 219": if Taager charged two single pieces, 21900-15400=6500, VAT 975 -> 5525.
+ --    At Taager's quantity price: 21900-13400=8500, VAT on what is above 17400 = 675 -> 7825: the figure that counts, because
+ --    only offers Taager lists exist (20270102092000_taager_only_offers.sql). The old "discounts proven" switch decides no offer.
  res:=public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','quantity','listing_id',la,'quantity',2,'price_minor',21900)));
  select id into oq from public.store_offers where store_code='sa' and kind='quantity';
  select * into st from public.store_offer_state('sa') o where o.id=oq;
- if st.profit_full_minor<>5525 or st.profit_taager_minor<>7825 or st.profit_minor<>5525 or st.problem<>'earns_less_than_one_single' then raise exception 'dual figures %',to_jsonb(st); end if; -- Taager's price for 2 (174) is the floor; at full cost it earns less than one single
- begin perform public.brain_offer_decide('sa',oq,'approved'); raise exception 'approved an offer that only earns at Taager''s price';
- exception when sqlstate '22023' then null; end;
- perform public.brain_set_discounts_proven('sa',true);
- select * into st from public.store_offer_state('sa') o where o.id=oq;
- if st.problem is not null or st.profit_minor<>7825 then raise exception 'proven %',to_jsonb(st); end if;
+ if st.profit_full_minor<>5525 or st.profit_taager_minor<>7825 or st.profit_minor<>7825 or st.problem is not null then raise exception 'dual figures %',to_jsonb(st); end if;
  perform public.brain_offer_decide('sa',oq,'approved');
+ perform public.brain_set_discounts_proven('sa',true); perform public.brain_set_discounts_proven('sa',false);
  pg:=public.public_product_page('sa',sa);
  if pg->'quantity_offers'->0->>'price_minor'<>'21900' then raise exception 'approved quantity offer missing %',pg->'quantity_offers'; end if;
- perform public.brain_set_discounts_proven('sa',false);
- pg:=public.public_product_page('sa',sa);
- if pg->'quantity_offers'<>'[]'::jsonb then raise exception 'offer must hide when the switch goes off %',pg->'quantity_offers'; end if;
  if (select count(*) from public.store_commerce_facts_log where store_code='sa')<>2 then raise exception 'switch log'; end if;
- -- A supplier tier that costs MORE than singles (3 for cost 390 > 231) is ignored.
+ -- Taager charged something else: the type is off in this store, the offer leaves the page and cannot be approved; on again, it is back.
+ perform public.taager_offer_trust_set('sa','quantity','off','made-up mismatch');
+ select * into st from public.store_offer_state('sa') o where o.id=oq;
+ if st.problem is distinct from 'taager_offer_not_confirmed' or public.public_product_page('sa',sa)->'quantity_offers'<>'[]'::jsonb then raise exception 'type off, offer still shown %',to_jsonb(st); end if;
+ begin perform public.brain_offer_decide('sa',oq,'approved'); raise exception 'approved an offer whose type is off';
+ exception when sqlstate '22023' then null; end;
+ perform public.taager_offer_trust_set('sa','quantity','listed','made-up: back');
+ if public.public_product_page('sa',sa)->'quantity_offers'->0->>'price_minor'<>'21900' then raise exception 'offer did not come back'; end if;
+ -- A supplier price for 3 that costs MORE than singles (390 > 231) is no offer.
  perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','quantity','listing_id',la,'quantity',3,'price_minor',37900)));
  select * into st from public.store_offer_state('sa') o where o.listing_id=la and o.quantity=3;
- if st.profit_taager_minor<>st.profit_full_minor then raise exception 'noisy tier used %',to_jsonb(st); end if;
-
- perform public.brain_set_discounts_proven('sa',true); perform public.brain_set_discounts_proven('sa',false);
+ if st.problem is distinct from 'no_taager_quantity_price' then raise exception 'noisy tier used %',to_jsonb(st); end if;
 
  update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','94') where market='sa' and sku='FIXD';
- -- 7. Themed set of three with its theme and tagline; add-on figure reported beside the full-cost figure.
- perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','bundle','slug','routine-kitchen-prep-3','title','تجهيز المطبخ بسهولة','price_minor',33900,
-   'meta',jsonb_build_object('theme','kitchen-prep','tagline','تحضير أسرع وترتيب أسهل'),
-   'items',jsonb_build_array(jsonb_build_object('listing_id',la,'quantity',1),jsonb_build_object('listing_id',lb,'quantity',1),jsonb_build_object('listing_id',ld,'quantity',1)))));
- select id into ob from public.store_offers where store_code='sa' and slug='routine-kitchen-prep-3';
+ -- 7. Our own sets of three are gone; a pair is the main product and a second one at Taager's price for a second product.
+ begin perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','bundle','slug','routine-kitchen-prep-3','title','تجهيز المطبخ بسهولة','price_minor',33900,
+   'meta',jsonb_build_object('theme','kitchen-prep'),
+   'items',jsonb_build_array(jsonb_build_object('listing_id',la,'quantity',1),jsonb_build_object('listing_id',lb,'quantity',1),jsonb_build_object('listing_id',ld,'quantity',1))))); raise exception 'a themed set was saved';
+ exception when sqlstate '22023' then if sqlerrm<>'only_pairs' then raise; end if; end;
+ perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','bundle','slug','pair-rack-blender','title','تجهيز المطبخ بسهولة','price_minor',22900,
+   'meta',jsonb_build_object('theme','pair','tagline','تحضير أسرع وترتيب أسهل'),
+   'items',jsonb_build_array(jsonb_build_object('listing_id',lb,'quantity',1),jsonb_build_object('listing_id',la,'quantity',1)))));
+ select id into ob from public.store_offers where store_code='sa' and slug='pair-rack-blender';
  select * into st from public.store_offer_state('sa') o where o.id=ob;
- -- 339 is at or above the pieces' minimums (140+90+105 = 335) and under their prices (357). D costs 94 since 27 Dec 2026: at 100 it kept under 12.5% and is not shown.
- -- full: 33900-(7700+5000+9400)=11800, VAT 1770 -> 10030; add-on price on A (7500): 12000, VAT 1800 -> 10200; two parcels: 10030-2800.
- if st.profit_full_minor<>10030 or st.profit_taager_minor<>10200 or st.profit_if_split_minor<>7230 or st.problem is not null then raise exception 'themed set %',to_jsonb(st); end if;
+ -- A as the second product costs 75: 22900-(5000+7500)=10400, VAT 1560 -> 8840. Charged singly: 22900-12700=10200, VAT 1530 -> 8670. Two parcels: 8840-2800.
+ if st.profit_full_minor<>8670 or st.profit_taager_minor<>8840 or st.profit_if_split_minor<>6040 or st.problem is not null then raise exception 'pair %',to_jsonb(st); end if;
+ -- The other way round B would be the second one, and Taager has no such price for B.
+ perform public.brain_offers_save('sa',jsonb_build_array(jsonb_build_object('kind','bundle','slug','pair-blender-rack','title','x','price_minor',22900,'meta',jsonb_build_object('theme','pair'),
+   'items',jsonb_build_array(jsonb_build_object('listing_id',la,'quantity',1),jsonb_build_object('listing_id',lb,'quantity',1)))));
+ if (select problem from public.store_offer_state('sa') o where o.slug='pair-blender-rack') is distinct from 'no_taager_second_price' then raise exception 'pair the wrong way round'; end if;
  perform public.brain_offer_decide('sa',ob,'approved');
  if public.public_store_offers('sa')->'bundles'->0->>'tagline'<>'تحضير أسرع وترتيب أسهل' then raise exception 'tagline %',public.public_store_offers('sa')->'bundles'; end if;
 

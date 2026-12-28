@@ -5,7 +5,7 @@ begin;
 do $$
 declare u uuid; r uuid; lb uuid; o2 uuid; o4 uuid; pr text;
   img1 text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
-  fin jsonb := '{"price":70,"originalPrice":40,"profit":30}';
+  fin jsonb := '{"price":70,"originalPrice":40,"profit":30,"tieredPricing":[{"quantity":2,"price":138,"profit":60},{"quantity":3,"price":205,"profit":88}]}';
   tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
 begin
  select user_id into u from public.dashboard_members where store_code='sa' limit 1;
