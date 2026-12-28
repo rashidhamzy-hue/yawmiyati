@@ -124,6 +124,12 @@ const answers={
    .slice(0,clamp(b.p_limit,1,60,24)).map(({r,score})=>({listing_id:r.listing_id,slug:r.slug,title:r.title,price_minor:r.price_minor,currency:r.currency,relevance:score}));
  },
  // CHECKOUT_ON=1 draws the order form locally (nothing is ever sent: there is no order function here).
+ // ORDER_STATUS=delivered shows every order as delivered (the rating is asked then); without it an order has just been placed.
+ public_order_status:b=>{
+  const path=["placed","confirmed","shipped","delivered"],now=path.includes(process.env.ORDER_STATUS)?process.env.ORDER_STATUS:"placed";
+  return {order_number:b.p_order_number,status:now,steps:path.slice(0,path.indexOf(now)+1).map((status,i)=>({status,at:new Date(Date.now()-(4-i)*86_400_000).toISOString()}))};
+ },
+ public_rate_order:b=>b.p_stars>=1&&b.p_stars<=5?"ok":"no",
  order_checkout_state:b=>process.env.CHECKOUT_ON==="1"?{market:b.p_store,checkout:true}:{market:b.p_store,checkout:false},
 };
 // The storefront only accepts an https database address: TLS_KEY and TLS_CERT (a local self-signed pair, see README) turn it on.
@@ -176,7 +182,7 @@ async function picture(path,res){
 }
 // GET /__counts answers how many times each function was asked and the bytes sent since the last GET /__counts?reset=1
 // (the speed harness reads it to say what one page costs the database).
-const counts={},bytes={};
+const counts={},bytes={},orders=[];
 const handler=(req,res)=>{
  const pathname=new URL(req.url,"http://x").pathname;
  if(pathname==="/__counts"){
@@ -188,6 +194,17 @@ const handler=(req,res)=>{
  const cors={"access-control-allow-origin":"*","access-control-allow-headers":"*","access-control-allow-methods":"POST,GET,OPTIONS"};
  if(req.method==="OPTIONS"){res.writeHead(204,cors);res.end();return;}
  let body="";req.on("data",c=>body+=c);req.on("end",()=>{
+  // An order (28 Dec 2026): nothing is stored or sent. It answers with the total the page asked for, so a whole order can be walked through.
+  // The first order with "9999" in its address is told that the price changed; GET /__orders lists what was sent.
+  if(pathname==="/__orders"){res.writeHead(200,{"content-type":"application/json"});res.end(JSON.stringify(orders));return;}
+  if(pathname==="/functions/v1/yawmiyati-order"){
+   let o={};try{o=JSON.parse(body);}catch{/* empty */}
+   orders.push(o);const total=Number(o.expected_total_minor)||0,dear=/9999/.test(o.form?.address??"")&&orders.filter(x=>/9999/.test(x.form?.address??"")).length===1;
+   res.writeHead(200,{...cors,"content-type":"application/json; charset=utf-8"});
+   res.end(JSON.stringify(dear?{status:"price_changed",quote:{subtotal_minor:total,delivery_minor:1000,total_minor:total+1000}}
+    :{status:"ok",order_number:String(o.market).toUpperCase()+"-"+(1000000+orders.length),event_id:o.event_id,next:"call",subtotal_minor:total,delivery_minor:0,total_minor:total,slugs:[],pieces:1}));
+   return;
+  }
   const fn=/^\/rest\/v1\/rpc\/([a-z_]+)$/.exec(new URL(req.url,"http://x").pathname)?.[1];
   let args={};try{args=JSON.parse(body||"{}");}catch{/* empty */}
   const make=fn&&answers[fn];

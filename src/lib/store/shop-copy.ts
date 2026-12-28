@@ -93,6 +93,14 @@ const build=(market:MarketCode)=>{
  /** Under the amount on the thank-you page (owner, 27 Dec 2026): against people who call and pretend to be the store. */
  orderSafePay:"المندوب يستلم هذا المبلغ فقط. لا نطلب أبدًا بيانات بطاقة ولا رمز تحقق ولا تحويل أموال.",
  orderKeepNumber:"احتفظ برقم الطلب لتذكره عند أي سؤال عن طلبك.",
+ // The one-step order (one-step-order.ts; owner, 28 Dec 2026). On the thank-you page: who calls and what to do about it.
+ orderUnknownCaller:"سيتصل بك أحد أفراد فريقنا من رقم لا تعرفه لتأكيد الطلب قبل الشحن.",orderPhoneNear:"أبقِ هاتفك قريبًا منك وأجب عن الاتصال.",orderCallHours:(hours:string)=>"مواعيد الاتصال: "+hours+".",
+ // On the product page: the facts box's first row, and what the form orders when the cart holds something else.
+ confirmHeading:"تأكيد الطلب",onlyThisProduct:"هذا الطلب لهذا المنتج وحده. لطلبه مع منتجات سلتك، أضفه إلى السلة وأكمل الطلب منها.",
+ oneStepUnavailable:"هذا المنتج غير متاح الآن، ولم يُرسَل الطلب.",
+ // The rating a delivered order asks for. It is kept and read by the team; no page shows it.
+ rateTitle:"كيف كانت تجربتك مع هذا الطلب؟",rateLabel:"التقييم من 1 إلى 5",rateOf:(n:number)=>n+" من 5",rateWorst:"سيئة",rateBest:"ممتازة",rateWords:"رأيك في جملة واحدة (اختياري)",
+ rateSend:"إرسال التقييم",rateSending:"جارٍ إرسال تقييمك…",rateChoose:"اختر تقييمًا من 1 إلى 5.",rateThanks:"شكرًا لك، وصلنا تقييمك.",rateFailed:"تعذّر إرسال التقييم الآن. حاول مرة أخرى بعد قليل.",
  // Order status on the order page (order-status.ts): what the order site reported, step by step. Facts only: no delivery
  // time, no courier. The sentence for "placed" is orderThanksBody; the one for "delivered" is the store's returns sentence.
  orderStatusTitle:"حالة الطلب",orderStatusNow:"الحالة الآن",
@@ -115,6 +123,8 @@ const build=(market:MarketCode)=>{
  privacyOrdersTitle:"أرقام الهاتف وتأكيد الطلبات",
  // What the database keeps with an order (migration 20261231140000_order_safety): update both together.
  privacyOrdersText:"يُحفظ اسم مَن يستلم الطلب ورقمه وعنوانه في نظام الطلبات وحده لتجهيز الطلب وتوصيله. أما قاعدة بيانات المتجر فتحفظ مع الطلب رمزًا مشفّرًا لرقم الهاتف لا يمكن معرفة الرقم منه، والمنتجات والمجموع والمنطقة المختارة ومصدر الزيارة وحالة الطلب. وتحفظ 7 أيام فقط رمزين مشفّرين للاتصال والمتصفّح لمنع الطلبات الوهمية. قد نراجع الطلب قبل إرساله إذا ظهر فيه ما هو غير معتاد، وإذا رُفض استلام طلبين فقد نعتذر عن استقبال طلبات جديدة على الرقم نفسه.",
+ // Added to the text above where the one-step order is on: update it with migration 20270105100000_order_ratings.
+ privacyOneStep:"وإذا كتبت رقمًا آخر مع الطلب فإنه يُحفظ مع العنوان في نظام الطلبات وحده. وإذا قيّمت طلبك بعد تسليمه، نحفظ التقييم وما كتبته مع رقم الطلب.",
  inBox:"محتويات العلبة",howToUse:"طريقة الاستخدام",
  sectionNames:{kids:"الأطفال والرضّع",home:"المنزل والديكور",kitchen:"المطبخ والقهوة",beauty:"الجمال والعناية",wellness:"الراحة والاسترخاء",organize:"التنظيم الذكي",cleaning:"التنظيف والغسيل",appliances:"الأجهزة المنزلية",grooming:"عناية الرجل",tools:"أدوات المنزل",car:"إكسسوارات السيارة"} as Record<string,string>,
  aboutProduct:"عن المنتج",readMore:"اقرأ المزيد",readLess:"عرض أقل",specs:"المواصفات",productFaq:"أسئلة شائعة",

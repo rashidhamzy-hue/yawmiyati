@@ -14,7 +14,9 @@ import {BuyBox} from "./BuyBox";
 import {track} from "@/lib/analytics/analytics";
 import {PriceDelivery} from "./FreeDeliveryBar";
 import {SafePart} from "./SafePart";
-import {DoorFacts} from "./PageParts";
+import {DoorFacts,FACT_ICON} from "./PageParts";
+import {customerServiceCopy} from "@/lib/store/customer-service-copy";
+import {oneStepOn} from "@/lib/store/one-step-order";
 import {ProductBenefits,ProductParts} from "./ProductParts";
 import {sayOnce} from "@/lib/store/say-once";
 import {priceForQuantity} from "@/lib/store/shop-cart";
@@ -51,7 +53,7 @@ function useIdle(wait=1200){
  * when the page has it: with a title, a price and one picture alone the page is still whole.
  */
 export function ProductPageView({page:approved,detail,market}:{page:PublicProductPage;detail:PublicDetail;market:MarketCode}){
- const copy=shopCopy(market);
+ const copy=shopCopy(market),oneStep=oneStepOn(market);
  // What the page draws: every fact once (say-once.ts). The assistant below still knows the whole approved page.
  const page=useMemo(()=>sayOnce(approved),[approved]);
  const [quantity,setQuantity]=useState(1),[cartFree,setCartFree]=useState(false);
@@ -69,7 +71,7 @@ export function ProductPageView({page:approved,detail,market}:{page:PublicProduc
  return <article dir="rtl" aria-label={copy.productDetails} className="space-y-8 md:space-y-10" data-product-page="">
   {/* Wide screens: the benefits stand under the pictures, beside the buy box, so neither column ends in an empty space. */}
   <div className="ym-product-grid grid gap-6 lg:grid-cols-2 lg:gap-x-12 lg:gap-y-8">
-   <div className={"min-w-0 lg:self-start "+(page.bullets.length?"":"lg:sticky lg:top-28")}><SafePart name="gallery"><ProductGallery market={market} images={galleryImages(page,detail.title)} videos={page.videos} count={quantity*perUnit} compact/></SafePart></div>
+   <div className={"min-w-0 lg:self-start "+(page.bullets.length?"":"lg:sticky lg:top-28")}><SafePart name="gallery"><ProductGallery market={market} images={galleryImages(page,detail.title)} videos={page.videos} count={quantity*perUnit} compact nearVideo={oneStep}/></SafePart></div>
    <div className={"min-w-0 space-y-4 md:space-y-5 "+(page.bullets.length?"lg:row-span-2":"")}>
     {/* Phones read title, price, then the one-line benefit (the price stays on the first screen); wider screens keep the benefit under the title. */}
     <div className="flex flex-col gap-2">
@@ -82,6 +84,8 @@ export function ProductPageView({page:approved,detail,market}:{page:PublicProduc
        {sale?.was_price_minor&&<s className="text-base text-muted-foreground" data-was-price="">{formatPrice(String(sale.was_price_minor),market)}</s>}</p>
       {sale&&<p className="text-sm font-semibold text-sale" data-price-today="">{copy.priceToday}{sale.was_price_minor?" · "+copy.save(formatPrice(sale.was_price_minor-sale.price_minor,market)):""}</p>}
       <PriceDelivery market={market} minor={priceForQuantity(BigInt(price),page.quantity_offers,quantity).total} cartFree={cartFree}/>
+      {/* The one-step order (one-step-order.ts): how she pays is on the first screen, and the facts box below does not say it again. */}
+      {oneStep&&<p className="flex items-center gap-1.5 text-sm font-semibold" data-first-screen-cod=""><FACT_ICON.payment className="h-4 w-4 shrink-0 text-primary" aria-hidden="true"/>{customerServiceCopy[market].paymentHeadingCash}</p>}
      </div>
     </div>
     {/* The same product in other colours: one card on the lists, a choice here (each colour has its own page). */}
@@ -91,14 +95,15 @@ export function ProductPageView({page:approved,detail,market}:{page:PublicProduc
       ?<span aria-current="true" className="inline-flex min-h-11 items-center rounded-full border-2 border-foreground px-4 text-sm font-semibold">{copy.colourNames[c.colour]}</span>
       :<a href={"/"+market+"/p/"+encodeURIComponent(c.slug)} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm hover:border-foreground">{copy.colourNames[c.colour]}</a>}</li>)}</ul>
     </nav>}
-    <SafePart name="buy_box"><BuyBox market={market} target={{...choice,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit} deliveryFree={cartFree}/></SafePart>
+    <SafePart name="buy_box"><BuyBox market={market} target={{...choice,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit} deliveryFree={cartFree} {...(oneStep?{oneStep:{ready:idle,isSet}}:{})}/></SafePart>
     {/* No quantity price (a product bought once per home): one or two products that go with it stand here instead. */}
     {idle&&!page.quantity_offers.some(o=>BigInt(o.price_minor)<BigInt(price)*BigInt(o.quantity))&&<SafePart name="matching"><Suspense fallback={null}><MatchingProducts market={market} detail={detail}/></Suspense></SafePart>}
     {/* Drawn only when the cart already holds something else (FreeDelivery.tsx); its code and the cart's prices load once the page is idle. */}
-    {!deliveredOn(market)&&<div className="empty:hidden"><SafePart name="free_delivery">{idle&&<Suspense fallback={null}><ProductFreeDelivery market={market} choice={{...choice,quantity}} offers={page.quantity_offers} onFree={setCartFree}/></Suspense>}</SafePart></div>}
+    {/* Not beside the order form: it speaks of the cart, and the form orders this product alone. */}
+    {!deliveredOn(market)&&!oneStep&&<div className="empty:hidden"><SafePart name="free_delivery">{idle&&<Suspense fallback={null}><ProductFreeDelivery market={market} choice={{...choice,quantity}} offers={page.quantity_offers} onFree={setCartFree}/></Suspense>}</SafePart></div>}
     {/* What happens at the door, from the confirmed facts of this country only (customer-service-copy.ts): how she pays, what
         delivery costs and how long it takes where a time is confirmed, and the returns window. The full sentences are one tap away. */}
-    <DoorFacts market={market}/>
+    <DoorFacts market={market} oneStep={oneStep}/>
    </div>
    <ProductBenefits page={page} market={market}/>
   </div>

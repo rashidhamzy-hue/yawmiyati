@@ -11,23 +11,20 @@ import {useCartRows} from "@/lib/store/catalog-view-client";
 import {CART_ADD_ONS,type CartQuery} from "@/lib/store/catalog-views";
 import {useStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
 import {MAX_LINES,MAX_LINE_QUANTITY,cartCount,clearCart,lineId,priceForQuantity,setLineQuantity,useShopCart,type CartLine,type QuantityOffer} from "@/lib/store/shop-cart";
-import {fetchCheckoutState,rememberPlacedOrder,submitCodOrder,attemptKey} from "@/lib/store/order-client";
-import {prepareRobotCheck,robotToken} from "@/lib/store/robot-check";
-import {fetchOwnerTestMode,ownerAccessToken} from "@/lib/store/owner-session";
-import type {CodErrors,CodForm} from "@/lib/store/cod-checkout";
-import {chromeCopy} from "@/lib/store/chrome-copy";
-import {marketExperience} from "@/lib/store/market-experience";
-import {COMMERCE_EVENTS} from "@/lib/analytics/commerce-tracking";
-import {deliveryFee,orderRegions} from "@/lib/store/delivery-fees";
+import {fetchCheckoutState} from "@/lib/store/order-client";
+import {useOrderSend} from "@/lib/store/use-order-send";
+import {fetchOwnerTestMode} from "@/lib/store/owner-session";
+import {deliveryFee} from "@/lib/store/delivery-fees";
 import {freeDeliveryState} from "@/lib/store/free-delivery";
 import {FreeDeliveryBar} from "./FreeDeliveryBar";
 import {SafePart} from "./SafePart";
 import {cartAddOns} from "@/lib/store/recommendations";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
-import {holdPurchaseContact,track} from "@/lib/analytics/analytics";
+import {track} from "@/lib/analytics/analytics";
 import {AddOnRow} from "./ProductRecommendations";
 import {CodCheckoutForm} from "./CodCheckoutForm";
+import {OrderRegionField} from "./OrderRegionField";
 import {productHref} from "./ProductTile";
 import {EmptyState,Notice} from "./PageParts";
 import {pageCopy} from "@/lib/store/page-copy";
@@ -68,7 +65,6 @@ export function useLineOffers(market:MarketCode,lines:readonly CartLine[],known?
  },[market,wanted]);
  return useMemo(()=>known?new Map([...map,[known.listing_id,[...known.offers]]]):map,[map,known?.listing_id,known?.offers]); // eslint-disable-line react-hooks/exhaustive-deps
 }
-const destKey=(market:MarketCode)=>"yawmiyati.destination."+market;
 /**
  * The cart's place on the page is at least one screen tall in every state (waiting, lines, one line or eight), so the
  * footer starts below the fold and stays there: nothing on screen moves when the lines and the total arrive
@@ -113,25 +109,17 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const [gap,setGap]=useState(0n);
  const query=useMemo(()=>cartQuery(cart.lines,offers.bundles,gap),[cart.lines,offers.bundles,gap]);
  const catalog=useCartRows(market,query);
- const [destination,setDestination]=useState<string>("");
- const [formValid,setFormValid]=useState(false);
  // Order submission (G3): the button works only while the owner has it switched on for this market.
  // `null` = not known yet (nothing that depends on it is drawn until it is), so nobody sees a button that then disappears.
- const [checkoutOn,setCheckoutOn]=useState<boolean|null>(null),[form,setForm]=useState<CodForm|null>(null);
+ const [checkoutOn,setCheckoutOn]=useState<boolean|null>(null);
  // Owner test mode (session 7): a signed-in owner of this store can run the whole checkout while it is off. The page only
  // shows the form; the server decides from the session token whether the order is accepted as a test order.
  const [ownerTest,setOwnerTest]=useState(false);
- const [sending,setSending]=useState(false),[notice,setNotice]=useState<string|null>(null),[serverErrors,setServerErrors]=useState<CodErrors>({});
- // One id per order attempt: a double tap or a retry is the same order, and the same id names the analytics event.
- // It stays the same after a lost answer or "try again", and changes with the basket, the phone or the total.
- const attempt=useRef<{id:string;key:string}|null>(null);
- // "Send" is never a dead grey button: pressed with something missing, it names every missing field (25 Dec 2026).
- const [reveal,setReveal]=useState(0);
- // When the server's total differs from the one on screen she is shown the new total and confirms THAT one.
- // Only for the very basket it was worked out for: another quantity, or prices read again, drop it.
- const [requote,setRequote]=useState<{basket:string;quote:{subtotal_minor:number;delivery_minor:number;total_minor:number}}|null>(null);
  useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){setOwnerTest(owner);setCheckoutOn(on);}});return()=>{live=false;};},[market]);
  const canOrder=checkoutOn===true||ownerTest,orderingOff=checkoutOn===false&&!ownerTest;
+ // The order itself (attempt id, robot check, the server's answers): one path, shared with the form on the product page.
+ const order=useOrderSend(market,{active:type==="checkout"&&canOrder,onPlaced:()=>clearCart(market),onClosed:()=>setCheckoutOn(false),unavailable:copy.orderItemUnavailable});
+ const {sending,notice,serverErrors,reveal,formValid}=order;
  // The lines also wait for that answer, because it decides the line above them ("ordering opens soon"): arriving after
  // the lines it pushed them down (layout shift 0.06 on a phone). Never for long: CART_WAIT_MS after the prices are in.
  // They wait the same way for the lines' own quantity offers, which add a line under a product ("add a second and
@@ -140,15 +128,8 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const offersIn=cart.lines.every(l=>l.kind!=="item"||lineOffers.has(l.listing_id)),settled=checkoutOn!==null&&offersIn;
  const [waited,setWaited]=useState(false),drawn=useRef(false);
  useEffect(()=>{if(catalog.state==="loading"||settled)return;const t=window.setTimeout(()=>setWaited(true),CART_WAIT_MS);return()=>window.clearTimeout(t);},[catalog.state,settled]);
- useEffect(()=>type==="checkout"&&canOrder?prepareRobotCheck("order"):undefined,[type,canOrder]);
  // Nobody reaches a dead button: with ordering off the order page sends her back to the cart, which says so calmly.
  useEffect(()=>{if(type==="checkout"&&orderingOff)window.location.replace(path+"/cart");},[type,orderingOff,path]);
- const regions=orderRegions(market);
- useEffect(()=>{if(orderRegions(market).length)try{setDestination(window.sessionStorage.getItem(destKey(market))??"");}catch{/* no session storage */}},[market]);
- const chooseDestination=(v:string)=>{setDestination(v);try{window.sessionStorage.setItem(destKey(market),v);}catch{/* ignore */}};
- // The "complete your details" line goes away by itself once nothing is missing.
- const nothingMissing=formValid&&(!regions.length||regions.some(r=>r.value===destination));
- useEffect(()=>{if(nothingMissing)setNotice(n=>n===copy.orderFixFields?null:n);},[nothingMissing]); // eslint-disable-line react-hooks/exhaustive-deps
  const rows=catalog.state==="ready"?catalog.rows:NO_ROWS;
  const priced=useMemo(()=>priceCart(cart.lines,rows,offers.bundles,lineOffers),[cart.lines,rows,offers.bundles,lineOffers]);
  // One floating thing at a time: while the order bar is shown it replaces the tab bar; with ordering off the tab bar stays.
@@ -176,63 +157,18 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  // first comes off in one line, so the total is the products' base prices plus ONE delivery fee, as the server works it out.
  const sums=deliveredOn(market)?deliveredTotals(market,priced.lines.filter(p=>p.available).map(p=>Number(p.total))):null;
  const total=sums?BigInt(sums.total_minor):priced.subtotal+BigInt(fee);
- const basketNow=JSON.stringify([cart.lines.map(l=>[lineId(l),l.quantity]),String(total)]),server=requote?.basket===basketNow?requote.quote:null,newTotal=server?.total_minor??null,shownTotal=server?BigInt(server.total_minor):total;
+ const server=order.quoteFor(cart.lines,total),shownTotal=server?BigInt(server.total_minor):total;
  // What the deals saved, already inside the line prices: under the total when the rows above are a sum to follow.
  const saved=priced.saving>0n&&<div className="flex justify-between gap-3 text-sale"><dt className="flex items-center gap-1.5"><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.youSave}</dt><dd className="font-semibold tabular-nums">{formatPrice(priced.saving,market)}</dd></div>;
  const inCartRows=priced.lines.flatMap(p=>p.row?[p.row]:[]);
  // The suggestions are chosen for the distance to free delivery the rows were asked with (the same answer the Worker
  // chose from the whole catalogue); a new distance asks again, and these stay until that answer is in.
  const addOns=type==="cart"&&suggested.current?cartAddOns(inCartRows,rows,CART_ADD_ONS,BigInt(catalog.gap)):[];
- const regionChosen=!regions.length||regions.some(r=>r.value===destination);
  const canSend=canOrder&&!priced.blocked&&!sending;
- const canSubmit=canOrder&&formValid&&!!form&&!priced.blocked&&regionChosen&&!sending;
- const confirmOrder=async()=>{
-  if(canSend&&(!formValid||!form||!regionChosen)){
-   setReveal(n=>n+1);setNotice(copy.orderFixFields);track("checkout_incomplete",{market,form_valid:formValid,region:regionChosen});
-   if(formValid&&!regionChosen)document.querySelector<HTMLSelectElement>("[data-order-region]")?.focus();
-   return;
-  }
-  if(!canSubmit||!form)return;
-  const expected=newTotal??Number(total),key=attemptKey(cart.lines,form.phone,expected);
-  if(attempt.current?.key!==key)attempt.current={id:crypto.randomUUID(),key};
-  const eventId=attempt.current.id;
-  setSending(true);setNotice(null);setServerErrors({});
-  const robot=await robotToken("order");
-  const answer=await submitCodOrder({robot,market,event_id:eventId,lines:cart.lines,form,destination:regions.length?destination||null:null,expected_total_minor:expected,ownerToken:ownerTest?ownerAccessToken():null});
-  setSending(false);
-  if(answer.status==="ok"){
-   // The shared event id: order_submitted here, and its Meta twin "Purchase" (Pixel + server) carry the same one.
-   // An owner test order is not a sale: no order_submitted, so no Purchase reaches PostHog, the Pixel or the server event.
-   if(!answer.test){holdPurchaseContact({phone:form.phone,name:form.name});track(COMMERCE_EVENTS.orderSubmitted,{market,event_id:answer.event_id,order_number:answer.order_number,value_minor:String(answer.total_minor),slugs:answer.slugs,quantity:answer.pieces,
-    free_delivery:answer.delivery_minor===0,quantity_offer:usesOffer,set:hasSet,next:answer.next});}
-   rememberPlacedOrder({market,order_number:answer.order_number,total_minor:answer.total_minor,delivery_minor:answer.delivery_minor,next:answer.next,...(answer.test?{test:true}:{})});
-   clearCart(market);
-   window.location.assign(path+"/order/"+answer.order_number);
-   return;
-  }
-  if(answer.status!=="try_again")attempt.current=null;
-  const c=chromeCopy(market);
-  if(answer.status==="refused")setNotice(copy.orderRefused);
-  else if(answer.status==="price_changed"){track("order_price_changed",{market});setRequote({basket:basketNow,quote:answer.quote});setNotice(copy.orderPriceChanged+" "+copy.totalAtDoor+": "+formatPrice(BigInt(answer.quote.total_minor),market));}
-  else if(answer.status==="unavailable")setNotice(copy.orderItemUnavailable);
-  else if(answer.status==="checkout_off"){setCheckoutOn(false);setNotice(service.preCheckoutNotice);}
-  else if(answer.status==="fix_form"){
-   if(answer.field==="name")setServerErrors({name:c.errNameReal});
-   else if(answer.field==="destination")setNotice(copy.chooseDestination);
-   else if(answer.field==="phone")setServerErrors({phone:answer.other_market?c.errPhoneOtherCountry(marketExperience[market].regionName,marketExperience[answer.other_market].regionName):c.errPhoneRequired});
-   else if(answer.field==="city")setServerErrors({city:c.errCity(c.formCity)});
-   else setServerErrors({address:c.errAddress});
-  }else setNotice(copy.orderTryAgain);
- };
+ const confirmOrder=()=>order.send({lines:cart.lines,total,can:canSend,ownerTest,quantity_offer:usesOffer,set:hasSet});
  const title=(p:PricedLine)=>p.row?.title??p.bundle?.title??p.line.title;
  const picture=(p:PricedLine)=>p.row?.image??p.line.image??(p.bundle?rows.find(r=>r.listing_id===p.bundle!.items[0]!.listing_id)?.image:undefined)??null;
 
- // The region from a fixed list: the supplier needs it with the order. It never changes the fee, so only the order page asks,
- // beside the address fields.
- const regionField=<label className="block text-sm font-semibold">{copy.destination}
-   <select value={destination} onChange={e=>chooseDestination(e.target.value)} autoComplete="address-level1" className="field mt-1.5 text-base" data-order-region="" required aria-required="true" aria-invalid={reveal>0&&!regionChosen} {...(reveal>0&&!regionChosen?{"aria-describedby":"order-region-error"}:{})}><option value="">{copy.chooseDestination}</option>{regions.map(r=><option key={r.value} value={r.value}>{r.label}</option>)}</select>
-   {reveal>0&&!regionChosen&&<span id="order-region-error" role="alert" className="mt-1 block text-xs font-bold text-destructive" data-region-error="">{copy.chooseDestination}</span>}
-  </label>;
  const summary=<div className="ym-card space-y-3 p-4 sm:p-5" data-cart-summary="">
   <SafePart name="free_delivery"><FreeDeliveryBar market={market} state={fd} where="cart"/></SafePart>
   <dl className="space-y-2 text-sm">
@@ -310,7 +246,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    <span className="flex shrink-0 items-center gap-2">{/* On a phone the bar at the bottom of the screen already shows this total. */}<span className="hidden text-end md:block"><span className="block text-2xs text-muted-foreground">{copy.totalAtDoor}</span><span className="ym-price block leading-6">{formatPrice(shownTotal,market)}</span></span><ChevronDown className="h-4 w-4 text-muted-foreground" aria-hidden="true"/></span>
   </a>
   <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
-   <div className="ym-card p-4 sm:p-6"><CodCheckoutForm market={market} onValidityChange={setFormValid} onChange={f=>{setForm(f);setServerErrors({});}} serverErrors={serverErrors} reveal={reveal} region={type==="checkout"&&regions.length>0?regionField:undefined}
+   <div className="ym-card p-4 sm:p-6"><CodCheckoutForm market={market} onValidityChange={order.setFormValid} onChange={order.setForm} serverErrors={serverErrors} reveal={reveal} region={order.regions.length>0?<OrderRegionField market={market} order={order}/>:undefined}
      basket={{market,slugs:cart.lines.map(l=>l.slug),value_minor:String(total),quantity:cartCount(cart)}}/>
     <button type="button" disabled={!canSend} aria-disabled={!canSend} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="" data-checkout={checkoutOn?"on":ownerTest?"owner-test":"off"} data-form-valid={formValid} className="btn-primary mt-5 hidden w-full disabled:opacity-60 md:flex">{sending?copy.orderSending:copy.sendOrder}</button>
     {notice&&<Notice alert className="mt-3 font-medium" data-order-notice="">{notice}</Notice>}

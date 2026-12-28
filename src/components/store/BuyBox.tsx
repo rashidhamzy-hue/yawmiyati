@@ -1,5 +1,5 @@
 import {deliveredOn,shownMinor} from "@/lib/store/delivered-prices";
-import {useEffect,useRef,useState} from "react";
+import {lazy,Suspense,useEffect,useRef,useState} from "react";
 import {Check,ShoppingBag} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice} from "@/lib/store/public-catalog";
@@ -10,12 +10,20 @@ import {fetchCheckoutState} from "@/lib/store/order-client";
 import {fetchOwnerTestMode} from "@/lib/store/owner-session";
 import {deliveryCharge} from "@/lib/store/delivery-fees";
 import {useStoreOffers} from "@/lib/store/store-offers";
+import {scrollBehavior} from "@/lib/store/a11y";
+import {customerServiceCopy} from "@/lib/store/customer-service-copy";
+import type {OrderQuote} from "@/lib/store/use-order-send";
+import {SafePart} from "./SafePart";
+// The order form of the one-step order (one-step-order.ts): downloaded only where that switch is on and ordering is open.
+const OneStepOrder=lazy(()=>import("./OneStepOrder"));
 
 /** Price per piece of a deal, rounded UP to 100 minor units (1 riyal, 0.1 rial): never a cheaper figure than the truth, never 59.66. */
 export const unitEach=(total:bigint,quantity:number)=>{const q=BigInt(Math.max(1,quantity)),each=(total+q-1n)/q;return (each+99n)/100n*100n;};
 /** The per-piece figure is exact only when the deal total splits into whole units; otherwise it says «نحو» (1,359 for two is «نحو 680»). */
 export const unitEachExact=(total:bigint,quantity:number)=>{const q=BigInt(Math.max(1,quantity));return total%q===0n&&(total/q)%100n===0n;};
 
+/** The form's place while its code loads: about its height, so nothing under it jumps. */
+const FORM_SPACE=<div className="ym-skeleton min-h-[40rem]" aria-busy="true" data-form-space=""/>;
 export type BuyTarget={listing_id:string;slug:string;title:string;image:string|null;price_minor:string};
 /**
  * Quantity choice (single price and the approved "N for X" offers), the order buttons, and the bar that
@@ -31,25 +39,33 @@ export function doorTotal(market:MarketCode,total:bigint,threshold:number|null,c
  const fee=cartFree?0n:BigInt(deliveryCharge(market,Number(total),threshold).fee_minor);
  return {fee,total:total+fee};
 }
-export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=false}:{market:MarketCode;target:BuyTarget;offers:readonly QuantityOffer[];onQuantity?:(quantity:number)=>void;perUnit?:number;deliveryFree?:boolean}){
+export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=false,oneStep}:{market:MarketCode;target:BuyTarget;offers:readonly QuantityOffer[];onQuantity?:(quantity:number)=>void;perUnit?:number;deliveryFree?:boolean;
+ /** The order form stands here, under the quantity choice. `ready`: the page is idle, so its code may load. */
+ oneStep?:{ready:boolean;isSet:boolean}}){
  const copy=shopCopy(market),unit=BigInt(target.price_minor),threshold=useStoreOffers(market).free_delivery?.threshold_minor??null;
  const real=offers.filter(o=>BigInt(o.price_minor)<unit*BigInt(o.quantity));
  const options=[1,...real.map(o=>o.quantity)].filter((q,i,a)=>a.indexOf(q)===i).sort((a,b)=>a-b).map(q=>({quantity:q,...priceForQuantity(unit,offers,q)})).filter(o=>o.quantity===1||o.saving>0n);
  // The bar is in the first HTML on phones: the order button is under the thumb from the first screen, and steps aside only while the main buttons are on screen.
  const [quantity,setQuantity]=useState(1),[added,setAdded]=useState(false),[pinned,setPinned]=useState(true),[closed,setClosed]=useState(false);
  const anchor=useRef<HTMLDivElement>(null),canOrder=useRef(false);
- useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){canOrder.current=on||owner;setClosed(!(on||owner));}});return()=>{live=false;};},[market]);
+ // One-step order: null until the store has said whether it takes orders (the form's place is kept meanwhile), then the form or, with ordering off, today's buttons.
+ const [open,setOpen]=useState<"on"|"owner"|"off"|null>(null),[wanted,setWanted]=useState(false),[quote,setQuote]=useState<OrderQuote|null>(null),place=useRef<HTMLDivElement>(null);
+ const form=!!oneStep&&open!=="off";
+ useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){canOrder.current=on||owner;setClosed(!(on||owner));setOpen(on?"on":owner?"owner":"off");}});return()=>{live=false;};},[market]);
  const chosen=options.find(o=>o.quantity===quantity)??options[0]!;
  // "Best value" is the choice with the lowest price per piece (cross-multiplied, no rounding); a tie goes to the smaller pack.
  const best=options.reduce((m,o)=>o.total*BigInt(m.quantity)<m.total*BigInt(o.quantity)?o:m,options[0]!);
  useEffect(()=>{onQuantity?.(chosen.quantity);},[chosen.quantity]); // eslint-disable-line react-hooks/exhaustive-deps
  useEffect(()=>{
-  const el=anchor.current;if(!el||typeof IntersectionObserver==="undefined")return;
+  if(typeof IntersectionObserver==="undefined")return;
+  // With the form on the page the bar steps aside while the form is what she is looking at (its own button ends it).
+  if(form){const el=place.current;if(!el)return;const io=new IntersectionObserver(([e])=>setPinned(!e?.isIntersecting),{rootMargin:"0px 0px -35% 0px"});io.observe(el);return()=>io.disconnect();}
+  const el=anchor.current;if(!el)return;
   // The bar steps aside only once the main order button is really on screen (half of the two stacked buttons is the whole
   // first one): a sliver of it at the bottom edge of a small screen is not a button she can press.
   const io=new IntersectionObserver(([e])=>setPinned(!!e&&e.intersectionRatio<0.5),{threshold:[0,0.5,1]});
   io.observe(el);return()=>io.disconnect();
- },[]);
+ },[form]);
  useEffect(()=>{document.body.classList.add("yawmiyati-product-page");return()=>document.body.classList.remove("yawmiyati-product-page");},[]);
  // A card that is a pack (3 bottles of one shampoo) counts its pieces: one pack is «3 قطع», never «قطعة واحدة» (5 Dec 2026).
  const label=(q:number)=>{const n=q*Math.max(1,perUnit);return n===1?copy.onePiece:n===2?copy.twoPieces:copy.pieces(n);};
@@ -62,6 +78,8 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
  // Prices with delivery inside (pricing/switch.ts, off): the figure of a choice, and what the same pieces cost singly in one order.
  const inside=deliveredOn(market),shown=(minor:bigint)=>shownMinor(market,minor);
  const door=doorTotal(market,chosen.total,threshold,deliveryFree);
+ const toForm=()=>{setWanted(true);const el=place.current;if(!el)return;el.scrollIntoView({behavior:scrollBehavior(),block:"start"});(el.querySelector<HTMLElement>("#cod-form-title")??el).focus({preventScroll:true});};
+ const addButton=<button type="button" className="btn-outline w-full whitespace-nowrap" onClick={()=>add(false)} data-add-to-cart=""><ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true"/>{copy.addToCart}</button>;
  return <div className="space-y-4" data-buy-box="">
   {options.length>1&&<fieldset className="min-w-0">
    <legend className="mb-2 text-sm font-semibold">{copy.chooseQuantity}</legend>
@@ -75,21 +93,28 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
      </span>
     </label>;})}</div>
   </fieldset>}
+  {form&&<div ref={place} tabIndex={-1} className="scroll-mt-20 outline-none md:scroll-mt-28" data-order-form="">
+   {/* Should the form's code not arrive (a lost connection, a new version), the old button still takes her to the order page. */}
+   <SafePart name="one_step_order" fallback={<button type="button" className="btn-primary w-full" onClick={()=>add(true)} data-order-now="">{copy.orderNow}</button>}>{(open==="on"||open==="owner")&&(oneStep.ready||wanted)?<Suspense fallback={FORM_SPACE}><OneStepOrder market={market} line={{kind:"item",listing_id:target.listing_id,slug:target.slug,title:target.title,image:target.image,quantity:chosen.quantity}}
+    products={shown(chosen.total)} total={door.total} ownerTest={open==="owner"} offer={chosen.saving>0n} isSet={oneStep.isSet} shown={shown(chosen.total).toString()} onQuote={setQuote} onClosed={()=>{canOrder.current=false;setClosed(true);setOpen("off");}}/></Suspense>:FORM_SPACE}</SafePart>
+  </div>}
   {/* The fee itself stands once, under the price (PriceDelivery follows the chosen quantity): here only what she pays in all. */}
-  <dl className="rounded-card bg-muted px-4 py-3 text-sm" data-door-total="" data-door-fee={door.fee===null?"included":door.fee.toString()}>
+  {!form&&<dl className="rounded-card bg-muted px-4 py-3 text-sm" data-door-total="" data-door-fee={door.fee===null?"included":door.fee.toString()}>
    <div className="flex items-baseline justify-between gap-3 font-semibold"><dt>{copy.totalAtDoor}</dt><dd className="ym-price text-base" data-door-sum="">{formatPrice(door.total,market)}</dd></div>
-  </dl>
+  </dl>}
   <div className="space-y-1">
-  <div ref={anchor} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
+  {/* The country's own rule stands in the form; without the form (ordering closed) it is said here, for the facts box leaves it out. */}
+  {oneStep&&!form&&customerServiceCopy[market].orderNote&&<p className="text-xs leading-6 text-muted-foreground" data-order-note="">{customerServiceCopy[market].orderNote}</p>}
+  {form?addButton:<div ref={anchor} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
    <button type="button" className="btn-primary w-full" onClick={()=>add(true)} data-order-now="">{copy.orderNow}</button>
-   <button type="button" className="btn-outline w-full whitespace-nowrap" onClick={()=>add(false)} data-add-to-cart=""><ShoppingBag className="h-[18px] w-[18px]" aria-hidden="true"/>{copy.addToCart}</button>
-  </div>
+   {addButton}
+  </div>}
   <p role="status" aria-live="polite" className={added||closed?"flex min-h-6 items-center gap-2 text-sm "+(added?"font-medium text-success":"text-muted-foreground"):"sr-only"} data-ordering-soon={!added&&closed?"":undefined}>{!added?(closed?copy.orderingSoonShort:null):<><Check className="h-4 w-4" aria-hidden="true"/>{copy.addedToCart} · <a href={"/"+market+"/cart"} className="underline underline-offset-4">{copy.viewCart}</a></>}</p>
   </div>
   <div data-buy-bar="" aria-hidden={!pinned} inert={!pinned} className={"ym-order-bar transition-transform duration-200 md:hidden "+(pinned?"translate-y-0":"translate-y-full")}>
    <div className="mx-auto flex max-w-xl items-center gap-3">
-    <div className="min-w-0 flex-1"><p className="text-2xs leading-4 text-muted-foreground">{label(chosen.quantity)} {door.fee===null?"· "+copy.withDelivery:door.fee===0n?"· "+copy.delivery+" "+copy.deliveryFree:copy.plusDeliveryShort(formatPrice(door.fee,market))}</p><p className="ym-price text-lg leading-6">{formatPrice(shown(chosen.total),market)}</p></div>
-    <button type="button" tabIndex={pinned?0:-1} className="btn-primary min-w-32 flex-none min-[360px]:min-w-38" onClick={()=>add(true)}>{copy.orderNow}</button>
+    <div className="min-w-0 flex-1"><p className="text-2xs leading-4 text-muted-foreground">{label(chosen.quantity)} {door.fee===null?"· "+copy.withDelivery:door.fee===0n?"· "+copy.delivery+" "+copy.deliveryFree:copy.plusDeliveryShort(formatPrice(door.fee,market))}</p><p className="ym-price text-lg leading-6">{formatPrice(quote?BigInt(quote.subtotal_minor):shown(chosen.total),market)}</p></div>
+    <button type="button" tabIndex={pinned?0:-1} className="btn-primary min-w-32 flex-none min-[360px]:min-w-38" onClick={form?toForm:()=>add(true)}>{copy.orderNow}</button>
    </div>
   </div>
  </div>;

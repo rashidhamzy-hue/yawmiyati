@@ -52,12 +52,12 @@ const dict = Object.fromEntries(MARKETS.map((m) => [m, flatten(marketDictionary(
 const shape = (entries: Entry[]) => new Set(entries.map((e) => e.key.replace(/\[\d+\]/g, "[]")));
 const all = new Set(MARKETS.flatMap((m) => [...shape(dict[m])]));
 // Values that are data, not prose: slugs, picture keys and other identifiers.
-const OPTIONAL_LOCAL = /^service\.(orderNote|deliveryShort)$/;
+const OPTIONAL_LOCAL = /^service\.(orderNote|deliveryShort|callHours)$/;
 const DATA_KEY = /(^|\.)(heroImage|categoryOrder\[\d+\]|slug|image|id|href|icon)$|categoryCaptions\.[a-z]+$|categoryOrder/;
 for (const m of MARKETS) {
   const have = shape(dict[m]);
   for (const k of all) if (!have.has(k)) fail(`[missing] ${m}: no "${k}" (another market has it)`);
-  // A local rule only some markets have (service.orderNote: Egypt's "parcels cannot be opened before payment") may be empty elsewhere. So may the short delivery time (service.deliveryShort): Oman and Iraq have no confirmed time (owner, 26 Dec 2026).
+  // A local rule only some markets have (service.orderNote: Egypt's "parcels cannot be opened before payment") may be empty elsewhere. So may the short delivery time (service.deliveryShort): Oman and Iraq have no confirmed time (owner, 26 Dec 2026). And the hours of the confirmation call (service.callHours): confirmed nowhere yet.
   for (const e of dict[m]) if (!e.text.trim() && !e.key.endsWith("()") && !OPTIONAL_LOCAL.test(e.key)) fail(`[empty] ${m}.${e.key}`);
 }
 
