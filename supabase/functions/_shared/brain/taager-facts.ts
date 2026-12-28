@@ -286,6 +286,16 @@ export function marketFromGuards(base: MarketFacts, stored: StoredFact[], guards
   return m;
 }
 /** Read the stored facts for a market. Any failure (for example the tables do not exist yet) falls back to the planning figures on file. */
+/**
+ * The store's smart-pricing switch (docs/handoff/SMART-PRICING.md). No table yet, or no row: off. Any other failure is an error,
+ * never "off": a store that is on must not fall back to the older rules for one night and move its prices by them.
+ */
+async function smartSwitch(db: Reader, market: Market): Promise<Pick<MarketFacts, "smart" | "payoutPerUsd">> {
+  const rows = await db.select<{ enabled?: boolean; payout_proven?: boolean; payout_per_usd?: number | null }>("store_smart_pricing", `select=enabled,payout_proven,payout_per_usd&store_code=eq.${market}`)
+    .catch((e) => { if (/_404\b|PGRST205|42P01/.test(String(e))) return []; throw e; });
+  const r = rows?.[0], paid = Number(r?.payout_per_usd);
+  return r?.enabled === true ? { smart: true, ...(r.payout_proven === true && paid > 0 ? { payoutPerUsd: paid } : {}) } : {};
+}
 export async function loadMarket(db: Reader, market: Market): Promise<{ m: MarketFacts & { factsNotes: string[] }; stored: StoredFact[] }> {
   try {
     const rows = await db.select<{ fact_key: string; value: Record<string, unknown>; decision: FactDecision; summary: string; source_path: string; source_read_at: string | null; changed_at: string | null; previous_value: Record<string, unknown> | null }>(
@@ -295,7 +305,8 @@ export async function loadMarket(db: Reader, market: Market): Promise<{ m: Marke
     // Only what the owner reads: a rate that cannot be read leaves the figures at the price rate, and stops nothing.
     const rate = Number(await db.select<{ per_usd: number }>("reporting_rates", `select=per_usd&store_code=eq.${market}`).then((r) => r[0]?.per_usd, () => 0));
     const m = marketFromGuards(MARKETS[market], stored, guards);
-    return { m: rate > 0 ? { ...m, reportPerUsd: rate } : m, stored };
+    const smart = await smartSwitch(db, market);
+    return { m: { ...m, ...(rate > 0 ? { reportPerUsd: rate } : {}), ...smart }, stored };
   } catch (e) {
     // Session 8: this used to fall back without a word. The built-in figures are the same ones the store was planned
     // with, so work goes on, but the fallback is SAID: the daily brief lists it as a failed step and every price
