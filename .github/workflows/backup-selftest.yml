@@ -14,5 +14,4 @@ jobs:
       - uses: actions/checkout@v4
         with: { persist-credentials: false }
       - run: scripts/backup/install-postgres.sh postgresql-17 && sudo scripts/backup/install-stubs.sh
-      - run: pip install -q 'moto[server]==5.*'
       - run: scripts/backup/test.sh

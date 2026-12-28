@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Proves the backup and the restore test on made-up data, and that nothing private can reach a log. No real secret, no real database.
-#   scripts/backup/test.sh      needs PostgreSQL 17, gpg, aws, and moto_server (pip install 'moto[server]'); install-stubs.sh first
+#   scripts/backup/test.sh      needs PostgreSQL 17, gpg, aws and python3; install-stubs.sh first
 # Known words are planted in the data and in every secret; then every line the scripts print, in success and in eleven kinds of
 # failure, is searched for them (plain, base64, hex, percent-encoded). The stored file and what is left on the disk are searched too.
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$(cd "$HERE/../.." && pwd)"
 if [ "$(id -u)" = 0 ]; then exec su postgres -s /bin/bash -c "PATH='$PATH' bash '$HERE/test.sh'"; fi
-for x in aws moto_server gpg node python3; do command -v "$x" >/dev/null || { echo "missing: $x"; exit 2; }; done
+for x in aws gpg node python3; do command -v "$x" >/dev/null || { echo "missing: $x"; exit 2; }; done
 PG="${PG_BIN:-/usr/lib/postgresql/17/bin}"; T="$(mktemp -d /tmp/yaw-btest.XXXXXX)"; PORT=54417; S3=54418; BAD=54419
 PIDS=(); stop() { for p in "${PIDS[@]}"; do kill "$p" 2>/dev/null || true; done; "$PG/pg_ctl" -D "$T/src" -m immediate stop >/dev/null 2>&1 || true; rm -rf "$T"; }; trap stop EXIT
 ok() { echo "  ok: $*"; }; bad() { echo "  NOT OK: $*"; exit 1; }
@@ -57,24 +57,13 @@ S
   i=0; while read -r t _; do i=$((i + 1)); sq -d shop -c "create table $t(id int primary key, x text); insert into $t select g,'CANARYcost '||g from generate_series(1,$((i * 7))) g; alter table $t enable row level security; create policy p on $t for select to anon using (id>0)"; done <"$HERE/tables.txt"
 }
 make_shop
-cat >"$T/refuse.py" <<'P'
-import http.server,sys
-class H(http.server.BaseHTTPRequestHandler):
-    def r(self):
-        n=int(self.headers.get('content-length') or 0); self.rfile.read(n); b=b'<Error><Code>AccessDenied</Code><Message>CANARYkeyid CANARYkeysecret</Message></Error>'
-        self.send_response(403); self.send_header('content-length',str(len(b))); self.end_headers(); self.wfile.write(b)
-    do_GET=do_PUT=do_HEAD=do_DELETE=do_POST=r
-    def log_message(self,*a): pass
-http.server.HTTPServer(('127.0.0.1',int(sys.argv[1])),H).serve_forever()
-P
-python3 "$T/refuse.py" "$BAD" & PIDS+=($!)
-moto_server -H 127.0.0.1 -p "$S3" >"$T/moto.log" 2>&1 & PIDS+=($!)
-s3() { AWS_ACCESS_KEY_ID=x AWS_SECRET_ACCESS_KEY=x AWS_DEFAULT_REGION=us-east-1 aws --endpoint-url "http://127.0.0.1:$S3" s3api "$@"; }
-for _ in $(seq 90); do (exec 3<>"/dev/tcp/127.0.0.1/$S3") 2>/dev/null && break; sleep 0.5; done
-s3 create-bucket --bucket yawmiyati-backups >/dev/null
-echo old >"$T/old"; D() { date -u -d "$1 days ago" +%Y%m%dT%H%M%SZ; }
-for n in "yawmiyati-$(D 40)" "yawmiyati-$(D 15)" "yawmiyati-$(D 13)" "yawmiyati-$(D 1)"; do s3 put-object --bucket yawmiyati-backups --key "$n.dump.gpg" --body "$T/old" >/dev/null; done
-s3 put-object --bucket yawmiyati-backups --key yawmiyati-notes.txt --body "$T/old" >/dev/null
+B="$T/r2/yawmiyati-backups"; mkdir -p "$B"
+python3 "$HERE/fake-r2.py" "$BAD" & PIDS+=($!)
+python3 "$HERE/fake-r2.py" "$S3" "$T/r2" & PIDS+=($!)
+for p in "$S3" "$BAD"; do for _ in $(seq 60); do (exec 3<>"/dev/tcp/127.0.0.1/$p") 2>/dev/null && break; sleep 0.25; done; done
+D() { date -u -d "$1 days ago" +%Y%m%dT%H%M%SZ; }
+for n in "yawmiyati-$(D 40)" "yawmiyati-$(D 15)" "yawmiyati-$(D 13)" "yawmiyati-$(D 1)"; do echo old >"$B/$n.dump.gpg"; done
+echo old >"$B/yawmiyati-notes.txt"
 ok "ready"
 
 run() { # name, expected (0|1), expected words, command...
@@ -87,12 +76,12 @@ run() { # name, expected (0|1), expected words, command...
 }
 echo "4. A backup, then a restore"
 run "backup" 0 "BACKUP DONE." "$HERE/dump.sh"; sed 's/^/    | /' "$T/out"
-KEYS="$(s3 list-objects-v2 --bucket yawmiyati-backups --query 'Contents[].Key' --output text | tr '\t' '\n')"
+KEYS="$(ls "$B")"
 [ "$(wc -l <<<"$KEYS")" = 4 ] && ! grep -q "$(D 40 | cut -c1-8)\|$(D 15 | cut -c1-8)" <<<"$KEYS" && grep -q notes.txt <<<"$KEYS" || bad "keeping 14 days"
 ok "backups of 40 and 15 days ago removed, of 13 days and 1 day kept, another file not touched"
 run "restore" 0 "RESTORE TEST PASSED." "$HERE/restore-test.sh"; sed 's/^/    | /' "$T/out"
 grep -q "public.supplier_offers: 49 rows" "$T/out" || bad "row counts"
-NEW="$(grep dump.gpg <<<"$KEYS" | sort | tail -1)"; s3 get-object --bucket yawmiyati-backups --key "$NEW" "$T/stored" >/dev/null
+NEW="$(grep dump.gpg <<<"$KEYS" | sort | tail -1)"; cp "$B/$NEW" "$T/stored"
 grep -qaE 'CANARY|PGDMP' "$T/stored" && bad "readable data in the stored file"; ok "nothing readable in the stored file"
 
 echo "5. Every failure stays silent about the reason's private part"
@@ -107,11 +96,11 @@ run "R2 key refused" 1 "Cloudflare refused the key" env R2_BACKUP_ENDPOINT="http
 run "secret missing" 1 "BACKUP_PASSPHRASE is missing" env BACKUP_PASSPHRASE= "$HERE/dump.sh"
 run "restore with another passphrase" 1 "does not open this backup" env BACKUP_PASSPHRASE=CANARYpassphraseOTHER0123456789 "$HERE/restore-test.sh"
 head -c "$(($(stat -c %s "$T/stored") - 900))" "$T/stored" >"$T/cut"; F="yawmiyati-$(date -u -d '+1 minute' +%Y%m%dT%H%M%SZ).dump.gpg"
-s3 put-object --bucket yawmiyati-backups --key "$F" --body "$T/cut" >/dev/null
-run "restore of a cut file" 1 "damaged or cannot be opened" "$HERE/restore-test.sh"; s3 delete-object --bucket yawmiyati-backups --key "$F" >/dev/null
+cp "$T/cut" "$B/$F"
+run "restore of a cut file" 1 "damaged or cannot be opened" "$HERE/restore-test.sh"; rm "$B/$F"
 sq -d shop -c 'drop table public.taager_catalog'
 run "a table is gone from the database" 1 "a table that must be in the backup is not in it" "$HERE/dump.sh"
-[ "$(s3 list-objects-v2 --bucket yawmiyati-backups --query 'length(Contents)')" = 4 ] || bad "a failed backup changed the bucket"; ok "no failed run changed the bucket"
+[ "$(ls "$B" | wc -l)" = 4 ] || bad "a failed backup changed the bucket"; ok "no failed run changed the bucket"
 
 echo "6. Everything that was printed, searched"
 [ -s "$T/all" ] || bad "nothing was captured"
