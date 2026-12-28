@@ -371,7 +371,9 @@ describe("the cart page in a visitor's browser",()=>{
  it("the page's code holds no whole-catalogue read",()=>{
   for(const f of ["ShopCartPage.tsx","ShoppingAssistant.tsx"])expect(source(f),f).not.toMatch(/\b(useStoreCatalog|loadStoreCatalog|fetchPublicCatalog)\b/);
   expect(source("ShopCartPage.tsx")).toContain("useCartRows(market,query)");
-  expect(source("ShoppingAssistant.tsx")).toContain('readCatalogView(market,"assistant",{q:effectiveQuestion(question,market,ctx)}');
+  // The helper asks for the products of one question only (assistant-conversation.ts says when and with which words).
+  expect(source("ShoppingAssistant.tsx")).toMatch(/readCatalogView\(market,"assistant",\{q\}?/);
+  expect(readFileSync("src/lib/store/assistant-conversation.ts","utf8")).toContain("d.read(effectiveQuestion(question,market,ctx))");
  });
 });
 

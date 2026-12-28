@@ -1,16 +1,17 @@
 import type {MarketCode} from "./markets";
+import {dialectOf,type TalkCopy} from "./assistant-dialect";
 import {BRAND,BRAND_ASSISTANT as ASSISTANT,brandStore} from "../brand";
 /** The brand word, written into each phrase below: `${B}` is the name, `${ASSISTANT}` the assistant's name (src/lib/brand.ts). */
 const B=BRAND.nameAr;
 /**
- * Words of the Yawmiyati assistant (part of the market dictionary). One text for all five markets
- * (docs/ARABIC-STYLE.md). Service facts (payment, delivery fee and time, returns) are never written here: the
+ * Words of the Yawmiyati assistant (part of the market dictionary). One standard text for all five markets
+ * (docs/ARABIC-STYLE.md), except the answers it speaks in the country's dialect (assistant-dialect.ts). Service facts (payment, delivery fee and time, returns) are never written here: the
  * assistant quotes customer-service-copy.ts word for word. Nothing in this file states a price, a fee or a promise.
  */
 const base={
  title:ASSISTANT,subtitle:(country:string)=>`أساعدك في الاختيار من منتجات ${brandStore(country)}`,
  openLabel:`اسأل ${ASSISTANT}`,closeLabel:"إخفاء المحادثة",closeDialog:`إغلاق ${ASSISTANT}`,inputLabel:`اكتب سؤالك ل${ASSISTANT}`,placeholder:"بماذا أساعدك؟",sendLabel:"إرسال السؤال",
- privacy:"الإجابات من معلومات المتجر المنشورة فقط. لا تكتب في أسئلتك بيانات شخصية أو بيانات دفع.",thinking:"أبحث لك…",
+ privacy:"أجيب من معلومات المتجر فقط. لا تكتب رقم طلبك وجوالك إلا إذا سألت عن طلبك، ولا تكتب بيانات بطاقة أبدًا.",thinking:"أبحث لك…",
  // Starting questions (26 Dec 2026). The first ones follow the store's own sections, in the store's order: a question is
  // offered only where its section is listed, so each store starts with questions it can answer (`startingQuestions`).
  suggestions:["هدية لأمي","كيف أدفع ومتى يصل الطلب؟","ما العروض الحالية؟","هل يوجد ضمان؟"] as readonly string[],
@@ -73,5 +74,13 @@ const base={
  waConfirmDone:"تم تأكيد طلبك، شكرًا لك. نجهّزه الآن.",waConfirmUnknown:"لم أجد طلبًا ينتظر التأكيد مرتبطًا برقمك.",
  waHandover:"حوّلتُ رسالتك إلى فريقنا، وسنردّ عليك هنا.",waHumanWord:"موظف",waConfirmWord:"تأكيد",waTextOnly:"أستطيع قراءة الرسائل المكتوبة فقط. اكتب سؤالك من فضلك.",
 };
-export type AssistantCopy=typeof base;
-export const assistantCopy=(_market:MarketCode):AssistantCopy=>base;
+/** The same words in the store's standard Arabic: for the pages and the published facts, which never speak dialect. */
+export const standardAssistantCopy=base;
+export type AssistantCopy=Omit<typeof base,keyof TalkCopy>&TalkCopy;
+const spoken=new Map<MarketCode,AssistantCopy>();
+/** The one text, with the helper's own talk in the country's dialect (assistant-dialect.ts; owner, 28 Dec 2026). */
+export function assistantCopy(market:MarketCode):AssistantCopy{
+ let hit=spoken.get(market);
+ if(!hit){hit={...base,...dialectOf(market).talk};spoken.set(market,hit);}
+ return hit;
+}

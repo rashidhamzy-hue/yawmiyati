@@ -1,6 +1,6 @@
 import type {MarketCode} from "./markets";
 import {customerServiceCopy} from "./customer-service-copy";
-import {assistantCopy} from "./assistant-copy";
+import {standardAssistantCopy} from "./assistant-copy";
 import {chromeCopy} from "./chrome-copy";
 import {marketLocal} from "./market-local";
 import {counted,NOUNS} from "../../../supabase/functions/_shared/arabic";
@@ -91,7 +91,7 @@ const shared={
  termsGroups:(market:MarketCode):readonly Pair[]=>[
   ["المنتجات","صور الأقسام للتعريف بها فقط. المرجع لكل منتج هو صوره ومواصفاته وسعره في صفحته، وقد يتغيّر توفّره."],
   ["الأسعار والدفع",customerServiceCopy[market].payment+(deliveredOn(market)?" الأسعار بعملة المتجر، ويظهر مجموع الطلب قبل التأكيد. ":" الأسعار بعملة المتجر، ويظهر مجموع الطلب مع رسوم التوصيل قبل التأكيد. ")+customerServiceCopy[market].shipping],
-  ["تأكيد الطلب",assistantCopy(market).callAnswer],
+  ["تأكيد الطلب",standardAssistantCopy.callAnswer],
   ["التوصيل",chromeCopy(market).formCountryFixed(marketLocal[market].name)+". "+customerServiceCopy[market].delivery],
   ["الاسترجاع",customerServiceCopy[market].returns+" لا تنتقص هذه الشروط من حقوقك المقرّرة بصفتك مستهلكًا."],
   [`${ASSISTANT}`,`تقدّم ${ASSISTANT} معلومات عن الأقسام والمنتجات، ولا تؤكّد طلبًا ولا تذكر سعرًا غير المعروض في المتجر.`],
@@ -105,7 +105,7 @@ export type PageCopy=typeof shared&{
 };
 export function pageCopy(market:MarketCode):PageCopy{
  const service=customerServiceCopy[market],q=shared.questionTitles;
- const buyerQuestions:Pair[]=[[q.pay,service.payment],[q.fee,service.shipping],[q.time,service.delivery],[q.call,assistantCopy(market).callAnswer],[q.returns,service.returns]];
+ const buyerQuestions:Pair[]=[[q.pay,service.payment],[q.fee,service.shipping],[q.time,service.delivery],[q.call,standardAssistantCopy.callAnswer],[q.returns,service.returns]];
  const track:Pair=[shared.helpTrack,service.tracking],[pay,fee,time,call,returns]=buyerQuestions as [Pair,Pair,Pair,Pair,Pair];
  return {...shared,buyerQuestions,helpGroups:[...buyerQuestions,shared.helpSafe,shared.helpFind,shared.helpFamily,track],terms:shared.termsGroups(market),
   helpSections:[{id:"delivery",title:shared.helpGroupDelivery,items:[pay,fee,time]},{id:"order",title:shared.helpGroupOrder,items:[call,shared.helpSafe,track,returns]},{id:"shopping",title:shared.helpGroupShopping,items:[shared.helpFind,shared.helpFamily]}]};
