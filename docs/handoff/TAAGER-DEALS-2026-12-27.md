@@ -76,7 +76,7 @@ The old one keeps working, but does not read the other lists and can miss a sale
 1. Open `https://github.com/rashidhamzy-hue/yawmiyati/blob/main/tools/taager/sync.bookmarklet.txt` and press **Copy raw file** (the two squares, top right).
 2. In Chrome show the bookmarks bar: Cmd+Shift+B on a Mac, Ctrl+Shift+B on Windows.
 3. Right-click **Taager sync** → **Edit**. In the URL box select everything, delete it, paste. It must start with `javascript:`. **Save**.
-4. Open a Taager page while signed in and click the bookmark. The box must say **Yawmiyati Taager sync v10**.
+4. Open a Taager page while signed in and click the bookmark. The box must say **Yawmiyati Taager sync v11**.
 
 ## Still needs the owner's yes
 

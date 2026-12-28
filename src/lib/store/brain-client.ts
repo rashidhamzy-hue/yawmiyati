@@ -137,7 +137,7 @@ export const STORE_CHECK_RULES: Record<string, string> = {
 export const STORE_CHECK_SELF_HEALING: ReadonlySet<string> = new Set(["hidden_out_of_stock"]);
 export const SECTION_NAMES: Record<string, string> = { kids: "Mother & kids", home: "Home", kitchen: "Kitchen & coffee", beauty: "Beauty", wellness: "Comfort & relaxation", organize: "Smart organising", cleaning: "Cleaning & laundry", appliances: "Home appliances", grooming: "Men's grooming", tools: "Home tools", car: "Car accessories" };
 
-export type TaagerPickList = { ids: number[]; total: number; missing: number; site_read: boolean; site_skus?: number; error?: string };
+export type TaagerPickList = { ids: number[]; total: number; missing: number; site_read: boolean; site_skus?: number; on_site?: number[]; error?: string };
 export type WooStatus = { connected: boolean; site_url: string; connected_at?: string; permissions?: string };
 /** WooCommerce's standard app-authorisation address (the same screen Taager uses). */
 export function wooAuthorizeUrl(site: string, token: string, returnUrl: string, callbackUrl: string) {

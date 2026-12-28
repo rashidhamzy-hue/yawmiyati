@@ -5,8 +5,8 @@ import { MARKETS } from "../../supabase/functions/_shared/brain/markets";
 import { cutRange, dayCost, proposeDailyOffers, type DailyFacts, type DailyListing } from "../../supabase/functions/_shared/brain/daily-offers";
 import { rankDeals, type DealInput } from "../../supabase/functions/_shared/brain/deal-list";
 import { syncMessage, todoLines, type Todo } from "../../supabase/functions/_shared/channel/messages";
-import { preparePlaces, prepareSections } from "../lib/store/taager-pages";
-import { syncNotNeeded } from "../lib/store/taager-import";
+import { prepareCategories, preparePlaces, prepareSections } from "../lib/store/taager-pages";
+import { parseTaagerFile, syncNotNeeded } from "../lib/store/taager-import";
 
 // Taager's changes and deals (owner, 27 Dec 2026). The whole way through the database is scripts/taager-deals-sim.ts.
 const sa = MARKETS.sa, now = Date.parse("2026-12-27T09:00:00Z");
@@ -28,6 +28,12 @@ describe("the deal list", () => {
     // In the list, but several pieces do not cost less each: no reason and no better place.
     expect(out[3]!.listing_id).toBe("dearer"); expect(out[3]!.reasons.join()).not.toContain("several");
     expect(out.every((d) => !("first" in d))).toBe(true);
+  });
+  it("hears of Taager's special categories, known by name", () => {
+    const why = (special: string[], more: Partial<DealInput> = {}) => rankDeals([D("x", { special, ...more })], sa, facts, now)[0]!.reasons.join();
+    expect(why(["friday"])).toContain("White Friday category"); expect(why(["offers"])).toContain("offers category"); expect(why(["seasonal"])).toContain("seasonal");
+    // Gomla helps only where several pieces really cost less each.
+    expect(why(["gomla"])).not.toContain("Gomla"); expect(why(["gomla"], { better_tiers: true })).toContain("Gomla");
   });
   it("never lists what is over 1.30x the market or earns under the floor", () => {
     expect(rankDeals([D("dear", { market_door_minor: 14000 }), D("thin", { cost_minor: 14500 })], sa, facts, now)).toEqual([]);
@@ -80,9 +86,23 @@ describe("what the sync button brings", () => {
     expect(syncNotNeeded(Error("Import failed: older_than_last_sync"))).toBe("older_than_last_sync");
     expect(syncNotNeeded(Error("Access denied: sign in again."))).toBeNull();
   });
+  it("reads the categories of a v11 file, and keeps \"not sure\" and the reason a list stopped", () => {
+    const at = "2026-12-28T10:00:00Z", file = { source: "taager-merchant-sync", version: 11, created_at: at, mode: "quick",
+      countries: [{ market: "sa", country: "SAU", mode: "quick", complete: true, finished_at: at, listing: [{ sku: "SAAA1", productId: 7, financials: { price: 1 } }], details: { 7: { productId: 7, variants: [{ sku: "SAAA1" }] } }, detail_at: { 7: "2026-12-27T22:00:00.000Z" }, summary: { ok: true }, diff: { main_listing: 1, unexplained: [] } }],
+      sections: { sa: { best_seller: { state: "unsure", skus: [], seen: 1, last_time: 25, stop: { reason: "empty page", status: 200, page: 2 } } } }, fields: { sa: { detail: { "a.b": { n: 2 } } } },
+      categories: { sa: { found: 3, complete: true, list: [{ id: 74, name: "Leisure bundles", parent: 13, state: "read", complete: true, pages: 1, skus: ["SAAA1", "SAAA1", "bad sku"], stop: { reason: "empty page", status: 200 } }, { id: 74, state: "read" }, { id: -1, state: "read" }, { id: 5, state: "odd" }] } } };
+    const [c] = prepareCategories(file);
+    expect(c!.read.list).toEqual([{ id: 74, name: "Leisure bundles", parent: 13, state: "read", complete: true, pages: 1, read_at: null, stop: { reason: "empty page", status: 200 }, skus: ["SAAA1"] }]);
+    expect(c!.read.summary).toMatchObject({ ok: true, diff: { main_listing: 1 } }); expect(c!.read.fields).toEqual({ detail: { "a.b": { n: 2 } } });
+    expect(prepareSections(file)[0]!.sections.best_seller).toMatchObject({ state: "unsure", skus: [], stop: { reason: "empty page", status: 200, page: 2 } });
+    expect(parseTaagerFile(file)[0]!.rows[0]!.detail_at).toBe("2026-12-27T22:00:00.000Z");
+    expect(prepareCategories({ source: "x", countries: [] })).toEqual([]);
+    expect(() => parseTaagerFile({ ...file, mode: "test" })).toThrow(/test file/);
+  });
   it("the ready-to-paste bookmark is the current source", () => {
     const built = execFileSync("node", ["tools/taager/build-bookmarklets.mjs"], { encoding: "utf8" }).split("\n");
     expect(readFileSync("tools/taager/sync.bookmarklet.txt", "utf8")).toBe(built[built.findIndex((l) => l.startsWith("--- sync.js")) + 1]);
+    expect(readFileSync("tools/taager/add-all.bookmarklet.txt", "utf8")).toBe(built[built.findIndex((l) => l.startsWith("--- add-all.js")) + 1]);
   });
 });
 

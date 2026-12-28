@@ -25,13 +25,13 @@ const page4=(p)=>{const[,c,,,slug]=p.split("/"),ask={offers:"offers&page=1",feat
  else if(slug==="second-in-placement"){if(c==="om")js='history.replaceState(null,"","/om/explore/products");';else if(c==="iq")body="<h1>404</h1><p>Page not found</p>";else if(c==="eg")js='get("/api/lists?of=every");';else if(c==="ae")body="<p>No products now</p>";else js='get("/api/lists?of=offers&page=1");';}
  else if(ask)js='get("/api/lists?of='+ask+'");';
  return `<!doctype html><meta charset="utf-8"><title>${p}</title><body>${body}<script>const get=u=>{const x=new XMLHttpRequest();x.open("GET","https://merchant.api.taager.com"+u+(u.indexOf("country=")<0?"&c=${c}":""));x.setRequestHeader("Authorization",${JSON.stringify(SECRET)});x.setRequestHeader("taagerid","1");x.send();};
- setInterval(()=>get("/api/ping?c=1"),300);setTimeout(()=>{${js}},900);</script>`;};
+ setInterval(()=>get("/api/ping?c=1"),300);setTimeout(()=>get("/api/categories?c=1"),600);setTimeout(()=>{${js}},900);</script>`;};
 const detail4=(country,n)=>({productId:n,country,variants:[{sku:code4(Object.keys(five).find(k=>five[k]===country),n-1000),financials:{price:100,originalPrice:70,profit:30,discounts:n<=1005?[{type:"sale",price:80,profit:20}]:[]}}]});
 const detail=n=>({productId:n,country:"SAU",variants:[{sku:skus[n-101],financials:{price:100,originalPrice:70,profit:30,discounts:n===101&&saleOn?[{type:"sale",price:80,profit:20}]:[]},...(n===102?{bundleItems:[{sku:"X",quantity:2}]}:{})}]});
 const page=(p,links)=>`<!doctype html><title>${p}</title><body>${links}<script>
 if(${JSON.stringify(p)}==="/sa/explore/products/old-deals")history.replaceState(null,"","/sa/explore/products");
 const get=u=>{const x=new XMLHttpRequest();x.open("GET","https://merchant.api.taager.com"+u);x.setRequestHeader("Authorization",${JSON.stringify(SECRET)});x.setRequestHeader("taagerid","1");x.send();};
-setInterval(()=>get("/api/ping"),300);const once=setInterval(()=>{clearInterval(once);get("/api/list?of="+encodeURIComponent(${JSON.stringify(p)}));get("/api/banners");},250);</script>`;
+setInterval(()=>get("/api/ping"),300);const once=setInterval(()=>{clearInterval(once);get("/api/list?of="+encodeURIComponent(${JSON.stringify(p)}));get("/api/banners");get("/api/categories");},250);</script>`;
 const LINKS=`<a href="/sa/campaigns/white-friday?token=SECRETSECRET#x"><img alt="تخفيضات نهاية العام" src="data:,"></a><a href="/sa/explore/products/weekend-offers">عروض نهاية الأسبوع</a><a href="/sa/explore/products/old-deals">Old deals</a>
 <a href="/sa/wallet">Wallet</a><a href="/sa/account/settings">Me</a><a href="/sa/session/eyJhbGciOiJIUzI1NiJ9SECRETSECRETSECRETSECRET">x</a><a href="/sa/products/101">P</a><a href="https://elsewhere.example/sa/deals">Out</a><a href="/sa/info">Info</a>`;
 const PART=process.argv[2];
@@ -40,17 +40,18 @@ if(!PART){Promise.all(["store","empty","sa,ae","om,eg","iq"].map(x=>new Promise(
 else (async()=>{
  const fast=PART==="store"||PART==="empty"?12:25;
  const browser=await chromium.launch(),ctx=await browser.newContext({acceptDownloads:true});
- await ctx.addInitScript(q=>{const o=window.setTimeout;window.setTimeout=(f,t,...a)=>o(f,(t||0)/q,...a);},fast);
+ await ctx.addInitScript(q=>{const o=window.setTimeout;window.setTimeout=(f,t,...a)=>o(f,(t||0)/q,...a);const B=window.Blob;window.Blob=function(p,x){return new B((p||[]).map(s=>typeof s==="string"?s.replace("e.data[1])","e.data[1]/"+q+")"):s),x);};},fast);
+ const TREE=[{id:7,name:"All",children:[]}]; // One category that holds everything: the proof of a complete read needs it.
  await ctx.route("**/*",r=>{const u=new URL(r.request().url()),cors={"access-control-allow-origin":"*","access-control-allow-headers":"*"};
   if(r.request().method()==="OPTIONS")return r.fulfill({status:204,headers:cors});
   if(u.pathname==="/api/pressed")bad.push("a button was pressed on the recommendations page");
   if(many&&u.hostname==="merchant.api.taager.com"){const country=r.request().headers()["country"],c=Object.keys(five).find(k=>five[k]===country)||u.searchParams.get("c")||u.searchParams.get("country");let j={};const m=/^\/api\/products\/(\d+)\/merchant-info(\/alternatives)?$/.exec(u.pathname),a=/^\/api\/arrivals\/(\d)$/.exec(u.pathname);
-   if(u.pathname==="/api/products/variants"){const p=Number(u.searchParams.get("page"));j=all4(c).slice((p-1)*50,p*50);}else if(m){if(!m[2])read.push(c+m[1]);j=m[2]?[]:detail4(country,Number(m[1]));}else if(a)j=pick4(c,(a[1]-1)*8+1,a[1]*8);else if(u.pathname==="/api/lists")j=list4(c,u);
+   if(u.pathname==="/api/products/variants"){const p=Number(u.searchParams.get("page"));j=all4(c).slice((p-1)*50,p*50);}else if(m){if(!m[2])read.push(c+m[1]);j=m[2]?[]:detail4(country,Number(m[1]));}else if(a)j=pick4(c,(a[1]-1)*8+1,a[1]*8);else if(u.pathname==="/api/lists")j=list4(c,u);else if(u.pathname==="/api/categories")j=TREE;
    return r.fulfill({json:j,headers:cors});}
   if(many&&u.hostname==="taager.com"){visited.add(u.pathname);return r.fulfill({contentType:"text/html; charset=utf-8",body:page4(u.pathname)});}
   if(u.hostname==="merchant.api.taager.com"){let j={};const m=/^\/api\/products\/(\d+)\/merchant-info(\/alternatives)?$/.exec(u.pathname);
    if(u.pathname==="/api/products/variants")j=u.searchParams.get("page")==="1"?variants():[];else if(m){if(!m[2])read.push(Number(m[1]));j=m[2]?[]:detail(Number(m[1]));}
-   else if(u.pathname==="/api/banners")j=empty?[]:[{title:"Ramadan",ctaUrl:"/campaigns/ramadan?auth=SECRETSECRET"},{title:"Pay",link:"/sa/payments/card"}];
+   else if(u.pathname==="/api/categories")j=TREE;else if(u.pathname==="/api/banners")j=empty?[]:[{title:"Ramadan",ctaUrl:"/campaigns/ramadan?auth=SECRETSECRET"},{title:"Pay",link:"/sa/payments/card"}];
    else if(u.pathname==="/api/list"){const of=u.searchParams.get("of");j=/best-seller$/.test(of)?[{sku:"SASALE1"}]:/featured$/.test(of)?[{sku:"SABOX01"}]:/weekend-offers$/.test(of)?{items:[{sku:"SAFLAT1"},{sku:"SASALE1"}]}:/old-deals$/.test(of)?[{sku:"SABOX01"}]:[];}
    return r.fulfill({json:j,headers:cors});}
   if(u.hostname==="taager.com")return r.fulfill({contentType:"text/html; charset=utf-8",body:page(u.pathname,empty?'<a href="/sa/info">Info</a>':LINKS)});
@@ -61,7 +62,7 @@ else (async()=>{
  if(PART==="empty"){empty=true;const c=await run();ok(Object.values(c.sections.sa).every((x)=>/best-seller|featured/.test(x.path)||!x.skus.length)&&!Object.keys(c.sections.sa).some((k)=>/weekend|recomm/.test(k))&&!c.places.sa.some(x=>/offer|deal|campaign/.test(x.path)),"nothing is invented where there is nothing",[Object.keys(c.sections.sa),c.places.sa]);
  }else if(PART==="store"){
  const a=await run(),paths=(a.places.sa||[]).map(x=>x.path).sort();
- ok(a.version===10&&a.countries[0].complete&&a.countries[0].counts.details===3,"run 1 reads everything",a.countries[0].counts);
+ ok(a.version===11&&a.countries[0].complete&&a.countries[0].counts.details===3,"run 1 reads everything",a.countries[0].counts);
  ok(JSON.stringify(paths)===JSON.stringify(["/sa/campaigns/ramadan","/sa/campaigns/white-friday","/sa/explore/products/best-seller","/sa/explore/products/old-deals","/sa/explore/products/weekend-offers","/sa/info","/sa/recommendations"].filter(x=>paths.includes(x)||!/best-seller/.test(x)).sort()),"the addresses, and no private one",paths);
  const w=a.places.sa.find(x=>/weekend/.test(x.path));ok(w&&w.kind==="offers"&&w.products===2&&w.name==="عروض نهاية الأسبوع","the offers list with its name",w);ok(a.places.sa.find(x=>/white-friday/.test(x.path)).name==="تخفيضات نهاية العام","a banner's name is its picture's text");
  const s=a.sections.sa;ok(JSON.stringify(s["list:weekend-offers"].skus)===JSON.stringify(["SAFLAT1","SASALE1"])&&!("list:old-deals" in s),"the offers list is read; one that is gone is not",Object.keys(s));ok(s.best_seller.skus[0]==="SASALE1"&&s.featured.skus[0]==="SABOX01","the two known lists still are",s);

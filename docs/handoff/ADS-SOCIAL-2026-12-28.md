@@ -123,9 +123,9 @@ It replaces the step lists of `OFFERS-SYSTEM.md`, `PRODUCT-PAGE`, `ADMIN-PAGES`,
 5. Bring `main` into this pull request if it moved, wait for green checks, take it out of draft, merge it. Close 799, 801, 812, 818, 826, 827, 831 and 832 if GitHub has not marked them merged.
 6. Migrations in this order: `20261230090000`, `20261230100000` (read its notices: products under 12.5%), `20261231090000`, `20261231100000`, `20261231110000`, `20261231120000`, `20261231121000`.
 7. See that **Deploy Yawmiyati Brain** is green for the merge. Only then `20261231122000`: it switches the work after a sync on.
-8. `20261231140000`, `20261231141000`, `20261231150000`, `20261231151000`, `20261231152000`, `20261231153000`, `20261231154000`, `20261231155000`.
+8. `20261231140000`, `20261231141000`, `20261231150000`, `20261231151000`, `20261231152000`, `20261231153000`, `20261231154000`, `20261231155000`, `20261231156000`.
 9. Workflows, in this order: **Deploy owner pages function**, **Deploy owner channel functions**, **Deploy ads function**.
-10. `kind=test`: `product-page-status-test.sql`, `owner-channel-test.sql`, `taager-changes-test.sql`, `order-safety-test.sql`, `taager-sections-test.sql`, `ads-core-test.sql`. All roll back.
+10. `kind=test`: `product-page-status-test.sql`, `owner-channel-test.sql`, `taager-changes-test.sql`, `order-safety-test.sql`, `taager-sections-test.sql`, `ads-core-test.sql`, `taager-categories-test.sql`. All roll back.
 11. Put the snapshot timing back: `revert-egress-2026-12-29.sql` as a new migration.
 12. Storefront QA with at most 30 pages per store, the shopping probe, Lighthouse. Open `/admin`, Analytics, Products: ordering off in five stores, ads and posts off, every amount empty.
 
@@ -144,9 +144,9 @@ It replaces the step lists of `OFFERS-SYSTEM.md`, `PRODUCT-PAGE`, `ADMIN-PAGES`,
 
 **F. Taager**
 
-20. Owner: replace the **Taager sync** bookmark (`TAAGER-DEALS-2026-12-27.md`); the box must say **v10**.
-21. Owner: sync, stores `all`, mode `full`, Live link on. This fills the starting point; changes are told from the second sync on.
-22. Claude: compare the Telegram message with `/admin`; read how each of the six lists ended in each country. Later syncs: `quick`, once a day.
+20. Owner: replace both Taager bookmarks (`TAAGER-SYNC-V11-2026-12-28.md`, after its test was read by Claude); the boxes must say **sync v11** and **add-all v9**.
+21. Owner: sync, stores `all`, mode `full`, Live link on. About 3 hours; it continues if it is interrupted. This fills the starting point; changes are told from the second sync on.
+22. Claude: compare the Telegram message with `/admin`; read the result table of each country: complete, or why not. Later syncs: `quick`, once a day.
 
 **G. New products**
 
@@ -169,11 +169,11 @@ It replaces the step lists of `OFFERS-SYSTEM.md`, `PRODUCT-PAGE`, `ADMIN-PAGES`,
 |---|---|
 | `bun scripts/ads-month-sim.ts`: a pretend month with the real decision code and the real database functions, against greedy pretend platforms. A winner, a loser, a false winner whose orders are refused, a price change at noon, stock running out, the credit ending, a platform down, two taps at once, a wrong Iraqi order, Creatify, clicks | about 67,100 checks over 711 pretend hours, 774 orders, all passed |
 | The most that was spent against each limit (made-up limits) | Snapchat 79.99 of 80 a day; Meta 99.98 of 100 a day; together 158.65 a day; card 0.00 |
-| 82 rollback-only SQL tests on all 408 migrations | passed |
-| Unit tests | 2,241 passed |
+| 83 rollback-only SQL tests on all 409 migrations | passed |
+| Unit tests | 2,244 passed |
 | `taager-deals-sim.ts` | 607 checks, 191,238 baskets, none loses |
 | `order-safety-sim.ts`, `owner-channel-sim.ts` | 147 cases and 49 checks passed |
-| `taager-sync-qa.cjs`: the button v10 in a real browser, five countries, made-up pages | passed |
+| `taager-sync-qa.cjs`, `taager-sync-run-qa.cjs`, `taager-add-all-qa.cjs`: both Taager buttons in a real browser, five countries, made-up pages | passed |
 | `owner-pages-qa.cjs`, `admin-simple-qa.cjs`: the admin pages in a real browser at 1280 and 390 px | 0 problems |
 | Guards, build, `deno check` of all nine functions, visitors' reads at 500 products per store | passed; slowest read 5 ms |
 
@@ -195,7 +195,7 @@ Not proven until real accounts exist: the platforms' real answers, Creatify's re
 2. **Pieces left** (`taager_pieces`): Taager's `remainingQuantity` where it fits the listing's range, else the lower end of the range. Expected orders a day: our real sales, or the ad budget divided by the most the owner pays per order, whichever is more. Under 14 days: no new ad and no higher budget. The older rules stay: at least 20 pieces, and 7 days at the speed Taager sells it.
 3. **Running low** (`ads_stock_watch`): one Telegram message a week per advertised product. With real daily orders (at least 5 pieces on 3 different days of the last 7) it suggests a lock at Taager: the link, and 14 days of real sales but never more than what is left. The owner sends it. No code sends or presses anything at Taager.
 4. **Iraq** has no quantity: every question and page says "quantity unknown". An ad starts only when Taager was read in the last 24 hours; that is checked in the daily choice, at the tap, and again when Creatify or Snapchat makes the ad. A running ad does not stop because the sync grows old. **For the owner: sync in the morning on days when an Iraqi ad may start.**
-5. **Sync button v10**: after the six lists, read exactly as in v9, it opens `/<country>/recommendations` and only scrolls. With products it is kept as the extra list `list:recommendations`; empty is normal. It changes no rank. How the six lists are read waits for the owner's test of v9.
+5. **Sync button v10**: after the six lists, read exactly as in v9, it opens `/<country>/recommendations` and only scrolls. With products it is kept as the extra list `list:recommendations`; empty is normal. It changes no rank. After the owner's test of v9 the button became v11: `TAAGER-SYNC-V11-2026-12-28.md`.
 
 ## 11. Open questions
 

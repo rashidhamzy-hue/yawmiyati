@@ -14,6 +14,8 @@ export type DealInput = {
   /** Taager's own rates for the product, 0 to 1. Null when Taager shows none yet. */
   confirmation: number | null; delivery: number | null;
   sale: { price_minor: number; cost_minor: number; expires_at?: string | null } | null; better_tiers: boolean; changes: string[]; lists: Record<string, number>;
+  /** Taager's special categories the product is in, known by their name (sync v11): friday, gomla, bundles, seasonal, offers. */
+  special?: string[];
 };
 export type Deal = { listing_id: string; score: number; reasons: string[]; figures: { profit_usd: number; saving_pct: number; market_pct: number | null; confirmation_pct: number | null; delivery_pct: number | null; taager_sale: boolean; video: boolean } };
 /** Dearer at the door than this against the cheapest identical item: never pushed (owner's 1.30x, 20 Dec 2026). */
@@ -49,6 +51,9 @@ export function rankDeals(rows: DealInput[], m: MarketFacts, f: DailyFacts, now:
     const offers = Object.keys(r.lists).find((k) => k !== "list:discount-on-quantities" && /offer|sale|deal|discount|campaign|promo/.test(k));
     if (timed && !r.sale) add(8, "in Taager's limited time offers"); else if (several && !cheaper) add(8, "cheaper at Taager for several pieces");
     if (r.lists["best_seller"]) add(5, "a Taager best seller"); else if (offers && !timed) add(4, "in a Taager offers list"); else if (r.lists["featured"]) add(3, "featured by Taager");
+    const sp = r.special ?? [];
+    if (sp.includes("friday")) add(5, "in Taager's White Friday category"); else if (sp.includes("offers") && !timed && !offers) add(4, "in Taager's offers category"); else if (sp.includes("seasonal")) add(3, "in a seasonal category at Taager");
+    if (sp.includes("gomla") && r.better_tiers && !several) add(3, "in Taager Gomla, cheaper for several pieces"); else if (sp.includes("bundles")) add(1);
     if (r.video) add(4, "has a video");
     if (has("new_product") || has("back_in_stock")) add(2, has("new_product") ? "new at Taager" : "back in stock");
     out.push({ first: !!r.sale || timed || several, listing_id: r.listing_id, title: r.title, score: Math.round(score * 10) / 10, reasons, figures: { profit_usd: Math.round(minorToReportUsd(profit, m) * 100) / 100, saving_pct: Math.round(saving * 1000) / 10,

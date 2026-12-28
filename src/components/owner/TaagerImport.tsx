@@ -9,7 +9,8 @@ import {
   type TaagerCatalogSummary,
 } from "@/lib/store/taager-import";
 import type { MarketCode } from "@/lib/store/markets";
-import { preparePages, preparePlaces, prepareSections, taagerPagesClient, type PreparedPages, type PreparedPlaces, type PreparedSections } from "@/lib/store/taager-pages";
+import { brainClient } from "@/lib/store/brain-client";
+import { prepareCategories, preparePages, preparePlaces, prepareSections, taagerPagesClient, type PreparedCategories, type PreparedPages, type PreparedPlaces, type PreparedSections } from "@/lib/store/taager-pages";
 
 /** Blob.text with a FileReader fallback for older browsers. */
 function readText(file: File): Promise<string> {
@@ -52,6 +53,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
   }, [origin, publicKey, token]);
   const [pagesReady, setPagesReady] = useState<PreparedPages[]>([]);
   const [sectionsReady, setSectionsReady] = useState<PreparedSections[]>([]);
+  const [categoriesReady, setCategoriesReady] = useState<PreparedCategories[]>([]);
   const [placesReady, setPlacesReady] = useState<PreparedPlaces[]>([]);
   const [pagesNote, setPagesNote] = useState("");
   const [summary, setSummary] = useState<TaagerCatalogSummary | null>(null);
@@ -95,6 +97,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
     setDone("");
     setPagesReady([]);
     setSectionsReady([]);
+    setCategoriesReady([]);
     setPlacesReady([]);
     setPagesNote("");
   }, [market]);
@@ -130,13 +133,32 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
         if (skipped.current.has(s.market)) continue;
         try {
           const r = await pagesClient.importSections(s);
-          const none = Object.entries(s.sections).filter(([, x]) => x?.state === "missing").map(([k]) => listName(k));
-          lines.push(`${NAMES[s.market]}: ${Object.entries(r).filter(([, v]) => v !== "kept").map(([k, v]) => `${listName(k)} ${v}`).join(", ")}${none.length ? ` (no page there for ${none.join(", ")})` : ""}`);
+          const none = Object.entries(s.sections).filter(([, x]) => x?.state === "missing").map(([k]) => listName(k)), unsure = Object.entries(s.sections).filter(([, x]) => x?.state === "unsure").map(([k]) => listName(k));
+          lines.push(`${NAMES[s.market]}: ${Object.entries(r).filter(([, v]) => v !== "kept").map(([k, v]) => `${listName(k)} ${v}`).join(", ")}${none.length ? ` (no page there for ${none.join(", ")})` : ""}${unsure.length ? ` (not sure, the old one stays: ${unsure.join(", ")})` : ""}`);
         } catch (e) {
           lines.push(`${NAMES[s.market]}: lists not stored (${(e as Error).message})`);
         }
       }
       return lines.length ? "Taager lists: " + lines.join(" · ") : "";
+    },
+    [pagesClient],
+  );
+
+  /** Taager's categories (sync v11). A problem never fails the import. */
+  const importCategories = useCallback(
+    async (list: PreparedCategories[]) => {
+      if (!pagesClient) return "";
+      const lines: string[] = [];
+      for (const c of list) {
+        if (skipped.current.has(c.market)) continue;
+        try {
+          const r = await pagesClient.importCategories(c);
+          lines.push(`${NAMES[c.market]} ${r.categories}${r.new ? `, ${r.new} new` : ""}${r.not_sure ? `, ${r.not_sure} not sure (the old reading stays)` : ""}`);
+        } catch (e) {
+          lines.push(`${NAMES[c.market]}: not stored (${(e as Error).message})`);
+        }
+      }
+      return lines.length ? "Taager categories: " + lines.join(" · ") : "";
     },
     [pagesClient],
   );
@@ -154,7 +176,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
 
   /** Import blocks one country at a time; returns a short result line per country. */
   const importBlocks = useCallback(
-    async (list: ParsedTaagerSync[], full: (p: ParsedTaagerSync) => boolean, lists: PreparedSections[] = []) => {
+    async (list: ParsedTaagerSync[], full: (p: ParsedTaagerSync) => boolean, lists: PreparedSections[] = [], categories: PreparedCategories[] = []) => {
       if (!client) throw Error("Import configuration unavailable");
       busyRef.current = true;
       const lines: string[] = [];
@@ -178,6 +200,8 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
           // At once, before the next country: the work after a sync starts two minutes later and needs this country's lists.
           const said = await importSections(lists.filter((s) => s.market === p.market));
           if (said) lines.push(said);
+          const cats = await importCategories(categories.filter((c) => c.market === p.market));
+          if (cats) lines.push(cats);
           if (alive.current) setReceived((r) => ({ ...r, [p.market]: { at: Date.now(), products: p.rows.length } }));
         }
       } finally {
@@ -189,15 +213,34 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
       window.dispatchEvent(new CustomEvent("yawmiyati:taager-sync-imported"));
       return lines;
     },
-    [client, load, importSections],
+    [client, load, importSections, importCategories],
   );
+
+  /** "Taager add all" asks what of its list really is on the store's order site. Only the owner's own products are named. */
+  const checking = useRef(false);
+  const answerCheck = useCallback(async (e: MessageEvent, data: { market?: string; ids?: unknown }) => {
+    const market = (Object.keys(NAMES) as MarketCode[]).find((m) => m === data.market);
+    if (!market || !Array.isArray(data.ids) || checking.current) return; // the tab asks again
+    checking.current = true;
+    let answer: Record<string, unknown>;
+    try {
+      const ids = new Set(data.ids.filter((x): x is number => Number.isSafeInteger(x)).slice(0, 2000)), p = await brainClient(origin, publicKey, token).pickList(market);
+      answer = { ok: true, site_read: p.site_read, missing: p.site_read ? p.ids.filter((x) => ids.has(x)) : [], ...(p.on_site ? { on_site: p.on_site.filter((x) => ids.has(x)) } : {}), ...(p.error ? { error: p.error.slice(0, 120) } : {}) };
+    } catch (err) {
+      answer = { ok: false, error: (err as Error).message.slice(0, 120) };
+    } finally {
+      checking.current = false;
+    }
+    try { (e.source as Window | null)?.postMessage({ type: "ym-taager-check-ack", market, ...answer }, e.origin); } catch { /* tab closed */ }
+  }, [origin, publicKey, token]);
 
   // Live link: the Taager tab posts its results here; this page (signed in) imports them.
   useEffect(() => {
     if (!live || !client) return;
     const onMessage = async (e: MessageEvent) => {
       if (!TAAGER_ORIGINS.has(e.origin)) return;
-      const data = e.data as { type?: string; file?: { created_at?: string } } | null;
+      const data = e.data as { type?: string; file?: { created_at?: string }; market?: string; ids?: unknown } | null;
+      if (data?.type === "ym-taager-check") return void answerCheck(e, data);
       if (!data || data.type !== "ym-taager-sync" || !data.file) return;
       const reply = (msg: Record<string, unknown>) => {
         try {
@@ -211,7 +254,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
       if (id && seen.current.has(id)) return reply({ ok: true, message: "already imported" });
       try {
         const list = parseTaagerFile(data.file);
-        const lines = await importBlocks(list, fullRead, prepareSections(data.file));
+        const lines = await importBlocks(list, fullRead, prepareSections(data.file), prepareCategories(data.file));
         const pages = await importPages(preparePages(data.file));
         if (pages) lines.push(pages);
         const places = await importPlaces(preparePlaces(data.file));
@@ -241,6 +284,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
     setFileName(file.name);
     setPagesReady([]);
     setSectionsReady([]);
+    setCategoriesReady([]);
     setPlacesReady([]);
     setPagesNote("");
     try {
@@ -248,11 +292,12 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
       const list = parseTaagerFile(text);
       setPagesReady(preparePages(text));
       setSectionsReady(prepareSections(text));
+      setCategoriesReady(prepareCategories(text));
       setPlacesReady(preparePlaces(text));
       if (!list.some((p) => p.rows.length)) throw Error("The file has no products in it.");
       if (link) {
         // The short page has no second step: the file is imported for every country in it, as the Live link does.
-        const lines = await importBlocks(list, fullRead, prepareSections(text));
+        const lines = await importBlocks(list, fullRead, prepareSections(text), prepareCategories(text));
         await importPages(preparePages(text));
         await importPlaces(preparePlaces(text));
         if (alive.current) setDone(lines.join(" · "));
@@ -271,7 +316,8 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
     setError("");
     setDone("");
     try {
-      const lines = await importBlocks(list, () => isFull, sectionsReady);
+      // The tick can make a read partial, never an unfinished country full.
+      const lines = await importBlocks(list, (p) => isFull && fullRead(p), sectionsReady, categoriesReady);
       const pages = await importPages(pagesReady.filter((p) => list.some((b) => b.market === p.market)));
       const places = await importPlaces(placesReady.filter((s) => list.some((b) => b.market === s.market)));
       if (!alive.current) return;

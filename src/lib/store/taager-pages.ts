@@ -39,19 +39,26 @@ export type TaagerSectionKey = "best_seller" | "featured" | `list:${string}`;
 export type PreparedSections = { market: MarketCode; sections: Partial<Record<TaagerSectionKey, { skus: string[]; read_at: string | null } & Partial<ListRead>>> };
 /** What a fixed list showed for a product: [quantity, price] for several pieces, always apart from the price of one. */
 export type ListFigures = { one: number | null; sale: number | null; second: number | null; tiers: [number, number][] };
-export type ListRead = { state: "read" | "empty" | "missing" | "failed"; pages: number; complete: boolean; prices: Record<string, ListFigures> };
+export type ListRead = { state: "read" | "empty" | "missing" | "failed" | "unsure"; stop?: TaagerStop; pages: number; complete: boolean; prices: Record<string, ListFigures> };
+/** Why a reading ended: the last page, an answer of Taager (its status code), or something the button saw. */
+export type TaagerStop = { reason: string; status: number | null; page?: number };
+function stopOf(v: unknown): TaagerStop | undefined {
+  const s = v && typeof v === "object" ? (v as Record<string, unknown>) : null, status = Number.isInteger(s?.status) ? (s!.status as number) : null;
+  if (!s || typeof s.reason !== "string") return undefined;
+  return { reason: s.reason.slice(0, 80), status, ...(Number.isInteger(s.page) ? { page: s.page as number } : {}) };
+}
 const money = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 && v < 1e9 ? v : null);
 function listRead(s: Record<string, unknown>, skus: string[]): ListRead | null {
   const state = s.state;
-  if (state !== "read" && state !== "empty" && state !== "missing" && state !== "failed") return null;
-  const prices: Record<string, ListFigures> = {}, raw = s.prices && typeof s.prices === "object" ? (s.prices as Record<string, unknown>) : {};
+  if (state !== "read" && state !== "empty" && state !== "missing" && state !== "failed" && state !== "unsure") return null;
+  const stop = stopOf(s.stop), prices: Record<string, ListFigures> = {}, raw = s.prices && typeof s.prices === "object" ? (s.prices as Record<string, unknown>) : {};
   for (const sku of skus) {
     const p = Object.hasOwn(raw, sku) ? (raw[sku] as Record<string, unknown> | null) : null;
     if (!p || typeof p !== "object") continue;
     const tiers = (Array.isArray(p.tiers) ? p.tiers : []).filter((t): t is [number, number] => Array.isArray(t) && Number.isInteger(t[0]) && t[0] >= 2 && t[0] <= 100 && money(t[1]) !== null).slice(0, 10).map(([q, x]): [number, number] => [q, x]);
     prices[sku] = { one: money(p.one), sale: money(p.sale), second: money(p.second), tiers };
   }
-  return { state: skus.length ? "read" : state === "read" ? "failed" : state, pages: Number.isInteger(s.pages) ? Math.min(500, Math.max(0, s.pages as number)) : 0, complete: s.complete === true, prices };
+  return { state: state === "unsure" ? state : skus.length ? "read" : state === "read" ? "failed" : state, ...(stop ? { stop } : {}), pages: Number.isInteger(s.pages) ? Math.min(500, Math.max(0, s.pages as number)) : 0, complete: s.complete === true, prices };
 }
 const SECTION_KEYS: TaagerSectionKey[] = ["best_seller", "featured"];
 export function prepareSections(input: string | unknown): PreparedSections[] {
@@ -72,6 +79,36 @@ export function prepareSections(input: string | unknown): PreparedSections[] {
       if (skus.length || read) sections[key] = { skus, read_at: typeof s?.read_at === "string" && !Number.isNaN(Date.parse(s.read_at)) ? s.read_at : null, ...(read ?? {}) };
     }
     if (Object.keys(sections).length) out.push({ market, sections });
+  }
+  return out;
+}
+
+/** Taager's categories (sync v11): number, name, parent and which products are in each, the result table, and the names of the
+ * fields Taager sent (never a value). The database keeps the good reading when a new one is short or broken off. */
+export type TaagerCategory = { id: number; name: string; parent: number | null; state: "read" | "everything" | "missing" | "failed"; complete: boolean; pages: number; read_at: string | null; stop?: TaagerStop; skus: string[] };
+export type PreparedCategories = { market: MarketCode; read: { read_at: string; complete: boolean; list: TaagerCategory[]; summary: Record<string, unknown>; fields: Record<string, unknown> } };
+export function prepareCategories(input: string | unknown): PreparedCategories[] {
+  let data: unknown = input;
+  if (typeof input === "string") { try { data = JSON.parse(input); } catch { return []; } }
+  const obj = (v: unknown): Record<string, unknown> => (v && typeof v === "object" && !Array.isArray(v) ? (v as Record<string, unknown>) : {});
+  const file = obj(data), blocks = Array.isArray(file.countries) ? file.countries.map(obj) : [], out: PreparedCategories[] = [];
+  const id = (v: unknown) => (Number.isSafeInteger(v) && (v as number) > 0 && (v as number) < 1e9 ? (v as number) : null);
+  for (const market of MARKETS) {
+    const c = obj(obj(file.categories)[market]), seen = new Set<number>(), list: TaagerCategory[] = [];
+    if (!Array.isArray(c.list)) continue;
+    for (const raw of c.list.slice(0, 5000)) {
+      const x = obj(raw), n = id(x.id), state = x.state;
+      if (n === null || seen.has(n) || (state !== "read" && state !== "everything" && state !== "missing" && state !== "failed")) continue;
+      seen.add(n);
+      const stop = stopOf(x.stop), parent = id(x.parent);
+      list.push({ id: n, name: typeof x.name === "string" ? x.name.slice(0, 160) : "", parent: parent === n ? null : parent, state, complete: x.complete === true, pages: Number.isInteger(x.pages) ? Math.min(1000, Math.max(0, x.pages as number)) : 0,
+        read_at: typeof x.read_at === "string" && !Number.isNaN(Date.parse(x.read_at)) ? x.read_at : null, ...(stop ? { stop } : {}), skus: [...new Set((Array.isArray(x.skus) ? x.skus : []).filter((s): s is string => typeof s === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(s)))].slice(0, 20000) });
+    }
+    const block = blocks.find((b) => b.market === market), at = block?.finished_at ?? file.created_at;
+    if (typeof at !== "string" || Number.isNaN(Date.parse(at))) continue;
+    const diff = obj(block?.diff);
+    out.push({ market, read: { read_at: at, complete: c.complete === true, list, fields: obj(obj(file.fields)[market]),
+      summary: { ...obj(block?.summary), diff: { main_listing: diff.main_listing ?? null, with_categories_and_lists: diff.with_categories_and_lists ?? null, unexplained: Array.isArray(diff.unexplained) ? diff.unexplained.slice(0, 50) : [] } } } });
   }
   return out;
 }
@@ -117,6 +154,7 @@ export function taagerPagesClient(origin: string, publicKey: string, token: stri
   return {
     importPages: (p: PreparedPages) => rpc<PagesImportResult>("taager_pages_import", { p_store: p.market, p_pages: p.pages, p_facts: p.facts }),
     importSections: (s: PreparedSections) => rpc<Record<string, number | string>>("taager_sections_import", { p_store: s.market, p_sections: s.sections }),
+    importCategories: (c: PreparedCategories) => rpc<{ categories: number; new: number; not_sure: number; special: number }>("taager_categories_import", { p_store: c.market, p_read: c.read }),
     importPlaces: (p: PreparedPlaces) => rpc<number>("taager_places_import", { p_store: p.market, p_places: p.places }),
     overview: (m: MarketCode) => rpc<RulesOverview>("taager_facts_overview", { p_store: m }),
     decide: (m: MarketCode, id: string, decision: "confirmed" | "rejected") => rpc<Record<string, number>>("taager_fact_decide", { p_store: m, p_fact: id, p_decision: decision }),
