@@ -57,6 +57,8 @@ night only name it.
 
 ## On 29 December, in this order
 
+**Replaced by the one list in `ADS-SOCIAL-2026-12-28.md`.** Kept for its details.
+
 0. First make sure every migration already on `main` is applied. On 26 December `brain_listings.not_featured` was not in the database yet, so `20261229060000_s22_not_featured_and_prepared_publish.sql` and the three migrations after it come first, in file order.
 1. `20261230090000_pricing_ladder.sql` (pull request 799) with Staging SQL.
 2. `20261230100000_one_offer_system.sql` with Staging SQL. Read its notices: they give each store's fixed amount and name any product on sale that keeps under 12.5%.

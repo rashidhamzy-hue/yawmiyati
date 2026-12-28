@@ -82,6 +82,8 @@ Migration `supabase/migrations/20261231100000_product_page_status.sql` (after ev
 
 ## 29 December, step by step
 
+**Replaced by the one list in `ADS-SOCIAL-2026-12-28.md`.** Kept for its details.
+
 1. Merge PR 818, then PR 812. Merge `main` into this branch with a normal merge commit, wait for green checks, merge this one.
 2. Apply the waiting migrations in number order with **Staging SQL** (`kind=migration`), and last `20261231100000_product_page_status.sql`.
 3. **Staging SQL**, `kind=test`, `product-page-status-test.sql` (it rolls back).

@@ -22,7 +22,7 @@ export type AdsFacts = { day: string; settings: { live: boolean; posting: boolea
   targets: Partial<Record<Market, number>>; campaigns: CampaignFact[]; videos: VideoFact[] };
 
 export const /** A day for one product: the two openings of a test share it. */ FIRST_BUDGET_USD = 10, PRODUCTS_PER_STORE = 3, ENOUGH = 5, /** Of all daily budgets, at most, for brand videos. */ BRAND_SHARE = 0.15;
-const usd = (n: number) => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(Number.isInteger(n) ? 0 : 2), many = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
+const usd = (n: number) => (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: Number.isInteger(n) ? 0 : 2, maximumFractionDigits: 2 }), many = (n: number, one: string) => `${n} ${one}${n === 1 ? "" : "s"}`;
 export const PLATFORM: Record<AdChannel, string> = { snapchat: "Snapchat", meta: "Meta", tiktok: "TikTok" };
 
 export type Judgement = { act: "stop" | "new_video" | "raise" | "keep" | "early"; reason: string };

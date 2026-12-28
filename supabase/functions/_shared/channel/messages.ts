@@ -1,5 +1,6 @@
 // Every message the owner gets in Telegram: plain English, US dollars, short. An order alert is built from the order card
 // of the database (store, number, products, amount): no name, phone or address is in it.
+import { stopWhy } from "./stop-words.ts";
 import { BRAND_ORIGIN } from "../brand.ts";
 import { STORE_TITLE } from "../owner/analytics.ts";
 import { productDetails, type ProductFact, type RowContext } from "../owner/products.ts";
@@ -84,7 +85,7 @@ export function render(i: Item): Out {
     case "checks_failed": return { text: "<b>My checks could not run</b>\nOrders and messages still reach you. Tell Claude today." };
     case "ads_note": return { text: [`<b>${esc(p["title"])}</b>`, ...(i.store ? [store(i.store)] : []), ...((p["lines"] ?? []) as string[]).map(esc)].join("\n") };
     case "ads_stopped": { const rows = (p["rows"] ?? []) as { store: string; title: string; channel: string; why: string }[], one = rows.length > 1 && rows.every((r) => r.why === rows[0]!.why);
-      return { text: [`<b>${many(rows.length, "ad")} stopped</b>`, ...(one ? [stopWhy(rows[0]!.why)] : []), ...rows.slice(0, 10).map((r) => `${store(r.store)}, ${r.channel === "snapchat" ? "Snapchat" : "Meta"}: ${esc(r.title)}${one ? "" : `. ${stopWhy(r.why)}`}`), ...(rows.length > 10 ? [`and ${rows.length - 10} more`] : []), "", "It starts again only after your tap."].join("\n") }; }
+      return { text: [`<b>${many(rows.length, "ad")} stopped</b>`, ...(one ? [stopWhy(rows[0]!.why)] : []), ...rows.slice(0, 10).map((r) => `${store(r.store)}, ${({ snapchat: "Snapchat", tiktok: "TikTok" } as Record<string, string>)[r.channel] ?? "Meta"}: ${esc(r.title)}${one ? "" : `. ${stopWhy(r.why)}`}`), ...(rows.length > 10 ? [`and ${rows.length - 10} more`] : []), "", "It starts again only after your tap."].join("\n") }; }
     // Sent as a caption: Telegram allows 1,024 letters under a file.
     case "social_file": return { text: ["<b>Ready to post</b>", esc(p["text"]), "", ...Object.entries((p["links"] ?? {}) as Record<string, string>).map(([k, v]) => `<b>${NETWORK[k] ?? k}</b>: ${esc(v)}`)].join("\n") };
     case "ask": return withButtons([`<b>${esc(p["subject"])}</b>`, ...(i.store ? [store(i.store)] : []), ...((p["lines"] ?? []) as string[]).map(esc)].join("\n"), i.buttons);
@@ -92,14 +93,6 @@ export function render(i: Item): Out {
   }
 }
 const NETWORK: Record<string, string> = { instagram: "Instagram", facebook: "Facebook", snapchat: "Snapchat", tiktok: "TikTok" };
-const STOPPED: Record<string, string> = {
-  order_wrong: "An order was wrong in Taager.", no_numbers: "No fresh numbers for two days.",
-  ads_off: "Ads were switched off.", platform_off: "This platform was switched off.", money_changed: "The kind of money changed.", credit_ended: "The free credit ended. Nothing moves to a card.", store_hidden: "The store is hidden.", ordering_off: "Ordering is off.", page_down: "The store or its ordering is down.",
-  out_of_stock: "Out of stock at Taager.", product_hidden: "The product is no longer shown.", nearly_out: "Taager has only a few left.", video_retired: "The video was taken back.", price_changed: "The price changed, so the video is no longer true.", offer_ended: "The offer in the video ended.", refused_orders: "Too many of its orders were refused or false.",
-  too_expensive: "It cost too much for each order.", loses_money: "Refused orders and the ad cost more than it earned.", three_bad_days: "Three days in a row were too expensive.", limit_lowered: "Your limit no longer has room for it.", stopped_there: "It was switched off in the ads account.", rejected: "The platform rejected it. Tell Claude.",
-  lost_test: "The other opening won the test.", no_visitors_audience: "There is no list of past visitors yet.", brand_share: "Videos about the shop would take more than 15% of the ads.", cap_reached: "It used the amount set aside for it.",
-};
-export const stopWhy = (k: string): string => STOPPED[k] ?? k.replace(/_/g, " ") + ".";
 export const TOPIC: Record<string, string> = { complaint: "complaint", damaged: "damaged or wrong product", return: "return", cancel: "wants to cancel", person: "wants a person", other: "question" };
 export const ERASED = "This customer message was deleted after 90 days.";
 
@@ -153,7 +146,8 @@ export function todoLines(t: Todo): string[] {
   return out.slice(0, 3);
 }
 export function adsLines(a: AdsDay): string[] {
-  const video = (v: { video: string; title: string; store: string; after_usd: number }) => `${esc(v.title)}, ${store(v.store)}: “${esc(v.video)}”, ${usd(v.after_usd)} after ads`;
+  // Arabic inside an English line keeps its place: a pair of invisible direction marks.
+  const video = (v: { video: string; title: string; store: string; after_usd: number }) => `\u2068${esc(v.title)}\u2069, ${store(v.store)}: “\u2068${esc(v.video)}\u2069”, ${usd(v.after_usd)} after ads`;
   return ["<b>Ads and posts</b>", `Spent ${usd(a.spent)}, ${many(a.orders, "order")}, ${a.delivered} delivered, ${usd(a.after_usd)} profit after ads`, a.best ? `Best video: ${video(a.best)}` : "Best video: too early to say", a.worst ? `Worst video: ${video(a.worst)}` : "Worst video: too early to say",
     ...(a.credit ? [a.credit.over ? "The Snapchat credit is over: its ads stopped." : `Snapchat credit left: ${a.credit.left === null ? "not read yet" : usd(a.credit.left)}${a.credit.ends ? `, until ${dayName(a.credit.ends).replace(/^\w+ /, "")}` : ""}`] : []), ...(a.advice ? [`<b>My advice</b>: ${esc(a.advice)}`] : [])];
 }
@@ -197,5 +191,5 @@ export function outcome(p: Pressed): string {
   if (p.state === "expired" || p.state === "unknown" || p.state === "open") return `These buttons are too old. Nothing was changed.${p.type === "order_held" ? " Type orders for new ones." : p.type === "customer_message" ? " Type messages for new ones." : ""}`;
   const who = p.via === "admin" ? "in the admin page" : p.via ? "by you" : "by the waiting rule";
   if (p.state === "already") return `Already decided: ${p.label}, ${who}${p.at ? ", " + when(p.at) : ""}.`;
-  return `✓ ${p.label}, by you, ${when(p.at!)}.${noted(p.note)}${p.choice === "later" ? " I will write again tomorrow at 9:00." : p.type === "hide_product" ? " You can show it again in the admin page." : ""}`;
+  return `✓ ${p.label}, by you, ${when(p.at!)}.${p.type === "ad_budget" && p.note === "ok" ? " The budget is being raised inside your limits." : noted(p.note)}${p.choice === "later" ? " I will write again tomorrow at 9:00." : p.type === "hide_product" ? " You can show it again in the admin page." : ""}`;
 }

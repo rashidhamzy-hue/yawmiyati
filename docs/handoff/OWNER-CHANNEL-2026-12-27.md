@@ -42,6 +42,8 @@ Telegram chat are emptied too. The privacy page says so, and names Telegram.
 
 ## 29 December, step by step
 
+**Replaced by the one list in `ADS-SOCIAL-2026-12-28.md`.** Kept for its details.
+
 1. Merge 818, 812, 826, then this pull request (bring `main` into each branch with a normal merge commit first; wait for green checks).
 2. Workflow **Staging SQL**, `kind=migration`, one at a time in this order, each only if it is not applied yet: `20261230090000_pricing_ladder.sql`,
    `20261230100000_one_offer_system.sql`, `20261231090000_owner_pages.sql`, `20261231100000_product_page_status.sql`, `20261231110000_owner_channel.sql`.

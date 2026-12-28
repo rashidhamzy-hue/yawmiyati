@@ -29,6 +29,17 @@ export type RefusalRow = { kind: "store" | "product" | "city" | "campaign" | "ad
 export type Refusals = { store: MarketCode; days: number; judge_orders: number; refused_limit: number; false_limit: number; rows: RefusalRow[] };
 export type AdSpend = { channel: string; campaign: string; ad: string; day_from: string; day_to: string; amount_usd: number };
 
+export type DollarRate = { store: MarketCode; per_usd: number; as_of: string; /** The rate that sets the prices; it never changes here. */ price_per_usd: number };
+export type AdLevel = { store: MarketCode; shown: number; level_usd: number; under: number; under_at_price_rate: number; ready: number };
+export type AdsChannel = "snapchat" | "meta" | "tiktok"; export type AdsMode = "off" | "creatify" | "api" | "clicks"; export type PostNetwork = "instagram" | "facebook" | "snapchat" | "tiktok";
+export type AdsSettings = { live: boolean; winner: boolean; posting: boolean; calendar_from: string | null; telegram: boolean | null;
+  platforms: { channel: AdsChannel; mode: AdsMode; money: "credit" | "own"; credit_usd: number | null; credit_ends: string | null; credit_left: number | null; credit_over: boolean; read_at: string | null; failure: string | null; visitors: string | null }[];
+  limits: Record<AdsChannel | "total", { day: number | null; month: number | null }>; used: Partial<Record<AdsChannel | "total", { day: number; month: number }>> | null;
+  networks: Record<PostNetwork, "off" | "hand" | "api">; gates: { store: MarketCode; state: "checking" | "open" | "stopped"; day: number; needed: number; right: number }[] };
+export type AdProductRow = { store_code: MarketCode; slug: string; title: string; videos: number; spent: number; orders: number; confirmed: number; delivered: number; refused: number; after_usd: number; running: boolean };
+export type AdVideoRow = { store_code: MarketCode; slug: string | null; title: string; video: string; hook: string; version: "ad" | "reel"; places: string; state: "running" | "stopped" | "untrue" | "ready" | "draft" | "retired"; why: string | null; spent: number; orders: number; confirmed: number; delivered: number; refused: number; after_usd: number; views: number | null; lesson: string | null };
+export type AdTables = { videos: AdVideoRow[]; products: AdProductRow[] };
+
 export function ownerPagesClient(origin: string, publicKey: string, token: string, request: typeof fetch = fetch) {
   const base = new URL(origin), headers = { apikey: publicKey, authorization: "Bearer " + token, "content-type": "application/json" };
   const send = (path: string, body: unknown, ms: number) => request(new URL(path, base), { method: "POST", headers, body: JSON.stringify(body), cache: "no-store", redirect: "error", signal: AbortSignal.timeout(ms) });
@@ -70,6 +81,12 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     orderSafety: () => rpc<OrderSafety>("owner_order_safety", {}),
     setOrderSafety: (what: string, value: string) => rpc<boolean>("owner_order_safety_set", { p_what: what, p_value: value }),
     refusals: (store: MarketCode, days: number) => rpc<Refusals>("owner_refusals", { p_store: store, p_days: days }),
+    adsSettings: () => rpc<AdsSettings>("owner_ads_settings", {}),
+    setAds: (what: string, key: string, value: string) => rpc<boolean>("owner_ads_set", { p_what: what, p_key: key, p_value: value }),
+    adTables: (store: StoreChoice, days: 1 | 7 | 30) => rpc<AdTables>("owner_ads_tables", { p_store: store === "all" ? null : store, p_days: days }),
+    rates: () => rpc<DollarRate[]>("owner_rates", {}),
+    setRate: (store: MarketCode, perUsd: number, asOf: string) => rpc<boolean>("owner_rate_set", { p_store: store, p_per_usd: perUsd, p_as_of: asOf }),
+    adLevels: () => owner({ action: "ad_levels" }).then((r) => r.json() as Promise<{ stores: AdLevel[] }>),
     addSpend: (store: MarketCode, row: AdSpend) => rpc<string>("owner_ad_spend_add", { p_store: store, p_row: row }),
     removeSpend: (store: MarketCode, id: string) => rpc<boolean>("owner_ad_spend_remove", { p_store: store, p_id: id }),
     setTarget: (store: MarketCode, usd: number) => rpc<number>("owner_ad_target_set", { p_store: store, p_usd: usd }),

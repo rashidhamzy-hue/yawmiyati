@@ -143,8 +143,8 @@ describe.each(BOTH)("the same numbers everywhere: %s, delivery in the prices: %s
     expect(n(/<g:price>([\d.]+) \w+<\/g:price>/)).toBeCloseTo(Number(node.offers.price),3);
     expect(n(/<g:shipping>.*?<g:price>([\d.]+) /)).toBeCloseTo(rate,3);
    }
-   const [ad]=verdicts([{store:m,sku:"S",title:"t",price_minor:price,on_sale:true,not_featured:false,cost:null,minimum:null,free_from:free,competitors:[]}]);
-   expect(Number(ad!.delivered.replace(/[^\d.]/g,""))).toBeCloseTo(pay/unit,3);
+   const [ad]=verdicts([{store:m,per_usd:0.01,full_sync_at:null,visible:true,free_from:free,rows:[{id:"1",slug:"s",sku:"S",title:"t",price_minor:price,shops:[]} as never]}]);
+   expect(Number(ad!.delivered)/100).toBeCloseTo(pay/unit,3);
   }
   expect(quote([{kind:"item",listing_id:A,quantity:1}]).subtotal_minor).toBe(base(p.a));
   // "Add to cart" on the product page: the price on the page, never a figure of its own.

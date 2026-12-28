@@ -118,6 +118,8 @@ Before that day: put a screen lock on the phone and a two-step password on Teleg
 
 ## 11. 29 December, step by step
 
+**Replaced by the one list in `ADS-SOCIAL-2026-12-28.md`.** Kept for its details.
+
 1. First everything in `OWNER-CHANNEL-2026-12-27.md` (818, 812, 826, 827 and their migrations).
 2. Bring `main` into this branch with a normal merge commit, wait for green checks, merge. "Deploy Yawmiyati Brain" starts by itself and also deploys `yawmiyati-order`; ordering is off, so the minutes before step 3 touch nobody.
 3. Workflow **Staging SQL**, `kind=migration`: `20261231140000_order_safety.sql`, then `20261231141000_order_refusals.sql`.

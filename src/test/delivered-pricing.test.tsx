@@ -5,7 +5,7 @@ import {DELIVERED_PRICING,TAAGER_DELIVERY,deliveredOn,type PriceMarket} from "..
 import {basePrice,deliveredPrice,deliveredTotals,roundUp,styleAbove,styleBelow} from "../../supabase/functions/_shared/pricing/delivered";
 import {DELIVERY_FEE} from "../../supabase/functions/_shared/pricing/offer-rules";
 import {quantityLadder,type LadderInput} from "../../supabase/functions/_shared/pricing/ladder";
-import {adProduct} from "../../supabase/functions/_shared/pricing/ad-rule";
+import {adProduct,adStock} from "../../supabase/functions/_shared/pricing/ad-rule";
 import {taagerOrder} from "../../supabase/functions/_shared/pricing/taager-order";
 import {quoteOrder,requiredRegions,priceForQuantity as plainPrice,type CatalogRow,type OrderLineIn,type OrderOffers} from "../../supabase/functions/_shared/order/price-order";
 import {deliveryFee} from "@/lib/store/delivery-fees";
@@ -239,18 +239,29 @@ describe("the ad-product rule",()=>{
   expect(adProduct({...f,profit_usd:11.99}).reasons).toEqual(["profit_too_low"]);
   for(const m of ["ae","om","eg","iq"] as const){expect(adProduct({...f,market:m,profit_usd:10}).ok).toBe(true);expect(adProduct({...f,market:m,profit_usd:9.99}).ok).toBe(false);}
  });
- it("an unchecked market is not a pass; a check that found nothing is",()=>{
-  expect(adProduct({...f,competitor_delivered_minor:null}).reasons).toEqual(["market_not_checked"]);
-  expect(adProduct({...f,competitor_delivered_minor:null,checked_none_found:true}).ok).toBe(true);
+ // Since 28 Dec 2026 "nothing found" is no pass either: a shop that does not sell Taager's products, or two close look-alikes.
+ it("an unchecked market is not a pass; two close look-alikes are, unless one is clearly cheaper",()=>{
+  const none={...f,competitor_delivered_minor:null};
+  expect(adProduct(none).reasons).toEqual(["market_not_checked"]);
+  expect(adProduct({...none,check_old:true}).reasons).toEqual(["check_too_old"]);
+  expect(adProduct({...none,similar_delivered_minor:[10000]}).reasons).toEqual(["market_not_checked"]);
+  expect(adProduct({...none,similar_delivered_minor:[10000,15000]}).ok).toBe(true);
+  expect(adProduct({...none,similar_delivered_minor:[9999,15000]}).reasons).toEqual(["dearer_than_110"]);
+  expect(adProduct({...f,delivered_minor:11001,similar_delivered_minor:[15000,15000]}).reasons).toEqual(["dearer_than_110"]);
   expect(adProduct({...f,not_featured:true}).reasons).toEqual(["not_featured"]);
  });
+ it("asks for stock with a margin, an approved picture and no refused orders",()=>{
+  expect(adStock(19,0)).toBe("thin");expect(adStock(20,0)).toBe("safe");expect(adStock(100,15)).toBe("thin");expect(adStock(500,2,true)).toBe("thin");expect(adStock(undefined,3)).toBe("unknown");
+  expect(adProduct({...f,stock:"thin",picture_ok:false,stopped:true}).reasons).toEqual(["stock_thin","picture_not_approved","refused_orders"]);
+ });
  it("the tool compares delivered totals, ignores other Taager sellers and prints no supplier figure",()=>{
-  const row={store:"sa",sku:"X",title:"t",price_minor:20000,on_sale:true,not_featured:false,free_from:null,cost:"77.77",minimum:"99.55",
-   competitors:[{price_minor:19000,delivery_minor:null,url:"https://www.noon.com/x",source:null},{price_minor:5000,delivery_minor:0,url:"https://souqwaffar.com/x",source:null}]};
-  const [v]=verdicts([row]);
-  expect(v).toMatchObject({ok:true,delivered:"228",cheapest:"218"});
-  expect(JSON.stringify(v)).not.toMatch(/77\.77|99\.55|profit"|cost/);
-  expect(verdicts([{...row,cost:null}])[0]!.reasons).toEqual(["no_supplier_data"]);
+  const seen_at=new Date(Date.now()-86400000).toISOString(),shop={match:"exact" as const,confidence:0.9,credible:true,seen_at,delivery_minor:null};
+  const row={id:"1",slug:"x",sku:"X",title:"t",price_minor:20000,cost_minor:7777,minimum_minor:9955,orderable:true,stock:"from_50_to_100",stock_low:50,picture_ok:true,
+   shops:[{...shop,retailer:"Noon",price_minor:19000,url:"https://www.noon.com/x"},{...shop,retailer:"Souq Waffar",price_minor:5000,delivery_minor:0,url:"https://souqwaffar.com/x"}]};
+  const of=(r:object)=>verdicts([{store:"sa",full_sync_at:null,visible:true,free_from:null,rows:[r as never]}])[0]!;
+  expect(of(row)).toMatchObject({ok:true,delivered:(22800/375).toFixed(2),cheapest:(21800/375).toFixed(2)});
+  expect(JSON.stringify(of(row))).not.toMatch(/77\.77|99\.55|20\.74|26\.55|profit"|cost/);
+  expect(of({...row,cost_minor:undefined}).reasons).toEqual(["no_supplier_data"]);
  });
 });
 

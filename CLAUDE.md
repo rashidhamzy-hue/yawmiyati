@@ -38,6 +38,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Assistant's paid answers | OFF (it answers from the store's published facts) |
 | WhatsApp | No number, and none will be added (owner, 27 Dec 2026): no customer text may promise one. The helper and the message form are the support |
 | Owner's Telegram bot, customer message form | Built, OFF until the steps in `docs/handoff/OWNER-CHANNEL-2026-12-27.md` are done; free questions and the e-mail copy stay OFF after that |
+| Ads and free posts | Built, OFF, every amount empty (empty = no spending). `docs/handoff/ADS-SOCIAL-2026-12-28.md` |
 | Prices with delivery inside («شامل التوصيل») | OFF in every store: `supabase/functions/_shared/pricing/switch.ts`, rules and checklist in `docs/handoff/PRICING-V2.md` (owner, 26 Dec 2026) |
 | Taager discounts ("proven" switch) | OFF until a real order proves Taager applies them |
 
@@ -167,6 +168,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   only after each passes Duet's 1.30x market check. Without that pass the 50% limit holds.
 - The price audit is the judge (`bun scripts/price-audit.ts`, nightly step): after any price work it must show 0 flags.
 - Offers, re-prices and daily offers go live by the rules every night; never ask the owner to approve them.
+- **Ads (owner, 28 Dec 2026)**: Saudi Arabia first, Iraq about three days later without a test order; no samples, no filming; two openings per product, judged by our own delivered orders, never by views or clicks; a new ad or a higher budget needs the owner's tap; stops are automatic; ads never move from a credit to a card.
 - **One offer system (owner, 26 Dec 2026, `docs/handoff/OFFERS-SYSTEM.md`)**: the only offers are one free-delivery amount per store that every product counts towards,
   the 1/2/3-piece ladder on featured products, sets, and daily price cuts (crossed out only if it was the real price for 30 days). One delivery fee per store (Egypt: 105 EGP). Never again:
   free-delivery days, "eligible products", per-product free delivery, delivery inside one product's own price, timers, "limited quantity", coupons. `src/test/offer-system.test.tsx` fails if any two places
@@ -230,6 +232,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Owner page `/admin` (one short screen, 26 Dec 2026) | `src/routes/admin.tsx`, `src/components/owner/OwnerSimple.tsx`, `src/lib/store/owner-simple.ts`, checked by `scripts/admin-simple-qa.cjs`; log `docs/handoff/ADMIN-2026-12-26.md` |
 | Owner pages `/admin/analytics` and `/admin/products` (27 Dec 2026) | `src/components/owner/Owner{Analytics,Products,Shell,Switches}.tsx`, server code `supabase/functions/_shared/owner/` and `yawmiyati-owner` (deployed by hand: workflow "Deploy owner pages function"), migration `20261231090000`, checked by `scripts/owner-pages-qa.cjs`; log `docs/handoff/ADMIN-PAGES-2026-12-27.md` |
 | Owner's Telegram bot and customer messages (27 Dec 2026) | `supabase/functions/_shared/channel/`, `yawmiyati-telegram`, `yawmiyati-message` (deployed by hand: workflow "Deploy owner channel functions"), migration `20261231110000`, `OwnerTelegram.tsx`, `CustomerMessageForm.tsx`, `message-copy.ts`; tested by `scripts/owner-channel-sim.ts`, pictures by `scripts/owner-channel-shots.cjs`; a new approval = one row in `owner_action_types` |
+| Ads and social media (28 Dec 2026): ad rule, money limits, tests, videos, posts | `_shared/pricing/ad-rule.ts`, `_shared/ads/`, `yawmiyati-ads` (deployed by hand: workflow "Deploy ads function"), migrations `20261231150000`-`154000`, `Owner{Ads,AdTables}.tsx`; after any change run `scripts/ads-month-sim.ts` (a pretend month: the limit is never passed); Creatify steps in `docs/handoff/ADS-CREATIFY.md` |
+| Dollars the owner sees, and ad decisions | `reporting_rates` (Settings), never `MARKETS.perUsd`, which belongs to prices and floors |
 | Older owner page, unlinked fallback `/admin/details` | `src/routes/admin_.details.tsx`, the other files of `src/components/owner/` |
 | Taager's changes and deals (27 Dec 2026; draft, off until its steps are done) | `taager_changes`, `taager_places`, `brain_deals` (migrations `20261231120000`-`122000`), `_shared/brain/deal-list.ts`, `_shared/learn/after-sync.ts`; tested by `scripts/taager-deals-sim.ts` and `scripts/taager-sync-qa.cjs`; steps in `docs/handoff/TAAGER-DEALS-2026-12-27.md` |
 | Taager bookmarklets | `tools/taager/`, `docs/handoff/TAAGER-BROWSER-SYNC.md` |

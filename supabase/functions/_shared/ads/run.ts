@@ -112,7 +112,15 @@ export async function runSocial(d: AdsDeps, calendar_from: string | null): Promi
       // The list of videos is only needed for the day's reel, once.
       const reel = f.recent.some((r) => r.day === f.day && r.kind === "reel"), p = planDay(f, reel ? [] : (await d.rpc<AdsFacts>("ads_facts", { p_now: at() })).videos);
       if (p.posts.length || p.lines.length) asked += Number(await d.rpc("social_plan", { p_type: "social_day", p_subject: "Today's posts", p_lines: p.lines, p_posts: p.posts, p_dedupe: "day:" + f.day, p_now: at() })) || 0;
-      for (const o of p.deals) asked += Number(await d.rpc("social_plan", { p_type: "social_deal", p_subject: "Post this offer today?", p_lines: [STORE_TITLE[o.store], ...o.text.split("\n")], p_posts: [o], p_dedupe: o.dedupe, p_now: at() })) || 0;
+      for (const o of p.deals) {
+        // The same offer as an ad, the same day: asked at once when its video is ready, else named so that it can be made.
+        const x = await d.rpc<AdsFacts>("ads_facts", { p_now: at() }), ready = x.videos.some((v) => v.listing_id === o.listing && v.version === "ad" && v.state === "ready"), runs = x.campaigns.some((c) => c.listing_id === o.listing && c.state !== "stopped");
+        const planned = Number(await d.rpc("social_plan", { p_type: "social_deal", p_subject: "Post this offer today?", p_lines: [STORE_TITLE[o.store], ...o.text.split("\n"), ...(ready || runs ? [] : ["As an ad it needs a video first: tell Claude \"make the ad for this offer\"."])], p_posts: [o], p_dedupe: o.dedupe, p_now: at() })) || 0; asked += planned;
+        if (planned && ready && !runs && x.settings.live) {
+          await saveVerdicts(d); const now = await d.rpc<AdsFacts>("ads_facts", { p_now: at() });
+          for (const a of decide({ ...now, videos: now.videos.filter((v) => v.listing_id === o.listing) }).asks) if (a.kind === "start" && a.videos.every((id) => now.videos.some((v) => v.id === id && v.listing_id === o.listing))) await d.rpc("ads_propose", { p_store: a.store, p_channel: a.channel, p_videos: a.videos, p_names: a.names, p_budget: a.budget, p_lines: ["This offer is new today.", ...a.lines], p_post: null, p_now: at() });
+        }
+      }
     }
   }
   type Sent = { id: number; network: Network; state: "waiting" | "remove"; ref: string | null; mode: "hand" | "api" | "off"; tries: number; key: string; post: { id: string; day: string; kind: "reel" | "story"; text: string; path: string; file_url: string | null } };

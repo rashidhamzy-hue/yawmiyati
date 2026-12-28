@@ -14,7 +14,7 @@ the real database untouched. The pull request is a draft, to be merged after 827
 | Same file twice, older file, half a file | An older file could put old prices back | Refused with a plain note; half a file updates what it holds and takes nothing off sale |
 | Deals | Daily offers were chosen by room for a cut | `brain_deals`: one ranked list per store with reasons. It feeds the daily offers (home and offers page) and is ready for the ads and social session: `brain_deal_list(store, limit)` |
 | On sale at Taager, not sold by us | Not looked for | First in the build queue and in `scripts/session-pick.sql`, under the normal rules |
-| Taager's other lists, banners, offers pages | Not noticed | Sync button v8 notes name and address (`taager_places`) and reads up to 8 other product lists; correct when there are none |
+| Taager's other lists, banners, offers pages | Not noticed | Sync button v9 reads six fixed lists in every country to their last page ("Fixed lists" below), notes any other list it meets (`taager_places`) and reads up to 8 of those |
 | Telegram | Nothing after a sync | One short message after each sync; a line in the morning message when none arrived for 24 hours |
 
 ## How it works
@@ -30,6 +30,17 @@ the real database untouched. The pull request is a draft, to be merged after 827
 
 Nothing here is readable by visitors or by a signed-in stranger (`docs/taager-changes-test.sql`).
 
+## Fixed lists (owner, 28 December)
+
+For each country, `taager.com/<sa|ae|om|eg|iq>/explore/products/...`: `offers`, `discount-on-quantities`, `second-in-placement`, `new-arrivals`, `best-seller`, and the featured list.
+
+- Every page of a list is read, not only the first screen. How it ended is kept per list (`taager_list_reads`): read, empty, no such page in this country, or failed. A missing page is a note, not an error.
+- After each sync a list is compared with the sale, quantity and second-product prices we hold (`taager_list_checks`). Differences are told in one line of the message after the sync.
+- **A price seen in a list never enters the catalogue.** It is only compared, so the price Taager gives for two or more pieces cannot become the price of one. A tile that names several pieces is never read as a single price.
+- Limited time offers and quantity discounts go first in the deal list, only while the list was really read.
+
+Migration `20261231153000_taager_lists.sql`, tests `docs/taager-sections-test.sql` and `node scripts/taager-sync-qa.cjs` (five countries, made-up pages). Not proven: Taager's real pages; the first full sync shows it.
+
 ## Tests (27 December, local)
 
 - `bun scripts/taager-deals-sim.ts`: two made-up syncs in each of the five stores through the real functions (price up, price down, sale starting, ending early,
@@ -40,6 +51,8 @@ Nothing here is readable by visitors or by a signed-in stranger (`docs/taager-ch
 - Pictures of the messages (made-up data): `taager-deals-shots/`.
 
 ## 29 December, step by step
+
+**Replaced by the one list in `ADS-SOCIAL-2026-12-28.md`.** Kept for its details.
 
 Before the first sync, and all on one day before 03:15 UTC (the merge deploys the nightly code by itself).
 
@@ -63,7 +76,7 @@ The old one keeps working, but does not read the other lists and can miss a sale
 1. Open `https://github.com/rashidhamzy-hue/yawmiyati/blob/main/tools/taager/sync.bookmarklet.txt` and press **Copy raw file** (the two squares, top right).
 2. In Chrome show the bookmarks bar: Cmd+Shift+B on a Mac, Ctrl+Shift+B on Windows.
 3. Right-click **Taager sync** → **Edit**. In the URL box select everything, delete it, paste. It must start with `javascript:`. **Save**.
-4. Open a Taager page while signed in and click the bookmark. The box must say **Yawmiyati Taager sync v8**.
+4. Open a Taager page while signed in and click the bookmark. The box must say **Yawmiyati Taager sync v9**.
 
 ## Still needs the owner's yes
 

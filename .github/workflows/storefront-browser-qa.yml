@@ -10,6 +10,8 @@ on:
       - "scripts/owner-pages-qa.cjs"
       - "scripts/owner-pages-mock.ts"
       - "supabase/functions/_shared/owner/**"
+      - "tools/taager/**"
+      - "scripts/taager-sync-qa.cjs"
       - "scripts/offer-journey-qa.cjs"
       - "scripts/preview-catalog-qa.cjs"
       - "scripts/check-storefront-truth.mjs"
@@ -56,6 +58,8 @@ jobs:
         run: node scripts/admin-simple-qa.cjs
       - name: Owner's Analytics and Products pages (made-up data, the real server code)
         run: node scripts/owner-pages-qa.cjs
+      - name: The Taager sync button against made-up Taager pages, five countries (its own pages, no network)
+        run: node scripts/taager-sync-qa.cjs
       - name: Exercise the 600-listing temporary catalog on a local preview host
         run: node scripts/preview-catalog-qa.cjs
       - name: Run local storefront with isolated offer fixtures

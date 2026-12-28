@@ -103,7 +103,7 @@ declare v_lines text[]; n integer;
 begin
   with g as (update public.social_sends z set state = 'remove', next_try_at = p_now from public.social_posts x where x.id = z.post_id and z.state in ('posted', 'handed') and x.price_minor is not null and (x.kind = 'reel' or z.at > p_now - interval '24 hours') and z.at > p_now - interval '60 days'
      and public.social_fault(x, p_now) is not null returning z.id, z.network, z.at, x.listing_id, x.store_code, x.kind)
-  select array_agg(distinct coalesce(l.title, 'Offer') || ', ' || case g.network when 'instagram' then 'Instagram' when 'facebook' then 'Facebook' when 'snapchat' then 'Snapchat' else 'TikTok' end || ' ' || g.kind || ' of ' || to_char(g.at at time zone 'Asia/Beirut', 'DD Mon')), count(*)
+  select array_agg(distinct case g.network when 'instagram' then 'Instagram' when 'facebook' then 'Facebook' when 'snapchat' then 'Snapchat' else 'TikTok' end || ' ' || g.kind || ' of ' || to_char(g.at at time zone 'Asia/Beirut', 'FMDD Mon') || ': ' || coalesce(l.title, 'offer')), count(*)
     into v_lines, n from g left join public.country_listings l on (l.store_code, l.id) = (g.store_code, g.listing_id) where not (g.network = 'facebook' and (select w.mode = 'api' from public.social_networks w where w.network = 'facebook'));
   if v_lines is not null then perform public.ads_note(p_now, null, 'down:' || to_char(p_now, 'YYYYMMDDHH24MI'), 'Delete these posts: the offer ended', v_lines[1:10]); end if;
   return coalesce(n, 0);
