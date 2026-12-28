@@ -55,7 +55,7 @@ export function DeskCases({ desk, pages, reload }: { desk: DeskRead; pages: Owne
         <p><b>To do:</b> {c.state === "refund" ? "Make sure the customer gets the money, then press what was paid back." : c.todo}</p>
         <div className="flex flex-wrap gap-2">{c.buttons.map((b, i) => <button key={b.key} type="button" disabled={busy} data-step={b.key} onClick={() => void step(c, b.key, b.ask)} className={(i ? "btn-outline" : "btn-primary") + " btn-compact"}>{b.label}</button>)}</div>
         {c.state === "refund" && <form className="flex flex-wrap items-end gap-2" onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const v = Number(new FormData(e.currentTarget).get("amount")); if (v > 0) void step(c, "paid_amount", "Does the customer have the money in hand?", v); }}>
-          <label className="text-xs font-semibold">Another amount, in the store's own money<input name="amount" type="number" inputMode="decimal" min="0" step="any" required className="mt-1 block h-11 w-40 rounded-card border bg-background px-3 text-base" /></label>
+          <label className="text-xs font-semibold">Another amount, in the store's own money<input name="amount" type="number" inputMode="decimal" min="0" step="any" required className="mt-1 block h-11 w-40 rounded-control border bg-background px-3 text-base" /></label>
           <button type="submit" disabled={busy} className="btn-outline btn-compact">Paid back this amount</button></form>}
         {c.log.length > 1 && <p className={"text-xs " + muted}>{c.log.map((l) => `${when(l.at)} ${l.what}`).join(" · ")}</p>}
       </div></details></li>)}</ul>
@@ -84,7 +84,7 @@ export function DeskMoreLists({ desk, pages, reload }: { desk: DeskRead; pages: 
     try { await pages.payout(store, usd, day); setNote(`${dollars(usd)} written down for ${STORE_NAME[store]}.`); form.reset(); await reload(); } catch { setNote("Not saved. Check the amount and the day, then try again."); } finally { setBusy(false); }
   }
   const list = (key: string, title: string, rows: [string, string, string][] | null, none: string) => <div className="border-t pt-2" data-more={key}><h3 className="font-extrabold">{title}</h3>{rows === null ? <p className={muted}>Reading…</p> : rows.length ? <ul className="divide-y">{rows.map((r, i) => <li key={i} className="break-words py-1">{r[0]}<bdi>{r[1]}</bdi>{r[2]}</li>)}</ul> : <p className={muted}>{none}</p>}</div>;
-  const field = "mt-1 block h-11 rounded-card border bg-background px-3 text-base", ready = more && typeof more === "object" ? more : null;
+  const field = "mt-1 block h-11 rounded-control border bg-background px-3 text-base", ready = more && typeof more === "object" ? more : null;
   const refusedOf = (kind: "product" | "city") => refused && refused.filter((r) => r.kind === kind).slice(0, 10).map((r): [string, string, string] => ["", r.title, `, ${STORE_NAME[r.store]}: ${r.refused} refused, ${r.delivered} delivered`]);
   return <details className={card} data-more-lists="" onToggle={(e) => { if (e.currentTarget === e.target && e.currentTarget.open) setOpen(true); }}>
     <summary className="cursor-pointer text-base font-extrabold">Money by store, returns, refused, nearly out</summary>
