@@ -225,6 +225,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Orders by product (owner report) | `brain_order_report(store, days)`, `/admin` → "Orders by product" |
 | Ads: Pixel and Conversions API | `src/lib/analytics/`; the Pixel ID is public, the access token (`META_CAPI_TOKEN`) is a Cloudflare secret, never in the repo |
 | Section page sort, on-offer filter, paging | `src/lib/store/section-browse.ts`, `src/components/store/ApprovedCategoryProductGrid.tsx` |
+| Videos (28 Dec 2026) | `scripts/videos/` (prices, delivery words and the brand card only in `settings.json`), log `docs/handoff/VIDEOS-2026-12-28.md`, first 30 videos `docs/handoff/VIDEO-PLAN-2026-12-28.md`. Clips, music and videos are never committed |
 | Live measuring | `scripts/shop-probe.cjs` (workflow "Shopping probe (live)"), `scripts/design-qa.cjs` (live QA; with "every product" it also checks each page's Product structured data and the store's sitemap) |
 | Integrity tools | `scripts/integrity-export.mjs` (workflow "Integrity export": listings, Taager photos and texts, `market.md`), `integrity-pages.ts`, `integrity-duplicates.py`, `integrity-prices.sql`, `picture-sheets.sh`; `brain_daily_rerun(store)` starts the nightly loop by hand (a migration; refused 03:15-04:05 UTC) |
 | History | `docs/archive/` (index in its README) |

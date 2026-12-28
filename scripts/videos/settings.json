@@ -1,0 +1,19 @@
+{
+  "_about": "One place for prices, delivery words, call to action and the brand card. Prices are copied from our own product pages (28 Dec 2026). A video refuses to build for a country without a price here.",
+  "canvas": { "w": 1080, "h": 1920, "fps": 30 },
+  "safe": { "_about": "Text stays inside the area that Instagram Reels, Instagram ads and Snapchat all leave free.", "left": 65, "right": 1015, "top": 270, "bottom": 1250 },
+  "brand": { "_about": "The name appears only on the last card. Change it here and run with --card-only.", "name": "يومياتي", "logo": "", "font": "brand", "background": "#FBF8F4", "ink": "#1E1B19" },
+  "style": { "box": "#111111", "ink": "#FFFFFF", "accent": "#FFD43B", "accent_ink": "#111111" },
+  "countries": {
+    "sa": { "currency": "ريال", "delivery": "+ 28 ريال توصيل", "cod": "الدفع عند الاستلام", "cta": "اطلب الحين" },
+    "ae": { "currency": "درهم", "delivery": "+ 19 درهم توصيل", "cod": "الدفع عند الاستلام", "cta": "اطلب الحين" },
+    "om": { "currency": "ريال", "delivery": "+ 3 ريال توصيل", "cod": "الدفع عند الاستلام", "cta": "اطلب الحين" },
+    "eg": { "currency": "جنيه", "delivery": "+ التوصيل من 95 جنيه", "cod": "الدفع عند الاستلام", "cta": "اطلب دلوقتي" },
+    "iq": { "currency": "دينار", "delivery": "+ 7,000 دينار توصيل", "cod": "الدفع عند الاستلام", "cta": "اطلب هسه" }
+  },
+  "prices": {
+    "21986": { "sa": "299" },
+    "19998": { "sa": "279" },
+    "21985": { "sa": "229" }
+  }
+}
