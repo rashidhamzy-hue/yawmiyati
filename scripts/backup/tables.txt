@@ -1,0 +1,10 @@
+public.brain_listings
+public.country_listings
+public.listing_variants
+public.catalog_products
+public.store_offers
+public.taager_catalog
+public.supplier_offers
+public.taager_info_pages
+public.public_snapshot_pages
+supabase_migrations.schema_migrations

@@ -1,0 +1,18 @@
+# Proves the two backup workflows on made-up data, on the same kind of machine, for every change to them. No secret, no real database.
+name: Backup self-test
+on:
+  pull_request:
+    paths: ["scripts/backup/**", ".github/workflows/database-backup.yml", ".github/workflows/backup-restore-test.yml", ".github/workflows/backup-selftest.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  selftest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: scripts/backup/install-postgres.sh postgresql-17 && sudo scripts/backup/install-stubs.sh
+      - run: pip install -q 'moto[server]==5.*'
+      - run: scripts/backup/test.sh
