@@ -18,6 +18,7 @@ import { deferHydration } from "./lib/defer-hydration";
 import { mediaBucket, type MediaContext } from "./lib/store/media-store";
 import { inlineStylesheet } from "./lib/inline-css";
 import { edgeCatalog, edgePublicRequest, handlePublicRead } from "./lib/store/public-edge.server";
+import { handleHealth } from "./lib/health.server";
 import { setSsrCatalogReader, setSsrPublicRequest, setSsrSeedRequest } from "./lib/store/ssr-public-request";
 // The built stylesheet as text, for the server only (it never reaches the browser bundle).
 import storefrontCss from "./styles.css?inline";
@@ -123,6 +124,9 @@ const handler = {
     // One address: the www host sends visitors (and their path) to the bare domain.
     const www = wwwRedirect(request.url);
     if (www) return www;
+    // The uptime monitor's address: before every other rule, no robot check (health.server.ts).
+    const health = await handleHealth(request, () => edgePublicRequest(env, { ctx }));
+    if (health) return health;
     const proxyTarget = posthogProxyTarget(new URL(request.url));
     if (proxyTarget) {
       try { return await proxyPosthog(request, proxyTarget); }

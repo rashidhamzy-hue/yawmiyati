@@ -62,9 +62,9 @@ begin
  select counted into before from public.listing_absence where listing_id=ids[1];
  if before is distinct from interval '59 days 18 hours' then raise exception 'a stale sync moved the clock: %',before; end if;
  if exists (select 1 from public.listing_absence where listing_id=ids[4]) then raise exception 'a stale sync started a clock'; end if;
- -- With the sync too old nothing is on sale, and every page stays open.
+ -- With the sync too old the pages of the products on sale stay (owner, 28 Dec 2026: only ordering stops), and so does every other page.
  perform public.public_snapshot_refresh('sa'); delete from public.public_snapshot_changes;
- if exists (select 1 from public.public_catalog('sa',100,0) c where c.listing_id=any(ids)) then raise exception 'a stale store still sells'; end if;
+ if not exists (select 1 from public.public_catalog('sa',100,0) c where c.listing_id=ids[4]) or public.store_sync_step('sa')<>'closed' or (public.order_checkout_state('sa')->>'checkout')::boolean then raise exception 'a stale store: the page goes or the ordering stays'; end if;
  for i in 1..5 loop
   if public.public_product_status('sa',s[i])->>'state'<>'out_of_stock' then raise exception 'stale sync: % answers %',i,public.public_product_status('sa',s[i]); end if;
  end loop;
