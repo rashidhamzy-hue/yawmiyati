@@ -1,6 +1,6 @@
 // The morning brief: one page in /admin, in English with US dollars, built from counts the loop already has.
 // Pure function: no I/O. Every number in the brief comes from the inputs; nothing is estimated here.
-import { minorToUsd, type Market, type MarketFacts } from "../brain/markets.ts";
+import { minorToReportUsd, type Market, type MarketFacts } from "../brain/markets.ts";
 import { marginBps, netPerDelivered } from "../brain/economics.ts";
 import { productRates, productVerdict, sourceRates, type ProductCounts, type SourceCounts, type Verdict } from "./scorecard.ts";
 import { audienceDefinitions, type Audience } from "./audiences.ts";
@@ -46,7 +46,7 @@ export type Brief = {
   /** What autopilot approved by itself today (only when the owner switched it on). */
   autopilot?: { price_changes: number; retired: number; offers: number; left_for_owner: number; new_products_waiting: number };
 };
-const usd = (minor: number, m: MarketFacts) => Math.round(minorToUsd(minor, m) * 100) / 100;
+const usd = (minor: number, m: MarketFacts) => Math.round(minorToReportUsd(minor, m) * 100) / 100;
 const HIDDEN: Record<string, string> = { out_of_stock: "out of stock at Taager", margin_below_floor: "earns under the $2 floor", stale_sync: "Taager sync older than the limit", paused: "paused",
   under_supplier_minimum: "under Taager's new minimum price", over_supplier_maximum: "over Taager's new maximum price", margin_below_share: "keeps under 12.5% of its price", bundle_contents_changed: "Taager changed the bundle's contents: the page must be corrected",
   missing_from_catalogue: "no longer in Taager's catalogue", below_supplier_cost: "price at or under Taager's cost", unpublished: "taken off the store", price_mismatch: "price mismatch", no_supplier_cost: "no Taager cost" };

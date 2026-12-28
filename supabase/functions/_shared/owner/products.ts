@@ -2,10 +2,10 @@
 // owner_product_facts (one row per product) into what the page shows, in US dollars and plain English, and filters, sorts
 // and pages them. Read-only. Every price rule comes from the shared pricing modules: profit from economics.ts, the ad
 // verdict from ad-rule.ts, delivery from markets.ts, "another Taager seller" from economics.ts. No rule is written here.
-import { adProduct } from "../pricing/ad-rule.ts";
+import { AD_CHECK_DAYS, AD_MIN_PROFIT_USD, adProduct, adStock, type AdReason } from "../pricing/ad-rule.ts";
 import { deliveredPrice } from "../pricing/delivered.ts";
 import { deliveredOn } from "../pricing/switch.ts";
-import { MARKETS, minorToDecimal, minorToUsd, worstDeliveryFee, type Market } from "../brain/markets.ts";
+import { MARKETS, minorToDecimal, minorToUsd, reported, worstDeliveryFee, type Market } from "../brain/markets.ts";
 import { floorUsd, isTaagerSeller, marginBps, marketReference, netPerDelivered, type DatedEvidence } from "../brain/economics.ts";
 import { mediaUrl } from "../brain/media-url.ts";
 import { BRAND_ORIGIN } from "../brand.ts";
@@ -18,8 +18,11 @@ export type ProductFact = {
   cost_minor?: number; minimum_minor?: number; stock?: string; orderable?: boolean; synced_at?: string; gone?: boolean;
   shops?: DatedEvidence[]; quantity?: { quantity: number; price_minor: number }[]; in_set?: boolean; delivery_included?: boolean;
   daily_minor?: number; sale_minor?: number; views?: number; added?: number; orders?: number;
+  picture_ok?: boolean; stock_low?: number; per_day?: number; nearly_out?: boolean; delivery_rate?: number; deal_score?: number; video?: boolean; ad_stop?: boolean;
 };
-export type StoreFacts = { store: Market; full_sync_at: string | null; visible: boolean; free_from: number | null; rows: ProductFact[] };
+export type StoreFacts = { store: Market; full_sync_at: string | null; visible: boolean; free_from: number | null; /** The dollar rate the owner reads (reporting_rates); absent before its update = the price rate. */ per_usd?: number; ad_stop?: boolean; rows: ProductFact[] };
+/** Which rate and which moment a row is worked out for. */
+export type RowContext = { per_usd?: number | null | undefined; now?: number; ad_stop?: boolean | undefined };
 
 export type StockState = "in" | "out" | "gone" | "unknown";
 export type ShopPrice = { name: string; url: string; delivered_usd: number; seen_at: string | null; delivery_stated: boolean };
@@ -39,7 +42,7 @@ export type ProductRow = {
   /** Another Taager seller (Souq Waffar): shown apart, never "the cheapest shop". */
   taager_seller: ShopPrice | null;
   offers: OfferType[];
-  ad_ok: boolean; ad_why: string[];
+  ad_ok: boolean; ad_reasons: AdReason[]; ad_why: string[];
   views: number; orders: number;
   shown: boolean; hidden_why: string | null;
 };
@@ -64,7 +67,8 @@ export function hiddenWhy(f: Pick<ProductFact, "hidden" | "paused_kind">): strin
 }
 const AD_WHY: Record<string, string> = {
   not_on_sale: "It is not on sale.", not_featured: "It is kept out of the home page, so it is not advertised.", flexible_profit_level: "It is sold at our lower profit level.",
-  market_not_checked: "No shop price to compare with yet.", dearer_than_110: "More than 10% dearer than the cheapest shop.", profit_too_low: "It earns too little per order to pay for ads.",
+  market_not_checked: "No shop price to compare with yet.", check_too_old: "Its last shop check is more than 14 days old.", stock_thin: "Taager has too few left to advertise it.", stock_unknown: "Taager does not say how many are left.",
+  picture_not_approved: "Its main picture is not approved.", refused_orders: "Too many of its orders were refused.", dearer_than_110: "More than 10% dearer than the cheapest shop.", profit_too_low: "It earns too little per order to pay for ads.",
 };
 export function stockWords(bucket: string | undefined): string {
   if (!bucket) return "Not stated";
@@ -77,20 +81,23 @@ const cents = (x: number) => Math.round(x * 100) / 100;
 /** https://taager.com/<country>/products/<Taager id>: the address the "Taager add all" bookmark opens (tools/taager/add-all.js). */
 export const taagerProductUrl = (store: Market, id: number | null | undefined): string | null => (id && Number.isSafeInteger(id) && id > 0 ? `https://taager.com/${store}/products/${id}` : null);
 
-export function productRow(store: Market, f: ProductFact, freeFrom: number | null): ProductRow {
-  const m = MARKETS[store], usd = (minor: number) => cents(minorToUsd(minor, m)), fee = worstDeliveryFee(m), on = deliveredOn(store);
+export function productRow(store: Market, f: ProductFact, freeFrom: number | null, ctx: RowContext = {}): ProductRow {
+  const m = MARKETS[store], shownIn = reported(m, ctx.per_usd), usd = (minor: number) => cents(minorToUsd(minor, shownIn)), fee = worstDeliveryFee(m), on = deliveredOn(store);
   const own = f.sale_minor ?? f.price_minor, included = f.delivery_included === true, free = !on && (included || (freeFrom !== null && own >= freeFrom));
   const price = on && !included ? deliveredPrice(store, own) : own, delivery = on || free ? 0 : fee, door = price + delivery;
-  const cost = f.cost_minor ?? null, evidence = (f.shops ?? []).filter((s) => s.credible !== false), ref = marketReference(evidence, cost, fee);
+  const cost = f.cost_minor ?? null, credible = (f.shops ?? []).filter((s) => s.credible !== false), evidence = credible.filter((s) => s.match !== "similar"), ref = marketReference(evidence, cost, fee);
   const asShop = (r: DatedEvidence): ShopPrice => ({ name: r.retailer, url: r.url, delivered_usd: usd(r.price_minor + (r.delivery_minor ?? fee)), seen_at: r.seen_at ?? null, delivery_stated: r.delivery_minor !== null && r.delivery_minor !== undefined });
   const cheapest = ref.basis === "exact" ? ref.cheapest_delivered_minor : null;
   const shop = cheapest === null ? undefined : evidence.find((r) => !isTaagerSeller(r) && r.price_minor + Math.max(0, r.delivery_minor ?? fee) === cheapest);
-  const others = (f.shops ?? []).filter((r) => isTaagerSeller(r)).sort((a, b) => a.price_minor - b.price_minor);
+  const others = (f.shops ?? []).filter((r) => r.match !== "similar" && isTaagerSeller(r)).sort((a, b) => a.price_minor - b.price_minor);
   // As in scripts/ad-candidates.ts: profit on what the order charges for the product; with free delivery we pay the fee out of it.
   const net = cost === null ? null : netPerDelivered(on ? door - (included ? 0 : fee) : own, { cost_minor: cost, floor_minor: f.minimum_minor ?? null }, m, m.defaultDeliveryRateBps, on ? included : free);
   const shown = !f.hidden, sellable = shown && f.orderable !== false && !f.gone;
-  const facts = { market: store, delivered_minor: door, competitor_delivered_minor: shop ? cheapest : null, profit_usd: net === null ? 0 : minorToUsd(net, m), not_featured: f.not_featured === true, flexible: f.flexible === true, on_sale: sellable };
-  const ad = adProduct(facts);
+  // For ads a shop price counts for 14 days only, and never another Taager seller's.
+  const now = ctx.now ?? Date.now(), fresh = (r: DatedEvidence) => !!r.seen_at && now - Date.parse(r.seen_at) <= AD_CHECK_DAYS * 86_400_000, atDoor = (r: DatedEvidence) => r.price_minor + Math.max(0, r.delivery_minor ?? fee);
+  const adRef = marketReference(evidence.filter(fresh), cost, fee), similar = credible.filter((r) => r.match === "similar" && r.confidence >= 0.6 && fresh(r) && !isTaagerSeller(r)).map(atDoor);
+  const ad = adProduct({ market: store, delivered_minor: door, competitor_delivered_minor: adRef.basis === "exact" ? adRef.cheapest_delivered_minor : null, check_old: !!shop, similar_delivered_minor: similar, profit_usd: net === null ? 0 : minorToUsd(net, shownIn), not_featured: f.not_featured === true, flexible: f.flexible === true, on_sale: sellable,
+    stock: adStock(f.stock_low, f.per_day, f.nearly_out), picture_ok: f.picture_ok === true, stopped: f.ad_stop === true || ctx.ad_stop === true });
   const offers: OfferType[] = [...(f.quantity?.length ? ["quantity" as const] : []), ...(f.in_set ? ["set" as const] : []), ...(f.daily_minor !== undefined || f.sale_minor !== undefined ? ["daily" as const] : []), ...(free ? ["free_delivery" as const] : [])];
   return {
     id: f.id, store, title: f.title, slug: f.slug, sku: f.sku, taager_id: f.taager_id ?? null, section: f.category ?? null, image: f.image ?? null,
@@ -99,10 +106,16 @@ export function productRow(store: Market, f: ProductFact, freeFrom: number | nul
     cost: cost === null ? null : usd(cost), minimum: f.minimum_minor === undefined ? null : usd(f.minimum_minor), price: usd(price), price_local: `${minorToDecimal(price, m.minorDigits)} ${m.currency}`,
     delivery: usd(delivery), profit: net === null ? null : usd(net), profit_pct: net === null ? null : Math.round(marginBps(net, own) / 100),
     shop: shop ? asShop(shop) : null, gap_pct: shop && cheapest ? Math.round((door / cheapest - 1) * 100) : null, taager_seller: others[0] ? asShop(others[0]) : null,
-    offers, ad_ok: ad.ok, ad_why: ad.reasons.map((r) => AD_WHY[r] ?? "It does not meet the ad rule."), views: f.views ?? 0, orders: f.orders ?? 0, shown, hidden_why: hiddenWhy(f),
+    offers, ad_ok: ad.ok, ad_reasons: ad.reasons, ad_why: ad.reasons.map((r) => AD_WHY[r] ?? "It does not meet the ad rule."), views: f.views ?? 0, orders: f.orders ?? 0, shown, hidden_why: hiddenWhy(f),
   };
 }
-export const storeRows = (s: StoreFacts): ProductRow[] => s.rows.map((f) => productRow(s.store, f, s.free_from));
+export const storeRows = (s: StoreFacts): ProductRow[] => s.rows.map((f) => productRow(s.store, f, s.free_from, { per_usd: s.per_usd, ad_stop: s.ad_stop }));
+/** How many shown products earn too little to be advertised, at the real dollar rate and at the rate that sets the prices. */
+export type AdLevels = { store: Market; shown: number; level_usd: number; under: number; under_at_price_rate: number; ready: number };
+export function adLevels(s: StoreFacts): AdLevels {
+  const count = (per_usd: number | undefined) => s.rows.map((f) => productRow(s.store, f, s.free_from, { per_usd, ad_stop: s.ad_stop })).filter((r) => r.shown), real = count(s.per_usd), under = (rows: ProductRow[]) => rows.filter((r) => r.ad_reasons.includes("profit_too_low")).length;
+  return { store: s.store, shown: real.length, level_usd: AD_MIN_PROFIT_USD[s.store], under: under(real), under_at_price_rate: under(count(undefined)), ready: real.filter((r) => r.ad_ok).length };
+}
 
 // ---- filters, quick views, sorting, paging --------------------------------------------------------------------------
 export const PAGE_SIZE = 50;
@@ -154,8 +167,9 @@ export function productPage(rows: ProductRow[], q: ProductQuery): ProductPage {
 const money = (n: number) => (n < 0 ? "-$" : "$") + Math.abs(n).toFixed(2);
 export type ProductDetails = { row: ProductRow; price_story: string[]; hidden_story: string | null; note: string | null; price_since: string | null; quantity: { quantity: number; price: number }[]; daily_price: number | null };
 /** How the price was decided, from the stored figures only. A figure we do not hold is said to be missing. */
-export function productDetails(store: Market, f: ProductFact, freeFrom: number | null): ProductDetails {
-  const r = productRow(store, f, freeFrom), m = MARKETS[store], story: string[] = [], floor = floorUsd(m), usd = (x: number) => cents(minorToUsd(x, m));
+export function productDetails(store: Market, f: ProductFact, freeFrom: number | null, ctx: RowContext = {}): ProductDetails {
+  // The floor is an amount in local money worked out at the price rate: said in real dollars like every other figure here.
+  const r = productRow(store, f, freeFrom, ctx), m = MARKETS[store], shownIn = reported(m, ctx.per_usd), story: string[] = [], floor = cents(floorUsd(m) * (m.perUsd / shownIn.perUsd)), usd = (x: number) => cents(minorToUsd(x, shownIn));
   story.push(r.cost === null ? "Taager shows no cost for it now, so its profit is unknown." : r.minimum === null ? `Taager charges us ${money(r.cost)}.` : `Taager charges us ${money(r.cost)} and does not let us sell under ${money(r.minimum)}.`);
   if (r.minimum) { const over = Math.round((r.price / r.minimum - 1) * 100); story.push(over <= 0 ? `Our price, ${money(r.price)}, is Taager's lowest allowed price.` : `Our price, ${money(r.price)}, is ${over}% over Taager's lowest allowed price.`); }
   if (r.profit !== null) story.push(`A delivered order of one earns ${money(r.profit)}. ${f.flexible ? "It is sold at our lower profit level to come closer to the shops." : `The least we accept is ${money(floor)}.`}`);

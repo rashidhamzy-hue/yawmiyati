@@ -30,11 +30,29 @@ export function preparePages(input: string | unknown): PreparedPages[] {
   return out;
 }
 
-/** Taager's best-seller and featured lists (sync v6, 5 Dec 2026): SKUs in Taager's order, per market. A demand signal for
- * choosing products; never shown to shoppers. Lists with no SKU are dropped here (the database also keeps the old list). */
-/** The two known lists, and since sync v8 any other product list the button met ("list:<name>"). */
+/** Taager's lists per market, SKUs in Taager's order: a demand signal and the deal list's source, never shown to shoppers.
+ * Six have a fixed address (sync v9, 28 Dec 2026); any other the button met is "list:<name>". A fixed list also says how it was
+ * read ("missing": the country has no such page, which is no error) and what prices it showed. Those prices are only compared
+ * with ours in the database: they are never a price of ours, least of all the price of one piece. Without `state` (v8 and
+ * older) a list with no SKU is dropped here, and the database keeps the old one. */
 export type TaagerSectionKey = "best_seller" | "featured" | `list:${string}`;
-export type PreparedSections = { market: MarketCode; sections: Partial<Record<TaagerSectionKey, { skus: string[]; read_at: string | null }>> };
+export type PreparedSections = { market: MarketCode; sections: Partial<Record<TaagerSectionKey, { skus: string[]; read_at: string | null } & Partial<ListRead>>> };
+/** What a fixed list showed for a product: [quantity, price] for several pieces, always apart from the price of one. */
+export type ListFigures = { one: number | null; sale: number | null; second: number | null; tiers: [number, number][] };
+export type ListRead = { state: "read" | "empty" | "missing" | "failed"; pages: number; complete: boolean; prices: Record<string, ListFigures> };
+const money = (v: unknown) => (typeof v === "number" && Number.isFinite(v) && v > 0 && v < 1e9 ? v : null);
+function listRead(s: Record<string, unknown>, skus: string[]): ListRead | null {
+  const state = s.state;
+  if (state !== "read" && state !== "empty" && state !== "missing" && state !== "failed") return null;
+  const prices: Record<string, ListFigures> = {}, raw = s.prices && typeof s.prices === "object" ? (s.prices as Record<string, unknown>) : {};
+  for (const sku of skus) {
+    const p = Object.hasOwn(raw, sku) ? (raw[sku] as Record<string, unknown> | null) : null;
+    if (!p || typeof p !== "object") continue;
+    const tiers = (Array.isArray(p.tiers) ? p.tiers : []).filter((t): t is [number, number] => Array.isArray(t) && Number.isInteger(t[0]) && t[0] >= 2 && t[0] <= 100 && money(t[1]) !== null).slice(0, 10).map(([q, x]): [number, number] => [q, x]);
+    prices[sku] = { one: money(p.one), sale: money(p.sale), second: money(p.second), tiers };
+  }
+  return { state: skus.length ? "read" : state === "read" ? "failed" : state, pages: Number.isInteger(s.pages) ? Math.min(500, Math.max(0, s.pages as number)) : 0, complete: s.complete === true, prices };
+}
 const SECTION_KEYS: TaagerSectionKey[] = ["best_seller", "featured"];
 export function prepareSections(input: string | unknown): PreparedSections[] {
   let data: unknown = input;
@@ -48,9 +66,10 @@ export function prepareSections(input: string | unknown): PreparedSections[] {
     const sections: PreparedSections["sections"] = {};
     const others = Object.keys(per).filter((k): k is `list:${string}` => /^list:[a-z0-9_-]{1,60}$/.test(k)).slice(0, 20);
     for (const key of [...SECTION_KEYS, ...others]) {
-      const s = (per as Record<string, unknown>)[key] as { skus?: unknown; read_at?: unknown } | undefined;
-      const skus = Array.isArray(s?.skus) ? [...new Set(s!.skus.filter((x): x is string => typeof x === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(x)))].slice(0, 1000) : [];
-      if (skus.length) sections[key] = { skus, read_at: typeof s?.read_at === "string" && !Number.isNaN(Date.parse(s.read_at)) ? s.read_at : null };
+      const s = (per as Record<string, unknown>)[key] as { skus?: unknown; read_at?: unknown; state?: unknown } | undefined;
+      const skus = Array.isArray(s?.skus) ? [...new Set(s!.skus.filter((x): x is string => typeof x === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(x)))].slice(0, 5000) : [];
+      const read = s && typeof s === "object" ? listRead(s, skus) : null;
+      if (skus.length || read) sections[key] = { skus, read_at: typeof s?.read_at === "string" && !Number.isNaN(Date.parse(s.read_at)) ? s.read_at : null, ...(read ?? {}) };
     }
     if (Object.keys(sections).length) out.push({ market, sections });
   }

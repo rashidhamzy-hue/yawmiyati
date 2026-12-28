@@ -2,7 +2,7 @@
 // of the database (store, number, products, amount): no name, phone or address is in it.
 import { BRAND_ORIGIN } from "../brand.ts";
 import { STORE_TITLE } from "../owner/analytics.ts";
-import { productDetails, type ProductFact } from "../owner/products.ts";
+import { productDetails, type ProductFact, type RowContext } from "../owner/products.ts";
 import { isMarket, type Market } from "../brain/markets.ts";
 import { esc, type Button, type Out } from "./telegram.ts";
 
@@ -12,7 +12,9 @@ export type Card = { store: string; order: string; usd?: number | null; reasons?
 export type CustomerMessage = { text: string; contact: string; order: string | null; topic: string; at: string };
 export type Item = { id: number; via: string; kind: string; store: string | null; payload: Record<string, unknown>; chat: number | null; buttons?: Buttons | null; message?: CustomerMessage | null };
 export type DayStore = { store: string; ordering: boolean; visible: boolean; orders: number; sales_usd: number; delivered: number; no_cost: number; profit_usd: number; refused: number; ad_usd: number | null };
-export type Day = { day: string; stores: DayStore[] };
+/** Ads and posts of the day; absent until the first ad ran or the first post went out. */
+export type AdsDay = { spent: number; orders: number; delivered: number; after_usd: number; running: number; best: { video: string; title: string; store: string; after_usd: number } | null; worst: { video: string; title: string; store: string; after_usd: number } | null; credit: { left: number | null; ends: string | null; over: boolean } | null; advice: string | null };
+export type Day = { day: string; stores: DayStore[]; ads?: AdsDay | null };
 export type Todo = { held: number; messages: number; moves: number; problems: { kind: string; store: string | null }[]; add: { store: string; products: number }[]; sync: { store: string; hours_left: number | null; hours_since?: number | null }[] };
 
 const ADMIN = BRAND_ORIGIN + "/admin";
@@ -80,16 +82,30 @@ export function render(i: Item): Out {
       return { text: [`<b>${store(p["store"])} lost ${many(Number(p["lost"]), "product")}</b>`, `It showed ${Number(p["was"]).toLocaleString("en-US")}, now ${Number(p["now"]).toLocaleString("en-US")}, ${p["after_sync"] ? "after the last Taager sync" : "since the last check"}.`, "", "Likely reason:", ...why.slice(0, 3).map(([r, n]) => `${n.toLocaleString("en-US")} ${esc(hiddenWhy(r))}`), "", fix ?? "If this looks wrong, tell Claude."].join("\n") };
     }
     case "checks_failed": return { text: "<b>My checks could not run</b>\nOrders and messages still reach you. Tell Claude today." };
+    case "ads_note": return { text: [`<b>${esc(p["title"])}</b>`, ...(i.store ? [store(i.store)] : []), ...((p["lines"] ?? []) as string[]).map(esc)].join("\n") };
+    case "ads_stopped": { const rows = (p["rows"] ?? []) as { store: string; title: string; channel: string; why: string }[], one = rows.length > 1 && rows.every((r) => r.why === rows[0]!.why);
+      return { text: [`<b>${many(rows.length, "ad")} stopped</b>`, ...(one ? [stopWhy(rows[0]!.why)] : []), ...rows.slice(0, 10).map((r) => `${store(r.store)}, ${r.channel === "snapchat" ? "Snapchat" : "Meta"}: ${esc(r.title)}${one ? "" : `. ${stopWhy(r.why)}`}`), ...(rows.length > 10 ? [`and ${rows.length - 10} more`] : []), "", "It starts again only after your tap."].join("\n") }; }
+    // Sent as a caption: Telegram allows 1,024 letters under a file.
+    case "social_file": return { text: ["<b>Ready to post</b>", esc(p["text"]), "", ...Object.entries((p["links"] ?? {}) as Record<string, string>).map(([k, v]) => `<b>${NETWORK[k] ?? k}</b>: ${esc(v)}`)].join("\n") };
     case "ask": return withButtons([`<b>${esc(p["subject"])}</b>`, ...(i.store ? [store(i.store)] : []), ...((p["lines"] ?? []) as string[]).map(esc)].join("\n"), i.buttons);
     default: return { text: `<b>Notice</b>\n${esc(i.kind.replace(/_/g, " "))}${i.store ? ", " + store(i.store) : ""}. Tell Claude.` };
   }
 }
+const NETWORK: Record<string, string> = { instagram: "Instagram", facebook: "Facebook", snapchat: "Snapchat", tiktok: "TikTok" };
+const STOPPED: Record<string, string> = {
+  order_wrong: "An order was wrong in Taager.", no_numbers: "No fresh numbers for two days.",
+  ads_off: "Ads were switched off.", platform_off: "This platform was switched off.", money_changed: "The kind of money changed.", credit_ended: "The free credit ended. Nothing moves to a card.", store_hidden: "The store is hidden.", ordering_off: "Ordering is off.", page_down: "The store or its ordering is down.",
+  out_of_stock: "Out of stock at Taager.", product_hidden: "The product is no longer shown.", nearly_out: "Taager has only a few left.", video_retired: "The video was taken back.", price_changed: "The price changed, so the video is no longer true.", offer_ended: "The offer in the video ended.", refused_orders: "Too many of its orders were refused or false.",
+  too_expensive: "It cost too much for each order.", loses_money: "Refused orders and the ad cost more than it earned.", three_bad_days: "Three days in a row were too expensive.", limit_lowered: "Your limit no longer has room for it.", stopped_there: "It was switched off in the ads account.", rejected: "The platform rejected it. Tell Claude.",
+  lost_test: "The other opening won the test.", no_visitors_audience: "There is no list of past visitors yet.", brand_share: "Videos about the shop would take more than 15% of the ads.", cap_reached: "It used the amount set aside for it.",
+};
+export const stopWhy = (k: string): string => STOPPED[k] ?? k.replace(/_/g, " ") + ".";
 export const TOPIC: Record<string, string> = { complaint: "complaint", damaged: "damaged or wrong product", return: "return", cancel: "wants to cancel", person: "wants a person", other: "question" };
 export const ERASED = "This customer message was deleted after 90 days.";
 
 // ---- after a Taager sync (owner, 27 Dec 2026): one short message for all stores; it asks nothing ---------------------------
 type Counts = Record<string, number>;
-export type SyncStore = { store: string; all?: Counts; ours?: Counts; cheaper?: number; repriced?: number; hidden?: Counts; offers_off?: number; daily?: number; waiting?: number; half?: boolean; failed?: boolean };
+export type SyncStore = { store: string; all?: Counts; ours?: Counts; cheaper?: number; repriced?: number; hidden?: Counts; offers_off?: number; daily?: number; waiting?: number; half?: boolean; failed?: boolean; lists?: { state?: Record<string, string>; products?: Counts; diff?: Counts } };
 export type SyncDeal = { store: string; title: string; usd: number; was_usd: number | null; why: string[] };
 export function syncMessage(p: { stores: SyncStore[]; deals: SyncDeal[] }): Out {
   const all = p.stores, sum = (f: (s: SyncStore) => number | undefined) => all.reduce((n, s) => n + (f(s) ?? 0), 0), ours = (k: string) => sum((s) => s.ours?.[k]), any = (k: string) => sum((s) => s.all?.[k]);
@@ -100,8 +116,14 @@ export function syncMessage(p: { stores: SyncStore[]; deals: SyncDeal[] }): Out 
     say(ours("back_in_stock"), "back in stock"), say(ours("nearly_out"), "nearly out"), say(ours("out_of_stock"), "out of stock"), say(ours("gone"), "gone from Taager")]);
   const rest = line("New at Taager", [say(any("new_product"), any("new_product") === 1 ? "product" : "products"), say(sum((s) => s.waiting), "on sale that we do not sell yet: they go first in the queue")]);
   const done = line("Done", [say(sum((s) => s.repriced), sum((s) => s.repriced) === 1 ? "price changed" : "prices changed"), hides ? `${hides.toLocaleString("en-US")} hidden (${top.slice(0, 2).map(([k, n]) => (top.length > 1 ? `${n}: ` : "") + k).join(", ")}${top.length > 2 ? ", and others" : ""})` : null, say(sum((s) => s.offers_off), sum((s) => s.offers_off) === 1 ? "offer ended" : "offers ended"), say(sum((s) => s.daily), "daily offers running today")]);
+  // Taager's fixed lists against what we hold: one line, and only what differs.
+  const diff = (k: string) => sum((s) => s.lists?.diff?.[k]), named = (k: string, n: string) => all.filter((s) => s.lists?.state?.[k] === "missing").map((s) => `${n} in ${store(s.store)}`);
+  const lists = line("Taager's lists", [say(diff("offers:no_sale_here"), "in its offers without a sale price here"), say(diff("quantity:no_quantity_price_here"), "in its quantity discounts without one here"), say(diff("second:no_second_price_here"), "in its cross-selling list without one here"),
+    say(diff("offers:other_price") + diff("quantity:other_price") + diff("second:other_price"), "with another price than ours"), say(diff("offers:not_in_list") + diff("quantity:not_in_list") + diff("second:not_in_list"), "with a deal here but not in its list"), say(diff("offers:not_in_catalogue") + diff("quantity:not_in_catalogue") + diff("second:not_in_catalogue"), "we have not read yet")]);
+  const gone = [...named("list:offers", "offers"), ...named("list:discount-on-quantities", "quantity discounts"), ...named("list:second-in-placement", "cross-selling"), ...named("list:new-arrivals", "new arrivals"), ...named("best_seller", "best sellers")];
+  if (gone.length) lists.push(`No such page at Taager: ${list(gone)}.`);
   const half = all.filter((s) => s.half && !s.failed).map((s) => store(s.store)), failed = all.filter((s) => s.failed).map((s) => store(s.store));
-  return { text: [`<b>Taager sync done</b>`, all.length === 5 ? "All 5 stores" : list(all.map((s) => store(s.store))), "", ...(changed.length || rest.length ? [...changed, ...rest] : ["Nothing changed at Taager."]), ...done,
+  return { text: [`<b>Taager sync done</b>`, all.length === 5 ? "All 5 stores" : list(all.map((s) => store(s.store))), "", ...(changed.length || rest.length ? [...changed, ...rest] : ["Nothing changed at Taager."]), ...done, ...lists,
     ...(half.length ? [`${half.length === all.length ? "" : list(half) + ": "}${half.length === all.length ? "Only" : "only"} part of the list arrived. What came is in use; nothing was taken off for being absent. Run the sync again.`] : []),
     ...(failed.length ? [`Tell Claude: the work after the sync did not finish in ${list(failed)}. No product is shown at a losing price.`] : []),
     ...(p.deals.length ? ["", "<b>Best deals today</b>", ...p.deals.map((d, i) => `${i + 1}. ${esc(d.title)}, ${store(d.store)}: ${usd(d.usd)}${d.was_usd ? ` instead of ${usd(d.was_usd)}` : ""}${d.why.length ? `\n${esc(d.why.slice(0, 2).join(", ").replace(/^./, (c) => c.toUpperCase()))}.` : ""}`)] : [])].join("\n") };
@@ -130,10 +152,15 @@ export function todoLines(t: Todo): string[] {
   const night = has("nightly"); if (night.length) out.push(`Tell Claude: the nightly run failed in ${list(night)}.`);
   return out.slice(0, 3);
 }
+export function adsLines(a: AdsDay): string[] {
+  const video = (v: { video: string; title: string; store: string; after_usd: number }) => `${esc(v.title)}, ${store(v.store)}: “${esc(v.video)}”, ${usd(v.after_usd)} after ads`;
+  return ["<b>Ads and posts</b>", `Spent ${usd(a.spent)}, ${many(a.orders, "order")}, ${a.delivered} delivered, ${usd(a.after_usd)} profit after ads`, a.best ? `Best video: ${video(a.best)}` : "Best video: too early to say", a.worst ? `Worst video: ${video(a.worst)}` : "Worst video: too early to say",
+    ...(a.credit ? [a.credit.over ? "The Snapchat credit is over: its ads stopped." : `Snapchat credit left: ${a.credit.left === null ? "not read yet" : usd(a.credit.left)}${a.credit.ends ? `, until ${dayName(a.credit.ends).replace(/^\w+ /, "")}` : ""}`] : []), ...(a.advice ? [`<b>My advice</b>: ${esc(a.advice)}`] : [])];
+}
 export function dayMessage(d: Day, v: Visitors, head: string, todo: Todo | null): Out {
   const sum = (f: (s: DayStore) => number) => d.stores.reduce((n, s) => n + f(s), 0), orders = sum((s) => s.orders), delivered = sum((s) => s.delivered), lines = todo ? todoLines(todo) : [];
   return { text: [`<b>${head}</b>`, ...d.stores.map((s) => dayLine(s, v)), ...(orders + delivered ? [`<b>All</b>: ${many(orders, "order")}, ${delivered} delivered, ${usd(sum((s) => s.profit_usd))} profit`] : []), ...(v ? [] : ["Visitors are not available just now."]),
-    ...(todo ? ["", ...(lines.length ? ["<b>To do</b>", ...lines.map((x, i) => `${i + 1}. ${x}`)] : ["Nothing to do today."])] : [])].join("\n") };
+    ...(d.ads ? ["", ...adsLines(d.ads)] : []), ...(todo ? ["", ...(lines.length ? ["<b>To do</b>", ...lines.map((x, i) => `${i + 1}. ${x}`)] : ["Nothing to do today."])] : [])].join("\n") };
 }
 
 // ---- answers to commands ------------------------------------------------------------------------------------------------
@@ -150,17 +177,25 @@ export function stockMessage(s: { store: string; last_sync: string | null; max_h
     return `<b>${store(x.store)}</b>: ${x.shown} shown, ${x.out} out of stock${x.gone ? `, ${x.gone} gone from Taager` : ""}${x.old ? `, ${x.old} waiting for a sync` : ""}. ${left === null ? "Never synced." : left <= 0 ? "Sync now: products are hiding." : `Sync within ${many(left, "hour")}.`}`;
   })].join("\n") };
 }
-export function productMessage(market: Market, fact: ProductFact, freeFrom: number | null): Out {
-  const d = productDetails(market, fact, freeFrom), r = d.row;
+export function productMessage(market: Market, fact: ProductFact, freeFrom: number | null, ctx: RowContext = {}): Out {
+  const d = productDetails(market, fact, freeFrom, ctx), r = d.row;
   return { text: [`<b>${esc(r.title)}</b>`, `${store(market)}, Taager ${esc(r.taager_id)}`, `Price ${usd(r.price)}, delivery ${r.delivery ? usd(r.delivery) : "free"}`, r.profit === null ? "Profit unknown: Taager shows no cost." : `Profit ${usd(r.profit)} when delivered`, `Stock at Taager: ${esc(r.stock)}`, `Last 30 days: ${many(r.views, "view")}, ${many(r.orders, "order")}`,
     r.shown ? "On sale." : `Not on sale: ${esc(r.hidden_why ?? "hidden")}`, ...(r.shown ? [r.our_url ?? ""] : [])].filter(Boolean).join("\n") };
 }
 
 // ---- after a button -----------------------------------------------------------------------------------------------------
-export type Pressed = { state: "stranger" | "unknown" | "open" | "ask" | "done" | "already" | "expired"; type?: string; store?: string; subject?: string; choices?: Choice[]; choice?: string; label?: string; ask?: string; at?: string; via?: string };
+export type Pressed = { state: "stranger" | "unknown" | "open" | "ask" | "done" | "already" | "expired"; type?: string; store?: string; subject?: string; choices?: Choice[]; choice?: string; label?: string; ask?: string; at?: string; via?: string; note?: string | null };
+const NOTE: Record<string, string> = {
+  ok: "The ad is being switched on inside your limits.", clicked: "Thank you, I count it from now.", posting: "I post it now, or send you the files here.", declined: "But this ad was already refused.", unknown: "But I no longer know this ad.", not_higher: "But it already runs at this budget or higher.", under_platform_minimum: "But the platform does not accept a budget this small.",
+  ad_rule: "But the product no longer passes the ad rule, so nothing was started.", not_an_ad_video: "But this video is not made for ads, so nothing was started.", one_change_a_day: "But this product already had its one change today. I ask again tomorrow.", over_first_budget: "But that is above the first budget, so nothing changed.", over_30_percent: "But that is more than 30% in one day, so nothing changed.", over_double: "But it stays under double until deliveries prove it.",
+  no_room_store: "But this country starts small until its first orders are right in Taager, and today's small amount is used.", order_right: "Thank you.", orders_right: "Thank you. Enough orders are right: this country now follows your normal limits.", order_wrong_noted: "I stopped all ads for this country. Tell Claude which part is wrong. Switch ordering off for this country too, until it is put right.",
+  no_room_day: "But your daily limit has no room, so nothing was spent.", no_room_month: "But your monthly limit has no room, so nothing was spent.", test_differs: "But the two openings are no longer the same in price, offer or budget, so the test would prove nothing. Nothing was started.", test_running: "But a test of its openings is still running. I ask again when it is decided.",
+  no_room_credit: "But the free credit has no room, so nothing was spent.",
+};
+const noted = (n: string | null | undefined): string => (!n || n === "no" ? "" : " " + (NOTE[n] ?? `But it cannot start: ${stopWhy(n).replace(/^./, (c) => c.toLowerCase())} Nothing was spent.`));
 export function outcome(p: Pressed): string {
   if (p.state === "expired" || p.state === "unknown" || p.state === "open") return `These buttons are too old. Nothing was changed.${p.type === "order_held" ? " Type orders for new ones." : p.type === "customer_message" ? " Type messages for new ones." : ""}`;
   const who = p.via === "admin" ? "in the admin page" : p.via ? "by you" : "by the waiting rule";
   if (p.state === "already") return `Already decided: ${p.label}, ${who}${p.at ? ", " + when(p.at) : ""}.`;
-  return `✓ ${p.label}, by you, ${when(p.at!)}.${p.choice === "later" ? " I will write again tomorrow at 9:00." : p.type === "hide_product" ? " You can show it again in the admin page." : ""}`;
+  return `✓ ${p.label}, by you, ${when(p.at!)}.${noted(p.note)}${p.choice === "later" ? " I will write again tomorrow at 9:00." : p.type === "hide_product" ? " You can show it again in the admin page." : ""}`;
 }

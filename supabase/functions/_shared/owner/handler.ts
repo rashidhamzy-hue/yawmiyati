@@ -3,7 +3,7 @@
 import { MARKETS, isMarket, type Market } from "../brain/markets.ts";
 import { before, periodOf, readTraffic, riyadhDate, type PosthogEnv, type Traffic } from "./traffic.ts";
 import { buildAnalytics, type AdCosts, type Analytics, type OrderFacts } from "./analytics.ts";
-import { productDetails, productPage, productsCsv, selectRows, storeRows, SORTS, VIEWS, type OfferType, type ProductQuery, type ProductRow, type StoreFacts } from "./products.ts";
+import { adLevels, productDetails, productPage, productsCsv, selectRows, storeRows, SORTS, VIEWS, type OfferType, type ProductQuery, type ProductRow, type StoreFacts } from "./products.ts";
 import { alertMail, sendMail, type AlertItem } from "./alert.ts";
 
 export type Rpc = <T>(fn: string, args: Record<string, unknown>) => Promise<T>;
@@ -47,8 +47,9 @@ export async function products(d: OwnerDeps, b: Body) {
 export async function product(d: OwnerDeps, b: Body) {
   const s = b["store"]; if (!isMarket(s) || typeof b["id"] !== "string") throw new OwnerError("invalid", 400);
   const f = await facts(d, s), row = f.rows.find((r) => r.id === b["id"]); if (!row) throw new OwnerError("not_found", 404);
-  return productDetails(s, row, f.free_from);
+  return productDetails(s, row, f.free_from, { per_usd: f.per_usd, ad_stop: f.ad_stop });
 }
+export async function levels(d: OwnerDeps) { return { stores: (await eachStore(ALL, (s) => facts(d, s))).map(adLevels) }; }
 export async function exportCsv(d: OwnerDeps, b: Body): Promise<string> { return productsCsv(selectRows((await eachStore(storesOf(b["store"]), (s) => facts(d, s))).flatMap(storeRows), queryOf(b))); }
 
 const KEEP_MINUTES = { 1: 15, 7: 60, 30: 60 } as const;

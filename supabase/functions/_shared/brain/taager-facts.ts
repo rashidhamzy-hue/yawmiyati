@@ -292,7 +292,10 @@ export async function loadMarket(db: Reader, market: Market): Promise<{ m: Marke
       "taager_market_facts", `select=fact_key,value,decision,summary,source_path,source_read_at,changed_at,previous_value&market=eq.${market}&is_current=eq.true&limit=40`);
     const stored: StoredFact[] = rows.map((r) => ({ key: r.fact_key, value: r.value, decision: r.decision, summary: r.summary, source_path: r.source_path, source_read_at: r.source_read_at, changed_at: r.changed_at, previous_value: r.previous_value }));
     const guards = (await db.select<Guards>("store_commerce_facts", `select=delivery_fee_minor,vat_added_profit_bps,refusal_charge_minor&store_code=eq.${market}`))[0] ?? null;
-    return { m: marketFromGuards(MARKETS[market], stored, guards), stored };
+    // Only what the owner reads: a rate that cannot be read leaves the figures at the price rate, and stops nothing.
+    const rate = Number(await db.select<{ per_usd: number }>("reporting_rates", `select=per_usd&store_code=eq.${market}`).then((r) => r[0]?.per_usd, () => 0));
+    const m = marketFromGuards(MARKETS[market], stored, guards);
+    return { m: rate > 0 ? { ...m, reportPerUsd: rate } : m, stored };
   } catch (e) {
     // Session 8: this used to fall back without a word. The built-in figures are the same ones the store was planned
     // with, so work goes on, but the fallback is SAID: the daily brief lists it as a failed step and every price

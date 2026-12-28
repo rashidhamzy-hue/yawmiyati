@@ -21,6 +21,8 @@ export type MarketFacts = {
   defaultDeliveryRateBps: number;
   /** Approximate units of local currency per 1 USD, for thresholds and cost reporting only (assumption). */
   perUsd: number;
+  /** The dollar rate the owner reads (reporting_rates). Never used for a price or a floor. */
+  reportPerUsd?: number;
   /** Least profit per delivered order in US dollars when the market sets its own (Saudi: 5, owner, 3 Dec 2026); absent = the general floor. */
   marginFloorUsd?: number;
   /** Since 29 Nov 2026 every store is written in the same standard Arabic (docs/ARABIC-STYLE.md); kept as a field because store-facts JSON and prompts carry it. */
@@ -78,9 +80,16 @@ export function minorToDecimal(minor: number, digits: number): string {
   return sign + whole + (frac ? "." + frac : "");
 }
 
+/**
+ * The same market with the rate dollars are REPORTED at (reporting_rates, owner, 28 Dec 2026): for figures the owner reads and
+ * for ad decisions. `perUsd` of MARKETS sets prices and floors; never pass the result of this to a pricing function.
+ */
+export const reported = (m: MarketFacts, perUsd: number | null | undefined): MarketFacts => (typeof perUsd === "number" && perUsd > 0 ? { ...m, perUsd } : m);
 export function minorToUsd(minor: number, m: MarketFacts): number {
   return minor / 10 ** m.minorDigits / m.perUsd;
 }
+/** Dollars for the owner's eyes: at the reporting rate when it is known. */
+export const minorToReportUsd = (minor: number, m: MarketFacts): number => minorToUsd(minor, reported(m, m.reportPerUsd));
 export function usdToMinor(usd: number, m: MarketFacts): number {
   return Math.round(usd * m.perUsd * 10 ** m.minorDigits);
 }

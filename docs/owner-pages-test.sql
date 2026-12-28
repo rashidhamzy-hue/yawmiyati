@@ -47,7 +47,7 @@ begin
  if j->>'full_sync_at' is null then raise exception 'full sync time'; end if;
  select v into x from jsonb_array_elements(j->'rows') v where v->>'sku' = 'OPT1';
  if (x->>'cost_minor')::int <> 7000 or (x->>'minimum_minor')::int <> 14000 or x->>'taager_id' <> '980001' or x->>'stock' <> 'more_than_50' or (x->>'orderable')::boolean is not true or x ? 'gone' or x ? 'hidden'
-   or jsonb_array_length(x->'shops') <> 1 or (x->'quantity'->0->>'price_minor')::int <> 30000 or (x->>'orders')::int <> 2 then raise exception 'facts of one product: %', x; end if;
+   or (select count(*) from jsonb_array_elements(x->'shops') q where q->>'match' = 'exact') <> 1 or (x->'quantity'->0->>'price_minor')::int <> 30000 or (x->>'orders')::int <> 2 or (x->>'stock_low')::int <> 50 or (j->>'per_usd')::numeric <> 0.3845 then raise exception 'facts of one product: %', x; end if;
  select v into x from jsonb_array_elements(j->'rows') v where v->>'sku' = 'OPT3';
  if (x->>'gone')::boolean is not true or x->>'hidden' <> 'missing_from_catalogue' then raise exception 'a product Taager dropped: %', x; end if;
 

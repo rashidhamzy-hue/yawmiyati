@@ -83,10 +83,10 @@ async function onText(d: ChannelDeps, user: number, typed: string): Promise<Out[
   if (alone && word === "stock") return [say.stockMessage(await read(d, user, "stock"), d.now())];
   if (word === "product" && (alone || /^\d+$/.test(rest.join("")))) {
     const id = Number(rest.join("")); if (!Number.isSafeInteger(id) || id <= 0) return [{ text: "Type the Taager ID after it, for example: product 12345" }];
-    const found = (await read<{ store: Market; free_from: number | null; rows: ProductFact[] }[]>(d, user, "product", { id })).flatMap((s) => s.rows.map((f) => ({ s, f })));
+    const found = (await read<{ store: Market; free_from: number | null; per_usd?: number; rows: ProductFact[] }[]>(d, user, "product", { id })).flatMap((s) => s.rows.map((f) => ({ s, f })));
     if (!found.length) return [{ text: `No store has a product with the Taager ID ${id}.` }];
     return Promise.all(found.slice(0, 6).map(async ({ s, f }) => {
-      const out = say.productMessage(s.store, f, s.free_from), k = f.hidden && f.hidden !== "out_of_stock" ? null : await d.rpc<say.Buttons | null>("owner_channel_open", { p_user: user, p_what: "hide", p_listing: f.id });
+      const out = say.productMessage(s.store, f, s.free_from, { per_usd: s.per_usd }), k = f.hidden && f.hidden !== "out_of_stock" ? null : await d.rpc<say.Buttons | null>("owner_channel_open", { p_user: user, p_what: "hide", p_listing: f.id });
       return k ? { ...out, buttons: say.buttons(k)! } : out;
     }));
   }
@@ -102,8 +102,8 @@ async function question(d: ChannelDeps, user: number, line: string): Promise<Out
   if (await take(1) !== "ok") return { text: `${QUESTION_NO[refused] ?? QUESTION_NO["off"]}${refused === "limit" ? "" : "\n\n" + say.HELP.text}` };
   const id = /\b\d{4,9}\b/.exec(line)?.[0], yesterday = new Date(d.now() + 3 * HOUR - DAY).toISOString().slice(0, 10);
   const [today, before, todo, stores, stock, orders, product] = await Promise.all([read(d, user, "day"), read(d, user, "day", { day: yesterday }), read(d, user, "todo"), read(d, user, "stores"), read(d, user, "stock"), read(d, user, "orders"),
-    id ? read<{ store: Market; free_from: number | null; rows: ProductFact[] }[]>(d, user, "product", { id: Number(id) }) : null]);
-  const figures = { now: new Date(d.now()).toISOString(), today, yesterday: before, visitors_today: await visitors(d, new Date(d.now() + 3 * HOUR).toISOString().slice(0, 10)), to_do: todo, stores, stock, orders, ...(product ? { product: product.flatMap((s) => s.rows.map((f) => say.productMessage(s.store, f, s.free_from).text)) } : {}) };
+    id ? read<{ store: Market; free_from: number | null; per_usd?: number; rows: ProductFact[] }[]>(d, user, "product", { id: Number(id) }) : null]);
+  const figures = { now: new Date(d.now()).toISOString(), today, yesterday: before, visitors_today: await visitors(d, new Date(d.now() + 3 * HOUR).toISOString().slice(0, 10)), to_do: todo, stores, stock, orders, ...(product ? { product: product.flatMap((s) => s.rows.map((f) => say.productMessage(s.store, f, s.free_from, { per_usd: s.per_usd }).text)) } : {}) };
   return { text: esc(await askQuestion(line, figures, { apiKey: d.aiKey!, fetch: d.fetch, take, settle: (r, s) => d.rpc("owner_question_settle", { p_reserved: r + 1, p_spent: s }) })) };
 }
 
@@ -183,7 +183,7 @@ export async function deliver(d: ChannelDeps, seconds = 45): Promise<{ sent: num
       // A summary that cannot be put together yet waits; it is never sent half empty.
       const out = i.kind === "summary" ? await summary(d, String(i.payload["day"])).catch(() => null) : say.render(i);
       if (!out) { await done(null, null, "summary_not_ready", 300); failed++; continue; }
-      const a = await d.tg!.send(i.chat, out);
+      const file = i.kind === "social_file" ? i.payload["file"] : null, a = typeof file === "string" ? await d.tg!.sendFile(i.chat, file, out.text) : await d.tg!.send(i.chat, out);
       if (a.ok) { await done(i.chat, a.result.message_id, null); sent++; await sleep(d, 60); continue; }
       failed++;
       const wait = a.code === 403 ? 3600 : a.wait; await done(null, null, a.error, wait);

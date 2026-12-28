@@ -9,7 +9,7 @@ export type { Channel };
 
 export type OrderSource = { source: string; medium: string; campaign: string; paid_click: string; orders: number; delivered: number; refused: number; confirmed: number; answered: number; days: number; no_cost: number; profit_usd: number };
 export type OrderFacts = { store: Market; ordering?: boolean; sources: OrderSource[]; products: { slug: string; orders: number; delivered: number; profit_usd: number | null }[]; last_read: string | null };
-export type AdCosts = { store: Market; target_usd: number | null; spend: { id: string; channel: Channel; campaign: string; ad: string | null; day_from: string; day_to: string; amount_usd: number }[] };
+export type AdCosts = { store: Market; target_usd: number | null; spend: { id: string; channel: Channel; campaign: string; ad: string | null; day_from: string; day_to: string; amount_usd: number; /** Read from the platform by the ads system, not typed. */ auto?: boolean }[] };
 
 /** Where a visit or an order came from, from the source the store saved. "ig" is Instagram: Meta. */
 export function channelOf(source: string): Channel {
@@ -20,7 +20,8 @@ export function channelOf(source: string): Channel {
   if (/google/.test(s)) return "google";
   return s === "" || s === "direct" ? "direct" : "other";
 }
-export const isAd = (r: { medium: string; paid_click: string }): boolean => r.paid_click !== "" || /^(paid|cpc|ppc|ads?|paid[_ -]?social|paidsocial)$/.test(r.medium);
+/** Facebook adds its click id to our free posts too: a link we marked "organic" is never an ad. */
+export const isAd = (r: { medium: string; paid_click: string }): boolean => r.medium !== "organic" && (r.paid_click !== "" || /^(paid|cpc|ppc|ads?|paid[_ -]?social|paidsocial)$/.test(r.medium));
 
 export type Line = { orders: number; delivered: number; refused: number; profit: number };
 export type Metric = { now: number; before: number };

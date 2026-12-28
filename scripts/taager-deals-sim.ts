@@ -83,8 +83,8 @@ function block(s: Market, list: P[], from: number, broken = false) {
   }
   return { market: s, country: COUNTRY[s], mode: "full", started_at: at(from), finished_at: at(from + 0.01), complete: !broken, listing, details, alternatives: {}, errors: broken ? [{ page: 2, status: "network" }] : [] };
 }
-const file = (list: P[], from: number, broken = false) => ({ source: "taager-merchant-sync", version: 8, created_at: at(from), countries: STORES.map((s) => block(s, list, from, broken)),
-  sections: Object.fromEntries(STORES.map((s) => [s, { best_seller: { skus: [sku(s, "DOWN"), ...(from > -5 ? [sku(s, "SALE")] : [])], read_at: at(from) }, "list:weekend-offers": { skus: [sku(s, "SALE"), sku(s, "OTHER")], read_at: at(from) } }])),
+const file = (list: P[], from: number, broken = false) => ({ source: "taager-merchant-sync", version: 9, created_at: at(from), countries: STORES.map((s) => block(s, list, from, broken)),
+  sections: Object.fromEntries(STORES.map((s) => [s, { best_seller: { skus: [sku(s, "DOWN"), ...(from > -5 ? [sku(s, "SALE")] : [])], read_at: at(from) }, "list:weekend-offers": { skus: [sku(s, "SALE"), sku(s, "OTHER")], read_at: at(from) }, "list:offers": { state: "read", pages: 2, complete: true, prices: {}, skus: [sku(s, "SALE"), sku(s, "DOWN")], read_at: at(from) }, "list:second-in-placement": { state: s === "om" ? "missing" : "empty", complete: true, skus: [], read_at: at(from) } }])),
   places: Object.fromEntries(STORES.map((s) => [s, [{ path: `/${s}/explore/products/weekend-offers`, kind: "offers", name: "عروض نهاية الأسبوع", products: 2 }, { path: `/${s}/login/token`, kind: "page", name: "no", products: 0 }]])) });
 const send = async (f: ReturnType<typeof file>) => Promise.all(parseTaagerFile(f as never).map(async (b) => {
   const who = await owner(b.market), request = asOwner(who), client = taagerImportClient("https://sim.example", "k", "t", request), pages = taagerPagesClient("https://sim.example", "k", "t", request);

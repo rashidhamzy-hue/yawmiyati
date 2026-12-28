@@ -20,6 +20,15 @@ describe("the deal list", () => {
     expect(out[0]!.reasons[0]).toBe("on sale at Taager");
     expect(out.every((d) => d.reasons.length > 0)).toBe(true);
   });
+  it("puts Taager's limited time offers and quantity discounts before everything else", () => {
+    const out = rankDeals([D("star", { video: true, stock_per_day: 5, confirmation: 0.9, delivery: 0.9, lists: { best_seller: 1 } }), D("timed", { lists: { "list:offers": 4 } }), D("several", { better_tiers: true, lists: { "list:discount-on-quantities": 2 } }), D("dearer", { lists: { "list:discount-on-quantities": 1 } })], sa, facts, now);
+    expect(new Set(out.slice(0, 2).map((d) => d.listing_id))).toEqual(new Set(["timed", "several"]));
+    expect(out[2]!.listing_id).toBe("star");
+    expect(out.find((d) => d.listing_id === "timed")!.reasons).toContain("in Taager's limited time offers");
+    // In the list, but several pieces do not cost less each: no reason and no better place.
+    expect(out[3]!.listing_id).toBe("dearer"); expect(out[3]!.reasons.join()).not.toContain("several");
+    expect(out.every((d) => !("first" in d))).toBe(true);
+  });
   it("never lists what is over 1.30x the market or earns under the floor", () => {
     expect(rankDeals([D("dear", { market_door_minor: 14000 }), D("thin", { cost_minor: 14500 })], sa, facts, now)).toEqual([]);
   });
@@ -60,6 +69,12 @@ describe("what the sync button brings", () => {
     expect(got).toEqual([{ market: "sa", places: [place("/sa/عروض")] }]);
     expect(preparePlaces({ countries: [] })).toEqual([]);
   });
+  it("keeps how a fixed list was read, and the price of several pieces apart from the price of one", () => {
+    const [got] = prepareSections({ sections: { eg: { "list:discount-on-quantities": { state: "read", pages: 3, complete: true, read_at: "2026-12-28T08:00:00Z", skus: ["E1", "E2"], prices: { E1: { one: 180, sale: null, second: null, tiers: [[2, 180], [1, 5], ["x", 1]] }, OTHER: { one: 1 }, E2: { one: -4 } } }, "list:offers": { state: "missing", skus: [] }, featured: { state: "read", skus: [] } } } });
+    expect(got!.sections["list:discount-on-quantities"]).toEqual({ skus: ["E1", "E2"], read_at: "2026-12-28T08:00:00Z", state: "read", pages: 3, complete: true, prices: { E1: { one: 180, sale: null, second: null, tiers: [[2, 180]] }, E2: { one: null, sale: null, second: null, tiers: [] } } });
+    expect(got!.sections["list:offers"]).toMatchObject({ skus: [], state: "missing" });
+    expect(got!.sections.featured!.state).toBe("failed");
+  });
   it("treats a repeated or older file as nothing to do", () => {
     expect(syncNotNeeded(Error("Import failed: already_imported"))).toBe("already_imported");
     expect(syncNotNeeded(Error("Import failed: older_than_last_sync"))).toBe("older_than_last_sync");
@@ -76,6 +91,12 @@ describe("the message after a sync", () => {
     const t = syncMessage({ stores: [{ store: "sa", all: {}, ours: {}, hidden: {} }], deals: [] }).text;
     expect(t).toContain("Nothing changed at Taager.");
     expect(t).not.toContain("?");
+  });
+  it("tells in one line what differs from Taager's lists, and that a country has no such page", () => {
+    const t = syncMessage({ stores: [{ store: "sa", lists: { state: { "list:offers": "read" }, diff: { "offers:no_sale_here": 3, "quantity:other_price": 1 } } }, { store: "om", lists: { state: { "list:offers": "missing" }, diff: { "offers:no_sale_here": 1 } } }], deals: [] }).text;
+    expect(t).toContain("<b>Taager's lists</b>: 4 in its offers without a sale price here, 1 with another price than ours.");
+    expect(t).toContain("No such page at Taager: offers in Oman.");
+    expect(syncMessage({ stores: [{ store: "sa", lists: { state: { "list:offers": "read" }, diff: {} } }], deals: [] }).text).not.toContain("lists");
   });
   it("names a store whose work did not finish", () => {
     expect(syncMessage({ stores: [{ store: "eg", failed: true }], deals: [] }).text).toContain("did not finish in Egypt");

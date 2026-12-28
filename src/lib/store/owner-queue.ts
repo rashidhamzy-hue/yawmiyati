@@ -2,7 +2,8 @@
 // same two buttons: new products (page preview, price and profit in US dollars), the day's proposed additions, products
 // to retire, price changes, quantity deals and sets, daily offers and Taager rule changes. Pure functions: the page
 // reads the lists, this file turns them into cards and says which decision call each card needs.
-import { MARKETS, minorToDecimal, minorToUsd } from "../../../supabase/functions/_shared/brain/markets";
+import { reportUsd } from "./reporting-rate";
+import { MARKETS, minorToDecimal } from "../../../supabase/functions/_shared/brain/markets";
 import type { BrainItem, DailyBrief, RepriceProposal } from "./brain-client";
 import { isProductMediaId, productMediaPath } from "./product-media";
 import { DAILY_OFFER_PROBLEMS, OFFER_PROBLEMS, type OwnerDailyOffer, type OwnerOffer } from "./offers-client";
@@ -65,7 +66,7 @@ type Decision = { price_minor?: number; profit_delivered_minor?: number; margin_
 export function buildQueue(i: QueueInput): QueueCard[] {
   const m = MARKETS[i.market];
   const local = (minor: number | null | undefined) => (typeof minor === "number" ? `${minorToDecimal(minor, m.minorDigits)} ${m.currency}` : "—");
-  const usd = (minor: number | null | undefined) => (typeof minor === "number" ? round2(minorToUsd(minor, m)) : null);
+  const usd = (minor: number | null | undefined) => (typeof minor === "number" ? round2(reportUsd(minor, i.market)) : null);
   const cards: QueueCard[] = [];
   const base = { warning: null, canApprove: true, approveLabel: "Approve", rejectLabel: "Reject", costUsd: null, preview: null, priceUsd: null, profitUsd: null, profitLabel: "profit per delivered order" } as const;
 

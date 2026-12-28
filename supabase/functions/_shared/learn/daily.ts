@@ -6,7 +6,7 @@ import { basePrice, feeShown, styleBelow } from "../pricing/delivered.ts";
 import { deliveredOn } from "../pricing/switch.ts";
 import { chooseFlexible, savedLevel, type LevelAnswer, type LevelCase } from "../pricing/profit-level.ts";
 import type { FlexibleReason, ProfitLevel } from "../pricing/offer-rules.ts";
-import { minorToDecimal, minorToUsd, type Market, type MarketFacts } from "../brain/markets.ts";
+import { minorToDecimal, minorToReportUsd, type Market, type MarketFacts } from "../brain/markets.ts";
 import type { Db } from "../brain/db.ts";
 import { decidePrice, floorMinor, netPerDelivered, reprice, usableEvidence, type CompetitorEvidence, type DatedEvidence } from "../brain/economics.ts";
 import { decimalToMinor } from "../brain/markets.ts";
@@ -196,7 +196,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
       const fresh = typeof o.meta["taager_created_at"] === "string" && now - Date.parse(String(o.meta["taager_created_at"])) < 30 * 86_400_000;
       const src = rows.find((x) => x.sku === o.sku);
       const moving = Number(src?.stock_per_day ?? 0);
-      add.push({ sku: o.sku, product_id: o.product_id, title: o.title, margin_pct: price.margin_on_price_pct ?? null, profit_usd: Math.round(minorToUsd(price.profit_delivered_minor ?? 0, m) * 100) / 100,
+      add.push({ sku: o.sku, product_id: o.product_id, title: o.title, margin_pct: price.margin_on_price_pct ?? null, profit_usd: Math.round(minorToReportUsd(price.profit_delivered_minor ?? 0, m) * 100) / 100,
         why: [fresh ? "new at Taager this month" : null, moving >= 3 ? `about ${Math.round(moving)} pieces a day leaving Taager's stock` : null, `section: ${cat}`, `${o.images.length} pictures${o.videos.length ? " and a video" : ""}`,
           `about ${price.margin_on_price_pct}% margin before shop research`].filter(Boolean).join("; ") + "." });
     }

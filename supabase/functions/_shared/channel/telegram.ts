@@ -26,6 +26,11 @@ export function telegram(token: string, f: typeof fetch = fetch) {
       // A text Telegram cannot format is still delivered, without the bold.
       return !a.ok && a.code === 400 && /parse|entit/i.test(a.error) ? call("sendMessage", { ...body, text: plain(m.text) }) : a;
     },
+    /** A picture or a video by its address, ready to save and post. Telegram fetches at most 20 MB itself; a bigger file arrives as a link. */
+    async sendFile(chat: number, file: string, text: string): Promise<Answer<{ message_id: number }>> {
+      const photo = /\.(jpe?g|png|webp)(\?|$)/i.test(file), a = await call<{ message_id: number }>(photo ? "sendPhoto" : "sendVideo", { chat_id: chat, [photo ? "photo" : "video"]: file, caption: text, parse_mode: "HTML" });
+      return !a.ok && a.code === 400 ? this.send(chat, { text: `${text}\n\nFile: ${esc(file)}` }) : a;
+    },
     /** Same text with something added at the end: `entities` keeps the bold of the first part. */
     edit: (chat: number, id: number, text: string, entities: Entity[] | undefined, buttons?: Button[][]) => call("editMessageText", { chat_id: chat, message_id: id, text, ...(entities?.length ? { entities } : {}), ...NO_PREVIEW, ...keyboard(buttons) }),
     toast: (id: string, text?: string) => call("answerCallbackQuery", { callback_query_id: id, ...(text ? { text: text.slice(0, 190) } : {}) }),

@@ -2,9 +2,11 @@
 // with the reasons. It feeds the daily offers now and the ads and social media system next.
 // Who may be on it is the database's decision (brain_deal_allowed): shown, featured, its main picture approved, at the normal
 // profit, not nearly out. This file only leaves out what is clearly dearer than the market, and puts the rest in order.
+// What Taager itself pushes goes first (owner, 28 Dec 2026): a sale we hold, its limited time offers, its quantity discounts where
+// several pieces really cost less each. Within that group, and after it, the points decide.
 // Pure functions, integer minor units, no I/O. `figures` holds profit: owner and service role only, never public.
 import { cutRange, dailyProfit, type DailyFacts } from "./daily-offers.ts";
-import { minorToUsd, type MarketFacts } from "./markets.ts";
+import { minorToReportUsd, type MarketFacts } from "./markets.ts";
 
 export type DealInput = {
   listing_id: string; title: string; category: string | null; price_minor: number; cost_minor: number; floor_minor: number | null; price_since?: string | null;
@@ -22,7 +24,7 @@ const share = (v: number | null) => (typeof v === "number" && v > 0 ? Math.min(1
 const DAY = 86_400_000;
 
 export function rankDeals(rows: DealInput[], m: MarketFacts, f: DailyFacts, now: number): Deal[] {
-  const out: (Deal & { title: string })[] = [];
+  const out: (Deal & { title: string; first: boolean })[] = [];
   for (const r of rows) {
     if (!Number.isSafeInteger(r.price_minor) || !Number.isSafeInteger(r.cost_minor) || r.price_minor <= 0 || r.cost_minor <= 0) continue;
     const market = r.market_door_minor && r.market_door_minor > 0 ? r.door_minor / r.market_door_minor : null;
@@ -43,12 +45,14 @@ export function rankDeals(rows: DealInput[], m: MarketFacts, f: DailyFacts, now:
     add(conf === null || del === null ? 4 : clamp((conf * del) / 0.6, 1) * 12, conf !== null && del !== null && conf * del >= 0.45 && `${Math.round(conf * 100)}% confirmed and ${Math.round(del * 100)}% delivered at Taager`);
     add(r.stock_per_day >= 3 ? 6 : r.stock_per_day >= 1 ? 3 : 0, r.stock_per_day >= 3 && "selling fast at Taager");
     add(r.stock_low !== null && r.stock_low >= 100 ? 4 : 1, r.stock_low !== null && r.stock_low >= 100 && "plenty in stock");
-    const offers = Object.keys(r.lists).find((k) => /offer|sale|deal|discount|campaign|promo/.test(k));
-    if (r.lists["best_seller"]) add(5, "a Taager best seller"); else if (offers) add(4, "in a Taager offers list"); else if (r.lists["featured"]) add(3, "featured by Taager");
+    const timed = !!r.lists["list:offers"], several = !!r.lists["list:discount-on-quantities"] && r.better_tiers;
+    const offers = Object.keys(r.lists).find((k) => k !== "list:discount-on-quantities" && /offer|sale|deal|discount|campaign|promo/.test(k));
+    if (timed && !r.sale) add(8, "in Taager's limited time offers"); else if (several && !cheaper) add(8, "cheaper at Taager for several pieces");
+    if (r.lists["best_seller"]) add(5, "a Taager best seller"); else if (offers && !timed) add(4, "in a Taager offers list"); else if (r.lists["featured"]) add(3, "featured by Taager");
     if (r.video) add(4, "has a video");
     if (has("new_product") || has("back_in_stock")) add(2, has("new_product") ? "new at Taager" : "back in stock");
-    out.push({ listing_id: r.listing_id, title: r.title, score: Math.round(score * 10) / 10, reasons, figures: { profit_usd: Math.round(minorToUsd(profit, m) * 100) / 100, saving_pct: Math.round(saving * 1000) / 10,
+    out.push({ first: !!r.sale || timed || several, listing_id: r.listing_id, title: r.title, score: Math.round(score * 10) / 10, reasons, figures: { profit_usd: Math.round(minorToReportUsd(profit, m) * 100) / 100, saving_pct: Math.round(saving * 1000) / 10,
       market_pct: market === null ? null : Math.round(market * 100), confirmation_pct: conf === null ? null : Math.round(conf * 100), delivery_pct: del === null ? null : Math.round(del * 100), taager_sale: !!r.sale, video: r.video } });
   }
-  return out.sort((a, b) => b.score - a.score || a.listing_id.localeCompare(b.listing_id)).map(({ title: _t, ...d }) => d);
+  return out.sort((a, b) => Number(b.first) - Number(a.first) || b.score - a.score || a.listing_id.localeCompare(b.listing_id)).map(({ title: _t, first: _f, ...d }) => d);
 }
