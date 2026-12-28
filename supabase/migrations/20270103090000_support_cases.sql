@@ -27,6 +27,11 @@ select pg_temp.swap('public.order_status_next(text, text)', $o$    when 'returne
     when 'returned' then case when p_to in ('refused', 'cancelled')$n$);
 select pg_temp.swap('public.order_tracking_status_guard()', $o$'refused','returned')$o$, $n$'refused','returned','lost')$n$, 4);
 select pg_temp.swap('public.order_tracking_status_guard()', $o$'returned','unreachable','cancelled')$o$, $n$'returned','unreachable','cancelled','lost')$n$);
+-- The order site is read again and again. What it said before the owner corrected an order never undoes the correction; only news does.
+select pg_temp.swap('public.order_tracking_status_guard()', $o$      v_applied := v_verdict in ('forward', 'as_refused');$o$, $n$      if v_verdict in ('forward', 'as_refused') and exists (select 1 from public.order_status_events e where e.store_code = new.store_code and e.woo_order_id = new.woo_order_id and e.source = 'owner' and e.applied and e.at >= v_at) then
+        v_status := v_old; v_verdict := 'late';
+      end if;
+      v_applied := v_verdict in ('forward', 'as_refused');$n$);
 select pg_temp.swap('public.brain_order_status_correct(text, text, text, text)', $o$'unreachable','cancelled')$o$, $n$'unreachable','cancelled','lost')$n$);
 select pg_temp.swap('public.brain_order_status_map_set(text, text, text)', $o$'unreachable','cancelled')$o$, $n$'unreachable','cancelled','lost')$n$);
 select pg_temp.swap('public.public_order_status(text, text, uuid)', $o$when 'cancelled' then array['confirmed', 'cancelled']$o$, $n$when 'lost' then array['confirmed', 'shipped', 'lost'] when 'cancelled' then array['confirmed', 'cancelled']$n$);
@@ -52,7 +57,7 @@ insert into public.support_rules(kind, title, first_hours, urgent, buttons, what
   ('complaint',    'Complaint',                      12, false, 'plain',  'Answer the customer.'),
   ('person',       'Wants a person',                 24, false, 'plain',  'Answer the customer.'),
   ('other',        'Question',                       24, false, 'plain',  'Answer the customer.'),
-  ('not_sent',     'Order did not reach Taager',     1,  true,  'desk',   'Tell Claude today. The customer thinks the order is placed.'),
+  ('not_sent',     'Order did not reach Taager',     1,  true,  'desk',   'Tell Claude today. The customer was asked to try again and may have given up.'),
   ('held',         'Held order still not decided',   24, false, 'desk',   'Type orders, or decide it in the admin page.'),
   ('stuck',        'No news since the order',        24, false, 'parcel', 'Ask Taager: confirmed, cancelled, or never answered?'),
   ('no_news',      'Order news stopped',             12, false, 'desk',   'The order site brings no news any more. Tell Claude.'),
@@ -202,6 +207,8 @@ begin
       v_amount := case p_step when 'paid_all' then o.total_minor when 'paid_products' then o.subtotal_minor else p_amount_minor end;
       if v_amount is null or v_amount <= 0 or (o.order_number is not null and v_amount + coalesce((select sum(x.refund_minor) from public.support_cases x where x.store_code = c.store_code and x.order_number = c.order_number and x.id <> c.id), 0) > o.total_minor) then return 'no_amount'; end if;
       v_out := 'refunded'; v_said := 'Money is with the customer';
+      -- Paid for, never arrived, paid back: from now on the order is what it was, a lost parcel.
+      if c.kind = 'lost_parcel' and t.status = 'delivered' then perform public.brain_order_status_correct(c.store_code, c.order_number, 'lost', 'Never arrived and paid back, case ' || c.number); end if;
     when 'no_refund' then v_out := 'no_refund'; v_said := 'No refund is due';
     when 'solved' then v_out := 'solved'; v_said := 'Solved';
   end case;
@@ -251,7 +258,8 @@ begin
   -- What has not left yet is not said twice.
   if exists (select 1 from public.owner_channel_outbox o where o.dedupe like 'case:' || c.id || ':%' and o.sent_at is null) and not p_urgent then return; end if;
   select m.id into v_message from public.customer_messages m where m.case_id = c.id order by m.created_at desc, m.id limit 1;
-  select r.urgent or p_urgent into v_urgent from public.support_rules r where r.kind = c.kind;
+  -- Fire, smoke, a shock, an injury: at any hour of the night.
+  select r.urgent or p_urgent or exists (select 1 from public.customer_messages m where m.case_id = c.id and m.done_at is null and translate(m.message, 'أإآ', 'ااا') ~* 'حريق|حرق|احترق|انفجر|دخان|شرار|صعق|كهربني|كهربتني|مستشف|انجرح|جرحني|تسمم|fire|burn|smoke|explod|shock|injur|hospital') into v_urgent from public.support_rules r where r.kind = c.kind;
   v_action := public.owner_action_new(p_now, public.support_buttons(c.kind, c.state), c.store_code, c.number, jsonb_build_object('case', c.id));
   v_id := public.owner_channel_put(p_now, 'case', c.store_code, 'case:' || c.id || ':' || (c.times_told + 1), public.support_card(c, p_now) || jsonb_build_object('why', p_why), v_urgent, v_action, v_message);
   if (select x.email_enabled from public.owner_channel x) and p_why in ('new', 'news') then
@@ -329,8 +337,13 @@ begin
 end $$;
 
 /* What Taager owes for orders delivered more than ten days ago, in dollars; 0 or less when it is all written down as received. */
+create function public.support_paid_back(p_store text, p_woo_order_id bigint) returns boolean language sql stable security definer set search_path = '' as $$
+  -- The products' whole price went back to the customer: nothing was earned on this order.
+  select exists (select 1 from public.store_orders o where o.store_code = p_store and o.connector_order_id = p_woo_order_id
+    and o.subtotal_minor <= (select sum(c.refund_minor) from public.support_cases c where c.store_code = o.store_code and c.order_number = o.order_number))
+$$;
 create function public.support_owed(p_store text, p_now timestamptz) returns numeric language sql stable security definer set search_path = '' as $$
-  select round(coalesce((select sum(t.profit_minor) from public.order_tracking t where t.store_code = p_store and t.status = 'delivered' and t.delivered_at < p_now - interval '10 days'), 0) / (power(10::numeric, s.minor_digits) * public.reporting_per_usd(p_store)), 2)
+  select round(coalesce((select sum(t.profit_minor) from public.order_tracking t where t.store_code = p_store and t.status = 'delivered' and t.delivered_at < p_now - interval '10 days' and not public.support_paid_back(t.store_code, t.woo_order_id)), 0) / (power(10::numeric, s.minor_digits) * public.reporting_per_usd(p_store)), 2)
        - coalesce((select sum(p.amount_usd) from public.owner_payouts p where p.store_code = p_store), 0) - 0.5 from public.stores s where s.code = p_store
 $$;
 
@@ -366,7 +379,7 @@ begin
       'on_way_orders', x.on_way, 'on_way_usd', x.on_way_usd, 'earned_usd', x.earned_usd, 'received_usd', p.all_usd, 'received_30_usd', p.month_usd, 'expected_usd', greatest(x.earned_usd - p.all_usd, 0), 'last_payout', p.last_day, 'no_cost', x.no_cost,
       'refunds_open', (select count(*) from public.support_cases c where c.store_code = s.code and c.state = 'refund'), 'refunds_open_usd', (select coalesce(round(sum(o.total_minor) / v_unit, 2), 0) from public.support_cases c join public.store_orders o on (o.store_code, o.order_number) = (c.store_code, c.order_number) where c.store_code = s.code and c.state = 'refund'),
       'last_sync', (select max(b.completed_at) from public.taager_sync_batches b where b.market = s.code and b.completed_at is not null))
-      from (select count(*) filter (where t.status in ('confirmed', 'shipped')) as on_way, coalesce(round(sum(t.profit_minor) filter (where t.status in ('confirmed', 'shipped')) / v_unit, 2), 0) as on_way_usd, coalesce(round(sum(t.profit_minor) filter (where t.status = 'delivered') / v_unit, 2), 0) as earned_usd,
+      from (select count(*) filter (where t.status in ('confirmed', 'shipped')) as on_way, coalesce(round(sum(t.profit_minor) filter (where t.status in ('confirmed', 'shipped')) / v_unit, 2), 0) as on_way_usd, coalesce(round(sum(t.profit_minor) filter (where t.status = 'delivered' and not public.support_paid_back(t.store_code, t.woo_order_id)) / v_unit, 2), 0) as earned_usd,
               count(*) filter (where t.status in ('delivered', 'confirmed', 'shipped') and t.profit_minor is null) as no_cost from public.order_tracking t where t.store_code = s.code) x,
            (select coalesce(sum(z.amount_usd), 0) as all_usd, coalesce(sum(z.amount_usd) filter (where z.day > (p_now at time zone 'Asia/Beirut')::date - 30), 0) as month_usd, max(z.day) as last_day from public.owner_payouts z where z.store_code = s.code) p);
   end loop;

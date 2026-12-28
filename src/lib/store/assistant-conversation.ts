@@ -45,6 +45,11 @@ export async function converse(typed:string,market:MarketCode,before:Conversatio
  const lost=local.text===copy.dontKnow||!local.products.length&&local.intent==="products"&&(raw.match(/\p{L}{2,}/gu)??[]).length>=6;
  const options=lost?problemOptions(market):local.options??(ruleOptions(market,local.person).length?ruleOptions(market,local.person):undefined);
  const toForm=!!local.person&&await d.formOn(),direct=toForm&&(local.intent==="human"||local.person==="person"||local.person==="complaint");
+ // Asked for a person and already said why: that is the case, nobody writes it twice in a form.
+ if(direct&&(raw.match(/\p{L}{2,}/gu)??[]).length>=7){
+  const p=await supportAnswer("@person","",market,{...before.talk,wrote:raw},d);
+  if(p)return {support:true,local:null,conversation:{ctx,talk:p.talk},message:{role:"assistant",text:p.text,support:true,...(p.options?{options:p.options}:{}),...(p.links?{links:p.links}:{})}};
+ }
  return {support:false,local,conversation:lost?{ctx:nextContext(ctx,question,local),talk:{...before.talk,wrote:raw}}:conversation(local),message:{role:"assistant",text:direct?copy.personForm:local.text,products:local.products,links:direct?[]:local.links,
   ...(toForm?{person:local.person!,formOpen:direct||local.person==="damaged"}:{}),...(options&&!direct?{options}:{}),...(local.compare?{compare:local.compare}:{}),...(local.addSlug?{addSlug:local.addSlug}:{})}};
 }

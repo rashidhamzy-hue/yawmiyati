@@ -7,6 +7,19 @@
 const fold1=(t:string)=>t.replace(/[أإآ]/g,"ا").replace(/ة/g,"ه").replace(/ى/g,"ي");
 /** English phrases first (longest first), then single words. */
 const ENGLISH:readonly [RegExp,string][]=[
+ // Second unseen set (28 Dec 2026). What is wanted first, so that «a lunch box that doesn't leak» is not a broken parcel.
+ [/\bthat (?:does ?n.?t|do ?n.?t|wo ?n.?t|never) \w+\b|\b(?:fix|repair) (?:a |my )?(?:cracked|broken) \w+/g," "],
+[/\b(?:says?|marked|shows?) (?:completed|handed over)\b/g," مسجل انه وصل "],[/\bnever got (?:anything|it)\b|\bnobody at home\b/g," ما استلمت "],[/\bi ordered (?:a |an )?[\w ]{2,24} (?:and|but) (?:i )?(?:got|received) (?:a |an )?\w+/g," وصلني غير اللي طلبته "],
+ [/\bif it does ?n.?t fit\b/g," لو ما ناسبني هل اقدر ارجع "],[/\btook \d+\b.{0,30}\b(?:but|page|site|said)\b|\bthe difference back\b/g," اخذ مني زياده "],[/\bhad no (?:charger|screws|cable|remote|manual)\b/g," وصلني ناقص "],
+ [/\bhanded (?:over )?to (?:the )?(?:customer|me|recipient)\b/g," مسجل انه وصل "],[/\bi have nothing\b|\bnobody (?:gave|handed)\b/g," ما استلمت "],
+ [/\bshould i keep waiting\b|\byou (?:guys )?(?:said|promised) (?:it (?:would|will) (?:come|arrive) )?(?:on |by )?(?:mon|tues|wednes|thurs|fri|satur|sun|to)\w*day\b/g," لسه ما وصل طلبي "],
+ [/\b(?:typed|wrote|put|gave|entered)\b.{0,14}\bwrong\b.{0,20}\b(?:number|address|name|phone)\b/g," كتبت الرقم غلط "],
+ [/\bmissed (?:a |your |the )?call\b|\bring me back\b|\bcall me (?:back|again)\b/g," ما لحقت ارد "],[/\b(?:nobody|no one|noone) (?:has )?(?:phoned|called|rang|contacted)(?: me)?\b/g," محد اتصل علي "],
+ [/\byou (?:guys )?(?:have )?(?:sent|gave) me the\b|\beven though i (?:picked|ordered|chose|asked)\b/g," وصلني غير اللي طلبته "],
+ [/\bonly \d+ (?:in|inside|of)\b|\bordered (?:two|three|four|\d+)\b.{0,20}\bgot (?:only )?(?:one|two|\d+)\b|\b(?:is|was)n.?t (?:in )?(?:there|the box|the bag)\b/g," وصلني ناقص "],
+ [/\b(?:driver|courier)\b.{0,20}\b(?:took|charged|asked)\b.{0,20}\bmore\b/g," اخذ مني زياده "],[/\bnot what i (?:imagined|expected)\b|\bsend (?:it|this) back\b/g," ارجع طلبي "],
+ [/\b(?:worked|was) (?:fine|ok|great|well)\b.{0,40}\b(?:now|then|but)\b.{0,40}\b(?:n.?t|not|stopped|clicks|dead)\b|\bstopped (?:turning on|charging|heating|spinning|working)\b/g," بعد شهر وقف ما يشتغل "],
+ [/\bspark(?:ed|ing)\b|\bburn(?:ed|t)\b(?! out)|\bblisters?\b|\bbleeding\b/g," كهربني "],[/\bif i refuse\b|\brefuse the (?:parcel|package|order)\b/g," لو رفضت الاستلام "],[/\bif it breaks\b/g," لو خرب هل عليه ضمان "],
  [/\bnot what (?:i|we) (?:ordered|asked for|bought)\b|\bsent (?:me )?(?:the )?wrong\b/g," وصلني غير اللي طلبته "],[/\b(?:still |been )waiting\b|\b(?:its|it's|it is) (?:been )?(?:day )?\d+ days?\b/g," لسه ما وصل طلبي "],[/\b(?:do ?n'?t|do not|stop) (?:ship|send|deliver)(?:ing)?(?: it| this)?\b|\bordered twice\b|\bchanged my mind\b/g," الغي طلبي "],
  [/\btake (?:it|this|them) back\b/g," ارجع طلبي "],[/\b(?:charged me|overcharged|charged (?:twice|extra|more)|paid (?:extra|too much|more than))\b/g," اخذ مني زياده "],[/\b(?:big )?cracks?\b|\bleak(?:s|ing)?\b|\bsnapped\b|\bdented\b/g," وصلني مكسور "],[/\b(?:bought|purchased)\b.{0,40}\b(?:from (?:you|u)|months? ago|last (?:year|summer|month))\b/g," اشتريت منكم من شهر "],[/\b(?:does ?n[o']?t|wo?n'?t|not) (?:hold(?:ing)?|charge|charging|turn on|start|heat|spin)\b/g," ما يشتغل "],[/\bin(?:side)? (?:the|a) box\b.{0,10}\bnot\b/g," ناقص "],
  [/\b(?:where(?:'?s| is| are)|track|status of|what(?:'?s| is) (?:happening|going on) with)\b.{0,12}\b(?:order|parcel|package|delivery|shipment|stuff)\b/g," وين طلبي "],[/\b(?:order|package|parcel) status\b/g," وين طلبي "],
@@ -28,6 +41,7 @@ const ENGLISH:readonly [RegExp,string][]=[
 ];
 /** Arabic in Latin letters, one word at a time: digits stand for letters (2 ء, 3 ع, 5 خ, 6 ط, 7 ح, 8 ق, 9 ص). */
 const ARABIZI:readonly [RegExp,string][]=[
+ [/^m[ae]?stal[ae]mt?e?sh$/,"ما استلمت"],[/^maktoo?b$|^msagg?[ae]l$/,"مكتوب"],[/^delivered$/,"انه وصل"],[/^shipment$|^sha7na$/,"الشحنه"],[/^tishteghil$|^t[ie]?sht[ae]?gh[ae]?l$|^yisht[ae]?gh[ae]?l$/,"تشتغل"],[/^law$|^lw$/,"لو"],[/^2abl$|^qabl$|^gabl$/,"قبل"],
  [/^arqa+m$|^ar2am$/,"ارقام"],[/^(?:el|al|il)?-?zaba+ye?n$/,"الزباين"],[/^asma2?$/,"اسماء"],[/^twas+lo+n$|^tewas+lo+$/,"توصلون"],[/^b[ae]?da+l$/,"بدل"],[/^talba?$|^6alba?$/,"طلبت"],[/^gal[iy]$|^jan[iy]$/,"جالي"],[/^da$/,"ده"],[/^elly$|^ill?i$|^elli$/,"اللي"],[/^sora$|^soora$/,"الصوره"],
  [/^(?:w[ea]*i?[ei]?n|wayn|fe+n|fein|fain|wen)$/,"وين"],[/^(?:t|6)[ae]?l[ae]?b[iey]*(?:t[iy])?$/,"طلبي"],[/^(?:el|al|il)?-?(?:t|6)[ae]?l[ae]?b(?:ey+a|iya)?$/,"الطلب"],[/^(?:el|al|il)?-?[o]?order[iy]?$/,"طلبي"],
  [/^m[ae]?w[eai]s[ae]?l(?:sh|ni|nish)?$|^mawasal\w*$/,"ما وصل"],[/^w[ei]?[sS][ae]?l(?:ni|t?ni|et|ny)?$|^wasal\w*$/,"وصلني"],[/^y[uoe]?w[ae]?s[ae]?l\w*$|^b?[yt]iws[ae]l\w*$|^yo+s[ae]l\w*$|^hayews\w*$/,"يوصل"],[/^(?:el|al|il)?-?taws[ie]+l$|^to+s[ie]+l$|^tawseel$/,"التوصيل"],

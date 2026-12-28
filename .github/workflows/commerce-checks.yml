@@ -58,7 +58,7 @@ jobs:
       - run: scripts/local-db/run.sh up
       - name: Rollback-only SQL tests
         run: |
-          for t in taager-changes ai-job-lifecycle autopilot blacklist-order-quality brain-commerce-v2 brain-product-extras brain-publish catalog-draft catalog-release cod-orders daily-loop daily-offers kids-section market-evidence order-tracking-scorecards page-layout pricing-band public-catalog-search shopping-assistant-budget store-offers taager-info-pages whatsapp-assistant server-runner-budget model-trials owner-home owner-pages owner-channel standing-offers-minimum public-snapshot owner-test-orders gone-from-taager publish-guard offers-core set-piece-names store-check weak-photos-last quantity-deal-rule quantity-tiers reseller-evidence claude-decisions photo-captions revise-page brain-unpause live-offers-stay claude-publish price-audit background-calls product-families daily-offers-by-rules bigger-deal-follows offers-by-rules folded-pack-moves snapshot-page-text-soft retire-listing reprices-by-rules s22-prepared-publish gallery-add same-product-twice snapshot-holds colour-choice store-check-noise taager-sections taager-partial-read deal-step bundle-pieces snapshot-per-store snapshot-one-store-at-a-time s9-floor-offers-colours twin-check amount-check nightly-checks studio-restore housekeeping singles-only order-status-tracking order-status-lookup offer-system pricing-ladder product-page-status order-safety ads-core ads-stock taager-categories taager-bundle-stock; do
+          for t in taager-changes ai-job-lifecycle autopilot blacklist-order-quality brain-commerce-v2 brain-product-extras brain-publish catalog-draft catalog-release cod-orders daily-loop daily-offers kids-section market-evidence order-tracking-scorecards page-layout pricing-band public-catalog-search shopping-assistant-budget store-offers taager-info-pages whatsapp-assistant server-runner-budget model-trials owner-home owner-pages owner-channel standing-offers-minimum public-snapshot owner-test-orders gone-from-taager publish-guard offers-core set-piece-names store-check weak-photos-last quantity-deal-rule quantity-tiers reseller-evidence claude-decisions photo-captions revise-page brain-unpause live-offers-stay claude-publish price-audit background-calls product-families daily-offers-by-rules bigger-deal-follows offers-by-rules folded-pack-moves snapshot-page-text-soft retire-listing reprices-by-rules s22-prepared-publish gallery-add same-product-twice snapshot-holds colour-choice store-check-noise taager-sections taager-partial-read deal-step bundle-pieces snapshot-per-store snapshot-one-store-at-a-time s9-floor-offers-colours twin-check amount-check nightly-checks studio-restore housekeeping singles-only order-status-tracking order-status-lookup offer-system pricing-ladder product-page-status order-safety ads-core ads-stock taager-categories taager-bundle-stock support-cases; do
             scripts/local-db/run.sh test "$t"
           done
       # The owner's Telegram bot, its real code against the real database functions, with a pretend Telegram: wrong account,
@@ -95,6 +95,19 @@ jobs:
       - run: bun scripts/ads-month-sim.ts
       - name: One change at Taager, in every place of every store, and never a mix when a step fails
         run: bun scripts/one-change-sim.ts --table
+  # 100 pretend orders in the five stores, from the first question to the end: the real helper, order code, message form and
+  # Telegram bot against the real database functions. Every order must end in a known state with the right words and money.
+  order-journeys:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.14"
+      - run: scripts/local-db/run.sh up
+      - run: bun install --frozen-lockfile
+      - run: bun scripts/order-journey-sim.ts
   # The owner's two Taager buttons in a real browser against a pretend taager.com (28 Dec 2026): the login dies, a tab closes,
   # categories and lists, and nothing is ever added twice.
   taager-buttons:

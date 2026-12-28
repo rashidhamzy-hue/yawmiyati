@@ -107,13 +107,26 @@ begin
  -- 9. Money: what is on its way, expected, received; a payment nobody wrote down becomes a case.
  update public.support_cases set state = 'closed', closed_at = noon, outcome = 'solved' where state <> 'closed';
  update public.order_tracking set delivered_at = noon - interval '11 days' where woo_order_id = 7003; perform public.support_watch(noon + interval '3 hours');
+ if exists (select 1 from public.support_cases where kind = 'payout' and state <> 'closed') then raise exception 'profit expected for an order whose products were paid back'; end if;
+ update public.support_cases set refund_minor = null, refunded_at = null, outcome = 'solved' where order_number = 'SA-1000003'; perform public.support_watch(noon + interval '3 hours');
  if (select count(*) from public.support_cases where kind = 'payout' and store_code = 'sa' and state <> 'closed') <> 1 then raise exception 'no payout case'; end if;
  select e.value into x from jsonb_array_elements(public.owner_desk(noon)->'stores') e where e.value->>'store' = 'sa'; if (x->>'expected_usd')::numeric not between 7.5 and 8.5 or (x->>'on_way_orders')::int <> 1 then raise exception 'money: %', x; end if;
  if not public.owner_payout_write('sa', (x->>'expected_usd')::numeric, current_date) or not public.owner_payout_note(7, 'ae', 5, noon) then raise exception 'writing a payment'; end if;
  begin perform public.owner_payout_write('sa', 0, current_date); raise exception 'a payment of nothing'; exception when invalid_parameter_value then null; end;
  select e.value into x from jsonb_array_elements(public.owner_desk(noon)->'stores') e where e.value->>'store' = 'sa'; if (x->>'expected_usd')::numeric <> 0 or (x->>'received_usd')::numeric = 0 then raise exception 'received: %', x; end if;
  perform public.support_watch(noon + interval '4 hours'); if exists (select 1 from public.support_cases where kind = 'payout' and store_code = 'sa' and state <> 'closed') then raise exception 'the payout case stays open'; end if;
+ -- What the order site said before the owner corrected an order does not undo it; news does.
+ perform public.brain_order_status_correct('sa', 'SA-1000003', 'lost', 'made up for the test');
+ perform public.order_status_report('sa', 7003, 'completed', now() - interval '2 days'); if (select o.status from public.order_tracking o where o.woo_order_id = 7003) <> 'lost' then raise exception 'an old report undid the owner'; end if;
+ perform public.order_status_report('sa', 7003, 'completed', now() + interval '1 hour'); if (select o.status from public.order_tracking o where o.woo_order_id = 7003) <> 'delivered' then raise exception 'news after a correction is lost'; end if;
  if jsonb_typeof(public.owner_desk_more(noon)->'returns') <> 'array' or jsonb_typeof(public.owner_desk_more(noon)->'nearly_out') <> 'array' then raise exception 'the lists'; end if;
+
+ -- A dangerous product is told at any hour, a scratched one in the morning.
+ delete from public.owner_channel_outbox; delete from public.customer_messages; delete from public.support_cases;
+ perform public.customer_case_save('ae', gen_random_uuid(), 'الشاحن انفجر وطلع منه دخان', '+971500000021', 'phone', null, 'damaged', repeat('1', 64), repeat('2', 64), null, noon + interval '14 hours');
+ perform public.customer_case_save('ae', gen_random_uuid(), 'المنتج فيه خدش', '+971500000022', 'phone', null, 'damaged', repeat('3', 64), repeat('4', 64), null, noon + interval '14 hours');
+ perform public.support_tick(noon + interval '14 hours 1 minute');
+ if (select count(*) from public.owner_channel_outbox where message_id is not null and kind = 'case' and send_after <= noon + interval '14 hours 2 minutes') <> 1 or (select count(*) from public.owner_channel_outbox where message_id is not null and kind = 'case') <> 2 then raise exception 'danger at night: %', (select jsonb_agg(jsonb_build_object('at', send_after)) from public.owner_channel_outbox); end if;
 
  -- 10. A flood: at most 12 single cases an hour, the rest counted in one message, none marked as told.
  delete from public.owner_channel_outbox; delete from public.support_cases; update public.store_orders set status = 'refused';
