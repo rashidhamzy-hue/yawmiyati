@@ -13,6 +13,7 @@ import { floorMinor, profitDelivered, undeliveredCostPerDelivered } from "./econ
 import { titleOverlap } from "./taager-economics.ts";
 import { DELIVERY_FEE, FREE_DELIVERY_FROM, MAX_SAVING_BPS, ORDER_MIN_MARGIN_BPS, hasFreeDelivery } from "../pricing/offer-rules.ts";
 import { styleBelow } from "../pricing/delivered.ts";
+import type { SmartRole } from "../pricing/smart.ts";
 import type { MarketFacts } from "./markets.ts";
 
 export type PairListing = {
@@ -21,6 +22,8 @@ export type PairListing = {
   second_price_minor?: number | null; second_cost_minor?: number | null;
   /** Off the shelves only because it earns little alone: never the main product. */
   thin?: boolean;
+  /** Smart pricing (pricing/smart.ts): an add-on is a second product, never the main one. */
+  role?: SmartRole | null;
 };
 
 /** What a product is. The words must begin the title's head; `in`: only products of these sections. */
@@ -158,7 +161,7 @@ export function pairProposals(listings: PairListing[], m: MarketFacts, opts: { w
   type Option = PairProposal & { a: string; b: string; points: number };
   const all: Option[] = [];
   for (const a of singles) {
-    if (a.thin) continue;
+    if (a.thin || (m.smart && a.role === "add_on")) continue;
     const kind = pairKind(a.title, a.category);
     for (const [i, want] of (kind ? PAIRS[kind] ?? [] : []).entries()) for (const [n, b] of (seconds.get(want) ?? []).entries()) {
       // The second product is the smaller purchase.
