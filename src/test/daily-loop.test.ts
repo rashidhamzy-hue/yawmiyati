@@ -2,7 +2,7 @@ import {pairSlug} from "../../supabase/functions/_shared/brain/pairs";
 import {describe,expect,it} from "vitest";
 import type {Db} from "../../supabase/functions/_shared/brain/db.ts";
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets.ts";
-import {applyRepriceRules,changedOffers,offerChunks,proposeStandingOffers,runDaily} from "../../supabase/functions/_shared/learn/daily.ts";
+import {applyRepriceRules,changedOffers,offerChunks,proposeStandingOffers,runDaily,runDailyChecks} from "../../supabase/functions/_shared/learn/daily.ts";
 import {FIXTURE_WOO_ORDERS} from "../../supabase/functions/_shared/learn/fixtures/woo-orders.ts";
 import {EMPTY_COUNTS} from "../../supabase/functions/_shared/learn/scorecard.ts";
 import {loadMarket} from "../../supabase/functions/_shared/brain/taager-facts.ts";
@@ -103,14 +103,27 @@ describe("the brain's daily loop",()=>{
   await runDaily(deps(full.db));
   expect(full.calls.some(c=>c.fn==="brain_daily_offers_topup"||c.fn==="brain_daily_offer_inputs_day")).toBe(false);
  });
- it("always saves the brief: a late check that finds no time is a red line, not a lost night (29 Dec 2026)",async()=>{
-  const A=listing("a","SKU-A"),{db,saved}=fakeDb({listings:[A],windows:[win(A)]} as never),health:any[]=[],ask=db.rpc.bind(db);
-  const slow={...db,insert:async(t:string,row:unknown)=>{if(t==="brain_health")health.push(row);return [];},
-   rpc:async(fn:string,args:any)=>fn==="store_check_core"?new Promise(()=>{}):ask(fn,args)} as unknown as Db;
-  const r=await runDaily(deps(slow,{lateChecksMs:60}));
-  expect(r.steps["store_check"]).toMatch(/^failed: .*no time left/);
-  expect(saved.brief.health.notes.join(" ")).toMatch(/store_check failed/);
-  expect(health[0].ok).toBe(false);
+ it("leaves the store's checks to a second call, which joins the same brief and the same health record (29 Dec 2026)",async()=>{
+  const A=listing("a","SKU-A"),{db,saved,calls}=fakeDb({listings:[A],windows:[win(A)]} as never),rows:any[]=[],read=db.select.bind(db),ask=db.rpc.bind(db);
+  const night={...db,insert:async(t:string,row:any)=>{if(t==="brain_health")rows.push({id:7,...row});return [];},
+   patch:async(t:string,q:string,row:any)=>{expect([t,q]).toEqual(["brain_health","id=eq.7"]);Object.assign(rows[0],row);return [];},
+   select:async(t:string,q:string)=>t==="brain_health"?rows:t==="brain_briefs"?[{brief:saved.brief}]:read(t,q),
+   rpc:async(fn:string,args:any)=>{if(fn!=="brain_brief_merge")return ask(fn,args);Object.assign(saved.brief,args.p_patch);return true;}} as unknown as Db;
+  const names=()=>rows[0].results.map((x:{name:string})=>x.name),checks=["background_calls","store_check","duplicates","main_pictures","integrity","amounts"].map(x=>"nightly "+x);
+  const first=await runDaily(deps(night,{checksLater:true}));
+  expect(first.brief.health.notes.join(" ")).not.toMatch(/Store check/);
+  expect(calls.some(c=>c.fn==="store_check_core")).toBe(false);
+  expect(rows[0].ok).toBe(false); // red until the second call is back
+  expect(names()).toContain("nightly checks");
+  const before=saved.brief.health.notes.length;
+  const steps=await runDailyChecks({db:night,market:"sa"} as never,first.day);
+  expect(Object.keys(steps).sort()).toEqual(checks.map(x=>x.slice(8)).sort());
+  expect(names()).toEqual(expect.arrayContaining([...checks,"nightly price_audit"]));
+  expect(names()).not.toContain("nightly checks");
+  expect(rows).toHaveLength(1);
+  expect(saved.brief.health.notes.length).toBeGreaterThan(before);
+  expect(saved.brief.health.notes.join(" ")).toMatch(/Store check: 1 of 3 products need attention/);
+  expect(saved.brief.health.sync_ok).toBe(true);
  });
  it("leaves a live step of the ladder alone and takes the old 4-piece deal off (26 Dec 2026)",async()=>{
   const A=listing("a","SKU-A");

@@ -27,7 +27,7 @@ import { isMarket, type Market } from "../_shared/brain/markets.ts";
 import { planningBaseBps } from "../_shared/brain/runner.ts";
 import { proposeDailyOffers, withPlanningCost, type DailyInputs } from "../_shared/brain/daily-offers.ts";
 import { reviewLivePages } from "../_shared/brain/page-review.ts";
-import { auditPlanningBps, proposeReprices, proposeStandingOffers, runDaily, runPriceAudit, topUpDailyToday } from "../_shared/learn/daily.ts";
+import { auditPlanningBps, proposeReprices, proposeStandingOffers, runDaily, runDailyChecks, runPriceAudit, topUpDailyToday } from "../_shared/learn/daily.ts";
 import { auditTable } from "../_shared/brain/price-audit.ts";
 import { refreshResellerPrices } from "../_shared/learn/reseller-prices.ts";
 import { contentTrial, reviseFromReviews, step, waitingForBatches } from "../_shared/brain/runner.ts";
@@ -243,14 +243,29 @@ Deno.serve(async (req) => {
       await db.insert("brain_health", { trigger, ok: result.ok, results: result.checks, cost_microusd: result.cost_microusd });
       return json(result, 200);
     }
+    if (body.action === "checks") {
+      // The night's second call: started by "run" below when the brief is saved.
+      if (!byCron) return json({ error: "unauthorized" }, 401);
+      const day = String((body as { day?: unknown }).day ?? "");
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) return json({ error: "day_required" }, 400);
+      return json({ day, steps: await runDailyChecks({ db, market: store }, day) }, 200);
+    }
     const phKey = Deno.env.get("POSTHOG_PERSONAL_API_KEY"), phProject = Deno.env.get("POSTHOG_PROJECT_ID");
+    // The scheduler's run leaves the store's checks to a second call, so each half has its own 150 seconds; the owner's button waits for both.
+    const checksLater = byCron && cronSecret.length >= 24;
     const result = await runDaily({
+      checksLater,
       db, market: store, dialingCode: DIAL[store], anthropicKey,
       woo: wooUrl && wooKey && wooSecret ? { origin: wooUrl, key: wooKey, secret: wooSecret } : null,
       posthog: phKey && phProject ? { host: Deno.env.get("POSTHOG_HOST") ?? "https://us.posthog.com", projectId: phProject, apiKey: phKey } : null,
       phoneHashKey: (Deno.env.get("BLACKLIST_HASH_KEY") ?? "").length >= 32 ? Deno.env.get("BLACKLIST_HASH_KEY")! : null,
       fixtureOrders: fixturesAllowed(Deno.env.get("YAWMIYATI_FIXTURES"), req.url, Deno.env.get("DENO_DEPLOYMENT_ID")) ? FIXTURE_WOO_ORDERS : null,
     });
+    if (checksLater) {
+      const next = fetch(url.replace(/\/$/, "") + "/functions/v1/yawmiyati-daily", { method: "POST", headers: { "content-type": "application/json", "x-cron-secret": cronSecret },
+        body: JSON.stringify({ store, action: "checks", day: result.day }), signal: AbortSignal.timeout(150_000) }).then((r) => r.body?.cancel()).catch(() => {});
+      (globalThis as { EdgeRuntime?: { waitUntil?: (p: Promise<unknown>) => void } }).EdgeRuntime?.waitUntil?.(next);
+    }
     return json({ day: result.day, proposals: result.proposals, steps: result.steps, to_approve: result.brief.to_approve, headline: result.brief.headline }, 200);
   } catch (e) {
     return json({ error: String(e).slice(0, 400) }, 500);
