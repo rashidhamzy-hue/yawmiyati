@@ -65,10 +65,11 @@ select pg_temp.swap('public.order_begin(text, uuid, text, text, text, text, json
   $o$s.checkout_enabled and s.catalog_release_enabled) then$o$, $n$s.checkout_enabled and s.catalog_release_enabled) or public.store_sync_step(p_store) = 'closed' then$n$);
 
 -- ------------------------------------------------------------------ ads
-select pg_temp.swap('public.ads_blocker(public.ad_campaigns, timestamptz)', $o$  if c.listing_id is null then
-    if p.visitors is null$o$, $n$  if public.store_sync_step(c.store_code, p_now) <> 'fresh' then return 'sync_late'; end if;
+-- In the part that waits for no price check (20261231170000): a late store's ads stop with the settings and limits.
+select pg_temp.swap('public.ads_blocker_settings(public.ad_campaigns, timestamptz)', $o$  if c.listing_id is null then
+    select x.state into v_video$o$, $n$  if public.store_sync_step(c.store_code, p_now) <> 'fresh' then return 'sync_late'; end if;
   if c.listing_id is null then
-    if p.visitors is null$n$);
+    select x.state into v_video$n$);
 select pg_temp.swap('public.ads_propose(text, text, uuid[], text[], numeric, text[], text, timestamptz)', $o$cardinality(p_videos) <> cardinality(p_names) then return null; end if;$o$,
   $n$cardinality(p_videos) <> cardinality(p_names) then return null; end if;
   if public.store_sync_step(p_store, p_now) <> 'fresh' then return null; end if;$n$);

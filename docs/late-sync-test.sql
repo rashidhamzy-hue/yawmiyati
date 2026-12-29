@@ -11,8 +11,8 @@ begin
  end loop;
  select user_id into u from public.dashboard_members where store_code = 'sa' limit 1; insert into public.dashboard_members(user_id, store_code) select u, s.code from public.stores s on conflict do nothing;
  perform set_config('request.jwt.claims', jsonb_build_object('sub', u, 'role', 'authenticated')::text, true); perform set_config('request.jwt.claim.sub', u::text, true);
- update public.stores set checkout_enabled = false, catalog_release_enabled = false;
- delete from public.owner_channel_problems; delete from public.owner_channel_outbox; delete from public.owner_channel_shown;
+ update public.stores set checkout_enabled = false, catalog_release_enabled = false where true;
+ delete from public.owner_channel_problems where true; delete from public.owner_channel_outbox where true; delete from public.owner_channel_shown where true;
  perform public.owner_channel_code(repeat('1', 64), 'YawmiyatiBot'); perform public.owner_channel_link(repeat('1', 64), 7, 7, 'Owner');
 
  -- Four products per store: two with plenty, one nearly out, one that the last sync did not read (partial read).
@@ -87,7 +87,7 @@ begin
  end loop;
 
  -- Telegram: each step once per store, however often the check runs; nothing before it; nothing about "lost" products because of it.
- delete from public.owner_channel_outbox; delete from public.owner_channel_problems;
+ delete from public.owner_channel_outbox where true; delete from public.owner_channel_problems where true;
  update public.taager_catalog set synced_at = noon where market in ('sa', 'iq') and sku like 'LATE%';
  for h in 0..23 loop perform public.owner_channel_checks(noon + make_interval(hours => h)); end loop;
  if exists (select 1 from public.owner_channel_outbox where dedupe like 'sync:%') then raise exception 'told too early'; end if;

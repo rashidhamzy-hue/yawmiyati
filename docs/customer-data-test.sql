@@ -22,7 +22,7 @@ do $$ declare v jsonb; b text; a text; begin
   select md5(string_agg(o::text, '' order by o.store_code, o.woo_order_id)) into a from public.order_tracking o;
   if a <> b or (select c.display_name from public.customers c where c.id = '99999999-0000-4000-8000-000000000001') is null then raise exception 'off, but something changed'; end if;
 
-  update public.customer_data_rule set enabled = true;
+  update public.customer_data_rule set enabled = true where true;
   if public.customer_data_due('sa') <> '{9001,9002}' then raise exception 'due: %', public.customer_data_due('sa'); end if;
   if public.customer_data_due('ae') <> '{9001}' then raise exception 'each store on its own'; end if;
   -- The site cleared 9001 only; the caller also claims two that are not due. 9002 stays due, the others are left alone.
