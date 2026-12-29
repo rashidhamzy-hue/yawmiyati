@@ -1,5 +1,5 @@
-# The Taager sync reminder: every hour, read-only, see when each shown store's products will hide (72 hours after its
-# last Taager sync) and remind the owner through one GitHub issue (opens at 24 h left, nudges at 6 h, closes after
+# The Taager sync reminder: every hour, read-only, see when each shown store's ordering will stop (72 hours after its
+# last Taager sync; the pages stay) and remind the owner through one GitHub issue (opens at 24 h left, nudges at 6 h, closes after
 # the sync). See scripts/sync-reminder.mjs. Uses the repository secret SUPABASE_ACCESS_TOKEN for one SELECT.
 name: Taager sync reminder
 on:

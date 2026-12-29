@@ -25,6 +25,8 @@ begin
    (run, k, 990001, 0, 'p', 'single', 'selected', 9, jsonb_build_object('state', 'priced', 'price_minor', case k when 'iq' then 70000000 else 24900 end), jsonb_build_object('title', 'منتج', 'description', 'وصف.', 'image_alt', '["صورة"]'::jsonb, 'category', 'home', 'seo', jsonb_build_object('slug', 'stk-' || k), 'issues', '[]'::jsonb), 'approved');
   perform public.brain_publish_approved(k, run);
  end loop;
+ -- On the real database ordering may open only when Taager's offers are confirmed: confirmed here, inside the test only.
+ update public.taager_offer_trust set state = 'confirmed' where store_code in ('sa', 'iq');
  update public.stores set checkout_enabled = true, catalog_release_enabled = true where code in ('sa', 'iq');
 
  -- 3. A real order over the free amount: the same products and cost earn exactly one delivery fee less than when the shopper pays it.
@@ -71,7 +73,7 @@ begin
  perform public.ads_verdicts_save('iq', (select jsonb_agg(jsonb_build_object('id', listing_id, 'ok', true)) from public.brain_listings where sku = 'STKiq'), t);
  c := public.ads_propose('iq', 'snapchat', array[v2], array['990001-iq-ad-a-v1-snapchat-28dec26'], 5, array['l'], null, t);
  update public.taager_catalog set synced_at = t - interval '25 hours' where sku = 'STKiq';
- e := public.ads_approve(c[1], 5, t); if e <> 'sync_too_old' or exists (select 1 from public.ad_campaigns where id = c[1] and state = 'on') then raise exception 'started without a fresh sync: %', e; end if;
+ e := public.ads_approve(c[1], 5, t); if e <> 'sync_late' or exists (select 1 from public.ad_campaigns where id = c[1] and state = 'on') then raise exception 'started without a fresh sync: %', e; end if;
  update public.taager_catalog set synced_at = t - interval '23 hours' where sku = 'STKiq';
  e := public.ads_approve(c[1], 5, t); if e <> 'ok' then raise exception 'a fresh sync and still not: %', e; end if;
  update public.ad_moves set lease_until = null, next_try_at = t where true;
@@ -79,8 +81,9 @@ begin
  perform public.ads_stock_watch(t + interval '2 hours'); if not exists (select 1 from public.owner_channel_outbox where store_code = 'iq' and dedupe like 'ads:sync:%') then raise exception 'nobody was told to sync'; end if;
  update public.taager_catalog set synced_at = t + interval '1 hour' where sku = 'STKiq'; update public.ad_moves set lease_until = null, next_try_at = t where true;
  j := public.ads_moves_take(t + interval '2 hours'); if j::text not like '%iq-ad-a%' then raise exception 'not handed out after the sync: %', j; end if;
- -- Running, the sync grows old: the ad goes on.
- perform public.ads_watch(t + interval '26 hours'); if (select state from public.ad_campaigns where id = c[1]) <> 'on' then raise exception 'an old sync stopped a running ad: %', (select why from public.ad_campaigns where id = c[1]); end if;
+ -- Running, and 24 hours without a sync: the ad pauses (owner, 28 Dec 2026; late-sync-test.sql has every step).
+ perform public.ads_watch(t + interval '24 hours'); if (select state from public.ad_campaigns where id = c[1]) <> 'on' then raise exception 'paused inside 24 hours'; end if;
+ perform public.ads_watch(t + interval '26 hours'); if (select state || ' ' || why from public.ad_campaigns where id = c[1]) is distinct from 'stopped sync_late' then raise exception 'an old sync and the ad goes on: %', (select state || ' ' || why from public.ad_campaigns where id = c[1]); end if;
  raise notice 'ads stock ok';
 end $$;
 rollback;
