@@ -43,6 +43,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Taager discounts ("proven" switch) | OFF; from the 2 January change it decides re-pricing only |
 | Only Taager's offers | LIVE since 29 Dec 2026 (`docs/handoff/TAAGER-ONLY-OFFERS-2027-01-02.md`). NOT applied, and never without the owner's yes: the three files in `docs/handoff/after-2027-01-02/` |
 | Support cases, returns, refunds, the owner's desk | Merged 29 Dec 2026 (`docs/handoff/SUPPORT-2026-12-28.md`, section 6). The customer form decides whether the helper opens a case; the e-mail copy stays OFF |
+| Smart pricing (built 28 Dec 2026) | OFF in every store (`store_smart_pricing`), migration `20270104090000` applied 29 Dec. Not written yet, so it must stay off: hiding a product the rule cannot price, the cart's choice (`closeTheGap`), the two controls in `/admin` (`docs/handoff/SMART-PRICING.md`, section 5) |
 | Refresh every 20 minutes, migration `20261231160000_snapshot_timing_back.sql` | **ON HOLD, NOT APPLIED (owner, 29 Dec 2026, said again that evening).** The file is on main; never apply it without the owner's yes. An unchanged store is refreshed every 60 minutes; a change still shows within a minute or two. The faster refresh (`20261231200000_refresh_once.sql`) is live since 29 Dec (`docs/handoff/SESSION-24.md`, section 4) |
 
 To resume the paid API when the owner says so: jobs 4, 8, 9 on; `brain_settings.daily_budget_microusd` back to $10 per
@@ -192,14 +193,17 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   A flexible level (US$3 Saudi, US$2 elsewhere) only to come closer to a known market price or to list a product that would stay out: at most 20% of a store's shown
   products, chosen by the nightly step with the reason saved, never an ad candidate. Quantity prices only for products people buy several of (`pricing/quantity-type.ts`).
   The one place for these figures is `supabase/functions/_shared/pricing/offer-rules.ts`.
+- **Smart pricing (owner, 28 Dec 2026, `docs/handoff/SMART-PRICING.md`; where its switch is on it replaces the profit floor per product and the flexible level)**: profit is judged per order; each product has
+  a corridor (at least 12.5% kept, never above the same item at a real shop with delivery, never above double a cost under US$8) and one role (attract, normal, profit, add-on); floors count dollars at `reporting_rates`
+  until the payout rate is proven; a price moves at most 5% a night and one thing changes per product at a time. After any change run `bun scripts/smart-pricing-sim.ts`.
 - Honest wording only: no invented urgency, savings, ratings or reviews; a crossed-out price only if really charged.
 
 **Engineering**
 - Database changes are migrations in `supabase/migrations/`, merged, then applied with the **Staging SQL** workflow
   (a Claude session cannot write to the database directly). A migration that code depends on is applied before that
   code runs; a scheduled job is switched on only after its code is deployed.
-- The nightly loop has 150 seconds a store. Its heavy reads go through `store_read_once` (`_shared/learn/read-once.ts`), which works out costs and offers once; a check that finds no time is a red line
-  (`LATE_CHECKS_MS`) and the brief is saved. Never run Lighthouse, a live check or a Staging SQL test beside a nightly run or a rerun: every read then takes twice as long.
+- The nightly loop is two calls a store, 150 seconds each: prices, offers, audit and brief (`runDaily`), then the store's checks (`runDailyChecks`), which wait for the store's rebuild and add their
+  lines to the same health record; until they are back it is red. Heavy reads go through `store_read_once` (`_shared/learn/read-once.ts`). An API answer that lists rows stops at 1,000: read one jsonb value or filter. Never run Lighthouse, a live check or a Staging SQL test beside a nightly run or a rerun: every read then takes twice as long.
 - Supabase refuses an UPDATE or DELETE without WHERE on every API connection. The practice copy does too (`scripts/local-db/safeupdate.c`), `scripts/check-function-where.py`
   finds them in any function, and what only happens on an API connection is proven on the real database with Staging SQL, kind `proof` (a `*_proof` function that undoes itself).
 - Edit a live page only through `brain_revise_page_core(store, listing, content)`; retire a product only with
@@ -253,6 +257,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Taager's offers only (2 Jan 2027) | `_shared/brain/{pairs,taager-bundles}.ts`, `_shared/pricing/per-piece.ts` and `src/lib/store/piece-price.ts` (the only place for a price per piece or a saving), `PairRow.tsx`, migrations `20270102090000`-`094000`; counts `taager_offer_counts_report(store)`; bundles to prepare `brain_bundle_queue`; a proposed price is checked with `owner_price_check`; after any offer change run `scripts/basket-sim.ts` (no basket may lose) and `one-change-sim.ts`; prepared files in `docs/handoff/after-2027-01-02/` |
 | Ads and social media (28 Dec 2026): ad rule, money limits, tests, videos, posts | `_shared/pricing/ad-rule.ts`, `_shared/ads/`, `yawmiyati-ads` (deployed by hand: workflow "Deploy ads function"), migrations `20261231150000`-`159000`, `Owner{Ads,AdTables}.tsx`; after any change run `scripts/ads-month-sim.ts` (a pretend month: the limit is never passed); stops never wait for a price check: two clocks, `ads_tick` (stops) and `ads_checks` (prices, one store a minute), migration `20261231170000`, test `ads-stops-first`; Creatify steps in `docs/handoff/ADS-CREATIFY.md` |
 | Support cases, returns, refunds, the owner's desk (28 Dec 2026) | migration `20270103090000`, `support-flow.ts`, `assistant-{dialect,conversation}.ts`, `customer-language.ts`, `OwnerDesk.tsx`, `_shared/channel/cases.ts`; every order state, refund flow, Taager's open questions and steps in `docs/handoff/SUPPORT-2026-12-28.md`; after any change to the helper, orders or cases run `scripts/support-eval.ts` (315 talks, 0 untrue, 0 unsafe) and `scripts/order-journey-sim.ts` (100 pretend orders) |
+| Smart pricing | `_shared/pricing/{smart,cart-closer}.ts`, `scripts/smart-pricing-sim.ts` (200,000 baskets; `--input` takes the private answer of `scripts/smart-pricing-export.sql`) |
 | Dollars the owner sees, and ad decisions | `reporting_rates` (Settings), never `MARKETS.perUsd`, which belongs to prices and floors |
 | Older owner page, unlinked fallback `/admin/details` | `src/routes/admin_.details.tsx`, the other files of `src/components/owner/` |
 | Taager's changes and deals (27 Dec 2026; draft, off until its steps are done) | `taager_changes`, `taager_places`, `brain_deals` (migrations `20261231120000`-`122000`), `_shared/brain/deal-list.ts`, `_shared/learn/after-sync.ts`; tested by `scripts/taager-deals-sim.ts` and `scripts/taager-sync-qa.cjs`; steps in `docs/handoff/TAAGER-DEALS-2026-12-27.md` |
