@@ -6,7 +6,7 @@
 const {chromium}=require("playwright"),{spawn}=require("node:child_process"),fs=require("node:fs"),path=require("node:path");
 const base=process.env.QA_BASE_URL||"http://127.0.0.1:4173",out=path.join(process.cwd(),"artifacts","owner-pages");
 const pixel=Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==","base64");
-const STATES=[["products-0","products",0,"before"],["products-1","products",1,"before"],["products-2000","products",2000,"launched"],["analytics-before-launch","analytics",0,"before"],["analytics-30-days","analytics",300,"launched"],["not-ready-products","products",null],["not-ready-analytics","analytics",null]];
+const STATES=[["products-0","products",0,"before"],["products-1","products",1,"before"],["products-2000","products",2000,"launched"],["analytics-before-launch","analytics",0,"before"],["analytics-30-days","analytics",300,"launched"],["settings-off","settings",0,"before"],["settings-on","settings",0,"launched"],["not-ready-settings","settings",null],["not-ready-products","products",null],["not-ready-analytics","analytics",null]];
 (async()=>{
  fs.mkdirSync(out,{recursive:true});
  const mock=spawn("bun",["scripts/owner-pages-mock.ts"],{stdio:["ignore","pipe","inherit"]});
@@ -23,13 +23,23 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
     asked.push(u.pathname.split("/").pop()+":"+route.request().postData());
     // Before the update the function does not exist: the browser's call fails, and the database answers "no such function".
     if(count===null)return u.pathname.startsWith("/functions/")?route.abort("failed"):route.fulfill({status:404,json:{code:"PGRST202"}});
+    if(u.pathname.startsWith("/rest/")){const r=await fetch(`http://127.0.0.1:${port}/rpc/${u.pathname.split("/").pop()}/${when}`);return route.fulfill({json:await r.json()});}
     if(u.pathname!=="/functions/v1/yawmiyati-owner")return route.fulfill({json:null});
     const r=await fetch(`http://127.0.0.1:${port}/${count}/${when}`,{method:"POST",body:route.request().postData()});
     return route.fulfill({status:r.status,contentType:r.headers.get("content-type"),body:Buffer.from(await r.arrayBuffer())});
    });
    await p.route("**/media/p/**",r=>r.fulfill({contentType:"image/png",body:pixel}));
-   await p.goto(base+"/admin/"+page,{waitUntil:"domcontentloaded"});
+   await p.goto(base+(page==="settings"?"/admin":"/admin/"+page),{waitUntil:"domcontentloaded"});
    const shot=n=>p.screenshot({path:path.join(out,`${n}-${w}.png`),fullPage:true}),wide=async n=>{const o=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(o>1)bad(`${n} scrolls sideways by ${o}px`);};
+   if(page==="settings"){
+    await p.locator("summary",{hasText:"Settings"}).click({timeout:30000});
+    if(count===null){await p.getByText("Dollar rates").waitFor({timeout:20000});if(await p.locator("[data-ads-settings],[data-dollar-rates]").count())bad("ads settings are shown before the update");await wide("settings");await p.locator("[data-settings]").screenshot({path:path.join(out,`${name}-${w}.png`)});return;}
+    const ads=p.locator("[data-ads-settings]"),rates=p.locator("[data-dollar-rates]");await ads.waitFor({timeout:20000});await rates.getByText(/of 260 shown/).waitFor({timeout:20000});await wide("settings");
+    const small=await p.evaluate(()=>[...document.querySelectorAll("[data-ads-settings] :is(button,input,select,summary),[data-dollar-rates] :is(button,input)")].filter(e=>e.offsetHeight&&e.offsetHeight<44).map(e=>e.textContent||e.name));if(small.length)bad("targets under 44 px: "+small.join(", "));
+    if(when==="before"&&await ads.locator("[data-ads-limit] input").evaluateAll(all=>all.some(i=>i.value)))bad("an amount is filled in before the owner gave one");
+    await ads.screenshot({path:path.join(out,`${name}-ads-${w}.png`)});if(when==="launched")await rates.screenshot({path:path.join(out,`${name}-rates-${w}.png`)});
+    if(asked.some(x=>/^(owner_ads_set:|owner_rate_set|brain_set)/.test(x)))bad("the page wrote without being asked");return;
+   }
    if(count===null){await p.getByText("Available after Tuesday's update.").waitFor({timeout:20000});await wide("page");await shot(name);return;}
    if(page==="products"){
     await p.locator("[data-total]").filter({hasText:/^[\d,]+ products?/}).waitFor({timeout:30000});
@@ -55,12 +65,12 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
     const advice=await p.locator("[data-advice] li").count();if(advice<1||advice>3)bad(advice+" sentences at the top (1 to 3)");
     const text=await p.locator("[data-owner-analytics]").innerText();
     if(when==="before"&&/\$\d/.test(text))bad("money is shown before launch");
-    if(when==="launched"){for(const x of ["Stop","Watch","Advertise","Snapchat","Riyadh","سماعات"])if(!text.includes(x)&&x!=="Watch")bad(`"${x}" is missing`);}
+    if(when==="launched"){for(const x of ["Stop","Watch","Advertise","Snapchat","Riyadh","سماعات","Results by product","Results by video"])if(!text.includes(x)&&x!=="Watch")bad(`"${x}" is missing`);}
     if(!(await p.locator("[data-small-print]").count()))bad("no line about cookies and test visits");
     await wide("page");await shot(name);
-    if(when==="launched"){await p.locator("[data-ad-costs] summary").click();await p.getByText("By campaign and by ad").click();await wide("open parts");await shot("analytics-open-parts");}
+    if(when==="launched"){for(const t of ["products","videos"])await p.locator(`[data-ad-table=${t}]`).screenshot({path:path.join(out,`table-${t}-${w}.png`)});await p.locator("[data-ad-costs] summary").click();await p.getByText("By campaign and by ad").click();await wide("open parts");await shot("analytics-open-parts");}
    }
-   if(asked.some(x=>/^(owner_ad|owner_alert_set|brain_set)/.test(x)))bad("the page wrote without being asked");
+   if(asked.some(x=>/^(owner_ad_(spend|target)|owner_ads_set:|owner_rate_set|owner_alert_set|brain_set)/.test(x)))bad("the page wrote without being asked");
    facts.push(`${name} @${w}: ${await p.evaluate(()=>document.documentElement.scrollHeight)}px high`);
   }catch(e){bad(String(e).split("\n").slice(0,3).join(" "));await p.screenshot({path:path.join(out,`FAILED-${name}-${w}.png`)}).catch(()=>{});}
   finally{if(errors.length)bad("page errors: "+errors.join(" | "));await ctx.close();}

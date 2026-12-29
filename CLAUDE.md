@@ -24,7 +24,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
   inside a margin band, writes pages, checks them, builds offers and sets. It works by rules; the model is used only
   for research, page writing and reviews, either through the paid API or, free, through **session mode**.
 - **The nightly loop** (cron, 03:20–03:56 UTC, one store every 4 minutes) needs no AI: re-prices, offers, daily offers,
-  free-delivery days, price audit, store check, order-site check, hiding out-of-stock products, health lines.
+  price audit, store check, order-site check, hiding out-of-stock products, health lines.
 
 ## 2. What is on and what is off (10 Dec 2026)
 
@@ -36,8 +36,11 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Paid Anthropic API | **PAUSED** until the owner says the credit is back (planned 16 Dec). The switch is cron job 4 (`yawmiyati-brain-smoke`) off ⇒ `public.brain_ai_paused()`; jobs 8 and 9 are off too |
 | Product growth | Session mode on the owner's Max plan (`docs/handoff/SESSION-MODE.md`). Scheduled task "Yawmiyati daily product wave" (13:47 Beirut) is **OFF during the session 16 fill** (`docs/handoff/SESSION-16.md`); the fill switches it back on when every store is decided. It switches itself off when a nightly check fails |
 | Assistant's paid answers | OFF (it answers from the store's published facts) |
-| WhatsApp | No number yet (`SUPPORT_WHATSAPP` empty, `WHATSAPP_CONFIRMATIONS = false`) |
+| WhatsApp | No number, and none will be added (owner, 27 Dec 2026): no customer text may promise one. The helper and the message form are the support |
+| Owner's Telegram bot, customer message form | Built, OFF until the steps in `docs/handoff/OWNER-CHANNEL-2026-12-27.md` are done; free questions and the e-mail copy stay OFF after that |
+| Ads and free posts | Built, OFF, every amount empty (empty = no spending). `docs/handoff/ADS-SOCIAL-2026-12-28.md` |
 | Prices with delivery inside («شامل التوصيل») | OFF in every store: `supabase/functions/_shared/pricing/switch.ts`, rules and checklist in `docs/handoff/PRICING-V2.md` (owner, 26 Dec 2026) |
+| Faster store refresh, migration `20261231160000_snapshot_timing_back.sql` | **ON HOLD, NOT APPLIED (owner, 29 Dec 2026).** The file is on main; never apply it until the store refresh is faster **and** the owner says yes. An unchanged store is refreshed every 60 minutes; a change still shows within a minute or two |
 | Taager discounts ("proven" switch) | OFF until a real order proves Taager applies them |
 
 To resume the paid API when the owner says so: jobs 4, 8, 9 on; `brain_settings.daily_budget_microusd` back to $10 per
@@ -115,6 +118,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   approved first picture (`brain_listing_unpause_guard`). No passing supplier photo means the product is
   hidden (`paused.kind = "main_picture"`). A session records the picture it approved in `extras.main_picture_ok`;
   `store_picture_check(store)` must show 0 unapproved.
+  The store itself refuses it (owner, 29 Dec 2026): a product whose first picture is not the approved one is hidden (`picture_not_approved`), however it comes back.
 - **Galleries, sections, page figures** (11 Dec, session 13b): a session records the gallery it looked at
   (`extras.gallery_ok`), the section it confirmed (`section_ok`) and figures read on the supplier's photos
   (`figures_ok`). `store_integrity_check(store)` and the nightly step `integrity` must show 0: no gallery or section
@@ -122,7 +126,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   A product more than 15% dearer at the door than an identical item, with no lower allowed price, is hidden
   (`paused.kind = "market_price"`). **For now (owner, 20 Dec 2026) the limit is 30% (1.30x), as in fill-week rule 1.**
 - Never sold (as of 25 Dec 2026): weapons, tobacco, drones, medicines, supplements with claims, anything that needs a licence, licensed characters, brand
-  look-alikes. Everything else on the older closed lists is open under rule 1 of 25 December.
+  look-alikes. Hemp, hashish, cannabis and CBD in any store, in Taager's text or ours (owner, 29 Dec 2026): `neverSoldPlant` (`selection.ts`) in a build, `never_sold_plant` in the
+  database on every publish and every sync; change both together. Everything else on the older closed lists is open under rule 1 of 25 December.
 - Sections: kids, home, kitchen, beauty, wellness, organize, cleaning, appliances, grooming, tools, car. A section is
   listed only when the store holds 3+ products in it.
   A section without its own photograph (`SECTION_OWN_PHOTO`) is pictured by its best-ranked product, never by another
@@ -166,12 +171,24 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   only after each passes Duet's 1.30x market check. Without that pass the 50% limit holds.
 - The price audit is the judge (`bun scripts/price-audit.ts`, nightly step): after any price work it must show 0 flags.
 - Offers, re-prices and daily offers go live by the rules every night; never ask the owner to approve them.
+- **Ads (owner, 28 Dec 2026)**: Saudi Arabia first, Iraq about three days later without a test order; no samples, no filming; two openings per product, judged by our own delivered orders, never by views or clicks; a new ad or a higher budget needs the owner's tap; stops are automatic; ads never move from a credit to a card.
+- **One offer system (owner, 26 Dec 2026, `docs/handoff/OFFERS-SYSTEM.md`)**: the only offers are one free-delivery amount per store that every product counts towards,
+  the 1/2/3-piece ladder on featured products, sets, and daily price cuts (crossed out only if it was the real price for 30 days). One delivery fee per store (Egypt: 105 EGP). Never again:
+  free-delivery days, "eligible products", per-product free delivery, delivery inside one product's own price, timers, "limited quantity", coupons. `src/test/offer-system.test.tsx` fails if any two places
+  show different figures.
+- **Fixed amounts and levels (owner, 26 Dec 2026 evening, `docs/handoff/OFFERS-FINAL-2026-12-26.md`)**: free delivery from 239 SAR, 159 AED, 24.900 OMR, 999 EGP, 59,000 IQD;
+  no step raises them. Every price, quantity price, set and daily offer keeps at least 12.5% of what the shopper pays; a product that cannot is re-priced or hidden.
+  A flexible level (US$3 Saudi, US$2 elsewhere) only to come closer to a known market price or to list a product that would stay out: at most 20% of a store's shown
+  products, chosen by the nightly step with the reason saved, never an ad candidate. Quantity prices only for products people buy several of (`pricing/quantity-type.ts`).
+  The one place for these figures is `supabase/functions/_shared/pricing/offer-rules.ts`.
 - Honest wording only: no invented urgency, savings, ratings or reviews; a crossed-out price only if really charged.
 
 **Engineering**
 - Database changes are migrations in `supabase/migrations/`, merged, then applied with the **Staging SQL** workflow
   (a Claude session cannot write to the database directly). A migration that code depends on is applied before that
   code runs; a scheduled job is switched on only after its code is deployed.
+- Supabase refuses an UPDATE or DELETE without WHERE on every API connection. The practice copy does too (`scripts/local-db/safeupdate.c`), `scripts/check-function-where.py`
+  finds them in any function, and what only happens on an API connection is proven on the real database with Staging SQL, kind `proof` (a `*_proof` function that undoes itself).
 - Edit a live page only through `brain_revise_page_core(store, listing, content)`; retire a product only with
   `brain_retire_listing(store, listings[], reason)`.
 - After every storefront deploy: workflow "Staging storefront QA (live)", then the Lighthouse staging audit.
@@ -188,10 +205,15 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   and filters, card sizes, how unknown addresses answer and what the sitemaps list. Run it before and after a change to
   the home page, the header, the consent prompt or the cards. The home page's first shelf sits right under the hero; the
   consent prompt is one bar that covers no fixed control (an ordinary block at the top on product, set, cart and order
-  pages on phones, and on the store chooser).
+  pages at every width, and on the store chooser).
 - An address the store does not have answers 404, never 200 with an empty page: an unknown section
-  (`storeSection`), a product the database says it does not have (`loadProductSeo`; a failed read is not a 404), and
+  (`storeSection`), a product that was never on sale (`loadProductSeo`; a failed read is not a 404), and
   anything outside the five stores (the root 404 offers the five stores).
+- A product that is not on sale (owner, 27 Dec 2026, `public_product_status`, `src/lib/store/product-status.ts`): for now = 200, its own page with «غير متوفر حاليًا»,
+  no price, no button, four products in stock, OutOfStock; out for more than 60 days or ended for trade = 301 to a very close product, else 410; off sale for
+  safety, a brand copy or a wrong page = 410 at once, never the old text. A retire reason the database does not recognise counts as the last. The 60 days run only
+  while the store's Taager sync is fresh, so a late sync turns no page into 301, 404 or 410.
+- One fact and one link, once on a page (owner, 27 Dec 2026): `sayOnce` (`src/lib/store/say-once.ts`), `DoorFacts`, and `src/test/said-once.test.tsx`, which fails on a repeat.
 - A page's title, description, robots and share card come from `shareMeta` (`src/lib/seo/share-meta.ts`).
 - Returns, delivery and payment sentences state confirmed facts only (`customer-service-copy.ts`; a window confirmed
   in /admin → Taager's rules reaches the assistant's facts through `policy-facts.ts`; the pages read the dictionary, so
@@ -211,10 +233,16 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Brain: selection, pricing, writer, offers | `supabase/functions/_shared/brain/` |
 | Nightly loop, scorecards, order-site check | `supabase/functions/_shared/learn/` |
 | Orders (off) | `supabase/functions/_shared/order/`, `yawmiyati-order` |
+| Order safety: signs, held orders, robot check (off), refused orders, `order_ad_stops(store)` (27 Dec 2026) | `docs/handoff/ORDER-SAFETY-2026-12-27.md`; exact limits only in the database (`order_safety_rules`), never in this public repository; `scripts/order-safety-sim.ts` (147 cases) after any change to ordering |
 | Owner page `/admin` (one short screen, 26 Dec 2026) | `src/routes/admin.tsx`, `src/components/owner/OwnerSimple.tsx`, `src/lib/store/owner-simple.ts`, checked by `scripts/admin-simple-qa.cjs`; log `docs/handoff/ADMIN-2026-12-26.md` |
 | Owner pages `/admin/analytics` and `/admin/products` (27 Dec 2026) | `src/components/owner/Owner{Analytics,Products,Shell,Switches}.tsx`, server code `supabase/functions/_shared/owner/` and `yawmiyati-owner` (deployed by hand: workflow "Deploy owner pages function"), migration `20261231090000`, checked by `scripts/owner-pages-qa.cjs`; log `docs/handoff/ADMIN-PAGES-2026-12-27.md` |
+| Owner's Telegram bot and customer messages (27 Dec 2026) | `supabase/functions/_shared/channel/`, `yawmiyati-telegram`, `yawmiyati-message` (deployed by hand: workflow "Deploy owner channel functions"), migration `20261231110000`, `OwnerTelegram.tsx`, `CustomerMessageForm.tsx`, `message-copy.ts`; tested by `scripts/owner-channel-sim.ts`, pictures by `scripts/owner-channel-shots.cjs`; a new approval = one row in `owner_action_types` |
+| Ads and social media (28 Dec 2026): ad rule, money limits, tests, videos, posts | `_shared/pricing/ad-rule.ts`, `_shared/ads/`, `yawmiyati-ads` (deployed by hand: workflow "Deploy ads function"), migrations `20261231150000`-`159000`, `Owner{Ads,AdTables}.tsx`; after any change run `scripts/ads-month-sim.ts` (a pretend month: the limit is never passed); stops never wait for a price check: two clocks, `ads_tick` (stops) and `ads_checks` (prices, one store a minute), migration `20261231170000`, test `ads-stops-first`; Creatify steps in `docs/handoff/ADS-CREATIFY.md` |
+| Dollars the owner sees, and ad decisions | `reporting_rates` (Settings), never `MARKETS.perUsd`, which belongs to prices and floors |
 | Older owner page, unlinked fallback `/admin/details` | `src/routes/admin_.details.tsx`, the other files of `src/components/owner/` |
-| Taager bookmarklets | `tools/taager/`, `docs/handoff/TAAGER-BROWSER-SYNC.md` |
+| Taager's changes and deals (27 Dec 2026; draft, off until its steps are done) | `taager_changes`, `taager_places`, `brain_deals` (migrations `20261231120000`-`122000`), `_shared/brain/deal-list.ts`, `_shared/learn/after-sync.ts`; tested by `scripts/taager-deals-sim.ts` and `scripts/taager-sync-qa.cjs`; steps in `docs/handoff/TAAGER-DEALS-2026-12-27.md` |
+| Taager bookmarklets (sync v12, add-all v9, 28 Dec 2026) | `tools/taager/` (after a change run `write-bookmarklets.sh`), `docs/handoff/TAAGER-SYNC-V11-2026-12-28.md` (every Taager field and who uses it), `TAAGER-BROWSER-SYNC.md`; tested by `scripts/taager-{sync-run,sync,add-all}-qa.cjs`; categories in `taager_categories`, last result in `taager_reads` |
+| One change everywhere, bundle stock, "in sync with Taager" (28 Dec 2026) | migrations `20261231157000`-`159000`, `_shared/owner/in-sync.ts`, `public-edge.server.ts` (one version per store); after any change to prices, stock, copies or the sync run `bun scripts/one-change-sim.ts --table`; `docs/handoff/ONE-CHANGE-2026-12-28.md` (also every offer that is not Taager's) |
 | Connector sites | `tools/connector/`, `docs/handoff/CONNECTOR-SITES.md` |
 | Search, similar products, sub-sections | `src/lib/store/{smart-search,recommendations,sub-sections}.ts` |
 | Assistant (free answers, page facts) | `src/lib/store/{shop-assistant,assistant-page}.ts` |
@@ -253,5 +281,5 @@ own GitHub build.
 ## 6. What blocks launch
 
 The owner's G1 test (a real order through each store's connector site to Taager), proof that Taager applies its
-quantity prices and its own delivery fee to our orders, a WhatsApp number, then the owner's switches: ordering on,
+quantity prices and its own delivery fee to our orders, then the owner's switches: ordering on,
 indexing on. Not built on purpose until then: order tracking, verified reviews, live checkout analytics checks.

@@ -2,6 +2,9 @@
 -- Daily offers that pass every check go live by the rules (decided_via rules) unless the owner switched it off;
 -- offers with a problem still wait for the owner; only a member can flip the switch; the owner list shows it.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; pub jsonb; pg jsonb; lst jsonb; cat jsonb;
   la uuid; lb uuid; lc uuid; sb text; sc text; today date; tomorrow date; ok boolean; x jsonb;
@@ -12,7 +15,7 @@ declare u uuid; r uuid; res jsonb; pub jsonb; pg jsonb; lst jsonb; cat jsonb;
   function_content text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
 begin
  -- These fixture figures were built on the general US$2 floor; Saudi's own floor is US$5 since 20261210090000 (asserted in pricing-band-test).
- update public.store_commerce_facts set margin_floor_minor=750, free_delivery_keep_minor=375 where store_code='sa';
+ update public.store_commerce_facts set margin_floor_minor=750 where store_code='sa';
  select user_id into u from public.dashboard_members where store_code='sa' limit 1;
  if u is null then raise exception 'No staging owner'; end if;
  insert into public.brain_runs(store_code,stage,status) values('sa','review','awaiting_review') returning id into r;
@@ -35,6 +38,7 @@ begin
  select slug into sb from public.country_listings where id=lb;
  select slug into sc from public.country_listings where id=lc;
 
+ update public.brain_listings set price_since=now()-interval '3 days' where store_code='sa'; -- a cut needs a price that held a full day
  today:=public.store_day('sa'); tomorrow:=today+1;
  res:=public.brain_daily_offers_save('sa',tomorrow,jsonb_build_array(
    jsonb_build_object('kind','markdown','listing_id',lb,'price_minor',9400),

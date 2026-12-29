@@ -46,6 +46,8 @@ The e-mail holds the store, the order number and the kind of problem; nothing ab
 
 ## 29 December, step by step
 
+**Replaced by the one list in `ADS-SOCIAL-2026-12-28.md`.** Kept for its details.
+
 1. Merge and apply pull request 818's migrations first (its own session).
 2. Run the workflow **Staging SQL** with `20261231090000_owner_pages.sql`. It switches nothing on. It adds one scheduled job every 10 minutes that reads one
    row while the alert is off.

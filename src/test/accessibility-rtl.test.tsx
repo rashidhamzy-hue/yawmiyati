@@ -9,7 +9,7 @@ import {StoreNotFound} from "../components/store/StoreNotFound";
 import {StoreChooser} from "../components/store/StoreChooser";
 import {CatalogUnavailable} from "../components/store/CatalogUnavailable";
 import {CodCheckoutForm} from "../components/store/CodCheckoutForm";
-import {ServiceFacts} from "../components/store/PageParts";
+import {DoorFacts} from "../components/store/PageParts";
 import {ShoppingAssistant} from "../components/store/ShoppingAssistant";
 import {ProductGallery} from "../components/store/ProductGallery";
 import {OrderStatusTimeline} from "../components/store/OrderStatusTimeline";
@@ -92,11 +92,11 @@ describe("fields have names, and errors are tied to their fields",()=>{
   }
   expect(document.activeElement?.id).toBe("cod-name");
  });
- it("the confirmed-facts box is a real description list: each group holds its term and its value, nothing else",()=>{
-  const {container}=render(<ServiceFacts market="sa"/>);
-  const dl=container.querySelector("dl")!;
-  expect([...dl.children].every(c=>c.tagName==="DIV")).toBe(true);
-  for(const group of dl.children)expect([...group.children].map(c=>c.tagName)).toEqual(["DT","DD"]);
+ it("the confirmed-facts box is a real list of three, and a detail opens with the browser's own disclosure",()=>{
+  const {container}=render(<DoorFacts market="sa"/>);
+  const list=container.querySelector("ul")!;
+  expect([...list.children].map(c=>c.tagName)).toEqual(["LI","LI","LI"]);
+  for(const d of list.querySelectorAll("details"))expect(d.firstElementChild!.tagName).toBe("SUMMARY");
  });
  it("fields that sit on a phone screen are 16 px there (section sort and filters, search sort and price range)",()=>{
   for(const file of ["src/components/store/ApprovedCategoryProductGrid.tsx","src/lib/store/ApprovedProductExperience.tsx","src/components/store/StoreSearchOverlay.tsx","src/components/store/ShoppingAssistant.tsx"]){
@@ -264,7 +264,8 @@ describe("numbers inside Arabic lines",()=>{
  it("the phone field is left to right with its country code before it; a percentage badge and the picture counter too",()=>{
   const {container}=render(<CodCheckoutForm market="eg"/>);
   expect(container.querySelector("#cod-phone")!.parentElement!.getAttribute("dir")).toBe("ltr");
-  expect(readFileSync("src/components/store/DailyOffers.tsx","utf8")).toMatch(/dir="ltr" data-daily-percent=/);
+  // The daily offers show no percentage any more (one way to show a saving: the crossed-out price and «وفّر»).
+  expect(readFileSync("src/components/store/DailyOffers.tsx","utf8")).not.toMatch(/data-daily-percent/);
   expect(readFileSync("src/components/store/ProductGallery.tsx","utf8")).toMatch(/dir="ltr" aria-hidden="true">\{index\+1\} \/ \{slides\.length\}/);
  });
  it("«how far in the list» is said in words, so no bare range can be drawn backwards",()=>{

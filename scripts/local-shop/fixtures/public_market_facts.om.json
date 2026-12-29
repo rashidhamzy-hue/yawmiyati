@@ -1,1 +1,1 @@
-{"returns": {"days": 15, "defect_only": true}, "delivery_fee": {"zones": null, "flat_minor": 3000}, "delivery_days": null, "open_before_paying": false}
+{"returns": {"days": 15, "defect_only": true}, "delivery_days": null, "open_before_paying": false}

@@ -1,0 +1,31 @@
+# Deploys the ads and posts function (docs/handoff/ADS-SOCIAL-2026-12-28.md). Started by hand only, after the migrations
+# 20261231150000 to 153000 are applied and "Deploy ads function" has run. It touches no other function, spends
+# nothing and switches nothing on: without the owner's amounts, switches and taps it only reads.
+name: Deploy ads function
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-ads
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with: { deno-version: v2.x }
+      - run: deno check --no-lock supabase/functions/yawmiyati-ads/index.ts
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Supabase CLI
+        run: |
+          for i in 1 2 3; do npm install --global supabase@latest && break || sleep 20; done
+          supabase --version
+      # JWT verification is off because the database scheduler and a Claude session have no user; the function checks its own keys.
+      - name: Deploy
+        run: supabase functions deploy yawmiyati-ads --project-ref skhtunkknshvolturqlm --use-api --no-verify-jwt --yes

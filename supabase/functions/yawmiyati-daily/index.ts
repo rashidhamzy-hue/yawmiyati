@@ -15,6 +15,7 @@
 //   site_probe  a read-only look at the store's order site: newest products, bin, webhooks, health (scheduler secret only).
 //   order_status  reads the statuses of orders that changed on the store's order site (scheduler secret only). DARK:
 //             nothing schedules it, and it answers "checkout_off" while order submission is off (docs/handoff/ORDER-STATUS.md).
+//   after_sync  the work after one store's Taager sync: prices, offers, deal list, daily offers (scheduler secret only).
 //   audit     the price audit of every live product (scheduler secret only; see scripts/price-audit.ts).
 //   smoke     the live smoke test: one cheap real AI call per kind of answer (deploy workflow, scheduler, owner button).
 // It never publishes or switches a flag. It spends AI money only to refresh stale shop prices, inside the daily cap.
@@ -27,7 +28,7 @@ import { planningBaseBps } from "../_shared/brain/runner.ts";
 import { proposeDailyOffers, type DailyInputs } from "../_shared/brain/daily-offers.ts";
 import { reviewLivePages } from "../_shared/brain/page-review.ts";
 import { proposeReprices, proposeStandingOffers, runDaily, runPriceAudit, topUpDailyToday } from "../_shared/learn/daily.ts";
-import { auditTable, floorUsd, freeDeliveryCandidates } from "../_shared/brain/price-audit.ts";
+import { auditTable } from "../_shared/brain/price-audit.ts";
 import { refreshResellerPrices } from "../_shared/learn/reseller-prices.ts";
 import { contentTrial, reviseFromReviews, step, waitingForBatches } from "../_shared/brain/runner.ts";
 import { probeOrderSite } from "../_shared/learn/woo-site.ts";
@@ -35,6 +36,7 @@ import { syncOrderStatuses } from "../_shared/order/order-status.ts";
 import { knownModel } from "../_shared/brain/anthropic.ts";
 import { runSmoke } from "../_shared/brain/smoke.ts";
 import { recheckLivePictures } from "../_shared/brain/picture-recheck.ts";
+import { afterSync } from "../_shared/learn/after-sync.ts";
 import { loadMarket, loadMarketStrict } from "../_shared/brain/taager-facts.ts";
 import { FIXTURE_WOO_ORDERS } from "../_shared/learn/fixtures/woo-orders.ts";
 import { fixturesAllowed } from "../_shared/learn/fixtures/flag.ts";
@@ -140,7 +142,7 @@ Deno.serve(async (req) => {
       // Scheduler secret only: the daily loop's standing-offer step on its own (proposals for the owner, nothing approved).
       if (!byCron) return json({ error: "unauthorized" }, 401);
       const dry = (body as { dry?: unknown }).dry === true;
-      const r = await proposeStandingOffers(db, store, (await loadMarketStrict(db, store)).m, Date.now(), !dry);
+      const r = await proposeStandingOffers(db, store, (await loadMarketStrict(db, store)).m, !dry);
       return json({ summary: r.summary, saved: r.saved, kinds: r.rows.reduce((k: Record<string, number>, x) => ({ ...k, [String(x.kind)]: (k[String(x.kind)] ?? 0) + 1 }), {}), ...(dry ? { rows: r.rows } : {}) }, 200);
     }
     if (body.action === "review") {
@@ -196,6 +198,13 @@ Deno.serve(async (req) => {
       if (!inp?.today) return json({ error: "not available" }, 200);
       return json(await topUpDailyToday(db, store, m, inp.today), 200);
     }
+    if (body.action === "after_sync") {
+      // Scheduler only (taager_after_sync_tick): one store, one finished import.
+      if (!byCron) return json({ error: "unauthorized" }, 401);
+      const batch = (body as { batch?: unknown }).batch;
+      if (typeof batch !== "string" || !/^[0-9a-f-]{36}$/i.test(batch)) return json({ error: "batch_required" }, 400);
+      return json(await afterSync(db, store, (await loadMarketStrict(db, store)).m, batch), 200);
+    }
     if (body.action === "reprice") {
       // Scheduler secret only: the daily loop's price step on its own (proposals for the owner; dry run saves nothing).
       if (!byCron) return json({ error: "unauthorized" }, 401);
@@ -210,17 +219,15 @@ Deno.serve(async (req) => {
     }
     if (body.action === "audit") {
       // Scheduler secret only: the price audit on its own (brain/price-audit.ts). Saved unless dry; the answer carries the
-      // counts, the flagged rows and, on request, every row and the free-delivery thresholds side by side.
+      // counts, the flagged rows and, on request, every row.
       if (!byCron) return json({ error: "unauthorized" }, 401);
-      const b = body as { dry?: unknown; rows?: unknown; thresholds?: unknown };
+      const b = body as { dry?: unknown; rows?: unknown };
       const { m } = await loadMarketStrict(db, store);
       const r = await runPriceAudit(db, store, m, Date.now(), b.dry !== true);
-      const thresholds = Array.isArray(b.thresholds) ? (b.thresholds.filter((x) => Number.isSafeInteger(x) && (x as number) > 0) as number[]).slice(0, 8) : [];
-      const listings = thresholds.length ? ((await db.rpc<{ listings?: { price_minor: number; cost_minor: number | null; floor_minor: number | null }[] }>("price_audit_input_core", { p_store: store }))?.listings ?? []) : [];
       return json({ audited_at: r.audited_at, products: r.products, flagged: r.flagged, counts: r.counts, dearer_at_lowest_allowed: r.dearer_at_lowest_allowed, no_exact_seller: r.no_exact_seller, saved: b.dry !== true,
         sets: r.sets, rows: b.rows === "all" ? r.rows : b.rows === "none" ? [] : r.rows.filter((x) => x.flags.length),
         ...(b.rows === "table" ? { table: auditTable(r, m) } : {}),
-        ...(thresholds.length ? { free_delivery: freeDeliveryCandidates(listings, m, thresholds, floorUsd(m)) } : {}) }, 200);
+      }, 200);
     }
     if (body.action === "smoke") {
       const trigger = byCron ? (body.trigger === "deploy" ? "deploy" : "schedule") : "owner";

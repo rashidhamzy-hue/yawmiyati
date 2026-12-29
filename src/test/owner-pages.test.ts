@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import { adProduct } from "../../supabase/functions/_shared/pricing/ad-rule.ts";
 import { MARKETS, minorToUsd, usdToMinor, worstDeliveryFee, type Market } from "../../supabase/functions/_shared/brain/markets.ts";
 import { netPerDelivered } from "../../supabase/functions/_shared/brain/economics.ts";
-import { productDetails, productPage, productRow, productsCsv, selectRows, stockWords, taagerProductUrl, type StoreFacts } from "../../supabase/functions/_shared/owner/products.ts";
+import { adLevels, productDetails, productPage, productRow, productsCsv, selectRows, stockWords, taagerProductUrl, type StoreFacts } from "../../supabase/functions/_shared/owner/products.ts";
 import { advise, buildAnalytics, campaignVerdict, channelOf, spendInside, type CampaignRow } from "../../supabase/functions/_shared/owner/analytics.ts";
 import { before, periodOf, readTraffic, riyadhDate } from "../../supabase/functions/_shared/owner/traffic.ts";
 import { analytics, exportCsv, forgetProducts, product, products, sendAlerts, type OwnerDeps } from "../../supabase/functions/_shared/owner/handler.ts";
@@ -19,10 +19,23 @@ beforeEach(forgetProducts);
 describe("Products: one row", () => {
   it("takes profit, delivery and the ad verdict from the shared modules", () => {
     for (const s of ["sa", "ae", "om", "eg", "iq"] as Market[]) {
-      const m = MARKETS[s], f = fact(s, 1, { price: 45, cost: 12, min: 20, shop: 50 }), r = productRow(s, f, null), net = netPerDelivered(f.price_minor, { cost_minor: f.cost_minor!, floor_minor: f.minimum_minor! }, m, m.defaultDeliveryRateBps, false);
+      const m = MARKETS[s], f = fact(s, 1, { price: 45, cost: 12, min: 20, shop: 50 }), r = productRow(s, f, null, { now: NOW }), net = netPerDelivered(f.price_minor, { cost_minor: f.cost_minor!, floor_minor: f.minimum_minor! }, m, m.defaultDeliveryRateBps, false);
       expect(r.profit).toBeCloseTo(minorToUsd(net, m), 1); expect(r.delivery).toBeCloseTo(minorToUsd(worstDeliveryFee(m), m), 1);
       expect(r.ad_ok).toBe(adProduct({ market: s, delivered_minor: f.price_minor + worstDeliveryFee(m), competitor_delivered_minor: usdToMinor(50, m) + worstDeliveryFee(m), profit_usd: minorToUsd(net, m), on_sale: true }).ok);
+      if (s === "sa") expect(r.ad_ok).toBe(true);
     }
+  });
+  it("shows dollars and judges ads at the real rate; the price itself and its floor do not move", () => {
+    const f = fact("eg", 1, { price: 45, cost: 12, min: 20, shop: 50 }), at48 = productRow("eg", f, null, { now: NOW }), at54 = productRow("eg", f, null, { now: NOW, per_usd: 54 });
+    expect(at54.price).toBeCloseTo((at48.price * 48) / 54, 1); expect(at54.price_local).toBe(at48.price_local); expect(at54.profit!).toBeLessThan(at48.profit!); expect(at54.profit_pct).toBe(at48.profit_pct); expect(at54.gap_pct).toBe(at48.gap_pct);
+    // At a rate where one order earns 9.5 dollars it is under the level; at the rate that sets the prices it is not.
+    const facts = (per_usd: number): StoreFacts => ({ store: "eg", full_sync_at: null, visible: true, free_from: null, per_usd, rows: [f] });
+    expect(at48.profit!).toBeGreaterThan(10); expect(adLevels(facts((48 * at48.profit!) / 9.5))).toMatchObject({ shown: 1, level_usd: 10, under: 1, under_at_price_rate: 0 }); expect(adLevels(facts(48)).under).toBe(0);
+  });
+  it("a shop price older than 14 days no longer passes, and look-alikes are never the cheapest shop", () => {
+    const f = fact("sa", 1, { price: 60, cost: 12, min: 20, shop: 70 }), old = { ...f, shops: f.shops!.map((x) => ({ ...x, seen_at: new Date(NOW - 15 * 86_400_000).toISOString() })) };
+    expect(productRow("sa", f, null, { now: NOW }).ad_ok).toBe(true); expect(productRow("sa", old, null, { now: NOW }).ad_reasons).toEqual(["check_too_old"]);
+    const alike = { ...f, shops: [1, 2].map((i) => ({ ...f.shops![0]!, url: "https://shop.example/" + i, match: "similar" as const })) }, r = productRow("sa", alike, null, { now: NOW }); expect(r.shop).toBeNull(); expect(r.ad_ok).toBe(true);
   });
   it("never calls Souq Waffar the cheapest shop: it is shown apart", () => {
     const only = productRow("sa", fact("sa", 1, { seller: 20 }), null), both = productRow("sa", fact("sa", 2, { shop: 50, seller: 20 }), null);
@@ -41,7 +54,7 @@ describe("Products: one row", () => {
     expect(readFileSync("tools/taager/add-all.js", "utf8")).toMatch(/\/products\//);
   });
   it("says stock and hiding in plain words", () => {
-    expect([stockWords("from_10_to_50"), stockWords("less_than_10"), stockWords("more_than_50"), stockWords("not_available"), stockWords(undefined), stockWords("odd")]).toEqual(["10 to 50", "Under 10", "Over 50", "None", "Not stated", "Not stated"]);
+    expect([stockWords("from_10_to_50"), stockWords("less_than_10"), stockWords("more_than_50"), stockWords("not_available"), stockWords(undefined), stockWords("odd")]).toEqual(["10 to 50", "Under 10", "Over 50", "None", "Quantity unknown", "Quantity unknown"]);
     expect(productRow("sa", fact("sa", 1, { hidden: "paused", paused_kind: "main_picture" }), null).hidden_why).toBe("No good photo that shows what the customer receives.");
     expect(productRow("sa", fact("sa", 1, { hidden: "unpublished", paused_kind: "retired" }), null).hidden_why).toBe("Taken off the store for good.");
     expect(productRow("sa", fact("sa", 1, { hidden: "something_new" }), null).hidden_why).toBe("Hidden by a store check.");

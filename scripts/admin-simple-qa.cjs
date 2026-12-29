@@ -49,6 +49,7 @@ function answer(state,writes){
   }
   if(url.pathname==="/functions/v1/yawmiyati-owner")return route.fulfill({json:{sender:false}});
   const fn=(/\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(url.pathname)||[])[1],m=body.p_store;
+  if(fn==="owner_channel_status")return route.fulfill({json:{linked:false,name:null,bot:null,linked_at:null,form:false,questions:false,email:false,waiting:0,messages:0,log:[]}});
   if(fn==="owner_alert_status")return route.fulfill({json:{enabled:false,email:null,unsent:0}});
   if(!fn)return route.fulfill({json:[]});
   if(/set_|decide|approve|publish|build/.test(fn))writes.push(fn);

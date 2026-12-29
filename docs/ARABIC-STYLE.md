@@ -36,7 +36,7 @@ every page the brain writes, and the paid assistant's replies are discarded when
   the parcel leaves), الاسترجاع (never الإرجاع), السلة, الطقم / الأطقم, القسم / الأقسام, الطلب, العروض,
   مساعدة يومياتي (the assistant is "المساعدة"), واتساب, المجموع (never الإجمالي), قصتنا / قصة يومياتي (never حكاية).
 - More single names, fixed by the proofreading pass and checked by the guard (`HOUSE_SPELLING`): بلد / بلدان (never دولة),
-  متاح (never متوفر), مركز المساعدة (the page) and مساعدة يومياتي (the assistant), never a bare «المساعدة»;
+  متاح (never متوفر; the one exception is the owner's sentence «غير متوفر حاليًا» on the page of a product that cannot be bought now, 27 Dec 2026), مركز المساعدة (the page) and مساعدة يومياتي (the assistant), never a bare «المساعدة»;
   مسار الصفحة; الحد الأقصى; بلد التوصيل.
 - Her action is «إرسال الطلب» (the button). «تأكيد الطلب» is only the call or WhatsApp step that follows, so
   «بعد تأكيد الطلب» always means after that call. «إتمام الطلب» is only the name of the page.

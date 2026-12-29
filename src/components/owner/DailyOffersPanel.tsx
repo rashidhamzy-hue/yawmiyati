@@ -5,7 +5,6 @@ import { DAILY_OFFER_PROBLEMS, offersClient, type OwnerDailyOffer, type OwnerDai
 
 const usd = (v: number | null | undefined) => (v === null || v === undefined ? "—" : (v < 0 ? "−$" : "$") + Math.abs(v).toFixed(2));
 const local = (minor: number | null | undefined, market: MarketCode) => (minor === null || minor === undefined ? "—" : (minor / 10 ** markets[market].minorDigits).toLocaleString("en-US") + " " + markets[market].currency);
-const KIND: Record<OwnerDailyOffer["kind"], string> = { taager_sale: "Taager sale passed on", quantity: "Several pieces for one price", markdown: "One-day lower price", free_delivery: "Free delivery for the day" };
 const weekday = (day: string) => new Date(day + "T12:00:00Z").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "short", timeZone: "UTC" });
 
 /**
@@ -48,8 +47,8 @@ export function DailyOffersPanel({ market, origin, publicKey, token, request }: 
         </div>
         <ul className="divide-y">{rows.map((o) => <li key={o.id} className="flex flex-wrap items-start justify-between gap-2 py-2 text-sm">
           <div className="min-w-0 flex-1">
-            <p className="font-semibold"><span dir="auto">{o.title ?? o.slug ?? o.listing_id}</span>{o.quantity > 1 ? ` × ${o.quantity}` : ""}</p>
-            <p className="text-xs text-muted-foreground">{KIND[o.kind]} · {local(o.price_minor, market)} ({usd(o.price_usd)}) instead of {local(o.regular_minor, market)} ({usd(o.regular_usd)}){o.meta?.saving_pct ? ` · saves her ${o.meta.saving_pct}%` : ""} · shoppers see {o.was_price_minor ? "the old price crossed out" : "\"today's price\" (no crossed-out price: not sold at the old price for a full day yet)"}</p>
+            <p className="font-semibold"><span dir="auto">{o.title ?? o.slug ?? o.listing_id}</span></p>
+            <p className="text-xs text-muted-foreground">One-day lower price · {local(o.price_minor, market)} ({usd(o.price_usd)}) instead of {local(o.regular_minor, market)} ({usd(o.regular_usd)}){o.meta?.saving_pct ? ` · saves her ${o.meta.saving_pct}%` : ""} · shoppers see {o.was_price_minor ? "the old price crossed out" : "\"today's price\" (no crossed-out price: not the product's price for the past 30 days)"}</p>
             <p className="text-xs">Earns <b>{usd(o.profit_usd)}</b> per delivered order ({o.margin_pct ?? "—"}% of its price; it must earn at least {usd(o.required_usd)}){o.profit_taager_usd !== o.profit_full_usd ? ` · ${usd(o.profit_taager_usd)} if Taager's own discount applies` : ""}</p>
             {o.meta?.why && <p className="text-xs text-muted-foreground">Why: {o.meta.why}</p>}
             {o.problem && <p className="text-xs font-semibold text-gold-foreground">Not safe: {DAILY_OFFER_PROBLEMS[o.problem] ?? o.problem.replace(/_/g, " ")}</p>}

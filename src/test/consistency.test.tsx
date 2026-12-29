@@ -3,10 +3,11 @@ import {afterEach,describe,expect,it,vi} from "vitest";
 import {readFileSync,readdirSync} from "node:fs";
 import path from "node:path";
 vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({origin:"",key:""})}));
-import {Crumbs,DoorFacts,FACT_ICON,PageHeader,QuestionList,ServiceFacts} from "../components/store/PageParts";
+import {sentencesOf,Crumbs,DoorFacts,FACT_ICON,PageHeader,QuestionList} from "../components/store/PageParts";
 import {TopStrip} from "../components/store/StoreChrome";
 import {marketDictionary} from "../lib/store/dictionary";
-import {customerServiceCopy} from "../lib/store/customer-service-copy";
+import {customerServiceCopy,topStrip} from "../lib/store/customer-service-copy";
+import {FREE_DELIVERY_FROM} from "../../supabase/functions/_shared/pricing/offer-rules";
 import {pageCopy} from "../lib/store/page-copy";
 import {shopCopy} from "../lib/store/shop-copy";
 
@@ -62,8 +63,7 @@ describe("one set of components",()=>{
 
 describe("one voice",()=>{
  it("every dictionary string is read by a page (a string nobody reads drifts from the rest)",()=>{
-  // Kept on purpose: the button of the WhatsApp confirmation, which waits for the store's number (words audit, section 7).
-  const KEPT=new Set(["shop.orderConfirmButton"]);
+  const KEPT=new Set<string>();
   const dictionary=marketDictionary("sa") as unknown as Record<string,Record<string,unknown>>;
   const readers=all.filter(f=>!isTest(f));
   const unused:string[]=[];
@@ -80,25 +80,21 @@ describe("one voice",()=>{
  it.each(MARKETS)("%s: the top strip, the short facts and the long facts are the country's own confirmed sentences",market=>{
   const service=customerServiceCopy[market];
   const strip=render(<TopStrip market={market}/>);
-  expect(strip.container.querySelector("[data-top-strip]")!.textContent).toBe(service.topStrip);
+  expect(strip.container.querySelector("[data-top-strip]")!.textContent).toBe(topStrip(market,null));
   // The label is short everywhere else; a sentence says "نقدًا" (words audit, section 10), and so does the top strip
   // (owner, 26 Dec 2026: "Top strip: yes, «الدفع نقدًا عند الاستلام»").
   expect(service.paymentHeading).toBe("الدفع عند الاستلام");
-  expect(service.topStrip.startsWith("الدفع نقدًا عند الاستلام · ")).toBe(true);
+  expect(topStrip(market,null)).toMatch(/^التوصيل .+ لكل طلب · الدفع نقدًا عند الاستلام$/);
+  expect(topStrip(market,FREE_DELIVERY_FROM[market])).toMatch(/^الدفع نقدًا عند الاستلام · توصيل مجاني من [^·]+$/);
   expect(service.payment).toContain("نقدًا");
   cleanup();
   const door=render(<DoorFacts market={market}/>).container;
   expect([...door.querySelectorAll("[data-fact]")].map(e=>e.getAttribute("data-fact"))).toEqual(["payment","delivery","returns"]);
   expect(door.querySelector("[data-fact=payment]")!.textContent).toContain(service.paymentHeadingCash);
   expect(door.querySelector("[data-fact=returns]")!.textContent).toContain(service.returnsShort);
-  expect(door.querySelector("[data-service-more]")!.textContent).toContain(service.returns);
+  // Opened in place, the row says the full sentences (the order note has its own line, so it is not said again).
+  for(const s of sentencesOf(service.returns))expect(door.textContent).toContain(s);
   expect(door.querySelector("a[data-policy-link]")!.getAttribute("href")).toBe("/"+market+"/info/shipping-returns");
-  cleanup();
-  const facts=render(<ServiceFacts market={market}/>).container;
-  expect([...facts.querySelectorAll("[data-fact]")].map(e=>e.getAttribute("data-fact"))).toEqual(["payment","shipping","call","returns"]);
-  expect(facts.querySelector("[data-fact=shipping]")!.textContent).toContain(service.shippingShort);
-  // The same short returns line in both boxes.
-  expect(facts.querySelector("[data-fact=returns]")!.textContent).toContain(service.returnsShort);
  });
 });
 

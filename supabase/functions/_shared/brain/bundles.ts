@@ -4,7 +4,8 @@
 // are never pieces, and the cover is a layout of the pieces' own pictures (no invented imagery).
 // A piece is matched to a theme role by its published TITLE only: an owner-readable, owner-approved text.
 import { normalizeTitle } from "./catalog-analysis.ts";
-import { pricePoints, profitDelivered } from "./economics.ts";
+import { floorMinor, pricePoints, profitDelivered, undeliveredCostPerDelivered } from "./economics.ts";
+import { ORDER_MIN_MARGIN_BPS, hasFreeDelivery } from "../pricing/offer-rules.ts";
 import { minorToUsd, type MarketFacts } from "./markets.ts";
 import { setProfitDual, titleOverlap, type DualProfit } from "./taager-economics.ts";
 
@@ -144,7 +145,9 @@ export function themedBundles(listings: BundleListing[], m: MarketFacts, opts: {
         const dual = setProfitDual(pieces, price, m, opts.proven);
         const profit = opts.proven ? dual.profit_if_taager_minor : dual.profit_full_minor;
         const split = profit - opts.splitFeeMinor;
-        if (profit < bestSingle || split <= 0) continue;
+        // Every offer earns the floor, and where orders can ship free it keeps the share of its price that pays for that.
+        const net = profit - undeliveredCostPerDelivered(m.defaultDeliveryRateBps, m), share = hasFreeDelivery(m.code) ? ORDER_MIN_MARGIN_BPS : 0;
+        if (profit < bestSingle || split <= 0 || net < floorMinor(m) || net * 10000 < share * price) continue;
         out.push({ kind: "bundle", theme: theme.id, slug: `routine-${theme.id}-${n}`, title: theme.name, tagline: theme.tagline,
           items: set.map((p) => ({ listing_id: p.l.listing_id, title: p.l.title, quantity: 1, role: p.role, image: p.l.image ?? null })),
           price_minor: price, separate_minor: separate, saving_minor: separate - price, ...dual,

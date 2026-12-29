@@ -76,7 +76,7 @@ describe("Taager add all: only the missing products",()=>{
  it("reads the site and lists the missing ones",async()=>{
   const {f}=fakeFetch((u)=>u.pathname==="/wp-json/wc/v3/products"?json([{id:1,sku:"SA-A",type:"simple"},{id:2,sku:"SA-B",type:"simple"},{id:3,sku:"SA-C",type:"simple"},{id:4,sku:"SA-E",type:"simple"},{id:5,sku:"SA-E2",type:"simple"}]):undefined);
   const r=await pickListMissing(creds,rows.filter((x)=>x.id!==14),f);
-  expect(r).toEqual({ids:[],total:4,missing:0,site_read:true,site_skus:5});
+  expect(r).toEqual({ids:[],total:4,missing:0,site_read:true,site_skus:5,on_site:[11,12,13,15]});
  });
  it("falls back to the full list when the site cannot be read or is not linked",async()=>{
   const {f}=fakeFetch(()=>new Response("down",{status:503}));

@@ -26,7 +26,9 @@ jobs:
       - run: deno check --no-lock supabase/functions/yawmiyati-shopping-assistant/index.ts
       - run: deno check --no-lock supabase/functions/yawmiyati-daily/index.ts
       - run: deno check --no-lock supabase/functions/yawmiyati-owner/index.ts
+      - run: deno check --no-lock supabase/functions/yawmiyati-telegram/index.ts supabase/functions/yawmiyati-message/index.ts
       - run: deno check --no-lock supabase/functions/yawmiyati-whatsapp/index.ts supabase/functions/yawmiyati-order/index.ts
+      - run: deno check --no-lock supabase/functions/yawmiyati-ads/index.ts
       # TanStack Router generates routeTree.gen.ts during build.
       - run: node scripts/check-simulation-boundary.mjs
       - run: node scripts/check-storefront-truth.mjs
@@ -56,12 +58,56 @@ jobs:
       - run: scripts/local-db/run.sh up
       - name: Rollback-only SQL tests
         run: |
-          for t in ai-job-lifecycle autopilot blacklist-order-quality brain-commerce-v2 brain-product-extras brain-publish catalog-draft catalog-release cod-orders daily-loop daily-offers kids-section market-evidence order-tracking-scorecards page-layout pricing-band public-catalog-search shopping-assistant-budget store-offers taager-info-pages whatsapp-assistant server-runner-budget model-trials owner-home owner-pages standing-offers-minimum public-snapshot owner-test-orders gone-from-taager publish-guard offers-core set-piece-names store-check weak-photos-last quantity-deal-rule quantity-tiers reseller-evidence claude-decisions photo-captions revise-page brain-unpause live-offers-stay claude-publish price-audit background-calls product-families daily-offers-by-rules bigger-deal-follows offers-by-rules folded-pack-moves snapshot-page-text-soft retire-listing reprices-by-rules daily-free-delivery s22-prepared-publish gallery-add same-product-twice snapshot-holds colour-choice store-check-noise taager-sections taager-partial-read rules-reopen-delivery deal-step bundle-pieces snapshot-per-store snapshot-one-store-at-a-time s9-floor-offers-colours twin-check amount-check nightly-checks studio-restore housekeeping singles-only order-status-tracking order-status-lookup; do
+          for t in taager-changes ai-job-lifecycle autopilot blacklist-order-quality brain-commerce-v2 brain-product-extras brain-publish catalog-draft catalog-release cod-orders daily-loop daily-offers kids-section market-evidence order-tracking-scorecards page-layout pricing-band public-catalog-search shopping-assistant-budget store-offers taager-info-pages whatsapp-assistant server-runner-budget model-trials owner-home owner-pages owner-channel owner-channel-summary api-safe-updates never-sold-plant standing-offers-minimum public-snapshot owner-test-orders gone-from-taager publish-guard offers-core set-piece-names store-check weak-photos-last quantity-deal-rule quantity-tiers reseller-evidence claude-decisions photo-captions revise-page brain-unpause live-offers-stay claude-publish price-audit background-calls product-families daily-offers-by-rules bigger-deal-follows offers-by-rules folded-pack-moves snapshot-page-text-soft retire-listing reprices-by-rules s22-prepared-publish gallery-add main-pictures page-corrections same-product-twice snapshot-holds colour-choice store-check-noise taager-sections taager-partial-read deal-step bundle-pieces snapshot-per-store snapshot-one-store-at-a-time s9-floor-offers-colours twin-check amount-check nightly-checks studio-restore housekeeping singles-only order-status-tracking order-status-lookup offer-system pricing-ladder product-page-status order-safety ads-core ads-stock ads-stops-first taager-categories taager-bundle-stock; do
             scripts/local-db/run.sh test "$t"
           done
+      # Read with PostgreSQL's own parser: no function of the store may hold an UPDATE or DELETE without WHERE. The tests above run
+      # with that protection too, but they only see the lines they reach.
+      - name: No UPDATE or DELETE without WHERE in any function
+        run: python3 -m venv "$RUNNER_TEMP/py" && "$RUNNER_TEMP/py/bin/pip" -q install pglast==8.9 && "$RUNNER_TEMP/py/bin/python" scripts/check-function-where.py
+      # The owner's Telegram bot, its real code against the real database functions, with a pretend Telegram: wrong account,
+      # old button, double tap, senders at once, Telegram down, 200 orders in an hour. In a throw-away copy of the database.
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.14"
+      - name: The owner's Telegram bot against a pretend Telegram
+        run: bun scripts/owner-channel-sim.ts
+      - name: Two made-up Taager syncs in every store, and no basket that loses
+        run: bun scripts/taager-deals-sim.ts
+      - name: Order safety, 147 cases against the real functions and a pretend order site
+        run: bun scripts/order-safety-sim.ts
       - name: The unit tests' table shapes match the migrations
         run: scripts/local-db/dump-test-schema.sh && git diff --exit-code src/test/helpers/brain-schema.json
       # Last, because it fills the database: 500 listings per store, 25,000 analysed products. Fails when a visitor's read
       # (catalogue, product page, offers, search) takes over 150 ms right after a restart.
       - name: Visitors' reads stay fast at 500 products per store
         run: scripts/local-db/run.sh scale
+  # A pretend month of ads and posts: the real decision and connection code against the real database functions, with pretend
+  # Snapchat, Meta and Telegram. Every pretend hour the money spent is compared with the owner's limits. A job of its own, so it
+  # runs beside the SQL tests.
+  ads-month:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.14"
+      - run: scripts/local-db/run.sh up
+      # The second simulation reads the store's own pages, so it needs the packages.
+      - run: bun install --frozen-lockfile
+      - run: bun scripts/ads-month-sim.ts
+      - name: One change at Taager, in every place of every store, and never a mix when a step fails
+        run: bun scripts/one-change-sim.ts --table
+  # The owner's two Taager buttons in a real browser against a pretend taager.com (28 Dec 2026): the login dies, a tab closes,
+  # categories and lists, and nothing is ever added twice.
+  taager-buttons:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      # Only Playwright is needed, so it is installed outside the project: the store's own packages stay out of it.
+      - run: mkdir "$RUNNER_TEMP/pw" && cd "$RUNNER_TEMP/pw" && npm init -y >/dev/null && npm install playwright@1.58.2 && npx playwright install --with-deps chromium && echo "NODE_PATH=$RUNNER_TEMP/pw/node_modules" >> "$GITHUB_ENV"
+      - run: node scripts/taager-sync-run-qa.cjs
+      - run: node scripts/taager-sync-qa.cjs
+      - run: node scripts/taager-add-all-qa.cjs

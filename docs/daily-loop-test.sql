@@ -5,6 +5,9 @@
 -- only marks it for the next build; autopilot cannot be switched on through any function; the scheduler does nothing
 -- without its Vault secrets; anon and non-members reach nothing.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; la uuid; lb uuid; j jsonb; n int; pid uuid;
   img1 text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
@@ -22,7 +25,7 @@ begin
   ('sa','FIXREJ',900000310,0,'product','rejected before',jsonb_build_object('financials',fin),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img1))),fin);
  insert into public.brain_product_analysis(run_id,store_code,product_id,variation_id,title,offer_kind,stage,score,decision,content,owner_decision) values
   (r,'sa',900000301,0,'a','single','selected',9,'{"state":"priced","price_minor":14900,"delivery_included":true}',format(tpl,'خلاط','kitchen','blender')::jsonb,'approved'),
-  (r,'sa',900000302,0,'b','single','selected',7,'{"state":"priced","price_minor":12900}',format(tpl,'رف','organize','rack')::jsonb,'approved'),
+  (r,'sa',900000302,0,'b','single','selected',7,'{"state":"priced","price_minor":14500}',format(tpl,'رف','organize','rack')::jsonb,'approved'),
   (r,'sa',900000310,0,'rejected before','single','selected',1,'{"state":"priced","price_minor":12900}',format(tpl,'مرفوض','home','no')::jsonb,'rejected');
  perform set_config('request.jwt.claim.sub',u::text,true);
  perform set_config('request.jwt.claims',jsonb_build_object('sub',u,'role','authenticated')::text,true);
@@ -81,7 +84,7 @@ begin
  if public.brain_daily_kick() <> 0 then raise exception 'scheduler ran without secrets'; end if;
  if not exists (select 1 from cron.job where jobname='yawmiyati-brain-daily' and schedule='20-56/4 3 * * *') then raise exception 'not scheduled'; end if;
  -- 8 Dec 2026: the stores take turns, one per firing, each once a day; none when all have run.
- update public.brain_settings set daily_loop_enabled = (store_code in ('sa','eg'));
+ update public.brain_settings set daily_loop_enabled = (store_code in ('sa','eg')) where true;
  if public.brain_daily_next_store('2030-01-01') <> 'sa' then raise exception 'turns: sa first'; end if;
  if public.brain_daily_next_store('2030-01-01') <> 'eg' then raise exception 'turns: eg second'; end if;
  if public.brain_daily_next_store('2030-01-01') is not null then raise exception 'turns: a store ran twice'; end if;

@@ -4,6 +4,8 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type
 import type { OwnerPageProps } from "@/components/owner/OwnerShell";
 import type { MarketCode } from "@/lib/store/markets";
 import { ownerPagesClient, pageProblem, type AnalyticsAnswer, type ChannelRow, type Metric, type OwnerPages, type ProductLine, type StoreChoice, type Verdict } from "@/lib/store/owner-pages-client";
+import { OwnerAdTables } from "@/components/owner/OwnerAdTables";
+import { OwnerRefusals } from "@/components/owner/OwnerRefusals";
 import { STORE_NAME, STORE_ORDER } from "@/lib/store/owner-simple";
 import { CHANNEL_NAME, type Channel } from "../../../supabase/functions/_shared/owner/labels";
 
@@ -92,6 +94,8 @@ export function OwnerAnalytics({ origin, publicKey, token }: OwnerPageProps) {
       <AdCosts pages={pages} a={a} store={all ? null : store} onSaved={() => void load(true)} />
     </section>
 
+    <OwnerAdTables pages={pages} store={store} days={days} />
+
     <section aria-labelledby="an-traffic" className={card}><h2 id="an-traffic" className={heading}>Where visitors come from</h2>
       {noVisits && o.orders.now === 0 && a.channels.every((c) => c.spend === null) ? <Empty>No visits yet.</Empty> : <Channels rows={a.channels} />}
       {(a.campaigns.length > 0 || a.ads.length > 0) && <details className="mt-2 border-t pt-2"><summary className="cursor-pointer text-sm font-semibold">By campaign and by ad</summary>
@@ -105,6 +109,8 @@ export function OwnerAnalytics({ origin, publicKey, token }: OwnerPageProps) {
       {lists.every(([, rows]) => rows.length === 0) ? <Empty>No product was opened in this period.</Empty> : <div className="grid gap-x-8 md:grid-cols-2">{lists.map(([name, rows, fact]) => rows.length > 0 && <div key={name} data-list={name} className="mt-2"><h3 className="text-sm font-extrabold">{name}</h3>
         <ol className="divide-y text-sm">{rows.slice(0, 5).map((l) => <li key={l.store + l.slug} className="flex justify-between gap-3 py-1 leading-7 max-sm:nth-[n+4]:hidden"><a href={`/${l.store}/p/${l.slug}`} target="_blank" rel="noreferrer" className="min-w-0 truncate hover:underline"><span dir="auto">{l.title}</span>{storeTag(all, l.store)}</a><span className="shrink-0 text-muted-foreground">{fact(l)}</span></li>)}</ol></div>)}</div>}
     </section>
+
+    <OwnerRefusals pages={pages} store={store} />
 
     <section aria-labelledby="an-search" className={card}><h2 id="an-search" className={heading}>Search</h2>
       {!a.searches.top.length && !a.searches.nothing.length ? <Empty>Nobody searched in this period.</Empty> : <div className="mt-1 grid gap-x-8 gap-y-3 md:grid-cols-2">
@@ -139,7 +145,7 @@ function Rows({ label, rows }: { label: string; rows: { key: string; name: React
   return <div className="mt-2"><h3 className="text-sm font-extrabold">{label}</h3><ul className="divide-y text-sm">{rows.map((r) => <li key={r.key} className="py-1.5"><p className="font-semibold">{r.name}</p><p className="text-xs text-muted-foreground">{r.facts.join(" · ")}</p></li>)}</ul></div>;
 }
 
-/** No ad account is connected, so the owner types what the ads cost and the most they pay per order. */
+/** The most the owner pays per order, and the cost of ads no connection reads (docs/handoff/ADS-SOCIAL-2026-12-28.md). */
 function AdCosts({ pages, a, store, onSaved }: { pages: OwnerPages; a: AnalyticsAnswer; store: MarketCode | null; onSaved: () => void }) {
   const [m, setM] = useState<MarketCode>(store ?? "sa"), [note, setNote] = useState(""), [busy, setBusy] = useState(false), [channel, setChannel] = useState<Channel>("snapchat");
   useEffect(() => { if (store) setM(store); }, [store]);
@@ -150,8 +156,8 @@ function AdCosts({ pages, a, store, onSaved }: { pages: OwnerPages; a: Analytics
     e.preventDefault(); const form = e.currentTarget, d = new FormData(form);
     void save(async () => { await pages.addSpend(m, { channel, campaign: text(d, "campaign"), ad: text(d, "ad"), day_from: text(d, "from"), day_to: text(d, "to"), amount_usd: Number(text(d, "amount")) }); form.reset(); }, "Saved.");
   }
-  return <details className="mt-2 border-t pt-2" data-ad-costs=""><summary className="cursor-pointer text-sm font-semibold">Type what your ads cost</summary>
-    <p className="mt-1 text-xs text-muted-foreground">Snapchat, Meta and Google do not send us their costs. Copy the amount from their app. The campaign name must be the one in the ad's link.</p>
+  return <details className="mt-2 border-t pt-2" data-ad-costs=""><summary className="cursor-pointer text-sm font-semibold">What you pay per order, and costs you type</summary>
+    <p className="mt-1 text-xs text-muted-foreground">Only for ads you made yourself. The cost of the ads I run is read from the platform. The campaign name must be the one in the ad's link.</p>
     <form key={a.from + a.to} onSubmit={spend} className="mt-2 grid grid-cols-2 gap-2 text-xs font-semibold sm:grid-cols-4">
       <label>Store<select value={m} onChange={(e) => setM(e.target.value as MarketCode)} className={field}>{STORE_ORDER.map((x) => <option key={x} value={x}>{STORE_NAME[x]}</option>)}</select></label>
       <label>Where<select value={channel} onChange={(e) => setChannel(e.target.value as Channel)} className={field}>{(["snapchat", "meta", "google", "tiktok"] as const).map((c) => <option key={c} value={c}>{CHANNEL_NAME[c]}</option>)}</select></label>
@@ -165,6 +171,6 @@ function AdCosts({ pages, a, store, onSaved }: { pages: OwnerPages; a: Analytics
     <form key={m + (a.targets[m] ?? "")} onSubmit={(e) => { e.preventDefault(); const n = Number(text(new FormData(e.currentTarget), "target")); void save(() => pages.setTarget(m, n), "Saved."); }} className="mt-3 flex flex-wrap items-end gap-2 text-xs font-semibold">
       <label className="min-w-0 flex-1 basis-52 sm:flex-none">Most you pay in ads per order, {STORE_NAME[m]}<input name="target" type="number" inputMode="decimal" min="0.5" max="1000" step="0.01" required defaultValue={a.targets[m] ?? ""} className={field} /></label><button disabled={busy} className="btn-outline btn-compact">Save limit</button></form>
     {note && <p role="status" className="mt-2 text-sm font-semibold">{note}</p>}
-    {a.spend.length > 0 && <ul className="mt-2 divide-y text-sm">{a.spend.slice(0, 12).map((x) => <li key={x.id} className="flex items-center justify-between gap-3 py-1"><span className="min-w-0">{usd(x.amount_usd)} · {CHANNEL_NAME[x.channel]}, <span dir="auto">{x.campaign}</span> · {STORE_NAME[x.store]} · {x.day_from === x.day_to ? x.day_from : `${x.day_from} to ${x.day_to}`}</span><button type="button" disabled={busy} onClick={() => void save(() => pages.removeSpend(x.store, x.id), "Removed.")} className="min-h-11 shrink-0 text-xs font-semibold underline">Remove</button></li>)}</ul>}
+    {a.spend.length > 0 && <ul className="mt-2 divide-y text-sm">{a.spend.slice(0, 12).map((x) => <li key={x.id} className="flex items-center justify-between gap-3 py-1"><span className="min-w-0">{usd(x.amount_usd)} · {CHANNEL_NAME[x.channel]}, <span dir="auto">{x.campaign}</span> · {STORE_NAME[x.store]} · {x.day_from === x.day_to ? x.day_from : `${x.day_from} to ${x.day_to}`}</span>{x.auto ? <span className="shrink-0 text-xs text-muted-foreground">read from the platform</span> : <button type="button" disabled={busy} onClick={() => void save(() => pages.removeSpend(x.store, x.id), "Removed.")} className="min-h-11 shrink-0 text-xs font-semibold underline">Remove</button>}</li>)}</ul>}
   </details>;
 }

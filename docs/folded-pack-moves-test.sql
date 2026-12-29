@@ -1,6 +1,9 @@
 -- Rollback-only test for 20261211190000_folded_pack_moves.sql.
 -- The old link of a pack folded into a product card answers with the card, from the snapshot and from the live read.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; single uuid; pack uuid; p text; s_single text; s_pack text; got text; n int;
   fin_single jsonb := '{"price":30,"originalPrice":20,"profit":10}';
@@ -61,8 +64,9 @@ begin
  -- Visitors never read the table itself.
  if has_table_privilege('anon', 'public.public_snapshot_moves', 'select') then raise exception 'anon can read moves'; end if;
 
- -- A pack priced with delivery inside is its own product again: no move.
- insert into public.store_offers(store_code, kind, listing_id, price_minor, status) values ('ae', 'delivery_included', pack, 9900, 'approved');
+ -- A pack of 4 pieces or more is its own product (owner, 25 Dec 2026): no move.
+ update public.taager_catalog set detail = jsonb_set(detail, '{variant,bundleItems,0,quantity}', '4') where market = 'ae' and sku = 'FAM3';
+ update public.brain_bundle_pages set contents = public.taager_contents((select detail from public.taager_catalog where market = 'ae' and sku = 'FAM3')) where store_code = 'ae' and listing_id = pack; -- its page was confirmed
  perform public.public_snapshot_refresh_due();
  if exists (select 1 from public.public_snapshot_moves where store_code = 'ae') then raise exception 'move kept for an unfolded pack'; end if;
  select d.slug into got from public.public_catalog_detail('ae', s_pack) d;

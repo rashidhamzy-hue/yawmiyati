@@ -14,6 +14,8 @@ import { OwnerActionQueue } from "@/components/store/OwnerActionQueue";
 import { BrainPanel } from "@/components/owner/BrainPanel";
 import { StoreHome } from "@/components/owner/StoreHome";
 import { TaagerImport } from "@/components/owner/TaagerImport";
+import { ownerPagesClient } from "@/lib/store/owner-pages-client";
+import { keepRates } from "@/lib/store/reporting-rate";
 import { TaagerRules } from "@/components/owner/TaagerRules";
 import { OffersPanel } from "@/components/owner/OffersPanel";
 import { DailyOffersPanel } from "@/components/owner/DailyOffersPanel";
@@ -61,6 +63,9 @@ function OwnerDashboard(){
   catch{if(id===generation.current)setError("Unable to load this market. Verify access or sign in again.");}
   finally{if(id===generation.current)setBusy(false);}
  }
+ // The dollar rate the owner set in Settings; until it is read, and before its update, dollars use the rate behind the prices.
+ const [,setRatesRead]=useState(false);
+ useEffect(()=>{if(!token||!origin||!key)return;let alive=true;ownerPagesClient(origin,key,token).rates().then(rows=>{keepRates(rows);if(alive)setRatesRead(true);}).catch(()=>undefined);return()=>{alive=false;};},[token,origin,key]);
  // Renew the owner session shortly before it expires; the refresh token is kept for this tab only.
  const refreshTimer=useRef<ReturnType<typeof setTimeout>|null>(null);
  const sessionGen=useRef(0);

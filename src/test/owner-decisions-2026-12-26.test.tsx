@@ -10,7 +10,8 @@ import {StoreNotFound} from "../components/store/StoreNotFound";
 import {StoreChooser} from "../components/store/StoreChooser";
 import {DoorFacts} from "../components/store/PageParts";
 import {marketDictionary} from "../lib/store/dictionary";
-import {customerServiceCopy} from "../lib/store/customer-service-copy";
+import {customerServiceCopy,topStrip} from "../lib/store/customer-service-copy";
+import {FREE_DELIVERY_FROM} from "../../supabase/functions/_shared/pricing/offer-rules";
 import {commerceFacts} from "../lib/seo/commerce-facts";
 import {llmsTxt,marketSitemapXml,storeFacts} from "../lib/seo/endpoints";
 import {organizationNode,websiteNode} from "../lib/seo/structured-data";
@@ -124,11 +125,12 @@ describe("B. delivery times: the 20 Nov 2026 supplier-policy file, confirmed by 
  });
  it.each(MARKETS)("%s: the facts box of a selling page shows the short form in its row and the full sentence in its fold",market=>{
   const s=customerServiceCopy[market],box=render(<DoorFacts market={market}/>).container;
-  const row=box.querySelector("[data-fact=delivery] [data-delivery-time]")!;
+  const row=box.querySelector("[data-fact=delivery] [data-fact-short]")!;
   expect(row.textContent).toBe(s.deliveryShort||s.delivery);
-  const fold=box.querySelector("[data-service-more]")!;
-  if(s.deliveryShort)expect(fold.querySelector("[data-delivery-full]")!.textContent).toBe(s.delivery);
-  else expect(fold.querySelector("[data-delivery-full]")).toBeNull();
+  const full=box.querySelector("[data-fact=delivery] [data-fact-full]")!;
+  if(s.deliveryShort)expect(full.querySelector("p")!.textContent).toBe(s.delivery);
+  // One sentence only (Oman, Iraq): it stays in the row, and what opens does not say it again.
+  else{expect(row.className).not.toContain("group-open:hidden");expect(full.textContent).not.toContain(s.delivery);}
   // Every other place states the one full sentence: the questions, the policy page, the assistant, the machine-readable facts.
   const d=marketDictionary(market);
   expect(d.experience.questions.some(q=>q.answer.endsWith(s.delivery))).toBe(true);
@@ -167,12 +169,12 @@ describe("D. the hashed phone, at purchase, and the privacy page says so",()=>{
  });
 });
 
-describe("E. the top strip says cash",()=>{
- const want={sa:"الدفع نقدًا عند الاستلام · التوصيل 28 ر.س",ae:"الدفع نقدًا عند الاستلام · التوصيل 19 د.إ",om:"الدفع نقدًا عند الاستلام · التوصيل 3 ر.ع",eg:"الدفع نقدًا عند الاستلام · التوصيل من 95 ج.م",iq:"الدفع نقدًا عند الاستلام · التوصيل 7,000 د.ع"};
- it.each(MARKETS)("%s: the strip is the owner's words and the store's fee; the label elsewhere stays short",market=>{
-  const s=customerServiceCopy[market];
-  expect(s.topStrip).toBe(want[market]);
-  expect(render(<TopStrip market={market}/>).container.querySelector("[data-top-strip]")!.textContent).toBe(want[market]);
-  expect(s.paymentHeading).toBe("الدفع عند الاستلام");
+describe("E. the top strip is one line with two facts: cash at the door, and the amount delivery is free from",()=>{
+ const want={sa:["التوصيل 28 ر.س لكل طلب","239 ر.س"],ae:["التوصيل 19 د.إ لكل طلب","159 د.إ"],om:["التوصيل 3 ر.ع لكل طلب","24.900 ر.ع"],eg:["التوصيل 105 ج.م لكل طلب","999 ج.م"],iq:["التوصيل 7,000 د.ع لكل طلب","59,000 د.ع"]} as const;
+ it.each(MARKETS)("%s: the owner's words (26 Dec 2026, evening); without a known amount it says only what is certain",market=>{
+  const [fee,free]=want[market],cash="الدفع نقدًا عند الاستلام";
+  expect(topStrip(market,FREE_DELIVERY_FROM[market])).toBe(cash+" · توصيل مجاني من "+free);
+  expect(render(<TopStrip market={market}/>).container.querySelector("[data-top-strip]")!.textContent).toBe([fee,cash].join(" · "));
+  expect(customerServiceCopy[market].paymentHeading).toBe("الدفع عند الاستلام");
  });
 });

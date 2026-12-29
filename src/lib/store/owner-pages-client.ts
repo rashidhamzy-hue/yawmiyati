@@ -3,6 +3,7 @@
 // answer "not_ready", never a failure. Types only are taken from the server's files, so no price rule reaches the browser.
 import type { Analytics } from "../../../supabase/functions/_shared/owner/analytics";
 import type { ProductDetails, ProductPage, ProductQuery } from "../../../supabase/functions/_shared/owner/products";
+import type { SyncCheck } from "../../../supabase/functions/_shared/owner/in-sync";
 import type { MarketCode } from "./markets";
 
 export type { Analytics, AdRow, CampaignRow, ChannelRow, Metric, ProductLine, Verdict } from "../../../supabase/functions/_shared/owner/analytics";
@@ -17,7 +18,28 @@ export type AnalyticsAnswer = Analytics & { saved_at: string };
 export type ProductsAnswer = ProductPage & { last_full_sync: string | null; never_synced: MarketCode[] };
 export type MissingProducts = { store: MarketCode; full_sync_at: string | null; to_add: number; gone: number; gone_ids: number[] };
 export type AlertStatus = { enabled: boolean; email: string | null; unsent: number };
+export type ChannelLine = { at: string; you: boolean; via: "telegram" | "admin" | "rule"; store: MarketCode | null; what: string; subject: string | null };
+export type ChannelStatus = { linked: boolean; name: string | null; bot: string | null; linked_at: string | null; form: boolean; questions: boolean; email: boolean; waiting: number; messages: number; log: ChannelLine[] };
+export type ChannelSwitch = "form" | "questions" | "email";
+export type ChannelCode = { code: string; until: string; bot: string; link: string };
+export type OrderSafety = { decide_unanswered: boolean; remind_hours: number; decide_hours: number; robot_orders: boolean; robot_messages: boolean; robot_site_key: string | null; judge_orders: number; refused_share: number; false_share: number;
+  rules: { key: string; what: string; value: number; low: number; high: number }[]; week: { orders: number; held: number; refused: number; robot_ok: number; robot_failed: number; robot_missing: number; robot_down: number } };
+export type RefusalRow = { kind: "store" | "product" | "city" | "campaign" | "ad"; key: string; title: string; placed: number; confirmed: number; delivered: number; refused: number; returned: number; no_answer: number; cancelled: number; false_orders: number;
+  /** Null until enough orders are finished: no share is shown before that. */
+  refused_share: number | null; false_share: number | null; stopped: boolean };
+export type Refusals = { store: MarketCode; days: number; judge_orders: number; refused_limit: number; false_limit: number; rows: RefusalRow[] };
 export type AdSpend = { channel: string; campaign: string; ad: string; day_from: string; day_to: string; amount_usd: number };
+
+export type DollarRate = { store: MarketCode; per_usd: number; as_of: string; /** The rate that sets the prices; it never changes here. */ price_per_usd: number };
+export type AdLevel = { store: MarketCode; shown: number; level_usd: number; under: number; under_at_price_rate: number; ready: number };
+export type AdsChannel = "snapchat" | "meta" | "tiktok"; export type AdsMode = "off" | "creatify" | "api" | "clicks"; export type PostNetwork = "instagram" | "facebook" | "snapchat" | "tiktok";
+export type AdsSettings = { live: boolean; winner: boolean; posting: boolean; calendar_from: string | null; telegram: boolean | null;
+  platforms: { channel: AdsChannel; mode: AdsMode; money: "credit" | "own"; credit_usd: number | null; credit_ends: string | null; credit_left: number | null; credit_over: boolean; read_at: string | null; failure: string | null; visitors: string | null }[];
+  limits: Record<AdsChannel | "total", { day: number | null; month: number | null }>; used: Partial<Record<AdsChannel | "total", { day: number; month: number }>> | null;
+  networks: Record<PostNetwork, "off" | "hand" | "api">; gates: { store: MarketCode; state: "checking" | "open" | "stopped"; day: number; needed: number; right: number }[] };
+export type AdProductRow = { store_code: MarketCode; slug: string; title: string; videos: number; spent: number; orders: number; confirmed: number; delivered: number; refused: number; after_usd: number; running: boolean };
+export type AdVideoRow = { store_code: MarketCode; slug: string | null; title: string; video: string; hook: string; version: "ad" | "reel"; places: string; state: "running" | "stopped" | "untrue" | "ready" | "draft" | "retired"; why: string | null; spent: number; orders: number; confirmed: number; delivered: number; refused: number; after_usd: number; views: number | null; lesson: string | null };
+export type AdTables = { videos: AdVideoRow[]; products: AdProductRow[] };
 
 export function ownerPagesClient(origin: string, publicKey: string, token: string, request: typeof fetch = fetch) {
   const base = new URL(origin), headers = { apikey: publicKey, authorization: "Bearer " + token, "content-type": "application/json" };
@@ -29,27 +51,45 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     throw new OwnerPageError("failed", said ?? "failed");
   }
   async function rpc<T>(fn: string, body: Record<string, unknown>): Promise<T> { const res = await send("/rest/v1/rpc/" + fn, body, 20_000); return res.ok ? res.json() as Promise<T> : fail(res); }
-  async function owner(body: Record<string, unknown>): Promise<Response> {
+  /** `known` = a database function of the same update: it tells "not deployed yet" from "no connection". */
+  async function call(name: string, known: string, body: Record<string, unknown>): Promise<Response> {
     let res: Response;
-    try { res = await send("/functions/v1/yawmiyati-owner", body, 60_000); }
+    try { res = await send("/functions/v1/" + name, body, 60_000); }
     catch (e) {
       // A function that was never deployed answers without the header the browser needs, so the call just fails. The
       // database tells the two cases apart: before the update it does not know this function either.
-      await rpc("owner_alert_status", {});
+      await rpc(known, {});
       throw e;
     }
     return res.ok ? res : fail(res);
   }
+  const owner = (body: Record<string, unknown>) => call("yawmiyati-owner", "owner_alert_status", body), telegram = (body: Record<string, unknown>) => call("yawmiyati-telegram", "owner_channel_status", body);
   return {
     analytics: (store: StoreChoice, days: 1 | 7 | 30, fresh = false) => owner({ action: "analytics", store, days, ...(fresh ? { fresh } : {}) }).then((r) => r.json() as Promise<AnalyticsAnswer>),
     products: (store: StoreChoice, q: ProductQuery) => owner({ action: "products", store, ...q }).then((r) => r.json() as Promise<ProductsAnswer>),
     product: (store: MarketCode, id: string) => owner({ action: "product", store, id }).then((r) => r.json() as Promise<ProductDetails>),
     productsFile: (store: StoreChoice, q: ProductQuery) => owner({ action: "export", store, ...q }).then((r) => r.blob()),
+    /** The last comparison of each store with Taager (in-sync.ts says it in words). */
+    inSync: () => rpc<SyncCheck[]>("owner_sync_state", {}),
     missing: (store: MarketCode) => rpc<MissingProducts>("owner_missing_products", { p_store: store }),
     setOrdering: (store: MarketCode, on: boolean) => rpc<boolean>("brain_set_checkout", { p_store: store, p_enabled: on }),
     alertStatus: () => rpc<AlertStatus>("owner_alert_status", {}),
     alertReady: () => owner({ action: "alert_ready" }).then((r) => r.json() as Promise<{ sender: boolean }>),
     setAlert: (email: string, on: boolean) => rpc<boolean>("owner_alert_set", { p_email: email, p_enabled: on }),
+    channelStatus: () => rpc<ChannelStatus>("owner_channel_status", {}),
+    channelReady: () => telegram({ action: "ready" }).then((r) => r.json() as Promise<{ bot: boolean; email: boolean; questions: boolean }>),
+    channelConnect: () => telegram({ action: "connect" }).then((r) => r.json() as Promise<ChannelCode>),
+    channelDisconnect: () => rpc<boolean>("owner_channel_disconnect", {}),
+    channelSwitch: (what: ChannelSwitch, on: boolean) => rpc<boolean>("owner_channel_switch", { p_what: what, p_on: on }),
+    orderSafety: () => rpc<OrderSafety>("owner_order_safety", {}),
+    setOrderSafety: (what: string, value: string) => rpc<boolean>("owner_order_safety_set", { p_what: what, p_value: value }),
+    refusals: (store: MarketCode, days: number) => rpc<Refusals>("owner_refusals", { p_store: store, p_days: days }),
+    adsSettings: () => rpc<AdsSettings>("owner_ads_settings", {}),
+    setAds: (what: string, key: string, value: string) => rpc<boolean>("owner_ads_set", { p_what: what, p_key: key, p_value: value }),
+    adTables: (store: StoreChoice, days: 1 | 7 | 30) => rpc<AdTables>("owner_ads_tables", { p_store: store === "all" ? null : store, p_days: days }),
+    rates: () => rpc<DollarRate[]>("owner_rates", {}),
+    setRate: (store: MarketCode, perUsd: number, asOf: string) => rpc<boolean>("owner_rate_set", { p_store: store, p_per_usd: perUsd, p_as_of: asOf }),
+    adLevels: () => owner({ action: "ad_levels" }).then((r) => r.json() as Promise<{ stores: AdLevel[] }>),
     addSpend: (store: MarketCode, row: AdSpend) => rpc<string>("owner_ad_spend_add", { p_store: store, p_row: row }),
     removeSpend: (store: MarketCode, id: string) => rpc<boolean>("owner_ad_spend_remove", { p_store: store, p_id: id }),
     setTarget: (store: MarketCode, usd: number) => rpc<number>("owner_ad_target_set", { p_store: store, p_usd: usd }),

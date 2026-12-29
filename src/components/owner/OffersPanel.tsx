@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { BadgePercent, Check, Clock, Layers, PackageCheck, RotateCcw, Truck, X } from "lucide-react";
+import { BadgePercent, Check, Layers, RotateCcw, Truck, X } from "lucide-react";
 import { markets, type MarketCode } from "@/lib/store/markets";
 import { OFFER_PROBLEMS, offersClient, type FreeDeliveryReport, type OwnerOffer } from "@/lib/store/offers-client";
 
@@ -21,32 +21,28 @@ export function OffersPanel({ market, origin, publicKey, token, request }: { mar
   const [error, setError] = useState("");
   const [report, setReport] = useState<FreeDeliveryReport | null>(null);
   const [byRules, setByRules] = useState<boolean | null>(null);
-  const [saleNotes, setSaleNotes] = useState<{ title: string; reason: string; banked_profit_usd: number; normal_profit_usd: number }[]>([]);
   const load = useCallback(async () => { try { setOffers(await client.list(market)); setReport(await client.freeDeliveryReport(market).catch(() => null)); setByRules(await client.offersByRules(market).catch(() => null)); } catch (e) { setOffers([]); setError(String((e as Error).message ?? e)); } }, [client, market]);
-  useEffect(() => { setNote(""); setError(""); setOffers(null); setSaleNotes([]); void load(); }, [load]);
+  useEffect(() => { setNote(""); setError(""); setOffers(null); void load(); }, [load]);
   // The brain panel files proposals right after "Publish approved": show them here without a reload.
   useEffect(() => { const on = () => void load(); window.addEventListener("yawmiyati:offers-updated", on); return () => window.removeEventListener("yawmiyati:offers-updated", on); }, [load]);
   const proven = (offers ?? []).some((o) => o.taager_discounts_proven === true);
   async function act(fn: () => Promise<unknown>) { setBusy(true); setError(""); try { await fn(); await load(); } catch (e) { setError(String((e as Error).message ?? e)); } finally { setBusy(false); } }
   const propose = () => act(async () => {
     const p = await client.propose(market);
-    setSaleNotes(p.sale_notes);
-    setNote(`Worked out ${p.quantity.length} quantity discounts, ${p.bundles.length} sets, ${p.sales.length} time-limited offers, ${p.delivery_included.length} delivery-included products` + (p.free_delivery ? ` and free delivery from a basket of eligible products (${p.free_delivery.excluded.length} thin products left out).` : `. Free delivery: not offered. ${p.free_delivery_reason ?? ""}`));
+    setNote(`Worked out ${p.quantity.length} quantity discounts, ${p.bundles.length} sets` + (p.free_delivery ? ` and free delivery from ${local(p.free_delivery.threshold_minor, market)}${p.free_delivery.threshold_minor > p.free_delivery.planned_minor ? ` (above the planned ${local(p.free_delivery.planned_minor, market)}: ${p.free_delivery.thinnest_title ?? "a product"} earns too little of its price)` : ""}.` : ". No free delivery: prices include it."));
   });
   const approveAllSafe = () => act(async () => { for (const o of offers ?? []) if (o.status === "proposed" && !o.problem) await client.decide(market, o.id, "approved"); });
   const groups: { kind: OwnerOffer["kind"]; title: string; hint: string; Icon: typeof Layers }[] = [
-    { kind: "free_delivery", title: "Free delivery from a basket value", hint: "We pay the delivery fee when the eligible products in the basket reach this value. A product is eligible only while its own margin is high enough, so no eligible basket can lose money; thin products are left out automatically. Profit shown is for the least profitable eligible basket at the threshold.", Icon: Truck },
-    { kind: "delivery_included", title: "Delivery included in the price", hint: "Single products whose price can carry the delivery fee: the shopper pays the product price only. Profit shown is after we pay the fee.", Icon: PackageCheck },
-    { kind: "sale", title: "Time-limited offers (Taager sale)", hint: "Taager lowered its cost for a while. The offer ends 3 days before Taager's sale ends (the confirmation call can take 3 days). A crossed-out price is shown to shoppers only if the product was on the store at that price before.", Icon: Clock },
+    { kind: "free_delivery", title: "Free delivery from an order value", hint: "One amount per store; every product counts. We pay the delivery fee when the order reaches it. It is set so that even an order made only of the product earning least of its price still earns the floor.", Icon: Truck },
     { kind: "bundle", title: "Our own sets", hint: "Two to four published single products sold together for less (themed routines and pairs). \"Two parcels\" is the profit if Taager ships two parcels and we pay the second fee.", Icon: Layers },
-    { kind: "quantity", title: "Quantity discounts", hint: "\"2 for X\", \"3 for X\" on one product.", Icon: BadgePercent },
+    { kind: "quantity", title: "Quantity discounts", hint: "2 and 3 pieces of a featured product, cheaper per piece.", Icon: BadgePercent },
   ];
   const waiting = (offers ?? []).filter((o) => o.status === "proposed" && !o.problem).length;
   return <section id="offers" className="scroll-mt-32 space-y-4 rounded-media border bg-card p-5 shadow-soft" aria-label="Offers approval">
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div>
         <h2 className="text-lg font-extrabold">Bundles, discounts and offers</h2>
-        <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Every day the brain works out the offers again; those that pass every check go live by the rules (switch below), and any with a problem waits here for you. Each offer shows two profit figures per delivered order, in US dollars: what it earns if Taager applies its own quantity, add-on or sale price to our orders, and what it earns if it does not (full cost of every piece). Until the first test orders (G1) prove it, the second figure decides. Taager's own bundles are products: you approve those in the product list above.</p>
+        <p className="mt-1 max-w-3xl text-sm text-muted-foreground">Every day the brain works out the offers again; those that pass every check go live by the rules (switch below), and any with a problem waits here for you. Each offer shows two profit figures per delivered order, in US dollars: what it earns if Taager applies its own quantity or add-on price to our orders, and what it earns if it does not (full cost of every piece). Until the first test orders (G1) prove it, the second figure decides. Taager's own bundles are products: you approve those in the product list above.</p>
       </div>
       <div className="flex flex-wrap gap-2">
         <button type="button" disabled={busy} onClick={propose} className="btn-primary btn-compact">Work out offers</button>
@@ -56,7 +52,7 @@ export function OffersPanel({ market, origin, publicKey, token, request }: { mar
     <label className={"flex flex-wrap items-center gap-3 rounded-card border px-4 py-3 text-sm " + (proven ? "border-success/30 bg-success/10" : "bg-muted/40")}>
       <input type="checkbox" className="h-5 w-5" checked={proven} disabled={busy || offers === null} aria-label="Taager discounts proven"
         onChange={(e) => { const on = e.target.checked; if (!on || window.confirm(`Switch on only after test orders in the ${market.toUpperCase()} store showed Taager charging its quantity and add-on prices on our WooCommerce orders. Continue?`)) void act(() => client.setDiscountsProven(market, on)); }} />
-      <span><strong>Taager discounts proven</strong> in this market. {proven ? "On: offers are checked against Taager's own quantity, add-on and sale prices." : "Off: every offer must be profitable at the full cost of every piece (safe default until G1)."}</span>
+      <span><strong>Taager discounts proven</strong> in this market. {proven ? "On: offers are checked against Taager's own quantity and add-on prices." : "Off: every offer must be profitable at the full cost of every piece (safe default until G1)."}</span>
     </label>
     {byRules !== null && <label className="flex flex-wrap items-center gap-3 rounded-card border px-4 py-3 text-sm" data-offers-by-rules="">
       <input type="checkbox" className="h-5 w-5" checked={byRules} disabled={busy} aria-label="Offers live by the rules"
@@ -64,8 +60,6 @@ export function OffersPanel({ market, origin, publicKey, token, request }: { mar
       <span><strong>Live by the rules</strong>: {byRules ? "on. Every day, offers that are safe and earn the floor at full cost are approved for you." : "off. Every offer waits for your approval."}</span>
     </label>}
     {note && <p className="rounded-card bg-muted px-3 py-2 text-sm">{note}</p>}
-    {saleNotes.length > 0 && <div className="rounded-card border px-3 py-2 text-sm"><p className="font-bold">Taager sales where the brain keeps our price and banks the margin</p>
-      <ul className="mt-1 space-y-1 text-xs text-muted-foreground">{saleNotes.slice(0, 12).map((n, i) => <li key={i} dir="auto"><span className="font-semibold text-foreground">{n.title}</span>: {usd(n.banked_profit_usd)} per delivered order while the sale lasts if Taager applies it (normally {usd(n.normal_profit_usd)}). {n.reason}</li>)}</ul></div>}
     {error && <p role="alert" className="rounded-card bg-destructive/10 px-3 py-2 text-sm text-destructive">{error}</p>}
     {offers === null ? <p className="text-sm text-muted-foreground">Loading…</p> : offers.length === 0 ? <p className="rounded-card border border-dashed px-3 py-4 text-sm text-muted-foreground">No offers yet. Publish products first, then press "Work out offers".</p>
       : groups.map(({ kind, title, hint, Icon }) => {
@@ -85,16 +79,14 @@ export function OffersPanel({ market, origin, publicKey, token, request }: { mar
                   {o.meta?.tagline && <p className="text-xs text-muted-foreground" dir="auto">{o.meta.tagline}</p>}
                   {kind === "bundle" && Array.isArray(o.items) && <p className="text-xs text-muted-foreground">{o.items.length} products</p>}
                   {(o.starts_at || o.ends_at) && <p className="text-xs text-muted-foreground">{o.starts_at ? `from ${day(o.starts_at)} ` : ""}{o.ends_at ? `until ${day(o.ends_at)}` : ""}</p>}
-                  {kind === "sale" && <p className="text-xs text-muted-foreground">{o.was_price_minor ? `Shoppers see ${local(o.was_price_minor, market)} crossed out` : "Shown as \"offer until …\" with no crossed-out price (not charged before)"}</p>}
-                  {kind === "free_delivery" && o.meta?.min_margin_bps && <p className="text-xs text-muted-foreground">Counts products with a margin of at least {(o.meta.min_margin_bps / 100).toFixed(0)}%{report ? `: ${report.eligible} eligible, ${report.excluded.length} left out` : ""}</p>}
+                  {kind === "free_delivery" && report && <p className="text-xs text-muted-foreground">Delivery fee {local(report.delivery_fee_minor, market)} · {report.products} products on sale{report.under_share.length ? `; ${report.under_share.length} earn under 15% of their price and hold this amount up` : ""}</p>}
                   {o.separate_minor !== null && kind !== "free_delivery" && <p className="text-xs text-muted-foreground">Bought one by one: {local(o.separate_minor, market)}</p>}
-                  {kind === "free_delivery" && o.detail && <p className="text-xs text-muted-foreground" dir="auto">Thinnest eligible product: {o.detail}</p>}
-                  {kind === "free_delivery" && report && report.excluded.length > 0 && <details className="mt-1 text-xs text-muted-foreground"><summary className="cursor-pointer">Left out ({report.excluded.length})</summary>
-                    <ul className="mt-1 space-y-0.5">{report.excluded.slice(0, 40).map((x) => <li key={x.listing_id} dir="auto">{x.title} · margin {(x.margin_bps / 100).toFixed(0)}%</li>)}</ul></details>}</td>
+                  {kind === "free_delivery" && report && report.under_share.length > 0 && <details className="mt-1 text-xs text-muted-foreground"><summary className="cursor-pointer">Earning least of their price ({report.under_share.length})</summary>
+                    <ul className="mt-1 space-y-0.5">{report.under_share.slice(0, 40).map((x) => <li key={x.listing_id} dir="auto">{x.title} · {(x.margin_bps / 100).toFixed(0)}%</li>)}</ul></details>}</td>
                 <td className="px-3 py-2 font-semibold tabular-nums">{usd(o.price_usd)}<span className="block text-xs font-normal text-muted-foreground">{local(o.price_minor, market)}</span></td>
                 <td className="px-3 py-2 tabular-nums"><span className={"font-extrabold " + ((o.profit_usd ?? 0) > 0 ? "text-success" : "text-destructive")}>{usd(o.profit_usd)}</span>
-                  {(kind === "quantity" || kind === "bundle" || kind === "sale") && o.profit_full_usd != null && <span className="block text-xs text-muted-foreground" data-two-figures>
-                    earns <strong className="text-foreground">{usd(o.profit_taager_usd)}</strong> if Taager applies its {kind === "quantity" ? "quantity" : kind === "bundle" ? "add-on" : "sale"} price, <strong className="text-foreground">{usd(o.profit_full_usd)}</strong> if not</span>}
+                  {(kind === "quantity" || kind === "bundle") && o.profit_full_usd != null && <span className="block text-xs text-muted-foreground" data-two-figures>
+                    earns <strong className="text-foreground">{usd(o.profit_taager_usd)}</strong> if Taager applies its {kind === "quantity" ? "quantity" : "add-on"} price, <strong className="text-foreground">{usd(o.profit_full_usd)}</strong> if not</span>}
                   {kind === "bundle" && <span className="block text-xs text-muted-foreground">two parcels: {usd(o.profit_if_split_usd)}</span>}</td>
                 <td className="px-3 py-2"><span className={"rounded-full px-2.5 py-1 text-xs font-bold " + (o.status === "approved" && !o.problem ? "bg-success/10 text-success" : o.status === "rejected" ? "bg-muted text-muted-foreground" : "bg-gold-soft text-gold-foreground")}>{o.problem && o.status === "approved" ? "Approved, hidden" : STATUS[o.status]}</span>
                   {o.problem && <p className="mt-1 max-w-[16rem] text-xs text-destructive">{OFFER_PROBLEMS[o.problem] ?? o.problem}</p>}

@@ -293,5 +293,16 @@ describe("Sync v4 (several countries, live link)", () => {
     expect(await screen.findByText(/Iraq: 2 products/)).toBeInTheDocument();
     window.location.hash = "";
   });
+  it("answers Taager add all: what of its list is on the order site, and nothing about other products", async () => {
+    vi.stubGlobal("fetch", vi.fn(async (url: URL | string) => new URL(String(url)).pathname.endsWith("yawmiyati-brain")
+      ? Response.json({ ids: [3, 9], total: 4, missing: 2, site_read: true, on_site: [1, 2] }) : Response.json({ skus: 0, with_detail: 0, bundles: 0, price_changed_7d: 0, missing_from_last_full_sync: null, last_sync: null })));
+    window.location.hash = "#taager-link";
+    render(<TaagerImport market="iq" origin="https://x.supabase.co" publicKey="pk" token="tok" />);
+    const source = { postMessage: vi.fn() }, send = (origin: string) => window.dispatchEvent(new MessageEvent("message", { origin, data: { type: "ym-taager-check", market: "sa", ids: [1, 3, 5] }, source: source as unknown as Window }));
+    send("https://evil.example"); send("https://taager.com");
+    await waitFor(() => expect(source.postMessage).toHaveBeenCalled());
+    expect(source.postMessage.mock.calls).toEqual([[{ type: "ym-taager-check-ack", market: "sa", ok: true, site_read: true, missing: [3], on_site: [1] }, "https://taager.com"]]);
+    window.location.hash = "";
+  });
 });
 

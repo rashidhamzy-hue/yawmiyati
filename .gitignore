@@ -43,3 +43,4 @@ scripts/local-shop/.pictures/
 # A generated big catalogue (scripts/local-shop/make-big-fixtures.mjs) and speed-run output: made locally, never committed.
 scripts/local-shop/fixtures-big/
 scripts/local-shop/speed-out/
+scripts/local-shop/fixtures-cases/

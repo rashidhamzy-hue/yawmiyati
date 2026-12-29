@@ -44,7 +44,7 @@ const build=(market:MarketCode)=>{
  errorTitle:"حدث خطأ غير متوقع",errorBody:"تعذّر عرض الصفحة الآن. حاول مرة أخرى أو عد إلى الرئيسية.",errorRetry:"إعادة المحاولة",errorHome:`العودة إلى ${B}`,
  formTitle:"بيانات التوصيل",formCod:"الدفع نقدًا عند الاستلام",formCall:"نتصل بك لتأكيد الطلب قبل الشحن",formNoCard:"لا حاجة إلى بطاقة أو حساب",
  formName:"الاسم الكامل",formPhone:"رقم "+phone,formCity:"المدينة",formAddress:"العنوان بالتفصيل",formAddressHint:"الحي، الشارع، رقم المبنى أو أقرب معلم",formNote:"ملاحظة لمندوب التوصيل (اختيارية)",
- errName:"اكتب الاسم الكامل",errNameDigits:"اكتب الاسم بالحروف فقط، دون أرقام",errPhoneRequired:"نحتاج إلى رقم "+phone+" لتأكيد الطلب",errPhone:(example:string)=>"رقم "+phone+" غير صحيح. مثال: "+example,
+ errName:"اكتب الاسم الكامل",errNameDigits:"اكتب الاسم بالحروف فقط، دون أرقام",errNameReal:"اكتب اسم مَن سيستلم الطلب كما يُنادى به",errPhoneRequired:"نحتاج إلى رقم "+phone+" لتأكيد الطلب",errPhone:(example:string)=>"رقم "+phone+" غير صحيح. مثال: "+example,
  errCity:(label:string)=>"اختر أو اكتب "+label,errAddress:"اكتب الحي والشارع ورقم المبنى أو أقرب معلم",errNote:"الملاحظة طويلة. الحد الأقصى 200 حرف.",
  };
 };

@@ -7,7 +7,7 @@
 -- grooming, mother and kids, wellness and fitness, hand and power tools, car accessories and dash cams, gaming gear. Read the names and
 -- drop: fashion of any kind (clothing, abayas, hijabs, shoes, handbags, wallets, jewellery, wrist watches,
 -- sunglasses, anything sold by clothing, shoe or ring size), phones, tablets, smartwatches, drones, games consoles, car
--- parts and tyres, CCTV, weapons, medicine or slimming claims, licensed characters, brand look-alikes.
+-- parts and tyres, CCTV, weapons, medicine or slimming claims, hemp, hashish, cannabis or CBD, licensed characters, brand look-alikes.
 -- Fill-week rule 3 (owner, 20 Dec 2026): power tools, car accessories, dash cams and gaming gear (no licensed characters,
 -- no brand look-alikes) are OPEN; they never go on the home page or in curated shelves (the storefront leaves them out).
 -- The build kills fashion, phones and drones by itself (selection.ts fashionCheck, KILL_TITLE); the name filter below
@@ -25,6 +25,7 @@ select c.product_id, left(c.name, 70) as name, l.prefilter_score, coalesce(l.rea
    -- Only what Taager lists now: a product missing from the latest full sync stays "orderable" in our table (session 20).
    and c.seen_in_full_batch = (select f.id from public.taager_sync_batches f where f.market = c.market and f.is_full and f.completed_at is not null order by f.completed_at desc limit 1)
    and coalesce((c.listing->>'isPrimary')::boolean, true)
+   and not public.taager_never_sold(c.market, c.sku)
    and not exists (select 1 from public.brain_listings b
                     where b.store_code = c.market and b.taager_product_id::text = c.product_id::text)
    -- Session 16 (13 Dec 2026, "fill every store to its ceiling"): every product not yet DECIDED. Left out only for room,
@@ -64,5 +65,6 @@ select c.product_id, left(c.name, 70) as name, l.prefilter_score, coalesce(l.rea
    -- (scripts/picture-studio.py) tries it after the build; only a product the studio also fails stays out.
    -- No fashion, phones or drones (the build would kill them anyway).
    and c.name !~* '(عباي|فستان|قميص|بنطال|بنطلون|جاكيت|بيجام|حجاب|طرح[ةه]|حذاء|أحذية رياض|شبشب|صندل|حقيبة (يد|كتف|ظهر|خصر)|شنطة (يد|كتف|ظهر)|محفظ|سوار|أساور|قلاد|أقراط|مجوهرات|نظار(ة|ات) شمسي|ساعة (يد|نسائ|رجال)|مشد|كورسيه|مقاس (S|M|L|XL|[0-9]XL)|^(هاتف|جوال|موبايل|تابلت)|درون|drone)'
- order by l.prefilter_score desc nulls last, c.product_id desc
+ -- On sale at Taager for two more days at least goes first (owner, 27 Dec 2026), if it passes the same rules.
+ order by public.taager_sale_on(c.sale, now(), now() + interval '2 days') desc, l.prefilter_score desc nulls last, c.product_id desc
  limit 150;

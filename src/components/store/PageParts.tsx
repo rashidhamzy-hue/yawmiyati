@@ -1,4 +1,5 @@
 import type {ReactNode} from "react";
+import {useStoreOffers} from "@/lib/store/store-offers";
 import {Banknote,ChevronDown,MessageCircle,PhoneCall,RotateCcw,Truck} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {assistantCopy} from "@/lib/store/assistant-copy";
@@ -46,54 +47,38 @@ export function PageHeader({market,crumbs,eyebrow,title,lead,children,className=
 export const FACT_ICON={payment:Banknote,delivery:Truck,call:PhoneCall,returns:RotateCcw} as const;
 
 /**
- * The store's confirmed facts in one box: how the shopper pays, what delivery costs, the confirmation call and the
- * returns window. Every line is the dictionary's own (customer-service-copy.ts): nothing is written here.
+ * The facts box of a page that sells (a product, a set): three short facts, how the shopper pays (with the country's own
+ * rule where it has one: Egypt's parcel cannot be opened before payment), how long delivery takes, and the returns window.
+ *
+ * One fact is said once (owner, 27 Dec 2026). A row with more to say opens in place, and what opens takes the place of
+ * the short line instead of standing under it: «خلال 7 أيام» becomes the whole returns sentence. A sentence another row
+ * already says is left out of it. The fee and the free-delivery amount stand under the price and are not said here. One
+ * link, in its own words, goes to the store's full policy. Every line is the dictionary's own (customer-service-copy.ts).
  */
-export function ServiceFacts({market,className="",link=true}:{market:MarketCode;className?:string;link?:boolean}){
- const service=customerServiceCopy[market],chrome=chromeCopy(market),shop=shopCopy(market),pc=pageCopy(market);
- const facts=[
-  {icon:FACT_ICON.payment,label:service.paymentHeading,value:chrome.formCod,id:"payment"},
-  {icon:FACT_ICON.delivery,label:service.shippingHeading,value:service.shippingShort,id:"shipping"},
-  {icon:FACT_ICON.call,label:pc.factsCallLabel,value:shop.payCallShort,id:"call"},
-  {icon:FACT_ICON.returns,label:service.returnsHeading,value:service.returnsShort,id:"returns"},
- ] as const;
- return <section aria-label={pc.factsTitle} className={"ym-card p-4 sm:p-5 "+className} data-service-facts={market}>
-  <dl className="grid gap-x-6 gap-y-3 sm:grid-cols-2">{facts.map(({icon:Icon,label,value,id})=><div key={id} className="relative min-h-9 min-w-0 ps-12" data-fact={id}>
-   <dt className="text-xs text-muted-foreground"><span className="absolute start-0 top-0 grid h-9 w-9 place-items-center rounded-full bg-primary-soft text-primary" aria-hidden="true"><Icon className="h-4 w-4" strokeWidth={1.8}/></span>{label}</dt><dd className="text-sm font-semibold leading-6">{value}</dd>
-  </div>)}</dl>
-  {link&&<a href={"/"+market+"/info/shipping-returns"} className="ym-link mt-2">{pc.policiesLink}</a>}
- </section>;
-}
-
-/**
- * The facts box of a page that sells (a product, a set): what happens at the door, in rows. How the shopper pays and the
- * confirmation call (with the country's own note where it has one: Egypt's parcel cannot be opened before payment), the
- * delivery fee and the usual delivery time where one is confirmed (its short form; the full sentence is in the fold), the returns window; the full sentences and the policies page
- * are one tap away. `deliveryIncluded`: this product's price includes delivery, so no fee is stated here.
- * Every line is the dictionary's own (customer-service-copy.ts). ServiceFacts above is the same facts for a page that
- * does not sell (help, delivery page, cart): a grid of four short values.
- */
-export function DoorFacts({market,deliveryIncluded=false}:{market:MarketCode;deliveryIncluded?:boolean}){
+export function DoorFacts({market}:{market:MarketCode}){
  const service=customerServiceCopy[market],shop=shopCopy(market),pc=pageCopy(market);
- const row="flex items-start gap-3 py-2.5",icon="mt-0.5 h-5 w-5 shrink-0 text-primary";
+ const rows=[
+  {id:"payment",label:service.paymentHeadingCash,lines:[shop.reassureCall,service.orderNote].filter(Boolean),more:[] as string[]},
+  // The full sentence with its city split (owner, 26 Dec 2026), then that the fee is one for the order. A store without a
+  // confirmed time has one sentence only: it stays where it is, and the row opens what is new.
+  {id:"delivery",label:shop.delivery,lines:[service.deliveryShort||service.delivery],more:[service.deliveryShort?service.delivery:"",shop.deliveryOnceNote].filter(Boolean)},
+  {id:"returns",label:service.returnsHeading,lines:[service.returnsShort],more:sentencesOf(service.returns).filter(s=>s!==service.orderNote)},
+ ] as const;
  return <section aria-label={shop.serviceFacts} data-service-facts="">
-  <ul className="ym-card divide-y divide-border px-4 text-sm leading-6">
-   <li className={row} data-fact="payment"><FACT_ICON.payment className={icon} strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{service.paymentHeadingCash}</span><span className="block text-muted-foreground">{shop.reassureCall}</span>{service.orderNote&&<span className="block text-muted-foreground" data-order-note="">{service.orderNote}</span>}</span></li>
-   <li className={row} data-fact="delivery"><FACT_ICON.delivery className={icon} strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{/* Delivery included: a fee here would contradict the note beside the price (2 Dec 2026). */}{deliveryIncluded?shop.deliveryIncludedChip:service.shippingStrip}</span><span className="block text-muted-foreground" data-delivery-time="">{service.deliveryShort||service.delivery}</span></span></li>
-   <li className={row} data-fact="returns"><FACT_ICON.returns className={icon} strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0"><span className="block font-semibold">{service.returnsHeading}</span><span className="block text-muted-foreground">{service.returnsShort}</span></span></li>
-  </ul>
-  <details className="group px-1" data-service-more="">
-   <summary className="ym-link cursor-pointer list-none marker:hidden">{shop.serviceMore}<ChevronDown className="h-4 w-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
-   <div className="space-y-2 pb-2 text-sm leading-7 text-muted-foreground">
-    {!deliveryIncluded&&<p>{service.shipping}</p>}
-    {/* The full sentence with the city split, where the row above shows the short form (owner, 26 Dec 2026). */}
-    {service.deliveryShort&&<p data-delivery-full="">{service.delivery}</p>}
-    <p>{service.returns}</p>
-    <p><a href={"/"+market+"/info/shipping-returns"} className="ym-link" data-policy-link="">{pc.policiesLink}</a></p>
-   </div>
-  </details>
+  <ul className="ym-card divide-y divide-border px-4 text-sm leading-6">{rows.map(({id,label,lines,more})=>{
+   const Icon=FACT_ICON[id],body=lines.map(line=><span key={line} className="block text-muted-foreground" {...(line===service.orderNote?{"data-order-note":""}:{})}>{line}</span>);
+   const head=(open:boolean)=><><Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0 flex-1"><span className="block font-semibold">{label}</span><span className={open&&!(id==="delivery"&&!service.deliveryShort)?"block group-open:hidden":"block"} data-fact-short="">{body}</span></span></>;
+   return <li key={id} data-fact={id}>{more.length
+    ?<details className="group" data-fact-more="">
+      <summary className="flex min-h-14 cursor-pointer list-none items-start gap-3 py-3 marker:hidden [&::-webkit-details-marker]:hidden">{head(true)}<ChevronDown className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
+      <div className="-mt-1 space-y-2 pb-4 ps-8 leading-7 text-muted-foreground" data-fact-full="">{more.map(line=><p key={line} {...(line===service.delivery?{"data-delivery-full":""}:{})}>{line}</p>)}</div>
+     </details>
+    :<div className="flex min-h-14 items-start gap-3 py-3">{head(false)}</div>}</li>;})}</ul>
+  <a href={"/"+market+"/info/shipping-returns"} className="ym-link mt-1 px-1" data-policy-link="">{pc.fullPolicyLink}</a>
  </section>;
 }
+/** The sentences of a dictionary text, each with its own full stop. */
+export const sentencesOf=(text:string):string[]=>text.split(/(?<=[.؟])\s+/).map(s=>s.trim()).filter(Boolean);
 
 /** "Nothing here": one calm card with a heading, a sentence and the ways onward. `level` keeps the page's heading order. */
 export function EmptyState({title,body,children,level="h2",status=true,className="",...rest}:{title:ReactNode;body?:ReactNode;children?:ReactNode;level?:"h1"|"h2";status?:boolean;className?:string}&Record<`data-${string}`,string>){

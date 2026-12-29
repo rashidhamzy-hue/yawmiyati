@@ -50,6 +50,9 @@ A quick look at all 1,869 (contact sheets, small pictures), then about 60 doubtf
 **Pictures to upload:** `pictures-gallery/uploads/main-1.json` (607) and `session-22/pictures/main-1.json` (6).
 
 ## Steps for 29 December: the one list
+
+**Its place among all the other steps is in `ADS-SOCIAL-2026-12-28.md`.** The table and the checks below still hold.
+
 This replaces the lists in `CORRECTIONS-2-2026-12-27.md`, `CORRECTIONS-2026-12-27.md` and `PICTURES-2026-12-26.md`. Only after the egress reset and the owner's message to start. Everything through "Staging SQL", one at a time, never between 03:15 and 04:05 UTC. Staging SQL does not show what a list answers, so count after each store.
 
 0. **Uploads**: every "Studio pictures upload" run must say 0 failed (the end of each session's log).

@@ -1,6 +1,9 @@
 -- Rollback-only test for 20261231090000_owner_pages.sql: the reads of the owner's pages, the ordering switch, the ad figures
 -- the owner types, the saved analytics and the order alert. Made-up products, orders and figures only.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; other uuid := gen_random_uuid(); r uuid; b1 uuid := gen_random_uuid(); b2 uuid := gen_random_uuid(); j jsonb; x jsonb; f text; n integer; h text := repeat('a', 64); id1 uuid; l uuid[];
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg'; fin jsonb := '{"price":14,"originalPrice":7,"profit":7}';
@@ -47,7 +50,7 @@ begin
  if j->>'full_sync_at' is null then raise exception 'full sync time'; end if;
  select v into x from jsonb_array_elements(j->'rows') v where v->>'sku' = 'OPT1';
  if (x->>'cost_minor')::int <> 7000 or (x->>'minimum_minor')::int <> 14000 or x->>'taager_id' <> '980001' or x->>'stock' <> 'more_than_50' or (x->>'orderable')::boolean is not true or x ? 'gone' or x ? 'hidden'
-   or jsonb_array_length(x->'shops') <> 1 or (x->'quantity'->0->>'price_minor')::int <> 30000 or (x->>'orders')::int <> 2 then raise exception 'facts of one product: %', x; end if;
+   or (select count(*) from jsonb_array_elements(x->'shops') q where q->>'match' = 'exact') <> 1 or (x->'quantity'->0->>'price_minor')::int <> 30000 or (x->>'orders')::int <> 2 or (x->>'stock_low')::int <> 50 or (j->>'per_usd')::numeric <> 0.3845 then raise exception 'facts of one product: %', x; end if;
  select v into x from jsonb_array_elements(j->'rows') v where v->>'sku' = 'OPT3';
  if (x->>'gone')::boolean is not true or x->>'hidden' <> 'missing_from_catalogue' then raise exception 'a product Taager dropped: %', x; end if;
 
@@ -109,7 +112,7 @@ begin
  perform public.owner_alert_done(array[(j->'alerts'->0->>'id')::bigint], null); perform public.owner_alert_done(array[(j->'alerts'->1->>'id')::bigint], 'http_500');
  if jsonb_array_length(public.owner_alert_take()->'alerts') <> 1 then raise exception 'a failed alert is tried again, a sent one is not'; end if;
  -- An order stuck for 15 minutes counts as "did not reach Taager".
- update public.owner_alert_settings set updated_at = now() - interval '1 day';
+ update public.owner_alert_settings set updated_at = now() - interval '1 day' where true;
  insert into public.store_orders(store_code, order_number, event_id, status, gate_action, subtotal_minor, delivery_minor, total_minor, items, phone_hash, basket_hash, created_at) values ('om', 'OM-7', gen_random_uuid(), 'received', 'allow', 1, 1, 2, '[]', h, h, now() - interval '20 minutes');
  perform public.owner_alert_kick();
  if not exists (select 1 from public.owner_order_alerts where order_number = 'OM-7' and kind = 'failed') then raise exception 'a stuck order is not reported'; end if;

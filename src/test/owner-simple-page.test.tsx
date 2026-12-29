@@ -51,10 +51,23 @@ describe("the owner's short page (/admin)", () => {
     expect(within(table).getAllByRole("row")).toHaveLength(6);
     expect(within(table).getAllByText("290")).toHaveLength(5);
     // Before launch only the store's status is read: one call per store, one store after another.
-    expect(calls.map((c) => c.fn + ":" + c.body.p_store)).toEqual(STORES.map((m) => "owner_home:" + m));
+    expect(calls.map((c) => c.fn + (c.body.p_store ? ":" + c.body.p_store : ""))).toEqual([...STORES.map((m) => "owner_home:" + m), "owner_sync_state"]);
+    // Before the first comparison (or before the database update) the page claims nothing.
+    expect(document.querySelector("[data-in-sync]")).toBeNull();
     expect(document.body.textContent).not.toMatch(/Approve|Reject|budget|Retire|Store check|brain/i);
     expect(document.querySelector("details")!.open).toBe(false);
     expect(document.querySelector('a[href*="/admin/details"]')).toBeNull();
+  });
+
+  it("says whether the five stores show what Taager has, and why not (28 Dec 2026)", async () => {
+    const check = (store: string, why: Record<string, number> = {}) => ({ store, at: new Date(Date.now() - 2 * 3600e3).toISOString(), ok: !Object.keys(why).length, open: true, shown: 290, why, resting: { out_of_stock: 4 } });
+    stub((m) => home(m), { owner_sync_state: () => STORES.map((m) => check(m)) });
+    await open();
+    expect(document.querySelector('[data-in-sync="yes"]')!.textContent).toBe("All in sync with Taager · checked 2 hours ago");
+    cleanup(); vi.unstubAllGlobals(); window.sessionStorage.clear();
+    stub((m) => home(m), { owner_sync_state: () => STORES.map((m) => check(m, m === "eg" ? { out_shown: 1, old_sync: 72 } : {})) });
+    await open();
+    expect(document.querySelector('[data-in-sync="no"]')!.textContent).toBe("Not in sync with Taager · checked 2 hours agoEgypt: 1 product still shown that Taager has out of stock; the last full sync is 3 days old; run the sync.Tell Claude.");
   });
 
   it("a missing product is a task only while Taager's latest full sync still has it, and only those ids are copied", async () => {

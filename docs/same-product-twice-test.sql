@@ -1,6 +1,9 @@
 -- Rollback-only test for 20261211250000_same_product_twice.sql.
 -- Two products on the store with the same Taager name are reported as "same_product_twice".
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; single uuid; pack uuid; p text; chk jsonb; flagged text[];
   fin_single jsonb := '{"price":30,"originalPrice":20,"profit":10}';
@@ -34,6 +37,7 @@ begin
  -- The second SKU becomes a separate product (not a pack of the first) with the very same Taager name.
  update public.taager_catalog set name = 'cream', item_type = 'product', detail = jsonb_set(detail, '{variant}', (detail->'variant') - 'bundleItems')
   where market = 'ae' and sku = 'FAM3';
+ update public.brain_bundle_pages set contents = public.taager_contents((select detail from public.taager_catalog where market = 'ae' and sku = 'FAM3')) where store_code = 'ae' and listing_id = pack; -- its page was confirmed
  select hidden_reason into p from public.brain_listing_state('ae') where listing_id = pack;
  if p is not null then raise exception 'test premise: second product shown, got %', p; end if;
  chk := public.store_check_core('ae');

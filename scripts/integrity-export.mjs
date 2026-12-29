@@ -48,7 +48,7 @@ for (const store of ["sa", "ae", "om", "eg", "iq"]) {
     select built_at, store_offers, daily_offers,
            (select jsonb_agg(jsonb_build_object('id', c->>'listing_id', 'slug', c->>'slug', 'rank', c->'rank', 'image', c->>'image',
                    'price', c->>'price_minor', 'was', c->>'was_price_minor', 'sale', c->>'sale_price_minor', 'cats', c->'approved_category_slugs',
-                   'is_new', c->'is_new', 'trending', c->'trending', 'offer', c->'offer', 'free_delivery', c->'free_delivery'))
+                   'is_new', c->'is_new', 'trending', c->'trending', 'offer', c->'offer'))
               from jsonb_array_elements(catalog) c) as catalog
       from public.public_snapshot where store_code = '${store}'`);
   writeFileSync(join(out, "integrity", store + ".json"), JSON.stringify({ store, listings, snapshot: snap ?? null }));
@@ -69,7 +69,7 @@ for (const store of ["sa", "ae", "om", "eg", "iq"]) {
     with top as (select (c->>'listing_id')::uuid listing_id, row_number() over (order by (c->>'rank')::numeric desc nulls last) n
                    from public.public_snapshot s, jsonb_array_elements(s.catalog) c where s.store_code = '${store}'),
     mine as (select t.n, b.listing_id, b.sku, b.page->>'title' as title, p.slug,
-                    b.price_minor + case when coalesce((b.pricing->>'delivery_included')::boolean, false) then 0 else ${m.fee} end as door
+                    b.price_minor + ${m.fee} as door
                from top t join public.brain_listings b on b.store_code = '${store}' and b.listing_id = t.listing_id
                left join public.public_snapshot_pages p on (p.store_code, p.listing_id) = (b.store_code, b.listing_id) where t.n <= ${m.top}),
     ev as (select m.listing_id, e.retailer, e.url, e.source, e.seen_at::date as seen, e.delivery_minor, e.price_minor + greatest(coalesce(e.delivery_minor, 0), 0) as sdoor,

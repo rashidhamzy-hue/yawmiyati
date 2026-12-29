@@ -3,13 +3,17 @@
 Everything here is built behind **one switch per store, off in all five**. Until a store is switched on, no shopper sees
 any difference.
 
+> **Changed the same day by the one offer system (`OFFERS-SYSTEM.md`), which wins where they differ:** Egypt has one delivery fee, 105 EGP, so there is no
+> "difference for this governorate"; no product carries delivery inside its own price; the ladder's packs, sets and daily price cuts are the only offers
+> besides the store's one free-delivery amount; the Pixel sends the price the shopper pays. Both migrations are applied before the code is merged.
+
 ## Final report (26 December 2026)
 
 **Built, and off in every store.**
 1. «شامل التوصيل» prices on cards, product pages, search, offers and feeds, one number everywhere, rounded up by at most 3%.
 2. «التوصيل مرة واحدة: −X» in the cart and the order. The total is always the product prices plus one delivery fee.
 3. The 1, 2 and 3 piece ladder, saved by the nightly step. Some featured products get only 1 or 2 steps, where a further step would break a rule.
-4. The ad rule in `scripts/ad-candidates.ts`: at most 1.10× the cheapest shop, and the least earning per order that the owner set.
+4. The ad rule in `scripts/ad-candidates.ts`: at most 1.10× the cheapest shop, and the least earning per order that the owner set. Since 28 December the whole rule is in `supabase/functions/_shared/pricing/ad-rule.ts`, and "nothing found" is no longer a pass (`ADS-SOCIAL-2026-12-28.md`).
 5. Both versions of the order sent to Taager (table below). Version (b) without Taager's free-shipping setting cannot show delivery-included prices; the code refuses it.
 6. The nightly step keeps approved prices and their delivery setting. Pair prices count the delivery fee once and follow when delivery goes inside a price.
 7. The G1 run sheet for the UAE: two different products, and what to check at the door and in Taager.

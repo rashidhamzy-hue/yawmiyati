@@ -71,7 +71,8 @@ describe("where a page contradicts what we plan with",()=>{
   expect(profitDelivered(8000,{cost_minor:4000,floor_minor:8000},waiting,true)).toBe(800);
   expect(profitDelivered(8000,{cost_minor:4000,floor_minor:8000},MARKETS.sa,true)).toBe(1200);
   const confirmed=effectiveMarket(MARKETS.sa,[{key:"delivery_fee",value:f[0].value,decision:"confirmed"}]);
-  expect(confirmed.shippingMinor).toBe(3200);expect(confirmed.factsNotes).toEqual([]);
+  // The shopper keeps paying the store's one fee; what WE could have to pay follows the page.
+  expect(confirmed.shippingMinor).toBe(2800);expect(worstDeliveryFee(confirmed)).toBe(3200);expect(confirmed.factsNotes).toEqual([]);
   const rejected=effectiveMarket(MARKETS.sa,[{key:"delivery_fee",value:f[0].value,decision:"rejected"}]);
   expect(rejected.shippingMinor).toBe(2800);expect(worstDeliveryFee(rejected)).toBe(2800);
   // A cheaper fee on the page never lowers our planning figure before it is confirmed.
@@ -80,7 +81,7 @@ describe("where a page contradicts what we plan with",()=>{
  });
  it("the brain plans Egypt with the real zones and charges, and delivery we pay for is counted at the dearest band",()=>{
   const eg=effectiveMarket(MARKETS.eg,stored("eg"));
-  expect(eg.shippingZonesMinor).toEqual([9500,10000,10500]);expect(eg.shippingMinor).toBe(10000);expect(worstDeliveryFee(eg)).toBe(10500);expect(eg.refusalChargeMinor).toBe(500);
+  expect(eg.shippingZonesMinor).toEqual([9500,10000,10500]);expect(eg.shippingMinor).toBe(10500);expect(worstDeliveryFee(eg)).toBe(10500);expect(eg.refusalChargeMinor).toBe(500);
   expect(profitDelivered(50000,{cost_minor:20000,floor_minor:null},eg,true)).toBe(50000-20000-10500);
   expect(profitDelivered(50000,{cost_minor:20000,floor_minor:null},MARKETS.eg,true)).toBe(50000-20000-10500);
  });
@@ -123,22 +124,23 @@ describe("customer copy from confirmed facts",()=>{
  });
  it("writes the confirmed number in the same standard sentence when it differs, and never names the supplier",()=>{
   const iq=policySentences("iq",parsePolicyFacts({delivery_fee:{flat_minor:8000000},delivery_days:{min:2,max:4},returns:{days:3,defect_only:false}}));
-  expect(iq.changed).toEqual(["shipping","delivery","returns"]);
-  expect(iq.shipping).toBe("رسوم التوصيل داخل العراق 8,000 د.ع للطلب كله.");
+  expect(iq.changed).toEqual(["delivery","returns"]);
+  // The fee is the store's own, the one the order charges: no page of the supplier rewrites it (owner, 26 Dec 2026).
+  expect(iq.shipping).toBe(customerServiceCopy.iq.shipping);
   expect(iq.delivery).toBe("بعد تأكيد الطلب، يصل عادةً خلال 2 إلى 4 أيام.");
   expect(iq.returns).toBe("يمكنك طلب الاسترجاع خلال 3 أيام. احتفظ برقم الطلب.");
   expect(policySentences("eg",parsePolicyFacts({delivery_days:{min:1,max:5}})).delivery).toBe("بعد تأكيد الطلب، يصل عادةً خلال 1 إلى 5 أيام.");
   expect(policySentences("ae",parsePolicyFacts({returns:{days:14,defect_only:true}})).returns).toContain("14 يومًا");
   expect(daysPhrase("ae",1,2)).toBe("يوم إلى يومين");expect(daysPhrase("eg",14,14)).toBe("14 يومًا");expect(daysPhrase("sa",2,2)).toBe("يومين");
   const facts=storeFacts("iq",parsePolicyFacts({delivery_fee:{flat_minor:8000000}}));
-  expect(facts.shipping).toContain("8,000");expect(facts.delivery).toBe(customerServiceCopy.iq.delivery);expect(JSON.stringify(facts)).not.toMatch(/taager|merchant/i);
+  expect(facts.shipping).toContain("7,000");expect(facts.delivery).toBe(customerServiceCopy.iq.delivery);expect(JSON.stringify(facts)).not.toMatch(/taager|merchant/i);
  });
  it("reads the public facts through the RPC and treats any failure as no facts",async()=>{
   const ok=(async(_u:unknown,init?:RequestInit)=>{expect(JSON.parse(String(init!.body))).toEqual({p_store:"sa"});return new Response(JSON.stringify({delivery_fee:{flat_minor:3200,zones:null},delivery_days:null,returns:null}));}) as unknown as typeof fetch;
-  expect((await fetchPolicyFacts("https://x.supabase.co","k","sa",ok))!.deliveryFeeMinor).toBe(3200);
+  expect((await fetchPolicyFacts("https://x.supabase.co","k","sa",ok))).toEqual({deliveryDays:null,returnDays:null,returnDefectOnly:false});
   expect(await fetchPolicyFacts("https://x.supabase.co","k","sa",(async()=>new Response("no",{status:500})) as unknown as typeof fetch)).toBeNull();
   expect(await fetchPolicyFacts("https://x.supabase.co","k","sa",(async()=>{throw Error("down");}) as unknown as typeof fetch)).toBeNull();
-  expect(parsePolicyFacts({delivery_fee:{flat_minor:-5},delivery_days:{min:9,max:2},returns:{days:"7"}})).toEqual({deliveryFeeMinor:null,deliveryZones:null,deliveryDays:null,returnDays:null,returnDefectOnly:false});
+  expect(parsePolicyFacts({delivery_fee:{flat_minor:-5},delivery_days:{min:9,max:2},returns:{days:"7"}})).toEqual({deliveryDays:null,returnDays:null,returnDefectOnly:false});
  });
 });
 describe("the owner's import of a v5 file",()=>{

@@ -11,8 +11,8 @@ declare res jsonb; res2 jsonb; n int; e1 uuid := gen_random_uuid(); e2 uuid := g
 begin
  if exists (select 1 from public.stores where checkout_enabled or fulfillment_enabled) then raise exception 'a flag is on'; end if;
  if (public.order_checkout_state('sa')->>'checkout')::boolean then raise exception 'checkout reported on'; end if;
- if has_function_privilege('anon','public.order_begin(text, uuid, text, text, text, text, jsonb, jsonb)','execute')
-    or has_function_privilege('authenticated','public.order_begin(text, uuid, text, text, text, text, jsonb, jsonb)','execute')
+ if has_function_privilege('anon','public.order_begin(text, uuid, text, text, text, text, jsonb, jsonb, jsonb)','execute')
+    or has_function_privilege('authenticated','public.order_begin(text, uuid, text, text, text, text, jsonb, jsonb, jsonb)','execute')
     or has_function_privilege('anon','public.order_catalog(text, uuid[])','execute')
     or has_function_privilege('anon','public.order_finish(text, text, bigint, text)','execute')
     or has_function_privilege('anon','public.brain_store_orders(text, integer)','execute')

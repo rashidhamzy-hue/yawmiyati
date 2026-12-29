@@ -1,7 +1,10 @@
 -- Rollback-only fixture test for supabase/migrations/20261218112000_deal_step_beside_live_deal.sql.
--- Proves: a live "4 for" that saves under 3% against two of the live "2 for" deals is named
+-- Proves: a live "3 for" that saves under 3% against the live "2 for" deal and a single is named
 -- saving_too_small_beside_smaller_deal; at a price that saves 3% it has no problem; a "2 for" alone is untouched.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; lb uuid; o2 uuid; o4 uuid; pr text;
   img1 text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
@@ -22,18 +25,18 @@ begin
  if lb is null then raise exception 'setup: not published'; end if;
  delete from public.store_offers where store_code='sa' and listing_id=lb;
  insert into public.store_offers(store_code,kind,listing_id,quantity,price_minor,status,decided_via,decided_at) values
-  ('sa','quantity',lb,2,17900,'approved','rules',now()) returning id into o2;
+  ('sa','quantity',lb,2,18700,'approved','rules',now()) returning id into o2;
  insert into public.store_offers(store_code,kind,listing_id,quantity,price_minor,status,decided_via,decided_at) values
-  ('sa','quantity',lb,4,34900,'approved','rules',now()) returning id into o4;
+  ('sa','quantity',lb,3,27900,'approved','rules',now()) returning id into o4;
 
  select problem into pr from public.store_offer_state('sa') where id=o2;
  if pr is not null then raise exception 'the 2 for has a problem: %', pr; end if;
- -- Two "2 for 179" cost 358; 97% of that is 347.26: 349 saves too little.
+ -- "2 for 187" and one at 99 cost 286; 97% of that is 277.42: 279 saves too little.
  select problem into pr from public.store_offer_state('sa') where id=o4;
- if pr is distinct from 'saving_too_small_beside_smaller_deal' then raise exception '4 for 349: expected saving_too_small_beside_smaller_deal, got %', pr; end if;
- update public.store_offers set price_minor=33900 where id=o4;
+ if pr is distinct from 'saving_too_small_beside_smaller_deal' then raise exception '3 for 279: expected saving_too_small_beside_smaller_deal, got %', pr; end if;
+ update public.store_offers set price_minor=26700 where id=o4;
  select problem into pr from public.store_offer_state('sa') where id=o4;
- if pr is not null then raise exception '4 for 339 should pass, got %', pr; end if;
+ if pr is not null then raise exception '3 for 267 should pass, got %', pr; end if;
  raise notice 'deal-step: all assertions passed';
 end $$;
 rollback;

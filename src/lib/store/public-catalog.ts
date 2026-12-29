@@ -27,15 +27,11 @@ export type PublicListing={listing_id:string;slug:string;title:string;price_mino
  /** True when an owner-approved quantity offer exists for this listing. */
  offer?:boolean;
  /**
-  * An owner-approved time-limited price that is running now. price_minor above is then the offer price;
-  * list_price_minor is the normal price. was_price_minor is present only when the product really was on the
-  * store at that price before (the only case a crossed-out price may be shown).
+  * Today's lower price (a daily offer). price_minor above is then that price; list_price_minor is the normal price.
+  * was_price_minor is present only when it was the product's real price for the past 30 days (the only case a
+  * crossed-out price may be shown). ends_at is never shown: it only drops a stored answer once the day is over.
   */
  sale?:{ends_at:string;list_price_minor:string;was_price_minor?:string};
- /** Counts toward the approved free-delivery basket right now. */
- free_delivery?:boolean;
- /** The delivery fee is inside this product's price (an order with it ships free). */
- delivery_included?:boolean;
  /** Introduced by the supplier within the last 30 days. */
  is_new?:boolean;
  /** Stock at the supplier is moving fast these days (supplier-wide signal, not a sales claim about this store). */
@@ -72,14 +68,13 @@ export function parsePublicListings(data:unknown,market:MarketCode,now:number=Da
   if(r.kind!==undefined&&r.kind!==null&&r.kind!=="bundle")throw Error("Invalid listing kind");
   if(r.offer!==undefined&&r.offer!==null&&typeof r.offer!=="boolean")throw Error("Invalid offer flag");
   // Delivery-included prices (pricing/switch.ts, off): the base price of the shown one; the price itself while the store is off.
-  const included=r.delivery_included===true,base=(minor:number)=>basePrice(market,minor,included),list=base(Number(r.price_minor));
+  const base=(minor:number)=>basePrice(market,minor),list=base(Number(r.price_minor));
   // A running offer price is used only while it is really lower and its end date is still ahead (fail closed to the normal price).
   const onSale=minorNumber(r.sale_price_minor)&&base(r.sale_price_minor)<list&&futureIso(r.sale_ends_at,now);
   // No crossed-out price in a store whose prices include delivery (owner, 26 Dec 2026).
   const was=onSale&&!deliveredOn(market)&&minorNumber(r.was_price_minor)&&r.was_price_minor>(r.sale_price_minor as number)?String(r.was_price_minor):null;
   return {listing_id:r.listing_id,slug:r.slug,title:r.title,price_minor:onSale?String(base(r.sale_price_minor as number)):String(list),currency:r.currency,
     ...(onSale?{sale:{ends_at:r.sale_ends_at as string,list_price_minor:String(list),...(was?{was_price_minor:was}:{})}}:{}),
-    ...(r.free_delivery===true?{free_delivery:true}:{}),...(r.delivery_included===true?{delivery_included:true}:{}),
     ...(r.is_new===true?{is_new:true}:{}),...(r.trending===true?{trending:true}:{}),...(r.not_featured===true?{not_featured:true}:{}),...(pastIso(r["updated_at"],now)?{updated_at:new Date(Date.parse(r["updated_at"])).toISOString()}:{}),
     ...(declared?{approved_category_slugs:[...(categories as PublicCategorySlug[])]}:{}),
     ...(r.popularity_rank!==undefined?{popularity_rank:r.popularity_rank as number}:{}),
@@ -171,17 +166,14 @@ export type PublicProductPage={listing_id:string;category:PublicCategorySlug|nul
  specs:{label:string;value:string}[];faq:{q:string;a:string}[];
  seo:{title:string;description:string};images:{id:string;alt:string}[];
  videos:string[];
- /** Brain-built "N for X" offers, already re-checked against the supplier's current cost by the database. */
- quantity_offers:{quantity:number;price_minor:number;free_delivery?:boolean}[];
+ /** The quantity ladder: 2 and 3 pieces, already re-checked against the supplier's current cost by the database. */
+ quantity_offers:{quantity:number;price_minor:number}[];
  /** What a bundle contains, from the supplier's declared bundle items only. */
  bundle:{name:string|null;quantity:number;image:string|null;what:string|null}[];
- /** "low" only when the supplier itself reports low quantity for this product right now. Never invented. */
- stock_signal:"low"|null;
  /** The same product in other colours (one page each); empty unless the database sends a group of 2+ (5 Dec 2026). */
  colours:{slug:string;colour:ColourKey;current:boolean}[];
- /** Owner-approved time-limited price running now; was_price_minor only when that price was really charged before. */
- sale:{price_minor:number;ends_at:string;was_price_minor:number|null}|null;
- free_delivery:boolean;delivery_included:boolean};
+ /** Today's lower price; was_price_minor only when it was the real price for the past 30 days. */
+ sale:{price_minor:number;ends_at:string;was_price_minor:number|null}|null};
 const text=(v:unknown,max:number)=>typeof v==="string"?v.trim().slice(0,max):"";
 const list=(v:unknown,max:number)=>Array.isArray(v)?v.slice(0,max):[];
 const record=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
@@ -202,7 +194,7 @@ function colourChoices(v:unknown):PublicProductPage["colours"]{
 const boxOf=(stated:string[],title:string,pieces:number):string[]=>stated.length||pieces?stated:[text(title,120)];
 export function parsePublicProductPage(data:unknown,market:MarketCode,listingId:string):PublicProductPage|null{
  if(!record(data)||data.release!=="public_approved"||data.market!==market||data.listing_id!==listingId||!record(data.page))return null;
- const p=data.page,seo=record(p.seo)?p.seo:{},base=(minor:number)=>basePrice(market,minor,data.delivery_included===true);
+ const p=data.page,seo=record(p.seo)?p.seo:{},base=(minor:number)=>basePrice(market,minor);
  const title=text(p.title,500),description=text(p.description,10000);
  // A page without a description is still a page (25 Dec 2026): with a title, a price and a picture the product page stands
  // whole and can be ordered; the plain page it used to fall back to has no buy box at all.
@@ -219,17 +211,15 @@ export function parsePublicProductPage(data:unknown,market:MarketCode,listingId:
   seo:{title:text(seo.title,70),description:text(seo.description,170)},images,
   videos:[...new Set(list(data.videos,3).filter(isProductVideoId))],
   quantity_offers:list(data.quantity_offers,4).filter(record)
-   .filter(q=>Number.isInteger(q.quantity)&&(q.quantity as number)>=2&&(q.quantity as number)<=5&&Number.isSafeInteger(q.price_minor)&&(q.price_minor as number)>0)
-   .map(q=>({quantity:q.quantity as number,price_minor:base(q.price_minor as number),...(q.free_delivery===true?{free_delivery:true}:{})})),
+   .filter(q=>Number.isInteger(q.quantity)&&(q.quantity as number)>=2&&(q.quantity as number)<=3&&Number.isSafeInteger(q.price_minor)&&(q.price_minor as number)>0)
+   .map(q=>({quantity:q.quantity as number,price_minor:base(q.price_minor as number)})),
   // A set's pieces: the Arabic name the brain wrote, or none. A supplier name in English is never shown to her (1 Dec 2026).
   bundle:list(data.bundle,12).filter(record).filter(b=>Number.isInteger(b.quantity)&&(b.quantity as number)>=1&&(b.quantity as number)<=50&&(!!text(b.name,160)||isProductMediaId(b.image)))
    .map(b=>{const name=text(b.name,160),what=text(b.what,200);return {name:name&&!/[A-Za-z]{4,}/.test(name)?name:null,quantity:b.quantity as number,image:isProductMediaId(b.image)?b.image as string:null,
      what:what&&!/[A-Za-z]{4,}/.test(what)?what:null};}),
-  stock_signal:data.stock_signal==="low"?"low":null,
   colours:colourChoices(data["colours"]),
   sale:record(data.sale)&&minorNumber(data.sale.price_minor)&&futureIso(data.sale.ends_at,Date.now())
-   ?{price_minor:base(data.sale.price_minor),ends_at:data.sale.ends_at,was_price_minor:!deliveredOn(market)&&minorNumber(data.sale.was_price_minor)&&data.sale.was_price_minor>data.sale.price_minor?data.sale.was_price_minor:null}:null,
-  free_delivery:data.free_delivery===true,delivery_included:data.delivery_included===true};
+   ?{price_minor:base(data.sale.price_minor),ends_at:data.sale.ends_at,was_price_minor:!deliveredOn(market)&&minorNumber(data.sale.was_price_minor)&&data.sale.was_price_minor>data.sale.price_minor?data.sale.was_price_minor:null}:null};
 }
 /** The approved page's raw answer, before it is checked against its listing (the server reads it beside the detail). */
 export async function readPublicProductPage(origin:string,key:string,market:MarketCode,slug:string,request:typeof fetch=fetch):Promise<unknown>{

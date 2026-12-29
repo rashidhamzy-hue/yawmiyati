@@ -136,10 +136,8 @@ export function shopperView(pg: Record<string, unknown>, priceMinor: number | nu
     specs: page.specs, how_to_use: page.how_to_use, faq: page.faq, description: text(page.description, 900),
     set_pieces: bundle.map((b) => ({ name: b.name ?? null, what: b.what ?? null, quantity: b.quantity })),
     price_minor: priceMinor,
-    // Plain words, not flags: "free_delivery: true" next to "delivery_included: false" read as a contradiction to the reviewer.
-    delivery: pg.delivery_included === true ? "delivery is free with this product (included in its price)"
-      : pg.free_delivery === true ? "delivery fee is added at the door; this product counts toward the store's free-delivery threshold" : "delivery fee is added at the door",
-    sale: pg.sale ?? null, daily_offer: pg.daily ?? null, quantity_offers: pg.quantity_offers ?? [],
+    delivery: "one delivery fee per order, added at the door; orders from the store's free-delivery amount ship free",
+    lower_price_now: pg.sale ?? null, quantity_offers: pg.quantity_offers ?? [],
   };
   const lead = media[0]?.id ? [mediaUrl(media[0].id)] : [];
   const pieces = bundle.map((b) => (b.image ? mediaUrl(b.image) : null)).filter((x): x is string => !!x);

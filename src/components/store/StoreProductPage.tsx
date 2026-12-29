@@ -4,7 +4,8 @@ import {Crumbs} from "./PageParts";
 import {pageCopy} from "@/lib/store/page-copy";
 import {type MarketCode} from "@/lib/store/markets";
 import type {PublicDetail} from "@/lib/store/public-catalog";
-import type {ProductSeo} from "@/lib/seo/route-head";
+import type {ProductLoaded,ProductSeo} from "@/lib/seo/route-head";
+import {isUnavailable} from "@/lib/store/product-status";
 import {useOfferVersions} from "@/lib/store/offer-source";
 import {storeSection} from "@/lib/store/sections";
 import {catalogConfig} from "@/lib/store/store-catalog";
@@ -25,6 +26,7 @@ import {SafePart} from "./SafePart";
  */
 const WholeStore=lazy(()=>import("./MarketPreview").then(m=>({default:m.MarketPreview})));
 const PlainProduct=lazy(()=>import("@/lib/store/ApprovedProductExperience").then(m=>({default:m.ApprovedProductGallery})));
+const UnavailableProduct=lazy(()=>import("./UnavailableProductPage"));
 const ProductRecommendations=lazy(()=>import("./ProductRecommendations").then(m=>({default:m.ProductRecommendations})));
 const withoutPage=(x:ProductSeo):PublicDetail=>{const {page:_page,...rest}=x;return rest;};
 
@@ -42,7 +44,8 @@ function LaterRecommendations({market,detail}:{market:MarketCode;detail:PublicDe
  const rows=near&&catalog.state==="ready"?catalog.rows:null;
  return <div ref={mark} data-recommendations-slot="">{rows&&rows.length>0&&<SafePart name="recommendations"><Suspense fallback={null}><ProductRecommendations market={market} current={detail} rows={rows}/></Suspense></SafePart>}</div>;
 }
-export function StoreProductPage({market,slug,initial}:{market:MarketCode;slug:string;initial:ProductSeo|null}){
+export function StoreProductPage({market,slug,initial:loaded}:{market:MarketCode;slug:string;initial:ProductLoaded|null}){
+ const gone=isUnavailable(loaded)?loaded:null,initial=isUnavailable(loaded)?null:loaded;
  const offers=useOfferVersions(market),pc=pageCopy(market),path="/"+market;
  const detail=initial?withoutPage(initial):null;
  // A pack folded into one product card: its old link moves to the card (the server answers 301 on a fresh load).
@@ -50,8 +53,8 @@ export function StoreProductPage({market,slug,initial}:{market:MarketCode;slug:s
  useEffect(()=>{if(moved)window.location.replace(`/${market}/p/${encodeURIComponent(moved)}`);},[moved,market]);
  // The cases this frame does not draw itself: same props, the component that always drew them.
  const {origin,key}=catalogConfig;
- if(!detail||offers.state!=="off"||!origin||!key)return <Suspense fallback={<div dir="rtl" className="min-h-screen bg-background"/>}><WholeStore market={market} slug={slug} initial={initial}/></Suspense>;
- const section=detail.approved_category_slugs?.[0]?storeSection(market,detail.approved_category_slugs[0]):null;
+ if(!gone&&(!detail||offers.state!=="off"||!origin||!key))return <Suspense fallback={<div dir="rtl" className="min-h-screen bg-background"/>}><WholeStore market={market} slug={slug} initial={initial}/></Suspense>;
+ const category=gone?gone.page.category:detail?.approved_category_slugs?.[0],section=category?storeSection(market,category):null;
  return <div dir="rtl" data-yawmiyati-market={market} className="min-h-screen overflow-x-clip bg-background text-foreground">
   <a href="#main-content" className="skip-link">{pc.skip}</a>
   <TopStrip market={market}/>
@@ -59,10 +62,11 @@ export function StoreProductPage({market,slug,initial}:{market:MarketCode;slug:s
   <main id="main-content">
    {/* Phones: nothing stands between the header and the picture, so the path sits at the end of the page (same links, same order in the HTML). */}
    <section id="collection" className="mx-auto flex max-w-7xl scroll-mt-24 flex-col px-4 pb-8 pt-3 sm:px-6 md:pt-6 lg:px-8">
-    <Crumbs market={market} data-crumbs="" className="order-last mt-6 md:order-none md:mb-2 md:mt-0" crumbs={[section?{label:section.name,href:path+"/c/"+section.slug}:{label:pc.allProducts,href:path+"/search"},{label:detail.title}]}/>
+    <Crumbs market={market} data-crumbs="" className="order-last mt-6 md:order-none md:mb-2 md:mt-0" crumbs={[section?{label:section.name,href:path+"/c/"+section.slug}:{label:pc.allProducts,href:path+"/search"},{label:gone?gone.page.title:detail!.title}]}/>
     <div className="min-w-0 md:mt-2">
+     {gone?<Suspense fallback={<div className="min-h-[33rem]"/>}><UnavailableProduct market={market} product={gone}/></Suspense>:detail&&<>
      <ReleasedEditorial key={market+slug} origin={origin} apiKey={key} market={market} slug={slug} fallback={<ReleasedProductPage key={detail.listing_id} origin={origin} apiKey={key} market={market} detail={detail} initialPage={initial?.page??null} fallback={<Suspense fallback={<div className="min-h-[33rem]"/>}><PlainProduct market={market} detail={detail}/></Suspense>}/>}/>
-     <LaterRecommendations market={market} detail={detail}/>
+     <LaterRecommendations market={market} detail={detail}/></>}
     </div>
    </section>
   </main>

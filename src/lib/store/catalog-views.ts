@@ -23,7 +23,7 @@ import {SECTION_PAGE,isSectionSort,onOffer,sortSection,type SectionSort} from ".
 import {subSectionOf} from "./sub-sections";
 import {normalizeSearch,smartCatalogSearch} from "./smart-search";
 import {filterApprovedListings,type ApprovedSort} from "./approved-product-experience";
-import {cartAddOns,completeTheSet,relatedProducts} from "./recommendations";
+import {cartAddOns,completeTheSet,matchingProducts,relatedProducts} from "./recommendations";
 import {assistantRows} from "./shop-assistant";
 
 export const VIEW_KINDS=["home","section","search","related","rows","offers","sections","cart","assistant"] as const;
@@ -130,7 +130,7 @@ export function relatedView(rows:readonly PublicListing[],slug:string):RowsView{
  const current=rows.find(r=>r.slug===slug);
  if(!current)return {rows:[]};
  const ranked=rankedOf(rows),keep=new Map<string,PublicListing>([[current.listing_id,current]]);
- for(const r of [...completeTheSet(current,ranked),...relatedProducts(current,ranked,10)])keep.set(r.listing_id,r);
+ for(const r of [...completeTheSet(current,ranked),...matchingProducts(current,ranked),...relatedProducts(current,ranked,10)])keep.set(r.listing_id,r);
  return {rows:ranked.filter(r=>keep.has(r.listing_id))};
 }
 
@@ -259,7 +259,7 @@ export function rawListing(row:PublicListing):Record<string,unknown>{
  const sale=row.sale;
  return {listing_id:row.listing_id,slug:row.slug,title:row.title,price_minor:sale?sale.list_price_minor:row.price_minor,currency:row.currency,
   ...(sale?{sale_price_minor:Number(row.price_minor),sale_ends_at:sale.ends_at,...(sale.was_price_minor?{was_price_minor:Number(sale.was_price_minor)}:{})}:{}),
-  ...(row.free_delivery?{free_delivery:true}:{}),...(row.delivery_included?{delivery_included:true}:{}),...(row.is_new?{is_new:true}:{}),...(row.trending?{trending:true}:{}),
+  ...(row.is_new?{is_new:true}:{}),...(row.trending?{trending:true}:{}),
   ...(row.not_featured?{not_featured:true}:{}),...(row.updated_at?{updated_at:row.updated_at}:{}),
   ...(row.approved_category_slugs?{approved_category_slugs:[...row.approved_category_slugs],category_release:"owner_approved"}:{}),
   ...(row.popularity_rank!==undefined?{popularity_rank:row.popularity_rank}:{}),...(row.image?{image:row.image}:{}),...(row.rank!==undefined?{rank:row.rank}:{}),

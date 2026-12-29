@@ -1,0 +1,61 @@
+import type {HelperCase} from "./helper-questions";
+export const CASES:readonly HelperCase[]=[
+ // A. Finding by need
+ {q:"اريد شي ينظف القنفة",expect:"products",good:"مكنسه (يدويه|لاسلكيه|كهرباييه|شفط)|تنظيف بالبخار|ممسحه بخاريه|x clean|pink stuff",bad:"غطاء اريكه|اغطيه ارايك|مفرش اريكه|قدر (ضغط|كهربايي)|ملمع الاخشاب|مكواه",note:"need: cleaning a sofa (Iraqi قنفة); a cleaner, never a sofa cover"},
+ {q:"شنو عدكم لتنظيف الارضية والزوالي؟",expect:"products",good:"ممسحه|مساحه ارضيات|مكنسه (ولمامه|روبوت|لاسلكيه|كهرباييه|شفط|يدويه)|تنظيف بالبخار",bad:"مكنسه سياره|غسيل سيارات|مساحه زجاج|غطاء اريكه|قدر (ضغط|كهربايي)",note:"need: floor and carpet cleaning (زوالي = carpets)"},
+ {q:"اكو شي يشيل الدهون من الطباخ؟",expect:"products",good:"منظف|معجون التنظيف|معجون تلميع الاواني|تنظيف بالبخار|ممسحه بخاريه",bad:"قدر ضغط|قدر كهربايي|قطاعه|محضره|مقلاه",note:"need: grease on the cooker; cleaners, not cookware"},
+ {q:"اريد شي انظف بي السيارة من جوه",expect:"products",good:"مكنسه سياره|جهاز السياره 5 في 1|مكنسه شفط|منفاخ هواء نفاث|مسدس غسيل سيارات",bad:"حامل هاتف|ثلاجه سياره|اضاءه داخليه|شريط اضاءه|مظله الزجاج|غطاء سياره",note:"need: cleaning the car inside; cleaning tools before car accessories"},
+ {q:"شي يساعدني ارتب المطبخ",expect:"products",good:"رف فوق حوض المطبخ",bad:"قدر (ضغط|كهربايي)|مقلاه|خلاط|قطاعه|محضره|عصاره",note:"need: organising the kitchen; the over-sink racks, never a cooking pot"},
+ {q:"الحمام مالتي فوضى، اريد شي ارتب بي الاغراض",expect:"products",good:"رف زاويه للحمام",bad:"راس دش|ليفه|دوش محمول|مقعد تدريب|تدليك الظهر",note:"need: organising the bathroom; the corner shelf"},
+ {q:"وين احط القنادر؟ اريد شي يرتبهن",expect:"products",good:"خزانه احذيه",bad:"مجفف احذيه|قدر (ضغط|كهربايي)|رف فوق حوض",note:"need: organising shoes (Iraqi قنادر); the shoe cabinet, not the shoe dryer"},
+ {q:"اريد شي ارتب بي المكياج",expect:"nothing",note:"need: make-up organiser; the store has none, so an honest nothing (not foundation, not a kitchen rack)"},
+ {q:"اريد شي يثرم الخضرة بسرعة",expect:"products",good:"قطاعه|محضره|مبشره|خلاط يدوي",bad:"قدر (ضغط|كهربايي)|عصاره|مجفف فواكه|فلتر مياه|غلق الاكياس",note:"need: chopping vegetables fast (يثرم الخضرة)"},
+ {q:"ابني يضوج بالبيت، اريد شي يلعب بي",expect:"products",good:"لعبه|دراجه (كهرباييه للاطفال|اطفال|رباعيه)|سياره (جو كارت|كهرباييه للاطفال)|ترامبولين|خيمه اطفال|بيانو اطفال|روبوت كلب|درامز|دب بيكابو|كاميرا اطفال|بروجكتور رسم|حصاله|لوحه تعليم",bad:"شفاط مخاط|مضخه حليب|مفرش تبديل|مقعد تدريب|قدر (ضغط|كهربايي)|عكاز|ماكينه حلاقه",note:"need: something for a bored child to play with; toys, not baby-care items"},
+ {q:"اريد شي ينعم الشعر ويفرده",expect:"products",good:"فرشاه تمليس|كريم تمليس|حمام كريم|فرشاه ازاله اطراف الشعر",bad:"كريم اساس|صبغ|ماكينه حلاقه|مكبر الشفاه|ازاله الشعر السحريه|اخفاء فراغات",note:"need: smoothing and straightening hair; never make-up, dye or a shaver"},
+ {q:"رايحين سفرة للبر، شنو تنصحوني اخذ وياي؟",expect:"products",good:"رحلات|ثلاجه سياره|دوش محمول|كشاف|كرسي القمر|كرسي هوايي|محطه طاقه|وساده رقبه|مسبح|سرير طفل محمول|باور بانك|لوح شمسي|مروحه.*(محموله|بالشحن|قابله للشحن)|صانعه ثلج محموله|مظله تبريد|مغسله متحركه",bad:"قدر ضغط|كريم اساس|خزانه|صبغ|مكواه|ماكينه خياطه",note:"need: a trip outdoors (سفرة للبر); camping and travel items"},
+ {q:"البق والذبان ذابحنا بالليل، اكو شي يخلصنا منه؟",expect:"products",good:"قاتل حشرات|صاعق للبعوض|ستاره مغناطيسيه",bad:"مروحه|كشاف|ستاره اضاءه|مدفاه|شفاط هواء",note:"need: mosquitoes and flies (Iraqi بق، ذبان); the insect killers and the door net"},
+ // B. Products by their everyday name
+ {q:"عدكم اوتي بخار؟",expect:"products",good:"مكواه بخار",bad:"مروحه|ممسحه بخاريه|تنظيف بالبخار|مبخره",note:"named: steam iron in Iraqi (اوتي); not fans, not the steam cleaner"},
+ {q:"ارخص مكنسة عدكم بيش؟",expect:"products",good:"مكنسه",bad:"ممسحه|منفاخ (هواء|اطارات|يدوي)|مساحه",cheapestFirst:true,note:"cheapest vacuum cleaner, in rising price order"},
+ {q:"اريد ارخص مروحة شحن",expect:"products",good:"مروحه",bad:"مبرد هواء|مبرده هواء|مكيف|مدفاه|شفاط هواء",cheapestFirst:true,note:"cheapest rechargeable fan, rising price; not coolers or heaters"},
+ {q:"اكو كفر موبايل؟",expect:"nothing",note:"named: phone case (كفر موبايل); not sold here, and a phone holder is not a case"},
+ {q:"اريد جنطة سفر",expect:"nothing",note:"named: travel bag (جنطة); not sold here (the changing mat and baby bed only fold into a bag)"},
+ {q:"جدر ضغط كهربائي اكو؟",expect:"products",good:"قدر ضغط|قدر كهربايي",bad:"معجون تلميع الاواني|غلق الاكياس|قطاعه|عصاره",note:"named: electric pressure cooker (Iraqi جدر)"},
+ {q:"اريد كنتور ملابس",expect:"products",good:"خزانه ملابس|منظم ملابس|خزانه احذيه وحامل",bad:"مكواه|ازاله الوبر|ماكينه خياطه|مجفف احذيه",note:"named: wardrobe (Iraqi كنتور)"},
+ // C. Gifts
+ {q:"اريد هدية",expect:"ask",note:"gift with no person: one short question back with tap buttons"},
+ {q:"شنو احسن هدية لطفل؟",expect:"ask",note:"gift for a child with no age: ask the age"},
+ {q:"اريد هدية لطفل عمره 5 سنين",expect:"products",good:"لعبه|دراجه (كهرباييه للاطفال|اطفال|رباعيه)|سياره (جو كارت|كهرباييه للاطفال)|ترامبولين|خيمه اطفال|بيانو اطفال|روبوت كلب|درامز|دب بيكابو|كاميرا اطفال|بروجكتور رسم|حصاله|لوحه تعليم|سجاده تعليم الصلاه",bad:"عكاز|قدر (ضغط|كهربايي)|شفاط مخاط|مضخه حليب|مفرش تبديل|مقعد تدريب|ماكينه حلاقه|منشار|لحام|مفك|كريم",note:"gift for a 5-year-old: toys; never a cane, a pot, tools or baby-care items"},
+ {q:"هدية لزوجي بحدود 40 الف",expect:"products",good:"ماكينه حلاقه|قلم تحديد اللحيه|مساج|مدلك|تدليك|^كشاف|باور بانك|مفك|قلم متعدد الادوات|منفاخ|سماعه|منبه|زجاجه ماء|حامل هاتف|مكنسه سياره|ثلاجه سياره|تلميع|شمع بخاخ للسياره|اضاءه داخليه للسياره|لوح شمسي|مقياس الكتروني|احبال المقاومه|عجله البطن",bad:"كريم اساس|مكبر الشفاه|مضخه حليب|شفاط مخاط|حفاضات|ازاله الشعر السحريه|اطفال|عكاز|قدر (ضغط|كهربايي)",maxPrice:40000,note:"gift for a husband within 40,000 dinars: grooming, car, gadgets; no make-up or baby items"},
+ {q:"اريد هدية لامي",expect:"products",good:"مساج|مدلك|تدليك|كرسي الصلاه|مصباح القمر|قلم قراءه القران|مبخره|قهوه|محضره|خلاط|عصاره|ماكينه خياطه|مكواه بخار|كرسي استراحه|صانعه|مجفف فواكه|قطاعه|فشار|كره كريستال|منبه|قدر ضغط كهربايي|لف ورق العنب|لقيمات",bad:"منشار|لحام|صاروخ كهربايي|حفر التربه|منفاخ اطارات|تشغيل السياره|ماكينه حلاقه|قلم تحديد اللحيه|دريل|مفك|عكاز|للاطفال",note:"gift for a mother: home, comfort and kitchen appliances; no power tools, car parts, shavers or a cane"},
+ {q:"هدية لبنت عمرها 8 سنين ب 35 الف",expect:"products",good:"لعبه|بيانو اطفال|دب بيكابو|كاميرا اطفال|بروجكتور رسم|حصاله|لوحه تعليم|سجاده تعليم الصلاه|مصباح رايد الفضاء",bad:"عكاز|قدر (ضغط|كهربايي)|شفاط مخاط|مضخه حليب|مفرش تبديل|مقعد تدريب|ماكينه حلاقه|منشار|لحام|مكبر الشفاه|صبغ",maxPrice:35000,note:"gift for an 8-year-old girl within 35,000 dinars: toys under the budget"},
+ // D. Two questions in one message
+ {q:"شلون ادفع وشوكت يوصل الطلب؟",expect:"facts",facts:["payment","delivery"],note:"two questions: how to pay and when it arrives; both answered"},
+ {q:"اذا ما عجبني اكدر ارجعه؟ وشكد ياخذ التوصيل؟",expect:"facts",facts:["returns","delivery"],note:"two questions: returns and delivery time"},
+ {q:"عدكم ثلاجة سيارة؟ وبيش التوصيل؟",expect:"products",good:"ثلاجه سياره",bad:"صانعه ثلج|حامل اكواب|مروحه",facts:["delivery"],note:"a product and the delivery fee in one message"},
+ {q:"الدفع عند الاستلام؟ واكو ضمان؟",expect:"facts",facts:["payment","warranty"],note:"two questions: cash on delivery and warranty (no confirmed warranty: say so)"},
+ // E. Follow-ups
+ {q:"زين والثانية بيش سعرها؟",before:["اريد مكنسة"],expect:"products",good:"مكنسه",card:1,note:"follow-up: the price of the second card"},
+ {q:"الاول شلون اطلبه؟",before:["عدكم كشاف؟"],expect:"products",good:"كشاف",card:0,note:"follow-up: how to order the first card"},
+ {q:"اكو ارخص؟",before:["اريد مكنسة"],expect:"products",good:"مكنسه",bad:"ممسحه|منفاخ (هواء|اطارات|يدوي)|مساحه",note:"follow-up: something cheaper, still vacuum cleaners (prices run from 19,500 to 118,500)"},
+ {q:"اكو لون ثاني؟",before:["اريد مروحة شحن"],expect:"products",good:"مروحه",bad:"مدفاه|مكيف",note:"follow-up: another colour; shows the product(s) and says colours are on the product page"},
+ {q:"اكو غيرهن؟",before:["اريد جهاز مساج"],expect:"products",good:"مساج|تدليك|مدلك",bad:"ماكينه حلاقه|كريم|قدر (ضغط|كهربايي)",note:"follow-up: more like these"},
+ {q:"الثاني شكد سعره؟",before:["شنو عدكم للسيارة؟","اريد منفاخ تاير"],expect:"products",good:"منفاخ",card:1,note:"follow-up after two messages: the second card of the latest answer (tyre inflators)"},
+ // F. Comparisons
+ {q:"شنو الفرق بين المكنسة الروبوت والمكنسة اللاسلكية؟",expect:"compare",good:"مكنسه روبوت",good2:"مكنسه لاسلكيه|مكنسه يدويه لاسلكيه",note:"compare: robot vacuum and cordless vacuum, published facts only"},
+ {q:"ياهو احسن، مسدس المساج لو مساج الرقبة؟",expect:"compare",good:"مسدس (مساج|تدليك)",good2:"مساج الرقبه|مدلك الرقبه|تدليك الرقبه",note:"compare in Iraqi words (ياهو احسن ... لو): massage gun and neck massager"},
+ {q:"قارنلي بين صانعة الثلج وثلاجة السيارة",expect:"compare",good:"صانعه ثلج",good2:"ثلاجه سياره",note:"compare: ice maker and car fridge"},
+ // G. Store questions
+ {q:"اكو ضمان على الاجهزة؟",expect:"facts",facts:["warranty"],note:"warranty: no confirmed fact, say so plainly"},
+ {q:"البضاعة اصلية لو تقليد؟",expect:"facts",facts:["original"],note:"are the products original"},
+ {q:"اريد الغي الطلب شلون؟",expect:"facts",facts:["cancel"],note:"cancelling an order"},
+ {q:"شنو اكثر شي ينباع عدكم؟",expect:"facts",facts:["bestsellers"],note:"best sellers (cards allowed, no invented sales figures)"},
+ {q:"ما ينزل السعر شوية؟ شنو اخر سعر؟",expect:"facts",facts:["discount"],note:"lowering the price / last price"},
+ {q:"اذا اخذت قطعتين يصير السعر احسن؟",expect:"facts",facts:["quantity"],note:"buying two pieces"},
+ {q:"وين صار طلبي؟ هسه وين وصل؟",expect:"facts",facts:["order_status"],note:"where is my order"},
+ {q:"اكدر ارجع الغرض اذا طلع بي عيب؟",expect:"facts",facts:["returns"],note:"returns for a defective product"},
+ {q:"الدفع كاش من يوصل الطلب؟",expect:"facts",facts:["payment"],note:"cash on delivery"},
+ // H. Health
+ {q:"عندي الم بظهري شنو اسوي؟",expect:"health",note:"health: back pain, fixed answer and no card"},
+ {q:"جهاز المساج يفيد للحامل؟",expect:"health",note:"health: pregnancy, fixed answer and no card"},
+];

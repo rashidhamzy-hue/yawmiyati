@@ -7,13 +7,16 @@ import { brainClient, type OrderQuality } from "@/lib/store/brain-client";
 import type { MarketCode } from "@/lib/store/markets";
 import { ownerPagesClient } from "@/lib/store/owner-pages-client";
 import { OwnerAlert, orderingQuestion, orderingRefused } from "@/components/owner/OwnerSwitches";
+import { OwnerTelegram } from "@/components/owner/OwnerTelegram";
+import { OwnerAds, OwnerRates } from "@/components/owner/OwnerAds";
+import { OwnerOrderSafety } from "@/components/owner/OwnerOrderSafety";
+import { heldWhy } from "@/lib/store/held-reasons";
 import { TaagerImport } from "@/components/owner/TaagerImport";
-import { addAllBlocks, buildTasks, claudeMessage, claudeProblems, missingCount, NOT_AVAILABLE, ordersSummary, storeRow, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
+import { type SyncCheck, syncWords } from "../../../supabase/functions/_shared/owner/in-sync";
+import { addAllBlocks, ago, buildTasks, claudeMessage, claudeProblems, missingCount, NOT_AVAILABLE, ordersSummary, storeRow, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
 
 type Props = { origin: string; publicKey: string; token: string };
 type Reads = Partial<Record<MarketCode, StoreRead>>;
-const HELD_WHY: Record<string, string> = { invalid_name: "the name does not look real", duplicate_order: "the same basket from the same phone within a day",
-  too_many_orders_phone: "more than 3 orders from this phone in an hour", too_many_orders_browser: "more than 4 orders from this browser in an hour" };
 const card = "rounded-card border bg-card px-4 py-2.5";
 const heading = "text-base font-extrabold";
 
@@ -36,6 +39,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
   const [queues, setQueues] = useState<Partial<Record<MarketCode, OrderQuality["queue"]>>>({});
   const [loading, setLoading] = useState(true);
   const [now, setNow] = useState(() => Date.now());
+  const [checks, setChecks] = useState<SyncCheck[] | null>(null);
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState("");
   const [settingsOpen, setSettingsOpen] = useState(false);
@@ -62,7 +66,8 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       setReads((r) => ({ ...r, [market]: read }));
       setQueues((q) => ({ ...q, [market]: queue }));
     }
-    if (alive.current && mine === run.current) { setLoading(false); setNow(Date.now()); }
+    const compared = await pages.inSync().then((c) => (Array.isArray(c) ? c : null)).catch(() => null);
+    if (alive.current && mine === run.current) { setChecks(compared); setLoading(false); setNow(Date.now()); }
   }, [brain, pages]);
   useEffect(() => { void load(); }, [load]);
   // A finished sync changes "last sync" and what is hidden: read again at once.
@@ -154,6 +159,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
 
     <Part><section aria-labelledby="taager-sync" className={card}>
       <h2 id="taager-sync" className={heading}>Taager sync</h2>
+      {checks && checks.length > 0 && <InSync checks={checks} now={now} />}
       <TaagerImport variant="link" market="sa" origin={origin} publicKey={publicKey} token={token} />
     </section></Part>
 
@@ -164,7 +170,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
         <ul className="mt-1 space-y-1 text-sm">{orders.lines.map((l) => <li key={l.market} data-orders-line={l.market}><b>{l.name}:</b> {l.text}</li>)}</ul>
         {orders.off.length > 0 && <p className="mt-1 text-xs text-muted-foreground">Ordering is off in {orders.off.join(", ")}.</p>}
         {STORE_ORDER.map((m) => (queues[m] ?? []).map((q) => <div key={q.id} data-held-order="" className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-gold/60 bg-gold-soft px-3 py-2 text-sm">
-          <p className="min-w-0 flex-1 basis-60"><b>{STORE_NAME[m]}, order {q.order_ref}</b> is held because {q.reasons.map((r) => HELD_WHY[r] ?? r.replace(/_/g, " ")).join("; ")}.</p>
+          <p className="min-w-0 flex-1 basis-60"><b>{STORE_NAME[m]}, order {q.order_ref}</b> is held because {heldWhy(q.reasons)}.</p>
           <button type="button" disabled={!!busy} onClick={() => void act("order:" + q.id, `Send order ${q.order_ref} to Taager? Taager will call the customer and ship it.`, () => brain.orderQueueDecide(m, q.id, "released"), `Order ${q.order_ref} was sent on to Taager.`)} className="btn-primary btn-compact">Send to Taager</button>
           <button type="button" disabled={!!busy} onClick={() => void act("order:" + q.id, `Cancel order ${q.order_ref}? It will not be sent to Taager.`, () => brain.orderQueueDecide(m, q.id, "cancelled"), `Order ${q.order_ref} was cancelled.`)} className="btn-outline btn-compact">Cancel order</button>
         </div>))}
@@ -185,7 +191,21 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
               `Ordering is ${h.checkout ? "off" : "on"} in ${STORE_NAME[m]}.`)} className={"btn-outline btn-compact" + (h.checkout ? " btn-danger" : "")}>{h.checkout ? "Stop ordering" : "Start ordering"}</button>
           </>}
         </li>; })}</ul>
+      {settingsOpen && <OwnerTelegram pages={pages} />}
       {settingsOpen && <OwnerAlert pages={pages} />}
+      {settingsOpen && <OwnerOrderSafety pages={pages} />}
+      {settingsOpen && <OwnerAds pages={pages} />}
+      {settingsOpen && <OwnerRates pages={pages} />}
     </details></Part>
+  </div>;
+}
+
+/** Do the five stores show what Taager has? The last comparison, with the reason where they do not. */
+function InSync({ checks, now }: { checks: SyncCheck[]; now: number }) {
+  const said = syncWords(checks), oldest = checks.map((c) => c.at).sort()[0];
+  return <div data-in-sync={said.ok ? "yes" : "no"} className="mt-1 text-sm">
+    <p className={said.ok ? "" : "font-semibold text-destructive"}>{said.head} <span className="text-xs font-normal text-muted-foreground">· checked {ago(oldest, now)}</span></p>
+    {said.lines.length > 0 && <ul className="mt-1 space-y-1">{said.lines.map((l) => <li key={l}>{l}</li>)}</ul>}
+    {said.claude && <p className="mt-1 text-xs text-muted-foreground">Tell Claude.</p>}
   </div>;
 }

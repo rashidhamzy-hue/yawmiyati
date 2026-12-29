@@ -48,7 +48,7 @@ function wholeCatalog(store){
 // The real function's own limits: p_limit 1 to 100 (50 when absent), p_offset 0 to 10,000.
 const clamp=(v,lo,hi,d)=>Math.min(Math.max(Number.isFinite(Number(v??d))?Math.trunc(Number(v??d)):d,lo),hi);
 // A generated product has no page file: its page is one of the store's real pages with this product's own facts
-// (id, title, section, price flags, three placeholder pictures). The text under the title is the real page's.
+// (id, title, section, price, three placeholder pictures). The text under the title is the real page's.
 const templates=new Map();
 function template(store,kind){
  const id=store+kind;
@@ -58,20 +58,34 @@ function template(store,kind){
  }
  return templates.get(id);
 }
+// The small folder (catalogue in pages): any product of those pages gets a derived page too, with its own picture, so a
+// walk can open the cheapest or the dearest product of a store and not only the two that have a page file.
+const paged=new Map();
+function pagedRow(store,slug){
+ if(!/^[a-z]{2}$/.test(String(store)))return undefined;
+ if(!paged.has(store))paged.set(store,new Map(readdirSync(dir).filter(f=>new RegExp(`^public_catalog\\.${store}\\.\\d+\\.json$`).test(f)).flatMap(f=>JSON.parse(readFileSync(join(dir,f),"utf8"))).map(r=>[r.slug,r])));
+ return paged.get(store).get(slug);
+}
+// A product of the day's offers that is on none of the catalogue pages: its row is made from the offer itself (today's price as a running lower price).
+function dailyRow(store,slug){
+ const o=(read(`public_daily_offers.${store}.json`)?.offers??[]).find(x=>x.slug===slug),any=paged.get(store)?.values().next().value;
+ return o?{listing_id:o.listing_id,slug:o.slug,title:o.title,image:o.image??null,currency:any?.currency,approved_category_slugs:o.category?[o.category]:[],offer:false,
+  price_minor:String(o.was_price_minor??o.price_minor),sale_price_minor:o.was_price_minor?o.price_minor:null,was_price_minor:o.was_price_minor??null}:undefined;
+}
+const anyRow=(store,slug)=>wholeCatalog(store)?.bySlug.get(slug)??pagedRow(store,slug)??dailyRow(store,slug);
 function derivedPage(store,slug){
- const r=wholeCatalog(store)?.bySlug.get(slug),t=template(store,"public_product_page");
+ const r=anyRow(store,slug),t=template(store,"public_product_page");
  if(!r||!t)return null;
  const price=Number(r.price_minor),step=price>=1e6?500_000:price>=5_000?1000:500;
  const round=v=>Math.max(step,Math.round(v/step)*step);
- return {...t,listing_id:r.listing_id,category:r.approved_category_slugs?.[0]??null,videos:[],colours:null,bundle:[],daily:null,stock_signal:null,
-  images:[0,1,2].map(i=>({id:localId(r.slug+":"+i),alt:r.title})),
+ return {...t,listing_id:r.listing_id,category:r.approved_category_slugs?.[0]??null,videos:[],colours:null,bundle:[],
+  images:!wholeCatalog(store)&&r.image?[{id:r.image,alt:r.title}]:[0,1,2].map(i=>({id:localId(r.slug+":"+i),alt:r.title})),
   sale:r.sale_price_minor?{price_minor:r.sale_price_minor,ends_at:soon(),was_price_minor:r.was_price_minor??null}:null,
-  free_delivery:r.free_delivery===true,delivery_included:r.delivery_included===true,
-  quantity_offers:r.offer?[{quantity:2,price_minor:round(price*1.8),free_delivery:true},{quantity:3,price_minor:round(price*2.5),free_delivery:true}]:[],
+  quantity_offers:r.offer?[{quantity:2,price_minor:round(price*1.8)},{quantity:3,price_minor:round(price*2.5)}]:[],
   page:{...t.page,title:r.title,seo:{...t.page.seo,title:r.title.slice(0,60)}}};
 }
 function derivedDetail(store,slug){
- const r=wholeCatalog(store)?.bySlug.get(slug),t=template(store,"public_catalog_detail");
+ const r=anyRow(store,slug),t=template(store,"public_catalog_detail");
  if(!r)return null;
  return [{listing_id:r.listing_id,slug:r.slug,title:r.title,description:t?.[0]?.description??r.title,price_minor:r.price_minor,currency:r.currency}];
 }
@@ -92,7 +106,9 @@ const answers={
   return offers.length?{...d,offers,day:now.toISOString().slice(0,10),weekday:now.getDay(),starts_at:new Date(Date.now()-18*3_600_000).toISOString(),ends_at:soon()}:null;
  },
  public_product_page:b=>pagePictures(read(`public_product_page.${b.p_store}.${b.p_slug}.json`)??derivedPage(b.p_store,b.p_slug)),
- public_catalog_detail:b=>read(`public_catalog_detail.${b.p_store}.${b.p_slug}.json`)??derivedDetail(b.p_store,b.p_slug),
+ public_catalog_detail:b=>read(`public_catalog_detail.${b.p_store}.${b.p_slug}.json`)??derivedDetail(b.p_store,b.p_slug)??[],
+ // Pages that are not on sale (product-status.ts): from a fixture, else what the database says of an address it never had.
+ public_product_status:b=>read(`public_product_status.${b.p_store}.${b.p_slug}.json`)??(anyRow(b.p_store,b.p_slug)?{state:"live"}:{state:"unknown"}),
  // The database's own search (migration 20261204090000), in its shape: listing_id, slug, title, price_minor, currency,
  // relevance (100 the title itself, 75 the title starts with it, 55 the title holds it, 25 only the page's text holds it),
  // best first, then slug; p_limit 1 to 60 (24 when absent); a word under 2 or over 120 characters is refused.

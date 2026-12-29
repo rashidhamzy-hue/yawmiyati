@@ -10,6 +10,7 @@ export function fixtureConnector(knownSkus: readonly string[], opts: { failTimes
   let fail = opts.failTimes ?? 0;
   const api = {
     orders, calls: 0,
+    findOrder: (_market: Market, orderNumber: string) => { const o = orders.find((x) => x.number === orderNumber); return Promise.resolve(o ? { id: o.id } : null); },
     createOrder(market: Market, orderNumber: string, order: ConnectorOrder) {
       api.calls++;
       if (fail > 0) { fail--; return Promise.reject(Error("connector_503")); }

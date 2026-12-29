@@ -1,5 +1,6 @@
 -- Rollback-only fixture test for supabase/migrations/20261130140000_blacklist_order_quality.sql.
--- Proves: 1 undelivered order in 90 days → WhatsApp confirmation; 2 → refusal; an old undelivered order no longer
+-- (rules of 27 Dec 2026: 20261231140000_order_safety.sql). Proves: 1 refused order in 90 days passes with the sign noted;
+-- 2 → refusal; a call nobody answered is not a refusal; an old one no longer
 -- counts; the count is shared across stores; the owner's unblock restarts the count without deleting history;
 -- invalid names, duplicate baskets and too many attempts are queued for the owner, who releases or cancels;
 -- the tables hold hashes only; anon and non-members reach nothing.
@@ -12,32 +13,33 @@ declare u uuid; res jsonb; q jsonb; qid uuid; i int;
 begin
  select user_id into u from public.dashboard_members where store_code='sa' limit 1;
  if u is null then raise exception 'No staging owner'; end if;
- -- h1: one refusal. h2: a refusal in Saudi and an unreachable in the UAE (shared count). h3: a refusal 120 days ago and a delivery.
+ -- h1: one refusal. h2: a refusal in Saudi and one in the UAE (shared count). h3: a refusal 120 days ago and a delivery.
  perform public.order_tracking_upsert('sa', ('['||format(ord,910001,'1','refused',t0,t0,h1)||','||format(ord,910002,'2','refused',t0,t0,h2)||','
    ||format(ord,910004,'4','refused',now()-interval '120 days',now()-interval '120 days',h3)||','||format(ord,910005,'5','delivered',t0,t0,h3)||']')::jsonb);
- perform public.order_tracking_upsert('ae', ('['||format(ord,910003,'3','unreachable',t0,t0,h2)||']')::jsonb);
+ perform public.order_tracking_upsert('ae', ('['||format(ord,910003,'3','refused',t0,t0,h2)||','||format(ord,910006,'6','unreachable',t0,t0,h1)||']')::jsonb);
  if public.customer_undelivered(h1)<>1 or public.customer_undelivered(h2)<>2 or public.customer_undelivered(h3)<>0 then raise exception 'counts % % %',public.customer_undelivered(h1),public.customer_undelivered(h2),public.customer_undelivered(h3); end if;
 
  -- 1. The gate.
  res := public.order_gate('sa', h1, hb, bk, 'ref-1', null, '{"items":1,"total_minor":17700,"name":"must not be kept","phone":"0500000000"}');
- if res->>'action'<>'confirm_whatsapp' then raise exception 'one undelivered %',res; end if;
+ if res->>'action'<>'allow' or not (res->'reasons' ? 'refused_before') then raise exception 'one refused %',res; end if;
  res := public.order_gate('sa', h2, null, bk, 'ref-2', null);
  if res->>'action'<>'refuse' or (res->>'undelivered_90d')::int<>2 then raise exception 'two undelivered %',res; end if;
  res := public.order_gate('sa', h3, null, bk, 'ref-3', null);
  if res->>'action'<>'allow' then raise exception 'old refusal still counted %',res; end if;
- -- Same phone, same basket again within a day → held as a duplicate. A different basket goes through.
+ -- Same phone, same basket again within minutes → held as a duplicate. A different basket goes through.
  res := public.order_gate('sa', h3, null, bk, 'ref-4', null);
  if res->>'action'<>'hold' or not (res->'reasons' ? 'duplicate_order') then raise exception 'duplicate %',res; end if;
  res := public.order_gate('sa', h3, null, bk2, 'ref-5', null);
  if res->>'action'<>'allow' then raise exception 'other basket %',res; end if;
  -- Invalid name → held, with only items and total kept in the queue.
  res := public.order_gate('sa', repeat('07', 32), null, bk, 'ref-6', 'test_text', '{"items":2,"total_minor":20700,"name":"asdf","address":"x","phone":"0500000000"}');
- if res->>'action'<>'hold' or not (res->'reasons' ? 'invalid_name') then raise exception 'name %',res; end if;
+ if res->>'action'<>'hold' or not (res->'reasons' ? 'unreal_name') then raise exception 'name %',res; end if;
  if (select summary from public.order_quality_queue where order_ref='ref-6') ?| array['name','address','phone','email'] then raise exception 'personal data in queue'; end if;
- -- Too many attempts from one browser in an hour.
- for i in 1..4 loop perform public.order_gate('sa', lpad(to_hex(i), 64, '0'), repeat('99', 32), lpad(to_hex(i), 64, 'b'), 'ref-b'||i, null); end loop;
- res := public.order_gate('sa', lpad('f', 64, '0'), repeat('99', 32), lpad('f', 64, 'b'), 'ref-b5', null);
- if res->>'action'<>'hold' or not (res->'reasons' ? 'too_many_orders_browser') then raise exception 'browser rate %',res; end if;
+ -- Too many different orders from one phone in an hour (h4).
+ for i in 1..7 loop perform public.order_gate('sa', repeat('99', 32), null, lpad(to_hex(i), 64, 'b'), 'ref-b'||i, null); end loop;
+ res := public.order_gate('sa', repeat('99', 32), null, lpad('f', 64, 'b'), 'ref-b8', null);
+ delete from public.order_quality_queue where order_ref like 'ref-b_' and order_ref <> 'ref-b8';
+ if res->>'action'<>'hold' or not (res->'reasons' ? 'too_many_orders_phone') then raise exception 'phone rate %',res; end if;
 
  -- 2. Owner view and decisions.
  perform set_config('request.jwt.claim.sub',u::text,true);
@@ -62,7 +64,7 @@ begin
  if exists (select 1 from information_schema.columns where table_schema='public' and table_name in ('customer_risk','order_attempts','order_quality_queue')
             and column_name ~ '(^name$|address|email|^phone$|city|ip)') then raise exception 'personal column present'; end if;
  begin insert into public.customer_risk(phone_hash) values ('966501234567'); raise exception 'raw phone accepted'; exception when check_violation then null; end;
- if has_function_privilege('authenticated','public.order_gate(text,text,text,text,text,text,jsonb)','execute') or has_function_privilege('anon','public.brain_order_quality(text)','execute')
+ if has_function_privilege('authenticated','public.order_gate(text,text,text,text,text,text,jsonb,jsonb)','execute') or has_function_privilege('anon','public.brain_order_quality(text)','execute')
     or has_table_privilege('authenticated','public.customer_risk','select') or has_table_privilege('anon','public.order_attempts','select')
     or has_function_privilege('authenticated','public.customer_undelivered(text)','execute') then raise exception 'privileges'; end if;
  perform set_config('request.jwt.claims',jsonb_build_object('sub',gen_random_uuid(),'role','authenticated')::text,true);

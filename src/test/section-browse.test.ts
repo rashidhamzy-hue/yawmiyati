@@ -7,7 +7,7 @@ const rows=[
  row("kettle-100",9900),
  row("mixer-300",19900,{offer:true}),
  row("pan-200",4900,{sale:{ends_at:"2099-01-01T00:00:00Z",list_price_minor:"5900"}}),
- row("grater-250",4900,{delivery_included:true}),
+ row("grater-250",4900,{}),
  row("cup-50",2900,{is_new:true}),
  row("no-number",9900),
 ];
@@ -24,11 +24,11 @@ describe("section page: sort and the on-offer filter",()=>{
   expect(supplierNumber("drain-clog-remover-granules-220g-21699")).toBe(21699);
   expect(supplierNumber("no-number")).toBe(0);
  });
- it("offers first: lower price now, delivery inside the price, quantity deal, the rest",()=>{
-  expect(slugs(sortSection(rows,"offers"))).toEqual(["pan-200","grater-250","mixer-300","kettle-100","cup-50","no-number"]);
+ it("offers first: lower price now, quantity deal, the rest",()=>{
+  expect(slugs(sortSection(rows,"offers"))).toEqual(["pan-200","mixer-300","kettle-100","grater-250","cup-50","no-number"]);
  });
- it("on offer means a lower price now or delivery inside the price, not a quantity deal",()=>{
-  expect(slugs(rows.filter(onOffer))).toEqual(["pan-200","grater-250"]);
+ it("on offer means a lower price now, not a quantity deal",()=>{
+  expect(slugs(rows.filter(onOffer))).toEqual(["pan-200"]);
  });
  it("never loses or repeats a product, and never changes the list it was given",()=>{
   const before=slugs(rows);

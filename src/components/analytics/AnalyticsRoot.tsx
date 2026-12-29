@@ -35,7 +35,9 @@ export function AnalyticsRoot(){
  // decided by the address FROM THE FIRST HTML: it pushes the page down by its own height and lies over nothing.
  // (Until 13 Dec 2026 it floated at the top there and covered the logo, the country switch and the menu; before that it
  // started at the bottom and jumped up after hydration: a 0.25 layout shift on product pages, Lighthouse 7 Dec 2026.)
- const flow=pathname==="/"?"always":/^\/(?:sa|ae|om|eg|iq)\/(?:p\/|set\/|cart$|checkout$)/.test(pathname)?"phone":undefined;
+ // On every width since 27 Dec 2026: on a wide screen the floating box could still lie over the order button of a product
+ // with colours and quantity prices.
+ const flow=pathname==="/"||/^\/(?:sa|ae|om|eg|iq)\/(?:p\/|set\/|cart$|checkout$)/.test(pathname)?"always":undefined;
  // One bar, one sentence, three answers (13 Dec 2026: the prompt was 105 px tall on a phone, and its sentence was in the
  // page twice, a short and a long copy with one hidden). «خيارات» opens the same prompt with the whole explanation and the
  // privacy page. Nothing about consent itself changes: memory-only measuring before an answer, both answers one tap,

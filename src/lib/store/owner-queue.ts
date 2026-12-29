@@ -2,7 +2,8 @@
 // same two buttons: new products (page preview, price and profit in US dollars), the day's proposed additions, products
 // to retire, price changes, quantity deals and sets, daily offers and Taager rule changes. Pure functions: the page
 // reads the lists, this file turns them into cards and says which decision call each card needs.
-import { MARKETS, minorToDecimal, minorToUsd } from "../../../supabase/functions/_shared/brain/markets";
+import { reportUsd } from "./reporting-rate";
+import { MARKETS, minorToDecimal } from "../../../supabase/functions/_shared/brain/markets";
 import type { BrainItem, DailyBrief, RepriceProposal } from "./brain-client";
 import { isProductMediaId, productMediaPath } from "./product-media";
 import { DAILY_OFFER_PROBLEMS, OFFER_PROBLEMS, type OwnerDailyOffer, type OwnerOffer } from "./offers-client";
@@ -42,7 +43,7 @@ const ISSUES: Record<string, string> = {
   unsupported_claim: "a claim that is not in the product's facts", banned_wording_present: "banned wording", price_in_text: "a price written inside the text",
   missing_title: "no title", missing_description: "no description", generation_failed: "the page could not be written",
 };
-const KIND_LABEL: Record<OwnerOffer["kind"], string> = { quantity: "Quantity deal", bundle: "Set", sale: "Sale", free_delivery: "Free delivery", delivery_included: "Delivery included" };
+const KIND_LABEL: Record<OwnerOffer["kind"], string> = { quantity: "Quantity deal", bundle: "Set", free_delivery: "Free delivery" };
 const round2 = (n: number) => Math.round(n * 100) / 100;
 export const dollars = (n: number | null | undefined) => (n === null || n === undefined || !Number.isFinite(n) ? "—" : "$" + (Math.abs(n) >= 100 ? Math.round(n).toLocaleString("en-US") : n.toFixed(2)));
 
@@ -65,7 +66,7 @@ type Decision = { price_minor?: number; profit_delivered_minor?: number; margin_
 export function buildQueue(i: QueueInput): QueueCard[] {
   const m = MARKETS[i.market];
   const local = (minor: number | null | undefined) => (typeof minor === "number" ? `${minorToDecimal(minor, m.minorDigits)} ${m.currency}` : "—");
-  const usd = (minor: number | null | undefined) => (typeof minor === "number" ? round2(minorToUsd(minor, m)) : null);
+  const usd = (minor: number | null | undefined) => (typeof minor === "number" ? round2(reportUsd(minor, i.market)) : null);
   const cards: QueueCard[] = [];
   const base = { warning: null, canApprove: true, approveLabel: "Approve", rejectLabel: "Reject", costUsd: null, preview: null, priceUsd: null, profitUsd: null, profitLabel: "profit per delivered order" } as const;
 
@@ -101,7 +102,7 @@ export function buildQueue(i: QueueInput): QueueCard[] {
   if (i.daily) for (const o of i.daily.offers) if (o.status === "proposed" && o.day >= i.daily.today) {
     const problem = o.problem ? (DAILY_OFFER_PROBLEMS[o.problem] ?? o.problem.replace(/_/g, " ")) : null;
     cards.push({ ...base, key: "daily:" + o.id, kind: "daily_offer", label: "Daily offer · " + o.day, title: o.title ?? "Product",
-      lines: [o.quantity > 1 ? `${o.quantity} pieces for ${dollars(o.price_usd)}.` : `${dollars(o.regular_usd)} → ${dollars(o.price_usd)} for one day${o.meta?.saving_pct ? ` (she saves ${o.meta.saving_pct}%)` : ""}.`, o.meta?.why ?? "",
+      lines: [`${dollars(o.regular_usd)} → ${dollars(o.price_usd)} for one day${o.meta?.saving_pct ? ` (saves ${o.meta.saving_pct}%)` : ""}.`, o.meta?.why ?? "",
         o.margin_pct !== null ? `Margin ${o.margin_pct}% at full Taager cost.` : ""].filter(Boolean),
       priceUsd: o.price_usd, profitUsd: o.profit_full_usd ?? o.profit_usd, profitLabel: "profit per delivered order at full Taager cost",
       warning: problem, canApprove: !problem, ref: { ids: [o.id], day: o.day } });

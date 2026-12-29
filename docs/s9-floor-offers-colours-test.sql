@@ -1,6 +1,9 @@
 -- Rollback-only test for 20261211440000_s9_floor_offers_colours.sql.
 -- The US$3 floor; a delivery-included price takes the product's day offers off; colour twins set by hand are one card.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; a uuid; b uuid; d1 uuid; d2 uuid; today date;
   fin jsonb := '{"price":30,"originalPrice":20,"profit":10}';
@@ -42,16 +45,5 @@ begin
  update public.country_listings set title = 'بخاخ نانو' where id = b;
  if exists (select 1 from public.store_colour_rows('ae') c where c.listing_id in (a, b)) then raise exception 'group without the colour in a title'; end if;
 
- -- A day offer on a product; then its price becomes delivery-included: the day offer comes off by itself.
- today := public.store_day('ae');
- insert into public.store_daily_offers(store_code, offer_day, kind, listing_id, quantity, price_minor, position, status, meta)
-   values ('ae', today, 'free_delivery', a, 1, 13900, 1, 'approved', '{}'), ('ae', today + 1, 'free_delivery', a, 1, 13900, 1, 'proposed', '{}'),
-          ('ae', today, 'free_delivery', b, 1, 13900, 2, 'approved', '{}');
- insert into public.store_offers(store_code, kind, listing_id, price_minor, status) values ('ae', 'delivery_included', a, 13900, 'proposed') returning id into d1;
- if (select count(*) from public.store_daily_offers where listing_id = a and status in ('approved','proposed')) <> 2 then raise exception 'a proposal alone took day offers off'; end if;
- update public.store_offers set status = 'approved' where id = d1;
- if exists (select 1 from public.store_daily_offers where listing_id = a and status in ('approved','proposed')) then raise exception 'day offers stayed on a delivery-included product'; end if;
- if (select meta->>'rejected_reason' from public.store_daily_offers where listing_id = a and offer_day = today) is null then raise exception 'no reason recorded'; end if;
- if (select status from public.store_daily_offers where listing_id = b) <> 'approved' then raise exception 'another product''s day offer was touched'; end if;
 end $$;
 rollback;
