@@ -4,6 +4,7 @@
 // The key stays in the function's secrets. This file does not import learn/posthog.ts on purpose: a change there deploys
 // the nightly loop.
 import { isMarket, type Market } from "../brain/markets.ts";
+import type { SourceTraffic } from "./sources.ts";
 
 export type PosthogEnv = { host: string; projectId: string; apiKey: string };
 /** `from` and `to` in UTC milliseconds; the period before is the same length, `days` earlier. */
@@ -34,6 +35,10 @@ export const visitorsQuery = (s: readonly Market[], p: Period) => `select proper
 export const sourcesQuery = (s: readonly Market[], p: Period) => `select properties.market as market, ifNull(toString(properties.ym_last_source), 'direct') as source, ifNull(toString(properties.ym_last_medium), '') as medium, ifNull(toString(properties.ym_last_campaign), '') as campaign,
  ifNull(toString(properties.ym_last_content), '') as ad, ifNull(toString(properties.ym_paid_click), '') as paid_click, uniq(properties.$session_id) as visits, countIf(event = 'order_submitted') as orders
 from events where ${at(p)} and ${where(s)} and event in ${STEPS} group by market, source, medium, campaign, ad, paid_click order by visits desc limit 500`;
+/** The owner's table by country and source (sources.ts). One person who came from two places counts once in each. */
+export const sourceTableQuery = (s: readonly Market[], p: Period) => `select properties.market as market, ifNull(toString(properties.ym_last_source), 'direct') as source, ifNull(toString(properties.ym_last_medium), '') as medium, ifNull(toString(properties.ym_paid_click), '') as paid_click,
+ uniq(distinct_id) as visitors, countIf(event = 'product_viewed') as product_views, countIf(event = 'checkout_started') as forms
+from events where ${at(p)} and ${where(s)} and event in ${STEPS} group by market, source, medium, paid_click order by visitors desc limit 1000`;
 const place = (field: string, name: string) => (s: readonly Market[], p: Period) => `select ifNull(toString(properties.${field}), '') as ${name}, uniq(properties.$session_id) as visits
 from events where ${at(p)} and ${where(s)} and event = '$pageview' group by ${name} order by visits desc limit 12`;
 export const countriesQuery = place("$geoip_country_name", "name"), citiesQuery = place("$geoip_city_name", "name"), devicesQuery = place("$device_type", "name");
@@ -90,4 +95,7 @@ export async function readTraffic(env: PosthogEnv, stores: readonly Market[], p:
     products: products.flatMap((r) => (isMarket(r["market"]) && slugOk(r["slug"]) ? [{ market: r["market"], slug: r["slug"], views: n(r["views"]), added: n(r["added"]) }] : [])),
     searches: searches.map((r) => ({ query: text(r["query"], 60), searches: n(r["searches"]), nothing: n(r["nothing"]) })).filter((r) => r.query.length >= 2 && !personal(r.query)),
   };
+}
+export async function readSourceTable(env: PosthogEnv, stores: readonly Market[], p: Period, f: typeof fetch = fetch): Promise<SourceTraffic[]> {
+  return (await hogql(env, sourceTableQuery(stores, p), f)).flatMap((r) => (isMarket(r["market"]) ? [{ market: r["market"], source: text(r["source"], 60).toLowerCase() || "direct", medium: text(r["medium"], 40).toLowerCase(), paid_click: text(r["paid_click"], 12), visitors: n(r["visitors"]), product_views: n(r["product_views"]), forms: n(r["forms"]) }] : []));
 }

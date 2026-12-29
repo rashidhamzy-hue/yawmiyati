@@ -10,6 +10,8 @@ import { handleSeoRequest } from "./lib/seo/endpoints";
 import { robotsHeaderFor } from "./lib/seo/indexing";
 import { capiSettings, handleMetaEvents } from "./lib/analytics/meta-capi.server";
 import { handleSnapEvents, snapCapiSettings } from "./lib/analytics/snap-capi.server";
+import { handleTiktokEvents, tiktokSettings } from "./lib/analytics/tiktok-capi.server";
+import { handleTrackingSettings, serverSwitches } from "./lib/analytics/tracking-settings.server";
 import { handleEditorialMedia } from "./lib/store/editorial-media";
 import { handleProductMedia } from "./lib/store/product-media";
 import { missingProduct } from "./lib/seo/route-head";
@@ -147,16 +149,21 @@ const handler = {
     if (geo) return withRobotsHeader(geo, robotsHeader);
     try {
       // Server halves of the ad events (same event id as the browser Pixels). Off with the ads switch (ads-switch.ts);
-      // on, a channel still sends nothing without the store's Pixel ID and its secret (SNAP_CAPI_TOKEN, META_CAPI_TOKEN).
+      // on, a channel still sends nothing without the store's Pixel ID and its secret (SNAP_CAPI_TOKEN,
+      // META_CAPI_TOKEN, TIKTOK_EVENTS_TOKEN). TikTok also needs the owner's own switch in Settings.
       const snap = await handleSnapEvents(request, snapCapiSettings(env));
       if (snap) return snap;
       const meta = await handleMetaEvents(request, capiSettings(env));
       if (meta) return meta;
+      const tiktok = await handleTiktokEvents(request, tiktokSettings(env), async () => (await serverSwitches())?.tiktok ?? null);
+      if (tiktok) return tiktok;
+      const tracking = await handleTrackingSettings(request);
+      if (tracking) return tracking;
       // Server-rendered pages and the crawler files (sitemaps, llms.txt, feeds) read the public catalogue through this
       // Worker's own copy (see ssr-public-request.ts). Registered BEFORE the crawler files are answered: until
       // 13 Dec 2026 they were answered first, with a fetch the runtime refuses, and listed no product.
       setSsrPublicRequest(edgePublicRequest(env));
-      const seo = await handleSeoRequest(request);
+      const seo = await handleSeoRequest(request, undefined, undefined, undefined, () => serverSwitches());
       if (seo) return withRobotsHeader(seo, robotsHeader);
       // Lists of products for the first HTML wait at most 200 ms for the database, then use the stored copy.
       const seedRequest = edgePublicRequest(env, { ctx, quickMs: 200 });

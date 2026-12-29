@@ -37,6 +37,8 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
     const ads=p.locator("[data-ads-settings]"),rates=p.locator("[data-dollar-rates]");await ads.waitFor({timeout:20000});await rates.getByText(/of 260 shown/).waitFor({timeout:20000});await wide("settings");
     const small=await p.evaluate(()=>[...document.querySelectorAll("[data-ads-settings] :is(button,input,select,summary),[data-dollar-rates] :is(button,input)")].filter(e=>e.offsetHeight&&e.offsetHeight<44).map(e=>e.textContent||e.name));if(small.length)bad("targets under 44 px: "+small.join(", "));
     if(when==="before"&&await ads.locator("[data-ads-limit] input").evaluateAll(all=>all.some(i=>i.value)))bad("an amount is filled in before the owner gave one");
+    const measuring=p.locator("[data-tracking-settings]");await measuring.locator("[data-tracking]").first().waitFor({timeout:20000});if(await measuring.locator("[data-tracking]").count()!==8)bad("eight measuring switches expected");
+    if(when==="before"&&await measuring.getByText("on",{exact:true}).count())bad("a measuring switch is on before the owner turned it on");await measuring.screenshot({path:path.join(out,`${name}-measuring-${w}.png`)});
     await ads.screenshot({path:path.join(out,`${name}-ads-${w}.png`)});if(when==="launched")await rates.screenshot({path:path.join(out,`${name}-rates-${w}.png`)});
     if(asked.some(x=>/^(owner_ads_set:|owner_rate_set|brain_set)/.test(x)))bad("the page wrote without being asked");return;
    }
@@ -67,10 +69,13 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
     if(when==="before"&&/\$\d/.test(text))bad("money is shown before launch");
     if(when==="launched"){for(const x of ["Stop","Watch","Advertise","Snapchat","Riyadh","سماعات","Results by product","Results by video"])if(!text.includes(x)&&x!=="Watch")bad(`"${x}" is missing`);}
     if(!(await p.locator("[data-small-print]").count()))bad("no line about cookies and test visits");
+    const from=p.locator("[data-owner-sources]");await from.locator("[data-sources-store]").first().waitFor({timeout:20000});
+    if(when==="launched"){if(!/Cost per delivered order/.test(await from.innerText()))bad("the source table lacks a column");await from.locator("summary").click();await from.locator("[data-reconcile]").first().waitFor({timeout:20000});}
+    await from.screenshot({path:path.join(out,`${name}-sources-${w}.png`)});
     await wide("page");await shot(name);
     if(when==="launched"){for(const t of ["products","videos"])await p.locator(`[data-ad-table=${t}]`).screenshot({path:path.join(out,`table-${t}-${w}.png`)});await p.locator("[data-ad-costs] summary").click();await p.getByText("By campaign and by ad").click();await wide("open parts");await shot("analytics-open-parts");}
    }
-   if(asked.some(x=>/^(owner_ad_(spend|target)|owner_ads_set:|owner_rate_set|owner_alert_set|brain_set)/.test(x)))bad("the page wrote without being asked");
+   if(asked.some(x=>/^(owner_ad_(spend|target)|owner_ads_set:|owner_rate_set|owner_tracking_set:|owner_reconcile_type|owner_alert_set|brain_set)/.test(x)))bad("the page wrote without being asked");
    facts.push(`${name} @${w}: ${await p.evaluate(()=>document.documentElement.scrollHeight)}px high`);
   }catch(e){bad(String(e).split("\n").slice(0,3).join(" "));await p.screenshot({path:path.join(out,`FAILED-${name}-${w}.png`)}).catch(()=>{});}
   finally{if(errors.length)bad("page errors: "+errors.join(" | "));await ctx.close();}

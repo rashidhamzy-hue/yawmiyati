@@ -8,12 +8,15 @@ import {handleMetaEvents} from "@/lib/analytics/meta-capi.server";
 import {forwardToSnap} from "@/lib/analytics/snap-events";
 import {snapConfigured} from "@/lib/analytics/snap-settings";
 import {handleSnapEvents} from "@/lib/analytics/snap-capi.server";
+import {forwardToTiktok} from "@/lib/analytics/tiktok-events";
+import {tiktokConfigured} from "@/lib/analytics/tiktok-settings";
+import {handleTiktokEvents} from "@/lib/analytics/tiktok-capi.server";
 import {dispatchAds,dispatchAdsWhenIdle} from "@/lib/analytics/ads-dispatch";
 import {activeAdChannels,anyAdsConfigured} from "@/lib/analytics/ads-channels";
 
 // Obviously fake values. With the REAL switch (off), even complete settings and a visitor who agreed send nothing.
 const PIXEL="1234567890123456",TOKEN="fake-token-for-tests",ID="3f2b8c1e-4d5a-4e6f-8a9b-0c1d2e3f4a5b";
-const SNAP_PIXEL="00000000-1111-2222-3333-444444444444",SNAP_TOKEN="fake-snap-token-for-tests";
+const SNAP_PIXEL="00000000-1111-2222-3333-444444444444",SNAP_TOKEN="fake-snap-token-for-tests",TIKTOK_PIXEL="C0FAKEPIXEL0FAKEPIXE";
 const W=window as unknown as {fbq?:unknown;_fbq?:unknown;snaptr?:unknown};
 const root=path.resolve(__dirname,"../..");
 const walk=(dir:string):string[]=>readdirSync(dir).flatMap(n=>{const p=path.join(dir,n);return statSync(p).isDirectory()?walk(p):[p];});
@@ -62,6 +65,13 @@ describe("the ads switch is off",()=>{
    expect(document.cookie).not.toMatch(/_scid|sc_at|_fbp|_fbc/);
    expect(window.localStorage.getItem("yawmiyati.snap.sent")).toBeNull();expect(window.localStorage.getItem("yawmiyati.meta.sent")).toBeNull();
   }finally{delete (navigator as unknown as {sendBeacon?:unknown}).sendBeacon;}
+ });
+ it("TikTok, both halves: nothing, with a Pixel ID, consent, and the owner's own switch on",async()=>{
+  window.sessionStorage.setItem("yawmiyati.switches.v1",JSON.stringify({at:Date.now(),s:{tiktok:true,ga4:true}}));const send=vi.fn(),api=vi.fn(async()=>new Response("{}")),asked=vi.fn(async()=>true);
+  expect(forwardToTiktok("product_viewed",{market:"sa",slug:"milk-frother",value_minor:"8900"},"granted",{pixelIds:{default:TIKTOK_PIXEL},send})).toBeNull();expect(tiktokConfigured({default:TIKTOK_PIXEL})).toBe(false);
+  const r=await handleTiktokEvents(new Request("https://yawmiyati.shop/api/tiktok-events",{method:"POST",body:"{}"}),{pixelIds:{default:TIKTOK_PIXEL},token:"fake-tiktok-token"},asked,api as unknown as typeof fetch);
+  expect(r!.status).toBe(204);expect(r!.headers.get("x-tiktok-capi")).toBe("off");for(const f of [send,api,asked])expect(f).not.toHaveBeenCalled();
+  expect((window as unknown as {ttq?:unknown}).ttq).toBeUndefined();window.sessionStorage.clear();
  });
  it("Snapchat, server: the route answers 204 and does nothing, whatever it is sent",async()=>{
   const send=vi.fn(async()=>new Response("{}")),f=send as unknown as typeof fetch,settings={pixelIds:{default:SNAP_PIXEL},token:SNAP_TOKEN,testEventCode:"TEST12345"};
@@ -127,16 +137,16 @@ describe("the ads switch is off",()=>{
  it("the access token is named only in server-only files, never in anything the browser can load",()=>{
   // Source: the secret's name may appear in the Worker entry and in *.server.ts files only.
   const serverOnly=(f:string)=>/\.server\.tsx?$/.test(f)||f.endsWith(path.join("src","server.ts"))||f.includes(path.join("src","test")+path.sep);
-  const SECRETS=/META_CAPI_TOKEN|META_TEST_EVENT_CODE|SNAP_CAPI_TOKEN|SNAP_TEST_EVENT_CODE/;
+  const SECRETS=/META_CAPI_TOKEN|META_TEST_EVENT_CODE|SNAP_CAPI_TOKEN|SNAP_TEST_EVENT_CODE|TIKTOK_EVENTS_TOKEN|TIKTOK_TEST_EVENT_CODE/;
   const named=walk(path.join(root,"src")).filter(f=>/\.(tsx?|css|json)$/.test(f)).filter(f=>SECRETS.test(readFileSync(f,"utf8")));
   expect(named.filter(f=>!serverOnly(f)).map(f=>path.relative(root,f))).toEqual([]);
   expect(named.some(f=>f.endsWith("meta-capi.server.ts"))).toBe(true);expect(named.some(f=>f.endsWith("snap-capi.server.ts"))).toBe(true);
   // No module the browser loads imports the server half.
-  const importers=walk(path.join(root,"src")).filter(f=>/\.tsx?$/.test(f)&&!serverOnly(f)).filter(f=>/(?:from|import)\s*\(?\s*["'][^"']*(?:meta-capi|snap-capi|ads-route)\.server/.test(readFileSync(f,"utf8")));
+  const importers=walk(path.join(root,"src")).filter(f=>/\.tsx?$/.test(f)&&!serverOnly(f)).filter(f=>/(?:from|import)\s*\(?\s*["'][^"']*(?:meta-capi|snap-capi|tiktok-capi|tracking-settings|ads-route)\.server/.test(readFileSync(f,"utf8")));
   expect(importers.map(f=>path.relative(root,f))).toEqual([]);
   // The token is not a build setting: nothing reads it from the build's variables, and no settings file carries it.
-  for(const f of ["meta-capi.server.ts","snap-capi.server.ts","snap-settings.ts","meta-settings.ts"])expect(readFileSync(path.join(root,"src/lib/analytics",f),"utf8"),f).not.toMatch(/import\.meta\.env[^\n]*TOKEN|VITE_[A-Z_]*TOKEN/);
-  for(const f of ["wrangler.jsonc",".env",".env.example",".env.production",".dev.vars"])if(existsSync(path.join(root,f)))expect(readFileSync(path.join(root,f),"utf8")).not.toMatch(/(?:META|SNAP)_CAPI_TOKEN\s*[=:]\s*["']?\w/);
+  for(const f of ["meta-capi.server.ts","snap-capi.server.ts","tiktok-capi.server.ts","snap-settings.ts","meta-settings.ts","tiktok-settings.ts","ga4-settings.ts"])expect(readFileSync(path.join(root,"src/lib/analytics",f),"utf8"),f).not.toMatch(/import\.meta\.env[^\n]*TOKEN|VITE_[A-Z_]*TOKEN/);
+  for(const f of ["wrangler.jsonc",".env",".env.example",".env.production",".dev.vars"])if(existsSync(path.join(root,f)))expect(readFileSync(path.join(root,f),"utf8")).not.toMatch(/(?:META_CAPI|SNAP_CAPI|TIKTOK_EVENTS)_TOKEN\s*[=:]\s*["']?\w/);
   // Built output, when there is one (`bun run build` runs before the tests): the browser's files never name it.
   const client=[".output/public","dist/client"].map(d=>path.join(root,d)).filter(existsSync);
   for(const dir of client)for(const f of walk(dir).filter(f=>/\.(js|mjs|css|html|json|map)$/.test(f)))expect(SECRETS.test(readFileSync(f,"utf8")),path.relative(root,f)).toBe(false);

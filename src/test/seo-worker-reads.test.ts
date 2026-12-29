@@ -16,7 +16,7 @@ const workersFetch=(seen:string[],strict=true)=>(async(input:unknown,init?:Reque
  if(fn==="public_store_offers")return Response.json(offers);
  return Response.json(null);
 }) as typeof fetch;
-const get=(path:string)=>handleSeoRequest(new Request("https://yawmiyati.shop"+path));
+const get=(path:string)=>handleSeoRequest(new Request("https://yawmiyati.shop"+path),undefined,undefined,undefined,async()=>({feed_google:true,feed_snapchat:true,feed_tiktok:true}));
 
 describe("crawler files read the catalogue inside the Worker",()=>{
  afterEach(()=>{vi.unstubAllGlobals();setSsrPublicRequest(null);});
