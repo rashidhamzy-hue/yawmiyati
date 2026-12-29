@@ -62,7 +62,7 @@ begin
  -- Daily cut: D has a Taager sale; A has none, whatever the row claims about itself.
  today := public.store_day('ae'); update public.brain_listings set price_since = now() - interval '3 days' where store_code = 'ae';
  insert into public.store_daily_offers(store_code, offer_day, kind, listing_id, price_minor, status, position, meta) values ('ae', today, 'markdown', d, 8400, 'approved', 1, '{"taager_sale":true}'), ('ae', today, 'markdown', a, 12900, 'approved', 2, '{}'), ('ae', today, 'markdown', b, 8400, 'approved', 3, '{"taager_sale":true}');
- select jsonb_object_agg(position, coalesce(problem, 'ok')) into x from public.store_daily_offer_state('ae', today, today);
+ select jsonb_object_agg(position, coalesce(problem, 'ok')) into x from public.store_daily_offer_state('ae', today, today) where listing_id in (a, b, d);
  if x <> '{"1":"ok","2":"no_taager_sale","3":"taager_sale_ended"}'::jsonb then raise exception 'daily %', x; end if;
 
  -- Counts for the owner, then one kind off: its offers are gone, the others stay.
@@ -71,6 +71,7 @@ begin
  if (res->>'pairs')::int - (was->>'pairs')::int <> 2 or (res->>'products_with_quantity_price')::int - (was->>'products_with_quantity_price')::int <> 1 or (res->>'price_cuts_today')::int - (was->>'price_cuts_today')::int <> 1
   or (select jsonb_object_agg(l.key, l.value::int - (was->'taager_lists'->>l.key)::int) from jsonb_each_text(res->'taager_lists') l) <> '{"quantity":1,"second_product":2,"sale":1}'::jsonb then raise exception 'report % was %', res, was; end if;
  perform public.taager_offer_trust_set('ae', 'second_product', 'off', 'made-up mismatch');
+ perform public.public_snapshot_refresh('ae'); -- visitors read the prepared copy; the real store has one
  res := public.taager_offer_counts_report('ae');
  if (res->>'pairs')::int <> 0 or (res->>'products_with_quantity_price')::int - (was->>'products_with_quantity_price')::int <> 1 or jsonb_array_length(public.public_store_offers('ae')->'bundles') <> 0 then raise exception 'pairs off %', res; end if;
  perform public.taager_offer_trust_set('ae', 'second_product', 'listed', 'made-up: back');
