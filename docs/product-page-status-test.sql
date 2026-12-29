@@ -61,6 +61,8 @@ begin
  perform public.listing_absence_count('ae');
  if (select counted from public.listing_absence where listing_id=ids[1]) is distinct from interval '59 days 18 hours' then raise exception 'clock %',(select counted from public.listing_absence where listing_id=ids[1]); end if;
  if public.public_product_status('ae',s[1])->>'state'<>'out_of_stock' then raise exception 'ended before 60 days'; end if;
+ -- The real store has had a full Taager sync, and what it did not bring counts as gone: set aside here, inside the test only.
+ update public.taager_sync_batches set is_full = false where market in ('ae');
  update public.taager_catalog set synced_at=now()-interval '30 days' where market='ae';
  update public.listing_absence set counted_at=now()-interval '30 days' where store_code='ae';
  perform public.listing_absence_count('ae');
