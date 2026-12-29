@@ -14,6 +14,9 @@ const listing=(over:Partial<PublicListing>={}):PublicListing=>({listing_id:"L1",
 const inSection=(section:PublicCategorySlug,n:number,currency="SAR")=>Array.from({length:n},(_,i)=>listing({slug:section+"-"+(i+1),listing_id:section+i,currency,approved_category_slugs:[section]}));
 const reader=(rows:Partial<Record<MarketCode,PublicListing[]>>)=>async(m:MarketCode)=>rows[m]??[];
 
+// The owner's feed switches, on for these tests; off and unreadable: tracking-feeds.test.ts.
+const NO_SETS=async()=>[];
+const FEEDS_ON=async()=>({feed_google:true,feed_snapchat:true,feed_tiktok:true});
 describe("S5 indexing stays off until owner launch approval",()=>{
  it("launch switch is off and every host is noindex",()=>{
   expect(INDEXING_LIVE).toBe(false);
@@ -187,8 +190,8 @@ describe("crawler files",()=>{
  it("a catalogue that cannot be read is a 503 nothing may store, never a file without products; an empty store is a good file",async()=>{
   const down=async()=>{throw Error("down");};
   await expect(marketSitemapXml("ae",down,async()=>[])).rejects.toBeInstanceOf(CatalogUnavailable);
-  for(const path of ["/sitemaps/ae.xml","/feeds/google-ae.xml","/feeds/meta-ae.xml","/llms.txt"]){
-   const res=(await handleSeoRequest(new Request("https://yawmiyati.shop"+path),down))!;
+  for(const path of ["/sitemaps/ae.xml","/feeds/google-ae.xml","/feeds/snapchat-ae.xml","/feeds/tiktok-ae.xml","/feeds/meta-ae.xml","/llms.txt"]){
+   const res=(await handleSeoRequest(new Request("https://yawmiyati.shop"+path),down,undefined,undefined,FEEDS_ON))!;
    expect(res.status,path).toBe(503);
    expect(res.headers.get("cache-control"),path).toBe("no-store");
    expect(Number(res.headers.get("retry-after")),path).toBeGreaterThan(0);
@@ -197,7 +200,7 @@ describe("crawler files",()=>{
   // Files that need no catalogue are untouched by the failure.
   for(const path of ["/robots.txt","/sitemap.xml"])expect((await handleSeoRequest(new Request("https://yawmiyati.shop"+path),down))!.status).toBe(200);
   // A store that truly has no products: a good, cacheable file.
-  const empty=(await handleSeoRequest(new Request("https://yawmiyati.shop/feeds/google-ae.xml"),reader({}),async()=>[],async()=>null))!;
+  const empty=(await handleSeoRequest(new Request("https://yawmiyati.shop/feeds/google-ae.xml"),reader({}),async()=>[],async()=>null,FEEDS_ON,NO_SETS))!;
   expect(empty.status).toBe(200);expect(empty.headers.get("cache-control")).toBe("public, max-age=3600");
   expect(await marketSitemapXml("ae",reader({}),async()=>[])).toContain("<loc>https://yawmiyati.shop/ae/info/help</loc>");
  });
@@ -212,8 +215,8 @@ describe("crawler files",()=>{
   const img="11111111-2222-3333-4444-555555555555.jpg";
   const xml=await merchantFeedXml("sa",reader({sa:[listing({title:"A & B",image:img,approved_category_slugs:["kitchen"]}),listing({slug:"no-picture",listing_id:"L2"}),
    listing({slug:"free-one",listing_id:"L3",image:img,price_minor:"31900"}),
-   listing({slug:"on-offer",listing_id:"L4",image:img,price_minor:"7900",sale:{ends_at:"2026-12-20T00:00:00.000Z",list_price_minor:"9900"}})]}),async()=>31900);
-  expect(xml).toContain("<g:id>sa-milk-frother</g:id>");expect(xml).toContain("<g:price>89 SAR</g:price>");
+   listing({slug:"on-offer",listing_id:"L4",image:img,price_minor:"7900",sale:{ends_at:"2026-12-20T00:00:00.000Z",list_price_minor:"9900"}})]}),async()=>31900,NO_SETS);
+  expect(xml).toContain("<g:id>milk-frother</g:id>");expect(xml).toContain("<g:price>89 SAR</g:price>");
   expect(xml).toContain("<g:shipping><g:country>SA</g:country><g:price>28 SAR</g:price></g:shipping>");
   expect(xml).toContain("A &amp; B");
   expect(xml).toContain("<g:image_link>https://yawmiyati.shop/media/p/"+img+"</g:image_link>");
@@ -221,25 +224,25 @@ describe("crawler files",()=>{
   // No picture of its own: left out, never a placeholder.
   expect(xml).not.toContain("no-picture");
   // Alone it reaches the store's free-delivery amount: delivery costs nothing for that item.
-  expect(xml).toMatch(/<g:id>sa-free-one<\/g:id>.*?<g:shipping><g:country>SA<\/g:country><g:price>0 SAR<\/g:price><\/g:shipping>/);
+  expect(xml).toMatch(/<g:id>free-one<\/g:id>.*?<g:shipping><g:country>SA<\/g:country><g:price>0 SAR<\/g:price><\/g:shipping>/);
   // A real time-limited offer: list price, offer price and the offer's real end date.
-  expect(xml).toMatch(/<g:id>sa-on-offer<\/g:id>.*?<g:price>99 SAR<\/g:price><g:sale_price>79 SAR<\/g:sale_price><g:sale_price_effective_date>\d{4}-\d\d-\d\dT00:00:00Z\/2026-12-20T00:00:00.000Z<\/g:sale_price_effective_date>/);
+  expect(xml).toMatch(/<g:id>on-offer<\/g:id>.*?<g:price>99 SAR<\/g:price><g:sale_price>79 SAR<\/g:sale_price><g:sale_price_effective_date>\d{4}-\d\d-\d\dT00:00:00Z\/2026-12-20T00:00:00.000Z<\/g:sale_price_effective_date>/);
  });
  it("Meta catalogue feed uses the product slug as the id: the same id the Pixel and the server events send",async()=>{
   const img="11111111-2222-3333-4444-555555555555.jpg";
-  const xml=await metaFeedXml("eg",reader({eg:[listing({image:img,currency:"EGP",price_minor:"45000"})]}),async()=>167900);
+  const xml=await metaFeedXml("eg",reader({eg:[listing({image:img,currency:"EGP",price_minor:"45000"})]}),async()=>167900,NO_SETS);
   expect(xml).toContain("<g:price>105 EGP</g:price></g:shipping>");
   expect(xml).toContain("<g:id>milk-frother</g:id>");expect(xml).toContain("<g:price>450 EGP</g:price>");expect(xml).toContain("<g:availability>in_stock</g:availability>");
   expect(xml).toContain("<link>https://yawmiyati.shop/eg/p/milk-frother</link>");
   const e=metaEventFor("add_to_cart",{market:"eg",slug:"milk-frother",value_minor:"45000",quantity:1},"00000000-0000-4000-8000-000000000001")!;
   expect(e).toEqual({name:"AddToCart",event_id:"00000000-0000-4000-8000-000000000001",market:"eg",params:{content_ids:["milk-frother"],content_type:"product",value:450,currency:"EGP",num_items:1}});
   expect(xml).toContain("<g:id>"+e.params.content_ids![0]+"</g:id>");
-  expect((await handleSeoRequest(new Request("https://yawmiyati.shop/feeds/meta-iq.xml"),reader({}),async()=>[],async()=>null))?.status).toBe(200);
+  expect((await handleSeoRequest(new Request("https://yawmiyati.shop/feeds/meta-iq.xml"),reader({}),async()=>[],async()=>null,FEEDS_ON,NO_SETS))?.status).toBe(200);
  });
  it("routes only the crawler paths",async()=>{
   const r=reader({});
   for(const path of ["/robots.txt","/sitemap.xml","/sitemaps/om.xml","/llms.txt","/feeds/google-eg.xml"]){
-   const res=await handleSeoRequest(new Request("https://yawmiyati.shop"+path),r,async()=>[],async()=>null);
+   const res=await handleSeoRequest(new Request("https://yawmiyati.shop"+path),r,async()=>[],async()=>null,FEEDS_ON,NO_SETS);
    expect(res?.status).toBe(200);
   }
   expect(await handleSeoRequest(new Request("https://yawmiyati.shop/sa"),r)).toBeNull();

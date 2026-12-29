@@ -84,10 +84,15 @@ export function parseOffers(v: unknown, market: Market, now = Date.now()): Order
     bundles,
   };
 }
+const CLICK_IDS = ["fbclid", "gclid", "gbraid", "wbraid", "ttclid", "sccid"];
+/** Where the order came from, as the browser kept it (src/lib/analytics/attribution.ts). A refusal leaves "-" in place of a click id: the platform is known, no id is kept. */
 export function parseSource(v: unknown): OrderSource {
-  const a = rec(v) ? v : {}, last = rec(a.last) ? a.last : {}, first = rec(a.first) ? a.first : {}, clicks = rec(last.click_ids) ? last.click_ids : {};
-  const paid = ["fbclid", "gclid", "ttclid", "sccid"].find((k) => typeof clicks[k] === "string" && clicks[k]) ?? null;
-  return { source: tag(last.source), medium: tag(last.medium), campaign: tag(last.campaign), paid_click: paid, first_source: tag(first.source), content: tag(last.content) };
+  const a = rec(v) ? v : {}, last = rec(a.last) ? a.last : {}, first = rec(a.first) ? a.first : {}, clicks = rec(last.click_ids) ? last.click_ids : {}, kept = rec(a.click_ids) ? a.click_ids : {};
+  const paid = CLICK_IDS.find((k) => typeof clicks[k] === "string" && clicks[k]) ?? null;
+  const ids = Object.fromEntries(CLICK_IDS.flatMap((k) => (typeof kept[k] === "string" && /^[\w.-]{8,500}$/.test(kept[k] as string) ? [[k, kept[k] as string]] : [])));
+  return { source: tag(last.source), medium: tag(last.medium), campaign: tag(last.campaign), paid_click: paid, first_source: tag(first.source), content: tag(last.content),
+    first_medium: tag(first.medium), first_campaign: tag(first.campaign), first_content: tag(first.content), consent: a.consent === "granted" || a.consent === "denied" ? a.consent : "unknown",
+    ...(Object.keys(ids).length ? { click_ids: ids } : {}) };
 }
 async function sha256(s: string) {
   return [...new Uint8Array(await crypto.subtle.digest("SHA-256", new TextEncoder().encode(s)))].map((b) => b.toString(16).padStart(2, "0")).join("");
