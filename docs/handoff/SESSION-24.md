@@ -70,12 +70,12 @@ The daily-offers calculation is not the cause. When something else works at the 
 ## 6. Everything still open
 
 **Needs the owner**
-1. Load `taager-sync-all-2026-12-29-16-31.json` on the owner page ("Taager sync" → "Upload a file instead"). It brings the six Saudi lists and changes no product. Then confirm in `taager_list_reads` for sa: best_seller 25, featured 25, list:offers 60, list:discount-on-quantities 2,930, list:second-in-placement 596, list:new-arrivals 100. Not loaded yet when this was written; until then "In sync" says no for Saudi Arabia and names the six.
+1. ~~Load the Saudi sync file.~~ Done on 29 December in the evening: best_seller 25, featured 25, list:offers 60, list:discount-on-quantities 2,930, list:second-in-placement 596, list:new-arrivals 100, all six complete and none missing. It changed no product row and no price: the last write of Saudi products stays 15:16 UTC, the sync itself.
 2. Replace the "Taager sync" bookmark with v13 (`tools/taager/sync.bookmarklet.txt`) before the next sync. v12 cannot turn red. Then sync `all`, `quick`, once a day.
-3. Yes or no to the faster refresh (section 4). After that, yes or no to step 11 (`20261231160000`).
-4. "Taager add all" (v9) for EG030501NAAF99 in Egypt, OM030401KN0000BH in Oman, SA030402BVO199 in Saudi Arabia.
-5. Part G: the prepared products, Egypt first, waves of 50.
-6. Iraq's dollar rate: 1,515 is set, the Baghdad market is near 1,684. Decide before any Iraqi ad.
+3. Step 11 (`20261231160000`) **stays on hold** (owner, 29 December, evening). The faster refresh got the owner's yes (section 4).
+4. Later, together with the new products (owner): "Taager add all" (v9) for EG030501NAAF99 in Egypt, OM030401KN0000BH in Oman, SA030402BVO199 in Saudi Arabia.
+5. Part G, the new products: **not yet** (owner). First the merges of point 15, then lighter product builds, then the products, Egypt first, waves of 50.
+6. Iraq's dollar rate stays at 1,515 for now (the Baghdad market is near 1,684). **Must be decided before any ads in Iraq.**
 7. Launch blockers, unchanged: a real test order in each store except Iraq, proof of Taager's quantity prices and delivery fee, then ordering and indexing on. No launch before 15 January.
 
 **For the next session**
@@ -86,7 +86,7 @@ The daily-offers calculation is not the cause. When something else works at the 
 12. Hidden until a picture is approved: sa 15012. Off the store by decision: sa 21359. Missing from Taager's list: ae 22957, om 21469, sa 23016. Out of stock: sa 18594.
 13. Quantity offers and sets are made with the store's standard cost of refused orders, the audit uses the measured one. No flag so far; same small difference as fix 1.
 14. Two SQL tests are not in CI because they need sign-in rights: `commercial-review-concurrency`, `assistant-budget`.
-15. Drafts not merged, on purpose: 834 (videos), 835 (helper and desk), 836 (only Taager's offers), 838 (safety net 2). `20261229112000` stays left out.
+15. **Tomorrow, a new session merges** 835 (helper and desk), 836 (only Taager's offers) and 838 (safety net 2), together with the three branches for smart pricing, the one-step order and tracking. 834 (videos) waits until videos restart. This session did not look at those three branches: find them and their state first. `20261229112000` stays left out.
 16. "In sync" itself needs 17 to 20 seconds for a busy store; it runs once an hour per store. The refresh fix makes part of it faster; measure again after it.
 
 **Not proven:** a real order reaching Taager; Taager applying its quantity prices, second-product prices or delivery fee; ads and posts on real accounts; the red box of v13 on the real taager.com (tested against a pretend one).
