@@ -36,6 +36,7 @@ export type DailyDeps = {
   woo: WooOrderCreds | null; posthog: PosthogEnv | null; phoneHashKey: string | null; dialingCode: string;
   /** The brain's AI key, used only to refresh stale shop prices inside the daily cap. Absent = that step is skipped. */
   anthropicKey?: string | null; timeBudgetMs?: number; /** The checks of the store run in a function call of their own (runDailyChecks): the caller starts it when this one is done. */ checksLater?: boolean;
+  /** Tests only: how the checks wait for the rebuild. */ pause?: (ms: number) => Promise<void>;
   /** FIXTURE ONLY: orders to use instead of the WooCommerce connection. Set only by tests and the local fixture flag. */
   fixtureOrders?: unknown[] | null;
 };
@@ -147,12 +148,24 @@ async function storeChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "n
   }, undefined);
 }
 
+/** The first call changed prices and offers, so the store's prepared copy is rebuilt at the next minute. The checks read that copy: they
+ *  wait for it, 70 seconds at most. Side by side on 29 Dec 2026 the rebuild took 51 seconds and the store check found no time. */
+async function shopRebuilt(d: Pick<DailyDeps, "db" | "market" | "pause">): Promise<void> {
+  const pause = d.pause ?? ((ms: number) => new Promise<void>((done) => setTimeout(done, ms)));
+  for (let i = 0; i < 14; i++) {
+    const open = await d.db.select<{ id: number }>("public_snapshot_changes", `select=id&or=(store_code.is.null,store_code.eq.${d.market})&limit=1`).catch(() => []);
+    if (!open.length) return;
+    await pause(5_000);
+  }
+}
+
 /**
  * The second half of the night, in a call of its own (29 Dec 2026: with Taager's offers Saudi Arabia no longer fits one
  * call of 150 seconds). It adds its lines to the health record and its notes to the brief that the first call saved.
  */
-export async function runDailyChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "now">, day: string): Promise<Record<string, string>> {
+export async function runDailyChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "now" | "pause">, day: string): Promise<Record<string, string>> {
   const night = nightOf();
+  await shopRebuilt(d);
   await storeChecks(d, night);
   const { steps, notes, took } = night;
   const saved = (await d.db.select<{ brief: Brief }>("brain_briefs", `select=brief&store_code=eq.${d.market}&day=eq.${day}`))[0]?.brief;
