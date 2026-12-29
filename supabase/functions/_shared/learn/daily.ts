@@ -4,6 +4,7 @@
 // finished orders are mostly refused (reversible in /admin) and file proposals for the owner.
 import { savedRole, type SmartRole } from "../pricing/smart.ts";
 import { readOnce } from "./read-once.ts";
+import { forgetOldCustomers } from "./forget-customers.ts";
 import { basePrice, feeShown, styleBelow } from "../pricing/delivered.ts";
 import { deliveredOn } from "../pricing/switch.ts";
 import { chooseFlexible, savedLevel, type LevelAnswer, type LevelCase } from "../pricing/profit-level.ts";
@@ -189,11 +190,11 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   const lastRun = await attempt("planning_rate", async () => (await d.db.select<{ summary: Record<string, unknown> }>("brain_runs", `select=summary&store_code=eq.${d.market}&order=created_at.desc&limit=1`))[0]?.summary ?? {}, {});
   const planning = planningBaseBps(settings, lastRun, m);
 
-  // 1. Taager sync freshness (listings hide themselves after the limit; the brief says so before it happens).
+  // 1. Taager sync freshness (owner, 28 Dec 2026: ads pause after 24 hours in Iraq and 48 elsewhere, ordering stops after the limit, the pages stay).
   const lastSync = await attempt("sync_freshness", async () => (await d.db.select<{ synced_at: string }>("taager_catalog", `select=synced_at&market=eq.${d.market}&order=synced_at.desc&limit=1`))[0]?.synced_at ?? null, null);
   if (!lastSync) notes.push("No Taager catalogue has been imported for this market yet.");
-  else if (now - Date.parse(lastSync) > settings.stock_max_age_hours * 3_600_000) notes.push(`The Taager sync is older than ${settings.stock_max_age_hours} hours: every product is hidden until a quick sync is run.`);
-  else if (now - Date.parse(lastSync) > settings.stock_max_age_hours * 3_600_000 * 0.66) notes.push("The Taager sync is getting old: run a quick sync today to keep products visible.");
+  else if (now - Date.parse(lastSync) > settings.stock_max_age_hours * 3_600_000) notes.push(`The Taager sync is older than ${settings.stock_max_age_hours} hours: ordering is stopped until a sync is run. The pages stay open.`);
+  else if (now - Date.parse(lastSync) >= (d.market === "iq" ? 24 : 48) * 3_600_000) notes.push(`The Taager sync is late: ads are paused and products that were nearly out are hidden. Ordering stops ${settings.stock_max_age_hours} hours after the last sync.`);
 
   // 2. Orders from the market's WooCommerce connector (placed, confirmed, shipped, delivered, refused, returned, unreachable).
   let ordersConnected = false, orderError: string | null = null;
@@ -228,6 +229,12 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     if (missing) notes.push(`Order site: ${missing} product(s) the store needs are not on the WooCommerce site, so they are hidden until they are: run "Taager add all" for this store.`);
     if (!site.hooks.ok) notes.push(`Order site: ${site.hooks.detail}.`);
     if (site.hooks.paused_now.length) notes.push(`Order site: ${site.hooks.paused_now.length} duplicate Taager order hook(s) paused, so each order reaches Taager once.`);
+  }, undefined);
+
+  // 2c. Personal data of orders finished more than 180 days ago (28 Dec 2026). Off until the owner's switch is on: then nothing is due.
+  if (!d.fixtureOrders && d.woo) await attempt("old_customer_data", async () => {
+    const r = await forgetOldCustomers(d.db, d.woo, d.market, f);
+    steps.old_customer_data = r.failed ? `failed: ${r.failed} of ${r.due} old orders keep their personal data until tomorrow (${r.why})` : r.due ? `personal data removed from ${r.cleared} old orders` : "nothing due";
   }, undefined);
 
   // 3. Yesterday's visits and funnel from PostHog (counts per product and per source only), then the order roll-up.

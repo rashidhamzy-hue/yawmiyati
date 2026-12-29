@@ -127,16 +127,17 @@ begin
  select r, 'om', 970000 + g, 10 + g, 'منتج ' || g, 'single', 'home', 'selected', 9, '{"state":"priced","price_minor":15900}'::jsonb, format('{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"home","seo":{"slug":"%s"},"issues":[]}', 'منتج ' || g, 'owner-channel-' || g)::jsonb from generate_series(1, 10) g;
  perform public.brain_approve_publish('om', r, null); delete from public.owner_channel_shown where true; delete from public.owner_channel_outbox where true;
  for n in 1..5 loop perform public.owner_channel_checks(now()); end loop;
- if (select cardinality(listings) from public.owner_channel_shown where store_code = 'om') < 10 or exists (select 1 from public.owner_channel_outbox where kind in ('products_lost', 'sync_late')) then raise exception 'a first look is not a loss'; end if;
+ if (select cardinality(listings) from public.owner_channel_shown where store_code = 'om') < 10 or exists (select 1 from public.owner_channel_outbox where (kind = 'products_lost' or dedupe like 'sync:%')) then raise exception 'a first look is not a loss'; end if;
  q := gen_random_uuid(); update public.taager_catalog set listing = jsonb_set(listing, '{stockAvailability}', '{"stockBucket":"out_of_stock"}'), detail = jsonb_set(detail, '{variant,availability}', '"out_of_stock"') where market = 'om' and sku in ('OCT1', 'OCT2');
  insert into public.taager_sync_batches(id, market, country, source, listing_count, detail_count, errors, is_full, rows_received, completed_at) values (q, 'om', 'OMN', 'test', 10, 10, '[]', true, 10, now() + interval '1 minute');
  update public.taager_catalog set seen_in_full_batch = q where market = 'om' and sku like 'OCT%';
  for n in 1..8 loop perform public.owner_channel_checks(now() + n * interval '10 minutes'); end loop; -- one store a round
  select payload into j from public.owner_channel_outbox where kind = 'products_lost';
  if (select count(*) from public.owner_channel_outbox where kind = 'products_lost') <> 1 or (j->>'lost')::int <> 2 or j->'why' <> '{"out_of_stock":2}' or not (j->>'after_sync')::boolean then raise exception 'loss: %', j; end if;
- perform public.owner_channel_checks(now() + interval '40 hours'); if exists (select 1 from public.owner_channel_outbox where kind = 'sync_late') then raise exception 'late too early'; end if;
+ perform public.owner_channel_checks(now() + interval '40 hours'); if exists (select 1 from public.owner_channel_outbox where dedupe like 'sync:%') then raise exception 'late too early'; end if;
  perform public.owner_channel_checks(now() + interval '50 hours'); perform public.owner_channel_checks(now() + interval '51 hours');
- if (select count(*) from public.owner_channel_outbox where kind = 'sync_late') <> 1 or (select (payload->'stores'->0->>'hours_left')::int from public.owner_channel_outbox where kind = 'sync_late') <> 22 then raise exception 'sync late: %', (select jsonb_agg(payload) from public.owner_channel_outbox where kind = 'sync_late'); end if;
+ -- Late (48 hours): one message, once. What each step says and hides: docs/late-sync-test.sql.
+ if (select count(*) from public.owner_channel_outbox where dedupe like 'sync:late:%') <> 1 or not exists (select 1 from public.owner_channel_outbox where dedupe like 'sync:late:%' and payload::text like '%Oman: last sync 50 hours ago%') then raise exception 'sync late: %', (select jsonb_agg(payload) from public.owner_channel_outbox where dedupe like 'sync:%'); end if;
 
  -- One product, and hiding it: asks first.
  j := public.owner_channel_read(7, 'product', '{"id":970005}');
