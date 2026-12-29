@@ -16,10 +16,10 @@ const build=(market:MarketCode)=>{
   homeDescription:"متجر "+store+": منتجات للبيت والمطبخ والتنظيف والعناية ومستلزمات الأطفال، لكل العائلة. الدفع نقدًا عند الاستلام.",
   homeShareDescription:"منتجات للبيت والمطبخ والعناية لكل العائلة، والدفع نقدًا عند الاستلام.",
   cartTitle:page("سلتك"),checkoutTitle:page("إتمام الطلب"),orderTitle:page("متابعة الطلب"),
-  offersTitle:page("العروض والأطقم"),offersDescription:"أطقم جاهزة وأسعار أقل عند شراء أكثر من قطعة من "+store+".",
+  offersTitle:page("العروض والأطقم"),offersDescription:"أسعار أقل على منتجات مختارة من "+store+".",
   // The page title does not name the day: a cached page must never show yesterday's name. The page itself does.
   todayOffersTitle:page("عروض اليوم"),todayOffersDescription:"عروض اليوم في "+store+"، وتنتهي عند منتصف الليل. الدفع نقدًا عند الاستلام.",
-  setTitle:page(`طقم ${B}`),
+  setTitle:page("منتجان معًا بسعر أقل"),
   // A set's page is titled by the set's own name (data, not dictionary text) once the server has read it.
   setNamed:(name:string)=>page(name),
   searchTitle:page("البحث"),searchDescription:"ابحث في منتجات "+store+".",

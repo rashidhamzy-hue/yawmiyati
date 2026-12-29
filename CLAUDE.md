@@ -40,8 +40,9 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Owner's Telegram bot, customer message form | Built, OFF until the steps in `docs/handoff/OWNER-CHANNEL-2026-12-27.md` are done; free questions and the e-mail copy stay OFF after that |
 | Ads and free posts | Built, OFF, every amount empty (empty = no spending). `docs/handoff/ADS-SOCIAL-2026-12-28.md` |
 | Prices with delivery inside («شامل التوصيل») | OFF in every store: `supabase/functions/_shared/pricing/switch.ts`, rules and checklist in `docs/handoff/PRICING-V2.md` (owner, 26 Dec 2026) |
+| Taager discounts ("proven" switch) | OFF; from the 2 January change it decides re-pricing only |
+| Only Taager's offers (built 28 Dec 2026 for 2 Jan 2027) | Built, NOT live: `docs/handoff/TAAGER-ONLY-OFFERS-2027-01-02.md`, section 11, after the 29 December list |
 | Refresh every 20 minutes, migration `20261231160000_snapshot_timing_back.sql` | **ON HOLD, NOT APPLIED (owner, 29 Dec 2026, said again that evening).** The file is on main; never apply it without the owner's yes. An unchanged store is refreshed every 60 minutes; a change still shows within a minute or two. The faster refresh (`20261231200000_refresh_once.sql`) is live since 29 Dec (`docs/handoff/SESSION-24.md`, section 4) |
-| Taager discounts ("proven" switch) | OFF until a real order proves Taager applies them |
 
 To resume the paid API when the owner says so: jobs 4, 8, 9 on; `brain_settings.daily_budget_microusd` back to $10 per
 store; `brain_budget.monthly_limit_microusd` to $60.
@@ -174,6 +175,12 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - The price audit is the judge (`bun scripts/price-audit.ts`, nightly step): after any price work it must show 0 flags.
 - Offers, re-prices and daily offers go live by the rules every night; never ask the owner to approve them.
 - **Ads (owner, 28 Dec 2026)**: Saudi Arabia first, Iraq about three days later without a test order; no samples, no filming; two openings per product, judged by our own delivered orders, never by views or clicks; a new ad or a higher budget needs the owner's tap; stops are automatic; ads never move from a credit to a card.
+- **Only offers Taager lists, plus our free delivery (owner, 28 Dec 2026, `docs/handoff/TAAGER-ONLY-OFFERS-2027-01-02.md`; overrides the two bullets below and every older line on sets,
+  quantity prices and daily cuts)**: Taager's sale, its quantity price, a second product at its second-product price ("add this for X", `_shared/brain/pairs.ts`), its own bundles. No quantity
+  price, set or daily cut of our own. The whole order is judged: the floor and 12.5% after delivery, more than the main product alone, never under Taager's lowest price for the order. Never an
+  empty section: a day without a sale shows pairs. Products marked too dear go last and never on home, offers or ads.
+- **Ordering opens only when each kind of offer a store uses is confirmed** (`taager_offer_trust`): a test order (`taager_offer_tested`) or the first five orders compared
+  (`taager_offer_watch`, `taager_order_charged`). A wrong charge switches that kind off in that store and tells the owner.
 - **One offer system (owner, 26 Dec 2026, `docs/handoff/OFFERS-SYSTEM.md`)**: the only offers are one free-delivery amount per store that every product counts towards,
   the 1/2/3-piece ladder on featured products, sets, and daily price cuts (crossed out only if it was the real price for 30 days). One delivery fee per store (Egypt: 105 EGP). Never again:
   free-delivery days, "eligible products", per-product free delivery, delivery inside one product's own price, timers, "limited quantity", coupons. `src/test/offer-system.test.tsx` fails if any two places
@@ -239,6 +246,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Owner page `/admin` (one short screen, 26 Dec 2026) | `src/routes/admin.tsx`, `src/components/owner/OwnerSimple.tsx`, `src/lib/store/owner-simple.ts`, checked by `scripts/admin-simple-qa.cjs`; log `docs/handoff/ADMIN-2026-12-26.md` |
 | Owner pages `/admin/analytics` and `/admin/products` (27 Dec 2026) | `src/components/owner/Owner{Analytics,Products,Shell,Switches}.tsx`, server code `supabase/functions/_shared/owner/` and `yawmiyati-owner` (deployed by hand: workflow "Deploy owner pages function"), migration `20261231090000`, checked by `scripts/owner-pages-qa.cjs`; log `docs/handoff/ADMIN-PAGES-2026-12-27.md` |
 | Owner's Telegram bot and customer messages (27 Dec 2026) | `supabase/functions/_shared/channel/`, `yawmiyati-telegram`, `yawmiyati-message` (deployed by hand: workflow "Deploy owner channel functions"), migration `20261231110000`, `OwnerTelegram.tsx`, `CustomerMessageForm.tsx`, `message-copy.ts`; tested by `scripts/owner-channel-sim.ts`, pictures by `scripts/owner-channel-shots.cjs`; a new approval = one row in `owner_action_types` |
+| Taager's offers only (2 Jan 2027) | `_shared/brain/{pairs,taager-bundles}.ts`, `_shared/pricing/per-piece.ts` and `src/lib/store/piece-price.ts` (the only place for a price per piece or a saving), `PairRow.tsx`, migrations `20270102090000`-`094000`; counts `taager_offer_counts_report(store)`; bundles to prepare `brain_bundle_queue`; a proposed price is checked with `owner_price_check`; after any offer change run `scripts/basket-sim.ts` (no basket may lose) and `one-change-sim.ts`; prepared files in `docs/handoff/after-2027-01-02/` |
 | Ads and social media (28 Dec 2026): ad rule, money limits, tests, videos, posts | `_shared/pricing/ad-rule.ts`, `_shared/ads/`, `yawmiyati-ads` (deployed by hand: workflow "Deploy ads function"), migrations `20261231150000`-`159000`, `Owner{Ads,AdTables}.tsx`; after any change run `scripts/ads-month-sim.ts` (a pretend month: the limit is never passed); stops never wait for a price check: two clocks, `ads_tick` (stops) and `ads_checks` (prices, one store a minute), migration `20261231170000`, test `ads-stops-first`; Creatify steps in `docs/handoff/ADS-CREATIFY.md` |
 | Dollars the owner sees, and ad decisions | `reporting_rates` (Settings), never `MARKETS.perUsd`, which belongs to prices and floors |
 | Older owner page, unlinked fallback `/admin/details` | `src/routes/admin_.details.tsx`, the other files of `src/components/owner/` |

@@ -9,6 +9,7 @@ import {type MarketCode} from "@/lib/store/markets";
 import {fetchPublicProductPage,formatPrice,type PublicDetail,type PublicProductPage} from "@/lib/store/public-catalog";
 import {isProductMediaId,productMediaPath} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
+import {formatSaving} from "@/lib/store/piece-price";
 import {ProductGallery} from "./ProductGallery";
 import {BuyBox} from "./BuyBox";
 import {track} from "@/lib/analytics/analytics";
@@ -80,7 +81,7 @@ export function ProductPageView({page:approved,detail,market}:{page:PublicProduc
       <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className={"ym-price ym-price-lg "+(sale?"text-sale":"")} data-price="">{formatShown(price,market)}</span>{deliveredOn(market)&&<span className="text-sm font-medium text-muted-foreground" data-with-delivery="">{copy.withDelivery}</span>}
        {/* Crossed out only when the database confirms the product was sold at that price before the offer. */}
        {sale?.was_price_minor&&<s className="text-base text-muted-foreground" data-was-price="">{formatPrice(String(sale.was_price_minor),market)}</s>}</p>
-      {sale&&<p className="text-sm font-semibold text-sale" data-price-today="">{copy.priceToday}{sale.was_price_minor?" · "+copy.save(formatPrice(sale.was_price_minor-sale.price_minor,market)):""}</p>}
+      {sale&&<p className="text-sm font-semibold text-sale" data-price-today="">{copy.priceToday}{sale.was_price_minor?" · "+copy.save(formatSaving(sale.was_price_minor-sale.price_minor,market)):""}</p>}
       <PriceDelivery market={market} minor={priceForQuantity(BigInt(price),page.quantity_offers,quantity).total} cartFree={cartFree}/>
      </div>
     </div>
@@ -92,8 +93,8 @@ export function ProductPageView({page:approved,detail,market}:{page:PublicProduc
       :<a href={"/"+market+"/p/"+encodeURIComponent(c.slug)} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm hover:border-foreground">{copy.colourNames[c.colour]}</a>}</li>)}</ul>
     </nav>}
     <SafePart name="buy_box"><BuyBox market={market} target={{...choice,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit} deliveryFree={cartFree}/></SafePart>
-    {/* No quantity price (a product bought once per home): one or two products that go with it stand here instead. */}
-    {idle&&!page.quantity_offers.some(o=>BigInt(o.price_minor)<BigInt(price)*BigInt(o.quantity))&&<SafePart name="matching"><Suspense fallback={null}><MatchingProducts market={market} detail={detail}/></Suspense></SafePart>}
+    {/* A second product at a lower price with this one; without such an offer and without a quantity price, what goes with it. */}
+    {idle&&<div className="empty:hidden"><SafePart name="matching"><Suspense fallback={null}><MatchingProducts market={market} detail={detail} pairsOnly={page.quantity_offers.some(o=>BigInt(o.price_minor)<BigInt(price)*BigInt(o.quantity))}/></Suspense></SafePart></div>}
     {/* Drawn only when the cart already holds something else (FreeDelivery.tsx); its code and the cart's prices load once the page is idle. */}
     {!deliveredOn(market)&&<div className="empty:hidden"><SafePart name="free_delivery">{idle&&<Suspense fallback={null}><ProductFreeDelivery market={market} choice={{...choice,quantity}} offers={page.quantity_offers} onFree={setCartFree}/></Suspense>}</SafePart></div>}
     {/* What happens at the door, from the confirmed facts of this country only (customer-service-copy.ts): how she pays, what

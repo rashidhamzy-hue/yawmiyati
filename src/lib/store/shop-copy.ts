@@ -60,24 +60,26 @@ const build=(market:MarketCode)=>{
  addOnsTitle:"أضف إلى طلبك",continueToOrder:"أكمل الطلب",backToCart:"تعديل السلة",orderSummary:"ملخّص الطلب",
  destination:region,chooseDestination:"اختر "+region,sendOrder:"إرسال الطلب",orderFixFields:"أكمل البيانات المشار إليها لإرسال الطلب.",itemsCount:(n:number)=>counted(n,NOUNS.piece),
  // Set page (6 Dec 2026): the cover slide, other sets, and the one question every set raises.
- setCoverLabel:"كل قطع الطقم",otherSetsTitle:"أطقم أخرى",
- setSingleQ:"هل يمكنني شراء قطعة واحدة فقط؟",setSingleA:"نعم، لكل قطعة صفحتها وسعرها. وسعر الطقم أقل من مجموع أسعار قطعه منفردة.",
+ setCoverLabel:"المنتجان معًا",otherSetsTitle:"منتجات أخرى بسعر أقل معًا",
+ setSingleQ:"هل يمكنني شراء منتج واحد فقط؟",setSingleA:"نعم، لكل منتج صفحته وسعره. وسعر المنتجين معًا أقل من شراء كل منهما وحده.",
  // The home page's three promise cards (6 Dec 2026): one short line under each title.
  payCallShort:"نتصل بك قبل الشحن",
- setChip:`طقم ${B}`,setContains:"يحتوي الطقم على",addSet:"أضف الطقم",
+ setChip:"منتجان معًا",setContains:"يشمل هذا العرض",addSet:"أضف المنتجين",
+ // "Add this for X" (owner, 28 Dec 2026): the second product's price when it is ordered with the one on screen.
+ pairTitle:"أضفه مع هذا المنتج بسعر أقل",pairCartTitle:"أضفه إلى طلبك بسعر أقل",addFor:(amount:string)=>"أضفه مقابل "+amount,pairAdd:"أضف المنتجين",pairAddNamed:(main:string,second:string)=>"أضف المنتجين إلى السلة: "+main+"، "+second,withProduct:(title:string)=>"مع "+title,
  // Daily offers: the section is named after the day. No countdown and no end time (owner, 26 Dec 2026).
  dailyTitle:(day:string)=>"عروض "+day,dailyNav:"عروض اليوم",dailyIntro:"أسعار أقل اليوم على منتجات مختارة.",
  dailySeeAll:"كل عروض اليوم",priceToday:"سعر اليوم",
  colourLabel:"اللون",
  colourNames:{black:"أسود",white:"أبيض",red:"أحمر",blue:"أزرق",pink:"زهري",grey:"رمادي",beige:"بيج",brown:"بني",green:"أخضر",gold:"ذهبي",silver:"فضي",purple:"بنفسجي",navy:"كحلي"} as Record<ColourKey,string>,
- dailyEmptyTitle:"لا توجد عروض لهذا اليوم",dailyEmptyBody:"تتجدّد عروض اليوم عند منتصف الليل. تصفّح الأطقم وبقية العروض.",
- offersNav:"العروض",offersTitle:"العروض والأطقم",offersIntro:"أطقم جاهزة وأسعار أقل عند شراء أكثر من قطعة.",
- ourSetsTitle:`أطقم ${B}`,readySetsTitle:"أطقم جاهزة",quantityDealsTitle:"وفّر عند شراء أكثر من قطعة",
+ dailyEmptyTitle:"لا توجد عروض لهذا اليوم",dailyEmptyBody:"تتجدّد عروض اليوم عند منتصف الليل. تصفّح بقية العروض.",
+ offersNav:"العروض",offersTitle:"العروض والأطقم",offersIntro:"أسعار أقل على منتجات مختارة.",
+ ourSetsTitle:"منتجان معًا بسعر أقل",readySetsTitle:"أطقم جاهزة",quantityDealsTitle:"وفّر عند شراء أكثر من قطعة",
  offersEmptyTitle:"لا توجد عروض الآن",offersEmptyBody:"تصفّح كل المنتجات، وستظهر العروض هنا عند توفّرها.",
- freeDeliveryFrom:(amount:string)=>"التوصيل مجاني للطلبات من "+amount,setNotFoundTitle:"هذا الطقم غير متاح الآن",insteadOf:(amount:string)=>"بدل "+amount,
+ freeDeliveryFrom:(amount:string)=>"التوصيل مجاني للطلبات من "+amount,setNotFoundTitle:"هذا العرض غير متاح الآن",insteadOf:(amount:string)=>"بدل "+amount,
  orderNow:"اطلب الآن",addToCart:"أضف إلى السلة",addedToCart:"تمت الإضافة إلى السلة",viewCart:"عرض السلة",cart:"السلة",
  chooseQuantity:"اختر الكمية",onePiece:"قطعة واحدة",twoPieces:"قطعتان",pieces:(n:number)=>counted(n,NOUNS.piece),
- save:(amount:string)=>"وفّر "+amount,setSave:(amount:string)=>"وفّر "+amount+" مقارنة بشراء القطع منفردة",
+ save:(amount:string)=>"وفّر "+amount,setSave:(amount:string)=>"وفّر "+amount+" مقارنة بشراء كل منتج وحده",
  // The quantity ladder: «2 بـ 199 ر.س بدل 218 ر.س», against the same pieces bought one by one in one order.
  bestValue:"أقل سعر للقطعة",
  enlargePhoto:"تكبير الصورة",closePhoto:"إغلاق الصورة",benefitsTitle:"أبرز المزايا",serviceFacts:"الدفع والتوصيل والاسترجاع",
@@ -119,7 +121,7 @@ const build=(market:MarketCode)=>{
  sectionNames:{kids:"الأطفال والرضّع",home:"المنزل والديكور",kitchen:"المطبخ والقهوة",beauty:"الجمال والعناية",wellness:"الراحة والاسترخاء",organize:"التنظيم الذكي",cleaning:"التنظيف والغسيل",appliances:"الأجهزة المنزلية",grooming:"عناية الرجل",tools:"أدوات المنزل",car:"إكسسوارات السيارة"} as Record<string,string>,
  aboutProduct:"عن المنتج",readMore:"اقرأ المزيد",readLess:"عرض أقل",specs:"المواصفات",productFaq:"أسئلة شائعة",
  bundleContents:"محتويات الطقم",inThisSet:(n:number)=>counted(n,NOUNS.piece)+" في طقم واحد",
- reassureCall:"نتصل بك لتأكيد الطلب قبل الشحن",unitEach:(amount:string)=>amount+" للقطعة",
+ reassureCall:"نتصل بك لتأكيد الطلب قبل الشحن",unitEach:(amount:string)=>amount+" للقطعة",about:"نحو",
  };
 };
 export type ShopCopy=ReturnType<typeof build>;

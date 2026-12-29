@@ -9,7 +9,7 @@ create function pg_temp.picture_approved() returns trigger language plpgsql as $
 create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; la uuid; lb uuid; sa text; sb text; ok boolean; a jsonb; b jsonb; n integer;
-  fin_a jsonb := '{"price":140,"originalPrice":77,"profit":63}';
+  fin_a jsonb := '{"price":140,"originalPrice":77,"profit":63,"tieredPricing":[{"quantity":2,"price":275,"profit":125}]}';
   fin_b jsonb := '{"price":90,"originalPrice":50,"profit":40}';
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
   content text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
@@ -32,7 +32,7 @@ begin
  select listing_id into lb from public.brain_listings where store_code='sa' and sku='SNAPB';
  select slug into sa from public.country_listings where id=la;
  select slug into sb from public.country_listings where id=lb;
- insert into public.store_offers(store_code,kind,listing_id,quantity,price_minor,status,decided_at) values ('sa','quantity',la,2,28300,'approved',now()); -- >= 2 x 140 and saves her 5% on 2 x 149
+ insert into public.store_offers(store_code,kind,listing_id,quantity,price_minor,status,decided_at) values ('sa','quantity',la,2,28300,'approved',now()); -- >= Taager's price for 2 (275) and saves her 5% on 2 x 149
 
  -- 1. The owner's changes are waiting: visitors get the live computation, so the two products show at once.
  if public.public_snapshot_ok('sa') then raise exception 'prepared answer served while owner changes wait'; end if;

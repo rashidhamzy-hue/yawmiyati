@@ -41,7 +41,8 @@ export function rankDeals(rows: DealInput[], m: MarketFacts, f: DailyFacts, now:
     let score = 0; const reasons: string[] = [];
     const add = (points: number, why?: string | false | null) => { score += points; if (why) reasons.push(why); };
     if (r.sale) add(18, "on sale at Taager"); else if (cheaper) add(12, has("cost_down") ? "cheaper at Taager this week" : "better quantity price at Taager this week");
-    add(clamp(saving / 0.2, 1) * 22, saving >= 0.1 && (held ? `room for ${Math.floor(saving * 100)}% off a price held 30 days` : `room for ${Math.floor(saving * 100)}% off`));
+    // A lower price needs a Taager sale (owner, 28 Dec 2026): only then is there room for a cut; otherwise it is simply a good margin.
+    add(clamp(saving / 0.2, 1) * 22, saving >= 0.1 && (!r.sale ? "good margin" : held ? `room for ${Math.floor(saving * 100)}% off a price held 30 days` : `room for ${Math.floor(saving * 100)}% off`));
     add(clamp(profit / f.margin_floor_minor / 3, 1) * 15, profit >= 2 * f.margin_floor_minor && "good profit");
     if (market !== null) add(market <= 1 ? 12 : clamp((DEAL_MARKET_MAX - market) / 0.3, 1) * 8, market <= 1 && "cheaper than other shops, delivered"); else add(3);
     add(conf === null || del === null ? 4 : clamp((conf * del) / 0.6, 1) * 12, conf !== null && del !== null && conf * del >= 0.45 && `${Math.round(conf * 100)}% confirmed and ${Math.round(del * 100)}% delivered at Taager`);

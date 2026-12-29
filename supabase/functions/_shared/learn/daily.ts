@@ -18,8 +18,8 @@ import { fetchWooOrders, normalizeWooOrder, type WooOrderCreds } from "./woo-ord
 import { readOrderSite } from "./woo-site.ts";
 import { fetchDailyOfferStats, fetchDayFunnel, type PosthogEnv } from "./posthog.ts";
 import { proposeDailyOffers, withPlanningCost, type DailyInputs } from "../brain/daily-offers.ts";
-import { proposeOffers, type OfferListing } from "../brain/offers.ts";
-import { setFitsTheme } from "../brain/bundles.ts";
+import { proposeOffers, type OfferListing, type OfferTrust } from "../brain/offers.ts";
+import { rankBundles, type BundleInput } from "../brain/taager-bundles.ts";
 import { EMPTY_COUNTS, productVerdict, type ProductCounts } from "./scorecard.ts";
 import { buildBrief, type Brief, type BriefInput, type BriefProduct, type DailyOffersBrief } from "./brief.ts";
 import { seasonalPlans } from "./seasonal.ts";
@@ -208,6 +208,14 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     const rows = await d.db.rpc<IntegrityRow[]>("store_page_integrity_rows", { p_store: d.market });
     return await checkPages(Array.isArray(rows) ? rows : [], f, (d.now ?? Date.now)() + 20_000, d.now ?? Date.now);
   })());
+
+  // 7a0. The market checks (store_market_verdicts): too dear goes last and is never promoted; back as soon as the price comes close.
+  await attempt("market_verdicts", async () => { steps.market_verdicts = await d.db.rpc("store_market_apply", { p_store: d.market }); }, undefined);
+  // 7a1. Taager's own bundles, ranked for the next publishing session. Nothing is published here.
+  await attempt("taager_bundles", async () => {
+    const rows = await d.db.rpc<BundleInput[]>("brain_bundle_inputs", { p_store: d.market });
+    steps.taager_bundles = await d.db.rpc("brain_bundle_queue_save", { p_store: d.market, p_rows: rankBundles(Array.isArray(rows) ? rows : [], m, { now }) });
+  }, undefined);
 
   // 7a. The deal list (brain/deal-list.ts): what to push today, best first. The daily offers below read it.
   await attempt("deal_list", async () => { const r = await saveDealList(d.db, d.market, m, now); steps.deal_list = `${r.listed} of ${r.of} products`; }, undefined);
@@ -445,15 +453,18 @@ export async function topUpDailyToday(db: Db, market: Market, m: MarketFacts, to
 }
 
 export async function proposeStandingOffers(db: Db, market: Market, m: MarketFacts, save = true): Promise<{ summary: string; rows: Record<string, unknown>[]; saved: number; taken_off?: number; note?: string }> {
-  const inp = await db.rpc<{ listings?: unknown; facts?: { taager_discounts_proven?: unknown }; thinnest?: { margin_bps?: unknown; title?: unknown } | null }>("brain_offer_inputs_core", { p_store: market });
+  // Pairs our own orders showed nobody takes come off first, so the next best pair of that product takes their place now.
+  const weak = save ? Number(await db.rpc<number>("brain_pairs_weak", { p_store: market })) || 0 : 0;
+  const inp = await db.rpc<{ listings?: unknown; facts?: { taager_discounts_proven?: unknown }; thinnest?: { margin_bps?: unknown; title?: unknown } | null; trust?: Partial<OfferTrust>; weak_pairs?: unknown; pair_results?: unknown }>("brain_offer_inputs_core", { p_store: market });
   const offerListings = (Array.isArray(inp?.listings) ? inp.listings : []).filter((l): l is OfferListing => !!l && typeof l === "object"
     && typeof (l as OfferListing).listing_id === "string" && Number.isSafeInteger((l as OfferListing).price_minor) && Number.isSafeInteger((l as OfferListing).cost_minor));
   // The live offers the database keeps (approved, no problem): an owner-approved price keeps its pair.
-  const state = await db.rpc<{ id?: string; kind?: string; status?: string; problem?: string | null; listing_id?: string | null; quantity?: number | null; price_minor?: number }[]>("store_offer_state", { p_store: market });
+  const state = await db.rpc<{ id?: string; kind?: string; status?: string; problem?: string | null; listing_id?: string | null; quantity?: number | null; price_minor?: number; slug?: string | null }[]>("store_offer_state", { p_store: market });
   const paired = new Set((Array.isArray(state) ? state : []).filter((o) => o.kind === "quantity" && o.status === "approved" && !o.problem && o.listing_id && (o.quantity === 2 || o.quantity === 3)).map((o) => o.listing_id!));
   const keepPairs = new Set((await db.select<{ listing_id: string }>("brain_listings", `select=listing_id&store_code=eq.${market}&pricing->>owner_price=eq.true&limit=1000`)).map((x) => x.listing_id).filter((x) => paired.has(x)));
   const thin = inp?.thinnest && Number.isFinite(Number(inp.thinnest.margin_bps)) ? { margin_bps: Number(inp.thinnest.margin_bps), title: typeof inp.thinnest.title === "string" ? inp.thinnest.title : null } : null;
-  const p = proposeOffers({ market: m, listings: offerListings, proven: inp?.facts?.taager_discounts_proven === true, keepPairs, thinnest: thin });
+  const p = proposeOffers({ market: m, listings: offerListings, proven: inp?.facts?.taager_discounts_proven === true, trust: inp?.trust, keepPairs, thinnest: thin,
+    weakPairs: new Set(Array.isArray(inp?.weak_pairs) ? inp.weak_pairs.filter((x): x is string => typeof x === "string") : []), pairResults: inp?.pair_results && typeof inp.pair_results === "object" ? inp.pair_results as Record<string, number> : {} });
   const free = p.free_delivery, amount = (v: number) => `${minorToDecimal(v, m.minorDigits)} ${m.currency}`;
   // The amount is fixed (owner, 26 Dec 2026). What keeps too little of its price is named; the price step re-prices or hides it.
   const note = free?.under_share
@@ -464,11 +475,11 @@ export async function proposeStandingOffers(db: Db, market: Market, m: MarketFac
     ...(p.free_delivery ? [{ kind: "free_delivery", price_minor: p.free_delivery.threshold_minor }] : []),
   ];
   if (!save) return { summary: `${rows.length} worked out (dry run, nothing saved)`, rows, saved: 0, note };
-  // Our sets whose pieces do not all belong to the set's theme come off first, so a corrected set can take their place
-  // (4 Dec 2026: a wall clock in "time to relax", a sleep-sound machine in "skin care").
+  // Themed sets, and pairs that are not among tonight's best, come off: never more pairs than pairs.ts allows.
   const live = (await db.rpc<{ id: string; title: string | null; theme: string | null; pieces: string[] }[]>("brain_live_sets", { p_store: market })) ?? [];
-  const off = (Array.isArray(live) ? live : []).filter((x) => setFitsTheme(x.theme ?? x.title, Array.isArray(x.pieces) ? x.pieces : []) === false);
-  const retired = off.length ? Number(await db.rpc<number>("brain_offers_retire", { p_store: market, p_ids: off.map((x) => x.id), p_why: "a piece does not belong to the set's theme" })) || 0 : 0;
+  const tonight = new Set(p.bundles.map((b) => b.slug)), slugs = new Map((Array.isArray(state) ? state : []).filter((o) => o.kind === "bundle" && o.id).map((o) => [o.id!, o.slug ?? ""]));
+  const off = (Array.isArray(live) ? live : []).filter((x) => x.theme !== "pair" || !tonight.has(slugs.get(x.id) ?? ""));
+  const retired = off.length ? Number(await db.rpc<number>("brain_offers_retire", { p_store: market, p_ids: off.map((x) => x.id), p_why: "not among the store's pairs at Taager's second-product price" })) || 0 : 0;
   // The database follows the code switch, and a live quantity deal that is not a step of today's ladder comes off (4 and 5
   // pieces, products that are not featured, prices from before the ladder). An owner-approved pair stays.
   const steps = new Set(p.quantity.map((q) => `${q.listing_id}|${q.quantity}|${q.price_minor}`)), known = new Set(offerListings.map((l) => l.listing_id));
@@ -482,7 +493,7 @@ export async function proposeStandingOffers(db: Db, market: Market, m: MarketFac
   const rules = await db.rpc<{ enabled?: boolean; approved?: number; refused?: number; waiting_on_product?: number; taken_off?: number }>("brain_offers_apply_rules", { p_store: market });
   const takenOff = Number(rules?.taken_off) || 0;
   const approved = rules?.enabled ? `, ${Number(rules.approved) || 0} approved by the rules, ${Number(rules.refused) || 0} refused, ${Number(rules.waiting_on_product) || 0} waiting on their product${takenOff ? `, ${takenOff} live offer(s) taken off (their numbers no longer hold)` : ""}` : "";
-  return { summary: `${rows.length} worked out, ${saved} new or changed${approved}${retired ? `, ${retired} set(s) off theme taken off` : ""}`, rows, saved, taken_off: takenOff + retired, note };
+  return { summary: `${rows.length} worked out, ${saved} new or changed${approved}${retired ? `, ${retired} old set(s) or pair(s) taken off` : ""}${weak ? `, ${weak} pair(s) nobody took replaced` : ""}`, rows, saved, taken_off: takenOff + retired + weak, note };
 }
 
 /**

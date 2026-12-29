@@ -12,10 +12,10 @@ import {markets,type MarketCode} from "../lib/store/markets";
 const marketCodes=Object.keys(markets) as MarketCode[];
 
 const sa=MARKETS.sa;
-const facts={vat_added_profit_bps:1500,taager_discounts_proven:false,margin_floor_minor:750,margin_min_bps:1500,undelivered_cost_minor:0};
+const facts={vat_added_profit_bps:1500,taager_discounts_proven:false,margin_floor_minor:750,margin_min_bps:1500,undelivered_cost_minor:0,proven:true};
 // Tuesday 1 Dec 2026 in Riyadh: 00:00 local = 21:00 UTC the day before.
 const target={day:"2026-12-01",starts_at:"2026-11-30T21:00:00Z",ends_at:"2026-12-01T21:00:00Z"};
-const L=(slug:string,category:string,price:number,cost:number,floor:number,extra:Partial<DailyListing>={}):DailyListing=>({listing_id:"id-"+slug,slug,title:"منتج "+slug,category,price_minor:price,cost_minor:cost,floor_minor:floor,...extra});
+const L=(slug:string,category:string,price:number,cost:number,floor:number,extra:Partial<DailyListing>={}):DailyListing=>({listing_id:"id-"+slug,slug,title:"منتج "+slug,category,price_minor:price,cost_minor:cost,floor_minor:floor,sale:{price_minor:floor,cost_minor:cost,lasts:true},...extra});
 const inputs=(listings:DailyListing[],f=facts):DailyInputs=>({today:"2026-11-30",target,facts:f,listings});
 
 describe("daily offers: the brain's proposals",()=>{
@@ -26,6 +26,11 @@ describe("daily offers: the brain's proposals",()=>{
   expect(dailyRequired(24900,facts,sa)).toBe(3113); // the store's floor, or the 12.5% that pays for free delivery
   expect(dailyRequired(2000,facts,sa)).toBe(750);
  });
+ it("cuts nothing Taager has not on sale that day, and nothing while Taager's sale does not count in the store (owner, 28 Dec 2026)",()=>{
+  expect(proposeDailyOffers(inputs([L("lamp","home",19900,9000,12000,{sale:null})]),sa)).toEqual([]);
+  expect(proposeDailyOffers(inputs([L("lamp","home",19900,9000,12000)],{...facts,proven:false}),sa)).toEqual([]);
+  expect(proposeDailyOffers(inputs([L("lamp","home",19900,9000,12000)]),sa)[0]!.meta.taager_sale).toBe(true);
+  });
  it("counts undelivered orders at the rate the nightly prices use, so the price audit agrees (29 Dec 2026)",()=>{
   const eg=MARKETS.eg,f={...facts,vat_added_profit_bps:0,margin_floor_minor:14400,undelivered_cost_minor:270};
   // Egypt at a measured rate of 33.46%: refusals cost 9.95 per delivered order, not 2.70. A better rate than the store's own never lowers it.

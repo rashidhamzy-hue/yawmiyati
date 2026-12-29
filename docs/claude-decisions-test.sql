@@ -6,7 +6,7 @@ create function pg_temp.picture_approved() returns trigger language plpgsql as $
 create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; la uuid; lb uuid; o_ok uuid; o_bad uuid; p_ok uuid; p_bad uuid; p_min uuid; d_ok uuid; d_bad uuid; ok boolean;
-  fin jsonb := '{"price":100,"originalPrice":60,"profit":40}';
+  fin jsonb := '{"price":100,"originalPrice":60,"profit":40,"tieredPricing":[{"quantity":2,"price":190,"profit":75}]}';
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
   tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
   tomorrow date;
@@ -16,7 +16,7 @@ begin
  insert into public.brain_runs(store_code, stage, status) values ('ae', 'review', 'awaiting_review') returning id into r;
  insert into public.taager_catalog(market, sku, product_id, variant_id, item_type, name, listing, detail, financials) values
   ('ae', 'CDA', 900000501, 0, 'product', 'a', jsonb_build_object('financials', fin), jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array(img))), fin),
-  ('ae', 'CDB', 900000502, 0, 'product', 'b', jsonb_build_object('financials', fin), jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array(img))), fin);
+  ('ae', 'CDB', 900000502, 0, 'product', 'b', jsonb_build_object('financials', fin), jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array(img),'financials',jsonb_build_object('discounts',jsonb_build_array(jsonb_build_object('type','sale','price',95,'profit',37))))), fin);
  insert into public.brain_product_analysis(run_id, store_code, product_id, variation_id, title, offer_kind, stage, score, decision, content, owner_decision) values
   (r, 'ae', 900000501, 0, 'a', 'single', 'selected', 9, '{"state":"priced","price_minor":14900}', format(tpl, 'زيت شعر', 'beauty', 'cd-oil')::jsonb, 'approved'),
   (r, 'ae', 900000502, 0, 'b', 'single', 'selected', 8, '{"state":"priced","price_minor":14900}', format(tpl, 'سيروم', 'beauty', 'cd-serum')::jsonb, 'approved');
@@ -36,8 +36,8 @@ begin
  insert into public.brain_reprice_proposals(store_code, listing_id, action, old_price_minor, new_price_minor, reason, pricing) values
   ('ae', lb, 'change', 14900, 6100, 'Too low.', '{"state":"priced","price_minor":6100}') returning id into p_bad;
  tomorrow := public.store_day('ae') + 1;
- insert into public.store_daily_offers(store_code, offer_day, kind, listing_id, price_minor, position) values ('ae', tomorrow, 'markdown', lb, 12900, 1) returning id into d_ok;
- insert into public.store_daily_offers(store_code, offer_day, kind, listing_id, price_minor, position) values ('ae', tomorrow, 'markdown', la, 6100, 2) returning id into d_bad;
+ insert into public.store_daily_offers(store_code, offer_day, kind, listing_id, price_minor, position, meta) values ('ae', tomorrow, 'markdown', lb, 12900, 1, '{"taager_sale":true}') returning id into d_ok;
+ insert into public.store_daily_offers(store_code, offer_day, kind, listing_id, price_minor, position, meta) values ('ae', tomorrow, 'markdown', la, 6100, 2, '{"taager_sale":true}') returning id into d_bad;
 
  -- Members and visitors cannot call Claude's path.
  if has_function_privilege('authenticated', 'public.brain_claude_decide(text, text, uuid[], text, date)', 'execute')
