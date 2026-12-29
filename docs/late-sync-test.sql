@@ -32,6 +32,8 @@ begin
   -- A session approved the first pictures: without that a product is hidden whatever the sync says (rule of 29 Dec 2026).
   update public.brain_listings set extras = extras || jsonb_build_object('main_picture_ok', media->0->>'id') where store_code = k and sku like 'LATE%';
  end loop;
+ -- On the real database ordering may open only when Taager's offers are confirmed: confirmed here, inside the test only.
+ update public.taager_offer_trust set state = 'confirmed' where store_code in ('sa', 'iq');
  update public.stores set checkout_enabled = true, catalog_release_enabled = true where code in ('sa', 'iq');
 
  foreach k in array array['sa', 'iq'] loop

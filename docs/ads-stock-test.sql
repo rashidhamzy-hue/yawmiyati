@@ -25,6 +25,8 @@ begin
    (run, k, 990001, 0, 'p', 'single', 'selected', 9, jsonb_build_object('state', 'priced', 'price_minor', case k when 'iq' then 70000000 else 24900 end), jsonb_build_object('title', 'منتج', 'description', 'وصف.', 'image_alt', '["صورة"]'::jsonb, 'category', 'home', 'seo', jsonb_build_object('slug', 'stk-' || k), 'issues', '[]'::jsonb), 'approved');
   perform public.brain_publish_approved(k, run);
  end loop;
+ -- On the real database ordering may open only when Taager's offers are confirmed: confirmed here, inside the test only.
+ update public.taager_offer_trust set state = 'confirmed' where store_code in ('sa', 'iq');
  update public.stores set checkout_enabled = true, catalog_release_enabled = true where code in ('sa', 'iq');
 
  -- 3. A real order over the free amount: the same products and cost earn exactly one delivery fee less than when the shopper pays it.
