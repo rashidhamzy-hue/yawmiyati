@@ -109,7 +109,7 @@ begin
  perform public.owner_alert_done(array[(j->'alerts'->0->>'id')::bigint], null); perform public.owner_alert_done(array[(j->'alerts'->1->>'id')::bigint], 'http_500');
  if jsonb_array_length(public.owner_alert_take()->'alerts') <> 1 then raise exception 'a failed alert is tried again, a sent one is not'; end if;
  -- An order stuck for 15 minutes counts as "did not reach Taager".
- update public.owner_alert_settings set updated_at = now() - interval '1 day';
+ update public.owner_alert_settings set updated_at = now() - interval '1 day' where true;
  insert into public.store_orders(store_code, order_number, event_id, status, gate_action, subtotal_minor, delivery_minor, total_minor, items, phone_hash, basket_hash, created_at) values ('om', 'OM-7', gen_random_uuid(), 'received', 'allow', 1, 1, 2, '[]', h, h, now() - interval '20 minutes');
  perform public.owner_alert_kick();
  if not exists (select 1 from public.owner_order_alerts where order_number = 'OM-7' and kind = 'failed') then raise exception 'a stuck order is not reported'; end if;

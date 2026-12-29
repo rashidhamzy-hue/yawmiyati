@@ -4,6 +4,7 @@
 //   bun scripts/owner-channel-sim.ts                 runs the checks
 //   bun scripts/owner-channel-sim.ts --out <file>    also writes every message type (JSON) for scripts/owner-channel-shots.cjs
 import { SQL } from "bun";
+import { apiSql } from "./local-db/api-connection.ts";
 import { writeFileSync } from "node:fs";
 import { connect, deliver, onTick, onUpdate, type ChannelDeps, type Rpc, type Update } from "../supabase/functions/_shared/channel/bot.ts";
 import { saveCustomerMessage } from "../supabase/functions/_shared/channel/customer-form.ts";
@@ -12,7 +13,7 @@ import { telegram, webhookSecret } from "../supabase/functions/_shared/channel/t
 const PORT = process.env.YAW_PGPORT ?? "54329", base = `postgres://postgres@127.0.0.1:${PORT}/`, DB = "owner_channel_sim";
 const admin = new SQL(base + "postgres", { max: 1 });
 await admin.unsafe(`drop database if exists ${DB}`); await admin.unsafe(`create database ${DB} template yawmiyati`);
-const db = new SQL(base + DB, { max: 6 }), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v) as Promise<Record<string, any>[]>;
+const db = new SQL(base + DB, { max: 6 }), api = await apiSql(base + DB, 6), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v) as Promise<Record<string, any>[]>;
 let checks = 0; const ok = (yes: unknown, what: string, seen?: unknown) => { checks++; if (!yes) { console.error("FAILED: " + what, seen === undefined ? "" : JSON.stringify(seen, null, 1).slice(0, 1500)); process.exit(1); } };
 
 // ---- the clock: noon in Beirut tomorrow, so that the quiet hours never depend on when this runs
@@ -22,7 +23,7 @@ const timed = new Set((await sql("select proname from pg_proc where 'p_now' = an
 const rpcAs = (who: string | null): Rpc => async <T>(fn: string, args: Record<string, unknown>) => {
   const all: Record<string, unknown> = { ...args, ...(timed.has(fn) ? { p_now: iso() } : {}) }, keys = Object.keys(all);
   const v = keys.map((k) => (all[k] !== null && typeof all[k] === "object" ? JSON.stringify(all[k]) : all[k]));
-  return db.begin(async (tx) => {
+  return api.begin(async (tx) => {
     if (who) await tx.unsafe("select set_config('request.jwt.claim.sub', $1, true)", [who]);
     const r = await tx.unsafe(`select to_jsonb(public.${fn}(${keys.map((k, i) => `${k} => $${i + 1}${k === "p_args" ? "::text::jsonb" : ""}`).join(", ")}))::text as v`, v) as { v: string | null }[];
     return (r[0]?.v ? JSON.parse(r[0].v) : null) as T;
@@ -171,6 +172,6 @@ await say("product 999999999"); ok(/No store has/.test(last().text), "unknown pr
 await rpcAs(OWNER)("owner_channel_disconnect", {}); const quiet = chat.size; await say("today"); ok(chat.size === quiet, "after disconnecting: silence");
 
 const outAt = process.argv.indexOf("--out"); if (outAt > 0) writeFileSync(process.argv[outAt + 1]!, JSON.stringify(shots));
-await db.end(); await admin.unsafe(`drop database if exists ${DB}`); await admin.end();
+await db.end(); await api.end(); await admin.unsafe(`drop database if exists ${DB}`); await admin.end();
 console.log(`PASSED: ${checks} checks, ${shots.length} message pictures, ${sends} messages sent by the pretend Telegram`);
 process.exit(0);

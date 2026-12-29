@@ -61,7 +61,7 @@ begin
  if v is not null and exists (select 1 from jsonb_array_elements(coalesce(v->'offers','[]'::jsonb)) x where (x->>'listing_id')::uuid in (la,lb)) then raise exception 'daily offer of a changed product: %',v; end if;
 
  -- 3. A change waiting for an hour on an old copy (a failing rebuild): still held, never the live computation.
- update public.public_snapshot_changes set at = now() - interval '1 hour';
+ update public.public_snapshot_changes set at = now() - interval '1 hour' where true;
  update public.public_snapshot set built_at = now() - interval '2 hours', valid_until = now() - interval '110 minutes' where store_code = 'sa';
  if not public.public_snapshot_held('sa') then raise exception 'not held after an hour'; end if;
  if (select (h->>'serving') from public.public_read_health('sa') h)<>'held' then raise exception 'health after an hour'; end if;
