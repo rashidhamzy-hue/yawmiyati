@@ -38,6 +38,7 @@ export type DailyDeps = {
   woo: WooOrderCreds | null; posthog: PosthogEnv | null; phoneHashKey: string | null; dialingCode: string;
   /** The brain's AI key, used only to refresh stale shop prices inside the daily cap. Absent = that step is skipped. */
   anthropicKey?: string | null; timeBudgetMs?: number; /** The checks of the store run in a function call of their own (runDailyChecks): the caller starts it when this one is done. */ checksLater?: boolean;
+  /** Tests only: how the checks wait for the rebuild. */ pause?: (ms: number) => Promise<void>;
   /** FIXTURE ONLY: orders to use instead of the WooCommerce connection. Set only by tests and the local fixture flag. */
   fixtureOrders?: unknown[] | null;
 };
@@ -149,12 +150,24 @@ async function storeChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "n
   }, undefined);
 }
 
+/** The first call changed prices and offers, so the store's prepared copy is rebuilt at the next minute. The checks read that copy: they
+ *  wait for it, 70 seconds at most. Side by side on 29 Dec 2026 the rebuild took 51 seconds and the store check found no time. */
+async function shopRebuilt(d: Pick<DailyDeps, "db" | "market" | "pause">): Promise<void> {
+  const pause = d.pause ?? ((ms: number) => new Promise<void>((done) => setTimeout(done, ms)));
+  for (let i = 0; i < 14; i++) {
+    const open = await d.db.select<{ id: number }>("public_snapshot_changes", `select=id&or=(store_code.is.null,store_code.eq.${d.market})&limit=1`).catch(() => []);
+    if (!open.length) return;
+    await pause(5_000);
+  }
+}
+
 /**
  * The second half of the night, in a call of its own (29 Dec 2026: with Taager's offers Saudi Arabia no longer fits one
  * call of 150 seconds). It adds its lines to the health record and its notes to the brief that the first call saved.
  */
-export async function runDailyChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "now">, day: string): Promise<Record<string, string>> {
+export async function runDailyChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "now" | "pause">, day: string): Promise<Record<string, string>> {
   const night = nightOf();
+  await shopRebuilt(d);
   await storeChecks(d, night);
   const { steps, notes, took } = night;
   const saved = (await d.db.select<{ brief: Brief }>("brain_briefs", `select=brief&store_code=eq.${d.market}&day=eq.${day}`))[0]?.brief;
@@ -528,10 +541,12 @@ export async function proposeStandingOffers(db: Db, market: Market, m: MarketFac
     ...(p.free_delivery ? [{ kind: "free_delivery", price_minor: p.free_delivery.threshold_minor }] : []),
   ];
   if (!save) return { summary: `${rows.length} worked out (dry run, nothing saved)`, rows, saved: 0, note };
+  // Their addresses are read by themselves: `state` stops at the API's 1,000 rows, and Saudi Arabia has 3,000 offers (29 Dec 2026: every pair came
+  // off and went back on each night, because none of them was in the part that arrived).
   // Themed sets, and pairs that are not among tonight's best, come off: never more pairs than pairs.ts allows.
   const live = (await db.rpc<{ id: string; title: string | null; theme: string | null; pieces: string[] }[]>("brain_live_sets", { p_store: market })) ?? [];
-  const tonight = new Set(p.bundles.map((b) => b.slug)), slugs = new Map((Array.isArray(state) ? state : []).filter((o) => o.kind === "bundle" && o.id).map((o) => [o.id!, o.slug ?? ""]));
-  const off = (Array.isArray(live) ? live : []).filter((x) => (x.theme !== "pair" || !tonight.has(slugs.get(x.id) ?? "")) && !(x.theme === "pair" && x.pieces.some((id) => changed.has(id))));
+  const tonight = new Set(p.bundles.map((b) => b.slug)), slugs = new Map((live.length ? await db.select<{ id: string; slug: string | null }>("store_offers", `select=id,slug&store_code=eq.${market}&kind=eq.bundle&status=in.(approved,proposed)&limit=1000`) : []).map((o) => [o.id, o.slug ?? ""]));
+  const off = (Array.isArray(live) ? live : []).filter((x) => x.theme !== "pair" || !tonight.has(slugs.get(x.id) ?? ""));
   const retired = off.length ? Number(await db.rpc<number>("brain_offers_retire", { p_store: market, p_ids: off.map((x) => x.id), p_why: "not among the store's pairs at Taager's second-product price" })) || 0 : 0;
   // The database follows the code switch, and a live quantity deal that is not a step of today's ladder comes off (4 and 5
   // pieces, products that are not featured, prices from before the ladder). An owner-approved pair stays.
