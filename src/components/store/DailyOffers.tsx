@@ -6,9 +6,13 @@ import {formatPrice} from "@/lib/store/public-catalog";
 import {PRODUCT_RAIL_SIZES,PRODUCT_THUMB_SIZES,PRODUCT_TILE_SIZES,productMediaPath,productMediaSrcSet} from "@/lib/store/product-media";
 import {useDailyOffers,type DailyOffer,type DailyOffers} from "@/lib/store/daily-offers";
 import {shopCopy} from "@/lib/store/shop-copy";
+import {formatSaving} from "@/lib/store/piece-price";
 import {isOpenedCategory} from "@/lib/store/opened-categories";
 import {StoreFrame} from "./StoreChrome";
+import {lazy,Suspense} from "react";
 import {GridSkeleton,gridClass,productHref} from "./ProductTile";
+// Loaded only on a day without a price cut (and it keeps the two files from needing each other at load).
+const PairShelf=lazy(()=>import("./StoreOffersPage").then(m=>({default:m.PairShelf})));
 
 /**
  * Daily offers: a section near the top of the home page named after the day ("عروض الثلاثاء") and the page
@@ -16,10 +20,10 @@ import {GridSkeleton,gridClass,productHref} from "./ProductTile";
  * calendar day in the market's own time zone, re-checked against the supplier's cost on every read.
  * Every one is a price cut on one product (owner, 26 Dec 2026). A crossed-out price appears only when the database
  * confirms it was the product's real price for the past 30 days; otherwise the card says "سعر اليوم". No countdown.
- * The section shows from one real offer (25 Dec 2026). Before, it needed four, because one or two cards alone in a
+ * Only on a day Taager itself has the product on sale (owner, 28 Dec 2026). The section shows from one real offer (25 Dec 2026). Before, it needed four, because one or two cards alone in a
  * row of tall cards looked broken (owner, 4 Dec 2026), and so the UAE, Oman and Iraq, whose small ranges carry one to
  * three real offers a day, never showed any. A thin day (fewer than DAILY_ROW_MIN) is now drawn as wide cards, each
- * the full width of a phone: a short list that looks meant, not a row with holes. No offer: no section.
+ * the full width of a phone: a short list that looks meant, not a row with holes. No offer: two products together at a lower price stand in its place.
  */
 export const DAILY_HOME_MIN=1;
 export const DAILY_ROW_MIN=4;
@@ -30,7 +34,7 @@ function OfferCard({market,offer,eager=false,lead=false,wide=false,rail=false}:{
  // discount only when the database confirms it (was_price). One way to show it: the crossed-out price and «وفّر».
  const usual=offer.was_price_minor;
  const saved=usual!==null&&usual>offer.price_minor?usual-offer.price_minor:null;
- const savedLine=saved!==null&&<p className="mt-0.5 text-2xs font-semibold text-sale" data-daily-saving={saved}>{copy.save(formatPrice(saved,market))}</p>;
+ const savedLine=saved!==null&&<p className="mt-0.5 text-2xs font-semibold text-sale" data-daily-saving={saved}>{copy.save(formatSaving(saved,market))}</p>;
  return <article className="group relative min-w-0" data-product-tile="" data-slug={offer.slug} data-daily-offer="">
   <a href={productHref(market,offer.slug)} className={wide?"flex h-full min-h-32 flex-row items-center gap-3 rounded-card bg-card p-3":"flex h-full flex-col rounded-card"} data-daily-wide={wide?"":undefined}>
    <div className={"relative aspect-square overflow-hidden rounded-card bg-card "+(wide?"w-28 shrink-0 sm:w-32":"")}>
@@ -65,7 +69,8 @@ export function DailyOffersSection({market,lead=false}:{market:MarketCode;lead?:
  // On the home page (not lead) power tools, car accessories, dash cams and gaming gear are left out (fill-week rule 3,
  // owner, 20 Dec 2026); the offers page lists every offer of the day.
  const shown=data?(lead?data.offers:data.offers.filter(o=>!isOpenedCategory({title:o.title,approved_category_slugs:o.category?[o.category]:null}))):[];
- if(!data||shown.length<DAILY_HOME_MIN)return null;
+ // No price cut today: on the home page two products together at a lower price stand here instead (the offers page lists them below anyway).
+ if(!data||shown.length<DAILY_HOME_MIN)return lead||state==="loading"?null:<Suspense fallback={null}><PairShelf market={market}/></Suspense>;
  const thin=shown.length<DAILY_ROW_MIN;
  const title=titleOf(market,data);
  // The day's offers sit on a soft gold band: gold is the colour of offers, and of nothing else on the page.
@@ -91,6 +96,7 @@ export function DailyOffersPage({market}:{market:MarketCode}){
  return <StoreFrame market={market}>
   <div className="mx-auto max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-daily-offers-page="">
    <PageHeader market={market} crumbs={[{label:copy.offersNav,href:"/"+market+"/offers"},{label:copy.dailyNav}]} title={data?titleOf(market,data):copy.dailyNav} lead={copy.dailyIntro}/>
+   {state!=="loading"&&!data&&<div className="-mx-4 mt-4 sm:-mx-6 lg:-mx-8"><Suspense fallback={null}><PairShelf market={market} limit={12}/></Suspense></div>}
    {state==="loading"?<div className="mt-8"><GridSkeleton count={8} market={market}/></div>
    :!data?<EmptyState className="mt-8" title={copy.dailyEmptyTitle} body={copy.dailyEmptyBody} data-daily-empty=""><a href={"/"+market+"/offers"} className="btn-primary">{copy.offersTitle}</a><a href={"/"+market+"/search"} className="btn-outline">{copy.allProducts}</a></EmptyState>
    :<section aria-labelledby="daily-all"><h2 id="daily-all" className="sr-only">{copy.dailySeeAll}</h2><div className={"mt-8 "+gridClass} data-placement="daily_offers">{data.offers.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<4} lead={i<2}/>)}</div></section>}

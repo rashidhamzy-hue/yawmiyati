@@ -10,7 +10,7 @@ create trigger a_test_picture_approved before insert or update of media on publi
 do $$
 declare u uuid; r uuid; res jsonb; la uuid; lb uuid; n int; good uuid; bad uuid;
   img1 text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
-  fin jsonb := '{"price":140,"originalPrice":77,"profit":63}';
+  fin jsonb := '{"price":140,"originalPrice":77,"profit":63,"tieredPricing":[{"quantity":2,"price":270,"profit":120},{"quantity":3,"price":400,"profit":170}]}';
   tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
   today date := (now() at time zone 'utc')::date;
 begin

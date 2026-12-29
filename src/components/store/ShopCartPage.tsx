@@ -25,8 +25,11 @@ import {SafePart} from "./SafePart";
 import {cartAddOns} from "@/lib/store/recommendations";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
+import {formatSaving} from "@/lib/store/piece-price";
 import {holdPurchaseContact,track} from "@/lib/analytics/analytics";
 import {AddOnRow} from "./ProductRecommendations";
+import {PairRow} from "./PairRow";
+import {cartPairs} from "@/lib/store/pairs";
 import {CodCheckoutForm} from "./CodCheckoutForm";
 import {productHref} from "./ProductTile";
 import {EmptyState,Notice} from "./PageParts";
@@ -100,7 +103,8 @@ const NO_ROWS:readonly PublicListing[]=[];
 /** What the cart asks the store for: its lines' products and its sets' pieces (never the whole catalogue). */
 export function cartQuery(lines:readonly CartLine[],bundles:readonly StoreBundle[],gap:bigint=0n):CartQuery{
  const ids=[...new Set(lines.flatMap(l=>l.kind==="item"?[l.listing_id]:[]))].sort().slice(0,60);
- const pieces=[...new Set(lines.flatMap(l=>l.kind==="bundle"?bundles.find(b=>b.id===l.bundle_id)?.items.map(i=>i.listing_id)??[]:[]))].filter(id=>!ids.includes(id)).sort().slice(0,60);
+ // Also the second product of every "add this for X" of a product in the cart, so the cart can offer it.
+ const pieces=[...new Set([...lines.flatMap(l=>l.kind==="bundle"?bundles.find(b=>b.id===l.bundle_id)?.items.map(i=>i.listing_id)??[]:[]),...bundles.filter(b=>b.theme==="pair"&&ids.includes(b.items[0]!.listing_id)).map(b=>b.items[1]!.listing_id)])].filter(id=>!ids.includes(id)).sort().slice(0,60);
  return {ids,pieces,gap:gap>0n&&gap<=BigInt(Number.MAX_SAFE_INTEGER)?Number(gap):0};
 }
 export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"checkout"}){
@@ -178,11 +182,14 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const total=sums?BigInt(sums.total_minor):priced.subtotal+BigInt(fee);
  const basketNow=JSON.stringify([cart.lines.map(l=>[lineId(l),l.quantity]),String(total)]),server=requote?.basket===basketNow?requote.quote:null,newTotal=server?.total_minor??null,shownTotal=server?BigInt(server.total_minor):total;
  // What the deals saved, already inside the line prices: under the total when the rows above are a sum to follow.
- const saved=priced.saving>0n&&<div className="flex justify-between gap-3 text-sale"><dt className="flex items-center gap-1.5"><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.youSave}</dt><dd className="font-semibold tabular-nums">{formatPrice(priced.saving,market)}</dd></div>;
+ const saved=priced.saving>0n&&<div className="flex justify-between gap-3 text-sale"><dt className="flex items-center gap-1.5"><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.youSave}</dt><dd className="font-semibold tabular-nums">{formatSaving(priced.saving,market)}</dd></div>;
  const inCartRows=priced.lines.flatMap(p=>p.row?[p.row]:[]);
  // The suggestions are chosen for the distance to free delivery the rows were asked with (the same answer the Worker
  // chose from the whole catalogue); a new distance asks again, and these stay until that answer is in.
  const addOns=type==="cart"&&suggested.current?cartAddOns(inCartRows,rows,CART_ADD_ONS,BigInt(catalog.gap)):[];
+ // A second product for less with something already in the cart: before the plain suggestions, and never the same product twice.
+ const pairs=type==="cart"&&suggested.current?cartPairs(priced.lines.flatMap(p=>p.available&&p.line.kind==="item"?[p.line.listing_id]:[]),cart.lines.flatMap(l=>l.kind==="bundle"?[l.bundle_id]:[]),offers.bundles,rows):[];
+ const plainAdds=addOns.filter(a=>!pairs.some(p=>p.second.listing_id===a.listing_id));
  const regionChosen=!regions.length||regions.some(r=>r.value===destination);
  const canSend=canOrder&&!priced.blocked&&!sending;
  const canSubmit=canOrder&&formValid&&!!form&&!priced.blocked&&regionChosen&&!sending;
@@ -259,8 +266,8 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    <a href={p.line.kind==="item"?productHref(market,p.line.slug):path+"/set/"+encodeURIComponent(p.line.slug)} className="h-20 w-20 shrink-0 overflow-hidden rounded-card bg-surface" tabIndex={-1} aria-hidden="true">{img&&<img src={productMediaPath(img,360)} alt="" width={80} height={80} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>}</a>
    <div className="min-w-0 flex-1">
     {p.line.kind==="bundle"&&<span className="ym-chip ym-chip-ink mb-1">{copy.setChip}</span>}
-    <p className="line-clamp-2 text-sm font-medium leading-6">{title(p)}</p>
-    {!p.available?<p className="mt-1 text-xs font-semibold text-destructive">{copy.unavailable}</p>:<p className="mt-0.5 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-body" data-line-price="">{formatShown(p.total,market)}</span>{p.saving>0n&&<span className="text-xs font-medium text-sale">{copy.save(formatPrice(p.saving,market))}</span>}</p>}
+    <p className={(p.bundle?"line-clamp-4":"line-clamp-2")+" text-sm font-medium leading-6"}>{title(p)}</p>
+    {!p.available?<p className="mt-1 text-xs font-semibold text-destructive">{copy.unavailable}</p>:<p className="mt-0.5 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-body" data-line-price="">{formatShown(p.total,market)}</span>{p.saving>0n&&<span className="text-xs font-medium text-sale">{copy.save(formatSaving(p.saving,market))}</span>}</p>}
     <div className="mt-2 flex items-center justify-between gap-2">
      {type==="cart"&&p.available?<div className="inline-flex items-center rounded-full border border-border" role="group" aria-label={copy.chooseQuantity}>
       <button type="button" className="btn-icon" aria-label={p.line.quantity===1?copy.remove:copy.decrease} onClick={()=>setLineQuantity(market,id,p.line.quantity-1)}>{p.line.quantity===1?<Trash2 className="h-4 w-4" aria-hidden="true"/>:<Minus className="h-4 w-4" aria-hidden="true"/>}</button>
@@ -269,7 +276,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
      </div>:<span className="text-xs text-muted-foreground">{copy.itemsCount(p.line.quantity)}</span>}
      {(type==="cart"&&!p.available)&&<button type="button" className="btn-quiet" onClick={()=>setLineQuantity(market,id,0)}>{copy.remove}</button>}
     </div>
-    {type==="cart"&&p.available&&p.nextSaving>0n&&<button type="button" onClick={()=>setLineQuantity(market,id,p.line.quantity+1)} className="btn-quiet mt-2 gap-1.5 bg-gold-soft px-3 text-xs text-gold-foreground hover:bg-gold/40" data-quantity-nudge=""><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.addSecond(formatPrice(p.nextSaving,market))}</button>}
+    {type==="cart"&&p.available&&p.nextSaving>0n&&<button type="button" onClick={()=>setLineQuantity(market,id,p.line.quantity+1)} className="btn-quiet mt-2 gap-1.5 bg-gold-soft px-3 text-xs text-gold-foreground hover:bg-gold/40" data-quantity-nudge=""><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.addSecond(formatSaving(p.nextSaving,market))}</button>}
    </div>
   </li>;})}</ul>;
 
@@ -287,7 +294,8 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
     {canOrder&&<a href={priced.blocked?undefined:path+"/checkout"} aria-disabled={priced.blocked} className={"btn-primary hidden w-full md:flex "+(priced.blocked?"pointer-events-none opacity-50":"")} data-continue="">{copy.continueToOrder}<ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>}
    </div>
    <div className="min-w-0 lg:col-start-1 lg:row-start-2">
-    {addOns.length>0&&<section aria-label={copy.addOnsTitle}><h2 className="ym-h3 mb-3">{copy.addOnsTitle}</h2><ul className="grid gap-2">{(()=>{let noted=false;return addOns.map(item=>{const closes=fd.offered&&!fd.free&&fd.left>0n&&BigInt(item.price_minor)>=fd.left;
+    {pairs.length>0&&<section aria-label={copy.pairCartTitle} className="mb-6"><h2 className="ym-h3 mb-3">{copy.pairCartTitle}</h2><ul className="grid gap-2">{pairs.map(p=><PairRow key={p.bundle.id} market={market} pair={p} source="cart_pair" named/>)}</ul></section>}
+    {plainAdds.length>0&&<section aria-label={copy.addOnsTitle}><h2 className="ym-h3 mb-3">{copy.addOnsTitle}</h2><ul className="grid gap-2">{(()=>{let noted=false;return plainAdds.map(item=>{const closes=fd.offered&&!fd.free&&fd.left>0n&&BigInt(item.price_minor)>=fd.left;
      // One "completes free delivery" note, on the first suggestion that does it: the same line on every row read as noise (6 Dec 2026, four new stores).
      const note=closes&&!noted;if(note)noted=true;
      return <AddOnRow key={item.listing_id} item={item} market={market} source={closes?"cart_free_delivery":"cart_add_on"} {...(note?{note:copy.reachesFreeDelivery}:{})}/>;});})()}</ul></section>}

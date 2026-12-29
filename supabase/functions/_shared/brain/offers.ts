@@ -1,18 +1,17 @@
-// Order-value offers (one system: owner, 26 Dec 2026; docs/handoff/OFFERS-SYSTEM.md): the quantity ladder (2 and 3 pieces),
-// our own sets, and one free-delivery amount per store that every product counts toward. Daily price cuts are in
-// daily-offers.ts. Nothing else exists.
+// Order-value offers: only what Taager itself lists, plus our free delivery (owner, 28 Dec 2026;
+// docs/handoff/TAAGER-ONLY-OFFERS-2027-01-02.md). The quantity ladder (2 and 3 pieces) stands only where Taager has its own
+// price for that many; "add this for X" (pairs.ts) uses Taager's price for a second product; one free-delivery amount per
+// store counts every product. Price cuts for a day are in daily-offers.ts, and only for a product on sale at Taager.
 // The brain PROPOSES; the database re-checks every approved offer against Taager's current cost on every public read.
-// Hard rules for everything here, counting the FULL Taager cost of every piece and Saudi VAT: every offer earns the profit
-// floor, and (where orders can ship free) keeps the share of its price that pays for the delivery (pricing/offer-rules.ts).
+// Every offer earns the profit floor and keeps the share of its price that pays for a free delivery at the cost Taager lists,
+// and even if Taager charged every piece singly no order made of offers loses money (pairs.ts deliveryPart).
 // Pure functions, integer minor units, no I/O. Shared by /admin (proposals), the nightly step and tests.
-import { SECTION_AFFINITY } from "./affinity.ts";
-import { floorMinor, netPerDelivered, pricePoints, profitDelivered, undeliveredCostPerDelivered } from "./economics.ts";
+import { floorMinor, netPerDelivered, profitDelivered, undeliveredCostPerDelivered } from "./economics.ts";
 import { quantityLadder } from "../pricing/ladder.ts";
 import { boughtInSeveral } from "../pricing/quantity-type.ts";
 import { FREE_DELIVERY_FROM, ORDER_MIN_MARGIN_BPS, hasFreeDelivery } from "../pricing/offer-rules.ts";
 import { minorToUsd, worstDeliveryFee, type MarketFacts } from "./markets.ts";
-import { themedBundles, type ThemedBundle } from "./bundles.ts";
-import { offerMinimum, setProfitDual } from "./taager-economics.ts";
+import { deliveryPart, pairProposals } from "./pairs.ts";
 import { dearerTier, worstQuantityCost } from "./supplier-sanity.ts";
 
 export type OfferListing = {
@@ -21,15 +20,17 @@ export type OfferListing = {
   rank: number; image?: string | null; is_bundle?: boolean;
   /** Taager's own quantity prices: total minimum price and total cost for N pieces (unproven for our orders until G1). */
   tiers?: { quantity: number; price_minor: number; cost_minor: number }[];
-  /** Taager's cost when the product is another product in the same cart (second_placement), if it states one. */
-  addon_cost_minor?: number | null;
+  /** Taager's minimum price and cost when the product is another product in the same cart (second_placement), while it holds. */
+  second_price_minor?: number | null; second_cost_minor?: number | null;
+  /** Off the shelves only because it earns little alone: it may be a second product, never a main one, and has no offer of its own. */
+  thin?: boolean;
   /** Where our price sits against other shops, from the brain's research (cheaper / matched / dearer / unknown). */
   positioning?: string | null;
   /** Taager's own packs of this product folded into its card ("N for X", shipped as the pack's SKU), cheaper than N singles. */
   packs?: { quantity: number; price_minor: number }[];
 };
 /** Both figures the owner sees: what an offer earns if Taager applies its quantity/add-on/sale price, and what it earns if not. */
-export type TwoFigures = { profit_if_taager_minor: number; profit_if_taager_usd: number; profit_full_minor: number; profit_full_usd: number; basis: "full_cost" | "taager_price" };
+export type TwoFigures = { profit_if_taager_minor: number; profit_if_taager_usd: number; profit_full_minor: number; profit_full_usd: number; basis: "taager_price" };
 export type QuantityProposal = TwoFigures & { kind: "quantity"; listing_id: string; title: string; quantity: number; price_minor: number; saving_minor: number; profit_minor: number; profit_usd: number; single_profit_minor: number };
 export type BundleProposal = {
   kind: "bundle"; slug: string; title: string; items: { listing_id: string; title: string; quantity: number }[];
@@ -49,18 +50,14 @@ export type FreeDeliveryProposal = {
 };
 export type OfferProposals = {
   quantity: QuantityProposal[]; bundles: BundleProposal[]; free_delivery: FreeDeliveryProposal | null;
-  /** True when the owner switched on "Taager discounts proven" for this market: Taager's prices were used for safety. */
+  /** The older re-pricing switch, handed through for the owner's page. It decides no offer. */
   taager_discounts_proven: boolean;
 };
+/** Which kinds of Taager offer count in the store now (SQL: taager_offer_counts). */
+export type OfferTrust = { sale: boolean; quantity: boolean; second_product: boolean; bundle: boolean };
 
 export { worstDeliveryFee };
 const usd = (minor: number, m: MarketFacts) => Math.round(minorToUsd(minor, m) * 100) / 100;
-const words = (t: string) => new Set(t.normalize("NFKC").replace(/[ً-ْـ]/g, "").replace(/[أإآ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").toLowerCase().split(/[^\p{L}\p{N}]+/u).filter((w) => w.length >= 3));
-function sameness(a: string, b: string): number {
-  const x = words(a), y = words(b); const min = Math.min(x.size, y.size);
-  if (!min) return 0; let n = 0; for (const w of x) if (y.has(w)) n++; return n / min;
-}
-
 /**
  * Delivered profit of several pieces sold together for one price, lowest case: full cost of every piece and
  * VAT on ALL of the profit (how the supplier computes VAT for several pieces in one order is unproven until G1).
@@ -94,70 +91,29 @@ export function dealCeiling(quantity: number, unit: number, kept: ReadonlyMap<nu
   for (const [q, p] of kept) if (q < quantity) top = Math.min(top, Math.floor((p * quantity) / q));
   return top;
 }
+/** Taager's own price for exactly this many pieces, when it is cheaper than that many singles. */
+export const taagerTier = (l: Pick<OfferListing, "tiers" | "cost_minor">, quantity: number) => (l.tiers ?? []).find((t) => t.quantity === quantity && t.cost_minor < quantity * l.cost_minor) ?? null;
 /**
- * The quantity ladder (pricing/ladder.ts; owner, 26 Dec 2026): 2 and 3 pieces on the products people buy several of (the
- * database gives featured products only; the product type decides, never the section). An owner-approved price keeps its live pair (`keep`).
+ * The quantity ladder (pricing/ladder.ts): 2 and 3 pieces, only where Taager has a price for that many and people buy
+ * several of the product (pricing/quantity-type.ts). An owner-approved price keeps its live pair (`keep`).
  */
-export function ladderProposals(listings: OfferListing[], m: MarketFacts, proven = false, keep: ReadonlySet<string> = new Set(), delivered?: boolean): QuantityProposal[] {
+export function ladderProposals(listings: OfferListing[], m: MarketFacts, keep: ReadonlySet<string> = new Set(), delivered?: boolean): QuantityProposal[] {
   return listings.flatMap((l): QuantityProposal[] => {
-    // Only what people buy several of (pricing/quantity-type.ts); a one-per-home product is sold as single pieces.
-    if (keep.has(l.listing_id) || l.is_bundle || !boughtInSeveral(m.code, l.title, l.price_minor)) return [];
+    if (keep.has(l.listing_id) || l.is_bundle || l.thin || !boughtInSeveral(m.code, l.title, l.price_minor)) return [];
     const tiers = l.tiers ?? [];
-    const profit = (quantity: number, price: number) => netPerDelivered(price, { cost_minor: worstQuantityCost(l.cost_minor, quantity, tiers), floor_minor: quantity === 1 ? l.floor_minor : null }, m, m.defaultDeliveryRateBps);
+    const net = (price: number, cost: number, floor: number | null) => netPerDelivered(price, { cost_minor: cost, floor_minor: floor }, m, m.defaultDeliveryRateBps);
+    const full = (quantity: number, price: number) => net(price, worstQuantityCost(l.cost_minor, quantity, tiers), null);
+    const profit = (quantity: number, price: number) => { const t = taagerTier(l, quantity); return quantity === 1 || !t ? net(price, l.cost_minor * quantity, quantity === 1 ? l.floor_minor : null) : net(price, t.cost_minor, t.price_minor); };
     const { steps } = quantityLadder({ market: m.code, price_minor: l.price_minor, delivered, featured: true, singles_only: dearerTier(l.cost_minor, tiers), packs: l.packs,
-      minimum: (quantity) => offerMinimum({ floor_minor: l.floor_minor, quantity, tier_price_minor: tiers.find((t) => t.quantity === quantity)?.price_minor ?? null, proven }), profit, floor_minor: floorMinor(m) });
+      minimum: (quantity) => taagerTier(l, quantity)?.price_minor ?? null, profit, safe: (quantity, price) => full(quantity, price) >= deliveryPart(price, m), floor_minor: floorMinor(m) });
     const single = profit(1, l.price_minor);
     return steps.map((s) => {
-      const full = profit(s.quantity, s.price_minor), tier = tiers.find((t) => t.quantity === s.quantity && t.cost_minor < s.quantity * l.cost_minor);
-      const taager = tier ? netPerDelivered(s.price_minor, { cost_minor: tier.cost_minor, floor_minor: tier.price_minor }, m, m.defaultDeliveryRateBps) : full;
+      const at = profit(s.quantity, s.price_minor), worst = full(s.quantity, s.price_minor);
       return { kind: "quantity", listing_id: l.listing_id, title: l.title, quantity: s.quantity, price_minor: s.price_minor, saving_minor: s.quantity * l.price_minor - s.price_minor,
-        profit_minor: full, profit_usd: usd(full, m), single_profit_minor: single, profit_full_minor: full, profit_full_usd: usd(full, m), profit_if_taager_minor: taager, profit_if_taager_usd: usd(taager, m), basis: "full_cost" };
+        profit_minor: at, profit_usd: usd(at, m), single_profit_minor: single, profit_full_minor: worst, profit_full_usd: usd(worst, m), profit_if_taager_minor: at, profit_if_taager_usd: usd(at, m), basis: "taager_price" };
     });
   });
 }
-/**
- * Our own two-piece sets. Pieces are published single products from sections the brain pairs together;
- * supplier bundles are never used as pieces and nothing is inferred about what a product contains.
- * A set must earn at least as much as the better of its two single sales, and must still earn money if the
- * supplier ships it as two parcels and we pay the second delivery fee.
- */
-export function bundleProposals(listings: OfferListing[], m: MarketFacts, limit = 8): BundleProposal[] {
-  const singles = listings.filter((l) => !l.is_bundle && l.category).sort((a, b) => a.rank - b.rank);
-  const used = new Set<string>(), out: BundleProposal[] = [];
-  for (const a of singles) {
-    if (out.length >= limit) break;
-    if (used.has(a.listing_id)) continue;
-    const partners = (SECTION_AFFINITY as Record<string, readonly string[]>)[a.category as string] ?? [];
-    const candidates = singles.filter((b) => b.listing_id !== a.listing_id && !used.has(b.listing_id) && b.price_minor <= a.price_minor && sameness(a.title, b.title) < 0.5 && (partners.includes(b.category as string) || b.category === a.category))
-      .sort((x, y) => Number(partners.includes(y.category as string)) - Number(partners.includes(x.category as string)) || x.rank - y.rank);
-    for (const b of candidates) {
-      const separate = a.price_minor + b.price_minor;
-      const items = [{ ...a, quantity: 1 }, { ...b, quantity: 1 }];
-      const profitA = profitDelivered(a.price_minor, a, m), profitB = profitDelivered(b.price_minor, b, m);
-      // About 8% under buying the two singly, on a shopper-friendly price point.
-      const points = pricePoints(a.cost_minor + b.cost_minor + 1, Math.floor(separate * 0.92), m).filter((p) => p < separate);
-      const price = points.length ? Math.max(...points) : null;
-      if (price === null) continue;
-      // Never under Taager's minimum: a set costs at least the two pieces' own minimums.
-      const minA = offerMinimum({ floor_minor: a.floor_minor, proven: false }), minB = offerMinimum({ floor_minor: b.floor_minor, proven: false });
-      if (minA === null || minB === null || price < minA + minB) continue;
-      const profit = comboProfit(items, price, m), split = profit - worstDeliveryFee(m);
-      if (profit < Math.max(profitA, profitB) || split <= 0) continue;
-      const dual = setProfitDual(items.map((i) => ({ cost_minor: i.cost_minor, quantity: 1, addon_cost_minor: i.addon_cost_minor ?? null })), price, m);
-      out.push({
-        profit_full_minor: dual.profit_full_minor, profit_full_usd: usd(dual.profit_full_minor, m), profit_if_taager_minor: dual.profit_if_taager_minor, profit_if_taager_usd: usd(dual.profit_if_taager_minor, m), basis: "full_cost",
-        kind: "bundle", slug: `set-${a.slug}-${b.slug}`.slice(0, 120), title: `${shortTitle(a.title)} + ${shortTitle(b.title)}`,
-        items: [{ listing_id: a.listing_id, title: a.title, quantity: 1 }, { listing_id: b.listing_id, title: b.title, quantity: 1 }],
-        price_minor: price, separate_minor: separate, saving_minor: separate - price,
-        profit_minor: profit, profit_usd: usd(profit, m), profit_if_split_minor: split, profit_if_split_usd: usd(split, m),
-      });
-      used.add(a.listing_id); used.add(b.listing_id);
-      break;
-    }
-  }
-  return out;
-}
-const shortTitle = (t: string) => { const w = t.split(/\s+/).slice(0, 5).join(" "); return w.length > 46 ? w.slice(0, 44).trim() + "…" : w; };
 
 /** What we pay when an order ships free: the dearest delivery fee of the market and its cost of refused orders. */
 export const freeDeliveryNeed = (m: MarketFacts): number => worstDeliveryFee(m) + undeliveredCostPerDelivered(m.defaultDeliveryRateBps, m);
@@ -175,15 +131,14 @@ export function freeDeliveryPlan(m: MarketFacts, thinnest: { margin_bps: number;
   return { kind: "free_delivery", threshold_minor: planned, planned_minor: planned, thinnest_margin_bps: bps, thinnest_title: under ? thinnest?.title ?? null : null, under_share: under };
 }
 
-const withUsd = (b: ThemedBundle, m: MarketFacts): BundleProposal => ({ ...b, items: b.items.map((i) => ({ listing_id: i.listing_id, title: i.title, quantity: i.quantity })),
-  profit_full_usd: usd(b.profit_full_minor, m), profit_if_taager_usd: usd(b.profit_if_taager_minor, m) });
-
-export function proposeOffers(args: { market: MarketFacts; listings: OfferListing[]; proven?: boolean; keepPairs?: ReadonlySet<string>; thinnest?: { margin_bps: number; title?: string | null } | null }): OfferProposals {
-  const { market: m, listings } = args;
-  const proven = args.proven === true;
-  const quantity = ladderProposals(listings, m, proven, args.keepPairs);
-  // Our own sets: themed routines only (a name and a reason to buy them together). The plain pair generator matched
-  // products by section and price alone ("ride-on car + tricycle", "hair straightener + handbag") and is not used.
-  const bundles = themedBundles(listings, m, { proven, splitFeeMinor: worstDeliveryFee(m), limit: 8 }).map((t) => withUsd(t, m));
-  return { quantity, bundles, free_delivery: freeDeliveryPlan(m, args.thinnest ?? null), taager_discounts_proven: proven };
+export function proposeOffers(args: { market: MarketFacts; listings: OfferListing[]; proven?: boolean; trust?: Partial<OfferTrust>; keepPairs?: ReadonlySet<string>; weakPairs?: ReadonlySet<string>; pairResults?: Readonly<Record<string, number>>;
+  thinnest?: { margin_bps: number; title?: string | null } | null }): OfferProposals {
+  const { market: m, listings, trust } = args;
+  // A kind that does not count is not proposed at all: there is no second price for it.
+  const quantity = trust?.quantity === false ? [] : ladderProposals(listings, m, args.keepPairs);
+  const pairs = trust?.second_product === false ? [] : pairProposals(listings, m, { weak: args.weakPairs, results: args.pairResults });
+  const bundles = pairs.map((p): BundleProposal => ({ kind: "bundle", slug: p.slug, title: p.title, items: p.items, price_minor: p.price_minor, separate_minor: p.separate_minor, saving_minor: p.saving_minor, theme: p.theme, tagline: "",
+    profit_minor: p.profit_minor, profit_usd: usd(p.profit_minor, m), profit_if_split_minor: p.profit_if_split_minor, profit_if_split_usd: usd(p.profit_if_split_minor, m),
+    profit_full_minor: p.profit_full_minor, profit_full_usd: usd(p.profit_full_minor, m), profit_if_taager_minor: p.profit_minor, profit_if_taager_usd: usd(p.profit_minor, m), basis: "taager_price" }));
+  return { quantity, bundles, free_delivery: freeDeliveryPlan(m, args.thinnest ?? null), taager_discounts_proven: args.proven === true };
 }

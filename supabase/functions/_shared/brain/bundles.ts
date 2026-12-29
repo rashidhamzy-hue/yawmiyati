@@ -1,18 +1,8 @@
-// Brain-made themed bundles (29 Nov 2026): 2-4 published, in-stock, separately orderable products that make sense
-// together ("a hair-care routine"), proposed only when the economics work. The owner approves each one in /admin.
-// M11 holds: pieces are whole published products; nothing is inferred about what a product contains, supplier bundles
-// are never pieces, and the cover is a layout of the pieces' own pictures (no invented imagery).
-// A piece is matched to a theme role by its published TITLE only: an owner-readable, owner-approved text.
+// Which products belong to one routine ("hair care", "coffee corner"), by their published titles, and the picture rule.
+// Themed sets are no longer sold (owner, 28 Dec 2026: only offers Taager lists): the themes now only decide which products a
+// page may suggest together (src/lib/store/recommendations.ts), without any price claim. Offers of two products: pairs.ts.
 import { normalizeTitle } from "./catalog-analysis.ts";
-import { floorMinor, pricePoints, profitDelivered, undeliveredCostPerDelivered } from "./economics.ts";
-import { ORDER_MIN_MARGIN_BPS, hasFreeDelivery } from "../pricing/offer-rules.ts";
-import { minorToUsd, type MarketFacts } from "./markets.ts";
-import { setProfitDual, titleOverlap, type DualProfit } from "./taager-economics.ts";
 
-export type BundleListing = {
-  listing_id: string; slug: string; title: string; category: string | null; price_minor: number; cost_minor: number; floor_minor: number | null;
-  rank: number; image?: string | null; is_bundle?: boolean; addon_cost_minor?: number | null;
-};
 /** `exclude`: a product whose title mentions one of these is never a piece of the theme, wherever the word sits. */
 type Theme = { id: string; name: string; tagline: string; sections: string[]; roles: [string, RegExp][]; exclude?: RegExp };
 
@@ -99,65 +89,6 @@ export function setFitsTheme(theme: string | null | undefined, pieceTitles: stri
   const t = BUNDLE_THEMES.find((x) => x.id === theme || x.name === theme);
   if (!t) return null;
   return pieceTitles.length >= 2 && pieceTitles.every((title) => themeRole(t.id, title) !== null);
-}
-
-export type ThemedBundle = DualProfit & {
-  kind: "bundle"; theme: string; slug: string; title: string; tagline: string;
-  items: { listing_id: string; title: string; quantity: number; role: string; image: string | null }[];
-  price_minor: number; separate_minor: number; saving_minor: number;
-  profit_minor: number; profit_usd: number; profit_if_split_minor: number; profit_if_split_usd: number;
-};
-
-/**
- * One bundle per theme at most. A role takes the best-ranked matching product; pieces must differ from each other,
- * sit in the theme's sections and not be supplier bundles. Price: about 10% (2 pieces) to 14% (4 pieces) under buying
- * singly on a shopper-friendly point. Never a loss: it must earn at least its best single piece's profit and still
- * earn if it ships as two parcels and we pay the second fee, at FULL cost unless the market's Taager discounts are proven.
- */
-export function themedBundles(listings: BundleListing[], m: MarketFacts, opts: { proven?: boolean; splitFeeMinor: number; exclude?: Set<string>; limit?: number }): ThemedBundle[] {
-  const singles = listings.filter((l) => !l.is_bundle).sort((a, b) => a.rank - b.rank);
-  const used = new Set(opts.exclude ?? []);
-  const usd = (v: number) => Math.round(minorToUsd(v, m) * 100) / 100;
-  const out: ThemedBundle[] = [];
-  for (const theme of BUNDLE_THEMES) {
-    if (out.length >= (opts.limit ?? 6)) break;
-    const picked: { l: BundleListing; role: string }[] = [];
-    for (const [role] of THEME_ROLES.get(theme.id)!) {
-      const l = singles.find((s) => !used.has(s.listing_id) && !picked.some((p) => p.l.listing_id === s.listing_id || titleOverlap(p.l.title, s.title) >= 0.5)
-        && (!s.category || theme.sections.includes(s.category)) && themeRole(theme.id, s.title) === role);
-      if (l) picked.push({ l, role });
-    }
-    // Try the fullest set first and the deepest discount first; ease the discount, then drop the weakest-ranked piece,
-    // until the numbers work (never below 2 pieces or a 5% saving).
-    build: for (let n = picked.length; n >= 2; n--) {
-      const set = picked.slice(0, n);
-      const separate = set.reduce((s, p) => s + p.l.price_minor, 0);
-      const pieces = set.map((p) => ({ cost_minor: p.l.cost_minor, quantity: 1, addon_cost_minor: p.l.addon_cost_minor ?? null }));
-      const fullCost = pieces.reduce((s, p) => s + p.cost_minor, 0);
-      const bestSingle = Math.max(...set.map((p) => profitDelivered(p.l.price_minor, p.l, m)));
-      // Never under the sum of the pieces' Taager minimums (the database refuses it: a set proposed under it on
-      // 4 Dec only sat in the owner's queue).
-      const minimums = set.reduce((s, p) => s + (p.l.floor_minor ?? 0), 0);
-      for (const off of [0.08 + 0.02 * n, 0.1, 0.08, 0.06, 0.05]) {
-        const points = pricePoints(Math.max(fullCost + 1, minimums), Math.floor(separate * (1 - off)), m).filter((p) => p <= Math.floor(separate * 0.95) && p >= minimums);
-        if (!points.length) continue;
-        const price = Math.max(...points);
-        const dual = setProfitDual(pieces, price, m, opts.proven);
-        const profit = opts.proven ? dual.profit_if_taager_minor : dual.profit_full_minor;
-        const split = profit - opts.splitFeeMinor;
-        // Every offer earns the floor, and where orders can ship free it keeps the share of its price that pays for that.
-        const net = profit - undeliveredCostPerDelivered(m.defaultDeliveryRateBps, m), share = hasFreeDelivery(m.code) ? ORDER_MIN_MARGIN_BPS : 0;
-        if (profit < bestSingle || split <= 0 || net < floorMinor(m) || net * 10000 < share * price) continue;
-        out.push({ kind: "bundle", theme: theme.id, slug: `routine-${theme.id}-${n}`, title: theme.name, tagline: theme.tagline,
-          items: set.map((p) => ({ listing_id: p.l.listing_id, title: p.l.title, quantity: 1, role: p.role, image: p.l.image ?? null })),
-          price_minor: price, separate_minor: separate, saving_minor: separate - price, ...dual,
-          profit_minor: profit, profit_usd: usd(profit), profit_if_split_minor: split, profit_if_split_usd: usd(split) });
-        for (const p of set) used.add(p.l.listing_id);
-        break build;
-      }
-    }
-  }
-  return out;
 }
 
 // ---- Picture rule (M11): clean product pictures first, old promo artwork never stands as a current offer ---------------

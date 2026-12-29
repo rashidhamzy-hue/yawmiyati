@@ -45,6 +45,16 @@ export function addToCart(market:MarketCode,line:CartLine):ShopCart{
   :[...cart.lines,{...line,quantity:Math.min(MAX_LINE_QUANTITY,Math.max(1,line.quantity))}].slice(0,MAX_LINES);
  const next={market,lines};writeCart(next);return next;
 }
+/**
+ * "Add this for X": the main product and its second product become one line at their price together. A piece of either that
+ * already stands alone in the cart is the piece meant (the shopper never ends with two of one thing by one tap).
+ */
+export function joinPair(market:MarketCode,pair:CartBundleLine,pieces:readonly string[]):ShopCart{
+ const cart=readCart(market);
+ const lines=cart.lines.flatMap(l=>l.kind==="item"&&pieces.includes(l.listing_id)?(l.quantity>1?[{...l,quantity:l.quantity-1}]:[]):[l]);
+ writeCart({market,lines});
+ return addToCart(market,{...pair,quantity:1});
+}
 export function setLineQuantity(market:MarketCode,id:string,quantity:number):ShopCart{
  const cart=readCart(market);
  const lines=quantity<1?cart.lines.filter(l=>lineId(l)!==id):cart.lines.map(l=>lineId(l)===id?{...l,quantity:Math.min(MAX_LINE_QUANTITY,Math.floor(quantity))}:l);

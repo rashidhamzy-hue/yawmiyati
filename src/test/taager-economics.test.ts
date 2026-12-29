@@ -2,8 +2,9 @@ import {describe,expect,it} from "vitest";
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets";
 import {profitDelivered} from "../../supabase/functions/_shared/brain/economics";
 import {demandFactor,demandSignals,nearDuplicates,setCostIfTaager,setProfitDual,stockLow,stockVelocity,taagerFacts,tierCost,titleOverlap} from "../../supabase/functions/_shared/brain/taager-economics";
-import {BUNDLE_THEMES,orderPictures,parsePictureVerdicts,picturePrompt,themedBundles,type BundleListing} from "../../supabase/functions/_shared/brain/bundles";
-import {freeDeliveryFrom,freeDeliveryNeed,freeDeliveryPlan,ladderProposals,proposeOffers,type OfferListing} from "../../supabase/functions/_shared/brain/offers";
+import {orderPictures,parsePictureVerdicts,picturePrompt} from "../../supabase/functions/_shared/brain/bundles";
+import {freeDeliveryNeed,freeDeliveryPlan,ladderProposals,proposeOffers,type OfferListing} from "../../supabase/functions/_shared/brain/offers";
+import {deliveryPart} from "../../supabase/functions/_shared/brain/pairs";
 import {FREE_DELIVERY_FROM,ORDER_MIN_MARGIN_BPS} from "../../supabase/functions/_shared/pricing/offer-rules";
 import {normalizeTaager} from "../../supabase/functions/_shared/brain/taager-normalize";
 import {prefilter} from "../../supabase/functions/_shared/brain/selection";
@@ -96,28 +97,7 @@ describe("near-identical products under different Taager ids",()=>{
  });
 });
 
-const B=(slug:string,title:string,category:string,price:number,cost:number,rank:number,extra:Partial<BundleListing>={}):BundleListing=>({listing_id:"id-"+slug,slug,title,category,price_minor:price,cost_minor:cost,floor_minor:null,rank,...extra});
-describe("brain-made themed bundles",()=>{
- const shelf=[B("curl","جهاز تجعيد الشعر","beauty",16900,7000,1),B("comb","مشط فك التشابك","beauty",5900,2000,2),B("oil","زيت شعر بالأعشاب","beauty",8900,3500,3,{addon_cost_minor:2500}),
-  B("botox","كريم بديل البوتوكس","beauty",11900,5000,4),B("ready","باقة تجعيد الشعر الجاهزة","beauty",19900,9000,5,{is_bundle:true}),B("lamp","مصباح طاولة","home",9900,4000,6)];
- it("builds a 2-4 piece routine from published single products in the theme's sections, never a supplier bundle",()=>{
-  const [set]=themedBundles(shelf,sa,{splitFeeMinor:2800});
-  expect(set).toBeDefined();
-  expect(set!.theme).toBe("hair-care");expect(set!.title).toBe("روتين العناية بالشعر");expect(set!.slug).toBe("routine-hair-care-3");
-  expect(set!.items.map(i=>i.listing_id)).toEqual(["id-curl","id-comb","id-oil"]); // "توك" inside "البوتوكس" is not a hair accessory
-  expect(set!.price_minor).toBeLessThanOrEqual(Math.floor(set!.separate_minor*0.95));
-  expect(set!.profit_full_minor).toBeGreaterThanOrEqual(profitDelivered(16900,shelf[0]!,sa));
-  expect(set!.profit_if_split_minor).toBe(set!.profit_minor-2800);expect(set!.profit_if_split_minor).toBeGreaterThan(0);
-  expect(set!.profit_if_taager_minor).toBeGreaterThan(set!.profit_full_minor); // the oil's add-on price
- });
- it("proposes nothing when the numbers do not work, and every theme name is Arabic with a usable slug",()=>{
-  const thin=[B("a","جهاز تجعيد الشعر","beauty",10900,10000,1),B("b","مشط فك التشابك","beauty",5900,5400,2)];
-  expect(themedBundles(thin,sa,{splitFeeMinor:2800})).toEqual([]);
-  expect(themedBundles(shelf,sa,{splitFeeMinor:2800,exclude:new Set(["id-curl","id-comb"])})).toEqual([]);
-  for(const t of BUNDLE_THEMES){expect(t.id).toMatch(/^[a-z][a-z-]+$/);expect(t.name).toMatch(/^[؀-ۿ\s]+$/);expect(t.roles.length).toBeGreaterThanOrEqual(3);}
- });
-});
-
+const B=(slug:string,title:string,category:string,price:number,cost:number,rank:number,extra:Partial<OfferListing>={}):OfferListing=>({listing_id:"id-"+slug,slug,title,category,price_minor:price,cost_minor:cost,floor_minor:null,rank,...extra});
 describe("picture rule",()=>{
  it("clean pictures lead, promo artwork is dropped, and a product never ends without a picture",()=>{
   const ids=["a.jpg","b.jpg","c.jpg","d.jpg"];
@@ -151,19 +131,22 @@ describe("picture rule",()=>{
 
 const L=(slug:string,price:number,cost:number,rank:number,extra:Partial<OfferListing>={}):OfferListing=>({listing_id:"id-"+slug,slug,title:"منتج "+slug,category:"home",price_minor:price,cost_minor:cost,floor_minor:price,rank,...extra});
 describe("the quantity ladder's proposals carry both figures",()=>{
- it("earn at least one single sale at full cost, and say what Taager's quantity price would make of it",()=>{
+ it("exist only at Taager's own price for that many pieces, and say what the order would earn if every piece were charged singly",()=>{
   // A shampoo at 99: something people buy several of (pricing/quantity-type.ts), under the price limit for a ladder.
   const q=ladderProposals([L("x",9900,7000,1,{title:"شامبو للشعر الجاف 400 مل",floor_minor:8000,tiers:taagerFacts(meta).tiers})],sa);
   expect(q.map(p=>p.quantity)).toEqual([2,3]); // Taager's price for 4 pieces makes no 4-piece offer
-  for(const p of q){expect(p.profit_minor).toBe(p.profit_full_minor);expect(p.profit_full_minor).toBeGreaterThanOrEqual(p.single_profit_minor);
-   expect(p.profit_if_taager_minor).toBeGreaterThan(p.profit_full_minor);expect(p.basis).toBe("full_cost");expect(p.price_minor).toBeLessThan(p.quantity*9900);
-   expect(p.profit_full_minor*10000).toBeGreaterThanOrEqual(p.price_minor*ORDER_MIN_MARGIN_BPS);}
-  // The same figures on a one-per-home product: single pieces only.
+  for(const p of q){expect(p.basis).toBe("taager_price");expect(p.profit_if_taager_minor).toBe(p.profit_minor);expect(p.profit_minor).toBeGreaterThan(p.profit_full_minor);
+   expect(p.profit_minor).toBeGreaterThanOrEqual(p.single_profit_minor);expect(p.price_minor).toBeLessThan(p.quantity*9900);
+   // Even at single prices the order still pays its part of a free delivery, so no basket of it can lose.
+   expect(p.profit_full_minor).toBeGreaterThanOrEqual(deliveryPart(p.price_minor,sa));}
+  // The same product without Taager's quantity prices, and the same figures on a one-per-home product: single pieces only.
+  expect(ladderProposals([L("x",9900,7000,1,{title:"شامبو للشعر الجاف 400 مل",floor_minor:8000})],sa)).toEqual([]);
   expect(ladderProposals([L("v",9900,7000,1,{title:"مكنسة كهربائية محمولة",floor_minor:8000,tiers:taagerFacts(meta).tiers})],sa)).toEqual([]);
  });
- it("follow today's price in any section, never the page's old deals; a supplier bundle gets none",()=>{
-  for(const category of ["wellness","kitchen","kids","tools"])expect(ladderProposals([L("p",8900,5000,1,{title:"شامبو للشعر",category,floor_minor:6500,quantity_offers:[{quantity:2,price_minor:34900},{quantity:4,price_minor:49900}]})],sa).map(p=>p.quantity)).toEqual([2,3]);
-  expect(ladderProposals([L("b",8900,5000,1,{title:"شامبو للشعر",floor_minor:6500,is_bundle:true})],sa)).toEqual([]);
+ it("follow today's price in any section; a supplier bundle gets none",()=>{
+  const tiers=[{quantity:2,price_minor:12000,cost_minor:9000},{quantity:3,price_minor:17000,cost_minor:13000}];
+  for(const category of ["wellness","kitchen","kids","tools"])expect(ladderProposals([L("p",8900,5000,1,{title:"شامبو للشعر",category,floor_minor:6500,tiers})],sa).map(p=>p.quantity)).toEqual([2,3]);
+  expect(ladderProposals([L("b",8900,5000,1,{title:"شامبو للشعر",floor_minor:6500,tiers,is_bundle:true})],sa)).toEqual([]);
  });
 });
 
@@ -183,7 +166,7 @@ describe("one free-delivery amount per store, every product counts",()=>{
    expect(freeDeliveryPlan(m,{margin_bps:0,title:"منتج"})).toMatchObject({threshold_minor:FREE_DELIVERY_FROM[m.code],under_share:true}); // the amount stays; the product is the problem
   }
  });
- it("proposeOffers returns the ladder, our sets and the amount, and nothing else",()=>{
+ it("proposeOffers returns the ladder, the pairs and the amount, and nothing else",()=>{
   const p=proposeOffers({market:MARKETS.ae,listings:[L("a",10000,6000,1,{floor_minor:7000})]});
   expect(Object.keys(p).sort()).toEqual(["bundles","free_delivery","quantity","taager_discounts_proven"]);
  });
