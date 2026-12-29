@@ -1,6 +1,9 @@
 -- Rollback-only test for 20261207090000_claude_decisions.sql.
 -- Claude's approvals go through the same safety checks as the owner's buttons and are recorded as Claude's.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; la uuid; lb uuid; o_ok uuid; o_bad uuid; p_ok uuid; p_bad uuid; p_min uuid; d_ok uuid; d_bad uuid; ok boolean;
   fin jsonb := '{"price":100,"originalPrice":60,"profit":40}';

@@ -508,6 +508,10 @@ describe("risk rules on real supplier wording",()=>{
   expect(rc("شيشة الكترونية").kills).toContain("tobacco_vape");
   expect(rc("علبة","حبوب تخسيس طبيعية").kills).toContain("medicine_claims");
   expect(rc("مسدس صوت").kills).toContain("weapons");
+  // Owner, 29 Dec 2026. The same cases as docs/never-sold-plant-test.sql.
+  for(const t of ["Afghan Hemp & Rosemary Hair Growth Elixir","زيت الحشيش الأفغاني للشعر","زيت الحشيشة الأفغانية","كريم بزيت القنّب","CBD oil 30ml","Cannabis seed cream","زيت كانابيس","ماريجوانا","Hashish oil"])expect(rc(t).kills).toContain("narcotic_plant");
+  expect(rc("زيت للشعر واللحية","وصف طويل ".repeat(300)+"زيت الحشيش").kills).toContain("narcotic_plant");
+  for(const t of ["ماكينة قص الحشيش الكهربائية","سجادة حشيش صناعي","كريم بخلاصة حشيشة الملاك الصينية","قطاعة قنبيط","قنبلة فوار للحمام","Hempstead lamp".replace("Hempstead","Homestead")])expect(rc(t).kills).not.toContain("narcotic_plant");
   expect(rc("تابلت مزود بكيبورد شبيه الايفون i15 Pro").kills).toContain("counterfeit_brands");
   expect(rc("ساعة ذكية سامسونج").kills).toContain("counterfeit_brands");
   expect(rc("سرير قابل للطي").kills).toEqual([]);

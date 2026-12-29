@@ -1,6 +1,9 @@
 -- Rollback-only test for 20261231155000: the delivery we pay leaves the profit of a real order, the pieces left at Taager, real daily sales,
 -- the message about an advertised product that runs low (with the lock only for real daily orders), and Iraq's fresh sync before a start.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; e text; b record; run uuid; k text; n integer; j jsonb; v1 uuid; v2 uuid; c uuid[]; t timestamptz := now(); fin jsonb := '{"price":130,"originalPrice":100,"profit":30}'; m record;
  one jsonb := '{"active":true,"variant":{"images":["https://media.taager.com/99000001-2222-3333-4444-555555555555.jpg"],"merchantInfo":{"orderable":true},"availability":"available"}}';

@@ -1,6 +1,9 @@
 -- Rollback-only test for 20261231110000_owner_channel.sql: the owner's Telegram channel and the customer's message form.
 -- Made-up orders, messages and accounts only. `noon` is tomorrow 12:00 in Beirut, so the quiet hours never depend on the clock.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; other uuid := gen_random_uuid(); noon timestamptz := ((now() at time zone 'Asia/Beirut')::date + 1 + time '12:00') at time zone 'Asia/Beirut'; t timestamptz; h text := repeat('a', 64); j jsonb; x jsonb; n integer; q uuid; q2 uuid; tok text; a uuid; b uuid; m uuid := gen_random_uuid(); s text; id bigint; f text; l uuid;
  img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg'; r uuid; fin jsonb := '{"price":14,"originalPrice":7,"profit":7}';
