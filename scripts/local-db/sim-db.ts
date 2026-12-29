@@ -19,7 +19,9 @@ export async function openSim(DB: string, max = 4) {
   for (let i = 0; ; i++) try { await admin.unsafe(`create database ${DB} template yawmiyati`); break; } catch (e) { if (i > 80) throw e; await Bun.sleep(400); }
   // Compiling plans costs more than running them on a few made-up rows.
   await admin.unsafe(`alter database ${DB} set jit = off`);
-  const db = new SQL(base + DB, { max }), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v) as Promise<Row[]>;
+  // Transactions have connections of their own. On shared ones Bun now and then puts a single statement on a connection whose
+  // transaction has just begun, and both wait for ever (29 Dec 2026: "idle in transaction", 3 of 12 runs on GitHub).
+  const db = new SQL(base + DB, { max }), whole = new SQL(base + DB, { max }), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v) as Promise<Row[]>;
   // Each function's argument types are asked once: a test calls the same few hundreds of times.
   const known = new Map<string, Promise<{ of: Map<string, string>; set: boolean }>>();
   const shape = (fn: string) => {
@@ -33,7 +35,7 @@ export async function openSim(DB: string, max = 4) {
   };
   const call = async <T>(fn: string, args: Record<string, unknown>, who?: string | { role: "anon" }): Promise<T> => {
     const { of, set } = await shape(fn);
-    return db.begin(async (tx) => {
+    return whole.begin(async (tx) => {
       if (typeof who === "string") await tx.unsafe("select set_config('request.jwt.claim.sub', $1, true), set_config('request.jwt.claims', $2, true)", [who, JSON.stringify({ sub: who, role: "authenticated" })]);
       else if (who) await tx.unsafe("set local role anon");
       const keys = Object.keys(args), v = keys.map((k) => (args[k] !== null && typeof args[k] === "object" ? JSON.stringify(args[k]) : args[k]));
@@ -66,6 +68,6 @@ export async function openSim(DB: string, max = 4) {
       catch (e) { return Response.json({ message: String((e as Error).message).replace(/^.*ERROR:\s*/, "") }, { status: 400 }); }
     }) as unknown as typeof fetch,
     /** Leaves nothing behind: the copy this test made itself. */
-    close: async () => { await db.end(); await admin.unsafe(`drop database if exists ${DB} with (force)`); await admin.end(); },
+    close: async () => { await db.end(); await whole.end(); await admin.unsafe(`drop database if exists ${DB} with (force)`); await admin.end(); },
   };
 }

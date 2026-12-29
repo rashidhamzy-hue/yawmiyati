@@ -1,3 +1,4 @@
+-- ON HOLD (owner, 29 December 2026): DO NOT APPLY until the store refresh is faster and the owner says yes. See CLAUDE.md, section 2.
 -- 29 December 2026, step 11 of docs/handoff/ADS-SOCIAL-2026-12-28.md: the allowance has reset, so the snapshot timing goes back.
 -- Revert of supabase/migrations/20261225050000_egress_snapshot_every_60_minutes.sql.
 -- Also put docs/public-snapshot-test.sql line 87 back to '31 minutes' (docs/snapshot-holds-test.sql line 67 may stay at 2 hours).

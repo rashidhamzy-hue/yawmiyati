@@ -40,6 +40,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Owner's Telegram bot, customer message form | Built, OFF until the steps in `docs/handoff/OWNER-CHANNEL-2026-12-27.md` are done; free questions and the e-mail copy stay OFF after that |
 | Ads and free posts | Built, OFF, every amount empty (empty = no spending). `docs/handoff/ADS-SOCIAL-2026-12-28.md` |
 | Prices with delivery inside («شامل التوصيل») | OFF in every store: `supabase/functions/_shared/pricing/switch.ts`, rules and checklist in `docs/handoff/PRICING-V2.md` (owner, 26 Dec 2026) |
+| Faster store refresh, migration `20261231160000_snapshot_timing_back.sql` | **ON HOLD, NOT APPLIED (owner, 29 Dec 2026).** The file is on main; never apply it until the store refresh is faster **and** the owner says yes. An unchanged store is refreshed every 60 minutes; a change still shows within a minute or two |
 | Taager discounts ("proven" switch) | OFF until a real order proves Taager applies them |
 
 To resume the paid API when the owner says so: jobs 4, 8, 9 on; `brain_settings.daily_budget_microusd` back to $10 per

@@ -126,7 +126,7 @@ It replaces the step lists of `OFFERS-SYSTEM.md`, `PRODUCT-PAGE`, `ADMIN-PAGES`,
 8. `20261231140000`, `20261231141000`, `20261231150000`, `20261231151000`, `20261231152000`, `20261231153000`, `20261231154000`, `20261231155000`, `20261231156000`, `20261231157000` (stock of bundles; bundles that were hidden by mistake come back), `20261231158000` (one version per store), `20261231159000` (in sync with Taager). The order matters: 159000 reads what 157000 adds.
 9. Workflows, in this order: **Deploy owner pages function**, **Deploy owner channel functions**, **Deploy ads function**.
 10. `kind=test`: `product-page-status-test.sql`, `owner-channel-test.sql`, `taager-changes-test.sql`, `order-safety-test.sql`, `taager-sections-test.sql`, `ads-core-test.sql`, `ads-stock-test.sql`, `taager-categories-test.sql`, `taager-bundle-stock-test.sql`. All roll back.
-11. Put the snapshot timing back: `revert-egress-2026-12-29.sql` as a new migration.
+11. **ON HOLD (owner, 29 December): do NOT apply `20261231160000_snapshot_timing_back.sql`.** It would put the snapshot timing back (`revert-egress-2026-12-29.sql`). Its file is already on main, but it waits until the store refresh is faster **and** the owner says yes. Since part C a refresh of all five stores takes about 34 seconds instead of 12 to 16. Leave it out and go on with step 12.
 12. Storefront QA with at most 30 pages per store, the shopping probe, Lighthouse. Open `/admin`, Analytics, Products: ordering off in five stores, ads and posts off, every amount empty. The card "Taager sync" says "Not checked yet" until the first sync.
 
 **D. Owner's settings, about 30 minutes**
