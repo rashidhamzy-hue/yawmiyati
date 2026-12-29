@@ -4,11 +4,11 @@ Read this first, then `CLAUDE.md`. The step list was `ADS-SOCIAL-2026-12-28.md`,
 
 ## 1. What is live
 
-- Everything of pull request 833: one offer system, owner pages, order protection, customer form, Telegram bot, ads and social media (built, switched off), one version per store, "In sync with Taager". Merged after it: 840, 842 to 849, 851, 852 (840 to 850 are fixes found on the real database).
+- Everything of pull request 833: one offer system, owner pages, order protection, customer form, Telegram bot, ads and social media (built, switched off), one version per store, "In sync with Taager". Merged after it: 840, 842 to 849, 851 to 854 (840 to 850 are fixes found on the real database).
 - Telegram is connected, the customer form and the robot check work, "Decide waiting orders for me" is on. A summary goes out only on days with an order, a customer message or a problem.
 - Never sold: hemp, hashish, cannabis, CBD in every store. A product whose first picture was not approved is hidden, however it comes back.
 - **Off, as before:** ordering, indexing, ads, posts, paid AI. Every money amount is empty.
-- Database 247 MB (limit of 500; stop at 350). Hand-made backup: run 52574615556, 29 Dec 17:26 UTC, before the last database changes. The nightly backup runs too.
+- Database 252 MB (limit of 500; stop at 350). Last hand-made backup: run 52581622081, 29 Dec 18:05 UTC, before the faster refresh. The nightly backup runs too.
 
 ## 2. The first full sync (29 December, 12:21 to 16:19 UTC) and the fault in it
 
@@ -46,9 +46,9 @@ All products of the five stores were stored (sa 4,408, ae 331, om 288, eg 1,119,
 
 The daily-offers calculation is not the cause. When something else works at the same time the refresh gets far slower: on 29 December one reached the two-minute limit (15:12 UTC, during the sync; the next minute did it) and one took 85 seconds (17:35 UTC, during two tests).
 
-**The fix, prepared and NOT applied.** The question is asked once per refresh and the answer kept for that refresh only, and the highest price is worked out in one step. Orders, the owner page and the nightly steps still get a new answer each time. It is migration `20261231200000_refresh_once.sql`, on its own branch in a draft pull request marked ON HOLD, not on main.
+**The fix, LIVE since 29 December, 18:15 UTC (owner's yes).** The question is asked once per refresh and the answer kept for that refresh only, and the highest price is worked out in one step. Orders, the owner page and the nightly steps still get a new answer each time. It is migration `20261231200000_refresh_once.sql` (pull request 854, Staging SQL run 52583410719). To undo it: `undo-refresh-once-2026-12-29.sql` in this folder.
 
-**Proof on the real database** (`docs/refresh-once-proof-test.sql`, Staging SQL runs 52577799136 and 52578009813; everything undone). Cards, pages, offers, daily offers, colours, moved addresses, the reason of every hidden product and Taager's highest price of every product were exactly the same in all five stores, both times. Milliseconds:
+**Proof on the real database before it was applied** (a test that undid itself, Staging SQL runs 52577799136 and 52578009813; everything undone). Cards, pages, offers, daily offers, colours, moved addresses, the reason of every hidden product and Taager's highest price of every product were exactly the same in all five stores, both times. Milliseconds:
 
 | Store | Run 1: today | with the fix | Run 2: today | with the fix |
 |---|---|---|---|---|
@@ -59,7 +59,20 @@ The daily-offers calculation is not the cause. When something else works at the 
 | Iraq | 2,697 | 1,001 | 2,707 | 1,203 |
 | All five | 19,892 | 10,820 | 21,925 | 8,855 |
 
-**When the owner says yes:** backup by hand, merge the draft, apply the migration (never 03:15 to 04:05 UTC), compare `public_snapshot.build_ms` for an hour. `20261231160000` (refresh every 20 minutes) stays on hold: it needs its own yes afterwards. What is left in Saudi Arabia is mostly reading Taager's quantity prices (0.5 s), which is older than part C.
+**After applying.** The copies made at 18:05 UTC (old way) and 18:15 UTC (new way) were compared: products, offers, daily offers, pages, moved addresses, the hidden reasons and Taager's highest price of every product are exactly the same in all five stores. The real times, in milliseconds:
+
+| Store | Before (18:05 UTC) | After (18:15 UTC) | After (19:14 UTC, ordinary hourly refresh) |
+|---|---|---|---|
+| Saudi Arabia | 13,435 | 7,650 | 7,819 |
+| UAE | 1,373 | 2,879 | 1,687 |
+| Oman | 1,503 | 941 | 806 |
+| Egypt | 3,369 | 2,294 | 2,267 |
+| Iraq | 2,576 | 1,859 | 1,863 |
+| All five | 22,256 | 15,623 | 14,442 |
+
+About a third faster, and the same content again at 19:14. The UAE is not faster: it is refreshed first in every run, so it probably pays for the start of the run (not proven). No error in the database log since the change.
+
+Step 11 (`20261231160000`, refresh every 20 minutes) stays on hold (owner, 29 December). What is left in Saudi Arabia is mostly reading Taager's quantity prices (0.5 s), which is older than part C.
 
 ## 5. Rules learned
 
@@ -80,14 +93,30 @@ The daily-offers calculation is not the cause. When something else works at the 
 
 **For the next session**
 8. After the nightly run of 30 December: the price audit must show no `profit_under_floor` for a flexible product; integrity, pictures and look-alikes must show 0 in all stores.
-9. "In sync" says no in four stores because of list differences: UAE 12, Oman 24, Egypt 224, Iraq 59. Nearly all are products whose own Taager page shows a quantity or second-product price while Taager's list page does not name them; Egypt also has 32 products whose list price is not their page price. No customer price uses these discounts while "Taager discounts proven" is off. Look at a sample and decide which side is right.
+9. "In sync" says no in all five stores because of list differences: Saudi Arabia 119 (counted since its lists are stored, 18:41 UTC), UAE 12, Oman 24, Egypt 224, Iraq 59. Nearly all are products whose own Taager page shows a quantity or second-product price while Taager's list page does not name them; Egypt also has 32 products whose list price is not their page price. No customer price uses these discounts while "Taager discounts proven" is off. Look at a sample and decide which side is right.
 10. Old market evidence (`stale_evidence`): sa 58, ae 12, om 1, eg 23, iq 3. Duet's check comes before ads.
 11. 11 products show another section than their build names: ae 16887; om 21245, 15992, 11593; sa 12952, 12307, 17612, 7957, 16364; iq 20861, 20798. The shown section is the one a session confirmed.
 12. Hidden until a picture is approved: sa 15012. Off the store by decision: sa 21359. Missing from Taager's list: ae 22957, om 21469, sa 23016. Out of stock: sa 18594.
 13. Quantity offers and sets are made with the store's standard cost of refused orders, the audit uses the measured one. No flag so far; same small difference as fix 1.
 14. Two SQL tests are not in CI because they need sign-in rights: `commercial-review-concurrency`, `assistant-budget`.
-15. **Tomorrow, a new session merges** 835 (helper and desk), 836 (only Taager's offers) and 838 (safety net 2), together with the three branches for smart pricing, the one-step order and tracking. 834 (videos) waits until videos restart. This session did not look at those three branches: find them and their state first. `20261229112000` stays left out.
+15. **Tomorrow, a new session merges** 835 (helper and desk), 836 (only Taager's offers) and 838 (safety net 2), together with the three branches of the table below. 834 (videos) waits until videos restart. `20261229112000` stays left out.
 16. "In sync" itself needs 17 to 20 seconds for a busy store; it runs once an hour per store. The refresh fix makes part of it faster; measure again after it.
+
+**The branches for tomorrow, compared with main on 29 December** (all under `claude/`; read only, nothing merged):
+
+| Branch | Migrations | Conflicts with main |
+|---|---|---|
+| `keen-pasteur-xrvoly` (835, helper and desk) | 20270103090000 | CI list, CLAUDE.md |
+| `taager-only-offers-2027-01-02` (836) | 20270102090000 to 094000 | CI list, CLAUDE.md, `sim-db.ts`, `daily-offers.test.tsx`, `price-audit.ts`, `learn/daily.ts` |
+| `safety-net-br2uit` (838) | 20270107090000 to 093000 | `product-page-status-test.sql`, `ads-month-sim.ts`, `sim-db.ts`, `one-change-sim.ts` |
+| `modest-fermat-g2jm13` (smart pricing, no pull request) | the five of 836, and 20270104090000 | the same as 836 |
+| `upbeat-goldberg-lwxueb` (one-step order, no pull request) | 20270105100000 | none |
+| `peaceful-bell-ifefvr` (tracking, no pull request) | 20270106090000 to 092000 | none |
+
+- Smart pricing already contains 836: merge 836 first. The migration numbers give the order: 836, 835, smart pricing, one-step order, tracking, 838.
+- In `price-audit.ts` and `learn/daily.ts` keep both sides: this session's fix 1 (section 3) and theirs.
+- 836, smart pricing and 838 change `brain_listing_state_base`, and 838 also `public_snapshot_refresh`, piece by piece in the live text, so the faster refresh stays. After each, compare the stores again as in section 4 and watch `public_snapshot.build_ms`.
+- Each database step needs a hand-made backup first; never 03:15 to 04:05 UTC. The branches may have moved since: look again.
 
 **Not proven:** a real order reaching Taager; Taager applying its quantity prices, second-product prices or delivery fee; ads and posts on real accounts; the red box of v13 on the real taager.com (tested against a pretend one).
 
