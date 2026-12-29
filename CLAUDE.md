@@ -44,6 +44,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Only Taager's offers | LIVE since 29 Dec 2026 (`docs/handoff/TAAGER-ONLY-OFFERS-2027-01-02.md`). NOT applied, and never without the owner's yes: the three files in `docs/handoff/after-2027-01-02/` |
 | Support cases, returns, refunds, the owner's desk | Merged 29 Dec 2026 (`docs/handoff/SUPPORT-2026-12-28.md`, section 6). The customer form decides whether the helper opens a case; the e-mail copy stays OFF |
 | Smart pricing (built 28 Dec 2026) | OFF in every store (`store_smart_pricing`), migration `20270104090000` applied 29 Dec. Not written yet, so it must stay off: hiding a product the rule cannot price, the cart's choice (`closeTheGap`), the two controls in `/admin` (`docs/handoff/SMART-PRICING.md`, section 5) |
+| One-step order: form on the product page, thank-you steps, rating (28 Dec 2026) | OFF in every store: `ONE_STEP_ORDER` in `src/lib/store/one-step-order.ts`; `docs/handoff/ONE-STEP-ORDER.md` |
 | Refresh every 20 minutes, migration `20261231160000_snapshot_timing_back.sql` | **ON HOLD, NOT APPLIED (owner, 29 Dec 2026, said again that evening).** The file is on main; never apply it without the owner's yes. An unchanged store is refreshed every 60 minutes; a change still shows within a minute or two. The faster refresh (`20261231200000_refresh_once.sql`) is live since 29 Dec (`docs/handoff/SESSION-24.md`, section 4) |
 
 To resume the paid API when the owner says so: jobs 4, 8, 9 on; `brain_settings.daily_budget_microusd` back to $10 per
@@ -258,6 +259,9 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Ads and social media (28 Dec 2026): ad rule, money limits, tests, videos, posts | `_shared/pricing/ad-rule.ts`, `_shared/ads/`, `yawmiyati-ads` (deployed by hand: workflow "Deploy ads function"), migrations `20261231150000`-`159000`, `Owner{Ads,AdTables}.tsx`; after any change run `scripts/ads-month-sim.ts` (a pretend month: the limit is never passed); stops never wait for a price check: two clocks, `ads_tick` (stops) and `ads_checks` (prices, one store a minute), migration `20261231170000`, test `ads-stops-first`; Creatify steps in `docs/handoff/ADS-CREATIFY.md` |
 | Support cases, returns, refunds, the owner's desk (28 Dec 2026) | migration `20270103090000`, `support-flow.ts`, `assistant-{dialect,conversation}.ts`, `customer-language.ts`, `OwnerDesk.tsx`, `_shared/channel/cases.ts`; every order state, refund flow, Taager's open questions and steps in `docs/handoff/SUPPORT-2026-12-28.md`; after any change to the helper, orders or cases run `scripts/support-eval.ts` (315 talks, 0 untrue, 0 unsafe) and `scripts/order-journey-sim.ts` (100 pretend orders) |
 | Smart pricing | `_shared/pricing/{smart,cart-closer}.ts`, `scripts/smart-pricing-sim.ts` (200,000 baskets; `--input` takes the private answer of `scripts/smart-pricing-export.sql`) |
+| Sending an order from the browser: the order page and the one-step form share it | `src/lib/store/use-order-send.ts` |
+| Ratings of delivered orders (shown nowhere) | `order_ratings`, `public_rate_order`, `docs/order-ratings-test.sql` |
+| Weak points of the pages ads land on | `scripts/best-pages.ts` |
 | Dollars the owner sees, and ad decisions | `reporting_rates` (Settings), never `MARKETS.perUsd`, which belongs to prices and floors |
 | Older owner page, unlinked fallback `/admin/details` | `src/routes/admin_.details.tsx`, the other files of `src/components/owner/` |
 | Taager's changes and deals (27 Dec 2026; draft, off until its steps are done) | `taager_changes`, `taager_places`, `brain_deals` (migrations `20261231120000`-`122000`), `_shared/brain/deal-list.ts`, `_shared/learn/after-sync.ts`; tested by `scripts/taager-deals-sim.ts` and `scripts/taager-sync-qa.cjs`; steps in `docs/handoff/TAAGER-DEALS-2026-12-27.md` |
@@ -299,6 +303,6 @@ own GitHub build.
 
 ## 6. What blocks launch
 
-The owner's G1 test (a real order through each store's connector site to Taager), proof that Taager applies its
+The owner's G1 test (a real order through each store's connector site to Taager; type a second phone in the one-step form and check that Taager shows it), proof that Taager applies its
 quantity prices and its own delivery fee to our orders, then the owner's switches: ordering on,
 indexing on. Not built on purpose until then: order tracking, verified reviews, live checkout analytics checks.
