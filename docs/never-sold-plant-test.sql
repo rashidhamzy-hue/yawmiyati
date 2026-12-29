@@ -2,7 +2,7 @@
 begin;
 do $$
 declare t text; res jsonb; a uuid; b uuid; w text; v jsonb; m text := '11111111-2222-3333-4444-555555555557.jpg'; g text := '21111111-2222-3333-4444-555555555557.jpg';
-  page jsonb := '{"title":"مرطبان تجربة الزمرد السابع","subtitle":"","description":"وصف المنتج.","bullets":["نقطة"],"specs":[],"faq":[],"seo":{"slug":"hair-care-oil-nsp"}}'; set_page jsonb;
+  v_page jsonb := '{"title":"مرطبان تجربة الزمرد السابع","subtitle":"","description":"وصف المنتج.","bullets":["نقطة"],"specs":[],"faq":[],"seo":{"slug":"hair-care-oil-nsp"}}'; set_page jsonb;
 begin
   -- The words, the same cases as src/test/brain-core.test.ts.
   foreach t in array array['Afghan Hemp & Rosemary Hair Growth Elixir', 'زيت الحشيش الأفغاني للشعر', 'زيت الحشيشة الأفغانية', 'كريم بزيت القنّب', 'CBD oil 30ml', 'Cannabis seed cream', 'زيت كانابيس', 'ماريجوانا', 'Hashish oil', repeat('وصف طويل ', 300) || 'زيت الحشيش', '{"d": "a\nhemp"}'] loop
@@ -13,7 +13,7 @@ begin
   insert into public.taager_catalog(market, sku, product_id, variant_id, item_type, name, listing, detail, financials)
   select 'ae', x.sku, x.id, 0, x.kind, 'emerald trial jar seven', '{}', jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array('https://media.taager.com/' || m, 'https://media.taager.com/' || g), 'bundleItems', x.items)), '{"price":60,"originalPrice":40,"profit":20}'
     from (values ('NSPL0001', 900000941, 'product', null::jsonb), ('NSPL0002', 900000942, 'product', null), ('NSPL0003', 900000943, 'product', null)) x(sku, id, kind, items);
-  res := public.brain_publish_prepared('ae', jsonb_build_array(jsonb_build_object('product_id', 900000941, 'variation_id', 0, 'price_minor', 7900, 'category', 'beauty', 'content', page, 'pictures', jsonb_build_array(jsonb_build_object('id', m, 'alt', 'زجاجة زيت')))), 'test');
+  res := public.brain_publish_prepared('ae', jsonb_build_array(jsonb_build_object('product_id', 900000941, 'variation_id', 0, 'price_minor', 7900, 'category', 'beauty', 'content', v_page, 'pictures', jsonb_build_array(jsonb_build_object('id', m, 'alt', 'زجاجة زيت')))), 'test');
   select listing_id into a from public.brain_listings where store_code = 'ae' and sku = 'NSPL0001';
   if a is null then raise exception 'the test product is not on the store: %', res; end if;
   update public.stores set catalog_release_enabled = true where code = 'ae';
@@ -42,9 +42,9 @@ begin
   -- A publish: the word in Taager's text, in our page, or in a piece of a set.
   update public.taager_catalog set name = 'CBD drops' where market = 'ae' and sku = 'NSPL0002';
   update public.taager_catalog set item_type = 'bundle', detail = jsonb_set(detail, '{variant,bundleItems}', '[{"sku": "NSPL0002", "quantity": 1, "name": "drops"}, {"sku": "NSPL0009", "quantity": 1, "name": "comb"}]') where market = 'ae' and sku = 'NSPL0003';
-  set_page := jsonb_set(jsonb_set(page, '{title}', '"صندوق تجربة المرجان التاسع"'), '{seo,slug}', '"drops-comb-nsp"');
+  set_page := jsonb_set(jsonb_set(v_page, '{title}', '"صندوق تجربة المرجان التاسع"'), '{seo,slug}', '"drops-comb-nsp"');
   res := public.brain_publish_prepared('ae', jsonb_build_array(
-    jsonb_build_object('product_id', 900000942, 'variation_id', 0, 'price_minor', 7900, 'category', 'beauty', 'content', jsonb_set(jsonb_set(page, '{title}', '"قارورة تجربة الياقوت الثامن"'), '{seo,slug}', '"drops-nsp"'), 'pictures', jsonb_build_array(jsonb_build_object('id', m, 'alt', 'زجاجة قطرات'))),
+    jsonb_build_object('product_id', 900000942, 'variation_id', 0, 'price_minor', 7900, 'category', 'beauty', 'content', jsonb_set(jsonb_set(v_page, '{title}', '"قارورة تجربة الياقوت الثامن"'), '{seo,slug}', '"drops-nsp"'), 'pictures', jsonb_build_array(jsonb_build_object('id', m, 'alt', 'زجاجة قطرات'))),
     jsonb_build_object('product_id', 900000943, 'variation_id', 0, 'price_minor', 7900, 'category', 'beauty', 'content', set_page, 'pictures', jsonb_build_array(jsonb_build_object('id', g, 'alt', 'طقم قطرات مع مشط')))), 'test');
   if exists (select 1 from public.brain_listing_state('ae') s where s.sku in ('NSPL0002', 'NSPL0003') and s.hidden_reason is null) then raise exception 'published: %', res; end if;
   if (select count(*) from public.brain_listings where store_code = 'ae' and sku in ('NSPL0002', 'NSPL0003') and paused->>'kind' = 'retired') <> 2 then raise exception 'not refused by this rule: %', res; end if;
