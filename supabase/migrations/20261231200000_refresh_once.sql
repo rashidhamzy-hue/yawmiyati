@@ -1,4 +1,4 @@
--- ON HOLD: DO NOT APPLY WITHOUT THE OWNER'S YES (29 Dec 2026). A faster store refresh with exactly the same result.
+-- 29 December 2026 (the owner said yes that evening): a faster store refresh with exactly the same result.
 -- Proven on the real database on 29 Dec 2026 by docs/refresh-once-proof-test.sql (made, measured, undone; Staging SQL runs 52577799136 and 52578009813). This pull request removes
 -- that test, because it makes the same change again. Times and steps: docs/handoff/SESSION-24.md, section 4.
 -- (1) Taager's highest price, worked out in one step. It asked another function twice for every product, which was the slowest new check since 29 December.
@@ -52,3 +52,5 @@ end $b$$q$;
   end loop;
   execute d;
 end $fix$;
+-- Every store's copy is renewed once with it, so the result can be compared with the copy made before.
+insert into public.public_snapshot_changes(soft, store_code) select false, code from public.stores where catalog_release_enabled;
