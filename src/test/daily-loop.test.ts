@@ -109,7 +109,7 @@ describe("the brain's daily loop",()=>{
    rpc:async(fn:string,args:any)=>fn==="store_check_core"?new Promise(()=>{}):ask(fn,args)} as unknown as Db;
   const r=await runDaily(deps(slow,{lateChecksMs:60}));
   expect(r.steps["store_check"]).toMatch(/^failed: .*no time left/);
-  expect(saved.brief.notes.join(" ")).toMatch(/store_check failed/);
+  expect(saved.brief.health.notes.join(" ")).toMatch(/store_check failed/);
   expect(health[0].ok).toBe(false);
  });
  it("leaves a live step of the ladder alone and takes the old 4-piece deal off (26 Dec 2026)",async()=>{
