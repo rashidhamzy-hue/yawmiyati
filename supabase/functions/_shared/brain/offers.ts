@@ -8,6 +8,7 @@
 // Pure functions, integer minor units, no I/O. Shared by /admin (proposals), the nightly step and tests.
 import { floorMinor, netPerDelivered, profitDelivered, undeliveredCostPerDelivered } from "./economics.ts";
 import { quantityLadder } from "../pricing/ladder.ts";
+import type { SmartRole } from "../pricing/smart.ts";
 import { boughtInSeveral } from "../pricing/quantity-type.ts";
 import { FREE_DELIVERY_FROM, ORDER_MIN_MARGIN_BPS, hasFreeDelivery } from "../pricing/offer-rules.ts";
 import { minorToUsd, worstDeliveryFee, type MarketFacts } from "./markets.ts";
@@ -24,6 +25,8 @@ export type OfferListing = {
   second_price_minor?: number | null; second_cost_minor?: number | null;
   /** Off the shelves only because it earns little alone: it may be a second product, never a main one, and has no offer of its own. */
   thin?: boolean;
+  /** Smart pricing: an add-on is never the main product of a pair, and may have quantity prices although one piece earns little. */
+  role?: SmartRole | null;
   /** Where our price sits against other shops, from the brain's research (cheaper / matched / dearer / unknown). */
   positioning?: string | null;
   /** Taager's own packs of this product folded into its card ("N for X", shipped as the pack's SKU), cheaper than N singles. */
@@ -99,13 +102,13 @@ export const taagerTier = (l: Pick<OfferListing, "tiers" | "cost_minor">, quanti
  */
 export function ladderProposals(listings: OfferListing[], m: MarketFacts, keep: ReadonlySet<string> = new Set(), delivered?: boolean): QuantityProposal[] {
   return listings.flatMap((l): QuantityProposal[] => {
-    if (keep.has(l.listing_id) || l.is_bundle || l.thin || !boughtInSeveral(m.code, l.title, l.price_minor)) return [];
+    if (keep.has(l.listing_id) || l.is_bundle || (l.thin && !(m.smart && l.role === "add_on")) || !boughtInSeveral(m.code, l.title, l.price_minor)) return [];
     const tiers = l.tiers ?? [];
     const net = (price: number, cost: number, floor: number | null) => netPerDelivered(price, { cost_minor: cost, floor_minor: floor }, m, m.defaultDeliveryRateBps);
     const full = (quantity: number, price: number) => net(price, worstQuantityCost(l.cost_minor, quantity, tiers), null);
     const profit = (quantity: number, price: number) => { const t = taagerTier(l, quantity); return quantity === 1 || !t ? net(price, l.cost_minor * quantity, quantity === 1 ? l.floor_minor : null) : net(price, t.cost_minor, t.price_minor); };
     const { steps } = quantityLadder({ market: m.code, price_minor: l.price_minor, delivered, featured: true, singles_only: dearerTier(l.cost_minor, tiers), packs: l.packs,
-      minimum: (quantity) => taagerTier(l, quantity)?.price_minor ?? null, profit, safe: (quantity, price) => full(quantity, price) >= deliveryPart(price, m), floor_minor: floorMinor(m) });
+      minimum: (quantity) => taagerTier(l, quantity)?.price_minor ?? null, profit, safe: (quantity, price) => full(quantity, price) >= deliveryPart(price, m), floor_minor: floorMinor(m), order_only: m.smart === true });
     const single = profit(1, l.price_minor);
     return steps.map((s) => {
       const at = profit(s.quantity, s.price_minor), worst = full(s.quantity, s.price_minor);
@@ -131,9 +134,10 @@ export function freeDeliveryPlan(m: MarketFacts, thinnest: { margin_bps: number;
   return { kind: "free_delivery", threshold_minor: planned, planned_minor: planned, thinnest_margin_bps: bps, thinnest_title: under ? thinnest?.title ?? null : null, under_share: under };
 }
 
-export function proposeOffers(args: { market: MarketFacts; listings: OfferListing[]; proven?: boolean; trust?: Partial<OfferTrust>; keepPairs?: ReadonlySet<string>; weakPairs?: ReadonlySet<string>; pairResults?: Readonly<Record<string, number>>;
+export function proposeOffers(args: { market: MarketFacts; listings: OfferListing[]; proven?: boolean; trust?: Partial<OfferTrust>; keepPairs?: ReadonlySet<string>;
+  /** Smart pricing: products whose price or role changed tonight. Only one thing changes per product, so no offer is worked out for them. */ changed?: ReadonlySet<string>; weakPairs?: ReadonlySet<string>; pairResults?: Readonly<Record<string, number>>;
   thinnest?: { margin_bps: number; title?: string | null } | null }): OfferProposals {
-  const { market: m, listings, trust } = args;
+  const { market: m, trust } = args, listings = m.smart && args.changed?.size ? args.listings.filter((l) => !args.changed!.has(l.listing_id)) : args.listings;
   // A kind that does not count is not proposed at all: there is no second price for it.
   const quantity = trust?.quantity === false ? [] : ladderProposals(listings, m, args.keepPairs);
   const pairs = trust?.second_product === false ? [] : pairProposals(listings, m, { weak: args.weakPairs, results: args.pairResults });
