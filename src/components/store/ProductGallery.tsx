@@ -19,8 +19,9 @@ type Slide={type:"image";id:string;alt:string}|{type:"video";id:string}|{type:"l
 /** `count`: the pieces she has chosen. Above one, the photos show a gold «3 قطع» badge, so a photo of one jar never
  * stands alone beside an order for three (owner, 5 Dec 2026: the Afghan cream's 3-jar pack). */
 /** `compact`: the product page; on a short phone screen the frame is 4:3 so the title and the price stay on the first screen. */
+/** `nearVideo`: the video's first bytes are asked for when its slide comes into view (one-step-order.ts), so her tap starts it at once. It still never starts by itself, and with "save data" on it waits for the tap. */
 /** `lead`: a first slide drawn by the page (a set's cover of all its pieces), with the picture ids its thumbnail shows. */
-export function ProductGallery({market,images,videos,count=1,lead,compact=false}:{market:MarketCode;images:{id:string;alt:string}[];videos:string[];count?:number;compact?:boolean;lead?:{node:ReactNode;label:string;thumbs:string[]}}){
+export function ProductGallery({market,images,videos,count=1,lead,compact=false,nearVideo=false}:{market:MarketCode;images:{id:string;alt:string}[];videos:string[];count?:number;compact?:boolean;nearVideo?:boolean;lead?:{node:ReactNode;label:string;thumbs:string[]}}){
  const copy=shopCopy(market);
  // The first video sits right after the first picture, where shoppers look for it.
  const slides:Slide[]=[...(lead?[{type:"lead" as const,id:"lead"}]:[]),...images.slice(0,1).map(i=>({type:"image" as const,...i})),...videos.slice(0,1).map(id=>({type:"video" as const,id})),...images.slice(1).map(i=>({type:"image" as const,...i})),...videos.slice(1,2).map(id=>({type:"video" as const,id}))];
@@ -43,7 +44,8 @@ export function ProductGallery({market,images,videos,count=1,lead,compact=false}
   <div className="relative overflow-hidden rounded-media bg-surface">
    <div ref={strip} onScroll={onScroll} onKeyDown={slides.length>1?onKey:undefined} tabIndex={slides.length>1?0:undefined} role="group" aria-roledescription="carousel" aria-label={copy.gallery} className="flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
     {slides.map((s,i)=><div key={s.type+s.id} role="group" aria-roledescription="slide" className={"ym-gallery-frame relative w-full flex-none snap-center"+(compact?" ym-gallery-short":"")} aria-label={name(s,i)}>
-     {s.type==="lead"?lead!.node:s.type==="image"
+     {nearVideo&&s.type==="video"?<NearVideo id={s.id} poster={poster} label={copy.watchVideo}/>
+      :s.type==="lead"?lead!.node:s.type==="image"
       ?<>
         {/* A tap on the picture enlarges it; the button in the corner does the same for the keyboard and a screen reader. */}
         <img src={productMediaPath(s.id)} srcSet={productMediaSrcSet(s.id)} sizes={PRODUCT_GALLERY_SIZES} alt={s.alt} width={800} height={800} {...(i===0?{fetchPriority:"high" as const}:{loading:"lazy" as const,decoding:"async" as const})} onClick={()=>openZoom({id:s.id,alt:s.alt})} className="h-full w-full cursor-zoom-in object-contain"/>
@@ -53,10 +55,7 @@ export function ProductGallery({market,images,videos,count=1,lead,compact=false}
        // Only after her tap: nothing of the video is requested before, and it never starts by itself.
        ?<video controls autoPlay playsInline preload="metadata" poster={poster} className="h-full w-full bg-photo-scrim object-contain"><source src={productVideoPath(s.id)} type="video/mp4"/></video>
        :<button type="button" onClick={()=>setPlaying(s.id)} aria-label={copy.watchVideo} className="group relative block h-full w-full overflow-hidden">
-         {/* The cover must not read as the first photo a second time (owner, 27 Dec 2026): the photo is only a blurred, dark
-             ground, and the words say it is a video. */}
-         {poster&&<img src={poster} alt="" width={360} height={360} loading="lazy" decoding="async" className="h-full w-full scale-110 object-cover blur-md"/>}
-         <span className="absolute inset-0 grid place-items-center bg-photo-scrim/65" data-video-cover=""><span className="flex flex-col items-center gap-3"><span className="grid h-16 w-16 place-items-center rounded-full bg-card text-foreground shadow-lift transition-transform group-hover:scale-105"><Play className="ms-1 h-7 w-7" fill="currentColor" aria-hidden="true"/></span><span className="text-sm font-bold text-photo-foreground" aria-hidden="true">{copy.watchVideo}</span></span></span>
+         <VideoCover poster={poster} label={copy.watchVideo}/>
         </button>}
     </div>)}
    </div>
@@ -74,6 +73,27 @@ export function ProductGallery({market,images,videos,count=1,lead,compact=false}
     </button>)}
   </div>}
   {zoom&&<EnlargedPhoto photo={zoom} label={copy.enlargePhoto} close={copy.closePhoto} onClose={closeZoom}/>}
+ </div>;
+}
+/** The cover must not read as the first photo a second time (owner, 27 Dec 2026): the photo is only a blurred, dark ground, and the words say it is a video. */
+const VideoCover=({poster,label}:{poster:string|undefined;label:string})=><>
+ {poster&&<img src={poster} alt="" width={360} height={360} loading="lazy" decoding="async" className="h-full w-full scale-110 object-cover blur-md"/>}
+ <span className="absolute inset-0 grid place-items-center bg-photo-scrim/65" data-video-cover=""><span className="flex flex-col items-center gap-3"><span className="grid h-16 w-16 place-items-center rounded-full bg-card text-foreground shadow-lift transition-transform group-hover:scale-105"><Play className="ms-1 h-7 w-7" fill="currentColor" aria-hidden="true"/></span><span className="text-sm font-bold text-photo-foreground" aria-hidden="true">{label}</span></span></span>
+</>;
+/** A video whose beginning is read once its slide is about to be seen, and which plays only after her tap. */
+function NearVideo({id,poster,label}:{id:string;poster:string|undefined;label:string}){
+ const box=useRef<HTMLDivElement>(null),video=useRef<HTMLVideoElement>(null),[near,setNear]=useState(false),[on,setOn]=useState(false);
+ useEffect(()=>{
+  const el=box.current,saving=(navigator as Navigator&{connection?:{saveData?:boolean}}).connection?.saveData;
+  if(!el||saving||typeof IntersectionObserver==="undefined")return;
+  const io=new IntersectionObserver(entries=>{if(entries.some(e=>e.isIntersecting)){setNear(true);io.disconnect();}},{threshold:0.05});
+  io.observe(el);return()=>io.disconnect();
+ },[]);
+ // The element is already there when she taps (a phone starts sound only inside the tap itself); otherwise it starts as it arrives.
+ const play=()=>{setOn(true);void video.current?.play?.()?.catch?.(()=>undefined);};
+ return <div ref={box} className="relative h-full w-full overflow-hidden" data-near-video={near?"":undefined}>
+  {(near||on)&&<video ref={video} controls={on} autoPlay={on} playsInline preload="metadata" tabIndex={on?0:-1} className="absolute inset-0 h-full w-full bg-photo-scrim object-contain" {...(poster?{poster}:{})}><source src={productVideoPath(id)} type="video/mp4"/></video>}
+  {!on&&<button type="button" onClick={play} aria-label={label} className="group relative block h-full w-full overflow-hidden"><VideoCover poster={poster} label={label}/></button>}
  </div>;
 }
 /** The enlarged picture: drawn only once she asks for it, so the page carries nothing of it before. */

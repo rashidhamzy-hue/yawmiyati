@@ -1,3 +1,4 @@
+import {oneStepOn} from "@/lib/store/one-step-order";
 import {pageCopy} from "@/lib/store/page-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {StoreFrame} from "./StoreChrome";
@@ -30,7 +31,7 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
  const base=infoPage(market,topic),pc=pageCopy(market);
  // Privacy: what is kept about phone numbers for order confirmation (a one-way code and a count, nothing else), in the market's own words.
  const orderCopy=shopCopy(market);
- const page=topic==="privacy"?{...base,groups:[...base.groups,[orderCopy.privacyOrdersTitle,orderCopy.privacyOrdersText] as const]}:base;
+ const page=topic==="privacy"?{...base,groups:[...base.groups,[orderCopy.privacyOrdersTitle,orderCopy.privacyOrdersText+(oneStepOn(market)?" "+orderCopy.privacyOneStep:"")] as const]}:base;
  const eyebrow={help:pc.helpEyebrow,privacy:pc.privacyEyebrow,terms:pc.termsEyebrow,"shipping-returns":pc.shippingEyebrow}[topic];
  const path="/"+market;
  const sections=page.groups;

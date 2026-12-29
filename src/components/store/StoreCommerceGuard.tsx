@@ -17,6 +17,10 @@ import {fetchOrderStatus,orderKey,orderNumberOf,type OrderStatusAnswer} from "@/
 import {OrderStatusTimeline} from "./OrderStatusTimeline";
 import {OrderLookupForm} from "./OrderLookupForm";
 import {Crumbs,Notice} from "./PageParts";
+import {oneStepOn} from "@/lib/store/one-step-order";
+// The one-step order's thank-you lines and rating (one-step-order.ts, off): downloaded only where they are drawn.
+const OrderNext=lazy(()=>import("./OrderNext"));
+const OrderRating=lazy(()=>import("./OrderRating"));
 const OfferCartPage=lazy(()=>import("@/components/preview/OfferCartPage").then(m=>({default:m.OfferCartPage})));
 const ShopCartPage=lazy(()=>import("./ShopCartPage").then(m=>({default:m.ShopCartPage})));
 // As tall as the screen (3 Dec: a short skeleton put the footer on screen; when the cart arrived the footer jumped down,
@@ -36,9 +40,11 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  const [tracked,setTracked]=useState<OrderStatusAnswer|null>(null);
  // The order number in the address, when it is one of this store's: the look-up form starts with it.
  const [addressNumber,setAddressNumber]=useState("");
+ // The id only this browser holds: a delivered order is rated with it (OrderRating).
+ const [rateKey,setRateKey]=useState<string|null>(null);
  useEffect(()=>{
   if(type==="order"){const id=decodeURIComponent(window.location.pathname.split("/").filter(Boolean).pop()??"");setPlaced(placedOrder(market,id));
-   const number=orderNumberOf(market,id),key=number?orderKey(market,number):null;setAddressNumber(number??"");
+   const number=orderNumberOf(market,id),key=number?orderKey(market,number):null;setAddressNumber(number??"");setRateKey(key);
    let live=true;
    // Any other device: the order number and the phone the order was placed with (OrderLookupForm). Offered only in a
    // store whose order submission is on: while it is off no order exists, and a form that can find nothing is not shown.
@@ -76,13 +82,15 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
       <p className="text-sm text-muted-foreground">{shop.orderNumberLabel}</p><p className="mt-1 font-display text-2xl font-extrabold tracking-wide"><bdi dir="ltr">{placed.order_number}</bdi></p>
       <p className="mt-3 flex items-baseline justify-between gap-3 border-t border-border pt-3 text-sm"><span>{shop.totalAtDoor}</span><span className="ym-price text-lg">{formatPrice(BigInt(placed.total_minor),market)}</span></p>
       <p className="mt-1 text-xs leading-6 text-muted-foreground" data-safe-pay="">{shop.orderSafePay}</p>
-      <p className="mt-3 text-sm leading-7">{placed.next==="review"?shop.orderUnderReview:shop.orderThanksBody}</p>
+      {oneStepOn(market)?<Suspense fallback={<div className="mt-3 min-h-40"/>}><OrderNext market={market} review={placed.next==="review"}/></Suspense>
+       :<p className="mt-3 text-sm leading-7">{placed.next==="review"?shop.orderUnderReview:shop.orderThanksBody}</p>}
       <p className="mt-1 text-xs leading-6 text-muted-foreground">{shop.orderKeepNumber}</p>
       {/* Owner only: this tab placed an owner test order. A shopper never sees this line. */}
       {placed.test&&<Notice tone="owner" className="mt-3" data-owner-test-order="">{shop.ownerTestPlaced}</Notice>}
      </div>}
      {/* The steps the order site reported. Right after ordering, the thank-you above already says "placed". */}
      {type==="order"&&tracked&&!(placed&&tracked.status==="placed")&&<OrderStatusTimeline market={market} order={tracked} numbered={!placed}/>}
+     {type==="order"&&tracked?.status==="delivered"&&rateKey&&oneStepOn(market)&&<Suspense fallback={null}><OrderRating market={market} orderNumber={tracked.order_number} eventId={rateKey}/></Suspense>}
      {/* The "not open yet" line is for a market whose order submission is still switched off. */}
      {!placed&&!tracked&&(type==="order"||!checkoutOn)&&<p className="mt-3 text-sm leading-7 text-muted-foreground sm:mt-5 sm:text-base sm:leading-8">{type==="order"?copy.tracking:copy.preCheckoutNotice}</p>}
      {type==="order"&&checkoutOn&&!placed&&!tracked&&<OrderLookupForm market={market} initialNumber={addressNumber} key={addressNumber}/>}
