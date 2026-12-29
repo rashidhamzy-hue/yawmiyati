@@ -24,6 +24,8 @@ begin
  res := public.brain_publish_approved('ae', r); if (res->>'published')::int <> 2 then raise exception 'publish %', res; end if;
  perform public.brain_set_release('ae', true); update public.brain_settings set reprices_by_rules = true where store_code = 'ae';
  select listing_id into a from public.brain_listings where store_code = 'ae' and sku = 'SPA'; select listing_id into b from public.brain_listings where store_code = 'ae' and sku = 'SPB';
+ -- A session approved both first pictures: without that a product is hidden whatever it earns (rule of 29 Dec 2026).
+ update public.brain_listings set extras = extras || jsonb_build_object('main_picture_ok', media->0->>'id') where store_code = 'ae' and listing_id in (a, b);
 
  -- Off: the floors are the store's own, no role is saved, and a jump of the older rules still goes through.
  select margin_floor_minor into old_floor from public.store_commerce_facts where store_code = 'ae';
