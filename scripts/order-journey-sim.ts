@@ -36,7 +36,8 @@ const ok = (yes: unknown, what: string, seen?: unknown) => { checks++; if (!yes)
 const DAY = 86_400_000, noon0 = Date.parse(new Date().toISOString().slice(0, 10) + "T10:00:00Z"), NOW = [noon0 - DAY, noon0, noon0 + DAY].sort((a, b) => Math.abs(a - Date.now()) - Math.abs(b - Date.now()))[0]!, iso = () => new Date(NOW).toISOString();
 const timed = new Set((await sql("select proname from pg_proc where 'p_now' = any(proargnames)")).map((r) => r.proname));
 const rpcAs = (who: string | null): Rpc => async <T>(fn: string, args: Record<string, unknown>) => {
-  const all: Record<string, unknown> = { ...args, ...(timed.has(fn) ? { p_now: iso() } : {}) }, k = Object.keys(all), obj = (x: unknown) => x !== null && typeof x === "object";
+  // The linking code lives ten real minutes, so linking is told the real time: from 22:00 to 10:00 UTC the pretend noon is still ahead.
+  const all: Record<string, unknown> = { ...args, ...(timed.has(fn) ? { p_now: fn === "owner_channel_link" ? new Date().toISOString() : iso() } : {}) }, k = Object.keys(all), obj = (x: unknown) => x !== null && typeof x === "object";
   return db.begin(async (tx) => { if (who) await tx.unsafe("select set_config('request.jwt.claim.sub', $1, true)", [who]);
     const r = await tx.unsafe(`select to_jsonb(public.${fn}(${k.map((x, i) => `${x} => $${i + 1}${obj(all[x]) || x === "p_args" ? "::text::jsonb" : !Number.isInteger(all[x]) && typeof all[x] === "number" || x === "p_amount" || x === "p_usd" ? "::text::numeric" : ""}`).join(", ")}))::text as v`, k.map((x) => (obj(all[x]) ? JSON.stringify(all[x]) : (typeof all[x] === "number" && (!Number.isInteger(all[x]) || x === "p_amount" || x === "p_usd")) ? String(all[x]) : all[x])) as Any) as Any[]; return (r[0]?.v ? JSON.parse(r[0].v) : null) as T; }) as Promise<T>;
 };

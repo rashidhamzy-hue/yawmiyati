@@ -176,22 +176,22 @@ const ads: AdsDeps = { rpc, now: () => now, platforms: { snapchat: snapchat({ cl
 const set = (what: string, key: string, value: string) => rpcAs(OWNER)<boolean>("owner_ads_set", { p_what: what, p_key: key, p_value: value });
 
 // ---- the customers
-let orders = 0; const due = new Map<string, number>(), made: { p: P; n: number; at: number; wooed: number }[] = [], H = "b".repeat(64);
+let orders = 0; const due = new Map<string, number>(), made: { p: P; n: number; turn: number; at: number; wooed: number }[] = [], H = "b".repeat(64);
 async function customers(): Promise<void> {
   // Every day a few orders come without an ad; one in ten is refused.
   if (hourNo() === 11) for (const s of ["sa", "iq"] as const) for (let i = 0; i < 4; i++) { orders++; const p = LIST.find((x) => x.key === (s === "sa" ? "later" : "rate"))!;
     await sql("insert into public.store_orders(store_code, order_number, event_id, status, gate_action, subtotal_minor, delivery_minor, total_minor, items, phone_hash, basket_hash, source, connector_order_id, created_at) values ($1, $2, gen_random_uuid(), 'sent', 'allow', $3::bigint, 0, $3::bigint, $4::text::jsonb, md5($2) || md5($2), $5, '{}', $6::bigint, $7::timestamptz)", [s, `SIM-${orders}`, minor(s, p.price), JSON.stringify([{ sku: "ADS" + p.key, slug: "ads-" + p.key + "-" + (970000 + p.taager), title: p.name, quantity: 1, total_minor: minor(s, p.price) }]), H, 500000 + orders, iso()]);
-    await sql("insert into public.order_tracking(store_code, woo_order_id, order_number, status, placed_at, modified_at) values ($1, $2::bigint, $2, 'placed', $3::timestamptz, $3::timestamptz)", [s, String(500000 + orders), iso()]); made.push({ p: { ...p, refuse: 0.1 }, n: orders, at: now, wooed: 0 }); }
+    await sql("insert into public.order_tracking(store_code, woo_order_id, order_number, status, placed_at, modified_at) values ($1, $2::bigint, $2, 'placed', $3::timestamptz, $3::timestamptz)", [s, String(500000 + orders), iso()]); made.push({ p: { ...p, refuse: 0.1 }, n: orders, turn: orders, at: now, wooed: 0 }); }
   for (const c of camps.values()) {
     const p = LIST.find((x) => 970000 + x.taager === numberOf(c.name)) ?? LIST[/^brand/.test(c.name) ? 0 : LIST.length - 1]!, key = c.name + ":orders", have = due.get(key) ?? 0, want = Math.floor(c.spent / perOf(p, c.name));
     for (let i = have; i < want; i++) { orders++; await sql("insert into public.store_orders(store_code, order_number, event_id, status, gate_action, subtotal_minor, delivery_minor, total_minor, items, phone_hash, basket_hash, source, connector_order_id, created_at) values ($1, $2, gen_random_uuid(), 'sent', 'allow', $3::bigint, 0, $3::bigint, $4::text::jsonb, md5($2) || md5($2), $5, $6::text::jsonb, $7::bigint, $8::timestamptz)",
-      [p.store, `SIM-${orders}`, minor(p.store, p.price), JSON.stringify([{ sku: "ADS" + p.key, slug: "ads-" + p.key + "-" + (970000 + p.taager), title: p.name, quantity: 1, total_minor: minor(p.store, p.price) }]), H, JSON.stringify({ source: c.channel, medium: "paid", campaign: c.name, content: videoOf(c.name) }), 500000 + orders, iso()]); made.push({ p, n: orders, at: now, wooed: 0 });
+      [p.store, `SIM-${orders}`, minor(p.store, p.price), JSON.stringify([{ sku: "ADS" + p.key, slug: "ads-" + p.key + "-" + (970000 + p.taager), title: p.name, quantity: 1, total_minor: minor(p.store, p.price) }]), H, JSON.stringify({ source: c.channel, medium: "paid", campaign: c.name, content: videoOf(c.name) }), 500000 + orders, iso()]); made.push({ p, n: orders, turn: i + 1, at: now, wooed: 0 });
       await sql("insert into public.order_tracking(store_code, woo_order_id, order_number, status, placed_at, modified_at) values ($1, $2::bigint, $2, 'placed', $3::timestamptz, $3::timestamptz)", [p.store, String(500000 + orders), iso()]); }
     due.set(key, Math.max(have, want));
   }
   for (const o of made) {
     if (o.wooed === 0 && now - o.at >= DAY) { o.wooed = 1; await sql("update public.order_tracking set status = 'confirmed', confirmed_at = $3::timestamptz where store_code = $1 and woo_order_id = $2::bigint", [o.p.store, String(500000 + o.n), iso()]); }
-    else if (o.wooed === 1 && now - o.at >= 3 * DAY) { o.wooed = 2; const bad = (o.n * 37) % 100 < o.p.refuse * 100;
+    else if (o.wooed === 1 && now - o.at >= 3 * DAY) { o.wooed = 2; const bad = (o.n * 37) % 100 < o.p.refuse * 100 && (o.p.refuse > 0.5 || o.turn > 3); // orders are numbered over all campaigns: without the turn, chance could put a good product's few refusals all on its first orders
       await sql(`update public.order_tracking set status = $3, ${bad ? "closed_at" : "delivered_at"} = $4::timestamptz, profit_minor = $5::bigint where store_code = $1 and woo_order_id = $2::bigint`, [o.p.store, String(500000 + o.n), bad ? "refused" : "delivered", iso(), bad ? null : minor(o.p.store, o.p.price - o.p.cost - 9)]); }
   }
 }
