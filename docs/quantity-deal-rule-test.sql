@@ -2,9 +2,12 @@
 -- 2 and 3 pieces of any featured product, in every section and at every price, when she saves at least 5%. A product that is
 -- not featured has none, approval of a refused step is refused, and an approved step switches itself off when the flag comes.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; lst jsonb; la uuid; lb uuid; lc uuid; o_ok uuid; o_small uuid; o_kitchen uuid; o_dear uuid; ok boolean;
-  fin jsonb := '{"price":100,"originalPrice":60,"profit":40}';
+  fin jsonb := '{"price":100,"originalPrice":60,"profit":40,"tieredPricing":[{"quantity":2,"price":190,"profit":75},{"quantity":3,"price":285,"profit":110}]}';
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
   tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
   problem_of text := 'select x->>''problem'' from jsonb_array_elements($1) x where x->>''id'' = $2::text';

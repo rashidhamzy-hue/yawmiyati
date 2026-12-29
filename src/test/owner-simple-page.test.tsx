@@ -174,6 +174,47 @@ describe("the owner's short page (/admin)", () => {
     expect(screen.getByText(/^Off: nothing the Taager tab sends is received/)).toBeInTheDocument();
   });
 
+  const withLists = (id: string) => ({ ...syncFile(id), sections: { sa: { best_seller: { state: "read", complete: true, read_at: "2026-12-29T14:00:00Z", skus: ["QASA1"] }, "list:discount-on-quantities": { state: "read", complete: true, read_at: "2026-12-29T14:10:00Z", skus: Array.from({ length: 2930 }, (_, i) => "Q" + i) } } } });
+  const tell = (file: unknown) => { const tab = { postMessage: vi.fn() }; window.dispatchEvent(new MessageEvent("message", { origin: "https://taager.com", data: { type: "ym-taager-sync", file }, source: tab as unknown as Window })); return tab; };
+
+  it("one list that is not stored: the tab is told no and which, the database hears it, and the next sending gets another chance", async () => {
+    let broken = true;
+    const calls = stub((m) => home(m), { taager_sections_import: () => ({ best_seller: 1, "list:discount-on-quantities": broken ? "failed: too long" : 2930 }) });
+    await open();
+    const tab = tell(withLists("lists-1"));
+    await waitFor(() => expect(tab.postMessage).toHaveBeenCalled(), { timeout: 4000 });
+    const ack = tab.postMessage.mock.calls[0]![0];
+    expect(ack).toMatchObject({ type: "ym-taager-ack", ok: false });
+    expect(ack.error).toContain("Saudi Arabia: quantity discounts (too long)"); expect(ack.error).not.toContain("best sellers");
+    expect(await screen.findByText(/Not everything was stored: .*quantity discounts/)).toBeInTheDocument();
+    expect(calls.find((c) => c.fn === "taager_sync_parts")!.body).toEqual({ p_store: "sa", p_parts: { best_seller: true, "list:discount-on-quantities": false } });
+    broken = false;
+    const again = tell(withLists("lists-1"));
+    await waitFor(() => expect(again.postMessage).toHaveBeenCalled(), { timeout: 4000 });
+    expect(again.postMessage.mock.calls[0]![0]).toMatchObject({ ok: true });
+    expect(calls.filter((c) => c.fn === "taager_sync_parts").at(-1)!.body.p_parts).toEqual({ best_seller: true, "list:discount-on-quantities": true });
+    await waitFor(() => expect(screen.queryByText(/Not everything was stored/)).toBeNull());
+  });
+
+  it("a downloaded file that was imported before still brings its lists, and no product", async () => {
+    let why = "already_imported";
+    const calls = stub((m) => home(m), { taager_sections_import: () => ({ best_seller: 1, "list:discount-on-quantities": 2930 }) });
+    const inner = globalThis.fetch;
+    vi.stubGlobal("fetch", vi.fn(async (url: URL | string, init?: RequestInit) => String(url).includes("taager_import_begin") ? Response.json({ message: why }, { status: 400 }) : inner(url as URL, init)));
+    await open();
+    const choose = (id: string) => fireEvent.change(screen.getByLabelText("Upload a file instead"), { target: { files: [new File([JSON.stringify(withLists(id))], "taager-sync-all.json", { type: "application/json" })] } });
+    choose("f1");
+    expect(await screen.findByText(/Saudi Arabia: nothing changed \(this file was imported before\).*quantity discounts 2930/)).toBeInTheDocument();
+    expect(calls.some((c) => c.fn === "taager_import_rows")).toBe(false);
+    expect(calls.find((c) => c.fn === "taager_sections_import")!.body.p_sections["list:discount-on-quantities"].skus).toHaveLength(2930);
+    expect(calls.filter((c) => c.fn === "taager_sync_parts")).toHaveLength(1);
+    // Older than the last sync: its dated lists are offered (the database keeps the newer ones), and it says nothing about that sync.
+    why = "older_than_last_sync"; choose("f2");
+    expect(await screen.findByText(/Saudi Arabia: nothing changed \(a newer sync is already in\)/)).toBeInTheDocument();
+    expect(calls.filter((c) => c.fn === "taager_sections_import")).toHaveLength(2);
+    expect(calls.filter((c) => c.fn === "taager_sync_parts")).toHaveLength(1);
+  });
+
   it("says the Taager tab why a sync was not stored", async () => {
     stub((m) => home(m), { taager_import_begin: () => { throw Error("boom"); } });
     await open();

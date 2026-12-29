@@ -17,7 +17,7 @@ const build=(market:MarketCode)=>{
  zone:"منطقة التوصيل",chooseZoneForDoorTotal:"اختر منطقة التوصيل لعرض المجموع عند الاستلام.",chooseZoneForTotal:"اختر منطقة التوصيل لعرض المجموع.",
  chooseZone:"اختر منطقة التوصيل",chooseZoneOption:"اختر المنطقة",
  quantity:"الكمية",decrease:"تقليل الكمية",increase:"زيادة الكمية",choosePack:"اختر العبوة",
- perPiece:(amount:string)=>amount+" للقطعة",packNotInZone:"غير متاحة لهذه المنطقة",noPackForZone:"لا توجد عبوة متاحة لهذه المنطقة.",
+ packNotInZone:"غير متاحة لهذه المنطقة",noPackForZone:"لا توجد عبوة متاحة لهذه المنطقة.",
  packBecomes:(label:string)=>"تصبح العبوة: "+label,priceOf:(label:string)=>"سعر "+label,deliveryTo:(zone:string)=>"التوصيل · "+zone,
  payment:paymentLabel,orderNow:"اطلب الآن",addToCart:"أضف إلى السلة",
  whySafe:"لماذا الطلب آمن",callToConfirm:"نتصل لتأكيد طلبك",totalClear:"المجموع واضح قبل الطلب",

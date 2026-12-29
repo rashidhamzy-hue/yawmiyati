@@ -64,12 +64,6 @@ export function formatMinor(market: MarketCode, minor: string | bigint): string 
   const row: PublicListing = { listing_id: "x", slug: "x", title: "x", price_minor: value.toString(), currency: markets[market].currency };
   return formatListingPrice(row, market);
 }
-/** Exact per-unit price only when it divides evenly; never shows a rounded claim. */
-export function exactUnitPrice(pack: PublicPack): bigint | null {
-  if (pack.units === null || pack.units < 2) return null;
-  const price = BigInt(pack.price_minor), units = BigInt(pack.units);
-  return price % units === 0n ? price / units : null;
-}
 export function doorMinor(pack: PublicPack, zone: PublicZone): bigint {
   return BigInt(pack.price_minor) + (pack.shipping === "zone_rate" ? BigInt(zone.delivery_minor) : 0n);
 }

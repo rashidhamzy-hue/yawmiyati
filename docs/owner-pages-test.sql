@@ -1,6 +1,9 @@
 -- Rollback-only test for 20261231090000_owner_pages.sql: the reads of the owner's pages, the ordering switch, the ad figures
 -- the owner types, the saved analytics and the order alert. Made-up products, orders and figures only.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; other uuid := gen_random_uuid(); r uuid; b1 uuid := gen_random_uuid(); b2 uuid := gen_random_uuid(); j jsonb; x jsonb; f text; n integer; h text := repeat('a', 64); id1 uuid; l uuid[];
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg'; fin jsonb := '{"price":14,"originalPrice":7,"profit":7}';
@@ -75,6 +78,9 @@ begin
  update public.woo_site_checks set hooks = '{"ok":false,"active":0}' where store_code = 'om';
  begin perform public.brain_set_checkout('om', true); raise exception 'on while Taager does not listen'; exception when invalid_parameter_value then if sqlerrm <> 'taager_not_listening' then raise; end if; end;
  update public.woo_site_checks set hooks = '{"ok":true,"active":1}' where store_code = 'om';
+ -- An offer Taager never charged us for keeps ordering closed until a test order confirms it (20270102090000_taager_offer_trust.sql).
+ begin perform public.brain_set_checkout('om', true); raise exception 'on with an offer nobody confirmed'; exception when invalid_parameter_value then if sqlerrm not like 'taager_offers_not_confirmed%' then raise; end if; end;
+ perform public.taager_offer_tested('om', 'quantity', 30000, 30000, 'made-up test order');
  perform public.brain_set_checkout('om', true); perform public.brain_set_checkout('om', true);
  if not (select checkout_enabled from public.stores where code = 'om') or (select count(*) from public.stores where checkout_enabled) <> 1 or (select count(*) from public.ordering_switch_log where store_code = 'om') <> 1 then raise exception 'ordering on'; end if;
  update public.stores set catalog_release_enabled = false where code = 'om';
@@ -109,7 +115,7 @@ begin
  perform public.owner_alert_done(array[(j->'alerts'->0->>'id')::bigint], null); perform public.owner_alert_done(array[(j->'alerts'->1->>'id')::bigint], 'http_500');
  if jsonb_array_length(public.owner_alert_take()->'alerts') <> 1 then raise exception 'a failed alert is tried again, a sent one is not'; end if;
  -- An order stuck for 15 minutes counts as "did not reach Taager".
- update public.owner_alert_settings set updated_at = now() - interval '1 day';
+ update public.owner_alert_settings set updated_at = now() - interval '1 day' where true;
  insert into public.store_orders(store_code, order_number, event_id, status, gate_action, subtotal_minor, delivery_minor, total_minor, items, phone_hash, basket_hash, created_at) values ('om', 'OM-7', gen_random_uuid(), 'received', 'allow', 1, 1, 2, '[]', h, h, now() - interval '20 minutes');
  perform public.owner_alert_kick();
  if not exists (select 1 from public.owner_order_alerts where order_number = 'OM-7' and kind = 'failed') then raise exception 'a stuck order is not reported'; end if;

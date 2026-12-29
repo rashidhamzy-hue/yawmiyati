@@ -2,9 +2,12 @@
 -- 20261230100000_one_offer_system.sql): on in every store; a refused step comes back when it is proposed again; the nightly
 -- step can take steps off; the switch only says where the delivery stands; a price the owner approved keeps its mark.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; la uuid; lb uuid; oa uuid; ob uuid; n integer;
-  fin jsonb := '{"price":100,"originalPrice":60,"profit":40}';
+  fin jsonb := '{"price":100,"originalPrice":60,"profit":40,"tieredPricing":[{"quantity":2,"price":190,"profit":75}]}';
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
   tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
 begin

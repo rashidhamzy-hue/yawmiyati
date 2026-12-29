@@ -1,0 +1,27 @@
+# Opens the newest backup and restores it into a throw-away PostgreSQL inside this job, then prints the number of tables and the
+# rows of ten named tables. It never connects to Supabase and costs none of its allowance. By hand: docs/handoff/DATABASE-BACKUP.md.
+name: Backup restore test
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: backup-restore-test
+  cancel-in-progress: false
+jobs:
+  restore:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: PostgreSQL 17
+        run: scripts/backup/install-postgres.sh postgresql-17 && sudo scripts/backup/install-stubs.sh
+      - name: Restore and count
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          R2_BACKUP_ENDPOINT: ${{ secrets.R2_BACKUP_ENDPOINT }}
+          R2_BACKUP_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          R2_BACKUP_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+        run: scripts/backup/restore-test.sh

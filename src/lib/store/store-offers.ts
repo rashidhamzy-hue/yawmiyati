@@ -26,7 +26,7 @@ export function parseStoreOffers(data:unknown,market:MarketCode):StoreOffers{
  // Prices that include delivery: one fee per order, always, so there is no free delivery (pricing/offer-rules.ts).
  const free=hasFreeDelivery(market)&&rec(fd)&&money(fd["threshold_minor"])?{threshold_minor:fd["threshold_minor"] as number}:null;
  const seen=new Set<string>(),bundles:StoreBundle[]=[];
- for(const b of Array.isArray(data["bundles"])?data["bundles"].slice(0,40):[]){
+ for(const b of Array.isArray(data["bundles"])?data["bundles"].slice(0,80):[]){
   if(!rec(b)||typeof b["id"]!=="string"||!b["id"]||b["id"].length>80||!slugOk(b["slug"])||typeof b["title"]!=="string"||!b["title"].trim()||b["title"].length>300||!money(b["price_minor"])||!Array.isArray(b["items"])||seen.has(b["slug"]))continue;
   const items=b["items"].filter(rec).filter(i=>typeof i["listing_id"]==="string"&&Number.isInteger(i["quantity"])&&(i["quantity"] as number)>=1&&(i["quantity"] as number)<=5)
    .map(i=>({listing_id:i["listing_id"] as string,quantity:i["quantity"] as number}));

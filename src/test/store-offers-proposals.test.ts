@@ -1,74 +1,75 @@
 import {describe,expect,it,vi} from "vitest";
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets";
-import {bundleProposals,comboProfit,ladderProposals,proposeOffers,worstDeliveryFee,type OfferListing} from "../../supabase/functions/_shared/brain/offers";
+import {comboProfit,ladderProposals,proposeOffers,worstDeliveryFee,type OfferListing} from "../../supabase/functions/_shared/brain/offers";
 import {profitDelivered} from "../../supabase/functions/_shared/brain/economics";
 import {offerMinimum} from "../../supabase/functions/_shared/brain/taager-economics";
+import {deliveryPart} from "../../supabase/functions/_shared/brain/pairs";
 import {offersClient} from "../lib/store/offers-client";
 
 const sa=MARKETS.sa,iq=MARKETS.iq;
 const L=(slug:string,category:string,price:number,cost:number,floor:number,rank:number,extra:Partial<OfferListing>={}):OfferListing=>({listing_id:"id-"+slug,slug,title:"منتج "+slug,category,price_minor:price,cost_minor:cost,floor_minor:floor,rank,...extra});
+// Invented figures (never a real supplier price). The rack has Taager quantity prices; the scale and the bottle have a second-product price.
+const second=(price:number,cost:number)=>({second_price_minor:price,second_cost_minor:cost});
 const shelf=[
- L("blender","kitchen",14900,7700,10000,1,{title:"خلاط كهربائي",quantity_offers:[{quantity:2,price_minor:25900},{quantity:3,price_minor:20000}]}),
- L("rack","organize",9900,5000,6500,2,{title:"رف تنظيم"}),L("lamp","home",8900,4500,5800,3,{title:"مصباح طاولة"}),
- L("serum","beauty",6900,3000,4000,4,{title:"سيروم شعر"}),L("mask","wellness",5900,2500,3300,5,{title:"قناع نوم"}),
- L("readyset","home",12900,10000,12000,6,{title:"طقم جاهز من المورد",is_bundle:true}),
+ L("blender","kitchen",16900,9000,12000,1,{title:"خلاط كهربائي"}),
+ L("rack","organize",9900,5000,6500,2,{title:"رف تنظيم",tiers:[{quantity:2,price_minor:12000,cost_minor:9000},{quantity:3,price_minor:17500,cost_minor:13000}]}),
+ L("scale","kitchen",7900,3500,5000,3,{title:"ميزان مطبخ رقمي",...second(4500,2800)}),
+ L("serum","beauty",6900,3000,4000,4,{title:"سيروم شعر"}),
+ L("readyset","home",12900,10000,12000,6,{title:"طقم جاهز من المورد",is_bundle:true,...second(9000,7000)}),
 ];
-describe("offer proposals never lose money",()=>{
+describe("offer proposals: only what Taager lists, and never a loss",()=>{
  it("multi-piece profit counts the full cost of every piece and VAT on all of the profit (lowest case)",()=>{
-  // 2 for 259 SAR: 25900 - 2*7700 = 10500; VAT 15% of 10500 = 1575 -> 8925 (the database test expects the same figure)
   expect(comboProfit([{cost_minor:7700,quantity:2}],25900,sa)).toBe(8925);
   expect(comboProfit([{cost_minor:7700,quantity:2}],25900,iq)).toBe(10500);
  });
- it("keeps only quantity offers that are cheaper than singles and earn at least one single sale",()=>{
-  // Every section, dear or cheap; the page's old deals are ignored, and the supplier's ready-made set gets none.
+ it("a quantity price stands only where Taager has one, is cheaper than singles and earns at least one single sale",()=>{
   const q=ladderProposals(shelf,sa);
-  // By product type (26 Dec 2026): a shelf organiser gets 2 and 3 pieces, a blender is one per home and gets none.
-  expect(q.filter(x=>x.listing_id==="id-rack").map(x=>[x.quantity,x.price_minor])).toEqual([[2,17900],[3,24900]]);
-  expect(q.some(x=>x.listing_id==="id-blender")).toBe(false);
-  expect(q.some(x=>x.listing_id==="id-readyset")).toBe(false);
-  for(const x of q){const l=shelf.find(s=>s.listing_id===x.listing_id)!;
-   expect(x.price_minor).toBeLessThan(x.quantity*l.price_minor);
-   expect(x.price_minor).toBeGreaterThanOrEqual(x.quantity*l.floor_minor);
-   expect(x.profit_minor).toBeGreaterThanOrEqual(profitDelivered(l.price_minor,l,sa));
+  expect(new Set(q.map(x=>x.listing_id))).toEqual(new Set(["id-rack"]));expect(q.map(x=>x.quantity)).toEqual([2,3]);
+  const l=shelf[1]!;
+  for(const x of q){const t=l.tiers!.find(t=>t.quantity===x.quantity)!;
+   expect(x.price_minor).toBeGreaterThanOrEqual(t.price_minor);expect(x.profit_minor).toBeGreaterThanOrEqual(profitDelivered(l.price_minor,l,sa));
    expect(x.quantity*l.price_minor-x.price_minor).toBeGreaterThanOrEqual(Math.ceil(x.quantity*l.price_minor*0.05));}
+  expect(ladderProposals([{...l,tiers:[]}],sa)).toEqual([]);
+  // Taager's price for two leaves no saving of 5%: no deal.
+  expect(ladderProposals([{...l,tiers:[{quantity:2,price_minor:19300,cost_minor:9000}]}],sa)).toEqual([]);
  });
- it("never goes under Taager's minimum (owner rule): n pieces >= n x minimum, a set >= the pieces' minimums, a sale >= the regular minimum until proven",()=>{
-  // Two pieces at Taager's minimum of 94 leave no saving of 5% against 99: no deal at all.
-  expect(ladderProposals([L("oil","beauty",9900,5100,9400,1,{title:"زيت للشعر"})],sa)).toEqual([]);
-  const r=ladderProposals([L("oil","beauty",9900,5100,8600,1,{title:"زيت للشعر"})],sa);
-  expect(r.length).toBeGreaterThan(0);
-  for(const q of r){expect(q.price_minor).toBeGreaterThanOrEqual(q.quantity*8600);expect(q.quantity*9900-q.price_minor).toBeGreaterThanOrEqual(Math.ceil(q.quantity*9900*0.05));}
-  // A set may not cost less than its two pieces' minimums.
-  const sets=bundleProposals([L("blender","kitchen",14900,7700,14000,1,{title:"خلاط كهربائي"}),L("rack","organize",9900,5000,9000,2,{title:"رف تنظيم"})],sa);
-  expect(sets).toEqual([]);
-  expect(offerMinimum({floor_minor:14000,quantity:2,tier_price_minor:20000,proven:false})).toBe(20000); // Taager publishes its own price for 2 pieces: that is the floor (profit is still checked at full cost)
-  expect(offerMinimum({floor_minor:14000,quantity:2,tier_price_minor:20000,proven:true})).toBe(20000);
+ it("Taager's published minimum rules, for one piece, several and a sale",()=>{
+  expect(offerMinimum({floor_minor:14000,quantity:2,tier_price_minor:20000,proven:false})).toBe(20000);
   expect(offerMinimum({floor_minor:14000,sale_price_minor:9900,proven:false})).toBe(14000);
   expect(offerMinimum({floor_minor:14000,sale_price_minor:9900,proven:true})).toBe(9900);
   expect(offerMinimum({floor_minor:null,proven:true})).toBeNull();
  });
- it("builds sets from single products in partner sections only, cheaper than singles, profitable even as two parcels",()=>{
-  const sets=bundleProposals(shelf,sa);
-  expect(sets.length).toBeGreaterThan(0);
-  for(const s of sets){
-   expect(s.items.some(i=>i.listing_id==="id-readyset")).toBe(false);
-   expect(s.price_minor).toBeLessThan(s.separate_minor);
-   expect(s.profit_minor).toBeGreaterThan(0);expect(s.profit_if_split_minor).toBeGreaterThan(0);
-   expect(s.profit_if_split_minor).toBe(s.profit_minor-worstDeliveryFee(sa));
-   expect(s.slug).toMatch(/^set-[a-z0-9-]+$/);
-  }
-  expect(sets[0]!.items.map(i=>i.listing_id)).toEqual(["id-blender","id-rack"]);
-  const used=sets.flatMap(s=>s.items.map(i=>i.listing_id));expect(new Set(used).size).toBe(used.length);
+ it("a pair is a main product and a smaller one with a second-product price, judged as one order",()=>{
+  const {bundles}=proposeOffers({market:sa,listings:shelf});
+  expect(bundles.map(b=>b.items.map(i=>i.listing_id))).toEqual([["id-blender","id-scale"]]);
+  const p=bundles[0]!;expect(p.theme).toBe("pair");expect(p.slug).toMatch(/^pair-[a-z0-9]+-[a-z0-9]+$/);
+  expect(p.saving_minor).toBe(16900+7900-p.price_minor);expect(p.saving_minor).toBeGreaterThanOrEqual(790);
+  expect(p.price_minor).toBeGreaterThanOrEqual(12000+4500);                  // Taager's minimum for the whole order
+  expect(p.profit_minor*10000).toBeGreaterThanOrEqual(p.price_minor*1250);   // 12.5% of the order
+  expect(p.profit_minor).toBeGreaterThan(profitDelivered(16900,{cost_minor:9000,floor_minor:12000},sa)-1000);
+  expect(p.profit_if_split_minor).toBeGreaterThan(0);
+  expect(p.profit_full_minor).toBeGreaterThanOrEqual(deliveryPart(p.price_minor,sa));
  });
- it("a shelf too thin for a set gets none, and Egypt counts its dearest delivery fee",()=>{
-  expect(bundleProposals([1,2,3,4,5].map(i=>L("iq"+i,"home",16000000,14000000,16000000,i)),iq)).toEqual([]);
-  expect(worstDeliveryFee(MARKETS.eg)).toBe(10500);
+ it("no pair without a second-product price, while that offer does not count, with a dearer second, or once shown to be weak",()=>{
+  const none=(listings:OfferListing[],more={})=>expect(proposeOffers({market:sa,listings,...more}).bundles).toEqual([]);
+  none(shelf.map(l=>({...l,second_price_minor:null,second_cost_minor:null})));
+  none(shelf,{trust:{second_product:false}});
+  none(shelf,{weakPairs:new Set([proposeOffers({market:sa,listings:shelf}).bundles[0]!.slug])});
+  none([shelf[0]!,{...shelf[2]!,title:"خلاط يدوي صغير"}]); // the same kind of thing
+  none([shelf[0]!,{...shelf[2]!,title:"لعبة سيارة للأطفال",category:"kids"}]);
+  none([{...shelf[0]!,price_minor:7000,cost_minor:3000,floor_minor:4000},shelf[2]!]);
+  none([{...shelf[0]!,thin:true},shelf[2]!]);
+ });
+ it("a thin product may be the second one when the whole order earns more than the main product alone",()=>{
+  const thin={...shelf[2]!,cost_minor:7000,floor_minor:7500,thin:true};
+  const [p]=proposeOffers({market:sa,listings:[shelf[0]!,thin]}).bundles;
+  if(p)expect(p.items[1]!.listing_id).toBe("id-scale");
+  expect(ladderProposals([thin],sa)).toEqual([]);
  });
  it("proposeOffers returns the three kinds together and is deterministic",()=>{
   const a=proposeOffers({market:sa,listings:shelf}),b=proposeOffers({market:sa,listings:[...shelf].reverse()});
-  expect(a.quantity.length).toBeGreaterThan(1);expect(a.bundles.length).toBeGreaterThan(0);expect(a.free_delivery).not.toBeNull();
-  expect(a.bundles.every(x=>!/ \+ /.test(x.title))).toBe(true); // themed sets only, never "A + B" pairs
-  expect(b.bundles.map(x=>x.slug)).toEqual(a.bundles.map(x=>x.slug));
+  expect(a.quantity.length).toBe(2);expect(a.bundles.length).toBe(1);expect(a.free_delivery).not.toBeNull();
+  expect(b.bundles.map(x=>x.slug)).toEqual(a.bundles.map(x=>x.slug));expect(worstDeliveryFee(MARKETS.eg)).toBe(10500);
  });
 });
 describe("owner offers client",()=>{

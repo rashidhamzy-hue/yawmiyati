@@ -17,13 +17,13 @@ const { sql, call, select, service, owner, asOwner, close } = await openSim("taa
 let checks = 0; const ok = (yes: unknown, what: string, seen?: unknown) => { checks++; if (!yes) { console.error("FAILED: " + what, seen === undefined ? "" : JSON.stringify(seen, null, 1).slice(0, 2500)); process.exit(1); } };
 
 // ---- made-up products, in US dollars: price, Taager's cost and lowest price
-type P = { key: string; price: number; cost: number; min: number; max?: number; name: string; cat: string; stock?: string; sale?: { price: number; cost: number; days: number }; tiers?: number[]; items?: number; ours: boolean; video?: boolean; rate?: number; made?: string };
+type P = { key: string; price: number; cost: number; min: number; max?: number; name: string; cat: string; stock?: string; sale?: { price: number; cost: number; days: number }; second?: number; tiers?: number[]; items?: number; ours: boolean; video?: boolean; rate?: number; made?: string };
 const p = (key: string, name: string, price: number, cost: number, min: number, more: Partial<P> = {}): P => ({ key, name, price, cost, min, cat: "kitchen", ours: true, stock: "from_200_to_210", ...more });
 const BASE: P[] = [
-  p("UP", "غلاية ماء كهربائية", 25, 13, 18), p("LOST", "محمصة خبز", 25, 13, 18), p("DOWN", "خلاط يدوي", 26, 15, 18, { video: true, rate: 0.8 }), p("SALE", "مقلاة هواء صغيرة", 30, 16, 20, { video: true, rate: 0.85 }),
-  p("ENDS", "ميزان مطبخ رقمي", 28, 15, 19, { sale: { price: 16, cost: 11, days: 20 } }), p("SHORT", "مطحنة قهوة", 28, 15, 19, { sale: { price: 16, cost: 11, days: 20 } }), p("SET", "طقم علب حفظ الطعام", 29, 15.5, 19, { items: 1 }), p("GONE", "رف توابل دوار", 24, 13, 16, { cat: "organize" }),
+  p("UP", "غلاية ماء كهربائية", 25, 13, 18), p("LOST", "محمصة خبز", 25, 13, 18), p("DOWN", "خلاط يدوي", 26, 15, 18, { second: 16, video: true, rate: 0.8 }), p("SALE", "مقلاة هواء صغيرة", 30, 16, 20, { video: true, rate: 0.85 }),
+  p("ENDS", "ميزان مطبخ رقمي", 28, 15, 19, { sale: { price: 16, cost: 11, days: 20 } }), p("SHORT", "مطحنة قهوة", 28, 15, 19, { second: 17, sale: { price: 16, cost: 11, days: 20 } }), p("SET", "طقم علب حفظ الطعام", 29, 15.5, 19, { items: 1 }), p("GONE", "رف توابل دوار", 24, 13, 16, { cat: "organize" }),
   p("LAST", "منظم أدراج", 24, 13, 16, { cat: "organize" }), p("BACK", "ممسحة دوارة", 27, 14.5, 18, { cat: "cleaning", stock: "0" }), p("CEIL", "مصباح مكتب", 30, 16, 20, { cat: "home", max: 40 }), p("FLAT", "ساعة حائط", 26, 14, 17, { cat: "home" }),
-  p("WEAK", "مرآة مضيئة", 27, 14.5, 17, { cat: "beauty" }), p("QUIET", "فرشاة تنظيف", 27, 14.5, 17, { cat: "cleaning" }), p("TIER", "كوب حراري", 24, 13, 15, { tiers: [2, 3] }), p("OTHER", "سماعة حمام", 24, 13, 15, { ours: false }), p("MORE", "حامل هاتف", 22, 12, 15, { ours: false }),
+  p("WEAK", "مرآة مضيئة", 27, 14.5, 17, { cat: "beauty" }), p("QUIET", "فرشاة تنظيف", 27, 14.5, 17, { cat: "cleaning" }), p("TIER", "أكواب سيراميك", 24, 13, 15, { tiers: [2, 3], second: 13 }), p("OTHER", "سماعة حمام", 24, 13, 15, { ours: false }), p("MORE", "حامل هاتف", 22, 12, 15, { ours: false }),
 ];
 const change = (list: P[], edits: Record<string, Partial<P> | null>, add: P[] = []): P[] => [...list.flatMap((x) => (edits[x.key] === null ? [] : [{ ...x, ...(edits[x.key] ?? {}) }])), ...add];
 // The first sync: a cost up, a cost far up, a cost down, a sale starting, a bundle changed, a product gone, nearly out, back in stock, a maximum down.
@@ -40,17 +40,16 @@ const picture = (n: number) => `https://media.taager.com/${String(n).padStart(8,
 function block(s: Market, list: P[], from: number, broken = false) {
   const listing: unknown[] = [], details: Record<string, unknown> = {};
   for (const x of list) {
-    const m = (v: number) => money(s, v), fin = { price: m(x.min), originalPrice: m(x.cost), profit: +(m(x.min) - m(x.cost)).toFixed(3), ...(x.max ? { pricingRange: { min: m(x.min), max: m(x.max) } } : {}) }, n = id(s, x.key), type = x.items ? "bundle" : "product";
+    const m = (v: number) => money(s, v), base = { price: m(x.min), originalPrice: m(x.cost), profit: +(m(x.min) - m(x.cost)).toFixed(3), ...(x.max ? { pricingRange: { min: m(x.min), max: m(x.max) } } : {}) }, fin = { ...base, tieredPricing: [{ quantity: 1, price: base.price, profit: base.profit }, ...(x.tiers ?? []).map((q) => ({ quantity: q, price: m(x.min * q * 0.9), profit: +(m(x.min * q * 0.9) - m(x.cost * q * 0.85)).toFixed(3) }))] }, n = id(s, x.key), type = x.items ? "bundle" : "product";
     listing.push({ sku: sku(s, x.key), productId: n, variantId: n, name: called(s, x), type, isPrimary: true, financials: fin, stockAvailability: { stockBucket: x.stock, status: x.stock === "0" ? "not_available" : "available" } });
     details[n] = { productId: n, name: called(s, x), country: COUNTRY[s], type, active: true, variants: [{ sku: sku(s, x.key), availability: x.stock === "0" ? "not_available" : "available", merchantInfo: { orderable: true }, images: [picture(n)], videos: [], description: "وصف", attributes: [],
       analytics: { confirmationRate: x.rate ?? 0, deliveryRate: x.rate ?? 0 }, ...(x.items ? { bundleItems: [{ sku: "PART1", productId: 1, quantity: x.items }] } : {}),
-      financials: { ...fin, tieredPricing: [{ quantity: 1, price: fin.price, profit: fin.profit }, ...(x.tiers ?? []).map((q) => ({ quantity: q, price: m(x.min * q * 0.9), profit: +(m(x.min * q * 0.9) - m(x.cost * q * 0.85)).toFixed(3) }))],
-        discounts: x.sale ? [{ type: "sale", price: m(x.sale.price), profit: +(m(x.sale.price) - m(x.sale.cost)).toFixed(3), startsAt: local(-2), expiresAt: local(x.sale.days) }] : [] } }] };
+      financials: { ...fin, discounts: [...(x.sale ? [{ type: "sale", price: m(x.sale.price), profit: +(m(x.sale.price) - m(x.sale.cost)).toFixed(3), startsAt: local(-2), expiresAt: local(x.sale.days) }] : []), ...(x.second ? [{ type: "second_placement", price: m(x.second), profit: +(m(x.second) - m(x.cost * 0.85)).toFixed(3) }] : [])] } }] };
   }
   return { market: s, country: COUNTRY[s], mode: "full", started_at: at(from), finished_at: at(from + 0.01), complete: !broken, listing, details, alternatives: {}, errors: broken ? [{ page: 2, status: "network" }] : [] };
 }
 const file = (list: P[], from: number, broken = false) => ({ source: "taager-merchant-sync", version: 9, created_at: at(from), countries: STORES.map((s) => block(s, list, from, broken)),
-  sections: Object.fromEntries(STORES.map((s) => [s, { best_seller: { skus: [sku(s, "DOWN"), ...(from > -5 ? [sku(s, "SALE")] : [])], read_at: at(from) }, "list:weekend-offers": { skus: [sku(s, "SALE"), sku(s, "OTHER")], read_at: at(from) }, "list:offers": { state: "read", pages: 2, complete: true, prices: {}, skus: [sku(s, "SALE"), sku(s, "DOWN")], read_at: at(from) }, "list:second-in-placement": { state: s === "om" ? "missing" : "empty", complete: true, skus: [], read_at: at(from) } }])),
+  sections: Object.fromEntries(STORES.map((s) => [s, { best_seller: { skus: [sku(s, "DOWN"), ...(from > -5 ? [sku(s, "SALE")] : [])], read_at: at(from) }, "list:weekend-offers": { skus: [sku(s, "SALE"), sku(s, "OTHER")], read_at: at(from) }, "list:offers": { state: "read", pages: 2, complete: true, prices: {}, skus: [sku(s, "SALE"), sku(s, "DOWN")], read_at: at(from) }, "list:second-in-placement": s === "om" ? { state: "missing", complete: true, skus: [], read_at: at(from) } : { state: "read", complete: true, skus: list.filter((x) => x.second).map((x) => sku(s, x.key)), read_at: at(from) } }])),
   places: Object.fromEntries(STORES.map((s) => [s, [{ path: `/${s}/explore/products/weekend-offers`, kind: "offers", name: "عروض نهاية الأسبوع", products: 2 }, { path: `/${s}/login/token`, kind: "page", name: "no", products: 0 }]])) });
 const send = async (f: ReturnType<typeof file>) => Promise.all(parseTaagerFile(f as never).map(async (b) => {
   const who = await owner(b.market), request = asOwner(who), client = taagerImportClient("https://sim.example", "k", "t", request), pages = taagerPagesClient("https://sim.example", "k", "t", request);
@@ -81,18 +80,19 @@ await sql("alter table public.brain_listings enable trigger user");
 for (const s of STORES) await sql("insert into public.catalog_release_log(store_code, enabled, changed_by, changed_at) values ($1, true, $2::uuid, now() - interval '60 days')", [s, await owner(s)]);
 const state = async (s: Market) => new Map((await sql("select st.sku, st.hidden_reason, b.price_minor::bigint as price, b.listing_id::text as id from public.brain_listing_state($1) st join public.brain_listings b on (b.store_code, b.listing_id) = ($1, st.listing_id)", [s])).map((r) => [String(r["sku"]).slice(5), { hidden: r["hidden_reason"] as string | null, price: Number(r["price"]), id: r["id"] as string }]));
 
-// ---- nothing a customer can put in a basket loses, at Taager's full cost
+// ---- nothing a customer can put in a basket loses, even if Taager charged its ordinary single price for every piece
 const facts = async (s: Market) => { const f = (await select<Record<string, any>>("store_commerce_facts", `select=*&store_code=eq.${s}`))[0]!; return { fee: Number(f["delivery_fee_minor"]), daily: { vat_added_profit_bps: Number(f["vat_added_profit_bps"]), margin_floor_minor: Number(f["margin_floor_minor"]), undelivered_cost_minor: Number(f["undelivered_cost_minor"]) } as DailyFacts }; };
 let baskets = 0;
 async function basketsHold(s: Market, when: string, mayEarnLess = false) {
   const f = await facts(s), costs = (await sql("select listing_id::text as id, title, price_minor::bigint as price, cost_minor::bigint as cost, floor_minor::bigint as floor from public.store_listing_costs($1) where visible", [s])), offers = await call<Record<string, any>>("public_store_offers", { p_store: s });
-  const live = await sql("select listing_id::text as id, price_minor::bigint as price from public.store_daily_live($1)", [s]), standing = await sql("select kind, listing_id::text as id, quantity, price_minor::bigint as price, items from public.store_offer_state($1) where status = 'approved' and problem is null", [s]);
+  const live = await sql("select listing_id::text as id, price_minor::bigint as price, profit_minor::bigint as profit from public.store_daily_offer_state($1, public.store_day($1), public.store_day($1)) where status = 'approved' and problem is null", [s]), standing = await sql("select kind, listing_id::text as id, quantity, price_minor::bigint as price, items from public.store_offer_state($1) where status = 'approved' and problem is null", [s]);
   const from = offers["free_delivery"]?.["threshold_minor"] ?? Infinity, none = { ...f.daily, undelivered_cost_minor: 0 } as DailyFacts;
   type Line = { name: string; pays: number; earns: number }; const lines: Line[] = [];
   for (const c of costs) {
     const cost = Number(c["cost"]), floor = Number(c["floor"]), day = live.find((d) => d["id"] === c["id"]), one = Number(day?.["price"] ?? c["price"]);
     const single = dailyProfit(one, cost, floor, none) - f.daily.undelivered_cost_minor;
-    if (!mayEarnLess) ok(single >= f.daily.margin_floor_minor && single >= one * 0.125 - 1, `${s} ${when}: ${c["title"]} earns the floor and 12.5%`, { one, cost, floor, single });
+    // A cut on a day of a Taager sale earns the floor at the sale's cost; without the sale it must only never lose.
+    if (day) ok(Number(day["profit"]) >= f.daily.margin_floor_minor, `${s} ${when}: ${c["title"]}'s cut earns the floor`, day); else if (!mayEarnLess) ok(single >= f.daily.margin_floor_minor && single >= one * 0.125 - 1, `${s} ${when}: ${c["title"]} earns the floor and 12.5%`, { one, cost, floor, single });
     for (let q = 1; q <= 6; q++) { lines.push({ name: `${q} × ${c["title"]}`, pays: one * q, earns: dailyProfit(one, cost, floor, none) * q }); }
     for (const o of standing.filter((o) => o["kind"] === "quantity" && o["id"] === c["id"])) { const q = Number(o["quantity"]), pays = Number(o["price"]); lines.push({ name: `offer ${q} × ${c["title"]}`, pays, earns: dailyProfit(pays, cost * q, floor * q, none) }); }
   }
@@ -115,7 +115,7 @@ async function work(): Promise<{ order: Market[]; message: Item }> {
       const again = await call<{ store: Market } | null>("taager_after_sync_take", { p_now: later(9) }); ok(again, "a dead run is taken up again"); if (again!.store !== j.store) ok(false, "the same store again", again);
     }
     const r = await afterSync(service, j.store, (await loadMarketStrict(service, j.store)).m, j.batch); order.push(j.store);
-    ok(r.report && Object.keys(r.steps).length === 6, `${j.store}: six steps`, r); ok((r.steps["price_audit"] as { flagged: number }).flagged === 0, `${j.store}: the price audit has no flag`, (await sql("select result from public.price_audits where store_code = $1 order by 1 desc limit 1", [j.store]).catch(() => [r.steps])));
+    ok(r.report && Object.keys(r.steps).length === 7, `${j.store}: seven steps`, r); ok((r.steps["price_audit"] as { flagged: number }).flagged === 0, `${j.store}: the price audit has no flag`, (await sql("select result from public.price_audits where store_code = $1 order by 1 desc limit 1", [j.store]).catch(() => [r.steps])));
     ok((await afterSync(service, j.store, (await loadMarketStrict(service, j.store)).m, j.batch)).report === null, "done is done");
   }
   ok((await call("taager_sync_report", {})) === null, "the message waits until the whole sync is in");
@@ -168,12 +168,12 @@ for (const s of STORES) {
 const second = await work(); for (const s of STORES) await basketsHold(s, "after the second sync");
 console.timeEnd("second sync");
 
-// ---- the owner's switch on, in one store: half of Taager's saving may go to the shopper, never more, and only while the sale lasts
-await sql("update public.store_commerce_facts set taager_discounts_proven = true where store_code = 'ae'");
-{ const inp = await call<Record<string, any>>("brain_daily_offer_inputs", { p_store: "ae" }), l = inp["listings"].find((x: any) => x.sale); ok(inp["facts"].proven === true && l?.sale.lasts === true, "the switch reaches the rules", inp["listings"].map((x: any) => [x.slug, x.sale]));
-  await sql("delete from public.store_daily_offers where store_code = 'ae' and offer_day > public.store_day('ae')");
-  const { proposeDailyOffers } = await import("../supabase/functions/_shared/brain/daily-offers.ts"), m = (await loadMarketStrict(service, "ae")).m, props = proposeDailyOffers(inp as never, m).filter((x) => x.meta.taager_sale);
-  if (props.length) { await call("brain_daily_offers_save", { p_store: "ae", p_day: inp["target"].day, p_proposals: props }); const got = (await daily("ae")).filter((o) => o["status"] === "proposed"); ok(got.length === props.length && got.every((o) => o["problem"] === null), "the database agrees with the rules at half the saving", got); }
+// ---- half of Taager's saving may go to the shopper, never more, and only while the sale lasts; the database agrees with the rules
+for (const s of STORES) { const inp = await call<Record<string, any>>("brain_daily_offer_inputs", { p_store: s }); ok(inp["facts"].proven === true, `${s}: a listed sale counts while ordering is off`);
+  await sql("delete from public.store_daily_offers where store_code = $1 and offer_day > public.store_day($1)", [s]);
+  const { proposeDailyOffers } = await import("../supabase/functions/_shared/brain/daily-offers.ts"), m = (await loadMarketStrict(service, s)).m, props = proposeDailyOffers(inp as never, m); ok(props.every((x) => x.meta.taager_sale), `${s}: a cut only with a Taager sale`, props);
+  if (props.length) { await call("brain_daily_offers_save", { p_store: s, p_day: inp["target"].day, p_proposals: props }); const got = (await daily(s)).filter((o) => o["status"] === "proposed"); ok(got.length === props.length && got.every((o) => o["problem"] === null), `${s}: the database agrees with the rules`, got); }
+  const real = await call<Record<string, any>>("taager_offer_counts_report", { p_store: s }); ok(real["pairs"] > 0 && real["products_with_quantity_price"] > 0, `${s}: pairs and quantity prices are on sale`, real);
 }
 
 // ---- no supplier figure in anything a visitor can read
@@ -183,7 +183,8 @@ for (const s of STORES) { const t = JSON.stringify(await call("public_store_offe
 const texts = [first.message, second.message].map((m) => render(m).text), todo: Todo = { held: 0, messages: 0, moves: 0, problems: [], add: [], sync: STORES.map((store) => ({ store, hours_left: 41, hours_since: 31 })) };
 const day = { day: new Date(T0 - 86_400_000).toISOString().slice(0, 10), stores: STORES.map((store) => ({ store, ordering: false, visible: true, orders: 0, sales_usd: 0, delivered: 0, no_cost: 0, profit_usd: 0, refused: 0, ad_usd: null })) };
 texts.push(dayMessage(day, { sa: 412, ae: 188, om: 61, eg: 530, iq: 96 }, "Yesterday", todo).text);
-ok(texts.slice(0, 2).every((t) => t.length < 1300 && !/\?|minimum|maximum/.test(t) && /Best deals today/.test(t) && (t.match(/^\d\. /gm) ?? []).length === 3), "short, no question, three deals", texts); ok(texts[2]!.includes("Run the Taager sync"), "the morning reminder", texts[2]);
+// Two groups of stores in one message: Oman has second-product prices and no such list at Taager, so it is told apart from the other four.
+ok(texts.slice(0, 2).every((t) => t.length < 1500 && !/\?|minimum|maximum/.test(t) && /Best deals today/.test(t) && (t.match(/^\d\. /gm) ?? []).length === 3), "short, no question, three deals", texts); ok(texts[2]!.includes("Run the Taager sync"), "the morning reminder", texts[2]);
 const at0 = process.argv.indexOf("--out"); if (at0 > 0) writeFileSync(process.argv[at0 + 1]!, JSON.stringify(["After a full sync", "After a sync that broke off", "The morning after a day without a sync"].map((title, i) => ({ title, html: texts[i] }))));
 await close();
 if (process.argv.includes("--print")) console.log(texts.join("\n\n-----\n\n"));

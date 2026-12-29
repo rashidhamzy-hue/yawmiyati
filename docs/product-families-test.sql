@@ -3,9 +3,12 @@
 -- offered as "N for X" on the card while cheaper than N singles, ordered as the pack's own SKU. A standing deal the
 -- pack beats per piece is refused. A pack priced with delivery inside is not folded and the pair is reported.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; single uuid; pack uuid; deal uuid; p text; chk jsonb; oc jsonb;
-  fin_single jsonb := '{"price":30,"originalPrice":20,"profit":10}';
+  fin_single jsonb := '{"price":30,"originalPrice":20,"profit":10,"tieredPricing":[{"quantity":2,"price":58,"profit":20},{"quantity":3,"price":85,"profit":30}]}';
   fin_pack jsonb := '{"price":80,"originalPrice":50,"profit":30}';
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
   tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"beauty","seo":{"slug":"%s"},"issues":[]}';

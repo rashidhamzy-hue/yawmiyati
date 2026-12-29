@@ -8,6 +8,8 @@ import {MARKETS} from "../../supabase/functions/_shared/brain/markets";
 import {normalizeTaager,TAAGER_MAPPING} from "../../supabase/functions/_shared/brain/taager-normalize";
 const sa=MARKETS.sa,NOW=Date.parse("2026-12-03T18:00:00Z"),day=86_400_000;
 // Invented figures (never a real supplier cost).
+/** Taager has every one of these on sale at its usual price: enough for a daily cut to be a Taager offer. */
+const onSale=(cost:number,least:number)=>({sale_counts:true,sale:{price_minor:least,cost_minor:cost,lasts:true}});
 const L=(sku:string,price:number,cost:number,floor:number,over:Partial<AuditListing>={}):AuditListing=>({listing_id:"id-"+sku,sku,slug:sku.toLowerCase(),title:"منتج "+sku,category:"home",price_minor:price,cost_minor:cost,floor_minor:floor,
  max_minor:null,tiers:[],is_bundle:false,band_exception:false,price_since:"2026-11-20T00:00:00Z",synced_at:"2026-12-03T12:00:00Z",...over});
 const E=(sku:string,price:number,over:Partial<DatedEvidence>={}):DatedEvidence&{sku:string}=>({sku,retailer:"Shop",url:"https://shop.example/"+sku+"/"+price,price_minor:price,delivery_minor:null,match:"exact",confidence:0.9,credible:true,source:"web_search",seen_at:new Date(NOW-2*day).toISOString(),...over});
@@ -31,6 +33,13 @@ describe("the price audit",()=>{
   const at=(match:"exact"|"similar")=>auditPrices(input({listings:[L("HOLD",4300,3000,3100)],evidence:[E("HOLD",15000,{match})]}),MARKETS.ae,NOW).rows[0]!;
   expect(at("similar").flags).toEqual([]);expect(at("similar").notes.join()).toMatch(/held at the owner's limit/);
   expect(at("exact").flags).toEqual(["rule_wants_another_price"]);
+ });
+ it("judges a product at the profit level the nightly price step saved for it",()=>{
+  // UAE, invented figures: earns 9.00 (US$2.45): under the normal US$3, over the flexible US$2; at 6.00 it is under both.
+  const at=(price:number,level?:"flexible"|"normal")=>auditPrices(input({listings:[L("LV",price,3000,3000,level?{profit_level:level}:{})],evidence:[E("LV",price-100)]}),MARKETS.ae,NOW).rows[0]!.flags;
+  expect(at(3900)).toContain("profit_under_floor");expect(at(3900,"normal")).toContain("profit_under_floor");
+  expect(at(3900,"flexible")).not.toContain("profit_under_floor");
+  expect(at(3600,"flexible")).toContain("profit_under_floor");
  });
  it("flags every broken rule by name",()=>{
   const r=auditPrices(input({
@@ -61,10 +70,10 @@ describe("the price audit",()=>{
   const offer=(l:AuditListing,q:number,price:number,problem:string|null=null)=>({id:l.sku+q,kind:"quantity" as const,listing_id:l.listing_id,quantity:q,price_minor:price,title:null,problem,separate_minor:q*l.price_minor,profit_full_minor:null,was_price_minor:null,ends_at:null});
   const r=auditPrices(input({listings:[P,Q,L("DAY",19900,10000,13000,{price_since:"2026-12-03T10:00:00Z"})],evidence:[E("DEAL",19900),E("GOOD",19900),E("DAY",24900)],
    offers:[offer(P,2,28900),offer(P,3,44900),offer(Q,2,28900),offer(Q,3,40900)],
-   daily_offers:[{listing_id:"id-DAY",kind:"markdown",quantity:1,price_minor:16900,offer_day:"2026-12-04",regular_minor:19900,starts_at:"2026-12-03T21:00:00Z",was_price_minor:19900}]}),sa,NOW);
+   daily_offers:[{listing_id:"id-DAY",kind:"markdown",quantity:1,price_minor:16900,offer_day:"2026-12-04",regular_minor:19900,starts_at:"2026-12-03T21:00:00Z",was_price_minor:19900,...onSale(10000,13000)}]}),sa,NOW);
   // 3 for 449 beside 2 for 289 and a single at 159 (= 448): not worth choosing. 3 for 409 is.
   expect(flagsOf(r,"DEAL")).toEqual(["deal_not_cheaper"]);expect(flagsOf(r,"GOOD")).toEqual([]);
-  expect(r.rows.find(x=>x.sku==="GOOD")!.offers.map(o=>[o.kind,o.price_minor,o.profit_minor])).toEqual([["2 for",28900,8900-1335],["3 for",40900,10900-1635]]);
+  expect(r.rows.find(x=>x.sku==="GOOD")!.offers.map(o=>[o.kind,o.price_minor,o.profit_minor])).toEqual([["2 for",28900,9900-735],["3 for",40900,14900-885]]); // at Taager's cost for that many
   // A daily offer's crossed-out price must have been the real price for 30 days before the offer starts.
   expect(flagsOf(r,"DAY")).toContain("was_price_not_real");
   // No crossed-out price shown ("today's price"): nothing to judge, even on a product re-priced that morning (4 Dec).
@@ -84,13 +93,17 @@ describe("the price audit",()=>{
   const bad=auditPrices(input({listings:[P],evidence:[E("DEAL",19900)],offers:[offer(P,2,22900),offer(P,3,29900,"earns_less_than_one_single")]}),sa,NOW);
   expect(flagsOf(bad,"DEAL")).toEqual(expect.arrayContaining(["deal_under_taager_price","deal_earns_less_than_single","offer_problem"]));
  });
- it("checks our own sets against their pieces",()=>{
-  const A=L("A",15900,10000,13000),B=L("B",9900,6000,8000);
-  const set=(price:number)=>({id:"s",kind:"bundle" as const,listing_id:null,quantity:null,price_minor:price,title:"طقم",problem:null,separate_minor:null,profit_full_minor:null,was_price_minor:null,ends_at:null,items:[{listing_id:"id-A",quantity:1},{listing_id:"id-B",quantity:1}]});
-  const ok=auditPrices(input({listings:[A,B],offers:[set(23900)]}),sa,NOW).sets[0]!;
-  expect(ok).toMatchObject({separate_minor:25800,profit_minor:7900-1185,flags:[]});
-  expect(auditPrices(input({listings:[A,B],offers:[set(25900)]}),sa,NOW).sets[0]!.flags).toContain("deal_not_cheaper");
-  expect(auditPrices(input({listings:[A,B],offers:[set(19900)]}),sa,NOW).sets[0]!.flags).toEqual(expect.arrayContaining(["deal_under_taager_price","deal_earns_less_than_single"]));
+ it("checks a pair as one order: Taager's second-product price, its floor, and two things that belong together",()=>{
+  const A=L("A",15900,10000,13000,{title:"خلاط كهربائي",category:"kitchen"}),B=L("B",9900,6000,8000,{title:"ميزان مطبخ رقمي",category:"kitchen",second_price_minor:6000,second_cost_minor:4000});
+  const pair=(price:number,items=["id-A","id-B"])=>({id:"s",kind:"bundle" as const,listing_id:null,quantity:null,price_minor:price,title:"خلاط + ميزان",problem:null,separate_minor:null,profit_full_minor:null,was_price_minor:null,ends_at:null,items:items.map(listing_id=>({listing_id,quantity:1}))});
+  const flags=(price:number,b=B,a=A)=>auditPrices(input({listings:[a,b],offers:[pair(price)]}),sa,NOW).sets[0]!.flags;
+  // 239 for the two: 140 at Taager, 99 left, 15% VAT on it.
+  expect(auditPrices(input({listings:[A,B],offers:[pair(23900)]}),sa,NOW).sets[0]).toMatchObject({separate_minor:25800});
+  expect(flags(22900)).toEqual([]);
+  expect(flags(25900)).toContain("deal_not_cheaper");
+  expect(flags(18900)).toEqual(expect.arrayContaining(["deal_under_taager_price"]));
+  expect(flags(22900,{...B,second_price_minor:null,second_cost_minor:null})).toContain("not_a_taager_offer");
+  expect(flags(22900,{...B,title:"لعبة سيارة للأطفال",category:"kids"})).toContain("set_piece_off_theme");
  });
  it("compares with the same sellers the pricing rule uses, and only with evidence that counts today",()=>{
   const ev=[E("X",20900),E("X",19900,{credible:false,confidence:0.4}),E("X",9000,{credible:false,confidence:0.4}),E("X",15000,{match:"similar"})];
@@ -131,10 +144,10 @@ describe("rules the audit found broken (3 Dec 2026)",()=>{
  });
  it("counts Taager's own cost for N pieces when it is higher than N x the unit cost",()=>{
   expect(worstQuantityCost(8500,2,[{quantity:2,cost_minor:19000}])).toBe(19000);expect(worstQuantityCost(8500,2,[{quantity:2,cost_minor:15000}])).toBe(17000);expect(worstQuantityCost(8500,3,null)).toBe(25500);
-  // A deal is worked out at Taager's own cost for two when that is dearer than 2 x 56.50.
+  // Two pieces that cost more at Taager than two singles are no quantity price: no deal (28 Dec 2026).
   const roomy={listing_id:"x",slug:"x",title:"شامبو للشعر",category:"home",price_minor:9900,cost_minor:5650,floor_minor:6600,rank:1};
-  const at=(cost:number)=>ladderProposals([{...roomy,tiers:[{quantity:2,price_minor:12600,cost_minor:cost}]}],sa).find(x=>x.quantity===2)?.profit_full_minor;
-  expect(at(10600)).toBeGreaterThan(0);expect(at(10600)).toBe(at(11300));expect(at(11400)!).toBeLessThan(at(11300)!);
+  const at=(cost:number)=>ladderProposals([{...roomy,tiers:[{quantity:2,price_minor:12600,cost_minor:cost}]}],sa).find(x=>x.quantity===2);
+  expect(at(10600)!.profit_minor).toBeGreaterThan(at(10600)!.profit_full_minor);expect(at(11300)).toBeUndefined();expect(at(11400)).toBeUndefined();
  });
  it("a re-price respects Taager's maximum and never stays above a seller it can beat",()=>{
   const shops=[E("X",23900)];

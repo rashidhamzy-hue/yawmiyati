@@ -1,3 +1,4 @@
+import {pairSlug} from "../../supabase/functions/_shared/brain/pairs";
 import {describe,expect,it} from "vitest";
 import type {Db} from "../../supabase/functions/_shared/brain/db.ts";
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets.ts";
@@ -51,6 +52,10 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
    if(fn==="brain_offers_save_core")return {saved:args.p_proposals.length};
    if(fn==="brain_live_sets")return (state as {liveSets?:unknown}).liveSets??[];
    if(fn==="brain_ladder_night")return args.p_ids.length;
+   if(fn==="brain_pairs_weak")return 0;
+   if(fn==="store_market_apply")return {too_dear:0,newly_marked:0,back_to_normal:0};
+   if(fn==="brain_bundle_inputs")return [];
+   if(fn==="brain_bundle_queue_save")return {ready:0,look:0,left_out:0};
    if(fn==="brain_offers_retire"){(saved as {retired?:string[]}).retired=args.p_ids;return args.p_ids.length;}
    if(fn==="brain_offers_apply_rules")return {enabled:true,via:"rules",approved:2,refused:1,waiting_on_product:0,taken_off:1};
    if(fn==="store_check_core")return {products_on_store:3,products:[{sku:"x",problems:["weak_main_picture"]}],counts:{weak_main_picture:1},sections:[{category:"home",visible:2,thin:true}]};
@@ -66,8 +71,8 @@ describe("the brain's daily loop",()=>{
   const A=listing("a","SKU-A");
   const dailyInputs={today:"2026-11-28",target:{day:"2026-11-29",starts_at:"2026-11-28T21:00:00Z",ends_at:"2026-11-29T21:00:00Z"},
    yesterday:{day:"2026-11-27",starts_at:"2026-11-26T21:00:00Z",ends_at:"2026-11-27T21:00:00Z",slugs:["blender"]},
-   facts:{vat_added_profit_bps:1500,taager_discounts_proven:false,margin_floor_minor:750,margin_min_bps:1500,undelivered_cost_minor:0},
-   listings:[{listing_id:"x1",slug:"blender",title:"خلاط كهربائي",category:"kitchen",price_minor:14900,cost_minor:7000,floor_minor:11000},
+   facts:{vat_added_profit_bps:1500,taager_discounts_proven:false,proven:true,margin_floor_minor:750,margin_min_bps:1500,undelivered_cost_minor:0},
+   listings:[{listing_id:"x1",slug:"blender",title:"خلاط كهربائي",category:"kitchen",price_minor:14900,cost_minor:7000,floor_minor:11000,sale:{price_minor:11000,cost_minor:7000,lasts:true}},
     {listing_id:"x2",slug:"thin",title:"منتج بهامش ضيّق",category:"home",price_minor:12900,cost_minor:11800,floor_minor:12000}]};
   const {db,calls,saved}=fakeDb({listings:[A],windows:[win(A)],dailyInputs} as never);
   const r=await runDaily(deps(db));
@@ -86,8 +91,8 @@ describe("the brain's daily loop",()=>{
  it("tops a thin TODAY up the same day (4 Dec: Friday had one offer and the home section disappeared)",async()=>{
   const A=listing("a","SKU-A");
   const dailyInputs={today:"2026-11-28",target:{day:"2026-11-29",starts_at:"2026-11-28T21:00:00Z",ends_at:"2026-11-29T21:00:00Z"},
-   facts:{vat_added_profit_bps:1500,taager_discounts_proven:false,margin_floor_minor:750,margin_min_bps:1500,undelivered_cost_minor:0},
-   listings:[{listing_id:"x1",slug:"blender",title:"خلاط كهربائي",category:"kitchen",price_minor:14900,cost_minor:7000,floor_minor:11000}]};
+   facts:{vat_added_profit_bps:1500,taager_discounts_proven:false,proven:true,margin_floor_minor:750,margin_min_bps:1500,undelivered_cost_minor:0},
+   listings:[{listing_id:"x1",slug:"blender",title:"خلاط كهربائي",category:"kitchen",price_minor:14900,cost_minor:7000,floor_minor:11000,sale:{price_minor:11000,cost_minor:7000,lasts:true}}]};
   const thin=fakeDb({listings:[A],windows:[win(A)],dailyInputs,todayApproved:1} as never);
   await runDaily(deps(thin.db));
   const top=thin.calls.find(c=>c.fn==="brain_daily_offers_topup")!;
@@ -100,7 +105,7 @@ describe("the brain's daily loop",()=>{
  });
  it("leaves a live step of the ladder alone and takes the old 4-piece deal off (26 Dec 2026)",async()=>{
   const A=listing("a","SKU-A");
-  const offerInputs={facts:{taager_discounts_proven:false},listings:[{listing_id:"id-rack",slug:"rack",title:"رف",category:"organize",price_minor:9900,cost_minor:5000,floor_minor:6500,rank:1}]};
+  const offerInputs={facts:{taager_discounts_proven:false},listings:[{listing_id:"id-rack",slug:"rack",title:"رف",category:"organize",price_minor:9900,cost_minor:5000,floor_minor:6500,rank:1,tiers:[{quantity:2,price_minor:12000,cost_minor:9000},{quantity:3,price_minor:17500,cost_minor:13000}]}]};
   const offerState=[{kind:"quantity",status:"approved",problem:null,listing_id:"id-rack",id:"two",quantity:2,price_minor:17900},
    {kind:"quantity",status:"approved",problem:"saving_too_small_beside_smaller_deal",listing_id:"id-rack",id:"four",quantity:4,price_minor:39900}];
   const {db,calls}=fakeDb({listings:[A],windows:[win(A)],offerInputs,offerState} as never);
@@ -114,19 +119,23 @@ describe("the brain's daily loop",()=>{
   expect(props.some(p=>p.kind==="quantity"&&p.listing_id==="id-rack"&&p.quantity===2)).toBe(false);
   expect(props.filter(p=>p.kind==="quantity").map(p=>p.quantity)).toEqual([3]);
  });
- it("files standing offers every morning, takes off sets with pieces off their theme, and approves the safe ones by the rules",async()=>{
+ it("files standing offers every morning, takes off the old themed sets, and approves the safe ones by the rules",async()=>{
   const A=listing("a","SKU-A");
   const L=(slug:string,category:string,price:number,cost:number,floor:number,rank:number)=>({listing_id:"id-"+slug,slug,title:"منتج "+slug,category,price_minor:price,cost_minor:cost,floor_minor:floor,rank});
   const offerInputs={facts:{taager_discounts_proven:false},listings:[L("blender","kitchen",14900,7700,10000,1),L("rack","organize",9900,5000,6500,2),L("lamp","home",8900,4500,5800,3),L("serum","beauty",6900,3000,4000,4),L("mask","wellness",5900,2500,3300,5)]};
-  // A live set whose pieces do not belong to its theme (4 Dec: a wall clock in "time to relax") comes off before the save.
+  // A themed set is no Taager offer (owner, 28 Dec 2026): it comes off before the save.
   const liveSets=[{id:"set-bad",title:"وقت الاسترخاء",theme:"relax",pieces:["جهاز تدليك القدم بالتسخين","ساعة حائط رقمية بشاشة كبيرة وإضاءة ليلية ومنبه"]},
-   {id:"set-good",title:"وقت الاسترخاء",theme:"relax",pieces:["جهاز تدليك القدم بالتسخين","وسادة رقبة من الفوم الميموري"]}];
-  const {db,calls,saved}=fakeDb({listings:[A],windows:[win(A)],offerInputs,liveSets} as never);
+   {id:"set-good",title:"خلاط + ميزان",theme:"pair",pieces:["خلاط كهربائي","ميزان مطبخ رقمي"]}];
+  // Tonight's own list still holds the good pair: it stays.
+  const second={second_price_minor:4500,second_cost_minor:2800};
+  offerInputs.listings.push({...L("mixer","kitchen",16900,9000,12000,6),title:"خلاط كهربائي"},{...L("scale","kitchen",7900,3500,5000,7),title:"ميزان مطبخ رقمي",...second} as never);
+  const offerState=[{id:"set-bad",kind:"bundle",status:"approved",slug:"relax-1",price_minor:20000},{id:"set-good",kind:"bundle",status:"approved",slug:pairSlug("id-mixer","id-scale"),price_minor:20900}];
+  const {db,calls,saved}=fakeDb({listings:[A],windows:[win(A)],offerInputs,liveSets,offerState} as never);
   const r=await runDaily(deps(db));
   expect((saved as {retired?:string[]}).retired).toEqual(["set-bad"]);
   const order=calls.map(c=>c.fn).filter(f=>["brain_offers_retire","brain_offers_save_core","brain_offers_apply_rules"].includes(f));
   expect(order).toEqual(["brain_offers_retire","brain_offers_save_core","brain_offers_apply_rules"]);
-  expect(r.steps["standing_offers"]).toMatch(/2 approved by the rules, 1 refused, 0 waiting on their product, 1 live offer\(s\) taken off \(their numbers no longer hold\), 1 set\(s\) off theme taken off/);
+  expect(r.steps["standing_offers"]).toMatch(/2 approved by the rules, 1 refused, 0 waiting on their product, 1 live offer\(s\) taken off \(their numbers no longer hold\), 1 old set\(s\) or pair\(s\) taken off/);
   const save=calls.find(c=>c.fn==="brain_offers_save_core");
   expect(save).toBeTruthy();
   expect(save!.args.p_store).toBe("sa");

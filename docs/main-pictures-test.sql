@@ -1,7 +1,5 @@
--- Rollback-only test for docs/handoff/main-pictures/1-function.sql (main pictures, prepared 27 Dec 2026, not applied yet).
+-- Rollback-only test for docs/handoff/main-pictures/1-function.sql (main pictures, prepared 27 Dec 2026).
 begin;
-\ir handoff/main-pictures/1-function.sql
-\ir handoff/pictures-gallery/1-function.sql
 do $$
 declare res jsonb; page jsonb := '{"title":"مغرفة ستيل","subtitle":"","description":"وصف المنتج.","benefit_line":"تغرف بسهولة.","bullets":["نقطة"],"specs":[],"in_box":["مغرفة"],"how_to_use":[],"tags":[],"faq":[],"seo":{"slug":"steel-ladle","title":"مغرفة","meta_description":"مغرفة ستيل"}}';
   m text := '11111111-2222-3333-4444-555555555555.jpg'; g1 text := '21111111-2222-3333-4444-555555555555.png'; g2 text := '31111111-2222-3333-4444-555555555555.jpg';

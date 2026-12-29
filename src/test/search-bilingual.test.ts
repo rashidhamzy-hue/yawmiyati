@@ -35,7 +35,8 @@ describe("search: English words, synonyms and Arabic prefixes",()=>{
  });
 });
 
-import {unitEach,unitEachExact} from "@/components/store/BuyBox";
+import {perPiece} from "../../supabase/functions/_shared/pricing/per-piece";
+const unitEach=(total:bigint,quantity:number)=>perPiece(total,quantity,"sa").minor,unitEachExact=(total:bigint,quantity:number)=>perPiece(total,quantity,"sa").exact;
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 describe("honest copy (8 Dec 2026)",()=>{
  it("a deal's per-piece figure is exact only when the total splits into whole units",()=>{
