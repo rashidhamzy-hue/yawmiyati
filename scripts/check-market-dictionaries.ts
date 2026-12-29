@@ -6,7 +6,8 @@
  *   1. a market's dictionary misses a key another market has, or holds an empty value;
  *   2. Latin letters leak into customer-facing Arabic text (a short allow-list covers real needs);
  *   3. banned wording appears: M9 placeholders, supplier identity, invented urgency or savings;
- *   4. a dialect or slang word appears, in ANY market (the list in language-rules.ts says what to write instead);
+ *   4. a dialect or slang word appears, in ANY market (the list in language-rules.ts says what to write instead); the one
+ *      exception is the helper's own talk (assistant-dialect.ts), which is written in each country's dialect;
  *   5. the spelling standard is broken (tanween, hamza, ة/ه, ى/ي, punctuation, digits), or the shopper is addressed in the feminine
  *      (verbs and pronouns: feminineAddress; nouns such as «العميلات», «مستهلكة», «موظّفة»: HOUSE_ADDRESS), or a house word is
  *      broken (a bare «المساعدة», «حكاية», «الإجمالي», a tatweel, a demand or scarcity signal that is not ours); the set names
@@ -23,6 +24,7 @@ import { marketDictionary } from "../src/lib/store/dictionary";
 import { markets, type MarketCode } from "../src/lib/store/markets";
 // One rule set for the dictionaries and for the pages the brain writes.
 import { BANNED_WORDING, BANNED_DIALECT, SPELLING, HOUSE_SPELLING, HOUSE_ADDRESS, feminineAddress } from "../supabase/functions/_shared/brain/language-rules";
+import { dialectOf } from "../src/lib/store/assistant-dialect";
 import { marketLocal } from "../src/lib/store/market-local";
 import { marketIdentity } from "../src/lib/store/market-identity";
 // The names and lines of the sets the brain builds are customer words too (set titles on the offers and set pages).
@@ -47,6 +49,11 @@ function flatten(value: unknown, key: string, out: Entry[]): Entry[] {
   return out;
 }
 const dict = Object.fromEntries(MARKETS.map((m) => [m, flatten(marketDictionary(m), "", [])])) as Record<MarketCode, Entry[]>;
+
+/** The helper talks each country's own dialect (owner, 28 Dec 2026), and only the helper: these keys and no other text. Every
+ *  other rule (missing words, Latin letters, banned wording, the general address) holds for them too. */
+const TALK_KEYS = new Set(Object.keys(dialectOf("sa").talk).map((k) => "assistant." + k));
+const inDialect = (key: string) => key.startsWith("support.") || TALK_KEYS.has(key.replace(/\(\)$/, ""));
 
 // Keys are compared by shape; list items are compared by position count per list.
 const shape = (entries: Entry[]) => new Set(entries.map((e) => e.key.replace(/\[\d+\]/g, "[]")));
@@ -77,7 +84,7 @@ for (const m of MARKETS) for (const e of dict[m]) for (const [re, why] of BANNED
 
 // ---- 4. Dialect and slang: banned in every market ----
 for (const m of MARKETS) for (const e of dict[m]) {
-  if (DATA_KEY.test(e.key)) continue;
+  if (DATA_KEY.test(e.key) || inDialect(e.key)) continue;
   for (const d of BANNED_DIALECT) {
     const hit = e.text.match(d.re);
     if (hit) fail(`[dialect] ${m}.${e.key}: ${d.name} "${hit[0]}" in "${e.text.slice(0, 70)}" → write: ${d.say}`);
@@ -106,6 +113,8 @@ for (const m of MARKETS) for (const e of dict[m]) {
   for (const d of [...SPELLING, ...HOUSE_SPELLING]) {
     // The owner's own words for a product that cannot be bought now (27 Dec 2026): this one sentence, in this one place.
     if (e.key === "shop.notAvailableNow" && e.text === "غير متوفر حاليًا" && d.name === "one word for 'available'") continue;
+    // Egyptian «دول» is "these", not "countries".
+    if (m === "eg" && inDialect(e.key) && d.name === "one word for 'country'") continue;
     const hit = e.text.match(d.re);
     if (hit) fail(`[spelling] ${m}.${e.key}: ${d.name} "${hit[0]}" in "${e.text.slice(0, 70)}" → ${d.say}`);
   }
@@ -140,7 +149,7 @@ function neutral(m: MarketCode, text: string): string {
   return t;
 }
 for (const e of dict.sa) {
-  if (DATA_KEY.test(e.key) || FACT_KEY.test(e.key)) continue;
+  if (DATA_KEY.test(e.key) || FACT_KEY.test(e.key) || inDialect(e.key)) continue;
   const base = neutral("sa", e.text);
   for (const m of MARKETS) {
     if (m === "sa") continue;

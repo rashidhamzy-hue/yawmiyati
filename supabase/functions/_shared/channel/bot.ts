@@ -9,6 +9,7 @@ import type { ProductFact } from "../owner/products.ts";
 import { sendMail } from "../owner/alert.ts";
 import { hogql, visitorsQuery, type PosthogEnv } from "../owner/traffic.ts";
 import * as say from "./messages.ts";
+import * as cases from "./cases.ts";
 import { moveOrder, type Move } from "./order-site.ts";
 import { askQuestion, QUESTION_NO } from "./questions.ts";
 import { esc, newCode, sha256, typedCode, webhookSecret, type Button, type Entity, type Out, type Telegram } from "./telegram.ts";
@@ -79,6 +80,21 @@ async function onText(d: ChannelDeps, user: number, typed: string): Promise<Out[
     if (!open?.length) return [{ text: "No customer is waiting for an answer." }];
     await deliver(d); return [];
   }
+  const support = <T>(what: string) => d.rpc<T>("owner_support_read", { p_user: user, p_what: what });
+  if (alone && (word === "cases" || word === "case")) {
+    // Like messages, the cases themselves go through the outbox.
+    const c = await support<cases.CasesCount>("cases"); if (c.open) { await d.tg!.send(user, cases.casesMessage(c)); await deliver(d); return []; }
+    return [cases.casesMessage(c)];
+  }
+  if (alone && word === "money") return [cases.moneyMessage(await support("money"))];
+  if (alone && word === "returns") return [cases.returnsMessage(await support("returns"))];
+  if (alone && word === "refused") return [cases.refusedMessage(await support("refused"))];
+  if (/^\/?nearly( out)?$/i.test(line)) return [cases.nearlyMessage(await support("nearly"))];
+  if (word === "paid") {
+    const p = cases.paidLine(line.replace(/^\//, "")); if (!p) return [{ text: "Type the store and the dollars, for example: <b>paid sa 120</b>. The stores are sa, ae, om, eg and iq." }];
+    const done = await d.rpc<boolean>("owner_payout_note", { p_user: user, p_store: p.store, p_usd: p.usd });
+    return [{ text: done ? `Written down: ${say.usd(p.usd)} from Taager for ${say.store(p.store)}. If that was wrong, type <b>paid ${p.store} ${-p.usd}</b>.` : "That was not saved. Please try again." }];
+  }
   if (alone && word === "stores") return [say.storesMessage(await read(d, user, "stores"))];
   if (alone && word === "stock") return [say.stockMessage(await read(d, user, "stock"), d.now())];
   if (word === "product" && (alone || /^\d+$/.test(rest.join("")))) {
@@ -127,6 +143,7 @@ async function onPress(d: ChannelDeps, query: string, user: number, data: string
     await tg.toast(query);
     return put(base + MARK + (r.ask ?? "Are you sure?"), [[{ text: `Yes: ${r.label}`, data: `s:${token}:${choice}` }], [{ text: "No, go back", data: `b:${token}:` }]]);
   }
+  if (r.state === "case_no") { await tg.toast(query, "Not possible"); return put(base + MARK + say.outcome(r), r.choices?.length ? first() : undefined); }
   await tg.toast(query, r.state === "done" ? "Saved" : r.state === "already" ? "Already decided" : "Too old");
   // The second of two quick taps: the first has just written the answer, or is writing it.
   if (r.state === "already" && r.via === "telegram" && r.at && Math.abs(d.now() - Date.parse(r.at)) < 60_000) return;
@@ -168,7 +185,7 @@ export async function deliver(d: ChannelDeps, seconds = 45): Promise<{ sent: num
     for (const i of items) {
       const done = (chat: number | null, message: number | null, error: string | null, wait: number | null = null) => d.rpc("owner_channel_sent", { p_id: i.id, p_chat: chat, p_tg_message: message, p_error: error, p_wait: wait });
       if (i.via === "email") {
-        const e = d.email, bad = !i.message ? null : e ? await sendMail({ from: e.from, to: [e.to], subject: `Customer message, ${say.store(i.store)}`, text: PLAIN(say.render(i)) }, e.key, "owner-channel-" + i.id, d.fetch) : "email_not_connected";
+        const e = d.email, bad = !i.message && i.kind !== "case" ? null : e ? await sendMail({ from: e.from, to: [e.to], subject: i.kind === "case" ? `${i.payload["why"] === "news" ? "News in case" : "New case"} ${i.payload["case"]}, ${say.store(i.store)}` : `Customer message, ${say.store(i.store)}`, text: PLAIN(say.render(i)) }, e.key, "owner-channel-" + i.id, d.fetch) : "email_not_connected";
         await done(null, null, bad, bad === "email_not_connected" ? 3600 : null); if (bad) failed++; else sent++;
         continue;
       }

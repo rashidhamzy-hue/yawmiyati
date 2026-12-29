@@ -23,7 +23,7 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
    if(table==="taager_catalog")return state.lastSync===null?[]:[{synced_at:state.lastSync??"2026-11-27T20:00:00Z"}];
    if(table==="order_sync_state")return [{synced_through:"2026-11-01T00:00:00Z"}];
    if(table==="market_price_evidence")return state.evidence??[];
-   if(table==="store_offers")return [{id:"o1"},{id:"o2"}];
+   if(table==="store_offers")return _q.includes("kind=eq.bundle")?(state as {sets?:unknown[]}).sets??[]:[{id:"o1"},{id:"o2"}];
    if(table==="store_daily_offers")return (state as {todayApproved?:number}).todayApproved===undefined?[{id:"d1"},{id:"d2"},{id:"d3"},{id:"d4"}]:Array.from({length:(state as {todayApproved:number}).todayApproved},(_,i)=>({id:"d"+i}));
    if(table==="source_scorecard_daily")return [{source:"facebook",medium:"paid",campaign:"launch",visits:300,product_views:200,add_to_cart:20,checkout_starts:6,orders:6,delivered:2,profit_delivered_minor:6000},{source:"facebook",medium:"paid",campaign:"launch",visits:200,product_views:100,add_to_cart:8,checkout_starts:3,orders:2,delivered:1,profit_delivered_minor:3000}];
    if(table==="order_tracking")return saved.orders.map(o=>({status:o.status,profit_minor:o.status==="delivered"?11400:null}));
@@ -153,8 +153,9 @@ describe("the brain's daily loop",()=>{
   // Tonight's own list still holds the good pair: it stays.
   const second={second_price_minor:4500,second_cost_minor:2800};
   offerInputs.listings.push({...L("mixer","kitchen",16900,9000,12000,6),title:"خلاط كهربائي"},{...L("scale","kitchen",7900,3500,5000,7),title:"ميزان مطبخ رقمي",...second} as never);
-  const offerState=[{id:"set-bad",kind:"bundle",status:"approved",slug:"relax-1",price_minor:20000},{id:"set-good",kind:"bundle",status:"approved",slug:pairSlug("id-mixer","id-scale"),price_minor:20900}];
-  const {db,calls,saved}=fakeDb({listings:[A],windows:[win(A)],offerInputs,liveSets,offerState} as never);
+  // The long answer about every offer stops at 1,000 rows: no pair is in the part that arrives, and the good one still stays (29 Dec 2026).
+  const sets=[{id:"set-bad",kind:"bundle",status:"approved",slug:"relax-1",price_minor:20000},{id:"set-good",kind:"bundle",status:"approved",slug:pairSlug("id-mixer","id-scale"),price_minor:20900}];
+  const {db,calls,saved}=fakeDb({listings:[A],windows:[win(A)],offerInputs,liveSets,sets} as never);
   const r=await runDaily(deps(db));
   expect((saved as {retired?:string[]}).retired).toEqual(["set-bad"]);
   const order=calls.map(c=>c.fn).filter(f=>["brain_offers_retire","brain_offers_save_core","brain_offers_apply_rules"].includes(f));

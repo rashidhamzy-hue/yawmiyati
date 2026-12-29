@@ -11,10 +11,12 @@ import {robotToken} from "./robot-check";
  * the owner has it switched on (`public_customer_form`, off until then): a form nobody reads is never shown. The server
  * function `yawmiyati-message` checks everything again, limits spam and keeps the message for 90 days.
  */
-export type MessageTopic="complaint"|"damaged"|"return"|"cancel"|"person"|"other";
+export const MESSAGE_TOPICS=["complaint","damaged","return","cancel","person","other","change","call_again","late","lost_parcel","wrong","missing_item","refund","warranty"] as const;
+export type MessageTopic=typeof MESSAGE_TOPICS[number];
 export type MessageDraft={message:string;contact:string;order:string;website:string};
 export type MessageField="message"|"contact"|"order";
-export type MessageAnswer={state:"saved"}|{state:"limited"}|{state:"failed"}|{state:"invalid";field:MessageField};
+/** `case`: the number of the case this message opened or joined («SA-C123456»). */
+export type MessageAnswer={state:"saved";case?:string}|{state:"limited"}|{state:"failed"}|{state:"invalid";field:MessageField};
 export const MESSAGE_MIN=5,MESSAGE_MAX=1500;
 
 const EMAIL=/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"'.]{2,}$/;
@@ -36,8 +38,8 @@ export async function sendMessage(market:MarketCode,id:string,topic:MessageTopic
  try{
   const robot=await robotToken("message");
   const res=await request(new URL("/functions/v1/yawmiyati-message",catalogConfig.origin??"https://preview.invalid"),{method:"POST",headers:headers(),body:JSON.stringify({market,id,topic,...d,...(robot?{robot}:{})}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(20000)});
-  const data=await res.json().catch(()=>null) as {status?:unknown;field?:unknown}|null;
-  if(res.status===200&&data?.status==="saved")return {state:"saved"};
+  const data=await res.json().catch(()=>null) as {status?:unknown;field?:unknown;case?:unknown}|null;
+  if(res.status===200&&data?.status==="saved")return {state:"saved",...(typeof data.case==="string"&&/^[A-Z]{2}-C\d{6}$/.test(data.case)?{case:data.case}:{})};
   if(res.status===429)return {state:"limited"};
   if(data?.status==="invalid"&&(data.field==="message"||data.field==="contact"||data.field==="order"))return {state:"invalid",field:data.field};
  }catch{/* below */}
