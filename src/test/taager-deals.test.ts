@@ -126,6 +126,8 @@ describe("the message after a sync", () => {
     expect(syncMessage({ stores: [{ store: "eg" }], deals: [], in_sync: all }).text).toContain("<b>All in sync with Taager</b>");
     const one = syncMessage({ stores: [{ store: "eg" }], deals: [], in_sync: all.map((c) => (c.store === "iq" ? { ...c, ok: false, why: { old_price: 2 } } : c)) }).text;
     expect(one).toContain("<b>Not in sync with Taager</b>\nIraq: 2 products shown at an old price.\nTell Claude."); expect(one).not.toContain("All in sync");
+    const part = syncMessage({ stores: [{ store: "sa" }], deals: [], in_sync: all.map((c) => (c.store === "sa" ? { ...c, ok: false, why: { not_stored: 1 }, parts: ["list:discount-on-quantities"] } : c)) }).text;
+    expect(part.split("\n").filter((l) => /not stored/.test(l))).toEqual([expect.stringContaining("Saudi Arabia: 1 part of the last sync was not stored (quantity discounts).")]);
     expect(syncWords(all.slice(0, 4))).toMatchObject({ ok: false, head: "Not checked yet", lines: ["Not checked yet: Iraq."] });
     expect(syncWords(all.map((c) => ({ ...c, ok: false, why: { part: 1 } }))).claude).toBe(false);
     expect(syncWords(all.map((c) => ({ ...c, ok: false, why: { part: 1 } }))).lines).toEqual(["Each of the 5 stores: only part of the last sync arrived; run the sync again."]);

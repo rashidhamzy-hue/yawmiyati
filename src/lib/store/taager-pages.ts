@@ -74,7 +74,7 @@ export function prepareSections(input: string | unknown): PreparedSections[] {
     const others = Object.keys(per).filter((k): k is `list:${string}` => /^list:[a-z0-9_-]{1,60}$/.test(k)).slice(0, 20);
     for (const key of [...SECTION_KEYS, ...others]) {
       const s = (per as Record<string, unknown>)[key] as { skus?: unknown; read_at?: unknown; state?: unknown } | undefined;
-      const skus = Array.isArray(s?.skus) ? [...new Set(s!.skus.filter((x): x is string => typeof x === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(x)))].slice(0, 5000) : [];
+      const skus = Array.isArray(s?.skus) ? [...new Set(s!.skus.filter((x): x is string => typeof x === "string" && /^[A-Za-z0-9_-]{1,80}$/.test(x)))] : [];
       const read = s && typeof s === "object" ? listRead(s, skus) : null;
       if (skus.length || read) sections[key] = { skus, read_at: typeof s?.read_at === "string" && !Number.isNaN(Date.parse(s.read_at)) ? s.read_at : null, ...(read ?? {}) };
     }
@@ -154,6 +154,8 @@ export function taagerPagesClient(origin: string, publicKey: string, token: stri
   return {
     importPages: (p: PreparedPages) => rpc<PagesImportResult>("taager_pages_import", { p_store: p.market, p_pages: p.pages, p_facts: p.facts }),
     importSections: (s: PreparedSections) => rpc<Record<string, number | string>>("taager_sections_import", { p_store: s.market, p_sections: s.sections }),
+    /** What of the sync was stored and what was not, by name: the database keeps it with the store's last sync and the message after a sync says it. */
+    noteParts: (m: MarketCode, parts: Record<string, boolean>) => rpc<number>("taager_sync_parts", { p_store: m, p_parts: parts }),
     importCategories: (c: PreparedCategories) => rpc<{ categories: number; new: number; not_sure: number; special: number }>("taager_categories_import", { p_store: c.market, p_read: c.read }),
     importPlaces: (p: PreparedPlaces) => rpc<number>("taager_places_import", { p_store: p.market, p_places: p.places }),
     overview: (m: MarketCode) => rpc<RulesOverview>("taager_facts_overview", { p_store: m }),

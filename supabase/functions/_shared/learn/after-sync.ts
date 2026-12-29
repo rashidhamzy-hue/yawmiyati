@@ -13,7 +13,7 @@ export async function saveDealList(db: Pick<Db, "rpc">, market: Market, m: Marke
   const rows = (await db.rpc<DealInput[]>("brain_deal_inputs", { p_store: market })) ?? [];
   const facts = (await db.rpc<{ facts?: DailyFacts } | null>("brain_daily_offer_inputs", { p_store: market }))?.facts;
   if (!facts) return { listed: 0, of: rows.length };
-  const listed = Number(await db.rpc<number>("brain_deals_save", { p_store: market, p_rows: rankDeals(rows, m, facts, now).slice(0, 1000) })) || 0;
+  const listed = Number(await db.rpc<number>("brain_deals_save", { p_store: market, p_rows: rankDeals(rows, m, facts, now).slice(0, 5000) })) || 0;
   return { listed, of: rows.length };
 }
 
