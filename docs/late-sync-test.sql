@@ -27,6 +27,8 @@ begin
   select r, k, 980000 + g, 0, 'منتج ' || g, 'single', 'home', 'selected', 9, jsonb_build_object('state', 'priced', 'price_minor', case k when 'iq' then 70000000 else 24900 end),
          jsonb_build_object('title', 'منتج ' || g, 'description', 'وصف.', 'image_alt', '["صورة"]'::jsonb, 'category', 'home', 'seo', jsonb_build_object('slug', 'late-' || g || '-' || k), 'issues', '[]'::jsonb), 'approved' from generate_series(1, 4) g;
   perform public.brain_publish_approved(k, r);
+  -- A session approved the first pictures: without that a product is hidden whatever the sync says (rule of 29 Dec 2026).
+  update public.brain_listings set extras = extras || jsonb_build_object('main_picture_ok', media->0->>'id') where store_code = k and sku like 'LATE%';
  end loop;
  update public.stores set checkout_enabled = true, catalog_release_enabled = true where code in ('sa', 'iq');
 
