@@ -6,9 +6,9 @@ declare u uuid; noon timestamptz := ((now() at time zone 'Asia/Beirut')::date + 
 begin
  select user_id into u from public.dashboard_members where store_code = 'om' limit 1;
  insert into public.dashboard_members(user_id, store_code) select u, st.code from public.stores st on conflict do nothing;
- update public.stores set catalog_release_enabled = true;
+ update public.stores set catalog_release_enabled = true where true;
  perform set_config('request.jwt.claim.sub', u::text, true);
- update public.owner_channel set tg_user = 7, tg_chat = 7, tg_name = 'Owner', linked_at = noon - interval '30 days', linked_by = u, form_enabled = true;
+ update public.owner_channel set tg_user = 7, tg_chat = 7, tg_name = 'Owner', linked_at = noon - interval '30 days', linked_by = u, form_enabled = true where true;
 
  -- 1. Every kind has a rule, a deadline and buttons; every message topic is a kind.
  if exists (select 1 from public.support_rules k where not exists (select 1 from public.owner_action_types t where t.type = 'case_' || k.buttons and t.handler = 'case')) then raise exception 'a kind without buttons'; end if;
@@ -52,9 +52,9 @@ begin
 
  -- 5. Telling: once, then news once, then a reminder only when it is due and at most every 20 hours.
  perform public.support_tick(noon); select count(*) into n from public.owner_channel_outbox where kind = 'case'; if n <> 2 then raise exception 'told % cases', n; end if;
- update public.owner_channel_outbox set sent_at = noon; perform public.support_tick(noon + interval '2 minutes'); if (select count(*) from public.owner_channel_outbox where kind = 'case') <> 2 then raise exception 'told twice'; end if;
+ update public.owner_channel_outbox set sent_at = noon where true; perform public.support_tick(noon + interval '2 minutes'); if (select count(*) from public.owner_channel_outbox where kind = 'case') <> 2 then raise exception 'told twice'; end if;
  perform public.support_tick(noon + interval '2 hours 1 minute'); if (select count(*) from public.owner_channel_outbox where kind = 'case' and payload->>'why' = 'reminder') <> 1 then raise exception 'no reminder when due'; end if;
- update public.owner_channel_outbox set sent_at = noon; perform public.support_tick(noon + interval '21 hours'); if (select count(*) from public.owner_channel_outbox where kind = 'case' and payload->>'why' = 'reminder') <> 1 then raise exception 'reminded too soon'; end if;
+ update public.owner_channel_outbox set sent_at = noon where true; perform public.support_tick(noon + interval '21 hours'); if (select count(*) from public.owner_channel_outbox where kind = 'case' and payload->>'why' = 'reminder') <> 1 then raise exception 'reminded too soon'; end if;
  perform public.support_tick(noon + interval '23 hours'); if (select count(*) from public.owner_channel_outbox where kind = 'case' and payload->>'why' = 'reminder') <> 2 then raise exception 'the reminder does not come back'; end if;
 
  -- 6. The steps. Cancel before it left changes the order; after it left it cannot; a closed case stays closed.
@@ -67,19 +67,19 @@ begin
  if (select status from public.order_tracking where woo_order_id = 7006) <> 'cancelled' then raise exception 'the order was not cancelled'; end if;
 
  -- 7. Return and refund: agreed, reminded, paid; never more than was paid, never for an order nobody paid.
- update public.customer_messages set created_at = created_at - interval '2 days'; j := public.customer_case_save('sa', gen_random_uuid(), 'المنتج مكسور', '+966500000001', 'phone', 'SA-1000003', 'damaged', repeat('e', 64), g, h, noon); c1 := j->>'case';
+ update public.customer_messages set created_at = created_at - interval '2 days' where true; j := public.customer_case_save('sa', gen_random_uuid(), 'المنتج مكسور', '+966500000001', 'phone', 'SA-1000003', 'damaged', repeat('e', 64), g, h, noon); c1 := j->>'case';
  x := public.support_card((select c from public.support_cases c where number = c1), noon); if (x->>'return_until')::timestamptz <> noon + interval '6 days' or x->>'any_reason' <> 'true' then raise exception 'the return time: %', x; end if;
  perform public.owner_case_step(c1, 'agreed', null, noon); if (select state <> 'refund' or due_at <> noon + interval '72 hours' from public.support_cases where number = c1) then raise exception 'agreed'; end if;
  if public.owner_case_step(c1, 'paid_amount', 128.01, noon)->>'why' <> 'no_amount' or public.owner_case_step(c1, 'paid_amount', 0, noon)->>'why' <> 'no_amount' then raise exception 'more than was paid'; end if;
  perform public.owner_case_step(c1, 'paid_products', null, noon); if (select (state, outcome, refund_minor) <> ('closed', 'refunded', 10000) from public.support_cases where number = c1) then raise exception 'refund'; end if;
- update public.customer_messages set created_at = created_at - interval '2 days'; j := public.customer_case_save('sa', gen_random_uuid(), 'أريد مالي', '+966500000001', 'phone', 'SA-1000003', 'refund', repeat('e', 64), g, h, noon);
+ update public.customer_messages set created_at = created_at - interval '2 days' where true; j := public.customer_case_save('sa', gen_random_uuid(), 'أريد مالي', '+966500000001', 'phone', 'SA-1000003', 'refund', repeat('e', 64), g, h, noon);
  perform public.owner_case_step(j->>'case', 'agreed', null, noon); if public.owner_case_step(j->>'case', 'paid_products', null, noon)->>'why' <> 'no_amount' then raise exception 'paid back twice'; end if;
  perform public.owner_case_step(j->>'case', 'no_refund', null, noon);
- update public.customer_messages set created_at = created_at - interval '2 days'; j := public.customer_case_save('sa', gen_random_uuid(), 'أين مالي', '+966500000001', 'phone', 'SA-1000002', 'refund', repeat('f', 64), g, h, noon);
+ update public.customer_messages set created_at = created_at - interval '2 days' where true; j := public.customer_case_save('sa', gen_random_uuid(), 'أين مالي', '+966500000001', 'phone', 'SA-1000002', 'refund', repeat('f', 64), g, h, noon);
  perform public.owner_case_step(j->>'case', 'agreed', null, noon); if public.owner_case_step(j->>'case', 'paid_all', null, noon)->>'why' <> 'not_paid' then raise exception 'money for an order nobody paid'; end if;
  perform public.owner_case_step(j->>'case', 'no_refund', null, noon);
  -- "Delivered" says Taager, "I have nothing" says the customer: the money question, not a lost parcel.
- update public.customer_messages set created_at = created_at - interval '2 days'; j := public.customer_case_save('sa', gen_random_uuid(), 'لم يصل', '+966500000001', 'phone', 'SA-1000003', 'lost_parcel', repeat('f', 64), g, h, noon); perform public.owner_case_step(j->>'case', 'lost', null, noon);
+ update public.customer_messages set created_at = created_at - interval '2 days' where true; j := public.customer_case_save('sa', gen_random_uuid(), 'لم يصل', '+966500000001', 'phone', 'SA-1000003', 'lost_parcel', repeat('f', 64), g, h, noon); perform public.owner_case_step(j->>'case', 'lost', null, noon);
  if (select state from public.support_cases where number = j->>'case') <> 'refund' or (select status from public.order_tracking where woo_order_id = 7003) <> 'delivered' then raise exception 'delivered but not received'; end if;
  perform public.owner_case_step(j->>'case', 'no_refund', null, noon);
 
@@ -122,14 +122,14 @@ begin
  if jsonb_typeof(public.owner_desk_more(noon)->'returns') <> 'array' or jsonb_typeof(public.owner_desk_more(noon)->'nearly_out') <> 'array' then raise exception 'the lists'; end if;
 
  -- A dangerous product is told at any hour, a scratched one in the morning.
- delete from public.owner_channel_outbox; delete from public.customer_messages; delete from public.support_cases;
+ delete from public.owner_channel_outbox where true; delete from public.customer_messages where true; delete from public.support_cases where true;
  perform public.customer_case_save('ae', gen_random_uuid(), 'الشاحن انفجر وطلع منه دخان', '+971500000021', 'phone', null, 'damaged', repeat('1', 64), repeat('2', 64), null, noon + interval '14 hours');
  perform public.customer_case_save('ae', gen_random_uuid(), 'المنتج فيه خدش', '+971500000022', 'phone', null, 'damaged', repeat('3', 64), repeat('4', 64), null, noon + interval '14 hours');
  perform public.support_tick(noon + interval '14 hours 1 minute');
  if (select count(*) from public.owner_channel_outbox where message_id is not null and kind = 'case' and send_after <= noon + interval '14 hours 2 minutes') <> 1 or (select count(*) from public.owner_channel_outbox where message_id is not null and kind = 'case') <> 2 then raise exception 'danger at night: %', (select jsonb_agg(jsonb_build_object('at', send_after)) from public.owner_channel_outbox); end if;
 
  -- 10. A flood: at most 12 single cases an hour, the rest counted in one message, none marked as told.
- delete from public.owner_channel_outbox; delete from public.support_cases; update public.store_orders set status = 'refused';
+ delete from public.owner_channel_outbox where true; delete from public.support_cases where true; update public.store_orders set status = 'refused' where true;
  insert into public.store_orders(store_code, order_number, event_id, status, gate_action, subtotal_minor, delivery_minor, total_minor, items, phone_hash, basket_hash, created_at) select 'iq', 'IQ-' || (4000000 + k), gen_random_uuid(), 'failed', 'allow', 1, 0, 1, '[]', h, h, noon from generate_series(1, 40) k;
  perform public.support_tick(noon + interval '10 minutes');
  if (select count(*) from public.owner_channel_outbox where kind = 'case') <> 12 or (select count(*) from public.owner_channel_outbox where kind = 'cases_many') <> 1 or (select count(*) from public.support_cases where told_at is null) <> 28 then raise exception 'flood'; end if;
