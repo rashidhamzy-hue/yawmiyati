@@ -13,6 +13,8 @@ begin
  perform set_config('request.jwt.claims', jsonb_build_object('sub', u, 'role', 'authenticated')::text, true); perform set_config('request.jwt.claim.sub', u::text, true);
  update public.stores set checkout_enabled = false, catalog_release_enabled = false where true;
  delete from public.owner_channel_problems where true; delete from public.owner_channel_outbox where true; delete from public.owner_channel_shown where true;
+ -- The real database has the owner's account linked: taken off here, inside the test only.
+ update public.owner_channel set tg_user = null, tg_chat = null, tg_name = null, linked_by = null, linked_at = null where true;
  perform public.owner_channel_code(repeat('1', 64), 'YawmiyatiBot'); perform public.owner_channel_link(repeat('1', 64), 7, 7, 'Owner');
 
  -- Four products per store: two with plenty, one nearly out, one that the last sync did not read (partial read).
