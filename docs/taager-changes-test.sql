@@ -2,6 +2,9 @@
 -- rules, is scripts/taager-deals-sim.ts; here: who may call what, the limits of what is stored, a bundle confirmed only after its page
 -- changed, a sale read long ago, an import that broke off, and the hours in which nothing starts.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; b uuid; b2 uuid; j jsonb; l uuid; r uuid; n integer; ok boolean; f text; t0 timestamptz := now();
   fin jsonb := '{"price":100,"originalPrice":77,"profit":23}'; img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
@@ -63,7 +66,7 @@ begin
  if public.brain_deal_list('sa') <> '[]' then raise exception 'judged again on every read'; end if;
 
  -- 6. An import that breaks off is looked after half an hour later, never as a full one; an empty one is closed; nothing starts at night.
- update public.taager_sync_batches set handled_at = now(), reported_at = now();
+ update public.taager_sync_batches set handled_at = now(), reported_at = now() where true;
  b := public.taager_import_begin('ae', jsonb_build_object('country', 'ARE', 'is_full', true, 'started_at', now() - interval '1 hour', 'finished_at', now(), 'errors', '[{"productId":7,"status":500}]'::jsonb));
  if not (select is_full from public.taager_sync_batches where id = b) then raise exception 'one product page is not the list'; end if;
  b2 := public.taager_import_begin('om', jsonb_build_object('country', 'OMN', 'is_full', true, 'started_at', now() - interval '1 hour', 'finished_at', now(), 'errors', '[{"page":3,"status":500}]'::jsonb));

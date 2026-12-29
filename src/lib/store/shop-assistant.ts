@@ -77,7 +77,9 @@ export type AssistantAnswer={text:string;products:PublicListing[];links:Assistan
  searched?:boolean};
 export type AssistantMessage={role:"visitor"|"assistant";text:string;products?:PublicListing[];links?:AssistantLink[];addSlug?:string|null;options?:AssistantOption[];compare?:PublicListing[];person?:MessageTopic;
  /** The message form is open at once (asked for a person, or something arrived broken), not behind a button. */
- formOpen?:boolean};
+ formOpen?:boolean;
+ /** About an order or a person: may hold an order number or a phone, so it is never sent to the paid model. */
+ support?:boolean};
 /** What the conversation so far gives a follow-up: the cards last shown, the product question last asked. Kept in the tab only. */
 export type AssistantContext={shown:readonly PublicListing[];query?:string;base?:string}|null;
 export function nextContext(prev:AssistantContext,_question:string,answer:AssistantAnswer):AssistantContext{

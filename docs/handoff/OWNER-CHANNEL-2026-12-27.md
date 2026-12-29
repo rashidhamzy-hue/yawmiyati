@@ -16,7 +16,7 @@ database, deployed or checked live. No real Telegram message was sent. Everythin
 | New order | One each up to 19 a day, then one message an hour |
 | Taager sync due | From 24 hours before products start to hide |
 | Nightly run failed, a store lost more than 5% of its products (with the likely reason) | Once per problem, not at night |
-| Summary | 9:00 Beirut |
+| Summary | 9:00 Beirut, only after a day with an order (placed, delivered or refused), a customer message or a problem. Never an "everything is okay" message (owner, 29 Dec 2026) |
 
 - Commands: `today`, `orders`, `messages`, `stores`, `stock`, `product <Taager ID>`, `help`.
 - Only one private Telegram account is answered. Everybody else gets silence. The secret Telegram sends with each call is derived from the bot's token.
@@ -64,6 +64,10 @@ Undo: "Disconnect Telegram" and "Switch off" in Settings stop everything at once
 3. BotFather answers with a token (numbers, a colon, letters). It is a password: never paste it in a chat with anybody, Claude included.
 4. Supabase dashboard → the Yawmiyati project → Edge Functions → Secrets → add `TELEGRAM_BOT_TOKEN`, paste the token, Save.
 5. `yawmiyati.shop/admin` → Settings → **Connect Telegram** → open the link → **Start**. The bot answers "Connected". The code works once, for 10 minutes.
+
+**29 December**: the first "Connect Telegram" failed. Supabase refuses an UPDATE or DELETE without WHERE on every API connection, and the practice copy did not.
+Fixed by `20261231191000_api_safe_updates.sql`; the practice copy has the same protection now (`scripts/local-db/safeupdate.c`), and `scripts/check-function-where.py` reads every function.
+Proof on the real database: Staging SQL, kind `proof`, file `owner_channel_proof` (connect, switch, tick, disconnect through the API, all undone).
 
 ## E-mail copy (later, OFF)
 

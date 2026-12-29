@@ -5,7 +5,7 @@
 import type { Db } from "../brain/db.ts";
 import type { Market, MarketFacts } from "../brain/markets.ts";
 import { rankDeals, type DealInput } from "../brain/deal-list.ts";
-import { proposeDailyOffers, type DailyFacts, type DailyInputs } from "../brain/daily-offers.ts";
+import { proposeDailyOffers, withPlanningCost, type DailyFacts, type DailyInputs } from "../brain/daily-offers.ts";
 import { applyRepriceRules, auditPlanningBps, proposeReprices, proposeStandingOffers, runPriceAudit, topUpDailyToday } from "./daily.ts";
 
 /** The store's deal list, worked out and saved. Also a step of the nightly loop, before the daily offers. */
@@ -13,7 +13,7 @@ export async function saveDealList(db: Pick<Db, "rpc">, market: Market, m: Marke
   const rows = (await db.rpc<DealInput[]>("brain_deal_inputs", { p_store: market })) ?? [];
   const facts = (await db.rpc<{ facts?: DailyFacts } | null>("brain_daily_offer_inputs", { p_store: market }))?.facts;
   if (!facts) return { listed: 0, of: rows.length };
-  const listed = Number(await db.rpc<number>("brain_deals_save", { p_store: market, p_rows: rankDeals(rows, m, facts, now).slice(0, 1000) })) || 0;
+  const listed = Number(await db.rpc<number>("brain_deals_save", { p_store: market, p_rows: rankDeals(rows, m, facts, now).slice(0, 5000) })) || 0;
   return { listed, of: rows.length };
 }
 
@@ -24,7 +24,7 @@ export async function dailyAfterSync(db: Db, market: Market, m: MarketFacts): Pr
   // Read again: what runs today is not offered tomorrow.
   const inp = await db.rpc<DailyInputs>("brain_daily_offer_inputs", { p_store: market });
   if (!inp?.target?.day) return { off, tomorrow: 0, today: top?.had ?? 0 };
-  await db.rpc("brain_daily_offers_save", { p_store: market, p_day: inp.target.day, p_proposals: proposeDailyOffers({ ...inp, listings: Array.isArray(inp.listings) ? inp.listings : [] }, m) });
+  await db.rpc("brain_daily_offers_save", { p_store: market, p_day: inp.target.day, p_proposals: proposeDailyOffers({ ...inp, facts: withPlanningCost(inp.facts, await auditPlanningBps(db, market, m), m), listings: Array.isArray(inp.listings) ? inp.listings : [] }, m) });
   const auto = await db.rpc<{ approved?: number }>("brain_daily_offers_autopilot", { p_store: market, p_day: inp.target.day });
   return { off, tomorrow: Number(auto?.approved) || 0, today: top?.approved ?? top?.had ?? 0 };
 }
@@ -41,13 +41,15 @@ export async function afterSync(db: Db, market: Market, m: MarketFacts, batch: s
   };
   // Figures that cannot be right are set aside first, so that no price follows them.
   await step("supplier_data", async () => ({ ...((await db.rpc<Record<string, unknown>>("supplier_data_apply", { p_store: market })) ?? {}) }));
+  let changed: readonly string[] = [];
   await step("prices", async () => {
     const r = await proposeReprices(db, market, m, await auditPlanningBps(db, market, m), undefined, true), rules = await applyRepriceRules(db, market);
+    changed = r.changed;
     return { proposed: r.changes, no_price_found: r.pauses, applied: rules.applied, refused: rules.refused };
   });
   // Where each checked product stands to other shops at its new price, before offers and deals choose.
   await step("market", async () => ({ ...((await db.rpc<Record<string, unknown>>("store_market_apply", { p_store: market })) ?? {}) }));
-  await step("offers", async () => { const r = await proposeStandingOffers(db, market, m); return { saved: r.saved, taken_off: r.taken_off, summary: r.summary }; });
+  await step("offers", async () => { const r = await proposeStandingOffers(db, market, m, true, changed); return { saved: r.saved, taken_off: r.taken_off, summary: r.summary }; });
   await step("deals", async () => ({ ...(await saveDealList(db, market, m, now())) }));
   await step("daily", async () => ({ ...(await dailyAfterSync(db, market, m)) }));
   await step("price_audit", async () => { const r = await runPriceAudit(db, market, m, now()); return { flagged: r.flagged, products: r.products }; });

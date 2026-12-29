@@ -34,6 +34,13 @@ describe("the price audit",()=>{
   expect(at("similar").flags).toEqual([]);expect(at("similar").notes.join()).toMatch(/held at the owner's limit/);
   expect(at("exact").flags).toEqual(["rule_wants_another_price"]);
  });
+ it("judges a product at the profit level the nightly price step saved for it",()=>{
+  // UAE, invented figures: earns 9.00 (US$2.45): under the normal US$3, over the flexible US$2; at 6.00 it is under both.
+  const at=(price:number,level?:"flexible"|"normal")=>auditPrices(input({listings:[L("LV",price,3000,3000,level?{profit_level:level}:{})],evidence:[E("LV",price-100)]}),MARKETS.ae,NOW).rows[0]!.flags;
+  expect(at(3900)).toContain("profit_under_floor");expect(at(3900,"normal")).toContain("profit_under_floor");
+  expect(at(3900,"flexible")).not.toContain("profit_under_floor");
+  expect(at(3600,"flexible")).toContain("profit_under_floor");
+ });
  it("flags every broken rule by name",()=>{
   const r=auditPrices(input({
    listings:[

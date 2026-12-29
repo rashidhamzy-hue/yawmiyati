@@ -1,9 +1,11 @@
 import {describe,expect,it} from "vitest";
-import {ARABIC_VOICE,BANNED_DIALECT,SPELLING,feminineAddress,languageFindings} from "../../supabase/functions/_shared/brain/language-rules";
+import {ARABIC_VOICE,BANNED_DIALECT,BANNED_WORDING,SPELLING,feminineAddress,languageFindings} from "../../supabase/functions/_shared/brain/language-rules";
 import {counted,NOUNS,westernDigits,DAY_NAMES} from "../../supabase/functions/_shared/arabic";
 import {marketDictionary} from "../lib/store/dictionary";
 import {BUNDLE_THEMES} from "../../supabase/functions/_shared/brain/bundles";
 import {marketLocal} from "../lib/store/market-local";
+import {dialectOf} from "../lib/store/assistant-dialect";
+import type {MarketCode} from "../lib/store/markets";
 
 const all=["sa","ae","om","eg","iq"] as const;
 const why=(text:string)=>languageFindings(text,"sa",{address:true}).map(f=>f.kind+":"+f.hit);
@@ -47,9 +49,12 @@ describe("one language rule for all five stores (docs/ARABIC-STYLE.md)",()=>{
  });
  it("every dictionary string of every market passes, and the brain's set names too",()=>{
   const strings=(v:unknown,out:string[]=[]):string[]=>{if(typeof v==="string")out.push(v);else if(typeof v==="function"){try{out.push(String((v as (...a:unknown[])=>unknown)(3,5)));}catch{/* a function that needs other arguments is read by the CI guard */}}else if(v&&typeof v==="object")Object.values(v).forEach(x=>strings(x,out));return out;};
+  const spoken=(m:MarketCode)=>new Set(strings(dialectOf(m).talk));
   for(const m of all){
    const d=marketDictionary(m) as Record<string,unknown>;
    for(const [part,value] of Object.entries(d))for(const text of strings(value)){
+    // The helper talks each country's own dialect (owner, 28 Dec 2026; assistant-dialect.ts). It keeps the general address and the banned wording.
+    if(part==="support"||spoken(m).has(text)){expect(feminineAddress(text),m+" "+text).toEqual([]);expect(BANNED_WORDING.filter(([re])=>re.test(text)),m+" "+text).toEqual([]);continue;}
     if(/^[a-z0-9-]+$/.test(text))continue; // slugs and picture keys
     const found=languageFindings(text,m,{address:true,allowRealEndDate:part==="shop"&&text.startsWith("ينتهي العرض بعد")});
     expect(found.map(f=>f.why+": "+f.hit),m+" "+part+": "+text).toEqual([]);
@@ -67,7 +72,9 @@ describe("one language rule for all five stores (docs/ARABIC-STYLE.md)",()=>{
   expect(marketLocal.eg.phone).toBe("الموبايل");expect(marketLocal.iq.phone).toBe("الموبايل");expect(marketLocal.om.phone).toBe("الجوال");
   expect(all.map(m=>marketLocal[m].timeZone)).toEqual(["Asia/Riyadh","Asia/Dubai","Asia/Muscat","Africa/Cairo","Asia/Baghdad"]);
   const sa=marketDictionary("sa"),eg=marketDictionary("eg");
-  expect(eg.chrome.notFoundBody).toBe(sa.chrome.notFoundBody);expect(eg.assistant).toEqual(sa.assistant);
+  expect(eg.chrome.notFoundBody).toBe(sa.chrome.notFoundBody);// The helper's own talk is each country's (28 Dec 2026); the rest of its words are the same.
+  const rest=(m:MarketCode)=>Object.fromEntries(Object.entries(marketDictionary(m).assistant).filter(([k])=>!(k in dialectOf(m).talk)).map(([k,v])=>[k,typeof v==="function"?String(v):v]));
+  expect(rest("eg")).toEqual(rest("sa"));
   expect(eg.service.shipping).not.toBe(sa.service.shipping); // a fact, not wording
  });
  it("gives every model that writes for shoppers the same rule",()=>{

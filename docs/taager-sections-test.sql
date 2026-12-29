@@ -4,6 +4,8 @@ do $$
 declare u uuid; r jsonb; before jsonb; f text; begin
  select user_id into u from public.dashboard_members where store_code = 'sa' limit 1;
  if u is null then raise exception 'No staging owner'; end if;
+ -- The real database holds real lists: the test begins with none (rolled back).
+ delete from public.taager_sections where market = 'sa'; delete from public.taager_list_reads where market = 'sa';
  -- Not a member: refused.
  perform set_config('request.jwt.claim.sub', gen_random_uuid()::text, true);
  perform set_config('request.jwt.claims', jsonb_build_object('sub', gen_random_uuid(), 'role', 'authenticated')::text, true);

@@ -1,6 +1,7 @@
 import {render,screen,fireEvent} from "@testing-library/react";
 import {describe,it,expect,vi} from "vitest";
 vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({origin:"",key:""})}));
+import {customerServiceCopy} from "../lib/store/customer-service-copy";
 import {MarketPreview} from "../components/store/MarketPreview";
 describe("Yawmiyati premium storefront",()=>{
  it("shows original brand identity, clear prelaunch states and real-country selector",async()=>{
@@ -23,7 +24,8 @@ describe("Yawmiyati premium storefront",()=>{
   expect(screen.getByRole("dialog",{name:"مساعدة يومياتي"})).toBeTruthy();
   // A suggested question is answered from the store's published policy text.
   fireEvent.click(screen.getByRole("button",{name:"كيف أدفع ومتى يصل الطلب؟"}));
-  expect((await screen.findAllByText(/الدفع/,{selector:"p.whitespace-pre-wrap"})).length).toBeGreaterThan(1);
+  const answers=await screen.findAllByText(/الدفع/,{selector:"p.whitespace-pre-wrap"});
+  expect(answers.some(p=>p.textContent!.includes(customerServiceCopy.sa.payment)&&p.textContent!.includes(customerServiceCopy.sa.delivery))).toBe(true);
  });
  it("renders a focused search page without homepage hero clutter",()=>{
   render(<MarketPreview market="sa" searchOnly initialSearch="قهوة"/>);

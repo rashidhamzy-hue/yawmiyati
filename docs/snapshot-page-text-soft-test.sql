@@ -37,7 +37,7 @@ begin
  if not public.public_snapshot_ok('ae') then raise exception 'page text made the snapshot stand aside'; end if;
  if not exists (select 1 from public.public_snapshot_changes where soft) then raise exception 'page change not recorded'; end if;
  -- An update touching no row records nothing.
- delete from public.public_snapshot_changes;
+ delete from public.public_snapshot_changes where true;
  update public.brain_listings set page = page where store_code = 'ae' and listing_id = '00000000-0000-4000-8000-000000000000';
  if exists (select 1 from public.public_snapshot_changes) then raise exception 'empty update recorded'; end if;
 

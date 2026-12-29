@@ -13,7 +13,8 @@
 import type { Market } from "../brain/markets.ts";
 import { fetchWooOrders, lifecycleOf, type Lifecycle, type WooOrderCreds } from "../learn/woo-orders.ts";
 
-export type OrderStatus = Lifecycle;
+/** "lost": it left and never arrived. No order site writes it by itself: the owner sets it, or maps a status name to it. */
+export type OrderStatus = Lifecycle | "lost";
 export type Verdict = "same" | "forward" | "as_refused" | "late" | "covered" | "conflict" | "unknown";
 const EARLY: readonly OrderStatus[] = ["placed", "confirmed", "shipped", "unreachable"];
 
@@ -31,11 +32,13 @@ export function nextStatus(from: OrderStatus | null, to: OrderStatus): { status:
     case "unreachable": verdict = to === "placed" ? "late" : to === "returned" ? "as_refused" : "forward"; break;
     case "confirmed": verdict = to === "placed" || to === "unreachable" ? "late" : to === "returned" ? "as_refused" : "forward"; break;
     // The parcel left: a cancellation or a return now is a parcel that comes back unpaid.
-    case "shipped": verdict = to === "delivered" || to === "refused" ? "forward" : to === "cancelled" || to === "returned" ? "as_refused" : "late"; break;
+    case "shipped": verdict = to === "delivered" || to === "refused" || to === "lost" ? "forward" : to === "cancelled" || to === "returned" ? "as_refused" : "late"; break;
     // Closed. Only a delivered order moves again, to "returned". Whatever would reopen a closed order is the owner's call.
     case "delivered": verdict = to === "returned" ? "forward" : EARLY.includes(to) ? "late" : "conflict"; break;
     case "refused": verdict = to === "returned" || to === "cancelled" ? "covered" : to === "delivered" ? "conflict" : "late"; break;
     case "cancelled": verdict = to === "placed" || to === "confirmed" || to === "unreachable" ? "late" : "conflict"; break;
+    // A lost parcel can still turn up, or come back.
+    case "lost": verdict = to === "delivered" || to === "refused" ? "forward" : to === "returned" ? "as_refused" : to === "cancelled" ? "covered" : "late"; break;
     case "returned": verdict = to === "refused" || to === "cancelled" ? "covered" : "late"; break;
     default: verdict = "conflict";
   }
@@ -44,7 +47,7 @@ export function nextStatus(from: OrderStatus | null, to: OrderStatus): { status:
 
 /** The settled names of the mapping table (database function order_status_mapping): raw name → our status. */
 export type StatusMapping = Readonly<Record<string, OrderStatus>>;
-const STATUSES: readonly string[] = ["placed", "confirmed", "shipped", "delivered", "refused", "returned", "unreachable", "cancelled"];
+const STATUSES: readonly string[] = ["placed", "confirmed", "shipped", "delivered", "refused", "returned", "unreachable", "cancelled", "lost"];
 export function parseMapping(v: unknown): StatusMapping {
   const out: Record<string, OrderStatus> = {};
   if (v && typeof v === "object" && !Array.isArray(v)) for (const [k, s] of Object.entries(v)) if (typeof s === "string" && STATUSES.includes(s)) out[statusKey(k)] = s as OrderStatus;
