@@ -15,7 +15,7 @@ import {Notice} from "./PageParts";
 const EMPTY:MessageDraft={message:"",contact:"",order:"",website:""};
 export function CustomerMessageForm({market,topic,folded=false,heading=false,send=sendMessage}:{market:MarketCode;topic:MessageTopic;folded?:boolean;heading?:boolean;send?:typeof sendMessage}){
  const copy=messageCopy(market),uid=useId(),draftId=useRef("");
- const [open,setOpen]=useState(!folded),[draft,setDraft]=useState(EMPTY),[wrong,setWrong]=useState<MessageField[]>([]),[state,setState]=useState<"idle"|"sending"|MessageAnswer["state"]>("idle"),[number,setNumber]=useState("");
+ const [open,setOpen]=useState(!folded),[draft,setDraft]=useState(EMPTY),[wrong,setWrong]=useState<MessageField[]>([]),[state,setState]=useState<"idle"|"sending"|MessageAnswer["state"]>("idle");
  useEffect(()=>open?prepareRobotCheck("message"):undefined,[open]);
  const refs={message:useRef<HTMLTextAreaElement>(null),contact:useRef<HTMLInputElement>(null),order:useRef<HTMLInputElement>(null)};
  const says:Record<MessageField,string>={message:copy.errMessage,contact:copy.errContact,order:copy.errOrder(orderNumberExample(market))};
@@ -29,10 +29,10 @@ export function CustomerMessageForm({market,topic,folded=false,heading=false,sen
   setState("sending");
   const answer=await send(market,draftId.current,topic,draft);
   if(answer.state==="invalid"){setWrong([answer.field]);setState("idle");refs[answer.field].current?.focus();return;}
-  if(answer.state==="saved"){setDraft(EMPTY);draftId.current="";setNumber(answer.case??"");}
+  if(answer.state==="saved"){setDraft(EMPTY);draftId.current="";}
   setState(answer.state);
  };
- if(state==="saved")return <p role="status" className="flex items-start gap-2 rounded-card bg-success/10 px-4 py-3 text-sm font-bold leading-7 text-success" data-customer-message="saved"><Check className="mt-1 h-5 w-5 shrink-0" aria-hidden="true"/><span>{copy.sent}{number&&<> <span data-case-number={number}>{copy.sentCase(number)}</span></>}</span></p>;
+ if(state==="saved")return <p role="status" className="flex items-start gap-2 rounded-card bg-success/10 px-4 py-3 text-sm font-bold leading-7 text-success" data-customer-message="saved"><Check className="mt-1 h-5 w-5 shrink-0" aria-hidden="true"/>{copy.sent}</p>;
  if(!open)return <button type="button" className="btn-outline btn-compact" onClick={()=>setOpen(true)} data-customer-message="folded"><Mail className="h-4 w-4" aria-hidden="true"/>{copy.open}</button>;
  const field="field mt-1.5 block min-h-12 w-full text-base";
  const problem=(f:MessageField)=>wrong.includes(f)&&<p id={uid+f+"-error"} role="alert" className="mt-1 text-xs font-bold text-destructive">{says[f]}</p>;

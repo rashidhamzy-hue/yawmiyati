@@ -21,7 +21,6 @@ const FIXTURES:Record<PublicStatus,OrderStatusAnswer>={
  cancelled:answer("cancelled",[["placed","2027-01-20T09:00:00+00:00"],["cancelled","2027-01-20T16:00:00+00:00"]]),
  refused:answer("refused",[["placed","2027-01-20T09:00:00+00:00"],["shipped","2027-01-21T08:00:00+00:00"],["refused","2027-01-23T14:00:00+00:00"]]),
  returned:answer("returned",[["placed","2027-01-20T09:00:00+00:00"],["shipped","2027-01-21T08:00:00+00:00"],["delivered","2027-01-23T13:00:00+00:00"],["returned","2027-01-27T10:00:00+00:00"]]),
- lost:answer("lost",[["placed","2027-01-20T09:00:00+00:00"],["confirmed","2027-01-20T15:30:00+00:00"],["shipped","2027-01-21T08:00:00+00:00"],["lost","2027-02-01T10:00:00+00:00"]]),
  unreachable:answer("unreachable",[["placed","2027-01-20T09:00:00+00:00"],["unreachable","2027-01-20T16:00:00+00:00"]]),
 };
 beforeEach(()=>{window.localStorage.clear();window.sessionStorage.clear();});
@@ -72,7 +71,6 @@ describe("order status: the timeline",()=>{
   expect(rows("cancelled")).toEqual(["placed:done@20","cancelled:current@20"]);
   expect(rows("refused")).toEqual(["placed:done@20","confirmed:done","shipped:done@21","refused:current@23"]);
   expect(rows("returned")).toEqual(["placed:done@20","confirmed:done","shipped:done@21","delivered:done@23","returned:current@27"]);
-  expect(rows("lost")).toEqual(["placed:done@20","confirmed:done@20","shipped:done@21","lost:current@01"]);
   expect(rows("unreachable")).toEqual(["placed:done@20","unreachable:current@20"]);
  });
  for(const market of ["sa","ae","om","eg","iq"] as MarketCode[])it(market+": every status in the store's own words, with dates, and no promise of a delivery time",()=>{

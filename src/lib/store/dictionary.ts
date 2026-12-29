@@ -4,7 +4,6 @@ import {customerServiceCopy} from "./customer-service-copy";
 import {shopCopy} from "./shop-copy";
 import {chromeCopy} from "./chrome-copy";
 import {assistantCopy} from "./assistant-copy";
-import {dialectOf} from "./assistant-dialect";
 import {policyTemplates} from "./policy-facts";
 import {pageCopy} from "./page-copy";
 import {metaCopy} from "./meta-copy";
@@ -21,7 +20,6 @@ import {messageCopy} from "./message-copy";
  *   shop       — product page, cart, offers, recommendations (shop-copy.ts)
  *   chrome     — navigation, footer, consent, order form, not-found and error pages (chrome-copy.ts)
  *   assistant  — the shopping assistant's own words (assistant-copy.ts)
- *   support    — what the helper says about an order or a problem, in the country's own dialect (assistant-dialect.ts)
  *   policy     — delivery and return sentences built from a confirmed number (policy-facts.ts)
  *   pages      — section, search, empty cart, help, privacy and terms pages (page-copy.ts)
  *   meta       — page titles and descriptions (meta-copy.ts)
@@ -33,6 +31,6 @@ import {messageCopy} from "./message-copy";
  * is not a local fact.
  */
 export function marketDictionary(market:MarketCode){
- return {experience:marketExperience[market],service:customerServiceCopy[market],shop:shopCopy(market),chrome:chromeCopy(market),assistant:assistantCopy(market),policy:policyTemplates[market],pages:pageCopy(market),meta:metaCopy(market),policyPage:policyPage(market),preview:previewCopy(market),message:messageCopy(market),support:dialectOf(market).support};
+ return {experience:marketExperience[market],service:customerServiceCopy[market],shop:shopCopy(market),chrome:chromeCopy(market),assistant:assistantCopy(market),policy:policyTemplates[market],pages:pageCopy(market),meta:metaCopy(market),policyPage:policyPage(market),preview:previewCopy(market),message:messageCopy(market)};
 }
 export type MarketDictionary=ReturnType<typeof marketDictionary>;

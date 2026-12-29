@@ -11,7 +11,7 @@ import {deliveredOn,listingShown,shownMinor} from "@/lib/store/delivered-prices"
 import {deliveryCharge} from "@/lib/store/delivery-fees";
 import {MARKETS as BRAIN_MARKETS} from "../../../supabase/functions/_shared/brain/markets";
 import {metaCopy} from "@/lib/store/meta-copy";
-import {standardAssistantCopy} from "@/lib/store/assistant-copy";
+import {assistantCopy} from "@/lib/store/assistant-copy";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import {marketIdentity} from "@/lib/store/market-identity";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
@@ -249,14 +249,14 @@ export function storeFacts(market:MarketCode,policy:PolicyFacts|null=null){
  const written=customerServiceCopy[market],id=marketIdentity[market],sentences=policySentences(market,policy),copy={...written,shipping:sentences.shipping,delivery:sentences.delivery,returns:sentences.returns};
  return {market,country:BRAIN_MARKETS[market].countryName,country_ar:id.name,currency:markets[market].currency,minor_digits:markets[market].minorDigits,locale:markets[market].locale,
   dialect:BRAIN_MARKETS[market].dialect,payment:copy.payment,shipping:copy.shipping,delivery:copy.delivery,returns:copy.returns,
-  confirmation_call:standardAssistantCopy.callAnswer,tracking:copy.tracking,human:null,
+  confirmation_call:assistantCopy(market).callAnswer,tracking:copy.tracking,human:null,
   sections:SEO_EDITORIAL_SLUGS.map(slug=>({slug,name:planCategorySeo(market,slug)?.title.split(" | ")[0]??slug})),
   help:marketUrl(market,"/info/help"),policies:marketUrl(market,"/info/shipping-returns"),
   // The assistant's own words for WhatsApp, from the same market dictionary (the WhatsApp adapter reads them here).
   assistant:(a=>({greeting:a.waGreeting,which_country:a.waWhichCountry,order_ask:a.waOrderAsk,order_not_found:a.waOrderNotFound,
    status:{placed:a.waStatusPlaced,confirmed:a.waStatusConfirmed,shipped:a.waStatusShipped,delivered:a.waStatusDelivered,closed:a.waStatusClosed},
    confirm_done:a.waConfirmDone,confirm_unknown:a.waConfirmUnknown,handover:a.waHandover,human_word:a.waHumanWord,confirm_word:a.waConfirmWord,text_only:a.waTextOnly,
-   dont_know:a.dontKnow,nothing_fits:a.nothingFits,found:a.found(2),sections_lead:a.sectionsLead,health:a.healthAnswer}))(standardAssistantCopy)};
+   dont_know:a.dontKnow,nothing_fits:a.nothingFits,found:a.found(2),sections_lead:a.sectionsLead,health:a.healthAnswer}))(assistantCopy(market))};
 }
 /** Returns a response for crawler files, or null for every other path. A failed catalogue read answers 503, never a file without products. */
 export async function handleSeoRequest(request:Request,read:CatalogReader=defaultCatalog,readSets:SetReader=defaultSets,readFree:FreeFromReader=defaultFreeFrom):Promise<Response|null>{

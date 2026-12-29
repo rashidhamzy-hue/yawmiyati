@@ -6,12 +6,9 @@ import {useEffect,useRef,useState,type FormEvent} from "react";
 import {Check,MessageCircle,Plus,Send,ShieldCheck,X} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
-import {countryName,marketGreeting,nextContext,startingQuestions,type AssistantLink,type AssistantMessage} from "@/lib/store/shop-assistant";
-import {converse,hiddenNumbers,NEW_CONVERSATION,type Conversation} from "@/lib/store/assistant-conversation";
-import {lookupOrder} from "@/lib/store/order-lookup";
-import {fetchCheckoutState} from "@/lib/store/order-client";
+import {assistantAnswer,assistantNeedsProducts,countryName,effectiveQuestion,marketGreeting,nextContext,startingQuestions,type AssistantContext,type AssistantLink,type AssistantMessage} from "@/lib/store/shop-assistant";
 import {assistantCopy} from "@/lib/store/assistant-copy";
-import {customerFormOn,sendMessage} from "@/lib/store/customer-message";
+import {customerFormOn} from "@/lib/store/customer-message";
 import {CustomerMessageForm} from "./CustomerMessageForm";
 import {ASSISTANT_EVENT} from "@/lib/store/assistant-open";
 import {scrollBehavior,trapTab} from "@/lib/store/a11y";
@@ -82,9 +79,8 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  const [draft,setDraft]=useState(""),[busy,setBusy]=useState(false);
  const scrollRef=useRef<HTMLDivElement>(null),inputRef=useRef<HTMLInputElement>(null),abortRef=useRef<AbortController|null>(null),queued=useRef("");
  // What a follow-up («والثاني كم سعره؟», «في أرخص؟») is about: the cards last shown and the product question last asked.
- // Kept in this tab only and gone when the page is left. The order number and phone of a support question go to the order
- // look-up and, when the customer opens a case, to the store's message function: nowhere else.
- const conversation=useRef<Conversation>(NEW_CONVERSATION);
+ // Kept in this tab only, never sent anywhere and gone when the page is left.
+ const context=useRef<AssistantContext>(null);
  // What the assistant recommends from: this page's rows when it has them; else, for each question that may be answered
  // with products, only the products that answer it, asked from the store ("assistant" view, 26 Dec 2026; before: the whole
  // released catalogue, read when the assistant was opened). Nothing is fetched until the shopper opens the assistant, a
@@ -120,36 +116,28 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
  },[open]);
  useEffect(()=>()=>abortRef.current?.abort(),[]);
  useEffect(()=>{document.body.classList.toggle("yawmiyati-assistant-open",open);return()=>document.body.classList.remove("yawmiyati-assistant-open");},[open]);
- useEffect(()=>{setMessages([{role:"assistant",text:marketGreeting(market)}]);setDraft("");conversation.current=NEW_CONVERSATION;},[market]);
+ useEffect(()=>{setMessages([{role:"assistant",text:marketGreeting(market)}]);setDraft("");context.current=null;},[market]);
  async function send(value:string,source:"typed"|"suggestion"|"page"|"option"="typed",shownAs?:string){
   const question=value.trim();
   if(!question||busy||question.length>500)return;
-  const history=messages.filter(m=>!m.support).slice(-6);
+  const history=messages.slice(-6);
   const controller=new AbortController();abortRef.current?.abort();abortRef.current=controller;
   setBusy(true);setDraft("");
-  // A phone, an e-mail or a card number is shown with its middle hidden: the screen may be shared.
-  const own:AssistantMessage={role:"visitor",text:hiddenNumbers(shownAs??question)};
-  setMessages(prev=>[...prev.slice(-15),own]);
-  const before=conversation.current;
+  setMessages(prev=>[...prev.slice(-15),{role:"visitor",text:shownAs??question}]);
+  const ctx=context.current;
   // The free, exact answer first; the paid model only improves product advice and is never needed for policies.
   // The open product page's facts count only while that page is on screen.
   const page=assistantPage(),onPage=page&&decodeURIComponent(window.location.pathname).endsWith("/p/"+page.slug)?page:null;
-  const turn=await converse(question,market,before,{products,freeDeliveryMinor:offers.free_delivery?.threshold_minor??null,page:onPage,listed:listed.map(s=>s.name),
-   read:async q=>{if(previewCatalogActive())return {rows:[],stocked:false};const v=await readCatalogView(market,"assistant",{q},{kept:true});return {rows:v.rows,stocked:v.stocked};},
-   related:async slug=>products.length?products:previewCatalogActive()?[]:(await readCatalogView(market,"related",{slug},{kept:true})).rows,
-   lookup:f=>lookupOrder(market,f),send:(id,topic,m)=>sendMessage(market,id,topic,m),formOn:customerFormOn,ordering:()=>fetchCheckoutState(market),now:()=>Date.now(),id:()=>crypto.randomUUID()});
-  if(controller.signal.aborted){
-   // A case that was opened is remembered even when the sheet was closed meanwhile, so asking again does not open another.
-   if(turn.support)conversation.current=turn.conversation;
-   return;
+  let rows:readonly PublicListing[]=products,stocked=products.length>0;
+  if(!products.length&&!previewCatalogActive()&&assistantNeedsProducts(question,market,onPage,ctx)){
+   // A failed read is "no products to show": the answer then says so honestly, as it did while the catalogue was unread.
+   try{const view=await readCatalogView(market,"assistant",{q:effectiveQuestion(question,market,ctx)},{kept:true});rows=view.rows;stocked=view.stocked;}catch{/* answered without products */}
+   if(controller.signal.aborted)return;
   }
-  if(turn.support||!turn.local){
-   // Only that a support question was answered: never the words, the numbers or the kind of problem.
-   track("assistant_answer",{market,intent:"support",products:0,paid:false,source});
-   conversation.current=turn.conversation;
-   setMessages(prev=>[...prev.map(m=>m===own?{...m,support:true}:m).slice(-15),turn.message]);setBusy(false);return;
-  }
-  const local=turn.local;let answer=turn.message,paid=false;
+  const local=assistantAnswer(question,market,rows,offers.free_delivery?.threshold_minor??null,onPage,listed.map(s=>s.name),stocked,ctx);
+  // Where the helper cannot solve something, the customer writes to the store, while the owner has the form on; without it, the help page.
+  const toForm=!!local.person&&await customerFormOn(),direct=toForm&&local.intent==="human";
+  let answer:AssistantMessage={role:"assistant",text:direct?copy.personForm:local.text,products:local.products,links:direct?[]:local.links,...(toForm?{person:local.person!,formOpen:direct||local.person==="damaged"}:{}),...(local.options?{options:local.options}:{}),...(local.compare?{compare:local.compare}:{}),...(local.addSlug?{addSlug:local.addSlug}:{})},paid=false;
   if(apiEnabled&&!previewCatalogActive()&&(local.intent==="products"||local.intent==="other")&&!local.options&&!local.compare){
    try{
     const pageTitle=(productPage??/\/(p|set)\/[^/]+\/?$/.test(window.location.pathname))?document.querySelector("main h1")?.textContent??null:null;
@@ -167,7 +155,7 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
   if(controller.signal.aborted)return;
   // What was asked is never sent to analytics: only the kind of question and whether products were found.
   track("assistant_answer",{market,intent:local.intent,products:answer.products?.length??0,paid,source});
-  conversation.current=paid?{...turn.conversation,ctx:nextContext(before.ctx,question,{...local,products:answer.products??[]})}:turn.conversation;
+  context.current=nextContext(ctx,question,{...local,products:answer.products??[]});
   setMessages(prev=>[...prev.slice(-15),answer]);setBusy(false);
  }
  // Other parts of the page can open the assistant, optionally with a first question (product page, empty search).

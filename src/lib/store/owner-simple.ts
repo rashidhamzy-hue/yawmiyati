@@ -5,7 +5,6 @@
 import { BRAND } from "../brand";
 import type { OrderStatusReport, OwnerHome } from "./brain-client";
 import type { MarketCode } from "./markets";
-import type { Desk } from "./owner-pages-client";
 
 export const STORE_ORDER: MarketCode[] = ["sa", "ae", "om", "eg", "iq"];
 export const STORE_NAME: Record<MarketCode, string> = { sa: "Saudi Arabia", ae: "UAE", om: "Oman", eg: "Egypt", iq: "Iraq" };
@@ -48,12 +47,11 @@ const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const list = (names: string[]) => (names.length <= 1 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]);
 
 /** At most three tasks, most urgent first. `more` counts the tasks left out (they appear once the first are done). */
-export function buildTasks(stores: StoreRead[], cases: Task | null = null): { tasks: Task[]; more: number } {
+export function buildTasks(stores: StoreRead[]): { tasks: Task[]; more: number } {
   const all: Task[] = [];
   // 1. An order a customer is waiting on.
   for (const s of stores) if (s.home?.checkout && (s.held ?? 0) > 0) all.push({ key: "order:" + s.market, kind: "order", market: s.market, href: "#orders", button: "Show " + plural(s.held!, "it", "them"),
     text: `${STORE_NAME[s.market]}: ${s.held} ${plural(s.held!, "order is", "orders are")} held and ${plural(s.held!, "needs", "need")} your decision before ${plural(s.held!, "it goes", "they go")} to Taager.` });
-  if (cases) all.push(cases);
   // 2. The Taager sync: one run covers every country, so it is one task.
   const due = stores.filter((s) => s.home && (s.home.sync.last_sync_at === null || (s.home.sync.hours_left !== null && s.home.sync.hours_left <= SYNC_DUE_HOURS)));
   if (due.length) {
@@ -180,17 +178,6 @@ export function claudeProblems(stores: StoreRead[]): string[] {
 /** What "Copy for Claude" puts on the clipboard. */
 export function claudeMessage(problems: string[], now: number): string {
   return [`${BRAND.nameLatin} owner page, ${new Date(now).toISOString().slice(0, 16).replace("T", " ")} UTC. Please fix:`, ...problems.map((p) => "- " + p)].join("\n");
-}
-
-/** The five stores together, for the four boxes at the top. */
-export function deskTotals(d: Desk) {
-  const sum = (f: (s: Desk["stores"][number]) => number) => d.stores.reduce((a, s) => a + f(s), 0);
-  return { taking: d.stores.some((s) => s.ordering), orders: sum((s) => s.orders_today), onWay: sum((s) => s.on_way_orders), onWayUsd: sum((s) => s.on_way_usd), expected: sum((s) => s.expected_usd), received: sum((s) => s.received_30_usd) };
-}
-/** Cases are one task, before everything but a held order: how many, how many late, never more than one line. */
-export function caseTask(d: Pick<Desk, "cases_open" | "cases_late">): Task | null {
-  if (!d.cases_open) return null;
-  return { key: "cases", kind: "order", market: null, href: "#cases", button: d.cases_open === 1 ? "Show it" : "Show them", text: `${d.cases_open} open ${plural(d.cases_open, "case", "cases")}${d.cases_late ? `, ${d.cases_late} late` : ""}: a customer or an order is waiting for you.` };
 }
 
 export type OrdersLine = { market: MarketCode; name: string; text: string };

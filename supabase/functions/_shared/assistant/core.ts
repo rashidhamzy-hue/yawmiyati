@@ -107,7 +107,7 @@ const ADVICE = new RegExp([
   "(?:^|\\s)و?انا\\s+(?:ال)?(?:حامل|مريض|مريضه)(?=\\s|$)",
 ].join("|"), "u");
 // Words that are no product: how a shopper asks, and "something" in its forms.
-const ASK_WORDS = new Set(["اريد", "ابحث", "عن", "ابي", "ابغي", "ابغى", "ابا", "عندكم", "هل", "يوجد", "لديكم", "اعطني", "ارني", "محتاج", "احتاج", "كم", "سعر", "بكم", "ما", "افضل", "احسن", "ارخص", "لي", "من", "في", "على", "علي", "الي", "مع", "او", "هذا", "هذه", "شيء", "شيءا", "شيئا", "شي", "حاجه", "منتج", "منتجا", "منتجات", "حل", "حلا", "طريقه", "وسيله", "لو", "سمحت", "ينفع", "تنفع", "يفيد", "تفيد", "يساعد", "تساعد"]);
+const ASK_WORDS = new Set(["اريد", "ابحث", "عن", "ابي", "ابغي", "ابغى", "ابا", "عندكم", "هل", "يوجد", "لديكم", "اعطني", "ارني", "محتاج", "احتاج", "كم", "سعر", "بكم", "ما", "افضل", "احسن", "ارخص", "لي", "من", "في", "على", "علي", "الي", "مع", "او", "هذا", "هذه", "شيء", "شيءا", "شيئا", "شي", "حاجه", "منتج", "منتجا", "منتجات", "حل", "حلا", "طريقه", "وسيله", "لو", "سمحت"]);
 const BODY_TOKEN = new RegExp("^[وف]?[بلك]?(?:ال|لل)?(?:" + BODY + "|الام|الم|حمل)(?:ي|ه|ها|ك|ا)?$", "u");
 const healthToken = (t: string) => BODY_TOKEN.test(t) || HEALTH_RULES.some((re) => re.test(t));
 /**
@@ -156,8 +156,6 @@ export function topicsOf(question: string): Topic[] {
   if (topics.includes("free_delivery")) topics = topics.filter((t) => t !== "delivery");
   // «ما وصل طلبي» is about the order, not about delivery times; «أرجع الطلب» is a return, not its status.
   if (topics.includes("order_status") && topics.some((t) => t === "returns" || t === "cancel")) topics = topics.filter((t) => t !== "order_status");
-  // «كم يوم عندي عشان أرجع المنتج؟» asks about returns only.
-  if (topics.includes("returns") && topics.includes("delivery") && !/توصيل|توصل|يوصل|شحن|مندوب|يصل|deliver|shipping/.test(q)) topics = topics.filter((t) => t !== "delivery");
   return topics.slice(0, 3);
 }
 

@@ -6,7 +6,7 @@ import {customerServiceCopy} from "../lib/store/customer-service-copy";
 it("explains categories without inventing products",()=>{
  expect(assistantCopy("sa").suggestions).toHaveLength(4);
  expect(localShopAnswer("كيف أختار القسم المناسب؟","sa",[])).toContain("المطبخ والقهوة");
- expect(localShopAnswer("هل توجد منتجات؟","sa",[])).toContain(assistantCopy("sa").nothingFits.split(".")[0]);
+ expect(localShopAnswer("هل توجد منتجات؟","sa",[])).toContain("لم أجد بين منتجاتنا");
 });
 it("names only sections the store has, from the dictionary, and never a fashion section",()=>{
  for(const market of ["sa","ae","om","eg","iq"] as const){

@@ -2,12 +2,11 @@
 // customer_message_save, sent to the owner's Telegram, deleted after 90 days. Nothing of it is ever logged.
 import type { Market } from "../brain/markets.ts";
 import { marketMobile } from "../learn/order-quality.ts";
-import { phoneHash } from "../learn/woo-orders.ts";
 import { orderNumberTyped } from "../order/status-lookup.ts";
 import { robotState, type checkRobot } from "../order/robot-check.ts";
 import { hmac } from "./telegram.ts";
 
-export const FORM_TOPICS = ["complaint", "damaged", "return", "cancel", "person", "other", "change", "call_again", "late", "lost_parcel", "wrong", "missing_item", "refund", "warranty"] as const;
+export const FORM_TOPICS = ["complaint", "damaged", "return", "cancel", "person", "other"] as const;
 export type FormTopic = typeof FORM_TOPICS[number];
 export const MESSAGE_MIN = 5, MESSAGE_MAX = 1500;
 const MARKETS = ["sa", "ae", "om", "eg", "iq"], UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -21,7 +20,7 @@ export function contactOf(raw: string, market: Market): { value: string; kind: "
   const local = marketMobile(t, market); if (local) return { value: "+" + local, kind: "phone" };
   const d = t.replace(/\D/g, ""); return d.length >= 8 && d.length <= 15 ? { value: (t.startsWith("+") ? "+" : "") + d, kind: "phone" } : null;
 }
-export type FormAnswer = { http: number; body: { status: "saved" | "limited" | "invalid" | "off" | "try_again"; field?: "message" | "contact" | "order"; /** The case the message belongs to: "SA-C123456". */ case?: string } };
+export type FormAnswer = { http: number; body: { status: "saved" | "limited" | "invalid" | "off" | "try_again"; field?: "message" | "contact" | "order" } };
 export type FormDeps = { rpc: (fn: string, args: Record<string, unknown>) => Promise<unknown>; hashKey: string | null; address: string; robot?: Pick<Parameters<typeof checkRobot>[1], "secret" | "hosts" | "fetch"> };
 
 export async function saveCustomerMessage(input: unknown, d: FormDeps): Promise<FormAnswer> {
@@ -42,13 +41,11 @@ export async function saveCustomerMessage(input: unknown, d: FormDeps): Promise<
     // Off, or no answer from Cloudflare: the message passes. A proven robot is told to try later; without a proof a few pass each day.
     const robot = d.robot ? await robotState(d.rpc, v["robot"], { ...d.robot, action: "message", address: d.address }) : null;
     if (robot && robot !== "ok" && await d.rpc("robot_message_allowed", { p_state: robot }).catch(() => true) === false) return { http: 429, body: { status: "limited" } };
-    const r = await d.rpc("customer_case_save", { p_store: market, p_id: s("id").toLowerCase(), p_message: message, p_contact: contact.value, p_contact_kind: contact.kind, p_order: order, p_topic: topic,
-      p_caller_hash: await hmac(d.hashKey, "form|" + (d.address || "unknown")), p_contact_hash: await hmac(d.hashKey, "form-contact|" + contact.value),
-      // Compared with the order's own phone in the database, for the owner only: the customer is never told whether it fits.
-      p_phone_hash: contact.kind === "phone" && order ? await phoneHash(contact.value.slice(1), d.hashKey) : null }) as { state?: unknown; case?: unknown } | null;
-    if (r?.state === "saved") return { http: 200, body: { status: "saved", ...(typeof r.case === "string" ? { case: r.case } : {}) } };
-    if (r?.state === "limited") return { http: 429, body: { status: "limited" } };
-    if (r?.state === "off") return { http: 403, body: { status: "off" } };
+    const r = await d.rpc("customer_message_save", { p_store: market, p_id: s("id").toLowerCase(), p_message: message, p_contact: contact.value, p_contact_kind: contact.kind, p_order: order, p_topic: topic,
+      p_caller_hash: await hmac(d.hashKey, "form|" + (d.address || "unknown")), p_contact_hash: await hmac(d.hashKey, "form-contact|" + contact.value) });
+    if (r === "saved") return { http: 200, body: { status: "saved" } };
+    if (r === "limited") return { http: 429, body: { status: "limited" } };
+    if (r === "off") return { http: 403, body: { status: "off" } };
   } catch { /* below */ }
   return { http: 503, body: { status: "try_again" } };
 }

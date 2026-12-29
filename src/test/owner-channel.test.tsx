@@ -39,7 +39,7 @@ describe("no store promises a WhatsApp number",()=>{
 
 describe("the message form, in every store",()=>{
  it.each(all)("%s: says what is wrong, sends once, answers in the owner's words and promises no hour",async m=>{
-  const copy=messageCopy(m),sent:unknown[][]=[],send=vi.fn(async(...a:unknown[]):Promise<MessageAnswer>=>{sent.push(a);return sent.length===1?{state:"failed"}:{state:"saved",case:"SA-C123456"};});
+  const copy=messageCopy(m),sent:unknown[][]=[],send=vi.fn(async(...a:unknown[]):Promise<MessageAnswer>=>{sent.push(a);return sent.length===1?{state:"failed"}:{state:"saved"};});
   render(<CustomerMessageForm market={m} topic="damaged" send={send as never}/>);
   fireEvent.click(screen.getByRole("button",{name:copy.send}));
   expect(send).not.toHaveBeenCalled();expect(document.activeElement).toBe(screen.getByLabelText(copy.messageLabel));expect(screen.getAllByRole("alert")).toHaveLength(2);
@@ -47,15 +47,15 @@ describe("the message form, in every store",()=>{
   fireEvent.click(screen.getByRole("button",{name:copy.send}));
   await screen.findByText(copy.failed);expect((screen.getByLabelText(copy.messageLabel) as HTMLTextAreaElement).value).toBe("وصل المنتج مكسورًا");
   fireEvent.click(screen.getByRole("button",{name:copy.send}));
-  expect((await screen.findByRole("status")).textContent).toBe(SENT+" "+copy.sentCase("SA-C123456"));expect(SENT).not.toMatch(/ساعة|ساعات|يوم|دقيقة/);
+  expect((await screen.findByRole("status")).textContent).toBe(SENT);expect(SENT).not.toMatch(/ساعة|ساعات|يوم|دقيقة/);
   expect(sent[0]![1]).toBe(sent[1]![1]); // the same id: a second try is not a second message
   expect(sent[1]!.slice(0,3)).toEqual([m,sent[0]![1],"damaged"]);
  });
  it.each(all)("%s: the server accepts what the page accepts",async m=>{
   const d:MessageDraft={message:"أريد استرجاع المنتج",contact:PHONE[m],order:orderNumberExample(m),website:""};
   expect(wrongFields(m,d)).toEqual([]);expect(contactOf(d.contact,m)?.kind).toBe("phone");
-  const calls:Record<string,unknown>[]=[],r=await saveCustomerMessage({market:m,id:crypto.randomUUID(),topic:"return",...d},{rpc:async(_f,a)=>{calls.push(a);return {state:"saved",case:"SA-C123456"};},hashKey:"k".repeat(32),address:"10.0.0.1"});
-  expect(r.body).toEqual({status:"saved",case:"SA-C123456"});expect(calls[0]).toMatchObject({p_store:m,p_topic:"return",p_order:orderNumberExample(m)});
+  const calls:Record<string,unknown>[]=[],r=await saveCustomerMessage({market:m,id:crypto.randomUUID(),topic:"return",...d},{rpc:async(_f,a)=>{calls.push(a);return "saved";},hashKey:"k".repeat(32),address:"10.0.0.1"});
+  expect(r.body.status).toBe("saved");expect(calls[0]).toMatchObject({p_store:m,p_topic:"return",p_order:orderNumberExample(m)});
   for(const k of ["p_caller_hash","p_contact_hash"])expect(calls[0]![k]).toMatch(/^[0-9a-f]{64}$/);
   expect(JSON.stringify(calls[0])).not.toContain("10.0.0.1");
   for(const contact of ["12","abc","a@b","٠٥"]){expect(wrongFields(m,{...d,contact})).toEqual(["contact"]);expect(contactOf(contact,m)).toBeNull();}
@@ -95,7 +95,7 @@ describe("the helper hands over to a person",()=>{
 describe("the form's calls",()=>{
  const reply=(status:number,body:unknown)=>vi.fn(async()=>new Response(JSON.stringify(body),{status})) as unknown as typeof fetch,d={message:"رسالة",contact:"a@b.com",order:"",website:""};
  it("says saved only when the server says so",async()=>{
-  expect(await sendMessage("sa","1","other",d,reply(200,{status:"saved"}))).toEqual({state:"saved"});expect(await sendMessage("sa","1","other",d,reply(200,{status:"saved",case:"SA-C123456"}))).toEqual({state:"saved",case:"SA-C123456"});expect(await sendMessage("sa","1","other",d,reply(200,{status:"saved",case:"<b>"}))).toEqual({state:"saved"});expect(await sendMessage("sa","1","other",d,reply(200,{}))).toEqual({state:"failed"});
+  expect(await sendMessage("sa","1","other",d,reply(200,{status:"saved"}))).toEqual({state:"saved"});expect(await sendMessage("sa","1","other",d,reply(200,{}))).toEqual({state:"failed"});
   expect(await sendMessage("sa","1","other",d,reply(429,{status:"limited"}))).toEqual({state:"limited"});expect(await sendMessage("sa","1","other",d,reply(422,{status:"invalid",field:"order"}))).toEqual({state:"invalid",field:"order"});
   expect(await sendMessage("sa","1","other",d,vi.fn(async()=>{throw new TypeError("network");}) as never)).toEqual({state:"failed"});
  });

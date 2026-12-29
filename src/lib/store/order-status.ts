@@ -13,7 +13,7 @@ import type {OrderStatusChange} from "@/lib/analytics/meta-order-status";
  * Anything unexpected (no key, a refusal, an older database without the function, a malformed answer) is "no status":
  * the page then shows what it showed before this existed.
  */
-export const PUBLIC_STATUSES=["placed","confirmed","shipped","delivered","cancelled","refused","returned","unreachable","lost"] as const;
+export const PUBLIC_STATUSES=["placed","confirmed","shipped","delivered","cancelled","refused","returned","unreachable"] as const;
 export type PublicStatus=typeof PUBLIC_STATUSES[number];
 export type OrderStatusAnswer={order_number:string;status:PublicStatus;steps:{status:PublicStatus;at:string}[]};
 
@@ -75,7 +75,7 @@ export function orderTimeline(a:OrderStatusAnswer):TimelineRow[]{
  const i=(PATH as readonly string[]).indexOf(a.status);
  if(i>=0)return PATH.map((s,n)=>row(s,n<i?"done":n===i?"current":"ahead"));
  // Before the end: a cancelled order may have been confirmed first; a refused one left the warehouse; a returned one was delivered.
- const before:PublicStatus[]=a.status==="cancelled"?(at("confirmed")?["placed","confirmed"]:["placed"]):a.status==="refused"||a.status==="lost"?["placed","confirmed","shipped"]
+ const before:PublicStatus[]=a.status==="cancelled"?(at("confirmed")?["placed","confirmed"]:["placed"]):a.status==="refused"?["placed","confirmed","shipped"]
   :a.status==="returned"?["placed","confirmed","shipped","delivered"]:["placed"];
  return [...before.map(s=>row(s,"done")),row(a.status,"current")];
 }

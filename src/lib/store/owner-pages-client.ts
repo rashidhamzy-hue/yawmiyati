@@ -4,7 +4,6 @@
 import type { Analytics } from "../../../supabase/functions/_shared/owner/analytics";
 import type { ProductDetails, ProductPage, ProductQuery } from "../../../supabase/functions/_shared/owner/products";
 import type { SyncCheck } from "../../../supabase/functions/_shared/owner/in-sync";
-import type { CaseCard } from "../../../supabase/functions/_shared/channel/cases";
 import type { MarketCode } from "./markets";
 
 export type { Analytics, AdRow, CampaignRow, ChannelRow, Metric, ProductLine, Verdict } from "../../../supabase/functions/_shared/owner/analytics";
@@ -40,11 +39,6 @@ export type AdsSettings = { live: boolean; winner: boolean; posting: boolean; ca
   networks: Record<PostNetwork, "off" | "hand" | "api">; gates: { store: MarketCode; state: "checking" | "open" | "stopped"; day: number; needed: number; right: number }[] };
 export type AdProductRow = { store_code: MarketCode; slug: string; title: string; videos: number; spent: number; orders: number; confirmed: number; delivered: number; refused: number; after_usd: number; running: boolean };
 export type AdVideoRow = { store_code: MarketCode; slug: string | null; title: string; video: string; hook: string; version: "ad" | "reel"; places: string; state: "running" | "stopped" | "untrue" | "ready" | "draft" | "retired"; why: string | null; spent: number; orders: number; confirmed: number; delivered: number; refused: number; after_usd: number; views: number | null; lesson: string | null };
-/** Cases, today's orders and money (docs/handoff/SUPPORT-2026-12-28.md). Money is the owner's profit, in dollars. */
-export type DeskStore = { store: MarketCode; ordering: boolean; orders_today: number; on_way_orders: number; on_way_usd: number; earned_usd: number; received_usd: number; received_30_usd: number; expected_usd: number; last_payout: string | null; no_cost: number; refunds_open: number; refunds_open_usd: number; last_sync: string | null };
-export type DeskCase = CaseCard & { buttons: { key: string; label: string; ask?: string }[]; messages: { text: string; contact: string; at: string }[]; log: { at: string; via: string; what: string }[] };
-export type Desk = { stores: DeskStore[]; cases_open: number; cases_late: number; cases: DeskCase[] };
-export type DeskMore = { returns: { store: MarketCode; title: string; reason: string; cases: number; open: number; refunded_usd: number | null }[]; nearly_out: { store: MarketCode; title: string; taager_id: number; pieces: number | null }[] };
 export type AdTables = { videos: AdVideoRow[]; products: AdProductRow[] };
 
 export function ownerPagesClient(origin: string, publicKey: string, token: string, request: typeof fetch = fetch) {
@@ -77,10 +71,6 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     productsFile: (store: StoreChoice, q: ProductQuery) => owner({ action: "export", store, ...q }).then((r) => r.blob()),
     /** The last comparison of each store with Taager (in-sync.ts says it in words). */
     inSync: () => rpc<SyncCheck[]>("owner_sync_state", {}),
-    desk: () => rpc<Desk>("owner_desk", {}),
-    deskMore: () => rpc<DeskMore>("owner_desk_more", {}),
-    caseStep: (id: string, step: string, amount?: number) => rpc<{ done: boolean; why: string | null }>("owner_case_step", { p_case: id, p_step: step, p_amount: amount ?? null }),
-    payout: (store: MarketCode, usd: number, day: string) => rpc<boolean>("owner_payout_write", { p_store: store, p_usd: usd, p_day: day }),
     missing: (store: MarketCode) => rpc<MissingProducts>("owner_missing_products", { p_store: store }),
     setOrdering: (store: MarketCode, on: boolean) => rpc<boolean>("brain_set_checkout", { p_store: store, p_enabled: on }),
     alertStatus: () => rpc<AlertStatus>("owner_alert_status", {}),

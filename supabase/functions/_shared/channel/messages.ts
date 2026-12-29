@@ -1,7 +1,6 @@
 // Every message the owner gets in Telegram: plain English, US dollars, short. An order alert is built from the order card
 // of the database (store, number, products, amount): no name, phone or address is in it.
 import { type SyncCheck, syncWords } from "../owner/in-sync.ts";
-import { type CaseCard, caseAfter, caseMessage, caseNo } from "./cases.ts";
 import { stopWhy } from "./stop-words.ts";
 import { BRAND_ORIGIN } from "../brand.ts";
 import { STORE_TITLE } from "../owner/analytics.ts";
@@ -18,7 +17,7 @@ export type DayStore = { store: string; ordering: boolean; visible: boolean; ord
 /** Ads and posts of the day; absent until the first ad ran or the first post went out. */
 export type AdsDay = { spent: number; orders: number; delivered: number; after_usd: number; running: number; best: { video: string; title: string; store: string; after_usd: number } | null; worst: { video: string; title: string; store: string; after_usd: number } | null; credit: { left: number | null; ends: string | null; over: boolean } | null; advice: string | null };
 export type Day = { day: string; stores: DayStore[]; ads?: AdsDay | null };
-export type Todo = { held: number; messages: number; /** Absent before the update that brought the cases. */ cases?: number; cases_late?: number; moves: number; problems: { kind: string; store: string | null }[]; add: { store: string; products: number }[]; sync: { store: string; hours_left: number | null; hours_since?: number | null }[] };
+export type Todo = { held: number; messages: number; moves: number; problems: { kind: string; store: string | null }[]; add: { store: string; products: number }[]; sync: { store: string; hours_left: number | null; hours_since?: number | null }[] };
 
 const ADMIN = BRAND_ORIGIN + "/admin";
 export const store = (s: unknown): string => (isMarket(s) ? STORE_TITLE[s] : String(s ?? "").toUpperCase());
@@ -74,8 +73,6 @@ export function render(i: Item): Out {
       const m = i.message; if (!m) return { text: "This customer message was deleted." };
       return withButtons([`<b>${p["again"] ? "Reminder: customer message" : "Customer message"}</b>`, `${store(i.store)}, ${TOPIC[m.topic] ?? "question"}${m.order ? ", " + esc(m.order) : ""}`, "", esc(m.text), "", "Answer: " + esc(m.contact)].join("\n"), i.buttons);
     }
-    case "case": return withButtons(caseMessage(p as unknown as CaseCard, i.message), i.buttons);
-    case "cases_many": return { text: `<b>${many(Number(p["cases"]), "open case")}</b>${Number(p["late"]) ? `, ${p["late"]} late` : ""}\nToo many to send one by one. Type <b>cases</b> for the most urgent.` };
     case "store_down": return { text: ["<b>Store down</b>", ...(stores.length ? [] : ["The whole site does not open."]), ...stores.map((s) => `${store(s.store)} ${DOWN[s.why ?? ""] ?? "has a problem"}.`), "", "Tell Claude now."].join("\n") };
     case "store_hidden": return { text: `<b>Store hidden</b>\n${names} ${stores.length === 1 ? "is" : "are"} no longer shown to visitors. If that was not you, tell Claude.` };
     case "ordering_down": return { text: ["<b>Ordering problem</b>", ...stores.map((s) => (s.why === "went_off" ? `${store(s.store)}: ordering went off, and not by your switch.` : `${store(s.store)}: Taager is not linked to the order site, so orders would not reach it.`)), "", "Tell Claude now."].join("\n") };
@@ -145,7 +142,6 @@ export function todoLines(t: Todo): string[] {
   const down = [...has("store_down"), ...has("ordering_down")];
   if (down.length) out.push(`Tell Claude: ${list([...new Set(down)])} ${down.length === 1 ? "has" : "have"} a problem.`);
   if (t.held) out.push(`Decide ${many(t.held, "waiting order")}: type <b>orders</b>.`);
-  if (t.cases) out.push(`${t.cases_late ? `${many(t.cases_late, "customer or order case")} ${t.cases_late === 1 ? "is" : "are"} late` : `Look at ${many(t.cases, "open case")}`}: type <b>cases</b>.`);
   if (t.messages) out.push(`Answer ${many(t.messages, "customer")}: type <b>messages</b>.`);
   if (t.moves) out.push(`Tell Claude: ${many(t.moves, "decision")} did not reach the order site.`);
   if (sync.length) out.push(`Run the Taager sync${sync.length < 5 ? `: ${list(sync)}` : ". None has arrived in the last 24 hours"}.`);
@@ -166,8 +162,8 @@ export function dayMessage(d: Day, v: Visitors, head: string, todo: Todo | null)
 }
 
 // ---- answers to commands ------------------------------------------------------------------------------------------------
-export const HELP: Out = { text: ["<b>What you can type</b>", "<b>today</b>: today's figures", "<b>orders</b>: the last orders, and those waiting for you", "<b>cases</b>: customers and orders that need you", "<b>money</b>: expected and received", "<b>returns</b>: returns with their reasons", "<b>refused</b>: refused parcels by product and city", "<b>nearly out</b>: products almost sold out", "<b>paid sa 120</b>: write down a payment from Taager", "<b>stores</b>: which stores are open", "<b>stock</b>: Taager sync and stock", "<b>product 12345</b>: one product, by its Taager ID", "<b>help</b>: this list", "", "Between 23:00 and 8:00 I write only when something is urgent."].join("\n") };
-const STATE: Record<string, string> = { placed: "placed", held: "waiting for you", failed: "did not reach Taager", confirmed: "confirmed", shipped: "shipped", delivered: "delivered", refused: "refused", returned: "returned", cancelled: "cancelled", unreachable: "no answer", lost: "lost", unknown: "status unclear" };
+export const HELP: Out = { text: ["<b>What you can type</b>", "<b>today</b>: today's figures", "<b>orders</b>: the last orders, and those waiting for you", "<b>messages</b>: customers waiting for an answer", "<b>stores</b>: which stores are open", "<b>stock</b>: Taager sync and stock", "<b>product 12345</b>: one product, by its Taager ID", "<b>help</b>: this list", "", "Between 23:00 and 8:00 I write only when something is urgent."].join("\n") };
+const STATE: Record<string, string> = { placed: "placed", held: "waiting for you", failed: "did not reach Taager", confirmed: "confirmed", shipped: "shipped", delivered: "delivered", refused: "refused", returned: "returned", cancelled: "cancelled", unreachable: "no answer", unknown: "status unclear" };
 export function ordersMessage(o: { last: Card[]; held: number; week: number }): Out {
   if (!o.last.length) return { text: "<b>Orders</b>\nNo orders yet." };
   return { text: [`<b>${many(o.week, "order")} in the last 7 days</b>`, ...o.last.map((c) => `${esc(c.order)}, ${store(c.store)}${amount(c)}: ${STATE[c.state ?? ""] ?? "placed"} (${when(c.at!)})`), ...(o.held > 5 ? ["", `${o.held} are waiting for you. Decide the ones below, then type orders again.`] : [])].join("\n") };
@@ -186,7 +182,7 @@ export function productMessage(market: Market, fact: ProductFact, freeFrom: numb
 }
 
 // ---- after a button -----------------------------------------------------------------------------------------------------
-export type Pressed = { state: "stranger" | "unknown" | "open" | "ask" | "done" | "already" | "expired" | "case_no"; type?: string; store?: string; subject?: string; choices?: Choice[]; choice?: string; label?: string; ask?: string; at?: string; via?: string; note?: string | null };
+export type Pressed = { state: "stranger" | "unknown" | "open" | "ask" | "done" | "already" | "expired"; type?: string; store?: string; subject?: string; choices?: Choice[]; choice?: string; label?: string; ask?: string; at?: string; via?: string; note?: string | null };
 const NOTE: Record<string, string> = {
   ok: "The ad is being switched on inside your limits.", clicked: "Thank you, I count it from now.", posting: "I post it now, or send you the files here.", declined: "But this ad was already refused.", unknown: "But I no longer know this ad.", not_higher: "But it already runs at this budget or higher.", under_platform_minimum: "But the platform does not accept a budget this small.",
   ad_rule: "But the product no longer passes the ad rule, so nothing was started.", not_an_ad_video: "But this video is not made for ads, so nothing was started.", one_change_a_day: "But this product already had its one change today. I ask again tomorrow.", over_first_budget: "But that is above the first budget, so nothing changed.", over_30_percent: "But that is more than 30% in one day, so nothing changed.", over_double: "But it stays under double until deliveries prove it.",
@@ -197,9 +193,7 @@ const NOTE: Record<string, string> = {
 const noted = (n: string | null | undefined): string => (!n || n === "no" ? "" : " " + (NOTE[n] ?? `But it cannot start: ${stopWhy(n).replace(/^./, (c) => c.toLowerCase())} Nothing was spent.`));
 export function outcome(p: Pressed): string {
   if (p.state === "expired" || p.state === "unknown" || p.state === "open") return `These buttons are too old. Nothing was changed.${p.type === "order_held" ? " Type orders for new ones." : p.type === "customer_message" ? " Type messages for new ones." : ""}`;
-  if (p.state === "case_no") return caseNo(p.note);
   const who = p.via === "admin" ? "in the admin page" : p.via ? "by you" : "by the waiting rule";
   if (p.state === "already") return `Already decided: ${p.label}, ${who}${p.at ? ", " + when(p.at) : ""}.`;
-  if (p.type?.startsWith("case_")) return `✓ ${p.label}, by you, ${when(p.at!)}. ${caseAfter(p.choice ?? "")}`;
   return `✓ ${p.label}, by you, ${when(p.at!)}.${p.type === "ad_budget" && p.note === "ok" ? " The budget is being raised inside your limits." : noted(p.note)}${p.choice === "later" ? " I will write again tomorrow at 9:00." : p.type === "hide_product" ? " You can show it again in the admin page." : ""}`;
 }

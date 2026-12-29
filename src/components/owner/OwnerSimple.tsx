@@ -1,5 +1,5 @@
-// The owner's short page (/admin, 26 Dec 2026; today, cases and money added 28 Dec). In this order: is it in sync, what
-// needs me now, orders and money, open cases, the stores, orders of the week, the sync; lists and Settings are folded. No approval queue, no builds, no budgets, no reports: the owner never approves products, prices or
+// The owner's short page (/admin, 26 Dec 2026). Five parts and nothing else: Do this now, Your stores, Taager sync,
+// Orders, Settings. No approval queue, no builds, no budgets, no reports: the owner never approves products, prices or
 // offers, and a technical problem is one line for Claude. Stores are read one after another (never five at once), and a
 // figure that could not be read says "not available".
 import { Component, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
@@ -7,14 +7,13 @@ import { brainClient, type OrderQuality } from "@/lib/store/brain-client";
 import type { MarketCode } from "@/lib/store/markets";
 import { ownerPagesClient } from "@/lib/store/owner-pages-client";
 import { OwnerAlert, orderingQuestion, orderingRefused } from "@/components/owner/OwnerSwitches";
-import { DeskCases, DeskFigures, DeskMoreLists, useDesk } from "@/components/owner/OwnerDesk";
 import { OwnerTelegram } from "@/components/owner/OwnerTelegram";
 import { OwnerAds, OwnerRates } from "@/components/owner/OwnerAds";
 import { OwnerOrderSafety } from "@/components/owner/OwnerOrderSafety";
 import { heldWhy } from "@/lib/store/held-reasons";
 import { TaagerImport } from "@/components/owner/TaagerImport";
 import { type SyncCheck, syncWords } from "../../../supabase/functions/_shared/owner/in-sync";
-import { addAllBlocks, ago, buildTasks, caseTask, claudeMessage, claudeProblems, missingCount, NOT_AVAILABLE, ordersSummary, storeRow, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
+import { addAllBlocks, ago, buildTasks, claudeMessage, claudeProblems, missingCount, NOT_AVAILABLE, ordersSummary, storeRow, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
 
 type Props = { origin: string; publicKey: string; token: string };
 type Reads = Partial<Record<MarketCode, StoreRead>>;
@@ -36,7 +35,6 @@ async function copyText(text: string): Promise<boolean> {
 export function OwnerSimple({ origin, publicKey, token }: Props) {
   const brain = useMemo(() => brainClient(origin, publicKey, token), [origin, publicKey, token]);
   const pages = useMemo(() => ownerPagesClient(origin, publicKey, token), [origin, publicKey, token]);
-  const [desk, readDesk] = useDesk(pages);
   const [reads, setReads] = useState<Reads>({});
   const [queues, setQueues] = useState<Partial<Record<MarketCode, OrderQuality["queue"]>>>({});
   const [loading, setLoading] = useState(true);
@@ -76,7 +74,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
   useEffect(() => { const again = () => void load(); window.addEventListener("yawmiyati:taager-sync-imported", again); return () => window.removeEventListener("yawmiyati:taager-sync-imported", again); }, [load]);
 
   const stores = STORE_ORDER.map((m) => reads[m]).filter((r): r is StoreRead => !!r);
-  const { tasks, more } = useMemo(() => buildTasks(stores, desk && typeof desk === "object" ? caseTask(desk) : null), [reads, desk]); // eslint-disable-line react-hooks/exhaustive-deps
+  const { tasks, more } = useMemo(() => buildTasks(stores), [reads]); // eslint-disable-line react-hooks/exhaustive-deps
   const problems = useMemo(() => claudeProblems(stores), [reads]); // eslint-disable-line react-hooks/exhaustive-deps
   const nothingRead = !loading && stores.length === STORE_ORDER.length && stores.every((s) => !s.home);
   const orders = ordersSummary(stores);
@@ -115,14 +113,14 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
 
   const taskButton = (t: Task) => t.kind === "missing" && t.market
     ? <button type="button" data-copy-block={t.market} disabled={!!busy} onClick={() => void copyBlock(t.market!)} className="btn-primary btn-compact shrink-0">{busy === "copy:" + t.market ? "Checking…" : blockLabel(t.market)}</button>
-    : t.kind === "order" ? <a href={t.href ?? "#orders"} className="btn-primary btn-compact shrink-0">{t.button}</a>
+    : t.kind === "order" ? <a href="#orders" className="btn-primary btn-compact shrink-0">{t.button}</a>
     : <a href={t.href ?? "#"} target="_blank" rel="noreferrer" className="btn-primary btn-compact shrink-0">{t.button}</a>;
 
   return <div className="space-y-2.5" data-owner-simple="">
     <Part><section aria-labelledby="do-now" className={card + (tasks.length || nothingRead ? " border-gold/60 bg-gold-soft" : "")}>
       <h2 id="do-now" className={heading}>Do this now</h2>
       {nothingRead ? <div role="alert" className="mt-1 flex flex-wrap items-center gap-3 text-sm"><p className="min-w-0 flex-1 basis-60">Your stores could not be read. Check your internet connection, then try again. The Taager sync below still works.</p>
-          <button type="button" onClick={() => { void load(); void readDesk(); }} className="btn-primary btn-compact shrink-0">Try again</button></div>
+          <button type="button" onClick={() => void load()} className="btn-primary btn-compact shrink-0">Try again</button></div>
         : loading && !tasks.length ? <p role="status" className="mt-1 text-sm text-muted-foreground">Checking your five stores…</p>
         : tasks.length === 0 ? (unread.length ? <p className="mt-1 text-sm" data-unread="">Nothing to do in the stores that could be read. {unread.join(" and ")} could not be read: press Refresh in a minute.</p> : <p className="mt-1 text-sm" data-nothing-to-do="">Nothing to do today.</p>)
         : <ol className="mt-1 divide-y divide-gold/40">{tasks.map((t, i) => <li key={t.key} data-task={t.kind} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 text-sm">
@@ -137,16 +135,9 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       {note && <p role="status" className="mt-1 text-sm font-semibold">{note}</p>}
     </section></Part>
 
-    <Part><section aria-labelledby="today-h" className={card} data-today="">
-      <h2 id="today-h" className={heading}>Today</h2>
-      {checks && checks.length > 0 && <InSync checks={checks} now={now} />}
-      <DeskFigures desk={desk} />
-    </section></Part>
-    <Part><DeskCases desk={desk} pages={pages} reload={readDesk} /></Part>
-
     <Part><section aria-labelledby="your-stores" className={card}>
       <div className="flex items-center justify-between gap-3"><h2 id="your-stores" className={heading}>Your stores</h2>
-        <button type="button" onClick={() => { void load(); void readDesk(); }} disabled={loading} className="text-sm font-semibold text-primary underline disabled:opacity-50">{loading ? "Reading…" : "Refresh"}</button></div>
+        <button type="button" onClick={() => void load()} disabled={loading} className="text-sm font-semibold text-primary underline disabled:opacity-50">{loading ? "Reading…" : "Refresh"}</button></div>
       <table className="mt-1 hidden w-full text-left text-sm sm:table">
         <thead className="text-xs text-muted-foreground"><tr><th className="py-1 font-semibold">Store</th><th className="font-semibold">Products shown</th><th className="font-semibold">Last sync</th><th className="font-semibold">Orders, 7 days</th><th className="font-semibold">Delivered</th><th className="font-semibold">Profit</th></tr></thead>
         <tbody>{STORE_ORDER.map((m) => { const s = reads[m]; if (!s) return <tr key={m} className="border-t"><td className="py-0.5 font-bold">{STORE_NAME[m]}</td><td colSpan={5} className="text-muted-foreground">Reading…</td></tr>;
@@ -168,13 +159,14 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
 
     <Part><section aria-labelledby="taager-sync" className={card}>
       <h2 id="taager-sync" className={heading}>Taager sync</h2>
+      {checks && checks.length > 0 && <InSync checks={checks} now={now} />}
       <TaagerImport variant="link" market="sa" origin={origin} publicKey={publicKey} token={token} />
     </section></Part>
 
-    {orders.launched && <Part><section id="orders" aria-labelledby="orders-h" className={card + " scroll-mt-4"}>
+    <Part><section id="orders" aria-labelledby="orders-h" className={card + " scroll-mt-4"}>
       <div className="flex flex-wrap items-baseline gap-x-4"><h2 id="orders-h" className={heading}>Orders <span className="text-sm font-normal text-muted-foreground">· last 7 days</span></h2>
-</div>
-      <>
+        {!orders.launched && <p className="text-sm" data-ordering-off="">{stores.some((s) => !s.home) && !orders.off.length ? "Orders are " + NOT_AVAILABLE + "." : "Ordering is off."}</p>}</div>
+      {orders.launched && <>
         <ul className="mt-1 space-y-1 text-sm">{orders.lines.map((l) => <li key={l.market} data-orders-line={l.market}><b>{l.name}:</b> {l.text}</li>)}</ul>
         {orders.off.length > 0 && <p className="mt-1 text-xs text-muted-foreground">Ordering is off in {orders.off.join(", ")}.</p>}
         {STORE_ORDER.map((m) => (queues[m] ?? []).map((q) => <div key={q.id} data-held-order="" className="mt-2 flex flex-wrap items-center gap-x-4 gap-y-2 rounded-card border border-gold/60 bg-gold-soft px-3 py-2 text-sm">
@@ -182,10 +174,8 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
           <button type="button" disabled={!!busy} onClick={() => void act("order:" + q.id, `Send order ${q.order_ref} to Taager? Taager will call the customer and ship it.`, () => brain.orderQueueDecide(m, q.id, "released"), `Order ${q.order_ref} was sent on to Taager.`)} className="btn-primary btn-compact">Send to Taager</button>
           <button type="button" disabled={!!busy} onClick={() => void act("order:" + q.id, `Cancel order ${q.order_ref}? It will not be sent to Taager.`, () => brain.orderQueueDecide(m, q.id, "cancelled"), `Order ${q.order_ref} was cancelled.`)} className="btn-outline btn-compact">Cancel order</button>
         </div>))}
-      </>
-    </section></Part>}
-
-    <Part><DeskMoreLists desk={desk} pages={pages} reload={readDesk} /></Part>
+      </>}
+    </section></Part>
 
     <Part><details className={card} data-settings="" onToggle={(e) => { if (e.currentTarget.open) setSettingsOpen(true); }}>
       <summary className="cursor-pointer text-base font-extrabold">Settings</summary>
