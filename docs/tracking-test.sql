@@ -45,7 +45,7 @@ begin
  if (r->>'placed')::int <> 3 or (r->>'confirmed')::int <> 2 or (r->>'delivered')::int <> 1 or (r->>'sales_usd')::numeric <> 100 or r->>'paid_click' <> 'sccid' then raise exception 'table %', r; end if;
  if (r->>'profit_usd')::numeric <> 20 - round((select coalesce(refused_parcel_cost_minor, refusal_charge_minor, 0) from public.store_commerce_facts where store_code = 'sa') / 375.0, 2) then raise exception 'profit %', r; end if;
  -- 5. The comparison: ten orders that agreed and two that did not, yesterday. 9 of 10 is no gap; 8 of 10 is one line, once.
- perform public.owner_tracking_set('reconcile', true); update public.tracking_switches set changed_at = t - interval '9 days'; update public.owner_channel set tg_user = 1, tg_chat = 1, linked_at = t, linked_by = u;
+ perform public.owner_tracking_set('reconcile', true); update public.tracking_switches set changed_at = t - interval '9 days' where true; update public.owner_channel set tg_user = 1, tg_chat = 1, linked_at = t, linked_by = u where true;
  delete from public.store_orders where created_at >= t - interval '5 days';
  for n in 1..12 loop
   insert into public.store_orders(store_code, order_number, event_id, status, gate_action, subtotal_minor, delivery_minor, total_minor, items, phone_hash, basket_hash, source, created_at)
