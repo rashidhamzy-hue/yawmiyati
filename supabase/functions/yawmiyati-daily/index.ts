@@ -25,7 +25,7 @@ import { vaultWoo } from "../_shared/woo-credentials.ts";
 import { createDb } from "../_shared/brain/db.ts";
 import { isMarket, type Market } from "../_shared/brain/markets.ts";
 import { planningBaseBps } from "../_shared/brain/runner.ts";
-import { proposeDailyOffers, type DailyInputs } from "../_shared/brain/daily-offers.ts";
+import { proposeDailyOffers, withPlanningCost, type DailyInputs } from "../_shared/brain/daily-offers.ts";
 import { reviewLivePages } from "../_shared/brain/page-review.ts";
 import { proposeReprices, proposeStandingOffers, runDaily, runPriceAudit, topUpDailyToday } from "../_shared/learn/daily.ts";
 import { auditTable } from "../_shared/brain/price-audit.ts";
@@ -182,7 +182,7 @@ Deno.serve(async (req) => {
       const { m } = await loadMarketStrict(db, store);
       const inp = await db.rpc<DailyInputs>("brain_daily_offer_inputs", { p_store: store });
       if (!inp?.target?.day) return json({ error: "not available" }, 200);
-      const proposals = proposeDailyOffers({ ...inp, listings: Array.isArray(inp.listings) ? inp.listings : [] }, m);
+      const proposals = proposeDailyOffers({ ...inp, facts: withPlanningCost(inp.facts, await auditPlanningBps(db, store, m), m), listings: Array.isArray(inp.listings) ? inp.listings : [] }, m);
       if (dry) return json({ day: inp.target.day, proposed: proposals.length, saved: false, rows: proposals }, 200);
       await db.rpc("brain_daily_offers_save", { p_store: store, p_day: inp.target.day, p_proposals: proposals });
       // The same as the daily loop: offers that pass every check go live by the rules (5 Dec: run on its own, ten

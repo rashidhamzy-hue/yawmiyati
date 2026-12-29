@@ -1,7 +1,9 @@
 import {describe,expect,it,vi} from "vitest";
 import {renderToStaticMarkup} from "react-dom/server";
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets";
-import {dailyOffersStatsQuery,dailyProfit,dailyRequired,proposeDailyOffers,type DailyInputs,type DailyListing} from "../../supabase/functions/_shared/brain/daily-offers";
+import {dailyOffersStatsQuery,dailyProfit,dailyRequired,proposeDailyOffers,withPlanningCost,type DailyInputs,type DailyListing} from "../../supabase/functions/_shared/brain/daily-offers";
+import {auditPrices} from "../../supabase/functions/_shared/brain/price-audit";
+import {netPerDelivered} from "../../supabase/functions/_shared/brain/economics";
 import {parseDailyOffers} from "../lib/store/daily-offers";
 import {shopCopy} from "../lib/store/shop-copy";
 import {languageFindings} from "../../supabase/functions/_shared/brain/language-rules";
@@ -23,6 +25,23 @@ describe("daily offers: the brain's proposals",()=>{
   expect(dailyProfit(24900,20000,null,facts)).toBe(4165);
   expect(dailyRequired(24900,facts,sa)).toBe(3113); // the store's floor, or the 12.5% that pays for free delivery
   expect(dailyRequired(2000,facts,sa)).toBe(750);
+ });
+ it("counts undelivered orders at the rate the nightly prices use, so the price audit agrees (29 Dec 2026)",()=>{
+  const eg=MARKETS.eg,f={...facts,vat_added_profit_bps:0,margin_floor_minor:14400,undelivered_cost_minor:270};
+  // Egypt at a measured rate of 33.46%: refusals cost 9.95 per delivered order, not 2.70. A better rate than the store's own never lowers it.
+  expect(withPlanningCost(f,3346,eg).undelivered_cost_minor).toBe(995);expect(withPlanningCost(f,9500,eg).undelivered_cost_minor).toBe(270);expect(withPlanningCost(facts,3346,sa).undelivered_cost_minor).toBe(0);
+  // Invented figures. Every cut proposed with that cost passes the audit's own floor; without it, one earned a few piastres too little.
+  let short=0;
+  for(let cost=20000;cost<60000;cost+=700){
+   const i={...inputs([L("x","home",Math.round(cost*1.65/500)*500,cost,cost)]),facts:f};
+   for(const [facts2,ok] of [[f,false],[withPlanningCost(f,3346,eg),true]] as const)for(const o of proposeDailyOffers({...i,facts:facts2},eg)){
+    const flags=auditPrices({listings:[{listing_id:"id-x",sku:"x",slug:"x",title:"x",category:"home",price_minor:i.listings[0]!.price_minor,cost_minor:cost,floor_minor:cost,max_minor:null,tiers:[],is_bundle:false,band_exception:false,price_since:"2026-10-01T00:00:00Z",synced_at:null}],
+     offers:[],daily_offers:[{listing_id:"id-x",kind:"markdown",quantity:1,price_minor:o.price_minor,offer_day:"2026-12-01",regular_minor:i.listings[0]!.price_minor,starts_at:target.starts_at}],evidence:[],delivery_rate_bps:3346},eg,Date.parse(target.starts_at)).rows[0]!;
+    const under=netPerDelivered(o.price_minor,{cost_minor:cost,floor_minor:cost},eg,3346)<14400;
+    if(ok){expect(under).toBe(false);if(netPerDelivered(i.listings[0]!.price_minor,{cost_minor:cost,floor_minor:cost},eg,3346)>=14400)expect(flags.flags).not.toContain("profit_under_floor");}else if(under)short++;
+   }
+  }
+  expect(short).toBeGreaterThan(0);
  });
  it("proposes price cuts on one piece only: no daily quantity deal, no free-delivery day (owner, 26 Dec 2026)",()=>{
   const shelf=[L("chopper","kitchen",15900,6000,9000),L("bike","kids",44900,20000,30000),L("oil","beauty",13900,5000,9000),L("box","organize",12900,4000,8000),L("dear","home",29900,9000,15000)];
