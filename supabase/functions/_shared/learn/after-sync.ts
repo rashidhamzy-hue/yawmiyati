@@ -45,6 +45,8 @@ export async function afterSync(db: Db, market: Market, m: MarketFacts, batch: s
     const r = await proposeReprices(db, market, m, await auditPlanningBps(db, market, m), undefined, true), rules = await applyRepriceRules(db, market);
     return { proposed: r.changes, no_price_found: r.pauses, applied: rules.applied, refused: rules.refused };
   });
+  // Where each checked product stands to other shops at its new price, before offers and deals choose.
+  await step("market", async () => ({ ...((await db.rpc<Record<string, unknown>>("store_market_apply", { p_store: market })) ?? {}) }));
   await step("offers", async () => { const r = await proposeStandingOffers(db, market, m); return { saved: r.saved, taken_off: r.taken_off, summary: r.summary }; });
   await step("deals", async () => ({ ...(await saveDealList(db, market, m, now())) }));
   await step("daily", async () => ({ ...(await dailyAfterSync(db, market, m)) }));

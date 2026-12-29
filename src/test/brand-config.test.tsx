@@ -86,7 +86,7 @@ describe("a rename is one change: the configuration",()=>{
   };
   walk(marketDictionary(market));
   expect(texts.length).toBeGreaterThan(700);
-  expectRenamed(texts.join("\n"),[FAKE.nameAr,"مساعدة نوارة","طقم نوارة","نوارة. جميع الحقوق محفوظة."]);
+  expectRenamed(texts.join("\n"),[FAKE.nameAr,"مساعدة نوارة","نوارة. جميع الحقوق محفوظة."]);
  });
  it.each(stores)("%s: the home page, header, footer and meta titles",market=>{
   (globalThis as {__path?:string}).__path="/"+market;

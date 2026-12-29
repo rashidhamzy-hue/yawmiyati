@@ -1,6 +1,6 @@
 -- Rollback-only test for 20261209090000_quantity_deals_from_taager_tiers.sql.
--- Where Taager publishes a price for N pieces, that price is the floor for N pieces; profit is still checked at the full cost of every piece (it must earn one single sale).
--- A product with no Taager multi-piece price has N times Taager's minimum as its floor (one offer system, 26 Dec 2026).
+-- Where Taager publishes a price for N pieces, that price is the floor for N pieces, and the offer must earn more than one single sale.
+-- A product with no Taager price for N pieces has no price for N pieces with us either (20270102092000_taager_only_offers.sql).
 begin;
 -- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
 create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
@@ -8,7 +8,7 @@ create trigger a_test_picture_approved before insert or update of media on publi
 do $$
 declare u uuid; r uuid; res jsonb; lst jsonb; lb uuid; lc uuid; o_good uuid; o_thin uuid; o_mat uuid;
   fin jsonb := '{"price":100,"originalPrice":60,"profit":40}';
-  fin_tier jsonb := '{"price":100,"originalPrice":60,"profit":40,"tieredPricing":[{"quantity":1,"price":100,"profit":40},{"quantity":2,"price":170,"profit":50}]}';
+  fin_tier jsonb := '{"price":100,"originalPrice":60,"profit":40,"tieredPricing":[{"quantity":1,"price":100,"profit":40},{"quantity":2,"price":170,"profit":60}]}';
   fin_thin jsonb := '{"price":100,"originalPrice":95,"profit":5,"tieredPricing":[{"quantity":1,"price":100,"profit":5},{"quantity":2,"price":190,"profit":0}]}';
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
   tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
@@ -45,16 +45,16 @@ begin
  select id into o_mat from public.store_offers where store_code = 'ae' and listing_id = lc;
  lst := public.brain_offers_list('ae');
  execute problem_of into p using lst, o_good; if p is not null then raise exception '2 massagers (Taager tier): %', p; end if;
- execute problem_of into p using lst, o_thin; if p is not null then raise exception '3 without a tier: %', p; end if;
- execute problem_of into p using lst, o_mat;  if p is not null then raise exception 'mattress: %', p; end if;
+ execute problem_of into p using lst, o_thin; if p is distinct from 'no_taager_quantity_price' then raise exception '3 without a tier: %', p; end if;
+ execute problem_of into p using lst, o_mat;  if p is distinct from 'no_taager_quantity_price' then raise exception 'mattress: %', p; end if;
  perform public.brain_offer_decide('ae', o_good, 'approved');
 
  -- Floor = Taager's price for 2 (170), not 2 x 100: a price between them is not refused for the minimum...
  update public.store_offers set price_minor = 18900, status = 'proposed' where id = o_good;
  execute problem_of into p using public.brain_offers_list('ae'), o_good;
  if p = 'under_supplier_minimum' then raise exception 'tier floor not used'; end if;
- -- ...but at the full cost of both pieces it earns less than one single sale, so it is still refused.
- if p is distinct from 'earns_less_than_one_single' then raise exception '2 for 189 at full cost: %', p; end if;
+ -- ...but it earns less than one single sale, so it is still refused.
+ if p is distinct from 'earns_less_than_one_single' then raise exception '2 for 189: %', p; end if;
  -- Under Taager's own price for 2: refused.
  update public.store_offers set price_minor = 16900 where id = o_good;
  execute problem_of into p using public.brain_offers_list('ae'), o_good;

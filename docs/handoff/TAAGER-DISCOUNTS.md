@@ -1,5 +1,7 @@
 # Taager's own prices in the brain: quantity tiers, add-on, sales, call-centre upsell (29 Nov 2026)
 
+**From 2 Jan 2027** (`TAAGER-ONLY-OFFERS-2027-01-02.md`): only offers Taager lists are made, each kind has its own switch, and the "proven" switch below decides re-pricing only.
+
 **Since 27 Dec 2026** the work after each sync, the deal list and the change list are in `TAAGER-DEALS-2026-12-27.md`.
 **Status:** source CI-PASSED; migration `20261129090000_brain_commerce_v2.sql` DATABASE-TESTED (`docs/brain-commerce-v2-test.sql`, rollback-only).
 Never commit a sync file or a supplier cost: this repository is public. Figures below are counts and ratios only.

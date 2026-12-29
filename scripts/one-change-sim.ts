@@ -47,6 +47,7 @@ const { freeDeliveryState } = await import("../src/lib/store/free-delivery.ts");
 const { deliveryFee } = await import("../src/lib/store/delivery-fees.ts");
 const { priceCart } = await import("../src/components/store/ShopCartPage.tsx");
 const { resolveSets } = await import("../src/components/store/StoreOffersPage.tsx");
+const { cartPairs, pairsOf } = await import("../src/lib/store/pairs.ts");
 const { importTaagerSync, parseTaagerFile, taagerImportClient } = await import("../src/lib/store/taager-import.ts");
 const { prepareSections, taagerPagesClient } = await import("../src/lib/store/taager-pages.ts");
 const { afterSync } = await import("../supabase/functions/_shared/learn/after-sync.ts");
@@ -64,7 +65,7 @@ const timed = async <T>(name: string, f: () => Promise<T>): Promise<T> => { cons
 const sql: typeof sim.sql = (q, v) => timed("sql " + q.slice(0, 70), () => sim.sql(q, v));
 const service = { ...sim.service, select: (t: string, q: string) => timed("select " + t, () => sim.service.select(t, q)), rpc: (fn: string, a: Record<string, unknown>) => timed("service " + fn, () => sim.service.rpc(fn, a)) } as typeof sim.service;
 const call: typeof sim.call = (fn, args, who) => timed(fn, () => sim.call(fn, args, who));
-let checks = 0, doing = "";
+let checks = 0, pairOrders = 0, doing = "";
 /** SIM_TIMES=1 prints where the time went. */
 const times = new Map<string, [number, number]>();
 const slow = () => { if (process.env["SIM_TIMES"]) console.error([...times].sort((a, b) => b[1][0] - a[1][0]).slice(0, 14).map(([k, v]) => `${Math.round(v[0])} ms, ${v[1]} x ${k}`).join("\n")); };
@@ -75,9 +76,9 @@ const ok = async (yes: unknown, what: string, seen?: unknown) => { checks++; if 
 type P = { key: string; name: string; price: number; cost: number; min: number; max?: number; cat: string; left?: number; stopped?: boolean; sale?: { price: number; cost: number }; second?: number; tiers?: number[]; items?: { key: string; n: number }[]; ours?: boolean };
 const p = (key: string, name: string, price: number, cost: number, min: number, cat: string, more: Partial<P> = {}): P => ({ key, name, price, cost, min, cat, left: 205, ...more });
 const BASE: P[] = [
-  p("COST", "غلاية ماء كهربائية", 25, 13, 18, "kitchen"), p("MIN", "محمصة خبز", 27, 17, 20, "kitchen"), p("MAX", "خلاط يدوي", 30, 15, 18, "kitchen"), p("TIER", "كوب حراري", 24, 13, 15, "kitchen"),
-  p("SALE", "مقلاة هواء صغيرة", 30, 16, 20, "kitchen"), p("SECOND", "ميزان مطبخ رقمي", 28, 15, 19, "kitchen"), p("OUT", "مطحنة قهوة", 28, 15, 19, "kitchen"), p("SET", "طقم علب حفظ الطعام", 29, 15.5, 19, "kitchen", { items: [{ key: "PIECE", n: 2 }, { key: "LID", n: 1 }] }),
-  p("GONE", "رف توابل دوار", 24, 13, 16, "organize"), p("STAY", "منظم أدراج", 24, 13, 16, "organize"), p("BOX", "سلة غسيل قابلة للطي", 23, 12, 15, "organize"),
+  p("COST", "غلاية ماء كهربائية", 25, 13, 18, "kitchen"), p("MIN", "محمصة خبز", 27, 17, 20, "kitchen"), p("MAX", "خلاط يدوي", 30, 15, 18, "kitchen"), p("TIER", "كوب سيراميك", 24, 13, 15, "kitchen"),
+  p("SALE", "مقلاة هواء صغيرة", 30, 16, 20, "kitchen"), p("SECOND", "ميزان مطبخ رقمي", 17, 9, 11, "kitchen"), p("OUT", "مطحنة قهوة", 28, 15, 19, "kitchen", { second: 16 }), p("SET", "طقم علب حفظ الطعام", 29, 15.5, 19, "kitchen", { items: [{ key: "PIECE", n: 2 }, { key: "LID", n: 1 }] }),
+  p("GONE", "رف توابل دوار", 24, 13, 16, "organize"), p("STAY", "منظم أدراج", 24, 13, 16, "organize", { second: 14 }), p("BOX", "سلة غسيل قابلة للطي", 23, 12, 15, "organize"),
   p("PIECE", "وعاء زجاجي", 9, 5, 6, "kitchen", { ours: false, left: 64 }), p("LID", "غطاء سيليكون", 9, 5, 6, "kitchen", { ours: false, left: 90 }),
 ];
 const KEYS = [...BASE.map((x) => x.key), "NEW"], sku = (k: string) => `${S.toUpperCase()}ONE${k}`, id = (k: string) => 920000000 + KEYS.indexOf(k), slugs = new Map<string, string>();
@@ -114,13 +115,15 @@ await sql("update public.brain_settings set daily_loop_enabled = true, reprices_
     await sql(`insert into public.brain_product_analysis(run_id, store_code, product_id, variation_id, title, offer_kind, stage, score, decision, content, owner_decision) values ($1::uuid, $2, $3, $3, $4, $5, 'selected', 8, $6::text::jsonb, $7::text::jsonb, 'approved')`,
       [r, S, id(x.key), x.name, x.items ? "bundle" : "single", JSON.stringify({ state: "priced", price_minor: minor(S, x.price) }), JSON.stringify({ title: x.name, description: "وصف المنتج.", image_alt: ["صورة"], category: x.cat, seo: { slug }, issues: [] })]); }
   await ok(Number((await call<Row>("brain_publish_approved", { p_store: S, p_run: r }, WHO).catch(() => call<Row>("brain_publish_approved", { p_store: S, p_run_id: r }, WHO)))["published"]) === OURS.length, "the products are published");
-  await call("brain_set_release", { p_store: S, p_enabled: true }, WHO).catch(() => null); await sql("update public.stores set catalog_release_enabled = true, checkout_enabled = true where code = $1", [S]);
+  await call("brain_set_release", { p_store: S, p_enabled: true }, WHO).catch(() => null); // Ordering opens only when each kind of Taager offer is confirmed (20270102090000): here a made-up test order did that.
+  for (const k of ["sale", "quantity", "second_product", "bundle"]) await call("taager_offer_tested", { p_store: S, p_type: k, p_expected: 1000, p_charged: 1000, p_note: "made-up test order" });
+  await sql("update public.stores set catalog_release_enabled = true, checkout_enabled = true where code = $1", [S]);
   await sql("alter table public.brain_listings disable trigger user"); await sql("update public.brain_listings set price_since = now() - interval '40 days', not_featured = false, extras = extras || jsonb_build_object('main_picture_ok', media->0->>'id')"); await sql("alter table public.brain_listings enable trigger user");
   await sql("insert into public.catalog_release_log(store_code, enabled, changed_by, changed_at) values ($1, true, $2::uuid, now() - interval '60 days')", [S, WHO]);
 }
 const listing = new Map((await sql("select b.sku, b.listing_id::text as id, l.slug from public.brain_listings b join public.country_listings l on (l.store_code, l.id) = (b.store_code, b.listing_id) where b.store_code = $1", [S])).map((r) => [String(r["sku"]).slice(5), { id: r["id"] as string, slug: r["slug"] as string }]));
 const keyOf = new Map([...listing].map(([k, v]) => [v.id, k])), slugKey = new Map([...listing].map(([k, v]) => [v.slug, k])), nameOf = new Map(BASE.map((x) => [x.key, x.name])); nameOf.set("NEW", "مروحة مكتب");
-// Two sets of our own, as the store builds them: sums of its pieces, a little cheaper.
+// Two pairs, as the store builds them: a main product and one with a Taager second-product price, a little cheaper than singly.
 const setPrice = async (a: string, b: string) => { const r = await sql("select sum(price_minor)::bigint as p from public.brain_listings where store_code = $1 and sku = any(array[$2, $3])", [S, sku(a), sku(b)]); const step = S === "iq" ? 250_000 : S === "om" ? 100 : 100; return Math.round(Number(r[0]!["p"]) * 0.95 / step) * step; };
 const m0 = (await loadMarketStrict(service, S)).m;
 
@@ -225,6 +228,14 @@ async function everywhere(key: string, stock: "in" | "out" | "gone"): Promise<Re
   await ok(s.raw && JSON.stringify(s.raw.bundles.map((b) => [b.id, b.price_minor])) === JSON.stringify((live["bundles"] as Row[]).map((b) => [b["id"], b["price_minor"]])), "sets: exactly the live ones", { copy: s.raw?.bundles, live: live["bundles"] });
   for (const set of resolveSets(s.raw!.bundles, rowsOf(s.offers)! as never)) { await ok(set.parts.every((x) => t.get(keyOf.get(x.row.listing_id)!)!.shown), "sets: every piece is on sale"); await ok(Number(set.separate) === set.parts.reduce((n, x) => n + t.get(keyOf.get(x.row.listing_id)!)!.price * x.quantity, 0), "sets: 'separately' is today's sum"); }
   const holds = s.raw!.bundles.some((b) => b.items.some((i) => i.listing_id === s.l.id)); await ok(now.shown || !holds, "sets: none with a product that is not sold"); said["sets"] = holds ? "new state" : now.shown ? "nothing old" : "gone";
+  // "Add this for X": the product page and the cart offer the same live pair, the cart's sum is the pair's price, and the order goes out at it, with both SKUs.
+  const choices = pairsOf(s.l.id, s.raw!.bundles, rowsOf(s.related)! as never), own = s.raw!.bundles.filter((b) => b.items[0]!.listing_id === s.l.id);
+  for (const c of choices) await ok(c.add_minor + c.saving === BigInt(t.get(keyOf.get(c.second.listing_id)!)!.price) && c.add_minor + BigInt(now.price) === BigInt(c.bundle.price_minor), "pair: one saving, counted from today's prices", { add: String(c.add_minor), saving: String(c.saving) });
+  if (now.shown && now.price === now.own) await ok(choices.length === own.length, "pair: every live pair of the product stands on its page", { choices: choices.length, own });
+  if (choices[0]) { const b = choices[0].bundle, ids = b.items.map((i) => i.listing_id), rows = rowsOf(await view("cart", { ids: ids.join() }))!;
+    await ok(cartPairs([s.l.id], [], s.raw!.bundles, rows as never).some((c) => c.bundle.id === b.id), "pair: offered in the cart too"); const c = priceCart([{ kind: "bundle", bundle_id: b.id, slug: b.slug, title: "x", image: null, quantity: 1 }] as never, rows as never, s.raw!.bundles, new Map() as never);
+    const fee = freeDeliveryState(c.lines as never, s.raw!, c.blocked).free ? 0 : deliveryFee(S), sent = await order([{ kind: "bundle", bundle_id: b.id, quantity: 1 }], Number(c.subtotal) + fee);
+    await ok(!c.blocked && Number(c.subtotal) === Number(b.price_minor) && sent.body["status"] === "ok" && sent.sent!.line_items.length === 2 && sent.sent!.line_items.reduce((n, x) => n + minorOf(x.total), 0) === Number(b.price_minor), "pair: cart, order and parcel agree", { sent: sent.body, b }); pairOrders++; }
   // 4. The cart, the order form's total and the parcel that is sent: 1 piece, and 3 together with another product.
   const one = cartOf(s, [{ key, quantity: 1 }]); await ok(one.blocked === !now.shown && (!now.shown || one.subtotal === now.price), "cart", { one, now }); said["cart"] = shownText;
   const lines = [{ kind: "item", listing_id: s.l.id, quantity: 1 }], sent = await order(lines, now.shown ? one.total : now.price + deliveryFee(S));
@@ -281,22 +292,27 @@ async function change(name: string, key: string, list: P[], w: Want) {
 const dir = (now: Truth, old: Truth) => (now.price > old.price ? "price raised" : now.price < old.price ? "price lowered" : "price unchanged"), min = (k: string) => TAAGER.find((x) => x.key === k)!;
 
 doing = "before";
-{ // Our own sets, saved and approved as the nightly step does.
+{ // The pairs, saved and approved as the nightly step does.
   const pairs: [string, string][] = [["COST", "OUT"], ["GONE", "STAY"]];
-  for (const [i, [a, b]] of pairs.entries()) await sql(`insert into public.store_offers(store_code, kind, title, slug, price_minor, items, status, meta) values ($1, 'bundle', $2, $3, $4, $5::text::jsonb, 'approved', '{}'::jsonb)`, [S, `طقم ${i + 1}`, `one-set-${i + 1}`, await setPrice(a, b), JSON.stringify([a, b].map((k) => ({ listing_id: listing.get(k)!.id, quantity: 1 })))]).catch(async (e) => { await fail("our sets are saved", String(e)); });
+  for (const [i, [a, b]] of pairs.entries()) await sql(`insert into public.store_offers(store_code, kind, title, slug, price_minor, items, status, meta) values ($1, 'bundle', $2, $3, $4, $5::text::jsonb, 'approved', '{"theme":"pair"}'::jsonb)`, [S, `طقم ${i + 1}`, `one-set-${i + 1}`, await setPrice(a, b), JSON.stringify([a, b].map((k) => ({ listing_id: listing.get(k)!.id, quantity: 1 })))]).catch(async (e) => { await fail("the pairs are saved", String(e)); });
 }
 await call("public_snapshot_refresh", { p_store: S }); await everywhere("STAY", "in");
-await ok((await call<Row>("public_store_offers", { p_store: S }))["bundles"].length === 2, "two sets of our own are on sale");
+await ok((await call<Row>("public_store_offers", { p_store: S }))["bundles"].length === 2, "two pairs are on sale");
 
 await change("Cost up", "COST", edit("COST", { cost: 22, min: 24 }), { kinds: ["cost_up"], test: (n, o) => n.shown && n.price > o.price, says: /cost more at Taager/, what: dir });
 await change("Minimum price up", "MIN", edit("MIN", { min: 29 }), { kinds: ["minimum_up"], test: (n, o) => n.shown && n.price > o.price && n.price >= minor(S, 29), says: /price/, what: dir });
 await change("Maximum price down", "MAX", edit("MAX", { max: 26 }), { kinds: ["maximum_down"], test: (n, o) => n.shown && n.price < o.price && n.price <= minor(S, 26), says: /price/, what: dir });
-await change("Quantity price", "TIER", edit("TIER", { tiers: [2, 3] }), { kinds: ["tiers_changed"], test: (n, o) => n.shown && n.own === o.own, says: /Taager sync done/, what: (n, o) => `recorded; ${n.own === o.own ? "our prices hold" : "price changed"}` });
+await change("Quantity price", "TIER", edit("TIER", { tiers: [2, 3] }), { kinds: ["tiers_changed"], test: (n, o) => n.shown && n.own === o.own && !o.two && !o.three && (n.two > 0 || n.three > 0), says: /Taager sync done/, what: () => "a price for 2 or 3 pieces appears" });
+await change("Quantity price ends", "TIER", edit("TIER", { tiers: undefined }), { kinds: ["tiers_changed"], test: (n, o) => n.shown && n.own === o.own && (o.two > 0 || o.three > 0) && !n.two && !n.three, says: /Taager sync done/, what: () => "the price for 2 or 3 pieces is gone" });
 // A new day: today's list is empty, so Taager's sale gets its place today and not only tomorrow.
 await sql("delete from public.store_daily_offers where store_code = $1", [S]); await refresh(); await tick();
 await change("Sale starts", "SALE", edit("SALE", { sale: { price: 17, cost: 11 } }), { kinds: ["sale_started"], test: (n) => n.shown && n.price < n.own, says: /new on sale/, what: () => "today's lower price" });
 await change("Sale ends", "SALE", edit("SALE", { sale: undefined }), { kinds: ["sale_ended"], test: (n, o) => n.shown && n.price === n.own && o.price < o.own, says: /off sale/, what: () => "back to the normal price" });
-await change("Second-product price", "SECOND", edit("SECOND", { second: 14 }), { kinds: ["addon_changed"], test: (n, o) => n.shown && n.own === o.own, says: /Taager sync done/, what: () => "recorded; our prices hold" });
+await change("Second-product price", "SECOND", edit("SECOND", { second: 9 }), { kinds: ["addon_changed"], test: (n, o) => n.shown && n.own === o.own, says: /Taager sync done/, what: () => "a pair with it appears" });
+const pairsWith = async (k: string) => ((await call<Row>("public_store_offers_live", { p_store: S }))["bundles"] as Row[]).filter((b) => b["items"][1]["listing_id"] === listing.get(k)!.id).length;
+await ok(await pairsWith("SECOND"), "a pair whose second product is the one with Taager's new price"); doing = "the main product of the new pair"; await everywhere("MAX", "in"); await ok(pairOrders > 0, "pairs were ordered");
+await change("Second-product price ends", "SECOND", edit("SECOND", { second: undefined }), { kinds: ["addon_changed"], test: (n, o) => n.shown && n.own === o.own, says: /Taager sync done/, what: () => "its pairs are gone" });
+await ok(!(await pairsWith("SECOND")), "no pair without Taager's second-product price");
 await change("Stock to zero", "OUT", edit("OUT", { left: 0 }), { kinds: ["out_of_stock"], stock: "out", test: (n) => n.hidden === "out_of_stock", says: /out of stock/, what: () => "hidden" });
 await change("Stock back", "OUT", edit("OUT", { left: 120 }), { kinds: ["back_in_stock"], test: (n) => n.shown, says: /back in stock/, what: () => "on sale again" });
 await change("A bundle's piece runs out", "SET", edit("PIECE", { left: 1 }), { kinds: ["out_of_stock"], stock: "out", test: (n) => n.hidden === "out_of_stock", says: /out of stock/, what: () => "bundle hidden" });
@@ -315,6 +331,17 @@ await change("The piece is back", "SET", edit("PIECE", { left: 80 }), { kinds: [
   for (const v of [await view("search", { q: nameOf.get("NEW")! }), await view("assistant", { q: nameOf.get("NEW")! })]) await ok(!rowsOf(v)!.some((r) => r.title === nameOf.get("NEW")), "nobody finds a product we do not sell"); const msg = await message(); await ok(/New at Taager<\/b>: 1 product/.test(msg.text) && (msg.payload["in_sync"] as Row[])[0]!["ok"], "Telegram: one new product, in sync", msg.text); places["admin"] = "counted as new"; places["Telegram"] = "new state"; table.push({ change: "New product", what: "news only, until we list it", places });
 }
 await change("Product removed", "GONE", edit("GONE", null), { kinds: ["gone"], stock: "gone", test: (n) => n.hidden === "missing_from_catalogue", says: /gone from Taager/, what: () => "hidden" });
+
+// ---------------------------------------------------------------- Taager charges something else than it lists: that kind of offer is off, everywhere, at once
+{
+  TAAGER = edit("TIER", { tiers: [2, 3] }); TAAGER = edit("SECOND", { second: 9 }); hours += 0.05; await send(TAAGER, hours); await work(); await refresh(); await tick(); await message();
+  doing = "a quantity price is charged wrongly"; const old = (await truth()).get("TIER")!; await ok(old.two || old.three, "a quantity price is on sale", old); await call("taager_offer_tested", { p_store: S, p_type: "quantity", p_expected: 1000, p_charged: 1200, p_note: "made-up wrong charge" });
+  await tick(); await never("TIER", old, "right after"); await refresh(); await tick(); const now = (await truth()).get("TIER")!; await ok(now.shown && now.price === old.price && !now.two && !now.three, "no quantity price is left", now); table.push({ change: "Taager charges a quantity price wrongly", what: "no quantity prices in this store, the owner is told", places: await everywhere("TIER", "in") });
+  doing = "a second product is charged wrongly"; await ok((await call<Row>("public_store_offers", { p_store: S }))["bundles"].length > 0, "pairs are on sale"); await call("taager_offer_tested", { p_store: S, p_type: "second_product", p_expected: 1000, p_charged: 1200, p_note: "made-up wrong charge" });
+  await refresh(); await tick(); await ok((await call<Row>("public_store_offers", { p_store: S }))["bundles"].length === 0, "no pair is left"); table.push({ change: "Taager charges a second product wrongly", what: "no pairs in this store, the owner is told", places: await everywhere("SECOND", "in") });
+  await ok((await sql("select 1 from public.owner_channel_outbox where payload->>'title' = 'Taager did not charge what it lists'")).length === 2, "the owner is told both times");
+  for (const k of ["quantity", "second_product"]) await call("taager_offer_tested", { p_store: S, p_type: k, p_expected: 1000, p_charged: 1000, p_note: "made-up: right again" }); await refresh(); await tick();
+}
 
 // ---------------------------------------------------------------- a step fails
 {

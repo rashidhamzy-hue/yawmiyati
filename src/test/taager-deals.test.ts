@@ -57,14 +57,15 @@ describe("Taager's sale in the daily offers", () => {
     expect(cutRange(L("a", { sale }), sa, facts)!).toBeGreaterThanOrEqual(14000);
   });
   it("marks the offer, so that the database ends it with the sale", () => {
-    const [o] = proposeDailyOffers({ today: "2026-12-27", target, facts, listings: [L("a", { sale })] }, sa);
+    const [o] = proposeDailyOffers({ today: "2026-12-27", target, facts: { ...facts, proven: true }, listings: [L("a", { sale })] }, sa);
     expect(o!.meta.taager_sale).toBe(true);
-    expect(proposeDailyOffers({ today: "2026-12-27", target, facts, listings: [L("a")] }, sa)[0]!.meta.taager_sale).toBeUndefined();
+    // Without a Taager sale there is no cut (owner, 28 Dec 2026).
+    expect(proposeDailyOffers({ today: "2026-12-27", target, facts: { ...facts, proven: true }, listings: [L("a")] }, sa)).toEqual([]);
   });
   it("takes only listed products once there is a list", () => {
-    const listings = [L("in", { deal_score: 40, title: "مصباح مكتب" }), L("out", { title: "غلاية ماء", deal_score: null, category: "kitchen" })];
-    expect(proposeDailyOffers({ today: "2026-12-27", target, facts, deals: true, listings }, sa).map((o) => o.listing_id)).toEqual(["in"]);
-    expect(proposeDailyOffers({ today: "2026-12-27", target, facts, listings }, sa)).toHaveLength(2);
+    const listings = [L("in", { sale, deal_score: 40, title: "مصباح مكتب" }), L("out", { sale, title: "غلاية ماء", deal_score: null, category: "kitchen" })];
+    expect(proposeDailyOffers({ today: "2026-12-27", target, facts: { ...facts, proven: true }, deals: true, listings }, sa).map((o) => o.listing_id)).toEqual(["in"]);
+    expect(proposeDailyOffers({ today: "2026-12-27", target, facts: { ...facts, proven: true }, listings }, sa)).toHaveLength(2);
   });
 });
 

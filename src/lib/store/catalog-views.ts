@@ -125,13 +125,16 @@ export function searchView(rows:readonly PublicListing[],market:MarketCode,query
 export function quickSearchRows(rows:readonly PublicListing[],q:string,limit=10):PublicListing[]{return q.trim()?smartCatalogSearch(q,rows,limit):[];}
 
 // ---------------------------------------------------------------- under a product
-/** The product's own catalogue row, what completes it, and its ten most similar products: all `ProductRecommendations` reads. */
-export function relatedView(rows:readonly PublicListing[],slug:string):RowsView{
+/** The pieces of one of the store's offers, the main product first (store-offers.ts StoreBundle). */
+export type SetPieces={items:readonly {listing_id:string}[]};
+/** `sets`: the store's "add this for X" pairs; the second products of this one are sent too. The product's own catalogue row, what completes it, and its ten most similar products: all `ProductRecommendations` reads. */
+export function relatedView(rows:readonly PublicListing[],slug:string,sets:readonly SetPieces[]=[]):RowsView{
  const current=rows.find(r=>r.slug===slug);
  if(!current)return {rows:[]};
  const ranked=rankedOf(rows),keep=new Map<string,PublicListing>([[current.listing_id,current]]);
  for(const r of [...completeTheSet(current,ranked),...matchingProducts(current,ranked),...relatedProducts(current,ranked,10)])keep.set(r.listing_id,r);
- return {rows:ranked.filter(r=>keep.has(r.listing_id))};
+ const seconds=new Set(sets.filter(s=>s.items[0]?.listing_id===current.listing_id).flatMap(s=>s.items.map(i=>i.listing_id)));
+ return {rows:ranked.filter(r=>keep.has(r.listing_id)||seconds.has(r.listing_id))};
 }
 
 // ---------------------------------------------------------------- named products (the cart's lines, "viewed before", a set's pieces)
@@ -231,8 +234,8 @@ export function parseViewParams<K extends ViewKind>(kind:K,p:URLSearchParams):Vi
  if((category!=="all"&&!PUBLIC_CATEGORY_SLUGS.some(s=>s===category))||!(SEARCH_SORTS as readonly string[]).includes(sort)||page===null||size===null)return null;
  return done({q,category,sort:sort as ApprovedSort,page:page??1,size:size??SEARCH_PAGE,quick:p.get("quick")==="1",...bounds});
 }
-/** `pieceIds`: the pieces of the store's own sets (the offers view only; the Worker reads them from the store's offers). */
-export function computeView<K extends ViewKind>(kind:K,rows:readonly PublicListing[],market:MarketCode,query:ViewQuery[K],pieceIds:readonly string[]=[]):ViewAnswer[K]{
+/** `sets`: the store's offers of two products (the offers and "related" views only; the Worker reads them from the store's offers). */
+export function computeView<K extends ViewKind>(kind:K,rows:readonly PublicListing[],market:MarketCode,query:ViewQuery[K],sets:readonly SetPieces[]=[]):ViewAnswer[K]{
  const done=(v:ViewAnswer[ViewKind])=>v as ViewAnswer[K];
  switch(kind){
   case "home":return done(homeView(rows,market));
@@ -240,9 +243,9 @@ export function computeView<K extends ViewKind>(kind:K,rows:readonly PublicListi
   case "search":{const q=query as ViewQuery["search"];
    if(q.quick){const products=quickSearchRows(rows,q.q??"",Math.min(q.size??10,48));return done({total:products.length,pages:1,page:1,products,categories:[],mayLike:[]});}
    return done(searchView(rows,market,q));}
-  case "related":return done(relatedView(rows,(query as ViewQuery["related"]).slug));
+  case "related":return done(relatedView(rows,(query as ViewQuery["related"]).slug,sets));
   case "rows":return done(rowsView(rows,query as RowsQuery));
-  case "offers":return done(offersView(rows,pieceIds));
+  case "offers":return done(offersView(rows,sets.flatMap(s=>s.items.map(i=>i.listing_id))));
   case "cart":return done(cartView(rows,query as CartQuery));
   case "assistant":return done(assistantView(rows,market,(query as ViewQuery["assistant"]).q));
   default:return done(sectionsView(rows));

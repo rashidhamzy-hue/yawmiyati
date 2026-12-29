@@ -34,7 +34,7 @@ describe("session 8: pages arrive with the products the server already read",()=
   const page=(id:string,line:string)=>({listing_id:id,category:null,title:"صفحة "+id,subtitle:"",description:"",bullets:["نقطة أولى "+id,"نقطة ثانية "+id],benefit_line:line,in_box:[],how_to_use:[],specs:[],
    faq:[{q:"سؤال "+id,a:"جواب "+id}],seo:{title:"",description:""},images:[{id:"00000000-0000-4000-8000-0000000000"+id.slice(-1)+"9.jpg",alt:""}],videos:[],quantity_offers:[],bundle:[],colours:[],sale:null});
   const html=renderToString(<PageSeedProvider seed={{market:"sa",rows,offers:{free_delivery:null,bundles:[bundle]},pieces:{"id-1":page("id-1","يرتّب الأحذية"),"id-2":page("id-2","يزيل التجاعيد")}}}><StoreSetPage market="sa" slug="closet-2"/></PageSeedProvider>);
-  for(const t of ["يرتّب الأحذية","يزيل التجاعيد","نقطة أولى id-1","سؤال id-2","هل يمكنني شراء قطعة واحدة فقط؟","data-product-gallery"])expect(html,t).toContain(t);
+  for(const t of ["يرتّب الأحذية","يزيل التجاعيد","نقطة أولى id-1","سؤال id-2","هل يمكنني شراء منتج واحد فقط؟","data-product-gallery"])expect(html,t).toContain(t);
   // The saving stands beside the price and is not added up a second time lower down (27 Dec 2026).
   expect(html).not.toContain("data-set-sum");
   // A page with pieces still has no skeleton line.

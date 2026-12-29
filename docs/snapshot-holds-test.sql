@@ -8,7 +8,7 @@ create function pg_temp.picture_approved() returns trigger language plpgsql as $
 create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; la uuid; lb uuid; sa text; sb text; v jsonb; c record;
-  fin_a jsonb := '{"price":140,"originalPrice":77,"profit":63}';
+  fin_a jsonb := '{"price":140,"originalPrice":77,"profit":63,"tieredPricing":[{"quantity":2,"price":275,"profit":125}]}';
   fin_b jsonb := '{"price":90,"originalPrice":50,"profit":40}';
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
   content text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
