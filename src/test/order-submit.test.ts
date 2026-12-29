@@ -64,6 +64,13 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   expect(w.calls).toEqual(["order_checkout_state"]);
   expect(w.connector.calls).toBe(0);
  });
+ it("the order keeps its first and last source and the click ids; the order site gets no click id",async()=>{
+  const w=world(),touch=(source:string,x:Record<string,unknown>={})=>({source,medium:"paid",campaign:source+"-c",content:source+"-ad",click_ids:{},...x});
+  await submitOrder(body({attribution:{first:touch("tiktok"),last:touch("snapchat",{click_ids:{sccid:"-"}}),click_ids:{sccid:"fake-snap-0001",ttclid:"fake-tiktok-01",gclid:"no",evil:"fake-evil-0001",fbclid:"<script>alert(1)"},consent:"granted"}}),w.deps);
+  const kept=[...w.orders.values()][0]!.source;
+  expect(kept).toEqual({source:"snapchat",medium:"paid",campaign:"snapchat-c",content:"snapchat-ad",paid_click:"sccid",first_source:"tiktok",first_medium:"paid",first_campaign:"tiktok-c",first_content:"tiktok-ad",click_ids:{sccid:"fake-snap-0001",ttclid:"fake-tiktok-01"},consent:"granted"});
+  expect(JSON.stringify(w.connector.orders)).not.toMatch(/fake-snap-0001|fake-tiktok-01|granted/);
+ });
  it("prices on the server, gates, sends the order with number, phone and traffic source in its meta, and answers with the shared event id",async()=>{
   const w=world();
   const r=await submitOrder(body(),w.deps);

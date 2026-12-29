@@ -5,10 +5,18 @@ import type { Analytics } from "../../../supabase/functions/_shared/owner/analyt
 import type { ProductDetails, ProductPage, ProductQuery } from "../../../supabase/functions/_shared/owner/products";
 import type { SyncCheck } from "../../../supabase/functions/_shared/owner/in-sync";
 import type { CaseCard } from "../../../supabase/functions/_shared/channel/cases";
+import type { SourceReport } from "../../../supabase/functions/_shared/owner/sources";
 import type { MarketCode } from "./markets";
 
 export type { Analytics, AdRow, CampaignRow, ChannelRow, Metric, ProductLine, Verdict } from "../../../supabase/functions/_shared/owner/analytics";
 export type { ProductDetails, ProductPage, ProductQuery, ProductRow, Sort, View } from "../../../supabase/functions/_shared/owner/products";
+
+export type { SourceReport, SourceRow, Cell as SourceCell } from "../../../supabase/functions/_shared/owner/sources";
+export type TrackingKey = "tiktok" | "ga4" | "feed_snapchat" | "feed_tiktok" | "feed_google" | "order_source" | "reconcile" | "source_report";
+export type TrackingSettings = Record<TrackingKey, boolean>;
+export type ReconcilePlatform = "snapchat" | "meta" | "tiktok" | "ga4";
+export type ReconcileRow = { platform: ReconcilePlatform; day: string; orders: number; /** Orders whose customer accepted: only those are sent to a platform. */ expected: number; received: number | null; via: "read" | "typed"; why_empty: string | null; gap: boolean };
+export type Reconcile = { on: boolean; sources_on: boolean; rows: ReconcileRow[] };
 
 export const NOT_READY = "Available after Tuesday's update";
 export class OwnerPageError extends Error { constructor(readonly kind: "not_ready" | "signed_out" | "failed", detail: string) { super(detail); } }
@@ -72,6 +80,11 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
   const owner = (body: Record<string, unknown>) => call("yawmiyati-owner", "owner_alert_status", body), telegram = (body: Record<string, unknown>) => call("yawmiyati-telegram", "owner_channel_status", body);
   return {
     analytics: (store: StoreChoice, days: 1 | 7 | 30, fresh = false) => owner({ action: "analytics", store, days, ...(fresh ? { fresh } : {}) }).then((r) => r.json() as Promise<AnalyticsAnswer>),
+    sources: (store: StoreChoice, days: 1 | 7 | 30) => owner({ action: "sources", store, days }).then((r) => r.json() as Promise<SourceReport>),
+    trackingSettings: () => rpc<TrackingSettings>("owner_tracking_settings", {}),
+    setTracking: (key: TrackingKey, on: boolean) => rpc<boolean>("owner_tracking_set", { p_key: key, p_on: on }),
+    reconcile: (days: number) => rpc<Reconcile>("owner_reconcile", { p_days: days }),
+    typeReceived: (platform: ReconcilePlatform, day: string, received: number) => rpc<boolean>("owner_reconcile_type", { p_platform: platform, p_day: day, p_received: received }),
     products: (store: StoreChoice, q: ProductQuery) => owner({ action: "products", store, ...q }).then((r) => r.json() as Promise<ProductsAnswer>),
     product: (store: MarketCode, id: string) => owner({ action: "product", store, id }).then((r) => r.json() as Promise<ProductDetails>),
     productsFile: (store: StoreChoice, q: ProductQuery) => owner({ action: "export", store, ...q }).then((r) => r.blob()),

@@ -122,8 +122,8 @@ A Pixel ID is public (every page that uses it shows it). The tokens are read onl
 
 ## 4. Privacy
 
-- **Consent.** The prompt asks «هل توافق على تسجيل جلسة التصفّح ومشاركة أحداث التسوّق مع منصات الإعلان؟» ("ad platforms": it
-  covers Snapchat and Meta alike, no wording change was needed). Events go to a platform only after «أوافق». Before an answer, the
+- **Consent.** (Words changed 28 Dec 2026, `TRACKING.md`.) The prompt asks «هل توافق على مشاركة أحداث التسوّق مع أدوات القياس ومنصات الإعلان؟» ("ad platforms": it
+  covers Snapchat, TikTok and Meta alike). Events go to a platform only after «أوافق». Before an answer, the
   current page's events wait in memory and are sent once if the visitor accepts; «أرفض» drops them. Without consent nothing reaches
   a platform from the browser or from the server (each server route refuses an event that does not state consent), and no Pixel
   cookie exists.
@@ -147,9 +147,7 @@ A Pixel ID is public (every page that uses it shows it). The tokens are read onl
   «عندما نعلن عن المتجر على سناب شات أو ميتا (فيسبوك وإنستغرام)، نشارك مع المنصة عند إرسال طلبك رمزًا مشفّرًا لرقم هاتفك لا يمكن
   معرفة الرقم منه، لقياس نتائج الإعلان. لا نشارك الرقم نفسه ولا الاسم ولا العنوان. ولا يحدث ذلك إلا بعد موافقتك على مشاركة أحداث
   التسوّق مع منصات الإعلان، ويمكنك الرفض.» It begins «عندما نعلن», so it is true today (no ads) and after switch-on.
-  **Still open for the owner:** the consent prompt's own line (`chrome.consentOptional`) says "shopping events" and "an
-  anonymous id" and does not mention the phone. The owner asked for the privacy page only, so the prompt is unchanged; adding
-  a few words there before ads are switched on would make the prompt itself complete.
+  The consent prompt's own line names the coded phone number too (`chrome.consentOptional`).
 
 ## 5. How to test after launch approval
 

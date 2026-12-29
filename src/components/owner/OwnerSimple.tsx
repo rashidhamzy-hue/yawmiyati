@@ -10,6 +10,7 @@ import { OwnerAlert, orderingQuestion, orderingRefused } from "@/components/owne
 import { DeskCases, DeskFigures, DeskMoreLists, useDesk } from "@/components/owner/OwnerDesk";
 import { OwnerTelegram } from "@/components/owner/OwnerTelegram";
 import { OwnerAds, OwnerRates } from "@/components/owner/OwnerAds";
+import { OwnerTracking } from "@/components/owner/OwnerTracking";
 import { OwnerOrderSafety } from "@/components/owner/OwnerOrderSafety";
 import { heldWhy } from "@/lib/store/held-reasons";
 import { TaagerImport } from "@/components/owner/TaagerImport";
@@ -205,6 +206,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       {settingsOpen && <OwnerAlert pages={pages} />}
       {settingsOpen && <OwnerOrderSafety pages={pages} />}
       {settingsOpen && <OwnerAds pages={pages} />}
+      {settingsOpen && <OwnerTracking pages={pages} />}
       {settingsOpen && <OwnerRates pages={pages} />}
     </details></Part>
   </div>;

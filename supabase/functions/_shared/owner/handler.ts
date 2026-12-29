@@ -1,8 +1,9 @@
 // What the owner function answers (supabase/functions/yawmiyati-owner). Every read runs with the signed-in owner's own
 // token, so the database itself checks who may see a store; the service key is used only to send the order alert.
 import { MARKETS, isMarket, type Market } from "../brain/markets.ts";
-import { before, periodOf, readTraffic, riyadhDate, type PosthogEnv, type Traffic } from "./traffic.ts";
+import { before, periodOf, readSourceTable, readTraffic, riyadhDate, type PosthogEnv, type Traffic } from "./traffic.ts";
 import { buildAnalytics, type AdCosts, type Analytics, type OrderFacts } from "./analytics.ts";
+import { buildSources, type SourceFacts, type SourceReport, type SourceTraffic } from "./sources.ts";
 import { adLevels, productDetails, productPage, productsCsv, selectRows, storeRows, SORTS, VIEWS, type OfferType, type ProductQuery, type ProductRow, type StoreFacts } from "./products.ts";
 import { alertMail, sendMail, type AlertItem } from "./alert.ts";
 
@@ -67,6 +68,17 @@ export async function analytics(d: OwnerDeps, b: Body): Promise<Analytics & { sa
   // An answer with a part missing is not kept: the next opening tries again.
   if (traffic && rows) await d.rpc("owner_analytics_save", { p_key: key, p_body: out }).catch(() => console.error("owner_analytics_not_saved"));
   return { ...out, saved_at: iso(d.now()) };
+}
+
+/** The table by country and source. While its switch is off nothing is asked of PostHog. */
+export async function sources(d: OwnerDeps, b: Body): Promise<SourceReport> {
+  const stores = storesOf(b["store"]), days = b["days"] === undefined ? 7 : b["days"]; if (days !== 1 && days !== 7 && days !== 30) throw new OwnerError("invalid_period", 400);
+  const p = periodOf(days, d.now()), iso = (ms: number) => new Date(ms).toISOString(), from = riyadhDate(p.from), to = riyadhDate(p.to);
+  const facts = await eachStore(stores, (s) => d.rpc<SourceFacts>("owner_source_facts", { p_store: s, p_from: iso(p.from), p_to: iso(p.to) }));
+  if (!facts.every((f) => f.on)) return { on: false, days, from, to, ordering: [], rows: [], quiet: [] };
+  const costs = await eachStore(stores, (s) => d.rpc<AdCosts>("owner_ad_costs", { p_store: s, p_from: from, p_to: to }));
+  let traffic: SourceTraffic[] | null = null; try { if (d.posthog) traffic = await readSourceTable(d.posthog, stores, p, d.fetchImpl); } catch (e) { console.error("owner_sources", e instanceof Error ? e.message.slice(0, 60) : "error"); }
+  return buildSources({ days, from, to, stores, traffic, facts, costs });
 }
 
 export type AlertDeps = { rpc: Rpc; apiKey: string; from: string; fetchImpl?: typeof fetch };

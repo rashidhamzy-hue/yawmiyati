@@ -14,7 +14,7 @@
 import type {MarketCode} from "@/lib/store/markets";
 import {ADS_HASHED_CONTACT,ADS_LIVE} from "./ads-switch";
 import {adsEventFor,newEventId,postEvent,sentOnce,type AdsKind,type AdsParams} from "./ads-event";
-import {getAttribution} from "./attribution";
+import {clickId} from "./attribution";
 import {snapPixelIdFor,snapPixelIdsFromBuild,type SnapPixelIds} from "./snap-settings";
 
 export type SnapEventName="PAGE_VIEW"|"VIEW_CONTENT"|"ADD_CART"|"START_CHECKOUT"|"PURCHASE";
@@ -60,23 +60,15 @@ function pixel(id:string):Snaptr|null{
 
 const sent=sentOnce("yawmiyati.snap.sent");
 const beacon=(b:string)=>{postEvent(SNAP_EVENTS_PATH,b);};
-const CLICK_ID=/^[\w.-]{8,200}$/,CLICK_DAYS=30;
+const CLICK_ID=/^[\w.-]{8,200}$/;
 /**
  * Snapchat's click id (`ScCid` in the address an ad opens), as the landing kept it (`attribution.ts`: for the session
  * until consent, on the device after it), so that an event some pages after the landing still names the ad. Forgotten
  * after 30 days. It is sent to OUR server only, and only after consent (this module runs only after consent).
  */
 export function snapClickId(now=Date.now()):string|undefined{
- try{
-  const here=new URL(window.location.href).searchParams.get("ScCid");
-  if(here&&CLICK_ID.test(here))return here;
-  const a=getAttribution();
-  for(const t of [a.last,a.first]){
-   const id=t?.click_ids.sccid,at=t?Date.parse(t.at):NaN;
-   if(id&&CLICK_ID.test(id)&&Number.isFinite(at)&&now-at<CLICK_DAYS*86_400_000)return id;
-  }
- }catch{/* no storage: no click id */}
- return undefined;
+ const id=clickId("sccid",now);
+ return id&&CLICK_ID.test(id)?id:undefined;
 }
 
 /**
