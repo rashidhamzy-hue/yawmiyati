@@ -2,9 +2,12 @@
 -- Safe standing offers are approved by the rules (on by default); one with a problem waits; with the switch off nothing
 -- is approved; only a member flips the switch; our sets can be taken off by the loop; live sets list their pieces' titles.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; l uuid; l2 uuid; good uuid; thin uuid; s uuid; ok boolean;
-  fin jsonb := '{"price":100,"originalPrice":77,"profit":23}';
+  fin jsonb := '{"price":100,"originalPrice":77,"profit":23,"tieredPricing":[{"quantity":2,"price":195,"profit":45},{"quantity":3,"price":290,"profit":65}]}';
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
 begin
  select user_id into u from public.dashboard_members where store_code = 'ae' limit 1;
@@ -12,7 +15,7 @@ begin
  insert into public.brain_runs(store_code, stage, status) values ('ae', 'review', 'awaiting_review') returning id into r;
  insert into public.taager_catalog(market, sku, product_id, variant_id, item_type, name, listing, detail, financials) values
   ('ae', 'OBR1', 900000801, 0, 'product', 'a', jsonb_build_object('financials', fin), jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array(img))), fin),
-  ('ae', 'OBR2', 900000802, 0, 'product', 'b', jsonb_build_object('financials', fin), jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array(img))), fin);
+  ('ae', 'OBR2', 900000802, 0, 'product', 'b', jsonb_build_object('financials', fin), jsonb_build_object('variant', jsonb_build_object('images', jsonb_build_array(img),'financials',jsonb_build_object('discounts',jsonb_build_array(jsonb_build_object('type','second_placement','price',95,'profit',25))))), fin);
  insert into public.brain_product_analysis(run_id, store_code, product_id, variation_id, title, offer_kind, stage, score, decision, content, owner_decision) values
   (r, 'ae', 900000801, 0, 'a', 'single', 'selected', 8, '{"state":"priced","price_minor":14900}',
    '{"title":"جهاز تدليك القدم","description":"وصف.","image_alt":["صورة"],"category":"home","seo":{"slug":"obr-foot"},"issues":[]}'::jsonb, 'approved'),
@@ -30,16 +33,16 @@ begin
  res := public.brain_offers_save_core('ae', jsonb_build_array(
    jsonb_build_object('kind', 'quantity', 'listing_id', l, 'quantity', 2, 'price_minor', 25900),
    jsonb_build_object('kind', 'quantity', 'listing_id', l, 'quantity', 3, 'price_minor', 44000),
-   jsonb_build_object('kind', 'bundle', 'slug', 'routine-relax-2', 'title', 'وقت الاسترخاء', 'price_minor', 26900, 'meta', jsonb_build_object('theme', 'relax'),
+   jsonb_build_object('kind', 'bundle', 'slug', 'pair-relax-2', 'title', 'وقت الاسترخاء', 'price_minor', 26900, 'meta', jsonb_build_object('theme', 'pair'),
      'items', jsonb_build_array(jsonb_build_object('listing_id', l, 'quantity', 1), jsonb_build_object('listing_id', l2, 'quantity', 1)))));
  select id into good from public.store_offers where store_code = 'ae' and listing_id = l and quantity = 2;
  select id into thin from public.store_offers where store_code = 'ae' and listing_id = l and quantity = 3;
- select id into s from public.store_offers where store_code = 'ae' and slug = 'routine-relax-2';
+ select id into s from public.store_offers where store_code = 'ae' and slug = 'pair-relax-2';
 
  -- The loop's view of our sets: piece titles as published.
- if not (public.brain_live_sets('ae') @> jsonb_build_array(jsonb_build_object('id', s, 'theme', 'relax', 'pieces', jsonb_build_array('جهاز تدليك القدم', 'ساعة حائط رقمية بإضاءة ليلية')))) then
+ if not (public.brain_live_sets('ae') @> jsonb_build_array(jsonb_build_object('id', s, 'theme', 'pair', 'pieces', jsonb_build_array('جهاز تدليك القدم', 'ساعة حائط رقمية بإضاءة ليلية')))) then
    raise exception 'live sets: %', public.brain_live_sets('ae'); end if;
- -- The loop takes the set off (its clock is not a relax piece); only sets can be taken off this way.
+ -- The loop takes the set off (its clock does not belong with a massager); only sets can be taken off this way.
  if public.brain_offers_retire('ae', array[s, good], 'a piece does not belong to the set''s theme') <> 1 then raise exception 'retire should touch the set only'; end if;
  if (select status from public.store_offers where id = s) <> 'rejected' or (select decided_via from public.store_offers where id = s) <> 'rules' then raise exception 'set not taken off'; end if;
 

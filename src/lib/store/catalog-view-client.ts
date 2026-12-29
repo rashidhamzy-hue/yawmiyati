@@ -15,6 +15,7 @@ import {isProductMediaId} from "./product-media";
 import {throughWorker} from "./public-read";
 import {catalogConfig,loadStoreCatalog,byRank,type CatalogState} from "./store-catalog";
 import {previewCatalogActive} from "./offer-source";
+import {fetchStoreOffers} from "./store-offers";
 import {usePageSeed} from "./page-seed";
 import {computeView,viewParams,type AssistantView,type CartQuery,type RowsView,type SearchView,type SectionView,type SectionsView,type ViewAnswer,type ViewKind,type ViewQuery} from "./catalog-views";
 
@@ -97,7 +98,7 @@ export async function readLocalView<K extends ViewKind>(market:MarketCode,kind:K
  if(!origin||!key)throw Error("Catalog unavailable");
  const rows=kept?await loadStoreCatalog(market,request):await plainCatalog(market,request);
  if(kind==="offers")return {rows:byRankOnce(rows,kept)} as ViewAnswer[K];
- const view=computeView(kind,rows,market,query);
+ const view=computeView(kind,rows,market,query,kind==="related"?(await fetchStoreOffers(market,request)).bundles:[]);
  const search=kind==="search"?query as ViewQuery["search"]:null;
  if(search?.quick&&(search.q??"").trim().length>=2){
   // The sheet also asks the database's own search, as it always did; what only that finds follows the store's ranking.

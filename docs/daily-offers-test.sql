@@ -5,6 +5,9 @@
 -- 15% share disappears on the next read; a price is crossed out only when it was the real price for the past 30 days; a
 -- product does not return within 7 days; the product page and the server's order pricing read the same price; anon sees no cost.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; pub jsonb; pg jsonb; lst jsonb; cat jsonb;
   la uuid; lb uuid; lc uuid; sb text; sc text; today date; tomorrow date; ok boolean; x jsonb;
@@ -20,9 +23,9 @@ begin
  if u is null then raise exception 'No staging owner'; end if;
  insert into public.brain_runs(store_code,stage,status) values('sa','review','awaiting_review') returning id into r;
  insert into public.taager_catalog(market,sku,product_id,variant_id,item_type,name,listing,detail,financials) values
-  ('sa','FIXA',900000301,0,'product','a',jsonb_build_object('financials',fin_a),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img))),fin_a),
-  ('sa','FIXB',900000302,0,'product','b',jsonb_build_object('financials',fin_b),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img))),fin_b),
-  ('sa','FIXC',900000303,0,'product','c',jsonb_build_object('financials',fin_c),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img))),fin_c);
+  ('sa','FIXA',900000301,0,'product','a',jsonb_build_object('financials',fin_a),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img),'financials',jsonb_build_object('discounts',jsonb_build_array(jsonb_build_object('type','sale','price',139,'profit',62))))),fin_a),
+  ('sa','FIXB',900000302,0,'product','b',jsonb_build_object('financials',fin_b),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img),'financials',jsonb_build_object('discounts',jsonb_build_array(jsonb_build_object('type','sale','price',89,'profit',39))))),fin_b),
+  ('sa','FIXC',900000303,0,'product','c',jsonb_build_object('financials',fin_c),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img),'financials',jsonb_build_object('discounts',jsonb_build_array(jsonb_build_object('type','sale','price',119,'profit',4))))),fin_c);
  insert into public.brain_product_analysis(run_id,store_code,product_id,variation_id,title,offer_kind,stage,score,decision,content,owner_decision) values
   (r,'sa',900000301,0,'a','single','selected',9,'{"state":"priced","price_minor":15900}',format(function_content,'خلاط','kitchen','blender')::jsonb,'approved'),
   (r,'sa',900000302,0,'b','single','selected',7,'{"state":"priced","price_minor":11900}',format(function_content,'رف مطبخ','organize','rack')::jsonb,'approved'),
@@ -50,28 +53,28 @@ begin
  begin perform public.brain_daily_offers_save('sa',today,'[]'::jsonb); ok:=false; exception when others then ok:=true; end;
  if not ok then raise exception 'today was writable'; end if;
  res:=public.brain_daily_offers_save('sa',tomorrow,jsonb_build_array(
-   jsonb_build_object('kind','markdown','listing_id',la,'price_minor',14900),
-   jsonb_build_object('kind','markdown','listing_id',lb,'price_minor',9400),
-   jsonb_build_object('kind','markdown','listing_id',lc,'price_minor',11000)));
+   jsonb_build_object('kind','markdown','listing_id',la,'price_minor',14900,'meta',jsonb_build_object('taager_sale',true)),
+   jsonb_build_object('kind','markdown','listing_id',lb,'price_minor',9400,'meta',jsonb_build_object('taager_sale',true)),
+   jsonb_build_object('kind','markdown','listing_id',lc,'price_minor',11000,'meta',jsonb_build_object('taager_sale',true))));
  if (res->>'saved')::int<>3 then raise exception 'save %',res; end if;
  if public.public_daily_offers('sa') is not null then raise exception 'proposals are public'; end if;
 
  -- Daily offers save at least 15% (owner, 2 Dec 2026): regular prices A 159, B 119, C 169 leave that room.
- -- 3. What the owner sees. A 149 (was 159): under 10% off is no cut. B 94 (was 119, minimum 90, cost 50): 4400 - VAT 15% of 400 = 4340.
- --    C at 110 is under the supplier's minimum of 120.
+ -- 3. What the owner sees. A 149 (was 159): under 10% off is no cut. B 94 (was 119, minimum 90, cost 50): 4400 - VAT 15% of 500 = 4325 (Taager's sale minimum is 89).
+ --    C at 110 is under Taager's sale minimum of 119.
  lst:=public.brain_daily_offers_list('sa');
  select o into x from jsonb_array_elements(lst->'offers') o where o->>'listing_id'=la::text;
  if x->>'problem'<>'saving_too_small' then raise exception 'A %',x; end if;
  select o into x from jsonb_array_elements(lst->'offers') o where o->>'listing_id'=lb::text;
- if x->>'problem' is not null or x->>'profit_usd'<>'11.57' or x->>'regular_minor'<>'11900' or x->>'required_usd'<>'3.13' or (x->>'live')::boolean then raise exception 'B %',x; end if;
+ if x->>'problem' is not null or x->>'profit_usd'<>'11.53' or x->>'regular_minor'<>'11900' or x->>'required_usd'<>'3.13' or (x->>'live')::boolean then raise exception 'B %',x; end if;
  select o into x from jsonb_array_elements(lst->'offers') o where o->>'listing_id'=lc::text;
  if x->>'problem'<>'under_supplier_minimum' then raise exception 'C %',x; end if;
 
  -- 4. Approve all approves only what is safe.
  res:=public.brain_daily_offers_decide('sa',tomorrow,'approved');
  if (res->>'changed')::int<>1 or (res->>'not_safe')::int<>2 then raise exception 'approve all %',res; end if;
- --    A at 139 would be under its minimum of 140; no other kind is accepted, nor several pieces.
- update public.store_daily_offers set price_minor=13900 where store_code='sa' and offer_day=tomorrow and listing_id=la;
+ --    A at 138 would be under its sale minimum of 139; no other kind is accepted, nor several pieces.
+ update public.store_daily_offers set price_minor=13800 where store_code='sa' and offer_day=tomorrow and listing_id=la;
  if (select problem from public.store_daily_offer_state('sa',tomorrow,tomorrow) where listing_id=la)<>'under_supplier_minimum' then raise exception 'A under the minimum'; end if;
  begin perform public.brain_daily_offers_save('sa',tomorrow+1,jsonb_build_array(jsonb_build_object('kind','free_delivery','listing_id',lb,'price_minor',11900))); ok:=false; exception when others then ok:=true; end;
  if not ok then raise exception 'a free-delivery day was saved'; end if;
@@ -105,23 +108,23 @@ begin
  cat:=public.order_catalog('sa',array[lb]);
  if (cat->0->>'sale_price_minor')::bigint<>9400 then raise exception 'order price %',cat; end if;
 
- -- 8. The supplier raises B's cost to 86: 9400 - 8600 - 60 = 740, under the US$2 floor (750) -> gone on the next read, at the cart too.
- update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','86') where market='sa' and sku='FIXB';
+ -- 8. The supplier raises B's cost to 86: 9400 - 8600 - 75 = 725, under the US$2 floor (750) -> gone on the next read, at the cart too.
+ update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','86'), detail=jsonb_set(detail,'{variant,financials,discounts,0,profit}','3') where market='sa' and sku='FIXB';
  pub:=public.public_daily_offers('sa');
  if exists (select 1 from jsonb_array_elements(pub->'offers') o where o->>'listing_id'=lb::text) then raise exception 'thin offer still public'; end if;
  if (public.order_catalog('sa',array[lb])->0->>'sale_price_minor') is not null then raise exception 'thin offer still sold'; end if;
- update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','50') where market='sa' and sku='FIXB';
+ update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','50'), detail=jsonb_set(detail,'{variant,financials,discounts,0,profit}','39') where market='sa' and sku='FIXB';
 
- -- 9. C (169, minimum 120, cost 115) at 139: 2400 - 285 = 2115, 15.2% of 139 -> safe. At 137 it is 14.2% -> refused.
+ -- 9. C (169, minimum 120, cost 115) at 139: 2400 - 300 = 2100, 15.1% of 139 -> safe. At 137 it is 14.2% -> refused.
  delete from public.store_daily_offers where store_code='sa' and listing_id=lc;
- insert into public.store_daily_offers(store_code,offer_day,kind,listing_id,price_minor,position) values('sa',today,'markdown',lc,13700,9);
+ insert into public.store_daily_offers(store_code,offer_day,kind,listing_id,price_minor,position,meta) values('sa',today,'markdown',lc,13700,9,'{"taager_sale":true}');
  if (select problem from public.store_daily_offer_state('sa',today,today) where listing_id=lc)<>'margin_under_the_band' then raise exception 'band not enforced'; end if;
  update public.store_daily_offers set price_minor=13900 where store_code='sa' and offer_day=today and listing_id=lc;
  res:=public.brain_daily_offers_decide('sa',today,'approved');
  if (res->>'changed')::int<>1 then raise exception 'C approve %',res; end if;
 
  -- 10. A product does not come back within 7 days.
- insert into public.store_daily_offers(store_code,offer_day,kind,listing_id,price_minor) values('sa',today+3,'markdown',lb,9400),('sa',today+8,'markdown',lc,13900);
+ insert into public.store_daily_offers(store_code,offer_day,kind,listing_id,price_minor,meta) values('sa',today+3,'markdown',lb,9400,'{"taager_sale":true}'),('sa',today+8,'markdown',lc,13900,'{"taager_sale":true}');
  if (select problem from public.store_daily_offer_state('sa',today+3,today+3) where listing_id=lb)<>'offered_in_the_last_7_days' then raise exception 'repeat allowed'; end if;
  if (select problem from public.store_daily_offer_state('sa',today+8,today+8) where listing_id=lc) is not null then raise exception 'day 8 should be free'; end if;
 

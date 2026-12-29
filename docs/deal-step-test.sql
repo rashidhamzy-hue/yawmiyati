@@ -2,10 +2,13 @@
 -- Proves: a live "3 for" that saves under 3% against the live "2 for" deal and a single is named
 -- saving_too_small_beside_smaller_deal; at a price that saves 3% it has no problem; a "2 for" alone is untouched.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; lb uuid; o2 uuid; o4 uuid; pr text;
   img1 text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
-  fin jsonb := '{"price":70,"originalPrice":40,"profit":30}';
+  fin jsonb := '{"price":70,"originalPrice":40,"profit":30,"tieredPricing":[{"quantity":2,"price":138,"profit":60},{"quantity":3,"price":205,"profit":88}]}';
   tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
 begin
  select user_id into u from public.dashboard_members where store_code='sa' limit 1;

@@ -4,10 +4,12 @@ Two workflows. Neither one changes the database.
 
 | Workflow | When | What it does |
 |---|---|---|
-| **Database backup** | Every day at 05:17 UTC, and by hand | Copies the whole database, encrypts it inside the job, stores it in the private Cloudflare bucket `yawmiyati-backups`, compares it with the original, removes copies older than 14 days |
+| **Database backup** | On its days at 05:17 UTC (below), and by hand | Copies the whole database, encrypts it inside the job, stores it in the private Cloudflare bucket `yawmiyati-backups`, compares it with the original, removes copies older than 14 days, but never the 3 newest |
 | **Backup restore test** | By hand | Fetches the newest backup, opens it with the passphrase, restores it into a throw-away database inside the job, prints the number of tables and the rows of ten tables |
 
-**On Supabase's Free plan the daily run copies on Monday and Thursday only.** One copy sends about 230 MB out of Supabase. Every day would be about 7 GB a month, and at 5 GB Supabase stops all five stores. The workflow reads the plan itself: from the first run after the move to Pro it copies every day, with nothing to change. A run by hand always copies. The restore test uses none of the allowance.
+**The days (owner, 29 December 2026).** On Supabase's Free plan: the 1st and the 15th of each month. On a paid plan: Monday and Thursday. One copy sends about 230 MB out of Supabase, and on the Free plan Supabase stops all five stores at 5 GB a month. The workflow wakes every day, reads the plan itself and copies only on its days: after the move to Pro nothing has to be changed. If the plan cannot be read, it counts as Free. A run by hand always copies.
+
+**Also by hand, before any session that applies several database changes.** If a backup made by hand is less than 24 hours old and nothing important has changed since, that one is used. The restore test uses none of the allowance.
 
 ## Is it safe to reset the database password? Yes
 
@@ -42,13 +44,13 @@ Keep a password manager open. **Never paste any of these values into a chat, an 
 | `R2_BACKUP_ACCESS_KEY_ID` | the Access Key ID from C4 |
 | `R2_BACKUP_SECRET_ACCESS_KEY` | the Secret Access Key from C4 |
 
-> **Save `BACKUP_PASSPHRASE` in the password manager before you press "Add secret".** GitHub never shows it again. Without it no backup can be opened, by anybody. If you ever change it, keep the old one for 14 more days: the older backups still need it.
+> **Save `BACKUP_PASSPHRASE` in the password manager before you press "Add secret".** GitHub never shows it again. Without it no backup can be opened, by anybody. If you ever change it, keep the old one until the three newest backups were all made with the new one (on the Free plan up to six weeks): the older backups still need it.
 
 **F. The first backup.** GitHub → **Actions** → **Database backup** → **Run workflow** → branch `main` → **Run workflow**. It takes a few minutes. The last line of the step "Copy, encrypt and store" must be `BACKUP DONE.`
 
 **G. The restore test.** **Actions** → **Backup restore test** → **Run workflow**. The last line must be `RESTORE TEST PASSED.` Then write to Claude: "backup and restore test ran". The go-live of 29 December waits for this line.
 
-If a run is red, its last line says what to correct in plain words. GitHub also sends an e-mail when the daily run fails.
+If a run is red, its last line says what to correct in plain words. GitHub also sends an e-mail when the scheduled run fails.
 
 ## What a backup holds, and what it does not
 
@@ -58,7 +60,7 @@ If a run is red, its last line says what to correct in plain words. GitHub also 
 
 ## To use a backup for real
 
-A Claude session does this with the owner; it is not a button. Make a new Supabase project of the same database version, restore the newest backup into it with the passphrase, type the order-site keys and the functions' secrets in again, publish the functions, then point the website to the new project. This whole path has **not been rehearsed**: the restore test proves that the data comes back, not the move to a new project. Allow half a day. What was written after the last backup is lost: up to one day, or up to four days while the Free plan's Monday and Thursday copies apply.
+A Claude session does this with the owner; it is not a button. Make a new Supabase project of the same database version, restore the newest backup into it with the passphrase, type the order-site keys and the functions' secrets in again, publish the functions, then point the website to the new project. This whole path has **not been rehearsed**: the restore test proves that the data comes back, not the move to a new project. Allow half a day. What was written after the last backup is lost: up to 17 days on the Free plan (from the 15th to the 1st), up to four days on a paid plan, less when a backup was made by hand in between.
 
 ## Why nothing private can reach the public log
 

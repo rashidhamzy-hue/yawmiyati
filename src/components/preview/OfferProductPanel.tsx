@@ -2,9 +2,10 @@ import { useState } from "react";
 import { Check, ImageOff, ReceiptText, ShoppingBag, Truck } from "lucide-react";
 import { FACT_ICON } from "@/components/store/PageParts";
 import type { MarketCode } from "@/lib/store/markets";
-import { doorMinor, exactUnitPrice, formatMinor, marketZones, type ApprovedOfferVersion, type PublicPack } from "@/lib/store/offer-version";
+import { doorMinor, formatMinor, marketZones, type ApprovedOfferVersion, type PublicPack } from "@/lib/store/offer-version";
 import { addOfferLine, selectPreviewQuantity, setOfferZone, useOfferCart } from "@/lib/store/offer-cart";
 import { previewCopy } from "@/lib/store/preview-copy";
+import { formatPerPiece } from "@/lib/store/piece-price";
 
 /** The test notice. Its sentence is the same in every market, so a caller without a market gets the same words. */
 export function FixtureNotice({ market = "sa" }: { market?: MarketCode }) {
@@ -68,12 +69,12 @@ export function OfferProductPanel({ market, version, versions }: { market: Marke
       {version.slug.startsWith("preview-")?<div className="flex items-center justify-between gap-3"><span className="font-bold">{copy.quantity}</span><div className="flex items-center rounded-card border bg-card"><button type="button" aria-label={copy.decrease} disabled={(pack?.units??1)<=1} className="min-h-11 min-w-11 text-xl disabled:opacity-30" onClick={()=>{setPackChoice((pack?.units??1)===2?"single":"quantity-"+((pack?.units??1)-1));setStatus("");}}>−</button><output aria-label={copy.quantity} className="min-w-10 text-center font-bold">{pack?.units??1}</output><button type="button" aria-label={copy.increase} disabled={(pack?.units??1)>=5} className="min-h-11 min-w-11 text-xl disabled:opacity-30" onClick={()=>{setPackChoice("quantity-"+((pack?.units??1)+1));setStatus("");}}>+</button></div></div>:selectable.length>1&&<fieldset className="space-y-2">
         <legend className="text-sm font-extrabold">{copy.choosePack}</legend>
         <div className="grid gap-2">{selectable.map(p => {
-          const unit = exactUnitPrice(p), on = pack?.pack_id === p.pack_id, ok = available(p);
+          const unit = p.units !== null && p.units >= 2 ? formatPerPiece(p.price_minor, p.units, market) : null, on = pack?.pack_id === p.pack_id, ok = available(p);
           return <label key={p.pack_id} className={"flex min-h-14 items-center justify-between gap-3 rounded-card border px-4 py-3 " + (ok ? "cursor-pointer " : "opacity-50 ") + (on ? "border-primary bg-primary-soft" : "")}>
             <span className="flex items-center gap-3">
               <input type="radio" name="offer-pack" value={p.pack_id} checked={on} disabled={!ok} onChange={() => { setPackChoice(p.pack_id); setWithAddOn(false); setStatus(""); }} className="accent-[var(--primary)]" />
               <span><span className="block font-bold">{p.label}</span>
-                {unit !== null && <span className="block text-xs text-muted-foreground">{copy.perPiece(formatMinor(market, unit))}</span>}
+                {unit !== null && <span className="block text-xs text-muted-foreground">{unit}</span>}
                 {!ok && <span className="block text-xs text-muted-foreground">{copy.packNotInZone}</span>}</span>
             </span>
             <span className="font-extrabold text-primary">{formatMinor(market, p.price_minor)}</span>

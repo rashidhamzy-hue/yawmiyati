@@ -1,6 +1,9 @@
 -- Rollback-only test for 20261211440000_s9_floor_offers_colours.sql.
 -- The US$3 floor; a delivery-included price takes the product's day offers off; colour twins set by hand are one card.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; a uuid; b uuid; d1 uuid; d2 uuid; today date;
   fin jsonb := '{"price":30,"originalPrice":20,"profit":10}';

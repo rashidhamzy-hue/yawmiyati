@@ -1,8 +1,9 @@
+import { perPiece } from "../../supabase/functions/_shared/pricing/per-piece";
 import { describe, expect, it } from "vitest";
 import { fixtureOfferInputs, fixtureOfferVersions } from "@/fixtures/storefront-offers";
 import {
   buildOfferVersion, offerInputsDigest, parseOfferVersion, parseStoredCart, priceOfferCart,
-  exactUnitPrice, type ApprovedOfferVersion, type OfferCart, type OwnerOfferInput,
+  type ApprovedOfferVersion, type OfferCart, type OwnerOfferInput,
 } from "@/lib/store/offer-version";
 import type { MarketCode } from "@/lib/store/markets";
 
@@ -109,7 +110,8 @@ describe("M12 exact total at the door", () => {
     const rack = version("iq", "spice-rack");
     const priced = priceOfferCart({ market: "iq", zone_id: null, lines: [line(rack, "pair-tier")] }, [rack]);
     expect(priced.total_door_minor).toBe(38_940_000n + 5_000_000n);
-    expect(exactUnitPrice(rack.packs.find(p => p.pack_id === "pair-tier")!)).toBe(19_470_000n);
+    const two = rack.packs.find(p => p.pack_id === "pair-tier")!;
+    expect(perPiece(two.price_minor, two.units!, "iq").minor).toBe(19_500_000n); // money that exists in Iraq
     const om = version("om", "spice-rack");
     expect(priceOfferCart({ market: "om", zone_id: "z1", lines: [line(om, "single")] }, [om]).total_door_minor).toBe(8000n);
   });

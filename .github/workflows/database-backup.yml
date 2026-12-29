@@ -1,6 +1,6 @@
-# A copy of the whole database, encrypted in this job and stored in the private Cloudflare R2 bucket yawmiyati-backups for 14 days.
-# Every day at 05:17 UTC (after the nightly loop), or by hand. On Supabase's Free plan the daily run copies on Monday and Thursday
-# only: scripts/backup/plan-gate.mjs says why. The repository is public: never store the file as an artifact, never print a tool's output.
+# A copy of the whole database, encrypted in this job and stored in the private Cloudflare R2 bucket yawmiyati-backups for 14 days;
+# the 3 newest copies are never deleted. The schedule wakes every day at 05:17 UTC (after the nightly loop) and copies, on Supabase's Free
+# plan, on the 1st and the 15th of the month; on a paid plan, on Monday and Thursday. By hand: always. scripts/backup/plan-gate.mjs says why. The repository is public: never store the file as an artifact, never print a tool's output.
 # Secrets and the clicks: docs/handoff/DATABASE-BACKUP.md. Tested on made-up data by "Backup self-test".
 name: Database backup
 on:

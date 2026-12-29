@@ -57,14 +57,15 @@ describe("Taager's sale in the daily offers", () => {
     expect(cutRange(L("a", { sale }), sa, facts)!).toBeGreaterThanOrEqual(14000);
   });
   it("marks the offer, so that the database ends it with the sale", () => {
-    const [o] = proposeDailyOffers({ today: "2026-12-27", target, facts, listings: [L("a", { sale })] }, sa);
+    const [o] = proposeDailyOffers({ today: "2026-12-27", target, facts: { ...facts, proven: true }, listings: [L("a", { sale })] }, sa);
     expect(o!.meta.taager_sale).toBe(true);
-    expect(proposeDailyOffers({ today: "2026-12-27", target, facts, listings: [L("a")] }, sa)[0]!.meta.taager_sale).toBeUndefined();
+    // Without a Taager sale there is no cut (owner, 28 Dec 2026).
+    expect(proposeDailyOffers({ today: "2026-12-27", target, facts: { ...facts, proven: true }, listings: [L("a")] }, sa)).toEqual([]);
   });
   it("takes only listed products once there is a list", () => {
-    const listings = [L("in", { deal_score: 40, title: "مصباح مكتب" }), L("out", { title: "غلاية ماء", deal_score: null, category: "kitchen" })];
-    expect(proposeDailyOffers({ today: "2026-12-27", target, facts, deals: true, listings }, sa).map((o) => o.listing_id)).toEqual(["in"]);
-    expect(proposeDailyOffers({ today: "2026-12-27", target, facts, listings }, sa)).toHaveLength(2);
+    const listings = [L("in", { sale, deal_score: 40, title: "مصباح مكتب" }), L("out", { sale, title: "غلاية ماء", deal_score: null, category: "kitchen" })];
+    expect(proposeDailyOffers({ today: "2026-12-27", target, facts: { ...facts, proven: true }, deals: true, listings }, sa).map((o) => o.listing_id)).toEqual(["in"]);
+    expect(proposeDailyOffers({ today: "2026-12-27", target, facts: { ...facts, proven: true }, listings }, sa)).toHaveLength(2);
   });
 });
 
@@ -126,6 +127,8 @@ describe("the message after a sync", () => {
     expect(syncMessage({ stores: [{ store: "eg" }], deals: [], in_sync: all }).text).toContain("<b>All in sync with Taager</b>");
     const one = syncMessage({ stores: [{ store: "eg" }], deals: [], in_sync: all.map((c) => (c.store === "iq" ? { ...c, ok: false, why: { old_price: 2 } } : c)) }).text;
     expect(one).toContain("<b>Not in sync with Taager</b>\nIraq: 2 products shown at an old price.\nTell Claude."); expect(one).not.toContain("All in sync");
+    const part = syncMessage({ stores: [{ store: "sa" }], deals: [], in_sync: all.map((c) => (c.store === "sa" ? { ...c, ok: false, why: { not_stored: 1 }, parts: ["list:discount-on-quantities"] } : c)) }).text;
+    expect(part.split("\n").filter((l) => /not stored/.test(l))).toEqual([expect.stringContaining("Saudi Arabia: 1 part of the last sync was not stored (quantity discounts).")]);
     expect(syncWords(all.slice(0, 4))).toMatchObject({ ok: false, head: "Not checked yet", lines: ["Not checked yet: Iraq."] });
     expect(syncWords(all.map((c) => ({ ...c, ok: false, why: { part: 1 } }))).claude).toBe(false);
     expect(syncWords(all.map((c) => ({ ...c, ok: false, why: { part: 1 } }))).lines).toEqual(["Each of the 5 stores: only part of the last sync arrived; run the sync again."]);

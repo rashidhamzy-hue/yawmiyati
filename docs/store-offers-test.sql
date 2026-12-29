@@ -4,10 +4,13 @@
 -- are re-checked against the supplier's CURRENT cost and stock on every read; sets never use a supplier bundle
 -- or a hidden product; free delivery is sized on the thinnest basket; anon sees no costs; release flag is restored.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; pub jsonb; pg jsonb; lst jsonb; inp jsonb;
   la uuid; lb uuid; lc uuid; sa text; oq uuid; ob uuid; obad uuid; ofd uuid; ok boolean;
-  fin_a jsonb := '{"price":125,"originalPrice":77,"profit":48}'; -- Taager's minimum 125: "2 for 259" and the 229 set stay at or above the minimums
+  fin_a jsonb := '{"price":125,"originalPrice":77,"profit":48,"tieredPricing":[{"quantity":2,"price":248,"profit":98}]}'; -- Taager's minimum 125: "2 for 259" and the 229 set stay at or above the minimums
   fin_b jsonb := '{"price":90,"originalPrice":50,"profit":40}';
   fin_c jsonb := '{"price":120,"originalPrice":100,"profit":20}';
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
@@ -20,7 +23,7 @@ begin
  insert into public.brain_runs(store_code,stage,status) values('sa','review','awaiting_review') returning id into r;
  insert into public.taager_catalog(market,sku,product_id,variant_id,item_type,name,listing,detail,financials) values
   ('sa','FIXA',900000201,0,'product','a',jsonb_build_object('financials',fin_a),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img),'availability','available_with_low_qty')),fin_a),
-  ('sa','FIXB',900000202,0,'product','b',jsonb_build_object('financials',fin_b),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img))),fin_b),
+  ('sa','FIXB',900000202,0,'product','b',jsonb_build_object('financials',fin_b),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img),'financials',jsonb_build_object('discounts',jsonb_build_array(jsonb_build_object('type','second_placement','price',88,'profit',43))))),fin_b),
   ('sa','FIXC',900000203,0,'bundle','c',jsonb_build_object('financials',fin_c),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img))),fin_c);
  insert into public.brain_product_analysis(run_id,store_code,product_id,variation_id,title,offer_kind,stage,score,decision,content,owner_decision) values
   (r,'sa',900000201,0,'a','single','selected',9,'{"state":"priced","price_minor":14900,"quantity_offers":[{"quantity":2,"price_minor":25900}]}',format(function_content,'خلاط','home','blender')::jsonb,'approved'),
@@ -50,8 +53,8 @@ begin
  if jsonb_array_length(inp->'listings')<>3 or (inp->'listings'->0->>'cost_minor')::bigint<>7700 or (inp->'facts'->>'delivery_fee_minor')::bigint<>2800 then raise exception 'inputs %',inp; end if;
  res:=public.brain_offers_save('sa',jsonb_build_array(
    jsonb_build_object('kind','quantity','listing_id',la,'quantity',2,'price_minor',25900),
-   jsonb_build_object('kind','bundle','slug','set-blender-rack','title','خلاط + رف مطبخ','price_minor',22900,'items',jsonb_build_array(jsonb_build_object('listing_id',la,'quantity',1),jsonb_build_object('listing_id',lb,'quantity',1))),
-   jsonb_build_object('kind','bundle','slug','set-blender-ready','title','خلاط + طقم جاهز','price_minor',24900,'items',jsonb_build_array(jsonb_build_object('listing_id',la,'quantity',1),jsonb_build_object('listing_id',lc,'quantity',1))),
+   jsonb_build_object('kind','bundle','slug','set-blender-rack','title','خلاط + رف مطبخ','price_minor',22900,'meta',jsonb_build_object('theme','pair'),'items',jsonb_build_array(jsonb_build_object('listing_id',la,'quantity',1),jsonb_build_object('listing_id',lb,'quantity',1))),
+   jsonb_build_object('kind','bundle','slug','set-blender-ready','title','خلاط + طقم جاهز','price_minor',24900,'meta',jsonb_build_object('theme','pair'),'items',jsonb_build_array(jsonb_build_object('listing_id',la,'quantity',1),jsonb_build_object('listing_id',lc,'quantity',1))),
    jsonb_build_object('kind','free_delivery','price_minor',40000)));
  if (res->>'saved')::int<>4 then raise exception 'save %',res; end if;
  pub:=public.public_store_offers('sa');
@@ -61,12 +64,12 @@ begin
  select id into obad from public.store_offers where store_code='sa' and slug='set-blender-ready';
  select id into ofd from public.store_offers where store_code='sa' and kind='free_delivery';
 
- -- 3. Profit figures (lowest case: VAT 15% on all profit of multi-piece prices).
- --    2 for 259: 25900 - 2*7700 = 10500, VAT 1575 -> 8925.  Set 229: 22900 - 12700 = 10200, VAT 1530 -> 8670; two parcels -2800 -> 5870.
+ -- 3. Profit figures (at Taager's own prices for 2 pieces, 248 with a cost of 150, and for the second product, 88 with a cost of 45).
+ --    2 for 259: 25900 - 15000 = 10900, VAT on 1100 = 165 -> 10735.  Pair 229: 22900 - 12200 = 10700, VAT 1605 -> 9095; two parcels -2800 -> 6295.
  lst:=public.brain_offers_list('sa');
- if (select (x->>'profit_minor')::bigint from jsonb_array_elements(lst) x where x->>'id'=oq::text)<>8925 then raise exception 'quantity profit %',lst; end if;
- if (select (x->>'profit_minor')::bigint from jsonb_array_elements(lst) x where x->>'id'=ob::text)<>8670 or (select (x->>'profit_if_split_minor')::bigint from jsonb_array_elements(lst) x where x->>'id'=ob::text)<>5870 then raise exception 'set profit %',lst; end if;
- if (select x->>'profit_usd' from jsonb_array_elements(lst) x where x->>'id'=ob::text)<>'23.12' then raise exception 'usd %',lst; end if;
+ if (select (x->>'profit_minor')::bigint from jsonb_array_elements(lst) x where x->>'id'=oq::text)<>10735 then raise exception 'quantity profit %',lst; end if;
+ if (select (x->>'profit_minor')::bigint from jsonb_array_elements(lst) x where x->>'id'=ob::text)<>9095 or (select (x->>'profit_if_split_minor')::bigint from jsonb_array_elements(lst) x where x->>'id'=ob::text)<>6295 then raise exception 'set profit %',lst; end if;
+ if (select x->>'profit_usd' from jsonb_array_elements(lst) x where x->>'id'=ob::text)<>'24.25' then raise exception 'usd %',lst; end if;
  if (select x->>'problem' from jsonb_array_elements(lst) x where x->>'id'=obad::text)<>'piece_is_supplier_bundle' then raise exception 'supplier bundle used as a piece %',lst; end if;
 
  -- 4. A set with a supplier bundle as a piece cannot be approved; safe offers can, and only then become public.
@@ -80,8 +83,8 @@ begin
  if pg->'quantity_offers'<>'[{"quantity":2,"price_minor":25900}]'::jsonb then raise exception 'approved quantity offer %',pg->'quantity_offers'; end if;
  if not (select offer from public.public_catalog('sa') where listing_id=la) then raise exception 'offer flag'; end if;
 
- -- 5. Supplier raises the cost of A to 124: 2 for 259 earns under the floor -> that offer vanishes; the product stays (16%).
- --    The set (22900 - 17400 = 5500, VAT 825 -> 4675: 20% of 229) stays too, and so does free delivery.
+ -- 5. Supplier raises the cost of A to 124: 2 for 259 could lose money if Taager charged both pieces singly and the order shipped free -> that offer vanishes; the product stays (16%).
+ --    The pair (22900 - 16900 = 6000, VAT 900 -> 5100) stays too, and so does free delivery.
  update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','124') where market='sa' and sku='FIXA';
  pg:=public.public_product_page('sa',sa); pub:=public.public_store_offers('sa');
  if pg is null or pg->'quantity_offers'<>'[]'::jsonb then raise exception 'quantity offer not re-checked %',pg->'quantity_offers'; end if;
@@ -90,8 +93,7 @@ begin
  --    At 135 A keeps 7% of its price: hidden at once (27 Dec 2026), so no order can hold it at that price.
  update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','135') where market='sa' and sku='FIXA';
  if (select hidden_reason from public.brain_listing_state('sa') where listing_id=la) is distinct from 'margin_below_share' then raise exception 'thin product still shown'; end if;
- --    Cost 147: the set would lose money if it shipped as two parcels (3200*0.85 = 2720 < 2800) and the thinnest
- --    basket (A alone: 200 - 135 VAT = 65 on 149) cannot pay for delivery at the threshold -> both vanish.
+ --    Cost 147: A itself is hidden (it keeps almost nothing), so the pair goes with it.
  update public.taager_catalog set financials=jsonb_set(financials,'{originalPrice}','147') where market='sa' and sku='FIXA';
  pub:=public.public_store_offers('sa');
  if pub->'bundles'<>'[]'::jsonb then raise exception 'losing offers still public %',pub; end if;

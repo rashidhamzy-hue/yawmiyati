@@ -10,11 +10,7 @@ import {fetchCheckoutState} from "@/lib/store/order-client";
 import {fetchOwnerTestMode} from "@/lib/store/owner-session";
 import {deliveryCharge} from "@/lib/store/delivery-fees";
 import {useStoreOffers} from "@/lib/store/store-offers";
-
-/** Price per piece of a deal, rounded UP to 100 minor units (1 riyal, 0.1 rial): never a cheaper figure than the truth, never 59.66. */
-export const unitEach=(total:bigint,quantity:number)=>{const q=BigInt(Math.max(1,quantity)),each=(total+q-1n)/q;return (each+99n)/100n*100n;};
-/** The per-piece figure is exact only when the deal total splits into whole units; otherwise it says «نحو» (1,359 for two is «نحو 680»). */
-export const unitEachExact=(total:bigint,quantity:number)=>{const q=BigInt(Math.max(1,quantity));return total%q===0n&&(total/q)%100n===0n;};
+import {formatSaving} from "@/lib/store/piece-price";
 
 export type BuyTarget={listing_id:string;slug:string;title:string;image:string|null;price_minor:string};
 /**
@@ -71,7 +67,7 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
          deal, what it saves against the same pieces bought one by one in one order («بدل»). One saving, said one way. */}
      <span className="min-w-0 flex-1 text-sm">
       <span className="flex items-baseline justify-between gap-3 font-semibold" {...(o.saving>0n?{"data-ladder-step":""}:{})}>{label(o.quantity)}<span className="ym-price text-base" data-step-price="">{formatPrice(shown(o.total),market)}</span></span>
-      {o.saving>0n&&<span className="mt-0.5 flex items-center justify-between gap-3 text-xs"><span className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="font-semibold text-sale" data-step-saving="">{copy.save(formatPrice(o.saving,market))}</span>{o.quantity===best.quantity&&options.length>2&&<span className="ym-chip ym-chip-gold" data-best-value="">{copy.bestValue}</span>}</span><span className="text-muted-foreground" data-singles="">{copy.insteadOf(formatPrice(shown(o.total+o.saving),market))}</span></span>}
+      {o.saving>0n&&<span className="mt-0.5 flex items-center justify-between gap-3 text-xs"><span className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="font-semibold text-sale" data-step-saving="">{copy.save(formatSaving(o.saving,market))}</span>{o.quantity===best.quantity&&options.length>2&&<span className="ym-chip ym-chip-gold" data-best-value="">{copy.bestValue}</span>}</span><span className="text-muted-foreground" data-singles="">{copy.insteadOf(formatPrice(shown(o.total+o.saving),market))}</span></span>}
      </span>
     </label>;})}</div>
   </fieldset>}

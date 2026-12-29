@@ -22,8 +22,10 @@ export type LadderInput = {
   packs?: readonly { quantity: number; price_minor: number }[];
   /** The lowest price allowed for this many pieces (null: not allowed at all). */
   minimum: (quantity: number) => number | null;
-  /** Profit of a delivered order of this many pieces at this price, at the full cost of every piece. */
+  /** Profit of a delivered order of this many pieces at this price, at the cost Taager lists for them. */
   profit: (quantity: number, price_minor: number) => number;
+  /** One more rule of the caller's for a step (offers.ts: no order loses even if Taager charges every piece singly). */
+  safe?: (quantity: number, price_minor: number) => boolean;
   floor_minor: number;
 };
 export type LadderStep = { quantity: number; price_minor: number; shown_minor: number; singles_shown_minor: number; saving_minor: number };
@@ -53,7 +55,7 @@ export function quantityLadder(a: LadderInput): Ladder {
     // Beside a pack: never dearer per piece than a smaller one, never as dear as a bigger one (4 Dec: "2 for 189" beside 3 for 179).
     const pack = (p: number) => (a.packs ?? []).every((k) => k.quantity < quantity ? p * k.quantity <= k.price_minor * quantity : p < k.price_minor);
     const fits = (p: number) => p <= top && p <= beside && pack(p) && p >= bottom && p * last.quantity < last.price * quantity
-      && a.profit(quantity, p) >= Math.max(a.floor_minor, one, Math.ceil((p * share) / 10000));
+      && a.profit(quantity, p) >= Math.max(a.floor_minor, one, Math.ceil((p * share) / 10000)) && (a.safe?.(quantity, p) ?? true);
     // Every price of the style inside the limits; the one nearest to the usual 10% / 15% off wins, the dearer on a tie.
     const target = singles * (1 - off);
     let best: number | null = null;
