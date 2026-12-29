@@ -36,6 +36,8 @@ begin
     from generate_series(1, 5000) g;
     perform public.brain_publish_approved(m, r);
     perform public.brain_set_release(m, true);
+    -- Every real product on sale has an approved first picture (29 Dec 2026); without it the store hides all of these and the speeds are those of an empty store.
+    update public.brain_listings set extras = coalesce(extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', media->0->>'id') where store_code = m and sku like 'SCALE%';
     select count(*) into n from public.brain_listings where store_code = m and sku like 'SCALE%';
     if n < 450 then raise exception 'only % listings published in %', n, m; end if;
     -- Offers: deals a little under two singles, sets of two, one free-delivery rule, ten daily offers for today.
