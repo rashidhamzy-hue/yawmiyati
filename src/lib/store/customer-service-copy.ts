@@ -23,6 +23,10 @@ export type CustomerServiceCopy={
  readonly returnsShort:string;
  /** A local rule she must know before she sends the order (shown on the order form), or "" (8 Dec 2026: Egypt's parcels cannot be opened before payment). */
  readonly orderNote:string;
+ /** The hours of the confirmation calls, for the thank-you page («من 9 صباحًا إلى 5 مساءً»), or "" where they are not a confirmed
+  *  fact: today nowhere. The supplier's own record contradicts itself (docs/archive/SUPPLIER-POLICIES-2026-11-20.md: "do not
+  *  advertise call hours"). Written here once the owner confirms them; the page shows the line only then. */
+ readonly callHours:string;
  /** The delivery fee in its shortest form, with the currency label of the price tags («التوصيل 28 ر.س لكل طلب»): the same fee as `shipping`. */
  /** What delivery costs and how the shopper pays, without the free-delivery amount: the store chooser's line, and the strip while no amount is known. Every page's strip is `topStrip()` below. */
  readonly topStripShort:string;
@@ -118,7 +122,7 @@ const deliveredWords=(market:MarketCode)=>deliveredOn(market)?{...deliveredFacts
 /** The figure is the fee the cart and the order charge (pricing/offer-rules.ts), written like every price. */
 const perOrder=(market:MarketCode)=>"التوصيل "+formatMoney(BigInt(DELIVERY_FEE[market]),market)+" لكل طلب";
 const build=(market:MarketCode):CustomerServiceCopy=>({
- payment:paymentAnswer,...facts[market],
+ payment:paymentAnswer,...facts[market],callHours:"",
  topStripShort:perOrder(market)+" · "+paymentStrip,
  // No order-tracking page exists yet (8 Dec 2026): never promise one. What is true: the confirmation call, and the order number she sees.
  tracking:"بعد إرسال الطلب نتصل بك لتأكيده قبل الشحن. احتفظ برقم الطلب الذي يظهر لك بعد إرساله لأي سؤال عنه.",
