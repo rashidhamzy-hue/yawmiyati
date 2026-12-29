@@ -81,7 +81,7 @@ begin
  if public.brain_daily_kick() <> 0 then raise exception 'scheduler ran without secrets'; end if;
  if not exists (select 1 from cron.job where jobname='yawmiyati-brain-daily' and schedule='20-56/4 3 * * *') then raise exception 'not scheduled'; end if;
  -- 8 Dec 2026: the stores take turns, one per firing, each once a day; none when all have run.
- update public.brain_settings set daily_loop_enabled = (store_code in ('sa','eg'));
+ update public.brain_settings set daily_loop_enabled = (store_code in ('sa','eg')) where true;
  if public.brain_daily_next_store('2030-01-01') <> 'sa' then raise exception 'turns: sa first'; end if;
  if public.brain_daily_next_store('2030-01-01') <> 'eg' then raise exception 'turns: eg second'; end if;
  if public.brain_daily_next_store('2030-01-01') is not null then raise exception 'turns: a store ran twice'; end if;

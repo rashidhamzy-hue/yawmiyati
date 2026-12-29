@@ -1,6 +1,7 @@
 // What the made-up Taager tests share (taager-deals-sim.ts, one-change-sim.ts): a throw-away copy of the local test database
 // (scripts/local-db/run.sh up), called as the service role, as a visitor or as the signed-in owner. No network, no secret.
 import { SQL } from "bun";
+import { apiSql } from "./api-connection.ts";
 import type { Db } from "../../supabase/functions/_shared/brain/db.ts";
 import type { Market } from "../../supabase/functions/_shared/brain/markets.ts";
 
@@ -21,7 +22,7 @@ export async function openSim(DB: string, max = 4) {
   await admin.unsafe(`alter database ${DB} set jit = off`);
   // Transactions have connections of their own. On shared ones Bun now and then puts a single statement on a connection whose
   // transaction has just begun, and both wait for ever (29 Dec 2026: "idle in transaction", 3 of 12 runs on GitHub).
-  const db = new SQL(base + DB, { max }), whole = new SQL(base + DB, { max }), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v) as Promise<Row[]>;
+  const db = new SQL(base + DB, { max }), whole = await apiSql(base + DB, max), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v) as Promise<Row[]>;
   // Each function's argument types are asked once: a test calls the same few hundreds of times.
   const known = new Map<string, Promise<{ of: Map<string, string>; set: boolean }>>();
   const shape = (fn: string) => {

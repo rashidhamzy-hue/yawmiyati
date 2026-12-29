@@ -3,6 +3,7 @@
 // made-up people. Everything runs twice at the same time: with every hidden limit at its lowest and at its highest value, so
 // whatever the real database drew, honest orders pass and the attacks do not.   bun scripts/order-safety-sim.ts [--list]
 import { SQL } from "bun";
+import { apiSql } from "./local-db/api-connection.ts";
 import { submitOrder, type SubmitDeps } from "../supabase/functions/_shared/order/submit.ts";
 import { requiredRegions } from "../supabase/functions/_shared/order/price-order.ts";
 import { wooConnector } from "../supabase/functions/_shared/order/woo-order.ts";
@@ -22,7 +23,7 @@ async function run(end: "low" | "high") {
   const DB = "order_safety_sim_" + end; await admin.unsafe(`drop database if exists ${DB}`);
   // Two copies of one template cannot start at the same moment: the second waits its turn.
   for (let i = 0; ; i++) try { await admin.unsafe(`create database ${DB} template yawmiyati`); break; } catch (e) { if (i > 40) throw e; await Bun.sleep(500); }
-  const db = new SQL(base + DB, { max: 8 }), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v as Any) as Promise<Any[]>;
+  const db = new SQL(base + DB, { max: 8 }), api = await apiSql(base + DB, 8), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v as Any) as Promise<Any[]>;
   await sql(`update public.order_safety_rules set value = ${end}`); await sql("update public.stores set catalog_release_enabled = true, checkout_enabled = true");
   const [{ user_id: OWNER }] = await sql("select user_id from public.dashboard_members limit 1") as [{ user_id: string }];
   await sql("insert into public.dashboard_members(user_id, store_code) select $1::uuid, st.code from public.stores st on conflict do nothing", [OWNER]);
@@ -36,7 +37,7 @@ async function run(end: "low" | "high") {
     { listing_id: C, slug: "c", sku: "T-C", list_price_minor: 4000, sale_price_minor: null, quantity_offers: [] }, { listing_id: D, slug: "d", sku: "T-D", list_price_minor: 100000, sale_price_minor: null, quantity_offers: [] }].filter((r) => !(soldOut && r.listing_id === A));
   const call = async (who: string | null, fn: string, args: Record<string, unknown>) => {
     const k = Object.keys(args), obj = (x: unknown) => x !== null && typeof x === "object";
-    return db.begin(async (tx) => { if (who) await tx.unsafe("select set_config('request.jwt.claim.sub', $1, true)", [who]);
+    return api.begin(async (tx) => { if (who) await tx.unsafe("select set_config('request.jwt.claim.sub', $1, true)", [who]);
       const r = await tx.unsafe(`select to_jsonb(public.${fn}(${k.map((x, i) => `${x} => $${i + 1}${obj(args[x]) ? "::text::jsonb" : ""}`).join(", ")}))::text as v`, k.map((x) => (obj(args[x]) ? JSON.stringify(args[x]) : args[x])) as Any) as Any[]; return r[0].v === null ? null : JSON.parse(r[0].v); }) as Promise<Any>;
   };
   const rpc = async (fn: string, args: Record<string, unknown>) => fn === "public_store_offers_live" ? { market: args["p_store"], release: "owner_approved", free_delivery: { threshold_minor: args["p_store"] === "sa" ? 23900 : 900000000 }, bundles: [{ id: SET, slug: "s", price_minor: 12000, ends_at: setEnds, items: [{ listing_id: A, quantity: 1 }, { listing_id: C, quantity: 1 }] }] }
@@ -181,7 +182,7 @@ async function run(end: "low" | "high") {
   const pub = await sql("select public.public_robot_check()::text as v"); expect("attack", "the public robot setting is empty while the check is off", pub[0].v === null);
   await go({ phone: P, name: "ظافر الدوسري", address: "حي الياسمين مبنى 77", lines: [item(C)] }); const dump = JSON.stringify([await sql("select to_jsonb(x)::text as v from public.store_orders x"), await sql("select to_jsonb(x)::text as v from public.order_attempts x"), await sql("select to_jsonb(x)::text as v from public.order_quality_queue x"), await sql("select to_jsonb(x)::text as v from public.owner_channel_outbox x")]); expect("attack", "no name, phone, address or internet address is in our database", !/ظافر|الياسمين|521345678|10\.1\.|iPhone/.test(dump) && dump.includes(mine.order_number));
   await sql("update public.order_attempts set created_at = now() - interval '8 days'"); await tick(); expect("owner", "attempts are deleted after 7 days without a new order", (await sql("select count(*)::int as n from public.order_attempts"))[0].n === 0);
-  await db.close(); await admin.unsafe(`drop database if exists ${DB}`); return results;
+  await db.close(); await api.close(); await admin.unsafe(`drop database if exists ${DB}`); return results;
 }
 const [low, high] = await Promise.all([run("low"), run("high")]);
 const NAMES: Record<Kind, string> = { honest: "honest orders and messages", attack: "attacks", form: "slips put right in the form", fault: "network faults and changed baskets", owner: "owner's tools" };

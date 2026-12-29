@@ -9,7 +9,7 @@ begin
  insert into public.dashboard_members(user_id, store_code) select u, st.code from public.stores st on conflict do nothing;
  delete from vault.secrets where name in ('yawmiyati_daily_url', 'yawmiyati_cron_secret');
  insert into vault.secrets(name, secret) values ('yawmiyati_daily_url', 'https://x.example/functions/v1/yawmiyati-daily'), ('yawmiyati_cron_secret', repeat('s', 32));
- update public.stores set catalog_release_enabled = true;
+ update public.stores set catalog_release_enabled = true where true;
 
  -- Off by default: the scheduler sends nothing, the form is hidden, nothing can be switched on before an account is linked.
  if public.public_customer_form() or exists (select 1 from public.owner_channel where tg_user is not null or form_enabled or questions_enabled or email_enabled) then raise exception 'something starts on'; end if;
@@ -47,7 +47,7 @@ begin
  if (select o.send_after from public.owner_channel_outbox o where o.id = (j->0->>'id')::bigint) <> noon + interval '124 minutes' then raise exception 'after 500 tries it is still tried every hour'; end if;
  perform public.owner_channel_sent((j->1->>'id')::bigint, 7, 100, null, null, noon + interval '62 minutes');
  if exists (select 1 from jsonb_array_elements(public.owner_channel_take(25, noon + interval '3 hours')) c where c.value->>'id' = j->1->>'id') then raise exception 'sent twice'; end if;
- delete from public.owner_channel_outbox;
+ delete from public.owner_channel_outbox where true;
 
  -- A held order: asks first, works once, tells the order site, writes who and when.
  update public.stores set checkout_enabled = true where code = 'om'; t := noon + interval '2 hours';
@@ -95,7 +95,7 @@ begin
  if public.owner_channel_send_at(((noon at time zone 'Asia/Beirut')::date + time '23:00') at time zone 'Asia/Beirut', false) <> ((noon at time zone 'Asia/Beirut')::date + 1 + time '08:00') at time zone 'Asia/Beirut' then raise exception 'quiet hours'; end if;
 
  -- Problems: told once, together, and not again while they last or when they come straight back.
- delete from public.owner_channel_outbox; delete from public.owner_channel_problems; t := noon + interval '30 hours';
+ delete from public.owner_channel_outbox where true; delete from public.owner_channel_problems where true; t := noon + interval '30 hours';
  update public.woo_site_checks set hooks = '{"ok":false}' where store_code = 'om';
  perform public.owner_channel_checks(t); perform public.owner_channel_checks(t + interval '10 minutes');
  if (select count(*) from public.owner_channel_outbox where kind = 'ordering_down' and urgent) <> 1 then raise exception 'ordering down'; end if;
@@ -122,7 +122,7 @@ begin
         jsonb_build_object('active', true, 'variant', jsonb_build_object('images', jsonb_build_array(img), 'merchantInfo', jsonb_build_object('orderable', true), 'availability', 'available')), fin, now() from generate_series(1, 10) g;
  insert into public.brain_product_analysis(run_id, store_code, product_id, variation_id, title, offer_kind, category, stage, score, decision, content)
  select r, 'om', 970000 + g, 10 + g, 'منتج ' || g, 'single', 'home', 'selected', 9, '{"state":"priced","price_minor":15900}'::jsonb, format('{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"home","seo":{"slug":"%s"},"issues":[]}', 'منتج ' || g, 'owner-channel-' || g)::jsonb from generate_series(1, 10) g;
- perform public.brain_approve_publish('om', r, null); delete from public.owner_channel_shown; delete from public.owner_channel_outbox;
+ perform public.brain_approve_publish('om', r, null); delete from public.owner_channel_shown where true; delete from public.owner_channel_outbox where true;
  for n in 1..5 loop perform public.owner_channel_checks(now()); end loop;
  if (select cardinality(listings) from public.owner_channel_shown where store_code = 'om') < 10 or exists (select 1 from public.owner_channel_outbox where kind in ('products_lost', 'sync_late')) then raise exception 'a first look is not a loss'; end if;
  q := gen_random_uuid(); update public.taager_catalog set listing = jsonb_set(listing, '{stockAvailability}', '{"stockBucket":"out_of_stock"}'), detail = jsonb_set(detail, '{variant,availability}', '"out_of_stock"') where market = 'om' and sku in ('OCT1', 'OCT2');
@@ -159,7 +159,7 @@ begin
  if public.customer_message_save('om', gen_random_uuid(), 'رسالة 5', '96890000000', 'phone', null, 'other', 'c9', h) <> 'limited' then raise exception 'limit by contact'; end if;
  for n in 1..6 loop s := public.customer_message_save('eg', gen_random_uuid(), 'نص ' || n, 'a' || n || '@example.com', 'email', null, 'other', 'one-caller', 'k' || n); end loop;
  if s <> 'limited' or (select count(*) from public.customer_messages where store_code = 'eg') <> 5 then raise exception 'limit by caller'; end if;
- delete from public.owner_channel_outbox; t := noon; perform public.owner_channel_collect(t);
+ delete from public.owner_channel_outbox where true; t := noon; perform public.owner_channel_collect(t);
  if (select count(*) from public.owner_channel_outbox where kind = 'customer_message') <> 9 or exists (select 1 from public.owner_channel_outbox where payload::text like '%رسالة%' or via = 'email') then raise exception 'messages to the owner'; end if;
  select v into x from jsonb_array_elements(public.owner_channel_take(25, t)) v where v->'message'->>'text' = 'رسالة 1'; tok := x->'buttons'->>'token';
  if x->'message'->>'contact' <> '96890000000' or tok is null then raise exception 'the message carries its contact: %', x; end if;
@@ -182,7 +182,7 @@ begin
  update cron.job set active = false where jobname = 'yawmiyati-brain-smoke'; if public.owner_question_take(7, 1, now() + interval '2 days') <> 'paused' then raise exception 'the owner''s pause'; end if;
 
  -- The scheduler asks the function only when something is due.
- delete from public.owner_channel_outbox; update public.owner_order_moves set done_at = now(); select count(*) into n from net.sent; perform public.owner_channel_put(now() - interval '1 day', 'fixed', 'om', 'tick', '{}', true); perform public.owner_channel_tick(date_trunc('hour', now()) + interval '7 minutes');
+ delete from public.owner_channel_outbox where true; update public.owner_order_moves set done_at = now() where true; select count(*) into n from net.sent; perform public.owner_channel_put(now() - interval '1 day', 'fixed', 'om', 'tick', '{}', true); perform public.owner_channel_tick(date_trunc('hour', now()) + interval '7 minutes');
  if (select count(*) from net.sent) <> n + 1 or (select url from net.sent order by net.sent.id desc limit 1) <> 'https://x.example/functions/v1/yawmiyati-telegram' then raise exception 'tick'; end if;
 
  -- Disconnecting takes the form down with it.

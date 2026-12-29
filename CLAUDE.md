@@ -185,6 +185,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - Database changes are migrations in `supabase/migrations/`, merged, then applied with the **Staging SQL** workflow
   (a Claude session cannot write to the database directly). A migration that code depends on is applied before that
   code runs; a scheduled job is switched on only after its code is deployed.
+- Supabase refuses an UPDATE or DELETE without WHERE on every API connection. The practice copy does too (`scripts/local-db/safeupdate.c`), `scripts/check-function-where.py`
+  finds them in any function, and what only happens on an API connection is proven on the real database with Staging SQL, kind `proof` (a `*_proof` function that undoes itself).
 - Edit a live page only through `brain_revise_page_core(store, listing, content)`; retire a product only with
   `brain_retire_listing(store, listings[], reason)`.
 - After every storefront deploy: workflow "Staging storefront QA (live)", then the Lighthouse staging audit.

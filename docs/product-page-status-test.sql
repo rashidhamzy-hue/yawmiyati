@@ -31,7 +31,7 @@ begin
   s:=s||(select slug from public.country_listings where id=x);
  end loop;
  perform public.public_snapshot_refresh('ae');
- delete from public.public_snapshot_changes;
+ delete from public.public_snapshot_changes where true;
  if exists (select 1 from public.listing_absence where store_code='ae' and listing_id=any(ids)) then raise exception 'a product on sale is counted as missing'; end if;
 
  -- 1. Addresses that never were.
@@ -42,7 +42,7 @@ begin
  -- 2. Out of stock: the page stays, with no price anywhere, and the clock starts at zero.
  update public.taager_catalog set detail=jsonb_set(detail,'{variant,availability}','"not_available"') where market='ae' and sku='PPS1';
  delete from public.taager_catalog where market='ae' and sku='PPS3'; -- missing from a sync
- perform public.public_snapshot_refresh('ae'); delete from public.public_snapshot_changes;
+ perform public.public_snapshot_refresh('ae'); delete from public.public_snapshot_changes where true;
  if exists (select 1 from public.public_catalog_detail('ae',s[1])) or exists (select 1 from public.public_catalog('ae',100,0) c where c.listing_id=ids[1]) then raise exception 'an out-of-stock product is in the lists'; end if;
  foreach i in array array[1,3] loop
   j:=public.public_product_status('ae',s[i]);
@@ -65,7 +65,7 @@ begin
  if before is distinct from interval '59 days 18 hours' then raise exception 'a stale sync moved the clock: %',before; end if;
  if exists (select 1 from public.listing_absence where listing_id=ids[4]) then raise exception 'a stale sync started a clock'; end if;
  -- With the sync too old nothing is on sale, and every page stays open.
- perform public.public_snapshot_refresh('ae'); delete from public.public_snapshot_changes;
+ perform public.public_snapshot_refresh('ae'); delete from public.public_snapshot_changes where true;
  if exists (select 1 from public.public_catalog('ae',100,0) c where c.listing_id=any(ids)) then raise exception 'a stale store still sells'; end if;
  for i in 1..5 loop
   if public.public_product_status('ae',s[i])->>'state'<>'out_of_stock' then raise exception 'stale sync: % answers %',i,public.public_product_status('ae',s[i]); end if;
@@ -73,7 +73,7 @@ begin
  if exists (select 1 from public.listing_absence where listing_id=ids[4]) then raise exception 'the stale rebuild started a clock'; end if;
  -- The sync is back: everything on sale returns by itself, and the clocks go on from where they stood.
  update public.taager_catalog set synced_at=now() where market='ae';
- perform public.public_snapshot_refresh('ae'); delete from public.public_snapshot_changes;
+ perform public.public_snapshot_refresh('ae'); delete from public.public_snapshot_changes where true;
  if not exists (select 1 from public.public_catalog_detail('ae',s[4])) then raise exception 'the store did not come back'; end if;
 
  -- 4. More than 60 days: moves to the very close product (the lamp with another base), or ends when there is none.
@@ -89,7 +89,7 @@ begin
  delete from public.listing_absence where listing_id=ids[5];
  -- Back in stock: the page is a product page again and the count is forgotten.
  update public.taager_catalog set detail=jsonb_set(detail,'{variant,availability}','"available"') where market='ae' and sku='PPS1';
- perform public.public_snapshot_refresh('ae'); delete from public.public_snapshot_changes;
+ perform public.public_snapshot_refresh('ae'); delete from public.public_snapshot_changes where true;
  if not exists (select 1 from public.public_catalog_detail('ae',s[1])) or exists (select 1 from public.listing_absence where listing_id=ids[1]) then raise exception 'the product did not come back'; end if;
 
  -- 5. Taken off sale. A trading reason may move; safety, a brand copy, a wrong page and an unknown reason never show a word.

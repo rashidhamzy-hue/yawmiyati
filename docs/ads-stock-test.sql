@@ -31,7 +31,7 @@ begin
  if (select max(profit_minor) - min(profit_minor) from public.order_tracking where store_code = 'sa' and woo_order_id in (9900011, 9900012)) is distinct from (select delivery_fee_minor from public.store_commerce_facts where store_code = 'sa')::bigint then raise exception 'the delivery we pay is not in the profit'; end if;
 
  -- 4. An ad in Saudi Arabia: 60 pieces. Five dollars a day at five an order is one a day: 60 days, nothing to say.
- update public.owner_channel set tg_user = 1, tg_chat = 1, linked_at = t, linked_by = u;
+ update public.owner_channel set tg_user = 1, tg_chat = 1, linked_at = t, linked_by = u where true;
  perform public.owner_ads_set('live', null, 'true'); perform public.owner_ads_set('mode', 'snapchat', 'api'); perform public.owner_ads_set('credit', 'snapchat', '500 ' || (public.ads_day(t) + 60));
  foreach k in array array['snapchat', 'total'] loop perform public.owner_ads_set('day', k, '50'); perform public.owner_ads_set('month', k, '900'); end loop;
  perform public.owner_ad_target_set('sa', 5); perform public.owner_ad_target_set('iq', 5);
@@ -71,10 +71,10 @@ begin
  e := public.ads_approve(c[1], 5, t); if e <> 'sync_too_old' or exists (select 1 from public.ad_campaigns where id = c[1] and state = 'on') then raise exception 'started without a fresh sync: %', e; end if;
  update public.taager_catalog set synced_at = t - interval '23 hours' where sku = 'STKiq';
  e := public.ads_approve(c[1], 5, t); if e <> 'ok' then raise exception 'a fresh sync and still not: %', e; end if;
- update public.ad_moves set lease_until = null, next_try_at = t;
+ update public.ad_moves set lease_until = null, next_try_at = t where true;
  j := public.ads_moves_take(t + interval '2 hours'); if j::text like '%iq-ad-a%' then raise exception 'handed out with an old sync'; end if;
  perform public.ads_stock_watch(t + interval '2 hours'); if not exists (select 1 from public.owner_channel_outbox where store_code = 'iq' and dedupe like 'ads:sync:%') then raise exception 'nobody was told to sync'; end if;
- update public.taager_catalog set synced_at = t + interval '1 hour' where sku = 'STKiq'; update public.ad_moves set lease_until = null, next_try_at = t;
+ update public.taager_catalog set synced_at = t + interval '1 hour' where sku = 'STKiq'; update public.ad_moves set lease_until = null, next_try_at = t where true;
  j := public.ads_moves_take(t + interval '2 hours'); if j::text not like '%iq-ad-a%' then raise exception 'not handed out after the sync: %', j; end if;
  -- Running, the sync grows old: the ad goes on.
  perform public.ads_watch(t + interval '26 hours'); if (select state from public.ad_campaigns where id = c[1]) <> 'on' then raise exception 'an old sync stopped a running ad: %', (select why from public.ad_campaigns where id = c[1]); end if;

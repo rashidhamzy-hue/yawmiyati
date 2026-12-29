@@ -53,7 +53,7 @@ begin
  update public.taager_catalog set synced_at = now() where market = 'ae' and sku = 'PST1';
  if not exists (select 1 from public.public_snapshot_changes where store_code = 'ae' and soft) then raise exception 'taager change not recorded for its market'; end if;
  -- A change recorded without a store still concerns every store.
- delete from public.public_snapshot_changes;
+ delete from public.public_snapshot_changes where true;
  insert into public.public_snapshot_changes(soft) values (false);
  if public.public_snapshot_ok('ae') or public.public_snapshot_ok('sa') then raise exception 'a store-less change must make every store stand aside'; end if;
 end $$;

@@ -97,9 +97,9 @@ begin
 
  -- 6. Switched off: nothing at once, whatever the snapshot holds; the next run empties it.
  perform public.public_snapshot_refresh_due();
- delete from public.public_snapshot_changes;
+ delete from public.public_snapshot_changes where true;
  update public.stores set catalog_release_enabled=false where code='sa';
- delete from public.public_snapshot_changes;  -- even with no change waiting
+ delete from public.public_snapshot_changes where true;  -- even with no change waiting
  if exists (select 1 from public.public_catalog('sa',100,0)) or public.public_product_page('sa',sa) is not null or public.public_store_offers('sa') is not null
     or public.public_daily_offers('sa') is not null or exists (select 1 from public.public_catalog_search('sa','خلاط',10)) or exists (select 1 from public.public_catalog_detail('sa',sa))
    then raise exception 'a switched-off store answered'; end if;

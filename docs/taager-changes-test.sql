@@ -63,7 +63,7 @@ begin
  if public.brain_deal_list('sa') <> '[]' then raise exception 'judged again on every read'; end if;
 
  -- 6. An import that breaks off is looked after half an hour later, never as a full one; an empty one is closed; nothing starts at night.
- update public.taager_sync_batches set handled_at = now(), reported_at = now();
+ update public.taager_sync_batches set handled_at = now(), reported_at = now() where true;
  b := public.taager_import_begin('ae', jsonb_build_object('country', 'ARE', 'is_full', true, 'started_at', now() - interval '1 hour', 'finished_at', now(), 'errors', '[{"productId":7,"status":500}]'::jsonb));
  if not (select is_full from public.taager_sync_batches where id = b) then raise exception 'one product page is not the list'; end if;
  b2 := public.taager_import_begin('om', jsonb_build_object('country', 'OMN', 'is_full', true, 'started_at', now() - interval '1 hour', 'finished_at', now(), 'errors', '[{"page":3,"status":500}]'::jsonb));

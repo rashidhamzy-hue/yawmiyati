@@ -5,6 +5,7 @@
 // owner's limits: on every platform, in total, for the day, for the month, and for the credit.
 //   bun scripts/ads-month-sim.ts [--out <file>]     --out also writes the messages and tables (JSON) for scripts/ads-shots.cjs
 import { SQL } from "bun";
+import { apiSql } from "./local-db/api-connection.ts";
 import { writeFileSync } from "node:fs";
 import { deliver, onTick as channelTick, onUpdate, type ChannelDeps, type Rpc, type Update } from "../supabase/functions/_shared/channel/bot.ts";
 import { outcome, type Pressed } from "../supabase/functions/_shared/channel/messages.ts";
@@ -17,7 +18,7 @@ import { languageFindings } from "../supabase/functions/_shared/brain/language-r
 
 const base = `postgres://postgres@127.0.0.1:${process.env.YAW_PGPORT ?? "54329"}/`, DB = "ads_month_sim", admin = new SQL(base + "postgres", { max: 1 });
 await admin.unsafe(`drop database if exists ${DB} with (force)`); for (let i = 0; ; i++) try { await admin.unsafe(`create database ${DB} template yawmiyati`); break; } catch (e) { if (i > 40) throw e; await Bun.sleep(500); }
-type Row = Record<string, any>; const db = new SQL(base + DB, { max: 8 }), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v as any) as Promise<Row[]>;
+type Row = Record<string, any>; const db = new SQL(base + DB, { max: 8 }), api = await apiSql(base + DB, 8), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v as any) as Promise<Row[]>;
 let checks = 0; const ok = (yes: unknown, what: string, seen?: unknown) => { checks++; if (!yes) { console.error("FAILED: " + what, seen === undefined ? "" : JSON.stringify(seen, null, 1).slice(0, 9000)); console.error([...took].sort((a, b) => b[1] - a[1]).slice(0, 8)); process.exit(1); } };
 
 // ---- the clock: the month starts tomorrow at 00:00 in Riyadh
@@ -28,7 +29,7 @@ const took = new Map<string, number>(); const rpcAs = (who: string | null): Rpc 
 const rpcRaw = (who: string | null): Rpc => async <T>(fn: string, args: Record<string, unknown>) => {
   const of = types.get(fn) ?? (() => { throw Error('no function ' + fn); })(), all: Row = { ...args, ...(of.has("p_now") ? { p_now: iso() } : {}) }, keys = Object.keys(all), v = keys.map((k) => (all[k] !== null && typeof all[k] === "object" ? JSON.stringify(all[k]) : all[k] === null || all[k] === undefined ? null : String(all[k])));
   const cast = (k: string, i: number) => { const t = of.get(k)!; return t.endsWith("[]") ? `(select coalesce(array_agg(x), '{}') from jsonb_array_elements_text($${i + 1}::text::jsonb) x)::${t}` : `$${i + 1}::text::${t}`; };
-  return db.begin(async (tx) => { await tx.unsafe("select set_config('sim.now', $1, true)", [iso()]); if (who) await tx.unsafe("select set_config('request.jwt.claim.sub', $1, true)", [who]); const r = await tx.unsafe(`select to_jsonb(public.${fn}(${keys.map((k, i) => `${k} => ${cast(k, i)}`).join(", ")}))::text as v`, v) as Row[]; return (r[0]?.v ? JSON.parse(r[0].v) : null) as T; }) as Promise<T>;
+  return api.begin(async (tx) => { await tx.unsafe("select set_config('sim.now', $1, true)", [iso()]); if (who) await tx.unsafe("select set_config('request.jwt.claim.sub', $1, true)", [who]); const r = await tx.unsafe(`select to_jsonb(public.${fn}(${keys.map((k, i) => `${k} => ${cast(k, i)}`).join(", ")}))::text as v`, v) as Row[]; return (r[0]?.v ? JSON.parse(r[0].v) : null) as T; }) as Promise<T>;
 };
 const rpc = rpcAs(null), refused = async (f: () => Promise<unknown>) => { try { await f(); return ""; } catch (e) { return String((e as Error).message); } };
 
@@ -306,4 +307,4 @@ const tables = await sql("select to_jsonb(t) as t from public.ads_table_rows($1:
 const outFile = process.argv[process.argv.indexOf("--out") + 1]; if (process.argv.includes("--out") && outFile) writeFileSync(outFile, JSON.stringify({ shots, tables: tables.map((t) => t.t) }));
 console.log(`ads-month-sim: ${checks} checks passed over ${hours} pretend hours, ${orders} orders, ${posted.length} posts, ${chat.size} messages.`);
 console.log("most spent against the limits: " + Object.entries(peak).map(([k, v]) => `${k} $${v.toFixed(2)}`).join(", ") + `; card $${card.toFixed(2)}; credit left $${credit.toFixed(2)}`);
-await db.end(); await admin.unsafe(`drop database if exists ${DB} with (force)`); await admin.end();
+await db.end(); await api.end(); await admin.unsafe(`drop database if exists ${DB} with (force)`); await admin.end();

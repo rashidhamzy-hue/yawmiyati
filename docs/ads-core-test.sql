@@ -43,7 +43,7 @@ begin
  -- 5. Two openings, one question. With empty limits nothing starts: neither of the two.
  update public.stores set checkout_enabled = true, catalog_release_enabled = true where code = 'sa';
  insert into public.ad_verdicts(store_code, listing_id, ok, made_at) values ('sa', l.listing_id, true, t);
- update public.owner_channel set tg_user = 1, tg_chat = 1, linked_at = t, linked_by = u;
+ update public.owner_channel set tg_user = 1, tg_chat = 1, linked_at = t, linked_by = u where true;
  if public.ads_propose('sa', 'snapchat', array[v1], array['990001-sa-ad-a-v1-snapchat-28dec26'], 5, array['a line'], null, t) is not null then raise exception 'asked while ads are off'; end if;
  perform public.owner_ads_set('live', null, 'true'); perform public.owner_ads_set('mode', 'snapchat', 'api'); perform public.owner_ads_set('credit', 'snapchat', '500 ' || (public.ads_day(t) + 60));
  c := public.ads_propose('sa', 'snapchat', array[v1, v2], array['990001-sa-ad-a-v1-snapchat-28dec26', '990001-sa-ad-b-v1-snapchat-28dec26'], 5, array['a line'], null, t);
