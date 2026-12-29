@@ -19,6 +19,8 @@ begin
  if public.public_rate_order('sa', 'SA-8800001', e1, 5, repeat('x', 2001)) <> 'no' then raise exception 'a flood of text'; end if;
  if exists (select 1 from public.order_ratings) then raise exception 'something was kept'; end if;
 
+ -- The real database has the owner's account linked: taken off here, inside the test only (everything is rolled back).
+ update public.owner_channel set tg_user = null, tg_chat = null, tg_name = null, linked_by = null, linked_at = null where true;
  -- No Telegram account: kept, no message waits for whoever is linked later.
  if public.public_rate_order('sa', 'SA-8800001', e1, 4) <> 'ok' then raise exception 'not kept'; end if;
  if exists (select 1 from public.owner_channel_outbox where dedupe like 'rating:%') or (select words from public.order_ratings) is not null then raise exception 'unlinked or empty words'; end if;
