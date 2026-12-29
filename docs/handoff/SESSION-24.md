@@ -61,14 +61,16 @@ The daily-offers calculation is not the cause. When something else works at the 
 
 **After applying.** The copies made at 18:05 UTC (old way) and 18:15 UTC (new way) were compared: products, offers, daily offers, pages, moved addresses, the hidden reasons and Taager's highest price of every product are exactly the same in all five stores. The real times, in milliseconds:
 
-| Store | Before (18:05 UTC) | After (18:15 UTC) |
-|---|---|---|
-| Saudi Arabia | 13,435 | 7,650 |
-| UAE | 1,373 | 2,879 |
-| Oman | 1,503 | 941 |
-| Egypt | 3,369 | 2,294 |
-| Iraq | 2,576 | 1,859 |
-| All five | 22,256 | 15,623 |
+| Store | Before (18:05 UTC) | After (18:15 UTC) | After (19:14 UTC, ordinary hourly refresh) |
+|---|---|---|---|
+| Saudi Arabia | 13,435 | 7,650 | 7,819 |
+| UAE | 1,373 | 2,879 | 1,687 |
+| Oman | 1,503 | 941 | 806 |
+| Egypt | 3,369 | 2,294 | 2,267 |
+| Iraq | 2,576 | 1,859 | 1,863 |
+| All five | 22,256 | 15,623 | 14,442 |
+
+About a third faster, and the same content again at 19:14. The UAE is not faster: it is refreshed first in every run, so it probably pays for the start of the run (not proven). No error in the database log since the change.
 
 Step 11 (`20261231160000`, refresh every 20 minutes) stays on hold (owner, 29 December). What is left in Saudi Arabia is mostly reading Taager's quantity prices (0.5 s), which is older than part C.
 
@@ -91,7 +93,7 @@ Step 11 (`20261231160000`, refresh every 20 minutes) stays on hold (owner, 29 De
 
 **For the next session**
 8. After the nightly run of 30 December: the price audit must show no `profit_under_floor` for a flexible product; integrity, pictures and look-alikes must show 0 in all stores.
-9. "In sync" says no in four stores because of list differences: UAE 12, Oman 24, Egypt 224, Iraq 59. Nearly all are products whose own Taager page shows a quantity or second-product price while Taager's list page does not name them; Egypt also has 32 products whose list price is not their page price. No customer price uses these discounts while "Taager discounts proven" is off. Look at a sample and decide which side is right.
+9. "In sync" says no in all five stores because of list differences: Saudi Arabia 119 (counted since its lists are stored, 18:41 UTC), UAE 12, Oman 24, Egypt 224, Iraq 59. Nearly all are products whose own Taager page shows a quantity or second-product price while Taager's list page does not name them; Egypt also has 32 products whose list price is not their page price. No customer price uses these discounts while "Taager discounts proven" is off. Look at a sample and decide which side is right.
 10. Old market evidence (`stale_evidence`): sa 58, ae 12, om 1, eg 23, iq 3. Duet's check comes before ads.
 11. 11 products show another section than their build names: ae 16887; om 21245, 15992, 11593; sa 12952, 12307, 17612, 7957, 16364; iq 20861, 20798. The shown section is the one a session confirmed.
 12. Hidden until a picture is approved: sa 15012. Off the store by decision: sa 21359. Missing from Taager's list: ae 22957, om 21469, sa 23016. Out of stock: sa 18594.
