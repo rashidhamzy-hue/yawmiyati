@@ -46,6 +46,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Smart pricing (built 28 Dec 2026) | OFF in every store (`store_smart_pricing`), migration `20270104090000` applied 29 Dec. Not written yet, so it must stay off: hiding a product the rule cannot price, the cart's choice (`closeTheGap`), the two controls in `/admin` (`docs/handoff/SMART-PRICING.md`, section 5) |
 | One-step order: form on the product page, thank-you steps, rating (28 Dec 2026) | OFF in every store: `ONE_STEP_ORDER` in `src/lib/store/one-step-order.ts`; `docs/handoff/ONE-STEP-ORDER.md` |
 | Tracking: TikTok, Google Analytics, three product feeds, order source, daily check, table by source | Built, OFF, eight switches in Settings → Measuring (TikTok also needs `ADS_LIVE`). `docs/handoff/TRACKING.md` |
+| Personal data of orders finished 180+ days ago | Removal built, OFF (`customer_data_rule.enabled`); the owner says yes first (`docs/handoff/CUSTOMER-DATA.md`) |
 | Refresh every 20 minutes, migration `20261231160000_snapshot_timing_back.sql` | **ON HOLD, NOT APPLIED (owner, 29 Dec 2026, said again that evening).** The file is on main; never apply it without the owner's yes. An unchanged store is refreshed every 60 minutes; a change still shows within a minute or two. The faster refresh (`20261231200000_refresh_once.sql`) is live since 29 Dec (`docs/handoff/SESSION-24.md`, section 4) |
 
 To resume the paid API when the owner says so: jobs 4, 8, 9 on; `brain_settings.daily_budget_microusd` back to $10 per
@@ -198,6 +199,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - **Smart pricing (owner, 28 Dec 2026, `docs/handoff/SMART-PRICING.md`; where its switch is on it replaces the profit floor per product and the flexible level)**: profit is judged per order; each product has
   a corridor (at least 12.5% kept, never above the same item at a real shop with delivery, never above double a cost under US$8) and one role (attract, normal, profit, add-on); floors count dollars at `reporting_rates`
   until the payout rate is proven; a price moves at most 5% a night and one thing changes per product at a time. After any change run `bun scripts/smart-pricing-sim.ts`.
+- **Late sync (owner, 28 Dec 2026)**: after 24 hours in Iraq and 48 elsewhere ads pause, new ad tests are refused and products nearly out are hidden (`few_left_old_sync`); after 72 hours ordering stops
+  (`order_checkout_state` answers why "sync") and the pages stay. `store_sync_step(store)` is the one place that decides.
 - A feed's product id is the slug, the same id every event sends (`tracking-feeds.test.ts`). Session recording stays off.
 - Honest wording only: no invented urgency, savings, ratings or reviews; a crossed-out price only if really charged.
 
@@ -209,6 +212,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   lines to the same health record; until they are back it is red. Heavy reads go through `store_read_once` (`_shared/learn/read-once.ts`). An API answer that lists rows stops at 1,000: read one jsonb value or filter. Never run Lighthouse, a live check or a Staging SQL test beside a nightly run or a rerun: every read then takes twice as long.
 - Supabase refuses an UPDATE or DELETE without WHERE on every API connection. The practice copy does too (`scripts/local-db/safeupdate.c`), `scripts/check-function-where.py`
   finds them in any function, and what only happens on an API connection is proven on the real database with Staging SQL, kind `proof` (a `*_proof` function that undoes itself).
+- A new table or function is closed to visitors in its own migration; `docs/access-closed-test.sql` calls every owner function as a stranger and must pass.
 - Edit a live page only through `brain_revise_page_core(store, listing, content)`; retire a product only with
   `brain_retire_listing(store, listings[], reason)`.
 - After every storefront deploy: workflow "Staging storefront QA (live)", then the Lighthouse staging audit.
@@ -265,6 +269,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Ratings of delivered orders (shown nowhere) | `order_ratings`, `public_rate_order`, `docs/order-ratings-test.sql` |
 | Weak points of the pages ads land on | `scripts/best-pages.ts` |
 | Tracking (28 Dec 2026): events, links, feeds, order source, daily check | `src/lib/analytics/`, `OwnerTracking.tsx`, `OwnerSources.tsx`, `_shared/ads/reconcile.ts`, `_shared/owner/sources.ts`, migrations `20270106090000`-`092000`; tests `tracking-once`, `tracking-feeds`, `tiktok-events`, `ga4-events`, `reconcile`, `owner-sources` and `docs/tracking-test.sql`; `docs/handoff/TRACKING.md` |
+| Health address | `/api/health` and `/api/health/orders`: `src/lib/health.server.ts`, `docs/handoff/UPTIME.md` |
+| When something goes wrong; database backup; the helper's sync | `docs/handoff/runbooks/`; `docs/handoff/DATABASE-BACKUP.md`; `docs/handoff/HELPER-SYNC.md` |
 | Dollars the owner sees, and ad decisions | `reporting_rates` (Settings), never `MARKETS.perUsd`, which belongs to prices and floors |
 | Older owner page, unlinked fallback `/admin/details` | `src/routes/admin_.details.tsx`, the other files of `src/components/owner/` |
 | Taager's changes and deals (27 Dec 2026; draft, off until its steps are done) | `taager_changes`, `taager_places`, `brain_deals` (migrations `20261231120000`-`122000`), `_shared/brain/deal-list.ts`, `_shared/learn/after-sync.ts`; tested by `scripts/taager-deals-sim.ts` and `scripts/taager-sync-qa.cjs`; steps in `docs/handoff/TAAGER-DEALS-2026-12-27.md` |
