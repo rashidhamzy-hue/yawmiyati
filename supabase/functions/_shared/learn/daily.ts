@@ -527,9 +527,11 @@ export async function proposeStandingOffers(db: Db, market: Market, m: MarketFac
     ...(p.free_delivery ? [{ kind: "free_delivery", price_minor: p.free_delivery.threshold_minor }] : []),
   ];
   if (!save) return { summary: `${rows.length} worked out (dry run, nothing saved)`, rows, saved: 0, note };
+  // Their addresses are read by themselves: `state` stops at the API's 1,000 rows, and Saudi Arabia has 3,000 offers (29 Dec 2026: every pair came
+  // off and went back on each night, because none of them was in the part that arrived).
   // Themed sets, and pairs that are not among tonight's best, come off: never more pairs than pairs.ts allows.
   const live = (await db.rpc<{ id: string; title: string | null; theme: string | null; pieces: string[] }[]>("brain_live_sets", { p_store: market })) ?? [];
-  const tonight = new Set(p.bundles.map((b) => b.slug)), slugs = new Map((Array.isArray(state) ? state : []).filter((o) => o.kind === "bundle" && o.id).map((o) => [o.id!, o.slug ?? ""]));
+  const tonight = new Set(p.bundles.map((b) => b.slug)), slugs = new Map((live.length ? await db.select<{ id: string; slug: string | null }>("store_offers", `select=id,slug&store_code=eq.${market}&kind=eq.bundle&status=in.(approved,proposed)&limit=1000`) : []).map((o) => [o.id, o.slug ?? ""]));
   const off = (Array.isArray(live) ? live : []).filter((x) => x.theme !== "pair" || !tonight.has(slugs.get(x.id) ?? ""));
   const retired = off.length ? Number(await db.rpc<number>("brain_offers_retire", { p_store: market, p_ids: off.map((x) => x.id), p_why: "not among the store's pairs at Taager's second-product price" })) || 0 : 0;
   // The database follows the code switch, and a live quantity deal that is not a step of today's ladder comes off (4 and 5

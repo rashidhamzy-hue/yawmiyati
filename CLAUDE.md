@@ -198,8 +198,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - Database changes are migrations in `supabase/migrations/`, merged, then applied with the **Staging SQL** workflow
   (a Claude session cannot write to the database directly). A migration that code depends on is applied before that
   code runs; a scheduled job is switched on only after its code is deployed.
-- The nightly loop has 150 seconds a store. Its heavy reads go through `store_read_once` (`_shared/learn/read-once.ts`), which works out costs and offers once; a check that finds no time is a red line
-  (`LATE_CHECKS_MS`) and the brief is saved. Never run Lighthouse, a live check or a Staging SQL test beside a nightly run or a rerun: every read then takes twice as long.
+- The nightly loop is two calls a store, 150 seconds each: prices, offers, audit and brief (`runDaily`), then the store's checks (`runDailyChecks`), which wait for the store's rebuild and add their
+  lines to the same health record; until they are back it is red. Heavy reads go through `store_read_once` (`_shared/learn/read-once.ts`). An API answer that lists rows stops at 1,000: read one jsonb value or filter. Never run Lighthouse, a live check or a Staging SQL test beside a nightly run or a rerun: every read then takes twice as long.
 - Supabase refuses an UPDATE or DELETE without WHERE on every API connection. The practice copy does too (`scripts/local-db/safeupdate.c`), `scripts/check-function-where.py`
   finds them in any function, and what only happens on an API connection is proven on the real database with Staging SQL, kind `proof` (a `*_proof` function that undoes itself).
 - Edit a live page only through `brain_revise_page_core(store, listing, content)`; retire a product only with
