@@ -2,6 +2,7 @@
 // the loop goes on. The loop spends no AI money: it re-prices from the dated shop-price cache and works on counts.
 // It never publishes, never approves, never switches a flag. What it may do by itself is hide a product whose
 // finished orders are mostly refused (reversible in /admin) and file proposals for the owner.
+import { readOnce } from "./read-once.ts";
 import { basePrice, feeShown, styleBelow } from "../pricing/delivered.ts";
 import { deliveredOn } from "../pricing/switch.ts";
 import { chooseFlexible, savedLevel, type LevelAnswer, type LevelCase } from "../pricing/profit-level.ts";
@@ -212,13 +213,16 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   // 7a0. The market checks (store_market_verdicts): too dear goes last and is never promoted; back as soon as the price comes close.
   await attempt("market_verdicts", async () => { steps.market_verdicts = await d.db.rpc("store_market_apply", { p_store: d.market }); }, undefined);
   // 7a1. Taager's own bundles, ranked for the next publishing session. Nothing is published here.
+  //      The deal list below reads the same costs and offers, so they are read together.
+  let dealReads: Awaited<ReturnType<typeof readOnce>> | undefined;
   await attempt("taager_bundles", async () => {
-    const rows = await d.db.rpc<BundleInput[]>("brain_bundle_inputs", { p_store: d.market });
+    dealReads = await readOnce(d.db, d.market, ["brain_bundle_inputs", "brain_deal_inputs", "brain_daily_offer_inputs"]);
+    const rows = dealReads.brain_bundle_inputs as BundleInput[] | null;
     steps.taager_bundles = await d.db.rpc("brain_bundle_queue_save", { p_store: d.market, p_rows: rankBundles(Array.isArray(rows) ? rows : [], m, { now }) });
   }, undefined);
 
   // 7a. The deal list (brain/deal-list.ts): what to push today, best first. The daily offers below read it.
-  await attempt("deal_list", async () => { const r = await saveDealList(d.db, d.market, m, now); steps.deal_list = `${r.listed} of ${r.of} products`; }, undefined);
+  await attempt("deal_list", async () => { const r = await saveDealList(d.db, d.market, m, now, dealReads); steps.deal_list = `${r.listed} of ${r.of} products`; }, undefined);
 
   // 7b. Daily offers: measure yesterday's, propose tomorrow's (8-12 from real economics; fewer when fewer are real, never padded).
   //     They go live at midnight in the market's own time zone: those passing every check by the rules, the rest after "Approve all".
@@ -417,7 +421,7 @@ export async function auditPlanningBps(db: Pick<Db, "select">, market: string, m
 
 /** The price audit over every live product, with the pricing rules themselves (brain/price-audit.ts). Saved unless `save` is false. */
 export async function runPriceAudit(db: Db, market: Market, m: MarketFacts, now: number, save = true): Promise<AuditResult> {
-  const inp = (await db.rpc<Partial<AuditInput> | null>("price_audit_input_core", { p_store: market })) ?? {};
+  const inp = ((await readOnce(db, market, ["price_audit_input_core"])).price_audit_input_core as Partial<AuditInput> | null) ?? {};
   const arr = <T>(v: unknown): T[] => (Array.isArray(v) ? v as T[] : []);
   // The audit judges prices with the same delivery rate the re-price used to set them (14 Dec 2026: Egypt's audit
   // used the market default while the nightly re-price used the planning rate from the latest build, so two prices set

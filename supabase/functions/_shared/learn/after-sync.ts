@@ -2,6 +2,7 @@
 // The database hides a product the moment its new cost, limits or contents no longer fit (brain_listing_state); this run then
 // finds the new price, offers and deals by the same rules as the nightly loop, so nothing waits for the night.
 // Each finished step is written down: a run that dies is taken up again where it stopped.
+import { readOnce } from "./read-once.ts";
 import type { Db } from "../brain/db.ts";
 import type { Market, MarketFacts } from "../brain/markets.ts";
 import { rankDeals, type DealInput } from "../brain/deal-list.ts";
@@ -9,9 +10,9 @@ import { proposeDailyOffers, withPlanningCost, type DailyFacts, type DailyInputs
 import { applyRepriceRules, auditPlanningBps, proposeReprices, proposeStandingOffers, runPriceAudit, topUpDailyToday } from "./daily.ts";
 
 /** The store's deal list, worked out and saved. Also a step of the nightly loop, before the daily offers. */
-export async function saveDealList(db: Pick<Db, "rpc">, market: Market, m: MarketFacts, now: number): Promise<{ listed: number; of: number }> {
-  const rows = (await db.rpc<DealInput[]>("brain_deal_inputs", { p_store: market })) ?? [];
-  const facts = (await db.rpc<{ facts?: DailyFacts } | null>("brain_daily_offer_inputs", { p_store: market }))?.facts;
+export async function saveDealList(db: Pick<Db, "rpc">, market: Market, m: MarketFacts, now: number, read?: Awaited<ReturnType<typeof readOnce>>): Promise<{ listed: number; of: number }> {
+  const r = read ?? await readOnce(db, market, ["brain_deal_inputs", "brain_daily_offer_inputs"]);
+  const rows = (r.brain_deal_inputs as DealInput[] | null) ?? [], facts = (r.brain_daily_offer_inputs as { facts?: DailyFacts } | null)?.facts;
   if (!facts) return { listed: 0, of: rows.length };
   const listed = Number(await db.rpc<number>("brain_deals_save", { p_store: market, p_rows: rankDeals(rows, m, facts, now).slice(0, 5000) })) || 0;
   return { listed, of: rows.length };
