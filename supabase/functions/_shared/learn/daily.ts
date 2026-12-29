@@ -35,7 +35,7 @@ export type DailyDeps = {
   db: Db; market: Market; now?: () => number; fetchImpl?: typeof fetch;
   woo: WooOrderCreds | null; posthog: PosthogEnv | null; phoneHashKey: string | null; dialingCode: string;
   /** The brain's AI key, used only to refresh stale shop prices inside the daily cap. Absent = that step is skipped. */
-  anthropicKey?: string | null; timeBudgetMs?: number;
+  anthropicKey?: string | null; timeBudgetMs?: number; /** Tests only: see LATE_CHECKS_MS. */ lateChecksMs?: number;
   /** FIXTURE ONLY: orders to use instead of the WooCommerce connection. Set only by tests and the local fixture flag. */
   fixtureOrders?: unknown[] | null;
 };
@@ -44,6 +44,7 @@ type Listing = { listing_id: string; sku: string; slug: string; title: string; c
   cost_minor: number | null; floor_minor: number | null; pricing: Record<string, unknown>; has_video: boolean; synced_at: string | null; not_featured?: boolean };
 type Window = { listing_id: string; slug: string; title: string; visible: boolean; hidden_reason: string | null; price_minor: number; cost_minor: number | null; floor_minor: number | null; cheapest_minor: number | null; median_minor: number | null; counts: ProductCounts };
 const NEW_PER_DAY = 5, WINDOW_DAYS = 14;
+/** The function lives 150 s; the brief after the last check needs a few of them. */ const LATE_CHECKS_MS = 130_000;
 /** Store-check findings that clear by themselves (nothing for the owner or Claude to do). Same list as /admin's StoreCheck. */
 export const SELF_HEALING = new Set(["hidden_out_of_stock"]);
 export const isSelfHealing = (problems: unknown): boolean => Array.isArray(problems) && problems.length > 0 && problems.every((k) => SELF_HEALING.has(String(k)));
@@ -68,6 +69,13 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     try { const v = await fn(); steps[name] ??= "ok"; return v; } catch (e) { steps[name] = "failed: " + String(e).slice(0, 160); notes.push(`${name} failed (${String(e).slice(0, 120)}); the rest of the brief is unaffected.`); return fallback; }
     finally { took[name] = Date.now() - from; }
   };
+  /** The checks at the end stop waiting LATE_CHECKS_MS after the start: the brief and the health record are always saved, with a red line for
+   *  a check that found no time (29 Dec 2026: a Saudi run was cut off at 150 s and left neither, so nobody would have seen it). */
+  const late = (name: string, fn: () => Promise<void>): Promise<void> => attempt(name, () => {
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const end = new Promise<never>((_, no) => { timer = setTimeout(() => no(new Error("no time left tonight")), Math.max(0, (d.lateChecksMs ?? LATE_CHECKS_MS) - (Date.now() - loopStarted))); });
+    return Promise.race([fn(), end]).finally(() => clearTimeout(timer));
+  }, undefined);
   /** A read that starts now and is awaited later, side by side with other steps; its error waits for whoever awaits it. */
   const ahead = <T>(p: Promise<T>): (() => Promise<T>) => { const done = p.then((v) => ({ v }), (e: unknown) => ({ e })); return async () => { const x = await done; if ("e" in x) throw x.e; return x.v; }; };
   const settings = (await d.db.select<{ daily_budget_microusd: number; delivery_rate_bps: number | null; stock_max_age_hours: number; autopilot_enabled?: boolean; research_model?: string; max_searches_per_product?: number; content_model?: string; propose_new_products?: boolean }>("brain_settings", `select=daily_budget_microusd,delivery_rate_bps,stock_max_age_hours,autopilot_enabled,research_model,content_model,max_searches_per_product,propose_new_products&store_code=eq.${d.market}`))[0]
@@ -228,7 +236,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   //     They go live at midnight in the market's own time zone: those passing every check by the rules, the rest after "Approve all".
   let dailyOffers: DailyOffersBrief | null = null;
   await attempt("daily_offers", async () => {
-    const inp = await d.db.rpc<DailyInputs & { yesterday?: { day: string; starts_at: string; ends_at: string; slugs: string[] } }>("brain_daily_offer_inputs", { p_store: d.market });
+    const inp = (await readOnce(d.db, d.market, ["brain_daily_offer_inputs"])).brain_daily_offer_inputs as (DailyInputs & { yesterday?: { day: string; starts_at: string; ends_at: string; slugs: string[] } }) | null;
     if (!inp?.target?.day) { steps.daily_offers = "not available"; return; }
     const y = inp.yesterday;
     if (y && Array.isArray(y.slugs) && y.slugs.length) {
@@ -301,19 +309,19 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
 
   // 7c6. Background calls that died since yesterday (a timeout, a 5xx, a function out of resources): the scheduler
   //      only knows it SENT them, so their failures were invisible (session 8).
-  await attempt("background_calls", async () => {
+  await late("background_calls", async () => {
     const r = await d.db.rpc<{ calls?: number; failed?: number; by_status?: Record<string, number>; latest?: { at?: string; detail?: string } | null }>("background_call_failures", { p_hours: 24 });
     const failed = Number(r?.failed) || 0;
     steps.background_calls = failed ? `failed: ${failed} of ${Number(r?.calls) || 0}` : "ok";
     if (failed) notes.push(`${failed} background call(s) failed in the last 24 hours (${Object.entries(r?.by_status ?? {}).map(([k, n]) => `${n} x ${k}`).join(", ")}); latest: ${String(r?.latest?.detail ?? "").slice(0, 140)}`);
-  }, undefined);
+  });
 
   // Read ahead for step 7e: the two slowest reads of a large store run side by side.
   const twins = ahead(d.db.rpc<TwinCandidate[]>("store_twin_candidates", { p_store: d.market }));
 
   // 7d. The store check (the rules, over every product on the store): its summary goes into the brief's notes.
-  await attempt("store_check", async () => {
-    const c = await d.db.rpc<{ products?: { problems?: string[] }[]; products_on_store?: number; counts?: Record<string, number>; sections?: { category: string; visible: number; thin: boolean }[] }>("store_check_core", { p_store: d.market });
+  await late("store_check", async () => {
+    const c = (await readOnce(d.db, d.market, ["store_check_core"])).store_check_core as { products?: { problems?: string[] }[]; products_on_store?: number; counts?: Record<string, number>; sections?: { category: string; visible: number; thin: boolean }[] } | null;
     const all = Array.isArray(c?.products) ? c.products : [];
     // A product hidden only because Taager is out of stock needs nobody: it comes back by itself (7 Dec 2026).
     const selfHealing = all.filter((p) => isSelfHealing(p.problems)).length, flagged = all.length - selfHealing;
@@ -323,30 +331,30 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
       + (selfHealing ? ` ${selfHealing} hidden while out of stock at Taager (back by itself).` : ""));
     if (thin.length) notes.push(`Thin sections (under 12 products): ${thin.join(", ")}.`);
     steps.store_check = `${flagged} flagged`;
-  }, undefined);
+  });
 
   // 7e. Duplicates (session 13): pairs of shown products that look like one product and that no session has judged
   // to be different. One card per product: a session looks at each pair and retires one or records the verdict.
-  await attempt("duplicates", async () => {
+  await late("duplicates", async () => {
     const rows = await twins();
     const pairs = Array.isArray(rows) ? rows : [];
     steps.duplicates = `${pairs.length} pairs`;
     const note = duplicateNote(pairs);
     if (note) notes.push(note);
-  }, undefined);
+  });
 
   // 7f. Main pictures (session 13): a shown product whose first picture no session has approved against the standard
   // (docs/DESIGN-SYSTEM.md), and a product hidden for its picture that now has a new supplier photo to look at.
-  await attempt("main_pictures", async () => {
+  await late("main_pictures", async () => {
     const c = await d.db.rpc<PictureCheck>("store_picture_check", { p_store: d.market });
     steps.main_pictures = `${Number(c?.unapproved) || 0} unapproved, ${Number(c?.hidden_for_picture) || 0} hidden`;
     const note = pictureNote(c ?? {});
     if (note) notes.push(note);
-  }, undefined);
+  });
 
   // 7g. Integrity (session 13b): galleries and sections no session has looked at, a repeated photo, a page figure that
   // Taager's data does not give, a feminine form, a main picture that no longer loads. No model; about ten seconds.
-  await attempt("integrity", async () => {
+  await late("integrity", async () => {
     const sql = (await d.db.rpc<SqlIntegrity>("store_integrity_check", { p_store: d.market })) ?? {};
     let pages: PageIntegrity | null = null;
     try { pages = await pageIntegrity(); } catch { pages = null; }
@@ -354,17 +362,17 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
       + (pages ? `${pages.invented_figures} figures, ${pages.feminine} feminine, ${pages.broken_pictures} broken of ${pages.pictures_checked} pictures` : "pages not read");
     const note = integrityNote(sql, pages);
     if (note) notes.push(note);
-  }, undefined);
+  });
 
   // 7h. Amounts (session 14): every price, sale, crossed-out price, deal, set, free-delivery threshold and daily offer a
   // page shows must be a whole positive amount that makes sense (a deal cheaper than its pieces, a sale under the price).
   // Sentry YAWMIYATI-STOREFRONT-3/5 (8-11 Dec 2026): one amount the page could not show took the whole page down.
-  await attempt("amounts", async () => {
+  await late("amounts", async () => {
     const c = await d.db.rpc<{ problems?: number; examples?: { kind: string; slug: string | null; value: string | null }[] }>("store_amount_check", { p_store: d.market });
     const n = Number(c?.problems) || 0;
     steps.amounts = `${n} problems`;
     if (n) notes.push(`Amounts: ${n} price(s) a page cannot show (${(c?.examples ?? []).slice(0, 3).map((e) => `${e.kind} ${e.slug ?? ""}`.trim()).join("; ")}). Fix the data before the next build.`);
-  }, undefined);
+  });
 
   // 8. The brief.
   const spent = await attempt("spend", async () => Number(await d.db.rpc<number>("brain_spent_today", { p_store: d.market })) || 0, 0);

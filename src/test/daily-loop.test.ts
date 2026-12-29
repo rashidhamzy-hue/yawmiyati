@@ -103,6 +103,15 @@ describe("the brain's daily loop",()=>{
   await runDaily(deps(full.db));
   expect(full.calls.some(c=>c.fn==="brain_daily_offers_topup"||c.fn==="brain_daily_offer_inputs_day")).toBe(false);
  });
+ it("always saves the brief: a late check that finds no time is a red line, not a lost night (29 Dec 2026)",async()=>{
+  const A=listing("a","SKU-A"),{db,saved}=fakeDb({listings:[A],windows:[win(A)]} as never),health:any[]=[],ask=db.rpc.bind(db);
+  const slow={...db,insert:async(t:string,row:unknown)=>{if(t==="brain_health")health.push(row);return [];},
+   rpc:async(fn:string,args:any)=>fn==="store_check_core"?new Promise(()=>{}):ask(fn,args)} as unknown as Db;
+  const r=await runDaily(deps(slow,{lateChecksMs:60}));
+  expect(r.steps["store_check"]).toMatch(/^failed: .*no time left/);
+  expect(saved.brief.health.notes.join(" ")).toMatch(/store_check failed/);
+  expect(health[0].ok).toBe(false);
+ });
  it("leaves a live step of the ladder alone and takes the old 4-piece deal off (26 Dec 2026)",async()=>{
   const A=listing("a","SKU-A");
   const offerInputs={facts:{taager_discounts_proven:false},listings:[{listing_id:"id-rack",slug:"rack",title:"رف",category:"organize",price_minor:9900,cost_minor:5000,floor_minor:6500,rank:1,tiers:[{quantity:2,price_minor:12000,cost_minor:9000},{quantity:3,price_minor:17500,cost_minor:13000}]}]};

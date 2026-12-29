@@ -21,9 +21,10 @@ export async function saveDealList(db: Pick<Db, "rpc">, market: Market, m: Marke
 /** Today topped up first when it is thin (the best deals sell now, not tomorrow), then tomorrow planned again from the new list. */
 export async function dailyAfterSync(db: Db, market: Market, m: MarketFacts): Promise<{ off: number; tomorrow: number; today: number }> {
   const off = Number(await db.rpc<number>("brain_daily_offers_after_sync", { p_store: market })) || 0;
-  const today = (await db.rpc<DailyInputs>("brain_daily_offer_inputs", { p_store: market }))?.today, top = today ? await topUpDailyToday(db, market, m, today) : null;
+  const inputs = async () => (await readOnce(db, market, ["brain_daily_offer_inputs"])).brain_daily_offer_inputs as DailyInputs | null;
+  const today = (await inputs())?.today, top = today ? await topUpDailyToday(db, market, m, today) : null;
   // Read again: what runs today is not offered tomorrow.
-  const inp = await db.rpc<DailyInputs>("brain_daily_offer_inputs", { p_store: market });
+  const inp = await inputs();
   if (!inp?.target?.day) return { off, tomorrow: 0, today: top?.had ?? 0 };
   await db.rpc("brain_daily_offers_save", { p_store: market, p_day: inp.target.day, p_proposals: proposeDailyOffers({ ...inp, facts: withPlanningCost(inp.facts, await auditPlanningBps(db, market, m), m), listings: Array.isArray(inp.listings) ? inp.listings : [] }, m) });
   const auto = await db.rpc<{ approved?: number }>("brain_daily_offers_autopilot", { p_store: market, p_day: inp.target.day });
