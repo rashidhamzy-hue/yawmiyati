@@ -126,6 +126,7 @@ Not between 03:15 and 04:05 UTC. Make a backup first.
 Be aware:
 - **Two solved products stay held**, for reasons that are not the picture (`docs/handoff/session-22/hold.json`): UAE 22829 (lipstick or eye shadow?) and Egypt 11828 (a TOTAL drill: proof that it is genuine).
 - **Products Taager does not offer for order now** come back as products, and the store shows them as not available until Taager has them again: among them Oman 20349 and Saudi 15012, 17227, 17313, 19410, 21189.
+- Egypt 12612 (jeans) is sold in blue and black: the new picture shows the blue pair and is for the blue sizes only.
 - Egypt 13427: the box in the photo carried a 24-month badge, which was removed. No warranty may be stated.
 - 66 orderable products first seen after 25 December were never judged. They go through the new process in the next product session.
 - 136 to 178 older products left out for their picture were already solved in session 22 and wait for Part G.
@@ -143,3 +144,8 @@ In the same section, "No passing supplier photo means the product is hidden" bec
 **`.github/workflows/commerce-checks.yml`:**
 - job `database`: add `picture-steps` to the list of SQL tests;
 - job `verify`: `python3 scripts/prep/use-picture-steps.py selftest`, and, after `pip install -q numpy pillow`, `python3 scripts/prep/picture-ladder.py selftest`.
+
+## 5. What was checked
+
+On the branch after `main` was merged in (pull request 856): build ok; all 96 SQL tests (95 of CI and `picture-steps`) passed on the practice database with every migration; the edge functions type-check; the test suite
+passed (six test files hit time limits when run side by side on a small machine and passed when run again with a longer limit). Not tested: the two migrations on the real database, and the real upload of the pictures.
