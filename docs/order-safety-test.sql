@@ -29,12 +29,16 @@ begin
  begin perform public.owner_order_safety_set('decide_unanswered', 'true'); ok := false; exception when insufficient_privilege then ok := true; end; if not ok then raise exception 'a stranger changes a rule'; end if;
  begin perform public.owner_refusals('sa'); ok := false; exception when insufficient_privilege then ok := true; end; if not ok then raise exception 'a stranger reads refusals'; end if;
  perform set_config('request.jwt.claim.sub', u::text, true); perform set_config('request.jwt.claims', jsonb_build_object('sub', u, 'role', 'authenticated')::text, true);
+ -- As delivered: the owner has switched some of these on since (29 Dec 2026). Taken back here, inside the test only.
+ update public.order_safety set robot_orders = false, robot_messages = false, decide_unanswered = false, robot_site_key = null where true;
  if public.public_robot_check() is not null or (public.owner_order_safety()->>'decide_unanswered')::boolean then raise exception 'something is on'; end if;
  begin perform public.owner_order_safety_set('robot_orders', 'true'); ok := false; exception when others then ok := true; end; if not ok then raise exception 'robot check without a key'; end if;
  perform public.owner_order_safety_set('robot_site_key', '0x4AAAAAAAtest'); perform public.owner_order_safety_set('robot_orders', 'true');
  if public.public_robot_check() <> '{"key":"0x4AAAAAAAtest","orders":true,"messages":false}' then raise exception 'robot check %', public.public_robot_check(); end if;
 
  -- 4. One id, one order, one sender.
+ -- On the real database ordering may open only when Taager's offers are confirmed: confirmed here, inside the test only.
+ update public.taager_offer_trust set state = 'confirmed' where store_code = 'sa';
  update public.stores set catalog_release_enabled = true, checkout_enabled = true where code = 'sa';
  res := public.order_begin('sa', e, ph, null, bk, null, q); if res->>'action' <> 'allow' then raise exception 'begin %', res; end if;
  if not coalesce((public.order_begin('sa', e, repeat('b', 64), null, bk, null, q)->>'conflict')::boolean, false) or not coalesce((public.order_begin('sa', e, ph, null, repeat('d', 64), null, q)->>'conflict')::boolean, false)
