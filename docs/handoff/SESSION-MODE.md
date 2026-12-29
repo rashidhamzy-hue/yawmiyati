@@ -129,18 +129,25 @@ with the smaller first, reason). The nightly run reports open pairs in the brief
 
 ## Main pictures after a wave (session 13, 11 Dec 2026)
 
-A page is published only when a photo meets the main-picture standard (`docs/DESIGN-SYSTEM.md`): helpers set `main`
-true for such photos only. After the wave, `select public.store_picture_check('<store>')` lists the new products as
+**Every product goes through the four picture steps by itself (owner, 29 Dec 2026, `docs/DESIGN-SYSTEM.md`).** Helpers set `main` true only for a photo that meets the standard and
+`honest` true for one that truthfully shows the product although it does not. A product with neither is not finished: `python3 scripts/prep/picture-ladder.py run <dossier.json> <dir>`
+tries every photo, Taager's video and a cleaning, and makes a sheet for each. Look at each sheet at full size. "Left out for its picture" needs what all four steps gave
+(`picture_steps`, checked by `prep.ts check`). A build that judges photos itself names such products in `summary.photo_screen.to_clean`. A step 4 product is published by the
+same action, not featured, and is shown only after a session approved its first picture (`extras.main_picture_ok`), like every other.
+
+Helpers set `main`
+true only for photos that meet the main-picture standard (`docs/DESIGN-SYSTEM.md`). After the wave, `select public.store_picture_check('<store>')` lists the new products as
 unapproved. Run `python3 scripts/picture-check.py check <first picture ids…>` on them (rule of 15 Dec 2026: it fails added
 text, a collage and a cut-off product and notes photos to upscale; a failed picture is not passed as it is), make contact
 sheets of their first pictures (`scripts/picture-sheets.sh`), look at each one, and write one
 migration in the shape of `20261214120000_s13_main_pictures_small_stores.sql`: `pass` records the approval, `swap`
-puts a passing gallery photo first, `hide` hides the product until Taager adds a passing photo. The check must then
+puts a passing gallery photo first, `hide` hides the product only when no photo is honest (else step 4).
+A product hidden for its picture comes back with `brain_restore_pictures(store, items)`. The check must then
 show 0 unapproved. Products listed under `hidden_with_new_photo` get the same look.
 
 ## Picture studio (session 16, 13 Dec 2026)
 
-A product whose supplier photos all fail the main-picture standard is not dropped before the studio has tried.
+A product whose supplier photos all fail the main-picture standard is not dropped before the studio has tried, and after that it is sold with its best honest photo (step 4).
 1. Sheets: `python3 scripts/picture-studio.py sheet <dir> <photo ids…>` per product (OMP_NUM_THREADS=2, about 1.5 s a
    photo; photos are cached outside the repository). For a wave: the picks whose `content.pictures.main_ok` is false
    (held at publish), and every product hidden with `paused.kind = "main_picture"`.

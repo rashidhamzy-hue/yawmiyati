@@ -41,6 +41,8 @@ for r in rows:
     elif p: r.update({k: p[k] for k in ("price_minor", "not_featured", "why", "singles_only") if k in p})
     if r["decision"] == "in" and r.pop("off_shelves", None):  # set by hand in the results: a product that may be sold but not shown on shelves
         r["not_featured"] = True; r["why"] = [*(r.get("why") or []), "off_shelves"]
+    if r["decision"] == "in" and r["picture"].get("step") == 4:  # the best honest photo (picture-steps.ts): sold, never featured
+        r["not_featured"] = True; r["why"] = [w for w in r.get("why") or [] if w != "weak_main_picture"] + ["weak_main_picture"]
     if r["decision"] == "in":
         q = r["picture"]["parts"]
         if len(q) == 1 and q[0].get("n", 1) == 1 and q[0]["photo"] in seen: print("SAME PHOTO as", seen[q[0]["photo"]], r["id"])

@@ -62,7 +62,8 @@ select c.product_id, left(c.name, 70) as name, l.prefilter_score, coalesce(l.rea
    -- photo, or a 'no_lead_photo' exclusion, is held again.
    and not exists (select 1 from public.market_research_cache m where m.store_code = c.market and m.sku = c.sku and m.shops > 0)
    -- A product whose photos all failed the main-picture check before is picked again (session 16): the picture studio
-   -- (scripts/picture-studio.py) tries it after the build; only a product the studio also fails stays out.
+   -- (scripts/picture-studio.py) tries it after the build; a product the studio also fails
+   -- is sold with its best honest photo and never featured (the four picture steps, docs/DESIGN-SYSTEM.md).
    -- No fashion, phones or drones (the build would kill them anyway).
    and c.name !~* '(عباي|فستان|قميص|بنطال|بنطلون|جاكيت|بيجام|حجاب|طرح[ةه]|حذاء|أحذية رياض|شبشب|صندل|حقيبة (يد|كتف|ظهر|خصر)|شنطة (يد|كتف|ظهر)|محفظ|سوار|أساور|قلاد|أقراط|مجوهرات|نظار(ة|ات) شمسي|ساعة (يد|نسائ|رجال)|مشد|كورسيه|مقاس (S|M|L|XL|[0-9]XL)|^(هاتف|جوال|موبايل|تابلت)|درون|drone)'
  -- On sale at Taager for two more days at least goes first (owner, 27 Dec 2026), if it passes the same rules.
