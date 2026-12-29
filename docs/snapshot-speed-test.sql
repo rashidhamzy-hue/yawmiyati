@@ -31,8 +31,13 @@ begin
     delete from public.snapshot_work_offers where store_code = v_s; delete from public.snapshot_work_daily where store_code = v_s;
     delete from public.snapshot_work_perks where store_code = v_s; delete from public.snapshot_work_quantity where store_code = v_s;
     o := o || jsonb_build_object('all', round(extract(epoch from clock_timestamp() - v_all) * 1000));
+    -- The real refresh, twice: what it needs beyond the steps above is writing the copy.
+    for i in 1..2 loop
+      t := clock_timestamp(); perform public.public_snapshot_refresh(v_s);
+      o := o || jsonb_build_object('refresh' || i, round(extract(epoch from clock_timestamp() - t) * 1000));
+    end loop;
     insert into speed values (v_s, o);
   end loop;
 end $$;
-select string_agg(store || ' ' || steps::text, ' ') as ms from speed;
+select string_agg(store || ' ' || (select string_agg(k || ' ' || v, ' ' order by v::numeric desc) from jsonb_each_text(steps) x(k, v) where v::numeric > 100), ' / ' order by store desc) as ms from speed;
 rollback;
