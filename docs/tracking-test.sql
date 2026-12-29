@@ -25,6 +25,8 @@ begin
  begin perform public.owner_tracking_set('ads', true); raise exception 'accepted'; exception when invalid_parameter_value then null; end;
  perform public.owner_tracking_set('tiktok', true); if not (public.public_tracking_settings()->>'tiktok')::boolean or not (public.owner_tracking_settings()->>'tiktok')::boolean then raise exception 'not switched'; end if; perform public.owner_tracking_set('tiktok', false);
  -- 3. A real order: off, what was kept before; on, also the first visit, the click ids and the consent. Never a phone, never an unknown id.
+ -- On the real database ordering may open only when Taager's offers are confirmed: confirmed here, inside the test only.
+ update public.taager_offer_trust set state = 'confirmed' where store_code = 'sa';
  update public.stores set checkout_enabled = true, catalog_release_enabled = true where code = 'sa';
  foreach k in array array['off', 'on', 'refused'] loop
   if k = 'on' then perform public.owner_tracking_set('order_source', true); end if; ev := gen_random_uuid();
