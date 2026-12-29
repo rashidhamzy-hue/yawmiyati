@@ -39,6 +39,20 @@ export function normalizePhone(market:MarketCode,raw:string):string|null{
  return "+"+code+d;
 }
 
+/**
+ * A second number (the form on the product page, optional) travels at the end of the address, the one field the courier
+ * reads and the store's database never keeps or reads back. Not in the note: the nightly order reader copies the note of
+ * a closed order into the database (learn/woo-orders.ts), and a phone number must never land there.
+ * The first number again adds nothing and is left out. The server takes 300 characters: a long address gives way, never the number.
+ */
+export function withSecondPhone(market:MarketCode,f:CodForm,second:string):CodForm{
+ const n=normalizePhone(market,second);
+ if(!n||n===normalizePhone(market,f.phone)||!f.address.trim())return f;
+ const tail="، "+chromeCopy(market).phone2InAddress(n);
+ return {...f,address:f.address.trim().slice(0,300-tail.length)+tail};
+}
+export const secondPhoneBad=(market:MarketCode,second:string):boolean=>!!second.trim()&&!normalizePhone(market,second);
+
 export function validateCod(market:MarketCode,f:CodForm):CodErrors{
  const e:CodErrors={},c=chromeCopy(market);
  const name=f.name.trim();

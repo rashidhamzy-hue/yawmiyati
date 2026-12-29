@@ -55,15 +55,17 @@ export const FACT_ICON={payment:Banknote,delivery:Truck,call:PhoneCall,returns:R
  * already says is left out of it. The fee and the free-delivery amount stand under the price and are not said here. One
  * link, in its own words, goes to the store's full policy. Every line is the dictionary's own (customer-service-copy.ts).
  */
-export function DoorFacts({market}:{market:MarketCode}){
+/** `oneStep`: the page holds the order form (one-step-order.ts). Cash on delivery stands under the price and the country's own rule in the form, so the first row says what is left: the confirmation call. */
+export function DoorFacts({market,oneStep=false}:{market:MarketCode;oneStep?:boolean}){
  const service=customerServiceCopy[market],shop=shopCopy(market),pc=pageCopy(market);
- const rows=[
-  {id:"payment",label:service.paymentHeadingCash,lines:[shop.reassureCall,service.orderNote].filter(Boolean),more:[] as string[]},
+ const rows:{id:keyof typeof FACT_ICON;label:string;lines:string[];more:string[]}[]=[
+  oneStep?{id:"call",label:shop.confirmHeading,lines:[shop.reassureCall],more:[]}
+   :{id:"payment",label:service.paymentHeadingCash,lines:[shop.reassureCall,service.orderNote].filter(Boolean),more:[]},
   // The full sentence with its city split (owner, 26 Dec 2026), then that the fee is one for the order. A store without a
   // confirmed time has one sentence only: it stays where it is, and the row opens what is new.
   {id:"delivery",label:shop.delivery,lines:[service.deliveryShort||service.delivery],more:[service.deliveryShort?service.delivery:"",shop.deliveryOnceNote].filter(Boolean)},
   {id:"returns",label:service.returnsHeading,lines:[service.returnsShort],more:sentencesOf(service.returns).filter(s=>s!==service.orderNote)},
- ] as const;
+ ];
  return <section aria-label={shop.serviceFacts} data-service-facts="">
   <ul className="ym-card divide-y divide-border px-4 text-sm leading-6">{rows.map(({id,label,lines,more})=>{
    const Icon=FACT_ICON[id],body=lines.map(line=><span key={line} className="block text-muted-foreground" {...(line===service.orderNote?{"data-order-note":""}:{})}>{line}</span>);
