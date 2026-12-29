@@ -104,10 +104,10 @@ describe("the brain's daily loop",()=>{
   expect(full.calls.some(c=>c.fn==="brain_daily_offers_topup"||c.fn==="brain_daily_offer_inputs_day")).toBe(false);
  });
  it("leaves the store's checks to a second call, which joins the same brief and the same health record (29 Dec 2026)",async()=>{
-  const A=listing("a","SKU-A"),{db,saved,calls}=fakeDb({listings:[A],windows:[win(A)]} as never),rows:any[]=[],read=db.select.bind(db),ask=db.rpc.bind(db);
+  const A=listing("a","SKU-A"),{db,saved,calls}=fakeDb({listings:[A],windows:[win(A)]} as never),rows:any[]=[],asked:string[]=[],waits:number[]=[],read=db.select.bind(db),ask=db.rpc.bind(db);
   const night={...db,insert:async(t:string,row:any)=>{if(t==="brain_health")rows.push({id:7,...row});return [];},
    patch:async(t:string,q:string,row:any)=>{expect([t,q]).toEqual(["brain_health","id=eq.7"]);Object.assign(rows[0],row);return [];},
-   select:async(t:string,q:string)=>t==="brain_health"?rows:t==="brain_briefs"?[{brief:saved.brief}]:read(t,q),
+   select:async(t:string,q:string)=>t==="public_snapshot_changes"?(asked.push(q),asked.length<3?[{id:1}]:[]):t==="brain_health"?rows:t==="brain_briefs"?[{brief:saved.brief}]:read(t,q),
    rpc:async(fn:string,args:any)=>{if(fn!=="brain_brief_merge")return ask(fn,args);Object.assign(saved.brief,args.p_patch);return true;}} as unknown as Db;
   const names=()=>rows[0].results.map((x:{name:string})=>x.name),checks=["background_calls","store_check","duplicates","main_pictures","integrity","amounts"].map(x=>"nightly "+x);
   const first=await runDaily(deps(night,{checksLater:true}));
@@ -116,7 +116,9 @@ describe("the brain's daily loop",()=>{
   expect(rows[0].ok).toBe(false); // red until the second call is back
   expect(names()).toContain("nightly checks");
   const before=saved.brief.health.notes.length;
-  const steps=await runDailyChecks({db:night,market:"sa"} as never,first.day);
+  const steps=await runDailyChecks({db:night,market:"sa",pause:async(ms:number)=>{waits.push(ms);expect(calls.some(c=>c.fn==="store_check_core")).toBe(false);}} as never,first.day);
+  expect(waits).toEqual([5000,5000]); // the store's copy is rebuilt first
+  expect(asked[0]).toContain("store_code.eq.sa");
   expect(Object.keys(steps).sort()).toEqual(checks.map(x=>x.slice(8)).sort());
   expect(names()).toEqual(expect.arrayContaining([...checks,"nightly price_audit"]));
   expect(names()).not.toContain("nightly checks");
