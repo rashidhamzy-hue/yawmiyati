@@ -11,6 +11,8 @@ begin
  end loop;
  select user_id into u from public.dashboard_members where store_code = 'sa' limit 1; insert into public.dashboard_members(user_id, store_code) select u, s.code from public.stores s on conflict do nothing;
  perform set_config('request.jwt.claims', jsonb_build_object('sub', u, 'role', 'authenticated')::text, true); perform set_config('request.jwt.claim.sub', u::text, true);
+ -- The real store has had a full Taager sync, and what it did not bring counts as gone: set aside here, inside the test only.
+ update public.taager_sync_batches set is_full = false where market in ('sa', 'iq');
  update public.stores set checkout_enabled = false, catalog_release_enabled = false where true;
  delete from public.owner_channel_problems where true; delete from public.owner_channel_outbox where true; delete from public.owner_channel_shown where true;
  -- The real database has the owner's account linked: taken off here, inside the test only.
