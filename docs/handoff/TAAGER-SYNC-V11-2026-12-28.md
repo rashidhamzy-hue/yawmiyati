@@ -1,4 +1,9 @@
-# Taager Sync v12 and Taager Add All v9 (28 December 2026)
+# Taager Sync v13 and Taager Add All v9 (28 and 29 December 2026)
+
+**v13 (29 December)**: anything the owner page could not store makes the box red ("Not stored", with the name of the list) and the file is sent once
+more at the end; v12 said "Everything is complete" although all six Saudi lists were missing. The database stores each list on its own, allows
+5,000 products in one (`20261231194000_taager_lists_each.sql`), and "in sync with Taager" and the message after the sync say what is missing.
+A downloaded file that was imported before can be loaded again: only what is missing gets in, a newer reading always stays.
 
 **v12 (28 December, evening)** differs from v11 in one point: a list or category that comes back empty although it had products in the last 7 days is "not sure", never "complete", and what we held of it stays. In the owner's v11 test the UAE list "featured" was empty although v9 had read products there an hour before. A v11 file is still read.
 
@@ -73,7 +78,7 @@ The full list of field names comes with the test file: `fields` counts every nam
 
 1. Open the **new Sync code** (branch link in the pull request), press **Copy raw file**.
 2. In Chrome: Cmd+Shift+B, right-click **Taager sync** → **Edit** → empty the URL box → paste → **Save**. Do the same with the Add All code and **Taager add all**.
-3. Sign in to Taager, open `taager.com/sa/explore/products`, click **Taager sync**. The title must say **v12** (v11 while the Saudi test of 28 December still runs).
+3. Sign in to Taager, open `taager.com/sa/explore/products`, click **Taager sync**. The title must say **v13** (v11 while the Saudi test of 28 December still runs).
 4. Type `test`, press OK. Leave the tab open. The UAE is read completely, the others only their categories and first pages. Nothing is sent to the store.
 5. When it says "Finished", press **Download file** and give the file to Claude. If it asks to sign in, sign in in another tab and press **Continue**.
 6. To test continuing: close the tab during a `full` run of one country, open Taager again, click **Taager sync** and press OK.

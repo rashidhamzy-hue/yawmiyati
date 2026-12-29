@@ -8,11 +8,13 @@
            only a sub-category shows, special names, a sale hidden behind "second_placement", a quick run.
    short:  the main listing breaks off: a list larger than it is kept, nothing is called complete; a list that shrank is "not sure".
    broken: categories that only answer with a server error do not stop the run, and the country is not called complete.
+   stored: the owner page answers that a part was not stored: the box is red, names the part, and never says "Everything is complete"; the file is
+           sent once more at the end, and when everything is stored then, the box is green.
    test:   one small country completely, the others' categories and first pages, a file only.
    Run: node scripts/taager-sync-run-qa.cjs [part] */
 const {chromium}=require("playwright"),fs=require("node:fs"),path=require("node:path");
 const code=fs.readFileSync(path.join(__dirname,"../tools/taager/sync.bookmarklet.txt"),"utf8").replace(/^javascript:/,"");
-const PARTS=["login","signin","resume","cats","short","broken","test"],PART=process.argv[2];
+const PARTS=["login","signin","resume","cats","short","broken","stored","test"],PART=process.argv[2];
 if(!PART){Promise.all(PARTS.map(x=>new Promise(d=>require("node:child_process").spawn(process.execPath,[__filename,x],{stdio:"inherit"}).on("exit",d)))).then(c=>process.exit(c.some(Boolean)?1:0));return;}
 const bad=[],ok=(y,w,s)=>{if(!y)bad.push(w+(s===undefined?"":" "+JSON.stringify(s).slice(0,700)));};
 const C={SAU:"sa",ARE:"ae",OMN:"om",EGY:"eg",IRQ:"iq"},sku=(c,n)=>c.toUpperCase()+"P"+String(n).padStart(3,"0");
@@ -43,10 +45,11 @@ const html=p=>{const[,c,,,slug,id]=p.split("/"),lists=["best-seller","offers","d
  const get=u=>{const x=new XMLHttpRequest();x.open("GET","https://merchant.api.taager.com"+u);x.setRequestHeader("Authorization",${JSON.stringify(token())});x.setRequestHeader("taagerid","1");x.setRequestHeader("country","${Object.keys(C).find(k=>C[k]===c)}");x.send();};
  setInterval(()=>get("/api/ping"),300);setTimeout(()=>{get("/api/categories");${lists.includes(slug)?`get("/api/list?of=${slug}&page=1");`:""}},200);</script>`;};
 (async()=>{
- const Q=25,browser=await chromium.launch(),ctx=await browser.newContext({acceptDownloads:true});
+ const owner={no:0},Q=25,browser=await chromium.launch(),ctx=await browser.newContext({acceptDownloads:true});
  await ctx.addInitScript(([q,signin])=>{const o=window.setTimeout;window.setTimeout=(f,t,...a)=>o(f,(t||0)/q,...a);const B=window.Blob;window.Blob=function(p,x){return new B((p||[]).map(s=>typeof s==="string"?s.replace("e.data[1])","e.data[1]/"+q+")"):s),x);};const D=Date.now;const d0=D();Date.now=()=>(signin?d0+(D()-d0)*5:D())+(Number(window.top.__shift)||0);},[Q,PART==="signin"]);
  await ctx.route("**/*",async r=>{const req=r.request(),u=new URL(req.url()),cors={"access-control-allow-origin":"*","access-control-allow-headers":"*"};
   if(req.method()==="OPTIONS")return r.fulfill({status:204,headers:cors});
+  if(u.hostname==="yawmiyati-storefront-staging.rashid-hamzy.workers.dev")return r.fulfill({contentType:"text/html; charset=utf-8",body:`<!doctype html><script>addEventListener("message",e=>{if(e.data&&e.data.type==="ym-taager-sync"){const k=Number(localStorage.sent||0);localStorage.sent=k+1;e.source.postMessage(k<${owner.no}?{type:"ym-taager-ack",ok:false,error:"the products are in, but this part was not stored: Saudi Arabia: quantity discounts (too long)"}:{type:"ym-taager-ack",ok:true,message:"stored"},"*");}});</script>`});
   if(req.method()!=="GET")bad.push("something was sent to Taager: "+req.method()+" "+u.pathname);
   if(u.hostname==="taager.com"){if(renewOk){if(good>serial)serial=good;}return r.fulfill({contentType:"text/html; charset=utf-8",body:html(u.pathname)});}
   if(u.hostname!=="merchant.api.taager.com")return r.abort();
@@ -55,8 +58,8 @@ const html=p=>{const[,c,,,slug,id]=p.split("/"),lists=["best-seller","offers","d
   if(own)log.push({path:u.pathname+u.search,n,dead:n<good});
   if(n<good)return r.fulfill({status:401,json:{},headers:cors});
   const a=api(u,req.headers()["country"]);return r.fulfill({status:a.status||200,json:a.json||{},headers:cors});});
- let mode="full",which="sa",cont=true;const asked=[];
- const newTab=async()=>{const p=await ctx.newPage();p.on("dialog",d=>{asked.push(d.message());return d.type()==="confirm"?(/did not finish/.test(d.message())&&cont?d.accept():d.dismiss()):d.type()==="alert"?(bad.push("alert: "+d.message()),d.dismiss()):d.accept(/^Which/.test(d.message())?which:/^Mode/.test(d.message())?mode:"0");});p.on("pageerror",e=>bad.push("page error: "+e.message));return p;};
+ let mode="full",which="sa",cont=true,send=false;const asked=[];
+ const newTab=async()=>{const p=await ctx.newPage();p.on("dialog",d=>{asked.push(d.message());return d.type()==="confirm"?((/did not finish/.test(d.message())&&cont)||(/^Send results/.test(d.message())&&send)?d.accept():d.dismiss()):d.type()==="alert"?(bad.push("alert: "+d.message()),d.dismiss()):d.accept(/^Which/.test(d.message())?which:/^Mode/.test(d.message())?mode:"0");});p.on("pageerror",e=>bad.push("page error: "+e.message));return p;};
  const start=async p=>{await p.goto("https://taager.com/sa/explore/products");await p.evaluate(c=>{(0,eval)(c);},code);};
  const end=async(p,ms)=>{await p.locator("#ym-state").waitFor({timeout:ms||100000});const [d]=await Promise.all([p.waitForEvent("download"),p.getByRole("button",{name:"Download file"}).click()]);const text=fs.readFileSync(await d.path(),"utf8");ok(!/SECRET/.test(text),"no part of the login is in the file");return JSON.parse(text);};
  const head=(p,mk)=>p.locator(`#ym-result th[data-mk=${mk}]`),why=p=>p.locator("#ym-result ~ div").allInnerTexts();
@@ -131,6 +134,13 @@ const html=p=>{const[,c,,,slug,id]=p.split("/"),lists=["best-seller","offers","d
   // Six categories in a row that only answer with a server error: written down, and the run goes on by itself. (Taager itself is well.)
   for(const i of range(901,906))T.cats[i]={name:"Broken "+i,of:()=>false};T.count=20;T.hiddenFromMain.clear();hook=u=>Number(u.searchParams.get("categoryId"))>900?{status:500}:null;const y=await start(p).then(()=>end(p));
   ok(y.countries[0].errors.filter(e=>e.category>900&&e.status===500).length===6&&!y.countries[0].complete&&(await why(p)).some(x=>/6 categories were not read/.test(x)),"broken categories do not stop the run, and it is not called complete",y.countries[0].errors);
+ }else if(PART==="stored"){
+  send=true;T.count=20;T.hiddenFromMain.clear();owner.no=9;await start(p);await end(p);const said=await p.locator("#ym-state").innerText(),hd=head(p,"sa");
+  ok(/Not everything is complete/.test(said)&&await p.locator("#ym-state").evaluate(e=>e.style.color)==="rgb(192, 57, 43)","a part that was not stored makes the box red",said);
+  ok(await hd.getAttribute("data-ok")==="0"&&/Not stored/.test(await hd.innerText())&&(await why(p)).some(x=>/quantity discounts/.test(x)),"the country is red and the part is named",[await hd.innerText(),await why(p)]);
+  // Not stored the first time, stored when it is sent again at the end.
+  owner.no=1;const o=ctx.pages().find(x=>/workers\.dev/.test(x.url()));await o.evaluate(()=>localStorage.clear());await o.close();const q=await newTab();await start(q);await end(q);
+  ok(/Everything is complete/.test(await q.locator("#ym-state").innerText())&&await head(q,"sa").getAttribute("data-ok")==="1","stored at the second try: green",await q.locator("#ym-state").innerText());
  }else if(PART==="test"){
   mode="test";await start(p);const f=await end(p),by=Object.fromEntries(f.countries.map(x=>[x.market,x]));
   ok(f.mode==="test"&&f.countries.length===5&&by.ae.complete&&by.ae.counts.details===120,"one small country completely",by.ae&&by.ae.summary);

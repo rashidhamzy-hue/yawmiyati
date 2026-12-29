@@ -17,7 +17,7 @@ import { planningBaseBps, reviseFromReviews } from "../brain/runner.ts";
 import { fetchWooOrders, normalizeWooOrder, type WooOrderCreds } from "./woo-orders.ts";
 import { readOrderSite } from "./woo-site.ts";
 import { fetchDailyOfferStats, fetchDayFunnel, type PosthogEnv } from "./posthog.ts";
-import { proposeDailyOffers, type DailyInputs } from "../brain/daily-offers.ts";
+import { proposeDailyOffers, withPlanningCost, type DailyInputs } from "../brain/daily-offers.ts";
 import { proposeOffers, type OfferListing } from "../brain/offers.ts";
 import { setFitsTheme } from "../brain/bundles.ts";
 import { EMPTY_COUNTS, productVerdict, type ProductCounts } from "./scorecard.ts";
@@ -223,7 +223,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
       const seen = d.posthog ? await fetchDailyOfferStats(d.posthog, d.market, y.starts_at, y.ends_at, y.slugs, f).catch(() => null) : null;
       await d.db.rpc("daily_offer_stats_write", { p_store: d.market, p_day: y.day, p_views: seen?.views ?? 0, p_clicks: seen?.clicks ?? 0, p_add_to_cart: seen?.add_to_cart ?? 0 });
     }
-    const proposals = proposeDailyOffers({ ...inp, listings: Array.isArray(inp.listings) ? inp.listings : [] }, m);
+    const proposals = proposeDailyOffers({ ...inp, facts: withPlanningCost(inp.facts, await auditPlanningBps(d.db, d.market, m), m), listings: Array.isArray(inp.listings) ? inp.listings : [] }, m);
     await d.db.rpc("brain_daily_offers_save", { p_store: d.market, p_day: inp.target.day, p_proposals: proposals });
     // Offers that pass every check go live by the rules (brain_settings.daily_offers_by_rules, on unless the owner
     // switched it off; 4 Dec: a day nobody approved showed one lonely offer). The rest wait for the owner.
@@ -438,7 +438,7 @@ export async function topUpDailyToday(db: Db, market: Market, m: MarketFacts, to
   if (had >= DAILY_TOPUP_BELOW) return { had, proposed: 0, saved: 0, approved: null };
   const inp = await db.rpc<DailyInputs>("brain_daily_offer_inputs_day", { p_store: market, p_day: today });
   if (!inp?.target?.day) return { had, proposed: 0, saved: 0, approved: null };
-  const proposals = proposeDailyOffers({ ...inp, listings: Array.isArray(inp.listings) ? inp.listings : [] }, m);
+  const proposals = proposeDailyOffers({ ...inp, facts: withPlanningCost(inp.facts, await auditPlanningBps(db, market, m), m), listings: Array.isArray(inp.listings) ? inp.listings : [] }, m);
   const saved = proposals.length ? Number((await db.rpc<{ saved?: number }>("brain_daily_offers_topup", { p_store: market, p_proposals: proposals }))?.saved) || 0 : 0;
   const auto = await db.rpc<{ enabled?: boolean; approved?: number }>("brain_daily_offers_autopilot", { p_store: market, p_day: today });
   return { had, proposed: proposals.length, saved, approved: auto?.enabled === true ? Number(auto.approved) || 0 : null };

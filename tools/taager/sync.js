@@ -2,7 +2,7 @@
 if(window.__ymSync){alert('Yawmiyati sync is already running in this tab.');return;}
 window.__ymSync=1;
 /* v11 (28 Dec 2026, after the first real run of v9). What changed: the login is renewed by itself, everything read is kept in this browser so a stopped run continues, every category of every country is read and compared with the main listing, and a list says why it stopped. Only reads Taager: it never presses a request, order or add button. */
-const VERSION=12;
+const VERSION=13;
 const ADMIN='https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev/admin#taager-link';
 /* A tab in the background gets slow timers; a worker's do not. Where Taager's page forbids one, the ordinary timer is used. */
 let clock=null;const waits={};let waitN=0;
@@ -313,12 +313,14 @@ lists:Object.fromEntries(Object.keys(sections).map(k=>{const s=sections[k];retur
 b.summary=row;head='';
 return {block:b,sections,categories:{found,tree:treeFrom[mk]?'answers':'menus',complete:!!found&&!catBad.length&&!stopped&&!firstOnly,list:cOut},fields,row,sentIds:Object.keys(b.details)};};
 /* ---- the result */
+const good=r=>r.ok&&!/^not /.test(r.sent||'');
 const table=rows=>{const L=[['best_seller','Best sellers'],['featured','Featured'],['list:offers','Offers'],['list:discount-on-quantities','Quantity'],['list:second-in-placement','Second product'],['list:new-arrivals','New arrivals']],cell=(x,c)=>'<td style="border:1px solid #ccc;padding:3px 6px;'+(c||'')+'">'+x+'</td>';
 const line=(n,f)=>'<tr><th style="border:1px solid #ccc;padding:3px 6px;text-align:left;font-weight:600">'+n+'</th>'+rows.map(r=>cell(esc(f(r)))).join('')+'</tr>';
-return '<table id="ym-result" style="border-collapse:collapse;margin-top:8px;font-size:12px"><tr><th></th>'+rows.map(r=>'<th data-mk="'+r.mk+'" data-ok="'+(r.ok?1:0)+'" style="border:1px solid #ccc;padding:4px 6px;color:#fff;background:'+(r.ok?'#1f6f63':r.kind==='first pages'?'#777':'#c0392b')+'">'+NAME[r.mk]+'<br>'+(r.ok?'Complete':r.kind==='first pages'?'First pages only':'Not complete')+'</th>').join('')+'</tr>'
+return '<table id="ym-result" style="border-collapse:collapse;margin-top:8px;font-size:12px"><tr><th></th>'+rows.map(r=>'<th data-mk="'+r.mk+'" data-ok="'+(good(r)?1:0)+'" style="border:1px solid #ccc;padding:4px 6px;color:#fff;background:'+(good(r)?'#1f6f63':r.kind==='first pages'?'#777':'#c0392b')+'">'+NAME[r.mk]+'<br>'+(good(r)?'Complete':r.ok?'Not stored':r.kind==='first pages'?'First pages only':'Not complete')+'</th>').join('')+'</tr>'
 +line('Listed',r=>r.listed)+line('Added from categories and lists',r=>r.added)+line('Product pages',r=>r.details+' of '+r.products+(r.read_now?' ('+r.read_now+' now)':''))+line('Categories',r=>r.cats_read+' read of '+r.cats+' found')+line('Sales',r=>r.sales)+line('Second-product prices',r=>r.second)+line('Call prices',r=>r.confirm)+line('Bundles',r=>r.bundles)
 +L.map(x=>line(x[1],r=>r.lists[x[0]]===undefined?'not read':r.lists[x[0]])).join('')+line('Other lists',r=>Object.keys(r.lists).filter(k=>!L.some(x=>x[0]===k)).length)+line('Unexplained products',r=>r.odd)+line('Errors',r=>r.errors)+line('Time',r=>dur(r.ms))+line('Sent',r=>r.sent||'')+'</table>'
-+rows.filter(r=>r.why.length&&r.kind!=='first pages').map(r=>'<div style="color:#c0392b;margin-top:4px"><b>'+NAME[r.mk]+':</b> '+r.why.map(esc).join('; ')+'.</div>').join('');};
++rows.filter(r=>r.why.length&&r.kind!=='first pages').map(r=>'<div style="color:#c0392b;margin-top:4px"><b>'+NAME[r.mk]+':</b> '+r.why.map(esc).join('; ')+'.</div>').join('')
++rows.filter(r=>/^not /.test(r.sent||'')).map(r=>'<div style="color:#c0392b;margin-top:4px"><b>'+NAME[r.mk]+':</b> '+esc(r.sent)+'</div>').join('');};
 let master=null;const stamp=()=>new Date().toISOString().slice(0,16).replace(/[:T]/g,'-');
 const offerFile=()=>{const name='taager-sync-'+(mode==='test'?'test':master.countries.length===1?master.countries[0].market:'all')+'-'+stamp()+'.json';dl.style.display='inline-block';dl.onclick=async()=>{const parts=['{'+Object.keys(master).filter(k=>k!=='countries').map(k=>JSON.stringify(k)+':'+JSON.stringify(master[k])).join(',')+',"countries":['];master.countries.forEach((c,i)=>parts.push((i?',':'')+JSON.stringify(c)));parts.push(']}');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(parts,{type:'application/json'}));a.download=name;document.body.appendChild(a);a.click();a.remove();if(mode!=='test')for(const c of master.countries)await markSent(c.market,Object.keys(c.details));};};
 const markSent=async(mk,pids)=>{const rows=[];for(const p of pids){const r=await read('seen',mk+':'+p);if(r&&!r.sent)rows.push(['seen',mk+':'+p,Object.assign({},r,{sent:1})]);}if(rows.length)await put(rows);};
@@ -328,7 +330,7 @@ if(!admin||admin.closed)return {ok:false,text:'not sent: the owner page is close
 lastAck=null;
 for(let i=0;i<30&&!lastAck&&!quit;i++){show('Sending to the owner page. Keep it open and signed in, with Live link on.');try{admin.postMessage({type:'ym-taager-sync',file},'https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev');}catch(e){}for(let j=0;j<60&&!lastAck&&!quit;j++)await S(500);}
 if(!lastAck)return {ok:false,text:'not sent: the owner page did not answer (signed in? Live link on?)'};
-return lastAck.ok?{ok:true,text:'yes',said:String(lastAck.message||'').slice(0,300)}:{ok:false,text:'not stored: '+String(lastAck.error||'unknown error').slice(0,200)};};
+return lastAck.ok?{ok:true,text:'yes',said:String(lastAck.message||'').slice(0,300)}:{ok:false,text:'not stored: '+String(lastAck.error||'unknown error').slice(0,600)};};
 let rows=[];
 do{
 stopped=false;master={source:'taager-merchant-sync',version:VERSION,created_at:new Date().toISOString(),mode,countries:[],sections:{},categories:{},places:{},pages:{},fields:{}};rows=[];const said=[],unsent=[];
@@ -345,7 +347,7 @@ if(job&&!stopped&&(r.row.sent==='yes'||!ansL)){job.done[mk]=r.row;job.at=Date.no
 for(const [r,file] of unsent){if(quit||(stopped&&(!admin||admin.closed)))break;const d=await deliver(file);r.row.sent=d.ok?'yes':d.text;if(d.ok){await markSent(r.row.mk,r.sentIds);said.push(d.said);if(job&&!stopped){job.done[r.row.mk]=r.row;saveJob(job);}}}
 if(job&&!stopped&&list.every(c=>job.done[c])){saveJob(null);job=null;}
 master.result=rows;head='';closeFrame('read');box.style.maxWidth='96vw';
-const all=!stopped&&rows.length===list.length&&rows.every(r=>r.ok);
+const all=!stopped&&rows.length===list.length&&rows.every(good);
 show('<b id="ym-state" style="color:'+(all||mode==='test'?'#1f6f63':'#c0392b')+'">'+(stopped?'Stopped. ':'Finished. ')+(mode==='test'?'Test: press Download file and send it to Claude.':all?'Everything is complete.':'Not everything is complete: see the red columns.')+'</b>'+(stopped&&mode==='full'?' Click Taager Sync again: it continues where it stopped.':'')+(renewals?'<br>Taager login renewed '+renewals+' times.':'')+table(rows)+(said.length?'<div style="margin-top:6px;font-size:12px">Stored by the owner page: '+said.map(esc).join(' | ')+'</div>':ansL?'':'<div style="margin-top:6px">Press Download file'+(mode==='test'?'.':', then upload it on the owner page.')+'</div>'));
 if(stopped||!every)break;
 const nextAt=Date.now()+every*3600000,tbl=txt.innerHTML;txt.insertAdjacentHTML('beforeend','<br>Automatic mode: next run at '+new Date(nextAt).toLocaleTimeString()+'. Keep this tab open.');
