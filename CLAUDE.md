@@ -41,7 +41,8 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Ads and free posts | Built, OFF, every amount empty (empty = no spending). `docs/handoff/ADS-SOCIAL-2026-12-28.md` |
 | Prices with delivery inside («شامل التوصيل») | OFF in every store: `supabase/functions/_shared/pricing/switch.ts`, rules and checklist in `docs/handoff/PRICING-V2.md` (owner, 26 Dec 2026) |
 | Taager discounts ("proven" switch) | OFF; from the 2 January change it decides re-pricing only |
-| Only Taager's offers (built 28 Dec 2026 for 2 Jan 2027) | Built, NOT live: `docs/handoff/TAAGER-ONLY-OFFERS-2027-01-02.md`, section 11, after the 29 December list |
+| Only Taager's offers | LIVE since 29 Dec 2026 (`docs/handoff/TAAGER-ONLY-OFFERS-2027-01-02.md`). NOT applied, and never without the owner's yes: the three files in `docs/handoff/after-2027-01-02/` |
+| Support cases, returns, refunds, the owner's desk | Merged 29 Dec 2026 (`docs/handoff/SUPPORT-2026-12-28.md`, section 6). The customer form decides whether the helper opens a case; the e-mail copy stays OFF |
 | Refresh every 20 minutes, migration `20261231160000_snapshot_timing_back.sql` | **ON HOLD, NOT APPLIED (owner, 29 Dec 2026, said again that evening).** The file is on main; never apply it without the owner's yes. An unchanged store is refreshed every 60 minutes; a change still shows within a minute or two. The faster refresh (`20261231200000_refresh_once.sql`) is live since 29 Dec (`docs/handoff/SESSION-24.md`, section 4) |
 
 To resume the paid API when the owner says so: jobs 4, 8, 9 on; `brain_settings.daily_budget_microusd` back to $10 per
@@ -88,6 +89,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   **general address** (masculine generic or neutral: «اطلب الآن», «يمكنك»), never the feminine one. Every customer
   word lives in the dictionaries (`src/lib/store/*-copy.ts`); the guard `scripts/check-market-dictionaries.ts` and the
   page checker (`parseContent`, `language-rules.ts`) fail dialect, spelling faults and a feminine form.
+  **The helper alone answers in each country's dialect (owner, 28 Dec 2026)**: only `assistant-dialect.ts`, still never feminine.
 - **Fashion** was closed from 10 to 25 Dec 2026 and is open again under rule 1 of 25 December (clothing only with Taager's sizes). `fashionCheck` in
   `selection.ts` still kills it in a build until it is changed.
 - **One card per product** (11 Dec): the same moulded product under another SKU, brand print or colour, or a bundle whose
@@ -196,6 +198,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - Database changes are migrations in `supabase/migrations/`, merged, then applied with the **Staging SQL** workflow
   (a Claude session cannot write to the database directly). A migration that code depends on is applied before that
   code runs; a scheduled job is switched on only after its code is deployed.
+- The nightly loop has 150 seconds a store. Its heavy reads go through `store_read_once` (`_shared/learn/read-once.ts`), which works out costs and offers once; a check that finds no time is a red line
+  (`LATE_CHECKS_MS`) and the brief is saved. Never run Lighthouse, a live check or a Staging SQL test beside a nightly run or a rerun: every read then takes twice as long.
 - Supabase refuses an UPDATE or DELETE without WHERE on every API connection. The practice copy does too (`scripts/local-db/safeupdate.c`), `scripts/check-function-where.py`
   finds them in any function, and what only happens on an API connection is proven on the real database with Staging SQL, kind `proof` (a `*_proof` function that undoes itself).
 - Edit a live page only through `brain_revise_page_core(store, listing, content)`; retire a product only with
@@ -248,6 +252,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Owner's Telegram bot and customer messages (27 Dec 2026) | `supabase/functions/_shared/channel/`, `yawmiyati-telegram`, `yawmiyati-message` (deployed by hand: workflow "Deploy owner channel functions"), migration `20261231110000`, `OwnerTelegram.tsx`, `CustomerMessageForm.tsx`, `message-copy.ts`; tested by `scripts/owner-channel-sim.ts`, pictures by `scripts/owner-channel-shots.cjs`; a new approval = one row in `owner_action_types` |
 | Taager's offers only (2 Jan 2027) | `_shared/brain/{pairs,taager-bundles}.ts`, `_shared/pricing/per-piece.ts` and `src/lib/store/piece-price.ts` (the only place for a price per piece or a saving), `PairRow.tsx`, migrations `20270102090000`-`094000`; counts `taager_offer_counts_report(store)`; bundles to prepare `brain_bundle_queue`; a proposed price is checked with `owner_price_check`; after any offer change run `scripts/basket-sim.ts` (no basket may lose) and `one-change-sim.ts`; prepared files in `docs/handoff/after-2027-01-02/` |
 | Ads and social media (28 Dec 2026): ad rule, money limits, tests, videos, posts | `_shared/pricing/ad-rule.ts`, `_shared/ads/`, `yawmiyati-ads` (deployed by hand: workflow "Deploy ads function"), migrations `20261231150000`-`159000`, `Owner{Ads,AdTables}.tsx`; after any change run `scripts/ads-month-sim.ts` (a pretend month: the limit is never passed); stops never wait for a price check: two clocks, `ads_tick` (stops) and `ads_checks` (prices, one store a minute), migration `20261231170000`, test `ads-stops-first`; Creatify steps in `docs/handoff/ADS-CREATIFY.md` |
+| Support cases, returns, refunds, the owner's desk (28 Dec 2026) | migration `20270103090000`, `support-flow.ts`, `assistant-{dialect,conversation}.ts`, `customer-language.ts`, `OwnerDesk.tsx`, `_shared/channel/cases.ts`; every order state, refund flow, Taager's open questions and steps in `docs/handoff/SUPPORT-2026-12-28.md`; after any change to the helper, orders or cases run `scripts/support-eval.ts` (315 talks, 0 untrue, 0 unsafe) and `scripts/order-journey-sim.ts` (100 pretend orders) |
 | Dollars the owner sees, and ad decisions | `reporting_rates` (Settings), never `MARKETS.perUsd`, which belongs to prices and floors |
 | Older owner page, unlinked fallback `/admin/details` | `src/routes/admin_.details.tsx`, the other files of `src/components/owner/` |
 | Taager's changes and deals (27 Dec 2026; draft, off until its steps are done) | `taager_changes`, `taager_places`, `brain_deals` (migrations `20261231120000`-`122000`), `_shared/brain/deal-list.ts`, `_shared/learn/after-sync.ts`; tested by `scripts/taager-deals-sim.ts` and `scripts/taager-sync-qa.cjs`; steps in `docs/handoff/TAAGER-DEALS-2026-12-27.md` |
