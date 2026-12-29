@@ -1,5 +1,7 @@
 -- store_read_once answers exactly what the functions themselves answer, and leaves nothing behind. Rollback only.
 -- The order of a list the function does not sort is not part of its answer, so lists are compared sorted, at every depth.
+-- Saudi Arabia, the largest store, has two files of its own (read-once-sa-audit, read-once-sa-offers): asked one by one there, the seven
+-- questions pass the two minutes the database API allows one request.
 begin;
 create function pg_temp.sorted(v jsonb) returns text language plpgsql as $$
 begin
@@ -11,7 +13,7 @@ do $$
 declare s text; q text; a jsonb; b jsonb;
   qs text[] := array['price_audit_input_core', 'brain_daily_offer_inputs', 'brain_deal_inputs', 'brain_bundle_inputs', 'brain_offer_inputs_core', 'brain_daily_offers_brief', 'store_check_core'];
 begin
-  foreach s in array array['ae', 'eg', 'sa'] loop
+  foreach s in array array['ae', 'eg', 'om', 'iq'] loop
     a := public.store_read_once(s, qs);
     if (select count(*) from jsonb_object_keys(a)) <> cardinality(qs) then raise exception 'READ ONCE FAILED: % answers for %', (select count(*) from jsonb_object_keys(a)), s; end if;
     if public.snapshot_building(s) then raise exception 'READ ONCE FAILED: % still builds', s; end if;
