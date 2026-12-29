@@ -25,9 +25,17 @@ ok "no artifact, cache or summary; secrets only as env; main only; the restore t
 echo "2. Which days"
 node --input-type=module -e "
 import {decide as d} from '$HERE/plan-gate.mjs';
-const days=(e,p)=>[0,1,2,3,4,5,6].filter(x=>d(e,p,x)).join('');
-if(days('schedule','pro')!=='0123456'||days('schedule','free')!=='14'||days('schedule',null)!=='14'||days('workflow_dispatch',null)!=='0123456')process.exit(1)" || bad "plan rule"
-ok "paid plan: daily; Free or unknown: Monday and Thursday; by hand: always"
+// Every day of 2027 and 2028 (a leap year), at the time the schedule runs and at both ends of the day.
+let n=0;
+for(let t=Date.UTC(2027,0,1);t<Date.UTC(2029,0,1);t+=864e5)for(const at of [0,19020e3,864e5-1]){
+ const x=new Date(t+at),iso=x.toISOString(),monthly=['01','15'].includes(iso.slice(8,10)),weekly=['Mon','Thu'].includes(x.toUTCString().slice(0,3));
+ for(const p of ['free',null])if(d('schedule',p,x)!==monthly)throw Error('free '+iso);
+ for(const p of ['pro','team','enterprise'])if(d('schedule',p,x)!==weekly)throw Error('paid '+iso);
+ for(const p of ['free','pro',null])if(d('workflow_dispatch',p,x)!==true)throw Error('by hand '+iso);
+ if(d('schedule','free',x))n++;
+}
+if(n!==24*2*3)throw Error('not twice a month')" || bad "plan rule"
+ok "Free or unknown plan: the 1st and the 15th; paid plan: Monday and Thursday; by hand: always"
 
 DBPW='CANARYdbpw%zz@x:9/Q'; export BACKUP_PASSPHRASE='CANARYpassphrase0123456789abcdef' R2_BACKUP_ACCESS_KEY_ID='CANARYkeyid' R2_BACKUP_SECRET_ACCESS_KEY='CANARYkeysecret'
 export BACKUP_SELFTEST=1 BACKUP_PROJECT=selftest BACKUP_SSLMODE=disable R2_BACKUP_ENDPOINT="http://127.0.0.1:$S3" SUPABASE_DB_URL="postgresql://postgres.selftest:$DBPW@127.0.0.1:$PORT/shop"
@@ -83,6 +91,11 @@ run "restore" 0 "RESTORE TEST PASSED." "$HERE/restore-test.sh"; sed 's/^/    | /
 grep -q "public.supplier_offers: 49 rows" "$T/out" || bad "row counts"
 NEW="$(grep dump.gpg <<<"$KEYS" | sort | tail -1)"; cp "$B/$NEW" "$T/stored"
 grep -qaE 'CANARY|PGDMP' "$T/stored" && bad "readable data in the stored file"; ok "nothing readable in the stored file"
+# Twice a month every older copy is past 14 days: only the rule of the 3 newest protects them.
+mkdir "$T/aside"; mv "$B"/* "$T/aside/"; for n in 60 45 30 16; do echo old >"$B/yawmiyati-$(D "$n").dump.gpg"; done
+run "a backup when every older copy is past 14 days" 0 "BACKUP DONE." "$HERE/dump.sh"
+LEFT="$(ls "$B")"; [ "$(wc -l <<<"$LEFT")" = 3 ] && grep -q "$(D 30 | cut -c1-8)" <<<"$LEFT" && grep -q "$(D 16 | cut -c1-8)" <<<"$LEFT" || bad "the 3 newest must stay"
+ok "copies of 60 and 45 days ago removed, the 3 newest kept (new, 16 and 30 days)"; rm "$B"/*; mv "$T/aside"/* "$B/"
 
 echo "5. Every failure stays silent about the reason's private part"
 u() { echo "postgresql://$1@127.0.0.1:$PORT/${2:-shop}"; }
