@@ -53,4 +53,4 @@ end $b$$q$;
   execute d;
 end $fix$;
 -- Every store's copy is renewed once with it, so the result can be compared with the copy made before.
-insert into public.public_snapshot_changes(soft, store_code) select false, code from public.stores where catalog_release_enabled;
+insert into public.public_snapshot_changes(soft, store_code) select true, code from public.stores where catalog_release_enabled;
