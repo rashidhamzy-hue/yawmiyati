@@ -4,6 +4,9 @@
 -- and velocity; the brain's picture order is applied at publish; anon reaches nothing private. (Sales with an end date,
 -- eligible products and delivery-included products are gone: docs/offer-system-test.sql.)
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; pub jsonb; pg jsonb; lst jsonb; inp jsonb; rep jsonb; st record;
   la uuid; lb uuid; lc uuid; ld uuid; sa text; oq uuid; os uuid; ofd uuid; odi uuid; obad uuid; ob uuid;

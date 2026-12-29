@@ -2,6 +2,9 @@
 -- Daily offers that pass every check go live by the rules (decided_via rules) unless the owner switched it off;
 -- offers with a problem still wait for the owner; only a member can flip the switch; the owner list shows it.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; pub jsonb; pg jsonb; lst jsonb; cat jsonb;
   la uuid; lb uuid; lc uuid; sb text; sc text; today date; tomorrow date; ok boolean; x jsonb;

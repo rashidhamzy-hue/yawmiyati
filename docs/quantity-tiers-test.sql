@@ -2,6 +2,9 @@
 -- Where Taager publishes a price for N pieces, that price is the floor for N pieces, and the offer must earn more than one single sale.
 -- A product with no Taager price for N pieces has no price for N pieces with us either (20270102092000_taager_only_offers.sql).
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; lst jsonb; lb uuid; lc uuid; o_good uuid; o_thin uuid; o_mat uuid;
   fin jsonb := '{"price":100,"originalPrice":60,"profit":40}';

@@ -14,7 +14,7 @@ The aim is to sell a product whenever it can be sold honestly. `earlier_decision
 - **Text and photos disagree**: follow the photos; leave out every figure that cannot be confirmed. If the photos plainly show one product, that is the product, whatever the text says.
   Missing sizes, power or material are not a reason to leave a product out: say what is visible and what arrives.
 - **Out** only for these, with the code:
-  `medicine` (a medicine, medicated or treatment cream or patch, supplement with claims, a product whose only use is a cure or slimming, anything needing a licence such as a medical measuring or treatment device);
+  `medicine` (a medicine, medicated or treatment cream or patch, supplement with claims, a product whose only use is a cure or slimming, anything needing a licence such as a medical measuring or treatment device; anything with hemp, hashish, cannabis or CBD);
   `weapon`; `character` (licensed character: Disney, Stitch, Labubu, superheroes…); `brand_copy` (shows or names a known brand without proof it is genuine, or copies a known brand's design or name so that a buyer could take it for that brand: Apple look-alikes, fake Bosch or DeWALT…; a small unknown brand printed on the product is fine);
   `duplicate` (exactly the same thing as another product in your dossier or one `on_store`: give `same_as`. A pack with its own SKU is NOT a duplicate, nor is a set);
   `picture` (every photo and video frame tried; no honest picture of what arrives can be made); `unknown_contents` (the buyer could not know what arrives);

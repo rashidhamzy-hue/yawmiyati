@@ -1,4 +1,4 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 25 Dec 2026, session 22)
+# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 29 Dec 2026, session 24)
 
 Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
 `yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
@@ -42,9 +42,12 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Prices with delivery inside («شامل التوصيل») | OFF in every store: `supabase/functions/_shared/pricing/switch.ts`, rules and checklist in `docs/handoff/PRICING-V2.md` (owner, 26 Dec 2026) |
 | Taager discounts ("proven" switch) | OFF; from the 2 January change it decides re-pricing only |
 | Only Taager's offers (built 28 Dec 2026 for 2 Jan 2027) | Built, NOT live: `docs/handoff/TAAGER-ONLY-OFFERS-2027-01-02.md`, section 11, after the 29 December list |
+| Refresh every 20 minutes, migration `20261231160000_snapshot_timing_back.sql` | **ON HOLD, NOT APPLIED (owner, 29 Dec 2026, said again that evening).** The file is on main; never apply it without the owner's yes. An unchanged store is refreshed every 60 minutes; a change still shows within a minute or two. The faster refresh (`20261231200000_refresh_once.sql`) is live since 29 Dec (`docs/handoff/SESSION-24.md`, section 4) |
 
 To resume the paid API when the owner says so: jobs 4, 8, 9 on; `brain_settings.daily_budget_microusd` back to $10 per
 store; `brain_budget.monthly_limit_microusd` to $60.
+
+- **Order of work (owner, 29 Dec 2026)**: first the merges (`docs/handoff/SESSION-24.md`, section 6), then lighter product builds, then the new products with "Taager add all". Iraq's dollar rate (1,515) must be decided before any ads in Iraq.
 
 ## 3. Rules that hold
 
@@ -118,6 +121,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   approved first picture (`brain_listing_unpause_guard`). No passing supplier photo means the product is
   hidden (`paused.kind = "main_picture"`). A session records the picture it approved in `extras.main_picture_ok`;
   `store_picture_check(store)` must show 0 unapproved.
+  The store itself refuses it (owner, 29 Dec 2026): a product whose first picture is not the approved one is hidden (`picture_not_approved`), however it comes back.
 - **Galleries, sections, page figures** (11 Dec, session 13b): a session records the gallery it looked at
   (`extras.gallery_ok`), the section it confirmed (`section_ok`) and figures read on the supplier's photos
   (`figures_ok`). `store_integrity_check(store)` and the nightly step `integrity` must show 0: no gallery or section
@@ -125,7 +129,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   A product more than 15% dearer at the door than an identical item, with no lower allowed price, is hidden
   (`paused.kind = "market_price"`). **For now (owner, 20 Dec 2026) the limit is 30% (1.30x), as in fill-week rule 1.**
 - Never sold (as of 25 Dec 2026): weapons, tobacco, drones, medicines, supplements with claims, anything that needs a licence, licensed characters, brand
-  look-alikes. Everything else on the older closed lists is open under rule 1 of 25 December.
+  look-alikes. Hemp, hashish, cannabis and CBD in any store, in Taager's text or ours (owner, 29 Dec 2026): `neverSoldPlant` (`selection.ts`) in a build, `never_sold_plant` in the
+  database on every publish and every sync; change both together. Everything else on the older closed lists is open under rule 1 of 25 December.
 - Sections: kids, home, kitchen, beauty, wellness, organize, cleaning, appliances, grooming, tools, car. A section is
   listed only when the store holds 3+ products in it.
   A section without its own photograph (`SECTION_OWN_PHOTO`) is pictured by its best-ranked product, never by another
@@ -191,6 +196,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - Database changes are migrations in `supabase/migrations/`, merged, then applied with the **Staging SQL** workflow
   (a Claude session cannot write to the database directly). A migration that code depends on is applied before that
   code runs; a scheduled job is switched on only after its code is deployed.
+- Supabase refuses an UPDATE or DELETE without WHERE on every API connection. The practice copy does too (`scripts/local-db/safeupdate.c`), `scripts/check-function-where.py`
+  finds them in any function, and what only happens on an API connection is proven on the real database with Staging SQL, kind `proof` (a `*_proof` function that undoes itself).
 - Edit a live page only through `brain_revise_page_core(store, listing, content)`; retire a product only with
   `brain_retire_listing(store, listings[], reason)`.
 - After every storefront deploy: workflow "Staging storefront QA (live)", then the Lighthouse staging audit.
@@ -240,11 +247,11 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Owner pages `/admin/analytics` and `/admin/products` (27 Dec 2026) | `src/components/owner/Owner{Analytics,Products,Shell,Switches}.tsx`, server code `supabase/functions/_shared/owner/` and `yawmiyati-owner` (deployed by hand: workflow "Deploy owner pages function"), migration `20261231090000`, checked by `scripts/owner-pages-qa.cjs`; log `docs/handoff/ADMIN-PAGES-2026-12-27.md` |
 | Owner's Telegram bot and customer messages (27 Dec 2026) | `supabase/functions/_shared/channel/`, `yawmiyati-telegram`, `yawmiyati-message` (deployed by hand: workflow "Deploy owner channel functions"), migration `20261231110000`, `OwnerTelegram.tsx`, `CustomerMessageForm.tsx`, `message-copy.ts`; tested by `scripts/owner-channel-sim.ts`, pictures by `scripts/owner-channel-shots.cjs`; a new approval = one row in `owner_action_types` |
 | Taager's offers only (2 Jan 2027) | `_shared/brain/{pairs,taager-bundles}.ts`, `_shared/pricing/per-piece.ts` and `src/lib/store/piece-price.ts` (the only place for a price per piece or a saving), `PairRow.tsx`, migrations `20270102090000`-`094000`; counts `taager_offer_counts_report(store)`; bundles to prepare `brain_bundle_queue`; a proposed price is checked with `owner_price_check`; after any offer change run `scripts/basket-sim.ts` (no basket may lose) and `one-change-sim.ts`; prepared files in `docs/handoff/after-2027-01-02/` |
-| Ads and social media (28 Dec 2026): ad rule, money limits, tests, videos, posts | `_shared/pricing/ad-rule.ts`, `_shared/ads/`, `yawmiyati-ads` (deployed by hand: workflow "Deploy ads function"), migrations `20261231150000`-`159000`, `Owner{Ads,AdTables}.tsx`; after any change run `scripts/ads-month-sim.ts` (a pretend month: the limit is never passed); Creatify steps in `docs/handoff/ADS-CREATIFY.md` |
+| Ads and social media (28 Dec 2026): ad rule, money limits, tests, videos, posts | `_shared/pricing/ad-rule.ts`, `_shared/ads/`, `yawmiyati-ads` (deployed by hand: workflow "Deploy ads function"), migrations `20261231150000`-`159000`, `Owner{Ads,AdTables}.tsx`; after any change run `scripts/ads-month-sim.ts` (a pretend month: the limit is never passed); stops never wait for a price check: two clocks, `ads_tick` (stops) and `ads_checks` (prices, one store a minute), migration `20261231170000`, test `ads-stops-first`; Creatify steps in `docs/handoff/ADS-CREATIFY.md` |
 | Dollars the owner sees, and ad decisions | `reporting_rates` (Settings), never `MARKETS.perUsd`, which belongs to prices and floors |
 | Older owner page, unlinked fallback `/admin/details` | `src/routes/admin_.details.tsx`, the other files of `src/components/owner/` |
 | Taager's changes and deals (27 Dec 2026; draft, off until its steps are done) | `taager_changes`, `taager_places`, `brain_deals` (migrations `20261231120000`-`122000`), `_shared/brain/deal-list.ts`, `_shared/learn/after-sync.ts`; tested by `scripts/taager-deals-sim.ts` and `scripts/taager-sync-qa.cjs`; steps in `docs/handoff/TAAGER-DEALS-2026-12-27.md` |
-| Taager bookmarklets (sync v12, add-all v9, 28 Dec 2026) | `tools/taager/` (after a change run `write-bookmarklets.sh`), `docs/handoff/TAAGER-SYNC-V11-2026-12-28.md` (every Taager field and who uses it), `TAAGER-BROWSER-SYNC.md`; tested by `scripts/taager-{sync-run,sync,add-all}-qa.cjs`; categories in `taager_categories`, last result in `taager_reads` |
+| Taager bookmarklets (sync v13, 29 Dec 2026; add-all v9) | `tools/taager/` (after a change run `write-bookmarklets.sh`), `docs/handoff/TAAGER-SYNC-V11-2026-12-28.md` (every Taager field and who uses it), `TAAGER-BROWSER-SYNC.md`; tested by `scripts/taager-{sync-run,sync,add-all}-qa.cjs`; categories in `taager_categories`, last result in `taager_reads` |
 | One change everywhere, bundle stock, "in sync with Taager" (28 Dec 2026) | migrations `20261231157000`-`159000`, `_shared/owner/in-sync.ts`, `public-edge.server.ts` (one version per store); after any change to prices, stock, copies or the sync run `bun scripts/one-change-sim.ts --table`; `docs/handoff/ONE-CHANGE-2026-12-28.md` (also every offer that is not Taager's) |
 | Connector sites | `tools/connector/`, `docs/handoff/CONNECTOR-SITES.md` |
 | Search, similar products, sub-sections | `src/lib/store/{smart-search,recommendations,sub-sections}.ts` |
@@ -252,7 +259,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database` |
-| Latest session handoffs | `docs/handoff/SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
+| Latest session handoffs | **`docs/handoff/SESSION-24.md`** (833 live, first full sync, everything still open), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
 | Orders by product (owner report) | `brain_order_report(store, days)`, `/admin` → "Orders by product" |
 | Ads: Pixel and Conversions API | `src/lib/analytics/`; the Pixel ID is public, the access token (`META_CAPI_TOKEN`) is a Cloudflare secret, never in the repo |
 | Section page sort, on-offer filter, paging | `src/lib/store/section-browse.ts`, `src/components/store/ApprovedCategoryProductGrid.tsx` |

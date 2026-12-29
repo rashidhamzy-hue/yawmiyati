@@ -5,6 +5,7 @@
 // owner's limits: on every platform, in total, for the day, for the month, and for the credit.
 //   bun scripts/ads-month-sim.ts [--out <file>]     --out also writes the messages and tables (JSON) for scripts/ads-shots.cjs
 import { SQL } from "bun";
+import { apiSql } from "./local-db/api-connection.ts";
 import { writeFileSync } from "node:fs";
 import { deliver, onTick as channelTick, onUpdate, type ChannelDeps, type Rpc, type Update } from "../supabase/functions/_shared/channel/bot.ts";
 import { outcome, type Pressed } from "../supabase/functions/_shared/channel/messages.ts";
@@ -17,7 +18,7 @@ import { languageFindings } from "../supabase/functions/_shared/brain/language-r
 
 const base = `postgres://postgres@127.0.0.1:${process.env.YAW_PGPORT ?? "54329"}/`, DB = "ads_month_sim", admin = new SQL(base + "postgres", { max: 1 });
 await admin.unsafe(`drop database if exists ${DB} with (force)`); for (let i = 0; ; i++) try { await admin.unsafe(`create database ${DB} template yawmiyati`); break; } catch (e) { if (i > 40) throw e; await Bun.sleep(500); }
-type Row = Record<string, any>; const db = new SQL(base + DB, { max: 8 }), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v as any) as Promise<Row[]>;
+type Row = Record<string, any>; const db = new SQL(base + DB, { max: 8 }), api = await apiSql(base + DB, 8), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v as any) as Promise<Row[]>;
 let checks = 0; const ok = (yes: unknown, what: string, seen?: unknown) => { checks++; if (!yes) { console.error("FAILED: " + what, seen === undefined ? "" : JSON.stringify(seen, null, 1).slice(0, 9000)); console.error([...took].sort((a, b) => b[1] - a[1]).slice(0, 8)); process.exit(1); } };
 
 // ---- the clock: the month starts tomorrow at 00:00 in Riyadh
@@ -28,12 +29,12 @@ const took = new Map<string, number>(); const rpcAs = (who: string | null): Rpc 
 const rpcRaw = (who: string | null): Rpc => async <T>(fn: string, args: Record<string, unknown>) => {
   const of = types.get(fn) ?? (() => { throw Error('no function ' + fn); })(), all: Row = { ...args, ...(of.has("p_now") ? { p_now: iso() } : {}) }, keys = Object.keys(all), v = keys.map((k) => (all[k] !== null && typeof all[k] === "object" ? JSON.stringify(all[k]) : all[k] === null || all[k] === undefined ? null : String(all[k])));
   const cast = (k: string, i: number) => { const t = of.get(k)!; return t.endsWith("[]") ? `(select coalesce(array_agg(x), '{}') from jsonb_array_elements_text($${i + 1}::text::jsonb) x)::${t}` : `$${i + 1}::text::${t}`; };
-  return db.begin(async (tx) => { await tx.unsafe("select set_config('sim.now', $1, true)", [iso()]); if (who) await tx.unsafe("select set_config('request.jwt.claim.sub', $1, true)", [who]); const r = await tx.unsafe(`select to_jsonb(public.${fn}(${keys.map((k, i) => `${k} => ${cast(k, i)}`).join(", ")}))::text as v`, v) as Row[]; return (r[0]?.v ? JSON.parse(r[0].v) : null) as T; }) as Promise<T>;
+  return api.begin(async (tx) => { await tx.unsafe("select set_config('sim.now', $1, true)", [iso()]); if (who) await tx.unsafe("select set_config('request.jwt.claim.sub', $1, true)", [who]); const r = await tx.unsafe(`select to_jsonb(public.${fn}(${keys.map((k, i) => `${k} => ${cast(k, i)}`).join(", ")}))::text as v`, v) as Row[]; return (r[0]?.v ? JSON.parse(r[0].v) : null) as T; }) as Promise<T>;
 };
 const rpc = rpcAs(null), refused = async (f: () => Promise<unknown>) => { try { await f(); return ""; } catch (e) { return String((e as Error).message); } };
 
 // The settings screen has no clock of its own to turn: in this copy it reads the pretend one.
-await sql(`do $do$ declare d text := pg_get_functiondef('public.owner_ads_set(text, text, text)'::regprocedure); begin if d not like '%ads_watch(now())%' then raise exception 'owner_ads_set changed'; end if; execute replace(d, 'now()', 'current_setting(''sim.now'')::timestamptz'); end $do$`);
+await sql(`do $do$ declare d text := pg_get_functiondef('public.owner_ads_set(text, text, text)'::regprocedure); begin if d not like '%ads_stops(now(), false)%' then raise exception 'owner_ads_set changed'; end if; execute replace(d, 'now()', 'current_setting(''sim.now'')::timestamptz'); end $do$`);
 
 // ---- the pretend platforms: one engine for both, greedy
 type Camp = { id: string; name: string; on: boolean; budget: number; cap: number; ends: number; spent: number; days: Map<string, number>; ad: boolean; channel: "snapchat" | "meta"; review: string };
@@ -169,6 +170,8 @@ for (const p of LIST) if (p.key !== "shelf") for (const o of p.key === "winner" 
 for (let i = 1; i <= 33; i++) await video(`${i % 3 === 0 ? "reel" + i : "tip" + i}-sa-reel-a-v1`, i % 3 === 0 ? LIST.find((x) => x.key === (i % 2 ? "winner" : "shelf"))! : null, { version: "reel", topic: i % 4 === 0 ? "fun" : "useful", music: i === 9 ? "own" : "none" });
 ok((await refused(() => video("970001-sa-ad-d-v1", LIST[0]!, { version: "ad", price_minor: 1000, music: "app" }))).includes("check"), "an ad may not use the app's own music");
 
+// The two clocks of ten minutes: the price checks store by store, the orders and the stock (minutes 0 to 5), and the stops (minute 4).
+const clock = async () => { for (const p_slot of [0, 1, 2, 3, 4, 5]) await rpc("ads_checks", { p_slot }); return rpc("ads_tick", {}); };
 const ads: AdsDeps = { rpc, now: () => now, platforms: { snapchat: snapchat({ clientId: "c", clientSecret: "pretend-secret", refresh: "pretend-token", account: "ACC", organization: "ORG", profile: "PROF", pixel: null }, world, () => now), meta: meta({ token: "pretend-token", account: "77", page: "PAGE", instagram: "IG", pixel: "9" }, world, () => now) }, poster: poster({ token: "pretend-token", page: "PAGE", instagram: "IG" }, world, async () => {}) };
 const set = (what: string, key: string, value: string) => rpcAs(OWNER)<boolean>("owner_ads_set", { p_what: what, p_key: key, p_value: value });
 
@@ -205,7 +208,7 @@ async function check(watched = false): Promise<void> {
 async function hour(extra?: () => Promise<unknown>): Promise<void> {
   hours++; let tapped = false; if (hourNo() === 4) { await sql("update public.brain_deals set made_at = $1::timestamptz", [iso()]); await sql("update public.taager_catalog set synced_at = $1::timestamptz where sku like 'ADS%'", [iso()]); } spend(); await customers(); if (extra) await extra(); await check();
   // As the real clock does: the database first, then the function.
-  await rpc("ads_tick", {}); if (hourNo() % 6 === 4) await sql("select public.order_refusals_judge($1::timestamptz)", [iso()]); await onTick(ads); await check(true);
+  await clock(); if (hourNo() % 6 === 4) await sql("select public.order_refusals_judge($1::timestamptz)", [iso()]); await onTick(ads); await check(true);
   if (hourNo() >= 9 && hourNo() <= 22) { await sql("select public.owner_channel_collect($1::timestamptz)", [iso()]); await channelTick(bot, false); if (answers) for (const m of [...chat.values()].filter((x) => x.keys.length)) { const yes = m.keys.flat().find((k) => /^(Start it|Raise it|Post all|Post it|Done|Right)$/.test(k.text)); if (yes) { tapped = true; await tap(m, new RegExp("^" + yes.text + "$")); } } }
   // The ten minutes after a tap; without one the next hour is soon enough.
   if (tapped) { await onTick(ads); await check(); } now += HOUR;
@@ -215,7 +218,7 @@ const camp = async (key: string, ch = "snapchat", opening = "a") => (await sql("
 const shots: { name: string; title: string; messages: { html: string; keys: string[]; file: boolean }[] }[] = [], shot = (name: string, title: string, ...m: (Msg | undefined)[]) => shots.push({ name, title, messages: m.filter(Boolean).map((x) => ({ html: x!.html, keys: x!.keys.flat().map((k) => k.text), file: !!x!.file })) });
 
 // ======== 1. everything off: nothing is called, nothing is asked
-let before = calls.length; ok(await rpc("ads_tick", {}) === 0, "while everything is off the clock does nothing"); await onTick(ads); ok(calls.length === before && chat.size === 0, "off: no platform and no message");
+let before = calls.length; ok(await clock() === 0, "while everything is off the clock does nothing"); await onTick(ads); ok(calls.length === before && chat.size === 0, "off: no platform and no message");
 ok((await refused(() => set("mode", "tiktok", "clicks"))).includes("no_winner_yet"), "TikTok stays off until there is a first winner"); await set("live", "", "true"); await set("mode", "snapchat", "api"); await set("credit", "snapchat", "2000 " + riyadh(START + 23 * DAY)); creditEnds = START + 23 * DAY;
 now = START + 9 * HOUR; await onTick(ads); await sql("select public.owner_channel_collect($1::timestamptz)", [iso()]); ok(waiting(/Start a(n ad| test)/).length === 0, "empty limits: no ad is even proposed"); ok([...camps.values()].length === 0, "empty limits: nothing on the platform");
 const reasons = Object.fromEntries((await sql("select b.sku, d.ok, d.reasons, d.profit_usd from public.ad_verdicts d join public.brain_listings b using (listing_id)")).map((r) => [String(r.sku).slice(3), r]));
@@ -278,7 +281,7 @@ const hand = [...chat.values()].filter((m) => /^Ready to post/.test(m.text)); ok
 ok(posted.length >= 40 && posted.filter((x) => x.network === "instagram" && x.text).every((x) => /utm_source=instagram&utm_medium=organic/.test(x.text)), "Instagram and Facebook were posted through Meta", posted.length);
 // an ended offer comes down
 const deal = (await sql("select p.id, p.store_code, p.listing_id from public.social_posts p join public.social_sends z on z.post_id = p.id where p.source = 'deal' and z.state in ('posted', 'handed') limit 1"))[0]; ok(deal, "a deal went out"); now += 60_000; await sql("update public.social_sends set at = $1::timestamptz where post_id = $2::uuid", [iso(now - HOUR), deal!.id]); await reprice(deal!.listing_id, 100 * DIG[deal!.store_code]!);
-now = START + 30 * DAY + 10 * HOUR; await rpc("ads_tick", {}); await onTick(ads); await sql("select public.owner_channel_collect($1::timestamptz)", [iso()]); await deliver(bot); ok((await sql("select 1 from public.social_sends where post_id = $1::uuid and network = 'facebook' and state = 'removed'", [deal!.id])).length || !(await sql("select 1 from public.social_sends where post_id = $1::uuid and network = 'facebook'", [deal!.id])).length, "the ended offer was deleted on Facebook", await sql("select * from public.social_sends where post_id = $1::uuid", [deal!.id])); ok(lastWith(/Delete these posts/), "and the owner is told what to delete by hand"); shot("14-down", "An offer ended", lastWith(/Delete these posts/));
+now = START + 30 * DAY + 10 * HOUR; await clock(); await onTick(ads); await sql("select public.owner_channel_collect($1::timestamptz)", [iso()]); await deliver(bot); ok((await sql("select 1 from public.social_sends where post_id = $1::uuid and network = 'facebook' and state = 'removed'", [deal!.id])).length || !(await sql("select 1 from public.social_sends where post_id = $1::uuid and network = 'facebook'", [deal!.id])).length, "the ended offer was deleted on Facebook", await sql("select * from public.social_sends where post_id = $1::uuid", [deal!.id])); ok(lastWith(/Delete these posts/), "and the owner is told what to delete by hand"); shot("14-down", "An offer ended", lastWith(/Delete these posts/));
 // lowering a limit stops the newest ads at once; without a limit nothing may start; an old button changes nothing
 await set("day", "total", "1"); await onTick(ads); ok(![...camps.values()].some((c) => c.on), "a lowered limit stops what no longer fits", [...camps.values()].filter((c) => c.on)); await set("day", "total", ""); const any = (await sql("select id from public.ad_campaigns where state = 'stopped' limit 1"))[0]!; ok(await rpc("ads_approve", { p_campaign: any.id, p_budget: 10 }) !== "ok", "an empty limit lets nothing out");
 ok((await refused(() => rpcAs("99999999-9999-4999-8999-999999999999")("owner_ads_set", { p_what: "live", p_key: "", p_value: "true" }))).includes("forbidden"), "nobody but the owner changes the settings"); ok((await refused(() => rpcAs("99999999-9999-4999-8999-999999999999")("owner_ads_tables", { p_store: null, p_days: 30 }))).includes("forbidden"), "or reads the tables");
@@ -294,7 +297,7 @@ const plan1 = await creatifyPlan(noApi) as Row, make = plan1.steps[0]; ok(make?.
 const done = (move: number, x: Row) => creatifyReport(noApi, { action: "done", move, ...x }) as Promise<Row>, ids5 = { campaign: "k1", set: "k2", ad: "k3" };
 ok((await done(make.move, { ids: ids5, seen: { running: false, budget_usd: 10 } })).state !== "ok", "without the cap read back the step is not done"); ok((await done(make.move, { ids: ids5, seen: { running: false, cap_usd: 5000, budget_usd: 10 } })).state !== "ok", "nor with a cap above ours"); ok((await done(make.move, { ids: ids5, seen: { running: false, cap_usd: Number(c5.cap_usd), budget_usd: Number(c5.budget_usd) } })).state === "ok", "with the right cap and budget it is"); 
 const go = ((await creatifyPlan(noApi)) as Row).steps[0]; ok(go?.kind === "start", "then the start", go); ok((await done(go.move, { seen: { running: true, cap_usd: Number(c5.cap_usd), budget_usd: Number(c5.budget_usd) } })).state === "ok", "the start is reported"); ok((await done(999999, { seen: {} })).state !== "ok", "a step nobody handed out is refused");
-ok((await creatifyReport(noApi, { action: "read", channel: "meta", rows: [{ campaign: c5.id, day: riyadh(), spent: 3, shown: 900, running: true }] }) as Row).state === "ok", "the session brings the numbers"); now += 55 * HOUR; await rpc("ads_tick", {}); ok((await sql("select why from public.ad_campaigns where id = $1::uuid", [c5.id]))[0]!.why === "no_numbers", "two days without numbers: it stops", await sql("select state, why from public.ad_campaigns where id = $1::uuid", [c5.id])); await onTick(noApi); await say(); ok(/Switch off an ad now/.test([...chat.values()].map((m) => m.text).filter((t) => /Switch off|Switched off/.test(t)).at(-1) ?? ""), "and the stop is a list of clicks at once, not an approval that waits");
+ok((await creatifyReport(noApi, { action: "read", channel: "meta", rows: [{ campaign: c5.id, day: riyadh(), spent: 3, shown: 900, running: true }] }) as Row).state === "ok", "the session brings the numbers"); now += 55 * HOUR; await clock(); ok((await sql("select why from public.ad_campaigns where id = $1::uuid", [c5.id]))[0]!.why === "no_numbers", "two days without numbers: it stops", await sql("select state, why from public.ad_campaigns where id = $1::uuid", [c5.id])); await onTick(noApi); await say(); ok(/Switch off an ad now/.test([...chat.values()].map((m) => m.text).filter((t) => /Switch off|Switched off/.test(t)).at(-1) ?? ""), "and the stop is a list of clicks at once, not an approval that waits");
 
 // ======== 6. TikTok, brand videos, lessons
 ok((await sql("select 1 from public.ad_campaigns where channel = 'tiktok'")).length === 0, "nothing ever started on TikTok: it had no budget");
@@ -304,4 +307,4 @@ const tables = await sql("select to_jsonb(t) as t from public.ads_table_rows($1:
 const outFile = process.argv[process.argv.indexOf("--out") + 1]; if (process.argv.includes("--out") && outFile) writeFileSync(outFile, JSON.stringify({ shots, tables: tables.map((t) => t.t) }));
 console.log(`ads-month-sim: ${checks} checks passed over ${hours} pretend hours, ${orders} orders, ${posted.length} posts, ${chat.size} messages.`);
 console.log("most spent against the limits: " + Object.entries(peak).map(([k, v]) => `${k} $${v.toFixed(2)}`).join(", ") + `; card $${card.toFixed(2)}; credit left $${credit.toFixed(2)}`);
-await db.end(); await admin.unsafe(`drop database if exists ${DB} with (force)`); await admin.end();
+await db.end(); await api.end(); await admin.unsafe(`drop database if exists ${DB} with (force)`); await admin.end();

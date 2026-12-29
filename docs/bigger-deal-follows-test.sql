@@ -2,6 +2,9 @@
 -- A live "3 for" is kept when nothing smaller changes, and is replaced by the batch's own 3-piece proposal when the
 -- batch brings a new "2 for" (otherwise the old 3-piece deal becomes dearer per piece and leaves the store).
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; l uuid; three uuid;
   fin jsonb := '{"price":100,"originalPrice":77,"profit":23,"tieredPricing":[{"quantity":2,"price":195,"profit":45},{"quantity":3,"price":290,"profit":65}]}';

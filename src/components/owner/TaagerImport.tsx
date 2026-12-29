@@ -9,6 +9,7 @@ import {
   type TaagerCatalogSummary,
 } from "@/lib/store/taager-import";
 import type { MarketCode } from "@/lib/store/markets";
+import { partName } from "../../../supabase/functions/_shared/owner/in-sync";
 import { brainClient } from "@/lib/store/brain-client";
 import { prepareCategories, preparePages, preparePlaces, prepareSections, taagerPagesClient, type PreparedCategories, type PreparedPages, type PreparedPlaces, type PreparedSections } from "@/lib/store/taager-pages";
 
@@ -25,8 +26,6 @@ function readText(file: File): Promise<string> {
 
 /** Origins allowed to post sync results (the owner's Taager tab running tools/taager/sync.js). */
 export const TAAGER_ORIGINS = new Set(["https://taager.com", "https://www.taager.com"]);
-const LIST_NAMES: Record<string, string> = { best_seller: "best sellers", featured: "featured", "list:offers": "limited time offers", "list:discount-on-quantities": "quantity discounts", "list:second-in-placement": "cross-selling prices", "list:new-arrivals": "new arrivals" };
-const listName = (k: string) => LIST_NAMES[k] ?? k.replace(/^list:/, "");
 const NAMES: Record<MarketCode, string> = { sa: "Saudi Arabia", ae: "UAE", om: "Oman", eg: "Egypt", iq: "Iraq" };
 /** A read that lists every product counts as a full read; v4 marks stopped or broken reads incomplete. */
 const fullRead = (p: ParsedTaagerSync) => p.complete !== false;
@@ -68,8 +67,18 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
   const [liveLog, setLiveLog] = useState<string[]>([]);
   const alive = useRef(true);
   const busyRef = useRef(false);
-  /** Countries whose file brought nothing new: their lists are not touched either. */
+  /** Countries whose file is older than what is stored: only their dated lists are offered (the database keeps the newer reading). A file that
+   * was imported before is offered again whole: a list that was not stored the first time gets in that way (29 Dec 2026). */
   const skipped = useRef(new Set<string>());
+  /** What of the current file was stored (true) and what was not (false), per country, and why not. */
+  const parts = useRef<Partial<Record<MarketCode, Record<string, boolean>>>>({});
+  const problems = useRef<string[]>([]);
+  const note = useCallback((m: MarketCode, part: string, why?: string) => {
+    // An older file says nothing about the newer sync that is in.
+    if (!skipped.current.has(m)) (parts.current[m] ??= {})[part] = why === undefined;
+    if (why !== undefined) problems.current.push(`${NAMES[m]}: ${partName(part)} (${why})`);
+  }, []);
+  const [notStored, setNotStored] = useState("");
   const seen = useRef(new Set<string>());
   useEffect(() => {
     // Set again on every mount: a development build mounts twice, and the first unmount must not silence the page.
@@ -113,38 +122,47 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
       for (const p of list) {
         try {
           const r = await pagesClient.importPages(p);
+          note(p.market, "pages");
           lines.push(`${NAMES[p.market]}: ${p.pages.length} pages (${r.pages_new} new, ${r.pages_changed} changed), ${p.facts.length} rules read${r.waiting ? `, ${r.waiting} waiting for you` : ""}`);
         } catch (e) {
+          note(p.market, "pages", (e as Error).message);
           lines.push(`${NAMES[p.market]}: pages not stored (${(e as Error).message})`);
         }
       }
       window.dispatchEvent(new CustomEvent("yawmiyati:taager-pages-updated"));
       return "Information pages: " + lines.join(" · ");
     },
-    [pagesClient],
+    [pagesClient, note],
   );
 
-  /** Store Taager's lists. Never fails the catalogue import: a problem becomes a note. */
+  /** Store Taager's lists, each on its own. A list that is not stored never stops another one, and never passes for stored. */
   const importSections = useCallback(
     async (list: PreparedSections[]) => {
       if (!pagesClient) return "";
       const lines: string[] = [];
-      for (const s of list) {
-        if (skipped.current.has(s.market)) continue;
+      for (const all of list) {
+        const s = skipped.current.has(all.market) ? { ...all, sections: Object.fromEntries(Object.entries(all.sections).filter(([, x]) => x?.read_at)) as typeof all.sections } : all;
+        if (!Object.keys(s.sections).length) continue;
         try {
           const r = await pagesClient.importSections(s);
-          const none = Object.entries(s.sections).filter(([, x]) => x?.state === "missing").map(([k]) => listName(k)), unsure = Object.entries(s.sections).filter(([, x]) => x?.state === "unsure").map(([k]) => listName(k));
-          lines.push(`${NAMES[s.market]}: ${Object.entries(r).filter(([, v]) => v !== "kept").map(([k, v]) => `${listName(k)} ${v}`).join(", ")}${none.length ? ` (no page there for ${none.join(", ")})` : ""}${unsure.length ? ` (not sure, the old one stays: ${unsure.join(", ")})` : ""}`);
+          const failed = Object.entries(r).filter((x): x is [string, string] => String(x[1]).startsWith("failed"));
+          for (const k of Object.keys(s.sections)) {
+            const bad = failed.find(([x]) => x === k)?.[1];
+            note(s.market, k, bad !== undefined ? bad.replace(/^failed: ?/, "") : k in r ? undefined : "no answer about it");
+          }
+          const none = Object.entries(s.sections).filter(([, x]) => x?.state === "missing").map(([k]) => partName(k)), unsure = Object.entries(s.sections).filter(([, x]) => x?.state === "unsure").map(([k]) => partName(k));
+          lines.push(`${NAMES[s.market]}: ${Object.entries(r).filter(([, v]) => v !== "kept" && !String(v).startsWith("failed")).map(([k, v]) => `${partName(k)} ${v}`).join(", ")}${none.length ? ` (no page there for ${none.join(", ")})` : ""}${unsure.length ? ` (not sure, the old one stays: ${unsure.join(", ")})` : ""}${failed.length ? ` (NOT STORED: ${failed.map(([k]) => partName(k)).join(", ")})` : ""}`);
         } catch (e) {
+          for (const k of Object.keys(s.sections)) note(s.market, k, (e as Error).message);
           lines.push(`${NAMES[s.market]}: lists not stored (${(e as Error).message})`);
         }
       }
       return lines.length ? "Taager lists: " + lines.join(" · ") : "";
     },
-    [pagesClient],
+    [pagesClient, note],
   );
 
-  /** Taager's categories (sync v11). A problem never fails the import. */
+  /** Taager's categories (sync v11). A problem never stops the rest, and is said. */
   const importCategories = useCallback(
     async (list: PreparedCategories[]) => {
       if (!pagesClient) return "";
@@ -153,26 +171,41 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
         if (skipped.current.has(c.market)) continue;
         try {
           const r = await pagesClient.importCategories(c);
+          note(c.market, "categories");
           lines.push(`${NAMES[c.market]} ${r.categories}${r.new ? `, ${r.new} new` : ""}${r.not_sure ? `, ${r.not_sure} not sure (the old reading stays)` : ""}`);
         } catch (e) {
+          note(c.market, "categories", (e as Error).message);
           lines.push(`${NAMES[c.market]}: not stored (${(e as Error).message})`);
         }
       }
       return lines.length ? "Taager categories: " + lines.join(" · ") : "";
     },
-    [pagesClient],
+    [pagesClient, note],
   );
 
-  /** Names and addresses of Taager's other lists, banners and offers pages (sync v8). A problem never fails the import. */
+  /** Names and addresses of Taager's other lists, banners and offers pages (sync v8). A problem never stops the rest, and is said. */
   const importPlaces = useCallback(
     async (list: PreparedPlaces[]) => {
       if (!pagesClient) return "";
       let n = 0;
-      for (const p of list) if (!skipped.current.has(p.market)) n += await pagesClient.importPlaces(p).catch(() => 0);
+      for (const p of list) {
+        if (skipped.current.has(p.market)) continue;
+        try { n += await pagesClient.importPlaces(p); note(p.market, "places"); } catch (e) { note(p.market, "places", (e as Error).message); }
+      }
       return n ? `Other Taager lists and offers pages noted: ${n}` : "";
     },
-    [pagesClient],
+    [pagesClient, note],
   );
+
+  /** A new file: nothing of it is stored yet. */
+  const startParts = useCallback(() => { parts.current = {}; problems.current = []; if (alive.current) setNotStored(""); }, []);
+  /** The end of a file: the database hears what was stored and what was not (the message after the sync says it), and so does the reader. */
+  const closeParts = useCallback(async () => {
+    for (const [m, p] of Object.entries(parts.current)) await pagesClient?.noteParts(m as MarketCode, p!).catch(() => 0);
+    const said = problems.current.length ? `the products are in, but this part was not stored: ${problems.current.join("; ")}` : "";
+    if (alive.current) setNotStored(said);
+    return said;
+  }, [pagesClient]);
 
   /** Import blocks one country at a time; returns a short result line per country. */
   const importBlocks = useCallback(
@@ -191,12 +224,13 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
           } catch (e) {
             const not = syncNotNeeded(e);
             if (!not) throw e;
-            skipped.current.add(p.market);
+            if (not === "older_than_last_sync") skipped.current.add(p.market); else skipped.current.delete(p.market);
             lines.push(`${NAMES[p.market]}: nothing changed (${not === "already_imported" ? "this file was imported before" : "a newer sync is already in"})`);
-            continue;
           }
-          skipped.current.delete(p.market);
-          lines.push(`${NAMES[p.market]}: ${p.rows.length} products (${s.skus} stored, ${s.price_changed_7d} price changes this week)`);
+          if (s) {
+            skipped.current.delete(p.market);
+            lines.push(`${NAMES[p.market]}: ${p.rows.length} products (${s.skus} stored, ${s.price_changed_7d} price changes this week)`);
+          }
           // At once, before the next country: the work after a sync starts two minutes later and needs this country's lists.
           const said = await importSections(lists.filter((s) => s.market === p.market));
           if (said) lines.push(said);
@@ -253,16 +287,19 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
       if (busyRef.current) return; // the tab retries; it gets an answer once the current import ends
       if (id && seen.current.has(id)) return reply({ ok: true, message: "already imported" });
       try {
+        startParts();
         const list = parseTaagerFile(data.file);
         const lines = await importBlocks(list, fullRead, prepareSections(data.file), prepareCategories(data.file));
         const pages = await importPages(preparePages(data.file));
         if (pages) lines.push(pages);
         const places = await importPlaces(preparePlaces(data.file));
         if (places) lines.push(places);
-        if (id) seen.current.add(id);
+        const missing = await closeParts();
+        // Not remembered as done: the tab sends the file again, and what is missing gets another chance.
+        if (id && !missing) seen.current.add(id);
         const at = new Date().toLocaleTimeString("en-GB");
         if (alive.current) setLiveLog((l) => [`${at} · ${lines.join(" · ") || "no products"}`, ...l].slice(0, 20));
-        reply({ ok: true, message: lines.join("; ") });
+        reply(missing ? { ok: false, error: missing } : { ok: true, message: lines.join("; ") });
       } catch (err) {
         const msg = (err as Error).message;
         if (alive.current) setError(msg);
@@ -272,7 +309,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
     const handler = (e: MessageEvent) => void onMessage(e);
     window.addEventListener("message", handler);
     return () => window.removeEventListener("message", handler);
-  }, [live, client, importBlocks, importPages, importPlaces]);
+  }, [live, client, importBlocks, importPages, importPlaces, answerCheck, startParts, closeParts]);
 
   async function pick(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -297,9 +334,11 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
       if (!list.some((p) => p.rows.length)) throw Error("The file has no products in it.");
       if (link) {
         // The short page has no second step: the file is imported for every country in it, as the Live link does.
+        startParts();
         const lines = await importBlocks(list, fullRead, prepareSections(text), prepareCategories(text));
         await importPages(preparePages(text));
         await importPlaces(preparePlaces(text));
+        await closeParts();
         if (alive.current) setDone(lines.join(" · "));
         return;
       }
@@ -316,10 +355,12 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
     setError("");
     setDone("");
     try {
+      startParts();
       // The tick can make a read partial, never an unfinished country full.
       const lines = await importBlocks(list, (p) => isFull && fullRead(p), sectionsReady, categoriesReady);
       const pages = await importPages(pagesReady.filter((p) => list.some((b) => b.market === p.market)));
       const places = await importPlaces(placesReady.filter((s) => list.some((b) => b.market === s.market)));
+      await closeParts();
       if (!alive.current) return;
       setPagesNote([pages, places].filter(Boolean).join(" · "));
       setDone(lines.join(" · "));
@@ -370,6 +411,14 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
             );
           })}
         </ul>
+        {notStored && (
+          <p role="alert" data-not-stored="" className="text-sm font-semibold text-destructive">
+            Not everything was stored: {notStored}. Tell Claude this message.
+          </p>
+        )}
+        {done && !busy && (
+          <p role="status" data-import-done="" className={"text-sm " + (notStored ? "" : "text-success")}>{done}</p>
+        )}
         {error && (
           <p role="alert" className="text-sm text-destructive">
             The sync was not stored: {error} Run the sync again; if it repeats, press "Copy for Claude" or tell Claude this message.

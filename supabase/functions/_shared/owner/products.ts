@@ -55,7 +55,7 @@ const HIDDEN: Record<string, string> = {
   no_supplier_cost: "Taager shows no cost for it, so the profit cannot be checked.", below_supplier_cost: "Our price would lose money.",
   under_supplier_minimum: "Taager raised its lowest price over ours. A new price is being worked out.", over_supplier_maximum: "Taager lowered its highest price under ours. A new price is being worked out.",
   margin_below_share: "At Taager's new cost it would keep less than 12.5% of its price.", bundle_contents_changed: "Taager changed what is in the box. Its page must be corrected first.",
-  margin_below_floor: "It would earn less than our lowest allowed profit.", in_family: "Shown as a quantity choice on another product's page, not as its own card.",
+  margin_below_floor: "It would earn less than our lowest allowed profit.", picture_not_approved: "Its first picture was never approved. Claude must look at it first.", in_family: "Shown as a quantity choice on another product's page, not as its own card.",
 };
 const PAUSED: Record<string, string> = {
   main_picture: "No good photo that shows what the customer receives.", market_price: "Dearer than an identical item at a real shop.", order_site: "Not on the order site yet, so an order could not reach Taager.",

@@ -4,6 +4,9 @@
 -- sync does not push visitors to the slow path; a store that is switched off answers nothing at once; an expired time
 -- limit falls back to live; stock movement is precomputed; visitors cannot read the tables or the live functions.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; la uuid; lb uuid; sa text; sb text; ok boolean; a jsonb; b jsonb; n integer;
   fin_a jsonb := '{"price":140,"originalPrice":77,"profit":63,"tieredPricing":[{"quantity":2,"price":275,"profit":125}]}';
@@ -71,7 +74,7 @@ begin
  if not exists (select 1 from public.public_catalog('sa',100,0) c where c.listing_id=la) then raise exception 'product did not come back'; end if;
 
  -- 5. Past the planned rebuild: still the prepared answer (a late rebuild never sends visitors to the live computation).
- --    More than 3 minutes past the clock moment, or older than 70 minutes (30 before 25 Dec 2026, and again after the egress revert: then 31 here): held (checked against what is released now).
+ --    More than 3 minutes past the clock moment, or older than 30 minutes (70 from 25 to 29 Dec 2026): held (checked against what is released now).
  update public.public_snapshot set valid_until=now()-interval '1 second' where store_code='sa';
  if not public.public_snapshot_ok('sa') then raise exception 'a late rebuild pushed visitors off the prepared answer'; end if;
  update public.public_snapshot set hard_until=now()-interval '1 minute' where store_code='sa';
@@ -82,7 +85,7 @@ begin
  if not exists (select 1 from public.public_catalog('sa',100,0) c where c.listing_id=la) then raise exception 'no answer past the limit'; end if;
  update public.public_snapshot set store_offers=store_offers||jsonb_build_object('free_delivery',jsonb_build_object('threshold_minor',50000)) where store_code='sa';
  if public.public_store_offers('sa')->'free_delivery'->>'threshold_minor'<>'50000' then raise exception 'the free-delivery amount dropped'; end if;
- update public.public_snapshot set valid_until=now()+interval '5 minutes', hard_until=now()+interval '5 hours', built_at=now()-interval '71 minutes' where store_code='sa';
+ update public.public_snapshot set valid_until=now()+interval '5 minutes', hard_until=now()+interval '5 hours', built_at=now()-interval '31 minutes' where store_code='sa';
  if public.public_snapshot_ok('sa') or not public.public_snapshot_held('sa') then raise exception 'served as prepared when too old'; end if;
  perform public.public_snapshot_refresh_due();
  if not public.public_snapshot_ok('sa') then raise exception 'an old snapshot was not rebuilt'; end if;
@@ -97,9 +100,9 @@ begin
 
  -- 6. Switched off: nothing at once, whatever the snapshot holds; the next run empties it.
  perform public.public_snapshot_refresh_due();
- delete from public.public_snapshot_changes;
+ delete from public.public_snapshot_changes where true;
  update public.stores set catalog_release_enabled=false where code='sa';
- delete from public.public_snapshot_changes;  -- even with no change waiting
+ delete from public.public_snapshot_changes where true;  -- even with no change waiting
  if exists (select 1 from public.public_catalog('sa',100,0)) or public.public_product_page('sa',sa) is not null or public.public_store_offers('sa') is not null
     or public.public_daily_offers('sa') is not null or exists (select 1 from public.public_catalog_search('sa','خلاط',10)) or exists (select 1 from public.public_catalog_detail('sa',sa))
    then raise exception 'a switched-off store answered'; end if;

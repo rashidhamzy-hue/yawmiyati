@@ -7,7 +7,7 @@
 // Pure: integer minor units, no I/O.
 import { marginBps, MARGIN_BAND, MARGIN_LIMITS, floorMinor, netPerDelivered, profitDelivered, reprice, undeliveredCostPerDelivered, usableEvidence, RESEARCH_STALE_DAYS,
   type CompetitorEvidence, type DatedEvidence } from "./economics.ts";
-import { DELIVERY_FEE, FREE_DELIVERY_FROM, WAS_PRICE_DAYS, hasFreeDelivery } from "../pricing/offer-rules.ts";
+import { DELIVERY_FEE, FREE_DELIVERY_FROM, WAS_PRICE_DAYS, hasFreeDelivery, type ProfitLevel } from "../pricing/offer-rules.ts";
 import { dealCeiling, taagerTier } from "./offers.ts";
 import { worstQuantityCost } from "./supplier-sanity.ts";
 import { deliveryPart, pairFits, pairSums } from "./pairs.ts";
@@ -26,6 +26,8 @@ export type AuditListing = {
   band_exception: boolean; price_since: string | null; synced_at: string | null;
   /** Sold but never promoted (owner, 25 Dec 2026): judged on the floor, Taager's limits and the outer margin limits, not on shop prices. */
   not_featured?: boolean;
+  /** The level the nightly price step chose and saved (offer-rules.ts): a flexible product is judged at the flexible floor. */
+  profit_level?: ProfitLevel | null;
 };
 export type AuditOffer = {
   id: string; kind: "quantity" | "bundle" | "free_delivery"; listing_id: string | null; quantity: number | null;
@@ -125,7 +127,8 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
     const band = l.not_featured ? MARGIN_LIMITS : MARGIN_BAND;
     if (bps !== null && bps < band.minBps) flags.add("margin_below_band");
     if (bps !== null && bps > band.maxBps) { if (l.band_exception) notes.push("margin above 50% with an approved reason (low-cost item)"); else flags.add("margin_above_band"); }
-    if (profit !== null && profit < floor) flags.add("profit_under_floor");
+    const level: ProfitLevel = l.profit_level === "flexible" ? "flexible" : "normal";
+    if (profit !== null && profit < floorMinor(m, level)) flags.add("profit_under_floor");
     if (l.floor_minor !== null && l.price_minor < l.floor_minor) flags.add("under_taager_minimum");
     if (l.max_minor !== null && l.max_minor > 0 && l.price_minor > l.max_minor) flags.add("above_taager_maximum");
     if (profit !== null && freeLoses(profit, l.price_minor)) flags.add("free_delivery_loses");
@@ -135,7 +138,7 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
     let dearerBecause: string | null = null;
     if (profit !== null) {
       const r = reprice({ inputs: { cost_minor: l.cost_minor, floor_minor: l.floor_minor, suggested_minor: null, max_minor: l.max_minor }, competitors: evidence as CompetitorEvidence[], m, deliveryRateBps: rate,
-        current_price_minor: l.price_minor, exception_approved: l.band_exception, not_featured: l.not_featured === true, owner_price: l.owner_price === true });
+        current_price_minor: l.price_minor, exception_approved: l.band_exception, not_featured: l.not_featured === true, owner_price: l.owner_price === true, level });
       const dearer = cheapest !== null && door > cheapest.door_minor;
       // No shop evidence: the daily loop keeps a price that still earns the floor (it never drifts to Taager's default).
       const acts = r.action !== "keep" && (evidence.length > 0 || r.action === "pause" || r.forced === true);

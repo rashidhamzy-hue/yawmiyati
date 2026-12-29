@@ -11,7 +11,7 @@
 // other half stays ours. Even at Taager's ordinary cost the cut must pay its part of a free delivery (pairs.ts deliveryPart).
 // The database re-checks every offer on every read with the supplier's current cost (store_daily_offer_state), with the
 // same arithmetic. Pure functions, integer minor units, no I/O.
-import { pricePoints } from "./economics.ts";
+import { pricePoints, undeliveredCostPerDelivered } from "./economics.ts";
 import { DAILY_SAVING, ORDER_MIN_MARGIN_BPS, WAS_PRICE_DAYS, hasFreeDelivery } from "../pricing/offer-rules.ts";
 import { deliveryPart } from "./pairs.ts";
 import type { MarketFacts } from "./markets.ts";
@@ -38,6 +38,9 @@ export type DailyProposal = {
 export const DAILY_FEW = 4;
 const MAX = 12, PER_SECTION = 3, REPEAT_DAYS = 7, DAY = 86_400_000;
 
+/** The facts with the cost of undelivered orders the nightly prices and the price audit count (Taager's measured delivery rate), never less
+ * than the database's own figure (29 Dec 2026: four Egypt offers earned a few cents under the floor by the audit). */
+export const withPlanningCost = (f: DailyFacts, planningBps: number, m: MarketFacts): DailyFacts => ({ ...f, undelivered_cost_minor: Math.max(f.undelivered_cost_minor, undeliveredCostPerDelivered(planningBps, m)) });
 /** Delivered profit exactly as the database computes it (store_profit minus the market's cost of undelivered orders). */
 export function dailyProfit(price: number, cost: number, floor: number | null, f: DailyFacts): number {
   return price - cost - Math.ceil((Math.max(0, price - (floor ?? cost)) * f.vat_added_profit_bps) / 10000) - f.undelivered_cost_minor;

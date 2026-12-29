@@ -87,7 +87,7 @@ export const PUBLISH_REASONS: Record<string, string> = {
   no_supplier_cost: "Taager shows no cost", below_supplier_cost: "our price is at or under Taager's cost (would be a loss)",
   build_before_current_rules: "from a build older than the current language and money rules (29 Nov); not published",
   newer_page_on_store: "already on the store from a newer page; the older page is not used",
-  no_pictures: "no usable pictures", out_of_stock: "out of stock at Taager", stale_sync: "Taager sync is too old", unpublished: "taken off the store by you", price_mismatch: "price changed outside the brain",
+  no_pictures: "no usable pictures", picture_not_approved: "its first picture was never approved", out_of_stock: "out of stock at Taager", stale_sync: "Taager sync is too old", unpublished: "taken off the store by you", price_mismatch: "price changed outside the brain",
   in_family: "a Taager pack of a product on the store: shown on that product's card as \"N for X\", not as its own product",
 };
 
@@ -129,7 +129,7 @@ export const STORE_CHECK_RULES: Record<string, string> = {
   supplier_cost_far_from_similar: "Taager's cost is far above similar products (supplier data likely wrong)",
   hidden_under_supplier_minimum: "hidden: under Taager's new minimum price", hidden_over_supplier_maximum: "hidden: over Taager's new maximum price",
   hidden_margin_below_share: "hidden: keeps under 12.5% of its price", hidden_bundle_contents_changed: "hidden: Taager changed what the bundle holds; correct the page, then confirm it",
-  hidden_out_of_stock: "hidden: out of stock at Taager", hidden_missing_from_catalogue: "hidden: Taager no longer lists it (retire it)",
+  hidden_picture_not_approved: "hidden: its first picture was never approved", hidden_out_of_stock: "hidden: out of stock at Taager", hidden_missing_from_catalogue: "hidden: Taager no longer lists it (retire it)",
   hidden_stale_sync: "hidden: the Taager sync is too old", hidden_paused: "hidden: paused", hidden_price_mismatch: "hidden: price changed outside the brain",
   hidden_no_supplier_cost: "hidden: Taager shows no cost", hidden_below_supplier_cost: "hidden: price at or under Taager's cost", hidden_margin_below_floor: "hidden: earns under the floor (Saudi $5, elsewhere $3)",
 };

@@ -3,6 +3,9 @@
 -- against what is released now: a paused product is gone at once, a new price shows at once, and a product whose price
 -- changed shows none of its offer claims until the rebuild. Only a store with no snapshot reads live.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; res jsonb; la uuid; lb uuid; sa text; sb text; v jsonb; c record;
   fin_a jsonb := '{"price":140,"originalPrice":77,"profit":63,"tieredPricing":[{"quantity":2,"price":275,"profit":125}]}';
@@ -61,7 +64,7 @@ begin
  if v is not null and exists (select 1 from jsonb_array_elements(coalesce(v->'offers','[]'::jsonb)) x where (x->>'listing_id')::uuid in (la,lb)) then raise exception 'daily offer of a changed product: %',v; end if;
 
  -- 3. A change waiting for an hour on an old copy (a failing rebuild): still held, never the live computation.
- update public.public_snapshot_changes set at = now() - interval '1 hour';
+ update public.public_snapshot_changes set at = now() - interval '1 hour' where true;
  update public.public_snapshot set built_at = now() - interval '2 hours', valid_until = now() - interval '110 minutes' where store_code = 'sa';
  if not public.public_snapshot_held('sa') then raise exception 'not held after an hour'; end if;
  if (select (h->>'serving') from public.public_read_health('sa') h)<>'held' then raise exception 'health after an hour'; end if;

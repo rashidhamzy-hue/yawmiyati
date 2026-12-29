@@ -5,7 +5,7 @@ begin;
 do $$
 declare r jsonb;
 begin
- delete from net._http_response;
+ delete from net._http_response where true;
  insert into net._http_response(id,status_code,content,timed_out,error_msg,created) values
   (1,200,'{"ok":true}',false,null,now()-interval '1 hour'),
   (2,546,'{"code":"WORKER_RESOURCE_LIMIT"}',false,null,now()-interval '2 hours'),

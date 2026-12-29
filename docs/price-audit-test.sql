@@ -6,6 +6,9 @@
 -- deal's profit counts Taager's own cost for that many when it is higher than the unit cost; visitors and non-members
 -- cannot call any of it.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; inp jsonb; res jsonb; l1 uuid; x jsonb; ok boolean; o uuid; img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
   fin jsonb := '{"price":100,"originalPrice":70,"profit":30,"maxPrice":160,"tieredPricing":[{"quantity":1,"price":100,"profit":30},{"quantity":2,"price":190,"profit":30}]}';
@@ -46,7 +49,11 @@ begin
  inp := public.price_audit_input_core('sa');
  select y into x from jsonb_array_elements(inp->'listings') y where y->>'sku'='PA1';
  if x is null or (x->>'price_minor')::bigint<>10900 or (x->>'cost_minor')::bigint<>7000 or (x->>'floor_minor')::bigint<>10000 or (x->>'max_minor')::bigint<>16000
-    or (x->>'delivery_included')::boolean or (x->>'priced_with_delivery')::boolean or jsonb_array_length(x->'tiers')<1 then raise exception 'listing %',x; end if;
+     or not x ? 'profit_level' or x->>'profit_level' is not null or (x->>'delivery_included')::boolean or (x->>'priced_with_delivery')::boolean or jsonb_array_length(x->'tiers')<1 then raise exception 'listing %',x; end if;
+ -- The level the nightly price step saved reaches the audit.
+ update public.brain_listings set pricing = coalesce(pricing, '{}'::jsonb) || '{"profit_level":{"level":"flexible","reason":"closer_to_market"}}' where store_code='sa' and listing_id=l1;
+ if (select y->>'profit_level' from jsonb_array_elements(public.price_audit_input_core('sa')->'listings') y where y->>'sku'='PA1') is distinct from 'flexible' then raise exception 'the level did not reach the audit'; end if;
+ update public.brain_listings set pricing = pricing - 'profit_level' where store_code='sa' and listing_id=l1;
  if not exists (select 1 from jsonb_array_elements(inp->'evidence') e where e->>'sku'='PA1' and (e->>'price_minor')::bigint=14900 and e->>'source'='web_search') then raise exception 'evidence %',inp->'evidence'; end if;
 
  -- A quantity deal's full-cost profit uses Taager's cost for 2 (160) because it is above 2 x 70: 199 - 160 = 39, VAT 15% = 5.85 -> 33.15.
