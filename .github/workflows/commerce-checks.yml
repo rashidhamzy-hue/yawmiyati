@@ -53,7 +53,6 @@ jobs:
   database:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
-    strategy: { fail-fast: false, matrix: { probe: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16] } } # TEMPORARY
     steps:
       - uses: actions/checkout@v4
       - run: scripts/local-db/run.sh up
@@ -70,16 +69,7 @@ jobs:
       - name: The owner's Telegram bot against a pretend Telegram
         run: bun scripts/owner-channel-sim.ts
       - name: Two made-up Taager syncs in every store, and no basket that loses
-        run: |
-          bun scripts/taager-deals-sim.ts & p=$!
-          for i in $(seq 60); do sleep 1; kill -0 $p 2>/dev/null || { wait $p; exit $?; }; done
-          # TEMPORARY probe (made-up data): what is it busy with?
-          P="psql -h 127.0.0.1 -p 54329 -U postgres -Atq"
-          for i in 1 2 3; do $P -d postgres -c "select pid, state, now()-xact_start, now()-query_start, wait_event_type, wait_event, pg_blocking_pids(pid), left(query,600) from pg_stat_activity where datname in ('taager_deals_sim','yawmiyati') or backend_type like 'auto%'"; echo ---; sleep 4; done
-          $P -d taager_deals_sim -c "select relname, reltuples, relpages, pg_relation_size(c.oid)/8192 pages, n_live_tup, n_dead_tup, last_autoanalyze, last_autovacuum from pg_class c join pg_stat_user_tables s on s.relid=c.oid where s.schemaname='public' and pg_relation_size(c.oid)>0 order by 4 desc limit 40"
-          $P -d postgres -c "select version(), pg_postmaster_start_time(), now()"
-          tail -40 /tmp/yawmiyati-pg/log || true
-          kill $p; exit 1
+        run: bun scripts/taager-deals-sim.ts
       - name: Order safety, 147 cases against the real functions and a pretend order site
         run: bun scripts/order-safety-sim.ts
       - name: The unit tests' table shapes match the migrations
