@@ -8,7 +8,7 @@ set local statement_timeout = '110s';
 lock table public.public_snapshot in share row exclusive mode;
 do $t$ declare d text := pg_get_functiondef('public.public_snapshot_refresh(text)'::regprocedure); n text := replace(d, 'if not pg_try_advisory_xact_lock(', 'if false and not pg_try_advisory_xact_lock('); begin
   if n = d then raise exception 'the lock'; end if; execute n; end $t$;
-create temp table seen(store text, phase text, ms numeric, shop text, state text) on commit drop;
+create temp table seen(store text, phase text, ms numeric, shop text, state text);
 create function pg_temp.look(p_phase text) returns void language plpgsql as $t$
 declare r record; t timestamptz; ms numeric; a text; b text;
 begin
@@ -22,7 +22,7 @@ begin
     insert into seen values (r.code, p_phase, ms, a, b);
   end loop;
 end $t$;
-create temp table highest(phase text, h text) on commit drop;
+create temp table highest(phase text, h text);
 -- Taager's highest price of every product in every market, and of invented odd values.
 create function pg_temp.highest() returns text language sql as $t$
   select md5(string_agg(coalesce(public.taager_max(v, d)::text, '-'), ',' order by k, d)) from (
