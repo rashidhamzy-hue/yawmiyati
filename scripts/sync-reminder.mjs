@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // The Taager sync reminder (7 Dec 2026). Taager has no API and refuses our browsers, so only the owner can run the
-// sync, and a store's products hide 72 hours after its last one. Every hour (.github/workflows/sync-reminder.yml) this
+// sync. A store without one is late after 24 hours in Iraq and 48 elsewhere (ads pause, products that were nearly out are
+// hidden) and takes no orders after 72 (its pages stay; owner, 28 Dec 2026). Every hour (.github/workflows/sync-reminder.yml) this
 // reads, READ-ONLY, when each shown store was last synced, and talks to the owner through one GitHub issue in this repo
-// (GitHub emails and pushes it to him; no extra account or key is needed):
-//   24 h or less left  → the issue opens, mentioning him, with the time it runs out in Beirut time;
+// (GitHub emails and pushes it; no extra account or key is needed):
+//   a store is late, or 24 h or less left → the issue opens, mentioning the owner, with the time it runs out in Beirut time;
 //   6 h or less        → one more reminder on the issue;
-//   0 h                → "products are hidden now";
+//   0 h                → "ordering is closed now";
 //   a fresh sync       → the issue says so and closes.
 import {execFileSync} from "node:child_process";
 
@@ -15,11 +16,13 @@ const NAMES={sa:"Saudi Arabia",ae:"UAE",om:"Oman",eg:"Egypt",iq:"Iraq"};
 export const SQL=`select t.market, max(t.synced_at) as last_sync, coalesce(max(b.stock_max_age_hours), 72) as max_age_hours
   from public.taager_catalog t join public.stores s on s.code = t.market and s.catalog_release_enabled
   left join public.brain_settings b on b.store_code = t.market group by t.market order by t.market`;
+/** Hours after the last sync at which ads pause (store_sync_late_hours in the database). */
+const lateAfter=(market)=>market==="iq"?24:48;
 const beirut=(ms)=>new Date(ms).toLocaleString("en-GB",{timeZone:"Asia/Beirut",weekday:"short",day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"});
 
 /** Hours left per store and the earliest deadline. */
 export function status(rows,now){
- const stores=rows.filter((r)=>r.last_sync).map((r)=>{const ends=Date.parse(r.last_sync)+Number(r.max_age_hours)*3_600_000;return {market:r.market,ends,left:(ends-now)/3_600_000};});
+ const stores=rows.filter((r)=>r.last_sync).map((r)=>{const ends=Date.parse(r.last_sync)+Number(r.max_age_hours)*3_600_000;const left=(ends-now)/3_600_000;return {market:r.market,ends,left,late:Number(r.max_age_hours)-left>=lateAfter(r.market)};});
  stores.sort((a,b)=>a.ends-b.ends);
  return {stores,first:stores[0]??null};
 }
@@ -27,14 +30,14 @@ export function status(rows,now){
 export function plan(rows,issue,now){
  const {stores,first}=status(rows,now);
  if(!first)return {kind:"none"};
- const table=["| Store | Runs out (Beirut) | Hours left |","|---|---|---|",...stores.map((s)=>`| ${NAMES[s.market]??s.market} | ${beirut(s.ends)} | ${s.left<=0?"**hidden now**":Math.floor(s.left)} |`)].join("\n");
+ const table=["| Store | Ordering stops (Beirut) | Hours left |","|---|---|---|",...stores.map((s)=>`| ${NAMES[s.market]??s.market} | ${beirut(s.ends)} | ${s.left<=0?"**closed now**":Math.floor(s.left)} |`)].join("\n");
  const steps="1. Open Taager in your Chrome and press your **Taager Sync** bookmark.\n2. Open yawmiyati.shop/admin, step 1 \"Update from Taager\", and choose the file it saved.\n\nOne run updates all five stores. This issue closes by itself once the sync is in.";
  const seen=(m)=>!!issue&&(issue.body?.includes(m)||issue.comments?.some((c)=>c.body?.includes(m)));
- if(first.left>24)return issue?{kind:"close",body:`The Taager sync is in (next deadline ${beirut(first.ends)}). Closing.`}:{kind:"none"};
+ if(first.left>24&&!stores.some((s)=>s.late))return issue?{kind:"close",body:`The Taager sync is in (next deadline ${beirut(first.ends)}). Closing.`}:{kind:"none"};
  if(!issue)return {kind:"open",title:`Run the Taager sync before ${beirut(first.ends)} (Beirut)`,
-  body:`${MARK.open}\n@${OWNER} the stores hide every product ${first.left<=0?"**now**":`in about **${Math.max(1,Math.floor(first.left))} hours**`} unless the Taager sync runs.\n\n${steps}\n\n${table}`};
- if(first.left<=0&&!seen(MARK.hidden))return {kind:"comment",body:`${MARK.hidden}\n@${OWNER} the products are **hidden from visitors now**. They come back as soon as the sync is in.\n\n${steps}\n\n${table}`};
- if(first.left<=6&&!seen(MARK.urgent)&&!seen(MARK.hidden))return {kind:"comment",body:`${MARK.urgent}\n@${OWNER} about **${Math.max(1,Math.floor(first.left))} hours** left before every product hides (${beirut(first.ends)}).\n\n${steps}`};
+  body:`${MARK.open}\n@${OWNER} ordering stops ${first.left<=0?"**now**":`in about **${Math.max(1,Math.floor(first.left))} hours**`} unless the Taager sync runs.${stores.some((s)=>s.late)?` Already late (ads paused, products that were nearly out hidden): ${stores.filter((s)=>s.late).map((s)=>NAMES[s.market]??s.market).join(", ")}.`:""}\n\n${steps}\n\n${table}`};
+ if(first.left<=0&&!seen(MARK.hidden))return {kind:"comment",body:`${MARK.hidden}\n@${OWNER} **ordering is closed now**: stock and costs are too old. The pages stay open; only products that were nearly out are hidden from visitors now. Everything comes back as soon as the sync is in.\n\n${steps}\n\n${table}`};
+ if(first.left<=6&&!seen(MARK.urgent)&&!seen(MARK.hidden))return {kind:"comment",body:`${MARK.urgent}\n@${OWNER} about **${Math.max(1,Math.floor(first.left))} hours** left before ordering stops (${beirut(first.ends)}).\n\n${steps}`};
  return {kind:"none"};
 }
 
