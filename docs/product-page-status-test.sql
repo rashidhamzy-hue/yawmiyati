@@ -7,7 +7,8 @@ begin;
 do $$
 declare u uuid; r uuid; res jsonb; i integer; ids uuid[] := '{}'; s text[] := '{}'; x uuid; j jsonb; n integer; before interval;
   img text := 'https://media.taager.com/11111111-2222-3333-4444-5555555555%s.jpg';
-  titles text[] := array['مصباح مكتب قابل للطي بإضاءة LED وقاعدة شحن','مصباح مكتب قابل للطي بإضاءة LED وقاعدة ثابتة','سجادة حمام ماصة للماء سريعة الجفاف','حامل هاتف مغناطيسي للسيارة بذراع طويلة','مصباح مكتب قابل للطي بإضاءة LED وساعة'];
+  -- Invented words, so that no real product of the real store can be the "very close product" (one was, 29 Dec 2026).
+  titles text[] := array['مصباح نبراسك طبقوري زهمطل بقاعدة شحن','مصباح نبراسك طبقوري زهمطل بقاعدة ثابتة','سجادة قلنزور هبطالي سريعة الجفاف','حامل فركشان دلهموس بذراع طويلة','مصباح نبراسك طبقوري زهمطل وساعة'];
   fin jsonb := '{"price":90,"originalPrice":50,"profit":40}';
 begin
  select user_id into u from public.dashboard_members where store_code='sa' limit 1;
