@@ -6,6 +6,9 @@
 -- deal's profit counts Taager's own cost for that many when it is higher than the unit cost; visitors and non-members
 -- cannot call any of it.
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; r uuid; inp jsonb; res jsonb; l1 uuid; x jsonb; ok boolean; o uuid; img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
   fin jsonb := '{"price":100,"originalPrice":70,"profit":30,"maxPrice":160,"tieredPricing":[{"quantity":1,"price":100,"profit":30},{"quantity":2,"price":190,"profit":30}]}';

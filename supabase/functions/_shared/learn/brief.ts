@@ -49,7 +49,7 @@ export type Brief = {
 const usd = (minor: number, m: MarketFacts) => Math.round(minorToReportUsd(minor, m) * 100) / 100;
 const HIDDEN: Record<string, string> = { out_of_stock: "out of stock at Taager", margin_below_floor: "earns under the $2 floor", stale_sync: "Taager sync older than the limit", paused: "paused",
   under_supplier_minimum: "under Taager's new minimum price", over_supplier_maximum: "over Taager's new maximum price", margin_below_share: "keeps under 12.5% of its price", bundle_contents_changed: "Taager changed the bundle's contents: the page must be corrected",
-  missing_from_catalogue: "no longer in Taager's catalogue", below_supplier_cost: "price at or under Taager's cost", unpublished: "taken off the store", price_mismatch: "price mismatch", no_supplier_cost: "no Taager cost" };
+  missing_from_catalogue: "no longer in Taager's catalogue", below_supplier_cost: "price at or under Taager's cost", unpublished: "taken off the store", price_mismatch: "price mismatch", no_supplier_cost: "no Taager cost", picture_not_approved: "its first picture was never approved" };
 
 /** The angle an ad should take for a product, from what shoppers did with it. */
 function angle(p: BriefProduct, m: MarketFacts): string {

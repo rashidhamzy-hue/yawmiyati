@@ -1,6 +1,9 @@
 -- Rollback-only test for 20261231157000: a bundle's stock comes from Taager's flag and from its pieces, is worked out again when a piece changes, "pieces unknown"
 -- is sold but never advertised, unknown is never a number, preorderable is never stock, and an empty list that had products last week is "not sure".
 begin;
+-- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
+create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
+create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
 declare u uuid; e text; run uuid; r record; f jsonb; j jsonb; full1 uuid; full2 uuid; b uuid; t timestamptz := now(); fin jsonb := '{"price":130,"originalPrice":100,"profit":30}'; k text; l uuid; n integer;
  none jsonb := '{"stockAvailability":{"stockRange":"not_available","stockBucket":"not_available"},"financials":{"price":130,"originalPrice":100,"profit":30}}';

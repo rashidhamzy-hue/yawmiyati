@@ -118,6 +118,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   approved first picture (`brain_listing_unpause_guard`). No passing supplier photo means the product is
   hidden (`paused.kind = "main_picture"`). A session records the picture it approved in `extras.main_picture_ok`;
   `store_picture_check(store)` must show 0 unapproved.
+  The store itself refuses it (owner, 29 Dec 2026): a product whose first picture is not the approved one is hidden (`picture_not_approved`), however it comes back.
 - **Galleries, sections, page figures** (11 Dec, session 13b): a session records the gallery it looked at
   (`extras.gallery_ok`), the section it confirmed (`section_ok`) and figures read on the supplier's photos
   (`figures_ok`). `store_integrity_check(store)` and the nightly step `integrity` must show 0: no gallery or section
@@ -125,7 +126,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   A product more than 15% dearer at the door than an identical item, with no lower allowed price, is hidden
   (`paused.kind = "market_price"`). **For now (owner, 20 Dec 2026) the limit is 30% (1.30x), as in fill-week rule 1.**
 - Never sold (as of 25 Dec 2026): weapons, tobacco, drones, medicines, supplements with claims, anything that needs a licence, licensed characters, brand
-  look-alikes. Everything else on the older closed lists is open under rule 1 of 25 December.
+  look-alikes. Hemp, hashish, cannabis and CBD in any store, in Taager's text or ours (owner, 29 Dec 2026): `neverSoldPlant` (`selection.ts`) in a build, `never_sold_plant` in the
+  database on every publish and every sync; change both together. Everything else on the older closed lists is open under rule 1 of 25 December.
 - Sections: kids, home, kitchen, beauty, wellness, organize, cleaning, appliances, grooming, tools, car. A section is
   listed only when the store holds 3+ products in it.
   A section without its own photograph (`SECTION_OWN_PHOTO`) is pictured by its best-ranked product, never by another
