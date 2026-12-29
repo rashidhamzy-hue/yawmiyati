@@ -88,6 +88,8 @@ begin
  if (select orderable from public.taager_catalog where market = 'om' and sku = 'LOOP1') then raise exception 'a bundle in a bundle'; end if;
 
  -- 6. An empty list: one product last time is enough for "not sure"; after eight days an empty list is an empty list.
+ -- The real database holds a real list: this part begins with none (rolled back).
+ delete from public.taager_sections where market = 'ae'; delete from public.taager_list_reads where market = 'ae';
  perform public.taager_sections_import('ae', jsonb_build_object('featured', jsonb_build_object('state', 'read', 'complete', true, 'read_at', t - interval '1 hour', 'skus', '["PIECEA"]'::jsonb)));
  j := public.taager_sections_import('ae', jsonb_build_object('featured', jsonb_build_object('state', 'empty', 'complete', true, 'read_at', t, 'skus', '[]'::jsonb)));
  if j->>'featured' <> 'kept' or (select state from public.taager_list_reads where market = 'ae' and section = 'featured') <> 'unsure' or not exists (select 1 from public.taager_sections where market = 'ae' and section = 'featured' and sku = 'PIECEA') then raise exception 'an empty list replaced one of an hour ago: %', j; end if;
