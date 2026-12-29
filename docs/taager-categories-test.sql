@@ -45,6 +45,8 @@ begin
  r := public.taager_sections_import('sa', jsonb_build_object('best_seller', jsonb_build_object('state', 'read', 'complete', true, 'read_at', now(), 'skus', (select jsonb_agg('CATS' || lpad(i::text, 3, '0')) from generate_series(10, 30) i))));
  if r->>'best_seller' <> '21' or (select state from public.taager_list_reads where market = 'sa' and section = 'best_seller') <> 'read' then raise exception 'a good list was not taken: %', r; end if;
 
+ -- Real products read in the last three days would be compared too: here they are four days old (rolled back).
+ update public.taager_catalog set synced_at = now() - interval '4 days' where market = 'sa' and synced_at > now() - interval '4 days';
  -- The listing shows one discount: compared, never a price. A product page keeps the time it was read.
  r := jsonb_build_object('country', 'SAU', 'version', 11, 'is_full', true, 'started_at', now() - interval '3 hours', 'finished_at', now(), 'errors', '[]'::jsonb);
  b := public.taager_import_begin('sa', r);
