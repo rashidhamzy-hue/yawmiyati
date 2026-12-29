@@ -12,7 +12,7 @@ declare u uuid; r uuid; res jsonb; pub jsonb; pg jsonb; lst jsonb; cat jsonb;
   function_content text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
 begin
  -- These fixture figures were built on the general US$2 floor; Saudi's own floor is US$5 since 20261210090000 (asserted in pricing-band-test).
- update public.store_commerce_facts set margin_floor_minor=750, free_delivery_keep_minor=375 where store_code='sa';
+ update public.store_commerce_facts set margin_floor_minor=750 where store_code='sa';
  select user_id into u from public.dashboard_members where store_code='sa' limit 1;
  if u is null then raise exception 'No staging owner'; end if;
  insert into public.brain_runs(store_code,stage,status) values('sa','review','awaiting_review') returning id into r;
@@ -35,6 +35,7 @@ begin
  select slug into sb from public.country_listings where id=lb;
  select slug into sc from public.country_listings where id=lc;
 
+ update public.brain_listings set price_since=now()-interval '3 days' where store_code='sa'; -- a cut needs a price that held a full day
  today:=public.store_day('sa'); tomorrow:=today+1;
  res:=public.brain_daily_offers_save('sa',tomorrow,jsonb_build_array(
    jsonb_build_object('kind','markdown','listing_id',lb,'price_minor',9400),

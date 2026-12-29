@@ -52,9 +52,11 @@ export function ProductGallery({market,images,videos,count=1,lead,compact=false}
       :playing===s.id
        // Only after her tap: nothing of the video is requested before, and it never starts by itself.
        ?<video controls autoPlay playsInline preload="metadata" poster={poster} className="h-full w-full bg-photo-scrim object-contain"><source src={productVideoPath(s.id)} type="video/mp4"/></video>
-       :<button type="button" onClick={()=>setPlaying(s.id)} aria-label={copy.watchVideo} className="group relative block h-full w-full">
-         {poster&&<img src={poster} alt="" width={360} height={360} loading="lazy" decoding="async" className="h-full w-full object-cover opacity-80"/>}
-         <span className="absolute inset-0 grid place-items-center bg-photo-scrim/25"><span className="grid h-16 w-16 place-items-center rounded-full bg-card text-foreground shadow-lift transition-transform group-hover:scale-105"><Play className="ms-1 h-7 w-7" fill="currentColor" aria-hidden="true"/></span></span>
+       :<button type="button" onClick={()=>setPlaying(s.id)} aria-label={copy.watchVideo} className="group relative block h-full w-full overflow-hidden">
+         {/* The cover must not read as the first photo a second time (owner, 27 Dec 2026): the photo is only a blurred, dark
+             ground, and the words say it is a video. */}
+         {poster&&<img src={poster} alt="" width={360} height={360} loading="lazy" decoding="async" className="h-full w-full scale-110 object-cover blur-md"/>}
+         <span className="absolute inset-0 grid place-items-center bg-photo-scrim/65" data-video-cover=""><span className="flex flex-col items-center gap-3"><span className="grid h-16 w-16 place-items-center rounded-full bg-card text-foreground shadow-lift transition-transform group-hover:scale-105"><Play className="ms-1 h-7 w-7" fill="currentColor" aria-hidden="true"/></span><span className="text-sm font-bold text-photo-foreground" aria-hidden="true">{copy.watchVideo}</span></span></span>
         </button>}
     </div>)}
    </div>
@@ -67,8 +69,8 @@ export function ProductGallery({market,images,videos,count=1,lead,compact=false}
    {slides.map((s,i)=><button key={s.type+s.id} type="button" onClick={()=>go(i)} aria-label={name(s,i)} aria-current={i===index?"true":undefined}
      className={"relative h-16 w-16 overflow-hidden rounded-card bg-surface ring-2 ring-offset-2 ring-offset-background transition-shadow "+(i===index?"ring-foreground":"ring-transparent")}>
      {s.type==="lead"?<span className="grid h-full w-full grid-cols-2 gap-px bg-border" aria-hidden="true">{lead!.thumbs.slice(0,4).map(t=><img key={t} src={productMediaPath(t,360)} alt="" width={32} height={32} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>)}</span>
-     :<img src={s.type==="image"?productMediaPath(s.id,360):poster??""} alt="" width={64} height={64} loading="lazy" decoding="async" className="h-full w-full object-cover"/>}
-     {s.type==="video"&&<span className="absolute inset-0 grid place-items-center bg-photo-scrim/35 text-photo-foreground"><Play className="h-5 w-5" fill="currentColor" aria-hidden="true"/></span>}
+     :s.type==="image"?<img src={productMediaPath(s.id,360)} alt="" width={64} height={64} loading="lazy" decoding="async" className="h-full w-full object-cover"/>
+     :<span className="grid h-full w-full place-items-center bg-foreground text-background"><Play className="h-6 w-6" fill="currentColor" aria-hidden="true"/></span>}
     </button>)}
   </div>}
   {zoom&&<EnlargedPhoto photo={zoom} label={copy.enlargePhoto} close={copy.closePhoto} onClose={closeZoom}/>}

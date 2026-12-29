@@ -15,7 +15,7 @@ export function fact(store: Market, n: number, x: Partial<ProductFact> & { price
   const at = (host: string, retailer: string, v: number, source: string | null = null) => ({ retailer, url: `https://${host}/item-${n}`, price_minor: usd(v), delivery_minor: null, match: "exact" as const, confidence: 0.9, credible: true, source, seen_at });
   const shops = [...(shop === undefined ? [] : [at("shop.example", "Example Shop", shop)]), ...(seller === undefined ? [] : [at("souqwaffar.com", "Souq Waffar", seller, "taager_reseller")])];
   return { id: `00000000-0000-4000-8000-${store.charCodeAt(0)}${store.charCodeAt(1)}${String(n).padStart(6, "0")}`.slice(0, 36), slug: `item-${n}`, title: `${NAMES[n % NAMES.length]} ${n}`, sku: `QA${store.toUpperCase()}${String(n).padStart(5, "0")}`, taager_id: 90000 + n,
-    category: SECTIONS[n % SECTIONS.length]!, price_minor: usd(price), cost_minor: usd(cost), minimum_minor: usd(min), stock: "from_10_to_50", orderable: true, synced_at: iso(0.5), price_since: iso(20), ...(shops.length ? { shops } : {}), ...rest } as ProductFact;
+    category: SECTIONS[n % SECTIONS.length]!, price_minor: usd(price), cost_minor: usd(cost), minimum_minor: usd(min), stock: "from_50_to_100", stock_low: 50, per_day: 1, picture_ok: true, orderable: true, synced_at: iso(0.5), price_since: iso(20), ...(shops.length ? { shops } : {}), ...rest } as ProductFact;
 }
 /** `count` products over the five stores, with every kind of case in fixed shares. */
 export function factsFor(store: Market, count: number, launched: boolean): ProductFact[] {
@@ -47,7 +47,7 @@ export function fakeRpc(count: number, launched: boolean, calls: string[] = []):
   const each = (s: Market) => Math.floor(count / 5) + (STORES.indexOf(s) < count % 5 ? 1 : 0), kept = new Map<string, unknown>();
   return (async (fn: string, a: Record<string, unknown>) => {
     calls.push(fn); const store = a["p_store"]; if (store !== undefined && !isMarket(store)) throw Error("store"); const m = store as Market;
-    if (fn === "owner_product_facts") return { store: m, full_sync_at: count ? iso(0.5) : null, visible: true, free_from: null, rows: factsFor(m, each(m), launched) } satisfies StoreFacts;
+    if (fn === "owner_product_facts") return { store: m, full_sync_at: count ? iso(0.5) : null, visible: true, free_from: null, per_usd: { sa: 3.75, ae: 3.6725, om: 0.3845, eg: 54, iq: 1515 }[m], rows: factsFor(m, each(m), launched) } satisfies StoreFacts;
     if (fn === "owner_order_facts") return ordersFor(m, launched, Date.parse(String(a["p_to"])) < NOW ? 0.7 : 1);
     if (fn === "owner_ad_costs") return costsFor(m, launched);
     if (fn === "owner_analytics_read") return kept.has(String(a["p_key"])) ? { saved_at: iso(0.01), body: kept.get(String(a["p_key"])) } : null;

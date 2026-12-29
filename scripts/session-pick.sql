@@ -64,5 +64,6 @@ select c.product_id, left(c.name, 70) as name, l.prefilter_score, coalesce(l.rea
    -- (scripts/picture-studio.py) tries it after the build; only a product the studio also fails stays out.
    -- No fashion, phones or drones (the build would kill them anyway).
    and c.name !~* '(عباي|فستان|قميص|بنطال|بنطلون|جاكيت|بيجام|حجاب|طرح[ةه]|حذاء|أحذية رياض|شبشب|صندل|حقيبة (يد|كتف|ظهر|خصر)|شنطة (يد|كتف|ظهر)|محفظ|سوار|أساور|قلاد|أقراط|مجوهرات|نظار(ة|ات) شمسي|ساعة (يد|نسائ|رجال)|مشد|كورسيه|مقاس (S|M|L|XL|[0-9]XL)|^(هاتف|جوال|موبايل|تابلت)|درون|drone)'
- order by l.prefilter_score desc nulls last, c.product_id desc
+ -- On sale at Taager for two more days at least goes first (owner, 27 Dec 2026), if it passes the same rules.
+ order by public.taager_sale_on(c.sale, now(), now() + interval '2 days') desc, l.prefilter_score desc nulls last, c.product_id desc
  limit 150;

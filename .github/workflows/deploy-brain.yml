@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: ['supabase/functions/yawmiyati-brain/**', 'supabase/functions/_shared/brain/**', 'supabase/functions/yawmiyati-daily/**', 'supabase/functions/_shared/learn/**', 'supabase/functions/yawmiyati-whatsapp/**', 'supabase/functions/yawmiyati-shopping-assistant/**', 'supabase/functions/_shared/assistant/**', 'supabase/functions/yawmiyati-order/**', 'supabase/functions/_shared/order/**', 'supabase/functions/yawmiyati-woo-connect/**', 'supabase/functions/_shared/woo-credentials.ts', '.github/workflows/deploy-brain.yml']
+    paths: ['supabase/functions/yawmiyati-brain/**', 'supabase/functions/_shared/brain/**', 'supabase/functions/yawmiyati-daily/**', 'supabase/functions/_shared/learn/**', 'supabase/functions/yawmiyati-whatsapp/**', 'supabase/functions/yawmiyati-shopping-assistant/**', 'supabase/functions/_shared/assistant/**', 'supabase/functions/yawmiyati-order/**', 'supabase/functions/_shared/order/**', 'supabase/functions/_shared/pricing/**', 'supabase/functions/yawmiyati-woo-connect/**', 'supabase/functions/_shared/woo-credentials.ts', '.github/workflows/deploy-brain.yml']
 permissions:
   contents: read
 concurrency:

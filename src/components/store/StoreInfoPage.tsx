@@ -6,9 +6,10 @@ import type {MarketCode} from "@/lib/store/markets";
 import {ArrowLeft,Search,ShieldCheck} from "lucide-react";
 import {saudiShippingPage} from "@/lib/store/saudi-commerce-content";
 import {marketPolicyPages} from "@/lib/store/market-policy-pages";
-import {egyptScreenshotShippingEvidence} from "@/lib/store/egypt-shipping-evidence";
-import {counted,NOUNS} from "../../../supabase/functions/_shared/arabic";
-import {AskAssistantButton,PageHeader,QuestionList,ServiceFacts} from "./PageParts";
+import {useCustomerForm} from "@/lib/store/customer-message";
+import {CustomerMessageForm} from "./CustomerMessageForm";
+import {customerServiceCopy} from "@/lib/store/customer-service-copy";
+import {AskAssistantButton,PageHeader,QuestionList} from "./PageParts";
 export type InfoTopic="help"|"privacy"|"terms"|"shipping-returns";
 /** Help, privacy and terms come from the market dictionary (page-copy.ts); the shipping page keeps its own market file. */
 function infoPage(market:MarketCode,topic:InfoTopic){
@@ -18,11 +19,9 @@ function infoPage(market:MarketCode,topic:InfoTopic){
  if(topic==="privacy")return {title:pc.privacyTitle,intro:pc.privacyIntro,groups:pc.privacyGroups};
  return {title:pc.termsTitle,intro:pc.termsIntro,groups:pc.terms};
 }
-/** Egypt's fee per destination, as the shipping page's own groups state it («95 جنيهًا» → its destinations). */
-const egyptFeeTitles=new Set(egyptScreenshotShippingEvidence.bands.map(b=>counted(Number(b.amountEgp),NOUNS.pound)));
 /**
- * The information pages (25 Dec 2026): one text header, the store's confirmed facts in a box at the top of the help and
- * delivery pages, then the page's own sections at reading width. The help centre groups its questions and opens the
+ * The information pages (25 Dec 2026): one text header, then the page's own sections at reading width. The box of short
+ * facts at the top is gone (27 Dec 2026): each of its four lines was said again by the first answers right below it. The help centre groups its questions and opens the
  * assistant from a real button; the delivery, privacy and terms pages are open text with a contents list, so nothing
  * a shopper must read before ordering sits behind a tap. The decorative photographs are gone: they pushed the first
  * answer below the first screen on a phone and said nothing.
@@ -34,24 +33,24 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
  const page=topic==="privacy"?{...base,groups:[...base.groups,[orderCopy.privacyOrdersTitle,orderCopy.privacyOrdersText] as const]}:base;
  const eyebrow={help:pc.helpEyebrow,privacy:pc.privacyEyebrow,terms:pc.termsEyebrow,"shipping-returns":pc.shippingEyebrow}[topic];
  const path="/"+market;
- // Egypt's shipping page: the three fee groups are one table under the fee answer, not three more questions.
- const fees=topic==="shipping-returns"?page.groups.filter(([t])=>egyptFeeTitles.has(t)):[];
- const sections=page.groups.filter(g=>!fees.includes(g));
+ const sections=page.groups;
+ // The message form: at the end of the help page and under the returns text, while the owner has it on.
+ const formOn=useCustomerForm(topic==="help"||topic==="shipping-returns"),returns=customerServiceCopy[market].returns;
  const others=([{label:pc.linkHelp,id:"help"},{label:pc.linkShipping,id:"shipping-returns"},{label:pc.linkPrivacy,id:"privacy"},{label:pc.linkTerms,id:"terms"}] as const).filter(x=>x.id!==topic);
  return <StoreFrame market={market}>
   <div className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-info-page={topic}>
    <PageHeader market={market} crumbs={[{label:page.title}]} eyebrow={eyebrow} title={page.title} lead={page.intro}/>
    <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12">
     <div className="min-w-0 max-w-2xl">
-     {(topic==="help"||topic==="shipping-returns")&&<ServiceFacts market={market} link={topic==="help"} className="mb-6"/>}
-     {/* The approved free-delivery basket, from the live offer (no offer, no line). */}
-     {topic==="shipping-returns"&&<div className="-mt-2 mb-6"><HomeFreeDelivery market={market} align="start"/></div>}
+     {/* The store's free-delivery amount, live (none: no line). */}
+     {topic==="shipping-returns"&&<div className="mb-6"><HomeFreeDelivery market={market} align="start"/></div>}
      {topic==="help"
       ?<>
         <nav aria-label={pc.contentsTitle} className="mb-2 flex flex-wrap gap-2" data-info-contents="">{pc.helpSections.map(s=><a key={s.id} href={"#help-"+s.id} className="ym-option text-xs font-bold">{s.title}</a>)}</nav>
         {pc.helpSections.map(s=><section key={s.id} id={"help-"+s.id} aria-labelledby={"help-"+s.id+"-title"} className="scroll-mt-28 pt-6" data-help-group={s.id}>
          <h2 id={"help-"+s.id+"-title"} className="ym-h3 mb-3">{s.title}</h2><QuestionList items={s.items}/>
         </section>)}
+        {formOn&&<section id="message" className="scroll-mt-28 pt-8" data-info-message=""><CustomerMessageForm market={market} topic="other" heading/></section>}
        </>
       :<>
         {sections.length>=5&&<nav aria-label={pc.contentsTitle} className="mb-8" data-info-contents="">
@@ -61,14 +60,11 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
         <div className="space-y-8">{sections.map(([title,text],i)=><section key={title} id={"s-"+(i+1)} aria-labelledby={"s-"+(i+1)+"-title"} className="scroll-mt-28" data-info-section="">
          <h2 id={"s-"+(i+1)+"-title"} className="ym-h3">{title}</h2>
          <p className="ym-body mt-2 text-foreground">{text}</p>
-         {fees.length>0&&i===1&&<div className="ym-card mt-4 overflow-hidden" data-fee-table="">
-          <table className="w-full text-start text-sm"><caption className="sr-only">{pc.feesByDestination}</caption>
-           <thead className="bg-surface text-xs text-muted-foreground"><tr><th scope="col" className="w-28 px-4 py-2.5 text-start font-semibold">{pc.feeColumn}</th><th scope="col" className="px-4 py-2.5 text-start font-semibold">{pc.destinationsColumn}</th></tr></thead>
-           <tbody className="divide-y divide-border">{fees.map(([fee,places])=><tr key={fee} className="align-top"><th scope="row" className="whitespace-nowrap px-4 py-3 text-start font-bold text-primary">{fee}</th><td className="px-4 py-3 leading-7">{places}</td></tr>)}</tbody>
-          </table></div>}
+         {formOn&&topic==="shipping-returns"&&text===returns&&<div className="mt-3" data-info-message=""><CustomerMessageForm market={market} topic="return" folded/></div>}
         </section>)}</div>
        </>}
      {(topic==="privacy"||topic==="terms")&&<p className="mt-8 flex items-start gap-3 rounded-card bg-surface p-4 text-sm leading-7 text-muted-foreground" data-info-note=""><ShieldCheck className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true"/>{topic==="privacy"?pc.privacyNote:pc.termsNote}</p>}
+     {topic==="privacy"&&<a className="ym-link mt-4 inline-flex min-h-11 items-center text-xs" href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer" data-robot-privacy="">{pc.robotPrivacyLink}</a>}
     </div>
     <aside className="space-y-4 self-start lg:sticky lg:top-28" data-info-aside="">
      <section className="rounded-card bg-blush p-5" aria-labelledby="info-ask-title">

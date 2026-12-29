@@ -58,7 +58,7 @@ export function StoreChooser(){
       </span>
       <span className="grid h-9 w-9 flex-none place-items-center rounded-full bg-primary-soft transition-colors group-hover:bg-primary group-hover:text-primary-foreground" aria-hidden="true"><ChevronLeft className="h-4 w-4"/></span>
       {/* Its own row across the card (owner, 26 Dec 2026): the payment and fee line stays on one line at 320 px. */}
-      <span className="mt-1 basis-full whitespace-nowrap text-xs leading-5 text-muted-foreground" data-store-strip="">{customerServiceCopy[m].topStrip}</span>
+      <span className="mt-1 basis-full whitespace-nowrap text-xs leading-5 text-muted-foreground" data-store-strip="">{customerServiceCopy[m].topStripShort}</span>
      </a></li>;})}</ul>
    <p className="mt-6 text-xs leading-6 text-muted-foreground">{copy.chooserHint}</p>
   </main>

@@ -14,24 +14,24 @@ import {SafePart} from "../components/store/SafePart";
 // threshold. The bar computed threshold - eligible < 0 and formatted it.
 const row=(id:string,price:string,extra:Partial<PublicListing>={}):PublicListing=>({listing_id:id,slug:id,title:"منتج "+id,price_minor:price,currency:"SAR",...extra});
 const item=(id:string,total:bigint,r:PublicListing|null):FreeDeliveryLine=>({line:{kind:"item",listing_id:id,slug:id,title:id,image:null,quantity:1},available:!!r,total,saving:0n,row:r,bundle:null});
-const offers:StoreOffers={free_delivery:{threshold_minor:40000},bundles:[],delivery_included:[]};
+const offers:StoreOffers={free_delivery:{threshold_minor:40000},bundles:[]};
 const none=new Map<string,{free_delivery?:boolean}[]>();
 
 describe("product page crash of 11 Dec 2026",()=>{
  it("an unavailable line with the rest over the threshold: not free, nothing left, never a negative amount",()=>{
-  const s=freeDeliveryState([item("a",90000n,row("a","90000",{free_delivery:true})),item("gone",0n,null)],offers,none,true);
+  const s=freeDeliveryState([item("a",90000n,row("a","90000")),item("gone",0n,null)],offers,true);
   expect(s.free).toBe(false);
   expect(s.left).toBe(0n);
   expect(s.left>=0n).toBe(true);
  });
  it("the bar renders nothing in that state instead of throwing",()=>{
-  const s=freeDeliveryState([item("a",90000n,row("a","90000",{free_delivery:true})),item("gone",0n,null)],offers,none,true);
+  const s=freeDeliveryState([item("a",90000n,row("a","90000")),item("gone",0n,null)],offers,true);
   const {container}=render(<FreeDeliveryBar market="sa" state={s} where="product" preview/>);
   expect(container.innerHTML).toBe("");
  });
  it("left is never negative for any eligible total, blocked or not",()=>{
   for(const blocked of [false,true])for(const total of [0n,1n,39999n,40000n,40001n,10n**9n]){
-   const s=freeDeliveryState([item("a",total,row("a",String(total||1n),{free_delivery:true}))],offers,none,blocked);
+   const s=freeDeliveryState([item("a",total,row("a",String(total||1n)))],offers,blocked);
    expect(s.left>=0n).toBe(true);
    expect(()=>render(<FreeDeliveryBar market="sa" state={s} where="cart"/>)).not.toThrow();
   }

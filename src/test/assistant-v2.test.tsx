@@ -15,7 +15,7 @@ import type {PublicListing} from "../lib/store/public-catalog";
 
 const P=(slug:string,title:string,price:number,category:string|null,extra:Partial<AssistantProduct>={}):AssistantProduct=>({slug,title,price_minor:price,category,...extra});
 const shelf=[P("massager","جهاز مساج الرقبة والكتف",18900,"wellness"),P("mugs","طقم أكواب قهوة سيراميك 6 قطع",9900,"kitchen",{offer:true}),P("serum","سيروم فيتامين سي للبشرة",6900,"beauty"),
- P("organizer","منظم أدراج المطبخ",4900,"organize"),P("blender","خلاط محمول للعصائر",12900,"kitchen",{delivery_included:true}),P("lamp","مصباح طاولة بإضاءة دافئة",24900,"home")];
+ P("organizer","منظم أدراج المطبخ",4900,"organize"),P("blender","خلاط محمول للعصائر",12900,"kitchen",{}),P("lamp","مصباح طاولة بإضاءة دافئة",24900,"home")];
 const facts:StoreFacts={market:"sa",country:"Saudi Arabia",currency:"SAR",minor_digits:2,dialect:"Saudi",payment:customerServiceCopy.sa.payment,shipping:customerServiceCopy.sa.shipping,delivery:customerServiceCopy.sa.delivery,
  returns:customerServiceCopy.sa.returns,confirmation_call:"نتصل لتأكيد الطلب",tracking:customerServiceCopy.sa.tracking,free_delivery:{threshold_minor:40000},sections:[{slug:"kitchen",name:"المطبخ والقهوة"}],human:null};
 
@@ -73,7 +73,7 @@ describe("paid answers are fenced in",()=>{
  });
 });
 
-const row=(p:AssistantProduct,i:number):PublicListing=>({listing_id:"id"+i,slug:p.slug,title:p.title,price_minor:String(p.price_minor),currency:"SAR",...(p.category?{approved_category_slugs:[p.category as never]}:{}),...(p.offer?{offer:true}:{}),...(p.delivery_included?{delivery_included:true}:{})});
+const row=(p:AssistantProduct,i:number):PublicListing=>({listing_id:"id"+i,slug:p.slug,title:p.title,price_minor:String(p.price_minor),currency:"SAR",...(p.category?{approved_category_slugs:[p.category as never]}:{}),...(p.offer?{offer:true}:{}),...(p.delivery_included?{}:{})});
 const rows=shelf.map(row);
 describe("free local answers: published text only",()=>{
  it("quotes the store's own policy sentences in every market and never adds an amount",()=>{

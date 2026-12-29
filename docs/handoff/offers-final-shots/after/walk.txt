@@ -1,0 +1,225 @@
+## sa 360
+strip: الدفع نقدًا عند الاستلام · توصيل مجاني من 239 ر.س
+cheap product: التوصيل 28 ر.س · مجاني للطلبات من 239 ر.س · door التوصيل28 ر.سالمجموع عند الاستلام97 ر.س
+cheap cart: delivery 28 ر.س · total 97 ر.س · bar باقي 170 ر.س للتوصيل المجاني
+cheap order: delivery 28 ر.س · total 97 ر.س · bar باقي 170 ر.س للتوصيل المجاني
+above product: التوصيل مجاني لهذا الطلب · door التوصيلمجانيالمجموع عند الاستلام239 ر.س
+above cart: delivery مجاني · total 239 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+under cart: delivery 28 ر.س · total 236 ر.س · bar باقي 31 ر.س للتوصيل المجاني
+after suggestion: delivery مجاني · total 287 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+under order: delivery مجاني · total 287 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+three: door التوصيلمجانيالمجموع عند الاستلام249 ر.س
+three cart: delivery مجاني · total 249 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+set cart: delivery مجاني · total 348 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+set order: delivery مجاني · total 348 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+daily product: التوصيل مجاني لهذا الطلب
+## sa 390
+strip: الدفع نقدًا عند الاستلام · توصيل مجاني من 239 ر.س
+cheap product: التوصيل 28 ر.س · مجاني للطلبات من 239 ر.س · door التوصيل28 ر.سالمجموع عند الاستلام97 ر.س
+cheap cart: delivery 28 ر.س · total 97 ر.س · bar باقي 170 ر.س للتوصيل المجاني
+cheap order: delivery 28 ر.س · total 97 ر.س · bar باقي 170 ر.س للتوصيل المجاني
+above product: التوصيل مجاني لهذا الطلب · door التوصيلمجانيالمجموع عند الاستلام239 ر.س
+above cart: delivery مجاني · total 239 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+under cart: delivery 28 ر.س · total 236 ر.س · bar باقي 31 ر.س للتوصيل المجاني
+after suggestion: delivery مجاني · total 287 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+under order: delivery مجاني · total 287 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+three: door التوصيلمجانيالمجموع عند الاستلام249 ر.س
+three cart: delivery مجاني · total 249 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+set cart: delivery مجاني · total 348 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+set order: delivery مجاني · total 348 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+daily product: التوصيل مجاني لهذا الطلب
+## sa 1280
+strip: الدفع نقدًا عند الاستلام · توصيل مجاني من 239 ر.س
+cheap product: التوصيل 28 ر.س · مجاني للطلبات من 239 ر.س · door التوصيل28 ر.سالمجموع عند الاستلام97 ر.س
+cheap cart: delivery 28 ر.س · total 97 ر.س · bar باقي 170 ر.س للتوصيل المجاني
+cheap order: delivery 28 ر.س · total 97 ر.س · bar باقي 170 ر.س للتوصيل المجاني
+above product: التوصيل مجاني لهذا الطلب · door التوصيلمجانيالمجموع عند الاستلام239 ر.س
+above cart: delivery مجاني · total 239 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+under cart: delivery 28 ر.س · total 236 ر.س · bar باقي 31 ر.س للتوصيل المجاني
+after suggestion: delivery مجاني · total 287 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+under order: delivery مجاني · total 287 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+three: door التوصيلمجانيالمجموع عند الاستلام249 ر.س
+three cart: delivery مجاني · total 249 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+set cart: delivery مجاني · total 348 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+set order: delivery مجاني · total 348 ر.س · bar طلبك مؤهّل للتوصيل المجاني
+daily product: التوصيل مجاني لهذا الطلب
+## ae 360
+strip: الدفع نقدًا عند الاستلام · توصيل مجاني من 159 د.إ
+cheap product: التوصيل 19 د.إ · مجاني للطلبات من 159 د.إ · door التوصيل19 د.إالمجموع عند الاستلام58 د.إ
+cheap cart: delivery 19 د.إ · total 58 د.إ · bar باقي 120 د.إ للتوصيل المجاني
+cheap order: delivery 19 د.إ · total 58 د.إ · bar باقي 120 د.إ للتوصيل المجاني
+above product: التوصيل مجاني لهذا الطلب · door التوصيلمجانيالمجموع عند الاستلام159 د.إ
+above cart: delivery مجاني · total 159 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+under cart: delivery 19 د.إ · total 158 د.إ · bar باقي 20 د.إ للتوصيل المجاني
+after suggestion: delivery مجاني · total 188 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+under order: delivery مجاني · total 188 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+three: door التوصيلمجانيالمجموع عند الاستلام229 د.إ
+three cart: delivery مجاني · total 229 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+set cart: delivery مجاني · total 198 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+set order: delivery مجاني · total 198 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+## ae 390
+strip: الدفع نقدًا عند الاستلام · توصيل مجاني من 159 د.إ
+cheap product: التوصيل 19 د.إ · مجاني للطلبات من 159 د.إ · door التوصيل19 د.إالمجموع عند الاستلام58 د.إ
+cheap cart: delivery 19 د.إ · total 58 د.إ · bar باقي 120 د.إ للتوصيل المجاني
+cheap order: delivery 19 د.إ · total 58 د.إ · bar باقي 120 د.إ للتوصيل المجاني
+above product: التوصيل مجاني لهذا الطلب · door التوصيلمجانيالمجموع عند الاستلام159 د.إ
+above cart: delivery مجاني · total 159 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+under cart: delivery 19 د.إ · total 158 د.إ · bar باقي 20 د.إ للتوصيل المجاني
+after suggestion: delivery مجاني · total 188 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+under order: delivery مجاني · total 188 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+three: door التوصيلمجانيالمجموع عند الاستلام229 د.إ
+three cart: delivery مجاني · total 229 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+set cart: delivery مجاني · total 198 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+set order: delivery مجاني · total 198 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+## ae 1280
+strip: الدفع نقدًا عند الاستلام · توصيل مجاني من 159 د.إ
+cheap product: التوصيل 19 د.إ · مجاني للطلبات من 159 د.إ · door التوصيل19 د.إالمجموع عند الاستلام58 د.إ
+cheap cart: delivery 19 د.إ · total 58 د.إ · bar باقي 120 د.إ للتوصيل المجاني
+cheap order: delivery 19 د.إ · total 58 د.إ · bar باقي 120 د.إ للتوصيل المجاني
+above product: التوصيل مجاني لهذا الطلب · door التوصيلمجانيالمجموع عند الاستلام159 د.إ
+above cart: delivery مجاني · total 159 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+under cart: delivery 19 د.إ · total 158 د.إ · bar باقي 20 د.إ للتوصيل المجاني
+after suggestion: delivery مجاني · total 188 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+under order: delivery مجاني · total 188 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+three: door التوصيلمجانيالمجموع عند الاستلام229 د.إ
+three cart: delivery مجاني · total 229 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+set cart: delivery مجاني · total 198 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+set order: delivery مجاني · total 198 د.إ · bar طلبك مؤهّل للتوصيل المجاني
+## om 360
+strip: الدفع نقدًا عند الاستلام · توصيل مجاني من 24.900 ر.ع
+cheap product: التوصيل 3 ر.ع · مجاني للطلبات من 24.900 ر.ع · door التوصيل3 ر.عالمجموع عند الاستلام8.500 ر.ع
+cheap cart: delivery 3 ر.ع · total 8.500 ر.ع · bar باقي 19.400 ر.ع للتوصيل المجاني
+cheap order: delivery 3 ر.ع · total 8.500 ر.ع · bar باقي 19.400 ر.ع للتوصيل المجاني
+above product: التوصيل مجاني لهذا الطلب · door التوصيلمجانيالمجموع عند الاستلام24.900 ر.ع
+above cart: delivery مجاني · total 24.900 ر.ع · bar طلبك مؤهّل للتوصيل المجاني
+under cart: delivery 3 ر.ع · total 25.400 ر.ع · bar باقي 2.500 ر.ع للتوصيل المجاني
+after suggestion: delivery مجاني · total 29.900 ر.ع · bar طلبك مؤهّل للتوصيل المجاني
+under order: delivery مجاني · total 29.900 ر.ع · bar طلبك مؤهّل للتوصيل المجاني
+three: door التوصيل3 ر.عالمجموع عند الاستلام23.900 ر.ع
+three cart: delivery 3 ر.ع · total 23.900 ر.ع · bar باقي 4 ر.ع للتوصيل المجاني
+set cart: delivery مجاني · total 50 ر.ع · bar طلبك مؤهّل للتوصيل المجاني
+set order: delivery مجاني · total 50 ر.ع · bar طلبك مؤهّل للتوصيل المجاني
+## om 390
+strip: الدفع نقدًا عند الاستلام · توصيل مجاني من 24.900 ر.ع
+cheap product: التوصيل 3 ر.ع · مجاني للطلبات من 24.900 ر.ع · door التوصيل3 ر.عالمجموع عند الاستلام8.500 ر.ع
+cheap cart: delivery 3 ر.ع · total 8.500 ر.ع · bar باقي 19.400 ر.ع للتوصيل المجاني
+cheap order: delivery 3 ر.ع · total 8.500 ر.ع · bar باقي 19.400 ر.ع للتوصيل المجاني
+above product: التوصيل مجاني لهذا الطلب · door التوصيلمجانيالمجموع عند الاستلام24.900 ر.ع
+above cart: delivery مجاني · total 24.900 ر.ع · bar طلبك مؤهّل للتوصيل المجاني
+under cart: delivery 3 ر.ع · total 25.400 ر.ع · bar باقي 2.500 ر.ع للتوصيل المجاني
+after suggestion: delivery مجاني · total 29.900 ر.ع · bar طلبك مؤهّل للتوصيل المجاني
+under order: delivery مجاني · total 29.900 ر.ع · bar طلبك مؤهّل للتوصيل المجاني
+three: door التوصيل3 ر.عالمجموع عند الاستلام23.900 ر.ع
+three cart: delivery 3 ر.ع · total 23.900 ر.ع · bar باقي 4 ر.ع للتوصيل المجاني
+set cart: delivery مجاني · total 50 ر.ع · bar طلبك مؤهّل للتوصيل المجاني
+set order: delivery مجاني · total 50 ر.ع · bar طلبك مؤهّل للتوصيل المجاني
+## om 1280
+strip: الدفع نقدًا عند الاستلام · توصيل مجاني من 24.900 ر.ع
+cheap product: التوصيل 3 ر.ع · مجاني للطلبات من 24.900 ر.ع · door التوصيل3 ر.عالمجموع عند الاستلام8.500 ر.ع
+cheap cart: delivery 3 ر.ع · total 8.500 ر.ع · bar باقي 19.400 ر.ع للتوصيل المجاني
+cheap order: delivery 3 ر.ع · total 8.500 ر.ع · bar باقي 19.400 ر.ع للتوصيل المجاني
+above product: التوصيل مجاني لهذا الطلب · door التوصيلمجانيالمجموع عند الاستلام24.900 ر.ع
+above cart: delivery مجاني · total 24.900 ر.ع · bar طلبك مؤهّل للتوصيل المجاني
+under cart: delivery 3 ر.ع · total 25.400 ر.ع · bar باقي 2.500 ر.ع للتوصيل المجاني
+after suggestion: delivery مجاني · total 29.900 ر.ع · bar طلبك مؤهّل للتوصيل المجاني
+under order: delivery مجاني · total 29.900 ر.ع · bar طلبك مؤهّل للتوصيل المجاني
+three: door التوصيل3 ر.عالمجموع عند الاستلام23.900 ر.ع
+three cart: delivery 3 ر.ع · total 23.900 ر.ع · bar باقي 4 ر.ع للتوصيل المجاني
+set cart: delivery مجاني · total 50 ر.ع · bar طلبك مؤهّل للتوصيل المجاني
+set order: delivery مجاني · total 50 ر.ع · bar طلبك مؤهّل للتوصيل المجاني
+## eg 360
+strip: الدفع نقدًا عند الاستلام · توصيل مجاني من 999 ج.م
+cheap product: التوصيل 105 ج.م · مجاني للطلبات من 999 ج.م · door التوصيل105 ج.مالمجموع عند الاستلام324 ج.م
+cheap cart: delivery 105 ج.م · total 324 ج.م · bar باقي 780 ج.م للتوصيل المجاني
+cheap order: delivery 105 ج.م · total 324 ج.م · bar باقي 780 ج.م للتوصيل المجاني
+above product: التوصيل مجاني لهذا الطلب · door التوصيلمجانيالمجموع عند الاستلام999 ج.م
+above cart: delivery مجاني · total 999 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+under cart: delivery 105 ج.م · total 1,003 ج.م · bar باقي 101 ج.م للتوصيل المجاني
+after suggestion: delivery مجاني · total 1,117 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+under order: delivery مجاني · total 1,117 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+three: door التوصيلمجانيالمجموع عند الاستلام1,500 ج.م
+three cart: delivery مجاني · total 1,500 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+set cart: delivery مجاني · total 2,648 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+set order: delivery مجاني · total 2,648 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+daily product: التوصيل 105 ج.م · مجاني للطلبات من 999 ج.م
+area cairo: delivery 105 ج.م · total 324 ج.م · bar باقي 780 ج.م للتوصيل المجاني
+area alexandria: delivery 105 ج.م · total 324 ج.م · bar باقي 780 ج.م للتوصيل المجاني
+area minya: delivery 105 ج.م · total 324 ج.م · bar باقي 780 ج.م للتوصيل المجاني
+## eg 390
+strip: الدفع نقدًا عند الاستلام · توصيل مجاني من 999 ج.م
+cheap product: التوصيل 105 ج.م · مجاني للطلبات من 999 ج.م · door التوصيل105 ج.مالمجموع عند الاستلام324 ج.م
+cheap cart: delivery 105 ج.م · total 324 ج.م · bar باقي 780 ج.م للتوصيل المجاني
+cheap order: delivery 105 ج.م · total 324 ج.م · bar باقي 780 ج.م للتوصيل المجاني
+above product: التوصيل مجاني لهذا الطلب · door التوصيلمجانيالمجموع عند الاستلام999 ج.م
+above cart: delivery مجاني · total 999 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+under cart: delivery 105 ج.م · total 1,003 ج.م · bar باقي 101 ج.م للتوصيل المجاني
+after suggestion: delivery مجاني · total 1,117 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+under order: delivery مجاني · total 1,117 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+three: door التوصيلمجانيالمجموع عند الاستلام1,500 ج.م
+three cart: delivery مجاني · total 1,500 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+set cart: delivery مجاني · total 2,648 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+set order: delivery مجاني · total 2,648 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+daily product: التوصيل 105 ج.م · مجاني للطلبات من 999 ج.م
+area cairo: delivery 105 ج.م · total 324 ج.م · bar باقي 780 ج.م للتوصيل المجاني
+area alexandria: delivery 105 ج.م · total 324 ج.م · bar باقي 780 ج.م للتوصيل المجاني
+area minya: delivery 105 ج.م · total 324 ج.م · bar باقي 780 ج.م للتوصيل المجاني
+## eg 1280
+strip: الدفع نقدًا عند الاستلام · توصيل مجاني من 999 ج.م
+cheap product: التوصيل 105 ج.م · مجاني للطلبات من 999 ج.م · door التوصيل105 ج.مالمجموع عند الاستلام324 ج.م
+cheap cart: delivery 105 ج.م · total 324 ج.م · bar باقي 780 ج.م للتوصيل المجاني
+cheap order: delivery 105 ج.م · total 324 ج.م · bar باقي 780 ج.م للتوصيل المجاني
+above product: التوصيل مجاني لهذا الطلب · door التوصيلمجانيالمجموع عند الاستلام999 ج.م
+above cart: delivery مجاني · total 999 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+under cart: delivery 105 ج.م · total 1,003 ج.م · bar باقي 101 ج.م للتوصيل المجاني
+after suggestion: delivery مجاني · total 1,117 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+under order: delivery مجاني · total 1,117 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+three: door التوصيلمجانيالمجموع عند الاستلام1,500 ج.م
+three cart: delivery مجاني · total 1,500 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+set cart: delivery مجاني · total 2,648 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+set order: delivery مجاني · total 2,648 ج.م · bar طلبك مؤهّل للتوصيل المجاني
+daily product: التوصيل 105 ج.م · مجاني للطلبات من 999 ج.م
+area cairo: delivery 105 ج.م · total 324 ج.م · bar باقي 780 ج.م للتوصيل المجاني
+area alexandria: delivery 105 ج.م · total 324 ج.م · bar باقي 780 ج.م للتوصيل المجاني
+area minya: delivery 105 ج.م · total 324 ج.م · bar باقي 780 ج.م للتوصيل المجاني
+## iq 360
+strip: الدفع نقدًا عند الاستلام · توصيل مجاني من 59,000 د.ع
+cheap product: التوصيل 7,000 د.ع · مجاني للطلبات من 59,000 د.ع · door التوصيل7,000 د.عالمجموع عند الاستلام21,500 د.ع
+cheap cart: delivery 7,000 د.ع · total 21,500 د.ع · bar باقي 44,500 د.ع للتوصيل المجاني
+cheap order: delivery 7,000 د.ع · total 21,500 د.ع · bar باقي 44,500 د.ع للتوصيل المجاني
+above product: التوصيل مجاني لهذا الطلب · door التوصيلمجانيالمجموع عند الاستلام61,500 د.ع
+above cart: delivery مجاني · total 61,500 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+under cart: delivery 7,000 د.ع · total 60,000 د.ع · bar باقي 6,000 د.ع للتوصيل المجاني
+after suggestion: delivery مجاني · total 69,500 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+under order: delivery مجاني · total 69,500 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+three: door التوصيلمجانيالمجموع عند الاستلام62,500 د.ع
+three cart: delivery مجاني · total 62,500 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+set cart: delivery مجاني · total 131,000 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+set order: delivery مجاني · total 131,000 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+## iq 390
+strip: الدفع نقدًا عند الاستلام · توصيل مجاني من 59,000 د.ع
+cheap product: التوصيل 7,000 د.ع · مجاني للطلبات من 59,000 د.ع · door التوصيل7,000 د.عالمجموع عند الاستلام21,500 د.ع
+cheap cart: delivery 7,000 د.ع · total 21,500 د.ع · bar باقي 44,500 د.ع للتوصيل المجاني
+cheap order: delivery 7,000 د.ع · total 21,500 د.ع · bar باقي 44,500 د.ع للتوصيل المجاني
+above product: التوصيل مجاني لهذا الطلب · door التوصيلمجانيالمجموع عند الاستلام61,500 د.ع
+above cart: delivery مجاني · total 61,500 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+under cart: delivery 7,000 د.ع · total 60,000 د.ع · bar باقي 6,000 د.ع للتوصيل المجاني
+after suggestion: delivery مجاني · total 69,500 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+under order: delivery مجاني · total 69,500 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+three: door التوصيلمجانيالمجموع عند الاستلام62,500 د.ع
+three cart: delivery مجاني · total 62,500 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+set cart: delivery مجاني · total 131,000 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+set order: delivery مجاني · total 131,000 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+## iq 1280
+strip: الدفع نقدًا عند الاستلام · توصيل مجاني من 59,000 د.ع
+cheap product: التوصيل 7,000 د.ع · مجاني للطلبات من 59,000 د.ع · door التوصيل7,000 د.عالمجموع عند الاستلام21,500 د.ع
+cheap cart: delivery 7,000 د.ع · total 21,500 د.ع · bar باقي 44,500 د.ع للتوصيل المجاني
+cheap order: delivery 7,000 د.ع · total 21,500 د.ع · bar باقي 44,500 د.ع للتوصيل المجاني
+above product: التوصيل مجاني لهذا الطلب · door التوصيلمجانيالمجموع عند الاستلام61,500 د.ع
+above cart: delivery مجاني · total 61,500 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+under cart: delivery 7,000 د.ع · total 60,000 د.ع · bar باقي 6,000 د.ع للتوصيل المجاني
+after suggestion: delivery مجاني · total 69,500 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+under order: delivery مجاني · total 69,500 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+three: door التوصيلمجانيالمجموع عند الاستلام62,500 د.ع
+three cart: delivery مجاني · total 62,500 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+set cart: delivery مجاني · total 131,000 د.ع · bar طلبك مؤهّل للتوصيل المجاني
+set order: delivery مجاني · total 131,000 د.ع · bar طلبك مؤهّل للتوصيل المجاني

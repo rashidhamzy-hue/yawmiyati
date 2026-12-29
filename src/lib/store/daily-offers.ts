@@ -4,21 +4,19 @@ import {useEffect,useState} from "react";
 import type {MarketCode} from "./markets";
 import {catalogConfig} from "./store-catalog";
 import {previewCatalogActive} from "./offer-source";
-import {basePrice,roundUp} from "../../../supabase/functions/_shared/pricing/delivered";
+import {basePrice} from "../../../supabase/functions/_shared/pricing/delivered";
 import {deliveredOn} from "../../../supabase/functions/_shared/pricing/switch";
 
 /**
  * Today's offers of one store from the release-gated `public_daily_offers` RPC. The database returns only offers the
  * owner approved for this calendar day in the market's own time zone, and re-checks each one against the supplier's
- * current cost on every read. `ends_at` is the real end (midnight in the market), so a countdown to it is honest.
+ * current cost on every read. Every one is a price cut on one product (owner, 26 Dec 2026: no daily quantity deals, no
+ * free-delivery days, no countdown). `ends_at` is the day's end in the market: used to drop yesterday's answer, never shown.
  * Fail closed: anything malformed, another market's answer or a day that is already over means "no offers today".
  */
-/** kind "delivery" (5 Dec 2026): the product at its usual price with free delivery for the day; regular_minor is what she pays with delivery. */
-export type DailyOffer={id:string;kind:"price"|"quantity"|"delivery";listing_id:string;slug:string;title:string;image:string|null;category:string|null;
- quantity:number;price_minor:number;
- /** What the same pieces cost on the store without today's offer. */
- regular_minor:number;
- /** Crossed out only when the product really sold at this price for a full day before today; otherwise the card says "today's price". */
+export type DailyOffer={id:string;listing_id:string;slug:string;title:string;image:string|null;category:string|null;
+ price_minor:number;
+ /** Crossed out only when this was the product's real price for the past 30 days; otherwise the card says "today's price". */
  was_price_minor:number|null};
 export type DailyOffers={day:string;weekday:number;ends_at:string;offers:DailyOffer[]};
 const rec=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
@@ -34,19 +32,16 @@ export function parseDailyOffers(data:unknown,market:MarketCode,now=Date.now()):
  const seen=new Set<string>(),offers:DailyOffer[]=[];
  for(const o of Array.isArray(data["offers"])?data["offers"].slice(0,12):[]){
   if(!rec(o)||typeof o["id"]!=="string"||!o["id"]||typeof o["listing_id"]!=="string"||!o["listing_id"]||!slugOk(o["slug"])||typeof o["title"]!=="string"||!o["title"].trim()||o["title"].length>300)continue;
-  const kind=o["kind"],quantity=o["quantity"],price=o["price_minor"],regular=o["regular_minor"],was=o["was_price_minor"];
-  if((kind!=="price"&&kind!=="quantity"&&kind!=="delivery")||!Number.isInteger(quantity)||!money(price)||!money(regular)||price>=regular||seen.has(o["listing_id"]))continue;
-  if(kind==="quantity"?(quantity as number)<2||(quantity as number)>5:quantity!==1)continue;
+  const price=o["price_minor"],was=o["was_price_minor"];
+  // A row of a retired kind (a quantity deal, a free-delivery day) in an answer stored before the change is not an offer.
+  if((o["kind"]!==undefined&&o["kind"]!=="price")||!money(price)||seen.has(o["listing_id"]))continue;
   // A product marked "not featured" carries no daily offer on the storefront (src/lib/store/featured.ts).
   if(o["not_featured"]===true)continue;
-  // Prices that include delivery (off): both figures as the store shows them. A free-delivery day's figures are what the
-  // shopper pays at the door already; the pieces bought singly keep their own figure, so a saving is never overstated.
-  const on=deliveredOn(market),now_=basePrice(market,price,kind==="delivery"),usual=!on||kind==="quantity"?regular:kind==="delivery"?roundUp(market,regular):basePrice(market,regular);
-  if(now_>=usual)continue;
   seen.add(o["listing_id"]);
-  offers.push({id:o["id"],kind,listing_id:o["listing_id"],slug:o["slug"],title:o["title"].trim(),image:typeof o["image"]==="string"&&o["image"]?o["image"]:null,
-   category:typeof o["category"]==="string"&&o["category"]?o["category"]:null,quantity:quantity as number,price_minor:now_,regular_minor:usual,
-   was_price_minor:!on&&kind==="price"&&money(was)&&was>price?was:null});
+  offers.push({id:o["id"],listing_id:o["listing_id"],slug:o["slug"],title:o["title"].trim(),image:typeof o["image"]==="string"&&o["image"]?o["image"]:null,
+   category:typeof o["category"]==="string"&&o["category"]?o["category"]:null,price_minor:basePrice(market,price),
+   // No crossed-out price in a store whose prices include delivery (owner, 26 Dec 2026).
+   was_price_minor:!deliveredOn(market)&&money(was)&&was>price?was:null});
  }
  return offers.length?{day,weekday:weekday as number,ends_at:ends,offers}:null;
 }
@@ -67,15 +62,8 @@ export async function readDailyOffers(market:MarketCode,request:typeof fetch=fet
  }catch{return {ok:false,data:null};}
 }
 export async function fetchDailyOffers(market:MarketCode,request:typeof fetch=fetch):Promise<DailyOffers|null>{return (await readDailyOffers(market,request)).data;}
-/** Whole hours and minutes left until `endsAt`; null once it has passed. */
-export function timeLeft(endsAt:string,now:number):{hours:number;minutes:number}|null{
- const ms=Date.parse(endsAt)-now;
- if(!Number.isFinite(ms)||ms<=0)return null;
- const minutes=Math.floor(ms/60_000);
- return {hours:Math.floor(minutes/60),minutes:minutes%60};
-}
-/** Today's offers, the time left (refreshed every half minute), and a reload the moment the day ends in the market. */
-export function useDailyOffers(market:MarketCode):{state:"loading"|"ready";data:DailyOffers|null;left:{hours:number;minutes:number}|null}{
+/** Today's offers, read again the moment the day ends in the market (checked every half minute; no time is shown). */
+export function useDailyOffers(market:MarketCode):{state:"loading"|"ready";data:DailyOffers|null}{
  // Offers the server already read are shown at once; the clock then keeps them honest like any other read.
  const seed=usePageSeed(market)?.daily;
  const [got,setGot]=useState<{market:MarketCode;data:DailyOffers|null}|null>(()=>seed!==undefined?{market,data:seed}:null),[now,setNow]=useState(()=>seed?Date.now():0),[turn,setTurn]=useState(0);
@@ -86,6 +74,5 @@ export function useDailyOffers(market:MarketCode):{state:"loading"|"ready";data:
   const tick=setInterval(()=>{const t=Date.now();setNow(t);if(Date.parse(ends)<=t){memory.delete(market);setTurn(n=>n+1);}},30_000);
   return()=>clearInterval(tick);
  },[ends,market]);
- const left=data&&now?timeLeft(data.ends_at,now):null;
- return {state:got?.market===market?"ready":"loading",data:data&&left?data:null,left};
+ return {state:got?.market===market?"ready":"loading",data:data&&now&&Date.parse(data.ends_at)>now?data:null};
 }

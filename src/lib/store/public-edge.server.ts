@@ -8,6 +8,10 @@
  *   2. otherwise asks the database (the same public functions, the same publishable key, the visitors' 3 s limit);
  *   3. if the database errors or does not answer in time, serves the last good copy, but only while that copy is
  *      younger than STALE_MS (30 minutes). Never longer: a product hidden since then cannot stay visible past that.
+ * One version (28 Dec 2026): the copies used to age each for itself, so after a sync a section could show the new price and
+ * the product page the old one for half an hour. Every copy now carries the version of the store's prepared answers it was
+ * made from (`public_store_version`, asked at most once a minute); a copy of another version is never "fresh", and a
+ * PRODUCT whose new version cannot be read is unavailable, never shown at its old price beside the new one in a list.
  * The last good copy lives in the Worker's private R2 bucket (binding MEDIA, key prefix `public-copy/`), because the
  * edge cache does nothing on a workers.dev address; the edge cache and the isolate's memory sit in front where they work.
  *
@@ -36,7 +40,7 @@ const TIMEOUT_MS=3500;
 const MARKETS=["sa","ae","om","eg","iq"] as const;
 const SLUG=/^[^/?#\\\s]{1,200}$/u;
 
-type Bucket={get(key:string):Promise<{text():Promise<string>;uploaded?:Date}|null>;put(key:string,value:string,options?:{httpMetadata?:{contentType?:string}}):Promise<unknown>};
+type Bucket={get(key:string):Promise<{text():Promise<string>;uploaded?:Date;customMetadata?:Record<string,string>}|null>;put(key:string,value:string,options?:{httpMetadata?:{contentType?:string};customMetadata?:Record<string,string>}):Promise<unknown>};
 export type EdgeDeps={request:typeof fetch;bucket:Bucket|null;cache:Cache|null;waitUntil:(p:Promise<unknown>)=>void;now:()=>number;origin:string;key:string};
 type Plan={id:string;fn:string;body:Record<string,unknown>;keepEvery:number};
 
@@ -53,6 +57,8 @@ export function planFor(name:string,q:URLSearchParams):Plan|null{
   }
   case "product":return SLUG.test(slug)?{id:`product/${store}/${slug}`,fn:"public_product_page",body:{p_store:store,p_slug:slug},keepEvery:300_000}:null;
   case "detail":return SLUG.test(slug)?{id:`detail/${store}/${slug}`,fn:"public_catalog_detail",body:{p_store:store,p_slug:slug},keepEvery:300_000}:null;
+  // Asked only for a product the catalogue does not have (product-status.ts).
+  case "status":return SLUG.test(slug)?{id:`status/${store}/${slug}`,fn:"public_product_status",body:{p_store:store,p_slug:slug},keepEvery:300_000}:null;
   case "offers":return {id:`offers/${store}`,fn:"public_store_offers",body:{p_store:store},keepEvery:60_000};
   case "daily":return {id:`daily/${store}`,fn:"public_daily_offers",body:{p_store:store},keepEvery:60_000};
   case "facts":return {id:`facts/${store}`,fn:"public_market_facts",body:{p_store:store},keepEvery:300_000};
@@ -60,11 +66,38 @@ export function planFor(name:string,q:URLSearchParams):Plan|null{
  }
 }
 
-const memory=new Map<string,{at:number;body:string}>();
-const kept=new Map<string,number>();
+const memory=new Map<string,{at:number;body:string;v:string|null}>();
+const kept=new Map<string,{at:number;v:string|null}>();
+/** How long a store's version is taken as read; for five minutes more it answers while it is asked again in the background. */
+export const VERSION_MS=60_000;
+const VERSION_WAIT_MS=1200,VERSION_IDLE_MS=5*60_000;
+const versions=new Map<string,{at:number;v:string|null}>();
+const versionFlights=new Map<string,Promise<string|null>>();
+/** The version of a store's prepared answers now; null when it was never read (before its migration, or the database does not answer): then copies go by age alone. */
+async function storeVersion(store:string,d:EdgeDeps):Promise<string|null>{
+ const now=d.now(),hit=versions.get(store);
+ if(hit&&now-hit.at<VERSION_MS)return hit.v;
+ let flying=versionFlights.get(store);
+ if(!flying){
+  flying=(async()=>{
+   let v=hit?.v??null;
+   try{
+    const r=await d.request(new URL("/rest/v1/rpc/public_store_version",d.origin),{method:"POST",headers:{apikey:d.key,"content-type":"application/json"},body:JSON.stringify({p_store:store}),signal:AbortSignal.timeout(VERSION_WAIT_MS)});
+    if(r.ok){const x:unknown=await r.json();if(typeof x==="string"&&x.length<=80)v=x;}
+   }catch{/* the last version known stays */}
+   versions.set(store,{at:now,v});
+   return v;
+  })();
+  versionFlights.set(store,flying);
+  void flying.then(()=>versionFlights.delete(store));
+ }
+ if(hit?.v&&now-hit.at<VERSION_IDLE_MS){d.waitUntil(flying);return hit.v;}
+ return flying;
+}
+const sameVersion=(copy:string|null|undefined,v:string|null)=>v===null||(copy??null)===v;
 const reported=new Map<string,number>();
 /** Tests start from an empty isolate. */
-export function resetEdgeMemory(){memory.clear();kept.clear();reported.clear();quickFlights.clear();catalogMemo.clear();catalogFlights.clear();}
+export function resetEdgeMemory(){memory.clear();kept.clear();versions.clear();versionFlights.clear();reported.clear();quickFlights.clear();catalogMemo.clear();catalogFlights.clear();}
 /**
  * Tell the database a visitor's read failed (it counts by store and hour for the owner page: public_read_report).
  * At most one report per store every 30 seconds from this isolate; a failed report is dropped.
@@ -76,7 +109,7 @@ function report(plan:Plan,served:boolean,d:EdgeDeps){
  d.waitUntil(Promise.resolve().then(()=>d.request(new URL("/rest/v1/rpc/public_read_report",d.origin),{method:"POST",headers:{apikey:d.key,"content-type":"application/json"},
   body:JSON.stringify({p_store:store,p_served:served}),signal:AbortSignal.timeout(TIMEOUT_MS)})).catch(()=>undefined));
 }
-const remember=(id:string,at:number,body:string)=>{if(memory.size>600)memory.clear();memory.set(id,{at,body});};
+const remember=(id:string,at:number,body:string,v:string|null)=>{if(memory.size>600)memory.clear();memory.set(id,{at,body,v});};
 
 const answer=(body:string,source:"fresh"|"database"|"last-good",ageMs:number)=>new Response(body,{status:200,headers:{
  "content-type":"application/json; charset=utf-8",
@@ -85,13 +118,14 @@ const answer=(body:string,source:"fresh"|"database"|"last-good",ageMs:number)=>n
 const unavailable=()=>new Response(JSON.stringify({error:"unavailable"}),{status:503,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","retry-after":"5"}});
 
 export async function readPublic(plan:Plan,d:EdgeDeps):Promise<Response>{
- const now=d.now(),hit=memory.get(plan.id);
- if(hit&&now-hit.at<FRESH_MS)return answer(hit.body,"fresh",now-hit.at);
+ const store=String(plan.body["p_store"]),v=await storeVersion(store,d),now=d.now(),hit=memory.get(plan.id);
+ if(hit&&now-hit.at<FRESH_MS&&sameVersion(hit.v,v))return answer(hit.body,"fresh",now-hit.at);
  const cacheKey=new Request("https://public-copy.yawmiyati.invalid/"+encodeURI(plan.id));
  if(d.cache){
   const cached=await d.cache.match(cacheKey).catch(()=>undefined);
   const at=Number(cached?.headers.get("x-saved-at")??0);
-  if(cached&&at&&now-at<FRESH_MS){const body=await cached.text();remember(plan.id,at,body);return answer(body,"fresh",now-at);}
+  const cv=cached?.headers.get("x-version")||null;
+  if(cached&&at&&now-at<FRESH_MS&&sameVersion(cv,v)){const body=await cached.text();remember(plan.id,at,body,cv);return answer(body,"fresh",now-at);}
  }
  // The bucket's copy is shared by every isolate and every Cloudflare location: while it is fresh, nobody asks the database.
  // (Before 25 Dec 2026 each isolate and each location asked for itself once a minute.)
@@ -99,7 +133,8 @@ export async function readPublic(plan:Plan,d:EdgeDeps):Promise<Response>{
   try{
    const object=await d.bucket.get("public-copy/"+plan.id+".json");
    const at=object?.uploaded instanceof Date?object.uploaded.getTime():0;
-   if(object&&at&&now-at<FRESH_MS){const text=await object.text();JSON.parse(text);remember(plan.id,at,text);return answer(text,"fresh",now-at);}
+   const bv=object?.customMetadata?.["v"]||null;
+   if(object&&at&&now-at<FRESH_MS&&sameVersion(bv,v)){const text=await object.text();JSON.parse(text);remember(plan.id,at,text,bv);return answer(text,"fresh",now-at);}
   }catch{/* no usable copy: ask the database */}
  }
  let body:string|null=null;
@@ -108,23 +143,26 @@ export async function readPublic(plan:Plan,d:EdgeDeps):Promise<Response>{
   if(response.ok){const text=await response.text();JSON.parse(text);body=text;}
  }catch{body=null;}
  if(body!==null){
-  remember(plan.id,now,body);
-  if(d.cache)d.waitUntil(d.cache.put(cacheKey,new Response(body,{headers:{"content-type":"application/json","cache-control":"max-age="+Math.round(FRESH_MS/1000),"x-saved-at":String(now)}})).catch(()=>undefined));
+  remember(plan.id,now,body,v);
+  if(d.cache)d.waitUntil(d.cache.put(cacheKey,new Response(body,{headers:{"content-type":"application/json","cache-control":"max-age="+Math.round(FRESH_MS/1000),"x-saved-at":String(now),"x-version":v??""}})).catch(()=>undefined));
   // The last good copy is rewritten at most once a minute (catalogue, offers) or once in five minutes (a product page).
-  if(d.bucket&&now-(kept.get(plan.id)??0)>=plan.keepEvery){
+  const last=kept.get(plan.id);
+  if(d.bucket&&(!last||now-last.at>=plan.keepEvery||last.v!==v)){
    if(kept.size>2000)kept.clear();
-   kept.set(plan.id,now);
-   d.waitUntil(d.bucket.put("public-copy/"+plan.id+".json",body,{httpMetadata:{contentType:"application/json"}}).catch(()=>{kept.delete(plan.id);}));
+   kept.set(plan.id,{at:now,v});
+   d.waitUntil(d.bucket.put("public-copy/"+plan.id+".json",body,{httpMetadata:{contentType:"application/json"},...(v?{customMetadata:{v}}:{})}).catch(()=>{kept.delete(plan.id);}));
   }
   return answer(body,"database",0);
  }
- // The database failed. The isolate's own copy first, then the stored one; both only inside the 30 minutes.
- if(hit&&now-hit.at<STALE_MS){report(plan,true,d);return answer(hit.body,"last-good",now-hit.at);}
+ // The database failed. The isolate's own copy first, then the stored one; both only inside STALE_MS. A list or the offers may
+ // still be the last correct version; one product's page may not be older than the list beside it.
+ const strict=plan.fn==="public_product_page"||plan.fn==="public_catalog_detail"||plan.fn==="public_product_status",may=(copy:string|null|undefined)=>!strict||sameVersion(copy,v);
+ if(hit&&now-hit.at<STALE_MS&&may(hit.v)){report(plan,true,d);return answer(hit.body,"last-good",now-hit.at);}
  if(d.bucket){
   try{
    const object=await d.bucket.get("public-copy/"+plan.id+".json");
    const at=object?.uploaded instanceof Date?object.uploaded.getTime():0;
-   if(object&&at&&now-at<STALE_MS){const text=await object.text();JSON.parse(text);report(plan,true,d);return answer(text,"last-good",now-at);}
+   if(object&&at&&now-at<STALE_MS&&may(object.customMetadata?.["v"])){const text=await object.text();JSON.parse(text);report(plan,true,d);return answer(text,"last-good",now-at);}
   }catch{/* no usable copy */}
  }
  report(plan,false,d);
@@ -143,23 +181,28 @@ export async function readPublic(plan:Plan,d:EdgeDeps):Promise<Response>{
  */
 const quickFlights=new Map<string,Promise<Response>>();
 async function quickRead(plan:Plan,d:EdgeDeps,budgetMs:number):Promise<Response>{
+ const asked=d.now(),known=versions.get(String(plan.body["p_store"]));
+ // The version is waited for no longer than the page may wait: not known in time, the copies go by age, as before.
+ const flight=storeVersion(String(plan.body["p_store"]),d);
+ const v=known&&known.v===null&&memory.has(plan.id)?null:await Promise.race([flight,new Promise<string|null>(r=>setTimeout(()=>r(known&&asked-known.at<VERSION_IDLE_MS?known.v:null),Math.max(20,budgetMs/2)))]);
  const now=d.now(),hit=memory.get(plan.id);
- if(hit&&now-hit.at<FRESH_MS)return answer(hit.body,"fresh",now-hit.at);
+ if(hit&&now-hit.at<FRESH_MS&&sameVersion(hit.v,v))return answer(hit.body,"fresh",now-hit.at);
  // Always ask the database; when its answer is not needed for this page it still refreshes the copies for the next.
  const live=readPublic(plan,d);
  d.waitUntil(live.then(()=>undefined,()=>undefined));
- // A copy this Worker already holds (under 30 minutes old) answers at once.
- if(hit&&now-hit.at<STALE_MS)return answer(hit.body,"last-good",now-hit.at);
+ // A copy this Worker already holds (inside STALE_MS, and of the store's version now) answers at once.
+ if(hit&&now-hit.at<STALE_MS&&sameVersion(hit.v,v))return answer(hit.body,"last-good",now-hit.at);
  // Cold: the stored copy is fetched at the same time as the database is asked, and used once the budget has passed.
  const stored=(async():Promise<{text:string;at:number}|null>=>{
   if(!d.bucket)return null;
   try{
    const object=await d.bucket.get("public-copy/"+plan.id+".json");
    const at=object?.uploaded instanceof Date?object.uploaded.getTime():0;
-   if(!object||!at||d.now()-at>=STALE_MS)return null;
+   const bv=object?.customMetadata?.["v"]||null;
+   if(!object||!at||d.now()-at>=STALE_MS||!sameVersion(bv,v))return null;
    const text=await object.text();JSON.parse(text);
    const held=memory.get(plan.id);
-   if(!held||held.at<at)remember(plan.id,at,text);
+   if(!held||held.at<at)remember(plan.id,at,text,bv);
    return {text,at};
   }catch{return null;}
  })();
@@ -195,18 +238,18 @@ export async function readPublicQuick(plan:Plan,d:EdgeDeps,budgetMs:number):Prom
  * is at most CATALOG_MEMO_MS older than they are. A failed read is not kept.
  */
 export const CATALOG_MEMO_MS=20_000;
-const catalogMemo=new Map<string,{at:number;rows:PublicListing[]}>();
+const catalogMemo=new Map<string,{at:number;rows:PublicListing[];v:string|null}>();
 const catalogFlights=new Map<string,Promise<PublicListing[]>>();
 export async function edgeCatalog(market:MarketCode,request:typeof fetch,now:()=>number=Date.now):Promise<PublicListing[]>{
  const hit=catalogMemo.get(market);
- if(hit&&now()-hit.at<CATALOG_MEMO_MS)return hit.rows;
+ if(hit&&now()-hit.at<CATALOG_MEMO_MS&&sameVersion(hit.v,versions.get(market)?.v??null))return hit.rows;
  const flying=catalogFlights.get(market);
  if(flying)return flying;
  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
  const started=(async()=>{
   if(!origin||!key)throw Error("Catalog unavailable");
   const rows=await fetchPublicCatalog(origin,key,market,request);
-  catalogMemo.set(market,{at:now(),rows});
+  catalogMemo.set(market,{at:now(),rows,v:versions.get(market)?.v??null});
   return rows;
  })();
  catalogFlights.set(market,started);
@@ -297,7 +340,7 @@ export async function handlePublicRead(request:Request,env:unknown,ctx:unknown):
  return readPublic(plan,{request:fetch,bucket,cache:(globalThis as {caches?:{default?:Cache}}).caches?.default??null,waitUntil,now:Date.now,origin,key});
 }
 
-const FN_NAMES:Record<string,string>={public_catalog:"catalog",public_product_page:"product",public_catalog_detail:"detail",public_store_offers:"offers",public_daily_offers:"daily",public_market_facts:"facts"};
+const FN_NAMES:Record<string,string>={public_catalog:"catalog",public_product_page:"product",public_catalog_detail:"detail",public_store_offers:"offers",public_daily_offers:"daily",public_market_facts:"facts",public_product_status:"status"};
 /**
  * A fetch for the server render: a public read of the database (POST <origin>/rest/v1/rpc/public_…) is answered from this
  * Worker's copy, exactly as `/api/public/<name>` answers a visitor. Anything else goes to the network without the

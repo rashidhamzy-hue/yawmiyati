@@ -84,7 +84,7 @@ export async function readOrderSite(creds: WooOrderCreds, f: typeof fetch = fetc
  *  274 made the bookmarklet scroll Taager's 4,000-card Saudi page until Chrome ran out of memory. When the site cannot be
  *  read, the full list comes back (`site_read=false`) so the owner can still add everything. */
 export type PickRow = { id: number; sku: string | null };
-export type PickList = { ids: number[]; total: number; missing: number; site_read: boolean; site_skus?: number; error?: string };
+export type PickList = { ids: number[]; total: number; missing: number; site_read: boolean; site_skus?: number; /** Our products that are on the site: "Taager add all" compares its list with this. */ on_site?: number[]; error?: string };
 export function missingPicks(rows: PickRow[], siteSkus: Iterable<string>): number[] {
   const site = new Set([...siteSkus].map((s) => s.trim().toLowerCase()));
   const byId = new Map<number, (string | null)[]>();
@@ -98,7 +98,8 @@ export async function pickListMissing(creds: WooOrderCreds | null, rows: PickRow
   try {
     const skus = await fetchSiteSkus(creds, f);
     const ids = missingPicks(rows, skus);
-    return { ids, total: all.length, missing: ids.length, site_read: true, site_skus: skus.length };
+    const gone = new Set(ids);
+    return { ids, total: all.length, missing: ids.length, site_read: true, site_skus: skus.length, on_site: all.filter((id) => !gone.has(id)) };
   } catch (e) {
     return { ids: all, total: all.length, missing: all.length, site_read: false, error: String(e).slice(0, 120) };
   }

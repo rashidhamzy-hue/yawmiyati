@@ -13,18 +13,18 @@ import type {PublicListing} from "../lib/store/public-catalog";
  * It also holds when she never touches the picker and simply adds single pieces one at a time.
  * Figures are invented (never a supplier cost).
  */
-const offerSets:{name:string;unit:number;offers:{quantity:number;price_minor:number;free_delivery?:boolean}[]}[]=[
+const offerSets:{name:string;unit:number;offers:{quantity:number;price_minor:number}[]}[]=[
  {name:"no deals",unit:12900,offers:[]},
- {name:"2 for",unit:12900,offers:[{quantity:2,price_minor:22900,free_delivery:true}]},
- {name:"2 for and 3 for",unit:12900,offers:[{quantity:2,price_minor:22900,free_delivery:true},{quantity:3,price_minor:31900,free_delivery:true}]},
+ {name:"2 for",unit:12900,offers:[{quantity:2,price_minor:22900}]},
+ {name:"2 for and 3 for",unit:12900,offers:[{quantity:2,price_minor:22900},{quantity:3,price_minor:31900}]},
  {name:"3 for only",unit:8900,offers:[{quantity:3,price_minor:23900}]},
  {name:"a deal that is not cheaper is ignored",unit:9900,offers:[{quantity:2,price_minor:19800},{quantity:4,price_minor:35900}]},
- {name:"deals not flagged for free delivery",unit:16900,offers:[{quantity:2,price_minor:29900},{quantity:3,price_minor:42900,free_delivery:true}]},
+ {name:"dearer deals",unit:16900,offers:[{quantity:2,price_minor:29900},{quantity:3,price_minor:42900}]},
 ];
 const ID="00000000-0000-4000-8000-00000000000a";
-const server=(s:typeof offerSets[number]):CatalogRow=>({listing_id:ID,slug:"a",sku:"SKU-A",list_price_minor:s.unit,sale_price_minor:null,free_delivery:true,delivery_included:false,quantity_offers:s.offers});
-const listing=(s:typeof offerSets[number]):PublicListing=>({listing_id:ID,slug:"a",title:"a",price_minor:String(s.unit),currency:"SAR",free_delivery:true});
-const so:OrderOffers={free_delivery:{threshold_minor:30000},delivery_included:[],bundles:[]};
+const server=(s:typeof offerSets[number]):CatalogRow=>({listing_id:ID,slug:"a",sku:"SKU-A",list_price_minor:s.unit,sale_price_minor:null,quantity_offers:s.offers});
+const listing=(s:typeof offerSets[number]):PublicListing=>({listing_id:ID,slug:"a",title:"a",price_minor:String(s.unit),currency:"SAR"});
+const so:OrderOffers={free_delivery:{threshold_minor:30000},bundles:[]};
 const line=(quantity:number):CartLine=>({kind:"item",listing_id:ID,slug:"a",title:"a",image:null,quantity});
 
 describe("a quantity deal costs the same on the page, in the cart and at the order endpoint",()=>{
@@ -32,15 +32,15 @@ describe("a quantity deal costs the same on the page, in the cart and at the ord
   const page=priceForQuantity(BigInt(s.unit),s.offers,q);
   const lineOffers=new Map([[ID,s.offers]]);
   const cart=priceCart([line(q)],[listing(s)],[],lineOffers);
-  const fd=freeDeliveryState(cart.lines,{free_delivery:so.free_delivery,bundles:[],delivery_included:[]},lineOffers,cart.blocked);
-  const quote=quoteOrder("sa",[{kind:"item",listing_id:ID,quantity:q}],[server(s)],so,null);
+  const fd=freeDeliveryState(cart.lines,so,cart.blocked);
+  const quote=quoteOrder("sa",[{kind:"item",listing_id:ID,quantity:q}],[server(s)],so,"منطقة الرياض");
   if(!quote.ok)throw Error(quote.problem);
   expect(cart.subtotal).toBe(page.total);expect(cart.saving).toBe(page.saving);
   expect(BigInt(quote.quote.subtotal_minor)).toBe(page.total);expect(BigInt(quote.quote.saving_minor)).toBe(page.saving);
   expect(BigInt(serverPrice(s.unit,s.offers,q).total)).toBe(page.total);
   // Free delivery and the total at the door agree too.
   expect(quote.quote.free_delivery!=="").toBe(fd.free);
-  expect(BigInt(quote.quote.total_minor)).toBe(cart.subtotal+(fd.free?0n:BigInt(deliveryFee("sa")!)));
+  expect(BigInt(quote.quote.total_minor)).toBe(cart.subtotal+(fd.free?0n:BigInt(deliveryFee("sa"))));
   // A deal is never dearer than singles, and never dearer per piece than one piece fewer.
   expect(page.total<=BigInt(s.unit)*BigInt(q)).toBe(true);
   if(q>1)expect(page.total>=priceForQuantity(BigInt(s.unit),s.offers,q-1).total).toBe(true);
@@ -51,7 +51,7 @@ describe("a quantity deal costs the same on the page, in the cart and at the ord
   expect(twice).toEqual(picked);expect(twice[0]!.quantity).toBe(2);
   const lineOffers=new Map([[ID,s.offers]]);
   expect(priceCart(twice,[listing(s)],[],lineOffers).subtotal).toBe(22900n);
-  const quote=quoteOrder("sa",[{kind:"item",listing_id:ID,quantity:2}],[server(s)],so,null);
+  const quote=quoteOrder("sa",[{kind:"item",listing_id:ID,quantity:2}],[server(s)],so,"منطقة الرياض");
   expect(quote.ok&&quote.quote.subtotal_minor).toBe(22900);
  });
  it("the preview never promises more than the line limit allows",()=>{

@@ -2,6 +2,7 @@ import {afterEach,describe,expect,it,vi} from "vitest";
 import {cleanup,fireEvent,render} from "@testing-library/react";
 import {ProductPageView} from "@/components/store/ReleasedProductPage";
 import {parsePublicProductPage,type PublicDetail,type PublicProductPage} from "@/lib/store/public-catalog";
+import {sentencesOf} from "@/components/store/PageParts";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
 import type {MarketCode} from "@/lib/store/markets";
@@ -16,7 +17,7 @@ const detail:PublicDetail={listing_id:"l1",slug:"milk-frother-22929",title:"خف
 const full:PublicProductPage={listing_id:"l1",category:"kitchen",title:"خفاقة حليب كهربائية",subtitle:"رغوة في ثوانٍ",description:"خفاقة يدوية تعمل بالبطارية.",
  bullets:["سهلة التنظيف","خفيفة في اليد"],benefit_line:"رغوة ناعمة لقهوتك في ثوانٍ.",in_box:["خفاقة حليب","قاعدة"],how_to_use:["اغمس الرأس في الحليب.","شغّلها 20 ثانية."],
  specs:[{label:"اللون",value:"أسود"},{label:"الطاقة",value:"بطاريتان"}],faq:[{q:"هل تعمل بالبطارية؟",a:"نعم، ببطاريتين."}],seo:{title:"",description:""},
- images:[{id:img,alt:"خفاقة على الطاولة"},{id:img2,alt:"الخفاقة مع قاعدتها"}],videos:[vid],quantity_offers:[],bundle:[],stock_signal:null,colours:[],sale:null,free_delivery:false,delivery_included:false};
+ images:[{id:img,alt:"خفاقة على الطاولة"},{id:img2,alt:"الخفاقة مع قاعدتها"}],videos:[vid],quantity_offers:[],bundle:[],colours:[],sale:null};
 const bare:PublicProductPage={...full,subtitle:"",description:"",bullets:[],benefit_line:"",in_box:[],how_to_use:[],specs:[],faq:[],images:[{id:img,alt:"خفاقة"}],videos:[],category:null};
 const show=(page:PublicProductPage,market:MarketCode="sa",d:PublicDetail=detail)=>render(<ProductPageView page={page} detail={d} market={market}/>).container;
 /** What must hold for every shape of page. */
@@ -64,8 +65,8 @@ describe("product page template",()=>{
   const page=parsePublicProductPage({listing_id:"l1",market:"sa",release:"public_approved",images:[{id:img,alt:""}],page:{title:"خفاقة حليب كهربائية"}},"sa","l1");
   expect(page).not.toBeNull();
   const c=show(page!);sound(c);
-  // The parser states the one thing that is certain about the box: the product itself.
-  expect(partIds(c)).toEqual(["box"]);
+  // The parser says the box holds the product itself; under a title that says the same, that line is not drawn.
+  expect(partIds(c)).toEqual([]);
  });
  it("each optional part missing in turn leaves the others in order",()=>{
   const without:Record<string,Partial<PublicProductPage>>={benefits:{bullets:[]},about:{description:""},box:{in_box:[]},use:{how_to_use:[]},specs:{specs:[]},faq:{faq:[]}};
@@ -105,7 +106,7 @@ describe("product page template",()=>{
   // 4 for 999 is dearer than 4 × 109: never offered.
   expect(options.map(o=>o.getAttribute("data-quantity-option"))).toEqual(["1","2","3"]);
   expect(options[1]!.textContent).toMatch(/وفّر.*29/);expect(options[1]!.textContent).toContain("189");
-  expect(options[2]!.textContent).toMatch(/وفّر.*78/);expect(options[2]!.textContent).toContain("83");
+  expect(options[2]!.textContent).toMatch(/وفّر.*78/);expect(options[2]!.textContent).toContain("249");expect(options[2]!.textContent).toContain("327");
   const bar=c.querySelector("[data-buy-bar]")!;
   expect(bar.textContent).toContain("قطعة واحدة");expect(bar.textContent).toContain("109");expect(bar.textContent).toContain("التوصيل 28");
   expect(bar.querySelectorAll("button")).toHaveLength(1);
@@ -118,14 +119,6 @@ describe("product page template",()=>{
  it("no offer: no quantity question at all",()=>{
   const c=show(full);
   expect(c.querySelector("[data-quantity-option]")).toBeNull();expect(c.querySelector("fieldset")).toBeNull();
- });
- it("delivery included: the note, no fee anywhere, and the facts box says free delivery",()=>{
-  const c=show({...full,delivery_included:true,free_delivery:true});sound(c);
-  expect(c.querySelector("[data-delivery-included]")).not.toBeNull();
-  expect(c.querySelector("[data-door-total]")).toBeNull();
-  expect(c.textContent).not.toMatch(/رسوم التوصيل|التوصيل 28/);
-  expect(c.querySelector("[data-fact=delivery]")!.textContent).toContain(shopCopy("sa").deliveryIncludedChip);
-  expect(c.querySelector("[data-buy-bar]")!.textContent).not.toContain("28");
  });
  it("a real earlier price is crossed out; an offer without one shows no crossed-out price",()=>{
   const ends=new Date(Date.now()+6*3600_000).toISOString();
@@ -143,28 +136,31 @@ describe("product page template",()=>{
    const c=show({...full},market,{...detail,currency:"X"});sound(c);
    const box=c.querySelector("[data-service-facts]")!;
    expect(box.querySelector("[data-fact=payment]")!.textContent).toContain(service.paymentHeadingCash);
-   expect(box.querySelector("[data-fact=delivery]")!.textContent).toContain(service.shippingStrip);
+   // The fee stands under the price and in the total: the facts box says only how long delivery takes (no third time).
+   expect(box.querySelector("[data-fact=delivery]")!.textContent).not.toContain(service.topStripShort.split(" · ")[0]!);
    expect(box.querySelector("[data-fact=delivery]")!.textContent).toContain(service.deliveryShort||service.delivery);
    expect(box.querySelector("[data-fact=returns]")!.textContent).toContain(service.returnsShort);
    // The full sentences, word for word, and the policy page are one tap away.
-   expect(box.querySelector("[data-service-more]")!.textContent).toContain(service.shipping);
-   expect(box.querySelector("[data-service-more]")!.textContent).toContain(service.returns);
+   expect(box.textContent).toContain(service.delivery);
+   for(const s of sentencesOf(service.returns))expect(box.textContent).toContain(s);
+   expect(box.querySelectorAll("a")).toHaveLength(1);
    expect(box.querySelector("[data-policy-link]")!.getAttribute("href")).toBe("/"+market+"/info/shipping-returns");
    // Another country's fee never appears.
-   for(const other of ["sa","ae","om","eg","iq"] as const)if(other!==market)expect(box.textContent).not.toContain(customerServiceCopy[other].shippingStrip);
+   for(const other of ["sa","ae","om","eg","iq"] as const)if(other!==market)expect(c.textContent).not.toContain(customerServiceCopy[other].topStripShort.split(" · ")[0]!);
    cleanup();
   }
  });
  it("Oman and Iraq state no delivery time (none is confirmed); Saudi Arabia, the UAE and Egypt state theirs",()=>{
   const time=/\d|يوم|أيام|ساعة|أسبوع/;
-  for(const market of ["om","iq"] as const){const c=show(full,market);expect(c.querySelector("[data-fact=delivery] span span:last-child")!.textContent).not.toMatch(time);cleanup();}
-  for(const market of ["sa","ae","eg"] as const){const c=show(full,market);expect(c.querySelector("[data-fact=delivery] span span:last-child")!.textContent).toMatch(time);cleanup();}
+  for(const market of ["om","iq"] as const){const c=show(full,market);expect(c.querySelector("[data-fact=delivery] [data-fact-short]")!.textContent).not.toMatch(time);cleanup();}
+  for(const market of ["sa","ae","eg"] as const){const c=show(full,market);expect(c.querySelector("[data-fact=delivery] [data-fact-short]")!.textContent).toMatch(time);cleanup();}
  });
- it("Egypt: the fee depends on the governorate, so no total is stated; the parcel rule is said before she orders",()=>{
+ it("Egypt: one fee for every governorate, so the total is stated; the parcel rule is said before she orders",()=>{
   const c=show(full,"eg",{...detail,price_minor:"54900",currency:"EGP"});sound(c);
-  expect(c.querySelector("[data-door-fee]")!.textContent).toMatch(/من 95/);
-  expect(c.querySelector("[data-door-sum]")).toBeNull();
-  expect(c.querySelector("[data-buy-bar]")!.textContent).toContain(customerServiceCopy.eg.shippingStrip);
+  expect(c.querySelector("[data-door-fee]")!.getAttribute("data-door-fee")).toBe("10500");
+  expect(c.querySelector("[data-door-sum]")!.textContent).toContain("654");
+  expect(c.querySelector("[data-buy-bar]")!.textContent).toContain("+ التوصيل 105 ج.م");
+  expect(c.querySelector("[data-price-delivery]")!.textContent).toBe("التوصيل 105 ج.م");
   expect(c.querySelector("[data-order-note]")!.textContent).toBe(customerServiceCopy.eg.orderNote);
   cleanup();
   expect(show(full,"sa").querySelector("[data-order-note]")).toBeNull();
@@ -204,7 +200,7 @@ describe("product page template",()=>{
   expect(video.hasAttribute("muted")).toBe(false);expect(video.querySelector("source")!.getAttribute("src")).toBe("/media/v/"+vid);
  });
  it("claims nothing it cannot know: no rating, sold count, stock pressure, timer or warranty",()=>{
-  const c=show({...full,stock_signal:"low",quantity_offers:[{quantity:2,price_minor:18900}]});
+  const c=show({...full,quantity_offers:[{quantity:2,price_minor:18900}]});
   expect(c.textContent).not.toMatch(/تقييم|نجوم|بيع منه|قطعة مباعة|الكمية محدودة|آخر قطعة|ينتهي العرض|ضمان|الأكثر مبيعًا|الأكثر طلبًا/);
  });
 });

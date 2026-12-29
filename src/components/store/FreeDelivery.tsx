@@ -13,7 +13,7 @@ const NO_ROWS:readonly PublicListing[]=[];
 /** The cart's free-delivery state for any page (product page uses it under the buy box). */
 export function useCartFreeDelivery(market:MarketCode,rows:readonly PublicListing[]){
  const cart=useShopCart(market),offers=useStoreOffers(market),lineOffers=useLineOffers(market,cart.lines);
- return useMemo(()=>{const priced=priceCart(cart.lines,rows,offers.bundles,lineOffers);return freeDeliveryState(priced.lines,offers,lineOffers,priced.blocked);},[cart.lines,rows,offers,lineOffers]);
+ return useMemo(()=>{const priced=priceCart(cart.lines,rows,offers.bundles,lineOffers);return freeDeliveryState(priced.lines,offers,priced.blocked);},[cart.lines,rows,offers,lineOffers]);
 }
 export type Choice={listing_id:string;slug:string;title:string;image:string|null;quantity:number};
 /** The cart as it would be after adding her current choice (same rule as addToCart: quantities add up to the line limit). */
@@ -37,11 +37,14 @@ export default function ProductFreeDelivery({market,choice,onFree,offers:pageOff
  const catalog=useCatalogRows(market,"rows",{ids});
  const known=useMemo(()=>pageOffers?{listing_id:choice.listing_id,offers:pageOffers}:undefined,[choice.listing_id,pageOffers]);
  const lineOffers=useLineOffers(market,lines,known),rows=catalog.state==="ready"?catalog.rows:NO_ROWS;
- const state=useMemo(()=>{const priced=priceCart(lines,rows,offers.bundles,lineOffers);return freeDeliveryState(priced.lines,offers,lineOffers,priced.blocked);},[lines,rows,offers,lineOffers]);
+ const state=useMemo(()=>{const priced=priceCart(lines,rows,offers.bundles,lineOffers);return freeDeliveryState(priced.lines,offers,priced.blocked);},[lines,rows,offers,lineOffers]);
  // The chosen product's own offers must be read before its line can be priced: wait for them.
  const ready=hydrated&&catalog.state==="ready"&&lineOffers.has(choice.listing_id);
  // The buy box states the delivery fee and the door total: it must agree with this bar.
  useEffect(()=>{onFree?.(ready&&state.free);},[ready,state.free]); // eslint-disable-line react-hooks/exhaustive-deps
  if(!hydrated||catalog.state!=="ready"||!lineOffers.has(choice.listing_id))return null;
+ // With nothing else in the cart the line under the price has already said the fee and the amount: no second message.
+ // The bar is news only when the cart holds something else, because then the distance is not the one the price shows.
+ if(!cart.lines.some(l=>lineId(l)!=="i:"+choice.listing_id))return null;
  return <FreeDeliveryBar market={market} state={state} where="product" preview/>;
 }

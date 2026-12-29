@@ -1,6 +1,6 @@
 // Daily scorecards: what each product and each traffic source did, and what the numbers mean.
 // Pure maths on aggregated counts. No visitor, session or customer appears anywhere in this file.
-import { minorToUsd, type MarketFacts } from "../brain/markets.ts";
+import { minorToReportUsd, type MarketFacts } from "../brain/markets.ts";
 
 export type ProductCounts = {
   list_impressions: number; list_clicks: number; views: number; scroll_75: number; add_to_cart: number; checkout_starts: number;
@@ -24,7 +24,7 @@ export function productRates(c: ProductCounts, m: MarketFacts): ProductRates {
     // Confirmed = the call succeeded (it was confirmed, shipped or reached an end state after shipping).
     confirmation_pct: rate(c.confirmed + c.shipped + c.delivered + c.refused + c.returned, c.orders),
     delivery_pct: rate(c.delivered, closed), closed_orders: closed,
-    profit_per_delivered_usd: c.delivered > 0 ? Math.round(minorToUsd(c.profit_delivered_minor / c.delivered, m) * 100) / 100 : null,
+    profit_per_delivered_usd: c.delivered > 0 ? Math.round(minorToReportUsd(c.profit_delivered_minor / c.delivered, m) * 100) / 100 : null,
     top_refusal_reason: top ? top[0] : null,
   };
 }
@@ -61,6 +61,6 @@ export function productVerdict(c: ProductCounts, m: MarketFacts, ctx: { planning
 export type SourceCounts = { visits: number; product_views: number; add_to_cart: number; checkout_starts: number; orders: number; delivered: number; profit_delivered_minor: number };
 /** A source is judged by delivered profit, not by orders: COD orders that are refused earn nothing. */
 export function sourceRates(c: SourceCounts, m: MarketFacts) {
-  return { order_pct: rate(c.orders, c.visits), delivered_pct: rate(c.delivered, c.orders), delivered_profit_usd: Math.round(minorToUsd(c.profit_delivered_minor, m) * 100) / 100,
-    profit_per_visit_usd: c.visits > 0 ? Math.round(minorToUsd(c.profit_delivered_minor / c.visits, m) * 1000) / 1000 : null };
+  return { order_pct: rate(c.orders, c.visits), delivered_pct: rate(c.delivered, c.orders), delivered_profit_usd: Math.round(minorToReportUsd(c.profit_delivered_minor, m) * 100) / 100,
+    profit_per_visit_usd: c.visits > 0 ? Math.round(minorToReportUsd(c.profit_delivered_minor / c.visits, m) * 1000) / 1000 : null };
 }

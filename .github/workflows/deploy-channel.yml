@@ -1,0 +1,33 @@
+# Deploys the owner's Telegram channel and the customer's message form (docs/handoff/OWNER-CHANNEL-2026-12-27.md). Started by
+# hand only: it must come after the migration 20261231110000 is applied. It touches no other function, calls no paid
+# service and switches nothing on.
+name: Deploy owner channel functions
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: deploy-channel
+  cancel-in-progress: false
+jobs:
+  deploy:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: denoland/setup-deno@v2
+        with: { deno-version: v2.x }
+      - run: deno check --no-lock supabase/functions/yawmiyati-telegram/index.ts supabase/functions/yawmiyati-message/index.ts
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Supabase CLI
+        run: |
+          for i in 1 2 3; do npm install --global supabase@latest && break || sleep 20; done
+          supabase --version
+      # JWT verification is off because Telegram and the database scheduler have no user; the function checks every request itself.
+      - name: Deploy the Telegram channel
+        run: supabase functions deploy yawmiyati-telegram --project-ref skhtunkknshvolturqlm --use-api --no-verify-jwt --yes
+      - name: Deploy the customer form
+        run: supabase functions deploy yawmiyati-message --project-ref skhtunkknshvolturqlm --use-api --yes

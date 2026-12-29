@@ -29,6 +29,8 @@ export type TaagerImportRow = {
   listing: Record<string, unknown>;
   detail: Record<string, unknown> | null;
   alternatives: unknown[] | null;
+  /** v11: when its page was read. A run that continues sends pages read up to a day earlier. */
+  detail_at?: string;
 };
 export type ParsedTaagerSync = {
   market: MarketCode;
@@ -90,6 +92,7 @@ export function parseTaagerFile(input: string | unknown): ParsedTaagerSync[] {
     throw Error(
       "This is not a Taager sync file. Use the file named taager-sync-<country>-<date>.json.",
     );
+  if (data.mode === "test") throw Error("This is a test file (sync, test mode). Send it to Claude; it is not meant for the stores.");
   const version = typeof data.version === "number" ? data.version : null;
   const blocks = Array.isArray(data.countries) ? data.countries : [data];
   const out: ParsedTaagerSync[] = [];
@@ -125,6 +128,7 @@ function parseCountry(
   const country = TAAGER_COUNTRY[market];
   const details = isObj(data.details) ? data.details : {};
   const alternatives = isObj(data.alternatives) ? data.alternatives : {};
+  const detailAt = isObj(data.detail_at) ? data.detail_at : {};
   const bySku = new Map<string, TaagerImportRow>();
   let skipped = 0;
   for (const raw of data.listing as unknown[]) {
@@ -154,6 +158,7 @@ function parseCountry(
         variant_count: Array.isArray(variants) ? variants.length : 0,
       };
     }
+    const at = detailAt[String(pid)];
     const a = alternatives[String(pid)];
     let alts: unknown[] | null = null;
     if (Array.isArray(a)) {
@@ -177,6 +182,7 @@ function parseCountry(
       listing: raw,
       detail,
       alternatives: alts,
+      ...(detail && typeof at === "string" && !Number.isNaN(Date.parse(at)) ? { detail_at: new Date(at).toISOString() } : {}),
     });
   }
   const rows = [...bySku.values()];
@@ -272,6 +278,11 @@ export function taagerImportClient(
 }
 
 /** Send a parsed file: begin a batch, upload chunks (each retried twice), then close the batch. */
+/** A file the store already has, or one older than what it has: nothing to do, and no reason to stop the other countries. */
+export const syncNotNeeded = (e: unknown): "already_imported" | "older_than_last_sync" | null => {
+  const m = String((e as Error)?.message ?? "");
+  return m.includes("already_imported") ? "already_imported" : m.includes("older_than_last_sync") ? "older_than_last_sync" : null;
+};
 export async function importTaagerSync(
   client: ReturnType<typeof taagerImportClient>,
   parsed: ParsedTaagerSync,

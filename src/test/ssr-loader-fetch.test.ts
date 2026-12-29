@@ -22,6 +22,8 @@ describe("the server render reads through the Worker's own copy",()=>{
   const {publicBrowserConfig}=await import("@/lib/store/staging-public-config");
   const {origin}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
   resetEdgeMemory();
+  // The store's version is a small question of its own (28 Dec 2026); the product itself is read from the database once.
+  const reads=()=>net.mock.calls.filter(([u])=>!String(u).includes("public_store_version")).length;
   const net=vi.fn(async(_input:unknown,init?:RequestInit)=>{
    if(init&&("cache" in init||"redirect" in init))throw new TypeError("not implemented");
    return Response.json({ok:1});
@@ -34,9 +36,9 @@ describe("the server render reads through the Worker's own copy",()=>{
    expect(first.headers.get("x-yawmiyati-copy")).toBe("database");
    const second=await call();
    expect(second.headers.get("x-yawmiyati-copy")).toBe("fresh");
-   expect(net).toHaveBeenCalledTimes(1);
+   expect(reads()).toBe(1);
    const other=await r("https://example.com/a",{redirect:"error"});
-   expect(other.ok).toBe(true);expect(net).toHaveBeenCalledTimes(2);
+   expect(other.ok).toBe(true);expect(reads()).toBe(2);
   }finally{vi.unstubAllGlobals();resetEdgeMemory();}
  });
  it("the product loader uses the registered reader and reads the page beside the detail",async()=>{
@@ -51,7 +53,7 @@ describe("the server render reads through the Worker's own copy",()=>{
   vi.stubGlobal("window",undefined); // as on the server
   try{
    const loaded=await loadProductSeo("sa","milk-frother-22929");
-   expect(loaded?.title).toBe("خفاقة حليب");expect(seen.sort()).toEqual(["public_catalog_detail","public_product_page"]);
+   expect(loaded&&"title" in loaded?loaded.title:null).toBe("خفاقة حليب");expect(seen.sort()).toEqual(["public_catalog_detail","public_product_page","public_store_offers"]);
   }finally{vi.unstubAllGlobals();setSsrPublicRequest(null);}
  });
  it("the old link of a pack folded into a product card moves there with a 301",async()=>{

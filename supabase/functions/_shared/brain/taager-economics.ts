@@ -9,7 +9,7 @@
 // So every offer carries two figures: what it earns if Taager applies its price, and what it earns at the full unit
 // cost. Until the owner switches on "Taager discounts proven" for a market, an offer must be profitable at FULL cost.
 // Pure functions, integer minor units, no I/O.
-import { pricePoints, profitDelivered, type ProfitInputs } from "./economics.ts";
+import { profitDelivered } from "./economics.ts";
 import type { MarketFacts } from "./markets.ts";
 
 type Rec = Record<string, unknown>;
@@ -66,42 +66,8 @@ export type DualProfit = {
   /** Which of the two the never-a-loss rule used. */
   basis: "full_cost" | "taager_price";
 };
-export type QuantityOfferDual = DualProfit & { quantity: number; price_minor: number; saving_minor: number; profit_delivered_minor: number };
-
 /** Lowest-case multi-piece profit: VAT is taken on everything above `floor` (null: on all of the profit). */
 const combo = (price: number, cost: number, floor: number | null, m: MarketFacts) => profitDelivered(price, { cost_minor: cost, floor_minor: floor }, m);
-
-/**
- * "2 for X" ... "4 for X" from our single price and Taager's quantity costs.
- * Not proven: about 10/15/18% off, and the offer must earn at least one single sale's profit at FULL cost.
- * Proven: the offer may also give the shopper half of what Taager's quantity price saves us, and is checked
- * against Taager's quantity cost. Both figures are always returned.
- */
-export function quantityOffersDual(price: number, inp: ProfitInputs, facts: Pick<TaagerFacts, "tiers">, m: MarketFacts, proven = false): QuantityOfferDual[] {
-  const single = profitDelivered(price, inp, m);
-  if (single <= 0) return [];
-  const out: QuantityOfferDual[] = [];
-  for (const [q, off] of [[2, 0.10], [3, 0.15], [4, 0.18]] as const) {
-    const tier = facts.tiers.find((t) => t.quantity === q);
-    // The cautious figure: every piece at the unit cost, or Taager's own cost for q pieces when that is higher.
-    const full = Math.max(q * inp.cost_minor, tier?.cost_minor ?? 0);
-    const taager = tierCost(facts, q, inp.cost_minor);
-    if (q === 4 && taager === null) continue; // four pieces only where Taager itself prices four
-    const basisCost = proven && taager !== null ? taager : full;
-    const share = proven && taager !== null ? Math.round((full - taager) / 2) : 0;
-    const target = Math.floor(q * price * (1 - off)) - share;
-    const points = pricePoints(basisCost + 1, target, m, true).filter((p) => p < q * price);
-    if (!points.length) continue;
-    const x = Math.max(...points);
-    const profitFull = combo(x, full, null, m);
-    const profitTaager = taager === null ? profitFull : combo(x, taager, tier ? tier.price_minor : null, m);
-    const used = proven && taager !== null ? profitTaager : profitFull;
-    if (used < single) continue;
-    out.push({ quantity: q, price_minor: x, saving_minor: q * price - x, profit_delivered_minor: used,
-      profit_if_taager_minor: profitTaager, profit_full_minor: profitFull, basis: proven && taager !== null ? "taager_price" : "full_cost" });
-  }
-  return out;
-}
 
 export type SetPiece = { cost_minor: number; quantity: number; addon_cost_minor?: number | null };
 /**
@@ -120,53 +86,6 @@ export function setProfitDual(pieces: SetPiece[], price: number, m: MarketFacts,
   return { profit_full_minor: combo(price, full, null, m), profit_if_taager_minor: combo(price, setCostIfTaager(pieces), null, m), basis: proven ? "taager_price" : "full_cost" };
 }
 
-export type SalePlan = {
-  action: "keep_price" | "time_limited_offer";
-  reason: string;
-  /** What one delivered order earns at our normal price while Taager's sale lasts, if Taager applies it. */
-  banked_profit_minor: number;
-  normal_profit_minor: number;
-  offer?: DualProfit & { price_minor: number; saving_minor: number; ends_at: string };
-};
-const DAY = 86_400_000;
-/** Days kept between the end of our offer and the end of Taager's sale: the confirmation call can take up to 3 days. */
-export const SALE_SAFETY_DAYS = 3;
-
-/**
- * Taager lowered its cost for a while. Either keep our price and bank the extra margin, or pass part of the saving on
- * as a genuine offer that ends 3 days before Taager's sale ends.
- * - No end date, or under 2 days of offer left: keep the price (an offer needs a real end date).
- * - Already cheaper than other shops: keep the price (a lower price buys little extra demand).
- * - Matched: pass on a third. Dearer or no market evidence: pass on half.
- * The offer must be at least 5% under our price and, until the market is proven, profitable at the REGULAR cost.
- */
-export function salePlan(args: { price_minor: number; inputs: ProfitInputs; sale: TaagerSale | null; positioning?: string; m: MarketFacts; now: number; proven?: boolean }): SalePlan | null {
-  const { price_minor: price, inputs, sale, m, now } = args;
-  if (!sale || sale.cost_minor >= inputs.cost_minor) return null;
-  const starts = taagerTime(sale.starts_at), expires = taagerTime(sale.expires_at);
-  if (!Number.isNaN(starts) && starts > now) return null;
-  if (!Number.isNaN(expires) && expires <= now) return null;
-  const normal = profitDelivered(price, inputs, m);
-  const banked = profitDelivered(price, { cost_minor: sale.cost_minor, floor_minor: sale.price_minor }, m);
-  const keep = (reason: string): SalePlan => ({ action: "keep_price", reason, banked_profit_minor: banked, normal_profit_minor: normal });
-  if (Number.isNaN(expires)) return keep("Taager gives no end date for this sale: no honest end date for an offer, so the price stays and the extra margin is banked.");
-  const endsAt = expires - SALE_SAFETY_DAYS * DAY;
-  if (endsAt - now < 2 * DAY) return keep("Taager's sale ends too soon to run an offer that closes 3 days before it.");
-  if (args.positioning === "cheaper") return keep("Already cheaper than other shops: the extra margin is banked.");
-  const share = args.positioning === "matched" ? 1 / 3 : 1 / 2;
-  const target = price - Math.round((inputs.cost_minor - sale.cost_minor) * share);
-  const basisCost = args.proven ? sale.cost_minor : inputs.cost_minor;
-  const points = pricePoints(basisCost + 1, target, m).filter((p) => p <= Math.floor(price * 0.95));
-  if (!points.length) return keep("No price at least 5% lower stays profitable at the regular cost.");
-  const x = Math.max(...points);
-  const profitFull = profitDelivered(x, inputs, m);
-  const profitTaager = profitDelivered(x, { cost_minor: sale.cost_minor, floor_minor: sale.price_minor }, m);
-  if ((args.proven ? profitTaager : profitFull) <= 0) return keep("The lower price would not earn at the regular cost.");
-  return { action: "time_limited_offer", reason: `Taager's sale saves ${inputs.cost_minor - sale.cost_minor} minor units per piece; ${share === 0.5 ? "half" : "a third"} is passed on until 3 days before it ends.`,
-    banked_profit_minor: banked, normal_profit_minor: normal,
-    offer: { price_minor: x, saving_minor: price - x, ends_at: new Date(endsAt).toISOString(), profit_if_taager_minor: profitTaager, profit_full_minor: profitFull, basis: args.proven ? "taager_price" : "full_cost" } };
-}
-
 // ---- Demand signals -----------------------------------------------------------------------------------------------
 
 /** Lower bound of Taager's stock bucket ("from_200_to_210" -> 200, "less_than_10" -> 0, "more_than_1000" -> 1000). */
@@ -180,6 +99,7 @@ export function stockLow(bucket: unknown): number | null {
   return bucket === "not_available" ? 0 : null;
 }
 
+const DAY = 86_400_000;
 export type StockPoint = { at: string; low: number };
 /**
  * Pieces per day leaving Taager's stock over the window, from bucket lower bounds across syncs. Rises (restocks) are

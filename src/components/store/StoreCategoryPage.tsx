@@ -9,7 +9,7 @@ import {img} from "@/lib/store/images";
 import {editorialBanner,editorialSrcSet} from "@/lib/store/editorial-srcset";
 import {marketExperience} from "@/lib/store/market-experience";
 import type {MarketCode} from "@/lib/store/markets";
-import {ArrowLeft,Search,Sparkles} from "lucide-react";
+import {ArrowLeft,Search} from "lucide-react";
 /** On a phone the section chips scroll sideways: bring the current one into view so the shopper sees where she is. */
 function showCurrentSection(nav:HTMLElement|null){
  const here=nav?.querySelector<HTMLElement>("[aria-current=page]");
@@ -31,8 +31,8 @@ export function StoreCategoryPage({market,slug,page=1}:{market:MarketCode;slug:s
     {ownPhoto?<><img src={heroSrc} srcSet={heroSrcSet} sizes={SECTION_HERO_SIZES} alt={category.title} className="absolute inset-0 h-full w-full object-cover" fetchPriority="high"/>
     <div className="absolute inset-0 bg-gradient-to-l from-photo-scrim/80 via-photo-scrim/45 to-photo-scrim/10"/></>
     :<div data-section-banner="plain" className="absolute inset-0 bg-gradient-to-l from-primary via-primary to-foreground"/>}
-    <div className="relative max-w-xl px-5 py-5 text-photo-foreground sm:px-8 sm:py-8"><p className="mb-1 inline-flex items-center gap-2 text-xs font-bold"><Sparkles className="h-4 w-4"/> {pc.sectionEyebrow}</p>
-      <h1 className="ym-h1 text-photo-foreground!">{category.title}</h1><p className="mt-1 text-sm leading-6 text-photo-foreground/90">{section!.caption}</p>
+    <div className="relative max-w-xl px-5 py-5 text-photo-foreground sm:px-8 sm:py-8"><h1 className="ym-h1 text-photo-foreground!">{category.title}</h1>{/* What the section holds, said once (27 Dec 2026): it stood here in a few words and again under the chips as a sentence. */}
+      <p className="mt-1 text-sm leading-6 text-photo-foreground/90" data-section-intro="">{pc.sectionIntro[category.slug as keyof typeof pc.sectionIntro]}</p>
       <button type="button" className="btn-primary btn-compact btn-photo mt-3 px-6" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))}><Search className="h-4 w-4"/> {pc.sectionSearch}</button>
     </div>
    </section>
@@ -40,7 +40,6 @@ export function StoreCategoryPage({market,slug,page=1}:{market:MarketCode;slug:s
     <a href={"/"+market+"/search"} className="ym-option text-xs font-bold">{pc.allProducts}</a>
     {listed.map(c=><a key={c.slug} href={"/"+market+"/c/"+c.slug} aria-current={c.slug===slug?"page":undefined} className={"ym-option text-xs font-bold "+(c.slug===slug?"ym-option-on":"")}>{c.name}</a>)}
    </nav>
-   <p className="ym-body mt-3 max-w-2xl" data-section-intro="">{pc.sectionIntro[category.slug as keyof typeof pc.sectionIntro]}</p>
    <ApprovedCategoryProductGrid market={market} slug={category.slug} categoryTitle={category.title} page={page}/>
    {/* What shoppers ask before ordering, answered from the store's published facts, with links onward. */}
    <section aria-label={pc.questionsTitle} className="mt-12 max-w-3xl" data-section-questions="">

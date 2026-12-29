@@ -43,9 +43,5 @@ for (const block of parseTaagerFile(readFileSync(input, "utf8"))) {
   console.log(`quantity offers: ${p.quantity.length}` + (p.quantity.length ? ` | avg earns ${$(sum(p.quantity.map((q) => q.profit_if_taager_minor)) / p.quantity.length)} if Taager applies its quantity price, ${$(sum(p.quantity.map((q) => q.profit_full_minor)) / p.quantity.length)} if not` : ""));
   console.log(`sets: ${p.bundles.length} (${p.bundles.filter((b) => b.theme).length} themed)`);
   for (const b of p.bundles.slice(0, 8)) console.log(`  - ${b.theme ?? "pair"}: ${b.items.length} pieces at ${$(b.price_minor)} (singly ${$(b.separate_minor)}) | earns ${$(b.profit_if_taager_minor ?? b.profit_minor)} if add-on price applies, ${$(b.profit_full_minor ?? b.profit_minor)} if not, ${$(b.profit_if_split_minor)} as two parcels`);
-  console.log(`Taager sales among published: ${p.sales.length} time-limited offers, ${p.sale_notes.length} kept at our price`);
-  for (const s of p.sales.slice(0, 5)) console.log(`  - offer ${$(s.price_minor)} until ${s.ends_at.slice(0, 10)} | earns ${$(s.profit_if_taager_minor)} / ${$(s.profit_full_minor)}`);
-  console.log(p.free_delivery ? `free delivery: from ${$(p.free_delivery.threshold_minor)} for products with margin >= ${p.free_delivery.min_margin_bps / 100}% | ${p.free_delivery.eligible} eligible, ${p.free_delivery.excluded.length} left out | thinnest basket earns ${$(p.free_delivery.worst_case_profit_minor)}, typical ${$(p.free_delivery.typical_profit_minor)}`
-    : `free delivery: not offered. ${p.free_delivery_reason}`);
-  console.log(`delivery included: ${p.delivery_included.length} products` + (p.delivery_included.length ? ` (avg profit after the fee ${$(sum(p.delivery_included.map((d) => d.profit_minor)) / p.delivery_included.length)})` : ""));
+  console.log(p.free_delivery ? `free delivery: from ${$(p.free_delivery.threshold_minor)} (planned ${$(p.free_delivery.planned_minor)})` : "free delivery: none (prices include delivery)");
 }

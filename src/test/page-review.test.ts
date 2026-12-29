@@ -6,7 +6,7 @@ import type {Db} from "../../supabase/functions/_shared/brain/db";
 const piece="cf39cf2d-c786-44c6-b154-b73918a97b15.png",lead="6464fc05-b0bb-45f5-8705-3d2c3fab60dc.jpg";
 const page={page:{title:"مدرب ملاكمة إلكتروني مع لعبة كرة طائرة هدية",bullets:["يعمل بالبلوتوث"],in_box:["مدرب ملاكمة","لعبة كرة طائرة"],specs:[]},
  images:[{id:lead}],bundle:[{name:"مدرب ملاكمة",what:null,quantity:1,image:lead},{name:"لعبة كرة طائرة",what:null,quantity:1,image:piece}],
- quantity_offers:[],sale:null,daily:null,delivery_included:false,free_delivery:true};
+ quantity_offers:[],sale:null,daily:null};
 const hide={verdict:"hide",problems:[{kind:"mistranslation",where:"set",detail:"«لعبة كرة طائرة» means volleyball; the supplier's piece is a flying ball toy.",fix:"Call it «كرة سحرية تطير وتعود إلى اليد»."}]};
 
 describe("shopper review: reading the model's answer",()=>{

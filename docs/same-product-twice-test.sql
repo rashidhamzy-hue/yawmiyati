@@ -34,6 +34,7 @@ begin
  -- The second SKU becomes a separate product (not a pack of the first) with the very same Taager name.
  update public.taager_catalog set name = 'cream', item_type = 'product', detail = jsonb_set(detail, '{variant}', (detail->'variant') - 'bundleItems')
   where market = 'ae' and sku = 'FAM3';
+ update public.brain_bundle_pages set contents = public.taager_contents((select detail from public.taager_catalog where market = 'ae' and sku = 'FAM3')) where store_code = 'ae' and listing_id = pack; -- its page was confirmed
  select hidden_reason into p from public.brain_listing_state('ae') where listing_id = pack;
  if p is not null then raise exception 'test premise: second product shown, got %', p; end if;
  chk := public.store_check_core('ae');

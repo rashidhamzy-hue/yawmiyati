@@ -8,13 +8,13 @@ import {parseOrderAnswer} from "@/lib/store/order-client";
 // as a real order, never handed to the back office and never written where real orders are counted.
 // The database's half (who is an owner, what is stored, the 7-day deletion) is proved in docs/owner-test-orders-test.sql.
 const A="11111111-1111-4111-8111-111111111111",OWNER="00000000-0000-4000-8000-000000000001",KEY="k".repeat(40);
-const rows:CatalogRow[]=[{listing_id:A,slug:"glass-jar-set",sku:"TG-A",list_price_minor:9000,sale_price_minor:null,free_delivery:false,delivery_included:false,quantity_offers:[{quantity:2,price_minor:16000}]}];
+const rows:CatalogRow[]=[{listing_id:A,slug:"glass-jar-set",sku:"TG-A",list_price_minor:9000,sale_price_minor:null,quantity_offers:[{quantity:2,price_minor:16000}]}];
 function world(o:{checkout?:boolean;owner?:string|null;gate?:string;ownerFails?:boolean}={}){
  const connector=fixtureConnector(["TG-A"]),calls:string[]=[],tests:any[]=[],writes:string[]=[];
  const rpc:SubmitDeps["rpc"]=async(fn,a:any)=>{
   calls.push(fn);
   if(fn==="order_checkout_state")return {market:a.p_store,checkout:o.checkout===true};
-  if(fn==="public_store_offers_live")return {market:a.p_store,release:"owner_approved",free_delivery:null,delivery_included:[],bundles:[]};
+  if(fn==="public_store_offers_live")return {market:a.p_store,release:"owner_approved",free_delivery:null,bundles:[]};
   if(fn==="order_catalog")return rows.filter(r=>a.p_listing_ids.includes(r.listing_id));
   if(fn==="public_market_facts")return {};
   if(fn==="order_gate_preview")return {action:o.gate??"allow",reasons:o.gate==="hold"?["invalid_name"]:[],undelivered_90d:0};

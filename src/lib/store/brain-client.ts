@@ -48,7 +48,7 @@ export type OwnerHome = {
   test_orders?: TestOrder[] | null;
 };
 export type StoreSpeed = { ok: boolean; visible?: boolean; serving: "prepared" | "held" | "live"; products: number; build_ms: number | null; age_seconds: number | null; last_error: string | null; last_error_at: string | null; last_good_served_24h: number; failed_24h: number };
-export type TestOrder = { order_number: string; created_at: string; deleted_at: string; would_do: "allow" | "confirm_whatsapp" | "hold" | "refuse"; would_reasons: string[]; total_minor: number; total_usd: number; products: { quantity: number; title: string }[] | null };
+export type TestOrder = { order_number: string; created_at: string; deleted_at: string; would_do: "allow" | "hold" | "refuse"; would_reasons: string[]; total_minor: number; total_usd: number; products: { quantity: number; title: string }[] | null };
 /** Plain-English reasons for the owner: why an approved product was not published, or why a published one is hidden. */
 /** A price change (or a pause) the brain proposes after a Taager sync or new shop prices. Money in minor units; per_usd for dollar display. */
 export type RepriceProposal = { id: string; listing_id: string; title: string | null; slug: string | null; action: "change" | "pause"; old_price_minor: number; new_price_minor: number | null;
@@ -57,7 +57,7 @@ export type RepriceProposal = { id: string; listing_id: string; title: string | 
 export type AssistantStatus = { enabled: boolean; daily_budget_usd: number; daily_request_cap: number; minute_request_cap: number; model: string | null;
   days: { day: string; calls: number; discarded: number; cost_usd: number; input_tokens: number; output_tokens: number }[] };
 export type OrderQuality = { queue: { id: string; order_ref: string; reasons: string[]; summary: Record<string, unknown>; created_at: string; customer: string; undelivered_90d: number }[];
-  blacklist: { customer: string; key: string; undelivered_90d: number; last_at: string; delivered_all_time: number }[]; rule: { window_days: number; confirm_at: number; refuse_at: number } };
+  blacklist: { customer: string; key: string; undelivered_90d: number; last_at: string; delivered_all_time: number }[]; rule: { window_days: number; refuse_at: number } };
 /** What brain_order_report returns: every product with an order in the window, as Taager reports each step. */
 export type OrderReport = { days: number; orders: number; unknown_status: string[]; last_read: string | null; last_error: string | null;
   products: { sku: string; title: string; orders: number; confirmed: number; shipped: number; delivered: number; returned: number; refused: number; not_confirmed: number; profit_per_delivered_usd: number | null }[] };
@@ -80,6 +80,8 @@ export type DailyBrief = { day: string | null; brief: any | null; created_at: st
 export const PUBLISH_REASONS: Record<string, string> = {
   paused: "paused (by the brain for refusals, or by you); resume it in the morning brief",
   margin_below_floor: "earns under the floor per delivered order (Saudi $5, elsewhere $2) at Taager's current cost (paused automatically)",
+  under_supplier_minimum: "priced under Taager's new minimum; a new price is worked out after the sync", over_supplier_maximum: "priced over Taager's new maximum; a new price is worked out after the sync",
+  margin_below_share: "keeps under 12.5% of its price at Taager's current cost", bundle_contents_changed: "Taager changed what the bundle holds; the page must be corrected first",
   not_in_taager_catalogue: "not in the latest Taager sync", missing_from_catalogue: "gone from the Taager sync",
   no_price: "the brain could not price it", no_page_content: "no Arabic page written", page_content_needs_fix: "the Arabic page has wording to fix",
   no_supplier_cost: "Taager shows no cost", below_supplier_cost: "our price is at or under Taager's cost (would be a loss)",
@@ -125,6 +127,8 @@ export const STORE_CHECK_RULES: Record<string, string> = {
   supplier_minimum_under_cost: "Taager's minimum price is under its own cost", 
   supplier_tier_dearer_than_singles: "Taager's price for several pieces costs more per piece than singles (deals count the dearer figure)",
   supplier_cost_far_from_similar: "Taager's cost is far above similar products (supplier data likely wrong)",
+  hidden_under_supplier_minimum: "hidden: under Taager's new minimum price", hidden_over_supplier_maximum: "hidden: over Taager's new maximum price",
+  hidden_margin_below_share: "hidden: keeps under 12.5% of its price", hidden_bundle_contents_changed: "hidden: Taager changed what the bundle holds; correct the page, then confirm it",
   hidden_out_of_stock: "hidden: out of stock at Taager", hidden_missing_from_catalogue: "hidden: Taager no longer lists it (retire it)",
   hidden_stale_sync: "hidden: the Taager sync is too old", hidden_paused: "hidden: paused", hidden_price_mismatch: "hidden: price changed outside the brain",
   hidden_no_supplier_cost: "hidden: Taager shows no cost", hidden_below_supplier_cost: "hidden: price at or under Taager's cost", hidden_margin_below_floor: "hidden: earns under the floor (Saudi $5, elsewhere $3)",
@@ -133,7 +137,7 @@ export const STORE_CHECK_RULES: Record<string, string> = {
 export const STORE_CHECK_SELF_HEALING: ReadonlySet<string> = new Set(["hidden_out_of_stock"]);
 export const SECTION_NAMES: Record<string, string> = { kids: "Mother & kids", home: "Home", kitchen: "Kitchen & coffee", beauty: "Beauty", wellness: "Comfort & relaxation", organize: "Smart organising", cleaning: "Cleaning & laundry", appliances: "Home appliances", grooming: "Men's grooming", tools: "Home tools", car: "Car accessories" };
 
-export type TaagerPickList = { ids: number[]; total: number; missing: number; site_read: boolean; site_skus?: number; error?: string };
+export type TaagerPickList = { ids: number[]; total: number; missing: number; site_read: boolean; site_skus?: number; on_site?: number[]; error?: string };
 export type WooStatus = { connected: boolean; site_url: string; connected_at?: string; permissions?: string };
 /** WooCommerce's standard app-authorisation address (the same screen Taager uses). */
 export function wooAuthorizeUrl(site: string, token: string, returnUrl: string, callbackUrl: string) {

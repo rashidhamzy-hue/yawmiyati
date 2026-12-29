@@ -4,7 +4,7 @@ vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({ori
 import {StoreInfoPage,type InfoTopic} from "../components/store/StoreInfoPage";
 import {StoreChooser,CHOOSER_PHOTO_MEDIA} from "../components/store/StoreChooser";
 import {StoreNotFound} from "../components/store/StoreNotFound";
-import {EmptyState,PageHeader,ServiceFacts} from "../components/store/PageParts";
+import {EmptyState,PageHeader} from "../components/store/PageParts";
 import {ApprovedCatalogBrowser} from "../lib/store/ApprovedProductExperience";
 import {CodCheckoutForm} from "../components/store/CodCheckoutForm";
 import {customerServiceCopy} from "../lib/store/customer-service-copy";
@@ -37,22 +37,14 @@ describe("information pages",()=>{
   expect(main.querySelector('a[href="/'+market+'#discover"]')).not.toBeNull();
   expect(main.querySelector("[data-ask-assistant]")).not.toBeNull();
  });
- it.each(MARKETS)("%s: the help and delivery pages open with the store's confirmed facts, word for word",market=>{
+ it.each(MARKETS)("%s: the help and delivery pages state the store's confirmed facts, word for word, and once",market=>{
   const service=customerServiceCopy[market];
-  for(const topic of ["help","shipping-returns"] as const){
+  for(const topic of ["help","shipping-returns","privacy","terms"] as const){
    const {container,unmount}=render(<StoreInfoPage market={market} topic={topic}/>);
-   const box=container.querySelector("[data-service-facts]")!;
-   expect(box.querySelector('[data-fact="payment"]')!.textContent).toContain(chromeCopy(market).formCod);
-   expect(box.querySelector('[data-fact="shipping"]')!.textContent).toContain(service.shippingShort);
-   expect(box.querySelector('[data-fact="returns"]')!.textContent).toContain(service.returnsShort);
-   // The full sentences are on the page too (the help centre's answers; the delivery page's sections).
-   for(const sentence of [service.payment,service.shipping,service.delivery,service.returns])expect(container.textContent).toContain(sentence);
+   expect(container.querySelector("[data-service-facts]")).toBeNull();
+   if(topic==="help"||topic==="shipping-returns")for(const sentence of [service.payment,service.shipping,service.delivery,service.returns])expect(container.textContent!.split(sentence).length-1,topic+": "+sentence).toBe(1);
    unmount();
   }
- });
- it("the facts box never states a delivery time, and privacy and terms carry no facts box",()=>{
-  for(const market of MARKETS){const {container,unmount}=render(<ServiceFacts market={market}/>);expect(container.textContent).not.toMatch(/ساعة|أيام|يومين/.test(customerServiceCopy[market].returnsShort)?/ساعة/:/ساعة|يومين/);unmount();}
-  for(const topic of ["privacy","terms"] as const){const {container,unmount}=render(<StoreInfoPage market="sa" topic={topic}/>);expect(container.querySelector("[data-service-facts]")).toBeNull();unmount();}
  });
  it("the help centre groups every question, each group reachable by an anchor, and opens the assistant from a button",()=>{
   const {container}=render(<StoreInfoPage market="om" topic="help"/>);
@@ -76,14 +68,8 @@ describe("information pages",()=>{
    unmount();
   }
  });
- it("Egypt's fees are one table of three rows under the fee answer; no other store has a fee table",()=>{
-  const eg=render(<StoreInfoPage market="eg" topic="shipping-returns"/>);
-  const rows=[...eg.container.querySelectorAll("[data-fee-table] tbody tr")];
-  expect(rows.map(r=>r.querySelector("th")!.textContent)).toEqual(["95 جنيهًا","100 جنيه","105 جنيهات"]);
-  expect(rows[0]!.querySelector("td")!.textContent).toBe("القاهرة، الجيزة، الإسكندرية");
-  expect(eg.container.querySelectorAll("[data-info-section] h2")).toHaveLength(6);
-  eg.unmount();
-  for(const market of ["sa","ae","om","iq"] as const){const p=render(<StoreInfoPage market={market} topic="shipping-returns"/>);expect(p.container.querySelector("[data-fee-table]")).toBeNull();p.unmount();}
+ it("no store has a fee table: each has one fee per order (owner, 26 Dec 2026)",()=>{
+  for(const market of MARKETS){const p=render(<StoreInfoPage market={market} topic="shipping-returns"/>);expect(p.container.querySelector("[data-fee-table]")).toBeNull();expect(p.container.textContent).toContain(customerServiceCopy[market].shipping);p.unmount();}
  });
 });
 
@@ -94,7 +80,7 @@ describe("store chooser",()=>{
   for(const market of MARKETS){
    const row=container.querySelector('[data-store-link="'+market+'"]')!;
    expect(row.getAttribute("href")).toBe("/"+market);
-   expect(row.textContent).toContain(customerServiceCopy[market].topStrip);
+   expect(row.textContent).toContain(customerServiceCopy[market].topStripShort);
   }
   const photo=container.querySelector("[data-chooser-photo]")!;
   expect(photo.className).toMatch(/\bhidden\b/);expect(photo.className).toMatch(/\blg:block\b/);

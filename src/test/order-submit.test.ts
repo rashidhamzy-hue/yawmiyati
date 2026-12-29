@@ -1,12 +1,11 @@
 import {describe,expect,it} from "vitest";
 import {submitOrder,type SubmitDeps} from "../../supabase/functions/_shared/order/submit";
-import {quoteOrder,deliveryFeeFor,splitSetPrice,type CatalogRow,type OrderOffers} from "../../supabase/functions/_shared/order/price-order";
+import {quoteOrder,requiredRegions,splitSetPrice,type CatalogRow,type OrderOffers} from "../../supabase/functions/_shared/order/price-order";
 import {fixtureConnector} from "../../supabase/functions/_shared/order/fixtures/connector";
-import {gateOrder} from "../../supabase/functions/_shared/learn/order-quality";
 import {phoneHash} from "../../supabase/functions/_shared/learn/woo-orders";
 import {priceCart} from "@/components/store/ShopCartPage";
 import {freeDeliveryState} from "@/lib/store/free-delivery";
-import {deliveryFee,egyptDestinations} from "@/lib/store/delivery-fees";
+import {deliveryFee} from "@/lib/store/delivery-fees";
 import type {CartLine} from "@/lib/store/shop-cart";
 import type {PublicListing} from "@/lib/store/public-catalog";
 import {metaEventFor} from "@/lib/analytics/meta-events";
@@ -15,18 +14,18 @@ import {normalizeWooOrder} from "../../supabase/functions/_shared/learn/woo-orde
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets";
 
 // FIXTURE-ONLY end-to-end: the order endpoint's whole path against an in-memory database double (the same decisions
-// as order_begin / order_gate, which docs/cod-orders-test.sql proves on Postgres) and the fixture back-office connector.
+// as order_begin / order_risk, which docs/cod-orders-test.sql and scripts/order-safety-sim.ts prove on Postgres) and the fixture back-office connector.
 const A="11111111-1111-4111-8111-111111111111",B="22222222-2222-4222-8222-222222222222",C="33333333-3333-4333-8333-333333333333",SET="44444444-4444-4444-8444-444444444444";
 const KEY="k".repeat(40);
 const rows:CatalogRow[]=[
- {listing_id:A,slug:"glass-jar-set",sku:"TG-A",list_price_minor:9000,sale_price_minor:null,free_delivery:true,delivery_included:false,quantity_offers:[{quantity:2,price_minor:16000,free_delivery:true}]},
- {listing_id:B,slug:"kids-lunch-box",sku:"TG-B",list_price_minor:6000,sale_price_minor:5000,free_delivery:true,delivery_included:false,quantity_offers:[]},
- {listing_id:C,slug:"hair-towel",sku:"TG-C",list_price_minor:4000,sale_price_minor:null,free_delivery:false,delivery_included:false,quantity_offers:[]},
+ {listing_id:A,slug:"glass-jar-set",sku:"TG-A",list_price_minor:9000,sale_price_minor:null,quantity_offers:[{quantity:2,price_minor:16000}]},
+ {listing_id:B,slug:"kids-lunch-box",sku:"TG-B",list_price_minor:6000,sale_price_minor:5000,quantity_offers:[]},
+ {listing_id:C,slug:"hair-towel",sku:"TG-C",list_price_minor:4000,sale_price_minor:null,quantity_offers:[]},
 ];
-const offers={market:"sa",release:"owner_approved",free_delivery:{threshold_minor:20000},delivery_included:[],
- bundles:[{id:SET,slug:"kitchen-duo",title:"طقم",price_minor:12000,free_delivery:true,items:[{listing_id:A,quantity:1},{listing_id:C,quantity:1}]}]};
+const offers={market:"sa",release:"owner_approved",free_delivery:{threshold_minor:22000},
+ bundles:[{id:SET,slug:"kitchen-duo",title:"طقم",price_minor:12000,items:[{listing_id:A,quantity:1},{listing_id:C,quantity:1}]}]};
 
-function world(opts:{checkout?:boolean;undelivered?:number;failTimes?:number;fees?:unknown}={}){
+function world(opts:{checkout?:boolean;undelivered?:number;failTimes?:number}={}){
  const orders=new Map<string,any>(),attempts:{phone:string;basket:string;decision:string}[]=[];
  const connector=fixtureConnector(["TG-A","TG-B","TG-C"],{failTimes:opts.failTimes??0});
  const calls:string[]=[];
@@ -35,18 +34,19 @@ function world(opts:{checkout?:boolean;undelivered?:number;failTimes?:number;fee
   if(fn==="order_checkout_state")return {market:a.p_store,checkout:opts.checkout!==false};
   if(fn==="public_store_offers_live")return {...offers,market:a.p_store};
   if(fn==="order_catalog")return rows.filter(r=>a.p_listing_ids.includes(r.listing_id));
-  if(fn==="public_market_facts")return opts.fees??{};
   if(fn==="order_begin"){
    if(opts.checkout===false)throw Error("checkout_off");
    const old=orders.get(a.p_event_id);
+   if(old&&(old.phone_hash!==a.p_phone_hash||old.basket_hash!==a.p_basket_hash||old.total_minor!==a.p_quote.total_minor))return {conflict:true};
    if(old)return {...old,existing:true};
-   const g=gateOrder({market:a.p_store,phone:"0512345678",name:a.p_name_problem?"aaaa":"سارة أحمد",undelivered90:opts.undelivered??0,
-    phoneLastHour:attempts.filter(x=>x.phone===a.p_phone_hash).length,browserLastHour:0,sameBasket24h:attempts.filter(x=>x.phone===a.p_phone_hash&&x.basket===a.p_basket_hash&&x.decision!=="refuse").length});
-   const action=g.action==="fix_form"?"hold":g.action;
+   const repeat=attempts.some(x=>x.phone===a.p_phone_hash&&x.basket===a.p_basket_hash&&x.decision!=="refuse");
+   const reasons=[...(repeat?["duplicate_order"]:[]),...(a.p_name_problem?["unreal_name"]:[])],action=(opts.undelivered??0)>=2?"refuse":reasons.length?"hold":"allow";
    attempts.push({phone:a.p_phone_hash,basket:a.p_basket_hash,decision:action});
-   const o={order_number:"SA-"+(1000001+orders.size),action,reasons:g.action==="hold"?g.reasons:[],status:action==="refuse"?"refused":"received",connector_order_id:null,total_minor:a.p_quote.total_minor,quote:a.p_quote,source:a.p_source,phone_hash:a.p_phone_hash};
+   const o={order_number:"SA-"+(1000001+orders.size),action,reasons,status:action==="refuse"?"refused":"received",connector_order_id:null,total_minor:a.p_quote.total_minor,quote:a.p_quote,source:a.p_source,phone_hash:a.p_phone_hash,basket_hash:a.p_basket_hash,tries:0};
    orders.set(a.p_event_id,o);return {...o,existing:false};
   }
+  if(fn==="public_robot_check"||fn==="order_attempt_state")return null;
+  if(fn==="order_send_claim"){const o=[...orders.values()].find(x=>x.order_number===a.p_order_number);return o.status==="sent"?{state:"sent"}:{state:"send",look:o.tries++>0,placed_at:new Date().toISOString()};}
   if(fn==="order_finish"){for(const o of orders.values())if(o.order_number===a.p_order_number){o.status=a.p_connector_order_id?"sent":"failed";o.connector_order_id=a.p_connector_order_id;}return true;}
   throw Error("unexpected rpc "+fn);
  };
@@ -102,13 +102,7 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   expect(r).toEqual({http:409,body:{status:"price_changed",quote:{subtotal_minor:20000,saving_minor:2000,delivery_minor:2800,total_minor:22800,free_delivery:""}}});
   expect(w.calls).not.toContain("order_begin");expect(w.connector.calls).toBe(0);
  });
- it("charges a delivery fee the owner confirmed from the supplier's pages when it is dearer than ours (never a loss)",async()=>{
-  const w=world({fees:{delivery_fee:{flat_minor:3500,zones:[]}}});
-  expect((await submitOrder(body(),w.deps)).body).toMatchObject({status:"price_changed",quote:{delivery_minor:3500,total_minor:23500}});
-  expect((await submitOrder(body({expected_total_minor:23500}),w.deps)).body).toMatchObject({status:"ok",delivery_minor:3500});
-  expect(deliveryFeeFor("sa",null,{flat_minor:2000,zones:[]})).toBe(2800); // a cheaper confirmed fee does not lower what the pages state
- });
- it("applies free delivery only from approved rules, and sends our set as its real pieces with the set price shared between them",async()=>{
+ it("ships free from the store's approved amount, whatever is in the basket, and sends our set as its real pieces with the set price shared between them",async()=>{
   const w=world();
   const lines=[{kind:"bundle",bundle_id:SET,quantity:1},{kind:"item",listing_id:B,quantity:2}];
   const r=await submitOrder(body({lines,expected_total_minor:12000+10000}),w.deps);
@@ -120,7 +114,7 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   expect(Object.fromEntries(sent.meta_data.map(m=>[m.key,m.value]))).toMatchObject({ym_free_delivery:"threshold",ym_sets:"kitchen-duo"});
   expect(splitSetPrice(1000,[{weight:1},{weight:1},{weight:1}])).toEqual([333,333,334]);
  });
- it("refuses a blacklisted phone politely and sends nothing; one undelivered order goes on (no WhatsApp number yet: Taager's call confirms it)",async()=>{
+ it("refuses a blacklisted phone politely and sends nothing; one refused order alone goes on (Taager's call confirms it)",async()=>{
   const blocked=world({undelivered:2});
   expect(await submitOrder(body(),blocked.deps)).toEqual({http:200,body:{status:"refused"}});
   expect(blocked.connector.calls).toBe(0);
@@ -128,14 +122,25 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   expect((await submitOrder(body(),once.deps)).body).toMatchObject({status:"ok",next:"call"});
   expect(once.connector.orders[0]!.order.status).toBe("processing");
  });
- it("holds a test name for the owner (sent on hold), asks to fix a phone from another country, and rejects an item that is no longer released",async()=>{
+ it("puts a test name right in the form, holds a joke name (sent on hold), asks to fix a phone from another country, and rejects an item that is no longer released",async()=>{
   const w=world();
-  expect((await submitOrder(body({form:{...form,name:"test"}}),w.deps)).body).toMatchObject({status:"ok",next:"review"});
+  expect((await submitOrder(body({form:{...form,name:"test"}}),w.deps)).body).toEqual({status:"fix_form",field:"name",reason:"test_text"});expect(w.connector.calls).toBe(0);
+  expect((await submitOrder(body({form:{...form,name:"Mickey Mouse"}}),w.deps)).body).toMatchObject({status:"ok",next:"review"});
   expect(w.connector.orders[0]!.order.status).toBe("on-hold");
   expect((await submitOrder(body({form:{...form,phone:"+201012345678"}}),w.deps)).body).toEqual({status:"fix_form",field:"phone",reason:"wrong_country_phone",other_market:"eg"});
   expect((await submitOrder(body({lines:[{kind:"item",listing_id:"99999999-9999-4999-8999-999999999999",quantity:1}]}),w.deps)).body).toEqual({status:"unavailable"});
   expect((await submitOrder(body({lines:[{kind:"item",listing_id:A,quantity:7}]}),w.deps)).http).toBe(400);
   expect((await submitOrder(body({lines:[{kind:"item",listing_id:A,quantity:1,price_minor:1}],expected_total_minor:1+2800}),w.deps)).body).toMatchObject({status:"price_changed"}); // a price from the browser is ignored
+ });
+ it("a direct request cannot order a product that is out of stock or off sale, alone, beside others or inside a set; nothing is written",async()=>{
+  // order_catalog answers only what can be sold now: the glass jar (A) is not in it any more.
+  const cases=[[{kind:"item",listing_id:A,quantity:1}],[{kind:"item",listing_id:C,quantity:1},{kind:"item",listing_id:A,quantity:1}],[{kind:"bundle",bundle_id:SET,quantity:1}]];
+  for(const lines of cases){
+   const w=world(),live=w.deps.rpc,deps:SubmitDeps={...w.deps,rpc:async(fn,a)=>{const r=await live(fn,a);return fn==="order_catalog"?(r as CatalogRow[]).filter(x=>x.listing_id!==A):r;}};
+   const r=await submitOrder(body({lines}),deps);
+   expect(r.http).toBe(409);expect(r.body).toMatchObject({status:"unavailable"});
+   expect(w.connector.orders).toHaveLength(0);expect(w.orders.size).toBe(0);expect(w.calls).not.toContain("order_begin");
+  }
  });
  it("when the back office does not answer, the customer is asked to try again and the retry reuses the same order number",async()=>{
   const w=world({failTimes:1});
@@ -155,17 +160,17 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   expect((await submitOrder(body(),w.deps)).body).toMatchObject({status:"ok"});
   const sent=w.connector.orders[0]!;
   expect(sent.order.shipping).toMatchObject({state:"منطقة الرياض",country:"SA"});
-  expect(sent.order.billing.state).toBe("منطقة الرياض");
+  expect(sent.order.billing["state"]).toBe("منطقة الرياض");
  });
- it("asks for the governorate in Egypt before pricing delivery",async()=>{
+ it("asks for the governorate in Egypt before taking the order",async()=>{
   const r=await submitOrder(body({market:"eg",form:{...form,phone:"01012345678"},expected_total_minor:0}),world().deps);
   expect(r.body).toEqual({status:"fix_form",field:"destination",reason:"required"});
  });
 });
 
 describe("the server prices a basket exactly as the cart shows it",()=>{
- const listing=(r:CatalogRow):PublicListing=>({listing_id:r.listing_id,slug:r.slug,title:r.slug,price_minor:String(r.sale_price_minor??r.list_price_minor),currency:"SAR",free_delivery:r.free_delivery,delivery_included:r.delivery_included} as PublicListing);
- const so:OrderOffers={free_delivery:{threshold_minor:20000},delivery_included:[],bundles:offers.bundles};
+ const listing=(r:CatalogRow):PublicListing=>({listing_id:r.listing_id,slug:r.slug,title:r.slug,price_minor:String(r.sale_price_minor??r.list_price_minor),currency:"SAR"} as PublicListing);
+ const so:OrderOffers={free_delivery:{threshold_minor:22000},bundles:offers.bundles};
  const baskets:CartLine[][]=[
   [{kind:"item",listing_id:A,slug:"a",title:"a",image:null,quantity:1}],
   [{kind:"item",listing_id:A,slug:"a",title:"a",image:null,quantity:3},{kind:"item",listing_id:B,slug:"b",title:"b",image:null,quantity:1}],
@@ -177,16 +182,16 @@ describe("the server prices a basket exactly as the cart shows it",()=>{
  it.each(baskets.map((b,i)=>[i,b] as const))("basket %i: same subtotal, saving, free delivery and total at the door",(_i,lines)=>{
   const lineOffers=new Map(rows.map(r=>[r.listing_id,r.quantity_offers]));
   const cart=priceCart(lines,rows.map(listing),offers.bundles as never,lineOffers);
-  const fd=freeDeliveryState(cart.lines,{free_delivery:so.free_delivery,bundles:offers.bundles as never,delivery_included:[]},lineOffers,cart.blocked);
+  const fd=freeDeliveryState(cart.lines,so,cart.blocked);
   const shown=cart.subtotal+(fd.free?0n:BigInt(deliveryFee("sa")!));
-  const server=quoteOrder("sa",lines.map(l=>l.kind==="item"?{kind:"item",listing_id:l.listing_id,quantity:l.quantity}:{kind:"bundle",bundle_id:l.bundle_id,quantity:l.quantity}),rows,so,null);
+  const server=quoteOrder("sa",lines.map(l=>l.kind==="item"?{kind:"item",listing_id:l.listing_id,quantity:l.quantity}:{kind:"bundle",bundle_id:l.bundle_id,quantity:l.quantity}),rows,so,"منطقة الرياض");
   if(!server.ok)throw Error(server.problem);
   expect({subtotal:BigInt(server.quote.subtotal_minor),saving:BigInt(server.quote.saving_minor),free:server.quote.free_delivery!=="",total:BigInt(server.quote.total_minor)}).toEqual({subtotal:cart.subtotal,saving:cart.saving,free:fd.free,total:shown});
   expect(server.quote.items.reduce((s,i)=>s+i.total_minor,0)).toBe(server.quote.subtotal_minor);
  });
- it("charges the same delivery fee as the cart in every market and every Egyptian destination",()=>{
-  for(const m of ["sa","ae","om","iq"] as const)expect(deliveryFeeFor(m,null)).toBe(deliveryFee(m));
-  for(const d of egyptDestinations)expect(deliveryFeeFor("eg",d)).toBe(deliveryFee("eg",d));
-  expect(deliveryFeeFor("eg","")).toBeNull();expect(deliveryFee("eg","")).toBeNull();
+ it("charges the cart's one fee in every market, whatever the region",()=>{
+  for(const m of ["sa","ae","om","eg","iq"] as const)for(const d of requiredRegions(m)){
+   const q=quoteOrder(m,[{kind:"item",listing_id:A,quantity:1}],rows,{free_delivery:null,bundles:[]},d);
+   expect(q.ok&&q.quote.delivery_minor).toBe(deliveryFee(m));}
  });
 });

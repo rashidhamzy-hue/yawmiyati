@@ -12,9 +12,10 @@ begin
  res := public.order_status_lookup('2001', h1);
  if res->>'status'<>'shipped' or res->>'store'<>'sa' then raise exception 'lookup %',res; end if;
  if public.order_status_lookup('2001', h2) is not null or public.order_status_lookup('9999', h1) is not null then raise exception 'lookup leaked another customer''s order'; end if;
- -- h1 has one undelivered order: the gate asks for a confirmation and opens it.
+ -- There is no WhatsApp number (27 Dec 2026): the gate opens no confirmation any more. An old one can still be answered once.
  res := public.order_gate('sa', h1, null, bk, 'YM-3001', null);
- if res->>'action'<>'confirm_whatsapp' or (select status from public.order_confirmations where order_ref='YM-3001')<>'awaiting' then raise exception 'gate %',res; end if;
+ if res->>'action'<>'allow' or exists (select 1 from public.order_confirmations) then raise exception 'gate %',res; end if;
+ insert into public.order_confirmations(order_ref, store_code, phone_hash) values ('YM-3001', 'sa', h1);
  if (public.order_whatsapp_confirm('YM-3001', h2)->>'confirmed')::boolean then raise exception 'another phone confirmed'; end if;
  if (public.order_whatsapp_confirm('YM-9999', h1)->>'confirmed')::boolean then raise exception 'unknown order confirmed'; end if;
  res := public.order_whatsapp_confirm('YM-3001', h1);

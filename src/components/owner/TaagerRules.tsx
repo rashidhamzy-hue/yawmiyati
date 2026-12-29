@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { BookOpenCheck, CheckCircle2, RefreshCw, XCircle } from "lucide-react";
+import { reportUsd } from "@/lib/store/reporting-rate";
 import type { MarketCode } from "@/lib/store/markets";
 import { changedLines, taagerPagesClient, type RulesOverview, type StoredRule } from "@/lib/store/taager-pages";
 import { contradictions, type FactKey } from "../../../supabase/functions/_shared/brain/taager-facts";
-import { MARKETS, minorToDecimal, minorToUsd } from "../../../supabase/functions/_shared/brain/markets";
+import { MARKETS, minorToDecimal } from "../../../supabase/functions/_shared/brain/markets";
 
 type Props = { market: MarketCode; origin: string; publicKey: string; token: string; request?: typeof fetch };
 const LABEL: Record<string, string> = { delivery_fee: "Delivery fee", delivery_time: "Delivery time", cod: "Cash on delivery", confirmation: "Confirmation call", refusal_fee: "Refused order charge",
@@ -32,7 +33,7 @@ export function TaagerRules({ market, origin, publicKey, token, request }: Props
   useEffect(() => { setData(null); setDiff(null); void load(); }, [load]);
   useEffect(() => { const again = () => void load(); window.addEventListener("yawmiyati:taager-pages-updated", again); return () => window.removeEventListener("yawmiyati:taager-pages-updated", again); }, [load]);
   if (!client) return null;
-  const m = MARKETS[market], money = (minor: number) => `${minorToDecimal(minor, m.minorDigits)} ${m.currency} ($${minorToUsd(minor, m).toFixed(2)})`;
+  const m = MARKETS[market], money = (minor: number) => `${minorToDecimal(minor, m.minorDigits)} ${m.currency} ($${reportUsd(minor, market).toFixed(2)})`;
   const act = async (fn: () => Promise<unknown>) => { setBusy(true); try { await fn(); await load(); } catch (e) { setError(String((e as Error).message ?? e)); } finally { setBusy(false); } };
   const facts = data?.facts ?? [], waiting = facts.filter((f) => f.decision === "pending");
   const clash = new Map(contradictions(market, facts.map((f) => ({ key: f.key as FactKey, value: f.value, source_path: f.source_path, source_read_at: f.source_read_at }))).map((c) => [c.key as string, c]));

@@ -25,6 +25,8 @@ import {BRAND} from "@/lib/brand";
 import {marketIdentity} from "@/lib/store/market-identity";
 import {Flag} from "@/components/store/Flag";
 import {RefreshCw} from "lucide-react";
+import {loadFreeFrom} from "@/lib/store/page-seed-loader";
+import {FreeFromProvider} from "@/lib/store/page-seed";
 import {StoreNotFound} from "@/components/store/StoreNotFound";
 
 function useChrome(){
@@ -101,6 +103,8 @@ export const Route = createRootRoute({
       { rel: "manifest", href: BRAND.assets.manifest },
     ],
   }),
+  // The store's free-delivery amount, for the strip and the prices of every page.
+  loader: ({ location }) => loadFreeFrom(location.pathname),
   shellComponent: RootShell,
   component: RootComponent,
   notFoundComponent: NotFoundComponent,
@@ -122,13 +126,14 @@ function RootShell({ children }: { children: ReactNode }) {
 }
 
 function RootComponent() {
+  const freeFrom = Route.useLoaderData();
   return (
-    <>
+    <FreeFromProvider value={freeFrom}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
       {/* Before the page: on a product, set, cart or order page (phones) and on the store chooser the consent question is
           an ordinary block above the page; everywhere else it floats above the bottom edge (AnalyticsRoot.tsx). */}
       <AnalyticsRoot />
       <Outlet />
-    </>
+    </FreeFromProvider>
   );
 }

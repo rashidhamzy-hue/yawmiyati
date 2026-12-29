@@ -1,1 +1,1 @@
-{"returns": null, "delivery_fee": {"zones": null, "flat_minor": 2800}, "delivery_days": {"max": 5, "min": 2}, "open_before_paying": null}
+{"returns": null, "delivery_days": {"max": 5, "min": 2}, "open_before_paying": null}

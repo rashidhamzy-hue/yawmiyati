@@ -1,10 +1,10 @@
 import {describe,expect,it,vi} from "vitest";
 import {render,screen,fireEvent,waitFor} from "@testing-library/react";
-import {basketHash,gateOrder,marketMobile,nameProblem,otherMarketOf,riskLevel} from "../../supabase/functions/_shared/learn/order-quality.ts";
+import {basketHash,marketMobile,otherMarketOf} from "../../supabase/functions/_shared/learn/order-quality.ts";
+import {addressProblem,cityProblem,nameProblem,unrealName,unrealPhone} from "../../supabase/functions/_shared/order/form-text.ts";
+import {validateCod} from "@/lib/store/cod-checkout";
 import {OrderQualityPanel} from "@/components/owner/OrderQualityPanel";
 import {shopCopy} from "@/lib/store/shop-copy";
-
-const ok={market:"sa" as const,phone:"0501234567",name:"نورة العتيبي",undelivered90:0,phoneLastHour:0,browserLastHour:0,sameBasket24h:0};
 
 describe("order-quality filter",()=>{
  it("accepts each market's own mobile numbers and names the right market for a foreign one",()=>{
@@ -20,16 +20,19 @@ describe("order-quality filter",()=>{
   expect(nameProblem("aaaaaa")).toBe("test_text");expect(nameProblem("ababababab")).toBe("repeated_characters");for(const pet of ["لولو","Lulu","Mimi","ريري"])expect(nameProblem(pet)).toBeNull();expect(nameProblem("ههههههه")).toBe("repeated_characters");
   expect(nameProblem("0501234567")).toBe("too_short");expect(nameProblem("sara@mail.com")).toBe("not_a_name");expect(nameProblem("Sara 12345")).toBe("not_a_name");
  });
- it("decides in order: fix the phone, refuse the blacklisted, hold the doubtful, ask one-timers to confirm, allow the rest",()=>{
-  expect(gateOrder(ok)).toEqual({action:"allow"});
-  expect(gateOrder({...ok,phone:"+971501234567"})).toEqual({action:"fix_form",field:"phone",reason:"wrong_country_phone",other_market:"ae"});
-  expect(gateOrder({...ok,phone:"123"})).toMatchObject({action:"fix_form",reason:"invalid_phone"});
-  expect(riskLevel(0)).toBe("none");expect(riskLevel(1)).toBe("confirm");expect(riskLevel(2)).toBe("blocked");expect(riskLevel(5)).toBe("blocked");
-  expect(gateOrder({...ok,undelivered90:1})).toEqual({action:"confirm_whatsapp",reason:"one_undelivered_order"});
-  expect(gateOrder({...ok,undelivered90:2,name:"test"})).toEqual({action:"refuse",reason:"blacklisted"});
-  expect(gateOrder({...ok,name:"asdf",sameBasket24h:1,phoneLastHour:3,browserLastHour:4})).toEqual({action:"hold",reasons:["invalid_name","duplicate_order","too_many_orders_phone","too_many_orders_browser"],name_problem:"test_text"});
-  // A held order is still held when the customer also has one undelivered order: the owner sees both.
-  expect(gateOrder({...ok,undelivered90:1,sameBasket24h:1})).toMatchObject({action:"hold",reasons:["duplicate_order"]});
+ it("judges an address and a city: a short real one passes, dots and test words do not",()=>{
+  for(const good of ["حي النرجس 12","Villa 5, Street 9","RRRD2929","ق 3 ش 7 م 22"])expect(addressProblem(good),good).toBeNull();
+  for(const bad of ["........","12345678","test test test","xxxxxxxxxx","asdfghjkl"])expect(addressProblem(bad),bad).toBe("not_an_address");
+  for(const good of ["جدة","المدينة","6 أكتوبر","Al Ain","قنا"])expect(cityProblem(good),good).toBeNull();for(const bad of ["xx","11","","test"])expect(cityProblem(bad),bad).toBe("required");
+ });
+ it("knows a joke name and a made-up number, and never a real one",()=>{
+  for(const n of ["Mickey Mouse","ميكي ماوس","حمار"])expect(unrealName(n),n).toBe(true);for(const n of ["علي كلبي","Mickey Smith","نورة","بندر الحمار"])expect(unrealName(n),n).toBe(false);
+  for(const p of ["966500000000","966555555555","966551234567"])expect(unrealPhone(p),p).toBe(true);for(const p of ["966505005000","96891234568","966521345678"])expect(unrealPhone(p),p).toBe(false);
+ });
+ it("the form says the same as the server, on the field",()=>{
+  const f={name:"نورة العتيبي",phone:"0521345678",city:"المدينة",address:"حي النرجس 12",notes:""};
+  const at=(o:object)=>Object.keys(validateCod("sa",{...f,...o}));
+  expect(at({})).toEqual([]);expect(at({name:"kjhkjh"})).toContain("name");expect(at({address:"........"})).toContain("address");expect(at({city:"xx"})).toContain("city");
  });
  it("fingerprints a basket whatever the order of its items",async()=>{
   const a=await basketHash([{sku:"A",quantity:2},{sku:"B",quantity:1}]),b=await basketHash([{sku:"B",quantity:1},{sku:"A",quantity:2}]);
@@ -37,7 +40,7 @@ describe("order-quality filter",()=>{
  });
  it("answers politely in the same clear Arabic in every market, never naming a reason",()=>{
   for(const m of ["sa","ae","om","eg","iq"] as const){const c=shopCopy(m);
-   expect(c.orderRefused).not.toMatch(/واتساب/);expect(c.orderNeedsConfirm).toMatch(/واتساب/);expect(c.privacyOrdersText.length).toBeGreaterThan(80);
+   expect(c.orderRefused).not.toMatch(/واتساب/);expect(c.privacyOrdersText.length).toBeGreaterThan(80);
    expect(c.orderRefused).not.toMatch(/قائمة|سوداء|محظور|مرتجع|رفض/);}
   expect(new Set((["sa","ae","om","eg","iq"] as const).map(m=>shopCopy(m).orderRefused)).size).toBe(1);expect(shopCopy("eg").orderRefused).not.toMatch(/دلوقتي|هسه|الحين/);
  });
@@ -47,13 +50,13 @@ describe("order quality panel",()=>{
  it("shows held orders and numbers under the rule by code only, and lets the owner release and unblock",async()=>{
   const key="a1".repeat(32),calls:string[]=[];
   const request=vi.fn(async(url:URL|string,init?:RequestInit)=>{const path=new URL(String(url)).pathname;calls.push(path+" "+String(init?.body));
-   if(path.endsWith("brain_order_quality"))return Response.json({rule:{window_days:90,confirm_at:1,refuse_at:2},
+   if(path.endsWith("brain_order_quality"))return Response.json({rule:{window_days:90,refuse_at:2},
     queue:[{id:"q1",order_ref:"YM-1009",reasons:["duplicate_order","invalid_name"],summary:{items:1},created_at:"2026-11-28T08:00:00Z",customer:"a1a1a1a1",undelivered_90d:0}],
     blacklist:[{customer:"a1a1a1a1",key,undelivered_90d:2,last_at:"2026-11-27T08:00:00Z",delivered_all_time:1}]});
    return Response.json(path.endsWith("brain_customer_unblock")?true:{order_ref:"YM-1009",status:"released"});}) as unknown as typeof fetch;
   render(<OrderQualityPanel market="sa" origin="https://x.supabase.co" publicKey="pk" token="tok" request={request}/>);
   expect(await screen.findByText(/Order YM-1009 · customer a1a1a1a1/)).toBeInTheDocument();
-  expect(screen.getByText(/same basket from the same number within a day; the name does not look real/)).toBeInTheDocument();
+  expect(screen.getByText(/the same phone just ordered the same basket; the name does not look real/)).toBeInTheDocument();
   expect(screen.getByText("order form refuses")).toBeInTheDocument();
   expect(document.body.textContent).not.toMatch(/\+?966|05\d{8}/);
   fireEvent.click(screen.getByRole("button",{name:"Release"}));

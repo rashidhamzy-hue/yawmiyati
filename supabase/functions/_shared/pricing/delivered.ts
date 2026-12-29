@@ -7,10 +7,8 @@
 // So the total and the profit are the ones of today's model (product prices + one fee) at the base price, which is never
 // under the product's own price. Every calculation keeps working on base prices; only what is SHOWN adds the fee.
 // `basePrice` of a base price is the same base price, so a row that passes the reader twice is not raised twice.
+import { DELIVERY_FEE } from "./offer-rules.ts";
 import { deliveredOn, type PriceMarket } from "./switch.ts";
-
-/** The fee inside a shown price. Egypt's depends on the governorate, so it is the dearest one; the cart takes the difference off. */
-export const FEE_IN_PRICE: Record<PriceMarket, number> = { sa: 2800, ae: 1900, om: 3000, eg: 10500, iq: 7000000 };
 
 /** A market's price style (owner, 26 Dec 2026): the endings a price may have inside each `period`, in minor units, smallest first. */
 const STYLE: Record<PriceMarket, { period: number; endings: readonly number[] }> = {
@@ -23,7 +21,7 @@ const STYLE: Record<PriceMarket, { period: number; endings: readonly number[] }>
 /** Rounding never raises a price by more than this (owner, 26 Dec 2026). */
 export const MAX_RAISE_BPS = 300;
 /** The first price of the market's style that is not under `minor`, however far it is. */
-function styleFrom(market: PriceMarket, minor: number): number {
+export function styleFrom(market: PriceMarket, minor: number): number {
   const { period, endings } = STYLE[market], from = Math.floor(minor / period) * period;
   for (const start of [from, from + period]) for (const e of endings) if (start + e >= minor && start + e > 0) return start + e;
   throw Error("no_price_style");
@@ -45,35 +43,27 @@ export function styleBelow(market: PriceMarket, minor: number): number | null {
   return null;
 }
 
-/** `included`: the product's own price already holds delivery (an approved "delivery included" product). */
-export function deliveredPrice(market: PriceMarket, price: number, included = false): number {
-  return roundUp(market, price + (included ? 0 : FEE_IN_PRICE[market]));
-}
+/** A product price with the store's delivery fee inside, in the market's price style. */
+export const deliveredPrice = (market: PriceMarket, price: number): number => roundUp(market, price + DELIVERY_FEE[market]);
 /** What the order charges for the product (or for a quantity deal, or a set). With the switch off: the price itself. */
-export function basePrice(market: PriceMarket, price: number, included = false, on = deliveredOn(market)): number {
-  return on ? deliveredPrice(market, price, included) - (included ? 0 : FEE_IN_PRICE[market]) : price;
-}
-/** The price as the store shows it: the released price itself while the switch is off. */
-export const shownPrice = (market: PriceMarket, price: number, included = false): number =>
-  Number.isSafeInteger(price) && price > 0 && deliveredOn(market) ? deliveredPrice(market, price, included) : price;
+export const basePrice = (market: PriceMarket, price: number, on = deliveredOn(market)): number =>
+  on ? deliveredPrice(market, price) - DELIVERY_FEE[market] : price;
 /** The delivery fee a shown price carries on top of its base: 0 with the switch off. */
-export const feeShown = (market: PriceMarket, included = false, on = deliveredOn(market)): number => (on && !included ? FEE_IN_PRICE[market] : 0);
+export const feeShown = (market: PriceMarket, on = deliveredOn(market)): number => (on ? DELIVERY_FEE[market] : 0);
+/** The price as the store shows it: the released price itself while the switch is off. */
+export const shownPrice = (market: PriceMarket, price: number): number =>
+  Number.isSafeInteger(price) && price > 0 && deliveredOn(market) ? deliveredPrice(market, price) : price;
 
-export type DeliveredLine = { base_minor: number; included: boolean };
 export type DeliveredTotals = {
   /** What the lines show, added up. */
   shown_minor: number;
-  /** «التوصيل مرة واحدة: −X»: the fee of every product after the first (of all of them when delivery is free). */
+  /** «التوصيل مرة واحدة: −X»: the fee of every line after the first. */
   once_minor: number;
-  /** Egypt: the governorate's fee is under the one inside the prices, so the difference comes off too. */
-  region_minor: number;
   total_minor: number;
 };
-/** `fee`: this order's delivery fee; null while Egypt's governorate is not chosen (the dearest one is assumed). */
-export function deliveredTotals(market: PriceMarket, lines: readonly DeliveredLine[], fee: number | null, free: boolean): DeliveredTotals {
-  const inside = FEE_IN_PRICE[market], carrying = lines.filter((l) => !l.included).length;
-  const base = lines.reduce((s, l) => s + l.base_minor, 0), shown = base + carrying * inside;
-  const pays = !free && carrying > 0;
-  const once = inside * (pays ? carrying - 1 : carrying), region = pays ? inside - (fee ?? inside) : 0;
-  return { shown_minor: shown, once_minor: once, region_minor: region, total_minor: shown - once - region };
+/** `bases`: the base price of every cart line. The total is always the base prices plus ONE fee. */
+export function deliveredTotals(market: PriceMarket, bases: readonly number[]): DeliveredTotals {
+  const fee = DELIVERY_FEE[market], base = bases.reduce((s, v) => s + v, 0);
+  const shown = base + bases.length * fee, once = Math.max(0, bases.length - 1) * fee;
+  return { shown_minor: shown, once_minor: once, total_minor: shown - once };
 }

@@ -1,7 +1,6 @@
--- Rollback-only test for 20261206160000_quantity_deal_rule.sql.
--- A quantity deal is only on where she buys several (beauty, grooming, home, cleaning, organize; one piece at most $60, not a
--- supplier set) and only when she saves at least 5%. Otherwise the offer check names the reason, approval is refused,
--- and an approved deal switches itself off when the product stops qualifying.
+-- Rollback-only test for the quantity ladder's rule (20261230100000_one_offer_system.sql, which replaced 20261206160000's).
+-- 2 and 3 pieces of any featured product, in every section and at every price, when she saves at least 5%. A product that is
+-- not featured has none, approval of a refused step is refused, and an approved step switches itself off when the flag comes.
 begin;
 do $$
 declare u uuid; r uuid; res jsonb; lst jsonb; la uuid; lb uuid; lc uuid; o_ok uuid; o_small uuid; o_kitchen uuid; o_dear uuid; ok boolean;
@@ -34,7 +33,7 @@ begin
    jsonb_build_object('kind', 'quantity', 'listing_id', la, 'quantity', 2, 'price_minor', 27900),   -- saves 6.4%
    jsonb_build_object('kind', 'quantity', 'listing_id', la, 'quantity', 3, 'price_minor', 43900),   -- saves 1.8%
    jsonb_build_object('kind', 'quantity', 'listing_id', lb, 'quantity', 2, 'price_minor', 25900),   -- a kitchen machine
-   jsonb_build_object('kind', 'quantity', 'listing_id', lc, 'quantity', 2, 'price_minor', 69900))); -- one piece over $60
+   jsonb_build_object('kind', 'quantity', 'listing_id', lc, 'quantity', 2, 'price_minor', 74900))); -- one piece over $60
  select id into o_ok from public.store_offers where store_code = 'ae' and listing_id = la and quantity = 2;
  select id into o_small from public.store_offers where store_code = 'ae' and listing_id = la and quantity = 3;
  select id into o_kitchen from public.store_offers where store_code = 'ae' and listing_id = lb;
@@ -44,17 +43,19 @@ begin
  lst := public.brain_offers_list('ae');
  execute problem_of into p using lst, o_ok;      if p is not null then raise exception '2 hair oils for 279: %', p; end if;
  execute problem_of into p using lst, o_small;   if p is distinct from 'saving_too_small' then raise exception '3 for 439: %', p; end if;
- execute problem_of into p using lst, o_kitchen; if p is distinct from 'not_bought_several' then raise exception 'kitchen: %', p; end if;
- execute problem_of into p using lst, o_dear;    if p is distinct from 'not_bought_several' then raise exception 'over $60: %', p; end if;
- foreach o_small in array array[o_small, o_kitchen, o_dear] loop
+ execute problem_of into p using lst, o_kitchen; if p is not null then raise exception 'kitchen: %', p; end if;
+ execute problem_of into p using lst, o_dear;    if p is not null then raise exception 'over $60: %', p; end if;
+ foreach o_small in array array[o_small] loop
    begin perform public.brain_offer_decide('ae', o_small, 'approved'); ok := false; exception when others then ok := true; end;
    if not ok then raise exception 'a deal that breaks the rule was approved'; end if;
  end loop;
 
- -- An approved deal switches itself off when its product moves to a section where one is enough.
+ -- An approved step switches itself off when its product is no longer featured; four pieces are never saved.
  perform public.brain_offer_decide('ae', o_ok, 'approved');
- update public.brain_listings set category = 'wellness' where store_code = 'ae' and listing_id = la;
+ update public.brain_listings set not_featured = true where store_code = 'ae' and listing_id = la;
  execute problem_of into p using public.brain_offers_list('ae'), o_ok;
- if p is distinct from 'not_bought_several' then raise exception 'approved deal did not switch off: %', p; end if;
+ if p is distinct from 'not_featured' then raise exception 'approved deal did not switch off: %', p; end if;
+ begin perform public.brain_offers_save('ae', jsonb_build_array(jsonb_build_object('kind', 'quantity', 'listing_id', lb, 'quantity', 4, 'price_minor', 49900))); ok := false; exception when others then ok := true; end;
+ if not ok then raise exception 'a step of 4 was saved'; end if;
 end $$;
 rollback;

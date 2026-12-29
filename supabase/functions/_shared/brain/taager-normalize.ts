@@ -14,6 +14,7 @@ const num = (v: unknown): number | null => (typeof v === "number" && Number.isFi
 export type TaagerCatalogRow = {
   market: string; sku: string; product_id: number; variant_id: number | null; item_type: string | null; name: string | null;
   listing: Rec; detail: Rec | null; alternatives: unknown[] | null; synced_at?: string; price_changed_at?: string | null;
+  /** The database's answer (taager_catalog.orderable). A bundle's depends on its pieces, which are other rows. */ orderable?: boolean | null;
 };
 
 /** The economics keys normalizeTaager writes into `meta`, used as a fixed (not guessed) field mapping. */
@@ -79,7 +80,9 @@ export function normalizeTaager(store: string, m: MarketFacts, row: TaagerCatalo
   const howTo = cleanTaagerText(variant.howToUse);
   const faq = Array.isArray(variant.faq) ? variant.faq.filter(isRec).map((f) => ({ q: cleanTaagerText(f.question, 500), a: cleanTaagerText(f.answer, 1000) ?? (typeof f.answer === "string" ? f.answer.trim().slice(0, 1000) : null) })).filter((f) => f.q && f.a) : [];
   const bundle = Array.isArray(variant.bundleItems) ? variant.bundleItems.filter(isRec).map((b) => ({ sku: typeof b.sku === "string" ? b.sku : null, product_id: num(b.productId), quantity: num(b.quantity) })).filter((b) => b.sku && b.quantity) : [];
-  const orderable = !isRec(variant.merchantInfo) || variant.merchantInfo.orderable !== false;
+  // "preorderable" is not read: it never means in stock. A bundle's own band and count are always "not_available" and 0: they say nothing.
+  const isBundle = row.item_type === "bundle" || bundle.length > 0;
+  const orderable = (!isRec(variant.merchantInfo) || variant.merchantInfo.orderable !== false) && !(isBundle && row.orderable === false);
   const available = typeof variant.availability === "string" ? variant.availability === "available" || variant.availability === "limited" || variant.availability === "available_with_low_qty" : true;
   const success = taagerSuccessBps(variant.analytics);
   const attrs = (Array.isArray(variant.attributes) ? variant.attributes : []).filter(isRec).map((a) => ({
@@ -94,7 +97,7 @@ export function normalizeTaager(store: string, m: MarketFacts, row: TaagerCatalo
     // Demand signals: confirmation rate alone (0 = no data), when Taager introduced the product, its stock bucket now.
     taager_confirmation_rate: isRec(variant.analytics) && (num(variant.analytics.confirmationRate) ?? 0) > 0 ? num(variant.analytics.confirmationRate) : null,
     taager_created_at: typeof row.listing.createdAt === "string" ? row.listing.createdAt : null,
-    taager_stock_bucket: isRec(row.listing.stockAvailability) && typeof row.listing.stockAvailability.stockBucket === "string" ? row.listing.stockAvailability.stockBucket
+    taager_stock_bucket: isBundle ? null : isRec(row.listing.stockAvailability) && typeof row.listing.stockAvailability.stockBucket === "string" ? row.listing.stockAvailability.stockBucket
       : isRec(variant.stockAvailability) && typeof variant.stockAvailability.stockBucket === "string" ? variant.stockAvailability.stockBucket : null,
     taager_category_id: num(detail.categoryId), taager_weight: num(variant.weight),
     taager_warranty_eligible: detail.warrantyEligible === true, taager_is_primary: variant.isPrimary !== false,

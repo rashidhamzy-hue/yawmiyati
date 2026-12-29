@@ -1,7 +1,6 @@
 -- Rollback-only test for 20261209090000_quantity_deals_from_taager_tiers.sql.
--- Where Taager publishes a price for N pieces, a deal for N pieces is allowed in any section and Taager's price for N
--- pieces is the floor; profit is still checked at the full cost of every piece (it must earn one single sale).
--- A product with no Taager multi-piece price keeps the section / $60 rule.
+-- Where Taager publishes a price for N pieces, that price is the floor for N pieces; profit is still checked at the full cost of every piece (it must earn one single sale).
+-- A product with no Taager multi-piece price has N times Taager's minimum as its floor (one offer system, 26 Dec 2026).
 begin;
 do $$
 declare u uuid; r uuid; res jsonb; lst jsonb; lb uuid; lc uuid; o_good uuid; o_thin uuid; o_mat uuid;
@@ -43,8 +42,8 @@ begin
  select id into o_mat from public.store_offers where store_code = 'ae' and listing_id = lc;
  lst := public.brain_offers_list('ae');
  execute problem_of into p using lst, o_good; if p is not null then raise exception '2 massagers (Taager tier): %', p; end if;
- execute problem_of into p using lst, o_thin; if p is distinct from 'not_bought_several' then raise exception '3 without a tier: %', p; end if;
- execute problem_of into p using lst, o_mat;  if p is distinct from 'not_bought_several' then raise exception 'mattress: %', p; end if;
+ execute problem_of into p using lst, o_thin; if p is not null then raise exception '3 without a tier: %', p; end if;
+ execute problem_of into p using lst, o_mat;  if p is not null then raise exception 'mattress: %', p; end if;
  perform public.brain_offer_decide('ae', o_good, 'approved');
 
  -- Floor = Taager's price for 2 (170), not 2 x 100: a price between them is not refused for the minimum...

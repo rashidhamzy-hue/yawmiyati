@@ -6,7 +6,7 @@ import {setSsrPublicRequest} from "@/lib/store/ssr-public-request";
 // used the plain fetch with the browser's `cache` and `redirect` options, which the Workers runtime refuses; the error
 // was caught and read as "an empty catalogue". The unit tests never saw it: they always passed their own reader.
 const rows=[{listing_id:"11111111-1111-4111-8111-111111111111",slug:"milk-frother-22929",title:"خفاقة حليب",price_minor:"8900",currency:"SAR",approved_category_slugs:["kitchen"],category_release:"owner_approved",image:null}];
-const offers={free_delivery:null,bundles:[],delivery_included:[]};
+const offers={free_delivery:null,bundles:[]};
 /** A database that answers like the real one, and refuses what the Workers runtime refuses. */
 const workersFetch=(seen:string[],strict=true)=>(async(input:unknown,init?:RequestInit)=>{
  if(strict&&init&&("cache" in init||"redirect" in init))throw new TypeError("The 'cache' field on 'RequestInitializerDict' is not implemented.");
@@ -46,10 +46,10 @@ describe("crawler files read the catalogue inside the Worker",()=>{
    expect(res.status,path).toBe(503);expect(res.headers.get("cache-control"),path).toBe("no-store");expect(res.headers.get("retry-after"),path).toBe("300");
   }
  });
- it("the catalogue answers but the sets do not: still a 503, not a sitemap without the offers pages",async()=>{
+ it("the catalogue answers but the sets do not: still a 503, not a sitemap without the offers pages, nor a feed that guesses the delivery fee",async()=>{
   setSsrPublicRequest((async(input:unknown)=>String(input).includes("public_catalog")?Response.json(rows):new Response(null,{status:500})) as typeof fetch);vi.stubGlobal("window",undefined);
   expect((await get("/sitemaps/sa.xml"))!.status).toBe(503);
-  // The feed needs the catalogue only.
-  expect((await get("/feeds/google-sa.xml"))!.status).toBe(200);
+  // The feed states what delivery costs, so it needs the store's free-delivery amount.
+  expect((await get("/feeds/google-sa.xml"))!.status).toBe(503);
  });
 });

@@ -169,7 +169,7 @@ describe("decision 6: no brand unless the product page confirms the maker",()=>{
  const feedRows:PublicListing[]=[rows[0]!,{...rows[1]!,brand_verified:"Philips"},{...rows[2]!,brand_verified:"يومياتي"},{...rows[3]!,brand_verified:"Yawmiyati Home"}];
  it("the feed carries no g:brand for an unconfirmed product, never the store's name, and keeps identifier_exists: no",async()=>{
   for(const feed of [merchantFeedXml,metaFeedXml]){
-   const xml=await feed("sa",async()=>feedRows);
+   const xml=await feed("sa",async()=>feedRows,async()=>null);
    const items=xml.split("<item>").slice(1);
    expect(items).toHaveLength(4);
    expect(items[0]).not.toContain("<g:brand>");
@@ -178,7 +178,7 @@ describe("decision 6: no brand unless the product page confirms the maker",()=>{
    for(const item of items)expect(item).toContain("<g:identifier_exists>no</g:identifier_exists>");
    expect(xml).not.toMatch(/<g:brand>[^<]*(يومياتي|yawmiyati)/i);
    // Today's catalogue has no such field: a feed of ordinary rows has no brand at all.
-   expect(await feed("sa",async()=>rows)).not.toContain("g:brand");
+   expect(await feed("sa",async()=>rows,async()=>null)).not.toContain("g:brand");
   }
  });
  it("Product structured data carries no brand unless one is confirmed",()=>{

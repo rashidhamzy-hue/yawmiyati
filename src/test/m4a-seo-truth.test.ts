@@ -64,7 +64,7 @@ describe("M4A country policy truth",()=>{
   expect(copied).not.toMatch(/المتوقعة|المتوقع|سيكون متاحاً|سيتم نشر|عند بدء استقبال الطلبات|Taager/);
   for(const market of ["ae","om","eg","iq"] as const){
    const page=marketPolicyPages[market];
-   expect(page.groups).toHaveLength(market==="eg"?9:6);
+   expect(page.groups).toHaveLength(6);
    expect(page.groups[1][1]).toMatch(/\d/);
   }
   expect(saudiDelivery.shipping).toContain("28 ريالًا");
