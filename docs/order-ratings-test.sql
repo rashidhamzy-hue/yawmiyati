@@ -22,10 +22,10 @@ begin
  -- No Telegram account: kept, no message waits for whoever is linked later.
  if public.public_rate_order('sa', 'SA-8800001', e1, 4) <> 'ok' then raise exception 'not kept'; end if;
  if exists (select 1 from public.owner_channel_outbox where dedupe like 'rating:%') or (select words from public.order_ratings) is not null then raise exception 'unlinked or empty words'; end if;
- delete from public.order_ratings;
+ delete from public.order_ratings where true;
 
  -- Linked: one message, the words on one plain line, cut at 200 letters; the second rating changes nothing.
- update public.owner_channel set tg_user = 7, tg_chat = 7, linked_by = u, linked_at = now();
+ update public.owner_channel set tg_user = 7, tg_chat = 7, linked_by = u, linked_at = now() where true;
  if public.public_rate_order('sa', 'SA-8800001', e1, 2, E'  وصل متأخرًا\n\u202e<b>قليلًا</b>  ' || repeat('ب', 300)) <> 'ok' or public.public_rate_order('sa', 'SA-8800001', e1, 5, 'آخر') <> 'already' then raise exception 'once'; end if;
  select * into r from public.order_ratings where order_number = 'SA-8800001';
  if r.stars <> 2 or r.words not like 'وصل متأخرًا <b>قليلًا</b> ب%' or length(r.words) <> 200 or r.words ~ '[[:cntrl:]\u202e]' then raise exception 'words: %', r; end if;
