@@ -43,7 +43,9 @@ Backup before the first one: run 52597372768, 29 December 19:32 UTC; before the 
 | Run sheets | both played to the end with the SQL written in them | `g1-rehearsal.ts` |
 | One-step order while closed | the page is letter for letter the same with the switch on; eight whole pages identical to the pixel | `one-step-order.test.tsx`, a real browser on the local shop |
 
-**Live check after the last deploy:** running when this line was written; the result follows here.
+**VERIFIED LIVE after the last deploy (30 December, 14:43 UTC), ordering closed in all five stores:** the usual pages and a shopper's journey in Saudi Arabia and the UAE, 76 checks, 0 with problems (run 52770953901);
+four products in each of the five stores, 45 checks, 0 with problems (run 52772186638). The privacy pages of Saudi Arabia and the UAE name the optional second number, Oman's does not.
+Lighthouse on 27 pages (run 52772894327): speed 96 to 100 and accessibility 100, except two single readings of 84 (the Saudi home page and the store chooser); measured again three times each, both gave 99 to 100. The low SEO mark is the "noindex" of today.
 
 ## 3. Found on the way
 
