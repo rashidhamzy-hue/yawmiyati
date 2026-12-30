@@ -124,7 +124,7 @@ show when they return). No holiday sentence shows before its dates.
 
 | Products with a quantity price | Saudi Arabia | UAE | Oman | Egypt | Iraq | Why |
 |---|---|---|---|---|---|---|
-| Before → now | 415 → 105 | 9 → 9 | 6 → 6 | 15 → 13 | 20 → 17 | bought once, or one piece costs more than the limit |
+| Before → now | 415 → 105 | 9 → 9 | 6 → 6 | 15 → 13 | 20 → 17 | bought once, or one piece sells above the limit |
 
 One piece above 99 SAR (US$25 elsewhere) never has one either; in Saudi Arabia that alone takes it from about 20 creams, oils and sprays. And one second-product price in Egypt
 (drill-bit set EG050402TLLS99, beside four products), because Taager's list no longer has it.

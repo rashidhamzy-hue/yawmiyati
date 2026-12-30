@@ -22,7 +22,7 @@ every card, page and order reads (`store_quantity_offers_compute`). A test fails
 | Egypt | 15 | 13 | 2 |
 | Iraq | 20 | 17 | 3 |
 
-Counted in the live stores after the change. In Saudi Arabia about 20 products pass on their name (a perfume oil, a cream, a serum) and lose it only because one piece costs more than 99 SAR: rule 3, unchanged since 26 December.
+Counted in the live stores after the change. In Saudi Arabia about 20 products pass on their name (a perfume oil, a cream, a serum) and lose it only because we sell one piece for more than 99 SAR: rule 3, unchanged since 26 December.
 
 The single price of no product changes.
 
