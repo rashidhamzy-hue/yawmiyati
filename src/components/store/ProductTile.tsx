@@ -34,8 +34,8 @@ export function ProductTile({item,market,image,eager=false,lead=false,showOffer=
  const add=()=>{addToCart(market,{kind:"item",listing_id:item.listing_id,slug:item.slug,title:item.title,image:item.image??null,quantity:1});track("add_to_cart",{market,slug:item.slug,quantity:1,value_minor:String(listingShown(item)),source:"tile"});setAdded(true);window.setTimeout(()=>setAdded(false),2500);};
  return <article className={"group relative min-w-0 "+className} data-product-tile="" data-slug={item.slug}>
   <a href={href} className="flex h-full flex-col rounded-card">
-   <div className="relative aspect-square overflow-hidden rounded-card bg-card" data-tile-frame="">
-    {picture?<img src={picture.url} {...(picture.srcSet?{srcSet:picture.srcSet,sizes}:{})} alt={picture.alt||item.title} width={360} height={360} loading={eager||lead?"eager":"lazy"} {...(lead?{fetchPriority:"high" as const}:{decoding:"async" as const})} data-tile-picture={lead?"lead":eager?"eager":"lazy"} className="h-full w-full object-contain p-2 transition-transform duration-500 group-hover:scale-[1.03]"/>
+   <div className="ym-photo relative" data-tile-frame="">
+    {picture?<img src={picture.url} {...(picture.srcSet?{srcSet:picture.srcSet,sizes}:{})} alt={picture.alt||item.title} width={360} height={360} loading={eager||lead?"eager":"lazy"} {...(lead?{fetchPriority:"high" as const}:{decoding:"async" as const})} data-tile-picture={lead?"lead":eager?"eager":"lazy"} className="transition-transform duration-500 group-hover:scale-[1.03]"/>
      :<span className="grid h-full w-full place-items-center font-display text-2xl text-muted-foreground/50" aria-hidden="true">{copy.brand}</span>}
     {/* One badge at most (10 Dec 2026: up to three were stacked on the picture). What the product IS comes first
         (a set), then an offer, then "new". */}

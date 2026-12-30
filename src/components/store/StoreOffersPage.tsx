@@ -29,6 +29,7 @@ import {PriceDelivery} from "./FreeDeliveryBar";
 import {DailyOffersSection} from "./DailyOffers";
 import {Crumbs,DoorFacts,EmptyState,PageHeader,QuestionList} from "./PageParts";
 import {pageCopy} from "@/lib/store/page-copy";
+import {pairReason,saysSaving} from "@/lib/store/pair-reason";
 
 type Resolved={bundle:StoreBundle;parts:{row:PublicListing;quantity:number}[];separate:bigint;saving:bigint};
 /** A set is offered only while every piece is released and the set is cheaper than its pieces. */
@@ -44,11 +45,11 @@ export function resolveSets(bundles:readonly StoreBundle[],rows:readonly PublicL
 /** The offers a promoted place may show: the main product (the first) is featured. A second product may be one the store does not promote alone. */
 export const promotedSets=(sets:readonly Resolved[]):Resolved[]=>sets.filter(s=>isFeatured(s.parts[0]!.row));
 const setHref=(market:MarketCode,slug:string)=>`/${market}/set/${encodeURIComponent(slug)}`;
-function AddSet({market,set,wide=false,compact=false}:{market:MarketCode;set:Resolved;wide?:boolean;compact?:boolean}){
+function AddSet({market,set,wide=false,compact=false,quiet=false}:{market:MarketCode;set:Resolved;wide?:boolean;compact?:boolean;/** In a list of cards the button is outlined: the filled colour is kept for the order button. */quiet?:boolean}){
  const copy=shopCopy(market),cart=useShopCart(market),inCart=cart.lines.some(l=>l.kind==="bundle"&&l.bundle_id===set.bundle.id);
  const add=()=>{addToCart(market,{kind:"bundle",bundle_id:set.bundle.id,slug:set.bundle.slug,title:set.bundle.title,image:set.parts[0]!.row.image??null,quantity:1});track("add_to_cart",{market,slug:set.bundle.slug,quantity:1,value_minor:String(shownMinor(market,set.bundle.price_minor)),source:"set"});};
  return inCart?<a href={"/"+market+"/cart"} className={"btn-outline whitespace-nowrap "+(wide?"w-full":"")+(compact?" min-h-11 px-3 text-sm":"")}><Check className="h-4 w-4" aria-hidden="true"/>{copy.viewCart}</a>
-  :<button type="button" onClick={add} className={"btn-primary whitespace-nowrap "+(wide?"w-full":"")+(compact?" min-h-11 px-3 text-sm":"")} data-add-set="">{copy.addSet}</button>;
+  :<button type="button" onClick={add} className={(quiet?"btn-outline":"btn-primary")+" whitespace-nowrap "+(wide?"w-full":"")+(compact?" min-h-11 px-3 text-sm":"")} data-add-set="">{copy.addSet}</button>;
 }
 /**
  * The set's cover: a layout of the pieces' own pictures only (two side by side, one large + two, or a 2 x 2 grid).
@@ -61,16 +62,19 @@ function Pieces({set,size}:{set:Resolved;size:"card"|"page"}){
   {set.parts.slice(0,4).map((p,i)=><div key={p.row.listing_id} className={"min-h-0 overflow-hidden bg-card p-2 sm:p-3 "+(n===3&&i===0?"row-span-2":"")}>{p.row.image&&<img src={productMediaPath(p.row.image,360)} srcSet={productMediaSrcSet(p.row.image)} sizes={size==="page"?"(min-width: 1024px) 560px, 100vw":"(min-width: 1024px) 280px, 50vw"} alt={p.row.title} width={360} height={360} loading={size==="page"?"eager":"lazy"} decoding="async" className="h-full w-full object-contain"/>}</div>)}
  </div>;
 }
+/** Two products together are shown only with a reason a shopper would name (owner, 30 Dec 2026); a set of three or more is Taager's own and stays. */
+const reasonOf=(set:Resolved)=>set.parts.length===2?pairReason(set.parts[0]!.row.title,set.parts[1]!.row.title):null;
+const withReason=(sets:Resolved[])=>sets.filter(s=>s.parts.length!==2||reasonOf(s));
 function SetCard({market,set}:{market:MarketCode;set:Resolved}){
- const copy=shopCopy(market);
+ const copy=shopCopy(market),reason=reasonOf(set);
  return <article className="ym-card flex min-w-0 flex-col gap-2.5 p-2 sm:p-3" data-set-card="">
   <a href={setHref(market,set.bundle.slug)} className="block" tabIndex={-1} aria-hidden="true"><Pieces set={set} size="card"/></a>
   <div className="flex flex-1 flex-col gap-2 px-1 pb-1">
-   <span className="ym-chip ym-chip-ink self-start" data-set-pieces={set.parts.length}><Layers className="h-3 w-3" aria-hidden="true"/>{copy.setChip}</span>
+   {reason?<p className="font-display text-sm font-bold leading-5 text-heading" data-pair-reason={reason}>{pageCopy(market).pairReasons[reason]}</p>:<span className="ym-chip ym-chip-ink self-start" data-set-pieces={set.parts.length}><Layers className="h-3 w-3" aria-hidden="true"/>{copy.setChip}</span>}
    <h3 className="font-sans text-sm font-medium leading-6"><a href={setHref(market,set.bundle.slug)} className="flex min-h-11 items-center hover:underline"><span className="line-clamp-5">{set.bundle.title}</span></a></h3>
-   <p className="flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-base sm:text-lg">{formatShown(set.bundle.price_minor,market)}</span><span className="text-xs text-muted-foreground">{copy.insteadOf(formatShown(set.separate,market))}</span></p>
-   <p className="text-xs font-semibold text-sale" data-set-saving="">{copy.save(formatSaving(set.saving,market))}</p>
-   <div className="mt-auto pt-1"><AddSet market={market} set={set} wide compact/></div>
+   <p className="flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-base sm:text-lg">{formatShown(set.bundle.price_minor,market)}</span>{saysSaving(market)&&<span className="text-xs text-muted-foreground">{copy.insteadOf(formatShown(set.separate,market))}</span>}</p>
+   {saysSaving(market)&&<p className="text-xs font-semibold text-sale" data-set-saving="">{copy.save(formatSaving(set.saving,market))}</p>}
+   <div className="mt-auto pt-1"><AddSet market={market} set={set} wide compact quiet/></div>
   </div>
  </article>;
 }
@@ -95,7 +99,7 @@ export function PairsForToday({market,waiting,children}:{market:MarketCode;waiti
 function PairCards({market,offers,rows,limit}:{market:MarketCode;offers:StoreOffers;rows:readonly PublicListing[];limit:number}){
  const copy=shopCopy(market);
  // Power tools, car accessories and gaming gear stay off the home page (fill-week rule 3), so no pair that leads with one.
- const sets=inSeasonFirst(promotedSets(resolveSets(offers.bundles,rows)).filter(s=>!isOpenedCategory(s.parts[0]!.row)),market,s=>s.parts[0]!.row.title).slice(0,limit);
+ const sets=inSeasonFirst(withReason(promotedSets(resolveSets(offers.bundles,rows))).filter(s=>!isOpenedCategory(s.parts[0]!.row)),market,s=>s.parts[0]!.row.title).slice(0,limit);
  if(!sets.length)return null;
  return <section aria-label={copy.ourSetsTitle} className="my-2 bg-gold-soft/70" data-pair-shelf="" data-placement="pair_shelf"><div className="ym-section">
   <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5"><h2 className="ym-h2">{copy.ourSetsTitle}</h2><a href={"/"+market+"/offers"} className="ym-link shrink-0">{copy.seeAll}</a></div>
@@ -109,7 +113,7 @@ export function StoreOffersPage({market}:{market:MarketCode}){
  const rows=catalog.state==="ready"?catalog.rows:[];
  // A product marked "not featured" is not promoted here either: no deal card, no ready set, no offer of two products built around it.
  const promoted=featuredOnly(rows);
- const sets=promotedSets(resolveSets(offers.bundles,rows)),ready=promoted.filter(r=>r.kind==="bundle"),deals=promoted.filter(r=>r.offer&&r.kind!=="bundle");
+ const every=promotedSets(resolveSets(offers.bundles,rows)),sets=withReason(every),rest=every.filter(s=>!sets.includes(s)),ready=promoted.filter(r=>r.kind==="bundle"),deals=promoted.filter(r=>r.offer&&r.kind!=="bundle");
  const [shownSets,setShownSets]=useState(SETS_PAGE);
  const nothing=catalog.state==="ready"&&!sets.length&&!ready.length&&!deals.length&&!offers.free_delivery;
  return <StoreFrame market={market}>
@@ -122,7 +126,7 @@ export function StoreOffersPage({market}:{market:MarketCode}){
    {nothing&&<EmptyState className="mt-8" title={copy.offersEmptyTitle} body={copy.offersEmptyBody} data-offers-empty=""><a href={"/"+market+"/search"} className="btn-primary">{copy.allProducts}</a><a href={"/"+market+"#discover"} className="btn-outline">{pageCopy(market).browseSections}</a></EmptyState>}
    {sets.length>0&&<section aria-label={copy.ourSetsTitle} className="mt-10"><h2 className="ym-h2 mb-4">{copy.ourSetsTitle}</h2><div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{sets.slice(0,shownSets).map(s=><SetCard key={s.bundle.id} market={market} set={s}/>)}</div>{sets.length>shownSets&&<div className="mt-6 text-center"><button type="button" className="btn-outline" onClick={()=>setShownSets(n=>n+SETS_PAGE)} data-more-sets="">{copy.loadMore}</button></div>}
     {/* The sets not drawn yet, by name: each set has its own page, and a page nothing links to is not found by a search engine. */}
-    {sets.length>shownSets&&<ul className="mt-4 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3" data-set-names="">{sets.slice(shownSets).map(s=><li key={s.bundle.id}><a href={setHref(market,s.bundle.slug)} className="ym-link inline-flex min-h-11 items-center">{s.bundle.title}</a></li>)}</ul>}</section>}
+    {(sets.length>shownSets||rest.length>0)&&<ul className="mt-4 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3" data-set-names="">{[...sets.slice(shownSets),...rest].map(s=><li key={s.bundle.id}><a href={setHref(market,s.bundle.slug)} className="ym-link inline-flex min-h-11 items-center">{s.bundle.title}</a></li>)}</ul>}</section>}
    {ready.length>0&&<section aria-label={copy.readySetsTitle} className="mt-12"><h2 className="ym-h2 mb-4">{copy.readySetsTitle}</h2><div className={gridClass}>{ready.slice(0,8).map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</div>{ready.length>8&&<div className="mt-6 text-center"><a href={"/"+market+"/search"} className="btn-outline">{copy.seeAll}</a></div>}</section>}
    {deals.length>0&&<section aria-label={copy.quantityDealsTitle} className="mt-12"><h2 className="ym-h2 mb-4">{copy.quantityDealsTitle}</h2><div className={gridClass}>{deals.slice(0,12).map(item=><ProductTile key={item.listing_id} item={item} market={market} showOffer/>)}</div></section>}
   </div>
@@ -231,9 +235,9 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
         {set.bundle.tagline&&<p className="ym-body">{set.bundle.tagline}</p>}
        </div>
        <div className="space-y-2">
-        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="ym-price ym-price-lg" data-price="">{formatShown(set.bundle.price_minor,market)}</span><span className="text-sm text-muted-foreground">{copy.insteadOf(formatShown(set.separate,market))}</span>{deliveredOn(market)&&<span className="text-sm font-medium text-muted-foreground" data-with-delivery="">{copy.withDelivery}</span>}</p>
+        <p className="flex flex-wrap items-baseline gap-x-3 gap-y-1"><span className="ym-price ym-price-lg" data-price="">{formatShown(set.bundle.price_minor,market)}</span>{saysSaving(market)&&<span className="text-sm text-muted-foreground">{copy.insteadOf(formatShown(set.separate,market))}</span>}{deliveredOn(market)&&<span className="text-sm font-medium text-muted-foreground" data-with-delivery="">{copy.withDelivery}</span>}</p>
         <PriceDelivery market={market} minor={set.bundle.price_minor}/>
-        <p className="text-sm font-semibold text-sale" data-set-saving="">{copy.setSave(formatSaving(set.saving,market))}</p>
+        {saysSaving(market)&&<p className="text-sm font-semibold text-sale" data-set-saving="">{copy.setSave(formatSaving(set.saving,market))}</p>}
        </div>
        <SetBuy market={market} set={set}/>
        {/* The set's price, the pieces' price and the saving are said once, beside the price above; each piece's own price is on its

@@ -45,28 +45,32 @@ export function HomeHero({market}:{market:MarketCode}){
  </section>;
 }
 const TINTS=["bg-blush","bg-emerald-soft","bg-gold-soft","bg-surface"] as const;
+/** One section: its drawing on a soft tint, its name under it. */
+export function SectionTile({market,section:c,tint}:{market:MarketCode;section:StoreSection;tint:number}){
+ return <a href={"/"+market+"/c/"+c.slug} className="group flex min-w-0 flex-col items-center gap-1.5 rounded-card text-center">
+  <span className={"grid aspect-square w-full place-items-center overflow-hidden rounded-card transition-transform duration-200 group-hover:-translate-y-0.5 "+TINTS[tint%TINTS.length]}>
+   <PlacePicture id={`section-${c.slug}`} sizes="(max-width: 639px) 22vw, 110px" className="h-[78%] w-[78%] object-contain">{(t=><img src={t.src} srcSet={t.srcSet} sizes="(max-width: 639px) 22vw, 110px" alt="" width={80} height={80} loading="lazy" data-section-picture={t.product?"product":"photo"} className="h-full w-full object-cover"/>)(sectionTileImage(c))}</PlacePicture>
+  </span>
+  <span className="text-xs font-bold leading-4 text-foreground group-hover:underline sm:text-sm">{c.name}</span>
+ </a>;
+}
 /** Every section as an equal tile: its drawing on a soft tint, its name under it. All of them are on screen, none hidden to the side. */
 export function SectionTiles({market,sections}:{market:MarketCode;sections:readonly StoreSection[]}){
  const pc=pageCopy(market),x=marketExperience[market];
- return <section id="discover" aria-labelledby="discover-title" className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 pt-6 sm:px-6 lg:px-8">
-  <h2 id="discover-title" className="ym-h3">{x.discoverTitle}</h2>
-  <nav aria-label={pc.shopBySection} className="ym-section-tiles mt-3">{sections.map((c,i)=><a key={c.slug} href={"/"+market+"/c/"+c.slug} className="group flex min-w-0 flex-col items-center gap-1.5 rounded-card text-center">
-   <span className={"grid aspect-square w-full place-items-center overflow-hidden rounded-card transition-transform duration-200 group-hover:-translate-y-0.5 "+TINTS[i%TINTS.length]}>
-    <PlacePicture id={`section-${c.slug}`} sizes="(max-width: 639px) 22vw, 110px" className="h-[78%] w-[78%] object-contain">{(t=><img src={t.src} srcSet={t.srcSet} sizes="(max-width: 639px) 22vw, 110px" alt="" width={80} height={80} loading="lazy" data-section-picture={t.product?"product":"photo"} className="h-full w-full object-cover"/>)(sectionTileImage(c))}</PlacePicture>
-   </span>
-   <h3 className="text-2xs font-bold leading-4 text-foreground group-hover:underline min-[380px]:text-xs sm:text-sm">{c.name}</h3>
-  </a>)}</nav>
+ return <section id="discover" aria-labelledby="discover-title" data-home-part="" className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 sm:px-6 lg:px-8">
+  <h2 id="discover-title" className="ym-h2">{x.discoverTitle}</h2>
+  <nav aria-label={pc.shopBySection} className="ym-section-tiles mt-4">{sections.map((c,i)=><SectionTile key={c.slug} market={market} section={c} tint={i}/>)}</nav>
  </section>;
 }
 /** The four promises, each one a drawing, a title and one true line. Two lead somewhere (the offers, the policy), one opens the helper. */
 export function HomePromises({market}:{market:MarketCode}){
  const pc=pageCopy(market),path="/"+market;
  const to=[null,path+"/offers",path+"/info/shipping-returns",null] as const;
- const card="flex h-full w-full items-center gap-3 rounded-card bg-card p-3 text-start ring-1 ring-border sm:p-4";
- return <section aria-labelledby="promises-title" data-home-promise="" className="mx-auto w-full max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-  <h2 id="promises-title" className="ym-h3">{pc.promisesTitle}</h2>
-  <ul className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">{pc.promises.map(([title,line],i)=>{
-   const inside=<><PlacePicture id={PROMISE_PLACES[i]!} sizes="56px" className="h-14 w-14 shrink-0 object-contain"/><span className="min-w-0"><span className="block font-display text-base font-bold leading-6 text-heading">{title}</span><span className="block text-xs leading-5 text-muted-foreground">{line}</span></span></>;
+ const card="flex h-full w-full flex-col items-center gap-1.5 rounded-card bg-card p-3 text-center ring-1 ring-border sm:flex-row sm:gap-3 sm:p-4 sm:text-start";
+ return <section aria-labelledby="promises-title" data-home-promise="" data-home-part="" className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+  <h2 id="promises-title" className="ym-h2">{pc.promisesTitle}</h2>
+  <ul className="mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">{pc.promises.map(([title,line],i)=>{
+   const inside=<><PlacePicture id={PROMISE_PLACES[i]!} sizes="56px" className="h-12 w-12 shrink-0 object-contain sm:h-14 sm:w-14"/><span className="min-w-0"><span className="block font-display text-sm font-bold leading-5 text-heading sm:text-base sm:leading-6">{title}</span><span className="mt-0.5 block text-xs leading-5 text-muted-foreground">{line}</span></span></>;
    return <li key={title} className="min-w-0" data-promise={PROMISE_PLACES[i]}>{to[i]?<a href={to[i]!} className={card+" transition-shadow hover:shadow-soft"}>{inside}</a>:i===3?<button type="button" onClick={()=>openAssistant()} className={card+" transition-shadow hover:shadow-soft"}>{inside}</button>:<div className={card}>{inside}</div>}</li>;})}</ul>
  </section>;
 }
@@ -89,15 +93,15 @@ export function HomePairs({market}:{market:MarketCode}){
  const pairs=catalog.state==="ready"?homePairs(offers,catalog.rows):[];
  if(!pairs.length)return null;
  const threshold=offers.free_delivery?.threshold_minor??null;
- return <section aria-labelledby="pairs-title" data-home-pairs="" data-placement="home_pairs" className="mx-auto w-full max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
-  <div className="flex items-end justify-between gap-3"><h2 id="pairs-title" className="ym-h3">{pc.pairsTitle}</h2><a href={"/"+market+"/offers"} className="ym-link shrink-0">{sc.seeAll}</a></div>
-  <ul className="ym-scroller -mx-4 mt-3 px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 [&>*]:w-[84%] [&>*]:shrink-0 sm:[&>*]:w-auto">{pairs.map(p=>{
+ return <section aria-labelledby="pairs-title" data-home-pairs="" data-home-part="" data-placement="home_pairs" className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
+  <div className="flex items-end justify-between gap-3"><h2 id="pairs-title" className="ym-h2">{pc.pairsTitle}</h2><a href={"/"+market+"/offers"} className="ym-link shrink-0">{sc.seeAll}</a></div>
+  <ul className="ym-scroller -mx-4 mt-4 px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 [&>*]:w-[84%] [&>*]:shrink-0 sm:[&>*]:w-auto">{pairs.map(p=>{
    const fee=deliveredOn(market)?null:deliveryCharge(market,p.price,threshold);
    return <li key={p.slug} className="ym-card min-w-0 overflow-hidden" data-pair={p.slug} data-pair-reason={p.reason}>
     <a href={"/"+market+"/set/"+encodeURIComponent(p.slug)} className="flex h-full flex-col p-3 sm:p-4">
      <p className="font-display text-base font-bold leading-6 text-heading">{pc.pairReasons[p.reason]}</p>
      <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 lg:grid-cols-[minmax(0,11rem)_auto_minmax(0,11rem)] lg:justify-center lg:gap-4">{[p.main,p.second].map((r,i)=>{const im=listingImage(r);return [i===1&&<span key="plus" className="mt-[22%] grid h-7 w-7 place-items-center rounded-full bg-gold-soft text-gold-foreground" aria-hidden="true"><Plus className="h-4 w-4" strokeWidth={2.4}/></span>,
-      <span key={r.listing_id} className="min-w-0"><span className="block aspect-square overflow-hidden rounded-card bg-card ring-1 ring-border/70">{im&&<img src={im.url} {...(im.srcSet?{srcSet:im.srcSet,sizes:"(max-width: 639px) 36vw, 220px"}:{})} alt="" width={360} height={360} loading="lazy" decoding="async" className="h-full w-full object-contain p-1.5"/>}</span><span className="mt-1.5 line-clamp-2 block text-xs leading-5 text-foreground">{r.title}</span></span>];})}</div>
+      <span key={r.listing_id} className="min-w-0"><span className="ym-photo block">{im&&<img src={im.url} {...(im.srcSet?{srcSet:im.srcSet,sizes:"(max-width: 639px) 36vw, 220px"}:{})} alt="" width={360} height={360} loading="lazy" decoding="async"/>}</span><span className="mt-1.5 line-clamp-2 block text-xs leading-5 text-foreground">{r.title}</span></span>];})}</div>
      <p className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 pt-3 text-sm"><span className="font-semibold">{pc.pairBoth}</span><span className="ym-price text-lg" data-pair-price="">{formatPrice(shownMinor(market,p.price),market)}</span></p>
      <p className="text-xs text-muted-foreground" data-pair-delivery="">{fee===null?sc.withDelivery:fee.free?sc.delivery+" "+sc.deliveryFree:sc.plusDeliveryShort(formatPrice(fee.fee_minor,market))}</p>
     </a>
@@ -107,8 +111,8 @@ export function HomePairs({market}:{market:MarketCode}){
 /** Three questions a first-time shopper asks (how to pay, what delivery costs and when, returning), closed rows, and the way to all the others. */
 export function HomeQuestions({market}:{market:MarketCode}){
  const x=marketExperience[market],pc=pageCopy(market),three=x.questions.filter((_,i)=>i===1||i===3||i===4);
- return <section id="questions" aria-labelledby="questions-title" className="mx-auto w-full max-w-3xl scroll-mt-4 px-4 pb-8 pt-8 sm:px-6 lg:px-8">
-  <h2 id="questions-title" className="ym-h3">{x.faqTitle}</h2>
+ return <section id="questions" aria-labelledby="questions-title" data-home-part="" className="mx-auto w-full max-w-3xl scroll-mt-4 px-4 sm:px-6 lg:px-8">
+  <h2 id="questions-title" className="ym-h2">{x.faqTitle}</h2>
   <div data-questions-list="" className="mt-3 divide-y divide-border overflow-hidden rounded-card border bg-card">{three.map(q=><details key={q.question} className="group px-4"><summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-1 font-bold leading-6 marker:hidden [&::-webkit-details-marker]:hidden">{q.question}<ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true"/></summary><p className="pb-3 pt-1 text-sm leading-7 text-muted-foreground">{q.answer}</p></details>)}</div>
   <a href={"/"+market+"/info/help"} className="ym-link mt-1">{pc.homeQuestionsMore}</a>
  </section>;

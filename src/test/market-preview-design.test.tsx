@@ -12,7 +12,7 @@ describe("Yawmiyati premium storefront",()=>{
   expect(screen.getByRole("link",{name:/الانتقال إلى المحتوى/})).toBeTruthy();
   expect(screen.getByRole("heading",{name:"اختيارات تناسب يومك"})).toBeTruthy();
   // The guide greets in the first person and says what she is (30 Dec 2026).
-  expect(document.querySelector("[data-guide-says]")!.textContent).toContain("المساعدة الآلية للمتجر");
+  expect(document.querySelector("[data-guide-says]")!.textContent).toContain("مساعدتك الذكية");
   fireEvent.click(screen.getByRole("button",{name:"ابحث عمّا تريد"}));
   expect(screen.getByRole("dialog",{name:"البحث في يومياتي"})).toBeTruthy();
   fireEvent.click(screen.getByRole("button",{name:"إغلاق البحث"}));

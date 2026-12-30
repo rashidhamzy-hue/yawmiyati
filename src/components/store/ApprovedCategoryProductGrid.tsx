@@ -31,9 +31,9 @@ const sectionAsk=(market:MarketCode,asked:SectionQuery,start:number)=>market+"?"
  * owner-approved category assignments on released, stock-verified listings.
  * Until that backend contract exists, the editorial category page stays intact.
  */
-export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:pageNumber=1}:{market:MarketCode;slug:PublicCategorySlug;categoryTitle:string;
+export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:pageNumber=1,onCount}:{market:MarketCode;slug:PublicCategorySlug;categoryTitle:string;
  /** `?page=N` (25 Dec 2026): every product of a long section has an address a visitor or a search engine can open, in the first HTML. */
- page?:number}){
+ page?:number;/** The number of products shown, for the page's one heading (owner, 30 Dec 2026: no second heading). */onCount?:(n:number)=>void}){
  // What the server already read (page seed) is in the first HTML: no skeleton, and the first pictures load at once.
  // A section page's seed is the ONE page shown and the section's counts (`sectionPage`).
  const page=usePageSeed(market);
@@ -132,14 +132,13 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:page
  const pageCount=sectionPages(listed),upTo=from+tiles.length,nextPage=upTo/SECTION_PAGE+1;
  const waiting=live&&!invalidPrice&&!!got&&(!loaded||(loaded.length<more+1&&upTo<listed));
  const clearAll=()=>{chooseSub("");setOffersOnly(false);setQuery("");setMinPrice("");setMaxPrice("");};
+ const shownCount=failed||offers.state==="loading"||(live&&!got)?null:filtered&&!invalidPrice&&loaded?listed:total;
+ useEffect(()=>{if(shownCount!==null)onCount?.(shownCount);},[shownCount,onCount]);
  if(failed)return <section data-section-products="" aria-label={pc.sectionProducts}><CatalogUnavailable market={market} onRetry={()=>{setFailed(false);setAttempt(n=>n+1);}}/></section>;
  if(offers.state==="loading"||(live&&!got))return <section data-section-products="" aria-label={pc.sectionProducts} className="mt-6 min-h-[33rem] sm:min-h-[24rem]" aria-busy="true"><GridSkeleton count={4}/></section>;
  if(!total)return <section data-section-products="" aria-label={pc.sectionProducts} className="ym-card mt-6 flex min-h-[20rem] flex-col items-center justify-center px-5 py-10 text-center sm:min-h-[20rem]"><h2 className="ym-h3">{copy.sectionEmptyTitle}</h2><p className="ym-body mt-2">{copy.sectionEmptyBody}</p><a href={"/"+market+"/search"} className="btn-outline mt-5">{copy.allProducts}</a></section>;
- return <section data-section-products="" aria-label={pc.sectionProducts} className="mt-6 space-y-4">
-  <div className="flex items-end justify-between gap-3">
-   <h2 className="ym-h2">{pc.productsOf(categoryTitle)}</h2>
-   <span className="text-xs text-muted-foreground" data-section-count="" aria-live="polite">{copy.productsCount(filtered&&!invalidPrice&&loaded?listed:total)}</span>
-  </div>
+ return <section data-section-products="" aria-label={pc.sectionProducts} className="mt-3 space-y-3">
+  <h2 className="sr-only">{pc.productsOf(categoryTitle)} <span data-section-count="" aria-live="polite">{copy.productsCount(filtered&&!invalidPrice&&loaded?listed:total)}</span></h2>
   {offers.state==="ready"&&<p role="note" className="rounded-card border border-dashed p-3 text-xs">{pc.previewOnly}</p>}
   {subs.length>=2&&<div role="group" aria-label={copy.subLabel} data-sub-sections="" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap">
    {[{id:"",label:copy.subAll,count:total},...subs].map(x=><button key={x.id} type="button" data-sub={x.id} aria-pressed={activeSub===x.id} onClick={()=>chooseSub(x.id)} className={"ym-option text-xs "+(activeSub===x.id?"ym-option-on":"")}>{x.label}<span className="text-muted-foreground">{x.count}</span></button>)}

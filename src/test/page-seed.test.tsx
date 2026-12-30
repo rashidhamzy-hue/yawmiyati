@@ -79,8 +79,9 @@ describe("session 8: pages arrive with the products the server already read",()=
   expect(imgs.slice(4).every(i=>i.includes('loading="lazy"'))).toBe(true);
  });
  it("a section's banner photo is announced in the head with the picture's own sizes",()=>{
+  // 30 Dec 2026: the section page opens with a low band and its drawing as a small tile: that is what is announced.
   const [link]=sectionHeroPreload("sa","kitchen");
-  expect(link).toMatchObject({rel:"preload",as:"image",fetchPriority:"high",imageSizes:"(min-width: 1280px) 1216px, calc(100vw - 2rem)"});
+  expect(link).toMatchObject({rel:"preload",as:"image",fetchPriority:"high",imageSizes:"(max-width: 639px) 96px, 144px"});
   expect(sectionHeroPreload("sa","no-such-section")).toEqual([]);
  });
 });
@@ -129,7 +130,9 @@ describe("session 12: the home page's first shelf and the day's offers arrive wi
   expect(waiting).toContain("data-daily-offers-loading");expect(waiting).toContain('aria-hidden="true"');
   // The server read the day and it has no offers: nothing is drawn and nothing is asked again.
   expect(renderToString(<PageSeedProvider seed={{market:"sa",daily:null}}><DailyOffersSection market="sa" lead/></PageSeedProvider>)).toBe("");
-  // On the home page (not the page's opening section) nothing is drawn while it loads.
-  expect(renderToString(<PageSeedProvider seed={{market:"sa"}}><DailyOffersSection market="sa"/></PageSeedProvider>)).toBe("");
+  // On the home page the same room is kept under the awning (owner, 30 Dec 2026: nothing jumps); a day known to have none keeps no room.
+  const home=renderToString(<PageSeedProvider seed={{market:"sa"}}><DailyOffersSection market="sa" standIn={false}/></PageSeedProvider>);
+  expect(home).toContain("data-daily-offers-loading");expect(home).toContain("ym-offers-stall");
+  expect(renderToString(<PageSeedProvider seed={{market:"sa",daily:null}}><DailyOffersSection market="sa" standIn={false}/></PageSeedProvider>)).toBe("");
  });
 });

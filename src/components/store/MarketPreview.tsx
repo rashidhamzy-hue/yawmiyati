@@ -141,14 +141,16 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
   <TopStrip market={market}/>
   <StoreHeader market={market}/>
 
-  <main id="main-content">
+  <main id="main-content" className={homePage?"ym-home":undefined}>
    {homePage&&<HomeHero market={market}/>}
    {/* The home page in the owner's order (30 Dec 2026): today's offers, the sections, a few strong products, two pairs; each part has its own shape. */}
    <div className="flex flex-col">
    {homePage&&offers.state==="off"&&!previewMode&&<SafePart name="daily_offers"><DailyOffersSection market={market} standIn={false}/></SafePart>}
    {homePage&&<SectionTiles market={market} sections={orderedCategories}/>}
+   {homePage&&<HomePromises market={market}/>}
+   
    {/* The first shelf is in the first HTML (the server read these picks), one row to swipe on a phone. */}
-   {firstShelf&&<div data-home-first-shelf="" data-placement="home_first_shelf" className="[&_.ym-section]:pb-2 [&_.ym-section]:pt-7"><ProductRail title={experience.collectionTitle} href={path+"/search"} linkLabel={sc.allProducts}>{firstShelf.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail></div>}
+   {firstShelf&&<div data-home-first-shelf="" data-placement="home_first_shelf"><ProductRail title={experience.collectionTitle} href={path+"/search"} linkLabel={sc.allProducts}>{firstShelf.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail></div>}
    {homePage&&offers.state==="off"&&!previewMode&&<SafePart name="home_pairs"><HomePairs market={market}/></SafePart>}
    </div>
 
@@ -172,7 +174,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
     :matching.length?<>{offerVersions&&<div className="mt-5"><FixtureNotice/></div>}{homePage&&!term.trim()&&!offerVersions?<HomeShelves market={market} rows={matching} categories={shelfSections} shownAbove={firstShelf?firstShelf.length:0}/>:<><div className={"mt-6 "+gridClass}>{matching.slice(0,visibleCount).map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} image={imageFor(item)}/>)}</div>{matching.length>visibleCount&&<div className="mt-8 text-center"><p className="mb-3 text-xs text-muted-foreground">{sc.shownOf(Math.min(visibleCount,matching.length),matching.length)}</p><button type="button" data-load-more="" className="btn-outline" onClick={()=>setVisibleCount(n=>n+16)}>{pc.loadMore}</button></div>}</>}</>
     :<EmptyState className="mt-6" title={rows?.length?pc.noMatchTitle:pc.startTitle} body={rows?.length?pc.tryOtherWord:pc.browseIdea}/>}
    </section>
-   {homePage&&<><HomePromises market={market}/><OrderSteps market={market}/><HomeQuestions market={market}/></>}
+   {homePage&&<><OrderSteps market={market}/><HomeQuestions market={market}/></>}
   </main>
   <StoreFooter market={market} here={homePage?"home":null}/>
  </div>;

@@ -35,14 +35,13 @@ const shared={
  productPrice:"سعر المنتج",shippingFee:"رسوم التوصيل",totalWithShipping:"المجموع عند الاستلام",
  galleryLabel:"صور المنتج",showPhoto:(i:number)=>"عرض الصورة "+i,optionsTitle:"الخيارات",optionsNote:"الاختيار هنا للعرض فقط.",specsTitle:"المواصفات",previewNote:"هذه معاينة للمنتج، وليست صفحة لإتمام الطلب.",
  // Section pages
- sectionSearch:"ابحث بين المنتجات",moreEyebrow:"تفاصيل تلهمك",moreTitle:"اكتشف ما يناسب يومك",
- moreText:`تصفّح بقية أقسام ${B}. وإذا كنت تبحث عن منتج محدّد، فاكتب اسمه في البحث لترى تفاصيله.`,
+ 
  /** One line under each section's products: what the shopper finds there. */
  sectionIntro:{home:"لمسات ديكور وإضاءة ومفارش تغيّر أجواء الغرفة بسهولة.",kitchen:"أدوات للقهوة والتحضير والتقديم تسهّل العمل في المطبخ.",kids:"مستلزمات للنوم والطعام واللعب والترتيب، للرضّع والأطفال.",beauty:"أدوات عناية بالشعر والبشرة لكل يوم.",wellness:"منتجات للاسترخاء والتدليك والتمارين في البيت.",organize:"منظّمات وحلول تخزين ترتّب الأدراج والخزائن والمطبخ.",cleaning:"منظّفات وأدوات تنظيف وعناية بالغسيل تختصر الوقت والجهد.",appliances:"مكانس وغسالات صغيرة ومراوح ومدافئ وأجهزة تسهّل أعمال البيت.",grooming:"أدوات حلاقة وعناية باللحية والشعر للرجل.",tools:"أدوات يدوية وحلول صغيرة للإصلاح والتركيب في البيت.",car:"حوامل ومنظّمات وأدوات تنظيف صغيرة للسيارة."} as Record<Section,string>,
  /** Under the first page of a section (30 Dec 2026): what it holds and what to look at before choosing. Facts any product page can be checked against; no promise, no price. */
  orderStepsTitle:"كيف تطلب؟",orderHowTo:[["اختر منتجك","واكتب اسمك وهاتفك وعنوانك."],["اتصال لتأكيد طلبك","قبل الشحن، على الرقم الذي كتبته."],["التوصيل إلى عنوانك","يصلك الطلب حيث أنت."],["ادفع عند الاستلام","نقدًا، حين يصلك الطلب."]] as const,
  // The guide: the woman in the store's pictures. She speaks in the first person, is an automatic helper and says so; `guideName` (brand.ts) is empty until she has a name.
- guideHello:(name:string)=>"أهلًا بك! أنا "+(name?name+"، ":"")+"المساعدة الآلية للمتجر.",guideTip:"نصيحتي لك", // The four promises of the home page, in the owner's order (30 Dec 2026). Each line says only what the store does today.
+ guideHello:(name:string)=>"أهلًا بك! أنا "+(name?name+"، ":"")+"مساعدتك الذكية، أدلّك على ما تحتاجه",guideTip:"نصيحتي لك", // The four promises of the home page, in the owner's order (30 Dec 2026). Each line says only what the store does today.
  promisesTitle:"ما نعدك به",promises:[["أسعار تتحدّث كل يوم","نراجع أسعارنا كل ليلة."],["عروض جديدة كل يوم","تجدها في صفحة العروض."],["ادفع عند الاستلام","نقدًا، بعد اتصال لتأكيد طلبك قبل الشحن."],["اسأل أي وقت","مساعدة آلية تجيب من معلومات المتجر."]] as const,
  // Two products that belong together: why (pair-reason.ts), and what both cost.
  pairsTitle:"منتجان يكمّل أحدهما الآخر",pairBoth:"المنتجان معًا",pairWith:"يكمّل هذا المنتج",

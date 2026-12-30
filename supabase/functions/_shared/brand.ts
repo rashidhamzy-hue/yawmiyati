@@ -84,7 +84,7 @@ const CONFIG = {
     primary: { hex: "#a53458", css: "oklch(0.5 0.15 5)" },
     "primary-hover": { hex: "#902047", css: "oklch(0.44 0.15 5)" },
     heading: { hex: "#2c3446", css: "oklch(0.326 0.034 266)" },
-    wordmark: { hex: "#0f0d0c", css: "oklch(0.16 0.004 60)" },
+    wordmark: { hex: "#2c3446", css: "oklch(0.326 0.034 266)" },
     background: { hex: "#fbf9f5", css: "oklch(0.982 0.005 80)" },
     foreground: { hex: "#2c3446", css: "oklch(0.326 0.034 266)" },
     emerald: { hex: "#2f8f6b", css: "oklch(0.584 0.105 164)" },

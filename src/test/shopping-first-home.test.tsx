@@ -28,7 +28,9 @@ describe("shopping-first homes with a released product",()=>{
   expect(column.contains(discover)).toBe(true);
   expect(column.nextElementSibling).toBe(shelf);
   const after=Array.from(container.querySelector("main")!.children).map(e=>e.id||Object.keys((e as HTMLElement).dataset)[0]);
-  expect(after.slice(after.indexOf("collection")+1)).toEqual(["homePromise","orderHowTo","questions"]);
+  expect(after.slice(after.indexOf("collection")+1)).toEqual(["orderHowTo","questions"]);
+  // The four promises stand directly after the sections (owner, 30 Dec 2026).
+  expect(discover.nextElementSibling?.hasAttribute("data-home-promise")).toBe(true);
   expect(shelf.querySelector("nav")).toBeNull();
  });
 });

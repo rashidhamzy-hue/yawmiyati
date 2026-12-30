@@ -24,7 +24,7 @@
   --radius-card: var(--r-card);
   --radius-media: var(--r-media);
   /* Three sizes the type scale lacked (they were written as text-[11px], text-[13px], text-[15px]): size only. */
-  --text-2xs: .6875rem;
+  --text-2xs: .75rem;
   --text-note: .8125rem;
   --text-body: .9375rem;
   --color-background: var(--background);
@@ -91,8 +91,9 @@
   --background: oklch(0.982 0.005 80);
   --foreground: oklch(0.326 0.034 266);
   --heading: oklch(0.326 0.034 266);
-  /* The wordmark only: the brand logo is black (Kite Creative identity). */
-  --wordmark: oklch(0.16 0.004 60);
+  /* The written name wears the brand's navy (owner, 30 Dec 2026). */
+  --wordmark: oklch(0.326 0.034 266);
+  --photo-ground: oklch(1 0 0);
   --card: oklch(0.997 0.002 80);
   --card-foreground: var(--foreground);
   --popover: var(--card);
@@ -374,8 +375,16 @@ summary::-webkit-details-marker { display: none; }
 @media (min-width: 640px) { .ym-section-tiles { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1rem; } }
 @media (min-width: 1024px) { .ym-section-tiles { grid-template-columns: repeat(11, minmax(0, 1fr)); gap: .9rem; } }
 /* Today's offers stand under their own awning; the drawing fades into the page under it. */
+/* Every product photo in a list sits in the same frame (owner, 30 Dec 2026): a square of one white, the photo whole and as large as the square allows. */
+.ym-photo { aspect-ratio: 1; overflow: hidden; border-radius: var(--r-card); background: var(--photo-ground); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--border) 70%, transparent); }
+.ym-photo > img { width: 100%; height: 100%; object-fit: contain; }
 .ym-offers-top { mask-image: linear-gradient(#000 55%, transparent); }
 .ym-offers-stall > .ym-section { padding-top: clamp(2.6rem, 9vw, 7.5rem); }
+/* The home page keeps one rhythm (owner, 30 Dec 2026): the same space above every part, at every width, and none of a part's own. */
+.ym-home { --home-gap: clamp(1.75rem, 3.4vw, 2.75rem); padding-bottom: var(--home-gap); }
+.ym-home :is(.ym-section, [data-home-part]) { margin-top: var(--home-gap); padding-block: 0; }
+.ym-home #collection { padding-block: 0; }
+.ym-home .ym-offers-stall > .ym-section { margin-top: 0; padding-top: clamp(2.6rem, 9vw, 7.5rem); padding-bottom: .25rem; }
 @media (max-width: 767px) {
  :root { --mobile-nav-height: 64px; }
  .store-mobile-nav { min-height: calc(var(--mobile-nav-height) + env(safe-area-inset-bottom)); }
