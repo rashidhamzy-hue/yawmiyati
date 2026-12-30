@@ -1,7 +1,7 @@
 # Stock control: never sell more pieces than Taager is expected to have (30 Dec 2026)
 
-**State: PREPARED, NOT APPLIED. Off in every store.** Migration `20270109090000_stock_control.sql` is not on the real database, nothing is deployed, nothing is merged.
-Status words: the database part is DATABASE-TESTED on the practice copy; the storefront, `/admin`, Telegram and the bookmark are tested against pretend services. Nothing here is VERIFIED LIVE.
+**State: APPLIED on 30 December 2026, 08:29 UTC. OFF in every store** (owner's yes for the merge and the database only). Log: `SESSION-27.md`. Steps 1 to 3 of section 6 are done; steps 4 to 8 are the owner's.
+Status words: the database part is DATABASE-TESTED, on the practice copy and on the real database (`stock-control`, `access-closed`). No store runs with it, and the bookmark's stock run has met only a pretend Taager: neither is VERIFIED LIVE.
 
 ## 1. What was found (real database, read only, 30 December)
 
@@ -98,11 +98,11 @@ Mode `stock`: prices and stock from the main lists only, no product pages, for a
 - It is never a full sync: it adds no product, calls none missing, does not move the "last sync" clock, and starts the work after a sync only when a price changed. **The daily quick sync is still needed**, also for products that are not in the main list.
 - With the lists only, "less than 10" stays "at least 1": the store then closes such a product after one piece until the next quick sync reads its page.
 
-## 6. Go live (nothing before the owner's yes)
+## 6. Go live (steps 1 to 3 done on 30 December; nothing more before the owner's yes)
 
-1. Merge the pull request. The storefront and the brain, daily and order functions deploy by themselves and change nothing: every switch is off, and the code works without the new tables (tested).
-2. **Claude:** apply `20270109090000_stock_control.sql` with Staging SQL, never beside a nightly run. Before it, run `docs/stock-control-test.sql` on a like-live practice copy again; after it, `stock-control` and `access-closed` on the real database.
-3. **Claude:** after the migration, run the workflows "Deploy owner channel functions" (the two new Telegram messages) and "Deploy owner pages function" (the reason "closed for now").
+1. **Done.** Merge the pull request. The storefront and the brain, daily and order functions deploy by themselves and change nothing: every switch is off, and the code works without the new tables (tested).
+2. **Done.** Claude: apply `20270109090000_stock_control.sql` with Staging SQL, never beside a nightly run. Before it, run `docs/stock-control-test.sql` on a like-live practice copy again; after it, `stock-control` and `access-closed` on the real database.
+3. **Done.** Claude: after the migration, run the workflows "Deploy owner channel functions" (the two new Telegram messages) and "Deploy owner pages function" (the reason "closed for now").
 4. **Owner:** replace the sync bookmark with `tools/taager/sync.bookmarklet.txt` (v14). Run one quick sync, then one `stock` run, and look at the minutes.
 5. **Owner, with the test order of each store (G1):** write down Taager's number for the product (a) before the order, (b) right after it arrives, (c) after Taager confirms, (d) after it ships. The moment it drops is the answer. Use a product with an exact number and little movement.
 6. **Owner:** `/admin` → Settings → Stock control: choose when Taager takes the pieces, then "Switch on". Oman first (small), a day later the others.
@@ -110,7 +110,7 @@ Mode `stock`: prices and stock from the main lists only, no product pages, for a
 7. Ordering opens only after step 6 in that store: the database refuses it before.
 8. The customer's note on the order page ("Show note") is its own switch and can wait. No message is ever sent to a customer: the owner copies it.
 
-**Undo:** "Switch off" in `/admin` (while the store takes orders: "Stop ordering" first). At once no order is compared, no step and no count is left, and the store shows what it showed before (tested). The tables can stay. To stop the check as well: `select cron.unschedule('yawmiyati-stock');`. The old bookmark (v13) keeps working.
+**Undo:** "Switch off" in `/admin` (while the store takes orders: "Stop ordering" first). At once no order is compared, no step and no count is left, and the store shows what it showed before (tested). The tables can stay. A complete undo of the database part is `stock-control-undo.sql` (tested on the practice copy: every function, table and rule is again as before): copy it into a new migration, merge, apply with Staging SQL. It throws away what stock control has counted and refuses while a store is open. To stop the check as well: `select cron.unschedule('yawmiyati-stock');`. The old bookmark (v13) keeps working.
 
 ## 7. Rush alarm and orders Taager cannot fill
 
