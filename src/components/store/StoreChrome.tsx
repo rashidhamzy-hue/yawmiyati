@@ -1,3 +1,4 @@
+import {SellerLine} from "./SellerLine";
 import {useStoreOffers} from "@/lib/store/store-offers";
 import {Fragment,lazy,Suspense,useEffect,useRef,useState} from "react";
 import {COUNTRY_SLOT_CLASS} from "@/lib/store/visitor-country";
@@ -154,7 +155,7 @@ export function StoreFooter({market,here=null}:{market:MarketCode;here?:StoreTab
   </div>
   {/* Social accounts: nothing is drawn while the brand configuration lists none (src/lib/brand.ts: `social`). */}
   {BRAND.social.length>0&&<nav aria-label={copy.footerSocial} data-footer-social="" className="flex flex-wrap justify-center gap-x-4 border-t border-foreground/10 px-4 text-sm">{BRAND.social.map(s=><a key={s.url} href={s.url} target="_blank" rel="me noopener noreferrer" data-social={s.network} className="inline-flex min-h-11 items-center transition-colors hover:text-primary">{s.label}</a>)}</nav>}
-  <div className="border-t border-foreground/10 px-4 py-3 text-center text-xs text-muted-foreground sm:py-5">{copy.rights}</div>
+  <div className="border-t border-foreground/10 px-4 py-3 text-center text-xs text-muted-foreground sm:py-5"><SellerLine className="mb-1 leading-6"/>{copy.rights}</div>
  </footer><nav aria-label={copy.quickNav} data-tab-bar="" className="store-mobile-nav fixed inset-x-0 bottom-0 z-[55] grid grid-cols-5 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] shadow-bar md:hidden">
   <a href={path} aria-current={here==="home"?"page":undefined} className={tab+(here==="home"?" text-primary":" text-muted-foreground hover:text-primary")}><Home className="h-5 w-5" aria-hidden="true"/>{copy.tabHome}</a>
   <a href={path+"/#discover"} onClick={e=>{e.preventDefault();document.dispatchEvent(new CustomEvent("yawmiyati:open-menu"));}} data-tab-sections="" aria-expanded={menuOpen} aria-controls="mobile-yawmiyati-menu" aria-current={here==="sections"?"page":undefined} className={tab+(here==="sections"?" text-primary":" text-muted-foreground hover:text-primary")}><LayoutGrid className="h-5 w-5" aria-hidden="true"/>{copy.tabSections}</a>

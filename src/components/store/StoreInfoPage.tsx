@@ -1,5 +1,7 @@
 import {oneStepOn} from "@/lib/store/one-step-order";
 import {pageCopy} from "@/lib/store/page-copy";
+import {orderDetailsSection,sellerShown} from "@/lib/store/seller";
+import {SellerLine} from "./SellerLine";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {StoreFrame} from "./StoreChrome";
 import {HomeFreeDelivery} from "./FreeDeliveryBar";
@@ -31,7 +33,8 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
  const base=infoPage(market,topic),pc=pageCopy(market);
  // Privacy: what is kept about phone numbers for order confirmation (a one-way code and a count, nothing else), in the market's own words.
  const orderCopy=shopCopy(market);
- const page=topic==="privacy"?{...base,groups:[...base.groups,[orderCopy.privacyOrdersTitle,orderCopy.privacyOrdersText+(oneStepOn(market)?" "+orderCopy.privacyOneStep:"")] as const]}:base;
+ const kept=orderDetailsSection(market);
+ const page=topic==="privacy"?{...base,groups:[...base.groups,[orderCopy.privacyOrdersTitle,orderCopy.privacyOrdersText+(oneStepOn(market)?" "+orderCopy.privacyOneStep:"")] as const,...(kept?[kept]:[])]}:base;
  const eyebrow={help:pc.helpEyebrow,privacy:pc.privacyEyebrow,terms:pc.termsEyebrow,"shipping-returns":pc.shippingEyebrow}[topic];
  const path="/"+market;
  const sections=page.groups;
@@ -64,6 +67,7 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
          {formOn&&topic==="shipping-returns"&&text===returns&&<div className="mt-3" data-info-message=""><CustomerMessageForm market={market} topic="return" folded/></div>}
         </section>)}</div>
        </>}
+     {(topic==="privacy"||topic==="terms")&&sellerShown()&&<section className="mt-8" aria-labelledby="info-seller" data-info-seller=""><h2 id="info-seller" className="ym-h3">{pc.sellerTitle}</h2><SellerLine className="ym-body mt-2 text-foreground"/></section>}
      {(topic==="privacy"||topic==="terms")&&<p className="mt-8 flex items-start gap-3 rounded-card bg-surface p-4 text-sm leading-7 text-muted-foreground" data-info-note=""><ShieldCheck className="mt-1 h-5 w-5 shrink-0 text-primary" aria-hidden="true"/>{topic==="privacy"?pc.privacyNote:pc.termsNote}</p>}
      {topic==="privacy"&&<a className="ym-link mt-4 inline-flex min-h-11 items-center text-xs" href="https://www.cloudflare.com/turnstile-privacy-policy/" target="_blank" rel="noopener noreferrer" data-robot-privacy="">{pc.robotPrivacyLink}</a>}
     </div>
