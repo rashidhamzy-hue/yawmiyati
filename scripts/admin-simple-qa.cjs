@@ -48,7 +48,7 @@ const STATES={
   return home(m,{order_site:{...home(m).order_site,ok:false,missing:skus(n),hidden:n,detail},health:{checked_at:iso(-3*H),trigger:"schedule",ok:false,results:[{name:"nightly order_site",ok:false,detail:`failed: ${detail}; 1 active Taager order hook`}]}});}},
  "failed-load":{home:m=>(m==="om"||m==="iq"?null:home(m,m==="ae"?{health:{checked_at:iso(-3*H),trigger:"nightly",ok:false,results:[{name:"nightly price_audit",ok:false,detail:"2 flags"}]}}:{}))},
  "all-failed":{home:()=>null},
- "busy-day":{on:true,home:m=>home(m,{checkout:true}),desk:desk({cases_open:9,cases_late:1,cases:CASES},{sa:{ordering:true,orders_today:12,on_way_orders:20,on_way_usd:131.4,expected_usd:88.25,received_30_usd:640},eg:{ordering:true,orders_today:9,on_way_orders:14,on_way_usd:52,expected_usd:1234.5,received_30_usd:310,no_cost:1}}),
+ "busy-day":{on:true,home:m=>home(m,{checkout:true}),desk:desk({cases_open:9,cases_late:1,cases:CASES},{sa:{ordering:true,orders_today:12,on_way_orders:20,on_way_usd:131.4,earned_usd:728.25,received_usd:640,expected_usd:88.25,received_30_usd:640,last_payout:"2026-12-22"},eg:{ordering:true,orders_today:9,on_way_orders:14,on_way_usd:52,earned_usd:1544.5,received_usd:310,expected_usd:1234.5,received_30_usd:310,last_payout:"2026-12-18",no_cost:1}}),
   orders:Object.fromEntries(STORES.map(m=>[m,report(m,totals(41,33,27,18,4,1,58.4))]))},
  "after-launch":{home:m=>home(m,{checkout:m==="eg"||m==="sa",...(m==="ae"?{order_site:{...home(m).order_site,ok:false,hooks:{ok:false,active:0,inactive:1,paused_now:[],detail:"no ACTIVE Taager order hook (1 switched off): link the store in Taager again"}}}:{})}),
   orders:{eg:report("eg",totals(41,33,27,18,4,1,58.4)),sa:report("sa",totals(12,10,8,5,1,0,31))},
@@ -98,8 +98,8 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
  const browser=await chromium.launch({headless:true});
  const problems=[],facts=[];
  const bad=(w,state,msg)=>problems.push(`${state} @${w}: ${msg}`);
- // QA_WIDTH=1280 or 390 runs one width only, so that both can run side by side.
- for(const [w,h] of [[1280,640],[390,844]].filter(([x])=>!process.env.QA_WIDTH||Number(process.env.QA_WIDTH)===x)){
+ // QA_WIDTH=1280, 390 or 360 runs one width only, so that both can run side by side.
+ for(const [w,h] of [[1280,640],[390,844],[360,740]].filter(([x])=>!process.env.QA_WIDTH||Number(process.env.QA_WIDTH)===x)){
   for(const [name,state] of Object.entries(STATES)){
    const ctx=await browser.newContext({viewport:{width:w,height:h},deviceScaleFactor:2,permissions:["clipboard-read","clipboard-write"]});
    await ctx.addInitScript(()=>{try{window.sessionStorage.setItem("yawmiyati-owner-refresh","qa-refresh-token");}catch{}});
@@ -154,6 +154,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     if(!/\$1,3\d\d/.test(text)||!/\$950/.test(text))bad(w,name,"expected or received money is wrong");
     await page.screenshot({path:path.join(out,`${name}-${w}.png`),fullPage:true});
     await visit("money","[data-owner-money]");await picture("money");
+    {const said=(await page.locator("[data-owner-money]").innerText()).replace(/\s+/g," ");for(const need of ["$2,273","$950","$1,323","Egypt $1,545 $310 $1,235","All stores 205 165 90 20","1 order is not counted"])if(!said.includes(need))bad(w,name,'Money does not say "'+need+'"');}
     await visit("settings","[data-settings]");await cards("On","On","On","On","On","On","On","On");await picture("settings");
     for(const b of await page.locator("[data-more-of]").all())await b.click();await page.waitForTimeout(300);
     const spill=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(spill>1)bad(w,name,"the opened settings scroll sideways by "+spill+"px");await picture("settings-all-open");
@@ -211,7 +212,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    fs.writeFileSync(path.join(out,`${name}-${w}.png`),home);
    if(name==="nothing-to-do"){
     await visit("orders","[data-owner-orders]");if(await page.locator("[data-stock]").count())bad(w,name,"the stock block shows although every store is off");if(await page.locator("[data-nothing-waiting]").count()!==1)bad(w,name,"the Orders page does not say that nothing is waiting");await picture("orders");
-    await visit("money","[data-owner-money]");await picture("money");
+    await visit("money","[data-owner-money]");if(/\$0|\b0\b/.test(await page.locator("[data-owner-money]").innerText()))bad(w,name,"Money shows a zero although nothing was ever ordered");await picture("money");
     // Settings: it shows the switches; pressing one asks first, and "Cancel" changes nothing.
     await visit("settings","[data-settings]");await cards("Off","Off","On","Off","Off","Off","On","On");await picture("settings");
     for(const id of ["stores","telegram"])await page.locator(`[data-more-of=${id}]`).click();
@@ -259,5 +260,5 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
  await browser.close();
  console.log(facts.join("\n"));
  if(problems.length){console.error("PROBLEMS\n"+problems.join("\n"));process.exit(1);}
- console.log("owner short page: 0 problems at 1280 px and 390 px; pictures in artifacts/admin-simple/");
+ console.log("owner short page: 0 problems at 1280, 390 and 360 px; pictures in artifacts/admin-simple/");
 })().catch(e=>{console.error(e);process.exit(1);});

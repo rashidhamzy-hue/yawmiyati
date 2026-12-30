@@ -74,10 +74,10 @@ export function DeskMoney({ desk, pages, reload }: { desk: DeskRead; pages: Owne
     try { await pages.payout(store, usd, day); setNote(`${dollars(usd)} written down for ${STORE_NAME[store]}.`); form.reset(); await reload(); } catch { setNote("Not saved. Check the amount and the day, then try again."); } finally { setBusy(false); }
   }
   const field = "mt-1 block h-11 rounded-control border bg-background px-3 text-base";
-  return <section className={card + " text-sm"} data-more="money" aria-labelledby="money-stores"><h2 id="money-stores" className={heading}>Money by store</h2>
-    <ul className="divide-y">{desk.stores.map((s) => <li key={s.store} className="py-1"><b>{STORE_NAME[s.store]}</b>: expected {dollars(s.expected_usd)}, on its way {dollars(s.on_way_usd)}, received in 30 days {dollars(s.received_30_usd)}{s.refunds_open ? `, ${n(s.refunds_open, "refund")} open` : ""}{s.no_cost ? `. ${n(s.no_cost, "order")} without a known profit not counted` : ""} <span className={muted}>· last sync {ago(s.last_sync, Date.now())}</span></li>)}</ul>
+  return <section className={card + " text-sm"} data-more="money" aria-labelledby="money-write"><h2 id="money-write" className={heading}>Taager paid you?</h2>
+    <p className={muted}>Write each payment down here: "Received" and "Still owed" follow it.</p>
     <form onSubmit={(e) => void paid(e)} className="mt-2 flex flex-wrap items-end gap-2" data-payout="">
-      <label className="text-xs font-semibold">Taager paid for<select name="store" className={field}>{STORE_ORDER.map((m) => <option key={m} value={m}>{STORE_NAME[m]}</option>)}</select></label>
+      <label className="text-xs font-semibold">Store<select name="store" className={field}>{STORE_ORDER.map((m) => <option key={m} value={m}>{STORE_NAME[m]}</option>)}</select></label>
       <label className="text-xs font-semibold">Dollars<input name="usd" type="number" inputMode="decimal" step="0.01" required className={field + " w-28"} /></label>
       <label className="text-xs font-semibold">Day<input name="day" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} className={field} /></label>
       <button type="submit" disabled={busy} className="btn-outline btn-compact">Write it down</button></form>

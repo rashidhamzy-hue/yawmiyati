@@ -163,6 +163,28 @@ describe("the owner's short page (/admin)", () => {
     vi.restoreAllMocks();
   });
 
+  it("Money: counts and dollars per store and together, words where nothing happened yet, no total with a store missing (30 Dec 2026)", async () => {
+    const totals = (placed: number, confirmed: number, delivered: number, refused: number) => ({ totals: { placed, confirmed, delivered, refused, open: 0 } });
+    const orders: Record<string, unknown> = { sa: totals(41, 33, 18, 4), ae: totals(0, 0, 0, 0), om: totals(0, 0, 0, 0), eg: totals(12, 10, 5, 0), iq: totals(0, 0, 0, 0) };
+    const row = (id: string) => [...document.querySelectorAll(`[data-money-row=${id}] td`)].map((c) => c.textContent), figure = (k: string) => document.querySelector(`[data-figure=${k}]`)!.textContent;
+    const money = desk({ stores: STORES.map((m) => deskStore(m, m === "sa" ? { ordering: true, earned_usd: 175.5, received_usd: 120, received_30_usd: 0, expected_usd: 55.5, last_payout: "2026-12-20", on_way_usd: 21, no_cost: 2 } : m === "eg" ? { ordering: true, earned_usd: 58.4, expected_usd: 58.4 } : {})) });
+    const calls = stub((m) => home(m), { owner_desk: () => money, brain_order_status_report: (b) => orders[b.p_store] });
+    await open("money"); await waitFor(() => expect(row("orders-all")).toEqual(["53", "43", "23", "4"]));
+    expect(calls.filter((c) => c.fn === "brain_order_status_report").map((c) => [c.body.p_store, c.body.p_days])).toEqual(STORES.map((m) => [m, 365]));
+    expect(figure("expected")).toContain("$234"); expect(figure("received")).toContain("$120"); expect(figure("received")).toContain("20 Dec 2026"); expect(figure("owed")).toContain("$114");
+    expect(row("sa")).toEqual(["$176", "$120", "$55.50"]); expect(row("eg")).toEqual(["$58.40", "–", "$58.40"]); expect(row("ae")).toEqual(["Nothing yet"]);
+    expect(row("orders-sa")).toEqual(["41", "33", "18", "4"]); expect(row("orders-ae")).toEqual(["Ordering is off"]);
+    expect(document.querySelector("[data-on-way]")!.textContent).toContain("$21.00"); expect(document.querySelector("[data-no-cost]")!.textContent).toBe("2 orders are not counted: the profit is not known yet.");
+    // Before the first order: words, and not one zero.
+    cleanup(); vi.unstubAllGlobals(); window.sessionStorage.clear(); stub((m) => home(m), { brain_order_status_report: () => totals(0, 0, 0, 0) });
+    await open("money"); await waitFor(() => expect(document.querySelector("[data-no-orders]")!.textContent).toBe("No orders yet. Ordering is off in every store."));
+    expect(figure("expected")).toContain("No delivered orders yet"); expect(figure("received")).toContain("Nothing written down yet"); expect(figure("owed")).toContain("Nothing yet");
+    expect(document.querySelector("[data-owner-money]")!.textContent).not.toMatch(/\$0|\b0\b/);
+    // One store could not be read: it says so, and there is no total.
+    cleanup(); vi.unstubAllGlobals(); window.sessionStorage.clear(); stub((m) => home(m), { owner_desk: () => money, brain_order_status_report: (b) => (b.p_store === "om" ? null : orders[b.p_store]) });
+    await open("money"); await waitFor(() => expect(row("orders-all")).toEqual(["not available"])); expect(row("orders-om")).toEqual(["not available"]); expect(row("orders-sa")[0]).toBe("41");
+  });
+
   it("before the database update the new parts say when they come, and the rest works", async () => {
     stub((m) => home(m)); const inner = globalThis.fetch;
     vi.stubGlobal("fetch", vi.fn(async (u: URL | string, i?: RequestInit) => (String(u).endsWith("/owner_desk") ? Response.json({ code: "PGRST202", message: "x" }, { status: 404 }) : inner(u as string, i))));

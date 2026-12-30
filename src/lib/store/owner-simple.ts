@@ -204,3 +204,27 @@ export function weekCells(week: OrderStatusReport | null, ordering?: boolean): s
   if (!t.placed) return ordering === false ? "Ordering is off" : "No orders yet";
   return [count(t.placed), count(t.open), count(t.delivered), count(t.refused)];
 }
+
+/** Money (/admin/money): one line of orders. Words where there is nothing to count yet, never an invented zero. */
+export function orderCells(t: Pick<OrderStatusReport["totals"], "placed" | "confirmed" | "delivered" | "refused"> | null | undefined, ordering?: boolean): string | [string, string, string, string] {
+  if (!t) return NOT_AVAILABLE;
+  if (!t.placed) return ordering === false ? "Ordering is off" : "No orders yet";
+  return [count(t.placed), count(t.confirmed), count(t.delivered), count(t.refused)];
+}
+/** All stores together, only when every store could be read: a total with a store missing would be wrong. */
+export function orderTotals(all: (OrderStatusReport | null | undefined)[]): Pick<OrderStatusReport["totals"], "placed" | "confirmed" | "delivered" | "refused"> | null {
+  if (!all.length || all.some((r) => !r?.totals)) return null;
+  const sum = (k: "placed" | "confirmed" | "delivered" | "refused") => all.reduce((a, r) => a + r!.totals[k], 0);
+  return { placed: sum("placed"), confirmed: sum("confirmed"), delivered: sum("delivered"), refused: sum("refused") };
+}
+type MoneyRow = Pick<Desk["stores"][number], "earned_usd" | "received_usd" | "expected_usd" | "last_payout">;
+/** Expected from Taager, received, still owed. `null` = nothing yet (no delivered order counted, no payment written down). */
+export function moneyCells(s: MoneyRow): { expected: string | null; received: string | null; owed: string | null } {
+  const earned = s.earned_usd !== 0, paid = s.last_payout !== null || s.received_usd !== 0;
+  return { expected: earned ? dollars(s.earned_usd) : null, received: paid ? dollars(s.received_usd) : null, owed: earned ? dollars(s.expected_usd) : null };
+}
+export function moneyTotals(d: Desk): MoneyRow & { on_way_usd: number; no_cost: number } {
+  const sum = (f: (s: Desk["stores"][number]) => number) => Math.round(d.stores.reduce((a, s) => a + f(s), 0) * 100) / 100;
+  return { earned_usd: sum((s) => s.earned_usd), received_usd: sum((s) => s.received_usd), expected_usd: sum((s) => s.expected_usd), on_way_usd: sum((s) => s.on_way_usd), no_cost: sum((s) => s.no_cost),
+    last_payout: d.stores.map((s) => s.last_payout).filter((x): x is string => !!x).sort().at(-1) ?? null };
+}
