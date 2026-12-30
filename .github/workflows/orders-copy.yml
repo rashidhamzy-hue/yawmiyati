@@ -1,0 +1,30 @@
+# The order tables alone, every day at 05:41 UTC (after the nightly loop), encrypted, 14 days, in the private bucket yawmiyati-backups. Without a new order nothing is
+# copied. The repository is public: never store the file as an artifact, never print a tool's output. docs/handoff/DATABASE-BACKUP.md. Tested by "Backup self-test".
+name: Orders copy (daily)
+on:
+  schedule:
+    - cron: "41 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: orders-copy
+  cancel-in-progress: false
+jobs:
+  copy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: PostgreSQL 17 tools
+        run: scripts/backup/install-postgres.sh postgresql-client-17
+      - name: Copy, encrypt and store
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          R2_BACKUP_ENDPOINT: ${{ secrets.R2_BACKUP_ENDPOINT }}
+          R2_BACKUP_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          R2_BACKUP_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+        run: scripts/backup/orders.sh
