@@ -215,7 +215,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  </div>;
 
  if(!cart.lines.length)return <section className="mx-auto max-w-xl px-4 py-12" data-cart-empty="">
-  <EmptyState level="h1" status={false} title={copy.cartEmptyTitle} body={copy.cartEmptyBody}><a href={path+"#discover"} className="btn-primary">{copy.startShopping}</a><a href={path+"/offers"} className="btn-outline">{copy.offersTitle}</a></EmptyState>
+  <EmptyState level="h1" status={false} picture="empty-cart" title={copy.cartEmptyTitle} body={copy.cartEmptyBody}><a href={path+"#discover"} className="btn-primary">{copy.startShopping}</a><a href={path+"/offers"} className="btn-outline">{copy.offersTitle}</a></EmptyState>
  </section>;
 
  const list=<ul className="space-y-3" data-cart-lines="">{priced.lines.map(p=>{const id=lineId(p.line),img=picture(p),most=p.line.kind==="item"?lineLimit(offers,p.line.listing_id,MAX_LINE_QUANTITY):MAX_LINE_QUANTITY;return <li key={id} className={"ym-card flex gap-3 p-3 "+(p.available?"":"opacity-70")} data-cart-line="">

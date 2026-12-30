@@ -1,3 +1,4 @@
+import {PlacePicture} from "./PlacePicture";
 import {formatShown,listingShown} from "@/lib/store/delivered-prices";
 import {assistantPage} from "@/lib/store/assistant-page";
 import {offerFixturesRequested,previewCatalogActive} from "@/lib/store/offer-source";
@@ -201,7 +202,7 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
    <form onSubmit={submit} className="flex shrink-0 items-center gap-2 border-t bg-card p-3"><input ref={inputRef} aria-label={copy.inputLabel} value={draft} onChange={e=>setDraft(e.target.value)} maxLength={500} placeholder={copy.placeholder} enterKeyHint="send" className="field min-w-0 flex-1 text-base sm:text-sm" readOnly={busy} aria-busy={busy||undefined}/><button type="submit" aria-label={copy.sendLabel} disabled={busy||!draft.trim()} className="btn-icon bg-primary text-primary-foreground hover:bg-primary-hover disabled:opacity-40"><Send className="h-5 w-5 -scale-x-100" aria-hidden="true"/></button></form>
   </section>}
   <button type="button" onClick={toggle} aria-expanded={open} aria-label={open?copy.closeLabel:copy.openLabel} data-assistant-bubble="" className={"btn-primary group hidden shadow-lift hover:-translate-y-1 sm:flex "+(open?"btn-compact":"h-14 px-5")}>
-   {open?<X className="h-6 w-6" aria-hidden="true"/>:<MessageCircle className="h-6 w-6" aria-hidden="true"/>}<span className="text-sm">{open?copy.closeLabel:copy.openLabel}</span>
+   {open?<X className="h-6 w-6" aria-hidden="true"/>:<PlacePicture id="help-button" sizes="32px" className="h-8 w-8 object-contain"><MessageCircle className="h-6 w-6" aria-hidden="true"/></PlacePicture>}<span className="text-sm">{open?copy.closeLabel:copy.openLabel}</span>
   </button>
  </div>;
 }

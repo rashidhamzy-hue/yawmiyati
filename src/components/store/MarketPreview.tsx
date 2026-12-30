@@ -7,6 +7,8 @@ import {img} from "@/lib/store/images";
 import {editorialSrcSet} from "@/lib/store/editorial-srcset";
 import {StoreHeader,StoreFooter,TopStrip} from "@/components/store/StoreChrome";
 import {Crumbs,EmptyState,FACT_ICON} from "./PageParts";
+import {PlacePicture} from "./PlacePicture";
+import {OrderSteps} from "./OrderSteps";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {marketIdentity} from "@/lib/store/market-identity";
 import {marketExperience} from "@/lib/store/market-experience";
@@ -142,11 +144,11 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
  const promise=(className:string)=><div role="region" aria-label={pc.homePolicies} data-home-promise="" className={className}>
      {/* Three equal cards, each a title and one short line (6 Dec 2026: a bar with one stray divider and two loose lines under it). */}
      <ul className="grid grid-cols-3 gap-2 sm:gap-3">
-      {([{Icon:FACT_ICON.payment,title:customerServiceCopy[market].paymentHeading,line:sc.payCallShort,extra:null},
-        {Icon:FACT_ICON.delivery,title:customerServiceCopy[market].shippingHeading,line:customerServiceCopy[market].shippingShort,extra:null},
-        {Icon:FACT_ICON.returns,title:customerServiceCopy[market].returnsHeading,line:customerServiceCopy[market].returnsShort,extra:null}]).map(({Icon,title,line,extra})=><li key={title} className="min-w-0">
+      {([{id:"promise-payment",Icon:FACT_ICON.payment,title:customerServiceCopy[market].paymentHeading,line:sc.payCallShort,extra:null},
+        {id:"promise-delivery",Icon:FACT_ICON.delivery,title:customerServiceCopy[market].shippingHeading,line:customerServiceCopy[market].shippingShort,extra:null},
+        {id:"promise-returns",Icon:FACT_ICON.returns,title:customerServiceCopy[market].returnsHeading,line:customerServiceCopy[market].returnsShort,extra:null}] as const).map(({id,Icon,title,line,extra})=><li key={title} className="min-w-0">
        <a href={path+"/info/shipping-returns"} className="flex h-full flex-col items-center gap-1 rounded-card bg-card px-1.5 py-2.5 text-center ring-1 ring-border transition-shadow hover:shadow-soft sm:flex-row sm:items-center sm:gap-3 sm:px-4 sm:py-3.5 sm:text-start">
-        <span className="hidden h-11 w-11 shrink-0 place-items-center rounded-full bg-blush text-primary sm:grid" aria-hidden="true"><Icon className="h-5 w-5" strokeWidth={1.7}/></span>
+        <PlacePicture id={id} sizes="48px" className="h-10 w-10 shrink-0 object-contain sm:h-12 sm:w-12"><span className="hidden h-11 w-11 shrink-0 place-items-center rounded-full bg-blush text-primary sm:grid" aria-hidden="true"><Icon className="h-5 w-5" strokeWidth={1.7}/></span></PlacePicture>
         <span className="min-w-0"><span className="block text-xs font-bold leading-5 text-foreground sm:text-sm">{title}</span><span className="block text-2xs leading-4 text-muted-foreground sm:text-xs sm:leading-5">{line}</span>{extra}</span>
        </a></li>)}
      </ul>
@@ -158,7 +160,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
 
   <main id="main-content">
    {homePage&&<section id="store-hero" aria-label={pc.homeIntro} data-home-hero="" className="store-hero-editorial relative isolate flex min-h-[188px] overflow-hidden sm:min-h-[340px] lg:min-h-[380px] bg-foreground">
-     <img src={img[experience.heroImage]} srcSet={editorialSrcSet(img[experience.heroImage])} sizes="100vw" alt={experience.heroAlt} fetchPriority="high" width={1600} height={900} className="absolute inset-0 h-full w-full object-cover object-center"/>
+     <PlacePicture id="home-hero" sizes="100vw" first className="absolute inset-0 h-full w-full object-cover object-center"><img src={img[experience.heroImage]} srcSet={editorialSrcSet(img[experience.heroImage])} sizes="100vw" alt={experience.heroAlt} fetchPriority="high" width={1600} height={900} className="absolute inset-0 h-full w-full object-cover object-center"/></PlacePicture>
      <div className="absolute inset-0 bg-hero-fade"/>
      <div className="relative mx-auto flex w-full max-w-7xl flex-col justify-center px-5 py-4 text-photo-foreground sm:px-6 sm:py-10 lg:px-8">
       <p className="mb-1.5 flex items-center gap-2 text-xs font-bold sm:mb-3"><Sparkles className="h-4 w-4" aria-hidden="true"/>{experience.eyebrow}</p>
@@ -179,12 +181,13 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
    {!slug&&!searchOnly&&<>
     <section id="discover" aria-labelledby="discover-title" className="mx-auto max-w-7xl scroll-mt-24 px-4 pt-5 sm:px-6 lg:px-8">
      <div className="flex items-center justify-between gap-3"><h2 id="discover-title" className="ym-h3">{experience.discoverTitle}</h2><span className="hidden text-xs text-muted-foreground sm:inline">{experience.discoveryNote}</span></div>
-     <nav aria-label={pc.shopBySection} className="storefront-category-strip mt-3">{orderedCategories.map(c=><a key={c.slug} href={path+"/c/"+c.slug} className="group flex min-w-0 flex-col items-center gap-2 rounded-control px-1 py-1 text-center"><div className="aspect-square w-full overflow-hidden rounded-card bg-card ring-1 ring-border/60">{(t=><img src={t.src} srcSet={t.srcSet} sizes="(max-width: 640px) 110px, 180px" alt="" width={80} height={80} loading="lazy" data-section-picture={t.product?"product":"photo"} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"/>)(sectionTileImage(c))}</div><h3 className="text-xs font-bold leading-5 group-hover:text-primary sm:text-sm">{c.name}</h3></a>)}</nav>
+     <nav aria-label={pc.shopBySection} className="storefront-category-strip mt-3">{orderedCategories.map(c=><a key={c.slug} href={path+"/c/"+c.slug} className="group flex min-w-0 flex-col items-center gap-2 rounded-control px-1 py-1 text-center"><div className="aspect-square w-full overflow-hidden rounded-card bg-card ring-1 ring-border/60"><PlacePicture id={`section-${c.slug}`} sizes="(max-width: 640px) 110px, 180px" className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105">{(t=><img src={t.src} srcSet={t.srcSet} sizes="(max-width: 640px) 110px, 180px" alt="" width={80} height={80} loading="lazy" data-section-picture={t.product?"product":"photo"} className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"/>)(sectionTileImage(c))}</PlacePicture></div><h3 className="text-xs font-bold leading-5 group-hover:text-primary sm:text-sm">{c.name}</h3></a>)}</nav>
     </section>
    </>}
    {/* Today's offers come after the section list, so the sections stay in the first screen (2 Dec 2026). */}
    {homePage&&offers.state==="off"&&!previewMode&&<SafePart name="daily_offers"><DailyOffersSection market={market}/></SafePart>}
    {!slug&&!searchOnly&&<div className="mx-auto w-full max-w-7xl px-4 pt-4 sm:px-6 sm:pt-5 lg:px-8">{promise("")}</div>}
+   {homePage&&<OrderSteps market={market}/>}
    </div>
 
    <section id="collection" className={"mx-auto max-w-7xl scroll-mt-24 px-4 pb-8 sm:px-6 lg:px-8 "+(slug?"pt-3 sm:pt-6":searchOnly?"pt-8 sm:pt-12":"pt-2 sm:pt-4")}>

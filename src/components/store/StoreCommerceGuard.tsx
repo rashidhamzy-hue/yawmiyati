@@ -1,3 +1,4 @@
+import {PlacePicture} from "./PlacePicture";
 import {pageCopy} from "@/lib/store/page-copy";
 import {ArrowLeft,ShoppingBag,PackageSearch,ShieldCheck,Search} from "lucide-react";
 import {StoreFrame} from "./StoreChrome";
@@ -74,7 +75,7 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  const page=<section className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 lg:px-8">
    <Crumbs market={market} crumbs={[{label:words.eyebrow}]} className="mb-2 sm:mb-4"/>
    <div className="grid overflow-hidden rounded-media border bg-card shadow-soft md:grid-cols-2">
-    <img src={entry.image} srcSet={editorialSrcSet(entry.image)} sizes={CART_PHOTO_SIZES} alt={words.alt} width={1200} height={800} fetchPriority="high" className="h-36 w-full object-cover sm:h-64 md:h-full md:min-h-[480px]"/>
+    <PlacePicture id={placed?"order-received":type==="cart"?"empty-cart":null} sizes={CART_PHOTO_SIZES} first className="h-36 w-full object-cover sm:h-64 md:h-full md:min-h-[480px]"><img src={entry.image} srcSet={editorialSrcSet(entry.image)} sizes={CART_PHOTO_SIZES} alt={words.alt} width={1200} height={800} fetchPriority="high" className="h-36 w-full object-cover sm:h-64 md:h-full md:min-h-[480px]"/></PlacePicture>
     <div className="flex flex-col justify-center p-5 sm:p-12">
      <span className="mb-5 hidden h-14 w-14 place-items-center rounded-card bg-primary-soft text-primary sm:grid" aria-hidden="true"><Icon className="h-7 w-7"/></span>
      <p className="ym-eyebrow">{words.eyebrow}</p>
