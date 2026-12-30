@@ -16,6 +16,7 @@ import {StoreInfoPage} from "../components/store/StoreInfoPage";
 import {ShoppingAssistant} from "../components/store/ShoppingAssistant";
 import {assistantAnswer} from "../lib/store/shop-assistant";
 import {storeFacts} from "../lib/seo/endpoints";
+import {openCard} from "./helpers/setting-card";
 import {OwnerTelegram} from "../components/owner/OwnerTelegram";
 import {OwnerPageError,ownerPagesClient,type ChannelStatus,type OwnerPages} from "../lib/store/owner-pages-client";
 import {contactOf,saveCustomerMessage} from "../../supabase/functions/_shared/channel/customer-form";
@@ -119,7 +120,7 @@ describe("Telegram in the owner's Settings",()=>{
  it("connected: the form can be switched on, the e-mail and the questions cannot until they are ready; disconnecting asks first",async()=>{
   const flip=vi.fn(async()=>true),off=vi.fn(async()=>true);vi.spyOn(window,"confirm").mockReturnValue(false);
   const {container}=render(<OwnerTelegram pages={pages({channelStatus:async()=>({...base,linked:true,name:"Owner",waiting:2,log:[{at:"2026-12-29T10:00:00Z",you:true,via:"telegram",store:"sa",what:"Send to Taager",subject:"SA-1234567"}]}),channelSwitch:flip,channelDisconnect:off})}/>);
-  fireEvent.click(await screen.findByRole("button",{name:"Switch on"}));await waitFor(()=>expect(flip).toHaveBeenCalledWith("form",true));
+  await openCard("telegram");fireEvent.click(await screen.findByRole("button",{name:"Switch on"}));await waitFor(()=>expect(flip).toHaveBeenCalledWith("form",true));
   expect(container.querySelectorAll("[data-channel-switch=email] button,[data-channel-switch=questions] button")).toHaveLength(0);
   expect(container.textContent).toContain("2 messages are still trying");expect(container.textContent).toContain("Send to Taager, SA-1234567, Saudi Arabia (you, Telegram)");
   fireEvent.click(screen.getByRole("button",{name:"Disconnect Telegram"}));expect(off).not.toHaveBeenCalled();

@@ -1,4 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { openCard } from "./helpers/setting-card";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { OwnerSources } from "@/components/owner/OwnerSources";
 import { OwnerTracking } from "@/components/owner/OwnerTracking";
@@ -52,17 +53,17 @@ describe("the table by country and source", () => {
     const f = document.querySelector("form")!; fireEvent.change(within(f).getByLabelText("Day"), { target: { value: "2027-02-09" } }); fireEvent.change(within(f).getByLabelText("Purchases its page shows"), { target: { value: "9" } }); fireEvent.submit(f);
     await waitFor(() => expect(typeReceived).toHaveBeenCalledWith("snapchat", "2027-02-09", 9));
   });
-  it("switched off it says where to switch it on", async () => { render(<OwnerSources store="sa" days={1} pages={pages({ sources: async () => ({ on: false, days: 1, from: "", to: "", ordering: [], rows: [], quiet: [] }) })} />); await screen.findByText(/Turn it on under Settings, Measuring/); });
+  it("switched off it says where to switch it on", async () => { render(<OwnerSources store="sa" days={1} pages={pages({ sources: async () => ({ on: false, days: 1, from: "", to: "", ordering: [], rows: [], quiet: [] }) })} />); await screen.findByText(/Turn it on under Settings, Tracking/); });
 });
-describe("Measuring in Settings", () => {
+describe("Tracking in Settings", () => {
   const all = (on: boolean) => Object.fromEntries(["tiktok", "ga4", "feed_snapchat", "feed_tiktok", "feed_google", "order_source", "reconcile", "source_report"].map((k) => [k, on])) as TrackingSettings;
   it("eight switches, all off; one tap turns one on and says so", async () => {
     let now = all(false); const setTracking = vi.fn(async (k: string, on: boolean) => { now = { ...now, [k]: on }; return on; }); render(<OwnerTracking pages={pages({ trackingSettings: async () => now, setTracking })} />);
-    await screen.findByText("Google Analytics"); expect(document.querySelectorAll("[data-tracking]")).toHaveLength(8); expect(screen.getAllByRole("button", { name: /switch on/ })).toHaveLength(8);
+    await openCard("tracking"); await screen.findByText("Google Analytics"); expect(document.querySelectorAll("[data-tracking]")).toHaveLength(8); expect(screen.getAllByRole("button", { name: /switch on/ })).toHaveLength(8);
     fireEvent.click(screen.getByRole("button", { name: "TikTok: switch on" })); await screen.findByText("TikTok: on."); expect(setTracking).toHaveBeenCalledWith("tiktok", true); expect(screen.getByRole("button", { name: "TikTok: switch off" })).toBeInTheDocument();
   });
   it("waits for the update, and says when something was not saved", async () => {
     render(<OwnerTracking pages={pages({ trackingSettings: async () => { throw new OwnerPageError("not_ready", "x"); } })} />); await screen.findByText(/Available after/); cleanup();
-    render(<OwnerTracking pages={pages({ trackingSettings: async () => all(true), setTracking: async () => { throw Error("x"); } })} />); fireEvent.click(await screen.findByRole("button", { name: "TikTok: switch off" })); await screen.findByText(/Not saved/);
+    render(<OwnerTracking pages={pages({ trackingSettings: async () => all(true), setTracking: async () => { throw Error("x"); } })} />); await openCard("tracking"); fireEvent.click(await screen.findByRole("button", { name: "TikTok: switch off" })); await screen.findByText(/Not saved/);
   });
 });
