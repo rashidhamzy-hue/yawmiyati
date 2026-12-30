@@ -7,6 +7,7 @@ import type { MarketCode } from "@/lib/store/markets";
 import { NOT_READY, ownerPagesClient, type StockStore } from "@/lib/store/owner-pages-client";
 import { card, copyText, heading, muted, Part, useAct } from "@/components/owner/owner-parts";
 import { useDesk } from "@/components/owner/OwnerDesk";
+import { OwnerHeld } from "@/components/owner/OwnerHeld";
 import { OwnerNotSent } from "@/components/owner/OwnerNotSent";
 import { TaagerImport } from "@/components/owner/TaagerImport";
 import { useStoreReads } from "@/components/owner/useStoreReads";
@@ -27,6 +28,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
   const [stock, setStock] = useState<StockStore[] | null>(null);
   useEffect(() => { if (loading) return; let alive = true; pages.stock().then((s) => { if (alive) setStock(Array.isArray(s) ? s : null); }).catch(() => { if (alive) setStock(null); }); return () => { alive = false; }; }, [pages, loading]);
   const [notSent, setNotSent] = useState(0); // orders that did not reach the order site; their block is under this one
+  const [held, setHeld] = useState(0); // Taager files and prices that wait for a yes or no; their block is under this one too
   const refresh = () => { void load(); void readDesk(); };
   const { tasks, more } = useMemo(() => buildTasks(stores, ready ? caseTask(ready) : null, { stock, checks }), [reads, desk, stock, checks]); // eslint-disable-line react-hooks/exhaustive-deps
   const problems = useMemo(() => claudeProblems(stores, checks), [reads, checks]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -67,7 +69,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       {nothingRead ? <div role="alert" className="mt-1 flex flex-wrap items-center gap-3 text-sm"><p className="min-w-0 flex-1 basis-60">Your stores could not be read. Check your internet connection, then try again. The Taager sync still works.</p>
           <button type="button" onClick={refresh} className="btn-primary btn-compact shrink-0">Try again</button></div>
         : loading && !tasks.length ? <p role="status" className="mt-1 text-sm text-muted-foreground">Checking your five stores…</p>
-        : tasks.length === 0 ? (unread.length ? <p className="mt-1 text-sm" data-unread="">Nothing needs you in the stores that could be read. {unread.join(" and ")} could not be read: press Refresh in a minute.</p> : notSent > 0 ? <p className="mt-1 text-sm" data-only-below="">Only what stands below needs you.</p> : <p className="mt-1 text-sm" data-nothing-to-do=""><b>Nothing needs you right now.</b> Enjoy your day.</p>)
+        : tasks.length === 0 ? (unread.length ? <p className="mt-1 text-sm" data-unread="">Nothing needs you in the stores that could be read. {unread.join(" and ")} could not be read: press Refresh in a minute.</p> : notSent + held > 0 ? <p className="mt-1 text-sm" data-only-below="">Only what stands below needs you.</p> : <p className="mt-1 text-sm" data-nothing-to-do=""><b>Nothing needs you right now.</b> Enjoy your day.</p>)
         : <ol className="mt-1 divide-y divide-gold/40">{tasks.map((t, i) => <li key={t.key} data-task={t.kind} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 text-sm">
             <p className="min-w-0 flex-1 basis-60"><span className="mr-2 font-extrabold">{i + 1}.</span>{t.text}{t.kind === "missing" && t.market ? <> <a href={taagerUrl(t.market)} target="_blank" rel="noreferrer" className="font-semibold underline">taager.com/{t.market}</a>.</> : null}{t.next ? " " + t.next : null}</p>
             {taskButton(t)}
@@ -81,6 +83,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
     </section></Part>
 
     <Part><OwnerNotSent pages={pages} onRows={setNotSent} /></Part>
+    <Part><OwnerHeld pages={pages} onRows={setHeld} /></Part>
 
     <Part><section aria-labelledby="today-h" className={card} data-today="">
       <h2 id="today-h" className={heading}>Today's orders</h2>

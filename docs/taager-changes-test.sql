@@ -72,6 +72,7 @@ begin
  b2 := public.taager_import_begin('om', jsonb_build_object('country', 'OMN', 'is_full', true, 'started_at', now() - interval '1 hour', 'finished_at', now(), 'errors', '[{"page":3,"status":500}]'::jsonb));
  if (select is_full from public.taager_sync_batches where id = b2) then raise exception 'a missing list page is half a file'; end if;
  perform public.taager_import_rows('ae', b, jsonb_build_array(jsonb_build_object('sku', 'AETC0001', 'product_id', 900000911, 'item_type', 'product', 'name', 'x', 'listing', jsonb_build_object('financials', fin))));
+ if public.taager_import_go('ae', b)->>'verdict' <> 'passed' then raise exception 'a good file'; end if;
  if public.taager_after_sync_take(t0 + interval '10 minutes') is not null then raise exception 'taken while it arrives'; end if;
  j := public.taager_after_sync_take(t0 + interval '31 minutes');
  if j->>'store' is distinct from 'ae' then raise exception 'broken off %', j; end if;

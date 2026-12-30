@@ -59,6 +59,9 @@ export type Desk = { stores: DeskStore[]; cases_open: number; cases_late: number
 export type DeskMore = { returns: { store: MarketCode; title: string; reason: string; cases: number; open: number; refunded_usd: number | null }[]; nearly_out: { store: MarketCode; title: string; taager_id: number; pieces: number | null }[] };
 /** An order the order site has not confirmed (docs/handoff/ORDER-NEVER-LOST.md): nothing about a person; the names are asked for on their own. */
 export type NotSentOrder = { store: MarketCode; order: string; at: string; ends_at: string; next_at: string; tries: number; why: string | null; usd: number | null; items: { title: string; quantity: number }[] | null; stopping: boolean };
+/** A Taager file that was stopped, and a product whose price jumped (HELD-FILES.md). */
+export type HeldFile = { store: MarketCode; batch: string; at: string; ends_at: string; words: string[] };
+export type HeldPrice = { store: MarketCode; sku: string; title: string; since: string; was_minor: number | null; now_minor: number | null };
 export type NotSentPerson = { store: MarketCode; order: string; name: string | null; phone: string | null };
 export type NotSentResult = "sent" | "failed" | "stopped" | "skipped" | "gone";
 export type AdTables = { videos: AdVideoRow[]; products: AdProductRow[] };
@@ -116,6 +119,9 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     channelConnect: () => telegram({ action: "connect" }).then((r) => r.json() as Promise<ChannelCode>),
     channelDisconnect: () => rpc<boolean>("owner_channel_disconnect", {}),
     channelSwitch: (what: ChannelSwitch, on: boolean) => rpc<boolean>("owner_channel_switch", { p_what: what, p_on: on }),
+    held: () => rpc<{ files: HeldFile[]; products: HeldPrice[] }>("owner_held_files", {}),
+    heldFile: (store: MarketCode, batch: string, accept: boolean) => rpc<{ result: string }>("owner_file_decide", { p_store: store, p_batch: batch, p_accept: accept }),
+    heldPrice: (store: MarketCode, sku: string) => rpc<boolean>("owner_price_hold_accept", { p_store: store, p_sku: sku }),
     notSent: () => rpc<NotSentOrder[]>("owner_orders_waiting", {}),
     notSentPeople: () => call("yawmiyati-order-send", "owner_orders_waiting", { action: "names" }).then((r) => r.json() as Promise<{ people: NotSentPerson[] }>),
     notSentDo: (action: "try" | "stop", store: MarketCode, order: string) => call("yawmiyati-order-send", "owner_orders_waiting", { action, store, order }).then((r) => r.json() as Promise<{ result: NotSentResult }>),

@@ -59,7 +59,7 @@ describe("the owner's short page (/admin)", () => {
     expect(within(table).getAllByRole("row")).toHaveLength(6);
     expect(within(table).getAllByText("290")).toHaveLength(5);
     // Before launch only the store's status is read: one call per store, one store after another. The orders not sent yet are one read for all five.
-    await waitFor(() => expect(calls.map((c) => c.fn + (c.body.p_store ? ":" + c.body.p_store : ""))).toEqual(["owner_orders_waiting", "owner_desk", ...STORES.map((m) => "owner_home:" + m), "owner_sync_state", "owner_stock_block"]));
+    await waitFor(() => expect(calls.map((c) => c.fn + (c.body.p_store ? ":" + c.body.p_store : ""))).toEqual(["owner_orders_waiting", "owner_held_files", "owner_desk", ...STORES.map((m) => "owner_home:" + m), "owner_sync_state", "owner_stock_block"]));
     // Before the first comparison (or before the database update) the page claims nothing.
     expect(document.querySelector("[data-in-sync]")).toBeNull();
     // One line per store: its state, its products, and no number of orders where nobody can order.

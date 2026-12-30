@@ -8,7 +8,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$HERE/../.."; PORT="${YAW_PGPORT:-54329}"; OLD_PORT=54339; T="$(mktemp -d)"
 export PGOPTIONS="-c client_min_messages=warning"
 # migration time : undo file. Oldest first.
-PAIRS=(20270111090000:order-safe-copy-undo 20270111100000:order-send-again-undo 20270111110000:orders-not-sent-undo 20270111120000:shared-connection-undo 20270111130000:held-no-stock-undo 20270111140000:copy-stays-gone-undo)
+PAIRS=(20270111090000:order-safe-copy-undo 20270111100000:order-send-again-undo 20270111110000:orders-not-sent-undo 20270111120000:shared-connection-undo 20270111130000:held-no-stock-undo 20270111140000:copy-stays-gone-undo 20270112090000:held-files-undo)
 p() { psql -h 127.0.0.1 -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
 cat >"$T/shape.sql" <<'S'
 select 'function ' || p.oid::regprocedure || ' ' || md5(pg_get_functiondef(p.oid)) || ' ' || coalesce((select string_agg(x::text, ',' order by x::text) from unnest(p.proacl) x), '') from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e') order by 1;

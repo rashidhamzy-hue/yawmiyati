@@ -29,7 +29,7 @@ const change = (list: P[], edits: Record<string, Partial<P> | null>, add: P[] = 
 // The first sync: a cost up, a cost far up, a cost down, a sale starting, a bundle changed, a product gone, nearly out, back in stock, a maximum down.
 const ONE = change(BASE, { UP: { cost: 20, min: 27 }, LOST: { cost: 29, min: 30, max: 30.5 }, DOWN: { cost: 9, min: 14 }, SALE: { sale: { price: 15, cost: 11, days: 12 } }, SET: { items: 4 }, GONE: null, LAST: { stock: "less_than_10" }, BACK: { stock: "more_than_1000" }, CEIL: { max: 28 }, OTHER: { sale: { price: 11, cost: 6, days: 9 } } }, [p("NEW", "مروحة مكتب", 24, 9, 15, { ours: false })]);
 // The second one is half a file: a sale ended early, another cut short, a cost up again. What it does not hold is not gone.
-const TWO = change(ONE, { ENDS: { sale: undefined }, SHORT: { sale: { price: 16, cost: 11, days: 1 } }, DOWN: { cost: 24, min: 25 } }).filter((x) => ["ENDS", "SHORT", "DOWN", "UP", "SALE", "FLAT"].includes(x.key));
+const TWO = change(ONE, { ENDS: { sale: undefined }, SHORT: { sale: { price: 16, cost: 11, days: 1 } }, DOWN: { cost: 21, min: 25 } }).filter((x) => ["ENDS", "SHORT", "DOWN", "UP", "SALE", "FLAT"].includes(x.key));
 
 const NAMES: Record<string, string> = { sa: "مقلاة هواء صغيرة", ae: "مكواة بخار محمولة", om: "مبخرة كهربائية", eg: "شفاط يدوي للسيارة", iq: "مدفأة مكتب صغيرة" };
 const called = (s: string, x: P) => (x.key === "SALE" ? NAMES[s]! : x.name);

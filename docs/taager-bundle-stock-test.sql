@@ -55,10 +55,10 @@ begin
  update public.taager_sync_batches set completed_at = t - interval '2 hours' where id = full1;
  insert into public.taager_sync_batches(market, country) values ('ae', 'ARE') returning id into b;
  delete from public.taager_changes where market = 'ae';
- perform public.taager_import_rows('ae', b, jsonb_build_array(jsonb_build_object('sku', 'PIECEB', 'product_id', 980002, 'item_type', 'product', 'name', 'b', 'listing', pg_temp.lst('from_0_to_10'), 'detail', pg_temp.dtl('available', true, 4, null))));
+ perform public.taager_import_put('ae', b, jsonb_build_array(jsonb_build_object('sku', 'PIECEB', 'product_id', 980002, 'item_type', 'product', 'name', 'b', 'listing', pg_temp.lst('from_0_to_10'), 'detail', pg_temp.dtl('available', true, 4, null))));
  if pg_temp.st('BUNDLE') <> 't,4,f' or pg_temp.st('BBYID') <> 'f,0,f' then raise exception 'a piece runs low: % %', pg_temp.st('BUNDLE'), pg_temp.st('BBYID'); end if;
  if not exists (select 1 from public.taager_changes where batch_id = b and sku = 'BUNDLE' and kind = 'nearly_out') then raise exception 'nearly out not told'; end if;
- perform public.taager_import_rows('ae', b, jsonb_build_array(jsonb_build_object('sku', 'PIECEB', 'product_id', 980002, 'item_type', 'product', 'name', 'b', 'listing', pg_temp.lst('not_available'), 'detail', pg_temp.dtl('not_available', true, 0, null))));
+ perform public.taager_import_put('ae', b, jsonb_build_array(jsonb_build_object('sku', 'PIECEB', 'product_id', 980002, 'item_type', 'product', 'name', 'b', 'listing', pg_temp.lst('not_available'), 'detail', pg_temp.dtl('not_available', true, 0, null))));
  if pg_temp.st('BUNDLE') <> 'f,0,f' or pg_temp.hid('BUNDLE') <> 'out_of_stock' then raise exception 'a piece is out: % %', pg_temp.st('BUNDLE'), pg_temp.hid('BUNDLE'); end if;
  if not exists (select 1 from public.taager_changes where batch_id = b and sku = 'BUNDLE' and kind = 'out_of_stock') then raise exception 'out of stock not told'; end if;
  update public.taager_catalog set listing = pg_temp.lst('from_20_to_30'), detail = pg_temp.dtl('available', true, 25, null) where market = 'ae' and sku = 'PIECEB';

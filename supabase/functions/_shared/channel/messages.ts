@@ -47,6 +47,7 @@ const title = (head: string, c: Card): string => `<b>${head}</b>\n${store(c.stor
 
 const HIDDEN: Record<string, [string, string?]> = {
   out_of_stock: ["out of stock at Taager"], missing_from_catalogue: ["no longer in Taager's list"], stale_sync: ["missing from the last Taager syncs", "Run the Taager sync for this store."], few_left_old_sync: ["nearly out, and the sync is late", "Run the Taager sync."],
+  price_to_confirm: ["Taager's price jumped, so I took them off sale", "Open the owner page, Home, and say whether the new price is right."],
   stock_closed: ["sold out for now: our own orders and the safety stock use what Taager had left", "Run the stock sync (Taager Sync, type stock)."], paused: ["taken off sale by us"], margin_below_floor: ["Taager's price went up and the profit is too low"], below_supplier_cost: ["Taager's price went up over ours"], no_supplier_cost: ["Taager shows no cost"], price_mismatch: ["the price is being updated"], unpublished: ["not published"], under_supplier_minimum: ["no price of ours fits Taager's new limits"], over_supplier_maximum: ["no price of ours fits Taager's new limits"], margin_below_share: ["Taager's price went up and the profit is too low"], bundle_contents_changed: ["Taager changed what is in the box", "Tell Claude: a page needs correcting."], removed: ["removed from the store"], picture_not_approved: ["its first picture was never approved", "Tell Claude: a picture needs a look."],
 };
 const hiddenWhy = (r: string) => HIDDEN[r]?.[0] ?? r.replace(/_/g, " ");

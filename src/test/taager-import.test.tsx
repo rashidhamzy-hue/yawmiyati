@@ -149,6 +149,7 @@ describe("Taager import client", () => {
       "taager_import_begin",
       "taager_import_rows",
       "taager_import_rows",
+      "taager_import_go",
       "taager_import_finish",
     ]);
     expect(bodies[0].body.p_meta).toMatchObject({
