@@ -41,4 +41,5 @@ To run it:
 2. **Storage refused: after a good order the page said «لم نجد بيانات هذا الطلب».** The order number and the totals now go along in the tab's own name (`tab-store.ts`), and so does the id of the attempt, with a fingerprint
    of the basket alone. So a second press, also after the page was read again, carries the same id and the server answers with the order it already has. Nothing about the shopper, and nothing worked out from her phone, is ever in that name:
    a page of another address opened in the same tab could read it. Proven in the browser with storage blocked (`in-app-walk.cjs`, way `blocked`) and in `src/test/storage-refused.test.ts`.
-3. **If the phone throws the page away during the call, what she typed is gone.** The owner decided to change this; it comes with the next pull request.
+3. **If the phone throws the page away during the call, what she typed was gone.** The owner's decision (30 Dec 2026): it is kept for this tab only (`sessionStorage`), two hours at most, and deleted at once when the order is
+   accepted (`typed-form.ts`). Never in analytics, never on our server before she sends, and where storage is refused nothing is kept, as before. The privacy page says so.
