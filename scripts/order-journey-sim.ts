@@ -64,6 +64,7 @@ const meta = (o: Any, k: string) => (o.meta_data ?? []).find((x: Any) => x.key =
 const orderSite = (store: Market) => (async (u: string | URL, i?: RequestInit) => {
   if (down) throw Error("network"); const url = new URL(String(u)), id = Number(/orders\/(\d+)$/.exec(url.pathname)?.[1]);
   if (id) { const o = site.find((x) => x.id === id); if (!o) return Response.json({}, { status: 404 }); if (i?.method === "PUT") move(o, JSON.parse(String(i.body)).status); return Response.json(o); }
+  if (String(url).includes("/wc-ym/")) return Response.json({ code: "rest_no_route" }, { status: 404 }); // a site without tools/connector/yawmiyati-orders.php
   if (i?.method !== "POST") return Response.json(url.searchParams.get("page") === "1" ? site.filter((o) => o.store === store) : []);
   const o = { ...JSON.parse(String(i.body)), id: nextId++, store, date_created_gmt: iso(), date_modified_gmt: iso() } as SiteOrder; o.number = String(o.id); site.push(o); return Response.json({ id: o.id });
 }) as typeof fetch;

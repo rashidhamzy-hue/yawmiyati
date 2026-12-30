@@ -100,7 +100,7 @@ describe("one attempt is one order",()=>{
  it("a changed total is shown in the form and on the bar, and only that total is sent next",async()=>{
   const c=await open();fill(c);answers.push({status:"price_changed",quote:{subtotal_minor:12000,delivery_minor:2800,total_minor:14800}},ok("sa",14800));await press(c);
   expect(c.querySelector("[data-door-sum]")!.textContent).toBe(formatPrice(14800n,"sa"));expect(c.querySelector("[data-buy-bar]")!.textContent).toContain(formatPrice(12000n,"sa"));
-  await press(c);expect(sent[1]!.expected_total_minor).toBe(14800);expect(sent[1]!.event_id).not.toBe(sent[0]!.event_id);
+  await press(c);expect(sent[1]!.expected_total_minor).toBe(14800);expect(sent[1]!.event_id).toBe(sent[0]!.event_id);
  });
  it("nothing is sent while a field is missing, and every one is named; a wrong second number stops it too",async()=>{
   const c=await open();fireEvent.click(c.querySelector("[data-submit-order]")!);

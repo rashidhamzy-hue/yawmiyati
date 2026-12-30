@@ -9,7 +9,7 @@ import type { WooOrderCreds } from "./woo-orders.ts";
 
 type Rec = Record<string, unknown>;
 export type TaagerHooks = { ok: boolean; active: number; inactive: number; paused_now: number[]; detail: string };
-export type SiteRead = { skus: string[]; hooks: TaagerHooks };
+export type SiteRead = { skus: string[]; hooks: TaagerHooks; /** The order site finds an order by our number (yawmiyati-orders.php). */ finder: boolean };
 
 const MAX_PAGES = 30; // 3,000 products: far above any store's size today
 function base(creds: WooOrderCreds): URL {
@@ -73,11 +73,18 @@ export async function checkTaagerHooks(creds: WooOrderCreds, f: typeof fetch = f
   return { ok: left === 1, active: left, inactive, paused_now, detail };
 }
 
+/** Is tools/connector/yawmiyati-orders.php on the site, and does it answer? Without it an order is still found, but a second one with the same number is not refused. */
+export async function checkOrderFinder(creds: WooOrderCreds, f: typeof fetch = fetch): Promise<boolean> {
+  const url = new URL("/wp-json/wc-ym/v1/order", base(creds)); url.search = "number=XX-0000000";
+  const res = await f(url, { headers: { authorization: auth(creds), accept: "application/json" }, redirect: "error", signal: AbortSignal.timeout(20000) });
+  return res.ok && (await res.json().catch(() => null) as Rec | null)?.id === null;
+}
+
 /** Both reads. A failed product read throws (nothing is hidden); a failed hook read is reported but the SKUs still count. */
 export async function readOrderSite(creds: WooOrderCreds, f: typeof fetch = fetch): Promise<SiteRead> {
   const skus = await fetchSiteSkus(creds, f);
   const hooks = await checkTaagerHooks(creds, f).catch((e): TaagerHooks => ({ ok: false, active: 0, inactive: 0, paused_now: [], detail: "webhooks could not be read: " + String(e).slice(0, 120) }));
-  return { skus, hooks };
+  return { skus, hooks, finder: await checkOrderFinder(creds, f).catch(() => false) };
 }
 
 /** The "Taager add all" pick list (9 Dec 2026): only the store's products that are NOT yet on its order site. A list of

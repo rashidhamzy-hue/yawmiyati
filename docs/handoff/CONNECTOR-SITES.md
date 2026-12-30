@@ -40,6 +40,10 @@ The addresses are never linked from the storefront, never listed in a sitemap, a
 5. Create the REST key (rule 5) and add the three secrets in Supabase.
 6. Run the check again (the plugin must not have reopened anything).
 
+## The three files of ours
+Workflow "Connector site files (Hostinger)" puts them there: `robots.txt`, `yawmiyati-hidden.php` (hides the site) and `yawmiyati-orders.php` (finds an order by our number and
+refuses to make the same one twice: `ORDER-NEVER-LOST.md`, section 4).
+
 ## The check
 ```
 node scripts/check-connector-hidden.mjs https://ops-sa.yawmiyati.shop

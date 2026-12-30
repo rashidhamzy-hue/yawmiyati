@@ -24,7 +24,7 @@ export type ConnectorOrder = {
 };
 export type Connector = {
   createOrder(market: Market, orderNumber: string, order: ConnectorOrder): Promise<{ id: number }>;
-  /** The order this attempt already made there, or null when it surely made none. Throws when that cannot be known. */
+  /** The order with our own number, or null when it surely is not there. Throws when that cannot be known. */
   findOrder(market: Market, orderNumber: string, eventId: string, placedAt: string): Promise<{ id: number } | null>;
 };
 /** The order site said no (4xx) or was never asked: nothing was made. Every other failure leaves that open. */
@@ -54,7 +54,11 @@ export function connectorOrder(market: Market, orderNumber: string, eventId: str
 }
 
 export type WooCreds = { url: string; key: string; secret: string };
-/** The real connector: one authenticated POST to the market's WooCommerce REST API. */
+const idOf = (v: unknown): number | null => typeof v === "number" && Number.isSafeInteger(v) && v > 0 ? v : null;
+/**
+ * The real connector: one authenticated POST to the market's WooCommerce REST API. tools/connector/yawmiyati-orders.php on the order site finds an order by our
+ * own number and refuses to make the same number twice; both work with any number of orders there. A site without that file is read page by page.
+ */
 export function wooConnector(creds: (m: Market) => WooCreds | null | Promise<WooCreds | null>, f: typeof fetch = fetch): Connector {
   return {
     async createOrder(market, _orderNumber, order) {
@@ -64,19 +68,37 @@ export function wooConnector(creds: (m: Market) => WooCreds | null | Promise<Woo
       if (base.protocol !== "https:") throw new NotMade("connector_insecure");
       const r = await f(new URL("/wp-json/wc/v3/orders", base), { method: "POST", redirect: "error", signal: AbortSignal.timeout(15000),
         headers: { "content-type": "application/json", authorization: "Basic " + btoa(c.key + ":" + c.secret) }, body: JSON.stringify(order) });
+      if (r.status === 409) {
+        const b = await r.json().catch(() => null) as { code?: unknown; data?: { id?: unknown; event?: unknown } } | null, id = idOf(b?.data?.id);
+        // It is there already, from a try whose answer got lost: that order is this order.
+        if (b?.code === "ym_order_exists" && id && order.meta_data.some((m) => m.key === "ym_event_id" && m.value === b.data?.event)) return { id };
+      }
       if (r.status >= 400 && r.status < 500 && r.status !== 408) throw new NotMade("connector_" + r.status);
       if (!r.ok) throw Error("connector_" + r.status);
-      const body = await r.json() as { id?: unknown };
-      if (typeof body.id !== "number" || !Number.isSafeInteger(body.id) || body.id <= 0) throw Error("connector_bad_answer");
-      return { id: body.id };
+      const id = idOf((await r.json() as { id?: unknown }).id);
+      if (!id) throw Error("connector_bad_answer");
+      return { id };
     },
     async findOrder(market, orderNumber, eventId, placedAt) {
-      const c = await creds(market), since = new Date(Date.parse(placedAt) - 5 * 60_000).toISOString();
+      const c = await creds(market);
       if (!c || new URL(c.url).protocol !== "https:") throw Error("connector_missing");
-      for (let page = 1; page <= 3; page++) {
+      const headers = { accept: "application/json", authorization: "Basic " + btoa(c.key + ":" + c.secret) };
+      const ask = new URL("/wp-json/wc-ym/v1/order", c.url); ask.search = new URLSearchParams({ number: orderNumber }).toString();
+      const one = await f(ask, { redirect: "error", signal: AbortSignal.timeout(12000), headers }), said = await one.json().catch(() => null) as { id?: unknown; event?: unknown; code?: unknown } | null;
+      if (one.ok) {
+        if (said?.id === null) return null;
+        const id = idOf(said?.id);
+        if (!id) throw Error("connector_search_bad_answer");
+        // Our number on somebody else's order: nothing is sent and nothing is claimed; the owner is told after two hours.
+        if (said?.event !== eventId) throw Error("connector_search_other_order");
+        return { id };
+      }
+      if (one.status !== 404 || said?.code !== "rest_no_route") throw Error("connector_search_" + one.status);
+      const since = new Date(Date.parse(placedAt) - 5 * 60_000).toISOString();
+      for (let page = 1; page <= 50; page++) {
         const at = new URL("/wp-json/wc/v3/orders", c.url);
         at.search = new URLSearchParams({ after: since, dates_are_gmt: "true", orderby: "date", order: "asc", status: "any", per_page: "100", page: String(page) }).toString();
-        const r = await f(at, { redirect: "error", signal: AbortSignal.timeout(12000), headers: { accept: "application/json", authorization: "Basic " + btoa(c.key + ":" + c.secret) } });
+        const r = await f(at, { redirect: "error", signal: AbortSignal.timeout(12000), headers });
         if (!r.ok) throw Error("connector_search_" + r.status);
         const rows = await r.json() as { id?: unknown; meta_data?: { key?: string; value?: unknown }[] }[];
         if (!Array.isArray(rows)) throw Error("connector_search_bad_answer");

@@ -26,6 +26,9 @@ type Mode = "up" | "down" | "lose_answer" | "slow_down" | "refuses" | "shaky";
 type Woo = { id: number; status: string; billing: Row; meta_data: { key: string; value: string }[]; at: number };
 const site: Record<string, Woo[]> = {}, asked = { made: 0, looked: 0 }; let mode: Mode = "up", searchDown = false, wait = 0, nextId = 1000, seed = 7, clock = 0;
 const chance = () => (seed = (seed * 48271) % 2147483647) / 2147483647, siteNow = () => Date.now() + clock;
+const mark = (o: { meta_data: Woo["meta_data"] }, k: string) => o.meta_data.find((x) => x.key === k)?.value ?? null;
+/** Three sites answer as tools/connector/yawmiyati-orders.php does (scripts/order-site-test.ts proves the file itself on a real WooCommerce); two do not have it. */
+const hasFile = (market: string) => market !== "eg" && market !== "iq";
 const woo = (market: string) => (async (u: URL, i?: RequestInit) => {
   const url = new URL(u), rows = (site[market] ??= []);
   if (wait) await Bun.sleep(wait);
@@ -33,6 +36,8 @@ const woo = (market: string) => (async (u: URL, i?: RequestInit) => {
     asked.made++;
     const dice = chance(), m = mode === "shaky" ? (dice < 0.12 ? "down" : dice < 0.24 ? "lose_answer" : dice < 0.3 ? "slow_down" : "up") : mode;
     if (m === "down") throw Error("network"); if (m === "refuses") return Response.json({}, { status: 400 }); if (m === "slow_down") return new Response("", { status: 503 });
+    const no = mark(JSON.parse(String(i.body)), "ym_order_number"), old = hasFile(market) ? rows.find((o) => mark(o, "ym_order_number") === no) : undefined;
+    if (old) return Response.json({ code: "ym_order_exists", data: { status: 409, id: old.id, event: mark(old, "ym_event_id"), count: 1 } }, { status: 409 });
     const o: Woo = { ...JSON.parse(String(i.body)), id: nextId++, at: siteNow() }; rows.push(o);
     if (m === "lose_answer") throw Error("timeout");
     return Response.json({ id: o.id });
@@ -40,6 +45,10 @@ const woo = (market: string) => (async (u: URL, i?: RequestInit) => {
   asked.looked++;
   if (searchDown || mode === "down") throw Error("network");
   if (mode === "shaky" && chance() < 0.1) return new Response("", { status: 502 });
+  if (url.pathname.endsWith("/wc-ym/v1/order")) {
+    if (!hasFile(market)) return Response.json({ code: "rest_no_route" }, { status: 404 });
+    const o = rows.find((x) => mark(x, "ym_order_number") === url.searchParams.get("number")); return Response.json({ id: o?.id ?? null, event: o ? mark(o, "ym_event_id") : null, count: o ? 1 : 0 });
+  }
   const p = url.searchParams, n = Number(p.get("per_page") ?? 10), page = Number(p.get("page") ?? 1), after = Date.parse(p.get("after") ?? "1970-01-01");
   return Response.json(rows.filter((o) => o.at > after).slice((page - 1) * n, page * n));
 }) as typeof fetch;
@@ -104,6 +113,14 @@ t = performance.now(); await fresh(); mode = "lose_answer"; searchDown = true;
 t = performance.now(); await fresh(); wait = 120;
 { const w = await shopper("sa"), first = press(w); await Bun.sleep(40); const more = await Promise.all([press(w), press(w), first]); const later = await press(w); await settle();
   ok(new Set([...more, later].map((a) => a.body["order_number"])).size === 1 && later.body["status"] === "ok", "reloaded in the middle: one order number", more.map((a) => a.body)); await minutes(20); await onceEach([w], "reloaded in the middle"); say(`3. reload in the middle: 1 parcel (${secs(t)})`); }
+// The page is read again after a lost answer, and the price went up meanwhile: the basket and the phone are the same, so it is still the order she has.
+await fresh(); wait = 0;
+for (const taken of [true, false]) for (const s of STORES) {
+  const dearer = (async (fn: string, a: Record<string, unknown>) => { const r = await rpc(fn, a); if (fn === "order_basket") r.catalog = r.catalog.map((c: Row) => ({ ...c, list_price_minor: Number(c["list_price_minor"]) + 1000, sale_price_minor: null, quantity_offers: [] })); return r; }) as typeof rpc;
+  const w = await shopper(s), before = all().length; if (!taken) mode = "down"; const a = (await press(w)).body as Row; await settle();
+  const b = (await press(w, { rpc: dearer })).body as Row, c = (await press({ ...w, total: -1 }, { rpc: dearer })).body as Row, higher = c["quote"]?.total_minor ?? 0, d = (await press({ ...w, total: higher }, { rpc: dearer })).body as Row; mode = "up"; await settle(); await minutes(20);
+  ok(b["order_number"] === a["order_number"] && higher > w.total && d["order_number"] === a["order_number"] && d["total_minor"] === w.total && all().length === before + 1, `${s}: price changed after a lost answer (${taken ? "it had arrived" : "not arrived yet"}): one order, at the total of the first`, [a["order_number"], b["order_number"], c["status"], higher - w.total, d["status"], d["order_number"], all().length - before]);
+}
 
 // ================================================================ 4. a slow order site never keeps her waiting
 await fresh(); wait = 6000;

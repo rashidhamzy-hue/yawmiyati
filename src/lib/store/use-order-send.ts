@@ -1,8 +1,9 @@
-import {useEffect,useRef,useState} from "react";
+import {useEffect,useState} from "react";
 import type {MarketCode} from "./markets";
 import type {CodErrors,CodForm} from "./cod-checkout";
 import {lineId,type CartLine} from "./shop-cart";
-import {attemptKey,rememberPlacedOrder,submitCodOrder} from "./order-client";
+import {rememberPlacedOrder,submitCodOrder} from "./order-client";
+import {endOrderAttempt,orderAttempt} from "./order-attempt";
 import {prepareRobotCheck,robotToken} from "./robot-check";
 import {ownerAccessToken} from "./owner-session";
 import {orderRegions} from "./delivery-fees";
@@ -39,9 +40,6 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
  const [destination,setDestination]=useState<string>("");
  const [formValid,setFormValid]=useState(false),[form,setFormState]=useState<CodForm|null>(null);
  const [sending,setSending]=useState(false),[notice,setNotice]=useState<string|null>(null),[serverErrors,setServerErrors]=useState<CodErrors>({});
- // One id per order attempt: a double tap or a retry is the same order, and the same id names the analytics event.
- // It stays the same after a lost answer or "try again", and changes with the basket, the phone or the total.
- const attempt=useRef<{id:string;key:string}|null>(null);
  // "Send" is never a dead grey button: pressed with something missing, it names every missing field (25 Dec 2026).
  const [reveal,setReveal]=useState(0);
  // When the server's total differs from the one on screen she is shown the new total and confirms THAT one.
@@ -65,13 +63,15 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
    if(formValid&&!regionChosen)document.querySelector<HTMLSelectElement>("[data-order-region]")?.focus();
    return;
   }
-  const expected=quoteFor(lines,total)?.total_minor??Number(total),key=attemptKey(lines,form.phone,expected);
-  if(attempt.current?.key!==key)attempt.current={id:crypto.randomUUID(),key};
-  const eventId=attempt.current.id;
+  const expected=quoteFor(lines,total)?.total_minor??Number(total);
   setSending(true);setNotice(null);setServerErrors({});
+  // One id per order attempt (order-attempt.ts): a double tap, a retry or a page read again is the same order, and the same id names the
+  // analytics event. It changes with the basket or the phone, and ends with an accepted or a refused order.
+  const eventId=await orderAttempt(market,lines,form.phone,ownerTest);
   const robot=await robotToken("order");
   const answer=await submitCodOrder({robot,market,event_id:eventId,lines,form,destination:regions.length?destination||null:null,expected_total_minor:expected,ownerToken:ownerTest?ownerAccessToken():null});
   setSending(false);
+  if(answer.status==="ok"||answer.status==="refused"||answer.status==="new_attempt")endOrderAttempt(market);
   if(answer.status==="ok"){
    // The shared event id: order_submitted here, and its Meta twin "Purchase" (Pixel + server) carry the same one.
    // An owner test order is not a sale: no order_submitted, so no Purchase reaches PostHog, the Pixel or the server event.
@@ -82,7 +82,6 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
    window.location.assign("/"+market+"/order/"+answer.order_number);
    return;
   }
-  if(answer.status!=="try_again")attempt.current=null;
   const c=chromeCopy(market);
   if(answer.status==="refused")setNotice(copy.orderRefused);
   else if(answer.status==="price_changed"){track("order_price_changed",{market});setRequote({basket:basketKey(lines,total),quote:answer.quote});setNotice(copy.orderPriceChanged+" "+copy.totalAtDoor+": "+formatPrice(BigInt(answer.quote.total_minor),market));}

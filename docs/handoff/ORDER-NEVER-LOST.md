@@ -57,6 +57,20 @@ Proof: `bun scripts/order-never-lost-sim.ts` (about a minute, on every pull requ
 The key is not in the database, so the names are opened by the function `yawmiyati-order-send` with the owner's own session (`owner_order_boxes` decides who is an owner).
 An order without a copy (switch off) is told at once, as before.
 
+## 4. One attempt is one order, also after a reload
+
+- **In the browser** (`src/lib/store/order-attempt.ts`): the attempt id is kept in this tab for a day, until there is an answer. The same basket and phone, sent again after the
+  page was read again, carry the same id, so the server answers with the order it has. Only a fingerprint is written down, never the phone. Another total is still the same
+  attempt: a price that changed after a lost answer gives her the order she has, at the total she confirmed first.
+- **At the order site** (`tools/connector/yawmiyati-orders.php`): `GET /wp-json/wc-ym/v1/order?number=SA-1234567` finds an order by our own number, whatever its age and however
+  many orders are there (bin and cancelled included), and answers only id, attempt and count. "I could not look" is an error, never "it is not here".
+- **The site refuses a second order with the same number** (409 with the id of the first), also when two arrive at the same moment.
+- A site without the file is read page by page (at most 5,000 orders); the nightly step `order_lookup` is red until the file is there.
+- **Put it on a site**: workflow "Connector site files (Hostinger)", then `node scripts/check-connector-hidden.mjs https://ops-<cc>.yawmiyati.shop`. To take it away: delete
+  `wp-content/mu-plugins/yawmiyati-orders.php`.
+- **Proof**: `scripts/local-woo/up.sh <empty folder> hpos` (and `posts`), then `bun scripts/order-site-test.ts`: a real WooCommerce on this machine, 1,000 orders, the 5th is found
+  with one question; eight at the same moment make one order.
+
 ## 9. Undo
 
 One file for each step in `docs/handoff/undo/` (newest first). `scripts/local-db/undo-test.sh` applies every undo and then the migrations again, and compares every function, table, right,

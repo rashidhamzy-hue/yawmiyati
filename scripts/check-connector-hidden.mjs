@@ -40,6 +40,8 @@ async function main(){
   const api=await get("/wp-json/wc/v3/system_status");
   add(restAnswers(api.r.status),"WooCommerce REST API answers (status "+api.r.status+")");
   add(api.r.status!==200,"REST API refuses a request with no key");
+  const finder=await get("/wp-json/wc-ym/v1/order?number=XX-0000000");
+  add(finder.r.status===401||finder.r.status===403,"the order search by our number is there and refuses a request with no key (status "+finder.r.status+")");
  }catch(error){add(false,"site reachable ("+(error instanceof Error?error.message:String(error))+")");}
  for(const [ok,label] of results)console.log((ok?"PASS  ":"FAIL  ")+label);
  process.exit(results.every(([ok])=>ok)?0:1);

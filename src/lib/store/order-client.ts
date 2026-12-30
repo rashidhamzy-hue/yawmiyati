@@ -63,8 +63,8 @@ export type OrderRequest={market:MarketCode;event_id:string;lines:readonly CartL
  ownerToken?:string|null;
  /** The robot check's token (robot-check.ts), when the owner has it on. */
  robot?:string|null};
-/** What makes an attempt the same attempt: its products, its total and the phone. */
-export const attemptKey=(lines:readonly CartLine[],phone:string,total:number)=>JSON.stringify([lines.map(l=>[l.kind==="item"?l.listing_id:l.bundle_id,l.quantity]),toLatinDigits(phone).replace(/\D/g,""),total]);
+/** What makes an attempt the same attempt: its products and the phone. Not the total: a price that changed after a lost answer must not make a second order. */
+export const attemptKey=(lines:readonly CartLine[],phone:string)=>JSON.stringify([lines.map(l=>[l.kind==="item"?l.listing_id:l.bundle_id,l.quantity]),toLatinDigits(phone).replace(/\D/g,"")]);
 export function orderBody(r:OrderRequest):string{
  const a=getAttribution(),touch=(t:typeof a.first)=>t?{source:t.source,medium:t.medium,campaign:t.campaign,content:t.content,click_ids:t.click_ids}:null;
  return JSON.stringify({market:r.market,event_id:r.event_id,destination:r.destination,expected_total_minor:r.expected_total_minor,

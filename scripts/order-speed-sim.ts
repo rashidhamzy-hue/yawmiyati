@@ -97,6 +97,7 @@ type Order = { id: string; lines: Row[]; phone: string; at: string; total: numbe
 let made: { id: number; event: string; number: string; market: string }[] = [], losing = 0;
 const meta = (o: Row, k: string) => o["meta_data"].find((x: Row) => x["key"] === k)?.["value"];
 const site = (m: string) => (async (u: URL, i?: RequestInit) => { await Bun.sleep(300); // a WooCommerce site answers in some tenths of a second
+  if (String(u).includes("/wc-ym/")) { const n = new URL(u).searchParams.get("number"), x = made.find((y) => y.market === m && y.number === n); return Response.json({ id: x?.id ?? null, event: x?.event ?? null, count: x ? 1 : 0 }); } // as tools/connector/yawmiyati-orders.php
   if (i?.method !== "POST") return Response.json(made.filter((x) => x.market === m).map((x) => ({ id: x.id, meta_data: [{ key: "ym_event_id", value: x.event }, { key: "ym_order_number", value: x.number }] })).slice(-100));
   const o = JSON.parse(String(i.body)); made.push({ id: 500000 + made.length, event: meta(o, "ym_event_id"), number: meta(o, "ym_order_number"), market: m }); const id = made.at(-1)!.id;
   if (losing > 0 && id % 10 === 0) { losing--; throw Error("the answer was lost"); } return Response.json({ id }); }) as unknown as typeof fetch;
