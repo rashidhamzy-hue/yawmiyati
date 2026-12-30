@@ -10,8 +10,9 @@ const VERIFY = "https://challenges.cloudflare.com/turnstile/v0/siteverify";
 export async function checkRobot(token: unknown, d: { secret: string | null; action: RobotAction; hosts: readonly string[]; address?: string; fetch?: typeof fetch }): Promise<RobotState> {
   if (!d.secret) return "unavailable";
   if (typeof token !== "string" || !token || token.length > 2048) return "missing";
+  // An order is answered within about two seconds: Cloudflare gets one and a half of them, and no answer is no sign.
   try {
-    const r = await (d.fetch ?? fetch)(VERIFY, { method: "POST", redirect: "error", signal: AbortSignal.timeout(4000), headers: { "content-type": "application/x-www-form-urlencoded" },
+    const r = await (d.fetch ?? fetch)(VERIFY, { method: "POST", redirect: "error", signal: AbortSignal.timeout(d.action === "order" ? 1500 : 4000), headers: { "content-type": "application/x-www-form-urlencoded" },
       body: new URLSearchParams({ secret: d.secret, response: token, ...(d.address ? { remoteip: d.address } : {}) }) });
     if (!r.ok) return "unavailable";
     const a = await r.json() as { success?: unknown; action?: unknown; hostname?: unknown; "error-codes"?: unknown };

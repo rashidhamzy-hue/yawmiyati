@@ -20,6 +20,9 @@ import { submitOrder } from "../_shared/order/submit.ts";
 import { lookupOrderStatus } from "../_shared/order/status-lookup.ts";
 import { wooConnector } from "../_shared/order/woo-order.ts";
 
+// Supabase keeps the function alive for this work after the answer has gone out.
+declare const EdgeRuntime: { waitUntil(work: Promise<unknown>): void } | undefined;
+const later = typeof EdgeRuntime === "undefined" ? undefined : (work: Promise<unknown>) => EdgeRuntime.waitUntil(work);
 const DEFAULT_ORIGINS = [BRAND_ORIGIN, "https://" + BRAND_WWW_HOST, "https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev"];
 const MAX_BODY = 8000;
 const hits = new Map<string, number[]>();
@@ -73,7 +76,7 @@ Deno.serve(async (req) => {
     return who && who.owner === true && who.market === m && typeof who.user_id === "string" && /^[0-9a-f-]{36}$/i.test(who.user_id) ? who.user_id : null;
   } : undefined;
   try {
-    const result = await submitOrder(input, { rpc, connector, hashKey: key.length >= 32 ? key : null, copyKey: sealingKey(Deno.env.get("ORDER_COPY_KEY")), caller, address, ownerOf,
+    const result = await submitOrder(input, { rpc, connector, hashKey: key.length >= 32 ? key : null, copyKey: sealingKey(Deno.env.get("ORDER_COPY_KEY")), ...(later ? { later } : {}), caller, address, ownerOf,
       robot: { secret: Deno.env.get("TURNSTILE_SECRET_KEY") || null, hosts: list.map((o) => new URL(o).hostname) } });
     return json(result.body, result.http);
   } catch { return json({ status: "try_again", reason: "unavailable" }, 503); }
