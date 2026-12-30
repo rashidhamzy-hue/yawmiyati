@@ -85,6 +85,11 @@ const shared={
   ["الحماية من البرامج الآلية","قد يعمل عند إرسال الطلب أو الرسالة فحص خفيّ من شركة كلاودفلير، يفرّق بين الأشخاص والبرامج الآلية من بيانات الاتصال والمتصفّح. لا نرسل إليه الاسم أو الرقم أو العنوان."],
   ["روابط خارجية","تنقلك بعض الروابط إلى خدمات خارجية لها سياسات خصوصية مستقلة."],
  ] as readonly Pair[],
+ // Drawn only when src/lib/store/seller.ts is switched on with the real number of days and the real countries (30 Dec 2026: off).
+ privacyKeptTitle:"مدة حفظ بيانات الطلب ومكانها",
+ privacyKeptDays:(count:number)=>"نحتفظ باسم مَن يستلم الطلب ورقمه وعنوانه في نظام الطلبات مدة "+counted(count,NOUNS.day,true)+" بعد انتهاء الطلب، ثم نحذفها منه.",
+ privacyKeptIn:(names:string)=>"وتُحفظ بيانات الطلب على خوادم في: "+names+".",
+ sellerTitle:"البائع ووسيلة التواصل",
  robotPrivacyLink:"خصوصية هذا الفحص لدى كلاودفلير",
  termsTitle:"شروط استخدام الموقع",termsIntro:`ما تحتاج إلى معرفته عن المنتجات والأسعار والطلبات في ${B}.`,termsEyebrow:"تفاصيل الاستخدام",
  termsNote:"راجع وصف كل منتج ومعلوماته قبل إرسال الطلب. حقوقك بصفتك مستهلكًا محفوظة.",
