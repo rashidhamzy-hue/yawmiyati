@@ -27,7 +27,7 @@ export function marketUrl(market:MarketCode,suffix=""):string{
 }
 
 /** Path suffixes that exist identically in all five stores. */
-export const SHARED_INFO_TOPICS=["help","privacy","terms","shipping-returns"] as const;
+export const SHARED_INFO_TOPICS=["about","help","privacy","terms","shipping-returns"] as const;
 
 type HeadLink={rel:string;href:string;hrefLang?:string};
 

@@ -82,7 +82,7 @@ function derivedPage(store,slug){
   images:!wholeCatalog(store)&&r.image?[{id:r.image,alt:r.title}]:[0,1,2].map(i=>({id:localId(r.slug+":"+i),alt:r.title})),
   sale:r.sale_price_minor?{price_minor:r.sale_price_minor,ends_at:soon(),was_price_minor:r.was_price_minor??null}:null,
   quantity_offers:r.offer?[{quantity:2,price_minor:round(price*1.8)},{quantity:3,price_minor:round(price*2.5)}]:[],
-  page:{...t.page,title:r.title,seo:{...t.page.seo,title:r.title.slice(0,60)}}};
+  page:{...t.page,title:r.title,seo:{...t.page.seo,title:r.title.slice(0,60),description:`${r.title}: ${t.page.seo.description}`.slice(0,150)}}};
 }
 function derivedDetail(store,slug){
  const r=anyRow(store,slug),t=template(store,"public_catalog_detail");

@@ -207,7 +207,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   until the payout rate is proven; a price moves at most 5% a night and one thing changes per product at a time. After any change run `bun scripts/smart-pricing-sim.ts`.
 - **Late sync (owner, 28 Dec 2026)**: after 24 hours in Iraq and 48 elsewhere ads pause, new ad tests are refused and products nearly out are hidden (`few_left_old_sync`); after 72 hours ordering stops
   (`order_checkout_state` answers why "sync") and the pages stay. `store_sync_step(store)` is the one place that decides.
-- A feed's product id is the slug, the same id every event sends (`tracking-feeds.test.ts`). Session recording stays off.
+- A feed's product id is `feedId(slug)` (`src/lib/analytics/feed-id.ts`: the slug, shortened over 50 characters because Google refuses more), the same id every event sends (`tracking-feeds.test.ts`). Each platform's own words are in `endpoints.ts`; Meta and TikTok get JPEG pictures from `/media/j/`.
+- **What a search engine reads (30 Dec 2026)**: titles and descriptions follow one pattern (`src/lib/seo/page-words.ts`, search words in `docs/handoff/SEARCH-KEYWORDS.md`); no price promise in either. After any change to pages, links, sitemap or structured data run `EDGE_TOOLS=<folder with wrangler> node scripts/search-check.mjs` (CI job `brand-rename`): every sitemap page within three clicks of the home, structured data only of what the page shows. Session recording stays off.
 - Honest wording only: no invented urgency, savings, ratings or reviews; a crossed-out price only if really charged.
 
 **Engineering**

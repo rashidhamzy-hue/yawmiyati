@@ -46,6 +46,30 @@ export function productMediaPath(id:string,size?:ProductMediaSize){
 }
 
 /**
+ * The address of a picture for a platform that reads only JPEG and PNG (Meta and TikTok product lists). A studio picture is a
+ * JPEG already and keeps its address; a supplier picture is `/media/j/<id>.jpg`, converted once by feed-picture.server.ts.
+ */
+export const productFeedPicture=(id:string)=>STUDIO_MEDIA_ID.test(id)?productMediaPath(id):isProductMediaId(id)?`/media/j/${id}.jpg`:productMediaPath(id);
+/** `toJpeg`: the converter, handed in by the Worker (server.ts) so that no page a visitor loads ever carries it. */
+export type ToJpeg=(webp:ArrayBuffer)=>Promise<ArrayBuffer>;
+async function handleFeedPicture(request:Request,url:URL,upstream:typeof fetch,store:{bucket:MediaBucket|null;ctx?:MediaContext;toJpeg?:ToJpeg}):Promise<Response>{
+ if(request.method!=="GET"&&request.method!=="HEAD")return new Response(null,{status:405});
+ const id=/^\/media\/j\/([^/]+)\.jpg$/.exec(url.pathname)?.[1];
+ if(url.search||!id||!SUPPLIER_PICTURE_ID.test(id))return new Response("Not found",{status:404});
+ const got=await readThrough(store.bucket,`product/${id}.jpeg`,async()=>{
+  const res=await upstream(source(id),{headers:{accept:"image/jpeg,image/png,image/*;q=0.8"},redirect:"manual",cf:{cacheEverything:true,cacheTtl:2592000}} as RequestInit);
+  if(res.status===404||res.status===403||(res.status>=300&&res.status<400))return null;
+  if(!res.ok||!(res.headers.get("content-type")??"").startsWith("image/webp"))return res;
+  if(!store.toJpeg)throw Error("no converter");
+  const bytes=await store.toJpeg(await res.arrayBuffer());
+  return new Response(bytes,{headers:{"content-type":"image/jpeg","content-length":String(bytes.byteLength)}});
+ },store.ctx);
+ if(got.status==="missing")return new Response("Not found",{status:404});
+ if(got.status==="error")return new Response(null,{status:502});
+ return new Response(request.method==="HEAD"?null:got.body,{status:200,headers:{"content-type":got.type,"cache-control":"public, max-age=2592000, immutable","x-content-type-options":"nosniff",...(got.length?{"content-length":String(got.length)}:{})}});
+}
+
+/**
  * Sharp tiles: the 360 px card file only where the tile really is that small on screen; anywhere larger (desktop
  * grids, phones with dense screens) the browser takes the full picture. The 360 file upscaled looked pixelated.
  *
@@ -145,9 +169,10 @@ async function handleProductVideo(request:Request,url:URL,upstream:typeof fetch,
  return new Response(request.method==="HEAD"?null:res.body,{status:res.status,headers});
 }
 
-export async function handleProductMedia(request:Request,upstream:typeof fetch=fetch,store:{bucket:MediaBucket|null;ctx?:MediaContext}={bucket:null}):Promise<Response|null>{
+export async function handleProductMedia(request:Request,upstream:typeof fetch=fetch,store:{bucket:MediaBucket|null;ctx?:MediaContext;toJpeg?:ToJpeg}={bucket:null}):Promise<Response|null>{
  const url=new URL(request.url);
  if(url.pathname.startsWith("/media/v/"))return handleProductVideo(request,url,upstream,store);
+ if(url.pathname.startsWith("/media/j/"))return handleFeedPicture(request,url,upstream,store);
  if(!url.pathname.startsWith("/media/p/"))return null;
  if(request.method!=="GET"&&request.method!=="HEAD")return new Response(null,{status:405});
  const target=productUpstream(url);

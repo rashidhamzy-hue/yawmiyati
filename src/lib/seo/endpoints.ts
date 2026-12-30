@@ -18,11 +18,14 @@ import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {SEO_EDITORIAL_SLUGS,planCategorySeo} from "@/lib/store/seo-planning";
 import {fetchPublicCatalog,type PublicListing} from "@/lib/store/public-catalog";
 import {readStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
+import {isFeatured} from "@/lib/store/featured";
 import {listedSections,sectionCounts} from "@/lib/store/sections";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
-import {productMediaPath} from "@/lib/store/product-media";
+import {productFeedPicture,productMediaPath} from "@/lib/store/product-media";
 import {shopCopy} from "@/lib/store/shop-copy";
-import {commerceFacts} from "./commerce-facts";
+import {GOOGLE_CATEGORY,commerceFacts} from "./commerce-facts";
+import {feedId} from "@/lib/analytics/feed-id";
+import {PRICE_PROMISE,clip,listOf,setNameFor} from "./page-words";
 import {ssrPublicRequest} from "@/lib/store/ssr-public-request";
 import {workerSafeFetch} from "./route-head";
 import {fetchPolicyFacts,policySentences,type PolicyFacts} from "@/lib/store/policy-facts";
@@ -97,9 +100,10 @@ function alternates(suffix:string):string{
 }
 
 /** Slugs of the owner-approved sets on sale in a market (the offers page lists them). */
-export type SetReader=(market:MarketCode)=>Promise<string[]>;
+/** A set by its slug, or whole: a whole one is listed only while every product in it is on sale (its page shows nothing otherwise). */
+export type SetReader=(market:MarketCode)=>Promise<(string|StoreBundle)[]>;
 const SET_SLUG=/^[a-z0-9][a-z0-9_-]{0,139}$/;
-const defaultSets:SetReader=async market=>(await readStoreOffers(market,seoRequest())).bundles.map(b=>b.slug);
+const defaultSets:SetReader=async market=>(await readStoreOffers(market,seoRequest())).bundles;
 /** The store's live free-delivery amount in minor units, or null while it has none. */
 export type FreeFromReader=(market:MarketCode)=>Promise<number|null>;
 const defaultFreeFrom:FreeFromReader=async market=>(await readStoreOffers(market,seoRequest())).free_delivery?.threshold_minor??null;
@@ -107,9 +111,17 @@ const defaultFreeFrom:FreeFromReader=async market=>(await readStoreOffers(market
 export type FeedSetReader=(market:MarketCode)=>Promise<StoreBundle[]>;
 const defaultFeedSets:FeedSetReader=async market=>(await readStoreOffers(market,seoRequest())).bundles;
 /** Throws CatalogUnavailable when the read fails (a store without sets answers an empty list). */
-async function releasedSets(read:SetReader,market:MarketCode):Promise<string[]>{
- let slugs:string[];
- try{slugs=await read(market);}catch{throw new CatalogUnavailable(market,"sets");}
+async function releasedSets(read:SetReader,market:MarketCode,reading:Promise<readonly PublicListing[]>):Promise<string[]>{
+ let sets:(string|StoreBundle)[];
+ try{sets=await read(market);}catch{throw new CatalogUnavailable(market,"sets");}
+ const byId=new Map((await reading).map(r=>[r.listing_id,r]));
+ // The same rule as the offers page (StoreOffersPage.tsx, promotedSets): every piece on sale, cheaper than its pieces, built around a promoted product.
+ const slugs=sets.flatMap(s=>{
+  if(typeof s==="string")return [s];
+  const parts=s.items.map(i=>({row:byId.get(i.listing_id),quantity:i.quantity}));
+  if(!parts.length||parts.some(p=>!p.row)||!isFeatured(parts[0]!.row!))return [];
+  return parts.reduce((n,p)=>n+BigInt(p.row!.price_minor)*BigInt(p.quantity),0n)>BigInt(s.price_minor)?[s.slug]:[];
+ });
  return [...new Set(slugs)].filter(slug=>SET_SLUG.test(slug)&&!slug.startsWith("sim-")&&!slug.includes("demo"));
 }
 
@@ -131,12 +143,14 @@ export function sitemapIndexXml():string{
 export async function marketSitemapXml(market:MarketCode,read:CatalogReader=defaultCatalog,readSets:SetReader=defaultSets):Promise<string>{
  const url=(loc:string,extra="")=>`<url><loc>${xmlEscape(loc)}</loc>${extra}</url>`;
  const root=market===DEFAULT_MARKET?[url(SITE_ORIGIN+"/",alternates(""))]:[];
- const [rows,sets]=await Promise.all([released(read,market),releasedSets(readSets,market)]);
+ const reading=released(read,market),[rows,sets]=await Promise.all([reading,releasedSets(readSets,market,reading)]);
  const shared=sharedSuffixes(listedSectionSlugs(market,rows)).map(suffix=>url(marketUrl(market,suffix),alternates(suffix)));
- const products=rows.map(row=>url(marketUrl(market,productSuffix(row.slug)!),row.updated_at?`<lastmod>${xmlEscape(row.updated_at)}</lastmod>`:""));
+ const products=rows.map(row=>url(marketUrl(market,productSuffix(row.slug)!),(row.updated_at?`<lastmod>${xmlEscape(row.updated_at)}</lastmod>`:"")+
+  // The product's own main picture, the one its page and its structured data show first. A product without one names none.
+  (row.image?`<image:image><image:loc>${xmlEscape(SITE_ORIGIN+productMediaPath(row.image))}</image:loc></image:image>`:"")));
  // The offers page exists in every store (its head carries the same alternates: sharedPageLinks); a set is this store's own.
  const offers=sets.length?[url(marketUrl(market,"/offers"),alternates("/offers")),...sets.map(slug=>url(marketUrl(market,"/set/"+slug)))]:[];
- return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">`+
+ return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">`+
   root.join("")+shared.join("")+products.join("")+offers.join("")+`</urlset>\n`;
 }
 
@@ -158,6 +172,7 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
   const id=marketIdentity[market],copy=customerServiceCopy[market],facts=commerceFacts[market];
   lines.push(`## ${id.name} store (${markets[market].locale}, ${markets[market].currency})`,"",
    `- [Store home](${marketUrl(market)}): ${brandStore(id.name)}`,
+   `- [About the store](${marketUrl(market,"/info/about")}): what it sells, how an order works and how product pages are written`,
    `- [Payment, delivery and returns](${marketUrl(market,"/info/shipping-returns")}): ${copy.shippingIntro}`,
    `- Delivery fee: ${copy.shipping}`,
    `- Delivery time: ${copy.delivery}`,
@@ -169,11 +184,11 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
   const products=await released(read,market);
   for(const slug of listedSectionSlugs(market,products)){
    const page=planCategorySeo(market,slug);
-   if(page)lines.push(`- [${page.title.split(" | ")[0]}](${marketUrl(market,"/c/"+slug)})`);
+   if(page)lines.push(`- [${shopCopy(market).sectionNames[slug]??slug}](${marketUrl(market,"/c/"+slug)})`);
   }
   if(products.length){
-   lines.push("","### Products ("+id.name+")","");
-   for(const row of products.slice(0,200))lines.push(`- [${row.title.replace(/[[\]]/g,"")}](${marketUrl(market,productSuffix(row.slug)!)}): ${displayPrice(row,market)}`);
+   lines.push("","### Products ("+id.name+")","",products.length>LLMS_PRODUCTS?`The first ${LLMS_PRODUCTS} of ${products.length} products. All of them: ${SITE_ORIGIN}/sitemaps/${market}.xml`:`All ${products.length} products on sale.`,"");
+   for(const row of products.slice(0,LLMS_PRODUCTS))lines.push(`- [${row.title.replace(/[[\]]/g,"")}](${marketUrl(market,productSuffix(row.slug)!)}): ${displayPrice(row,market)}`);
   }
   lines.push("");
  }
@@ -184,37 +199,61 @@ export async function llmsTxt(read:CatalogReader=defaultCatalog):Promise<string>
  return lines.join("\n");
 }
 
+/** How many products of a store the summary file names; it says so, and where the rest are. */
+const LLMS_PRODUCTS=200;
+/** The four platforms that read a product list. Each has its own word for the same fact (their public rules, read 30 Dec 2026). */
+export type FeedPlatform="google"|"snapchat"|"tiktok"|"meta";
+const IN_STOCK:Record<FeedPlatform,string>={google:"in_stock",meta:"in stock",tiktok:"in stock",snapchat:"in stock"};
+/** Google and Snapchat read our pictures as they are; Meta and TikTok take only JPEG and PNG, and the supplier's files are WebP. */
+const feedPicture=(platform:FeedPlatform,id:string)=>SITE_ORIGIN+(platform==="meta"||platform==="tiktok"?productFeedPicture(id):productMediaPath(id));
+/** Delivery: Google and Snapchat read fields, Meta and TikTok one line (country, region, service, price; TikTok names the service last). */
+function feedShipping(platform:FeedPlatform,country:string,price:string):string{
+ if(platform==="meta")return `<g:shipping>${country}:::${price}</g:shipping>`;
+ if(platform==="tiktok")return `<g:shipping>${country}:::${price}:</g:shipping>`;
+ return `<g:shipping><g:country>${country}</g:country><g:price>${price}</g:price></g:shipping>`;
+}
+/** A date and time to the minute, as Google and Meta write it. */
+const minuteOf=(iso:string)=>new Date(iso).toISOString().slice(0,16)+"+0000";
+/** Snapchat counts at most ten kinds in one list and the store has eleven sections: the men's shelf goes with beauty and care there. */
+const feedSection=(platform:FeedPlatform,section:string|undefined)=>platform==="snapchat"&&section==="grooming"?"beauty":section;
+/** A set's title is cut at a word: a stored one can end in «في» or «مع», and every platform asks for a title that ends. */
+const feedTitle=(title:string)=>clip(title.replace(/\s+/g," ").trim(),150);
 /** One feed item, or null when the product has no picture of its own yet (a feed never carries a placeholder). */
-function feedItem(market:MarketCode,row:PublicListing,freeFrom:number|null):string|null{
+function feedItem(platform:FeedPlatform,market:MarketCode,row:PublicListing,freeFrom:number|null):string|null{
  if(!row.image)return null;
  const facts=commerceFacts[market],currency=markets[market].currency,digits=markets[market].minorDigits;
  const url=marketUrl(market,productSuffix(row.slug)!),on=deliveredOn(market),price=(minor:string)=>`${minorToDecimal(String(shownMinor(market,minor)),digits)} ${currency}`;
- const section=row.approved_category_slugs?.[0],sectionName=section?shopCopy(market).sectionNames[section]:undefined;
+ const section=feedSection(platform,row.approved_category_slugs?.[0]),sectionName=section?shopCopy(market).sectionNames[section]:undefined;
  // What an order of this alone pays for delivery: the page's and the cart's own rule (0 with delivery inside the price).
  const fee=on?0:deliveryCharge(market,Number(row.price_minor),freeFrom).fee_minor;
- const shipping=`<g:shipping><g:country>${facts.countryCode}</g:country><g:price>${fee?minorToDecimal(String(fee),digits):"0"} ${currency}</g:price></g:shipping>`;
+ const shipping=feedShipping(platform,facts.countryCode,(fee?minorToDecimal(String(fee),digits):"0")+" "+currency);
  // The feed carries the very figure the product page shows (delivery inside it while the store's switch is on; then no usual price beside it).
  // An owner-approved time-limited price: list price as the price, the offer as sale price, with its real end date.
- const sale=row.sale&&!on?`<g:price>${price(row.sale.list_price_minor)}</g:price><g:sale_price>${price(row.price_minor)}</g:sale_price><g:sale_price_effective_date>${new Date().toISOString().slice(0,10)}T00:00:00Z/${row.sale.ends_at}</g:sale_price_effective_date>`
+ const sale=row.sale&&!on?`<g:price>${price(row.sale.list_price_minor)}</g:price><g:sale_price>${price(row.price_minor)}</g:sale_price><g:sale_price_effective_date>${minuteOf(new Date().toISOString().slice(0,10)+"T00:00:00Z")}/${minuteOf(row.sale.ends_at)}</g:sale_price_effective_date>`
   :`<g:price>${price(row.price_minor)}</g:price>`;
  // No brand unless the product page confirmed the maker (verified-brand.ts); the store's name is never a brand.
  const brand=verifiedBrand(row);
- return `<item><g:id>${xmlEscape(row.slug)}</g:id><title>${xmlEscape(row.title.trim().slice(0,150))}</title>`+
-  `<description>${xmlEscape(row.title.trim())}</description><link>${xmlEscape(url)}</link>`+
-  `<g:image_link>${xmlEscape(SITE_ORIGIN+productMediaPath(row.image))}</g:image_link>`+sale+
-  `<g:availability>in_stock</g:availability><g:condition>new</g:condition>${brand?`<g:brand>${xmlEscape(brand)}</g:brand>`:""}<g:identifier_exists>no</g:identifier_exists>`+
-  (sectionName?`<g:product_type>${xmlEscape(sectionName)}</g:product_type>`:"")+
+ const id=xmlEscape(feedId(row.slug)),title=feedTitle(row.title);
+ // The list has no page text (the catalogue's answer holds none: written down for a database session), so the description says the name and the kind.
+ return `<item><g:id>${id}</g:id>${platform==="tiktok"?`<g:sku_id>${id}</g:sku_id>`:""}<title>${xmlEscape(title)}</title>`+
+  `<description>${xmlEscape(sectionName?title+". القسم: "+sectionName+".":title)}</description><link>${xmlEscape(url)}</link>`+
+  `<g:image_link>${xmlEscape(feedPicture(platform,row.image))}</g:image_link>`+sale+
+  `<g:availability>${IN_STOCK[platform]}</g:availability><g:condition>new</g:condition>${brand?`<g:brand>${xmlEscape(brand)}</g:brand>`:"<g:identifier_exists>no</g:identifier_exists>"}`+
+  (sectionName?`<g:product_type>${xmlEscape(sectionName)}</g:product_type>`:"")+(section&&GOOGLE_CATEGORY[section]?`<g:google_product_category>${GOOGLE_CATEGORY[section]}</g:google_product_category>`:"")+
   (row.kind==="bundle"?`<g:is_bundle>yes</g:is_bundle>`:"")+shipping+`</item>`;
 }
 /** A set as the offers page sells it: only while every product in it is on sale and it costs less than its parts (StoreOffersPage `resolveSets`). */
-function setItem(market:MarketCode,set:StoreBundle,rows:readonly PublicListing[],freeFrom:number|null):string|null{
+function setItem(platform:FeedPlatform,market:MarketCode,set:StoreBundle,rows:readonly PublicListing[],freeFrom:number|null):string|null{
  const parts=set.items.flatMap(i=>{const row=rows.find(r=>r.listing_id===i.listing_id);return row?[{row,quantity:i.quantity}]:[];}),image=parts[0]?.row.image;
  if(!image||parts.length!==set.items.length||!SET_SLUG.test(set.slug)||set.slug.startsWith("sim-")||set.slug.includes("demo")||parts.reduce((s,p)=>s+Number(p.row.price_minor)*p.quantity,0)<=set.price_minor)return null;
  const digits=markets[market].minorDigits,currency=markets[market].currency,money=(minor:number)=>minorToDecimal(String(minor),digits)+" "+currency;
  const fee=deliveredOn(market)?0:deliveryCharge(market,set.price_minor,freeFrom).fee_minor;
- return `<item><g:id>${xmlEscape(set.slug)}</g:id><title>${xmlEscape(set.title.slice(0,150))}</title><description>${xmlEscape(set.tagline??set.title)}</description><link>${xmlEscape(marketUrl(market,"/set/"+set.slug))}</link>`+
-  `<g:image_link>${xmlEscape(SITE_ORIGIN+productMediaPath(image))}</g:image_link><g:price>${money(Number(shownMinor(market,set.price_minor)))}</g:price><g:availability>in_stock</g:availability><g:condition>new</g:condition>`+
-  `<g:identifier_exists>no</g:identifier_exists><g:is_bundle>yes</g:is_bundle><g:shipping><g:country>${commerceFacts[market].countryCode}</g:country><g:price>${fee?money(fee):"0 "+currency}</g:price></g:shipping></item>`;
+ const id=xmlEscape(feedId(set.slug)),section=feedSection(platform,parts[0]!.row.approved_category_slugs?.[0]),sectionName=section?shopCopy(market).sectionNames[section]:undefined;
+ // What is in the set, piece by piece: a list must describe the whole of what is sold, and its picture shows the first piece.
+ const holds=metaCopy(market).setHolds(listOf(parts.map(p=>p.row.title))),line=set.tagline&&!PRICE_PROMISE.test(set.tagline)?set.tagline.trim()+" "+holds:holds;
+ return `<item><g:id>${id}</g:id>${platform==="tiktok"?`<g:sku_id>${id}</g:sku_id>`:""}<title>${xmlEscape(feedTitle(setNameFor(market,set,parts.map(p=>p.row.title),140)))}</title><description>${xmlEscape(line)}</description><link>${xmlEscape(marketUrl(market,"/set/"+set.slug))}</link>`+
+  `<g:image_link>${xmlEscape(feedPicture(platform,image))}</g:image_link><g:price>${money(Number(shownMinor(market,set.price_minor)))}</g:price><g:availability>${IN_STOCK[platform]}</g:availability><g:condition>new</g:condition>`+
+  `<g:identifier_exists>no</g:identifier_exists><g:is_bundle>yes</g:is_bundle>${sectionName?`<g:product_type>${xmlEscape(sectionName)}</g:product_type>`:""}${section&&GOOGLE_CATEGORY[section]?`<g:google_product_category>${GOOGLE_CATEGORY[section]}</g:google_product_category>`:""}${feedShipping(platform,commerceFacts[market].countryCode,fee?money(fee):"0 "+currency)}</item>`;
 }
 /**
  * One catalogue file per store, the same products and the same figures for every platform. The public catalogue holds only
@@ -222,12 +261,12 @@ function setItem(market:MarketCode,set:StoreBundle,rows:readonly PublicListing[]
  * exactly the content id every Pixel, server event and Google Analytics sends (`ads-event.ts`), so a platform can match an
  * event to a product. src/test/tracking-feeds.test.ts compares the two.
  */
-async function feedXml(market:MarketCode,read:CatalogReader,readFree:FreeFromReader,readFeedSets:FeedSetReader):Promise<string>{
+async function feedXml(platform:FeedPlatform,market:MarketCode,read:CatalogReader,readFree:FreeFromReader,readFeedSets:FeedSetReader):Promise<string>{
  const id=marketIdentity[market];
  // The store's live free-delivery amount. A failed read is a failed file (503): the feed never states a fee the cart does not charge.
  const failed=()=>{throw new CatalogUnavailable(market,"offers");};
  const [rows,freeFrom,sets]=await Promise.all([released(read,market),readFree(market).catch(failed),readFeedSets(market).catch(failed)]);
- const items=[...rows.map(row=>feedItem(market,row,freeFrom)),...sets.map(set=>setItem(market,set,rows,freeFrom))].filter(Boolean);
+ const items=[...rows.map(row=>feedItem(platform,market,row,freeFrom)),...sets.map(set=>setItem(platform,market,set,rows,freeFrom))].filter(Boolean);
  return `<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel>`+
   `<title>${xmlEscape(brandStore(id.name))}</title><link>${marketUrl(market)}</link>`+
   `<description>${xmlEscape(metaCopy(market).feedDescription)}</description>`+items.join("")+`</channel></rss>\n`;
@@ -238,14 +277,14 @@ async function feedXml(market:MarketCode,read:CatalogReader,readFree:FreeFromRea
  * "sa-" + slug): no product had been submitted to Google yet, and one id has to serve the feed and the events.
  */
 export async function merchantFeedXml(market:MarketCode,read:CatalogReader=defaultCatalog,readFree:FreeFromReader=defaultFreeFrom,readFeedSets:FeedSetReader=defaultFeedSets):Promise<string>{
- return feedXml(market,read,readFree,readFeedSets);
+ return feedXml("google",market,read,readFree,readFeedSets);
 }
 /**
  * Meta catalogue feed (one catalogue per market) for dynamic and retargeting ads. The item id is the product slug:
  * exactly the content id the Pixel and the Conversions API send, so Meta can match an event to a catalogue item.
  */
 export async function metaFeedXml(market:MarketCode,read:CatalogReader=defaultCatalog,readFree:FreeFromReader=defaultFreeFrom,readFeedSets:FeedSetReader=defaultFeedSets):Promise<string>{
- return feedXml(market,read,readFree,readFeedSets);
+ return feedXml("meta",market,read,readFree,readFeedSets);
 }
 /** Snapchat and TikTok read the same Google-style file (RSS 2.0 with the g: fields). Each has its own address and its own switch. */
 export const snapchatFeedXml=metaFeedXml,tiktokFeedXml=metaFeedXml;
@@ -276,7 +315,7 @@ export function storeFacts(market:MarketCode,policy:PolicyFacts|null=null){
  return {market,country:BRAIN_MARKETS[market].countryName,country_ar:id.name,currency:markets[market].currency,minor_digits:markets[market].minorDigits,locale:markets[market].locale,
   dialect:BRAIN_MARKETS[market].dialect,payment:copy.payment,shipping:copy.shipping,delivery:copy.delivery,returns:copy.returns,
   confirmation_call:standardAssistantCopy.callAnswer,tracking:copy.tracking,human:null,
-  sections:SEO_EDITORIAL_SLUGS.map(slug=>({slug,name:planCategorySeo(market,slug)?.title.split(" | ")[0]??slug})),
+  sections:SEO_EDITORIAL_SLUGS.map(slug=>({slug,name:shopCopy(market).sectionNames[slug]??slug})),
   help:marketUrl(market,"/info/help"),policies:marketUrl(market,"/info/shipping-returns"),
   // The assistant's own words for WhatsApp, from the same market dictionary (the WhatsApp adapter reads them here).
   assistant:(a=>({greeting:a.waGreeting,which_country:a.waWhichCountry,order_ask:a.waOrderAsk,order_not_found:a.waOrderNotFound,
@@ -310,7 +349,7 @@ async function seoResponse(request:Request,read:CatalogReader,readSets:SetReader
   // Not known is "try again", never "this feed does not exist": a platform drops a catalogue whose feed is gone.
   if(!on)return unavailable();
   if(!on[FEED[feed[1] as keyof typeof FEED]])return new Response("this feed is switched off\n",{status:404,headers:{"content-type":"text/plain; charset=utf-8","cache-control":"no-store"}});
-  return text(await feedXml(feed[2] as MarketCode,read,readFree,readFeedSets),"application/xml");
+  return text(await feedXml(feed[1] as FeedPlatform,feed[2] as MarketCode,read,readFree,readFeedSets),"application/xml");
  }
  const meta=/^\/feeds\/meta-(sa|ae|om|eg|iq)\.xml$/.exec(path);
  if(meta)return text(await metaFeedXml(meta[1] as MarketCode,read,readFree,readFeedSets),"application/xml");

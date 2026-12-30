@@ -14,6 +14,6 @@ export const Route=createFileRoute("/ae/c/$slug")({
  loaderDeps:({search})=>({page:sectionPageNumber((search as {page?:unknown}).page)}),
  loader:async({params,deps})=>{if(!storeSection("ae",params.slug))throw notFound();return sectionSeedOrRedirect("ae",params.slug,deps.page,await loadPageSeed("ae",{rows:true,section:params.slug,page:deps.page}));},
  notFoundComponent:()=><StoreNotFound market="ae" kind="section"/>,
- head:({params,loaderData,match})=>{const h=sectionHead("ae",params.slug,(match.search as {page?:unknown}).page,loaderData);const m=categoryPageMetadata("ae",params.slug,h.page);return {links:h.links,scripts:h.scripts,meta:shareMeta("ae",m,h.suffix,params.slug)};},
+ head:({params,loaderData,match})=>{const h=sectionHead("ae",params.slug,(match.search as {page?:unknown}).page,loaderData);const m=categoryPageMetadata("ae",params.slug,h.page);return {links:h.links,scripts:h.scripts,meta:shareMeta("ae",h.robots?{...m,robots:h.robots}:m,h.suffix,params.slug)};},
  component:()=>{const {slug}=Route.useParams(),seed=Route.useLoaderData(),search=Route.useSearch() as {page?:unknown};return <PageSeedProvider seed={seed}><StoreCategoryPage market="ae" slug={slug} page={sectionPageNumber(search.page)}/></PageSeedProvider>;}
 });

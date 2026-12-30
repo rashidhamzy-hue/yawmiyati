@@ -141,7 +141,7 @@ describe.each(BOTH)("the same numbers everywhere: %s, delivery in the prices: %s
     const xml=await feed(m,async()=>[row],async()=>free,async()=>[]);
     const n=(re:RegExp)=>Number(re.exec(xml)![1]);
     expect(n(/<g:price>([\d.]+) \w+<\/g:price>/)).toBeCloseTo(Number(node.offers.price),3);
-    expect(n(/<g:shipping>.*?<g:price>([\d.]+) /)).toBeCloseTo(rate,3);
+    expect(n(/<g:shipping>(?:.*?<g:price>|\w\w:::)([\d.]+) /)).toBeCloseTo(rate,3);
    }
    const [ad]=verdicts([{store:m,per_usd:0.01,full_sync_at:null,visible:true,free_from:free,rows:[{id:"1",slug:"s",sku:"S",title:"t",price_minor:price,shops:[]} as never]}]);
    expect(Number(ad!.delivered)/100).toBeCloseTo(pay/unit,3);

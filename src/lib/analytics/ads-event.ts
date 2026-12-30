@@ -2,12 +2,13 @@
  * The shared spine of the ad channels (Snapchat, Meta): ONE description of a shopping event, whatever channel it is
  * sent to. A channel only renames it (`snap-events.ts`, `meta-events.ts`); what counts as a product id, a value, a
  * number of pieces or an order number is decided here once, so two channels can never disagree about an event.
- * - content_ids are product slugs: the same ids as the per-market catalogue feeds.
+ * - content_ids are product slugs (a very long one shortened, feed-id.ts): the same ids as the per-market catalogue feeds.
  * - value is the price the shopper was shown, in the store's currency. Never a supplier cost or a profit.
  * - A purchase is named by its order number and its id is derived from it: the same order is counted once only.
  * Pure and browser-safe: no setting, no secret, no network.
  */
 import {markets,type MarketCode} from "@/lib/store/markets";
+import {feedId} from "./feed-id";
 
 export type AdsKind="page_view"|"view_content"|"add_cart"|"start_checkout"|"purchase";
 export type AdsParams={content_ids?:string[];content_type?:"product";value?:number;currency?:string;num_items?:number;order_id?:string};
@@ -42,7 +43,7 @@ export function adsEventFor(event:string,input:Record<string,unknown>,eventId:st
  const props:EventProps=input,kind=KIND[event],market=props.market;
  if(!kind||!isMarket(market))return null;
  const page=kind==="page_view";
- const slugs=(Array.isArray(props.slugs)?props.slugs:[props.slug]).filter((s):s is string=>typeof s==="string"&&SLUG.test(s)).slice(0,20);
+ const slugs=(Array.isArray(props.slugs)?props.slugs:[props.slug]).filter((s):s is string=>typeof s==="string"&&SLUG.test(s)).slice(0,20).map(feedId);
  const minor=typeof props.value_minor==="string"&&/^\d{1,15}$/.test(props.value_minor)?Number(props.value_minor):typeof props.value_minor==="number"&&Number.isSafeInteger(props.value_minor)&&props.value_minor>=0?props.value_minor:null;
  const params:AdsParams={};
  if(slugs.length){params.content_ids=slugs;params.content_type="product";}

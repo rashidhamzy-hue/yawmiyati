@@ -1,5 +1,6 @@
 import {describe,expect,it,vi} from "vitest";
 vi.mock("@/lib/analytics/ads-switch",()=>({ADS_LIVE:true,ADS_HASHED_CONTACT:false}));
+import {feedId} from "@/lib/analytics/feed-id";
 import {handleSeoRequest} from "@/lib/seo/endpoints";
 import {snapEventFor} from "@/lib/analytics/snap-events";
 import {metaEventFor} from "@/lib/analytics/meta-events";
@@ -38,9 +39,30 @@ describe("the product feeds and the events speak of the same products",()=>{
   const shown=(minor:string|number|bigint)=>Number(minor)/10**markets[m].minorDigits,rows=rowsOf(m);
   for(const p of PLATFORMS)for(const i of items(await (await get(`/feeds/${p}-${m}.xml`)).text())){
    const r=rows.find(x=>x.slug===i.id),[amount,currency]=(i.sale??i.price).split(" ");
-   expect(Number(amount)).toBe(r?shown(listingShown(r)):shown(shownMinor(m,set(m).price_minor)));expect(currency).toBe(markets[m].currency);expect(i.stock).toBe("in_stock");
+   expect(Number(amount)).toBe(r?shown(listingShown(r)):shown(shownMinor(m,set(m).price_minor)));expect(currency).toBe(markets[m].currency);expect(i.stock.replace("_"," ")).toBe("in stock");
    expect(i.link).toBe(`https://yawmiyati.shop/${m}/${r?"p":"set"}/${i.id}`);
   }
+ });
+ it("a slug over 50 characters gets one shorter id, the same in the feed and in every event; the link keeps the slug (Google refuses a longer id)",async()=>{
+  const long="cordless-electric-spin-spray-mop-with-two-pads-and-charger-22517",other=long.replace("22517","22518");
+  expect(feedId("milk-frother")).toBe("milk-frother");expect(feedId(long)).toMatch(/^[a-z0-9-]{20,50}$/);expect(feedId(long)).not.toBe(feedId(other));expect(feedId(long)).toBe(feedId(long));
+  for(const p of PLATFORMS){
+   const xml=await (await handleSeoRequest(new Request(`https://yawmiyati.shop/feeds/${p}-sa.xml`),async()=>[{...row("sa",3),slug:long}],async()=>[],async()=>null,async()=>ON,async()=>[]))!.text(),[i]=items(xml);
+   expect(i!.id).toBe(feedId(long));expect(i!.link).toBe("https://yawmiyati.shop/sa/p/"+long);
+   expect(eventIds("product_viewed",{market:"sa",slug:long,value_minor:"1000"})[p]).toEqual([feedId(long)]);
+  }
+ });
+ it("each platform reads its own words: availability, delivery, id field, picture file and category",async()=>{
+  const one=async(p:string)=>(await (await get(`/feeds/${p}-sa.xml`)).text()).split("<item>")[1]!;
+  const [google,snapchat,tiktok,meta]=await Promise.all(PLATFORMS.map(one)) as [string,string,string,string];
+  expect(google).toContain("<g:availability>in_stock<");for(const x of [snapchat,tiktok,meta])expect(x).toContain("<g:availability>in stock<");
+  for(const x of [google,snapchat])expect(x).toContain("<g:shipping><g:country>SA</g:country><g:price>28 SAR</g:price></g:shipping>");
+  expect(meta).toContain("<g:shipping>SA:::28 SAR</g:shipping>");expect(tiktok).toContain("<g:shipping>SA:::28 SAR:</g:shipping>");
+  expect(tiktok).toContain("<g:sku_id>item-3-sa</g:sku_id>");expect(google).not.toContain("sku_id");
+  // Meta and TikTok refuse WebP, which is what the supplier's host answers.
+  for(const x of [tiktok,meta])expect(x).toContain(`<g:image_link>https://yawmiyati.shop/media/j/${IMG}.jpg</g:image_link>`);
+  for(const x of [google,snapchat])expect(x).toContain(`<g:image_link>https://yawmiyati.shop/media/p/${IMG}</g:image_link>`);
+  for(const x of [google,snapchat,tiktok,meta])expect(x).toMatch(/<g:google_product_category>\d+</);
  });
  it("a set leaves the feed with any product in it, and a product without its own picture never enters",async()=>{
   const ids=async(b:StoreBundle)=>items(await (await get("/feeds/tiktok-sa.xml",ON,()=>[b])).text()).map(i=>i.id);
