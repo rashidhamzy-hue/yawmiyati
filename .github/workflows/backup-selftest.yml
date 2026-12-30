@@ -2,7 +2,7 @@
 name: Backup self-test
 on:
   pull_request:
-    paths: ["scripts/backup/**", ".github/workflows/database-backup.yml", ".github/workflows/backup-restore-test.yml", ".github/workflows/backup-selftest.yml"]
+    paths: ["scripts/backup/**", ".github/workflows/database-backup.yml", ".github/workflows/backup-restore-test.yml", ".github/workflows/backup-selftest.yml", ".github/workflows/orders-copy.yml", ".github/workflows/order-back.yml"]
   workflow_dispatch:
 permissions:
   contents: read

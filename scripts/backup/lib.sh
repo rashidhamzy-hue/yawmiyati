@@ -10,8 +10,10 @@ exec >"$WORK/private.log" 2>&1
 STEP="start"; PASS=""
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 PG="${PG_BIN:-/usr/lib/postgresql/17/bin}"
-BUCKET="yawmiyati-backups"
-NAME_RE='^yawmiyati-[0-9]{8}T[0-9]{6}Z\.dump\.gpg$'
+BUCKET="yawmiyati-backups"; KEEP_DAYS=14; KEEP_LEAST=3
+# yawmiyati- = the whole database, orders- = the order tables of one day. Each kind is listed and removed on its own.
+PREFIX="${PREFIX:-yawmiyati-}"
+NAME_RE="^${PREFIX}[0-9]{8}T[0-9]{6}Z\\.dump\\.gpg\$"
 
 # Second lock behind the rule above: a line that holds any secret, whole, is withheld.
 say() {
@@ -61,11 +63,59 @@ r2_setup() {
 }
 # Every backup in the bucket, oldest first. Anything with another name is ignored and never deleted.
 r2_list() {
-  aws s3api list-objects-v2 --bucket "$BUCKET" --prefix yawmiyati- --query 'Contents[].Key' --output text >"$WORK/keys" 2>"$WORK/r2err" || r2_fail "read the bucket"
+  aws s3api list-objects-v2 --bucket "$BUCKET" --prefix "$PREFIX" --query 'Contents[].Key' --output text >"$WORK/keys" 2>"$WORK/r2err" || r2_fail "read the bucket"
   tr '\t' '\n' <"$WORK/keys" | { grep -E "$NAME_RE" || true; } | sort
 }
 r2_fail() {
   if grep -qiE 'NoSuchBucket' "$WORK/r2err"; then die "could not $1: there is no bucket named $BUCKET."
   elif grep -qiE 'AccessDenied|Forbidden|403|Unauthorized|401|InvalidAccessKeyId|SignatureDoesNotMatch|InvalidArgument' "$WORK/r2err"; then die "could not $1: Cloudflare refused the key. Check the three R2_BACKUP secrets and that the key covers $BUCKET with Object Read & Write."
   else die "could not $1: no usable answer from Cloudflare R2."; fi
+}
+# Older than KEEP_DAYS go, but never the KEEP_LEAST newest.
+r2_trim() {
+  STEP="removing backups older than $KEEP_DAYS days"
+  local limit k d gone=0
+  limit="$(date -u -d "$KEEP_DAYS days ago" +%Y%m%dT%H%M%SZ)"; r2_list >"$WORK/all"
+  while read -r k; do
+    d="${k#"$PREFIX"}"; d="${d%.dump.gpg}"
+    [[ "$d" < "$limit" ]] || continue
+    aws s3api delete-object --bucket "$BUCKET" --key "$k" 2>"$WORK/r2err" || r2_fail "remove an old backup"
+    gone=$((gone + 1))
+  done < <(head -n -"$KEEP_LEAST" "$WORK/all")
+  say "Backups kept: $(num $(($(wc -l <"$WORK/all") - gone))). Older than $KEEP_DAYS days and removed: $(num "$gone")."
+}
+# Stores one encrypted file and compares it with the original.
+r2_store() {
+  local e
+  aws s3api put-object --bucket "$BUCKET" --key "$1" --body "$2" --content-type application/octet-stream 2>"$WORK/r2err" || r2_fail "store the backup"
+  e="$(aws s3api head-object --bucket "$BUCKET" --key "$1" --query '[ContentLength,ETag]' --output text 2>"$WORK/r2err")" || r2_fail "check the stored backup"
+  [ "$(tr -d '"\t ' <<<"$e")" = "$(stat -c %s "$2")$(md5sum "$2" | cut -d' ' -f1)" ] || die "the stored backup is not the same as the file that was sent."
+  say "Stored in the private bucket and compared with the original: the same."
+}
+
+# Reads SUPABASE_DB_URL, says in plain words what is wrong with it, and connects.
+db_connect() {
+  local PROJECT="${BACKUP_PROJECT:-skhtunkknshvolturqlm}" URL V C t
+  URL="${SUPABASE_DB_URL//[$'\r\n\t ']/}"
+  [[ "$URL" == *"[YOUR-PASSWORD]"* ]] && die "SUPABASE_DB_URL still says [YOUR-PASSWORD]. Put the database password there."
+  [[ "$URL" =~ ^postgres(ql)?://([^:/@]+):(.+)@([A-Za-z0-9.-]+):([0-9]+)/([A-Za-z0-9_-]+)(\?.*)?$ ]] || die "SUPABASE_DB_URL is not a full Postgres address."
+  PGUSER="${BASH_REMATCH[2]}"; PASS="${BASH_REMATCH[3]}"; PGHOST="${BASH_REMATCH[4]}"; PGPORT="${BASH_REMATCH[5]}"; PGDATABASE="${BASH_REMATCH[6]}"
+  [[ "$PGHOST" == db.*.supabase.co ]] && die "SUPABASE_DB_URL is the direct address, which GitHub's machines cannot reach. Copy the Session pooler address."
+  [ "$PGPORT" = 6543 ] && die "SUPABASE_DB_URL is the Transaction pooler (port 6543). Copy the Session pooler address (port 5432)."
+  [ "$PGUSER" = "postgres.$PROJECT" ] || die "SUPABASE_DB_URL is not the Session pooler address of the Yawmiyati project."
+  [[ "$PASS" == "["*"]" ]] && die "the password in SUPABASE_DB_URL still has square brackets around it. Remove them."
+  if [[ "$PASS" == *%* && ! "$PASS" =~ %([^0-9A-Fa-f]|.[^0-9A-Fa-f]|.?$) ]]; then t="${PASS//\\/\\\\}"; printf -v PASS '%b' "${t//%/\\x}"; fi
+  export PGUSER PGHOST PGPORT PGDATABASE PGPASSWORD="$PASS" PGSSLMODE="${BACKUP_SSLMODE:-require}" PGCONNECT_TIMEOUT=20 PGAPPNAME=yawmiyati-backup
+
+  STEP="connecting to the database"
+  if ! V="$("$PG/psql" -XAtw -c 'show server_version_num' 2>"$WORK/pgerr")"; then
+    if grep -qiE 'password|SASL|authentication' "$WORK/pgerr"; then die "the database refused the password in SUPABASE_DB_URL."
+    elif grep -qiE 'tenant|not found' "$WORK/pgerr"; then die "the pooler does not know this project. Copy the Session pooler address again."
+    elif grep -qiE 'timeout|refused|unreachable|resolve|translate|route' "$WORK/pgerr"; then die "the database cannot be reached."
+    elif grep -qiE 'restricted|egress|quota|paused' "$WORK/pgerr"; then die "Supabase has restricted the project (allowance used up or paused)."
+    else die "the database did not accept the connection."; fi
+  fi
+  C="$("$PG/pg_dump" --version | grep -oE '[0-9]+' | head -1)"
+  [ "$((V / 10000))" -le "$C" ] || die "the database is newer than the backup tool: raise the PostgreSQL version in the two backup workflows."
+  say "Connected. Database version $(num $((V / 10000)))."
 }

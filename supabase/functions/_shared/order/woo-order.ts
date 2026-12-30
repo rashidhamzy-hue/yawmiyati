@@ -111,3 +111,17 @@ export function wooConnector(creds: (m: Market) => WooCreds | null | Promise<Woo
     },
   };
 }
+
+/** Name and phone of these orders, read from the order site for one answer to the signed-in owner (docs/handoff/RECALL.md). Nothing of it is kept or logged. */
+export async function ordersPeople(c: WooCreds, ids: readonly number[], f: typeof fetch = fetch): Promise<Map<number, { name: string | null; phone: string | null }>> {
+  const out = new Map<number, { name: string | null; phone: string | null }>();
+  if (new URL(c.url).protocol !== "https:") throw Error("connector_missing");
+  for (let i = 0; i < ids.length; i += 100) {
+    const at = new URL("/wp-json/wc/v3/orders", c.url); at.search = new URLSearchParams({ include: ids.slice(i, i + 100).join(","), per_page: "100", status: "any", _fields: "id,billing" }).toString();
+    const r = await f(at, { redirect: "error", signal: AbortSignal.timeout(15000), headers: { accept: "application/json", authorization: "Basic " + btoa(c.key + ":" + c.secret) } });
+    if (!r.ok) throw Error("connector_people_" + r.status);
+    for (const o of await r.json() as { id?: unknown; billing?: { first_name?: unknown; last_name?: unknown; phone?: unknown } }[]) { const id = idOf(o?.id), b = o?.billing ?? {}, t = (v: unknown) => (typeof v === "string" ? v.trim() : "");
+      if (id) out.set(id, { name: [t(b.first_name), t(b.last_name)].filter(Boolean).join(" ").slice(0, 120) || null, phone: t(b.phone).slice(0, 30) || null }); }
+  }
+  return out;
+}

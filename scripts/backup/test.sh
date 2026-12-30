@@ -13,7 +13,7 @@ ok() { echo "  ok: $*"; }; bad() { echo "  NOT OK: $*"; exit 1; }
 
 echo "1. The workflow files"
 W="$ROOT/.github/workflows"
-for f in database-backup.yml backup-restore-test.yml; do
+for f in database-backup.yml backup-restore-test.yml orders-copy.yml order-back.yml; do
   grep -qE 'upload-artifact|actions/cache|STEP_SUMMARY|set -x|pull_request|ACTIONS_STEP_DEBUG|\btee\b|continue-on-error' "$W/$f" && bad "$f has a way out for data"
   [ "$(grep -oE 'uses: .*' "$W/$f" | sort -u)" = "uses: actions/checkout@v4" ] || bad "$f uses an outside action"
   grep -E 'secrets\.' "$W/$f" | grep -vqE '^ +[A-Z0-9_]+: \$\{\{ secrets\.[A-Z0-9_]+ \}\}$' && bad "$f uses a secret outside env"

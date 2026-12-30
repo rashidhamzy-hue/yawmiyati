@@ -1,7 +1,8 @@
 // The owner's page "Products" (27 Dec 2026). Fifty products at a time from the server; eight columns, everything else in
-// the panel of one product. Read-only: nothing here is approved, changed or saved.
+// the panel of one product. Nothing here is approved, changed or saved, except a recall (OwnerRecall.tsx).
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { OwnerRecalls, RecallThis } from "@/components/owner/OwnerRecall";
 import type { OwnerPageProps } from "@/components/owner/OwnerShell";
 import { SECTION_NAMES } from "@/lib/store/brain-client";
 import type { MarketCode } from "@/lib/store/markets";
@@ -40,7 +41,7 @@ export function OwnerProducts({ origin, publicKey, token }: OwnerPageProps) {
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<ProductRow | null>(null);
-  const [saving, setSaving] = useState("");
+  const [saving, setSaving] = useState(""), [recalls, setRecalls] = useState(0);
   const run = useRef(0), top = useRef<HTMLParagraphElement>(null);
   const change = (x: Partial<Filters>) => setF((was) => ({ ...was, page: 1, ...x }));
 
@@ -72,6 +73,7 @@ export function OwnerProducts({ origin, publicKey, token }: OwnerPageProps) {
     {!error.startsWith("Available") && <button type="button" onClick={() => void load()} className="btn-outline btn-compact mt-3">Try again</button>}</section>;
   return <div className="space-y-2.5" data-owner-products="">
     <h1 className="sr-only">Products</h1>
+    <OwnerRecalls pages={pages} version={recalls} />
     <section aria-label="Choose products" className="space-y-2 rounded-card border bg-card px-4 py-3">
       <div className="grid grid-cols-2 gap-2 sm:grid-cols-6">
         <input type="search" aria-label="Search by name, Taager ID or SKU" placeholder="Name, Taager ID or SKU" value={typed} onChange={(e) => setTyped(e.target.value)} dir="auto" className="col-span-2 h-11 min-w-0 rounded-control border bg-background px-3 text-base sm:text-sm" />
@@ -124,11 +126,11 @@ export function OwnerProducts({ origin, publicKey, token }: OwnerPageProps) {
       </>}
       {data && <p className="mt-1 text-xs text-muted-foreground">{data.last_full_sync ? `Stock and Taager prices as of the full sync of ${day(data.last_full_sync)}.` : "No full Taager sync yet."} Profit is for one delivered piece.</p>}
     </section>
-    {open && <Details key={open.id} pages={pages} row={open} onClose={() => setOpen(null)} />}
+    {open && <Details key={open.id} pages={pages} row={open} onClose={() => setOpen(null)} onRecall={() => { setRecalls((n) => n + 1); void load(); }} />}
   </div>;
 }
 
-function Details({ pages, row, onClose }: { pages: OwnerPages; row: ProductRow; onClose: () => void }) {
+function Details({ pages, row, onClose, onRecall }: { pages: OwnerPages; row: ProductRow; onClose: () => void; onRecall: () => void }) {
   const box = useRef<HTMLDialogElement>(null);
   const [d, setD] = useState<ProductDetails | null>(null);
   const [error, setError] = useState("");
@@ -160,6 +162,7 @@ function Details({ pages, row, onClose }: { pages: OwnerPages; row: ProductRow; 
         {line("Ads", r.ad_ok ? "Ready" : <>Not ready<span className="block text-xs font-normal text-muted-foreground">{r.ad_why.join(" ")}</span></>)}
         {line("Last 30 days", `${r.views.toLocaleString("en-US")} ${r.views === 1 ? "view" : "views"}, ${r.orders} ${r.orders === 1 ? "order" : "orders"}`)}
       </dl>
+      <RecallThis pages={pages} store={r.store} sku={r.sku} after={onRecall} />
       {d?.note && <p className="text-xs text-muted-foreground">Store check note: <span dir="auto">{d.note}</span></p>}
     </div>
   </dialog>;
