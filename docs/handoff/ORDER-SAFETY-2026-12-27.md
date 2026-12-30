@@ -15,14 +15,14 @@ is applied, lives only in the database (`order_safety_rules`), and only the owne
 | The order was made but its answer was lost, then a retry | two parcels | one: the order is searched for first |
 | The same order id with another, bigger basket and another phone | the site got the new basket, our record kept the old total, no check ran | refused: one id is one basket, one total, one phone |
 | One order refused before | passed (the WhatsApp tap it needed no longer exists) | passes alone, held with a second sign |
-| 20 false orders from one connection, a new browser name each time | all passed | many orders from one connection are held, and refused when something else is false too |
+| 20 false orders from one connection, a new browser name each time | all passed | many orders from one connection are held for the owner; the connection alone never refuses (30 Dec 2026) |
 | `kjhkjh`, `test order`, «فلان الفلاني» as a name; dots, digits or `test` as an address | passed | put right in the form, never held |
 | Mickey Mouse, an insult, 0500000000 | passed | held with the reason; two of these together are refused |
 | Any amount from a new number | passed | an extreme amount is held |
 | Eight customers with the same phone model on one mobile network | **four were held** | all pass |
 | Two missed calls, or two returns after a delivery | **refused** | pass |
 | Omani numbers that start with 968 | **rejected in the form** | pass |
-| A held order nobody answers | waited for ever | reminder, then the waiting rule (section 4) |
+| A held order nobody answers | waited for ever | a reminder every day; nothing is cancelled by itself (section 4) |
 
 Price, quantity, delivery and offers were already calculated on the server. That is now proved by the cases "a total typed lower", "a price, delivery and offer
 added to the request", "an old basket after a price rise", "a set that ended", and odd quantities. A changed price is shown first and she confirms the new total.
@@ -34,7 +34,7 @@ added to the request", "an old basket after a price rise", "a set that ended", a
    - *Strong*, enough alone to hold: the same basket again within minutes, very many orders from one phone or connection, an extreme amount, a joke name, a made-up number.
    - *Medium*, needs any second sign: one refused order that no later delivery has cleared, an order the owner cancelled as false, a connection whose orders mostly ended badly, a failed robot check.
    - *Weak*, never holds by itself or with other weak signs: a busy connection, one phone model on it, a large order, missed calls, a browser that blocks the robot check.
-3. **Normal** goes to Taager. **Doubtful** is held: Telegram shows the reason with "Send to Taager" and "Cancel". **Clearly false** (several signs of a false order) is refused politely.
+3. **Normal** goes to Taager. **Doubtful** is held: Telegram shows the reason with "Send to Taager" and "Cancel". **Clearly false** (several signs of a false order in what was typed; never the connection or the kind of phone) is refused politely.
 4. **Two refused orders in 90 days** stay blocked. The owner can unblock a number. A return after delivery and a missed call are not refusals.
 
 ## 3. One attempt, one order
@@ -44,8 +44,9 @@ every later try first searches the order site for the order number. When the sea
 
 ## 4. A held order nobody answers (needs the owner's yes)
 
-A reminder on Telegram after 6 hours. With "Decide waiting orders for me" on, after 24 hours an order that is only unusual goes to Taager, who calls first; one that
-looks false or repeated is cancelled. The owner is told what was decided. Off: it is only reminded about, once.
+Changed on 30 Dec 2026 (`ORDER-NEVER-LOST.md`, section 6). A reminder on Telegram after 6 hours and then every day, one message for all waiting orders. With "Send unusual
+orders to Taager for me" on, after 24 hours an order that is only unusual goes to Taager, who calls first, and the owner is told. One that looks false or repeated, or comes from
+a crowded connection, waits for the owner. No rule cancels an order.
 
 ## 5. The robot check (Cloudflare Turnstile, free, invisible), prepared and OFF
 

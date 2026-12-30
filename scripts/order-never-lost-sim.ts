@@ -4,6 +4,7 @@
 import { openSim, STORES, type Row } from "./local-db/sim-db.ts";
 import { submitOrder, type SubmitDeps } from "../supabase/functions/_shared/order/submit.ts";
 import { ownerNotSent, sendDue } from "../supabase/functions/_shared/order/send-due.ts";
+import { callLimit } from "../supabase/functions/_shared/order/caller.ts";
 import { wooConnector } from "../supabase/functions/_shared/order/woo-order.ts";
 import { requiredRegions } from "../supabase/functions/_shared/order/price-order.ts";
 import { sealingKey } from "../supabase/functions/_shared/crypto/sealed.ts";
@@ -125,6 +126,19 @@ for (const taken of [true, false]) for (const s of STORES) {
 // ================================================================ 4. a slow order site never keeps her waiting
 await fresh(); wait = 6000;
 { const w = await shopper("sa"); const at = performance.now(), a = await press(w), took = performance.now() - at; ok(a.body["status"] === "ok" && took < 2000, "order site needs 6 seconds: she has her answer within 2", Math.round(took)); say(`4. order site needs 6 seconds: she waits ${Math.round(took)} ms`); wait = 0; await settle(); await onceEach([w], "slow site"); }
+
+// ================================================================ 4b. 200 real-looking orders behind one connection (a whole mobile network can share one address)
+await fresh();
+{ const limit = callLimit(), at = "10.77.77.77", models = ["iPhone", "Galaxy A15", "Redmi 13"], who = await Promise.all(Array.from({ length: 200 }, (_, i) => shopper("ae", { at, model: models[i % 3]! }))); await sql("truncate public.order_attempts"); await fresh();
+  const let_in = who.every((w, i) => limit({ form: { phone: w.phone } }, at, w.model, i * 1000)); ok(let_in, "200 behind one connection: the door turns nobody away");
+  const answers: Row[] = []; let i = 0; await Promise.all(Array.from({ length: 6 }, async () => { for (let w = who[i++]; w; w = who[i++]) answers.push((await press(w)).body); })); await settle();
+  ok(answers.length === 200 && answers.every((a) => a["status"] === "ok"), "200 behind one connection: every shopper has her number", answers.filter((a) => a["status"] !== "ok").slice(0, 3));
+  await onceEach(who, "200 behind one connection");
+  const waits = answers.filter((a) => a["next"] === "review").length;
+  await sql("update public.order_quality_queue set created_at = created_at - interval '10 days' where true"); for (let d = 0; d < 3; d++) await sql("select public.order_unanswered(now() + make_interval(days => $1))", [d]);
+  const [q] = await sql("select count(*) filter (where status = 'waiting')::int as waiting, count(*) filter (where status = 'cancelled')::int as cancelled from public.order_quality_queue"), [r] = await sql("select count(*)::int as n from public.store_orders where status = 'refused'");
+  ok(q!["cancelled"] === 0 && r!["n"] === 0 && q!["waiting"] === waits && waits > 0, "200 behind one connection: none refused, none cancelled, also after ten days", { q, r, waits });
+  say(`4b. 200 orders behind one connection: ${200 - waits} sent on, ${waits} wait for the owner, 0 refused, 0 cancelled`); }
 
 // ================================================================ 5. 300 orders in five minutes, a site that fails in every way
 t = performance.now(); await fresh(); mode = "shaky";

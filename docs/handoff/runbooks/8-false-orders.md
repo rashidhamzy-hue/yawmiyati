@@ -5,7 +5,8 @@
 **What happens by itself**
 
 - Doubtful orders wait. They do **not** go to Taager.
-- Clearly false ones are refused politely. Many orders from one phone or one connection are held.
+- Clearly false ones are refused politely. Many orders from one phone or one connection are held, never refused: a whole mobile network can share one connection.
+- Nothing is cancelled by itself. You are reminded every day until you decide.
 - A phone with two refused parcels in 90 days cannot order.
 - From 20 orders a day on, Telegram sends one message an hour instead of one each. Waiting orders still come at once.
 - Taager calls every customer before sending: a false order that slips through mostly ends there, without a parcel.
