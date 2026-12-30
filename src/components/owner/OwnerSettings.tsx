@@ -24,7 +24,7 @@ export function OwnerSettings(signIn: OwnerPageProps) {
   const { busy, note, act } = useAct(load);
   // Read again whenever the stores are: a lock that is gone must not stay on the screen.
   const [stock, setStock] = useState<StockStore[] | null>(null);
-  useEffect(() => { let alive = true; pages.stock().then((s) => { if (alive) setStock(Array.isArray(s) ? s : null); }).catch(() => { if (alive) setStock(null); }); return () => { alive = false; }; }, [pages, now]);
+  useEffect(() => { if (loading) return; let alive = true; pages.stock().then((s) => { if (alive) setStock(Array.isArray(s) ? s : null); }).catch(() => { if (alive) setStock(null); }); return () => { alive = false; }; }, [pages, loading]);
   const known = STORE_ORDER.filter((m) => reads[m]?.home), names = (test: (h: { visible: boolean; checkout: boolean }) => boolean) => known.filter((m) => test(reads[m]!.home!)).map((m) => STORE_NAME[m]);
   const open = names((h) => h.checkout), hidden = names((h) => !h.visible), unread = loading ? [] : STORE_ORDER.filter((m) => !reads[m]?.home).map((m) => STORE_NAME[m]);
   return <div className="space-y-3" data-settings="">
