@@ -27,7 +27,24 @@ Now (owner's yes, 30 December 2026: encrypted, up to 7 days, only to send the or
 **For a later customer record (not built, needs its own consent):** use `seal(value, key, "customer-record", [store, id])`. Another purpose name gives another key by itself, so
 an order's box and a customer record never open as each other. Use a key of its own, because its life is longer than 7 days.
 
-## 2. Undo
+## 2. Sent again by itself
 
-`docs/handoff/undo/order-safe-copy-undo.sql`. `scripts/local-db/undo-test.sh` applies every undo and then the migrations again, and compares every function, table, right,
+1. She presses send. The order function checks, prices and saves the order with its safe copy, and **answers her from our own record**: she has her order number whatever the
+   order site does. The order site gets the order in the background (`hand-over.ts`).
+2. A row in `order_copies` = an order the order site has not confirmed. `next_at` says when it is tried again: 1, 5 and 15 minutes after the order, then every hour, until 7 days
+   are over. When one order gets through, the store's other waiting orders go at once.
+3. Every minute `order_send_tick` looks whether something is due, and only then calls the function `yawmiyati-order-send` (`send-due.ts`).
+4. **Never twice.** One sender at a time (a lease of 90 seconds in the database). A second try first looks whether the site has the order. If the look itself fails, nothing is sent.
+   After a try without a clear answer nobody sends before the lease has ended.
+5. While it waits: her order page shows the order, pressing again gives the same number, the same basket again counts as a repeat, and its pieces stay kept.
+6. A held order the owner decides before it arrived: "send" goes as an ordinary order; "cancel" is never sent, but if an earlier try may have made it the site is asked first, and
+   then it is cancelled there.
+
+With the safe copy switched off, or without the key, everything is as before 30 December: she waits for the order site, and "try again" is her job.
+
+Proof: `bun scripts/order-never-lost-sim.ts` (about a minute, on every pull request) and `docs/order-send-again-test.sql`.
+
+## 9. Undo
+
+One file for each step in `docs/handoff/undo/` (newest first). `scripts/local-db/undo-test.sh` applies every undo and then the migrations again, and compares every function, table, right,
 trigger and scheduled job with a database that never had them. It runs on every pull request.

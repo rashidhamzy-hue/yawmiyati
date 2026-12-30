@@ -3,13 +3,14 @@
 //   2. price it again on the server from the released catalogue (price-order.ts);
 //   3. if the total differs from what she saw, send the new total back and stop;
 //   4. order_begin: checkout flag, one attempt is one order, the check of several signs (order_risk), order number;
-//   5. order_send_claim: one sender at a time, and a second try first searches the order site for the first one; then
-//      hand the order to the market's back-office order system with number, phone and traffic source in its meta;
-//   6. answer with the order number and the event id the browser uses for order_submitted and Purchase.
+//   5. answer with the order number and the event id the browser uses for order_submitted and Purchase: from our own record, within about two seconds;
+//   6. in the background (hand-over.ts): order_send_claim, one sender at a time, and a second try first searches the order site for the first one; then
+//      hand the order to the market's back-office order system with number, phone and traffic source in its meta. What does not arrive is sent
+//      again by itself (send-due.ts). While the safe copy is off, 6 comes before 5.
 // Owner test orders (session 7): when the request carries a signed-in owner's session for this store (proved on the
 // server by `ownerOf`, never by anything the browser says), steps 1-3 run exactly as above even while checkout is off;
 // then the quality filter and the blacklist are only READ, the order is kept in store_test_orders (deleted after 7 days)
-// and step 5 never happens: a test order is never handed to the back-office system. A signed-in owner's order is always
+// and step 6 never happens: a test order is never handed to the back-office system. A signed-in owner's order is always
 // a test, also once checkout is on, so the owner cannot send himself a real parcel by accident.
 // The name, phone and address pass through to the back-office system only. Until it confirms the order, an encrypted copy is kept with the order
 // (safe-copy.ts), so that the order can be sent again without her; nothing personal is stored readable, and nothing is logged here.
@@ -21,7 +22,8 @@ import { addressProblem, cityProblem, nameProblem, unrealName, unrealPhone } fro
 import { robotState, type checkRobot } from "./robot-check.ts";
 import { sealOrderCopy } from "./safe-copy.ts";
 import { quoteOrder, requiredRegions, type CatalogRow, type OfferBundle, type OrderLineIn, type OrderOffers, type Quote } from "./price-order.ts";
-import { connectorOrder, NotMade, type Connector, type OrderSource } from "./woo-order.ts";
+import { handOver } from "./hand-over.ts";
+import type { Connector, OrderSource } from "./woo-order.ts";
 
 const MARKET_CODES = ["sa", "ae", "om", "eg", "iq"] as const;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
@@ -38,6 +40,8 @@ export type SubmitDeps = {
   hashKey: string | null;
   /** Key of the safe copy (sealed.ts). Absent: no copy is kept and the order goes straight to the order site, as before. */
   copyKey?: Uint8Array | null;
+  /** Lets work go on after the answer (EdgeRuntime.waitUntil). Absent: she waits for the order site. */
+  later?: (work: Promise<unknown>) => void;
   /** Something stable about the caller that is not stored raw (address + browser), for the attempts-per-hour rule. */
   caller: string;
   /** The caller's internet address, only to be hashed (connectionOf) and shown to the robot check. "" when unknown. */
@@ -218,22 +222,17 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   const action = begun.action === "allow" ? "allow" : "hold";
   const done = { status: "ok", order_number: orderNumber, event_id: eventId, next: action === "allow" ? "call" : "review", ...publicQuote(quote), slugs: quote.slugs.slice(0, 20), pieces: quote.pieces };
   if (begun.status === "sent") return out(200, done); // the same attempt again: already with the back office
-  let claim: Rec;
-  try { const c = await d.rpc("order_send_claim", { p_store: market, p_order_number: orderNumber }); if (!rec(c)) throw Error("bad_answer"); claim = c; } catch { return out(503, { status: "try_again", reason: "unavailable" }); }
-  if (claim.state === "sent") return out(200, done);
-  if (claim.state !== "send") return out(503, { status: "try_again", reason: "busy" }); // the other tap is sending it now
-  const placedAt = String(claim.placed_at), finish = (id: number | null, failure: string | null) => d.rpc("order_finish", { p_store: market, p_order_number: orderNumber, p_connector_order_id: id, p_failure: failure });
-  let sent: { id: number } | null = null;
-  try {
-    if (claim.look === true) sent = await d.connector.findOrder(market, orderNumber, eventId, placedAt);
-    sent ??= await d.connector.createOrder(market, orderNumber, connectorOrder(market, orderNumber, eventId, quote, customer, source, action));
-  } catch (e) {
-    const why = String((e as Error)?.message ?? "connector_error").slice(0, 80);
-    // No clear answer: it may have been made. Look once; if it is not there yet, the order stays locked until the lease ends.
-    if (!(e instanceof NotMade)) sent = await d.connector.findOrder(market, orderNumber, eventId, placedAt).catch(() => null);
-    if (!sent) { await finish(null, (e instanceof NotMade ? "" : "unknown: ") + why).catch(() => null); return out(503, { status: "try_again", reason: "connector" }); }
-  }
-  // It is at the order site: whatever happens now, she has ordered. A lost note is found again by the next try's search.
-  await finish(sent.id, null).catch(() => finish(sent!.id, null)).catch(() => null);
-  return out(200, done);
+  // Handing it over, by whoever holds the lease: here, or the resender (send-due.ts).
+  const handItOver = async (): Promise<"sent" | "busy" | "failed" | "unavailable"> => {
+    let claim: Rec;
+    try { const c = await d.rpc("order_send_claim", { p_store: market, p_order_number: orderNumber }); if (!rec(c)) throw Error("bad_answer"); claim = c; } catch { return "unavailable"; }
+    if (claim.state === "sent") return "sent";
+    if (claim.state !== "send") return "busy"; // the other tap is sending it now
+    return await handOver(d, { market, orderNumber, eventId, quote, customer, source, action, placedAt: String(claim.placed_at), look: claim.look === true }) === "sent" ? "sent" : "failed";
+  };
+  // With a safe copy the order is ours: she gets her answer from our own record now, and the order site gets the order in the background. Whatever
+  // happens there, it is sent again until it arrives. Without a copy only she could send it again, so she waits for the order site as before.
+  if (begun.copy === true && d.later) { d.later(handItOver().catch(() => null)); return out(200, done); }
+  const how = await handItOver();
+  return how === "sent" || begun.copy === true ? out(200, done) : out(503, { status: "try_again", reason: how === "failed" ? "connector" : how });
 }
