@@ -13,6 +13,7 @@ import { orderingLocks, orderingQuestion } from "@/components/owner/OwnerSwitche
 import { OwnerStockSettings } from "@/components/owner/OwnerStock";
 import { OwnerTelegram } from "@/components/owner/OwnerTelegram";
 import { OwnerAds, OwnerRates } from "@/components/owner/OwnerAds";
+import { OwnerCalendar } from "@/components/owner/OwnerCalendar";
 import { OwnerTracking } from "@/components/owner/OwnerTracking";
 import { OwnerOrderSafety } from "@/components/owner/OwnerOrderSafety";
 import type { OwnerPageProps } from "@/components/owner/OwnerShell";
@@ -59,6 +60,7 @@ export function OwnerSettings(signIn: OwnerPageProps) {
       <Part><OwnerAds pages={pages} /></Part>
       <Part><OwnerTracking pages={pages} /></Part>
       <Part><OwnerRates pages={pages} /></Part>
+      <Part><OwnerCalendar pages={pages} /></Part>
       <Part><SyncCard reads={reads} checks={checks} loading={loading} now={now} {...signIn} /></Part>
     </div>
   </div>;

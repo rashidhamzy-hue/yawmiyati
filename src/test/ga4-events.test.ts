@@ -1,5 +1,5 @@
 import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
-import {forwardToGa4,ga4Refused,IQD_PER_USD,pageLocation,resetGa4} from "@/lib/analytics/ga4-events";
+import {forGoogle,forwardToGa4,ga4Refused,pageLocation,resetGa4} from "@/lib/analytics/ga4-events";
 import {validGa4Id} from "@/lib/analytics/ga4-settings";
 import {resetSwitches} from "@/lib/analytics/tracking-switches";
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets";
@@ -48,8 +48,13 @@ describe("Google Analytics 4",()=>{
   on(true);go("order_submitted",next());ga4Refused();expect(localStorage.getItem("yawmiyati.ga4.pending")).toBeNull();expect(layer().at(-1)).toEqual(["consent","update",{analytics_storage:"denied"}]);
  });
  it("Google does not know the Iraqi dinar: Iraq goes in dollars at the store's own rate",()=>{
-  expect(IQD_PER_USD).toBe(MARKETS.iq.perUsd);on(true);window.history.replaceState({},"","/iq/p/lamp");go("product_viewed",{market:"iq",slug:"lamp",value_minor:String(13100*10**MARKETS.iq.minorDigits)});
-  expect(events()[0]![2]).toMatchObject({currency:"USD",value:10});
+  on(true);window.history.replaceState({},"","/iq/p/lamp");const seen=()=>go("product_viewed",{market:"iq",slug:"lamp",value_minor:String(15000*10**MARKETS.iq.minorDigits)});
+  // No rate yet: the event goes without an amount.
+  seen();expect(events()[0]![2]).not.toHaveProperty("value");expect(events()[0]![2]).not.toHaveProperty("currency");
+  expect(forGoogle({page_location:"x",event_id:"1",store:"iq",value:15000,currency:"IQD"},1500)).toMatchObject({value:10,currency:"USD"});
+  expect(forGoogle({page_location:"x",event_id:"1",store:"eg",value:100,currency:"EGP"},1500)).toMatchObject({value:100,currency:"EGP"});
+  resetGa4();resetSwitches();window.sessionStorage.setItem("yawmiyati.switches.v1",JSON.stringify({at:Date.now(),s:{tiktok:false,ga4:true,iqd_per_usd:1500}}));
+  go("product_viewed",{market:"iq",slug:"lamp-2",value_minor:String(15000*10**MARKETS.iq.minorDigits)});expect(events().at(-1)![2]).toMatchObject({currency:"USD",value:10});
  });
  it("the address Google sees keeps the campaign tags and nothing else; an order's page never carries its number",()=>{
   expect(pageLocation("https://yawmiyati.shop/sa/p/x?utm_source=snapchat&utm_campaign=c&fbclid=SECRET&phone=05123&gclid=g123")).toBe("https://yawmiyati.shop/sa/p/x?utm_source=snapchat&utm_campaign=c&gclid=g123");

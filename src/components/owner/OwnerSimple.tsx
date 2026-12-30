@@ -8,6 +8,7 @@ import { NOT_READY, ownerPagesClient, type StockStore } from "@/lib/store/owner-
 import { card, copyText, heading, muted, Part, useAct } from "@/components/owner/owner-parts";
 import { useDesk } from "@/components/owner/OwnerDesk";
 import { OwnerHeld } from "@/components/owner/OwnerHeld";
+import { OwnerOldRate } from "@/components/owner/OwnerOldRate";
 import { OwnerNotSent } from "@/components/owner/OwnerNotSent";
 import { TaagerImport } from "@/components/owner/TaagerImport";
 import { useStoreReads } from "@/components/owner/useStoreReads";
@@ -84,6 +85,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
 
     <Part><OwnerNotSent pages={pages} onRows={setNotSent} /></Part>
     <Part><OwnerHeld pages={pages} onRows={setHeld} /></Part>
+    <Part><OwnerOldRate pages={pages} /></Part>
 
     <Part><section aria-labelledby="today-h" className={card} data-today="">
       <h2 id="today-h" className={heading}>Today's orders</h2>

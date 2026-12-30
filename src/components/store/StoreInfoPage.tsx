@@ -10,6 +10,7 @@ import {ArrowLeft,Search,ShieldCheck} from "lucide-react";
 import {infoPage,type InfoTopic} from "@/lib/store/info-page";
 import {useCustomerForm} from "@/lib/store/customer-message";
 import {CustomerMessageForm} from "./CustomerMessageForm";
+import {holidayDelivery} from "@/lib/store/calendar";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {AskAssistantButton,PageHeader,QuestionList} from "./PageParts";
 export type {InfoTopic} from "@/lib/store/info-page";
@@ -28,7 +29,7 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
  const page=topic==="privacy"?{...base,groups:[...base.groups,[orderCopy.privacyOrdersTitle,orderCopy.privacyOrdersText+(oneStepOn(market)?" "+orderCopy.privacyOneStep:"")] as const,...(kept?[kept]:[])]}:base;
  const eyebrow={about:pc.aboutEyebrow,help:pc.helpEyebrow,privacy:pc.privacyEyebrow,terms:pc.termsEyebrow,"shipping-returns":pc.shippingEyebrow}[topic];
  const path="/"+market;
- const sections=page.groups;
+ const sections=page.groups,holiday=holidayDelivery(market);
  // The message form: at the end of the help page and under the returns text, while the owner has it on.
  const formOn=useCustomerForm(topic==="help"||topic==="shipping-returns"),returns=customerServiceCopy[market].returns;
  const others=([{label:pc.linkAbout,id:"about"},{label:pc.linkHelp,id:"help"},{label:pc.linkShipping,id:"shipping-returns"},{label:pc.linkPrivacy,id:"privacy"},{label:pc.linkTerms,id:"terms"}] as const).filter(x=>x.id!==topic);
@@ -38,7 +39,7 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
    <div className="mt-6 grid gap-8 lg:grid-cols-[minmax(0,1fr)_18rem] lg:gap-12">
     <div className="min-w-0 max-w-2xl">
      {/* The store's free-delivery amount, live (none: no line). */}
-     {topic==="shipping-returns"&&<div className="mb-6"><HomeFreeDelivery market={market} align="start"/></div>}
+     {topic==="shipping-returns"&&<div className="mb-6"><HomeFreeDelivery market={market} align="start"/>{holiday&&<p className="ym-body mt-3 text-foreground" data-holiday="">{holiday}</p>}</div>}
      {topic==="help"
       ?<>
         <nav aria-label={pc.contentsTitle} className="mb-2 flex flex-wrap gap-2" data-info-contents="">{pc.helpSections.map(s=><a key={s.id} href={"#help-"+s.id} className="ym-option text-xs font-bold">{s.title}</a>)}</nav>

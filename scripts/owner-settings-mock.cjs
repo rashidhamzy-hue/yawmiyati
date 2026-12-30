@@ -11,6 +11,7 @@ module.exports=(fn,on=false,now=Date.now())=>({
  owner_alert_status:{enabled:false,email:null,unsent:0},
  owner_ads_settings:{live:on,winner:false,posting:on,calendar_from:null,telegram:on,platforms:["snapchat","meta","tiktok"].map(channel=>({channel,mode:on&&channel!=="tiktok"?"creatify":"off",money:channel==="snapchat"?"credit":"own",credit_usd:null,credit_ends:null,credit_left:null,credit_over:false,read_at:null,failure:null,visitors:null})),
   limits:{snapchat:on?{day:10,month:100}:none,meta:none,tiktok:none,total:on?{day:10,month:100}:none},used:null,networks:{instagram:"off",facebook:"off",snapchat:"off",tiktok:"off"},gates:[{store:"iq",state:"checking",day:10,needed:3,right:0}]},
+ owner_calendar:[["chinese_new_year","Chinese New Year","2027-02-06","2027-02-12",false],["ramadan","Ramadan","2027-02-08","2027-03-08",true],["eid_al_fitr","Eid al-Fitr","2027-03-09","2027-03-11",true],["eid_al_adha","Eid al-Adha","2027-05-16","2027-05-19",true]].map(([key,name,starts,ends,expected])=>({key,name,starts,ends,expected})),
  owner_rates:[["ae",3.6725],["eg",54],["iq",1515],["om",0.3845],["sa",3.75]].map(([store,per_usd])=>({store,per_usd,price_per_usd:per_usd,as_of:new Date(now-3*864e5).toISOString().slice(0,10)})),
  owner_stock_block:STORES.map(store=>({store,on,note:false,taken:"shipped",proven:false,read_at:on?new Date(now-2*36e5).toISOString():null,closed:0,low:0,products:[],unfilled:[]})),
 }[fn]);

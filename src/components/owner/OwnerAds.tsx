@@ -8,7 +8,7 @@ import { DangerZone, SettingCard } from "@/components/owner/SettingCard";
 const PLATFORM: Record<AdsChannel, string> = { snapchat: "Snapchat", meta: "Meta (Instagram, Facebook)", tiktok: "TikTok" }, NETWORK: Record<PostNetwork, string> = { instagram: "Instagram", facebook: "Facebook", snapchat: "Snapchat", tiktok: "TikTok" };
 const MODES: [AdsMode, string][] = [["off", "Off"], ["creatify", "Through Creatify"], ["api", "Directly"], ["clicks", "I click, from your list"]], POSTING: [string, string][] = [["off", "Off"], ["api", "Posted for me after my yes"], ["hand", "Sent to my Telegram, I post"]];
 const REFUSED: Record<string, string> = { no_winner_yet: "TikTok opens after the first winner: a video with five delivered orders and money left after its ads.", stop_ads_first: "Switch the ads off first: some still use the old credit.", invalid_rate: "That rate is too far from the usual one, or its date is not right.", unknown: "Not saved. Check it and try again." };
-const field = "h-11 w-full min-w-0 rounded-control border bg-background px-2 text-base sm:text-sm", muted = "text-muted-foreground", usd = (n: number) => "$" + (Number.isInteger(n) ? String(n) : n.toFixed(2));
+export const field = "h-11 w-full min-w-0 rounded-control border bg-background px-2 text-base sm:text-sm", muted = "text-muted-foreground", usd = (n: number) => "$" + (Number.isInteger(n) ? String(n) : n.toFixed(2));
 const text = (f: HTMLFormElement, k: string) => String(new FormData(f).get(k) ?? "").trim();
 type Read<T> = T | "not_ready" | "failed" | null;
 
@@ -16,7 +16,7 @@ type Read<T> = T | "not_ready" | "failed" | null;
 const START_ADS = "START ads?\n\nAds can then spend real money, up to the amounts you filled in. An empty amount means no spending.\n\nPress OK only if you want ads to run.";
 
 /** Reads once, saves one thing at a time, and says in one line what happened. */
-function useSaving<T>(get: () => Promise<T>) {
+export function useSaving<T>(get: () => Promise<T>) {
   const [value, setValue] = useState<Read<T>>(null), [note, setNote] = useState(""), [busy, setBusy] = useState(false);
   const read = useCallback(() => get().then(setValue), [get]);
   useEffect(() => { let alive = true; get().then((x) => { if (alive) setValue(x); }).catch((e) => { if (alive) setValue(isNotReady(e) ? "not_ready" : "failed"); }); return () => { alive = false; }; }, [get]);
@@ -26,7 +26,7 @@ function useSaving<T>(get: () => Promise<T>) {
   }
   return { value, note, busy, save };
 }
-const Waiting = ({ id, name, says, value }: { id: string; name: string; says: string; value: "not_ready" | "failed" | null }) => <SettingCard id={id} title={name} state={value === null ? "Reading" : "Not available"} says={value === "not_ready" ? NOT_READY + "." : says} />;
+export const Waiting = ({ id, name, says, value }: { id: string; name: string; says: string; value: "not_ready" | "failed" | null }) => <SettingCard id={id} title={name} state={value === null ? "Reading" : "Not available"} says={value === "not_ready" ? NOT_READY + "." : says} />;
 
 export function OwnerAds({ pages }: { pages: OwnerPages }) {
   const { value: s, note, busy, save } = useSaving<AdsSettings>(pages.adsSettings);
@@ -71,18 +71,18 @@ export function OwnerAds({ pages }: { pages: OwnerPages }) {
 }
 
 /** A rate read longer ago than this asks for a new one. */
-const OLD_RATE_DAYS = 60;
+const OLD_RATE_DAYS = 14;
 export function OwnerRates({ pages }: { pages: OwnerPages }) {
   const { value: rates, note, busy, save } = useSaving<DollarRate[]>(pages.rates), [levels, setLevels] = useState<AdLevel[] | null>(null);
   const counted = typeof rates === "object" && rates !== null ? rates.map((r) => r.per_usd).join() : "";
   useEffect(() => { let alive = true; if (counted) pages.adLevels().then((x) => { if (alive) setLevels(x.stores); }).catch(() => undefined); return () => { alive = false; }; }, [pages, counted]);
   if (rates === null || typeof rates === "string") return <Waiting id="rates" name="Dollar rates" says="Used for every dollar you see." value={rates} />;
-  const oldest = rates.map((r) => r.as_of).sort()[0] ?? "", old = !!oldest && Date.now() - Date.parse(oldest) > OLD_RATE_DAYS * 864e5;
+  const oldest = rates.filter((r) => r.kind !== "payout").map((r) => r.as_of).sort()[0] ?? "", old = !!oldest && Date.now() - Date.parse(oldest) > OLD_RATE_DAYS * 864e5;
   const day = oldest ? new Date(oldest).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }) : "";
   return <SettingCard id="rates" title="Dollar rates" note={note} open="Change a rate" state={old ? "Needs you" : "On"} says={`Turns each store's money into the dollars you see.${day ? ` ${old ? "The oldest is from" : "Read on"} ${day}${old ? ": look it up again" : ""}.` : ""} Store prices do not change.`}><div data-dollar-rates="">
     {rates.map((r) => { const l = levels?.find((x) => x.store === r.store); return <form key={`${r.store}:${r.per_usd}:${r.as_of}`} data-rate={r.store} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 border-t py-2 first-of-type:border-t-0 sm:grid-cols-[15rem_minmax(0,1fr)_minmax(0,1fr)_auto]"
       onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const f = e.currentTarget; void save(() => pages.setRate(r.store, Number(text(f, "rate")), text(f, "date")), `${STORE_NAME[r.store]}: saved.`); }}>
-      <p className="col-span-3 sm:col-span-1 sm:self-center"><b>{STORE_NAME[r.store]}</b>{l && <span className={"block text-xs " + muted}>{l.under} of {l.shown} shown products earn under ${l.level_usd} an order{l.under_at_price_rate !== l.under ? ` (${l.under_at_price_rate} at the rate behind the prices, ${r.price_per_usd})` : ""}</span>}</p>
+      <p className="col-span-3 sm:col-span-1 sm:self-center"><b>{STORE_NAME[r.store]}</b>{r.source && <span className={"block text-xs " + muted} data-rate-source="">{r.source}{r.second_source ? `; ${r.second_source}: ${r.second_per_usd?.toLocaleString("en-US")}` : ""}</span>}{l && <span className={"block text-xs " + muted}>{l.under} of {l.shown} shown products earn under ${l.level_usd} an order{l.under_at_price_rate !== l.under ? ` (${l.under_at_price_rate} at the rate behind the prices, ${r.price_per_usd})` : ""}</span>}</p>
       <label className="text-xs font-semibold">For one dollar<input name="rate" type="number" inputMode="decimal" step="any" min="0" required defaultValue={r.per_usd} className={field} /></label><label className="text-xs font-semibold">Read on<input name="date" type="date" required defaultValue={r.as_of} className={field} /></label><button disabled={busy} className="btn-outline btn-compact">Save</button></form>; })}
   </div></SettingCard>;
 }

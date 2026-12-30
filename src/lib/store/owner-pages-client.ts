@@ -43,7 +43,9 @@ export type RefusalRow = { kind: "store" | "product" | "city" | "campaign" | "ad
 export type Refusals = { store: MarketCode; days: number; judge_orders: number; refused_limit: number; false_limit: number; rows: RefusalRow[] };
 export type AdSpend = { channel: string; campaign: string; ad: string; day_from: string; day_to: string; amount_usd: number };
 
-export type DollarRate = { store: MarketCode; per_usd: number; as_of: string; /** The rate that sets the prices; it never changes here. */ price_per_usd: number };
+/** One line of the one list of dates (docs/handoff/CALENDAR.md). */
+export type CalendarRow = { key: string; name: string; starts: string; ends: string; expected: boolean };
+export type DollarRate = { store: MarketCode; per_usd: number; as_of: string; /** Since 30 Dec 2026: "payout" is the rate of a real Taager payout. */ kind?: "public" | "payout"; source?: string | null; second_source?: string | null; second_per_usd?: number | null; /** A public rate read more than 14 days ago. */ old?: boolean; /** The rate that sets the prices; it never changes here. */ price_per_usd: number };
 export type AdLevel = { store: MarketCode; shown: number; level_usd: number; under: number; under_at_price_rate: number; ready: number };
 export type AdsChannel = "snapchat" | "meta" | "tiktok"; export type AdsMode = "off" | "creatify" | "api" | "clicks"; export type PostNetwork = "instagram" | "facebook" | "snapchat" | "tiktok";
 export type AdsSettings = { live: boolean; winner: boolean; posting: boolean; calendar_from: string | null; telegram: boolean | null;
@@ -132,6 +134,8 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     setAds: (what: string, key: string, value: string) => rpc<boolean>("owner_ads_set", { p_what: what, p_key: key, p_value: value }),
     adTables: (store: StoreChoice, days: 1 | 7 | 30) => rpc<AdTables>("owner_ads_tables", { p_store: store === "all" ? null : store, p_days: days }),
     rates: () => rpc<DollarRate[]>("owner_rates", {}),
+    calendar: () => rpc<CalendarRow[]>("owner_calendar", {}),
+    setCalendar: (key: string, starts: string, ends: string, expected: boolean) => rpc<boolean>("owner_calendar_set", { p_key: key, p_starts: starts, p_ends: ends, p_expected: expected }),
     setRate: (store: MarketCode, perUsd: number, asOf: string) => rpc<boolean>("owner_rate_set", { p_store: store, p_per_usd: perUsd, p_as_of: asOf }),
     adLevels: () => owner({ action: "ad_levels" }).then((r) => r.json() as Promise<{ stores: AdLevel[] }>),
     addSpend: (store: MarketCode, row: AdSpend) => rpc<string>("owner_ad_spend_add", { p_store: store, p_row: row }),

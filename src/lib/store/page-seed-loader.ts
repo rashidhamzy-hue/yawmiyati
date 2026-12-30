@@ -1,4 +1,5 @@
 import type {MarketCode} from "./markets";
+import {calendar} from "./calendar";
 import {fetchPublicCatalog,fetchPublicProductPage,type PublicProductPage} from "./public-catalog";
 import {fetchStoreOffers,NO_OFFERS} from "./store-offers";
 import {readDailyOffers} from "./daily-offers";
@@ -82,7 +83,7 @@ export async function loadFreeFrom(pathname:string):Promise<FreeFrom|null>{
  const market=/^\/(sa|ae|om|eg|iq)(?:\/|$)/.exec(pathname)?.[1] as MarketCode|undefined;
  if(!market||typeof window!=="undefined")return null;
  const offers=await fetchStoreOffers(market,ssrSeedRequest()??ssrPublicRequest()??workerSafeFetch(SSR_SEED_TIMEOUT_MS)).catch(()=>NO_OFFERS);
- return offers===NO_OFFERS?null:{market,threshold:offers.free_delivery?.threshold_minor??null};
+ return offers===NO_OFFERS?null:{market,threshold:offers.free_delivery?.threshold_minor??null,calendar:calendar()};
 }
 /**
  * A set page's seed, or a real 404 (13 Dec 2026: an unknown set answered 200 with an empty page). Only when the server

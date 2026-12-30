@@ -3,6 +3,7 @@ import {useStoreOffers} from "@/lib/store/store-offers";
 import {Banknote,ChevronDown,MessageCircle,PhoneCall,RotateCcw,Truck} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {assistantCopy} from "@/lib/store/assistant-copy";
+import {holidayDelivery} from "@/lib/store/calendar";
 import {openAssistant} from "@/lib/store/assistant-open";
 import {chromeCopy} from "@/lib/store/chrome-copy";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
@@ -57,13 +58,13 @@ export const FACT_ICON={payment:Banknote,delivery:Truck,call:PhoneCall,returns:R
  */
 /** `oneStep`: the page holds the order form (one-step-order.ts). Cash on delivery stands under the price and the country's own rule in the form, so the first row says what is left: the confirmation call. */
 export function DoorFacts({market,oneStep=false}:{market:MarketCode;oneStep?:boolean}){
- const service=customerServiceCopy[market],shop=shopCopy(market),pc=pageCopy(market);
+ const service=customerServiceCopy[market],shop=shopCopy(market),pc=pageCopy(market),holiday=holidayDelivery(market);
  const rows:{id:keyof typeof FACT_ICON;label:string;lines:string[];more:string[]}[]=[
   oneStep?{id:"call",label:shop.confirmHeading,lines:[shop.reassureCall],more:[]}
    :{id:"payment",label:service.paymentHeadingCash,lines:[shop.reassureCall,service.orderNote].filter(Boolean),more:[]},
   // The full sentence with its city split (owner, 26 Dec 2026), then that the fee is one for the order. A store without a
   // confirmed time has one sentence only: it stays where it is, and the row opens what is new.
-  {id:"delivery",label:shop.delivery,lines:[service.deliveryShort||service.delivery],more:[service.deliveryShort?service.delivery:"",shop.deliveryOnceNote].filter(Boolean)},
+  {id:"delivery",label:shop.delivery,lines:[service.deliveryShort||service.delivery,holiday].filter((x):x is string=>!!x),more:[service.deliveryShort?service.delivery:"",service.deliveryShort?holiday:"",shop.deliveryOnceNote].filter((x):x is string=>!!x)},
   {id:"returns",label:service.returnsHeading,lines:[service.returnsShort],more:sentencesOf(service.returns).filter(s=>s!==service.orderNote)},
  ];
  return <section aria-label={shop.serviceFacts} data-service-facts="">

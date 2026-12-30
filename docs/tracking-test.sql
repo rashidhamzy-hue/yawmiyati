@@ -14,7 +14,7 @@ begin
   if has_function_privilege('authenticated', l.fn, 'execute') <> (l.proname in ('public_tracking_settings', 'owner_tracking_settings', 'owner_tracking_set', 'owner_reconcile', 'owner_reconcile_type', 'owner_source_facts')) then raise exception 'signed-in and %', l.fn; end if;
  end loop;
  if exists (select 1 from public.tracking_switches where on_now) or (select count(*) from public.tracking_switches) <> 8 then raise exception 'not all off'; end if;
- if public.public_tracking_settings() <> '{"tiktok":false,"ga4":false,"feed_snapchat":false,"feed_tiktok":false,"feed_google":false}' then raise exception 'public answer %', public.public_tracking_settings(); end if;
+ if public.public_tracking_settings() - 'iqd_per_usd' <> '{"tiktok":false,"ga4":false,"feed_snapchat":false,"feed_tiktok":false,"feed_google":false}' then raise exception 'public answer %', public.public_tracking_settings(); end if;
  if public.tracking_tick() <> 0 or public.tracking_reconcile_days(t) <> '[]' or public.tracking_reconcile_save('[{"platform":"meta","day":"2027-01-01","received":1}]', t) <> 0 or exists (select 1 from public.tracking_reconcile) then raise exception 'worked while off'; end if;
  -- 2. A stranger may not; the owner may; an unknown name is refused.
  select user_id into u from public.dashboard_members where store_code = 'sa' limit 1; insert into public.dashboard_members(user_id, store_code) select u, s.code from public.stores s on conflict do nothing;

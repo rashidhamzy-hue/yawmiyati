@@ -87,7 +87,7 @@ export function buildBrief(i: BriefInput): Brief {
       verdict: s.orders >= 5 && s.delivered === 0 ? "Orders but nothing delivered yet: watch before spending more." : r.delivered_profit_usd > 0 ? `Earned $${r.delivered_profit_usd} delivered${r.profit_per_visit_usd !== null ? ` ($${r.profit_per_visit_usd} per visit)` : ""}.` : s.visits >= 200 && s.orders === 0 ? "Visits without orders." : "Too early to judge." }; })
     .sort((a, b) => b.delivered_profit_usd - a.delivered_profit_usd || b.visits - a.visits).slice(0, 12);
   return {
-    day: i.day, market: i.market, currency_note: `US dollars at about ${m.perUsd} ${m.currency} per dollar.`,
+    day: i.day, market: i.market, currency_note: `US dollars at about ${m.reportPerUsd ?? m.perUsd} ${m.currency} per dollar.`,
     headline: i.orders.placed === 0 && !i.sync.orders_connected ? "No order data yet: the WooCommerce connection for this market is not set up." :
       `Last ${i.window_days} days: ${i.orders.placed} orders, ${i.orders.delivered} delivered, $${delivered} profit from delivered orders.`,
     sold: { orders_placed: i.orders.placed, delivered: i.orders.delivered, open: i.orders.open, delivered_profit_usd: delivered, top },
