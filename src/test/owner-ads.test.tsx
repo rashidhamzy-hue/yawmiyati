@@ -18,6 +18,13 @@ describe("Ads and posts in Settings", () => {
     expect(screen.getByText(/Empty means no spending/)).toBeInTheDocument(); expect(screen.getByLabelText("How TikTok ads run")).toBeDisabled();
     const total = document.querySelector<HTMLFormElement>("[data-ads-limit=total]")!; fireEvent.submit(total); await screen.findByText("All together: saved."); expect(setAds.mock.calls).toEqual([["day", "total", ""], ["month", "total", ""]]);
   });
+  it("starting ads stands apart, says what will happen and asks; stopping works at once (30 Dec 2026)", async () => {
+    const setAds = vi.fn(async () => true), ask = vi.spyOn(window, "confirm").mockReturnValue(false); render(<OwnerAds pages={pages({ adsSettings: async () => adSettings(false), setAds })} />); await openCard("ads");
+    const zone = document.querySelector<HTMLElement>("[data-danger=ads]")!; expect(zone.textContent).toContain("spend real money"); expect(zone.querySelectorAll("input, select")).toHaveLength(0);
+    fireEvent.click(within(zone).getByRole("button", { name: "Start ads" })); expect(String(ask.mock.calls[0]![0])).toMatch(/^START ads\?[\s\S]*real money/); expect(setAds).not.toHaveBeenCalled();
+    ask.mockReturnValue(true); fireEvent.click(within(zone).getByRole("button", { name: "Start ads" })); await waitFor(() => expect(setAds).toHaveBeenCalledWith("live", "", "true")); cleanup(); ask.mockClear(); setAds.mockClear();
+    render(<OwnerAds pages={pages({ adsSettings: async () => adSettings(true), setAds })} />); await openCard("ads"); fireEvent.click(screen.getByRole("button", { name: "Stop all ads" })); await waitFor(() => expect(setAds).toHaveBeenCalledWith("live", "", "false")); expect(ask).not.toHaveBeenCalled(); ask.mockRestore();
+  });
   it("Creatify stands first, and a stopped country opens only by the owner's button", async () => {
     const setAds = vi.fn(async () => true); render(<OwnerAds pages={pages({ adsSettings: async (): Promise<AdsSettings> => ({ ...adSettings(true), gates: [{ store: "iq", state: "stopped", day: 10, needed: 3, right: 1 }] }), setAds })} />);
     await openCard("ads"); const pick = await screen.findByLabelText("How Snapchat ads run"); expect(within(pick).getAllByRole("option").map((o) => o.textContent)).toEqual(["Off", "Through Creatify", "Directly", "I click, from your list"]);
@@ -25,7 +32,7 @@ describe("Ads and posts in Settings", () => {
   });
   it("says why something was not saved, and waits for the update", async () => {
     render(<OwnerAds pages={pages({ adsSettings: async () => adSettings(true), setAds: async () => { throw new OwnerPageError("failed", "stop_ads_first"); } })} />);
-    await openCard("ads"); fireEvent.click(within((await screen.findByText("Ads", { selector: "[data-ads-switch] b" })).closest("li")!).getByRole("button")); await screen.findByText(/some still use the old credit/); cleanup();
+    await openCard("ads"); fireEvent.click(within((await screen.findByText("Ads", { selector: "[data-ads-switch] b" })).closest<HTMLElement>("[data-ads-switch]")!).getByRole("button")); await screen.findByText(/some still use the old credit/); cleanup();
     render(<OwnerAds pages={pages({ adsSettings: async () => { throw new OwnerPageError("not_ready", "x"); } })} />); await screen.findByText(/Available after/);
   });
 });

@@ -80,6 +80,27 @@ describe("the owner's short page (/admin)", () => {
     expect(screen.getByRole("link", { current: "page" })).toHaveTextContent("Settings");
   });
 
+  it("the lock on ordering: the page says what stands in the way, asks, and only the database opens a store (30 Dec 2026)", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(true), hooks = { ok: false, active: 0, detail: "no ACTIVE Taager order hook" }, stock = (store: string, on: boolean) => ({ store, on, note: false, taken: "shipped", proven: false, read_at: null, closed: 0, low: 0, products: [], unfilled: [] });
+    const calls = stub((m) => home(m, m === "sa" ? { visible: false } : m === "ae" ? { order_site: { checked_at: "", ok: false, missing: [], hidden: 0, refused: false, detail: null, hooks } } : m === "iq" ? { checkout: true } : {}), { owner_stock_block: () => STORES.map((m) => stock(m, m === "eg" || m === "iq")) });
+    const inner = globalThis.fetch, refuse: Record<string, string> = { sa: "store_hidden", ae: "taager_not_listening", om: "stock_control_off", eg: "taager_offers_not_confirmed: sale" };
+    vi.stubGlobal("fetch", vi.fn(async (u: URL | string, i?: RequestInit) => { const b = JSON.parse(String(i?.body ?? "{}")); if (String(u).endsWith("/brain_set_checkout")) { calls.push({ fn: "brain_set_checkout", body: b }); return refuse[b.p_store] && b.p_enabled ? Response.json({ message: refuse[b.p_store] }, { status: 400 }) : Response.json(true); } return inner(u as string, i); }));
+    await open("settings"); await openCard("stores");
+    const zone = await waitFor(() => { const z = document.querySelector("[data-danger=ordering]")!; expect(z.querySelectorAll("[data-ordering]")).toHaveLength(5); return z; });
+    // Apart from the harmless buttons, with what will happen in words, and every button there asks.
+    expect(zone.querySelector("[data-show-hide]")).toBeNull(); expect(zone.textContent).toContain("real customers can order");
+    const lock = (m: string) => document.querySelector(`[data-locks=${m}]`)?.textContent ?? null;
+    await waitFor(() => expect(STORES.map(lock)).toEqual(["Locked. First: show the store; switch on stock control.", "Locked. First: link the store in Taager again; switch on stock control.", "Locked. First: switch on stock control.", null, null]));
+    for (const [m, said] of [["sa", /the store is hidden/], ["ae", /Taager is not linked to this store's order site/], ["om", /stock control is off in this store/], ["eg", /not confirmed by a test order yet/]] as const) {
+      const b = document.querySelector<HTMLButtonElement>(`[data-ordering=${m}]`)!; await waitFor(() => expect(b).toBeEnabled()); fireEvent.click(b); await screen.findByText(said);
+      expect(b.textContent).toBe("Start ordering"); // still off
+    }
+    expect(confirm).toHaveBeenCalledTimes(4); for (const [q] of confirm.mock.calls) expect(q).toMatch(/^START ordering in .*\?[\s\S]*Real customers/);
+    confirm.mockReturnValue(false); const stop = document.querySelector<HTMLButtonElement>("[data-ordering=iq]")!; await waitFor(() => expect(stop).toBeEnabled()); fireEvent.click(stop);
+    expect(confirm.mock.calls.at(-1)![0]).toMatch(/^STOP ordering in Iraq/); expect(calls.filter((c) => c.fn === "brain_set_checkout").map((c) => c.body.p_store)).toEqual(["sa", "ae", "om", "eg"]);
+    confirm.mockRestore();
+  });
+
   it("Settings: eight cards, each with one status, one sentence and one main button; nothing else until it is opened (30 Dec 2026)", async () => {
     const mock = (await import("../../scripts/owner-settings-mock.cjs")).default as (fn: string, on?: boolean) => unknown, answers = (on: boolean) => Object.fromEntries(["owner_order_safety", "owner_tracking_settings", "owner_channel_status", "owner_alert_status", "owner_ads_settings", "owner_rates", "owner_stock_block"].map((fn) => [fn, () => mock(fn, on)]));
     const ids = ["stores", "stock", "protection", "telegram", "ads", "tracking", "rates", "sync"], states = () => Object.fromEntries(ids.map((id) => [id, cardState(id)]));

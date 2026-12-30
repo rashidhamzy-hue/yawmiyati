@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { isNotReady, NOT_READY, OwnerPageError, type AdLevel, type AdsChannel, type AdsMode, type AdsSettings, type DollarRate, type OwnerPages, type PostNetwork } from "@/lib/store/owner-pages-client";
 import { STORE_NAME } from "@/lib/store/owner-simple";
-import { SettingCard } from "@/components/owner/SettingCard";
+import { DangerZone, SettingCard } from "@/components/owner/SettingCard";
 
 const PLATFORM: Record<AdsChannel, string> = { snapchat: "Snapchat", meta: "Meta (Instagram, Facebook)", tiktok: "TikTok" }, NETWORK: Record<PostNetwork, string> = { instagram: "Instagram", facebook: "Facebook", snapchat: "Snapchat", tiktok: "TikTok" };
 const MODES: [AdsMode, string][] = [["off", "Off"], ["creatify", "Through Creatify"], ["api", "Directly"], ["clicks", "I click, from your list"]], POSTING: [string, string][] = [["off", "Off"], ["api", "Posted for me after my yes"], ["hand", "Sent to my Telegram, I post"]];
@@ -11,6 +11,9 @@ const REFUSED: Record<string, string> = { no_winner_yet: "TikTok opens after the
 const field = "h-11 w-full min-w-0 rounded-control border bg-background px-2 text-base sm:text-sm", muted = "text-muted-foreground", usd = (n: number) => "$" + (Number.isInteger(n) ? String(n) : n.toFixed(2));
 const text = (f: HTMLFormElement, k: string) => String(new FormData(f).get(k) ?? "").trim();
 type Read<T> = T | "not_ready" | "failed" | null;
+
+/** Stopping never asks: it must work at once. Starting does. */
+const START_ADS = "START ads?\n\nAds can then spend real money, up to the amounts you filled in. An empty amount means no spending.\n\nPress OK only if you want ads to run.";
 
 /** Reads once, saves one thing at a time, and says in one line what happened. */
 function useSaving<T>(get: () => Promise<T>) {
@@ -29,7 +32,7 @@ export function OwnerAds({ pages }: { pages: OwnerPages }) {
   const { value: s, note, busy, save } = useSaving<AdsSettings>(pages.adsSettings);
   if (s === null || typeof s === "string") return <Waiting id="ads" name="Ads" says="Ads and free posts." value={s} />;
   const set = (what: string, key: string, value: string, done: string) => void save(() => pages.setAds(what, key, value), done), credit = s.platforms.find((p) => p.money === "credit");
-  const row = (what: "live" | "posting", name: string, on: boolean, says: string) => <li className="flex flex-wrap items-center justify-between gap-2 py-1" data-ads-switch={what}>
+  const row = (what: "posting", name: string, on: boolean, says: string) => <li className="flex flex-wrap items-center justify-between gap-2 py-1" data-ads-switch={what}>
     <span className="min-w-0 flex-1 basis-60"><b>{name}</b>: <b>{on ? "on" : "off"}</b><span className={"block " + muted}>{says}</span></span>
     <button type="button" disabled={busy} className="btn-outline btn-compact" onClick={() => set(what, "", String(!on), `${name}: ${on ? "off" : "on"}.`)}>{on ? "Switch off" : "Switch on"}</button></li>;
   const limit = (scope: AdsChannel | "total", name: string) => { const l = s.limits[scope], u = s.used?.[scope]; return <form key={`${scope}:${l?.day}:${l?.month}`} data-ads-limit={scope} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 border-t py-2 sm:grid-cols-[11rem_minmax(0,1fr)_minmax(0,1fr)_auto]"
@@ -42,7 +45,6 @@ export function OwnerAds({ pages }: { pages: OwnerPages }) {
     says={wrong.length ? wrong.join(" ") : `${s.live ? `Ads are on${s.used?.total ? `: ${usd(s.used.total.day)} kept for today` : ""}.` : "Ads are off and cost nothing."} Free posts are ${s.posting ? "on" : "off"}.`}><div data-ads-settings="">
     {!s.telegram && <p className={muted}>Connect Telegram first: every ad and every post waits for your yes there.</p>}
     <ul className="mt-1 divide-y">
-      {row("live", "Ads", s.live, s.live ? (s.platforms.some((p) => p.mode === "creatify" || p.mode === "clicks") ? "Off stops every ad. For ads that run through Creatify or by your clicks, Telegram sends you the clicks to pause them." : "Off stops every ad at once.") : "On: I ask you on Telegram before an ad starts or its budget rises.")}
       {row("posting", "Free posts", s.posting, "One reel a day and stories from the daily offers. I ask before each one.")}
     </ul>
     <h3 className="mt-3 font-extrabold">The most ads may cost</h3>
@@ -60,6 +62,11 @@ export function OwnerAds({ pages }: { pages: OwnerPages }) {
       {g.state === "stopped" && <button type="button" disabled={busy} className="btn-outline btn-compact mt-1 block" onClick={() => set("gate", g.store, "checking", `${STORE_NAME[g.store]} starts small again.`)}>It is put right: start small again</button>}</p>)}
     <details className="mt-2"><summary className="flex min-h-11 cursor-pointer items-center">Lists of past visitors</summary><p className={muted}>For videos about the shop: at most 15% of the budget, shown only to people who visited and accepted cookies. Claude gives you the number.</p>
       {s.platforms.filter((p) => p.channel !== "tiktok").map((p) => <form key={p.channel + p.visitors} className="mt-2 flex items-end gap-2" onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); set("visitors", p.channel, text(e.currentTarget, "list"), "List saved."); }}><label className="min-w-0 flex-1 text-xs font-semibold">{p.channel === "meta" ? "Meta" : "Snapchat"}<input name="list" defaultValue={p.visitors ?? ""} maxLength={60} autoComplete="off" spellCheck={false} className={field} /></label><button disabled={busy} className="btn-outline btn-compact">Save</button></form>)}</details>
+    <DangerZone id="ads" title={s.live ? "Stop all ads" : "Start ads"} says={s.live ? (s.platforms.some((p) => p.mode === "creatify" || p.mode === "clicks") ? "Every ad stops. For ads that run through Creatify or by your clicks, Telegram sends you the clicks to pause them." : "Every ad stops at once.")
+      : "Ads can then spend real money, never more than your amounts above. I still ask you on Telegram before an ad starts or its budget rises."}>
+      <div data-ads-switch="live" className="flex flex-wrap items-center justify-between gap-2"><span><b>Ads</b>: <b>{s.live ? "on" : "off"}</b></span>
+        <button type="button" disabled={busy} className="btn-outline btn-compact btn-danger" onClick={() => { if (s.live || window.confirm(START_ADS)) set("live", "", String(!s.live), `Ads: ${s.live ? "off" : "on"}.`); }}>{s.live ? "Stop all ads" : "Start ads"}</button></div>
+    </DangerZone>
   </div></SettingCard>;
 }
 
