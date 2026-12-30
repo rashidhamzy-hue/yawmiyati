@@ -21,7 +21,7 @@ begin
   perform set_config('request.jwt.claims', jsonb_build_object('sub', u, 'role', 'authenticated')::text, true); perform set_config('request.jwt.claim.sub', u::text, true);
   begin perform public.launch_window_open('om', 121); ok := false; exception when sqlstate '22023' then ok := true; end; if not ok then raise exception 'a window longer than two hours'; end if;
   if public.owner_day_cap_set('om', 7) <> 7 or jsonb_array_length(public.owner_launch()) <> 5 then raise exception 'the owner''s page'; end if;
-  foreach f in array array['launch_lines_now(text, boolean, timestamptz)', 'launch_gate(text, boolean, timestamptz)', 'launch_tick(timestamptz)', 'store_day_orders(text, timestamptz)', 'store_day_full(text)', 'launch_window_over(text, timestamptz)', 'backup_note(text, numeric)', 'launch_gate_guard()'] loop
+  foreach f in array array['launch_lines_now(text, boolean, timestamptz)', 'launch_gate(text, boolean, timestamptz)', 'launch_tick(timestamptz)', 'store_day_orders(text, timestamptz)', 'store_day_full(text)', 'launch_window_over(text, timestamptz)', 'backup_note(text, numeric, text)', 'launch_gate_guard()'] loop
     if has_function_privilege('anon', 'public.' || f, 'execute') or has_function_privilege('authenticated', 'public.' || f, 'execute') then raise exception 'open to strangers: %', f; end if; end loop;
   foreach f in array array['launch_window_open(text, integer)', 'owner_day_cap_set(text, integer)', 'owner_launch()', 'launch_check_now(text)'] loop if has_function_privilege('anon', 'public.' || f, 'execute') then raise exception 'open to visitors: %', f; end if; end loop;
   foreach f in array array['launch_lines', 'launch_rules', 'store_day_caps', 'launch_windows', 'backup_runs'] loop

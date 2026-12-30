@@ -31,7 +31,7 @@ case "${1:-}" in
     if ! as_pg "$BIN/pg_ctl -D $DATA status" >/dev/null 2>&1; then
       rm -rf "$DATA"; mkdir -p "$DATA"; [ "$(id -u)" = 0 ] && chown postgres "$DATA"
       as_pg "$BIN/initdb -D $DATA -U postgres --auth=trust -E UTF8 --locale=C.UTF-8" >/dev/null
-      as_pg "$BIN/pg_ctl -D $DATA -o '-p $PORT -c listen_addresses=127.0.0.1 -c unix_socket_directories=/tmp' -l $DATA/log -w start" >/dev/null
+      as_pg "$BIN/pg_ctl -D $DATA -o '-p $PORT -c max_connections=250 -c listen_addresses=127.0.0.1 -c unix_socket_directories=/tmp' -l $DATA/log -w start" >/dev/null
       psql -h 127.0.0.1 -p "$PORT" -U postgres -d postgres -qc "create database yawmiyati"
     fi
     q -f "$ROOT/scripts/local-db/stubs.sql"
@@ -51,7 +51,7 @@ case "${1:-}" in
   test) # On a connection like the API's: an UPDATE or DELETE without WHERE is refused, in the test and in every function it calls.
     PGOPTIONS="$PGOPTIONS -c session_preload_libraries=safeupdate" q -f "$ROOT/docs/$2-test.sql" && echo "PASSED: $2";;
   scale) q -f "$ROOT/scripts/local-db/load-scale.sql" >/dev/null && q -c "select public.public_snapshot_refresh_due()" >/dev/null
-    as_pg "$BIN/pg_ctl -D $DATA -m fast -w restart -o '-p $PORT -c listen_addresses=127.0.0.1 -c unix_socket_directories=/tmp' -l $DATA/log" >/dev/null
+    as_pg "$BIN/pg_ctl -D $DATA -m fast -w restart -o '-p $PORT -c max_connections=250 -c listen_addresses=127.0.0.1 -c unix_socket_directories=/tmp' -l $DATA/log" >/dev/null
     q -f "$ROOT/scripts/local-db/time-public.sql";;
   psql) shift; q "$@";;
   down) as_pg "$BIN/pg_ctl -D $DATA -m immediate stop" >/dev/null 2>&1 || true; rm -rf "$DATA"; echo "stopped";;
