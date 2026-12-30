@@ -2,6 +2,7 @@
    1. every Telegram message type, from the pretend Telegram's own output:  bun scripts/owner-channel-sim.ts --out <file>
    2. the customer message form in the five stores and "Telegram" in the owner's Settings, from the local storefront
       (scripts/local-shop/README.md; the form's calls are answered here).
+   ONLY=telegram stops after the first part and needs no storefront.
    Run: SIM=<file> BASE=http://127.0.0.1:4180 node scripts/owner-channel-shots.cjs [out folder] */
 const {chromium}=require("playwright"),fs=require("node:fs"),path=require("node:path");
 const out=path.resolve(process.argv[2]||"artifacts/owner-channel"),base=process.env.BASE||"http://127.0.0.1:4180",problems=[];
@@ -10,10 +11,10 @@ const bold=m=>{let h="",at=0;for(const e of m.entities.filter(e=>e.type==="bold"
 const bubble=s=>`<figure><figcaption>${esc(s.title)}</figcaption>${s.messages.map(m=>`<div class="m">${bold(m).split("\n").map(l=>`<div dir="auto">${l||"&nbsp;"}</div>`).join("")}</div>${m.keys.map(r=>`<div class="r">${r.map(k=>`<span dir="auto">${esc(k.text)}</span>`).join("")}</div>`).join("")}`).join("")}</figure>`;
 const GROUPS=[["1-orders",[2,3,10,16,15]],["2-held-order",[4,5,6,7,8,9]],["3-customer-message",[11,12,13,14]],["4-problems",[17,18,19,20,21,22,23,24,25]],["5-morning-and-approvals",[1,27,26]],["6-commands",[28,29,30,31,33,32]]];
 async function telegram(browser){
- const shots=JSON.parse(fs.readFileSync(process.env.SIM,"utf8")),byNo=new Map(shots.map(s=>[Number(s.name.slice(0,2)),s])),used=new Set(GROUPS.flatMap(g=>g[1]));
+ const shots=JSON.parse(fs.readFileSync(process.env.SIM,"utf8")),byNo=shots.reduce((m,s)=>{const n=Number(s.name.slice(0,2));return m.set(n,[...(m.get(n)??[]),s]);},new Map()),used=new Set(GROUPS.flatMap(g=>g[1]));
  for(const n of byNo.keys())if(!used.has(n))problems.push("message type "+n+" is in no picture");
  await Promise.all(GROUPS.map(async([name,list])=>{const p=await browser.newPage({viewport:{width:1120,height:100},deviceScaleFactor:2});
-  await p.setContent(`<!doctype html><style>body{margin:0}main{padding:20px;background:#8fb3a3;font:15px/1.4 system-ui,"Noto Sans Arabic",sans-serif;columns:3;column-gap:20px;color:#111}figure{margin:0 0 22px;break-inside:avoid}figcaption{font-size:12px;font-weight:700;color:#12372a;margin-bottom:5px}.m{background:#fff;border-radius:14px 14px 14px 4px;padding:9px 12px;overflow-wrap:anywhere;box-shadow:0 1px 1px #0002}.r{display:flex;gap:4px;margin-top:4px}.r span{flex:1;text-align:center;background:#2b5a48cc;color:#fff;border-radius:8px;padding:8px 6px;font-size:14px}</style><main>${list.map(n=>bubble(byNo.get(n))).join("")}</main>`);
+  await p.setContent(`<!doctype html><style>body{margin:0}main{padding:20px;background:#8fb3a3;font:15px/1.4 system-ui,"Noto Sans Arabic",sans-serif;columns:3;column-gap:20px;color:#111}figure{margin:0 0 22px;break-inside:avoid}figcaption{font-size:12px;font-weight:700;color:#12372a;margin-bottom:5px}.m{background:#fff;border-radius:14px 14px 14px 4px;padding:9px 12px;overflow-wrap:anywhere;box-shadow:0 1px 1px #0002}.r{display:flex;gap:4px;margin-top:4px}.r span{flex:1;text-align:center;background:#2b5a48cc;color:#fff;border-radius:8px;padding:8px 6px;font-size:14px}</style><main>${list.flatMap(n=>byNo.get(n).map(bubble)).join("")}</main>`);
   await p.locator("main").screenshot({path:path.join(out,`telegram-${name}.png`)});await p.close();}));
 }
 async function shop(browser,market,width,height,todo){
@@ -63,6 +64,7 @@ async function settings(browser){
 (async()=>{
  fs.mkdirSync(out,{recursive:true});const browser=await chromium.launch();
  if(process.env.SIM)await telegram(browser);
+ if(process.env.ONLY==="telegram"){await browser.close();if(problems.length){console.error(problems.join("\n"));process.exit(1);}return;}
  const jobs=[()=>settings(browser),...["sa","ae","om","eg","iq"].map(m=>()=>store(browser,m))];
  await Promise.all([0,1].map(async()=>{for(let j;(j=jobs.shift());)await j();}));
  await browser.close();if(problems.length){console.error("PROBLEMS\n"+problems.join("\n"));process.exit(1);}console.log("owner channel: 0 problems; pictures in "+out);

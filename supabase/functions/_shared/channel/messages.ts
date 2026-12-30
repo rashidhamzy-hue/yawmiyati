@@ -3,6 +3,7 @@
 import { type SyncCheck, syncWords } from "../owner/in-sync.ts";
 import { type CaseCard, caseAfter, caseMessage, caseNo } from "./cases.ts";
 import { runsOut, type RushProduct, taagerProduct, type Unfilled, unfilledMessage } from "./stock-words.ts";
+import { nightLines } from "./night-words.ts";
 import { stopWhy } from "./stop-words.ts";
 import { BRAND_ORIGIN } from "../brand.ts";
 import { STORE_TITLE } from "../owner/analytics.ts";
@@ -50,7 +51,8 @@ const HIDDEN: Record<string, [string, string?]> = {
 };
 const hiddenWhy = (r: string) => HIDDEN[r]?.[0] ?? r.replace(/_/g, " ");
 type Problem = { store: string; why?: string; hours_left?: number; products?: number; steps?: string[] };
-const DOWN: Record<string, string> = { empty: "shows no products", old: "is not refreshing its products", unreachable: "does not open" };
+/** What is wrong, and what customers notice of it. */
+const DOWN: Record<string, [string, string]> = { empty: ["shows no products", "see an empty store"], old: ["is not refreshing its products", "see an older list of products and prices"], unreachable: ["does not open", "cannot open it"] };
 const perStore = (p: Record<string, unknown>, unit: (x: { store: string; orders: number; usd: number | null }) => string) => ((p["stores"] ?? []) as { store: string; orders: number; usd: number | null }[]).map((x) => `${store(x.store)}: ${unit(x)}`);
 
 /** One message from the outbox. Unknown kinds still say something: nothing is dropped in silence. */
@@ -62,30 +64,32 @@ export function render(i: Item): Out {
     case "orders_new": return { text: [`<b>${many(Number(p["orders"]), "new order")}</b>`, ...perStore(p, (x) => many(x.orders, "order") + (x.usd ? ", " + usd(x.usd) : ""))].join("\n") };
     case "order_held": return withButtons([title("Order waiting for you", c), ...products(c), ...(c.reasons?.length ? ["", ...c.reasons.map((r) => "Why: " + esc(reason(r)))] : [])].join("\n"), i.buttons);
     case "orders_held": return { text: [`<b>${many(Number(p["orders"]), "more order")} waiting for you</b>`, ...perStore(p, (x) => many(x.orders, "order")), "", "Type <b>orders</b> to decide five at a time."].join("\n") };
-    case "order_failed": return { text: [title("Order did not reach Taager", c), ...products(c), "", "The customer thinks the order is placed. Tell Claude today."].join("\n") };
-    case "orders_failed": return { text: [`<b>${many(Number(p["orders"]), "order")} did not reach Taager</b>`, ...perStore(p, (x) => many(x.orders, "order")), "", `Stop ordering in ${ADMIN} and tell Claude now.`].join("\n") };
+    case "order_failed": return { text: [title("Order did not reach Taager", c), ...products(c), "", "Customer: thinks the order is placed, but nobody calls until this is repaired.", "To do: tell Claude today."].join("\n") };
+    case "orders_failed": return { text: [`<b>${many(Number(p["orders"]), "order")} did not reach Taager</b>`, ...perStore(p, (x) => many(x.orders, "order")), "", "Customers: think their orders are placed, but nobody calls until this is repaired.", `To do: switch ordering off in ${ADMIN}, Settings. Then tell Claude now.`].join("\n") };
     case "held_reminder": return { text: [`<b>Reminder: ${many(Number(p["orders"]), "order")} still waiting for you</b>`, "Type <b>orders</b> to decide.", ...(p["hours"] ? ["", `If you do not, the waiting rule decides in about ${many(Number(p["hours"]), "hour")}.`] : [])].join("\n") };
     case "held_decided": { const rows = (p["rows"] ?? []) as { store: string; order: string; done: string }[], rest = Number(p["all"]) - rows.length;
       return { text: ["<b>The waiting rule decided for you</b>", ...rows.map((r) => `${store(r.store)}, ${esc(r.order)}: ${r.done === "released" ? "sent to Taager" : "cancelled"}`), ...(rest > 0 ? [`and ${rest} more`] : []), "", "Unusual orders go to Taager, who calls first. Orders that look false or repeated are cancelled."].join("\n") }; }
     case "refusals": { const rows = (p["rows"] ?? []) as { store: string; kind: string; title: string; why: string; share: number; orders: number }[], rest = Number(p["all"]) - rows.length;
       const what: Record<string, string> = { store: "the whole store", product: "product", city: "city", campaign: "campaign", ad: "ad" };
       return { text: ["<b>Too many refused or false orders</b>", ...rows.map((r) => `${store(r.store)}, ${r.kind === "store" ? what["store"] : `${what[r.kind] ?? r.kind} ${esc(r.title)}`}: ${r.share}% of ${r.orders} ${r.why === "refused" ? "refused at the door" : "false or never answered"}`), ...(rest > 0 ? [`and ${rest} more`] : []), "", "Do not advertise these. The ads system is told to stop them. Details are in Analytics."].join("\n") }; }
-    case "move_failed": return { text: [`<b>Order ${esc(c.order)} is not ${p["wanted"] === "cancelled" ? "cancelled" : "with Taager"} yet</b>`, `${store(c.store)}. Your decision is saved, but the order site did not take it.`, p["trying"] ? "I keep trying for two days. Tell Claude today." : "I stopped trying. Tell Claude."].join("\n") };
+    case "move_failed": return { text: [`<b>Order ${esc(c.order)} is not ${p["wanted"] === "cancelled" ? "cancelled" : "with Taager"} yet</b>`, `${store(c.store)}. Your decision is saved, but the order site did not take it.`, p["wanted"] === "cancelled" ? "Customer: the order still waits at the order site." : "Customer: nobody calls until Taager has the order.", p["trying"] ? "To do: I keep trying for two days. Tell Claude today." : "To do: I stopped trying. Tell Claude today."].join("\n") };
     case "customer_message": {
       const m = i.message; if (!m) return { text: "This customer message was deleted." };
       return withButtons([`<b>${p["again"] ? "Reminder: customer message" : "Customer message"}</b>`, `${store(i.store)}, ${TOPIC[m.topic] ?? "question"}${m.order ? ", " + esc(m.order) : ""}`, "", esc(m.text), "", "Answer: " + esc(m.contact)].join("\n"), i.buttons);
     }
     case "case": return withButtons(caseMessage(p as unknown as CaseCard, i.message), i.buttons);
     case "cases_many": return { text: `<b>${many(Number(p["cases"]), "open case")}</b>${Number(p["late"]) ? `, ${p["late"]} late` : ""}\nToo many to send one by one. Type <b>cases</b> for the most urgent.` };
-    case "store_down": return { text: ["<b>Store down</b>", ...(stores.length ? [] : ["The whole site does not open."]), ...stores.map((s) => `${store(s.store)} ${DOWN[s.why ?? ""] ?? "has a problem"}.`), "", "Tell Claude now."].join("\n") };
-    case "store_hidden": return { text: `<b>Store hidden</b>\n${names} ${stores.length === 1 ? "is" : "are"} no longer shown to visitors. If that was not you, tell Claude.` };
-    case "ordering_down": return { text: ["<b>Ordering problem</b>", ...stores.map((s) => (s.why === "went_off" ? `${store(s.store)}: ordering went off, and not by your switch.` : `${store(s.store)}: Taager is not linked to the order site, so orders would not reach it.`)), "", "Tell Claude now."].join("\n") };
-    case "fixed": return { text: `<b>Working again</b>\n${i.store ? store(i.store) + ": " : ""}${p["problem"] === "ordering_down" ? "ordering works." : i.store ? "the store is up." : "The site opens."}` };
-    case "sync_late": return { text: ["<b>Taager sync is due</b>", ...stores.map((s) => `${store(s.store)}: products start to hide in ${Number(s.hours_left) < 1 ? "less than an hour" : "about " + many(Number(s.hours_left), "hour")}.`), "", "Open Taager and press the sync bookmark for " + (stores.length === 1 ? "this store." : "these stores.")].join("\n") };
-    case "nightly": return { text: ["<b>The nightly run failed</b>", ...stores.map((s) => `${store(s.store)}: ${s.steps?.[0] === "missing" ? "it did not run" : "failed at " + esc(list((s.steps ?? []).slice(0, 4).map((x) => x.replace(/_/g, " "))))}.`), "", "The store still sells. Tell Claude today."].join("\n") };
+    case "store_down": return { text: ["<b>Store down</b>", ...(stores.length ? stores.map((s) => `${store(s.store)} ${DOWN[s.why ?? ""]?.[0] ?? "has a problem"}.`) : ["The whole site does not open."]),
+      `Customers: ${list([...new Set(stores.length ? stores.map((s) => DOWN[s.why ?? ""]?.[1] ?? "may not be able to shop there") : ["cannot open any store"])])}.`, "To do: tell Claude now."].join("\n") };
+    case "store_hidden": return { text: ["<b>Store hidden</b>", `${names} ${stores.length === 1 ? "is" : "are"} no longer shown.`, `Customers: cannot see ${stores.length === 1 ? "it" : "them"}.`, "To do: nothing, if that was you. If not, tell Claude now."].join("\n") };
+    case "ordering_down": { const off = stores.filter((s) => s.why === "went_off"), cut = stores.filter((s) => s.why !== "went_off"), at = (x: Problem[]) => list(x.map((s) => store(s.store)));
+      return { text: ["<b>Ordering problem</b>", ...(cut.length ? [`${at(cut)}: the order site is not linked to Taager.`, "Customers: can still order, but the orders do not reach Taager."] : []), ...(off.length ? [`${at(off)}: ordering went off, and not by your switch.`, "Customers: can look, but cannot order."] : []), "To do: tell Claude now."].join("\n") }; }
+    case "fixed": return { text: `<b>Working again</b>\n${i.store ? store(i.store) + ": " : ""}${p["problem"] === "ordering_down" ? "ordering works." : i.store ? "the store is up." : "The site opens."}\nTo do: nothing.` };
+    case "sync_late": return { text: ["<b>Taager sync is due</b>", ...stores.map((s) => `${store(s.store)}: products start to hide in ${Number(s.hours_left) < 1 ? "less than an hour" : "about " + many(Number(s.hours_left), "hour")}.`), "Customers: see everything until then.", "To do: open Taager and press the sync bookmark for " + (stores.length === 1 ? "this store." : "these stores.")].join("\n") };
+    case "nightly": return { text: nightLines(stores, store, esc, ADMIN).join("\n") };
     case "products_lost": {
       const why = Object.entries((p["why"] ?? {}) as Record<string, number>).sort((a, b) => b[1] - a[1]), fix = why[0] && HIDDEN[why[0][0]]?.[1];
-      return { text: [`<b>${store(p["store"])} lost ${many(Number(p["lost"]), "product")}</b>`, `It showed ${Number(p["was"]).toLocaleString("en-US")}, now ${Number(p["now"]).toLocaleString("en-US")}, ${p["after_sync"] ? "after the last Taager sync" : "since the last check"}.`, "", "Likely reason:", ...why.slice(0, 3).map(([r, n]) => `${n.toLocaleString("en-US")} ${esc(hiddenWhy(r))}`), "", fix ?? "If this looks wrong, tell Claude."].join("\n") };
+      return { text: [`<b>${store(p["store"])} lost ${many(Number(p["lost"]), "product")}</b>`, `It showed ${Number(p["was"]).toLocaleString("en-US")}, now ${Number(p["now"]).toLocaleString("en-US")}, ${p["after_sync"] ? "after the last Taager sync" : "since the last check"}.`, "", "Likely reason:", ...why.slice(0, 3).map(([r, n]) => `${n.toLocaleString("en-US")} ${esc(hiddenWhy(r))}`), "", "Customers: no longer see these products. The others are on sale.", "To do: " + (fix ? fix.replace(/^[A-Z](?=[a-z])/, (x) => x.toLowerCase()) : "nothing, if this looks right. If not, tell Claude.")].join("\n") };
     }
     case "stock_rush": { const rows = (p["products"] ?? []) as RushProduct[], s = String(i.store ?? "");
       return { text: [`<b>Selling fast in ${store(s)}</b>`, ...rows.slice(0, 5).flatMap((r) => ["", `<b>${esc(r.title)}</b>`, `${many(r.today, "order")} today${r.ads ? ", with an ad running" : ", no ad running"}`,
@@ -93,14 +97,14 @@ export function render(i: Item): Out {
         ...(rows.length > 5 ? ["", `and ${rows.length - 5} more, in ${ADMIN}`] : []), "", "<b>What to do</b>", "1. Run the stock sync now: Taager Sync, type stock, repeat every 15 minutes.", "2. Ask Taager to lock pieces for you, then write the number in the Stock block of " + ADMIN + ".", "", "It closes by itself before we sell more than we can expect to get."].join("\n") }; }
     case "stock_unfilled": { const u = p as unknown as Unfilled;
       return { text: [`<b>Taager cannot fill order ${esc(u.order)}</b>`, `${store(u.store)}: ${esc((u.products ?? []).join(", "))}`, "The product is closed until a sync shows enough stock.", "", u.similar ? `In stock and ${u.close ? "close to it" : "from the same section"}: ${esc(u.similar.title)}` : "No similar product is in stock.", "", "Message for the customer, ready to copy. Nothing was sent:", `<pre>${esc(unfilledMessage(u))}</pre>`].join("\n") }; }
-    case "checks_failed": return { text: "<b>My checks could not run</b>\nOrders and messages still reach you. Tell Claude today." };
+    case "checks_failed": return { text: "<b>My checks could not run</b>\nI cannot see just now whether every store works. Orders and messages still reach you.\nCustomers: not known.\nTo do: open your store on your phone. Then tell Claude today." };
     case "ads_note": return { text: [`<b>${esc(p["title"])}</b>`, ...(i.store ? [store(i.store)] : []), ...((p["lines"] ?? []) as string[]).map(esc)].join("\n") };
     case "ads_stopped": { const rows = (p["rows"] ?? []) as { store: string; title: string; channel: string; why: string }[], one = rows.length > 1 && rows.every((r) => r.why === rows[0]!.why);
       return { text: [`<b>${many(rows.length, "ad")} stopped</b>`, ...(one ? [stopWhy(rows[0]!.why)] : []), ...rows.slice(0, 10).map((r) => `${store(r.store)}, ${({ snapchat: "Snapchat", tiktok: "TikTok" } as Record<string, string>)[r.channel] ?? "Meta"}: ${esc(r.title)}${one ? "" : `. ${stopWhy(r.why)}`}`), ...(rows.length > 10 ? [`and ${rows.length - 10} more`] : []), "", "It starts again only after your tap."].join("\n") }; }
     // Sent as a caption: Telegram allows 1,024 letters under a file.
     case "social_file": return { text: ["<b>Ready to post</b>", esc(p["text"]), "", ...Object.entries((p["links"] ?? {}) as Record<string, string>).map(([k, v]) => `<b>${NETWORK[k] ?? k}</b>: ${esc(v)}`)].join("\n") };
     case "ask": return withButtons([`<b>${esc(p["subject"])}</b>`, ...(i.store ? [store(i.store)] : []), ...((p["lines"] ?? []) as string[]).map(esc)].join("\n"), i.buttons);
-    default: return { text: `<b>Notice</b>\n${esc(i.kind.replace(/_/g, " "))}${i.store ? ", " + store(i.store) : ""}. Tell Claude.` };
+    default: return { text: `<b>Something new</b>\n${i.store ? store(i.store) + ": " : ""}${esc(i.kind.replace(/_/g, " "))}.\nTo do: send this message to Claude.` };
   }
 }
 const NETWORK: Record<string, string> = { instagram: "Instagram", facebook: "Facebook", snapchat: "Snapchat", tiktok: "TikTok" };
@@ -157,7 +161,7 @@ export function todoLines(t: Todo): string[] {
   if (t.moves) out.push(`Tell Claude: ${many(t.moves, "decision")} did not reach the order site.`);
   if (sync.length) out.push(`Run the Taager sync${sync.length < 5 ? `: ${list(sync)}` : ". None has arrived in the last 24 hours"}.`);
   if (add.length) out.push(`Run "Taager add all": ${list(add.map((a) => `${store(a.store)} (${a.products})`))}.`);
-  const night = has("nightly"); if (night.length) out.push(`Tell Claude: the nightly run failed in ${list(night)}.`);
+  const night = has("nightly"); if (night.length) out.push(`Tell Claude: last night's work needs a look in ${night.length === 5 ? "all five stores" : list(night)}.`);
   return out.slice(0, 3);
 }
 export function adsLines(a: AdsDay): string[] {
