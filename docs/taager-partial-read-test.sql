@@ -20,20 +20,20 @@ begin
  update public.taager_sync_batches set is_full=false where market='om';
 
  -- A clean full read of 10 products is the baseline.
- f0 := public.taager_import_begin('om', '{"country":"OMN","is_full":true,"errors":[]}');
+ f0 := public.taager_import_begin('om', jsonb_build_object('finished_at', now() - interval '9 minutes') || '{"country":"OMN","is_full":true,"errors":[]}'::jsonb);
  perform public.taager_import_rows('om', f0, rows10);
  perform public.taager_import_finish('om', f0);
  if not (select is_full from public.taager_sync_batches where id=f0) then raise exception 'a clean read of normal size must stay full'; end if;
 
  -- Ticked "full", but the file reports a read error: partial.
- b1 := public.taager_import_begin('om', '{"country":"OMN","is_full":true,"errors":[{"page":34,"status":"network"}]}');
+ b1 := public.taager_import_begin('om', jsonb_build_object('finished_at', now() - interval '8 minutes') || '{"country":"OMN","is_full":true,"errors":[{"page":34,"status":"network"}]}'::jsonb);
  if (select is_full from public.taager_sync_batches where id=b1) then raise exception 'a read with errors was stored as full'; end if;
  perform public.taager_import_rows('om', b1, rows10 - 9 - 8 - 7 - 6 - 5 - 4 - 3 - 2);
  perform public.taager_import_finish('om', b1);
  if (select is_full from public.taager_sync_batches where id=b1) then raise exception 'a read with errors finished as full'; end if;
 
  -- Ticked "full", no errors, but 2 of 10 products: partial when it finishes.
- b2 := public.taager_import_begin('om', '{"country":"OMN","is_full":true,"errors":[]}');
+ b2 := public.taager_import_begin('om', jsonb_build_object('finished_at', now() - interval '7 minutes') || '{"country":"OMN","is_full":true,"errors":[]}'::jsonb);
  perform public.taager_import_rows('om', b2, rows10 - 9 - 8 - 7 - 6 - 5 - 4 - 3 - 2);
  perform public.taager_import_finish('om', b2);
  if (select is_full from public.taager_sync_batches where id=b2) then raise exception 'a read of 2 of 10 products finished as full'; end if;
@@ -43,7 +43,7 @@ begin
  if not ok then raise exception 'the last full read should still be the clean one'; end if;
 
  -- A clean read of 9 of 10 (90%) stays full.
- b3 := public.taager_import_begin('om', '{"country":"OMN","is_full":true,"errors":[]}');
+ b3 := public.taager_import_begin('om', jsonb_build_object('finished_at', now() - interval '6 minutes') || '{"country":"OMN","is_full":true,"errors":[]}'::jsonb);
  perform public.taager_import_rows('om', b3, rows10 - 9);
  perform public.taager_import_finish('om', b3);
  if not (select is_full from public.taager_sync_batches where id=b3) then raise exception 'a clean read of 90 percent must stay full'; end if;

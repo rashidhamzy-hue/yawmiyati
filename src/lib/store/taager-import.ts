@@ -295,15 +295,37 @@ export function taagerImportClient(
     stockFinish: (m: MarketCode, batch: string) => rpc<StockRunResult>("taager_stock_finish", { p_store: m, p_batch: batch }),
     finish: (m: MarketCode, batch: string) =>
       rpc<TaagerCatalogSummary>("taager_import_finish", { p_store: m, p_batch: batch }),
+    go: (m: MarketCode, batch: string) => rpc<{ verdict: string; left: number; words?: string[] }>("taager_import_go", { p_store: m, p_batch: batch }),
   };
 }
 
-/** Send a parsed file: begin a batch, upload chunks (each retried twice), then close the batch. */
+/** The database compared the whole file with the last good figures and stopped it (docs/handoff/HELD-FILES.md): nothing of it is used until the owner decides. */
+export class FileHeld extends Error {
+  constructor(readonly words: string[] = []) { super("file_held"); }
+}
+export const fileHeld = (e: unknown): FileHeld | null => (e instanceof FileHeld ? e : /file_held|file_stopped_before/.test(String((e as Error)?.message ?? "")) ? new FileHeld() : null);
+const notHeld = <T,>(r: T): T => { const h = r as { held?: boolean; words?: string[] } | null; if (h?.held) throw new FileHeld(h.words); return r; };
+/** Every row is there: the file is judged as a whole, then goes in part by part, each within the database's time for one question. */
+async function letIn(client: ReturnType<typeof taagerImportClient>, m: MarketCode, batch: string, wait: (ms: number) => Promise<unknown>) {
+  for (let tries = 0; ; ) {
+    try {
+      const r = await client.go(m, batch);
+      if (r?.verdict === "held") throw new FileHeld(r.words);
+      if (!r?.left) return;
+      tries = 0;
+    } catch (e) {
+      if (/PGRST202|find the function/.test(String((e as Error).message))) return; // before the database update: finish does it all
+      if (e instanceof FileHeld || ++tries > 2 || /Access denied|unknown_or_closed/.test(String((e as Error).message))) throw e;
+      await wait(1500 * tries);
+    }
+  }
+}
 /** A file the store already has, or one older than what it has: nothing to do, and no reason to stop the other countries. */
 export const syncNotNeeded = (e: unknown): "already_imported" | "older_than_last_sync" | null => {
   const m = String((e as Error)?.message ?? "");
   return m.includes("already_imported") ? "already_imported" : m.includes("older_than_last_sync") ? "older_than_last_sync" : null;
 };
+/** Send a parsed file: begin a batch, upload chunks (each retried twice), then close the batch. */
 export async function importTaagerSync(
   client: ReturnType<typeof taagerImportClient>,
   parsed: ParsedTaagerSync,
@@ -339,7 +361,8 @@ export async function importTaagerSync(
     done += chunk.length;
     onProgress(done, parsed.rows.length);
   }
-  return client.finish(parsed.market, batch);
+  await letIn(client, parsed.market, batch, wait);
+  return notHeld(await client.finish(parsed.market, batch));
 }
 /** A stock run: a batch of its own kind, so it never says that a product is missing and never counts as a sync. */
 export async function importTaagerStock(client: ReturnType<typeof taagerImportClient>, p: ParsedTaagerStock, onProgress: (done: number, total: number) => void = () => {}, wait = (ms: number) => new Promise((r) => setTimeout(r, ms))): Promise<StockRunResult> {
@@ -351,5 +374,6 @@ export async function importTaagerStock(client: ReturnType<typeof taagerImportCl
     }
     onProgress(Math.min(i + 250, p.rows.length), p.rows.length);
   }
-  return client.stockFinish(p.market, batch);
+  await letIn(client, p.market, batch, wait);
+  return notHeld(await client.stockFinish(p.market, batch));
 }

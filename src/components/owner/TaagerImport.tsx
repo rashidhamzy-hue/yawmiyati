@@ -3,6 +3,7 @@ import { CheckCircle2, FileUp, Link2, Loader2, PackageOpen } from "lucide-react"
 import {
   importTaagerStock,
   importTaagerSync,
+  fileHeld,
   syncNotNeeded,
   parseTaagerFile,
   parseTaagerStock,
@@ -16,6 +17,7 @@ import { partName } from "../../../supabase/functions/_shared/owner/in-sync";
 import { brainClient } from "@/lib/store/brain-client";
 import { prepareCategories, preparePages, preparePlaces, prepareSections, taagerPagesClient, type PreparedCategories, type PreparedPages, type PreparedPlaces, type PreparedSections } from "@/lib/store/taager-pages";
 
+const heldLine = (m: MarketCode, words: string[]) => `${NAMES[m]}: STOPPED, nothing of this file is used.${words.length ? " " + words.join(" ") : ""} Open the owner page, Home, to accept it or throw it away.`;
 /** Blob.text with a FileReader fallback for older browsers. */
 function readText(file: File): Promise<string> {
   if (typeof file.text === "function") return file.text();
@@ -73,6 +75,8 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
   /** Countries whose file is older than what is stored: only their dated lists are offered (the database keeps the newer reading). A file that
    * was imported before is offered again whole: a list that was not stored the first time gets in that way (29 Dec 2026). */
   const skipped = useRef(new Set<string>());
+  /** Countries whose file the database stopped (HELD-FILES.md): nothing of it is stored, its lists and pages neither. */
+  const held = useRef(new Set<string>());
   /** What of the current file was stored (true) and what was not (false), per country, and why not. */
   const parts = useRef<Partial<Record<MarketCode, Record<string, boolean>>>>({});
   const problems = useRef<string[]>([]);
@@ -123,6 +127,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
       if (!pagesClient || !list.length) return "";
       const lines: string[] = [];
       for (const p of list) {
+        if (held.current.has(p.market)) continue;
         try {
           const r = await pagesClient.importPages(p);
           note(p.market, "pages");
@@ -133,6 +138,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
         }
       }
       window.dispatchEvent(new CustomEvent("yawmiyati:taager-pages-updated"));
+      if (!lines.length) return "";
       return "Information pages: " + lines.join(" · ");
     },
     [pagesClient, note],
@@ -144,6 +150,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
       if (!pagesClient) return "";
       const lines: string[] = [];
       for (const all of list) {
+        if (held.current.has(all.market)) continue;
         const s = skipped.current.has(all.market) ? { ...all, sections: Object.fromEntries(Object.entries(all.sections).filter(([, x]) => x?.read_at)) as typeof all.sections } : all;
         if (!Object.keys(s.sections).length) continue;
         try {
@@ -171,7 +178,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
       if (!pagesClient) return "";
       const lines: string[] = [];
       for (const c of list) {
-        if (skipped.current.has(c.market)) continue;
+        if (skipped.current.has(c.market) || held.current.has(c.market)) continue;
         try {
           const r = await pagesClient.importCategories(c);
           note(c.market, "categories");
@@ -192,7 +199,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
       if (!pagesClient) return "";
       let n = 0;
       for (const p of list) {
-        if (skipped.current.has(p.market)) continue;
+        if (skipped.current.has(p.market) || held.current.has(p.market)) continue;
         try { n += await pagesClient.importPlaces(p); note(p.market, "places"); } catch (e) { note(p.market, "places", (e as Error).message); }
       }
       return n ? `Other Taager lists and offers pages noted: ${n}` : "";
@@ -201,13 +208,14 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
   );
 
   /** A new file: nothing of it is stored yet. */
-  const startParts = useCallback(() => { parts.current = {}; problems.current = []; if (alive.current) setNotStored(""); }, []);
+  const startParts = useCallback(() => { parts.current = {}; problems.current = []; held.current.clear(); if (alive.current) setNotStored(""); }, []);
   /** The end of a file: the database hears what was stored and what was not (the message after the sync says it), and so does the reader. */
   const closeParts = useCallback(async () => {
     for (const [m, p] of Object.entries(parts.current)) await pagesClient?.noteParts(m as MarketCode, p!).catch(() => 0);
+    const stopped = [...held.current].map((m) => `${NAMES[m as MarketCode]}: I stopped this file and use nothing of it. Open the owner page, Home, to accept it or throw it away.`);
     const said = problems.current.length ? `the products are in, but this part was not stored: ${problems.current.join("; ")}` : "";
     if (alive.current) setNotStored(said);
-    return said;
+    return [...stopped, ...(said ? [said] : [])].join(" ");
   }, [pagesClient]);
 
   /** Import blocks one country at a time; returns a short result line per country. */
@@ -225,6 +233,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
               if (alive.current) setProgress({ label: NAMES[p.market], done: d, total: t });
             });
           } catch (e) {
+            if (fileHeld(e)) { held.current.add(p.market); lines.push(heldLine(p.market, fileHeld(e)!.words)); continue; }
             const not = syncNotNeeded(e);
             if (!not) throw e;
             if (not === "older_than_last_sync") skipped.current.add(p.market); else skipped.current.delete(p.market);
@@ -263,7 +272,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
         try {
           const s = await importTaagerStock(client, p, (d, t) => { if (alive.current) setProgress({ label: NAMES[p.market] + " (prices and stock)", done: d, total: t }); });
           lines.push(`${NAMES[p.market]}: prices and stock of ${p.rows.length} products${s.closed || s.low ? ` (${s.closed} closed for now, ${s.low} running low)` : ""}`);
-        } catch (e) { if (syncNotNeeded(e)) lines.push(`${NAMES[p.market]}: nothing changed (newer figures are already in)`); else failed = e as Error; }
+        } catch (e) { if (fileHeld(e)) lines.push(heldLine(p.market, fileHeld(e)!.words)); else if (syncNotNeeded(e)) lines.push(`${NAMES[p.market]}: nothing changed (newer figures are already in)`); else failed = e as Error; }
       }
     } finally { busyRef.current = false; if (alive.current) setProgress(null); }
     window.dispatchEvent(new CustomEvent("yawmiyati:taager-sync-imported"));

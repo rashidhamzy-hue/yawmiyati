@@ -126,6 +126,8 @@ jobs:
       - run: bun scripts/ads-month-sim.ts
       - name: One change at Taager, in every place of every store, and never a mix when a step fails
         run: bun scripts/one-change-sim.ts --table
+      - name: A wrong Taager file never moves a price
+        run: bun scripts/held-files-sim.ts
   # 100 pretend orders in the five stores, from the first question to the end: the real helper, order code, message form and
   # Telegram bot against the real database functions. Every order must end in a known state with the right words and money.
   order-journeys:

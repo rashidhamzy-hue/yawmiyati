@@ -40,7 +40,11 @@ const RUSH=STORES.map(x=>x!=="sa"?stockStore(x):stockStore(x,{on:true,closed:4,l
 // Orders the order site has not confirmed (30 Dec 2026, docs/handoff/ORDER-NEVER-LOST.md). Invented.
 const NOT_SENT=[{store:"sa",order:"SA-1000007",at:iso(-146*H),ends_at:iso(22.5*H),next_at:iso(H/2),tries:140,why:"unknown: connector_503",usd:61.2,items:[{title:"علبة تخزين تجريبية كبيرة مع غطاء",quantity:3}],stopping:false},
  {store:"eg",order:"EG-1000031",at:iso(-3*H),ends_at:iso(165*H),next_at:iso(H/3),tries:5,why:"connector_503",usd:18.4,items:[{title:"منتج تجريبي للمطبخ",quantity:1},{title:"منتج تجريبي ثانٍ",quantity:2}],stopping:false}];
+// A Taager file that was stopped, and prices that jumped (30 Dec 2026, docs/handoff/HELD-FILES.md). Invented.
+const HELD={files:[{store:"eg",batch:"b1",at:iso(-2*H),ends_at:iso(70*H),words:["The prices are about 10 times lower than in the last good sync. It looks like another currency."]}],
+ products:[{store:"sa",sku:"QA1",title:"منظم أدراج تجريبي للمطبخ بثلاث طبقات",since:iso(-2*H),was_minor:12000,now_minor:1200},{store:"iq",sku:"QA2",title:"منتج تجريبي ثانٍ",since:iso(-2*H),was_minor:18000000,now_minor:null}]};
 const STATES={
+ "held-file":{home:m=>home(m),held:HELD},
  "orders-not-sent":{home:m=>home(m,{checkout:m==="sa"||m==="eg"}),not_sent:NOT_SENT,orders:{eg:report("eg",totals(9,7,5,3,0,0,8)),sa:report("sa",totals(12,10,8,5,1,0,31))}},
  "stock-rush":{home:m=>home(m),stock:RUSH},
  "nothing-to-do":{home:m=>home(m)},
@@ -71,6 +75,7 @@ function answer(state,writes){
   }
   if(url.pathname==="/functions/v1/yawmiyati-owner")return route.fulfill({json:{sender:false}});
   const fn=(/\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(url.pathname)||[])[1],m=body.p_store;
+  if(fn==="owner_held_files")return route.fulfill({json:state.held||{files:[],products:[]}});
   if(fn==="owner_orders_waiting")return route.fulfill({json:state.not_sent||[]});
   if(url.pathname.endsWith("/yawmiyati-order-send"))return route.fulfill({json:{people:[{store:"sa",order:"SA-1000007",name:"اسم تجريبي",phone:"+966500000000"},{store:"eg",order:"EG-1000031",name:"اسم تجريبي ثانٍ",phone:"+201000000000"}]}});
   if(fn==="owner_stock_block")return route.fulfill({json:state.stock||settings(fn,!!state.on)});
@@ -125,6 +130,14 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    await page.locator("[data-owner-simple]").waitFor({timeout:20000});
    await page.getByText("Reading…").first().waitFor({state:"detached",timeout:20000}).catch(()=>{});
    await page.getByRole("button",{name:"Refresh"}).or(page.getByRole("button",{name:"Try again"})).first().waitFor({timeout:20000});
+   }
+   if(state.held){
+    const block=page.locator("[data-held]"),said=await block.innerText();for(const need of ["Taager files I stopped","Egypt","10 times lower","Accept","Throw away","Prices that jumped","120 SAR before, 12 SAR now","no price now","The new price is right"])if(!said.includes(need))bad(w,name,'the block does not say "'+need+'"');
+    const wide=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(wide>1)bad(w,name,"scrolls sideways by "+wide+"px");
+    const small=await block.locator("button").evaluateAll(b=>b.filter(x=>x.getBoundingClientRect().height<36).length);if(small)bad(w,name,small+" buttons are too small to tap");
+    if(await page.locator("[data-nothing-to-do]").count())bad(w,name,"the page says that nothing needs the owner while a file waits");
+    if(writes.length||errors.length)bad(w,name,"wrote or failed: "+[...writes,...errors].join(", "));
+    await block.screenshot({path:path.join(out,`${name}-${w}.png`)});await ctx.close();continue;
    }
    if(state.not_sent){
     const block=page.locator("[data-not-sent]");if(/\+966|\+20/.test(await block.innerText()))bad(w,name,"a phone is shown before the owner asks");
