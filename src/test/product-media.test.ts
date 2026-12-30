@@ -1,8 +1,23 @@
 import {describe,expect,it,vi} from "vitest";
-import {handleProductMedia,productMediaPath,productUpstream,isProductMediaId} from "@/lib/store/product-media";
+import {handleProductMedia,productFeedPicture,productMediaPath,productUpstream,isProductMediaId} from "@/lib/store/product-media";
 import {supplierPictureId} from "../../supabase/functions/_shared/brain/media-url";
 
 const id="11111111-2222-3333-4444-555555555555.jpg";
+describe("a supplier picture for a product list that reads only JPEG",()=>{
+ const go=(path:string,answer:()=>Response,toJpeg?:(b:ArrayBuffer)=>Promise<ArrayBuffer>,init?:RequestInit)=>handleProductMedia(new Request("https://shop.example"+path,init),vi.fn(async()=>answer()) as unknown as typeof fetch,{bucket:null,...(toJpeg?{toJpeg}:{})});
+ const webp=()=>new Response(new Uint8Array([1,2,3]),{headers:{"content-type":"image/webp"}}),jpeg=async()=>new Uint8Array([255,216,255]).buffer;
+ it("a studio picture keeps its address, a supplier picture gets one that ends in .jpg",()=>{
+  expect(productFeedPicture(id)).toBe("/media/j/"+id+".jpg");expect(productFeedPicture("studio-"+id)).toBe(productMediaPath("studio-"+id));
+ });
+ it("WebP is converted, anything else passes as it is, and only a supplier picture's address answers",async()=>{
+  const r=(await go("/media/j/"+id+".jpg",webp,jpeg))!;expect(r.status).toBe(200);expect(r.headers.get("content-type")).toBe("image/jpeg");expect([...new Uint8Array(await r.arrayBuffer())]).toEqual([255,216,255]);
+  const png=(await go("/media/j/"+id+".jpg",()=>new Response("p",{headers:{"content-type":"image/png"}}),jpeg))!;expect(png.headers.get("content-type")).toBe("image/png");
+  for(const bad of ["/media/j/"+id,"/media/j/x.jpg","/media/j/"+id+".jpg?u=1","/media/j/studio-"+id+".jpg"])expect((await go(bad,webp,jpeg))!.status,bad).toBe(404);
+  expect((await go("/media/j/"+id+".jpg",()=>new Response("",{status:404}),jpeg))!.status).toBe(404);
+  expect((await go("/media/j/"+id+".jpg",webp,async()=>{throw Error("broken");}))!.status).toBe(502);
+  expect((await go("/media/j/"+id+".jpg",webp,jpeg,{method:"POST"}))!.status).toBe(405);
+ });
+});
 describe("product pictures",()=>{
  it("builds same-origin paths only for picture ids",()=>{
   expect(productMediaPath(id)).toBe("/media/p/"+id);

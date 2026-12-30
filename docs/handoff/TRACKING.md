@@ -102,7 +102,13 @@ forgotten; that an ad on that platform was clicked stays, for our own count.
 sale and in stock, with their own picture, at the price the shopper sees, plus delivery. Sets are in while every product in them is on sale. Off = 404. Prices or
 switches that cannot be read = 503 and "try again", never an empty list.
 
-- The id is the product's slug, exactly as in the events. `tracking-feeds.test.ts` compares both for every platform and store.
+- The id is the product's slug, shortened when it is over 50 characters (`feed-id.ts`; 41 were, and Google refuses them), exactly as in the events. `tracking-feeds.test.ts` compares both for every platform and store.
+- **Checked against each platform's public rules on 30 Dec 2026** and repaired: each platform's own word for "in stock"; delivery as one line for Meta and TikTok; TikTok's `sku_id`; the sale's dates to the minute;
+  Google's category number; "no identifier" only where no maker is named; sets described by what is in them; at most ten kinds for Snapchat. Meta and TikTok take only JPEG and PNG, and the supplier's pictures are
+  WebP: those two get `/media/j/<id>.jpg`, the same picture converted once and kept in R2.
+- **Would still be refused, and is not a repair for the code**: TikTok requires a brand and Snapchat a brand, GTIN or MPN on every product, and no product has a confirmed one (`brand_verified`): the owner decides.
+  Google needs a page where the order can be placed: keep its feed off until ordering and indexing are on. Google has no Iraq, TikTok names no Iraqi dinar. From 31 January 2027 Google wants 500 px on each side.
+- **Needs the database**: a description that is not the title (the catalogue's answer has no page text), more pictures per product, `brand_verified`.
 - **Changed**: Google's id was `sa-<slug>`. No product had been submitted there, so nothing is lost. The Meta feed now also holds the sets.
 - The stores are `noindex` until launch. Google may refuse products on such pages until indexing is on.
 

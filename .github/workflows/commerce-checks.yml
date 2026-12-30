@@ -71,6 +71,8 @@ jobs:
       - run: EDGE_TOOLS="$RUNNER_TEMP/edge" TESTS=1 node scripts/brand-rename-proof.mjs
       # The prepared move to another domain (docs/handoff/DOMAIN-MOVE.md), off: both steps, on a copy, between two invented domains.
       - run: EDGE_TOOLS="$RUNNER_TEMP/edge" node scripts/domain-move-proof.mjs
+      # What a search engine reads, on a copy with indexing on: titles, canonical, country versions, structured data, sitemap, three clicks.
+      - run: EDGE_TOOLS="$RUNNER_TEMP/edge" node scripts/search-check.mjs
   # Every migration applied to a real PostgreSQL 16 from scratch, then the rollback-only SQL tests. The unit tests' fake
   # database takes its NOT NULL columns and keys from this database (brain-schema.json), so it cannot drift from it.
   database:

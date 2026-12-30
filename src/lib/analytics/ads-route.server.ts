@@ -3,6 +3,7 @@
  * often, and what a well-formed browser event is. A channel's route adds only its own names, its own cookies and its
  * own request to the platform. Nothing here names a secret, stores an event or logs anything about a visitor.
  */
+import {feedId} from "./feed-id";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import {ORDER_NUMBER,purchaseEventId,SLUG} from "./ads-event";
 
@@ -34,7 +35,7 @@ export function checkedEvent(body:unknown,request:Request,names:ChannelNames):Ch
  let url:URL;
  try{url=new URL(String(b.url));}catch{return null;}
  if(url.host!==host||!(url.pathname==="/"+market||url.pathname.startsWith("/"+market+"/")))return null; // only our own pages of that market
- const ids=(Array.isArray(p.content_ids)?p.content_ids:[]).filter((s):s is string=>typeof s==="string"&&SLUG.test(s)).slice(0,20);
+ const ids=(Array.isArray(p.content_ids)?p.content_ids:[]).filter((s):s is string=>typeof s==="string"&&SLUG.test(s)).slice(0,20).map(feedId);
  const value=typeof p.value==="number"&&Number.isFinite(p.value)&&p.value>=0&&p.value<1e9?p.value:undefined;
  const page=b.name===names.pageView,out:CheckedEvent={name:b.name,event_id:b.event_id,market,url,page,ids:page?[]:ids};
  if(!page){

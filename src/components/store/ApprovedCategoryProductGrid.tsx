@@ -10,7 +10,7 @@ import {openAssistant} from "@/lib/store/assistant-open";
 import {previewCatalogActive,useOfferVersions} from "@/lib/store/offer-source";
 import {offerListing} from "@/lib/store/offer-version";
 import {SlidersHorizontal,Tag} from "lucide-react";
-import {SECTION_PAGE,isSectionSort,sectionPagePath,type SectionSort} from "@/lib/store/section-browse";
+import {SECTION_PAGE,isSectionSort,sectionPagePath,sectionPages,type SectionSort} from "@/lib/store/section-browse";
 import {ProductTile,GridSkeleton,gridClass,listingImage} from "./ProductTile";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
@@ -129,7 +129,7 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:page
  const from=((loaded||!got?start:got.start)-1)*SECTION_PAGE;
  // `listed`: how many products the list being paged holds; `tiles`: the cards shown.
  const listed=views[0]?.listed??0,tiles=invalidPrice?[]:views.flatMap(v=>v.rows);
- const upTo=from+tiles.length,nextPage=upTo/SECTION_PAGE+1;
+ const pageCount=sectionPages(listed),upTo=from+tiles.length,nextPage=upTo/SECTION_PAGE+1;
  const waiting=live&&!invalidPrice&&!!got&&(!loaded||(loaded.length<more+1&&upTo<listed));
  const clearAll=()=>{chooseSub("");setOffersOnly(false);setQuery("");setMinPrice("");setMaxPrice("");};
  if(failed)return <section data-section-products="" aria-label={pc.sectionProducts}><CatalogUnavailable market={market} onRetry={()=>{setFailed(false);setAttempt(n=>n+1);}}/></section>;
@@ -166,6 +166,11 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:page
      // A real address for the next page; with the page running, a tap adds the next 16 below instead of leaving.
      ?<a href={sectionPagePath(market,slug,nextPage)} rel="next" data-load-more="" className="btn-outline" onClick={e=>{e.preventDefault();setMore(n=>n+1);}}>{copy.loadMore}</a>
      :<button type="button" data-load-more="" className="btn-outline" onClick={()=>setMore(n=>n+1)}>{copy.loadMore}</button>)}
-   </div></nav>}
+   </div>
+   {/* Every page of the section, one tap from the first (30 Dec 2026): product 250 stood fifteen taps deep. One row that scrolls sideways. */}
+   {paged&&pageCount>2&&<div className="mt-3 flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap sm:justify-center" data-all-pages="">{Array.from({length:pageCount},(_,i)=>i+1).map(n=><a key={n} href={sectionPagePath(market,slug,n)} aria-label={pc.sectionPage(n)} aria-current={n===pageNumber?"page":undefined} className={"ym-option min-w-11 shrink-0 justify-center text-xs "+(n===pageNumber?"ym-option-on":"")}>{n}</a>)}</div>}
+   </nav>}
+  {pageNumber===1&&<section aria-labelledby="section-guide" className="max-w-3xl pt-6" data-section-guide=""><h2 id="section-guide" className="ym-h3">{pc.sectionGuideTitle(categoryTitle)}</h2><p className="ym-body mt-2">{pc.sectionGuide[slug as keyof typeof pc.sectionGuide]}</p></section>}
+  {!!seedPage?.alone?.length&&<nav aria-label={pc.otherProducts} className="pt-2" data-products-alone=""><h2 className="ym-h3">{pc.otherProducts}</h2><ul className="mt-1 grid gap-x-6 sm:grid-cols-2">{seedPage.alone.map(p=><li key={p.slug}><a href={"/"+market+"/p/"+p.slug} className="ym-link inline-flex min-h-11 items-center">{p.title}</a></li>)}</ul></nav>}
  </section>;
 }

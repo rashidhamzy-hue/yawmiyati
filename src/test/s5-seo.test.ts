@@ -3,7 +3,7 @@ import {INDEXING_LIVE,marketUrl,minorToDecimal,productSuffix,sharedPageLinks,hos
 import {CatalogUnavailable,handleSeoRequest,llmsTxt,marketSitemapXml,merchantFeedXml,metaFeedXml,robotsTxt,robotsHeaderFor,sitemapIndexXml} from "@/lib/seo/endpoints";
 import {metaEventFor} from "@/lib/analytics/meta-events";
 import {faqNode,productNode} from "@/lib/seo/structured-data";
-import {productHead} from "@/lib/seo/route-head";
+import {productHead,setHead} from "@/lib/seo/route-head";
 import {commerceFacts} from "@/lib/seo/commerce-facts";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {parsePublicListings,parsePublicProductPage,type PublicCategorySlug,type PublicListing} from "@/lib/store/public-catalog";
@@ -179,11 +179,13 @@ describe("crawler files",()=>{
   const {readFileSync}=await import("node:fs");
   for(const m of ["sa","ae","om","eg","iq"]){
    const set=readFileSync(`src/routes/${m}.set.$slug.tsx`,"utf8"),offers=readFileSync(`src/routes/${m}.offers.tsx`,"utf8");
-   expect(set).toContain(`canonicalLink("${m}","/set/"+params.slug)`);
+   // One head for a set in every store: its canonical, its robots line and its share card (route-head.ts).
+   expect(set).toContain(`setHead("${m}",params.slug,loaderData)`);
    expect(offers).toContain(`sharedPageLinks("${m}","/offers")`);
    expect(offers).not.toContain("canonicalLink");
    // No route writes its own robots tag: the one indexing switch answers (src/test/indexing-switch.test.ts).
-   expect(set).toContain(`{name:"robots",content:pageRobots("/${m}/set/"+params.slug)}`);
+   const head=setHead(m as "sa","two-together-1",null);
+   expect(head.links).toEqual([{rel:"canonical",href:`https://yawmiyati.shop/${m}/set/two-together-1`}]);expect(head.meta).toContainEqual({name:"robots",content:"noindex,nofollow"});
    expect(set+offers).not.toMatch(/noindex|index,follow/);
   }
  });
@@ -226,13 +228,13 @@ describe("crawler files",()=>{
   // Alone it reaches the store's free-delivery amount: delivery costs nothing for that item.
   expect(xml).toMatch(/<g:id>free-one<\/g:id>.*?<g:shipping><g:country>SA<\/g:country><g:price>0 SAR<\/g:price><\/g:shipping>/);
   // A real time-limited offer: list price, offer price and the offer's real end date.
-  expect(xml).toMatch(/<g:id>on-offer<\/g:id>.*?<g:price>99 SAR<\/g:price><g:sale_price>79 SAR<\/g:sale_price><g:sale_price_effective_date>\d{4}-\d\d-\d\dT00:00:00Z\/2026-12-20T00:00:00.000Z<\/g:sale_price_effective_date>/);
+  expect(xml).toMatch(/<g:id>on-offer<\/g:id>.*?<g:price>99 SAR<\/g:price><g:sale_price>79 SAR<\/g:sale_price><g:sale_price_effective_date>\d{4}-\d\d-\d\dT00:00\+0000\/2026-12-20T00:00\+0000<\/g:sale_price_effective_date>/);
  });
  it("Meta catalogue feed uses the product slug as the id: the same id the Pixel and the server events send",async()=>{
   const img="11111111-2222-3333-4444-555555555555.jpg";
   const xml=await metaFeedXml("eg",reader({eg:[listing({image:img,currency:"EGP",price_minor:"45000"})]}),async()=>167900,NO_SETS);
-  expect(xml).toContain("<g:price>105 EGP</g:price></g:shipping>");
-  expect(xml).toContain("<g:id>milk-frother</g:id>");expect(xml).toContain("<g:price>450 EGP</g:price>");expect(xml).toContain("<g:availability>in_stock</g:availability>");
+  expect(xml).toContain("<g:shipping>EG:::105 EGP</g:shipping>");
+  expect(xml).toContain("<g:id>milk-frother</g:id>");expect(xml).toContain("<g:price>450 EGP</g:price>");expect(xml).toContain("<g:availability>in stock</g:availability>");
   expect(xml).toContain("<link>https://yawmiyati.shop/eg/p/milk-frother</link>");
   const e=metaEventFor("add_to_cart",{market:"eg",slug:"milk-frother",value_minor:"45000",quantity:1},"00000000-0000-4000-8000-000000000001")!;
   expect(e).toEqual({name:"AddToCart",event_id:"00000000-0000-4000-8000-000000000001",market:"eg",params:{content_ids:["milk-frother"],content_type:"product",value:450,currency:"EGP",num_items:1}});

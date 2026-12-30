@@ -34,7 +34,7 @@ export function publicPages():PageCase[]{
   {page:`/${m}/info/shipping-returns`,file:`${m}.info.$topic`,ctx:{params:{topic:"shipping-returns"}}},
   {page:`/${m}/offers`,file:`${m}.offers`},
   {page:`/${m}/offers/today`,file:`${m}.offers_.today`},
-  {page:`/${m}/set/coffee-corner`,file:`${m}.set.$slug`,ctx:{params:{slug:"coffee-corner"}}},
+  {page:`/${m}/set/coffee-corner`,file:`${m}.set.$slug`,ctx:{params:{slug:"coffee-corner"},loaderData:{rows:[listingFor(m)],offers:{bundles:[{id:"b",slug:"coffee-corner",title:"ركن القهوة",price_minor:1,items:[{listing_id:listingFor(m).listing_id,quantity:1}]}]}}}},
  ])];
 }
 /** Pages that are never indexed, whatever the switch says. */

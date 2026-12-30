@@ -33,7 +33,7 @@ describe("information pages",()=>{
   const main=container.querySelector("main")!;
   expect(main.querySelector('[data-page-header] nav a[href="/'+market+'"]')).not.toBeNull();
   const hrefs=[...main.querySelectorAll("[data-info-links] a")].map(a=>a.getAttribute("href"));
-  expect(hrefs).toEqual(TOPICS.filter(t=>t!==topic).map(t=>"/"+market+"/info/"+t));
+  expect(hrefs).toEqual(["about",...TOPICS].filter(t=>t!==topic).map(t=>"/"+market+"/info/"+t));
   expect(main.querySelector('a[href="/'+market+'#discover"]')).not.toBeNull();
   expect(main.querySelector("[data-ask-assistant]")).not.toBeNull();
  });

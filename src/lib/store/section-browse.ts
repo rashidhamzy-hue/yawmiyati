@@ -44,7 +44,15 @@ export const sectionPageExists=(total:number,page:number):boolean=>page<=1||(pag
  * first paint needs so nothing moves when the whole catalogue arrives in the browser: how many products the section holds,
  * how many are on offer, and how many each sub-section holds. The page used to carry every product of the section.
  */
-export type SectionPageSeed={slug:string;page:number;total:number;offerCount:number;subs:Record<string,number>;rows:PublicListing[]};
+export type SectionPageSeed={slug:string;page:number;total:number;offerCount:number;subs:Record<string,number>;rows:PublicListing[];/** Products of sections the store does not list (fewer than three products): the page links to them, or nothing would. */alone?:{slug:string;title:string}[]};
+/** How many pages a list of `total` products has. */
+export const sectionPages=(total:number):number=>Math.max(1,Math.ceil(total/SECTION_PAGE));
+/** Products that no listed section holds, for the links at the end of a section's first page. */
+export function productsAlone(rows:readonly PublicListing[],least:number):{slug:string;title:string}[]{
+ const counts=new Map<string,number>();
+ for(const r of rows)for(const s of r.approved_category_slugs??[])counts.set(s,(counts.get(s)??0)+1);
+ return rows.filter(r=>r.approved_category_slugs?.length&&!r.approved_category_slugs.some(s=>counts.get(s)!>=least)).slice(0,24).map(r=>({slug:r.slug,title:r.title}));
+}
 /** `ranked`: the store's catalogue in the store's own order (byRank). A page past the end has no rows (the loader redirects it). */
 export function sectionPageSeed(ranked:readonly PublicListing[],slug:string,page=1):SectionPageSeed{
  const all=ranked.filter(row=>row.approved_category_slugs?.some(s=>s===slug)),subs:Record<string,number>={};

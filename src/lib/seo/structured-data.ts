@@ -113,8 +113,8 @@ export function bundleNode(market:MarketCode,set:{slug:string;title:string;price
    shippingDetails:shipping,...(returns?{hasMerchantReturnPolicy:returns}:{})}};
 }
 /** FAQPage from the approved page's own questions: answer-style copy a search engine or an AI assistant can quote. */
-export function faqNode(url:string,faq:readonly {q:string;a:string}[]){
- const items=faq.filter(f=>f.q.trim()&&f.a.trim()).slice(0,5);
+export function faqNode(url:string,faq:readonly {q:string;a:string}[],most=5){
+ const items=faq.filter(f=>f.q.trim()&&f.a.trim()).slice(0,most);
  if(items.length<2)return null;
  return {"@type":"FAQPage","@id":url+"#faq",mainEntity:items.map(f=>({"@type":"Question",name:f.q.trim(),acceptedAnswer:{"@type":"Answer",text:f.a.trim()}}))};
 }
@@ -146,3 +146,5 @@ export function itemListNode(market:MarketCode,suffix:string,rows:readonly Pick<
  if(!items.length)return null;
  return {"@type":"ItemList","@id":url+"#products",url,numberOfItems:items.length,itemListElement:items};
 }
+/** The breadcrumb alone, for a page whose head has nothing else to say. The names are the ones the page's own path shows. */
+export const crumbScript=(market:MarketCode,trail:readonly {name:string;suffix:string}[])=>[{type:"application/ld+json",children:serializeJsonLd({"@context":"https://schema.org",...breadcrumbNode(market,trail)})}];

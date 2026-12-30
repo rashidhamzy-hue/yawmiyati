@@ -19,6 +19,7 @@ export function infoPageMetadata(market:MarketCode,topic:string):PageMetadata{
  const m=metaCopy(market);
  const pages:Record<InfoTopic,PageMetadata>={
   help:page(m.helpTitle,m.helpDescription),privacy:page(m.privacyTitle,m.privacyDescription),terms:page(m.termsTitle,m.termsDescription),
+  about:page(m.aboutTitle,m.aboutDescription),
   "shipping-returns":page(m.shippingTitle,customerServiceCopy[market].shippingIntro),
  };
  return Object.prototype.hasOwnProperty.call(pages,topic)?pages[topic as InfoTopic]:page(m.infoFallbackTitle,m.infoFallbackDescription,false);

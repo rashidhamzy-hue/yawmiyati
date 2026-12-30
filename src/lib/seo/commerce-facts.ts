@@ -30,5 +30,11 @@ export const commerceFacts:Readonly<Record<MarketCode,MarketCommerceFacts>>={
  iq:{countryCode:"IQ",flatShipping:"7000",deliveryDays:null,returnDays:null,defectiveOnlyReturnDays:14},
 };
 
+/**
+ * Google's own product category for each section (its public taxonomy, read 30 Dec 2026); Meta, Snapchat and TikTok read the
+ * same number. The widest category that is true for every product of the section: a wrong narrow one is a refusal.
+ */
+export const GOOGLE_CATEGORY:Readonly<Record<string,number>>={home:536,kitchen:638,appliances:604,cleaning:623,organize:636,beauty:2915,wellness:5663,grooming:528,tools:1167,car:5613,kids:537};
+
 /** Payment is cash on delivery only, in every market. */
 export const PAYMENT_METHOD="cash_on_delivery" as const;
