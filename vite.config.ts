@@ -24,7 +24,12 @@ const wasmForTheWorker = {
 };
 
 export default defineConfig({
-  vite: { plugins: [wasmForTheWorker] },
+  vite: {
+    plugins: [wasmForTheWorker],
+    // The page's code is written for phones down to iOS 14.5 and Android browser 88 (docs/handoff/OLD-PHONES.md); the build's own default would be
+    // iOS 16.4 and Android 111. The stylesheet stays as it is: older phones get their own copy (src/lib/old-phones.ts).
+    environments: { client: { build: { target: ["chrome88", "safari14.1", "ios14.5", "firefox85"], cssTarget: ["chrome111", "edge111", "firefox114", "safari16.4", "ios16.4"] } } },
+  },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

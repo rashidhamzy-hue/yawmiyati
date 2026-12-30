@@ -3,7 +3,7 @@ import type {MarketCode} from "./markets";
 import {phoneExample,type CodErrors,type CodForm} from "./cod-checkout";
 import {lineId,type CartLine} from "./shop-cart";
 import {rememberPlacedOrder,submitCodOrder} from "./order-client";
-import type {ClosedLine} from "./order-client";
+import type {ClosedLine,OrderAnswer} from "./order-client";
 import {endOrderAttempt,orderAttempt} from "./order-attempt";
 import {prepareRobotCheck,robotToken} from "./robot-check";
 import {ownerAccessToken} from "./owner-session";
@@ -26,6 +26,8 @@ export type OrderQuote={subtotal_minor:number;delivery_minor:number;total_minor:
 export type SendOrder={lines:readonly CartLine[];
  /** What the page shows as the amount at the door, delivery included: the server refuses to charge another one. */
  total:bigint;can:boolean;ownerTest:boolean;quantity_offer:boolean;set:boolean};
+/** Measuring and tidying up after an accepted order: whatever fails there, she still reaches her order's page. */
+const quietly=(f:()=>void)=>{try{f();}catch{/* the order is placed: nothing here may stand in its way */}};
 const basketKey=(lines:readonly CartLine[],total:bigint)=>JSON.stringify([lines.map(l=>[lineId(l),l.quantity]),String(total)]);
 
 export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavailable,named}:{
@@ -71,19 +73,23 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
   setSending(true);setNotice(null);setClosed([]);setServerErrors({});
   // One id per order attempt (order-attempt.ts): a double tap, a retry or a page read again is the same order, and the same id names the
   // analytics event. It changes with the basket or the phone, and ends with an accepted or a refused order.
+  // Whatever fails on her phone on the way, the button comes back with "try again" (30 Dec 2026: an old phone stayed on "sending" for ever).
+  let answer:OrderAnswer={status:"try_again"};
+  try{
   const eventId=await orderAttempt(market,lines,form.phone,ownerTest);
-  const robot=await robotToken("order");
-  const answer=await submitCodOrder({robot,market,event_id:eventId,lines,form,destination:regions.length?destination||null:null,expected_total_minor:expected,ownerToken:ownerTest?ownerAccessToken():null});
-  setSending(false);
+  const robot=await robotToken("order").catch(()=>null);
+  answer=await submitCodOrder({robot,market,event_id:eventId,lines,form,destination:regions.length?destination||null:null,expected_total_minor:expected,ownerToken:ownerTest?ownerAccessToken():null});
+  }catch{answer={status:"try_again"};}finally{setSending(false);}
   if(answer.status==="ok"||answer.status==="refused"||answer.status==="new_attempt")endOrderAttempt(market);
   if(answer.status==="ok"){
+   const placed=answer;
+   rememberPlacedOrder({market,order_number:placed.order_number,total_minor:placed.total_minor,delivery_minor:placed.delivery_minor,next:placed.next,...(placed.test?{test:true}:{})});
    // The shared event id: order_submitted here, and its Meta twin "Purchase" (Pixel + server) carry the same one.
    // An owner test order is not a sale: no order_submitted, so no Purchase reaches PostHog, the Pixel or the server event.
-   if(!answer.test){holdPurchaseContact({phone:form.phone,name:form.name});track(COMMERCE_EVENTS.orderSubmitted,{market,event_id:answer.event_id,order_number:answer.order_number,value_minor:String(answer.total_minor),slugs:answer.slugs,quantity:answer.pieces,
-    free_delivery:answer.delivery_minor===0,quantity_offer,set,next:answer.next});}
-   rememberPlacedOrder({market,order_number:answer.order_number,total_minor:answer.total_minor,delivery_minor:answer.delivery_minor,next:answer.next,...(answer.test?{test:true}:{})});
-   onPlaced();
-   window.location.assign("/"+market+"/order/"+answer.order_number);
+   quietly(()=>{if(!placed.test){holdPurchaseContact({phone:form.phone,name:form.name});track(COMMERCE_EVENTS.orderSubmitted,{market,event_id:placed.event_id,order_number:placed.order_number,value_minor:String(placed.total_minor),slugs:placed.slugs,quantity:placed.pieces,
+    free_delivery:placed.delivery_minor===0,quantity_offer,set,next:placed.next});}});
+   quietly(onPlaced);
+   window.location.assign("/"+market+"/order/"+placed.order_number);
    return;
   }
   const c=chromeCopy(market);

@@ -1,6 +1,7 @@
 import type {CartLine} from "./shop-cart";
 import type {MarketCode} from "./markets";
 import {attemptKey} from "./order-client";
+import {newEventId} from "@/lib/analytics/ads-event";
 
 /**
  * One order = one attempt id, also after the page was read again (30 Dec 2026, docs/handoff/ORDER-NEVER-LOST.md, section 4). An answer can get lost on the
@@ -26,7 +27,7 @@ export async function orderAttempt(market:MarketCode,lines:readonly CartLine[],p
  // Without the browser's own fingerprints (an address that is not https) the id lives as long as the page.
  const sum=(id:string)=>fingerprint(id,key).catch(()=>key);
  if(old&&now-old.at<DAY&&old.at<=now+60_000&&await sum(old.id)===old.sum)return old.id;
- const id=crypto.randomUUID(),kept={id,sum:await sum(id),at:now};
+ const id=newEventId(),kept={id,sum:await sum(id),at:now};
  here.set(market,kept);
  if(/^[0-9a-f]{64}$/.test(kept.sum))try{window.sessionStorage.setItem(KEY(market),JSON.stringify(kept));}catch{/* private mode */}
  return id;
