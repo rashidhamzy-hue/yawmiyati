@@ -1,6 +1,8 @@
 -- Rollback-only test for supabase/migrations/20270111100000_order_send_again.sql: when an order is due again, who may send it, what the resender gets,
 -- the owner's word before it arrived, the pieces it keeps, and what her order page says meanwhile. The whole journey: scripts/order-never-lost-sim.ts.
 begin;
+-- This test is about something else than the launch gate (docs/launch-gate-test.sql). Undone at the end, like everything here.
+alter table public.stores disable trigger zz_launch_gate_guard;
 do $$
 declare r jsonb; x jsonb; e uuid[] := array(select gen_random_uuid() from generate_series(1, 6)); no text[] := '{}'; bh text := repeat('c', 64); box text := 'v1.0a1b2c3d.' || repeat('A', 16) || '.' || repeat('B', 60); c timestamptz := '2027-01-05 10:00Z'; i int; n int; t timestamptz;
   q jsonb := '{"subtotal_minor":14000,"delivery_minor":2800,"total_minor":16800,"saving_minor":0,"free_delivery":"","items":[{"sku":"X1","slug":"x","quantity":1,"total_minor":14000}]}';

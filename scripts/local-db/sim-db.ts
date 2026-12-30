@@ -17,7 +17,8 @@ export const money = (s: Market, usd: number) => { const step = s === "iq" ? 250
 export const minor = (s: Market, usd: number) => Math.round(money(s, usd) * 10 ** DIGITS[s]);
 
 const base = `postgres://postgres@127.0.0.1:${process.env.YAW_PGPORT ?? "54329"}/`;
-export async function openSim(DB: string, max = 4) {
+/** `gate`: keep the launch gate locked (docs/handoff/LAUNCH-GATE.md). The other tests are about something else and open their stores by hand. */
+export async function openSim(DB: string, max = 4, gate = false) {
   const admin = new SQL(base + "postgres", { max: 1 });
   await admin.unsafe(`drop database if exists ${DB} with (force)`);
   // Two copies of one template cannot start at the same moment: the second waits its turn.
@@ -27,6 +28,7 @@ export async function openSim(DB: string, max = 4) {
   // Transactions have connections of their own. On shared ones Bun now and then puts a single statement on a connection whose
   // transaction has just begun, and both wait for ever (29 Dec 2026: "idle in transaction", 3 of 12 runs on GitHub).
   const db = new SQL(base + DB, { max }), whole = await apiSql(base + DB, max), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v) as Promise<Row[]>;
+  if (!gate) await sql("alter table public.stores disable trigger zz_launch_gate_guard");
   // Each function's argument types are asked once: a test calls the same few hundreds of times.
   const known = new Map<string, Promise<{ of: Map<string, string>; set: boolean }>>();
   const shape = (fn: string) => {

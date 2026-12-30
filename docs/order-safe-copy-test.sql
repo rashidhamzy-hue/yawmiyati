@@ -1,6 +1,8 @@
 -- Rollback-only test for supabase/migrations/20270111090000_order_safe_copy.sql: the box is kept with the order in one step, only a box is accepted,
 -- a refused order leaves none, "sent" deletes it whoever writes it, seven days delete it, the switch stops it, and nobody but the server can touch it.
 begin;
+-- This test is about something else than the launch gate (docs/launch-gate-test.sql). Undone at the end, like everything here.
+alter table public.stores disable trigger zz_launch_gate_guard;
 do $$
 declare r jsonb; r2 jsonb; ok7 boolean; n int; t timestamptz; e1 uuid := gen_random_uuid(); e2 uuid := gen_random_uuid(); e3 uuid := gen_random_uuid(); e4 uuid := gen_random_uuid(); e5 uuid := gen_random_uuid();
   ph text := repeat('a', 64); ph2 text := repeat('b', 64); bh text := repeat('c', 64); box text := 'v1.0a1b2c3d.' || repeat('A', 16) || '.' || repeat('B', 60); box2 text := 'v1.0a1b2c3d.' || repeat('A', 16) || '.' || repeat('C', 60);

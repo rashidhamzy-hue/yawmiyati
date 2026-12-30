@@ -1,6 +1,7 @@
 // What the owner's pages Today, Analytics and Products ask the server for (docs/handoff/ADMIN-PAGES-2026-12-27.md), with the
 // signed-in owner's own token. Until the database update of 29 December 2026 some of these do not exist yet: that is the
 // answer "not_ready", never a failure. Types only are taken from the server's files, so no price rule reaches the browser.
+import type { Gate } from "../../../supabase/functions/_shared/watch/gate-words";
 import type { Analytics } from "../../../supabase/functions/_shared/owner/analytics";
 import type { ProductDetails, ProductPage, ProductQuery } from "../../../supabase/functions/_shared/owner/products";
 import type { SyncCheck } from "../../../supabase/functions/_shared/owner/in-sync";
@@ -107,6 +108,11 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     /** The last comparison of each store with Taager (in-sync.ts says it in words). */
     /** Everything that is wrong now, what is used of the free plans, and the last looks (docs/handoff/WATCH.md). */
     problems: () => rpc<ProblemsNow>("owner_problems", {}),
+    /** The launch gate of every store, its cap of orders a day and its test window (docs/handoff/LAUNCH-GATE.md). */
+    launch: () => rpc<Gate[]>("owner_launch", {}),
+    launchCheck: (store: MarketCode) => rpc<unknown>("launch_check_now", { p_store: store }),
+    testWindow: (store: MarketCode, minutes: number) => rpc<{ ends_at: string }>("launch_window_open", { p_store: store, p_minutes: minutes }),
+    setDayCap: (store: MarketCode, perDay: number) => rpc<number>("owner_day_cap_set", { p_store: store, p_per_day: perDay }),
     inSync: () => rpc<SyncCheck[]>("owner_sync_state", {}),
     desk: () => rpc<Desk>("owner_desk", {}),
     deskMore: () => rpc<DeskMore>("owner_desk_more", {}),

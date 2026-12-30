@@ -21,6 +21,7 @@ Deno.serve(async (req) => {
     const jobs = await db.rpc<Job[]>("watch_take", {}) ?? [];
     if (!jobs.length) return json({ looks: 0 });
     const r = await look({ shop: BRAND_ORIGIN, orderUrl: url + "/functions/v1/yawmiyati-order", anonKey: anon, cronSecret: cron, woo: (m: Market) => vaultWoo(url, service, m), fetch, now: () => Date.now(),
+      applySite: async (m, read) => { await db.rpc("woo_site_apply", { p_store: m, p_skus: read.skus, p_hooks: read.hooks }); },
       posthog: env("POSTHOG_PERSONAL_API_KEY") && env("POSTHOG_PROJECT_ID") ? { apiKey: env("POSTHOG_PERSONAL_API_KEY"), projectId: env("POSTHOG_PROJECT_ID"), host: env("POSTHOG_HOST") || "https://us.posthog.com" } : null, cloudflareKey: env("CLOUDFLARE_FIGURES_KEY") || null }, jobs);
     if (r.results.length) await db.rpc("watch_put", { p_results: r.results });
     if (r.usage.length) await db.rpc("watch_usage_put", { p_rows: r.usage });

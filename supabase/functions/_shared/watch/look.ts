@@ -3,17 +3,19 @@ import { MARKETS, type Market } from "../brain/markets.ts";
 import { ORDER_REGIONS } from "../order/regions.ts";
 import { quoteOrder } from "../order/price-order.ts";
 import type { WooCreds } from "../order/woo-order.ts";
+import { readOrderSite, type SiteRead } from "../learn/woo-site.ts";
 import { hogql, type PosthogEnv } from "../owner/traffic.ts";
 
 /** The version of tools/connector/yawmiyati-orders.php that belongs on every order site: the start of its SHA-256 (a test compares it with the file). */
 export const ORDER_FILE = "9d5b4494ab041931";
 export type Shown = { listing_id: string; slug: string; price_minor: number; sale_price_minor: number | null };
-export type Job = { kind: "dry_order"; store: Market; free_from: number | null; products: Shown[] | null } | { kind: "order_site" | "site_daily"; store: Market } | { kind: "usage" };
+export type Job = { kind: "dry_order"; store: Market; free_from: number | null; products: Shown[] | null } | { kind: "order_site" | "site_daily" | "site_products" | "pages"; store: Market } | { kind: "usage" };
 export type Result = { kind: string; store: Market; ok: boolean; why?: string; detail?: Record<string, unknown> };
 export type LookDeps = {
   /** The shop's own address, as a visitor types it. */
   shop: string; orderUrl: string; anonKey: string; cronSecret: string; woo: (m: Market) => Promise<WooCreds | null>; fetch: typeof fetch; now: () => number;
   posthog: PosthogEnv | null; /** A Cloudflare key that may only read the account's figures. */ cloudflareKey: string | null; wait?: (ms: number) => Promise<void>;
+  /** The database hides, brings back and closes the alarm from what an order site holds (woo_site_apply). */ applySite?: (m: Market, read: SiteRead) => Promise<void>;
 };
 // Well-formed and belonging to nobody we know: they reach only our own order function, are never written down and never called.
 const DRY_PHONE: Record<Market, string> = { sa: "0532718496", ae: "0523718496", om: "92718496", eg: "01032718496", iq: "07732718496" };
@@ -27,7 +29,8 @@ async function tryOne(d: LookDeps, store: Market, p: Shown, freeFrom: number | n
     const r = await d.fetch(`${d.shop}/${store}/p/${encodeURIComponent(p.slug)}`, { headers: { "user-agent": AGENT, accept: "text/html" }, redirect: "error", signal: AbortSignal.timeout(20_000) });
     if (!r.ok) return { ok: false, why: "page", next: r.status < 500 }; page = await r.text();
   } catch { return { ok: false, why: "page", next: false }; }
-  if (!new RegExp(`"price":\\s*"?${(shown / 10 ** digits).toFixed(digits).replace(".", "\\.")}\\b`).test(page)) return { ok: false, why: "price", next: true };
+  // Read as numbers: the page writes 199.00 as "199" and 7.900 as "7.9".
+  if (![...page.matchAll(/"price":\s*"?(\d+(?:\.\d+)?)"?/g)].some((m) => Math.round(Number(m[1]) * 10 ** digits) === shown)) return { ok: false, why: "price", next: true };
   const region = ORDER_REGIONS[store][0]!.value;
   const q = quoteOrder(store, [{ kind: "item", listing_id: p.listing_id, quantity: 1 }], [{ ...p, sku: "x", list_price_minor: p.price_minor, quantity_offers: [] }], { free_delivery: freeFrom ? { threshold_minor: freeFrom } : null, bundles: [] }, region);
   if (!q.ok) return { ok: false, why: "price", next: true };
@@ -80,6 +83,21 @@ export async function orderSite(d: LookDeps, store: Market, daily: boolean): Pro
     certificates: rows("certificates").flatMap((x) => { const at = Date.parse(String(x["ends"] ?? "")); return at > soon ? [] : [{ host: String(x["host"] ?? "").slice(0, 80), ends: Number.isFinite(at) ? new Date(at).toISOString().slice(0, 10) : null }]; }) } } };
 }
 
+/** The pages a customer may ask for: delivery and returns, privacy, terms. Each must open and say something, not only draw its frame. */
+export const CUSTOMER_PAGES = ["shipping-returns", "privacy", "terms"] as const;
+export async function customerPages(d: LookDeps, store: Market): Promise<Result> {
+  for (const topic of CUSTOMER_PAGES) {
+    const path = `/${store}/info/${topic}`; let page = "";
+    try {
+      const r = await d.fetch(d.shop + path, { headers: { "user-agent": AGENT, accept: "text/html" }, redirect: "error", signal: AbortSignal.timeout(20_000) });
+      if (r.ok) page = await r.text();
+    } catch { /* said below */ }
+    const words = (/<main[\s\S]*<\/main>/.exec(page)?.[0] ?? "").replace(/<(script|style)[\s\S]*?<\/\1>/g, "").replace(/<[^>]+>/g, " ").match(/[\u0621-\u064a]{2,}/g) ?? [];
+    if (!page.includes(path) || words.length < 60) return { kind: "pages", store, ok: false, why: topic };
+  }
+  return { kind: "pages", store, ok: true };
+}
+
 type Used = { item: string; used: number | null; how: "read" | "estimate" | "none"; note?: string };
 /** Cloudflare's requests of today (all sites of the account share one limit) and PostHog's events of this month. */
 export async function usage(d: LookDeps): Promise<Used[]> {
@@ -102,6 +120,9 @@ export async function usage(d: LookDeps): Promise<Used[]> {
 export async function look(d: LookDeps, jobs: readonly Job[]): Promise<{ results: Result[]; usage: Used[] }> {
   const daily = new Set(jobs.flatMap((j) => (j.kind === "site_daily" ? [j.store] : []))), sites = new Set(jobs.flatMap((j) => (j.kind === "site_daily" || j.kind === "order_site" ? [j.store] : [])));
   const dry = async () => { const out: Result[] = []; for (const j of jobs) if (j.kind === "dry_order") out.push(await dryOrder(d, j)); return out; }; // one after another: the database is shared with customers
-  const [a, b, c] = await Promise.all([dry(), Promise.all([...sites].map((s) => orderSite(d, s, daily.has(s)))), jobs.some((j) => j.kind === "usage") ? usage(d).catch(() => []) : []]);
-  return { results: [...a, ...b.flatMap((x) => (x.day ? [x.look, x.day] : [x.look]))], usage: c };
+  const texts = async () => { const out: Result[] = []; for (const j of jobs) if (j.kind === "pages") out.push(await customerPages(d, j.store)); return out; };
+  // A site where something was missing is read again; what it holds is judged by the database, in the same words as at night. Unread: the next hour tries again.
+  const again = async () => { for (const j of jobs) if (j.kind === "site_products" && d.applySite) try { const w = await d.woo(j.store); if (w) await d.applySite(j.store, await readOrderSite({ origin: w.url, key: w.key, secret: w.secret }, d.fetch)); } catch (e) { console.warn("site_products_unread", j.store, e instanceof Error ? e.message.slice(0, 80) : "error"); } };
+  const [a, b, c, t] = await Promise.all([dry(), Promise.all([...sites].map((s) => orderSite(d, s, daily.has(s)))), jobs.some((j) => j.kind === "usage") ? usage(d).catch(() => []) : [], texts(), again()]);
+  return { results: [...a, ...t, ...b.flatMap((x) => (x.day ? [x.look, x.day] : [x.look]))], usage: c };
 }

@@ -7,6 +7,7 @@ import { LIMIT, problemText } from "../../supabase/functions/_shared/watch/probl
 import { requiredRegions } from "../../supabase/functions/_shared/order/price-order";
 import { submitOrder } from "../../supabase/functions/_shared/order/submit";
 import { countsAsBroken, noteBrokenPage, __resetTold } from "@/lib/monitoring/broken-page";
+import { productNode } from "@/lib/seo/structured-data";
 import { STORE_TITLE } from "../../supabase/functions/_shared/owner/analytics";
 
 const deps = (f: typeof fetch, over: Partial<LookDeps> = {}): LookDeps => ({ shop: "https://s.example", orderUrl: "https://o.example", anonKey: "a", cronSecret: "c", woo: async () => ({ url: "https://w.example", key: "k", secret: "s" }), fetch: f, now: () => 1_800_000_000_000, posthog: null, cloudflareKey: null, ...over });
@@ -18,6 +19,14 @@ describe("the look", () => {
   it("an empty store is a failure, not a success", async () => {
     const r = await look(deps(vi.fn()), [{ kind: "dry_order", store: "sa", free_from: null, products: null }]); expect(r.results).toEqual([{ kind: "dry_order", store: "sa", ok: false, why: "empty" }]);
   });
+  it("reads an order site again when something was missing, and hands what it holds to the database", async () => {
+    const f = vi.fn(async (u: URL | string) => Response.json(String(u).includes("/products") ? [{ id: 1, sku: "A1", type: "simple" }] : [])) as unknown as typeof fetch, applySite = vi.fn(async () => {});
+    const r = await look(deps(f, { applySite }), [{ kind: "site_products", store: "eg" }]);
+    expect(applySite).toHaveBeenCalledWith("eg", expect.objectContaining({ skus: ["A1"] })); expect(r.results).toEqual([]);
+    // A site that does not answer hides nothing and closes nothing.
+    const bad = vi.fn(async () => new Response("", { status: 500 })) as unknown as typeof fetch, none = vi.fn(async () => {});
+    await look(deps(bad, { applySite: none }), [{ kind: "site_products", store: "eg" }]); expect(none).not.toHaveBeenCalled();
+  });
   it("without a key the requests of Cloudflare are an estimate, and nothing is invented without PostHog", async () => {
     expect(await usage(deps(vi.fn()))).toEqual([{ item: "site_requests", used: null, how: "none" }]);
     const f = vi.fn(async () => Response.json({ columns: ["month", "views"], results: [[1000, 40]] })) as unknown as typeof fetch;
@@ -25,6 +34,14 @@ describe("the look", () => {
   });
 });
 describe("a dry order", () => {
+  it("reads the price from the shop's own product data, in every currency", async () => {
+    for (const [store, currency, minor, other] of [["sa", "SAR", 19900, 19800], ["sa", "SAR", 4950, 49500], ["om", "OMR", 7900, 790], ["iq", "IQD", 16500000, 1650000], ["eg", "EGP", 124900, 12490]] as const) {
+      const node = productNode(store, { listing_id: "1", slug: "a-product", title: "منتج", price_minor: minor, currency, category: "home" } as unknown as Parameters<typeof productNode>[1]); expect(node).not.toBeNull();
+      const f = vi.fn(async (u: URL | string) => (String(u).startsWith("https://s.example") ? new Response(JSON.stringify(node)) : Response.json({ status: "dry_ok" }))) as unknown as typeof fetch;
+      const go = async (price: number) => (await look(deps(f), [{ kind: "dry_order", store, free_from: null, products: [{ listing_id: "1", slug: "a-product", price_minor: price, sale_price_minor: null }] }])).results[0];
+      expect(await go(minor)).toMatchObject({ ok: true }); expect(await go(other)).toMatchObject({ ok: false, why: "price" });
+    }
+  });
   const input = { market: "sa", event_id: "11111111-1111-4111-8111-111111111111", lines: [{ kind: "item", listing_id: "22222222-2222-4222-8222-222222222222", quantity: 1 }], form: { name: "سلمى الهاشمي", phone: "0532718496", city: "الرياض", address: "شارع الجامع بناية خمسة", notes: "" }, destination: requiredRegions("sa")[0], expected_total_minor: 1 };
   it("is told what a customer is told when the store is closed for a late sync", async () => {
     const r = await submitOrder(input, { rpc: async () => ({ checkout: false, why: "sync" }), connector: { createOrder: vi.fn(), findOrder: vi.fn() } as never, hashKey: "h".repeat(40), dry: true, caller: "c", address: "a" } as never);

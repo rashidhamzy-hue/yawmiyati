@@ -24,6 +24,8 @@ const totals=(placed,confirmed,shipped,delivered,refused,returned,profit)=>({pla
  delivered_revenue_usd:null,delivered_profit_usd:profit,delivered_without_cost:0,refused_cost_usd:null});
 const report=(m,t)=>({store:m,days:7,min_orders:5,refused_parcel_cost_usd:null,totals:t,products:[],status_names:[],conflicts:[],last_read:iso(-2*H),last_error:null});
 // Today, money and cases (owner_desk, 28 Dec 2026): invented words, numbers and contacts.
+const GATE_LINES=["taager_file","held_file","stock_control","prices_offers","offers_confirmed","night","order_site","order_search","dry_order","backup","telegram","order_protection","daily_cap","customer_pages","problems","test_order"];
+const LAUNCH=["sa","ae","om","eg","iq"].map(m=>({store:m,for:"customers",open:false,window_ends:null,cap:m==="ae"?10:null,today:0,ready:false,red:3,lines:GATE_LINES.map(line=>({line,ok:!["stock_control","daily_cap","test_order"].includes(line),why:line==="stock_control"?"off":"none",when_red:"warns",because:"An old copy hurts nobody today."}))}));
 const deskStore=(m,x={})=>({store:m,ordering:false,orders_today:0,on_way_orders:0,on_way_usd:0,earned_usd:0,received_usd:0,received_30_usd:0,expected_usd:0,last_payout:null,no_cost:0,refunds_open:0,refunds_open_usd:0,last_sync:iso(-12*H),...x});
 const desk=(x={},per={})=>({stores:STORES.map(m=>deskStore(m,per[m])),cases_open:0,cases_late:0,cases:[],...x});
 const B={call:[["cancelled","Cancelled at Taager"],["solved","Solved, order goes on"],["too_late","Too late, already shipped"],["later","Remind me tomorrow"]],ret:[["taager","Sent to Taager"],["agreed","Refund agreed"],["solved","Solved without money"],["no_refund","No refund is due"],["later","Remind me tomorrow"]],refund:[["paid_all","Paid back all, delivery too"],["paid_products","Paid back the products only"],["no_refund","No refund is due"],["later","Remind me tomorrow"]]};
@@ -76,6 +78,7 @@ function answer(state,writes){
   }
   if(url.pathname==="/functions/v1/yawmiyati-owner")return route.fulfill({json:{sender:false}});
   const fn=(/\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(url.pathname)||[])[1],m=body.p_store;
+  if(fn==="owner_launch")return route.fulfill({json:LAUNCH});
   if(fn==="owner_problems")return route.fulfill({json:state.problems||{open:[],problems:[],usage:[],looks:[]}});
   if(fn==="owner_held_files")return route.fulfill({json:state.held||{files:[],products:[]}});
   if(fn==="owner_orders_waiting")return route.fulfill({json:state.not_sent||[]});
