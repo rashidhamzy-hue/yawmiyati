@@ -24,6 +24,6 @@ describe("smoke: storefront",()=>{
   await expect(storefrontCheck(db({sa:{visible:true,ok:true}},{sa:STOREFRONT_SLOW_MS+1},c),()=>c.t)).rejects.toThrow("sa: the catalogue took 1501 ms");
   await expect(storefrontCheck(db({eg:{visible:true,ok:true}},{eg:-1},c),()=>c.t)).rejects.toThrow("eg: the catalogue did not answer");
   await expect(storefrontCheck(db({sa:{visible:true,ok:false,last_error:"canceling statement"}},{sa:5},c),()=>c.t)).rejects.toThrow("rebuild error: canceling statement");
-  await expect(storefrontCheck(db({sa:{visible:true,ok:false,failed_24h:3}},{sa:5},c),()=>c.t)).rejects.toThrow("3 visitor reads failed in the last 24 hours");
+  await expect(storefrontCheck(db({sa:{visible:true,ok:false,reads_bad:true,failed_3h:9,reads_3h:200}},{sa:5},c),()=>c.t)).rejects.toThrow("9 of about 200 visitor reads failed in the last three hours");
  });
 });

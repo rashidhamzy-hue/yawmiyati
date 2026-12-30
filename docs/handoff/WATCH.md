@@ -11,6 +11,7 @@ every 5 minutes: watch_tick()  →  is anything due?  →  yawmiyati-watch  → 
 | Dry order, store open | 15 minutes | 2 failures in a row (at most about 30 minutes) | `dryOrder` in `_shared/watch/look.ts` |
 | Dry order, store closed | 6 hours; a first failure is tried again after 15 minutes | 2 in a row | the same |
 | Order site answers, our key works, our file is there in the right version, it can search | 30 minutes | 2 in a row | `orderSite`, and `/look` in `tools/connector/yawmiyati-orders.php` |
+| Products missing on an order site (only while something is missing there) | 60 minutes | the night's own message; it closes at the first good look | `site_products`: `woo_site_apply` |
 | WordPress, WooCommerce and plugin updates; certificates that end within 14 days | once a day | at once | the same, `daily` |
 | Errors of the functions and of the shop's pages, background tasks that never came back | 10 minutes | many in half an hour | `watch_errors` |
 | Free limits | every 6 hours (database), hourly (Cloudflare, PostHog), daily (traffic, function calls, backup space) | once at 60%, once at 80% | `watch_usage_own`, `usage`, `scripts/usage-read.mjs` |
@@ -32,6 +33,19 @@ Load, with all five stores open: at most 480 dry orders a day, about 960 functio
 
 `ORDER_FILE` in `look.ts` is the start of the SHA-256 of `tools/connector/yawmiyati-orders.php`; a test fails when they differ. **After any change to that file: put the new value there, merge, and upload the file to all five sites the same hour**, or the watcher says "not the right version". `/look` needs a key that may write (the right an order needs) and changes nothing.
 
+## Products missing on an order site, and "not found" at Taager (30 December 2026)
+
+Missing means: the shop would sell it, Taager still has it and has it in stock, and it is not on the order site. Only then "Taager add all" can help, and only then there is an alarm.
+
+- **Taager answers "not found" (404)** although its last file still lists the product: `taager_not_found`. The sync sends these answers along and they now count (`taager_import_end`; more than 10, and more than 2 in 100 of the file, is trouble at Taager and is not believed). The product is hidden everywhere (`missing_from_catalogue`), so is every set that holds it, and it is not missing on the order site. A later good read of its product page ends it by itself. The answers of "Taager add all" stay in the browser: a product that fails there with 404 is told to Claude, or found by the next sync.
+- **No longer in Taager's last whole file**: hidden as before, no longer "missing".
+- **Out of stock at Taager**: stays hidden without an alarm. Back in stock and still not on the site: missing again.
+- After "Taager add all" the site is read again within the hour, and a good look also corrects last night's red step, so the problem closes the same day.
+
+## Store speed
+
+Counted in the shop's own server (`public_read_incidents`): failed reads, reads answered from the last good copy, and one good read in fifty (for fifty). It is a problem only when in the last three hours **at least 5 reads and at least 2 in 100** failed, or when the product list itself cannot be prepared. A quick refusal of the database (a gateway's 502) is asked once more before anything counts as failed.
+
 ## Free limits: what is measured and what is a guess
 
 | Service | Free limit | Figure |
@@ -51,10 +65,11 @@ On 30 December 2026 the account had about 60,000 Cloudflare requests in one day,
 
 ## Proof
 
-`bun scripts/alarms-sim.ts [day|orders|sites|errors]`: everything is broken in turn on a practice copy of the real size, with the real code. A good day with two open stores gives no message and leaves no row; each fault gives one message, in time, and closes by itself. `docs/watch-test.sql`, `src/test/watch.test.ts`, `scripts/order-site-test.ts` (the real file on a real WordPress).
+`bun scripts/alarms-sim.ts [day|orders|sites|errors]`: everything is broken in turn on a practice copy of the real size, with the real code. A good day with two open stores gives no message and leaves no row; each fault gives one message, in time, and closes by itself. `docs/watch-test.sql`, `docs/gone-and-slow-test.sql`, `src/test/watch.test.ts`, `scripts/order-site-test.ts` (the real file on a real WordPress).
 
 ## Putting it on
 
 1. `20270113100000_watch.sql` (Staging SQL), then the functions (deploy on merge; the Telegram, message and owner functions by hand).
 2. The file to the five order sites.
 3. `20270113101000_watch_on.sql` starts the clock.
+4. `20270113110000_gone_and_slow.sql` after the functions of the same pull request are out.

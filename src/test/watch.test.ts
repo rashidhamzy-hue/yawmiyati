@@ -18,6 +18,14 @@ describe("the look", () => {
   it("an empty store is a failure, not a success", async () => {
     const r = await look(deps(vi.fn()), [{ kind: "dry_order", store: "sa", free_from: null, products: null }]); expect(r.results).toEqual([{ kind: "dry_order", store: "sa", ok: false, why: "empty" }]);
   });
+  it("reads an order site again when something was missing, and hands what it holds to the database", async () => {
+    const f = vi.fn(async (u: URL | string) => Response.json(String(u).includes("/products") ? [{ id: 1, sku: "A1", type: "simple" }] : [])) as unknown as typeof fetch, applySite = vi.fn(async () => {});
+    const r = await look(deps(f, { applySite }), [{ kind: "site_products", store: "eg" }]);
+    expect(applySite).toHaveBeenCalledWith("eg", expect.objectContaining({ skus: ["A1"] })); expect(r.results).toEqual([]);
+    // A site that does not answer hides nothing and closes nothing.
+    const bad = vi.fn(async () => new Response("", { status: 500 })) as unknown as typeof fetch, none = vi.fn(async () => {});
+    await look(deps(bad, { applySite: none }), [{ kind: "site_products", store: "eg" }]); expect(none).not.toHaveBeenCalled();
+  });
   it("without a key the requests of Cloudflare are an estimate, and nothing is invented without PostHog", async () => {
     expect(await usage(deps(vi.fn()))).toEqual([{ item: "site_requests", used: null, how: "none" }]);
     const f = vi.fn(async () => Response.json({ columns: ["month", "views"], results: [[1000, 40]] })) as unknown as typeof fetch;

@@ -39,7 +39,7 @@ const paid = <T>(metered: Metered, fn: () => T): T => { try { return fn(); } cat
 
 /** A shopper's catalogue read must answer well inside the visitors' 3 s limit. */
 export const STOREFRONT_SLOW_MS = 1500;
-type ReadHealth = { visible?: boolean; ok?: boolean; serving?: string; products?: number; build_ms?: number | null; last_error?: string | null; failed_24h?: number; last_good_served_24h?: number };
+type ReadHealth = { visible?: boolean; ok?: boolean; serving?: string; products?: number; build_ms?: number | null; last_error?: string | null; reads_bad?: boolean; failed_3h?: number; reads_3h?: number; last_good_served_24h?: number };
 export async function storefrontCheck(db: Pick<Db, "rpc">, now: () => number): Promise<{ detail: string }> {
   const lines: string[] = [], problems: string[] = [];
   for (const store of ["sa", "ae", "om", "eg", "iq"]) {
@@ -51,7 +51,7 @@ export async function storefrontCheck(db: Pick<Db, "rpc">, now: () => number): P
     lines.push(`${store}: ${n} products in ${ms} ms (${h.serving ?? "?"})`);
     if (!Array.isArray(rows)) problems.push(`${store}: the catalogue did not answer`);
     else if (ms > STOREFRONT_SLOW_MS) problems.push(`${store}: the catalogue took ${ms} ms`);
-    if (h.ok === false) problems.push(`${store}: ${h.last_error ? "rebuild error: " + h.last_error : (h.failed_24h ?? 0) > 0 ? `${h.failed_24h} visitor reads failed in the last 24 hours` : "the prepared catalogue is old or slow to build"}`);
+    if (h.ok === false) problems.push(`${store}: ${h.last_error ? "rebuild error: " + h.last_error : h.reads_bad ? `${h.failed_3h} of about ${h.reads_3h} visitor reads failed in the last three hours` : "the prepared catalogue is old or slow to build"}`);
   }
   if (problems.length) throw Error(problems.join("; "));
   return { detail: lines.length ? lines.join("; ") : "no store is visible to visitors" };

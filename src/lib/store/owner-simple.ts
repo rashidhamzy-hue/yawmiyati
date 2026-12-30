@@ -3,7 +3,7 @@
 // store, the week's orders and one line for Claude. A value that could not be read is null and is shown as
 // "not available", never as a number.
 import { BRAND } from "../brand";
-import type { OrderStatusReport, OwnerHome } from "./brain-client";
+import type { OrderStatusReport, OwnerHome, StoreSpeed } from "./brain-client";
 import type { MarketCode } from "./markets";
 import type { Desk, StockStore } from "./owner-pages-client";
 import { type SyncCheck, syncWords } from "../../../supabase/functions/_shared/owner/in-sync";
@@ -146,6 +146,11 @@ export function ago(iso: string | null | undefined, now: number): string {
   return `${Math.floor(h / 24)} days ago`;
 }
 
+/** Why "store speed" is red, with the share of the shoppers' reads that failed (public_read_health). */
+export function speedWords(sp: StoreSpeed): string {
+  const w = [sp.reads_bad ? `${sp.failed_3h} of about ${sp.reads_3h} product reads failed in the last three hours, so some shoppers saw no products` : "", sp.last_error ? `the product list could not be prepared: ${sp.last_error}` : ""].filter(Boolean);
+  return w.length ? w.join("; ") : "the prepared product list is old or slow to build";
+}
 /** Everything that is Claude's to fix, as plain lines. Empty = the owner sees nothing about it. */
 export function claudeProblems(stores: StoreRead[], checks: readonly SyncCheck[] | null = null): string[] {
   const out: string[] = [];
@@ -161,7 +166,7 @@ export function claudeProblems(stores: StoreRead[], checks: readonly SyncCheck[]
       if (detail !== null) out.push(`${name}: check "${r.name}" failed: ${detail}`);
     }
     const sp = h.store_speed;
-    if (sp && sp.visible !== false && !sp.ok) out.push(`${name}: store speed needs attention (${sp.failed_24h} page loads without products in 24 hours${sp.last_error ? "; last error: " + sp.last_error : ""})`);
+    if (sp && sp.visible !== false && !sp.ok) out.push(`${name}: store speed needs attention (${speedWords(sp)})`);
     const site = h.order_site;
     if (site?.refused) out.push(`${name}: the order-site check was refused: ${site.detail ?? "no detail"}`);
     if (site?.hooks && site.hooks.ok === false && !linkBroken(h)) out.push(`${name}: order site hooks: ${site.hooks.detail ?? "not ok"}`);
