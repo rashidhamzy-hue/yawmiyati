@@ -18,6 +18,8 @@ begin
  select user_id into u from public.dashboard_members where store_code = 'sa' limit 1; insert into public.dashboard_members(user_id, store_code) select u, s.code from public.stores s on conflict do nothing;
  perform set_config('request.jwt.claims', jsonb_build_object('sub', u, 'role', 'authenticated')::text, true); perform set_config('request.jwt.claim.sub', u::text, true);
  foreach k in array array['sa', 'iq'] loop
+  -- The real products, read today, would keep the store's sync fresh: off sale here, inside the test only (as in late-sync-test.sql).
+  update public.brain_listings set paused = '{"by":"test"}' where store_code = k and paused is null;
   insert into public.brain_runs(store_code, stage, status) values (k, 'review', 'awaiting_review') returning id into run;
   insert into public.taager_catalog(market, sku, product_id, variant_id, item_type, name, listing, detail, financials, synced_at) values
    (k, 'STK' || k, 990001, 0, 'product', 'p', jsonb_build_object('financials', case k when 'iq' then '{"price":45000,"originalPrice":40000,"profit":5000}'::jsonb else fin end) || case k when 'sa' then '{"stockAvailability":{"stockBucket":"from_60_to_70"}}'::jsonb else '{}' end, one, case k when 'iq' then '{"price":45000,"originalPrice":40000,"profit":5000}'::jsonb else fin end, t);
