@@ -52,7 +52,7 @@ On the real database before (risk audit, 30 Dec): Saudi Arabia 17 to 18 s plus 8
 - `--speed`: the limits above, and one that no slow or fast machine can change: each step runs once for an order.
 - `docs/order-basket-test.sql`: closed to visitors, the narrowing ends with the question, same answers, same thinnest product.
 
-`scripts/g1-rehearsal.ts` plays `G1-RUN-SHEET-UAE.md` with the SQL written in it.
+`scripts/g1-rehearsal.ts` plays `G1-RUN-SHEET-UAE.md` and `G1-RUN-SHEET-SA.md` with the SQL written in them.
 
 ## 5. On the real database (30 Dec 2026, read only, no order)
 

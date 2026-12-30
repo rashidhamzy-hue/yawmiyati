@@ -43,7 +43,7 @@ whether the Pixel should send the shown price instead of the price without deliv
 | 4. Market rounding, always up | built, off |
 | 5. Ad-product rule | built: `scripts/ad-candidates.ts` with `scripts/ad-candidates.sql` (first run from 29 December) |
 | 6. The order sent to Taager, versions (a) and (b) | both built; the order function uses them after the server pull request |
-| 7. G1 run sheet | updated: section 4b |
+| 7. G1 run sheets | UAE and Saudi Arabia: section 4 |
 
 **The server pull request must not be merged before 29 December**: merging it deploys to Supabase and starts a live test there.
 **No store may be switched on before it is merged.** If one were, the order page would answer "the price changed" and stop
@@ -130,7 +130,7 @@ Rounding up can also lift a product over the 1.30× market limit or over Taager'
 
 ## Switching a store on
 
-1. The two-product test order (G1 run sheet, section 4b) has answered (a) or (b) **for that store**.
+1. The two-product test order (G1 run sheets, section 4) has answered (a) or (b) **for that store**.
 2. The server pull request is merged and deployed (from 29 December), **and** migration `20261230090000_pricing_ladder.sql` is applied with Staging SQL.
 3. The approved prices of the store are marked (section above).
 4. The delivery fee Taager charges is still the one in `FEE_IN_PRICE` (`delivered.ts`), `FLAT_DELIVERY` (`price-order.ts`) and

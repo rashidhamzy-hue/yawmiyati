@@ -1,64 +1,52 @@
-# G1 run sheet: the first real order, UAE (written 15 Dec, brought up to date 30 Dec 2026)
+# G1 run sheet: the first real order, UAE (30 Dec 2026)
 
-The first real cash-on-delivery order goes through the UAE store, placed by the owner's friend in the UAE ("the
-tester"). It proves, for the UAE, what no fixture can: that an order from yawmiyati.shop/ae reaches WooCommerce on
-`ops-ae.yawmiyati.shop`, that Taager's plugin takes it, that Taager calls, ships and collects, and what Taager charges
-for 2 pieces and for a second product. **Nothing in this sheet is switched on until the owner says yes.**
+The first real cash-on-delivery order goes through the UAE store, placed by a person the owner knows there ("the tester"). It proves what no practice
+copy can: that an order from yawmiyati.shop/ae reaches the order site `ops-ae.yawmiyati.shop`, that Taager takes it, calls, ships and collects, and what
+Taager charges for two pieces, for a pair and for delivery. **Nothing in this sheet is switched on, ordered or asked until the owner says yes.**
 
-**Corrected 30 Dec 2026.** The old steps would have been refused: since then the database opens a store only when stock control is on there
-(`stock_control_off`) and when no kind of offer it uses is merely "listed" (`taager_offers_not_confirmed`; the UAE uses quantity prices, second-product
-prices and bundles). The three SQL files below do both, in the right order. `bun scripts/g1-rehearsal.ts` reads them **out of this page** and plays the
-whole test on the practice copy, in every pull request; so change them here only, and copy them from here.
-
-**Before anything else:** `20270110090000_order_basket.sql` must be on the real database and the order function deployed after it
-(`docs/handoff/ORDER-SPEED.md`), and each store measured once. Without it an order can time out.
+`bun scripts/g1-rehearsal.ts ae` reads the three SQL files **out of this page** and plays the whole test on the practice copy, return included, in every
+pull request. So change them here only, and copy them from here. The Saudi sheet is `G1-RUN-SHEET-SA.md`; this one goes first. The earlier basket (two sprays and a tape, 15 Dec) had no pair and no return; it is in the history of this file.
 
 ## 0. Everything the owner must click, in order
 
 **The day before**
-1. Tell Claude: **"Yes, switch stock control on in the UAE."** Claude applies file 1 and looks at the products it calls low or closed.
+1. Tell Claude: **"Yes, switch stock control on in the UAE."** Claude applies file 1 and says which products it calls low or closed.
    It changes the store: from the counts of 30 December about 48 products low (no quantity price, at most 2 pieces) and 1 closed.
-2. In Chrome, signed in to Taager's **UAE** account: run the bookmarklet **sync** (v14) and wait until it says it has finished, then one **stock** run.
-3. Same account: run the bookmarklet **Taager add all**, so every UAE product is on the order site.
-4. Ask the tester for a time when he can order within 30 minutes and answer Taager's call.
+2. In Chrome, signed in to Taager's **UAE** account: run the bookmarklet **sync** (v14) until it says it has finished, then one **stock** run.
+3. Same account: run the bookmarklet **Taager add all**, so every product is on the order site.
+4. Ask the tester for a time when he can order within 30 minutes, answer Taager's call, and later give one product back.
 
 **On the day**
 
-5. Run **sync** again, then one **stock** run. Write down Taager's number of pieces for **both products** (their own pages in Taager).
+5. Run **sync** again, then one **stock** run. **Reading 1:** write down Taager's number of pieces of each product (its own page in Taager), section 5.
    Then tell Claude: **"Yes, switch UAE ordering on for the test."** Nothing is switched on without this sentence.
 6. When Claude says ordering is on, send the tester section 3 and the word "now".
 7. When Claude says the order arrived, ordering is switched off again: nothing to click.
-8. Taager dashboard (UAE) → **Orders**: check that the order is there with the same products and pieces; send Claude a
-   screenshot. **Write down the number of pieces of both products again**, right after the order arrives there.
+8. Taager dashboard (UAE) → **Orders**: the order is there with the same products and pieces. Send Claude a screenshot. **Reading 2**, right then.
 
 **After**
 
-9. After the confirmation call, open that order in Taager: screenshot the price Taager charges for each product and the
-   delivery fee. **Write down both numbers of pieces a third time, and a fourth time after it is shipped.** The moment they drop is
-   when Taager takes the pieces; then `/admin` → Settings → Stock control → UAE: choose that moment.
-10. After delivery, Taager dashboard → **Wallet**: screenshot the profit for this order.
-11. Compare the charge with Claude (section 6). A right charge confirms the quantity prices; a wrong one switches them off in the UAE.
+9. After the confirmation call, open the order in Taager: screenshot the price of **each product**, the delivery fee and the amount to collect. **Reading 3.**
+10. When Taager shows it as shipped: **Reading 4.** The reading at which the numbers drop is when Taager takes the pieces: `/admin` → Settings → Stock control →
+    UAE: choose that moment.
+11. After delivery: Taager dashboard → **Wallet**: screenshot the profit of this order. Compare the charges with Claude (section 6).
+12. The return (section 7): you are told in Telegram; the clicks stand there.
 
 ## 1. What is switched on, and for how long
 
 | Switch | Now | During the test | How |
 |---|---|---|---|
-| UAE ordering (`stores.checkout_enabled`, code `ae`) | off | **on** | one migration (below), applied with Staging SQL |
-| UAE stock control (`stock_rules.enabled`) | off | **on**, from the day before, and it stays on | file 1. It cannot be switched off while the store takes orders (`ordering_open`) |
-| UAE offers in use (`taager_offer_trust`) | listed | **watching**, and they stay so | in file 2: each kind counts for its first five orders; the sixth gets no such offer until those five are compared |
-| Ordering in sa, om, eg, iq | off | off | untouched |
-| Indexing (`INDEXING_LIVE`) | off | off | untouched: the store stays out of search engines |
-| WhatsApp confirmations | off | off | untouched: orders go straight to the order site |
-| Paid AI | paused | paused | untouched |
-| Taager discounts proven (UAE; Settings → Taager sync → More) | off | off | untouched: it decides re-pricing only, and has nothing to do with opening |
+| UAE ordering (`stores.checkout_enabled`, code `ae`) | off | **on**, at most 2 hours | file 2, with Staging SQL |
+| UAE stock control (`stock_rules.enabled`) | off | **on**, from the day before, and it stays on | file 1. It cannot go off while the store takes orders (`ordering_open`) |
+| UAE offers in use (`taager_offer_trust`) | listed | **watching**, and they stay so | file 2: each kind counts for its first five orders; the sixth gets no such offer until those five are compared |
+| Ordering in the other four stores; indexing; ads; paid AI; "Taager discounts proven" (Settings → Taager sync → More) | off | off | untouched |
 
-**Window:** ordering is switched on only when the tester is ready with the page open, and **off again as soon as
-his order is on the order site** (stage 2), normally within 30 minutes. Hard limit: **2 hours**. If he has not ordered
-by then, switch off and pick another time. While the switch is on, anyone who opens /ae can order (the store is not
-indexed, so few people will); every order in that window is real.
+**Window:** on only when the tester is ready with the page open, and **off again as soon as his order is on the order site** (stage 2), normally within 30
+minutes. Hard limit: **2 hours**. While it is on, anyone who opens /ae can order (the store is not indexed, so few people will); every order in that window
+is real. An order that is taken but not yet sent when ordering goes off is still sent by itself (`ORDER-NEVER-LOST.md`).
 
-Three files, each a migration made from this page only after the owner's yes (the file name carries the time it is made). Files 2 and 3 go in the same pull
-request, merged but not applied, so that switching off never waits for checks.
+Three files, each a migration made from this page only after the owner's yes. Files 2 and 3 go in the same pull request, merged but not applied, so that
+switching off never waits for checks.
 
 **File 1, the day before: stock control on.** Nothing opens. The last line shows how many products it calls low or closed.
 ```sql
@@ -74,9 +62,9 @@ select step, count(*) from public.stock_steps where store_code = 'ae' group by s
 ```sql
 -- G1, UAE, 2 of 3: ordering on for the test order (owner's yes on <date>). Switched off again by file 3.
 do $$ begin
-  if public.store_sync_step('ae') <> 'fresh' then raise exception 'the UAE sync is late: run the bookmarklet first'; end if;
-  if not exists (select 1 from public.woo_connections c where c.store_code = 'ae') then raise exception 'the UAE order site is not connected'; end if;
-  if not exists (select 1 from public.woo_site_checks w where w.store_code = 'ae' and w.hooks->>'ok' = 'true') then raise exception 'Taager is not listening on the UAE order site'; end if;
+  if public.store_sync_step('ae') <> 'fresh' then raise exception 'the sync is late: run the bookmarklet first'; end if;
+  if not exists (select 1 from public.woo_connections c where c.store_code = 'ae') then raise exception 'the order site is not connected'; end if;
+  if not exists (select 1 from public.woo_site_checks w where w.store_code = 'ae' and w.hooks->>'ok' = 'true') then raise exception 'Taager is not listening on the order site'; end if;
 end $$;
 -- Every kind of offer the store uses today: its first five orders are compared with what Taager charges. A kind already judged stays as it is.
 select u.offer_type, public.taager_offer_watch('ae', u.offer_type, 'G1: the first five orders are compared')
@@ -94,119 +82,108 @@ select public.order_checkout_state('ae');
 What the answers mean: `stock_control_off` = file 1 was not applied; `taager_offers_not_confirmed: <kinds>` = the watch lines are missing;
 `checkout: false, why: sync` = the last sync is over 72 hours old, so shoppers cannot order although the switch is on.
 
-## 2. The basket (chosen 15 Dec; checked on 22 and 30 Dec; checked again on the day)
+## 2. The basket (chosen 30 Dec 2026 from the store; looked at again on the day)
 
-**The order must hold two different products** (owner, 26 Dec 2026): one product alone cannot show whether delivery is
-charged once per order. If one of the two is out of stock on the day, it is replaced, never dropped.
+| Line | Product (on /ae) | Pieces | On 30 Dec | What it proves |
+|---|---|---|---|---|
+| 1 | Washable microfibre towel roll (`/ae/p/reusable-microfiber-cleaning-towel-roll-21590`) | **2** | AED 109 (one: 59) | does Taager charge its two-piece price on our order? This is also the product that goes back (section 7) |
+| 2 | Portable 7.5 l car fridge, 12 V (`/ae/p/portable-car-fridge-7-5l-cooling-warming-12v-21225`) | 1 | with line 3: AED 149 | the main product of a **pair** |
+| 3 | folding windscreen sunshade (`foldable-car-windshield-umbrella-sunshade-7585`), by «أضفه مقابل …» on the page of line 2 | 1 | (alone: 99 + 59) | does Taager charge its second-product price, and for which of the two? |
 
-| Line | Product (on /ae) | Pieces | Why |
-|---|---|---|---|
-| 1 | EELHOE mint breath freshener 30 ml (`/ae/p/eelhoe-mint-breath-freshener-30ml-14154`) | **2** | Taager has a 2-piece price for it: proves whether Taager charges its tier price on our order |
-| 2 | Waterproof aluminium repair tape 10 m (`/ae/p/waterproof-butyl-aluminum-foil-repair-tape-10m-9245`) | **1** | a second product in the same order: proves how Taager prices it and whether both ship as one parcel |
+**Total AED 258 (about US$70), delivery free**, paid in cash at the door. The nightly re-price can move it a little: the total on the order page
+is the one to compare.
 
-On 30 Dec, as on 22 Dec, the store holds the 2 sprays at **AED 89** (AED 49 for one) and the tape at **AED 59**. With the AED 19
-delivery fee the order is about **AED 167 (about US$45)**, paid by the tester in cash at the door. The nightly re-price can
-move this by a few dirhams: the order page shows the exact total before he sends it, and that total is the one to compare.
-Both are on sale and orderable in Taager's data of 30 Dec, with more than 20 pieces; the UAE order site is linked read/write.
-Two things to look at on the day:
-- **Neither may be "low"** in stock control: a low product has no 2-piece price, and then the order proves nothing about it.
-- **The products together must stay under AED 159**, today AED 148: from there delivery is free, and section 4b has no delivery line to look for.
-
-If either is out of stock or hidden on the day, Claude names a replacement with the same purpose.
+- **Delivery is free on purpose.** A pair and a quantity price together pass AED 159 in this store. Our order then asks nothing for delivery, so the total
+  the caller says shows at once whether Taager collects our total or adds its own fee (section 4).
+- **None of the three may be "low"** in stock control on the day: a low product has no quantity price and no pair, and then the order proves nothing about them.
+  On 30 Dec Taager showed 108, 33 and 111 pieces; the fridge is the one to look at.
+- If one is out of stock, low or hidden, Claude names another with the same purpose; the basket always keeps one quantity price and one pair.
 
 ## 3. What the tester does
 
-1. On his phone, open **yawmiyati.shop/ae** when the owner says ordering is on. He must **not** be signed in to
-   /admin (an owner's order is always a test that never reaches Taager).
-2. Open the first product, choose **2**, add to cart. Open the second product, add **1**.
-3. Open the cart → order. Fill in his real name, his **UAE mobile number**, his emirate, city and full address.
-4. Check the total on the page, note it, and send the order. Take a screenshot of the thank-you page (it shows the
-   order number).
-5. **Answer Taager's confirmation call** (from a UAE number, usually within a day). Confirm the order. Write down:
-   the total the caller says, **whether the caller names delivery apart from the products and how much it is**, whether the caller offers a second item or a discount (Taager's upsell), and the
-   delivery day given.
-6. When the parcel comes: pay the courier in cash, keep the receipt, and photograph the parcel, the label and the
-   receipt. Note whether both products came in one parcel.
-7. Send the owner: the thank-you screenshot, the notes from the call, the photos and the amount paid.
+1. On his phone, open **yawmiyati.shop/ae** when the owner says ordering is on. He must **not** be signed in to /admin (an owner's order is always a test
+   that never reaches Taager).
+2. Open product 1, choose **2 pieces**, add to cart. Open product 2, and under its buttons add product 3 with **«أضفه مقابل …»**.
+3. Cart → order. His real name, his **UAE mobile number**, his emirate, city and full address.
+4. Note the total on the page (delivery must say free) and send the order. Screenshot the thank-you page: it shows the order number.
+   If the page says "try again", he may press again or reload: it stays one order.
+5. **Answer Taager's confirmation call** (usually within a day) and confirm. Write down: the total the caller says, **whether delivery is named apart and how
+   much**, whether the caller offers more, and the delivery day.
+6. When the parcel comes: pay the courier, keep the receipt, photograph the parcel, the label and the receipt. One parcel or two? **Do not open product 1.**
+7. Send the owner the screenshot, the notes, the photos and the amount paid. Then the return, section 7, **the same day**.
 
 ## 4. What is checked at each stage
 
 | Stage | Who | Check | Pass |
 |---|---|---|---|
-| 0. The day before | Claude | UAE Taager read under 24 h old; a database backup from the last 24 hours; the order speed fix is live (`ORDER-SPEED.md`); file 1 applied; both SKUs in stock, neither low in `stock_steps`, shown and on the order site; `woo_connections` for `ae` linked read/write; the nightly order-site check green; price audit 0 | all true, or a replacement basket named |
+| 0. The day before | Claude | Taager read under 24 h old; a database backup from the last 24 hours; file 1 applied; the three products in stock, none low in `stock_steps`, shown and on the order site; `woo_connections` for `ae` read/write; the nightly checks `order_site` and `order_lookup` green; price audit 0; the safe copy of orders on (`order_copy_rule`) | all true, or a replacement basket named |
 | 1. Switch on | Claude (owner's yes) | file 2 applied; every kind in `taager_offer_types_used('ae')` is `watching`; `order_checkout_state('ae')` answers `checkout: true`; the /ae cart shows the order button | button visible |
-| 2. Order sent | Claude | `store_orders` (ae) has his order: `status = 'sent'`, `gate_action = 'allow'`, a `connector_order_id`, total = the total he saw; `stock_holds` holds 2 and 1 pieces for it; `taager_order_charges` has its line with the kind `quantity`; the WooCommerce order on ops-ae is **processing**, cash on delivery, both SKUs, right pieces | all true → **switch off at once** |
-| 2b. Switch off | Claude | file 3 applied; `order_checkout_state('ae')` answers `checkout: false`; the cart shows the "ordering opens soon" line again | off |
-| 3. Taager takes it | owner | the order appears in the owner's Taager merchant dashboard (UAE) with the same SKUs and pieces; the WooCommerce order's status changes (Claude records the status names the plugin writes: the order-lifecycle reader needs them) | order in Taager within 24 h |
-| 4. Confirmation call | tester → owner | the total said on the call equals the total on our page; any upsell offer noted | same total |
-| 5. Taager's prices | owner, then Claude | in Taager's dashboard: the price Taager charges us for the **2 pieces** (tier or 2 × single?) and for the **second product** (regular or second-product price), and the delivery fee Taager counts. Claude compares with what was expected (section 6) | recorded; quantity prices confirmed or switched off |
-| 5a. When Taager takes the pieces | owner | the four numbers of pieces: before the order, after it arrives, after the call, after shipping | the moment they drop is chosen in Settings → Stock control |
-| 5b. Who charges delivery | tester + owner | section 4b: the total on the call, at the door and in Taager; delivery counted once for two products | (a) or (b) written down |
-| 6. Delivery | tester | parcel arrives, one or two parcels, amount paid at the door = our total | same amount |
-| 7. Settlement | owner, then Claude | Taager's wallet shows the profit for this order; Claude compares it with the profit our pricing planned for it | within a few dirhams, or the difference explained |
+| 2. Order sent | Claude | `store_orders`: `status = 'sent'`, `gate_action = 'allow'`, a `connector_order_id`, total = the total he saw; its line in `order_copies` is gone (nothing personal is kept once the order site has it); `stock_holds` holds 2, 1 and 1 pieces; `taager_order_charges` has the kinds `quantity` and `second_product`; the order at ops-ae is **processing**, cash on delivery, three products | all true → **switch off at once** |
+| 2b. Switch off | Claude | file 3 applied; `order_checkout_state('ae')` answers `checkout: false` | off |
+| 3. Taager takes it | owner | the order is in the owner's Taager dashboard with the same products and pieces; Claude writes down the status names the plugin gives | within 24 h |
+| 4. Confirmation call | tester → owner | the total said on the call | see below |
+| 5. Taager's prices | owner, then Claude | the price of the two pieces, of each product of the pair, and the delivery fee | section 6 |
+| 6. Delivery | tester | parcels, amount paid at the door | our total |
+| 7. Settlement | owner, then Claude | the wallet's profit for this order against the profit our pricing planned | the same, or explained |
+| 8. The return | tester, owner, Claude | section 7 | written down |
 
-If stage 2 fails (no `sent` row, a `failed` row, or no WooCommerce order): switch off at once, keep the tester's
-screenshot, and Claude reads `store_orders.failure` and the order function's log. If the order is `on-hold`
-(the quality filter held it): switch off, and the owner decides whether to release it in WooCommerce; whether Taager's
-plugin takes on-hold orders is itself one of the G1 answers.
+**If stage 2 fails.** Not sent: do nothing for 15 minutes, it is sent again by itself after 1, 5 and 15 minutes, never twice; after 2 hours the owner gets a Telegram
+message. Switch ordering off meanwhile. `on-hold` or waiting in `/admin`: switch off; the owner decides there. Never ask the tester to order a second time.
 
-## 4b. Who charges delivery: version (a) or version (b) (added 26 Dec 2026)
+**Who charges delivery** (`docs/handoff/PRICING-V2.md` needs the answer; it holds for this store only)
 
-The owner's delivery-included prices (`docs/handoff/PRICING-V2.md`) need one answer from Taager:
-
-- **(a)** Taager collects **our order's total**, our delivery line included; or
-- **(b)** Taager ignores our delivery line and **adds its own fee**.
-
-With the basket above our order carries: 2 sprays AED 89, tape AED 59, delivery line AED 19, total **AED 167**.
-**The amounts are the ones of 22 Dec: use the figures on the thank-you page instead.**
-
-**Check at the door and on the call (tester)**
-
-| The caller and the courier ask for | Meaning |
-|---|---|
-| AED 186 (our total plus another 19) | (b), and delivery is charged **twice**. Stop: no store opens until this is fixed |
-| AED 167 | (a), **or** (b) with the same fee: Taager's UAE fee equals ours, so this alone does not decide. Do order 2 below |
-| another amount | write it down; Claude works out which lines were counted |
-
-Also from the tester: a photo of the label and receipt. Is there one amount, or products and delivery apart? One parcel or two?
-
-**Check in Taager (owner)**: open the order. Screenshot the price of **each of the two products**, the delivery fee and the amount to
-collect. Is delivery counted once for the two products? Is there a setting named "free shipping", or one that lets the
-merchant's price include delivery? (Look; do not change it.)
-
-**Order 2, only if order 1 says AED 167 (a second real order: it needs its own yes from the owner).** The same two
-products for the same tester, with a delivery line of **0**. It is typed by hand on the order site (WooCommerce → Orders → Add
-order: both SKUs, the same line prices, no shipping, cash on delivery, Processing). The tester only listens to the total on the
-confirmation call, then says he no longer wants this one, so nothing is shipped.
-
-| The caller says | Answer | What Claude sets for the UAE (`TAAGER_DELIVERY` in `pricing/switch.ts`) |
+| The caller and the courier ask for | Meaning | What Claude sets (`TAAGER_DELIVERY` in `pricing/switch.ts`) |
 |---|---|---|
-| AED 148 (the products only) | **(a)** Taager collects our total | `"order_total"` (as it is today) |
-| AED 167 (products + 19) | **(b)** Taager adds its own fee | `"taager_adds"`: the store **cannot** show delivery-included prices |
-| AED 167, and Taager offers a free-shipping setting the owner has switched on, and a repeat then says 148 | **(b) with free shipping** | `"taager_free_shipping"`: delivery travels inside the first product's price |
+| AED 258, our total | **(a)** Taager collects our order's total | `"order_total"` (as it is today) |
+| AED 277, 19 more | **(b)** Taager adds its own delivery fee. **Stop:** no store opens with free delivery until this is solved. Is there a "free shipping" setting in Taager? (Look; do not change it.) | `"taager_adds"` |
+| another amount | write it down; Claude works out which lines were counted | – |
 
-The answer holds for the UAE only. Each other store needs its own two-product order before its prices change.
+**What this order cannot show:** whether Taager also collects our delivery fee of AED 19 on an order below AED 159 (a quantity price and a pair together
+are always above it here). So of the first real orders after opening, the first one that pays delivery is compared in Taager before the next step is taken.
 
-## 5. Switching back, and after
+## 5. The four stock readings
 
-1. Switch off (stage 2b) as soon as stage 2 passes, or when the 2-hour window ends, whichever comes first.
-2. Check: `select code, checkout_enabled from stores` shows every store `false`.
-3. Claude writes the results into this file (a "Results" section: each stage, pass or fail, the numbers, the status
-   names), updates `TAAGER-DISCOUNTS.md` with what Taager charged, and `CONNECTOR-SITES.md` with what the plugin did.
-4. Then the owner decides, separately, when ordering opens for good.
+Taager's own number of pieces on each product's page. The moment it drops is when Taager takes the pieces.
+
+| Reading | When (date, hour) | Product 1 | Product 2 | Product 3 |
+|---|---|---|---|---|
+| 1. Before the order | | | | |
+| 2. Right after the order is in Taager | | | | |
+| 3. After the confirmation call | | | | |
+| 4. After it is shipped | | | | |
+
+Other sellers buy too: a drop of 2 on product 1 and 1 on the others at the same reading is ours. If it cannot be told apart, the setting stays on "shipped", which is
+always safe. After the return is back, look once more: do the pieces come back?
 
 ## 6. Comparing what Taager charged
 
-The order is a line in `taager_order_charges` (kind `quantity`) with the amount Taager's list says. **The charged amount is a supplier cost: never in a file, a pull
-request or an issue of this public repository.** The owner sends the screenshot; Claude prepares the line and the owner runs it in Supabase → SQL Editor:
+**A charged amount is a supplier cost: never in a file, a pull request or an issue of this public repository.** The owner sends the screenshots; Claude prepares
+the lines, the owner runs them in Supabase → SQL Editor. Amounts in fils.
 
-- the 2 sprays, amounts in fils: `select public.taager_offer_tested('ae', 'quantity', <Taager's listed price for 2>, <what Taager charged for the 2>, 'G1');`
-  The same amount (half a percent either way) confirms quantity prices in the UAE. Another amount switches them off there at once and tells the owner.
-- the whole order, only if the tape was charged at its ordinary price: `select public.taager_order_charged('ae', '<order number>', <charged for the products>);`
-- if Taager gave the **tape** its cheaper second-product price by itself, that is in our favour but not the expected sum, and the line above would switch quantity
-  prices off by mistake. Then: `select public.taager_order_not_charged('ae', '<order number>', 'second product was charged cheaper');`
+- Two pieces of product 1: `select public.taager_offer_tested('ae', 'quantity', <Taager's listed price for 2>, <charged for the 2>, 'G1');`
+- The pair: `select public.taager_offer_tested('ae', 'second_product', <listed: ordinary price of one + second-product price of the other>, <charged for the two>, 'G1');`
+- The same amount (half a percent either way) confirms that kind of offer; another amount switches it off in this store at once and tells the owner.
+- Nothing more is needed for the order itself. Do not also run `taager_order_charged`: it would judge both kinds by one sum.
 
-**This order proves quantity prices only.** Second-product prices and bundles stay "watching": before the UAE opens for good, the owner knows that the first five
-orders of each are compared, and that the sixth gets no such offer until they are.
+Bundles and sales are not part of this order: they stay "watching" and their first five orders are compared.
 
-Not part of this test: any other store, indexing, WhatsApp, order tracking for shoppers.
+## 7. One return
+
+The store promises 7 days for any reason, so the tester gives back product 1, unopened, on the day it arrives. It shows the way for every later customer.
+
+1. **Tester:** yawmiyati.shop/ae → the helper («اسأل …») → writes that he wants to give back one product, with the order number and his phone. The helper says the 7 days and
+   gives him a case number.
+2. **Owner:** Telegram says so within minutes; the same case stands in `/admin` → Orders. Ask Taager for the return (your own yes: it contacts Taager), then press
+   **"Sent to Taager"**. It asks again after 2 days.
+3. Write down what Taager answers: who collects the product, when, **who pays the way back**, whether one product of an order can go back at all, and how the
+   customer gets his money (its page says: bank account).
+4. Taager agrees: press **"Refund agreed"**. When the tester has the money: in `/admin`, **another amount**, AED 109 (not "the products only": that is the whole
+   order). Taager says no: "No refund is due", and the published 7 days must be looked at before the store opens.
+5. **Claude checks:** the case is closed with the right amount, the order's status at the order site, the money tables in `/admin`, and the pieces at Taager.
+
+## 8. Afterwards
+
+1. `select code, checkout_enabled from stores` shows every store `false`.
+2. Claude writes a "Results" section here (each stage, pass or fail, the four readings, the status names, the return; **no charged amounts, no name, phone or
+   address**), and updates `TAAGER-DISCOUNTS.md` (matched or not), `CONNECTOR-SITES.md`, `STOCK-CONTROL.md` and `SUPPORT-2026-12-28.md`.
+3. The owner decides, separately, when ordering opens for good.
