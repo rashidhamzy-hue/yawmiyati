@@ -38,7 +38,7 @@ select pg_temp.swap('public.taager_import_end(text, uuid)', $n$  insert into pub
      where b.id = p_batch and e->>'status' in ('404', '410') and e->>'productId' ~ '^[0-9]{1,15}$') x join public.taager_catalog t on t.market = p_store and t.product_id = x.pid
    where x.n <= greatest(10, coalesce(v_rows, 0) / 50) on conflict (store_code, sku) do update set at = excluded.at, source = excluded.source;
   -- A sale that ran out by its own date since the last sync.$n$, $o$  -- A sale that ran out by its own date since the last sync.$o$);
-select pg_temp.swap('public.brain_listing_state_base(text)', $n$      when t.item_type = 'bundle' and (t.pieces_unknown or exists (select 1 from jsonb_array_elements(public.taager_contents(t.detail)) c where c->>'sku' = any((select lost.skus from lost)::text[]))) then 'set_part_unknown'$n$, $o$      when t.item_type = 'bundle' and t.pieces_unknown then 'set_part_unknown'$o$);
+select pg_temp.swap('public.brain_listing_state_base(text)', $n$      when t.item_type = 'bundle' and (t.pieces_unknown or exists (select 1 from jsonb_array_elements(public.taager_contents(t.detail)) c where c->>'id' = any((select lost.skus from lost)::text[]))) then 'set_part_unknown'$n$, $o$      when t.item_type = 'bundle' and t.pieces_unknown then 'set_part_unknown'$o$);
 select pg_temp.swap('public.brain_listing_state_base(text)', $n$      when b.sku = any((select lost.skus from lost)::text[]) then 'missing_from_catalogue'
       when exists (select 1 from public.taager_price_holds ph$n$, $o$      when exists (select 1 from public.taager_price_holds ph$o$);
 select pg_temp.swap('public.brain_listing_state_base(text)', $n$ from (select public.store_last_sync(p_store) as at offset 0) x),
