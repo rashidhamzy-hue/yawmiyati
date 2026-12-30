@@ -2,6 +2,8 @@
 -- A standing offer under Taager's minimum cannot be approved; an approved one switches itself off, with no owner
 -- action, the moment Taager raises a minimum above it; it comes back when the minimum allows it again.
 begin;
+-- This test is about the sums, with invented names: here every product counts as one people buy several of (the rule itself: quantity-and-lists-test.sql). Rolled back.
+create or replace function public.bought_in_several(p_store text, p_title text, p_price_minor bigint) returns boolean language sql immutable set search_path to '' as 'select true';
 -- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
 create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
 create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
