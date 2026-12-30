@@ -32,3 +32,9 @@ export function useAct(after: () => Promise<unknown>) {
   }
   return { busy, setBusy, note, setNote, act };
 }
+
+/** One subject behind its title: the page stays short, a tap opens it. `open` only for what needs the owner now. */
+export function Fold({ id, title, open = false, children, ...rest }: { id: string; title: string; open?: boolean; children: ReactNode; [data: `data-${string}`]: string }) {
+  return <section aria-labelledby={id} className="rounded-card border bg-card px-4 py-1" {...rest}><details data-fold={id} open={open}><summary className={"cursor-pointer py-2 leading-7 " + heading}><h2 id={id} className="inline">{title}</h2></summary>
+    <div className="pb-2">{children}</div></details></section>;
+}
