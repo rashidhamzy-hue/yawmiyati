@@ -1,4 +1,4 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 30 Dec 2026, session 26)
+# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 30 Dec 2026, session 27)
 
 Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
 `yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
@@ -45,7 +45,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Support cases, returns, refunds, the owner's desk | Merged 29 Dec 2026 (`docs/handoff/SUPPORT-2026-12-28.md`, section 6). The customer form is on, so the helper opens real cases; the e-mail copy stays OFF |
 | Smart pricing (built 28 Dec 2026) | OFF in every store (`store_smart_pricing`), migration `20270104090000` applied 29 Dec. Not written yet, so it must stay off: hiding a product the rule cannot price, the cart's choice (`closeTheGap`), the two controls in `/admin` (`docs/handoff/SMART-PRICING.md`, section 5) |
 | One-step order: form on the product page, thank-you steps, rating (28 Dec 2026) | OFF in every store: `ONE_STEP_ORDER` in `src/lib/store/one-step-order.ts`; `docs/handoff/ONE-STEP-ORDER.md` |
-| Stock control: pieces left for us, checked and reserved with the order (30 Dec 2026) | PREPARED: migration `20270109090000` NOT applied, OFF in every store (`stock_rules`). On before ordering opens: `docs/handoff/STOCK-CONTROL.md`, section 6 |
+| Stock control: pieces left for us, checked and reserved with the order (30 Dec 2026) | APPLIED 30 Dec 2026, OFF in every store (`stock_rules`). The database refuses to open a store while it is off there (`stock_control_off`), and to switch it off while the store is open (`ordering_open`). Next steps are the owner's: `docs/handoff/STOCK-CONTROL.md`, section 6 |
 | Tracking: TikTok, Google Analytics, three product feeds, order source, daily check, table by source | Built, OFF, eight switches in Settings → Measuring (TikTok also needs `ADS_LIVE`). `docs/handoff/TRACKING.md` |
 | Personal data of orders finished 180+ days ago | Removal built, OFF (`customer_data_rule.enabled`); the owner says yes first (`docs/handoff/CUSTOMER-DATA.md`) |
 | Refresh every 20 minutes, migration `20261231160000_snapshot_timing_back.sql` | **ON HOLD, NOT APPLIED (owner, 29 Dec 2026, said again that evening).** The file is on main; never apply it without the owner's yes. An unchanged store is refreshed every 60 minutes; a change still shows within a minute or two. The faster refresh (`20261231200000_refresh_once.sql`) is live since 29 Dec (`docs/handoff/SESSION-24.md`, section 4) |
@@ -279,7 +279,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Dollars the owner sees, and ad decisions | `reporting_rates` (Settings), never `MARKETS.perUsd`, which belongs to prices and floors |
 | Older owner page, unlinked fallback `/admin/details` | `src/routes/admin_.details.tsx`, the other files of `src/components/owner/` |
 | Taager's changes and deals (27 Dec 2026; draft, off until its steps are done) | `taager_changes`, `taager_places`, `brain_deals` (migrations `20261231120000`-`122000`), `_shared/brain/deal-list.ts`, `_shared/learn/after-sync.ts`; tested by `scripts/taager-deals-sim.ts` and `scripts/taager-sync-qa.cjs`; steps in `docs/handoff/TAAGER-DEALS-2026-12-27.md` |
-| Taager bookmarklets (sync v13, 29 Dec 2026; add-all v9) | `tools/taager/` (after a change run `write-bookmarklets.sh`), `docs/handoff/TAAGER-SYNC-V11-2026-12-28.md` (every Taager field and who uses it), `TAAGER-BROWSER-SYNC.md`; tested by `scripts/taager-{sync-run,sync,add-all}-qa.cjs`; categories in `taager_categories`, last result in `taager_reads` |
+| Taager bookmarklets (sync v14, 30 Dec 2026; add-all v9) | `tools/taager/` (after a change run `write-bookmarklets.sh`), `docs/handoff/TAAGER-SYNC-V11-2026-12-28.md` (every Taager field and who uses it), `TAAGER-BROWSER-SYNC.md`; tested by `scripts/taager-{sync-run,sync,add-all}-qa.cjs`; categories in `taager_categories`, last result in `taager_reads` |
 | Stock control (30 Dec 2026) | `stock_left(store, skus)` is the one answer to "how many can we still sell"; after any change to orders, stock or bundles run `bun scripts/stock-control-sim.ts` (oversold through our fault must be 0); the bookmark's `stock` mode is never a sync; `docs/handoff/STOCK-CONTROL.md` |
 | One change everywhere, bundle stock, "in sync with Taager" (28 Dec 2026) | migrations `20261231157000`-`159000`, `_shared/owner/in-sync.ts`, `public-edge.server.ts` (one version per store); after any change to prices, stock, copies or the sync run `bun scripts/one-change-sim.ts --table`; `docs/handoff/ONE-CHANGE-2026-12-28.md` (also every offer that is not Taager's) |
 | Connector sites | `tools/connector/`, `docs/handoff/CONNECTOR-SITES.md` |
@@ -288,7 +288,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database`; before one goes to the real database, run it on a practice copy made like the live store (`scripts/local-db/like-live.sql`) |
-| Latest session handoffs | **`docs/handoff/SESSION-26.md`** (the pictures applied, what came back), `SESSION-25.md` (the six pieces on main, everything still open), `SESSION-24.md` (833 live, first full sync), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
+| Latest session handoffs | **`docs/handoff/SESSION-27.md`** (stock control applied, off), `SESSION-26.md` (the pictures applied, what came back), `SESSION-25.md` (the six pieces on main, everything still open), `SESSION-24.md` (833 live, first full sync), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
 | Orders by product (owner report) | `brain_order_report(store, days)`, `/admin` → "Orders by product" |
 | Ads: Pixel and Conversions API | `src/lib/analytics/`; the Pixel ID is public, the access token (`META_CAPI_TOKEN`) is a Cloudflare secret, never in the repo |
 | Section page sort, on-offer filter, paging | `src/lib/store/section-browse.ts`, `src/components/store/ApprovedCategoryProductGrid.tsx` |
