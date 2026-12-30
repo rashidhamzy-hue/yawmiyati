@@ -38,9 +38,9 @@ describe("the season a title names",()=>{
   expect(STORES.filter(m=>isOffSeason(sink,m,WINTER))).toEqual(["iq"]);
   expect(STORES.filter(m=>isOffSeason(sink,m,SUMMER))).toEqual(["sa","ae","om"]);
  });
- it("Ramadan things stand with the others only on the days of Ramadan (calendar.test.ts holds every edge)",()=>{
+ it("Ramadan things stand with the others from three weeks before Ramadan to its last day (calendar.test.ts holds every edge)",()=>{
   const lantern={title:"فانوس هلال رمضان بإضاءة LED دافئة للزينة"},day=(d:string)=>Date.parse(d+"T09:00:00Z");
-  expect(["2027-01-18","2027-02-07","2027-02-08","2027-03-08","2027-03-09"].map(d=>isOffSeason(lantern,"eg",day(d)))).toEqual([true,true,false,false,true]);
+  expect(["2027-01-17","2027-01-18","2027-02-07","2027-02-08","2027-03-08","2027-03-09"].map(d=>isOffSeason(lantern,"eg",day(d)))).toEqual([true,false,false,false,false,true]);
  });
  it("only moves: the same products, each group in its own order",()=>{
   const titles=[SUMMER_GOODS[0]!,"مقلاة",WINTER_GOODS[0]!,SUMMER_GOODS[1]!,"رف"];

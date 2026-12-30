@@ -55,7 +55,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 To resume the paid API when the owner says so: jobs 4, 8, 9 on; `brain_settings.daily_budget_microusd` back to $10 per
 store; `brain_budget.monthly_limit_microusd` to $60.
 
-- **Order of work (owner, 29 Dec 2026)**: the merges are done (`docs/handoff/SESSION-25.md`); next lighter product builds, then the new products with "Taager add all". Iraq's dollar rate (1,515, `docs/handoff/DOLLAR-RATE.md`) must be decided before any ads in Iraq.
+- **Order of work (owner, 29 Dec 2026)**: the merges are done (`docs/handoff/SESSION-25.md`); next lighter product builds, then the new products with "Taager add all". Iraq's dollar rate stays 1,515, and the minimum profit in Egypt and Iraq stays as it is, until the first real payout (owner, 30 Dec 2026, `docs/handoff/DOLLAR-RATE.md`).
 
 ## 3. Rules that hold
 

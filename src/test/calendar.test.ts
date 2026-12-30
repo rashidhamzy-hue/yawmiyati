@@ -37,7 +37,9 @@ describe("the one list of dates (docs/handoff/CALENDAR.md)",()=>{
   // Chinese New Year alone says nothing to a shopper.
   expect(holidayDelivery(m,clock(m,"2027-02-06",12))).toBeNull();expect(holidayDelivery(m,clock(m,"2026-12-30",12))).toBeNull();
   const lantern={title:"فانوس هلال رمضان بإضاءة LED دافئة للزينة"},ramadan=CALENDAR.find(d=>d.key==="ramadan")!;
-  expect([[ramadan.starts,-1],[ramadan.starts,0],[ramadan.ends,0],[ramadan.ends,1]].map(([d,n])=>isOffSeason(lantern,m,clock(m,shift(d as string,n as number),12)))).toEqual([true,false,false,true]);
+  expect([[ramadan.starts,-22],[ramadan.starts,-21],[ramadan.starts,-1],[ramadan.starts,0],[ramadan.ends,0],[ramadan.ends,1]].map(([d,n])=>isOffSeason(lantern,m,clock(m,shift(d as string,n as number),12)))).toEqual([true,false,false,false,false,true]);
+  // Three weeks before, the products come forward and the store says no word of Ramadan yet.
+  for(const n of [-21,-1])expect(holidayDelivery(m,clock(m,shift(ramadan.starts,n),12))).toBeNull();expect(holidayDelivery(m,clock(m,ramadan.starts,12))).toBe(HOLIDAY_DELIVERY.ramadan);
  });
  it("the owner's correction moves everything; a broken answer changes nothing",()=>{
   const at=clock("eg","2027-03-09",12);expect(holidayDelivery("eg",at)).toBe(HOLIDAY_DELIVERY.eid_al_fitr);
@@ -45,6 +47,13 @@ describe("the one list of dates (docs/handoff/CALENDAR.md)",()=>{
   expect(holidayDelivery("eg",at)).toBe(HOLIDAY_DELIVERY.eid_al_fitr);
   keepCalendar(CALENDAR.map(d=>d.key==="ramadan"?{...d,ends:"2027-03-09"}:d.key==="eid_al_fitr"?{...d,starts:"2027-03-10",ends:"2027-03-12"}:d));
   expect(holidayDelivery("eg",at)).toBe(HOLIDAY_DELIVERY.ramadan);expect(holidayDelivery("eg",clock("eg","2027-03-12",12))).toBe(HOLIDAY_DELIVERY.eid_al_fitr);
+ });
+ it("nothing else of the store names Ramadan: no headline, no picture, no page word before the first day",()=>{
+  const files=(d:string):string[]=>fs.readdirSync(d,{withFileTypes:true}).flatMap(f=>f.isDirectory()?files(d+"/"+f.name):[d+"/"+f.name]);
+  const naming=[...files("src/lib"),...files("src/components"),...files("src/routes")].filter(f=>/\.(tsx?|json)$/.test(f)&&/رمضان/.test(fs.readFileSync(f,"utf8")));
+  // A town of Egypt, the word that marks a product, the sentence of the days themselves, and what the helper understands in a question.
+  expect(naming.sort()).toEqual(["src/lib/store/calendar.ts","src/lib/store/egypt-shipping-evidence.ts","src/lib/store/season.ts","src/lib/store/support-flow.ts"]);
+  expect([...files("public"),...files("src")].filter(f=>/\.(webp|png|jpe?g|avif|svg)$/i.test(f)&&/ramadan|hilal|crescent/i.test(f))).toEqual([]);
  });
  it("an order is not late because of the days couriers rest",()=>{
   expect(closedDays("sa",clock("sa","2027-03-07",12),clock("sa","2027-03-08",12))).toBe(0);expect(closedDays("sa",clock("sa","2027-03-08",12),clock("sa","2027-03-09",12))).toBe(1);

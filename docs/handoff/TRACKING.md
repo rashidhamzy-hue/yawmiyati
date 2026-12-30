@@ -5,6 +5,8 @@ account has received or answered anything from this code yet. Branch `claude/pea
 
 Our own orders are the truth. A platform's figure only ever stands beside them.
 
+**Decided (owner, 30 Dec 2026, session 33):** the product lists for TikTok and Snapchat stay as they are. The first ads do not need them.
+
 ## 1. What is switched where
 
 `/admin` → Settings → **Tracking**: eight switches in the table `tracking_switches`, all off after the migration.
