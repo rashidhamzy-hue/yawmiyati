@@ -95,10 +95,11 @@ export function formatListingPrice(row:PublicListing,market:MarketCode){
 export function formatPrice(priceMinor:string|bigint|number,market:MarketCode){
  return formatMoney(BigInt(priceMinor),market,"compact");
 }
+// In the browser only: on the server a promise may not be shared between two visitors (shared-read.ts).
 // Coalesce concurrent reads only. Never cache released inventory across requests.
 const pendingCatalogs=new Map<string,Promise<PublicListing[]>>();
 export async function fetchPublicCatalog(origin:string,key:string,market:MarketCode,request:typeof fetch=fetch):Promise<PublicListing[]>{
- if(request!==fetch)return readPublicCatalog(origin,key,market,request);
+ if(request!==fetch||typeof window==="undefined")return readPublicCatalog(origin,key,market,request);
  const id=JSON.stringify([origin,key,market]);
  const existing=pendingCatalogs.get(id);
  if(existing)return existing;
