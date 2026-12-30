@@ -1,6 +1,6 @@
 # Session 31 (30 December 2026): wrong files, one rate, one calendar, honest quantity prices and pages, one state report
 
-Read `CLAUDE.md` first. **Ordering, ads, posts, paid AI and indexing stayed off. Taager was not contacted. No customer price changed.**
+Read `CLAUDE.md` first. **Ordering, ads, posts, paid AI and indexing stayed off. Taager was not contacted. No price of a single piece and no sale price changed; quantity prices were taken off on purpose (point 4).**
 Every figure about the present state below comes from `store_state_report()`.
 
 ## 1. The seven points
@@ -24,7 +24,7 @@ Migrations `20270112090000`, `100000`, `110000`, `120000`, `130000`, `140000`, a
 |---|---|
 | ÷10, x10, another store's file, half a file, an old file, one crazy product, wrong currency and an ordinary day, in all five stores (`held-files-sim.ts`) | 233 checks: no wrong price moved, the ordinary day passed |
 | The limits against every real past file | an ordinary day fires none; the table is in `HELD-FILES.md` |
-| Customer prices of all five stores, a fingerprint of every product's price before the first change and after each one | the same: not one customer price changed |
+| Customer prices of all five stores, a fingerprint of every product's price before the first change and after each one | the same: no single price and no sale price changed |
 | One change everywhere (`one-change-sim.ts`) | 25,498 checks, 0 problems |
 | Baskets (`basket-sim.ts`) | 200,000, none loses money |
 | An order's prices against the whole store (`order-speed-sim.ts --same`), speed (`--speed`) | 1,003 and 506 checks, 0 problems |
@@ -118,7 +118,16 @@ Database: 261 MB of 500 MB (52%). No open problem is new.
 
 **Live checks, VERIFIED LIVE the same evening:** a sample of six products in each of the five stores at 320 and 1,280 px, 65 checks, 0 with problems (run 52799113835); home, two sections, offers, cart and the five
 information pages of every store at 390 and 1,280 px, 100 pages, 0 with problems; the 26 corrected pages that are on sale, each opened and looked at, 0 with problems (the other three are out of stock at Taager and
-show when they return). No holiday sentence shows before its dates. Customer prices before and after: the same in all five stores, so the list of changed prices is empty.
+show when they return). No holiday sentence shows before its dates. 
+
+**Customer prices before and after.** Single prices and sale prices: the same for every product in all five stores. What did go:
+
+| Products with a quantity price | Saudi Arabia | UAE | Oman | Egypt | Iraq | Why |
+|---|---|---|---|---|---|---|
+| Before → now | 415 → 105 | 9 → 9 | 6 → 6 | 15 → 13 | 20 → 17 | not something people buy several of |
+
+In Saudi Arabia 125 products pass the new rule on their name; 105 show the price today, because the older conditions (stock, profit, Taager's own price) still hold too. And one second-product price in Egypt
+(drill-bit set EG050402TLLS99, beside four products), because Taager's list no longer has it.
 
 ## 6. What the owner must do or decide
 
