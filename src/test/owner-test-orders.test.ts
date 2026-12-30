@@ -70,7 +70,7 @@ describe("owner test orders",()=>{
   expect((await submitOrder(body({form:{...form,phone:"123"}}),w.deps)).body).toMatchObject({status:"fix_form",field:"phone"});
   expect((await submitOrder(body({form:{...form,address:"x"}}),w.deps)).body).toMatchObject({status:"fix_form",field:"address"});
   expect((await submitOrder(body({expected_total_minor:1}),w.deps)).body).toMatchObject({status:"price_changed",quote:{total_minor:18800}});
-  expect((await submitOrder(body({lines:[{kind:"item",listing_id:"99999999-9999-4999-8999-999999999999",quantity:1}]}),w.deps)).body).toEqual({status:"unavailable"});
+  expect((await submitOrder(body({lines:[{kind:"item",listing_id:"99999999-9999-4999-8999-999999999999",quantity:1}]}),w.deps)).body).toEqual({status:"unavailable",closed:[{line:"i:99999999-9999-4999-8999-999999999999",parts:["99999999-9999-4999-8999-999999999999"]}]});
   expect(w.tests).toHaveLength(0);
  });
  it("stores no name, phone, address or phone hash: items, totals and what a real order would have done next",async()=>{

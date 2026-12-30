@@ -3,6 +3,7 @@ import type {MarketCode} from "./markets";
 import type {CodErrors,CodForm} from "./cod-checkout";
 import {lineId,type CartLine} from "./shop-cart";
 import {rememberPlacedOrder,submitCodOrder} from "./order-client";
+import type {ClosedLine} from "./order-client";
 import {endOrderAttempt,orderAttempt} from "./order-attempt";
 import {prepareRobotCheck,robotToken} from "./robot-check";
 import {ownerAccessToken} from "./owner-session";
@@ -27,7 +28,7 @@ export type SendOrder={lines:readonly CartLine[];
  total:bigint;can:boolean;ownerTest:boolean;quantity_offer:boolean;set:boolean};
 const basketKey=(lines:readonly CartLine[],total:bigint)=>JSON.stringify([lines.map(l=>[lineId(l),l.quantity]),String(total)]);
 
-export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavailable}:{
+export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavailable,named}:{
  /** The form is on screen and an order can be sent: the robot check starts then. */
  active:boolean;
  /** After an accepted order, before the page moves to the order's own page. */
@@ -35,13 +36,16 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
  /** The store closed ordering meanwhile. */
  onClosed:()=>void;
  /** What to say when a product of the order is no longer on sale. */
- unavailable:string}){
+ unavailable:string;
+ /** The page can go on without a closed product: it gets the closed lines, and the notice names them. */
+ named?:(closed:readonly ClosedLine[])=>readonly string[]}){
  const copy=shopCopy(market),regions=orderRegions(market);
  const [destination,setDestination]=useState<string>("");
  const [formValid,setFormValid]=useState(false),[form,setFormState]=useState<CodForm|null>(null);
  const [sending,setSending]=useState(false),[notice,setNotice]=useState<string|null>(null),[serverErrors,setServerErrors]=useState<CodErrors>({});
  // "Send" is never a dead grey button: pressed with something missing, it names every missing field (25 Dec 2026).
  const [reveal,setReveal]=useState(0);
+ const [closed,setClosed]=useState<readonly ClosedLine[]>([]);
  // When the server's total differs from the one on screen she is shown the new total and confirms THAT one.
  // Only for the very basket it was worked out for: another quantity, or prices read again, drop it.
  const [requote,setRequote]=useState<{basket:string;quote:OrderQuote}|null>(null);
@@ -64,7 +68,7 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
    return;
   }
   const expected=quoteFor(lines,total)?.total_minor??Number(total);
-  setSending(true);setNotice(null);setServerErrors({});
+  setSending(true);setNotice(null);setClosed([]);setServerErrors({});
   // One id per order attempt (order-attempt.ts): a double tap, a retry or a page read again is the same order, and the same id names the
   // analytics event. It changes with the basket or the phone, and ends with an accepted or a refused order.
   const eventId=await orderAttempt(market,lines,form.phone,ownerTest);
@@ -83,12 +87,13 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
    return;
   }
   const c=chromeCopy(market);
+  const gone=(list:readonly ClosedLine[])=>{const names=named?.(list)??[];if(names.length)setClosed(list);return names.length?copy.orderClosed(names):null;};
   if(answer.status==="refused")setNotice(copy.orderRefused);
   else if(answer.status==="price_changed"){track("order_price_changed",{market});setRequote({basket:basketKey(lines,total),quote:answer.quote});setNotice(copy.orderPriceChanged+" "+copy.totalAtDoor+": "+formatPrice(BigInt(answer.quote.total_minor),market));}
-  else if(answer.status==="unavailable")setNotice(unavailable);
+  else if(answer.status==="unavailable"){track("order_closed_product",{market,lines:answer.closed.length});setNotice(gone(answer.closed)??unavailable);}
   else if(answer.status==="short"){track("order_short",{market,slugs:[answer.slug],can:answer.can});
    // A line of the cart, or a product inside a set of it: then the cart's own words, because the shopper never chose that product by name.
-   const line=lines.find(l=>l.kind==="item"&&l.slug===answer.slug);setNotice(!line?unavailable:answer.can>0?copy.orderFewer(line.title,answer.can):copy.orderNoneLeft(line.title));}
+   const line=lines.find(l=>l.kind==="item"&&l.slug===answer.slug);setNotice(gone(answer.closed)??(!line?unavailable:answer.can>0?copy.orderFewer(line.title,answer.can):copy.orderNoneLeft(line.title)));}
   else if(answer.status==="checkout_off"){onClosed();setNotice(customerServiceCopy[market].preCheckoutNotice);}
   else if(answer.status==="fix_form"){
    if(answer.field==="name")setServerErrors({name:c.errNameReal});
@@ -98,5 +103,5 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
    else setServerErrors({address:c.errAddress});
   }else setNotice(copy.orderTryAgain);
  };
- return {regions,destination,chooseDestination,regionChosen,formValid,setFormValid,setForm,sending,notice,clearNotice:()=>setNotice(null),serverErrors,reveal,quoteFor,send};
+ return {regions,destination,chooseDestination,regionChosen,formValid,setFormValid,setForm,sending,notice,closed,say:(text:string|null)=>{setNotice(text);setClosed([]);},clearNotice:()=>{setNotice(null);setClosed([]);},serverErrors,reveal,quoteFor,send};
 }

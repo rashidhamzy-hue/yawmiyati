@@ -60,6 +60,16 @@ export function setLineQuantity(market:MarketCode,id:string,quantity:number):Sho
  const lines=quantity<1?cart.lines.filter(l=>lineId(l)!==id):cart.lines.map(l=>lineId(l)===id?{...l,quantity:Math.min(MAX_LINE_QUANTITY,Math.floor(quantity))}:l);
  const next={market,lines};writeCart(next);return next;
 }
+/**
+ * Go on without the closed products. A pair ("add this for X") of which one product is closed becomes the other product alone, so that
+ * removing the add-on never removes what she came for; `known` gives that product's own line. Every other closed line goes away whole.
+ */
+export function removeClosed(market:MarketCode,closed:readonly {line:string;parts:readonly string[]}[],rest:(line:CartBundleLine,parts:readonly string[])=>readonly CartItemLine[]):ShopCart{
+ const cart=readCart(market),gone=new Map(closed.map(c=>[c.line,c.parts])),out=new Set(closed.flatMap(c=>c.parts)),lines:CartLine[]=[];
+ const add=(l:CartLine)=>{const i=lines.findIndex(x=>lineId(x)===lineId(l));if(i<0)lines.push(l);else lines[i]={...lines[i]!,quantity:Math.min(MAX_LINE_QUANTITY,lines[i]!.quantity+l.quantity)};};
+ for(const l of cart.lines){const parts=gone.get(lineId(l));if(!parts)add(l);else if(l.kind==="bundle")for(const r of rest(l,parts))if(!out.has(r.listing_id))add(r);}
+ const next={market,lines};writeCart(next);return next;
+}
 export function clearCart(market:MarketCode){writeCart({market,lines:[]});}
 export const cartCount=(cart:ShopCart)=>cart.lines.reduce((n,l)=>n+l.quantity,0);
 

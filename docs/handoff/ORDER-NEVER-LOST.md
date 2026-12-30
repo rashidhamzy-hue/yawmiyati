@@ -71,6 +71,12 @@ An order without a copy (switch off) is told at once, as before.
 - **Proof**: `scripts/local-woo/up.sh <empty folder> hpos` (and `posts`), then `bun scripts/order-site-test.ts`: a real WooCommerce on this machine, 1,000 orders, the 5th is found
   with one question; eight at the same moment make one order.
 
+## 5. A basket with a closed product
+
+The server answers with every line that cannot be ordered now and which product inside it is the reason (`closedLines`, `linesHolding` in `price-order.ts`); a product with no
+piece left says the same. The order page names them and offers "remove and continue"; what she typed stays, the new total is shown, and only her next press sends the order. A
+pair of which the second product is closed becomes the first product alone. What the page itself already knows to be closed is said the same way before she sends, on the cart too.
+
 ## 9. Undo
 
 One file for each step in `docs/handoff/undo/` (newest first). `scripts/local-db/undo-test.sh` applies every undo and then the migrations again, and compares every function, table, right,

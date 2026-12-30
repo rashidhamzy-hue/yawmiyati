@@ -40,7 +40,7 @@ const build=(market:MarketCode)=>{
  notAvailableNow:"غير متوفر حاليًا",notAvailableChoose:"اختر من المنتجات المتاحة أدناه.",notAvailableAlone:"تصفّح قسمه لترى المنتجات المتاحة.",similarInStock:"منتجات مشابهة متاحة الآن",sectionInStock:"منتجات متاحة من القسم نفسه",
  relatedTitle:"قد يعجبك أيضًا",viewedTitle:"شاهدتها مؤخّرًا",
  cartTitle:"سلتك",cartEmptyTitle:"سلتك فارغة",cartEmptyBody:"تصفّح الأقسام واختر ما يناسبك.",startShopping:"تسوّق الآن",
- remove:"حذف",increase:"زيادة الكمية",decrease:"تقليل الكمية",unavailable:"غير متاح الآن",removeUnavailable:"احذف المنتجات غير المتاحة للمتابعة",
+ remove:"حذف",increase:"زيادة الكمية",decrease:"تقليل الكمية",unavailable:"غير متاح الآن",
  addSecond:(amount:string)=>"أضف قطعة ثانية ووفّر "+amount,youSave:"وفّرت",subtotal:"المنتجات",delivery:"التوصيل",deliveryFree:"مجاني",
  // Under a price (owner, 26 Dec 2026): what delivery adds, or that this order already ships free.
  deliveryLine:(fee:string,from:string|null)=>"التوصيل "+fee+(from?" · مجاني للطلبات من "+from:""),plusDeliveryShort:(amount:string)=>"+ التوصيل "+amount,deliveryFreeNow:"التوصيل مجاني لهذا الطلب",
@@ -123,6 +123,10 @@ const build=(market:MarketCode)=>{
  lookupUnavailable:"تعذّر عرض حالة الطلب الآن. حاول مرة أخرى بعد قليل.",
  orderPriceChanged:"تغيّر مجموع الطلب. راجع المجموع الجديد ثم أرسل الطلب.",orderTryAgain:"لم نتمكن من إرسال الطلب الآن. حاول مرة أخرى بعد قليل.",
  orderItemUnavailable:"أحد منتجات طلبك لم يعد متاحًا. عدّل السلة ثم أكمل الطلب.",
+ // A basket with closed products names them and offers to go on without them (docs/handoff/ORDER-NEVER-LOST.md, section 5).
+ orderClosed:(titles:readonly string[])=>titles.length===1?"«"+titles[0]+"» غير متاح حاليًا، ولم يُرسَل الطلب.":"هذه المنتجات غير متاحة حاليًا، ولم يُرسَل الطلب: "+titles.map(t=>"«"+t+"»").join("، ")+".",
+ cartClosed:(titles:readonly string[])=>titles.length===1?"«"+titles[0]+"» غير متاح حاليًا.":"هذه المنتجات غير متاحة حاليًا: "+titles.map(t=>"«"+t+"»").join("، ")+".",
+ removeAndGoOn:(n:number)=>n===1?"احذفه وأكمل الطلب":"احذفها وأكمل الطلب",removedReview:"حذفنا ما لم يعد متاحًا. راجع المجموع الجديد ثم أرسل الطلب.",
  // Stock control (docs/handoff/STOCK-CONTROL.md): the pieces that can be ordered now. Said only when it stops an order; never "only n left".
  orderNoneLeft:(title:string)=>"«"+title+"» غير متاح حاليًا، ولم يُرسَل الطلب.",orderFewer:(title:string,n:number)=>"الحد الأقصى من «"+title+"» في الطلب الواحد حاليًا: "+counted(n,NOUNS.piece)+". عدّل الكمية ثم أرسل الطلب.",
  lineLimit:(n:number)=>"الحد الأقصى من هذا المنتج في الطلب الواحد حاليًا: "+counted(n,NOUNS.piece)+".",

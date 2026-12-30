@@ -32,7 +32,7 @@ afterEach(()=>{cleanup();vi.unstubAllGlobals();vi.restoreAllMocks();});
 describe("an order for more pieces than are left",()=>{
  it("is refused with how many can be ordered, and nothing reaches the order site",async()=>{
   const w=deps({order_begin:()=>({short:{slug:"glass-jar",can:2}})});
-  expect(await submitOrder(order,w.deps)).toEqual({http:409,body:{status:"short",slug:"glass-jar",can:2}});
+  expect(await submitOrder(order,w.deps)).toEqual({http:409,body:{status:"short",slug:"glass-jar",can:2,closed:[]}});
   expect(w.connector.calls).toBe(0);expect(w.calls).not.toContain("order_send_claim");
  });
  it("her own order closed the product and the order site failed: the second press finishes that very order",async()=>{
@@ -40,13 +40,13 @@ describe("an order for more pieces than are left",()=>{
   const w=deps({order_basket:()=>({offers:null,catalog:[]}),order_attempt_open:a=>a.p_event_id===EV?kept:null}),r=await submitOrder(order,w.deps);
   expect(r.body).toMatchObject({status:"ok",order_number:"SA-1000001",total_minor:29800,pieces:3,slugs:["glass-jar"]});expect(w.connector.orders).toHaveLength(1);
   // Another total, or no kept pieces: the product is simply not there.
-  expect((await submitOrder({...order,expected_total_minor:1},deps({order_basket:()=>({offers:null,catalog:[]}),order_attempt_open:()=>kept}).deps)).body).toEqual({status:"unavailable"});
-  expect((await submitOrder(order,deps({order_basket:()=>({offers:null,catalog:[]})}).deps)).body).toEqual({status:"unavailable"});
+  expect((await submitOrder({...order,expected_total_minor:1},deps({order_basket:()=>({offers:null,catalog:[]}),order_attempt_open:()=>kept}).deps)).body).toEqual({status:"unavailable",closed:[{line:"i:"+order.lines[0]!.listing_id,parts:[order.lines[0]!.listing_id]}]});
+  expect((await submitOrder(order,deps({order_basket:()=>({offers:null,catalog:[]})}).deps)).body).toEqual({status:"unavailable",closed:[{line:"i:"+order.lines[0]!.listing_id,parts:[order.lines[0]!.listing_id]}]});
   // The older database, without the function, answers as before.
-  expect((await submitOrder(order,deps({order_basket:()=>({offers:null,catalog:[]}),order_attempt_open:()=>{throw Error("no such function");}}).deps)).body).toEqual({status:"unavailable"});
+  expect((await submitOrder(order,deps({order_basket:()=>({offers:null,catalog:[]}),order_attempt_open:()=>{throw Error("no such function");}}).deps)).body).toEqual({status:"unavailable",closed:[{line:"i:"+order.lines[0]!.listing_id,parts:[order.lines[0]!.listing_id]}]});
  });
  it("the browser reads the answer, and fails closed on a broken one",()=>{
-  expect(parseOrderAnswer({status:"short",slug:"a",can:0})).toEqual({status:"short",slug:"a",can:0});
+  expect(parseOrderAnswer({status:"short",slug:"a",can:0})).toEqual({status:"short",slug:"a",can:0,closed:[]});
   for(const x of [{status:"short"},{status:"short",slug:"a",can:-1},{status:"short",slug:"",can:1}])expect(parseOrderAnswer(x)).toEqual({status:"try_again"});
  });
  it("every sentence is plain Arabic for everyone, in the five stores, and none says how few are left as a push to buy",()=>{
