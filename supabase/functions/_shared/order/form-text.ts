@@ -60,6 +60,9 @@ const NOT_A_PERSON = new Set(["mickey mouse", "minnie mouse", "donald duck", "sp
   "ميكي ماوس", "ميني ماوس", "سبونج بوب", "سبايدر مان", "سبايدرمان", "سوبر مان", "سوبرمان", "بات مان", "باتمان", "بابا نويل", "حمار", "كلب", "حيوان", "خنزير", "كذاب", "نصاب"].map(plain));
 /** A joke or an insult instead of a name: the order is held with the reason, not corrected. */
 export const unrealName = (raw: string): boolean => NOT_A_PERSON.has(words(raw).map(plain).join(" "));
+/** One digit from end to end after the country code (0555555555, 07777777777): put right in the form, like a slip. Only this one
+ *  shape is certain enough to refuse (owner, 30 Dec 2026); any other number that looks made up is taken and held (unrealPhone). */
+export const oneDigitPhone = (international: string): boolean => /^(?:966|971|968|964|20)(\d)\1{7,9}$/.test(latinDigits(international).replace(/\D/g, ""));
 /** A number nobody was given, almost certainly: its last seven digits are one digit, or count up or down. */
 export function unrealPhone(international: string): boolean {
   const d = latinDigits(international).replace(/\D/g, "").slice(-7);

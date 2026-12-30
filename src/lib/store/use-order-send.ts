@@ -1,6 +1,6 @@
 import {useEffect,useState} from "react";
 import type {MarketCode} from "./markets";
-import type {CodErrors,CodForm} from "./cod-checkout";
+import {phoneExample,type CodErrors,type CodForm} from "./cod-checkout";
 import {lineId,type CartLine} from "./shop-cart";
 import {rememberPlacedOrder,submitCodOrder} from "./order-client";
 import type {ClosedLine} from "./order-client";
@@ -98,7 +98,7 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
   else if(answer.status==="fix_form"){
    if(answer.field==="name")setServerErrors({name:c.errNameReal});
    else if(answer.field==="destination")setNotice(copy.chooseDestination);
-   else if(answer.field==="phone")setServerErrors({phone:answer.other_market?c.errPhoneOtherCountry(marketExperience[market].regionName,marketExperience[answer.other_market].regionName):c.errPhoneRequired});
+   else if(answer.field==="phone")setServerErrors({phone:answer.other_market?c.errPhoneOtherCountry(marketExperience[market].regionName,marketExperience[answer.other_market].regionName):answer.reason==="repeated_digit"?c.errPhoneRepeated(phoneExample(market)):c.errPhoneRequired});
    else if(answer.field==="city")setServerErrors({city:c.errCity(c.formCity)});
    else setServerErrors({address:c.errAddress});
   }else setNotice(copy.orderTryAgain);

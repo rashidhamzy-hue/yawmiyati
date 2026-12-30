@@ -29,7 +29,7 @@ added to the request", "an old basket after a price rise", "a set that ended", a
 
 ## 2. The rule
 
-1. **A slip in the form** (phone, name, city, address) is shown on the field. The form and the server use the same code (`_shared/order/form-text.ts`).
+1. **A slip in the form** (phone, name, city, address) is shown on the field. The form and the server use the same code (`_shared/order/form-text.ts`). One digit from end to end (such as 0555555555) is such a slip since 30 December 2026 (`oneDigitPhone`); every other number that looks made up is taken and held.
 2. **Signs** are added up (`order_risk` in the database):
    - *Strong*, enough alone to hold: the same basket again within minutes, very many orders from one phone or connection, an extreme amount, a joke name, a made-up number.
    - *Medium*, needs any second sign: one refused order that no later delivery has cleared, an order the owner cancelled as false, a connection whose orders mostly ended badly, a failed robot check.

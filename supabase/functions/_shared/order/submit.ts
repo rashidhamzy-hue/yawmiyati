@@ -18,7 +18,7 @@ import type { Market } from "../brain/markets.ts";
 import { basketHash, marketMobile, otherMarketOf } from "../learn/order-quality.ts";
 import { phoneHash } from "../learn/woo-orders.ts";
 import { connectionOf } from "./caller.ts";
-import { addressProblem, cityProblem, nameProblem, unrealName, unrealPhone } from "./form-text.ts";
+import { addressProblem, cityProblem, nameProblem, oneDigitPhone, unrealName, unrealPhone } from "./form-text.ts";
 import { robotState, type checkRobot } from "./robot-check.ts";
 import { sealOrderCopy } from "./safe-copy.ts";
 import { basedCatalogue, closedLines, linesHolding, quoteOrder, requiredRegions, type CatalogRow, type OfferBundle, type OrderLineIn, type OrderOffers, type Quote } from "./price-order.ts";
@@ -116,6 +116,7 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   const destination = text(input.destination, 60) || null;
   const phone = marketMobile(typeof form.phone === "string" ? form.phone.slice(0, 40) : "", market);
   if (!phone) { const other = otherMarketOf(String(form.phone ?? "").slice(0, 40), market); return out(422, { status: "fix_form", field: "phone", reason: other ? "wrong_country_phone" : "invalid_phone", other_market: other }); }
+  if (oneDigitPhone(phone)) return out(422, { status: "fix_form", field: "phone", reason: "repeated_digit", other_market: null });
   const badName = nameProblem(name);
   if (badName) return out(422, { status: "fix_form", field: "name", reason: badName });
   if (cityProblem(city)) return out(422, { status: "fix_form", field: "city", reason: "required" });

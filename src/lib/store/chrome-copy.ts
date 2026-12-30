@@ -47,6 +47,7 @@ const build=(market:MarketCode)=>{
  // The form on the product page only (one-step-order.ts): a second number, sent to the courier at the end of the address.
  formPhone2:"رقم "+bare+" آخر (اختياري)",errPhone2:"اكتب رقمًا صحيحًا أو اترك هذه الخانة فارغة",phone2InAddress:(n:string)=>"رقم آخر: "+n,
  errName:"اكتب الاسم الكامل",errNameDigits:"اكتب الاسم بالحروف فقط، دون أرقام",errNameReal:"اكتب اسم مَن سيستلم الطلب كما يُنادى به",errPhoneRequired:"نحتاج إلى رقم "+phone+" لتأكيد الطلب",errPhone:(example:string)=>"رقم "+phone+" غير صحيح. مثال: "+example,
+ errPhoneRepeated:(example:string)=>"اكتب من فضلك رقم "+phone+" صحيحًا لتأكيد الطلب، مثل "+example,
  errCity:(label:string)=>"اختر أو اكتب "+label,errAddress:"اكتب الحي والشارع ورقم المبنى أو أقرب معلم",errNote:"الملاحظة طويلة. الحد الأقصى 200 حرف.",
  };
 };
