@@ -67,12 +67,15 @@ export async function fetchStoreOffers(market:MarketCode,request:typeof fetch=fe
   return offers;
  }catch{return NO_OFFERS;}
 }
-export function useStoreOffers(market:MarketCode,enabled=true):StoreOffers{
+export const useStoreOffers=(market:MarketCode,enabled=true):StoreOffers=>useStoreOffersRead(market,enabled).offers;
+/** The same, and whether the store has answered: a page that shows something else when there are no offers waits for it. */
+export function useStoreOffersRead(market:MarketCode,enabled=true):{offers:StoreOffers;read:boolean}{
  const seed=usePageSeed(market)?.offers??null,from=useFreeFrom(market);
  // The store's free-delivery amount is in every page's first HTML (__root.tsx), so the strip, the price's delivery line
  // and the cart say the same from the first paint. A read that fails later keeps it.
  const [offers,setOffers]=useState<StoreOffers>(()=>seed??(from!==null&&hasFreeDelivery(market)?{...NO_OFFERS,free_delivery:{threshold_minor:from}}:NO_OFFERS));
+ const [read,setRead]=useState(seed!==null);
  // A seeded page still asks once, quietly: the seed may be a stored copy (readPublicQuick).
- useEffect(()=>{if(!enabled)return;let live=true;void fetchStoreOffers(market).then(o=>{if(live&&!((seed||from!==null)&&o===NO_OFFERS))setOffers(now=>JSON.stringify(now)===JSON.stringify(o)?now:o);});return()=>{live=false;};},[market,enabled,seed,from]);
- return offers;
+ useEffect(()=>{if(!enabled)return;let live=true;void fetchStoreOffers(market).then(o=>{if(live)setRead(true);if(live&&!((seed||from!==null)&&o===NO_OFFERS))setOffers(now=>JSON.stringify(now)===JSON.stringify(o)?now:o);});return()=>{live=false;};},[market,enabled,seed,from]);
+ return {offers,read};
 }
