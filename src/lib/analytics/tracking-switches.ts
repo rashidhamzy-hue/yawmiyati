@@ -7,7 +7,8 @@
  * waits is kept in memory until the answer comes (`whenKnown`), and a failed read is asked again with the next event.
  * The last answer is kept for the browser session (no personal data) so that the next page need not wait.
  */
-export type TrackingSwitches={tiktok:boolean;ga4:boolean};
+/** `iqd_per_usd`: the store's dollar rate for Iraq (reporting_rates), because Google does not know the dinar. */
+export type TrackingSwitches={tiktok:boolean;ga4:boolean;iqd_per_usd?:number};
 export const TRACKING_SETTINGS_PATH="/api/tracking-settings";
 const KEY="yawmiyati.switches.v1",KEEP_MS=10*60_000,MAX_WAITING=40;
 
@@ -17,7 +18,7 @@ let waiting:((s:TrackingSwitches)=>void)[]=[];
 export function parseSwitches(v:unknown):TrackingSwitches|null{
  if(!v||typeof v!=="object")return null;
  const r=v as Record<string,unknown>;
- return typeof r["tiktok"]==="boolean"&&typeof r["ga4"]==="boolean"?{tiktok:r["tiktok"],ga4:r["ga4"]}:null;
+ return typeof r["tiktok"]==="boolean"&&typeof r["ga4"]==="boolean"?{tiktok:r["tiktok"],ga4:r["ga4"],...(typeof r["iqd_per_usd"]==="number"&&r["iqd_per_usd"]>0?{iqd_per_usd:r["iqd_per_usd"]}:{})}:null;
 }
 /** What is known now, without asking. Null = not known. */
 export function switchesNow(now=Date.now()):TrackingSwitches|null{

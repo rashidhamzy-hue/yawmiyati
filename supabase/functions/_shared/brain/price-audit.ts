@@ -12,7 +12,7 @@ import { dealCeiling, taagerTier } from "./offers.ts";
 import { worstQuantityCost } from "./supplier-sanity.ts";
 import { deliveryPart, pairFits, pairSums } from "./pairs.ts";
 import { dayCost } from "./daily-offers.ts";
-import { minorToDecimal, minorToUsd, type MarketFacts } from "./markets.ts";
+import { minorToDecimal, minorToReportUsd, type MarketFacts } from "./markets.ts";
 
 export type AuditTier = { quantity: number; price_minor: number; cost_minor: number };
 export type AuditListing = {
@@ -104,7 +104,7 @@ export function exactSellers(evidence: DatedEvidence[], costMinor: number | null
 }
 
 export function auditPrices(input: AuditInput, m: MarketFacts, now: number): AuditResult {
-  const usd = (v: number | null) => (v === null ? null : Math.round(minorToUsd(v, m) * 100) / 100);
+  const usd = (v: number | null) => (v === null ? null : Math.round(minorToReportUsd(v, m) * 100) / 100);
   const rate = input.delivery_rate_bps ?? m.defaultDeliveryRateBps;
   const fee = DELIVERY_FEE[m.code], floor = floorMinor(m);
   // The amount orders ship free from today: the live offer, or the planned one while none is live.

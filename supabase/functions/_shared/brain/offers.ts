@@ -11,7 +11,7 @@ import { quantityLadder } from "../pricing/ladder.ts";
 import type { SmartRole } from "../pricing/smart.ts";
 import { boughtInSeveral } from "../pricing/quantity-type.ts";
 import { FREE_DELIVERY_FROM, ORDER_MIN_MARGIN_BPS, hasFreeDelivery } from "../pricing/offer-rules.ts";
-import { minorToUsd, worstDeliveryFee, type MarketFacts } from "./markets.ts";
+import { minorToReportUsd, worstDeliveryFee, type MarketFacts } from "./markets.ts";
 import { deliveryPart, pairProposals } from "./pairs.ts";
 import { dearerTier, worstQuantityCost } from "./supplier-sanity.ts";
 
@@ -60,7 +60,7 @@ export type OfferProposals = {
 export type OfferTrust = { sale: boolean; quantity: boolean; second_product: boolean; bundle: boolean };
 
 export { worstDeliveryFee };
-const usd = (minor: number, m: MarketFacts) => Math.round(minorToUsd(minor, m) * 100) / 100;
+const usd = (minor: number, m: MarketFacts) => Math.round(minorToReportUsd(minor, m) * 100) / 100;
 /**
  * Delivered profit of several pieces sold together for one price, lowest case: full cost of every piece and
  * VAT on ALL of the profit (how the supplier computes VAT for several pieces in one order is unproven until G1).
