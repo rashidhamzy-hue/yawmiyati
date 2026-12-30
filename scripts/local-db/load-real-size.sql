@@ -40,7 +40,7 @@ begin
     insert into public.brain_product_analysis(run_id, store_code, product_id, variation_id, title, offer_kind, category, stage, score, decision, content, owner_decision)
       select r, z.m, 600000000 + m.g, 0, 'منتج ' || m.g, 'single', v_cats[1 + m.g % 7], 'selected', (m.g * 7919 % 1000) / 100.0,
              jsonb_build_object('state', 'priced', 'price_minor', round(m.price * power(10::numeric, dig))::bigint) || case when m.g % 26 = 0 then '{"not_featured_why":["profit_0_at_minimum"]}'::jsonb else '{}'::jsonb end,
-             jsonb_build_object('title', 'منتج ' || m.g, 'description', repeat('وصف المنتج. ', 60), 'image_alt', '["صورة"]'::jsonb, 'category', v_cats[1 + m.g % 7], 'issues', '[]'::jsonb,
+             jsonb_build_object('title', case when m.g % 7 = 0 then 'منتج ' else 'أكياس تخزين ' end || m.g, 'description', repeat('وصف المنتج. ', 60), 'image_alt', '["صورة"]'::jsonb, 'category', v_cats[1 + m.g % 7], 'issues', '[]'::jsonb,
                'seo', jsonb_build_object('slug', 'real-' || z.m || '-' || m.g), 'bullets', jsonb_build_array(left(md5(m.sku), 20)), 'faq', jsonb_build_array(jsonb_build_object('q', 'سؤال؟', 'a', repeat('جواب. ', 40)))), 'approved'
         from made m where m.g <= z.listed;
     perform public.brain_publish_approved(z.m, r);

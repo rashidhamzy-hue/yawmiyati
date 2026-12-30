@@ -1,5 +1,6 @@
 // Which products get a quantity price (owner, 26 Dec 2026): decided by product type, from the title's first words.
 // The titles are real ones from the stores' public catalogues (scripts/local-shop/fixtures).
+import {readFileSync,readdirSync} from "node:fs";
 import {describe,expect,it} from "vitest";
 import {ONE_PER_HOME_PATTERN,SEVERAL_MAX_SINGLE,SEVERAL_PATTERN,boughtInSeveral,quantityType} from "../../supabase/functions/_shared/pricing/quantity-type";
 
@@ -62,5 +63,14 @@ describe("quantity prices are decided by product type",()=>{
    expect(p).not.toMatch(/\(\?<[=!]|\(\?<\w|\\p\{|\\[bBkuUx]|\(\?[=!]|\[\^?\\[dws]/); // lookbehind, named groups, \p{…}, \b, lookahead: JavaScript only, or read differently
    expect(()=>new RegExp(p)).not.toThrow();expect(p).not.toContain("'");}
   expect(SEVERAL_PATTERN.startsWith("^")).toBe(true);
+ });
+ it("30 Dec 2026: a machine or a holder that only names what it holds, and larger pieces, are one per home",()=>{
+  for(const t of ["مسدس رغوة لغسيل السيارة بضغط الماء","موزع صابون سائل للمطبخ","حامل مناديل ورقية معدني","منظم أحذية بطابقين، 4 قطع لتوفير مساحة الخزانة","جهاز تعقيم فرشاة الأسنان","شاحن سيارة سريع بمنفذين","عربة منظم بعجلات للمطبخ"])expect([t,quantityType("sa",t,5900)]).toEqual([t,"one_per_home"]);
+  for(const t of ["أكياس شواء للفرن والميكروويف 18 كيسًا مقاس كبير مع أربطة","شرائط لاصقة لإصلاح السجاد","ورق قلاية هوائية 100 قطعة"])expect([t,quantityType("sa",t,5900)]).toEqual([t,"several"]);
+ });
+ it("the database reads the same words and the same limits, at the one place every card, page and order asks",()=>{
+  const sql=readFileSync("supabase/migrations/"+readdirSync("supabase/migrations").filter(f=>readFileSync("supabase/migrations/"+f,"utf8").includes("function public.bought_in_several(")).sort().at(-1)!,"utf8");
+  expect(sql).toContain(`p_title ~ $p$${SEVERAL_PATTERN}$p$`);expect(sql).toContain(`p_title !~ $p$${ONE_PER_HOME_PATTERN}$p$`);
+  for(const [c,n] of Object.entries(SEVERAL_MAX_SINGLE))expect(sql).toContain(`when '${c}' then ${n}`);
  });
 });
