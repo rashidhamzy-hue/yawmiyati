@@ -24,7 +24,7 @@ export function serviceAnswer(query:string,market:MarketCode){
  const service=customerServiceCopy[market];
  if(/(ترجيع|أرجع|ارجع|استرجاع|إرجاع|استبدال|مرتجع|return|refund)/i.test(query))return service.returns;
  if(/(شحن|توصيل|يوصل|يصل|بيوصل|shipping|delivery)/i.test(query)){
-  return service.shipping+" "+service.delivery;
+  return [service.shipping,service.delivery,holidayDelivery(market)].filter(Boolean).join(" ");
  }
  return null;
 }
@@ -54,6 +54,7 @@ export function countryName(market:MarketCode){return marketLocal[market].name;}
 import {detectIntent,topicsOf,formatMoney,MAX_QUESTION,type AssistantProduct,type Intent,type Topic} from "../../../supabase/functions/_shared/assistant/core";
 import {findProducts,fold,terms,asksForGift,type Found} from "../../../supabase/functions/_shared/assistant/finder";
 import {assistantCopy} from "./assistant-copy";
+import {holidayDelivery} from "./calendar";
 import {markets} from "./markets";
 import {chromeCopy} from "./chrome-copy";
 
@@ -256,7 +257,7 @@ function answer(question:string,market:MarketCode,rows:readonly PublicListing[],
  // What the store's published facts say about one topic. `about`: the card the shopper is asking about, if any.
  const fact=(topic:Topic,about:PublicListing|null):string=>{switch(topic){
   case "payment":return service.payment;case "returns":return service.returns;case "order_status":return service.tracking;
-  case "delivery":return (service.shipping+" "+service.delivery).trim();case "confirmation_call":return copy.callAnswer;
+  case "delivery":return [service.shipping,service.delivery,holidayDelivery(market)].filter(Boolean).join(" ").trim();case "confirmation_call":return copy.callAnswer;
   case "free_delivery":return freeDeliveryMinor?copy.freeDeliveryYes(formatMoney(freeDeliveryMinor,facts)):copy.freeDeliveryNo+" "+service.shipping;
   case "human":return copy.humanNo;case "cancel":return copy.cancelAnswer;case "warranty":return copy.warrantyAnswer+" "+service.returns;
   case "original":return copy.originalAnswer;case "discount":return copy.discountAnswer;case "bestsellers":return copy.bestsellersAnswer;

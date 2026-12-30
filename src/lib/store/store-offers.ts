@@ -1,5 +1,6 @@
 import {publicRead} from "./public-read";
 import {previewCatalogActive} from "./offer-source";
+import {keepCalendar} from "./calendar";
 import {useFreeFrom,usePageSeed} from "./page-seed";
 import {useEffect,useState} from "react";
 import type {MarketCode} from "./markets";
@@ -62,7 +63,8 @@ export async function fetchStoreOffers(market:MarketCode,request:typeof fetch=fe
  if(request===fetch&&hit&&Date.now()-hit.at<60_000)return hit.offers;
  try{
   const response=await publicRead(request,origin,key,"offers",{p_store:market},8000);
-  const offers=response.ok?parseStoreOffers(await response.json(),market):NO_OFFERS;
+  const raw:unknown=response.ok?await response.json():null,offers=raw===null&&!response.ok?NO_OFFERS:parseStoreOffers(raw,market);
+  if(raw&&typeof raw==="object")keepCalendar((raw as {calendar?:unknown}).calendar);
   if(request===fetch)memory.set(market,{at:Date.now(),offers});
   return offers;
  }catch{return NO_OFFERS;}

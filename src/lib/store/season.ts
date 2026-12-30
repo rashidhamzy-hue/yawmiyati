@@ -1,3 +1,4 @@
+import {localDay,onDay} from "./calendar";
 import type {MarketCode} from "./markets";
 import type {PublicListing} from "./public-catalog";
 import {normalizeSearch} from "./smart-search";
@@ -31,16 +32,10 @@ export function seasonKinds(title:string):SeasonKind[]{
 const COOL=[11,12,1,2,3],WARM=[4,5,6,7,8,9,10];
 /** Camping and trips: the Gulf goes out in winter and not in the summer heat; Iraq not in its cold months; Egypt all year. */
 const NO_TRIPS:Readonly<Record<MarketCode,readonly number[]>>={sa:[6,7,8],ae:[6,7,8],om:[6,7,8],eg:[],iq:[12,1,2]};
-/**
- * The weeks in which Ramadan things may lead: from LEAD_DAYS before the first day to the last. The same dates as
- * supabase/functions/_shared/learn/seasonal.ts (a test fails when they differ); not imported, because that file's
- * planning notes would travel to every visitor's browser.
- */
-export const RAMADAN:readonly {date:string;ends:string}[]=[{date:"2027-02-08",ends:"2027-03-08"}],RAMADAN_LEAD_DAYS=21;
-const DAY=86_400_000;
+/** Ramadan things stand with the others on the days of Ramadan, read from the one list of dates (calendar.ts), and on no day before it (owner, 30 Dec 2026). */
 /** What is out of season in a store today. */
 export function offSeasonKinds(market:MarketCode,now:number):SeasonKind[]{
- const month=new Date(now).getUTCMonth()+1,ramadan=RAMADAN.some(r=>now>=Date.parse(r.date+"T00:00:00Z")-RAMADAN_LEAD_DAYS*DAY&&now<=Date.parse(r.ends+"T23:59:59Z"));
+ const month=Number(localDay(market,now).slice(5,7)),ramadan=onDay("ramadan",market,now);
  return [...(COOL.includes(month)?["summer" as const]:[]),...(WARM.includes(month)?["winter" as const]:[]),...(NO_TRIPS[market].includes(month)?["trips" as const]:[]),...(ramadan?[]:["ramadan" as const])];
 }
 export function isOffSeason(row:{title:string},market:MarketCode,now:number=Date.now()):boolean{
