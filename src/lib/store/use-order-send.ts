@@ -5,6 +5,7 @@ import {lineId,type CartLine} from "./shop-cart";
 import {rememberPlacedOrder,submitCodOrder} from "./order-client";
 import type {ClosedLine,OrderAnswer} from "./order-client";
 import {endOrderAttempt,orderAttempt} from "./order-attempt";
+import {forgetTyped} from "./typed-form";
 import {prepareRobotCheck,robotToken} from "./robot-check";
 import {ownerAccessToken} from "./owner-session";
 import {orderRegions} from "./delivery-fees";
@@ -83,6 +84,7 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
   if(answer.status==="ok"||answer.status==="refused"||answer.status==="new_attempt")endOrderAttempt(market);
   if(answer.status==="ok"){
    const placed=answer;
+   quietly(()=>forgetTyped(market));
    rememberPlacedOrder({market,order_number:placed.order_number,total_minor:placed.total_minor,delivery_minor:placed.delivery_minor,next:placed.next,...(placed.test?{test:true}:{})});
    // The shared event id: order_submitted here, and its Meta twin "Purchase" (Pixel + server) carry the same one.
    // An owner test order is not a sale: no order_submitted, so no Purchase reaches PostHog, the Pixel or the server event.

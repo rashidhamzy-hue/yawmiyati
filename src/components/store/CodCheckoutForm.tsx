@@ -5,6 +5,7 @@ import {marketExperience} from "@/lib/store/market-experience";
 import type {MarketCode} from "@/lib/store/markets";
 import {dialCode,phoneExample,secondPhoneBad,validateCod,withSecondPhone,type CodErrors,type CodField,type CodForm} from "@/lib/store/cod-checkout";
 import {track} from "@/lib/analytics/analytics";
+import {keepTyped,typedBefore} from "@/lib/store/typed-form";
 import {chromeCopy} from "@/lib/store/chrome-copy";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 
@@ -12,10 +13,12 @@ const empty:CodForm={name:"",phone:"",city:"",address:"",notes:""};
 
 /**
  * One-page cash-on-delivery form: four required fields, country mobile validation and
- * clear Arabic errors. Values live in memory only (never stored in the browser) and are sent
- * once, when she confirms the order and order submission is switched on for the market.
+ * clear Arabic errors. Values live in this page, and with `keep` in this tab for two hours at most (typed-form.ts), so a call in the
+ * middle loses nothing. They are sent once, when she confirms the order and order submission is switched on for the market.
  */
-export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors,basket,region,reveal=0,oneStep}:{market:MarketCode;onValidityChange?:(valid:boolean)=>void;
+export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors,basket,region,reveal=0,oneStep,keep=false}:{market:MarketCode;
+ /** The real order form: what she typed comes back after a call, in this tab only. Never the preview's form. */
+ keep?:boolean;onValidityChange?:(valid:boolean)=>void;
  /** The region choice (a fixed list the order page owns): drawn between the mobile number and the city, where an address is read. */
  region?:ReactNode;
  /** Raised by the order page when she presses "send" with something missing: every error is named and the first one gets the focus. */
@@ -43,8 +46,10 @@ export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors,b
   track("checkout_started",basket??{});
  };
  const tell=(f:CodForm,other:string)=>{onChange?.(oneStep?withSecondPhone(market,f,other):f);onValidityChange?.(Object.keys(validateCod(market,f)).length===0&&!(oneStep&&secondPhoneBad(market,other)));};
- const update=(f:CodField,v:string)=>{start();const next={...form,[f]:v};setForm(next);tell(next,second);};
- const updateSecond=(v:string)=>{start();setSecond(v);tell(form,v);};
+ const update=(f:CodField,v:string)=>{start();const next={...form,[f]:v};setForm(next);tell(next,second);if(keep)keepTyped(market,next,second);};
+ const updateSecond=(v:string)=>{start();setSecond(v);tell(form,v);if(keep)keepTyped(market,form,v);};
+ // The page was thrown away in the middle: her words are back as she left them, silently (no error is named, nothing is measured).
+ useEffect(()=>{const old=keep?typedBefore(market):null;if(!old)return;const other=oneStep?old.second:"";setForm(old.form);setSecond(other);tell(old.form,other);},[market]); // eslint-disable-line react-hooks/exhaustive-deps
  useEffect(()=>{
   if(!reveal)return;
   setTouched({name:true,phone:true,city:true,address:true,notes:true});setSecondTouched(true);
