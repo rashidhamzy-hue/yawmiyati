@@ -24,7 +24,7 @@ Who: **Owner**, **Claude**, **Duet** (market checks), **Tester** (Hussein, UAE).
 | Mon 4 Jan | Run Taager "sync" and "Taager add all" in the UAE account; agree a time with the tester | Owner | The UAE products are on the order site |
 | **Tue 5 Jan** | UAE test order: ordering on for at most 2 hours, order placed, ordering off again (`G1-RUN-SHEET-UAE.md`) | Owner **YES**, Claude, Tester | The order is in Taager with the right products and total |
 | 5 to 12 Jan | Confirmation call, delivery, cash paid, then a look at Taager's prices, delivery fee and wallet for that order | Tester, Owner | The amount paid at the door equals our page |
-| By 13 Jan | One small test order in Saudi Arabia, because each store has its own order site. **None in Iraq: nobody can receive it there** (owner, 28 Dec); its first real orders are checked one by one instead. Egypt: before its own ads start | Owner **YES**, Claude | The order reaches Taager correctly |
+| By 13 Jan | One small test order in Saudi Arabia, because each store has its own order site (`G1-RUN-SHEET-SA.md`). **None in Iraq: nobody can receive it there** (owner, 28 Dec); its first real orders are checked one by one instead. Egypt: before its own ads start | Owner **YES**, Claude | The order reaches Taager correctly |
 | UAE order | It contains one delivery-included product: this is the proof the ten Iraqi prices wait for. Without it they stay off | Owner **YES**, Claude | The shopper pays one amount, with no second delivery fee |
 | After the UAE order | Connect order status to Taager's real status names; send the questions held for Taager | Claude; Owner **YES** for contacting Taager | Status of the test order is right in /admin |
 | | **4. Market checks (Duet)** | | |
