@@ -1,7 +1,7 @@
 // THE BRAND: the one place that says what the store is called, where it lives and how it looks from outside.
 //
-// A rename is: (1) edit the CONFIG block below; (2) replace the logo files listed in `assets`;
-// (3) read the phrases `bun scripts/check-brand.ts --phrases` prints (Arabic grammar around a new name);
+// A rename is: (1) edit the CONFIG block below (the old name goes into `former`) and run `bun scripts/check-brand.ts --write`;
+// (2) replace the logo files listed in `assets`; (3) read the phrases `bun scripts/check-brand.ts --phrases` prints (Arabic grammar around a new name);
 // (4) do the things no file can do: docs/handoff/BRAND-RENAME.md lists them (domain, DNS, connector sites, ad accounts…).
 //
 // This file is read by the storefront (through src/lib/brand.ts) and by the Supabase edge functions (Deno), so it
@@ -17,6 +17,10 @@ export type SocialLink = {
   /** What a screen reader says and what the footer link reads, in Arabic: «إنستغرام». */
   label: string;
 };
+/** A colour twice: hex for files that cannot read CSS (manifest, the standalone error page), and the value of the CSS token. */
+export type BrandColour = { hex: string; css: string };
+/** A name the store had before. Texts kept in the database still hold it; `brandText` shows them with today's name. */
+export type FormerName = { nameAr: string; nameLatin: string; domain: string };
 type StoreCode = "sa" | "ae" | "om" | "eg" | "iq";
 
 /** THE CONFIGURATION. Everything below this block is derived from it. */
@@ -29,6 +33,8 @@ const CONFIG = {
   wordmarkMark: ".",
   /** The bare domain. The origin (https://…), the www host and the staging host are derived from it below. */
   domain: "yawmiyati.shop",
+  /** Names this store had before, newest first. Empty: it never had another. On a rename today's three values are added here. */
+  former: [] as FormerName[],
   /** Other domains the brand owns. Any host under them counts as the real store (the sample catalogue never opens there). */
   otherDomains: ["yawmiyati.com"] as string[],
   /**
@@ -38,6 +44,10 @@ const CONFIG = {
   connectorDomain: "yawmiyati.shop",
   /** The slogan: the store chooser's headline and the root page's title («يومياتي — …»). It plays on «يوم»: reread it on a rename. */
   slogan: "تفاصيل صغيرة تجمّل يومك",
+  /** The assistant's name. «مساعدة» is "help", so it agrees with nothing in the name. */
+  assistant: (name: string): string => "مساعدة " + name,
+  /** The address customers may write to. Empty: none is shown anywhere (it is drawn only with the seller line, src/lib/store/seller.ts). */
+  contact: "",
   /** One-sentence description for search results and share cards of pages without their own. `name` is nameAr. */
   description: (name: string): string => name + ": متجر للبيت والمطبخ والعناية لكل العائلة، والدفع نقدًا عند الاستلام.",
   /** The same, in English, for llms.txt (AI search). `name` is nameLatin. */
@@ -60,9 +70,16 @@ const CONFIG = {
     /** Written from this file by `bun scripts/check-brand.ts --write`; never edited by hand. */
     manifest: "/site.webmanifest",
   },
-  /** The manifest's colours (hex, because a manifest cannot read CSS tokens): --primary and --background of src/styles.css. */
-  themeColor: "#a53458",
-  backgroundColor: "#fbf9f5",
+  /** The brand's colours. `css` is the token of the same name in src/styles.css (`--write` copies it there, `--check` compares). */
+  colours: {
+    primary: { hex: "#a53458", css: "oklch(0.5 0.15 5)" },
+    "primary-hover": { hex: "#902047", css: "oklch(0.44 0.15 5)" },
+    heading: { hex: "#811f40", css: "oklch(0.41 0.135 5)" },
+    wordmark: { hex: "#0f0d0c", css: "oklch(0.16 0.004 60)" },
+    background: { hex: "#fbf9f5", css: "oklch(0.982 0.005 80)" },
+    foreground: { hex: "#502a39", css: "oklch(0.34 0.06 355)" },
+    gold: { hex: "#e4ac59", css: "oklch(0.78 0.12 75)" },
+  } satisfies Record<string, BrandColour>,
   /** Social accounts. When filled: a row of links in the footer and `sameAs` in the Organization structured data. */
   social: [] as SocialLink[],
 };
@@ -87,8 +104,11 @@ export function brandFrom(brand: Brand) {
     BRAND_OWNER_ORIGINS: [origin, "https://" + wwwHost, "https://staging." + brand.domain] as readonly string[],
     /** "Yawmiyati (يومياتي)": how documents for machines and for the page writer introduce the store. */
     BRAND_BOTH: brand.nameLatin + " (" + brand.nameAr + ")",
-    /** The assistant's name: «مساعدة يومياتي». «مساعدة» is "help", so it agrees with nothing in the name. */
-    BRAND_ASSISTANT: "مساعدة " + brand.nameAr,
+    /** The assistant's name: «مساعدة يومياتي». */
+    BRAND_ASSISTANT: brand.assistant(brand.nameAr),
+    /** A text kept in the database, with today's name: a page written under a former name never shows it (the text itself is not changed). */
+    brandText: (text: string): string => brand.former.reduce((t, old) =>
+      ([[old.domain, brand.domain], [old.nameAr, brand.nameAr], [old.nameLatin, brand.nameLatin]] as const).reduce((x, [from, to]) => (from ? x.split(from).join(to) : x), t), text),
     /** The store of one country: «يومياتي السعودية». A proper name followed by the country; no article, no agreement. */
     brandStore: (country: string): string => brand.nameAr + " " + country,
     /** True for the store's domain, the other domains the brand owns and every name under them. `host` is lowercase. */
@@ -100,7 +120,7 @@ export function brandFrom(brand: Brand) {
     /** The manifest's content (scripts/check-brand.ts writes and checks public/site.webmanifest with it). */
     brandManifest: (): string => JSON.stringify({
       name: brand.nameAr, short_name: brand.nameAr, lang: "ar", dir: "rtl", start_url: "/", display: "browser",
-      background_color: brand.backgroundColor, theme_color: brand.themeColor,
+      background_color: brand.colours.background.hex, theme_color: brand.colours.primary.hex,
       icons: [
         { src: brand.assets.icon192, sizes: "192x192", type: "image/png" },
         { src: brand.assets.icon512, sizes: "512x512", type: "image/png" },
@@ -110,6 +130,6 @@ export function brandFrom(brand: Brand) {
   };
 }
 export const {
-  BRAND, BRAND_ORIGIN, BRAND_WWW_HOST, BRAND_HOSTS, BRAND_OWNER_ORIGINS, BRAND_BOTH, BRAND_ASSISTANT,
+  BRAND, BRAND_ORIGIN, BRAND_WWW_HOST, BRAND_HOSTS, BRAND_OWNER_ORIGINS, BRAND_BOTH, BRAND_ASSISTANT, brandText,
   brandStore, brandHost, brandConnectorOrigin, brandSameAs, brandManifest,
 } = brandFrom(CONFIG);

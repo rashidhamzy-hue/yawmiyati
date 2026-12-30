@@ -195,7 +195,7 @@ describe("a rename is one change: the configuration",()=>{
   expect(()=>wooAuthorizeUrl("https://ops-sa.yawmiyati.shop","t","https://nawara.example/admin","https://x.example/cb")).toThrow();
  });
  it("the manifest, the page writer's rules, the screening prompt and the owner's WhatsApp note",()=>{
-  expect(JSON.parse(brandManifest())).toMatchObject({name:"نوارة",short_name:"نوارة",theme_color:BRAND.themeColor,icons:[{src:"/icon-192.png"},{src:"/icon-512.png"},{src:"/favicon.svg"}]});
+  expect(JSON.parse(brandManifest())).toMatchObject({name:"نوارة",short_name:"نوارة",theme_color:BRAND.colours.primary.hex,background_color:BRAND.colours.background.hex,icons:[{src:"/icon-192.png"},{src:"/icon-512.png"},{src:"/favicon.svg"}]});
   expectRenamed(ARABIC_VOICE,["all five Nawara stores"]);
   expectRenamed(audiencePrompt(["x"]).system,["for Nawara,"]);
   expectRenamed(ownerNote("sa","966500000000","مرحبًا","human"),["Nawara SA"]);
@@ -234,6 +234,20 @@ describe("the brand is written in one place only",()=>{
   for(const path of Object.values(real.BRAND.assets))expect(statSync("public"+path).size).toBeGreaterThan(100);
   // Today: no social account, so the footer row and `sameAs` are absent on the live store.
   expect(real.BRAND.social).toEqual([]);expect(real.brandSameAs()).toEqual([]);
-  expect(real.BRAND.nameAr).toBe("يومياتي");expect(real.BRAND_ORIGIN).toBe("https://yawmiyati.shop");
+  expect(real.BRAND_ORIGIN).toBe("https://"+real.BRAND.domain);expect(real.BRAND.contact).toBe("");
+ });
+ it("a text kept in the database shows today's name after a rename, and is left alone before one",async()=>{
+  const real=await vi.importActual<typeof import("../../supabase/functions/_shared/brand")>("../../supabase/functions/_shared/brand");
+  const text="خلاط يدوي | يومياتي عُمان · Yawmiyati · https://yawmiyati.shop/om/p/abc";
+  expect(real.brandFrom({...real.BRAND,former:[]}).brandText(text)).toBe(text);
+  const former=[{nameAr:"يومياتي",nameLatin:"Yawmiyati",domain:"yawmiyati.shop"}],now=real.brandFrom({...real.BRAND,...FAKE,former});
+  expect(now.brandText(text)).toBe("خلاط يدوي | نوارة عُمان · Nawara · https://nawara.example/om/p/abc");
+  // Renamed, on the same domain.
+  expect(real.brandFrom({...real.BRAND,...FAKE,domain:"yawmiyati.shop",former:[{...former[0]!,domain:""}]}).brandText(text)).toContain("https://yawmiyati.shop/om/p/abc");
+ });
+ it("the colours of the stylesheet and of the standalone error page are the configuration's",async()=>{
+  const real=await vi.importActual<typeof import("../../supabase/functions/_shared/brand")>("../../supabase/functions/_shared/brand"),css=readFileSync("src/styles.css","utf8"),page=renderErrorPage();
+  for(const [token,colour] of Object.entries(real.BRAND.colours))expect(css).toContain(`\n  --${token}: ${colour.css};`);
+  expect(page).toContain(real.BRAND.colours.primary.hex);
  });
 });

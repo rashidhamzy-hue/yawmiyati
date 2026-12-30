@@ -9,9 +9,9 @@ on:
       base:
         description: Storefront to measure
         type: choice
-        default: https://yawmiyati.shop
+        default: https://yawmiyati.shop # the brand's address
         options:
-          - https://yawmiyati.shop
+          - https://yawmiyati.shop # the brand's address
           - https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev
       markets:
         description: "Stores, comma separated"
@@ -32,7 +32,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     env:
-      PROBE_BASE: ${{ inputs.base || 'https://yawmiyati.shop' }}
+      PROBE_BASE: ${{ inputs.base }}
     steps:
       - uses: actions/checkout@v4
       # Outside the project tree: npm cannot add a package to it before the project's own install, and the probe needs nothing else.

@@ -1,4 +1,4 @@
-# Renaming the brand (25 Dec 2026)
+# Renaming the brand (25 Dec 2026, made one command on 30 Dec 2026)
 
 The brand is **Yawmiyati (يومياتي)** today and stays so until the owner picks another name. Since 25 Dec 2026 the name,
 the Latin name, the domain, the slogan, the description, the logo file paths, the social links and the support
@@ -8,6 +8,23 @@ numbers are written **once**, in one file:
 
 The storefront reads it through `src/lib/brand.ts`; the Supabase edge functions read the same file directly (they
 run on Deno and cannot import from `src/`; this is the pattern `payment-policy.ts` already uses). There is no second copy.
+
+**In short (30 Dec 2026), one small pull request:**
+
+```bash
+bun scripts/check-brand.ts --rename "<Arabic name>" "<Latin name>" [domain]   # configuration, tests, README; today's name goes into `former`
+bun scripts/check-brand.ts --write                                            # manifest, colour tokens, workflow addresses
+bun scripts/check-brand.ts --phrases                                          # read these once with the new name (section 3)
+```
+
+then the six logo files (section 2). Leave the domain out if only the name changes; a move to another domain has its own run sheet.
+**After the merge deploy every edge function once**: `deploy-brain.yml` does not start by itself for `brand.ts`, and the owner, channel and
+ads functions are always deployed by hand. Until then the helper, Telegram and the page writer still say the old name.
+
+**The proof** is the CI job `brand-rename` (`scripts/brand-rename-proof.mjs`): it does exactly this on a copy with an invented name and
+domain, on store data that still holds the old name, opens every page type in the five stores with the helper open, reads every sitemap,
+feed, `llms.txt`, `robots.txt`, the manifest and the store facts, and fails when the old name or domain is in any of them. Then it runs
+the unit tests of the renamed copy.
 
 A rename is four steps. Steps 1 and 2 are the whole code change.
 
@@ -25,7 +42,10 @@ A rename is four steps. Steps 1 and 2 are the whole code change.
 | `description(name)` | يومياتي: متجر للبيت والمطبخ… | description and share text of pages without their own |
 | `descriptionEn(name)` | Yawmiyati is an Arabic online lifestyle store… | the first paragraph of `llms.txt` |
 | `assets` | `/favicon.svg` … | the icon links in every page's head and the manifest (step 2) |
-| `themeColor`, `backgroundColor` | `#a53458`, `#fbf9f5` | the manifest only. They repeat `--primary` and `--background` of `src/styles.css`; a rename does not change them |
+| `former` | empty | names the store had before. Texts kept in the database are shown with today's name (`brandText`), so no page has to be rewritten on the day |
+| `assistant(name)` | مساعدة يومياتي | the helper's name, everywhere |
+| `contact` | empty | the address customers may write to; drawn only with the seller line (`src/lib/store/seller.ts`) |
+| `colours` | seven colours | the manifest, the standalone error page and the colour tokens of `src/styles.css` (`--write` copies them, `--check` compares) |
 | `social` | empty | when filled: a row of links in the footer (their Arabic labels come from here) and `sameAs` in the Organization structured data. Empty: nothing is drawn, nothing is sent |
 | `supportWhatsapp` | none in any store | the "talk to a person" link of the assistant (`SUPPORT_WHATSAPP`). No number exists yet |
 
@@ -80,20 +100,23 @@ by the name («سلة يومياتي», «أقسام يومياتي», «الب�
 | **The domain itself**: registration, DNS, Cloudflare custom domains | outside the code. `wrangler.jsonc` `routes` name `yawmiyati.shop` and `www.yawmiyati.shop` (Cloudflare reads that file; it cannot import) | buy the domain, add it to Cloudflare, edit the two `routes` lines, deploy; keep the old domain and redirect it (301) for as long as any link exists. Needs the owner's yes (DNS) |
 | **The five connector sites** `ops-<cc>.yawmiyati.shop` (Hostinger) | separate WordPress sites with Taager's plugin; their address is stored in the database and in Taager | nothing, if they stay: they are hidden and keep working on the old domain (`connectorDomain` stays). Moving them means five new sites or five domain changes at Hostinger, new WooCommerce keys, the Taager plugin re-linked, and a new G1 test per store |
 | **Taager store names** | set in Taager's own dashboard | the owner renames them there (or asks Taager). Contacting Taager needs the owner's yes |
-| **Product pages already written** (database: `content`, `seo.title` such as «… \| يومياتي») | data, not code; the name is inside stored text | a page rewrite pass through `brain_revise_page_core` (count first with read-only SQL: pages whose content contains the old name). New pages use the new name at once: the writer's prompt reads the configuration |
+| **Product pages already written** (database: `content`, `seo.title` such as «… \| يومياتي») | data, not code; the name is inside stored text | nothing on the day: the storefront shows such a text with today's name (`former`). A later database session may rewrite the stored texts (`brain_revise_page_core`); 150 live pages read on 30 Dec 2026: about 6 in 100 name the store |
 | **Supabase function names** `yawmiyati-brain`, `-daily`, `-order`, `-shopping-assistant`, `-whatsapp`, `-woo-connect` | identifiers: the cron jobs, the storefront, the connector callback and the WhatsApp webhook call them by address | not shown to customers. Renaming = new functions, every caller and cron job changed, secrets set again. Not worth it |
 | **Database objects** (`yawmiyati_daily_url`, `yawmiyati_cron_secret`, cron job names, settings like `yawmiyati.snapshot_build`) | identifiers inside migrations | never shown. Leave |
 | **Environment variables** `VITE_YAWMIYATI_SUPABASE_URL`, `VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY`, `YAWMIYATI_ALLOWED_ORIGINS`, `YAWMIYATI_ASSISTANT_*`, `YAWMIYATI_FIXTURES` | set in Cloudflare, GitHub and Supabase | never shown. Renaming means setting each again in three places; a miss breaks the store. Leave |
 | **Keys in visitors' browsers** `yawmiyati.cart.v1.<cc>`, `yawmiyati.consent.v1`, `yawmiyati.store`, `yawmiyati.viewed.v1.<cc>`, `yawmiyati.place.*`, `yawmiyati.destination.*`, `yawmiyati.order.placed`, `yawmiyati.offer_version.v1`, `yawmiyati.meta.sent`, `yawmiyati-offer-cart:v1`, `yawmiyati-owner-access`, `yawmiyati-owner-refresh`, `yawmiyati-catalog-preview` | existing visitors hold them | never shown. Renamed, every visitor would lose the cart, the consent answer, the chosen country and the recently viewed list, and the owner would be signed out. Leave |
 | **Event names, DOM ids, body classes, CSS prefix** (`yawmiyati:open-search`, `yawmiyati-market-options`, `body.yawmiyati-product-page`, `ym-…`, the font name "Yawmiyati Fallback") | internal wiring; the QA scripts and tests select by them | never shown. Leave |
 | **Cloudflare Worker name** `yawmiyati-storefront-staging`, its `workers.dev` address, the R2 bucket `yawmiyati` | Cloudflare resources | a new Worker and bucket (all pictures copied), the workers.dev address in the edge functions' allowed origins. Leave |
+| **The browser code** holds the former name (list `former`) and the order sites' domain (`connectorDomain`) | the configuration is one file, read by both sides | never drawn; seen only by someone who reads the program. The owner's page needs the second one |
+| **The order sites' own pages** (plugin names in `tools/connector/*.php`) | read only by the owner inside WordPress | nothing. Order numbers (`SA-…`) carry no name |
+| **The Telegram bot's own name and picture** | set in Telegram | the owner renames it with @BotFather. The texts it sends follow the configuration |
 | **Repository and workflow names**, the Sentry organisation and project, the PostHog project | accounts | cosmetic; renaming the repository changes every clone address and badge. Leave, or rename later |
 | **Ad accounts, Meta Pixel, Snap Pixel, catalogues, Merchant Center** | created under the brand and the domain | none exist yet for the store's customers (ads are off). Create them under the final name and domain; a pixel is bound to a verified domain, so decide the name before verifying |
 | **WhatsApp Business number and display name** | Meta approves the display name against the business | none yet. Register it with the final name |
 | **Search engines** | indexing is off (`INDEXING_LIVE`) | no loss before launch. After launch a domain change needs 301s and a change of address in Search Console |
 | **Legal and policy texts** (privacy, terms, returns) | they name the store through the configuration, but who the seller *is* (a legal entity, a commercial registration) is not in the code | if a registration number or company name is ever shown, it is added by hand |
-| **Owner tools outside the app**: Taager bookmarklets (`tools/taager/*.js`: "Yawmiyati sync"), the connector plugin (`tools/connector/yawmiyati-hidden.php`), QA scripts and workflows whose default address is `https://yawmiyati.shop` (9 scripts, 2 workflows), README, CLAUDE.md, handoff docs | plain JavaScript, PHP and YAML that cannot import the configuration; documents | search and replace when the name is final (the bookmarklets must then be rebuilt and saved again in the owner's Chrome) |
-| **Colours and fonts** | a rename is not a redesign | none. A new look is `src/styles.css` tokens (and the hex copies in `brand.ts` and `src/lib/error-page.ts`) |
+| **Owner tools outside the app**: Taager bookmarklets (`tools/taager/*.js`: "Yawmiyati sync"), the connector plugin (`tools/connector/yawmiyati-hidden.php`), QA scripts and workflows whose default address is `https://yawmiyati.shop` (the ones a workflow runs read `scripts/brand-value.cjs` since 30 Dec 2026), CLAUDE.md, handoff docs | plain JavaScript, PHP and YAML that cannot import the configuration; documents | search and replace when the name is final (the bookmarklets must then be rebuilt and saved again in the owner's Chrome) |
+| **Colours and fonts** | a rename is not a redesign | none. A new look is `src/styles.css` tokens through `colours` in `brand.ts` |
 
 ## How it is guarded
 

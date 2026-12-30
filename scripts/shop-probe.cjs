@@ -1,6 +1,6 @@
 /* Shopping probe (session 15, 13 Dec 2026): measures what a shopper meets on a phone and a desktop, on the real store.
    Read-only: it loads public pages, clicks nothing that orders, stores nothing. Prints one JSON report and a short table.
-   Usage: PROBE_BASE=https://yawmiyati.shop node scripts/shop-probe.cjs [sa,ae,om,eg,iq]
+   Usage: PROBE_BASE=<address, else the store's own> node scripts/shop-probe.cjs [sa,ae,om,eg,iq]
    Numbers it reports (before/after of a storefront change):
    - consent prompt: how many in the DOM, its height, how often its text is in the HTML, which fixed controls it covers;
    - home page: where the first product card starts (px and "screens" of an 844 px phone), hero picture and height;
@@ -9,7 +9,7 @@
    - unknown paths: status, time to first byte and time to the whole answer, by plain HTTP (no browser);
    - sitemaps and robots: status and what they list. */
 const {chromium}=require("playwright");
-const base=(process.env.PROBE_BASE||"https://yawmiyati.shop").replace(/\/$/,"");
+const base=(process.env.PROBE_BASE||require("./brand-value.cjs").origin).replace(/\/$/,"");
 const markets=(process.argv[2]||"sa,ae,om,eg,iq").split(",").map(s=>s.trim()).filter(Boolean);
 const PHONE={width:390,height:844},DESK={width:1280,height:800};
 const launch=process.env.PROBE_CHROME?{executablePath:process.env.PROBE_CHROME,args:(process.env.PROBE_ARGS||"").split(" ").filter(Boolean)}:{};
