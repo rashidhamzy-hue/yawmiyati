@@ -155,8 +155,7 @@ describe("a stale price is never charged",()=>{
   const rpc:SubmitDeps["rpc"]=async(fn,a:any)=>{
    calls.push(fn);
    if(fn==="order_checkout_state")return {market:a.p_store,checkout:true};
-   if(fn==="public_store_offers_live")return {market:a.p_store,release:"owner_approved",free_delivery:null,bundles:[]};
-   if(fn==="order_catalog")return live;
+   if(fn==="order_basket")return {offers:{market:a.p_store,release:"owner_approved",free_delivery:null,bundles:[]},catalog:live};
    if(fn==="public_market_facts")return {};
    throw Error("unexpected "+fn);
   };

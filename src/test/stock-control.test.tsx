@@ -21,8 +21,7 @@ const order={market:"sa",event_id:EV,lines:[{kind:"item",listing_id:A,quantity:3
 const item={sku:"TG-A",slug:"glass-jar",quantity:3,total_minor:27000};
 function deps(over:Record<string,(a:any)=>unknown>){
  const calls:string[]=[],connector=fixtureConnector(["TG-A"],{failTimes:0});
- const base:Record<string,(a:any)=>unknown>={order_checkout_state:()=>({market:"sa",checkout:true}),public_store_offers_live:()=>({market:"sa",release:"owner_approved",free_delivery:null,bundles:[]}),
-  order_catalog:()=>[{listing_id:A,slug:"glass-jar",sku:"TG-A",list_price_minor:9000,sale_price_minor:null,quantity_offers:[]}],order_attempt_state:()=>null,order_attempt_open:()=>null,
+ const base:Record<string,(a:any)=>unknown>={order_checkout_state:()=>({market:"sa",checkout:true}),order_basket:()=>({offers:{market:"sa",release:"owner_approved",free_delivery:null,bundles:[]},catalog:[{listing_id:A,slug:"glass-jar",sku:"TG-A",list_price_minor:9000,sale_price_minor:null,quantity_offers:[]}]}),order_attempt_state:()=>null,order_attempt_open:()=>null,
   order_begin:()=>({order_number:"SA-1000001",action:"allow",status:"received"}),order_send_claim:()=>({state:"send",look:false,placed_at:new Date().toISOString()}),order_finish:()=>true,...over};
  const rpc:SubmitDeps["rpc"]=async(fn,a)=>{calls.push(fn);if(!base[fn])throw Error("unexpected "+fn);return base[fn]!(a);};
  return {deps:{rpc,connector,hashKey:"k".repeat(40),caller:"x"} as SubmitDeps,calls,connector};
@@ -37,13 +36,13 @@ describe("an order for more pieces than are left",()=>{
  });
  it("her own order closed the product and the order site failed: the second press finishes that very order",async()=>{
   const kept={subtotal_minor:27000,saving_minor:0,delivery_minor:2800,total_minor:29800,free_delivery:"",items:[item]};
-  const w=deps({order_catalog:()=>[],order_attempt_open:a=>a.p_event_id===EV?kept:null}),r=await submitOrder(order,w.deps);
+  const w=deps({order_basket:()=>({offers:null,catalog:[]}),order_attempt_open:a=>a.p_event_id===EV?kept:null}),r=await submitOrder(order,w.deps);
   expect(r.body).toMatchObject({status:"ok",order_number:"SA-1000001",total_minor:29800,pieces:3,slugs:["glass-jar"]});expect(w.connector.orders).toHaveLength(1);
   // Another total, or no kept pieces: the product is simply not there.
-  expect((await submitOrder({...order,expected_total_minor:1},deps({order_catalog:()=>[],order_attempt_open:()=>kept}).deps)).body).toEqual({status:"unavailable"});
-  expect((await submitOrder(order,deps({order_catalog:()=>[]}).deps)).body).toEqual({status:"unavailable"});
+  expect((await submitOrder({...order,expected_total_minor:1},deps({order_basket:()=>({offers:null,catalog:[]}),order_attempt_open:()=>kept}).deps)).body).toEqual({status:"unavailable"});
+  expect((await submitOrder(order,deps({order_basket:()=>({offers:null,catalog:[]})}).deps)).body).toEqual({status:"unavailable"});
   // The older database, without the function, answers as before.
-  expect((await submitOrder(order,deps({order_catalog:()=>[],order_attempt_open:()=>{throw Error("no such function");}}).deps)).body).toEqual({status:"unavailable"});
+  expect((await submitOrder(order,deps({order_basket:()=>({offers:null,catalog:[]}),order_attempt_open:()=>{throw Error("no such function");}}).deps)).body).toEqual({status:"unavailable"});
  });
  it("the browser reads the answer, and fails closed on a broken one",()=>{
   expect(parseOrderAnswer({status:"short",slug:"a",can:0})).toEqual({status:"short",slug:"a",can:0});
