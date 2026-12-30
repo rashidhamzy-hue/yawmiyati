@@ -1,0 +1,22 @@
+# Times the price step of an order on the real database: one at a time in every store, then 5 at once in Saudi Arabia (scripts/order-speed-live.mjs).
+# Reads only: no order is made, nothing is kept. By hand, from main; not beside a nightly run, a sync or a live check.
+name: Order speed (live)
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: staging-sql
+  cancel-in-progress: false
+jobs:
+  run:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    env:
+      SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+      PROJECT: skhtunkknshvolturqlm
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: node scripts/order-speed-live.mjs

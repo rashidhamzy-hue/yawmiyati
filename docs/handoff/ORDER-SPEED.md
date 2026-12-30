@@ -1,7 +1,7 @@
 # One order works out only its own basket (30 Dec 2026)
 
-**State: PREPARED, NOT APPLIED.** Migration `20270110090000_order_basket.sql` is not on the real database and the order function is not deployed. Tested on a
-practice copy with as many made-up products and offers as the real stores have. Ordering stays off.
+**State: APPLIED 30 Dec 2026, 12:46 Beirut.** Migration `20270110090000_order_basket.sql` is on the real database and the order function that uses it is deployed. Ordering stays
+off. Sections 3 and 4 were measured on a practice copy with as many made-up products and offers as the real stores have; **section 5 on the real database**.
 
 ## 1. The cause
 
@@ -54,25 +54,28 @@ On the real database before (risk audit, 30 Dec): Saudi Arabia 17 to 18 s plus 8
 
 `scripts/g1-rehearsal.ts` plays `G1-RUN-SHEET-UAE.md` with the SQL written in it.
 
-## 5. Going live (only after the owner writes that the stock session has finished)
+## 5. On the real database (30 Dec 2026, read only, no order)
 
-Not between 05:00 and 06:15 Beirut, and never beside a sync: building the small index stops catalogue writes for a moment.
+| Store | Before: the two old questions, one product | After: `order_basket`, the same kind of basket | First question on a new connection |
+|---|---|---|---|
+| Saudi Arabia | 27.7 s (23.7 + 4.1) | 0.09 s (with a daily offer 0.14 s) | 0.26 s |
+| Egypt | 6.3 s (5.3 + 1.0) | 0.05 s | 0.32 s |
+| Iraq | 3.5 s (2.8 + 0.7) | 0.05 s | 0.33 s |
+| UAE | 2.4 s (2.1 + 0.3) | 0.04 s | 0.20 s |
+| Oman | 2.0 s (1.7 + 0.3) | 0.04 s | 0.62 s |
 
-1. Bring in the newest `main`; repeat all checks. If the stock session changed one of the changed functions, the migration stops with "expected the text once" and changes nothing.
-2. A backup from the last 24 hours exists.
-3. Merge. **The merge deploys the order function, which asks `order_basket`: until step 4 it can only answer "try again".** Ordering is off in every store, so nobody notices.
-4. Staging SQL: the migration, then `order-basket-test.sql` and `access-closed-test.sql`.
-5. Measure one store at a time. It changes nothing (put the store's code in place of `om`; then `ae`, `iq`, `eg`, `sa`):
-```sql
-explain (analyze, timing off) select public.order_basket('om', array(select b.listing_id from public.brain_listings b where b.store_code = 'om' and b.paused is null order by b.sku limit 1), '{}');
-```
-6. Compare one store's answer with the old functions, which stay in the database. A whole Saudi answer takes 25 seconds, so with one or two products only.
+- **Same answers:** 27 baskets (five or six a store: a quantity price, a mix, four products, a pair, a pair and two products, the day's offers in Saudi Arabia and Egypt), each compared with the two
+  old functions in the same moment: every price, quantity price, pair and free-delivery amount the same.
+- **Same stores:** products, prices, offers and whole pages of the five stores have the same fingerprint as before; Oman and Iraq were rebuilt after the change and still have it.
+- `order-basket-test.sql` and `access-closed-test.sql` passed on the real database. The backup of 29 Dec, 21:32 Beirut, was confirmed first.
+- To measure again: workflow "Order speed (live)" (`scripts/order-speed-live.mjs`): each store one at a time, then five at once in Saudi Arabia, through Supabase's address like the order function.
+  Reads only. Not beside a nightly run, a sync or a live check.
 
 **Undo:** revert the pull request (the order function goes back to the two old questions, which stay in the database), wait for the deploy, then apply `docs/handoff/undo/order-basket-undo.sql` as a new
 migration. Tested: afterwards all 558 functions and every index are exactly those of before.
 
 ## 6. Not proven
 
-- **The real database**: nothing was measured there after the change. It is smaller and slower than the test machine and also serves pages, sync and Telegram, so 50 at the same moment can take longer than 2.4 s there.
-- The way through Supabase's web address (some tens of milliseconds a question) and the start of a sleeping order function.
+- **50 orders at the same moment on the real server**: not tried (at most five at once were allowed).
+- The start of a sleeping order function.
 - A real order site: its answer takes as long as Hostinger needs. A real order to Taager: that is G1.
