@@ -37,7 +37,7 @@ Anything else: do not try things. Send a photo to the owner.
 
 ## Without the owner page
 
-In step C2 press **Cancel** at the last question. At the end press **Download file**. Hand it to the owner: they open `/admin` → "Taager sync" → choose the file, also on a phone.
+In step C2 press **Cancel** at the last question. At the end press **Download file**. Hand it to the owner: they open `/admin` → Settings → "Taager sync" → More → "Upload a file instead", also on a phone.
 The file holds the shop's buying prices: give it to nobody else, and delete it afterwards.
 
 *For the owner: with your sign-in the helper could also stop ordering or hide a store. Choose somebody you trust, or use the way with the file.*

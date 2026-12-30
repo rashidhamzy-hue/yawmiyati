@@ -25,7 +25,7 @@ the real database untouched. The pull request is a draft, to be merged after 827
 3. **Deal list** (`_shared/brain/deal-list.ts`): Taager sale, real saving against a price held 30 days, profit, stock, Taager's confirmation and delivery
    rates (neutral when absent), market price, best seller lists, video. Never on it (`brain_deal_allowed`, asked again on every read): no approved
    main picture, flexible profit, low stock, `not_featured`, over 1.30x the market, hidden.
-4. **Owner's switch "Taager discounts proven"** off (all stores today): every offer must earn at the full cost. On: half of Taager's saving goes to the shopper.
+4. **Owner's switch "Taager discounts proven"** (Settings → Taager sync → More) off (all stores today): every offer must earn at the full cost. On: half of Taager's saving goes to the shopper.
 5. A product re-priced today has no daily offer until its price has held a full day (existing rule).
 
 Nothing here is readable by visitors or by a signed-in stranger (`docs/taager-changes-test.sql`).

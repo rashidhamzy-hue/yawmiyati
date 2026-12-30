@@ -57,6 +57,7 @@ const STATES={
  "after-launch":{home:m=>home(m,{checkout:m==="eg"||m==="sa",...(m==="ae"?{order_site:{...home(m).order_site,ok:false,hooks:{ok:false,active:0,inactive:1,paused_now:[],detail:"no ACTIVE Taager order hook (1 switched off): link the store in Taager again"}}}:{})}),
   desk:desk({},{eg:{ordering:true,orders_today:7,on_way_orders:9},sa:{ordering:true,orders_today:3,on_way_orders:3}}),
   orders:{eg:report("eg",totals(41,33,27,18,4,1,58.4)),sa:report("sa",totals(12,10,8,5,1,0,31))},
+  names:[{raw_status:"taager-made-up",orders:2,status:null,guess:"shipped",basis:null,note:null}],
   quality:{eg:{queue:[{id:"q1",order_ref:"EG-5520147",reasons:["duplicate_order"],summary:{},created_at:iso(-2*H),customer:"c41f",undelivered_90d:0}],blacklist:[],rule:{window_days:90,confirm_at:1,refuse_at:2}},sa:{queue:[],blacklist:[],rule:{window_days:90,confirm_at:1,refuse_at:2}}}},
 };
 function answer(state,writes){
@@ -81,7 +82,7 @@ function answer(state,writes){
   if(!fn)return route.fulfill({json:[]});
   if(/set_|decide|approve|publish|build/.test(fn))writes.push(fn);
   if(fn==="owner_home"){const h=state.home(m);return h?route.fulfill({json:h}):route.fulfill({status:500,json:{message:"canceling statement due to statement timeout"}});}
-  if(fn==="brain_order_status_report")return route.fulfill({json:(state.orders||{})[m]||report(m,totals(0,0,0,0,0,0,null))});
+  if(fn==="brain_order_status_report")return route.fulfill({json:{...((state.orders||{})[m]||report(m,totals(0,0,0,0,0,0,null))),status_names:body.p_days===90&&m==="eg"?state.names||[]:[]}});
   if(fn==="brain_order_quality")return route.fulfill({json:(state.quality||{})[m]||{queue:[],blacklist:[],rule:{window_days:90,confirm_at:1,refuse_at:2}}});
   if(fn==="taager_import_begin")return route.fulfill({json:"batch-"+m});
   if(fn==="taager_import_rows")return route.fulfill({json:(body.p_rows||[]).length});
@@ -118,7 +119,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     const wide=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(wide>1)bad(w,name,to+" scrolls sideways by "+wide+"px");};
    const cards=async(...want)=>{const got=await page.locator("[data-setting]").evaluateAll(all=>all.map(c=>c.querySelector("[data-state]").dataset.state));if(got.join()!==want.join())bad(w,name,"the settings say "+got.join());
     const many=await page.locator("[data-setting]").evaluateAll(all=>all.filter(c=>c.querySelector("[data-says]").textContent.length>190).map(c=>c.id));if(many.length)bad(w,name,"too many words on: "+many.join());};
-   const picture=async to=>{await page.setViewportSize({width:w,height:Math.max(h,await page.evaluate(()=>document.documentElement.scrollHeight))});await page.screenshot({path:path.join(out,`${to}-${name}-${w}.png`)});await page.setViewportSize({width:w,height:h});};
+   const picture=async to=>{await page.setViewportSize({width:w,height:Math.max(h,await page.evaluate(()=>document.documentElement.scrollHeight))});await page.screenshot({path:path.join(out,`${to?to+"-":""}${name}-${w}.png`)});await page.setViewportSize({width:w,height:h});};
    if(state.stock)await visit("orders","[data-owner-orders]");else{
    await page.goto(base+"/admin",{waitUntil:"networkidle"});
    await page.locator("[data-owner-simple]").waitFor({timeout:20000});
@@ -169,11 +170,11 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    if(name==="busy-day"){
     if(!/9 open cases, 1 late/.test(text))bad(w,name,"the open cases are not a task");
     if(await page.locator("[data-figure=orders]").innerText().then(x=>!/21\s+34 on the way/.test(x)))bad(w,name,"today's orders are wrong");
-    await page.screenshot({path:path.join(out,`${name}-${w}.png`),fullPage:true});
+    await picture("");
     await visit("money","[data-owner-money]");await picture("money");
     {const said=(await page.locator("[data-owner-money]").innerText()).replace(/\s+/g," ");for(const need of ["$2,273","$950","$1,323","Egypt $1,545 $310 $1,235","All stores 205 165 90 20","1 order is not counted"])if(!said.includes(need))bad(w,name,'Money does not say "'+need+'"');}
     await visit("settings","[data-settings]");await cards("On","On","On","On","On","On","On","On");await picture("settings");
-    for(const b of await page.locator("[data-more-of]").all())await b.click();await page.waitForTimeout(300);
+    for(const b of await page.locator("[data-more-of]").all())await b.click();for(const s of await page.locator("[data-tool] > summary").all())await s.click();await page.waitForTimeout(300);
     const spill=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(spill>1)bad(w,name,"the opened settings scroll sideways by "+spill+"px");await picture("settings-all-open");
     await visit("orders","[data-owner-orders]");
     if(await page.locator("[data-case]").count()!==5)bad(w,name,"not the five most urgent cases");
@@ -221,8 +222,11 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    if(name==="after-launch"){
     await visit("orders","[data-owner-orders]");const said=await page.locator("[data-orders-line=eg]").innerText();
     if(said.replace(/\s+/g," ")!=="Egypt 41 18 18 4")bad(w,name,"the week's orders for Egypt are missing: "+said);
+    await page.locator("[data-status-name]").waitFor({timeout:8000}).catch(()=>bad(w,name,"Taager's unknown word is not asked"));
     if(await page.locator("[data-held-order]").count()!==1)bad(w,name,"the held order is not listed");
     await picture("orders");
+    for(const s of await page.locator("[data-order-tools] summary").all())await s.click();
+    const side=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(side>1)bad(w,name,"the opened order tools scroll sideways by "+side+"px");await picture("orders-tools");
    }
    if(errors.length)bad(w,name,"page errors: "+errors.join(" | "));
    if(writes.length)bad(w,name,"the page wrote without being asked: "+writes.join(","));

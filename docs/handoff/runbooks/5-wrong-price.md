@@ -10,7 +10,7 @@
 
 1. Look the product up: `/admin/products` → search → open it → "How its price was decided". Often the price is right: Taager's cost changed, or a daily offer ended.
 2. It is wrong: write to Claude the store, the Taager ID, the price you see and the price you expect. Claude hides or corrects it.
-3. It is wrong for **many** products: Settings → **Stop ordering** for that store, then Claude.
+3. It is wrong for **many** products: Settings → Stores and ordering → **Stop ordering** for that store, then Claude.
 4. Too **low**, and orders came in: **keep the promise** for those customers. She saw that price. If the loss is large, decide with Claude before Taager calls her.
 5. Too **high**, and orders came in: Taager confirms by phone. Ask Claude how the lower price can be given before the call. The courier must never ask for more than the page said.
 

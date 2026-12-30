@@ -15,7 +15,7 @@
 1. Do not tap "Send to Taager" quickly. Open two or three and look: a real name? a real address?
 2. Tap **Cancel** on the false ones.
 3. Settings → Order protection → **Robot check on ordering: Switch on** (if it is not on yet).
-4. It goes on: Settings → **Stop ordering** for that store, for some hours. Senders of false orders lose interest.
+4. It goes on: Settings → Stores and ordering → **Stop ordering** for that store, for some hours. Senders of false orders lose interest.
 5. Do they come from one ad? `/admin/analytics` → "Refused and false orders". Then stop that ad.
 6. Tell Claude: store, time, about how many.
 

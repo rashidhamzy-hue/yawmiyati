@@ -15,7 +15,7 @@ Telegram tells you first. Each page says what happens by itself, and what you do
 | The sync says "not sure" or stops at the same place | [9. Taager changed a page](9-taager-changed.md) |
 | You travel, or are ill | [10. Away for three days](10-owner-away.md) |
 
-**Always right:** Settings → **Stop ordering** for one store. It works at once, costs nothing, and the shop stays open for looking.
+**Always right:** Settings → Stores and ordering → **Stop ordering** for one store. It works at once, costs nothing, and the shop stays open for looking.
 **Never:** paste a password, key or token in a chat. Never switch something back on just to see if it works.
 
 These pages describe the system after pull request 833 and the safety net are live. Until then the Telegram messages and the new sync rule do not exist.

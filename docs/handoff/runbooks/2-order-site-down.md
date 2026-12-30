@@ -13,7 +13,7 @@ The order site (`ops-…`) stands between the shop and Taager. Each store has it
 
 **What you do**
 
-1. Settings → **Stop ordering** for this store. Only this one.
+1. Settings → Stores and ordering → **Stop ordering** for this store. Only this one.
 2. Open `ops-<country>.yawmiyati.shop`. Does it open?
    - **No:** hPanel (Hostinger) → Websites → this site. Look for "expired", "suspended" or "out of space". An unpaid plan is the most common reason.
    - **Yes:** the link to Taager is probably cut. In Taager → your stores, see whether the store is still linked. Link it again only together with Claude.

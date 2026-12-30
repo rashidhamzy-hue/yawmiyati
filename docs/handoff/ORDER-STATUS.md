@@ -20,7 +20,7 @@ Already there (sessions 3 to 20):
 | `order_tracking` | migration `20261130120000` | one row per order of a store's order site: status, raw status, items, totals, traffic source, phone **hash**, profit snapshot. No name, phone or address |
 | The nightly read | `learn/daily.ts` step "orders", `learn/woo-orders.ts` | once a night per store: orders changed since the last read (WooCommerce REST, `modified_after`), status guessed by keyword (`lifecycleOf`), stored with `order_tracking_upsert` |
 | `store_orders` | migration `20261201110000` | one row per order placed through our storefront: our order number, the browser's event id, the order site's order id |
-| "Orders by product" | `brain_order_report`, `/admin` | counts per product and profit per delivered order |
+| "Orders by product" (the older panel) | `brain_order_report`, `/admin/details` | counts per product and profit per delivered order |
 
 What was missing, and is added here:
 
@@ -28,11 +28,11 @@ What was missing, and is added here:
 |---|---|
 | The newest reading simply overwrote the status: a late "confirmed" could move a shipped order back, a stray "cancelled" could reopen a delivered one | **the guard** (a trigger on `order_tracking`): only allowed moves happen, whoever writes |
 | No history: only the current status and three dates | `order_status_events`, append-only: every report, its source, its time, the raw name, what the guard did |
-| Status names were guessed in code; a wrong guess needed a deploy | `order_status_map`: the owner settles a name in `/admin`; the orders that stand on it follow |
+| Status names were guessed in code; a wrong guess needed a deploy | `order_status_map`: the owner settles a name in `/admin` → Orders; the orders that stand on it follow |
 | "Returned" meant both "came back undelivered" and "returned after delivery"; "cancelled" did not say whether the parcel had left | the model below keeps them apart |
 | The owner could not correct an order | `brain_order_status_correct(store, order, status, reason)` |
 | The customer saw nothing after the thank-you page | the order page shows the steps (`public_order_status`) |
-| No rates, no revenue, no sort by refusal | `brain_order_status_report`, `/admin` → "Order status by product", with CSV |
+| No rates, no revenue, no sort by refusal | `brain_order_status_report`, `/admin` → Orders → "Orders by product", with a table to download |
 | Nothing for the ad platforms to pick up | `order_outcome_events` and two functions (section 8) |
 
 ## 2. The model
@@ -105,8 +105,8 @@ The mapping table (`order_status_map`), as the migration fills it:
 
 For a name the table does not settle, the reader's keyword guess is used (`lifecycleOf` in `learn/woo-orders.ts`:
 "confirm", "ship", "deliver", "refus", "return", Arabic equivalents); a name no keyword fits leaves the order as it was.
-Every such name appears in `/admin` → "Order status by product" under "Status names not confirmed yet", with the number
-of orders and the guess, and a list to choose what it means. **No Taager status name is known today**: the repository
+Every such name of the last 90 days appears in `/admin` → **Orders** → "What do these Taager words mean?", with the number
+of orders and our guess, and a list to choose what it means. **No Taager status name is known today**: the repository
 documents none, and the names in the fixtures ("wc-confirmed", "wc-shipped"…) are invented.
 
 Other gaps:
@@ -139,7 +139,10 @@ order number is not enough; a wrong number and a wrong id give the same empty an
 Consequence: the status shows **at once** only in the browser that placed the order. On any other device the customer
 types the order number and the phone number the order was placed with (section 12).
 
-## 5. The owner's report (`/admin` → "Order status by product")
+## 5. The owner's report
+
+**Where (30 Dec 2026):** `/admin` → **Orders** has the week per store, the words to settle, "Correct one order" and "Orders by product" (30 days, with the table to download);
+**Money** has the 12 months per store. The wide table with every rate is still on `/admin/details` → "Order status by product".
 
 `brain_order_status_report(store, days 7/30/90, minimum orders 5)`, owner only:
 
@@ -186,8 +189,8 @@ To switch on, in this order:
    run `docs/order-status-tracking-test.sql` there (rollback-only).
 2. The edge functions deploy on merge (`Deploy Yawmiyati Brain`): `yawmiyati-daily` gains the action `order_status`.
    Nothing calls it.
-3. **G1** (the owner's real test order per store): after it, open `/admin` → "Order status by product" and settle the
-   status names it lists (section 7).
+3. **G1** (the owner's real test order per store): after it, open `/admin` → **Orders** and settle the
+   words under "What do these Taager words mean?" (section 7).
 4. Owner's switch: ordering on for a store. From then on the nightly read fills the statuses of real orders.
 5. Optional, needs the owner's yes: a more frequent reading. One scheduled job per store calling `yawmiyati-daily`
    with `{"store":"sa","action":"order_status"}` and the scheduler's secret, for example hourly between 08:00 and
@@ -212,7 +215,7 @@ For each store's test order, write down from the order site (wp-admin → WooCom
 8. What Taager charges us for a refused parcel, per store.
 9. How long after the real event the status changes on the order site.
 
-Then: settle each name in `/admin`, and send points 3 to 5 to Claude if they differ from the table in section 2 (the
+Then: settle each name in `/admin` → **Orders**, and send points 3 to 5 to Claude if they differ from the table in section 2 (the
 moves are one SQL function and its TypeScript twin).
 
 ## 8. Ads hook (exposed, not wired)
@@ -258,7 +261,7 @@ An order corrected from delivered to refused has both rows; a sender decides whe
 | Moves, mapping, reader | `supabase/functions/_shared/order/order-status.ts`, fixtures `…/order/fixtures/woo-status.ts` |
 | Endpoint action (dark) | `supabase/functions/yawmiyati-daily/index.ts`, action `order_status` |
 | Customer side | `src/lib/store/order-status.ts`, `src/components/store/OrderStatusTimeline.tsx`, `StoreCommerceGuard.tsx`, words in `shop-copy.ts` |
-| Owner side | `src/components/owner/OrderStatusPanel.tsx`, `src/lib/store/brain-client.ts`, `src/routes/admin.tsx` |
+| Owner side | `src/components/owner/{OwnerOrders,OwnerOrderTools,OrderStatusPanel}.tsx`, `src/lib/store/brain-client.ts`, `src/routes/admin_.orders.tsx` |
 | Unit tests | `src/test/order-status.test.ts`, `order-status-page.test.tsx`, `order-status-panel.test.tsx` |
 
 ## 11. Known limits and open questions

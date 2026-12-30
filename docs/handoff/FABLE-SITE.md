@@ -481,7 +481,7 @@ and desktop; (7) final consistency review. The day's report at the end; if the a
     - Reader, dark: action `order_status` in `yawmiyati-daily` (scheduler secret only, **not scheduled**, answers
       `checkout_off` while ordering is off). The nightly run's own steps are untouched.
     - Customer: the order page shows a plain timeline with the date of each step that happened; without a status it is
-      today's page. Owner: `/admin` → "Order status by product" (7, 30, 90 days; placed, confirmed, shipped, delivered,
+      today's page. Owner (since 30 Dec 2026 `/admin` → Orders and Money; the wide table on `/admin/details` → "Order status by product": 7, 30, 90 days; placed, confirmed, shipped, delivered,
       refused, cancelled, returned; confirmation, delivery, refusal and return rates; delivered revenue and profit; CSV; the
       mapping; correction). Until the migration is applied that panel says it could not be loaded.
     - **Unknown until the G1 test**: Taager's own status names (only WooCommerce's core names are mapped; no Taager name is

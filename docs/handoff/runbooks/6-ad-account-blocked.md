@@ -9,7 +9,7 @@
 **What you do**
 
 1. Read the platform's e-mail **inside its own app or site**, not through a link in the e-mail. False "your account is blocked" e-mails are common.
-2. Settings → Ads and posts → that platform → **Off**.
+2. Settings → Ads → Set up ads → that platform → **Off**.
 3. Note the reason in their words and send it to Claude. Usual reasons: a claim in the video, the payment, a new account that spent too fast, a missing document.
 4. Ask for a review **once**, in the platform's own form. Say what the shop is, with address and return rules. Do not argue.
 5. Wait for the answer, usually some days.

@@ -20,7 +20,7 @@ Never commit a sync file or a supplier cost: this repository is public. Figures 
 ## The rule: two figures, one switch
 Whether Taager applies tier, add-on and sale prices to orders that arrive through WooCommerce is **unproven until G1**.
 - Every quantity offer, set and sale offer reports **two profits per delivered order**: `profit_taager` (if Taager applies its price) and `profit_full` (full unit cost of every piece).
-- `store_commerce_facts.taager_discounts_proven` (per market, default off, `/admin` → Bundles, discounts and offers → **Taager discounts proven**, every change logged): while off, the never-a-loss check uses `profit_full`. While on, it uses Taager's price and quantity offers may also pass half of Taager's saving on to the shopper.
+- `store_commerce_facts.taager_discounts_proven` (per market, default off, `/admin` → Settings → Taager sync → More → **Taager discounts proven**, every change logged): while off, the never-a-loss check uses `profit_full`. While on, it uses Taager's price and quantity offers may also pass half of Taager's saving on to the shopper.
 - Switching it off again hides, on the next read, anything that only earns at Taager's price.
 - **G1 must prove, per market:** (1) a 2-piece order is charged the tier cost; (2) a 2-product order charges the second product at its `second_placement` cost and which product Taager treats as "first"; (3) an order placed during a sale is charged the sale cost, also when the confirmation call happens after `expiresAt`; (4) how VAT (Saudi) is computed on several pieces; (5) whether several products ship as one parcel.
 

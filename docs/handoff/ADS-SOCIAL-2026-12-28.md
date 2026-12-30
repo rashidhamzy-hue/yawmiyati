@@ -128,7 +128,7 @@ It replaces the step lists of `OFFERS-SYSTEM.md`, `PRODUCT-PAGE`, `ADMIN-PAGES`,
 10. `kind=test`: `product-page-status-test.sql`, `owner-channel-test.sql`, `taager-changes-test.sql`, `order-safety-test.sql`, `taager-sections-test.sql`, `ads-core-test.sql`, `ads-stock-test.sql`, `taager-categories-test.sql`, `taager-bundle-stock-test.sql`. All roll back.
     Found by `ads-core` on the real database (29 December): apply `20261231170000_ads_stops_first.sql`, then run `ads-core`, `ads-stops-first`, `ads-stock`, `taager-categories` and `taager-bundle-stock`. Stops run first and wait for no price check; a price that could not be checked is "not confirmed" and its video does not start.
 11. **ON HOLD (owner, 29 December): do NOT apply `20261231160000_snapshot_timing_back.sql`.** It would put the snapshot timing back (`revert-egress-2026-12-29.sql`). Its file is already on main, but it waits for the owner's yes. Since part C a refresh of all five stores takes about 34 seconds instead of 12 to 16. Leave it out and go on with step 12. The faster refresh is live since 29 December; the owner said again that step 11 stays on hold: `SESSION-24.md`, section 4.
-12. Storefront QA with at most 30 pages per store, the shopping probe, Lighthouse. Open `/admin`, Analytics, Products: ordering off in five stores, ads and posts off, every amount empty. The card "Taager sync" says "Not checked yet" until the first sync.
+12. Storefront QA with at most 30 pages per store, the shopping probe, Lighthouse. Open `/admin`, Analytics, Products: ordering off in five stores, ads and posts off, every amount empty. Settings → "Taager sync" → More says "Not checked yet" until the first sync.
 
 **D. Owner's settings, about 30 minutes**
 
@@ -161,7 +161,7 @@ It replaces the step lists of `OFFERS-SYSTEM.md`, `PRODUCT-PAGE`, `ADMIN-PAGES`,
 ## 8. To switch ads on later, in this order
 
 1. The accounts of section 6 are ready, the Pixel works (`ADS-READINESS.md`), ordering is on in Saudi Arabia, two openings of a product that passes are in the list.
-2. Settings → Ads and posts: who runs Snapchat; the free credit (left, end date); Snapchat a day and a month; all together a day and a month; then "Ads" on.
+2. Settings → Ads → Set up ads: who runs Snapchat; the free credit (left, end date); Snapchat a day and a month; all together a day and a month; then "Start ads".
 3. Telegram asks "Start a test". Nothing runs before "Start it" and the second yes.
 
 ## 9. Tests
@@ -212,5 +212,5 @@ All details, the table of places and the list of offers that are not Taager's: `
 2. **Sync v12**: an empty list that had products in the last 7 days is "not sure" and keeps the old one.
 3. **Preorder** is `merchantInfo.preorderable`; it never means in stock.
 4. **One version per store** (`20261231158000`): no two places show different figures. Tested by `scripts/one-change-sim.ts`: 14 changes and 8 failing steps in 5 stores, 17 places.
-5. **In sync with Taager** (`20261231159000`): in `/admin` and in the Telegram message after a sync.
+5. **In sync with Taager** (`20261231159000`): in `/admin` (Settings → Taager sync → More) and in the Telegram message after a sync.
 6. **Offers that are not Taager's** are listed for the owner's decision; nothing was deleted.

@@ -6,6 +6,7 @@ import { ownerPagesClient, type StockStore } from "@/lib/store/owner-pages-clien
 import { NOT_AVAILABLE, STORE_NAME, STORE_ORDER } from "@/lib/store/owner-simple";
 import { muted, Part, useAct } from "@/components/owner/owner-parts";
 import { DangerZone, SettingCard } from "@/components/owner/SettingCard";
+import { OrderSiteLink } from "@/components/owner/OwnerStoreTools";
 import { SyncCard } from "@/components/owner/OwnerSync";
 import { useStoreReads } from "@/components/owner/useStoreReads";
 import { orderingLocks, orderingQuestion } from "@/components/owner/OwnerSwitches";
@@ -50,6 +51,7 @@ export function OwnerSettings(signIn: OwnerPageProps) {
                 `Ordering is ${h.checkout ? "off" : "on"} in ${STORE_NAME[m]}.`)} className="btn-outline btn-compact btn-danger">{h.checkout ? "Stop ordering" : "Start ordering"}</button>}
             </li>; })}</ul>
         </DangerZone>
+        <OrderSiteLink brain={brain} />
       </SettingCard></Part>
       <Part><OwnerStockSettings pages={pages} /></Part>
       <Part><OwnerOrderSafety pages={pages} /></Part>

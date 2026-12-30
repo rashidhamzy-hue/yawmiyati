@@ -23,7 +23,7 @@
 4. New ads: do not start any in the last two days before a trip.
 5. Take the phone with Telegram, the charger, and the password manager. Without them you cannot stop anything.
 
-**No helper and no internet for more than three days?** Before leaving: Settings → Ads: **Switch off**, and **Stop ordering** in all five stores. The shop stays open for looking. That is better than orders for goods that are gone.
+**No helper and no internet for more than three days?** Before leaving: Settings → Ads → Set up ads → **Stop all ads**, and Settings → Stores and ordering → **Stop ordering** in all five stores. The shop stays open for looking. That is better than orders for goods that are gone.
 
 **On the way,** ten minutes a day are enough: Telegram → `today`, tap the waiting orders, answer the messages.
 
