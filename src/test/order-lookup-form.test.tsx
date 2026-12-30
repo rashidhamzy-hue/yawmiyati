@@ -2,8 +2,8 @@ import {cleanup,fireEvent,render,screen,waitFor} from "@testing-library/react";
 import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
 vi.mock("@/lib/store/store-catalog",async(orig)=>({...(await orig<typeof import("@/lib/store/store-catalog")>()),catalogConfig:{origin:"https://x.supabase.co",key:"pk"}}));
 // The store's order switch, as the page reads it (order_checkout_state; its own 60-second memory is not under test here).
-const checkout=vi.hoisted(()=>({on:false,asked:0}));
-vi.mock("@/lib/store/order-client",async(orig)=>({...(await orig<typeof import("@/lib/store/order-client")>()),fetchCheckoutState:async()=>{checkout.asked++;return checkout.on;}}));
+const checkout=vi.hoisted(()=>({on:false,asked:0,paused:false}));
+vi.mock("@/lib/store/order-client",async(orig)=>({...(await orig<typeof import("@/lib/store/order-client")>()),fetchCheckoutState:async()=>{checkout.asked++;return checkout.on;},orderingPaused:()=>checkout.paused}));
 import {OrderLookupForm} from "@/components/store/OrderLookupForm";
 import {StoreCommerceGuard} from "@/components/store/StoreCommerceGuard";
 import {shopCopy} from "@/lib/store/shop-copy";
@@ -21,7 +21,7 @@ const fill=(number:string,phone:string)=>{
  fireEvent.change(screen.getByLabelText(shop.lookupPhoneLabel),{target:{value:phone}});
  fireEvent.click(screen.getByRole("button",{name:shop.lookupButton}));
 };
-beforeEach(()=>{window.localStorage.clear();window.sessionStorage.clear();});
+beforeEach(()=>{checkout.paused=false;window.localStorage.clear();window.sessionStorage.clear();});
 afterEach(()=>{cleanup();vi.unstubAllGlobals();});
 
 describe("the look-up form",()=>{
@@ -170,5 +170,13 @@ describe("the order page",()=>{
   await waitFor(()=>expect(container.querySelector("[data-order-status]")).toBeTruthy());
   await new Promise(r=>setTimeout(r,20));
   expect(container.querySelector("[data-order-lookup]")).toBeNull();
+ });
+});
+
+describe("ordering is paused for a late Taager sync",()=>{
+ it("orders that were placed can still be followed",async()=>{
+  checkout.on=false;checkout.paused=true;window.history.replaceState(null,"","/sa/order/"+NUMBER);
+  const {container}=render(<StoreCommerceGuard market="sa" type="order"/>);
+  await waitFor(()=>expect(container.querySelector("form")).not.toBeNull());
  });
 });

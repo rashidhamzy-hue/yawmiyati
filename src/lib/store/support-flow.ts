@@ -2,6 +2,7 @@ import {assistantCopy} from "./assistant-copy";
 import {chromeCopy} from "./chrome-copy";
 import {customerServiceCopy} from "./customer-service-copy";
 import {normalizePhone,phoneExample,toLatinDigits} from "./cod-checkout";
+import {shopCopy} from "./shop-copy";
 import {dialectOf} from "./assistant-dialect";
 import {marketLocal} from "./market-local";
 import {markets,type MarketCode} from "./markets";
@@ -42,6 +43,7 @@ export type SupportDeps={
  send:(id:string,topic:MessageTopic,d:MessageDraft)=>Promise<MessageAnswer>;
  formOn:()=>Promise<boolean>;
  /** Whether the store takes orders now. */ ordering:()=>Promise<boolean>;
+ /** Known after `ordering`: it is only paused until the next Taager sync. */ paused?:()=>boolean;
  now:()=>number;id:()=>string;
 };
 /** The longest delivery time the store publishes, in days from the last recorded step (working days with their weekend); none published: null. */
@@ -381,8 +383,8 @@ export async function supportAnswer(typed:string,meant:string,market:MarketCode,
  if((found.order||phone&&words(raw)<=2)&&!asking){talk={...talk,topic:"status",said:[],step:null};return numbers();}
  if(THANKS.test(f)&&words(raw)<=6)return say([c.thanks],[],[],"talk");
  if(BOT.test(f)||BOT.test(raw.toLowerCase()))return say([c.bot],[O.status,O.person],[],"talk");
- if(FORM_HELP.test(f))return await d.ordering()?say([c.formHelp(phoneExample(market))],[],[],"talk"):say([service.preCheckoutNotice],[],[],"talk");
- if(HOW.test(f)&&!topicsOf(meant).some(t=>t==="cancel"||t==="returns"))return await d.ordering()?say([c.howToOrder],[],[],"talk"):say([service.preCheckoutNotice],[],[],"talk");
+ if(FORM_HELP.test(f))return await d.ordering()?say([c.formHelp(phoneExample(market))],[],[],"talk"):say([d.paused?.()?shopCopy(market).orderingPaused:service.preCheckoutNotice],[],[],"talk");
+ if(HOW.test(f)&&!topicsOf(meant).some(t=>t==="cancel"||t==="returns"))return await d.ordering()?say([c.howToOrder],[],[],"talk"):say([d.paused?.()?shopCopy(market).orderingPaused:service.preCheckoutNotice],[],[],"talk");
  if(h.rude&&!topicsOf(meant).some(t=>t!=="human"&&t!=="original")){talk={...talk,sorry:true};return say([c.angry,c.askWhat],[O.late,O.problem,O.person]);}
  // Right after a case was opened, a further detail («والكرتون هم ممزق») belongs to it.
  if(before.opened&&talk.cases[key()]&&!asking&&!topicsOf(meant).length&&words(raw)>=2&&!/(?:^| )(?:اريد|ابي|ابغي|ابا|عايز|عاوز|عندكم|عندكو|هديه|كم|بكم|بكام|سعر)(?: |$)/u.test(f)){talk.said=[raw];talk.step="add";return say([c.already(talk.cases[key()]!)],[O.add,O.no]);}

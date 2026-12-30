@@ -94,7 +94,7 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
   else if(answer.status==="short"){track("order_short",{market,slugs:[answer.slug],can:answer.can});
    // A line of the cart, or a product inside a set of it: then the cart's own words, because the shopper never chose that product by name.
    const line=lines.find(l=>l.kind==="item"&&l.slug===answer.slug);setNotice(gone(answer.closed)??(!line?unavailable:answer.can>0?copy.orderFewer(line.title,answer.can):copy.orderNoneLeft(line.title)));}
-  else if(answer.status==="checkout_off"){onClosed();setNotice(customerServiceCopy[market].preCheckoutNotice);}
+  else if(answer.status==="checkout_off"){onClosed();setNotice(answer.why==="sync"?copy.orderingPaused:customerServiceCopy[market].preCheckoutNotice);}
   else if(answer.status==="fix_form"){
    if(answer.field==="name")setServerErrors({name:c.errNameReal});
    else if(answer.field==="destination")setNotice(copy.chooseDestination);

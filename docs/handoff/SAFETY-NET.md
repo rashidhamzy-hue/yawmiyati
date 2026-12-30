@@ -53,7 +53,7 @@ Then open `/api/health` and `/api/health/orders` once. No new workflow is needed
 | `supabase/functions/_shared/owner/products.ts` (about line 54) and `src/lib/store/brain-client.ts` (about lines 90 and 133) | the same two reasons in words; "hours left" now means: until ordering stops |
 | `src/lib/store/order-client.ts` with `shop-copy.ts` | see below |
 
-**The customer's sentence when ordering stopped for a late sync.** The database already says why (`order_checkout_state` → `why: "sync"`). The page today shows its general sentence
+**The customer's sentence when ordering stopped for a late sync.** (Done 30 Dec 2026: `ORDER-NEVER-LOST.md`, section 8.) The database already says why (`order_checkout_state` → `why: "sync"`). The page today shows its general sentence
 «الطلب عبر الموقع غير متاح الآن. يمكنك تصفّح المنتجات والأقسام.», which is true and plain. A better one, to be put in the dictionary:
 «توقّف استقبال الطلبات مؤقتًا إلى أن نحدّث توفّر المنتجات. يمكنك تصفّح المتجر، والعودة إلى الطلب لاحقًا.»
 

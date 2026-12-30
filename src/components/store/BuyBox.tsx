@@ -6,7 +6,7 @@ import {formatPrice} from "@/lib/store/public-catalog";
 import {addToCart,priceForQuantity,type QuantityOffer} from "@/lib/store/shop-cart";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {track} from "@/lib/analytics/analytics";
-import {fetchCheckoutState} from "@/lib/store/order-client";
+import {fetchCheckoutState,orderingPaused} from "@/lib/store/order-client";
 import {fetchOwnerTestMode} from "@/lib/store/owner-session";
 import {deliveryCharge} from "@/lib/store/delivery-fees";
 import {useStoreOffers} from "@/lib/store/store-offers";
@@ -106,7 +106,7 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
    <button type="button" className="btn-primary w-full" onClick={()=>add(true)} data-order-now="">{copy.orderNow}</button>
    {addButton}
   </div>}
-  <p role="status" aria-live="polite" className={added||closed?"flex min-h-6 items-center gap-2 text-sm "+(added?"font-medium text-success":"text-muted-foreground"):"sr-only"} data-ordering-soon={!added&&closed?"":undefined}>{!added?(closed?copy.orderingSoonShort:null):<><Check className="h-4 w-4" aria-hidden="true"/>{copy.addedToCart} · <a href={"/"+market+"/cart"} className="underline underline-offset-4">{copy.viewCart}</a></>}</p>
+  <p role="status" aria-live="polite" className={added||closed?"flex min-h-6 items-center gap-2 text-sm "+(added?"font-medium text-success":"text-muted-foreground"):"sr-only"} data-ordering-soon={!added&&closed?"":undefined}>{!added?(closed?(orderingPaused(market)?copy.orderingPausedShort:copy.orderingSoonShort):null):<><Check className="h-4 w-4" aria-hidden="true"/>{copy.addedToCart} · <a href={"/"+market+"/cart"} className="underline underline-offset-4">{copy.viewCart}</a></>}</p>
   </div>
   <div data-buy-bar="" aria-hidden={!pinned} inert={!pinned} className={"ym-order-bar transition-transform duration-200 md:hidden "+(pinned?"translate-y-0":"translate-y-full")}>
    <div className="mx-auto flex max-w-xl items-center gap-3">

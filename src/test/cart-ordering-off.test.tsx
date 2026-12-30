@@ -7,18 +7,18 @@ import {keepOwnerAccess,ownerAccessToken,OWNER_ACCESS_KEY} from "@/lib/store/own
 // and shows no order button; the order page sends her back to the cart. A signed-in owner gets the order form in test mode.
 const A="11111111-1111-4111-8111-111111111111";
 const rows:PublicListing[]=[{listing_id:A,slug:"glass-jar",title:"برطمانات زجاجية",price_minor:"9000",currency:"SAR",image:null} as PublicListing];
-const state={checkout:false,owner:false};
+const state={checkout:false,owner:false,paused:false};
 vi.mock("@/lib/store/store-catalog",()=>({catalogConfig:{origin:"https://x.supabase.co",key:"pk"},useStoreCatalog:()=>({state:"ready",rows}),byRank:(r:unknown)=>r,loadStoreCatalog:async()=>rows}));
 vi.mock("@/lib/store/catalog-view-client",async(orig)=>({...(await orig<typeof import("@/lib/store/catalog-view-client")>()),useCartRows:()=>({state:"ready",rows,gap:0})}));
 vi.mock("@/lib/store/store-offers",async(orig)=>({...(await orig<typeof import("@/lib/store/store-offers")>()),useStoreOffers:()=>({free_delivery:null,bundles:[]}),useLineOffers:()=>new Map()}));
-vi.mock("@/lib/store/order-client",async(orig)=>({...(await orig<typeof import("@/lib/store/order-client")>()),fetchCheckoutState:async()=>state.checkout}));
+vi.mock("@/lib/store/order-client",async(orig)=>({...(await orig<typeof import("@/lib/store/order-client")>()),fetchCheckoutState:async()=>state.checkout,orderingPaused:()=>state.paused}));
 vi.mock("@/lib/store/owner-session",async(orig)=>({...(await orig<typeof import("@/lib/store/owner-session")>()),fetchOwnerTestMode:async()=>state.owner}));
 vi.mock("@/lib/analytics/analytics",()=>({track:()=>{}}));
 const {ShopCartPage}=await import("@/components/store/ShopCartPage");
 
 const replace=vi.fn();
 beforeEach(()=>{
- state.checkout=false;state.owner=false;replace.mockClear();
+ state.checkout=false;state.owner=false;state.paused=false;replace.mockClear();
  window.localStorage.setItem("yawmiyati.cart.v1.sa",JSON.stringify({lines:[{kind:"item",listing_id:A,slug:"glass-jar",title:"برطمانات زجاجية",image:null,quantity:1}]}));
  Object.defineProperty(window,"location",{configurable:true,value:{...window.location,replace,assign:vi.fn(),pathname:"/sa/cart"}});
 });
@@ -35,6 +35,11 @@ describe("cart and order page while ordering is off",()=>{
   expect(document.body.classList.contains("yawmiyati-order-bar")).toBe(false);
   // The cash-on-delivery line is said once.
   expect(container.querySelectorAll("[data-cod-line]")).toHaveLength(1);
+ });
+ it("a late Taager sync only pauses ordering: the cart says that, not that the store opens soon",async()=>{
+  state.paused=true;const {container}=render(<ShopCartPage market="sa" type="cart"/>);
+  await waitFor(()=>expect(container.querySelector("[data-ordering-soon]")?.textContent).toContain("توقّف استقبال الطلبات مؤقتًا إلى أن نحدّث توفّر المنتجات"));
+  expect(screen.queryByText(/يُفتح قريبًا/)).toBeNull();expect(container.querySelector("[data-continue]")).toBeNull();
  });
  it("nothing is drawn before the answer is known, so no button appears and then disappears",()=>{
   // 25 Dec 2026: not even the lines (the "opens soon" line sits above them and pushed them down when it came late).

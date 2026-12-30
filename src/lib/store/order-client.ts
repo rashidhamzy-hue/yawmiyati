@@ -22,7 +22,9 @@ export type OrderAnswer=OrderOk
  /** `short`: fewer pieces of this product can be ordered now than the order asks for; 0 = none. Nothing was ordered. */
  |{status:"short";slug:string;can:number;closed:ClosedLine[]}
  /** `closed`: every line that cannot be ordered now, so that the page names them and offers to go on without them. */
- |{status:"unavailable";closed:ClosedLine[]}|{status:"checkout_off"}|{status:"try_again"}|{status:"new_attempt"};
+ |{status:"unavailable";closed:ClosedLine[]}
+ /** `why` "sync": only paused, until the next Taager sync says what is in stock (docs/handoff/SAFETY-NET.md). */
+ |{status:"checkout_off";why?:"sync"}|{status:"try_again"}|{status:"new_attempt"};
 
 const int=(v:unknown):v is number=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0;
 const rec=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
@@ -40,11 +42,14 @@ export function parseOrderAnswer(data:unknown):OrderAnswer{
   return {status:"fix_form",field:data["field"],reason:typeof data["reason"]==="string"?data["reason"]:"",other_market:typeof data["other_market"]==="string"&&["sa","ae","om","eg","iq"].includes(data["other_market"])?data["other_market"] as MarketCode:null};
  if(data["status"]==="short"&&typeof data["slug"]==="string"&&data["slug"]&&int(data["can"]))return {status:"short",slug:data["slug"],can:data["can"],closed:closedOf(data["closed"])};
  if(data["status"]==="unavailable")return {status:"unavailable",closed:closedOf(data["closed"])};
- if(data["status"]==="refused"||data["status"]==="checkout_off"||data["status"]==="new_attempt")return {status:data["status"]};
+ if(data["status"]==="checkout_off")return data["why"]==="sync"?{status:"checkout_off",why:"sync"}:{status:"checkout_off"};
+ if(data["status"]==="refused"||data["status"]==="new_attempt")return {status:data["status"]};
  return {status:"try_again"};
 }
 
-const states=new Map<MarketCode,{at:number;on:boolean}>();
+const states=new Map<MarketCode,{at:number;on:boolean;paused:boolean}>();
+/** Ordering is only paused, because the last Taager sync is too old to say what is in stock: another sentence than a store that never opened. */
+export const orderingPaused=(market:MarketCode):boolean=>states.get(market)?.paused===true;
 /** Has the owner switched order submission on for this market? False on any doubt. */
 export async function fetchCheckoutState(market:MarketCode,request:typeof fetch=fetch):Promise<boolean>{
  const {origin,key}=catalogConfig;
@@ -57,7 +62,7 @@ export async function fetchCheckoutState(market:MarketCode,request:typeof fetch=
   const response=await request(new URL("/rest/v1/rpc/order_checkout_state",origin),{method:"POST",headers:{apikey:key,"Content-Type":"application/json"},body:JSON.stringify({p_store:market}),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(8000)});
   const data:unknown=response.ok?await response.json():null;
   const on=rec(data)&&data["market"]===market&&data["checkout"]===true;
-  if(request===fetch)states.set(market,{at:Date.now(),on});
+  if(request===fetch)states.set(market,{at:Date.now(),on,paused:!on&&rec(data)&&data["market"]===market&&data["why"]==="sync"});
   return on;
  }catch{return false;}
 }
@@ -82,6 +87,7 @@ export async function submitCodOrder(r:OrderRequest,request:typeof fetch=fetch):
   const response=await request(new URL("/functions/v1/yawmiyati-order",origin),{method:"POST",headers:{apikey:key,authorization:"Bearer "+(r.ownerToken||key),"Content-Type":"application/json"},body:orderBody(r),cache:"no-store",redirect:"error",signal:AbortSignal.timeout(45000)});
   const answer=parseOrderAnswer(await response.json());
   // The order page later shows this order's status only to the browser that holds its event id (order-status.ts). Not for an owner test order.
+  if(answer.status==="checkout_off")states.set(r.market,{at:Date.now(),on:false,paused:answer.why==="sync"});
   if(answer.status==="ok"&&!answer.test&&typeof window!=="undefined")rememberOrderKey(r.market,answer.order_number,answer.event_id);
   return answer;
  }catch{return {status:"try_again"};}

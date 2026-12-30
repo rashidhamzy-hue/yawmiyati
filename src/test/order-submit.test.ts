@@ -57,6 +57,10 @@ const body=(over:Record<string,unknown>={})=>({market:"sa",event_id:"aaaaaaaa-aa
  expected_total_minor:16000+4000+2800,attribution:{first:{source:"instagram",medium:"paid",campaign:"launch",click_ids:{fbclid:"abc"}},last:{source:"facebook",medium:"paid",campaign:"winter-kitchen",click_ids:{fbclid:"xyz"}}},...over});
 
 describe("COD order submission, end to end against the fixture connector (FIXTURE-ONLY)",()=>{
+ it("says that ordering is only paused when the last Taager sync is too old, and still does nothing",async()=>{
+  const w=world(),rpc=w.deps.rpc;w.deps.rpc=async(fn,a:any)=>fn==="order_checkout_state"?{market:a.p_store,checkout:false,why:"sync"}:rpc(fn,a);
+  expect(await submitOrder(body(),w.deps)).toEqual({http:403,body:{status:"checkout_off",why:"sync"}});expect(w.connector.calls).toBe(0);expect(w.orders.size).toBe(0);
+ });
  it("does nothing while order submission is switched off: no pricing, no order, nothing sent",async()=>{
   const w=world({checkout:false});
   const r=await submitOrder(body(),w.deps);

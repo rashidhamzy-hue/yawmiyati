@@ -9,7 +9,7 @@ import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
 import {countryName,marketGreeting,nextContext,startingQuestions,type AssistantLink,type AssistantMessage} from "@/lib/store/shop-assistant";
 import {converse,hiddenNumbers,NEW_CONVERSATION,type Conversation} from "@/lib/store/assistant-conversation";
 import {lookupOrder} from "@/lib/store/order-lookup";
-import {fetchCheckoutState} from "@/lib/store/order-client";
+import {fetchCheckoutState,orderingPaused} from "@/lib/store/order-client";
 import {assistantCopy} from "@/lib/store/assistant-copy";
 import {customerFormOn,sendMessage} from "@/lib/store/customer-message";
 import {CustomerMessageForm} from "./CustomerMessageForm";
@@ -137,7 +137,7 @@ export function ShoppingAssistant({market,products,productPage}:{market:MarketCo
   const turn=await converse(question,market,before,{products,freeDeliveryMinor:offers.free_delivery?.threshold_minor??null,page:onPage,listed:listed.map(s=>s.name),
    read:async q=>{if(previewCatalogActive())return {rows:[],stocked:false};const v=await readCatalogView(market,"assistant",{q},{kept:true});return {rows:v.rows,stocked:v.stocked};},
    related:async slug=>products.length?products:previewCatalogActive()?[]:(await readCatalogView(market,"related",{slug},{kept:true})).rows,
-   lookup:f=>lookupOrder(market,f),send:(id,topic,m)=>sendMessage(market,id,topic,m),formOn:customerFormOn,ordering:()=>fetchCheckoutState(market),now:()=>Date.now(),id:()=>crypto.randomUUID()});
+   lookup:f=>lookupOrder(market,f),send:(id,topic,m)=>sendMessage(market,id,topic,m),formOn:customerFormOn,ordering:()=>fetchCheckoutState(market),paused:()=>orderingPaused(market),now:()=>Date.now(),id:()=>crypto.randomUUID()});
   if(controller.signal.aborted){
    // A case that was opened is remembered even when the sheet was closed meanwhile, so asking again does not open another.
    if(turn.support)conversation.current=turn.conversation;
