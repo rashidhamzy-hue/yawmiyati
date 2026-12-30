@@ -1,10 +1,12 @@
 import {afterEach,beforeEach,describe,expect,it,vi} from "vitest";
 import {cleanup,fireEvent,render,waitFor} from "@testing-library/react";
+import {renderToString} from "react-dom/server";
+import {resetTakesOrders,takesOrders} from "@/lib/store/takes-orders";
 import type {PublicDetail,PublicProductPage} from "@/lib/store/public-catalog";
 import type {OrderAnswer,OrderRequest} from "@/lib/store/order-client";
 import type {MarketCode} from "@/lib/store/markets";
 
-// The one-step order (28 Dec 2026, docs/handoff/ONE-STEP-ORDER.md): the form on the product page, behind a switch that is off.
+// The one-step order (28 Dec 2026, docs/handoff/ONE-STEP-ORDER.md): the form on the product page, behind a switch per store.
 const A="11111111-1111-4111-8111-111111111111",B="22222222-2222-4222-8222-222222222222",MARKETS:MarketCode[]=["sa","ae","om","eg","iq"];
 const flag=vi.hoisted(()=>({on:true,checkout:true,owner:false}));
 const sent:OrderRequest[]=[],answers:OrderAnswer[]=[],events:[string,Record<string,unknown>][]=[],held:unknown[]=[];
@@ -53,10 +55,31 @@ describe("the switch",()=>{
   for(const s of ["[data-order-form]","[data-one-step-order]","[data-first-screen-cod]","[data-near-video]"])expect(c.querySelector(s)).toBeNull();
   expect(c.querySelectorAll("[data-order-now]")).toHaveLength(1);expect(c.textContent).toContain(customerServiceCopy.sa.paymentHeadingCash);
  });
- it("on, but the store takes no orders: today's buttons, no form",async()=>{
-  flag.checkout=false;const {container:c}=render(<ProductPageView page={page} detail={detail("sa")} market="sa"/>);
+ // Closed, or paused by a late sync: nobody may see that the switch is on. Letter for letter the same page, in the first HTML and after the store has answered.
+ it.each(["sa","ae"] as const)("%s: on, but the store takes no orders: the same page as with the switch off, from the first moment",async m=>{
+  flag.checkout=false;
+  const seen=async(on:boolean,p:PublicProductPage)=>{flag.on=on;const view=<ProductPageView page={p} detail={detail(m)} market={m}/>,first=renderToString(view),{container:c,unmount}=render(view);
+   await waitFor(()=>expect(c.querySelector("[data-door-total]")).not.toBeNull());await new Promise(r=>setTimeout(r,60));const after=c.innerHTML;unmount();return {first,after:after.replace(/[«:]r\w+[»:]/g,"id")};};
+  for(const p of [page,{...page,quantity_offers:[{quantity:2,price_minor:15000}]}]){
+   const off=await seen(false,p),on=await seen(true,p);expect(on.first).toBe(off.first);expect(on.after).toBe(off.after);
+   for(const html of [on.first,on.after]){expect(html).toContain("data-order-now");expect(html).toContain("data-add-to-cart");expect(html).not.toMatch(/data-form-space|data-order-form|data-first-screen-cod/);}
+  }
+ });
+ it("the server knows the store is open: the form's place is there from the first moment, so nothing jumps",()=>{
+  const html=renderToString(<ProductPageView page={page} detail={detail("sa")} market="sa" takesOrders/>);expect(html).toContain("data-form-space");expect(html).not.toContain("data-order-now");
+ });
+ it("the server's answer is old and the store is closed by now: the ordinary page, whole",async()=>{
+  flag.checkout=false;const {container:c}=render(<ProductPageView page={page} detail={detail("sa")} market="sa" takesOrders/>);
   await waitFor(()=>expect(c.querySelector("[data-order-now]")).not.toBeNull());
-  expect(c.querySelector("[data-order-form]")).toBeNull();expect(c.querySelectorAll("[data-door-total]")).toHaveLength(1);expect(c.querySelector("[data-add-to-cart]")).not.toBeNull();
+  for(const s of ["[data-order-form]","[data-form-space]","[data-first-screen-cod]"])expect(c.querySelector(s)).toBeNull();
+  expect(c.querySelectorAll("[data-door-total]")).toHaveLength(1);expect(c.querySelector("[data-fact=payment]")).not.toBeNull();
+ });
+ it("the server asks once for many visitors, and any doubt is no",async()=>{
+  let n=0;const answer=(body:unknown,status=200)=>(async()=>{n++;return new Response(JSON.stringify(body),{status});}) as unknown as typeof fetch;
+  resetTakesOrders();expect(await Promise.all([1,2,3].map(()=>takesOrders("sa",answer({market:"sa",checkout:true}))))).toEqual([true,true,true]);expect(n).toBe(1);
+  expect(await takesOrders("ae",answer({market:"ae",checkout:false,why:"sync"}))).toBe(false);
+  for(const bad of [answer({market:"sa",checkout:true}),answer({},500),(async()=>{throw Error("down");}) as unknown as typeof fetch]){resetTakesOrders();expect(await takesOrders("ae",bad)).toBe(false);}
+  const t=Date.now();resetTakesOrders();expect(await takesOrders("sa",((_:unknown,i?:RequestInit)=>new Promise((_r,no)=>i?.signal?.addEventListener("abort",()=>no(Error("slow"))))) as typeof fetch)).toBe(false);expect(Date.now()-t).toBeLessThan(1500);
  });
 });
 
