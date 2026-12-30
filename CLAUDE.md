@@ -1,4 +1,4 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 30 Dec 2026, session 25)
+# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 30 Dec 2026, session 26)
 
 Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
 `yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
@@ -131,7 +131,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 - **Four picture steps (owner, 29 Dec 2026, `docs/handoff/PICTURES-FOR-GOOD.md`)**: every product goes through them by itself and stops at the first that works: (1) a clean Taager photo or video frame; (2) free
   cleaning; (3) an AI tool only when the background alone is the problem (it costs money: the owner's yes); (4) Taager's best honest photo, sold with `not_featured` and reason `weak_main_picture`: never featured,
   never first in a list, never in an ad. Out only when no photo honestly shows what arrives, or for another rule. Never draw, add, remove or change any part of the product.
-  Tools: `scripts/prep/picture-ladder.py`, `brain_restore_pictures(store, items)`.
+  Tools: `scripts/prep/picture-ladder.py`, `brain_restore_pictures(store, items)`. Applied 30 Dec 2026 (`SESSION-26.md`). After products come back run `brain_daily_rerun(store)`: until then their old quantity prices show.
 - **Galleries, sections, page figures** (11 Dec, session 13b): a session records the gallery it looked at
   (`extras.gallery_ok`), the section it confirmed (`section_ok`) and figures read on the supplier's photos
   (`figures_ok`). `store_integrity_check(store)` and the nightly step `integrity` must show 0: no gallery or section
@@ -286,7 +286,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database`; before one goes to the real database, run it on a practice copy made like the live store (`scripts/local-db/like-live.sql`) |
-| Latest session handoffs | **`docs/handoff/SESSION-25.md`** (the six pieces on main, everything still open), `SESSION-24.md` (833 live, first full sync), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
+| Latest session handoffs | **`docs/handoff/SESSION-26.md`** (the pictures applied, what came back), `SESSION-25.md` (the six pieces on main, everything still open), `SESSION-24.md` (833 live, first full sync), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
 | Orders by product (owner report) | `brain_order_report(store, days)`, `/admin` → "Orders by product" |
 | Ads: Pixel and Conversions API | `src/lib/analytics/`; the Pixel ID is public, the access token (`META_CAPI_TOKEN`) is a Cloudflare secret, never in the repo |
 | Section page sort, on-offer filter, paging | `src/lib/store/section-browse.ts`, `src/components/store/ApprovedCategoryProductGrid.tsx` |
