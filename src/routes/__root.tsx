@@ -17,6 +17,7 @@ import {AnalyticsRoot} from "@/components/analytics/AnalyticsRoot";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 import { captureError } from "@/lib/monitoring/sentry-client";
 import { CONSENT_PRECHECK_SCRIPT } from "@/lib/analytics/analytics";
+import { EARLY_TAP_SCRIPT } from "@/lib/store/early-tap";
 import { COUNTRY_SLOT_PRECHECK_SCRIPT } from "@/lib/store/visitor-country";
 import {chromeCopy,marketFromPath} from "@/lib/store/chrome-copy";
 import {pageCopy} from "@/lib/store/page-copy";
@@ -94,7 +95,7 @@ export const Route = createRootRoute({
       { name: "twitter:card", content: "summary_large_image" },
       
     ],
-    scripts: [...(MOVE_SCRIPT ? [{ children: MOVE_SCRIPT }] : []), { children: CONSENT_PRECHECK_SCRIPT }, { children: COUNTRY_SLOT_PRECHECK_SCRIPT }],
+    scripts: [...(MOVE_SCRIPT ? [{ children: MOVE_SCRIPT }] : []), { children: EARLY_TAP_SCRIPT }, { children: CONSENT_PRECHECK_SCRIPT }, { children: COUNTRY_SLOT_PRECHECK_SCRIPT }],
     links: [
       // The stylesheet is written into the page itself by the server (src/lib/inline-css.ts), so the first paint does not
       // wait for a second request. Only the development server, which has no such step, links the file.

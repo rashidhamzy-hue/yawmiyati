@@ -1,5 +1,6 @@
 import {useEffect,useId,useRef,useState,type FormEvent} from "react";
 import {Check,Mail} from "lucide-react";
+import {newEventId} from "@/lib/analytics/ads-event";
 import type {MarketCode} from "@/lib/store/markets";
 import {messageCopy} from "@/lib/store/message-copy";
 import {prepareRobotCheck} from "@/lib/store/robot-check";
@@ -25,7 +26,7 @@ export function CustomerMessageForm({market,topic,folded=false,heading=false,sen
   if(state==="sending")return;
   const found=wrongFields(market,draft);setWrong(found);
   if(found.length){setState("idle");refs[found[0]!].current?.focus();return;}
-  draftId.current||=crypto.randomUUID();
+  draftId.current||=newEventId();
   setState("sending");
   const answer=await send(market,draftId.current,topic,draft);
   if(answer.state==="invalid"){setWrong([answer.field]);setState("idle");refs[answer.field].current?.focus();return;}

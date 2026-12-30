@@ -82,7 +82,9 @@ try {
   await clean.page.goto(`https://${OLD}/sa/order/SA-1000001`);
   same("moved: an old order link", clean.page.url(), `https://${NEW}/sa/order/SA-1000001`);
   // The cart comes along, once, and the address is clean.
-  await came.page.goto(`https://${OLD}/sa/cart?utm_source=x#top`, { waitUntil: "commit" }); await came.page.waitForURL(`https://${NEW}/**`, { timeout: 15000 }); await came.page.waitForTimeout(1200);
+  // The small page in between replaces itself at once, so it is not waited for: what counts is where she arrives (30 Dec 2026, one run in CI waited 30 seconds for it).
+  const left = came.page.goto(`https://${OLD}/sa/cart?utm_source=x#top`, { waitUntil: "commit" }).catch(() => null);
+  await came.page.waitForURL(`https://${NEW}/**`, { timeout: 30000 }); await left; await came.page.waitForTimeout(1200);
   same("moved: where she ends", came.page.url(), `https://${NEW}/sa/cart?utm_source=x#top`);
   same("moved: her cart", await came.page.evaluate(() => localStorage.getItem("yawmiyati.cart.v1.sa")).then((v) => JSON.parse(v ?? "{}").lines?.[0]?.quantity), 2);
   if (!(await came.page.locator("main").innerText()).includes(row.title.slice(0, 12))) bad("moved", "the cart page does not show her product");
