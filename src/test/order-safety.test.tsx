@@ -127,7 +127,7 @@ describe("the owner's side",()=>{
   const {OwnerOrderSafety}=await import("@/components/owner/OwnerOrderSafety");const set=vi.fn(async()=>true);
   const s={decide_unanswered:false,remind_hours:6,decide_hours:24,robot_orders:false,robot_messages:false,robot_site_key:null as string|null,judge_orders:20,refused_share:35,false_share:40,rules:[{key:"a",what:"Some limit",value:1,low:1,high:2}],week:{orders:0,held:0,refused:0,robot_ok:0,robot_failed:0,robot_missing:0,robot_down:0}};
   render(<OwnerOrderSafety pages={{orderSafety:async()=>({...s}),setOrderSafety:set} as never}/>);await openCard("protection");await screen.findByText(/Exact limits/);
-  expect(screen.getAllByRole("button",{name:"Switch on"})).toHaveLength(1);fireEvent.click(screen.getByRole("button",{name:"Switch on"}));await waitFor(()=>expect(set).toHaveBeenCalledWith("decide_unanswered","true"));
+  expect(document.body.textContent).toContain("Nothing is cancelled by itself");expect(screen.getAllByRole("button",{name:"Switch on"})).toHaveLength(1);fireEvent.click(screen.getByRole("button",{name:"Switch on"}));await waitFor(()=>expect(set).toHaveBeenCalledWith("decide_unanswered","true"));
   s.robot_site_key="0x4AAAAAAAkey";fireEvent.change(screen.getByLabelText(/site key/),{target:{value:" 0x4AAAAAAAkey "}});await waitFor(()=>expect(screen.getByRole("button",{name:"Save key"})).toBeEnabled());fireEvent.click(screen.getByRole("button",{name:"Save key"}));
   await waitFor(()=>expect(set).toHaveBeenCalledWith("robot_site_key","0x4AAAAAAAkey"));await waitFor(()=>expect(screen.getAllByRole("button",{name:"Switch on"})).toHaveLength(3));
  });

@@ -24,7 +24,7 @@ export function OwnerOrderSafety({ pages }: { pages: OwnerPages }) {
       : `Unusual orders wait for you. Robot check: ${s.robot_orders ? "on" : "off"}.${w.orders ? ` This week: ${w.orders} checked, ${w.held} held, ${w.refused} refused.` : ""}`}
     main={!s.robot_orders && s.robot_site_key ? { label: "Switch on the robot check", disabled: busy, onClick: () => void set("robot_orders", "true", "Robot check on ordering: on.") } : null}><div data-order-safety="">
     <ul className="mt-1 divide-y">
-      {row("decide_unanswered", "Decide waiting orders for me", s.decide_unanswered, true, `After ${s.remind_hours} hours you get a reminder. On: after ${s.decide_hours} hours an unusual order goes to Taager, who calls first, and one that looks false or repeated is cancelled. Off: it waits for you.`)}
+      {row("decide_unanswered", "Send unusual orders to Taager for me", s.decide_unanswered, true, `You get a reminder after ${s.remind_hours} hours and then every day. On: after ${s.decide_hours} hours an order that is only unusual goes to Taager, who calls first. One that looks false or repeated waits for you. Nothing is cancelled by itself.`)}
       {row("robot_orders", "Robot check on ordering", s.robot_orders, !!s.robot_site_key, s.robot_site_key ? "Invisible to customers. If Cloudflare does not answer, orders still pass." : "Needs Cloudflare's site key below.")}
       {s.safe_copy !== undefined && row("safe_copy", "Safe copy of each order", s.safe_copy, true, `Keeps name, phone and address encrypted until the order site has the order, 7 days at most, only to send it again. Kept now: ${s.safe_copies ?? 0}.`)}
       {row("robot_messages", "Robot check on customer messages", s.robot_messages, !!s.robot_site_key, "The same check on the message form.")}

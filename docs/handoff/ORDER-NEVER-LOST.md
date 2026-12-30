@@ -77,6 +77,15 @@ The server answers with every line that cannot be ordered now and which product 
 piece left says the same. The order page names them and offers "remove and continue"; what she typed stays, the new total is shown, and only her next press sends the order. A
 pair of which the second product is closed becomes the first product alone. What the page itself already knows to be closed is said the same way before she sends, on the cart too.
 
+## 6. A shared connection, and orders that wait
+
+One internet address can be a whole mobile network. So the connection and the kind of phone never count towards a refusal, not even beside a failed robot check: such an order is
+sent, or it waits for the owner. What was typed (a joke name on a made-up number) and two refused parcels in 90 days still refuse. The door of the order function counts presses per
+phone number; per address it has only a ceiling against a program that keeps the server busy (`callLimit`, `caller.ts`).
+
+No waiting order is cancelled by itself any more. The owner is reminded after some hours and then once a day, one message for all, until each is decided. The owner's own rule only
+sends orders on that are merely unusual. Proof: `docs/shared-connection-test.sql` (twelve days, every ten minutes) and part 4b of `scripts/order-never-lost-sim.ts` (200 orders behind one address).
+
 ## 9. Undo
 
 One file for each step in `docs/handoff/undo/` (newest first). `scripts/local-db/undo-test.sh` applies every undo and then the migrations again, and compares every function, table, right,

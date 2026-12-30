@@ -15,7 +15,7 @@ import { BRAND_ORIGIN, BRAND_WWW_HOST } from "../_shared/brand.ts";
 import { sealingKey } from "../_shared/crypto/sealed.ts";
 import { vaultWoo } from "../_shared/woo-credentials.ts";
 import type { Market } from "../_shared/brain/markets.ts";
-import { callerAddress } from "../_shared/order/caller.ts";
+import { callLimit, callerAddress } from "../_shared/order/caller.ts";
 import { submitOrder } from "../_shared/order/submit.ts";
 import { lookupOrderStatus } from "../_shared/order/status-lookup.ts";
 import { wooConnector } from "../_shared/order/woo-order.ts";
@@ -25,14 +25,7 @@ declare const EdgeRuntime: { waitUntil(work: Promise<unknown>): void } | undefin
 const later = typeof EdgeRuntime === "undefined" ? undefined : (work: Promise<unknown>) => EdgeRuntime.waitUntil(work);
 const DEFAULT_ORIGINS = [BRAND_ORIGIN, "https://" + BRAND_WWW_HOST, "https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev"];
 const MAX_BODY = 8000;
-const hits = new Map<string, number[]>();
-/** At most 6 attempts a minute per caller, counted in memory only. */
-function allowed(caller: string, now = Date.now()) {
-  const recent = (hits.get(caller) ?? []).filter((t) => now - t < 60_000);
-  recent.push(now); hits.set(caller, recent);
-  if (hits.size > 5000) hits.clear();
-  return recent.length <= 6;
-}
+const allowed = callLimit();
 
 Deno.serve(async (req) => {
   const origins = (Deno.env.get("YAWMIYATI_ALLOWED_ORIGINS") ?? "").split(",").map((s) => s.trim()).filter(Boolean);
@@ -49,8 +42,8 @@ Deno.serve(async (req) => {
   const url = Deno.env.get("SUPABASE_URL"), service = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY"), key = Deno.env.get("BLACKLIST_HASH_KEY") ?? "";
   if (!url || !service) return json({ status: "try_again", reason: "not_configured" }, 503);
   const address = callerAddress(req.headers);
-  const caller = address + "|" + (req.headers.get("user-agent") ?? "").slice(0, 200);
-  if (!allowed(caller)) return json({ status: "try_again", reason: "rate_limited" }, 429);
+  const device = req.headers.get("user-agent") ?? "", caller = address + "|" + device.slice(0, 200);
+  if (!allowed(input, address, device)) return json({ status: "try_again", reason: "rate_limited" }, 429);
   const rpc = async (fn: string, args: Record<string, unknown>) => {
     const r = await fetch(new URL("/rest/v1/rpc/" + fn, url), { method: "POST", redirect: "error", signal: AbortSignal.timeout(10000),
       headers: { apikey: service, authorization: "Bearer " + service, "content-type": "application/json" }, body: JSON.stringify(args) });
