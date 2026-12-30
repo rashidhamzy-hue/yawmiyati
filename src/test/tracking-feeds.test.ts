@@ -1,0 +1,60 @@
+import {describe,expect,it,vi} from "vitest";
+vi.mock("@/lib/analytics/ads-switch",()=>({ADS_LIVE:true,ADS_HASHED_CONTACT:false}));
+import {handleSeoRequest} from "@/lib/seo/endpoints";
+import {snapEventFor} from "@/lib/analytics/snap-events";
+import {metaEventFor} from "@/lib/analytics/meta-events";
+import {tiktokEventFor,tiktokProperties} from "@/lib/analytics/tiktok-events";
+import {ga4EventFor} from "@/lib/analytics/ga4-events";
+import {listingShown,shownMinor} from "@/lib/store/delivered-prices";
+import {markets,type MarketCode} from "@/lib/store/markets";
+import type {PublicListing} from "@/lib/store/public-catalog";
+import type {StoreBundle} from "@/lib/store/store-offers";
+
+const IMG="11111111-2222-3333-4444-555555555555.jpg",ID="00000000-0000-4000-8000-000000000001",STORES:MarketCode[]=["sa","ae","om","eg","iq"];
+const row=(m:MarketCode,n:number,x:Partial<PublicListing>={})=>({listing_id:"L"+n,slug:`item-${n}-${m}`,title:"منتج "+n,market:m,currency:markets[m].currency,price_minor:String(n*10**(markets[m].minorDigits+1)),image:IMG,quantity_offers:[],approved_category_slugs:["kitchen"],...x}) as unknown as PublicListing;
+const rowsOf=(m:MarketCode)=>[row(m,3),row(m,5),row(m,7,{image:null} as unknown as Partial<PublicListing>),row(m,9,{sale:{ends_at:"2027-02-01T00:00:00.000Z",list_price_minor:String(11*10**(markets[m].minorDigits+1))}} as unknown as Partial<PublicListing>)];
+const set=(m:MarketCode,x:Partial<StoreBundle>={}):StoreBundle=>({id:"B1",slug:"kitchen-set-"+m,title:"طقم المطبخ",price_minor:7*10**(markets[m].minorDigits+1),items:[{listing_id:"L3",quantity:1},{listing_id:"L5",quantity:1}],...x});
+const ON={feed_google:true,feed_snapchat:true,feed_tiktok:true},OFF={feed_google:false,feed_snapchat:false,feed_tiktok:false};
+const get=(path:string,on:typeof ON|null|(()=>never)=ON,sets:(m:MarketCode)=>StoreBundle[]=m=>[set(m)])=>handleSeoRequest(new Request("https://yawmiyati.shop"+path),async m=>rowsOf(m),async()=>[],async()=>null,typeof on==="function"?async()=>on():async()=>on,async m=>sets(m)) as Promise<Response>;
+const items=(xml:string)=>[...xml.matchAll(/<item>(.*?)<\/item>/gs)].map(m=>{const g=(t:string)=>new RegExp(`<${t}>(.*?)</${t}>`).exec(m[1]!)?.[1];return {id:g("g:id")!,price:g("g:price")!,sale:g("g:sale_price"),link:g("link")!,stock:g("g:availability")!};});
+const PLATFORMS=["google","snapchat","tiktok","meta"] as const;
+/** The product ids each platform is sent for one shop event. */
+const eventIds=(event:string,props:Record<string,unknown>)=>({snapchat:snapEventFor(event,props,ID)!.params.content_ids,meta:metaEventFor(event,props,ID)!.params.content_ids,
+ tiktok:tiktokProperties(tiktokEventFor(event,props,ID)!.params).contents!.map(c=>c.content_id),google:ga4EventFor(event,props,ID,"https://yawmiyati.shop/"+String(props["market"]))!.params.items!.map(i=>i.item_id)});
+
+describe("the product feeds and the events speak of the same products",()=>{
+ it.each(STORES)("%s: every feed's ids are exactly the ids the four events send, sets included",async m=>{
+  for(const p of PLATFORMS){
+   const list=items(await (await get(`/feeds/${p}-${m}.xml`)).text()),ids=list.map(i=>i.id);
+   expect(ids).toEqual([`item-3-${m}`,`item-5-${m}`,`item-9-${m}`,"kitchen-set-"+m]);
+   for(const id of ids){
+    const value_minor="1000";
+    expect(eventIds("product_viewed",{market:m,slug:id,value_minor})[p]).toEqual([id]);expect(eventIds("add_to_cart",{market:m,slug:id,value_minor,quantity:1})[p]).toEqual([id]);
+   }
+   expect(eventIds("checkout_viewed",{market:m,slugs:ids,value_minor:"1000",quantity:4})[p]).toEqual(ids);expect(eventIds("order_submitted",{market:m,slugs:ids,value_minor:"1000",quantity:4,order_number:m.toUpperCase()+"-1000001"})[p]).toEqual(ids);
+  }
+ });
+ it.each(STORES)("%s: the price is the one the shopper sees, the link is the store's own page, everything is in stock",async m=>{
+  const shown=(minor:string|number|bigint)=>Number(minor)/10**markets[m].minorDigits,rows=rowsOf(m);
+  for(const p of PLATFORMS)for(const i of items(await (await get(`/feeds/${p}-${m}.xml`)).text())){
+   const r=rows.find(x=>x.slug===i.id),[amount,currency]=(i.sale??i.price).split(" ");
+   expect(Number(amount)).toBe(r?shown(listingShown(r)):shown(shownMinor(m,set(m).price_minor)));expect(currency).toBe(markets[m].currency);expect(i.stock).toBe("in_stock");
+   expect(i.link).toBe(`https://yawmiyati.shop/${m}/${r?"p":"set"}/${i.id}`);
+  }
+ });
+ it("a set leaves the feed with any product in it, and a product without its own picture never enters",async()=>{
+  const ids=async(b:StoreBundle)=>items(await (await get("/feeds/tiktok-sa.xml",ON,()=>[b])).text()).map(i=>i.id);
+  expect(await ids(set("sa",{items:[{listing_id:"L3",quantity:1},{listing_id:"GONE",quantity:1}]}))).not.toContain("kitchen-set-sa");
+  expect(await ids(set("sa",{price_minor:99_000_000}))).not.toContain("kitchen-set-sa");expect(await ids(set("sa"))).not.toContain("item-7-sa");
+ });
+});
+describe("the owner's feed switches",()=>{
+ it("off: the file is not there; unreadable: try again later; Meta's own feed is not affected",async()=>{
+  for(const p of ["google","snapchat","tiktok"]){
+   const off=await get(`/feeds/${p}-sa.xml`,OFF);expect(off.status).toBe(404);expect(off.headers.get("cache-control")).toBe("no-store");expect(await off.text()).not.toContain("<rss");
+   for(const x of [null,()=>{throw Error("down");}] as const){const r=await get(`/feeds/${p}-sa.xml`,x);expect(r.status).toBe(503);expect(r.headers.get("retry-after")).toBe("300");}
+  }
+  expect((await get("/feeds/snapchat-sa.xml",{...OFF,feed_snapchat:true})).status).toBe(200);expect((await get("/feeds/tiktok-sa.xml",{...OFF,feed_snapchat:true})).status).toBe(404);
+  expect((await get("/feeds/meta-sa.xml",OFF)).status).toBe(200);
+ });
+});

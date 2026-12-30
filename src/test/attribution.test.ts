@@ -1,5 +1,5 @@
 import {beforeEach,describe,expect,it} from "vitest";
-import {attributionProps,captureAttribution,fbcFrom,getAttribution,parseTouch,persistAttributionAfterConsent} from "@/lib/analytics/attribution";
+import {attributionProps,captureAttribution,clickId,consentAnswer,fbcFrom,getAttribution,keptClickIds,parseTouch,persistAttributionAfterConsent} from "@/lib/analytics/attribution";
 
 beforeEach(()=>{localStorage.clear();sessionStorage.clear();});
 describe("ad attribution",()=>{
@@ -26,6 +26,14 @@ describe("ad attribution",()=>{
   expect(attributionProps(a)).toMatchObject({ym_first_source:"tiktok",ym_last_campaign:"b"});
   localStorage.setItem("yawmiyati.consent.v1","granted");persistAttributionAfterConsent();
   expect(JSON.parse(localStorage.getItem("ym.attr.first.v1")!).source).toBe("tiktok");
+ });
+ it("every platform's click id is kept for 30 days on its own, also when a later visit came from somewhere else",()=>{
+  const day=86_400_000,now=Date.now();localStorage.setItem("yawmiyati.consent.v1","granted");
+  captureAttribution("https://yawmiyati.shop/sa?utm_source=snapchat&utm_medium=paid&ScCid=fake-snap-0001","");captureAttribution("https://yawmiyati.shop/sa?gclid=fake-google-01","");captureAttribution("https://yawmiyati.shop/sa?wbraid=fake-wbraid-01","");captureAttribution("https://yawmiyati.shop/sa?ttclid=short","");
+  captureAttribution("https://yawmiyati.shop/sa","https://www.instagram.com/");
+  expect(keptClickIds()).toEqual({sccid:"fake-snap-0001",gclid:"fake-google-01",wbraid:"fake-wbraid-01"});expect(clickId("sccid")).toBe("fake-snap-0001");expect(clickId("ttclid")).toBeUndefined();
+  expect(keptClickIds(now+29*day)).toHaveProperty("sccid");expect(keptClickIds(now+31*day)).toEqual({});
+  localStorage.setItem("yawmiyati.consent.v1","denied");expect(keptClickIds()).toEqual({});expect(consentAnswer()).toBe("denied");
  });
  it("strips unsafe characters from tags",()=>{
   expect(parseTouch("https://yawmiyati.shop/sa?utm_source=%3Cscript%3Ex","")!.source).toBe("scriptx");

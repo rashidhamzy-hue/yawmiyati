@@ -124,11 +124,13 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
     const profit = l.cost_minor === null || l.cost_minor <= 0 ? null : netPerDelivered(l.price_minor, inputs, m, rate);
     const bps = profit === null ? null : marginBps(profit, l.price_minor);
     if (profit === null) flags.add("no_supplier_cost");
-    const band = l.not_featured ? MARGIN_LIMITS : MARGIN_BAND;
+    // Smart pricing (pricing/smart.ts): profit is judged per order, so a product alone only has to keep 12.5% and never lose.
+    const band = l.not_featured || m.smart ? MARGIN_LIMITS : MARGIN_BAND;
     if (bps !== null && bps < band.minBps) flags.add("margin_below_band");
     if (bps !== null && bps > band.maxBps) { if (l.band_exception) notes.push("margin above 50% with an approved reason (low-cost item)"); else flags.add("margin_above_band"); }
     const level: ProfitLevel = l.profit_level === "flexible" ? "flexible" : "normal";
-    if (profit !== null && profit < floorMinor(m, level)) flags.add("profit_under_floor");
+    // Smart pricing asks the floor of the order, never of one product (SMART-PRICING.md); with its switch off the product keeps its own level's floor.
+    if (profit !== null && profit < (m.smart ? 0 : floorMinor(m, level))) flags.add("profit_under_floor");
     if (l.floor_minor !== null && l.price_minor < l.floor_minor) flags.add("under_taager_minimum");
     if (l.max_minor !== null && l.max_minor > 0 && l.price_minor > l.max_minor) flags.add("above_taager_maximum");
     if (profit !== null && freeLoses(profit, l.price_minor)) flags.add("free_delivery_loses");
@@ -142,7 +144,9 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
       const dearer = cheapest !== null && door > cheapest.door_minor;
       // No shop evidence: the daily loop keeps a price that still earns the floor (it never drifts to Taager's default).
       const acts = r.action !== "keep" && (evidence.length > 0 || r.action === "pause" || r.forced === true);
-      if (acts && dearer && r.decision.state === "priced" && (r.decision.customer_total_minor ?? door) < door) flags.add("dearer_than_cheapest");
+      // One night moves a price by at most 5%: a price on its way is right, not due for a change.
+      if (m.smart && r.action === "change") notes.push("on its way, at most 5% a night: " + r.reason);
+      else if (acts && dearer && r.decision.state === "priced" && (r.decision.customer_total_minor ?? door) < door) flags.add("dearer_than_cheapest");
       // The owner's 40% limit (22 Dec 2026): without an exact shop price the nightly rules do not raise past 40% over the
       // supplier's minimum (brain_reprice_apply_rules), so a price held there is right, not due for a change.
       else if (acts && r.action === "change" && r.decision.competitor_basis !== "exact" && (l.floor_minor ?? 0) > 0
@@ -151,7 +155,7 @@ export function auditPrices(input: AuditInput, m: MarketFacts, now: number): Aud
       else if (acts) { flags.add("rule_wants_another_price"); notes.push(r.reason); }
       if (dearer && !flags.has("dearer_than_cheapest")) {
         const d = r.decision;
-        dearerBecause = l.not_featured ? "not featured: listed at the lowest price that earns the floor, although a shop is cheaper" : l.floor_minor !== null && cheapest!.price_minor <= l.floor_minor ? "the seller is at or under Taager's minimum price, which we may not go under"
+        dearerBecause = m.smart ? (d.state === "priced" ? "on its way to the shops' price, or held by an approved price" : "no price is allowed any more: it leaves the store") : l.not_featured ? "not featured: listed at the lowest price that earns the floor, although a shop is cheaper" : l.floor_minor !== null && cheapest!.price_minor <= l.floor_minor ? "the seller is at or under Taager's minimum price, which we may not go under"
           : d.state === "priced" && d.notes.some((n) => n.includes("held just under")) ? "the cheapest seller cannot be beaten inside the band, so the price holds just under what shops usually charge"
           : d.state === "priced" && d.price_minor! >= l.price_minor ? "already the lowest price that keeps the 15% margin, the floor and Taager's minimum"
           : "within 4% of the rule's price (prices are not moved for less)";

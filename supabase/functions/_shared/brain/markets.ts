@@ -23,6 +23,10 @@ export type MarketFacts = {
   perUsd: number;
   /** The dollar rate the owner reads (reporting_rates). Never used for a price or a floor. */
   reportPerUsd?: number;
+  /** Smart pricing is on in this store (table store_smart_pricing; docs/handoff/SMART-PRICING.md). Absent = off, the older rules. */
+  smart?: boolean;
+  /** What Taager really pays us for a dollar, once the owner marked it as proven. Until then dollars are counted at `reportPerUsd`. */
+  payoutPerUsd?: number;
   /** Least profit per delivered order in US dollars when the market sets its own (Saudi: 5, owner, 3 Dec 2026); absent = the general floor. */
   marginFloorUsd?: number;
   /** Since 29 Nov 2026 every store is written in the same standard Arabic (docs/ARABIC-STYLE.md); kept as a field because store-facts JSON and prompts carry it. */
@@ -90,6 +94,13 @@ export function minorToUsd(minor: number, m: MarketFacts): number {
 }
 /** Dollars for the owner's eyes: at the reporting rate when it is known. */
 export const minorToReportUsd = (minor: number, m: MarketFacts): number => minorToUsd(minor, reported(m, m.reportPerUsd));
+/** The reporting rates of 28 Dec 2026, only for when the table cannot be read. The currencies tied to the dollar have one rate. */
+const REPORT_PER_USD: Record<Market, number> = { sa: 3.75, ae: 3.6725, om: 0.3845, eg: 54, iq: 1515 };
+/**
+ * The rate smart pricing counts dollars at, in every floor: the proven payout rate, else the reporting rate, never the rate
+ * behind the prices (owner, 28 Dec 2026). An amount in dollars then means the dollars that really arrive.
+ */
+export const orderRate = (m: MarketFacts): number => [m.payoutPerUsd, m.reportPerUsd].find((r) => typeof r === "number" && r > 0) ?? REPORT_PER_USD[m.code];
 export function usdToMinor(usd: number, m: MarketFacts): number {
   return Math.round(usd * m.perUsd * 10 ** m.minorDigits);
 }

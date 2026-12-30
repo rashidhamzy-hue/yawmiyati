@@ -10,7 +10,11 @@ import { WOO_COUNTRY } from "./regions.ts";
 export type OrderCustomer = { name: string; phone: string; city: string; address: string; notes: string; destination: string | null };
 export type OrderSource = { source: string | null; medium: string | null; campaign: string | null; paid_click: string | null; first_source: string | null;
   /** The ad inside the campaign (utm_content), for the refused-orders view. Kept with the order in our database only. */
-  content?: string | null };
+  content?: string | null;
+  /** The first visit, and every platform's click id of the last 30 days. In our database only (order_source_keep): never sent to the order site. */
+  first_medium?: string | null; first_campaign?: string | null; first_content?: string | null; click_ids?: Record<string, string>;
+  /** The answer to the consent prompt: only an order with "granted" is ever sent to a platform (the daily comparison counts those). */
+  consent?: "granted" | "denied" | "unknown" };
 export type ConnectorOrder = {
   status: "processing" | "on-hold"; currency: string; payment_method: "cod"; payment_method_title: string; set_paid: false;
   billing: Record<string, string>; shipping: Record<string, string>; customer_note: string;

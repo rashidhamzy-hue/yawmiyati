@@ -26,6 +26,8 @@ begin
  if (select count(*) from public.store_orders) <> 0 then raise exception 'row written while off'; end if;
 
  -- Inside this transaction only (rolled back below).
+ -- On the real database ordering may open only when Taager's offers are confirmed: confirmed here, inside the test only.
+ update public.taager_offer_trust set state = 'confirmed' where store_code = 'sa';
  update public.stores set catalog_release_enabled = true, checkout_enabled = true where code = 'sa';
  res := public.order_begin('sa', e1, ph, null, bh, null, q, '{"source":"instagram","campaign":"c1","phone":"must-not-be-kept"}');
  if res->>'action' <> 'allow' or res->>'order_number' !~ '^SA-[1-9][0-9]{6}$' or (res->>'existing')::boolean then raise exception 'first order: %', res; end if;

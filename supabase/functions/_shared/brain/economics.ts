@@ -8,8 +8,9 @@
 // - Refused order: no profit; Egypt charges the merchant 5 EGP, others nothing published.
 // - Free delivery means we absorb the delivery fee from profit: only for an order that reaches the store's one amount (pricing/offer-rules.ts).
 // All money is integer minor units. No price is proposed without Taager's cost.
-import { minorToUsd, usdToMinor, worstDeliveryFee, type MarketFacts } from "./markets.ts";
-import { ORDER_MIN_MARGIN_BPS, PROFIT_LEVEL_USD, type ProfitLevel } from "../pricing/offer-rules.ts";
+import { minorToUsd, orderRate, reported, usdToMinor, worstDeliveryFee, type MarketFacts } from "./markets.ts";
+import { FREE_DELIVERY_FROM, ORDER_MIN_MARGIN_BPS, PROFIT_LEVEL_USD, hasFreeDelivery, type ProfitLevel } from "../pricing/offer-rules.ts";
+import { CHEAP_COST_USD, SMART_OUT, allowed, oneChange, smartPrice, type SmartAnswer, type SmartInput, type SmartRole } from "../pricing/smart.ts";
 
 export type ProfitInputs = { cost_minor: number; floor_minor: number | null };
 
@@ -133,7 +134,8 @@ export function netPerDelivered(price: number, inp: ProfitInputs, m: MarketFacts
 export const marginBps = (net: number, price: number): number => (price > 0 ? Math.floor((net * 10000) / price) : 0);
 /** The floor in US dollars for this market: its own figure when it has one (Saudi US$5), the general US$2 otherwise. */
 export const floorUsd = (m: MarketFacts, level: ProfitLevel = "normal"): number => PROFIT_LEVEL_USD[level][m.code];
-export const floorMinor = (m: MarketFacts, level: ProfitLevel = "normal"): number => usdToMinor(floorUsd(m, level), m);
+/** With smart pricing on there is one level, for a whole order, and its dollars are counted at the reporting rate (markets.ts orderRate). */
+export const floorMinor = (m: MarketFacts, level: ProfitLevel = "normal"): number => (m.smart ? usdToMinor(floorUsd(m), reported(m, orderRate(m))) : usdToMinor(floorUsd(m, level), m));
 
 export type MarketReference = { basis: "exact" | "similar" | "none"; count: number; ignored: number; median_minor: number | null; cheapest_minor: number | null; cheapest_retailer: string | null;
   /** The cheapest row delivered, an unstated delivery counted as `unstatedDeliveryMinor`. */
@@ -208,6 +210,8 @@ export type PriceDecision = {
   /** Where the price sits against Taager's own minimum / maximum (reference only; unproven with Taager until G1). */
   taager_position?: "below_minimum" | "within" | "above_maximum" | "unknown";
   taager_minimum_minor?: number | null;
+  /** Smart pricing only (pricing/smart.ts): the product's role, its corridor and where its price is going. */
+  smart?: { role: SmartRole; low_minor: number; high_minor: number | null; target_minor: number };
   notes: string[];
 };
 
@@ -230,6 +234,7 @@ export function decidePrice(args: {
   /** The profit level this product is priced for (pricing/offer-rules.ts); normal when absent. */
   level?: ProfitLevel;
 }): PriceDecision {
+  if (args.m.smart) return smartDecision(args, smartFor({ ...args, current_price_minor: null }));
   const { m } = args;
   const notes: string[] = [];
   const { cost_minor, floor_minor, suggested_minor } = args.inputs;
@@ -382,12 +387,14 @@ export function lowestEarning(args: { cost_minor: number; floor_minor: number | 
   return null;
 }
 /** A nightly re-price also knows whether the owner approved this price (`pricing.owner_price`, set by brain_owner_prices). */
-type RepriceArgs = Parameters<typeof decidePrice>[0] & { current_price_minor: number; exception_approved?: boolean; not_featured?: boolean ; owner_price?: boolean };
+type RepriceArgs = Parameters<typeof decidePrice>[0] & { current_price_minor: number; exception_approved?: boolean; not_featured?: boolean ; owner_price?: boolean;
+  /** Smart pricing: the role saved with the price; null when none was saved yet, absent when the caller does not track roles. */ role_before?: SmartRole | null };
 /**
  * A price the owner approved stays while it earns the floor inside Taager's limits, whatever shops charge (owner,
  * 26 Dec 2026). Once it does not, the ordinary rules apply.
  */
 export function reprice(args: RepriceArgs): Reprice {
+  if (args.m.smart) return smartReprice(args);
   const { m } = args, { cost_minor: cost, floor_minor: min } = args.inputs, max = args.inputs.max_minor && args.inputs.max_minor > 0 ? args.inputs.max_minor : null;
   const now = args.current_price_minor;
   if (args.owner_price && cost !== null && cost > 0 && now >= (min ?? 0) && (max === null || now <= max)
@@ -456,4 +463,49 @@ function repriceByRules(args: RepriceArgs): Reprice {
   const moved = Math.abs(decision.price_minor! - args.current_price_minor) / args.current_price_minor;
   if (moved >= 0.04) return { action: "change", reason: decision.price_minor! < args.current_price_minor ? "Shops got cheaper or Taager's cost fell: a lower price now fits." : "Taager's cost or shop prices rose: a higher price now fits.", ...next, decision };
   return { action: "keep", reason: `Still right: ${pct(bps)}% margin, ${usd(net)} per delivered order.`, decision };
+}
+
+// ---- smart pricing (owner, 28 Dec 2026; pricing/smart.ts, docs/handoff/SMART-PRICING.md): only in a store whose switch is on ----
+type SmartArgs = Omit<Parameters<typeof decidePrice>[0], "level"> & { current_price_minor: number | null; not_featured?: boolean; owner_price?: boolean };
+/** The figures of one product as the smart rules want them. */
+export function smartInput(args: SmartArgs): SmartInput {
+  const { m } = args, { cost_minor: cost, floor_minor: min } = args.inputs, max = args.inputs.max_minor && args.inputs.max_minor > 0 ? args.inputs.max_minor : null;
+  const rate = args.deliveryRateBps ?? m.defaultDeliveryRateBps, c = cost ?? 0, fee = worstDeliveryFee(m), ref = marketReference(args.competitors, cost, m.shippingMinor);
+  return { market: m.code, cost_minor: cost, min_minor: min, max_minor: max, now_minor: args.current_price_minor, start_minor: args.inputs.suggested_minor,
+    net: (p) => netPerDelivered(p, { cost_minor: c, floor_minor: min }, m, rate), net_cautious: (p) => netPerDelivered(p, { cost_minor: c, floor_minor: null }, m, rate),
+    fee_minor: fee, free_from_minor: hasFreeDelivery(m.code) ? FREE_DELIVERY_FROM[m.code] : null,
+    order_floor_minor: floorMinor(m), cheap_cost_minor: usdToMinor(CHEAP_COST_USD, reported(m, orderRate(m))),
+    // Similar items carry the 10% allowance of marketReference, and no delivery is added where a shop states none.
+    shop: ref.basis === "exact" ? { basis: "exact", door_minor: ref.cheapest_delivered_minor! } : ref.basis === "similar" ? { basis: "similar", door_minor: ref.median_minor! } : { basis: "none" },
+    not_featured: args.not_featured, owner_price: args.owner_price };
+}
+export const smartFor = (args: SmartArgs): SmartAnswer => smartPrice(smartInput(args));
+
+/** The answer in the shape every reader of a price decision knows. `at`: the price it describes (tonight's step, else the target). */
+function smartDecision(args: Omit<SmartArgs, "current_price_minor">, s: SmartAnswer, at: number | null = s.target_minor): PriceDecision {
+  const { m } = args, { cost_minor: cost, floor_minor: min } = args.inputs;
+  if (!s.corridor || at === null || cost === null) return { state: "blocked", blocked_reason: s.out === "no_cost" ? "missing_taager_cost" : s.out ?? "no_price_allowed", notes: [s.why] };
+  const rate = args.deliveryRateBps ?? m.defaultDeliveryRateBps, inputs = { cost_minor: cost, floor_minor: min }, net = netPerDelivered(at, inputs, m, rate), exp = expectedPerOrder(profitDelivered(at, inputs, m), rate, m);
+  const ref = marketReference(args.competitors, cost, m.shippingMinor), door = at + m.shippingMinor;
+  return { state: "priced", price_minor: at, customer_total_minor: door, profit_delivered_minor: net, expected_profit_per_order_minor: exp,
+    expected_profit_usd: Math.round(minorToUsd(exp, reported(m, orderRate(m))) * 100) / 100, margin_on_price_pct: pct(marginBps(net, at)),
+    competitor_reference_minor: ref.median_minor, competitor_cheapest_minor: ref.cheapest_minor, competitor_cheapest_retailer: ref.cheapest_retailer, competitor_basis: ref.basis, competitor_count: ref.count, competitors_ignored: ref.ignored,
+    positioning: ref.cheapest_minor === null ? "unknown" : door < ref.cheapest_minor ? "cheaper" : door <= (ref.median_minor ?? ref.cheapest_minor) * 1.03 ? "matched" : "dearer",
+    conversion_factor: Math.round(conversionFactor(door, ref.cheapest_minor) * 100) / 100, delivery_rate_bps: rate, needs_owner_review: false, band_exception: null, headroom_minor: 0, below_band_option: null, price_blocks_sales: false,
+    taager_position: min === null ? "unknown" : at < min ? "below_minimum" : args.inputs.max_minor && at > args.inputs.max_minor ? "above_maximum" : "within", taager_minimum_minor: min,
+    smart: { role: s.role, low_minor: s.corridor.low_minor, high_minor: s.corridor.high_minor, target_minor: s.target_minor! }, notes: [s.why] };
+}
+
+/**
+ * One product's night under smart pricing: at most 5%, and one thing at a time (its price waits when its role changes tonight,
+ * unless the price is outside the corridor). "pause" = no price is allowed: the product leaves the store.
+ */
+function smartReprice(args: RepriceArgs): Reprice {
+  const input = smartInput(args), s = smartPrice(input), now = args.current_price_minor, next = s.next_minor;
+  if (!s.corridor || next === null) return { action: "pause", reason: s.out ? SMART_OUT[s.out] : s.why, decision: smartDecision(args, s) };
+  const outside = !allowed(input, now), tonight = oneChange({ outside, role_before: args.role_before === undefined ? s.role : args.role_before, role: s.role, price_moves: next !== now });
+  if (tonight === "role") return { action: "keep", reason: "Its role changes tonight; the price waits for another night.", decision: smartDecision(args, s, now) };
+  if (next === now) return { action: "keep", reason: s.why, decision: smartDecision(args, s, now) };
+  return { action: "change", reason: s.why + (next === s.target_minor ? "" : " One step of at most 5% tonight.") + (s.rests ? " It rests until its price is back inside the limits." : ""),
+    new_price_minor: next, forced: true, decision: smartDecision(args, s, next) };
 }

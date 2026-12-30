@@ -27,6 +27,8 @@ export type LadderInput = {
   /** One more rule of the caller's for a step (offers.ts: no order loses even if Taager charges every piece singly). */
   safe?: (quantity: number, price_minor: number) => boolean;
   floor_minor: number;
+  /** Smart pricing (smart.ts): the ORDER earns the floor, so one piece alone may earn less. Every step still earns it. */
+  order_only?: boolean;
 };
 export type LadderStep = { quantity: number; price_minor: number; shown_minor: number; singles_shown_minor: number; saving_minor: number };
 export type LadderReason = "not_featured" | "singles_only" | "single_under_floor" | "own_pack" | "no_minimum" | "no_price_fits";
@@ -40,7 +42,7 @@ export function quantityLadder(a: LadderInput): Ladder {
   if (!a.featured) return none("not_featured");
   if (a.singles_only) return none("singles_only");
   const one = a.profit(1, single);
-  if (one < a.floor_minor) return none("single_under_floor");
+  if (one < a.floor_minor && !a.order_only) return none("single_under_floor");
   const steps: LadderStep[] = [], missing: Ladder["missing"] = [];
   let last = { quantity: 1, price: single };
   for (const { quantity, off } of LADDER) {

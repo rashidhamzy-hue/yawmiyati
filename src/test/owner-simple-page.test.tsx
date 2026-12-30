@@ -8,6 +8,8 @@ const NAME: Record<string, string> = { sa: "Saudi Arabia", ae: "UAE", om: "Oman"
 type Call = { fn: string; body: Record<string, any> };
 const home = (m: string, x: Record<string, unknown> = {}) => ({ store: m, visible: true, checkout: false, sync: { last_sync_at: new Date(Date.now() - 12 * 3600e3).toISOString(), max_age_hours: 72, hours_left: 60, products: 4000 },
   on_store: { products: 300, visible: 290 }, builds: [], budget: {}, health: null, order_site: { checked_at: "", ok: true, missing: [], hidden: 0, refused: false, detail: null, hooks: { ok: true, active: 1 } }, ...x });
+const deskStore = (store: string, x: Record<string, unknown> = {}) => ({ store, ordering: false, orders_today: 0, on_way_orders: 0, on_way_usd: 0, earned_usd: 0, received_usd: 0, received_30_usd: 0, expected_usd: 0, last_payout: null, no_cost: 0, refunds_open: 0, refunds_open_usd: 0, last_sync: null, ...x });
+const desk = (x: Record<string, unknown> = {}) => ({ stores: STORES.map((m) => deskStore(m)), cases_open: 0, cases_late: 0, cases: [], ...x });
 function stub(homes: (m: string) => unknown | null, extra: Record<string, (b: Record<string, any>) => unknown> = {}) {
   const calls: Call[] = [];
   vi.stubGlobal("fetch", vi.fn(async (url: URL | string, init?: RequestInit) => {
@@ -16,6 +18,7 @@ function stub(homes: (m: string) => unknown | null, extra: Record<string, (b: Re
     if (path.startsWith("/auth/v1/token")) return Response.json({ access_token: "tok", refresh_token: null, expires_in: 3600 });
     calls.push({ fn, body });
     if (fn === "owner_home") { const h = homes(body.p_store); return h ? Response.json(h) : Response.json({ message: "statement timeout" }, { status: 500 }); }
+    if (fn === "owner_desk" && !(fn in extra)) return Response.json(desk());
     if (fn in extra) return Response.json(extra[fn]!(body));
     if (fn === "taager_import_begin") return Response.json("b-" + body.p_store);
     if (fn === "taager_import_rows") return Response.json(body.p_rows.length);
@@ -43,20 +46,52 @@ describe("the owner's short page (/admin)", () => {
   it("shows the five parts and nothing from the old page when nothing is wrong", async () => {
     const calls = stub((m) => home(m));
     await open();
-    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent!.replace(/ ·.*/, ""))).toEqual(["Do this now", "Your stores", "Taager sync", "Orders"]);
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent!.replace(/ ·.*/, ""))).toEqual(["Do this now", "Today", "Your stores", "Taager sync"]);
     expect(screen.getByText("Nothing to do today.")).toBeInTheDocument();
-    expect(screen.getByText("Ordering is off.")).toBeInTheDocument();
+    expect(document.querySelector("[data-figure=orders]")!.textContent).toContain("Ordering is off");
     expect(screen.queryByText(/Claude has something to fix/)).toBeNull();
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(6);
     expect(within(table).getAllByText("290")).toHaveLength(5);
     // Before launch only the store's status is read: one call per store, one store after another.
-    expect(calls.map((c) => c.fn + (c.body.p_store ? ":" + c.body.p_store : ""))).toEqual([...STORES.map((m) => "owner_home:" + m), "owner_sync_state"]);
+    expect(calls.map((c) => c.fn + (c.body.p_store ? ":" + c.body.p_store : ""))).toEqual(["owner_desk", ...STORES.map((m) => "owner_home:" + m), "owner_sync_state"]);
     // Before the first comparison (or before the database update) the page claims nothing.
     expect(document.querySelector("[data-in-sync]")).toBeNull();
     expect(document.body.textContent).not.toMatch(/Approve|Reject|budget|Retire|Store check|brain/i);
     expect(document.querySelector("details")!.open).toBe(false);
     expect(document.querySelector('a[href*="/admin/details"]')).toBeNull();
+  });
+
+  it("today, money and an open case: one task, the same buttons as Telegram, a question before money, and Taager's payment (28 Dec 2026)", async () => {
+    const kase = { case: "SA-C123456", store: "sa", kind: "refund", title: "Refund", todo: "Ask Taager.", source: "customer", state: "refund", opened_at: "2026-12-27T08:00:00Z", due_at: "2026-12-28T08:00:00Z", late: true, told: 1, order: "SA-1234567", order_known: true, phone_matches: true, order_state: "delivered", usd: 40,
+      buttons: [{ key: "paid_all", label: "Paid back all, delivery too", ask: "Does the customer have the money in hand?" }, { key: "later", label: "Remind me tomorrow" }], messages: [{ text: "وين فلوسي؟", contact: "0500000000", at: "2026-12-27T08:00:00Z" }], log: [] };
+    const calls = stub((m) => home(m), { owner_desk: () => desk({ stores: STORES.map((m) => deskStore(m, m === "sa" ? { ordering: true, orders_today: 7, on_way_orders: 3, on_way_usd: 21, expected_usd: 55.5, received_30_usd: 120 } : {})), cases_open: 1, cases_late: 1, cases: [kase] }),
+      owner_case_step: (b) => (b.p_step === "later" ? { done: true, why: null } : { done: false, why: "not_paid" }), owner_payout_write: () => true, owner_desk_more: () => ({ returns: [{ store: "sa", title: "خلاط", reason: "damaged", cases: 2, open: 1, refunded_usd: 40 }], nearly_out: [{ store: "eg", title: "مروحة", taager_id: 5, pieces: 3 }] }),
+      owner_refusals: (b) => ({ store: b.p_store, days: 60, judge_orders: 20, refused_limit: 30, false_limit: 20, rows: b.p_store === "sa" ? [{ kind: "city", key: "x", title: "جدة", placed: 9, confirmed: 8, delivered: 5, refused: 3 }] : [] }) });
+    await open();
+    const figure = (k: string) => document.querySelector(`[data-figure=${k}]`)!.textContent;
+    expect(figure("orders")).toContain("7"); expect(figure("expected")).toContain("$55.50"); expect(figure("received")).toContain("$120"); expect(figure("problems")).toContain("1 late");
+    expect(screen.getByText(/1 open case, 1 late: a customer or an order is waiting for you/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Show it" })).toHaveAttribute("href", "#cases");
+    const box = document.querySelector("[data-case='SA-C123456']")!; expect(box.textContent).toContain("Money must go back"); expect(box.textContent).toContain("وين فلوسي؟");
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    fireEvent.click(box.querySelector("[data-step=paid_all]")!); expect(confirm).toHaveBeenCalledWith("Does the customer have the money in hand?"); expect(calls.some((c) => c.fn === "owner_case_step")).toBe(false);
+    confirm.mockReturnValue(true); fireEvent.click(box.querySelector("[data-step=paid_all]")!); await screen.findByText(/This order was not paid/);
+    fireEvent.click(document.querySelector("[data-step=later]")!); await screen.findByText(/I write again tomorrow/);
+    expect(calls.filter((c) => c.fn === "owner_case_step").map((c) => c.body)).toEqual([{ p_case: "SA-C123456", p_step: "paid_all", p_amount: null }, { p_case: "SA-C123456", p_step: "later", p_amount: null }]);
+    const lists = document.querySelector<HTMLDetailsElement>("[data-more-lists]")!; expect(calls.some((c) => c.fn === "owner_desk_more")).toBe(false);
+    lists.open = true; fireEvent(lists, new Event("toggle"));
+    await waitFor(() => { for (const line of ["2 × خلاط, Saudi Arabia: broken or faulty, 1 open, $40.00 paid back", "جدة, Saudi Arabia: 3 refused, 5 delivered", "مروحة, Egypt: 3 pieces left"]) expect(lists.textContent).toContain(line); });
+    fireEvent.change(screen.getByLabelText("Dollars"), { target: { value: "120" } }); fireEvent.submit(document.querySelector("[data-payout]")!);
+    await screen.findByText("$120 written down for Saudi Arabia."); expect(calls.find((c) => c.fn === "owner_payout_write")!.body).toMatchObject({ p_store: "sa", p_usd: 120 });
+    confirm.mockRestore();
+  });
+
+  it("before the database update the new parts say when they come, and the rest works", async () => {
+    stub((m) => home(m)); const inner = globalThis.fetch;
+    vi.stubGlobal("fetch", vi.fn(async (u: URL | string, i?: RequestInit) => (String(u).endsWith("/owner_desk") ? Response.json({ code: "PGRST202", message: "x" }, { status: 404 }) : inner(u as string, i))));
+    await open();
+    expect(document.querySelector("[data-desk-off]")!.textContent).toContain("Available after"); expect(screen.getByText("Nothing to do today.")).toBeInTheDocument(); expect(document.querySelector("[data-cases]")).toBeNull();
   });
 
   it("says whether the five stores show what Taager has, and why not (28 Dec 2026)", async () => {
@@ -88,7 +123,7 @@ describe("the owner's short page (/admin)", () => {
     const calls = stub((m) => home(m)), inner = globalThis.fetch;
     vi.stubGlobal("fetch", vi.fn(async (u: URL | string, i?: RequestInit) => { const fn = String(u).split("/").pop()!; if (/^(brain_set_checkout|owner_alert_status|yawmiyati-owner)$/.test(fn)) { calls.push({ fn, body: JSON.parse(String(i?.body)) }); return answer(); } return inner(u as string, i); }));
     await open();
-    const box = document.querySelector("details")!; box.open = true; fireEvent(box, new Event("toggle"));
+    const box = document.querySelector<HTMLDetailsElement>("[data-settings]")!; box.open = true; fireEvent(box, new Event("toggle"));
     await waitFor(() => expect(document.querySelector("[data-order-alert]")!.textContent).toContain("Available after Tuesday's update"));
     const start = document.querySelector<HTMLButtonElement>("[data-ordering=eg]")!; expect(start.textContent).toBe("Start ordering");
     fireEvent.click(start); expect(confirm.mock.calls[0]![0]).toMatch(/START ordering in Egypt\?[\s\S]*Real customers/); expect(calls.some((c) => c.fn === "brain_set_checkout")).toBe(false);

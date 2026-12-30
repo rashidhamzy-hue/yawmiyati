@@ -35,15 +35,17 @@ const build=(market:MarketCode)=>{
  rights:rightsLine(new Date().getUTCFullYear()),
  consentLabel:"خصوصية التصفّح",
  // One sentence in the bar; «خيارات» shows the two explanations below (AnalyticsRoot.tsx). The rules are in analytics.ts.
- consentQuestion:"هل توافق على تسجيل جلسة التصفّح ومشاركة أحداث التسوّق مع منصات الإعلان؟",
+ consentQuestion:"هل توافق على مشاركة أحداث التسوّق مع أدوات القياس ومنصات الإعلان؟",
  consentAlways:"القياس الأساسي: نعدّ الزيارات والصفحات لتحسين المتجر دون كشف هويتك، ودون ملفات تعريف الارتباط.",
- consentOptional:"بموافقتك فقط: نسجّل جلسة التصفّح مع إخفاء ما تكتبه، ونحفظ معرّفًا مجهولًا على جهازك، ونشارك أحداث التسوّق مع منصات الإعلان، ومعها عند إتمام الطلب رمز مشفّر لرقم هاتفك لا يُعرف الرقم منه. الرفض لا يغيّر شيئًا في تسوّقك.",
+ consentOptional:"بموافقتك فقط: نحفظ معرّفًا مجهولًا على جهازك، ونشارك أحداث التسوّق مع أدوات القياس ومنصات الإعلان، ومع منصات الإعلان عند إتمام الطلب رمز مشفّر لرقم هاتفك لا يُعرف الرقم منه. الرفض لا يغيّر شيئًا في تسوّقك.",
  consentAccept:"أوافق",consentDecline:"أرفض",consentMore:"خيارات",consentLess:"إخفاء",
  notFoundBadge:"404 · الصفحة غير موجودة",notFoundTitle:"هذه الصفحة غير موجودة",notFoundBody:"ربما تغيّر الرابط أو لم تعد الصفحة متاحة. عد إلى الرئيسية أو تصفّح الأقسام.",notFoundBodySite:"ربما تغيّر الرابط أو لم تعد الصفحة متاحة. اختر متجر بلدك لتبدأ التسوّق.",
  notFoundHome:"العودة إلى الرئيسية",
  errorTitle:"حدث خطأ غير متوقع",errorBody:"تعذّر عرض الصفحة الآن. حاول مرة أخرى أو عد إلى الرئيسية.",errorRetry:"إعادة المحاولة",errorHome:`العودة إلى ${B}`,
  formTitle:"بيانات التوصيل",formCod:"الدفع نقدًا عند الاستلام",formCall:"نتصل بك لتأكيد الطلب قبل الشحن",formNoCard:"لا حاجة إلى بطاقة أو حساب",
  formName:"الاسم الكامل",formPhone:"رقم "+phone,formCity:"المدينة",formAddress:"العنوان بالتفصيل",formAddressHint:"الحي، الشارع، رقم المبنى أو أقرب معلم",formNote:"ملاحظة لمندوب التوصيل (اختيارية)",
+ // The form on the product page only (one-step-order.ts): a second number, sent to the courier at the end of the address.
+ formPhone2:"رقم "+bare+" آخر (اختياري)",errPhone2:"اكتب رقمًا صحيحًا أو اترك هذه الخانة فارغة",phone2InAddress:(n:string)=>"رقم آخر: "+n,
  errName:"اكتب الاسم الكامل",errNameDigits:"اكتب الاسم بالحروف فقط، دون أرقام",errNameReal:"اكتب اسم مَن سيستلم الطلب كما يُنادى به",errPhoneRequired:"نحتاج إلى رقم "+phone+" لتأكيد الطلب",errPhone:(example:string)=>"رقم "+phone+" غير صحيح. مثال: "+example,
  errCity:(label:string)=>"اختر أو اكتب "+label,errAddress:"اكتب الحي والشارع ورقم المبنى أو أقرب معلم",errNote:"الملاحظة طويلة. الحد الأقصى 200 حرف.",
  };

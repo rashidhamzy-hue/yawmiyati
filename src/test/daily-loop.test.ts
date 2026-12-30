@@ -2,7 +2,7 @@ import {pairSlug} from "../../supabase/functions/_shared/brain/pairs";
 import {describe,expect,it} from "vitest";
 import type {Db} from "../../supabase/functions/_shared/brain/db.ts";
 import {MARKETS} from "../../supabase/functions/_shared/brain/markets.ts";
-import {applyRepriceRules,changedOffers,offerChunks,proposeStandingOffers,runDaily} from "../../supabase/functions/_shared/learn/daily.ts";
+import {applyRepriceRules,changedOffers,offerChunks,proposeStandingOffers,runDaily,runDailyChecks} from "../../supabase/functions/_shared/learn/daily.ts";
 import {FIXTURE_WOO_ORDERS} from "../../supabase/functions/_shared/learn/fixtures/woo-orders.ts";
 import {EMPTY_COUNTS} from "../../supabase/functions/_shared/learn/scorecard.ts";
 import {loadMarket} from "../../supabase/functions/_shared/brain/taager-facts.ts";
@@ -23,7 +23,7 @@ function fakeDb(state:{listings:ReturnType<typeof listing>[];windows:ReturnType<
    if(table==="taager_catalog")return state.lastSync===null?[]:[{synced_at:state.lastSync??"2026-11-27T20:00:00Z"}];
    if(table==="order_sync_state")return [{synced_through:"2026-11-01T00:00:00Z"}];
    if(table==="market_price_evidence")return state.evidence??[];
-   if(table==="store_offers")return [{id:"o1"},{id:"o2"}];
+   if(table==="store_offers")return _q.includes("kind=eq.bundle")?(state as {sets?:unknown[]}).sets??[]:[{id:"o1"},{id:"o2"}];
    if(table==="store_daily_offers")return (state as {todayApproved?:number}).todayApproved===undefined?[{id:"d1"},{id:"d2"},{id:"d3"},{id:"d4"}]:Array.from({length:(state as {todayApproved:number}).todayApproved},(_,i)=>({id:"d"+i}));
    if(table==="source_scorecard_daily")return [{source:"facebook",medium:"paid",campaign:"launch",visits:300,product_views:200,add_to_cart:20,checkout_starts:6,orders:6,delivered:2,profit_delivered_minor:6000},{source:"facebook",medium:"paid",campaign:"launch",visits:200,product_views:100,add_to_cart:8,checkout_starts:3,orders:2,delivered:1,profit_delivered_minor:3000}];
    if(table==="order_tracking")return saved.orders.map(o=>({status:o.status,profit_minor:o.status==="delivered"?11400:null}));
@@ -103,6 +103,33 @@ describe("the brain's daily loop",()=>{
   await runDaily(deps(full.db));
   expect(full.calls.some(c=>c.fn==="brain_daily_offers_topup"||c.fn==="brain_daily_offer_inputs_day")).toBe(false);
  });
+ it("leaves the store's checks to a second call, which joins the same brief and the same health record (29 Dec 2026)",async()=>{
+  const A=listing("a","SKU-A"),{db,saved,calls}=fakeDb({listings:[A],windows:[win(A)]} as never),rows:any[]=[],asked:string[]=[],waits:number[]=[],read=db.select.bind(db),ask=db.rpc.bind(db);
+  const night={...db,insert:async(t:string,row:any)=>{if(t==="brain_health")rows.push({id:7,...row});return [];},
+   patch:async(t:string,q:string,row:any)=>{expect([t,q]).toEqual(["brain_health","id=eq.7"]);Object.assign(rows[0],row);return [];},
+   select:async(t:string,q:string)=>t==="public_snapshot_changes"?(asked.push(q),asked.length<3?[{id:1}]:[]):t==="brain_health"?rows:t==="brain_briefs"?[{brief:saved.brief}]:read(t,q),
+   rpc:async(fn:string,args:any)=>{if(fn!=="brain_brief_merge")return ask(fn,args);Object.assign(saved.brief,args.p_patch);return true;}} as unknown as Db;
+  const names=()=>rows[0].results.map((x:{name:string})=>x.name),checks=["background_calls","store_check","duplicates","main_pictures","integrity","amounts"].map(x=>"nightly "+x);
+  const first=await runDaily(deps(night,{checksLater:true}));
+  expect(first.brief.health.notes.join(" ")).not.toMatch(/Store check/);
+  expect(calls.some(c=>c.fn==="store_check_core")).toBe(false);
+  expect(rows[0].ok).toBe(false); // red until the second call is back
+  expect(names()).toContain("nightly checks");
+  const before=saved.brief.health.notes.length;
+  // The two heaviest reads of a large store never run beside each other: together they passed the database's limit (30 Dec 2026).
+  let open=0;const heavy=new Set(["store_read_once","store_check_core","store_twin_candidates","store_picture_check"]),rpc=night.rpc.bind(night);
+  night.rpc=(async(fn:string,args:unknown)=>{if(!heavy.has(fn))return rpc(fn,args as never);expect(++open).toBe(1);try{await new Promise(r=>setTimeout(r,2));return await rpc(fn,args as never);}finally{open--;}}) as never;
+  const steps=await runDailyChecks({db:night,market:"sa",pause:async(ms:number)=>{waits.push(ms);expect(calls.some(c=>c.fn==="store_check_core")).toBe(false);}} as never,first.day);
+  expect(waits).toEqual([5000,5000]); // the store's copy is rebuilt first
+  expect(asked[0]).toContain("store_code.eq.sa");
+  expect(Object.keys(steps).sort()).toEqual(checks.map(x=>x.slice(8)).sort());
+  expect(names()).toEqual(expect.arrayContaining([...checks,"nightly price_audit"]));
+  expect(names()).not.toContain("nightly checks");
+  expect(rows).toHaveLength(1);
+  expect(saved.brief.health.notes.length).toBeGreaterThan(before);
+  expect(saved.brief.health.notes.join(" ")).toMatch(/Store check: 1 of 3 products need attention/);
+  expect(saved.brief.health.sync_ok).toBe(true);
+ });
  it("leaves a live step of the ladder alone and takes the old 4-piece deal off (26 Dec 2026)",async()=>{
   const A=listing("a","SKU-A");
   const offerInputs={facts:{taager_discounts_proven:false},listings:[{listing_id:"id-rack",slug:"rack",title:"رف",category:"organize",price_minor:9900,cost_minor:5000,floor_minor:6500,rank:1,tiers:[{quantity:2,price_minor:12000,cost_minor:9000},{quantity:3,price_minor:17500,cost_minor:13000}]}]};
@@ -129,8 +156,9 @@ describe("the brain's daily loop",()=>{
   // Tonight's own list still holds the good pair: it stays.
   const second={second_price_minor:4500,second_cost_minor:2800};
   offerInputs.listings.push({...L("mixer","kitchen",16900,9000,12000,6),title:"خلاط كهربائي"},{...L("scale","kitchen",7900,3500,5000,7),title:"ميزان مطبخ رقمي",...second} as never);
-  const offerState=[{id:"set-bad",kind:"bundle",status:"approved",slug:"relax-1",price_minor:20000},{id:"set-good",kind:"bundle",status:"approved",slug:pairSlug("id-mixer","id-scale"),price_minor:20900}];
-  const {db,calls,saved}=fakeDb({listings:[A],windows:[win(A)],offerInputs,liveSets,offerState} as never);
+  // The long answer about every offer stops at 1,000 rows: no pair is in the part that arrives, and the good one still stays (29 Dec 2026).
+  const sets=[{id:"set-bad",kind:"bundle",status:"approved",slug:"relax-1",price_minor:20000},{id:"set-good",kind:"bundle",status:"approved",slug:pairSlug("id-mixer","id-scale"),price_minor:20900}];
+  const {db,calls,saved}=fakeDb({listings:[A],windows:[win(A)],offerInputs,liveSets,sets} as never);
   const r=await runDaily(deps(db));
   expect((saved as {retired?:string[]}).retired).toEqual(["set-bad"]);
   const order=calls.map(c=>c.fn).filter(f=>["brain_offers_retire","brain_offers_save_core","brain_offers_apply_rules"].includes(f));

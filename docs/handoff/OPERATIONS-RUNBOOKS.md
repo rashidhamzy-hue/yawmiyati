@@ -1,5 +1,7 @@
 # Yawmiyati — offline operating and incident runbooks
 
+> **For a real problem use [`runbooks/`](runbooks/README.md)** (28 December 2026): one page each, in plain words. This older page is a rehearsal on paper from before the store existed.
+
 **Scope:** paper/on-repository procedures only, dated 2026-11-20. No active alerts, provider connections, or production procedures are claimed to be running. These are instructions for a future authenticated implementation, NOT permission to execute one.
 
 ## Severity and authority

@@ -8,12 +8,15 @@ begin;
 create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
 create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();
 do $$
-declare u uuid; r uuid; res jsonb; a uuid; b uuid; c uuid; d uuid; p text; x jsonb; today date; h text := repeat('c', 64); i integer; n integer;
+declare u uuid; r uuid; res jsonb; a uuid; b uuid; c uuid; d uuid; p text; x jsonb; today date; was jsonb; had jsonb; bun integer; h text := repeat('c', 64); i integer; n integer;
   img text := 'https://media.taager.com/11111111-2222-3333-4444-555555555555.jpg';
   tpl text := '{"title":"%s","description":"وصف.","image_alt":["صورة"],"category":"%s","seo":{"slug":"%s"},"issues":[]}';
   fa jsonb := '{"price":100,"originalPrice":60,"profit":40,"tieredPricing":[{"quantity":2,"price":190,"profit":80}]}';
   fb jsonb := '{"price":70,"originalPrice":40,"profit":30}'; fc jsonb := '{"price":80,"originalPrice":70,"profit":10}'; fd jsonb := '{"price":60,"originalPrice":30,"profit":30}'; fz jsonb := '{"price":120,"originalPrice":75,"profit":45}';
 begin
+ -- The real store already has products, offers and bundles of its own (29 Dec 2026): every count below is what this test adds to them.
+ was := public.taager_offer_counts_report('ae'); bun := jsonb_array_length(public.brain_bundle_inputs('ae'));
+ select coalesce(jsonb_agg(t.offer_type), '[]') into had from public.taager_offer_types_used('ae') t;
  select user_id into u from public.dashboard_members where store_code = 'ae' limit 1;
  insert into public.brain_runs(store_code, stage, status) values ('ae', 'review', 'awaiting_review') returning id into r;
  insert into public.taager_catalog(market, sku, product_id, variant_id, item_type, name, listing, detail, financials)
@@ -59,24 +62,26 @@ begin
  -- Daily cut: D has a Taager sale; A has none, whatever the row claims about itself.
  today := public.store_day('ae'); update public.brain_listings set price_since = now() - interval '3 days' where store_code = 'ae';
  insert into public.store_daily_offers(store_code, offer_day, kind, listing_id, price_minor, status, position, meta) values ('ae', today, 'markdown', d, 8400, 'approved', 1, '{"taager_sale":true}'), ('ae', today, 'markdown', a, 12900, 'approved', 2, '{}'), ('ae', today, 'markdown', b, 8400, 'approved', 3, '{"taager_sale":true}');
- select jsonb_object_agg(position, coalesce(problem, 'ok')) into x from public.store_daily_offer_state('ae', today, today);
+ select jsonb_object_agg(position, coalesce(problem, 'ok')) into x from public.store_daily_offer_state('ae', today, today) where listing_id in (a, b, d);
  if x <> '{"1":"ok","2":"no_taager_sale","3":"taager_sale_ended"}'::jsonb then raise exception 'daily %', x; end if;
 
  -- Counts for the owner, then one kind off: its offers are gone, the others stay.
  perform public.brain_offer_decide('ae', o.id, 'approved') from public.store_offer_state('ae') o where o.slug in ('p-ab', 'p-ac') or (o.listing_id = a and o.quantity = 2);
  res := public.taager_offer_counts_report('ae');
- if (res->>'pairs')::int <> 2 or (res->>'products_with_quantity_price')::int <> 1 or (res->>'price_cuts_today')::int <> 1 or res->'taager_lists' <> '{"quantity":1,"second_product":2,"sale":1}'::jsonb then raise exception 'report %', res; end if;
+ if (res->>'pairs')::int - (was->>'pairs')::int <> 2 or (res->>'products_with_quantity_price')::int - (was->>'products_with_quantity_price')::int <> 1 or (res->>'price_cuts_today')::int - (was->>'price_cuts_today')::int <> 1
+  or (select jsonb_object_agg(l.key, l.value::int - (was->'taager_lists'->>l.key)::int) from jsonb_each_text(res->'taager_lists') l) <> '{"quantity":1,"second_product":2,"sale":1}'::jsonb then raise exception 'report % was %', res, was; end if;
  perform public.taager_offer_trust_set('ae', 'second_product', 'off', 'made-up mismatch');
+ perform public.public_snapshot_refresh('ae'); -- visitors read the prepared copy; the real store has one
  res := public.taager_offer_counts_report('ae');
- if (res->>'pairs')::int <> 0 or (res->>'products_with_quantity_price')::int <> 1 or jsonb_array_length(public.public_store_offers('ae')->'bundles') <> 0 then raise exception 'pairs off %', res; end if;
+ if (res->>'pairs')::int <> 0 or (res->>'products_with_quantity_price')::int - (was->>'products_with_quantity_price')::int <> 1 or jsonb_array_length(public.public_store_offers('ae')->'bundles') <> 0 then raise exception 'pairs off %', res; end if;
  perform public.taager_offer_trust_set('ae', 'second_product', 'listed', 'made-up: back');
 
  -- Ordering: closed while a kind in use is only listed; watching each kind opens it, and the offers stay.
  begin update public.stores set checkout_enabled = true where code = 'ae'; raise exception 'opened with unconfirmed offers';
- exception when sqlstate '22023' then if sqlerrm <> 'taager_offers_not_confirmed: quantity, sale, second_product' then raise; end if; end;
- perform public.taager_offer_watch('ae', k) from unnest(array['quantity', 'sale', 'second_product']) k;
+ exception when sqlstate '22023' then if sqlerrm <> 'taager_offers_not_confirmed: ' || (case when had ? 'bundle' then 'bundle, ' else '' end) || 'quantity, sale, second_product' then raise; end if; end;
+ perform public.taager_offer_watch('ae', k) from unnest(array['quantity', 'sale', 'second_product'] || (case when had ? 'bundle' then array['bundle'] else '{}'::text[] end)) k;
  update public.stores set checkout_enabled = true where code = 'ae';
- if (public.taager_offer_counts_report('ae')->>'pairs')::int <> 2 then raise exception 'watched offers stay'; end if;
+ if (public.taager_offer_counts_report('ae')->>'pairs')::int - (was->>'pairs')::int <> 2 then raise exception 'watched offers stay'; end if;
  perform public.taager_offer_tested('ae', 'second_product', 100, 100); -- so that the orders below are not stopped at five
 
  -- Results: 30 orders of A in 15 days and nobody took A with C: that pair comes off and is not proposed again; A with B stays.
@@ -95,7 +100,9 @@ begin
  -- Bundles: judged and kept, nothing published; a row that is not a Taager bundle is not kept.
  select count(*) into n from public.brain_listings where store_code = 'ae';
  x := public.brain_bundle_inputs('ae');
- if jsonb_array_length(x) <> 1 or x->0->>'sku' <> 'TOZ' or jsonb_array_length(x->0->'pieces') <> 2 or x->0->'pieces'->0->>'ours_minor' <> '14900' then raise exception 'bundle inputs %', x; end if;
+ if jsonb_array_length(x) - bun <> 1 or (select count(*) from jsonb_array_elements(x) z where z->>'sku' = 'TOZ') <> 1 then raise exception 'bundle inputs: % rows, % before', jsonb_array_length(x), bun; end if;
+ select jsonb_agg(z) into x from jsonb_array_elements(x) z where z->>'sku' = 'TOZ';
+ if jsonb_array_length(x->0->'pieces') <> 2 or x->0->'pieces'->0->>'ours_minor' <> '14900' then raise exception 'bundle inputs %', x; end if;
  res := public.brain_bundle_queue_save('ae', '[{"sku":"TOZ","state":"ready","score":40,"title":"x","price_minor":19900,"separate_minor":24800},{"sku":"TOA","state":"ready","score":1,"title":"y"}]');
  if res <> '{"ready":1,"look":0,"left_out":0}'::jsonb or (select count(*) from public.brain_listings where store_code = 'ae') <> n then raise exception 'queue %', res; end if;
 

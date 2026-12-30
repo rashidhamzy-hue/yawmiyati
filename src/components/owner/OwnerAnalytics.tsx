@@ -5,6 +5,7 @@ import type { OwnerPageProps } from "@/components/owner/OwnerShell";
 import type { MarketCode } from "@/lib/store/markets";
 import { ownerPagesClient, pageProblem, type AnalyticsAnswer, type ChannelRow, type Metric, type OwnerPages, type ProductLine, type StoreChoice, type Verdict } from "@/lib/store/owner-pages-client";
 import { OwnerAdTables } from "@/components/owner/OwnerAdTables";
+import { OwnerSources } from "@/components/owner/OwnerSources";
 import { OwnerRefusals } from "@/components/owner/OwnerRefusals";
 import { STORE_NAME, STORE_ORDER } from "@/lib/store/owner-simple";
 import { CHANNEL_NAME, type Channel } from "../../../supabase/functions/_shared/owner/labels";
@@ -82,6 +83,8 @@ export function OwnerAnalytics({ origin, publicKey, token }: OwnerPageProps) {
       {a.no_cost > 0 && <p className="mt-2 text-xs text-muted-foreground">Profit leaves out {a.no_cost} delivered {a.no_cost === 1 ? "order" : "orders"} without a cost.</p>}
       {o.orders.now > 0 && <p className="mt-2 text-xs text-muted-foreground">Delivered, refused and profit are for the orders placed in this period, so recent ones are still on the way. Profit is before what the ads cost.</p>}
     </section>
+
+    <OwnerSources pages={pages} store={store} days={days} />
 
     <section aria-labelledby="an-ads" className={card}><h2 id="an-ads" className={heading}>Ads</h2>
       {a.verdicts.length === 0 && <Empty>No ads are running, and no product meets the ad rule yet.</Empty>}

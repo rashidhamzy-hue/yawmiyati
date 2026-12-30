@@ -3,6 +3,7 @@
 // scripts/owner-pages-qa.cjs run the real server code (supabase/functions/_shared/owner) on it.
 import { MARKETS, isMarket, usdToMinor, type Market } from "../../../supabase/functions/_shared/brain/markets.ts";
 import type { AdCosts, OrderFacts } from "../../../supabase/functions/_shared/owner/analytics.ts";
+import type { SourceFacts } from "../../../supabase/functions/_shared/owner/sources.ts";
 import type { ProductFact, StoreFacts } from "../../../supabase/functions/_shared/owner/products.ts";
 import type { Rpc } from "../../../supabase/functions/_shared/owner/handler.ts";
 
@@ -42,6 +43,16 @@ export const costsFor = (store: Market, launched: boolean): AdCosts => (!launche
   ? [{ id: "s1", channel: "snapchat", campaign: "lamp 90001", ad: "video 2", day_from: "2027-01-20", day_to: "2027-02-09", amount_usd: 118 }, { id: "s2", channel: "snapchat", campaign: "drawer 90004", ad: null, day_from: "2027-02-01", day_to: "2027-02-09", amount_usd: 64 }]
   : [{ id: "s3", channel: "snapchat", campaign: "blender 90002", ad: null, day_from: "2027-02-01", day_to: "2027-02-09", amount_usd: 21 }] });
 
+/** Our own orders by country and source; switched on in both states, so that the page before launch shows its reasons. */
+export const sourcesFor = (store: Market, launched: boolean): SourceFacts => ({ store, on: true, ordering: launched && ["sa", "iq"].includes(store), rows: !launched || !["sa", "iq"].includes(store) ? [] : store === "sa"
+  ? [{ source: "snapchat", medium: "paid", paid_click: "sccid", placed: 30, confirmed: 20, delivered: 15, no_cost: 1, sales_usd: 611.4, profit_usd: 203 }, { source: "instagram", medium: "referral", paid_click: "", placed: 4, confirmed: 3, delivered: 3, no_cost: 0, sales_usd: 118, profit_usd: 36 }, { source: "direct", medium: "", paid_click: "", placed: 9, confirmed: 7, delivered: 6, no_cost: 0, sales_usd: 231.5, profit_usd: 71 }]
+  : [{ source: "google", medium: "organic", paid_click: "", placed: 5, confirmed: 4, delivered: 4, no_cost: 0, sales_usd: 122, profit_usd: 31 }] });
+const measuring = ["order_source", "source_report", "ga4", "tiktok", "feed_google", "feed_snapchat", "feed_tiktok", "reconcile"];
+export const trackingSettings = (on: boolean) => Object.fromEntries(measuring.map((k, i) => [k, on && i < 3]));
+export const reconcileRows = (on: boolean) => ({ on, sources_on: on, rows: on ? [
+  { platform: "ga4", day: "2027-02-08", orders: 9, expected: 8, received: 8, via: "read", why_empty: null, gap: false }, { platform: "meta", day: "2027-02-09", orders: 11, expected: 10, received: 8, via: "read", why_empty: null, gap: true },
+  { platform: "snapchat", day: "2027-02-09", orders: 11, expected: 10, received: null, via: "read", why_empty: "Snapchat does not tell a program how many purchases it received. Type the figure from Events Manager.", gap: false }, { platform: "tiktok", day: "2027-02-09", orders: 11, expected: 10, received: 10, via: "typed", why_empty: null, gap: false }] : [] });
+
 /** The database, answered from memory. `count` products in all; `launched` = 30 days of made-up orders. */
 export function fakeRpc(count: number, launched: boolean, calls: string[] = []): Rpc {
   const each = (s: Market) => Math.floor(count / 5) + (STORES.indexOf(s) < count % 5 ? 1 : 0), kept = new Map<string, unknown>();
@@ -49,6 +60,7 @@ export function fakeRpc(count: number, launched: boolean, calls: string[] = []):
     calls.push(fn); const store = a["p_store"]; if (store !== undefined && !isMarket(store)) throw Error("store"); const m = store as Market;
     if (fn === "owner_product_facts") return { store: m, full_sync_at: count ? iso(0.5) : null, visible: true, free_from: null, per_usd: { sa: 3.75, ae: 3.6725, om: 0.3845, eg: 54, iq: 1515 }[m], rows: factsFor(m, each(m), launched) } satisfies StoreFacts;
     if (fn === "owner_order_facts") return ordersFor(m, launched, Date.parse(String(a["p_to"])) < NOW ? 0.7 : 1);
+    if (fn === "owner_source_facts") return sourcesFor(m, launched);
     if (fn === "owner_ad_costs") return costsFor(m, launched);
     if (fn === "owner_analytics_read") return kept.has(String(a["p_key"])) ? { saved_at: iso(0.01), body: kept.get(String(a["p_key"])) } : null;
     if (fn === "owner_analytics_save") { kept.set(String(a["p_key"]), a["p_body"]); return true; }
@@ -61,6 +73,7 @@ export function fakePosthog(visits: boolean, queries: string[] = []): typeof fet
     const q = (JSON.parse(String(init?.body)) as { query: { query: string } }).query.query, only = (/market in \(([^)]*)\)/.exec(q)?.[1] ?? "").includes("'sa'"); queries.push(q);
     const t = (columns: string[], results: unknown[][]) => Response.json({ columns, results: visits && only ? results : [] });
     if (q.includes("as period")) return t(["period", "visitors", "visits", "product_views", "added", "forms", "visits_product", "visits_added", "visits_form"], [["now", 5210, 6840, 9120, 512, 131, 3010, 402, 118], ["before", 4100, 5230, 7010, 430, 120, 2400, 330, 101]]);
+    if (q.includes("as source") && q.includes("as visitors")) return t(["market", "source", "medium", "paid_click", "visitors", "product_views", "forms"], [["sa", "snapchat", "paid", "sccid", 4210, 6900, 96], ["sa", "instagram", "referral", "", 260, 410, 9], ["sa", "facebook", "paid", "fbclid", 61, 70, 0], ["sa", "direct", "", "", 610, 990, 21], ["iq", "snapchat", "paid", "sccid", 590, 700, 2], ["iq", "google", "organic", "", 240, 380, 11]]);
     if (q.includes("as medium")) return t(["market", "source", "medium", "campaign", "ad", "paid_click", "visits", "orders"], [["sa", "snapchat", "paid", "lamp 90001", "video 2", "sccid", 3120, 19], ["sa", "snapchat", "paid", "lamp 90001", "video 1", "sccid", 900, 5], ["sa", "snapchat", "paid", "drawer 90004", "video 1", "sccid", 810, 6], ["iq", "snapchat", "paid", "blender 90002", "video 1", "sccid", 640, 0], ["sa", "instagram", "referral", "", "", "", 310, 4], ["iq", "google", "organic", "", "", "", 220, 5], ["sa", "direct", "", "", "", "", 780, 9], ["ae", "chatgpt.com", "ai_assistant", "", "", "", 60, 0]]);
     if (q.includes("$geoip_country_name")) return t(["name", "visits"], [["Saudi Arabia", 5210], ["Iraq", 1130], ["United Arab Emirates", 300], ["", 200]]);
     if (q.includes("$geoip_city_name")) return t(["name", "visits"], [["Riyadh", 2100], ["Jeddah", 1240], ["Baghdad", 760], ["Dammam", 410], ["", 900]]);
