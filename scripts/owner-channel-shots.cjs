@@ -26,7 +26,7 @@ async function shop(browser,market,width,height,todo){
  }catch(e){problems.push(`${market} @${width}: ${String(e).split("\n").slice(0,2).join(" ")}`);await p.screenshot({path:path.join(out,`FAILED-${market}-${width}.png`)}).catch(()=>{});}
  finally{await ctx.close();}
 }
-const PHONE={sa:"0501234567",ae:"0501234567",om:"91234567",eg:"01012345678",iq:"07701234567"};
+const PHONE={sa:"0501234576",ae:"0501234576",om:"91234576",eg:"01012345687",iq:"07701234576"};
 const fill=async(p,f,m)=>{await f.locator("textarea").fill("وصلني المصباح مكسورًا، وأريد استبداله.");await f.locator("input").nth(0).fill(PHONE[m]);await f.locator("input").nth(1).fill(m.toUpperCase()+"-1234567");};
 async function store(browser,m){
  await shop(browser,m,390,1300,async({p,sent,go,shot,wide,set})=>{

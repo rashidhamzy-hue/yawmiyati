@@ -2,7 +2,8 @@ import {useEffect,useState} from "react";
 import type {MarketCode} from "./markets";
 import {catalogConfig} from "./store-catalog";
 import {offerFixturesRequested,previewCatalogActive} from "./offer-source";
-import {toLatinDigits} from "./cod-checkout";
+import {normalizePhone,toLatinDigits} from "./cod-checkout";
+import {unrealPhone} from "../../../supabase/functions/_shared/order/form-text";
 import {typedOrderNumber} from "./order-lookup";
 import {robotToken} from "./robot-check";
 
@@ -20,12 +21,19 @@ export type MessageAnswer={state:"saved";case?:string}|{state:"limited"}|{state:
 export const MESSAGE_MIN=5,MESSAGE_MAX=1500;
 
 const EMAIL=/^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"'.]{2,}$/;
+/** A mobile number of this store's country, by the order form's own rule, that is not plainly made up; or an e-mail address. The server judges the same (customer-form.ts). */
+export function contactFits(market:MarketCode,raw:string):boolean{
+ // Marks a phone's contact list adds around a number are not part of it.
+ const t=toLatinDigits(raw.normalize("NFKC")).replace(/[\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,"").trim();
+ if(t.includes("@"))return EMAIL.test(t);
+ const phone=/^\+?[\d\s().-]+$/.test(t)?normalizePhone(market,t.replace(/\./g,"")):null;
+ return !!phone&&!unrealPhone(phone);
+}
 /** The first thing wrong with each field, before anything is sent. */
 export function wrongFields(market:MarketCode,d:MessageDraft):MessageField[]{
- const out:MessageField[]=[],contact=toLatinDigits(d.contact).trim(),digits=contact.replace(/\D/g,"");
- const text=d.message.trim().length;
+ const out:MessageField[]=[],text=d.message.trim().length;
  if(text<MESSAGE_MIN||text>MESSAGE_MAX)out.push("message");
- if(!(contact.includes("@")?EMAIL.test(contact):/^\+?[\d\s().-]+$/.test(contact)&&digits.length>=8&&digits.length<=15))out.push("contact");
+ if(!contactFits(market,d.contact))out.push("contact");
  if(d.order.trim()&&!typedOrderNumber(market,d.order))out.push("order");
  return out;
 }

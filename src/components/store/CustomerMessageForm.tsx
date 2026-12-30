@@ -18,7 +18,7 @@ export function CustomerMessageForm({market,topic,folded=false,heading=false,sen
  const [open,setOpen]=useState(!folded),[draft,setDraft]=useState(EMPTY),[wrong,setWrong]=useState<MessageField[]>([]),[state,setState]=useState<"idle"|"sending"|MessageAnswer["state"]>("idle"),[number,setNumber]=useState("");
  useEffect(()=>open?prepareRobotCheck("message"):undefined,[open]);
  const refs={message:useRef<HTMLTextAreaElement>(null),contact:useRef<HTMLInputElement>(null),order:useRef<HTMLInputElement>(null)};
- const says:Record<MessageField,string>={message:copy.errMessage,contact:copy.errContact,order:copy.errOrder(orderNumberExample(market))};
+ const says:Record<MessageField,string>={message:copy.errMessage,contact:copy.errContact(phoneExample(market)),order:copy.errOrder(orderNumberExample(market))};
  const set=(k:keyof MessageDraft)=>(e:{target:{value:string}})=>{setDraft(d=>({...d,[k]:e.target.value}));setWrong(w=>w.filter(f=>f!==k));};
  const submit=async(e:FormEvent)=>{
   e.preventDefault();

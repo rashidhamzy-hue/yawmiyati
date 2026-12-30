@@ -5,7 +5,7 @@ import {normalizePhone,phoneExample,toLatinDigits} from "./cod-checkout";
 import {dialectOf} from "./assistant-dialect";
 import {marketLocal} from "./market-local";
 import {markets,type MarketCode} from "./markets";
-import {MESSAGE_MAX,type MessageAnswer,type MessageDraft,type MessageTopic} from "./customer-message";
+import {MESSAGE_MAX,contactFits,type MessageAnswer,type MessageDraft,type MessageTopic} from "./customer-message";
 import {orderNumberExample,typedOrderNumber,type LookupAnswer} from "./order-lookup";
 import type {PublicStatus} from "./order-status";
 import type {AssistantLink,AssistantOption} from "./shop-assistant";
@@ -243,7 +243,7 @@ export async function supportAnswer(typed:string,meant:string,market:MarketCode,
    const next=topic==="cancel"?(talk.status==="shipped"?c.next.other:c.next.cancel):topic==="change"||topic==="call_again"||topic==="late"||topic==="lost_parcel"||topic==="refund"?c.next[topic]:PROBLEM.includes(topic)?c.next.product:c.next.other;
    return say([first,extra,a.case?c.opened(a.case)+" "+(contact.includes("@")?c.byMail:c.byPhone):null,next,a.case?c.keep:null]);
   }
-  if(a.state==="invalid"&&a.field==="contact"){talk={...talk,step:"contact",phone:undefined,contact:undefined};return say([c.badContact]);}
+  if(a.state==="invalid"&&a.field==="contact"){talk={...talk,step:"contact",phone:undefined,contact:undefined};return say([c.badContact(marketLocal[market].name,phoneExample(market))]);}
   if(a.state==="invalid"&&a.field==="message"){talk={...talk,step:"facts",draft:undefined,said:[]};return say([c.ask.other]);}
   talk.step="retry";return say([a.state==="limited"?c.tooMany:c.failed],a.state==="limited"?[]:[O.retry],[help]);
  }
@@ -350,10 +350,10 @@ export async function supportAnswer(typed:string,meant:string,market:MarketCode,
  }
  if(step==="contact"){
   const mail=EMAIL.exec(raw)?.[0],any=/\+?\d[\d\s().-]{6,20}\d/.exec(clean(raw))?.[0];
-  if(mail||phone||any){talk.contact=mail??phone??any!;if(mail)talk.phone=undefined;return open();}
+  if(mail||phone||(any&&contactFits(market,any))){talk.contact=mail??phone??any!;if(mail)talk.phone=undefined;return open();}
   if(NO.test(f)&&words(raw)<=3){talk={...talk,step:null,said:[],draft:undefined};return say([c.left],[],[],"talk");}
   if(!asking&&words(raw)>=4&&!/\d{4,}/.test(clean(raw))){talk.said.push(raw);return say([c.askContact]);}
-  return asking?null:say([c.badContact]);
+  return asking?null:say([c.badContact(marketLocal[market].name,phoneExample(market))]);
  }
  if(step==="retry"&&(YES.test(f)||/ارسل|ابعت|دز|مره ثانيه|جرب/u.test(f)))return open();
  if(step==="add"){if(YES.test(f)&&words(raw)<=3)return supportAnswer("@add","",market,talk,d);if(NO.test(f)&&words(raw)<=3)return supportAnswer("@no","",market,talk,d);}

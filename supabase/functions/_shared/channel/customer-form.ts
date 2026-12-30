@@ -3,6 +3,7 @@
 import type { Market } from "../brain/markets.ts";
 import { marketMobile } from "../learn/order-quality.ts";
 import { phoneHash } from "../learn/woo-orders.ts";
+import { unrealPhone } from "../order/form-text.ts";
 import { orderNumberTyped } from "../order/status-lookup.ts";
 import { robotState, type checkRobot } from "../order/robot-check.ts";
 import { hmac } from "./telegram.ts";
@@ -13,13 +14,13 @@ export const MESSAGE_MIN = 5, MESSAGE_MAX = 1500;
 const MARKETS = ["sa", "ae", "om", "eg", "iq"], UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const latin = (s: string) => s.replace(/[٠-٩]/g, (c) => String(c.charCodeAt(0) - 0x660)).replace(/[۰-۹]/g, (c) => String(c.charCodeAt(0) - 0x6f0));
 
-/** A phone of the store's country in international form, any other phone of 8 to 15 digits, or an e-mail address. */
+/** A mobile number of the store's country (the order form's own rule, marketMobile) that is not plainly made up, or an e-mail
+ *  address (owner, 30 Dec 2026). A customer who writes from abroad uses e-mail. */
 export function contactOf(raw: string, market: Market): { value: string; kind: "phone" | "email" } | null {
   const t = latin(raw.normalize("NFKC")).replace(/[\u0000-\u001f\u007f\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, "").trim();
   if (t.includes("@")) return t.length <= 120 && /^[^\s@<>"']+@[^\s@<>"']+\.[^\s@<>"'.]{2,}$/.test(t) ? { value: t.toLowerCase(), kind: "email" } : null;
   if (!/^\+?[\d\s().-]+$/.test(t)) return null;
-  const local = marketMobile(t, market); if (local) return { value: "+" + local, kind: "phone" };
-  const d = t.replace(/\D/g, ""); return d.length >= 8 && d.length <= 15 ? { value: (t.startsWith("+") ? "+" : "") + d, kind: "phone" } : null;
+  const local = marketMobile(t, market); return local && !unrealPhone(local) ? { value: "+" + local, kind: "phone" } : null;
 }
 export type FormAnswer = { http: number; body: { status: "saved" | "limited" | "invalid" | "off" | "try_again"; field?: "message" | "contact" | "order"; /** The case the message belongs to: "SA-C123456". */ case?: string } };
 export type FormDeps = { rpc: (fn: string, args: Record<string, unknown>) => Promise<unknown>; hashKey: string | null; address: string; robot?: Pick<Parameters<typeof checkRobot>[1], "secret" | "hosts" | "fetch"> };

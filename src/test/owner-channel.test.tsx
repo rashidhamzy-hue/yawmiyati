@@ -23,7 +23,7 @@ import {render as message} from "../../supabase/functions/_shared/channel/messag
 import {askQuestion} from "../../supabase/functions/_shared/channel/questions";
 import {telegram} from "../../supabase/functions/_shared/channel/telegram";
 
-const PHONE:Record<MarketCode,string>={sa:"0501234567",ae:"0501234567",om:"91234567",eg:"01012345678",iq:"07701234567"};
+const PHONE:Record<MarketCode,string>={sa:"0501234576",ae:"0501234576",om:"91234576",eg:"01012345687",iq:"07701234576"};
 const all=Object.keys(markets) as MarketCode[],SENT="وصلتنا رسالتك، وسنتواصل معك قريبًا.";
 beforeEach(()=>{form.on=true;Element.prototype.scrollTo??=(()=>{}) as never;});
 afterEach(()=>{cleanup();vi.restoreAllMocks();});
@@ -59,7 +59,9 @@ describe("the message form, in every store",()=>{
   for(const k of ["p_caller_hash","p_contact_hash"])expect(calls[0]![k]).toMatch(/^[0-9a-f]{64}$/);
   expect(JSON.stringify(calls[0])).not.toContain("10.0.0.1");
   for(const contact of ["12","abc","a@b","٠٥"]){expect(wrongFields(m,{...d,contact})).toEqual(["contact"]);expect(contactOf(contact,m)).toBeNull();}
-  for(const contact of ["Name@Mail.com","+٩٦٦٥٠١٢٣٤٥٦٧"]){expect(wrongFields(m,{...d,contact})).toEqual([]);expect(contactOf(contact,m)).not.toBeNull();}
+  expect(wrongFields(m,{...d,contact:"Name@Mail.com"})).toEqual([]);expect(contactOf("Name@Mail.com",m)).toEqual({value:"name@mail.com",kind:"email"});
+  // A Saudi number is a phone in the Saudi store only (owner, 30 Dec 2026): elsewhere the customer is asked for a number of that country or an e-mail.
+  const saudi="+٩٦٦٥٠١٢٣٤٥٧٦";expect(wrongFields(m,{...d,contact:saudi})).toEqual(m==="sa"?[]:["contact"]);expect(contactOf(saudi,m)?.value??null).toBe(m==="sa"?"+966501234576":null);
  });
  it("a machine that fills the hidden field is told nothing and nothing is kept",async()=>{
   const rpc=vi.fn();expect((await saveCustomerMessage({market:"sa",id:crypto.randomUUID(),message:"buy now please",contact:"a@b.com",website:"http://x"},{rpc,hashKey:"k",address:""})).body.status).toBe("saved");expect(rpc).not.toHaveBeenCalled();
