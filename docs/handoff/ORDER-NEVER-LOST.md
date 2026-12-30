@@ -95,6 +95,12 @@ sends orders on that are merely unusual. Proof: `docs/shared-connection-test.sql
 - **A limit on reserved pieces counts per phone number only**, never per connection. Above it an order waits; it is not refused. The exact limit is in the database (`order_safety_rules`).
 - **Proof**: `docs/held-no-stock-test.sql`; `scripts/stock-control-sim.ts`, scene 11b (forty doubtful orders sent on at the same moment).
 
+## 8. When a late sync stops ordering
+
+After 72 hours without a Taager sync a store takes no new order (`SAFETY-NET.md`). The cart, the product page, the order page and the helper now say that: ordering is paused until
+the stock is up to date, and her choices stay in the cart. Before, they said "opens soon", which is wrong for a store that was open. The reason (`why: "sync"`) comes from the
+database; any other answer keeps the old sentence. The page "your order" keeps its search form during such a pause.
+
 ## 9. Undo
 
 One file for each step in `docs/handoff/undo/` (newest first). `scripts/local-db/undo-test.sh` applies every undo and then the migrations again, and compares every function, table, right,

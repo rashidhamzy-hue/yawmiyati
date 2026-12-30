@@ -11,7 +11,7 @@ import {useCartRows} from "@/lib/store/catalog-view-client";
 import {CART_ADD_ONS,type CartQuery} from "@/lib/store/catalog-views";
 import {lineLimit,useStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
 import {MAX_LINES,MAX_LINE_QUANTITY,cartCount,clearCart,lineId,removeClosed,priceForQuantity,setLineQuantity,useShopCart,type CartLine,type QuantityOffer} from "@/lib/store/shop-cart";
-import {fetchCheckoutState,type ClosedLine} from "@/lib/store/order-client";
+import {fetchCheckoutState,orderingPaused,type ClosedLine} from "@/lib/store/order-client";
 import {useOrderSend} from "@/lib/store/use-order-send";
 import {fetchOwnerTestMode} from "@/lib/store/owner-session";
 import {deliveryFee} from "@/lib/store/delivery-fees";
@@ -241,7 +241,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const ownerLine=ownerTest&&<Notice tone="owner" className="mb-4" data-owner-test="">{copy.ownerTestMode}</Notice>;
  if(type==="cart")return <section key="cart" className={CART_FRAME+" "+(hasOrderBar?"pb-28":"pb-10")} data-shop-cart="" data-ordering={checkoutOn===null?"unknown":canOrder?"on":"off"}>
   <h1 className="ym-h2 mb-4">{copy.cartTitle} <span className="font-sans text-sm font-normal text-muted-foreground">· {copy.itemsCount(cartCount(cart))}</span></h1>
-  {orderingOff&&<Notice className="mb-5" data-ordering-soon="">{copy.orderingSoon}</Notice>}
+  {orderingOff&&<Notice className="mb-5" data-ordering-soon="">{orderingPaused(market)?copy.orderingPaused:copy.orderingSoon}</Notice>}
   {ownerLine}
   {/* Phones: her products, then the total at the door, then what she might add (25 Dec 2026: the total used to come
       after the suggestions, three screens down). From 1024 px the summary stands beside both. */}

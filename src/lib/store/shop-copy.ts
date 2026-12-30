@@ -53,6 +53,9 @@ const build=(market:MarketCode)=>{
  withDelivery:"شامل التوصيل",deliveryInPrice:"ضمن السعر",deliveryOnce:"التوصيل مرة واحدة",
  newChip:"جديد",newShelfTitle:"أُضيف حديثًا",trendingShelfTitle:`من اختيارات ${B}`,setPieces:(n:number)=>counted(n,NOUNS.piece)+" معًا",
  // While the owner has not opened ordering in this store: one calm line at the top of the cart, and no order button.
+ // Ordering stopped because the last sync of the stock is too old (docs/handoff/SAFETY-NET.md).
+ orderingPaused:"توقّف استقبال الطلبات مؤقتًا إلى أن نحدّث توفّر المنتجات. اختياراتك تبقى في سلتك، ويمكنك تصفّح المتجر والعودة إلى الطلب لاحقًا.",
+ orderingPausedShort:"توقّف استقبال الطلبات مؤقتًا، واختياراتك تبقى في سلتك.",
  orderingSoon:"الطلب من هذا المتجر يُفتح قريبًا. اختياراتك تبقى في سلتك على هذا المتصفّح.",
  // Owner only (never shown to a shopper): the signed-in owner's test mode and its thank-you line.
  ownerTestMode:"وضع الاختبار لصاحب المتجر: الطلب من هذه الصفحة تجريبي ولا يُرسَل للتنفيذ.",

@@ -130,7 +130,7 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   try { state = await d.rpc("order_checkout_state", { p_store: market }); } catch { return out(503, { status: "try_again", reason: "unavailable" }); }
   // A signed-in owner of this store places a test order (see the header). Anyone else stops here while checkout is off.
   const owner = d.ownerOf ? await d.ownerOf(market).catch(() => null) : null;
-  if (!owner && (!rec(state) || state.checkout !== true)) return out(403, { status: "checkout_off" });
+  if (!owner && (!rec(state) || state.checkout !== true)) return out(403, { status: "checkout_off", ...(rec(state) && state.why === "sync" ? { why: "sync" } : {}) });
 
   const phoneKey = await phoneHash(phone, d.hashKey);
   // The answer to an attempt that already went through got lost, and a price or the stock changed meanwhile: she gets her

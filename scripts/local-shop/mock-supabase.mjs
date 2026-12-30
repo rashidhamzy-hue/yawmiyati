@@ -130,7 +130,7 @@ const answers={
   return {order_number:b.p_order_number,status:now,steps:path.slice(0,path.indexOf(now)+1).map((status,i)=>({status,at:new Date(Date.now()-(4-i)*86_400_000).toISOString()}))};
  },
  public_rate_order:b=>b.p_stars>=1&&b.p_stars<=5?"ok":"no",
- order_checkout_state:b=>process.env.CHECKOUT_ON==="1"?{market:b.p_store,checkout:true}:{market:b.p_store,checkout:false},
+ order_checkout_state:b=>process.env.CHECKOUT_ON==="1"?{market:b.p_store,checkout:true}:{market:b.p_store,checkout:false,why:process.env.CHECKOUT_WHY==="sync"?"sync":"off"},
 };
 // The storefront only accepts an https database address: TLS_KEY and TLS_CERT (a local self-signed pair, see README) turn it on.
 const tls=process.env.TLS_KEY&&process.env.TLS_CERT?{key:readFileSync(process.env.TLS_KEY),cert:readFileSync(process.env.TLS_CERT)}:null;

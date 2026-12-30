@@ -10,7 +10,7 @@ import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {offerFixturesRequested,previewCatalogActive,useOfferVersions} from "@/lib/store/offer-source";
 import {useOfferCart} from "@/lib/store/offer-cart";
 import {lazy,Suspense,useEffect,useState} from "react";
-import {fetchCheckoutState,placedOrder,type PlacedOrder} from "@/lib/store/order-client";
+import {fetchCheckoutState,orderingPaused,placedOrder,type PlacedOrder} from "@/lib/store/order-client";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {formatPrice} from "@/lib/store/public-catalog";
 import {fetchOrderStatus,orderKey,orderNumberOf,type OrderStatusAnswer} from "@/lib/store/order-status";
@@ -36,7 +36,7 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  // Released products chosen in this browser: the real cart and order form (order submission itself stays off).
  const shopCart=useShopCart(market);
  // An order just placed in this tab: the order page thanks her and shows the number (nothing personal is kept).
- const [placed,setPlaced]=useState<PlacedOrder|null>(null),[checkoutOn,setCheckoutOn]=useState(false);
+ const [placed,setPlaced]=useState<PlacedOrder|null>(null),[checkoutOn,setCheckoutOn]=useState(false),[paused,setPaused]=useState(false);
  // The order's status, for the browser that placed it (it holds the order's event id). Nothing to show: today's page.
  const [tracked,setTracked]=useState<OrderStatusAnswer|null>(null);
  // The order number in the address, when it is one of this store's: the look-up form starts with it.
@@ -49,12 +49,12 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
    let live=true;
    // Any other device: the order number and the phone the order was placed with (OrderLookupForm). Offered only in a
    // store whose order submission is on: while it is off no order exists, and a form that can find nothing is not shown.
-   if(offers.state==="off")void fetchCheckoutState(market).then(on=>{if(live)setCheckoutOn(on);});
+   if(offers.state==="off")void fetchCheckoutState(market).then(on=>{if(live){setCheckoutOn(on);setPaused(orderingPaused(market));}});
    if(number&&key)void fetchOrderStatus(market,number,key).then(a=>{if(live)setTracked(a);});
    return()=>{live=false;};}
   // Preview and fixture pages never contact the database.
   if(offers.state!=="off")return;
-  let live=true;void fetchCheckoutState(market).then(on=>{if(live)setCheckoutOn(on);});return()=>{live=false;};
+  let live=true;void fetchCheckoutState(market).then(on=>{if(live){setCheckoutOn(on);setPaused(orderingPaused(market));}});return()=>{live=false;};
  },[market,type,offers.state]);
  // The order page with nothing to order (an old link, an emptied cart) goes back to the cart; nobody lands on a form that cannot be sent.
  // (Read from storage here: the hook's cart is empty on the first paint, before the stored cart arrives.)
@@ -94,8 +94,9 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
      {type==="order"&&tracked&&!(placed&&tracked.status==="placed")&&<OrderStatusTimeline market={market} order={tracked} numbered={!placed}/>}
      {type==="order"&&tracked?.status==="delivered"&&rateKey&&oneStepOn(market)&&<Suspense fallback={null}><OrderRating market={market} orderNumber={tracked.order_number} eventId={rateKey}/></Suspense>}
      {/* The "not open yet" line is for a market whose order submission is still switched off. */}
-     {!placed&&!tracked&&(type==="order"||!checkoutOn)&&<p className="mt-3 text-sm leading-7 text-muted-foreground sm:mt-5 sm:text-base sm:leading-8">{type==="order"?copy.tracking:copy.preCheckoutNotice}</p>}
-     {type==="order"&&checkoutOn&&!placed&&!tracked&&<OrderLookupForm market={market} initialNumber={addressNumber} key={addressNumber}/>}
+     {!placed&&!tracked&&(type==="order"||!checkoutOn)&&<p className="mt-3 text-sm leading-7 text-muted-foreground sm:mt-5 sm:text-base sm:leading-8">{type==="order"?copy.tracking:paused?shop.orderingPaused:copy.preCheckoutNotice}</p>}
+     {/* A pause for new orders (a late sync) never hides the orders that were placed. */}
+     {type==="order"&&(checkoutOn||paused)&&!placed&&!tracked&&<OrderLookupForm market={market} initialNumber={addressNumber} key={addressNumber}/>}
      {type!=="order"&&<p className="mt-2 text-sm">{copy.payment}</p>}
      <div className="mt-6 flex flex-wrap gap-3 sm:mt-8">
       <a href={path+"#discover"} className="btn-primary">{pc.browseSections} <ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>
