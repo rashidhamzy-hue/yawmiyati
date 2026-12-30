@@ -36,9 +36,11 @@ export function doorTotal(market:MarketCode,total:bigint,threshold:number|null,c
  const fee=cartFree?0n:BigInt(deliveryCharge(market,Number(total),threshold).fee_minor);
  return {fee,total:total+fee};
 }
-export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=false,oneStep}:{market:MarketCode;target:BuyTarget;offers:readonly QuantityOffer[];onQuantity?:(quantity:number)=>void;perUnit?:number;deliveryFree?:boolean;
+export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=false,oneStep,onTakesOrders}:{market:MarketCode;target:BuyTarget;offers:readonly QuantityOffer[];onQuantity?:(quantity:number)=>void;perUnit?:number;deliveryFree?:boolean;
  /** The order form stands here, under the quantity choice. `ready`: the page is idle, so its code may load. */
- oneStep?:{ready:boolean;isSet:boolean}}){
+ oneStep?:{ready:boolean;isSet:boolean}|undefined;
+ /** What the store answered: may an order be sent from here? The page then draws the form, or its ordinary parts. */
+ onTakesOrders?:((yes:boolean)=>void)|undefined}){
  const copy=shopCopy(market),unit=BigInt(target.price_minor),threshold=useStoreOffers(market).free_delivery?.threshold_minor??null;
  const real=offers.filter(o=>BigInt(o.price_minor)<unit*BigInt(o.quantity));
  const options=[1,...real.map(o=>o.quantity)].filter((q,i,a)=>a.indexOf(q)===i).sort((a,b)=>a-b).map(q=>({quantity:q,...priceForQuantity(unit,offers,q)})).filter(o=>o.quantity===1||o.saving>0n);
@@ -48,7 +50,7 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
  // One-step order: null until the store has said whether it takes orders (the form's place is kept meanwhile), then the form or, with ordering off, today's buttons.
  const [open,setOpen]=useState<"on"|"owner"|"off"|null>(null),[wanted,setWanted]=useState(false),[quote,setQuote]=useState<OrderQuote|null>(null),place=useRef<HTMLDivElement>(null);
  const form=!!oneStep&&open!=="off";
- useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){canOrder.current=on||owner;setClosed(!(on||owner));setOpen(on?"on":owner?"owner":"off");}});return()=>{live=false;};},[market]);
+ useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){canOrder.current=on||owner;setClosed(!(on||owner));setOpen(on?"on":owner?"owner":"off");onTakesOrders?.(on||owner);}});return()=>{live=false;};},[market]); // eslint-disable-line react-hooks/exhaustive-deps
  const chosen=options.find(o=>o.quantity===quantity)??options[0]!;
  // "Best value" is the choice with the lowest price per piece (cross-multiplied, no rounding); a tie goes to the smaller pack.
  const best=options.reduce((m,o)=>o.total*BigInt(m.quantity)<m.total*BigInt(o.quantity)?o:m,options[0]!);
@@ -93,15 +95,13 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
   {form&&<div ref={place} tabIndex={-1} className="scroll-mt-20 outline-none md:scroll-mt-28" data-order-form="">
    {/* Should the form's code not arrive (a lost connection, a new version), the old button still takes her to the order page. */}
    <SafePart name="one_step_order" fallback={<button type="button" className="btn-primary w-full" onClick={()=>add(true)} data-order-now="">{copy.orderNow}</button>}>{(open==="on"||open==="owner")&&(oneStep.ready||wanted)?<Suspense fallback={FORM_SPACE}><OneStepOrder market={market} line={{kind:"item",listing_id:target.listing_id,slug:target.slug,title:target.title,image:target.image,quantity:chosen.quantity}}
-    products={shown(chosen.total)} total={door.total} ownerTest={open==="owner"} offer={chosen.saving>0n} isSet={oneStep.isSet} shown={shown(chosen.total).toString()} onQuote={setQuote} onClosed={()=>{canOrder.current=false;setClosed(true);setOpen("off");}}/></Suspense>:FORM_SPACE}</SafePart>
+    products={shown(chosen.total)} total={door.total} ownerTest={open==="owner"} offer={chosen.saving>0n} isSet={oneStep.isSet} shown={shown(chosen.total).toString()} onQuote={setQuote} onClosed={()=>{canOrder.current=false;setClosed(true);setOpen("off");onTakesOrders?.(false);}}/></Suspense>:FORM_SPACE}</SafePart>
   </div>}
   {/* The fee itself stands once, under the price (PriceDelivery follows the chosen quantity): here only what she pays in all. */}
   {!form&&<dl className="rounded-card bg-muted px-4 py-3 text-sm" data-door-total="" data-door-fee={door.fee===null?"included":door.fee.toString()}>
    <div className="flex items-baseline justify-between gap-3 font-semibold"><dt>{copy.totalAtDoor}</dt><dd className="ym-price text-base" data-door-sum="">{formatPrice(door.total,market)}</dd></div>
   </dl>}
   <div className="space-y-1">
-  {/* The country's own rule stands in the form; without the form (ordering closed) it is said here, for the facts box leaves it out. */}
-  {oneStep&&!form&&customerServiceCopy[market].orderNote&&<p className="text-xs leading-6 text-muted-foreground" data-order-note="">{customerServiceCopy[market].orderNote}</p>}
   {form?addButton:<div ref={anchor} className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto]">
    <button type="button" className="btn-primary w-full" onClick={()=>add(true)} data-order-now="">{copy.orderNow}</button>
    {addButton}

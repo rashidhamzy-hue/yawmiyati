@@ -9,6 +9,8 @@ import {publicBrowserConfig} from "@/lib/store/staging-public-config";
 import {productPageMetadata} from "@/lib/store/store-page-metadata";
 import {NOINDEX,publicRobots} from "./indexing";
 import {sayOnce} from "@/lib/store/say-once";
+import {oneStepOn} from "@/lib/store/one-step-order";
+import {takesOrders} from "@/lib/store/takes-orders";
 import {ssrCatalogReader,ssrPublicRequest} from "@/lib/store/ssr-public-request";
 import {isUnavailable,readProductStatus,type ProductStatus,type UnavailableProduct} from "@/lib/store/product-status";
 import {SHARED_INFO_TOPICS,SITE_ORIGIN,canonicalLink,marketUrl,productSuffix,sharedPageLinks} from "./site";
@@ -38,8 +40,9 @@ export function workerSafeFetch(timeoutMs:number,base:typeof fetch=fetch):typeof
  * carries the real title, canonical URL and Product JSON-LD. Client-side
  * navigations skip it (the page component loads its own data).
  */
-/** `free_from`: the store's live free-delivery amount, so the page's structured data states the fee an order of it pays. */
-export type ProductSeo=PublicDetail&{page?:PublicProductPage|null;free_from?:number|null};
+/** `free_from`: the store's live free-delivery amount, so the page's structured data states the fee an order of it pays.
+ *  `takes_orders`: only where the one-step order is switched on, whether the store takes orders now (takes-orders.ts). */
+export type ProductSeo=PublicDetail&{page?:PublicProductPage|null;free_from?:number|null;takes_orders?:boolean};
 /** A product on sale, or one that is not available now and keeps its page (product-status.ts). */
 export type ProductLoaded=ProductSeo|UnavailableProduct;
 /** What the store knows about a product address the catalogue does not have: the Worker asks the same to answer 410 (server.ts). */
@@ -60,7 +63,7 @@ export async function loadProductSeo(market:MarketCode,slug:string):Promise<Prod
  let moved:string|null=null,gone=false;
  try{
   // Both answers at once: the page is checked against the detail's listing once both are in.
-  const pageRead=readPublicProductPage(origin,key,market,slug,request).catch(()=>null),freeRead=readStoreOffers(market,request).then(o=>o.free_delivery?.threshold_minor??null).catch(()=>null);
+  const pageRead=readPublicProductPage(origin,key,market,slug,request).catch(()=>null),freeRead=readStoreOffers(market,request).then(o=>o.free_delivery?.threshold_minor??null).catch(()=>null),takes=oneStepOn(market)?takesOrders(market):null;
   const detail=await fetchPublicDetail(origin,key,market,slug,request);
   // The database answered, and the store has no such product: a real 404 (13 Dec 2026: this was a 200 with an empty page).
   // A read that FAILED is different: it stays null below, and the page loads the product in the browser.
@@ -72,7 +75,7 @@ export async function loadProductSeo(market:MarketCode,slug:string):Promise<Prod
   // The detail read carries no sections; the approved page names its section, which the breadcrumb and the
   // "you may also like" picks need on the first paint.
   const sections=detail.approved_category_slugs??(page?.category?[page.category]:undefined);
-  return {...detail,...(sections?{approved_category_slugs:sections}:{}),page,free_from:await freeRead};
+  return {...detail,...(sections?{approved_category_slugs:sections}:{}),page,free_from:await freeRead,...(takes?{takes_orders:await takes}:{})};
  }
  catch{if(!gone&&moved===null)return null;}
  if(gone){

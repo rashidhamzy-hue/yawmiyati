@@ -4,7 +4,14 @@ Branch `claude/upbeat-goldberg-lwxueb`, started from PR 833's branch (`claude/co
 deployed, applied to the database or checked live. Status: the page is SOURCE-ONLY (tests and a local shop); the migration is DATABASE-TESTED on a local copy.
 
 **The switch**: `ONE_STEP_ORDER` in `src/lib/store/one-step-order.ts`, one value per store, all `false`. Changing it is a one-line pull request and a
-storefront deploy, not a button in `/admin`. It works only where ordering itself is on (or in owner test mode); with ordering off the page keeps today's buttons.
+storefront deploy, not a button in `/admin`. It works only where ordering itself is on (or in owner test mode).
+
+**While ordering is closed or paused, the switch changes nothing (corrected 30 Dec 2026).** Before, a store with the switch on and ordering off first showed an
+empty box of 640 px where the order button belongs, and left out the line that says how much is missing for free delivery. Now the server says whether the store takes
+orders (`takes-orders.ts`, asked only where the switch is on, at most 0.4 s, any doubt is "no"), and only then does the page keep the form's place. Proof:
+`one-step-order.test.tsx` compares the page letter for letter with the switch on and off, in the first HTML and after loading; eight whole pages in a real browser
+(Saudi Arabia and UAE, 390 and 1280 px, quantity prices and video, with a filled cart) were identical to the pixel.
+One text differs: the privacy page then also names the optional second number and the rating.
 
 ## What the switch turns on
 

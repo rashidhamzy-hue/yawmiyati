@@ -53,8 +53,9 @@ function useIdle(wait=1200){
  * then the details (about, in the box, how to use, specifications, the page's own questions). Every part is drawn only
  * when the page has it: with a title, a price and one picture alone the page is still whole.
  */
-export function ProductPageView({page:approved,detail,market}:{page:PublicProductPage;detail:PublicDetail;market:MarketCode}){
- const copy=shopCopy(market),oneStep=oneStepOn(market);
+export function ProductPageView({page:approved,detail,market,takesOrders=false}:{page:PublicProductPage;detail:PublicDetail;market:MarketCode;/** The server's answer, for the first drawing. */takesOrders?:boolean}){
+ // The one-step order stands only where it is switched on AND the store takes orders. Closed, paused or unknown: the ordinary page, whole, from the first moment.
+ const copy=shopCopy(market),[takes,setTakes]=useState(takesOrders),oneStep=oneStepOn(market)&&takes;
  // What the page draws: every fact once (say-once.ts). The assistant below still knows the whole approved page.
  const page=useMemo(()=>sayOnce(approved),[approved]);
  const [quantity,setQuantity]=useState(1),[cartFree,setCartFree]=useState(false);
@@ -96,7 +97,7 @@ export function ProductPageView({page:approved,detail,market}:{page:PublicProduc
       ?<span aria-current="true" className="inline-flex min-h-11 items-center rounded-full border-2 border-foreground px-4 text-sm font-semibold">{copy.colourNames[c.colour]}</span>
       :<a href={"/"+market+"/p/"+encodeURIComponent(c.slug)} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm hover:border-foreground">{copy.colourNames[c.colour]}</a>}</li>)}</ul>
     </nav>}
-    <SafePart name="buy_box"><BuyBox market={market} target={{...choice,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit} deliveryFree={cartFree} {...(oneStep?{oneStep:{ready:idle,isSet}}:{})}/></SafePart>
+    <SafePart name="buy_box"><BuyBox market={market} target={{...choice,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit} deliveryFree={cartFree} {...(oneStep?{oneStep:{ready:idle,isSet}}:{})} onTakesOrders={setTakes}/></SafePart>
     {/* A second product at a lower price with this one; without such an offer and without a quantity price, what goes with it. */}
     {idle&&<div className="empty:hidden"><SafePart name="matching"><Suspense fallback={null}><MatchingProducts market={market} detail={detail} pairsOnly={page.quantity_offers.some(o=>BigInt(o.price_minor)<BigInt(price)*BigInt(o.quantity))}/></Suspense></SafePart></div>}
     {/* Drawn only when the cart already holds something else (FreeDelivery.tsx); its code and the cart's prices load once the page is idle. */}
@@ -126,7 +127,7 @@ export function ProductPageView({page:approved,detail,market}:{page:PublicProduc
  </article>;
 }
 
-export function ReleasedProductPage({origin,apiKey,market,detail,fallback,initialPage=null}:{origin:string;apiKey:string;market:MarketCode;detail:PublicDetail;fallback:ReactNode;initialPage?:PublicProductPage|null}){
+export function ReleasedProductPage({origin,apiKey,market,detail,fallback,initialPage=null,takesOrders=false}:{origin:string;apiKey:string;market:MarketCode;detail:PublicDetail;fallback:ReactNode;initialPage?:PublicProductPage|null;takesOrders?:boolean}){
  // A page the server already read is shown at once (and in the first HTML); it is not fetched again.
  const [page,setPage]=useState<PublicProductPage|null>(initialPage);
  useEffect(()=>{
@@ -141,5 +142,5 @@ export function ReleasedProductPage({origin,apiKey,market,detail,fallback,initia
   document.title=page.seo.title;if(meta&&page.seo.description)meta.content=page.seo.description;
   return()=>{if(document.title===page.seo.title)document.title=previous;if(meta&&desc!==undefined&&meta.content===page.seo.description)meta.content=desc;};
  },[page]);
- return page?<ProductPageView page={page} detail={detail} market={market}/>:<>{fallback}</>;
+ return page?<ProductPageView page={page} detail={detail} market={market} takesOrders={takesOrders}/>:<>{fallback}</>;
 }
