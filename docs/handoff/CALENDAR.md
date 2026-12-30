@@ -20,7 +20,8 @@ Weekends: Friday and Saturday in Saudi Arabia, Oman, Egypt and Iraq; Saturday an
      - «في أيام عيد الأضحى قد يستغرق تأكيد الطلب وتوصيله وقتًا أطول من المعتاد.»
      No number, because Taager publishes none for these days.
   2. *When an order is late* (`order_late_at`): the days of the two Eids do not count, and an order never becomes late on a weekend or an Eid day.
-  3. *Which season products lead*: Ramadan things stand with the others only during Ramadan. Until this session they did so three weeks before it.
+  3. *Which season products lead*: Ramadan things stand with the others from 21 days before the first day to the last (owner, session 33: people buy them to get ready). With today's dates that is from 18 January 2027.
+     The store itself says and shows nothing of Ramadan before its first day; only a product's own name does (`calendar.test.ts`).
 - Every day is the store's own day, from midnight to midnight in its own time.
 - `season.ts` and `learn/seasonal.ts` hold no date of these days any more; the nightly brief to the owner reads the corrected ones.
 - Next year: Settings → Dates takes the same feast 330 to 400 days later.

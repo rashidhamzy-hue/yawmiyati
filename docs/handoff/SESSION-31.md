@@ -132,7 +132,7 @@ One piece above 99 SAR (US$25 elsewhere) never has one either; in Saudi Arabia t
 ## 6. What the owner must do or decide
 
 1. **Egypt and Iraq: should the profit floors follow today's dollar rate?** Yes means 55 of 264 Egyptian products about 1.7% dearer and 97 of 221 Iraqi ones about 2.2% (at most 4%). Free delivery stays. No means nothing changes. **Answered 30 Dec 2026: no, keep prices as they are.**
-2. **Iraq's rate until the first real payout**: official about 1,510 (kept: 1,515) or the market in Baghdad, about 1,684.
+2. **Iraq's rate until the first real payout**: official about 1,510 (kept: 1,515) or the market in Baghdad, about 1,684. **Decided: 1,515 until the first real payout (session 33).**
 3. **Ramadan products**: may they lead three weeks before Ramadan, as the older rule did? Until the answer nothing shows before the first day.
 4. **"Taager add all"** for the products the order sites miss: Saudi Arabia 18556 and 23173, Egypt 2547 and 19530, Oman 21289. That closes the three open problems.
 5. Delete the branches of section 4 on GitHub, if wanted.
