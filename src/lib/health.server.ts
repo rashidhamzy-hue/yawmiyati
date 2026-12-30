@@ -12,6 +12,7 @@
  * One answer is kept for 30 seconds per isolate, so asking it all day costs the database nothing.
  */
 import {BRAND_ORIGIN} from "./brand";
+import {sharedRead,type Slots} from "./shared-read";
 import {publicBrowserConfig} from "./store/staging-public-config";
 
 export const HEALTH_PATH="/api/health",HEALTH_ORDERS_PATH="/api/health/orders";
@@ -51,22 +52,24 @@ export async function readOrdersHealth(d:Pick<HealthDeps,"live"|"now"|"origin">)
  return {ok,orders:ok?"ok":"down",checked_at:new Date(d.now()).toISOString()};
 }
 
-const kept=new Map<string,{at:number;answer:Promise<Health|OrdersHealth>}>();
-export const forgetHealth=()=>kept.clear();
+const kept=new Map<string,{at:number;h:Health|OrdersHealth}>(),asking:Slots<Health|OrdersHealth>=new Map();
+export const forgetHealth=()=>{kept.clear();asking.clear();};
 /** The answer to the two health addresses; null for every other address. `visitor` is only made when it is needed. */
-export async function handleHealth(request:Request,visitor:()=>typeof fetch,deps?:Partial<HealthDeps>):Promise<Response|null>{
+export async function handleHealth(request:Request,visitor:()=>typeof fetch,deps?:Partial<HealthDeps>,ctx?:unknown):Promise<Response|null>{
  const path=new URL(request.url).pathname;
  if(path!==HEALTH_PATH&&path!==HEALTH_ORDERS_PATH)return null;
  const headers={"content-type":"application/json; charset=utf-8","cache-control":"no-store"};
  if(request.method!=="GET"&&request.method!=="HEAD")return new Response(null,{status:405,headers:{...headers,allow:"GET, HEAD"}});
  const now=deps?.now??Date.now;
- let last=kept.get(path);
- if(!last||now()-last.at>=KEEP_MS){
+ const last=kept.get(path);let h=last&&now()-last.at<KEEP_MS?last.h:null;
+ if(!h){
   const c=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
   const live:typeof fetch=(i,o)=>fetch(i,o);
-  last={at:now(),answer:path===HEALTH_PATH?readHealth({live,visitor:visitor(),now,origin:c.origin,key:c.key,...deps}):readOrdersHealth({live,now,origin:c.origin,...deps})};
-  kept.set(path,last);
+  const until=(ctx as {waitUntil?:(p:Promise<unknown>)=>void}|null|undefined);
+  h=await sharedRead(asking,path,{waitMs:3000,owner:ctx,waitUntil:until?.waitUntil?p=>until.waitUntil!(p):undefined,read:async()=>{
+   const at=now(),h=await(path===HEALTH_PATH?readHealth({live,visitor:visitor(),now,origin:c.origin,key:c.key,...deps}):readOrdersHealth({live,now,origin:c.origin,...deps}));
+   kept.set(path,{at,h});return h;
+  }});
  }
- const h=await last.answer;
  return new Response(request.method==="HEAD"?null:JSON.stringify(h),{status:h.ok?200:503,headers});
 }

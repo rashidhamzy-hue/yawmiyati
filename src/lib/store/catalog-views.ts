@@ -17,13 +17,14 @@ import type {MarketCode} from "./markets";
 import {marketExperience} from "./market-experience";
 import {curateCatalog} from "./curated-merchandising";
 import {featuredOnly} from "./featured";
+import {offSeasonKinds,seasonOrder} from "./season";
 import {homeShelfPlan,HOME_FIRST_SHELF,HOME_FIRST_SHELF_MIN} from "./home-shelves";
 import {listedSections,sectionCounts,sectionPictures,type SectionCounts,type SectionPictures} from "./sections";
 import {SECTION_PAGE,isSectionSort,onOffer,sortSection,type SectionSort} from "./section-browse";
 import {subSectionOf} from "./sub-sections";
 import {normalizeSearch,smartCatalogSearch} from "./smart-search";
 import {filterApprovedListings,type ApprovedSort} from "./approved-product-experience";
-import {cartAddOns,completeTheSet,matchingProducts,relatedProducts} from "./recommendations";
+import {cartAddOns,completeTheSet,matchingProducts,relatedProducts,pageEnd} from "./recommendations";
 import {assistantRows} from "./shop-assistant";
 
 export const VIEW_KINDS=["home","section","search","related","rows","offers","sections","cart","assistant"] as const;
@@ -36,11 +37,13 @@ const rank=(rows:readonly PublicListing[]):PublicListing[]=>rows.map((row,i)=>({
 // fallback keeps one too. Keyed by the array itself, so a new read never meets an old answer.
 const rankedMemo=new WeakMap<readonly PublicListing[],PublicListing[]>();
 export function rankedOf(rows:readonly PublicListing[]):PublicListing[]{let hit=rankedMemo.get(rows);if(!hit){hit=rank(rows);rankedMemo.set(rows,hit);}return hit;}
-const curatedMemo=new WeakMap<readonly PublicListing[],Map<MarketCode,PublicListing[]>>();
-/** The home page's own order: the store's ranking, one section after another, never a "not featured" or a never-on-home product. */
-export function curatedOf(rows:readonly PublicListing[],market:MarketCode):PublicListing[]{
+const curatedMemo=new WeakMap<readonly PublicListing[],Map<string,PublicListing[]>>();
+/** The home page's own order: the store's ranking, one section after another, never a "not featured" or a never-on-home product; what belongs to another season comes after the rest (season.ts). */
+export function curatedOf(rows:readonly PublicListing[],market:MarketCode,now:number=Date.now()):PublicListing[]{
+ // The Worker keeps one catalogue across the turn of a season: the answer is kept per season too.
+ const key=market+":"+offSeasonKinds(market,now).join();
  let byMarket=curatedMemo.get(rows);if(!byMarket){byMarket=new Map();curatedMemo.set(rows,byMarket);}
- let hit=byMarket.get(market);if(!hit){hit=curateCatalog(rankedOf(rows),marketExperience[market].categoryOrder);byMarket.set(market,hit);}
+ let hit=byMarket.get(key);if(!hit){hit=seasonOrder(curateCatalog(rankedOf(rows),marketExperience[market].categoryOrder),market,now);byMarket.set(key,hit);}
  return hit;
 }
 const sectionMemo=new WeakMap<readonly PublicListing[],Map<string,{all:PublicListing[];subOf:Map<string,string|null>;subs:Record<string,number>;offerCount:number}>>();
@@ -62,8 +65,8 @@ export type RowsView={rows:PublicListing[]};
  * again). The page works its shelves out from these exactly as it did from the whole catalogue (home-shelves.ts), and gets
  * the same shelves: every product a shelf takes is here, and a product that is not here could not have stood on any shelf.
  */
-export function homeView(rows:readonly PublicListing[],market:MarketCode):RowsView{
- const curated=curatedOf(rows,market);
+export function homeView(rows:readonly PublicListing[],market:MarketCode,now:number=Date.now()):RowsView{
+ const curated=curatedOf(rows,market,now);
  const first=curated.length>=HOME_FIRST_SHELF_MIN?curated.slice(0,HOME_FIRST_SHELF):[];
  const listed=listedSections(market,sectionCounts(rows)).map(s=>({slug:s.slug,name:s.name}));
  const plan=homeShelfPlan(curated,listed,first.length);
@@ -127,12 +130,13 @@ export function quickSearchRows(rows:readonly PublicListing[],q:string,limit=10)
 // ---------------------------------------------------------------- under a product
 /** The pieces of one of the store's offers, the main product first (store-offers.ts StoreBundle). */
 export type SetPieces={items:readonly {listing_id:string}[]};
-/** `sets`: the store's "add this for X" pairs; the second products of this one are sent too. The product's own catalogue row, what completes it, and its ten most similar products: all `ProductRecommendations` reads. */
-export function relatedView(rows:readonly PublicListing[],slug:string,sets:readonly SetPieces[]=[]):RowsView{
+/** `sets`: the store's "add this for X" pairs; the second products of this one are sent too. The product's own catalogue row, what completes it, and its ten most similar products, or what closes the page when there is none (`pageEnd`): all `ProductRecommendations` reads. */
+export function relatedView(rows:readonly PublicListing[],slug:string,sets:readonly SetPieces[]=[],market:MarketCode="sa"):RowsView{
  const current=rows.find(r=>r.slug===slug);
  if(!current)return {rows:[]};
  const ranked=rankedOf(rows),keep=new Map<string,PublicListing>([[current.listing_id,current]]);
- for(const r of [...completeTheSet(current,ranked),...matchingProducts(current,ranked),...relatedProducts(current,ranked,10)])keep.set(r.listing_id,r);
+ const set=completeTheSet(current,ranked),related=relatedProducts(current,ranked,10);
+ for(const r of [...set,...matchingProducts(current,ranked),...related,...(related.every(r=>set.includes(r))?pageEnd(current,ranked,market).items:[])])keep.set(r.listing_id,r);
  const seconds=new Set(sets.filter(s=>s.items[0]?.listing_id===current.listing_id).flatMap(s=>s.items.map(i=>i.listing_id)));
  return {rows:ranked.filter(r=>keep.has(r.listing_id)||seconds.has(r.listing_id))};
 }
@@ -243,7 +247,7 @@ export function computeView<K extends ViewKind>(kind:K,rows:readonly PublicListi
   case "search":{const q=query as ViewQuery["search"];
    if(q.quick){const products=quickSearchRows(rows,q.q??"",Math.min(q.size??10,48));return done({total:products.length,pages:1,page:1,products,categories:[],mayLike:[]});}
    return done(searchView(rows,market,q));}
-  case "related":return done(relatedView(rows,(query as ViewQuery["related"]).slug,sets));
+  case "related":return done(relatedView(rows,(query as ViewQuery["related"]).slug,sets,market));
   case "rows":return done(rowsView(rows,query as RowsQuery));
   case "offers":return done(offersView(rows,sets.flatMap(s=>s.items.map(i=>i.listing_id))));
   case "cart":return done(cartView(rows,query as CartQuery));

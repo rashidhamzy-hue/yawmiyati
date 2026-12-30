@@ -12,6 +12,7 @@ import {marketIdentity} from "@/lib/store/market-identity";
 import {marketExperience} from "@/lib/store/market-experience";
 import {recommendOffers} from "@/lib/store/offer-recommendations";
 import {curateCatalog} from "@/lib/store/curated-merchandising";
+import {seasonOrder} from "@/lib/store/season";
 import {ReleasedEditorial} from "./EditorialPage";
 import {ReleasedProductPage} from "./ReleasedProductPage";
 import {SafePart} from "./SafePart";
@@ -120,7 +121,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
   return()=>{alive=false;clearTimeout(timer);};
  },[market,rows,slug,term,offers.state]);
  // Worked out when the products or the word change, not on every render (25 Dec 2026: 11 ms a render at 3,200 products).
- const localMatches=useMemo(()=>rows?(term.trim()?smartCatalogSearch(term,rows,100):!searchOnly&&!slug&&!curated?curateCatalog(byRank(rows),experience.categoryOrder):rows):[],[rows,term,searchOnly,slug,curated,experience]);
+ const localMatches=useMemo(()=>rows?(term.trim()?smartCatalogSearch(term,rows,100):!searchOnly&&!slug&&!curated?seasonOrder(curateCatalog(byRank(rows),experience.categoryOrder),market):rows):[],[rows,term,searchOnly,slug,curated,experience]);
  useEffect(()=>setVisibleCount(16),[market,term]);
  const remoteMatches=remoteSearch?.query===term?remoteSearch.rows:[];
  const matchedIds=new Set(localMatches.map(x=>x.listing_id));
@@ -163,6 +164,7 @@ export function MarketPreview({market,slug,searchOnly=false,initialSearch="",ini
       <p className="mb-1.5 flex items-center gap-2 text-xs font-bold sm:mb-3"><Sparkles className="h-4 w-4" aria-hidden="true"/>{experience.eyebrow}</p>
       <h1 className="ym-display max-w-2xl">{experience.heroStart}<br/><span className="text-photo-accent">{experience.heroAccent}</span></h1>
       <p className="mt-3 hidden max-w-md text-sm leading-7 text-photo-foreground/95 sm:block sm:text-base">{experience.heroDescription}</p>
+      <p className="mt-1.5 text-xs font-semibold leading-5 text-photo-foreground sm:mt-2 sm:text-sm" data-hero-country="">{experience.heroCountry}</p>
       <div className="mt-3 flex flex-wrap gap-2 sm:mt-5">
        <a href={path+"#discover"} className="btn-primary btn-compact btn-photo px-5 max-[379px]:px-3.5 max-[379px]:text-note">{experience.discoverCta} <ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>
        <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className="btn-outline btn-compact btn-photo-outline px-5 max-[379px]:px-3.5 max-[379px]:text-note"><Search className="h-4 w-4" aria-hidden="true"/>{experience.searchCta}</button>

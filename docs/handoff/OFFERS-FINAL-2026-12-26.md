@@ -54,7 +54,7 @@ the total at the door is the same on the product page, the cart and the order fo
 | Product page, quantity | «2 بـ X بدل Y» rows with a price per piece: four figures a row | «قطعة واحدة / قطعتان / 3 قطع», the price, «وفّر N» and the crossed total; one label «أقل سعر للقطعة»; the box under it states delivery and the total at the door for the choice |
 | Product page, facts box | The delivery fee a third time | The fee is said under the price and in the total only |
 | Product page, one-per-home product | Nothing to add to the order | One or two matching products (`MatchingProducts.tsx`) in place of quantity prices |
-| Cart | Suggestions not tied to the missing amount | Amount left with a bar; up to 3 suggestions, the cart's own sections first, no dearer than twice the gap or the dearest product in the cart; the one that closes the gap is marked; «طلبك مؤهّل للتوصيل المجاني» once when reached |
+| Cart | Suggestions not tied to the missing amount | Amount left with a bar; up to 3 suggestions, only from the cart's own sections and never dearer than the dearest product in the cart (owner, 30 Dec 2026; it was paired sections and up to twice the gap); the one that closes the gap is marked; «طلبك مؤهّل للتوصيل المجاني» once when reached |
 | Order form | Is this the same total as in the cart? | A folded summary with the total at the top, the form, then products, delivery and the total at the door: the cart's figures, checked by the walk |
 | Daily offers, offers page, sets | A percentage chip on some cards and «وفّر» on others | One way everywhere: the crossed-out real price and «وفّر N» |
 | Egypt | Would the total change with the area? | One fee for the whole country: the total does not move between Cairo, Alexandria and Minya |

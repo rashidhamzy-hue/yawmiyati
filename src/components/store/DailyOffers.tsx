@@ -8,11 +8,13 @@ import {useDailyOffers,type DailyOffer,type DailyOffers} from "@/lib/store/daily
 import {shopCopy} from "@/lib/store/shop-copy";
 import {formatSaving} from "@/lib/store/piece-price";
 import {isOpenedCategory} from "@/lib/store/opened-categories";
+import {inSeasonFirst} from "@/lib/store/season";
 import {StoreFrame} from "./StoreChrome";
 import {lazy,Suspense} from "react";
 import {GridSkeleton,gridClass,productHref} from "./ProductTile";
 // Loaded only on a day without a price cut (and it keeps the two files from needing each other at load).
 const PairShelf=lazy(()=>import("./StoreOffersPage").then(m=>({default:m.PairShelf})));
+const PairsForToday=lazy(()=>import("./StoreOffersPage").then(m=>({default:m.PairsForToday})));
 
 /**
  * Daily offers: a section near the top of the home page named after the day ("عروض الثلاثاء") and the page
@@ -68,7 +70,8 @@ export function DailyOffersSection({market,lead=false}:{market:MarketCode;lead?:
  </div></div>;
  // On the home page (not lead) power tools, car accessories, dash cams and gaming gear are left out (fill-week rule 3,
  // owner, 20 Dec 2026); the offers page lists every offer of the day.
- const shown=data?(lead?data.offers:data.offers.filter(o=>!isOpenedCategory({title:o.title,approved_category_slugs:o.category?[o.category]:null}))):[];
+ // What belongs to another season stands after the rest (season.ts): a deal on it is still a deal.
+ const shown=data?inSeasonFirst(lead?data.offers:data.offers.filter(o=>!isOpenedCategory({title:o.title,approved_category_slugs:o.category?[o.category]:null})),market,o=>o.title):[];
  // No price cut today: on the home page two products together at a lower price stand here instead (the offers page lists them below anyway).
  if(!data||shown.length<DAILY_HOME_MIN)return lead||state==="loading"?null:<Suspense fallback={null}><PairShelf market={market}/></Suspense>;
  const thin=shown.length<DAILY_ROW_MIN;
@@ -92,14 +95,14 @@ export function DailyOffersSection({market,lead=false}:{market:MarketCode;lead?:
 }
 /** /<market>/offers/today: every offer of the day, and an honest empty state. */
 export function DailyOffersPage({market}:{market:MarketCode}){
- const copy=shopCopy(market),{state,data}=useDailyOffers(market);
+ const copy=shopCopy(market),{state,data}=useDailyOffers(market),waiting=<div className="mt-8"><GridSkeleton count={8} market={market}/></div>;
+ // At least a screen tall: whatever answer replaces the skeleton, the footer below never moves on screen (30 Dec 2026).
  return <StoreFrame market={market}>
-  <div className="mx-auto max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-daily-offers-page="">
+  <div className="mx-auto min-h-svh max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-daily-offers-page="">
    <PageHeader market={market} crumbs={[{label:copy.offersNav,href:"/"+market+"/offers"},{label:copy.dailyNav}]} title={data?titleOf(market,data):copy.dailyNav} lead={copy.dailyIntro}/>
-   {state!=="loading"&&!data&&<div className="-mx-4 mt-4 sm:-mx-6 lg:-mx-8"><Suspense fallback={null}><PairShelf market={market} limit={12}/></Suspense></div>}
-   {state==="loading"?<div className="mt-8"><GridSkeleton count={8} market={market}/></div>
-   :!data?<EmptyState className="mt-8" title={copy.dailyEmptyTitle} body={copy.dailyEmptyBody} data-daily-empty=""><a href={"/"+market+"/offers"} className="btn-primary">{copy.offersTitle}</a><a href={"/"+market+"/search"} className="btn-outline">{copy.allProducts}</a></EmptyState>
-   :<section aria-labelledby="daily-all"><h2 id="daily-all" className="sr-only">{copy.dailySeeAll}</h2><div className={"mt-8 "+gridClass} data-placement="daily_offers">{data.offers.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<4} lead={i<2}/>)}</div></section>}
+   {state==="loading"?waiting
+   :!data?<Suspense fallback={waiting}><PairsForToday market={market} waiting={waiting}><EmptyState className="mt-8" title={copy.dailyEmptyTitle} body={copy.dailyEmptyBody} data-daily-empty=""><a href={"/"+market+"/offers"} className="btn-primary">{copy.offersTitle}</a><a href={"/"+market+"/search"} className="btn-outline">{copy.allProducts}</a></EmptyState></PairsForToday></Suspense>
+   :<section aria-labelledby="daily-all"><h2 id="daily-all" className="sr-only">{copy.dailySeeAll}</h2><div className={"mt-8 "+gridClass} data-placement="daily_offers">{inSeasonFirst(data.offers,market,o=>o.title).map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<4} lead={i<2}/>)}</div></section>}
   </div>
  </StoreFrame>;
 }

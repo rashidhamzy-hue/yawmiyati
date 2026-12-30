@@ -7,6 +7,6 @@ import {loadPageSeed} from "@/lib/store/page-seed-loader";
 import {PageSeedProvider} from "@/lib/store/page-seed";
 export const Route=createFileRoute("/sa/offers_/today")({
  head:()=>({links:canonicalLink("sa","/offers/today"),meta:shareMeta("sa",{title:metaCopy("sa").todayOffersTitle,description:metaCopy("sa").todayOffersDescription},"/offers/today")}),
- loader:()=>loadPageSeed("sa",{daily:true}),
+ loader:()=>loadPageSeed("sa",{daily:true,pairsWhenEmpty:true}),
  component:()=>{const seed=Route.useLoaderData();return <PageSeedProvider seed={seed}><DailyOffersPage market="sa"/></PageSeedProvider>;}
 });

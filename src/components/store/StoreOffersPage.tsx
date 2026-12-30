@@ -2,7 +2,7 @@ import {AmountOff} from "./AmountOff";
 import {deliveredOn,formatShown,shownMinor} from "@/lib/store/delivered-prices";
 import {featuredOnly,isFeatured} from "@/lib/store/featured";
 import {CatalogUnavailable} from "./CatalogUnavailable";
-import {useEffect,useMemo,useRef,useState} from "react";
+import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {sayOnce} from "@/lib/store/say-once";
 import {Check,ChevronLeft,Layers,ShoppingBag,Truck} from "lucide-react";
 import {bundleNode,graph,serializeJsonLd} from "@/lib/seo/structured-data";
@@ -16,12 +16,13 @@ import {usePageSeed} from "@/lib/store/page-seed";
 import {fetchCheckoutState} from "@/lib/store/order-client";
 import {fetchOwnerTestMode} from "@/lib/store/owner-session";
 import {ProductGallery} from "./ProductGallery";
-import {useStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
+import {useStoreOffers,useStoreOffersRead,type StoreBundle,type StoreOffers} from "@/lib/store/store-offers";
 import {addToCart,useShopCart} from "@/lib/store/shop-cart";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {formatSaving} from "@/lib/store/piece-price";
 import {track} from "@/lib/analytics/analytics";
 import {isOpenedCategory} from "@/lib/store/opened-categories";
+import {inSeasonFirst} from "@/lib/store/season";
 import {StoreFrame} from "./StoreChrome";
 import {GridSkeleton,ProductTile,gridClass,productHref} from "./ProductTile";
 import {PriceDelivery} from "./FreeDeliveryBar";
@@ -79,9 +80,22 @@ const SETS_PAGE=12;
  * of today's offers when the day has none (owner, 28 Dec 2026: never an empty place). Nothing when there is none.
  */
 export function PairShelf({market,limit=6}:{market:MarketCode;limit?:number}){
- const copy=shopCopy(market),offers=useStoreOffers(market),catalog=useCatalogRows(market,"offers",{},offers.bundles.length>0);
+ const offers=useStoreOffers(market),catalog=useCatalogRows(market,"offers",{},offers.bundles.length>0);
+ return <PairCards market={market} offers={offers} rows={catalog.state==="ready"?catalog.rows:[]} limit={limit}/>;
+}
+/**
+ * The page of today's offers on a day without one: the pairs, then the short message. Both at once, never one after the
+ * other: until the store has answered, the same skeleton stands there as while the day's offers load.
+ */
+export function PairsForToday({market,waiting,children}:{market:MarketCode;waiting:ReactNode;children:ReactNode}){
+ const {offers,read}=useStoreOffersRead(market),catalog=useCatalogRows(market,"offers",{});
+ if(!read||catalog.state==="loading")return waiting;
+ return <><div className="-mx-4 mt-4 sm:-mx-6 lg:-mx-8"><PairCards market={market} offers={offers} rows={catalog.state==="ready"?catalog.rows:[]} limit={12}/></div>{children}</>;
+}
+function PairCards({market,offers,rows,limit}:{market:MarketCode;offers:StoreOffers;rows:readonly PublicListing[];limit:number}){
+ const copy=shopCopy(market);
  // Power tools, car accessories and gaming gear stay off the home page (fill-week rule 3), so no pair that leads with one.
- const sets=catalog.state==="ready"?promotedSets(resolveSets(offers.bundles,catalog.rows)).filter(s=>!isOpenedCategory(s.parts[0]!.row)).slice(0,limit):[];
+ const sets=inSeasonFirst(promotedSets(resolveSets(offers.bundles,rows)).filter(s=>!isOpenedCategory(s.parts[0]!.row)),market,s=>s.parts[0]!.row.title).slice(0,limit);
  if(!sets.length)return null;
  return <section aria-label={copy.ourSetsTitle} className="my-2 bg-gold-soft/70" data-pair-shelf="" data-placement="pair_shelf"><div className="ym-section">
   <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5"><h2 className="ym-h2">{copy.ourSetsTitle}</h2><a href={"/"+market+"/offers"} className="ym-link shrink-0">{copy.seeAll}</a></div>

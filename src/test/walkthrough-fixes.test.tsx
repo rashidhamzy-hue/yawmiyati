@@ -27,11 +27,12 @@ describe("5 Dec walk-through fixes",()=>{
   expect(setTitleFor("sa","relax",{offers:{bundles:[{slug:"relax",title:"وقت الاسترخاء"}]}})).toBe("وقت الاسترخاء | يومياتي السعودية");
   expect(setTitleFor("sa","gone",{offers:{bundles:[]}})).toBe("منتجان معًا بسعر أقل | يومياتي السعودية");
  });
- it("cart add-ons that complete free delivery come from her own section first",()=>{
-  const cream=row("cream","الكريم الأفغاني","beauty",8700);
-  const knee=row("knee","جهاز مساج الركبة","wellness",21900);
-  const dryer=row("dryer","مجفف شعر","beauty",22900);
-  expect(cartAddOns([cream],[cream,knee,dryer],3,21300n)[0]!.listing_id).toBe("dryer");
+ // Owner, 30 Dec 2026: until then this test asked for the 229 SAR dryer beside the 87 SAR cream, because it reached free delivery.
+ it("cart add-ons come from her own section and are never dearer than the cart's dearest product, even when only a dearer one completes free delivery",()=>{
+  const cream=row("cream","الكريم الأفغاني","beauty",8700),comb=row("comb","مشط خشبي","beauty",3500);
+  const knee=row("knee","جهاز مساج الركبة","wellness",21900),dryer=row("dryer","مجفف شعر","beauty",22900);
+  expect(cartAddOns([cream],[cream,knee,dryer,comb],3,21300n).map(r=>r.listing_id)).toEqual(["comb"]);
+  expect(cartAddOns([cream],[cream,knee,dryer],3,21300n)).toEqual([]);
  });
 });
 

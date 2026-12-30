@@ -50,6 +50,11 @@ jobs:
       # The default build must ship no storefront offer fixtures.
       - run: node scripts/check-offer-fixture-isolation.mjs --build .output
       - run: bun run test
+      # Visitors who leave must never break another visitor's read: the real code in Cloudflare's own runtime.
+      - name: Public reads while visitors leave
+        run: |
+          npm install --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/edge" workerd@1.20261217.1 esbuild@0.28.2
+          EDGE_TOOLS="$RUNNER_TEMP/edge" node scripts/edge-leave-test.mjs
   # Every migration applied to a real PostgreSQL 16 from scratch, then the rollback-only SQL tests. The unit tests' fake
   # database takes its NOT NULL columns and keys from this database (brain-schema.json), so it cannot drift from it.
   database:
