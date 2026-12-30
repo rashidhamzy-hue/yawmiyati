@@ -1,17 +1,16 @@
-// The owner's Home (/admin, 26 Dec 2026; one of six pages since 30 Dec): what needs me now, today's figures, the stores, the sync. No
+// The owner's Home (/admin, 26 Dec 2026; one of six pages since 30 Dec): what needs me now, today's orders, one line per store. No
 // approval queue, no builds, no budgets: the owner never approves products, prices or offers, and a technical problem is one line for
 // Claude. Stores are read one after another (useStoreReads.ts), and a figure that could not be read says "not available".
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { brainClient } from "@/lib/store/brain-client";
 import type { MarketCode } from "@/lib/store/markets";
-import { ownerPagesClient } from "@/lib/store/owner-pages-client";
-import { card, copyText, heading, Part, useAct } from "@/components/owner/owner-parts";
-import { DeskFigures, useDesk } from "@/components/owner/OwnerDesk";
+import { NOT_READY, ownerPagesClient, type StockStore } from "@/lib/store/owner-pages-client";
+import { card, copyText, heading, muted, Part, useAct } from "@/components/owner/owner-parts";
+import { useDesk } from "@/components/owner/OwnerDesk";
 import { OwnerNotSent } from "@/components/owner/OwnerNotSent";
-import { InSync } from "@/components/owner/OwnerSync";
 import { TaagerImport } from "@/components/owner/TaagerImport";
 import { useStoreReads } from "@/components/owner/useStoreReads";
-import { addAllBlocks, buildTasks, caseTask, claudeMessage, claudeProblems, NOT_AVAILABLE, storeRow, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
+import { addAllBlocks, buildTasks, caseTask, claudeMessage, claudeProblems, deskTotals, homeLine, NOT_AVAILABLE, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
 
 type Props = { origin: string; publicKey: string; token: string };
 
@@ -23,8 +22,14 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
   const { busy, setBusy, note, setNote } = useAct(load);
 
   const stores = STORE_ORDER.map((m) => reads[m]).filter((r): r is StoreRead => !!r);
-  const { tasks, more } = useMemo(() => buildTasks(stores, desk && typeof desk === "object" ? caseTask(desk) : null), [reads, desk]); // eslint-disable-line react-hooks/exhaustive-deps
-  const problems = useMemo(() => claudeProblems(stores), [reads]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ready = desk !== null && typeof desk === "object" ? desk : null, today = ready ? deskTotals(ready) : null;
+  // Orders Taager cannot fill and what sells too fast: one read for all stores, after the stores themselves.
+  const [stock, setStock] = useState<StockStore[] | null>(null);
+  useEffect(() => { if (loading) return; let alive = true; pages.stock().then((s) => { if (alive) setStock(Array.isArray(s) ? s : null); }).catch(() => { if (alive) setStock(null); }); return () => { alive = false; }; }, [pages, loading]);
+  const [notSent, setNotSent] = useState(0); // orders that did not reach the order site; their block is under this one
+  const refresh = () => { void load(); void readDesk(); };
+  const { tasks, more } = useMemo(() => buildTasks(stores, ready ? caseTask(ready) : null, { stock, checks }), [reads, desk, stock, checks]); // eslint-disable-line react-hooks/exhaustive-deps
+  const problems = useMemo(() => claudeProblems(stores, checks), [reads, checks]); // eslint-disable-line react-hooks/exhaustive-deps
   const nothingRead = !loading && stores.length === STORE_ORDER.length && stores.every((s) => !s.home);
   const unread = loading ? [] : stores.filter((s) => !s.home).map((s) => STORE_NAME[s.market]);
 
@@ -58,11 +63,11 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
 
   return <div className="space-y-2.5" data-owner-simple="">
     <Part><section aria-labelledby="do-now" className={card + (tasks.length || nothingRead ? " border-gold/60 bg-gold-soft" : "")}>
-      <h2 id="do-now" className={heading}>Do this now</h2>
-      {nothingRead ? <div role="alert" className="mt-1 flex flex-wrap items-center gap-3 text-sm"><p className="min-w-0 flex-1 basis-60">Your stores could not be read. Check your internet connection, then try again. The Taager sync below still works.</p>
-          <button type="button" onClick={() => { void load(); void readDesk(); }} className="btn-primary btn-compact shrink-0">Try again</button></div>
+      <h2 id="do-now" className={tasks.length || nothingRead ? heading : "sr-only"}>Do this now</h2>
+      {nothingRead ? <div role="alert" className="mt-1 flex flex-wrap items-center gap-3 text-sm"><p className="min-w-0 flex-1 basis-60">Your stores could not be read. Check your internet connection, then try again. The Taager sync still works.</p>
+          <button type="button" onClick={refresh} className="btn-primary btn-compact shrink-0">Try again</button></div>
         : loading && !tasks.length ? <p role="status" className="mt-1 text-sm text-muted-foreground">Checking your five stores…</p>
-        : tasks.length === 0 ? (unread.length ? <p className="mt-1 text-sm" data-unread="">Nothing to do in the stores that could be read. {unread.join(" and ")} could not be read: press Refresh in a minute.</p> : <p className="mt-1 text-sm" data-nothing-to-do="">Nothing to do today.</p>)
+        : tasks.length === 0 ? (unread.length ? <p className="mt-1 text-sm" data-unread="">Nothing needs you in the stores that could be read. {unread.join(" and ")} could not be read: press Refresh in a minute.</p> : notSent > 0 ? <p className="mt-1 text-sm" data-only-below="">Only what stands below needs you.</p> : <p className="mt-1 text-sm" data-nothing-to-do=""><b>Nothing needs you right now.</b> Enjoy your day.</p>)
         : <ol className="mt-1 divide-y divide-gold/40">{tasks.map((t, i) => <li key={t.key} data-task={t.kind} className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 text-sm">
             <p className="min-w-0 flex-1 basis-60"><span className="mr-2 font-extrabold">{i + 1}.</span>{t.text}{t.kind === "missing" && t.market ? <> <a href={taagerUrl(t.market)} target="_blank" rel="noreferrer" className="font-semibold underline">taager.com/{t.market}</a>.</> : null}{t.next ? " " + t.next : null}</p>
             {taskButton(t)}
@@ -75,40 +80,41 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       {note && <p role="status" className="mt-1 text-sm font-semibold">{note}</p>}
     </section></Part>
 
-    <Part><OwnerNotSent pages={pages} /></Part>
+    <Part><OwnerNotSent pages={pages} onRows={setNotSent} /></Part>
 
     <Part><section aria-labelledby="today-h" className={card} data-today="">
-      <h2 id="today-h" className={heading}>Today</h2>
-      {checks && checks.length > 0 && <InSync checks={checks} now={now} />}
-      <DeskFigures desk={desk} />
+      <h2 id="today-h" className={heading}>Today's orders</h2>
+      {!today ? <p className={"mt-1 text-sm " + muted} data-desk-off="">{desk === null ? "Reading…" : desk === "not_ready" ? NOT_READY + "." : "Today's orders could not be read. Press Refresh in a minute."}</p>
+        : !today.taking && !today.orders && !today.onWay ? <p className="mt-1 text-sm" data-figure="orders">Ordering is off in every store.</p>
+        : <p className="mt-1 flex items-baseline gap-3" data-figure="orders"><span className="text-3xl font-extrabold leading-10 text-primary">{today.orders.toLocaleString("en-US")}</span><span className={"text-sm " + muted}>{today.onWay.toLocaleString("en-US")} on the way to customers</span></p>}
     </section></Part>
 
     <Part><section aria-labelledby="your-stores" className={card}>
       <div className="flex items-center justify-between gap-3"><h2 id="your-stores" className={heading}>Your stores</h2>
-        <button type="button" onClick={() => { void load(); void readDesk(); }} disabled={loading} className="text-sm font-semibold text-primary underline disabled:opacity-50">{loading ? "Reading…" : "Refresh"}</button></div>
-      <table className="mt-1 hidden w-full text-left text-sm sm:table">
-        <thead className="text-xs text-muted-foreground"><tr><th className="py-1 font-semibold">Store</th><th className="font-semibold">Products shown</th><th className="font-semibold">Last sync</th><th className="font-semibold">Orders, 7 days</th><th className="font-semibold">Delivered</th><th className="font-semibold">Profit</th></tr></thead>
-        <tbody>{STORE_ORDER.map((m) => { const s = reads[m]; if (!s) return <tr key={m} className="border-t"><td className="py-0.5 font-bold">{STORE_NAME[m]}</td><td colSpan={5} className="text-muted-foreground">Reading…</td></tr>;
-          const r = storeRow(s, now);
-          return <tr key={m} data-store-row={m} className="border-t">
-            <td className="py-0.5 font-bold">{r.name}</td>
-            <td className={r.hidden ? "font-semibold text-gold-foreground" : ""}>{r.products}</td>
-            <td className={r.syncWarn ? "font-semibold text-destructive" : ""}>{r.lastSync}</td>
-            {r.ordering === false ? <td colSpan={3} className="text-muted-foreground">Ordering is off</td> : <><td>{r.orders}</td><td>{r.delivered}</td><td>{r.profit}</td></>}
-          </tr>; })}</tbody>
+        <button type="button" onClick={refresh} disabled={loading} className="min-h-11 px-2 text-sm font-semibold text-primary underline disabled:opacity-50">{loading ? "Reading…" : "Refresh"}</button></div>
+      <table className="w-full table-fixed text-left text-sm tabular-nums">
+        <thead className={"text-xs " + muted}><tr><th className="w-[34%] py-1 font-semibold">Store</th><th className="w-[30%] font-semibold">Now</th><th className="text-right font-semibold">Products</th><th className="text-right font-semibold">Today</th></tr></thead>
+        <tbody>{STORE_ORDER.map((m) => { const s = reads[m], line = s ? homeLine(s, ready?.stores.find((x) => x.store === m)?.orders_today ?? null) : null;
+          return <tr key={m} data-store-row={m} className="border-t"><th scope="row" className="py-2.5 font-bold">{STORE_NAME[m]}</th>
+            {!line ? <td colSpan={3} className={muted}>Reading…</td> : <><td className={line.state === "Open" ? "font-semibold text-success" : line.state === "Hidden" || line.state === NOT_AVAILABLE ? "font-semibold text-destructive" : muted}>{line.state}</td><td className="text-right">{line.products}</td><td className="text-right">{line.today}</td></>}</tr>; })}</tbody>
       </table>
-      <ul className="mt-1 divide-y text-sm sm:hidden">{STORE_ORDER.map((m) => { const s = reads[m]; if (!s) return <li key={m} className="py-1.5"><b>{STORE_NAME[m]}</b> <span className="text-muted-foreground">Reading…</span></li>;
-        const r = storeRow(s, now);
-        return <li key={m} data-store-card={m} className="py-1.5">
-          <p className="flex flex-wrap items-baseline justify-between gap-x-3"><b>{r.name}</b><span className={r.hidden ? "font-semibold text-gold-foreground" : ""}>{r.products === NOT_AVAILABLE ? "Products " + NOT_AVAILABLE : r.hidden ? "Hidden" : r.products + " products shown"}</span></p>
-          {!s.home ? <p className="text-xs text-muted-foreground">Last sync, orders and profit: {NOT_AVAILABLE}</p> : <p className="text-xs text-muted-foreground"><span className={r.syncWarn ? "font-semibold text-destructive" : ""}>Last sync {r.lastSync}</span> · {r.ordering === false ? "Ordering is off" : `Orders ${r.orders} · Delivered ${r.delivered} · Profit ${r.profit}`}</p>}
-        </li>; })}</ul>
     </section></Part>
 
-    <Part><section aria-labelledby="taager-sync" className={card}>
-      <h2 id="taager-sync" className={heading}>Taager sync</h2>
-      <TaagerImport variant="link" market="sa" origin={origin} publicKey={publicKey} token={token} />
-    </section></Part>
-
+    <LiveLink origin={origin} publicKey={publicKey} token={token} />
   </div>;
+}
+
+/** The sync bookmark opens /admin#taager-link and sends here. The link listens from the start; it is seen only when a sync is coming. */
+function LiveLink(signIn: Props) {
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const look = () => { if (window.location.hash === "#taager-link") setSeen(true); };
+    const heard = (e: MessageEvent) => { if (/^https:\/\/(www\.)?taager\.com$/.test(e.origin)) setSeen(true); };
+    look(); window.addEventListener("hashchange", look); window.addEventListener("message", heard);
+    return () => { window.removeEventListener("hashchange", look); window.removeEventListener("message", heard); };
+  }, []);
+  return <Part><section id="taager-link" aria-labelledby="taager-sync" hidden={!seen} className={card}>
+    <h2 id="taager-sync" className={heading}>Taager sync</h2>
+    <TaagerImport variant="link" market="sa" {...signIn} />
+  </section></Part>;
 }

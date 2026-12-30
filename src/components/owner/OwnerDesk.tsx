@@ -1,10 +1,10 @@
-// What needs the owner (28 Dec 2026, docs/handoff/SUPPORT-2026-12-28.md): the figures of today and the money, the open
+// What needs the owner (28 Dec 2026, docs/handoff/SUPPORT-2026-12-28.md): a payment to write down, the open
 // cases with the same buttons as in Telegram, and three folded lists. One database read for all five stores; before the
 // database update the parts say so. A customer's own words and contact are shown only inside a case.
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { isNotReady, NOT_READY, type Desk, type DeskCase, type DeskMore, type OwnerPages, type RefusalRow } from "@/lib/store/owner-pages-client";
 import type { MarketCode } from "@/lib/store/markets";
-import { ago, deskTotals, dollars, STORE_NAME, STORE_ORDER } from "@/lib/store/owner-simple";
+import { dollars, STORE_NAME, STORE_ORDER } from "@/lib/store/owner-simple";
 import { caseAfter, caseFacts, caseHead, caseNo, reasonWord } from "../../../supabase/functions/_shared/channel/cases";
 
 export type DeskRead = Desk | "not_ready" | "failed" | null;
@@ -18,18 +18,6 @@ export function useDesk(pages: OwnerPages): [DeskRead, () => Promise<void>] {
   const read = useCallback(() => pages.desk().then((d) => setDesk(Array.isArray(d?.stores) ? d : "not_ready")).catch((e) => setDesk(isNotReady(e) ? "not_ready" : "failed")), [pages]);
   useEffect(() => { void read(); }, [read]);
   return [desk, read];
-}
-
-export function DeskFigures({ desk }: { desk: DeskRead }) {
-  if (desk === null || typeof desk === "string") return <p className={"mt-1 text-sm " + muted} data-desk-off="">{desk === null ? "Reading…" : desk === "not_ready" ? NOT_READY + "." : "Orders and money could not be read. Press Refresh in a minute."}</p>;
-  const t = deskTotals(desk), box = (key: string, name: string, value: string, says: string, warn = false) => <div key={key} data-figure={key} className="min-w-0 rounded-card border px-3 py-1.5">
-    <dt className={"text-xs " + muted}>{name}</dt><dd className={"text-lg font-extrabold leading-6 " + (warn ? "text-destructive" : "")}>{value}</dd><dd className={"text-xs " + muted}>{says}</dd></div>;
-  return <dl className="mt-1 grid grid-cols-2 gap-2 sm:grid-cols-4">
-    {box("orders", "Orders today", String(t.orders), t.taking ? `${n(t.onWay, "order")} on the way` : "Ordering is off")}
-    {box("expected", "Money expected", dollars(t.expected), `your profit from delivered orders${t.onWayUsd ? `; ${dollars(t.onWayUsd)} more on the way` : ""}`)}
-    {box("received", "Money received", dollars(t.received), "from Taager, last 30 days")}
-    {box("problems", "Problems", String(desk.cases_open), desk.cases_open ? (desk.cases_late ? `${desk.cases_late} late` : "none late") : "no open cases", desk.cases_late > 0)}
-  </dl>;
 }
 
 export function DeskCases({ desk, pages, reload }: { desk: DeskRead; pages: OwnerPages; reload: () => Promise<void> }) {

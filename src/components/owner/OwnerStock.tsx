@@ -35,7 +35,7 @@ export function OwnerStock({ pages }: { pages: OwnerPages }) {
     try { const r = await fn(); if (Array.isArray(r)) put(r); else await load(); setNote(done); } catch { setNote("That did not work. Nothing was changed. Try again."); } finally { setBusy(false); }
   }
   const copy = (u: Unfilled) => void navigator.clipboard?.writeText(unfilledMessage(u)).then(() => setNote("Copied. Nothing was sent: you send it to the customer yourself."), () => setNote("Select the message and copy it."));
-  return <section aria-labelledby="stock-h" className={card} data-stock="">
+  return <section id="stock" aria-labelledby="stock-h" className={card + " scroll-mt-4"} data-stock="">
     <h2 id="stock-h" className="text-base font-extrabold">Stock</h2>
     {note && <p role="status" className="mt-1 text-sm font-semibold">{note}</p>}
     <ul className="divide-y text-sm">{on.map((s) => <li key={s.store} data-stock-store={s.store} className="py-1.5">
