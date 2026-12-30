@@ -14,7 +14,10 @@ import { Route as AdminRouteImport } from './routes/admin'
 import { Route as SaRouteImport } from './routes/sa'
 import { Route as AdminAnalyticsRouteImport } from './routes/admin_.analytics'
 import { Route as AdminDetailsRouteImport } from './routes/admin_.details'
+import { Route as AdminMoneyRouteImport } from './routes/admin_.money'
+import { Route as AdminOrdersRouteImport } from './routes/admin_.orders'
 import { Route as AdminProductsRouteImport } from './routes/admin_.products'
+import { Route as AdminSettingsRouteImport } from './routes/admin_.settings'
 import { Route as AeIndexRouteImport } from './routes/ae.index'
 import { Route as AeCartRouteImport } from './routes/ae.cart'
 import { Route as AeCheckoutRouteImport } from './routes/ae.checkout'
@@ -97,9 +100,24 @@ const AdminDetailsRoute = AdminDetailsRouteImport.update({
   path: '/admin/details',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AdminMoneyRoute = AdminMoneyRouteImport.update({
+  id: '/admin_/money',
+  path: '/admin/money',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminOrdersRoute = AdminOrdersRouteImport.update({
+  id: '/admin_/orders',
+  path: '/admin/orders',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AdminProductsRoute = AdminProductsRouteImport.update({
   id: '/admin_/products',
   path: '/admin/products',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AdminSettingsRoute = AdminSettingsRouteImport.update({
+  id: '/admin_/settings',
+  path: '/admin/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AeIndexRoute = AeIndexRouteImport.update({
@@ -389,7 +407,10 @@ export interface FileRoutesByFullPath {
   '/sa': typeof SaRouteWithChildren
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/details': typeof AdminDetailsRoute
+  '/admin/money': typeof AdminMoneyRoute
+  '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/ae/cart': typeof AeCartRoute
   '/ae/checkout': typeof AeCheckoutRoute
   '/ae/offers': typeof AeOffersRoute
@@ -452,7 +473,10 @@ export interface FileRoutesByTo {
   '/admin': typeof AdminRoute
   '/admin/analytics': typeof AdminAnalyticsRoute
   '/admin/details': typeof AdminDetailsRoute
+  '/admin/money': typeof AdminMoneyRoute
+  '/admin/orders': typeof AdminOrdersRoute
   '/admin/products': typeof AdminProductsRoute
+  '/admin/settings': typeof AdminSettingsRoute
   '/ae/cart': typeof AeCartRoute
   '/ae/checkout': typeof AeCheckoutRoute
   '/ae/offers': typeof AeOffersRoute
@@ -517,7 +541,10 @@ export interface FileRoutesById {
   '/sa': typeof SaRouteWithChildren
   '/admin_/analytics': typeof AdminAnalyticsRoute
   '/admin_/details': typeof AdminDetailsRoute
+  '/admin_/money': typeof AdminMoneyRoute
+  '/admin_/orders': typeof AdminOrdersRoute
   '/admin_/products': typeof AdminProductsRoute
+  '/admin_/settings': typeof AdminSettingsRoute
   '/ae/cart': typeof AeCartRoute
   '/ae/checkout': typeof AeCheckoutRoute
   '/ae/offers': typeof AeOffersRoute
@@ -583,7 +610,10 @@ export interface FileRouteTypes {
     | '/sa'
     | '/admin/analytics'
     | '/admin/details'
+    | '/admin/money'
+    | '/admin/orders'
     | '/admin/products'
+    | '/admin/settings'
     | '/ae/cart'
     | '/ae/checkout'
     | '/ae/offers'
@@ -646,7 +676,10 @@ export interface FileRouteTypes {
     | '/admin'
     | '/admin/analytics'
     | '/admin/details'
+    | '/admin/money'
+    | '/admin/orders'
     | '/admin/products'
+    | '/admin/settings'
     | '/ae/cart'
     | '/ae/checkout'
     | '/ae/offers'
@@ -710,7 +743,10 @@ export interface FileRouteTypes {
     | '/sa'
     | '/admin_/analytics'
     | '/admin_/details'
+    | '/admin_/money'
+    | '/admin_/orders'
     | '/admin_/products'
+    | '/admin_/settings'
     | '/ae/cart'
     | '/ae/checkout'
     | '/ae/offers'
@@ -775,7 +811,10 @@ export interface RootRouteChildren {
   SaRoute: typeof SaRouteWithChildren
   AdminAnalyticsRoute: typeof AdminAnalyticsRoute
   AdminDetailsRoute: typeof AdminDetailsRoute
+  AdminMoneyRoute: typeof AdminMoneyRoute
+  AdminOrdersRoute: typeof AdminOrdersRoute
   AdminProductsRoute: typeof AdminProductsRoute
+  AdminSettingsRoute: typeof AdminSettingsRoute
   AeCartRoute: typeof AeCartRoute
   AeCheckoutRoute: typeof AeCheckoutRoute
   AeOffersRoute: typeof AeOffersRoute
@@ -859,11 +898,32 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AdminDetailsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/admin_/money': {
+      id: '/admin_/money'
+      path: '/admin/money'
+      fullPath: '/admin/money'
+      preLoaderRoute: typeof AdminMoneyRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/orders': {
+      id: '/admin_/orders'
+      path: '/admin/orders'
+      fullPath: '/admin/orders'
+      preLoaderRoute: typeof AdminOrdersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/admin_/products': {
       id: '/admin_/products'
       path: '/admin/products'
       fullPath: '/admin/products'
       preLoaderRoute: typeof AdminProductsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/admin_/settings': {
+      id: '/admin_/settings'
+      path: '/admin/settings'
+      fullPath: '/admin/settings'
+      preLoaderRoute: typeof AdminSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ae/': {
@@ -1299,7 +1359,10 @@ const rootRouteChildren: RootRouteChildren = {
   SaRoute: SaRouteWithChildren,
   AdminAnalyticsRoute: AdminAnalyticsRoute,
   AdminDetailsRoute: AdminDetailsRoute,
+  AdminMoneyRoute: AdminMoneyRoute,
+  AdminOrdersRoute: AdminOrdersRoute,
   AdminProductsRoute: AdminProductsRoute,
+  AdminSettingsRoute: AdminSettingsRoute,
   AeCartRoute: AeCartRoute,
   AeCheckoutRoute: AeCheckoutRoute,
   AeOffersRoute: AeOffersRoute,

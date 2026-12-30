@@ -63,44 +63,53 @@ export function DeskCases({ desk, pages, reload }: { desk: DeskRead; pages: Owne
   </section>;
 }
 
-/** Money per store, returns, refused parcels and what is nearly out: read only when opened. */
-export function DeskMoreLists({ desk, pages, reload }: { desk: DeskRead; pages: OwnerPages; reload: () => Promise<void> }) {
-  const [open, setOpen] = useState(false), [more, setMore] = useState<DeskMore | "not_ready" | "failed" | null>(null), [refused, setRefused] = useState<(RefusalRow & { store: MarketCode })[] | null>(null), [note, setNote] = useState(""), [busy, setBusy] = useState(false);
-  useEffect(() => {
-    if (!open) return; let alive = true;
-    void (async () => {
-      const m = await pages.deskMore().catch((e) => (isNotReady(e) ? "not_ready" as const : "failed" as const)); if (!alive) return; setMore(m && typeof m === "object" && !Array.isArray(m.returns) ? "not_ready" : m ?? "not_ready");
-      // One store after another, as everywhere on this page.
-      const rows: (RefusalRow & { store: MarketCode })[] = [];
-      for (const s of STORE_ORDER) { const r = await pages.refusals(s, 60).catch(() => null); if (!alive) return; for (const x of r?.rows ?? []) if ((x.kind === "product" || x.kind === "city") && x.refused > 0) rows.push({ ...x, store: s }); }
-      setRefused(rows.sort((a, b) => b.refused - a.refused));
-    })();
-    return () => { alive = false; };
-  }, [open, pages]);
+/** Money per store, and what Taager has paid: the owner writes each payment down here. */
+export function DeskMoney({ desk, pages, reload }: { desk: DeskRead; pages: OwnerPages; reload: () => Promise<void> }) {
+  const [note, setNote] = useState(""), [busy, setBusy] = useState(false);
+  if (desk === null || typeof desk === "string") return null;
   async function paid(e: FormEvent<HTMLFormElement>) {
     e.preventDefault(); const form = e.currentTarget, f = new FormData(form), store = String(f.get("store")) as MarketCode, usd = Number(f.get("usd")), day = String(f.get("day"));
     if (!usd || !window.confirm(`Write down ${dollars(usd)} received from Taager for ${STORE_NAME[store]}?`)) return;
     setBusy(true); setNote("");
     try { await pages.payout(store, usd, day); setNote(`${dollars(usd)} written down for ${STORE_NAME[store]}.`); form.reset(); await reload(); } catch { setNote("Not saved. Check the amount and the day, then try again."); } finally { setBusy(false); }
   }
+  const field = "mt-1 block h-11 rounded-control border bg-background px-3 text-base";
+  return <section className={card + " text-sm"} data-more="money" aria-labelledby="money-stores"><h2 id="money-stores" className={heading}>Money by store</h2>
+    <ul className="divide-y">{desk.stores.map((s) => <li key={s.store} className="py-1"><b>{STORE_NAME[s.store]}</b>: expected {dollars(s.expected_usd)}, on its way {dollars(s.on_way_usd)}, received in 30 days {dollars(s.received_30_usd)}{s.refunds_open ? `, ${n(s.refunds_open, "refund")} open` : ""}{s.no_cost ? `. ${n(s.no_cost, "order")} without a known profit not counted` : ""} <span className={muted}>· last sync {ago(s.last_sync, Date.now())}</span></li>)}</ul>
+    <form onSubmit={(e) => void paid(e)} className="mt-2 flex flex-wrap items-end gap-2" data-payout="">
+      <label className="text-xs font-semibold">Taager paid for<select name="store" className={field}>{STORE_ORDER.map((m) => <option key={m} value={m}>{STORE_NAME[m]}</option>)}</select></label>
+      <label className="text-xs font-semibold">Dollars<input name="usd" type="number" inputMode="decimal" step="0.01" required className={field + " w-28"} /></label>
+      <label className="text-xs font-semibold">Day<input name="day" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} className={field} /></label>
+      <button type="submit" disabled={busy} className="btn-outline btn-compact">Write it down</button></form>
+    {note && <p role="status" className="mt-1 font-semibold">{note}</p>}</section>;
+}
+
+/** Returns, refused parcels and what is nearly out: read only when opened. */
+export function DeskMoreLists({ pages }: { pages: OwnerPages }) {
+  const [open, setOpen] = useState(false), [more, setMore] = useState<DeskMore | "not_ready" | "failed" | null>(null), [refused, setRefused] = useState<(RefusalRow & { store: MarketCode })[] | null>(null), [unread, setUnread] = useState<string[]>([]);
+  useEffect(() => {
+    if (!open) return; let alive = true;
+    void (async () => {
+      const m = await pages.deskMore().catch((e) => (isNotReady(e) ? "not_ready" as const : "failed" as const)); if (!alive) return; setMore(m && typeof m === "object" && !Array.isArray(m.returns) ? "not_ready" : m ?? "not_ready");
+      // One store after another, as everywhere on this page.
+      const rows: (RefusalRow & { store: MarketCode })[] = [], missed: string[] = [];
+      for (const s of STORE_ORDER) { const r = await pages.refusals(s, 60).catch(() => null); if (!alive) return; if (!r) missed.push(STORE_NAME[s]); for (const x of r?.rows ?? []) if ((x.kind === "product" || x.kind === "city") && x.refused > 0) rows.push({ ...x, store: s }); }
+      setUnread(missed); setRefused(rows.sort((a, b) => b.refused - a.refused));
+    })();
+    return () => { alive = false; };
+  }, [open, pages]);
   const list = (key: string, title: string, rows: [string, string, string][] | null, none: string) => <div className="border-t pt-2" data-more={key}><h3 className="font-extrabold">{title}</h3>{rows === null ? <p className={muted}>Reading…</p> : rows.length ? <ul className="divide-y">{rows.map((r, i) => <li key={i} className="break-words py-1">{r[0]}<bdi>{r[1]}</bdi>{r[2]}</li>)}</ul> : <p className={muted}>{none}</p>}</div>;
-  const field = "mt-1 block h-11 rounded-control border bg-background px-3 text-base", ready = more && typeof more === "object" ? more : null;
+  const ready = more && typeof more === "object" ? more : null;
+  // A store that could not be read is named: "None." would be an invented answer.
+  const none = unread.length ? `Not available for ${unread.join(", ")}. Nothing refused in the other stores.` : "None.";
   const refusedOf = (kind: "product" | "city") => refused && refused.filter((r) => r.kind === kind).slice(0, 10).map((r): [string, string, string] => ["", r.title, `, ${STORE_NAME[r.store]}: ${r.refused} refused, ${r.delivered} delivered`]);
   return <details className={card} data-more-lists="" onToggle={(e) => { if (e.currentTarget === e.target && e.currentTarget.open) setOpen(true); }}>
-    <summary className="cursor-pointer text-base font-extrabold">Money by store, returns, refused, nearly out</summary>
+    <summary className="cursor-pointer text-base font-extrabold">Returns, refused parcels, nearly out</summary>
     {open && <div className="mt-2 space-y-3 text-sm">
-      {desk && typeof desk === "object" && <div data-more="money"><h3 className="font-extrabold">Money by store</h3>
-        <ul className="divide-y">{desk.stores.map((s) => <li key={s.store} className="py-1"><b>{STORE_NAME[s.store]}</b>: expected {dollars(s.expected_usd)}, on its way {dollars(s.on_way_usd)}, received in 30 days {dollars(s.received_30_usd)}{s.refunds_open ? `, ${n(s.refunds_open, "refund")} open` : ""}{s.no_cost ? `. ${n(s.no_cost, "order")} without a known profit not counted` : ""} <span className={muted}>· last sync {ago(s.last_sync, Date.now())}</span></li>)}</ul>
-        <form onSubmit={(e) => void paid(e)} className="mt-2 flex flex-wrap items-end gap-2" data-payout="">
-          <label className="text-xs font-semibold">Taager paid for<select name="store" className={field}>{STORE_ORDER.map((m) => <option key={m} value={m}>{STORE_NAME[m]}</option>)}</select></label>
-          <label className="text-xs font-semibold">Dollars<input name="usd" type="number" inputMode="decimal" step="0.01" required className={field + " w-28"} /></label>
-          <label className="text-xs font-semibold">Day<input name="day" type="date" required defaultValue={new Date().toISOString().slice(0, 10)} className={field} /></label>
-          <button type="submit" disabled={busy} className="btn-outline btn-compact">Write it down</button></form>
-        {note && <p role="status" className="mt-1 font-semibold">{note}</p>}</div>}
       {typeof more === "string" ? <p className={muted}>{more === "not_ready" ? NOT_READY + "." : "The lists could not be read. Close this part and open it again."}</p> : <>
         {list("returns", "Returns with their reasons, 60 days", ready && ready.returns.map((r) => [`${r.cases} × `, r.title, `, ${STORE_NAME[r.store]}: ${reasonWord(r.reason)}${r.open ? `, ${r.open} open` : ""}${r.refunded_usd ? `, ${dollars(r.refunded_usd)} paid back` : ""}`]), "None.")}
-        {list("refused-product", "Refused at the door by product, 60 days", refusedOf("product"), "None.")}
-        {list("refused-city", "Refused at the door by city, 60 days", refusedOf("city"), "None.")}
+        {list("refused-product", "Refused at the door by product, 60 days", refusedOf("product"), none)}
+        {list("refused-city", "Refused at the door by city, 60 days", refusedOf("city"), none)}
         {list("nearly", "Nearly out at Taager", ready && ready.nearly_out.map((r) => ["", r.title, `, ${STORE_NAME[r.store]}: ${r.pieces === null ? "few left" : n(r.pieces, "piece") + " left"}`]), "No product on sale is nearly out.")}
       </>}
     </div>}

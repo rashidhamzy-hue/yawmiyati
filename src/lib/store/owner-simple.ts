@@ -35,7 +35,7 @@ export type Task = {
   /** One sentence. */
   text: string;
   button: string;
-  /** Where the button (or the sentence's link) leads; the page copies a block for "missing" and scrolls for "order". */
+  /** Where the button (or the sentence's link) leads; the page copies a block for "missing"; "order" leads to the Orders page. */
   href: string | null;
   /** For "missing": how many products the last nightly check found missing. */
   count?: number;
@@ -51,7 +51,7 @@ const list = (names: string[]) => (names.length <= 1 ? names.join("") : names.sl
 export function buildTasks(stores: StoreRead[], cases: Task | null = null): { tasks: Task[]; more: number } {
   const all: Task[] = [];
   // 1. An order a customer is waiting on.
-  for (const s of stores) if (s.home?.checkout && (s.held ?? 0) > 0) all.push({ key: "order:" + s.market, kind: "order", market: s.market, href: "#orders", button: "Show " + plural(s.held!, "it", "them"),
+  for (const s of stores) if (s.home?.checkout && (s.held ?? 0) > 0) all.push({ key: "order:" + s.market, kind: "order", market: s.market, href: "/admin/orders", button: "Show " + plural(s.held!, "it", "them"),
     text: `${STORE_NAME[s.market]}: ${s.held} ${plural(s.held!, "order is", "orders are")} held and ${plural(s.held!, "needs", "need")} your decision before ${plural(s.held!, "it goes", "they go")} to Taager.` });
   if (cases) all.push(cases);
   // 2. The Taager sync: one run covers every country, so it is one task.
@@ -190,16 +190,14 @@ export function deskTotals(d: Desk) {
 /** Cases are one task, before everything but a held order: how many, how many late, never more than one line. */
 export function caseTask(d: Pick<Desk, "cases_open" | "cases_late">): Task | null {
   if (!d.cases_open) return null;
-  return { key: "cases", kind: "order", market: null, href: "#cases", button: d.cases_open === 1 ? "Show it" : "Show them", text: `${d.cases_open} open ${plural(d.cases_open, "case", "cases")}${d.cases_late ? `, ${d.cases_late} late` : ""}: a customer or an order is waiting for you.` };
+  return { key: "cases", kind: "order", market: null, href: "/admin/orders#cases", button: d.cases_open === 1 ? "Show it" : "Show them", text: `${d.cases_open} open ${plural(d.cases_open, "case", "cases")}${d.cases_late ? `, ${d.cases_late} late` : ""}: a customer or an order is waiting for you.` };
 }
 
-export type OrdersLine = { market: MarketCode; name: string; text: string };
-/** The week's orders, one line per store that takes orders. `launched` false = "Ordering is off." and nothing else. */
-export function ordersSummary(stores: StoreRead[]): { launched: boolean; lines: OrdersLine[]; off: string[] } {
-  const on = stores.filter((s) => s.home?.checkout === true);
-  const lines = on.map((s): OrdersLine => {
-    const t = s.orders?.totals;
-    return { market: s.market, name: STORE_NAME[s.market], text: t ? `${count(t.placed)} placed, ${count(t.confirmed)} confirmed, ${count(t.shipped)} shipped, ${count(t.delivered)} delivered, ${count(t.refused)} refused, ${count(t.returned)} returned` : NOT_AVAILABLE };
-  });
-  return { launched: on.length > 0, lines, off: stores.filter((s) => s.home?.checkout === false).map((s) => STORE_NAME[s.market]) };
+/** One store's orders of a period: placed, still on the way, delivered, refused; or the words that stand in their place. "Ordering is off"
+ *  stands only where nothing was ordered: an order placed before the switch still shows. */
+export function weekCells(week: OrderStatusReport | null, ordering?: boolean): string | [string, string, string, string] {
+  const t = week?.totals;
+  if (!t) return NOT_AVAILABLE;
+  if (!t.placed) return ordering === false ? "Ordering is off" : "No orders yet";
+  return [count(t.placed), count(t.open), count(t.delivered), count(t.refused)];
 }

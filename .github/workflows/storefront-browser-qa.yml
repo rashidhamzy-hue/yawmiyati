@@ -7,6 +7,7 @@ on:
       - "bun.lock"
       - "scripts/browser-qa.cjs"
       - "scripts/admin-simple-qa.cjs"
+      - "scripts/owner-settings-mock.cjs"
       - "scripts/owner-pages-qa.cjs"
       - "scripts/owner-pages-mock.ts"
       - "supabase/functions/_shared/owner/**"
