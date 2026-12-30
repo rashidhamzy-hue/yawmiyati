@@ -175,9 +175,12 @@ describe("daily offers: the section",()=>{
   const one=renderToStaticMarkup(<DailyOffersSection market="sa"/>);
   expect(one).toContain('data-daily-thin="1"');expect(one).toContain("عروض الثلاثاء");expect(one.match(/data-product-tile/g)).toHaveLength(1);
   state.data=day([...three,row("4","lamp",7900,null)]);
-  const html=renderToStaticMarkup(<DailyOffersSection market="sa"/>);
+  // Saudi Arabia: today's price only, no earlier price and no word for a saving (owner, 30 Dec 2026).
+  const saudi=renderToStaticMarkup(<DailyOffersSection market="sa"/>);
+  expect(saudi).not.toMatch(/<s |وفّر|data-daily-saving/);expect(saudi.match(/data-product-tile/g)).toHaveLength(4);
+  const html=renderToStaticMarkup(<DailyOffersSection market="ae"/>);
   expect(html).toContain("عروض الثلاثاء");
-  expect(html).toContain('data-placement="daily_offers"');expect(html).toContain('href="/sa/offers/today"');
+  expect(html).toContain('data-placement="daily_offers"');expect(html).toContain('href="/ae/offers/today"');
   // One confirmed former price: crossed out, with its discount and the amount. The others say only «سعر اليوم».
   expect(html.match(/<s /g)).toHaveLength(1);expect(html.match(/data-price-today/g)).toHaveLength(3);
   // One way to show a saving (offers session, 26 Dec 2026): the crossed-out price and «وفّر», no percentage chip beside them.

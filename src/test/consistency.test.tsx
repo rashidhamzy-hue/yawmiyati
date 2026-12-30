@@ -104,7 +104,7 @@ describe("one thing, one name",()=>{
   ["shop.productDetails","pages.productDetails"],["shop.allProducts","chrome.navAll","pages.allProducts"],["shop.retry","chrome.errorRetry","pages.retry"],
   ["shop.sortLabel","pages.sortLabel"],["shop.sortLow","pages.sortLow"],["shop.sortHigh","pages.sortHigh"],["shop.priceRangeError","pages.priceRangeCheck"],
   ["shop.cartEmptyTitle","pages.cartTitle"],["shop.totalAtDoor","pages.totalWithShipping","preview.doorTotal"],["shop.gallery","pages.galleryLabel"],["shop.specs","pages.specsTitle"],
-  ["shop.reassureCall","chrome.formCall"],["chrome.skip","pages.skip"],["shop.serviceFacts","chrome.footerShipping","pages.homePolicies"],["chrome.footerHelp","pages.linkHelp"],
+  ["shop.reassureCall","chrome.formCall"],["chrome.skip","pages.skip"],["shop.serviceFacts","chrome.footerShipping"],["chrome.footerHelp","pages.linkHelp"],
   ["chrome.tabHome","pages.crumbHome"],["chrome.footerBySection","pages.shopBySection"],["shop.offersNav","chrome.navOffers"],
   ["shop.offersTitle","chrome.footerOffers"],["shop.addedToCart","assistant.added"],["shop.orderNow","preview.orderNow"],
  ];

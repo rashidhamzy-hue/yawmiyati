@@ -10,6 +10,8 @@ import {formatSaving} from "@/lib/store/piece-price";
 import {isOpenedCategory} from "@/lib/store/opened-categories";
 import {inSeasonFirst} from "@/lib/store/season";
 import {StoreFrame} from "./StoreChrome";
+import {PlacePicture} from "./PlacePicture";
+import {saysSaving} from "@/lib/store/pair-reason";
 import {lazy,Suspense} from "react";
 import {GridSkeleton,gridClass,productHref} from "./ProductTile";
 // Loaded only on a day without a price cut (and it keeps the two files from needing each other at load).
@@ -34,7 +36,7 @@ function OfferCard({market,offer,eager=false,lead=false,wide=false,rail=false}:{
  const copy=shopCopy(market),price=formatShown(offer.price_minor,market);
  // What she saves, stated plainly (owner, 5 Dec 2026: "it only gives the price"): the usual price crossed out and the
  // discount only when the database confirms it (was_price). One way to show it: the crossed-out price and «وفّر».
- const usual=offer.was_price_minor;
+ const usual=saysSaving(market)?offer.was_price_minor:null;
  const saved=usual!==null&&usual>offer.price_minor?usual-offer.price_minor:null;
  const savedLine=saved!==null&&<p className="mt-0.5 text-2xs font-semibold text-sale" data-daily-saving={saved}>{copy.save(formatSaving(saved,market))}</p>;
  return <article className="group relative min-w-0" data-product-tile="" data-slug={offer.slug} data-daily-offer="">
@@ -46,7 +48,7 @@ function OfferCard({market,offer,eager=false,lead=false,wide=false,rail=false}:{
    <div className={"flex min-w-0 flex-1 flex-col "+(wide?"":"px-0.5 pt-2.5")}>
     <h3 className="line-clamp-2 font-sans text-sm font-medium leading-[1.4rem] text-foreground group-hover:underline">{offer.title}</h3>
     <p className="mt-1 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-base text-sale sm:text-lg">{price}</span>
-     {offer.was_price_minor!==null&&<s className="text-xs text-muted-foreground">{formatPrice(offer.was_price_minor,market)}</s>}</p>
+     {usual!==null&&<s className="text-xs text-muted-foreground">{formatPrice(usual,market)}</s>}</p>
     {savedLine||<p className="mt-0.5 text-2xs font-medium text-sale" data-price-today="">{copy.priceToday}</p>}
     {deliveredOn(market)&&<p className="mt-0.5 text-2xs font-medium text-muted-foreground" data-with-delivery="">{copy.withDelivery}</p>}
    </div>
@@ -57,7 +59,7 @@ const titleOf=(market:MarketCode,data:DailyOffers)=>shopCopy(market).dailyTitle(
 
 /** Home page (and offers page) section. Renders nothing on a day without a real offer. */
 /** lead: the section opens the page (the offers page), so its first pictures are the page's largest and come first. */
-export function DailyOffersSection({market,lead=false}:{market:MarketCode;lead?:boolean}){
+export function DailyOffersSection({market,lead=false,standIn=true}:{market:MarketCode;lead?:boolean;/** The home page shows its pairs in a part of their own: nothing stands in here on a day without an offer. */standIn?:boolean}){
  const copy=shopCopy(market),{state,data}=useDailyOffers(market);
  // The server's read of the day's offers can miss (a cold copy, a slow answer); the browser then reads them itself.
  // Where the section opens the page, its room is kept meanwhile, so the page below does not jump when the offers
@@ -73,21 +75,21 @@ export function DailyOffersSection({market,lead=false}:{market:MarketCode;lead?:
  // What belongs to another season stands after the rest (season.ts): a deal on it is still a deal.
  const shown=data?inSeasonFirst(lead?data.offers:data.offers.filter(o=>!isOpenedCategory({title:o.title,approved_category_slugs:o.category?[o.category]:null})),market,o=>o.title):[];
  // No price cut today: on the home page two products together at a lower price stand here instead (the offers page lists them below anyway).
- if(!data||shown.length<DAILY_HOME_MIN)return lead||state==="loading"?null:<Suspense fallback={null}><PairShelf market={market}/></Suspense>;
+ if(!data||shown.length<DAILY_HOME_MIN)return lead||!standIn||state==="loading"?null:<Suspense fallback={null}><PairShelf market={market}/></Suspense>;
  const thin=shown.length<DAILY_ROW_MIN;
  const title=titleOf(market,data);
  // The day's offers sit on a soft gold band: gold is the colour of offers, and of nothing else on the page.
- return <section aria-label={title} className="my-2 bg-gold-soft/70" data-daily-offers={data.day} data-placement="daily_offers"><div className="ym-section">
+ return <section aria-label={title} className="ym-offers-stall relative isolate mt-5 overflow-hidden" data-daily-offers={data.day} data-placement="daily_offers"><PlacePicture id="offers-top" sizes="100vw" className="ym-offers-top pointer-events-none absolute inset-x-0 top-0 -z-10 h-auto w-full"/><div className="ym-section">
   {/* A thin day on a wide screen: the heading stands beside the cards, so one card does not sit alone in an empty band. */}
   <div className={thin?"lg:flex lg:items-center lg:gap-10":undefined}>
-  <div className={"mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5 "+(thin?"lg:mb-0 lg:w-72 lg:shrink-0 lg:flex-col lg:items-start lg:gap-y-3":"")}>
+  <div className={"mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5 "+(thin?"lg:mb-0 lg:w-72 lg:shrink-0 lg:flex-col lg:items-start lg:gap-y-3":"lg:flex-col lg:items-center lg:gap-y-0")}>
    <div className="min-w-0 space-y-1"><h2 className="ym-h2">{title}</h2></div>
    <a href={"/"+market+"/offers/today"} className="ym-link shrink-0">{copy.dailySeeAll}</a>
   </div>
   {thin?<div className={"grid min-w-0 flex-1 gap-3 "+(shown.length===1?"lg:max-w-xl":shown.length===2?"sm:grid-cols-2":"sm:grid-cols-2 lg:grid-cols-3")} data-daily-thin={shown.length}>
    {shown.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<2} lead={lead&&i<2} wide/>)}
   </div>
-  :<div className="ym-scroller -mx-4 px-4 sm:mx-0 sm:px-0 [&>*]:w-[42%] [&>*]:shrink-0 sm:[&>*]:w-[30%] md:[&>*]:w-[23%] lg:[&>*]:w-[calc((100%-3.75rem)/6)]">
+  :<div className={"ym-scroller -mx-4 px-4 sm:mx-0 sm:px-0 [&>*]:w-[42%] [&>*]:shrink-0 sm:[&>*]:w-[30%] md:[&>*]:w-[23%] lg:[&>*]:w-[calc((100%-3.75rem)/6)]"+(data.offers.length<=6?" lg:justify-center":"")}>
    {shown.map((o,i)=><OfferCard key={o.id} market={market} offer={o} eager={i<2} lead={lead&&i<2} rail/>)}
   </div>}
   </div>

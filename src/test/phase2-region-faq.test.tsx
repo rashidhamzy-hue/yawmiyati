@@ -13,13 +13,15 @@ describe("distinct five-market storefronts",()=>{
   const {container}=render(<MarketPreview market={market}/>);
   expect(screen.getByRole("heading",{level:1,name:new RegExp(heading)})).toBeTruthy();
   expect(screen.getByRole("button",{name:search})).toBeTruthy();
-  const service=screen.getByRole("region",{name:"الدفع والتوصيل والاسترجاع"});
-  expect(service.textContent).toContain(customerServiceCopy[market].shippingShort);
-  expect(service.querySelectorAll("a")).toHaveLength(3);
+  // The four promises (30 Dec 2026): the offers and the policy are links, the helper is a button.
+  const promises=screen.getByRole("region",{name:"ما نعدك به"});
+  expect(promises.querySelectorAll("li")).toHaveLength(4);
+  expect(Array.from(promises.querySelectorAll("a")).map(a=>a.getAttribute("href"))).toEqual(["/"+market+"/offers","/"+market+"/info/shipping-returns"]);
+  expect(promises.textContent).toContain("اتصال لتأكيد طلبك قبل الشحن");
   const faq=container.querySelector("#questions");
   expect(faq).toBeTruthy();
   const faqs=Array.from(faq!.querySelectorAll("summary")).map(e=>e.textContent?.trim());
-  expect(faqs).toHaveLength(marketExperience[market].questions.length);
+  expect(faqs).toHaveLength(3);
   expect(new Set(faqs).size).toBe(faqs.length);
  });
  it.each(countries)("%s uses direct local shipping/returns without fake prices",(market)=>{
@@ -31,10 +33,10 @@ describe("distinct five-market storefronts",()=>{
  });
 });
 describe("Saudi FAQ",()=>{
- it("has four balanced, non-duplicated service questions",()=>{
+ it("has three non-duplicated service questions",()=>{
   const {container}=render(<MarketPreview market="sa"/>);
   const summaries=Array.from(container.querySelectorAll("#questions summary")).map(n=>n.textContent?.trim());
-  expect(summaries).toHaveLength(5);
-  expect(new Set(summaries).size).toBe(5);
+  expect(summaries).toHaveLength(3);
+  expect(new Set(summaries).size).toBe(3);
  });
 });

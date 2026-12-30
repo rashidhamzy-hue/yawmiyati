@@ -120,7 +120,7 @@ describe("who gets the first row",()=>{
  it("the day's offers: the row asks at a rail card's width, the wide card at its thumbnail's, the page grid at a tile's",()=>{
   const daily=src("components/store/DailyOffers.tsx");
   expect(daily).toContain("sizes={wide?PRODUCT_THUMB_SIZES:rail?PRODUCT_RAIL_SIZES:PRODUCT_TILE_SIZES}");
-  expect(daily).toMatch(/lg:\[&>\*\]:w-\[calc\(\(100%-3\.75rem\)\/6\)\]">\s*\{shown\.map\(\(o,i\)=><OfferCard [^>]*lead=\{lead&&i<2\} rail\/>/);
+  expect(daily).toMatch(/lg:\[&>\*\]:w-\[calc\(\(100%-3\.75rem\)\/6\)\]"[^>]*>\s*\{shown\.map\(\(o,i\)=><OfferCard [^>]*lead=\{lead&&i<2\} rail\/>/);
   expect(daily).toContain('fetchPriority={lead?"high":undefined}');
   expect(src("components/store/ProductGallery.tsx")).toContain("sizes={PRODUCT_GALLERY_SIZES}");
  });

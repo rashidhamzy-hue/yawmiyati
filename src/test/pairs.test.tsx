@@ -28,11 +28,17 @@ describe("a pair on the main product's page",()=>{
   expect(pairsOf(blender.listing_id,bundles,[blender])).toEqual([]);
  });
  it("adds both products with one button, and never doubles the main product",()=>{
-  addToCart("sa",{kind:"item",listing_id:blender.listing_id,slug:blender.slug,title:blender.title,image:null,quantity:1});
-  render(<ul><PairRow market="sa" pair={pairsOf(blender.listing_id,bundles,rows)[0]!} source="product_pair"/></ul>);
+  // Saudi Arabia: what the second product costs and why it belongs, no saving and no "instead of" (owner, 30 Dec 2026).
+  const sa=render(<ul><PairRow market="sa" pair={pairsOf(blender.listing_id,bundles,rows)[0]!} source="product_pair" reason="للطبخ والخَبز بمقادير مضبوطة"/></ul>);
+  expect(sa.container.querySelector("[data-pair-reason]")!.textContent).toBe("للطبخ والخَبز بمقادير مضبوطة");
+  expect(sa.container.querySelector("[data-pair-saving]")).toBeNull();expect(sa.container.textContent).not.toMatch(/وفّر|بدل/);
+  expect(sa.container.querySelector("button")!.className).not.toContain("btn-primary");
+  sa.unmount();
+  addToCart("ae",{kind:"item",listing_id:blender.listing_id,slug:blender.slug,title:blender.title,image:null,quantity:1});
+  render(<ul><PairRow market="ae" pair={pairsOf(blender.listing_id,bundles,rows)[0]!} source="product_pair"/></ul>);
   expect(screen.getByText(/أضفه مقابل/).textContent).toContain("60");expect(document.querySelector("[data-pair-saving]")!.textContent).toContain("19");
   fireEvent.click(screen.getByRole("button"));
-  expect(readCart("sa").lines).toMatchObject([{kind:"bundle",bundle_id:"a",quantity:1}]);
+  expect(readCart("ae").lines).toMatchObject([{kind:"bundle",bundle_id:"a",quantity:1}]);
   expect((screen.getByRole("button") as HTMLButtonElement).disabled).toBe(true);
  });
  it("keeps the other pieces of a product bought more than once",()=>{

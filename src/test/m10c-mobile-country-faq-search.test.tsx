@@ -12,11 +12,11 @@ import {customerServiceCopy} from "../lib/store/customer-service-copy";
 vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({origin:"",key:""})}));
 
 describe("M10C mobile storefront details",()=>{
- it("Saudi FAQ renders four balanced single-topic questions",()=>{
+ it("Saudi FAQ renders three single-topic questions",()=>{
   const {container}=render(<MarketPreview market="sa"/>);
   const summaries=Array.from(container.querySelectorAll("#questions summary"));
-  expect(summaries).toHaveLength(5);
-  expect(summaries.map(x=>x.textContent)).toEqual(expect.arrayContaining(["كيف أدفع؟","هل الأسعار بالريال السعودي؟","كم رسوم التوصيل ومتى يصل الطلب؟","هل يمكنني استرجاع المنتج؟"]));
+  expect(summaries).toHaveLength(3);
+  expect(summaries.map(x=>x.textContent)).toEqual(["كيف أدفع؟","كم رسوم التوصيل ومتى يصل الطلب؟","هل يمكنني استرجاع المنتج؟"]);
  });
  it("country selector closes on outside pointer and Escape",()=>{
   const {container}=render(<StoreHeader market="ae"/>);

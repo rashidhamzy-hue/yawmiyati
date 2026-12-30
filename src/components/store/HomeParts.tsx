@@ -1,0 +1,115 @@
+import type {ReactNode} from "react";
+import {ChevronDown,Plus,Search} from "lucide-react";
+import type {MarketCode} from "@/lib/store/markets";
+import {BRAND} from "../../../supabase/functions/_shared/brand";
+import {marketExperience} from "@/lib/store/market-experience";
+import {pageCopy} from "@/lib/store/page-copy";
+import {shopCopy} from "@/lib/store/shop-copy";
+import {PROMISE_PLACES} from "@/lib/store/picture-places";
+import {sectionTileImage,type StoreSection} from "@/lib/store/sections";
+import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
+import {useStoreOffers} from "@/lib/store/store-offers";
+import {useCatalogRows} from "@/lib/store/catalog-view-client";
+import {isFeatured} from "@/lib/store/featured";
+import {isOpenedCategory} from "@/lib/store/opened-categories";
+import {deliveredOn,shownMinor} from "@/lib/store/delivered-prices";
+import {deliveryCharge} from "@/lib/store/delivery-fees";
+import {nearlyOut,pairReason,type PairReason} from "@/lib/store/pair-reason";
+import {openAssistant} from "@/lib/store/assistant-open";
+import {PlacePicture} from "./PlacePicture";
+import {listingImage} from "./ProductTile";
+
+/** What the guide says: a rounded note with a small tail towards her. Words come from the dictionaries; she speaks in the first person. */
+export function GuideSays({children,className=""}:{children:ReactNode;className?:string}){
+ return <p className={"ym-bubble "+className} data-guide-says="">{children}</p>;
+}
+/**
+ * The home page opens in the souq: the guide greets, one headline says what the store is and how she pays, and search is the
+ * one thing to press. Phones: the scene is a band and the words stand under it on the page's own background; from 640 px the
+ * words stand on the scene's plain wall. No strong button here: raspberry is kept for ordering.
+ */
+export function HomeHero({market}:{market:MarketCode}){
+ const x=marketExperience[market],pc=pageCopy(market);
+ return <section id="store-hero" aria-label={pc.homeIntro} data-home-hero="" className="ym-hero relative isolate mx-3 mt-2.5 grid sm:mx-6 sm:mt-4 sm:min-h-[340px] sm:content-center sm:overflow-hidden sm:rounded-media sm:px-8 sm:py-8 sm:ring-1 sm:ring-border lg:mx-auto lg:min-h-[420px] lg:w-[calc(100%-4rem)] lg:max-w-7xl lg:px-12">
+  <div className="relative col-start-1 row-start-1 h-44 overflow-hidden rounded-media bg-surface sm:absolute sm:inset-0 sm:-z-10 sm:col-start-auto sm:row-start-auto sm:h-auto sm:rounded-none" data-hero-scene="">
+   <PlacePicture id="home-hero" sizes="100vw" first className="ym-hero-picture absolute inset-0 h-full w-full object-cover"/>
+   <PlacePicture id="guide-waving" sizes="(max-width: 639px) 160px, 240px" first className="ym-hero-guide absolute max-w-none"/>
+  </div>
+  <GuideSays className="z-10 col-start-1 row-start-1 m-3 max-w-[56%] self-start justify-self-start sm:m-0 sm:mb-4 sm:max-w-[19rem] lg:max-w-[30rem]">{pc.guideHello(BRAND.guideName)}</GuideSays>
+  <div className="col-start-1 row-start-2 pt-3 sm:max-w-[19rem] sm:pt-0 lg:max-w-[30rem]">
+   <h1 className="ym-display text-heading lg:text-5xl lg:leading-tight">{x.heroStart}<br/><span className="text-success">{x.heroAccent}</span></h1>
+   <p className="mt-2 hidden max-w-md text-base leading-7 text-foreground lg:block">{x.heroDescription}</p>
+   <p className="mt-1 text-xs font-medium leading-5 text-muted-foreground sm:mt-2 sm:text-sm sm:text-foreground" data-hero-country="">{x.heroCountry}</p>
+   <button type="button" onClick={()=>document.dispatchEvent(new CustomEvent("yawmiyati:open-search"))} className="ym-search-field mt-3 w-full sm:mt-5 sm:max-w-sm" data-hero-search=""><Search className="h-5 w-5 shrink-0 text-primary" aria-hidden="true"/>{x.searchCta}</button>
+  </div>
+ </section>;
+}
+const TINTS=["bg-blush","bg-emerald-soft","bg-gold-soft","bg-surface"] as const;
+/** Every section as an equal tile: its drawing on a soft tint, its name under it. All of them are on screen, none hidden to the side. */
+export function SectionTiles({market,sections}:{market:MarketCode;sections:readonly StoreSection[]}){
+ const pc=pageCopy(market),x=marketExperience[market];
+ return <section id="discover" aria-labelledby="discover-title" className="mx-auto w-full max-w-7xl scroll-mt-24 px-4 pt-6 sm:px-6 lg:px-8">
+  <h2 id="discover-title" className="ym-h3">{x.discoverTitle}</h2>
+  <nav aria-label={pc.shopBySection} className="ym-section-tiles mt-3">{sections.map((c,i)=><a key={c.slug} href={"/"+market+"/c/"+c.slug} className="group flex min-w-0 flex-col items-center gap-1.5 rounded-card text-center">
+   <span className={"grid aspect-square w-full place-items-center overflow-hidden rounded-card transition-transform duration-200 group-hover:-translate-y-0.5 "+TINTS[i%TINTS.length]}>
+    <PlacePicture id={`section-${c.slug}`} sizes="(max-width: 639px) 22vw, 110px" className="h-[78%] w-[78%] object-contain">{(t=><img src={t.src} srcSet={t.srcSet} sizes="(max-width: 639px) 22vw, 110px" alt="" width={80} height={80} loading="lazy" data-section-picture={t.product?"product":"photo"} className="h-full w-full object-cover"/>)(sectionTileImage(c))}</PlacePicture>
+   </span>
+   <h3 className="text-2xs font-bold leading-4 text-foreground group-hover:underline min-[380px]:text-xs sm:text-sm">{c.name}</h3>
+  </a>)}</nav>
+ </section>;
+}
+/** The four promises, each one a drawing, a title and one true line. Two lead somewhere (the offers, the policy), one opens the helper. */
+export function HomePromises({market}:{market:MarketCode}){
+ const pc=pageCopy(market),path="/"+market;
+ const to=[null,path+"/offers",path+"/info/shipping-returns",null] as const;
+ const card="flex h-full w-full items-center gap-3 rounded-card bg-card p-3 text-start ring-1 ring-border sm:p-4";
+ return <section aria-labelledby="promises-title" data-home-promise="" className="mx-auto w-full max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+  <h2 id="promises-title" className="ym-h3">{pc.promisesTitle}</h2>
+  <ul className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">{pc.promises.map(([title,line],i)=>{
+   const inside=<><PlacePicture id={PROMISE_PLACES[i]!} sizes="56px" className="h-14 w-14 shrink-0 object-contain"/><span className="min-w-0"><span className="block font-display text-base font-bold leading-6 text-heading">{title}</span><span className="block text-xs leading-5 text-muted-foreground">{line}</span></span></>;
+   return <li key={title} className="min-w-0" data-promise={PROMISE_PLACES[i]}>{to[i]?<a href={to[i]!} className={card+" transition-shadow hover:shadow-soft"}>{inside}</a>:i===3?<button type="button" onClick={()=>openAssistant()} className={card+" transition-shadow hover:shadow-soft"}>{inside}</button>:<div className={card}>{inside}</div>}</li>;})}</ul>
+ </section>;
+}
+type HomePair={slug:string;reason:PairReason;main:PublicListing;second:PublicListing;price:number};
+/** The pairs the home page may show: both products on sale and featured-led, neither nearly out, and a reason a shopper would name. One per reason, the main product's rank decides. */
+export function homePairs(bundles:ReturnType<typeof useStoreOffers>,rows:readonly PublicListing[],limit=2):HomePair[]{
+ const by=new Map(rows.map(r=>[r.listing_id,r])),seen=new Set<string>();
+ return bundles.bundles.flatMap(b=>{
+  if(b.theme!=="pair"||b.items.length!==2||b.items.some(i=>i.quantity!==1))return [];
+  const main=by.get(b.items[0]!.listing_id),second=by.get(b.items[1]!.listing_id);
+  if(!main||!second||!isFeatured(main)||isOpenedCategory(main)||isOpenedCategory(second)||nearlyOut(bundles,main.listing_id)||nearlyOut(bundles,second.listing_id))return [];
+  if(b.price_minor>=Number(main.price_minor)+Number(second.price_minor))return [];
+  const reason=pairReason(main.title,second.title);
+  return reason?[{slug:b.slug,reason,main,second,price:b.price_minor}]:[];
+ }).sort((a,b)=>(a.main.rank??1e9)-(b.main.rank??1e9)||a.slug.localeCompare(b.slug)).filter(p=>!seen.has(p.reason)&&!!seen.add(p.reason)).slice(0,limit);
+}
+/** Two pairs that go well together: why, both pictures, and what both cost. Drawn only when the store has such pairs. */
+export function HomePairs({market}:{market:MarketCode}){
+ const pc=pageCopy(market),sc=shopCopy(market),offers=useStoreOffers(market),catalog=useCatalogRows(market,"offers",{},offers.bundles.length>0);
+ const pairs=catalog.state==="ready"?homePairs(offers,catalog.rows):[];
+ if(!pairs.length)return null;
+ const threshold=offers.free_delivery?.threshold_minor??null;
+ return <section aria-labelledby="pairs-title" data-home-pairs="" data-placement="home_pairs" className="mx-auto w-full max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
+  <div className="flex items-end justify-between gap-3"><h2 id="pairs-title" className="ym-h3">{pc.pairsTitle}</h2><a href={"/"+market+"/offers"} className="ym-link shrink-0">{sc.seeAll}</a></div>
+  <ul className="ym-scroller -mx-4 mt-3 px-4 sm:mx-0 sm:grid sm:grid-cols-2 sm:gap-4 sm:overflow-visible sm:px-0 [&>*]:w-[84%] [&>*]:shrink-0 sm:[&>*]:w-auto">{pairs.map(p=>{
+   const fee=deliveredOn(market)?null:deliveryCharge(market,p.price,threshold);
+   return <li key={p.slug} className="ym-card min-w-0 overflow-hidden" data-pair={p.slug} data-pair-reason={p.reason}>
+    <a href={"/"+market+"/set/"+encodeURIComponent(p.slug)} className="flex h-full flex-col p-3 sm:p-4">
+     <p className="font-display text-base font-bold leading-6 text-heading">{pc.pairReasons[p.reason]}</p>
+     <div className="mt-2 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-start gap-2 lg:grid-cols-[minmax(0,11rem)_auto_minmax(0,11rem)] lg:justify-center lg:gap-4">{[p.main,p.second].map((r,i)=>{const im=listingImage(r);return [i===1&&<span key="plus" className="mt-[22%] grid h-7 w-7 place-items-center rounded-full bg-gold-soft text-gold-foreground" aria-hidden="true"><Plus className="h-4 w-4" strokeWidth={2.4}/></span>,
+      <span key={r.listing_id} className="min-w-0"><span className="block aspect-square overflow-hidden rounded-card bg-card ring-1 ring-border/70">{im&&<img src={im.url} {...(im.srcSet?{srcSet:im.srcSet,sizes:"(max-width: 639px) 36vw, 220px"}:{})} alt="" width={360} height={360} loading="lazy" decoding="async" className="h-full w-full object-contain p-1.5"/>}</span><span className="mt-1.5 line-clamp-2 block text-xs leading-5 text-foreground">{r.title}</span></span>];})}</div>
+     <p className="mt-auto flex flex-wrap items-baseline justify-between gap-x-3 pt-3 text-sm"><span className="font-semibold">{pc.pairBoth}</span><span className="ym-price text-lg" data-pair-price="">{formatPrice(shownMinor(market,p.price),market)}</span></p>
+     <p className="text-xs text-muted-foreground" data-pair-delivery="">{fee===null?sc.withDelivery:fee.free?sc.delivery+" "+sc.deliveryFree:sc.plusDeliveryShort(formatPrice(fee.fee_minor,market))}</p>
+    </a>
+   </li>;})}</ul>
+ </section>;
+}
+/** Three questions a first-time shopper asks (how to pay, what delivery costs and when, returning), closed rows, and the way to all the others. */
+export function HomeQuestions({market}:{market:MarketCode}){
+ const x=marketExperience[market],pc=pageCopy(market),three=x.questions.filter((_,i)=>i===1||i===3||i===4);
+ return <section id="questions" aria-labelledby="questions-title" className="mx-auto w-full max-w-3xl scroll-mt-4 px-4 pb-8 pt-8 sm:px-6 lg:px-8">
+  <h2 id="questions-title" className="ym-h3">{x.faqTitle}</h2>
+  <div data-questions-list="" className="mt-3 divide-y divide-border overflow-hidden rounded-card border bg-card">{three.map(q=><details key={q.question} className="group px-4"><summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-1 font-bold leading-6 marker:hidden [&::-webkit-details-marker]:hidden">{q.question}<ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true"/></summary><p className="pb-3 pt-1 text-sm leading-7 text-muted-foreground">{q.answer}</p></details>)}</div>
+  <a href={"/"+market+"/info/help"} className="ym-link mt-1">{pc.homeQuestionsMore}</a>
+ </section>;
+}

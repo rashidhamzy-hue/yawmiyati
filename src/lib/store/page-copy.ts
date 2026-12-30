@@ -24,11 +24,10 @@ const shared={
  policiesLink:"تفاصيل الدفع والتوصيل والاسترجاع",fullPolicyLink:"سياسة المتجر كاملة",
  searchDialog:`البحث في ${B}`,searchClose:"إغلاق البحث",searchInput:`ابحث في منتجات ${B}`,searchClear:"مسح البحث",searchClearShort:"مسح",searchResultsLabel:"نتائج البحث عن المنتجات",
  searchResultsTitle:"المنتجات",searchShown:(n:number)=>"عدد النتائج المعروضة: "+n,suggestedSections:"أقسام مقترحة",allSections:"كل الأقسام",storeOf:(name:string)=>brandStore(name),
- homeIntro:`مقدّمة ${B}`,homePolicies:"الدفع والتوصيل والاسترجاع",shopBySection:"تسوّق حسب القسم",crumbHome:"الرئيسية",productDetails:"تفاصيل المنتج",
+ homeIntro:`مقدّمة ${B}`,shopBySection:"تسوّق حسب القسم",crumbHome:"الرئيسية",productDetails:"تفاصيل المنتج",
  searchProducts:"ابحث في المنتجات",searchProductsLabel:"البحث في المنتجات",retry:"إعادة المحاولة",browseByType:"تصفّح حسب نوع المنتج",
  browseFrothers:"خفّاقات الحليب",browseHair:"أدوات تصفيف الشعر",browseSpices:"علب التوابل",browseBath:"أطقم الحمّام",
- beautyAlt:"مجموعة من أدوات الجمال والعناية",homeAlt:"تفاصيل منزلية دافئة",
- linkAbout:"عن المتجر",linkHelp:"مركز المساعدة",linkShipping:"الدفع والتوصيل",linkPrivacy:"الخصوصية",linkTerms:"الشروط",
+  linkAbout:"عن المتجر",linkHelp:"مركز المساعدة",linkShipping:"الدفع والتوصيل",linkPrivacy:"الخصوصية",linkTerms:"الشروط",
  metaDescription:BRAND.description(B),
  browseAllLabel:"تصفّح جميع المنتجات",filterBySection:"تصفية حسب القسم",searchBox:"البحث في المنتجات",sortLabel:"ترتيب المنتجات",sortRelevance:"الأقرب إلى بحثك",sortLow:"السعر: من الأقل إلى الأعلى",sortHigh:"السعر: من الأعلى إلى الأقل",sortName:"الاسم",
  clearFilters:"مسح التصفية",priceRangeCheck:"تحقّق من نطاق السعر.",priceRangeError:"أدخل سعرًا صحيحًا، وتأكّد من أن الحد الأدنى لا يتجاوز الحد الأقصى.",showAll:"عرض كل المنتجات",noPicture:"الصورة غير متاحة",
@@ -41,7 +40,17 @@ const shared={
  /** One line under each section's products: what the shopper finds there. */
  sectionIntro:{home:"لمسات ديكور وإضاءة ومفارش تغيّر أجواء الغرفة بسهولة.",kitchen:"أدوات للقهوة والتحضير والتقديم تسهّل العمل في المطبخ.",kids:"مستلزمات للنوم والطعام واللعب والترتيب، للرضّع والأطفال.",beauty:"أدوات عناية بالشعر والبشرة لكل يوم.",wellness:"منتجات للاسترخاء والتدليك والتمارين في البيت.",organize:"منظّمات وحلول تخزين ترتّب الأدراج والخزائن والمطبخ.",cleaning:"منظّفات وأدوات تنظيف وعناية بالغسيل تختصر الوقت والجهد.",appliances:"مكانس وغسالات صغيرة ومراوح ومدافئ وأجهزة تسهّل أعمال البيت.",grooming:"أدوات حلاقة وعناية باللحية والشعر للرجل.",tools:"أدوات يدوية وحلول صغيرة للإصلاح والتركيب في البيت.",car:"حوامل ومنظّمات وأدوات تنظيف صغيرة للسيارة."} as Record<Section,string>,
  /** Under the first page of a section (30 Dec 2026): what it holds and what to look at before choosing. Facts any product page can be checked against; no promise, no price. */
- orderStepsTitle:"كيف تطلب؟",orderHowTo:[["اختر المنتج","أضفه إلى السلة أو اطلبه من صفحته."],["اكتب بياناتك","الاسم ورقم الهاتف والعنوان."],["أكّد طلبك","نتصل بك قبل الشحن."],["ادفع عند الاستلام","نقدًا عند باب بيتك."]] as const,
+ orderStepsTitle:"كيف تطلب؟",orderHowTo:[["اختر منتجك","واكتب اسمك وهاتفك وعنوانك."],["اتصال لتأكيد طلبك","قبل الشحن، على الرقم الذي كتبته."],["التوصيل إلى عنوانك","يصلك الطلب حيث أنت."],["ادفع عند الاستلام","نقدًا، حين يصلك الطلب."]] as const,
+ // The guide: the woman in the store's pictures. She speaks in the first person, is an automatic helper and says so; `guideName` (brand.ts) is empty until she has a name.
+ guideHello:(name:string)=>"أهلًا بك! أنا "+(name?name+"، ":"")+"المساعدة الآلية للمتجر.",guideTip:"نصيحتي لك", // The four promises of the home page, in the owner's order (30 Dec 2026). Each line says only what the store does today.
+ promisesTitle:"ما نعدك به",promises:[["أسعار تتحدّث كل يوم","نراجع أسعارنا كل ليلة."],["عروض جديدة كل يوم","تجدها في صفحة العروض."],["ادفع عند الاستلام","نقدًا، بعد اتصال لتأكيد طلبك قبل الشحن."],["اسأل أي وقت","مساعدة آلية تجيب من معلومات المتجر."]] as const,
+ // Two products that belong together: why (pair-reason.ts), and what both cost.
+ pairsTitle:"منتجان يكمّل أحدهما الآخر",pairBoth:"المنتجان معًا",pairWith:"يكمّل هذا المنتج",
+ pairReasons:{hair:"تصفيف، ثم عناية بالشعر",frying:"يحدّ من تطاير الزيت عند القلي",tent:"إضاءة لخيمتك في الرحلات",outdoor:"لجلسات الشواء والرحلات",floors:"كنس، ثم مسح للأرضيات",
+  carWash:"غسيل السيارة، ثم تلميع إطاراتها",road:"لطوارئ الطريق",carPhone:"هاتفك في السيارة: اتصال وتثبيت",carTrip:"لرحلات السيارة",charging:"كابل للشحن من بنك الطاقة",
+  workout:"للتمارين في البيت",weight:"تمرين، ومتابعة للوزن",leak:"لمعالجة التسرب",cooking:"تقطيع، ثم طبخ",sink:"لترتيب ما حول الحوض",closet:"لترتيب الملابس",
+  coldDrinks:"للمشروبات الباردة",babyOut:"للخروج مع الطفل",carTidy:"لسيارة مرتّبة ورائحة طيبة"},
+ homeQuestionsMore:"كل الأسئلة والإجابات",
  sectionGuideTitle:(name:string)=>"كيف تختار من قسم "+name,otherProducts:"منتجات أخرى في المتجر",sectionPage:(n:number)=>"الصفحة "+n,
  sectionGuide:{
   home:"هنا الإضاءة والساعات والمفارش والكراسي وحوامل الهاتف وأدوات صغيرة للبيت والرحلات. قِس المكان أولًا وقارنه بأبعاد المنتج في المواصفات، وفي قطع الإضاءة انظر إلى طريقة التشغيل: كهرباء أو بطارية أو شحن بالكابل.",
@@ -69,14 +78,13 @@ const shared={
  // Home page
  searchByName:"ابحث باسم المنتج أو القسم",refreshFailed:"تعذّر تحديث المنتجات الآن. يمكنك تصفّح الأقسام أو المحاولة مرة أخرى.",emptyTitle:`اكتشف أقسام ${B}`,emptyText:"لا توجد منتجات معروضة هنا الآن. اكتشف أقسام البيت والجمال والعناية.",
  moreChoices:`اختيارات أخرى من ${B}`,notInStoreTitle:"هذا المنتج لم يعد متاحًا",notInStoreText:"ربما نفدت كميته أو أُزيل من المتجر. تصفّح اختيارات أخرى قد تعجبك.",loadMore:"عرض المزيد من المنتجات",
- noMatchTitle:"لم نجد منتجات مطابقة",resultsFor:(q:string)=>"نتائج البحث عن «"+q+"»",noMatchFor:(q:string)=>"لم نجد منتجات تطابق «"+q+"»",tryTheseSections:"جرّب أحد الأقسام:",youMayLike:"قد يعجبك",startTitle:"من هنا تبدأ اختياراتك",tryOtherWord:"جرّب البحث بكلمة أخرى.",browseIdea:"تصفّح الأقسام واكتشف الأفكار التي تعجبك.",beautyEyebrow:"العناية تبدأ من التفاصيل",homeEyebrow:"بيت يعكس ذوقك",
- // Help page
+ noMatchTitle:"لم نجد منتجات مطابقة",resultsFor:(q:string)=>"نتائج البحث عن «"+q+"»",noMatchFor:(q:string)=>"لم نجد منتجات تطابق «"+q+"»",tryTheseSections:"جرّب أحد الأقسام:",youMayLike:"قد يعجبك",startTitle:"من هنا تبدأ اختياراتك",tryOtherWord:"جرّب البحث بكلمة أخرى.",browseIdea:"تصفّح الأقسام واكتشف الأفكار التي تعجبك.", // Help page
  helpTitle:"كيف يمكننا مساعدتك؟",helpIntro:"إجابات واضحة عن الدفع والتوصيل والاسترجاع وطريقة الطلب.",helpEyebrow:`مركز مساعدة ${B}`,shippingEyebrow:"معلومات قبل الطلب",
  asideTitle:"نسهّل عليك الاختيار",asideText:"ابدأ بتصفّح الأقسام، أو استخدم البحث للوصول إلى المنتج الذي يناسبك.",assistantTitle:"مساعدة تناسب سؤالك",
  assistantText:`اسأل ${ASSISTANT} عن الأقسام والمنتجات المعروضة. تأتي الإجابات من بيانات المتجر نفسها.`,searchLabel:`البحث في ${B}`,
  helpFind:["كيف أجد منتجًا يناسبني؟",`اضغط على علامة البحث أعلى الصفحة واكتب ما تبحث عنه، أو تصفّح الأقسام، أو اسأل ${ASSISTANT} من الزر أسفل الشاشة لتقترح عليك من المنتجات المتاحة.`] as Pair,
  helpFamily:["هل يمكنني الطلب لأهلي في بلد آخر؟","نعم. كل متجر يوصّل داخل بلده فقط: اختر متجر البلد الذي يقيم فيه أهلك، واكتب اسم مَن سيستلم الطلب ورقمه هناك. مَن يستلم الطلب هو مَن يدفع عند الاستلام."] as Pair,
- helpSafe:["كيف أتأكد أن الاتصال من المتجر؟","نتصل لتأكيد المنتجات والعنوان والمبلغ فقط. لا نطلب أبدًا بيانات بطاقة ولا رمز تحقق ولا تحويل أموال، ولا يستلم المندوب غير المبلغ الظاهر في طلبك. إذا طلب منك أحد غير ذلك فلا تعطه شيئًا."] as Pair,
+ helpSafe:["كيف أتأكد أن الاتصال من المتجر؟","الاتصال لتأكيد المنتجات والعنوان والمبلغ فقط. لا نطلب أبدًا بيانات بطاقة ولا رمز تحقق ولا تحويل أموال، ولا يستلم المندوب غير المبلغ الظاهر في طلبك. إذا طلب منك أحد غير ذلك فلا تعطه شيئًا."] as Pair,
  helpTrack:"كيف أتابع طلبي؟",
  // Pages outside the product and section pages (25 Dec 2026): a long page's contents list, the help centre's groups.
  contentsTitle:"في هذه الصفحة",

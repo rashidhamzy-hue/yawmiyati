@@ -1,10 +1,12 @@
-import {describe,expect,it} from "vitest";
+import {describe,expect,it,vi} from "vitest";
 import {render} from "@testing-library/react";
 import {HomeShelves} from "../components/store/HomeShelves";
 import {curateCatalog} from "../lib/store/curated-merchandising";
 import {isOpenedCategory} from "../lib/store/opened-categories";
 import {sectionPictures,storeSections} from "../lib/store/sections";
 import type {PublicListing} from "../lib/store/public-catalog";
+// These tests are about a section whose place for a picture is empty: its best-ranked product pictures it. (Every place is filled since 30 Dec 2026.)
+vi.mock("@/lib/store/picture-places.json",()=>({default:{}}));
 
 // Fill-week rule 3 (owner, 20 Dec 2026): power tools, car accessories, dash cams and gaming gear are sold, but never on the
 // home page or in a curated shelf.

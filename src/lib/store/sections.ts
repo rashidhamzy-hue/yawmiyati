@@ -76,11 +76,13 @@ export function listedSections(market:MarketCode,counts:SectionCounts|null|undef
 }
 /** The section's banner photo, announced in <head> by the route (same sizes as the picture itself), so it starts with the page. */
 export const SECTION_HERO_SIZES="(min-width: 1280px) 1216px, calc(100vw - 2rem)";
+/** A section's drawing (picture-places) is a tile beside the title, never stretched into a banner (owner, 30 Dec 2026). */
+export const SECTION_DRAWING_SIZES="(max-width: 639px) 96px, 144px";
 export function sectionHeroPreload(market:MarketCode,slug:string){
  const section=storeSection(market,slug);
  // A section without its own photograph opens with a plain brand banner: nothing to announce.
  if(!section||!SECTION_OWN_PHOTO.has(section.slug))return [];
- const placed=picturePreload(`section-${section.slug}`,SECTION_HERO_SIZES);
+ const placed=picturePreload(`section-${section.slug}`,SECTION_DRAWING_SIZES);
  if(placed)return placed;
  const banner=editorialBanner(section.photo);
  return [banner?{rel:"preload",as:"image",href:banner.src,imageSrcSet:banner.srcSet,imageSizes:SECTION_HERO_SIZES,fetchPriority:"high"}:editorialPreload(section.photo,SECTION_HERO_SIZES)];

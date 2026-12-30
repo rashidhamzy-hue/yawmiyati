@@ -11,8 +11,8 @@ describe("Yawmiyati premium storefront",()=>{
   expect(screen.getByText("البلد والعملة: المملكة العربية السعودية، ريال سعودي").closest("summary")!).toBeTruthy();
   expect(screen.getByRole("link",{name:/الانتقال إلى المحتوى/})).toBeTruthy();
   expect(screen.getByRole("heading",{name:"اختيارات تناسب يومك"})).toBeTruthy();
-  expect(screen.getByRole("link",{name:/اكتشف منتجات العناية/}).getAttribute("href")).toBe("/sa/c/beauty");
-  expect(screen.getByRole("link",{name:/اكتشف لمسات البيت/}).getAttribute("href")).toBe("/sa/c/home");
+  // The guide greets in the first person and says what she is (30 Dec 2026).
+  expect(document.querySelector("[data-guide-says]")!.textContent).toContain("المساعدة الآلية للمتجر");
   fireEvent.click(screen.getByRole("button",{name:"ابحث عمّا تريد"}));
   expect(screen.getByRole("dialog",{name:"البحث في يومياتي"})).toBeTruthy();
   fireEvent.click(screen.getByRole("button",{name:"إغلاق البحث"}));

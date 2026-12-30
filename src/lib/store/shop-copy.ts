@@ -35,7 +35,7 @@ const build=(market:MarketCode)=>{
  sortNewest:"الأحدث",sortOffers:"العروض أولًا",filterOffers:"عليه عرض",
  filter:"تصفية",searchInSection:"ابحث في هذا القسم",priceFrom:"السعر من",priceTo:"السعر إلى",priceRangeError:"تحقّق من نطاق السعر.",
  productsCount:(n:number)=>counted(n,NOUNS.product),
- completeSet:"أكمل الطقم",goesWith:"يناسب هذا المنتج",completeSetHint:"قطع تناسب اختيارك",addOne:"أضف",addedOne:"تمت الإضافة",
+ completeSet:"أكمل الطقم",completeSetHint:"قطع تناسب اختيارك",addOne:"أضف",addedOne:"تمت الإضافة",
  // A product that cannot be bought now. «غير متوفر حاليًا» are the owner's own words (27 Dec 2026): the one place the store says «متوفر».
  notAvailableNow:"غير متوفر حاليًا",notAvailableChoose:"اختر من المنتجات المتاحة أدناه.",notAvailableAlone:"تصفّح قسمه لترى المنتجات المتاحة.",similarInStock:"منتجات مشابهة متاحة الآن",sectionInStock:"منتجات متاحة من القسم نفسه",
  relatedTitle:"قد يعجبك أيضًا",viewedTitle:"شاهدتها مؤخّرًا",
@@ -43,7 +43,7 @@ const build=(market:MarketCode)=>{
  remove:"حذف",increase:"زيادة الكمية",decrease:"تقليل الكمية",unavailable:"غير متاح الآن",
  addSecond:(amount:string)=>"أضف قطعة ثانية ووفّر "+amount,youSave:"وفّرت",subtotal:"المنتجات",delivery:"التوصيل",deliveryFree:"مجاني",
  // Under a price (owner, 26 Dec 2026): what delivery adds, or that this order already ships free.
- deliveryLine:(fee:string,from:string|null)=>"التوصيل "+fee+(from?" · مجاني للطلبات من "+from:""),plusDeliveryShort:(amount:string)=>"+ التوصيل "+amount,deliveryFreeNow:"التوصيل مجاني لهذا الطلب",
+ deliveryLine:(fee:string,from:string|null)=>"التوصيل "+fee+(from?" · مجاني للطلبات من "+from:""),plusDeliveryShort:(amount:string)=>"+ التوصيل "+amount,barWithDelivery:(amount:string)=>"مع التوصيل "+amount,deliveryFreeNow:"التوصيل مجاني لهذا الطلب",
  // Product page, while ordering is not open: one calm line under the buttons (the cart says the same in full).
  orderingSoonShort:"الطلب يُفتح قريبًا، واختياراتك تبقى في سلتك.",totalAtDoor:"المجموع عند الاستلام",
  freeDeliveryLeft:(amount:string)=>"باقي "+amount+" للتوصيل المجاني",freeDeliveryReached:"طلبك مؤهّل للتوصيل المجاني",freeDeliveryProgress:"التقدّم نحو التوصيل المجاني",
@@ -66,8 +66,7 @@ const build=(market:MarketCode)=>{
  setCoverLabel:"المنتجان معًا",otherSetsTitle:"منتجات أخرى بسعر أقل معًا",
  setSingleQ:"هل يمكنني شراء منتج واحد فقط؟",setSingleA:"نعم، لكل منتج صفحته وسعره. وسعر المنتجين معًا أقل من شراء كل منهما وحده.",
  // The home page's three promise cards (6 Dec 2026): one short line under each title.
- payCallShort:"نتصل بك قبل الشحن",
- setChip:"منتجان معًا",setContains:"يشمل هذا العرض",addSet:"أضف المنتجين",
+  setChip:"منتجان معًا",setContains:"يشمل هذا العرض",addSet:"أضف المنتجين",
  // "Add this for X" (owner, 28 Dec 2026): the second product's price when it is ordered with the one on screen.
  pairTitle:"أضفه مع هذا المنتج بسعر أقل",pairCartTitle:"أضفه إلى طلبك بسعر أقل",addFor:(amount:string)=>"أضفه مقابل "+amount,pairAdd:"أضف المنتجين",pairAddNamed:(main:string,second:string)=>"أضف المنتجين إلى السلة: "+main+"، "+second,withProduct:(title:string)=>"مع "+title,
  // Daily offers: the section is named after the day. No countdown and no end time (owner, 26 Dec 2026).
@@ -94,12 +93,12 @@ const build=(market:MarketCode)=>{
  orderRefused:"نعتذر، لا نستطيع استقبال طلب جديد على هذا الرقم الآن.",
  orderUnderReview:"استلمنا طلبك، وسنراجعه ونتواصل معك قريبًا.",
  // Order submission (G3): what the form says while sending, after an order is placed, and when something changed.
- orderSending:"جارٍ إرسال طلبك…",orderThanksTitle:"استلمنا طلبك",orderThanksBody:"سنتصل بك لتأكيد الطلب قبل الشحن، وتدفع نقدًا عند الاستلام.",orderNumberLabel:"رقم الطلب",
+ orderSending:"جارٍ إرسال طلبك…",orderThanksTitle:"استلمنا طلبك",orderThanksBody:"تتلقّى اتصالًا لتأكيد طلبك قبل الشحن، وتدفع نقدًا عند الاستلام.",orderNumberLabel:"رقم الطلب",
  /** Under the amount on the thank-you page (owner, 27 Dec 2026): against people who call and pretend to be the store. */
  orderSafePay:"المندوب يستلم هذا المبلغ فقط. لا نطلب أبدًا بيانات بطاقة ولا رمز تحقق ولا تحويل أموال.",
  orderKeepNumber:"احتفظ برقم الطلب لتذكره عند أي سؤال عن طلبك.",
  // The one-step order (one-step-order.ts; owner, 28 Dec 2026). On the thank-you page: who calls and what to do about it.
- orderUnknownCaller:"سيتصل بك أحد أفراد فريقنا من رقم لا تعرفه لتأكيد الطلب قبل الشحن.",orderPhoneNear:"أبقِ هاتفك قريبًا منك وأجب عن الاتصال.",orderCallHours:(hours:string)=>"مواعيد الاتصال: "+hours+".",
+ orderUnknownCaller:"قد يكون الاتصال من رقم لا تعرفه: هو لتأكيد طلبك قبل الشحن.",orderPhoneNear:"أبقِ هاتفك قريبًا منك وأجب عن الاتصال.",orderCallHours:(hours:string)=>"مواعيد الاتصال: "+hours+".",
  // On the product page: the facts box's first row, and what the form orders when the cart holds something else.
  confirmHeading:"تأكيد الطلب",onlyThisProduct:"هذا الطلب لهذا المنتج وحده. لطلبه مع منتجات سلتك، أضفه إلى السلة وأكمل الطلب منها.",
  oneStepUnavailable:"هذا المنتج غير متاح الآن، ولم يُرسَل الطلب.",
@@ -144,7 +143,7 @@ const build=(market:MarketCode)=>{
  sectionNames:{kids:"الأطفال والرضّع",home:"المنزل والديكور",kitchen:"المطبخ والقهوة",beauty:"الجمال والعناية",wellness:"الراحة والاسترخاء",organize:"التنظيم الذكي",cleaning:"التنظيف والغسيل",appliances:"الأجهزة المنزلية",grooming:"عناية الرجل",tools:"أدوات المنزل",car:"إكسسوارات السيارة"} as Record<string,string>,
  aboutProduct:"عن المنتج",readMore:"اقرأ المزيد",readLess:"عرض أقل",specs:"المواصفات",productFaq:"أسئلة شائعة",
  bundleContents:"محتويات الطقم",inThisSet:(n:number)=>counted(n,NOUNS.piece)+" في طقم واحد",
- reassureCall:"نتصل بك لتأكيد الطلب قبل الشحن",unitEach:(amount:string)=>amount+" للقطعة",about:"نحو",
+ reassureCall:"اتصال لتأكيد طلبك قبل الشحن",unitEach:(amount:string)=>amount+" للقطعة",about:"نحو",
  };
 };
 export type ShopCopy=ReturnType<typeof build>;

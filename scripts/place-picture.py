@@ -15,8 +15,12 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 OUT, SETTING = ROOT / "public/pictures", ROOT / "src/lib/store/picture-places.json"
 # place -> (widths, least width of the source, widest : highest allowed as width/height)
 BIG, ICON, SCENE = [480, 768, 1080, 1440, 1920], [64, 128, 256], [240, 480, 720]
-RULES = [(r"home-hero", BIG, 1600), (r"section-(kids|home|kitchen|beauty|wellness|organize|cleaning|appliances|grooming|tools|car)", [240, 480, 768, 1280, 1920], 1280),
-         (r"promise-(payment|delivery|returns|call)", ICON, 128), (r"step-[1-4]", SCENE, 480), (r"empty-cart|order-received", [360, 720, 1120], 720), (r"no-result|not-found", SCENE, 480), (r"help-button", ICON, 128)]
+TILE, FIGURE, FACE = [96, 160, 240, 480], [120, 180, 240, 360, 480], [48, 96, 160, 256]
+RULES = [(r"home-hero(-ramadan)?", BIG, 1600), (r"offers-top", [480, 768, 1080, 1440, 1920], 1280),
+         (r"section-(kids|home|kitchen|beauty|wellness|organize|cleaning|appliances|grooming|tools|car)", TILE, 240),
+         (r"promise-(prices|offers|door|ask)", ICON, 128), (r"step-[1-4]", TILE, 240),
+         (r"guide-(standing|waving|showing|thinking|phone|delivery|sorry|ramadan)", FIGURE, 360), (r"guide-face-(happy|laughing|sorry|surprised|thinking|wink)", FACE, 160),
+         (r"empty-cart|order-received|no-result", FIGURE, 360), (r"not-found", [480, 768, 1080, 1440], 720), (r"help-button", FACE, 128)]
 
 
 def files(place, source, least, widths):
@@ -49,8 +53,8 @@ def main():
             sys.exit("which picture?")
         setting[o.place] = files(o.place, o.picture, rule[2], rule[1])
         if o.phone:
-            if not re.match("home-hero|section-", o.place):
-                sys.exit("only home-hero and the sections have a cut of their own for phones")
+            if not re.match("home-hero", o.place):
+                sys.exit("only the home picture has a cut of its own for phones")
             setting[o.place]["phone"] = files(o.place + "-phone", o.phone, 720, [360, 480, 720, 1080])
         if o.alt:
             setting[o.place]["alt"] = o.alt

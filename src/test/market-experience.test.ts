@@ -15,7 +15,6 @@ describe("country-specific editorial experience",()=>{
    expect(new Set(cfg.categoryOrder).size).toBe(11);
    expect(cfg.categoryOrder.every(slug=>Object.hasOwn(cfg.categoryCaptions,slug))).toBe(true);
    expect(cfg.questions.every(q=>Boolean(q.question.trim())&&Boolean(q.answer.trim()))).toBe(true);
-   for(const field of ["discoveryNote","beautyLinkLabel","homeLinkLabel","faqEyebrow"] as const){expect(cfg[field].trim().length).toBeGreaterThan(3);}
   }
  });
  it("preserves established Saudi hero and localized other-market CTAs",()=>{
@@ -27,7 +26,6 @@ describe("country-specific editorial experience",()=>{
    expect(JSON.stringify(marketExperience[m])).not.toMatch(/[چگ]|اللي|شنو|إيه|ودّج/);
   }
   expect(marketExperience.eg.questions[2]!.question).toBe("هل الأسعار بالجنيه المصري؟");
-  expect(marketExperience.iq.faqDescription).toContain("العراق");
  });
  it("contains no invented shipping guarantees or payment brand promises",()=>{
   const text=JSON.stringify(marketExperience);

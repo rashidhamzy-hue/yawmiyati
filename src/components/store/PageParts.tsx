@@ -72,7 +72,7 @@ export function DoorFacts({market,oneStep=false}:{market:MarketCode;oneStep?:boo
  return <section aria-label={shop.serviceFacts} data-service-facts="">
   <ul className="ym-card divide-y divide-border px-4 text-sm leading-6">{rows.map(({id,label,lines,more})=>{
    const Icon=FACT_ICON[id],body=lines.map(line=><span key={line} className="block text-muted-foreground" {...(line===service.orderNote?{"data-order-note":""}:{})}>{line}</span>);
-   const head=(open:boolean)=><><PlacePicture id={`promise-${id}`} sizes="32px" className="h-8 w-8 shrink-0 object-contain"><Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" strokeWidth={1.6} aria-hidden="true"/></PlacePicture><span className="min-w-0 flex-1"><span className="block font-semibold">{label}</span><span className={open&&!(id==="delivery"&&!service.deliveryShort)?"block group-open:hidden":"block"} data-fact-short="">{body}</span></span></>;
+   const head=(open:boolean)=><><Icon className="mt-0.5 h-5 w-5 shrink-0 text-success" strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0 flex-1"><span className="block font-semibold">{label}</span><span className={open&&!(id==="delivery"&&!service.deliveryShort)?"block group-open:hidden":"block"} data-fact-short="">{body}</span></span></>;
    return <li key={id} data-fact={id}>{more.length
     ?<details className="group" data-fact-more="">
       <summary className="flex min-h-14 cursor-pointer list-none items-start gap-3 py-3 marker:hidden [&::-webkit-details-marker]:hidden">{head(true)}<ChevronDown className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true"/></summary>

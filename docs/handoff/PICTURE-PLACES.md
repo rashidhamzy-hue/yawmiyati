@@ -1,17 +1,21 @@
 # Places for pictures (30 Dec 2026)
 
-Every place below is ready and empty. An empty place looks exactly as it did before. No picture was drawn or added.
+The owner's 42 approved pictures arrived on 30 Dec 2026 (look session). The places marked **filled** hold one; the others are ready and still look as before. No picture was drawn, generated or changed: each file is the approved one, resized.
 
 | Place | Where it shows | Without a picture | Smallest file |
 |---|---|---|---|
-| `home-hero` (and `--phone`) | behind the headline of the home page; a cut of its own below 640 px | today's photograph | 1600 px wide, phone 720 |
-| `section-<name>` (and `--phone`) | the section's banner and its tile on the home page | today's photograph, or the best product | 1280 px |
-| `promise-payment`, `-delivery`, `-returns`, `-call` | home page and the facts box of a product; the call shows where the order form is on the page | today's icon | 128 px, see-through background |
-| `step-1` to `step-4` | "how to order" on the home page | the row is not there; it needs all four | 480 px, 4:3 |
-| `empty-cart` | the empty cart | today's photograph | 720 px |
-| `no-result`, `not-found` | a search with no result; a page that does not exist | nothing | 480 px |
-| `order-received` | the thank-you page | today's photograph | 720 px |
-| `help-button` | the help button on a computer and in the phone's bottom bar | today's icon | 128 px, see-through background |
+| `home-hero` (and `--phone`) **filled** | the souq behind the guide's greeting on the home page; a cut of its own below 640 px | nothing | 1600 px wide, phone 720 |
+| `home-hero-ramadan` | the same place in Ramadan and Eid, by the store's calendar (prepared, off) | the usual picture | 1600 px wide |
+| `offers-top` **filled** | the awning over today's offers on the home page | nothing | 1280 px wide, see-through background |
+| `section-<name>` **filled, all 11** | the section's tile on the home page, and a tile beside the title of the section page. A drawing is never stretched into a banner | today's photograph, or the best product | 240 px, see-through background |
+| `promise-prices`, `-offers`, `-door`, `-ask` **filled** | the four promises of the home page, in this order | nothing | 128 px, see-through background |
+| `step-1` to `step-4` **filled** | "how to order" on the home page | the row is not there; it needs all four | 240 px, see-through background |
+| `guide-<pose>`: `waving` and `showing` **filled**; `standing`, `thinking`, `phone`, `delivery`, `sorry`, `ramadan` | the guide: greeting on the home page, her tip on a product page; the others in the moments of the next pieces | she is not drawn | 360 px, see-through background |
+| `guide-face-<mood>` | small face beside a message | nothing | 160 px |
+| `empty-cart` | the empty cart | today's photograph | 360 px |
+| `no-result`, `not-found` | a search with no result; a page that does not exist | nothing | 360 px, 720 px |
+| `order-received` | the thank-you page | today's photograph | 360 px |
+| `help-button` **filled** | the help button on a computer and in the phone's bottom bar | today's icon | 128 px |
 
 ## Filling one
 
