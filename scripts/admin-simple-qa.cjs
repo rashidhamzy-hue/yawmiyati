@@ -48,7 +48,7 @@ const STATES={
   return home(m,{order_site:{...home(m).order_site,ok:false,missing:skus(n),hidden:n,detail},health:{checked_at:iso(-3*H),trigger:"schedule",ok:false,results:[{name:"nightly order_site",ok:false,detail:`failed: ${detail}; 1 active Taager order hook`}]}});}},
  "failed-load":{home:m=>(m==="om"||m==="iq"?null:home(m,m==="ae"?{health:{checked_at:iso(-3*H),trigger:"nightly",ok:false,results:[{name:"nightly price_audit",ok:false,detail:"2 flags"}]}}:{}))},
  "all-failed":{home:()=>null},
- "busy-day":{home:m=>home(m,{checkout:true}),desk:desk({cases_open:9,cases_late:1,cases:CASES},{sa:{ordering:true,orders_today:12,on_way_orders:20,on_way_usd:131.4,expected_usd:88.25,received_30_usd:640},eg:{ordering:true,orders_today:9,on_way_orders:14,on_way_usd:52,expected_usd:1234.5,received_30_usd:310,no_cost:1}}),
+ "busy-day":{on:true,home:m=>home(m,{checkout:true}),desk:desk({cases_open:9,cases_late:1,cases:CASES},{sa:{ordering:true,orders_today:12,on_way_orders:20,on_way_usd:131.4,expected_usd:88.25,received_30_usd:640},eg:{ordering:true,orders_today:9,on_way_orders:14,on_way_usd:52,expected_usd:1234.5,received_30_usd:310,no_cost:1}}),
   orders:Object.fromEntries(STORES.map(m=>[m,report(m,totals(41,33,27,18,4,1,58.4))]))},
  "after-launch":{home:m=>home(m,{checkout:m==="eg"||m==="sa",...(m==="ae"?{order_site:{...home(m).order_site,ok:false,hooks:{ok:false,active:0,inactive:1,paused_now:[],detail:"no ACTIVE Taager order hook (1 switched off): link the store in Taager again"}}}:{})}),
   orders:{eg:report("eg",totals(41,33,27,18,4,1,58.4)),sa:report("sa",totals(12,10,8,5,1,0,31))},
@@ -65,7 +65,7 @@ function answer(state,writes){
   }
   if(url.pathname==="/functions/v1/yawmiyati-owner")return route.fulfill({json:{sender:false}});
   const fn=(/\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(url.pathname)||[])[1],m=body.p_store;
-  if(fn==="owner_stock_block")return route.fulfill({json:state.stock||STORES.map(x=>stockStore(x))});
+  if(fn==="owner_stock_block")return route.fulfill({json:state.stock||settings(fn,!!state.on)});
   if(fn==="owner_sync_state")return route.fulfill({json:state.desk?STORES.map(x=>({store:x,at:iso(-2*H),ok:true,open:true,shown:shown[x],why:{},resting:{}})):null});
   if(fn==="owner_desk")return state.home("sa")?route.fulfill({json:state.desk||desk()}):route.fulfill({status:500,json:{message:"timeout"}});
   if(fn==="owner_desk_more")return route.fulfill({json:MORE});
@@ -79,7 +79,7 @@ function answer(state,writes){
   if(fn==="taager_import_begin")return route.fulfill({json:"batch-"+m});
   if(fn==="taager_import_rows")return route.fulfill({json:(body.p_rows||[]).length});
   if(fn==="taager_import_finish")return route.fulfill({json:{skus:(state.imported||{})[m]||3,with_detail:3,bundles:0,price_changed_7d:0,missing_from_last_full_sync:null,last_sync:null}});
-  return route.fulfill({json:settings(fn)??null});
+  return route.fulfill({json:settings(fn,!!state.on)??null});
  };
 }
 // The stand-in for the owner's Taager tab: what tools/taager/sync.js does at the end of a run (same message, same
@@ -109,7 +109,9 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    // The other pages of the menu, with the same answers: nothing scrolls sideways, every target can be tapped.
    const visit=async(to,mark)=>{await page.goto(base+"/admin/"+to,{waitUntil:"networkidle"});await page.locator(mark).waitFor({timeout:20000});await page.getByText("Reading…").first().waitFor({state:"detached",timeout:20000}).catch(()=>bad(w,name,to+" is still reading"));
     const wide=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(wide>1)bad(w,name,to+" scrolls sideways by "+wide+"px");};
-   const picture=(to)=>page.screenshot({path:path.join(out,`${to}-${name}-${w}.png`),fullPage:true});
+   const cards=async(...want)=>{const got=await page.locator("[data-setting]").evaluateAll(all=>all.map(c=>c.querySelector("[data-state]").dataset.state));if(got.join()!==want.join())bad(w,name,"the settings say "+got.join());
+    const many=await page.locator("[data-setting]").evaluateAll(all=>all.filter(c=>c.querySelector("[data-says]").textContent.length>190).map(c=>c.id));if(many.length)bad(w,name,"too many words on: "+many.join());};
+   const picture=async to=>{await page.setViewportSize({width:w,height:Math.max(h,await page.evaluate(()=>document.documentElement.scrollHeight))});await page.screenshot({path:path.join(out,`${to}-${name}-${w}.png`)});await page.setViewportSize({width:w,height:h});};
    if(state.stock)await visit("orders","[data-owner-orders]");else{
    await page.goto(base+"/admin",{waitUntil:"networkidle"});
    await page.locator("[data-owner-simple]").waitFor({timeout:20000});
@@ -152,8 +154,10 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     if(!/\$1,3\d\d/.test(text)||!/\$950/.test(text))bad(w,name,"expected or received money is wrong");
     await page.screenshot({path:path.join(out,`${name}-${w}.png`),fullPage:true});
     await visit("money","[data-owner-money]");await picture("money");
+    await visit("settings","[data-settings]");await cards("On","On","On","On","On","On","On","On");await picture("settings");
+    for(const b of await page.locator("[data-more-of]").all())await b.click();await page.waitForTimeout(300);
+    const spill=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(spill>1)bad(w,name,"the opened settings scroll sideways by "+spill+"px");await picture("settings-all-open");
     await visit("orders","[data-owner-orders]");
-    if(await page.locator("[data-stock]").count())bad(w,name,"the stock block shows although every store is off");
     if(await page.locator("[data-case]").count()!==5)bad(w,name,"not the five most urgent cases");
     await page.locator("[data-case=SA-C100001] summary").click();
     await page.locator("[data-more-lists] > summary").click();
@@ -206,10 +210,11 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    if(writes.length)bad(w,name,"the page wrote without being asked: "+writes.join(","));
    fs.writeFileSync(path.join(out,`${name}-${w}.png`),home);
    if(name==="nothing-to-do"){
-    await visit("orders","[data-owner-orders]");if(await page.locator("[data-nothing-waiting]").count()!==1)bad(w,name,"the Orders page does not say that nothing is waiting");await picture("orders");
+    await visit("orders","[data-owner-orders]");if(await page.locator("[data-stock]").count())bad(w,name,"the stock block shows although every store is off");if(await page.locator("[data-nothing-waiting]").count()!==1)bad(w,name,"the Orders page does not say that nothing is waiting");await picture("orders");
     await visit("money","[data-owner-money]");await picture("money");
     // Settings: it shows the switches; pressing one asks first, and "Cancel" changes nothing.
-    await visit("settings","[data-settings]");
+    await visit("settings","[data-settings]");await cards("Off","Off","On","Off","Off","Off","On","On");await picture("settings");
+    for(const id of ["stores","telegram"])await page.locator(`[data-more-of=${id}]`).click();
     let asked="";page.once("dialog",d=>{asked=d.message();void d.dismiss();});
     await page.locator("[data-show-hide=sa]").click();
     if(!/Hide the Saudi Arabia store\?/.test(asked))bad(w,name,"hiding a store does not ask first: "+asked);

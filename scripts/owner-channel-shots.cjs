@@ -54,8 +54,8 @@ async function settings(browser){
    if(u.pathname.startsWith("/auth/"))return r.fulfill({json:{access_token:"qa",refresh_token:"qa-refresh-token",expires_in:3600}});
    if(fn==="owner_channel_status")return status?r.fulfill({json:status}):r.fulfill({status:404,json:{code:"PGRST202"}});if(fn==="yawmiyati-telegram")return r.fulfill({json:b.action==="connect"?{code:"K7M2QX9A",until:new Date(Date.now()+6e5).toISOString(),bot:"YawmiyatiOwnerBot",link:"https://t.me/YawmiyatiOwnerBot?start=K7M2QX9A"}:{bot:true,email:false,questions:false}});
    return r.fulfill({json:null});});
-  try{await p.goto(base+"/admin/settings",{waitUntil:"domcontentloaded"});await p.locator("[data-settings]").waitFor({timeout:30000});const box=p.locator("[data-telegram]");await box.waitFor();
-   if(name==="before-update")await box.getByText("Available after Tuesday's update.").waitFor();else if(name==="connect"){await box.getByRole("button",{name:"Connect Telegram"}).click();await p.locator("[data-telegram-code]").waitFor();}else await box.locator("[data-channel-log] summary").click();
+  try{await p.goto(base+"/admin/settings",{waitUntil:"domcontentloaded"});await p.locator("[data-settings]").waitFor({timeout:30000});const box=p.locator("[data-setting=telegram]");await box.waitFor();
+   if(name==="before-update")await box.getByText("Available after Tuesday's update.").waitFor();else if(name==="connect"){await box.getByRole("button",{name:"Connect Telegram"}).click();await p.locator("[data-telegram-code]").waitFor();}else{await box.locator("[data-more-of]").click();await box.locator("[data-channel-log] summary").click();}
    const o=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(o>1)problems.push(`settings ${name} @${w} scrolls sideways by ${o}px`);if(w===390||name==="connected")await box.screenshot({path:path.join(out,`settings-${name}${w===390?"":"-computer"}.png`)});
   }catch(e){problems.push(`settings ${name} @${w}: ${String(e).split("\n")[0]}`);await p.screenshot({path:path.join(out,`FAILED-settings-${name}-${w}.png`)}).catch(()=>{});}
   await ctx.close();

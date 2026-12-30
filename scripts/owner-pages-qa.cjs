@@ -33,6 +33,7 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
    const shot=n=>p.screenshot({path:path.join(out,`${n}-${w}.png`),fullPage:true}),wide=async n=>{const o=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(o>1)bad(`${n} scrolls sideways by ${o}px`);};
    if(page==="settings"){
     await p.locator("[data-settings]").waitFor({timeout:30000});
+    if(count!==null)for(const id of ["ads","tracking","rates"])await p.locator(`[data-more-of=${id}]`).click({timeout:20000});
     if(count===null){await p.getByText("Dollar rates").waitFor({timeout:20000});if(await p.locator("[data-ads-settings],[data-dollar-rates]").count())bad("ads settings are shown before the update");await wide("settings");await p.locator("[data-settings]").screenshot({path:path.join(out,`${name}-${w}.png`)});return;}
     const ads=p.locator("[data-ads-settings]"),rates=p.locator("[data-dollar-rates]");await ads.waitFor({timeout:20000});await rates.getByText(/of 260 shown/).waitFor({timeout:20000});await wide("settings");
     const small=await p.evaluate(()=>[...document.querySelectorAll("[data-ads-settings] :is(button,input,select,summary),[data-dollar-rates] :is(button,input)")].filter(e=>e.offsetHeight&&e.offsetHeight<44).map(e=>e.textContent||e.name));if(small.length)bad("targets under 44 px: "+small.join(", "));

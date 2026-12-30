@@ -1,7 +1,8 @@
-// "Measuring" in the owner's Settings (docs/handoff/TRACKING.md): eight switches, all off until the owner turns them on. A switch
+// "Tracking" in the owner's Settings (docs/handoff/TRACKING.md): eight switches, all off until the owner turns them on. A switch
 // alone sends nothing where the platform's own number or key is still missing; the line under each says what it does.
 import { useCallback, useEffect, useState } from "react";
 import { isNotReady, type OwnerPages, type TrackingKey, type TrackingSettings } from "@/lib/store/owner-pages-client";
+import { SettingCard } from "@/components/owner/SettingCard";
 
 const ROWS: [TrackingKey, string, string][] = [
   ["order_source", "Where each order came from", "Every order keeps its first and last source, campaign and ad, and the ad's click number. Switch this on before the first visitor."],
@@ -21,9 +22,11 @@ export function OwnerTracking({ pages }: { pages: OwnerPages }) {
     if (!on) return; const next = !on[key]; setBusy(true); setNote("");
     try { await pages.setTracking(key, next); setNote(`${name}: ${next ? "on" : "off"}.`); } catch { setNote("Not saved. Try again in a minute."); } finally { await read().catch(() => undefined); setBusy(false); }
   }
-  return <div className="border-t pt-2 text-sm" data-tracking-settings=""><p><b>Measuring</b></p>
-    {!on ? <p className="text-muted-foreground">{problem || "Reading…"}</p> : <ul className="mt-1 divide-y">{ROWS.map(([key, name, says]) => <li key={key} data-tracking={key} className="flex flex-wrap items-center justify-between gap-2 py-1">
+  const count = on ? ROWS.filter(([k]) => on[k]).length : 0;
+  return <SettingCard id="tracking" title="Tracking" note={note} open="Choose what to measure" state={!on ? (problem ? "Not available" : "Reading") : count ? "On" : "Off"}
+    says={!on ? problem || "Where orders come from, and what the ad platforms may count." : count ? `${count} of ${ROWS.length} are on.${on.order_source ? "" : " Where each order came from is still off."}` : "Nothing is measured. Switch on where orders come from before the first visitor."}>
+    {on && <div data-tracking-settings=""><ul className="mt-1 divide-y">{ROWS.map(([key, name, says]) => <li key={key} data-tracking={key} className="flex flex-wrap items-center justify-between gap-2 py-1">
       <span className="min-w-0 flex-1 basis-60"><b>{name}</b>: <b>{on[key] ? "on" : "off"}</b><span className="block text-muted-foreground">{says}</span></span>
-      <button type="button" disabled={busy} aria-label={`${name}: switch ${on[key] ? "off" : "on"}`} className="btn-outline btn-compact" onClick={() => void turn(key, name)}>{on[key] ? "Switch off" : "Switch on"}</button></li>)}</ul>}
-    {note && <p role="status" className="mt-1 font-semibold">{note}</p>}</div>;
+      <button type="button" disabled={busy} aria-label={`${name}: switch ${on[key] ? "off" : "on"}`} className="btn-outline btn-compact" onClick={() => void turn(key, name)}>{on[key] ? "Switch off" : "Switch on"}</button></li>)}</ul></div>}
+  </SettingCard>;
 }

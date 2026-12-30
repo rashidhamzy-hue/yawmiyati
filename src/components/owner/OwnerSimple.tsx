@@ -7,10 +7,10 @@ import type { MarketCode } from "@/lib/store/markets";
 import { ownerPagesClient } from "@/lib/store/owner-pages-client";
 import { card, copyText, heading, Part, useAct } from "@/components/owner/owner-parts";
 import { DeskFigures, useDesk } from "@/components/owner/OwnerDesk";
+import { InSync } from "@/components/owner/OwnerSync";
 import { TaagerImport } from "@/components/owner/TaagerImport";
 import { useStoreReads } from "@/components/owner/useStoreReads";
-import { type SyncCheck, syncWords } from "../../../supabase/functions/_shared/owner/in-sync";
-import { addAllBlocks, ago, buildTasks, caseTask, claudeMessage, claudeProblems, NOT_AVAILABLE, storeRow, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
+import { addAllBlocks, buildTasks, caseTask, claudeMessage, claudeProblems, NOT_AVAILABLE, storeRow, STORE_NAME, STORE_ORDER, taagerUrl, type StoreRead, type Task } from "@/lib/store/owner-simple";
 
 type Props = { origin: string; publicKey: string; token: string };
 
@@ -107,15 +107,5 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       <TaagerImport variant="link" market="sa" origin={origin} publicKey={publicKey} token={token} />
     </section></Part>
 
-  </div>;
-}
-
-/** Do the five stores show what Taager has? The last comparison, with the reason where they do not. */
-function InSync({ checks, now }: { checks: SyncCheck[]; now: number }) {
-  const said = syncWords(checks), oldest = checks.map((c) => c.at).sort()[0];
-  return <div data-in-sync={said.ok ? "yes" : "no"} className="mt-1 text-sm">
-    <p className={said.ok ? "" : "font-semibold text-destructive"}>{said.head} <span className="text-xs font-normal text-muted-foreground">· checked {ago(oldest, now)}</span></p>
-    {said.lines.length > 0 && <ul className="mt-1 space-y-1">{said.lines.map((l) => <li key={l}>{l}</li>)}</ul>}
-    {said.claude && <p className="mt-1 text-xs text-muted-foreground">Tell Claude.</p>}
   </div>;
 }

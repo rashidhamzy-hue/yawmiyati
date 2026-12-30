@@ -1,5 +1,5 @@
 /**
- * The owner's switches for TikTok and Google Analytics (Settings → Measuring), as the browser sees them. They live in the
+ * The owner's switches for TikTok and Google Analytics (Settings → Tracking), as the browser sees them. They live in the
  * database, so the owner turns them on and off without a new build; the Worker answers them at /api/tracking-settings.
  *
  * Asked only when a channel that needs them is configured AND the visitor accepted the consent prompt. Three answers: on,
