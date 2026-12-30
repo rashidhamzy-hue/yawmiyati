@@ -20,7 +20,7 @@ How the pages work, where each tool is now and what is still only on `/admin/det
 
 "Deploy owner channel functions" ran on 30 December at 11:52 UTC, after 896 and 898, with no merge under way: succeeded. The later changes are storefront only and need no function.
 
-## Checked on the live site (30 December, 13:10-13:40 UTC, after 909)
+## Checked on the live site (30 December, 13:10-13:19 UTC, after 909)
 
 - Five stores, a sample of 4 products each: 45 checks, 0 with problems. Saudi Arabia, the usual pages: 39 checks, 0 with problems.
 - `/admin` signed out, 1280 and 390 px: the sign-in form, no owner function called, 0 problems. Signed in it was checked only with invented data; the owner looks at the real pages.
