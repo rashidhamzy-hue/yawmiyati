@@ -209,7 +209,8 @@
             "taager_created_at",
             "sale",
             "stock_pieces",
-            "pieces_unknown"
+            "pieces_unknown",
+            "offers_over"
         ],
         "not_null": [
             "market",
@@ -219,7 +220,8 @@
             "first_seen_at",
             "synced_at",
             "orderable",
-            "pieces_unknown"
+            "pieces_unknown",
+            "offers_over"
         ],
         "required": [
             "market",
