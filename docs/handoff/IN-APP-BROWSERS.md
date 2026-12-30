@@ -35,13 +35,10 @@ To run it:
 | TikTok was not recognised in our own figures | It was missing from the list | Added (`in-app-browser.ts`); a label for analytics only |
 | The message form did nothing on an old phone | It asked the browser for an id that old browsers cannot make | It uses the id maker we already had for this case |
 
-## 3. For the session that owns the order path (nothing was changed there)
+## 3. The three points for the order path (repaired 30 December 2026, session 33)
 
-1. **An old phone cannot order at all.** `src/lib/store/order-attempt.ts`, line 29, calls `crypto.randomUUID()` without another way. iPhones before iOS 15.4 and Android browsers before version 92 do not have it.
-   The call fails after `use-order-send.ts` has set "sending", and nothing sets it back: the button says «جارٍ إرسال طلبك…» for ever, no request leaves, no message appears. Seen in the browser with the function taken away: 0 requests.
-   Repair: use `newEventId()` from `src/lib/analytics/ads-event.ts` (it already has the other way, and its id has the same form), and put the sending part in `try … finally` so that any failure gives the button back with "try again".
-2. **Storage refused: after a good order the page says «لم نجد بيانات هذا الطلب».** The order number stands in the look-up form below, but the words can make her order again.
-   Cause: `rememberPlacedOrder` (`order-client.ts`) keeps the result in `sessionStorage` only, and the order page is a full page load, so nothing is left. The attempt's id (`order-attempt.ts`) is lost in the same way, so a second order would get a new id;
-   whether the server's own check for doubles stops it was not tested here.
-   Repair: hand the order number and totals over in the tab's own name, as the cart does now, and never a name, phone or address.
-3. **If the phone throws the page away during the call, what she typed is gone.** The form is kept in the page's memory only, on purpose, for privacy. As long as the page stays open nothing is lost (walked). Changing this is the owner's decision.
+1. **An old phone could not order at all.** Repaired, with much more behind it: `docs/handoff/OLD-PHONES.md`.
+2. **Storage refused: after a good order the page said «لم نجد بيانات هذا الطلب».** The order number and the totals now go along in the tab's own name (`tab-store.ts`), and so does the id of the attempt, with a fingerprint
+   of the basket alone. So a second press, also after the page was read again, carries the same id and the server answers with the order it already has. Nothing about the shopper, and nothing worked out from her phone, is ever in that name:
+   a page of another address opened in the same tab could read it. Proven in the browser with storage blocked (`in-app-walk.cjs`, way `blocked`) and in `src/test/storage-refused.test.ts`.
+3. **If the phone throws the page away during the call, what she typed is gone.** The owner decided to change this; it comes with the next pull request.
