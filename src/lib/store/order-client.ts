@@ -18,6 +18,8 @@ export type OrderAnswer=OrderOk
  |{status:"price_changed";quote:{subtotal_minor:number;delivery_minor:number;total_minor:number}}
  |{status:"fix_form";field:"name"|"phone"|"city"|"address"|"destination";reason:string;other_market:MarketCode|null}
  /** `new_attempt`: this attempt's id already belongs to another basket or phone; the next press takes a new one. */
+ /** `short`: fewer pieces of this product can be ordered now than the order asks for; 0 = none. Nothing was ordered. */
+ |{status:"short";slug:string;can:number}
  |{status:"unavailable"}|{status:"checkout_off"}|{status:"try_again"}|{status:"new_attempt"};
 
 const int=(v:unknown):v is number=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0;
@@ -33,6 +35,7 @@ export function parseOrderAnswer(data:unknown):OrderAnswer{
   return {status:"price_changed",quote:{subtotal_minor:data["quote"]["subtotal_minor"],delivery_minor:data["quote"]["delivery_minor"],total_minor:data["quote"]["total_minor"]}};
  if(data["status"]==="fix_form"&&(data["field"]==="name"||data["field"]==="phone"||data["field"]==="city"||data["field"]==="address"||data["field"]==="destination"))
   return {status:"fix_form",field:data["field"],reason:typeof data["reason"]==="string"?data["reason"]:"",other_market:typeof data["other_market"]==="string"&&["sa","ae","om","eg","iq"].includes(data["other_market"])?data["other_market"] as MarketCode:null};
+ if(data["status"]==="short"&&typeof data["slug"]==="string"&&data["slug"]&&int(data["can"]))return {status:"short",slug:data["slug"],can:data["can"]};
  if(data["status"]==="refused"||data["status"]==="unavailable"||data["status"]==="checkout_off"||data["status"]==="new_attempt")return {status:data["status"]};
  return {status:"try_again"};
 }

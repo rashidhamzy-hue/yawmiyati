@@ -146,11 +146,30 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   } catch { return out(503, { status: "try_again", reason: "unavailable" }); }
 
   const priced = quoteOrder(market, lines, rows, offers, destination);
-  if (!priced.ok) return priced.problem === "destination_required" ? out(422, { status: "fix_form", field: "destination", reason: "required" })
-    : priced.problem === "unavailable_item" ? await already() ?? out(409, { status: "unavailable" }) : out(400, { status: "invalid" });
-  const quote = priced.quote;
+  // Her own order may be what closed the product, before the order site took it: a second press finishes that very order
+  // (its pieces are kept for her), at the total she confirmed. Nothing without stock control (docs/handoff/STOCK-CONTROL.md).
+  const waiting = async (): Promise<Quote | null> => {
+    if (owner) return null;
+    const o = await d.rpc("order_attempt_open", { p_store: market, p_event_id: eventId, p_phone_hash: phoneKey }).catch(() => null);
+    if (!rec(o) || !Array.isArray(o.items) || !o.items.length || o.total_minor !== input.expected_total_minor) return null;
+    const items = o.items.filter(rec) as unknown as Quote["items"], n = (v: unknown) => Number(v ?? 0);
+    return { items, subtotal_minor: n(o.subtotal_minor), saving_minor: n(o.saving_minor), delivery_minor: n(o.delivery_minor), total_minor: n(o.total_minor), free_delivery: o.free_delivery === "threshold" ? "threshold" : "",
+      lines: lines.length, pieces: items.reduce((s, i) => s + i.quantity, 0), slugs: [...new Set(items.map((i) => i.slug))] };
+  };
+  if (!priced.ok && priced.problem !== "unavailable_item") return priced.problem === "destination_required" ? out(422, { status: "fix_form", field: "destination", reason: "required" }) : out(400, { status: "invalid" });
+  let quote: Quote;
+  if (priced.ok) quote = priced.quote;
+  else {
+    const sent = await already(); if (sent) return sent;
+    const kept = await waiting(); if (!kept) return out(409, { status: "unavailable" });
+    quote = kept;
+  }
   // She confirms the total she saw. A different total (a price, an offer or a fee changed meanwhile) is shown first.
-  if (input.expected_total_minor !== quote.total_minor) return await already() ?? out(409, { status: "price_changed", quote: publicQuote(quote) });
+  if (input.expected_total_minor !== quote.total_minor) {
+    const sent = await already(); if (sent) return sent;
+    const kept = await waiting(); if (!kept) return out(409, { status: "price_changed", quote: publicQuote(quote) });
+    quote = kept;
+  }
 
   // What the check looks at (order_risk). Keyed hashes and plain facts only: never a name, a number or an address.
   const line = connectionOf(d.address ?? "");
@@ -180,6 +199,8 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
     });
     // This attempt's id already belongs to another basket or phone: the page takes a new one.
     if (rec(r) && r.conflict === true) return out(409, { status: "new_attempt" });
+    // More pieces than Taager is expected to have left: nothing was kept. `can`: how many she can order now (0 = none).
+    if (rec(r) && rec(r.short) && typeof r.short.slug === "string") return out(409, { status: "short", slug: r.short.slug, can: Math.max(0, Math.floor(Number(r.short.can) || 0)) });
     if (!rec(r) || typeof r.order_number !== "string" || typeof r.action !== "string") throw Error("bad_answer");
     begun = r;
   } catch (e) { return String((e as Error)?.message ?? "").includes("checkout_off") ? out(403, { status: "checkout_off" }) : out(503, { status: "try_again", reason: "unavailable" }); }

@@ -1,10 +1,13 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ChangeEvent } from "react";
 import { CheckCircle2, FileUp, Link2, Loader2, PackageOpen } from "lucide-react";
 import {
+  importTaagerStock,
   importTaagerSync,
   syncNotNeeded,
   parseTaagerFile,
+  parseTaagerStock,
   taagerImportClient,
+  type ParsedTaagerStock,
   type ParsedTaagerSync,
   type TaagerCatalogSummary,
 } from "@/lib/store/taager-import";
@@ -250,6 +253,24 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
     [client, load, importSections, importCategories],
   );
 
+  /** A stock run: only prices and stock of products we know. A country that fails does not stop the others. */
+  const importStock = useCallback(async (list: ParsedTaagerStock[]) => {
+    if (!client) throw Error("Import configuration unavailable");
+    busyRef.current = true;
+    const lines: string[] = []; let failed: Error | null = null;
+    try {
+      for (const p of list) {
+        try {
+          const s = await importTaagerStock(client, p, (d, t) => { if (alive.current) setProgress({ label: NAMES[p.market] + " (prices and stock)", done: d, total: t }); });
+          lines.push(`${NAMES[p.market]}: prices and stock of ${p.rows.length} products${s.closed || s.low ? ` (${s.closed} closed for now, ${s.low} running low)` : ""}`);
+        } catch (e) { if (syncNotNeeded(e)) lines.push(`${NAMES[p.market]}: nothing changed (newer figures are already in)`); else failed = e as Error; }
+      }
+    } finally { busyRef.current = false; if (alive.current) setProgress(null); }
+    window.dispatchEvent(new CustomEvent("yawmiyati:taager-sync-imported"));
+    if (failed) throw /find the function|PGRST202/.test(failed.message) ? Error("The database is not ready for the stock mode yet. Tell Claude.") : failed;
+    return lines;
+  }, [client]);
+
   /** "Taager add all" asks what of its list really is on the store's order site. Only the owner's own products are named. */
   const checking = useRef(false);
   const answerCheck = useCallback(async (e: MessageEvent, data: { market?: string; ids?: unknown }) => {
@@ -287,6 +308,13 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
       if (busyRef.current) return; // the tab retries; it gets an answer once the current import ends
       if (id && seen.current.has(id)) return reply({ ok: true, message: "already imported" });
       try {
+        const stock = parseTaagerStock(data.file);
+        if (stock) {
+          const said = await importStock(stock);
+          if (id) seen.current.add(id);
+          if (alive.current) setLiveLog((l) => [`${new Date().toLocaleTimeString("en-GB")} · ${said.join(" · ")}`, ...l].slice(0, 20));
+          return reply({ ok: true, message: said.join("; ") });
+        }
         startParts();
         const list = parseTaagerFile(data.file);
         const lines = await importBlocks(list, fullRead, prepareSections(data.file), prepareCategories(data.file));
@@ -309,7 +337,7 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
     const handler = (e: MessageEvent) => void onMessage(e);
     window.addEventListener("message", handler);
     return () => window.removeEventListener("message", handler);
-  }, [live, client, importBlocks, importPages, importPlaces, answerCheck, startParts, closeParts]);
+  }, [live, client, importStock, importBlocks, importPages, importPlaces, answerCheck, startParts, closeParts]);
 
   async function pick(e: ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -326,6 +354,8 @@ export function TaagerImport({ market, origin, publicKey, token, simple = false,
     setPagesNote("");
     try {
       const text = await readText(file);
+      const stock = parseTaagerStock(text);
+      if (stock) { const said = await importStock(stock); if (alive.current) setDone(said.join(" · ")); return; }
       const list = parseTaagerFile(text);
       setPagesReady(preparePages(text));
       setSectionsReady(prepareSections(text));

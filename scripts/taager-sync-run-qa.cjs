@@ -10,11 +10,12 @@
    broken: categories that only answer with a server error do not stop the run, and the country is not called complete.
    stored: the owner page answers that a part was not stored: the box is red, names the part, and never says "Everything is complete"; the file is
            sent once more at the end, and when everything is stored then, the box is green.
+   stock:  the short mode: price and stock of the main list and nothing else, sent as its own kind of file, repeated by itself; a broken page is said.
    test:   one small country completely, the others' categories and first pages, a file only.
    Run: node scripts/taager-sync-run-qa.cjs [part] */
 const {chromium}=require("playwright"),fs=require("node:fs"),path=require("node:path");
 const code=fs.readFileSync(path.join(__dirname,"../tools/taager/sync.bookmarklet.txt"),"utf8").replace(/^javascript:/,"");
-const PARTS=["login","signin","resume","cats","short","broken","stored","test"],PART=process.argv[2];
+const PARTS=["login","signin","resume","cats","short","broken","stored","test","stock"],PART=process.argv[2];
 if(!PART){Promise.all(PARTS.map(x=>new Promise(d=>require("node:child_process").spawn(process.execPath,[__filename,x],{stdio:"inherit"}).on("exit",d)))).then(c=>process.exit(c.some(Boolean)?1:0));return;}
 const bad=[],ok=(y,w,s)=>{if(!y)bad.push(w+(s===undefined?"":" "+JSON.stringify(s).slice(0,700)));};
 const C={SAU:"sa",ARE:"ae",OMN:"om",EGY:"eg",IRQ:"iq"},sku=(c,n)=>c.toUpperCase()+"P"+String(n).padStart(3,"0");
@@ -58,8 +59,8 @@ const html=p=>{const[,c,,,slug,id]=p.split("/"),lists=["best-seller","offers","d
   if(own)log.push({path:u.pathname+u.search,n,dead:n<good});
   if(n<good)return r.fulfill({status:401,json:{},headers:cors});
   const a=api(u,req.headers()["country"]);return r.fulfill({status:a.status||200,json:a.json||{},headers:cors});});
- let mode="full",which="sa",cont=true,send=false;const asked=[];
- const newTab=async()=>{const p=await ctx.newPage();p.on("dialog",d=>{asked.push(d.message());return d.type()==="confirm"?((/did not finish/.test(d.message())&&cont)||(/^Send results/.test(d.message())&&send)?d.accept():d.dismiss()):d.type()==="alert"?(bad.push("alert: "+d.message()),d.dismiss()):d.accept(/^Which/.test(d.message())?which:/^Mode/.test(d.message())?mode:"0");});p.on("pageerror",e=>bad.push("page error: "+e.message));return p;};
+ let minutes="0",mode="full",which="sa",cont=true,send=false;const asked=[];
+ const newTab=async()=>{const p=await ctx.newPage();p.on("dialog",d=>{asked.push(d.message());return d.type()==="confirm"?((/did not finish/.test(d.message())&&cont)||(/^Send results/.test(d.message())&&send)?d.accept():d.dismiss()):d.type()==="alert"?(bad.push("alert: "+d.message()),d.dismiss()):d.accept(/^Which/.test(d.message())?which:/^Mode/.test(d.message())?mode:/minutes/.test(d.message())?minutes:"0");});p.on("pageerror",e=>bad.push("page error: "+e.message));return p;};
  const start=async p=>{await p.goto("https://taager.com/sa/explore/products");await p.evaluate(c=>{(0,eval)(c);},code);};
  const end=async(p,ms)=>{await p.locator("#ym-state").waitFor({timeout:ms||100000});const [d]=await Promise.all([p.waitForEvent("download"),p.getByRole("button",{name:"Download file"}).click()]);const text=fs.readFileSync(await d.path(),"utf8");ok(!/SECRET/.test(text),"no part of the login is in the file");return JSON.parse(text);};
  const head=(p,mk)=>p.locator(`#ym-result th[data-mk=${mk}]`),why=p=>p.locator("#ym-result ~ div").allInnerTexts();
@@ -130,6 +131,17 @@ const html=p=>{const[,c,,,slug,id]=p.split("/"),lists=["best-seller","offers","d
   // A list stopped by server errors says so.
   T.best=25;hook=u=>u.pathname==="/api/list"&&u.searchParams.get("of")==="discount-on-quantities"&&u.searchParams.get("page")==="3"?{status:503}:null;const w=await start(p).then(()=>end(p)),x=w.sections.sa["list:discount-on-quantities"];
   ok(!x.complete&&x.stop.status===503&&log.filter(y=>/of=discount-on-quantities&page=3/.test(y.path)).length>=6,"server errors are tried again, then the status code is kept",x.stop);
+ }else if(PART==="stock"){
+  mode="stock";which="sa,ae";await start(p);const f=await end(p),s=f.countries[0];
+  ok(f.source==="taager-stock"&&f.mode==="stock"&&f.countries.map(c=>c.market).join()==="sa,ae"&&!("listing" in s)&&!("sections" in f)&&s.complete===undefined,"its own kind of file, never a sync",Object.keys(f));
+  ok(s.stock.length===119&&Object.keys(s.stock[0]).sort().join()==="financials,sku,stock"&&s.stock[0].stock.stockBucket==="from_20_to_50","price and stock of the whole main list",[s.stock.length,s.stock[0]]);
+  ok(pages.length===0&&log.every(x=>/^\/api\/products\/variants\?/.test(x.path)&&!/categoryId/.test(x.path)),"no product page, category or list is opened",log.map(x=>x.path).slice(-3));
+  ok(log.length<=8&&await p.locator("#ym-stock [data-ok='1']").count()===2,"a few requests a country",log.length);
+  // Sent to the owner page, repeated by itself, and a page that fails.
+  send=true;minutes="15";which="sa";owner.no=0;log.length=0;await start(p);await p.getByText("Next run at").waitFor({timeout:60000});ok(/Prices and stock are read/.test(await p.locator("#ym-state").innerText()),"sent and said");const first=log.length;
+  hook=u=>u.searchParams.get("page")==="2"?{status:418}:null;await p.evaluate(()=>{window.__shift=16*60000;});await p.getByText("Not every list was read").waitFor({timeout:60000});
+  ok(log.length>first&&await p.locator("#ym-stock [data-mk=sa]").getAttribute("data-ok")==="0"&&/page 2 was not read \(418\)/.test(await p.locator("#ym-stock").innerText()),"the next run comes by itself, and a page that was not read is said",await p.locator("#ym-stock").innerText());
+  ok(asked.some(x=>/how many minutes/.test(x)),"it asks for minutes");
  }else if(PART==="broken"){
   // Six categories in a row that only answer with a server error: written down, and the run goes on by itself. (Taager itself is well.)
   for(const i of range(901,906))T.cats[i]={name:"Broken "+i,of:()=>false};T.count=20;T.hiddenFromMain.clear();hook=u=>Number(u.searchParams.get("categoryId"))>900?{status:500}:null;const y=await start(p).then(()=>end(p));

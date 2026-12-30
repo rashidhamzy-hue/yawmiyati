@@ -9,7 +9,7 @@ import {productMediaPath} from "@/lib/store/product-media";
 import {catalogConfig} from "@/lib/store/store-catalog";
 import {useCartRows} from "@/lib/store/catalog-view-client";
 import {CART_ADD_ONS,type CartQuery} from "@/lib/store/catalog-views";
-import {useStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
+import {lineLimit,useStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
 import {MAX_LINES,MAX_LINE_QUANTITY,cartCount,clearCart,lineId,priceForQuantity,setLineQuantity,useShopCart,type CartLine,type QuantityOffer} from "@/lib/store/shop-cart";
 import {fetchCheckoutState} from "@/lib/store/order-client";
 import {useOrderSend} from "@/lib/store/use-order-send";
@@ -198,7 +198,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   <EmptyState level="h1" status={false} title={copy.cartEmptyTitle} body={copy.cartEmptyBody}><a href={path+"#discover"} className="btn-primary">{copy.startShopping}</a><a href={path+"/offers"} className="btn-outline">{copy.offersTitle}</a></EmptyState>
  </section>;
 
- const list=<ul className="space-y-3" data-cart-lines="">{priced.lines.map(p=>{const id=lineId(p.line),img=picture(p);return <li key={id} className={"ym-card flex gap-3 p-3 "+(p.available?"":"opacity-70")} data-cart-line="">
+ const list=<ul className="space-y-3" data-cart-lines="">{priced.lines.map(p=>{const id=lineId(p.line),img=picture(p),most=p.line.kind==="item"?lineLimit(offers,p.line.listing_id,MAX_LINE_QUANTITY):MAX_LINE_QUANTITY;return <li key={id} className={"ym-card flex gap-3 p-3 "+(p.available?"":"opacity-70")} data-cart-line="">
    <a href={p.line.kind==="item"?productHref(market,p.line.slug):path+"/set/"+encodeURIComponent(p.line.slug)} className="h-20 w-20 shrink-0 overflow-hidden rounded-card bg-surface" tabIndex={-1} aria-hidden="true">{img&&<img src={productMediaPath(img,360)} alt="" width={80} height={80} loading="lazy" decoding="async" className="h-full w-full bg-card object-contain"/>}</a>
    <div className="min-w-0 flex-1">
     {p.line.kind==="bundle"&&<span className="ym-chip ym-chip-ink mb-1">{copy.setChip}</span>}
@@ -208,11 +208,12 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
      {type==="cart"&&p.available?<div className="inline-flex items-center rounded-full border border-border" role="group" aria-label={copy.chooseQuantity}>
       <button type="button" className="btn-icon" aria-label={p.line.quantity===1?copy.remove:copy.decrease} onClick={()=>setLineQuantity(market,id,p.line.quantity-1)}>{p.line.quantity===1?<Trash2 className="h-4 w-4" aria-hidden="true"/>:<Minus className="h-4 w-4" aria-hidden="true"/>}</button>
       <span className="min-w-6 text-center text-sm font-semibold tabular-nums" aria-live="polite">{p.line.quantity}</span>
-      <button type="button" className="btn-icon disabled:opacity-30" aria-label={copy.increase} disabled={p.line.quantity>=MAX_LINE_QUANTITY} onClick={()=>setLineQuantity(market,id,p.line.quantity+1)}><Plus className="h-4 w-4" aria-hidden="true"/></button>
+      <button type="button" className="btn-icon disabled:opacity-30" aria-label={copy.increase} disabled={p.line.quantity>=most} onClick={()=>setLineQuantity(market,id,p.line.quantity+1)}><Plus className="h-4 w-4" aria-hidden="true"/></button>
      </div>:<span className="text-xs text-muted-foreground">{copy.itemsCount(p.line.quantity)}</span>}
      {(type==="cart"&&!p.available)&&<button type="button" className="btn-quiet" onClick={()=>setLineQuantity(market,id,0)}>{copy.remove}</button>}
     </div>
-    {type==="cart"&&p.available&&p.nextSaving>0n&&<button type="button" onClick={()=>setLineQuantity(market,id,p.line.quantity+1)} className="btn-quiet mt-2 gap-1.5 bg-gold-soft px-3 text-xs text-gold-foreground hover:bg-gold/40" data-quantity-nudge=""><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.addSecond(formatSaving(p.nextSaving,market))}</button>}
+    {p.available&&p.line.quantity>most&&<p className="mt-2 text-xs font-semibold leading-6 text-destructive" data-line-limit="">{copy.lineLimit(most)}</p>}
+    {type==="cart"&&p.available&&p.nextSaving>0n&&p.line.quantity<most&&<button type="button" onClick={()=>setLineQuantity(market,id,p.line.quantity+1)} className="btn-quiet mt-2 gap-1.5 bg-gold-soft px-3 text-xs text-gold-foreground hover:bg-gold/40" data-quantity-nudge=""><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.addSecond(formatSaving(p.nextSaving,market))}</button>}
    </div>
   </li>;})}</ul>;
 

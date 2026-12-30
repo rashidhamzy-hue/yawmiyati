@@ -15,7 +15,11 @@ import {hasFreeDelivery} from "../../../supabase/functions/_shared/pricing/offer
 export type StoreBundle={id:string;slug:string;title:string;price_minor:number;items:{listing_id:string;quantity:number}[];
  /** Themed sets carry a short line under the name. */
  tagline?:string;theme?:string};
-export type StoreOffers={free_delivery:{threshold_minor:number}|null;bundles:StoreBundle[]};
+export type StoreOffers={free_delivery:{threshold_minor:number}|null;bundles:StoreBundle[];
+ /** Products with few pieces (stock control): a smaller limit per order. `ids` are the first 8 letters of the listing ids. Absent = none. */
+ low?:{max:number;ids:string[]}};
+/** How many pieces of a product one line of an order can hold now. */
+export const lineLimit=(offers:StoreOffers,listing_id:string,most:number):number=>offers.low?.ids.includes(listing_id.slice(0,8).toLowerCase())?Math.min(most,offers.low.max):most;
 export const NO_OFFERS:StoreOffers={free_delivery:null,bundles:[]};
 const rec=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
 const money=(v:unknown):v is number=>Number.isSafeInteger(v)&&(v as number)>0;
@@ -35,7 +39,8 @@ export function parseStoreOffers(data:unknown,market:MarketCode):StoreOffers{
    ...(typeof b["tagline"]==="string"&&b["tagline"].trim()&&b["tagline"].length<=200?{tagline:b["tagline"].trim()}:{}),
    ...(typeof b["theme"]==="string"&&/^[a-z][a-z-]{1,39}$/.test(b["theme"])?{theme:b["theme"]}:{})});
  }
- return {free_delivery:free,bundles};
+ const low=data["low"],ids=rec(low)&&Array.isArray(low["ids"])?low["ids"].filter((x):x is string=>typeof x==="string"&&/^[0-9a-f]{8}$/.test(x)).slice(0,5000):[];
+ return {free_delivery:free,bundles,...(rec(low)&&money(low["max"])&&ids.length?{low:{max:low["max"],ids}}:{})};
 }
 /**
  * The same read, but a database that does not answer is an ERROR here, not "no offers": the sitemap must tell a store

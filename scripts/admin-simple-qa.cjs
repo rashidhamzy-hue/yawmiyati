@@ -32,7 +32,12 @@ const CASES=[kase("SA-C100001","sa","Money must go back","refund",{state:"refund
 const MORE={returns:[{store:"sa",title:"منتج تجريبي للمطبخ",reason:"damaged",cases:3,open:1,refunded_usd:42.5},{store:"eg",title:"منتج تجريبي ثانٍ باسم طويل جدًا لاختبار السطر في الشاشة الصغيرة",reason:"wrong",cases:1,open:0,refunded_usd:null}],nearly_out:[{store:"ae",title:"منتج تجريبي ثالث",taager_id:1,pieces:4},{store:"om",title:"منتج تجريبي رابع",taager_id:2,pieces:null}]};
 const skus=n=>Array.from({length:n},(_,i)=>"QA"+String(i).padStart(4,"0"));
 // One state = what each store's owner_home answers, plus the answers of the other functions the page may ask.
+// Stock control (30 Dec 2026, docs/handoff/STOCK-CONTROL.md): off in every store, and a rush day with an order Taager could not fill. Invented.
+const stockStore=(store,x={})=>({store,on:false,note:false,taken:"shipped",proven:false,read_at:null,closed:0,low:0,products:[],unfilled:[],...x});
+const RUSH=STORES.map(x=>x!=="sa"?stockStore(x):stockStore(x,{on:true,closed:4,low:12,read_at:iso(-2*H),products:[{slug:"a",title:"منظم أدراج تجريبي للمطبخ بثلاث طبقات",step:"low",today:84,fast:true,pieces_left:16,locked:null},{slug:"b",title:"مصباح تجريبي",step:"normal",today:3,fast:false,pieces_left:140,locked:200}],
+ unfilled:[{store:"sa",order:"SA-1000042",at:iso(-H),close:true,products:["علبة تخزين تجريبية"],similar:{slug:"box-2",title:"علبة تخزين تجريبية أخرى"}}]}));
 const STATES={
+ "stock-rush":{home:m=>home(m),stock:RUSH},
  "nothing-to-do":{home:m=>home(m)},
  "sync-due":{home:m=>home(m,{sync:{last_sync_at:iso(-52*H),max_age_hours:72,hours_left:m==="om"?31:20,products:4000}})},
  "products-missing":{home:m=>home(m,m==="eg"?{order_site:{...home(m).order_site,ok:false,missing:skus(120),hidden:120}}:m==="sa"?{order_site:{...home(m).order_site,ok:false,missing:skus(3),hidden:3}}:{}),
@@ -59,6 +64,7 @@ function answer(state,writes){
   }
   if(url.pathname==="/functions/v1/yawmiyati-owner")return route.fulfill({json:{sender:false}});
   const fn=(/\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(url.pathname)||[])[1],m=body.p_store;
+  if(fn==="owner_stock_block")return route.fulfill({json:state.stock||STORES.map(x=>stockStore(x))});
   if(fn==="owner_sync_state")return route.fulfill({json:state.desk?STORES.map(x=>({store:x,at:iso(-2*H),ok:true,open:true,shown:shown[x],why:{},resting:{}})):null});
   if(fn==="owner_desk")return state.home("sa")?route.fulfill({json:state.desk||desk()}):route.fulfill({status:500,json:{message:"timeout"}});
   if(fn==="owner_desk_more")return route.fulfill({json:MORE});
@@ -106,6 +112,15 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    await page.getByText("Reading…").first().waitFor({state:"detached",timeout:20000}).catch(()=>{});
    await page.getByRole("button",{name:"Refresh"}).or(page.getByRole("button",{name:"Try again"})).first().waitFor({timeout:20000});
    const text=await page.locator("[data-owner-simple]").innerText();
+   if(state.stock){
+    const block=page.locator("[data-stock]"),said=await block.innerText().catch(()=>"");
+    for(const need of ["12 running low, 4 closed for now","Taager counted 2 hours ago","Taager cannot fill order SA-1000042","84 orders today","16 left for us","200 promised by Taager"])if(!said.includes(need))bad(w,name,'the stock block does not say "'+need+'"');
+    if(await page.locator("[data-stock-store]").count()!==1)bad(w,name,"a store that is off is in the stock block");
+    const wide=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(wide>1)bad(w,name,"scrolls sideways by "+wide+"px");
+    if(writes.length||errors.length)bad(w,name,"wrote or failed: "+[...writes,...errors].join(", "));
+    await block.screenshot({path:path.join(out,`${name}-${w}.png`)});await ctx.close();continue;
+   }
+   if(await page.locator("[data-stock]").count())bad(w,name,"the stock block shows although every store is off");
    const headings=await page.locator("[data-owner-simple] h2, [data-owner-simple] summary").allInnerTexts();
    if(headings.filter(x=>!/Money must|, (Saudi|UAE|Oman|Egypt|Iraq)/.test(x)).map(x=>x.split("\n")[0].replace(/ ·.*/,"").trim()).join("|")!==["Do this now","Today",...(state.desk?["Open cases"]:[]),"Your stores","Taager sync",...(state.orders?["Orders"]:[]),"Money by store, returns, refused, nearly out","Settings"].join("|"))bad(w,name,"parts are "+headings.join("|"));
    for(const gone of ["Approve","Reject","AI budget","build","Store check","brain","Retire"])if(new RegExp("\\b"+gone+"\\b").test(text))bad(w,name,'the page says "'+gone+'"');
