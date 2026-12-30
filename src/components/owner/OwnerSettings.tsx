@@ -1,14 +1,14 @@
 // The owner's Settings (/admin/settings, 30 Dec 2026): one card per subject, each with one status, one sentence and one button; the rest
 // is behind "More" (SettingCard.tsx). Every switch asks before it changes anything.
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { brainClient } from "@/lib/store/brain-client";
-import { ownerPagesClient } from "@/lib/store/owner-pages-client";
+import { ownerPagesClient, type StockStore } from "@/lib/store/owner-pages-client";
 import { NOT_AVAILABLE, STORE_NAME, STORE_ORDER } from "@/lib/store/owner-simple";
 import { muted, Part, useAct } from "@/components/owner/owner-parts";
-import { SettingCard } from "@/components/owner/SettingCard";
+import { DangerZone, SettingCard } from "@/components/owner/SettingCard";
 import { SyncCard } from "@/components/owner/OwnerSync";
 import { useStoreReads } from "@/components/owner/useStoreReads";
-import { orderingQuestion } from "@/components/owner/OwnerSwitches";
+import { orderingLocks, orderingQuestion } from "@/components/owner/OwnerSwitches";
 import { OwnerStockSettings } from "@/components/owner/OwnerStock";
 import { OwnerTelegram } from "@/components/owner/OwnerTelegram";
 import { OwnerAds, OwnerRates } from "@/components/owner/OwnerAds";
@@ -22,6 +22,9 @@ export function OwnerSettings(signIn: OwnerPageProps) {
   const pages = useMemo(() => ownerPagesClient(origin, publicKey, token), [origin, publicKey, token]);
   const { reads, checks, loading, now, load } = useStoreReads(brain, pages, "status");
   const { busy, note, act } = useAct(load);
+  // Read again whenever the stores are: a lock that is gone must not stay on the screen.
+  const [stock, setStock] = useState<StockStore[] | null>(null);
+  useEffect(() => { let alive = true; pages.stock().then((s) => { if (alive) setStock(Array.isArray(s) ? s : null); }).catch(() => { if (alive) setStock(null); }); return () => { alive = false; }; }, [pages, now]);
   const known = STORE_ORDER.filter((m) => reads[m]?.home), names = (test: (h: { visible: boolean; checkout: boolean }) => boolean) => known.filter((m) => test(reads[m]!.home!)).map((m) => STORE_NAME[m]);
   const open = names((h) => h.checkout), hidden = names((h) => !h.visible), unread = loading ? [] : STORE_ORDER.filter((m) => !reads[m]?.home).map((m) => STORE_NAME[m]);
   return <div className="space-y-3" data-settings="">
@@ -32,16 +35,21 @@ export function OwnerSettings(signIn: OwnerPageProps) {
           hidden.length ? `Hidden: ${hidden.join(", ")}.` : "", unread.length && known.length ? `Not available: ${unread.join(", ")}.` : ""].filter(Boolean).join(" ")}>
         <ul className="divide-y">{STORE_ORDER.map((m) => { const read = reads[m], h = read?.home;
           return <li key={m} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
-            <b className="w-28">{STORE_NAME[m]}</b>
-            {!h ? <span className={muted}>{read ? NOT_AVAILABLE : "Reading…"}</span> : <>
-              <span className="min-w-0 flex-1 basis-40">Shown to visitors: <b>{h.visible ? "yes" : "no"}</b> · Ordering: <b>{h.checkout ? "on" : "off"}</b></span>
+            <span className="min-w-0 flex-1 basis-32"><b>{STORE_NAME[m]}</b>: {h ? <b>{h.visible ? "shown" : "hidden"}</b> : <span className={muted}>{read ? NOT_AVAILABLE : "Reading…"}</span>}</span>
+            {h && <>
               <button type="button" data-show-hide={m} disabled={!!busy} onClick={() => void act("show:" + m,
                 h.visible ? `Hide the ${STORE_NAME[m]} store?\n\nVisitors will see no products there until you show it again.` : `Show the ${STORE_NAME[m]} store to visitors now?\n\nThey will see its published products. Ordering does not change.`,
                 () => brain.setRelease(m, !h.visible), h.visible ? `${STORE_NAME[m]} is hidden from visitors.` : `${STORE_NAME[m]} is shown to visitors.`)} className="btn-outline btn-compact">{h.visible ? "Hide store" : "Show store"}</button>
-              <button type="button" data-ordering={m} disabled={!!busy} onClick={() => void act("ordering:" + m, orderingQuestion(STORE_NAME[m], h.checkout), () => pages.setOrdering(m, !h.checkout),
-                `Ordering is ${h.checkout ? "off" : "on"} in ${STORE_NAME[m]}.`)} className={"btn-outline btn-compact" + (h.checkout ? " btn-danger" : "")}>{h.checkout ? "Stop ordering" : "Start ordering"}</button>
             </>}
           </li>; })}</ul>
+        <DangerZone id="ordering" title="Start or stop ordering" says="Start: real customers can order, and every order goes to Taager, who ships it and collects the cash. Stop: nobody can order there; orders already placed go on.">
+          <ul className="divide-y divide-destructive/20">{STORE_ORDER.map((m) => { const h = reads[m]?.home, locks = h && !h.checkout ? orderingLocks(h, stock?.find((s) => s.store === m)?.on) : [];
+            return <li key={m} data-ordering-row={m} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
+              <span className="min-w-0 flex-1 basis-32"><b>{STORE_NAME[m]}</b>: {!h ? <span className={muted}>{reads[m] ? NOT_AVAILABLE : "Reading…"}</span> : <b>{h.checkout ? "on" : "off"}</b>}{locks.length > 0 && <span className={"block " + muted} data-locks={m}>Locked. First: {locks.join("; ")}.</span>}</span>
+              {h && <button type="button" data-ordering={m} disabled={!!busy} onClick={() => void act("ordering:" + m, orderingQuestion(STORE_NAME[m], h.checkout), () => pages.setOrdering(m, !h.checkout),
+                `Ordering is ${h.checkout ? "off" : "on"} in ${STORE_NAME[m]}.`)} className="btn-outline btn-compact btn-danger">{h.checkout ? "Stop ordering" : "Start ordering"}</button>}
+            </li>; })}</ul>
+        </DangerZone>
       </SettingCard></Part>
       <Part><OwnerStockSettings pages={pages} /></Part>
       <Part><OwnerOrderSafety pages={pages} /></Part>

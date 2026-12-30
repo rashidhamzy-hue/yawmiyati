@@ -33,3 +33,12 @@ export function SettingCard({ id, title, state, says, main, open: opener = "Open
     {has && (open || keep) && <div id={rest} hidden={!open} className="mt-3 border-t pt-3 text-sm" data-rest={id}>{children}</div>}
   </section>;
 }
+
+/** A step that cannot be taken back by a tap: it stands apart, says in one sentence what will happen, and its button always asks first. */
+export function DangerZone({ id, title, says, children }: { id: string; title: string; says: ReactNode; children: ReactNode }) {
+  return <section aria-labelledby={"danger-" + id} data-danger={id} className="mt-4 rounded-card border border-destructive/40 bg-destructive/5 px-4 py-3">
+    <h3 id={"danger-" + id} className="font-extrabold text-destructive">{title}</h3>
+    <p className="mt-1">{says}</p>
+    <div className="mt-2">{children}</div>
+  </section>;
+}

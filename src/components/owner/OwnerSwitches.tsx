@@ -1,6 +1,8 @@
 // The two switches the owner's Settings got on 27 Dec 2026: ordering per store, and the e-mail when an order needs
 // attention. Both work only after the database update of 29 December; until then they say so. Nothing here is on by itself.
 import { useEffect, useState } from "react";
+import type { OwnerHome } from "@/lib/store/brain-client";
+import { linkBroken } from "@/lib/store/owner-simple";
 import { isNotReady, NOT_READY, OwnerPageError, type AlertStatus, type OwnerPages } from "@/lib/store/owner-pages-client";
 
 export const orderingQuestion = (store: string, on: boolean): string => on
@@ -14,6 +16,10 @@ const REFUSED: Record<string, string> = {
   ordering_open: "Stock control stays on: this store takes orders. Stop ordering first.",
   taager_offers_not_confirmed: "Ordering was not started: Taager's offers in this store are not confirmed by a test order yet. Tell Claude.",
 };
+/** What the page already knows would stop the start, as short steps. The database decides, with its own locks and more of them; this only says it before the press. */
+export function orderingLocks(home: OwnerHome, stockOn: boolean | undefined): string[] {
+  return [...(home.visible ? [] : ["show the store"]), ...(linkBroken(home) ? ["link the store in Taager again"] : []), ...(stockOn === false ? ["switch on stock control"] : [])];
+}
 /** Why ordering was not switched, in plain words; null when the failure is another one. */
 export const orderingRefused = (e: unknown): string | null => isNotReady(e) ? `Nothing was changed. ${NOT_READY}.` : e instanceof OwnerPageError ? REFUSED[e.message.split(":")[0]!] ?? null : null;
 
