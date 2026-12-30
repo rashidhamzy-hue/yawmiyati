@@ -45,7 +45,7 @@ Backup before the first one: run 52597372768, 29 December 19:32 UTC; before the 
 
 **VERIFIED LIVE after the last deploy (30 December, 14:43 UTC), ordering closed in all five stores:** the usual pages and a shopper's journey in Saudi Arabia and the UAE, 76 checks, 0 with problems (run 52770953901);
 four products in each of the five stores, 45 checks, 0 with problems (run 52772186638). The privacy pages of Saudi Arabia and the UAE name the optional second number, Oman's does not.
-Lighthouse on 27 pages (run 52772894327): speed 96 to 100 and accessibility 100, except two single readings of 84 (the Saudi home page and the store chooser); measured again three times each, both gave 99 to 100. The low SEO mark is the "noindex" of today.
+Lighthouse on 26 pages (run 52772894327): speed 96 to 100 and accessibility 100, except two single readings of 84 (the Saudi home page and the store chooser); measured again three times each, both gave 99 to 100. The low SEO mark is the "noindex" of today.
 
 ## 3. Found on the way
 
