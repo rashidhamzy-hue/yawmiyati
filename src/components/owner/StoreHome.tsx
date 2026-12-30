@@ -275,7 +275,7 @@ export function StoreSpeedLine({ speed }: { speed: StoreSpeed | null }) {
   if (!speed || speed.visible === false) return null;
   const problems = [
     speed.last_error && speed.last_error_at && Date.now() - Date.parse(speed.last_error_at) < 30 * 60_000 ? `the product list could not be prepared: ${speed.last_error}` : "",
-    speed.failed_24h > 0 ? `${speed.failed_24h} shopper page loads got no products in the last 24 hours` : "",
+    speed.reads_bad ? `${speed.failed_3h} of about ${speed.reads_3h} product reads failed in the last three hours` : "",
     (speed.build_ms ?? 0) >= 8000 ? `preparing the product list takes ${Math.round((speed.build_ms ?? 0) / 1000)} seconds` : "",
   ].filter(Boolean);
   const saved = speed.last_good_served_24h > 0 ? ` The database was slow ${speed.last_good_served_24h} time${speed.last_good_served_24h === 1 ? "" : "s"} in the last 24 hours; shoppers were shown the last good copy instead of an error.` : "";

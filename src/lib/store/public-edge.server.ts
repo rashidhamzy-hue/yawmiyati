@@ -44,7 +44,7 @@ const MARKETS=["sa","ae","om","eg","iq"] as const;
 const SLUG=/^[^/?#\\\s]{1,200}$/u;
 
 type Bucket={get(key:string):Promise<{text():Promise<string>;uploaded?:Date;customMetadata?:Record<string,string>}|null>;put(key:string,value:string,options?:{httpMetadata?:{contentType?:string};customMetadata?:Record<string,string>}):Promise<unknown>};
-export type EdgeDeps={request:typeof fetch;bucket:Bucket|null;cache:Cache|null;waitUntil:(p:Promise<unknown>)=>void;now:()=>number;origin:string;key:string;
+export type EdgeDeps={/** Chance, for the count of good reads; tests give their own. */ random?:()=>number;request:typeof fetch;bucket:Bucket|null;cache:Cache|null;waitUntil:(p:Promise<unknown>)=>void;now:()=>number;origin:string;key:string;
  /** The request these reads are for (its ctx): it may wait for its own promises, never for another request's. */owner?:unknown};
 type Plan={id:string;fn:string;body:Record<string,unknown>;keepEvery:number};
 
@@ -95,6 +95,7 @@ async function storeVersion(store:string,d:EdgeDeps):Promise<string|null>{
  return idle?hit!.v:mine;
 }
 const sameVersion=(copy:string|null|undefined,v:string|null)=>v===null||(copy??null)===v;
+const QUICK_FAIL_MS=1000,AGAIN_MS=200;
 const reported=new Map<string,number>();
 /** Tests start from an empty isolate. */
 export function resetEdgeMemory(){memory.clear();kept.clear();versions.clear();versionReads.clear();reported.clear();faults.clear();quickReads.clear();catalogMemo.clear();catalogReads.clear();}
@@ -108,6 +109,13 @@ function report(plan:Plan,served:boolean,d:EdgeDeps){
  reported.set(id,now);
  d.waitUntil(Promise.resolve().then(()=>d.request(new URL("/rest/v1/rpc/public_read_report",d.origin),{method:"POST",headers:{apikey:d.key,"content-type":"application/json"},
   body:JSON.stringify({p_store:store,p_served:served}),signal:AbortSignal.timeout(TIMEOUT_MS)})).catch(()=>undefined));
+}
+/** One good read in fifty is written down, for fifty: without the good ones nobody can say what one failed read means (public_read_health). */
+export const GOOD_SAMPLE=50;
+function noteGood(plan:Plan,d:EdgeDeps){
+ if((d.random??Math.random)()*GOOD_SAMPLE>=1)return;
+ d.waitUntil(Promise.resolve().then(()=>d.request(new URL("/rest/v1/rpc/public_read_note",d.origin),{method:"POST",headers:{apikey:d.key,"content-type":"application/json"},
+  body:JSON.stringify({p_store:String(plan.body["p_store"]),p_good:GOOD_SAMPLE,p_failed:0}),signal:AbortSignal.timeout(TIMEOUT_MS)})).catch(()=>undefined));
 }
 const remember=(id:string,at:number,body:string,v:string|null)=>{if(memory.size>600)memory.clear();memory.set(id,{at,body,v});};
 
@@ -148,7 +156,7 @@ async function lastGood(plan:Plan,d:EdgeDeps,v:string|null):Promise<Response|nul
 }
 /** A public read that never throws: an unexpected error is reported and answered from the last good copy. */
 async function guarded(plan:Plan,d:EdgeDeps,read:()=>Promise<Response>):Promise<Response>{
- try{return await read();}
+ try{const r=await read();if(r.ok&&r.headers.get("x-yawmiyati-copy")!=="last-good")noteGood(plan,d);return r;}
  catch(error){
   reportFault(error,plan.fn,d.now());
   const copy=await lastGood(plan,d,versions.get(String(plan.body["p_store"]))?.v??null).catch(()=>null);
@@ -178,10 +186,17 @@ async function readLive(plan:Plan,d:EdgeDeps):Promise<Response>{
   }catch{/* no usable copy: ask the database */}
  }
  let body:string|null=null;
- try{
-  const response=await d.request(new URL("/rest/v1/rpc/"+plan.fn,d.origin),{method:"POST",headers:{apikey:d.key,"content-type":"application/json"},body:JSON.stringify(plan.body),signal:AbortSignal.timeout(TIMEOUT_MS)});
-  if(response.ok){const text=await response.text();JSON.parse(text);body=text;}
- }catch{body=null;}
+ // A quick refusal (a gateway's 502, a dropped connection) is asked once more; a slow database is not asked twice.
+ for(let turn=0;turn<2&&body===null;turn++){
+  let again=false;
+  try{
+   const response=await d.request(new URL("/rest/v1/rpc/"+plan.fn,d.origin),{method:"POST",headers:{apikey:d.key,"content-type":"application/json"},body:JSON.stringify(plan.body),signal:AbortSignal.timeout(TIMEOUT_MS)});
+   if(response.ok){const text=await response.text();JSON.parse(text);body=text;}
+   else again=response.status>=502&&response.status<=504;
+  }catch(e){again=e instanceof TypeError;}
+  if(body!==null||!again||d.now()-now>QUICK_FAIL_MS)break;
+  if(turn===0)await new Promise<void>(r=>setTimeout(r,AGAIN_MS));
+ }
  if(body!==null){
   remember(plan.id,now,body,v);
   if(d.cache)d.waitUntil(d.cache.put(cacheKey,new Response(body,{headers:{"content-type":"application/json","cache-control":"max-age="+Math.round(FRESH_MS/1000),"x-saved-at":String(now),"x-version":v??""}})).catch(()=>undefined));

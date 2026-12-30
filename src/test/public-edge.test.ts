@@ -7,29 +7,50 @@ import {fixtureConnector} from "../../supabase/functions/_shared/order/fixtures/
 // The Worker's copy of the public catalogue answers: fresh for a minute, the last good answer for at most 30 minutes
 // when the database fails, and never a source of what is charged.
 function world(){
- let clock=1_800_000_000_000,version:string|null=null,mode:"ok"|"error"|"timeout"|"garbage"="ok",payload:unknown=[{slug:"a",price_minor:"9900"}];
- const versionReads={n:0},calls:{fn:string;body:any}[]=[],reports:any[]=[],stored=new Map<string,{body:string;at:number;v?:string|undefined}>();
+ let clock=1_800_000_000_000,version:string|null=null,mode:"ok"|"error"|"timeout"|"garbage"|"gateway"|"gateway once"="ok",payload:unknown=[{slug:"a",price_minor:"9900"}];
+ const versionReads={n:0},calls:{fn:string;body:any}[]=[],reports:any[]=[],notes:any[]=[],stored=new Map<string,{body:string;at:number;v?:string|undefined}>();
  const request=vi.fn(async(url:URL|string,init?:RequestInit)=>{
   // What the Workers runtime refuses (it throws): these options must never be sent from the Worker.
   if(init&&("redirect" in init||"cache" in init))throw new TypeError("Invalid redirect value, must be one of \"follow\" or \"manual\" (\"error\" won't be implemented since it would allow a worker to DoS itself)");
   const fn=String(url).split("/rpc/")[1]!;
+  if(fn==="public_read_note"){notes.push(JSON.parse(String(init?.body)));return new Response("null",{status:200});}
   if(fn==="public_read_report"){reports.push(JSON.parse(String(init?.body)));return new Response("null",{status:200});}
   if(fn==="public_store_version"){versionReads.n++;return version===null?new Response("{}",{status:404}):new Response(JSON.stringify(version),{status:200});}
   calls.push({fn,body:JSON.parse(String(init?.body))});
   if(mode==="timeout")throw new DOMException("timeout","TimeoutError");
   if(mode==="error")return new Response("{\"code\":\"57014\",\"message\":\"canceling statement due to statement timeout\"}",{status:500});
+  if(mode==="gateway once"){mode="ok";return new Response("bad gateway",{status:502});}
+  if(mode==="gateway")return new Response("bad gateway",{status:502});
   if(mode==="garbage")return new Response("<html>",{status:200});
   return new Response(JSON.stringify(payload),{status:200});
  }) as unknown as typeof fetch;
  const bucket={get:async(k:string)=>{const o=stored.get(k);return o?{text:async()=>o.body,uploaded:new Date(o.at),...(o.v?{customMetadata:{v:o.v}}:{})}:null;},
   put:async(k:string,v:string,o?:{customMetadata?:Record<string,string>})=>{stored.set(k,{body:v,at:clock,v:o?.customMetadata?.["v"]});}};
- const deps:EdgeDeps={request,bucket,cache:null,waitUntil:p=>{void p;},now:()=>clock,origin:"https://x.supabase.co",key:"pk"};
- return {deps,calls,reports,stored,versionReads,version:(v:string|null)=>{version=v;},tick:(ms:number)=>{clock+=ms;},set:(m:typeof mode,p?:unknown)=>{mode=m;if(p!==undefined)payload=p;}};
+ const deps:EdgeDeps={request,bucket,cache:null,waitUntil:p=>{void p;},now:()=>clock,origin:"https://x.supabase.co",key:"pk",random:()=>0.5};
+ return {deps,calls,reports,notes,stored,versionReads,version:(v:string|null)=>{version=v;},tick:(ms:number)=>{clock+=ms;},set:(m:typeof mode,p?:unknown)=>{mode=m;if(p!==undefined)payload=p;}};
 }
 const catalog=planFor("catalog",new URLSearchParams("store=sa"))!;
 const page=planFor("product",new URLSearchParams("store=sa&slug=glass-jar"))!;
 beforeEach(()=>resetEdgeMemory());
 
+describe("one short refusal",()=>{
+ it("is asked once more, and a shopper sees nothing of it",async()=>{
+  const w=world();w.set("gateway once");
+  const r=await readPublic(catalog,w.deps);
+  expect(r.status).toBe(200);expect(w.calls).toHaveLength(2);expect(w.reports).toEqual([]);
+ });
+ it("twice is a failed read; a slow database is never asked twice",async()=>{
+  const w=world();w.set("gateway");
+  expect((await readPublic(catalog,w.deps)).status).toBe(503);expect(w.calls).toHaveLength(2);
+  await vi.waitFor(()=>expect(w.reports).toEqual([{p_store:"sa",p_served:false}]));
+  const slow=world();slow.set("timeout");await readPublic(page,slow.deps);expect(slow.calls).toHaveLength(1);
+ });
+ it("good reads are counted by one in fifty, never the failed ones",async()=>{
+  const w=world();w.deps.random=()=>0.001;
+  await readPublic(catalog,w.deps);await vi.waitFor(()=>expect(w.notes).toEqual([{p_store:"sa",p_good:50,p_failed:0}]));
+  w.set("error");await readPublic(page,w.deps);await Promise.resolve();expect(w.notes).toHaveLength(1);
+ });
+});
 describe("what may be asked",()=>{
  it("maps each name to one public database function and refuses everything else",()=>{
   expect(catalog).toMatchObject({fn:"public_catalog",body:{p_store:"sa",p_limit:100,p_offset:0}});
