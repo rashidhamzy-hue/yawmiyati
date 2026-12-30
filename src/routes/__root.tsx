@@ -1,3 +1,4 @@
+import { moveScript } from "@/lib/domain-move";
 import {
   Outlet,
   createRootRoute,
@@ -68,6 +69,9 @@ function ErrorComponent({error,reset}:ErrorComponentProps){
  </main>;
 }
 
+/** Empty while no move to another domain is under way. */
+const MOVE_SCRIPT = moveScript();
+
 export const Route = createRootRoute({
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
@@ -88,7 +92,7 @@ export const Route = createRootRoute({
       { name: "twitter:card", content: "summary_large_image" },
       
     ],
-    scripts: [{ children: CONSENT_PRECHECK_SCRIPT }, { children: COUNTRY_SLOT_PRECHECK_SCRIPT }],
+    scripts: [...(MOVE_SCRIPT ? [{ children: MOVE_SCRIPT }] : []), { children: CONSENT_PRECHECK_SCRIPT }, { children: COUNTRY_SLOT_PRECHECK_SCRIPT }],
     links: [
       // The stylesheet is written into the page itself by the server (src/lib/inline-css.ts), so the first paint does not
       // wait for a second request. Only the development server, which has no such step, links the file.
