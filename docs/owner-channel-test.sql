@@ -162,6 +162,8 @@ begin
  perform public.owner_channel_switch('form', true); if not public.public_customer_form() then raise exception 'form on'; end if;
  for n in 1..4 loop if public.customer_message_save('om', case n when 1 then m else gen_random_uuid() end, 'رسالة ' || n, '96890000000', 'phone', 'OM-2000001', 'damaged', 'c' || n, h) <> 'saved' then raise exception 'message %', n; end if; end loop;
  if public.customer_message_save('om', m, 'رسالة 1', '96890000000', 'phone', null, 'damaged', 'c1', h) <> 'saved' or (select count(*) from public.customer_messages) <> 4 then raise exception 'the same message is kept once'; end if;
+ -- The fifth of one person and the sixth from one connection are kept, quietly (20270118090000, docs/message-limits-test.sql); this test looks at the hard limit.
+ update public.message_limits set most = usual where true;
  if public.customer_message_save('om', gen_random_uuid(), 'رسالة 5', '96890000000', 'phone', null, 'other', 'c9', h) <> 'limited' then raise exception 'limit by contact'; end if;
  for n in 1..6 loop s := public.customer_message_save('eg', gen_random_uuid(), 'نص ' || n, 'a' || n || '@example.com', 'email', null, 'other', 'one-caller', 'k' || n); end loop;
  if s <> 'limited' or (select count(*) from public.customer_messages where store_code = 'eg') <> 5 then raise exception 'limit by caller'; end if;
