@@ -28,7 +28,7 @@ Compared after each store's own rebuild: every field of every product, sets and 
 | | On sale before | On sale after | Same products, prices, offers | Refresh before | Refresh after |
 |---|---|---|---|---|---|
 | Saudi Arabia | 1,061 | 1,061 | yes | 7.3 s | 9.4 s |
-| UAE | 93 | @AE_N | @AE_SAME | 1.7 s | @AE_MS |
+| UAE | 93 | 93 | yes | 1.7 s | 1.9 s |
 | Oman | 90 | 90 | yes | 0.8 s | 0.9 s |
 | Egypt | 264 | 264 | yes | 2.6 s | 2.7 s |
 | Iraq | 221 | 221 | yes | 1.7 s | 3.0 s |
