@@ -35,7 +35,7 @@ export type ChannelLine = { at: string; you: boolean; via: "telegram" | "admin" 
 export type ChannelStatus = { linked: boolean; name: string | null; bot: string | null; linked_at: string | null; form: boolean; questions: boolean; email: boolean; waiting: number; messages: number; log: ChannelLine[] };
 export type ChannelSwitch = "form" | "questions" | "email";
 export type ChannelCode = { code: string; until: string; bot: string; link: string };
-export type OrderSafety = { decide_unanswered: boolean; remind_hours: number; decide_hours: number; robot_orders: boolean; robot_messages: boolean; robot_site_key: string | null; judge_orders: number; refused_share: number; false_share: number;
+export type OrderSafety = { decide_unanswered: boolean; remind_hours: number; decide_hours: number; robot_orders: boolean; robot_messages: boolean; robot_site_key: string | null; safe_copy?: boolean; safe_copies?: number; judge_orders: number; refused_share: number; false_share: number;
   rules: { key: string; what: string; value: number; low: number; high: number }[]; week: { orders: number; held: number; refused: number; robot_ok: number; robot_failed: number; robot_missing: number; robot_down: number } };
 export type RefusalRow = { kind: "store" | "product" | "city" | "campaign" | "ad"; key: string; title: string; placed: number; confirmed: number; delivered: number; refused: number; returned: number; no_answer: number; cancelled: number; false_orders: number;
   /** Null until enough orders are finished: no share is shown before that. */

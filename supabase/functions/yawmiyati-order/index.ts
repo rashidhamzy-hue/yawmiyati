@@ -4,6 +4,7 @@
 // Secrets (Supabase function secrets, never in the repository):
 //   SUPABASE_URL / SUPABASE_SERVICE_ROLE_KEY   provided by Supabase
 //   BLACKLIST_HASH_KEY                         key of the one-way phone hash (shared with the daily loop)
+//   ORDER_COPY_KEY                             key of the encrypted safe copy (_shared/crypto/sealed.ts), made by the workflow "Order copy key"
 //   TURNSTILE_SECRET_KEY                       Cloudflare's robot check (robot-check.ts); absent = the check says nothing
 //   The market's WooCommerce key comes from Vault (one-click link); absent = orders are not accepted
 //   YAWMIYATI_ALLOWED_ORIGINS                  comma-separated storefront origins allowed to call (defaults below)
@@ -11,6 +12,7 @@
 // the phone the order was placed with (_shared/order/status-lookup.ts). It reads; it never places or changes an order.
 // Deployed with JWT verification on: the storefront calls it with the project's publishable key, like the catalogue.
 import { BRAND_ORIGIN, BRAND_WWW_HOST } from "../_shared/brand.ts";
+import { sealingKey } from "../_shared/crypto/sealed.ts";
 import { vaultWoo } from "../_shared/woo-credentials.ts";
 import type { Market } from "../_shared/brain/markets.ts";
 import { callerAddress } from "../_shared/order/caller.ts";
@@ -71,7 +73,7 @@ Deno.serve(async (req) => {
     return who && who.owner === true && who.market === m && typeof who.user_id === "string" && /^[0-9a-f-]{36}$/i.test(who.user_id) ? who.user_id : null;
   } : undefined;
   try {
-    const result = await submitOrder(input, { rpc, connector, hashKey: key.length >= 32 ? key : null, caller, address, ownerOf,
+    const result = await submitOrder(input, { rpc, connector, hashKey: key.length >= 32 ? key : null, copyKey: sealingKey(Deno.env.get("ORDER_COPY_KEY")), caller, address, ownerOf,
       robot: { secret: Deno.env.get("TURNSTILE_SECRET_KEY") || null, hosts: list.map((o) => new URL(o).hostname) } });
     return json(result.body, result.http);
   } catch { return json({ status: "try_again", reason: "unavailable" }, 503); }

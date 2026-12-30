@@ -11,13 +11,15 @@
 // then the quality filter and the blacklist are only READ, the order is kept in store_test_orders (deleted after 7 days)
 // and step 5 never happens: a test order is never handed to the back-office system. A signed-in owner's order is always
 // a test, also once checkout is on, so the owner cannot send himself a real parcel by accident.
-// The name, phone and address pass through to the back-office system only; nothing personal is stored or logged here.
+// The name, phone and address pass through to the back-office system only. Until it confirms the order, an encrypted copy is kept with the order
+// (safe-copy.ts), so that the order can be sent again without her; nothing personal is stored readable, and nothing is logged here.
 import type { Market } from "../brain/markets.ts";
 import { basketHash, marketMobile, otherMarketOf } from "../learn/order-quality.ts";
 import { phoneHash } from "../learn/woo-orders.ts";
 import { connectionOf } from "./caller.ts";
 import { addressProblem, cityProblem, nameProblem, unrealName, unrealPhone } from "./form-text.ts";
 import { robotState, type checkRobot } from "./robot-check.ts";
+import { sealOrderCopy } from "./safe-copy.ts";
 import { quoteOrder, requiredRegions, type CatalogRow, type OfferBundle, type OrderLineIn, type OrderOffers, type Quote } from "./price-order.ts";
 import { connectorOrder, NotMade, type Connector, type OrderSource } from "./woo-order.ts";
 
@@ -34,6 +36,8 @@ export type SubmitDeps = {
   connector: Connector;
   /** Key of the one-way phone hash (the blacklist's key). Without it no order is accepted. */
   hashKey: string | null;
+  /** Key of the safe copy (sealed.ts). Absent: no copy is kept and the order goes straight to the order site, as before. */
+  copyKey?: Uint8Array | null;
   /** Something stable about the caller that is not stored raw (address + browser), for the attempts-per-hour rule. */
   caller: string;
   /** The caller's internet address, only to be hashed (connectionOf) and shown to the robot check. "" when unknown. */
@@ -193,10 +197,13 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   }
 
   const source = parseSource(input.attribution);
+  const customer = { name, phone, city, address, notes, destination };
   let begun: Rec;
   try {
-    const r = await d.rpc("order_begin", {
-      ...hashes, p_event_id: eventId, p_quote: { ...publicQuote(quote), items: quote.items }, p_source: { ...source }, p_facts: facts,
+    // Without a copy the order is still taken: a fault in the encryption must never cost an order.
+    const copy = d.copyKey ? await sealOrderCopy(customer, market, eventId, d.copyKey).catch(() => null) : null;
+    const r = await d.rpc(copy ? "order_begin_safe" : "order_begin", {
+      ...(copy ? { p_copy: copy } : {}), ...hashes, p_event_id: eventId, p_quote: { ...publicQuote(quote), items: quote.items }, p_source: { ...source }, p_facts: facts,
     });
     // This attempt's id already belongs to another basket or phone: the page takes a new one.
     if (rec(r) && r.conflict === true) return out(409, { status: "new_attempt" });
@@ -219,7 +226,7 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   let sent: { id: number } | null = null;
   try {
     if (claim.look === true) sent = await d.connector.findOrder(market, orderNumber, eventId, placedAt);
-    sent ??= await d.connector.createOrder(market, orderNumber, connectorOrder(market, orderNumber, eventId, quote, { name, phone, city, address, notes, destination }, source, action));
+    sent ??= await d.connector.createOrder(market, orderNumber, connectorOrder(market, orderNumber, eventId, quote, customer, source, action));
   } catch (e) {
     const why = String((e as Error)?.message ?? "connector_error").slice(0, 80);
     // No clear answer: it may have been made. Look once; if it is not there yet, the order stays locked until the lease ends.

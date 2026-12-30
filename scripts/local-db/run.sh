@@ -37,6 +37,8 @@ case "${1:-}" in
     q -f "$ROOT/scripts/local-db/stubs.sql"
     for f in "$ROOT"/supabase/migrations/*.sql; do
       v="$(basename "$f" | cut -d_ -f1)"
+      # For undo-test.sh: a database as it was before the migration of this time.
+      [ -z "${YAW_BEFORE:-}" ] || [[ "$v" < "$YAW_BEFORE" ]] || break
       if [ "$(q -Atc "select count(*) from supabase_migrations.schema_migrations where version='$v'")" = 0 ]; then
         # Extensions Supabase provides (scheduler, HTTP client, vault) are stand-ins here: see stubs.sql.
         sed -E 's/create extension if not exists (pg_cron|pg_net|supabase_vault)[^;]*;//I' "$f" | q -1 -f - >/dev/null || { echo "FAILED: $(basename "$f")"; exit 1; }

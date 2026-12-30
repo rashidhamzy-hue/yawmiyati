@@ -1,0 +1,35 @@
+#!/usr/bin/env bash
+# Every undo of the "no order is ever lost" migrations (docs/handoff/undo/), tried for real on throw-away databases:
+#   1. the newest database, with all undos applied newest first, is the same as a database built only up to before the first of these migrations;
+#   2. after that, the migrations go in again without an error, and the database is the same as the newest one.
+# "The same": every function's text and rights, every table, column, constraint, index, trigger, table right and scheduled job.
+#   scripts/local-db/run.sh up && scripts/local-db/undo-test.sh
+set -euo pipefail
+HERE="$(cd "$(dirname "$0")" && pwd)"; ROOT="$HERE/../.."; PORT="${YAW_PGPORT:-54329}"; OLD_PORT=54339; T="$(mktemp -d)"
+export PGOPTIONS="-c client_min_messages=warning"
+# migration time : undo file. Oldest first.
+PAIRS=(20270111090000:order-safe-copy-undo)
+p() { psql -h 127.0.0.1 -p "$PORT" -U postgres -v ON_ERROR_STOP=1 -q "$@"; }
+cat >"$T/shape.sql" <<'S'
+select 'function ' || p.oid::regprocedure || ' ' || md5(pg_get_functiondef(p.oid)) || ' ' || coalesce((select string_agg(x::text, ',' order by x::text) from unnest(p.proacl) x), '') from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prokind = 'f' and not exists (select 1 from pg_depend d where d.objid = p.oid and d.deptype = 'e') order by 1;
+select 'column ' || c.table_name || '.' || c.column_name || ' ' || c.data_type || ' ' || c.is_nullable || ' ' || coalesce(c.column_default, '') from information_schema.columns c where c.table_schema = 'public' order by 1;
+select 'constraint ' || x.conrelid::regclass || ' ' || x.conname || ' ' || pg_get_constraintdef(x.oid) from pg_constraint x where x.connamespace = 'public'::regnamespace order by 1;
+select 'index ' || i.indexdef from pg_indexes i where i.schemaname = 'public' order by 1;
+select 'trigger ' || t.tgrelid::regclass || ' ' || pg_get_triggerdef(t.oid) from pg_trigger t where not t.tgisinternal order by 1;
+select 'table ' || c.relname || ' ' || c.relrowsecurity || ' ' || coalesce((select string_agg(x::text, ',' order by x::text) from unnest(c.relacl) x), '') from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind in ('r', 'v', 'S') order by 1;
+select 'job ' || j.jobname || ' ' || j.schedule || ' ' || j.command from cron.job j order by 1;
+S
+shape() { psql -h 127.0.0.1 -p "$1" -U postgres -d "$2" -v ON_ERROR_STOP=1 -At -f "$T/shape.sql"; }
+# YAW_KEEP=1 keeps the "before" database for the next run on this machine (building it takes most of the time).
+trap '[ -n "${YAW_KEEP:-}" ] || YAW_PGDATA=/tmp/yawmiyati-pg-before YAW_PGPORT=$OLD_PORT "$HERE/run.sh" down >/dev/null; p -d postgres -c "drop database if exists undo_test"; rm -rf "$T"' EXIT
+p -d postgres -c "drop database if exists undo_test"; p -d postgres -c "create database undo_test template yawmiyati"
+YAW_BEFORE="${PAIRS[0]%%:*}" YAW_PGDATA=/tmp/yawmiyati-pg-before YAW_PGPORT=$OLD_PORT "$HERE/run.sh" up >/dev/null
+shape "$PORT" undo_test >"$T/new"; shape "$OLD_PORT" yawmiyati >"$T/old"
+cmp -s "$T/new" "$T/old" && { echo "FAILED: the migrations change nothing?"; exit 1; }
+for ((i = ${#PAIRS[@]} - 1; i >= 0; i--)); do p -d undo_test -1 -f "$ROOT/docs/handoff/undo/${PAIRS[i]##*:}.sql" >/dev/null; done
+shape "$PORT" undo_test >"$T/undone"
+diff "$T/old" "$T/undone" >"$T/d" || { echo "FAILED: after the undo these differ (< before, > after the undo)"; cut -c1-220 "$T/d" | head -20; exit 1; }
+for x in "${PAIRS[@]}"; do sed -E 's/create extension if not exists (pg_cron|pg_net|supabase_vault)[^;]*;//I' "$ROOT"/supabase/migrations/"${x%%:*}"_*.sql | p -d undo_test -1 -f - >/dev/null; done
+shape "$PORT" undo_test >"$T/again"
+diff "$T/new" "$T/again" >"$T/d" || { echo "FAILED: applied again, these differ"; cut -c1-220 "$T/d" | head -20; exit 1; }
+echo "PASSED: ${#PAIRS[@]} undo file(s), back and forth, $(wc -l <"$T/new") things compared"
