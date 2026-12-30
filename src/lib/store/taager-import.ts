@@ -109,6 +109,24 @@ export function parseTaagerFile(input: string | unknown): ParsedTaagerSync[] {
   return out;
 }
 
+/** One country of a stock run (bookmark v14, mode "stock"): prices and stock from the main list, never a sync. */
+export type ParsedTaagerStock = { market: MarketCode; country: string; version: number | null; started_at: string | null; finished_at: string | null; errors: unknown[]; rows: { sku: string; stock: Record<string, unknown> | null; financials: Record<string, unknown> }[] };
+/** The stock run's countries, or null when the file is an ordinary sync (or anything else). */
+export function parseTaagerStock(input: string | unknown): ParsedTaagerStock[] | null {
+  let data: unknown = input;
+  if (typeof input === "string") try { data = JSON.parse(input); } catch { return null; }
+  if (!isObj(data) || data.source !== "taager-stock") return null;
+  const version = typeof data.version === "number" ? data.version : null, time = (v: unknown) => (typeof v === "string" && !Number.isNaN(Date.parse(v)) ? v : null);
+  const out = (Array.isArray(data.countries) ? data.countries : []).flatMap((b): ParsedTaagerStock[] => {
+    const market = isObj(b) ? marketOf(b.country) : undefined;
+    if (!isObj(b) || !market || !Array.isArray(b.stock)) return [];
+    const rows = new Map(b.stock.flatMap((r) => (isObj(r) && typeof r.sku === "string" && SKU.test(r.sku) && isObj(r.financials) ? [[r.sku, { sku: r.sku, stock: isObj(r.stock) ? r.stock : null, financials: r.financials }] as const] : [])));
+    return rows.size ? [{ market, country: TAAGER_COUNTRY[market], version, started_at: time(b.started_at), finished_at: time(b.finished_at), errors: Array.isArray(b.errors) ? b.errors.slice(0, 50) : [], rows: [...rows.values()] }] : [];
+  });
+  if (!out.length) throw Error("The stock file has no products in it.");
+  return out;
+}
+
 /** Parse and validate a sync file for one market. Throws a plain-language error the owner can act on. */
 export function parseTaagerSync(text: string, market: MarketCode): ParsedTaagerSync {
   const all = parseTaagerFile(text);
@@ -230,6 +248,7 @@ export function chunkRows(
   return out;
 }
 
+export type StockRunResult = { rows: number; prices: number; closed: number; low: number };
 export function taagerImportClient(
   origin: string,
   publicKey: string,
@@ -272,6 +291,8 @@ export function taagerImportClient(
       rpc<string>("taager_import_begin", { p_store: m, p_meta: meta }),
     rows: (m: MarketCode, batch: string, rows: TaagerImportRow[]) =>
       rpc<number>("taager_import_rows", { p_store: m, p_batch: batch, p_rows: rows }),
+    stockRows: (m: MarketCode, batch: string, rows: ParsedTaagerStock["rows"]) => rpc<number>("taager_stock_rows", { p_store: m, p_batch: batch, p_rows: rows }),
+    stockFinish: (m: MarketCode, batch: string) => rpc<StockRunResult>("taager_stock_finish", { p_store: m, p_batch: batch }),
     finish: (m: MarketCode, batch: string) =>
       rpc<TaagerCatalogSummary>("taager_import_finish", { p_store: m, p_batch: batch }),
   };
@@ -319,4 +340,16 @@ export async function importTaagerSync(
     onProgress(done, parsed.rows.length);
   }
   return client.finish(parsed.market, batch);
+}
+/** A stock run: a batch of its own kind, so it never says that a product is missing and never counts as a sync. */
+export async function importTaagerStock(client: ReturnType<typeof taagerImportClient>, p: ParsedTaagerStock, onProgress: (done: number, total: number) => void = () => {}, wait = (ms: number) => new Promise((r) => setTimeout(r, ms))): Promise<StockRunResult> {
+  const batch = await client.begin(p.market, { country: p.country, source: "taager-stock", version: p.version, is_full: false, started_at: p.started_at, finished_at: p.finished_at, listing_count: p.rows.length, detail_count: 0, errors: p.errors });
+  for (let i = 0; i < p.rows.length; i += 250) {
+    for (let attempt = 0; ; attempt++) {
+      try { await client.stockRows(p.market, batch, p.rows.slice(i, i + 250)); break; }
+      catch (e) { if (attempt >= 2 || /Access denied|invalid_rows/.test(String((e as Error).message))) throw e; await wait(1500 * (attempt + 1)); }
+    }
+    onProgress(Math.min(i + 250, p.rows.length), p.rows.length);
+  }
+  return client.stockFinish(p.market, batch);
 }

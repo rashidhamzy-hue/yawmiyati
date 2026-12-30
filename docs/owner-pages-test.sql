@@ -78,6 +78,9 @@ begin
  update public.woo_site_checks set hooks = '{"ok":false,"active":0}' where store_code = 'om';
  begin perform public.brain_set_checkout('om', true); raise exception 'on while Taager does not listen'; exception when invalid_parameter_value then if sqlerrm <> 'taager_not_listening' then raise; end if; end;
  update public.woo_site_checks set hooks = '{"ok":true,"active":1}' where store_code = 'om';
+ -- Without stock control no store opens (20270109090000_stock_control.sql).
+ begin perform public.brain_set_checkout('om', true); raise exception 'on without stock control'; exception when invalid_parameter_value then if sqlerrm <> 'stock_control_off' then raise; end if; end;
+ perform public.owner_stock_set('om', 'enabled', 'true');
  -- An offer Taager never charged us for keeps ordering closed until a test order confirms it (20270102090000_taager_offer_trust.sql).
  begin perform public.brain_set_checkout('om', true); raise exception 'on with an offer nobody confirmed'; exception when invalid_parameter_value then if sqlerrm not like 'taager_offers_not_confirmed%' then raise; end if; end;
  perform public.taager_offer_tested('om', 'quantity', 30000, 30000, 'made-up test order');

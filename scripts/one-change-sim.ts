@@ -117,6 +117,9 @@ await sql("update public.brain_settings set daily_loop_enabled = true, reprices_
   await ok(Number((await call<Row>("brain_publish_approved", { p_store: S, p_run: r }, WHO).catch(() => call<Row>("brain_publish_approved", { p_store: S, p_run_id: r }, WHO)))["published"]) === OURS.length, "the products are published");
   await call("brain_set_release", { p_store: S, p_enabled: true }, WHO).catch(() => null); // Ordering opens only when each kind of Taager offer is confirmed (20270102090000): here a made-up test order did that.
   for (const k of ["sale", "quantity", "second_product", "bundle"]) await call("taager_offer_tested", { p_store: S, p_type: k, p_expected: 1000, p_charged: 1000, p_note: "made-up test order" });
+  // An open store has stock control on (20270109090000). Here the syncs are three made-up minutes apart and hours old at once, so any drop would look like
+  // thousands sold a day: the safety stock is proven with a real clock in stock-control-sim.ts and set to nothing here.
+  await sql("update public.stock_rules set enabled = true, safety_factor = 0 where store_code = $1", [S]);
   await sql("update public.stores set catalog_release_enabled = true, checkout_enabled = true where code = $1", [S]);
   await sql("alter table public.brain_listings disable trigger user"); await sql("update public.brain_listings set price_since = now() - interval '40 days', not_featured = false, extras = extras || jsonb_build_object('main_picture_ok', media->0->>'id')"); await sql("alter table public.brain_listings enable trigger user");
   await sql("insert into public.catalog_release_log(store_code, enabled, changed_by, changed_at) values ($1, true, $2::uuid, now() - interval '60 days')", [S, WHO]);
@@ -331,6 +334,16 @@ await change("The piece is back", "SET", edit("PIECE", { left: 80 }), { kinds: [
   for (const v of [await view("search", { q: nameOf.get("NEW")! }), await view("assistant", { q: nameOf.get("NEW")! })]) await ok(!rowsOf(v)!.some((r) => r.title === nameOf.get("NEW")), "nobody finds a product we do not sell"); const msg = await message(); await ok(/New at Taager<\/b>: 1 product/.test(msg.text) && (msg.payload["in_sync"] as Row[])[0]!["ok"], "Telegram: one new product, in sync", msg.text); places["admin"] = "counted as new"; places["Telegram"] = "new state"; table.push({ change: "New product", what: "news only, until we list it", places });
 }
 await change("Product removed", "GONE", edit("GONE", null), { kinds: ["gone"], stock: "gone", test: (n) => n.hidden === "missing_from_catalogue", says: /gone from Taager/, what: () => "hidden" });
+
+{
+  // Stock control (30 Dec 2026, docs/handoff/STOCK-CONTROL.md): our own orders keep the last pieces between two syncs.
+  // Within one Worker minute, before any rebuild, no place shows the product; when the orders are cancelled it is back everywhere, without a sync.
+  doing = "our orders take the last piece"; const box = listing.get("BOX")!.slug; await call("owner_stock_lock", { p_store: S, p_slug: box, p_pieces: 200 }, WHO); await refresh(); await tick(); const old = (await truth()).get("BOX")!; await ok(old.shown, "on sale while there are pieces", old); await everywhere("BOX", "in");
+  await sql("insert into public.stock_holds(store_code, order_number, sku, pieces) values ($1, 'SIM-RUSH', $2, 200)", [S, sku("BOX")]); await call("stock_tick", {}); await tick(); const cut = await shopper("BOX"); await ok(!pricesSeen(cut).length, "within a minute no place shows it, before any rebuild", placesSeen(cut)); await never("BOX", old, "right after the last piece");
+  await refresh(); await tick(); const now = (await truth()).get("BOX")!; await ok(now.hidden === "stock_closed", "closed for now", now); table.push({ change: "Our own orders take the last piece", what: "closed for now, no sync needed", places: await everywhere("BOX", "in") });
+  await sql("update public.stock_holds set released_at = now() where store_code = $1 and order_number = 'SIM-RUSH'", [S]); await call("stock_tick", {}); await refresh(); await tick(); await ok((await truth()).get("BOX")!.shown, "back by itself"); table.push({ change: "Those orders are cancelled", what: "on sale again", places: await everywhere("BOX", "in") });
+  await call("owner_stock_lock", { p_store: S, p_slug: box, p_pieces: 0 }, WHO); await refresh(); await tick(); await everywhere("BOX", "in");
+}
 
 // ---------------------------------------------------------------- Taager charges something else than it lists: that kind of offer is off, everywhere, at once
 {

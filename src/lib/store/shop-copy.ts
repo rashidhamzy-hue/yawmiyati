@@ -123,6 +123,11 @@ const build=(market:MarketCode)=>{
  lookupUnavailable:"تعذّر عرض حالة الطلب الآن. حاول مرة أخرى بعد قليل.",
  orderPriceChanged:"تغيّر مجموع الطلب. راجع المجموع الجديد ثم أرسل الطلب.",orderTryAgain:"لم نتمكن من إرسال الطلب الآن. حاول مرة أخرى بعد قليل.",
  orderItemUnavailable:"أحد منتجات طلبك لم يعد متاحًا. عدّل السلة ثم أكمل الطلب.",
+ // Stock control (docs/handoff/STOCK-CONTROL.md): the pieces that can be ordered now. Said only when it stops an order; never "only n left".
+ orderNoneLeft:(title:string)=>"«"+title+"» غير متاح حاليًا، ولم يُرسَل الطلب.",orderFewer:(title:string,n:number)=>"الحد الأقصى من «"+title+"» في الطلب الواحد حاليًا: "+counted(n,NOUNS.piece)+". عدّل الكمية ثم أرسل الطلب.",
+ lineLimit:(n:number)=>"الحد الأقصى من هذا المنتج في الطلب الواحد حاليًا: "+counted(n,NOUNS.piece)+".",
+ // An order Taager could not fill, on the customer's own order page. Shown only with the owner's switch.
+ orderUnfilled:"نعتذر، نفد المنتج قبل تجهيز طلبك، ولذلك أُلغي الطلب ولن يُشحن. لم تدفع شيئًا.",orderUnfilledClose:"منتج قريب منه ومتاح الآن:",orderUnfilledSame:"من القسم نفسه ومتاح الآن:",
  privacyOrdersTitle:"أرقام الهاتف وتأكيد الطلبات",
  // What the database keeps with an order (migration 20261231140000_order_safety): update both together.
  privacyOrdersText:"يُحفظ اسم مَن يستلم الطلب ورقمه وعنوانه في نظام الطلبات وحده لتجهيز الطلب وتوصيله. أما قاعدة بيانات المتجر فتحفظ مع الطلب رمزًا مشفّرًا لرقم الهاتف لا يمكن معرفة الرقم منه، والمنتجات والمجموع والمنطقة المختارة ومصدر الزيارة وحالة الطلب. وتحفظ 7 أيام فقط رمزين مشفّرين للاتصال والمتصفّح لمنع الطلبات الوهمية. قد نراجع الطلب قبل إرساله إذا ظهر فيه ما هو غير معتاد، وإذا رُفض استلام طلبين فقد نعتذر عن استقبال طلبات جديدة على الرقم نفسه.",

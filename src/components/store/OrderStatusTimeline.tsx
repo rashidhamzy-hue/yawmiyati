@@ -2,6 +2,7 @@ import {Check} from "lucide-react";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
+import {productHref} from "./ProductTile";
 import {orderTimeline,type OrderStatusAnswer} from "@/lib/store/order-status";
 
 const day=(iso:string,market:MarketCode)=>{try{return new Intl.DateTimeFormat(markets[market].numberLocale,{day:"numeric",month:"long",timeZone:"UTC"}).format(new Date(iso));}catch{return iso.slice(0,10);}};
@@ -13,7 +14,7 @@ const day=(iso:string,market:MarketCode)=>{try{return new Intl.DateTimeFormat(ma
 /** `numbered`: show the order number above the steps (off when the thank-you block above already shows it). */
 export function OrderStatusTimeline({market,order,numbered=true}:{market:MarketCode;order:OrderStatusAnswer;numbered?:boolean}){
  const shop=shopCopy(market),rows=orderTimeline(order);
- const next=order.status==="placed"?shop.orderThanksBody:order.status==="delivered"?customerServiceCopy[market].returns:shop.orderNext[order.status];
+ const next=order.unfilled?shop.orderUnfilled:order.status==="placed"?shop.orderThanksBody:order.status==="delivered"?customerServiceCopy[market].returns:shop.orderNext[order.status];
  return <div className="mt-5 rounded-card border border-border bg-surface p-4" data-order-status={order.status}>
   {numbered&&<><p className="text-sm text-muted-foreground">{shop.orderNumberLabel}</p><p className="mt-1 font-display text-2xl font-extrabold tracking-wide"><bdi dir="ltr">{order.order_number}</bdi></p></>}
   <h2 className={"text-sm font-extrabold "+(numbered?"mt-4 border-t border-border pt-3":"")}>{shop.orderStatusTitle}</h2>
@@ -24,5 +25,6 @@ export function OrderStatusTimeline({market,order,numbered=true}:{market:MarketC
     {r.at&&<time dateTime={r.at} className="block text-xs text-muted-foreground">{day(r.at,market)}</time>}</span>
   </li>)}</ol>
   <p className="mt-4 border-t border-border pt-3 text-sm leading-7" data-order-next="">{next}</p>
+  {order.unfilled?.similar&&<p className="mt-1 text-sm leading-7" data-order-similar="">{order.unfilled.similar.close?shop.orderUnfilledClose:shop.orderUnfilledSame} <a href={productHref(market,order.unfilled.similar.slug)} className="font-semibold text-primary underline underline-offset-4">{order.unfilled.similar.title}</a></p>}
  </div>;
 }

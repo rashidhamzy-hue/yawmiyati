@@ -6,6 +6,7 @@ import type { ProductDetails, ProductPage, ProductQuery } from "../../../supabas
 import type { SyncCheck } from "../../../supabase/functions/_shared/owner/in-sync";
 import type { CaseCard } from "../../../supabase/functions/_shared/channel/cases";
 import type { SourceReport } from "../../../supabase/functions/_shared/owner/sources";
+import type { Unfilled } from "../../../supabase/functions/_shared/channel/stock-words";
 import type { MarketCode } from "./markets";
 
 export type { Analytics, AdRow, CampaignRow, ChannelRow, Metric, ProductLine, Verdict } from "../../../supabase/functions/_shared/owner/analytics";
@@ -20,6 +21,9 @@ export type Reconcile = { on: boolean; sources_on: boolean; rows: ReconcileRow[]
 
 export const NOT_READY = "Available after Tuesday's update";
 export class OwnerPageError extends Error { constructor(readonly kind: "not_ready" | "signed_out" | "failed", detail: string) { super(detail); } }
+/** Stock control of one store (docs/handoff/STOCK-CONTROL.md). `taken`: the moment Taager takes an order's pieces off its count. */
+export type StockProduct = { slug: string; title: string; step: "low" | "closed" | null; today: number | null; fast: boolean; pieces_left: number | null; locked: number | null };
+export type StockStore = { store: MarketCode; on: boolean; note: boolean; taken: "placed" | "confirmed" | "shipped"; proven: boolean; read_at: string | null; closed: number; low: number; products: StockProduct[]; unfilled: Unfilled[] };
 export const isNotReady = (e: unknown): boolean => e instanceof OwnerPageError && e.kind === "not_ready";
 
 export type StoreChoice = MarketCode | "all";
@@ -93,6 +97,10 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     desk: () => rpc<Desk>("owner_desk", {}),
     deskMore: () => rpc<DeskMore>("owner_desk_more", {}),
     caseStep: (id: string, step: string, amount?: number) => rpc<{ done: boolean; why: string | null }>("owner_case_step", { p_case: id, p_step: step, p_amount: amount ?? null }),
+    stock: () => rpc<StockStore[]>("owner_stock_block", {}),
+    setStock: (store: MarketCode, key: "enabled" | "customer_note" | "taken_step", value: string) => rpc<StockStore[]>("owner_stock_set", { p_store: store, p_key: key, p_value: value }),
+    lockStock: (store: MarketCode, slug: string, pieces: number) => rpc<StockStore[]>("owner_stock_lock", { p_store: store, p_slug: slug, p_pieces: pieces }),
+    unfilledDone: (store: MarketCode, order: string) => rpc<boolean>("owner_stock_unfilled_done", { p_store: store, p_order_number: order }),
     payout: (store: MarketCode, usd: number, day: string) => rpc<boolean>("owner_payout_write", { p_store: store, p_usd: usd, p_day: day }),
     missing: (store: MarketCode) => rpc<MissingProducts>("owner_missing_products", { p_store: store }),
     setOrdering: (store: MarketCode, on: boolean) => rpc<boolean>("brain_set_checkout", { p_store: store, p_enabled: on }),

@@ -87,6 +87,9 @@ export function useOrderSend(market:MarketCode,{active,onPlaced,onClosed,unavail
   if(answer.status==="refused")setNotice(copy.orderRefused);
   else if(answer.status==="price_changed"){track("order_price_changed",{market});setRequote({basket:basketKey(lines,total),quote:answer.quote});setNotice(copy.orderPriceChanged+" "+copy.totalAtDoor+": "+formatPrice(BigInt(answer.quote.total_minor),market));}
   else if(answer.status==="unavailable")setNotice(unavailable);
+  else if(answer.status==="short"){track("order_short",{market,slugs:[answer.slug],can:answer.can});
+   // A line of the cart, or a product inside a set of it: then the cart's own words, because the shopper never chose that product by name.
+   const line=lines.find(l=>l.kind==="item"&&l.slug===answer.slug);setNotice(!line?unavailable:answer.can>0?copy.orderFewer(line.title,answer.can):copy.orderNoneLeft(line.title));}
   else if(answer.status==="checkout_off"){onClosed();setNotice(customerServiceCopy[market].preCheckoutNotice);}
   else if(answer.status==="fix_form"){
    if(answer.field==="name")setServerErrors({name:c.errNameReal});

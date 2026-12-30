@@ -2,7 +2,8 @@
 if(window.__ymSync){alert('Yawmiyati sync is already running in this tab.');return;}
 window.__ymSync=1;
 /* v11 (28 Dec 2026, after the first real run of v9). What changed: the login is renewed by itself, everything read is kept in this browser so a stopped run continues, every category of every country is read and compared with the main listing, and a list says why it stopped. Only reads Taager: it never presses a request, order or add button. */
-const VERSION=13;
+/* v14 (30 Dec 2026): the short mode "stock" (docs/handoff/STOCK-CONTROL.md): price and stock from the main list only, all countries in a few minutes, repeated by itself. It is never a sync: nothing is added, removed or called missing. */
+const VERSION=14;
 const ADMIN='https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev/admin#taager-link';
 /* A tab in the background gets slow timers; a worker's do not. Where Taager's page forbids one, the ordinary timer is used. */
 let clock=null;const waits={};let waitN=0;
@@ -63,17 +64,18 @@ const saveJob=j=>{try{if(j)localStorage.setItem(JOB,JSON.stringify(j));else loca
 let job=readJob(),list=null,mode='',every=0;
 if(job){const left=job.list.filter(c=>!(job.done&&job.done[c]));if(!left.length||!confirm('The last full read did not finish. Left: '+left.map(c=>NAME[c]).join(', ')+'. OK = continue where it stopped. Cancel = start something else.')){job=null;}else{list=job.list;mode='full';}}
 if(!job){
-const ansM=prompt('Mode: type quick (all prices, stock and categories; product pages of what is new, changed or on offer), full (every product page, about 3 hours, continues after a stop), or test ('+NAME[SMALL]+' completely, first pages of the others, saved as a file only).','quick');
+const ansM=prompt('Mode: type stock (only prices and stock, a few minutes, can repeat by itself), quick (all prices, stock and categories; product pages of what is new, changed or on offer), full (every product page, about 3 hours, continues after a stop), or test ('+NAME[SMALL]+' completely, first pages of the others, saved as a file only).','quick');
 if(ansM===null){end();return;}
-mode=/^\s*full\s*$/i.test(ansM)?'full':/^\s*test\s*$/i.test(ansM)?'test':'quick';
+mode=/^\s*full\s*$/i.test(ansM)?'full':/^\s*stock\s*$/i.test(ansM)?'stock':/^\s*test\s*$/i.test(ansM)?'test':'quick';
 if(mode==='test')list=[SMALL].concat(Object.keys(MK).filter(c=>c!==SMALL));else{
 const ansC=prompt('Which countries? Type all, or codes like sa,ae (this page is '+here+').','all');
 if(ansC===null){end();return;}
 list=/^\s*all\s*$/i.test(ansC)?Object.keys(MK):[...new Set(ansC.toLowerCase().split(/[\s,]+/).filter(c=>MK[c]))];
 if(!list.length){alert('No valid country codes.');end();return;}
-const ansA=prompt('Repeat automatically every how many hours while this tab stays open? 0 = run once.','0');
+const ansA=mode==='stock'?prompt('Repeat automatically every how many minutes while this tab stays open? 0 = run once. Normal day: 240. During a rush: 15.','0'):prompt('Repeat automatically every how many hours while this tab stays open? 0 = run once.','0');
 if(ansA===null){end();return;}
-every=Math.max(0,Math.min(48,parseFloat(ansA)||0));}
+every=Math.max(0,Math.min(48,parseFloat(ansA)||0));
+if(mode==='stock'){every=Math.max(0,Math.min(1440,parseFloat(ansA)||0));every=every?Math.max(10,every)/60:0;}}
 if(mode==='full'){job={list,at:Date.now(),done:{}};saveJob(job);}}
 const ansL=mode!=='test'&&confirm('Send results straight to the Yawmiyati owner page? OK = yes (a window opens; sign in there once and leave it open). Cancel = download a file instead.');
 let admin=null,lastAck=null;
@@ -331,8 +333,30 @@ lastAck=null;
 for(let i=0;i<30&&!lastAck&&!quit;i++){show('Sending to the owner page. Keep it open and signed in, with Live link on.');try{admin.postMessage({type:'ym-taager-sync',file},'https://yawmiyati-storefront-staging.rashid-hamzy.workers.dev');}catch(e){}for(let j=0;j<60&&!lastAck&&!quit;j++)await S(500);}
 if(!lastAck)return {ok:false,text:'not sent: the owner page did not answer (signed in? Live link on?)'};
 return lastAck.ok?{ok:true,text:'yes',said:String(lastAck.message||'').slice(0,300)}:{ok:false,text:'not stored: '+String(lastAck.error||'unknown error').slice(0,600)};};
+/* ---- the short mode: the main list to its last page, nothing else. What it did not reach keeps its older count. */
+const runStock=async(mk,idx)=>{const country=MK[mk],T0=Date.now(),b={market:mk,country,started_at:new Date().toISOString(),stock:[],errors:[]},got=new Set();let ended=false,skips=0;
+head='Prices and stock '+(idx+1)+' of '+list.length+': <b>'+NAME[mk]+'</b><br>';
+for(let page=1;page<=1000&&!stopped;page++){const L=await ask(country,VARIANTS+page+SORT,'en');
+if(!Array.isArray(L)){const st=L&&L.__status;if(st==='stopped')break;if(st===400&&page>1){ended=true;break;}b.errors.push({page,status:st||'not a list'});if((st==='network'||st>=500)&&skips<3){skips++;continue;}break;}
+if(!L.length){ended=true;break;}
+for(const v of L)if(v&&v.sku&&v.financials&&!got.has(v.sku)){got.add(v.sku);b.stock.push({sku:v.sku,stock:v.stockAvailability||null,financials:v.financials});}
+show(got.size+' products (page '+page+')');await S(300);}
+head='';b.finished_at=new Date().toISOString();
+return {b,row:{mk,n:b.stock.length,ok:ended&&!b.errors.length,why:stopped?'stopped':b.errors.length?'page '+b.errors[0].page+' was not read ('+b.errors[0].status+')':'',ms:Date.now()-T0,sent:''}};};
+while(mode==='stock'){
+const out=[],files=[],began=Date.now();
+for(let i=0;i<list.length&&!stopped;i++){const r=await runStock(list[i],i);out.push(r.row);if(!r.b.stock.length)continue;
+const file={source:'taager-stock',version:VERSION,created_at:new Date().toISOString(),mode:'stock',countries:[r.b]};files.push(r.b);
+if(ansL){const d=await deliver(file);r.row.sent=d.ok?(d.said||'yes'):d.text;if(!d.ok)r.row.ok=false;}else r.row.sent='in the file';}
+if(!ansL&&files.length){const all=JSON.stringify({source:'taager-stock',version:VERSION,created_at:new Date().toISOString(),mode:'stock',countries:files});dl.style.display='inline-block';dl.onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([all],{type:'application/json'}));a.download='taager-stock-'+new Date().toISOString().slice(0,16).replace(/[:T]/g,'-')+'.json';document.body.appendChild(a);a.click();a.remove();};}
+const good2=!stopped&&out.length===list.length&&out.every(r=>r.ok);
+show('<b id="ym-state" style="color:'+(good2?'#1f6f63':'#c0392b')+'">'+(stopped?'Stopped. ':'Finished in '+dur(Date.now()-began)+'. ')+(good2?'Prices and stock are read.':'Not every list was read to its end; what was read counts.')+'</b><div id="ym-stock">'+out.map(r=>'<div data-mk="'+r.mk+'" data-ok="'+(r.ok?1:0)+'" style="margin-top:4px;color:'+(r.ok?'#111':'#c0392b')+'"><b>'+NAME[r.mk]+':</b> '+r.n+' products'+(r.why?', '+esc(r.why):'')+'. '+esc(r.sent)+'</div>').join('')+'</div>'+(ansL?'':'<div style="margin-top:6px">Press Download file, then upload it on the owner page.</div>')+'<div style="margin-top:6px;font-size:12px">This is not a full sync: run quick or full once a day as before.</div>');
+if(stopped||!every)break;
+const nextAt=began+every*3600000;txt.insertAdjacentHTML('beforeend','<br>Next run at '+new Date(Math.max(nextAt,Date.now()+60000)).toLocaleTimeString()+'. Keep this tab open.');
+do{await S(15000);}while(!stopped&&Date.now()<nextAt);
+if(stopped)break;}
 let rows=[];
-do{
+if(mode!=='stock')do{
 stopped=false;master={source:'taager-merchant-sync',version:VERSION,created_at:new Date().toISOString(),mode,countries:[],sections:{},categories:{},places:{},pages:{},fields:{}};rows=[];const said=[],unsent=[];
 for(let i=0;i<list.length&&!stopped;i++){const mk=list[i],was=job&&job.done&&job.done[mk];
 if(was&&ansL){rows.push(Object.assign({},was,{sent:'yes, '+new Date(was.at).toLocaleTimeString()}));continue;}

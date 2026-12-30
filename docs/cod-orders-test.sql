@@ -28,7 +28,7 @@ begin
  -- Inside this transaction only (rolled back below).
  -- On the real database ordering may open only when Taager's offers are confirmed: confirmed here, inside the test only.
  update public.taager_offer_trust set state = 'confirmed' where store_code = 'sa';
- update public.stores set catalog_release_enabled = true, checkout_enabled = true where code = 'sa';
+ update public.stock_rules set enabled = true where store_code in ('sa'); insert into public.stock_counts(store_code, sku, pieces, likely, read_at) values ('sa', 'X1', 1000, 1000, now()); update public.stores set catalog_release_enabled = true, checkout_enabled = true where code = 'sa';
  res := public.order_begin('sa', e1, ph, null, bh, null, q, '{"source":"instagram","campaign":"c1","phone":"must-not-be-kept"}');
  if res->>'action' <> 'allow' or res->>'order_number' !~ '^SA-[1-9][0-9]{6}$' or (res->>'existing')::boolean then raise exception 'first order: %', res; end if;
  if (select source ? 'phone' from public.store_orders where order_number = res->>'order_number') then raise exception 'personal key kept in source'; end if;

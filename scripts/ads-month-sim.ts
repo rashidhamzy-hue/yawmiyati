@@ -124,7 +124,7 @@ const waiting = (re: RegExp) => [...chat.values()].filter((m) => re.test(m.text)
 
 // ---- the stores: made-up products, prices in dollars
 const [{ user_id: OWNER }] = await sql("select user_id from public.dashboard_members where store_code = 'om' limit 1") as [Row]; await sql("insert into public.dashboard_members(user_id, store_code) select $1::uuid, st.code from public.stores st on conflict do nothing", [OWNER]);
-await sql("update public.stores set catalog_release_enabled = true, checkout_enabled = code in ('sa', 'iq')"); await sql("update public.owner_channel set tg_user = 7001, tg_chat = 7001, linked_at = now(), linked_by = $1::uuid, checks_at = '2099-01-01'", [OWNER]);
+await sql("update public.stock_rules set enabled = true where store_code in ('sa', 'iq')"); await sql("update public.stores set catalog_release_enabled = true, checkout_enabled = code in ('sa', 'iq')"); await sql("update public.owner_channel set tg_user = 7001, tg_chat = 7001, linked_at = now(), linked_by = $1::uuid, checks_at = '2099-01-01'", [OWNER]);
 const PRICE = { sa: 3.75, iq: 1310 } as Record<string, number>, REAL = { sa: 3.75, iq: 1515 } as Record<string, number>, DIG = { sa: 100, iq: 1000 } as Record<string, number>;
 type P = { key: string; store: "sa" | "iq"; name: string; price: number; cost: number; per: number; refuse: number; taager: number; stock?: string; market?: number; score: number };
 // `per`: one order for each so many dollars of ads; `refuse`: the share refused at the door. Dollars at the rate that sets prices.

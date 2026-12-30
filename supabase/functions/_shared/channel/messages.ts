@@ -2,6 +2,7 @@
 // of the database (store, number, products, amount): no name, phone or address is in it.
 import { type SyncCheck, syncWords } from "../owner/in-sync.ts";
 import { type CaseCard, caseAfter, caseMessage, caseNo } from "./cases.ts";
+import { runsOut, type RushProduct, taagerProduct, type Unfilled, unfilledMessage } from "./stock-words.ts";
 import { stopWhy } from "./stop-words.ts";
 import { BRAND_ORIGIN } from "../brand.ts";
 import { STORE_TITLE } from "../owner/analytics.ts";
@@ -45,7 +46,7 @@ const title = (head: string, c: Card): string => `<b>${head}</b>\n${store(c.stor
 
 const HIDDEN: Record<string, [string, string?]> = {
   out_of_stock: ["out of stock at Taager"], missing_from_catalogue: ["no longer in Taager's list"], stale_sync: ["missing from the last Taager syncs", "Run the Taager sync for this store."], few_left_old_sync: ["nearly out, and the sync is late", "Run the Taager sync."],
-  paused: ["taken off sale by us"], margin_below_floor: ["Taager's price went up and the profit is too low"], below_supplier_cost: ["Taager's price went up over ours"], no_supplier_cost: ["Taager shows no cost"], price_mismatch: ["the price is being updated"], unpublished: ["not published"], under_supplier_minimum: ["no price of ours fits Taager's new limits"], over_supplier_maximum: ["no price of ours fits Taager's new limits"], margin_below_share: ["Taager's price went up and the profit is too low"], bundle_contents_changed: ["Taager changed what is in the box", "Tell Claude: a page needs correcting."], removed: ["removed from the store"], picture_not_approved: ["its first picture was never approved", "Tell Claude: a picture needs a look."],
+  stock_closed: ["sold out for now: our own orders and the safety stock use what Taager had left", "Run the stock sync (Taager Sync, type stock)."], paused: ["taken off sale by us"], margin_below_floor: ["Taager's price went up and the profit is too low"], below_supplier_cost: ["Taager's price went up over ours"], no_supplier_cost: ["Taager shows no cost"], price_mismatch: ["the price is being updated"], unpublished: ["not published"], under_supplier_minimum: ["no price of ours fits Taager's new limits"], over_supplier_maximum: ["no price of ours fits Taager's new limits"], margin_below_share: ["Taager's price went up and the profit is too low"], bundle_contents_changed: ["Taager changed what is in the box", "Tell Claude: a page needs correcting."], removed: ["removed from the store"], picture_not_approved: ["its first picture was never approved", "Tell Claude: a picture needs a look."],
 };
 const hiddenWhy = (r: string) => HIDDEN[r]?.[0] ?? r.replace(/_/g, " ");
 type Problem = { store: string; why?: string; hours_left?: number; products?: number; steps?: string[] };
@@ -86,6 +87,12 @@ export function render(i: Item): Out {
       const why = Object.entries((p["why"] ?? {}) as Record<string, number>).sort((a, b) => b[1] - a[1]), fix = why[0] && HIDDEN[why[0][0]]?.[1];
       return { text: [`<b>${store(p["store"])} lost ${many(Number(p["lost"]), "product")}</b>`, `It showed ${Number(p["was"]).toLocaleString("en-US")}, now ${Number(p["now"]).toLocaleString("en-US")}, ${p["after_sync"] ? "after the last Taager sync" : "since the last check"}.`, "", "Likely reason:", ...why.slice(0, 3).map(([r, n]) => `${n.toLocaleString("en-US")} ${esc(hiddenWhy(r))}`), "", fix ?? "If this looks wrong, tell Claude."].join("\n") };
     }
+    case "stock_rush": { const rows = (p["products"] ?? []) as RushProduct[], s = String(i.store ?? "");
+      return { text: [`<b>Selling fast in ${store(s)}</b>`, ...rows.slice(0, 5).flatMap((r) => ["", `<b>${esc(r.title)}</b>`, `${many(r.today, "order")} today${r.ads ? ", with an ad running" : ", no ad running"}`,
+          r.unknown ? `Taager shows no number here. ${r.left > 0 ? `${many(r.left, "more piece")} allowed until the next sync.` : "Closed until the next sync."}` : `${many(r.left, "piece")} left for us, ${runsOut(r)}`, ...(r.taager_id ? [taagerProduct(s, r.taager_id)] : [])]),
+        ...(rows.length > 5 ? ["", `and ${rows.length - 5} more, in ${ADMIN}`] : []), "", "<b>What to do</b>", "1. Run the stock sync now: Taager Sync, type stock, repeat every 15 minutes.", "2. Ask Taager to lock pieces for you, then write the number in the Stock block of " + ADMIN + ".", "", "It closes by itself before we sell more than we can expect to get."].join("\n") }; }
+    case "stock_unfilled": { const u = p as unknown as Unfilled;
+      return { text: [`<b>Taager cannot fill order ${esc(u.order)}</b>`, `${store(u.store)}: ${esc((u.products ?? []).join(", "))}`, "The product is closed until a sync shows enough stock.", "", u.similar ? `In stock and ${u.close ? "close to it" : "from the same section"}: ${esc(u.similar.title)}` : "No similar product is in stock.", "", "Message for the customer, ready to copy. Nothing was sent:", `<pre>${esc(unfilledMessage(u))}</pre>`].join("\n") }; }
     case "checks_failed": return { text: "<b>My checks could not run</b>\nOrders and messages still reach you. Tell Claude today." };
     case "ads_note": return { text: [`<b>${esc(p["title"])}</b>`, ...(i.store ? [store(i.store)] : []), ...((p["lines"] ?? []) as string[]).map(esc)].join("\n") };
     case "ads_stopped": { const rows = (p["rows"] ?? []) as { store: string; title: string; channel: string; why: string }[], one = rows.length > 1 && rows.every((r) => r.why === rows[0]!.why);

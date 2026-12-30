@@ -31,7 +31,7 @@ begin
  update public.taager_offer_trust set state = 'confirmed' where store_code in ('sa', 'iq');
  -- The real store has had a full Taager sync, and what it did not bring counts as gone: set aside here, inside the test only.
  update public.taager_sync_batches set is_full = false where market in ('sa', 'iq');
- update public.stores set checkout_enabled = true, catalog_release_enabled = true where code in ('sa', 'iq');
+ update public.stock_rules set enabled = true where store_code in ('sa', 'iq'); update public.stores set checkout_enabled = true, catalog_release_enabled = true where code in ('sa', 'iq');
 
  -- 3. A real order over the free amount: the same products and cost earn exactly one delivery fee less than when the shopper pays it.
  perform public.order_tracking_upsert('sa', jsonb_build_array(

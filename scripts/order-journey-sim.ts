@@ -50,6 +50,8 @@ const MK: Market[] = ["sa", "ae", "om", "eg", "iq"], A = "11111111-1111-4111-811
 const UNIT: Record<Market, number> = { sa: 100, ae: 100, om: 10, eg: 1000, iq: 20000 }, FREE: Record<Market, number> = { sa: 23900, ae: 15900, om: 24900, eg: 99900, iq: 59000 * 1000 }, FEE: Record<Market, number> = { sa: 2800, ae: 1900, om: 3000, eg: 10500, iq: 7000 * 1000 };
 const row = (m: Market, id: string, slug: string, units: number) => ({ listing_id: id, slug, sku: "PRETEND-" + slug, list_price_minor: units * UNIT[m], sale_price_minor: null, quantity_offers: [] });
 const rows = (m: Market) => [row(m, A, "a", 90), row(m, B, "b", 70), row(m, C, "c", 40)];
+// An open store has stock control on (20270109090000): the pretend products have plenty at Taager.
+await sql("update public.stock_rules set enabled = true where true"); await sql("insert into public.stock_counts(store_code, sku, pieces, likely, read_at) select st.code, 'PRETEND-' || k, 1000, 1000, now() from public.stores st, unnest(array['a', 'b', 'c']) k");
 await sql("update public.stores set catalog_release_enabled = true, checkout_enabled = true");
 await sql("update public.order_safety_rules set value = low");
 const [{ user_id: OWNER }] = await sql("select user_id from public.dashboard_members limit 1") as [{ user_id: string }];

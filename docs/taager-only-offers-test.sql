@@ -77,6 +77,7 @@ begin
  perform public.taager_offer_trust_set('ae', 'second_product', 'listed', 'made-up: back');
 
  -- Ordering: closed while a kind in use is only listed; watching each kind opens it, and the offers stay.
+ update public.stock_rules set enabled = true where store_code = 'ae';
  begin update public.stores set checkout_enabled = true where code = 'ae'; raise exception 'opened with unconfirmed offers';
  exception when sqlstate '22023' then if sqlerrm <> 'taager_offers_not_confirmed: ' || (case when had ? 'bundle' then 'bundle, ' else '' end) || 'quantity, sale, second_product' then raise; end if; end;
  perform public.taager_offer_watch('ae', k) from unnest(array['quantity', 'sale', 'second_product'] || (case when had ? 'bundle' then array['bundle'] else '{}'::text[] end)) k;

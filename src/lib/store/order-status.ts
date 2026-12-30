@@ -15,7 +15,9 @@ import type {OrderStatusChange} from "@/lib/analytics/meta-order-status";
  */
 export const PUBLIC_STATUSES=["placed","confirmed","shipped","delivered","cancelled","refused","returned","unreachable","lost"] as const;
 export type PublicStatus=typeof PUBLIC_STATUSES[number];
-export type OrderStatusAnswer={order_number:string;status:PublicStatus;steps:{status:PublicStatus;at:string}[]};
+export type OrderStatusAnswer={order_number:string;status:PublicStatus;steps:{status:PublicStatus;at:string}[];
+ /** Taager could not fill it (stock control, with the owner's switch on), with a product in stock close to it when there is one. */
+ unfilled?:{similar:{slug:string;title:string;close:boolean}|null}};
 
 const ORDER_NUMBER=/^(?:SA|AE|OM|EG|IQ)-\d{7}$/,UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const rec=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
@@ -30,7 +32,8 @@ export function parseOrderStatus(data:unknown,market:MarketCode,orderNumber:stri
   if(!rec(s)||!isStatus(s["status"])||typeof s["at"]!=="string"||Number.isNaN(Date.parse(s["at"])))return null;
   if(!steps.some(x=>x.status===s["status"]))steps.push({status:s["status"],at:s["at"]});
  }
- return steps[0]?.status==="placed"?{order_number:orderNumber,status:data["status"],steps}:null;
+ const near=data["similar"],similar=rec(near)&&typeof near["slug"]==="string"&&/^[^/?#\\]{1,200}$/.test(near["slug"])&&typeof near["title"]==="string"&&near["title"].trim()?{slug:near["slug"],title:near["title"].trim().slice(0,300),close:near["close"]===true}:null;
+ return steps[0]?.status==="placed"?{order_number:orderNumber,status:data["status"],steps,...(data["unfilled"]===true&&data["status"]==="cancelled"?{unfilled:{similar}}:{})}:null;
 }
 
 const KEYS="ym.order.keys",KEEP=10;

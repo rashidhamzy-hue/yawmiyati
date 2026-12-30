@@ -53,7 +53,7 @@ begin
  delete from public.owner_channel_outbox where true;
 
  -- A held order: asks first, works once, tells the order site, writes who and when.
- update public.stores set checkout_enabled = true where code = 'om'; t := noon + interval '2 hours';
+ update public.stock_rules set enabled = true where store_code in ('om'); update public.stores set checkout_enabled = true where code = 'om'; t := noon + interval '2 hours';
  insert into public.woo_site_checks(store_code, checked_at, ok, site_skus, required, missing, hidden, back, refused, hooks) values ('om', now(), true, 1, 1, '{}', 0, 0, false, '{"ok":true,"active":1}') on conflict (store_code) do update set refused = false, hooks = excluded.hooks;
  insert into public.store_orders(store_code, order_number, event_id, status, gate_action, gate_reasons, subtotal_minor, delivery_minor, total_minor, items, phone_hash, basket_hash, connector_order_id, created_at)
  select 'om', 'OM-' || (2000000 + g), gen_random_uuid(), 'sent', 'hold', '{duplicate_order}', 10000, 2000, 12000, '[]', h, h, 9000 + g, t from generate_series(1, 3) g;

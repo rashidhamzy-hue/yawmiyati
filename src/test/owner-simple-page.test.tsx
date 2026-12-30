@@ -53,8 +53,8 @@ describe("the owner's short page (/admin)", () => {
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(6);
     expect(within(table).getAllByText("290")).toHaveLength(5);
-    // Before launch only the store's status is read: one call per store, one store after another.
-    expect(calls.map((c) => c.fn + (c.body.p_store ? ":" + c.body.p_store : ""))).toEqual(["owner_desk", ...STORES.map((m) => "owner_home:" + m), "owner_sync_state"]);
+    // Before launch only the store's status is read: one call per store, one store after another. The stock block is one read for all five.
+    expect(calls.map((c) => c.fn + (c.body.p_store ? ":" + c.body.p_store : ""))).toEqual(["owner_stock_block", "owner_desk", ...STORES.map((m) => "owner_home:" + m), "owner_sync_state"]);
     // Before the first comparison (or before the database update) the page claims nothing.
     expect(document.querySelector("[data-in-sync]")).toBeNull();
     expect(document.body.textContent).not.toMatch(/Approve|Reject|budget|Retire|Store check|brain/i);
@@ -132,7 +132,14 @@ describe("the owner's short page (/admin)", () => {
     answer = () => Response.json({ message: "taager_not_listening" }, { status: 400 });
     await waitFor(() => expect(start).toBeEnabled()); fireEvent.click(start);
     await screen.findByText(/Taager is not linked to this store's order site/);
-    expect(calls.filter((c) => c.fn === "brain_set_checkout").map((c) => c.body)).toEqual(Array(2).fill({ p_store: "eg", p_enabled: true }));
+    // Stock control is off in this store: the database refuses, and the page says what to do first.
+    answer = () => Response.json({ message: "stock_control_off" }, { status: 400 });
+    await waitFor(() => expect(start).toBeEnabled()); fireEvent.click(start);
+    await screen.findByText("Ordering was not started: stock control is off in this store. Switch it on under Stock control first, then start ordering.");
+    answer = () => Response.json({ message: "taager_offers_not_confirmed: quantity, sale" }, { status: 400 });
+    await waitFor(() => expect(start).toBeEnabled()); fireEvent.click(start);
+    await screen.findByText(/Taager's offers in this store are not confirmed by a test order yet/);
+    expect(calls.filter((c) => c.fn === "brain_set_checkout").map((c) => c.body)).toEqual(Array(4).fill({ p_store: "eg", p_enabled: true }));
   });
 
   it("the Live link is on from the start and imports a mocked Taager tab's sync for all five countries, with the acknowledgement", async () => {

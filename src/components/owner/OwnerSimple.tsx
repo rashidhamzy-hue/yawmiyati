@@ -8,6 +8,7 @@ import type { MarketCode } from "@/lib/store/markets";
 import { ownerPagesClient } from "@/lib/store/owner-pages-client";
 import { OwnerAlert, orderingQuestion, orderingRefused } from "@/components/owner/OwnerSwitches";
 import { DeskCases, DeskFigures, DeskMoreLists, useDesk } from "@/components/owner/OwnerDesk";
+import { OwnerStock, OwnerStockSettings } from "./OwnerStock";
 import { OwnerTelegram } from "@/components/owner/OwnerTelegram";
 import { OwnerAds, OwnerRates } from "@/components/owner/OwnerAds";
 import { OwnerTracking } from "@/components/owner/OwnerTracking";
@@ -144,6 +145,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       <DeskFigures desk={desk} />
     </section></Part>
     <Part><DeskCases desk={desk} pages={pages} reload={readDesk} /></Part>
+    <Part><OwnerStock pages={pages} /></Part>
 
     <Part><section aria-labelledby="your-stores" className={card}>
       <div className="flex items-center justify-between gap-3"><h2 id="your-stores" className={heading}>Your stores</h2>
@@ -204,6 +206,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
         </li>; })}</ul>
       {settingsOpen && <OwnerTelegram pages={pages} />}
       {settingsOpen && <OwnerAlert pages={pages} />}
+      {settingsOpen && <OwnerStockSettings pages={pages} />}
       {settingsOpen && <OwnerOrderSafety pages={pages} />}
       {settingsOpen && <OwnerAds pages={pages} />}
       {settingsOpen && <OwnerTracking pages={pages} />}
