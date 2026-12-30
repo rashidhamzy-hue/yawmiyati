@@ -1,4 +1,4 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 29 Dec 2026, session 24)
+# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 30 Dec 2026, session 25)
 
 Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
 `yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
@@ -37,12 +37,12 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Product growth | Session mode on the owner's Max plan (`docs/handoff/SESSION-MODE.md`). Scheduled task "Yawmiyati daily product wave" (13:47 Beirut) is **OFF during the session 16 fill** (`docs/handoff/SESSION-16.md`); the fill switches it back on when every store is decided. It switches itself off when a nightly check fails |
 | Assistant's paid answers | OFF (it answers from the store's published facts) |
 | WhatsApp | No number, and none will be added (owner, 27 Dec 2026): no customer text may promise one. The helper and the message form are the support |
-| Owner's Telegram bot, customer message form | Built, OFF until the steps in `docs/handoff/OWNER-CHANNEL-2026-12-27.md` are done; free questions and the e-mail copy stay OFF after that |
+| Owner's Telegram bot, customer message form | ON since 29 Dec 2026 (`docs/handoff/OWNER-CHANNEL-2026-12-27.md`); free questions and the e-mail copy stay OFF |
 | Ads and free posts | Built, OFF, every amount empty (empty = no spending). `docs/handoff/ADS-SOCIAL-2026-12-28.md` |
 | Prices with delivery inside («شامل التوصيل») | OFF in every store: `supabase/functions/_shared/pricing/switch.ts`, rules and checklist in `docs/handoff/PRICING-V2.md` (owner, 26 Dec 2026) |
 | Taager discounts ("proven" switch) | OFF; from the 2 January change it decides re-pricing only |
 | Only Taager's offers | LIVE since 29 Dec 2026 (`docs/handoff/TAAGER-ONLY-OFFERS-2027-01-02.md`). NOT applied, and never without the owner's yes: the three files in `docs/handoff/after-2027-01-02/` |
-| Support cases, returns, refunds, the owner's desk | Merged 29 Dec 2026 (`docs/handoff/SUPPORT-2026-12-28.md`, section 6). The customer form decides whether the helper opens a case; the e-mail copy stays OFF |
+| Support cases, returns, refunds, the owner's desk | Merged 29 Dec 2026 (`docs/handoff/SUPPORT-2026-12-28.md`, section 6). The customer form is on, so the helper opens real cases; the e-mail copy stays OFF |
 | Smart pricing (built 28 Dec 2026) | OFF in every store (`store_smart_pricing`), migration `20270104090000` applied 29 Dec. Not written yet, so it must stay off: hiding a product the rule cannot price, the cart's choice (`closeTheGap`), the two controls in `/admin` (`docs/handoff/SMART-PRICING.md`, section 5) |
 | One-step order: form on the product page, thank-you steps, rating (28 Dec 2026) | OFF in every store: `ONE_STEP_ORDER` in `src/lib/store/one-step-order.ts`; `docs/handoff/ONE-STEP-ORDER.md` |
 | Tracking: TikTok, Google Analytics, three product feeds, order source, daily check, table by source | Built, OFF, eight switches in Settings → Measuring (TikTok also needs `ADS_LIVE`). `docs/handoff/TRACKING.md` |
@@ -52,7 +52,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 To resume the paid API when the owner says so: jobs 4, 8, 9 on; `brain_settings.daily_budget_microusd` back to $10 per
 store; `brain_budget.monthly_limit_microusd` to $60.
 
-- **Order of work (owner, 29 Dec 2026)**: first the merges (`docs/handoff/SESSION-24.md`, section 6), then lighter product builds, then the new products with "Taager add all". Iraq's dollar rate (1,515) must be decided before any ads in Iraq.
+- **Order of work (owner, 29 Dec 2026)**: the merges are done (`docs/handoff/SESSION-25.md`); next lighter product builds, then the new products with "Taager add all". Iraq's dollar rate (1,515) must be decided before any ads in Iraq.
 
 ## 3. Rules that hold
 
@@ -209,7 +209,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   (a Claude session cannot write to the database directly). A migration that code depends on is applied before that
   code runs; a scheduled job is switched on only after its code is deployed.
 - The nightly loop is two calls a store, 150 seconds each: prices, offers, audit and brief (`runDaily`), then the store's checks (`runDailyChecks`), which wait for the store's rebuild and add their
-  lines to the same health record; until they are back it is red. Heavy reads go through `store_read_once` (`_shared/learn/read-once.ts`). An API answer that lists rows stops at 1,000: read one jsonb value or filter. Never run Lighthouse, a live check or a Staging SQL test beside a nightly run or a rerun: every read then takes twice as long.
+  lines to the same health record; until they are back it is red. Heavy reads go through `store_read_once` (`_shared/learn/read-once.ts`). The checks' heavy reads run one after the other. An API answer that lists rows stops at 1,000: read one jsonb value or filter. Never run Lighthouse, a live check or a Staging SQL test beside a nightly run or a rerun: every read then takes twice as long.
 - Supabase refuses an UPDATE or DELETE without WHERE on every API connection. The practice copy does too (`scripts/local-db/safeupdate.c`), `scripts/check-function-where.py`
   finds them in any function, and what only happens on an API connection is proven on the real database with Staging SQL, kind `proof` (a `*_proof` function that undoes itself).
 - A new table or function is closed to visitors in its own migration; `docs/access-closed-test.sql` calls every owner function as a stranger and must pass.
@@ -257,7 +257,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Brain: selection, pricing, writer, offers | `supabase/functions/_shared/brain/` |
 | Nightly loop, scorecards, order-site check | `supabase/functions/_shared/learn/` |
 | Orders (off) | `supabase/functions/_shared/order/`, `yawmiyati-order` |
-| Order safety: signs, held orders, robot check (off), refused orders, `order_ad_stops(store)` (27 Dec 2026) | `docs/handoff/ORDER-SAFETY-2026-12-27.md`; exact limits only in the database (`order_safety_rules`), never in this public repository; `scripts/order-safety-sim.ts` (147 cases) after any change to ordering |
+| Order safety: signs, held orders, robot check (on since 29 Dec), refused orders, `order_ad_stops(store)` (27 Dec 2026) | `docs/handoff/ORDER-SAFETY-2026-12-27.md`; exact limits only in the database (`order_safety_rules`), never in this public repository; `scripts/order-safety-sim.ts` (147 cases) after any change to ordering |
 | Owner page `/admin` (one short screen, 26 Dec 2026) | `src/routes/admin.tsx`, `src/components/owner/OwnerSimple.tsx`, `src/lib/store/owner-simple.ts`, checked by `scripts/admin-simple-qa.cjs`; log `docs/handoff/ADMIN-2026-12-26.md` |
 | Owner pages `/admin/analytics` and `/admin/products` (27 Dec 2026) | `src/components/owner/Owner{Analytics,Products,Shell,Switches}.tsx`, server code `supabase/functions/_shared/owner/` and `yawmiyati-owner` (deployed by hand: workflow "Deploy owner pages function"), migration `20261231090000`, checked by `scripts/owner-pages-qa.cjs`; log `docs/handoff/ADMIN-PAGES-2026-12-27.md` |
 | Owner's Telegram bot and customer messages (27 Dec 2026) | `supabase/functions/_shared/channel/`, `yawmiyati-telegram`, `yawmiyati-message` (deployed by hand: workflow "Deploy owner channel functions"), migration `20261231110000`, `OwnerTelegram.tsx`, `CustomerMessageForm.tsx`, `message-copy.ts`; tested by `scripts/owner-channel-sim.ts`, pictures by `scripts/owner-channel-shots.cjs`; a new approval = one row in `owner_action_types` |
@@ -281,8 +281,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Assistant (free answers, page facts) | `src/lib/store/{shop-assistant,assistant-page}.ts` |
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
-| SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database` |
-| Latest session handoffs | **`docs/handoff/SESSION-24.md`** (833 live, first full sync, everything still open), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
+| SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database`; before one goes to the real database, run it on a practice copy made like the live store (`scripts/local-db/like-live.sql`) |
+| Latest session handoffs | **`docs/handoff/SESSION-25.md`** (the six pieces on main, everything still open), `SESSION-24.md` (833 live, first full sync), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
 | Orders by product (owner report) | `brain_order_report(store, days)`, `/admin` → "Orders by product" |
 | Ads: Pixel and Conversions API | `src/lib/analytics/`; the Pixel ID is public, the access token (`META_CAPI_TOKEN`) is a Cloudflare secret, never in the repo |
 | Section page sort, on-offer filter, paging | `src/lib/store/section-browse.ts`, `src/components/store/ApprovedCategoryProductGrid.tsx` |
