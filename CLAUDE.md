@@ -53,7 +53,6 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 To resume the paid API when the owner says so: jobs 4, 8, 9 on; `brain_settings.daily_budget_microusd` back to $10 per
 store; `brain_budget.monthly_limit_microusd` to $60.
 
-- **Known fault (30 Dec 2026, not repaired)**: `/api/public/*` answers an empty 503 in bursts since 29 Dec; browsers fall back to the database. `SESSION-27.md`, section 4.
 - **Order of work (owner, 29 Dec 2026)**: the merges are done (`docs/handoff/SESSION-25.md`); next lighter product builds, then the new products with "Taager add all". Iraq's dollar rate (1,515) must be decided before any ads in Iraq.
 
 ## 3. Rules that hold
@@ -223,6 +222,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   `brain_retire_listing(store, listings[], reason)`.
 - After every storefront deploy: workflow "Staging storefront QA (live)", then the Lighthouse staging audit.
   Unit tests cannot reach the network; fixtures passing is not proof of a working store.
+- Server code never keeps a promise where another request can reach it: on Cloudflare it dies with the request that made it (empty 503s, 29-30 Dec 2026). Share finished values with `sharedRead` (`src/lib/shared-read.ts`); `shared-read.test.ts` and `scripts/edge-leave-test.mjs` check it.
 - Code that runs in the Workers runtime never passes `redirect` or `cache` to `fetch` (use `workerSafeFetch`).
 - `bun run build` before `bun run test` (the route tree is generated). Do not edit `src/routeTree.gen.ts`.
 - Search and "similar products" are measured: `src/test/search-relevance.test.ts` (132 queries on real Saudi titles,

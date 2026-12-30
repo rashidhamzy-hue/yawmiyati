@@ -37,14 +37,25 @@ The Saudi, Oman, Egypt and Iraq rebuilds ran beside the live check of this sessi
 
 Live check (`staging-qa`): 180 of 182 right; the two others are section 4. Speed audit: ran, no failure.
 
-## 4. Found on the way, older than this session: the website's reads sometimes answer 503
+## 4. Found on the way and repaired: the website's reads answered an empty 503 in bursts
 
-- `/api/public/offers`, `daily` and `product` answer an empty 503 in 10 to 30 ms, in bursts: at 09:03 UTC Iraq 36 of 40, UAE 24 of 40, Oman and Egypt none.
-- **Not from stock control.** The builds of 08:08 and 08:16 UTC, before the merge, fail in the same way under the same traffic (149 of 344, 15 and 8 of about 450). The builds of 27 and 28 December did not fail. The database answered 200 to every read it got.
-- It comes after visitors leave while a page loads. An empty 503 is what `src/server.ts` answers when `handlePublicRead` throws. Suspected, not proven: `versionFlights` in `public-edge.server.ts` (one version read shared by several requests), which Cloudflare does not allow once the first request is gone. The local simulator did not show it.
-- A visitor's browser tries again and then reads the database itself (`public-read.ts`), so pages fill, but slower and with more load on the database.
-- Test: the previews of old builds are open at `<first 8 letters of the version>-yawmiyati-storefront-staging.rashid-hamzy.workers.dev`; ask for offers of `iq` and `ae` for 100 seconds with some requests cut off after 0.1 s.
-- **Not repaired: it waits for the owner's yes.** To do before ads.
+- **Cause, proven.** On Cloudflare a promise belongs to the request that made it. Since 29 Dec (pull request 833) `versionFlights` gave one visitor's unfinished read to the others. Once that request ended, every later read of that store in that copy of the Worker threw "This promise was created by a request that has since ended", and `src/server.ts` answered an empty 503. A visitor who leaves makes it likely, but it is enough that the first request is finished before the others.
+- **Not from stock control**: the builds before that merge failed the same way, the builds of 27 and 28 December did not.
+- **Repair** (`src/lib/shared-read.ts`): only finished values are shared, in all five server places that had the pattern (store version, first page's reads, whole catalogue, health address, measuring switches). An unexpected error in a public read goes to Sentry (tag `public_read`, at most once in 30 seconds per kind and isolate) and is answered from the last good copy; a product page still never shows an older version than the lists. Without a copy the 503 says so.
+
+| Preview builds, 30 Dec | Before | After |
+|---|---|---|
+| Every third request cut off after 0.1 s, 2,700 requests, five stores | 169 and 177 empty 503 (two runs) | 0 and 0 |
+| Nobody cut off, 1,800 requests | 1,075 empty 503 | 0 |
+| Database reads per 100 answered requests (version + data, database's own log) | 19.3 | 15.8 |
+| The same per 100 requests, the failed ones counted too | 7.8 | 15.8 |
+
+The last line is lower before only because failed requests asked nothing; a real browser then asked the database itself.
+
+- **Tests**: `src/test/shared-read.test.ts`; `scripts/edge-leave-test.mjs` runs the real code in Cloudflare's own runtime in the check `verify` (before: 2,980 of 3,000 failed; after: 0).
+- **Undo**: revert the pull request.
+- A preview of a branch: Cloudflare's build rule for the other branches with `npx wrangler versions upload` (never `deploy`). It was made for this test and deleted after it.
+- Seen, not explained: some copies of the Worker ask the database although a stored copy is only minutes old. It was so before the repair too.
 
 ## 5. Undo
 
