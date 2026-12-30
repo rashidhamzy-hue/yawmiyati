@@ -25,7 +25,8 @@ import { proposeOffers, type OfferListing, type OfferTrust } from "../brain/offe
 import { rankBundles, type BundleInput } from "../brain/taager-bundles.ts";
 import { EMPTY_COUNTS, productVerdict, type ProductCounts } from "./scorecard.ts";
 import { buildBrief, type Brief, type BriefInput, type BriefProduct, type DailyOffersBrief } from "./brief.ts";
-import { seasonalPlans } from "./seasonal.ts";
+import { onTheseDays, seasonalPlans } from "./seasonal.ts";
+import { parseCalendar } from "../calendar.ts";
 import { loadMarket, MARKET_FACTS_UNREADABLE, rulesBrief } from "../brain/taager-facts.ts";
 import { refreshStaleResearch } from "./research-refresh.ts";
 import { refreshResellerPrices } from "./reseller-prices.ts";
@@ -441,6 +442,8 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
   const toBrief = (w: Window): BriefProduct => { const l = byId.get(w.listing_id); return { ...w, has_video: l?.has_video ?? false, image: l?.image ?? null }; };
   const onStore: Record<string, number> = {};
   for (const l of listings) if (l.hidden_reason === null && l.category) onStore[l.category] = (onStore[l.category] ?? 0) + 1;
+  // Before its database update, or when it cannot be read: the list on file.
+  const days = parseCalendar(await d.db.select("calendar_dates", "select=key,starts,ends,expected,closed,says").catch(() => null));
   const brief = buildBrief({
     market: d.market, m, day: today, window_days: WINDOW_DAYS, planningDeliveryBps: planning, products: win.map(toBrief), yesterday: day1.map(toBrief), sources: [...merged.values()],
     orders: { placed: orderRows.length, delivered: n("delivered"), refused: n("refused"), returned: n("returned"), unreachable: n("unreachable"), cancelled: n("cancelled"), open: n("placed") + n("confirmed") + n("shipped"),
@@ -448,7 +451,7 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     sync: { last_sync_at: lastSync, max_age_hours: settings.stock_max_age_hours, orders_connected: ordersConnected, analytics_connected: !!d.posthog && steps.analytics === "ok", order_sync_error: orderError },
     reprice: repriceOut, paused_today: pausedToday, add, search_gaps: searchGaps, offers_waiting: offersWaiting,
     taager_rules: rulesBrief(d.market, pageFacts, new Date(now - 7 * 86_400_000).toISOString()),
-    seasonal: seasonalPlans(now, d.market, onStore), spend_today_usd: Math.round(spent / 1e4) / 100, daily_cap_usd: Math.round(settings.daily_budget_microusd / 1e4) / 100, notes,
+    seasonal: seasonalPlans(now, d.market, onStore, onTheseDays(days)), spend_today_usd: Math.round(spent / 1e4) / 100, daily_cap_usd: Math.round(settings.daily_budget_microusd / 1e4) / 100, notes,
   });
   brief.daily_offers = dailyOffers;
   const proposals = [

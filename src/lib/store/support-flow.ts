@@ -1,4 +1,5 @@
 import {assistantCopy} from "./assistant-copy";
+import {closedDays} from "./calendar";
 import {chromeCopy} from "./chrome-copy";
 import {customerServiceCopy} from "./customer-service-copy";
 import {normalizePhone,phoneExample,toLatinDigits} from "./cod-checkout";
@@ -262,7 +263,7 @@ export async function supportAnswer(typed:string,meant:string,market:MarketCode,
  async function decide(first:string|null=null):Promise<SupportReply>{
   const s=talk.status!,t=talk.topic,arrived=s==="delivered",onWay=s==="shipped"||s==="confirmed",limit=PUBLISHED_DAYS[market],rule=RETURN_RULE[market];
   const formOn=await d.formOn(),end=(parts:(string|null|false)[],options:AssistantOption[]=[]):SupportReply=>{talk.step=null;return say([first,...parts],options);};
-  const late=onWay&&limit!==null&&age()>limit;
+  const late=onWay&&limit!==null&&age()>limit+(talk.at?closedDays(market,Date.parse(talk.at),d.now()):0);
   if(talk.cases[key()]&&t!=="status"&&talk.said.length)return collect(first);
   if(t==="cancel"){
    if(s==="placed"||s==="confirmed"||s==="unreachable")return open(first,status());

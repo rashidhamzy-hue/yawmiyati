@@ -8,7 +8,7 @@ import { DangerZone, SettingCard } from "@/components/owner/SettingCard";
 const PLATFORM: Record<AdsChannel, string> = { snapchat: "Snapchat", meta: "Meta (Instagram, Facebook)", tiktok: "TikTok" }, NETWORK: Record<PostNetwork, string> = { instagram: "Instagram", facebook: "Facebook", snapchat: "Snapchat", tiktok: "TikTok" };
 const MODES: [AdsMode, string][] = [["off", "Off"], ["creatify", "Through Creatify"], ["api", "Directly"], ["clicks", "I click, from your list"]], POSTING: [string, string][] = [["off", "Off"], ["api", "Posted for me after my yes"], ["hand", "Sent to my Telegram, I post"]];
 const REFUSED: Record<string, string> = { no_winner_yet: "TikTok opens after the first winner: a video with five delivered orders and money left after its ads.", stop_ads_first: "Switch the ads off first: some still use the old credit.", invalid_rate: "That rate is too far from the usual one, or its date is not right.", unknown: "Not saved. Check it and try again." };
-const field = "h-11 w-full min-w-0 rounded-control border bg-background px-2 text-base sm:text-sm", muted = "text-muted-foreground", usd = (n: number) => "$" + (Number.isInteger(n) ? String(n) : n.toFixed(2));
+export const field = "h-11 w-full min-w-0 rounded-control border bg-background px-2 text-base sm:text-sm", muted = "text-muted-foreground", usd = (n: number) => "$" + (Number.isInteger(n) ? String(n) : n.toFixed(2));
 const text = (f: HTMLFormElement, k: string) => String(new FormData(f).get(k) ?? "").trim();
 type Read<T> = T | "not_ready" | "failed" | null;
 
@@ -16,7 +16,7 @@ type Read<T> = T | "not_ready" | "failed" | null;
 const START_ADS = "START ads?\n\nAds can then spend real money, up to the amounts you filled in. An empty amount means no spending.\n\nPress OK only if you want ads to run.";
 
 /** Reads once, saves one thing at a time, and says in one line what happened. */
-function useSaving<T>(get: () => Promise<T>) {
+export function useSaving<T>(get: () => Promise<T>) {
   const [value, setValue] = useState<Read<T>>(null), [note, setNote] = useState(""), [busy, setBusy] = useState(false);
   const read = useCallback(() => get().then(setValue), [get]);
   useEffect(() => { let alive = true; get().then((x) => { if (alive) setValue(x); }).catch((e) => { if (alive) setValue(isNotReady(e) ? "not_ready" : "failed"); }); return () => { alive = false; }; }, [get]);
@@ -26,7 +26,7 @@ function useSaving<T>(get: () => Promise<T>) {
   }
   return { value, note, busy, save };
 }
-const Waiting = ({ id, name, says, value }: { id: string; name: string; says: string; value: "not_ready" | "failed" | null }) => <SettingCard id={id} title={name} state={value === null ? "Reading" : "Not available"} says={value === "not_ready" ? NOT_READY + "." : says} />;
+export const Waiting = ({ id, name, says, value }: { id: string; name: string; says: string; value: "not_ready" | "failed" | null }) => <SettingCard id={id} title={name} state={value === null ? "Reading" : "Not available"} says={value === "not_ready" ? NOT_READY + "." : says} />;
 
 export function OwnerAds({ pages }: { pages: OwnerPages }) {
   const { value: s, note, busy, save } = useSaving<AdsSettings>(pages.adsSettings);
