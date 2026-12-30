@@ -3,14 +3,15 @@
 //   bun scripts/launch-gate-sim.ts gate      each of the 16 lines turned red alone: the database refuses, whoever asks
 //   bun scripts/launch-gate-sim.ts window    the test window: opens, takes an order, ends by itself even when the clock's job is late
 //   bun scripts/launch-gate-sim.ts cap       80% is one message, above the cap orders wait, a rush of 40 at once does not pass it
+//   bun scripts/launch-gate-sim.ts stop      the big stop in the middle of a rush: not one order after it, the ones before it stay
 //   bun scripts/launch-gate-sim.ts open      lines that turn red while a store is open: what closes, what pauses ads, what only tells
 import { eachOf, gateGreen } from "./local-db/gate-green.ts";
 import { openSim, type Row } from "./local-db/sim-db.ts";
-const PARTS = ["gate", "window", "cap", "open"] as const, PART = process.argv[2] as (typeof PARTS)[number] | undefined;
+const PARTS = ["gate", "window", "cap", "open", "stop"] as const, PART = process.argv[2] as (typeof PARTS)[number] | undefined;
 if (!PART) { const runs = await Promise.all(PARTS.map(async (c) => { const p = Bun.spawn(["bun", import.meta.path, c], { stdout: "pipe", stderr: "inherit" }); const said = await new Response(p.stdout).text(); return { c, said, code: await p.exited }; }));
   for (const r of runs) console.log(`===== ${r.c}\n${r.said}`); process.exit(runs.some((r) => r.code) ? 1 : 0); }
 let bad = 0; const ok = (yes: unknown, what: string, seen?: unknown) => { if (!yes) bad++; console.log(`${yes ? "ok     " : "PROBLEM"} ${what}${yes || seen === undefined ? "" : "  →  " + JSON.stringify(seen)}`); };
-const sim = await openSim("launch_gate_sim_" + PART, PART === "cap" ? 20 : 3, true), { sql } = sim, owner = await sim.owner("ae"), one = async (q: string, v: unknown[] = []) => (await sql(q, v))[0]?.["v"], err = async (q: string) => sql(q).then(() => null, (e: Error) => e.message);
+const sim = await openSim("launch_gate_sim_" + PART, PART === "cap" || PART === "stop" ? 12 : 3, true), { sql } = sim, owner = await sim.owner("ae"), one = async (q: string, v: unknown[] = []) => (await sql(q, v))[0]?.["v"], err = async (q: string) => sql(q).then(() => null, (e: Error) => e.message);
 const S = "ae", HASH = (n: number) => n.toString(16).padStart(64, "0");
 const GREEN = gateGreen(S), many = (q: string) => eachOf(sql, q);
 await sql(`insert into public.taager_catalog(market, sku, product_id, listing, synced_at) values ('${S}', 'GATE-1', 990001, '{}', now())`); // the catalogue of the practice copy is empty
@@ -89,5 +90,15 @@ if (PART === "open") {
   ok((await told()) === "backup|prices_offers" && (await isOpen()) === "true" && (await one("select detail->>'ads' as v from public.owner_channel_problems where key = 'launch:prices_offers:ae'")) === "true", "prices that need a look: one message, ads wait, the store stays open", await told());
   await sql(`update public.taager_catalog set synced_at = now() - interval '80 hours' where market = '${S}'`); ok((await isOpen()) === "false", "a Taager file older than 72 hours closes ordering by itself"); await sql(`update public.taager_catalog set synced_at = now() where market = '${S}'`); ok((await isOpen()) === "true", "and a fresh one opens it again");
   await sql("alter table public.stock_rules disable trigger user"); await sql(`update public.stock_rules set enabled = false where store_code = '${S}'`); await tick(40); await tick(45); ok((await isOpen()) === "false", "stock control lost by force: ordering is closed after ten minutes at most");
+}
+if (PART === "stop") {
+  await open(); await sim.call("owner_day_cap_set", { p_store: S, p_per_day: 5000 }, owner);
+  // 60 people press "send" in half a second; the owner presses stop in the middle. Each order notes when it was asked for.
+  let stopped = Infinity; const t0 = Date.now(), one_ = async (i: number) => { await Bun.sleep(i * 8); const asked = Date.now(); const r = await order().then((x) => x["action"] as string, (e: Error) => e.message); return { asked, r }; };
+  const stop = (async () => { await Bun.sleep(240); const a = Date.now(), v = await sim.call("owner_stop_ordering", { p_store: S }, owner); stopped = Date.now(); return { v, took: stopped - a }; })();
+  const all = await Promise.all(Array.from({ length: 60 }, (_, i) => one_(i))), s = await stop, late = all.filter((x) => x.asked > stopped);
+  ok(JSON.stringify(s.v) === '["ae"]' && s.took < 5000, `the stop took ${s.took} ms`, s); ok(all.some((x) => x.r === "allow"), "orders before the stop were taken"); ok(late.length > 5 && late.every((x) => x.r.includes("checkout_off")), "not one order that was sent after the stop", late.filter((x) => !x.r.includes("checkout_off")).slice(0, 3));
+  const n = await one("select count(*)::integer as v from public.order_attempts"); ok(all.every((x) => x.r === "allow" || x.r === "hold" || x.r.includes("checkout_off")), "every other one was told that the store is closed", all.map((x) => x.r).filter((r) => !/allow|hold|checkout_off/.test(r)).slice(0, 3));
+  await sql("select public.launch_tick()"); ok((await isOpen()) === "false", "it stays stopped"); console.log(`${all.filter((x) => x.r === "allow").length} taken, ${all.length - all.filter((x) => x.r === "allow").length} refused, ${Date.now() - t0} ms, ${n} attempts kept`);
 }
 console.log(bad ? `${bad} PROBLEMS` : "0 problems"); await sim.close(); process.exit(bad ? 1 : 0);

@@ -194,7 +194,7 @@ export function dayMessage(d: Day, v: Visitors, head: string, todo: Todo | null)
 }
 
 // ---- answers to commands ------------------------------------------------------------------------------------------------
-export const HELP: Out = { text: ["<b>What you can type</b>", "<b>today</b>: today's figures", "<b>orders</b>: the last orders, and those waiting for you", "<b>cases</b>: customers and orders that need you", "<b>money</b>: expected and received", "<b>returns</b>: returns with their reasons", "<b>refused</b>: refused parcels by product and city", "<b>nearly out</b>: products almost sold out", "<b>paid sa 120</b>: write down a payment from Taager", "<b>stores</b>: which stores are open", "<b>stock</b>: Taager sync and stock", "<b>product 12345</b>: one product, by its Taager ID", "<b>help</b>: this list", "", "Between 23:00 and 8:00 I write only when something is urgent."].join("\n") };
+export const HELP: Out = { text: ["<b>What you can type</b>", "<b>today</b>: today's figures", "<b>orders</b>: the last orders, and those waiting for you", "<b>cases</b>: customers and orders that need you", "<b>money</b>: expected and received", "<b>returns</b>: returns with their reasons", "<b>refused</b>: refused parcels by product and city", "<b>nearly out</b>: products almost sold out", "<b>paid sa 120</b>: write down a payment from Taager", "<b>stores</b>: which stores are open", "<b>stop</b>: stop ordering in one store or in all", "<b>stock</b>: Taager sync and stock", "<b>product 12345</b>: one product, by its Taager ID", "<b>help</b>: this list", "", "Between 23:00 and 8:00 I write only when something is urgent."].join("\n") };
 const STATE: Record<string, string> = { placed: "placed", held: "waiting for you", failed: "did not reach Taager", confirmed: "confirmed", shipped: "shipped", delivered: "delivered", refused: "refused", returned: "returned", cancelled: "cancelled", unreachable: "no answer", lost: "lost", unknown: "status unclear" };
 export function ordersMessage(o: { last: Card[]; held: number; week: number }): Out {
   if (!o.last.length) return { text: "<b>Orders</b>\nNo orders yet." };
@@ -229,5 +229,6 @@ export function outcome(p: Pressed): string {
   const who = p.via === "admin" ? "in the admin page" : p.via ? "by you" : "by the waiting rule";
   if (p.state === "already") return `Already decided: ${p.label}, ${who}${p.at ? ", " + when(p.at) : ""}.`;
   if (p.type?.startsWith("case_")) return `✓ ${p.label}, by you, ${when(p.at!)}. ${caseAfter(p.choice ?? "")}`;
+  if (p.type === "ordering_stop") return p.note ? `✓ Ordering is stopped in ${list(p.note.split(",").map(store))}, by you, ${when(p.at!)}. A page that is already open cannot order either. Orders already placed go on. Start again in the admin page.` : "Ordering was already off there. Nothing was changed.";
   return `✓ ${p.label}, by you, ${when(p.at!)}.${p.type === "ad_budget" && p.note === "ok" ? " The budget is being raised inside your limits." : noted(p.note)}${p.choice === "later" ? " I will write again tomorrow at 9:00." : p.type === "hide_product" ? " You can show it again in the admin page." : ""}`;
 }

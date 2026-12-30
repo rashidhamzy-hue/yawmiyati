@@ -9,6 +9,7 @@ import { card, copyText, heading, muted, Part, useAct } from "@/components/owner
 import { useDesk } from "@/components/owner/OwnerDesk";
 import { OwnerHeld } from "@/components/owner/OwnerHeld";
 import { OwnerOldRate } from "@/components/owner/OwnerOldRate";
+import { OwnerStop } from "@/components/owner/OwnerStop";
 import { OwnerProblems } from "@/components/owner/OwnerProblems";
 import { OwnerNotSent } from "@/components/owner/OwnerNotSent";
 import { TaagerImport } from "@/components/owner/TaagerImport";
@@ -105,6 +106,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
           return <tr key={m} data-store-row={m} className="border-t"><th scope="row" className="py-2.5 font-bold">{STORE_NAME[m]}</th>
             {!line ? <td colSpan={3} className={muted}>Reading…</td> : <><td className={line.state === "Open" ? "font-semibold text-success" : line.state === "Hidden" || line.state === NOT_AVAILABLE ? "font-semibold text-destructive" : muted}>{line.state}</td><td className="text-right">{line.products}</td><td className="text-right">{line.today}</td></>}</tr>; })}</tbody>
       </table>
+      {!loading && <OwnerStop pages={pages} after={load} state={Object.fromEntries(STORE_ORDER.map((m) => [m, reads[m]?.home ? !!reads[m]!.home!.checkout : null])) as Record<MarketCode, boolean | null>} />}
     </section></Part>
 
     <LiveLink origin={origin} publicKey={publicKey} token={token} />
