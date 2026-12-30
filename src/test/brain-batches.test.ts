@@ -45,7 +45,7 @@ describe("batched builds",()=>{
   expect(w.ai.seen.filter(b=>Array.isArray(b.system)).every(b=>(b.system as {cache_control?:{ttl?:string}}[])[0].cache_control?.ttl==="1h")).toBe(true);
  });
 
- it("looks at the photos BEFORE paying for research or a page: a product with no photo fit to lead leaves the shortlist, and nobody looks twice",async()=>{
+ it("looks at the photos BEFORE paying for research or a page: a product with no photo fit to lead and none honest leaves the shortlist for the cleaning step, and nobody looks twice",async()=>{
   // Pictures as Taager really names them (the default fixture's names are not picture ids, so its builds skip this step).
   const pic=(i:number,k:string)=>`https://media.taager.com/${String(i).padStart(8,"0")}-0000-4000-8000-00000000000${k}.jpg`;
   const ids=(body:Record<string,unknown>)=>{const m=/in this order: ([^\n]+)\./.exec(JSON.stringify(body).replace(/\\n/g,"\n"));return m?m[1]!.split(", "):[];};
@@ -67,7 +67,23 @@ describe("batched builds",()=>{
   const judged=rows.filter(r=>r.economics?.pictures).length;
   expect(w.ai.calls.pictures).toBe(judged);
   expect((run.summary as {photo_screen?:{checked:number;no_lead_photo:number}}).photo_screen).toMatchObject({checked:judged,no_lead_photo:weak.length});
+  // Not forgotten: each is named for the next steps (video frames, cleaning).
+  expect((run.summary as {photo_screen:{to_clean:string[]}}).photo_screen.to_clean).toHaveLength(weak.length);
   expect(w.t.brain_cost_ledger.filter((x:{step?:string})=>x.step==="pictures")).toHaveLength(judged);
+ });
+
+ it("keeps a product whose best photo is weak but honest: it gets its page and says so (step 4, 29 Dec 2026)",async()=>{
+  const pic=(i:number,k:string)=>`https://media.taager.com/${String(i).padStart(8,"0")}-0000-4000-8000-00000000000${k}.jpg`;
+  const ids=(body:Record<string,unknown>)=>{const m=/in this order: ([^\n]+)\./.exec(JSON.stringify(body).replace(/\\n/g,"\n"));return m?m[1]!.split(", "):[];};
+  const w=world({ai:{pictures:(_n,body)=>({content:[{type:"text",text:JSON.stringify({pictures:ids(body).map((id,j)=>({id,kind:"text",main:false,best:j===0,honest:j===1,alt:"صورة المنتج"}))})}],usage:{input_tokens:3000,output_tokens:300},stop_reason:"end_turn"})}});
+  for(const r of w.t.taager_catalog){const i=Number(r.product_id)-1000;(r.detail as {variant:{images:string[]}}).variant.images=[pic(i,"a"),pic(i,"b")];}
+  const run=await w.advance();
+  const rows=w.t.brain_product_analysis as {reasons:string[];content:{pictures?:{main_ok?:boolean;weak?:boolean;order?:string[]}}|null}[];
+  expect(rows.some(r=>r.reasons.includes("no_lead_photo"))).toBe(false);
+  const written=rows.filter(r=>r.content&&!("error" in (r.content as object)));
+  expect(written.length).toBeGreaterThan(0);
+  for(const r of written){expect(r.content!.pictures).toMatchObject({main_ok:false,weak:true});expect(r.content!.pictures!.order![0]).toMatch(/b\.jpg$/);}
+  expect((run.summary as {photo_screen:{weak_photo:number;no_lead_photo:number}}).photo_screen).toMatchObject({weak_photo:w.ai.calls.pictures,no_lead_photo:0});
  });
 
  it("waits for the batch without spending or re-submitting, and reserves the money while it waits",async()=>{

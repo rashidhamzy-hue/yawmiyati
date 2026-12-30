@@ -51,6 +51,8 @@ export async function recheckLivePictures(d: { db: Db; market: string; anthropic
         out.added += media.filter((m) => !l.media.some((x) => x.id === m.id)).length;
       }
       if (pictures.needs_owner_look) out.needs_look.push(l.sku);
+      // Step 4 of picture-steps.ts: sold, never featured.
+      if (pictures.weak) await d.db.patch("brain_listings", `store_code=eq.${d.market}&listing_id=eq.${l.listing_id}`, { not_featured: true, updated_at: new Date().toISOString() });
       const a = (await d.db.select<{ content: Record<string, unknown> | null }>("brain_product_analysis",
         `select=content&run_id=eq.${l.run_id}&store_code=eq.${d.market}&product_id=eq.${l.taager_product_id}&variation_id=eq.${l.taager_variant_id}`))[0];
       if (a?.content) await d.db.patch("brain_product_analysis", `run_id=eq.${l.run_id}&store_code=eq.${d.market}&product_id=eq.${l.taager_product_id}&variation_id=eq.${l.taager_variant_id}`,

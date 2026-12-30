@@ -124,10 +124,14 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   the product are allowed. Photos come only from Taager's own photos and video frames, never from other shops.
   `scripts/picture-check.py` measures it (`selftest`); the full-size look decides. Details: `docs/DESIGN-SYSTEM.md`. A bundle of 2+ pieces needs a picture showing all of
   them (`extras.bundle_picture_ok`, counted by `store_picture_check`, 13 Dec); a hidden product comes back only with an
-  approved first picture (`brain_listing_unpause_guard`). No passing supplier photo means the product is
+  approved first picture (`brain_listing_unpause_guard`). No **honest** supplier photo means the product is
   hidden (`paused.kind = "main_picture"`). A session records the picture it approved in `extras.main_picture_ok`;
   `store_picture_check(store)` must show 0 unapproved.
   The store itself refuses it (owner, 29 Dec 2026): a product whose first picture is not the approved one is hidden (`picture_not_approved`), however it comes back.
+- **Four picture steps (owner, 29 Dec 2026, `docs/handoff/PICTURES-FOR-GOOD.md`)**: every product goes through them by itself and stops at the first that works: (1) a clean Taager photo or video frame; (2) free
+  cleaning; (3) an AI tool only when the background alone is the problem (it costs money: the owner's yes); (4) Taager's best honest photo, sold with `not_featured` and reason `weak_main_picture`: never featured,
+  never first in a list, never in an ad. Out only when no photo honestly shows what arrives, or for another rule. Never draw, add, remove or change any part of the product.
+  Tools: `scripts/prep/picture-ladder.py`, `brain_restore_pictures(store, items)`.
 - **Galleries, sections, page figures** (11 Dec, session 13b): a session records the gallery it looked at
   (`extras.gallery_ok`), the section it confirmed (`section_ok`) and figures read on the supplier's photos
   (`figures_ok`). `store_integrity_check(store)` and the nightly step `integrity` must show 0: no gallery or section

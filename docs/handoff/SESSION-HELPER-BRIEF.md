@@ -51,8 +51,10 @@ do NOT run GitHub workflows, do NOT search the web. You only read, look at photo
    is one picture (not a collage), that shows no item that is not included, and that shows the item the title names
    (model, colour, count). Scenes (a room, a counter, a stand), lifestyle shots and a hand holding or using the product
    are fine. A photo under 500 px is fine too (it is upscaled) if it is sharp. Galleries follow the same rule.** If no
-   photo meets it, set main false on every photo: the product is then not published and waits for a better photo from
-   Taager. Photos come only from Taager (its photos and video frames), never from another shop. Do not bend this.
+   photo meets it, set main false on every photo and `honest` true on the ones that truthfully show the product (step 4 of the four
+   picture steps, owner 29 Dec 2026, `docs/DESIGN-SYSTEM.md`): it is then sold, never featured. `honest` is false for a photo with a price, a discount,
+   a medical or slimming claim, "original", a warranty badge, another shop's logo, or another item, colour or count than the title. Nothing honest at all:
+   honest false everywhere, and the product goes to `scripts/prep/picture-ladder.py`. Photos come only from Taager (its photos and video frames), never from another shop. Do not bend this.
 6. Answers file `<brain-session checkout>/answers/<store>/<your file>.json`: a JSON array of
    `{"batch_id":"session_…","custom_id":"c_…","answer":{"content":[{"type":"text","text":"<the page JSON as a string>"}]}}`
    and the same for x_ (text = the verdict JSON as a string). Refusals: `"answer":{"refused":"…"}`.

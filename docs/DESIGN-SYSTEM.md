@@ -171,7 +171,19 @@ every state (`CART_AREA`), so the footer never moves while it loads. `src/test/p
 ## Main picture (11 Dec 2026, session 13)
 
 The main picture is the first picture of a product: the one on every grid tile, in search, in the cart and on a shared
-link. A product that cannot meet the standard below is not shown.
+link.
+
+**The four picture steps (owner, 29 Dec 2026; `docs/handoff/PICTURES-FOR-GOOD.md`).** Every product goes through them in this order and stops at the first that works.
+No product is left out only because its first photo is weak.
+
+1. A clean photo of Taager's own: every photo of the product and its variants, then clear frames of Taager's own video.
+2. Free cleaning: crop one view, remove text or a badge that lies on the background, cut the product out onto white, enlarge a small sharp photo.
+3. An AI tool only if changing the background alone would solve it. It costs money: it is noted and counted, never done without the owner's yes. Go on to step 4 meanwhile.
+4. Taager's best honest photo of the right product, although it misses a point of the standard below: `not_featured`, reason `weak_main_picture`, `main_ok` false. Sold, but last in
+   lists and never on the home page, in an offer or in an ad.
+
+Out only when no photo honestly shows what the customer receives, or for another rule (never sold, a false or medical claim, the wrong product, a look-alike brand). The
+product, its colour and its number of pieces are never drawn or changed. Steps 1 and 2 must meet the standard below; step 4 is the only exception to it.
 
 A main picture **passes** when all of this is true (owner, 15 Dec 2026; it replaces the stricter rule of 11-14 Dec,
 which also asked for a light plain background and no hands or scenes):
