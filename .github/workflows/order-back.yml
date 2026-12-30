@@ -1,0 +1,37 @@
+# Reads lost orders back from the newest daily copy. "look" only counts what is missing; "put-back" puts it back. By hand only: docs/handoff/DATABASE-BACKUP.md.
+name: Order back from the copy
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        type: choice
+        options: [look, put-back]
+        default: look
+      order:
+        description: One order number, or empty for every missing order
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: orders-copy
+  cancel-in-progress: false
+jobs:
+  back:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - name: PostgreSQL 17
+        run: scripts/backup/install-postgres.sh postgresql-17
+      - name: Look or put back
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+          R2_BACKUP_ENDPOINT: ${{ secrets.R2_BACKUP_ENDPOINT }}
+          R2_BACKUP_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          R2_BACKUP_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}
+          MODE: ${{ inputs.mode }}
+          ORDER: ${{ inputs.order }}
+        run: scripts/backup/order-back.sh "$MODE" "$ORDER"

@@ -7,6 +7,13 @@ Two workflows. Neither one changes the database.
 | **Database backup** | On its days at 05:17 UTC (below), and by hand | Copies the whole database, encrypts it inside the job, stores it in the private Cloudflare bucket `yawmiyati-backups`, compares it with the original, removes copies older than 14 days, but never the 3 newest |
 | **Backup restore test** | By hand | Fetches the newest backup, opens it with the passphrase, restores it into a throw-away database inside the job, prints the number of tables and the rows of ten tables |
 
+| **Orders copy (daily)** (30 December 2026) | Every day at 05:41 UTC, only when something in the order tables is new | Copies the 11 order tables alone, encrypted the same way, to the same bucket (`orders-…`), 14 days, the 3 newest always. A few KB |
+| **Order back from the copy** | By hand | `look`: counts the orders that are in the newest copy and missing in the database. `put-back`: puts them back, one order or all missing ones |
+
+**One lost order.** Actions → **Order back from the copy** → `look`, then `put-back` with the order number. The order comes back with its state, its reserved pieces and its cases, in one step or not at all. An order that is still there is never
+touched, no message is sent and nothing goes to the order site. Name and phone are **not** in the copy: they are at the order site, and for orders under way in the sealed safe copy, which is deleted after 7 days at the latest. An order that is older than 30
+hours and in no copy is one Telegram message ("The daily copy of the orders is missing"). Proof: `scripts/backup/order-back-test.sh` loses one order on a copy of the practice database and reads it back letter for letter.
+
 **The days (owner, 29 December 2026).** On Supabase's Free plan: the 1st and the 15th of each month. On a paid plan: Monday and Thursday. One copy sends about 230 MB out of Supabase, and on the Free plan Supabase stops all five stores at 5 GB a month. The workflow wakes every day, reads the plan itself and copies only on its days: after the move to Pro nothing has to be changed. If the plan cannot be read, it counts as Free. A run by hand always copies.
 
 **Also by hand, before any session that applies several database changes.** If a backup made by hand is less than 24 hours old and nothing important has changed since, that one is used. The restore test uses none of the allowance.
