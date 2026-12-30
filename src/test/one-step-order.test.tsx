@@ -48,7 +48,7 @@ function fill(c:HTMLElement,m:MarketCode="sa",address="حي النخيل شار�
 const press=async(c:HTMLElement)=>{const n=sent.length;fireEvent.click(c.querySelector("[data-submit-order]")!);await waitFor(()=>expect(sent).toHaveLength(n+1));await waitFor(()=>expect(c.querySelector("[data-submit-order]")!.getAttribute("aria-busy")).toBe("false"));};
 
 describe("the switch",()=>{
- it("is off in every store",()=>{expect(ONE_STEP_ORDER).toEqual({sa:false,ae:false,om:false,eg:false,iq:false});});
+ it("is on in Saudi Arabia and the UAE only (owner, 30 Dec 2026)",()=>{expect(ONE_STEP_ORDER).toEqual({sa:true,ae:true,om:false,eg:false,iq:false});});
  it("off: the product page has no form, no new line, and its order button goes to the order page as before",async()=>{
   flag.on=false;const {container:c}=render(<ProductPageView page={page} detail={detail("sa")} market="sa"/>);
   await waitFor(()=>expect(c.querySelector("[data-buy-box] [data-door-total]")).not.toBeNull());await new Promise(r=>setTimeout(r,30));
