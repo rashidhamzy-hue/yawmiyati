@@ -71,18 +71,18 @@ export function OwnerAds({ pages }: { pages: OwnerPages }) {
 }
 
 /** A rate read longer ago than this asks for a new one. */
-const OLD_RATE_DAYS = 60;
+const OLD_RATE_DAYS = 14;
 export function OwnerRates({ pages }: { pages: OwnerPages }) {
   const { value: rates, note, busy, save } = useSaving<DollarRate[]>(pages.rates), [levels, setLevels] = useState<AdLevel[] | null>(null);
   const counted = typeof rates === "object" && rates !== null ? rates.map((r) => r.per_usd).join() : "";
   useEffect(() => { let alive = true; if (counted) pages.adLevels().then((x) => { if (alive) setLevels(x.stores); }).catch(() => undefined); return () => { alive = false; }; }, [pages, counted]);
   if (rates === null || typeof rates === "string") return <Waiting id="rates" name="Dollar rates" says="Used for every dollar you see." value={rates} />;
-  const oldest = rates.map((r) => r.as_of).sort()[0] ?? "", old = !!oldest && Date.now() - Date.parse(oldest) > OLD_RATE_DAYS * 864e5;
+  const oldest = rates.filter((r) => r.kind !== "payout").map((r) => r.as_of).sort()[0] ?? "", old = !!oldest && Date.now() - Date.parse(oldest) > OLD_RATE_DAYS * 864e5;
   const day = oldest ? new Date(oldest).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }) : "";
   return <SettingCard id="rates" title="Dollar rates" note={note} open="Change a rate" state={old ? "Needs you" : "On"} says={`Turns each store's money into the dollars you see.${day ? ` ${old ? "The oldest is from" : "Read on"} ${day}${old ? ": look it up again" : ""}.` : ""} Store prices do not change.`}><div data-dollar-rates="">
     {rates.map((r) => { const l = levels?.find((x) => x.store === r.store); return <form key={`${r.store}:${r.per_usd}:${r.as_of}`} data-rate={r.store} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 border-t py-2 first-of-type:border-t-0 sm:grid-cols-[15rem_minmax(0,1fr)_minmax(0,1fr)_auto]"
       onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const f = e.currentTarget; void save(() => pages.setRate(r.store, Number(text(f, "rate")), text(f, "date")), `${STORE_NAME[r.store]}: saved.`); }}>
-      <p className="col-span-3 sm:col-span-1 sm:self-center"><b>{STORE_NAME[r.store]}</b>{l && <span className={"block text-xs " + muted}>{l.under} of {l.shown} shown products earn under ${l.level_usd} an order{l.under_at_price_rate !== l.under ? ` (${l.under_at_price_rate} at the rate behind the prices, ${r.price_per_usd})` : ""}</span>}</p>
+      <p className="col-span-3 sm:col-span-1 sm:self-center"><b>{STORE_NAME[r.store]}</b>{r.source && <span className={"block text-xs " + muted} data-rate-source="">{r.source}{r.second_source ? `; ${r.second_source}: ${r.second_per_usd?.toLocaleString("en-US")}` : ""}</span>}{l && <span className={"block text-xs " + muted}>{l.under} of {l.shown} shown products earn under ${l.level_usd} an order{l.under_at_price_rate !== l.under ? ` (${l.under_at_price_rate} at the rate behind the prices, ${r.price_per_usd})` : ""}</span>}</p>
       <label className="text-xs font-semibold">For one dollar<input name="rate" type="number" inputMode="decimal" step="any" min="0" required defaultValue={r.per_usd} className={field} /></label><label className="text-xs font-semibold">Read on<input name="date" type="date" required defaultValue={r.as_of} className={field} /></label><button disabled={busy} className="btn-outline btn-compact">Save</button></form>; })}
   </div></SettingCard>;
 }

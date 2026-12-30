@@ -8,7 +8,7 @@
 // - Refused order: no profit; Egypt charges the merchant 5 EGP, others nothing published.
 // - Free delivery means we absorb the delivery fee from profit: only for an order that reaches the store's one amount (pricing/offer-rules.ts).
 // All money is integer minor units. No price is proposed without Taager's cost.
-import { minorToUsd, orderRate, reported, usdToMinor, worstDeliveryFee, type MarketFacts } from "./markets.ts";
+import { minorToReportUsd, minorToUsd, orderRate, reported, usdToMinor, worstDeliveryFee, type MarketFacts } from "./markets.ts";
 import { FREE_DELIVERY_FROM, ORDER_MIN_MARGIN_BPS, PROFIT_LEVEL_USD, hasFreeDelivery, type ProfitLevel } from "../pricing/offer-rules.ts";
 import { CHEAP_COST_USD, SMART_OUT, allowed, oneChange, smartPrice, type SmartAnswer, type SmartInput, type SmartRole } from "../pricing/smart.ts";
 
@@ -414,7 +414,7 @@ function repriceByRules(args: RepriceArgs): Reprice {
   if (cost === null || cost <= 0) return { action: "pause", reason: "Taager no longer states a cost for this product.", decision };
   const rate = args.deliveryRateBps ?? m.defaultDeliveryRateBps;
   const net = netPerDelivered(args.current_price_minor, { cost_minor: cost, floor_minor: args.inputs.floor_minor }, m, rate);
-  const usd = (v: number) => "US$" + (Math.round(minorToUsd(v, m) * 100) / 100).toFixed(2);
+  const usd = (v: number) => "US$" + (Math.round(minorToReportUsd(v, m) * 100) / 100).toFixed(2);
   const next = decision.state === "priced" ? { new_price_minor: decision.price_minor } : {};
   // A product that is not featured (owner, 25 Dec 2026) is sold at the lowest price that earns the floor, whatever shops
   // charge: it moves only when its price breaks the floor or one of Taager's own limits, never towards a shop's price.

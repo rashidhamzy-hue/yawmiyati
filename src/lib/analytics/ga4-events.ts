@@ -9,7 +9,8 @@
  * - `item_id` is the product slug, as in the Google feed. A purchase carries the order number as `transaction_id`, by which
  *   Google itself drops a repeat. It is kept until Google's script has taken it: the page changes right after an order, and
  *   an order must not be lost because the script was still loading.
- * - Google does not list the Iraqi dinar among its currencies, so Iraq's amounts go in US dollars at the store's own rate.
+ * - Google does not list the Iraqi dinar among its currencies, so Iraq's amounts go in US dollars at the store's own rate
+ *   (reporting_rates, sent with the switches). Without a rate the event goes without an amount, never with a wrong one.
  */
 import type {MarketCode} from "@/lib/store/markets";
 import {adsEventFor,newEventId,sentOnce,type AdsKind,type AdsParams} from "./ads-event";
@@ -17,8 +18,6 @@ import {ga4IdFromBuild,validGa4Id} from "./ga4-settings";
 import {switchesNow,whenKnown} from "./tracking-switches";
 
 export const GTAG_SRC="https://www.googletagmanager.com/gtag/js";
-/** Same figure as MARKETS.iq.perUsd (supabase/functions/_shared/brain/markets.ts); src/test/ga4-events.test.ts compares them. */
-export const IQD_PER_USD=1310;
 export type Ga4EventName="page_view"|"view_item"|"add_to_cart"|"begin_checkout"|"purchase";
 export type Ga4Params={page_location:string;event_id:string;store:MarketCode;currency?:string;value?:number;items?:{item_id:string;quantity?:number}[];transaction_id?:string};
 export type Ga4Event={name:Ga4EventName;params:Ga4Params};
@@ -34,7 +33,13 @@ export function pageLocation(href:string):string{
  const q=keep.toString();
  return u.origin+path+(q?"?"+q:"");
 }
-const money=(p:AdsParams)=>p.value===undefined||!p.currency?{}:p.currency==="IQD"?{value:Math.round(p.value/IQD_PER_USD*100)/100,currency:"USD"}:{value:p.value,currency:p.currency};
+const money=(p:AdsParams)=>p.value===undefined||!p.currency?{}:{value:p.value,currency:p.currency};
+/** The last step before Google: dinars become dollars at the rate that came with the switches. */
+export function forGoogle(p:Ga4Params,rate=switchesNow()?.iqd_per_usd):Ga4Params{
+ if(p.currency!=="IQD")return p;
+ const {value,currency:_dinar,...rest}=p;
+ return rate&&value!==undefined?{...rest,value:Math.round(value/rate*100)/100,currency:"USD"}:rest;
+}
 export function ga4EventFor(event:string,input:Record<string,unknown>,eventId:string,href:string):(Ga4Event&{kind:AdsKind;event_id:string})|null{
  const e=adsEventFor(event,input,eventId);
  if(!e)return null;
@@ -77,7 +82,7 @@ function sendPending(id:string){
   if(wait>0){later??=window.setTimeout(()=>{later=undefined;if(switchesNow()?.ga4)sendPending(id);},wait);continue;}
   flying.add(n);
   writePending(readPending().map(x=>x.params.transaction_id===n?{...x,tried:Date.now()}:x));
-  gtag(id)("event","purchase",{...p.params,event_callback:()=>{writePending(readPending().filter(x=>x.params.transaction_id!==n));}});
+  gtag(id)("event","purchase",{...forGoogle(p.params),event_callback:()=>{writePending(readPending().filter(x=>x.params.transaction_id!==n));}});
  }
 }
 /** Called for every analytics event after consent. Null when nothing may be sent (or it was sent before). */
@@ -93,7 +98,7 @@ export function forwardToGa4(event:string,props:Record<string,unknown>,consent:s
   if(e.kind==="purchase")writePending([...readPending(),{at:Date.now(),params:e.params}]);
   whenKnown(s=>{
    if(!s.ga4){if(e.kind==="purchase")writePending([]);return;}
-   if(e.kind!=="purchase")gtag(id)("event",e.name,e.params);
+   if(e.kind!=="purchase")gtag(id)("event",e.name,forGoogle(e.params,s.iqd_per_usd));
    sendPending(id);
   });
   return {name:e.name,params:e.params};
