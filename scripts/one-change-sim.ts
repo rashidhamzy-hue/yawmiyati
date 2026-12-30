@@ -332,6 +332,16 @@ await change("The piece is back", "SET", edit("PIECE", { left: 80 }), { kinds: [
 }
 await change("Product removed", "GONE", edit("GONE", null), { kinds: ["gone"], stock: "gone", test: (n) => n.hidden === "missing_from_catalogue", says: /gone from Taager/, what: () => "hidden" });
 
+{
+  // Stock control (30 Dec 2026, docs/handoff/STOCK-CONTROL.md), switched on in this copy only: our own orders keep the last pieces between two syncs.
+  // Within one Worker minute, before any rebuild, no place shows the product; when the orders are cancelled it is back everywhere, without a sync.
+  doing = "our orders take the last piece"; await call("owner_stock_set", { p_store: S, p_key: "enabled", p_value: "true" }, WHO); const box = listing.get("BOX")!.slug; await call("owner_stock_lock", { p_store: S, p_slug: box, p_pieces: 200 }, WHO); await refresh(); await tick(); const old = (await truth()).get("BOX")!; await ok(old.shown, "on sale while there are pieces", old); await everywhere("BOX", "in");
+  await sql("insert into public.stock_holds(store_code, order_number, sku, pieces) values ($1, 'SIM-RUSH', $2, 200)", [S, sku("BOX")]); await call("stock_tick", {}); await tick(); const cut = await shopper("BOX"); await ok(!pricesSeen(cut).length, "within a minute no place shows it, before any rebuild", placesSeen(cut)); await never("BOX", old, "right after the last piece");
+  await refresh(); await tick(); const now = (await truth()).get("BOX")!; await ok(now.hidden === "stock_closed", "closed for now", now); table.push({ change: "Our own orders take the last piece", what: "closed for now, no sync needed", places: await everywhere("BOX", "in") });
+  await sql("update public.stock_holds set released_at = now() where store_code = $1 and order_number = 'SIM-RUSH'", [S]); await call("stock_tick", {}); await refresh(); await tick(); await ok((await truth()).get("BOX")!.shown, "back by itself"); table.push({ change: "Those orders are cancelled", what: "on sale again", places: await everywhere("BOX", "in") });
+  await call("owner_stock_set", { p_store: S, p_key: "enabled", p_value: "false" }, WHO); await refresh(); await tick(); await everywhere("BOX", "in");
+}
+
 // ---------------------------------------------------------------- Taager charges something else than it lists: that kind of offer is off, everywhere, at once
 {
   TAAGER = edit("TIER", { tiers: [2, 3] }); TAAGER = edit("SECOND", { second: 9 }); hours += 0.05; await send(TAAGER, hours); await work(); await refresh(); await tick(); await message();
