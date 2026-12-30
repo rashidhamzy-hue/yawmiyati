@@ -6,7 +6,7 @@ import { MARKETS, type Market } from "../brain/markets.ts";
 import { handOver, type HandedOver, type Rpc } from "./hand-over.ts";
 import type { Quote } from "./price-order.ts";
 import { openOrderCopy } from "./safe-copy.ts";
-import type { Connector, OrderSource } from "./woo-order.ts";
+import { ordersPeople, type Connector, type OrderSource, type WooCreds } from "./woo-order.ts";
 
 type Rec = Record<string, unknown>;
 const rec = (v: unknown): v is Rec => !!v && typeof v === "object" && !Array.isArray(v);
@@ -61,4 +61,21 @@ export async function ownerNotSent(d: SendDueDeps & { asOwner: Rpc }, ask: Owner
   if ((ask.action !== "try" && ask.action !== "stop") || typeof ask.store !== "string" || typeof ask.order !== "string" || !/^[A-Z]{2}-\d{7}$/.test(ask.order)) return null;
   if (await d.asOwner("owner_order_send_now", { p_store: ask.store, p_order_number: ask.order, p_stop: ask.action === "stop" }) !== true) return { result: "gone" };
   return { result: await sendAgain(d, ask.store, ask.order) };
+}
+
+export type RecallPerson = { store: string; order: string; at: string; state: string; pieces: number; name: string | null; phone: string | null; /** Why no phone: the order site did not answer, or the details are deleted. */ why: "site" | "deleted" | null };
+/** Every order of one recall with name and phone. The database checks the owner's own session, answers only then, and writes the look down. null = not a recall. */
+export async function recallPeople(d: Pick<SendDueDeps, "keys"> & { asOwner: Rpc; woo: (m: Market) => Promise<WooCreds | null>; fetch?: typeof fetch }, ask: { recall?: unknown }): Promise<{ people: RecallPerson[] } | null> {
+  if (typeof ask.recall !== "string" || !/^[0-9a-f-]{36}$/.test(ask.recall)) return null;
+  const list = await d.asOwner("owner_recall_orders", { p_recall: ask.recall }), rows = (Array.isArray(list) ? list : []).filter(rec), stores = [...new Set(rows.map((r) => String(r["store"])))].filter((s) => s in MARKETS);
+  const at = new Map(await Promise.all(stores.map(async (s) => {
+    const ids = rows.filter((r) => r["store"] === s && Number(r["site_id"]) > 0).map((r) => Number(r["site_id"]));
+    try { const c = ids.length ? await d.woo(s as Market) : null; if (ids.length && !c) throw Error("connector_missing"); return [s, c ? await ordersPeople(c, ids, d.fetch) : new Map()] as const; }
+    catch (e) { console.warn("recall_people_unread", s, (e as Error).message.slice(0, 60)); return [s, null] as const; }
+  })));
+  return { people: await Promise.all(rows.map(async (r) => {
+    const base = { store: String(r["store"]), order: String(r["order"]), at: String(r["at"]), state: String(r["state"] ?? ""), pieces: Number(r["pieces"] ?? 0) }, site = at.get(base.store), id = Number(r["site_id"]) || 0;
+    const who = id && site ? site.get(id) : typeof r["box"] === "string" ? await openOrderCopy(r["box"], base.store, String(r["event_id"]), d.keys).then((c) => ({ name: c.name, phone: "+" + c.phone }), () => null) : null;
+    return { ...base, name: who?.name ?? null, phone: who?.phone ?? null, why: who?.phone ? null : id && site === null ? "site" as const : "deleted" as const };
+  })) };
 }
