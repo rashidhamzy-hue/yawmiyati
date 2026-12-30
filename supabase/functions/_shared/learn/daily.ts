@@ -91,9 +91,6 @@ async function storeChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "n
     if (failed) notes.push(`${failed} background call(s) failed in the last 24 hours (${Object.entries(r?.by_status ?? {}).map(([k, n]) => `${n} x ${k}`).join(", ")}); latest: ${String(r?.latest?.detail ?? "").slice(0, 140)}`);
   }, undefined);
 
-  // Read ahead for step 7e: the two slowest reads of a large store run side by side.
-  const twins = ahead(d.db.rpc<TwinCandidate[]>("store_twin_candidates", { p_store: d.market }));
-
   // 7d. The store check (the rules, over every product on the store): its summary goes into the brief's notes.
   await attempt("store_check", async () => {
     const c = (await readOnce(d.db, d.market, ["store_check_core"])).store_check_core as { products?: { problems?: string[] }[]; products_on_store?: number; counts?: Record<string, number>; sections?: { category: string; visible: number; thin: boolean }[] } | null;
@@ -111,7 +108,9 @@ async function storeChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "n
   // 7e. Duplicates (session 13): pairs of shown products that look like one product and that no session has judged
   // to be different. One card per product: a session looks at each pair and retires one or records the verdict.
   await attempt("duplicates", async () => {
-    const rows = await twins();
+    // After the store check, not beside it: right after the night's work the small database gives both so little that the
+    // Saudi store check passed its 55 seconds (29 and 30 Dec 2026: 14 s alone, 35 s beside this read).
+    const rows = await d.db.rpc<TwinCandidate[]>("store_twin_candidates", { p_store: d.market });
     const pairs = Array.isArray(rows) ? rows : [];
     steps.duplicates = `${pairs.length} pairs`;
     const note = duplicateNote(pairs);

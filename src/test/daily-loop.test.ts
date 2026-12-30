@@ -116,6 +116,9 @@ describe("the brain's daily loop",()=>{
   expect(rows[0].ok).toBe(false); // red until the second call is back
   expect(names()).toContain("nightly checks");
   const before=saved.brief.health.notes.length;
+  // The two heaviest reads of a large store never run beside each other: together they passed the database's limit (30 Dec 2026).
+  let open=0;const heavy=new Set(["store_read_once","store_check_core","store_twin_candidates","store_picture_check"]),rpc=night.rpc.bind(night);
+  night.rpc=(async(fn:string,args:unknown)=>{if(!heavy.has(fn))return rpc(fn,args as never);expect(++open).toBe(1);try{await new Promise(r=>setTimeout(r,2));return await rpc(fn,args as never);}finally{open--;}}) as never;
   const steps=await runDailyChecks({db:night,market:"sa",pause:async(ms:number)=>{waits.push(ms);expect(calls.some(c=>c.fn==="store_check_core")).toBe(false);}} as never,first.day);
   expect(waits).toEqual([5000,5000]); // the store's copy is rebuilt first
   expect(asked[0]).toContain("store_code.eq.sa");
