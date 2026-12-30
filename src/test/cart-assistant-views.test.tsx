@@ -16,7 +16,6 @@ vi.mock("@/lib/analytics/analytics",()=>({track:vi.fn(),holdPurchaseContact:()=>
 import {parsePublicListings,type PublicListing} from "@/lib/store/public-catalog";
 import {byRank} from "@/lib/store/store-catalog";
 import {cartAddOns,sameness} from "@/lib/store/recommendations";
-import {SECTION_AFFINITY} from "../../supabase/functions/_shared/brain/affinity";
 import {isFeatured} from "@/lib/store/featured";
 import {CART_ADD_ONS,ROWS_MAX,assistantView,cartView,computeView,parseViewParams,rawListing,viewParams} from "@/lib/store/catalog-views";
 import {parseViewAnswer,readCatalogView,readWorkerView} from "@/lib/store/catalog-view-client";
@@ -66,27 +65,14 @@ const titles=new Map<string,number>();for(const r of BIG)titles.set(r.title,(tit
 const HIDDEN=BIG.find(r=>r.not_featured&&r.approved_category_slugs?.length&&titles.get(r.title)===1)!;
 const GAPS=[0,3000,9000,20000,60000];
 
-/** `cartAddOns` as it was written until 26 Dec 2026 (every title compared first): the cheaper order must pick the same. */
-function cartAddOnsBefore(inCart:readonly PublicListing[],rows:readonly PublicListing[],limit=4,gapMinor:bigint=0n):PublicListing[]{
- if(!inCart.length)return [];
- const section=(row:PublicListing)=>row.approved_category_slugs?.[0]??null,order=(row:PublicListing)=>row.popularity_rank??row.rank??1e9;
- const affinity=(slug:string|null):readonly string[]=>slug&&slug in SECTION_AFFINITY?SECTION_AFFINITY[slug as keyof typeof SECTION_AFFINITY]:[];
- const ids=new Set(inCart.map(r=>r.listing_id));
- const cats=new Set(inCart.flatMap(r=>{const c=section(r);return c?[c,...affinity(c)]:[];}));
- const own=new Set<string>(inCart.flatMap(r=>{const c=section(r);return c?[c]:[];}));
- const near=(r:PublicListing)=>{const c=section(r)??"";return own.has(c)?2:cats.has(c)?1:0;};
- const dearest=inCart.reduce((m,r)=>BigInt(r.price_minor)>m?BigInt(r.price_minor):m,0n);
- const fresh=rows.filter(r=>isFeatured(r)&&!ids.has(r.listing_id)&&r.currency===inCart[0]!.currency&&!inCart.some(c=>sameness(c.title,r.title)>=0.5));
- const usual=fresh.filter(r=>cats.has(section(r)??"")&&BigInt(r.price_minor)<=dearest).sort((a,b)=>near(b)-near(a)||order(a)-order(b)||a.slug.localeCompare(b.slug));
- if(gapMinor<=0n)return usual.slice(0,limit);
- // Offers session, 26 Dec 2026: every suggestion closes the gap when the store has such products (it was two at most), and
- // the price limit is twice the gap or the dearest product already in the cart, whichever is higher.
- const cap=gapMinor*2n>dearest?gapMinor*2n:dearest;
- const closes=fresh.filter(r=>BigInt(r.price_minor)>=gapMinor&&BigInt(r.price_minor)<=cap)
-  .sort((a,b)=>near(b)-near(a)||Number(BigInt(a.price_minor)-BigInt(b.price_minor))||a.slug.localeCompare(b.slug)).slice(0,limit);
- const taken=new Set(closes.map(r=>r.listing_id));
- return [...closes,...usual.filter(r=>!taken.has(r.listing_id))].slice(0,limit);
+/** The written rule of 30 Dec 2026 for "add to your order", checked on an answer: the same section, never dearer than the dearest product in the cart, no other version of a cart product, nothing hidden or repeated. */
+function keepsTheRule(inCart:readonly PublicListing[],picks:readonly PublicListing[]){
+ const sections=new Set(inCart.map(r=>r.approved_category_slugs?.[0])),dearest=Math.max(...inCart.map(r=>Number(r.price_minor)));
+ return new Set(slugs(picks)).size===picks.length&&picks.every(p=>isFeatured(p)&&sections.has(p.approved_category_slugs?.[0])&&Number(p.price_minor)<=dearest
+  &&inCart.every(c=>c.listing_id!==p.listing_id&&sameness(c.title,p.title)<0.5));
 }
+/** Everything the rule allows for a cart. */
+const allowedFor=(inCart:readonly PublicListing[])=>RANKED.filter(r=>keepsTheRule(inCart,[r]));
 
 const ORIGIN="https://example.supabase.co";
 /** The database behind the Worker: the catalogue in pages of 100. `catalogue:false`: it fails. */
@@ -108,13 +94,15 @@ beforeEach(()=>{resetEdgeMemory();vi.stubEnv("VITE_YAWMIYATI_SUPABASE_URL",ORIGI
 afterEach(()=>{cleanup();browser.on=false;pages.wait=null;offers.now={free_delivery:null,bundles:[]};vi.unstubAllGlobals();vi.unstubAllEnvs();window.localStorage.clear();window.sessionStorage.clear();document.body.className="";});
 
 describe("the cart's view is what the cart page worked out from the whole catalogue",()=>{
- it("the suggestions follow the written rule, for every cart, limit and distance (the function only got cheaper)",()=>{
+ it("the suggestions follow the written rule, for every cart, limit and distance",()=>{
   let compared=0,shown=0;
   for(const [n,from] of [[1,7],[1,301],[2,55],[3,7],[5,120],[8,7]] as const){
-   const inCart=cartOf(n,from);
+   const inCart=cartOf(n,from),allowed=allowedFor(inCart).length;
    for(const gap of [0,2500,9000,40000])for(const limit of [1,3,4]){
     const now=cartAddOns(inCart,RANKED,limit,BigInt(gap));
-    expect(slugs(now),n+"/"+from+"/"+gap+"/"+limit).toEqual(slugs(cartAddOnsBefore(inCart,RANKED,limit,BigInt(gap))));
+    expect(keepsTheRule(inCart,now),n+"/"+from+"/"+gap+"/"+limit).toBe(true);
+    // Never fewer than the rule allows: an empty place means nothing fitted.
+    expect(now.length,n+"/"+from+"/"+gap+"/"+limit).toBe(Math.min(limit,allowed));
     compared++;shown+=now.length;
    }
   }
