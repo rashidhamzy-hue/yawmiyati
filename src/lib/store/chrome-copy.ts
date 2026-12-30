@@ -43,7 +43,7 @@ const build=(market:MarketCode)=>{
  notFoundHome:"العودة إلى الرئيسية",
  oldPhoneTitle:"هذا الهاتف أو المتصفّح أقدم من أن يعرض المتجر",oldPhoneBody:"حدّث نظام الهاتف أو تطبيق المتصفّح ثم افتح المتجر مرة أخرى.",oldPhoneOther:"أو افتح الرابط نفسه من هاتف أو حاسوب أحدث. لم يُرسل أي طلب من هذه الصفحة.",
  errorTitle:"حدث خطأ غير متوقع",errorBody:"تعذّر عرض الصفحة الآن. حاول مرة أخرى أو عد إلى الرئيسية.",errorRetry:"إعادة المحاولة",errorHome:`العودة إلى ${B}`,
- formTitle:"بيانات التوصيل",formCod:"الدفع نقدًا عند الاستلام",formCall:"نتصل بك لتأكيد الطلب قبل الشحن",formNoCard:"لا حاجة إلى بطاقة أو حساب",
+ formTitle:"بيانات التوصيل",formCod:"الدفع نقدًا عند الاستلام",formCall:"اتصال لتأكيد طلبك قبل الشحن",formNoCard:"لا حاجة إلى بطاقة أو حساب",
  formName:"الاسم الكامل",formPhone:"رقم "+phone,formCity:"المدينة",formAddress:"العنوان بالتفصيل",formAddressHint:"الحي، الشارع، رقم المبنى أو أقرب معلم",formNote:"ملاحظة لمندوب التوصيل (اختيارية)",
  // The form on the product page only (one-step-order.ts): a second number, sent to the courier at the end of the address.
  formPhone2:"رقم "+bare+" آخر (اختياري)",errPhone2:"اكتب رقمًا صحيحًا أو اترك هذه الخانة فارغة",phone2InAddress:(n:string)=>"رقم آخر: "+n,

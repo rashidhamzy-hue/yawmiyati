@@ -106,7 +106,8 @@ describe.each(BOTH)("the same numbers everywhere: %s, delivery in the prices: %s
   const c=render(<StoreSetPage market={m} slug="set-a-b"/>).container;
   await waitFor(()=>expect(c.querySelector("[data-set-page]")).not.toBeNull());
   const shown=on?deliveredPrice(m,p.set):p.set;
-  expect(text(c,"[data-price]")).toContain(money(shown));expect(c.textContent).toContain("وفّر "+money(base(p.a)+base(p.b)-base(p.set))+" مقارنة بشراء كل منتج وحده");
+  expect(text(c,"[data-price]")).toContain(money(shown));// Saudi Arabia says no word for a saving (owner, 30 Dec 2026): the set's price stands alone there.
+  if(m==="sa")expect(c.textContent).not.toMatch(/وفّر|بدل /);else expect(c.textContent).toContain("وفّر "+money(base(p.a)+base(p.b)-base(p.set))+" مقارنة بشراء كل منتج وحده");
   expect(on?shown:shown+q.delivery_minor).toBe(q.total_minor);
   const node=bundleNode(m,{slug:"set-a-b",title:"طقم",price_minor:base(p.set)},rows.map(r=>({title:r.title,slug:r.slug,quantity:1})),offers.free_delivery?.threshold_minor??null)!;
   const rate=(node.offers.shippingDetails as unknown as {shippingRate:{value:string}}).shippingRate.value;

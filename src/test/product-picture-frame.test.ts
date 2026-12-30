@@ -5,10 +5,13 @@ import { describe, expect, it } from "vitest";
 // padding (docs/DESIGN-SYSTEM.md, "Main picture"). A cropped or stretched product picture is a defect.
 const read = (f: string) => readFileSync(new URL("../components/store/" + f, import.meta.url), "utf8");
 describe("product picture frame", () => {
-  it("the grid tile is a square white frame that contains the whole picture with padding", () => {
+  it("the grid tile is a square white frame that contains the whole picture", () => {
     const tile = read("ProductTile.tsx");
-    expect(tile).toContain("relative aspect-square overflow-hidden rounded-card bg-card");
-    expect(tile).toMatch(/<img[^>]*className="h-full w-full object-contain p-2 /);
+    // 30 Dec 2026 (owner): every list photo sits in the one frame `ym-photo`: a square of one white, the whole photo, as large as the square allows.
+    expect(tile).toContain('className="ym-photo relative" data-tile-frame=""');
+    const css = readFileSync("src/styles.css", "utf8");
+    expect(css).toMatch(/\.ym-photo \{ aspect-ratio: 1; overflow: hidden;[^}]*background: var\(--photo-ground\)/);
+    expect(css).toContain(".ym-photo > img { width: 100%; height: 100%; object-fit: contain; }");
     expect(tile).not.toContain("object-cover");
   });
   it("small product thumbs never crop the product", () => {

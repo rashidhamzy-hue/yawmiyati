@@ -1,4 +1,4 @@
-import {describe,expect,it} from "vitest";
+import {describe,expect,it,vi} from "vitest";
 import {featuredOnly,isFeatured} from "@/lib/store/featured";
 import {parsePublicListings,type PublicListing} from "@/lib/store/public-catalog";
 import {parseDailyOffers} from "@/lib/store/daily-offers";
@@ -7,6 +7,8 @@ import {sectionPictures} from "@/lib/store/sections";
 import {cartAddOns,completeTheSet,relatedProducts} from "@/lib/store/recommendations";
 
 import fixture from "./fixtures/search-catalogue-sa.json";
+// These tests are about a section whose place for a picture is empty: its best-ranked product pictures it. (Every place is filled since 30 Dec 2026.)
+vi.mock("@/lib/store/picture-places.json",()=>({default:{}}));
 const catalogue=(fixture as [string,string][]).map(([title,category],i)=>({listing_id:`l${i}`,slug:`s${i}`,title,price_minor:"100",currency:"SAR",approved_category_slugs:category?[category]:[],rank:i+1})) as unknown as PublicListing[];
 
 // "Not featured" (owner, 25 Dec 2026): sold normally, never promoted. One case per promotion surface.

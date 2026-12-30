@@ -19,7 +19,6 @@ export type CustomerServiceCopy={
  readonly deliveryShort:string;
  readonly returns:string;
  /** One short line each for the home page's three promise cards (6 Dec 2026): the fee, and the return window. */
- readonly shippingShort:string;
  readonly returnsShort:string;
  /** A local rule she must know before she sends the order (shown on the order form), or "" (8 Dec 2026: Egypt's parcels cannot be opened before payment). */
  readonly orderNote:string;
@@ -35,7 +34,6 @@ export type CustomerServiceCopy={
  readonly paymentHeading:string;
  /** The payment row on a product or set page (owner, 26 Dec 2026): it names cash, like the strip. */
  readonly paymentHeadingCash:string;
- readonly shippingHeading:string;
  readonly returnsHeading:string;
  readonly shippingIntro:string;
  readonly preCheckoutNotice:string;
@@ -69,41 +67,41 @@ export type CustomerServiceCopy={
  * a usual time, never a promise and never "guaranteed". Oman and Iraq: the record gives no time, so none is shown.
  */
 /** Local facts only: what delivery costs, how long it takes, and how returns work in each country. */
-const facts:Record<MarketCode,{shipping:string;delivery:string;deliveryShort:string;returns:string;shippingShort:string;returnsShort:string;orderNote:string}>={
+const facts:Record<MarketCode,{shipping:string;delivery:string;deliveryShort:string;returns:string;returnsShort:string;orderNote:string}>={
  sa:{
   shipping:"رسوم التوصيل داخل السعودية 28 ريالًا للطلب كله.",
   delivery:"بعد تأكيد الطلب، يصل عادةً خلال يومين إلى 3 أيام في الرياض وجدة والدمام، وخلال 4 إلى 5 أيام في بقية المناطق.",
   deliveryShort:"يصل الطلب عادةً خلال يومين إلى 5 أيام",
   returns:"يمكنك طلب الاسترجاع خلال 7 أيام من استلام الطلب. احتفظ برقم الطلب، وحقوقك النظامية محفوظة.",
-  shippingShort:"28 ريالًا للطلب كله",returnsShort:"خلال 7 أيام",orderNote:"",
+  returnsShort:"خلال 7 أيام",orderNote:"",
  },
  ae:{
   shipping:"رسوم التوصيل داخل الإمارات 19 درهمًا للطلب كله.",
   delivery:"بعد تأكيد الطلب، يصل عادةً خلال 24 إلى 48 ساعة.",
   deliveryShort:"يصل الطلب عادةً خلال 24 إلى 48 ساعة",
   returns:"يمكنك طلب الاسترجاع خلال 7 أيام من استلام الطلب. احتفظ برقم الطلب.",
-  shippingShort:"19 درهمًا للطلب كله",returnsShort:"خلال 7 أيام",orderNote:"",
+  returnsShort:"خلال 7 أيام",orderNote:"",
  },
  om:{
   shipping:"رسوم التوصيل داخل عُمان 3 ريالات عُمانية للطلب كله.",
   delivery:"تختلف مدة التوصيل من ولاية إلى أخرى.",
   deliveryShort:"",
   returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 15 يومًا من استلام الطلب. احتفظ برقم الطلب.",
-  shippingShort:"3 ريالات عُمانية للطلب كله",returnsShort:"للمعيب أو المختلف خلال 15 يومًا",orderNote:"",
+  returnsShort:"للمعيب أو المختلف خلال 15 يومًا",orderNote:"",
  },
  eg:{
   shipping:"رسوم التوصيل إلى جميع محافظات مصر 105 جنيهات للطلب كله.",
   delivery:"بعد تأكيد الطلب، يصل عادةً خلال يومَي عمل في القاهرة والجيزة والإسكندرية، وخلال 3 أيام عمل في الوجه البحري والقليوبية، وخلال يومين إلى 5 أيام عمل في بقية الوجهات.",
   deliveryShort:"يصل الطلب عادةً خلال يومين إلى 5 أيام عمل",
   returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 14 يومًا من استلام الطلب. احتفظ برقم الطلب. لا يمكن فتح الطرد قبل الدفع.",
-  shippingShort:"105 جنيهات للطلب كله",returnsShort:"للمعيب أو المختلف خلال 14 يومًا",orderNote:"لا يمكن فتح الطرد قبل الدفع.",
+  returnsShort:"للمعيب أو المختلف خلال 14 يومًا",orderNote:"لا يمكن فتح الطرد قبل الدفع.",
  },
  iq:{
   shipping:"رسوم التوصيل داخل العراق 7,000 دينار عراقي للطلب كله.",
   delivery:"تختلف مدة التوصيل من محافظة إلى أخرى.",
   deliveryShort:"",
   returns:"إذا وصلك منتج معيب أو مختلف عن الوصف، يمكنك طلب استرجاعه خلال 14 يومًا من استلام الطلب. احتفظ برقم الطلب.",
-  shippingShort:"7,000 دينار عراقي للطلب كله",returnsShort:"للمعيب أو المختلف خلال 14 يومًا",orderNote:"",
+  returnsShort:"للمعيب أو المختلف خلال 14 يومًا",orderNote:"",
  },
 };
 /**
@@ -118,16 +116,16 @@ const deliveredFacts:Record<MarketCode,{shipping:string}>={
  eg:{shipping:"أسعارنا شاملة التوصيل إلى جميع المحافظات."+once("105 جنيهات")},
  iq:{shipping:"أسعارنا شاملة التوصيل داخل العراق."+once("7,000 دينار عراقي")},
 };
-const deliveredWords=(market:MarketCode)=>deliveredOn(market)?{...deliveredFacts[market],shippingShort:"ضمن سعر المنتج",topStripShort:"الأسعار شاملة التوصيل · "+paymentStrip,shippingHeading:"التوصيل"}:{};
+const deliveredWords=(market:MarketCode)=>deliveredOn(market)?{...deliveredFacts[market],topStripShort:"الأسعار شاملة التوصيل · "+paymentStrip}:{};
 /** The figure is the fee the cart and the order charge (pricing/offer-rules.ts), written like every price. */
 const perOrder=(market:MarketCode)=>"التوصيل "+formatMoney(BigInt(DELIVERY_FEE[market]),market)+" لكل طلب";
 const build=(market:MarketCode):CustomerServiceCopy=>({
  payment:paymentAnswer,...facts[market],callHours:"",
  topStripShort:perOrder(market)+" · "+paymentStrip,
  // No order-tracking page exists yet (8 Dec 2026): never promise one. What is true: the confirmation call, and the order number she sees.
- tracking:"بعد إرسال الطلب نتصل بك لتأكيده قبل الشحن. احتفظ برقم الطلب الذي يظهر لك بعد إرساله لأي سؤال عنه.",
+ tracking:"بعد إرسال الطلب تتلقّى اتصالًا لتأكيده قبل الشحن. احتفظ برقم الطلب الذي يظهر لك بعد إرساله لأي سؤال عنه.",
  confirmation:"راجع المنتج والكمية والعنوان ورقم "+marketLocal[market].phone+" قبل إرسال الطلب.",
- paymentHeading:paymentLabel,paymentHeadingCash:paymentStrip,shippingHeading:"رسوم التوصيل",returnsHeading:"الاسترجاع",
+ paymentHeading:paymentLabel,paymentHeadingCash:paymentStrip,returnsHeading:"الاسترجاع",
  shippingIntro:`تفاصيل واضحة عن الدفع والتوصيل والاسترجاع في ${brandStore(marketLocal[market].name)}.`,
  preCheckoutNotice:"الطلب عبر الموقع غير متاح الآن. يمكنك تصفّح المنتجات والأقسام.",
  ...deliveredWords(market),

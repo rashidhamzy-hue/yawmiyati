@@ -93,7 +93,8 @@ describe("a rename is one change: the configuration",()=>{
  it.each(stores)("%s: the home page, header, footer and meta titles",market=>{
   (globalThis as {__path?:string}).__path="/"+market;
   const home=render(<MarketPreview market={market}/>);
-  expectRenamed(home.container.innerHTML,[FAKE.nameAr,"اسأل مساعدة نوارة"]);
+  // The home page shows three questions since 30 Dec 2026; the one that names the helper is on the help page.
+  expectRenamed(home.container.innerHTML,[FAKE.nameAr]);
   home.unmount();
   const header=render(<StoreHeader market={market}/>);
   expect(header.container.querySelector("[data-wordmark]")!.textContent).toBe("نوارة.");

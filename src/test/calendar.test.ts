@@ -52,8 +52,9 @@ describe("the one list of dates (docs/handoff/CALENDAR.md)",()=>{
   const files=(d:string):string[]=>fs.readdirSync(d,{withFileTypes:true}).flatMap(f=>f.isDirectory()?files(d+"/"+f.name):[d+"/"+f.name]);
   const naming=[...files("src/lib"),...files("src/components"),...files("src/routes")].filter(f=>/\.(tsx?|json)$/.test(f)&&/رمضان/.test(fs.readFileSync(f,"utf8")));
   // A town of Egypt, the word that marks a product, the sentence of the days themselves, and what the helper understands in a question.
-  expect(naming.sort()).toEqual(["src/lib/store/calendar.ts","src/lib/store/egypt-shipping-evidence.ts","src/lib/store/season.ts","src/lib/store/support-flow.ts"]);
-  expect([...files("public"),...files("src")].filter(f=>/\.(webp|png|jpe?g|avif|svg)$/i.test(f)&&/ramadan|hilal|crescent/i.test(f))).toEqual([]);
+  // 30 Dec 2026: and the guide's greeting of the Ramadan look (ramadan-look.ts, switched off; shown from the first day only: ramadan-look.test.tsx).
+  expect(naming.sort()).toEqual(["src/lib/store/calendar.ts","src/lib/store/egypt-shipping-evidence.ts","src/lib/store/page-copy.ts","src/lib/store/season.ts","src/lib/store/support-flow.ts"]);
+  expect([...files("public"),...files("src")].filter(f=>/\.(webp|png|jpe?g|avif|svg)$/i.test(f)&&/ramadan|hilal|crescent/i.test(f)&&!/^public\/pictures\/(home-hero|guide)-ramadan-[0-9a-f]{8}-\d+\.(avif|webp)$/.test(f))).toEqual([]);
  });
  it("an order is not late because of the days couriers rest",()=>{
   expect(closedDays("sa",clock("sa","2027-03-07",12),clock("sa","2027-03-08",12))).toBe(0);expect(closedDays("sa",clock("sa","2027-03-08",12),clock("sa","2027-03-09",12))).toBe(1);

@@ -1,9 +1,10 @@
+import {placedPicture,type PictureId} from "@/lib/store/picture-places";
 import {PlacePicture} from "./PlacePicture";
 import {pageCopy} from "@/lib/store/page-copy";
 import {ArrowLeft,ShoppingBag,PackageSearch,ShieldCheck,Search} from "lucide-react";
 import {StoreFrame} from "./StoreChrome";
 import {img} from "@/lib/store/images";
-import {CART_PHOTO,CART_PHOTO_SIZES} from "@/lib/store/cart-photo";
+import {CART_FIGURE_SIZES,CART_PHOTO,CART_PHOTO_SIZES} from "@/lib/store/cart-photo";
 import {editorialSrcSet} from "@/lib/store/editorial-srcset";
 import type {MarketCode} from "@/lib/store/markets";
 import {marketExperience} from "@/lib/store/market-experience";
@@ -72,10 +73,13 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
  const entry=content[type],Icon=entry.icon,path="/"+market,pc=pageCopy(market);
  const words={cart:{eyebrow:pc.cartEyebrow,title:pc.cartTitle,alt:pc.cartAlt},checkout:{eyebrow:pc.checkoutEyebrow,title:pc.checkoutTitle,alt:pc.checkoutAlt},order:{eyebrow:pc.orderEyebrow,title:pc.orderTitle,alt:pc.orderAlt}}[type];
  const copy=customerServiceCopy[market],shop=shopCopy(market);
+ const figure:PictureId=placed?"order-received":type==="cart"?"empty-cart":"guide-standing";
  const page=<section className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 lg:px-8">
    <Crumbs market={market} crumbs={[{label:words.eyebrow}]} className="mb-2 sm:mb-4"/>
    <div className="grid overflow-hidden rounded-media border bg-card shadow-soft md:grid-cols-2">
-    <PlacePicture id={placed?"order-received":type==="cart"?"empty-cart":null} sizes={CART_PHOTO_SIZES} first className="h-36 w-full object-cover sm:h-64 md:h-full md:min-h-[480px]"><img src={entry.image} srcSet={editorialSrcSet(entry.image)} sizes={CART_PHOTO_SIZES} alt={words.alt} width={1200} height={800} fetchPriority="high" className="h-36 w-full object-cover sm:h-64 md:h-full md:min-h-[480px]"/></PlacePicture>
+    {/* The guide stands on a soft panel: thumbs up for an order received, her empty basket for an empty cart. Without her pictures the old photograph stays. */}
+    {placedPicture(figure)?<div className="flex items-end justify-center bg-blush px-6 pt-4 md:min-h-[480px] md:pt-10" data-guide-panel={figure}><PlacePicture id={figure} sizes={CART_FIGURE_SIZES} first className="h-40 w-auto object-contain sm:h-52 md:h-[26rem]"/></div>
+    :<img src={entry.image} srcSet={editorialSrcSet(entry.image)} sizes={CART_PHOTO_SIZES} alt={words.alt} width={1200} height={800} fetchPriority="high" className="h-36 w-full object-cover sm:h-64 md:h-full md:min-h-[480px]"/>}
     <div className="flex flex-col justify-center p-5 sm:p-12">
      <span className="mb-5 hidden h-14 w-14 place-items-center rounded-card bg-primary-soft text-primary sm:grid" aria-hidden="true"><Icon className="h-7 w-7"/></span>
      <p className="ym-eyebrow">{words.eyebrow}</p>

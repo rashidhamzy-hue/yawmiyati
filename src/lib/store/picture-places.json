@@ -1,1 +1,405 @@
-{}
+{
+ "empty-cart": {
+  "name": "empty-cart-c3c82b8f",
+  "width": 480,
+  "height": 1423,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
+  ]
+ },
+ "guide-face-happy": {
+  "name": "guide-face-happy-8a8a86d9",
+  "width": 256,
+  "height": 321,
+  "widths": [
+   48,
+   96,
+   160,
+   256
+  ]
+ },
+ "guide-face-sorry": {
+  "name": "guide-face-sorry-c0321cc0",
+  "width": 256,
+  "height": 312,
+  "widths": [
+   48,
+   96,
+   160,
+   256
+  ]
+ },
+ "guide-face-thinking": {
+  "name": "guide-face-thinking-5d11940e",
+  "width": 256,
+  "height": 314,
+  "widths": [
+   48,
+   96,
+   160,
+   256
+  ]
+ },
+ "guide-ramadan": {
+  "name": "guide-ramadan-9b4860e9",
+  "width": 480,
+  "height": 1460,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
+  ]
+ },
+ "guide-showing": {
+  "name": "guide-showing-221604d1",
+  "width": 480,
+  "height": 980,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
+  ]
+ },
+ "guide-sorry": {
+  "name": "guide-sorry-6686e2dd",
+  "width": 480,
+  "height": 1429,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
+  ]
+ },
+ "guide-standing": {
+  "name": "guide-standing-d0a9874f",
+  "width": 480,
+  "height": 1386,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
+  ]
+ },
+ "guide-waving": {
+  "name": "guide-waving-e4f554a2",
+  "width": 480,
+  "height": 1170,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
+  ]
+ },
+ "help-button": {
+  "name": "help-button-16841c0a",
+  "width": 256,
+  "height": 341,
+  "widths": [
+   48,
+   96,
+   160,
+   256
+  ]
+ },
+ "home-hero": {
+  "name": "home-hero-e6cb0088",
+  "width": 1920,
+  "height": 1080,
+  "widths": [
+   480,
+   768,
+   1080,
+   1440,
+   1920
+  ],
+  "phone": {
+   "name": "home-hero-phone-cee9d876",
+   "width": 1080,
+   "height": 1350,
+   "widths": [
+    360,
+    480,
+    720,
+    1080
+   ]
+  }
+ },
+ "home-hero-ramadan": {
+  "name": "home-hero-ramadan-bf8f9f81",
+  "width": 1920,
+  "height": 1080,
+  "widths": [
+   480,
+   768,
+   1080,
+   1440,
+   1920
+  ]
+ },
+ "no-result": {
+  "name": "no-result-19c5169a",
+  "width": 480,
+  "height": 1753,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
+  ]
+ },
+ "not-found": {
+  "name": "not-found-aaf018ed",
+  "width": 1440,
+  "height": 1080,
+  "widths": [
+   480,
+   768,
+   1080,
+   1440
+  ]
+ },
+ "offers-top": {
+  "name": "offers-top-065432c2",
+  "width": 1920,
+  "height": 823,
+  "widths": [
+   480,
+   768,
+   1080,
+   1440,
+   1920
+  ]
+ },
+ "order-received": {
+  "name": "order-received-b38be93c",
+  "width": 480,
+  "height": 1392,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
+  ]
+ },
+ "promise-ask": {
+  "name": "promise-ask-3a6dea09",
+  "width": 256,
+  "height": 256,
+  "widths": [
+   64,
+   128,
+   256
+  ]
+ },
+ "promise-door": {
+  "name": "promise-door-f010496e",
+  "width": 256,
+  "height": 256,
+  "widths": [
+   64,
+   128,
+   256
+  ]
+ },
+ "promise-offers": {
+  "name": "promise-offers-c8ff3a25",
+  "width": 256,
+  "height": 256,
+  "widths": [
+   64,
+   128,
+   256
+  ]
+ },
+ "promise-prices": {
+  "name": "promise-prices-19b4f8e8",
+  "width": 256,
+  "height": 256,
+  "widths": [
+   64,
+   128,
+   256
+  ]
+ },
+ "section-appliances": {
+  "name": "section-appliances-f360839d",
+  "width": 453,
+  "height": 453,
+  "widths": [
+   96,
+   160,
+   240,
+   453
+  ]
+ },
+ "section-beauty": {
+  "name": "section-beauty-be055f9b",
+  "width": 480,
+  "height": 480,
+  "widths": [
+   96,
+   160,
+   240,
+   480
+  ]
+ },
+ "section-car": {
+  "name": "section-car-27c1112c",
+  "width": 480,
+  "height": 480,
+  "widths": [
+   96,
+   160,
+   240,
+   480
+  ]
+ },
+ "section-cleaning": {
+  "name": "section-cleaning-7fce0763",
+  "width": 480,
+  "height": 480,
+  "widths": [
+   96,
+   160,
+   240,
+   480
+  ]
+ },
+ "section-grooming": {
+  "name": "section-grooming-b716e365",
+  "width": 472,
+  "height": 472,
+  "widths": [
+   96,
+   160,
+   240,
+   472
+  ]
+ },
+ "section-home": {
+  "name": "section-home-3abeff4d",
+  "width": 480,
+  "height": 480,
+  "widths": [
+   96,
+   160,
+   240,
+   480
+  ]
+ },
+ "section-kids": {
+  "name": "section-kids-6ed7a80f",
+  "width": 480,
+  "height": 480,
+  "widths": [
+   96,
+   160,
+   240,
+   480
+  ]
+ },
+ "section-kitchen": {
+  "name": "section-kitchen-e4485120",
+  "width": 480,
+  "height": 480,
+  "widths": [
+   96,
+   160,
+   240,
+   480
+  ]
+ },
+ "section-organize": {
+  "name": "section-organize-da70ecbc",
+  "width": 480,
+  "height": 480,
+  "widths": [
+   96,
+   160,
+   240,
+   480
+  ]
+ },
+ "section-tools": {
+  "name": "section-tools-1a12ef1c",
+  "width": 480,
+  "height": 480,
+  "widths": [
+   96,
+   160,
+   240,
+   480
+  ]
+ },
+ "section-wellness": {
+  "name": "section-wellness-ef427f5e",
+  "width": 480,
+  "height": 480,
+  "widths": [
+   96,
+   160,
+   240,
+   480
+  ]
+ },
+ "step-1": {
+  "name": "step-1-9c25c1ae",
+  "width": 480,
+  "height": 480,
+  "widths": [
+   96,
+   160,
+   240,
+   480
+  ]
+ },
+ "step-2": {
+  "name": "step-2-5c4f2f31",
+  "width": 480,
+  "height": 480,
+  "widths": [
+   96,
+   160,
+   240,
+   480
+  ]
+ },
+ "step-3": {
+  "name": "step-3-5dab8f60",
+  "width": 480,
+  "height": 480,
+  "widths": [
+   96,
+   160,
+   240,
+   480
+  ]
+ },
+ "step-4": {
+  "name": "step-4-1e5682e2",
+  "width": 480,
+  "height": 480,
+  "widths": [
+   96,
+   160,
+   240,
+   480
+  ]
+ }
+}

@@ -18,7 +18,6 @@ import {parseMinorUnits,type MarketCode} from "@/lib/store/markets";
 import {type PublicCategorySlug} from "@/lib/store/public-catalog";
 import {SUB_SECTIONS} from "@/lib/store/sub-sections";
 import {FIRST_ROW_TILES} from "@/lib/store/section-filter";
-import {SECTION_OWN_PHOTO} from "@/lib/store/sections";
 /** A sub-section is offered as a filter only when the store holds this many of its products. */
 export const SUB_SECTION_MIN=3;
 const {origin,key}=publicBrowserConfig(import.meta.env.VITE_YAWMIYATI_SUPABASE_URL,import.meta.env.VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY);
@@ -31,9 +30,9 @@ const sectionAsk=(market:MarketCode,asked:SectionQuery,start:number)=>market+"?"
  * owner-approved category assignments on released, stock-verified listings.
  * Until that backend contract exists, the editorial category page stays intact.
  */
-export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:pageNumber=1}:{market:MarketCode;slug:PublicCategorySlug;categoryTitle:string;
+export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:pageNumber=1,onCount}:{market:MarketCode;slug:PublicCategorySlug;categoryTitle:string;
  /** `?page=N` (25 Dec 2026): every product of a long section has an address a visitor or a search engine can open, in the first HTML. */
- page?:number}){
+ page?:number;/** The number of products shown, for the page's one heading (owner, 30 Dec 2026: no second heading). */onCount?:(n:number)=>void}){
  // What the server already read (page seed) is in the first HTML: no skeleton, and the first pictures load at once.
  // A section page's seed is the ONE page shown and the section's counts (`sectionPage`).
  const page=usePageSeed(market);
@@ -51,7 +50,6 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:page
  const [maxPrice,setMaxPrice]=useState("");
  // The chosen sub-section follows ?sub= (shareable, and "see all" under a product lands on it); read after the first paint so the server HTML stays the same.
  const [sub,setSub]=useState("");
- const ownPhoto=SECTION_OWN_PHOTO.has(slug);
  // `?page=N` past the section's last page, on a page the server could not check: the first page is shown.
  const [pastEnd,setPastEnd]=useState(false);
  useEffect(()=>{setSub(new URLSearchParams(window.location.search).get("sub")??"");},[market,slug]);
@@ -132,14 +130,13 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:page
  const pageCount=sectionPages(listed),upTo=from+tiles.length,nextPage=upTo/SECTION_PAGE+1;
  const waiting=live&&!invalidPrice&&!!got&&(!loaded||(loaded.length<more+1&&upTo<listed));
  const clearAll=()=>{chooseSub("");setOffersOnly(false);setQuery("");setMinPrice("");setMaxPrice("");};
+ const shownCount=failed||offers.state==="loading"||(live&&!got)?null:filtered&&!invalidPrice&&loaded?listed:total;
+ useEffect(()=>{if(shownCount!==null)onCount?.(shownCount);},[shownCount,onCount]);
  if(failed)return <section data-section-products="" aria-label={pc.sectionProducts}><CatalogUnavailable market={market} onRetry={()=>{setFailed(false);setAttempt(n=>n+1);}}/></section>;
  if(offers.state==="loading"||(live&&!got))return <section data-section-products="" aria-label={pc.sectionProducts} className="mt-6 min-h-[33rem] sm:min-h-[24rem]" aria-busy="true"><GridSkeleton count={4}/></section>;
  if(!total)return <section data-section-products="" aria-label={pc.sectionProducts} className="ym-card mt-6 flex min-h-[20rem] flex-col items-center justify-center px-5 py-10 text-center sm:min-h-[20rem]"><h2 className="ym-h3">{copy.sectionEmptyTitle}</h2><p className="ym-body mt-2">{copy.sectionEmptyBody}</p><a href={"/"+market+"/search"} className="btn-outline mt-5">{copy.allProducts}</a></section>;
- return <section data-section-products="" aria-label={pc.sectionProducts} className="mt-6 space-y-4">
-  <div className="flex items-end justify-between gap-3">
-   <h2 className="ym-h2">{pc.productsOf(categoryTitle)}</h2>
-   <span className="text-xs text-muted-foreground" data-section-count="" aria-live="polite">{copy.productsCount(filtered&&!invalidPrice&&loaded?listed:total)}</span>
-  </div>
+ return <section data-section-products="" aria-label={pc.sectionProducts} className="mt-3 space-y-3">
+  <h2 className="sr-only">{pc.productsOf(categoryTitle)} <span data-section-count="" aria-live="polite">{copy.productsCount(filtered&&!invalidPrice&&loaded?listed:total)}</span></h2>
   {offers.state==="ready"&&<p role="note" className="rounded-card border border-dashed p-3 text-xs">{pc.previewOnly}</p>}
   {subs.length>=2&&<div role="group" aria-label={copy.subLabel} data-sub-sections="" className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden sm:flex-wrap">
    {[{id:"",label:copy.subAll,count:total},...subs].map(x=><button key={x.id} type="button" data-sub={x.id} aria-pressed={activeSub===x.id} onClick={()=>chooseSub(x.id)} className={"ym-option text-xs "+(activeSub===x.id?"ym-option-on":"")}>{x.label}<span className="text-muted-foreground">{x.count}</span></button>)}
@@ -156,7 +153,7 @@ export function ApprovedCategoryProductGrid({market,slug,categoryTitle,page:page
        with the first HTML (session 8) eager tiles competed with it (lab LCP 4.0 -> 5.1 s). On-screen tiles still load. */}
    {/* FIRST ROW (25 Dec 2026, F4): a section without its own photograph opens with a plain banner, so its first tiles
        ARE the largest thing on screen: they load at once, the first two ahead of everything else. */}
-   {tiles.map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} image={imageByListing.get(item.listing_id)??listingImage(item)} {...(ownPhoto?{}:{eager:i<FIRST_ROW_TILES,lead:i<2})}/>)}
+   {tiles.map((item,i)=><ProductTile key={item.listing_id} item={item} market={market} image={imageByListing.get(item.listing_id)??listingImage(item)} eager={i<FIRST_ROW_TILES} lead={i<2}/>)}
   </div>
   {/* A long section stays light: 16 cards first, 16 more with each tap (one page asked of the server), and the count says how far she is. */}
   {!invalidPrice&&(listed>upTo||from>0)&&<nav aria-label={copy.sectionPages} className="pt-2 text-center" data-section-pages=""><p className="mb-3 text-xs text-muted-foreground" data-shown-of="">{copy.shownOf(upTo,listed,from+1)}</p>

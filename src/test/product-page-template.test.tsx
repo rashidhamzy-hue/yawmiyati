@@ -105,16 +105,22 @@ describe("product page template",()=>{
   const options=[...c.querySelectorAll("[data-quantity-option]")];
   // 4 for 999 is dearer than 4 × 109: never offered.
   expect(options.map(o=>o.getAttribute("data-quantity-option"))).toEqual(["1","2","3"]);
-  expect(options[1]!.textContent).toMatch(/وفّر.*29/);expect(options[1]!.textContent).toContain("189");
-  expect(options[2]!.textContent).toMatch(/وفّر.*78/);expect(options[2]!.textContent).toContain("249");expect(options[2]!.textContent).toContain("327");
+  // Saudi Arabia: the price of each choice, no word for a saving and no "instead of" (owner, 30 Dec 2026).
+  expect(options[1]!.textContent).toContain("189");expect(options[2]!.textContent).toContain("249");
+  expect(options.map(o=>o.textContent).join(" ")).not.toMatch(/وفّر|بدل|327/);
   const bar=c.querySelector("[data-buy-bar]")!;
-  expect(bar.textContent).toContain("قطعة واحدة");expect(bar.textContent).toContain("109");expect(bar.textContent).toContain("التوصيل 28");
+  // The bar says what she pays at the door: the price and the delivery in one figure (30 Dec 2026).
+  expect(bar.textContent).toContain("المجموع عند الاستلام");expect(bar.textContent).toContain("137");expect(bar.textContent).toContain("مع التوصيل 28");
   expect(bar.querySelectorAll("button")).toHaveLength(1);
   expect(c.querySelector("[data-door-sum]")!.textContent).toContain("137");
   fireEvent.click(options[2]!.querySelector("input")!);
-  expect(bar.textContent).toContain("3 قطع");expect(bar.textContent).toContain("249");
+  expect(bar.textContent).toContain("3 قطع");expect(bar.textContent).toContain("277");
   expect(c.querySelector("[data-door-sum]")!.textContent).toContain("277");
   expect(c.querySelector("[data-gallery-count]")!.getAttribute("data-gallery-count")).toBe("3");
+  // The other stores say the saving and what the pieces cost one by one.
+  cleanup();
+  const others=[...show({...full,quantity_offers:[{quantity:2,price_minor:18900},{quantity:3,price_minor:24900}]},"ae",{...detail,currency:"AED"}).querySelectorAll("[data-quantity-option]")];
+  expect(others[1]!.textContent).toMatch(/وفّر.*29/);expect(others[2]!.textContent).toMatch(/وفّر.*78/);expect(others[2]!.textContent).toContain("327");
  });
  it("no offer: no quantity question at all",()=>{
   const c=show(full);
@@ -122,7 +128,9 @@ describe("product page template",()=>{
  });
  it("a real earlier price is crossed out; an offer without one shows no crossed-out price",()=>{
   const ends=new Date(Date.now()+6*3600_000).toISOString();
-  const withWas=show({...full,sale:{price_minor:8900,ends_at:ends,was_price_minor:10900}});sound(withWas);
+  // Saudi Arabia shows no earlier price at all (owner, 30 Dec 2026).
+  expect(show({...full,sale:{price_minor:8900,ends_at:ends,was_price_minor:10900}}).querySelector("[data-was-price],s")).toBeNull();cleanup();
+  const withWas=show({...full,sale:{price_minor:8900,ends_at:ends,was_price_minor:10900}},"ae",{...detail,currency:"AED"});sound(withWas);
   expect(withWas.querySelector("[data-price]")!.textContent).toContain("89");expect(withWas.querySelector("[data-was-price]")!.textContent).toContain("109");cleanup();
   const noWas=show({...full,sale:{price_minor:8900,ends_at:ends,was_price_minor:null}});
   expect(noWas.querySelector("[data-was-price]")).toBeNull();expect(noWas.querySelector("s")).toBeNull();cleanup();
@@ -159,16 +167,16 @@ describe("product page template",()=>{
   const c=show(full,"eg",{...detail,price_minor:"54900",currency:"EGP"});sound(c);
   expect(c.querySelector("[data-door-fee]")!.getAttribute("data-door-fee")).toBe("10500");
   expect(c.querySelector("[data-door-sum]")!.textContent).toContain("654");
-  expect(c.querySelector("[data-buy-bar]")!.textContent).toContain("+ التوصيل 105 ج.م");
+  expect(c.querySelector("[data-buy-bar]")!.textContent).toContain("مع التوصيل 105 ج.م");expect(c.querySelector("[data-buy-bar]")!.textContent).toContain("654");
   expect(c.querySelector("[data-price-delivery]")!.textContent).toBe("التوصيل 105 ج.م");
   expect(c.querySelector("[data-order-note]")!.textContent).toBe(customerServiceCopy.eg.orderNote);
   cleanup();
   expect(show(full,"sa").querySelector("[data-order-note]")).toBeNull();
  });
- it("the buy bar: the price, the delivery fee, the chosen quantity and one button; out of reach while it is off screen",()=>{
+ it("the buy bar: the total at the door, the delivery fee in it and one button; out of reach while it is off screen",()=>{
   const c=show(full,"om",{...detail,price_minor:"18500",currency:"OMR"});
   const bar=c.querySelector("[data-buy-bar]")!;
-  expect(bar.textContent).toContain("قطعة واحدة");expect(bar.textContent).toContain("18.500");expect(bar.textContent).toMatch(/التوصيل 3/);
+  expect(bar.textContent).toContain("المجموع عند الاستلام");expect(bar.textContent).toContain("21.500");expect(bar.textContent).toMatch(/التوصيل 3/);
   expect(bar.querySelectorAll("button,a")).toHaveLength(1);
   expect(bar.getAttribute("aria-hidden")).toBe("false");expect(bar.hasAttribute("inert")).toBe(false);
  });

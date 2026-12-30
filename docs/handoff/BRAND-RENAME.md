@@ -44,8 +44,9 @@ A rename is four steps. Steps 1 and 2 are the whole code change.
 | `assets` | `/favicon.svg` … | the icon links in every page's head and the manifest (step 2) |
 | `former` | empty | names the store had before. Texts kept in the database are shown with today's name (`brandText`), so no page has to be rewritten on the day |
 | `assistant(name)` | مساعدة يومياتي | the helper's name, everywhere |
+| `guideName` | empty | the name of the guide, the woman in the store's pictures (an AI helper, never a person). Nothing reads it yet |
 | `contact` | empty | the address customers may write to; drawn only with the seller line (`src/lib/store/seller.ts`) |
-| `colours` | seven colours | the manifest, the standalone error page and the colour tokens of `src/styles.css` (`--write` copies them, `--check` compares) |
+| `colours` | nine colours | the manifest, the standalone error page and the colour tokens of `src/styles.css` (`--write` copies them, `--check` compares) |
 | `social` | empty | when filled: a row of links in the footer (their Arabic labels come from here) and `sameAs` in the Organization structured data. Empty: nothing is drawn, nothing is sent |
 | `supportWhatsapp` | none in any store | the "talk to a person" link of the assistant (`SUPPORT_WHATSAPP`). No number exists yet |
 
@@ -57,7 +58,7 @@ change by search and replace; `src/test/brand-config.test.tsx` already proves th
 ## 2. Replace the logo files (6 files in `public/`, same names)
 
 The mark is the name's first letter, drawn in the heading font on the brand colour. There is no logo picture
-elsewhere: the wordmark in the header is text set in El Messiri.
+elsewhere: the wordmark in the header is text set in the heading font.
 
 | File | Format and size | Used for |
 |---|---|---|

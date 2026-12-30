@@ -1,3 +1,4 @@
+import {PlacePicture} from "./PlacePicture";
 import type {MarketCode} from "@/lib/store/markets";
 import {shopCopy} from "@/lib/store/shop-copy";
 import {chromeCopy} from "@/lib/store/chrome-copy";
@@ -12,9 +13,10 @@ export function CatalogUnavailable({market,onRetry,level="h2"}:{market:MarketCod
  const Heading=level;
  const copy=shopCopy(market),chrome=chromeCopy(market),path="/"+market;
  return <div role="alert" className="ym-card mx-auto mt-6 max-w-2xl px-5 py-10 text-center sm:py-12" data-catalog-unavailable="">
+  <PlacePicture id="guide-sorry" sizes="120px" className="mx-auto mb-4 h-52 w-auto object-contain"/>
   <Heading className="ym-h3">{copy.loadError}</Heading>
   <p className="ym-body mt-2">{copy.loadErrorHint}</p>
-  <button type="button" className="btn-primary mt-5" onClick={onRetry}>{copy.retry}</button>
+  <button type="button" className="btn-outline mt-5" onClick={onRetry}>{copy.retry}</button>
   <nav aria-label={chrome.navSections} className="mt-6 flex flex-wrap justify-center gap-2">
    {storeSections(market).map(s=><a key={s.slug} href={path+"/c/"+s.slug} className="ym-option text-xs font-bold">{s.name}</a>)}
    <a href={path+"/offers"} className="ym-option text-xs font-bold">{chrome.navOffers}</a>

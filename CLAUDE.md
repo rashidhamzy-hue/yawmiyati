@@ -1,4 +1,4 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 30 Dec 2026, session 33)
+# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 30 Dec 2026, session 34)
 
 Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
 `yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
@@ -50,6 +50,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Tracking: TikTok, Google Analytics, three product feeds, order source, daily check, table by source | Built, OFF, eight switches in Settings → Tracking (TikTok also needs `ADS_LIVE`). `docs/handoff/TRACKING.md` |
 | Personal data of orders finished 180+ days ago | Removal built, OFF (`customer_data_rule.enabled`); the owner says yes first (`docs/handoff/CUSTOMER-DATA.md`) |
 | Refresh of an unchanged store | Every 60 minutes; a change shows within a minute or two (`20261231200000_refresh_once.sql`, live since 29 Dec). The file `20261231160000_snapshot_timing_back.sql` (every 20 minutes, never applied) was **deleted on 30 Dec 2026 on the owner's order**: do not bring it back |
+| The new look (30 Dec 2026, session 34): one design system, the awning, the guide, our own pictures | ON in every store. Prepared and OFF: the Ramadan look (`RAMADAN_LOOK` in `src/lib/store/ramadan-look.ts`, the owner's switch) and three logo places and the guide's name in `_shared/brand.ts` (empty: the written name stays). `docs/handoff/LOOK.md` |
 | Taager file check: a wrong file moves no price (30 Dec 2026) | ON in every store. A file that looks wrong is held whole; one product with an extreme price waits alone. The owner accepts or throws away in `/admin`. `docs/handoff/HELD-FILES.md` |
 | **The launch gate** (30 Dec 2026): 16 lines, all green or the store cannot open; the database enforces it | ON. `launch_gate(store)` for customers, `launch_gate(store, true)` for a test window (at most 2 hours, closes by itself). Never go round it on the real database: `zz_launch_gate_guard` is switched off only inside tests. `docs/handoff/LAUNCH-GATE.md` |
 | Daily cap, big stop (30 Dec 2026) | Built. The owner writes the cap in `/admin` (`store_day_caps`, never in the repository); above it an order waits, it is not refused. Stop: `/admin` or the word `stop` in Telegram. `docs/handoff/LAUNCH-GATE.md` |
@@ -254,6 +255,11 @@ store; `brain_budget.monthly_limit_microusd` to $60.
   while the store's Taager sync is fresh, so a late sync turns no page into 301, 404 or 410.
 - One fact and one link, once on a page (owner, 27 Dec 2026): `sayOnce` (`src/lib/store/say-once.ts`), `DoorFacts`, and `src/test/said-once.test.tsx`, which fails on a repeat.
 - A page's title, description, robots and share card come from `shareMeta` (`src/lib/seo/share-meta.ts`).
+- **The look (owner, 30 Dec 2026, `docs/handoff/LOOK.md`)**: one `btn-primary` on a screen (the order step); every product photo in `ym-photo`; nothing under 12 px; the awning belongs to the frame and stays thin on a phone;
+  the guide appears only in her moments, never over a button, and every greeting says she is an AI helper; a pair is shown only with a reason (`pair-reason.ts`, left out: `LOOK-PAIRS.md`); in Saudi Arabia no old price,
+  no percent and no word for a saving (`saysSaving`); never "we call you" (say «اتصال لتأكيد طلبك قبل الشحن»); no name in a picture, a file name or a text outside `_shared/brand.ts`. The owner's pictures are placed as they
+  are: never redrawn, generated or changed. Before merging a change to the look: workflow "Lighthouse compare (main vs branch)" (not more than 2 points under main), `scripts/in-app-walk.cjs` on a local shop with
+  `FIXTURES=fixtures-cases CHECKOUT_ON=1`, and pictures at 360, 390 and 1280 px. The home page stays under six phone screens: measure after scrolling the whole page, the far parts keep room they do not use.
 - Returns, delivery and payment sentences state confirmed facts only (`customer-service-copy.ts`; a window confirmed
   in /admin → Settings → Taager sync → More → Taager's rules reaches the assistant's facts through `policy-facts.ts`; the pages read the dictionary, so
   write a newly confirmed window there too). The windows the stores state today: Saudi Arabia and UAE: 7 days.
@@ -267,7 +273,8 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 |---|---|
 | Storefront pages and components | `src/routes/`, `src/components/store/` |
 | Customer words (dictionaries) | `src/lib/store/{chrome,shop,page,assistant,meta,customer-service}-copy.ts`, `market-experience.ts`, `brand-story.ts` |
-| Places for our own pictures (30 Dec 2026, all empty): home, sections, promises, steps, empty cart, no result, thank-you, 404, help button | `src/lib/store/picture-places.{ts,json}`, `PlacePicture.tsx`; filled with `scripts/place-picture.py`; `docs/handoff/PICTURE-PLACES.md` |
+| **The look** (30 Dec 2026): colours, fonts, buttons, awning, the guide's moments, logo places, Ramadan look | `docs/handoff/LOOK.md`; `src/styles.css`, `HomeParts.tsx`, `BrandLogo.tsx`, `ramadan-look.ts`, `pair-reason.ts`; what was weak before: `LOOK-WALK.md` |
+| Places for our own pictures (filled 30 Dec 2026 with the owner's approved pictures; the table in `PICTURE-PLACES.md` says which): home, sections, promises, steps, the guide, empty cart, no result, thank-you, 404, help button | `src/lib/store/picture-places.{ts,json}`, `PlacePicture.tsx`; filled with `scripts/place-picture.py`; `docs/handoff/PICTURE-PLACES.md` |
 | Inside TikTok, Snapchat and Instagram (30 Dec 2026): the walk, what was repaired, what the order path still needs | `scripts/in-app-walk.cjs` (local shop, no order is ever sent; run it after a change to the product page, the cart, the order form or the bars), `src/lib/store/early-tap.ts`, `src/test/in-app.test.ts`, `docs/handoff/IN-APP-BROWSERS.md` |
 | **The name in one place** (30 Dec 2026): name, domain, slogan, helper's name, contact, logo files, colours | `supabase/functions/_shared/brand.ts`, the only file that may write them; files that cannot import it: `scripts/brand-files.ts`. A rename is `bun scripts/check-brand.ts --rename`, then `--write`; proven on every pull request by the CI job `brand-rename` (`scripts/brand-rename-proof.mjs`); `docs/handoff/BRAND-RENAME.md` |
 | A move to another domain (30 Dec 2026, prepared, OFF) | one line, `move` in `_shared/brand.ts`; `src/lib/domain-move.ts`; run sheet and way back `docs/handoff/DOMAIN-MOVE.md`; proof `scripts/domain-move-proof.mjs` (CI) |
@@ -315,7 +322,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database`; before one goes to the real database, run it on a practice copy made like the live store (`scripts/local-db/like-live.sql`) |
-| Latest session handoffs | **`docs/handoff/SESSION-33.md`** (old phones, the watcher, the launch gate, big stop, recall, order copy, message limits), **`docs/handoff/SESSION-32.md`** (the name in one place, domain move, search, places for pictures, inside the apps; three points for the order path), **`docs/handoff/SESSION-31.md`** (wrong files, one rate, one calendar, quantity prices, page figures, state report), **`docs/handoff/SESSION-30.md`** (no order lost, doubled or cancelled in silence), **`docs/handoff/SESSION-29.md`** (the owner's pages, message form, Telegram), **`docs/handoff/SESSION-28.md`** (cart suggestions, season, end of a product page; the tools only `/admin/details` has), **`docs/handoff/SESSION-27.md`** (stock control applied, off), `SESSION-26.md` (the pictures applied, what came back), `SESSION-25.md` (the six pieces on main, everything still open), `SESSION-24.md` (833 live, first full sync), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
+| Latest session handoffs | **`docs/handoff/SESSION-33.md`** (old phones, the watcher, the launch gate, big stop, recall, order copy, message limits), **`docs/handoff/SESSION-34.md`** (the new look on every page type; what waits for the name), **`docs/handoff/SESSION-32.md`** (the name in one place, domain move, search, places for pictures, inside the apps; three points for the order path), **`docs/handoff/SESSION-31.md`** (wrong files, one rate, one calendar, quantity prices, page figures, state report), **`docs/handoff/SESSION-30.md`** (no order lost, doubled or cancelled in silence), **`docs/handoff/SESSION-29.md`** (the owner's pages, message form, Telegram), **`docs/handoff/SESSION-28.md`** (cart suggestions, season, end of a product page; the tools only `/admin/details` has), **`docs/handoff/SESSION-27.md`** (stock control applied, off), `SESSION-26.md` (the pictures applied, what came back), `SESSION-25.md` (the six pieces on main, everything still open), `SESSION-24.md` (833 live, first full sync), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
 | Orders by product (owner report) | `brain_order_report(store, days)`, `/admin/details`; `/admin` → Orders → "Orders by product" reads `brain_order_status_report` |
 | Ads: Pixel and Conversions API | `src/lib/analytics/`; the Pixel ID is public, the access token (`META_CAPI_TOKEN`) is a Cloudflare secret, never in the repo |
 | Section page sort, on-offer filter, paging | `src/lib/store/section-browse.ts`, `src/components/store/ApprovedCategoryProductGrid.tsx` |
@@ -323,7 +330,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Integrity tools | `scripts/integrity-export.mjs` (workflow "Integrity export": listings, Taager photos and texts, `market.md`), `integrity-pages.ts`, `integrity-duplicates.py`, `integrity-prices.sql`, `picture-sheets.sh`; `brain_daily_rerun(store)` starts the nightly loop by hand (a migration; refused 03:15-04:05 UTC) |
 | History | `docs/archive/` (index in its README) |
 
-Workflows (GitHub Actions): Commerce checks (CI), Deploy Yawmiyati Brain (edge functions, on merge), Staging SQL,
+Workflows (GitHub Actions): Commerce checks (CI), Deploy Yawmiyati Brain (edge functions, on merge), Staging SQL, Lighthouse compare (main vs branch),
 Staging storefront QA (live), Shopping probe (live), QA screenshots to a branch (`qa-shots`), Lighthouse staging, Brain session answers,
 Taager sync reminder, Connector site files (Hostinger). The storefront itself deploys from `main` through Cloudflare's
 own GitHub build.

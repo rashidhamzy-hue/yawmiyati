@@ -62,7 +62,8 @@ describe("released listings with pictures",()=>{
   // 2 for 229 SAR saves 29 SAR on 2 × 129; 3 for 400 is dearer than 3 × 129 and is not offered.
   const two=screen.getByRole("radio",{name:/^قطعتان/});
   expect(two.closest("label")).toHaveTextContent("229");
-  expect(two.closest("label")).toHaveTextContent(/وفّر.*29/);
+  // Saudi Arabia: the price, no word for a saving (owner, 30 Dec 2026).
+  expect(two.closest("label")).not.toHaveTextContent(/وفّر/);
   expect(screen.queryByRole("radio",{name:/3 قطع/})).toBeNull();
   expect(screen.getAllByRole("radio")).toHaveLength(2);
   // Choosing two pieces puts «قطعتان» on the photos; back to one, the badge goes (5 Dec 2026: a one-jar photo beside an order for three).

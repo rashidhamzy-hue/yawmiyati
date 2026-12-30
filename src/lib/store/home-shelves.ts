@@ -9,7 +9,7 @@ export const HOME_FIRST_SHELF_MIN=2;
 export const HOME_FIRST_SHELF=8;
 /** A shorter home page (25 Dec 2026): each shelf shows 6 products and "see all", and the page holds six shelves in all (the "in demand" and "new" shelves count), then four more picks.
  * Every section stays one tap away in the strip under the opening picture and in the menu. It was 10 per shelf, every section. */
-export const HOME_SHELF_ITEMS=6,HOME_SHELVES=6,HOME_MORE=4;
+export const HOME_SHELF_ITEMS=6,HOME_SHELVES=2,HOME_MORE=0;
 export type HomeShelfSection={slug:string;name:string};
 export type HomeShelfPlan<C extends {slug:string}>={rows:PublicListing[];picks:PublicListing[];moving:PublicListing[];fresh:PublicListing[];sectionShelves:{c:C;items:PublicListing[]}[];more:PublicListing[]};
 /**

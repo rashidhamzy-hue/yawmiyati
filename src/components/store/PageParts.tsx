@@ -73,7 +73,7 @@ export function DoorFacts({market,oneStep=false}:{market:MarketCode;oneStep?:boo
  return <section aria-label={shop.serviceFacts} data-service-facts="">
   <ul className="ym-card divide-y divide-border px-4 text-sm leading-6">{rows.map(({id,label,lines,more})=>{
    const Icon=FACT_ICON[id],body=lines.map(line=><span key={line} className="block text-muted-foreground" {...(line===service.orderNote?{"data-order-note":""}:{})}>{line}</span>);
-   const head=(open:boolean)=><><PlacePicture id={`promise-${id}`} sizes="32px" className="h-8 w-8 shrink-0 object-contain"><Icon className="mt-0.5 h-5 w-5 shrink-0 text-primary" strokeWidth={1.6} aria-hidden="true"/></PlacePicture><span className="min-w-0 flex-1"><span className="block font-semibold">{label}</span><span className={open&&!(id==="delivery"&&!service.deliveryShort)?"block group-open:hidden":"block"} data-fact-short="">{body}</span></span></>;
+   const head=(open:boolean)=><><Icon className="mt-0.5 h-5 w-5 shrink-0 text-success" strokeWidth={1.6} aria-hidden="true"/><span className="min-w-0 flex-1"><span className="block font-semibold">{label}</span><span className={open&&!(id==="delivery"&&!service.deliveryShort)?"block group-open:hidden":"block"} data-fact-short="">{body}</span></span></>;
    return <li key={id} data-fact={id}>{more.length
     ?<details className="group" data-fact-more="">
       <summary className="flex min-h-14 cursor-pointer list-none items-start gap-3 py-3 marker:hidden [&::-webkit-details-marker]:hidden">{head(true)}<ChevronDown className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true"/></summary>
@@ -90,7 +90,8 @@ export const sentencesOf=sentences;
 export function EmptyState({title,body,children,level="h2",status=true,picture,className="",...rest}:{title:ReactNode;body?:ReactNode;children?:ReactNode;level?:"h1"|"h2";status?:boolean;/** The place of a picture above the heading; nothing is drawn while it has none. */picture?:PictureId;className?:string}&Record<`data-${string}`,string>){
  const Heading=level;
  return <div className={"ym-card mx-auto max-w-2xl px-5 py-10 text-center sm:py-12 "+className} {...(status?{role:"status" as const}:{})} {...rest}>
-  {picture&&<PlacePicture id={picture} sizes="240px" className="mx-auto mb-5 h-36 w-auto max-w-full object-contain sm:h-44"/>}
+  {/* The guide stands whole above the words; the one picture that is a scene (not found) lies wide. */}
+  {picture&&<PlacePicture id={picture} sizes={picture==="not-found"?"(max-width: 639px) 90vw, 420px":"120px"} className={picture==="not-found"?"mx-auto mb-5 aspect-[4/3] w-full max-w-sm rounded-card object-cover":"mx-auto mb-4 h-52 w-auto max-w-full object-contain sm:h-60"}/>}
   <Heading className={level==="h1"?"ym-h2":"ym-h3"}>{title}</Heading>
   {body&&<p className="ym-body mx-auto mt-2 max-w-md">{body}</p>}
   {children&&<div className="mt-6 flex flex-wrap items-center justify-center gap-3">{children}</div>}

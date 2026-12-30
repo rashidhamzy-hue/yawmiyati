@@ -53,7 +53,7 @@ const build=(market:MarketCode)=>{
   listPageDescription:(description:string,n:number)=>"الصفحة "+n+". "+description,
   sectionNotFoundTitle:page("القسم غير موجود"),sectionNotFoundDescription:"تصفّح أقسام "+store+".",
   productTitle:(title:string)=>page(title),
-  productDescription:(title:string)=>title+" من "+store+". الدفع نقدًا عند الاستلام، ونتصل بك لتأكيد الطلب قبل الشحن.",
+  productDescription:(title:string)=>title+" من "+store+". الدفع نقدًا عند الاستلام، بعد اتصال لتأكيد طلبك قبل الشحن.",
   productFallbackTitle:page("تفاصيل المنتج"),productFallbackDescription:"اكتشف منتجات "+store+".",
   feedDescription:"منتجات "+store,
  };

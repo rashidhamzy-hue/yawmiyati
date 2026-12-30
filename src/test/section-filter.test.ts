@@ -53,7 +53,7 @@ describe("sub-section chips from one pass",()=>{
   // Since the catalogue views (25 Dec 2026) a chip is one server page: the grid no longer filters the catalogue itself.
   const grid=readFileSync(new URL(up+"src/components/store/ApprovedCategoryProductGrid.tsx",import.meta.url),"utf8");
   expect(grid).not.toContain("approved.filter(row=>subOf.get(row.listing_id)===rule.id)");
-  expect(grid).toContain("eager:i<FIRST_ROW_TILES,lead:i<2");
+  expect(grid).toContain("eager={i<FIRST_ROW_TILES} lead={i<2}");
   expect(FIRST_ROW_TILES).toBe(4);
  });
 });

@@ -73,7 +73,10 @@ describe("approved offers arrive fail-closed",()=>{
  it("tiles show the offer price, a crossed-out price only when one was charged, no end date and no free-delivery label",()=>{
   const {container,rerender}=render(<ProductTile market="sa" item={row("a","12900",{sale:{ends_at:"2026-12-28T19:59:59Z",list_price_minor:"14900"}})}/>);
   expect(container.querySelector("s")).toBeNull();expect(container.textContent).not.toMatch(/ديسمبر|توصيل مجاني|ينتهي/);
+  // Saudi Arabia shows no earlier price and no word for a saving (owner, 30 Dec 2026); the other stores do when one was charged.
   rerender(<ProductTile market="sa" item={row("a","12900",{sale:{ends_at:"2026-12-28T19:59:59Z",list_price_minor:"14900",was_price_minor:"14900"}})}/>);
+  expect(container.querySelector("s,[data-tile-saving]")).toBeNull();
+  rerender(<ProductTile market="ae" item={row("a","12900",{sale:{ends_at:"2026-12-28T19:59:59Z",list_price_minor:"14900",was_price_minor:"14900"}})}/>);
   expect(container.querySelector("s")!.textContent).toMatch(/149/);
   expect(container.querySelector("[data-tile-saving]")!.textContent).toMatch(/وفّر 20/);
   // One badge at most.

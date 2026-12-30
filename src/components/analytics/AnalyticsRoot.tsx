@@ -52,7 +52,7 @@ export function AnalyticsRoot(){
   <div className="flex items-center gap-2 sm:gap-3">
    <p className="min-w-0 flex-1 leading-4 text-foreground sm:leading-5">{copy.consentQuestion}</p>
    <div className="flex shrink-0 items-center gap-1.5">
-    <button type="button" data-consent-accept="" onClick={()=>decide("granted")} className="btn-primary btn-compact min-w-[3.6rem] px-3 text-xs sm:px-5">{copy.consentAccept}</button>
+    <button type="button" data-consent-accept="" onClick={()=>decide("granted")} className="btn-outline btn-compact min-w-[3.6rem] px-3 text-xs sm:px-5">{copy.consentAccept}</button>
     <button type="button" data-consent-decline="" onClick={()=>decide("denied")} className="btn-outline btn-compact min-w-[3.6rem] px-3 text-xs sm:px-5">{copy.consentDecline}</button>
     <button type="button" data-consent-preferences="" aria-expanded={details} aria-controls="consent-details" onClick={()=>setDetails(v=>!v)} className="btn-link px-2 text-2xs font-semibold text-foreground underline underline-offset-4 sm:px-3">{details?copy.consentLess:copy.consentMore}</button>
    </div>

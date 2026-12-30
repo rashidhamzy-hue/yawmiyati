@@ -1,6 +1,6 @@
 import {afterEach,describe,expect,it} from "vitest";
 import {readFileSync} from "node:fs";
-import {CART_PHOTO,cartPhotoPrecheck} from "../lib/store/cart-photo";
+import {CART_FIGURE_SIZES,CART_PHOTO,cartPhotoPrecheck} from "../lib/store/cart-photo";
 
 const run=(market:"sa"|"ae")=>new Function(cartPhotoPrecheck(market))();
 const links=()=>[...document.head.querySelectorAll("link[data-cart-photo]")] as HTMLLinkElement[];
@@ -10,8 +10,9 @@ describe("the empty cart's photo starts with the page (4 Dec: 3.2 s late on a ph
  it("an empty cart asks for the photo at once, with its sizes and high priority",()=>{
   run("sa");
   const [l]=links();
-  expect(l).toBeTruthy();expect(l!.rel).toBe("preload");expect(l!.getAttribute("as")).toBe("image");expect(l!.getAttribute("href")).toBe(CART_PHOTO);
-  expect(l!.getAttribute("imagesrcset")).toContain("768w");expect(l!.getAttribute("imagesizes")).toContain("100vw");expect(l!.getAttribute("fetchpriority")).toBe("high");
+  expect(l).toBeTruthy();expect(l!.rel).toBe("preload");expect(l!.getAttribute("as")).toBe("image");// 30 Dec 2026: the empty cart shows the guide with her empty basket, a picture of our own; without one the photograph (CART_PHOTO) would be asked for.
+  expect(l!.getAttribute("href")).toMatch(/^\/pictures\/empty-cart-[0-9a-f]+-480\.avif$/);expect(CART_PHOTO).toMatch(/^\/media\//);
+  expect(l!.getAttribute("imagesrcset")).toContain("240w");expect(l!.getAttribute("imagesizes")).toBe(CART_FIGURE_SIZES);expect(l!.getAttribute("fetchpriority")).toBe("high");
  });
  it("a cart with products asks for nothing; another store's cart does not count",()=>{
   localStorage.setItem("yawmiyati.cart.v1.sa",JSON.stringify({lines:[{listing_id:"x",quantity:1}]}));

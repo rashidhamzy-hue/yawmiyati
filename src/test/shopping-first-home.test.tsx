@@ -23,13 +23,14 @@ describe("shopping-first homes with a released product",()=>{
   const hero=container.querySelector("main")?.firstElementChild;
   expect(hero?.id).toBe("store-hero");
   const discover=container.querySelector("#discover") as HTMLElement;
-  // Hero, then one column holding the sections, today's offers and the three promises, then the products.
+  // Hero, then one column in the owner's order (30 Dec 2026): today's offers, the sections, strong products, pairs; then the shelves, the promises, the steps and the questions.
   const column=hero?.nextElementSibling as HTMLElement;
-  expect(column.firstElementChild).toBe(discover);
-  expect(column.querySelectorAll("[data-home-promise]")).toHaveLength(1);
-  // One order at every width since 13 Dec 2026 (the first shelf, when the store has products, opens this column).
-  expect(column.querySelector("[data-home-promise]")!.parentElement!.className).not.toContain("order-first");
+  expect(column.contains(discover)).toBe(true);
   expect(column.nextElementSibling).toBe(shelf);
+  const after=Array.from(container.querySelector("main")!.children).map(e=>e.id||Object.keys((e as HTMLElement).dataset)[0]);
+  expect(after.slice(after.indexOf("collection")+1)).toEqual(["orderHowTo","questions"]);
+  // The four promises stand directly after the sections (owner, 30 Dec 2026).
+  expect(discover.nextElementSibling?.hasAttribute("data-home-promise")).toBe(true);
   expect(shelf.querySelector("nav")).toBeNull();
  });
 });

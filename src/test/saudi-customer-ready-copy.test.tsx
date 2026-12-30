@@ -8,13 +8,13 @@ import {customerServiceCopy} from "../lib/store/customer-service-copy";
 
 it("presents Saudi COD, shipping and returns in natural operational wording without promising checkout",()=>{
  const {container}=render(<MarketPreview market="sa"/>);
- const service=screen.getByRole("region",{name:"الدفع والتوصيل والاسترجاع"});
- expect(service.textContent).toContain(customerServiceCopy.sa.paymentHeading);
- expect(service.textContent).toContain(customerServiceCopy.sa.shippingHeading);
+ const service=screen.getByRole("region",{name:"ما نعدك به"});
+ expect(service.textContent).toContain("ادفع عند الاستلام");
+ expect(service.textContent).not.toMatch(/نتصل|أرخص|الأكثر طلبًا/);
  expect(container.textContent).toContain(customerServiceCopy.sa.shipping);
  expect(container.textContent).toContain(customerServiceCopy.sa.returns);
  expect(container.textContent).not.toMatch(/المتوقعة|سيكون متاحاً|سيتم نشر|المورد|Taager/);
- expect(Array.from(service.querySelectorAll("a")).every(a=>a.getAttribute("href")==="/sa/info/shipping-returns")).toBe(true);
+ expect(Array.from(service.querySelectorAll("a")).map(a=>a.getAttribute("href"))).toEqual(["/sa/offers","/sa/info/shipping-returns"]);
  expect(screen.queryByRole("button",{name:/تأكيد الطلب|إتمام الدفع|شراء الآن/})).toBeNull();
 });
 it.each(["help","terms","privacy","shipping-returns"] as const)(

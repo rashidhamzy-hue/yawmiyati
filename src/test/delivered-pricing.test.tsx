@@ -166,8 +166,9 @@ describe("one number everywhere",()=>{
   const base=basePrice("sa",7100);
   const {container}=render(<BuyBox market="sa" target={{listing_id:"00000000-0000-4000-8000-000000000001",slug:"a",title:"منتج",image:null,price_minor:String(base)} as never} offers={[{quantity:2,price_minor:basePrice("sa",12000)}] as never}/>);
   const text=container.textContent!;
-  expect(text).toContain(formatShown(base,"sa"));expect(text).toContain("بدل ");
-  expect(container.querySelector("[data-singles]")!.textContent).toContain(formatPrice(2*base+2800,"sa"));
+  expect(text).toContain(formatShown(base,"sa"));
+  // Saudi Arabia states each price and no "instead of" (owner, 30 Dec 2026); the comparison itself is tested in the other stores (product-page-template).
+  expect(text).not.toContain("بدل ");
   expect(container.querySelector("[data-door-fee]")!.getAttribute("data-door-fee")).toBe("included");
  });
  it("llms.txt no longer says a fee is added",async()=>{expect(await llmsTxt(async m=>catalogue(m))).not.toContain("Delivery fee (machine-readable)");});
@@ -183,7 +184,7 @@ describe("the words",()=>{
   for(const m of MARKETS){
    const c=customerServiceCopy[m],s=shopCopy(m);
    expect(before[m].shipping).not.toContain("شاملة التوصيل");expect(c.shipping).toContain("شاملة التوصيل");
-   for(const t of [c.shipping,c.shippingShort,c.topStripShort,s.withDelivery,s.deliveryInPrice,s.deliveryOnce]){
+   for(const t of [c.shipping,c.topStripShort,s.withDelivery,s.deliveryInPrice,s.deliveryOnce]){
     expect(t).toBeTruthy();expect(feminineAddress(t)).toEqual([]);
     for(const list of [BANNED_WORDING,BANNED_DIALECT,SPELLING,HOUSE_SPELLING,HOUSE_ADDRESS] as unknown as unknown[][])for(const rule of list){
      const re=rule instanceof RegExp?rule:Array.isArray(rule)?rule.find(x=>x instanceof RegExp):(rule as {re?:RegExp;pattern?:RegExp}).re??(rule as {pattern?:RegExp}).pattern;

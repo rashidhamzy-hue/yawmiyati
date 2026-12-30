@@ -114,13 +114,14 @@ describe("who gets the first row",()=>{
  });
  it("a section without its own photograph: its first tiles are the page's largest picture; with one, tiles wait for the banner",()=>{
   const grid=src("components/store/ApprovedCategoryProductGrid.tsx");
-  expect(grid).toContain("{...(ownPhoto?{}:{eager:i<FIRST_ROW_TILES,lead:i<2})}");
-  expect(grid).toContain("const ownPhoto=SECTION_OWN_PHOTO.has(slug);");
+  // 30 Dec 2026: the section page opens with a low band, so the first tiles are always its largest pictures.
+  expect(grid).toContain("eager={i<FIRST_ROW_TILES} lead={i<2}");
  });
  it("the day's offers: the row asks at a rail card's width, the wide card at its thumbnail's, the page grid at a tile's",()=>{
   const daily=src("components/store/DailyOffers.tsx");
-  expect(daily).toContain("sizes={wide?PRODUCT_THUMB_SIZES:rail?PRODUCT_RAIL_SIZES:PRODUCT_TILE_SIZES}");
-  expect(daily).toMatch(/lg:\[&>\*\]:w-\[calc\(\(100%-3\.75rem\)\/6\)\]">\s*\{shown\.map\(\(o,i\)=><OfferCard [^>]*lead=\{lead&&i<2\} rail\/>/);
+  // 30 Dec 2026: four or five offers fill a wide screen with larger cards ("roomy"), whose pictures ask at a tile's width.
+  expect(daily).toContain("sizes={wide?PRODUCT_THUMB_SIZES:rail&&!roomy?PRODUCT_RAIL_SIZES:PRODUCT_TILE_SIZES}");
+  expect(daily).toMatch(/lg:\[&>\*\]:w-\[calc\(\(100%-3\.75rem\)\/6\)\]"\)\} data-daily-row=\{shown\.length\}>\s*\{shown\.map\(\(o,i\)=><OfferCard [^>]*lead=\{lead&&i<2\} rail roomy=\{roomy\}\/>/);
   expect(daily).toContain('fetchPriority={lead?"high":undefined}');
   expect(src("components/store/ProductGallery.tsx")).toContain("sizes={PRODUCT_GALLERY_SIZES}");
  });

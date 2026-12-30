@@ -11,7 +11,7 @@ export function ProductBenefits({page,market}:{page:PublicProductPage;market:Mar
  return <section aria-labelledby="pp-benefits" className="min-w-0" data-page-part="benefits">
    <h2 id="pp-benefits" className="ym-h3 mb-3">{shopCopy(market).benefitsTitle}</h2>
    <ul className="space-y-2.5 text-body leading-7">
-    {page.bullets.map((b,i)=><li key={i} className="flex items-start gap-3"><Check className="mt-1.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}
+    {page.bullets.map((b,i)=><li key={i} className="flex items-start gap-3"><Check className="mt-1.5 h-4 w-4 shrink-0 text-success" strokeWidth={2.4} aria-hidden="true"/><span className="min-w-0 break-words">{b}</span></li>)}
    </ul>
   </section>;
 }

@@ -46,18 +46,19 @@ describe("footer on phones",()=>{
  });
 });
 describe("home questions on phones",()=>{
- it.each(stores)("%s: every question and answer is in the block, all closed, with the payment sentence and the policies link",market=>{
+ // Three questions since 30 Dec 2026 (how to pay, delivery, returning); the others are one link away, on the help page.
+ it.each(stores)("%s: three questions and their answers are in the block, all closed, with the way to all the others",market=>{
   const {container}=render(<MarketPreview market={market}/>);
   const block=container.querySelector("#questions")!;
-  const questions=market==="sa"?saudiHomeQuestions:marketExperience[market].questions;
+  const questions=(market==="sa"?saudiHomeQuestions:marketExperience[market].questions).filter((_,i)=>i===1||i===3||i===4);
   const items=Array.from(block.querySelectorAll<HTMLDetailsElement>("[data-questions-list] > details"));
   expect(items).toHaveLength(questions.length);
   expect(items.every(d=>!d.open&&!d.hasAttribute("open"))).toBe(true);
   expect(items.map(d=>d.querySelector("summary")?.textContent?.trim())).toEqual(questions.map(q=>q.question));
   expect(items.map(d=>d.querySelector("p")?.textContent)).toEqual(questions.map(q=>q.answer));
   expect(items.every(d=>/min-h-1[12]/.test(d.querySelector("summary")!.className))).toBe(true);
+  expect(items).toHaveLength(3);
   expect(block.textContent).toContain(customerServiceCopy[market].payment);
-  expect(block.textContent).toContain(marketExperience[market].faqDescription);
-  expect(block.querySelector('a[href="/'+market+'/info/shipping-returns"]')?.className).toContain("ym-link");
+  expect(block.querySelector('a[href="/'+market+'/info/help"]')?.className).toContain("ym-link");
  });
 });
