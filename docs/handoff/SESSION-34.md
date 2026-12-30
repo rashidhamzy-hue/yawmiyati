@@ -49,13 +49,23 @@ Nothing in this work holds a name: no picture, no file name, no text. When the n
 | The helper after the wording change | 315 talks: 0 untrue, 0 unsafe, 0 not solved | `scripts/support-eval.ts` |
 | Ramadan look | off; and switched on in the test: the day before, the first day, the last day and the day after, by each store's clock | `src/test/ramadan-look.test.tsx` |
 | Logo places | a plain shape in each place: drawn with its own size, the written name gone; empty: the written name | `src/test/brand-logo.test.tsx` |
-| Pictures of every page type | 360, 390 and 1280 px, no sideways scroll on any | branch `qa-shots`, folder `look-final/` |
+| Search check (the last run before the merge) | 718 pages in five stores, 0 problems | `scripts/search-check.mjs` |
+| Live QA after the deploy, five stores, 390 and 1280 px | 172 pages, 0 with problems; the owner page signed out: 0 problems | workflow "Staging storefront QA (live)", run 52844101232 |
+| Lighthouse on the live stores after the deploy | LIGHTHOUSE_LIVE | workflow "Lighthouse staging audit", run 52846256758 |
+| Edge cases: a very long name, sold out, one picture, colours, a quantity price, a product that is gone, a set, text at 150% | no sideways scroll, nothing cut | `look-final/`, the list in its README |
+| Pictures of every page type | 237 pictures at 360, 390 and 1280 px, no sideways scroll on any | branch `qa-shots`, folder `look-final/` |
 
 Two lessons from the speed runs, both now rules in `LOOK.md` section 7: the first big picture must be asked for in the size a
 phone really draws, and room may be kept only for a part the server knows will come.
 
 ## 4. Checks that changed with the look
 
+- The search check found two real faults of the first version, both repaired: the home page told a search engine five questions
+  and showed three (`homeQuestions` in `editorial-schema.ts` is now the one list), and a set with a theme of its own lost its
+  card on the offers page, so its page had no link (`isPair`: only the store's rule-made pairs need a reason).
+- `scripts/preview-catalog-qa.cjs`: the section a shopper is in is no longer among the section tiles.
+- One step of the job `responsive` failed once and passed on the re-run with no change: `scripts/taager-sync-qa.cjs`, the case
+  "new arrivals, by the more button" (the owner's Taager button, untouched here). For the session that owns it: it depends on timing.
 - `scripts/browser-qa.cjs`: the home page's column is now offers · sections · promises · first shelf (it asserted the first
   shelf first); sections are pictured by the store's own drawings.
 - `scripts/design-qa.cjs`: the sentence looked for twice on a page is now «اتصال لتأكيد طلبك».

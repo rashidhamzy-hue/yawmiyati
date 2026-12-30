@@ -23,6 +23,14 @@ for(const file of process.argv.slice(2)){
   const all=a["network-requests"]?.details?.items??[];
   const kinds={};for(const q of all){const k=q.resourceType??"?";kinds[k]=kinds[k]??{n:0,kb:0};kinds[k].n++;kinds[k].kb+=Math.round((q.transferSize??0)/1024);}
   console.log(`  ## timings FCP ${Math.round(m.firstContentfulPaint??0)} (observed ${Math.round(m.observedFirstContentfulPaint??0)}) LCP ${Math.round(m.largestContentfulPaint??0)} (observed ${Math.round(m.observedLargestContentfulPaint??0)}) SI ${Math.round(m.speedIndex??0)} | requests ${all.length} ${JSON.stringify(kinds)}`);
+  // A page that blocks (over 100 ms): which tasks, when, from which file, and where the main thread's time went (30 Dec 2026).
+  if((a["total-blocking-time"]?.numericValue??0)>100){
+    const tail=u=>String(u??"").replace(/^https?:\/\/[^/]+/,"").slice(-46);
+    console.log(`  ## blocking: interactive at ${Math.round(m.interactive??0)} ms, observed load ${Math.round(m.observedLoad??0)} ms`);
+    console.log("    long tasks (start+length ms): "+(a["long-tasks"]?.details?.items??[]).slice(0,10).map(t=>Math.round(t.startTime)+"+"+Math.round(t.duration)+" "+tail(t.url)).join(" ; "));
+    console.log("    by file (ms): "+(a["bootup-time"]?.details?.items??[]).slice(0,6).map(t=>Math.round(t.total)+" "+tail(t.url)).join(" ; "));
+    console.log("    main thread (ms): "+(a["mainthread-work-breakdown"]?.details?.items??[]).map(t=>t.groupLabel+" "+Math.round(t.duration)).join(", "));
+  }
   const dep=a["network-dependency-tree-insight"]?.details?.items??[];
   const chain=(nodes,depth=0,out=[])=>{for(const n of Object.values(nodes??{})){out.push("    "+"  ".repeat(depth)+String(n.url??n.request?.url??"").replace(/^https?:\/\/[^/]+/,"").slice(0,80)+" "+Math.round(n.navStartToEndTime??n.endTime??0));if(out.length<14)chain(n.children,depth+1,out);}return out;};
   for(const it of dep){if(it.type==="list-section"||it.value?.chains){const lines=chain(it.value?.chains??{});if(lines.length){console.log("  ## critical chain (end ms)");console.log(lines.slice(0,14).join("\n"));}}}
