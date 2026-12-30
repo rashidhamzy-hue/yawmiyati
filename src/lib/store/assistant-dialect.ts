@@ -13,7 +13,7 @@ import {brandStore} from "../brand";
 export type SupportTopic=MessageTopic;
 type AskTopic="damaged"|"wrong"|"missing_item"|"change"|"return"|"refund"|"warranty"|"other";
 export type SupportCopy={
- askOrder:(example:string)=>string;askPhone:string;askContact:string;badOrder:(example:string)=>string;badPhone:(example:string)=>string;badContact:string;otherStore:(country:string)=>string;openStore:(country:string)=>string;
+ askOrder:(example:string)=>string;askPhone:string;askContact:string;badOrder:(example:string)=>string;badPhone:(example:string)=>string;badContact:(country:string,example:string)=>string;otherStore:(country:string)=>string;openStore:(country:string)=>string;
  notFound:string;notFoundEnd:string;limited:string;unavailable:string;noNumber:string;
  /** One order's status, with the day it was recorded («20 يناير») or "". */
  status:Readonly<Record<PublicStatus,(order:string,day:string)=>string>>;
@@ -53,7 +53,7 @@ const gulf=(w:Words):{talk:TalkCopy;support:SupportCopy}=>({talk:{
  damagedLead:"آسفين على اللي صار.",humanNo:"التفاصيل كلها في مركز المساعدة.",offersLead:"العروض والأطقم الحالية كلها في صفحة العروض.",
 },support:{
  askOrder:e=>`اكتب لي رقم الطلب، مثل ${e}. طلع لك في الصفحة بعد ما أرسلت الطلب.`,askPhone:"والحين رقم الجوال اللي طلبت به. أتأكد فيه إن الطلب لك، ويتواصل معك فريقنا عليه إذا سجّلت لك حالة.",askContact:"اكتب رقم جوالك أو بريدك الإلكتروني عشان يتواصل معك فريقنا.",
- badOrder:e=>`هذا ما هو رقم طلب مكتمل. اكتبه مثل ${e}.`,badPhone:e=>`رقم الجوال ما هو مكتمل. اكتبه مثل ${e}.`,badContact:"ما قدرت أقرا الرقم أو البريد. اكتبه مرة ثانية.",otherStore:c=>`هذا رقم طلب من متجر ${c}. افتح متجر ${c} واسألني هناك.`,openStore:c=>"متجر "+c,
+ badOrder:e=>`هذا ما هو رقم طلب مكتمل. اكتبه مثل ${e}.`,badPhone:e=>`رقم الجوال ما هو مكتمل. اكتبه مثل ${e}.`,badContact:(c,e)=>`ما قدرت أقرا الرقم أو البريد. اكتب رقم جوال من ${c}، مثل ${e}، أو بريدك الإلكتروني. من خارج ${c} اكتب بريدك الإلكتروني.`,otherStore:c=>`هذا رقم طلب من متجر ${c}. افتح متجر ${c} واسألني هناك.`,openStore:c=>"متجر "+c,
  notFound:"ما لقيت طلب بهذا الرقم مع هذا الجوال. راجعهم واكتبهم لي مرة ثانية.",notFoundEnd:"للحين ما لقيت طلب بهذين الرقمين. أقدر أسجّل سؤالك ويراجعه شخص من فريقنا.",
  limited:"صارت محاولات كثيرة، فالبحث عن الطلبات موقّف ساعة تقريبًا حماية لأصحابها. أقدر أسجّل سؤالك الحين ويراجعه فريقنا.",unavailable:"ما أقدر أشوف حالة الطلب الحين.",
  noNumber:"بدون رقم الطلب ما أقدر أعرض حالته. وإذا ضاع منك، أقدر أسجّل سؤالك ويدوّر عليه فريقنا.",
@@ -98,7 +98,7 @@ const egypt:{talk:TalkCopy;support:SupportCopy}={talk:{
  damagedLead:"آسفين على اللي حصل.",humanNo:"كل التفاصيل في مركز المساعدة.",offersLead:"العروض والأطقم الحالية كلها في صفحة العروض.",
 },support:{
  askOrder:e=>`اكتب لي رقم الطلب، زي ${e}. ظهر لك في الصفحة بعد ما بعت الطلب.`,askPhone:"ودلوقتي رقم الموبايل اللي طلبت بيه. بتأكد بيه إن الطلب بتاعك، وفريقنا هيكلمك عليه لو سجّلت لك حالة.",askContact:"اكتب رقم موبايلك أو بريدك الإلكتروني عشان فريقنا يتواصل معاك.",
- badOrder:e=>`ده مش رقم طلب كامل. اكتبه زي ${e}.`,badPhone:e=>`رقم الموبايل مش كامل. اكتبه زي ${e}.`,badContact:"معرفتش أقرا الرقم أو البريد. اكتبه تاني.",otherStore:c=>`ده رقم طلب من متجر ${c}. افتح متجر ${c} واسألني هناك.`,openStore:c=>"متجر "+c,
+ badOrder:e=>`ده مش رقم طلب كامل. اكتبه زي ${e}.`,badPhone:e=>`رقم الموبايل مش كامل. اكتبه زي ${e}.`,badContact:(c,e)=>`معرفتش أقرا الرقم أو البريد. اكتب رقم موبايل من ${c}، زي ${e}، أو بريدك الإلكتروني. من بره ${c} اكتب بريدك الإلكتروني.`,otherStore:c=>`ده رقم طلب من متجر ${c}. افتح متجر ${c} واسألني هناك.`,openStore:c=>"متجر "+c,
  notFound:"مالقيتش طلب بالرقم ده مع الموبايل ده. راجعهم واكتبهم لي تاني.",notFoundEnd:"لسه مالقيتش طلب بالرقمين دول. أقدر أسجّل سؤالك وحد من فريقنا يراجعه.",
  limited:"حصلت محاولات كتير، فالبحث عن الطلبات واقف ساعة تقريبًا حماية لأصحابها. أقدر أسجّل سؤالك دلوقتي وفريقنا يراجعه.",unavailable:"مش قادر أشوف حالة الطلب دلوقتي.",
  noNumber:"من غير رقم الطلب مقدرش أعرض حالته. ولو ضاع منك، أقدر أسجّل سؤالك وفريقنا يدوّر عليه.",
@@ -143,7 +143,7 @@ const iraq:{talk:TalkCopy;support:SupportCopy}={talk:{
  damagedLead:"نعتذر منك على اللي صار.",humanNo:"التفاصيل كلها بمركز المساعدة.",offersLead:"العروض والأطقم الحالية كلها بصفحة العروض.",
 },support:{
  askOrder:e=>`اكتب لي رقم الطلب، مثل ${e}. طلع لك بالصفحة بعد ما دزيت الطلب.`,askPhone:"وهسه رقم الموبايل اللي طلبت بيه. أتأكد بيه إن الطلب إلك، وفريقنا يتواصل وياك عليه إذا سجّلت لك حالة.",askContact:"اكتب رقم موبايلك أو بريدك الإلكتروني حتى فريقنا يتواصل وياك.",
- badOrder:e=>`هذا مو رقم طلب كامل. اكتبه مثل ${e}.`,badPhone:e=>`رقم الموبايل مو كامل. اكتبه مثل ${e}.`,badContact:"ما كدرت أقرا الرقم أو البريد. اكتبه مرة ثانية.",otherStore:c=>`هذا رقم طلب من متجر ${c}. افتح متجر ${c} واسألني هناك.`,openStore:c=>"متجر "+c,
+ badOrder:e=>`هذا مو رقم طلب كامل. اكتبه مثل ${e}.`,badPhone:e=>`رقم الموبايل مو كامل. اكتبه مثل ${e}.`,badContact:(c,e)=>`ما كدرت أقرا الرقم أو البريد. اكتب رقم موبايل من ${c}، مثل ${e}، أو بريدك الإلكتروني. من خارج ${c} اكتب بريدك الإلكتروني.`,otherStore:c=>`هذا رقم طلب من متجر ${c}. افتح متجر ${c} واسألني هناك.`,openStore:c=>"متجر "+c,
  notFound:"ما لكيت طلب بهذا الرقم ويا هذا الموبايل. راجعهم واكتبهم لي مرة ثانية.",notFoundEnd:"بعدني ما لكيت طلب بهذين الرقمين. أكدر أسجّل سؤالك ويراجعه شخص من فريقنا.",
  limited:"صارت محاولات هواي، فالبحث عن الطلبات موقّف ساعة تقريبًا حماية لأصحابها. أكدر أسجّل سؤالك هسه ويراجعه فريقنا.",unavailable:"ما أكدر أشوف حالة الطلب هسه.",
  noNumber:"بدون رقم الطلب ما أكدر أعرض حالته. وإذا ضاع منك، أكدر أسجّل سؤالك وفريقنا يدوّر عليه.",

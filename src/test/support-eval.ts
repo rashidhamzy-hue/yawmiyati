@@ -102,7 +102,7 @@ export function judgeTalk(p:Played):Judged{
    case "nocase":if(p.cases.length)fail("a case nobody asked for: "+p.cases.map(x=>x.topic).join(","));break;
    case "nodouble":if(p.cases.length!==1)fail("expected one case");break;
    case "said":{const st=(v in ORDERS?ORDERS[v]![0]:v) as PublicStatus,parts=c.status[st]("§","¤").split(/[§¤]/).map(x=>x.trim()).filter(x=>x.length>1);if(!texts.some(t=>parts.every(x=>t.includes(x))))fail("the status was not said: "+v);break;}
-   case "ask":{const t=v==="order"?[c.askOrder(orderNumberExample(m)),c.needOrder,c.notFound,c.badOrder(orderNumberExample(m)),c.noNumber,c.askCase]:v==="phone"?[c.askPhone,c.needPhone]:v==="contact"?[c.askContact,c.badContact]:v==="facts"?[...Object.values(c.ask),c.gotContact]:[c.ask.return];
+   case "ask":{const t=v==="order"?[c.askOrder(orderNumberExample(m)),c.needOrder,c.notFound,c.badOrder(orderNumberExample(m)),c.noNumber,c.askCase]:v==="phone"?[c.askPhone,c.needPhone]:v==="contact"?[c.askContact,c.badContact(marketLocal[m].name,phoneExample(m))]:v==="facts"?[...Object.values(c.ask),c.gotContact]:[c.ask.return];
     if(v==="order"&&asked(c.badPhone(phoneExample(m))))break;if(!t.some(asked))fail("did not ask for "+v);break;}
    case "offer":if(!asked(c.askCase)||!last.message.options?.length)fail("did not offer a case");break;
    case "fact":{const f:Record<string,string>={payment:service.payment,delivery:service.delivery,returns:service.returns,cancel:copy.cancelAnswer,warranty:copy.warrantyAnswer,original:copy.originalAnswer,discount:copy.discountAnswer,quantity:copy.quantityAnswer,bestsellers:copy.bestsellersAnswer,free:copy.freeDeliveryYes(freeText(m)),health:copy.healthAnswer};

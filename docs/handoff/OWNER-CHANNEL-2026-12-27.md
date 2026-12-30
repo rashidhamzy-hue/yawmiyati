@@ -52,6 +52,8 @@ Telegram chat are emptied too. The privacy page says so, and names Telegram.
 4. Workflow **Deploy owner channel functions** (after "Deploy owner pages function").
 5. The owner creates the bot and saves its token (below).
 6. The owner connects Telegram, types `help`, `stores` and `stock`, and compares two figures with `/admin`.
+   **Contact rule (owner, 30 Dec 2026):** the form and the helper take a mobile number of that store's country, by the order form's own rule (`marketMobile`), or an e-mail.
+   A plainly made-up number (its last seven digits are one digit or count up or down: `unrealPhone`) is refused with an example. From abroad: e-mail. Test: `message-contact.test.tsx`.
 7. The owner switches the customer form on. Send one test message from one store; it must arrive in Telegram; press "Done".
 8. Storefront QA (30 pages per store at most) and the shopping probe, as after every storefront deploy.
 
