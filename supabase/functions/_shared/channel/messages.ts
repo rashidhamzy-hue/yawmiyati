@@ -88,6 +88,7 @@ export function render(i: Item): Out {
       return withButtons([`<b>${p["again"] ? "Reminder: customer message" : "Customer message"}</b>`, `${store(i.store)}, ${TOPIC[m.topic] ?? "question"}${m.order ? ", " + esc(m.order) : ""}`, "", esc(m.text), "", "Answer: " + esc(m.contact)].join("\n"), i.buttons);
     }
     case "case": return withButtons(caseMessage(p as unknown as CaseCard, i.message), i.buttons);
+    case "cases_quiet": return { text: `<b>Many messages at once</b>\n${many(Number(p["cases"]), "case")} came in faster than usual, from one connection or into one store. They are kept, and I do not send them one by one. A real customer can be among them.\nTo do: look at Orders in /admin, or type <b>cases</b>.` };
     case "cases_many": return { text: `<b>${many(Number(p["cases"]), "open case")}</b>${Number(p["late"]) ? `, ${p["late"]} late` : ""}\nToo many to send one by one. Type <b>cases</b> for the most urgent.` };
     case "store_down": return { text: ["<b>Store down</b>", ...(stores.length ? stores.map((s) => `${store(s.store)} ${DOWN[s.why ?? ""]?.[0] ?? "has a problem"}.`) : ["The whole site does not open."]),
       `Customers: ${list([...new Set(stores.length ? stores.map((s) => DOWN[s.why ?? ""]?.[1] ?? "may not be able to shop there") : ["cannot open any store"])])}.`, "To do: tell Claude now."].join("\n") };

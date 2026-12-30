@@ -6,6 +6,7 @@ import { phoneHash } from "../learn/woo-orders.ts";
 import { unrealPhone } from "../order/form-text.ts";
 import { orderNumberTyped } from "../order/status-lookup.ts";
 import { robotState, type checkRobot } from "../order/robot-check.ts";
+import { connectionOf } from "../order/caller.ts";
 import { hmac } from "./telegram.ts";
 
 export const FORM_TOPICS = ["complaint", "damaged", "return", "cancel", "person", "other", "change", "call_again", "late", "lost_parcel", "wrong", "missing_item", "refund", "warranty"] as const;
@@ -44,7 +45,7 @@ export async function saveCustomerMessage(input: unknown, d: FormDeps): Promise<
     const robot = d.robot ? await robotState(d.rpc, v["robot"], { ...d.robot, action: "message", address: d.address }) : null;
     if (robot && robot !== "ok" && await d.rpc("robot_message_allowed", { p_state: robot }).catch(() => true) === false) return { http: 429, body: { status: "limited" } };
     const r = await d.rpc("customer_case_save", { p_store: market, p_id: s("id").toLowerCase(), p_message: message, p_contact: contact.value, p_contact_kind: contact.kind, p_order: order, p_topic: topic,
-      p_caller_hash: await hmac(d.hashKey, "form|" + (d.address || "unknown")), p_contact_hash: await hmac(d.hashKey, "form-contact|" + contact.value),
+      p_caller_hash: await hmac(d.hashKey, "form|" + (connectionOf(d.address) || "unknown")), p_contact_hash: await hmac(d.hashKey, "form-contact|" + contact.value),
       // Compared with the order's own phone in the database, for the owner only: the customer is never told whether it fits.
       p_phone_hash: contact.kind === "phone" && order ? await phoneHash(contact.value.slice(1), d.hashKey) : null }) as { state?: unknown; case?: unknown } | null;
     if (r?.state === "saved") return { http: 200, body: { status: "saved", ...(typeof r.case === "string" ? { case: r.case } : {}) } };

@@ -9,6 +9,7 @@
 //   - Nothing about the visitor is stored. Rate limits live in memory only; logs carry no message text.
 import { ASSISTANT_MODELS, buildPrompt, costMicroUsd, detectIntent, estimateTurnMicroUsd, looksAbusive, MAX_HISTORY, MAX_OUTPUT_TOKENS, MAX_QUESTION,
   parseModelReply, rateLimiter, searchProducts, verifyReply, type AssistantMarket, type AssistantProduct, type AssistantTurn, type StoreFacts } from "../_shared/assistant/core.ts";
+import { callerAddress, connectionOf } from "../_shared/order/caller.ts";
 import { shownPrice } from "../_shared/pricing/delivered.ts";
 import { deliveredOn } from "../_shared/pricing/switch.ts";
 import { thinkingFor } from "../_shared/brain/anthropic.ts";
@@ -77,7 +78,7 @@ Deno.serve(async (req) => {
 
   // Abuse protection: per-address limits in memory (the address is never written anywhere), and no paid call for
   // injection attempts or for questions the published policies already answer word for word.
-  const address = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim() || "unknown";
+  const address = connectionOf(callerAddress(req.headers)) || "unknown";
   if (!perMinute(address) || !perHour(address)) return output({ fallback: true, reason: "rate_limited" }, 429, cors);
   const intent = detectIntent(message);
   if (looksAbusive(message) || !["products", "other", "free_delivery"].includes(intent)) return output({ fallback: true, reason: "answered_locally" }, 200, cors);
