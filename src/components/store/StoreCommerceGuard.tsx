@@ -17,6 +17,7 @@ import {fetchOrderStatus,orderKey,orderNumberOf,type OrderStatusAnswer} from "@/
 import {OrderStatusTimeline} from "./OrderStatusTimeline";
 import {OrderLookupForm} from "./OrderLookupForm";
 import {Crumbs,Notice} from "./PageParts";
+import {FollowLinks} from "./FollowLinks";
 import {oneStepOn} from "@/lib/store/one-step-order";
 // The one-step order's thank-you lines and rating (one-step-order.ts, off): downloaded only where they are drawn.
 const OrderNext=lazy(()=>import("./OrderNext"));
@@ -88,6 +89,7 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
       {/* Owner only: this tab placed an owner test order. A shopper never sees this line. */}
       {placed.test&&<Notice tone="owner" className="mt-3" data-owner-test-order="">{shop.ownerTestPlaced}</Notice>}
      </div>}
+     {placed&&<FollowLinks market={market}/>}
      {/* The steps the order site reported. Right after ordering, the thank-you above already says "placed". */}
      {type==="order"&&tracked&&!(placed&&tracked.status==="placed")&&<OrderStatusTimeline market={market} order={tracked} numbered={!placed}/>}
      {type==="order"&&tracked?.status==="delivered"&&rateKey&&oneStepOn(market)&&<Suspense fallback={null}><OrderRating market={market} orderNumber={tracked.order_number} eventId={rateKey}/></Suspense>}
@@ -111,5 +113,5 @@ export function StoreCommerceGuard({market,type}:{market:MarketCode;type:keyof t
   <div data-cart-pending="">{cartFallback}</div>
   {type==="cart"&&<div data-cart-ssr-empty="">{page}</div>}
  </StoreFrame>;
- return <StoreFrame market={market} here={type==="cart"?"cart":null}>{page}</StoreFrame>;
+ return <StoreFrame market={market} here={type==="cart"?"cart":null} followed={!!placed}>{page}</StoreFrame>;
 }
