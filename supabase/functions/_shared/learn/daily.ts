@@ -245,6 +245,8 @@ export async function runDaily(d: DailyDeps): Promise<DailyResult> {
     steps.order_site = (bad ? "failed: " : "") + [r?.detail ?? "", site.hooks.detail, Number(r?.back) ? `${r!.back} back on the store` : ""].filter(Boolean).join("; ");
     if (missing) notes.push(`Order site: ${missing} product(s) the store needs are not on the WooCommerce site, so they are hidden until they are: run "Taager add all" for this store.`);
     if (!site.hooks.ok) notes.push(`Order site: ${site.hooks.detail}.`);
+    // On its own line: orders still travel without it, but the site itself no longer refuses a second one (docs/handoff/ORDER-NEVER-LOST.md, section 4).
+    steps.order_lookup = site.finder ? "the site finds an order by our number" : "failed: the site cannot find an order by our number (tools/connector/yawmiyati-orders.php): tell Claude";
     if (site.hooks.paused_now.length) notes.push(`Order site: ${site.hooks.paused_now.length} duplicate Taager order hook(s) paused, so each order reaches Taager once.`);
   }, undefined);
 

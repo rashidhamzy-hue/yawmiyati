@@ -135,11 +135,13 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   const phoneKey = await phoneHash(phone, d.hashKey);
   // The answer to an attempt that already went through got lost, and a price or the stock changed meanwhile: she gets her
   // order's number and the total she confirmed, never "the price changed" for a parcel that is on its way.
-  const already = async (): Promise<SubmitResult | null> => {
+  const already = async (basket?: Quote): Promise<SubmitResult | null> => {
     if (owner) return null;
     const o = await d.rpc("order_attempt_state", { p_store: market, p_event_id: eventId, p_phone_hash: phoneKey }).catch(() => null);
-    if (!rec(o) || typeof o.order_number !== "string" || o.total_minor !== input.expected_total_minor) return null;
-    const items = (Array.isArray(o.items) ? o.items : []).filter(rec);
+    if (!rec(o) || typeof o.order_number !== "string") return null;
+    const items = (Array.isArray(o.items) ? o.items : []).filter(rec), list = (x: { slug?: unknown; quantity?: unknown }[]) => x.map((i) => i.slug + "*" + i.quantity).sort().join();
+    // Another total is the same order only when it is asked for with the very same products (a price changed after the lost answer).
+    if (o.total_minor !== input.expected_total_minor && !(basket && list(items) === list(basket.items))) return null;
     return out(200, { status: "ok", order_number: o.order_number, event_id: eventId, next: o.action === "allow" ? "call" : "review", subtotal_minor: o.subtotal_minor, saving_minor: o.saving_minor,
       delivery_minor: o.delivery_minor, total_minor: o.total_minor, free_delivery: o.free_delivery || null, slugs: items.map((i) => i.slug).slice(0, 20), pieces: items.reduce((n, i) => n + Number(i.quantity ?? 0), 0) });
   };
@@ -209,8 +211,9 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
     const r = await d.rpc(copy ? "order_begin_safe" : "order_begin", {
       ...(copy ? { p_copy: copy } : {}), ...hashes, p_event_id: eventId, p_quote: { ...publicQuote(quote), items: quote.items }, p_source: { ...source }, p_facts: facts,
     });
-    // This attempt's id already belongs to another basket or phone: the page takes a new one.
-    if (rec(r) && r.conflict === true) return out(409, { status: "new_attempt" });
+    // This attempt's id already has an order. The same products at another total: a price changed after her answer got lost, so she gets the order she
+    // has, never a second one. Another basket or phone: the page takes a new id.
+    if (rec(r) && r.conflict === true) return await already(quote) ?? out(409, { status: "new_attempt" });
     // More pieces than Taager is expected to have left: nothing was kept. `can`: how many she can order now (0 = none).
     if (rec(r) && rec(r.short) && typeof r.short.slug === "string") return out(409, { status: "short", slug: r.short.slug, can: Math.max(0, Math.floor(Number(r.short.can) || 0)) });
     if (!rec(r) || typeof r.order_number !== "string" || typeof r.action !== "string") throw Error("bad_answer");

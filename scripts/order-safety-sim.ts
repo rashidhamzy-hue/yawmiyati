@@ -46,7 +46,7 @@ async function run(end: "low" | "high") {
     : call(null, fn, args);
   type Site = "up" | "lose_answer" | "down" | "refuses"; let site: Any[] = [], mode: Site = "up", slow = 0, searchDown = false;
   const woo = (async (u: URL, i: Any) => {
-    if (i?.method !== "POST") { if (searchDown) throw Error("network"); return Response.json(new URL(u).searchParams.get("page") === "1" ? site : []); }
+    if (i?.method !== "POST") { if (searchDown) throw Error("network"); if (String(u).includes("/wc-ym/")) return Response.json({ code: "rest_no_route" }, { status: 404 }); return Response.json(new URL(u).searchParams.get("page") === "1" ? site : []); }
     if (slow) await Bun.sleep(slow); if (mode === "down") throw Error("network"); if (mode === "refuses") return Response.json({}, { status: 400 });
     const o = { id: 700000 + site.length + 1, ...JSON.parse(i.body) }; site.push(o); if (mode === "lose_answer") { mode = "up"; throw Error("timeout"); } return Response.json({ id: o.id });
   }) as typeof fetch;

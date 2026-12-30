@@ -19,11 +19,12 @@ vi.mock("@/lib/analytics/analytics",()=>({track:()=>{},holdPurchaseContact:()=>{
 const {ShopCartPage}=await import("@/components/store/ShopCartPage"),{StoreCommerceGuard}=await import("@/components/store/StoreCommerceGuard"),{StoreInfoPage}=await import("@/components/store/StoreInfoPage");
 const {rememberPlacedOrder,parseOrderAnswer,attemptKey}=await import("@/lib/store/order-client"),{shopCopy}=await import("@/lib/store/shop-copy"),{formatPrice}=await import("@/lib/store/public-catalog");
 
+const {endOrderAttempt,orderAttempt}=await import("@/lib/store/order-attempt");
 const assign=vi.fn(),real=window.location;
 beforeEach(()=>{sent.length=0;answers.length=0;assign.mockClear();
  window.localStorage.setItem("yawmiyati.cart.v1.sa",JSON.stringify({lines:[{kind:"item",listing_id:A,slug:"glass-jar",title:"برطمانات زجاجية",image:null,quantity:1}]}));
  Object.defineProperty(window,"location",{configurable:true,value:{...real,assign,replace:vi.fn(),pathname:"/sa/checkout"}});});
-afterEach(()=>{cleanup();vi.unstubAllGlobals();window.localStorage.clear();window.sessionStorage.clear();document.body.className="";document.head.querySelectorAll("script").forEach(s=>s.remove());});
+afterEach(()=>{cleanup();vi.unstubAllGlobals();for(const m of MARKETS)endOrderAttempt(m);window.localStorage.clear();window.sessionStorage.clear();document.body.className="";document.head.querySelectorAll("script").forEach(s=>s.remove());});
 const type=(id:string,value:string)=>fireEvent.change(document.getElementById(id)!,{target:{value}});
 async function checkout(){
  const {container}=render(<ShopCartPage market="sa" type="checkout"/>);
@@ -43,15 +44,28 @@ describe("one attempt is one order",()=>{
   expect(sent[1]!.event_id).toBe(sent[0]!.event_id);expect(sent[0]!.expected_total_minor).toBe(11800);
   type("cod-phone","0529876543");await press();expect(sent[2]!.event_id).not.toBe(sent[0]!.event_id);
  });
+ it("a page read again keeps the id until there is an answer, without the phone; then the next order is a new one",async()=>{
+  const {press}=await checkout();await press();const kept=window.sessionStorage.getItem("yawmiyati.order.attempt.sa")!;expect(JSON.parse(kept).id).toBe(sent[0]!.event_id);
+  expect(kept).not.toMatch(/52\s?134|5678/);cleanup(); // the page is gone; the tab stays
+  const basket=window.localStorage.getItem("yawmiyati.cart.v1.sa")!,again=await checkout();answers.push(OK);await again.press();expect(sent[1]!.event_id).toBe(sent[0]!.event_id);expect(window.sessionStorage.getItem("yawmiyati.order.attempt.sa")).toBeNull();
+  cleanup();assign.mockClear();window.localStorage.setItem("yawmiyati.cart.v1.sa",basket);const next=await checkout();await next.press();expect(sent[2]!.event_id).not.toBe(sent[0]!.event_id);
+ });
+ it("an old id, a damaged one and a refused order do not come back",async()=>{
+  const l=[{kind:"item" as const,listing_id:A,slug:"a",title:"a",image:null,quantity:1}],t=Date.now(),id=await orderAttempt("ae",l,"0521345678",false,t);
+  expect(await orderAttempt("ae",l,"0521345678",false,t+3_600_000)).toBe(id);expect(await orderAttempt("ae",l,"0521345678",true,t)).not.toBe(id);
+  const b=await orderAttempt("ae",l,"0521345678",false,t);expect(await orderAttempt("ae",l,"0521345678",false,t+25*3_600_000)).not.toBe(b);
+  endOrderAttempt("ae");window.sessionStorage.setItem("yawmiyati.order.attempt.ae",'{"id":"x"}');expect(await orderAttempt("ae",l,"0521345678")).toMatch(/^[0-9a-f-]{36}$/);endOrderAttempt("ae");
+  const {press}=await checkout();answers.push({status:"refused"} as OrderAnswer);await press();await press();expect(sent[1]!.event_id).not.toBe(sent[0]!.event_id);
+ });
  it("the same phone written another way is the same attempt",()=>{
   const l=[{kind:"item" as const,listing_id:A,slug:"a",title:"a",image:null,quantity:1}];
-  expect(attemptKey(l,"٠٥٢ ١٣٤ ٥٦٧٨",1)).toBe(attemptKey(l,"0521345678",1));expect(attemptKey(l,"0521345678",1)).not.toBe(attemptKey(l,"0521345678",2));
+  expect(attemptKey(l,"٠٥٢ ١٣٤ ٥٦٧٨")).toBe(attemptKey(l,"0521345678"));expect(attemptKey(l,"0521345678")).not.toBe(attemptKey([{...l[0]!,quantity:2}],"0521345678"));
  });
- it("a changed total is shown everywhere on the page, and only that total is sent, as a new attempt",async()=>{
+ it("a changed total is shown everywhere on the page, and only that total is sent; it is still the same attempt, so a lost first answer never makes a second order",async()=>{
   const {container,press}=await checkout();answers.push({status:"price_changed",quote:{subtotal_minor:12000,delivery_minor:2800,total_minor:14800}},OK);await press();
   expect(container.querySelector("[data-cart-total]")!.textContent).toBe(formatPrice(14800n,"sa"));expect(container.querySelector("[data-cart-products]")!.textContent).toBe(formatPrice(12000n,"sa"));
   expect(container.querySelector("[data-order-bar]")!.textContent).toContain(formatPrice(14800n,"sa"));expect(container.textContent).not.toContain(formatPrice(11800n,"sa"));
-  await press();expect(sent[1]!.expected_total_minor).toBe(14800);expect(sent[1]!.event_id).not.toBe(sent[0]!.event_id);expect(assign).toHaveBeenCalledWith("/sa/order/SA-1234567");
+  await press();expect(sent[1]!.expected_total_minor).toBe(14800);expect(sent[1]!.event_id).toBe(sent[0]!.event_id);expect(assign).toHaveBeenCalledWith("/sa/order/SA-1234567");
  });
  it("an id that belongs to another basket is dropped, and a name the server refuses is put right in the form",async()=>{
   const {container,press}=await checkout();answers.push({status:"new_attempt"},{status:"fix_form",field:"name",reason:"test_text"} as OrderAnswer);await press();await press();

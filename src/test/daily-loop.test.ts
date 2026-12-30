@@ -323,10 +323,11 @@ describe("the nightly loop while AI spend is paused",()=>{
 
 describe("the nightly order-site check",()=>{
  const A=listing("a","SKU-A");
- const site=(skus:string[],hooks:unknown[])=>(async(u:unknown)=>{const url=new URL(String(u));
+ const site=(skus:string[],hooks:unknown[],file=true)=>(async(u:unknown)=>{const url=new URL(String(u));
   if(url.pathname==="/wp-json/wc/v3/orders")return new Response("[]",{status:200});
   if(url.pathname==="/wp-json/wc/v3/products")return new Response(JSON.stringify(skus.map((sku,i)=>({id:i+1,sku,type:"simple"}))),{status:200});
   if(url.pathname==="/wp-json/wc/v3/webhooks")return new Response(JSON.stringify(hooks),{status:200});
+  if(file&&url.pathname==="/wp-json/wc-ym/v1/order")return new Response('{"id":null,"event":null,"count":0}',{status:200});
   return new Response("{}",{status:500});}) as typeof fetch;
  const woo={origin:"https://ops-sa.yawmiyati.shop",key:"ck",secret:"cs"};
  const hook={id:3,status:"active",topic:"order.created",delivery_url:"https://stores.api.taager.com/x"};
@@ -343,6 +344,7 @@ describe("the nightly order-site check",()=>{
   const {db}=fakeDb({listings:[A],windows:[win(A)]});
   const ok={...db,rpc:async(fn:string,args:any)=>fn==="woo_site_apply"?{missing:[],hidden:0,back:0,refused:false,detail:"all 1 products are on the order site"}:db.rpc(fn,args)} as unknown as Db;
   expect((await runDaily(deps(ok,{woo,fetchImpl:site(["SKU-A"],[hook])}))).steps["order_site"]).toBe("all 1 products are on the order site; 1 active Taager order hook");
+  const bare=await runDaily(deps(ok,{woo,fetchImpl:site(["SKU-A"],[hook],false)}));expect(bare.steps["order_site"]).not.toMatch(/^failed/);expect(bare.steps["order_lookup"]).toMatch(/^failed: the site cannot find an order by our number/);
   expect((await runDaily(deps(ok))).steps["order_site"]).toBe("not connected");
  });
 });

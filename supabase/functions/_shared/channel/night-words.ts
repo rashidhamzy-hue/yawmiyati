@@ -5,7 +5,7 @@ export type NightStore = { store: string; steps?: string[] };
 /** What did not finish, in words. Steps with the same words are said once. */
 const STEP: Record<string, string> = {
   checks: "the checks after the work", store_check: "the check of the products", duplicates: "the search for double products", main_pictures: "the check of the pictures", integrity: "the check of the pages", amounts: "the check of the prices on the pages",
-  orders: "reading the orders from the order site", orders_error: "reading the orders from the order site", orders_total: "reading the orders from the order site", old_customer_data: "removing old customer data",
+  orders: "reading the orders from the order site", orders_error: "reading the orders from the order site", orders_total: "reading the orders from the order site", order_lookup: "the check that the order site finds an order by its number", old_customer_data: "removing old customer data",
   market_figures: "reading Taager's fees and rules", sync_freshness: "the check of the last Taager sync", supplier_data: "the check of Taager's figures", reseller_prices: "reading Taager's other prices",
   reprice: "the new prices", reprice_rules: "the new prices", price_audit: "the check of the prices", pause_refused: "hiding products that cannot be sold",
   taager_bundles: "today's offers", deal_list: "today's offers", daily_offers: "today's offers", standing_offers: "today's offers", offers_waiting: "today's offers",

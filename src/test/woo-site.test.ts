@@ -61,7 +61,7 @@ describe("order site: Taager order hook",()=>{
  it("a failed hook read is reported, the products still count",async()=>{
   const {f}=fakeFetch((u)=>u.pathname==="/wp-json/wc/v3/products"?json([{id:1,sku:"A",type:"simple"}]):u.pathname==="/wp-json/wc/v3/webhooks"?new Response("x",{status:500}):undefined);
   const r=await readOrderSite(creds,f);
-  expect(r.skus).toEqual(["A"]);expect(r.hooks.ok).toBe(false);expect(r.hooks.detail).toMatch(/could not be read/);
+  expect(r.skus).toEqual(["A"]);expect(r.hooks.ok).toBe(false);expect(r.hooks.detail).toMatch(/could not be read/);expect(r.finder).toBe(false);
  });
 });
 
