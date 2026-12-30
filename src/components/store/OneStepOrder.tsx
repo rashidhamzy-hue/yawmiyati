@@ -1,4 +1,4 @@
-import {useEffect} from "react";
+import {useEffect,useRef} from "react";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice} from "@/lib/store/public-catalog";
 import {setLineQuantity,useShopCart,lineId,type CartItemLine} from "@/lib/store/shop-cart";
@@ -28,7 +28,9 @@ export default function OneStepOrder({market,line,products,total,ownerTest,offer
  const order=useOrderSend(market,{active:true,onPlaced:()=>{setLineQuantity(market,id,0);},onClosed,unavailable:copy.oneStepUnavailable});
  const quote=order.quoteFor([line],total);
  // What the notice said was about the pieces chosen then: another choice makes it untrue (a changed total names its amount).
- useEffect(()=>{order.clearNotice();},[id,line.quantity]); // eslint-disable-line react-hooks/exhaustive-deps
+ // Not when the form first appears: a press in that very moment would lose its answer.
+ const chosen=useRef(`${id} ${line.quantity}`);
+ useEffect(()=>{const now=`${id} ${line.quantity}`;if(chosen.current!==now){chosen.current=now;order.clearNotice();}},[id,line.quantity]); // eslint-disable-line react-hooks/exhaustive-deps
  useEffect(()=>{onQuote(quote);},[quote]); // eslint-disable-line react-hooks/exhaustive-deps
  const pay=quote?BigInt(quote.total_minor):total,free=quote?quote.delivery_minor===0:total===products;
  const event={market,slugs:[line.slug],quantity:line.quantity};

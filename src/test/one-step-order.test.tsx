@@ -133,6 +133,13 @@ describe("one attempt is one order",()=>{
   await waitFor(()=>expect(c.querySelector("#cod-phone2-error")!.textContent).toBe(chromeCopy("sa").errPhone2));expect(sent).toHaveLength(0);
   type("cod-phone2","");await press(c);expect(sent[0]!.form.address).toBe("حي النخيل شارع 12");
  });
+ it("a press in the very moment the form appears keeps its answer",async()=>{
+  // The button is pressed as soon as it exists, before the page's own first effects have run.
+  const seen=new MutationObserver(()=>{const b=document.querySelector<HTMLButtonElement>("[data-submit-order]");if(b){seen.disconnect();b.click();}});
+  seen.observe(document.body,{childList:true,subtree:true});const c=await open();seen.disconnect();
+  await waitFor(()=>expect(c.querySelector("[data-order-notice]")?.textContent).toBe(shopCopy("sa").orderFixFields));await new Promise(r=>setTimeout(r,50));
+  expect(c.querySelector("[data-order-notice]")?.textContent).toBe(shopCopy("sa").orderFixFields);
+ });
  it("the store closes meanwhile: the form goes and today's buttons come back",async()=>{
   const c=await open();fill(c);answers.push({status:"checkout_off"});fireEvent.click(c.querySelector("[data-submit-order]")!);
   await waitFor(()=>expect(c.querySelector("[data-order-form]")).toBeNull());expect(c.querySelector("[data-order-now]")).not.toBeNull();
