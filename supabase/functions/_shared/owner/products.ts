@@ -52,6 +52,7 @@ export type ProductRow = {
 const HIDDEN: Record<string, string> = {
   unpublished: "Taken off the store.", price_mismatch: "Its price is being updated.", missing_from_catalogue: "Taager no longer lists it.",
   stale_sync: "The last Taager syncs did not bring it. It comes back when a sync does.", few_left_old_sync: "Taager had only a few left and the sync is late. It comes back after the next sync.", out_of_stock: "Out of stock at Taager.",
+  price_to_confirm: "Taager's price jumped, so it is off sale. Say on Home whether the new price is right; a later sync with a normal price brings it back by itself.",
   stock_closed: "Sold out for now: our own orders and the safety stock use what Taager had left. It comes back by itself after a sync that shows enough.",
   no_supplier_cost: "Taager shows no cost for it, so the profit cannot be checked.", below_supplier_cost: "Our price would lose money.",
   under_supplier_minimum: "Taager raised its lowest price over ours. A new price is being worked out.", over_supplier_maximum: "Taager lowered its highest price under ours. A new price is being worked out.",

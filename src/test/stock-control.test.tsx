@@ -94,7 +94,7 @@ describe("the bookmark's stock run",()=>{
   const all=parseTaagerStock(JSON.stringify(file))!;expect(all.map(p=>[p.market,p.rows.length])).toEqual([["sa",600],["iq",1]]);
   const calls:{fn:string;body:any}[]=[],client=taagerImportClient("https://x.supabase.co","pk","tok",(async(u:URL,i:RequestInit)=>{const fn=u.pathname.split("/").pop()!,body=JSON.parse(String(i.body));calls.push({fn,body});return Response.json(fn==="taager_import_begin"?"b":fn==="taager_stock_finish"?{rows:600,prices:0,closed:1,low:2}:1);}) as never);
   expect(await importTaagerStock(client,all[0]!)).toMatchObject({closed:1});
-  expect(calls.map(c=>c.fn)).toEqual(["taager_import_begin","taager_stock_rows","taager_stock_rows","taager_stock_rows","taager_stock_finish"]);
+  expect(calls.map(c=>c.fn)).toEqual(["taager_import_begin","taager_stock_rows","taager_stock_rows","taager_stock_rows","taager_import_go","taager_stock_finish"]);
   expect(calls[0]!.body.p_meta).toMatchObject({source:"taager-stock",is_full:false,country:"SAU"});
  });
 });
