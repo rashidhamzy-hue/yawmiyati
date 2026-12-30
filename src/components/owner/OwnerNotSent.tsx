@@ -19,11 +19,13 @@ export function notSentEnd(ends: string, now: number): { text: string; soon: boo
 }
 const SAID: Record<NotSentResult, string> = { sent: "is at the order site now.", failed: "could not be sent. I keep trying every hour.", stopped: "is stopped. It was never sent, and its details are deleted.", skipped: "is being sent right now. Refresh in a minute.", gone: "is no longer waiting." };
 
-export function OwnerNotSent({ pages }: { pages: OwnerPages }) {
+/** `onRows` tells the page how many wait, so that it never says "nothing needs you" above this block. */
+export function OwnerNotSent({ pages, onRows }: { pages: OwnerPages; onRows?: (waiting: number) => void }) {
   const [rows, setRows] = useState<NotSentOrder[]>([]), [people, setPeople] = useState<NotSentPerson[] | null>(null), [note, setNote] = useState(""), [busy, setBusy] = useState(false), [now, setNow] = useState(() => Date.now());
   // Before the database update this block simply is not there; Telegram and the store's own lines do not depend on it.
   const load = useCallback(() => pages.notSent().then((r) => { setRows(Array.isArray(r) ? r : []); setNow(Date.now()); }).catch(() => undefined), [pages]);
   useEffect(() => { void load(); const t = setInterval(() => { if (!document.hidden) void load(); }, 60_000); return () => clearInterval(t); }, [load]);
+  useEffect(() => { onRows?.(rows.length); }, [rows.length, onRows]);
   if (!rows.length && !note) return null;
   async function run(fn: () => Promise<string>) { if (busy) return; setBusy(true); setNote(""); try { setNote(await fn()); } catch (e) { setNote(pageProblem(e)); } finally { setBusy(false); } }
   const act = (what: "try" | "stop", o: NotSentOrder) => {

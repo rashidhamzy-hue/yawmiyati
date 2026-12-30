@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { addAllBlocks, ago, buildTasks, claudeMessage, claudeProblems, dollars, linkBroken, missingCount, NOT_AVAILABLE, orderSiteForClaude, weekCells, storeRow, STORE_ORDER, type StoreRead } from "@/lib/store/owner-simple";
+import { addAllBlocks, ago, buildTasks, claudeMessage, claudeProblems, dollars, linkBroken, missingCount, NOT_AVAILABLE, orderSiteForClaude, weekCells, homeLine, moneyCells, orderCells, orderTotals, STORE_ORDER, type StoreRead } from "@/lib/store/owner-simple";
 import { TAAGER_ORIGINS } from "@/components/owner/TaagerImport";
 import type { OrderSiteCheck, OrderStatusReport, OwnerHome } from "@/lib/store/brain-client";
 import type { MarketCode } from "@/lib/store/markets";
@@ -103,22 +103,25 @@ describe("the owner's short page: tasks", () => {
 
 describe("the owner's short page: figures", () => {
   it("never shows a number it could not read", () => {
-    const row = storeRow({ market: "om", home: null, orders: null, held: null, failed: ["x"] }, NOW);
-    expect([row.products, row.lastSync, row.orders, row.delivered, row.profit]).toEqual(Array(5).fill(NOT_AVAILABLE));
-    expect(row.ordering).toBeNull();
+    const failed = { market: "om" as const, home: null, orders: null, held: null, failed: ["x"] };
+    expect(homeLine(failed, null)).toEqual({ name: "Oman", state: NOT_AVAILABLE, products: "", today: "" });
+    expect(orderCells(null)).toBe(NOT_AVAILABLE); expect(orderTotals([report({ placed: 3 }), null])).toBeNull();
     expect(dollars(null)).toBe(NOT_AVAILABLE); expect(dollars(Number.NaN)).toBe(NOT_AVAILABLE);
-    // Ordering on, but the week's report failed: the three order cells are "not available", not 0.
-    const on = storeRow(read("eg", { checkout: true }), NOW);
-    expect([on.orders, on.delivered, on.profit]).toEqual(Array(3).fill(NOT_AVAILABLE));
-    // A delivered order without its cost: the sum would be too low, so profit is not shown and Claude is told.
+    // Ordering on, but today's figures could not be read: "not available", not 0.
+    expect(homeLine(read("eg", { checkout: true }), null)).toMatchObject({ state: "Open", products: "290", today: NOT_AVAILABLE });
+    // Nothing delivered and nothing paid yet is not a zero.
+    expect(moneyCells({ earned_usd: 0, received_usd: 0, expected_usd: 0, last_payout: null })).toEqual({ expected: null, received: null, owed: null });
+    // A delivered order without its cost: the sum would be too low, and Claude is told.
     const partial = read("eg", { checkout: true }, { orders: report({ placed: 9, delivered: 4, delivered_profit_usd: 12, delivered_without_cost: 1 }) });
-    expect(storeRow(partial, NOW)).toMatchObject({ orders: "9", delivered: "4", profit: NOT_AVAILABLE });
     expect(claudeProblems([partial])[0]).toMatch(/1 delivered order\(s\) have no cost/);
   });
   it("shows one row per store in dollars and plain words", () => {
-    const r = storeRow(read("eg", { checkout: true }, { orders: report({ placed: 41, delivered: 18, delivered_profit_usd: 58.4 }) }), NOW);
-    expect(r).toMatchObject({ name: "Egypt", products: "290", lastSync: "12 hours ago", ordering: true, orders: "41", delivered: "18", profit: "$58.40", syncWarn: false });
-    expect(storeRow(read("sa", { visible: false }), NOW)).toMatchObject({ products: "Hidden", hidden: true, ordering: false });
+    expect(homeLine(read("eg", { checkout: true }), 7)).toEqual({ name: "Egypt", state: "Open", products: "290", today: "7" });
+    expect(homeLine(read("eg"), 0)).toMatchObject({ state: "Ordering off", today: "–" });
+    expect(homeLine(read("sa", { visible: false }), 0).state).toBe("Hidden");
+    expect(moneyCells({ earned_usd: 178.4, received_usd: 120, expected_usd: 58.4, last_payout: "2026-12-20" })).toEqual({ expected: "$178", received: "$120", owed: "$58.40" });
+    // Paid in full: a real zero is shown as one.
+    expect(moneyCells({ earned_usd: 120, received_usd: 120, expected_usd: 0, last_payout: "2026-12-20" }).owed).toBe("$0.00");
     expect(dollars(1234.5)).toBe("$1,235"); expect(dollars(-3)).toBe("-$3.00");
     expect(ago(null, NOW)).toBe("never"); expect(ago(new Date(NOW - 3 * 24 * H).toISOString(), NOW)).toBe("3 days ago"); expect(ago(new Date(NOW - 60e3).toISOString(), NOW)).toBe("less than an hour ago");
   });

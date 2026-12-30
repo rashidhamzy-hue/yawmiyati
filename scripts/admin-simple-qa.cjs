@@ -55,6 +55,7 @@ const STATES={
  "busy-day":{on:true,home:m=>home(m,{checkout:true}),desk:desk({cases_open:9,cases_late:1,cases:CASES},{sa:{ordering:true,orders_today:12,on_way_orders:20,on_way_usd:131.4,earned_usd:728.25,received_usd:640,expected_usd:88.25,received_30_usd:640,last_payout:"2026-12-22"},eg:{ordering:true,orders_today:9,on_way_orders:14,on_way_usd:52,earned_usd:1544.5,received_usd:310,expected_usd:1234.5,received_30_usd:310,last_payout:"2026-12-18",no_cost:1}}),
   orders:Object.fromEntries(STORES.map(m=>[m,report(m,totals(41,33,27,18,4,1,58.4))]))},
  "after-launch":{home:m=>home(m,{checkout:m==="eg"||m==="sa",...(m==="ae"?{order_site:{...home(m).order_site,ok:false,hooks:{ok:false,active:0,inactive:1,paused_now:[],detail:"no ACTIVE Taager order hook (1 switched off): link the store in Taager again"}}}:{})}),
+  desk:desk({},{eg:{ordering:true,orders_today:7,on_way_orders:9},sa:{ordering:true,orders_today:3,on_way_orders:3}}),
   orders:{eg:report("eg",totals(41,33,27,18,4,1,58.4)),sa:report("sa",totals(12,10,8,5,1,0,31))},
   quality:{eg:{queue:[{id:"q1",order_ref:"EG-5520147",reasons:["duplicate_order"],summary:{},created_at:iso(-2*H),customer:"c41f",undelivered_90d:0}],blacklist:[],rule:{window_days:90,confirm_at:1,refuse_at:2}},sa:{queue:[],blacklist:[],rule:{window_days:90,confirm_at:1,refuse_at:2}}}},
 };
@@ -130,6 +131,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     const said=await block.innerText();for(const need of ["Orders not sent yet","SA-1000007","Name and phone are deleted in 22 hours. Call now.","Kept for 6 more days.","Try now","Stop this order"])if(!said.includes(need))bad(w,name,'the block does not say "'+need+'"');
     const wide=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(wide>1)bad(w,name,"scrolls sideways by "+wide+"px");
     const small=await block.locator("button").evaluateAll(b=>b.filter(x=>x.getBoundingClientRect().height<36).length);if(small)bad(w,name,small+" buttons are too small to tap");
+    if(await page.locator("[data-nothing-to-do]").count())bad(w,name,"the page says that nothing needs the owner while orders wait");
     if(writes.length||errors.length)bad(w,name,"wrote or failed: "+[...writes,...errors].join(", "));
     await block.screenshot({path:path.join(out,`${name}-${w}.png`)});await ctx.close();continue;
    }
@@ -144,8 +146,8 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    }
    const menu=await page.getByRole("navigation",{name:"Owner pages"}).getByRole("link").evaluateAll(a=>a.map(x=>{const b=x.getBoundingClientRect();return[x.textContent,b.width>=44&&b.height>=44&&b.left>=0&&b.right<=innerWidth];}));
    if(menu.map(x=>x[0]).join()!=="Home,Orders,Products,Analytics,Money,Settings"||menu.some(x=>!x[1]))bad(w,name,"the menu is "+JSON.stringify(menu));
-   const headings=await page.locator("[data-owner-simple] h2, [data-owner-simple] summary").allInnerTexts();
-   if(headings.filter(x=>!/Money must|, (Saudi|UAE|Oman|Egypt|Iraq)/.test(x)).map(x=>x.split("\n")[0].replace(/ ·.*/,"").trim()).join("|")!==["Do this now","Today","Your stores","Taager sync"].join("|"))bad(w,name,"parts are "+headings.join("|"));
+   const headings=await page.locator("[data-owner-simple] section:not([hidden]) > h2, [data-owner-simple] section:not([hidden]) > div > h2, [data-owner-simple] summary").evaluateAll(all=>all.map(x=>x.textContent));
+   if(headings.filter(x=>!/Money must|, (Saudi|UAE|Oman|Egypt|Iraq)/.test(x)).map(x=>x.split("\n")[0].replace(/ ·.*/,"").trim()).join("|")!==["Do this now","Today's orders","Your stores"].join("|"))bad(w,name,"parts are "+headings.join("|"));
    for(const gone of ["Approve","Reject","AI budget","build","Store check","brain","Retire"])if(new RegExp("\\b"+gone+"\\b").test(text))bad(w,name,'the page says "'+gone+'"');
    if(await page.locator("details[open]").count())bad(w,name,"something is open by default");
    if(!(await page.locator("[data-taager-link] input[type=checkbox]").isChecked()))bad(w,name,"the Live link box is not ticked");
@@ -157,7 +159,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    const height=await page.evaluate(()=>document.documentElement.scrollHeight);
    facts.push(`${name} @${w}: ${tasks} task(s), page height ${height}px`);
    if(name==="nothing-to-do"){
-    if(!(await page.locator("[data-nothing-to-do]").count()))bad(w,name,'no "Nothing to do today."');
+    if(!(await page.locator("[data-nothing-to-do]").count()))bad(w,name,'no friendly line that nothing needs the owner');
     if(await page.locator("[data-for-claude]").count())bad(w,name,"a line for Claude although nothing is wrong");
     const end=await page.locator("#your-stores").evaluate(e=>Math.round(e.closest("section").getBoundingClientRect().bottom+scrollY));
     if(w===1280&&end>h)bad(w,name,`what matters does not fit one ${w}x${h} screen: it ends at ${end}px`);
@@ -166,7 +168,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    }
    if(name==="busy-day"){
     if(!/9 open cases, 1 late/.test(text))bad(w,name,"the open cases are not a task");
-    if(!/\$1,3\d\d/.test(text)||!/\$950/.test(text))bad(w,name,"expected or received money is wrong");
+    if(await page.locator("[data-figure=orders]").innerText().then(x=>!/21\s+34 on the way/.test(x)))bad(w,name,"today's orders are wrong");
     await page.screenshot({path:path.join(out,`${name}-${w}.png`),fullPage:true});
     await visit("money","[data-owner-money]");await picture("money");
     {const said=(await page.locator("[data-owner-money]").innerText()).replace(/\s+/g," ");for(const need of ["$2,273","$950","$1,323","Egypt $1,545 $310 $1,235","All stores 205 165 90 20","1 order is not counted"])if(!said.includes(need))bad(w,name,'Money does not say "'+need+'"');}
@@ -204,7 +206,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    if(name==="failed-load"){
     if((text.match(/not available/g)||[]).length<2)bad(w,name,'unread stores do not say "not available"');
     if(await page.locator("[data-for-claude]").count()!==1)bad(w,name,'no "Claude has something to fix" line');
-    if(await page.locator("[data-nothing-to-do]").count())bad(w,name,'says "Nothing to do today." although two stores could not be read');
+    if(await page.locator("[data-nothing-to-do]").count())bad(w,name,'says that nothing needs the owner although two stores could not be read');
     await page.getByRole("button",{name:"Copy for Claude"}).click();
     const clip=await page.evaluate(()=>navigator.clipboard.readText()).catch(()=>"");
     if(!/Oman: the store's status could not be read/.test(clip)||!/price_audit/.test(clip))bad(w,name,"Copy for Claude lacks the details: "+clip.slice(0,120));
@@ -213,7 +215,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    if(name==="all-failed"){if(!(await page.getByRole("button",{name:"Try again"}).count()))bad(w,name,"no Try again");}
    if(name==="after-launch"){
     if(tasks!==2)bad(w,name,"expected 2 tasks (held order, broken link), got "+tasks);
-    if(!/\$58\.40/.test(text))bad(w,name,"Egypt's profit is not in dollars");
+    if(!/Egypt\s+Open\s+531\s+7/.test(text)||!/Iraq\s+Ordering off\s+296\s+–/.test(text))bad(w,name,"a store's line is wrong");
    }
    const home=await page.screenshot({fullPage:true});
    if(name==="after-launch"){

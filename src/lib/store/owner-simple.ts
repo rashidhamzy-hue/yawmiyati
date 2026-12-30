@@ -5,7 +5,8 @@
 import { BRAND } from "../brand";
 import type { OrderStatusReport, OwnerHome } from "./brain-client";
 import type { MarketCode } from "./markets";
-import type { Desk } from "./owner-pages-client";
+import type { Desk, StockStore } from "./owner-pages-client";
+import { type SyncCheck, syncWords } from "../../../supabase/functions/_shared/owner/in-sync";
 
 export const STORE_ORDER: MarketCode[] = ["sa", "ae", "om", "eg", "iq"];
 export const STORE_NAME: Record<MarketCode, string> = { sa: "Saudi Arabia", ae: "UAE", om: "Oman", eg: "Egypt", iq: "Iraq" };
@@ -51,12 +52,15 @@ const list = (names: string[]) => (names.length <= 1 ? names.join("") : names.sl
 export const syncDue = (s: StoreRead): boolean => !!s.home && (s.home.sync.last_sync_at === null || (s.home.sync.hours_left !== null && s.home.sync.hours_left <= SYNC_DUE_HOURS));
 
 /** At most three tasks, most urgent first. `more` counts the tasks left out (they appear once the first are done). */
-export function buildTasks(stores: StoreRead[], cases: Task | null = null): { tasks: Task[]; more: number } {
+export function buildTasks(stores: StoreRead[], cases: Task | null = null, extra: { stock?: readonly StockStore[] | null; checks?: readonly SyncCheck[] | null } = {}): { tasks: Task[]; more: number } {
   const all: Task[] = [];
   // 1. An order a customer is waiting on.
   for (const s of stores) if (s.home?.checkout && (s.held ?? 0) > 0) all.push({ key: "order:" + s.market, kind: "order", market: s.market, href: "/admin/orders", button: "Show " + plural(s.held!, "it", "them"),
     text: `${STORE_NAME[s.market]}: ${s.held} ${plural(s.held!, "order is", "orders are")} held and ${plural(s.held!, "needs", "need")} your decision before ${plural(s.held!, "it goes", "they go")} to Taager.` });
   if (cases) all.push(cases);
+  // An order Taager cannot fill: a customer waits for an answer. Then what sells so fast that Taager should lock pieces for us.
+  const waiting = (extra.stock ?? []).filter((s) => s.unfilled.length), n = waiting.reduce((a, s) => a + s.unfilled.length, 0);
+  if (n) all.push({ key: "unfilled", kind: "order", market: null, href: "/admin/orders#stock", button: "Show " + plural(n, "it", "them"), text: `Taager cannot fill ${n} ${plural(n, "order", "orders")} (${list(waiting.map((s) => STORE_NAME[s.store]))}): tell the ${plural(n, "customer", "customers")}. The message is ready.` });
   // 2. The Taager sync: one run covers every country, so it is one task.
   const due = stores.filter(syncDue);
   if (due.length) {
@@ -68,12 +72,19 @@ export function buildTasks(stores: StoreRead[], cases: Task | null = null): { ta
       : `Taager sync needed: ${names} ${plural(never.length, "has", "have")} never been synced.`;
     all.push({ key: "sync", kind: "sync", market: null, text, button: "Open Taager", href: taagerUrl(due[0]!.market) });
   }
+  // The sync is not old, but only a part of it arrived: the owner runs it again.
+  else {
+    const again = (extra.checks ?? []).filter((c) => c.open && !c.ok), said = syncWords(again, again.map((c) => c.store));
+    if (again.length && !said.claude) all.push({ key: "sync", kind: "sync", market: null, text: `Run the Taager sync again. ${said.lines.join(" ")}`, button: "Open Taager", href: taagerUrl(again[0]!.store as MarketCode) });
+  }
   // 3. Taager no longer listens to the order site (only the owner can link it again, in Taager).
   for (const s of stores) if (linkBroken(s.home)) all.push({ key: "link:" + s.market, kind: "link", market: s.market, href: taagerUrl(s.market), button: "Open Taager",
     text: `${STORE_NAME[s.market]}: Taager's link to the order site is broken, so orders would not reach Taager; link the store in Taager again.` });
   // 4. Products the order site does not hold yet.
   for (const s of stores) { const n = missingToAdd(s); if (n > 0) all.push({ key: "missing:" + s.market, kind: "missing", market: s.market, href: taagerUrl(s.market), button: "Copy block", count: n, next: "Hidden from shoppers until added.",
     text: `${STORE_NAME[s.market]}: ${n} ${plural(n, "product is", "products are")} missing from the order site; copy the block, then paste it into "Taager add all" on` }); }
+  const fast = (extra.stock ?? []).flatMap((s) => s.products.filter((p) => p.fast).map(() => STORE_NAME[s.store]));
+  if (fast.length) all.push({ key: "fast", kind: "order", market: null, href: "/admin/orders#stock", button: "Show " + plural(fast.length, "it", "them"), text: `${fast.length} ${plural(fast.length, "product sells", "products sell")} fast (${list([...new Set(fast)])}): ask Taager to lock pieces for you.` });
   return { tasks: all.slice(0, 3), more: Math.max(0, all.length - 3) };
 }
 
@@ -135,30 +146,11 @@ export function ago(iso: string | null | undefined, now: number): string {
   return `${Math.floor(h / 24)} days ago`;
 }
 
-export type StoreRow = {
-  market: MarketCode; name: string;
-  /** "128", "Hidden", or "not available". */
-  products: string; hidden: boolean;
-  lastSync: string; syncWarn: boolean;
-  /** false: ordering is off in this store, so the three order cells read "Ordering is off". null: unknown. */
-  ordering: boolean | null;
-  orders: string; delivered: string; profit: string;
-};
-export function storeRow(s: StoreRead, now: number): StoreRow {
-  const h = s.home, t = s.orders?.totals ?? null;
-  const left = h?.sync.hours_left ?? null;
-  // Profit is shown only when every delivered order has its cost: a partial sum would look like a real figure.
-  const profit = t && t.delivered_without_cost === 0 ? dollars(t.delivered_profit_usd) : NOT_AVAILABLE;
-  return { market: s.market, name: STORE_NAME[s.market],
-    products: !h ? NOT_AVAILABLE : !h.visible ? "Hidden" : count(h.on_store?.visible), hidden: !!h && !h.visible,
-    lastSync: !h ? NOT_AVAILABLE : ago(h.sync.last_sync_at, now), syncWarn: !!h && (h.sync.last_sync_at === null || (left !== null && left <= SYNC_DUE_HOURS)),
-    ordering: h ? h.checkout : null,
-    orders: t ? count(t.placed) : NOT_AVAILABLE, delivered: t ? count(t.delivered) : NOT_AVAILABLE, profit };
-}
-
 /** Everything that is Claude's to fix, as plain lines. Empty = the owner sees nothing about it. */
-export function claudeProblems(stores: StoreRead[]): string[] {
+export function claudeProblems(stores: StoreRead[], checks: readonly SyncCheck[] | null = null): string[] {
   const out: string[] = [];
+  const off = (checks ?? []).filter((c) => c.open && !c.ok), said = syncWords(off, off.map((c) => c.store));
+  if (off.length && said.claude) out.push(...said.lines.map((l) => `Not in sync with Taager: ${l}`));
   for (const s of stores) {
     const name = STORE_NAME[s.market], h = s.home;
     for (const f of s.failed) out.push(`${name}: ${f}`);
@@ -189,6 +181,12 @@ export function claudeMessage(problems: string[], now: number): string {
 export function deskTotals(d: Desk) {
   const sum = (f: (s: Desk["stores"][number]) => number) => d.stores.reduce((a, s) => a + f(s), 0);
   return { taking: d.stores.some((s) => s.ordering), orders: sum((s) => s.orders_today), onWay: sum((s) => s.on_way_orders), onWayUsd: sum((s) => s.on_way_usd), expected: sum((s) => s.expected_usd), received: sum((s) => s.received_30_usd) };
+}
+/** One store on Home: its name, one word for its state, its products and today's orders. */
+export function homeLine(s: StoreRead, today: number | null): { name: string; state: "Open" | "Ordering off" | "Hidden" | typeof NOT_AVAILABLE; products: string; today: string } {
+  const h = s.home;
+  return { name: STORE_NAME[s.market], state: !h ? NOT_AVAILABLE : !h.visible ? "Hidden" : h.checkout ? "Open" : "Ordering off",
+    products: !h ? "" : count(h.on_store?.visible), today: !h ? "" : !h.checkout && !today ? "–" : count(today) };
 }
 /** Cases are one task, before everything but a held order: how many, how many late, never more than one line. */
 export function caseTask(d: Pick<Desk, "cases_open" | "cases_late">): Task | null {
