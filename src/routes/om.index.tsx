@@ -12,8 +12,8 @@ import {loadPageSeed} from "@/lib/store/page-seed-loader";
 import {PageSeedProvider} from "@/lib/store/page-seed";
 const meta=metaCopy("om"),picture=editorialRemote[marketExperience.om.heroImage];
 export const Route=createFileRoute("/om/")({
- // The section strip lists only sections with products in them; the counts come with the first HTML.
- loader:()=>loadPageSeed("om",{counts:true,home:true}),
+ // The section strip lists only sections with products in them; the counts come with the first HTML. So does the answer to "are there offers today" (30 Dec 2026): the room of today's offers is kept only on a day that has them, so nothing jumps.
+ loader:()=>loadPageSeed("om",{counts:true,home:true,daily:true}),
  head:()=>({links:[...(picturePreload("home-hero",HOME_HERO_SIZES)??[editorialPreload(img[marketExperience.om.heroImage])]),...sharedPageLinks("om")],scripts:[{type:"application/ld+json",children:serializeEditorialSchema(editorialSchema("om")!)}],meta:[
   {title:meta.homeTitle},
   {name:"description",content:meta.homeDescription},
