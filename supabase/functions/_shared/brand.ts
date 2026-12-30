@@ -53,6 +53,8 @@ const CONFIG = {
   slogan: "تفاصيل صغيرة تجمّل يومك",
   /** The assistant's name. «مساعدة» is "help", so it agrees with nothing in the name. */
   assistant: (name: string): string => "مساعدة " + name,
+  /** The guide's own name: the woman in the store's pictures, an AI helper who never pretends to be a person. Empty: she speaks without a name. */
+  guideName: "",
   /** The address customers may write to. Empty: none is shown anywhere (it is drawn only with the seller line, src/lib/store/seller.ts). */
   contact: "",
   /** One-sentence description for search results and share cards of pages without their own. `name` is nameAr. */
@@ -81,10 +83,12 @@ const CONFIG = {
   colours: {
     primary: { hex: "#a53458", css: "oklch(0.5 0.15 5)" },
     "primary-hover": { hex: "#902047", css: "oklch(0.44 0.15 5)" },
-    heading: { hex: "#811f40", css: "oklch(0.41 0.135 5)" },
+    heading: { hex: "#2c3446", css: "oklch(0.326 0.034 266)" },
     wordmark: { hex: "#0f0d0c", css: "oklch(0.16 0.004 60)" },
     background: { hex: "#fbf9f5", css: "oklch(0.982 0.005 80)" },
-    foreground: { hex: "#502a39", css: "oklch(0.34 0.06 355)" },
+    foreground: { hex: "#2c3446", css: "oklch(0.326 0.034 266)" },
+    emerald: { hex: "#2f8f6b", css: "oklch(0.584 0.105 164)" },
+    rose: { hex: "#e8a3ae", css: "oklch(0.785 0.083 9)" },
     gold: { hex: "#e4ac59", css: "oklch(0.78 0.12 75)" },
   } satisfies Record<string, BrandColour>,
   /** Social accounts. When filled: a row of links in the footer and `sameAs` in the Organization structured data. */

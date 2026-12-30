@@ -1,13 +1,11 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
-/* Self-hosted variable fonts (one file per family and script covers every weight).
-   Display: El Messiri (warm, calligraphic headings). Body: Readex Pro (calm, highly legible UI text). */
-/* Three files only (the store is Arabic): El Messiri Arabic for headings, Readex Pro Arabic and Latin for text, prices and
-   currency codes. Latin characters inside a heading use Readex Pro. The two Arabic files are preloaded in the page head
-   (src/routes/__root.tsx), so headings settle with the first paint instead of a second later. */
-@font-face { font-family: "El Messiri Variable"; font-style: normal; font-display: swap; font-weight: 400 700;
-  src: url("../node_modules/@fontsource-variable/el-messiri/files/el-messiri-arabic-wght-normal.woff2") format("woff2-variations"); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
+/* Two self-hosted families. Headings: Baloo Bhaijaan 2, round and friendly like the awning's scallops (src/fonts: Arabic letters,
+   weights 600 to 800 only). Text, prices and Latin: Readex Pro, highly legible at small size. The two Arabic files are preloaded
+   in the page head (src/routes/__root.tsx); Latin characters inside a heading use Readex Pro. */
+@font-face { font-family: "Store Heading"; font-style: normal; font-display: swap; font-weight: 600 800;
+  src: url("./fonts/heading-arabic.woff2") format("woff2-variations"); unicode-range: U+060C,U+061B,U+061F,U+0621-063A,U+0640-0652,U+0660-0669,U+0670-0671,U+067E,U+0686,U+06A4,U+06AF,U+200C-200E,U+FDFC; }
 @font-face { font-family: "Readex Pro Variable"; font-style: normal; font-display: swap; font-weight: 160 700;
   src: url("../node_modules/@fontsource-variable/readex-pro/files/readex-pro-arabic-wght-normal.woff2") format("woff2-variations"); unicode-range: U+0600-06FF,U+0750-077F,U+0870-088E,U+0890-0891,U+0897-08E1,U+08E3-08FF,U+200C-200E,U+2010-2011,U+204F,U+2E41,U+FB50-FDFF,U+FE70-FE74,U+FE76-FEFC; }
 @font-face { font-family: "Readex Pro Variable"; font-style: normal; font-display: swap; font-weight: 160 700;
@@ -17,7 +15,7 @@
 
 @theme inline {
   --font-sans: "Readex Pro Variable", "Yawmiyati Fallback", "Noto Sans Arabic", "Geeza Pro", "Segoe UI", Tahoma, system-ui, sans-serif;
-  --font-display: "El Messiri Variable", "Readex Pro Variable", "Yawmiyati Fallback", "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, serif;
+  --font-display: "Store Heading", "Readex Pro Variable", "Yawmiyati Fallback", "Noto Naskh Arabic", "Geeza Pro", "Segoe UI", Tahoma, serif;
   /* One radius scale (docs/DESIGN-SYSTEM.md, "Radius"). Tailwind's own steps are switched off: rounded-xl, rounded-2xl
      and a bare `rounded` draw nothing, so a corner can only be rounded-mark, -control, -card, -media, -full or -none. */
   --radius-*: initial;
@@ -56,6 +54,9 @@
   --color-photo-accent: var(--photo-accent);
   --color-photo-scrim: var(--photo-scrim);
   --color-success: var(--success);
+  --color-emerald: var(--emerald);
+  --color-emerald-soft: var(--emerald-soft);
+  --color-rose: var(--rose);
   --color-surface: var(--surface);
   --color-sale: var(--sale);
   --color-destructive: var(--destructive);
@@ -75,13 +76,11 @@
 }
 
 :root {
-  /* Yawmiyati palette (session 7, 30 Nov 2026): warm and feminine, the same in all five markets.
-     Ivory page and white cards; BERRY ROSE for every main button, link, active tab, focus ring and selected chip;
-     BLUSH for soft bands and highlights; GOLD only for offers (daily offers, sale badges, countdown, free delivery);
-     PLUM INK for text (1 Dec: the owner found the near-black too heavy), DEEP BERRY for headings, BERRY ROSE for prices;
-     black only for the wordmark (the brand's own logo colour). Black is never a button or a filled badge.
-     Every text/background pair used is checked for WCAG AA by scripts/contrast.cjs (CI and design-qa.cjs).
-     docs/DESIGN-SYSTEM.md lists what each token is for. Set colours here, never in a component. */
+  /* The palette, the same in all five markets. RASPBERRY: every main button, link, price, active tab and focus ring. EMERALD:
+     confirmations and free delivery (--success is its text shade; --emerald itself is for fills and marks, not small text).
+     ROSE: soft bands and the awning's second stripe. GOLD: offers only. CREAM page, white cards, NAVY text and headings.
+     Every text/background pair is checked for WCAG AA by scripts/contrast.cjs. docs/DESIGN-SYSTEM.md says what each token is for.
+     Set colours here, never in a component. */
   /* Corners: a flag or a tiny mark; a field, a thumbnail-sized control, a small note; a card, tile, sheet or panel;
      a hero, a banner or a page-level panel. Pills (buttons, chips, round icons) are rounded-full. */
   --r-mark: 2px;
@@ -90,9 +89,8 @@
   --r-media: 1.75rem;
   --r-pill: 999px;
   --background: oklch(0.982 0.005 80);
-  --foreground: oklch(0.34 0.06 355);
-  /* Section and page headings: a deeper berry, so the page has colour without losing weight. */
-  --heading: oklch(0.41 0.135 5);
+  --foreground: oklch(0.326 0.034 266);
+  --heading: oklch(0.326 0.034 266);
   /* The wordmark only: the brand logo is black (Kite Creative identity). */
   --wordmark: oklch(0.16 0.004 60);
   --card: oklch(0.997 0.002 80);
@@ -106,9 +104,9 @@
   --blush-foreground: var(--foreground);
   --primary-soft: var(--blush);
   --secondary: oklch(0.955 0.007 75);
-  --secondary-foreground: oklch(0.31 0.04 355);
+  --secondary-foreground: var(--foreground);
   --muted: oklch(0.958 0.006 75);
-  --muted-foreground: oklch(0.46 0.035 355);
+  --muted-foreground: oklch(0.47 0.03 266);
   --accent: oklch(0.93 0.035 10);
   --accent-foreground: oklch(0.36 0.11 5);
   --gold: oklch(0.78 0.12 75);
@@ -120,7 +118,10 @@
   --photo-foreground: oklch(0.99 0.004 85);
   --photo-accent: oklch(0.93 0.045 20);
   --photo-scrim: oklch(0.15 0.008 60);
-  --success: oklch(0.43 0.085 155);
+  --success: oklch(0.455 0.085 164);
+  --emerald: oklch(0.584 0.105 164);
+  --emerald-soft: oklch(0.955 0.022 168);
+  --rose: oklch(0.785 0.083 9);
   --destructive: oklch(0.5 0.19 27);
   --destructive-foreground: oklch(0.985 0 0);
   --border: oklch(0.905 0.008 75);
@@ -287,6 +288,13 @@
 @utility ym-section { margin-inline: auto; max-width: 80rem; padding-inline: 1rem; padding-block: calc(var(--section-gap) / 2);
   @media (min-width: 640px) { padding-inline: 1.5rem; }
   @media (min-width: 1024px) { padding-inline: 2rem; }
+}
+/* The sign of the brand: a striped shop awning with round scallops. Decoration only (aria-hidden); it never carries text. The scallop's
+   width is one stripe, so every scallop has one colour. */
+@utility ym-awning {
+  --s: 20px; height: 12px;
+  background: repeating-linear-gradient(90deg, var(--primary) 0 var(--s), var(--rose) var(--s) calc(2 * var(--s)));
+  mask: linear-gradient(#000 0 0) top / 100% 3px no-repeat, radial-gradient(calc(var(--s) / 2) 9px at 50% 0, #000 97%, transparent) 0 3px / var(--s) 9px repeat-x;
 }
 @utility ym-skeleton {
   border-radius: var(--r-control); background: linear-gradient(100deg, var(--muted) 30%, color-mix(in oklab, var(--muted) 55%, var(--card)) 50%, var(--muted) 70%);

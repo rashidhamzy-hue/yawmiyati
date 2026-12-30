@@ -268,7 +268,7 @@ describe("the standalone 500 page",()=>{
   expect(html).not.toMatch(/<link|<img|<script|@import|url\(|src=/);
  });
  it("wears the brand's colours, not black on grey",()=>{
-  for(const token of ["oklch(0.982 0.005 80)","oklch(0.34 0.06 355)","oklch(0.5 0.15 5)","oklch(0.78 0.12 75)"])expect(html).toContain(token);
+  for(const token of ["oklch(0.982 0.005 80)","oklch(0.326 0.034 266)","oklch(0.5 0.15 5)","oklch(0.78 0.12 75)"])expect(html).toContain(token);
   expect(html).not.toMatch(/#111\b|#fafafa/);
  });
 });

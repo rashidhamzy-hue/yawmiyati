@@ -173,7 +173,7 @@ export function StoreFooter({market,here=null,followed=false}:{market:MarketCode
 export function TopStrip({market}:{market:MarketCode}){
  // One line, two facts, at every width (measured at 320 px: the longest, Iraq, leaves room).
  const strip=topStrip(market,useStoreOffers(market).free_delivery?.threshold_minor??null);
- return <div className="overflow-hidden whitespace-nowrap bg-primary px-2 py-1.5 text-center text-2xs font-bold leading-4 text-primary-foreground sm:py-2 sm:text-xs sm:tracking-wide" data-top-strip="">{strip}</div>;
+ return <><div className="overflow-hidden whitespace-nowrap bg-primary px-2 py-1.5 text-center text-2xs font-bold leading-4 text-primary-foreground sm:py-2 sm:text-xs" data-top-strip="">{strip}</div><div className="ym-awning" aria-hidden="true"/></>;
 }
 /** `focused` drops the footer and mobile bottom nav so checkout has one job: finishing the order. */
 export function StoreFrame({market,children,focused=false,here=null,followed=false}:{market:MarketCode;children:ReactNode;focused?:boolean;here?:StoreTab|null;followed?:boolean}){
