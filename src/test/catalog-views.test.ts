@@ -5,6 +5,7 @@ vi.mock("@/lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({orig
 import {parsePublicListings,type PublicListing} from "@/lib/store/public-catalog";
 import {byRank} from "@/lib/store/store-catalog";
 import {curateCatalog} from "@/lib/store/curated-merchandising";
+import {seasonOrder} from "@/lib/store/season";
 import {marketExperience} from "@/lib/store/market-experience";
 import {listedSections,sectionCounts} from "@/lib/store/sections";
 import {SECTION_PAGE,onOffer,sectionPageSeed,sortSection} from "@/lib/store/section-browse";
@@ -98,7 +99,7 @@ describe("each view is the page the browser used to work out from the whole cata
   expect(none.total).toBe(0);expect(none.mayLike.length).toBeGreaterThan(0);expect(none.mayLike.some(r=>r.not_featured)).toBe(false);
  });
  it("the home page builds the same shelves from its own products as from the whole catalogue",()=>{
-  const curated=curateCatalog(byRank(BIG),marketExperience.sa.categoryOrder),listed=listedSections("sa",sectionCounts(BIG)).map(s=>({slug:s.slug,name:s.name}));
+  const curated=seasonOrder(curateCatalog(byRank(BIG),marketExperience.sa.categoryOrder),"sa"),listed=listedSections("sa",sectionCounts(BIG)).map(s=>({slug:s.slug,name:s.name}));
   const first=Math.min(curated.length,HOME_FIRST_SHELF),full=homeShelfPlan(curated,listed,first),view=homeView(BIG,"sa"),mine=homeShelfPlan(view.rows,listed,first);
   const shape=(p:typeof full)=>({picks:slugs(p.picks),moving:slugs(p.moving),fresh:slugs(p.fresh),sections:p.sectionShelves.map(s=>[s.c.slug,slugs(s.items)]),more:slugs(p.more)});
   expect(shape(mine)).toEqual(shape(full));

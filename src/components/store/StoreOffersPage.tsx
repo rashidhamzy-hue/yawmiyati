@@ -22,6 +22,7 @@ import {shopCopy} from "@/lib/store/shop-copy";
 import {formatSaving} from "@/lib/store/piece-price";
 import {track} from "@/lib/analytics/analytics";
 import {isOpenedCategory} from "@/lib/store/opened-categories";
+import {inSeasonFirst} from "@/lib/store/season";
 import {StoreFrame} from "./StoreChrome";
 import {GridSkeleton,ProductTile,gridClass,productHref} from "./ProductTile";
 import {PriceDelivery} from "./FreeDeliveryBar";
@@ -81,7 +82,7 @@ const SETS_PAGE=12;
 export function PairShelf({market,limit=6}:{market:MarketCode;limit?:number}){
  const copy=shopCopy(market),offers=useStoreOffers(market),catalog=useCatalogRows(market,"offers",{},offers.bundles.length>0);
  // Power tools, car accessories and gaming gear stay off the home page (fill-week rule 3), so no pair that leads with one.
- const sets=catalog.state==="ready"?promotedSets(resolveSets(offers.bundles,catalog.rows)).filter(s=>!isOpenedCategory(s.parts[0]!.row)).slice(0,limit):[];
+ const sets=catalog.state==="ready"?inSeasonFirst(promotedSets(resolveSets(offers.bundles,catalog.rows)).filter(s=>!isOpenedCategory(s.parts[0]!.row)),market,s=>s.parts[0]!.row.title).slice(0,limit):[];
  if(!sets.length)return null;
  return <section aria-label={copy.ourSetsTitle} className="my-2 bg-gold-soft/70" data-pair-shelf="" data-placement="pair_shelf"><div className="ym-section">
   <div className="mb-4 flex flex-wrap items-end justify-between gap-x-4 gap-y-1.5"><h2 className="ym-h2">{copy.ourSetsTitle}</h2><a href={"/"+market+"/offers"} className="ym-link shrink-0">{copy.seeAll}</a></div>
