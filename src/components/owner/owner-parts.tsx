@@ -23,10 +23,10 @@ export async function copyText(text: string): Promise<boolean> {
 export function useAct(after: () => Promise<unknown>) {
   const [busy, setBusy] = useState(""), [note, setNote] = useState(""), alive = useRef(true);
   useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
-  async function act(key: string, question: string, work: () => Promise<unknown>, done: string) {
+  async function act(key: string, question: string, work: () => Promise<unknown>, done: string | ((result: unknown) => string)) {
     if (busy || !window.confirm(question)) return;
     setBusy(key); setNote("");
-    try { await work(); if (alive.current) setNote(done); await after(); }
+    try { const r = await work(); if (alive.current) setNote(typeof done === "string" ? done : done(r)); await after(); }
     catch (e) { if (alive.current) setNote(orderingRefused(e) ?? "That did not work. Nothing was changed. Try again, or tell Claude."); }
     finally { if (alive.current) setBusy(""); }
   }

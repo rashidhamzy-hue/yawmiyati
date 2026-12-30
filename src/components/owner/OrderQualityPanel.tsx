@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { ShieldCheck } from "lucide-react";
 import type { MarketCode } from "@/lib/store/markets";
-import { heldWhy } from "@/lib/store/held-reasons";
+import { heldWhy, releaseOrder } from "@/lib/store/held-reasons";
 import { brainClient, type OrderQuality } from "@/lib/store/brain-client";
 
 /**
@@ -30,7 +30,7 @@ export function OrderQualityPanel({ market, origin, publicKey, token, request }:
         {queue.length === 0 ? <p className="text-sm text-muted-foreground">No order is held.</p> : <ul className="divide-y text-sm">{queue.map((q) => <li key={q.id} className="flex flex-wrap items-center justify-between gap-2 py-2">
           <span className="min-w-0"><span className="block font-semibold">Order {q.order_ref} · customer {q.customer}</span>
             <span className="block text-xs text-muted-foreground">Held because {heldWhy(q.reasons)}.{q.undelivered_90d ? ` ${q.undelivered_90d} undelivered in 90 days.` : ""}</span></span>
-          <span className="flex gap-1"><button type="button" disabled={busy} onClick={() => act(() => client.orderQueueDecide(market, q.id, "released"))} className="btn-outline btn-compact text-xs">Release</button>
+          <span className="flex gap-1"><button type="button" disabled={busy} onClick={() => act(() => releaseOrder(client.orderQueueDecide, market, q.id))} className="btn-outline btn-compact text-xs">Release</button>
             <button type="button" disabled={busy} onClick={() => act(() => client.orderQueueDecide(market, q.id, "cancelled"))} className="btn-outline btn-compact text-xs">Cancel order</button></span></li>)}</ul>}
       </div>
       <div className="rounded-card border bg-background p-4">
