@@ -141,7 +141,8 @@ function FooterGroup({title,children}:{title:string;children:ReactNode}){
 }
 /** `here`: which tab of the phone tab bar is the page she is on (7 Dec 2026: «الرئيسية» was lit on every page). */
 export type StoreTab="home"|"sections"|"cart";
-export function StoreFooter({market,here=null}:{market:MarketCode;here?:StoreTab|null}){
+/** `followed`: the page itself already shows the social accounts (the thank-you page), so the footer does not repeat them. */
+export function StoreFooter({market,here=null,followed=false}:{market:MarketCode;here?:StoreTab|null;followed?:boolean}){
  const path="/"+market,identity=marketIdentity[market],copy=chromeCopy(market);
  const [menuOpen,setMenuOpen]=useState(false);
  useEffect(()=>{const on=(e:Event)=>setMenuOpen(!!(e as CustomEvent<{open?:boolean}>).detail?.open);document.addEventListener("yawmiyati:menu-state",on);return()=>document.removeEventListener("yawmiyati:menu-state",on);},[]);
@@ -154,7 +155,7 @@ export function StoreFooter({market,here=null}:{market:MarketCode;here?:StoreTab
    <nav aria-label={copy.footerPolicies}><FooterGroup title={copy.footerInfo}><a href={path+"/info/shipping-returns"} className="hover:text-primary">{copy.footerShipping}</a><a href={path+"/info/privacy"} className="hover:text-primary">{copy.footerPrivacy}</a><a href={path+"/info/terms"} className="hover:text-primary">{copy.footerTerms}</a></FooterGroup><div data-footer-stores="" className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0 border-t border-foreground/10 min-[400px]:justify-start min-[400px]:gap-x-4 sm:mt-5 sm:border-0">{countryCodes.map(code=><a key={code} href={"/"+code} aria-label={copy.storeOf(marketIdentity[code].fullName)} aria-current={market===code?"page":undefined} className={"inline-flex min-h-11 min-w-11 items-center justify-center text-sm transition-colors hover:text-primary focus-visible:outline-offset-2 sm:min-w-0 "+(market===code?"font-bold text-primary underline underline-offset-8":"text-muted-foreground")}>{marketIdentity[code].name}</a>)}</div></nav>
   </div>
   {/* Social accounts: nothing is drawn while the brand configuration lists none (src/lib/brand.ts: `social`). */}
-  {BRAND.social.length>0&&<nav aria-label={copy.footerSocial} data-footer-social="" className="flex flex-wrap justify-center gap-x-4 border-t border-foreground/10 px-4 text-sm">{BRAND.social.map(s=><a key={s.url} href={s.url} target="_blank" rel="me noopener noreferrer" data-social={s.network} className="inline-flex min-h-11 items-center transition-colors hover:text-primary">{s.label}</a>)}</nav>}
+  {BRAND.social.length>0&&!followed&&<nav aria-label={copy.footerSocial} data-footer-social="" className="flex flex-wrap justify-center gap-x-4 border-t border-foreground/10 px-4 text-sm">{BRAND.social.map(s=><a key={s.url} href={s.url} target="_blank" rel="me noopener noreferrer" data-social={s.network} className="inline-flex min-h-11 items-center transition-colors hover:text-primary">{s.label}</a>)}</nav>}
   <div className="border-t border-foreground/10 px-4 py-3 text-center text-xs text-muted-foreground sm:py-5"><SellerLine className="mb-1 leading-6"/>{copy.rights}</div>
  </footer><nav aria-label={copy.quickNav} data-tab-bar="" className="store-mobile-nav fixed inset-x-0 bottom-0 z-[55] grid grid-cols-5 border-t border-border bg-background pb-[env(safe-area-inset-bottom)] shadow-bar md:hidden">
   <a href={path} aria-current={here==="home"?"page":undefined} className={tab+(here==="home"?" text-primary":" text-muted-foreground hover:text-primary")}><Home className="h-5 w-5" aria-hidden="true"/>{copy.tabHome}</a>
@@ -174,12 +175,12 @@ export function TopStrip({market}:{market:MarketCode}){
  return <div className="overflow-hidden whitespace-nowrap bg-primary px-2 py-1.5 text-center text-2xs font-bold leading-4 text-primary-foreground sm:py-2 sm:text-xs sm:tracking-wide" data-top-strip="">{strip}</div>;
 }
 /** `focused` drops the footer and mobile bottom nav so checkout has one job: finishing the order. */
-export function StoreFrame({market,children,focused=false,here=null}:{market:MarketCode;children:ReactNode;focused?:boolean;here?:StoreTab|null}){
+export function StoreFrame({market,children,focused=false,here=null,followed=false}:{market:MarketCode;children:ReactNode;focused?:boolean;here?:StoreTab|null;followed?:boolean}){
  return <div dir="rtl" data-yawmiyati-market={market} className="min-h-screen overflow-x-clip bg-background text-foreground">
   <a href="#main-content" className="skip-link">{chromeCopy(market).skip}</a>
   <TopStrip market={market}/>
   <StoreHeader market={market}/>{/* Space is kept by the server for a visitor outside this country (visitor-country.ts), so the notice does not push the page. */}<div className={COUNTRY_SLOT_CLASS}><Suspense fallback={null}><CountryNotice market={market}/></Suspense></div><main id="main-content">{children}</main>
   {/* The order page ends quietly: the form itself already says how she pays and that we call her (said once). */}
-  {focused?<p className="border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">{chromeCopy(market).rights}</p>:<StoreFooter market={market} here={here}/>}
+  {focused?<p className="border-t border-border px-4 py-6 text-center text-xs text-muted-foreground">{chromeCopy(market).rights}</p>:<StoreFooter market={market} here={here} followed={followed}/>}
  </div>;
 }

@@ -1,5 +1,5 @@
 import {describe,expect,it,vi} from "vitest";
-import {render} from "@testing-library/react";
+import {render,waitFor} from "@testing-library/react";
 import type {ReactElement} from "react";
 import {readFileSync,readdirSync,statSync} from "node:fs";
 import {join} from "node:path";
@@ -22,6 +22,8 @@ vi.mock("@tanstack/react-router",async importOriginal=>{
  return {...real,useRouterState:({select}:{select:(s:unknown)=>unknown})=>select({location:{pathname:(globalThis as {__path?:string}).__path??"/sa/no-such-page"}}),useRouter:()=>({invalidate(){}})};
 });
 import {StoreFooter,StoreHeader} from "../components/store/StoreChrome";
+import {StoreCommerceGuard} from "../components/store/StoreCommerceGuard";
+import {rememberPlacedOrder} from "../lib/store/order-client";
 import {StoreChooser} from "../components/store/StoreChooser";
 import {MarketPreview} from "../components/store/MarketPreview";
 import {marketDictionary} from "../lib/store/dictionary";
@@ -166,6 +168,23 @@ describe("a rename is one change: the configuration",()=>{
   expect(links.map(a=>[a.getAttribute("href"),a.textContent,a.getAttribute("data-social")])).toEqual(SOCIAL.map(s=>[s.url,s.label,s.network]));
   expect(links.every(a=>a.className.includes("min-h-11")&&a.getAttribute("rel")!.includes("noopener"))).toBe(true);
   expect(container.querySelector("footer [data-footer-social]")!.getAttribute("aria-label")).toBe(chromeCopy("ae").footerSocial);
+ });
+ // Owner, 30 Dec 2026: links to follow the store under a new order's thanks, only while the configuration lists an account.
+ it("the thank-you page shows the social accounts once: under the thanks, and then not again in the footer",async()=>{
+  window.history.pushState({},"","/ae/order/YW-AE-1001");
+  rememberPlacedOrder({market:"ae",order_number:"YW-AE-1001",total_minor:12900,delivery_minor:0,next:"call"});
+  const {container,unmount}=render(<StoreCommerceGuard market="ae" type="order"/>);
+  await waitFor(()=>expect(container.querySelector("[data-order-placed]")).not.toBeNull());
+  const links=Array.from(container.querySelectorAll("[data-follow-links] a"));
+  expect(links.map(a=>[a.getAttribute("href"),a.textContent])).toEqual(SOCIAL.map(s=>[s.url,s.label]));
+  expect(links.every(a=>a.className.includes("min-h-11")&&a.getAttribute("rel")!.includes("noopener"))).toBe(true);
+  expect(container.querySelector("[data-footer-social]")).toBeNull();
+  for(const s of SOCIAL)expect(container.querySelectorAll(`a[href="${s.url}"]`)).toHaveLength(1);
+  unmount();window.sessionStorage.clear();
+  // No new order on the page (an old link): the footer keeps its row.
+  const old=render(<StoreCommerceGuard market="ae" type="order"/>).container;
+  expect(old.querySelector("[data-follow-links]")).toBeNull();expect(old.querySelector("[data-footer-social]")).not.toBeNull();
+  window.history.pushState({},"","/");
  });
  it("hosts, redirects and the order sites follow the domain",()=>{
   expect(wwwRedirect("https://www.nawara.example/sa/p/x?a=1")!.headers.get("location")).toBe("https://nawara.example/sa/p/x?a=1");
