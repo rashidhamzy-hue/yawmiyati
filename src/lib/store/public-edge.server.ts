@@ -26,6 +26,8 @@ import {fetchPublicCatalog,parsePublicListings,type PublicListing} from "./publi
 import {readStoreOffers} from "./store-offers";
 import {computeView,isViewKind,parseViewParams,rawListing,rawView,type SearchView,type ViewKind,type ViewQuery} from "./catalog-views";
 import type {MarketCode} from "./markets";
+import * as Sentry from "@sentry/cloudflare";
+import {reading,sharedRead,type Slots} from "../shared-read";
 
 // EGRESS SAVER (25 Dec 2026, until the Supabase quota resets on 29 Dec): a copy is fresh for 30 minutes and may answer
 // for 2 hours when the database fails, and a fresh copy in the bucket answers for every isolate (see readPublic).
@@ -41,7 +43,8 @@ const MARKETS=["sa","ae","om","eg","iq"] as const;
 const SLUG=/^[^/?#\\\s]{1,200}$/u;
 
 type Bucket={get(key:string):Promise<{text():Promise<string>;uploaded?:Date;customMetadata?:Record<string,string>}|null>;put(key:string,value:string,options?:{httpMetadata?:{contentType?:string};customMetadata?:Record<string,string>}):Promise<unknown>};
-export type EdgeDeps={request:typeof fetch;bucket:Bucket|null;cache:Cache|null;waitUntil:(p:Promise<unknown>)=>void;now:()=>number;origin:string;key:string};
+export type EdgeDeps={request:typeof fetch;bucket:Bucket|null;cache:Cache|null;waitUntil:(p:Promise<unknown>)=>void;now:()=>number;origin:string;key:string;
+ /** The request these reads are for (its ctx): it may wait for its own promises, never for another request's. */owner?:unknown};
 type Plan={id:string;fn:string;body:Record<string,unknown>;keepEvery:number};
 
 /** What may be asked, and the exact database call it becomes. Anything else is refused. */
@@ -72,32 +75,28 @@ const kept=new Map<string,{at:number;v:string|null}>();
 export const VERSION_MS=60_000;
 const VERSION_WAIT_MS=1200,VERSION_IDLE_MS=5*60_000;
 const versions=new Map<string,{at:number;v:string|null}>();
-const versionFlights=new Map<string,Promise<string|null>>();
+const versionReads:Slots<string|null>=new Map();
 /** The version of a store's prepared answers now; null when it was never read (before its migration, or the database does not answer): then copies go by age alone. */
 async function storeVersion(store:string,d:EdgeDeps):Promise<string|null>{
  const now=d.now(),hit=versions.get(store);
  if(hit&&now-hit.at<VERSION_MS)return hit.v;
- let flying=versionFlights.get(store);
- if(!flying){
-  flying=(async()=>{
-   let v=hit?.v??null;
-   try{
-    const r=await d.request(new URL("/rest/v1/rpc/public_store_version",d.origin),{method:"POST",headers:{apikey:d.key,"content-type":"application/json"},body:JSON.stringify({p_store:store}),signal:AbortSignal.timeout(VERSION_WAIT_MS)});
-    if(r.ok){const x:unknown=await r.json();if(typeof x==="string"&&x.length<=80)v=x;}
-   }catch{/* the last version known stays */}
-   versions.set(store,{at:now,v});
-   return v;
-  })();
-  versionFlights.set(store,flying);
-  void flying.then(()=>versionFlights.delete(store));
- }
- if(hit?.v&&now-hit.at<VERSION_IDLE_MS){d.waitUntil(flying);return hit.v;}
- return flying;
+ const idle=!!hit?.v&&now-hit.at<VERSION_IDLE_MS;
+ if(idle&&reading(versionReads,store))return hit!.v;
+ const mine=sharedRead(versionReads,store,{waitMs:VERSION_WAIT_MS+200,waitUntil:d.waitUntil,owner:d.owner,read:async()=>{
+  let v=hit?.v??null;
+  try{
+   const r=await d.request(new URL("/rest/v1/rpc/public_store_version",d.origin),{method:"POST",headers:{apikey:d.key,"content-type":"application/json"},body:JSON.stringify({p_store:store}),signal:AbortSignal.timeout(VERSION_WAIT_MS)});
+   if(r.ok){const x:unknown=await r.json();if(typeof x==="string"&&x.length<=80)v=x;}
+  }catch{/* the last version known stays */}
+  versions.set(store,{at:now,v});
+  return v;
+ }});
+ return idle?hit!.v:mine;
 }
 const sameVersion=(copy:string|null|undefined,v:string|null)=>v===null||(copy??null)===v;
 const reported=new Map<string,number>();
 /** Tests start from an empty isolate. */
-export function resetEdgeMemory(){memory.clear();kept.clear();versions.clear();versionFlights.clear();reported.clear();quickFlights.clear();catalogMemo.clear();catalogFlights.clear();}
+export function resetEdgeMemory(){memory.clear();kept.clear();versions.clear();versionReads.clear();reported.clear();faults.clear();quickReads.clear();catalogMemo.clear();catalogReads.clear();}
 /**
  * Tell the database a visitor's read failed (it counts by store and hour for the owner page: public_read_report).
  * At most one report per store every 30 seconds from this isolate; a failed report is dropped.
@@ -117,7 +116,46 @@ const answer=(body:string,source:"fresh"|"database"|"last-good",ageMs:number)=>n
  "cache-control":"no-store","x-yawmiyati-copy":source,"x-yawmiyati-age":String(Math.max(0,Math.round(ageMs/1000)))}});
 const unavailable=()=>new Response(JSON.stringify({error:"unavailable"}),{status:503,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store","retry-after":"5"}});
 
-export async function readPublic(plan:Plan,d:EdgeDeps):Promise<Response>{
+const faults=new Map<string,number>();
+/** An error nobody expected in a public read: always to Sentry, at most once every 30 seconds per kind from this isolate (a burst must not use up the month). */
+export function reportFault(error:unknown,where:string,now=Date.now()){
+ console.error(error);
+ if(now-(faults.get(where)??-Infinity)<30_000)return;
+ faults.set(where,now);
+ Sentry.captureException(error,{tags:{boundary:"public_read",read:where}});
+}
+/** The answer when a public read broke and there is no copy: it says so, it is never empty. */
+export const publicReadBroke=(error:unknown):Response=>{reportFault(error,"route");return unavailable();};
+
+/**
+ * The last good copy: this isolate's own first, then the stored one; both only inside STALE_MS. A list or the offers may
+ * still be the last correct version; one product's page may not be older than the list beside it.
+ */
+async function lastGood(plan:Plan,d:EdgeDeps,v:string|null):Promise<Response|null>{
+ const now=d.now(),hit=memory.get(plan.id);
+ const strict=plan.fn==="public_product_page"||plan.fn==="public_catalog_detail"||plan.fn==="public_product_status",may=(copy:string|null|undefined)=>!strict||sameVersion(copy,v);
+ if(hit&&now-hit.at<STALE_MS&&may(hit.v))return answer(hit.body,"last-good",now-hit.at);
+ if(d.bucket){
+  try{
+   const object=await d.bucket.get("public-copy/"+plan.id+".json");
+   const at=object?.uploaded instanceof Date?object.uploaded.getTime():0;
+   if(object&&at&&now-at<STALE_MS&&may(object.customMetadata?.["v"])){const text=await object.text();JSON.parse(text);return answer(text,"last-good",now-at);}
+  }catch{/* no usable copy */}
+ }
+ return null;
+}
+/** A public read that never throws: an unexpected error is reported and answered from the last good copy. */
+async function guarded(plan:Plan,d:EdgeDeps,read:()=>Promise<Response>):Promise<Response>{
+ try{return await read();}
+ catch(error){
+  reportFault(error,plan.fn,d.now());
+  const copy=await lastGood(plan,d,versions.get(String(plan.body["p_store"]))?.v??null).catch(()=>null);
+  try{report(plan,!!copy,d);}catch{/* only a count for the owner page */}
+  return copy??unavailable();
+ }
+}
+export const readPublic=(plan:Plan,d:EdgeDeps):Promise<Response>=>guarded(plan,d,()=>readLive(plan,d));
+async function readLive(plan:Plan,d:EdgeDeps):Promise<Response>{
  const store=String(plan.body["p_store"]),v=await storeVersion(store,d),now=d.now(),hit=memory.get(plan.id);
  if(hit&&now-hit.at<FRESH_MS&&sameVersion(hit.v,v))return answer(hit.body,"fresh",now-hit.at);
  const cacheKey=new Request("https://public-copy.yawmiyati.invalid/"+encodeURI(plan.id));
@@ -154,17 +192,9 @@ export async function readPublic(plan:Plan,d:EdgeDeps):Promise<Response>{
   }
   return answer(body,"database",0);
  }
- // The database failed. The isolate's own copy first, then the stored one; both only inside STALE_MS. A list or the offers may
- // still be the last correct version; one product's page may not be older than the list beside it.
- const strict=plan.fn==="public_product_page"||plan.fn==="public_catalog_detail"||plan.fn==="public_product_status",may=(copy:string|null|undefined)=>!strict||sameVersion(copy,v);
- if(hit&&now-hit.at<STALE_MS&&may(hit.v)){report(plan,true,d);return answer(hit.body,"last-good",now-hit.at);}
- if(d.bucket){
-  try{
-   const object=await d.bucket.get("public-copy/"+plan.id+".json");
-   const at=object?.uploaded instanceof Date?object.uploaded.getTime():0;
-   if(object&&at&&now-at<STALE_MS&&may(object.customMetadata?.["v"])){const text=await object.text();JSON.parse(text);report(plan,true,d);return answer(text,"last-good",now-at);}
-  }catch{/* no usable copy */}
- }
+ // The database failed: the last good copy, if there is one.
+ const copy=await lastGood(plan,d,v);
+ if(copy){report(plan,true,d);return copy;}
  report(plan,false,d);
  return unavailable();
 }
@@ -179,7 +209,8 @@ export async function readPublic(plan:Plan,d:EdgeDeps):Promise<Response>{
  * running, so a copy shown this way is on screen for a second or two. Measured before: a cold Worker far from the
  * database held the whole page back 1.2-1.4 s for two catalogue reads, one after the other.
  */
-const quickFlights=new Map<string,Promise<Response>>();
+type Told={status:number;body:string;headers:[string,string][]};
+const quickReads:Slots<Told>=new Map();
 async function quickRead(plan:Plan,d:EdgeDeps,budgetMs:number):Promise<Response>{
  const asked=d.now(),known=versions.get(String(plan.body["p_store"]));
  // The version is waited for no longer than the page may wait: not known in time, the copies go by age, as before.
@@ -211,25 +242,22 @@ async function quickRead(plan:Plan,d:EdgeDeps,budgetMs:number):Promise<Response>
  const winner=await Promise.race([live.then(r=>({r,copy:null as {text:string;at:number}|null})),stored.then(copy=>copy?{r:null as Response|null,copy}:new Promise<never>(()=>undefined))]);
  return winner.r??answer(winner.copy!.text,"last-good",d.now()-winner.copy!.at);
 }
-export async function readPublicQuick(plan:Plan,d:EdgeDeps,budgetMs:number):Promise<Response>{
- const fly=(p:Plan)=>{
-  const flying=quickFlights.get(p.id);
-  if(flying)return flying;
-  const started=quickRead(p,d,budgetMs);
-  quickFlights.set(p.id,started);
-  void started.then(()=>undefined,()=>undefined).then(()=>{if(quickFlights.get(p.id)===started)quickFlights.delete(p.id);});
-  return started;
- };
+export const readPublicQuick=(plan:Plan,d:EdgeDeps,budgetMs:number):Promise<Response>=>guarded(plan,d,async()=>{
+ // What is shared is the finished text, never the Response or its promise.
+ const fly=(p:Plan)=>sharedRead(quickReads,p.id,{waitMs:budgetMs+1500,waitUntil:d.waitUntil,owner:d.owner,read:async():Promise<Told>=>{
+  const r=await quickRead(p,d,budgetMs);return {status:r.status,body:await r.text(),headers:[...r.headers]};
+ }});
  const mine=fly(plan);
  // The catalogue comes in pages of 100 asked one after another: the next page is asked for at the same moment, so a
  // store with more than 100 products does not pay two round trips in a row.
  if(plan.fn==="public_catalog"){
   const offset=Number(plan.body["p_offset"])+100;
   const next=offset<CATALOG_MAX?planFor("catalog",new URLSearchParams({store:String(plan.body["p_store"]),offset:String(offset)})):null;
-  if(next&&!quickFlights.has(next.id)){const ahead=fly(next);d.waitUntil(ahead.then(()=>undefined,()=>undefined));}
+  if(next&&!reading(quickReads,next.id)){const ahead=fly(next);d.waitUntil(ahead.then(()=>undefined,()=>undefined));}
  }
- return (await mine).clone();
-}
+ const told=await mine;
+ return new Response(told.body,{status:told.status,headers:told.headers});
+});
 
 /**
  * The store's whole catalogue, read and checked once and then kept for CATALOG_MEMO_MS (25 Dec 2026). The server render and
@@ -239,21 +267,22 @@ export async function readPublicQuick(plan:Plan,d:EdgeDeps,budgetMs:number):Prom
  */
 export const CATALOG_MEMO_MS=20_000;
 const catalogMemo=new Map<string,{at:number;rows:PublicListing[];v:string|null}>();
-const catalogFlights=new Map<string,Promise<PublicListing[]>>();
-export async function edgeCatalog(market:MarketCode,request:typeof fetch,now:()=>number=Date.now):Promise<PublicListing[]>{
+const catalogReads:Slots<PublicListing[]>=new Map();
+export async function edgeCatalog(market:MarketCode,request:typeof fetch,now:()=>number=Date.now,ctx?:unknown):Promise<PublicListing[]>{
  const hit=catalogMemo.get(market);
  if(hit&&now()-hit.at<CATALOG_MEMO_MS&&sameVersion(hit.v,versions.get(market)?.v??null))return hit.rows;
- const flying=catalogFlights.get(market);
- if(flying)return flying;
  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
- const started=(async()=>{
+ return sharedRead(catalogReads,market,{waitMs:3000,waitUntil:untilOf(ctx),owner:ctx,read:async()=>{
   if(!origin||!key)throw Error("Catalog unavailable");
   const rows=await fetchPublicCatalog(origin,key,market,request);
   catalogMemo.set(market,{at:now(),rows,v:versions.get(market)?.v??null});
   return rows;
- })();
- catalogFlights.set(market,started);
- try{return await started;}finally{if(catalogFlights.get(market)===started)catalogFlights.delete(market);}
+ }});
+}
+/** The request's own `waitUntil`: work it started goes on for a while after its visitor has left. */
+function untilOf(ctx:unknown):((p:Promise<unknown>)=>void)|undefined{
+ const c=ctx as {waitUntil?:(p:Promise<unknown>)=>void}|null|undefined;
+ return c?.waitUntil?p=>c.waitUntil!(p.catch(()=>undefined)):undefined;
 }
 
 const json=(body:unknown,status=200,extra:Record<string,string>={})=>new Response(JSON.stringify(body),{status,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store",...extra}});
@@ -281,7 +310,7 @@ async function databaseSearch(market:MarketCode,q:string,limit:number,request:ty
  *   400: the address asks for something that is not allowed. 503: the catalogue could not be read (the page then reads it
  *   itself, as before). Never an empty 200 for a failed read.
  */
-export async function handlePublicView(kindName:string,q:URLSearchParams,d:{request:typeof fetch;plain:typeof fetch;origin:string;key:string;now?:()=>number}):Promise<Response>{
+export async function handlePublicView(kindName:string,q:URLSearchParams,d:{request:typeof fetch;plain:typeof fetch;origin:string;key:string;now?:()=>number;ctx?:unknown}):Promise<Response>{
  const store=q.get("store")??"";
  const kind:ViewKind|null=isViewKind(kindName)?kindName:null,query=kind?parseViewParams(kind,q):null;
  if(!kind||!query||!(MARKETS as readonly string[]).includes(store))return json({error:"invalid"},400);
@@ -290,7 +319,7 @@ export async function handlePublicView(kindName:string,q:URLSearchParams,d:{requ
  // The search sheet's list: the store's ranking and the database's search are asked at the same moment.
  const extra=search?.quick&&(search.q??"").trim().length>=2?databaseSearch(market,search.q??"",40,d.plain,d.origin,d.key):null;
  let rows:PublicListing[]|null=null;
- try{rows=await edgeCatalog(market,d.request,d.now);}catch{rows=null;}
+ try{rows=await edgeCatalog(market,d.request,d.now,d.ctx);}catch{rows=null;}
  if(!rows){
   // No catalogue here: the database's search can still answer the sheet. Anything else is a failed read.
   const found=extra?await extra:null;
@@ -329,15 +358,15 @@ export async function handlePublicRead(request:Request,env:unknown,ctx:unknown):
   const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
   if(!origin||!key)return json({error:"unavailable"},503);
   const plain:typeof fetch=(input,init)=>{const {cache:_c,redirect:_r,...rest}=init??{};return fetch(input,rest);};
-  return handlePublicView(url.pathname.slice("/api/public/view/".length),url.searchParams,{request:edgePublicRequest(env,{ctx}),plain,origin,key});
+  return handlePublicView(url.pathname.slice("/api/public/view/".length),url.searchParams,{request:edgePublicRequest(env,{ctx}),plain,origin,key,ctx}).catch((error:unknown)=>{reportFault(error,"view");return unavailable();});
  }
  const plan=planFor(url.pathname.slice("/api/public/".length),url.searchParams);
  if(!plan)return new Response(JSON.stringify({error:"invalid"}),{status:400,headers:{"content-type":"application/json; charset=utf-8","cache-control":"no-store"}});
  const {origin,key}=publicBrowserConfig(import.meta.env["VITE_YAWMIYATI_SUPABASE_URL"],import.meta.env["VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY"]);
  const media=env&&typeof env==="object"?(env as {MEDIA?:unknown}).MEDIA:null;
  const bucket=media&&typeof (media as Bucket).get==="function"&&typeof (media as Bucket).put==="function"?media as Bucket:null;
- const waitUntil=(p:Promise<unknown>)=>{const c=ctx as {waitUntil?:(p:Promise<unknown>)=>void}|null;if(c?.waitUntil)c.waitUntil(p);else void p;};
- return readPublic(plan,{request:fetch,bucket,cache:(globalThis as {caches?:{default?:Cache}}).caches?.default??null,waitUntil,now:Date.now,origin,key});
+ const until=untilOf(ctx),waitUntil=(p:Promise<unknown>)=>{if(until)until(p);else void p.catch(()=>undefined);};
+ return readPublic(plan,{request:fetch,bucket,cache:(globalThis as {caches?:{default?:Cache}}).caches?.default??null,waitUntil,now:Date.now,origin,key,owner:ctx});
 }
 
 const FN_NAMES:Record<string,string>={public_catalog:"catalog",public_product_page:"product",public_catalog_detail:"detail",public_store_offers:"offers",public_daily_offers:"daily",public_market_facts:"facts",public_product_status:"status"};
@@ -363,9 +392,9 @@ export function edgePublicRequest(env:unknown,options:{ctx?:unknown;quickMs?:num
   if(typeof body["p_offset"]==="number")q.set("offset",String(body["p_offset"]));
   const plan=planFor(name,q);
   if(!plan)return plain(input,init);
-  const c=options.ctx as {waitUntil?:(p:Promise<unknown>)=>void}|null|undefined;
+  const until=untilOf(options.ctx);
   const deps:EdgeDeps={request:plain,bucket,cache:(globalThis as {caches?:{default?:Cache}}).caches?.default??null,
-   waitUntil:(p)=>{const quiet=p.catch(()=>undefined);if(c?.waitUntil)c.waitUntil(quiet);},now:Date.now,origin,key};
+   waitUntil:p=>{if(until)until(p);else void p.catch(()=>undefined);},now:Date.now,origin,key,owner:options.ctx};
   return options.quickMs?readPublicQuick(plan,deps,options.quickMs):readPublic(plan,deps);
  };
 }

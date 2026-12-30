@@ -19,7 +19,7 @@ import { countrySlotCss, handleVisitorCountry, rootRedirect } from "./lib/store/
 import { deferHydration } from "./lib/defer-hydration";
 import { mediaBucket, type MediaContext } from "./lib/store/media-store";
 import { inlineStylesheet } from "./lib/inline-css";
-import { edgeCatalog, edgePublicRequest, handlePublicRead } from "./lib/store/public-edge.server";
+import { edgeCatalog, edgePublicRequest, handlePublicRead, publicReadBroke } from "./lib/store/public-edge.server";
 import { handleHealth } from "./lib/health.server";
 import { setSsrCatalogReader, setSsrPublicRequest, setSsrSeedRequest } from "./lib/store/ssr-public-request";
 // The built stylesheet as text, for the server only (it never reaches the browser bundle).
@@ -127,7 +127,7 @@ const handler = {
     const www = wwwRedirect(request.url);
     if (www) return www;
     // The uptime monitor's address: before every other rule, no robot check (health.server.ts).
-    const health = await handleHealth(request, () => edgePublicRequest(env, { ctx }));
+    const health = await handleHealth(request, () => edgePublicRequest(env, { ctx }), undefined, ctx);
     if (health) return health;
     const proxyTarget = posthogProxyTarget(new URL(request.url));
     if (proxyTarget) {
@@ -144,7 +144,7 @@ const handler = {
       } catch { return new Response(null, { status: 502 }); }
     }
     // The public catalogue answers, with the last good copy kept for 30 minutes (see public-edge.server.ts).
-    const publicRead = await handlePublicRead(request, env, ctx).catch(() => new Response(null, { status: 503 }));
+    const publicRead = await handlePublicRead(request, env, ctx).catch(publicReadBroke);
     if (publicRead) return publicRead;
     const robotsHeader = robotsHeaderFor(new URL(request.url).hostname, new URL(request.url).pathname);
     // Country handling from Cloudflare's header only (nothing stored): the root sends visitors from our five
@@ -173,7 +173,7 @@ const handler = {
       const seedRequest = edgePublicRequest(env, { ctx, quickMs: 200 });
       setSsrSeedRequest(seedRequest);
       // The catalogue behind those lists is read and checked once and kept for a few seconds, not once per page.
-      setSsrCatalogReader((market) => edgeCatalog(market, seedRequest));
+      setSsrCatalogReader((market) => edgeCatalog(market, seedRequest, Date.now, ctx));
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       // Page code starts after the first paint (defer-hydration.ts); the stylesheet is written in after that step.
