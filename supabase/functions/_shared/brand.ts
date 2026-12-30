@@ -63,6 +63,17 @@ const CONFIG = {
   descriptionEn: (name: string): string =>
     name + " is an Arabic online lifestyle store for home, kitchen and coffee, cleaning, home appliances, beauty and personal care for women and men, mother and kids, wellness and smart organizing. It sells no fashion. It runs one store per country — Saudi Arabia, United Arab Emirates, Oman, Egypt and Iraq — with local prices, local delivery fees and cash on delivery.",
   /**
+   * Places for a drawn logo, all empty today: while `file` is "" the written name above stands in that place. To fill one, put an
+   * SVG in `public/` and write its address and its own width and height here (the page keeps its room, so nothing moves).
+   * `wide`: one line, the header and the footer. `stacked`: taller, the store chooser. `symbol`: the sign alone, the header of a
+   * phone narrower than 360 px. A slot left empty falls back to `wide`, then to the written name.
+   */
+  logo: {
+    wide: { file: "", width: 0, height: 0 },
+    stacked: { file: "", width: 0, height: 0 },
+    symbol: { file: "", width: 0, height: 0 },
+  },
+  /**
    * Logo and icon files, all in `public/`. The mark is drawn (the first letter on the brand colour); on a rename replace
    * each file with the same name, size and format (docs/handoff/BRAND-RENAME.md, step 2).
    */

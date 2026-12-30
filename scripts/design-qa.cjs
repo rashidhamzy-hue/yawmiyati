@@ -159,7 +159,7 @@ function inspect(){
  const scope=document.querySelector("[data-shop-cart],[data-shop-checkout]");
  if(scope){const seen=new Map();for(const el of scope.querySelectorAll("p,li,span,dt,dd")){if(!vis(el)||el.children.length)continue;const t=el.textContent.replace(/\s+/g," ").trim();if(t.length<14||el.closest("[data-cart-line],[data-cart-lines],[data-order-bar]")||/^[0-9.,\s]/.test(t))continue;seen.set(t,(seen.get(t)||0)+1);}
   for(const [t,n] of seen)if(n>1)problems.push("the same line appears "+n+" times: "+short(t));
-  const whole=scope.innerText.replace(/\s+/g," ");for(const phrase of ["الدفع عند الاستلام","نتصل بك لتأكيد الطلب"]){const n=whole.split(phrase).length-1;if(n>1)problems.push("«"+phrase+"» appears "+n+" times");}}
+  const whole=scope.innerText.replace(/\s+/g," ");for(const phrase of ["الدفع عند الاستلام","اتصال لتأكيد طلبك"]){const n=whole.split(phrase).length-1;if(n>1)problems.push("«"+phrase+"» appears "+n+" times");}}
  // With ordering off nobody is offered a button that does nothing.
  if(document.querySelector("[data-shop-cart][data-ordering=off]")){for(const el of document.querySelectorAll("[data-continue],[data-order-bar],[data-submit-order]"))if(vis(el))problems.push("an order button shows while ordering is off");
   if(!document.querySelector("[data-ordering-soon]"))problems.push("the cart does not say that ordering opens soon");}
