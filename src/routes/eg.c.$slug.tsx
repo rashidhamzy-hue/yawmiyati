@@ -14,6 +14,6 @@ export const Route=createFileRoute("/eg/c/$slug")({
  loaderDeps:({search})=>({page:sectionPageNumber((search as {page?:unknown}).page)}),
  loader:async({params,deps})=>{if(!storeSection("eg",params.slug))throw notFound();return sectionSeedOrRedirect("eg",params.slug,deps.page,await loadPageSeed("eg",{rows:true,section:params.slug,page:deps.page}));},
  notFoundComponent:()=><StoreNotFound market="eg" kind="section"/>,
- head:({params,loaderData,match})=>{const h=sectionHead("eg",params.slug,(match.search as {page?:unknown}).page,loaderData);const m=categoryPageMetadata("eg",params.slug,h.page);return {links:h.links,scripts:h.scripts,meta:shareMeta("eg",m,h.suffix,params.slug)};},
+ head:({params,loaderData,match})=>{const h=sectionHead("eg",params.slug,(match.search as {page?:unknown}).page,loaderData);const m=categoryPageMetadata("eg",params.slug,h.page);return {links:h.links,scripts:h.scripts,meta:shareMeta("eg",h.robots?{...m,robots:h.robots}:m,h.suffix,params.slug)};},
  component:()=>{const {slug}=Route.useParams(),seed=Route.useLoaderData(),search=Route.useSearch() as {page?:unknown};return <PageSeedProvider seed={seed}><StoreCategoryPage market="eg" slug={slug} page={sectionPageNumber(search.page)}/></PageSeedProvider>;}
 });

@@ -53,10 +53,10 @@ for(const m of ["sa","ae","om","eg","iq"]){
  }
  save(`public_product_status.${m}.case-moved.json`,{state:"moved",to_slug:"case-video"});
  save(`public_product_status.${m}.case-gone.json`,{state:"gone"});
- const slug="case-set",id=uuid(m+slug),price=round(T*0.7);
- save(`public_product_page.${m}.${slug}.json`,{...set,market:m,listing_id:id});
- save(`public_catalog_detail.${m}.${slug}.json`,[{listing_id:id,slug,title:set.page.title,description:set.page.description,price_minor:String(price),currency:rows[0].currency}]);
- extra.push({...rows[0],listing_id:id,slug,title:set.page.title,price_minor:String(price),approved_category_slugs:["kitchen"],image:set.images[0].id,rank:950,offer:false,kind:"bundle",sale_price_minor:null,sale_ends_at:null,was_price_minor:null,is_new:false,trending:false});
+ const setTitle=set.page.title+" في طقم واحد",slug="case-set",id=uuid(m+slug),price=round(T*0.7);
+ save(`public_product_page.${m}.${slug}.json`,{...set,market:m,listing_id:id,page:{...set.page,title:setTitle,seo:{title:setTitle,description:setTitle+": كل القطع في علبة واحدة، بسعر واحد للطقم كله."}}});
+ save(`public_catalog_detail.${m}.${slug}.json`,[{listing_id:id,slug,title:setTitle,description:set.page.description,price_minor:String(price),currency:rows[0].currency}]);
+ extra.push({...rows[0],listing_id:id,slug,title:setTitle,price_minor:String(price),approved_category_slugs:["kitchen"],image:set.images[0].id,rank:950,offer:false,kind:"bundle",sale_price_minor:null,sale_ends_at:null,was_price_minor:null,is_new:false,trending:false});
  // The page of rows keeps its length (the reader takes a shorter page for the last one), and the sets keep their pieces.
  const pieces=new Set((json(join(from,`public_store_offers.${m}.json`)).bundles??[]).flatMap(b=>b.items.map(i=>i.listing_id)));
  const daily=new Set((json(join(from,`public_daily_offers.${m}.json`))?.offers??[]).map(o=>o.listing_id));

@@ -20,7 +20,7 @@ it("opens the same in-page search from mobile navigation, never changes routes",
 it("routes the mobile category shortcut back to the storefront discovery section from any route",()=>{
  render(<StoreFrame market="sa"><h1>تفاصيل المنتج</h1></StoreFrame>);
  const nav=screen.getByRole("navigation",{name:"التنقل السريع"});
- expect(within(nav).getByRole("link",{name:"الأقسام"}).getAttribute("href")).toBe("/sa/#discover");
+ expect(within(nav).getByRole("link",{name:"الأقسام"}).getAttribute("href")).toBe("/sa#discover");
 });
 it("shows product breadcrumbs with reliable home and catalogue destinations",()=>{
  render(<MarketPreview market="sa" slug="preview-sa-1"/>);

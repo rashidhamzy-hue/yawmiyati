@@ -1,3 +1,4 @@
+import {NOINDEX} from "./indexing";
 import type {MarketCode} from "@/lib/store/markets";
 import type {PageSeed} from "@/lib/store/page-seed";
 import {editorialSchema,serializeEditorialSchema} from "@/lib/store/editorial-schema";
@@ -27,5 +28,6 @@ export function sectionHead(market:MarketCode,slug:string,searchPage:unknown,see
   const list=sp?itemListNode(market,suffix,sp.rows,(page-1)*SECTION_PAGE+1):null;
   if(list)scripts.push({type:"application/ld+json",children:serializeJsonLd({"@context":"https://schema.org",...list})});
  }
- return {page,suffix,links,scripts};
+ // A section that lists nothing today (its products are all out of stock) keeps its address and stays out of a search engine.
+ return {page,suffix,links,scripts,...(sp&&sp.total===0?{robots:NOINDEX}:{})};
 }

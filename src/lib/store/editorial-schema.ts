@@ -1,5 +1,6 @@
 import {marketExperience} from "./market-experience";
 import {saudiHomeQuestions} from "./saudi-commerce-content";
+import {shopCopy} from "./shop-copy";
 import {planCategorySeo} from "./seo-planning";
 import {markets,type MarketCode} from "./markets";
 import {breadcrumbNode,organizationNode,serializeJsonLd,websiteNode} from "@/lib/seo/structured-data";
@@ -9,7 +10,7 @@ export function editorialSchema(market:MarketCode,category?:string){
  if(category!==undefined){
   const page=planCategorySeo(market,category);
   if(!page)return null;
-  return {"@context":"https://schema.org",...breadcrumbNode(market,[{name:page.title.split(" | ")[0],suffix:"/c/"+category}])};
+  return {"@context":"https://schema.org",...breadcrumbNode(market,[{name:shopCopy(market).sectionNames[category as string]??page.title,suffix:"/c/"+category}])};
  }
  const questions=market==="sa"?saudiHomeQuestions:marketExperience[market].questions;
  return {"@context":"https://schema.org","@graph":[

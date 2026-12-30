@@ -33,7 +33,7 @@ describe("M10A localized prelaunch route metadata",()=>{
     const file=readFileSync("src/routes/"+market+"."+suffix+".tsx","utf8");
     expect(file).toContain(fn);
     // The share-card helper writes title, description and the robots tag the indexing switch gives (share-meta.ts).
-    expect(file).toContain("shareMeta(\""+market+"\",m,");
+    expect(file).toMatch(new RegExp(`shareMeta\\("${market}",(?:m|h\\.robots\\?\\{\\.\\.\\.m,robots:h\\.robots\\}:m),`));
    }
    // Product routes share one server-rendered head helper (S5).
    expect(readFileSync("src/routes/"+market+".p.$slug.tsx","utf8")).toContain("productHead(\""+market+"\"");

@@ -14,6 +14,7 @@
  * "OrderReturned" can be excluded audiences or a quality report. Placed, confirmed and shipped send nothing: they are
  * steps, not outcomes.
  */
+import {feedId} from "./feed-id";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import {hashedContact} from "./meta-hash";
 import {metaValue,ORDER_NUMBER} from "./meta-events";
@@ -45,7 +46,7 @@ export async function orderStatusEvent(change:OrderStatusChange,now=Date.now()):
  if(!Number.isFinite(change.at)||change.at>now+60_000||now-change.at>WEEK)return null;
  const user=await hashedContact(change.market,{phone:change.phone});
  if(!user.ph)return null;
- const ids=change.slugs.filter(s=>SLUG.test(s)).slice(0,20);
+ const ids=change.slugs.filter(s=>SLUG.test(s)).slice(0,20).map(feedId);
  return {event_name:name,event_time:Math.floor(change.at/1000),event_id:statusEventId(change.order_number,change.status),action_source:"system_generated",user_data:{...user},
   custom_data:{order_id:change.order_number,value:metaValue(change.market,change.total_minor),currency:markets[change.market].currency,
    ...(ids.length?{content_ids:ids,content_type:"product"}:{}),...(Number.isInteger(change.pieces)&&change.pieces>0?{num_items:change.pieces}:{})}};

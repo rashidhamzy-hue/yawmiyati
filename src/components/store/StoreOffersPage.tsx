@@ -5,7 +5,7 @@ import {CatalogUnavailable} from "./CatalogUnavailable";
 import {useEffect,useMemo,useRef,useState,type ReactNode} from "react";
 import {sayOnce} from "@/lib/store/say-once";
 import {Check,ChevronLeft,Layers,ShoppingBag,Truck} from "lucide-react";
-import {bundleNode,graph,serializeJsonLd} from "@/lib/seo/structured-data";
+import {breadcrumbNode,bundleNode,graph,serializeJsonLd} from "@/lib/seo/structured-data";
 import {SITE_ORIGIN} from "@/lib/seo/site";
 import type {MarketCode} from "@/lib/store/markets";
 import {fetchPublicProductPage,formatPrice,type PublicListing,type PublicProductPage} from "@/lib/store/public-catalog";
@@ -120,7 +120,9 @@ export function StoreOffersPage({market}:{market:MarketCode}){
    {catalog.state==="loading"&&<div className="mt-8"><GridSkeleton count={8}/></div>}
    {catalog.state==="error"&&<CatalogUnavailable market={market} onRetry={catalog.retry}/>}
    {nothing&&<EmptyState className="mt-8" title={copy.offersEmptyTitle} body={copy.offersEmptyBody} data-offers-empty=""><a href={"/"+market+"/search"} className="btn-primary">{copy.allProducts}</a><a href={"/"+market+"#discover"} className="btn-outline">{pageCopy(market).browseSections}</a></EmptyState>}
-   {sets.length>0&&<section aria-label={copy.ourSetsTitle} className="mt-10"><h2 className="ym-h2 mb-4">{copy.ourSetsTitle}</h2><div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{sets.slice(0,shownSets).map(s=><SetCard key={s.bundle.id} market={market} set={s}/>)}</div>{sets.length>shownSets&&<div className="mt-6 text-center"><button type="button" className="btn-outline" onClick={()=>setShownSets(n=>n+SETS_PAGE)} data-more-sets="">{copy.loadMore}</button></div>}</section>}
+   {sets.length>0&&<section aria-label={copy.ourSetsTitle} className="mt-10"><h2 className="ym-h2 mb-4">{copy.ourSetsTitle}</h2><div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{sets.slice(0,shownSets).map(s=><SetCard key={s.bundle.id} market={market} set={s}/>)}</div>{sets.length>shownSets&&<div className="mt-6 text-center"><button type="button" className="btn-outline" onClick={()=>setShownSets(n=>n+SETS_PAGE)} data-more-sets="">{copy.loadMore}</button></div>}
+    {/* The sets not drawn yet, by name: each set has its own page, and a page nothing links to is not found by a search engine. */}
+    {sets.length>shownSets&&<ul className="mt-4 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3" data-set-names="">{sets.slice(shownSets).map(s=><li key={s.bundle.id}><a href={setHref(market,s.bundle.slug)} className="ym-link inline-flex min-h-11 items-center">{s.bundle.title}</a></li>)}</ul>}</section>}
    {ready.length>0&&<section aria-label={copy.readySetsTitle} className="mt-12"><h2 className="ym-h2 mb-4">{copy.readySetsTitle}</h2><div className={gridClass}>{ready.slice(0,8).map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</div>{ready.length>8&&<div className="mt-6 text-center"><a href={"/"+market+"/search"} className="btn-outline">{copy.seeAll}</a></div>}</section>}
    {deals.length>0&&<section aria-label={copy.quantityDealsTitle} className="mt-12"><h2 className="ym-h2 mb-4">{copy.quantityDealsTitle}</h2><div className={gridClass}>{deals.slice(0,12).map(item=><ProductTile key={item.listing_id} item={item} market={market} showOffer/>)}</div></section>}
   </div>
@@ -218,7 +220,7 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
    {catalog.state==="loading"?<div className="grid gap-6 lg:grid-cols-2" aria-busy="true"><div className="ym-skeleton aspect-square"/><div className="space-y-3"><div className="ym-skeleton h-8 w-3/4"/><div className="ym-skeleton h-6 w-1/3"/><div className="ym-skeleton h-14"/></div></div>
    :!set?<EmptyState level="h1" title={copy.setNotFoundTitle} data-set-not-found=""><a href={"/"+market+"/offers"} className="btn-outline">{copy.offersNav}</a></EmptyState>
    :<article dir="rtl" className="space-y-12">
-     {ld&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(graph(ld))}}/>}
+     {ld&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(graph(ld,breadcrumbNode(market,[{name:copy.offersNav,suffix:"/offers"},{name:set!.bundle.title,suffix:"/set/"+set!.bundle.slug}])))}}/>}
      <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">
       <div className="min-w-0 lg:sticky lg:top-28 lg:self-start"><ProductGallery market={market} images={photos} videos={[]}
        lead={{label:copy.setCoverLabel,thumbs:set.parts.map(p=>p.row.image).filter((x):x is string=>!!x),node:<div className="flex h-full w-full items-center bg-surface p-2 sm:p-3"><div className="w-full"><Pieces set={set} size="page"/></div></div>}}/></div>

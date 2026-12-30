@@ -53,7 +53,7 @@ export function planCategorySeo(market:MarketCode,category:unknown):SeoDraft|nul
  const slug=category as SeoCategory;
  const name=shopCopy(market).sectionNames[slug]??slug,id=marketIdentity[market],exp=marketExperience[market];
  return draft(market,"category","/"+market+"/c/"+slug,
-  metaCopy(market).sectionTitle(name),metaCopy(market).sectionDescription(name,exp.categoryCaptions[slug]??""));
+  metaCopy(market).sectionTitle(metaCopy(market).sectionSearch[slug]??name),metaCopy(market).sectionDescription(name,exp.categoryCaptions[slug]??""));
 }
 /** Only pre-approved public RPC listing fields; never hallucinate inventory or photos. */
 export function planProductSeo(market:MarketCode,row:unknown):SeoDraft|null{

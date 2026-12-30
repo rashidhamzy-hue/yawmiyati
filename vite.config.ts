@@ -7,9 +7,24 @@
 // the build fails. Never add compression (compressPublicAssets, vite-plugin-compression):
 // hosting already compresses at the edge.
 // You can pass additional config via defineConfig({ vite: { ... }, etc... }) if needed.
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "@lovable.dev/vite-tanstack-config";
 
+/**
+ * A WebAssembly file (`x.wasm?module`, used by feed-picture.server.ts) passes untouched through the page build and is picked up by
+ * the Worker build, which ships it beside the Worker as a compiled module: the runtime refuses to compile one from bytes.
+ */
+const wasmForTheWorker = {
+  name: "wasm-for-the-worker",
+  enforce: "pre" as const,
+  resolveId(this: { environment?: { name: string } }, id: string) {
+    if (!id.endsWith(".wasm?module") || this.environment?.name !== "ssr") return null;
+    return { id: fileURLToPath(new URL("./node_modules/" + id, import.meta.url)), external: "absolute" as const };
+  },
+};
+
 export default defineConfig({
+  vite: { plugins: [wasmForTheWorker] },
   tanstackStart: {
     // Redirect TanStack Start's bundled server entry to src/server.ts (our SSR error wrapper).
     // nitro/vite builds from this

@@ -8,6 +8,10 @@ import {shopCopy} from "@/lib/store/shop-copy";
 import {publicBrowserConfig} from "@/lib/store/staging-public-config";
 import {productPageMetadata} from "@/lib/store/store-page-metadata";
 import {NOINDEX,publicRobots} from "./indexing";
+import {productDescriptionFor,productTitleFor,setDescriptionFor,setNameFor} from "./page-words";
+import {shareMeta} from "./share-meta";
+import {metaCopy,setTitleFor} from "@/lib/store/meta-copy";
+import type {PageSeed} from "@/lib/store/page-seed";
 import {sayOnce} from "@/lib/store/say-once";
 import {oneStepOn} from "@/lib/store/one-step-order";
 import {takesOrders} from "@/lib/store/takes-orders";
@@ -100,7 +104,8 @@ export function productHead(market:MarketCode,loaded:ProductLoaded|PublicDetail|
  const {page,free_from,...rest}=(loaded??{}) as ProductSeo;
  const detail=loaded?rest as PublicDetail:null;
  const base=productPageMetadata(market,detail);
- const m=page?.seo.title?{...base,title:page.seo.title,description:page.seo.description||base.description}:base;
+ // One pattern for every product, whatever its stored search text ends with (page-words.ts).
+ const m=detail?{...base,title:productTitleFor(market,page?.seo.title,detail.title),description:productDescriptionFor(market,page?.seo.description,page?.subtitle?detail.title+": "+page.subtitle:detail.title)}:base;
  const image=page?.images[0]?{url:SITE_ORIGIN+productMediaPath(page.images[0].id),alt:page.images[0].alt}:null;
  const suffix=detail?productSuffix(detail.slug):null;
  // Every verified gallery picture goes into the Product's `image` (10 Dec 2026: only the first was listed).
@@ -116,7 +121,7 @@ export function productHead(market:MarketCode,loaded:ProductLoaded|PublicDetail|
  const trail=detail&&suffix?[...(section?[{name:section,suffix:"/c/"+page!.category}]:[]),{name:detail.title,suffix}]:[];
  // Only the questions the page shows (say-once.ts drops one whose answer the page already says).
  const faq=page&&url?faqNode(url,sayOnce(page).faq):null;
- const video=page?.videos[0]&&image&&url?videoNode(url,m.title,m.description,SITE_ORIGIN+productVideoPath(page.videos[0]),image.url):null;
+ const video=page?.videos[0]&&image&&url?videoNode(url,detail!.title,m.description,SITE_ORIGIN+productVideoPath(page.videos[0]),image.url):null;
  return {
   links:suffix?canonicalLink(market,suffix):[],
   scripts:product&&suffix?[{type:"application/ld+json",children:serializeJsonLd(graph(product,breadcrumbNode(market,trail),faq,video))}]:[],
@@ -129,8 +134,8 @@ export function productHead(market:MarketCode,loaded:ProductLoaded|PublicDetail|
 
 /** The head of a product that is not available now: its own address, title and pictures, OutOfStock, and no price anywhere. */
 function unavailableHead(market:MarketCode,{slug,page}:UnavailableProduct){
- const suffix=productSuffix(slug)??"/p/"+slug,url=marketUrl(market,suffix),base=productPageMetadata(market,null);
- const title=page.seo.title||page.title,description=page.seo.description||page.description.replace(/\s+/g," ").slice(0,200)||base.description;
+ const suffix=productSuffix(slug)??"/p/"+slug,url=marketUrl(market,suffix);
+ const title=productTitleFor(market,page.seo.title,page.title),description=productDescriptionFor(market,page.seo.description,page.title);
  const images=page.images.map(i=>({url:SITE_ORIGIN+productMediaPath(i.id),alt:i.alt})),section=page.category?shopCopy(market).sectionNames[page.category]:undefined;
  const trail=[...(section?[{name:section,suffix:"/c/"+page.category}]:[]),{name:page.title,suffix}];
  return {
@@ -139,4 +144,14 @@ function unavailableHead(market:MarketCode,{slug,page}:UnavailableProduct){
   meta:[{title},{name:"description",content:description},{name:"robots",content:publicRobots()},{property:"og:type",content:"product"},{property:"og:title",content:title},{property:"og:description",content:description},{property:"og:url",content:url},
    ...(images[0]?[{property:"og:image",content:images[0].url},{property:"og:image:alt",content:images[0].alt},{name:"twitter:card",content:"summary_large_image"},{name:"twitter:image",content:images[0].url}]:[])],
  };
+}
+
+/** The head of a set's page: its own name, what is in it, its own address and picture (30 Dec 2026: it had a title and nothing else). */
+export function setHead(market:MarketCode,slug:string,seed:PageSeed|null|undefined){
+ const suffix="/set/"+slug,known=/^[a-z0-9][a-z0-9_-]{0,139}$/.test(slug),set=seed?.offers?.bundles.find(b=>b.slug===slug);
+ const parts=set?set.items.flatMap(i=>{const r=seed?.rows?.find(x=>x.listing_id===i.listing_id);return r?[r]:[];}):[];
+ const picture=parts.find(p=>p.image)?.image,title=set&&parts.length===set.items.length?metaCopy(market).setNamed(setNameFor(market,set,parts.map(p=>p.title))):setTitleFor(market,slug,seed),description=set?setDescriptionFor(market,set,parts.map(p=>p.title)):title;
+ const url=picture?SITE_ORIGIN+productMediaPath(picture):null;
+ return {links:known?canonicalLink(market,suffix):[],
+  meta:shareMeta(market,{title,description,...(set&&parts.length===set.items.length?{}:{robots:NOINDEX})},suffix).map(t=>url&&"content" in t&&(("property" in t&&t.property==="og:image")||("name" in t&&t.name==="twitter:image"))?{...t,content:url}:t)};
 }

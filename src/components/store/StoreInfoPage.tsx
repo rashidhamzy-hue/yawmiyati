@@ -7,21 +7,12 @@ import {StoreFrame} from "./StoreChrome";
 import {HomeFreeDelivery} from "./FreeDeliveryBar";
 import type {MarketCode} from "@/lib/store/markets";
 import {ArrowLeft,Search,ShieldCheck} from "lucide-react";
-import {saudiShippingPage} from "@/lib/store/saudi-commerce-content";
-import {marketPolicyPages} from "@/lib/store/market-policy-pages";
+import {infoPage,type InfoTopic} from "@/lib/store/info-page";
 import {useCustomerForm} from "@/lib/store/customer-message";
 import {CustomerMessageForm} from "./CustomerMessageForm";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import {AskAssistantButton,PageHeader,QuestionList} from "./PageParts";
-export type InfoTopic="help"|"privacy"|"terms"|"shipping-returns";
-/** Help, privacy and terms come from the market dictionary (page-copy.ts); the shipping page keeps its own market file. */
-function infoPage(market:MarketCode,topic:InfoTopic){
- const pc=pageCopy(market);
- if(topic==="shipping-returns")return market==="sa"?saudiShippingPage:marketPolicyPages[market];
- if(topic==="help")return {title:pc.helpTitle,intro:pc.helpIntro,groups:pc.helpGroups};
- if(topic==="privacy")return {title:pc.privacyTitle,intro:pc.privacyIntro,groups:pc.privacyGroups};
- return {title:pc.termsTitle,intro:pc.termsIntro,groups:pc.terms};
-}
+export type {InfoTopic} from "@/lib/store/info-page";
 /**
  * The information pages (25 Dec 2026): one text header, then the page's own sections at reading width. The box of short
  * facts at the top is gone (27 Dec 2026): each of its four lines was said again by the first answers right below it. The help centre groups its questions and opens the
@@ -35,12 +26,12 @@ export function StoreInfoPage({market,topic}:{market:MarketCode;topic:InfoTopic}
  const orderCopy=shopCopy(market);
  const kept=orderDetailsSection(market);
  const page=topic==="privacy"?{...base,groups:[...base.groups,[orderCopy.privacyOrdersTitle,orderCopy.privacyOrdersText+(oneStepOn(market)?" "+orderCopy.privacyOneStep:"")] as const,...(kept?[kept]:[])]}:base;
- const eyebrow={help:pc.helpEyebrow,privacy:pc.privacyEyebrow,terms:pc.termsEyebrow,"shipping-returns":pc.shippingEyebrow}[topic];
+ const eyebrow={about:pc.aboutEyebrow,help:pc.helpEyebrow,privacy:pc.privacyEyebrow,terms:pc.termsEyebrow,"shipping-returns":pc.shippingEyebrow}[topic];
  const path="/"+market;
  const sections=page.groups;
  // The message form: at the end of the help page and under the returns text, while the owner has it on.
  const formOn=useCustomerForm(topic==="help"||topic==="shipping-returns"),returns=customerServiceCopy[market].returns;
- const others=([{label:pc.linkHelp,id:"help"},{label:pc.linkShipping,id:"shipping-returns"},{label:pc.linkPrivacy,id:"privacy"},{label:pc.linkTerms,id:"terms"}] as const).filter(x=>x.id!==topic);
+ const others=([{label:pc.linkAbout,id:"about"},{label:pc.linkHelp,id:"help"},{label:pc.linkShipping,id:"shipping-returns"},{label:pc.linkPrivacy,id:"privacy"},{label:pc.linkTerms,id:"terms"}] as const).filter(x=>x.id!==topic);
  return <StoreFrame market={market}>
   <div className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-info-page={topic}>
    <PageHeader market={market} crumbs={[{label:page.title}]} eyebrow={eyebrow} title={page.title} lead={page.intro}/>
