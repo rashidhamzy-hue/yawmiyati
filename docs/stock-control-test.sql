@@ -27,7 +27,6 @@ begin
  perform public.brain_publish_approved('sa', r);
  update public.brain_listings set extras = extras || jsonb_build_object('main_picture_ok', media->0->>'id') where store_code = 'sa' and sku like 'STK%';
  update public.taager_offer_trust set state = 'confirmed' where store_code = 'sa';
- update public.stores set checkout_enabled = true, catalog_release_enabled = true where code = 'sa';
  select b.listing_id, c.slug into l, m from public.brain_listings b join public.country_listings c on (c.store_code, c.id) = (b.store_code, b.listing_id) where b.store_code = 'sa' and b.sku = 'STK1';
 
 
@@ -35,12 +34,22 @@ begin
   select public.order_begin('sa', p_event, encode(sha256(('phone' || p_k)::bytea), 'hex'), null, encode(sha256(('basket' || p_n)::bytea), 'hex'), null,
    jsonb_build_object('subtotal_minor', 24900 * p_n, 'delivery_minor', 0, 'total_minor', 24900 * p_n, 'saving_minor', 0, 'items', jsonb_build_array(jsonb_build_object('sku', 'STK1', 'slug', 'stk-1', 'quantity', p_n, 'total_minor', 24900 * p_n)))) $f$;
 
- -- Off: an order far over the pieces is taken as before, nothing is kept.
- a := pg_temp.ask(5, gen_random_uuid(), 1);
- if not a ? 'order_number' or exists (select 1 from public.stock_holds) then raise exception 'off changed something: %', a; end if;
- update public.store_orders set created_at = now() - interval '60 days' where order_number = a->>'order_number';
+ -- While it is off no store can open, whichever way it is written.
+ foreach v in array array['sa', 'ae', 'om', 'eg', 'iq'] loop
+  begin update public.stores set checkout_enabled = true, catalog_release_enabled = true where code = v; raise exception '% opened without stock control', v; exception when sqlstate '22023' then if sqlerrm <> 'stock_control_off' then raise; end if; end;
+ end loop;
+ if exists (select 1 from public.stores where checkout_enabled) then raise exception 'a store is open'; end if;
 
  perform public.owner_stock_set('sa', 'enabled', 'true');
+ -- The switch of one store opens that store only.
+ begin update public.stores set checkout_enabled = true where code = 'ae'; raise exception 'another store opened'; exception when sqlstate '22023' then if sqlerrm <> 'stock_control_off' then raise; end if; end;
+ update public.stores set checkout_enabled = true, catalog_release_enabled = true where code = 'sa';
+ -- Open: stock control cannot go off, by the owner's button, by a direct write, or by removing its line. Its other settings still change.
+ foreach v in array array[$q$select public.owner_stock_set('sa', 'enabled', 'false')$q$, $q$update public.stock_rules set enabled = false where store_code = 'sa'$q$, $q$delete from public.stock_rules where store_code = 'sa'$q$] loop
+  begin execute v; raise exception 'stock control went off in an open store: %', v using errcode = 'YT001'; exception when sqlstate '22023' then if sqlerrm <> 'ordering_open' then raise; end if; end;
+ end loop;
+ perform public.owner_stock_set('sa', 'customer_note', 'true'); perform public.owner_stock_set('sa', 'customer_note', 'false');
+ if not (select enabled from public.stock_rules where store_code = 'sa') or not (select checkout_enabled from public.stores where code = 'sa') then raise exception 'a refused switch changed something'; end if;
  select pieces_left into n from public.stock_left('sa', array['STK1']); if n not between 50 and 60 then raise exception 'sixty pieces give % for us', n; end if;
  -- The last pieces: two of three are asked, then two more are refused with the one that is left.
  update public.stock_counts set pieces = 3, likely = 3, others_per_day = 0.0001 where store_code = 'sa' and sku = 'STK1';
@@ -80,8 +89,10 @@ begin
 
  -- Pieces Taager promised, and the switch off: everything is as before.
  j := public.owner_stock_lock('sa', m, 40); select pieces_left into n from public.stock_left('sa', array['STK1']); if n <> 40 then raise exception 'forty promised pieces give %', n; end if;
+ update public.stores set checkout_enabled = false where code = 'sa';
  perform public.owner_stock_set('sa', 'enabled', 'false');
- if exists (select 1 from public.stock_steps where store_code = 'sa') or not (pg_temp.ask(60, gen_random_uuid(), 5) ? 'order_number') then raise exception 'off is not off'; end if;
+ if exists (select 1 from public.stock_steps where store_code = 'sa') then raise exception 'off is not off'; end if;
+ begin update public.stores set checkout_enabled = true where code = 'sa'; raise exception 'opened again without stock control'; exception when sqlstate '22023' then if sqlerrm <> 'stock_control_off' then raise; end if; end;
  -- Another account may not touch any of it.
  perform set_config('request.jwt.claims', '{"sub":"00000000-0000-4000-8000-0000000000ff","role":"authenticated"}', true); perform set_config('request.jwt.claim.sub', '00000000-0000-4000-8000-0000000000ff', true);
  foreach v in array array[$q$select public.owner_stock_block('sa')$q$, $q$select public.owner_stock_set('sa', 'enabled', 'true')$q$, $q$select public.owner_stock_lock('sa', 'stk-1', 1)$q$, $q$select public.owner_stock_unfilled_done('sa', 'SA-1000001')$q$, $q$select public.taager_stock_finish('sa', gen_random_uuid())$q$] loop

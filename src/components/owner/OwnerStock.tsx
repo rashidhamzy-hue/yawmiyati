@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { isNotReady, NOT_READY, type OwnerPages, type StockProduct, type StockStore } from "@/lib/store/owner-pages-client";
 import type { MarketCode } from "@/lib/store/markets";
+import { orderingRefused } from "./OwnerSwitches";
 import { ago, STORE_NAME, STORE_ORDER } from "@/lib/store/owner-simple";
 import { similarLink, unfilledMessage, type Unfilled } from "../../../supabase/functions/_shared/channel/stock-words";
 
@@ -63,16 +64,16 @@ export function OwnerStockSettings({ pages }: { pages: OwnerPages }) {
   const [read, , put] = useStock(pages), [busy, setBusy] = useState(false), [note, setNote] = useState("");
   async function set(store: MarketCode, key: "enabled" | "customer_note" | "taken_step", value: string, ask: string) {
     if (busy || !window.confirm(ask)) return; setBusy(true); setNote("");
-    try { put(await pages.setStock(store, key, value)); setNote(`${STORE_NAME[store]}: saved.`); window.dispatchEvent(new CustomEvent("yawmiyati:taager-sync-imported")); } catch { setNote("That did not work. Nothing was changed. Try again."); } finally { setBusy(false); }
+    try { put(await pages.setStock(store, key, value)); setNote(`${STORE_NAME[store]}: saved.`); window.dispatchEvent(new CustomEvent("yawmiyati:taager-sync-imported")); } catch (e) { setNote(orderingRefused(e) ?? "That did not work. Nothing was changed. Try again."); } finally { setBusy(false); }
   }
   return <div className="border-t pt-2 text-sm" data-stock-settings="">
-    <p><b>Stock control</b>: never sell more pieces than Taager is expected to have</p>
+    <p><b>Stock control</b>: never sell more pieces than Taager is expected to have. Ordering starts only where this is on.</p>
     {!Array.isArray(read) ? <p className={muted}>{read === null ? "Reading…" : read === "not_ready" ? NOT_READY + "." : "not available"}</p> : <ul className="divide-y">{read.map((s) => { const name = STORE_NAME[s.store]; return <li key={s.store} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
       <b className="w-28">{name}</b><span className="min-w-0 flex-1 basis-40">Stock control: <b>{s.on ? "on" : "off"}</b> · Note to the customer when Taager cannot fill the order: <b>{s.note ? "on" : "off"}</b></span>
       <label className="text-xs">Taager takes the pieces <select value={s.proven ? s.taken : ""} disabled={busy} aria-label={`${name}: when Taager takes the pieces`} className="ml-1 h-11 rounded-control border bg-background px-2 text-base"
         onChange={(e) => { const v = e.target.value as keyof typeof TAKEN; if (v) void set(s.store, "taken_step", v, `${name}: did the test order show that Taager takes the pieces ${TAKEN[v]}?\n\nA wrong answer can sell too many.`); }}>
         <option value="">not tested yet</option>{Object.entries(TAKEN).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select></label>
-      <button type="button" data-stock-switch={s.store} disabled={busy} className="btn-outline btn-compact" onClick={() => void set(s.store, "enabled", String(!s.on), s.on ? `Switch stock control off in ${name}?\n\nOrders are no longer compared with Taager's pieces.` : `Switch stock control on in ${name}?\n\nProducts Taager has too few of close for now and come back by themselves after a sync.`)}>{s.on ? "Switch off" : "Switch on"}</button>
+      <button type="button" data-stock-switch={s.store} disabled={busy} className="btn-outline btn-compact" onClick={() => void set(s.store, "enabled", String(!s.on), s.on ? `Switch stock control off in ${name}?\n\nOrders are no longer compared with Taager's pieces, and ordering cannot be started here while it is off.` : `Switch stock control on in ${name}?\n\nProducts Taager has too few of close for now and come back by themselves after a sync.`)}>{s.on ? "Switch off" : "Switch on"}</button>
       <button type="button" data-stock-note={s.store} disabled={busy} className="btn-outline btn-compact" onClick={() => void set(s.store, "customer_note", String(!s.note), s.note ? `Stop showing the note in ${name}?` : `Show the note in ${name}?\n\nA customer whose order Taager cannot fill sees it on the order page, with a similar product. No message is sent.`)}>{s.note ? "Hide note" : "Show note"}</button>
     </li>; })}</ul>}
     {note && <p role="status" className="mt-1 font-semibold">{note}</p>}

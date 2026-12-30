@@ -545,6 +545,31 @@ begin
   update public.stock_unfilled u set done_at = now() where u.store_code = p_store and u.order_number = p_order_number and u.done_at is null; return found;
 end $$;
 
+-- Ordering and stock control go together (owner, 30 Dec 2026): a store cannot open while its stock control is off, and stock control cannot go off
+-- while the store is open. For every way of writing, not only the owner's buttons. Both sides wait for the same lock, so two switches pressed in the
+-- same second cannot pass each other: the second one sees what the first one did.
+create function public.stock_control_opening_guard() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('stock_ordering:' || new.code, 0));
+  if not exists (select 1 from public.stock_rules r where r.store_code = new.code and r.enabled) then
+    raise exception 'stock_control_off' using errcode = '22023', hint = 'Switch stock control on in this store first (owner_stock_set).';
+  end if;
+  return new;
+end $$;
+create trigger stock_control_opening_guard before update of checkout_enabled on public.stores for each row when (new.checkout_enabled and not old.checkout_enabled) execute function public.stock_control_opening_guard();
+create trigger stock_control_opening_guard_new before insert on public.stores for each row when (new.checkout_enabled) execute function public.stock_control_opening_guard();
+create function public.stock_control_closing_guard() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtextextended('stock_ordering:' || old.store_code, 0));
+  if exists (select 1 from public.stores s where s.code = old.store_code and s.checkout_enabled) then
+    raise exception 'ordering_open' using errcode = '22023', hint = 'Stop ordering in this store first (brain_set_checkout).';
+  end if;
+  return case when tg_op = 'DELETE' then old else new end;
+end $$;
+create trigger stock_control_closing_guard before update on public.stock_rules for each row when (old.enabled and (not new.enabled or new.store_code <> old.store_code)) execute function public.stock_control_closing_guard();
+create trigger stock_control_closing_guard_gone before delete on public.stock_rules for each row when (old.enabled) execute function public.stock_control_closing_guard();
+do $$ begin if exists (select 1 from public.stores where checkout_enabled) then raise exception 'a store is open: stock control must be switched on there first'; end if; end $$;
+
 -- Closed to visitors. The order function calls order_begin and order_attempt_open; the owner's page calls its own five.
 do $$ declare t text; f record; begin
   foreach t in array array['stock_rules', 'stock_counts', 'stock_parts', 'stock_holds', 'stock_steps', 'stock_unfilled'] loop

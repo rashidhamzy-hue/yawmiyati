@@ -22,7 +22,7 @@ begin
    (run, 'ae', 990010 + i, 0, 'p' || i, 'single', 'selected', 9, '{"state":"priced","price_minor":24900}', jsonb_build_object('title', 'منتج ' || i, 'description', 'وصف.', 'image_alt', '["صورة"]'::jsonb, 'category', 'home', 'seo', jsonb_build_object('slug', 'stf-' || i), 'issues', '[]'::jsonb), 'approved');
  end loop;
  perform public.brain_publish_approved('ae', run);
- update public.stores set checkout_enabled = true, catalog_release_enabled = true where code = 'ae'; update public.owner_channel set tg_user = 1, tg_chat = 1, linked_at = t, linked_by = u where true;
+ update public.stock_rules set enabled = true where store_code in ('ae'); update public.stores set checkout_enabled = true, catalog_release_enabled = true where code = 'ae'; update public.owner_channel set tg_user = 1, tg_chat = 1, linked_at = t, linked_by = u where true;
  for b in select x.listing_id, x.price_minor, x.sku from public.brain_listings x where x.store_code = 'ae' and x.sku like 'STF%' order by x.sku loop
   v := v || public.ads_video_save(jsonb_build_object('store', 'ae', 'sku', b.sku, 'idea', 'How it works', 'hook', 'First seconds', 'seconds', 9, 'version', 'ad', 'price_minor', b.price_minor, 'file_url', 'https://files.example/a.mp4', 'key', '99001' || right(b.sku, 1) || '-ae-ad-a-v1'));
   insert into public.ad_verdicts(store_code, listing_id, ok, made_at) values ('ae', b.listing_id, true, t);

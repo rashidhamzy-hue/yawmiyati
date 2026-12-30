@@ -12,7 +12,8 @@ const ok = (yes: unknown, what: string, seen?: unknown) => { checks++; if (!yes)
 const sim = await openSim(DB, 50), { sql } = sim;
 await Bun.$`psql -q -v ON_ERROR_STOP=1 -d ${base + DB} -f scripts/local-db/like-live.sql`.quiet();
 await sql("update public.taager_offer_trust set state = 'confirmed' where true"); await sql("update public.order_safety_rules set value = low where true");
-await sql("update public.stores set checkout_enabled = true, catalog_release_enabled = true where true");
+// The state before the switch is measured with orders too, so the opening guard is off for these few lines, in this throw-away copy only.
+await sql("alter table public.stores disable trigger stock_control_opening_guard"); await sql("update public.stores set checkout_enabled = true, catalog_release_enabled = true where true"); await sql("alter table public.stores enable trigger stock_control_opening_guard");
 const OWNER = await sim.owner("sa"), hex = (s: string) => createHash("sha256").update(s).digest("hex");
 type Store = "sa" | "iq"; type Item = { sku: string; slug: string; quantity: number };
 
@@ -149,6 +150,14 @@ for (const [perHour, gap] of [[2, 60], [20, 60], [60, 60], [60, 15]] as const) {
   for (let m = 0; m < 8 * 60; m += 5) { for (let k = 0; k < 2; k++) { asked++; const r = await order("sa", [a(1)]); if (r.short) no++; else { sold++; allowed--; if (allowed < 0) own++; await send(r); } }
     const t = perHour / 12 + (m % 5 ? 0 : 0); others += t; truth.set(A, Math.max(0, 200 - Math.floor(others))); await later(5); if ((m + 5) % gap === 0) { await tick(); await sync("sa", [A]); allowed = Math.min(200, truth.get(A)!) - sold; if (allowed < 0) allowed = 0; } }
   const really = Math.max(0, 200 - Math.floor(others)), over = Math.max(0, sold - Math.max(0, really)); ok(!own, "never above the last count less our orders", own); line(`others buy ${perHour} an hour, a count every ${gap} min, 8 hours, nothing of ours shipped yet`, `200, others took ${Math.min(200, Math.floor(others))}`, asked, sold, no, own, over); }
+
+// ---- 12. ordering and stock control go together: both switches pressed in the same moment, 60 times. Never open without stock control.
+{ await sql("update public.stores set checkout_enabled = false where true"); let bad = 0, opened = 0, off = 0; const both = async () => (await sql("select s.checkout_enabled as open, r.enabled as stock from public.stores s join public.stock_rules r on r.store_code = s.code where s.code = 'sa'"))[0]!;
+  for (let i = 0; i < 60; i++) { await sql("update public.stores set checkout_enabled = false where code = 'sa'"); await sql("update public.stock_rules set enabled = true where store_code = 'sa'"); const said: string[] = [], no = (e: unknown) => said.push(String(e));
+    const one = () => sql("update public.stores set checkout_enabled = true where code = 'sa'").catch(no), two = () => sql("update public.stock_rules set enabled = false where store_code = 'sa'").catch(no); await Promise.all(i % 2 ? [one(), two()] : [two(), one()]);
+    const now = await both(); if (now["open"] && !now["stock"]) bad++; if (now["open"]) opened++; else off++; if (said.length !== 1 || !/stock_control_off|ordering_open/.test(said[0]!)) bad++; }
+  ok(!bad, "never open without stock control, and exactly one of the two is refused with the reason", { bad, opened, off }); console.log(`both switches in the same moment, 60 times: ${opened} times open with stock control, ${off} times closed, ${bad} times wrong`);
+  await sql("update public.stores set checkout_enabled = false where true"); await sql("update public.stock_rules set enabled = true where store_code = 'sa'"); }
 
 // ---- all as before once it is switched off
 await sim.call("owner_stock_set", { p_store: "sa", p_key: "enabled", p_value: "false" }, OWNER); ok((await sql("select (select count(*) from public.stock_steps where store_code = 'sa') + (select count(*) from public.stock_counts where store_code = 'sa') as n"))[0]!["n"] == 0, "switched off: no step and no count is left");

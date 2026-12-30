@@ -132,7 +132,14 @@ describe("the owner's short page (/admin)", () => {
     answer = () => Response.json({ message: "taager_not_listening" }, { status: 400 });
     await waitFor(() => expect(start).toBeEnabled()); fireEvent.click(start);
     await screen.findByText(/Taager is not linked to this store's order site/);
-    expect(calls.filter((c) => c.fn === "brain_set_checkout").map((c) => c.body)).toEqual(Array(2).fill({ p_store: "eg", p_enabled: true }));
+    // Stock control is off in this store: the database refuses, and the page says what to do first.
+    answer = () => Response.json({ message: "stock_control_off" }, { status: 400 });
+    await waitFor(() => expect(start).toBeEnabled()); fireEvent.click(start);
+    await screen.findByText("Ordering was not started: stock control is off in this store. Switch it on under Stock control first, then start ordering.");
+    answer = () => Response.json({ message: "taager_offers_not_confirmed: quantity, sale" }, { status: 400 });
+    await waitFor(() => expect(start).toBeEnabled()); fireEvent.click(start);
+    await screen.findByText(/Taager's offers in this store are not confirmed by a test order yet/);
+    expect(calls.filter((c) => c.fn === "brain_set_checkout").map((c) => c.body)).toEqual(Array(4).fill({ p_store: "eg", p_enabled: true }));
   });
 
   it("the Live link is on from the start and imports a mocked Taager tab's sync for all five countries, with the acknowledgement", async () => {

@@ -36,7 +36,7 @@ begin
  end loop;
  -- On the real database ordering may open only when Taager's offers are confirmed: confirmed here, inside the test only.
  update public.taager_offer_trust set state = 'confirmed' where store_code in ('sa', 'iq');
- update public.stores set checkout_enabled = true, catalog_release_enabled = true where code in ('sa', 'iq');
+ update public.stock_rules set enabled = true where store_code in ('sa', 'iq'); update public.stores set checkout_enabled = true, catalog_release_enabled = true where code in ('sa', 'iq');
 
  foreach k in array array['sa', 'iq'] loop
   late := case k when 'iq' then 24 else 48 end;

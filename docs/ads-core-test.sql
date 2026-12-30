@@ -44,7 +44,7 @@ begin
  foreach r in array array[r || '{"key":"990001-ae-ad-a-v1"}', r || '{"key":"my-video"}', r || '{"key":"990001-sa-ad-d-v1","music":"app"}', (r - 'price_minor') || '{"key":"990001-sa-ad-d-v1"}', r || '{"key":"990001-sa-ad-d-v1","sources":["ai"]}', r || '{"key":"990001-sa-ad-d-v1","sources":["filmed"]}'] loop
   begin perform public.ads_video_save(r); raise exception 'accepted: %', r; exception when check_violation then null; end; end loop;
  -- 5. Two openings, one question. With empty limits nothing starts: neither of the two.
- update public.stores set checkout_enabled = true, catalog_release_enabled = true where code = 'sa';
+ update public.stock_rules set enabled = true where store_code in ('sa'); update public.stores set checkout_enabled = true, catalog_release_enabled = true where code = 'sa';
  insert into public.ad_verdicts(store_code, listing_id, ok, made_at) values ('sa', l.listing_id, true, t);
  update public.owner_channel set tg_user = 1, tg_chat = 1, linked_at = t, linked_by = u where true;
  if public.ads_propose('sa', 'snapchat', array[v1], array['990001-sa-ad-a-v1-snapchat-28dec26'], 5, array['a line'], null, t) is not null then raise exception 'asked while ads are off'; end if;

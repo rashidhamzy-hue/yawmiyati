@@ -48,6 +48,7 @@ The switch-on migration (created only after the owner's yes; the file name carri
 file goes in the same pull request, merged but not applied, so that switching off never waits for checks:
 ```sql
 -- G1, UAE: ordering on for the test order (owner's yes on <date>). Switched off again by the next migration.
+update public.stock_rules set enabled = true where store_code = 'ae'; -- since 30 Dec 2026 no store opens without stock control
 update public.stores set checkout_enabled = true where code = 'ae';
 select public.order_checkout_state('ae');
 ```

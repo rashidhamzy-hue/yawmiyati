@@ -106,6 +106,12 @@ describe("the stock block of /admin",()=>{
   const a=render(<OwnerStock pages={pages([s("sa"),s("iq")])}/>);await waitFor(()=>expect(a.container.innerHTML).toBe(""));a.unmount();
   const b=render(<OwnerStockSettings pages={pages(new OwnerPageError("not_ready","x"))}/>);await waitFor(()=>expect(b.container.textContent).not.toContain("Reading"));expect(b.container.querySelector("button")).toBeNull();
  });
+ it("cannot be switched off while the store takes orders, and says so; nothing else changes",async()=>{
+  vi.spyOn(window,"confirm").mockReturnValue(true);const set=vi.fn(async()=>{throw new OwnerPageError("failed","ordering_open");});
+  const x=render(<OwnerStockSettings pages={pages([s("sa",{on:true}),s("om")],{setStock:set as never})}/>);await screen.findByText(/Ordering starts only where this is on/);
+  fireEvent.click(x.container.querySelector("[data-stock-switch=sa]")!);await screen.findByText("Stock control stays on: this store takes orders. Stop ordering first.");
+  expect(set).toHaveBeenCalledWith("sa","enabled","false");expect(x.container.querySelector("[data-stock-switch=sa]")!.textContent).toBe("Switch off");
+ });
  it("shows low, closed, fast sellers, the age of the count, and keeps promised pieces only after a yes",async()=>{
   const lock=vi.fn(async()=>[s("sa",{on:true})]),done=vi.fn(async()=>true),ask=vi.spyOn(window,"confirm").mockReturnValue(false);
   render(<OwnerStock pages={pages([s("iq"),s("sa",{on:true,closed:3,low:12,read_at:new Date(Date.now()-3*36e5).toISOString(),products:[{slug:"a",title:"منظم",step:"low",today:40,fast:true,pieces_left:12,locked:null}],unfilled:[{store:"sa",order:"SA-1000001",at:"",close:true,products:["علبة"],similar:null}]})],{lockStock:lock as never,unfilledDone:done as never})}/>);

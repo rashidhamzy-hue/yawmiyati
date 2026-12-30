@@ -27,7 +27,7 @@ begin
  -- 3. A real order: off, what was kept before; on, also the first visit, the click ids and the consent. Never a phone, never an unknown id.
  -- On the real database ordering may open only when Taager's offers are confirmed: confirmed here, inside the test only.
  update public.taager_offer_trust set state = 'confirmed' where store_code = 'sa';
- update public.stores set checkout_enabled = true, catalog_release_enabled = true where code = 'sa';
+ update public.stock_rules set enabled = true where store_code in ('sa'); insert into public.stock_counts(store_code, sku, pieces, likely, read_at) values ('sa', 'X', 1000, 1000, now()); update public.stores set checkout_enabled = true, catalog_release_enabled = true where code = 'sa';
  foreach k in array array['off', 'on', 'refused'] loop
   if k = 'on' then perform public.owner_tracking_set('order_source', true); end if; ev := gen_random_uuid();
   perform public.order_begin('sa', ev, md5(k) || md5(k), null, h, null, jsonb_build_object('items', '[{"sku":"X","quantity":1,"slug":"x","total_minor":10000}]'::jsonb, 'subtotal_minor', 10000, 'delivery_minor', 0, 'total_minor', 10000), case k when 'refused' then src || '{"consent":"denied"}' else src end);

@@ -10,9 +10,12 @@ const REFUSED: Record<string, string> = {
   store_hidden: "Ordering was not started: the store is hidden. Show the store first.",
   order_site_not_connected: "Ordering was not started: this store's order site is not connected. Tell Claude.",
   taager_not_listening: "Ordering was not started: Taager is not linked to this store's order site, so orders would not reach it. Tell Claude.",
+  stock_control_off: "Ordering was not started: stock control is off in this store. Switch it on under Stock control first, then start ordering.",
+  ordering_open: "Stock control stays on: this store takes orders. Stop ordering first.",
+  taager_offers_not_confirmed: "Ordering was not started: Taager's offers in this store are not confirmed by a test order yet. Tell Claude.",
 };
 /** Why ordering was not switched, in plain words; null when the failure is another one. */
-export const orderingRefused = (e: unknown): string | null => isNotReady(e) ? `Nothing was changed. ${NOT_READY}.` : e instanceof OwnerPageError ? REFUSED[e.message] ?? null : null;
+export const orderingRefused = (e: unknown): string | null => isNotReady(e) ? `Nothing was changed. ${NOT_READY}.` : e instanceof OwnerPageError ? REFUSED[e.message.split(":")[0]!] ?? null : null;
 
 /** E-mail me when an order is held or does not reach Taager. Off until the owner types an address and switches it on. */
 export function OwnerAlert({ pages }: { pages: OwnerPages }) {

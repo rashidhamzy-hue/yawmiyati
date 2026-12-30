@@ -31,6 +31,8 @@ Status words: the database part is DATABASE-TESTED on the practice copy; the sto
 
 A shopper sees a limit only when it stops the order: "at most 2 pieces of this product in one order now". No page says "only 3 left".
 
+**Ordering and stock control go together (owner, 30 Dec 2026), enforced in the database:** a store cannot open while its stock control is off (`stock_control_off`), and stock control cannot be switched off while the store is open (`ordering_open`). It holds for every way of writing: `/admin`, a migration, a new store. `/admin` says in plain words what to do first. Both switches pressed in the same moment, 60 times: never open without it.
+
 **No count (Iraq):** 3 pieces a product until the next sync. **Pieces Taager promised** ("lock"): typed in `/admin`; the store then sells exactly up to that number, for at most 30 days.
 
 ## 3. What was proven (practice copy, `bun scripts/stock-control-sim.ts`, 50 checks, 0 problems)
@@ -105,10 +107,10 @@ Mode `stock`: prices and stock from the main lists only, no product pages, for a
 5. **Owner, with the test order of each store (G1):** write down Taager's number for the product (a) before the order, (b) right after it arrives, (c) after Taager confirms, (d) after it ships. The moment it drops is the answer. Use a product with an exact number and little movement.
 6. **Owner:** `/admin` → Settings → Stock control: choose when Taager takes the pieces, then "Switch on". Oman first (small), a day later the others.
    Expected on the first day, from the counts of 30 December: Saudi Arabia about 250 to 290 of 1,246 products low and 210 closed (**those 210 cannot be ordered at Taager today either**; up to 274 closed when the count is two days old). UAE about 48 low, 1 closed. Egypt about 60 low, 2 closed. Oman 29 low, 2 closed. Iraq none, limit of 3.
-7. Ordering opens only after step 6 in that store.
+7. Ordering opens only after step 6 in that store: the database refuses it before.
 8. The customer's note on the order page ("Show note") is its own switch and can wait. No message is ever sent to a customer: the owner copies it.
 
-**Undo:** "Switch off" in `/admin`. At once no order is compared, no step and no count is left, and the store shows what it showed before (tested). The tables can stay. To stop the check as well: `select cron.unschedule('yawmiyati-stock');`. The old bookmark (v13) keeps working.
+**Undo:** "Switch off" in `/admin` (while the store takes orders: "Stop ordering" first). At once no order is compared, no step and no count is left, and the store shows what it showed before (tested). The tables can stay. To stop the check as well: `select cron.unschedule('yawmiyati-stock');`. The old bookmark (v13) keeps working.
 
 ## 7. Rush alarm and orders Taager cannot fill
 
@@ -120,7 +122,7 @@ Mode `stock`: prices and stock from the main lists only, no product pages, for a
 - When Taager takes a piece off its count (step 5). Whether Taager locks pieces for a seller at all.
 - How the order site words "out of stock" for a real order: the reasons already known to the store are used.
 - The stock run on the real taager.com, its minutes, and whether Taager slows down a tab that repeats every 15 minutes. If it answers with errors, go back to 60.
-- Real speeds of other sellers in a rush.
+- Real speeds of other sellers in a rush. A product that emptied very fast between two syncs counts as a fast seller for about a day: when it is back it may stay closed until the count is fresh. That is the careful side.
 
 ## 9. Where things are
 

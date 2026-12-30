@@ -39,7 +39,7 @@ begin
  -- 4. One id, one order, one sender.
  -- On the real database ordering may open only when Taager's offers are confirmed: confirmed here, inside the test only.
  update public.taager_offer_trust set state = 'confirmed' where store_code = 'sa';
- update public.stores set catalog_release_enabled = true, checkout_enabled = true where code = 'sa';
+ update public.stock_rules set enabled = true where store_code in ('sa'); insert into public.stock_counts(store_code, sku, pieces, likely, read_at) values ('sa', 'X1', 1000, 1000, now()); update public.stores set catalog_release_enabled = true, checkout_enabled = true where code = 'sa';
  res := public.order_begin('sa', e, ph, null, bk, null, q); if res->>'action' <> 'allow' then raise exception 'begin %', res; end if;
  if not coalesce((public.order_begin('sa', e, repeat('b', 64), null, bk, null, q)->>'conflict')::boolean, false) or not coalesce((public.order_begin('sa', e, ph, null, repeat('d', 64), null, q)->>'conflict')::boolean, false)
     or not coalesce((public.order_begin('sa', e, ph, null, bk, null, q || '{"total_minor":1}')->>'conflict')::boolean, false) then raise exception 'one id took another order'; end if;
