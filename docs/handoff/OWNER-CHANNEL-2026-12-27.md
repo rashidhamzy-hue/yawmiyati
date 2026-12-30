@@ -92,3 +92,11 @@ The answer is recorded in `owner_actions.choice`; the ads system reads it there 
 | `scripts/owner-channel-shots.cjs`: the form filled in and sent in a real browser, five stores | passed |
 
 Not proven until 29 December: a real Telegram account, the figures against real data, and an order that really moves at the order site.
+
+## Words of a problem (owner, 30 Dec 2026)
+
+One problem is one message with three things: what happened, **Customers:** whether they notice, **To do:** what to press or whom to tell (`messages.ts`, `night-words.ts`).
+
+- "The nightly run failed" is written only for a store whose run left no record. A run with one unfinished step says which work did not finish.
+- The count of failed background calls is one for the whole database. The night judges it once, with Saudi Arabia, the first store (`daily.ts`); before, all five stores reported the same old failure.
+- Tests: `telegram-problems.test.ts`, `scripts/owner-channel-sim.ts`.

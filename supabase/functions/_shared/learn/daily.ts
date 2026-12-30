@@ -72,6 +72,9 @@ const CHECKS_OPEN = "failed: the store's checks have not come back";
 /** A read that starts now and is awaited later, side by side with other steps; its error waits for whoever awaits it. */
 const ahead = <T>(p: Promise<T>): (() => Promise<T>) => { const done = p.then((v) => ({ v }), (e: unknown) => ({ e })); return async () => { const x = await done; if ("e" in x) throw x.e; return x.v; }; };
 
+/** The night starts with this store (brain_daily_next_store): what belongs to no single store is judged with it. */
+const FIRST_STORE = "sa";
+
 /** Steps 7c6 to 7h: the checks of the store, after prices and offers are settled. They change nothing on the store. */
 async function storeChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "now">, { steps, notes, attempt }: Night): Promise<void> {
   const f = d.fetchImpl ?? fetch;
@@ -83,8 +86,10 @@ async function storeChecks(d: Pick<DailyDeps, "db" | "market" | "fetchImpl" | "n
   })());
 
   // 7c6. Background calls that died since yesterday (a timeout, a 5xx, a function out of resources): the scheduler
-  //      only knows it SENT them, so their failures were invisible (session 8).
-  await attempt("background_calls", async () => {
+  //      only knows it SENT them, so their failures were invisible (session 8). The count is one for the whole database,
+  //      so it is judged once a night, with the first store: before 30 Dec 2026 one old failure was told five times.
+  if (d.market !== FIRST_STORE) steps.background_calls = "judged once a night, with Saudi Arabia";
+  else await attempt("background_calls", async () => {
     const r = await d.db.rpc<{ calls?: number; failed?: number; by_status?: Record<string, number>; latest?: { at?: string; detail?: string } | null }>("background_call_failures", { p_hours: 24 });
     const failed = Number(r?.failed) || 0;
     steps.background_calls = failed ? `failed: ${failed} of ${Number(r?.calls) || 0}` : "ok";
