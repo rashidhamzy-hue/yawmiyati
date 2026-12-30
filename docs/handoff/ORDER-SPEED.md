@@ -64,9 +64,16 @@ On the real database before (risk audit, 30 Dec): Saudi Arabia 17 to 18 s plus 8
 | UAE | 2.4 s (2.1 + 0.3) | 0.04 s | 0.20 s |
 | Oman | 2.0 s (1.7 + 0.3) | 0.04 s | 0.62 s |
 
+Five at the same moment in Saudi Arabia, six rounds, through Supabase's address from GitHub's computer (an almost empty question to the same place takes about 0.2 s of road; one basket
+alone about 0.3 s): middle 0.41 s, slowest 0.85 s, each round finished within 0.64 to 0.85 s.
+
+**50 at the same moment on today's server: no, not under 3 s.** It works through roughly 8 to 12 Saudi baskets a second, so the last of 50 would wait an estimated 4 to 7 s for the price step alone
+(limit 10 s), plus the other steps of an order. About one order a second is well inside that. For 50 under 3 s: a server size with its own processors (Supabase "Large", 2 processors, is
+borderline; "XL", 4 processors, has room), then a real test. This is calculated from five at once, not tried.
+
 - **Same answers:** 27 baskets (five or six a store: a quantity price, a mix, four products, a pair, a pair and two products, the day's offers in Saudi Arabia and Egypt), each compared with the two
   old functions in the same moment: every price, quantity price, pair and free-delivery amount the same.
-- **Same stores:** products, prices, offers and whole pages of the five stores have the same fingerprint as before; Oman and Iraq were rebuilt after the change and still have it.
+- **Same stores:** products, prices, offers and whole pages of the five stores have the same fingerprint as before; all but the UAE were rebuilt after the change and still have it.
 - `order-basket-test.sql` and `access-closed-test.sql` passed on the real database. The backup of 29 Dec, 21:32 Beirut, was confirmed first.
 - To measure again: workflow "Order speed (live)" (`scripts/order-speed-live.mjs`): each store one at a time, then five at once in Saudi Arabia, through Supabase's address like the order function.
   Reads only. Not beside a nightly run, a sync or a live check.
@@ -76,6 +83,6 @@ migration. Tested: afterwards all 558 functions and every index are exactly thos
 
 ## 6. Not proven
 
-- **50 orders at the same moment on the real server**: not tried (at most five at once were allowed).
+- **50 orders at the same moment on the real server**: not tried (at most five at once were allowed); the estimate is in section 5.
 - The start of a sleeping order function.
 - A real order site: its answer takes as long as Hostinger needs. A real order to Taager: that is G1.
