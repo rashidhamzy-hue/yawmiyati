@@ -21,6 +21,7 @@ Status words: the database part is DATABASE-TESTED, on the practice copy and on 
 - **When Taager takes the pieces** is a setting per store (order arrives / confirmed / shipped). Until a test order proves it, it stands on "shipped", which is safe whichever is true: it can only sell a little less.
 - **Safety stock** = how many others buy a day × age of the count in days × 2. The speed is the larger of Taager's movement over 14 days without our own orders, and the drop between the last two counts.
 - **Check and reserve** happen inside `order_begin`, in the same step as the order, with a lock per product. The same order pressed again keeps its first reservation.
+- **An order that waits for the owner reserves nothing.** Its pieces are checked and reserved when it is sent on (`ORDER-NEVER-LOST.md`, section 7).
 - **Packs, pairs, sets, bundles** are counted in the pieces inside them (`stock_parts`).
 
 | Step | When | What happens |

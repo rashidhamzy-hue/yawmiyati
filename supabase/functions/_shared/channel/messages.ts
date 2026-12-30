@@ -35,7 +35,7 @@ const withButtons = (text: string, b?: Buttons | null): Out => { const k = butto
 
 const REASON: Record<string, string> = {
   invalid_name: "The name does not look real.", unreal_name: "The name is a joke or an insult.", unreal_phone: "The phone number looks made up.", duplicate_order: "The same phone just ordered the same basket.",
-  too_many_orders_phone: "Too many orders from this phone in an hour.", too_many_orders_browser: "Many orders from the same kind of phone on one connection.", many_orders_connection: "Many orders from one internet connection.",
+  too_many_orders_phone: "Too many orders from this phone in an hour.", too_many_pieces_phone: "Too many pieces for one phone number at the same time.", too_many_orders_browser: "Many orders from the same kind of phone on one connection.", many_orders_connection: "Many orders from one internet connection.",
   connection_flood: "A flood of orders from one internet connection.", trouble_connection: "Most orders from this internet connection ended badly this week.", refused_before: "This phone refused a parcel in the last 90 days.",
   refused_twice: "This phone refused two parcels.", no_answer_before: "This phone did not answer Taager's calls before.", cancelled_before: "You cancelled a held order from this phone before.", large_order: "An unusually big order.", very_large_order: "The amount is very high.",
   robot: "The robot check says this was a program.", robot_unproved: "The robot check got no proof of a person.",

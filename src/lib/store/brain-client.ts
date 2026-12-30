@@ -146,6 +146,8 @@ export function wooAuthorizeUrl(site: string, token: string, returnUrl: string, 
   u.search = new URLSearchParams({ app_name: BRAND.nameLatin, scope: "read_write", user_id: token, return_url: returnUrl, callback_url: callbackUrl }).toString();
   return u.toString();
 }
+/** Too few pieces for a waiting order: of `asked` pieces of one product only `can` fit now. */
+export type OrderShort = { slug: string; title: string; can: number; asked: number };
 export function brainClient(origin: string, publicKey: string, token: string, request: typeof fetch = fetch) {
   const base = new URL(origin);
   if (base.protocol !== "https:" || base.pathname !== "/" || !publicKey || !token) throw Error("Brain configuration unavailable");
@@ -212,7 +214,7 @@ export function brainClient(origin: string, publicKey: string, token: string, re
     /** Say what a status name of the order site means (after the G1 test order). */
     orderStatusMapSet: (raw: string, status: OrderStatusName, note: string | null = null) => rpc<{ raw_status: string; status: string; orders_changed: number }>("brain_order_status_map_set", { p_raw_status: raw, p_status: status, p_note: note }),
     customerUnblock: (m: MarketCode, key: string, note: string | null = null) => { assertMarket(m); if (!/^[0-9a-f]{64}$/.test(key)) throw Error("Invalid customer"); return rpc<boolean>("brain_customer_unblock", { p_store: m, p_phone_hash: key, p_note: note }); },
-    orderQueueDecide: (m: MarketCode, id: string, decision: "released" | "cancelled") => { assertMarket(m); return rpc<{ order_ref: string; status: string }>("brain_order_queue_decide", { p_store: m, p_id: id, p_decision: decision }); },
+    orderQueueDecide: (m: MarketCode, id: string, decision: "released" | "cancelled", anyway = false) => { assertMarket(m); return rpc<{ order_ref: string; status: string; short?: OrderShort }>("brain_order_queue_decide", { p_store: m, p_id: id, p_decision: decision, ...(anyway ? { p_anyway: true } : {}) }); },
     brief: (m: MarketCode, day: string | null = null) => { assertMarket(m); return rpc<DailyBrief>("brain_brief", { p_store: m, p_day: day }); },
     /** The store check: every product on the store against the rules (pictures, sets, margin band, quantity deals, sections). */
     storeCheck: (m: MarketCode) => { assertMarket(m); return rpc<StoreCheck>("store_check", { p_store: m }); },

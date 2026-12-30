@@ -42,9 +42,9 @@ const tick = () => sql("select public.stock_tick()");
 // ---- our orders, through order_begin as the order function calls it
 let person = 0; type Got = { store: Store; items: Item[]; number?: string; short?: { slug: string; can: number }; event: string; phone: string; action?: string; gone?: boolean };
 const orders: Got[] = [];
-async function order(store: Store, items: Item[], again?: Got): Promise<Got> {
+async function order(store: Store, items: Item[], again?: Got, name: string | null = null): Promise<Got> {
   const me = again ?? { store, items, event: crypto.randomUUID(), phone: hex("p" + ++person) }, total = items.reduce((s, i) => s + 24900 * i.quantity, 0);
-  const r = await sim.call<Row>("order_begin", { p_store: store, p_event_id: me.event, p_phone_hash: me.phone, p_browser_hash: hex("b" + me.phone), p_basket_hash: hex(JSON.stringify(items)), p_name_problem: null,
+  const r = await sim.call<Row>("order_begin", { p_store: store, p_event_id: me.event, p_phone_hash: me.phone, p_browser_hash: hex("b" + me.phone), p_basket_hash: hex(JSON.stringify(items)), p_name_problem: name,
     p_quote: { subtotal_minor: total, delivery_minor: 2800, total_minor: total + 2800, saving_minor: 0, items: items.map((i) => ({ ...i, total_minor: 24900 * i.quantity })) } });
   const got: Got = { ...me, number: r["order_number"], short: r["short"], action: r["action"] }; if (!again && got.number && got.action !== "refuse") orders.push(got); return got;
 }
@@ -150,6 +150,15 @@ for (const [perHour, gap] of [[2, 60], [20, 60], [60, 60], [60, 15]] as const) {
   for (let m = 0; m < 8 * 60; m += 5) { for (let k = 0; k < 2; k++) { asked++; const r = await order("sa", [a(1)]); if (r.short) no++; else { sold++; allowed--; if (allowed < 0) own++; await send(r); } }
     const t = perHour / 12 + (m % 5 ? 0 : 0); others += t; truth.set(A, Math.max(0, 200 - Math.floor(others))); await later(5); if ((m + 5) % gap === 0) { await tick(); await sync("sa", [A]); allowed = Math.min(200, truth.get(A)!) - sold; if (allowed < 0) allowed = 0; } }
   const really = Math.max(0, 200 - Math.floor(others)), over = Math.max(0, sold - Math.max(0, really)); ok(!own, "never above the last count less our orders", own); line(`others buy ${perHour} an hour, a count every ${gap} min, 8 hours, nothing of ours shipped yet`, `200, others took ${Math.min(200, Math.floor(others))}`, asked, sold, no, own, over); }
+
+// ---- 11b. doubtful orders wait without a piece; sent on, they are counted then, forty at the same moment, and what no longer fits keeps waiting
+await clean(); { takes = "shipped"; truth.set(A, 50); await sync("sa", [A]); let no = 0;
+  const wait: Got[] = []; for (let i = 0; i < 40; i++) wait.push(await order("sa", [a(2)], undefined, "joke")); ok(wait.every((o) => o.number && o.action === "hold") && await left("sa", A) === 50, "forty waiting orders keep no piece from others", await left("sa", A));
+  orders.length = 0; for (let i = 0; i < 20; i++) { const r = await order("sa", [a(1)]); if (r.short) no++; } ok(!no && await left("sa", A) === 30, "the others buy as if nobody waited", await left("sa", A));
+  const ids = await sql("select id, order_ref from public.order_quality_queue where status = 'waiting'"), said = await Promise.all(ids.map((q) => sim.call<Row>("brain_order_queue_decide", { p_store: "sa", p_id: q["id"], p_decision: "released" }, OWNER)));
+  const sent = said.filter((r) => r["status"] === "released").length, back = said.filter((r) => r["short"]).length, still = Number((await sql("select count(*) as n from public.order_quality_queue where status = 'waiting'"))[0]!["n"]), kept = Number((await sql("select sum(pieces) as n from public.stock_holds where released_at is null"))[0]!["n"]);
+  ok(sent + back === 40 && still === back && kept === 20 + 2 * sent && kept <= 50 && sent >= 14, "all sent on at the same moment: never more than there is, the rest keeps waiting for the owner", { sent, back, still, kept });
+  line("40 doubtful orders of 2 wait, 20 others buy, then all 40 are sent on at once", 50, 100, kept, back, Math.max(0, kept - 50)); }
 
 // ---- 12. ordering and stock control go together: both switches pressed in the same moment, 60 times. Never open without stock control.
 { await sql("update public.stores set checkout_enabled = false where true"); let bad = 0, opened = 0, off = 0; const both = async () => (await sql("select s.checkout_enabled as open, r.enabled as stock from public.stores s join public.stock_rules r on r.store_code = s.code where s.code = 'sa'"))[0]!;

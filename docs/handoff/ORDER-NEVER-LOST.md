@@ -86,6 +86,15 @@ phone number; per address it has only a ceiling against a program that keeps the
 No waiting order is cancelled by itself any more. The owner is reminded after some hours and then once a day, one message for all, until each is decided. The owner's own rule only
 sends orders on that are merely unusual. Proof: `docs/shared-connection-test.sql` (twelve days, every ten minutes) and part 4b of `scripts/order-never-lost-sim.ts` (200 orders behind one address).
 
+## 7. Doubtful orders and the stock
+
+- **While it waits** an order keeps no piece from other customers. It is only checked that the pieces are there when she sends it; pressing again changes nothing.
+- **When it is sent on** (in `/admin`, in Telegram, or by the owner's rule) its pieces are checked and reserved in the same step (`order_stock_take`). Too few left: nothing is
+  decided. The owner sees "Only 1 of 3 pieces are left ... Send it anyway?" and decides; the owner's rule never sends such an order. "Anyway" counts all its pieces, so the
+  product closes and nothing more is sold.
+- **A limit on reserved pieces counts per phone number only**, never per connection. Above it an order waits; it is not refused. The exact limit is in the database (`order_safety_rules`).
+- **Proof**: `docs/held-no-stock-test.sql`; `scripts/stock-control-sim.ts`, scene 11b (forty doubtful orders sent on at the same moment).
+
 ## 9. Undo
 
 One file for each step in `docs/handoff/undo/` (newest first). `scripts/local-db/undo-test.sh` applies every undo and then the migrations again, and compares every function, table, right,

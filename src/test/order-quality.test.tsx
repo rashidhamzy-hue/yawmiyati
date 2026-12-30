@@ -4,6 +4,7 @@ import {basketHash,marketMobile,otherMarketOf} from "../../supabase/functions/_s
 import {addressProblem,cityProblem,nameProblem,unrealName,unrealPhone} from "../../supabase/functions/_shared/order/form-text.ts";
 import {validateCod} from "@/lib/store/cod-checkout";
 import {OrderQualityPanel} from "@/components/owner/OrderQualityPanel";
+import {releaseOrder} from "@/lib/store/held-reasons";
 import {shopCopy} from "@/lib/store/shop-copy";
 
 describe("order-quality filter",()=>{
@@ -43,6 +44,20 @@ describe("order-quality filter",()=>{
    expect(c.orderRefused).not.toMatch(/واتساب/);expect(c.privacyOrdersText.length).toBeGreaterThan(80);
    expect(c.orderRefused).not.toMatch(/قائمة|سوداء|محظور|مرتجع|رفض/);}
   expect(new Set((["sa","ae","om","eg","iq"] as const).map(m=>shopCopy(m).orderRefused)).size).toBe(1);expect(shopCopy("eg").orderRefused).not.toMatch(/دلوقتي|هسه|الحين/);
+ });
+});
+
+describe("sending a waiting order on",()=>{
+ const short={slug:"p",title:"مصباح",can:1,asked:3};
+ it("goes at once when the pieces are there",async()=>{
+  const ask=vi.fn(()=>true),decide=vi.fn(async()=>({order_ref:"SA-1",status:"released"}));
+  expect(await releaseOrder(decide,"sa","q",ask)).toBe(true);expect(ask).not.toHaveBeenCalled();expect(decide).toHaveBeenCalledTimes(1);
+ });
+ it("asks the owner with the figures when too few are left, and sends it only after a second yes",async()=>{
+  const decide=vi.fn(async(_m:string,_i:string,_d:string,anyway?:boolean)=>anyway?{order_ref:"SA-1"}:{order_ref:"SA-1",short}),ask=vi.fn((_q:string)=>false);
+  expect(await releaseOrder(decide,"sa","q",ask)).toBe(false);expect(decide).toHaveBeenCalledTimes(1);
+  expect(ask.mock.calls[0]![0]).toBe("Only 1 of 3 pieces are left for order SA-1: مصباح.\n\nTaager may not be able to send it all. Send it anyway?");
+  ask.mockReturnValue(true);expect(await releaseOrder(decide,"sa","q",ask)).toBe(true);expect(decide.mock.calls.map(c=>c[3])).toEqual([undefined,undefined,true]);
  });
 });
 

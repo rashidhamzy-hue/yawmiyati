@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { brainClient, type OrderQuality, type OrderStatusReport } from "@/lib/store/brain-client";
 import type { MarketCode } from "@/lib/store/markets";
 import { ownerPagesClient } from "@/lib/store/owner-pages-client";
-import { heldWhy } from "@/lib/store/held-reasons";
+import { heldWhy, releaseOrder } from "@/lib/store/held-reasons";
 import { ago, NOT_AVAILABLE, STORE_NAME, STORE_ORDER, weekCells } from "@/lib/store/owner-simple";
 import { card, heading, muted, Part, useAct } from "@/components/owner/owner-parts";
 import { DeskCases, DeskMoreLists, useDesk } from "@/components/owner/OwnerDesk";
@@ -55,7 +55,7 @@ export function OwnerOrders({ origin, publicKey, token }: OwnerPageProps) {
       <h2 id="held-h" className={heading}>Held orders</h2>
       <ul className="divide-y divide-gold/40">{held.map(({ m, q }) => <li key={q.id} data-held-order="" className="flex flex-wrap items-center gap-x-4 gap-y-2 py-2 text-sm">
         <p className="min-w-0 flex-1 basis-60"><b>{STORE_NAME[m]}, order {q.order_ref}</b> is held because {heldWhy(q.reasons)}.{q.created_at ? <span className={"block text-xs " + muted}>{ago(q.created_at, Date.now())}</span> : null}</p>
-        <button type="button" disabled={!!busy} onClick={() => void act("order:" + q.id, `Send order ${q.order_ref} to Taager? Taager will call the customer and ship it.`, () => brain.orderQueueDecide(m, q.id, "released"), `Order ${q.order_ref} was sent on to Taager.`)} className="btn-primary btn-compact">Send to Taager</button>
+        <button type="button" disabled={!!busy} onClick={() => void act("order:" + q.id, `Send order ${q.order_ref} to Taager? Taager will call the customer and ship it.`, () => releaseOrder(brain.orderQueueDecide, m, q.id), (sent) => sent ? `Order ${q.order_ref} was sent on to Taager.` : `Order ${q.order_ref} keeps waiting.`)} className="btn-primary btn-compact">Send to Taager</button>
         <button type="button" disabled={!!busy} onClick={() => void act("order:" + q.id, `Cancel order ${q.order_ref}? It will not be sent to Taager.`, () => brain.orderQueueDecide(m, q.id, "cancelled"), `Order ${q.order_ref} was cancelled.`)} className="btn-outline btn-compact">Cancel order</button>
       </li>)}</ul>
     </section></Part>}
