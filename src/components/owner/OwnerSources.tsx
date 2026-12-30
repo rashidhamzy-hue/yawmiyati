@@ -2,10 +2,11 @@
 // platforms counted sits below, for comparison only. An empty cell is a dash with its reason, never a zero.
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { pageProblem, isNotReady, type OwnerPages, type Reconcile, type ReconcilePlatform, type ReconcileRow, type SourceCell, type SourceReport, type SourceRow, type StoreChoice } from "@/lib/store/owner-pages-client";
+import { Fold } from "@/components/owner/owner-parts";
 import { STORE_NAME, STORE_ORDER } from "@/lib/store/owner-simple";
 import { CHANNEL_NAME } from "../../../supabase/functions/_shared/owner/labels";
 
-const card = "rounded-card border bg-card px-4 py-3", muted = "text-muted-foreground", field = "h-11 w-full min-w-0 rounded-control border bg-background px-2 text-base sm:text-sm";
+const muted = "text-muted-foreground", field = "h-11 w-full min-w-0 rounded-control border bg-background px-2 text-base sm:text-sm";
 const num = (n: number) => n.toLocaleString("en-US"), usd = (n: number) => (n < 0 ? "-$" : "$") + (Math.abs(n) >= 1000 ? num(Math.round(Math.abs(n))) : Math.abs(n).toFixed(2));
 const COLUMNS: [SourceCell, string, boolean?][] = [["visitors", "Visitors"], ["product_views", "Product views"], ["forms", "Order forms started"], ["placed", "Orders placed"], ["confirmed", "Orders confirmed"], ["delivered", "Orders delivered"],
   ["ad_cost", "Ad cost", true], ["cost_visitor", "Cost per visitor", true], ["cost_placed", "Cost per placed order", true], ["cost_delivered", "Cost per delivered order", true], ["sales", "Sales", true], ["profit", "Profit after ads", true]];
@@ -24,7 +25,7 @@ export function OwnerSources({ pages, store, days }: { pages: OwnerPages; store:
   const [a, setA] = useState<SourceReport | null>(null), [problem, setProblem] = useState("");
   useEffect(() => { let alive = true; setA(null); setProblem(""); pages.sources(store, days).then((x) => { if (alive) setA(x); }).catch((e) => { if (alive) setProblem(isNotReady(e) ? "Available after the next update." : pageProblem(e)); }); return () => { alive = false; }; }, [pages, store, days]);
   const stores = STORE_ORDER.filter((m) => a?.rows.some((r) => r.store === m) || a?.quiet.some((q) => q.store === m));
-  return <section aria-labelledby="an-sources" className={card} data-owner-sources=""><h2 id="an-sources" className="text-base font-extrabold">By country and source</h2>
+  return <Fold id="an-sources" title="By country and source" data-owner-sources="">
     {!a ? <p role="status" className={"mt-1 text-sm " + muted}>{problem || "Reading…"}</p> : !a.on ? <p className={"mt-1 text-sm " + muted}>Switched off. Turn it on under Settings, Tracking.</p> : <>
       <p className={"text-xs " + muted}>Orders, sales and profit are from our own orders placed in this period. Sales is what customers paid for delivered orders. Profit is after refused parcels and ads.</p>
       {stores.map((m) => { const rows = a.rows.filter((r) => r.store === m), quiet = a.quiet.find((q) => q.store === m)?.channels ?? []; return <div key={m} data-sources-store={m} className="mt-3 border-t pt-2">
@@ -37,7 +38,7 @@ export function OwnerSources({ pages, store, days }: { pages: OwnerPages; store:
             <dl className="mt-1 grid grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">{COLUMNS.map(([c, name, money]) => <div key={c} className="flex items-baseline justify-between gap-2"><dt className={"text-xs " + muted}>{name}</dt><dd className="font-semibold tabular-nums">{shown(r, c, money)}</dd></div>)}</dl><Why r={r} /></li>)}</ul></>}
         {quiet.length > 0 && rows.length > 0 && <p className={"mt-1 text-xs " + muted}>No ad visitor, order or cost from {quiet.map((c) => CHANNEL_NAME[c]).join(", ")}.</p>}</div>; })}
       <Platforms pages={pages} days={days} /></>}
-  </section>;
+  </Fold>;
 }
 
 /** What each platform says it received, beside our own count. It changes nothing above. */
