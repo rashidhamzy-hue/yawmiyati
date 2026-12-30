@@ -21,7 +21,7 @@ import { connectionOf } from "./caller.ts";
 import { addressProblem, cityProblem, nameProblem, unrealName, unrealPhone } from "./form-text.ts";
 import { robotState, type checkRobot } from "./robot-check.ts";
 import { sealOrderCopy } from "./safe-copy.ts";
-import { quoteOrder, requiredRegions, type CatalogRow, type OfferBundle, type OrderLineIn, type OrderOffers, type Quote } from "./price-order.ts";
+import { basedCatalogue, closedLines, linesHolding, quoteOrder, requiredRegions, type CatalogRow, type OfferBundle, type OrderLineIn, type OrderOffers, type Quote } from "./price-order.ts";
 import { handOver } from "./hand-over.ts";
 import type { Connector, OrderSource } from "./woo-order.ts";
 
@@ -156,6 +156,7 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
     rows = parseCatalog(live.catalog);
   } catch { return out(503, { status: "try_again", reason: "unavailable" }); }
 
+  const based = () => basedCatalogue(market, rows, offers), closed = () => { const b = based(); return closedLines(lines, b.rows, b.offers); };
   const priced = quoteOrder(market, lines, rows, offers, destination);
   // Her own order may be what closed the product, before the order site took it: a second press finishes that very order
   // (its pieces are kept for her), at the total she confirmed. Nothing without stock control (docs/handoff/STOCK-CONTROL.md).
@@ -172,7 +173,7 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   if (priced.ok) quote = priced.quote;
   else {
     const sent = await already(); if (sent) return sent;
-    const kept = await waiting(); if (!kept) return out(409, { status: "unavailable" });
+    const kept = await waiting(); if (!kept) return out(409, { status: "unavailable", closed: closed() });
     quote = kept;
   }
   // She confirms the total she saw. A different total (a price, an offer or a fee changed meanwhile) is shown first.
@@ -215,7 +216,11 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
     // has, never a second one. Another basket or phone: the page takes a new id.
     if (rec(r) && r.conflict === true) return await already(quote) ?? out(409, { status: "new_attempt" });
     // More pieces than Taager is expected to have left: nothing was kept. `can`: how many she can order now (0 = none).
-    if (rec(r) && rec(r.short) && typeof r.short.slug === "string") return out(409, { status: "short", slug: r.short.slug, can: Math.max(0, Math.floor(Number(r.short.can) || 0)) });
+    if (rec(r) && rec(r.short) && typeof r.short.slug === "string") {
+      const b = based(), can = Math.max(0, Math.floor(Number(r.short.can) || 0)), holding = linesHolding(r.short.slug, lines, b.rows, b.offers);
+      // Some are left: a single product is ordered with fewer pieces, only a set around it has to go. None left: every line that holds it.
+      return out(409, { status: "short", slug: r.short.slug, can, closed: can > 0 && holding.some((x) => x.line.startsWith("i:")) ? [] : holding });
+    }
     if (!rec(r) || typeof r.order_number !== "string" || typeof r.action !== "string") throw Error("bad_answer");
     begun = r;
   } catch (e) { return String((e as Error)?.message ?? "").includes("checkout_off") ? out(403, { status: "checkout_off" }) : out(503, { status: "try_again", reason: "unavailable" }); }
@@ -235,7 +240,7 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   };
   // With a safe copy the order is ours: she gets her answer from our own record now, and the order site gets the order in the background. Whatever
   // happens there, it is sent again until it arrives. Without a copy only she could send it again, so she waits for the order site as before.
-  if (begun.copy === true && d.later) { d.later(handItOver().catch(() => null)); return out(200, done); }
+  if (begun["copy"] === true && d.later) { d.later(handItOver().catch(() => null)); return out(200, done); }
   const how = await handItOver();
-  return how === "sent" || begun.copy === true ? out(200, done) : out(503, { status: "try_again", reason: how === "failed" ? "connector" : how });
+  return how === "sent" || begun["copy"] === true ? out(200, done) : out(503, { status: "try_again", reason: how === "failed" ? "connector" : how });
 }

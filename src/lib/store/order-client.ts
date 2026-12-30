@@ -13,17 +13,20 @@ import {rememberOrderKey} from "./order-status";
  */
 /** `test`: an owner test order (session 7): kept 7 days, never sent for fulfilment, never an analytics purchase. */
 export type OrderOk={status:"ok";test?:boolean;order_number:string;event_id:string;next:"call"|"review";subtotal_minor:number;delivery_minor:number;total_minor:number;slugs:string[];pieces:number};
+export type ClosedLine={/** lineId() of the cart line */line:string;/** the products inside it that are the reason */parts:string[]};
 export type OrderAnswer=OrderOk
  |{status:"refused";test?:boolean}
  |{status:"price_changed";quote:{subtotal_minor:number;delivery_minor:number;total_minor:number}}
  |{status:"fix_form";field:"name"|"phone"|"city"|"address"|"destination";reason:string;other_market:MarketCode|null}
  /** `new_attempt`: this attempt's id already belongs to another basket or phone; the next press takes a new one. */
  /** `short`: fewer pieces of this product can be ordered now than the order asks for; 0 = none. Nothing was ordered. */
- |{status:"short";slug:string;can:number}
- |{status:"unavailable"}|{status:"checkout_off"}|{status:"try_again"}|{status:"new_attempt"};
+ |{status:"short";slug:string;can:number;closed:ClosedLine[]}
+ /** `closed`: every line that cannot be ordered now, so that the page names them and offers to go on without them. */
+ |{status:"unavailable";closed:ClosedLine[]}|{status:"checkout_off"}|{status:"try_again"}|{status:"new_attempt"};
 
 const int=(v:unknown):v is number=>typeof v==="number"&&Number.isSafeInteger(v)&&v>=0;
 const rec=(v:unknown):v is Record<string,unknown>=>!!v&&typeof v==="object"&&!Array.isArray(v);
+const closedOf=(v:unknown):ClosedLine[]=>(Array.isArray(v)?v:[]).filter(rec).flatMap(x=>typeof x["line"]==="string"&&/^[ib]:[\w-]{1,80}$/.test(x["line"])?[{line:x["line"],parts:(Array.isArray(x["parts"])?x["parts"]:[]).filter((p):p is string=>typeof p==="string").slice(0,10)}]:[]).slice(0,20);
 /** Fail closed: anything we do not recognise means "try again", never "ordered". */
 export function parseOrderAnswer(data:unknown):OrderAnswer{
  if(!rec(data))return {status:"try_again"};
@@ -35,8 +38,9 @@ export function parseOrderAnswer(data:unknown):OrderAnswer{
   return {status:"price_changed",quote:{subtotal_minor:data["quote"]["subtotal_minor"],delivery_minor:data["quote"]["delivery_minor"],total_minor:data["quote"]["total_minor"]}};
  if(data["status"]==="fix_form"&&(data["field"]==="name"||data["field"]==="phone"||data["field"]==="city"||data["field"]==="address"||data["field"]==="destination"))
   return {status:"fix_form",field:data["field"],reason:typeof data["reason"]==="string"?data["reason"]:"",other_market:typeof data["other_market"]==="string"&&["sa","ae","om","eg","iq"].includes(data["other_market"])?data["other_market"] as MarketCode:null};
- if(data["status"]==="short"&&typeof data["slug"]==="string"&&data["slug"]&&int(data["can"]))return {status:"short",slug:data["slug"],can:data["can"]};
- if(data["status"]==="refused"||data["status"]==="unavailable"||data["status"]==="checkout_off"||data["status"]==="new_attempt")return {status:data["status"]};
+ if(data["status"]==="short"&&typeof data["slug"]==="string"&&data["slug"]&&int(data["can"]))return {status:"short",slug:data["slug"],can:data["can"],closed:closedOf(data["closed"])};
+ if(data["status"]==="unavailable")return {status:"unavailable",closed:closedOf(data["closed"])};
+ if(data["status"]==="refused"||data["status"]==="checkout_off"||data["status"]==="new_attempt")return {status:data["status"]};
  return {status:"try_again"};
 }
 

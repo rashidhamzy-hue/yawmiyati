@@ -135,7 +135,7 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   expect((await submitOrder(body({form:{...form,name:"Mickey Mouse"}}),w.deps)).body).toMatchObject({status:"ok",next:"review"});
   expect(w.connector.orders[0]!.order.status).toBe("on-hold");
   expect((await submitOrder(body({form:{...form,phone:"+201012345678"}}),w.deps)).body).toEqual({status:"fix_form",field:"phone",reason:"wrong_country_phone",other_market:"eg"});
-  expect((await submitOrder(body({lines:[{kind:"item",listing_id:"99999999-9999-4999-8999-999999999999",quantity:1}]}),w.deps)).body).toEqual({status:"unavailable"});
+  expect((await submitOrder(body({lines:[{kind:"item",listing_id:"99999999-9999-4999-8999-999999999999",quantity:1}]}),w.deps)).body).toEqual({status:"unavailable",closed:[{line:"i:99999999-9999-4999-8999-999999999999",parts:["99999999-9999-4999-8999-999999999999"]}]});
   expect((await submitOrder(body({lines:[{kind:"item",listing_id:A,quantity:7}]}),w.deps)).http).toBe(400);
   expect((await submitOrder(body({lines:[{kind:"item",listing_id:A,quantity:1,price_minor:1}],expected_total_minor:1+2800}),w.deps)).body).toMatchObject({status:"price_changed"}); // a price from the browser is ignored
  });

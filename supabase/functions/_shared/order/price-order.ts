@@ -83,6 +83,25 @@ export function basedCatalogue(market: Market, rows: readonly CatalogRow[], offe
   };
 }
 
+/** A line of the basket that cannot be ordered now, and which of its products is the reason (none named: the set itself is not offered any more). */
+export type ClosedLine = { line: string; parts: string[] };
+const lineKey = (l: OrderLineIn) => (l.kind === "item" ? "i:" + l.listing_id : "b:" + l.bundle_id);
+/** Every closed line at once, so that she decides once: an order with one closed product names it (docs/handoff/ORDER-NEVER-LOST.md, section 5). */
+export function closedLines(lines: readonly OrderLineIn[], rows: readonly CatalogRow[], offers: OrderOffers): ClosedLine[] {
+  const open = (id: string) => rows.some((r) => r.listing_id === id && !!r.sku);
+  return lines.flatMap((l) => {
+    if (l.kind === "item") return open(l.listing_id) ? [] : [{ line: lineKey(l), parts: [l.listing_id] }];
+    const b = offers.bundles.find((x) => x.id === l.bundle_id), parts = b?.items.map((i) => i.listing_id).filter((id) => !open(id)) ?? [];
+    const alone = b && !parts.length ? b.items.reduce((s, i) => s + unitOf(rows.find((r) => r.listing_id === i.listing_id)!) * i.quantity, 0) : 0;
+    return b && !parts.length && b.items.length >= 2 && b.price_minor < alone ? [] : [{ line: lineKey(l), parts }];
+  });
+}
+/** The lines that hold this product: a single product, or a set around it. */
+export function linesHolding(slug: string, lines: readonly OrderLineIn[], rows: readonly CatalogRow[], offers: OrderOffers): ClosedLine[] {
+  const id = rows.find((r) => r.slug === slug)?.listing_id;
+  return id ? lines.flatMap((l) => ((l.kind === "item" ? l.listing_id === id : !!offers.bundles.find((b) => b.id === l.bundle_id)?.items.some((i) => i.listing_id === id)) ? [{ line: lineKey(l), parts: [id] }] : [])) : [];
+}
+
 export function quoteOrder(market: Market, lines: readonly OrderLineIn[], releasedRows: readonly CatalogRow[], releasedOffers: OrderOffers, destination: string | null): { ok: true; quote: Quote } | { ok: false; problem: QuoteProblem } {
   if (!lines.length) return { ok: false, problem: "empty" };
   const { rows, offers } = basedCatalogue(market, releasedRows, releasedOffers);

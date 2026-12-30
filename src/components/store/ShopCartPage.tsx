@@ -10,8 +10,8 @@ import {catalogConfig} from "@/lib/store/store-catalog";
 import {useCartRows} from "@/lib/store/catalog-view-client";
 import {CART_ADD_ONS,type CartQuery} from "@/lib/store/catalog-views";
 import {lineLimit,useStoreOffers,type StoreBundle} from "@/lib/store/store-offers";
-import {MAX_LINES,MAX_LINE_QUANTITY,cartCount,clearCart,lineId,priceForQuantity,setLineQuantity,useShopCart,type CartLine,type QuantityOffer} from "@/lib/store/shop-cart";
-import {fetchCheckoutState} from "@/lib/store/order-client";
+import {MAX_LINES,MAX_LINE_QUANTITY,cartCount,clearCart,lineId,removeClosed,priceForQuantity,setLineQuantity,useShopCart,type CartLine,type QuantityOffer} from "@/lib/store/shop-cart";
+import {fetchCheckoutState,type ClosedLine} from "@/lib/store/order-client";
 import {useOrderSend} from "@/lib/store/use-order-send";
 import {fetchOwnerTestMode} from "@/lib/store/owner-session";
 import {deliveryFee} from "@/lib/store/delivery-fees";
@@ -32,6 +32,10 @@ import {productHref} from "./ProductTile";
 import {EmptyState,Notice} from "./PageParts";
 import {pageCopy} from "@/lib/store/page-copy";
 
+/** The closed products of a basket by name, and one button to go on without them (docs/handoff/ORDER-NEVER-LOST.md, section 5). */
+function ClosedProducts({text,count,label,onRemove,className=""}:{text:string;count:number;label:(n:number)=>string;onRemove:()=>void;className?:string}){
+ return <div role="alert" className={"rounded-card bg-blush px-4 py-3 text-sm font-medium leading-7 text-foreground "+className} data-closed-products=""><p>{text}</p><button type="button" className="btn-outline btn-compact mt-2 bg-card" onClick={onRemove} data-remove-closed="">{label(count)}</button></div>;
+}
 export type PricedLine={line:CartLine;available:boolean;total:bigint;saving:bigint;unit:bigint;row:PublicListing|null;bundle:StoreBundle|null;nextSaving:bigint};
 /** Prices every cart line from the released catalogue and the approved offers. Pure, so it is unit-tested. */
 export function priceCart(lines:readonly CartLine[],rows:readonly PublicListing[],bundles:readonly StoreBundle[],lineOffers:ReadonlyMap<string,readonly QuantityOffer[]>):{lines:PricedLine[];subtotal:bigint;saving:bigint;blocked:boolean}{
@@ -121,9 +125,21 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const [ownerTest,setOwnerTest]=useState(false);
  useEffect(()=>{let live=true;void Promise.all([fetchCheckoutState(market),fetchOwnerTestMode(market)]).then(([on,owner])=>{if(live){setOwnerTest(owner);setCheckoutOn(on);}});return()=>{live=false;};},[market]);
  const canOrder=checkoutOn===true||ownerTest,orderingOff=checkoutOn===false&&!ownerTest;
+ const shown=useRef<{rows:readonly PublicListing[];bundles:readonly StoreBundle[]}>({rows:NO_ROWS,bundles:[]});
+ // The name she knows: a pair is named by the product inside it that is closed, a set by its own name.
+ const pairOf=(id:string)=>shown.current.bundles.find(b=>b.id===id&&b.theme==="pair"),rowOf=(id:string)=>shown.current.rows.find(r=>r.listing_id===id);
+ const closedNames=(closed:readonly ClosedLine[])=>[...new Set(closed.flatMap(c=>{const l=cart.lines.find(x=>lineId(x)===c.line);if(!l)return [];
+  const inside=l.kind==="bundle"&&pairOf(l.bundle_id)?c.parts.flatMap(p=>rowOf(p)?.title??[]):[];return inside.length?inside:[l.title];}))];
+ const goOnWithout=(closed:readonly ClosedLine[])=>{
+  removeClosed(market,closed,(l,parts)=>(parts.length?pairOf(l.bundle_id)?.items??[]:[]).flatMap(i=>{const r=rowOf(i.listing_id);return r?[{kind:"item" as const,listing_id:r.listing_id,slug:r.slug,title:r.title,image:r.image??null,quantity:i.quantity*l.quantity}]:[];}));
+  track("closed_products_removed",{market,lines:closed.length});order.say(type==="checkout"?copy.removedReview:null);
+ };
  // The order itself (attempt id, robot check, the server's answers): one path, shared with the form on the product page.
- const order=useOrderSend(market,{active:type==="checkout"&&canOrder,onPlaced:()=>clearCart(market),onClosed:()=>setCheckoutOn(false),unavailable:copy.orderItemUnavailable});
+ const order=useOrderSend(market,{active:type==="checkout"&&canOrder,onPlaced:()=>clearCart(market),onClosed:()=>setCheckoutOn(false),unavailable:copy.orderItemUnavailable,named:closed=>closedNames(closed)});
  const {sending,notice,serverErrors,reveal,formValid}=order;
+ // On a phone the button is in the bar at the bottom: the answer with the product's name is brought into view.
+ const closedBox=useRef<HTMLDivElement>(null);
+ useEffect(()=>{if(order.closed.length)closedBox.current?.scrollIntoView?.({block:"center"});},[order.closed]);
  // The lines also wait for that answer, because it decides the line above them ("ordering opens soon"): arriving after
  // the lines it pushed them down (layout shift 0.06 on a phone). Never for long: CART_WAIT_MS after the prices are in.
  // They wait the same way for the lines' own quantity offers, which add a line under a product ("add a second and
@@ -136,6 +152,10 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  useEffect(()=>{if(type==="checkout"&&orderingOff)window.location.replace(path+"/cart");},[type,orderingOff,path]);
  const rows=catalog.state==="ready"?catalog.rows:NO_ROWS;
  const priced=useMemo(()=>priceCart(cart.lines,rows,offers.bundles,lineOffers),[cart.lines,rows,offers.bundles,lineOffers]);
+ shown.current={rows,bundles:offers.bundles};
+ // What the page itself already knows to be closed, before anything is sent. A pair names its closed product.
+ const closedHere=useMemo(()=>priced.lines.flatMap(p=>{if(p.available)return [];const l=p.line;
+  return [{line:lineId(l),parts:l.kind==="item"?[l.listing_id]:(offers.bundles.find(b=>b.id===l.bundle_id)?.items??[]).map(i=>i.listing_id).filter(id=>!rows.some(r=>r.listing_id===id))}];}),[priced,offers.bundles,rows]);
  // One floating thing at a time: while the order bar is shown it replaces the tab bar; with ordering off the tab bar stays.
  const hasOrderBar=canOrder&&cart.lines.length>0;
  useEffect(()=>{if(!hasOrderBar)return;document.body.classList.add("yawmiyati-order-bar");return()=>document.body.classList.remove("yawmiyati-order-bar");},[hasOrderBar]);
@@ -217,6 +237,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    </div>
   </li>;})}</ul>;
 
+ const blockedNote=priced.blocked&&<ClosedProducts className={type==="checkout"?"mb-4":""} text={copy.cartClosed(closedNames(closedHere))} count={closedNames(closedHere).length} label={copy.removeAndGoOn} onRemove={()=>goOnWithout(closedHere)}/>;
  const ownerLine=ownerTest&&<Notice tone="owner" className="mb-4" data-owner-test="">{copy.ownerTestMode}</Notice>;
  if(type==="cart")return <section key="cart" className={CART_FRAME+" "+(hasOrderBar?"pb-28":"pb-10")} data-shop-cart="" data-ordering={checkoutOn===null?"unknown":canOrder?"on":"off"}>
   <h1 className="ym-h2 mb-4">{copy.cartTitle} <span className="font-sans text-sm font-normal text-muted-foreground">· {copy.itemsCount(cartCount(cart))}</span></h1>
@@ -227,7 +248,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
   <div className="grid gap-6 lg:grid-cols-[1fr_22rem] lg:items-start">
    <div className="min-w-0 lg:col-start-1">{list}</div>
    <div className="space-y-3 lg:sticky lg:top-28 lg:col-start-2 lg:row-span-2 lg:row-start-1" data-cart-side="">{summary}
-    {priced.blocked&&<p role="alert" className="text-sm font-medium text-destructive">{copy.removeUnavailable}</p>}
+    {blockedNote}
     {canOrder&&<a href={priced.blocked?undefined:path+"/checkout"} aria-disabled={priced.blocked} className={"btn-primary hidden w-full md:flex "+(priced.blocked?"pointer-events-none opacity-50":"")} data-continue="">{copy.continueToOrder}<ArrowLeft className="h-4 w-4" aria-hidden="true"/></a>}
    </div>
    <div className="min-w-0 lg:col-start-1 lg:row-start-2">
@@ -249,6 +270,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  return <section className="mx-auto max-w-5xl px-4 pb-32 pt-6 sm:px-6 md:pb-16 lg:px-8" data-shop-checkout="">
   <div className="mb-3 flex flex-wrap items-center justify-between gap-x-4"><h1 className="ym-h2">{pageCopy(market).checkoutEyebrow}</h1><a href={path+"/cart"} className="inline-flex min-h-11 items-center text-sm font-semibold underline underline-offset-4">{copy.backToCart}</a></div>
   {ownerLine}
+  {blockedNote}
   {/* Phones: what she is ordering and what she pays at the door, before the first field; the full summary is below the form. */}
   <a href="#order-summary" className="ym-card mb-4 flex min-h-14 items-center justify-between gap-3 px-4 py-2.5 lg:hidden" data-order-glance="">
    <span className="min-w-0 text-sm"><span className="font-semibold">{copy.orderSummary}</span><span className="text-muted-foreground"> · {copy.itemsCount(cartCount(cart))}</span></span>
@@ -258,9 +280,10 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    <div className="ym-card p-4 sm:p-6"><CodCheckoutForm market={market} onValidityChange={order.setFormValid} onChange={order.setForm} serverErrors={serverErrors} reveal={reveal} region={order.regions.length>0?<OrderRegionField market={market} order={order}/>:undefined}
      basket={{market,slugs:cart.lines.map(l=>l.slug),value_minor:String(total),quantity:cartCount(cart)}}/>
     <button type="button" disabled={!canSend} aria-disabled={!canSend} aria-busy={sending} onClick={()=>void confirmOrder()} data-submit-order="" data-checkout={checkoutOn?"on":ownerTest?"owner-test":"off"} data-form-valid={formValid} className="btn-primary mt-5 hidden w-full disabled:opacity-60 md:flex">{sending?copy.orderSending:copy.sendOrder}</button>
-    {notice&&<Notice alert className="mt-3 font-medium" data-order-notice="">{notice}</Notice>}
+    {notice&&(order.closed.length>0?<div ref={closedBox}><ClosedProducts className="mt-3" text={notice} count={closedNames(order.closed).length} label={copy.removeAndGoOn} onRemove={()=>goOnWithout(order.closed)}/></div>
+     :<Notice alert className="mt-3 font-medium" data-order-notice="">{notice}</Notice>)}
    </div>
-   <div id="order-summary" className="scroll-mt-28 space-y-3 lg:sticky lg:top-28"><h2 className="ym-h3">{copy.orderSummary}</h2>{list}{summary}{priced.blocked&&<p role="alert" className="text-sm font-medium text-destructive">{copy.removeUnavailable}</p>}</div>
+   <div id="order-summary" className="scroll-mt-28 space-y-3 lg:sticky lg:top-28"><h2 className="ym-h3">{copy.orderSummary}</h2>{list}{summary}</div>
   </div>
   {/* Phones: the one floating thing on this page is the send bar (total + the button). */}
   <div className="ym-order-bar md:hidden" data-order-bar="checkout">
