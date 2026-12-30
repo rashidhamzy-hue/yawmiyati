@@ -7,20 +7,15 @@
  *   EDGE_TOOLS=<folder with wrangler installed> node scripts/brand-rename-proof.mjs      needs bun, openssl, playwright; no network
  *   KEEP=1 leaves the copy and prints where it is. TESTS=1 also runs the unit tests in the renamed copy.
  */
-import { execFileSync, spawn } from "node:child_process";
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
+import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { join } from "node:path";
+import { storeCopy } from "./store-copy.mjs";
 
-const ROOT = join(dirname(fileURLToPath(import.meta.url)), ".."), require = createRequire(import.meta.url);
-const { nameAr, nameLatin, domain } = require("./brand-value.cjs"), OLD = { nameAr, nameLatin, domain };
+const require = createRequire(import.meta.url), { nameAr, nameLatin, domain } = require("./brand-value.cjs"), OLD = { nameAr, nameLatin, domain };
 // Invented on purpose so that nobody takes them for a proposal.
 const NEW = { nameAr: "اسم مخترع", nameLatin: "Testname", domain: "testname.example" };
-const STORES = ["sa", "ae", "om", "eg", "iq"], PORT = 8790, DB = 54397;
-const TOOLS = process.env.EDGE_TOOLS;
-if (!TOOLS || !existsSync(join(TOOLS, "node_modules/.bin/wrangler"))) { console.error("EDGE_TOOLS must name a folder with wrangler installed"); process.exit(2); }
+const STORES = ["sa", "ae", "om", "eg", "iq"], PORT = 8790;
 
 /**
  * Technical names that hold the old word and that no customer reads (docs/handoff/BRAND-RENAME.md, section 4, says why each is harmless).
@@ -36,26 +31,17 @@ const TECHNICAL = [
 const old = new RegExp([OLD.nameAr, "yawmiyati", OLD.nameLatin, OLD.domain.replaceAll(".", "\\.")].join("|"), "gi");
 const leftovers = (text) => { const t = TECHNICAL.reduce((s, [re]) => s.replace(re, ""), text); return [...t.matchAll(old)].map((m) => t.slice(Math.max(0, m.index - 50), m.index + 50).replace(/\s+/g, " ")); };
 
-const work = mkdtempSync(join(tmpdir(), "brand-proof-")), copy = join(work, "store"), started = [];
-const run = (cmd, args, cwd = copy, env = {}) => execFileSync(cmd, args, { cwd, env: { ...process.env, ...env }, stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 28 }).toString();
-const start = (cmd, args, cwd, env) => { const p = spawn(cmd, args, { cwd, env: { ...process.env, ...env }, stdio: "ignore", detached: true }); started.push(p); };
-const stop = () => { for (const p of started) try { process.kill(-p.pid); } catch { /* already gone */ } if (process.env.KEEP) console.log("Copy kept in " + copy); else rmSync(work, { recursive: true, force: true }); };
-const until = async (url) => { for (let i = 0; i < 120; i++) { try { if ((await fetch(url)).ok) return; } catch { /* not up yet */ } await new Promise((r) => setTimeout(r, 500)); } throw new Error("did not start: " + url); };
+const { copy, data, run, build, standIn, serve, stop } = storeCopy("brand-proof", 54397);
 const problems = [], bad = (where, what) => problems.push(`${where}: ${what}`);
 
 try {
   // 1. A copy, renamed with the real tool.
-  mkdirSync(copy);
-  const files = execFileSync("git", ["ls-files", "-co", "--exclude-standard", "-z"], { cwd: ROOT, maxBuffer: 1 << 28 }).toString().split("\0").filter((f) => f && existsSync(join(ROOT, f)));
-  for (const f of files) cpSync(join(ROOT, f), join(copy, f));
-  execFileSync("cp", ["-al", join(ROOT, "node_modules"), join(copy, "node_modules")]);
   run("bun", ["scripts/check-brand.ts", "--rename", NEW.nameAr, NEW.nameLatin, NEW.domain]);
   run("bun", ["scripts/check-brand.ts", "--write"]);
   console.log(run("bun", ["scripts/check-brand.ts", "--check"]).trim());
 
   // 2. Store data whose texts still hold the old name, as a page written before the rename does.
   run("node", ["scripts/local-shop/make-case-fixtures.mjs"]);
-  const data = join(copy, "scripts/local-shop/fixtures-cases");
   let seeded = 0;
   for (const f of readdirSync(data).filter((n) => /^public_catalog_detail\.[a-z]{2}\.case-/.test(n))) {
     const page = JSON.parse(readFileSync(join(data, f), "utf8")), mark = (s) => (typeof s === "string" && s ? `${s} | ${OLD.nameAr}` : s);
@@ -66,14 +52,10 @@ try {
   if (!seeded) throw new Error("no page text was marked with the old name, so the proof would prove nothing");
 
   // 3. Build and serve.
-  const db = `https://127.0.0.1:${DB}`, key = join(work, "key.pem"), cert = join(work, "cert.pem");
-  execFileSync("openssl", ["req", "-x509", "-newkey", "rsa:2048", "-nodes", "-keyout", key, "-out", cert, "-days", "2", "-subj", "/CN=127.0.0.1", "-addext", "subjectAltName=IP:127.0.0.1"], { stdio: "ignore" });
-  run("bun", ["run", "build"], copy, { VITE_YAWMIYATI_SUPABASE_URL: db });
-  start("node", ["scripts/local-shop/mock-supabase.mjs"], copy, { PORT: String(DB), FIXTURES: "fixtures-cases", LOCAL_PICTURES: "1", PICTURES: "off", QUIET: "1", CHECKOUT_ON: "1", TLS_KEY: key, TLS_CERT: cert });
-  start(join(TOOLS, "node_modules/.bin/wrangler"), ["dev", "--ip", "127.0.0.1", "--port", String(PORT), "--inspector-port", String(PORT + 1), "--persist-to", join(work, "state")], join(copy, ".output"),
-    { NODE_EXTRA_CA_CERTS: cert, NO_PROXY: "127.0.0.1", no_proxy: "127.0.0.1", WRANGLER_SEND_METRICS: "false" });
+  build();
+  standIn();
+  await serve(PORT);
   const base = `http://127.0.0.1:${PORT}`;
-  await until(base + "/robots.txt");
 
   // 4. What machines read.
   const machine = ["/robots.txt", "/sitemap.xml", "/llms.txt", "/site.webmanifest", ...STORES.flatMap((m) => [`/sitemaps/${m}.xml`, `/feeds/google-${m}.xml`, `/feeds/meta-${m}.xml`, `/feeds/tiktok-${m}.xml`, `/api/store-facts/${m}.json`])];
@@ -132,7 +114,7 @@ try {
     for (const k of kept) for (const quote of ['"', "`", "'"]) code = code.replaceAll(k.replaceAll('"', quote), "");
     for (const m of code.matchAll(new RegExp(`${OLD.nameAr}|${OLD.domain.replaceAll(".", "\\.")}`, "g"))) bad("assets/" + f, code.slice(Math.max(0, m.index - 60), m.index + 60));
   }
-  if (process.env.TESTS) run("bun", ["run", "test"], copy);
+  if (process.env.TESTS) run("bun", ["run", "test"]);
   if (pages.length < 100 || helper < 50) bad("proof", `only ${pages.length} pages were opened, the helper in ${helper}`);
   if (problems.length) { console.error([...new Set(problems)].slice(0, 80).join("\n")); console.error(`\nThe rename is not complete: ${problems.length} place(s).`); process.exitCode = 1; }
   else console.log(`Renamed store: ${pages.length} pages in five stores (the helper open in ${helper}) and ${read} files for machines; the old name, its Latin form and the old domain are in none. ${seeded} stored texts held the old name and show the new one.`);

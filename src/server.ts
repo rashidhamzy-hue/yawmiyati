@@ -5,6 +5,7 @@ import { consumeLastCapturedError } from "./lib/error-capture";
 import { SENTRY_DSN, IGNORE_ERRORS, scrubEvent, sentryEnvironment } from "./lib/monitoring/sentry-config";
 import { renderErrorPage } from "./lib/error-page";
 import { BRAND, BRAND_WWW_HOST } from "./lib/brand";
+import { handleMove } from "./lib/domain-move";
 import { posthogProxyTarget, proxyPosthog } from "./lib/analytics/posthog-proxy";
 import { handleSeoRequest } from "./lib/seo/endpoints";
 import { robotsHeaderFor } from "./lib/seo/indexing";
@@ -126,6 +127,9 @@ const handler = {
     // One address: the www host sends visitors (and their path) to the bare domain.
     const www = wwwRedirect(request.url);
     if (www) return www;
+    // A move to another domain (off: DOMAIN-MOVE.md): the old address sends every page to the same page on the new one.
+    const moved = handleMove(request);
+    if (moved) return moved;
     // The uptime monitor's address: before every other rule, no robot check (health.server.ts).
     const health = await handleHealth(request, () => edgePublicRequest(env, { ctx }), undefined, ctx);
     if (health) return health;

@@ -17,7 +17,7 @@ bun scripts/check-brand.ts --write                                            # 
 bun scripts/check-brand.ts --phrases                                          # read these once with the new name (section 3)
 ```
 
-then the six logo files (section 2). Leave the domain out if only the name changes; a move to another domain has its own run sheet.
+then the six logo files (section 2). Leave the domain out if only the name changes; a move to another domain has its own run sheet, `DOMAIN-MOVE.md`.
 **After the merge deploy every edge function once**: `deploy-brain.yml` does not start by itself for `brand.ts`, and the owner, channel and
 ads functions are always deployed by hand. Until then the helper, Telegram and the page writer still say the old name.
 

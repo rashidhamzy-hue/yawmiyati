@@ -69,6 +69,8 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.58.2 && npx playwright install --with-deps chromium
       - run: npm install --silent --no-audit --no-fund --prefix "$RUNNER_TEMP/edge" wrangler@4.177.0
       - run: EDGE_TOOLS="$RUNNER_TEMP/edge" TESTS=1 node scripts/brand-rename-proof.mjs
+      # The prepared move to another domain (docs/handoff/DOMAIN-MOVE.md), off: both steps, on a copy, between two invented domains.
+      - run: EDGE_TOOLS="$RUNNER_TEMP/edge" node scripts/domain-move-proof.mjs
   # Every migration applied to a real PostgreSQL 16 from scratch, then the rollback-only SQL tests. The unit tests' fake
   # database takes its NOT NULL columns and keys from this database (brain-schema.json), so it cannot drift from it.
   database:

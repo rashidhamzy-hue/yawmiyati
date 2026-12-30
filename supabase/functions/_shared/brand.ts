@@ -21,6 +21,11 @@ export type SocialLink = {
 export type BrandColour = { hex: string; css: string };
 /** A name the store had before. Texts kept in the database still hold it; `brandText` shows them with today's name. */
 export type FormerName = { nameAr: string; nameLatin: string; domain: string };
+/**
+ * A move to another domain (docs/handoff/DOMAIN-MOVE.md). "off": nothing is different. "answers": the store also opens on `to`, unindexed, and
+ * browsers that hold a cart are noted so that it can be taken along. "moved": `to` is the store's address everywhere and the old one redirects to it.
+ */
+export type DomainMove = { to: string; stage: "off" | "answers" | "moved" };
 type StoreCode = "sa" | "ae" | "om" | "eg" | "iq";
 
 /** THE CONFIGURATION. Everything below this block is derived from it. */
@@ -33,6 +38,8 @@ const CONFIG = {
   wordmarkMark: ".",
   /** The bare domain. The origin (https://…), the www host and the staging host are derived from it below. */
   domain: "yawmiyati.shop",
+  /** THE ONE SETTING of a move to another domain. `domain` above keeps the old address until the move is finished for good. */
+  move: { to: "", stage: "off" } as DomainMove,
   /** Names this store had before, newest first. Empty: it never had another. On a rename today's three values are added here. */
   former: [] as FormerName[],
   /** Other domains the brand owns. Any host under them counts as the real store (the sample catalogue never opens there). */
@@ -91,7 +98,11 @@ const STORES: readonly StoreCode[] = ["sa", "ae", "om", "eg", "iq"];
  * Everything the code reads, derived from one configuration. Never edit: change CONFIG above.
  * (A function, so that the test of a rename can build the same things from another name: src/test/brand-config.test.ts.)
  */
-export function brandFrom(brand: Brand) {
+export function brandFrom(config: Brand) {
+  const { move } = config, moving = move.to !== "" && move.stage !== "off", moved = moving && move.stage === "moved", from = config.domain;
+  // Moved: the new domain is the store's domain, and the old one is a former one in stored texts.
+  const brand: Brand = moved ? { ...config, domain: move.to, former: [{ nameAr: "", nameLatin: "", domain: from }, ...config.former] } : config;
+  const both = moving ? [from, move.to] : [brand.domain];
   const origin = "https://" + brand.domain, wwwHost = "www." + brand.domain;
   return {
     BRAND: brand,
@@ -101,7 +112,9 @@ export function brandFrom(brand: Brand) {
     BRAND_WWW_HOST: wwwHost,
     BRAND_HOSTS: [brand.domain, wwwHost] as readonly string[],
     /** Browser origins the owner endpoints accept by default: the store, www and the staging host. */
-    BRAND_OWNER_ORIGINS: [origin, "https://" + wwwHost, "https://staging." + brand.domain] as readonly string[],
+    BRAND_OWNER_ORIGINS: both.flatMap((d) => ["https://" + d, "https://www." + d, "https://staging." + d]) as readonly string[],
+    /** The move, as the storefront needs it: which hosts are the old address, and where the new one is. Null while it is off. */
+    BRAND_MOVE: moving ? { stage: move.stage, oldHosts: [from, "www." + from] as readonly string[], to: move.to } : null,
     /** "Yawmiyati (يومياتي)": how documents for machines and for the page writer introduce the store. */
     BRAND_BOTH: brand.nameLatin + " (" + brand.nameAr + ")",
     /** The assistant's name: «مساعدة يومياتي». */
@@ -112,7 +125,7 @@ export function brandFrom(brand: Brand) {
     /** The store of one country: «يومياتي السعودية». A proper name followed by the country; no article, no agreement. */
     brandStore: (country: string): string => brand.nameAr + " " + country,
     /** True for the store's domain, the other domains the brand owns and every name under them. `host` is lowercase. */
-    brandHost: (host: string): boolean => [brand.domain, ...brand.otherDomains].some((d) => host === d || host.endsWith("." + d)),
+    brandHost: (host: string): boolean => [...both, ...brand.otherDomains].some((d) => host === d || host.endsWith("." + d)),
     /** True for the origin of one of the five hidden order sites: https://ops-<store>.<connectorDomain>. */
     brandConnectorOrigin: (o: string): boolean => STORES.some((cc) => o === "https://ops-" + cc + "." + brand.connectorDomain),
     /** Social addresses for structured data (`sameAs`): https only, in the order written above. */
@@ -130,6 +143,6 @@ export function brandFrom(brand: Brand) {
   };
 }
 export const {
-  BRAND, BRAND_ORIGIN, BRAND_WWW_HOST, BRAND_HOSTS, BRAND_OWNER_ORIGINS, BRAND_BOTH, BRAND_ASSISTANT, brandText,
+  BRAND, BRAND_ORIGIN, BRAND_WWW_HOST, BRAND_HOSTS, BRAND_OWNER_ORIGINS, BRAND_MOVE, BRAND_BOTH, BRAND_ASSISTANT, brandText,
   brandStore, brandHost, brandConnectorOrigin, brandSameAs, brandManifest,
 } = brandFrom(CONFIG);
