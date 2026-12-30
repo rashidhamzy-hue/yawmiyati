@@ -64,7 +64,9 @@ function Pieces({set,size}:{set:Resolved;size:"card"|"page"}){
 }
 /** Two products together are shown only with a reason a shopper would name (owner, 30 Dec 2026); a set of three or more is Taager's own and stays. */
 const reasonOf=(set:Resolved)=>set.parts.length===2?pairReason(set.parts[0]!.row.title,set.parts[1]!.row.title):null;
-const withReason=(sets:Resolved[])=>sets.filter(s=>s.parts.length!==2||reasonOf(s));
+/** Two products the store put together by rule (pairs.ts, slug "pair-…"): shown only with a reason. A set with a theme of its own («ركن القهوة») says its reason in its name. */
+const isPair=(set:Resolved)=>set.parts.length===2&&set.bundle.slug.startsWith("pair-");
+const withReason=(sets:Resolved[])=>sets.filter(s=>!isPair(s)||reasonOf(s));
 function SetCard({market,set}:{market:MarketCode;set:Resolved}){
  const copy=shopCopy(market),reason=reasonOf(set);
  return <article className="ym-card flex min-w-0 flex-col gap-2.5 p-2 sm:p-3" data-set-card="">
@@ -115,7 +117,7 @@ export function StoreOffersPage({market}:{market:MarketCode}){
  const promoted=featuredOnly(rows);
  const every=promotedSets(resolveSets(offers.bundles,rows)),sets=withReason(every),rest=every.filter(s=>!sets.includes(s)),ready=promoted.filter(r=>r.kind==="bundle"),deals=promoted.filter(r=>r.offer&&r.kind!=="bundle");
  const [shownSets,setShownSets]=useState(SETS_PAGE);
- const nothing=catalog.state==="ready"&&!sets.length&&!ready.length&&!deals.length&&!offers.free_delivery;
+ const nothing=catalog.state==="ready"&&!sets.length&&!rest.length&&!ready.length&&!deals.length&&!offers.free_delivery;
  return <StoreFrame market={market}>
   <div className="mx-auto max-w-7xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-offers-page="">
    <PageHeader market={market} crumbs={[{label:copy.offersNav}]} title={copy.offersTitle} lead={copy.offersIntro}/>
@@ -124,8 +126,8 @@ export function StoreOffersPage({market}:{market:MarketCode}){
    {catalog.state==="loading"&&<div className="mt-8"><GridSkeleton count={8}/></div>}
    {catalog.state==="error"&&<CatalogUnavailable market={market} onRetry={catalog.retry}/>}
    {nothing&&<EmptyState className="mt-8" title={copy.offersEmptyTitle} body={copy.offersEmptyBody} data-offers-empty=""><a href={"/"+market+"/search"} className="btn-primary">{copy.allProducts}</a><a href={"/"+market+"#discover"} className="btn-outline">{pageCopy(market).browseSections}</a></EmptyState>}
-   {sets.length>0&&<section aria-label={copy.ourSetsTitle} className="mt-10"><h2 className="ym-h2 mb-4">{copy.ourSetsTitle}</h2><div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{sets.slice(0,shownSets).map(s=><SetCard key={s.bundle.id} market={market} set={s}/>)}</div>{sets.length>shownSets&&<div className="mt-6 text-center"><button type="button" className="btn-outline" onClick={()=>setShownSets(n=>n+SETS_PAGE)} data-more-sets="">{copy.loadMore}</button></div>}
-    {/* The sets not drawn yet, by name: each set has its own page, and a page nothing links to is not found by a search engine. */}
+   {(sets.length>0||rest.length>0)&&<section aria-label={copy.ourSetsTitle} className="mt-10"><h2 className="ym-h2 mb-4">{copy.ourSetsTitle}</h2>{sets.length>0&&<div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">{sets.slice(0,shownSets).map(s=><SetCard key={s.bundle.id} market={market} set={s}/>)}</div>}{sets.length>shownSets&&<div className="mt-6 text-center"><button type="button" className="btn-outline" onClick={()=>setShownSets(n=>n+SETS_PAGE)} data-more-sets="">{copy.loadMore}</button></div>}
+    {/* The sets not drawn yet, and the two-part sets shown without a card (no reason to say), by name: each set has its own page, and a page nothing links to is not found by a search engine. They stand even when no set is drawn. */}
     {(sets.length>shownSets||rest.length>0)&&<ul className="mt-4 grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3" data-set-names="">{[...sets.slice(shownSets),...rest].map(s=><li key={s.bundle.id}><a href={setHref(market,s.bundle.slug)} className="ym-link inline-flex min-h-11 items-center">{s.bundle.title}</a></li>)}</ul>}</section>}
    {ready.length>0&&<section aria-label={copy.readySetsTitle} className="mt-12"><h2 className="ym-h2 mb-4">{copy.readySetsTitle}</h2><div className={gridClass}>{ready.slice(0,8).map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</div>{ready.length>8&&<div className="mt-6 text-center"><a href={"/"+market+"/search"} className="btn-outline">{copy.seeAll}</a></div>}</section>}
    {deals.length>0&&<section aria-label={copy.quantityDealsTitle} className="mt-12"><h2 className="ym-h2 mb-4">{copy.quantityDealsTitle}</h2><div className={gridClass}>{deals.slice(0,12).map(item=><ProductTile key={item.listing_id} item={item} market={market} showOffer/>)}</div></section>}

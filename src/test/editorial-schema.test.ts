@@ -8,7 +8,8 @@ describe("editorial schema rendered on prelaunch pages",()=>{
   const schema=editorialSchema(market)!;
   const graph=(schema as {"@graph"?:Array<Record<string,unknown>>})["@graph"]!;
   expect(graph.map(x=>x["@type"])).toEqual(["Organization","WebSite","FAQPage"]);
-  const expected=market==="sa"?saudiHomeQuestions:marketExperience[market].questions;
+  // 30 Dec 2026: the home page shows three of the questions, and its structured data lists exactly those.
+  const expected=(market==="sa"?saudiHomeQuestions:marketExperience[market].questions).filter((_,i)=>i===1||i===3||i===4);
   expect(graph[2].mainEntity).toEqual(expected.map(q=>({"@type":"Question",name:q.question,acceptedAnswer:{"@type":"Answer",text:q.answer}})));
   expect(JSON.parse(serializeEditorialSchema(schema))).toEqual(schema);
   for(const slug of SEO_EDITORIAL_SLUGS){

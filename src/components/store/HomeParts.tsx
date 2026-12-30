@@ -1,3 +1,4 @@
+import {homeQuestions} from "@/lib/store/editorial-schema";
 import {ramadanLook,ramadanWords} from "@/lib/store/ramadan-look";
 import type {ReactNode} from "react";
 import {ChevronDown,Plus,Search} from "lucide-react";
@@ -113,7 +114,7 @@ export function HomePairs({market}:{market:MarketCode}){
 }
 /** Three questions a first-time shopper asks (how to pay, what delivery costs and when, returning), closed rows, and the way to all the others. */
 export function HomeQuestions({market}:{market:MarketCode}){
- const x=marketExperience[market],pc=pageCopy(market),three=x.questions.filter((_,i)=>i===1||i===3||i===4);
+ const x=marketExperience[market],pc=pageCopy(market),three=homeQuestions(market);
  return <section id="questions" aria-labelledby="questions-title" data-home-part="" className="mx-auto w-full max-w-3xl scroll-mt-4 px-4 sm:px-6 lg:px-8">
   <h2 id="questions-title" className="ym-h2">{x.faqTitle}</h2>
   <div data-questions-list="" className="mt-3 divide-y divide-border overflow-hidden rounded-card border bg-card">{three.map(q=><details key={q.question} className="group px-4"><summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-3 py-1 font-bold leading-6 marker:hidden [&::-webkit-details-marker]:hidden">{q.question}<ChevronDown className="h-5 w-5 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" aria-hidden="true"/></summary><p className="pb-3 pt-1 text-sm leading-7 text-muted-foreground">{q.answer}</p></details>)}</div>
