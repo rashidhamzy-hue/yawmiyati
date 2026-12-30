@@ -40,6 +40,7 @@ const storeOf = (host: string) => /ops-(..)/.exec(host)![1]!;
 const net = (async (u: URL | string, init?: RequestInit) => {
   const url = new URL(String(u));
   if (url.hostname === "shop.example") {
+    if (url.pathname.includes("/info/")) return is("info", url.pathname.split("/")[1]!) ? new Response("no", { status: 404 }) : new Response(`<link href="${url.pathname}"><main>${"كلمة ".repeat(90)}</main>`);
     calls.page++; const [, s, , slug] = url.pathname.split("/"), p = price[s + "/" + decodeURIComponent(slug!)];
     if (is("page", s!)) return new Response("no", { status: 500 }); if (!p) return new Response("gone", { status: 404 });
     const shown = p["o"] !== null && Number(p["o"]) > 0 && Number(p["o"]) < Number(p["p"]) ? Number(p["o"]) : Number(p["p"]); return new Response(`<script type="application/ld+json">{"offers":{"price":"${minorToDecimal(String(shown * (is("wrong_price", s!) ? 2 : 1)), DIGITS[s as "sa"])}"}}</script>`);
@@ -97,6 +98,7 @@ await alarm("all stores at once: one message", "dry_order", /Saudi Arabia.*UAE/s
 { const n = inbox.length; await run(20); broken.add("function:sa"); await run(15); broken.delete("function:sa"); await run(60); ok(inbox.length === n, "one failure alone is not told", inbox.slice(n)); }
 }
 if (part("sites")) {
+await alarm("a page about returns is gone", "pages", /delivery and returns/, "pages:sa", "info:sa", "info:sa", 380, 365, false);
 // ---- the order sites (the dry order feels a dead site too, so these are tried where it looks rarely: a closed store)
 for (const [b, w] of [["site_500", /does not answer/], ["key", /refuses our key/], ["file_gone", /is gone/], ["file_old", /not the right version/], ["search", /cannot look/]] as [string, RegExp][]) await alarm("order site: " + b, "order_site", w, "order_site:iq", b + ":iq", b + ":iq", 50, 35, false);
 await alarm("order site: updates wait", "site_updates", /WooCommerce/, "site_updates:eg", () => { updates["eg"] = ["WooCommerce"]; }, () => { updates["eg"] = []; }, 1445, 1445, false);

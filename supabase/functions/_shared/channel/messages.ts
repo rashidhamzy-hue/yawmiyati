@@ -38,7 +38,7 @@ const REASON: Record<string, string> = {
   invalid_name: "The name does not look real.", unreal_name: "The name is a joke or an insult.", unreal_phone: "The phone number looks made up.", duplicate_order: "The same phone just ordered the same basket.",
   too_many_orders_phone: "Too many orders from this phone in an hour.", too_many_pieces_phone: "Too many pieces for one phone number at the same time.", too_many_orders_browser: "Many orders from the same kind of phone on one connection.", many_orders_connection: "Many orders from one internet connection.",
   connection_flood: "A flood of orders from one internet connection.", trouble_connection: "Most orders from this internet connection ended badly this week.", refused_before: "This phone refused a parcel in the last 90 days.",
-  refused_twice: "This phone refused two parcels.", no_answer_before: "This phone did not answer Taager's calls before.", cancelled_before: "You cancelled a held order from this phone before.", large_order: "An unusually big order.", very_large_order: "The amount is very high.",
+  refused_twice: "This phone refused two parcels.", day_cap: "The store has reached its orders for today. The order itself looks fine.", no_answer_before: "This phone did not answer Taager's calls before.", cancelled_before: "You cancelled a held order from this phone before.", large_order: "An unusually big order.", very_large_order: "The amount is very high.",
   robot: "The robot check says this was a program.", robot_unproved: "The robot check got no proof of a person.",
 };
 export const reason = (r: string): string => REASON[r] ?? r.replace(/_/g, " ").replace(/^./, (c) => c.toUpperCase()) + ".";
@@ -95,6 +95,9 @@ export function render(i: Item): Out {
       const rows = (p["rows"] ?? []) as ProblemRow[], open = (p["open"] ?? []) as string[], t = problemText(String(p["what"]), rows, store, (s) => open.includes(s));
       return { text: t ? [`<b>${esc(t.title)}</b>`, ...t.lines.map(esc)].join("\n") : "<b>Something needs a look</b>\nTo do: tell Claude now." };
     }
+    case "launch_test": return { text: "<b>Test message</b>\nTelegram reaches you. A store can only open after this.\nTo do: nothing." };
+    case "window_closed": return { text: `<b>Test window closed</b>\n${store(String(p["store"]))}: ordering is off again. ${Number(p["orders"]) ? many(Number(p["orders"]), "order") + " came in." : "No order came in."}\nTo do: nothing.` };
+    case "day_cap": return { text: `<b>Many orders today</b>\n${store(String(p["store"]))}: ${Number(p["orders"])} of the ${Number(p["cap"])} you allow a day.\nCustomers: can still order. Above ${Number(p["cap"])} each new order waits for your yes.\nTo do: raise the limit in /admin, Settings, if you want more today.` };
     case "store_hidden": return { text: ["<b>Store hidden</b>", `${names} ${stores.length === 1 ? "is" : "are"} no longer shown.`, `Customers: cannot see ${stores.length === 1 ? "it" : "them"}.`, "To do: nothing, if that was you. If not, tell Claude now."].join("\n") };
     case "ordering_down": { const off = stores.filter((s) => s.why === "went_off"), cut = stores.filter((s) => s.why !== "went_off"), at = (x: Problem[]) => list(x.map((s) => store(s.store)));
       return { text: ["<b>Ordering problem</b>", ...(cut.length ? [`${at(cut)}: the order site is not linked to Taager.`, "Customers: can still order, but the orders do not reach Taager."] : []), ...(off.length ? [`${at(off)}: ordering went off, and not by your switch.`, "Customers: can look, but cannot order."] : []), "To do: tell Claude now."].join("\n") }; }

@@ -17,7 +17,7 @@ begin
 
   -- Due: an open store every 15 minutes, a closed one every 6 hours, a first failure after 15 minutes, closed stores not during the night's work.
   update public.watch_state set taken_at = t, ok = true, fails = 0 where true;
-  insert into public.watch_state(kind, store_code, taken_at, ok) select k, s.code, t, true from public.stores s, unnest(array['dry_order', 'order_site', 'site_daily']) k on conflict on constraint watch_state_pkey do update set taken_at = t, ok = true, fails = 0;
+  insert into public.watch_state(kind, store_code, taken_at, ok) select k.kind, s.code, t, true from public.stores s, public.watch_rules k where k.kind in ('dry_order', 'order_site', 'site_daily', 'pages') on conflict on constraint watch_state_pkey do update set taken_at = t, ok = true, fails = 0;
   if exists (select 1 from public.watch_due(t + interval '10 minutes')) then raise exception 'due too soon'; end if;
   if (select count(*) from public.watch_due(t + interval '31 minutes') d where d.kind = 'order_site') <> 5 then raise exception 'order sites are not due after 30 minutes'; end if;
   if not v_open and exists (select 1 from public.watch_due(t + interval '5 hours') d where d.kind = 'dry_order' and d.store_code = 'om') then raise exception 'a closed store is tried too often'; end if;

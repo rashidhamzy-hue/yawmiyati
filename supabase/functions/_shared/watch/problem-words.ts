@@ -27,6 +27,12 @@ export const LIMIT: Record<string, [string, string, string]> = {
   error_reports: ["Sentry error reports", "new errors are counted here, but their details are missing until the next month.", "tell Claude: many errors have a reason."],
   robot_minutes: ["GitHub robot minutes", "checks, deploys and backups stop until the next month.", "keep the repository public until after launch, or pay GitHub."],
 };
+const PAGE: Record<string, string> = { "shipping-returns": "The page about delivery and returns does not open or is empty.", privacy: "The privacy page does not open or is empty.", terms: "The page with the terms does not open or is empty." };
+/** The launch gate's lines that no other message tells while a store is open (docs/handoff/LAUNCH-GATE.md). */
+const GATE: Record<string, string> = {
+  stock_control: "Stock control is off, so I stopped ordering.", prices_offers: "Last night's check found prices or offers that need a look. Ads wait.", backup: "The last copy of the database is too old.",
+  order_protection: "The safe copy of each order, or the robot check, is off.", daily_cap: "There is no limit of orders a day.",
+};
 const UNKNOWN_LIMIT: [string, string, string] = ["A free limit", "not known.", "tell Claude."];
 const list = (a: string[]): string => (a.length < 2 ? a.join("") : a.slice(0, -1).join(", ") + " and " + a[a.length - 1]);
 /** Stores with the same reason are said together. */
@@ -48,6 +54,8 @@ export function problemText(what: string, rows: readonly ProblemRow[], name: (s:
     case "orders_unsent": return { title: "Orders wait for the order site", lines: [`${names}: an order is waiting for more than two hours.`, "Customers: nobody calls them until it arrives.", CLAUDE] };
     case "messages_stuck": return { title: "Messages to you are stuck", lines: ["Telegram or the e-mail service does not take them.", "Customers: not affected. Their messages are safe and wait.", "To do: look at /admin instead, and tell Claude."] };
     case "limit": return rows.length ? { title: "A free limit is getting close", lines: [...rows.flatMap((r) => { const [n, at, todo] = LIMIT[String(r.why)] ?? UNKNOWN_LIMIT; return [`${n}: ${r.percent}% used${r.how === "estimate" ? " (my estimate)" : ""}.`, `At 100%: ${at}`, `To do: ${todo}`]; }), "Customers: not affected yet."] } : null;
+    case "pages": return { title: "A page for customers is missing", lines: [...byReason(rows, name, PAGE), hurt.length ? `Customers: they can order in ${list(hurt)}, but cannot read the rules.` : "Customers: cannot read the rules.", CLAUDE] };
+    case "launch": return { title: "An open store needs a look", lines: [...byReason(rows, name, GATE), rows.some((r) => r.why === "stock_control") ? "Customers: cannot order there now." : "Customers: can order as before.", CLAUDE] };
     // Known to Telegram already by messages of their own; here for the list in /admin.
     case "nightly": return { title: "Last night's work", lines: [`${names}: a part of it did not finish, or the order site needs a look.`, "Customers: no problem is known.", "To do: tell Claude today."] };
     case "store_down": return { title: "Store down", lines: [`${names || "The site"}: it does not open or shows no products.`, "Customers: cannot buy.", CLAUDE] };

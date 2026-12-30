@@ -1,6 +1,8 @@
 -- Rollback-only test for 20270107090000_late_sync.sql: what a late Taager sync does, step by step, in Iraq (24 h) and elsewhere (48 h), then at
 -- 72 h, and what the next sync brings back. Made-up products, videos and accounts only.
 begin;
+-- This test is about something else than the launch gate (docs/launch-gate-test.sql). Undone at the end, like everything here.
+alter table public.stores disable trigger zz_launch_gate_guard;
 do $$
 declare u uuid; r uuid; k text; n integer; j jsonb; t timestamptz := now(); fin jsonb; v uuid[]; c uuid[]; e text; h integer; late integer; m text;
  img text := 'https://media.taager.com/99000001-2222-3333-4444-555555555555.jpg'; noon timestamptz := ((now() at time zone 'Asia/Beirut')::date + 1 + time '12:00') at time zone 'Asia/Beirut';

@@ -12,6 +12,7 @@ pull request. So change them here only, and copy them from here. The Saudi sheet
 **The day before**
 1. Tell Claude: **"Yes, switch stock control on in the UAE."** Claude applies file 1 and says which products it calls low or closed.
    It changes the store: from the counts of 30 December about 48 products low (no quantity price, at most 2 pieces) and 1 closed.
+   In `/admin` → Settings → Stores and ordering, under this store, write how many **orders a day** you allow (Claude suggested a figure in the chat). Without it no store opens.
 2. In Chrome, signed in to Taager's **UAE** account: run the bookmarklet **sync** (v14) until it says it has finished, then one **stock** run.
 3. Same account: run the bookmarklet **Taager add all**, so every product is on the order site.
 4. Ask the tester for a time when he can order within 30 minutes, answer Taager's call, and later give one product back.
@@ -19,7 +20,8 @@ pull request. So change them here only, and copy them from here. The Saudi sheet
 **On the day**
 
 5. Run **sync** again, then one **stock** run. **Reading 1:** write down Taager's number of pieces of each product (its own page in Taager), section 5.
-   Then tell Claude: **"Yes, switch UAE ordering on for the test."** Nothing is switched on without this sentence.
+   Then tell Claude: **"Yes, open the UAE test window."** Or press it yourself: `/admin` → Settings → Stores and ordering → UAE → **Open a test window**.
+   Nothing is switched on without one of the two. The database refuses while a line of the launch gate is red, and says which.
 6. When Claude says ordering is on, send the tester section 3 and the word "now".
 7. When Claude says the order arrived, ordering is switched off again: nothing to click.
 8. Taager dashboard (UAE) → **Orders**: the order is there with the same products and pieces. Send Claude a screenshot. **Reading 2**, right then.
@@ -36,13 +38,13 @@ pull request. So change them here only, and copy them from here. The Saudi sheet
 
 | Switch | Now | During the test | How |
 |---|---|---|---|
-| UAE ordering (`stores.checkout_enabled`, code `ae`) | off | **on**, at most 2 hours | file 2, with Staging SQL |
+| UAE ordering (`stores.checkout_enabled`, code `ae`) | off | **on**, at most 2 hours | the test window: file 2 with Staging SQL, or the button in `/admin`. It closes by itself |
 | UAE stock control (`stock_rules.enabled`) | off | **on**, from the day before, and it stays on | file 1. It cannot go off while the store takes orders (`ordering_open`) |
 | UAE offers in use (`taager_offer_trust`) | listed | **watching**, and they stay so | file 2: each kind counts for its first five orders; the sixth gets no such offer until those five are compared |
 | Ordering in the other four stores; indexing; ads; paid AI; "Taager discounts proven" (Settings → Taager sync → More) | off | off | untouched |
 
 **Window:** on only when the tester is ready with the page open, and **off again as soon as his order is on the order site** (stage 2), normally within 30
-minutes. Hard limit: **2 hours**. While it is on, anyone who opens /ae can order (the store is not indexed, so few people will); every order in that window
+minutes. Hard limit: **2 hours**, kept by the database itself: after that no order is taken, also from a page that is still open (`LAUNCH-GATE.md`). While it is on, anyone who opens /ae can order (the store is not indexed, so few people will); every order in that window
 is real. An order that is taken but not yet sent when ordering goes off is still sent by itself (`ORDER-NEVER-LOST.md`).
 
 Three files, each a migration made from this page only after the owner's yes. Files 2 and 3 go in the same pull request, merged but not applied, so that
@@ -57,29 +59,24 @@ select public.stock_follow('ae');
 select public.stock_steps_refresh('ae');
 select public.stock_mark('ae');
 select step, count(*) from public.stock_steps where store_code = 'ae' group by step;
+-- A test message in Telegram, and a fresh look at the order site, the test order and the customers' pages. The answer says which lines are still red.
+select public.launch_check_now('ae');
 ```
-**File 2, on the day: ordering on.** If one line is refused, nothing of the file stays.
+**File 2, on the day: the test window.** The launch gate must be green, all lines but the delivered test order, which is what this test makes. If it is refused, nothing of the file stays.
 ```sql
--- G1, UAE, 2 of 3: ordering on for the test order (owner's yes on <date>). Switched off again by file 3.
-do $$ begin
-  if public.store_sync_step('ae') <> 'fresh' then raise exception 'the sync is late: run the bookmarklet first'; end if;
-  if not exists (select 1 from public.woo_connections c where c.store_code = 'ae') then raise exception 'the order site is not connected'; end if;
-  if not exists (select 1 from public.woo_site_checks w where w.store_code = 'ae' and w.hooks->>'ok' = 'true') then raise exception 'Taager is not listening on the order site'; end if;
-end $$;
--- Every kind of offer the store uses today: its first five orders are compared with what Taager charges. A kind already judged stays as it is.
-select u.offer_type, public.taager_offer_watch('ae', u.offer_type, 'G1: the first five orders are compared')
-  from public.taager_offer_types_used('ae') u join public.taager_offer_trust t on (t.store_code, t.offer_type) = ('ae', u.offer_type) where t.state = 'listed';
-update public.stores set checkout_enabled = true where code = 'ae';
+-- G1, UAE, 2 of 3: the test window (owner's yes on <date>). It closes by itself after 2 hours; file 3 closes it earlier.
+-- Refused, with the red lines named, while one line of the launch gate is red. Each kind of offer in use is watched from now on: its first five orders are compared.
+select public.launch_window_open('ae', 120);
 select public.order_checkout_state('ae');
 ```
 **File 3, the moment stage 2 passes or the window ends: ordering off.** Stock control stays on, so the order's pieces are followed.
 ```sql
--- G1, UAE, 3 of 3: ordering off again after the test order.
+-- G1, UAE, 3 of 3: ordering off again after the test order; the window ends with it.
 update public.stores set checkout_enabled = false where code = 'ae';
 select public.order_checkout_state('ae');
 ```
 
-What the answers mean: `stock_control_off` = file 1 was not applied; `taager_offers_not_confirmed: <kinds>` = the watch lines are missing;
+What the answers mean: `launch_gate: <lines>` = these lines are red; `select public.launch_gate('ae', true);` says why, and `/admin` says what to do; `stock_control_off` = file 1 was not applied;
 `checkout: false, why: sync` = the last sync is over 72 hours old, so shoppers cannot order although the switch is on.
 
 ## 2. The basket (chosen 30 Dec 2026 from the store; looked at again on the day)
@@ -116,8 +113,8 @@ is the one to compare.
 
 | Stage | Who | Check | Pass |
 |---|---|---|---|
-| 0. The day before | Claude | Taager read under 24 h old; a database backup from the last 24 hours; file 1 applied; the three products in stock, none low in `stock_steps`, shown and on the order site; `woo_connections` for `ae` read/write; the nightly checks `order_site` and `order_lookup` green; price audit 0; the safe copy of orders on (`order_copy_rule`) | all true, or a replacement basket named |
-| 1. Switch on | Claude (owner's yes) | file 2 applied; every kind in `taager_offer_types_used('ae')` is `watching`; `order_checkout_state('ae')` answers `checkout: true`; the /ae cart shows the order button | button visible |
+| 0. The day before | Claude | Taager read under 24 h old; a database backup from the last 24 hours; file 1 applied; `launch_gate('ae', true)` has no red line; the three products in stock, none low in `stock_steps`, shown and on the order site; `woo_connections` for `ae` read/write; the nightly checks `order_site` and `order_lookup` green; price audit 0; the safe copy of orders on (`order_copy_rule`) | all true, or a replacement basket named |
+| 1. Switch on | Claude (owner's yes) | file 2 applied, its answer says when the window ends; every kind in `taager_offer_types_used('ae')` is `watching`; `order_checkout_state('ae')` answers `checkout: true`; the /ae cart shows the order button | button visible |
 | 2. Order sent | Claude | `store_orders`: `status = 'sent'`, `gate_action = 'allow'`, a `connector_order_id`, total = the total he saw; its line in `order_copies` is gone (nothing personal is kept once the order site has it); `stock_holds` holds 2, 1 and 1 pieces; `taager_order_charges` has the kinds `quantity` and `second_product`; the order at ops-ae is **processing**, cash on delivery, three products | all true → **switch off at once** |
 | 2b. Switch off | Claude | file 3 applied; `order_checkout_state('ae')` answers `checkout: false` | off |
 | 3. Taager takes it | owner | the order is in the owner's Taager dashboard with the same products and pieces; Claude writes down the status names the plugin gives | within 24 h |

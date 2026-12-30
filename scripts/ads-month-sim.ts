@@ -19,6 +19,7 @@ import { languageFindings } from "../supabase/functions/_shared/brain/language-r
 const base = `postgres://postgres@127.0.0.1:${process.env.YAW_PGPORT ?? "54329"}/`, DB = "ads_month_sim", admin = new SQL(base + "postgres", { max: 1 });
 await admin.unsafe(`drop database if exists ${DB} with (force)`); for (let i = 0; ; i++) try { await admin.unsafe(`create database ${DB} template yawmiyati`); break; } catch (e) { if (i > 40) throw e; await Bun.sleep(500); }
 type Row = Record<string, any>; const db = new SQL(base + DB, { max: 8 }), api = await apiSql(base + DB, 8), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v as any) as Promise<Row[]>;
+await sql("alter table public.stores disable trigger zz_launch_gate_guard"); // tested by scripts/launch-gate-sim.ts
 let checks = 0; const ok = (yes: unknown, what: string, seen?: unknown) => { checks++; if (!yes) { console.error("FAILED: " + what, seen === undefined ? "" : JSON.stringify(seen, null, 1).slice(0, 9000)); console.error([...took].sort((a, b) => b[1] - a[1]).slice(0, 8)); process.exit(1); } };
 
 // ---- the clock: the month starts tomorrow at 00:00 in Riyadh

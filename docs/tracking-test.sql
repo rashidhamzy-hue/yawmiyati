@@ -1,6 +1,8 @@
 -- Rollback-only test for 20270106090000, 091000 and 092000 (docs/handoff/TRACKING.md): everything starts off, who may call what, what an
 -- order keeps of its source, the owner's table from our own orders, and the comparison with one Telegram line for a gap over 10%.
 begin;
+-- This test is about something else than the launch gate (docs/launch-gate-test.sql). Undone at the end, like everything here.
+alter table public.stores disable trigger zz_launch_gate_guard;
 do $$
 declare u uuid; r jsonb; k text; n integer; l record; t timestamptz := now(); d date := public.ads_day(now()) - 1; ev uuid; v_from timestamptz; h text := repeat('a', 64);
  src jsonb := '{"source":"snapchat","medium":"paid","campaign":"c","content":"ad","paid_click":"sccid","first_source":"tiktok","first_medium":"paid","first_campaign":"f","first_content":"fa","consent":"granted","phone":"0512345678","click_ids":{"sccid":"fake-snap-0001","evil":"fake-evil-0001","gclid":"no"}}';

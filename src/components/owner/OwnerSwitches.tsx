@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import type { OwnerHome } from "@/lib/store/brain-client";
 import { linkBroken } from "@/lib/store/owner-simple";
+import { gateRefusal } from "../../../supabase/functions/_shared/watch/gate-words";
 import { isNotReady, NOT_READY, OwnerPageError, type AlertStatus, type OwnerPages } from "@/lib/store/owner-pages-client";
 
 export const orderingQuestion = (store: string, on: boolean): string => on
@@ -14,6 +15,8 @@ const REFUSED: Record<string, string> = {
   taager_not_listening: "Ordering was not started: Taager is not linked to this store's order site, so orders would not reach it. Tell Claude.",
   stock_control_off: "Ordering was not started: stock control is off in this store. Switch it on under Stock control first, then start ordering.",
   ordering_open: "Stock control stays on: this store takes orders. Stop ordering first.",
+  test_window_open: "Ordering was not started: a test window is open. End it first.",
+  already_open: "The store is open already.",
   taager_offers_not_confirmed: "Ordering was not started: Taager's offers in this store are not confirmed by a test order yet. Tell Claude.",
 };
 /** What the page already knows would stop the start, as short steps. The database decides, with its own locks and more of them; this only says it before the press. */
@@ -21,7 +24,7 @@ export function orderingLocks(home: OwnerHome, stockOn: boolean | undefined): st
   return [...(home.visible ? [] : ["show the store"]), ...(linkBroken(home) ? ["link the store in Taager again"] : []), ...(stockOn === false ? ["switch on stock control"] : [])];
 }
 /** Why ordering was not switched, in plain words; null when the failure is another one. */
-export const orderingRefused = (e: unknown): string | null => isNotReady(e) ? `Nothing was changed. ${NOT_READY}.` : e instanceof OwnerPageError ? REFUSED[e.message.split(":")[0]!] ?? null : null;
+export const orderingRefused = (e: unknown): string | null => isNotReady(e) ? `Nothing was changed. ${NOT_READY}.` : e instanceof OwnerPageError ? gateRefusal(e.message) ?? REFUSED[e.message.split(":")[0]!] ?? null : null;
 
 /** E-mail me when an order is held or does not reach Taager. Off until the owner types an address and switches it on. */
 export function OwnerAlert({ pages }: { pages: OwnerPages }) {

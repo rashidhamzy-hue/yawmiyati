@@ -4,6 +4,8 @@
 -- from the same phone waits for the owner, two undelivered orders refuse the phone, the result of the back-office
 -- system is recorded, no personal detail has a column to live in, and only the server may call the order functions.
 begin;
+-- This test is about something else than the launch gate (docs/launch-gate-test.sql). Undone at the end, like everything here.
+alter table public.stores disable trigger zz_launch_gate_guard;
 do $$
 declare res jsonb; res2 jsonb; n int; e1 uuid := gen_random_uuid(); e2 uuid := gen_random_uuid(); e3 uuid := gen_random_uuid();
   ph text := repeat('a', 64); ph2 text := repeat('b', 64); bh text := repeat('c', 64);
