@@ -22,7 +22,7 @@ export const HOME_PICKS=8;
  */
 export async function loadPageSeed(market:MarketCode,parts:{
  /** The offers page and a set's page: the products those pages show (never the whole catalogue: 25 Dec 2026, it was 1.3 MB of HTML at 3,200 products). */
- rows?:boolean;counts?:boolean;offers?:boolean;daily?:boolean;home?:boolean;section?:string;page?:number;set?:string;
+ rows?:boolean;counts?:boolean;offers?:boolean;daily?:boolean;/** The page of today's offers: on a day without one it shows pairs, so then their offers and products come along. */pairsWhenEmpty?:boolean;home?:boolean;section?:string;page?:number;set?:string;
  /** The search page: the one page of results for this word (empty: "all products"). */
  search?:{q:string;page:number}}):Promise<PageSeed|null>{
  if(typeof window!=="undefined")return null;
@@ -59,6 +59,9 @@ export async function loadPageSeed(market:MarketCode,parts:{
  if(offers!==NO_OFFERS)seed.offers=offers;
  // Daily offers: a read that worked is passed on even when the day has none (null), so the page does not ask again and nothing arrives late.
  if(daily.ok)seed.daily=daily.data;
+ // Read only on such a day, so on every other day the page is as light as before (30 Dec 2026: the pairs arrived late and
+ // pushed the page down, layout shift 0.23 to 0.45 in four stores).
+ if(parts.pairsWhenEmpty&&daily.ok&&!daily.data){const more=await loadPageSeed(market,{rows:true,offers:true});if(more?.rows&&more.offers){seed.rows=more.rows;seed.offers=more.offers;}}
  // A set page also carries each piece's own page (what it is, its photos, its points): read in parallel, each read bounded.
  const bundle=parts.set&&rows&&offers!==NO_OFFERS?offers.bundles.find(b=>b.slug===parts.set):undefined;
  if(bundle&&rows){
