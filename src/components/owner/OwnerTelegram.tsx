@@ -5,7 +5,7 @@ import { useCallback, useEffect, useState } from "react";
 import { isNotReady, NOT_READY, OwnerPageError, type ChannelCode, type ChannelStatus, type ChannelSwitch, type OwnerPages } from "@/lib/store/owner-pages-client";
 import { STORE_NAME } from "@/lib/store/owner-simple";
 import { OwnerAlert } from "@/components/owner/OwnerSwitches";
-import { SettingCard, type SettingState } from "@/components/owner/SettingCard";
+import { DangerZone, SettingCard, type SettingState } from "@/components/owner/SettingCard";
 
 const at = (iso: string) => new Intl.DateTimeFormat("en-GB", { timeZone: "Asia/Beirut", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }).format(new Date(iso));
 const REFUSED: Record<string, string> = {
@@ -58,6 +58,6 @@ export function OwnerTelegram({ pages }: { pages: OwnerPages }) {
     <OwnerAlert pages={pages} />
     {s && s.log.length > 0 && <details className="mt-2" data-channel-log=""><summary className="flex min-h-11 cursor-pointer items-center">Who decided what ({s.log.length})</summary>
       <ul className="space-y-1">{s.log.map((l, i) => <li key={i}>{at(l.at)}: {l.what}{l.subject ? `, ${l.subject}` : ""}{l.store ? `, ${STORE_NAME[l.store]}` : ""} ({l.via === "rule" ? "the waiting rule" : `${l.you ? "you" : "another owner"}, ${l.via === "telegram" ? "Telegram" : "admin page"}`})</li>)}</ul></details>}
-    {s?.linked && <button disabled={busy} className="btn-outline btn-compact btn-danger mt-2" onClick={() => { if (window.confirm("Disconnect Telegram?\n\nNo more messages arrive there, and the customer message form goes off.")) void act(pages.channelDisconnect, "Disconnected."); }}>Disconnect Telegram</button>}
+    {s?.linked && <DangerZone id="disconnect" title="Disconnect Telegram" says="No more messages arrive there, and the customer message form goes off."><button disabled={busy} className="btn-outline btn-compact btn-danger" onClick={() => { if (window.confirm("Disconnect Telegram?\n\nNo more messages arrive there, and the customer message form goes off.")) void act(pages.channelDisconnect, "Disconnected."); }}>Disconnect Telegram</button></DangerZone>}
   </SettingCard></div>;
 }

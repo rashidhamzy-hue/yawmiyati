@@ -225,7 +225,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     await page.getByText("The store has no e-mail sender yet").waitFor({timeout:5000}).catch(()=>bad(w,name,"the order alert does not say it is off"));
     await page.waitForTimeout(300);
     if(writes.length)bad(w,name,"Cancel still wrote: "+writes.join(","));
-    await page.screenshot({path:path.join(out,`settings-open-${w}.png`),fullPage:true});
+    await picture("settings-open");
    }
    await ctx.close();
   }
