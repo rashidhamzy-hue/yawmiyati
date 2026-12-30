@@ -110,6 +110,7 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     problems: () => rpc<ProblemsNow>("owner_problems", {}),
     /** The launch gate of every store, its cap of orders a day and its test window (docs/handoff/LAUNCH-GATE.md). */
     launch: () => rpc<Gate[]>("owner_launch", {}),
+    stopOrdering: (store: MarketCode | null) => rpc<MarketCode[]>("owner_stop_ordering", { p_store: store }),
     launchCheck: (store: MarketCode) => rpc<unknown>("launch_check_now", { p_store: store }),
     testWindow: (store: MarketCode, minutes: number) => rpc<{ ends_at: string }>("launch_window_open", { p_store: store, p_minutes: minutes }),
     setDayCap: (store: MarketCode, perDay: number) => rpc<number>("owner_day_cap_set", { p_store: store, p_per_day: perDay }),

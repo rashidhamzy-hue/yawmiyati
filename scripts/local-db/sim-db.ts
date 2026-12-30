@@ -25,10 +25,11 @@ export async function openSim(DB: string, max = 4, gate = false) {
   for (let i = 0; ; i++) try { await admin.unsafe(`create database ${DB} template yawmiyati`); break; } catch (e) { if (i > 80) throw e; await Bun.sleep(400); }
   // Compiling plans costs more than running them on a few made-up rows.
   await admin.unsafe(`alter database ${DB} set jit = off`);
+  // On a connection that closes again: a big pool opens all of its own at the first question, and the test may still need one for psql.
+  if (!gate) { const once = new SQL(base + DB, { max: 1 }); await once.unsafe("alter table public.stores disable trigger zz_launch_gate_guard"); await once.end(); }
   // Transactions have connections of their own. On shared ones Bun now and then puts a single statement on a connection whose
   // transaction has just begun, and both wait for ever (29 Dec 2026: "idle in transaction", 3 of 12 runs on GitHub).
   const db = new SQL(base + DB, { max }), whole = await apiSql(base + DB, max), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v) as Promise<Row[]>;
-  if (!gate) await sql("alter table public.stores disable trigger zz_launch_gate_guard");
   // Each function's argument types are asked once: a test calls the same few hundreds of times.
   const known = new Map<string, Promise<{ of: Map<string, string>; set: boolean }>>();
   const shape = (fn: string) => {

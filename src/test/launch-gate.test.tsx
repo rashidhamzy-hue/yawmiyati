@@ -4,6 +4,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { LaunchRow, launchLocks } from "@/components/owner/OwnerLaunch";
 import { heldWhy } from "@/lib/store/held-reasons";
+import { OwnerStop } from "@/components/owner/OwnerStop";
 import type { OwnerPages } from "@/lib/store/owner-pages-client";
 import { CUSTOMER_PAGES, customerPages, type LookDeps } from "../../supabase/functions/_shared/watch/look";
 import { gateName, gateRefusal, gateTodo, type Gate, type GateLine } from "../../supabase/functions/_shared/watch/gate-words";
@@ -43,6 +44,18 @@ describe("the pages a customer may ask for", () => {
     expect(await customerPages(deps(() => { throw new Error("down"); }), "om")).toMatchObject({ ok: false, why: "shipping-returns" });
   });
   it("exist in every store", () => { const topics = fs.readFileSync("src/lib/seo/site.ts", "utf8"); for (const p of CUSTOMER_PAGES) expect(topics).toContain(`"${p}"`); });
+});
+describe("the big stop", () => {
+  const show = (state: Record<string, boolean | null>) => { const stopOrdering = vi.fn(async (m: string | null) => (m ? [m] : ["sa", "ae"])), after = vi.fn(async () => {}); render(<OwnerStop pages={{ stopOrdering } as unknown as OwnerPages} state={state as never} after={after} />); return { stopOrdering, after }; };
+  it("is gone while every store is known to be off, and there when one is open or could not be read", () => {
+    show({ sa: false, ae: false, om: false, eg: false, iq: false }); expect(document.querySelector("[data-big-stop]")).toBeNull(); cleanup();
+    show({ sa: false, ae: false, om: null, eg: false, iq: false }); fireEvent.click(screen.getByText("Stop ordering")); expect([...document.querySelectorAll("[data-stop]")].map((b) => b.getAttribute("data-stop"))).toEqual(["all", "om"]);
+  });
+  it("asks once, then stops one store or all", async () => {
+    const confirm = vi.spyOn(window, "confirm").mockReturnValue(false), { stopOrdering, after } = show({ sa: true, ae: true, om: false, eg: false, iq: false }); fireEvent.click(screen.getByText("Stop ordering"));
+    fireEvent.click(document.querySelector("[data-stop=all]")!); expect(stopOrdering).not.toHaveBeenCalled(); expect(confirm.mock.calls[0]![0]).toMatch(/ALL stores now\?[\s\S]*already open stop too/);
+    confirm.mockReturnValue(true); fireEvent.click(document.querySelector("[data-stop=all]")!); await screen.findByText("Ordering is stopped in Saudi Arabia, UAE."); expect(stopOrdering).toHaveBeenCalledWith(null); expect(after).toHaveBeenCalled(); confirm.mockRestore();
+  });
 });
 describe("one store in Settings", () => {
   const row = (g: Gate) => { const pages = { setDayCap: vi.fn(async () => 12), testWindow: vi.fn(async () => ({ ends_at: "" })), launchCheck: vi.fn(async () => ({})) }, asked: (string | null)[] = [];

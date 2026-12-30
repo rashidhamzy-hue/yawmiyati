@@ -95,6 +95,11 @@ async function onText(d: ChannelDeps, user: number, typed: string): Promise<Out[
     const done = await d.rpc<boolean>("owner_payout_note", { p_user: user, p_store: p.store, p_usd: p.usd });
     return [{ text: done ? `Written down: ${say.usd(p.usd)} from Taager for ${say.store(p.store)}. If that was wrong, type <b>paid ${p.store} ${-p.usd}</b>.` : "That was not saved. Please try again." }];
   }
+  if (alone && word === "stop") {
+    // The big stop: the buttons of the stores that take orders now; each asks once more (docs/handoff/LAUNCH-GATE.md).
+    const s = await d.rpc<{ open: string[]; buttons: say.Buttons | null }>("owner_channel_open", { p_user: user, p_what: "stop" });
+    return [s.open.length ? { text: `<b>Stop ordering</b>\nTaking orders now: ${s.open.map(say.store).join(", ")}. Which one do you want to stop?`, buttons: say.buttons(s.buttons)! } : { text: "No store takes orders now. There is nothing to stop." }];
+  }
   if (alone && word === "stores") return [say.storesMessage(await read(d, user, "stores"))];
   if (alone && word === "stock") return [say.stockMessage(await read(d, user, "stock"), d.now())];
   if (word === "product" && (alone || /^\d+$/.test(rest.join("")))) {

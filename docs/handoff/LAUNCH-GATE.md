@@ -38,3 +38,9 @@ A store starts to take orders only when every line below is green. The database 
 `bun scripts/launch-gate-sim.ts [gate|window|cap|open]`: 21 ways to turn a line red, each refused; the window; 40 orders at the same moment; what each red line does to an open store. `docs/launch-gate-test.sql` (rollback only), `src/test/launch-gate.test.tsx`, `scripts/g1-rehearsal.ts` (both run sheets). Undo: `docs/handoff/undo/launch-gate-undo.sql`.
 
 Other tests that open a store by hand switch the lock off inside their own copy (`disable trigger zz_launch_gate_guard`).
+
+## The big stop
+
+One button on the owner's first page ("Stop ordering": one store or all, asks once) and one word in Telegram (`stop`: buttons for the stores that take orders now, each asks once more). `ordering_stop` switches the store's own switch off, which the order function reads for every order, so it holds from the same second, also for a page that is already open: that shopper is told that the store takes no orders now. A test window ends with it. Orders already placed go on. Starting again is only possible in Settings, past the gate.
+
+Proof: `bun scripts/launch-gate-sim.ts stop` (60 orders in half a second, stopped in the middle: not one after it), `docs/big-stop-test.sql`, `scripts/owner-channel-sim.ts`. Undo: `docs/handoff/undo/big-stop-undo.sql`.
