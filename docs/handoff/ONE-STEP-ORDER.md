@@ -3,7 +3,7 @@
 Branch `claude/upbeat-goldberg-lwxueb`, started from PR 833's branch (`claude/confident-mccarthy-43ysls`). **Merge 833 first.** Nothing was merged,
 deployed, applied to the database or checked live. Status: the page is SOURCE-ONLY (tests and a local shop); the migration is DATABASE-TESTED on a local copy.
 
-**The switch**: `ONE_STEP_ORDER` in `src/lib/store/one-step-order.ts`, one value per store, all `false`. Changing it is a one-line pull request and a
+**The switch**: `ONE_STEP_ORDER` in `src/lib/store/one-step-order.ts`, one value per store: **on in Saudi Arabia and the UAE since 30 December 2026 (owner)**, off in Oman, Egypt and Iraq. Changing it is a one-line pull request and a
 storefront deploy, not a button in `/admin`. It works only where ordering itself is on (or in owner test mode).
 
 **While ordering is closed or paused, the switch changes nothing (corrected 30 Dec 2026).** Before, a store with the switch on and ordering off first showed an
