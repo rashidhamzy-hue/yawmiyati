@@ -41,8 +41,9 @@ async function run(end: "low" | "high") {
     return api.begin(async (tx) => { if (who) await tx.unsafe("select set_config('request.jwt.claim.sub', $1, true)", [who]);
       const r = await tx.unsafe(`select to_jsonb(public.${fn}(${k.map((x, i) => `${x} => $${i + 1}${obj(args[x]) ? "::text::jsonb" : ""}`).join(", ")}))::text as v`, k.map((x) => (obj(args[x]) ? JSON.stringify(args[x]) : args[x])) as Any) as Any[]; return r[0].v === null ? null : JSON.parse(r[0].v); }) as Promise<Any>;
   };
-  const rpc = async (fn: string, args: Record<string, unknown>) => fn === "public_store_offers_live" ? { market: args["p_store"], release: "owner_approved", free_delivery: { threshold_minor: args["p_store"] === "sa" ? 23900 : 900000000 }, bundles: [{ id: SET, slug: "s", price_minor: 12000, ends_at: setEnds, items: [{ listing_id: A, quantity: 1 }, { listing_id: C, quantity: 1 }] }] }
-    : fn === "order_catalog" ? rows().filter((r) => (args["p_listing_ids"] as string[]).includes(r.listing_id)) : call(null, fn, args);
+  const rpc = async (fn: string, args: Record<string, unknown>) => fn === "order_basket" ? { offers: { market: args["p_store"], release: "owner_approved", free_delivery: { threshold_minor: args["p_store"] === "sa" ? 23900 : 900000000 }, bundles: [{ id: SET, slug: "s", price_minor: 12000, ends_at: setEnds, items: [{ listing_id: A, quantity: 1 }, { listing_id: C, quantity: 1 }] }] },
+      catalog: rows().filter((r) => [...args["p_listing_ids"] as string[], ...((args["p_bundle_ids"] as string[]).includes(SET) ? [A, C] : [])].includes(r.listing_id)) }
+    : call(null, fn, args);
   type Site = "up" | "lose_answer" | "down" | "refuses"; let site: Any[] = [], mode: Site = "up", slow = 0, searchDown = false;
   const woo = (async (u: URL, i: Any) => {
     if (i?.method !== "POST") { if (searchDown) throw Error("network"); return Response.json(new URL(u).searchParams.get("page") === "1" ? site : []); }

@@ -137,12 +137,13 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   };
   let rows: CatalogRow[], offers: OrderOffers;
   try {
-    // Always the live computation, never the storefront's prepared copy: this is what she is charged.
-    const rawOffers = await d.rpc("public_store_offers_live", { p_store: market });
-    offers = parseOffers(rawOffers, market);
-    const ids = new Set<string>();
-    for (const l of lines) if (l.kind === "item") ids.add(l.listing_id); else for (const i of offers.bundles.find((b) => b.id === l.bundle_id)?.items ?? []) ids.add(i.listing_id);
-    rows = parseCatalog(await d.rpc("order_catalog", { p_store: market, p_listing_ids: [...ids] }));
+    // Always the live computation, never the storefront's prepared copy: this is what she is charged. One question for this
+    // basket only (order_basket): the whole store took 17 seconds in Saudi Arabia, and she gets 10 (docs/handoff/ORDER-SPEED.md).
+    const pick = (kind: OrderLineIn["kind"]) => [...new Set(lines.flatMap((l) => (l.kind === kind ? [l.kind === "item" ? l.listing_id : l.bundle_id] : [])))];
+    const live = await d.rpc("order_basket", { p_store: market, p_listing_ids: pick("item"), p_bundle_ids: pick("bundle") });
+    if (!rec(live) || !Array.isArray(live.catalog)) throw Error("bad_answer");
+    offers = parseOffers(live.offers, market);
+    rows = parseCatalog(live.catalog);
   } catch { return out(503, { status: "try_again", reason: "unavailable" }); }
 
   const priced = quoteOrder(market, lines, rows, offers, destination);

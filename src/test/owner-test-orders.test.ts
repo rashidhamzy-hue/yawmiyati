@@ -14,8 +14,7 @@ function world(o:{checkout?:boolean;owner?:string|null;gate?:string;ownerFails?:
  const rpc:SubmitDeps["rpc"]=async(fn,a:any)=>{
   calls.push(fn);
   if(fn==="order_checkout_state")return {market:a.p_store,checkout:o.checkout===true};
-  if(fn==="public_store_offers_live")return {market:a.p_store,release:"owner_approved",free_delivery:null,bundles:[]};
-  if(fn==="order_catalog")return rows.filter(r=>a.p_listing_ids.includes(r.listing_id));
+  if(fn==="order_basket")return {offers:{market:a.p_store,release:"owner_approved",free_delivery:null,bundles:[]},catalog:rows.filter(r=>a.p_listing_ids.includes(r.listing_id))};
   if(fn==="public_market_facts")return {};
   if(fn==="order_gate_preview")return {action:o.gate??"allow",reasons:o.gate==="hold"?["invalid_name"]:[],undelivered_90d:0};
   if(fn==="order_test_begin"){

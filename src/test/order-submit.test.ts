@@ -32,8 +32,8 @@ function world(opts:{checkout?:boolean;undelivered?:number;failTimes?:number}={}
  const rpc:SubmitDeps["rpc"]=async(fn,a:any)=>{
   calls.push(fn);
   if(fn==="order_checkout_state")return {market:a.p_store,checkout:opts.checkout!==false};
-  if(fn==="public_store_offers_live")return {...offers,market:a.p_store};
-  if(fn==="order_catalog")return rows.filter(r=>a.p_listing_ids.includes(r.listing_id));
+  if(fn==="order_basket"){const ids=new Set<string>([...a.p_listing_ids,...offers.bundles.filter((b:any)=>a.p_bundle_ids.includes(b.id)).flatMap((b:any)=>b.items.map((i:any)=>i.listing_id))]);
+   return {offers:{...offers,market:a.p_store},catalog:rows.filter(r=>ids.has(r.listing_id))};}
   if(fn==="order_begin"){
    if(opts.checkout===false)throw Error("checkout_off");
    const old=orders.get(a.p_event_id);
@@ -140,10 +140,10 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   expect((await submitOrder(body({lines:[{kind:"item",listing_id:A,quantity:1,price_minor:1}],expected_total_minor:1+2800}),w.deps)).body).toMatchObject({status:"price_changed"}); // a price from the browser is ignored
  });
  it("a direct request cannot order a product that is out of stock or off sale, alone, beside others or inside a set; nothing is written",async()=>{
-  // order_catalog answers only what can be sold now: the glass jar (A) is not in it any more.
+  // order_basket answers only what can be sold now: the glass jar (A) is not in it any more.
   const cases=[[{kind:"item",listing_id:A,quantity:1}],[{kind:"item",listing_id:C,quantity:1},{kind:"item",listing_id:A,quantity:1}],[{kind:"bundle",bundle_id:SET,quantity:1}]];
   for(const lines of cases){
-   const w=world(),live=w.deps.rpc,deps:SubmitDeps={...w.deps,rpc:async(fn,a)=>{const r=await live(fn,a);return fn==="order_catalog"?(r as CatalogRow[]).filter(x=>x.listing_id!==A):r;}};
+   const w=world(),live=w.deps.rpc,deps:SubmitDeps={...w.deps,rpc:async(fn,a)=>{const r=await live(fn,a);return fn==="order_basket"?{...(r as {offers:unknown}),catalog:(r as {catalog:CatalogRow[]}).catalog.filter(x=>x.listing_id!==A)}:r;}};
    const r=await submitOrder(body({lines}),deps);
    expect(r.http).toBe(409);expect(r.body).toMatchObject({status:"unavailable"});
    expect(w.connector.orders).toHaveLength(0);expect(w.orders.size).toBe(0);expect(w.calls).not.toContain("order_begin");
