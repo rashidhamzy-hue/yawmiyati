@@ -41,6 +41,7 @@ const build=(market:MarketCode)=>{
  consentAccept:"أوافق",consentDecline:"أرفض",consentMore:"خيارات",consentLess:"إخفاء",
  notFoundBadge:"404 · الصفحة غير موجودة",notFoundTitle:"هذه الصفحة غير موجودة",notFoundBody:"ربما تغيّر الرابط أو لم تعد الصفحة متاحة. عد إلى الرئيسية أو تصفّح الأقسام.",notFoundBodySite:"ربما تغيّر الرابط أو لم تعد الصفحة متاحة. اختر متجر بلدك لتبدأ التسوّق.",
  notFoundHome:"العودة إلى الرئيسية",
+ oldPhoneTitle:"هذا الهاتف أو المتصفّح أقدم من أن يعرض المتجر",oldPhoneBody:"حدّث نظام الهاتف أو تطبيق المتصفّح ثم افتح المتجر مرة أخرى.",oldPhoneOther:"أو افتح الرابط نفسه من هاتف أو حاسوب أحدث. لم يُرسل أي طلب من هذه الصفحة.",
  errorTitle:"حدث خطأ غير متوقع",errorBody:"تعذّر عرض الصفحة الآن. حاول مرة أخرى أو عد إلى الرئيسية.",errorRetry:"إعادة المحاولة",errorHome:`العودة إلى ${B}`,
  formTitle:"بيانات التوصيل",formCod:"الدفع نقدًا عند الاستلام",formCall:"نتصل بك لتأكيد الطلب قبل الشحن",formNoCard:"لا حاجة إلى بطاقة أو حساب",
  formName:"الاسم الكامل",formPhone:"رقم "+phone,formCity:"المدينة",formAddress:"العنوان بالتفصيل",formAddressHint:"الحي، الشارع، رقم المبنى أو أقرب معلم",formNote:"ملاحظة لمندوب التوصيل (اختيارية)",

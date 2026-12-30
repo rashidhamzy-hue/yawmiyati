@@ -5,10 +5,10 @@
  * Works on the response stream: nothing is buffered beyond a few characters.
  */
 export const INLINE_STYLE_MARK = "data-ym-css";
-export function inlineStylesheet(response: Response, css: string): Response {
+export function inlineStylesheet(response: Response, css: string, after = ""): Response {
   const type = response.headers.get("content-type") ?? "";
   if (!css || !response.body || !type.includes("text/html")) return response;
-  const tag = `<style ${INLINE_STYLE_MARK}="">${css.replace(/<\/style/gi, "<\\/style")}</style>`;
+  const tag = `<style ${INLINE_STYLE_MARK}="">${css.replace(/<\/style/gi, "<\\/style")}</style>${after}`;
   // Works on bytes, never decoded text: "</head>" is plain ASCII, and decoding would drop the first bytes of an Arabic
   // letter that ends a chunk once the tag is found (the page then showed "�" in place of a letter).
   const tagBytes = new TextEncoder().encode(tag), mark = new TextEncoder().encode("</head>");

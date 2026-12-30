@@ -47,6 +47,8 @@ jobs:
       # Right to left: logical classes only (ms-/me-, start-/end-), no physical CSS side, no right-pointing "forward" arrow.
       - run: node scripts/check-rtl.mjs --check
       - run: bun run build
+      # Every phone we support can read what is shipped (docs/handoff/OLD-PHONES.md): no browser function newer than the line without another way.
+      - run: node scripts/check-old-phones.mjs
       # The default build must ship no storefront offer fixtures.
       - run: node scripts/check-offer-fixture-isolation.mjs --build .output
       - run: bun run test

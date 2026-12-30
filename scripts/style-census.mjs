@@ -35,7 +35,8 @@ function files(dir, out = []) {
   return out;
 }
 // Stands alone on purpose: the 500 page is served when the app (and its stylesheet) has failed, so it carries its own CSS.
-const STANDALONE = [path.join("src", "lib", "error-page.ts")];
+// old-phones.ts writes the stylesheet again for phones that cannot read oklch: it turns our tokens into rgb(), it chooses no colour.
+const STANDALONE = [path.join("src", "lib", "error-page.ts"), path.join("src", "lib", "old-phones.ts")];
 const shipped = (file) => !STANDALONE.some((name) => file.endsWith(name));
 // Comments blanked out, character for character, so line numbers hold. `//` counts only after a space or punctuation
 // (never the one in https://).

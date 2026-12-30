@@ -20,11 +20,15 @@ import { countrySlotCss, handleVisitorCountry, rootRedirect } from "./lib/store/
 import { deferHydration } from "./lib/defer-hydration";
 import { mediaBucket, type MediaContext } from "./lib/store/media-store";
 import { inlineStylesheet } from "./lib/inline-css";
+import { cssMark, handleOldPhone, oldPhoneScript } from "./lib/old-phones";
 import { edgeCatalog, edgePublicRequest, handlePublicRead, publicReadBroke } from "./lib/store/public-edge.server";
 import { handleHealth } from "./lib/health.server";
 import { setSsrCatalogReader, setSsrPublicRequest, setSsrSeedRequest } from "./lib/store/ssr-public-request";
 // The built stylesheet as text, for the server only (it never reaches the browser bundle).
 import storefrontCss from "./styles.css?inline";
+
+/** Runs first in every page, right after the stylesheet: old phones (old-phones.ts). */
+const OLD_PHONES = `<script data-ym-old="">${oldPhoneScript(cssMark(storefrontCss))}</script>`;
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -133,6 +137,8 @@ const handler = {
     // The uptime monitor's address: before every other rule, no robot check (health.server.ts).
     const health = await handleHealth(request, () => edgePublicRequest(env, { ctx }), undefined, ctx);
     if (health) return health;
+    const old = handleOldPhone(request, storefrontCss);
+    if (old) return old;
     const proxyTarget = posthogProxyTarget(new URL(request.url));
     if (proxyTarget) {
       try { return await proxyPosthog(request, proxyTarget); }
@@ -182,7 +188,7 @@ const handler = {
       const response = await handler.fetch(request, env, ctx);
       // Page code starts after the first paint (defer-hydration.ts); the stylesheet is written in after that step.
       const page = await goneForGood(request, await normalizeCatastrophicSsrResponse(response));
-      return withRobotsHeader(inlineStylesheet(import.meta.env.DEV ? page : deferHydration(page), import.meta.env.DEV ? "" : storefrontCss + countrySlotCss(request)), robotsHeader);
+      return withRobotsHeader(inlineStylesheet(import.meta.env.DEV ? page : deferHydration(page), import.meta.env.DEV ? "" : storefrontCss + countrySlotCss(request), OLD_PHONES), robotsHeader);
     } catch (error) {
       console.error(error);
       Sentry.captureException(error, { tags: { boundary: "worker_fetch" } });
