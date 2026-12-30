@@ -42,3 +42,23 @@ export async function sendDue(d: SendDueDeps): Promise<SendDueResult> {
   }));
   return sum;
 }
+
+// ---- the signed-in owner, in /admin ----------------------------------------------------------------------------------------------------
+export type OwnerAsk = { action?: unknown; store?: unknown; order?: unknown };
+export type NotSentPerson = { store: string; order: string; name: string | null; phone: string | null };
+/**
+ * "names": the name and phone of the orders that are not sent yet, opened for this one answer. "try" and "stop": one order now. `asOwner` asks the
+ * database with the owner's own session, so the database decides who may do it and writes it down. null = not a question we know.
+ */
+export async function ownerNotSent(d: SendDueDeps & { asOwner: Rpc }, ask: OwnerAsk): Promise<{ people: NotSentPerson[] } | { result: HandedOver | "skipped" | "gone" } | null> {
+  if (ask.action === "names") {
+    const list = await d.asOwner("owner_order_boxes", {});
+    return { people: await Promise.all((Array.isArray(list) ? list : []).filter(rec).map(async (r) => {
+      const who = { store: String(r["store"]), order: String(r["order"]) };
+      return openOrderCopy(String(r["box"]), who.store, String(r["event_id"]), d.keys).then((c) => ({ ...who, name: c.name, phone: "+" + c.phone }), () => ({ ...who, name: null, phone: null }));
+    })) };
+  }
+  if ((ask.action !== "try" && ask.action !== "stop") || typeof ask.store !== "string" || typeof ask.order !== "string" || !/^[A-Z]{2}-\d{7}$/.test(ask.order)) return null;
+  if (await d.asOwner("owner_order_send_now", { p_store: ask.store, p_order_number: ask.order, p_stop: ask.action === "stop" }) !== true) return { result: "gone" };
+  return { result: await sendAgain(d, ask.store, ask.order) };
+}

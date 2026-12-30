@@ -7,6 +7,7 @@ import type { MarketCode } from "@/lib/store/markets";
 import { ownerPagesClient } from "@/lib/store/owner-pages-client";
 import { card, copyText, heading, Part, useAct } from "@/components/owner/owner-parts";
 import { DeskFigures, useDesk } from "@/components/owner/OwnerDesk";
+import { OwnerNotSent } from "@/components/owner/OwnerNotSent";
 import { InSync } from "@/components/owner/OwnerSync";
 import { TaagerImport } from "@/components/owner/TaagerImport";
 import { useStoreReads } from "@/components/owner/useStoreReads";
@@ -73,6 +74,8 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       </p>}
       {note && <p role="status" className="mt-1 text-sm font-semibold">{note}</p>}
     </section></Part>
+
+    <Part><OwnerNotSent pages={pages} /></Part>
 
     <Part><section aria-labelledby="today-h" className={card} data-today="">
       <h2 id="today-h" className={heading}>Today</h2>

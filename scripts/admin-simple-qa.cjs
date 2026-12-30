@@ -37,7 +37,11 @@ const skus=n=>Array.from({length:n},(_,i)=>"QA"+String(i).padStart(4,"0"));
 const stockStore=(store,x={})=>({store,on:false,note:false,taken:"shipped",proven:false,read_at:null,closed:0,low:0,products:[],unfilled:[],...x});
 const RUSH=STORES.map(x=>x!=="sa"?stockStore(x):stockStore(x,{on:true,closed:4,low:12,read_at:iso(-2*H),products:[{slug:"a",title:"منظم أدراج تجريبي للمطبخ بثلاث طبقات",step:"low",today:84,fast:true,pieces_left:16,locked:null},{slug:"b",title:"مصباح تجريبي",step:"normal",today:3,fast:false,pieces_left:140,locked:200}],
  unfilled:[{store:"sa",order:"SA-1000042",at:iso(-H),close:true,products:["علبة تخزين تجريبية"],similar:{slug:"box-2",title:"علبة تخزين تجريبية أخرى"}}]}));
+// Orders the order site has not confirmed (30 Dec 2026, docs/handoff/ORDER-NEVER-LOST.md). Invented.
+const NOT_SENT=[{store:"sa",order:"SA-1000007",at:iso(-146*H),ends_at:iso(22.5*H),next_at:iso(H/2),tries:140,why:"unknown: connector_503",usd:61.2,items:[{title:"علبة تخزين تجريبية كبيرة مع غطاء",quantity:3}],stopping:false},
+ {store:"eg",order:"EG-1000031",at:iso(-3*H),ends_at:iso(165*H),next_at:iso(H/3),tries:5,why:"connector_503",usd:18.4,items:[{title:"منتج تجريبي للمطبخ",quantity:1},{title:"منتج تجريبي ثانٍ",quantity:2}],stopping:false}];
 const STATES={
+ "orders-not-sent":{home:m=>home(m,{checkout:m==="sa"||m==="eg"}),not_sent:NOT_SENT,orders:{eg:report("eg",totals(9,7,5,3,0,0,8)),sa:report("sa",totals(12,10,8,5,1,0,31))}},
  "stock-rush":{home:m=>home(m),stock:RUSH},
  "nothing-to-do":{home:m=>home(m)},
  "sync-due":{home:m=>home(m,{sync:{last_sync_at:iso(-52*H),max_age_hours:72,hours_left:m==="om"?31:20,products:4000}})},
@@ -65,6 +69,8 @@ function answer(state,writes){
   }
   if(url.pathname==="/functions/v1/yawmiyati-owner")return route.fulfill({json:{sender:false}});
   const fn=(/\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(url.pathname)||[])[1],m=body.p_store;
+  if(fn==="owner_orders_waiting")return route.fulfill({json:state.not_sent||[]});
+  if(url.pathname.endsWith("/yawmiyati-order-send"))return route.fulfill({json:{people:[{store:"sa",order:"SA-1000007",name:"اسم تجريبي",phone:"+966500000000"},{store:"eg",order:"EG-1000031",name:"اسم تجريبي ثانٍ",phone:"+201000000000"}]}});
   if(fn==="owner_stock_block")return route.fulfill({json:state.stock||settings(fn,!!state.on)});
   if(fn==="owner_sync_state")return route.fulfill({json:state.desk?STORES.map(x=>({store:x,at:iso(-2*H),ok:true,open:true,shown:shown[x],why:{},resting:{}})):null});
   if(fn==="owner_desk")return state.home("sa")?route.fulfill({json:state.desk||desk()}):route.fulfill({status:500,json:{message:"timeout"}});
@@ -117,6 +123,15 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    await page.locator("[data-owner-simple]").waitFor({timeout:20000});
    await page.getByText("Reading…").first().waitFor({state:"detached",timeout:20000}).catch(()=>{});
    await page.getByRole("button",{name:"Refresh"}).or(page.getByRole("button",{name:"Try again"})).first().waitFor({timeout:20000});
+   }
+   if(state.not_sent){
+    const block=page.locator("[data-not-sent]");if(/\+966|\+20/.test(await block.innerText()))bad(w,name,"a phone is shown before the owner asks");
+    await page.locator("[data-show-people]").click();await page.getByText("+966500000000").waitFor({timeout:5000}).catch(()=>bad(w,name,"no phone after the press"));
+    const said=await block.innerText();for(const need of ["Orders not sent yet","SA-1000007","Name and phone are deleted in 22 hours. Call now.","Kept for 6 more days.","Try now","Stop this order"])if(!said.includes(need))bad(w,name,'the block does not say "'+need+'"');
+    const wide=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(wide>1)bad(w,name,"scrolls sideways by "+wide+"px");
+    const small=await block.locator("button").evaluateAll(b=>b.filter(x=>x.getBoundingClientRect().height<36).length);if(small)bad(w,name,small+" buttons are too small to tap");
+    if(writes.length||errors.length)bad(w,name,"wrote or failed: "+[...writes,...errors].join(", "));
+    await block.screenshot({path:path.join(out,`${name}-${w}.png`)});await ctx.close();continue;
    }
    const text=state.stock?"":await page.locator("[data-owner-simple]").innerText();
    if(state.stock){
