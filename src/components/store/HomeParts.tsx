@@ -1,3 +1,4 @@
+import {ramadanLook,ramadanWords} from "@/lib/store/ramadan-look";
 import type {ReactNode} from "react";
 import {ChevronDown,Plus,Search} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
@@ -5,7 +6,7 @@ import {BRAND} from "../../../supabase/functions/_shared/brand";
 import {marketExperience} from "@/lib/store/market-experience";
 import {pageCopy} from "@/lib/store/page-copy";
 import {shopCopy} from "@/lib/store/shop-copy";
-import {PROMISE_PLACES} from "@/lib/store/picture-places";
+import {HOME_HERO_SIZES,PROMISE_PLACES} from "@/lib/store/picture-places";
 import {sectionTileImage,type StoreSection} from "@/lib/store/sections";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
 import {useStoreOffers} from "@/lib/store/store-offers";
@@ -30,12 +31,14 @@ export function GuideSays({children,className=""}:{children:ReactNode;className?
  */
 export function HomeHero({market}:{market:MarketCode}){
  const x=marketExperience[market],pc=pageCopy(market);
- return <section id="store-hero" aria-label={pc.homeIntro} data-home-hero="" className="ym-hero relative isolate mx-3 mt-2.5 grid sm:mx-6 sm:mt-4 sm:min-h-[340px] sm:content-center sm:overflow-hidden sm:rounded-media sm:px-8 sm:py-8 sm:ring-1 sm:ring-border lg:mx-auto lg:min-h-[420px] lg:w-[calc(100%-4rem)] lg:max-w-7xl lg:px-12">
+ // Ramadan and Eid al-Fitr (ramadan-look.ts, off): the souq at night, her Ramadan pose and greeting. Everything else is as on any day.
+ const season=ramadanLook(market)?ramadanWords(market):null;
+ return <section id="store-hero" aria-label={pc.homeIntro} data-home-hero={season?"ramadan":""} className="ym-hero relative isolate mx-3 mt-2.5 grid sm:mx-6 sm:mt-4 sm:min-h-[340px] sm:content-center sm:overflow-hidden sm:rounded-media sm:px-8 sm:py-8 sm:ring-1 sm:ring-border lg:mx-auto lg:min-h-[420px] lg:w-[calc(100%-4rem)] lg:max-w-7xl lg:px-12">
   <div className="relative col-start-1 row-start-1 h-44 overflow-hidden rounded-media bg-surface sm:absolute sm:inset-0 sm:-z-10 sm:col-start-auto sm:row-start-auto sm:h-auto sm:rounded-none" data-hero-scene="">
-   <PlacePicture id="home-hero" sizes="100vw" first className="ym-hero-picture absolute inset-0 h-full w-full object-cover"/>
-   <PlacePicture id="guide-waving" sizes="(max-width: 639px) 160px, 240px" first className="ym-hero-guide absolute max-w-none"/>
+   <PlacePicture id={season?"home-hero-ramadan":"home-hero"} sizes={HOME_HERO_SIZES} first className="ym-hero-picture absolute inset-0 h-full w-full object-cover"/>
+   <PlacePicture id={season?"guide-ramadan":"guide-waving"} sizes="(max-width: 639px) 160px, 240px" first className="ym-hero-guide absolute max-w-none"/>
   </div>
-  <GuideSays className="z-10 col-start-1 row-start-1 m-3 max-w-[56%] self-start justify-self-start sm:m-0 sm:mb-4 sm:max-w-[19rem] lg:max-w-[30rem]">{pc.guideHello(BRAND.guideName)}</GuideSays>
+  <GuideSays className="z-10 col-start-1 row-start-1 m-3 max-w-[56%] self-start justify-self-start sm:m-0 sm:mb-4 sm:max-w-[19rem] lg:max-w-[30rem]">{season?pc.guideSeason[season](BRAND.guideName):pc.guideHello(BRAND.guideName)}</GuideSays>
   <div className="col-start-1 row-start-2 pt-3 sm:max-w-[19rem] sm:pt-0 lg:max-w-[30rem]">
    <h1 className="ym-display text-heading lg:text-5xl lg:leading-tight">{x.heroStart}<br/><span className="text-success">{x.heroAccent}</span></h1>
    <p className="mt-2 hidden max-w-md text-base leading-7 text-foreground lg:block">{x.heroDescription}</p>

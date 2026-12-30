@@ -1,3 +1,4 @@
+import {saysSaving} from "@/lib/store/pair-reason";
 import {AmountOff} from "./AmountOff";
 import {deliveredOn,deliveredTotals,formatShown} from "@/lib/store/delivered-prices";
 import {CatalogUnavailable} from "./CatalogUnavailable";
@@ -183,7 +184,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
  const total=sums?BigInt(sums.total_minor):priced.subtotal+BigInt(fee);
  const server=order.quoteFor(cart.lines,total),shownTotal=server?BigInt(server.total_minor):total;
  // What the deals saved, already inside the line prices: under the total when the rows above are a sum to follow.
- const saved=priced.saving>0n&&<div className="flex justify-between gap-3 text-sale"><dt className="flex items-center gap-1.5"><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.youSave}</dt><dd className="font-semibold tabular-nums">{formatSaving(priced.saving,market)}</dd></div>;
+ const saved=priced.saving>0n&&saysSaving(market)&&<div className="flex justify-between gap-3 text-sale"><dt className="flex items-center gap-1.5"><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.youSave}</dt><dd className="font-semibold tabular-nums">{formatSaving(priced.saving,market)}</dd></div>;
  const inCartRows=priced.lines.flatMap(p=>p.row?[p.row]:[]);
  // The suggestions are chosen for the distance to free delivery the rows were asked with (the same answer the Worker
  // chose from the whole catalogue); a new distance asks again, and these stay until that answer is in.
@@ -223,7 +224,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
    <div className="min-w-0 flex-1">
     {p.line.kind==="bundle"&&<span className="ym-chip ym-chip-ink mb-1">{copy.setChip}</span>}
     <p className={(p.bundle?"line-clamp-4":"line-clamp-2")+" text-sm font-medium leading-6"}>{title(p)}</p>
-    {!p.available?<p className="mt-1 text-xs font-semibold text-destructive">{copy.unavailable}</p>:<p className="mt-0.5 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-body" data-line-price="">{formatShown(p.total,market)}</span>{p.saving>0n&&<span className="text-xs font-medium text-sale">{copy.save(formatSaving(p.saving,market))}</span>}</p>}
+    {!p.available?<p className="mt-1 text-xs font-semibold text-destructive">{copy.unavailable}</p>:<p className="mt-0.5 flex flex-wrap items-baseline gap-x-2"><span className="ym-price text-body" data-line-price="">{formatShown(p.total,market)}</span>{p.saving>0n&&saysSaving(market)&&<span className="text-xs font-medium text-sale">{copy.save(formatSaving(p.saving,market))}</span>}</p>}
     <div className="mt-2 flex items-center justify-between gap-2">
      {type==="cart"&&p.available?<div className="inline-flex items-center rounded-full border border-border" role="group" aria-label={copy.chooseQuantity}>
       <button type="button" className="btn-icon" aria-label={p.line.quantity===1?copy.remove:copy.decrease} onClick={()=>setLineQuantity(market,id,p.line.quantity-1)}>{p.line.quantity===1?<Trash2 className="h-4 w-4" aria-hidden="true"/>:<Minus className="h-4 w-4" aria-hidden="true"/>}</button>
@@ -233,7 +234,7 @@ export function ShopCartPage({market,type}:{market:MarketCode;type:"cart"|"check
      {(type==="cart"&&!p.available)&&<button type="button" className="btn-quiet" onClick={()=>setLineQuantity(market,id,0)}>{copy.remove}</button>}
     </div>
     {p.available&&p.line.quantity>most&&<p className="mt-2 text-xs font-semibold leading-6 text-destructive" data-line-limit="">{copy.lineLimit(most)}</p>}
-    {type==="cart"&&p.available&&p.nextSaving>0n&&p.line.quantity<most&&<button type="button" onClick={()=>setLineQuantity(market,id,p.line.quantity+1)} className="btn-quiet mt-2 gap-1.5 bg-gold-soft px-3 text-xs text-gold-foreground hover:bg-gold/40" data-quantity-nudge=""><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.addSecond(formatSaving(p.nextSaving,market))}</button>}
+    {type==="cart"&&p.available&&p.nextSaving>0n&&p.line.quantity<most&&saysSaving(market)&&<button type="button" onClick={()=>setLineQuantity(market,id,p.line.quantity+1)} className="btn-quiet mt-2 gap-1.5 bg-gold-soft px-3 text-xs text-gold-foreground hover:bg-gold/40" data-quantity-nudge=""><Tag className="h-3.5 w-3.5" aria-hidden="true"/>{copy.addSecond(formatSaving(p.nextSaving,market))}</button>}
    </div>
   </li>;})}</ul>;
 

@@ -188,7 +188,8 @@
 @utility btn-outline {
   display: inline-flex; align-items: center; justify-content: center; gap: .5rem;
   min-height: 48px; padding: 0 1.5rem; border-radius: var(--r-pill); font-weight: 700;
-  border: 1.5px solid color-mix(in oklab, var(--foreground) 28%, transparent); color: var(--foreground); background: var(--card); transition: background-color .2s, border-color .2s;
+  border: 1.5px solid color-mix(in oklab, var(--foreground) 28%, transparent); color: var(--foreground); background: var(--card); transition: background-color .2s, border-color .2s, transform .2s;
+  &:active { transform: scale(.98); }
   &:hover { background: var(--surface); border-color: var(--foreground); }
   &:disabled { opacity: .5; }
 }

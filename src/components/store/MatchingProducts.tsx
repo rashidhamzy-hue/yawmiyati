@@ -25,3 +25,12 @@ export default function MatchingProducts({market,detail}:{market:MarketCode;deta
   <ul className="grid gap-2">{pairs.map(({p,reason})=><PairRow key={p.bundle.id} pair={p} market={market} source="product_pair" reason={pc.pairReasons[reason]}/>)}</ul>
  </section>;
 }
+
+/**
+ * «بقيت قطع قليلة»: only where the store's own count says so (stock control: `low` in the store's offers). No count, or stock
+ * control off, and nothing is said. It stands under the order button, where it moves nothing above it.
+ */
+export function FewLeft({market,listing}:{market:MarketCode;listing:string}){
+ const offers=useStoreOffers(market);
+ return nearlyOut(offers,listing)?<p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-gold-soft px-3 py-1 text-xs font-semibold text-gold-foreground" data-few-left="" role="note">{shopCopy(market).fewLeft}</p>:null;
+}

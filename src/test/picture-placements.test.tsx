@@ -114,8 +114,8 @@ describe("who gets the first row",()=>{
  });
  it("a section without its own photograph: its first tiles are the page's largest picture; with one, tiles wait for the banner",()=>{
   const grid=src("components/store/ApprovedCategoryProductGrid.tsx");
-  expect(grid).toContain("{...(ownPhoto?{}:{eager:i<FIRST_ROW_TILES,lead:i<2})}");
-  expect(grid).toContain("const ownPhoto=SECTION_OWN_PHOTO.has(slug);");
+  // 30 Dec 2026: the section page opens with a low band, so the first tiles are always its largest pictures.
+  expect(grid).toContain("eager={i<FIRST_ROW_TILES} lead={i<2}");
  });
  it("the day's offers: the row asks at a rail card's width, the wide card at its thumbnail's, the page grid at a tile's",()=>{
   const daily=src("components/store/DailyOffers.tsx");

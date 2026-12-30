@@ -41,7 +41,9 @@ const shared={
  /** Under the first page of a section (30 Dec 2026): what it holds and what to look at before choosing. Facts any product page can be checked against; no promise, no price. */
  orderStepsTitle:"كيف تطلب؟",orderHowTo:[["اختر منتجك","واكتب اسمك وهاتفك وعنوانك."],["اتصال لتأكيد طلبك","قبل الشحن، على الرقم الذي كتبته."],["التوصيل إلى عنوانك","يصلك الطلب حيث أنت."],["ادفع عند الاستلام","نقدًا، حين يصلك الطلب."]] as const,
  // The guide: the woman in the store's pictures. She speaks in the first person, is an automatic helper and says so; `guideName` (brand.ts) is empty until she has a name.
- guideHello:(name:string)=>"أهلًا بك! أنا "+(name?name+"، ":"")+"مساعدتك الذكية، أدلّك على ما تحتاجه",guideTip:"نصيحتي لك", // The four promises of the home page, in the owner's order (30 Dec 2026). Each line says only what the store does today.
+ guideHello:(name:string)=>"أهلًا بك! أنا "+(name?name+"، ":"")+"مساعدتك الذكية، أدلّك على ما تحتاجه",guideTip:"نصيحتي لك",
+ // Her greeting in Ramadan and on Eid al-Fitr (ramadan-look.ts, off). No price and no offer is promised in it.
+ guideSeason:{ramadan:(name:string)=>"رمضان كريم! أنا "+(name?name+"، ":"")+"مساعدتك الذكية، أدلّك على ما تحتاجه",eid:(name:string)=>"عيد مبارك! أنا "+(name?name+"، ":"")+"مساعدتك الذكية، أدلّك على ما تحتاجه"}, // The four promises of the home page, in the owner's order (30 Dec 2026). Each line says only what the store does today.
  promisesTitle:"ما نعدك به",promises:[["أسعار تتحدّث كل يوم","نراجع أسعارنا كل ليلة."],["عروض جديدة كل يوم","تجدها في صفحة العروض."],["ادفع عند الاستلام","نقدًا، بعد اتصال لتأكيد طلبك قبل الشحن."],["اسأل أي وقت","مساعدة آلية تجيب من معلومات المتجر."]] as const,
  // Two products that belong together: why (pair-reason.ts), and what both cost.
  pairsTitle:"منتجان يكمّل أحدهما الآخر",pairBoth:"المنتجان معًا",pairWith:"يكمّل هذا المنتج",

@@ -222,7 +222,7 @@ export function StoreSetPage({market,slug}:{market:MarketCode;slug:string}){
   <div className="mx-auto max-w-6xl px-4 pb-16 pt-3 sm:px-6 lg:px-8" data-set-page="">
    <Crumbs market={market} crumbs={set?[{label:copy.offersNav,href:"/"+market+"/offers"},{label:set.bundle.title}]:[{label:copy.offersNav,href:"/"+market+"/offers"}]}/>
    {catalog.state==="loading"?<div className="grid gap-6 lg:grid-cols-2" aria-busy="true"><div className="ym-skeleton aspect-square"/><div className="space-y-3"><div className="ym-skeleton h-8 w-3/4"/><div className="ym-skeleton h-6 w-1/3"/><div className="ym-skeleton h-14"/></div></div>
-   :!set?<EmptyState level="h1" title={copy.setNotFoundTitle} data-set-not-found=""><a href={"/"+market+"/offers"} className="btn-outline">{copy.offersNav}</a></EmptyState>
+   :!set?<EmptyState level="h1" picture="guide-sorry" title={copy.setNotFoundTitle} data-set-not-found=""><a href={"/"+market+"/offers"} className="btn-outline">{copy.offersNav}</a></EmptyState>
    :<article dir="rtl" className="space-y-12">
      {ld&&<script type="application/ld+json" dangerouslySetInnerHTML={{__html:serializeJsonLd(graph(ld,breadcrumbNode(market,[{name:copy.offersNav,suffix:"/offers"},{name:set!.bundle.title,suffix:"/set/"+set!.bundle.slug}])))}}/>}
      <div className="grid gap-6 lg:grid-cols-2 lg:gap-12">

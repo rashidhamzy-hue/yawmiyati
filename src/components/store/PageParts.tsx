@@ -90,7 +90,8 @@ export const sentencesOf=sentences;
 export function EmptyState({title,body,children,level="h2",status=true,picture,className="",...rest}:{title:ReactNode;body?:ReactNode;children?:ReactNode;level?:"h1"|"h2";status?:boolean;/** The place of a picture above the heading; nothing is drawn while it has none. */picture?:PictureId;className?:string}&Record<`data-${string}`,string>){
  const Heading=level;
  return <div className={"ym-card mx-auto max-w-2xl px-5 py-10 text-center sm:py-12 "+className} {...(status?{role:"status" as const}:{})} {...rest}>
-  {picture&&<PlacePicture id={picture} sizes="240px" className="mx-auto mb-5 h-36 w-auto max-w-full object-contain sm:h-44"/>}
+  {/* The guide stands whole above the words; the one picture that is a scene (not found) lies wide. */}
+  {picture&&<PlacePicture id={picture} sizes={picture==="not-found"?"(max-width: 639px) 90vw, 420px":"120px"} className={picture==="not-found"?"mx-auto mb-5 aspect-[4/3] w-full max-w-sm rounded-card object-cover":"mx-auto mb-4 h-52 w-auto max-w-full object-contain sm:h-60"}/>}
   <Heading className={level==="h1"?"ym-h2":"ym-h3"}>{title}</Heading>
   {body&&<p className="ym-body mx-auto mt-2 max-w-md">{body}</p>}
   {children&&<div className="mt-6 flex flex-wrap items-center justify-center gap-3">{children}</div>}

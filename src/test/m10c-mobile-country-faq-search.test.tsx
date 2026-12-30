@@ -59,7 +59,7 @@ describe("M10C mobile storefront details",()=>{
  });
  it.each(["sa","ae","om","eg","iq"] as const)("%s category and checkout use customer language, not database architecture",market=>{
   const category=render(<StoreCategoryPage market={market} slug="kitchen"/>);
-  const expectedHeading="اكتشف ما يناسب يومك"; // the same sentence in every market
+  const expectedHeading="أقسام أخرى"; // the same words in every market (30 Dec 2026: the other sections as tiles, under one plain heading)
   expect(category.container.textContent).toContain(expectedHeading);
   expect(category.container.querySelector("h1")?.textContent).toBe("المطبخ والقهوة");
   expect(category.container.textContent).not.toMatch(/لا يدّعي تصنيف|معلومات معتمدة/);

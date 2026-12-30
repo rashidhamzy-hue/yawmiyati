@@ -26,6 +26,8 @@ export const pictureSrcSet=(file:PictureFile,type:"avif"|"webp")=>file.widths.ma
 /** The file for a browser that reads no srcset. */
 export const pictureSrc=(file:PictureFile)=>`/pictures/${file.name}-${file.widths.find(w=>w>=640)??file.widths.at(-1)}.webp`;
 /** The first big picture, announced in <head>. A browser without AVIF skips these by their type. Null: nothing placed. */
+/** The souq behind the home page's greeting. On a phone it is a low band cut from a tall picture, so a file narrower than the screen is sharp enough. */
+export const HOME_HERO_SIZES="(max-width: 639px) 60vw, 100vw";
 export function picturePreload(id:PictureId,sizes:string){
  const p=placedPicture(id);
  if(!p)return null;

@@ -14,7 +14,8 @@ import {setSsrCatalogReader} from "@/lib/store/ssr-public-request";
  * and the footer down on screen: layout shift 0.23 to 0.45 in four stores.
  */
 const read=(n:string)=>readFileSync(join(process.cwd(),"scripts/local-shop/fixtures",n),"utf8");
-const rowsOf=(m:MarketCode)=>JSON.parse(read(`public_catalog.${m}.0.json`)) as PublicListing[];
+// 30 Dec 2026: two products together are drawn only with a reason a shopper would name (pair-reason.ts): here a tent and its lamp.
+const rowsOf=(m:MarketCode)=>(JSON.parse(read(`public_catalog.${m}.0.json`)) as PublicListing[]).map((r,i,all)=>{const n=all.slice(0,i+1).filter(x=>x.kind!=="bundle").length;return r.kind==="bundle"||n>2?r:{...r,title:n===1?"خيمة رحلات لأربعة أشخاص":"مصباح تخييم قابل للشحن"};});
 /** Two released products of the store, sold together for a little less. */
 const pairOffers=(m:MarketCode)=>{const [a,b]=rowsOf(m).filter(r=>r.kind!=="bundle"),sum=Number(a!.price_minor)+Number(b!.price_minor);
  return JSON.stringify({release:"owner_approved",market:m,bundles:[{id:"b1",slug:"pair-1",title:"قطعتان معًا",price_minor:Math.floor(sum*0.9/100)*100,items:[{listing_id:a!.listing_id,quantity:1},{listing_id:b!.listing_id,quantity:1}]}],free_delivery:null});};

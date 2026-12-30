@@ -81,7 +81,7 @@ const build=(market:MarketCode)=>{
  freeDeliveryFrom:(amount:string)=>"التوصيل مجاني للطلبات من "+amount,setNotFoundTitle:"هذا العرض غير متاح الآن",insteadOf:(amount:string)=>"بدل "+amount,
  orderNow:"اطلب الآن",addToCart:"أضف إلى السلة",addedToCart:"تمت الإضافة إلى السلة",viewCart:"عرض السلة",cart:"السلة",
  chooseQuantity:"اختر الكمية",onePiece:"قطعة واحدة",twoPieces:"قطعتان",pieces:(n:number)=>counted(n,NOUNS.piece),
- save:(amount:string)=>"وفّر "+amount,setSave:(amount:string)=>"وفّر "+amount+" مقارنة بشراء كل منتج وحده",
+ fewLeft:"بقيت قطع قليلة من هذا المنتج",save:(amount:string)=>"وفّر "+amount,setSave:(amount:string)=>"وفّر "+amount+" مقارنة بشراء كل منتج وحده",
  // The quantity ladder: «2 بـ 199 ر.س بدل 218 ر.س», against the same pieces bought one by one in one order.
  bestValue:"أقل سعر للقطعة",
  enlargePhoto:"تكبير الصورة",closePhoto:"إغلاق الصورة",benefitsTitle:"أبرز المزايا",serviceFacts:"الدفع والتوصيل والاسترجاع",

@@ -66,10 +66,10 @@ export function CodCheckoutForm({market,onValidityChange,onChange,serverErrors,b
   <h2 id="cod-form-title" className="ym-h3" {...(oneStep?{tabIndex:-1}:{})}>{copy.formTitle}</h2>
   {oneStep&&<p className="text-xs leading-6 text-muted-foreground" data-form-facts="">{copy.formNoCard}{customerServiceCopy[market].orderNote&&<span className="block font-bold text-foreground" data-order-note="">{customerServiceCopy[market].orderNote}</span>}</p>}
   {/* How she pays and what happens next, said once on this page: one quiet box of three lines (it was three stacked pills). */}
-  {!oneStep&&<><ul className="space-y-1.5 rounded-card bg-primary-soft px-3.5 py-3 text-xs font-semibold leading-5 text-primary sm:flex sm:flex-wrap sm:gap-x-5 sm:gap-y-1.5 sm:space-y-0" data-form-facts="">
-   <li className="flex items-center gap-2"><FACT_ICON.payment className="h-4 w-4 shrink-0" aria-hidden="true"/>{copy.formCod}</li>
-   <li className="flex items-center gap-2"><FACT_ICON.call className="h-4 w-4 shrink-0" aria-hidden="true"/>{copy.formCall}</li>
-   <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true"/>{copy.formNoCard}</li>
+  {!oneStep&&<><ul className="space-y-1.5 rounded-card bg-emerald-soft px-3.5 py-3 text-xs font-semibold leading-5 text-foreground sm:flex sm:flex-wrap sm:gap-x-5 sm:gap-y-1.5 sm:space-y-0" data-form-facts="">
+   <li className="flex items-center gap-2"><FACT_ICON.payment className="h-4 w-4 shrink-0 text-success" aria-hidden="true"/>{copy.formCod}</li>
+   <li className="flex items-center gap-2"><FACT_ICON.call className="h-4 w-4 shrink-0 text-success" aria-hidden="true"/>{copy.formCall}</li>
+   <li className="flex items-center gap-2"><ShieldCheck className="h-4 w-4 shrink-0 text-success" aria-hidden="true"/>{copy.formNoCard}</li>
   </ul>
   {/* The delivery country is the store's country and cannot be changed: orders for another country go to that country's store. */}
   <div className="rounded-card border border-border bg-muted/50 px-3.5 py-3" data-delivery-country={market}>

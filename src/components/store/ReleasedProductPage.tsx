@@ -28,6 +28,7 @@ import {PlacePicture} from "./PlacePicture";
 // The cart-progress bar reads the cart and its offers: loaded after the page.
 const ProductFreeDelivery=lazy(()=>import("./FreeDelivery"));
 const MatchingProducts=lazy(()=>import("./MatchingProducts"));
+const FewLeft=lazy(()=>import("./MatchingProducts").then(m=>({default:m.FewLeft})));
 
 /**
  * Product page for a released listing whose owner-approved page comes from `public_product_page`.
@@ -104,7 +105,7 @@ export function ProductPageView({page:approved,detail,market,takesOrders=false}:
       ?<span aria-current="true" className="inline-flex min-h-11 items-center rounded-full border-2 border-foreground px-4 text-sm font-semibold">{copy.colourNames[c.colour]}</span>
       :<a href={"/"+market+"/p/"+encodeURIComponent(c.slug)} className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm hover:border-foreground">{copy.colourNames[c.colour]}</a>}</li>)}</ul>
     </nav>}
-    <div className="min-w-0 max-lg:order-4"><SafePart name="buy_box"><BuyBox market={market} target={{...choice,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit} deliveryFree={cartFree} {...(oneStep?{oneStep:{ready:idle,isSet}}:{})} onTakesOrders={setTakes}/></SafePart></div>
+    <div className="min-w-0 max-lg:order-4"><SafePart name="buy_box"><BuyBox market={market} target={{...choice,price_minor:price}} offers={page.quantity_offers} onQuantity={setQuantity} perUnit={perUnit} deliveryFree={cartFree} {...(oneStep?{oneStep:{ready:idle,isSet}}:{})} onTakesOrders={setTakes}/></SafePart>{idle&&<SafePart name="few_left"><Suspense fallback={null}><FewLeft market={market} listing={choice.listing_id}/></Suspense></SafePart>}</div>
     {/* A second product at a lower price with this one; without such an offer and without a quantity price, what goes with it. */}
     {idle&&<div className="min-w-0 empty:hidden max-lg:order-7"><SafePart name="matching"><Suspense fallback={null}><MatchingProducts market={market} detail={detail}/></Suspense></SafePart></div>}
     {/* Drawn only when the cart already holds something else (FreeDelivery.tsx); its code and the cart's prices load once the page is idle. */}

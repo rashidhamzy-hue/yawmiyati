@@ -1,8 +1,89 @@
 {
+ "empty-cart": {
+  "name": "empty-cart-c3c82b8f",
+  "width": 480,
+  "height": 1423,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
+  ]
+ },
+ "guide-face-happy": {
+  "name": "guide-face-happy-8a8a86d9",
+  "width": 256,
+  "height": 321,
+  "widths": [
+   48,
+   96,
+   160,
+   256
+  ]
+ },
+ "guide-face-sorry": {
+  "name": "guide-face-sorry-c0321cc0",
+  "width": 256,
+  "height": 312,
+  "widths": [
+   48,
+   96,
+   160,
+   256
+  ]
+ },
+ "guide-face-thinking": {
+  "name": "guide-face-thinking-5d11940e",
+  "width": 256,
+  "height": 314,
+  "widths": [
+   48,
+   96,
+   160,
+   256
+  ]
+ },
+ "guide-ramadan": {
+  "name": "guide-ramadan-9b4860e9",
+  "width": 480,
+  "height": 1460,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
+  ]
+ },
  "guide-showing": {
   "name": "guide-showing-221604d1",
   "width": 480,
   "height": 980,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
+  ]
+ },
+ "guide-sorry": {
+  "name": "guide-sorry-6686e2dd",
+  "width": 480,
+  "height": 1429,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
+  ]
+ },
+ "guide-standing": {
+  "name": "guide-standing-d0a9874f",
+  "width": 480,
+  "height": 1386,
   "widths": [
    120,
    180,
@@ -57,6 +138,41 @@
    ]
   }
  },
+ "home-hero-ramadan": {
+  "name": "home-hero-ramadan-bf8f9f81",
+  "width": 1920,
+  "height": 1080,
+  "widths": [
+   480,
+   768,
+   1080,
+   1440,
+   1920
+  ]
+ },
+ "no-result": {
+  "name": "no-result-19c5169a",
+  "width": 480,
+  "height": 1753,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
+  ]
+ },
+ "not-found": {
+  "name": "not-found-aaf018ed",
+  "width": 1440,
+  "height": 1080,
+  "widths": [
+   480,
+   768,
+   1080,
+   1440
+  ]
+ },
  "offers-top": {
   "name": "offers-top-065432c2",
   "width": 1920,
@@ -67,6 +183,18 @@
    1080,
    1440,
    1920
+  ]
+ },
+ "order-received": {
+  "name": "order-received-b38be93c",
+  "width": 480,
+  "height": 1392,
+  "widths": [
+   120,
+   180,
+   240,
+   360,
+   480
   ]
  },
  "promise-ask": {
