@@ -21,8 +21,15 @@ const SPEC=new Set(["كهربايي","كهرباييه","الكهربايي","ا
  "ستانلس","ستيل","بلاستيك","ابيض","اسود","سرعات","مستويات","اوضاع","بثلاث","بثلاثه","واحد","واحده","بدون","اكثر","داخل","المنزل","البيت","للبيت","للمنزل","رقميه","بشاشه","شاشه","سريع","سريعه","يدوي","يدويه","للاستخدام"]);
 /** Title words that say what the product is or what it is for (no pack, spec or build words). */
 const useWords=(title:string)=>{const out=new Set<string>();for(const w of titleWords(title))if(!SPEC.has(w)&&!/^\d/.test(w))out.add(w);return out;};
-export const titleWords=(title:string)=>new Set(normalizeSearch(title).split(" ").filter(w=>w.length>=3&&!STOP.has(w)));
-const shared=(a:Set<string>,b:Set<string>)=>{let n=0;for(const w of a)if(b.has(w))n++;return n;};
+const TITLE_WORDS=new Map<string,Set<string>>();
+/** The words of a title that can say what it is. Kept per title (a cart compares each of its lines with every product), never changed by a caller. */
+export function titleWords(title:string):ReadonlySet<string>{
+ const kept=TITLE_WORDS.get(title);if(kept)return kept;
+ if(TITLE_WORDS.size>=6000)TITLE_WORDS.clear();
+ const words=wordsOf(title);TITLE_WORDS.set(title,words);return words;
+}
+const wordsOf=(title:string)=>new Set(normalizeSearch(title).split(" ").filter(w=>w.length>=3&&!STOP.has(w)));
+const shared=(a:ReadonlySet<string>,b:ReadonlySet<string>)=>{let n=0;for(const w of a)if(b.has(w))n++;return n;};
 /** 0..1: how much two titles describe the same thing (near 1 = the same product in another pack or colour). */
 export function sameness(a:string,b:string){const x=titleWords(a),y=titleWords(b);const m=Math.min(x.size,y.size);return m?shared(x,y)/m:0;}
 const section=(row:PublicListing)=>row.approved_category_slugs?.[0]??null;
@@ -72,47 +79,55 @@ export function completeTheSet(current:PublicListing,rows:readonly PublicListing
  if(!themes.length)return [];
  const pool=rows.filter(r=>isFeatured(r)&&sameMarket(current,r)&&sameness(current.title,r.title)<0.5&&BigInt(r.price_minor)<=price)
   .sort((a,b)=>order(a)-order(b)||a.slug.localeCompare(b.slug));
- const out:PublicListing[]=[],roles=new Set<string>();
+ const out:PublicListing[]=[],roles=new Set<string>(),taken=new Set<PublicListing>();
  // One piece per role first (a brush and an oil beat two brushes), then any other piece of the same routines.
  for(const pass of [0,1])for(const r of pool){
   if(out.length>=limit)break;
-  if(out.includes(r))continue;
+  if(taken.has(r))continue;
   const fit=themes.map(t=>({t,role:inTheme(t.t,r)?themeRole(t.id,r.title):null})).find(x=>x.role&&x.role!==x.t.role);
   if(!fit)continue;
   const key=fit.t.id+":"+fit.role;
   if(pass===0&&roles.has(key))continue;
-  roles.add(key);out.push(r);
+  roles.add(key);taken.add(r);out.push(r);
  }
  return out;
 }
-/** Add-ons for the cart: partner-section products not already in it, cheaper than what she is already buying. */
+/** Another version of something already chosen (`sameness` of 0.5 or more with one of those titles). */
+function versionOf(chosen:readonly PublicListing[]){
+ const words=chosen.map(c=>titleWords(c.title));
+ return (r:PublicListing)=>{const y=titleWords(r.title);return words.some(x=>{const m=Math.min(x.size,y.size);return m>0&&shared(x,y)/m>=0.5;});};
+}
+/** The first `n` of an ordered list that are no other version of a chosen product: the titles, the dear part, are compared only for the few rows that would be shown. */
+function takeFresh(sorted:readonly PublicListing[],n:number,alike:(r:PublicListing)=>boolean){const out:PublicListing[]=[];for(const r of sorted){if(out.length>=n)break;if(!alike(r))out.push(r);}return out;}
+/**
+ * Add-ons for the cart (owner, 30 Dec 2026: a 55 SAR gas gauge was offered three camping items at 189 SAR, because they
+ * reached free delivery). Only a product of the SAME NEED as something in the cart: another step of its
+ * routine (completeTheSet) first, then a similar product (relatedProducts) or one for the same use, then its section. Never a
+ * product of a paired section, and never dearer than the dearest product in the cart, however far free delivery is.
+ * `gapMinor`: what is missing for free delivery. Between products that fit equally well, one that closes it alone comes
+ * first, the cheapest of them first; it never brings in a product that does not fit. Nothing fits: nothing is shown.
+ */
 export function cartAddOns(inCart:readonly PublicListing[],rows:readonly PublicListing[],limit=4,gapMinor:bigint=0n):PublicListing[]{
  if(!inCart.length)return [];
- const ids=new Set(inCart.map(r=>r.listing_id));
- const cats=new Set(inCart.flatMap(r=>{const c=section(r);return c?[c,...affinity(c)]:[];}));
- // Her own sections first (a hair cream suggests beauty before a knee massager), then the sections paired with them.
- const own=new Set<string>(inCart.flatMap(r=>{const c=section(r);return c?[c]:[];}));
- const near=(r:PublicListing)=>{const c=section(r)??"";return own.has(c)?2:cats.has(c)?1:0;};
+ const ids=new Set(inCart.map(r=>r.listing_id)),own=new Set<string>(inCart.flatMap(r=>{const c=section(r);return c?[c]:[];}));
  const dearest=inCart.reduce((m,r)=>BigInt(r.price_minor)>m?BigInt(r.price_minor):m,0n);
- // The same picks as before 26 Dec 2026, worked out in a cheaper order: the price, section and flag tests first, then
- // the store's order, and the comparison of titles (the dear part: every title against every cart title) only for the
- // few rows that would be shown. At 3,200 products a cart of 12 lines took 450 ms; the cart page ran it on every render.
- const cartWords=inCart.map(c=>titleWords(c.title));
- /** Another version of something already in the cart (`sameness` of 0.5 or more with a cart title). */
- const alike=(r:PublicListing)=>{const y=titleWords(r.title);return cartWords.some(x=>{const m=Math.min(x.size,y.size);return m>0&&shared(x,y)/m>=0.5;});};
- const fresh=(r:PublicListing)=>isFeatured(r)&&!ids.has(r.listing_id)&&r.currency===inCart[0]!.currency;
- const take=(sorted:readonly PublicListing[],n:number)=>{const out:PublicListing[]=[];for(const r of sorted){if(out.length>=n)break;if(!alike(r))out.push(r);}return out;};
- const usual=rows.filter(r=>fresh(r)&&cats.has(section(r)??"")&&BigInt(r.price_minor)<=dearest).sort((a,b)=>near(b)-near(a)||order(a)-order(b)||a.slug.localeCompare(b.slug));
- if(gapMinor<=0n)return take(usual,limit);
- // The cart is short of free delivery (owner, 26 Dec 2026): every suggestion closes the gap on its own when the store has
- // such products. What matches the cart comes first (its own sections, then the paired ones), and within each the price
- // nearest to what is missing. Never dearer than twice the gap, unless the dearest product already in the cart costs more
- // than that (a small gap in a store with no small product: 31 left, cheapest product 69).
- const cap=gapMinor*2n>dearest?gapMinor*2n:dearest;
- const closes=take(rows.filter(r=>fresh(r)&&BigInt(r.price_minor)>=gapMinor&&BigInt(r.price_minor)<=cap)
-  .sort((a,b)=>near(b)-near(a)||Number(BigInt(a.price_minor)-BigInt(b.price_minor))||a.slug.localeCompare(b.slug)),limit);
- const taken=new Set(closes.map(r=>r.listing_id));
- return [...closes,...take(usual,limit+closes.length).filter(r=>!taken.has(r.listing_id))].slice(0,limit);
+ const pool=rows.filter(r=>isFeatured(r)&&!ids.has(r.listing_id)&&r.currency===inCart[0]!.currency&&own.has(section(r)??"")&&BigInt(r.price_minor)<=dearest);
+ // Worked out per pair of products and never cut to a number, so the page, which holds only the chosen rows, gets the same order as the Worker.
+ const routine=new Set(inCart.flatMap(c=>completeTheSet(c,pool,pool.length)).map(r=>r.listing_id)),similar=new Set(inCart.flatMap(c=>relatedProducts(c,pool,pool.length,1)).map(r=>r.listing_id));
+ const useOf=(r:PublicListing)=>{const c=section(r),sub=c?subSectionOf(r.title,c):null;return sub?c+"/"+sub:null;},uses=new Set(inCart.map(useOf));uses.delete(null);
+ const fits=(r:PublicListing)=>routine.has(r.listing_id)?2:similar.has(r.listing_id)||(uses.size>0&&uses.has(useOf(r)))?1:0;
+ const closes=(r:PublicListing)=>gapMinor>0n&&BigInt(r.price_minor)>=gapMinor;
+ const sorted=pool.map(r=>({r,fit:fits(r),closes:closes(r)})).sort((a,b)=>b.fit-a.fit||Number(b.closes)-Number(a.closes)
+  ||(a.closes?Number(BigInt(a.r.price_minor)-BigInt(b.r.price_minor)):0)||order(a.r)-order(b.r)||a.r.slug.localeCompare(b.r.slug)).map(x=>x.r);
+ return takeFresh(sorted,limit,versionOf(inCart));
+}
+/** What stands beside one product on its own page: its own section first, then the sections paired with it (affinity.ts), never dearer than the product. */
+function besideProduct(current:PublicListing,rows:readonly PublicListing[],limit:number):PublicListing[]{
+ const own=section(current);if(!own)return [];
+ const cats=new Set<string>([own,...affinity(own)]),price=BigInt(current.price_minor);
+ const sorted=rows.filter(r=>isFeatured(r)&&r.listing_id!==current.listing_id&&r.currency===current.currency&&cats.has(section(r)??"")&&BigInt(r.price_minor)<=price)
+  .sort((a,b)=>Number(section(b)===own)-Number(section(a)===own)||order(a)-order(b)||a.slug.localeCompare(b.slug));
+ return takeFresh(sorted,limit,versionOf([current]));
 }
 
 /** How many products "go with" a product on its own page: one or two, never a list (owner, 26 Dec 2026). */
@@ -120,11 +135,11 @@ export const MATCHING_LIMIT=2;
 /**
  * What goes with a product nobody buys two of (owner, 26 Dec 2026): pieces of the same routine first (a brush for a hair
  * oil), else from its own or a paired section. Never dearer than the product, never another version of it, never a
- * "not featured" product (the rules of completeTheSet and cartAddOns above).
+ * "not featured" product (the rules of completeTheSet and besideProduct above).
  */
 export function matchingProducts(current:PublicListing,rows:readonly PublicListing[]):PublicListing[]{
  const set=completeTheSet(current,rows,MATCHING_LIMIT);
  if(set.length>=MATCHING_LIMIT)return set;
  const taken=new Set(set.map(r=>r.listing_id));
- return [...set,...cartAddOns([current],rows,MATCHING_LIMIT+set.length).filter(r=>!taken.has(r.listing_id))].slice(0,MATCHING_LIMIT);
+ return [...set,...besideProduct(current,rows,MATCHING_LIMIT+set.length).filter(r=>!taken.has(r.listing_id))].slice(0,MATCHING_LIMIT);
 }

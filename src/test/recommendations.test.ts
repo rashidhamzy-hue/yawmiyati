@@ -37,19 +37,30 @@ describe("recommendations from the released catalogue",()=>{
    row("cooler","مبرد هواء صغير","home",14900,4),row("clock","ساعة حائط رقمية","home",8900,5),row("pan","مقلاة عميقة","kitchen",9900,6)];
   expect(relatedProducts(fans[0]!,fans).map(r=>r.slug)).toEqual(["fan-b","cooler"]);
  });
- it("cart add-ons exclude what is already in the cart and never cost more than her dearest item",()=>{
-  const picks=cartAddOns([rows[2]!],rows).map(r=>r.slug);
-  expect(picks).toEqual(["rack","lamp"]);
+ // Owner, 30 Dec 2026: these two replace the rule of 26 December (paired sections, and up to twice the free-delivery gap).
+ it("cart add-ons are of the cart's own need: never what is in the cart, never another section, never dearer than its dearest product",()=>{
+  const kitchen=[...rows,row("scale","ميزان مطبخ رقمي","kitchen",7000,8),row("oven","فرن كهربائي كبير","kitchen",45000,1)];
+  const picks=cartAddOns([rows[2]!],kitchen).map(r=>r.slug);
+  expect(picks).toEqual(["scale"]); // the rack and the lamp are of paired sections, the grill and the oven are dearer
+  expect(cartAddOns([rows[2]!],rows)).toEqual([]); // nothing of its need at its price: nothing, not something else
  });
- it("short of free delivery: the cheapest counting pieces that close the gap come first, never one over twice the gap",()=>{
-  const counted=rows.map(r=>({...r,free_delivery:r.slug!=="lamp"}));
-  // Blender (150) in the cart, 90 left: rack (99) closes it; lamp does not count; serum (60) is too small; grill (225) is over twice the gap.
-  const picks=cartAddOns([counted[2]!],counted,3,9000n).map(r=>r.slug);
-  expect(picks[0]).toBe("rack");expect(picks).not.toContain("grill");expect(picks).not.toContain("sofa");
-  // No gap: the usual suggestions, unchanged.
-  expect(cartAddOns([counted[2]!],counted,4,0n).map(r=>r.slug)).toEqual(["rack","lamp"]);
-  // A gap nothing can close alone: the usual suggestions.
-  expect(cartAddOns([counted[5]!],counted,4,100000n).map(r=>r.slug)).toEqual(cartAddOns([counted[5]!],counted,4).map(r=>r.slug));
+ it("short of free delivery: a piece that closes the gap comes first among equals, and never brings in a dearer or unrelated one",()=>{
+  const kitchen=[row("blender","خلاط كهربائي للعصائر","kitchen",15000,2),row("scale","ميزان رقمي دقيق","kitchen",7000,1),row("cloth","مفرش مائدة","kitchen",12000,9),
+   row("pan","مقلاة عميقة","kitchen",9500,10),row("oven","فرن منزلي كبير","kitchen",18000,3),row("rack","رف تنظيم المطبخ","organize",9900,3)];
+  expect(cartAddOns([kitchen[0]!],kitchen,3,0n).map(r=>r.slug)).toEqual(["scale","cloth","pan"]);
+  expect(cartAddOns([kitchen[0]!],kitchen,3,9000n).map(r=>r.slug)).toEqual(["pan","cloth","scale"]);
+  // A gap nothing allowed can close alone: the usual suggestions.
+  expect(cartAddOns([kitchen[0]!],kitchen,3,100000n).map(r=>r.slug)).toEqual(["scale","cloth","pan"]);
+ });
+ it("a cart with one cheap product is never offered a dearer one, whatever is missing for free delivery",()=>{
+  // The case of the owner's review: a 55 SAR gauge was offered camping gear at 189 SAR because it reached free delivery.
+  const shop=[row("gauge","مؤشر مستوى الغاز المغناطيسي","home",5500,50),row("bed","سرير رحلات قابل للطي","home",18900,1),row("stove","موقد رحلات بشعلتين","home",18900,2),
+   row("chair","كرسي تخييم","home",18900,3),row("hook","علاقة مفاتيح جدارية","home",3500,40),row("same","ساعة حائط صغيرة","home",5500,41)];
+  for(const gap of [0n,1n,9000n,18400n,100000n])for(const limit of [1,3,4]){
+   const picks=cartAddOns([shop[0]!],shop,limit,gap);
+   expect(picks.every(r=>Number(r.price_minor)<=5500),String(gap)).toBe(true);expect(picks.length).toBe(Math.min(limit,2));
+  }
+  expect(cartAddOns([shop[4]!],shop,3,18400n)).toEqual([]);
  });
  it("is the same for every shopper: results depend only on the catalogue and the inputs",()=>{
   const hair=[row("styler","مكواة شعر بالبخار","beauty",20000,1),row("comb","مشط للشعر","beauty",3000,1),row("oil","زيت الشعر","beauty",3000,1)];
