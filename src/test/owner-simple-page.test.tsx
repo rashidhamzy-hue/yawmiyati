@@ -27,14 +27,17 @@ function stub(homes: (m: string) => unknown | null, extra: Record<string, (b: Re
   }));
   return calls;
 }
-async function open() {
-  const { Route } = await import("../routes/admin");
+const PAGES = { home: () => import("../routes/admin"), orders: () => import("../routes/admin_.orders"), money: () => import("../routes/admin_.money"), settings: () => import("../routes/admin_.settings") };
+async function open(page: keyof typeof PAGES = "home") {
+  const { Route } = await PAGES[page]();
   const Page = Route.options.component as () => JSX.Element;
   render(<Page />);
   fireEvent.change(screen.getByLabelText("Email"), { target: { value: "owner@example.com" } });
   fireEvent.change(screen.getByLabelText("Password"), { target: { value: "pw" } });
   fireEvent.click(screen.getByRole("button", { name: "Sign in" }));
-  await screen.findByRole("heading", { name: "Do this now" });
+  if (page !== "home") await screen.findByRole("heading", { level: 1, name: page[0]!.toUpperCase() + page.slice(1) });
+  else await screen.findByRole("heading", { name: "Do this now" });
+  if (page === "money" || page === "settings") return;
   await waitFor(() => expect(screen.getByRole("button", { name: "Refresh" })).toBeEnabled(), { timeout: 4000 });
 }
 const syncFile = (id: string) => ({ source: "taager-merchant-sync", version: 6, created_at: id, countries: STORES.map((m, i) => ({ market: m, country: COUNTRY[m], complete: true,
@@ -43,7 +46,7 @@ const syncFile = (id: string) => ({ source: "taager-merchant-sync", version: 6, 
 afterEach(() => { cleanup(); vi.unstubAllGlobals(); window.sessionStorage.clear(); });
 
 describe("the owner's short page (/admin)", () => {
-  it("shows the five parts and nothing from the old page when nothing is wrong", async () => {
+  it("shows its four parts and nothing from the old page when nothing is wrong", async () => {
     const calls = stub((m) => home(m));
     await open();
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent!.replace(/ ·.*/, ""))).toEqual(["Do this now", "Today", "Your stores", "Taager sync"]);
@@ -53,13 +56,40 @@ describe("the owner's short page (/admin)", () => {
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(6);
     expect(within(table).getAllByText("290")).toHaveLength(5);
-    // Before launch only the store's status is read: one call per store, one store after another. The stock block and the orders not sent yet are one read each for all five.
-    expect(calls.map((c) => c.fn + (c.body.p_store ? ":" + c.body.p_store : ""))).toEqual(["owner_orders_waiting", "owner_stock_block", "owner_desk", ...STORES.map((m) => "owner_home:" + m), "owner_sync_state"]);
+    // Before launch only the store's status is read: one call per store, one store after another. The orders not sent yet are one read for all five.
+    expect(calls.map((c) => c.fn + (c.body.p_store ? ":" + c.body.p_store : ""))).toEqual(["owner_orders_waiting", "owner_desk", ...STORES.map((m) => "owner_home:" + m), "owner_sync_state"]);
     // Before the first comparison (or before the database update) the page claims nothing.
     expect(document.querySelector("[data-in-sync]")).toBeNull();
     expect(document.body.textContent).not.toMatch(/Approve|Reject|budget|Retire|Store check|brain/i);
-    expect(document.querySelector("details")!.open).toBe(false);
+    expect([...document.querySelectorAll("details")].some((d) => d.open)).toBe(false);
     expect(document.querySelector('a[href*="/admin/details"]')).toBeNull();
+  });
+
+  it("one menu of six pages, the open one marked, and every switch only under Settings (30 Dec 2026)", async () => {
+    stub((m) => home(m));
+    await open();
+    const menu = within(screen.getByRole("navigation", { name: "Owner pages" })).getAllByRole("link");
+    expect(menu.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([["Home", "/admin"], ["Orders", "/admin/orders"], ["Products", "/admin/products"], ["Analytics", "/admin/analytics"], ["Money", "/admin/money"], ["Settings", "/admin/settings"]]);
+    expect(menu.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent)).toEqual(["Home"]);
+    expect(document.querySelector("[data-ordering],[data-show-hide],[data-telegram],[data-ads-settings]")).toBeNull();
+    cleanup(); window.sessionStorage.clear();
+    await open("settings");
+    await waitFor(() => expect(document.querySelectorAll("[data-ordering]")).toHaveLength(5));
+    expect(screen.getByRole("link", { current: "page" })).toHaveTextContent("Settings");
+  });
+
+  it("the Orders page: nothing waiting is one line, stores are read one after another, and what could not be read is never a zero", async () => {
+    const calls = stub((m) => home(m), { brain_order_status_report: (b) => ({ days: 7, products: [], status_names: [], conflicts: [], last_error: null, totals: { placed: 0 }, store: b.p_store }), brain_order_quality: () => ({ queue: [], blacklist: [], rule: {} }) });
+    await open("orders");
+    expect(await screen.findByText("No order and no customer is waiting for you.")).toBeInTheDocument();
+    expect(calls.filter((c) => c.fn === "brain_order_status_report").map((c) => c.body.p_store)).toEqual([...STORES]);
+    expect([...document.querySelectorAll("[data-orders-line]")].map((l) => l.textContent)).toEqual(STORES.map((m) => NAME[m] + "Ordering is off"));
+    cleanup(); vi.unstubAllGlobals(); window.sessionStorage.clear();
+    stub((m) => home(m));
+    await open("orders");
+    expect(document.querySelector("[data-nothing-waiting]")).toBeNull();
+    expect(document.querySelector("[data-held-unread]")!.textContent).toContain("not available for Saudi Arabia, UAE, Oman, Egypt, Iraq");
+    expect(document.querySelector("[data-orders-line=sa]")!.textContent).toBe("Saudi Arabianot available");
   });
 
   it("today, money and an open case: one task, the same buttons as Telegram, a question before money, and Taager's payment (28 Dec 2026)", async () => {
@@ -72,7 +102,8 @@ describe("the owner's short page (/admin)", () => {
     const figure = (k: string) => document.querySelector(`[data-figure=${k}]`)!.textContent;
     expect(figure("orders")).toContain("7"); expect(figure("expected")).toContain("$55.50"); expect(figure("received")).toContain("$120"); expect(figure("problems")).toContain("1 late");
     expect(screen.getByText(/1 open case, 1 late: a customer or an order is waiting for you/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Show it" })).toHaveAttribute("href", "#cases");
+    expect(screen.getByRole("link", { name: "Show it" })).toHaveAttribute("href", "/admin/orders#cases");
+    cleanup(); window.sessionStorage.clear(); await open("orders");
     const box = document.querySelector("[data-case='SA-C123456']")!; expect(box.textContent).toContain("Money must go back"); expect(box.textContent).toContain("وين فلوسي؟");
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     fireEvent.click(box.querySelector("[data-step=paid_all]")!); expect(confirm).toHaveBeenCalledWith("Does the customer have the money in hand?"); expect(calls.some((c) => c.fn === "owner_case_step")).toBe(false);
@@ -82,9 +113,10 @@ describe("the owner's short page (/admin)", () => {
     const lists = document.querySelector<HTMLDetailsElement>("[data-more-lists]")!; expect(calls.some((c) => c.fn === "owner_desk_more")).toBe(false);
     lists.open = true; fireEvent(lists, new Event("toggle"));
     await waitFor(() => { for (const line of ["2 × خلاط, Saudi Arabia: broken or faulty, 1 open, $40.00 paid back", "جدة, Saudi Arabia: 3 refused, 5 delivered", "مروحة, Egypt: 3 pieces left"]) expect(lists.textContent).toContain(line); });
-    fireEvent.change(screen.getByLabelText("Dollars"), { target: { value: "120" } }); fireEvent.submit(document.querySelector("[data-payout]")!);
+    confirm.mockRestore(); cleanup(); window.sessionStorage.clear(); await open("money"); vi.spyOn(window, "confirm").mockReturnValue(true);
+    fireEvent.change(await screen.findByLabelText("Dollars"), { target: { value: "120" } }); fireEvent.submit(document.querySelector("[data-payout]")!);
     await screen.findByText("$120 written down for Saudi Arabia."); expect(calls.find((c) => c.fn === "owner_payout_write")!.body).toMatchObject({ p_store: "sa", p_usd: 120 });
-    confirm.mockRestore();
+    vi.restoreAllMocks();
   });
 
   it("before the database update the new parts say when they come, and the rest works", async () => {
@@ -122,9 +154,9 @@ describe("the owner's short page (/admin)", () => {
     let answer: () => Response = () => Response.json({ code: "PGRST202", message: "Could not find the function" }, { status: 404 });
     const calls = stub((m) => home(m)), inner = globalThis.fetch;
     vi.stubGlobal("fetch", vi.fn(async (u: URL | string, i?: RequestInit) => { const fn = String(u).split("/").pop()!; if (/^(brain_set_checkout|owner_alert_status|yawmiyati-owner)$/.test(fn)) { calls.push({ fn, body: JSON.parse(String(i?.body)) }); return answer(); } return inner(u as string, i); }));
-    await open();
-    const box = document.querySelector<HTMLDetailsElement>("[data-settings]")!; box.open = true; fireEvent(box, new Event("toggle"));
+    await open("settings");
     await waitFor(() => expect(document.querySelector("[data-order-alert]")!.textContent).toContain("Available after Tuesday's update"));
+    await waitFor(() => expect(document.querySelector("[data-ordering=eg]")).not.toBeNull());
     const start = document.querySelector<HTMLButtonElement>("[data-ordering=eg]")!; expect(start.textContent).toBe("Start ordering");
     fireEvent.click(start); expect(confirm.mock.calls[0]![0]).toMatch(/START ordering in Egypt\?[\s\S]*Real customers/); expect(calls.some((c) => c.fn === "brain_set_checkout")).toBe(false);
     confirm.mockReturnValue(true); fireEvent.click(start);
@@ -275,12 +307,16 @@ describe("the owner's short page (/admin)", () => {
       brain_order_quality: () => ({ queue: [{ id: "q1", order_ref: "EG-1", reasons: ["duplicate_order"], summary: {}, created_at: "", customer: "c1", undelivered_90d: 0 }], blacklist: [], rule: { window_days: 90, confirm_at: 1, refuse_at: 2 } }), brain_set_release: () => true });
     await open();
     expect(screen.getByText(/Egypt: 1 order is held and needs your decision/)).toBeInTheDocument();
-    expect(screen.getByText(/41 placed, 33 confirmed, 27 shipped, 18 delivered, 4 refused, 1 returned/)).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Show it" })).toHaveAttribute("href", "/admin/orders");
     expect(within(screen.getByRole("table")).getByText("$58.40")).toBeInTheDocument();
     expect(calls.find((c) => c.fn === "brain_order_status_report")!.body).toMatchObject({ p_store: "eg", p_days: 7 });
     expect(calls.filter((c) => c.fn === "brain_order_status_report")).toHaveLength(1);
+    cleanup(); window.sessionStorage.clear(); await open("orders");
+    await waitFor(() => expect([...document.querySelector("[data-orders-line=eg]")!.children].map((c) => c.textContent)).toEqual(["Egypt", "41", "18", "18", "4"]));
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
-    fireEvent.click(screen.getByRole("button", { name: "Send to Taager" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Send to Taager" })[0]!);
+    cleanup(); window.sessionStorage.clear(); await open("settings");
+    await waitFor(() => expect(screen.getAllByRole("button", { name: "Hide store" })).toHaveLength(5));
     fireEvent.click(screen.getAllByRole("button", { name: "Hide store" })[0]!);
     expect(confirm).toHaveBeenCalledTimes(2);
     expect(String(confirm.mock.calls[1]![0])).toMatch(/^Hide the Saudi Arabia store\?/);

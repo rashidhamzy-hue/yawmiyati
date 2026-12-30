@@ -29,10 +29,10 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
     return route.fulfill({status:r.status,contentType:r.headers.get("content-type"),body:Buffer.from(await r.arrayBuffer())});
    });
    await p.route("**/media/p/**",r=>r.fulfill({contentType:"image/png",body:pixel}));
-   await p.goto(base+(page==="settings"?"/admin":"/admin/"+page),{waitUntil:"domcontentloaded"});
+   await p.goto(base+"/admin/"+page,{waitUntil:"domcontentloaded"});
    const shot=n=>p.screenshot({path:path.join(out,`${n}-${w}.png`),fullPage:true}),wide=async n=>{const o=await p.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(o>1)bad(`${n} scrolls sideways by ${o}px`);};
    if(page==="settings"){
-    await p.locator("summary",{hasText:"Settings"}).click({timeout:30000});
+    await p.locator("[data-settings]").waitFor({timeout:30000});
     if(count===null){await p.getByText("Dollar rates").waitFor({timeout:20000});if(await p.locator("[data-ads-settings],[data-dollar-rates]").count())bad("ads settings are shown before the update");await wide("settings");await p.locator("[data-settings]").screenshot({path:path.join(out,`${name}-${w}.png`)});return;}
     const ads=p.locator("[data-ads-settings]"),rates=p.locator("[data-dollar-rates]");await ads.waitFor({timeout:20000});await rates.getByText(/of 260 shown/).waitFor({timeout:20000});await wide("settings");
     const small=await p.evaluate(()=>[...document.querySelectorAll("[data-ads-settings] :is(button,input,select,summary),[data-dollar-rates] :is(button,input)")].filter(e=>e.offsetHeight&&e.offsetHeight<44).map(e=>e.textContent||e.name));if(small.length)bad("targets under 44 px: "+small.join(", "));

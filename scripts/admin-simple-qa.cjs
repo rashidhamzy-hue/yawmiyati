@@ -1,4 +1,4 @@
-/* The owner's short page (/admin) in a real browser at 1280 px and 390 px, signed in with MADE-UP OWNER DATA ONLY.
+/* The owner's Home, Orders, Money and Settings (/admin…) in a real browser at 1280 px and 390 px, signed in with MADE-UP OWNER DATA ONLY.
    Every request to the database is answered here from invented figures (no supplier cost, no real product, no real
    order); nothing is written anywhere and no live service is contacted: taager.com itself is a stand-in page served by
    this script. It checks and pictures these states: nothing to do, sync due, products missing (also as a failed
@@ -8,6 +8,7 @@
 const {chromium}=require("playwright");
 const fs=require("node:fs");
 const path=require("node:path");
+const settings=require("./owner-settings-mock.cjs");
 const base=process.env.QA_BASE_URL||"http://127.0.0.1:4173";
 const out=path.join(process.cwd(),"artifacts","admin-simple");
 // Whatever database address the local storefront was started with, its calls are answered here and never leave the machine.
@@ -76,8 +77,6 @@ function answer(state,writes){
   if(fn==="owner_desk_more")return route.fulfill({json:MORE});
   if(fn==="owner_refusals")return route.fulfill({json:{store:m,days:60,judge_orders:20,refused_limit:30,false_limit:20,rows:m==="sa"?[{kind:"product",key:"a",title:"منتج تجريبي للمطبخ",placed:9,confirmed:8,delivered:5,refused:3,returned:0,no_answer:0,cancelled:0,false_orders:0,refused_share:null,false_share:null,stopped:false},{kind:"city",key:"b",title:"مدينة تجريبية",placed:9,confirmed:8,delivered:5,refused:2,returned:0,no_answer:0,cancelled:0,false_orders:0,refused_share:null,false_share:null,stopped:false}]:[]}});
   if(fn==="owner_case_step"||fn==="owner_payout_write"){writes.push(fn);return route.fulfill({json:fn==="owner_case_step"?{done:true,why:null}:true});}
-  if(fn==="owner_channel_status")return route.fulfill({json:{linked:false,name:null,bot:null,linked_at:null,form:false,questions:false,email:false,waiting:0,messages:0,log:[]}});
-  if(fn==="owner_alert_status")return route.fulfill({json:{enabled:false,email:null,unsent:0}});
   if(!fn)return route.fulfill({json:[]});
   if(/set_|decide|approve|publish|build/.test(fn))writes.push(fn);
   if(fn==="owner_home"){const h=state.home(m);return h?route.fulfill({json:h}):route.fulfill({status:500,json:{message:"canceling statement due to statement timeout"}});}
@@ -86,7 +85,7 @@ function answer(state,writes){
   if(fn==="taager_import_begin")return route.fulfill({json:"batch-"+m});
   if(fn==="taager_import_rows")return route.fulfill({json:(body.p_rows||[]).length});
   if(fn==="taager_import_finish")return route.fulfill({json:{skus:(state.imported||{})[m]||3,with_detail:3,bundles:0,price_changed_7d:0,missing_from_last_full_sync:null,last_sync:null}});
-  return route.fulfill({json:null});
+  return route.fulfill({json:settings(fn)??null});
  };
 }
 // The stand-in for the owner's Taager tab: what tools/taager/sync.js does at the end of a run (same message, same
@@ -113,11 +112,16 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    const page=await ctx.newPage(),writes=[],errors=[];
    page.on("pageerror",e=>errors.push(String(e).slice(0,160)));
    await page.route(isDatabase,answer(state,writes));
+   // The other pages of the menu, with the same answers: nothing scrolls sideways, every target can be tapped.
+   const visit=async(to,mark)=>{await page.goto(base+"/admin/"+to,{waitUntil:"networkidle"});await page.locator(mark).waitFor({timeout:20000});await page.getByText("Reading…").first().waitFor({state:"detached",timeout:20000}).catch(()=>bad(w,name,to+" is still reading"));
+    const wide=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(wide>1)bad(w,name,to+" scrolls sideways by "+wide+"px");};
+   const picture=(to)=>page.screenshot({path:path.join(out,`${to}-${name}-${w}.png`),fullPage:true});
+   if(state.stock)await visit("orders","[data-owner-orders]");else{
    await page.goto(base+"/admin",{waitUntil:"networkidle"});
    await page.locator("[data-owner-simple]").waitFor({timeout:20000});
    await page.getByText("Reading…").first().waitFor({state:"detached",timeout:20000}).catch(()=>{});
    await page.getByRole("button",{name:"Refresh"}).or(page.getByRole("button",{name:"Try again"})).first().waitFor({timeout:20000});
-   const text=await page.locator("[data-owner-simple]").innerText();
+   }
    if(state.not_sent){
     const block=page.locator("[data-not-sent]");if(/\+966|\+20/.test(await block.innerText()))bad(w,name,"a phone is shown before the owner asks");
     await page.locator("[data-show-people]").click();await page.getByText("+966500000000").waitFor({timeout:5000}).catch(()=>bad(w,name,"no phone after the press"));
@@ -127,6 +131,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     if(writes.length||errors.length)bad(w,name,"wrote or failed: "+[...writes,...errors].join(", "));
     await block.screenshot({path:path.join(out,`${name}-${w}.png`)});await ctx.close();continue;
    }
+   const text=state.stock?"":await page.locator("[data-owner-simple]").innerText();
    if(state.stock){
     const block=page.locator("[data-stock]"),said=await block.innerText().catch(()=>"");
     for(const need of ["12 running low, 4 closed for now","Taager counted 2 hours ago","Taager cannot fill order SA-1000042","84 orders today","16 left for us","200 promised by Taager"])if(!said.includes(need))bad(w,name,'the stock block does not say "'+need+'"');
@@ -135,9 +140,10 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     if(writes.length||errors.length)bad(w,name,"wrote or failed: "+[...writes,...errors].join(", "));
     await block.screenshot({path:path.join(out,`${name}-${w}.png`)});await ctx.close();continue;
    }
-   if(await page.locator("[data-stock]").count())bad(w,name,"the stock block shows although every store is off");
+   const menu=await page.getByRole("navigation",{name:"Owner pages"}).getByRole("link").evaluateAll(a=>a.map(x=>{const b=x.getBoundingClientRect();return[x.textContent,b.width>=44&&b.height>=44&&b.left>=0&&b.right<=innerWidth];}));
+   if(menu.map(x=>x[0]).join()!=="Home,Orders,Products,Analytics,Money,Settings"||menu.some(x=>!x[1]))bad(w,name,"the menu is "+JSON.stringify(menu));
    const headings=await page.locator("[data-owner-simple] h2, [data-owner-simple] summary").allInnerTexts();
-   if(headings.filter(x=>!/Money must|, (Saudi|UAE|Oman|Egypt|Iraq)/.test(x)).map(x=>x.split("\n")[0].replace(/ ·.*/,"").trim()).join("|")!==["Do this now","Today",...(state.desk?["Open cases"]:[]),"Your stores","Taager sync",...(state.orders?["Orders"]:[]),"Money by store, returns, refused, nearly out","Settings"].join("|"))bad(w,name,"parts are "+headings.join("|"));
+   if(headings.filter(x=>!/Money must|, (Saudi|UAE|Oman|Egypt|Iraq)/.test(x)).map(x=>x.split("\n")[0].replace(/ ·.*/,"").trim()).join("|")!==["Do this now","Today","Your stores","Taager sync"].join("|"))bad(w,name,"parts are "+headings.join("|"));
    for(const gone of ["Approve","Reject","AI budget","build","Store check","brain","Retire"])if(new RegExp("\\b"+gone+"\\b").test(text))bad(w,name,'the page says "'+gone+'"');
    if(await page.locator("details[open]").count())bad(w,name,"something is open by default");
    if(!(await page.locator("[data-taager-link] input[type=checkbox]").isChecked()))bad(w,name,"the Live link box is not ticked");
@@ -159,6 +165,10 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    if(name==="busy-day"){
     if(!/9 open cases, 1 late/.test(text))bad(w,name,"the open cases are not a task");
     if(!/\$1,3\d\d/.test(text)||!/\$950/.test(text))bad(w,name,"expected or received money is wrong");
+    await page.screenshot({path:path.join(out,`${name}-${w}.png`),fullPage:true});
+    await visit("money","[data-owner-money]");await picture("money");
+    await visit("orders","[data-owner-orders]");
+    if(await page.locator("[data-stock]").count())bad(w,name,"the stock block shows although every store is off");
     if(await page.locator("[data-case]").count()!==5)bad(w,name,"not the five most urgent cases");
     await page.locator("[data-case=SA-C100001] summary").click();
     await page.locator("[data-more-lists] > summary").click();
@@ -169,6 +179,7 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
     page.once("dialog",d=>d.dismiss());await page.locator("[data-step=paid_all]").click();if(writes.length)bad(w,name,"Cancel still wrote");
     await page.locator("[data-case=SA-C100001] [data-step=later]").click();await page.getByText(/SA-C100001: noted/).waitFor({timeout:5000}).catch(()=>bad(w,name,"a step is not confirmed"));
     if(writes.join()!=="owner_case_step")bad(w,name,"wrote "+writes.join());writes.length=0;
+    if(errors.length)bad(w,name,"page errors: "+errors.join(" | "));await ctx.close();continue;
    }
    if(name==="sync-due"){if(tasks!==1||!/Taager sync due: 20 hours left/.test(text))bad(w,name,"no sync task with the hours left");}
    if(name==="products-missing"){
@@ -197,16 +208,23 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    if(name==="all-failed"){if(!(await page.getByRole("button",{name:"Try again"}).count()))bad(w,name,"no Try again");}
    if(name==="after-launch"){
     if(tasks!==2)bad(w,name,"expected 2 tasks (held order, broken link), got "+tasks);
-    if(!/Egypt: 41 placed, 33 confirmed, 27 shipped, 18 delivered/.test(text))bad(w,name,"the week's orders for Egypt are missing");
-    if(await page.locator("[data-held-order]").count()!==1)bad(w,name,"the held order is not listed");
     if(!/\$58\.40/.test(text))bad(w,name,"Egypt's profit is not in dollars");
+   }
+   const home=await page.screenshot({fullPage:true});
+   if(name==="after-launch"){
+    await visit("orders","[data-owner-orders]");const said=await page.locator("[data-orders-line=eg]").innerText();
+    if(said.replace(/\s+/g," ")!=="Egypt 41 18 18 4")bad(w,name,"the week's orders for Egypt are missing: "+said);
+    if(await page.locator("[data-held-order]").count()!==1)bad(w,name,"the held order is not listed");
+    await picture("orders");
    }
    if(errors.length)bad(w,name,"page errors: "+errors.join(" | "));
    if(writes.length)bad(w,name,"the page wrote without being asked: "+writes.join(","));
-   await page.screenshot({path:path.join(out,`${name}-${w}.png`),fullPage:true});
+   fs.writeFileSync(path.join(out,`${name}-${w}.png`),home);
    if(name==="nothing-to-do"){
-    // Settings: opening it shows the switches; pressing one asks first, and "Cancel" changes nothing.
-    await page.locator("[data-settings] summary").click();
+    await visit("orders","[data-owner-orders]");if(await page.locator("[data-nothing-waiting]").count()!==1)bad(w,name,"the Orders page does not say that nothing is waiting");await picture("orders");
+    await visit("money","[data-owner-money]");await picture("money");
+    // Settings: it shows the switches; pressing one asks first, and "Cancel" changes nothing.
+    await visit("settings","[data-settings]");
     let asked="";page.once("dialog",d=>{asked=d.message();void d.dismiss();});
     await page.locator("[data-show-hide=sa]").click();
     if(!/Hide the Saudi Arabia store\?/.test(asked))bad(w,name,"hiding a store does not ask first: "+asked);

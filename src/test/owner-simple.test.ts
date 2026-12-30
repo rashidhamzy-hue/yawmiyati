@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { readFileSync } from "node:fs";
-import { addAllBlocks, ago, buildTasks, claudeMessage, claudeProblems, dollars, linkBroken, missingCount, NOT_AVAILABLE, orderSiteForClaude, ordersSummary, storeRow, STORE_ORDER, type StoreRead } from "@/lib/store/owner-simple";
+import { addAllBlocks, ago, buildTasks, claudeMessage, claudeProblems, dollars, linkBroken, missingCount, NOT_AVAILABLE, orderSiteForClaude, weekCells, storeRow, STORE_ORDER, type StoreRead } from "@/lib/store/owner-simple";
 import { TAAGER_ORIGINS } from "@/components/owner/TaagerImport";
 import type { OrderSiteCheck, OrderStatusReport, OwnerHome } from "@/lib/store/brain-client";
 import type { MarketCode } from "@/lib/store/markets";
@@ -123,11 +123,13 @@ describe("the owner's short page: figures", () => {
     expect(ago(null, NOW)).toBe("never"); expect(ago(new Date(NOW - 3 * 24 * H).toISOString(), NOW)).toBe("3 days ago"); expect(ago(new Date(NOW - 60e3).toISOString(), NOW)).toBe("less than an hour ago");
   });
   it("says only that ordering is off before launch, and lists the week per store after", () => {
-    expect(ordersSummary(all())).toMatchObject({ launched: false, lines: [] });
-    const after = ordersSummary(all({ eg: read("eg", { checkout: true }, { orders: report({ placed: 41, confirmed: 33, shipped: 27, delivered: 18, refused: 4, returned: 1 }) }) }));
-    expect(after.launched).toBe(true);
-    expect(after.lines).toEqual([{ market: "eg", name: "Egypt", text: "41 placed, 33 confirmed, 27 shipped, 18 delivered, 4 refused, 1 returned" }]);
-    expect(after.off).toEqual(["Saudi Arabia", "UAE", "Oman", "Iraq"]);
+    expect(weekCells(report({ placed: 0 }), false)).toBe("Ordering is off");
+    expect(weekCells(report({ placed: 0 }), true)).toBe("No orders yet");
+    expect(weekCells(null, false)).toBe("not available");
+    const week = report({ placed: 41, confirmed: 33, shipped: 27, delivered: 18, refused: 4, returned: 1, open: 18 });
+    expect(weekCells(week, true)).toEqual(["41", "18", "18", "4"]);
+    // Switched off during the week: its orders still show.
+    expect(weekCells(week, false)).toEqual(weekCells(week, true));
   });
   it("turns technical problems into one message for Claude", () => {
     const stores = all({ om: { market: "om", home: null, orders: null, held: null, failed: ["the store's status could not be read (timeout)"] },
