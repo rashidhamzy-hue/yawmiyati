@@ -50,13 +50,13 @@ sa 13200, 14562, 15047, 16966, 17105, 19722, 20229, 21064, 21508, 21535, 21550, 
 | eg 18838, sa 13170, 15590, 16375, 18473 | They came back, and the price audit named them: the shop price on file is 23 to 30 days old. The owner wants no new flag, so they are hidden (`market_price`) | A fresh market price, then `paused` to null in a migration |
 | om 20349, sa 15012, 17227, 17313, 19410, 21189 | Taager does not take orders for them now | Taager's stock, then `brain_restore_pictures` |
 | eg 16814, 22273, iq 22029, sa 18186 | Not in the newest sync | The same |
-| ae 5844, eg 16302, iq 22931, sa 19409 | More than 40% over Taager's minimum and not marked `not_featured` | The owner's yes to mark them `not_featured` (rules 7 and 9 of 25 December allow that) |
+| ae 5844, eg 16302, iq 22931, sa 19409 | More than 40% over Taager's minimum and not marked `not_featured` | Nothing: the owner decided on 30 December that they stay hidden |
 
 The owner named no picture as unwanted.
 
 ## 5. Open
 
-1. The owner decides on the four products over 40%.
+1. Decided (owner, 30 December 2026): the four products over 40% (ae 5844, eg 16302, iq 22931, sa 19409) stay hidden. Do not bring them back or ask again.
 2. "Taager add all" for the five products of `SESSION-25.md`, point 2, still open. All 37 of this session are on the order sites already.
 3. Page figures without a source: the older ones stay (sa 21, eg 4, iq 1; `SESSION-25.md`, point 3). The ten pages of this session have theirs recorded. The next night confirms the count; it was not run again after the recording.
 4. When a product comes back, its old quantity prices show until the next night. Run `brain_daily_rerun(store)` right after bringing products back, or drop the old offers in the same migration.
