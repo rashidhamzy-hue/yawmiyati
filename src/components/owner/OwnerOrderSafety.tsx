@@ -22,6 +22,7 @@ export function OwnerOrderSafety({ pages }: { pages: OwnerPages }) {
     <ul className="mt-1 divide-y">
       {row("decide_unanswered", "Decide waiting orders for me", s.decide_unanswered, true, `After ${s.remind_hours} hours you get a reminder. On: after ${s.decide_hours} hours an unusual order goes to Taager, who calls first, and one that looks false or repeated is cancelled. Off: it waits for you.`)}
       {row("robot_orders", "Robot check on ordering", s.robot_orders, !!s.robot_site_key, s.robot_site_key ? "Invisible to customers. If Cloudflare does not answer, orders still pass." : "Needs Cloudflare's site key below.")}
+      {s.safe_copy !== undefined && row("safe_copy", "Safe copy of each order", s.safe_copy, true, `Keeps name, phone and address encrypted until the order site has the order, 7 days at most, only to send it again. Kept now: ${s.safe_copies ?? 0}.`)}
       {row("robot_messages", "Robot check on customer messages", s.robot_messages, !!s.robot_site_key, "The same check on the message form.")}
     </ul>
     {checked > 0 && <p className="text-muted-foreground">Robot check: {w.robot_ok} people, {w.robot_failed} programs, {w.robot_missing} without proof{w.robot_down ? `, ${w.robot_down} not answered by Cloudflare` : ""}.</p>}

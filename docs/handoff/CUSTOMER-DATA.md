@@ -5,6 +5,7 @@ No order exists yet, so there is no customer data yet. The table says what the s
 | What | Where | How long | Who can read it |
 |---|---|---|---|
 | **Name, phone, address, note** | The store's order site (`ops-…`, WooCommerce at Hostinger) | Today: for ever. With the switch below: 180 days after the order is finished | Owner; Claude through the order-site key; Hostinger's staff as the host |
+| Name, phone, address, note, **encrypted** | Our database (`order_copies`), only until the order site has the order | Minutes as a rule, **7 days at most** (owner's yes, 30 Dec 2026). Not in any backup | Our order functions, which hold the key; the signed-in owner for an order that is still not sent. `docs/handoff/ORDER-NEVER-LOST.md` |
 | Name, phone, address | **Taager**, who calls and delivers | Taager's own rules. We cannot delete there | Taager, the courier |
 | Order: number, products, amounts, status, dates, profit | Our database (`order_tracking`, `store_orders`) | Always: these are the figures | Owner in `/admin`; Claude |
 | One-way code of the phone | Our database, with the order | Today: for ever. With the switch: 180 days. It cannot be turned back into a number without our key | Our functions only |

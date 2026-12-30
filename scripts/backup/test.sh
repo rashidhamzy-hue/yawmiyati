@@ -62,6 +62,7 @@ create function public.touch() returns event_trigger language plpgsql as 'begin 
 create publication supabase_realtime; alter default privileges for role supabase_admin in schema public grant all on tables to anon;
 create table public.part(id int, d date) partition by range(d); create table public.part_1 partition of public.part for values from ('2026-01-01') to ('2027-01-01');
 S
+  sq -d shop -c "create table public.order_copies(box text); insert into public.order_copies values ('CANARYbox')"
   i=0; while read -r t _; do i=$((i + 1)); sq -d shop -c "create table $t(id int primary key, x text); insert into $t select g,'CANARYcost '||g from generate_series(1,$((i * 7))) g; alter table $t enable row level security; create policy p on $t for select to anon using (id>0)"; done <"$HERE/tables.txt"
 }
 make_shop
@@ -90,6 +91,8 @@ ok "backups of 40 and 15 days ago removed, of 13 days and 1 day kept, another fi
 run "restore" 0 "RESTORE TEST PASSED." "$HERE/restore-test.sh"; sed 's/^/    | /' "$T/out"
 grep -q "public.supplier_offers: 49 rows" "$T/out" || bad "row counts"
 NEW="$(grep dump.gpg <<<"$KEYS" | sort | tail -1)"; cp "$B/$NEW" "$T/stored"
+gpg --batch --quiet --pinentry-mode loopback --passphrase "$BACKUP_PASSPHRASE" -d "$T/stored" 2>/dev/null | "$PG/pg_restore" --list | grep -E 'order_copies' >"$T/copies" || true
+grep -q "TABLE public order_copies" "$T/copies" && ! grep -q "TABLE DATA public order_copies" "$T/copies" || bad "the safe copies of orders must stay out of a backup"; ok "the safe copies of orders stay out of a backup"
 grep -qaE 'CANARY|PGDMP' "$T/stored" && bad "readable data in the stored file"; ok "nothing readable in the stored file"
 # Twice a month every older copy is past 14 days: only the rule of the 3 newest protects them.
 mkdir "$T/aside"; mv "$B"/* "$T/aside/"; for n in 60 45 30 16; do echo old >"$B/yawmiyati-$(D "$n").dump.gpg"; done
