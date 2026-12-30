@@ -1,7 +1,10 @@
 import {isFeatured} from "./featured";
 import {SECTION_AFFINITY} from "../../../supabase/functions/_shared/brain/affinity";
 import {BUNDLE_THEMES,themeRole} from "../../../supabase/functions/_shared/brain/bundles";
+import type {MarketCode} from "./markets";
 import type {PublicListing} from "./public-catalog";
+import {seasonOrder} from "./season";
+import {withoutOpenedCategories} from "./opened-categories";
 import {normalizeSearch} from "./smart-search";
 import {headWord,opensGeneric,subSectionOf} from "./sub-sections";
 
@@ -142,4 +145,21 @@ export function matchingProducts(current:PublicListing,rows:readonly PublicListi
  if(set.length>=MATCHING_LIMIT)return set;
  const taken=new Set(set.map(r=>r.listing_id));
  return [...set,...besideProduct(current,rows,MATCHING_LIMIT+set.length).filter(r=>!taken.has(r.listing_id))].slice(0,MATCHING_LIMIT);
+}
+
+/** How many products close a page that has no similar product. */
+export const PAGE_END=4;
+/**
+ * A product page never ends empty (owner, 30 Dec 2026): when nothing is truly similar, the best four of its own section
+ * in the store's order, those of another season last (`of:"section"`). They are named for what they are, the section's
+ * products, never "similar". What the page already shows as going with the product is not repeated, unless the section
+ * holds nothing else. A product alone in its section, or with none: the store's own first four (`of:"store"`).
+ * The catalogue holds only products that can be bought now, so all of them can.
+ */
+export function pageEnd(current:PublicListing,rows:readonly PublicListing[],market:MarketCode):{of:"section"|"store";items:PublicListing[]}{
+ const cat=section(current),shown=new Set([...completeTheSet(current,rows),...matchingProducts(current,rows)].map(r=>r.listing_id));
+ const all=seasonOrder(rows.filter(r=>isFeatured(r)&&sameMarket(current,r)).sort((a,b)=>order(a)-order(b)||a.slug.localeCompare(b.slug)),market);
+ const own=cat?all.filter(r=>section(r)===cat):[],unseen=(list:readonly PublicListing[])=>takeFresh(list.filter(r=>!shown.has(r.listing_id)),PAGE_END,versionOf([current]));
+ const fresh=unseen(own),items=fresh.length?fresh:own.slice(0,PAGE_END);
+ return items.length?{of:"section",items}:{of:"store",items:unseen(withoutOpenedCategories(all))};
 }

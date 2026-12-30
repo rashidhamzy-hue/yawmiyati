@@ -3,12 +3,13 @@ import {useEffect,useState} from "react";
 import {Check,Plus} from "lucide-react";
 import type {MarketCode} from "@/lib/store/markets";
 import {formatPrice,type PublicListing} from "@/lib/store/public-catalog";
-import {completeTheSet,relatedProducts} from "@/lib/store/recommendations";
+import {completeTheSet,relatedProducts,pageEnd} from "@/lib/store/recommendations";
 import {subSectionOf} from "@/lib/store/sub-sections";
 import {rememberViewed,useViewed} from "@/lib/store/recently-viewed";
 import {useCatalogRows} from "@/lib/store/catalog-view-client";
 import {addToCart,useShopCart} from "@/lib/store/shop-cart";
 import {shopCopy} from "@/lib/store/shop-copy";
+import {pageCopy} from "@/lib/store/page-copy";
 import {track} from "@/lib/analytics/analytics";
 import {ProductRail,ProductTile,listingImage,productHref} from "./ProductTile";
 
@@ -48,6 +49,8 @@ export function ProductRecommendations({market,current:shown,rows}:{market:Marke
  const above=typeof document!=="undefined"&&!!document.querySelector("[data-matching-products]");
  const set=above?[]:completeTheSet(current,rows),setIds=new Set(set.map(r=>r.listing_id));
  const related=relatedProducts(current,rows,10).filter(r=>!setIds.has(r.listing_id)).slice(0,8);
+ // Nothing truly similar: the page ends with the best of its own section, named as that and not as similar (owner, 30 Dec 2026).
+ const end=related.length?null:pageEnd(current,rows,market);
  // "See all" opens the product's own section, on its sub-section when it has one.
  const cat=current.approved_category_slugs?.[0],sub=cat?subSectionOf(current.title,cat):null;
  const relatedHref=cat?"/"+market+"/c/"+cat+(sub?"?sub="+sub:""):"/"+market+"/search";
@@ -57,6 +60,7 @@ export function ProductRecommendations({market,current:shown,rows}:{market:Marke
    <ul className="grid gap-2 sm:grid-cols-1">{set.map(item=><AddOnRow key={item.listing_id} item={item} market={market} source="complete_the_set"/>)}</ul>
   </section>}
   {related.length>0&&<div className="-mx-4 sm:-mx-6 lg:-mx-8"><ProductRail title={copy.relatedTitle} href={relatedHref} linkLabel={copy.seeAll}>{related.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail></div>}
+  {!!end?.items.length&&<div className="-mx-4 sm:-mx-6 lg:-mx-8" data-page-end={end.of}><ProductRail title={end.of==="section"?copy.sectionInStock:pageCopy(market).moreChoices} href={"/"+market+(end.of==="section"?"/c/"+cat:"/search")} linkLabel={copy.seeAll}>{end.items.map(item=><ProductTile key={item.listing_id} item={item} market={market}/>)}</ProductRail></div>}
   {ready&&<ViewedRail market={market} rows={rows} exclude={current.slug}/>}
  </div>;
 }

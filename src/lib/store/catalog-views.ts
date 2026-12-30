@@ -24,7 +24,7 @@ import {SECTION_PAGE,isSectionSort,onOffer,sortSection,type SectionSort} from ".
 import {subSectionOf} from "./sub-sections";
 import {normalizeSearch,smartCatalogSearch} from "./smart-search";
 import {filterApprovedListings,type ApprovedSort} from "./approved-product-experience";
-import {cartAddOns,completeTheSet,matchingProducts,relatedProducts} from "./recommendations";
+import {cartAddOns,completeTheSet,matchingProducts,relatedProducts,pageEnd} from "./recommendations";
 import {assistantRows} from "./shop-assistant";
 
 export const VIEW_KINDS=["home","section","search","related","rows","offers","sections","cart","assistant"] as const;
@@ -130,12 +130,13 @@ export function quickSearchRows(rows:readonly PublicListing[],q:string,limit=10)
 // ---------------------------------------------------------------- under a product
 /** The pieces of one of the store's offers, the main product first (store-offers.ts StoreBundle). */
 export type SetPieces={items:readonly {listing_id:string}[]};
-/** `sets`: the store's "add this for X" pairs; the second products of this one are sent too. The product's own catalogue row, what completes it, and its ten most similar products: all `ProductRecommendations` reads. */
-export function relatedView(rows:readonly PublicListing[],slug:string,sets:readonly SetPieces[]=[]):RowsView{
+/** `sets`: the store's "add this for X" pairs; the second products of this one are sent too. The product's own catalogue row, what completes it, and its ten most similar products, or what closes the page when there is none (`pageEnd`): all `ProductRecommendations` reads. */
+export function relatedView(rows:readonly PublicListing[],slug:string,sets:readonly SetPieces[]=[],market:MarketCode="sa"):RowsView{
  const current=rows.find(r=>r.slug===slug);
  if(!current)return {rows:[]};
  const ranked=rankedOf(rows),keep=new Map<string,PublicListing>([[current.listing_id,current]]);
- for(const r of [...completeTheSet(current,ranked),...matchingProducts(current,ranked),...relatedProducts(current,ranked,10)])keep.set(r.listing_id,r);
+ const set=completeTheSet(current,ranked),related=relatedProducts(current,ranked,10);
+ for(const r of [...set,...matchingProducts(current,ranked),...related,...(related.every(r=>set.includes(r))?pageEnd(current,ranked,market).items:[])])keep.set(r.listing_id,r);
  const seconds=new Set(sets.filter(s=>s.items[0]?.listing_id===current.listing_id).flatMap(s=>s.items.map(i=>i.listing_id)));
  return {rows:ranked.filter(r=>keep.has(r.listing_id)||seconds.has(r.listing_id))};
 }
@@ -246,7 +247,7 @@ export function computeView<K extends ViewKind>(kind:K,rows:readonly PublicListi
   case "search":{const q=query as ViewQuery["search"];
    if(q.quick){const products=quickSearchRows(rows,q.q??"",Math.min(q.size??10,48));return done({total:products.length,pages:1,page:1,products,categories:[],mayLike:[]});}
    return done(searchView(rows,market,q));}
-  case "related":return done(relatedView(rows,(query as ViewQuery["related"]).slug,sets));
+  case "related":return done(relatedView(rows,(query as ViewQuery["related"]).slug,sets,market));
   case "rows":return done(rowsView(rows,query as RowsQuery));
   case "offers":return done(offersView(rows,sets.flatMap(s=>s.items.map(i=>i.listing_id))));
   case "cart":return done(cartView(rows,query as CartQuery));
