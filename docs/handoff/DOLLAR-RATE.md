@@ -22,7 +22,7 @@ Migration `20270112100000_one_rate.sql`, undo `docs/handoff/undo/one-rate-undo.s
 
 Iraq has two prices for a dollar, further apart than 3%, so the rate stays as it was. Which of the two Taager pays with is only known from a real payout.
 
-## What it would do to prices if the floors followed it (nothing was changed; the owner decides)
+## What it would do to prices if the floors followed it (owner, 30 Dec 2026: no, keep prices as they are)
 
 The floor is US$3 an order (US$2 for the few flexible products). In local money it was worked out at 48 pounds and 1,310 dinars, so today it is really about US$2.68 in Egypt and US$2.59 in Iraq.
 
