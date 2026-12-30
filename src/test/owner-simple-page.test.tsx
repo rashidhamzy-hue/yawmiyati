@@ -129,7 +129,7 @@ describe("the owner's short page (/admin)", () => {
     const calls = stub((m) => home(m), { brain_order_status_report: (b) => ({ days: 7, products: [], status_names: [], conflicts: [], last_error: null, totals: { placed: 0 }, store: b.p_store }), brain_order_quality: () => ({ queue: [], blacklist: [], rule: {} }) });
     await open("orders");
     expect(await screen.findByText("No order and no customer is waiting for you.")).toBeInTheDocument();
-    expect(calls.filter((c) => c.fn === "brain_order_status_report").map((c) => c.body.p_store)).toEqual([...STORES]);
+    await waitFor(() => expect(calls.filter((c) => c.fn === "brain_order_status_report").map((c) => [c.body.p_store, c.body.p_days])).toEqual([...STORES.map((m) => [m, 7]), ...STORES.map((m) => [m, 90])]));
     expect([...document.querySelectorAll("[data-orders-line]")].map((l) => l.textContent)).toEqual(STORES.map((m) => NAME[m] + "Ordering is off"));
     cleanup(); vi.unstubAllGlobals(); window.sessionStorage.clear();
     stub((m) => home(m));
@@ -193,6 +193,50 @@ describe("the owner's short page (/admin)", () => {
     stub((m) => home(m), { owner_orders_waiting: () => [{ store: "sa", order: "SA-1000007", at: new Date(Date.now() - 3 * 3600e3).toISOString(), ends_at: new Date(Date.now() + 100 * 3600e3).toISOString(), next_at: null, tries: 3, why: "connector_503", usd: 20, items: [], stopping: false }] });
     await open(); expect(await screen.findByText(/Saudi Arabia, SA-1000007/)).toBeInTheDocument();
     await waitFor(() => expect(document.querySelector("[data-only-below]")).not.toBeNull()); expect(document.querySelector("[data-nothing-to-do]")).toBeNull();
+  });
+
+  it("Orders, the tools: settle Taager's words, correct an order, unblock a customer, orders by product; Cancel writes nothing (30 Dec 2026)", async () => {
+    const totals = { placed: 3, confirmed: 3, shipped: 2, delivered: 1, refused: 1, cancelled: 0, no_answer: 0, returned: 0, open: 1, delivered_profit_usd: 9.5, delivered_without_cost: 0 }, key = "a".repeat(64);
+    const report = (b: Record<string, any>) => ({ store: b.p_store, days: b.p_days, min_orders: 5, totals, conflicts: [], last_read: null, last_error: null, products: b.p_store === "ae" && b.p_days === 30 ? [{ ...totals, sku: "QA1", title: "منتج تجريبي", enough: false }] : [],
+      status_names: b.p_days === 90 && b.p_store !== "iq" ? [{ raw_status: "taager-odd", orders: 2, status: null, guess: "shipped", basis: null, note: null }, { raw_status: "completed", orders: 1, status: "delivered", guess: null, basis: null, note: null }] : [] });
+    const calls = stub((m) => home(m), { brain_order_status_report: report, brain_order_quality: (b) => ({ queue: [], blacklist: b.p_store === "eg" ? [{ customer: "c41f", key, undelivered_90d: 2, last_at: "", delivered_all_time: 1 }] : [], rule: {} }),
+      brain_order_status_map_set: () => ({}), brain_order_status_correct: () => ({}), brain_customer_unblock: () => true });
+    const wrote = () => calls.filter((c) => /map_set|status_correct|unblock/.test(c.fn)), confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    await open("orders");
+    // One word from four stores is one question, with our guess chosen; a word that is settled is not asked again.
+    const name = await waitFor(() => { const n = document.querySelectorAll("[data-status-name]"); expect(n).toHaveLength(1); return n[0] as HTMLElement; });
+    expect(name.textContent).toContain("taager-odd · 8 orders, our guess: On the way"); expect(document.querySelector("[data-nothing-waiting]")).toBeNull();
+    fireEvent.click(within(name).getByRole("button", { name: "Save" })); expect(String(confirm.mock.calls[0]![0])).toMatch(/in all five stores/); expect(wrote()).toEqual([]);
+    confirm.mockReturnValue(true); fireEvent.change(within(name).getByRole("combobox"), { target: { value: "delivered" } }); fireEvent.click(within(name).getByRole("button", { name: "Save" }));
+    await screen.findByText(/"taager-odd" now means: Delivered and paid/); expect(wrote().at(-1)!.body).toEqual({ p_raw_status: "taager-odd", p_status: "delivered", p_note: null });
+    const tool = (id: string) => document.querySelector<HTMLDetailsElement>(`[data-tool=${id}]`)!;
+    await waitFor(() => expect(screen.getByRole("button", { name: "Refresh" })).toBeEnabled());
+    expect(tool("blocked").textContent).toContain("Egypt, customer c41f: 2 not received in 90 days, 1 received"); fireEvent.click(within(tool("blocked")).getByRole("button", { name: "Unblock", hidden: true }));
+    await waitFor(() => expect(wrote().at(-1)).toMatchObject({ fn: "brain_customer_unblock", body: { p_store: "eg", p_phone_hash: key } }));
+    await waitFor(() => expect(screen.getByRole("button", { name: "Refresh" })).toBeEnabled());
+    const form = tool("correct").querySelector("form")!, set = (n: string, value: string) => fireEvent.change(form.querySelector(`[name=${n}]`)!, { target: { value } });
+    set("store", "ae"); set("order", "AE-1000001"); set("status", "refused"); set("reason", "test order"); fireEvent.submit(form);
+    await waitFor(() => expect(wrote().at(-1)!.body).toEqual({ p_store: "ae", p_order: "AE-1000001", p_status: "refused", p_reason: "test order" }));
+    tool("products").open = true; fireEvent(tool("products"), new Event("toggle"));
+    fireEvent.change(await waitFor(() => { const s = tool("products").querySelector("select"); if (!s) throw Error("closed"); return s; }), { target: { value: "ae" } });
+    await waitFor(() => expect(document.querySelector("[data-by-product=QA1]")!.textContent).toBe("منتج تجريبي3 placed · 1 delivered · 1 refused · $9.50 profit")); confirm.mockRestore();
+  });
+
+  it("Settings, the tools per store: the order link, Taager discounts proven, Taager's rules; each asks first (30 Dec 2026)", async () => {
+    let proven = false; const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
+    const calls = stub((m) => home(m), { woo_connection_status: (b) => ({ connected: b.p_store === "ae", site_url: `https://ops-${b.p_store}.example.test` }), brain_offers_list: (b) => (b.p_store === "iq" ? [] : [{ id: "o", taager_discounts_proven: proven }]), brain_set_discounts_proven: (b) => (proven = b.p_proven) });
+    await open("settings"); await openCard("stores"); await openCard("sync");
+    const tool = (id: string) => within(document.querySelector<HTMLElement>(`[data-tool=${id}]`)!), choose = (id: string, m: string) => fireEvent.change(tool(id).getAllByRole("combobox", { hidden: true })[0]!, { target: { value: m } });
+    expect(calls.some((c) => /woo_|offers_list/.test(c.fn))).toBe(false); // read only when a store is chosen
+    choose("order-link", "ae"); await waitFor(() => expect(document.querySelector("[data-order-link=ae]")!.textContent).toBe("Linked to ops-ae.example.test."));
+    choose("order-link", "sa"); await waitFor(() => expect(document.querySelector("[data-order-link=sa]")!.textContent).toBe("Not linked to ops-sa.example.test."));
+    fireEvent.click(document.querySelector("[data-connect-woo]")!); expect(String(confirm.mock.calls[0]![0])).toMatch(/Saudi Arabia/); expect(calls.some((c) => c.fn === "woo_connect_start")).toBe(false);
+    // A store without an offer does not say whether it is proven: the page does not guess.
+    choose("proven", "iq"); await waitFor(() => expect(document.querySelector("[data-proven=iq]")!.textContent).toBe("Now: not available."));
+    choose("proven", "ae"); await waitFor(() => expect(document.querySelector("[data-proven=ae]")!.textContent).toBe("Now: not proven."));
+    const yes = () => tool("proven").getByRole("button", { name: "Yes, proven", hidden: true }); fireEvent.click(yes()); expect(String(confirm.mock.calls.at(-1)![0])).toMatch(/can lose money/); expect(calls.some((c) => c.fn === "brain_set_discounts_proven")).toBe(false);
+    confirm.mockReturnValue(true); fireEvent.click(yes()); await waitFor(() => expect(document.querySelector("[data-proven=ae]")!.textContent).toBe("Now: proven.")); expect(calls.find((c) => c.fn === "brain_set_discounts_proven")!.body).toEqual({ p_store: "ae", p_proven: true });
+    choose("rules", "om"); expect(await screen.findByText("Taager's rules for this market")).toBeInTheDocument(); confirm.mockRestore();
   });
 
   it("Home: an order Taager cannot fill and what sells too fast are tasks that lead to Orders; a half sync is run again (30 Dec 2026)", async () => {

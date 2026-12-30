@@ -99,4 +99,4 @@ costs about $0.065.
 select step, model, batch, count(*) calls, sum(web_searches) searches, round(sum(cost_microusd) / 1e6, 4) usd
 from brain_cost_ledger where created_at > now() - interval '7 days' group by 1, 2, 3 order by 1;
 ```
-`/admin` → Results shows today's and this month's spend against the monthly budget.
+`/admin/details` → Results (the older page; it is not in the menu) shows today's and this month's spend against the monthly budget.

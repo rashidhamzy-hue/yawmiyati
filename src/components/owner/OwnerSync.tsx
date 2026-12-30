@@ -1,5 +1,6 @@
 // The Taager sync in Settings (30 Dec 2026): is it due, do the stores show what Taager has, and the Live link that receives a sync.
 import { SettingCard } from "@/components/owner/SettingCard";
+import { TaagerTerms } from "@/components/owner/OwnerStoreTools";
 import { TaagerImport } from "@/components/owner/TaagerImport";
 import type { OwnerPageProps } from "@/components/owner/OwnerShell";
 import type { Reads } from "@/components/owner/useStoreReads";
@@ -18,6 +19,7 @@ export function SyncCard({ reads, checks, loading, now, ...signIn }: OwnerPagePr
     {checks && checks.length > 0 && <InSync checks={checks} now={now} />}
     <p className="mt-2">In Taager, press the bookmark "Taager sync". It opens the owner page by itself and sends everything there.</p>
     <TaagerImport variant="link" market="sa" {...signIn} />
+    <TaagerTerms {...signIn} />
   </SettingCard>;
 }
 

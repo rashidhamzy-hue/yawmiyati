@@ -43,7 +43,7 @@ A Taager bundle has no count of its own (`stockBucket` "not_available", `remaini
 
 ## 3. In sync with Taager
 
-After each sync, and at most once an hour while nothing waits, `taager_in_sync` compares each store with Taager. `/admin` (card "Taager sync") and the Telegram message after a sync say "All in sync with Taager", or per store what is not and why: never read; sync older than 48 hours; a list or category not sure; the work after the sync still open; a product shown that Taager no longer has or cannot send; a price under Taager's minimum or over its maximum; a price older than the change; a sale that ended; a product not yet shown again; bundle contents that changed.
+After each sync, and at most once an hour while nothing waits, `taager_in_sync` compares each store with Taager. `/admin` (Settings → "Taager sync" → More) and the Telegram message after a sync say "All in sync with Taager", or per store what is not and why: never read; sync older than 48 hours; a list or category not sure; the work after the sync still open; a product shown that Taager no longer has or cannot send; a price under Taager's minimum or over its maximum; a price older than the change; a sale that ended; a product not yet shown again; bundle contents that changed.
 
 ## 4. Every offer and set that is not Taager's
 

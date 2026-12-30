@@ -50,7 +50,7 @@ whole test on the practice copy, in every pull request; so change them here only
 | Indexing (`INDEXING_LIVE`) | off | off | untouched: the store stays out of search engines |
 | WhatsApp confirmations | off | off | untouched: orders go straight to the order site |
 | Paid AI | paused | paused | untouched |
-| Taager discounts proven (UAE) | off | off | untouched: it decides re-pricing only, and has nothing to do with opening |
+| Taager discounts proven (UAE; Settings → Taager sync → More) | off | off | untouched: it decides re-pricing only, and has nothing to do with opening |
 
 **Window:** ordering is switched on only when the tester is ready with the page open, and **off again as soon as
 his order is on the order site** (stage 2), normally within 30 minutes. Hard limit: **2 hours**. If he has not ordered

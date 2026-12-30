@@ -8,26 +8,31 @@ import { heldWhy } from "@/lib/store/held-reasons";
 import { ago, NOT_AVAILABLE, STORE_NAME, STORE_ORDER, weekCells } from "@/lib/store/owner-simple";
 import { card, heading, muted, Part, useAct } from "@/components/owner/owner-parts";
 import { DeskCases, DeskMoreLists, useDesk } from "@/components/owner/OwnerDesk";
+import { openNames, OrderTools, StatusNames } from "@/components/owner/OwnerOrderTools";
 import { OwnerStock } from "@/components/owner/OwnerStock";
 import type { OwnerPageProps } from "@/components/owner/OwnerShell";
 
 /** `undefined`: still being read. `null`: could not be read. */
-type StoreOrders = { week: OrderStatusReport | null; held: OrderQuality["queue"] | null };
+type StoreOrders = { week: OrderStatusReport | null; held: OrderQuality["queue"] | null; blocked: OrderQuality["blacklist"] };
 
 export function OwnerOrders({ origin, publicKey, token }: OwnerPageProps) {
   const brain = useMemo(() => brainClient(origin, publicKey, token), [origin, publicKey, token]);
   const pages = useMemo(() => ownerPagesClient(origin, publicKey, token), [origin, publicKey, token]);
   const [desk, readDesk] = useDesk(pages);
-  const [stores, setStores] = useState<Partial<Record<MarketCode, StoreOrders>>>({}), [loading, setLoading] = useState(true);
+  const [stores, setStores] = useState<Partial<Record<MarketCode, StoreOrders>>>({}), [loading, setLoading] = useState(true), [words, setWords] = useState<OrderStatusReport[]>([]);
   const run = useRef(0);
   const load = useCallback(async () => {
     const mine = ++run.current; setLoading(true);
     for (const m of STORE_ORDER) {
-      const [week, held] = await Promise.all([brain.orderStatusReport(m, 7).catch(() => null), brain.orderQuality(m).then((q) => (Array.isArray(q?.queue) ? q.queue : null)).catch(() => null)]);
+      const [week, quality] = await Promise.all([brain.orderStatusReport(m, 7).catch(() => null), brain.orderQuality(m).catch(() => null)]);
       if (mine !== run.current) return;
-      setStores((s) => ({ ...s, [m]: { week, held } }));
+      setStores((s) => ({ ...s, [m]: { week, held: Array.isArray(quality?.queue) ? quality.queue : null, blocked: Array.isArray(quality?.blacklist) ? quality.blacklist : [] } }));
     }
     setLoading(false);
+    // An order can take weeks to arrive: Taager's words of the last 90 days, once the page itself is there.
+    const wide: OrderStatusReport[] = [];
+    for (const m of STORE_ORDER) { const r = await brain.orderStatusReport(m, 90).catch(() => null); if (mine !== run.current) return; if (r) wide.push(r); }
+    setWords(wide);
   }, [brain]);
   useEffect(() => { void load(); const r = run; return () => { r.current = -1; }; }, [load]);
   const { busy, note, act } = useAct(load);
@@ -35,7 +40,8 @@ export function OwnerOrders({ origin, publicKey, token }: OwnerPageProps) {
   const ready = desk !== null && typeof desk === "object" ? desk : null;
   const held = STORE_ORDER.flatMap((m) => (stores[m]?.held ?? []).map((q) => ({ m, q })));
   const unread = STORE_ORDER.filter((m) => stores[m] && !stores[m]!.held).map((m) => STORE_NAME[m]);
-  const nothing = !loading && !held.length && !unread.length && ready !== null && !ready.cases.length;
+  const weeks = words.length ? words : STORE_ORDER.map((m) => stores[m]?.week), names = openNames(weeks).length;
+  const nothing = !names && !loading && !held.length && !unread.length && ready !== null && !ready.cases.length;
   const takes = (m: MarketCode) => ready?.stores.find((s) => s.store === m)?.ordering;
 
   return <div className="space-y-3" data-owner-orders="">
@@ -53,14 +59,16 @@ export function OwnerOrders({ origin, publicKey, token }: OwnerPageProps) {
         <button type="button" disabled={!!busy} onClick={() => void act("order:" + q.id, `Cancel order ${q.order_ref}? It will not be sent to Taager.`, () => brain.orderQueueDecide(m, q.id, "cancelled"), `Order ${q.order_ref} was cancelled.`)} className="btn-outline btn-compact">Cancel order</button>
       </li>)}</ul>
     </section></Part>}
+    <Part><StatusNames reports={weeks} brain={brain} act={act} busy={busy} /></Part>
     <Part><DeskCases desk={desk} pages={pages} reload={readDesk} /></Part>
     <Part><section aria-labelledby="week-h" className={card}>
       <h2 id="week-h" className={heading}>Last 7 days</h2>
-      <table className="mt-1 w-full table-fixed text-right text-sm tabular-nums"><thead className={"text-xs " + muted}><tr><th className="w-2/6 py-1 text-left font-semibold">Store</th><th className="font-semibold">Placed</th><th className="font-semibold">On the way</th><th className="font-semibold">Delivered</th><th className="font-semibold">Refused</th></tr></thead>
+      <table className="mt-1 w-full text-right text-sm tabular-nums"><thead className={"text-xs " + muted}><tr><th className="py-1 text-left font-semibold sm:w-2/6">Store</th><th className="pl-1.5 font-semibold">Placed</th><th className="pl-1.5 font-semibold">On the way</th><th className="pl-1.5 font-semibold">Delivered</th><th className="pl-1.5 font-semibold">Refused</th></tr></thead>
         <tbody>{STORE_ORDER.map((m) => { const cells = stores[m] ? weekCells(stores[m]!.week, takes(m)) : "Reading…";
-          return <tr key={m} data-orders-line={m} className="border-t"><th scope="row" className="py-2 text-left font-bold">{STORE_NAME[m]}</th>{typeof cells === "string" ? <td colSpan={4} className={muted}>{cells}</td> : cells.map((c, i) => <td key={i}>{c}</td>)}</tr>; })}</tbody></table>
+          return <tr key={m} data-orders-line={m} className="border-t"><th scope="row" className="py-2 text-left font-bold">{STORE_NAME[m]}</th>{typeof cells === "string" ? <td colSpan={4} className={muted}>{cells}</td> : cells.map((c, i) => <td key={i} className="pl-1.5">{c}</td>)}</tr>; })}</tbody></table>
     </section></Part>
     <Part><OwnerStock pages={pages} /></Part>
     <Part><DeskMoreLists pages={pages} /></Part>
+    <Part><OrderTools brain={brain} act={act} busy={busy} blocked={STORE_ORDER.flatMap((m) => (stores[m]?.blocked ?? []).map((b) => ({ m, b })))} /></Part>
   </div>;
 }

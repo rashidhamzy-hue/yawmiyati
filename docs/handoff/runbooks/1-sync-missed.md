@@ -1,6 +1,6 @@
 # 1. The Taager sync was missed
 
-**You see:** Telegram "Taager sync is late", or in `/admin` a red line under "Taager sync".
+**You see:** Telegram "Taager sync is late", or on `/admin` the task "Taager sync due".
 
 **What happens by itself**
 
