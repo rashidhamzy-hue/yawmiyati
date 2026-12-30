@@ -49,13 +49,40 @@ Nothing in this work holds a name: no picture, no file name, no text. When the n
 | The helper after the wording change | 315 talks: 0 untrue, 0 unsafe, 0 not solved | `scripts/support-eval.ts` |
 | Ramadan look | off; and switched on in the test: the day before, the first day, the last day and the day after, by each store's clock | `src/test/ramadan-look.test.tsx` |
 | Logo places | a plain shape in each place: drawn with its own size, the written name gone; empty: the written name | `src/test/brand-logo.test.tsx` |
-| Pictures of every page type | 360, 390 and 1280 px, no sideways scroll on any | branch `qa-shots`, folder `look-final/` |
+| Search check (the last run before the merge) | 718 pages in five stores, 0 problems | `scripts/search-check.mjs` |
+| Live QA after the deploy, five stores, 390 and 1280 px | 172 pages, 0 with problems; the owner page signed out: 0 problems | workflow "Staging storefront QA (live)", run 52844101232 |
+| Lighthouse on the live stores after the deploy, 26 pages, four runs | home, section, product, cart, offers, set and info pages of the five stores: 94 to 100, nearly all 96 or more; layout shift 0 (0.001 at most). The search page: 86, 84, 86, 92 (section 3a) | workflow "Lighthouse staging audit", runs 52846256758, 52847590479, 52850296259, 52851509368 |
+| Edge cases: a very long name, sold out, one picture, colours, a quantity price, a product that is gone, a set, text at 150% | no sideways scroll, nothing cut | `look-final/`, the list in its README |
+| Pictures of every page type | 237 pictures at 360, 390 and 1280 px, no sideways scroll on any | branch `qa-shots`, folder `look-final/` |
+
+### 3a. The search page on the live store: slower tonight, and not through the look
+
+Before the merge the live search page scored 94 to 98 in five runs; after it 84 to 92 in four. What was found:
+
+- In those four runs the **server's answer** for `/sa/search?q=` took 4.6, 2.3, 9.5 and 3.8 seconds (2.0 in the last run before
+  the merge), and that wait is what the score loses (speed index 4 to 14 s). Asked directly afterwards, the same address
+  answered in 0.2 to 1.6 seconds: the time is the search read on the server, which varies with what else the database is doing
+  (the live QA and four audits ran back to back, beside the other session's work).
+- Nothing on that path changed here: not the route, not its loader, not a server file (`git diff a72c32f c4e47cd` on them is empty).
+- The version from just before the merge and the new one, built side by side with the same data, measure the same on the
+  search page (99 and 97 to 99, the same blocking tasks).
+
+So this is left as it is and handed on: **the search page's server read is the slow part** (it is not kept at the edge as the
+other pages are). It belongs to the session that owns the server reads. The audit's summary now prints, for any page that
+blocks for more than 100 ms, the tasks, their files and the main thread's time (`scripts/lighthouse-summary.mjs`), so the
+next run names its cause.
 
 Two lessons from the speed runs, both now rules in `LOOK.md` section 7: the first big picture must be asked for in the size a
 phone really draws, and room may be kept only for a part the server knows will come.
 
 ## 4. Checks that changed with the look
 
+- The search check found two real faults of the first version, both repaired: the home page told a search engine five questions
+  and showed three (`homeQuestions` in `editorial-schema.ts` is now the one list), and a set with a theme of its own lost its
+  card on the offers page, so its page had no link (`isPair`: only the store's rule-made pairs need a reason).
+- `scripts/preview-catalog-qa.cjs`: the section a shopper is in is no longer among the section tiles.
+- One step of the job `responsive` failed once and passed on the re-run with no change: `scripts/taager-sync-qa.cjs`, the case
+  "new arrivals, by the more button" (the owner's Taager button, untouched here). For the session that owns it: it depends on timing.
 - `scripts/browser-qa.cjs`: the home page's column is now offers · sections · promises · first shelf (it asserted the first
   shelf first); sections are pictured by the store's own drawings.
 - `scripts/design-qa.cjs`: the sentence looked for twice on a page is now «اتصال لتأكيد طلبك».
@@ -66,6 +93,8 @@ phone really draws, and room may be kept only for a part the server knows will c
 
 1. **Product photos.** Many of Taager's photos carry busy backgrounds; the one frame makes them even, not good. The picture
    ladder (`PICTURES-FOR-GOOD.md`) is the real answer.
+1a. **The search page's server answer** (section 3a): audit it again on a quiet database; if it stays over 2 seconds, keep
+   the first page of results at the edge like a section page.
 2. **The offers page in Saudi Arabia is long** (59 pairs): a "show more" after the first twelve would make it lighter. It
    belongs to the offers' owner.
 3. **Share pictures** (the card a link shows in a chat) still use a photograph, not the souq picture: best done with the new
