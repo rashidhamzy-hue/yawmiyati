@@ -51,7 +51,7 @@ Green: held file, prices and offers, last night, order site, order search, dry o
 
 | Proof | Result |
 |---|---|
-| Unit tests | 2,673 passed |
+| Unit tests | 2,683 passed, together with session 34's new look |
 | Every SQL test of the CI list | 129 passed (two of them, `public-snapshot` and `snapshot-per-store`, fail in the last minutes before 21:00 UTC, midnight in Riyadh, and pass right after; not new) |
 | Undo files | 21, back and forth, 3,878 things compared |
 | Alarms, each thing broken on a practice copy | 1,853 checks, 0 failed: each message once, in time, and closed |
@@ -59,7 +59,7 @@ Green: held file, prices and offers, last night, order site, order search, dry o
 | Both run sheets, played from the sheets' own text | work as written |
 | Orders | safety 152 cases, never lost 81, journeys 1,116, stock 54, the same answer as the whole store 1,005: 0 problems |
 | Speed of an order | 50 at once: none lost, none double, slowest 2.2 s (session 30: 2.1 s) |
-| Inside TikTok, Snapchat and Instagram, also with storage blocked and with the newer functions taken away | 1,020 checks, 0 problems |
+| Inside TikTok, Snapchat and Instagram, also with storage blocked and with the newer functions taken away | 1,020 checks, 0 problems, again after session 34's new look was on main |
 | Backup and order copy | the backup's own proof passes; one lost order came back letter for letter on the practice copy |
 | **VERIFIED LIVE**: the usual pages and a shopper's journey in all five stores | 184 checks, 0 with problems ("Staging storefront QA (live)", run 52840506178) |
 | Live: the automatic test order in all five stores | went through, 20:05 UTC; nothing written, reserved or sent |
