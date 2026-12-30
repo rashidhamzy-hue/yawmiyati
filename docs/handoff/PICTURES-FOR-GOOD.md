@@ -1,6 +1,6 @@
 # Pictures for good (29 December 2026)
 
-Status: **SOURCE-ONLY for the store, DATABASE-TESTED on the practice copy.** Nothing here is applied, merged or deployed. The database was only read.
+Status: **applied on 30 December 2026, VERIFIED LIVE** (`SESSION-26.md`: 32 of the 51 prepared products are back, the other 19 with their reasons). Sections 3 and 4 are done, except steps 7 to 9 (Part G and new products).
 
 Every product with a picture problem was taken through four steps, and stopped at the first that worked:
 
