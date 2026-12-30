@@ -123,7 +123,7 @@ describe("picture rule",()=>{
   expect(orderPictures(v).main_ok).toBe(true);
   // No picture may lead: kept in supplier order, and the owner is told.
   const none=orderPictures(parsePictureVerdicts({pictures:ids.map(id=>({id,kind:"clean",main:false}))},ids)!);
-  expect(none.order).toEqual(ids);expect(none.needs_owner_look).toBe(true);expect(none.main_ok).toBe(false);
+  expect(none.order).toEqual(ids);expect(none.needs_owner_look).toBe(true);expect(none.main_ok).toBe(false);expect(none.weak).toBeUndefined();
   // Old stored verdicts (before the rule) are read as before.
   expect(orderPictures([{id:"x.jpg",kind:"clean"},{id:"y.jpg",kind:"text"}])).toMatchObject({order:["x.jpg","y.jpg"],needs_owner_look:false});
  });

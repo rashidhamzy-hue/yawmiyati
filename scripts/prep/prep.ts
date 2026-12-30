@@ -11,6 +11,7 @@ import { MARKETS, type Market } from "../../supabase/functions/_shared/brain/mar
 import { normalizeTaager, cleanTaagerText } from "../../supabase/functions/_shared/brain/taager-normalize.ts";
 import { decidePrice, marginBps, netPerDelivered, lowestEarning } from "../../supabase/functions/_shared/brain/economics.ts";
 import { dearerTier } from "../../supabase/functions/_shared/brain/supplier-sanity.ts";
+import { pictureStepFaults, withPictureStep } from "../../supabase/functions/_shared/brain/picture-steps.ts";
 import { STORE_CATEGORIES } from "../../supabase/functions/_shared/brain/selection.ts";
 
 // deno-lint-ignore no-explicit-any
@@ -61,7 +62,7 @@ if (mode === "system") {
   for (const r of rows) {
     const d = D.get(r.id), e: string[] = [];
     if (!d) { bad++; console.log(`?? ${r.id} is not in the dossier`); continue; }
-    if (r.decision === "out") { if (!r.code || !r.reason) { bad++; console.log(`FIX ${r.id}: an "out" needs code and reason`); } else console.log(`out ${r.id} ${r.code}`); continue; }
+    if (r.decision === "out") { if (!r.code || !r.reason) { bad++; console.log(`FIX ${r.id}: an "out" needs code and reason`); } else { const f = pictureStepFaults(r); if (f.length) { bad++; console.log(`FIX ${r.id}: ${f.join(", ")}`); } else console.log(`out ${r.id} ${r.code}`); } continue; }
     if (r.decision !== "in") { bad++; console.log(`FIX ${r.id}: decision must be in or out`); continue; }
     const { photos: _p, photos_in_sets: _s, videos: _v, earlier_decision: _e, ...facts } = d;
     const set: SetPiece[] = (d.bundle_contents ?? []).map((b: Any) => ({ sku: b.sku, quantity: Number(b.quantity ?? 1), name: b.name, about: b.about }));
@@ -72,6 +73,8 @@ if (mode === "system") {
     if (r.section_wanted && !WANTED.includes(r.section_wanted)) e.push("section_wanted is fashion or electronics, or absent");
     const all = JSON.stringify(r.page);
     if (/طبي(?:ة)?(?![\u0621-\u064A])|تخسيس|تنحيف|آلام|علاج|يعالج|شفاء|سيلوليت|حرق الدهون/.test(all.replace(/استشر طبيبك|إذا شعرت بألم/g, ""))) e.push("health claim word (rule 2)");
+    // The flags come with the price step; only the picture's own step is judged here.
+    e.push(...pictureStepFaults(withPictureStep(r, r.picture?.step === 4 ? 4 : 1)));
     const m = r.picture;
     if (!m || !Array.isArray(m.parts) || !m.parts.length || !m.alt) e.push("picture.parts and picture.alt are needed");
     const known = new Set([...d.photos, ...(d.photos_in_sets ?? []), ...d.videos, ...(d.bundle_contents ?? []).flatMap((b: Any) => [...b.photos, ...(approved.get(b.product_id) ?? []), ...(b.on_store?.main_picture?.id ? [b.on_store.main_picture.id] : [])])]);

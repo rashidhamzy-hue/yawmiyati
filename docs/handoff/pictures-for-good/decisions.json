@@ -1,0 +1,4207 @@
+[
+{
+"store": "ae",
+"product_id": 11268,
+"was": "hidden",
+"step": null,
+"code": "brand_copy",
+"reason": "A known brand is shown or copied without proof that it is genuine, or a piece of the set is.",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "text or a model on every photo."
+},
+{
+"store": "ae",
+"product_id": 12477,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-b090d894-728d-5dc3-b24f-533a5b608c82.jpg",
+"picture": {
+"parts": [
+{
+"photo": "38c157de-111a-4835-ac5b-7f889453740f.png",
+"cut": "none",
+"crop": [
+0.1,
+0.02,
+1,
+0.6
+],
+"n": 2
+}
+],
+"alt": "صورتان لوصلة صنبور فضية دوّارة مركّبة على صنبور والماء يندفع منها"
+},
+"not_featured": true,
+"why": [
+"off_shelves"
+],
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "in-use scene on a tap; other has arrows and text."
+},
+{
+"store": "ae",
+"product_id": 12641,
+"was": "never_published",
+"step": 4,
+"picture_id": "8c0e43b2-1a1d-400d-a5d4-b3d81d35af5f.png",
+"picture": {
+"parts": [
+{
+"photo": "8c0e43b2-1a1d-400d-a5d4-b3d81d35af5f.png",
+"cut": "none"
+}
+],
+"alt": "ممسحة دوارة بيد خضراء ورأس من الخيوط الرمادية"
+},
+"note": "handle leaves the frame; green, as every photo shows (text says pink)",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The handle is cut off at the top in every one of the six photos, and there is no video, so no honest picture of the whole mop can be made. The text also says pink while every photo shows green. One full-length photo from Taager would bring it in."
+},
+{
+"store": "ae",
+"product_id": 13596,
+"was": "hidden",
+"step": 4,
+"picture_id": "studio-e1c35a73-a558-57bb-9a9a-a9fb21cb1611.jpg",
+"picture": {
+"parts": [
+{
+"photo": "c6f5d13c-69c8-4971-bf66-831bc7f7985d.png",
+"crop": [
+0,
+0.46,
+0.62,
+1
+],
+"cut": "none"
+}
+],
+"alt": "بيت مبني من أعواد ملوّنة وكرات مغناطيسية"
+},
+"note": "left tip of the model leaves the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "coloured staged scenes, children or text."
+},
+{
+"store": "ae",
+"product_id": 19493,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "Its only photo is an advert with three overlapping cameras, each with a glowing ring and the middle one with '360°' written across it; there is no video and the solar panel is not shown."
+},
+{
+"store": "ae",
+"product_id": 19901,
+"was": "hidden",
+"step": 4,
+"picture_id": "studio-13222a4c-52f3-59de-aabb-9de6f45961d2.jpg",
+"picture": {
+"parts": [
+{
+"photo": "2de10632-a2b9-4d47-bcbe-c043e5331300.jpg",
+"crop": [
+0.05,
+0.24,
+0.655,
+1
+],
+"cut": "none",
+"erase": [
+[
+0,
+0.2,
+0.358,
+0.402
+],
+[
+0,
+0.385,
+0.205,
+0.437
+]
+]
+}
+],
+"alt": "عصارة فواكه كهربائية من الستانلس ستيل بمفتاح دوار"
+},
+"note": "base touches the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "posters with text."
+},
+{
+"store": "ae",
+"product_id": 22829,
+"was": "hidden",
+"step": 1,
+"picture_id": "52681b99-3de8-49d3-9704-bc6d6b37661a.jpg",
+"picture": {
+"parts": [
+{
+"photo": "52681b99-3de8-49d3-9704-bc6d6b37661a.jpg",
+"cut": "none"
+}
+],
+"alt": "قلم HERORANGE زهري بأربعة ألوان متراكبة بجانب علبته ومسحات من لونه"
+},
+"not_featured": true,
+"why": [
+"off_shelves"
+],
+"held": "lipstick or eye shadow",
+"failed_because": "scene or person (failed only the older, stricter rule)",
+"failed_note": "styled pink scenes with swatches, or posters with a model."
+},
+{
+"store": "ae",
+"product_id": 5844,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-c8acbfce-4ceb-5442-bbce-93e7934cc3b9.jpg",
+"picture": {
+"parts": [
+{
+"photo": "ca98a44d-bf38-487b-8bc3-db91663f25b6.jpg",
+"cut": "none",
+"crop": [
+0.52,
+0.1,
+1,
+1
+]
+}
+],
+"alt": "فرشاة تمليس شعر كهربائية خضراء بشاشة رقمية وأزرار ذهبية"
+},
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "dark styled scene showing two colours; others text."
+},
+{
+"store": "ae",
+"product_id": 6460,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-49743d12-e531-5e35-8fe1-80e631afbc57.jpg",
+"picture": {
+"parts": [
+{
+"photo": "f11f5819-371e-46a1-8fb6-ac530feffda8.jpeg",
+"cut": "none",
+"crop": [
+0.17,
+0,
+1,
+1
+],
+"erase": [
+[
+0.48,
+0.06,
+0.985,
+0.225
+],
+[
+0,
+0.06,
+0.25,
+0.265
+],
+[
+0,
+0.27,
+0.25,
+0.48
+],
+[
+0,
+0.5,
+0.25,
+0.715
+],
+[
+0,
+0.745,
+0.236,
+0.95
+]
+]
+}
+],
+"alt": "قطاعة خضار قائمة باللونين الأبيض والأخضر بمكبس علوي وفتحة للطعام"
+},
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "text or kitchen scene on every photo."
+},
+{
+"store": "ae",
+"product_id": 9350,
+"was": "never_published",
+"step": 4,
+"picture_id": "ba51614e-e94a-418c-b5c1-5e58e821feb2.jpg",
+"picture": {
+"parts": [
+{
+"photo": "ba51614e-e94a-418c-b5c1-5e58e821feb2.jpg",
+"cut": "none"
+}
+],
+"alt": "زجاجة سيروم بنية بقطارة بجانب علبتها الوردية"
+},
+"note": "bottle and box leave the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo cuts off the top and the bottom of the bottle and of the box, and there is no other photo or video of the eye serum."
+},
+{
+"store": "eg",
+"product_id": 10020,
+"was": "never_published",
+"step": 2,
+"picture_id": "studio-1a2fb919-080b-5785-a52b-475eaa2d798f.jpg",
+"picture": {
+"parts": [
+{
+"photo": "0d01711d-1085-44f2-adb7-9812556888b0.jpg",
+"crop": [
+0,
+0,
+1,
+0.5
+],
+"cut": "none"
+}
+],
+"alt": "جهاز تغليف أبيض طويل للمطبخ"
+},
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "main_picture: no supplier photo passes, and the studio could not make one: white top edge of the dispenser eaten (white on white); second ph"
+},
+{
+"store": "eg",
+"product_id": 10255,
+"was": "never_published",
+"step": 4,
+"picture_id": "ed8ab61b-63e3-479b-998f-e5029a28b1d4.jpg",
+"picture": {
+"parts": [
+{
+"photo": "ed8ab61b-63e3-479b-998f-e5029a28b1d4.jpg",
+"cut": "none"
+}
+],
+"alt": "زاوية مرتبة مغطاة بواقٍ أبيض"
+},
+"note": "one corner of the protector",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "Both photos are close-ups of one edge and one corner of the mattress protector, so no picture can show the whole product; there is no video."
+},
+{
+"store": "eg",
+"product_id": 10633,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-b95c4f30-c300-5c39-bb72-bd37b23350c1.jpg",
+"picture": {
+"parts": [
+{
+"photo": "7077ac6e-2b65-4327-8f66-34ba71ea4da6.jpg",
+"cut": "all"
+},
+{
+"photo": "262062d9-9487-4393-a7a7-44a31410cc50.png",
+"crop": [
+0.39,
+0.5,
+0.7,
+0.7
+],
+"cut": "main"
+}
+],
+"alt": "شواية معدنية سوداء بأرجل قابلة للطي وكمية من الفحم"
+},
+"note": "grill leaves the frame at the right",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The clean photo cuts the grill off at the right side and shows no charcoal, and in both adverts an offer badge covers the right legs; no photo shows the whole grill."
+},
+{
+"store": "eg",
+"product_id": 1070,
+"was": "hidden",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "no photo met the standard (recorded without detail)",
+"failed_note": "published for the picture studio; no supplier photo meets the main-picture standard."
+},
+{
+"store": "eg",
+"product_id": 11168,
+"was": "hidden",
+"step": null,
+"code": "brand_copy",
+"reason": "A known brand is shown or copied without proof that it is genuine, or a piece of the set is.",
+"failed_because": "no photo met the standard (recorded without detail)",
+"failed_note": "published for the picture studio; no supplier photo meets the main-picture standard."
+},
+{
+"store": "eg",
+"product_id": 11828,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-84a8d377-f4a4-5869-99ee-66710776fd13.jpg",
+"picture": {
+"parts": [
+{
+"photo": "08b50f9d-6ab3-4255-9eb8-78438d2370d9.jpg",
+"crop": [
+0,
+0,
+1,
+0.7
+],
+"cut": "none"
+}
+],
+"alt": "شنيور TOTAL داخل علبته مع بطاريتين وشاحن"
+},
+"held": "TOTAL drill: the owner wants proof that new TOTAL, INGCO and DWT tools are genuine",
+"failed_because": "no photo met the standard (recorded without detail)",
+"failed_note": "published for the picture studio; no supplier photo meets the main-picture standard."
+},
+{
+"store": "eg",
+"product_id": 12612,
+"was": "never_published",
+"step": 1,
+"picture_id": "45852bba-7875-4eaf-b61c-d06e978565ac.png",
+"picture": {
+"parts": [
+{
+"photo": "45852bba-7875-4eaf-b61c-d06e978565ac.png",
+"cut": "none"
+}
+],
+"alt": "رجل يرتدي بنطلون جينز أزرق"
+},
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "Size 30 is given, but every photo, its own and the ones from the set, cuts the jeans off above the hem, so the whole product cannot be shown; one full-length photo would bring it in.",
+"note": "shows the blue pair: use it for the blue sizes only; the black sizes have no whole photo"
+},
+{
+"store": "eg",
+"product_id": 12644,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-64320d72-9242-5f99-98fa-d961977cd9c1.jpg",
+"picture": {
+"parts": [
+{
+"photo": "18bed57a-0a72-42dd-8dac-3e13d1a7c935.png",
+"crop": [
+0.2,
+0,
+0.82,
+1
+],
+"cut": "none"
+},
+{
+"photo": "1faebfe9-ea37-4a01-85dd-11081814cfbe.png",
+"crop": [
+0.15,
+0,
+0.9,
+1
+],
+"cut": "none"
+}
+],
+"alt": "بنطلون جينز أزرق وبنطلون جينز أسود"
+},
+"note": "black pair leaves the frame at the hem",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "Size 34 is given, but the black jeans are cut off above the hem in every photo and half hidden in the only full-length one, where red badges also sit on both pairs; one clean full-length photo of each would bring it in."
+},
+{
+"store": "eg",
+"product_id": 12736,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo is a screenshot of a listing in which both pictures of the box are cut off and show 7 of the 12 jars; no picture of the whole set and its stand can be made."
+},
+{
+"store": "eg",
+"product_id": 13427,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-a7809603-7dd2-59d4-9172-5f97ba368c3a.jpg",
+"picture": {
+"parts": [
+{
+"photo": "41e7abf8-0e11-4183-b22e-71dc890daa7f.jpg",
+"crop": [
+0.405,
+0.19,
+0.626,
+0.97
+],
+"cut": "none",
+"erase": [
+[
+0.415,
+0.264,
+0.48,
+0.3055
+]
+]
+}
+],
+"alt": "علبة خلاط يدوي عليها صورة الخلاط الأبيض بزر أحمر"
+},
+"note": "the box it arrives in; a 24-month badge on the box was removed, no warranty may be stated",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo is a stack of boxes that each carry a round '24' badge that looks like a 24-month warranty; the one box that can be cropped out is about 120 pixels wide and blurred. A photo of the blender itself would bring it in."
+},
+{
+"store": "eg",
+"product_id": 13464,
+"was": "hidden",
+"step": null,
+"code": "brand_copy",
+"reason": "A known brand is shown or copied without proof that it is genuine, or a piece of the set is.",
+"failed_because": "no photo met the standard (recorded without detail)",
+"failed_note": "published for the picture studio; no supplier photo meets the main-picture standard."
+},
+{
+"store": "eg",
+"product_id": 13515,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "The only photos show a crumpled piece of brown pile fabric held over bags, or fabric inside a marked plastic bag; nothing shows the sofa cover or its 3 small pieces."
+},
+{
+"store": "eg",
+"product_id": 13591,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "The only photos show brown pile fabric in a marked plastic bag or crumpled over sacks; none shows the sofa covers or the six small pieces, and the text gives no contents. A photo of the opened set would bring it in."
+},
+{
+"store": "eg",
+"product_id": 13707,
+"was": "never_published",
+"step": 4,
+"picture_id": "cc7205cc-3d55-4d48-a169-0aa5dd6e16aa.jpg",
+"picture": {
+"parts": [
+{
+"photo": "cc7205cc-3d55-4d48-a169-0aa5dd6e16aa.jpg",
+"cut": "none"
+}
+],
+"alt": "مفرش كنبة منقوش بالأشجار داخل كيسه الشفاف"
+},
+"note": "the cover itself, folded in its bag",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo is a close-up of folded fabric in a plastic bag; the sofa cover and its 6 small pieces are not shown."
+},
+{
+"store": "eg",
+"product_id": 13717,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-10824164-8617-5856-9acf-22589e87667f.jpg",
+"picture": {
+"parts": [
+{
+"photo": "4ddf512f-2136-4bb6-a4a8-78cf8161c7ad.jpg",
+"crop": [
+0.11,
+0.19,
+0.67,
+0.55
+],
+"cut": "none"
+},
+{
+"photo": "d3f67d6e-9d8c-4fb6-be2f-a5beb2177492.png",
+"crop": [
+0.34,
+0,
+0.63,
+1
+],
+"cut": "none"
+}
+],
+"alt": "قالب سيليكون أزرق فيه دجاجة وبخاخ زيت زجاجي"
+},
+"note": "oil bottle leaves the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "The only photo of both items has a red sales ribbon drawn across them, which is not in the box and hides part of both; no other photo shows the whole bottle."
+},
+{
+"store": "eg",
+"product_id": 14028,
+"was": "never_published",
+"step": 4,
+"picture_id": "9990dfd8-110d-4d9e-98ec-9b23b47d6e0f.png",
+"picture": {
+"parts": [
+{
+"photo": "9990dfd8-110d-4d9e-98ec-9b23b47d6e0f.png",
+"cut": "none"
+}
+],
+"alt": "علبة ستارة إضاءة عليها نجوم مضيئة"
+},
+"note": "front of the wrapped box",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "The only photo is the wrapped box front with glare over the stars and a sticker; the curtain itself is not shown, and there is no text."
+},
+{
+"store": "eg",
+"product_id": 14053,
+"was": "never_published",
+"step": 4,
+"picture_id": "7f6280ab-bb2d-4eb7-990d-1cba61bb26af.jpeg",
+"picture": {
+"parts": [
+{
+"photo": "7f6280ab-bb2d-4eb7-990d-1cba61bb26af.jpeg",
+"cut": "none"
+}
+],
+"alt": "لاصق مرآة بيضاوي داخل غلافه الشفاف"
+},
+"note": "the sticker in its wrapping",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "picture: the only photo is a wrapped sheet, unclear"
+},
+{
+"store": "eg",
+"product_id": 14348,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-a52eb92c-65fa-5792-bab4-6e1ca885a0b7.jpg",
+"picture": {
+"parts": [
+{
+"photo": "7f078664-bcc2-4459-b358-b301cc23e49b.jpg",
+"crop": [
+0.012,
+0.013,
+0.485,
+0.325
+],
+"cut": "none"
+}
+],
+"alt": "مفرش كنبة زيتي بنقشة بارزة على كنبة"
+},
+"note": "small view of the olive cover",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo is a three-colour collage: the olive cover is a small cut-off corner view (about 295 by 195 px) and the only whole view is the off-white one."
+},
+{
+"store": "eg",
+"product_id": 14354,
+"was": "never_published",
+"step": 4,
+"picture_id": "1521d1c3-8c4d-44a4-ba14-c0c8a84f5398.png",
+"picture": {
+"parts": [
+{
+"photo": "1521d1c3-8c4d-44a4-ba14-c0c8a84f5398.png",
+"cut": "none"
+}
+],
+"alt": "مفرش كنبة رمادي بحافة دانتيل بيضاء على كنبة"
+},
+"note": "part of the ten pieces on a sofa",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "A 10-piece set whose two photos are close-ups of one seat and one arm piece; no photo shows a whole piece or the set."
+},
+{
+"store": "eg",
+"product_id": 14356,
+"was": "never_published",
+"step": 4,
+"picture_id": "9f4009c5-341b-469a-98ac-669f7c2071fc.jpg",
+"picture": {
+"parts": [
+{
+"photo": "9f4009c5-341b-469a-98ac-669f7c2071fc.jpg",
+"cut": "none"
+}
+],
+"alt": "مفرش كنبة بني بحافة دانتيل بيضاء على كنبة"
+},
+"note": "part of the ten pieces on a sofa",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "A 10-piece set whose two photos are close-ups of one seat and part of a back piece; no photo shows a whole piece or the set."
+},
+{
+"store": "eg",
+"product_id": 14920,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-1c4d3cd6-f8fd-5064-b416-6a1b1d01e22b.jpg",
+"picture": {
+"parts": [
+{
+"photo": "d901f6c0-02b7-43e8-9b82-82340745e0ba.png",
+"crop": [
+0,
+0.14,
+0.92,
+1
+],
+"cut": "none",
+"erase": [
+[
+0.435,
+0.1,
+1,
+0.262
+],
+[
+0.51,
+0.25,
+1,
+0.42
+]
+]
+}
+],
+"alt": "جهاز بيج لتنظيف مسام الوجه بشاشة صغيرة"
+},
+"note": "foot touches the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "Two photos and no video: in one the sales text runs across the suction head, in the other the bottom of the device is cut off by the frame; no whole clean picture can be made."
+},
+{
+"store": "eg",
+"product_id": 15064,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "Half a kilo of charcoal with no description; its only photo shows an empty folding grill, not charcoal."
+},
+{
+"store": "eg",
+"product_id": 15963,
+"was": "never_published",
+"step": null,
+"code": "claim_or_other_shop_on_product",
+"reason": "Another shop's or brand's mark lies on the product in every photo.",
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "All four photos cut the pillow off at the frame edge or cover it with text and a hand, and one shows the tag of the Egyptian brand Ariika; one own photo of the whole pillow that arrives would let it in."
+},
+{
+"store": "eg",
+"product_id": 16145,
+"was": "never_published",
+"step": 4,
+"picture_id": "89bb4d28-f667-43ed-aaf8-6e8a5102c7fc.png",
+"picture": {
+"parts": [
+{
+"photo": "89bb4d28-f667-43ed-aaf8-6e8a5102c7fc.png",
+"cut": "none"
+}
+],
+"alt": "يدان على دعّاسة حمام زرقاء بيضاوية"
+},
+"note": "two hands on the mat, edges leave the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo (no text, no video) cuts the mat at the left and right edges and two hands cover part of it, so no picture of the whole mat can be made; one full photo would bring it in."
+},
+{
+"store": "eg",
+"product_id": 16146,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-244060cf-8e82-5047-b5d2-3ebffc73461b.jpg",
+"picture": {
+"parts": [
+{
+"photo": "f873169c-c8b4-4107-97fe-dab9c4c0b019.jpeg",
+"crop": [
+0,
+0.035,
+1,
+1
+],
+"cut": "none"
+}
+],
+"alt": "مساحة أرضيات خضراء بخزان رش تنظف أرضية لامعة"
+},
+"note": "end of the handle leaves the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo (no text, no video) cuts the top of the mop's spray handle off at the frame and carries a cropped 'InnovaGoods' shop logo; one photo of the whole mop would bring it in."
+},
+{
+"store": "eg",
+"product_id": 16302,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-07c47faf-79e1-5d16-a72f-a9fce798aa8e.jpg",
+"picture": {
+"parts": [
+{
+"photo": "10de33f0-63f0-462a-b6dc-c6a19db52a80.jpg",
+"crop": [
+0.1,
+0.31,
+0.665,
+1
+],
+"erase": [
+[
+0.1,
+0.31,
+0.135,
+1
+],
+[
+0.615,
+0.45,
+0.665,
+0.7
+]
+],
+"cut": "main"
+}
+],
+"alt": "مسدس ماء لعبة أسود شفاف بخزان دائري"
+},
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "drawn: water splash and muzzle flash, cut by the frame; note: toy water guns (check against the no-weapons rule); no other supplier photo passes."
+},
+{
+"store": "eg",
+"product_id": 16814,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-ddbef3be-1eb9-5cd8-8b9e-146fb6243c40.jpg",
+"picture": {
+"parts": [
+{
+"photo": "29e9765f-87c9-492d-b214-18ecad509e71.png",
+"cut": "none",
+"crop": [
+0,
+0.195,
+1,
+0.93
+],
+"erase": [
+[
+0.2,
+0.18,
+0.83,
+0.202
+],
+[
+0.27,
+0.18,
+0.83,
+0.224
+],
+[
+0.3,
+0.86,
+0.7,
+0.975
+]
+]
+},
+{
+"photo": "e14eb36c-fad7-4aed-bab2-82879523c40f.jpg",
+"cut": "main",
+"crop": [
+0.36,
+0.33,
+0.64,
+0.96
+]
+}
+],
+"alt": "مسدس غسيل أسود مع حقيبة وملحقات وبجانبه عبوة منظف الفوانيس"
+},
+"failed_because": "no photo met the standard (recorded without detail)",
+"failed_note": "published for the picture studio; no supplier photo meets the main-picture standard."
+},
+{
+"store": "eg",
+"product_id": 17176,
+"was": "never_published",
+"step": 4,
+"picture_id": "9044f649-20ba-4791-99aa-990b47d96b90.jpg",
+"picture": {
+"parts": [
+{
+"photo": "9044f649-20ba-4791-99aa-990b47d96b90.jpg",
+"cut": "none"
+}
+],
+"alt": "مدلّك رأس أسود بأذرع مرنة بجانب علبته"
+},
+"note": "massager leaves the frame beside its box",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo cuts the massager off at the right edge (body and prongs) beside a cropped box, and there is no description; a full photo of the device would bring it in."
+},
+{
+"store": "eg",
+"product_id": 17177,
+"was": "never_published",
+"step": 1,
+"picture_id": "b3d6e5a2-bc7c-4582-8ff9-cac67af48316.jpg",
+"picture": {
+"parts": [
+{
+"photo": "b3d6e5a2-bc7c-4582-8ff9-cac67af48316.jpg",
+"cut": "none"
+}
+],
+"alt": "قطعتان سوداوان من القماش المرن للركبة"
+},
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "Every clean photo cuts the second sleeve off at the frame; the only photo with both has a red pain glow drawn on the knee."
+},
+{
+"store": "eg",
+"product_id": 17497,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "Sold as a stretch slip-on cover for a headboard, but every photo is a catalogue picture of a complete padded upholstered bed; none shows the cover, so the look of what arrives cannot be shown honestly. One real photo of the cover (off, or being fitted) would bring it in."
+},
+{
+"store": "eg",
+"product_id": 17498,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "Sold as a stretch slip-on cover for a headboard, but every photo is a catalogue picture of a complete padded upholstered bed; none shows the cover, so the look of what arrives cannot be shown honestly. One real photo of the cover (off, or being fitted) would bring it in."
+},
+{
+"store": "eg",
+"product_id": 17499,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "Sold as a stretch slip-on cover for a headboard, but every photo is a catalogue picture of a complete padded upholstered bed; none shows the cover, so the look of what arrives cannot be shown honestly. One real photo of the cover (off, or being fitted) would bring it in."
+},
+{
+"store": "eg",
+"product_id": 17500,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "Sold as a stretch slip-on cover for a headboard, but every photo is a catalogue picture of a complete padded upholstered bed; none shows the cover, so the look of what arrives cannot be shown honestly. One real photo of the cover (off, or being fitted) would bring it in."
+},
+{
+"store": "eg",
+"product_id": 17501,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "Sold as a stretch slip-on cover for a headboard, but every photo is a catalogue picture of a complete padded upholstered bed; none shows the cover, so the look of what arrives cannot be shown honestly. One real photo of the cover (off, or being fitted) would bring it in."
+},
+{
+"store": "eg",
+"product_id": 17503,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "Sold as a stretch slip-on cover for a headboard, but every photo is a catalogue picture of a complete padded upholstered bed; none shows the cover, so the look of what arrives cannot be shown honestly. One real photo of the cover (off, or being fitted) would bring it in."
+},
+{
+"store": "eg",
+"product_id": 17589,
+"was": "never_published",
+"step": 1,
+"picture_id": "d440baf2-2f4c-49ed-b89a-d705a59c182f.jpg",
+"picture": {
+"parts": [
+{
+"photo": "d440baf2-2f4c-49ed-b89a-d705a59c182f.jpg",
+"cut": "none"
+}
+],
+"alt": "حقيبة تخزين سوداء كبيرة بأحزمة ومقابض حمراء"
+},
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "main_picture: no supplier photo passes, and the studio could not make one: hand holds the bag; cut-out has holes; others cut off or with fol"
+},
+{
+"store": "eg",
+"product_id": 18838,
+"was": "hidden",
+"step": 4,
+"picture_id": "studio-a80150c5-7d94-5f69-a700-e41a54a804ba.jpg",
+"picture": {
+"parts": [
+{
+"photo": "c2d19fe9-3153-40d5-af64-bad7a94c7db2.jpg",
+"crop": [
+0.03,
+0.555,
+0.45,
+0.905
+],
+"cut": "none",
+"erase": [
+[
+0.112,
+0.67,
+0.154,
+0.75
+],
+[
+0.306,
+0.67,
+0.352,
+0.742
+]
+]
+}
+],
+"alt": "جهاز تدليك أخضر برؤوس على شكل يدين موضوع على رقبة وكتفي امرأة"
+},
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "cut: close crop, the massager cut on three sides; no other supplier photo passes."
+},
+{
+"store": "eg",
+"product_id": 19925,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-2d6befdd-5e76-570e-938c-244864a69c6f.jpg",
+"picture": {
+"parts": [
+{
+"photo": "3dcfa1cb-5487-4bc9-a551-a2817d317be2.jpg",
+"crop": [
+0.4,
+0,
+1,
+1
+],
+"cut": "main"
+},
+{
+"photo": "d6c5919c-5158-4591-be89-0c77c0615159.jpg",
+"crop": [
+0.64,
+0.4,
+0.8,
+0.87
+],
+"cut": "main"
+}
+],
+"alt": "حقيبة رياضية سوداء وزجاجة ماء سوداء"
+},
+"note": "water splash drawn on the bag",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "Every photo of the magnetic bag holds a large bottle that is not included, and erasing it leaves a torn opening. One photo of the empty bag would bring it in."
+},
+{
+"store": "eg",
+"product_id": 19930,
+"was": "never_published",
+"step": null,
+"code": "safety",
+"reason": "Not sold for safety: the photo is cut off and shows a sleeping infant (Egypt 19930), or the can is an insecticide and the title says something else (Iraq 21022).",
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo cuts the infant head pillow off at its left edge, so no picture of the whole product can be made; a full photo would be needed, and even then the supplier's use for holding a baby's head during sleep is a safety concern to put to the owner."
+},
+{
+"store": "eg",
+"product_id": 21783,
+"was": "never_published",
+"step": null,
+"code": "medicine",
+"reason": "A medicine, or a product whose only use is a medical claim.",
+"failed_because": "never judged on its pictures",
+"failed_note": "A medicine; never judged on its pictures."
+},
+{
+"store": "eg",
+"product_id": 22273,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-e42fc86c-5fb2-5954-8ce0-0a4b3f5b1d4f.jpg",
+"picture": {
+"parts": [
+{
+"photo": "8120b0da-b4d7-43a8-8777-7bf24ecc7ccb.jpg",
+"crop": [
+0.08,
+0.32,
+0.45,
+1
+],
+"cut": "main"
+},
+{
+"photo": "121f5df9-3f84-459a-aa46-91b9a717a52b.jpg",
+"crop": [
+0.05,
+0.26,
+0.9,
+0.79
+],
+"cut": "none"
+}
+],
+"alt": "بابا نويل بجيتار وسلك إضاءة ذهبي مع لوح شمسي"
+},
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "notes drawn around the figure and it shows half the bundle; others posters."
+},
+{
+"store": "eg",
+"product_id": 22307,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-3f3f6447-c9f6-542c-8ffe-c56bd6f994b0.jpg",
+"picture": {
+"parts": [
+{
+"photo": "824fa8a8-8448-4976-9a8a-0434febd726b.jpg",
+"crop": [
+0.27,
+0.03,
+0.8,
+1
+],
+"cut": "none"
+},
+{
+"photo": "7e21dad5-2236-4fe2-9b22-a31251894130.jpg",
+"crop": [
+0.4,
+0,
+1,
+1
+],
+"cut": "main"
+}
+],
+"alt": "خلاط أبيض بوعاء شفاف وحقيبة رياضية سوداء"
+},
+"note": "water splash drawn on the bag",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "Every photo of the magnetic bag holds a large bottle that is not included, and erasing it leaves a torn opening. One photo of the empty bag would bring it in."
+},
+{
+"store": "eg",
+"product_id": 302,
+"was": "never_published",
+"step": 2,
+"picture_id": "studio-3737d073-80a4-5de2-8c05-c008fe472c3f.jpg",
+"picture": {
+"parts": [
+{
+"photo": "aa2f37b7-b193-4aea-a184-abfdeccbde07.jpg",
+"crop": [
+0.32,
+0,
+1,
+1
+],
+"cut": "none"
+}
+],
+"alt": "جهاز وردي لإزالة الوبر بجانب ملابس مطوية"
+},
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "main_picture: no supplier photo passes, and the studio could not make one: under 400 px in every photo; body eaten in results"
+},
+{
+"store": "eg",
+"product_id": 9793,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "No photo or video frame shows one whole mat, and Taager does not say whether the black or the white one arrives."
+},
+{
+"store": "eg",
+"product_id": 995,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-799ffac2-87fe-5f96-9dd9-ed7e7381897f.jpg",
+"picture": {
+"parts": [
+{
+"photo": "04FC0699.png",
+"crop": [
+0,
+0.1,
+0.37,
+1
+],
+"cut": "none"
+}
+],
+"alt": "مشد كامل بلون بيج فوق ملابس سوداء"
+},
+"note": "garment leaves the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo cuts the full-body shaper off at the left edge and at the legs beside a discount banner, so the whole product cannot be shown."
+},
+{
+"store": "iq",
+"product_id": 10349,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-3f967757-e976-584e-b4b0-7718f9d58c3a.jpg",
+"picture": {
+"parts": [
+{
+"photo": "1328878f-842c-4427-817c-1f896987038e.png",
+"cut": "none",
+"erase": [
+[
+0.735,
+0.345,
+0.945,
+0.57
+]
+]
+}
+],
+"alt": "امرأة تنظف جدارًا بفرشاة كهربائية بيد طويلة"
+},
+"note": "pole leaves the frame; a detail picture beside it was removed",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "main_picture (studio tried every supplier photo): person holds or uses it in every photo"
+},
+{
+"store": "iq",
+"product_id": 10497,
+"was": "hidden",
+"step": 4,
+"picture_id": "8cfe46d3-d530-4723-a943-d50f9b5b30a8.jpg",
+"picture": {
+"parts": [
+{
+"photo": "8cfe46d3-d530-4723-a943-d50f9b5b30a8.jpg",
+"cut": "none"
+}
+],
+"alt": "رشاش فقاعات أزرق وأبيض على خلفية بيضاء"
+},
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "market pass (Duet, 16 Dec) but the only clean photo shows the gun without the bubble liquid the title includes."
+},
+{
+"store": "iq",
+"product_id": 10686,
+"was": "never_published",
+"step": 1,
+"picture_id": "fe90a7d0-1fee-4fa6-a4bc-b0497e58be1e.jpg",
+"picture": {
+"parts": [
+{
+"photo": "fe90a7d0-1fee-4fa6-a4bc-b0497e58be1e.jpg",
+"cut": "none"
+}
+],
+"alt": "مانع غبار أسود مركّب أسفل باب أبيض"
+},
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "picture: the strip is cut by the frame"
+},
+{
+"store": "iq",
+"product_id": 10800,
+"was": "never_published",
+"step": 2,
+"picture_id": "studio-67a53ccc-0471-5769-80af-35c2d9c9ee09.jpg",
+"picture": {
+"parts": [
+{
+"photo": "25be8eeb-5527-4a57-bebb-e3a8d6394a59.mp4#f1083",
+"crop": [
+0,
+0.22,
+1,
+0.565
+],
+"cut": "none"
+}
+],
+"alt": "موزع هواء شفاف مركّب أسفل مكيف أبيض"
+},
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "picture: the photos show the air conditioner, not the deflector"
+},
+{
+"store": "iq",
+"product_id": 12998,
+"was": "never_published",
+"step": 1,
+"picture_id": "e2fd600a-8f38-47d6-8754-e5730d4f0bac.jpg",
+"picture": {
+"parts": [
+{
+"photo": "e2fd600a-8f38-47d6-8754-e5730d4f0bac.jpg",
+"cut": "none"
+}
+],
+"alt": "دعّاستان داكنتان بحافة رمادية، قصيرة وطويلة"
+},
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "prepared in session 22 with a weak photo, not published yet",
+"failed_note": "Its photos miss the standard; a page is prepared."
+},
+{
+"store": "iq",
+"product_id": 13646,
+"was": "never_published",
+"step": 2,
+"picture_id": "studio-6bdbb4fc-107e-537a-97bc-cc92904c3487.jpg",
+"picture": {
+"parts": [
+{
+"photo": "dbfbbf11-981e-4901-a6bc-60087f4e3e3e.png",
+"crop": [
+0,
+0.59,
+0.8,
+1
+],
+"cut": "main",
+"erase": [
+[
+0.48,
+0.6,
+1,
+0.77
+]
+]
+}
+],
+"alt": "محوّل طاقة أسود للسيارة على شكل كوب مع سلكه"
+},
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "picture: cut cable or other devices in every photo"
+},
+{
+"store": "iq",
+"product_id": 13889,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-ece64a8c-760d-5e70-ac81-72a76bcf418c.jpg",
+"picture": {
+"parts": [
+{
+"photo": "2886b7f9-3cd9-4aa5-8402-7b530b440325.png",
+"crop": [
+0,
+0.44,
+1,
+0.9
+],
+"cut": "none"
+}
+],
+"alt": "مفرش رمادي منقوش بأوراق الشجر على كنبة"
+},
+"note": "part of the grey cover on a sofa",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "A five-piece sofa cover whose photos are two cream fabric close-ups and one sales banner with part of a grey cover on a sofa; no photo shows the five pieces that arrive and there is no video."
+},
+{
+"store": "iq",
+"product_id": 14011,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-1ca3f3b8-abef-53d1-a825-c6fd870ea993.jpg",
+"picture": {
+"parts": [
+{
+"photo": "14374f97-076d-4d4c-80bb-8ea8eaccbc47.jpg",
+"cut": "none",
+"crop": [
+0.08,
+0.4,
+1,
+0.96
+]
+}
+],
+"alt": "ماكينة لحام زرقاء وحمراء مع حزام وكابلات حمراء وقناع وفرشاة"
+},
+"failed_because": "no photo met the standard (recorded without detail)",
+"failed_note": "published for the picture studio; no supplier photo meets the main-picture standard."
+},
+{
+"store": "iq",
+"product_id": 14730,
+"was": "hidden",
+"step": 4,
+"picture_id": "studio-c788d218-c0ea-5b62-852c-5a3b991c76f1.jpg",
+"picture": {
+"parts": [
+{
+"photo": "f2775afc-9aca-4db7-891b-5fe5b78837d2.png",
+"cut": "none",
+"erase": [
+[
+0.82,
+0.0,
+1,
+0.15
+]
+]
+}
+],
+"alt": "علبة حزام الأنف المغناطيسي مع اللصقات والحزام الأسود"
+},
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "drawn: \"A 30pcs\" written in the corner; no other supplier photo passes."
+},
+{
+"store": "iq",
+"product_id": 16025,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "picture: only the closed box"
+},
+{
+"store": "iq",
+"product_id": 19502,
+"was": "never_published",
+"step": 2,
+"picture_id": "studio-493f4253-3652-5e81-90ad-1899c2cada67.jpg",
+"picture": {
+"parts": [
+{
+"photo": "e60a120e-5a6a-444a-a917-f0b700715903.mp4#f57",
+"crop": [
+0,
+0.22,
+1,
+0.74
+],
+"cut": "none"
+}
+],
+"alt": "يد تمسك شاحنًا متنقلًا أسود بلوح شمسي وشاشة"
+},
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "No passing main picture, even after the studio: three power banks in two colours with glow streaks drawn over them; title is one unit; only"
+},
+{
+"store": "iq",
+"product_id": 19512,
+"was": "never_published",
+"step": 1,
+"picture_id": "cd765fe4-dbb2-4d28-b1b7-577ce95bf5d2.jpg",
+"picture": {
+"parts": [
+{
+"photo": "cd765fe4-dbb2-4d28-b1b7-577ce95bf5d2.jpg",
+"cut": "none"
+}
+],
+"alt": "مصباح بسماعة مع جهاز تحكم وقاعدة وعلبته"
+},
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo (no video) cuts the lamp off at its left edge, so no picture can show the whole product."
+},
+{
+"store": "iq",
+"product_id": 20327,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo shows less than half of the sunglasses (one lens and one arm, cut off and blurred); there is no description and no video."
+},
+{
+"store": "iq",
+"product_id": 20785,
+"was": "never_published",
+"step": 4,
+"picture_id": "d920336d-6f99-467c-b297-311003b49aea.png",
+"picture": {
+"parts": [
+{
+"photo": "d920336d-6f99-467c-b297-311003b49aea.png",
+"cut": "none"
+}
+],
+"alt": "علبة مسبح عائلي قابل للنفخ عليها صورة المسبح"
+},
+"note": "front of the retail box",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo is a Bestway retail box with a family printed inside the pool, and the pool is cut off at the photo's edge, so no honest picture can be made; nothing else shows the brand is genuine and there is no description."
+},
+{
+"store": "iq",
+"product_id": 21022,
+"was": "never_published",
+"step": null,
+"code": "safety",
+"reason": "Not sold for safety: the photo is cut off and shows a sleeping infant (Egypt 19930), or the can is an insecticide and the title says something else (Iraq 21022).",
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo shows four overlapping cans, the outer ones cut at the edge, so no whole single can could be cut out; there is no product data, and the can says mosquito and fly killer while the title says bedbugs."
+},
+{
+"store": "iq",
+"product_id": 21040,
+"was": "never_published",
+"step": 4,
+"picture_id": "59a68c19-2efe-496a-b126-aaded784e54d.png",
+"picture": {
+"parts": [
+{
+"photo": "59a68c19-2efe-496a-b126-aaded784e54d.png",
+"cut": "none"
+}
+],
+"alt": "يد تمسك عبوة ملمّع سيارات سوداء"
+},
+"note": "bottle leaves the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo is a hand-held close-up that cuts off the top and bottom of the bottle."
+},
+{
+"store": "iq",
+"product_id": 22029,
+"was": "hidden",
+"step": 4,
+"picture_id": "studio-27750555-340f-5a65-b75d-9cae07cff7a3.jpg",
+"picture": {
+"parts": [
+{
+"photo": "1d137f0e-42a3-49a7-97b2-f1fab71c847a.png",
+"crop": [
+0.36,
+0.15,
+0.86,
+0.86
+],
+"cut": "none",
+"erase": [
+[
+0.775,
+0.42,
+0.9,
+0.6
+],
+[
+0.36,
+0.15,
+0.385,
+0.32
+],
+[
+0.36,
+0.46,
+0.385,
+0.56
+]
+]
+},
+{
+"photo": "50979ff4-3515-44e2-9359-51536bbf1c21.png",
+"crop": [
+0.15,
+0.22,
+1,
+0.93
+],
+"cut": "none"
+}
+],
+"alt": "مسدس رش دهان أحمر ومحوّل منشار مركّب على دريل"
+},
+"note": "saw adapter shown on a drill that is not included",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "no photo met the standard (recorded without detail)",
+"failed_note": "published for the picture studio; no supplier photo meets the main-picture standard."
+},
+{
+"store": "iq",
+"product_id": 22585,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-cfecd68d-662e-5fcb-9c45-32c77138a042.jpg",
+"picture": {
+"parts": [
+{
+"photo": "e6329218-09ae-4eb3-b977-399f2593c672.jpg",
+"cut": "none",
+"crop": [
+0.2,
+0.15,
+0.8,
+0.9
+],
+"n": 2
+}
+],
+"alt": "عبوتان من كريم فرد الشعر EELHOE، كل أنبوب بجانب علبته"
+},
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "count: the title sells two hair creams, the picture shows one box and one tube; no supplier photo shows the whole offer on a plain background."
+},
+{
+"store": "iq",
+"product_id": 22931,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-62c6ea55-47bc-5edd-a428-11711fff1c51.jpg",
+"picture": {
+"parts": [
+{
+"photo": "aef58f10-4fd1-48e3-9054-4ade0a5aaa07.jpg",
+"cut": "main"
+},
+{
+"photo": "6918ac4a-7b56-45c7-b19d-7298bfe7f4c4.jpg",
+"cut": "none",
+"crop": [
+0.05,
+0.03,
+0.97,
+0.98
+]
+}
+],
+"alt": "غسالة وردية وبيضاء قابلة للطي بجانب مقشرة فولاذية بمقبض بني"
+},
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "count: the offer is a folding washer with a peeler, the picture shows the washer alone; no supplier photo shows the whole offer on a plain background."
+},
+{
+"store": "iq",
+"product_id": 23149,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-94eafa8b-e86a-520f-bd4b-4a329a51360d.jpg",
+"picture": {
+"parts": [
+{
+"photo": "3db9df6d-fecc-461d-ba15-fa9a7a9e8a48.jpg",
+"crop": [
+0.34,
+0.14,
+0.66,
+0.848
+],
+"cut": "none",
+"n": 2
+}
+],
+"alt": "فرشاتا شعر بلون كريمي بخزان ماء وزر برتقالي"
+},
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "the supplier states both one and two pieces, and no photo shows two brushes."
+},
+{
+"store": "iq",
+"product_id": 23315,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-26f87741-5f3f-56cb-8895-de789906a8aa.jpg",
+"picture": {
+"parts": [
+{
+"photo": "2826885e-c74f-4358-b881-a8f2a59cae8d.png",
+"crop": [
+0.03,
+0.54,
+0.543,
+0.997
+],
+"cut": "none",
+"erase": [
+[
+0.4,
+0.935,
+0.56,
+1
+],
+[
+0.534,
+0.62,
+0.56,
+0.7
+],
+[
+0.1,
+0.53,
+0.19,
+0.656
+],
+[
+0.525,
+0.53,
+0.56,
+0.59
+]
+],
+"n": 2
+}
+],
+"alt": "بكرتا شريط إضاءة، مع كل بكرة وصلة تحكم USB وجهاز تحكم عن بعد"
+},
+"not_featured": true,
+"why": [
+"profit_0_at_minimum",
+"weak_main_picture"
+],
+"failed_because": "prepared in session 22 with a weak photo, not published yet",
+"failed_note": "Its photos miss the standard; a page is prepared."
+},
+{
+"store": "iq",
+"product_id": 23317,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-f5a83f3c-0a22-55f3-b1fd-a8c58e47ffe8.jpg",
+"picture": {
+"parts": [
+{
+"photo": "2826885e-c74f-4358-b881-a8f2a59cae8d.png",
+"crop": [
+0.03,
+0.54,
+0.543,
+0.997
+],
+"cut": "none",
+"erase": [
+[
+0.4,
+0.935,
+0.56,
+1
+],
+[
+0.534,
+0.62,
+0.56,
+0.7
+],
+[
+0.1,
+0.53,
+0.19,
+0.656
+],
+[
+0.525,
+0.53,
+0.56,
+0.59
+]
+]
+},
+{
+"photo": "b0144508-c16b-4f08-8cbd-0e5f01ec365b.PNG",
+"cut": "none",
+"crop": [
+0.36,
+0.18,
+0.7,
+0.95
+]
+},
+{
+"photo": "b1b78ccb-35a3-4fe1-b975-a3684eedccd7.PNG",
+"cut": "none",
+"crop": [
+0.755,
+0.49,
+0.965,
+1
+]
+}
+],
+"alt": "بكرة شريط إضاءة مع وصلة تحكم USB وجهاز تحكم عن بعد، وإلى جانبها سائل إصلاح الزجاج والشرائح الشفافة"
+},
+"not_featured": true,
+"why": [
+"profit_0_at_minimum",
+"weak_main_picture"
+],
+"failed_because": "prepared in session 22 with a weak photo, not published yet",
+"failed_note": "Its photos miss the standard; a page is prepared."
+},
+{
+"store": "iq",
+"product_id": 9807,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-5db0ea21-0655-5f9a-979a-5a4b424a70d9.jpg",
+"picture": {
+"parts": [
+{
+"photo": "e02bd3f6-2d25-49ca-a084-8b0548d1e9e1.PNG",
+"cut": "none",
+"crop": [
+0.405,
+0.195,
+0.605,
+0.965
+]
+}
+],
+"alt": "عبوة رغوة تنظيف فضية بغطاء زهري تحمل اسم NAVISS"
+},
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "prepared in session 22 with a weak photo, not published yet",
+"failed_note": "Its photos miss the standard; a page is prepared."
+},
+{
+"store": "iq",
+"product_id": 9872,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "The only photo (the piece's own is the same) is an advert of a sleeping woman where the clip is about 25 px wide; it cannot show the clips and cases that arrive, and there is no video."
+},
+{
+"store": "iq",
+"product_id": 9874,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "The only photo (the piece's own is the same) is an advert of a sleeping woman where the clip is about 25 px wide; it cannot show the clips and cases that arrive, and there is no video."
+},
+{
+"store": "om",
+"product_id": 11674,
+"was": "never_published",
+"step": null,
+"code": "claim_or_other_shop_on_product",
+"reason": "Another shop's or brand's mark lies on the product in every photo.",
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "Every one of the five photos carries another shop's watermark (Gadget City) across the lamp itself, which cannot be removed honestly; there is no video and no set photo. Taager's own clean photo would bring it in."
+},
+{
+"store": "om",
+"product_id": 15720,
+"was": "hidden",
+"step": null,
+"code": "brand_copy",
+"reason": "A known brand is shown or copied without proof that it is genuine, or a piece of the set is.",
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "cut: close crop, the brushes cut by the bottom edge; no other supplier photo passes."
+},
+{
+"store": "om",
+"product_id": 15992,
+"was": "hidden",
+"step": null,
+"code": "unknown_contents",
+"reason": "The buyer could not know what arrives: the photos and the text disagree, or a piece is not shown.",
+"failed_because": "scene or person (failed only the older, stricter rule)",
+"failed_note": "garden scene with children; poster."
+},
+{
+"store": "om",
+"product_id": 16184,
+"was": "never_published",
+"step": 2,
+"picture_id": "studio-42e02c34-71bd-54da-81f5-7ac7e34eb429.jpg",
+"picture": {
+"parts": [
+{
+"photo": "b29651e4-15ae-442b-97f4-87af47169c2f.jpg",
+"crop": [
+0.13,
+0.16,
+0.58,
+0.7
+],
+"cut": "main"
+}
+],
+"alt": "كشاف جداري أسود بلوح شمسي وحساس حركة"
+},
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "Another shop's watermark (Gadget City) runs across the lamp itself in both photos, and in the two set photos a '2x' or '3x' badge covers the lamp's corner. Page ready: one clean Taager photo is enough. Same moulded lamp as 11674 (another batch), whose photos are watermarked too."
+},
+{
+"store": "om",
+"product_id": 16580,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-926d19b1-a943-5b28-837b-921232a9b929.jpg",
+"picture": {
+"parts": [
+{
+"photo": "9c9b01b9-e845-4b51-8261-b644309fc2ff.png",
+"cut": "none",
+"crop": [
+0.49,
+0.04,
+1,
+1
+]
+}
+],
+"alt": "رف معدني أسود بخمسة مستويات وعجلات على خلفية بيضاء"
+},
+"failed_because": "scene or person (failed only the older, stricter rule)",
+"failed_note": "scene: the rack in a decorated room (one of the 7 nobody approved); no other supplier photo passes."
+},
+{
+"store": "om",
+"product_id": 16929,
+"was": "hidden",
+"step": null,
+"code": "medicine",
+"reason": "A medicine, or a product whose only use is a medical claim.",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "only photo is a poster."
+},
+{
+"store": "om",
+"product_id": 18550,
+"was": "hidden",
+"step": null,
+"code": "brand_copy",
+"reason": "A known brand is shown or copied without proof that it is genuine, or a piece of the set is.",
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "no photo shows the whole set (blender, grinder and meat chopper together); no other supplier photo passes."
+},
+{
+"store": "om",
+"product_id": 20349,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-357dcfc5-498b-57b5-940d-90552113bcc7.jpg",
+"picture": {
+"parts": [
+{
+"photo": "d50d1cbf-bda6-4598-935e-4acab44385e8.png",
+"crop": [
+0.055,
+0.32,
+0.182,
+0.82
+],
+"cut": "none"
+},
+{
+"photo": "9c1ad9fb-37b5-4bf6-8fbe-8b3d3b11013c.webp",
+"crop": [
+0.62,
+0.03,
+1,
+1
+],
+"cut": "none"
+},
+{
+"photo": "eb7c0934-6269-4687-bd59-bb8e3ee3a5b6.webp",
+"crop": [
+0.42,
+0.165,
+0.98,
+0.99
+],
+"cut": "none",
+"erase": [
+[
+0.42,
+0.165,
+0.5,
+0.31
+],
+[
+0.76,
+0.88,
+1,
+1
+]
+]
+}
+],
+"alt": "منظف رغوي وعبوة معجون بلاط ومكنسة لاسلكية بيضاء"
+},
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "posters and collages."
+},
+{
+"store": "om",
+"product_id": 20734,
+"was": "never_published",
+"step": 1,
+"picture_id": "f8c04fd3-03de-4b11-a0ef-566abd7ab25a.jpg",
+"picture": {
+"parts": [
+{
+"photo": "f8c04fd3-03de-4b11-a0ef-566abd7ab25a.jpg",
+"cut": "none"
+}
+],
+"alt": "كاميرا مراقبة سوداء بعدستين ولوح شمسي"
+},
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "Its only photo is a labelled diagram: blue pointer lines run across the camera in the full view, and the two small views below cut off the panel or the camera. One clean Taager photo brings it in."
+},
+{
+"store": "om",
+"product_id": 22055,
+"was": "never_published",
+"step": 1,
+"picture_id": "e3a845a2-150f-4b7e-abb5-b4c49add6a5f.jpg",
+"picture": {
+"parts": [
+{
+"photo": "e3a845a2-150f-4b7e-abb5-b4c49add6a5f.jpg",
+"cut": "none"
+}
+],
+"alt": "كشافان شمسيان مضيئان على جدار خارجي"
+},
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "A pack of 2 of 16184, which is out for its picture. The lamp's own two photos carry another shop's watermark (Gadget City) across the lamp, and this pack's only photo has a '2x' badge drawn over the lamps themselves; there is no video. Page ready: one clean Taager photo is enough."
+},
+{
+"store": "om",
+"product_id": 22056,
+"was": "never_published",
+"step": 2,
+"picture_id": "studio-75026402-a25c-57c2-b896-6daa5685f0ae.jpg",
+"picture": {
+"parts": [
+{
+"photo": "58902a3d-8eac-4089-979b-1de2f7269841.png",
+"crop": [
+0.03,
+0.54,
+0.845,
+0.925
+],
+"cut": "all"
+}
+],
+"alt": "ثلاثة كشافات جدارية سوداء بألواح شمسية"
+},
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "A pack of 3 of 16184, which is out for its picture. The lamp's own two photos carry another shop's watermark (Gadget City) across the lamp, and this pack's only photo has a '3x' badge drawn over the lamps themselves; there is no video. Page ready: one clean Taager photo is enough."
+},
+{
+"store": "om",
+"product_id": 22271,
+"was": "hidden",
+"step": null,
+"code": "voltage_unknown",
+"reason": "A mains device with no voltage stated anywhere.",
+"failed_because": "scene or person (failed only the older, stricter rule)",
+"failed_note": "scenes, labelled parts, posters."
+},
+{
+"store": "sa",
+"product_id": 10823,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-109df7e0-3177-5b3a-aebd-7990217369fc.jpg",
+"picture": {
+"parts": [
+{
+"photo": "0b7f7496-bf5f-4549-b90f-5c5208345761.png",
+"crop": [
+0,
+0.275,
+1,
+1
+],
+"cut": "none"
+}
+],
+"alt": "موزع هواء أبيض مثقّب بخطافين للتعليق"
+},
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "prepared in session 22 with a weak photo, not published yet",
+"failed_note": "Its photos miss the standard; a page is prepared."
+},
+{
+"store": "sa",
+"product_id": 11505,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-511333a5-b7c7-51a1-9a2a-0a24d2e0da93.jpg",
+"picture": {
+"parts": [
+{
+"photo": "fb5921ff-71b5-4146-8e5b-d3f620a7fd5d.mp4#f348",
+"crop": [
+0,
+0.3,
+1,
+0.82
+],
+"cut": "none"
+}
+],
+"alt": "مصيدة ذباب بيضاء دائرية بقرص أسود دوار ومقابض زرقاء وعليها الطعم"
+},
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "prepared in session 22 with a weak photo, not published yet",
+"failed_note": "Its photos miss the standard; a page is prepared."
+},
+{
+"store": "sa",
+"product_id": 12429,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-d2c1c25e-49f6-5b25-bcbb-e9633106c78f.jpg",
+"picture": {
+"parts": [
+{
+"photo": "fda51571-550f-4a87-807a-e1a0d9b81ee4.mp4#f72",
+"crop": [
+0,
+0.3,
+1,
+1
+],
+"cut": "none"
+}
+],
+"alt": "مريلة مطبخ خضراء برسمة غزال ومنشفتين جانبيتين"
+},
+"note": "apron leaves the frame; the print varies",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo has sales text across the lower half of the apron and shows a white apron without the two side towels, and every video frame shows other colours with a text banner over the top edge and neck of the apron."
+},
+{
+"store": "sa",
+"product_id": 12646,
+"was": "never_published",
+"step": 2,
+"picture_id": "studio-fa9f2d69-e5cd-5812-a8f5-70ea6b446926.jpg",
+"picture": {
+"parts": [
+{
+"photo": "4d363814-2587-402b-8b10-9ca015b32d99.jpg",
+"crop": [
+0.1,
+0.2,
+0.95,
+0.95
+],
+"cut": "none"
+}
+],
+"alt": "حامل تابلت أسود بذراع قابلة للطي وقاعدة دائرية"
+},
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "No photo or video frame shows the whole stand: its floor base is always cut off, so the buyer cannot see what keeps it upright."
+},
+{
+"store": "sa",
+"product_id": 12754,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo is a close-up of quilted beige material with a metal slot; it never shows the whole organizer, there is no description, and there is no video."
+},
+{
+"store": "sa",
+"product_id": 13170,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-4e34b400-4c0c-5217-be1e-cad80e53f2aa.jpg",
+"picture": {
+"parts": [
+{
+"photo": "785c60e6-64d2-49a2-80ce-d4fb7f206e27.jpg",
+"crop": [
+0.03,
+0.15,
+0.97,
+0.935
+],
+"cut": "none",
+"erase": [
+[
+0,
+0,
+0.395,
+0.352
+],
+[
+0.79,
+0.14,
+1,
+0.38
+],
+[
+0.73,
+0.89,
+1,
+1
+],
+[
+0.79,
+0.85,
+1,
+1
+],
+[
+0.9,
+0.78,
+1,
+1
+],
+[
+0.03,
+0.915,
+0.2,
+1
+]
+]
+}
+],
+"alt": "محضّرة طعام سوداء مع وعاء كبير ووعاء خلط وملحقات تقطيع"
+},
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "logos and text; box only."
+},
+{
+"store": "sa",
+"product_id": 13200,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-c0f81019-4eb2-5a7f-9a31-cafe1530e9ce.jpg",
+"picture": {
+"parts": [
+{
+"photo": "10cc813a-9839-4aee-818b-9aa5e2ee1da1.jpg",
+"crop": [
+0.12,
+0,
+0.52,
+0.93
+],
+"cut": "main"
+}
+],
+"alt": "ممسحة زرقاء برأس مثلث وذراع معدنية طويلة"
+},
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "#0 dimension lines, #1 box only, #2 cropped handle and doubled head inset, #3/#5/#4 cropped or text."
+},
+{
+"store": "sa",
+"product_id": 13252,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-d3fd1b47-26ff-51b5-9771-d4488df4ff4e.jpg",
+"picture": {
+"parts": [
+{
+"photo": "3d9897ed-6b1a-4217-beb6-cd42f4cb5cd9.jpg",
+"crop": [
+0.04,
+0.205,
+0.595,
+0.765
+],
+"cut": "none"
+}
+],
+"alt": "جهاز مساج أبيض للركبة بلوحة تحكم سوداء وأحزمة"
+},
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "prepared in session 22 with a weak photo, not published yet",
+"failed_note": "Its photos miss the standard; a page is prepared."
+},
+{
+"store": "sa",
+"product_id": 13535,
+"was": "hidden",
+"step": null,
+"code": "brand_copy",
+"reason": "A known brand is shown or copied without proof that it is genuine, or a piece of the set is.",
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "drawn: flying fruit and a milk splash around the blender; no other supplier photo passes."
+},
+{
+"store": "sa",
+"product_id": 14562,
+"was": "hidden",
+"step": 4,
+"picture_id": "studio-d4a7ede0-dce7-5450-b59c-0c199be9446b.jpg",
+"picture": {
+"parts": [
+{
+"photo": "d85afc5f-80be-4a63-b723-0429be1d33fb.png",
+"cut": "none",
+"erase": [
+[
+0.765,
+0.58,
+1,
+0.95
+]
+]
+}
+],
+"alt": "لعبة جرو بني بفرو ناعم"
+},
+"note": "small red arrows lie by the tail",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "Owner, 27 Dec 2026: red arrows and the word Chirp over the only photo; hidden until Taager has a clean photo."
+},
+{
+"store": "sa",
+"product_id": 14949,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo is a blurred, cut-off scan of the box: the grill's right side is missing and food and sales text cover it; there is no video, and the text does not say whether it runs on gas, charcoal or electricity."
+},
+{
+"store": "sa",
+"product_id": 14951,
+"was": "never_published",
+"step": 4,
+"picture_id": "f62fa7da-c865-41b0-b9dd-3eb18a9a7dd4.jpg",
+"picture": {
+"parts": [
+{
+"photo": "f62fa7da-c865-41b0-b9dd-3eb18a9a7dd4.jpg",
+"cut": "none"
+}
+],
+"alt": "أربع سكاكين بأغلفتها داخل حافظة قماشية"
+},
+"note": "soft; blades in printed sleeves",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "The only photo is a tiny blurred image enlarged to 600 px, with every blade hidden in a printed sleeve; no video, and the text gives neither the number of pieces nor what they are. One clear photo and a contents list would bring it in."
+},
+{
+"store": "sa",
+"product_id": 15012,
+"was": "hidden",
+"step": 1,
+"picture_id": "beabec51-0a96-4816-bfee-ed98970c91a1.jpg",
+"picture": {
+"parts": [
+{
+"photo": "beabec51-0a96-4816-bfee-ed98970c91a1.jpg",
+"cut": "none"
+}
+],
+"alt": "قطّاعة بطاطس زرقاء بذراع ضغط وشفرة إضافية"
+},
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "No session approved its first picture (owner, 29 Dec 2026). It comes back once one is approved."
+},
+{
+"store": "sa",
+"product_id": 15047,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-8415e43a-ce82-5afd-9e54-507e5d149332.jpg",
+"picture": {
+"parts": [
+{
+"photo": "93e5541c-60b8-478a-b032-96eb25bd3a30.jpg",
+"cut": "none",
+"erase": [
+[
+0.745,
+0,
+1,
+0.204
+],
+[
+0.815,
+0.15,
+1,
+0.25
+]
+]
+}
+],
+"alt": "مكواة تجعيد سوداء ووردية مع 5 رؤوس وقفاز ومشبكين وعلبة"
+},
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "market pass (Duet, 16 Dec) but the only passing photo carries a two-year warranty badge."
+},
+{
+"store": "sa",
+"product_id": 15074,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "The arrows, lines or numbers are drawn across the sleeve in every large photo; the only clean view is a 168-pixel pair inside a collage, too small to enlarge honestly."
+},
+{
+"store": "sa",
+"product_id": 15542,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo is a specification table with the generator cut off at the bottom edge, and there is no video, so no picture of the whole machine can be made."
+},
+{
+"store": "sa",
+"product_id": 15590,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-baee7fbe-1c34-5cca-a1b2-8890caef3824.jpg",
+"picture": {
+"parts": [
+{
+"photo": "fe6fe850-d2c9-411b-96d8-8c882f2063ac.jpg",
+"crop": [
+0,
+0,
+0.41,
+0.338
+],
+"cut": "none",
+"erase": [
+[
+0.195,
+0.247,
+0.335,
+0.338
+],
+[
+0.242,
+0.215,
+0.298,
+0.338
+],
+[
+0.234,
+0.239,
+0.304,
+0.338
+],
+[
+0,
+0.302,
+0.355,
+0.338
+],
+[
+0.395,
+0.3,
+0.41,
+0.338
+]
+]
+},
+{
+"photo": "fe6fe850-d2c9-411b-96d8-8c882f2063ac.jpg",
+"crop": [
+0.675,
+0,
+1,
+0.17
+],
+"cut": "none"
+},
+{
+"photo": "fe6fe850-d2c9-411b-96d8-8c882f2063ac.jpg",
+"crop": [
+0.7,
+0.18,
+1,
+0.42
+],
+"cut": "none"
+},
+{
+"photo": "fe6fe850-d2c9-411b-96d8-8c882f2063ac.jpg",
+"crop": [
+0.825,
+0.43,
+1,
+0.62
+],
+"cut": "none"
+},
+{
+"photo": "83b79fc1-626e-4d66-8344-fd24117e1f77.jpg",
+"crop": [
+0.15,
+0.35,
+0.85,
+1
+],
+"cut": "main"
+},
+{
+"photo": "4838c76a-1d6d-4115-90e2-ed56be7e48ed.jpg",
+"crop": [
+0.08,
+0.35,
+0.95,
+0.92
+],
+"cut": "all"
+}
+],
+"alt": "طقم بيلاتس بأربطته وعجلتيه وحقيبته، وكرة خضراء وأداة أصابع رمادية"
+},
+"failed_because": "scene or person (failed only the older, stricter rule)",
+"failed_note": "composites with models; poster."
+},
+{
+"store": "sa",
+"product_id": 15625,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo is a tiny blurred thumbnail enlarged to 600 px, with cut-off head and blurred text beside it; there is no video and no set photo, so the shaper cannot be shown."
+},
+{
+"store": "sa",
+"product_id": 15823,
+"was": "hidden",
+"step": null,
+"code": "voltage_unknown",
+"reason": "A mains device with no voltage stated anywhere.",
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "Bundle lunch boxes+heating mat: no clean photo shows both; #0 text, #1 boxes only, #2 mat cut off."
+},
+{
+"store": "sa",
+"product_id": 16124,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-7151b223-369a-5f09-925f-ee2e37f8a292.jpg",
+"picture": {
+"parts": [
+{
+"photo": "8a9b8b6b-4a98-4c2f-8082-b2b3cf5a0884.jpeg",
+"crop": [
+0.08,
+0,
+0.92,
+0.86
+],
+"cut": "none"
+}
+],
+"alt": "يد تحمل علبة هدايا شفافة بغطاء وقاعدة بيضاء"
+},
+"note": "lid touches the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo cuts off the lid of the box at the frame and shows a bystander and their handbag through it; no other photo or video exists, so one photo of the whole 30x30x30 box would let it in."
+},
+{
+"store": "sa",
+"product_id": 16126,
+"was": "never_published",
+"step": 4,
+"picture_id": "4792925a-e3db-4458-ba9e-74eed8cb40f7.jpeg",
+"picture": {
+"parts": [
+{
+"photo": "4792925a-e3db-4458-ba9e-74eed8cb40f7.jpeg",
+"cut": "none"
+}
+],
+"alt": "يد تحمل علبة هدايا شفافة مربعة بغطاء أبيض"
+},
+"note": "lid touches the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo, a hand-held shop snapshot, cuts the lid off at the frame (as 16124), and there is no video."
+},
+{
+"store": "sa",
+"product_id": 16375,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-dfa1cf32-baf6-5719-be0b-d2f924eade9b.jpg",
+"picture": {
+"parts": [
+{
+"photo": "c5d4a0e9-1345-4914-b7a8-7da872c14ec9.jpg",
+"cut": "all"
+},
+{
+"photo": "a486de44-c326-4e10-9ff4-f19229ebf24a.jpg",
+"crop": [
+0,
+0,
+0.68,
+1
+],
+"cut": "main"
+}
+],
+"alt": "حقيبة عازلة و3 علب غداء بيضاء بجانب كوب حراري أسود بمقبض"
+},
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "no photo shows the whole set (cup, lunch boxes and bag together); no other supplier photo passes."
+},
+{
+"store": "sa",
+"product_id": 16443,
+"was": "hidden",
+"step": null,
+"code": "character",
+"reason": "A licensed character.",
+"failed_because": "scene or person (failed only the older, stricter rule)",
+"failed_note": "several designs in one picture, children, dimension marks, a room behind it."
+},
+{
+"store": "sa",
+"product_id": 16966,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-f17d600e-5f99-5182-82f7-55e08047f2fd.jpg",
+"picture": {
+"parts": [
+{
+"photo": "b68e551a-f758-43bb-83c3-53abdf21f5dd.jpg",
+"crop": [
+0.125,
+0.03,
+0.735,
+0.95
+],
+"cut": "none",
+"erase": [
+[
+0.12,
+0.02,
+0.275,
+0.125
+],
+[
+0.12,
+0.77,
+0.432,
+0.935
+],
+[
+0.7165,
+0.45,
+0.75,
+0.72
+]
+]
+}
+],
+"alt": "منفاخ إطارات BSON رمادي وأسود بشاشة وخرطوم مضفّر أمام إطار سيارة"
+},
+"failed_because": "no photo met the standard (recorded without detail)",
+"failed_note": "published for the picture studio; no supplier photo meets the main-picture standard."
+},
+{
+"store": "sa",
+"product_id": 17105,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-9babb5f6-468e-581d-8c3d-ff0ed7b430fc.jpg",
+"picture": {
+"parts": [
+{
+"photo": "6bc6e8c9-fb3a-4641-a686-f95650df2aa6.png",
+"crop": [
+0.3,
+0.23,
+0.7,
+0.97
+],
+"cut": "main",
+"n": 6
+}
+],
+"alt": "6 منافض غبار رمادية بعصا فضية مصفوفة جنبًا إلى جنب"
+},
+"not_featured": true,
+"why": [
+"off_shelves"
+],
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "only photo has added text '6 pieces' and arrows."
+},
+{
+"store": "sa",
+"product_id": 17227,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-dab8ba11-8503-5d19-9756-699df88ad0fd.jpg",
+"picture": {
+"parts": [
+{
+"photo": "16627b8f-4a8c-44a2-9e34-2b892afdb561.jpg",
+"cut": "main",
+"crop": [
+0.48,
+0.05,
+0.95,
+0.97
+]
+}
+],
+"alt": "قطار أزرق بعجلات حمراء فوقه حاوية بيج فيها قطع دومينو ملونة"
+},
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "children, coloured scenes, text."
+},
+{
+"store": "sa",
+"product_id": 17313,
+"was": "hidden",
+"step": 4,
+"picture_id": "0c3ecd20-3863-457e-98ab-bb04e698c5ca.jpg",
+"picture": {
+"parts": [
+{
+"photo": "0c3ecd20-3863-457e-98ab-bb04e698c5ca.jpg",
+"cut": "none"
+}
+],
+"alt": "سياج لعب رمادي داكن للأطفال بجوانب شبكية وباب بسحاب وحلقتي سحب حمراوين"
+},
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "scene or person (failed only the older, stricter rule)",
+"failed_note": "people and room or garden scenes on every photo."
+},
+{
+"store": "sa",
+"product_id": 17526,
+"was": "hidden",
+"step": null,
+"code": "medicine",
+"reason": "A medicine, or a product whose only use is a medical claim.",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "market pass (Duet, 16 Dec) but photos show one bottle while three are sold, and the page claims hair growth."
+},
+{
+"store": "sa",
+"product_id": 17612,
+"was": "hidden",
+"step": null,
+"code": "unknown_contents",
+"reason": "The buyer could not know what arrives: the photos and the text disagree, or a piece is not shown.",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "the main photo shows three bottles and two phones (one bottle and no phone are sold); the other photos miss pieces or carry added text."
+},
+{
+"store": "sa",
+"product_id": 18130,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-468f000d-edbf-52f5-b7ab-9f6fdd0cfb8a.jpg",
+"picture": {
+"parts": [
+{
+"photo": "43df26b6-5aaf-49a8-a765-987589284900.jpg",
+"crop": [
+0.01,
+0.27,
+0.725,
+0.985
+],
+"cut": "none"
+}
+],
+"alt": "خيمة خضراء بنوافذ شبكية منصوبة على العشب"
+},
+"note": "one corner of the tent leaves the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "Only two collages and no video: the one view of the tent has its right corner and awning cut off by the detail pictures, and the text (dark green and grey, 6 to 8 people in 210 x 210 cm) does not match the bright green tent; one full photo would bring it in."
+},
+{
+"store": "sa",
+"product_id": 18178,
+"was": "never_published",
+"step": null,
+"code": "medicine",
+"reason": "A medicine, or a product whose only use is a medical claim.",
+"failed_because": "never judged on its pictures",
+"failed_note": "Only a medical claim; never judged on its pictures."
+},
+{
+"store": "sa",
+"product_id": 18186,
+"was": "hidden",
+"step": 1,
+"picture_id": "studio-aac8f807-fb37-5fa9-b283-977a2c48e7bb.jpg",
+"picture": {
+"parts": [
+{
+"photo": "34cf852d-3163-44e2-b1be-31f0848c05bd.jpg",
+"cut": "main"
+}
+],
+"alt": "وسادة رقبة بيضاء بتصميم منحنٍ"
+},
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "cut: the pillow runs off the top and right edges; no other supplier photo passes."
+},
+{
+"store": "sa",
+"product_id": 18473,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-d385809a-4f45-589d-ab6a-7e705b6599eb.jpg",
+"picture": {
+"parts": [
+{
+"photo": "c79d08cb-7690-477b-b382-ee7b0114d7c8.jpg",
+"n": 2,
+"crop": [
+0.13,
+0.1,
+0.8,
+0.92
+],
+"cut": "none"
+}
+],
+"alt": "عصوا كريم أساس ذهبيتان بفرشاة مدمجة وبجانب كل منهما علبتها"
+},
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "market pass (Duet, 16 Dec) but photos add numbered insets."
+},
+{
+"store": "sa",
+"product_id": 18786,
+"was": "hidden",
+"step": null,
+"code": "brand_copy",
+"reason": "A known brand is shown or copied without proof that it is genuine, or a piece of the set is.",
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "no photo shows the whole set (food processor and mandoline together); no other supplier photo passes."
+},
+{
+"store": "sa",
+"product_id": 19409,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-bacce310-3a06-57ea-9738-585118778088.jpg",
+"picture": {
+"parts": [
+{
+"photo": "18ed133b-c6fa-46ac-96e5-a8501da6545c.jpg",
+"cut": "main",
+"n": 3
+}
+],
+"alt": "ثلاث عبوات خضراء من شامبو صبغة الشعر الرغوي"
+},
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "bundle of 3 bottles: no clean photo shows all three"
+},
+{
+"store": "sa",
+"product_id": 19410,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-f3eb5645-e556-5c87-b83a-c2f95b202573.jpg",
+"picture": {
+"parts": [
+{
+"photo": "6db0386a-660b-4333-9292-6dff06bdaff6.jpg",
+"cut": "none"
+},
+{
+"photo": "d699bb94-c0d3-40da-88b5-990e514c8423.jpg",
+"cut": "none"
+}
+],
+"alt": "جهاز طهي كريمي بقدرين مع ملحقاته، وبجانبه قطاعة خضار برتقالية وبيضاء"
+},
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "bundle of cooker + slicer: no clean photo shows both; #0 cooker only, #2 slicer only, #1 has text."
+},
+{
+"store": "sa",
+"product_id": 19456,
+"was": "never_published",
+"step": 4,
+"picture_id": "739521ca-1eda-4baa-a2bf-c5cbef4e2348.jpg",
+"picture": {
+"parts": [
+{
+"photo": "739521ca-1eda-4baa-a2bf-c5cbef4e2348.jpg",
+"cut": "none"
+}
+],
+"alt": "عبوة أسطوانية بيضاء لمعطر الغسيل بين عبوات أخرى"
+},
+"note": "top of the tube leaves the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "Taager gives one photo and no video or text: the tube of laundry fragrance beads is cut off at the top and lies on many other tubes, and neither a cut-out nor a crop shows one whole tube; size and directions are missing too."
+},
+{
+"store": "sa",
+"product_id": 19459,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-d291a72c-4ac4-5b8b-9bd8-c9a0bdf299ae.jpg",
+"picture": {
+"parts": [
+{
+"photo": "d50553d8-f159-427f-ae3e-729b0dd22ab7.png",
+"crop": [
+0.01,
+0.13,
+0.64,
+0.67
+],
+"cut": "none"
+}
+],
+"alt": "علبة شمع سيارات سوداء مع إسفنجة صفراء وقماشة"
+},
+"note": "edge of a badge beside the tin",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "Bullsone carnauba wax: the real photo cuts off the top of the tin, in the advert a text badge covers part of the cloth and the rim, and in the set photo the tin is tiny; one clean photo from Taager would bring it in."
+},
+{
+"store": "sa",
+"product_id": 19467,
+"was": "never_published",
+"step": null,
+"code": "unknown_contents",
+"reason": "The buyer could not know what arrives: the photos and the text disagree, or a piece is not shown.",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "All three photos and the set photos are the same advertising drawing with glowing lines across the product, a warranty badge and a stand that is not in the contents, and it is beige while the data says teal and white; there is no video, so a plain photo of the real unit is needed."
+},
+{
+"store": "sa",
+"product_id": 19604,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-97e3723c-2a70-5902-b05d-24813c9368a0.jpg",
+"picture": {
+"parts": [
+{
+"photo": "c958e780-3ea6-489b-9e2b-bc137fe55012.png",
+"crop": [
+0.2,
+0,
+0.42,
+1
+],
+"cut": "main"
+}
+],
+"alt": "عبوة أنبوبية زرقاء من السيليكون اللاصق"
+},
+"note": "top of the tube leaves the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo is an advert in which the tube is cut off at the top and there is no video; the title also says silicone while the text says polyurethane."
+},
+{
+"store": "sa",
+"product_id": 19722,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-26bdc777-0771-51fc-82c0-d121e8cf44ab.jpg",
+"picture": {
+"parts": [
+{
+"photo": "a5929ed7-3b41-4ec3-a526-caa7df913a4c.jpg",
+"cut": "main"
+},
+{
+"photo": "dccbc261-14a5-4b4f-89b3-892b661f8f51.jpg",
+"cut": "all"
+}
+],
+"alt": "رول شريط ألومنيوم بغلاف أزرق وبجانبه علبة شفافة مع قطع مطاطية سوداء لإصلاح الإطارات"
+},
+"failed_because": "no photo met the standard (recorded without detail)",
+"failed_note": "published for the picture studio; no supplier photo meets the main-picture standard."
+},
+{
+"store": "sa",
+"product_id": 20229,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-4cf1c738-acce-505b-b2dc-cd26624a8ca2.jpg",
+"picture": {
+"parts": [
+{
+"photo": "04108f5a-4c0a-43ab-8d85-532cd923bab2.jpg",
+"cut": "none",
+"crop": [
+0,
+0.1,
+1,
+1
+],
+"erase": [
+[
+0.05,
+0.7,
+0.54,
+0.93
+],
+[
+0.47,
+0.63,
+1,
+0.86
+]
+]
+}
+],
+"alt": "صاج كهربائي أسود دائري بمقبضين حمراوين مع منظم الحرارة والسلك"
+},
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "the main picture stands on a plinth, a table or a dark or grey studio background, not a light plain one (electric grill pan 30cm thermostat)."
+},
+{
+"store": "sa",
+"product_id": 20301,
+"was": "hidden",
+"step": null,
+"code": "voltage_unknown",
+"reason": "A mains device with no voltage stated anywhere.",
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "cut: the mat runs off the left and right edges; no other supplier photo passes."
+},
+{
+"store": "sa",
+"product_id": 20885,
+"was": "never_published",
+"step": null,
+"code": "warranty_on_product",
+"reason": "Warranty lettering or a ribbon lies across the product in every photo.",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "Both photos show 'ضمان عام كامل' (full one-year warranty) lettered across the machine's own side panel, it cannot be removed without changing the product, and there is no video; one photo without that lettering would let it in."
+},
+{
+"store": "sa",
+"product_id": 20953,
+"was": "never_published",
+"step": null,
+"code": "unknown_contents",
+"reason": "The buyer could not know what arrives: the photos and the text disagree, or a piece is not shown.",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "Set with the clothes dryer 19467, which is out (picture); the set's own photo shows the same advertising drawing of it."
+},
+{
+"store": "sa",
+"product_id": 21064,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-419e92da-965b-5bd9-978f-779f97074892.jpg",
+"picture": {
+"parts": [
+{
+"photo": "bb1999c1-0994-4392-8a7a-c95c19706eb7.png",
+"crop": [
+0,
+0.08,
+0.34,
+0.87
+],
+"erase": [
+[
+0.19,
+0.42,
+0.34,
+0.77
+]
+],
+"cut": "none"
+},
+{
+"photo": "1f46428f-9605-44db-9697-527a2ce31b7a.jpg",
+"crop": [
+0.06,
+0.2,
+0.98,
+0.88
+],
+"cut": "none",
+"n": 2
+}
+],
+"alt": "مروحة عمودية بيضاء وطقما رذاذ بخرطومين أسودين"
+},
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "session look: title sells two mist sets; the photo shows one kit."
+},
+{
+"store": "sa",
+"product_id": 21188,
+"was": "hidden",
+"step": null,
+"code": "duplicate",
+"reason": "The same product as another SKU.",
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "Bundle of 2 machines: no clean photo shows both; #0 has sales graphics, #2 single with warranty badge, #1 boxed in hand and single."
+},
+{
+"store": "sa",
+"product_id": 21189,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-613dfd19-3be3-5566-9386-d62ccc60f00e.jpg",
+"picture": {
+"parts": [
+{
+"photo": "3e4dec2b-356a-4b83-85a2-8159400ecaab.jpg",
+"cut": "none",
+"crop": [
+0.12,
+0.15,
+0.88,
+0.91
+]
+},
+{
+"photo": "23691329-9a1d-457b-bd8a-2c63fcd05891.jpg",
+"cut": "none",
+"crop": [
+0.05,
+0.1,
+0.95,
+1
+]
+}
+],
+"alt": "جهاز أبيض صغير للهّاية، وبجانبه منظف أذن أخضر فاتح مع ثلاثة رؤوس شفافة وعدسة"
+},
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "the clean shots show one piece of the two-piece set; the rest have text."
+},
+{
+"store": "sa",
+"product_id": 21305,
+"was": "hidden",
+"step": null,
+"code": "unknown_contents",
+"reason": "The buyer could not know what arrives: the photos and the text disagree, or a piece is not shown.",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "Only photo is a text-covered collage with a person using it."
+},
+{
+"store": "sa",
+"product_id": 21386,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-f4cc0a94-9997-5116-9616-47e6524052f0.jpg",
+"picture": {
+"parts": [
+{
+"photo": "a67eba2a-d08d-450b-be4f-4d99ab10d837.png",
+"crop": [
+0.08,
+0,
+0.45,
+0.83
+],
+"cut": "main"
+}
+],
+"alt": "بخاخ فضي لحماية السيارة بمقبض رش أسود"
+},
+"note": "top of the spray head leaves the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only product photo cuts off the top of the spray head, and the one set photo that shows the whole bottle holds it at about 220 px on a black background, where the sprayer cannot be cut out and the result is blurred."
+},
+{
+"store": "sa",
+"product_id": 21488,
+"was": "hidden",
+"step": null,
+"code": "unknown_contents",
+"reason": "The buyer could not know what arrives: the photos and the text disagree, or a piece is not shown.",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "#0 is a dim blurry car interior where the shade is not clearly the product; #1,#2 have added text/collage."
+},
+{
+"store": "sa",
+"product_id": 21508,
+"was": "hidden",
+"step": 4,
+"picture_id": "studio-6064bd59-ddb1-552f-8268-2fd1262341bb.jpg",
+"picture": {
+"parts": [
+{
+"photo": "9afcc761-45be-4e40-a91c-6dda93be5c30.jpg",
+"crop": [
+0.36,
+0.2,
+0.7,
+0.9
+],
+"cut": "none"
+}
+],
+"alt": "كوب خلط أخضر بمقبض وكوب حافظ للحرارة أسود"
+},
+"note": "small icons lie on the mugs",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "Owner, 27 Dec 2026: the only photo is a poster with icons over both cups; hidden until Taager has a clean photo."
+},
+{
+"store": "sa",
+"product_id": 21522,
+"was": "never_published",
+"step": null,
+"code": "product_not_visible",
+"reason": "No photo or video frame honestly shows the product that arrives (a closed parcel, a detail, a drawing or another item).",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "Five packs of the foil covers 21356 (itself out as a near copy of 21224): the only usable photos show one cover on one salad bowl, never a pack or several covers, so no picture can show what arrives. The count is also unsure: title and contents say 36 per pack, the text says 40, and the brand differs (FAMILY SHIP in the text, Rawad bag on the photo of set 23131). A Taager photo of the 36-piece pack would solve it."
+},
+{
+"store": "sa",
+"product_id": 21535,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-756bae55-9bad-587c-82f1-9025e52c2d85.jpg",
+"picture": {
+"parts": [
+{
+"photo": "c51c737a-aeca-4200-9812-50f09cc13d07.jpg",
+"cut": "main"
+},
+{
+"photo": "75836259-ad7c-4824-b408-7c61b723ed93.jpg",
+"crop": [
+0.2,
+0.18,
+0.67,
+0.53
+],
+"cut": "main",
+"erase": [
+[
+0.1,
+0.1,
+0.392,
+0.232
+],
+[
+0.47,
+0.1,
+0.9,
+0.222
+],
+[
+0.574,
+0.1,
+1,
+0.28
+],
+[
+0.1,
+0.23,
+0.33,
+0.262
+]
+]
+}
+],
+"alt": "مكنسة حمراء وسوداء على عجلات ومنظف بخار يدوي أصفر من DENX"
+},
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "posters only."
+},
+{
+"store": "sa",
+"product_id": 21550,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-677f6aad-54fe-5873-a3ac-7c06419c2c7a.jpg",
+"picture": {
+"parts": [
+{
+"photo": "dff2ffad-b02d-4f71-ad82-37c4e419bf01.png",
+"cut": "main",
+"erase": [
+[
+0.704,
+0.64,
+1,
+0.875
+],
+[
+0.69,
+0.7,
+1,
+0.84
+]
+]
+},
+{
+"photo": "e221093b-ca50-4932-860a-737c51c1c666.jpg",
+"crop": [
+0.2,
+0,
+0.8,
+1
+],
+"erase": [
+[
+0.55,
+0.5,
+0.85,
+0.76
+]
+],
+"cut": "all"
+}
+],
+"alt": "غسالة ملابس صغيرة شفافة وبجانبها فرشاة تمليس حمراء بسلك كهرباء"
+},
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "Bundle (washer+brush); no clean photo with both; combo shots have text."
+},
+{
+"store": "sa",
+"product_id": 21640,
+"was": "never_published",
+"step": 2,
+"picture_id": "studio-46fd4b15-e38a-58fa-aa04-557e2eceee92.jpg",
+"picture": {
+"parts": [
+{
+"photo": "1d0734f5-8633-4cb0-8ed0-8913535a727f.jpg",
+"crop": [
+0.0,
+0.22,
+1,
+0.89
+],
+"cut": "none"
+}
+],
+"alt": "ورق لاصق فضي منقوش يُقاس على سطح مطبخ"
+},
+"failed_because": "never judged on its pictures",
+"failed_note": "New at Taager, never judged."
+},
+{
+"store": "sa",
+"product_id": 21661,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-d83d6678-818b-58ae-9ac2-66f595caf5cc.jpg",
+"picture": {
+"parts": [
+{
+"photo": "ab7023c6-30f3-40b4-8817-baf1d99fa67f.png",
+"crop": [
+0.285,
+0,
+1,
+1
+],
+"cut": "none",
+"erase": [
+[
+0.795,
+0,
+1,
+0.12
+],
+[
+0.8,
+0.95,
+1,
+1
+],
+[
+0.285,
+0,
+0.462,
+0.5
+],
+[
+0.285,
+0.93,
+0.31,
+1
+],
+[
+0.285,
+0.5,
+0.303,
+0.66
+]
+]
+}
+],
+"alt": "حقيبة عدة مفتوحة فيها مفاتيح ومفكات وزراديات"
+},
+"note": "pull-out handle leaves the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only full view cuts the pull-out handle of the case at the top edge, so the made picture shows the case without it: that changes the product. One photo of the whole case lets it in; the page is written."
+},
+{
+"store": "sa",
+"product_id": 21761,
+"was": "hidden",
+"step": null,
+"code": "brand_copy",
+"reason": "A known brand is shown or copied without proof that it is genuine, or a piece of the set is.",
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "market pass (Duet, 16 Dec) but no photo shows the serum included in the set."
+},
+{
+"store": "sa",
+"product_id": 21796,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-8241df61-0655-5486-9b42-6d54ef8c9dd6.jpg",
+"picture": {
+"parts": [
+{
+"photo": "ed078034-fd24-49c6-b754-7ee25053e303.jpg",
+"cut": "all",
+"n": 3
+}
+],
+"alt": "3 فرشات شعر باللون البنفسجي الفاتح مع 3 كابلات شحن بيضاء"
+},
+"not_featured": true,
+"why": [
+"off_shelves"
+],
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "market pass (Duet, 16 Dec) but photos show one brush; three are sold."
+},
+{
+"store": "sa",
+"product_id": 21840,
+"was": "never_published",
+"step": 4,
+"picture_id": "e6cb5aad-0311-402d-8aae-734da15f0fc3.jpg",
+"picture": {
+"parts": [
+{
+"photo": "e6cb5aad-0311-402d-8aae-734da15f0fc3.jpg",
+"cut": "none"
+}
+],
+"alt": "يد تمسك عبوة حمراء من حبيبات فتح المجاري"
+},
+"note": "cap and base leave the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "Taager has one photo and no video: a hand holds the U-DO bottle and the frame cuts off both its cap and its base, so no honest picture of the whole product can be made. One full photo of the bottle would bring it in."
+},
+{
+"store": "sa",
+"product_id": 21857,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-c2b3d465-c389-5280-952f-80cc996deb85.jpg",
+"picture": {
+"parts": [
+{
+"photo": "7a32b6c6-3d2f-4acf-9273-4a7fb6128258.png",
+"cut": "main"
+},
+{
+"photo": "c51c737a-aeca-4200-9812-50f09cc13d07.jpg",
+"cut": "main"
+}
+],
+"alt": "مكنسة روبوت سوداء مستديرة وبجانبها مكنسة حمراء وسوداء على عجلات"
+},
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "Bundle (robot+Denx vac); no photo shows both clean; #0 vac only, #1/#2 text."
+},
+{
+"store": "sa",
+"product_id": 21861,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-303d769d-af6f-5c14-9e57-2181538d6253.jpg",
+"picture": {
+"parts": [
+{
+"photo": "70264b85-b2cd-43c3-b1fc-b70608e43cc4.mp4#f78",
+"crop": [
+0,
+0.24,
+1,
+0.98
+],
+"cut": "none"
+}
+],
+"alt": "خيمة أطفال منقوشة بيضاء وبيج داخل غرفة"
+},
+"note": "the real tent, loosely put together; left edge leaves the frame",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "photos do not show, or contradict, the product",
+"failed_note": "Taager's photos do not show the tent it ships: they disagree with each other on the cloth, and in its own video the long sides are checked cloth, with curtains and small windows. One real photo of the assembled tent lets it in; the page is written."
+},
+{
+"store": "sa",
+"product_id": 21928,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-84bc4522-28d4-502d-9131-7d4a624bf462.jpg",
+"picture": {
+"parts": [
+{
+"photo": "0236aaa4-858e-4a3d-9c91-4336f8694212.jpg",
+"crop": [
+0.165,
+0.36,
+0.81,
+0.752
+],
+"cut": "none",
+"erase": [
+[
+0.165,
+0.36,
+0.36,
+0.475
+],
+[
+0.36,
+0.3,
+0.535,
+0.435
+]
+]
+}
+],
+"alt": "منفاخ سيارة وجهاز تشغيل طوارئ وعلبة شمع"
+},
+"note": "pieces are small",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"ai_background": true,
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "It holds the Bullsone carnauba wax (19459), which is out as picture: its real photo cuts off the tin. In this set's only photo the tin is small, partly hidden and its label is not the real one. One clean photo of the wax would bring it in."
+},
+{
+"store": "sa",
+"product_id": 22065,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-1cf5df5b-315e-5552-ab1e-e2e669a63562.jpg",
+"picture": {
+"parts": [
+{
+"photo": "63aae765-bde4-4df6-addc-9efb4ff5ddeb.png",
+"cut": "none",
+"crop": [
+0.12,
+0.155,
+0.92,
+0.61
+],
+"erase": [
+[
+0.73,
+0.15,
+0.94,
+0.215
+],
+[
+0.1,
+0.15,
+0.25,
+0.215
+]
+]
+}
+],
+"alt": "فرشاة شعر كهربائية وردية وخضراء بسلك أبيض وقابس"
+},
+"failed_because": "no photo met the standard (recorded without detail)",
+"failed_note": "published for the picture studio; no supplier photo meets the main-picture standard."
+},
+{
+"store": "sa",
+"product_id": 22186,
+"was": "hidden",
+"step": null,
+"code": "duplicate",
+"reason": "The same product is as another SKU.",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "Only photo is a text/icon-covered ad graphic with collage panels."
+},
+{
+"store": "sa",
+"product_id": 22416,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-176ea94b-748f-5da4-85e3-63f1dbca6450.jpg",
+"picture": {
+"parts": [
+{
+"photo": "48f8b37d-7234-4e6d-a5a0-66bbbb8c230a.png",
+"cut": "main",
+"n": 2
+}
+],
+"alt": "ليفتان زرقاوان طويلتان من السيليكون بمقبض في كل طرف"
+},
+"failed_because": "no photo met the standard (recorded without detail)",
+"failed_note": "published for the picture studio; no supplier photo meets the main-picture standard."
+},
+{
+"store": "sa",
+"product_id": 22510,
+"was": "hidden",
+"step": null,
+"code": "unknown_contents",
+"reason": "The buyer could not know what arrives: the photos and the text disagree, or a piece is not shown.",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "Taager's new photos show another brand and size (SAFI WAX, 450 ml) than its text and our page (GETSUN, 330 ml)."
+},
+{
+"store": "sa",
+"product_id": 22545,
+"was": "hidden",
+"step": 4,
+"picture_id": "studio-4d6a0457-19af-565f-9b30-246115034f95.jpg",
+"picture": {
+"parts": [
+{
+"photo": "55fd0c2c-8822-499e-a9ab-bcdd8eb9bfcf.png",
+"cut": "none"
+},
+{
+"photo": "e47d0fb2-84df-401c-b5a4-cf62a248783a.png",
+"cut": "main"
+},
+{
+"photo": "ec260a46-264f-45cd-84ab-5220f94f970e.png",
+"crop": [
+0.06,
+0.17,
+0.535,
+0.85
+],
+"cut": "none"
+}
+],
+"alt": "علبة وأظرف تقشير الجسم وزجاجة زيت أحمر وكيس قناع لليدين"
+},
+"not_featured": true,
+"why": [
+"off_shelves",
+"weak_main_picture"
+],
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "only photo is a poster."
+},
+{
+"store": "sa",
+"product_id": 22580,
+"was": "hidden",
+"step": null,
+"code": "voltage_unknown",
+"reason": "A mains device with no voltage stated anywhere.",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "Only photo is a collage with sales text and badges."
+},
+{
+"store": "sa",
+"product_id": 22646,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-66e6b3fd-2b2c-536f-99a5-d4814050d66c.jpg",
+"picture": {
+"parts": [
+{
+"photo": "cedc9beb-140f-466e-abc6-07fd19c50e1c.jpg",
+"crop": [
+0.13,
+0.17,
+0.9,
+0.83
+],
+"cut": "main"
+}
+],
+"alt": "وسادة سوداء تجمع مقعدًا ومسند ظهر"
+},
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "labels and text; chair and car scenes."
+},
+{
+"store": "sa",
+"product_id": 22715,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-f12d27a9-a6b2-5114-984e-987744362462.jpg",
+"picture": {
+"parts": [
+{
+"photo": "81a17174-c4cb-43c8-8566-cd4a3b604be4.png",
+"cut": "none",
+"crop": [
+0.02,
+0.37,
+0.73,
+0.93
+]
+}
+],
+"alt": "لفة شريط أبيض لاصق أمام عبوتها على سطح حجري"
+},
+"failed_because": "no photo met the standard (recorded without detail)",
+"failed_note": "published for the picture studio; no supplier photo meets the main-picture standard."
+},
+{
+"store": "sa",
+"product_id": 22719,
+"was": "hidden",
+"step": null,
+"code": "brand_copy",
+"reason": "A known brand is shown or copied without proof that it is genuine, or a piece of the set is.",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "text on every photo."
+},
+{
+"store": "sa",
+"product_id": 22901,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-0a756656-2ea4-5de7-9c3c-c0cc8a1ff4f1.jpg",
+"picture": {
+"parts": [
+{
+"photo": "eda0018a-9aa2-4bfe-81c7-c2641f8c5f57.png",
+"crop": [
+0.03,
+0.15,
+1,
+0.95
+],
+"cut": "none"
+},
+{
+"photo": "7a32b6c6-3d2f-4acf-9273-4a7fb6128258.png",
+"cut": "main"
+}
+],
+"alt": "قطاعة خضروات سوداء مع علبتها وأقراصها الزرقاء، وتحتها مكنسة روبوت سوداء"
+},
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "Bundle (slicer+robot); only photo has heavy sales text and gifts graphics."
+},
+{
+"store": "sa",
+"product_id": 22917,
+"was": "hidden",
+"step": null,
+"code": "unknown_contents",
+"reason": "The buyer could not know what arrives: the photos and the text disagree, or a piece is not shown.",
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "Bundle (dryer+shoe dryer); only photo has sales text/badges."
+},
+{
+"store": "sa",
+"product_id": 22929,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-3a0e1db3-1847-54be-91eb-5cbdb8caa285.jpg",
+"picture": {
+"parts": [
+{
+"photo": "31d2cbaa-5911-49d7-89c6-95272c20c64d.png",
+"cut": "main"
+},
+{
+"photo": "b683f2f3-b88f-4fa9-a9a5-495b0ed0f787.png",
+"cut": "main"
+}
+],
+"alt": "جهاز تدليك للرقبة أبيض ورمادي وبجانبه وسادة رمادية منحنية"
+},
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "Bundle (neck massager+pillow); only photo is a sales ad with text, badge, cut-off."
+},
+{
+"store": "sa",
+"product_id": 22964,
+"was": "never_published",
+"step": 2,
+"picture_id": "studio-e4a87452-d95e-5973-b1ea-2da78e72d36f.jpg",
+"picture": {
+"parts": [
+{
+"photo": "ff165146-51cc-4386-8ca7-21ca95aba6fd.jpg",
+"crop": [
+0,
+0.36,
+1,
+1
+],
+"cut": "none"
+}
+],
+"alt": "طقم شاي وقهوة للرحلات مع حقيبته وعلبته"
+},
+"failed_because": "never judged on its pictures",
+"failed_note": "New at Taager, never judged."
+},
+{
+"store": "sa",
+"product_id": 23082,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-89bc1e12-dc49-593e-b9c0-9a2e4cd43d54.jpg",
+"picture": {
+"parts": [
+{
+"photo": "eaae7065-041f-4af3-9617-d1fcbb9870d9.jpg",
+"cut": "none",
+"crop": [
+0,
+0.26,
+1,
+1
+]
+}
+],
+"alt": "مصفاة شاي كروية مفتوحة من الستانلس ستيل بمقبض طويل"
+},
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "text; table scenes."
+},
+{
+"store": "sa",
+"product_id": 23120,
+"was": "hidden",
+"step": 2,
+"picture_id": "studio-3473fb4f-7728-5fd2-82e7-c310e1bdc993.jpg",
+"picture": {
+"parts": [
+{
+"photo": "e79e3532-3210-4cec-8eb4-6f55f3134947.png",
+"cut": "none"
+},
+{
+"photo": "112fb506-4af9-442d-817f-ff7073fd703b.png",
+"crop": [
+0.35,
+0.24,
+0.65,
+0.83
+],
+"cut": "main"
+}
+],
+"alt": "طاولة شواء مستديرة بأجزائها ومكبر صوت أسود بإضاءة ملونة"
+},
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "Bundle table+soundbar: no clean photo shows both; #0/#1 have text, #2/#3 table only."
+},
+{
+"store": "sa",
+"product_id": 23144,
+"was": "hidden",
+"step": null,
+"code": "unknown_contents",
+"reason": "The buyer could not know what arrives: the photos and the text disagree, or a piece is not shown.",
+"failed_because": "set or bundle: no single photo shows every piece",
+"failed_note": "Bundle of 3; no clean photo shows projector, screen and power bank together; combo photos have text."
+},
+{
+"store": "sa",
+"product_id": 23245,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-21c903cf-0551-59f1-a10f-29a3c20abd57.jpg",
+"picture": {
+"parts": [
+{
+"photo": "04e7ad3f-1d06-4d23-8f4f-2243e7c793a1.png",
+"crop": [
+0.455,
+0.14,
+0.985,
+0.97
+],
+"cut": "none"
+}
+],
+"alt": "خزانة أحذية بستة رفوف منقوشة بالدوائر"
+},
+"note": "a round detail picture lies on one corner",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "The only photo has an inset circle and a text label printed over the cabinet itself, so no clean picture of the whole cabinet can be made; it also shows 5 rows of shoes where the text says 6 shelves, and Taager leaves the size unconfirmed."
+},
+{
+"store": "sa",
+"product_id": 23247,
+"was": "never_published",
+"step": 2,
+"picture_id": "studio-fea2a728-6f69-53b6-ae71-7ebdd23c6890.jpg",
+"picture": {
+"parts": [
+{
+"photo": "70a16faa-6af3-4c63-818c-9468cb3d3a44.jpg",
+"crop": [
+0.19,
+0.165,
+0.86,
+0.97
+],
+"cut": "none"
+}
+],
+"alt": "كشاف خارجي بلوح شمسي مركّب على جدار"
+},
+"failed_because": "product cut off or only a detail shown",
+"failed_note": "The only photo cuts off the right edge of the solar panel, a main part of the product, and there is no other view."
+},
+{
+"store": "sa",
+"product_id": 23248,
+"was": "never_published",
+"step": 2,
+"picture_id": "studio-1da25e39-3309-5b8b-b976-04b6ba24b6c0.jpg",
+"picture": {
+"parts": [
+{
+"photo": "fb586dee-ebe8-4a7b-b415-2d8454208e85.jpg",
+"crop": [
+0,
+0.22,
+1,
+0.92
+],
+"cut": "none"
+}
+],
+"alt": "جهاز تعليمي أزرق على شكل باندا مع بطاقات ملوّنة"
+},
+"failed_because": "scene or person (failed only the older, stricter rule)",
+"failed_note": "The only photo is a closed box in a hand on a shop shelf; the device is just a tiny print on it, and the number and language of the cards are not stated."
+},
+{
+"store": "sa",
+"product_id": 23250,
+"was": "never_published",
+"step": 4,
+"picture_id": "studio-5e742203-e54c-5ad1-b5e3-13def5d7c158.jpg",
+"picture": {
+"parts": [
+{
+"photo": "dcd96310-317d-4149-a248-eec96ccdcfcf.png",
+"crop": [
+0.35,
+0.24,
+0.88,
+0.75
+],
+"cut": "main"
+}
+],
+"alt": "مصباح جداري أسود بلوح شمسي مائل"
+},
+"note": "two red pointer dots on the lamp",
+"not_featured": true,
+"why": [
+"weak_main_picture"
+],
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "The only photo has callout lines and dots drawn across the lamp itself, and Taager's text describes a drone light instead of this lamp (title 12 LEDs, photo 6)."
+},
+{
+"store": "sa",
+"product_id": 5312,
+"was": "never_published",
+"step": 2,
+"picture_id": "studio-78fefdcc-8ae9-5ece-8864-5a9cb45c1b38.jpg",
+"picture": {
+"parts": [
+{
+"photo": "adb9006f-8790-41ec-aab8-c3233f6e6eaa.jpg",
+"crop": [
+0.6,
+0.112,
+0.94,
+0.97
+],
+"cut": "main",
+"erase": [
+[
+0.6,
+0.08,
+0.662,
+0.4
+]
+]
+}
+],
+"alt": "بخاخ لتنظيف المكيف بعبوة بيضاء وغطاء شفاف"
+},
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "The only image is a line drawing of a gift box; there is no photo or video of the can (Taager's title is just 'gift')."
+},
+{
+"store": "sa",
+"product_id": 8196,
+"was": "never_published",
+"step": null,
+"code": "warranty_on_product",
+"reason": "Warranty lettering or a ribbon lies across the product in every photo.",
+"failed_because": "text, badge or advert graphics on every photo",
+"failed_note": "The only photo (no video, no set photos) has a 6-month warranty ribbon drawn across the tablet itself, so no clean picture of the whole product can be made; a clean photo from Taager would bring it back."
+}
+]

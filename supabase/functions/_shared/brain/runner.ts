@@ -631,7 +631,7 @@ async function screenAudience(d: Deps, run: Run, settings: Settings, rows: Analy
   if (failed.length) run.summary.audience_screen_failed = [...((run.summary.audience_screen_failed as string[] | undefined) ?? []), ...failed].slice(-10);
   return rows.filter((a) => !dropped.has(key(a)));
 }
-type PrePictures = { order: string[]; dropped: string[]; needs_owner_look: boolean; main_ok: boolean; verdicts: unknown[] };
+type PrePictures = { order: string[]; dropped: string[]; needs_owner_look: boolean; main_ok: boolean; weak?: true; verdicts: unknown[] };
 /** The lead-photo verdict taken before research (screenPhotos), if this candidate has one. */
 export const prePictures = (a: { economics?: Record<string, unknown> | null }): PrePictures | null => {
   const p = (a.economics as { pictures?: Partial<PrePictures> } | null | undefined)?.pictures;
@@ -642,13 +642,15 @@ export const prePictures = (a: { economics?: Record<string, unknown> | null }): 
  * research and write 22 pages; 14 had no photo fit to lead and could not be published). One small vision call per
  * candidate on the research model (about a tenth of a cent), best candidates first, only as many as this wave needs:
  * a candidate with no photo that shows the whole product leaves the shortlist with the reason "no_lead_photo"; the
- * verdict is kept on the row and the page step reuses it instead of looking again. A call that fails never blocks a
+ * verdict is kept on the row and the page step reuses it instead of looking again. A candidate whose best photo is only
+ * weak but honest stays (owner, 29 Dec 2026, step 4 of picture-steps.ts): it is sold and never featured. One with no honest
+ * photo either is named in `to_clean`: scripts/prep/picture-ladder.py tries its video and a cleaning next. A call that fails never blocks a
  * candidate (it is judged with its page, as before).
  */
 async function screenPhotos(d: Deps, run: Run, settings: Settings, rows: Analysis[], offers: Map<string, OfferRow>, want: number, deadline: number): Promise<{ ok: Analysis[]; more: boolean }> {
   const ok: Analysis[] = [], queue = [...rows];
   const each = estimateMax(settings.research_model, 3500, 700, 0);
-  const seen = (run.summary.photo_screen ?? { checked: 0, no_lead_photo: 0, cost_microusd: 0 }) as { checked: number; no_lead_photo: number; cost_microusd: number };
+  const seen = (run.summary.photo_screen ?? { checked: 0, no_lead_photo: 0, cost_microusd: 0 }) as { checked: number; no_lead_photo: number; weak_photo?: number; to_clean?: string[]; cost_microusd: number };
   // Session mode: the photos are judged with the page (the "x" request of the page batch), never by a direct API call.
   let more = false, judge = !!d.anthropicKey && !isSessionRun(run);
   while (queue.length && ok.length < want) {
@@ -670,12 +672,13 @@ async function screenPhotos(d: Deps, run: Run, settings: Settings, rows: Analysi
           const pictures = { ...orderPictures(verdicts), verdicts };
           a.economics = { ...(a.economics ?? {}), pictures };
           seen.checked++;
-          if (pictures.main_ok) await patchRow(d, run, a, { economics: a.economics, cost_microusd: Number(a.cost_microusd ?? 0) + res.metered.cost_microusd });
-          else { seen.no_lead_photo++; await patchRow(d, run, a, { economics: a.economics, stage: "excluded", reasons: [...(a.reasons ?? []), "no_lead_photo"], cost_microusd: Number(a.cost_microusd ?? 0) + res.metered.cost_microusd }); }
+          if (pictures.weak) seen.weak_photo = (seen.weak_photo ?? 0) + 1;
+          if (pictures.main_ok || pictures.weak) await patchRow(d, run, a, { economics: a.economics, cost_microusd: Number(a.cost_microusd ?? 0) + res.metered.cost_microusd });
+          else { seen.no_lead_photo++; seen.to_clean = [...(seen.to_clean ?? []), key(a)].slice(-200); await patchRow(d, run, a, { economics: a.economics, stage: "excluded", reasons: [...(a.reasons ?? []), "no_lead_photo"], cost_microusd: Number(a.cost_microusd ?? 0) + res.metered.cost_microusd }); }
         } catch { /* judged with its page instead */ }
       });
     }
-    for (const a of chunk) if (prePictures(a)?.main_ok !== false) ok.push(a);
+    for (const a of chunk) { const p = prePictures(a); if (p?.main_ok !== false || p.weak) ok.push(a); }
   }
   run.summary.photo_screen = seen;
   return { ok, more };
