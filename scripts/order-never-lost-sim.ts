@@ -1,6 +1,7 @@
 // No order is lost, doubled, or cancelled in silence (docs/handoff/ORDER-NEVER-LOST.md): the real order code, the real resender and the real database
 // functions on a throw-away practice copy as large as the real stores, with pretend order sites that fail in every way a site can. No network, no real
 // order, made-up people. Time is moved by hand: two hours of retries take seconds.      bun scripts/order-never-lost-sim.ts
+import { SQL } from "bun";
 import { openSim, STORES, type Row } from "./local-db/sim-db.ts";
 import { submitOrder, type SubmitDeps } from "../supabase/functions/_shared/order/submit.ts";
 import { ownerNotSent, sendDue } from "../supabase/functions/_shared/order/send-due.ts";
@@ -114,6 +115,13 @@ t = performance.now(); await fresh(); mode = "lose_answer"; searchDown = true;
 t = performance.now(); await fresh(); wait = 120;
 { const w = await shopper("sa"), first = press(w); await Bun.sleep(40); const more = await Promise.all([press(w), press(w), first]); const later = await press(w); await settle();
   ok(new Set([...more, later].map((a) => a.body["order_number"])).size === 1 && later.body["status"] === "ok", "reloaded in the middle: one order number", more.map((a) => a.body)); await minutes(20); await onceEach([w], "reloaded in the middle"); say(`3. reload in the middle: 1 parcel (${secs(t)})`); }
+// The same, at the worst moment and every time: her second press is under way while the first is being written down as sent. Her details, just deleted, do not come back.
+await fresh(); mode = "down";
+{ const w = await shopper("sa"), a = await press(w); await settle(); mode = "up"; const no = a.body["order_number"], hand = new SQL(base + DB, { max: 1 });
+  let again: Promise<{ body: Row }> | undefined;
+  await hand.begin(async (tx) => { await tx.unsafe("update public.store_orders set status = 'sent', connector_order_id = 1, sent_at = now() where order_number = $1", [no]); again = press(w) as Promise<{ body: Row }>; await Bun.sleep(700); });
+  const b = await again!; await settle(); await hand.end(); const left = (await sql("select count(*)::int as n from public.order_copies"))[0]!["n"];
+  ok(b.body["status"] === "ok" && b.body["order_number"] === no && !all().length, "pressed again while it is being confirmed: the same order, nothing sent again", { answer: b.body, parcels: all().length }); ok(left === 0, "pressed again while it is being confirmed: no safe copy comes back", left); }
 // The page is read again after a lost answer, and the price went up meanwhile: the basket and the phone are the same, so it is still the order she has.
 await fresh(); wait = 0;
 for (const taken of [true, false]) for (const s of STORES) {

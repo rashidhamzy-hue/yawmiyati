@@ -12,6 +12,7 @@ Now (owner's yes, 30 December 2026: encrypted, up to 7 days, only to send the or
 1. The order function puts name, phone, city, address, note and region into one encrypted box (`_shared/crypto/sealed.ts`, `_shared/order/safe-copy.ts`; AES-256-GCM).
 2. `order_begin_safe` saves the box together with the order, in one step: both or neither. Table `order_copies`.
 3. The moment the order is marked "sent", the box is deleted (a trigger, so it does not matter who marks it). A refused order never has one.
+   Pressed again in that very moment, the copy does not come back: before it is written, the order's row is locked and read once more (30 December, migration `20270111140000`).
 4. After 7 days it is deleted in any case (`order_copies_old`, every 10 minutes). The database refuses a longer time.
 
 | Question | Answer |
