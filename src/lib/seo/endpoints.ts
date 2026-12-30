@@ -249,7 +249,7 @@ export async function metaFeedXml(market:MarketCode,read:CatalogReader=defaultCa
 }
 /** Snapchat and TikTok read the same Google-style file (RSS 2.0 with the g: fields). Each has its own address and its own switch. */
 export const snapchatFeedXml=metaFeedXml,tiktokFeedXml=metaFeedXml;
-/** The owner's switches for the feeds (Settings → Measuring). server.ts passes them in; without them no feed is served. */
+/** The owner's switches for the feeds (Settings → Tracking). server.ts passes them in; without them no feed is served. */
 export type FeedSwitches=()=>Promise<{feed_google:boolean;feed_snapchat:boolean;feed_tiktok:boolean}|null>;
 const FEED={google:"feed_google",snapchat:"feed_snapchat",tiktok:"feed_tiktok"} as const;
 

@@ -1,6 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
+import { cardState, openCard } from "./helpers/setting-card";
+
 // The owner's short page with made-up owner data: every database call is answered here.
 const STORES = ["sa", "ae", "om", "eg", "iq"] as const;
 const COUNTRY: Record<string, string> = { sa: "SAU", ae: "ARE", om: "OMN", eg: "EGY", iq: "IRQ" };
@@ -73,9 +75,30 @@ describe("the owner's short page (/admin)", () => {
     expect(menu.filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent)).toEqual(["Home"]);
     expect(document.querySelector("[data-ordering],[data-show-hide],[data-telegram],[data-ads-settings]")).toBeNull();
     cleanup(); window.sessionStorage.clear();
-    await open("settings");
+    await open("settings"); await openCard("stores");
     await waitFor(() => expect(document.querySelectorAll("[data-ordering]")).toHaveLength(5));
     expect(screen.getByRole("link", { current: "page" })).toHaveTextContent("Settings");
+  });
+
+  it("Settings: eight cards, each with one status, one sentence and one main button; nothing else until it is opened (30 Dec 2026)", async () => {
+    const mock = (await import("../../scripts/owner-settings-mock.cjs")).default as (fn: string, on?: boolean) => unknown, answers = (on: boolean) => Object.fromEntries(["owner_order_safety", "owner_tracking_settings", "owner_channel_status", "owner_alert_status", "owner_ads_settings", "owner_rates", "owner_stock_block"].map((fn) => [fn, () => mock(fn, on)]));
+    const ids = ["stores", "stock", "protection", "telegram", "ads", "tracking", "rates", "sync"], states = () => Object.fromEntries(ids.map((id) => [id, cardState(id)]));
+    stub((m) => home(m), answers(false)); await open("settings");
+    await waitFor(() => expect(states()).toEqual({ stores: "Off", stock: "Off", protection: "On", telegram: "Off", ads: "Off", tracking: "Off", rates: "On", sync: "On" }));
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Stores and ordering", "Stock control", "Order protection", "Telegram and messages", "Ads", "Tracking", "Dollar rates", "Taager sync"]);
+    for (const id of ids) {
+      const box = document.querySelector(`[data-setting=${id}]`)!, seen = [...box.querySelectorAll("button, a, input, select")].filter((e) => !e.closest("[hidden]"));
+      expect(seen.length, id).toBeLessThanOrEqual(2); expect(box.querySelectorAll(".btn-primary, .btn-outline").length - box.querySelectorAll("[hidden] :is(.btn-primary, .btn-outline)").length, id).toBe(1);
+      expect(box.querySelectorAll("[data-state]:not(li)"), id).toHaveLength(1);
+    }
+    expect(document.querySelector("[data-ordering],[data-ads-switch],[data-stock-switch]")).toBeNull();
+    cleanup(); vi.unstubAllGlobals(); window.sessionStorage.clear();
+    stub((m) => home(m, m === "sa" ? { checkout: true } : m === "iq" ? { sync: { last_sync_at: null, max_age_hours: 72, hours_left: null, products: 0 } } : {}), answers(true)); await open("settings");
+    await waitFor(() => expect(states()).toEqual({ stores: "On", stock: "On", protection: "On", telegram: "On", ads: "On", tracking: "On", rates: "On", sync: "Needs you" }));
+    expect(document.querySelector("[data-setting=stores] [data-says]")!.textContent).toBe("Customers can order in Saudi Arabia.");
+    cleanup(); vi.unstubAllGlobals(); window.sessionStorage.clear();
+    stub(() => null); await open("settings");
+    await waitFor(() => { expect(cardState("stores")).toBe("Not available"); expect(cardState("sync")).toBe("Not available"); });
   });
 
   it("the Orders page: nothing waiting is one line, stores are read one after another, and what could not be read is never a zero", async () => {
@@ -154,7 +177,7 @@ describe("the owner's short page (/admin)", () => {
     let answer: () => Response = () => Response.json({ code: "PGRST202", message: "Could not find the function" }, { status: 404 });
     const calls = stub((m) => home(m)), inner = globalThis.fetch;
     vi.stubGlobal("fetch", vi.fn(async (u: URL | string, i?: RequestInit) => { const fn = String(u).split("/").pop()!; if (/^(brain_set_checkout|owner_alert_status|yawmiyati-owner)$/.test(fn)) { calls.push({ fn, body: JSON.parse(String(i?.body)) }); return answer(); } return inner(u as string, i); }));
-    await open("settings");
+    await open("settings"); await openCard("telegram"); await openCard("stores");
     await waitFor(() => expect(document.querySelector("[data-order-alert]")!.textContent).toContain("Available after Tuesday's update"));
     await waitFor(() => expect(document.querySelector("[data-ordering=eg]")).not.toBeNull());
     const start = document.querySelector<HTMLButtonElement>("[data-ordering=eg]")!; expect(start.textContent).toBe("Start ordering");
@@ -315,7 +338,7 @@ describe("the owner's short page (/admin)", () => {
     await waitFor(() => expect([...document.querySelector("[data-orders-line=eg]")!.children].map((c) => c.textContent)).toEqual(["Egypt", "41", "18", "18", "4"]));
     const confirm = vi.spyOn(window, "confirm").mockReturnValue(false);
     fireEvent.click(screen.getAllByRole("button", { name: "Send to Taager" })[0]!);
-    cleanup(); window.sessionStorage.clear(); await open("settings");
+    cleanup(); window.sessionStorage.clear(); await open("settings"); await openCard("stores");
     await waitFor(() => expect(screen.getAllByRole("button", { name: "Hide store" })).toHaveLength(5));
     fireEvent.click(screen.getAllByRole("button", { name: "Hide store" })[0]!);
     expect(confirm).toHaveBeenCalledTimes(2);

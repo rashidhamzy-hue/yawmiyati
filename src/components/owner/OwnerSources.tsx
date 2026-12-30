@@ -25,7 +25,7 @@ export function OwnerSources({ pages, store, days }: { pages: OwnerPages; store:
   useEffect(() => { let alive = true; setA(null); setProblem(""); pages.sources(store, days).then((x) => { if (alive) setA(x); }).catch((e) => { if (alive) setProblem(isNotReady(e) ? "Available after the next update." : pageProblem(e)); }); return () => { alive = false; }; }, [pages, store, days]);
   const stores = STORE_ORDER.filter((m) => a?.rows.some((r) => r.store === m) || a?.quiet.some((q) => q.store === m));
   return <section aria-labelledby="an-sources" className={card} data-owner-sources=""><h2 id="an-sources" className="text-base font-extrabold">By country and source</h2>
-    {!a ? <p role="status" className={"mt-1 text-sm " + muted}>{problem || "Reading…"}</p> : !a.on ? <p className={"mt-1 text-sm " + muted}>Switched off. Turn it on under Settings, Measuring.</p> : <>
+    {!a ? <p role="status" className={"mt-1 text-sm " + muted}>{problem || "Reading…"}</p> : !a.on ? <p className={"mt-1 text-sm " + muted}>Switched off. Turn it on under Settings, Tracking.</p> : <>
       <p className={"text-xs " + muted}>Orders, sales and profit are from our own orders placed in this period. Sales is what customers paid for delivered orders. Profit is after refused parcels and ads.</p>
       {stores.map((m) => { const rows = a.rows.filter((r) => r.store === m), quiet = a.quiet.find((q) => q.store === m)?.channels ?? []; return <div key={m} data-sources-store={m} className="mt-3 border-t pt-2">
         <h3 className="text-sm font-extrabold">{STORE_NAME[m]}</h3>
@@ -51,7 +51,7 @@ function Platforms({ pages, days }: { pages: OwnerPages; days: 1 | 7 | 30 }) {
   }
   const said = (r: ReconcileRow) => r.received === null ? `– ${r.why_empty}` : `${num(r.received)} of ${num(r.expected)}${r.gap ? ", more than 10% apart" : ""}${r.via === "typed" ? ", typed by you" : ""}`;
   return <details className="mt-3 border-t pt-2" data-platform-counts=""><summary className="cursor-pointer text-sm font-semibold">What the platforms counted</summary>
-    {!x ? <p className={"mt-1 text-sm " + muted}>{note || "Reading…"}</p> : !x.on ? <p className={"mt-1 text-sm " + muted}>The daily check is switched off. Turn it on under Settings, Measuring.</p> : <>
+    {!x ? <p className={"mt-1 text-sm " + muted}>{note || "Reading…"}</p> : !x.on ? <p className={"mt-1 text-sm " + muted}>The daily check is switched off. Turn it on under Settings, Tracking.</p> : <>
       <p className={"mt-1 text-xs " + muted}>Purchases received, against our orders whose customer agreed to measuring. Orders without that yes are never sent, so they are not missing.</p>
       {!x.sources_on && <p role="alert" className="mt-1 text-sm text-destructive">Switch on "Where each order came from" too: without it no order says whether its customer agreed.</p>}
       {x.rows.length === 0 ? <p className={"mt-1 text-sm " + muted}>Nothing compared yet: the first full day after the switch is checked the next morning.</p> : <ul className="mt-1 divide-y text-sm">{x.rows.map((r) => <li key={r.platform + r.day} data-reconcile={r.platform} className="py-1"><b>{PLATFORM[r.platform]}</b> · {r.day} · <span className={r.gap ? "text-destructive" : undefined}>{said(r)}</span> <span className={muted}>({num(r.orders)} orders in all)</span></li>)}</ul>}

@@ -7,7 +7,7 @@ Our own orders are the truth. A platform's figure only ever stands beside them.
 
 ## 1. What is switched where
 
-`/admin` → Settings → **Measuring**: eight switches in the table `tracking_switches`, all off after the migration.
+`/admin` → Settings → **Tracking**: eight switches in the table `tracking_switches`, all off after the migration.
 
 | Switch | Key | What it starts | Also needed |
 |---|---|---|---|
@@ -177,7 +177,7 @@ decision. 5. `reconcile` last.
 4. Then the storefront. After it: live QA and one look at the consent prompt, whose words changed.
 5. `.github/workflows/commerce-checks.yml`, job `database`, "Rollback-only SQL tests": add `tracking` after `taager-bundle-stock` in the list.
 6. `CLAUDE.md`, section 2, new row:
-   `| Tracking: TikTok, Google Analytics, three product feeds, order source, daily check, table by source | Built, OFF, eight switches in Settings → Measuring (TikTok also needs ADS_LIVE). docs/handoff/TRACKING.md |`
+   `| Tracking: TikTok, Google Analytics, three product feeds, order source, daily check, table by source | Built, OFF, eight switches in Settings → Tracking (TikTok also needs ADS_LIVE). docs/handoff/TRACKING.md |`
 7. `CLAUDE.md`, section 4, new row:
    `| Tracking (28 Dec 2026): events, links, feeds, order source, daily check | src/lib/analytics/, OwnerTracking.tsx, OwnerSources.tsx, _shared/ads/reconcile.ts, _shared/owner/sources.ts, migrations 20270106090000-092000; tests tracking-once, tracking-feeds, tiktok-events, ga4-events, reconcile, owner-sources and docs/tracking-test.sql; docs/handoff/TRACKING.md |`
 8. `CLAUDE.md`, section 3, one rule: `- A feed's product id is the slug, the same id every event sends (tracking-feeds.test.ts). Session recording stays off.`

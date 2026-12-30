@@ -47,6 +47,9 @@ export const taagerUrl = (m: MarketCode) => "https://taager.com/" + m;
 const plural = (n: number, one: string, many: string) => (n === 1 ? one : many);
 const list = (names: string[]) => (names.length <= 1 ? names.join("") : names.slice(0, -1).join(", ") + " and " + names[names.length - 1]);
 
+/** This store's products hide soon, or it never had a sync. An unread store is not "due": nothing is known of it. */
+export const syncDue = (s: StoreRead): boolean => !!s.home && (s.home.sync.last_sync_at === null || (s.home.sync.hours_left !== null && s.home.sync.hours_left <= SYNC_DUE_HOURS));
+
 /** At most three tasks, most urgent first. `more` counts the tasks left out (they appear once the first are done). */
 export function buildTasks(stores: StoreRead[], cases: Task | null = null): { tasks: Task[]; more: number } {
   const all: Task[] = [];
@@ -55,7 +58,7 @@ export function buildTasks(stores: StoreRead[], cases: Task | null = null): { ta
     text: `${STORE_NAME[s.market]}: ${s.held} ${plural(s.held!, "order is", "orders are")} held and ${plural(s.held!, "needs", "need")} your decision before ${plural(s.held!, "it goes", "they go")} to Taager.` });
   if (cases) all.push(cases);
   // 2. The Taager sync: one run covers every country, so it is one task.
-  const due = stores.filter((s) => s.home && (s.home.sync.last_sync_at === null || (s.home.sync.hours_left !== null && s.home.sync.hours_left <= SYNC_DUE_HOURS)));
+  const due = stores.filter(syncDue);
   if (due.length) {
     const never = due.filter((s) => s.home!.sync.last_sync_at === null), timed = due.filter((s) => s.home!.sync.last_sync_at !== null);
     const least = timed.length ? Math.min(...timed.map((s) => s.home!.sync.hours_left!)) : null;

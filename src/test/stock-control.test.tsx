@@ -1,3 +1,4 @@
+import {openCard} from "./helpers/setting-card";
 import {afterEach,describe,expect,it,vi} from "vitest";
 import {cleanup,fireEvent,render,screen,waitFor} from "@testing-library/react";
 import {submitOrder,type SubmitDeps} from "../../supabase/functions/_shared/order/submit";
@@ -103,11 +104,11 @@ describe("the stock block of /admin",()=>{
  const pages=(rows:StockStore[]|Error,x:Partial<OwnerPages>={})=>({stock:async()=>{if(rows instanceof Error)throw rows;return rows;},...x}) as unknown as OwnerPages;
  it("is not there while every store is off, or before the database update",async()=>{
   const a=render(<OwnerStock pages={pages([s("sa"),s("iq")])}/>);await waitFor(()=>expect(a.container.innerHTML).toBe(""));a.unmount();
-  const b=render(<OwnerStockSettings pages={pages(new OwnerPageError("not_ready","x"))}/>);await waitFor(()=>expect(b.container.textContent).not.toContain("Reading"));expect(b.container.querySelector("button")).toBeNull();
+  const b=render(<OwnerStockSettings pages={pages(new OwnerPageError("not_ready","x"))}/>);await waitFor(()=>expect(b.container.textContent).not.toContain("Reading"));expect(b.container.querySelector("button")).toBeNull();expect(b.container.textContent).toContain("Available after");
  });
  it("cannot be switched off while the store takes orders, and says so; nothing else changes",async()=>{
   vi.spyOn(window,"confirm").mockReturnValue(true);const set=vi.fn(async()=>{throw new OwnerPageError("failed","ordering_open");});
-  const x=render(<OwnerStockSettings pages={pages([s("sa",{on:true}),s("om")],{setStock:set as never})}/>);await screen.findByText(/Ordering starts only where this is on/);
+  const x=render(<OwnerStockSettings pages={pages([s("sa",{on:true}),s("om")],{setStock:set as never})}/>);await screen.findByText(/Never sells more than Taager has/);await openCard("stock");
   fireEvent.click(x.container.querySelector("[data-stock-switch=sa]")!);await screen.findByText("Stock control stays on: this store takes orders. Stop ordering first.");
   expect(set).toHaveBeenCalledWith("sa","enabled","false");expect(x.container.querySelector("[data-stock-switch=sa]")!.textContent).toBe("Switch off");
  });

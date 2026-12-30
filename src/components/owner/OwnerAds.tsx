@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { isNotReady, NOT_READY, OwnerPageError, type AdLevel, type AdsChannel, type AdsMode, type AdsSettings, type DollarRate, type OwnerPages, type PostNetwork } from "@/lib/store/owner-pages-client";
 import { STORE_NAME } from "@/lib/store/owner-simple";
+import { SettingCard } from "@/components/owner/SettingCard";
 
 const PLATFORM: Record<AdsChannel, string> = { snapchat: "Snapchat", meta: "Meta (Instagram, Facebook)", tiktok: "TikTok" }, NETWORK: Record<PostNetwork, string> = { instagram: "Instagram", facebook: "Facebook", snapchat: "Snapchat", tiktok: "TikTok" };
 const MODES: [AdsMode, string][] = [["off", "Off"], ["creatify", "Through Creatify"], ["api", "Directly"], ["clicks", "I click, from your list"]], POSTING: [string, string][] = [["off", "Off"], ["api", "Posted for me after my yes"], ["hand", "Sent to my Telegram, I post"]];
@@ -22,11 +23,11 @@ function useSaving<T>(get: () => Promise<T>) {
   }
   return { value, note, busy, save };
 }
-const Waiting = ({ name, value }: { name: string; value: "not_ready" | "failed" | null }) => <div className="border-t pt-2 text-sm"><p><b>{name}</b></p><p className={muted}>{value === null ? "Reading…" : value === "not_ready" ? NOT_READY + "." : "not available"}</p></div>;
+const Waiting = ({ id, name, says, value }: { id: string; name: string; says: string; value: "not_ready" | "failed" | null }) => <SettingCard id={id} title={name} state={value === null ? "Reading" : "Not available"} says={value === "not_ready" ? NOT_READY + "." : says} />;
 
 export function OwnerAds({ pages }: { pages: OwnerPages }) {
   const { value: s, note, busy, save } = useSaving<AdsSettings>(pages.adsSettings);
-  if (s === null || typeof s === "string") return <Waiting name="Ads and posts" value={s} />;
+  if (s === null || typeof s === "string") return <Waiting id="ads" name="Ads" says="Ads and free posts." value={s} />;
   const set = (what: string, key: string, value: string, done: string) => void save(() => pages.setAds(what, key, value), done), credit = s.platforms.find((p) => p.money === "credit");
   const row = (what: "live" | "posting", name: string, on: boolean, says: string) => <li className="flex flex-wrap items-center justify-between gap-2 py-1" data-ads-switch={what}>
     <span className="min-w-0 flex-1 basis-60"><b>{name}</b>: <b>{on ? "on" : "off"}</b><span className={"block " + muted}>{says}</span></span>
@@ -36,8 +37,9 @@ export function OwnerAds({ pages }: { pages: OwnerPages }) {
     <b className="col-span-3 sm:col-span-1 sm:self-center">{name}{u && (u.day > 0 || u.month > 0) ? <span className={"block text-xs font-normal " + muted}>kept for ads: {usd(u.day)} today, {usd(u.month)} this month</span> : null}</b>
     {(["day", "month"] as const).map((k) => <label key={k} className="text-xs font-semibold">{k === "day" ? "A day, $" : "A month, $"}<input name={k} type="number" inputMode="decimal" min="0" max="100000" step="0.01" placeholder="empty" defaultValue={l?.[k] ?? ""} className={field} /></label>)}
     <button disabled={busy} className="btn-outline btn-compact">Save</button></form>; };
-  return <div className="border-t pt-2 text-sm" data-ads-settings="">
-    <p><b>Ads and posts</b></p>
+  const wrong = [...s.gates.filter((g) => g.state === "stopped").map((g) => `${STORE_NAME[g.store]}: ads stopped, an order was wrong in Taager.`), ...s.platforms.filter((p) => p.failure).map((p) => `${PLATFORM[p.channel]} does not answer: tell Claude.`), ...(credit?.credit_over ? ["The free Snapchat credit is used up or over."] : [])];
+  return <SettingCard id="ads" title="Ads" note={note} open="Set up ads" state={wrong.length ? "Needs you" : s.live || s.posting ? "On" : "Off"}
+    says={wrong.length ? wrong.join(" ") : `${s.live ? `Ads are on${s.used?.total ? `: ${usd(s.used.total.day)} kept for today` : ""}.` : "Ads are off and cost nothing."} Free posts are ${s.posting ? "on" : "off"}.`}><div data-ads-settings="">
     {!s.telegram && <p className={muted}>Connect Telegram first: every ad and every post waits for your yes there.</p>}
     <ul className="mt-1 divide-y">
       {row("live", "Ads", s.live, s.live ? (s.platforms.some((p) => p.mode === "creatify" || p.mode === "clicks") ? "Off stops every ad. For ads that run through Creatify or by your clicks, Telegram sends you the clicks to pause them." : "Off stops every ad at once.") : "On: I ask you on Telegram before an ad starts or its budget rises.")}
@@ -58,21 +60,22 @@ export function OwnerAds({ pages }: { pages: OwnerPages }) {
       {g.state === "stopped" && <button type="button" disabled={busy} className="btn-outline btn-compact mt-1 block" onClick={() => set("gate", g.store, "checking", `${STORE_NAME[g.store]} starts small again.`)}>It is put right: start small again</button>}</p>)}
     <details className="mt-2"><summary className="flex min-h-11 cursor-pointer items-center">Lists of past visitors</summary><p className={muted}>For videos about the shop: at most 15% of the budget, shown only to people who visited and accepted cookies. Claude gives you the number.</p>
       {s.platforms.filter((p) => p.channel !== "tiktok").map((p) => <form key={p.channel + p.visitors} className="mt-2 flex items-end gap-2" onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); set("visitors", p.channel, text(e.currentTarget, "list"), "List saved."); }}><label className="min-w-0 flex-1 text-xs font-semibold">{p.channel === "meta" ? "Meta" : "Snapchat"}<input name="list" defaultValue={p.visitors ?? ""} maxLength={60} autoComplete="off" spellCheck={false} className={field} /></label><button disabled={busy} className="btn-outline btn-compact">Save</button></form>)}</details>
-    {note && <p role="status" className="mt-1 font-semibold">{note}</p>}
-  </div>;
+  </div></SettingCard>;
 }
 
+/** A rate read longer ago than this asks for a new one. */
+const OLD_RATE_DAYS = 60;
 export function OwnerRates({ pages }: { pages: OwnerPages }) {
   const { value: rates, note, busy, save } = useSaving<DollarRate[]>(pages.rates), [levels, setLevels] = useState<AdLevel[] | null>(null);
   const counted = typeof rates === "object" && rates !== null ? rates.map((r) => r.per_usd).join() : "";
   useEffect(() => { let alive = true; if (counted) pages.adLevels().then((x) => { if (alive) setLevels(x.stores); }).catch(() => undefined); return () => { alive = false; }; }, [pages, counted]);
-  if (rates === null || typeof rates === "string") return <Waiting name="Dollar rates" value={rates} />;
-  return <div className="border-t pt-2 text-sm" data-dollar-rates="">
-    <p><b>Dollar rates</b> <span className={muted}>· used for every dollar you see and for deciding on ads. Prices in the stores do not change with them.</span></p>
+  if (rates === null || typeof rates === "string") return <Waiting id="rates" name="Dollar rates" says="Used for every dollar you see." value={rates} />;
+  const oldest = rates.map((r) => r.as_of).sort()[0] ?? "", old = !!oldest && Date.now() - Date.parse(oldest) > OLD_RATE_DAYS * 864e5;
+  const day = oldest ? new Date(oldest).toLocaleDateString("en-GB", { timeZone: "UTC", day: "numeric", month: "long", year: "numeric" }) : "";
+  return <SettingCard id="rates" title="Dollar rates" note={note} open="Change a rate" state={old ? "Needs you" : "On"} says={`Turns each store's money into the dollars you see.${day ? ` ${old ? "The oldest is from" : "Read on"} ${day}${old ? ": look it up again" : ""}.` : ""} Store prices do not change.`}><div data-dollar-rates="">
     {rates.map((r) => { const l = levels?.find((x) => x.store === r.store); return <form key={`${r.store}:${r.per_usd}:${r.as_of}`} data-rate={r.store} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2 border-t py-2 first-of-type:border-t-0 sm:grid-cols-[15rem_minmax(0,1fr)_minmax(0,1fr)_auto]"
       onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const f = e.currentTarget; void save(() => pages.setRate(r.store, Number(text(f, "rate")), text(f, "date")), `${STORE_NAME[r.store]}: saved.`); }}>
       <p className="col-span-3 sm:col-span-1 sm:self-center"><b>{STORE_NAME[r.store]}</b>{l && <span className={"block text-xs " + muted}>{l.under} of {l.shown} shown products earn under ${l.level_usd} an order{l.under_at_price_rate !== l.under ? ` (${l.under_at_price_rate} at the rate behind the prices, ${r.price_per_usd})` : ""}</span>}</p>
       <label className="text-xs font-semibold">For one dollar<input name="rate" type="number" inputMode="decimal" step="any" min="0" required defaultValue={r.per_usd} className={field} /></label><label className="text-xs font-semibold">Read on<input name="date" type="date" required defaultValue={r.as_of} className={field} /></label><button disabled={busy} className="btn-outline btn-compact">Save</button></form>; })}
-    {note && <p role="status" className="mt-1 font-semibold">{note}</p>}
-  </div>;
+  </div></SettingCard>;
 }
