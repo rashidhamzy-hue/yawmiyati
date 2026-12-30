@@ -65,13 +65,17 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
    }else{
     await p.locator("[data-owner-analytics]").waitFor({timeout:30000});
     if(when==="launched"){await p.getByRole("button",{name:"30 days"}).click();await p.locator("[data-owner-analytics][aria-busy=false]").waitFor({timeout:20000});}
+    // Closed, the page is short: the advice, the overview and one line a subject. Everything else is behind a tap.
+    const high=await p.evaluate(()=>document.documentElement.scrollHeight);facts.push(`${name} @${w}: ${high}px closed`);if(when==="before"&&high>1500)bad(`the closed page is ${high}px high`);
+    await p.setViewportSize({width:w,height:high});await p.screenshot({path:path.join(out,`${name}-closed-${w}.png`)});await p.setViewportSize({width:w,height:h});
+    while(await p.locator("[data-fold]:not([open])").count())await p.locator("[data-fold]:not([open]) > summary").first().click();
     const advice=await p.locator("[data-advice] li").count();if(advice<1||advice>3)bad(advice+" sentences at the top (1 to 3)");
     const text=await p.locator("[data-owner-analytics]").innerText();
     if(when==="before"&&/\$\d/.test(text))bad("money is shown before launch");
     if(when==="launched"){for(const x of ["Stop","Watch","Advertise","Snapchat","Riyadh","سماعات","Results by product","Results by video"])if(!text.includes(x)&&x!=="Watch")bad(`"${x}" is missing`);}
     if(!(await p.locator("[data-small-print]").count()))bad("no line about cookies and test visits");
     const from=p.locator("[data-owner-sources]");await from.locator("[data-sources-store]").first().waitFor({timeout:20000});
-    if(when==="launched"){if(!/Cost per delivered order/.test(await from.innerText()))bad("the source table lacks a column");await from.locator("summary").click();await from.locator("[data-reconcile]").first().waitFor({timeout:20000});}
+    if(when==="launched"){if(!/Cost per delivered order/.test(await from.innerText()))bad("the source table lacks a column");await from.locator("[data-platform-counts] > summary").click();await from.locator("[data-reconcile]").first().waitFor({timeout:20000});}
     await from.screenshot({path:path.join(out,`${name}-sources-${w}.png`)});
     await wide("page");await shot(name);
     if(when==="launched"){for(const t of ["products","videos"])await p.locator(`[data-ad-table=${t}]`).screenshot({path:path.join(out,`table-${t}-${w}.png`)});await p.locator("[data-ad-costs] summary").click();await p.getByText("By campaign and by ad").click();await wide("open parts");await shot("analytics-open-parts");}

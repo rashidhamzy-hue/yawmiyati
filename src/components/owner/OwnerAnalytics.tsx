@@ -7,6 +7,7 @@ import { ownerPagesClient, pageProblem, type AnalyticsAnswer, type ChannelRow, t
 import { OwnerAdTables } from "@/components/owner/OwnerAdTables";
 import { OwnerSources } from "@/components/owner/OwnerSources";
 import { OwnerRefusals } from "@/components/owner/OwnerRefusals";
+import { Fold } from "@/components/owner/owner-parts";
 import { STORE_NAME, STORE_ORDER } from "@/lib/store/owner-simple";
 import { CHANNEL_NAME, type Channel } from "../../../supabase/functions/_shared/owner/labels";
 
@@ -86,7 +87,7 @@ export function OwnerAnalytics({ origin, publicKey, token }: OwnerPageProps) {
 
     <OwnerSources pages={pages} store={store} days={days} />
 
-    <section aria-labelledby="an-ads" className={card}><h2 id="an-ads" className={heading}>Ads</h2>
+    <Fold id="an-ads" title="Ads" open={a.verdicts.some((v) => v.kind === "stop")}>
       {a.verdicts.length === 0 && <Empty>No ads are running, and no product meets the ad rule yet.</Empty>}
       <div className="grid gap-x-8 md:grid-cols-2">{kinds.map(([kind, name]) => { const rows = a.verdicts.filter((v) => v.kind === kind); if (!rows.length) return null;
         return <div key={kind} data-verdict={kind} className="mt-2"><h3 className={"text-sm font-extrabold " + (kind === "stop" ? "text-destructive" : kind === "advertise" ? "text-success" : "text-gold-foreground")}>{name}</h3>
@@ -95,33 +96,33 @@ export function OwnerAnalytics({ origin, publicKey, token }: OwnerPageProps) {
           {kind === "advertise" && <a href={"/admin/products?view=ads" + (all ? "" : "&store=" + store)} className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">All products ready for ads</a>}
           {rows.length > 6 && <p className="text-xs text-muted-foreground">{rows.length - 6} more.</p>}</div>; })}</div>
       <AdCosts pages={pages} a={a} store={all ? null : store} onSaved={() => void load(true)} />
-    </section>
+    </Fold>
 
     <OwnerAdTables pages={pages} store={store} days={days} />
 
-    <section aria-labelledby="an-traffic" className={card}><h2 id="an-traffic" className={heading}>Where visitors come from</h2>
+    <Fold id="an-traffic" title="Where visitors come from">
       {noVisits && o.orders.now === 0 && a.channels.every((c) => c.spend === null) ? <Empty>No visits yet.</Empty> : <Channels rows={a.channels} />}
       {(a.campaigns.length > 0 || a.ads.length > 0) && <details className="mt-2 border-t pt-2"><summary className="cursor-pointer text-sm font-semibold">By campaign and by ad</summary>
         {a.campaigns.length > 0 && <Rows label="Campaigns" rows={a.campaigns.slice(0, 15).map((c) => ({ key: c.key, name: <><span dir="auto">{c.campaign}</span> <span className="font-normal text-muted-foreground">· {CHANNEL_NAME[c.channel]}{all ? ", " + STORE_NAME[c.store] : ""}</span></>, facts: [`${some(c.visits)} visits`, `${num(c.orders)} orders`, `${num(c.delivered)} delivered`, ...(c.spend === null ? ["cost not typed"] : [`${usd(c.spend)} spent`, `${usd(c.cost_order)} per order`, `${usd(c.cost_delivered)} per delivered`])] }))} />}
         {a.ads.length > 0 && <><Rows label="Ads" rows={a.ads.slice(0, 15).map((c) => ({ key: c.key, name: <><span dir="auto">{c.ad}</span> <span className="font-normal text-muted-foreground">· {c.campaign || CHANNEL_NAME[c.channel]}{all ? ", " + STORE_NAME[c.store] : ""}</span></>, facts: [`${num(c.visits)} visits`, `${num(c.orders)} orders`, ...(c.spend === null ? [] : [`${usd(c.spend)} spent`, `${usd(c.cost_order)} per order`])] }))} />
           <p className="mt-1 text-xs text-muted-foreground">Which orders of one ad were delivered is not known; by campaign it is.</p></>}
       </details>}
-    </section>
+    </Fold>
 
-    <section aria-labelledby="an-products" className={card}><h2 id="an-products" className={heading}>Products</h2>
+    <Fold id="an-products" title="Products">
       {lists.every(([, rows]) => rows.length === 0) ? <Empty>No product was opened in this period.</Empty> : <div className="grid gap-x-8 md:grid-cols-2">{lists.map(([name, rows, fact]) => rows.length > 0 && <div key={name} data-list={name} className="mt-2"><h3 className="text-sm font-extrabold">{name}</h3>
         <ol className="divide-y text-sm">{rows.slice(0, 5).map((l) => <li key={l.store + l.slug} className="flex justify-between gap-3 py-1 leading-7 max-sm:nth-[n+4]:hidden"><a href={`/${l.store}/p/${l.slug}`} target="_blank" rel="noreferrer" className="min-w-0 truncate hover:underline"><span dir="auto">{l.title}</span>{storeTag(all, l.store)}</a><span className="shrink-0 text-muted-foreground">{fact(l)}</span></li>)}</ol></div>)}</div>}
-    </section>
+    </Fold>
 
     <OwnerRefusals pages={pages} store={store} />
 
-    <section aria-labelledby="an-search" className={card}><h2 id="an-search" className={heading}>Search</h2>
+    <Fold id="an-search" title="Search">
       {!a.searches.top.length && !a.searches.nothing.length ? <Empty>Nobody searched in this period.</Empty> : <div className="mt-1 grid gap-x-8 gap-y-3 md:grid-cols-2">
         {([["What shoppers search", a.searches.top.map((q) => [q.query, q.searches] as const)], ["Searched, nothing found", a.searches.nothing.map((q) => [q.query, q.nothing] as const)]] as const).map(([name, rows]) => <div key={name}><h3 className="text-sm font-extrabold">{name}</h3>
           {rows.length ? <ul className="mt-1 flex flex-wrap gap-1.5">{rows.map(([q, n]) => <li key={q} className="ym-chip max-w-full"><span dir="auto" className="truncate leading-6">{q}</span> <span className="font-normal">{num(n)}</span></li>)}</ul> : <Empty>None.</Empty>}</div>)}</div>}
-    </section>
+    </Fold>
 
-    <section aria-labelledby="an-who" className={card}><h2 id="an-who" className={heading}>Who visits</h2>
+    <Fold id="an-who" title="Who visits">
       {!a.audience ? <Empty>{a.traffic_ok ? "No visits yet." : "Not available just now."}</Empty> : <>
         <div className="mt-1 grid gap-x-8 gap-y-4 sm:grid-cols-2 md:grid-cols-3">
           <div><h3 className="text-sm font-extrabold">Country</h3><Bars label="Visits by country" rows={a.audience.countries} /></div>
@@ -133,7 +134,7 @@ export function OwnerAnalytics({ origin, publicKey, token }: OwnerPageProps) {
           <div role="img" aria-label={`Visits by hour of the day; the busiest is ${clock(busiest.hour)} with ${num(busiest.visits)} visits`} className="mt-1 flex h-16 items-end gap-0.5 border-b">{Array.from({ length: 24 }, (_, h) => { const n = a.audience!.hours.find((x) => x.hour === h)?.visits ?? 0; return <span key={h} title={`${clock(h)}: ${num(n)} visits`} className="flex h-full flex-1 items-end"><span className="block w-full rounded-t-mark bg-primary" style={{ height: `${(n / peak) * 100}%` }} /></span>; })}</div>
           <div aria-hidden="true" className="flex justify-between text-2xs text-muted-foreground"><span>12 am</span><span>6 am</span><span>12 pm</span><span>6 pm</span><span>11 pm</span></div></div>}
       </>}
-    </section>
+    </Fold>
     <p className="px-1 text-xs text-muted-foreground" data-small-print="">Visitors who refuse cookies are counted but not remembered, so one person can count more than once. Our own test visits are left out. Days start at midnight in Saudi Arabia. Read at {new Date(a.saved_at).toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}.</p>
   </div>;
 }
