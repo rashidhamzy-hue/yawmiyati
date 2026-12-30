@@ -29,7 +29,8 @@ async function tryOne(d: LookDeps, store: Market, p: Shown, freeFrom: number | n
     const r = await d.fetch(`${d.shop}/${store}/p/${encodeURIComponent(p.slug)}`, { headers: { "user-agent": AGENT, accept: "text/html" }, redirect: "error", signal: AbortSignal.timeout(20_000) });
     if (!r.ok) return { ok: false, why: "page", next: r.status < 500 }; page = await r.text();
   } catch { return { ok: false, why: "page", next: false }; }
-  if (!new RegExp(`"price":\\s*"?${(shown / 10 ** digits).toFixed(digits).replace(".", "\\.")}\\b`).test(page)) return { ok: false, why: "price", next: true };
+  // Read as numbers: the page writes 199.00 as "199" and 7.900 as "7.9".
+  if (![...page.matchAll(/"price":\s*"?(\d+(?:\.\d+)?)"?/g)].some((m) => Math.round(Number(m[1]) * 10 ** digits) === shown)) return { ok: false, why: "price", next: true };
   const region = ORDER_REGIONS[store][0]!.value;
   const q = quoteOrder(store, [{ kind: "item", listing_id: p.listing_id, quantity: 1 }], [{ ...p, sku: "x", list_price_minor: p.price_minor, quantity_offers: [] }], { free_delivery: freeFrom ? { threshold_minor: freeFrom } : null, bundles: [] }, region);
   if (!q.ok) return { ok: false, why: "price", next: true };

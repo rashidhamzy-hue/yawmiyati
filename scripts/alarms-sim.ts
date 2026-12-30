@@ -5,6 +5,7 @@ import { openSim, STORES, DIGITS, type Row } from "./local-db/sim-db.ts";
 import { look, ORDER_FILE, type Job, type LookDeps } from "../supabase/functions/_shared/watch/look.ts";
 import { render } from "../supabase/functions/_shared/channel/messages.ts";
 import { submitOrder } from "../supabase/functions/_shared/order/submit.ts";
+import { minorToDecimal } from "../supabase/functions/_shared/brain/markets.ts";
 import { wooConnector } from "../supabase/functions/_shared/order/woo-order.ts";
 import { sealingKey } from "../supabase/functions/_shared/crypto/sealed.ts";
 import type { Market } from "../supabase/functions/_shared/brain/markets.ts";
@@ -41,7 +42,7 @@ const net = (async (u: URL | string, init?: RequestInit) => {
   if (url.hostname === "shop.example") {
     calls.page++; const [, s, , slug] = url.pathname.split("/"), p = price[s + "/" + decodeURIComponent(slug!)];
     if (is("page", s!)) return new Response("no", { status: 500 }); if (!p) return new Response("gone", { status: 404 });
-    const shown = p["o"] !== null && Number(p["o"]) > 0 && Number(p["o"]) < Number(p["p"]) ? Number(p["o"]) : Number(p["p"]); return new Response(`<script type="application/ld+json">{"offers":{"price":"${((shown * (is("wrong_price", s!) ? 2 : 1)) / 10 ** DIGITS[s as "sa"]).toFixed(DIGITS[s as "sa"])}"}}</script>`);
+    const shown = p["o"] !== null && Number(p["o"]) > 0 && Number(p["o"]) < Number(p["p"]) ? Number(p["o"]) : Number(p["p"]); return new Response(`<script type="application/ld+json">{"offers":{"price":"${minorToDecimal(String(shown * (is("wrong_price", s!) ? 2 : 1)), DIGITS[s as "sa"])}"}}</script>`);
   }
   if (url.hostname === "order.example") {
     calls.order++; const body = JSON.parse(String(init!.body)), s = body.market as Market; if (is("function", s)) return Response.json({ message: "boot error" }, { status: 500 });
