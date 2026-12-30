@@ -6,6 +6,8 @@ import {pictureSrc,pictureSrcSet,placedPicture} from "./picture-places";
 
 export const CART_PHOTO=img["cat-home"];
 export const CART_PHOTO_SIZES="(min-width: 1152px) 560px, (min-width: 768px) 50vw, calc(100vw - 2rem)";
+/** The guide's figure on the cart, order and thank-you pages: a narrow, tall picture on a soft panel. */
+export const CART_FIGURE_SIZES="(max-width: 767px) 90px, 180px";
 
 /**
  * The cart is drawn in the browser (it lives in this browser's storage), so the empty cart's photo, its largest
@@ -18,6 +20,6 @@ export function cartPhotoPrecheck(market:MarketCode):string{
  // A picture of our own in this place takes the photo's turn: its AVIF, which a browser without AVIF skips by its type.
  const photo=file?pictureSrc(file).replace(/webp$/,"avif"):CART_PHOTO,srcset=file?pictureSrcSet(file,"avif"):editorialSrcSet(CART_PHOTO);
  return `try{var c=JSON.parse(localStorage.getItem(${key})||"null");if(!c||!c.lines||!c.lines.length){document.documentElement.setAttribute("data-cart-empty","");var l=document.createElement("link");l.rel="preload";l.setAttribute("as","image");${file?`l.type="image/avif";`:""}l.href=${JSON.stringify(photo)};`
-  +(srcset?`l.setAttribute("imagesrcset",${JSON.stringify(srcset)});l.setAttribute("imagesizes",${JSON.stringify(CART_PHOTO_SIZES)});`:"")
+  +(srcset?`l.setAttribute("imagesrcset",${JSON.stringify(srcset)});l.setAttribute("imagesizes",${JSON.stringify(file?CART_FIGURE_SIZES:CART_PHOTO_SIZES)});`:"")
   +`l.setAttribute("fetchpriority","high");l.setAttribute("data-cart-photo","");document.head.appendChild(l);}}catch(e){}`;
 }

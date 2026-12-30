@@ -1,3 +1,4 @@
+import {BrandLogo} from "./BrandLogo";
 import {ChevronLeft} from "lucide-react";
 import {useEffect,useState} from "react";
 import {chromeCopy} from "@/lib/store/chrome-copy";
@@ -8,7 +9,6 @@ import {marketExperience} from "@/lib/store/market-experience";
 import {marketIdentity} from "@/lib/store/market-identity";
 import {markets,type MarketCode} from "@/lib/store/markets";
 import {track} from "@/lib/analytics/analytics";
-import {BRAND} from "@/lib/brand";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import { Flag } from "./Flag";
 
@@ -32,7 +32,7 @@ export function StoreChooser(){
  const choose=(m:MarketCode)=>{rememberStore(m);track("store_chosen",{market:m,remembered:last===m});};
  return <div dir="rtl" lang="ar" className="min-h-screen bg-background text-foreground lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,0.8fr)] lg:grid-rows-[auto_1fr]" data-store-chooser="">
   <header className="mx-auto w-full max-w-xl px-4 pt-5 sm:px-8 lg:max-w-[38rem] lg:pt-10">
-   <p className="ym-wordmark leading-none" data-wordmark="">{copy.brand}<span aria-hidden="true">{BRAND.wordmarkMark}</span></p>
+   <p className="ym-wordmark leading-none" data-wordmark=""><BrandLogo slot="stacked" name={copy.brand}/></p>
   </header>
   {/* Lazy and hidden below 1024 px: a phone never downloads it; on desktop the head's preload (same media) starts it early. */}
   <figure className="hidden overflow-hidden bg-surface lg:sticky lg:top-0 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:block lg:h-screen lg:p-4" data-chooser-photo="">

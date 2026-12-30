@@ -11,7 +11,7 @@ import {
 import { useEffect, type ReactNode } from "react";
 
 import appCss from "../styles.css?url";
-import headingFont from "@fontsource-variable/el-messiri/files/el-messiri-arabic-wght-normal.woff2?url";
+import headingFont from "../fonts/heading-arabic.woff2?url";
 import textFont from "@fontsource-variable/readex-pro/files/readex-pro-arabic-wght-normal.woff2?url";
 import {AnalyticsRoot} from "@/components/analytics/AnalyticsRoot";
 import { reportLovableError } from "../lib/lovable-error-reporting";

@@ -1,0 +1,87 @@
+# The look of the store (30 December 2026, session D)
+
+One brand on every page: a friendly souq with a striped awning, a guide who greets and helps, product photos on one calm
+background, and one strong button on each screen. This file is the map: where each part lives, what may be changed, and what
+must stay. The weak points it answers are in `LOOK-WALK.md`; the pairs that pages do not show are in `LOOK-PAIRS.md`.
+
+**The name is not part of the look.** No picture, file name or text of this work holds a name. The written name, the logo
+places and the guide's name all come from `supabase/functions/_shared/brand.ts` (see "The frame" below and `BRAND-RENAME.md`).
+
+## 1. The system
+
+| Part | Where | Rule |
+|---|---|---|
+| Colours | `src/styles.css` (`:root`), mirrored in `brand.ts` `colours` | Raspberry = `--primary` (buttons, links), emerald = `--emerald` / `--success` (confirmations, free delivery), rose = `--rose`, gold = `--gold` / `--sale` (offers), cream = `--background`, navy = `--foreground` and `--wordmark`. Only tokens in components: `node scripts/style-census.mjs --check`; pairs measured by `node scripts/contrast.cjs` (54 pairs, AA) |
+| Fonts | two self-hosted families: the heading font (`src/fonts/heading-arabic.woff2`, licence beside it) and Readex Pro for text; both announced in `__root.tsx` | No third family. Sizes only from the scale; nothing under 12 px (`--text-2xs` is 12 px) |
+| Type and spacing classes | `ym-h1`, `ym-h2`, `ym-h3`, `ym-body`, `ym-eyebrow`, `ym-price`, `ym-section`, `ym-card`, `ym-chip*` | The home page uses one rhythm: `.ym-home` and `--home-gap` |
+| Buttons | `btn-primary`, `btn-outline`, `btn-quiet`, `btn-link`, `btn-icon`, `btn-compact`, `btn-danger` | **One `btn-primary` on a screen**: the order step. Everything else beside it is outline or quiet (cart suggestions, "add the set", retry) |
+| The awning | `ym-awning` (CSS only, no picture) | It belongs to the frame: one thin strip under the top bar, and on the offers stall. No pointed arches, lanterns, stars or crescents outside Ramadan |
+| Product photos | `ym-photo` (`--photo-ground`) in `ProductTile.tsx`, pair rows and the cart | Every photo the same square on the same background, whole product visible (`object-contain`) |
+| Movement | press on buttons (`:active`), the sheet of the helper, the gallery | Nothing moves by itself; `prefers-reduced-motion` switches every transition off (`styles.css`, end of file) |
+
+## 2. The frame
+
+- Header, search, menu, bottom bar, footer, country choice: `StoreChrome.tsx`, `StoreChooser.tsx`.
+- **Logo places** (`brand.ts` → `logo`): `wide` (header, footer), `stacked` (store chooser), `symbol` (header under 360 px). All
+  three are empty today, so the written name stands exactly as before. To fill one: put an SVG in `public/`, write its
+  address and its own width and height in `brand.ts`. `BrandLogo.tsx` draws it at a fixed height; an empty place falls back to
+  `wide`, then to the written name. Tested with a plain shape in `src/test/brand-logo.test.tsx`.
+- The bottom bar's help button and the floating help button show the guide's portrait (`help-button`), round and large enough
+  to recognise.
+
+## 3. The guide
+
+She is "the guide" in code and file names. She speaks in the first person, has no name yet (`brand.ts` → `guideName`, empty;
+with a name the greeting says it), and every greeting says she is an AI helper (`guideHello` in `page-copy.ts`).
+She appears only in these moments, never on every screen, never over a button:
+
+| Moment | Picture place | Where |
+|---|---|---|
+| Welcome on the home page | `guide-waving` (hero) | `HomeParts.tsx` `HomeHero` |
+| No search result, empty section | `no-result` | `PageParts.tsx` `EmptyState` |
+| Empty cart | `empty-cart` | `StoreCommerceGuard.tsx` |
+| Order received (thank-you, order lookup) | `order-received` | `StoreCommerceGuard.tsx` |
+| A problem (the store cannot be read, a set is gone) | `guide-sorry` | `CatalogUnavailable.tsx`, `StoreOffersPage.tsx` |
+| Page not found | `not-found` | `EmptyState` |
+| How to order | `step-1` … `step-4` | `HomeParts.tsx` `OrderSteps` |
+| Help button, chat header (smiling; thinking while an answer is on its way) | `help-button`, `guide-face-happy`, `guide-face-thinking` | `ShoppingAssistant.tsx`, `StoreChrome.tsx` |
+| Ramadan and Eid (off) | `guide-ramadan`, `home-hero-ramadan` | see section 6 |
+
+Phones get a smaller file: every place has several widths and a `sizes` that says how large it is really drawn.
+All pictures were given by the owner and are placed as they are (`python3 scripts/place-picture.py`, `PICTURE-PLACES.md`):
+never redraw, generate or change them.
+
+## 4. The pages
+
+| Page | What the look does | Where |
+|---|---|---|
+| Home (at most six phone screens) | greeting · today's offers (room kept from the start) · sections as tiles · four promises, two by two on a phone · first shelf · pairs with a reason · the collection · how to order · questions | `MarketPreview.tsx`, `HomeParts.tsx`, `DailyOffers.tsx` |
+| Section | one low band with the name, the count beside it and one sentence; products start on the first phone screen; other sections as tiles at the end | `StoreCategoryPage.tsx`, `ApprovedCategoryProductGrid.tsx` |
+| Product | gallery, name, price, the order button first; "few pieces left" only when the stock answer says so (`nearlyOut`) | `ReleasedProductPage.tsx`, `BuyBox.tsx`, `MatchingProducts.tsx` |
+| Pairs | shown only with a reason a shopper would name (`pair-reason.ts`); a two-part set without a reason stays reachable as a text link on the offers page | `HomeParts.tsx`, `StoreOffersPage.tsx` |
+| Offers, sets, today's offers | the stall under the awning; in Saudi Arabia no old price, no percent, no word for a saving (`saysSaving`) | `StoreOffersPage.tsx`, `DailyOffers.tsx` |
+| Cart, order form, thank-you | look only: facts on a soft emerald box, suggestions as outline buttons, the guide on a soft panel; no rule of the form or the sending was touched | `ShopCartPage.tsx`, `CodCheckoutForm.tsx`, `StoreCommerceGuard.tsx` |
+| Info, About, errors, loading | the same headings, cards and empty states | `PageParts.tsx` |
+
+## 5. Words
+
+Everything said must be true. Not allowed anywhere: "cheapest", invented numbers or reviews, "most ordered" without real
+orders, "we call you" (say «اتصال لتأكيد طلبك قبل الشحن»: the pages and the helper's answers now say «تتلقّى اتصالًا لتأكيده»),
+"compared with other shops" without a dated check, "answers at any hour". Every customer word is in the dictionaries
+(`src/lib/store/*-copy.ts`); `bun scripts/check-market-dictionaries.ts` must pass.
+
+## 6. Ramadan look (prepared, OFF)
+
+`src/lib/store/ramadan-look.ts`: one switch, `RAMADAN_LOOK=false`. Switched on, the home page's greeting changes its picture,
+the guide's pose and one sentence during Ramadan and Eid al-Fitr of the store's own calendar (`calendar_dates`, each store's
+clock); the day before and the day after show the ordinary look. `src/test/ramadan-look.test.tsx` checks the day before, the
+first day, the last day and the day after. Nothing else of the store names Ramadan before its first day (`calendar.test.ts`).
+Switching it on is the owner's decision.
+
+## 7. Speed and proofs
+
+- The home page's largest picture is asked for in the size a phone really shows (`HOME_HERO_SIZES`); a section page's first
+  two tiles lead. A picture on the first screen that is not the largest uses `soon` on `PlacePicture`, never `first`.
+- Before merging a change to the look: workflow "Lighthouse compare (main vs branch)" (not more than 2 points under main),
+  `scripts/in-app-walk.cjs` (0 problems), the CI job `brand-rename` (rename proof, domain move, search check), and pictures at
+  360, 390 and 1280 px. Final pictures of every page type: branch `qa-shots`, folder `look-final/`.

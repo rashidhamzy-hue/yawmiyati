@@ -5,16 +5,16 @@ import {createFileRoute} from "@tanstack/react-router";
 import {MarketPreview} from "@/components/store/MarketPreview";
 import {img,editorialRemote} from "@/lib/store/images";
 import {editorialPreload} from "@/lib/store/editorial-srcset";
-import {picturePreload} from "@/lib/store/picture-places";
+import {HOME_HERO_SIZES,picturePreload} from "@/lib/store/picture-places";
 import {marketExperience} from "@/lib/store/market-experience";
 import {metaCopy} from "@/lib/store/meta-copy";
 import {loadPageSeed} from "@/lib/store/page-seed-loader";
 import {PageSeedProvider} from "@/lib/store/page-seed";
 const meta=metaCopy("ae"),picture=editorialRemote[marketExperience.ae.heroImage];
 export const Route=createFileRoute("/ae/")({
- // The section strip lists only sections with products in them; the counts come with the first HTML.
- loader:()=>loadPageSeed("ae",{counts:true,home:true}),
- head:()=>({links:[...(picturePreload("home-hero","100vw")??[editorialPreload(img[marketExperience.ae.heroImage])]),...sharedPageLinks("ae")],scripts:[{type:"application/ld+json",children:serializeEditorialSchema(editorialSchema("ae")!)}],meta:[
+ // The section strip lists only sections with products in them; the counts come with the first HTML. So does the answer to "are there offers today" (30 Dec 2026): the room of today's offers is kept only on a day that has them, so nothing jumps.
+ loader:()=>loadPageSeed("ae",{counts:true,home:true,daily:true}),
+ head:()=>({links:[...(picturePreload("home-hero",HOME_HERO_SIZES)??[editorialPreload(img[marketExperience.ae.heroImage])]),...sharedPageLinks("ae")],scripts:[{type:"application/ld+json",children:serializeEditorialSchema(editorialSchema("ae")!)}],meta:[
   {title:meta.homeTitle},
   {name:"description",content:meta.homeDescription},
   {name:"robots",content:pageRobots("/ae")},

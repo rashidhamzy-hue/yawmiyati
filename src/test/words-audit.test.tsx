@@ -57,7 +57,7 @@ describe("promises the store can keep today",()=>{
   for(const m of MARKETS){
    const d=marketDictionary(m);
    // The pages say it in the store's standard Arabic; the helper in the country's dialect (owner, 28 Dec 2026), the same fact.
-   expect(d.pages.terms[2]![1]).toContain("بعد إرسال الطلب نتصل بك على رقمك لتأكيده، ولا يُشحن الطلب قبل التأكيد.");
+   expect(d.pages.terms[2]![1]).toContain("بعد إرسال الطلب تتلقّى اتصالًا على رقمك لتأكيده، ولا يُشحن الطلب قبل التأكيد.");
    expect(d.assistant.callAnswer).toMatch(/قبل التأكيد/);expect(d.assistant.callAnswer).not.toMatch(/مرة ثانية|واتساب|رقم الطلب/);
    expect(d.shop.orderKeepNumber).not.toContain("فسنذكره");expect(d.shop.privacyOrdersText).not.toContain("واتساب");
    expect(d.pages.privacyGroups[0]![1]).toContain("شريك تجهيز الطلبات وشركة التوصيل");

@@ -6,9 +6,14 @@
 import filled from "./picture-places.json";
 import type {PublicCategorySlug} from "./public-catalog";
 
-export const PROMISE_PLACES=["promise-payment","promise-delivery","promise-returns","promise-call"] as const;
+/** The four promises of the home page, in the owner's order: prices looked at every day, new offers every day, cash at the door, the helper. */
+export const PROMISE_PLACES=["promise-prices","promise-offers","promise-door","promise-ask"] as const;
 export const STEP_PLACES=["step-1","step-2","step-3","step-4"] as const;
-export type PictureId="home-hero"|`section-${PublicCategorySlug}`|typeof PROMISE_PLACES[number]|typeof STEP_PLACES[number]
+/** The guide: the woman in the store's pictures (an AI helper; she never pretends to be a person). One file per pose; "ramadan" only in Ramadan and Eid. */
+export const GUIDE_POSES=["standing","waving","showing","thinking","phone","delivery","sorry","ramadan"] as const;
+export const GUIDE_FACES=["happy","laughing","sorry","surprised","thinking","wink"] as const;
+export type PictureId="home-hero"|"home-hero-ramadan"|"offers-top"|`section-${PublicCategorySlug}`|typeof PROMISE_PLACES[number]|typeof STEP_PLACES[number]
+ |`guide-${typeof GUIDE_POSES[number]}`|`guide-face-${typeof GUIDE_FACES[number]}`
  |"empty-cart"|"no-result"|"order-received"|"not-found"|"help-button";
 /** One picture's files: /pictures/<name>-<width>.avif and .webp. The name carries a mark of its content, so a new picture is a new address. */
 export type PictureFile={name:string;width:number;height:number;widths:number[]};
@@ -21,6 +26,8 @@ export const pictureSrcSet=(file:PictureFile,type:"avif"|"webp")=>file.widths.ma
 /** The file for a browser that reads no srcset. */
 export const pictureSrc=(file:PictureFile)=>`/pictures/${file.name}-${file.widths.find(w=>w>=640)??file.widths.at(-1)}.webp`;
 /** The first big picture, announced in <head>. A browser without AVIF skips these by their type. Null: nothing placed. */
+/** The souq behind the home page's greeting. On a phone it is a low band cut from a tall picture, so a file narrower than the screen is sharp enough. */
+export const HOME_HERO_SIZES="(max-width: 639px) 60vw, 100vw";
 export function picturePreload(id:PictureId,sizes:string){
  const p=placedPicture(id);
  if(!p)return null;

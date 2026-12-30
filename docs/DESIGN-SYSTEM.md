@@ -1,4 +1,4 @@
-# Yawmiyati design system (30 Nov 2026, session 7)
+# Yawmiyati design system (30 Nov 2026; new palette, heading font and awning 30 Dec 2026)
 
 One identity in all five markets. The country changes the local facts, photographs and prices, never the palette.
 The flags are the only country colour. Replaces the monochrome palette of 28 Nov ("black is everywhere": owner's phone test).
@@ -21,8 +21,8 @@ when the app and its stylesheet have failed, so it carries its own CSS.
 |---|---|---|---|
 | `--background` | ivory `oklch(0.982 0.005 80)` | the page, the header, the tab bar, the order bars | |
 | `--card` | white `oklch(0.997 0.002 80)` | cards, sheets, fields | |
-| `--foreground` | plum ink `oklch(0.34 0.06 355)` (1 Dec: near-black was too heavy) | body text, product titles | a button or a filled badge |
-| `--heading` | deep berry `oklch(0.41 0.135 5)` | `ym-h1/h2/h3` headings | body text |
+| `--foreground` | navy `oklch(0.326 0.034 266)` (#2C3446) | body text, product titles | a button or a filled badge |
+| `--heading` | navy, the same | `ym-h1/h2/h3` headings: colour is kept for what she can press | |
 | `--wordmark` | black `oklch(0.16 0.004 60)` | **the wordmark only** (`text-wordmark`) | anything else |
 | prices | `ym-price` uses `--primary` (berry rose); an offer price uses `--sale` | | |
 | `--primary` | **berry rose** `oklch(0.5 0.15 5)` | every main button (أضف إلى السلة, اطلب الآن, إرسال الطلب), links, the active tab, focus rings, the selected chip, the announcement bar | |
@@ -34,8 +34,10 @@ when the app and its stylesheet have failed, so it carries its own CSS.
 | `--gold-soft` | `oklch(0.955 0.04 85)` | the daily-offers band, the free-delivery progress box, the "add a second piece" nudge | |
 | `--sale` | dark saffron `oklch(0.45 0.1 60)` | offer text on a light background: an offer price, "وفّر", "سعر اليوم" (gold itself is too light for text) | |
 | `--muted`, `--surface`, `--secondary` | warm greys | skeletons, picture placeholders, quiet boxes | |
-| `--muted-foreground` | mauve grey `oklch(0.46 0.035 355)` | secondary text | |
-| `--success` | deep green `oklch(0.43 0.085 155)` | "added to cart", free delivery reached | |
+| `--muted-foreground` | grey navy `oklch(0.47 0.03 266)` | secondary text | |
+| `--success` | deep emerald `oklch(0.455 0.085 164)` | "added to cart", free delivery reached, any emerald text | |
+| `--emerald` / `--emerald-soft` | #2F8F6B / a pale tint | a fill, a mark, a soft box | small text in `--emerald`: 3.8:1 on cream, too light. Use `--success` |
+| `--rose` | #E8A3AE | the awning's second stripe, rose fills with navy text | text |
 | `--destructive` | `oklch(0.5 0.19 27)` | errors | |
 | `--ring` | = `--primary` | focus ring | |
 
@@ -45,12 +47,16 @@ berry on a highlight, 5.24:1. When a component starts putting one token's text o
 pair to the script.
 
 ## Type
-Headings `font-display` = El Messiri Variable; text = Readex Pro Variable (both self-hosted, one file per family).
+Headings `font-display` = Baloo Bhaijaan 2 (`src/fonts/heading-arabic.woff2`: Arabic letters, weights 600 to 800, 23 KB); text = Readex Pro Variable. Both self-hosted.
 Utilities: `ym-h1`, `ym-h2`, `ym-h3`, `ym-body`, `ym-eyebrow`, `ym-price`, `ym-price-lg` (the price that leads a product
 or offer page, 28 px), `ym-display` (the headline over the home photograph), `ym-wordmark` (the wordmark in the header).
 Arabic body line height is 1.75–1.9. Sizes come from the scale: Tailwind's steps (`text-xs` 12 px … `text-6xl`) plus three
 of ours, `text-2xs` (11 px: tab labels, badges, the consent bar), `text-note` (13 px) and `text-body` (15 px, the size of
 `ym-body`). A size in brackets (`text-[13px]`, `text-[1.9rem]`) fails the style check.
+
+## The awning (30 Dec 2026)
+`ym-awning`: raspberry and rose stripes with round scallops, 12 px high, one scallop per stripe. The sign of the brand. It hangs under the top strip (`TopStrip`). Decoration only: `aria-hidden`, no text on it.
+Never pointed arches, lanterns, stars or crescents outside Ramadan.
 
 ## Radius (25 Dec 2026)
 One scale, set in `src/styles.css` (`--r-*`). Tailwind's own steps are switched off (`--radius-*: initial`), so

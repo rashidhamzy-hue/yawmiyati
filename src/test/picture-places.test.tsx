@@ -7,7 +7,8 @@ vi.mock("@/lib/store/picture-places.json",()=>({default:set}));
 vi.mock("@/lib/analytics/analytics",()=>({track:vi.fn()}));
 import {PlacePicture} from "@/components/store/PlacePicture";
 import {OrderSteps} from "@/components/store/OrderSteps";
-import {DoorFacts,EmptyState} from "@/components/store/PageParts";
+import {EmptyState} from "@/components/store/PageParts";
+import {HomePromises} from "@/components/store/HomeParts";
 import {picturePreload} from "@/lib/store/picture-places";
 import {sectionHeroPreload} from "@/lib/store/sections";
 import {cartPhotoPrecheck} from "@/lib/store/cart-photo";
@@ -49,10 +50,11 @@ describe("places for pictures (owner, 30 Dec 2026)",()=>{
   set["step-4"]=file("step-4");
   expect(html(<OrderSteps market="sa"/>).match(/data-picture-place="step-/g)).toHaveLength(4);
  });
- it("the promises show their picture where their icon stood, the call too",()=>{
-  for(const id of ["payment","delivery","returns","call"])set["promise-"+id]=file("promise-"+id);
-  expect(html(<DoorFacts market="sa"/>).match(/data-picture-place="promise-/g)).toHaveLength(3);
-  expect(html(<DoorFacts market="sa" oneStep/>)).toContain('data-picture-place="promise-call"');
+ it("the four promises of the home page each show their picture, in the owner's order",()=>{
+  for(const id of ["prices","offers","door","ask"])set["promise-"+id]=file("promise-"+id);
+  const out=html(<HomePromises market="sa"/>);
+  expect(out.match(/data-picture-place="promise-/g)).toHaveLength(4);
+  expect([...out.matchAll(/data-promise="([^"]+)"/g)].map(m=>m[1])).toEqual(["promise-prices","promise-offers","promise-door","promise-ask"]);
  });
  it("every file the setting names is in the repository",()=>{
   const real=JSON.parse(readFileSync("src/lib/store/picture-places.json","utf8")) as Record<string,{name:string;widths:number[];phone?:{name:string;widths:number[]}}>;

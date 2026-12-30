@@ -12,11 +12,11 @@ import {customerServiceCopy} from "../lib/store/customer-service-copy";
 vi.mock("../lib/store/staging-public-config",()=>({publicBrowserConfig:()=>({origin:"",key:""})}));
 
 describe("M10C mobile storefront details",()=>{
- it("Saudi FAQ renders four balanced single-topic questions",()=>{
+ it("Saudi FAQ renders three single-topic questions",()=>{
   const {container}=render(<MarketPreview market="sa"/>);
   const summaries=Array.from(container.querySelectorAll("#questions summary"));
-  expect(summaries).toHaveLength(5);
-  expect(summaries.map(x=>x.textContent)).toEqual(expect.arrayContaining(["كيف أدفع؟","هل الأسعار بالريال السعودي؟","كم رسوم التوصيل ومتى يصل الطلب؟","هل يمكنني استرجاع المنتج؟"]));
+  expect(summaries).toHaveLength(3);
+  expect(summaries.map(x=>x.textContent)).toEqual(["كيف أدفع؟","كم رسوم التوصيل ومتى يصل الطلب؟","هل يمكنني استرجاع المنتج؟"]);
  });
  it("country selector closes on outside pointer and Escape",()=>{
   const {container}=render(<StoreHeader market="ae"/>);
@@ -59,7 +59,7 @@ describe("M10C mobile storefront details",()=>{
  });
  it.each(["sa","ae","om","eg","iq"] as const)("%s category and checkout use customer language, not database architecture",market=>{
   const category=render(<StoreCategoryPage market={market} slug="kitchen"/>);
-  const expectedHeading="اكتشف ما يناسب يومك"; // the same sentence in every market
+  const expectedHeading="أقسام أخرى"; // the same words in every market (30 Dec 2026: the other sections as tiles, under one plain heading)
   expect(category.container.textContent).toContain(expectedHeading);
   expect(category.container.querySelector("h1")?.textContent).toBe("المطبخ والقهوة");
   expect(category.container.textContent).not.toMatch(/لا يدّعي تصنيف|معلومات معتمدة/);

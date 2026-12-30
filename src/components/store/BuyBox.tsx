@@ -15,6 +15,7 @@ import {scrollBehavior} from "@/lib/store/a11y";
 import {customerServiceCopy} from "@/lib/store/customer-service-copy";
 import type {OrderQuote} from "@/lib/store/use-order-send";
 import {SafePart} from "./SafePart";
+import {saysSaving} from "@/lib/store/pair-reason";
 // The order form of the one-step order (one-step-order.ts): downloaded only where that switch is on and ordering is open.
 const OneStepOrder=lazy(()=>import("./OneStepOrder"));
 
@@ -88,7 +89,7 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
          deal, what it saves against the same pieces bought one by one in one order («بدل»). One saving, said one way. */}
      <span className="min-w-0 flex-1 text-sm">
       <span className="flex items-baseline justify-between gap-3 font-semibold" {...(o.saving>0n?{"data-ladder-step":""}:{})}>{label(o.quantity)}<span className="ym-price text-base" data-step-price="">{formatPrice(shown(o.total),market)}</span></span>
-      {o.saving>0n&&<span className="mt-0.5 flex items-center justify-between gap-3 text-xs"><span className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="font-semibold text-sale" data-step-saving="">{copy.save(formatSaving(o.saving,market))}</span>{o.quantity===best.quantity&&options.length>2&&<span className="ym-chip ym-chip-gold" data-best-value="">{copy.bestValue}</span>}</span><span className="text-muted-foreground" data-singles="">{copy.insteadOf(formatPrice(shown(o.total+o.saving),market))}</span></span>}
+      {o.saving>0n&&saysSaving(market)&&<span className="mt-0.5 flex items-center justify-between gap-3 text-xs"><span className="flex flex-wrap items-center gap-x-2 gap-y-1"><span className="font-semibold text-sale" data-step-saving="">{copy.save(formatSaving(o.saving,market))}</span>{o.quantity===best.quantity&&options.length>2&&<span className="ym-chip ym-chip-gold" data-best-value="">{copy.bestValue}</span>}</span><span className="text-muted-foreground" data-singles="">{copy.insteadOf(formatPrice(shown(o.total+o.saving),market))}</span></span>}
      </span>
     </label>;})}</div>
   </fieldset>}
@@ -110,7 +111,9 @@ export function BuyBox({market,target,offers,onQuantity,perUnit=1,deliveryFree=f
   </div>
   <div data-buy-bar="" aria-hidden={!pinned} inert={!pinned} className={"ym-order-bar transition-transform duration-200 md:hidden "+(pinned?"translate-y-0":"translate-y-full")}>
    <div className="mx-auto flex max-w-xl items-center gap-3">
-    <div className="min-w-0 flex-1"><p className="text-2xs leading-4 text-muted-foreground">{label(chosen.quantity)} {door.fee===null?"· "+copy.withDelivery:door.fee===0n?"· "+copy.delivery+" "+copy.deliveryFree:copy.plusDeliveryShort(formatPrice(door.fee,market))}</p><p className="ym-price text-lg leading-6">{formatPrice(quote?BigInt(quote.subtotal_minor):shown(chosen.total),market)}</p></div>
+    {/* What she pays at the door, on the first screen (owner, 30 Dec 2026): one figure, and whether delivery is in it. With the order form open, the form's own figure. */}
+    {quote?<div className="min-w-0 flex-1"><p className="text-2xs leading-4 text-muted-foreground">{label(chosen.quantity)} {door.fee===null?"· "+copy.withDelivery:door.fee===0n?"· "+copy.delivery+" "+copy.deliveryFree:copy.plusDeliveryShort(formatPrice(door.fee,market))}</p><p className="ym-price text-lg leading-6">{formatPrice(BigInt(quote.subtotal_minor),market)}</p></div>
+    :<div className="min-w-0 flex-1" data-bar-door=""><p className="text-2xs font-medium leading-4 text-muted-foreground">{copy.totalAtDoor}{chosen.quantity*Math.max(1,perUnit)>1?" · "+label(chosen.quantity):""}</p><p className="flex flex-wrap items-baseline gap-x-1.5"><span className="ym-price text-lg leading-6">{formatPrice(door.total,market)}</span><span className="text-2xs leading-4 text-muted-foreground">{door.fee===null?copy.withDelivery:door.fee===0n?copy.delivery+" "+copy.deliveryFree:copy.barWithDelivery(formatPrice(door.fee,market))}</span></p></div>}
     <button type="button" tabIndex={pinned?0:-1} className="btn-primary min-w-32 flex-none min-[360px]:min-w-38" onClick={form?toForm:()=>add(true)}>{copy.orderNow}</button>
    </div>
   </div>

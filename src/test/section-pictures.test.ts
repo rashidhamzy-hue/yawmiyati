@@ -1,5 +1,7 @@
-import {describe,expect,it} from "vitest";
+import {describe,expect,it,vi} from "vitest";
 import {SECTION_OWN_PHOTO,listedSections,sectionHeroPreload,sectionPictures,sectionTileImage,storeSections} from "@/lib/store/sections";
+// These tests are about a section whose place for a picture is empty: its best-ranked product pictures it. (Every place is filled since 30 Dec 2026.)
+vi.mock("@/lib/store/picture-places.json",()=>({default:{}}));
 
 const id=(n:number)=>`00000000-0000-4000-8000-${String(n).padStart(12,"0")}.jpg`;
 const rows=[

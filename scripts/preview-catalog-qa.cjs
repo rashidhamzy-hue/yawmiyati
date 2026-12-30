@@ -57,7 +57,9 @@ async function main(){
    // Preview products only appear once the page is running in the browser (the first HTML may already carry products
    // the server read), so this also waits until the controls below respond.
    await page.locator("[data-section-products]").locator('article a[href*="/p/preview-"]').first().waitFor({timeout:20000});
-   assert.equal(await switches.locator('[aria-current="page"]').getAttribute("href"),"/"+market+"/c/"+slug);
+   // 30 Dec 2026: the other sections stand as tiles at the page's end; the section she is in is not among them.
+   await page.waitForFunction(s=>!document.querySelector('[data-section-switch] a[href$="/c/'+s+'"]'),slug,{timeout:10000});
+   assert.equal(await switches.locator('a[href$="/c/'+slug+'"]').count(),0,market+": the section's own tile stands among the other sections");
   }
   await page.locator("[data-sort]").selectOption("low");
   await page.locator("[data-filter-toggle]").click();

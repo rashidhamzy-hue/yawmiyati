@@ -20,7 +20,7 @@ const build=(market:MarketCode)=>{
  packNotInZone:"غير متاحة لهذه المنطقة",noPackForZone:"لا توجد عبوة متاحة لهذه المنطقة.",
  packBecomes:(label:string)=>"تصبح العبوة: "+label,priceOf:(label:string)=>"سعر "+label,deliveryTo:(zone:string)=>"التوصيل · "+zone,
  payment:paymentLabel,orderNow:"اطلب الآن",addToCart:"أضف إلى السلة",
- whySafe:"لماذا الطلب آمن",callToConfirm:"نتصل لتأكيد طلبك",totalClear:"المجموع واضح قبل الطلب",
+ whySafe:"لماذا الطلب آمن",callToConfirm:"اتصال لتأكيد طلبك",totalClear:"المجموع واضح قبل الطلب",
  reviewNow:"مراجعة الطلب مباشرة",added:"أُضيف إلى السلة",alreadyInCart:"موجود في السلة",viewCart:"عرض السلة",
  // The sample cart and its order review.
  lineMissing:"هذا المنتج لم يعد معروضًا. احذفه من السلة.",
