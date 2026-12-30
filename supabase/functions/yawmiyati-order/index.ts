@@ -8,6 +8,7 @@
 //   TURNSTILE_SECRET_KEY                       Cloudflare's robot check (robot-check.ts); absent = the check says nothing
 //   The market's WooCommerce key comes from Vault (one-click link); absent = orders are not accepted
 //   YAWMIYATI_ALLOWED_ORIGINS                  comma-separated storefront origins allowed to call (defaults below)
+//   CRON_SECRET                                the watcher's dry order (x-cron-secret, docs/handoff/WATCH.md): no order is ever kept or sent for it
 // A second kind of request, {"action":"status"}: one order's status for the customer on any device, by order number AND
 // the phone the order was placed with (_shared/order/status-lookup.ts). It reads; it never places or changes an order.
 // Deployed with JWT verification on: the storefront calls it with the project's publishable key, like the catalogue.
@@ -19,6 +20,7 @@ import { callLimit, callerAddress } from "../_shared/order/caller.ts";
 import { submitOrder } from "../_shared/order/submit.ts";
 import { lookupOrderStatus } from "../_shared/order/status-lookup.ts";
 import { wooConnector } from "../_shared/order/woo-order.ts";
+import { same } from "../_shared/owner/auth.ts";
 
 // Supabase keeps the function alive for this work after the answer has gone out.
 declare const EdgeRuntime: { waitUntil(work: Promise<unknown>): void } | undefined;
@@ -43,7 +45,10 @@ Deno.serve(async (req) => {
   if (!url || !service) return json({ status: "try_again", reason: "not_configured" }, 503);
   const address = callerAddress(req.headers);
   const device = req.headers.get("user-agent") ?? "", caller = address + "|" + device.slice(0, 200);
-  if (!allowed(input, address, device)) return json({ status: "try_again", reason: "rate_limited" }, 429);
+  // The watcher's dry order proves itself with the scheduler's secret. A wrong secret is never treated as a customer.
+  const cron = req.headers.get("x-cron-secret"), known = (Deno.env.get("CRON_SECRET") ?? "").trim();
+  if (cron !== null && (known.length < 24 || !same(known, cron))) return json({ status: "invalid" }, 401);
+  if (cron === null && !allowed(input, address, device)) return json({ status: "try_again", reason: "rate_limited" }, 429);
   const rpc = async (fn: string, args: Record<string, unknown>) => {
     const r = await fetch(new URL("/rest/v1/rpc/" + fn, url), { method: "POST", redirect: "error", signal: AbortSignal.timeout(10000),
       headers: { apikey: service, authorization: "Bearer " + service, "content-type": "application/json" }, body: JSON.stringify(args) });
@@ -69,8 +74,10 @@ Deno.serve(async (req) => {
     return who && who.owner === true && who.market === m && typeof who.user_id === "string" && /^[0-9a-f-]{36}$/i.test(who.user_id) ? who.user_id : null;
   } : undefined;
   try {
-    const result = await submitOrder(input, { rpc, connector, hashKey: key.length >= 32 ? key : null, copyKey: sealingKey(Deno.env.get("ORDER_COPY_KEY")), ...(later ? { later } : {}), caller, address, ownerOf,
+    const result = await submitOrder(input, { rpc, connector, hashKey: key.length >= 32 ? key : null, dry: cron !== null, copyKey: sealingKey(Deno.env.get("ORDER_COPY_KEY")), ...(later ? { later } : {}), caller, address, ownerOf,
       robot: { secret: Deno.env.get("TURNSTILE_SECRET_KEY") || null, hosts: list.map((o) => new URL(o).hostname) } });
+    // Something behind us does not answer: counted, so that the owner hears of it (error_note keeps only how many).
+    if (result.http >= 500 && cron === null) await rpc("error_note", { p_place: "order" }).catch(() => null);
     return json(result.body, result.http);
-  } catch { return json({ status: "try_again", reason: "unavailable" }, 503); }
+  } catch { await rpc("error_note", { p_place: "order" }).catch(() => null); return json({ status: "try_again", reason: "unavailable" }, 503); }
 });

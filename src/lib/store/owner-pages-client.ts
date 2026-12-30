@@ -26,6 +26,9 @@ export type StockProduct = { slug: string; title: string; step: "low" | "closed"
 export type StockStore = { store: MarketCode; on: boolean; note: boolean; taken: "placed" | "confirmed" | "shipped"; proven: boolean; read_at: string | null; closed: number; low: number; products: StockProduct[]; unfilled: Unfilled[] };
 export const isNotReady = (e: unknown): boolean => e instanceof OwnerPageError && e.kind === "not_ready";
 
+/** docs/handoff/WATCH.md: `how` none = the service gives no figure. */
+export type ProblemsNow = { open: string[]; problems: { kind: string; store: string | null; detail: Record<string, unknown>; since: string }[]; usage: { item: string; used: number | null; free_limit: number; unit: string; period: string; how: "read" | "estimate" | "none"; at: string | null; note: string | null }[];
+  looks: { kind: string; store: string; at: string; ok: boolean; why: string | null }[] };
 export type StoreChoice = MarketCode | "all";
 export type AnalyticsAnswer = Analytics & { saved_at: string };
 export type ProductsAnswer = ProductPage & { last_full_sync: string | null; never_synced: MarketCode[] };
@@ -102,6 +105,8 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     product: (store: MarketCode, id: string) => owner({ action: "product", store, id }).then((r) => r.json() as Promise<ProductDetails>),
     productsFile: (store: StoreChoice, q: ProductQuery) => owner({ action: "export", store, ...q }).then((r) => r.blob()),
     /** The last comparison of each store with Taager (in-sync.ts says it in words). */
+    /** Everything that is wrong now, what is used of the free plans, and the last looks (docs/handoff/WATCH.md). */
+    problems: () => rpc<ProblemsNow>("owner_problems", {}),
     inSync: () => rpc<SyncCheck[]>("owner_sync_state", {}),
     desk: () => rpc<Desk>("owner_desk", {}),
     deskMore: () => rpc<DeskMore>("owner_desk_more", {}),

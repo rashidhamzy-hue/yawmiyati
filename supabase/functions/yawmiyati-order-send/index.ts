@@ -44,6 +44,7 @@ Deno.serve(async (req) => {
   } catch (e) {
     if (e instanceof Refused) return json({ error: e.code }, e.status);
     console.error("order_send_failed", e instanceof Error ? e.message.slice(0, 80) : "error");
+    await ask("error_note", { p_place: "order_send" }, service, "Bearer " + service).catch(() => null);
     return json({ error: "failed" }, 500);
   }
 });

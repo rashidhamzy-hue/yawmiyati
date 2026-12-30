@@ -22,6 +22,7 @@ import { mediaBucket, type MediaContext } from "./lib/store/media-store";
 import { inlineStylesheet } from "./lib/inline-css";
 import { cssMark, handleOldPhone, oldPhoneScript } from "./lib/old-phones";
 import { edgeCatalog, edgePublicRequest, handlePublicRead, publicReadBroke } from "./lib/store/public-edge.server";
+import { publicBrowserConfig } from "./lib/store/staging-public-config";
 import { handleHealth } from "./lib/health.server";
 import { setSsrCatalogReader, setSsrPublicRequest, setSsrSeedRequest } from "./lib/store/ssr-public-request";
 // The built stylesheet as text, for the server only (it never reaches the browser bundle).
@@ -47,7 +48,16 @@ async function getServerEntry(): Promise<ServerEntry> {
 
 // h3 swallows in-handler throws into a normal 500 Response with body
 // {"unhandled":true,"message":"HTTPError"} — try/catch alone never fires for those.
-async function normalizeCatastrophicSsrResponse(response: Response): Promise<Response> {
+/** Counted in the owner's list of problems (docs/handoff/WATCH.md): the store only, nothing of the request. */
+function noteServerError(request: Request, ctx: unknown) {
+  const url = new URL(request.url), store = /^\/(sa|ae|om|eg|iq)(?:\/|$)/.exec(url.pathname)?.[1];
+  if (!store || sentryEnvironment(url.hostname) === "local") return;
+  const c = publicBrowserConfig(import.meta.env.VITE_YAWMIYATI_SUPABASE_URL, import.meta.env.VITE_YAWMIYATI_SUPABASE_PUBLISHABLE_KEY);
+  const told = fetch(c.origin + "/rest/v1/rpc/public_error_note", { method: "POST", headers: { apikey: c.key, "content-type": "application/json" }, body: JSON.stringify({ p_store: store }), signal: AbortSignal.timeout(5000) }).then(() => undefined, () => undefined);
+  (ctx as { waitUntil?: (p: Promise<unknown>) => void } | undefined)?.waitUntil?.(told);
+}
+
+async function normalizeCatastrophicSsrResponse(response: Response, request: Request, ctx: unknown): Promise<Response> {
   if (response.status < 500) return response;
   const contentType = response.headers.get("content-type") ?? "";
   if (!contentType.includes("application/json")) return response;
@@ -57,6 +67,7 @@ async function normalizeCatastrophicSsrResponse(response: Response): Promise<Res
 
   const swallowed = consumeLastCapturedError() ?? new Error(`h3 swallowed SSR error: ${body}`);
   console.error(swallowed);
+  noteServerError(request, ctx);
   Sentry.captureException(swallowed, { tags: { boundary: "ssr_h3" } });
   return new Response(renderErrorPage(), {
     status: 500,
@@ -187,10 +198,11 @@ const handler = {
       const handler = await getServerEntry();
       const response = await handler.fetch(request, env, ctx);
       // Page code starts after the first paint (defer-hydration.ts); the stylesheet is written in after that step.
-      const page = await goneForGood(request, await normalizeCatastrophicSsrResponse(response));
+      const page = await goneForGood(request, await normalizeCatastrophicSsrResponse(response, request, ctx));
       return withRobotsHeader(inlineStylesheet(import.meta.env.DEV ? page : deferHydration(page), import.meta.env.DEV ? "" : storefrontCss + countrySlotCss(request), OLD_PHONES), robotsHeader);
     } catch (error) {
       console.error(error);
+      noteServerError(request, ctx);
       Sentry.captureException(error, { tags: { boundary: "worker_fetch" } });
       return new Response(renderErrorPage(), {
         status: 500,

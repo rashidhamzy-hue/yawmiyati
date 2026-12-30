@@ -1,0 +1,25 @@
+# Once a day, after the nightly work: how much of the free plans is used (docs/handoff/WATCH.md). Reads, writes a few numbers into the database, changes nothing.
+name: Free limits (daily)
+on:
+  schedule:
+    - cron: "43 5 * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: usage-read
+  cancel-in-progress: false
+jobs:
+  read:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: { persist-credentials: false }
+      - run: node scripts/usage-read.mjs
+        env:
+          SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
+          R2_BACKUP_ENDPOINT: ${{ secrets.R2_BACKUP_ENDPOINT }}
+          R2_BACKUP_ACCESS_KEY_ID: ${{ secrets.R2_BACKUP_ACCESS_KEY_ID }}
+          R2_BACKUP_SECRET_ACCESS_KEY: ${{ secrets.R2_BACKUP_SECRET_ACCESS_KEY }}

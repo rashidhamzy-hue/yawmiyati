@@ -4,6 +4,8 @@
 import { connectorOrder, NotMade, wooConnector } from "../supabase/functions/_shared/order/woo-order.ts";
 import { checkOrderFinder } from "../supabase/functions/_shared/learn/woo-site.ts";
 
+import { orderSite } from "../supabase/functions/_shared/watch/look.ts";
+
 const BASE = "http://127.0.0.1:8099", creds = (c: string) => ({ url: BASE, key: "ck_" + c.repeat(40), secret: "cs_" + c.repeat(40) }), N = Number(process.env["ORDERS"] ?? 1000);
 // The client speaks https only, as the real sites do; the practice site is reached over http.
 const seen: string[] = []; let hideFile = false;
@@ -35,6 +37,13 @@ const plain = await api("orders", { method: "POST", body: JSON.stringify({ payme
 ok(await checkOrderFinder({ origin: "https://127.0.0.1:8099", key: creds("a").key, secret: creds("a").secret } as never, f), "the nightly check sees the file");
 const open = await fetch(BASE + "/wp-json/wc-ym/v1/order?number=" + fifth.no); ok(open.status === 401, "a stranger gets nothing", open.status);
 ok(!/عميل|9665/.test(await (await fetch(BASE + "/wp-json/wc-ym/v1/order?number=" + fifth.no, { headers })).text()), "the answer holds nothing about a person");
+// The watcher's look (docs/handoff/WATCH.md): the real client against the real file.
+{ const L = { shop: "", orderUrl: "", anonKey: "", cronSecret: "", posthog: null, cloudflareKey: null, now: () => Date.now(), fetch: f }, look = (key: string, daily = false) => orderSite({ ...L, woo: async () => ({ url: "https://127.0.0.1:8099", key: "ck_" + key.repeat(40), secret: "cs_" + key.repeat(40) }) }, "sa", daily);
+  const n0 = await total(), one = await look("a"), day = await look("a", true); ok(one.look.ok && one.day === null, "the look finds the site, the key, the right file and the search in order", one);
+  ok(day.day?.ok === true && Array.isArray(day.day.detail!["updates"]) && (day.day.detail!["certificates"] as unknown[]).length === 1, "once a day it names updates and certificates; one it cannot read is told", day); console.log("daily look:", JSON.stringify(day.day!.detail));
+  ok((await look("z")).look.why === "key_refused", "a refused key is said", (await look("z")).look.why); hideFile = true; ok((await look("a")).look.why === "file_missing", "a file that is gone is said", (await look("a")).look.why); hideFile = false;
+  ok((await orderSite({ ...L, fetch: (async () => { throw Error("down"); }) as unknown as typeof fetch, woo: async () => ({ url: "https://x.example", key: "k", secret: "s" }) }, "sa", false)).look.why === "not_answering", "a site that is down is said");
+  ok((await api("orders", { method: "GET" })).ok && await total() === n0, "looking makes no order"); ok((await fetch(BASE + "/wp-json/wc-ym/v1/look", { method: "POST" })).status === 401, "a stranger learns nothing"); }
 hideFile = true; const t2 = Date.now(), since = new Date(t0).toISOString(); ok((await a.findOrder("sa", fifth.no, fifth.event, since))?.id === ids[4], "without the file the 5th is still found, page by page");
 ok((await a.findOrder("sa", all[N - 1]!.no, all[N - 1]!.event, since))?.id === ids[N - 1], "and so is the last one, on page " + Math.ceil(N / 100)); const paged = Date.now() - t2; hideFile = false;
 ok(!await checkOrderFinder({ origin: "https://127.0.0.1:8099", key: "ck_x", secret: "cs_x" } as never, f).catch(() => false), "a wrong key is not a working file");

@@ -29,5 +29,6 @@ Deno.serve(async (req) => {
   if (!url || !service) return json({ status: "try_again" }, 503);
   const db = createDb(url, service), answer = await saveCustomerMessage(input, { rpc: (fn, args) => db.rpc(fn, args), hashKey: key.length >= 32 ? key : null, address,
     robot: { secret: Deno.env.get("TURNSTILE_SECRET_KEY") || null, hosts: list.map((o) => new URL(o).hostname) } });
+  if (answer.http >= 500) await db.rpc("error_note", { p_place: "message" }).catch(() => null);
   return json(answer.body, answer.http);
 });
