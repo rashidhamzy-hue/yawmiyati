@@ -1,6 +1,7 @@
 // What the owner's pages Today, Analytics and Products ask the server for (docs/handoff/ADMIN-PAGES-2026-12-27.md), with the
 // signed-in owner's own token. Until the database update of 29 December 2026 some of these do not exist yet: that is the
 // answer "not_ready", never a failure. Types only are taken from the server's files, so no price rule reaches the browser.
+import type { RecallPerson } from "../../../supabase/functions/_shared/order/send-due";
 import type { Gate } from "../../../supabase/functions/_shared/watch/gate-words";
 import type { Analytics } from "../../../supabase/functions/_shared/owner/analytics";
 import type { ProductDetails, ProductPage, ProductQuery } from "../../../supabase/functions/_shared/owner/products";
@@ -111,6 +112,12 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     /** The launch gate of every store, its cap of orders a day and its test window (docs/handoff/LAUNCH-GATE.md). */
     launch: () => rpc<Gate[]>("owner_launch", {}),
     stopOrdering: (store: MarketCode | null) => rpc<MarketCode[]>("owner_stop_ordering", { p_store: store }),
+    /** Recall (docs/handoff/RECALL.md): one product, stopped in every store until the owner lifts it. */
+    recalls: () => rpc<Recall[]>("owner_recalls", {}),
+    recallFind: (store: MarketCode, sku: string) => rpc<RecallChoice[]>("owner_recall_find", { p_store: store, p_sku: sku }),
+    recall: (items: { store: MarketCode; sku: string }[], reason: string) => rpc<{ recall: string; stopped: number }>("owner_recall", { p_items: items, p_reason: reason }),
+    recallEnd: (recall: string) => rpc<number>("owner_recall_end", { p_recall: recall }),
+    recallPeople: (recall: string) => call("yawmiyati-order-send", "owner_recalls", { action: "recall", recall }).then((r) => r.json() as Promise<{ people: RecallPerson[] }>),
     launchCheck: (store: MarketCode) => rpc<unknown>("launch_check_now", { p_store: store }),
     testWindow: (store: MarketCode, minutes: number) => rpc<{ ends_at: string }>("launch_window_open", { p_store: store, p_minutes: minutes }),
     setDayCap: (store: MarketCode, perDay: number) => rpc<number>("owner_day_cap_set", { p_store: store, p_per_day: perDay }),
@@ -155,6 +162,9 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     setTarget: (store: MarketCode, usd: number) => rpc<number>("owner_ad_target_set", { p_store: store, p_usd: usd }),
   };
 }
+export type RecallChoice = { store: MarketCode; sku: string; title: string; image: string | null; itself: boolean; likely: boolean; recalled: boolean };
+export type Recall = { recall: string; at: string; reason: string; ended_at: string | null; items: { store: MarketCode; sku: string; title: string | null }[]; orders: number };
+export type { RecallPerson };
 export type OwnerPages = ReturnType<typeof ownerPagesClient>;
 /** One plain sentence for a page that could not be read. */
 export const pageProblem = (e: unknown): string => isNotReady(e) ? NOT_READY + "." : e instanceof OwnerPageError && e.kind === "signed_out" ? e.message : "This could not be read just now. Try again in a minute; if it stays, tell Claude.";

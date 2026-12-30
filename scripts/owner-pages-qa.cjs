@@ -23,6 +23,12 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
     asked.push(u.pathname.split("/").pop()+":"+route.request().postData());
     // Before the update the function does not exist: the browser's call fails, and the database answers "no such function".
     if(count===null)return u.pathname.startsWith("/functions/")?route.abort("failed"):route.fulfill({status:404,json:{code:"PGRST202"}});
+    // Recall: one product stopped earlier, two orders, and the finder's suggestions (made up).
+    const call=u.pathname.split("/").pop(),old=[{recall:"r1",at:new Date(Date.now()-7200000).toISOString(),reason:"The plug gets hot",ended_at:null,items:[{store:"sa",sku:"QA1",title:"سخان ماء كهربائي صغير"},{store:"eg",sku:"QA2",title:"سخان ماء"}],orders:2}];
+    if(call==="owner_recalls")return route.fulfill({json:count===2000?old:[]});
+    if(call==="owner_recall_find")return route.fulfill({json:["sa","ae","eg"].map((store,i)=>({store,sku:"QA"+i,title:"سخان ماء كهربائي صغير قابل للحمل",image:null,itself:!i,likely:i<2,recalled:false}))});
+    if(call==="owner_recall")return route.fulfill({json:{recall:"r2",stopped:2}});
+    if(call==="yawmiyati-order-send")return route.fulfill({json:{people:[{store:"sa",order:"SA-1000001",at:new Date().toISOString(),state:"shipped",pieces:2,name:"سارة",phone:"+966500000000",why:null},{store:"eg",order:"EG-1000002",at:new Date().toISOString(),state:"sent",pieces:1,name:null,phone:null,why:"site"}]}});
     if(u.pathname.startsWith("/rest/")){const r=await fetch(`http://127.0.0.1:${port}/rpc/${u.pathname.split("/").pop()}/${when}`);return route.fulfill({json:await r.json()});}
     if(u.pathname!=="/functions/v1/yawmiyati-owner")return route.fulfill({json:null});
     const r=await fetch(`http://127.0.0.1:${port}/${count}/${when}`,{method:"POST",body:route.request().postData()});
@@ -59,7 +65,13 @@ const STATES=[["products-0","products",0,"before"],["products-1","products",1,"b
      await p.locator("[data-total]").filter({hasNotText:/2,000|updating/}).waitFor({timeout:10000});await rows.first().getByRole("button").click();
      await p.locator("[data-price-story] li").first().waitFor({timeout:10000});if(!(await p.locator("[data-hidden-why]").count()))bad("a hidden product does not say why");
      await wide("panel");await p.screenshot({path:path.join(out,`product-panel-${w}.png`)});
+     await p.locator("[data-recall-open]").click();await p.locator("[data-recall-form]").scrollIntoViewIfNeeded();await wide("recall form");if(!(await p.locator("[data-recall-now]").isDisabled()))bad("a recall without a reason");
+     const flat=await p.locator("[data-recall-form] label,[data-recall-form] button").evaluateAll(all=>all.filter(e=>e.offsetHeight&&e.offsetHeight<44).length);if(flat)bad(flat+" small targets in the recall form");
+     await p.getByLabel(/Why\?/).fill("The plug gets hot");await p.screenshot({path:path.join(out,`recall-form-${w}.png`)});
+     p.once("dialog",d=>d.dismiss());await p.locator("[data-recall-now]").click();if(asked.some(x=>x.startsWith("owner_recall:")))bad("recalled without a yes");
+     p.once("dialog",d=>d.accept());await p.locator("[data-recall-now]").click();await p.getByText(/^Stopped in Saudi Arabia, UAE/).waitFor({timeout:10000});
      await p.keyboard.press("Escape");await p.locator("[data-product-panel]").waitFor({state:"detached",timeout:5000});
+     await p.locator("[data-recall-people]").click();await p.locator("[data-recall-list] a[href^=tel]").waitFor({timeout:10000});await wide("recall list");await p.locator("[data-recalls]").screenshot({path:path.join(out,`recalls-${w}.png`)});
      const [file]=await Promise.all([p.waitForEvent("download",{timeout:20000}),p.getByRole("button",{name:"Download"}).click()]);if(!/^products-all-\d{4}-\d\d-\d\d\.csv$/.test(file.suggestedFilename()))bad("download is named "+file.suggestedFilename());
     }
    }else{

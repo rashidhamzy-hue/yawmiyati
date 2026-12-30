@@ -2,14 +2,15 @@
 // site has it already, and sends it if not. It takes no order and changes no price. Two callers, each checked here, because JWT verification is off
 // (the scheduler has no user):
 //   the scheduler   CRON_SECRET in x-cron-secret, {"action":"tick"}, once a minute while an order is due (order_send_tick)
-//   the owner       the signed-in owner's own token, {"action":"names"} or {"action":"try"|"stop","store","order"}: the database decides who is an owner
+//   the owner       the signed-in owner's own token, {"action":"names"} {"action":"recall","recall"} (the orders that hold
+//                   a recalled product) or {"action":"try"|"stop","store","order"}: the database decides who is an owner
 // Secrets: SUPABASE_URL, SUPABASE_ANON_KEY, SUPABASE_SERVICE_ROLE_KEY (Supabase); CRON_SECRET (as in the other functions); ORDER_COPY_KEY
 // (_shared/crypto/sealed.ts), and ORDER_COPY_KEY_OLD only during the seven days after a change of the key. Logs hold no order and no person; only the
 // answer to "names", for the signed-in owner, holds a name and a phone.
 import { BRAND_OWNER_ORIGINS } from "../_shared/brand.ts";
 import { sealingKey } from "../_shared/crypto/sealed.ts";
 import type { Market } from "../_shared/brain/markets.ts";
-import { ownerNotSent, sendDue } from "../_shared/order/send-due.ts";
+import { ownerNotSent, recallPeople, sendDue } from "../_shared/order/send-due.ts";
 import { wooConnector } from "../_shared/order/woo-order.ts";
 import { same, tokenAlive } from "../_shared/owner/auth.ts";
 import { vaultWoo } from "../_shared/woo-credentials.ts";
@@ -39,7 +40,8 @@ Deno.serve(async (req) => {
     if (cron !== null) return json(await sendDue(deps));
     let body: Record<string, unknown>;
     try { const raw = await req.text(), b = JSON.parse(raw.slice(0, 2000)); if (!b || typeof b !== "object" || Array.isArray(b)) throw Error(); body = b; } catch { return json({ error: "invalid_json" }, 400); }
-    const said = await ownerNotSent({ ...deps, asOwner: (fn, args) => ask(fn, args, anon, jwt) }, body);
+    const asOwner = (fn: string, args: Record<string, unknown>) => ask(fn, args, anon, jwt);
+    const said = body["action"] === "recall" ? await recallPeople({ keys: deps.keys, asOwner, woo: (m: Market) => vaultWoo(url, service, m) }, body) : await ownerNotSent({ ...deps, asOwner }, body);
     return said ? json(said) : json({ error: "unknown_action" }, 400);
   } catch (e) {
     if (e instanceof Refused) return json({ error: e.code }, e.status);
