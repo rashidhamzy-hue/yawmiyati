@@ -1,4 +1,4 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 30 Dec 2026, session 32)
+# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 30 Dec 2026, session 33)
 
 Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
 `yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
@@ -51,6 +51,9 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Personal data of orders finished 180+ days ago | Removal built, OFF (`customer_data_rule.enabled`); the owner says yes first (`docs/handoff/CUSTOMER-DATA.md`) |
 | Refresh of an unchanged store | Every 60 minutes; a change shows within a minute or two (`20261231200000_refresh_once.sql`, live since 29 Dec). The file `20261231160000_snapshot_timing_back.sql` (every 20 minutes, never applied) was **deleted on 30 Dec 2026 on the owner's order**: do not bring it back |
 | Taager file check: a wrong file moves no price (30 Dec 2026) | ON in every store. A file that looks wrong is held whole; one product with an extreme price waits alone. The owner accepts or throws away in `/admin`. `docs/handoff/HELD-FILES.md` |
+| **The launch gate** (30 Dec 2026): 16 lines, all green or the store cannot open; the database enforces it | ON. `launch_gate(store)` for customers, `launch_gate(store, true)` for a test window (at most 2 hours, closes by itself). Never go round it on the real database: `zz_launch_gate_guard` is switched off only inside tests. `docs/handoff/LAUNCH-GATE.md` |
+| Daily cap, big stop (30 Dec 2026) | Built. The owner writes the cap in `/admin` (`store_day_caps`, never in the repository); above it an order waits, it is not refused. Stop: `/admin` or the word `stop` in Telegram. `docs/handoff/LAUNCH-GATE.md` |
+| The watcher (30 Dec 2026): dry orders, order sites, free limits, errors | ON, every 5 minutes (`watch_rules`). A dry order writes, reserves and sends nothing. `docs/handoff/WATCH.md` |
 
 To resume the paid API when the owner says so: jobs 4, 8, 9 on; `brain_settings.daily_budget_microusd` back to $10 per
 store; `brain_budget.monthly_limit_microusd` to $60.
@@ -299,6 +302,12 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Taager bookmarklets (sync v14, 30 Dec 2026; add-all v9) | `tools/taager/` (after a change run `write-bookmarklets.sh`), `docs/handoff/TAAGER-SYNC-V11-2026-12-28.md` (every Taager field and who uses it), `TAAGER-BROWSER-SYNC.md`; tested by `scripts/taager-{sync-run,sync,add-all}-qa.cjs`; categories in `taager_categories`, last result in `taager_reads` |
 | Stock control (30 Dec 2026) | `stock_left(store, skus)` is the one answer to "how many can we still sell"; after any change to orders, stock or bundles run `bun scripts/stock-control-sim.ts` (oversold through our fault must be 0); the bookmark's `stock` mode is never a sync; `docs/handoff/STOCK-CONTROL.md` |
 | One change everywhere, bundle stock, "in sync with Taager" (28 Dec 2026) | migrations `20261231157000`-`159000`, `_shared/owner/in-sync.ts`, `public-edge.server.ts` (one version per store); after any change to prices, stock, copies or the sync run `bun scripts/one-change-sim.ts --table`; `docs/handoff/ONE-CHANGE-2026-12-28.md` (also every offer that is not Taager's) |
+| The watcher and the one list of problems (30 Dec 2026) | `_shared/watch/`, `yawmiyati-watch`, `watch_*`, words in `problem-words.ts` and `gate-words.ts`; after any change run `bun scripts/alarms-sim.ts <day\|orders\|sites\|errors>`. After a change to `tools/connector/yawmiyati-orders.php` put its new mark in `ORDER_FILE` and upload it the same hour |
+| Launch gate, test window, cap, big stop (30 Dec 2026) | `bun scripts/launch-gate-sim.ts <gate\|window\|cap\|open\|stop>`; both run sheets are played by `scripts/g1-rehearsal.ts <ae\|sa>`: change the sheet and the rehearsal together |
+| Recall of a product (30 Dec 2026) | `product_recalls`, `OwnerRecall.tsx`; hidden reason `recalled`, the page answers as gone. `docs/handoff/RECALL.md` |
+| Daily copy of the orders (30 Dec 2026) | `scripts/backup/{orders,order-back}.sh`, workflows "Orders copy (daily)" and "Order back"; `docs/handoff/DATABASE-BACKUP.md` |
+| Message limits (30 Dec 2026) | table `message_limits`: between "usual" and "most" a message is kept quietly, never lost. `docs/handoff/MESSAGE-LIMITS.md` |
+| Oldest phones we support (30 Dec 2026) | iOS 14.5, Android browser 88: `docs/handoff/OLD-PHONES.md`, `scripts/check-old-phones.mjs` (CI, reads the built files) |
 | Connector sites | `tools/connector/`, `docs/handoff/CONNECTOR-SITES.md` |
 | Products of the season; seller line, contact and two privacy sentences (OFF, empty: the owner's words after a lawyer's answer) | `src/lib/store/season.ts`; `src/lib/store/seller.ts` |
 | Search, similar products, sub-sections | `src/lib/store/{smart-search,recommendations,sub-sections}.ts` |
@@ -306,7 +315,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database`; before one goes to the real database, run it on a practice copy made like the live store (`scripts/local-db/like-live.sql`) |
-| Latest session handoffs | **`docs/handoff/SESSION-32.md`** (the name in one place, domain move, search, places for pictures, inside the apps; three points for the order path), **`docs/handoff/SESSION-31.md`** (wrong files, one rate, one calendar, quantity prices, page figures, state report), **`docs/handoff/SESSION-30.md`** (no order lost, doubled or cancelled in silence), **`docs/handoff/SESSION-29.md`** (the owner's pages, message form, Telegram), **`docs/handoff/SESSION-28.md`** (cart suggestions, season, end of a product page; the tools only `/admin/details` has), **`docs/handoff/SESSION-27.md`** (stock control applied, off), `SESSION-26.md` (the pictures applied, what came back), `SESSION-25.md` (the six pieces on main, everything still open), `SESSION-24.md` (833 live, first full sync), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
+| Latest session handoffs | **`docs/handoff/SESSION-33.md`** (old phones, the watcher, the launch gate, big stop, recall, order copy, message limits), **`docs/handoff/SESSION-32.md`** (the name in one place, domain move, search, places for pictures, inside the apps; three points for the order path), **`docs/handoff/SESSION-31.md`** (wrong files, one rate, one calendar, quantity prices, page figures, state report), **`docs/handoff/SESSION-30.md`** (no order lost, doubled or cancelled in silence), **`docs/handoff/SESSION-29.md`** (the owner's pages, message form, Telegram), **`docs/handoff/SESSION-28.md`** (cart suggestions, season, end of a product page; the tools only `/admin/details` has), **`docs/handoff/SESSION-27.md`** (stock control applied, off), `SESSION-26.md` (the pictures applied, what came back), `SESSION-25.md` (the six pieces on main, everything still open), `SESSION-24.md` (833 live, first full sync), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
 | Orders by product (owner report) | `brain_order_report(store, days)`, `/admin/details`; `/admin` → Orders → "Orders by product" reads `brain_order_status_report` |
 | Ads: Pixel and Conversions API | `src/lib/analytics/`; the Pixel ID is public, the access token (`META_CAPI_TOKEN`) is a Cloudflare secret, never in the repo |
 | Section page sort, on-offer filter, paging | `src/lib/store/section-browse.ts`, `src/components/store/ApprovedCategoryProductGrid.tsx` |
@@ -337,6 +346,6 @@ own GitHub build.
 
 ## 6. What blocks launch
 
-The owner's G1 test (run sheets `docs/handoff/G1-RUN-SHEET-UAE.md`, then `-SA.md`; a real order through each store's connector site to Taager; type a second phone in the one-step form and check that Taager shows it), proof that Taager applies its
+The red lines of `launch_gate(store)`; the owner's G1 test in a test window (run sheets `docs/handoff/G1-RUN-SHEET-UAE.md`, then `-SA.md`; a real order through each store's connector site to Taager; type a second phone in the one-step form and check that Taager shows it), proof that Taager applies its
 quantity prices and its own delivery fee to our orders, then the owner's switches: ordering on,
 indexing on. Not built on purpose until then: order tracking, verified reviews, live checkout analytics checks.
