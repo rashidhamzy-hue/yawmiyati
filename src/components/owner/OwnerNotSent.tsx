@@ -44,7 +44,7 @@ export function OwnerNotSent({ pages }: { pages: OwnerPages }) {
           <div className="min-w-0 flex-1 basis-60">
             <p><b>{STORE_NAME[o.store]}, {o.order}</b>, placed {ago(o.at, now)}{o.usd ? `, $${o.usd.toFixed(2)}` : ""}</p>
             {who && (who.phone ? <p className="font-semibold"><bdi>{who.name}</bdi>, <a className="underline" href={"tel:" + who.phone} dir="ltr">{who.phone}</a></p> : <p className="font-semibold text-destructive">The saved details cannot be opened: tell Claude now.</p>)}
-            {o.items && o.items.length > 0 && <p className="text-muted-foreground">{o.items.map((i) => `${i.quantity} × ${i.title}`).join(", ")}</p>}
+            {o.items && o.items.length > 0 && <p className="text-muted-foreground">{o.items.map((i, n) => <span key={i.title + n} className="block">{i.quantity} × <bdi>{i.title}</bdi></span>)}</p>}
             <p className="text-muted-foreground">{o.stopping ? "You stopped it. I first look whether the order site has it." : notSentWhy(o.why)} <span className={end.soon ? "font-semibold text-destructive" : ""}>{end.text}</span></p>
           </div>
           {!o.stopping && <><button type="button" disabled={busy} className="btn-outline btn-compact" onClick={() => act("try", o)}>Try now</button><button type="button" disabled={busy} className="btn-outline btn-compact btn-danger" onClick={() => act("stop", o)}>Stop this order</button></>}
