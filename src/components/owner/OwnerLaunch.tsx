@@ -21,7 +21,7 @@ export function LaunchRow({ gate, pages, busy, act }: { gate: Gate; pages: Owner
       {gate.open && !l.ok && <span className={"block " + muted}>While the store is open this {WHILE_OPEN[l.when_red]}. {l.because}</span>}</li>)}</ul>
     <form className="mt-2 flex flex-wrap items-end gap-2" onSubmit={(e: FormEvent<HTMLFormElement>) => { e.preventDefault(); const n = Number(new FormData(e.currentTarget).get("cap"));
       void act("cap:" + m, null, async () => { if (!Number.isInteger(n) || n < 1 || n > 5000) throw new Error("cap"); await pages.setDayCap(m, n); }, `${name}: at most ${n} orders a day. Above that, orders wait for you.`); }}>
-      <label className="text-xs font-semibold">Orders a day before new ones wait for you (today: {gate.today})<input name="cap" key={gate.cap ?? ""} type="number" min={1} max={5000} required defaultValue={gate.cap ?? ""} className="mt-1 block min-h-11 w-28 rounded border border-input bg-background px-2" /></label>
+      <label className="text-xs font-semibold">Orders a day before new ones wait for you (today: {gate.today})<input name="cap" key={gate.cap ?? ""} type="number" min={1} max={5000} required defaultValue={gate.cap ?? ""} className="mt-1 block min-h-11 w-28 rounded-control border border-input bg-background px-2" /></label>
       <button disabled={!!busy} className="btn-outline btn-compact">Save</button></form>
     <div className="mt-2 flex flex-wrap gap-2">
       <button type="button" disabled={!!busy} className="btn-outline btn-compact" data-check-now={m} onClick={() => void act("check:" + m, null, () => pages.launchCheck(m), "You get a Telegram test message now. The other looks take up to ten minutes.")}>Check now</button>
