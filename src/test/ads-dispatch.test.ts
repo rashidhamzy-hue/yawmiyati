@@ -156,7 +156,7 @@ describe("in-app browsers: sending does not depend on sendBeacon, on randomUUID 
  });
 });
 
-describe("inAppBrowser(userAgent): the Snapchat, Instagram and Facebook apps' own browsers",()=>{
+describe("inAppBrowser(userAgent): the TikTok, Snapchat, Instagram and Facebook apps' own browsers",()=>{
  it("recognises them on iPhone and Android",()=>{
   const cases:[string,ReturnType<typeof inAppBrowser>][]=[
    ["Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Snapchat/12.92.0.46 (like Safari/8618.2.12.10.9, panda)","snapchat"],
@@ -167,6 +167,8 @@ describe("inAppBrowser(userAgent): the Snapchat, Instagram and Facebook apps' ow
    ["Mozilla/5.0 (Linux; Android 12; Redmi Note 9 Pro Build/SKQ1.211019.001; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.6478.134 Mobile Safari/537.36 [FB_IAB/FB4A;FBAV/470.0.0.34.109;]","facebook"],
    ["Mozilla/5.0 (iPhone; CPU iPhone OS 16_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/20G75 [FBAN/MessengerLiteForiOS;FBAV/420.0.0.30.110;FBBV/500000000;FBDV/iPhone12,1]","facebook"],
   ];
+  for(const tail of [" TikTok/35.1"," trill_350003 BytedanceWebview/d8a21c6"," musical_ly_35.1.0 JsSdk/2.0 NetType/WIFI"])
+   expect(inAppBrowser("Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.0.0 Mobile Safari/537.36"+tail),tail).toBe("tiktok");
   for(const [ua,want] of cases)expect(inAppBrowser(ua),ua).toBe(want);
  });
  it("ordinary browsers, crawlers and nonsense are not in-app browsers",()=>{
@@ -175,7 +177,6 @@ describe("inAppBrowser(userAgent): the Snapchat, Instagram and Facebook apps' ow
    "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Mobile Safari/537.36",
    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/126.0.0.0 Safari/537.36",
    "facebookexternalhit/1.1 (+http://www.facebook.com/externalhit_uatext.php)","Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)",
-   "Mozilla/5.0 (Linux; Android 14; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/126.0.0.0 Mobile Safari/537.36 TikTok/35.1",
    "","Snapchatty/1.0","MyInstagramClone"])expect(inAppBrowser(ua),ua).toBeNull();
   for(const v of [null,undefined,42,{},["Snapchat"]])expect(inAppBrowser(v)).toBeNull();
  });

@@ -388,6 +388,11 @@ summary::-webkit-details-marker { display: none; }
   padding: .625rem max(1rem, env(safe-area-inset-right)) calc(env(safe-area-inset-bottom) + .625rem) max(1rem, env(safe-area-inset-left));
   box-shadow: var(--shadow-bar);
 }
+/* Android's in-app browsers make the page shorter while the keyboard is open. What is left is for the field she types in: the send bar then
+   stands at the end of the page instead of over the field, and is back under the thumb when the keyboard closes. */
+@media (max-width: 767px) and (max-height: 430px) { .ym-order-bar[data-order-bar="checkout"] { position: static; margin-inline: -1rem; margin-top: 1rem; box-shadow: none; } }
+/* A button pressed before the page's code has arrived (early-tap.ts): heard, and on its way. */
+button[data-early-tap] { opacity: .65; }
 
 /* The product page's first screen on a wide screen: pictures and benefits in one column, the buy box beside both. The second
    row takes what is left, so the benefits start right under the pictures whatever the height of the buy box. */

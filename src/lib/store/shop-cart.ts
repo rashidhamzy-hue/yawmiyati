@@ -31,12 +31,27 @@ export function parseCart(raw:unknown,market:MarketCode):ShopCart{
  const seen=new Set<string>();
  return {market,lines:lines.filter(l=>!seen.has(lineId(l))&&!!seen.add(lineId(l)))};
 }
+/**
+ * A browser inside an app may refuse storage: then the cart was gone on the next page. Its place is then this tab's own name (window.name), which goes
+ * along from page to page and ends with the tab. It holds products and quantities only, never anything about the shopper.
+ */
+function stored(market:MarketCode):string|null{
+ try{return window.localStorage.getItem(KEY(market));}catch{
+  try{const v=(JSON.parse(window.name||"null") as Record<string,unknown>|null)?.[KEY(market)];return typeof v==="string"?v:null;}catch{return null;}
+ }
+}
+function keep(market:MarketCode,cart:string){
+ try{window.localStorage.setItem(KEY(market),cart);return;}catch{/* full or refused */}
+ try{window.localStorage.getItem(KEY(market));return;/* readable but full: what is there stays the truth */}catch{/* refused */}
+ let all:Record<string,unknown>={};try{const v:unknown=JSON.parse(window.name||"null");if(v&&typeof v==="object"&&!Array.isArray(v))all=v as Record<string,unknown>;}catch{/* the name was another page's */}
+ try{window.name=JSON.stringify({...all,[KEY(market)]:cart});}catch{/* the cart lasts for this page only */}
+}
 export function readCart(market:MarketCode):ShopCart{
  if(typeof window==="undefined")return {market,lines:[]};
- try{return parseCart(JSON.parse(window.localStorage.getItem(KEY(market))??"null"),market);}catch{return {market,lines:[]};}
+ try{return parseCart(JSON.parse(stored(market)??"null"),market);}catch{return {market,lines:[]};}
 }
 function writeCart(cart:ShopCart){
- try{window.localStorage.setItem(KEY(cart.market),JSON.stringify({lines:cart.lines}));}catch{/* private mode: the cart lasts for this page only */}
+ keep(cart.market,JSON.stringify({lines:cart.lines}));
  window.dispatchEvent(new CustomEvent(EVENT,{detail:cart}));
 }
 export function addToCart(market:MarketCode,line:CartLine):ShopCart{

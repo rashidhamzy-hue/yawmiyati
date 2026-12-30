@@ -1,0 +1,90 @@
+/**
+ * Walks home, product, order form, cart and thank-you page the way an advertisement's visitor does: with the names of TikTok's, Snapchat's and
+ * Instagram's own browsers, small screens, slow internet, blocked storage, the keyboard open, and a phone call in the middle.
+ *   BASE=http://127.0.0.1:8703 NODE_PATH=$(npm root -g) node scripts/in-app-walk.cjs [out folder]
+ * APPS=tiktok-android,snapchat-iphone walks only those; STORES=sa,om chooses the stores (one with the one-step form, one without).
+ * BASE is a local shop with ordering on (scripts/local-shop/README, CHECKOUT_ON=1). Every order is answered here in the browser: nothing is ever sent.
+ */
+const {chromium}=require("playwright");
+const BASE=process.env.BASE||"http://127.0.0.1:8703",OUT=process.argv[2]||null,STORES=(process.env.STORES||"sa,om").split(",");
+if(!/^http:\/\/(127\.0\.0\.1|localhost)(:|\/|$)/.test(BASE))throw Error("local only: this walk fills in and sends the order form");
+const AND="Mozilla/5.0 (Linux; Android 13; SM-A135F Build/TP1A.220624.014; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/127.0.6533.103 Mobile Safari/537.36";
+const IOS="Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148";
+const APPS={
+ "tiktok-android":AND+" trill_350003 BytedanceWebview/d8a21c6","tiktok-iphone":IOS+" musical_ly_35.1.0 JsSdk/2.0 NetType/WIFI Channel/App Store ByteLocale/ar Region/SA",
+ "snapchat-android":AND+"Snapchat/12.92.0.40 (SM-A135F; Android 13#1#33; gzip; )","snapchat-iphone":IOS+" Snapchat/12.92.0.40 (like Safari/8617.2, panda)",
+ "instagram-android":AND+" Instagram 340.0.0.22.109 Android (33/13; 450dpi; 1080x2208; samsung; SM-A135F)","instagram-iphone":IOS+" Instagram 340.0.0.18.111 (iPhone12,1; iOS 17_5; ar; scale=2.00)"};
+// The app's own bars take part of the screen: what is left for the page on a small and on an ordinary phone. The keyboard takes about 270 px more.
+const SIZES=[[360,560],[390,664]],KEYBOARD=270;
+const PHONE={sa:"0512345678",ae:"0501234567",om:"92123456",eg:"01012345678",iq:"07701234567"};
+const MODES=["plain","slow","blocked"];
+(async()=>{
+ const only=process.env.APPS?.split(",");
+ const browser=await chromium.launch(),jobs=[],bad=[];let steps=0;
+ for(const app of Object.keys(APPS).filter(a=>!only||only.includes(a)))for(const [i,size] of SIZES.entries())for(const mode of MODES)jobs.push({app,size,mode,market:STORES[(i+MODES.indexOf(mode))%STORES.length]});
+ const walk=async({app,size,mode,market})=>{
+  const name=`${app} ${size[0]}x${size[1]} ${mode} ${market}`,fail=what=>bad.push(name+": "+what),ok=(yes,what)=>{steps++;if(!yes)fail(what);};
+  const ctx=await browser.newContext({viewport:{width:size[0],height:size[1]},userAgent:APPS[app],isMobile:true,hasTouch:true,deviceScaleFactor:2,locale:"ar",ignoreHTTPSErrors:true});
+  if(mode==="blocked")await ctx.addInitScript(()=>{for(const k of ["localStorage","sessionStorage"])Object.defineProperty(window,k,{get(){throw new DOMException("blocked","SecurityError");}});});
+  const g=await ctx.newPage();let sent=[];
+  g.on("pageerror",e=>{if(!/unloadhandler/i.test(e.message))fail("page error: "+e.message.slice(0,140));});
+  await g.route("**/functions/v1/yawmiyati-order",async r=>{const b=r.request().postDataJSON();sent.push(b);await r.fulfill({status:200,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*"},contentType:"application/json",
+   body:JSON.stringify(sent.length===1&&mode==="slow"?{status:"try_again"}:{status:"ok",order_number:market.toUpperCase()+"-1000001",event_id:b.event_id,subtotal_minor:b.expected_total_minor,delivery_minor:0,total_minor:b.expected_total_minor,currency:"SAR",slugs:["case-video"],pieces:1,next:"call"})});});
+  if(mode==="slow"){const c=await ctx.newCDPSession(g);await c.send("Network.emulateNetworkConditions",{offline:false,latency:300,downloadThroughput:1.6e6/8,uploadThroughput:75e4/8});}
+  const go=async p=>{await g.goto(BASE+p,{waitUntil:"load",timeout:45000});await g.waitForTimeout(mode==="slow"?1800:900);};
+  const side=async where=>ok(await g.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),where+": sideways scroll");
+  /** Is the middle of this element really what a finger touches? Says what lies over it. */
+  const free=(loc)=>loc.evaluate(e=>{const r=e.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;if(y<0||y>innerHeight)return "off screen at "+Math.round(y)+" of "+innerHeight;const t=document.elementFromPoint(x,y);
+   return !t||e.contains(t)||t.contains(e)?"":"under "+(t.closest("[data-tab-bar],[data-consent],[data-sticky-order],nav,header,[role=dialog]")?.outerHTML??t.outerHTML).slice(0,90);});
+  try{
+   await go("/"+market);await side("home");
+   ok(await g.locator('main a[href*="/p/"]').count()>0,"home: no product");
+   await go(`/${market}/p/case-video`);await side("product");
+   // The order button is under the thumb from the first screen.
+   const first=g.locator("[data-buy-bar] button");
+   ok(await first.count()>0,"product: no order button on the first screen");
+   if(await first.count()){const f=await free(first);ok(!f,"product: order button "+f);}
+   const refuse=g.getByRole("button",{name:"أرفض"});if(await refuse.count()&&await refuse.first().isVisible())await refuse.first().click();
+   if(await g.locator("#cod-phone").count()===0){
+    await g.locator("[data-add-to-cart]:visible").first().click();await g.locator("[data-early-tap]").waitFor({state:"detached",timeout:20000}).catch(()=>{});await g.waitForTimeout(500);
+    await go(`/${market}/cart`);await side("cart");
+    await g.locator("[data-cart-line]").first().waitFor({timeout:8000}).catch(()=>{});const full=await g.locator("[data-cart-line]").count()>0;ok(full,"cart: the product she added is gone");
+    if(!full)return;
+    await go(`/${market}/checkout`);
+   }
+   await g.locator("#cod-phone").waitFor({timeout:20000}).catch(()=>{});
+   if(!await g.locator("#cod-phone").count()){ok(false,"no order form on "+g.url());return;}
+   // The keyboard opens: every field stays visible and free while she types.
+   const type=async()=>{await g.setViewportSize({width:size[0],height:size[1]-KEYBOARD});
+    for(const [id,v] of [["name","سارة أحمد"],["phone",PHONE[market]],["city","الرياض"],["address","شارع الملك فهد، مبنى 12، شقة 3"]]){
+     const el=g.locator("#cod-"+id);await el.tap();await g.waitForTimeout(150);const f=await free(el);ok(!f,`keyboard open, ${id}: ${f}`);await el.fill(v);
+     if(OUT&&id==="address")await g.screenshot({path:`${OUT}/walk-${name.replace(/\W+/g,"-")}-keyboard.png`});}
+    const region=g.locator("[data-order-region]");if(await region.count())await region.selectOption({index:1});};
+   await type();
+   const send=g.locator("[data-submit-order]:visible").first();
+   await send.scrollIntoViewIfNeeded();await g.waitForTimeout(200);{const f=await free(send);ok(!f,"keyboard open, send button: "+f);}
+   await g.setViewportSize({width:size[0],height:size[1]});
+   // The phone rings: the page is hidden and comes back.
+   const other=await ctx.newPage();await other.goto("about:blank");await other.waitForTimeout(300);await other.close();await g.bringToFront();
+   ok(await g.locator("#cod-address").inputValue()==="شارع الملك فهد، مبنى 12، شقة 3","after the call: the address she typed is gone");
+   if(OUT)await g.screenshot({path:`${OUT}/walk-${name.replace(/\W+/g,"-")}-form.png`});
+   await send.scrollIntoViewIfNeeded();{const f=await free(send);ok(!f,"send button: "+f);}
+   await send.tap();
+   if(mode==="slow"){await g.locator("[data-order-notice]").waitFor({timeout:15000}).catch(()=>{});ok(await g.locator("#cod-name").inputValue()==="سارة أحمد","after a lost answer: the form is empty");await send.tap();}
+   await g.waitForURL(/\/order\//,{timeout:20000}).catch(()=>{});ok(/\/order\//.test(g.url()),"the order did not reach its page");
+   await g.waitForFunction(n=>document.querySelector("main")?.innerText.includes(n)||[...document.querySelectorAll("main input")].some(i=>i.value.includes(n)),market.toUpperCase()+"-1000001",{timeout:15000}).catch(()=>{});await side("thank-you");
+   // With storage refused the page cannot know that this tab placed the order: it shows the number in its look-up form (docs/handoff/IN-APP-BROWSERS.md, open point 2).
+   const shown=await g.locator("main").evaluate(m=>m.innerText+" "+[...m.querySelectorAll("input")].map(i=>i.value).join(" "));
+   ok(shown.includes(market.toUpperCase()+"-1000001"),"thank-you: the order number is not shown");
+   if(mode==="slow")ok(sent.length===2&&sent[0].event_id===sent[1].event_id,"sent again under another id: "+sent.length);
+   else ok(sent.length===1,"sent "+sent.length+" times");
+   if(OUT)await g.screenshot({path:`${OUT}/walk-${name.replace(/\W+/g,"-")}-thanks.png`});
+  }catch(e){fail("stopped: "+String(e.message).split("\n")[0].slice(0,160));}finally{await ctx.close().catch(()=>{});}
+ };
+ await Promise.all([1,2,3,4].map(async()=>{for(let j;(j=jobs.shift());)await walk(j);}));
+ await browser.close();
+ console.log(`${steps} checks, ${bad.length} problems`);
+ const by=new Map();for(const b of bad){const [who,...rest]=b.split(": ");const k=rest.join(": ");by.set(k,[...(by.get(k)??[]),who]);}
+ for(const [k,who] of by)console.log(`  ${k}   (${who.length}: ${who.slice(0,3).join("; ")}${who.length>3?" …":""})`);
+ process.exitCode=bad.length?1:0;
+})();
