@@ -16,8 +16,9 @@ export function localDay(market:MarketCode,now:number=Date.now()):string{
  let f=formats.get(market);if(!f){f=new Intl.DateTimeFormat("en-CA",{timeZone:marketLocal[market].timeZone,year:"numeric",month:"2-digit",day:"2-digit"});formats.set(market,f);}
  return f.format(now);
 }
-export function onDay(key:CalendarKey,market:MarketCode,now:number=Date.now(),list:readonly CalendarDay[]=days):boolean{
- const today=localDay(market,now);return list.some(d=>d.key===key&&d.starts<=today&&today<=d.ends);
+/** True on the days themselves and, with `before`, on that many days before the first one. */
+export function onDay(key:CalendarKey,market:MarketCode,now:number=Date.now(),list:readonly CalendarDay[]=days,before=0):boolean{
+ const today=localDay(market,now);return list.some(d=>d.key===key&&new Date(Date.parse(d.starts)-before*86_400_000).toISOString().slice(0,10)<=today&&today<=d.ends);
 }
 /** Days since `from` on which couriers rest: an order is not late because of them. */
 export function closedDays(market:MarketCode,from:number,now:number=Date.now(),list:readonly CalendarDay[]=days):number{

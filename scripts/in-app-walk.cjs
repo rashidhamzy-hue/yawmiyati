@@ -3,6 +3,8 @@
  * Instagram's own browsers, small screens, slow internet, blocked storage, the keyboard open, and a phone call in the middle.
  *   BASE=http://127.0.0.1:8703 NODE_PATH=$(npm root -g) node scripts/in-app-walk.cjs [out folder]
  * APPS=tiktok-android,snapchat-iphone walks only those; STORES=sa,om chooses the stores (one with the one-step form, one without).
+ * CHROME=/path/to/an/old/chrome walks with that browser itself (docs/handoff/OLD-PHONES.md: 88, 91, 99; PLAIN_NAME=1 for 88, which takes the app's name only at its start); MODES=plain,blocked chooses the ways. The way "old" takes the
+ * newer functions away from today's browser; in "plain" and "old" the phone throws the page away during the call.
  * BASE is a local shop with ordering on (scripts/local-shop/README, CHECKOUT_ON=1). Every order is answered here in the browser: nothing is ever sent.
  */
 const {chromium}=require("playwright");
@@ -17,18 +19,24 @@ const APPS={
 // The app's own bars take part of the screen: what is left for the page on a small and on an ordinary phone. The keyboard takes about 270 px more.
 const SIZES=[[360,560],[390,664]],KEYBOARD=270;
 const PHONE={sa:"0512345678",ae:"0501234567",om:"92123456",eg:"01012345678",iq:"07701234567"};
-const MODES=["plain","slow","blocked"];
+const MODES=(process.env.MODES||"plain,slow,blocked,old").split(",");
+// Everything a page's code could ask for that came after iOS 14.5 and Android 88. Taken away before any code of the page runs.
+const TAKE_AWAY=()=>{const drop=(o,...names)=>{for(const n of names)try{if(o)delete o[n];}catch{/* not there */}};
+ drop(Crypto.prototype,"randomUUID");drop(AbortSignal,"timeout","any");drop(Object,"hasOwn","groupBy");drop(Map,"groupBy");drop(window,"structuredClone","requestIdleCallback","cancelIdleCallback","reportError","CSSLayerBlockRule","BroadcastChannel","scheduler","CompressionStream","DecompressionStream");
+ drop(Array.prototype,"at","findLast","findLastIndex","toSorted","toReversed","toSpliced","with");drop(String.prototype,"at","isWellFormed","toWellFormed");drop(Array,"fromAsync");drop(Promise,"withResolvers","try");
+ drop(Set.prototype,"union","intersection","difference","symmetricDifference","isSubsetOf","isSupersetOf","isDisjointFrom");drop(HTMLDialogElement.prototype,"showModal");drop(Element.prototype,"checkVisibility");drop(HTMLInputElement.prototype,"showPicker");drop(Document.prototype,"startViewTransition");drop(Navigator.prototype,"locks");};
 (async()=>{
  const only=process.env.APPS?.split(",");
- const browser=await chromium.launch(),jobs=[],bad=[];let steps=0;
+ const browser=await chromium.launch(process.env.CHROME?{executablePath:process.env.CHROME,args:["--no-sandbox",...(process.env.PLAIN_NAME?["--user-agent="+APPS[(process.env.APPS||"tiktok-android").split(",")[0]]]:[])]}:{}),jobs=[],bad=[];let steps=0;
  for(const app of Object.keys(APPS).filter(a=>!only||only.includes(a)))for(const [i,size] of SIZES.entries())for(const mode of MODES)jobs.push({app,size,mode,market:STORES[(i+MODES.indexOf(mode))%STORES.length]});
  const walk=async({app,size,mode,market})=>{
   const name=`${app} ${size[0]}x${size[1]} ${mode} ${market}`,fail=what=>bad.push(name+": "+what),ok=(yes,what)=>{steps++;if(!yes)fail(what);};
-  const ctx=await browser.newContext({viewport:{width:size[0],height:size[1]},userAgent:APPS[app],isMobile:true,hasTouch:true,deviceScaleFactor:2,locale:"ar",ignoreHTTPSErrors:true});
+  const ctx=await browser.newContext({viewport:{width:size[0],height:size[1]},...(process.env.PLAIN_NAME?{}:{userAgent:APPS[app]}),isMobile:true,hasTouch:true,deviceScaleFactor:2,locale:"ar",ignoreHTTPSErrors:true});
   if(mode==="blocked")await ctx.addInitScript(()=>{for(const k of ["localStorage","sessionStorage"])Object.defineProperty(window,k,{get(){throw new DOMException("blocked","SecurityError");}});});
+  if(mode==="old")await ctx.addInitScript(TAKE_AWAY);
   const g=await ctx.newPage();let sent=[];
   g.on("pageerror",e=>{if(!/unloadhandler/i.test(e.message))fail("page error: "+e.message.slice(0,140));});
-  await g.route("**/functions/v1/yawmiyati-order",async r=>{const b=r.request().postDataJSON();sent.push(b);await r.fulfill({status:200,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*"},contentType:"application/json",
+  await g.route("**/functions/v1/yawmiyati-order",async r=>{if(r.request().method()==="OPTIONS")return r.fulfill({status:200,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*, authorization, apikey, content-type"}});const b=r.request().postDataJSON();sent.push(b);await r.fulfill({status:200,headers:{"access-control-allow-origin":"*","access-control-allow-headers":"*"},contentType:"application/json",
    body:JSON.stringify(sent.length===1&&mode==="slow"?{status:"try_again"}:{status:"ok",order_number:market.toUpperCase()+"-1000001",event_id:b.event_id,subtotal_minor:b.expected_total_minor,delivery_minor:0,total_minor:b.expected_total_minor,currency:"SAR",slugs:["case-video"],pieces:1,next:"call"})});});
   if(mode==="slow"){const c=await ctx.newCDPSession(g);await c.send("Network.emulateNetworkConditions",{offline:false,latency:300,downloadThroughput:1.6e6/8,uploadThroughput:75e4/8});}
   const go=async p=>{await g.goto(BASE+p,{waitUntil:"load",timeout:45000});await g.waitForTimeout(mode==="slow"?1800:900);};
@@ -66,6 +74,10 @@ const MODES=["plain","slow","blocked"];
    await g.setViewportSize({width:size[0],height:size[1]});
    // The phone rings: the page is hidden and comes back.
    const other=await ctx.newPage();await other.goto("about:blank");await other.waitForTimeout(300);await other.close();await g.bringToFront();
+   // The phone needed the memory and threw the page away: it is read again when she comes back.
+   if(mode==="plain"||mode==="old"){await g.reload({waitUntil:"load"});await g.locator("#cod-phone").waitFor({timeout:20000}).catch(()=>{});await g.waitForFunction(()=>document.querySelector("#cod-name")?.value,null,{timeout:8000}).catch(()=>{});
+    ok(await g.locator("#cod-phone").inputValue()===PHONE[market],"after the page was thrown away: the phone she typed is gone");
+    ok(await g.evaluate(()=>!Object.keys(localStorage).some(k=>JSON.stringify(localStorage.getItem(k)).includes("سارة"))&&!window.name.includes("سارة")),"what she typed is outside this tab's own storage");}
    ok(await g.locator("#cod-address").inputValue()==="شارع الملك فهد، مبنى 12، شقة 3","after the call: the address she typed is gone");
    if(OUT)await g.screenshot({path:`${OUT}/walk-${name.replace(/\W+/g,"-")}-form.png`});
    await send.scrollIntoViewIfNeeded();{const f=await free(send);ok(!f,"send button: "+f);}
@@ -73,7 +85,9 @@ const MODES=["plain","slow","blocked"];
    if(mode==="slow"){await g.locator("[data-order-notice]").waitFor({timeout:15000}).catch(()=>{});ok(await g.locator("#cod-name").inputValue()==="سارة أحمد","after a lost answer: the form is empty");await send.tap();}
    await g.waitForURL(/\/order\//,{timeout:20000}).catch(()=>{});ok(/\/order\//.test(g.url()),"the order did not reach its page");
    await g.waitForFunction(n=>document.querySelector("main")?.innerText.includes(n)||[...document.querySelectorAll("main input")].some(i=>i.value.includes(n)),market.toUpperCase()+"-1000001",{timeout:15000}).catch(()=>{});await side("thank-you");
-   // With storage refused the page cannot know that this tab placed the order: it shows the number in its look-up form (docs/handoff/IN-APP-BROWSERS.md, open point 2).
+   // Also where storage is refused: the thank-you itself, never "we did not find this order".
+   ok(await g.locator("[data-order-placed]").count()===1,"thank-you: the page does not know this order");
+   ok(!await g.evaluate(()=>{try{return Object.keys(sessionStorage).some(k=>k.includes("typed"));}catch{return false;}})&&!(await g.evaluate(()=>window.name)).includes("سارة"),"after the order: what she typed is still kept");
    const shown=await g.locator("main").evaluate(m=>m.innerText+" "+[...m.querySelectorAll("input")].map(i=>i.value).join(" "));
    ok(shown.includes(market.toUpperCase()+"-1000001"),"thank-you: the order number is not shown");
    if(mode==="slow")ok(sent.length===2&&sent[0].event_id===sent[1].event_id,"sent again under another id: "+sent.length);

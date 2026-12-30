@@ -55,7 +55,7 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 To resume the paid API when the owner says so: jobs 4, 8, 9 on; `brain_settings.daily_budget_microusd` back to $10 per
 store; `brain_budget.monthly_limit_microusd` to $60.
 
-- **Order of work (owner, 29 Dec 2026)**: the merges are done (`docs/handoff/SESSION-25.md`); next lighter product builds, then the new products with "Taager add all". Iraq's dollar rate (1,515, `docs/handoff/DOLLAR-RATE.md`) must be decided before any ads in Iraq.
+- **Order of work (owner, 29 Dec 2026)**: the merges are done (`docs/handoff/SESSION-25.md`); next lighter product builds, then the new products with "Taager add all". Iraq's dollar rate stays 1,515, and the minimum profit in Egypt and Iraq stays as it is, until the first real payout (owner, 30 Dec 2026, `docs/handoff/DOLLAR-RATE.md`).
 
 ## 3. Rules that hold
 
@@ -289,7 +289,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Tracking (28 Dec 2026): events, links, feeds, order source, daily check | `src/lib/analytics/`, `OwnerTracking.tsx`, `OwnerSources.tsx`, `_shared/ads/reconcile.ts`, `_shared/owner/sources.ts`, migrations `20270106090000`-`092000`; tests `tracking-once`, `tracking-feeds`, `tiktok-events`, `ga4-events`, `reconcile`, `owner-sources` and `docs/tracking-test.sql`; `docs/handoff/TRACKING.md` |
 | Health address | `/api/health` and `/api/health/orders`: `src/lib/health.server.ts`, `docs/handoff/UPTIME.md` |
 | When something goes wrong; database backup; the helper's sync | `docs/handoff/runbooks/`; `docs/handoff/DATABASE-BACKUP.md`; `docs/handoff/HELPER-SYNC.md` |
-| Dollars: one rate per store, with its date and source (30 Dec 2026) | `reporting_rates` is the only source for money pages, order risk, ads, offers, reports and Google Analytics. The older figure (`store_commerce_facts.per_usd`, `MARKETS.perUsd`) belongs only to customer prices and profit floors until the owner decides; a test fails if anything new reads it. `docs/handoff/DOLLAR-RATE.md` |
+| Dollars: one rate per store, with its date and source (30 Dec 2026) | `reporting_rates` is the only source for money pages, order risk, ads, offers, reports and Google Analytics. The older figure (`store_commerce_facts.per_usd`, `MARKETS.perUsd`) belongs only to customer prices and profit floors, and stays so (owner, 30 Dec 2026: keep prices as they are); a test fails if anything new reads it. `docs/handoff/DOLLAR-RATE.md` |
 | One calendar (30 Dec 2026): Ramadan, the two Eids, Chinese New Year, weekends | `calendar_dates`, `calendar_weekends`, corrected by the owner in `/admin`; `season.ts` and `learn/seasonal.ts` follow the same dates. It changes only the delivery sentence, when an order counts as late, and which season products lead. `docs/handoff/CALENDAR.md` |
 | Quantity prices only where people buy several; offers Taager stopped (30 Dec 2026) | `bought_in_several` in the database and `quantity-type.ts`, the same words (`quantity-type.test.ts`); in doubt, no quantity price. `taager_offers_over` marks an offer Taager no longer gives: never shown, never counted on. `docs/handoff/QUANTITY-AND-LISTS.md` |
 | **Taager rewrites its products** (30 Dec 2026) | new text and new photos, sometimes a newer model, under the same SKU: after a sync read again every product whose photos are all different from ours. Before correcting a page keep it with `page_copy_keep`; `page_copy_back` puts it back. `docs/handoff/PAGE-FIGURES.md` |

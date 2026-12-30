@@ -77,7 +77,8 @@ describe("no indexing decision is written outside the switch",()=>{
   *  - seo-planning.ts, offline-seo-release.ts: offline planning records that are noindex by type; no page reads their robots field.
   */
  // The error page is a standalone HTML answer served when the app itself failed: always noindex, and it imports nothing.
- const kept=["src/lib/error-page.ts","src/lib/seo/indexing.ts","src/server.ts","src/lib/store/visitor-country.ts","src/lib/store/seo-planning.ts","src/lib/store/offline-seo-release.ts"];
+ // The page for a phone below the line (30 Dec 2026, docs/handoff/OLD-PHONES.md) is the same kind: standalone HTML, always noindex.
+ const kept=["src/lib/error-page.ts","src/lib/old-phones.ts","src/lib/seo/indexing.ts","src/server.ts","src/lib/store/visitor-country.ts","src/lib/store/seo-planning.ts","src/lib/store/offline-seo-release.ts"];
  it("only the listed files hold a robots literal; no route and no component does",()=>{
   const holding=sources("src").filter(f=>!f.startsWith("src/test/")&&f!=="src/routeTree.gen.ts"&&literal.test(readFileSync(f,"utf8")));
   expect(holding.sort()).toEqual([...kept].sort());

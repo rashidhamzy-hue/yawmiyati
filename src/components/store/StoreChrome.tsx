@@ -1,3 +1,4 @@
+import {watchTyped} from "@/lib/store/typed-form";
 import {PlacePicture} from "./PlacePicture";
 import {SellerLine} from "./SellerLine";
 import {useStoreOffers} from "@/lib/store/store-offers";
@@ -177,6 +178,7 @@ export function TopStrip({market}:{market:MarketCode}){
 }
 /** `focused` drops the footer and mobile bottom nav so checkout has one job: finishing the order. */
 export function StoreFrame({market,children,focused=false,here=null,followed=false}:{market:MarketCode;children:ReactNode;focused?:boolean;here?:StoreTab|null;followed?:boolean}){
+ useEffect(watchTyped,[]);// what she typed in an order form never outlives its two hours (typed-form.ts)
  return <div dir="rtl" data-yawmiyati-market={market} className="min-h-screen overflow-x-clip bg-background text-foreground">
   <a href="#main-content" className="skip-link">{chromeCopy(market).skip}</a>
   <TopStrip market={market}/>

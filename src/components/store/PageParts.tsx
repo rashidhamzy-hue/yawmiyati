@@ -1,3 +1,4 @@
+import {sentences} from "@/lib/store/say-once";
 import {PlacePicture} from "./PlacePicture";
 import type {PictureId} from "@/lib/store/picture-places";
 import type {ReactNode} from "react";
@@ -83,7 +84,7 @@ export function DoorFacts({market,oneStep=false}:{market:MarketCode;oneStep?:boo
  </section>;
 }
 /** The sentences of a dictionary text, each with its own full stop. */
-export const sentencesOf=(text:string):string[]=>text.split(/(?<=[.؟])\s+/).map(s=>s.trim()).filter(Boolean);
+export const sentencesOf=sentences;
 
 /** "Nothing here": one calm card with a heading, a sentence and the ways onward. `level` keeps the page's heading order. */
 export function EmptyState({title,body,children,level="h2",status=true,picture,className="",...rest}:{title:ReactNode;body?:ReactNode;children?:ReactNode;level?:"h1"|"h2";status?:boolean;/** The place of a picture above the heading; nothing is drawn while it has none. */picture?:PictureId;className?:string}&Record<`data-${string}`,string>){

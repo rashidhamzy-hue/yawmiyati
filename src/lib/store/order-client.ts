@@ -5,6 +5,7 @@ import {toLatinDigits,type CodForm} from "./cod-checkout";
 import {consentAnswer,getAttribution,keptClickIds} from "@/lib/analytics/attribution";
 import {offerFixturesRequested,previewCatalogActive} from "./offer-source";
 import {rememberOrderKey} from "./order-status";
+import {tabGet,tabSet} from "./tab-store";
 
 /**
  * The browser's side of order submission (G3). It sends what she chose and what she typed, never a price: the
@@ -93,12 +94,12 @@ export async function submitCodOrder(r:OrderRequest,request:typeof fetch=fetch):
  }catch{return {status:"try_again"};}
 }
 
-/** The thank-you page reads this once: order number and totals only, kept for this browser tab. */
+/** The thank-you page reads this: order number and totals only, kept for this browser tab (tab-store.ts), also where an app refuses storage. */
 export type PlacedOrder={market:MarketCode;order_number:string;total_minor:number;delivery_minor:number;next:OrderOk["next"];test?:boolean};
 const PLACED="yawmiyati.order.placed";
-export function rememberPlacedOrder(o:PlacedOrder){try{window.sessionStorage.setItem(PLACED,JSON.stringify(o));}catch{/* the page still shows the number from its address */}}
+export function rememberPlacedOrder(o:PlacedOrder){tabSet(PLACED,JSON.stringify({market:o.market,order_number:o.order_number,total_minor:o.total_minor,delivery_minor:o.delivery_minor,next:o.next,...(o.test?{test:true}:{})}));}
 export function placedOrder(market:MarketCode,orderNumber:string):PlacedOrder|null{
- try{const v:unknown=JSON.parse(window.sessionStorage.getItem(PLACED)??"null");
+ try{const v:unknown=JSON.parse(tabGet(PLACED)??"null");
   return rec(v)&&v["market"]===market&&v["order_number"]===orderNumber&&int(v["total_minor"])&&int(v["delivery_minor"])?{market,order_number:orderNumber,total_minor:v["total_minor"],delivery_minor:v["delivery_minor"],next:v["next"]==="review"?"review":"call",...(v["test"]===true?{test:true}:{})}:null;
  }catch{return null;}
 }

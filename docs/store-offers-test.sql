@@ -26,7 +26,7 @@ begin
  insert into public.taager_catalog(market,sku,product_id,variant_id,item_type,name,listing,detail,financials) values
   ('sa','FIXA',900000201,0,'product','a',jsonb_build_object('financials',fin_a),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img),'availability','available_with_low_qty')),fin_a),
   ('sa','FIXB',900000202,0,'product','b',jsonb_build_object('financials',fin_b),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img),'financials',jsonb_build_object('discounts',jsonb_build_array(jsonb_build_object('type','second_placement','price',88,'profit',43))))),fin_b),
-  ('sa','FIXC',900000203,0,'bundle','c',jsonb_build_object('financials',fin_c),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img))),fin_c);
+  ('sa','FIXC',900000203,0,'bundle','c',jsonb_build_object('financials',fin_c),jsonb_build_object('variant',jsonb_build_object('images',jsonb_build_array(img),'bundleItems','[{"sku":"FIXB","quantity":1}]'::jsonb)),fin_c);
  insert into public.brain_product_analysis(run_id,store_code,product_id,variation_id,title,offer_kind,stage,score,decision,content,owner_decision) values
   (r,'sa',900000201,0,'a','single','selected',9,'{"state":"priced","price_minor":14900,"quantity_offers":[{"quantity":2,"price_minor":25900}]}',format(function_content,'خلاط','home','blender')::jsonb,'approved'),
   (r,'sa',900000202,0,'b','single','selected',7,'{"state":"priced","price_minor":9900}',format(function_content,'رف مطبخ','organize','rack')::jsonb,'approved'),

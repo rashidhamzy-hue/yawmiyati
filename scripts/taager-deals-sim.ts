@@ -24,6 +24,8 @@ const BASE: P[] = [
   p("ENDS", "ميزان مطبخ رقمي", 28, 15, 19, { sale: { price: 16, cost: 11, days: 20 } }), p("SHORT", "مطحنة قهوة", 28, 15, 19, { second: 17, sale: { price: 16, cost: 11, days: 20 } }), p("SET", "طقم علب حفظ الطعام", 29, 15.5, 19, { items: 1 }), p("GONE", "رف توابل دوار", 24, 13, 16, { cat: "organize" }),
   p("LAST", "منظم أدراج", 24, 13, 16, { cat: "organize" }), p("BACK", "ممسحة دوارة", 27, 14.5, 18, { cat: "cleaning", stock: "0" }), p("CEIL", "مصباح مكتب", 30, 16, 20, { cat: "home", max: 40 }), p("FLAT", "ساعة حائط", 26, 14, 17, { cat: "home" }),
   p("WEAK", "مرآة مضيئة", 27, 14.5, 17, { cat: "beauty" }), p("QUIET", "فرشاة تنظيف", 27, 14.5, 17, { cat: "cleaning" }), p("TIER", "أكواب سيراميك", 24, 13, 15, { tiers: [2, 3], second: 13 }), p("OTHER", "سماعة حمام", 24, 13, 15, { ours: false }), p("MORE", "حامل هاتف", 22, 12, 15, { ours: false }),
+  // The part of the set: Taager lists it alone, or the set is not sold (owner, 30 Dec 2026).
+  p("PART", "علبة حفظ طعام", 12, 7, 9, { ours: false }),
 ];
 const change = (list: P[], edits: Record<string, Partial<P> | null>, add: P[] = []): P[] => [...list.flatMap((x) => (edits[x.key] === null ? [] : [{ ...x, ...(edits[x.key] ?? {}) }])), ...add];
 // The first sync: a cost up, a cost far up, a cost down, a sale starting, a bundle changed, a product gone, nearly out, back in stock, a maximum down.
@@ -43,7 +45,7 @@ function block(s: Market, list: P[], from: number, broken = false) {
     const m = (v: number) => money(s, v), base = { price: m(x.min), originalPrice: m(x.cost), profit: +(m(x.min) - m(x.cost)).toFixed(3), ...(x.max ? { pricingRange: { min: m(x.min), max: m(x.max) } } : {}) }, fin = { ...base, tieredPricing: [{ quantity: 1, price: base.price, profit: base.profit }, ...(x.tiers ?? []).map((q) => ({ quantity: q, price: m(x.min * q * 0.9), profit: +(m(x.min * q * 0.9) - m(x.cost * q * 0.85)).toFixed(3) }))] }, n = id(s, x.key), type = x.items ? "bundle" : "product";
     listing.push({ sku: sku(s, x.key), productId: n, variantId: n, name: called(s, x), type, isPrimary: true, financials: fin, stockAvailability: { stockBucket: x.stock, status: x.stock === "0" ? "not_available" : "available" } });
     details[n] = { productId: n, name: called(s, x), country: COUNTRY[s], type, active: true, variants: [{ sku: sku(s, x.key), availability: x.stock === "0" ? "not_available" : "available", merchantInfo: { orderable: true }, images: [picture(n)], videos: [], description: "وصف", attributes: [],
-      analytics: { confirmationRate: x.rate ?? 0, deliveryRate: x.rate ?? 0 }, ...(x.items ? { bundleItems: [{ sku: "PART1", productId: 1, quantity: x.items }] } : {}),
+      analytics: { confirmationRate: x.rate ?? 0, deliveryRate: x.rate ?? 0 }, ...(x.items ? { bundleItems: [{ sku: sku(s, "PART"), productId: id(s, "PART"), quantity: x.items }] } : {}),
       financials: { ...fin, discounts: [...(x.sale ? [{ type: "sale", price: m(x.sale.price), profit: +(m(x.sale.price) - m(x.sale.cost)).toFixed(3), startsAt: local(-2), expiresAt: local(x.sale.days) }] : []), ...(x.second ? [{ type: "second_placement", price: m(x.second), profit: +(m(x.second) - m(x.cost * 0.85)).toFixed(3) }] : [])] } }] };
   }
   return { market: s, country: COUNTRY[s], mode: "full", started_at: at(from), finished_at: at(from + 0.01), complete: !broken, listing, details, alternatives: {}, errors: broken ? [{ page: 2, status: "network" }] : [] };

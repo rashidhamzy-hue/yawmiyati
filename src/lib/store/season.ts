@@ -32,10 +32,14 @@ export function seasonKinds(title:string):SeasonKind[]{
 const COOL=[11,12,1,2,3],WARM=[4,5,6,7,8,9,10];
 /** Camping and trips: the Gulf goes out in winter and not in the summer heat; Iraq not in its cold months; Egypt all year. */
 const NO_TRIPS:Readonly<Record<MarketCode,readonly number[]>>={sa:[6,7,8],ae:[6,7,8],om:[6,7,8],eg:[],iq:[12,1,2]};
-/** Ramadan things stand with the others on the days of Ramadan, read from the one list of dates (calendar.ts), and on no day before it (owner, 30 Dec 2026). */
+/**
+ * Ramadan things stand with the others from three weeks before the first day to the last day, read from the one list of dates (calendar.ts): people buy them
+ * to get ready (owner, 30 Dec 2026, session 33). The store itself says nothing of Ramadan before its first day (`holidayDelivery`); a product keeps its own name.
+ */
+export const RAMADAN_LEAD_DAYS=21;
 /** What is out of season in a store today. */
 export function offSeasonKinds(market:MarketCode,now:number):SeasonKind[]{
- const month=Number(localDay(market,now).slice(5,7)),ramadan=onDay("ramadan",market,now);
+ const month=Number(localDay(market,now).slice(5,7)),ramadan=onDay("ramadan",market,now,undefined,RAMADAN_LEAD_DAYS);
  return [...(COOL.includes(month)?["summer" as const]:[]),...(WARM.includes(month)?["winter" as const]:[]),...(NO_TRIPS[market].includes(month)?["trips" as const]:[]),...(ramadan?[]:["ramadan" as const])];
 }
 export function isOffSeason(row:{title:string},market:MarketCode,now:number=Date.now()):boolean{

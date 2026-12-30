@@ -32,8 +32,9 @@ export function saidBy(line:string,earlier:string):boolean{
  return true;
 }
 const said=(line:string,earlier:readonly string[])=>!CAUTION.test(line)&&earlier.some(e=>saidBy(line,e));
-/** The sentences of a paragraph, each with its own full stop. A dot inside a number is not an end. */
-const sentences=(text:string)=>text.split(/(?<=[.!؟])\s+/).map(s=>s.trim()).filter(Boolean);
+/** The sentences of a paragraph, each with its own full stop. A dot inside a number is not an end.
+ *  A mark is set and split on, because older iPhones cannot read a pattern that looks back (docs/handoff/OLD-PHONES.md). */
+export const sentences=(text:string)=>text.replace(/([.!؟])\s+/g,"$1\u0001").split("\u0001").map(s=>s.trim()).filter(Boolean);
 /** Benefits are why she would want it: at least this many stay when a page has them, even if a specification repeats one. */
 const KEEP_BENEFITS=3;
 

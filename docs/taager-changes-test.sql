@@ -35,6 +35,7 @@ begin
  -- 4. A bundle: hidden when its contents change, back only after its page was changed and confirmed.
  insert into public.brain_runs(store_code, stage, status) values ('sa', 'review', 'awaiting_review') returning id into r;
  insert into public.taager_catalog(market, sku, product_id, variant_id, item_type, name, listing, detail, financials) values
+  ('sa', 'P', 1, 0, 'product', 'p', jsonb_build_object('financials', fin), '{"variant":{}}', fin),
   ('sa', 'TCBOX', 900000901, 0, 'bundle', 'b', jsonb_build_object('financials', fin), jsonb_set(one, '{variant,images}', jsonb_build_array(img)), fin);
  insert into public.brain_product_analysis(run_id, store_code, product_id, variation_id, title, offer_kind, stage, score, decision, content, owner_decision) values
   (r, 'sa', 900000901, 0, 'b', 'bundle', 'selected', 9, '{"state":"priced","price_minor":14900}', '{"title":"طقم","description":"وصف.","image_alt":["صورة"],"category":"home","seo":{"slug":"tc-box"},"issues":[]}', 'approved');
@@ -51,13 +52,15 @@ begin
  if not ok then raise exception 'confirmed without a new page'; end if;
  update public.taager_changes set at = now() - interval '1 day' where sku = 'TCBOX';
  update public.brain_listings set page_changed_at = now() where listing_id = l;
+ -- A page that still says one piece is not confirmed.
+ begin perform public.brain_bundle_page_confirm('sa', l); ok := false; exception when invalid_parameter_value then ok := true; end;
+ if not ok then raise exception 'confirmed with the old number of pieces'; end if;
+ update public.brain_listings set extras = jsonb_set(extras, '{bundle,0,quantity}', '3') where listing_id = l;
  if not public.brain_bundle_page_confirm('sa', l) then raise exception 'not confirmed'; end if;
  if (select hidden_reason from public.brain_listing_state('sa') where listing_id = l) is not null then raise exception 'confirmed box not back: %', (select hidden_reason from public.brain_listing_state('sa') where listing_id = l); end if;
 
- -- 5. The deal list refuses what it is told to hold when the product may not be on it (no approved picture), and takes it after.
- if public.brain_deals_save('sa', jsonb_build_array(jsonb_build_object('listing_id', l, 'score', 50))) <> 0 then raise exception 'weak picture listed'; end if;
- update public.brain_listings set extras = extras || jsonb_build_object('main_picture_ok', media->0->>'id') where listing_id = l;
- -- Its piece is not on file: "pieces unknown" is never pushed (28 Dec 2026); it is once the piece is known.
+ -- 5. The deal list: a set whose piece is not on file is never pushed (28 Dec 2026), nor sold (30 Dec 2026); it is once the piece is known.
+ delete from public.taager_catalog where market = 'sa' and sku = 'P';
  if public.brain_deals_save('sa', jsonb_build_array(jsonb_build_object('listing_id', l, 'score', 50))) <> 0 then raise exception 'pieces unknown listed'; end if;
  insert into public.taager_catalog(market, sku, product_id, variant_id, item_type, name, listing, detail, financials) values ('sa', 'P', 900000902, 0, 'product', 'p', jsonb_build_object('financials', fin, 'stockAvailability', '{"stockBucket":"100-500"}'::jsonb), '{"variant":{"merchantInfo":{"orderable":true},"availability":"available"}}', fin);
  if public.brain_deals_save('sa', jsonb_build_array(jsonb_build_object('listing_id', l, 'score', 50))) <> 1 then raise exception 'not saved'; end if;

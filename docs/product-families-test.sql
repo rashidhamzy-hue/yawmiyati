@@ -75,6 +75,7 @@ begin
  update public.taager_catalog set detail = jsonb_set(detail, '{variant,bundleItems,0,quantity}', '4') where market = 'ae' and sku = 'FAM3';
  if (select hidden_reason from public.brain_listing_state('ae') where listing_id = pack) is distinct from 'bundle_contents_changed' then raise exception 'changed contents still shown'; end if;
  update public.brain_bundle_pages set contents = public.taager_contents((select detail from public.taager_catalog where market = 'ae' and sku = 'FAM3')) where store_code = 'ae' and listing_id = pack; -- its page was confirmed
+ update public.brain_listings set extras = jsonb_set(extras, '{bundle,0,quantity}', '4') where store_code = 'ae' and listing_id = pack; -- and says four
  select hidden_reason into p from public.brain_listing_state('ae') where listing_id = pack;
  if p is not null then raise exception 'a 4-piece pack should be its own product, got %', p; end if;
  if exists (select 1 from public.store_quantity_offers('ae') o where o.listing_id = single and o.sku is not null) then raise exception 'unfolded pack still offered on the card'; end if;
