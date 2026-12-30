@@ -46,16 +46,17 @@ async function main(){
      assert.ok(!schema.some(raw=>/"@type"\s*:\s*"(Product|Offer)"/.test(raw)),label+": commercial schema leaked");
      const hero=page.locator("main > #store-hero:first-child");
      assert.equal(await hero.count(),1,label+": country hero must open the homepage");
-     // The first shelf, the sections, today's offers and the three promises share one column. When the store has products,
-     // the first shelf opens it, right under the opening picture (13 Dec 2026), and its first card starts in the first screen.
+     // Today's offers, the sections, the four promises and the first shelf share one column, in this order (owner, 30 Dec 2026:
+     // the new look; from 13 Dec the first shelf opened it). What a shopper can tap first, an offer of the day or a section,
+     // starts in the first screen.
      assert.equal(await page.locator("#store-hero + div > #discover").count(),1,label+": department discovery must follow hero");
-     const firstShelf=page.locator("#store-hero + div > [data-home-first-shelf]:first-child");
      if(await page.locator("[data-home-first-shelf]").count()){
-      assert.equal(await firstShelf.count(),1,label+": the first product shelf must open the column under the hero");
-      const card=await firstShelf.locator("[data-product-tile]").first().boundingBox();
-      const view=page.viewportSize();
-      assert.ok(card&&view&&card.y+card.height*0.5<view.height,label+": the first product must start in the first screen (top "+Math.round(card?.y??-1)+" px)");
-     }else assert.equal(await page.locator("#store-hero + div > #discover:first-child").count(),1,label+": without products the sections open the column");
+      assert.equal(await page.locator("#store-hero + div > #discover ~ [data-home-promise] ~ [data-home-first-shelf]").count(),1,label+": the first product shelf must follow the sections and the promises, in the column under the hero");
+      assert.ok(await page.locator("#store-hero + div > [data-home-first-shelf] [data-product-tile]").count()>0,label+": the first shelf has no product");
+     }
+     assert.equal(await page.locator("#store-hero + div > :is(#discover,[data-daily-offers],[data-daily-offers-loading]):first-child").count(),1,label+": the sections, or today's offers above them, open the column");
+     {const tap=await page.locator("[data-daily-offer], #discover a").first().boundingBox(),view=page.viewportSize();
+      assert.ok(tap&&view&&tap.y<view.height,label+": the first offer or section must start in the first screen (top "+Math.round(tap?.y??-1)+" px)");}
      assert.equal(await page.locator("[data-home-promise]").count(),1,label+": the three promises must appear once");
      // Today's offers sit between the sections and the shelf when the day has approved offers (real from 2 Dec 2026).
      assert.equal(await page.locator("#store-hero + div + #collection").count(),1,label+": product shelf (or today's offers) must follow department discovery");
@@ -65,9 +66,10 @@ async function main(){
      const departmentPhoto=firstDepartment.locator("img");
      assert.ok(await departmentPhoto.count(),label+": department photo missing");
      const firstBox=await firstDepartment.boundingBox();
-     // The first shelf now opens the page (13 Dec 2026): the sections follow it, inside the first screen on a phone and
-     // at the top of the second on wider screens (where the header also links to them).
-     assert.ok(firstBox&&firstBox.y+60<(width<640?900:1500),label+": department discovery too far down ("+Math.round(firstBox?.y??-1)+" px)");
+     // The sections open the column (30 Dec 2026): inside the first screen on a phone, or right under today's offers on a
+     // day that has them, and at the top of the second screen on wider ones (where the header also links to them).
+     const offersFirst=await page.locator("#store-hero + div > [data-daily-offers]:first-child").count()>0;
+     assert.ok(firstBox&&firstBox.y+60<(width<640?(offersFirst?1400:900):1500),label+": department discovery too far down ("+Math.round(firstBox?.y??-1)+" px)");
      const firstShoppingTile=page.locator("[data-home-first-shelf] article a, #collection nav a, #collection article a").first();
      assert.ok(await firstShoppingTile.count(),label+": approved product or editorial browsing tile missing");
      const lovProxyImages=await page.locator('main img[src^="/__l5e/"]').count();
@@ -91,16 +93,17 @@ async function main(){
        await dialog.waitFor({state:"hidden"});
      }
      if(width===390||width===1440){
-       // Licensed Unsplash photos are served same-origin through the Worker's /media/ route (S1 round 4).
-       const editorial=page.locator('main img[src^="/media/photo-"]');
-       assert.ok(await editorial.count()>=6,label+": incomplete licensed editorial photo set");
+       // The sections are pictured by the store's own drawings (30 Dec 2026, /pictures/); a section without one keeps its
+       // licensed photograph, served same-origin through the Worker's /media/ route (S1 round 4).
+       const editorial=page.locator('main :is(img[src^="/pictures/section-"],img[src^="/media/photo-"])');
+       assert.ok(await editorial.count()>=6,label+": incomplete set of section pictures");
        for(const index of [0,1,2]){
          const item=editorial.nth(index);
          await item.evaluate(async(img)=>{
            img.loading="eager";
            await img.decode();
          },{timeout:20000});
-         assert.ok(await item.evaluate(img=>img.naturalWidth>0),label+": editorial photo "+index+" could not decode");
+         assert.ok(await item.evaluate(img=>img.naturalWidth>0),label+": section picture "+index+" could not decode");
        }
      }
      await page.screenshot({path:path.join(output,label+".png"),fullPage:true,animations:"disabled"});
