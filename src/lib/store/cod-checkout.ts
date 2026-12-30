@@ -6,20 +6,20 @@ import type {MarketCode} from "./markets";
 import {chromeCopy} from "./chrome-copy";
 import {marketExperience} from "./market-experience";
 import {phoneFromOtherMarket} from "./visitor-country";
-import {addressProblem,cityProblem,nameProblem} from "../../../supabase/functions/_shared/order/form-text";
+import {addressProblem,cityProblem,nameProblem,oneDigitPhone} from "../../../supabase/functions/_shared/order/form-text";
 
 export type CodForm={name:string;phone:string;city:string;address:string;notes:string};
 export type CodField=keyof CodForm;
 export type CodErrors=Partial<Record<CodField,string>>;
 
 export const dialCode:Record<MarketCode,string>={sa:"+966",ae:"+971",om:"+968",eg:"+20",iq:"+964"};
-/** National mobile number after removing a leading 0: pattern + example shown to shoppers. */
+/** National mobile number after removing a leading 0: pattern + example shown to shoppers. The server's own patterns are the same (order-quality.ts). */
 const mobile:Record<MarketCode,{re:RegExp;example:string}>={
  sa:{re:/^5\d{8}$/,example:"05xxxxxxxx"},
  ae:{re:/^5\d{8}$/,example:"05xxxxxxxx"},
  om:{re:/^[79]\d{7}$/,example:"9xxxxxxx"},
  eg:{re:/^1[0125]\d{8}$/,example:"01xxxxxxxxx"},
- iq:{re:/^7[3-9]\d{8}$/,example:"07xxxxxxxxx"},
+ iq:{re:/^7\d{9}$/,example:"07xxxxxxxxx"},
 };
 export const phoneExample=(m:MarketCode)=>mobile[m].example;
 // The region (emirate, wilayat, governorate…) is chosen from the supplier's list above the form; the city field's label
@@ -28,9 +28,9 @@ export const phoneExample=(m:MarketCode)=>mobile[m].example;
 const arabicDigits="٠١٢٣٤٥٦٧٨٩",persianDigits="۰۱۲۳۴۵۶۷۸۹";
 export function toLatinDigits(s:string){return s.replace(/[٠-٩۰-۹]/g,d=>String(Math.max(arabicDigits.indexOf(d),persianDigits.indexOf(d))));}
 
-/** Normalises what shoppers type (spaces, Arabic digits, +code, 00code, leading 0) to E.164, or null. */
+/** Normalises what shoppers type or paste (spaces, dots, the unseen marks of a contact list, Arabic digits, +code, 00code, leading 0) to E.164, or null. */
 export function normalizePhone(market:MarketCode,raw:string):string|null{
- let d=toLatinDigits(raw).replace(/[\s\-()]/g,"");
+ let d=toLatinDigits(raw).replace(/[\s\-().\u200e\u200f\u202a-\u202e\u2066-\u2069]/g,"");
  const code=dialCode[market].slice(1);
  if(d.startsWith("+"))d=d.slice(1);else if(d.startsWith("00"))d=d.slice(2);
  if(d.startsWith(code)&&d.length>code.length+7)d=d.slice(code.length);
@@ -51,7 +51,7 @@ export function withSecondPhone(market:MarketCode,f:CodForm,second:string):CodFo
  const tail="، "+chromeCopy(market).phone2InAddress(n);
  return {...f,address:f.address.trim().slice(0,300-tail.length)+tail};
 }
-export const secondPhoneBad=(market:MarketCode,second:string):boolean=>!!second.trim()&&!normalizePhone(market,second);
+export const secondPhoneBad=(market:MarketCode,second:string):boolean=>{if(!second.trim())return false;const n=normalizePhone(market,second);return !n||oneDigitPhone(n);};
 
 export function validateCod(market:MarketCode,f:CodForm):CodErrors{
  const e:CodErrors={},c=chromeCopy(market);
@@ -66,6 +66,7 @@ export function validateCod(market:MarketCode,f:CodForm):CodErrors{
   const other=phoneFromOtherMarket(market,f.phone);
   e.phone=other?c.errPhoneOtherCountry(marketExperience[market].regionName,marketExperience[other].regionName):c.errPhone(phoneExample(market));
  }
+ else if(oneDigitPhone(normalizePhone(market,f.phone)!))e.phone=c.errPhoneRepeated(phoneExample(market));
  if(cityProblem(f.city))e.city=c.errCity(c.formCity);
  if(addressProblem(f.address))e.address=c.errAddress;
  if(f.notes.length>200)e.notes=c.errNote;

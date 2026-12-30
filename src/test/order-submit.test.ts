@@ -133,6 +133,13 @@ describe("COD order submission, end to end against the fixture connector (FIXTUR
   expect((await submitOrder(body(),once.deps)).body).toMatchObject({status:"ok",next:"call"});
   expect(once.connector.orders[0]!.order.status).toBe("processing");
  });
+ it("one digit from end to end is put right in the form; a number that only looks made up is taken, and marked so that the database holds it",async()=>{
+  const w=world(),rpc=w.deps.rpc,marks:unknown[]=[];w.deps.rpc=async(fn,a:any)=>{if(fn.startsWith("order_begin"))marks.push(a.p_facts.phone);return rpc(fn,a);};
+  for(const phone of ["0555555555","+966 55 555 5555","٠٥٥٥٥٥٥٥٥٥"])expect((await submitOrder(body({form:{...form,phone}}),w.deps)),phone).toEqual({http:422,body:{status:"fix_form",field:"phone",reason:"repeated_digit",other_market:null}});
+  expect(w.calls).toEqual([]);expect(w.connector.calls).toBe(0);
+  for(const phone of ["0500000000","0550000000","0551234567"])expect((await submitOrder(body({event_id:crypto.randomUUID(),form:{...form,phone}}),w.deps)).body,phone).toMatchObject({status:"ok"});
+  expect(marks).toEqual(["unreal","unreal","unreal"]);
+ });
  it("puts a test name right in the form, holds a joke name (sent on hold), asks to fix a phone from another country, and rejects an item that is no longer released",async()=>{
   const w=world();
   expect((await submitOrder(body({form:{...form,name:"test"}}),w.deps)).body).toEqual({status:"fix_form",field:"name",reason:"test_text"});expect(w.connector.calls).toBe(0);

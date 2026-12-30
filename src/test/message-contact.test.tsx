@@ -47,12 +47,10 @@ describe("the contact of a customer's message",()=>{
   for(const raw of ["name@mail.com","Name.Last+shop@Mail.co.uk"," a@b.com "])expect([raw,accepted(raw,m)]).toEqual([raw,raw.trim().toLowerCase()]);
   for(const raw of ["a@b","@mail.com","name@","name mail@x.com","a@b@c.com","<a@b.com>"])expect([raw,accepted(raw,m)]).toEqual([raw,null]);
  });
- // One difference, the order form's own: its page asks an Iraqi number to start 073 to 079, its server takes any 07.
  it("the page and the server judge 20,000 numbers alike, and never take one the order form would refuse",()=>{
   let seed=7;const next=(n:number)=>(seed=(seed*1103515245+12345)%2147483648)%n,starts=["","0","00","+","966","+966","00966","9665","05","971","+971","9715","968","+968","9689","9","7","20","+20","201","01","010","964","+964","9647","07","077","7"];
   let yes=0;
-  for(let i=0;i<20_000;i++){const m=all[next(5)]!,raw=starts[next(starts.length)]!+Array.from({length:5+next(7)},()=>next(10)).join(""),server=contactOf(raw,m)?.value??null;
-   if(m==="iq"&&server&&/^\+9647[0-2]/.test(server)){expect(contactFits(m,raw)).toBe(false);continue;}
+  for(let i=0;i<20_000;i++){const m=all[next(5)]!,raw=starts[next(starts.length)]!+Array.from({length:5+next(7)},()=>next(10)).join("");
    const v=accepted(raw,m);if(v){yes++;expect("+"+marketMobile(raw,m)).toBe(v);}}
   expect(yes).toBeGreaterThan(300);
  });
