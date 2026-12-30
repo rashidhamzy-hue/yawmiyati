@@ -24,7 +24,7 @@ select pg_temp.swap('public.brain_listing_state_base(text)', $o$ from (select pu
   lost as materialized (select public.taager_not_found_now(p_store) as skus)$n$);
 select pg_temp.swap('public.brain_listing_state_base(text)', $o$      when exists (select 1 from public.taager_price_holds ph$o$, $n$      when b.sku = any((select lost.skus from lost)::text[]) then 'missing_from_catalogue'
       when exists (select 1 from public.taager_price_holds ph$n$);
-select pg_temp.swap('public.brain_listing_state_base(text)', $o$      when t.item_type = 'bundle' and t.pieces_unknown then 'set_part_unknown'$o$, $n$      when t.item_type = 'bundle' and (t.pieces_unknown or exists (select 1 from jsonb_array_elements(public.taager_contents(t.detail)) c where c->>'sku' = any((select lost.skus from lost)::text[]))) then 'set_part_unknown'$n$);
+select pg_temp.swap('public.brain_listing_state_base(text)', $o$      when t.item_type = 'bundle' and t.pieces_unknown then 'set_part_unknown'$o$, $n$      when t.item_type = 'bundle' and (t.pieces_unknown or exists (select 1 from jsonb_array_elements(public.taager_contents(t.detail)) c where c->>'id' = any((select lost.skus from lost)::text[]))) then 'set_part_unknown'$n$);
 
 -- The sync has always sent Taager's "not found" answers along; now they count. Very many at once is trouble at Taager, not products that left.
 select pg_temp.swap('public.taager_import_end(text, uuid)', $o$  -- A sale that ran out by its own date since the last sync.$o$, $n$  insert into public.taager_not_found(store_code, sku, at, source)

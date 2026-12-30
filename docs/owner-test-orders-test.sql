@@ -107,7 +107,9 @@ begin
  if not ok then raise exception 'a visitor reads the incident counts'; end if;
  reset role;
  res:=public.public_read_health('sa');
- if (res->>'last_good_served_24h')::int<>1 or (res->>'failed_24h')::int<>1 or (res->>'ok')::boolean then raise exception 'incidents %',res; end if;
+ if (res->>'last_good_served_24h')::int<>1 or (res->>'failed_24h')::int<>1 or not (res->>'ok')::boolean then raise exception 'incidents %',res; end if; -- one failed read is no alarm (owner, 30 Dec 2026)
+ for i in 1..5 loop perform public.public_read_report('sa',false); end loop;
+ if (public.public_read_health('sa')->>'ok')::boolean then raise exception 'six of seven failed and no alarm'; end if;
  if (select count(*) from public.public_read_incidents)<>1 then raise exception 'unknown store counted'; end if;
 end $$;
 rollback;

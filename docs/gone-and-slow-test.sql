@@ -53,6 +53,10 @@ begin
  res := public.woo_site_apply('sa', keep || array['OSITE6','OSITE8'], '{"ok":true}');
  select hidden_reason into hr from public.brain_listing_state('sa') where sku = 'OSITE8'; if hr is distinct from 'missing_from_catalogue' then raise exception '3: %', hr; end if;
  if jsonb_array_length(public.order_catalog('sa', (select array_agg(listing_id) from public.brain_listings where store_code = 'sa' and sku = 'OSITE8'))) <> 0 then raise exception '3: still sold'; end if;
+ -- A set with it is not sold either.
+ update public.taager_catalog set item_type = 'bundle', detail = jsonb_set(detail, '{variant,bundleItems}', '[{"sku":"OSITE1","quantity":1,"productId":900000501},{"sku":"OSITE8","quantity":1,"productId":900000508}]') where market = 'sa' and sku = 'OSITE5';
+ update public.taager_catalog set pieces_unknown = false where market = 'sa' and sku = 'OSITE5';
+ select hidden_reason into hr from public.brain_listing_state('sa') where sku = 'OSITE5'; if hr is distinct from 'set_part_unknown' then raise exception '3: the set is %', hr; end if;
  -- Its page is read well again: sold again, by itself.
  update public.taager_catalog set detail_synced_at = clock_timestamp() + interval '1 second' where market = 'sa' and sku = 'OSITE8';
  select hidden_reason into hr from public.brain_listing_state('sa') where sku = 'OSITE8'; if hr is not null then raise exception '3: not back: %', hr; end if;
