@@ -55,3 +55,41 @@ add_filter('woocommerce_rest_pre_insert_shop_order_object', function ($order, $r
   try { $there = ym_orders_by_number($number); } catch (Throwable $e) { return new WP_Error('ym_order_search', 'The search failed.', ['status' => 503]); }
   return $there ? new WP_Error('ym_order_exists', 'This order is here already.', ['status' => 409] + ym_order_answer($there)) : $order;
 }, 10, 3);
+
+// ---- the watcher's look (docs/handoff/WATCH.md) ----
+// POST /wp-json/wc-ym/v1/look with the WooCommerce key. POST, because WooCommerce lets only a key that may write use it: the same right an order needs.
+// It changes nothing. Answers which version of this file runs here, whether the site can look for an order, and, when asked ("daily"), what waits for an
+// update and when the certificates end. No order, no product, nothing about a person.
+function ym_certificate_end(string $host): ?string {
+  $c = stream_context_create(['ssl' => ['capture_peer_cert' => true, 'SNI_enabled' => true, 'peer_name' => $host]]);
+  $s = @stream_socket_client('ssl://' . $host . ':443', $no, $why, 8, STREAM_CLIENT_CONNECT, $c);
+  if (!$s) return null;
+  $cert = openssl_x509_parse(stream_context_get_params($s)['options']['ssl']['peer_certificate']); fclose($s);
+  return isset($cert['validTo_time_t']) ? gmdate('c', $cert['validTo_time_t']) : null;
+}
+function ym_waiting_updates(): array {
+  $wait = [];
+  $core = get_site_transient('update_core');
+  foreach ((array) ($core->updates ?? []) as $u) if (($u->response ?? '') === 'upgrade') { $wait[] = ['what' => 'WordPress', 'to' => (string) ($u->current ?? '')]; break; }
+  $plugins = get_site_transient('update_plugins');
+  if (!function_exists('get_plugins')) require_once ABSPATH . 'wp-admin/includes/plugin.php';
+  $names = get_plugins();
+  foreach ((array) ($plugins->response ?? []) as $file => $u) $wait[] = ['what' => mb_substr(wp_strip_all_tags((string) ($names[$file]['Name'] ?? $file)), 0, 60), 'to' => (string) ($u->new_version ?? '')];
+  return $wait;
+}
+add_action('rest_api_init', function () {
+  register_rest_route('wc-ym/v1', '/look', [
+    'methods' => 'POST',
+    'permission_callback' => function () { return function_exists('wc_rest_check_post_permissions') && wc_rest_check_post_permissions('shop_order', 'create'); },
+    'callback' => function ($request) {
+      $say = ['file' => substr(hash_file('sha256', __FILE__), 0, 16)];
+      try { ym_orders_by_number('XX-0000000'); $say['search'] = true; } catch (Throwable $e) { $say['search'] = false; }
+      if ($request->get_param('daily') === true) {
+        $host = (string) wp_parse_url(home_url(), PHP_URL_HOST); $shop = preg_replace('/^ops-[a-z]{2}\./', '', $host);
+        $say['updates'] = ym_waiting_updates(); $say['certificates'] = [];
+        foreach (array_unique([$host, $shop]) as $h) $say['certificates'][] = ['host' => $h, 'ends' => ym_certificate_end($h)];
+      }
+      $r = new WP_REST_Response($say); $r->header('Cache-Control', 'no-store'); return $r;
+    },
+  ]);
+});

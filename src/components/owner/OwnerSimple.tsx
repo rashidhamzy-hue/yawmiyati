@@ -9,6 +9,7 @@ import { card, copyText, heading, muted, Part, useAct } from "@/components/owner
 import { useDesk } from "@/components/owner/OwnerDesk";
 import { OwnerHeld } from "@/components/owner/OwnerHeld";
 import { OwnerOldRate } from "@/components/owner/OwnerOldRate";
+import { OwnerProblems } from "@/components/owner/OwnerProblems";
 import { OwnerNotSent } from "@/components/owner/OwnerNotSent";
 import { TaagerImport } from "@/components/owner/TaagerImport";
 import { useStoreReads } from "@/components/owner/useStoreReads";
@@ -83,6 +84,7 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       {note && <p role="status" className="mt-1 text-sm font-semibold">{note}</p>}
     </section></Part>
 
+    <Part><OwnerProblems pages={pages} /></Part>
     <Part><OwnerNotSent pages={pages} onRows={setNotSent} /></Part>
     <Part><OwnerHeld pages={pages} onRows={setHeld} /></Part>
     <Part><OwnerOldRate pages={pages} /></Part>

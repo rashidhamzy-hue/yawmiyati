@@ -5,6 +5,7 @@ import { type CaseCard, caseAfter, caseMessage, caseNo } from "./cases.ts";
 import { runsOut, type RushProduct, taagerProduct, type Unfilled, unfilledMessage } from "./stock-words.ts";
 import { nightLines } from "./night-words.ts";
 import { stopWhy } from "./stop-words.ts";
+import { problemText, type ProblemRow } from "../watch/problem-words.ts";
 import { BRAND_ORIGIN } from "../brand.ts";
 import { STORE_TITLE } from "../owner/analytics.ts";
 import { productDetails, type ProductFact, type RowContext } from "../owner/products.ts";
@@ -90,6 +91,10 @@ export function render(i: Item): Out {
     case "cases_many": return { text: `<b>${many(Number(p["cases"]), "open case")}</b>${Number(p["late"]) ? `, ${p["late"]} late` : ""}\nToo many to send one by one. Type <b>cases</b> for the most urgent.` };
     case "store_down": return { text: ["<b>Store down</b>", ...(stores.length ? stores.map((s) => `${store(s.store)} ${DOWN[s.why ?? ""]?.[0] ?? "has a problem"}.`) : ["The whole site does not open."]),
       `Customers: ${list([...new Set(stores.length ? stores.map((s) => DOWN[s.why ?? ""]?.[1] ?? "may not be able to shop there") : ["cannot open any store"])])}.`, "To do: tell Claude now."].join("\n") };
+    case "problem": {
+      const rows = (p["rows"] ?? []) as ProblemRow[], open = (p["open"] ?? []) as string[], t = problemText(String(p["what"]), rows, store, (s) => open.includes(s));
+      return { text: t ? [`<b>${esc(t.title)}</b>`, ...t.lines.map(esc)].join("\n") : "<b>Something needs a look</b>\nTo do: tell Claude now." };
+    }
     case "store_hidden": return { text: ["<b>Store hidden</b>", `${names} ${stores.length === 1 ? "is" : "are"} no longer shown.`, `Customers: cannot see ${stores.length === 1 ? "it" : "them"}.`, "To do: nothing, if that was you. If not, tell Claude now."].join("\n") };
     case "ordering_down": { const off = stores.filter((s) => s.why === "went_off"), cut = stores.filter((s) => s.why !== "went_off"), at = (x: Problem[]) => list(x.map((s) => store(s.store)));
       return { text: ["<b>Ordering problem</b>", ...(cut.length ? [`${at(cut)}: the order site is not linked to Taager.`, "Customers: can still order, but the orders do not reach Taager."] : []), ...(off.length ? [`${at(off)}: ordering went off, and not by your switch.`, "Customers: can look, but cannot order."] : []), "To do: tell Claude now."].join("\n") }; }

@@ -56,6 +56,7 @@ Deno.serve(async (req) => {
   } catch (e) {
     if (e instanceof ConnectError) return json({ error: e.code }, e.status);
     console.error("telegram_failed", e instanceof Error ? e.message.slice(0, 160) : "error");
+    await db.rpc("error_note", { p_place: "telegram" }).catch(() => null);
     return json({ error: "failed" }, 500);
   }
 });

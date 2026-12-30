@@ -3,6 +3,7 @@
  * fully loaded (it never competes with the hero image or fonts). Errors that
  * happen before then are queued and sent once it starts.
  */
+import {noteBrokenPage} from "./broken-page";
 import {DENY_URLS,IGNORE_ERRORS,SENTRY_DSN,scrubEvent,sentryEnvironment} from "./sentry-config";
 
 type Pending={error:unknown;context?:Record<string,unknown>|undefined};
@@ -14,11 +15,13 @@ let started=false;
 
 export function captureError(error:unknown,context?:Record<string,unknown>){
  if(typeof window==="undefined")return;
+ if(started&&context?.["mechanism"]===undefined)noteBrokenPage(error); // a part of the page fell out
  if(sentry){sentry.captureException(error,context?{extra:context}:undefined);return;}
  if(queue.length<MAX_QUEUE)queue.push({error,context});
 }
 
 const onError=(e:ErrorEvent)=>{if(!sentry)captureError(e.error??e.message,{mechanism:"onerror"});};
+const onBroken=(e:ErrorEvent)=>{noteBrokenPage(e.error,e.filename);};
 const onRejection=(e:PromiseRejectionEvent)=>{if(!sentry)captureError(e.reason,{mechanism:"unhandledrejection"});};
 
 /** Call once from the app root. Returns false when monitoring is disabled for this host. */
@@ -28,6 +31,7 @@ export function startErrorMonitoring(delayMs=3000):boolean{
  if(environment==="local"||import.meta.env.MODE==="test")return false;
  started=true;
  window.addEventListener("error",onError);
+ window.addEventListener("error",onBroken); // stays after Sentry has started
  window.addEventListener("unhandledrejection",onRejection);
  const boot=()=>setTimeout(()=>{void load(environment);},delayMs);
  if(document.readyState==="complete")boot();else window.addEventListener("load",boot,{once:true});

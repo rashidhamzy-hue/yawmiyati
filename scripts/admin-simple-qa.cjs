@@ -44,6 +44,7 @@ const NOT_SENT=[{store:"sa",order:"SA-1000007",at:iso(-146*H),ends_at:iso(22.5*H
 const HELD={files:[{store:"eg",batch:"b1",at:iso(-2*H),ends_at:iso(70*H),words:["The prices are about 10 times lower than in the last good sync. It looks like another currency."]}],
  products:[{store:"sa",sku:"QA1",title:"منظم أدراج تجريبي للمطبخ بثلاث طبقات",since:iso(-2*H),was_minor:12000,now_minor:1200},{store:"iq",sku:"QA2",title:"منتج تجريبي ثانٍ",since:iso(-2*H),was_minor:18000000,now_minor:null}]};
 const STATES={
+ "problems":{home:m=>home(m),problems:{open:["sa"],problems:[{kind:"dry_order",store:"sa",detail:{why:"function"},since:iso(-H)},{kind:"limit",store:null,detail:{why:"traffic",percent:62,level:60},since:iso(-H)},{kind:"nightly",store:"om",detail:{},since:iso(-H)}],usage:[{item:"traffic",used:3175,free_limit:5120,unit:"MB",period:"month",how:"estimate",at:iso(-H),note:null},{item:"robot_minutes",used:null,free_limit:2000,unit:"minutes",period:"month",how:"none",at:null,note:null}],looks:[]}},
  "held-file":{home:m=>home(m),held:HELD},
  "orders-not-sent":{home:m=>home(m,{checkout:m==="sa"||m==="eg"}),not_sent:NOT_SENT,orders:{eg:report("eg",totals(9,7,5,3,0,0,8)),sa:report("sa",totals(12,10,8,5,1,0,31))}},
  "stock-rush":{home:m=>home(m),stock:RUSH},
@@ -75,6 +76,7 @@ function answer(state,writes){
   }
   if(url.pathname==="/functions/v1/yawmiyati-owner")return route.fulfill({json:{sender:false}});
   const fn=(/\/rest\/v1\/rpc\/([a-z0-9_]+)$/.exec(url.pathname)||[])[1],m=body.p_store;
+  if(fn==="owner_problems")return route.fulfill({json:state.problems||{open:[],problems:[],usage:[],looks:[]}});
   if(fn==="owner_held_files")return route.fulfill({json:state.held||{files:[],products:[]}});
   if(fn==="owner_orders_waiting")return route.fulfill({json:state.not_sent||[]});
   if(url.pathname.endsWith("/yawmiyati-order-send"))return route.fulfill({json:{people:[{store:"sa",order:"SA-1000007",name:"اسم تجريبي",phone:"+966500000000"},{store:"eg",order:"EG-1000031",name:"اسم تجريبي ثانٍ",phone:"+201000000000"}]}});
@@ -130,6 +132,13 @@ document.getElementById('go').onclick=async()=>{admin=window.open(${JSON.stringi
    await page.locator("[data-owner-simple]").waitFor({timeout:20000});
    await page.getByText("Reading…").first().waitFor({state:"detached",timeout:20000}).catch(()=>{});
    await page.getByRole("button",{name:"Refresh"}).or(page.getByRole("button",{name:"Try again"})).first().waitFor({timeout:20000});
+   }
+   if(state.problems){
+    const block=page.locator("[data-problems]"),said=await block.innerText();for(const need of ["Problems now","My test order did not go through","Saudi Arabia","may not be able to order","62% used","To do:"])if(!said.includes(need))bad(w,name,'the block does not say "'+need+'"');
+    if(/Last night/.test(said))bad(w,name,"the night's work is said twice");
+    const wide=await page.evaluate(()=>document.documentElement.scrollWidth-document.documentElement.clientWidth);if(wide>1)bad(w,name,"scrolls sideways by "+wide+"px");
+    if(writes.length||errors.length)bad(w,name,"wrote or failed: "+[...writes,...errors].join(", "));
+    await block.screenshot({path:path.join(out,`${name}-${w}.png`)});await ctx.close();continue;
    }
    if(state.held){
     const block=page.locator("[data-held]"),said=await block.innerText();for(const need of ["Taager files I stopped","Egypt","10 times lower","Accept","Throw away","Prices that jumped","120 SAR before, 12 SAR now","no price now","The new price is right"])if(!said.includes(need))bad(w,name,'the block does not say "'+need+'"');
