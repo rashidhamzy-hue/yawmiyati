@@ -5,6 +5,7 @@
 // Session 13b: also Taager's full photo list and texts, and the page, for the gallery and page-fact audits.
 // Read-only. It never writes a supplier cost: Taager's minimum selling price is public to every Taager merchant, the
 // cost is not exported. Usage: node integrity-export.mjs <out dir>   (all five stores, one after another)
+import brand from "./brand-value.cjs";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
@@ -83,7 +84,7 @@ for (const store of ["sa", "ae", "om", "eg", "iq"]) {
   md += "| # | Product | Our door total | Cheapest identical | Their door total | Difference | Seen |\n|---|---|---|---|---|---|---|\n";
   for (const r of rows) {
     const pct = r.sdoor != null ? Math.round((Number(r.door) / Number(r.sdoor) - 1) * 100) : null;
-    md += `| ${r.n} | [${String(r.title).replace(/\|/g, " ")}](https://yawmiyati.shop/${store}/p/${r.slug ?? ""}) | ${usd(r.door)} | ${r.sdoor != null ? `[${String(r.retailer).replace(/\|/g, " ")}](${r.url})` : "none found"} | `
+    md += `| ${r.n} | [${String(r.title).replace(/\|/g, " ")}](${brand.origin}/${store}/p/${r.slug ?? ""}) | ${usd(r.door)} | ${r.sdoor != null ? `[${String(r.retailer).replace(/\|/g, " ")}](${r.url})` : "none found"} | `
       + `${r.sdoor != null ? usd(r.sdoor) + (r.delivery_minor == null || Number(r.delivery_minor) === 0 ? " (no delivery fee stated)" : "") : ""} | ${pct == null ? "" : (pct > 0 ? "+" : "") + pct + "%" + (pct > 15 ? " **dearer**" : "")} | ${r.seen ?? ""} |\n`;
   }
   md += "\n";

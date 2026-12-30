@@ -19,9 +19,9 @@ const LEGACY = { nameAr: "يومياتي", nameLatin: "Yawmiyati", domain: "yawm
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 const uniq = (list: string[]) => [...new Set(list.filter(Boolean))];
 const DISPLAY: { what: string; re: RegExp }[] = [
-  { what: "the Arabic name", re: new RegExp(uniq([LEGACY.nameAr, BRAND.nameAr]).map(esc).join("|")) },
-  { what: "the Latin name", re: new RegExp("(?<![A-Za-z_])(?:" + uniq([LEGACY.nameLatin, BRAND.nameLatin]).map(esc).join("|") + ")(?![A-Za-z_])") },
-  { what: "the domain", re: new RegExp("(?<![a-z0-9-])(?:" + uniq([LEGACY.domain, BRAND.domain, "yawmiyati.com"]).map(esc).join("|") + ")(?![a-z0-9-])", "i") },
+  { what: "the Arabic name", re: new RegExp(uniq([LEGACY.nameAr, BRAND.nameAr, ...BRAND.former.map((f) => f.nameAr)]).map(esc).join("|")) },
+  { what: "the Latin name", re: new RegExp("(?<![A-Za-z_])(?:" + uniq([LEGACY.nameLatin, BRAND.nameLatin, ...BRAND.former.map((f) => f.nameLatin)]).map(esc).join("|") + ")(?![A-Za-z_])") },
+  { what: "the domain", re: new RegExp("(?<![a-z0-9-])(?:" + uniq([LEGACY.domain, BRAND.domain, "yawmiyati.com", ...BRAND.former.map((f) => f.domain)]).map(esc).join("|") + ")(?![a-z0-9-])", "i") },
 ];
 
 /**

@@ -7,6 +7,7 @@
  * Everywhere else (the server, a test that passes its own `request`) the
  * database is asked directly, as before.
  */
+import {BRAND,brandText} from "../brand";
 export type PublicName="catalog"|"product"|"detail"|"offers"|"daily"|"facts"|"status";
 const FN:Record<PublicName,string>={catalog:"public_catalog",product:"public_product_page",detail:"public_catalog_detail",offers:"public_store_offers",daily:"public_daily_offers",facts:"public_market_facts",status:"public_product_status"};
 const RETRY_AFTER_MS=500;
@@ -34,5 +35,7 @@ export async function publicRead(request:typeof fetch,origin:string|URL,key:stri
  try{const second=await once();if(second.ok||second.status===400)return second;}catch{/* last resort below */}
  // Last resort: the database itself, as before session 7. If the Worker's own route is what is broken (it was, for an
  // hour, on its first deploy), the store still shows its products.
- return direct();
+ // It does not know a new name of the store; the Worker's own answers do (public-edge.server.ts).
+ const answer=await direct();
+ return BRAND.former.length&&answer.ok?new Response(brandText(await answer.text()),{status:answer.status,headers:answer.headers}):answer;
 }

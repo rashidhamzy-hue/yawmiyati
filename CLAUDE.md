@@ -262,6 +262,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 |---|---|
 | Storefront pages and components | `src/routes/`, `src/components/store/` |
 | Customer words (dictionaries) | `src/lib/store/{chrome,shop,page,assistant,meta,customer-service}-copy.ts`, `market-experience.ts`, `brand-story.ts` |
+| **The name in one place** (30 Dec 2026): name, domain, slogan, helper's name, contact, logo files, colours | `supabase/functions/_shared/brand.ts`, the only file that may write them; files that cannot import it: `scripts/brand-files.ts`. A rename is `bun scripts/check-brand.ts --rename`, then `--write`; proven on every pull request by the CI job `brand-rename` (`scripts/brand-rename-proof.mjs`); `docs/handoff/BRAND-RENAME.md` |
 | Language rules and style | `supabase/functions/_shared/brain/language-rules.ts`, `docs/ARABIC-STYLE.md` |
 | Design tokens and rules | `src/styles.css`, `docs/DESIGN-SYSTEM.md`, `scripts/contrast.cjs` |
 | Brain: selection, pricing, writer, offers | `supabase/functions/_shared/brain/` |

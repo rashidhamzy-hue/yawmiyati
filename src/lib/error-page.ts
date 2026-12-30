@@ -3,6 +3,8 @@ import { BRAND } from "./brand";
 import { marketIdentity } from "./store/market-identity";
 
 const escapeHtml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+/** One declaration twice: hex for old browsers, then the token's own value. */
+const both = (property: string, colour: keyof typeof BRAND.colours) => `${property}: ${BRAND.colours[colour].hex}; ${property}: ${BRAND.colours[colour].css};`;
 const STORES = ["sa", "ae", "om", "eg", "iq"] as const;
 
 /**
@@ -10,8 +12,8 @@ const STORES = ["sa", "ae", "om", "eg", "iq"] as const;
  * Arabic and right to left, from the dictionary's error words (chrome.error*): the page knows no market and the four
  * texts are the same in all five, so it reads the Saudi dictionary (words audit, 25 Dec 2026: it was English).
  * It stands alone: no stylesheet, font, picture or script of the app (the app is what failed), and no request to any
- * other address. The colours are the brand's own tokens (src/styles.css: background, foreground, primary, gold,
- * border), written as hex with the token's oklch value after it. It offers the way back: try again, the
+ * other address. The brand's colours come from the brand configuration (hex, then the token's oklch value);
+ * the neutral ones repeat src/styles.css. It offers the way back: try again, the
  * home (the visitor's own store, or the chooser), and each of the five stores by name. Never indexed.
  */
 export function renderErrorPage(): string {
@@ -26,19 +28,19 @@ export function renderErrorPage(): string {
     <meta name="robots" content="noindex,nofollow" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <style>
-      body { font: 16px/1.8 system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; background: #fbf9f5; background: oklch(0.982 0.005 80); color: #502a39; color: oklch(0.34 0.06 355); display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; box-sizing: border-box; }
+      body { font: 16px/1.8 system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; ${both("background", "background")} ${both("color", "foreground")} display: grid; place-items: center; min-height: 100vh; margin: 0; padding: 1.5rem; box-sizing: border-box; }
       .card { max-width: 30rem; width: 100%; box-sizing: border-box; text-align: center; padding: 2rem 1.5rem; background: #fffefd; border: 1px solid #e3dfda; border-radius: 1.5rem; }
-      .brand { font-size: 1.5rem; font-weight: 800; color: #a53458; color: oklch(0.5 0.15 5); margin: 0 0 1.25rem; }
-      .brand span { color: #e4ac59; color: oklch(0.78 0.12 75); }
+      .brand { font-size: 1.5rem; font-weight: 800; ${both("color", "primary")} margin: 0 0 1.25rem; }
+      .brand span { ${both("color", "gold")} }
       h1 { font-size: 1.25rem; line-height: 1.5; margin: 0 0 0.5rem; }
       p { color: #685059; color: oklch(0.46 0.035 355); margin: 0 0 1.5rem; }
       .actions, nav { display: flex; gap: 0.5rem; justify-content: center; flex-wrap: wrap; }
       nav { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #e3dfda; }
       a, button { display: inline-flex; align-items: center; justify-content: center; min-height: 44px; box-sizing: border-box; padding: 0 1.1rem; border-radius: 999px; font: inherit; font-weight: 700; cursor: pointer; text-decoration: none; border: 1px solid transparent; }
-      .primary { background: #a53458; background: oklch(0.5 0.15 5); color: #fefbfb; }
-      .secondary, nav a { background: #fffefd; color: #502a39; border-color: #e3dfda; }
+      .primary { ${both("background", "primary")} color: #fefbfb; }
+      .secondary, nav a { background: #fffefd; color: ${BRAND.colours.foreground.hex}; border-color: #e3dfda; }
       nav a { font-size: 0.875rem; }
-      a:focus-visible, button:focus-visible { outline: 2px solid #a53458; outline-offset: 2px; }
+      a:focus-visible, button:focus-visible { outline: 2px solid ${BRAND.colours.primary.hex}; outline-offset: 2px; }
     </style>
   </head>
   <body>

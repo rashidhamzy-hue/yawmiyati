@@ -27,6 +27,7 @@ import {readStoreOffers} from "./store-offers";
 import {computeView,isViewKind,parseViewParams,rawListing,rawView,type SearchView,type ViewKind,type ViewQuery} from "./catalog-views";
 import type {MarketCode} from "./markets";
 import * as Sentry from "@sentry/cloudflare";
+import {brandText} from "../brand";
 import {reading,sharedRead,type Slots} from "../shared-read";
 
 // EGRESS SAVER (25 Dec 2026, until the Supabase quota resets on 29 Dec): a copy is fresh for 30 minutes and may answer
@@ -110,7 +111,8 @@ function report(plan:Plan,served:boolean,d:EdgeDeps){
 }
 const remember=(id:string,at:number,body:string,v:string|null)=>{if(memory.size>600)memory.clear();memory.set(id,{at,body,v});};
 
-const answer=(body:string,source:"fresh"|"database"|"last-good",ageMs:number)=>new Response(body,{status:200,headers:{
+// Every stored answer leaves here: a text written under a former name of the store is shown with today's (brand.ts `former`).
+const answer=(body:string,source:"fresh"|"database"|"last-good",ageMs:number)=>new Response(brandText(body),{status:200,headers:{
  "content-type":"application/json; charset=utf-8",
  // The browser never keeps its own copy: freshness is decided here, in one place.
  "cache-control":"no-store","x-yawmiyati-copy":source,"x-yawmiyati-age":String(Math.max(0,Math.round(ageMs/1000)))}});

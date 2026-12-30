@@ -8,6 +8,7 @@
 //   6 h or less        → one more reminder on the issue;
 //   0 h                → "ordering is closed now";
 //   a fresh sync       → the issue says so and closes.
+import brand from "./brand-value.cjs";
 import {execFileSync} from "node:child_process";
 
 const STAGING="skhtunkknshvolturqlm", OWNER="rashidhamzy-hue", LABEL="taager-sync";
@@ -31,7 +32,7 @@ export function plan(rows,issue,now){
  const {stores,first}=status(rows,now);
  if(!first)return {kind:"none"};
  const table=["| Store | Ordering stops (Beirut) | Hours left |","|---|---|---|",...stores.map((s)=>`| ${NAMES[s.market]??s.market} | ${beirut(s.ends)} | ${s.left<=0?"**closed now**":Math.floor(s.left)} |`)].join("\n");
- const steps="1. Open Taager in your Chrome and press your **Taager Sync** bookmark.\n2. Open yawmiyati.shop/admin, step 1 \"Update from Taager\", and choose the file it saved.\n\nOne run updates all five stores. This issue closes by itself once the sync is in.";
+ const steps="1. Open Taager in your Chrome and press your **Taager Sync** bookmark.\n2. Open "+brand.domain+"/admin, step 1 \"Update from Taager\", and choose the file it saved.\n\nOne run updates all five stores. This issue closes by itself once the sync is in.";
  const seen=(m)=>!!issue&&(issue.body?.includes(m)||issue.comments?.some((c)=>c.body?.includes(m)));
  if(first.left>24&&!stores.some((s)=>s.late))return issue?{kind:"close",body:`The Taager sync is in (next deadline ${beirut(first.ends)}). Closing.`}:{kind:"none"};
  if(!issue)return {kind:"open",title:`Run the Taager sync before ${beirut(first.ends)} (Beirut)`,
