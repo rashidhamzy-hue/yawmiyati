@@ -3,7 +3,7 @@
 // order, made-up people. Time is moved by hand: two hours of retries take seconds.      bun scripts/order-never-lost-sim.ts
 import { openSim, STORES, type Row } from "./local-db/sim-db.ts";
 import { submitOrder, type SubmitDeps } from "../supabase/functions/_shared/order/submit.ts";
-import { sendDue } from "../supabase/functions/_shared/order/send-due.ts";
+import { ownerNotSent, sendDue } from "../supabase/functions/_shared/order/send-due.ts";
 import { wooConnector } from "../supabase/functions/_shared/order/woo-order.ts";
 import { requiredRegions } from "../supabase/functions/_shared/order/price-order.ts";
 import { sealingKey } from "../supabase/functions/_shared/crypto/sealed.ts";
@@ -73,7 +73,7 @@ async function pass(minutes: number) {
 /** What the scheduler does every minute, including its own "is anything due?". */
 const tick = async () => { const due = (await rpc("order_send_due", {})) as unknown[]; return due.length ? sendDue({ rpc, connector, keys: [KEY] }) : { due: 0, sent: 0, failed: 0, stopped: 0, skipped: 0 }; };
 const minutes = async (n: number) => { const sum = { due: 0, sent: 0, failed: 0, stopped: 0, skipped: 0 } as Row; for (let i = 0; i < n; i++) { await pass(1); const r = (await tick()) as Row; for (const k in r) sum[k] += r[k]; } return sum; };
-const fresh = async () => { await settle(); for (const k in site) site[k] = []; mode = "up"; searchDown = false; wait = 0; clock = 0; asked.made = asked.looked = 0; await sql("truncate public.order_attempts, public.store_orders, public.order_quality_queue, public.stock_holds cascade"); await Promise.all(STORES.map((s) => sql("select public.stock_steps_refresh($1)", [s]))); };
+const fresh = async () => { await settle(); for (const k in site) site[k] = []; mode = "up"; searchDown = false; wait = 0; clock = 0; asked.made = asked.looked = 0; await sql("truncate public.support_cases, public.owner_channel_orders, public.order_attempts, public.store_orders, public.order_quality_queue, public.stock_holds cascade"); await Promise.all(STORES.map((s) => sql("select public.stock_steps_refresh($1)", [s]))); };
 const all = () => Object.values(site).flat(), number = (o: Woo) => o.meta_data.find((x) => x.key === "ym_order_number")!.value;
 /** Each of these people has exactly one parcel at the right site, with exactly what that person typed; nothing else is there, and no copy is left. */
 async function onceEach(who: Who[], what: string) {
@@ -119,7 +119,24 @@ t = performance.now(); await fresh(); mode = "shaky";
   let m = 0; for (; m < 960 && (await sql("select 1 from public.order_copies limit 1")).length; m += 5) await minutes(5);
   await onceEach(who, "300 in five minutes"); slow.sort((a, b) => a - b); say(`5. 300 orders in 5 minutes, about one try in three fails: ${all().length} parcels, ${first} at the first try, the last after ${m} minutes; answers: middle ${Math.round(slow[150]!)} ms, slowest ${Math.round(slow[299]!)} ms (${secs(t)})`); ok(slow[299]! < 2000, "the slowest answer in the rush is under 2 seconds", Math.round(slow[299]!)); }
 
-// ================================================================ 6. the owner's word, the clock, the switch, the key
+// ================================================================ 6. what the owner is told and can do while the site is off
+await fresh(); mode = "down";
+{ await sql("delete from public.owner_channel_outbox where true"); await sql("update public.owner_channel set tg_user = 99, tg_chat = 99, tg_name = 'x', linked_by = (select user_id from public.dashboard_members limit 1), linked_at = now() - interval '9 days' where one");
+  await sql("insert into public.dashboard_members(user_id, store_code) select (select user_id from public.dashboard_members limit 1), s.code from public.stores s on conflict do nothing");
+  const who = await Promise.all(Array.from({ length: 12 }, (_, i) => shopper(STORES[i % 5]!))); for (const w of who) await press(w); await settle(); const owner = await sim.owner("sa"), told = async () => (await sql("select payload::text as p from public.owner_channel_outbox where kind in ('orders_waiting', 'orders_ending', 'order_failed', 'orders_failed') order by id")).map((r) => r["p"] as string);
+  const minute = async (n: number) => { for (let i = 0; i < n; i++) { await pass(1); await tick(); await sql("select public.owner_channel_collect_orders(now())"); await sql("select public.support_watch(now())"); } };
+  await minute(118); ok((await told()).length === 0, "nothing is said in the first two hours", await told()); await minute(40); const said = await told(); ok(said.length === 1 && JSON.parse(said[0]!).orders === 12, "after two hours: one message for all 12", said);
+  ok(!who.some((w) => said.join().includes(w.name) || said.join().includes(w.phone.slice(-8))), "nobody's name or phone in it"); ok((await sql("select 1 from public.support_cases where kind = 'not_sent'")).length === 0, "and no case beside it");
+  const d = { rpc, connector, keys: [KEY], asOwner: (fn: string, a: Record<string, unknown>) => sim.call<unknown>(fn, a, owner) }, seen = await ownerNotSent(d, { action: "names" }) as { people: Row[] };
+  ok(seen.people.length === 12 && who.every((w) => seen.people.some((p) => p["name"] === w.name && String(p["phone"]).endsWith(w.phone.slice(-8)))), "the signed-in owner sees every name and phone", seen.people.length);
+  ok(await ownerNotSent({ ...d, asOwner: (fn, a) => sim.call(fn, a, crypto.randomUUID()) }, { action: "names" }).then(() => false, () => true), "a signed-in stranger sees none");
+  const list = await sim.call<Row[]>("owner_orders_waiting", {}, owner), first = list[0]!, second = list[1]!; mode = "up";
+  ok((await ownerNotSent(d, { action: "stop", store: first["store"], order: first["order"] }) as Row)["result"] === "stopped", "stop: never sent"); ok((await ownerNotSent(d, { action: "try", store: second["store"], order: second["order"] }) as Row)["result"] === "sent", "try now: sent");
+  await minute(70); ok(all().length === 11 && new Set(all().map(number)).size === 11, "the other ten follow, once each", all().length); ok((await told()).length === 1, "still one message in all"); say(`6. 12 orders waiting: ${said.length} message, names only for the signed-in owner`); }
+await fresh(); await sql("delete from public.owner_channel_outbox where true"); mode = "down";
+{ await press(await shopper("sa")); await settle(); await pass(6 * 24 * 60 + 5); await sql("select public.owner_channel_collect_orders(now())"); await sql("select public.order_copies_old(now())"); ok((await sql("select 1 from public.owner_channel_outbox where kind = 'orders_ending'")).length === 1 && (await sql("select 1 from public.order_copies")).length === 1, "a day before the end the owner is told, and the copy is still there"); }
+
+// ================================================================ 7. the owner's word, the clock, the switch, the key
 await fresh(); mode = "down";
 { const w = await shopper("om"), a = await press(w); await settle(); await sql("update public.order_copies set stop_wanted = true, next_at = now() where true"); await minutes(3); ok((await sql("select status from public.store_orders"))[0]!["status"] === "failed", "stopped while the site is silent: it waits until the site can say whether it has the order");
   mode = "up"; await minutes(65); const o = (await sql("select status, failure from public.store_orders"))[0]!; ok(o["status"] === "refused" && all().length === 0 && (await sql("select 1 from public.order_copies")).length === 0, "stopped by the owner: never sent, copy deleted", o); ok((await rpc("public_order_status", { p_store: "om", p_order_number: a.body["order_number"], p_event_id: w.id })) === null, "stopped by the owner: her page no longer says placed"); }

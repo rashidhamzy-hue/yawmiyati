@@ -57,6 +57,10 @@ export type DeskStore = { store: MarketCode; ordering: boolean; orders_today: nu
 export type DeskCase = CaseCard & { buttons: { key: string; label: string; ask?: string }[]; messages: { text: string; contact: string; at: string }[]; log: { at: string; via: string; what: string }[] };
 export type Desk = { stores: DeskStore[]; cases_open: number; cases_late: number; cases: DeskCase[] };
 export type DeskMore = { returns: { store: MarketCode; title: string; reason: string; cases: number; open: number; refunded_usd: number | null }[]; nearly_out: { store: MarketCode; title: string; taager_id: number; pieces: number | null }[] };
+/** An order the order site has not confirmed (docs/handoff/ORDER-NEVER-LOST.md): nothing about a person; the names are asked for on their own. */
+export type NotSentOrder = { store: MarketCode; order: string; at: string; ends_at: string; next_at: string; tries: number; why: string | null; usd: number | null; items: { title: string; quantity: number }[] | null; stopping: boolean };
+export type NotSentPerson = { store: MarketCode; order: string; name: string | null; phone: string | null };
+export type NotSentResult = "sent" | "failed" | "stopped" | "skipped" | "gone";
 export type AdTables = { videos: AdVideoRow[]; products: AdProductRow[] };
 
 export function ownerPagesClient(origin: string, publicKey: string, token: string, request: typeof fetch = fetch) {
@@ -112,6 +116,9 @@ export function ownerPagesClient(origin: string, publicKey: string, token: strin
     channelConnect: () => telegram({ action: "connect" }).then((r) => r.json() as Promise<ChannelCode>),
     channelDisconnect: () => rpc<boolean>("owner_channel_disconnect", {}),
     channelSwitch: (what: ChannelSwitch, on: boolean) => rpc<boolean>("owner_channel_switch", { p_what: what, p_on: on }),
+    notSent: () => rpc<NotSentOrder[]>("owner_orders_waiting", {}),
+    notSentPeople: () => call("yawmiyati-order-send", "owner_orders_waiting", { action: "names" }).then((r) => r.json() as Promise<{ people: NotSentPerson[] }>),
+    notSentDo: (action: "try" | "stop", store: MarketCode, order: string) => call("yawmiyati-order-send", "owner_orders_waiting", { action, store, order }).then((r) => r.json() as Promise<{ result: NotSentResult }>),
     orderSafety: () => rpc<OrderSafety>("owner_order_safety", {}),
     setOrderSafety: (what: string, value: string) => rpc<boolean>("owner_order_safety_set", { p_what: what, p_value: value }),
     refusals: (store: MarketCode, days: number) => rpc<Refusals>("owner_refusals", { p_store: store, p_days: days }),

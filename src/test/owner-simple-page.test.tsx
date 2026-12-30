@@ -53,8 +53,8 @@ describe("the owner's short page (/admin)", () => {
     const table = screen.getByRole("table");
     expect(within(table).getAllByRole("row")).toHaveLength(6);
     expect(within(table).getAllByText("290")).toHaveLength(5);
-    // Before launch only the store's status is read: one call per store, one store after another. The stock block is one read for all five.
-    expect(calls.map((c) => c.fn + (c.body.p_store ? ":" + c.body.p_store : ""))).toEqual(["owner_stock_block", "owner_desk", ...STORES.map((m) => "owner_home:" + m), "owner_sync_state"]);
+    // Before launch only the store's status is read: one call per store, one store after another. The stock block and the orders not sent yet are one read each for all five.
+    expect(calls.map((c) => c.fn + (c.body.p_store ? ":" + c.body.p_store : ""))).toEqual(["owner_orders_waiting", "owner_stock_block", "owner_desk", ...STORES.map((m) => "owner_home:" + m), "owner_sync_state"]);
     // Before the first comparison (or before the database update) the page claims nothing.
     expect(document.querySelector("[data-in-sync]")).toBeNull();
     expect(document.body.textContent).not.toMatch(/Approve|Reject|budget|Retire|Store check|brain/i);

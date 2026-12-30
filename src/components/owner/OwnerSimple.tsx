@@ -12,6 +12,7 @@ import { OwnerStock, OwnerStockSettings } from "./OwnerStock";
 import { OwnerTelegram } from "@/components/owner/OwnerTelegram";
 import { OwnerAds, OwnerRates } from "@/components/owner/OwnerAds";
 import { OwnerTracking } from "@/components/owner/OwnerTracking";
+import { OwnerNotSent } from "./OwnerNotSent";
 import { OwnerOrderSafety } from "@/components/owner/OwnerOrderSafety";
 import { heldWhy } from "@/lib/store/held-reasons";
 import { TaagerImport } from "@/components/owner/TaagerImport";
@@ -138,6 +139,8 @@ export function OwnerSimple({ origin, publicKey, token }: Props) {
       </p>}
       {note && <p role="status" className="mt-1 text-sm font-semibold">{note}</p>}
     </section></Part>
+
+    <Part><OwnerNotSent pages={pages} /></Part>
 
     <Part><section aria-labelledby="today-h" className={card} data-today="">
       <h2 id="today-h" className={heading}>Today</h2>

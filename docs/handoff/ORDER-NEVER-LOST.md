@@ -44,6 +44,19 @@ With the safe copy switched off, or without the key, everything is as before 30 
 
 Proof: `bun scripts/order-never-lost-sim.ts` (about a minute, on every pull request) and `docs/order-send-again-test.sql`.
 
+## 3. What the owner is told
+
+| When | What |
+|---|---|
+| First two hours | Nothing. The order is being sent again by itself |
+| After two hours | One Telegram message: how many, store and order number. Never a name, a phone or an address. Orders that reach two hours within the same hour come together |
+| Any time | `/admin` → "Orders not sent yet" (only there while one waits): the products, why, and how long the details are kept. **Show names and phones** opens them for this one look, and the look is written into the log. **Try now** sends it at once. **Stop this order**: it is never sent; if the site has it already, the page says so |
+| One day before the seven days end | One Telegram message: call now, then the details are deleted |
+| After seven days | The copy is deleted in any case. The order becomes a case "did not reach Taager" |
+
+The key is not in the database, so the names are opened by the function `yawmiyati-order-send` with the owner's own session (`owner_order_boxes` decides who is an owner).
+An order without a copy (switch off) is told at once, as before.
+
 ## 9. Undo
 
 One file for each step in `docs/handoff/undo/` (newest first). `scripts/local-db/undo-test.sh` applies every undo and then the migrations again, and compares every function, table, right,
