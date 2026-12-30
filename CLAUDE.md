@@ -1,4 +1,4 @@
-# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 30 Dec 2026, session 30)
+# CLAUDE.md: Yawmiyati (current guide, rewritten 10 Dec 2026, last brought up to date 30 Dec 2026, session 31)
 
 Yawmiyati (يومياتي) is one Arabic cash-on-delivery store per country (Saudi Arabia, UAE, Oman, Egypt, Iraq) on
 `yawmiyati.shop/sa|ae|om|eg|iq`. Claude is the only builder of this repository and its database. This file is the
@@ -49,12 +49,13 @@ Shopper → Cloudflare Worker (TanStack Start storefront, this repo, deployed fr
 | Stock control: pieces left for us, checked and reserved with the order (30 Dec 2026) | APPLIED 30 Dec 2026, OFF in every store (`stock_rules`). The database refuses to open a store while it is off there (`stock_control_off`), and to switch it off while the store is open (`ordering_open`). Next steps are the owner's: `docs/handoff/STOCK-CONTROL.md`, section 6 |
 | Tracking: TikTok, Google Analytics, three product feeds, order source, daily check, table by source | Built, OFF, eight switches in Settings → Tracking (TikTok also needs `ADS_LIVE`). `docs/handoff/TRACKING.md` |
 | Personal data of orders finished 180+ days ago | Removal built, OFF (`customer_data_rule.enabled`); the owner says yes first (`docs/handoff/CUSTOMER-DATA.md`) |
-| Refresh every 20 minutes, migration `20261231160000_snapshot_timing_back.sql` | **ON HOLD, NOT APPLIED (owner, 29 Dec 2026, said again that evening).** The file is on main; never apply it without the owner's yes. An unchanged store is refreshed every 60 minutes; a change still shows within a minute or two. The faster refresh (`20261231200000_refresh_once.sql`) is live since 29 Dec (`docs/handoff/SESSION-24.md`, section 4) |
+| Refresh of an unchanged store | Every 60 minutes; a change shows within a minute or two (`20261231200000_refresh_once.sql`, live since 29 Dec). The file `20261231160000_snapshot_timing_back.sql` (every 20 minutes, never applied) was **deleted on 30 Dec 2026 on the owner's order**: do not bring it back |
+| Taager file check: a wrong file moves no price (30 Dec 2026) | ON in every store. A file that looks wrong is held whole; one product with an extreme price waits alone. The owner accepts or throws away in `/admin`. `docs/handoff/HELD-FILES.md` |
 
 To resume the paid API when the owner says so: jobs 4, 8, 9 on; `brain_settings.daily_budget_microusd` back to $10 per
 store; `brain_budget.monthly_limit_microusd` to $60.
 
-- **Order of work (owner, 29 Dec 2026)**: the merges are done (`docs/handoff/SESSION-25.md`); next lighter product builds, then the new products with "Taager add all". Iraq's dollar rate (1,515) must be decided before any ads in Iraq.
+- **Order of work (owner, 29 Dec 2026)**: the merges are done (`docs/handoff/SESSION-25.md`); next lighter product builds, then the new products with "Taager add all". Iraq's dollar rate (1,515, `docs/handoff/DOLLAR-RATE.md`) must be decided before any ads in Iraq.
 
 ## 3. Rules that hold
 
@@ -288,7 +289,11 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Tracking (28 Dec 2026): events, links, feeds, order source, daily check | `src/lib/analytics/`, `OwnerTracking.tsx`, `OwnerSources.tsx`, `_shared/ads/reconcile.ts`, `_shared/owner/sources.ts`, migrations `20270106090000`-`092000`; tests `tracking-once`, `tracking-feeds`, `tiktok-events`, `ga4-events`, `reconcile`, `owner-sources` and `docs/tracking-test.sql`; `docs/handoff/TRACKING.md` |
 | Health address | `/api/health` and `/api/health/orders`: `src/lib/health.server.ts`, `docs/handoff/UPTIME.md` |
 | When something goes wrong; database backup; the helper's sync | `docs/handoff/runbooks/`; `docs/handoff/DATABASE-BACKUP.md`; `docs/handoff/HELPER-SYNC.md` |
-| Dollars the owner sees, and ad decisions | `reporting_rates` (Settings), never `MARKETS.perUsd`, which belongs to prices and floors |
+| Dollars: one rate per store, with its date and source (30 Dec 2026) | `reporting_rates` is the only source for money pages, order risk, ads, offers, reports and Google Analytics. The older figure (`store_commerce_facts.per_usd`, `MARKETS.perUsd`) belongs only to customer prices and profit floors until the owner decides; a test fails if anything new reads it. `docs/handoff/DOLLAR-RATE.md` |
+| One calendar (30 Dec 2026): Ramadan, the two Eids, Chinese New Year, weekends | `calendar_dates`, `calendar_weekends`, corrected by the owner in `/admin`; `season.ts` and `learn/seasonal.ts` follow the same dates. It changes only the delivery sentence, when an order counts as late, and which season products lead. `docs/handoff/CALENDAR.md` |
+| Quantity prices only where people buy several; offers Taager stopped (30 Dec 2026) | `bought_in_several` in the database and `quantity-type.ts`, the same words (`quantity-type.test.ts`); in doubt, no quantity price. `taager_offers_over` marks an offer Taager no longer gives: never shown, never counted on. `docs/handoff/QUANTITY-AND-LISTS.md` |
+| **Taager rewrites its products** (30 Dec 2026) | new text and new photos, sometimes a newer model, under the same SKU: after a sync read again every product whose photos are all different from ours. Before correcting a page keep it with `page_copy_keep`; `page_copy_back` puts it back. `docs/handoff/PAGE-FIGURES.md` |
+| **The true state of every store** (30 Dec 2026) | `select public.store_state_report();` (or `('sa')`): switches, products on sale and hidden, last accepted sync, held files, problems, last night, rate, waiting orders, database size. `docs/handoff/STATE-REPORT.md` |
 | Older owner page, unlinked fallback `/admin/details` | `src/routes/admin_.details.tsx`, the other files of `src/components/owner/`; never delete it before the tools listed in `ADMIN-2026-12-30.md` have moved |
 | Taager's changes and deals (27 Dec 2026; draft, off until its steps are done) | `taager_changes`, `taager_places`, `brain_deals` (migrations `20261231120000`-`122000`), `_shared/brain/deal-list.ts`, `_shared/learn/after-sync.ts`; tested by `scripts/taager-deals-sim.ts` and `scripts/taager-sync-qa.cjs`; steps in `docs/handoff/TAAGER-DEALS-2026-12-27.md` |
 | Taager bookmarklets (sync v14, 30 Dec 2026; add-all v9) | `tools/taager/` (after a change run `write-bookmarklets.sh`), `docs/handoff/TAAGER-SYNC-V11-2026-12-28.md` (every Taager field and who uses it), `TAAGER-BROWSER-SYNC.md`; tested by `scripts/taager-{sync-run,sync,add-all}-qa.cjs`; categories in `taager_categories`, last result in `taager_reads` |
@@ -301,7 +306,7 @@ store; `brain_budget.monthly_limit_microusd` to $60.
 | Runbooks | `docs/handoff/OPERATIONS-RUNBOOKS.md` |
 | AI cost rules | `docs/AI-COSTS.md` |
 | SQL tests (rollback-only) | `docs/*-test.sql`, run by `scripts/local-db/run.sh test <name>` and CI job `database`; before one goes to the real database, run it on a practice copy made like the live store (`scripts/local-db/like-live.sql`) |
-| Latest session handoffs | **`docs/handoff/SESSION-30.md`** (no order lost, doubled or cancelled in silence), **`docs/handoff/SESSION-29.md`** (the owner's pages, message form, Telegram), **`docs/handoff/SESSION-28.md`** (cart suggestions, season, end of a product page; the tools only `/admin/details` has), **`docs/handoff/SESSION-27.md`** (stock control applied, off), `SESSION-26.md` (the pictures applied, what came back), `SESSION-25.md` (the six pieces on main, everything still open), `SESSION-24.md` (833 live, first full sync), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
+| Latest session handoffs | **`docs/handoff/SESSION-31.md`** (wrong files, one rate, one calendar, quantity prices, page figures, state report), **`docs/handoff/SESSION-30.md`** (no order lost, doubled or cancelled in silence), **`docs/handoff/SESSION-29.md`** (the owner's pages, message form, Telegram), **`docs/handoff/SESSION-28.md`** (cart suggestions, season, end of a product page; the tools only `/admin/details` has), **`docs/handoff/SESSION-27.md`** (stock control applied, off), `SESSION-26.md` (the pictures applied, what came back), `SESSION-25.md` (the six pieces on main, everything still open), `SESSION-24.md` (833 live, first full sync), `SESSION-20.md` (database diet, ads readiness, Iraq pass), `SESSION-19.md` |
 | Orders by product (owner report) | `brain_order_report(store, days)`, `/admin/details`; `/admin` → Orders → "Orders by product" reads `brain_order_status_report` |
 | Ads: Pixel and Conversions API | `src/lib/analytics/`; the Pixel ID is public, the access token (`META_CAPI_TOKEN`) is a Cloudflare secret, never in the repo |
 | Section page sort, on-offer filter, paging | `src/lib/store/section-browse.ts`, `src/components/store/ApprovedCategoryProductGrid.tsx` |
@@ -326,7 +331,8 @@ own GitHub build.
 4. A session cannot reach the store or download workflow artifacts: read QA pictures from the `qa-shots` branch,
    read numbers from a workflow's log (`gh api repos/<owner>/<repo>/actions/jobs/<id>/logs`: the probe and Lighthouse
    print theirs there) and check the database with read-only SQL.
-5. End every session with `docs/handoff/SESSION-<n>.md` and a project doc `claude/update-<date>-….md`: what changed,
+5. **Every figure about the present state in a handoff comes from `store_state_report()`**, read that day; never copied from an older document (owner, 30 Dec 2026).
+6. End every session with `docs/handoff/SESSION-<n>.md` and a project doc `claude/update-<date>-….md`: what changed,
    what was tested and the numbers, what still blocks launch, exactly what the owner must do.
 
 ## 6. What blocks launch
