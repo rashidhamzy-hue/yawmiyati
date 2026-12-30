@@ -86,7 +86,7 @@ jobs:
       - run: scripts/local-db/run.sh up
       - name: Rollback-only SQL tests
         run: |
-          for t in gone-and-slow watch whole-sets state-report quantity-and-lists page-figures calendar one-rate held-no-stock shared-connection orders-not-sent order-send-again picture-steps order-basket taager-changes ai-job-lifecycle autopilot blacklist-order-quality brain-commerce-v2 brain-product-extras brain-publish catalog-draft catalog-release cod-orders daily-loop daily-offers kids-section market-evidence order-tracking-scorecards page-layout pricing-band public-catalog-search shopping-assistant-budget store-offers taager-info-pages whatsapp-assistant server-runner-budget model-trials owner-home owner-pages owner-channel owner-channel-summary api-safe-updates never-sold-plant standing-offers-minimum public-snapshot owner-test-orders gone-from-taager publish-guard offers-core set-piece-names store-check weak-photos-last quantity-deal-rule quantity-tiers reseller-evidence claude-decisions photo-captions revise-page brain-unpause live-offers-stay claude-publish price-audit background-calls product-families daily-offers-by-rules bigger-deal-follows offers-by-rules folded-pack-moves snapshot-page-text-soft retire-listing reprices-by-rules s22-prepared-publish gallery-add main-pictures page-corrections same-product-twice snapshot-holds colour-choice store-check-noise taager-sections taager-lists-each taager-partial-read deal-step bundle-pieces snapshot-per-store snapshot-one-store-at-a-time s9-floor-offers-colours twin-check amount-check nightly-checks studio-restore housekeeping singles-only order-status-tracking order-status-lookup offer-system pricing-ladder product-page-status order-safety ads-core ads-stock ads-stops-first taager-categories taager-bundle-stock taager-offer-trust market-check-58 taager-only-offers owner-price-check iraq-prices-prepared snapshot-speed read-once read-once-sa-audit read-once-sa-offers support-cases smart-pricing order-ratings tracking late-sync public-health stock-control order-safe-copy access-closed customer-data; do
+          for t in launch-gate gone-and-slow watch whole-sets state-report quantity-and-lists page-figures calendar one-rate held-no-stock shared-connection orders-not-sent order-send-again picture-steps order-basket taager-changes ai-job-lifecycle autopilot blacklist-order-quality brain-commerce-v2 brain-product-extras brain-publish catalog-draft catalog-release cod-orders daily-loop daily-offers kids-section market-evidence order-tracking-scorecards page-layout pricing-band public-catalog-search shopping-assistant-budget store-offers taager-info-pages whatsapp-assistant server-runner-budget model-trials owner-home owner-pages owner-channel owner-channel-summary api-safe-updates never-sold-plant standing-offers-minimum public-snapshot owner-test-orders gone-from-taager publish-guard offers-core set-piece-names store-check weak-photos-last quantity-deal-rule quantity-tiers reseller-evidence claude-decisions photo-captions revise-page brain-unpause live-offers-stay claude-publish price-audit background-calls product-families daily-offers-by-rules bigger-deal-follows offers-by-rules folded-pack-moves snapshot-page-text-soft retire-listing reprices-by-rules s22-prepared-publish gallery-add main-pictures page-corrections same-product-twice snapshot-holds colour-choice store-check-noise taager-sections taager-lists-each taager-partial-read deal-step bundle-pieces snapshot-per-store snapshot-one-store-at-a-time s9-floor-offers-colours twin-check amount-check nightly-checks studio-restore housekeeping singles-only order-status-tracking order-status-lookup offer-system pricing-ladder product-page-status order-safety ads-core ads-stock ads-stops-first taager-categories taager-bundle-stock taager-offer-trust market-check-58 taager-only-offers owner-price-check iraq-prices-prepared snapshot-speed read-once read-once-sa-audit read-once-sa-offers support-cases smart-pricing order-ratings tracking late-sync public-health stock-control order-safe-copy access-closed customer-data; do
             scripts/local-db/run.sh test "$t"
           done
       - name: Every undo of the order safety work, back and forth
@@ -167,6 +167,18 @@ jobs:
       - run: scripts/local-db/run.sh up
       - run: bun install --frozen-lockfile
       - run: bun scripts/alarms-sim.ts ${{ matrix.part }}
+  # The launch gate (docs/handoff/LAUNCH-GATE.md): each of its lines turned red refuses the opening; the test window ends by itself; the day's cap holds in a rush.
+  launch-gate:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: "1.3.14"
+      - run: scripts/local-db/run.sh up
+      - run: bun install --frozen-lockfile
+      - run: bun scripts/launch-gate-sim.ts
   # One order must stay fast, and be charged exactly as the whole store's own rules say (docs/handoff/ORDER-SPEED.md): stores of the real size, the
   # real order code, a pretend order site. "speed" runs alone, so nothing else on the machine is measured with it. "never-lost": the order site is
   # off for hours, loses its answer, needs six seconds, or fails one time in three, and still every order arrives exactly once.

@@ -2,6 +2,8 @@
 -- the same order once, pieces given back, a sync that already holds an order, the steps, the stock run that is never a sync, and who may call what.
 -- The rushes and other sellers are in scripts/stock-control-sim.ts. Made-up products only.
 begin;
+-- This test is about something else than the launch gate (docs/launch-gate-test.sql). Undone at the end, like everything here.
+alter table public.stores disable trigger zz_launch_gate_guard;
 do $$
 declare u uuid; r uuid; b uuid; f uuid; n integer; j jsonb; a jsonb; m text; v text; e uuid; o text; l uuid;
  img text := 'https://media.taager.com/99000001-2222-3333-4444-555555555555.jpg'; fin jsonb := '{"price":130,"originalPrice":100,"profit":30}';

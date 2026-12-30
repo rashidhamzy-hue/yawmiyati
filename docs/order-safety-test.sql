@@ -4,6 +4,8 @@
 -- change nothing; the robot check cannot be switched on without its key; no share and no warning before there are enough
 -- orders; the waiting rule does nothing until it is switched on. The 147 behaviour cases are in scripts/order-safety-sim.ts.
 begin;
+-- This test is about something else than the launch gate (docs/launch-gate-test.sql). Undone at the end, like everything here.
+alter table public.stores disable trigger zz_launch_gate_guard;
 do $$
 declare u uuid; r record; res jsonb; n integer; ok boolean; e uuid := gen_random_uuid(); ph text := repeat('a', 64); bk text := repeat('c', 64);
   q jsonb := '{"subtotal_minor":14000,"delivery_minor":2800,"total_minor":16800,"saving_minor":0,"free_delivery":"","items":[{"sku":"X1","slug":"os-x","quantity":1,"total_minor":14000}]}';

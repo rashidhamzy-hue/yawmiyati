@@ -3,6 +3,7 @@
 // two pieces at the quantity price, a pair, the four stock readings, one return. No network, no real order.
 //   bun scripts/g1-rehearsal.ts          both countries, at the same time
 //   bun scripts/g1-rehearsal.ts ae|sa    one of them
+import { eachOf, gateGreen } from "./local-db/gate-green.ts";
 import { openSim, type Row } from "./local-db/sim-db.ts";
 import { submitOrder } from "../supabase/functions/_shared/order/submit.ts";
 import { wooConnector } from "../supabase/functions/_shared/order/woo-order.ts";
@@ -15,7 +16,7 @@ const PHONE = { ae: "0529315608", sa: "0521345678" }[S], SHEET = { ae: "docs/han
 const DB = "g1_rehearsal_" + S, base = `postgres://postgres@127.0.0.1:${process.env.YAW_PGPORT ?? "54329"}/`, files = [...(await Bun.file(SHEET).text()).matchAll(/```sql\n([\s\S]*?)```/g)].map((m) => m[1]!);
 let bad = 0; const ok = (yes: unknown, what: string, seen?: unknown) => { if (!yes) bad++; console.log(`${yes ? "ok     " : "PROBLEM"} ${what}${yes || seen === undefined ? "" : "  →  " + JSON.stringify(seen)}`); };
 ok(files.length === 3, "the sheet holds three SQL files", files.length); const [prepare, open, close] = files as [string, string, string];
-const sim = await openSim(DB, 4), { sql } = sim, one = async (q: string, v: unknown[] = []) => (await sql(q, v))[0]?.["v"];
+const sim = await openSim(DB, 4, true), { sql } = sim, one = async (q: string, v: unknown[] = []) => (await sql(q, v))[0]?.["v"];
 await Bun.$`psql -q -v ON_ERROR_STOP=1 -d ${base + DB} -f scripts/local-db/load-real-size.sql`.quiet();
 /** One file in one transaction, as Staging SQL applies a migration; the answer is the error, or null. */
 const apply = async (q: string) => { const r = await Bun.$`psql -q -1 -v ON_ERROR_STOP=1 -d ${base + DB} -c ${q}`.quiet().nothrow(); return r.exitCode ? String(r.stderr) : null; };
@@ -28,22 +29,25 @@ let e = await apply(`update public.stock_rules set enabled = true where store_co
 ok(e?.includes("taager_offers_not_confirmed"), "the sheet as it was: refused by the offer guard", e);
 ok((await one(`select enabled as v from public.stock_rules where store_code = '${S}'`)) === false, "a refused file leaves nothing behind");
 await sql(`delete from public.woo_connections where store_code = '${S}'`); await sql(`delete from public.woo_site_checks where store_code = '${S}'`);
-ok((e = await apply(open))?.includes("not connected"), "file 2 without an order site: refused", e);
 await sql(`insert into public.woo_connections(store_code, site_url, key_permissions) values ('${S}', 'https://ops.example', 'read_write')`);
-ok((e = await apply(open))?.includes("not listening"), "file 2 while Taager is not listening: refused", e);
-await sql(`insert into public.woo_site_checks(store_code, ok, hooks) values ('${S}', true, '{"ok": true}')`);
+// Everything else of the gate as a store in order leaves it, but not the three things this sheet is about.
+const green = gateGreen(S); for (const k of ["taager_file", "night", "prices_offers", "order_site", "backup", "telegram", "order_protection", "daily_cap", "problems"]) if (k !== "taager_file") await eachOf(sql, green[k]!); else await sql(`insert into public.taager_sync_batches(market, country, source, completed_at, verdict) values ('${S}', 'X', 'taager-browser', now(), 'passed')`);
 ok((e = await apply(open))?.includes("stock_control_off"), "file 2 without file 1: refused by the stock guard", e);
 ok((await kinds()).every((k) => k["state"] === "listed"), "and the offers are not watched either");
 
 // ---- the day before
 ok((e = await apply(prepare)) === null, "file 1 is accepted", e); ok((await one(`select count(*)::integer as v from public.stock_counts where store_code = '${S}'`)) > 50, "the pieces are counted"); ok((await opened()) === false, "and the store is still closed");
 await sql(`update public.taager_catalog set synced_at = synced_at - interval '30 hours' where market = '${S}'`); await sql(`update public.taager_catalog set synced_at = synced_at - interval '60 hours' where market = '${S}'`);
-ok((e = await apply(open))?.includes("sync is late"), "file 2 with an old sync: refused", e); await sql(`update public.taager_catalog set synced_at = synced_at + interval '90 hours' where market = '${S}'`);
+ok((e = await apply(open))?.includes("taager_file"), "file 2 with an old sync: refused", e); await sql(`update public.taager_catalog set synced_at = synced_at + interval '90 hours' where market = '${S}'`);
+
+for (const [q, back, what] of [[`update public.woo_site_checks set hooks = '{"ok": false}' where store_code = '${S}'`, green["order_site"], "while Taager is not listening"], [`update public.store_day_caps set per_day = null where store_code = '${S}'`, green["daily_cap"], "without a cap of orders a day"], ["update public.backup_runs set at = now() - interval '3 days' where true", green["backup"], "with an old database copy"]] as [string, string, string][]) {
+  await sql(q); e = await apply(open); ok(e?.includes("launch_gate: "), `file 2 ${what}: refused`, e); await eachOf(sql, back); }
+ok((await one(`select public.launch_gate('${S}')->>'ready' as v`)) === "false", "for customers the gate stays shut until a test order is delivered");
 
 // ---- the day
 ok((e = await apply(open)) === null, "file 2 is accepted", e); ok((await opened()) === true, "the store takes orders");
 ok((await kinds()).every((k) => k["state"] === "watching"), "every kind of offer in use is watched", await kinds());
-ok((await one("select count(*)::integer as v from public.stores where checkout_enabled")) === 1, "no other store is open");
+ok((await one("select count(*)::integer as v from public.stores where checkout_enabled")) === 1, "no other store is open"); ok((await one("select count(*)::integer as v from public.launch_windows where closed_at is null and ends_at <= now() + interval '2 hours'")) === 1, "and it closes by itself after two hours at most");
 // The basket: a pair, and two pieces of another product with a two-piece price; none of the three low.
 const free = `not exists (select 1 from public.stock_steps s join public.brain_listings y on (y.store_code, y.sku) = (s.store_code, s.sku) where s.store_code = '${S}' and y.listing_id = any(%))`;
 const pairs = await sql(`select o.id::text as id, o.items->0->>'listing_id' as m, o.items->1->>'listing_id' as s from public.store_offers o where o.store_code = $1 and o.kind = 'bundle' and o.status = 'approved' and o.meta->>'theme' = 'pair'

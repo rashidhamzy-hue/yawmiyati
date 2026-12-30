@@ -3,6 +3,8 @@
 -- too few left: it keeps waiting, the owner sees the figures in /admin and in Telegram and only a second yes sends it; the owner's rule never sends one
 -- that does not fit; one phone can keep only so many pieces, another customer on the same connection is not touched; and who may call what.
 begin;
+-- This test is about something else than the launch gate (docs/launch-gate-test.sql). Undone at the end, like everything here.
+alter table public.stores disable trigger zz_launch_gate_guard;
 do $$
 declare u uuid; r uuid; q uuid; n integer; k integer; j jsonb; a jsonb; m text; e uuid := gen_random_uuid(); o text; o2 text; l uuid; tok text; lim integer; got integer := 0;
  img text := 'https://media.taager.com/99000001-2222-3333-4444-555555555555.jpg'; fin jsonb := '{"price":130,"originalPrice":100,"profit":30}';

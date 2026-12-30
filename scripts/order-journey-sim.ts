@@ -29,6 +29,7 @@ type Any = any; const DIALING: Record<Market, string> = { sa: "966", ae: "971", 
 const base = `postgres://postgres@127.0.0.1:${process.env.YAW_PGPORT ?? "54329"}/`, DB = "order_journey_sim", KEY = "k".repeat(40);
 const admin = new SQL(base + "postgres", { max: 1 }); await admin.unsafe(`drop database if exists ${DB}`); await admin.unsafe(`create database ${DB} template yawmiyati`);
 const db = new SQL(base + DB, { max: 4 }), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v as Any) as Promise<Any[]>;
+await sql("alter table public.stores disable trigger zz_launch_gate_guard"); // tested by scripts/launch-gate-sim.ts
 const problems: string[] = []; let checks = 0;
 const ok = (yes: unknown, what: string, seen?: unknown) => { checks++; if (!yes) problems.push(what + (seen === undefined ? "" : "  →  " + (typeof seen === "string" ? seen : JSON.stringify(seen)).slice(0, 700))); return !!yes; };
 

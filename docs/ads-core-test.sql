@@ -2,6 +2,8 @@
 -- pretend month is scripts/ads-month-sim.ts; here: who may call what, everything starts off, empty limits mean no spending, the names,
 -- TikTok closed until a first winner, two openings of one test start together or not at all, a second one that differs is refused.
 begin;
+-- This test is about something else than the launch gate (docs/launch-gate-test.sql). Undone at the end, like everything here.
+alter table public.stores disable trigger zz_launch_gate_guard;
 -- Pretend data only (29 Dec 2026): the invented products count as having an approved first picture, as every real product on sale has.
 create function pg_temp.picture_approved() returns trigger language plpgsql as $$ begin new.extras := coalesce(new.extras, '{}'::jsonb) || jsonb_build_object('main_picture_ok', new.media->0->>'id'); return new; end $$;
 create trigger a_test_picture_approved before insert or update of media on public.brain_listings for each row execute function pg_temp.picture_approved();

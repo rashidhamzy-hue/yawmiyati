@@ -1,6 +1,8 @@
 -- Rollback-only test for supabase/migrations/20270111110000_orders_not_sent.sql: one message after two hours and one a day before the end, nothing about a
 -- person in either; no alarm and no case while an order is still sent again by itself; and only the signed-in owner reads the list and the boxes.
 begin;
+-- This test is about something else than the launch gate (docs/launch-gate-test.sql). Undone at the end, like everything here.
+alter table public.stores disable trigger zz_launch_gate_guard;
 do $$
 declare r jsonb; v jsonb; no text[] := '{}'; box text := 'v1.0a1b2c3d.' || repeat('A', 16) || '.' || repeat('B', 60); t timestamptz := now(); u uuid; i int; n int; q jsonb := '{"subtotal_minor":14000,"delivery_minor":2800,"total_minor":16800,"saving_minor":0,"free_delivery":"","items":[{"sku":"X1","slug":"x","quantity":1,"total_minor":14000}]}';
 begin

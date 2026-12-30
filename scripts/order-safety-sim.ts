@@ -24,6 +24,7 @@ async function run(end: "low" | "high") {
   // Two copies of one template cannot start at the same moment: the second waits its turn.
   for (let i = 0; ; i++) try { await admin.unsafe(`create database ${DB} template yawmiyati`); break; } catch (e) { if (i > 40) throw e; await Bun.sleep(500); }
   const db = new SQL(base + DB, { max: 8 }), api = await apiSql(base + DB, 8), sql = (q: string, v: unknown[] = []) => db.unsafe(q, v as Any) as Promise<Any[]>;
+  await sql("alter table public.stores disable trigger zz_launch_gate_guard"); // tested by scripts/launch-gate-sim.ts
   await sql(`update public.order_safety_rules set value = ${end}`); await sql("update public.stock_rules set enabled = true where true"); // An open store has stock control on (20270109090000): plenty of each.
   await sql("insert into public.stock_counts(store_code, sku, pieces, likely, read_at) select st.code, k, 1000, 1000, now() from public.stores st, unnest(array['T-A', 'T-B', 'T-C', 'T-D']) k"); await sql("update public.stores set catalog_release_enabled = true, checkout_enabled = true");
   const [{ user_id: OWNER }] = await sql("select user_id from public.dashboard_members limit 1") as [{ user_id: string }];

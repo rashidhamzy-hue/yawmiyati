@@ -51,6 +51,10 @@ E="$(aws s3api head-object --bucket "$BUCKET" --key "$NAME" --query '[ContentLen
 [ "$(tr -d '"\t ' <<<"$E")" = "$(stat -c %s "$FILE")$(md5sum "$FILE" | cut -d' ' -f1)" ] || die "the stored backup is not the same as the file that was sent."
 say "Stored in the private bucket and compared with the original: the same."
 
+STEP="noting the backup"
+# The launch gate asks how old the last good copy is. A note that cannot be written never spoils a good backup.
+"$PG/psql" -XAtqw -c "select public.backup_note('full', $(($(stat -c %s "$FILE") / 1048576)))" >/dev/null 2>&1 && say "Noted in the database." || say "The note in the database could not be written; the backup itself is good."
+
 STEP="removing backups older than $KEEP_DAYS days"
 LIMIT="$(date -u -d "$KEEP_DAYS days ago" +%Y%m%dT%H%M%SZ)"; r2_list >"$WORK/all"; GONE=0
 while read -r k; do

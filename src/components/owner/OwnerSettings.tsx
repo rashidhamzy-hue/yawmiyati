@@ -10,6 +10,8 @@ import { OrderSiteLink } from "@/components/owner/OwnerStoreTools";
 import { SyncCard } from "@/components/owner/OwnerSync";
 import { useStoreReads } from "@/components/owner/useStoreReads";
 import { orderingLocks, orderingQuestion } from "@/components/owner/OwnerSwitches";
+import { LaunchRow, launchLocks } from "@/components/owner/OwnerLaunch";
+import type { Gate } from "../../../supabase/functions/_shared/watch/gate-words";
 import { OwnerStockSettings } from "@/components/owner/OwnerStock";
 import { OwnerTelegram } from "@/components/owner/OwnerTelegram";
 import { OwnerAds, OwnerRates } from "@/components/owner/OwnerAds";
@@ -27,6 +29,8 @@ export function OwnerSettings(signIn: OwnerPageProps) {
   // Read again whenever the stores are: a lock that is gone must not stay on the screen.
   const [stock, setStock] = useState<StockStore[] | null>(null);
   useEffect(() => { if (loading) return; let alive = true; pages.stock().then((s) => { if (alive) setStock(Array.isArray(s) ? s : null); }).catch(() => { if (alive) setStock(null); }); return () => { alive = false; }; }, [pages, loading]);
+  const [gates, setGates] = useState<Gate[] | null>(null);
+  useEffect(() => { if (loading) return; let alive = true; pages.launch().then((g) => { if (alive) setGates(Array.isArray(g) ? g : null); }).catch(() => { if (alive) setGates(null); }); return () => { alive = false; }; }, [pages, loading]);
   const known = STORE_ORDER.filter((m) => reads[m]?.home), names = (test: (h: { visible: boolean; checkout: boolean }) => boolean) => known.filter((m) => test(reads[m]!.home!)).map((m) => STORE_NAME[m]);
   const open = names((h) => h.checkout), hidden = names((h) => !h.visible), unread = loading ? [] : STORE_ORDER.filter((m) => !reads[m]?.home).map((m) => STORE_NAME[m]);
   return <div className="space-y-3" data-settings="">
@@ -45,11 +49,12 @@ export function OwnerSettings(signIn: OwnerPageProps) {
             </>}
           </li>; })}</ul>
         <DangerZone id="ordering" title="Start or stop ordering" says="Start: real customers can order, and every order goes to Taager, who ships it and collects the cash. Stop: nobody can order there; orders already placed go on.">
-          <ul className="divide-y divide-destructive/20">{STORE_ORDER.map((m) => { const h = reads[m]?.home, locks = h && !h.checkout ? orderingLocks(h, stock?.find((s) => s.store === m)?.on) : [];
+          <ul className="divide-y divide-destructive/20">{STORE_ORDER.map((m) => { const h = reads[m]?.home, gate = gates?.find((g) => g.store === m), locks = h && !h.checkout ? launchLocks(gate) ?? orderingLocks(h, stock?.find((s) => s.store === m)?.on) : [];
             return <li key={m} data-ordering-row={m} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2">
               <span className="min-w-0 flex-1 basis-32"><b>{STORE_NAME[m]}</b>: {!h ? <span className={muted}>{reads[m] ? NOT_AVAILABLE : "Reading…"}</span> : <b>{h.checkout ? "on" : "off"}</b>}{locks.length > 0 && <span className={"block " + muted} data-locks={m}>Locked. First: {locks.join("; ")}.</span>}</span>
               {h && <button type="button" data-ordering={m} disabled={!!busy} onClick={() => void act("ordering:" + m, orderingQuestion(STORE_NAME[m], h.checkout), () => pages.setOrdering(m, !h.checkout),
                 `Ordering is ${h.checkout ? "off" : "on"} in ${STORE_NAME[m]}.`)} className="btn-outline btn-compact btn-danger">{h.checkout ? "Stop ordering" : "Start ordering"}</button>}
+              {gate && <LaunchRow gate={gate} busy={busy} act={act} pages={pages} />}
             </li>; })}</ul>
         </DangerZone>
         <OrderSiteLink brain={brain} />
