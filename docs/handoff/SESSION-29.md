@@ -31,9 +31,12 @@ How the pages work, where each tool is now and what is still only on `/admin/det
   order is **held for the owner**. It is not sent to Taager by itself. The message form refuses both.
 - In the message form a real number that looks like a fake (ending 1234567) is refused too; that customer can use e-mail.
 - Iraq: the order form's browser check and its server check do not treat the prefixes 070 to 072 the same way. For the session that owns the order path.
-- **Two checks of the order path come and go on `main`** (they passed in other runs of the same code; not in files of this session; for the session that owns the order path): after 905,
-  `one-step-order.test.tsx`, "nothing is sent while a field is missing"; after 907, `order-never-lost-sim.ts`, "reloaded in the middle: every safe copy is deleted" counted 1 copy left. The second is about
-  a customer's saved details, so find out whether the copy is only deleted a moment later or stays.
+- **Two checks of the order path fail now and then** (not in files of this session; for the session that owns the order path):
+  1. `one-step-order.test.tsx`, "nothing is sent while a field is missing" (after 905 on `main`, and on 911). Cause proven: `OneStepOrder.tsx` clears its message in an effect that also runs when the form
+     first appears, so a press in that very moment loses "complete your details". No order is affected; a second press shows it. Fix: skip that effect the first time (a `useRef(true)`). Tried here: a test
+     that presses in that moment fails before and passes after, with the 32 others. Not committed, because the form was not this session's to change.
+  2. `order-never-lost-sim.ts`, "reloaded in the middle: every safe copy is deleted" counted 1 copy left (after 907 on `main`). Cause not looked for. It is about a customer's saved details: find out
+     whether the copy is only deleted a moment later or stays.
 - The block "Orders not sent yet" (session of the order path, [899](https://github.com/rashidhamzy-hue/yawmiyati/pull/899)) stands on Home under "Do this now"; while an order waits there, Home never says that nothing needs the owner.
 
 ## Data wanted from the database, for later
