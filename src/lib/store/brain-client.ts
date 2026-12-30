@@ -87,7 +87,7 @@ export const PUBLISH_REASONS: Record<string, string> = {
   no_supplier_cost: "Taager shows no cost", below_supplier_cost: "our price is at or under Taager's cost (would be a loss)",
   build_before_current_rules: "from a build older than the current language and money rules (29 Nov); not published",
   newer_page_on_store: "already on the store from a newer page; the older page is not used",
-  no_pictures: "no usable pictures", picture_not_approved: "its first picture was never approved", out_of_stock: "out of stock at Taager", stale_sync: "missing from the last Taager syncs", few_left_old_sync: "nearly out, and the Taager sync is late", stock_closed: "sold out for now (stock control)", price_to_confirm: "Taager's price jumped: waiting for your yes on Home", unpublished: "taken off the store by you", price_mismatch: "price changed outside the brain",
+  no_pictures: "no usable pictures", picture_not_approved: "its first picture was never approved", out_of_stock: "out of stock at Taager", stale_sync: "missing from the last Taager syncs", set_part_unknown: "a set with a part Taager's last full file does not hold", few_left_old_sync: "nearly out, and the Taager sync is late", stock_closed: "sold out for now (stock control)", price_to_confirm: "Taager's price jumped: waiting for your yes on Home", unpublished: "taken off the store by you", price_mismatch: "price changed outside the brain",
   in_family: "a Taager pack of a product on the store: shown on that product's card as \"N for X\", not as its own product",
 };
 
@@ -130,7 +130,7 @@ export const STORE_CHECK_RULES: Record<string, string> = {
   hidden_under_supplier_minimum: "hidden: under Taager's new minimum price", hidden_over_supplier_maximum: "hidden: over Taager's new maximum price",
   hidden_margin_below_share: "hidden: keeps under 12.5% of its price", hidden_bundle_contents_changed: "hidden: Taager changed what the bundle holds; correct the page, then confirm it",
   hidden_picture_not_approved: "hidden: its first picture was never approved", hidden_out_of_stock: "hidden: out of stock at Taager", hidden_missing_from_catalogue: "hidden: Taager no longer lists it (retire it)",
-  hidden_stale_sync: "hidden: missing from the last Taager syncs", hidden_few_left_old_sync: "hidden: nearly out, and the Taager sync is late", hidden_stock_closed: "hidden: sold out for now (stock control)", hidden_price_to_confirm: "hidden: Taager's price jumped, waiting for your yes on Home", hidden_paused: "hidden: paused", hidden_price_mismatch: "hidden: price changed outside the brain",
+  hidden_stale_sync: "hidden: missing from the last Taager syncs", hidden_set_part_unknown: "hidden: a set with a part Taager's last full file does not hold", hidden_few_left_old_sync: "hidden: nearly out, and the Taager sync is late", hidden_stock_closed: "hidden: sold out for now (stock control)", hidden_price_to_confirm: "hidden: Taager's price jumped, waiting for your yes on Home", hidden_paused: "hidden: paused", hidden_price_mismatch: "hidden: price changed outside the brain",
   hidden_no_supplier_cost: "hidden: Taager shows no cost", hidden_below_supplier_cost: "hidden: price at or under Taager's cost", hidden_margin_below_floor: "hidden: earns under the floor (Saudi $5, elsewhere $3)",
 };
 /** Findings that clear by themselves (nothing to do). Same list as the daily loop (supabase/functions/_shared/learn/daily.ts SELF_HEALING). */

@@ -46,7 +46,7 @@ begin
  perform public.brain_publish_approved('ae', run);
  create function pg_temp.hid(p text) returns text language sql as $f$ select coalesce(s.hidden_reason, 'shown') from public.brain_listing_state('ae') s join public.brain_listings b on b.listing_id = s.listing_id where b.sku = p $f$;
  create function pg_temp.fact(p text) returns jsonb language sql as $f$ select x from jsonb_array_elements(public.product_facts('ae')->'rows') x where x->>'sku' = p $f$;
- if pg_temp.hid('BUNDLE') <> 'shown' or pg_temp.hid('BSTRANGE') <> 'shown' then raise exception 'hidden: % %', pg_temp.hid('BUNDLE'), pg_temp.hid('BSTRANGE'); end if;
+ if pg_temp.hid('BUNDLE') <> 'shown' or pg_temp.hid('BSTRANGE') <> 'set_part_unknown' then raise exception 'hidden: % %', pg_temp.hid('BUNDLE'), pg_temp.hid('BSTRANGE'); end if;
  f := pg_temp.fact('BUNDLE'); if f->>'pieces' <> '25' or f ? 'stock' and f->>'stock' is not null or (f->>'orderable')::boolean is not true then raise exception 'facts: %', f; end if;
  f := pg_temp.fact('BSTRANGE'); if f->>'pieces' is not null or f->>'stock' is not null or (f->>'pieces_unknown')::boolean is not true then raise exception 'facts of an unknown piece: %', f; end if;
  if exists (select 1 from public.brain_deal_allowed('ae') a join public.brain_listings b on b.listing_id = a.listing_id where b.sku = 'BSTRANGE') then raise exception 'pieces unknown in the deal list'; end if;
