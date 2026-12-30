@@ -102,7 +102,7 @@ It is not worth buying either for one product.
 | `scripts/prep/picture-ladder.py` | Tries the four steps by itself on Taager's photos, variants and video, and makes a sheet beside the original. A person or session still approves each one with their own eyes |
 | `picture-steps.ts`, `prep.ts check`, `collate.py` | A product may be left out for its picture only when the answer says what all four steps gave and why no photo is honest. Step 4 always becomes not featured, reason `weak_main_picture` |
 | Migration `20270108100000_picture_steps.sql` | `brain_claude_publish` and `brain_publish_prepared` accept an honest photo and set not featured; new `brain_restore_pictures(store, items)` brings hidden products back. It refuses a product hidden for another reason, one that breaks a price rule, a set whose pieces are not counted, and a picture that is not stored |
-| Migration `20270108110000_pictures_for_good.sql` | The 51 hidden products that come back, with their pictures |
+| Migration `20270108110000_pictures_for_good.sql` | The hidden products that come back, with their pictures: 51 prepared, 37 after the check of 30 December (`SESSION-26.md` names the 14 and why) |
 | `docs/picture-steps-test.sql`, `src/test/picture-steps.test.ts` | The tests |
 | `SESSION-MODE.md`, `PREP-HELPER-BRIEF.md`, `SESSION-HELPER-BRIEF.md`, `DESIGN-SYSTEM.md` | The four steps, written as the way of working |
 
