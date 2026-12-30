@@ -61,6 +61,7 @@ Deno.serve(async (req) => {
   } catch (e) {
     if (e instanceof OwnerError) return json({ error: e.code }, e.status);
     console.error("owner_failed", e instanceof Error ? e.message.slice(0, 120) : "error");
+    await createDb(url, service).rpc("error_note", { p_place: "owner" }).catch(() => null);
     return json({ error: "failed" }, 500);
   }
 });

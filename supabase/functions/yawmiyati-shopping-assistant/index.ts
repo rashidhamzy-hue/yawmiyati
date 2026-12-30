@@ -114,7 +114,7 @@ Deno.serve(async (req) => {
       if (!deliveredOn(market as AssistantMarket) && rec(offers) && rec(offers.free_delivery) && Number.isSafeInteger(offers.free_delivery.threshold_minor)) facts = { ...facts, free_delivery: { threshold_minor: offers.free_delivery.threshold_minor as number } };
     }
     if (isEval && rec(data.eval_facts) && rec(data.eval_facts.free_delivery) && Number.isSafeInteger(data.eval_facts.free_delivery.threshold_minor)) facts = { ...facts, free_delivery: { threshold_minor: data.eval_facts.free_delivery.threshold_minor as number } };
-  } catch { return output({ fallback: true, reason: "facts_unavailable" }, 503, cors); }
+  } catch { await rpc("error_note", { p_place: "helper", p_store: market }).catch(() => null); return output({ fallback: true, reason: "facts_unavailable" }, 503, cors); }
 
   const shortlist = searchProducts(message + " " + (page?.title ?? ""), products, facts.minor_digits, 12);
   // Nothing published fits: the honest answer is "nothing fits", and the browser says it for free.

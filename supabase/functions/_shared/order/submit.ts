@@ -50,6 +50,8 @@ export type SubmitDeps = {
   robot?: Pick<Parameters<typeof checkRobot>[1], "secret" | "hosts" | "fetch">;
   /** The verified user id when the request's own session is an owner of this market's store; otherwise null. */
   ownerOf?: (market: Market) => Promise<string | null>;
+  /** The watcher's dry order (docs/handoff/WATCH.md), proved by the scheduler's secret: every real step, but the database undoes its own step (order_dry) and nothing is handed over. */
+  dry?: boolean;
 };
 export type SubmitResult = { http: number; body: Rec };
 const out = (http: number, body: Rec): SubmitResult => ({ http, body });
@@ -130,14 +132,14 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   let state: unknown;
   try { state = await d.rpc("order_checkout_state", { p_store: market }); } catch { return out(503, { status: "try_again", reason: "unavailable" }); }
   // A signed-in owner of this store places a test order (see the header). Anyone else stops here while checkout is off.
-  const owner = d.ownerOf ? await d.ownerOf(market).catch(() => null) : null;
-  if (!owner && (!rec(state) || state.checkout !== true)) return out(403, { status: "checkout_off", ...(rec(state) && state.why === "sync" ? { why: "sync" } : {}) });
+  const owner = d.ownerOf && !d.dry ? await d.ownerOf(market).catch(() => null) : null;
+  if (!owner && (!rec(state) || (state.checkout !== true && !(d.dry && state.why === "off")))) return out(403, { status: "checkout_off", ...(rec(state) && state.why === "sync" ? { why: "sync" } : {}) });
 
   const phoneKey = await phoneHash(phone, d.hashKey);
   // The answer to an attempt that already went through got lost, and a price or the stock changed meanwhile: she gets her
   // order's number and the total she confirmed, never "the price changed" for a parcel that is on its way.
   const already = async (basket?: Quote): Promise<SubmitResult | null> => {
-    if (owner) return null;
+    if (owner || d.dry) return null;
     const o = await d.rpc("order_attempt_state", { p_store: market, p_event_id: eventId, p_phone_hash: phoneKey }).catch(() => null);
     if (!rec(o) || typeof o.order_number !== "string") return null;
     const items = (Array.isArray(o.items) ? o.items : []).filter(rec), list = (x: { slug?: unknown; quantity?: unknown }[]) => x.map((i) => i.slug + "*" + i.quantity).sort().join();
@@ -162,7 +164,7 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   // Her own order may be what closed the product, before the order site took it: a second press finishes that very order
   // (its pieces are kept for her), at the total she confirmed. Nothing without stock control (docs/handoff/STOCK-CONTROL.md).
   const waiting = async (): Promise<Quote | null> => {
-    if (owner) return null;
+    if (owner || d.dry) return null;
     const o = await d.rpc("order_attempt_open", { p_store: market, p_event_id: eventId, p_phone_hash: phoneKey }).catch(() => null);
     if (!rec(o) || !Array.isArray(o.items) || !o.items.length || o.total_minor !== input.expected_total_minor) return null;
     const items = o.items.filter(rec) as unknown as Quote["items"], n = (v: unknown) => Number(v ?? 0);
@@ -186,7 +188,7 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
 
   // What the check looks at (order_risk). Keyed hashes and plain facts only: never a name, a number or an address.
   const line = connectionOf(d.address ?? "");
-  const robot = d.robot ? await robotState(d.rpc, input.robot, { ...d.robot, action: "order", address: d.address }) : null;
+  const robot = d.robot && !d.dry ? await robotState(d.rpc, input.robot, { ...d.robot, action: "order", address: d.address }) : null;
   const hashes = { p_store: market, p_phone_hash: phoneKey, p_browser_hash: d.caller ? await sha256(d.hashKey + "|" + d.caller) : null,
     p_basket_hash: await basketHash(quote.items.map((i) => ({ sku: i.sku, quantity: i.quantity }))), p_name_problem: unrealName(name) ? "unreal" : null };
   const facts = { region: destination, ...(line ? { connection: await sha256(d.hashKey + "|line|" + line) } : {}), ...(unrealPhone(phone) ? { phone: "unreal" } : {}), ...(robot ? { robot } : {}) };
@@ -210,8 +212,8 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   try {
     // Without a copy the order is still taken: a fault in the encryption must never cost an order.
     const copy = d.copyKey ? await sealOrderCopy(customer, market, eventId, d.copyKey).catch(() => null) : null;
-    const r = await d.rpc(copy ? "order_begin_safe" : "order_begin", {
-      ...(copy ? { p_copy: copy } : {}), ...hashes, p_event_id: eventId, p_quote: { ...publicQuote(quote), items: quote.items }, p_source: { ...source }, p_facts: facts,
+    const r = await d.rpc(d.dry ? "order_dry" : copy ? "order_begin_safe" : "order_begin", {
+      ...(copy || d.dry ? { p_copy: copy } : {}), ...hashes, p_event_id: eventId, p_quote: { ...publicQuote(quote), items: quote.items }, p_source: { ...source }, p_facts: facts,
     });
     // This attempt's id already has an order. The same products at another total: a price changed after her answer got lost, so she gets the order she
     // has, never a second one. Another basket or phone: the page takes a new id.
@@ -229,6 +231,13 @@ export async function submitOrder(input: unknown, d: SubmitDeps): Promise<Submit
   const orderNumber = begun.order_number as string;
   if (begun.action === "refuse") return out(200, { status: "refused" });
   const action = begun.action === "allow" ? "allow" : "hold";
+  if (d.dry) {
+    if (begun["dry"] !== true) throw Error("dry_order_was_real");
+    // The last step of a real order without the order: the site is asked for this number with the real key. It must answer, and must not know it.
+    try { if (await d.connector.findOrder(market, orderNumber, eventId, new Date().toISOString())) throw Error("connector_search_other_order"); }
+    catch (e) { return out(200, { status: "dry_failed", step: "order_site", reason: String((e as Error)?.message ?? "").slice(0, 60) }); }
+    return out(200, { status: "dry_ok", action, copy: begun["copy"] === true, total_minor: quote.total_minor });
+  }
   const done = { status: "ok", order_number: orderNumber, event_id: eventId, next: action === "allow" ? "call" : "review", ...publicQuote(quote), slugs: quote.slugs.slice(0, 20), pieces: quote.pieces };
   if (begun.status === "sent") return out(200, done); // the same attempt again: already with the back office
   // Handing it over, by whoever holds the lease: here, or the resender (send-due.ts).
